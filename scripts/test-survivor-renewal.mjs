@@ -119,3 +119,25 @@ test("verified original MVP skill coefficients",()=>{
  assert.equal(mvpSkillRatio(397,5).requiresMonsterFormula,true);
  assert.equal(mvpSkillRatio(9999,1),null);
 });
+
+import {renewalMonsterStats,renewalEffectiveMonsterStats} from "./survivor-renewal-stats.mjs";
+test("Quagmire modifies derived monster HIT and FLEE only while active",()=>{
+ const monster=Object.freeze({...mobs.monsters[1004]});
+ const base=renewalMonsterStats(monster);
+ const debuff={rank:1,until:5};
+ const active=renewalEffectiveMonsterStats(monster,4,debuff);
+ assert.equal(active.agi,14);
+ assert.equal(active.dex,0);
+ assert.equal(active.flee,base.flee-10);
+ assert.equal(active.hit,base.hit-6);
+ assert.equal(active.hardDef,base.hardDef);
+ assert.equal(active.statusAtk,base.statusAtk);
+ const maximum=renewalEffectiveMonsterStats(monster,4,{rank:5,until:5});
+ assert.equal(maximum.agi,0);
+ assert.equal(maximum.dex,0);
+ const expired=renewalEffectiveMonsterStats(monster,5,debuff);
+ assert.equal(expired.hit,base.hit);
+ assert.equal(expired.flee,base.flee);
+ assert.equal(monster.Agi,24);
+ assert.equal(monster.Dex,6);
+});
