@@ -74,16 +74,16 @@ def prepare_client(client):
          'this.passives=new Map((e.passives??[]).filter(([id])=>survivorRenewalAllowed(id))),'
          'this.passiveRank=new Map((e.passiveRank??[]).filter(([id])=>survivorRenewalAllowed(id)))'),
         ('const n=e.hand;n&&"chest"in n&&n.chest.length?',
-         'const restoredHand=e.hand,n=restoredHand?.level?{level:restoredHand.level.filter(card=>survivorRenewalAllowed(card.id)||card.id==="potion")}:restoredHand;'
+         'const restoredHand=e.hand,n=restoredHand?.level?{level:restoredHand.level.filter(card=>survivorAttackCard(card.id))}:restoredHand;'
          'n&&"chest"in n&&n.chest.length?'),
         ('get skillDeityOpen(){return!this.endless&&this.level>=Hu.level&&!this.runItems.skillDeity()}',
          'get skillDeityOpen(){return false}'),
         ('(i!=="deity"||Rs[r.item]||this.endless)&&this.runItems.slots.set',
          '(i!=="skill"&&(i!=="deity"||Rs[r.item]||this.endless))&&this.runItems.slots.set'),
         ('if(this.banished.has(t.id)||coffeeBlocksUpgrade(this,t.id))',
-         'if(!survivorRenewalAllowed(t.id)||this.banished.has(t.id)||coffeeBlocksUpgrade(this,t.id))'),
+         'if(!survivorAttackCard(t.id)||this.banished.has(t.id)||coffeeBlocksUpgrade(this,t.id))'),
         ('if(this.banished.has(t)||coffeeBlocksUpgrade(this,t))',
-         'if(!survivorRenewalAllowed(t)||this.banished.has(t)||coffeeBlocksUpgrade(this,t))'),
+         'if(!survivorAttackCard(t)||this.banished.has(t)||coffeeBlocksUpgrade(this,t))'),
         ('const s=this.buffValue("agiDex");t.agi*=1+s',
          'survivorRenewalStats(this,t);const s=this.buffValue("agiDex");t.agi*=1+s'),
         ('if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
@@ -93,7 +93,7 @@ def prepare_client(client):
          'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;survivorMagnumHit(this,e,t,s);'),
         # Filter an automatic redraw before sampling, so an exhausted build never loops.
         ('rollChoices(){const e=this.upgradeChoices(),t=this.freshChoices(),',
-         'rollChoices(accept=()=>true){const e=this.upgradeChoices().filter(accept),t=this.freshChoices().filter(accept),'),
+         'rollChoices(accept=()=>true){const e=this.upgradeChoices().filter(card=>survivorAttackCard(card.id)&&accept(card)),t=this.freshChoices().filter(card=>survivorAttackCard(card.id)&&accept(card)),'),
         ('this.banished.has(t.id)||coffeeBlocksUpgrade(this,t.id)',
          'this.banished.has(t.id)||survivorBanned(this,t.id)||coffeeBlocksUpgrade(this,t.id)'),
         ('this.banished.has(t)||coffeeBlocksUpgrade(this,t)',
@@ -103,7 +103,7 @@ def prepare_client(client):
         ('return this.basicAttack&&Tj(this.basicAttack)&&e.push(this.basicAttack),coffeeDeities(this,e)',
          'return this.basicAttack&&Tj(this.basicAttack)&&e.push(this.basicAttack),coffeeDeities(this,e).filter(id=>!survivorBanned(this,id))'),
         ('choose(e){if(this.hand=null,e.id==="potion")',
-         'choose(e){this.hand=null;if(e){if(e.id==="potion")'),
+         'choose(e){this.hand=null;if(e&&survivorAttackCard(e.id)){if(e.id==="potion")'),
         ('coffeePassiveLearn(this,e.id);this.pendingLevelUps--',
          'coffeePassiveLearn(this,e.id);}this.pendingLevelUps--'),
         ('onLevelUp:T=>{const q=W;if(q.autoPick)',
