@@ -768,3 +768,23 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
  assert.equal(walk.survivorIceWalls.get(44).hp,400);
  assert.equal(abilities.survivorIceWallTargetAllowed({skillKey:'TEST',targetMode:'all',targetTrap:true}),true);
 });
+
+ test('Ice Wall visuals follow live cell identity and map lifetime',()=>{
+ const queue=[],effects=[],walk={mask:new Uint8Array(100).fill(1),cellOf:(x,y)=>Math.floor(y/32)*10+Math.floor(x/32),lineClear:()=>true};
+ const game={walk,player:{x:16,y:144},enemiesInRadius:()=>[],schedule:(_d,fn)=>queue.push(fn),survivorCreateIceWallFx:(x,y)=>({x,y,update:()=>false}),addFx:fx=>effects.push(fx)};
+ const cast=()=>abilities.survivorIceWallCast(game,{id:'ro_wz_icewall'},renewal.ro_wz_icewall,{x:144,y:144},1);
+ assert.equal(cast(),true);
+ assert.equal(effects.length,5);
+ const middle=effects.find(fx=>fx.y===144);
+ const neighbor=effects.find(fx=>fx.y===112);
+ assert.equal(middle.update(16),false);
+ assert.equal(abilities.survivorDamageIceWall(game,44,400),true);
+ assert.equal(middle.update(16),true);
+ assert.equal(neighbor.update(16),false);
+ assert.equal(cast(),true);
+ assert.equal(middle.update(16),true);
+ assert.equal(effects.at(-1).update(16),false);
+ game.walk={};
+ assert.equal(neighbor.update(16),true);
+ assert.equal(effects.at(-1).update(16),true);
+});
