@@ -150,3 +150,5 @@
 - 6497143 / 2fd5325 / e39f6be：前版CI 48834735762於Test solo settings步驟失敗；更新新增設定欄位的既有斷言，補匯出匯入測試。火狩加入每0.25秒偵測、只解除明確survivorConcealedUntil及擁有hidden的標記，避免誤清native boss phase hiddenUntil；消耗後停止偵測；火狩芽aim避免狀態存在時重複施放。新增隱匿隔離回歸測試及繁中說明。仍review：真正怪物隱匿標記來源、持續動畫及狀態UI、正式registry未開放，CI尚未確認。未修改其他分支或平衡。
 
 - cfef27a / 2eb78a9 / 15ad02c / 909fb73 / c0ad177：火狩與火狩芽正式轉自動輔助、火之獵殺轉attack；使用原有fx_sight循環sprite隨玩家環繞及addBuff狀態圖示，消耗清除；火狩不用native傷害光環create，火之獵殺/火狩芽排除hiddenUntil未到期目標，避免誤消耗。新增registry/狀態連動測試。仍需真實怪物隱匿標記來源、火狩芽專屬素材/原版觸發例外、火之獵殺專屬動畫、實際技能樹配置與瀏覽器驗收；未確認CI通過。未改其他分支或平衡。
+
+- 2bded63 / 2e0007d：泥沼地自動選擇尚未被地面區域覆蓋的目標，排除遮蔽路徑、區域已達3個時不施放；固定rAthena status.cpp SC_QUAGMIRE怪物AGI/DEX各減10×Lv，新增短效debuff metadata與選擇測試。仍review，AGI/DEX尚未接入實際怪物數值計算，地面動畫與解除增益未整合，不宣稱正式開放。CI及瀏覽器未確認，未改其他分支或平衡。
