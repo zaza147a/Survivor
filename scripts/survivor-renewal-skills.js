@@ -118,6 +118,7 @@ function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
   if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。";
+  if (id === "ro_wz_quagmire") return "指定地面形成泥沼，持續 "+survivorRenewalValue(skill.duration,rank)/1000+" 秒，最多3區；怪物移速降低，原版AGI/DEX降低 "+10*rank+" 點。";
   if (id === "sight") return "維持10秒火狩狀態，偵測周圍隱匿敵人，供火之獵殺消耗。";
   if (id === "ro_wz_sightrasher") return "消耗火狩狀態，造成 "+survivorRenewalValue(skill.ratio,rank)+"％火屬性魔法傷害並擊退5格。";
   if (id === "lord_of_vermilion") return "指定地面造成總倍率 "+survivorRenewalValue(skill.ratio,rank)+"％風屬性魔法傷害，顯示20段，基礎黑暗機率 "+survivorRenewalValue(skill.blindChance,rank)+"％，持續18秒。";
@@ -252,6 +253,12 @@ function survivorRenewalTargets(game, weapon, skill) {
   const mode = skill.kind;
   const reach = weapon.reach(game);
   if (mode === "heal") return game.priorityEnemies(8, reach).find(target => target.def.undead);
+  if(mode==="quagmire"){
+    const fields=(game.survivorQuagmires??[]).filter(f=>f.end>game.time);
+    if(fields.length>=skill.activeInstance)return null;
+    const half=(skill.unitLayout+.5)*32;
+    return game.priorityEnemies(10,reach).find(e=>!e.dead&&!e.removed&&!fields.some(f=>Math.abs(e.x-f.x)<=half&&Math.abs(e.y-f.y)<=half)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y)));
+  }
   if (["provoke", "decreaseAgi", "relocate"].includes(mode) || (mode === "attack" || survivorRenewalNativeOverrides.has(weapon.id)) && skill.target !== "Self") {
     const enemies = game.priorityEnemies(10, reach);
     return mode === "provoke"
@@ -657,6 +664,9 @@ function survivorQuagmireCast(game, weapon, skill, target, rank) {
     for(const enemy of new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))){
       if(enemy.dead||enemy.removed||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
       game.applyStatus(enemy,{slow:Math.min(.25,remaining),src:weapon.id});
+      // Keep the original debuff available to the future Renewal monster stat pipeline.
+      const old=enemy.survivorQuagmire;
+      if(!old||old.until<=game.time||old.rank<=rank)enemy.survivorQuagmire={rank,agi:10*rank,dex:10*rank,until:game.time+Math.min(.25,remaining)};
     }
     game.schedule(Math.min(.2,remaining),pulse);
   }
@@ -928,7 +938,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
     const target = survivorRenewalTargets(game, weapon, skill);
     if (target) return {kind: "enemy", e: target, all: [target]};
-    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi"].includes(skill.kind)) return null;
+    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire"].includes(skill.kind)) return null;
     if (skill.kind === "heal" && game.hp >= game.stats.maxHp) return null;
     if (game.survivorRenewalBuffs?.get(id)?.until > game.time) return null;
     if (skill.kind === "hide" && game.hiddenUntil > game.time) return null;
