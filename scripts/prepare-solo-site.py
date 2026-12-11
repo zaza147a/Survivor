@@ -24,6 +24,12 @@ def prepare_client(client):
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx} from "./soul_linker-JI7_ZzFw.js";\n'
         'import {bindSoloControls,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloMovement,soloPriority,soloRules} from "./survivor-solo-card-controls.mjs";\n'
+        'import {renewalMonsterRecord,renewalEffectiveMonsterStats} from "./survivor-renewal-stats.mjs";\n'
+        "const survivorMonsterCatalog = "
+        + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"], ensure_ascii=False, separators=(",", ":"))
+        + ";\nconst survivorMonsterMapping = "
+        + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monster-map.json").read_text(encoding="utf-8"))["mapping"], separators=(",", ":"))
+        + ";\n"
         "const survivorSolo = true;\n"
         'const survivorStarterBases={"1101":{"atk":25,"matk":0,"slots":3},"1201":{"atk":17,"matk":0,"slots":3},"1301":{"atk":38,"matk":0,"slots":3},"1501":{"atk":23,"matk":0,"slots":3},"1601":{"atk":15,"matk":30,"slots":3},"1701":{"atk":15,"matk":0,"slots":3},"13101":{"atk":30,"matk":0,"slots":2}};\n'
         "const survivorSkillCatalog = "
@@ -181,6 +187,7 @@ def prepare_client(client):
     for script in ("survivor-solo-runtime.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-card-controls.mjs")
+    shutil.copyfile(ROOT / "scripts" / "survivor-renewal-stats.mjs", bundle.parent / "survivor-renewal-stats.mjs")
     # Project pages share an origin. Keep this site's browser saves separate.
     source = source.replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
     bundle.write_text(source, encoding="utf-8")
