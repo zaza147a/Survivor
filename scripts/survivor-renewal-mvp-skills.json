@@ -25,7 +25,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-escape"
       },
       {
         "skillId": 26,
@@ -48,7 +48,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-escape"
       },
       {
         "skillId": 26,
@@ -71,7 +71,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-escape"
       },
       {
         "skillId": 361,
@@ -94,7 +94,7 @@
         ],
         "emotion": "36",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-defense"
       },
       {
         "skillId": 361,
@@ -117,7 +117,7 @@
         ],
         "emotion": "36",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-defense"
       },
       {
         "skillId": 252,
@@ -278,7 +278,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 196,
@@ -301,7 +301,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 196,
@@ -324,7 +324,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 51,
@@ -347,7 +347,7 @@
         ],
         "emotion": "19",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-defense"
       },
       {
         "skillId": 28,
@@ -370,7 +370,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-defense"
       }
     ],
     "1087": [
@@ -418,7 +418,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-escape"
       },
       {
         "skillId": 26,
@@ -441,7 +441,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-escape"
       },
       {
         "skillId": 26,
@@ -464,7 +464,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-escape"
       },
       {
         "skillId": 344,
@@ -648,7 +648,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 352,
@@ -671,7 +671,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 185,
@@ -740,7 +740,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-defense"
       },
       {
         "skillId": 196,
@@ -763,7 +763,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 196,
@@ -786,7 +786,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 28,
@@ -809,7 +809,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-defense"
       }
     ],
     "1112": [
@@ -880,7 +880,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-escape"
       },
       {
         "skillId": 114,
@@ -972,7 +972,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 352,
@@ -995,7 +995,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 172,
@@ -1064,7 +1064,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 196,
@@ -1087,7 +1087,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 196,
@@ -1110,7 +1110,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 184,
@@ -1250,7 +1250,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-escape"
       },
       {
         "skillId": 26,
@@ -1273,7 +1273,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-escape"
       },
       {
         "skillId": 26,
@@ -1296,7 +1296,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-escape"
       },
       {
         "skillId": 349,
@@ -1388,7 +1388,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 352,
@@ -1411,7 +1411,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 660,
@@ -1503,7 +1503,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 196,
@@ -1526,7 +1526,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 196,
@@ -1549,7 +1549,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 8,
@@ -1572,7 +1572,7 @@
         ],
         "emotion": "6",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-defense"
       },
       {
         "skillId": 7,
@@ -1618,7 +1618,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-defense"
       }
     ],
     "1150": [
@@ -1643,7 +1643,7 @@
         ],
         "emotion": "21",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-defense"
       },
       {
         "skillId": 28,
@@ -1666,7 +1666,7 @@
         ],
         "emotion": "21",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-defense"
       },
       {
         "skillId": 28,
@@ -1689,7 +1689,7 @@
         ],
         "emotion": "21",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-defense"
       },
       {
         "skillId": 28,
@@ -1712,7 +1712,7 @@
         ],
         "emotion": "21",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-defense"
       },
       {
         "skillId": 288,
@@ -1735,7 +1735,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-defense"
       },
       {
         "skillId": 288,
@@ -1758,7 +1758,7 @@
         ],
         "emotion": "32",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-defense"
       },
       {
         "skillId": 26,
@@ -1781,7 +1781,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-escape"
       },
       {
         "skillId": 26,
@@ -1804,7 +1804,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-escape"
       },
       {
         "skillId": 26,
@@ -1827,7 +1827,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-escape"
       },
       {
         "skillId": 663,
@@ -2103,7 +2103,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 352,
@@ -2126,7 +2126,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 172,
@@ -2218,7 +2218,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 196,
@@ -2241,7 +2241,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 196,
@@ -2264,7 +2264,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 110,
@@ -2358,7 +2358,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-escape"
       },
       {
         "skillId": 26,
@@ -2381,7 +2381,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-escape"
       },
       {
         "skillId": 26,
@@ -2404,7 +2404,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-escape"
       },
       {
         "skillId": 250,
@@ -2565,7 +2565,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 352,
@@ -2588,7 +2588,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 346,
@@ -2657,7 +2657,7 @@
         ],
         "emotion": "27",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 196,
@@ -2680,7 +2680,7 @@
         ],
         "emotion": "27",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 196,
@@ -2703,7 +2703,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 76,
@@ -2795,7 +2795,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-defense"
       }
     ],
     "2202": [
@@ -2820,7 +2820,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-escape"
       },
       {
         "skillId": 26,
@@ -2843,7 +2843,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-escape"
       },
       {
         "skillId": 653,
@@ -3648,7 +3648,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 352,
@@ -3671,7 +3671,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 196,
@@ -3694,7 +3694,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 196,
@@ -3717,7 +3717,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 196,
@@ -3740,7 +3740,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       },
       {
         "skillId": 196,
@@ -3763,7 +3763,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-minions"
       }
     ]
   },
