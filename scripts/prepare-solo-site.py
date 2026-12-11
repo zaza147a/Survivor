@@ -22,6 +22,7 @@ def prepare_client(client):
     bundle = client / "build" / "main-B5fPZH1M.js"
     source = bundle.read_text(encoding="utf-8")
     source = (
+        'import {survivorNativeBoltFx} from "./soul_linker-JI7_ZzFw.js";\n'
         'import {bindSoloControls,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloMovement,soloPriority,soloRules} from "./survivor-solo-card-controls.mjs";\n'
         "const survivorSolo = true;\n"
         'const survivorStarterBases={"1101":{"atk":25,"matk":0,"slots":3},"1201":{"atk":17,"matk":0,"slots":3},"1301":{"atk":38,"matk":0,"slots":3},"1501":{"atk":23,"matk":0,"slots":3},"1601":{"atk":15,"matk":30,"slots":3},"1701":{"atk":15,"matk":0,"slots":3},"13101":{"atk":30,"matk":0,"slots":2}};\n'
@@ -186,6 +187,7 @@ def prepare_client(client):
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
+    source += "\nexport function survivorNativeBoltFx(kind,x,y){return Hu(x,y,kind===\'fire\'?kT():[Xa(\'tex_icearrow\')],450,.55)}\n"
     shared.write_text(source, encoding="utf-8")
 
     entry = client / "index.html"
