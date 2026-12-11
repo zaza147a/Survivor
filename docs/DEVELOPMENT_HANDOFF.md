@@ -69,3 +69,6 @@
 - 555a403：新增 scripts/survivor-renewal-spawns.json，從固定 rAthena Renewal commit 的 7 份 npc/re/mobs 來源匯入 50 張地圖、298 筆聚合怪物生成紀錄，保留怪物 ID、名稱、生成類型、數量與最短重生時間。附來源及 GPL 授權標示。原版地圖僅為怪物池資料，不要求全部渲染。boss_monster 標記只是初步辨識，仍須以 mob_db 的 MVP 資料確認分類；未包含動態腳本召喚及幻影等非基本地圖。尚未接入階段選擇、怪物數值、素材映射及戰鬥引擎，仍需測試。最新查詢 9f7e022 CI run 48815160741 pending。
 
 - 3e2d189：新增 scripts/survivor-renewal-monsters.json，固定 rAthena commit db/re/mob_db.yml，首批七區 122/122 怪物 ID 全對應、974 筆 Drops/MvpDrops、7 隻 Modes.Mvp=true（1086、1087、1112、1115、1150、1190、2202）。保存原版數值、六維、種族、屬性等級、體型、攻速/移速、Modes、DamageTaken、掉落名稱及 Rate、Index 等欄位；缺省依資料庫註解填入部分預設值，原版衍生攻擊、HIT/FLEE、傷害公式仍待計算與驗證。掉落 AegisName 尚未連接 item db、雜物 Zeny 轉換、卡片自訂機率、素材映射、戰鬥接入及自動測試仍待完成。最新查詢前版 5b28d0d run 48815474319 pending。
+
+- 9fdcb1a：scripts/survivor-renewal-drop-items.json，974 筆原版掉落對應 513 種道具，全部 AegisName 成功對應 ID；166 裝備、108 卡片、7 精煉/保留材料、232 暫列 Zeny。保留原版欄位與卡片 Script；卡片腳本尚未轉換執行。三項暫列 Zeny 道具缺售價 Token_of_OrcGeneral、Bs_Making_S、Fruits_Set_Trap，需分類確認，不捏造價格。其他特殊/消耗品分類也待核對。
+- 9707553：scripts/survivor-renewal-drops.mjs，按原版 Rate/10000 擲掉落、雜物直接加 NPC 售價 Zeny，卡片改普通 20/10000、MVP 5/10000，同卡單次擲骰；可選 MVP 獎勵。未接入引擎、難度保底、品質生成或素材。仍需自動測試、原版 MVP 獎勵抽選語義驗證、特殊道具分類及防止重複 Zeny 結算。
