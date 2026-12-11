@@ -1,0 +1,2227 @@
+{
+  "sourceCommit": "1c3305835acb7387463b9e1395c2b58082bc8a1b",
+  "sourceLicense": "GPL-3.0-or-later (rAthena)",
+  "regions": {
+    "prontera": {
+      "source": "npc/re/mobs/fields/prontera.txt",
+      "maps": {
+        "prt_fild00": [
+          {
+            "id": 1012,
+            "name": "Roda Frog",
+            "spawnType": "monster",
+            "count": 169,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 360000
+          },
+          {
+            "id": 1083,
+            "name": "Shining Plant",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1800000
+          },
+          {
+            "id": 1094,
+            "name": "Ambernite",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1167,
+            "name": "Savage Babe",
+            "spawnType": "monster",
+            "count": 26,
+            "respawnMinMs": 5000
+          }
+        ],
+        "prt_fild01": [
+          {
+            "id": 1002,
+            "name": "Poring",
+            "spawnType": "monster",
+            "count": 42,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1007,
+            "name": "Fabre",
+            "spawnType": "monster",
+            "count": 42,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1063,
+            "name": "Lunatic",
+            "spawnType": "monster",
+            "count": 196,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1079,
+            "name": "Blue Plant",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 900000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 360000
+          }
+        ],
+        "prt_fild02": [
+          {
+            "id": 1018,
+            "name": "Creamy",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1031,
+            "name": "Poporing",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1083,
+            "name": "Shining Plant",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 1800000
+          },
+          {
+            "id": 1093,
+            "name": "Eclipse",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1800000
+          },
+          {
+            "id": 1174,
+            "name": "Stainer",
+            "spawnType": "monster",
+            "count": 188,
+            "respawnMinMs": 5000
+          }
+        ],
+        "prt_fild03": [
+          {
+            "id": 1031,
+            "name": "Poporing",
+            "spawnType": "monster",
+            "count": 38,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1057,
+            "name": "Yoyo",
+            "spawnType": "monster",
+            "count": 127,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1079,
+            "name": "Blue Plant",
+            "spawnType": "monster",
+            "count": 2,
+            "respawnMinMs": 900000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 180000
+          },
+          {
+            "id": 1128,
+            "name": "Horn",
+            "spawnType": "monster",
+            "count": 38,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1214,
+            "name": "Choco",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 5000
+          }
+        ],
+        "prt_fild04": [
+          {
+            "id": 1012,
+            "name": "Roda Frog",
+            "spawnType": "monster",
+            "count": 27,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 900000
+          },
+          {
+            "id": 1088,
+            "name": "Vocal",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1800000
+          },
+          {
+            "id": 1094,
+            "name": "Ambernite",
+            "spawnType": "monster",
+            "count": 111,
+            "respawnMinMs": 5000
+          }
+        ],
+        "prt_fild05": [
+          {
+            "id": 1004,
+            "name": "Hornet",
+            "spawnType": "monster",
+            "count": 199,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1048,
+            "name": "Thief Bug Egg",
+            "spawnType": "monster",
+            "count": 42,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1051,
+            "name": "Thief Bug",
+            "spawnType": "monster",
+            "count": 42,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1079,
+            "name": "Blue Plant",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 900000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 6,
+            "respawnMinMs": 900000
+          }
+        ],
+        "prt_fild06": [
+          {
+            "id": 1002,
+            "name": "Poring",
+            "spawnType": "monster",
+            "count": 32,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1007,
+            "name": "Fabre",
+            "spawnType": "monster",
+            "count": 149,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1063,
+            "name": "Lunatic",
+            "spawnType": "monster",
+            "count": 32,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 900000
+          }
+        ],
+        "prt_fild07": [
+          {
+            "id": 1052,
+            "name": "Rocker",
+            "spawnType": "monster",
+            "count": 203,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1084,
+            "name": "Black Mushroom",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 360000
+          },
+          {
+            "id": 1088,
+            "name": "Vocal",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1800000
+          },
+          {
+            "id": 1167,
+            "name": "Savage Babe",
+            "spawnType": "monster",
+            "count": 67,
+            "respawnMinMs": 5000
+          }
+        ],
+        "prt_fild08": [
+          {
+            "id": 1002,
+            "name": "Poring",
+            "spawnType": "monster",
+            "count": 87,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1007,
+            "name": "Fabre",
+            "spawnType": "monster",
+            "count": 77,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1008,
+            "name": "Pupa",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 10000
+          },
+          {
+            "id": 1063,
+            "name": "Lunatic",
+            "spawnType": "monster",
+            "count": 67,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 2398,
+            "name": "Little Poring",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 10000
+          }
+        ],
+        "prt_fild09": [
+          {
+            "id": 1058,
+            "name": "Metaller",
+            "spawnType": "monster",
+            "count": 91,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1081,
+            "name": "Yellow Plant",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 360000
+          },
+          {
+            "id": 1138,
+            "name": "Magnolia",
+            "spawnType": "monster",
+            "count": 212,
+            "respawnMinMs": 5000
+          }
+        ],
+        "prt_fild10": [
+          {
+            "id": 1031,
+            "name": "Poporing",
+            "spawnType": "monster",
+            "count": 22,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1033,
+            "name": "Elder Willow",
+            "spawnType": "monster",
+            "count": 157,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1083,
+            "name": "Shining Plant",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1800000
+          },
+          {
+            "id": 1085,
+            "name": "Red Mushroom",
+            "spawnType": "monster",
+            "count": 16,
+            "respawnMinMs": 360000
+          },
+          {
+            "id": 1104,
+            "name": "Coco",
+            "spawnType": "monster",
+            "count": 22,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1128,
+            "name": "Horn",
+            "spawnType": "monster",
+            "count": 22,
+            "respawnMinMs": 5000
+          }
+        ],
+        "prt_fild11": [
+          {
+            "id": 1085,
+            "name": "Red Mushroom",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 180000
+          },
+          {
+            "id": 1122,
+            "name": "Goblin",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1123,
+            "name": "Goblin",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1124,
+            "name": "Goblin",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1125,
+            "name": "Goblin",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1126,
+            "name": "Goblin",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1258,
+            "name": "Goblin Archer",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1280,
+            "name": "Goblin Steamrider",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1308,
+            "name": "Panzer Goblin",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1800000
+          },
+          {
+            "id": 1392,
+            "name": "Rotar Zairo",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 5000
+          }
+        ]
+      }
+    },
+    "payon": {
+      "source": "npc/re/mobs/fields/payon.txt",
+      "maps": {
+        "pay_fild01": [
+          {
+            "id": 1002,
+            "name": "Poring",
+            "spawnType": "monster",
+            "count": 38,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1007,
+            "name": "Fabre",
+            "spawnType": "monster",
+            "count": 38,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1010,
+            "name": "Willow",
+            "spawnType": "monster",
+            "count": 181,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 180000
+          }
+        ],
+        "pay_fild02": [
+          {
+            "id": 1014,
+            "name": "Spore",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1024,
+            "name": "Wormtail",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1025,
+            "name": "Boa",
+            "spawnType": "monster",
+            "count": 142,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 4,
+            "respawnMinMs": 360000
+          },
+          {
+            "id": 1085,
+            "name": "Red Mushroom",
+            "spawnType": "monster",
+            "count": 4,
+            "respawnMinMs": 360000
+          }
+        ],
+        "pay_fild03": [
+          {
+            "id": 1002,
+            "name": "Poring",
+            "spawnType": "monster",
+            "count": 25,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1007,
+            "name": "Fabre",
+            "spawnType": "monster",
+            "count": 130,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1008,
+            "name": "Pupa",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1010,
+            "name": "Willow",
+            "spawnType": "monster",
+            "count": 25,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 4,
+            "respawnMinMs": 180000
+          },
+          {
+            "id": 1085,
+            "name": "Red Mushroom",
+            "spawnType": "monster",
+            "count": 6,
+            "respawnMinMs": 900000
+          }
+        ],
+        "pay_fild04": [
+          {
+            "id": 1002,
+            "name": "Poring",
+            "spawnType": "monster",
+            "count": 16,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1031,
+            "name": "Poporing",
+            "spawnType": "monster",
+            "count": 141,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 360000
+          },
+          {
+            "id": 1083,
+            "name": "Shining Plant",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1800000
+          },
+          {
+            "id": 1090,
+            "name": "Mastering",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 3600000
+          },
+          {
+            "id": 1096,
+            "name": "Angeling",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 3600000
+          },
+          {
+            "id": 1113,
+            "name": "Drops",
+            "spawnType": "monster",
+            "count": 21,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1120,
+            "name": "Ghostring",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 3600000
+          },
+          {
+            "id": 1242,
+            "name": "Marin",
+            "spawnType": "monster",
+            "count": 32,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1582,
+            "name": "Deviling",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 7200000
+          }
+        ],
+        "pay_fild06": [
+          {
+            "id": 1014,
+            "name": "Spore",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1024,
+            "name": "Wormtail",
+            "spawnType": "monster",
+            "count": 140,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1025,
+            "name": "Boa",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 360000
+          },
+          {
+            "id": 1083,
+            "name": "Shining Plant",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1800000
+          },
+          {
+            "id": 1085,
+            "name": "Red Mushroom",
+            "spawnType": "monster",
+            "count": 8,
+            "respawnMinMs": 180000
+          }
+        ],
+        "pay_fild07": [
+          {
+            "id": 1018,
+            "name": "Creamy",
+            "spawnType": "monster",
+            "count": 26,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1060,
+            "name": "Bigfoot",
+            "spawnType": "monster",
+            "count": 174,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 8,
+            "respawnMinMs": 900000
+          },
+          {
+            "id": 1103,
+            "name": "Caramel",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1174,
+            "name": "Stainer",
+            "spawnType": "monster",
+            "count": 26,
+            "respawnMinMs": 5000
+          }
+        ],
+        "pay_fild08": [
+          {
+            "id": 1014,
+            "name": "Spore",
+            "spawnType": "monster",
+            "count": 148,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1024,
+            "name": "Wormtail",
+            "spawnType": "monster",
+            "count": 31,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1025,
+            "name": "Boa",
+            "spawnType": "monster",
+            "count": 31,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 60000
+          },
+          {
+            "id": 1083,
+            "name": "Shining Plant",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 3600000
+          }
+        ],
+        "pay_fild09": [
+          {
+            "id": 1033,
+            "name": "Elder Willow",
+            "spawnType": "monster",
+            "count": 25,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 360000
+          },
+          {
+            "id": 1083,
+            "name": "Shining Plant",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1800000
+          },
+          {
+            "id": 1104,
+            "name": "Coco",
+            "spawnType": "monster",
+            "count": 38,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1128,
+            "name": "Horn",
+            "spawnType": "monster",
+            "count": 181,
+            "respawnMinMs": 5000
+          }
+        ],
+        "pay_fild10": [
+          {
+            "id": 1079,
+            "name": "Blue Plant",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 360000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 360000
+          },
+          {
+            "id": 1115,
+            "name": "Eddga",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 7200000
+          },
+          {
+            "id": 1166,
+            "name": "Savage",
+            "spawnType": "monster",
+            "count": 64,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1277,
+            "name": "Greatest General",
+            "spawnType": "monster",
+            "count": 129,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1494,
+            "name": "Beetle King",
+            "spawnType": "monster",
+            "count": 64,
+            "respawnMinMs": 5000
+          }
+        ]
+      }
+    },
+    "geffen": {
+      "source": "npc/re/mobs/fields/geffen.txt",
+      "maps": {
+        "gef_fild00": [
+          {
+            "id": 1002,
+            "name": "Poring",
+            "spawnType": "monster",
+            "count": 34,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1007,
+            "name": "Fabre",
+            "spawnType": "monster",
+            "count": 34,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1011,
+            "name": "Chonchon",
+            "spawnType": "monster",
+            "count": 160,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1079,
+            "name": "Blue Plant",
+            "spawnType": "monster",
+            "count": 2,
+            "respawnMinMs": 900000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 6,
+            "respawnMinMs": 360000
+          }
+        ],
+        "gef_fild01": [
+          {
+            "id": 1012,
+            "name": "Roda Frog",
+            "spawnType": "monster",
+            "count": 112,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 360000
+          },
+          {
+            "id": 1089,
+            "name": "Toad",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 3600000
+          },
+          {
+            "id": 1094,
+            "name": "Ambernite",
+            "spawnType": "monster",
+            "count": 28,
+            "respawnMinMs": 5000
+          }
+        ],
+        "gef_fild02": [
+          {
+            "id": 1031,
+            "name": "Poporing",
+            "spawnType": "monster",
+            "count": 24,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1033,
+            "name": "Elder Willow",
+            "spawnType": "monster",
+            "count": 24,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1079,
+            "name": "Blue Plant",
+            "spawnType": "monster",
+            "count": 4,
+            "respawnMinMs": 360000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 8,
+            "respawnMinMs": 360000
+          },
+          {
+            "id": 1083,
+            "name": "Shining Plant",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1800000
+          },
+          {
+            "id": 1085,
+            "name": "Red Mushroom",
+            "spawnType": "monster",
+            "count": 6,
+            "respawnMinMs": 360000
+          },
+          {
+            "id": 1104,
+            "name": "Coco",
+            "spawnType": "monster",
+            "count": 172,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1128,
+            "name": "Horn",
+            "spawnType": "monster",
+            "count": 24,
+            "respawnMinMs": 5000
+          }
+        ],
+        "gef_fild03": [
+          {
+            "id": 1023,
+            "name": "Orc Warrior",
+            "spawnType": "monster",
+            "count": 73,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 21,
+            "respawnMinMs": 180000
+          },
+          {
+            "id": 1087,
+            "name": "Orc Hero",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 3600000
+          },
+          {
+            "id": 1273,
+            "name": "Orc Lady",
+            "spawnType": "monster",
+            "count": 160,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1686,
+            "name": "Orc Baby",
+            "spawnType": "monster",
+            "count": 24,
+            "respawnMinMs": 5000
+          }
+        ],
+        "gef_fild04": [
+          {
+            "id": 1007,
+            "name": "Fabre",
+            "spawnType": "monster",
+            "count": 25,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1011,
+            "name": "Chonchon",
+            "spawnType": "monster",
+            "count": 25,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1020,
+            "name": "Mandragora",
+            "spawnType": "monster",
+            "count": 125,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1063,
+            "name": "Lunatic",
+            "spawnType": "monster",
+            "count": 25,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 6,
+            "respawnMinMs": 360000
+          }
+        ],
+        "gef_fild05": [
+          {
+            "id": 1018,
+            "name": "Creamy",
+            "spawnType": "monster",
+            "count": 143,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1048,
+            "name": "Thief Bug Egg",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1051,
+            "name": "Thief Bug",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1056,
+            "name": "Smokie",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1078,
+            "name": "Red Plant",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 180000
+          },
+          {
+            "id": 1174,
+            "name": "Stainer",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          }
+        ],
+        "gef_fild06": [
+          {
+            "id": 1037,
+            "name": "Side Winder",
+            "spawnType": "monster",
+            "count": 36,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1083,
+            "name": "Shining Plant",
+            "spawnType": "monster",
+            "count": 4,
+            "respawnMinMs": 1800000
+          },
+          {
+            "id": 1139,
+            "name": "Mantis",
+            "spawnType": "monster",
+            "count": 36,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1155,
+            "name": "Petite",
+            "spawnType": "monster",
+            "count": 158,
+            "respawnMinMs": 5000
+          }
+        ],
+        "gef_fild07": [
+          {
+            "id": 1002,
+            "name": "Poring",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1007,
+            "name": "Fabre",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1008,
+            "name": "Pupa",
+            "spawnType": "monster",
+            "count": 134,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1011,
+            "name": "Chonchon",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1079,
+            "name": "Blue Plant",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 900000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 6,
+            "respawnMinMs": 360000
+          },
+          {
+            "id": 1083,
+            "name": "Shining Plant",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1800000
+          }
+        ],
+        "gef_fild08": [
+          {
+            "id": 1079,
+            "name": "Blue Plant",
+            "spawnType": "monster",
+            "count": 8,
+            "respawnMinMs": 900000
+          },
+          {
+            "id": 1118,
+            "name": "Flora",
+            "spawnType": "monster",
+            "count": 37,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1139,
+            "name": "Mantis",
+            "spawnType": "monster",
+            "count": 37,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1156,
+            "name": "Petite",
+            "spawnType": "monster",
+            "count": 163,
+            "respawnMinMs": 5000
+          }
+        ],
+        "gef_fild09": [
+          {
+            "id": 1012,
+            "name": "Roda Frog",
+            "spawnType": "monster",
+            "count": 24,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1079,
+            "name": "Blue Plant",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 900000
+          },
+          {
+            "id": 1085,
+            "name": "Red Mushroom",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 180000
+          },
+          {
+            "id": 1104,
+            "name": "Coco",
+            "spawnType": "monster",
+            "count": 98,
+            "respawnMinMs": 5000
+          }
+        ],
+        "gef_fild10": [
+          {
+            "id": 1023,
+            "name": "Orc Warrior",
+            "spawnType": "monster",
+            "count": 179,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1079,
+            "name": "Blue Plant",
+            "spawnType": "monster",
+            "count": 6,
+            "respawnMinMs": 900000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 360000
+          },
+          {
+            "id": 1190,
+            "name": "Orc Lord",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 7200000
+          },
+          {
+            "id": 1273,
+            "name": "Orc Lady",
+            "spawnType": "monster",
+            "count": 55,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1686,
+            "name": "Orc Baby",
+            "spawnType": "monster",
+            "count": 27,
+            "respawnMinMs": 5000
+          }
+        ],
+        "gef_fild11": [
+          {
+            "id": 1122,
+            "name": "Goblin",
+            "spawnType": "monster",
+            "count": 58,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1123,
+            "name": "Goblin",
+            "spawnType": "monster",
+            "count": 58,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1124,
+            "name": "Goblin",
+            "spawnType": "monster",
+            "count": 58,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1125,
+            "name": "Goblin",
+            "spawnType": "monster",
+            "count": 58,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1299,
+            "name": "Goblin Leader",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1800000
+          }
+        ]
+      }
+    },
+    "sewer": {
+      "source": "npc/re/mobs/dungeons/prt_sew.txt",
+      "maps": {
+        "prt_sewb1": [
+          {
+            "id": 1005,
+            "name": "Familiar",
+            "spawnType": "monster",
+            "count": 66,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1048,
+            "name": "Thief Bug Egg",
+            "spawnType": "monster",
+            "count": 106,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1051,
+            "name": "Thief Bug",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1175,
+            "name": "Tarou",
+            "spawnType": "monster",
+            "count": 13,
+            "respawnMinMs": 5000
+          }
+        ],
+        "prt_sewb2": [
+          {
+            "id": 1005,
+            "name": "Familiar",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1014,
+            "name": "Spore",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1048,
+            "name": "Thief Bug Egg",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1051,
+            "name": "Thief Bug",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1053,
+            "name": "Thief Bug Female",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1161,
+            "name": "Plankton",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1175,
+            "name": "Tarou",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 5000
+          }
+        ],
+        "prt_sewb3": [
+          {
+            "id": 1005,
+            "name": "Familiar",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1048,
+            "name": "Thief Bug Egg",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1051,
+            "name": "Thief Bug",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1053,
+            "name": "Thief Bug Female",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1054,
+            "name": "Thief Bug Male",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1077,
+            "name": "Poison Spore",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1175,
+            "name": "Tarou",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 5000
+          }
+        ],
+        "prt_sewb4": [
+          {
+            "id": 1048,
+            "name": "Thief Bug Egg",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1051,
+            "name": "Thief Bug",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1053,
+            "name": "Thief Bug Female",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1054,
+            "name": "Thief Bug Male",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1086,
+            "name": "Golden Thief Bug",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 3600000
+          },
+          {
+            "id": 1111,
+            "name": "Drainliar",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1209,
+            "name": "Cramp",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 5000
+          }
+        ]
+      }
+    },
+    "byalan": {
+      "source": "npc/re/mobs/dungeons/iz_dun.txt",
+      "maps": {
+        "iz_dun00": [
+          {
+            "id": 1066,
+            "name": "Vadon",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1068,
+            "name": "Hydra",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1070,
+            "name": "Kukre",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1084,
+            "name": "Black Mushroom",
+            "spawnType": "monster",
+            "count": 6,
+            "respawnMinMs": 180000
+          },
+          {
+            "id": 1141,
+            "name": "Marina",
+            "spawnType": "monster",
+            "count": 61,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1161,
+            "name": "Plankton",
+            "spawnType": "monster",
+            "count": 88,
+            "respawnMinMs": 5000
+          }
+        ],
+        "iz_dun01": [
+          {
+            "id": 1066,
+            "name": "Vadon",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1067,
+            "name": "Cornutus",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1068,
+            "name": "Hydra",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1070,
+            "name": "Kukre",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1084,
+            "name": "Black Mushroom",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 180000
+          },
+          {
+            "id": 1141,
+            "name": "Marina",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1161,
+            "name": "Plankton",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          }
+        ],
+        "iz_dun02": [
+          {
+            "id": 1044,
+            "name": "Obeaune",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1067,
+            "name": "Cornutus",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1068,
+            "name": "Hydra",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1084,
+            "name": "Black Mushroom",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 180000
+          },
+          {
+            "id": 1144,
+            "name": "Marse",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1264,
+            "name": "Merman",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 5000
+          }
+        ],
+        "iz_dun03": [
+          {
+            "id": 1045,
+            "name": "Marc",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1068,
+            "name": "Hydra",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 282000
+          },
+          {
+            "id": 1069,
+            "name": "Swordfish",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1142,
+            "name": "Marine Sphere",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1158,
+            "name": "Phen",
+            "spawnType": "monster",
+            "count": 45,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1264,
+            "name": "Merman",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 5000
+          }
+        ],
+        "iz_dun04": [
+          {
+            "id": 1065,
+            "name": "Strouf",
+            "spawnType": "monster",
+            "count": 58,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1068,
+            "name": "Hydra",
+            "spawnType": "monster",
+            "count": 18,
+            "respawnMinMs": 294000
+          },
+          {
+            "id": 1069,
+            "name": "Swordfish",
+            "spawnType": "monster",
+            "count": 11,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1108,
+            "name": "Deviace",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1142,
+            "name": "Marine Sphere",
+            "spawnType": "monster",
+            "count": 11,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1264,
+            "name": "Merman",
+            "spawnType": "monster",
+            "count": 61,
+            "respawnMinMs": 5000
+          }
+        ],
+        "iz_dun05": [
+          {
+            "id": 2198,
+            "name": "King Dramoh",
+            "spawnType": "monster",
+            "count": 25,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 2201,
+            "name": "Sropho",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 2202,
+            "name": "Kraken",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 7200000
+          },
+          {
+            "id": 2203,
+            "name": "Pot Dofle",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 2204,
+            "name": "Sedora",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 5000
+          }
+        ]
+      }
+    },
+    "payon_cave": {
+      "source": "npc/re/mobs/dungeons/pay_dun.txt",
+      "maps": {
+        "pay_dun00": [
+          {
+            "id": 1005,
+            "name": "Familiar",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1015,
+            "name": "Zombie",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1031,
+            "name": "Poporing",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1076,
+            "name": "Skeleton",
+            "spawnType": "monster",
+            "count": 35,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1078,
+            "name": "Red Plant",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 180000
+          },
+          {
+            "id": 1084,
+            "name": "Black Mushroom",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 360000
+          }
+        ],
+        "pay_dun01": [
+          {
+            "id": 1016,
+            "name": "Archer Skeleton",
+            "spawnType": "monster",
+            "count": 32,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1028,
+            "name": "Soldier Skeleton",
+            "spawnType": "monster",
+            "count": 53,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1078,
+            "name": "Red Plant",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 180000
+          },
+          {
+            "id": 1084,
+            "name": "Black Mushroom",
+            "spawnType": "monster",
+            "count": 7,
+            "respawnMinMs": 900000
+          },
+          {
+            "id": 1111,
+            "name": "Drainliar",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1116,
+            "name": "Eggyra",
+            "spawnType": "monster",
+            "count": 16,
+            "respawnMinMs": 5000
+          }
+        ],
+        "pay_dun02": [
+          {
+            "id": 1016,
+            "name": "Archer Skeleton",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1020,
+            "name": "Mandragora",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 300000
+          },
+          {
+            "id": 1026,
+            "name": "Munak",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1028,
+            "name": "Soldier Skeleton",
+            "spawnType": "monster",
+            "count": 45,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1031,
+            "name": "Poporing",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1068,
+            "name": "Hydra",
+            "spawnType": "monster",
+            "count": 31,
+            "respawnMinMs": 275000
+          },
+          {
+            "id": 1078,
+            "name": "Red Plant",
+            "spawnType": "monster",
+            "count": 8,
+            "respawnMinMs": 180000
+          },
+          {
+            "id": 1082,
+            "name": "White Plant",
+            "spawnType": "monster",
+            "count": 6,
+            "respawnMinMs": 180000
+          },
+          {
+            "id": 1084,
+            "name": "Black Mushroom",
+            "spawnType": "monster",
+            "count": 8,
+            "respawnMinMs": 600000
+          },
+          {
+            "id": 1180,
+            "name": "Nine Tail",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1188,
+            "name": "Bongun",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 5000
+          }
+        ],
+        "pay_dun03": [
+          {
+            "id": 1020,
+            "name": "Mandragora",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 300000
+          },
+          {
+            "id": 1026,
+            "name": "Munak",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1068,
+            "name": "Hydra",
+            "spawnType": "monster",
+            "count": 17,
+            "respawnMinMs": 600000
+          },
+          {
+            "id": 1078,
+            "name": "Red Plant",
+            "spawnType": "monster",
+            "count": 16,
+            "respawnMinMs": 180000
+          },
+          {
+            "id": 1079,
+            "name": "Blue Plant",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 600000
+          },
+          {
+            "id": 1080,
+            "name": "Green Plant",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 600000
+          },
+          {
+            "id": 1081,
+            "name": "Yellow Plant",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 600000
+          },
+          {
+            "id": 1082,
+            "name": "White Plant",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 180000
+          },
+          {
+            "id": 1170,
+            "name": "Sohee",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1180,
+            "name": "Nine Tail",
+            "spawnType": "monster",
+            "count": 2,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1185,
+            "name": "Whisper",
+            "spawnType": "monster",
+            "count": 4,
+            "respawnMinMs": 1800000
+          },
+          {
+            "id": 1186,
+            "name": "Giant Whisper",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 14400000
+          },
+          {
+            "id": 1188,
+            "name": "Bongun",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1277,
+            "name": "Greatest General",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 5000
+          }
+        ],
+        "pay_dun04": [
+          {
+            "id": 1016,
+            "name": "Archer Skeleton",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1078,
+            "name": "Red Plant",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 180000
+          },
+          {
+            "id": 1082,
+            "name": "White Plant",
+            "spawnType": "monster",
+            "count": 6,
+            "respawnMinMs": 180000
+          },
+          {
+            "id": 1083,
+            "name": "Shining Plant",
+            "spawnType": "monster",
+            "count": 2,
+            "respawnMinMs": 1800000
+          },
+          {
+            "id": 1110,
+            "name": "Dokebi",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1129,
+            "name": "Horong",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1150,
+            "name": "Moonlight Flower",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 3600000
+          },
+          {
+            "id": 1180,
+            "name": "Nine Tail",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1277,
+            "name": "Greatest General",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1290,
+            "name": "Skeleton General",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1301,
+            "name": "Am Mut",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1307,
+            "name": "Cat o' Nine Tails",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 3600000
+          }
+        ]
+      }
+    },
+    "sunken": {
+      "source": "npc/re/mobs/dungeons/treasure.txt",
+      "maps": {
+        "treasure01": [
+          {
+            "id": 1068,
+            "name": "Hydra",
+            "spawnType": "monster",
+            "count": 71,
+            "respawnMinMs": 180000
+          },
+          {
+            "id": 1070,
+            "name": "Kukre",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1071,
+            "name": "Pirate Skeleton",
+            "spawnType": "monster",
+            "count": 56,
+            "respawnMinMs": 5000
+          }
+        ],
+        "treasure02": [
+          {
+            "id": 1068,
+            "name": "Hydra",
+            "spawnType": "monster",
+            "count": 18,
+            "respawnMinMs": 300000
+          },
+          {
+            "id": 1070,
+            "name": "Kukre",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1071,
+            "name": "Pirate Skeleton",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1112,
+            "name": "Drake",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 7200000
+          },
+          {
+            "id": 1120,
+            "name": "Ghostring",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1980000
+          },
+          {
+            "id": 1143,
+            "name": "Marionette",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1179,
+            "name": "Whisper",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1191,
+            "name": "Mimic",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 5000
+          }
+        ]
+      }
+    }
+  }
+}
