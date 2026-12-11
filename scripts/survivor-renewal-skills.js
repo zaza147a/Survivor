@@ -182,6 +182,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     case "sightBlaster": return survivorSightBlasterCast(game,weapon,skill,rank);
     case "quagmire": return survivorQuagmireCast(game,weapon,skill,target,rank);
     case "iceWall": return survivorIceWallCast(game,weapon,skill,target,rank);
+    case "estimation": return survivorEstimationCast(game,weapon,skill,target);
     case "heal": {
       const power = Math.floor(((game.charExp?.level ?? 1) + game.stats.int) / 5) * 3 * rank + game.stats.matk;
       if (target?.def.undead) game.damageEnemy(target, power / 2, {src: weapon.id, element: "holy"});
@@ -703,6 +704,29 @@ function survivorWaterBallCast(game, weapon, skill, target, rank) {
     game.schedule(.15,strike);
   }
   game.schedule(.15,strike);
+  return true;
+}
+
+// Estimation reveals information only. Require a verified RO monster mapping,
+// rather than silently treating a native string ID as an original monster ID.
+function survivorEstimationCast(game, weapon, skill, target) {
+  if(!target||target.dead||target.removed||typeof game.survivorMonsterInfo!=="function")return false;
+  const source=game.survivorMonsterInfo(target);
+  if(!source||!Number.isInteger(source.Id))return false;
+  const fields=["Level","Size","Defense","MagicDefense","Race","Element","ElementLevel"];
+  if(fields.some(k=>source[k]==null))return false;
+  const info={id:source.Id,name:source.Name??source.AegisName??String(source.Id),
+    level:source.Level,size:source.Size,race:source.Race,element:source.Element,
+    elementLevel:source.ElementLevel,hp:Number.isFinite(target.hp)?Math.max(0,target.hp):null,
+    maxHp:Number.isFinite(target.maxHp)?target.maxHp:null,
+    baseDef:source.Defense,baseMdef:source.MagicDefense,attributeRates:{}};
+  // Original estimation displays these nine elemental multipliers (not Neutral).
+  for(const element of ["Water","Earth","Fire","Wind","Poison","Holy","Dark","Ghost","Undead"]){
+    const rate=game.survivorAttributeRate?.(element,source.Element,source.ElementLevel);
+    if(Number.isFinite(rate))info.attributeRates[element]=Math.max(0,rate);
+  }
+  if(typeof game.survivorShowMonsterInfo!=="function")return false;
+  game.survivorShowMonsterInfo(info);
   return true;
 }
 
