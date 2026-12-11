@@ -1,5 +1,5 @@
 import './native-host.mjs';
-import {renewalMonsterRecord,renewalAttributeRate,renewalBlacksmithModifiers,renewalWeaponAttackComponent,renewalResearchHitChance} from './survivor-renewal-stats.mjs';
+import {renewalMonsterRecord,renewalAttributeRate,renewalBlacksmithModifiers,renewalWeaponAttackComponent,renewalResearchHitChance,renewalWeaponSizeRate,renewalWeaponCatalog} from './survivor-renewal-stats.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
@@ -856,4 +856,24 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
  assert.equal(renewalResearchHitChance(200,150,0),.5);
  assert.equal(renewalResearchHitChance(300,150,10),1);
  assert.equal(renewalWeaponAttackComponent({...w,itemAtk:-1}),null);
+});
+
+ test('Renewal original weapon catalog and size overrides use exact IDs',()=>{
+ const items=read('./survivor-renewal-drop-items.json').items;
+ const weapons=renewalWeaponCatalog(items);
+ assert.equal(weapons.size,84);
+ for(const id of [1101,1201,1301,1501,1601,1701,13101]){
+   assert.equal(weapons.get(id).EquipLevelMin,1);
+   assert.equal(weapons.get(id).WeaponLevel,1);
+ }
+ assert.equal(weapons.get(13101).originalEquipLevelMin,10);
+ assert.equal(weapons.get(1601).MagicAttack,30);
+ assert.equal(weapons.get(1102).EquipLevelMin,2);
+ assert.equal(renewalWeaponSizeRate('Knuckle','Large'),75);
+ assert.equal(renewalWeaponSizeRate('Whip','Large'),75);
+ assert.equal(renewalWeaponSizeRate('1hAxe','Small'),50);
+ assert.equal(renewalWeaponSizeRate('Dagger','Large'),50);
+ assert.equal(renewalWeaponSizeRate('unknown','Large'),null);
+ assert.equal(renewalWeaponSizeRate('Dagger','unknown'),null);
+ assert.equal(renewalWeaponCatalog(items).get(1501).originalEquipLevelMin,2);
 });
