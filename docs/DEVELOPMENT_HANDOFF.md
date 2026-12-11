@@ -180,3 +180,5 @@
 - 663ca56 / 582387a：依固定rAthena battle.cpp battle_calc_base_weapon_attack、battle_calc_sizefix，新增獨立武器傷害component（武器本身ATK與status weapon ATK分開、variance、STR/DEX主屬性由呼叫端提供、最大化/暴擊取上限、過度精煉隨機值、武器倍率、體型修正），及武器研究相對命中率helper與測試。未接入正式傷害引擎，未將weapon research的額外武器ATK重複加入status欄位。七項鐵匠技能仍review；完整武器資料、雙持、技能例外、ASPD、抗性與實戰驗收尚缺。0d11993 CI 48843234173查詢時pending，本輪CI未確認。未改其他分支或職業平衡。
 
 - 33a0192 / 6fc290f：固定rAthena db/size_fix.yml及db/re/size_fix.yml合併體型修正，25種武器類型（含徒手），Renewal拳套/鞭大型75%。以原版ID建立武器catalog，78種掉落武器加6種未收錄初始武器共84種，七種初始武器保留原版ATK/MATK/孔數/射程/武器等級及原裝備等級metadata，另套Base Lv1例外。新增資料與體型測試；尚未接入正式裝備存檔及傷害引擎，非完整原版武器全集。6f7fb88 CI 48843621549查詢時in_progress，本輪CI未確認。未改其他分支或職業平衡。
+
+- 561fc7a / 1618125：從固定rAthena db/re/refine.yml匯入武器1～5級、防具1～2級、影子裝備精煉能力表，保留原始百分之一數值；status.cpp核對武器精煉ATK、非弓MATK、過度精煉浮動上限、Lv5武器P.ATK/S.MATK每精煉+2、防具精煉DEF合計後四捨五入。品質0～4倍率100/102/105/110/115%，目前採基礎值向下取整，精煉獨立不乘品質；卡片與詞條尚未接入。新增測試；尚未接入正式裝備/戰鬥，未匯入成功率、消耗或保護規則。6fb8528 CI 48843897659查詢時pending，本輪CI未確認，未修改其他分支或職業平衡。
