@@ -24,11 +24,14 @@ def prepare_client(client):
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx} from "./soul_linker-JI7_ZzFw.js";\n'
         'import {bindSoloControls,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloMovement,soloPriority,soloRules} from "./survivor-solo-card-controls.mjs";\n'
-        'import {renewalMonsterRecord,renewalEffectiveMonsterStats} from "./survivor-renewal-stats.mjs";\n'
+        'import {renewalMonsterRecord,renewalEffectiveMonsterStats,renewalAttributeRate} from "./survivor-renewal-stats.mjs";\n'
         "const survivorMonsterCatalog = "
         + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"], ensure_ascii=False, separators=(",", ":"))
         + ";\nconst survivorMonsterMapping = "
         + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monster-map.json").read_text(encoding="utf-8"))["mapping"], separators=(",", ":"))
+        + ";\n"
+        "const survivorAttributeTable = "
+        + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-attributes.json").read_text(encoding="utf-8"))["table"], separators=(",", ":"))
         + ";\n"
         "const survivorSolo = true;\n"
         'const survivorStarterBases={"1101":{"atk":25,"matk":0,"slots":3},"1201":{"atk":17,"matk":0,"slots":3},"1301":{"atk":38,"matk":0,"slots":3},"1501":{"atk":23,"matk":0,"slots":3},"1601":{"atk":15,"matk":30,"slots":3},"1701":{"atk":15,"matk":0,"slots":3},"13101":{"atk":30,"matk":0,"slots":2}};\n'
