@@ -120,7 +120,7 @@ test("verified original MVP skill coefficients",()=>{
  assert.equal(mvpSkillRatio(9999,1),null);
 });
 
-import {renewalMonsterStats,renewalEffectiveMonsterStats} from "./survivor-renewal-stats.mjs";
+import {renewalMonsterStats,renewalEffectiveMonsterStats,renewalMonsterRecord,renewalHitChance} from "./survivor-renewal-stats.mjs";
 test("Quagmire modifies derived monster HIT and FLEE only while active",()=>{
  const monster=Object.freeze({...mobs.monsters[1004]});
  const base=renewalMonsterStats(monster);
@@ -140,4 +140,17 @@ test("Quagmire modifies derived monster HIT and FLEE only while active",()=>{
  assert.equal(expired.flee,base.flee);
  assert.equal(monster.Agi,24);
  assert.equal(monster.Dex,6);
+});
+
+test("native monster mapping resolves only explicit original records",()=>{
+ const {mapping}=load("./survivor-renewal-monster-map.json");
+ assert.equal(Object.keys(mapping).length,72);
+ for(const id of Object.values(mapping))assert.ok(mobs.monsters[id]);
+ assert.equal(renewalMonsterRecord({def:{id:"poring"}},mobs.monsters,mapping).Id,1002);
+ assert.equal(renewalMonsterRecord({def:{id:"hornet"}},mobs.monsters,mapping).Id,1004);
+ assert.equal(renewalMonsterRecord({def:{id:"unknown"}},mobs.monsters,mapping),null);
+ assert.equal(renewalHitChance(150,150),.8);
+ assert.equal(renewalHitChance(100,200),.05);
+ assert.equal(renewalHitChance(300,100),1);
+ assert.equal(renewalHitChance(undefined,100),null);
 });
