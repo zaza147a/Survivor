@@ -28,7 +28,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -688,4 +688,31 @@ test('Manual Estimation only works when learned and active, skips unverified or 
  assert.equal(Object.keys(output[0].attributeRates).length,9);
  game.state='over';
  assert.equal(abilities.survivorManualEstimation(game),false);
+});
+
+test('Ice Wall damage restores only destroyed cells and old timers cannot damage replacement walls',()=>{
+ const queue=[],original=new Uint8Array(100).fill(1);
+ const walk={mask:original,flowCell:0,clearance:{},cellOf:(x,y)=>Math.floor(y/32)*10+Math.floor(x/32),lineClear:()=>true};
+ const game={walk,player:{x:16,y:144},enemiesInRadius:()=>[],schedule:(_delay,fn)=>queue.push(fn)};
+ const cast=()=>abilities.survivorIceWallCast(game,{id:'ro_wz_icewall'},renewal.ro_wz_icewall,{x:144,y:144},1);
+ const damage=(i,hp)=>abilities.survivorDamageIceWall(game,i,hp);
+ assert.equal(cast(),true);
+ assert.equal(damage(44,200),true);
+ assert.equal(walk.survivorIceWalls.get(44).hp,200);
+ assert.equal(walk.mask[44],0);
+ assert.equal(damage(44,200),true);
+ assert.equal(walk.mask[44],1);
+ assert.equal(walk.mask[34],0);
+ assert.equal(original[34],1);
+ assert.equal(damage(44,200),false);
+ assert.equal(damage(34,-50),false);
+ assert.equal(damage(34,Infinity),false);
+ assert.equal(cast(),true);
+ const replacement=walk.survivorIceWalls.get(44);
+ assert.equal(replacement.hp,400);
+ queue.shift()();
+ assert.equal(replacement.hp,400);
+ assert.equal(walk.survivorIceWalls.get(34).hp,350);
+ queue.shift()();
+ assert.equal(replacement.hp,350);
 });
