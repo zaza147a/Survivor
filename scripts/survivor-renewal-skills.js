@@ -9,6 +9,7 @@ const survivorRenewalElements = {
   Poison: "毒", Holy: "聖", Dark: "暗", Ghost: "念", Undead: "不死", Weapon: "武器",
 };
 const survivorRenewalClients = {
+  "ro_bs_hammerfall": {weapons: ["단검","검","도끼","양손도끼","클럽"]},
   "shield_boomerang": {needsShield: true},
   "ro_kn_spearstab": {weapons: ["창", "양손창"]},
   "pierce": {weapons: ["창", "양손창"]},
@@ -118,6 +119,7 @@ function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
   if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。";
+  if (id === "ro_bs_hammerfall") return "指定地面5×5格，1秒後以 "+survivorRenewalValue(skill.stunChance,rank)+"％基礎機率暈眩敵人4.5秒，不造成傷害。";
   if (id === "ro_wz_quagmire") return "指定地面形成泥沼，持續 "+survivorRenewalValue(skill.duration,rank)/1000+" 秒，最多3區；怪物移速降低，原版AGI/DEX降低 "+10*rank+" 點。";
   if (id === "ro_wz_estimation") return "手動查詢附近怪物的原版能力、屬性及目前HP，不造成傷害。";
   if (id === "sight") return "維持10秒火狩狀態，偵測周圍隱匿敵人，供火之獵殺消耗。";
@@ -186,6 +188,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     case "sight": return survivorSightCast(game,skill);
     case "sightBlaster": return survivorSightBlasterCast(game,weapon,skill,rank);
     case "quagmire": return survivorQuagmireCast(game,weapon,skill,target,rank);
+    case "hammerFall": return survivorHammerFallCast(game,weapon,skill,target,rank);
     case "iceWall": return survivorIceWallCast(game,weapon,skill,target,rank);
     case "estimation": return survivorEstimationCast(game,weapon,skill,target);
     case "heal": {
@@ -254,6 +257,10 @@ function survivorRenewalTargets(game, weapon, skill) {
   const mode = skill.kind;
   const reach = weapon.reach(game);
   if (mode === "heal") return game.priorityEnemies(8, reach).find(target => target.def.undead);
+  if(mode==="hammerFall"){
+    if(game.survivorHammerFallPending)return null;
+    return game.priorityEnemies(10,reach).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.hypot(e.x-game.player.x,e.y-game.player.y)<=reach);
+  }
   if(mode==="iceWall"){
     if(!game.walk?.cellOf)return null;
     const rank=survivorBaseSkillRank(game,weapon);
@@ -705,12 +712,17 @@ function survivorQuagmireCast(game, weapon, skill, target, rank) {
 // Hammer Fall is a no-damage control skill, not an attack-card multiplier.
 // Source: rAthena merchant/hammerfall.cpp, fixed Renewal revision.
 function survivorHammerFallCast(game,weapon,skill,target,rank){
-  if(!target||!Number.isFinite(target.x)||!Number.isFinite(target.y)||typeof game.applyStatus!=="function")return false;
+  if(!target||!Number.isFinite(target.x)||!Number.isFinite(target.y)||typeof game.applyStatus!=="function"||game.survivorHammerFallPending)return false;
+  if(game.player&&Math.hypot(target.x-game.player.x,target.y-game.player.y)>skill.range*32)return false;
   const half=(skill.area+.5)*32;
   const targets=[...new Set(game.enemiesInRadius(target.x,target.y,Math.SQRT2*half))].filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-target.x)<=half&&Math.abs(e.y-target.y)<=half);
   if(!targets.length)return false;
   const chance=Math.min(20+10*rank,50+5*rank)/100;
+  const token={};game.survivorHammerFallPending=token;
   game.schedule(1,()=>{
+    if(game.survivorHammerFallPending!==token)return;
+    game.survivorHammerFallPending=null;
+    if(game.state&&game.state!=="playing")return;
     for(const enemy of targets){
       if(enemy.dead||enemy.removed)continue;
       game.applyStatus(enemy,{src:weapon.id,stun:skill.duration2/1000,stunChance:chance});
@@ -1015,6 +1027,7 @@ function survivorRenewalWeapon(id, skill, create) {
   };
   weapon.reach = game => {
     const range = survivorRenewalValue(skill.range, survivorBaseSkillRank(game, weapon));
+    if(id==="ro_bs_hammerfall")return range*32;
     return Math.max(70, range > 0 ? range * 32 : (game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
@@ -1024,7 +1037,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
     const target = survivorRenewalTargets(game, weapon, skill);
     if (target) return {kind: "enemy", e: target, all: [target]};
-    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall"].includes(skill.kind)) return null;
+    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall"].includes(skill.kind)) return null;
     if (skill.kind === "heal" && game.hp >= game.stats.maxHp) return null;
     if (game.survivorRenewalBuffs?.get(id)?.until > game.time) return null;
     if (skill.kind === "hide" && game.hiddenUntil > game.time) return null;
@@ -1120,7 +1133,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","hammerFall"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks={};
