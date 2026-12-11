@@ -88,3 +88,5 @@
 - c3a370e：在正確 Survivor 分支修正 Renewal 攻擊命中特效選擇，11 個技能優先使用既有素材清冊中的專屬候選（神聖之光、槍械五招、手推車攻擊、金錢攻擊、火球術、冰凍術、雷擊術）；未映射仍使用屬性命中特效。僅候選映射，未確認 coffeePlayImpact 對各素材類型實際播放、原版動畫精確度、傷害時序或瀏覽器。未修改 master 或其他 repository。下一步驗證載入與逐招播放、投射物及地面特效。
 
 - a739da1：確認既有 coffeePlayImpact 可分派 STR 與 SPR；技能試玩進場時追加所選技能的專屬 SPR 素材至既有 loadSheets，去重並等待完成。STR 預載及正式遠征預載尚待核對，未驗證播放。未修改 master 或其他專案。
+
+- 6b7d071：查核現有 re.str() 為同步回傳資料、非同步載入材質，試玩頁現在等待所選專屬 STR 的 entry.loading，確認 entry.data.ready 才進場；失敗沿用試玩錯誤處理。前版 97c47d3 Pages 48817980751 success，c3a370e 48820638528 查詢時 in_progress，d79b4d5 48820883537 pending。新修改尚未確認 CI 或瀏覽器。仍須處理正式遠征預載、通用素材及投射物、地面特效。未改 master 或其他專案。
