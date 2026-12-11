@@ -175,3 +175,20 @@ test('Jupitel Thunder preserves rank-dependent hits and initial knockback', () =
     assert.equal(delays[0], .15);
   }
 });
+
+
+test('Vermilion retains pinned player formula and stays unavailable until ground mechanics are implemented', () => {
+  const skill = renewal.lord_of_vermilion;
+  assert.equal(skill.ratio[0], 500);
+  assert.equal(skill.ratio[9], 1400);
+  assert.equal(skill.hits, -20);
+  assert.equal(skill.unitLayout, 6);
+  assert.equal(skill.unitRange, 1);
+  assert.equal(skill.interval, 1250);
+  assert.equal(skill.duration, 1000);
+  assert.equal(skill.duration2, 18000);
+  assert.equal(skill.blindChance[0], 15);
+  assert.equal(skill.blindChance[9], 60);
+  assert.equal(abilities.survivorRenewalAllowed('lord_of_vermilion'), false);
+  assert.equal(abilities.survivorAttackCard('lord_of_vermilion'), false);
+});
