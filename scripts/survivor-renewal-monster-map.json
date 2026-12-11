@@ -1,5 +1,5 @@
 {
-  "policy": "Unique exact normalized native ID to AegisName and native Name to original Name; unmatched remain unmapped.",
+  "policy": "Unique exact normalized native ID to AegisName and native Name to original Name; unmatched remain unmapped. Nine manually checked original name aliases included; ambiguous variants remain unmapped.",
   "mapping": {
     "poring": 1002,
     "lunatic": 1063,
@@ -72,6 +72,15 @@
     "goblin_archer": 1258,
     "goblin_4": 1125,
     "goblin_5": 1126,
-    "goblin_leader": 1299
+    "goblin_leader": 1299,
+    "familiar": 1005,
+    "thief_bug_female": 1053,
+    "golden_thief_bug": 1086,
+    "orc_hero": 1087,
+    "willow": 1010,
+    "elder_willow": 1033,
+    "skel_archer": 1016,
+    "skel_soldier": 1028,
+    "orc_warrior": 1023
   }
 }
