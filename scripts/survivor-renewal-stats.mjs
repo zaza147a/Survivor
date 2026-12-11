@@ -208,3 +208,18 @@ export function renewalAffixStats(affixes,quality){
   }
   return stats;
 }
+
+// Parse only audited constant card commands; never execute original script text.
+// Unknown commands are reported rather than approximated as another bonus.
+const renewalCardSimpleKeys=Object.freeze({bStr:"str",bAgi:"agi",bVit:"vit",bInt:"int",bDex:"dex",bLuk:"luk",bMaxHP:"maxHp",bMaxSP:"maxSp",bBaseAtk:"baseAtk",bMatk:"matk",bDef:"def",bMdef:"mdef",bHit:"hit",bFlee:"flee",bFlee2:"perfectFlee",bCritical:"critical"});
+export function renewalCardEffects(card){
+  if(card?.Type!=="Card"||typeof card.Script!=="string")return null;
+  const effects={},unsupported=[];
+  for(const command of card.Script.split(";").map(s=>s.trim()).filter(Boolean)){
+    const match=/^bonus\s+(b\w+)\s*,\s*(-?\d+)\s*$/.exec(command);
+    if(!match||!Object.hasOwn(renewalCardSimpleKeys,match[1])){unsupported.push(command);continue;}
+    const key=renewalCardSimpleKeys[match[1]];
+    effects[key]=(effects[key]??0)+Number(match[2]);
+  }
+  return {effects,unsupported,complete:unsupported.length===0};
+}
