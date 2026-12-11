@@ -158,3 +158,7 @@
 - 6f2e753 / d4ed2ba / 141b802：固定rAthena battle.cpp attack hit核對，RENEWAL起始hitrate=0（非RENEWAL才80），公式修正為HIT-FLEE，預設5~100%；仍需技能特例、暴擊必中、魔法及攻擊者資料核對，不接入全局傷害。新增9筆原版名稱別名映射，合計81/141，歧義whisper/goblin/petite及自訂變種不猜測。測試同步修正。前次CI 48836525546於Test solo settings, movement, and save transfer失敗，詳細斷言未取得；本次CI未確認。未修改其他分支、未開放泥沼地或做職業平衡。
 
 - ad4b794 / cd9a38d：取得CI 48837141429 job 150166913823完整日誌，59項58通過1失敗；火狩registry測試在survivorRenewalWeapon fallback使用已轉passive且無create的we.concentration。改用we.bash.create作已稽核active shell，保留各技能aim/fire覆寫；新增全部自動輔助factory回歸測試。新CI尚未確認，不代表已部署；未改其他分支/平衡。
+
+- 72130c0 / 183ab03 / b42e5b7 / f254327 / 31ac159：原版怪物資料、81筆明確映射、有效素質查詢及固定rAthena Renewal 4×10×10屬性表納入生成網頁；尚未替換全局傷害/命中計算。
+- e6a64a7 / 503af86 / d19416c / eaae7aa / 5f01375 / 72f1ae2 / 7e15f0e / 7e5cfe4 / 2a84bee：怪物情報使用原版資料及九屬性倍率，繁中獨立面板顯示施放當下HP，手動按鈕（學習後/試玩選擇）、9格目標搜尋、排除隱藏/遮蔽/未映射怪物；不自動施放、不佔攻擊槽、結算/退出試玩清理；registry正式開放，新增真實資料回歸測試。仍需正常技能樹與瀏覽器驗證、CI確認；未確認所有離場路徑。
+- 5bb612a / 2072a2f：冰牆每格獨立Map/HP，共用受擊與自然衰減函式，歸零恢復碰撞及尋路快取，舊計時器以物件所有權檢查避免影響新牆；新增破壞/重建測試。固定rAthena skill.cpp證實UNT_ICEWALL可接受技能物件傷害及每秒減50HP；尚未核對攻擊者/技能資格及接入引擎，不擅自讓怪物碰撞即扣血。冰牆仍review，缺原版視覺、施放目標、實戰測試。CI尚未確認，未改其他分支或平衡。
