@@ -748,6 +748,21 @@ function survivorIceWallCast(game, weapon, skill, target, rank) {
   return true;
 }
 
+// Renewal battle_check_target BL_SKILL / WZ_ICEWALL, non-PvP expedition.
+// Only an explicit resolved skill-unit hit is accepted; proximity is not damage.
+// targetTrap comes from the original skill definition, not a caller's guessed element.
+function survivorIceWallTargetAllowed({skillKey, targetMode, targetTrap=false}={}){
+  if(typeof skillKey!=="string"||!["enemy","all"].includes(targetMode))return false;
+  if(["RK_DRAGONBREATH","RK_DRAGONBREATH_WATER","NC_SELFDESTRUCTION","NC_AXETORNADO","SR_SKYNETBLOW","HT_CLAYMORETRAP"].includes(skillKey))return false;
+  if(targetMode==="all"&&!targetTrap)return false;
+  return true;
+}
+function survivorHitIceWall(game,cell,amount,hit){
+  if(!cell||game.walk?.survivorIceWalls?.get(cell.index)!==cell)return false;
+  if(!survivorIceWallTargetAllowed(hit))return false;
+  return survivorDamageIceWall(game,cell.index,amount);
+}
+
 // One damage entry point for natural decay and future verified unit attacks.
 // Ownership checks prevent an old wall timer from freeing a newer wall.
 function survivorDamageIceWall(game,index,amount){
