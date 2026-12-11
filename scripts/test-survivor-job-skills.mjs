@@ -1,5 +1,5 @@
 import './native-host.mjs';
-import {renewalMonsterRecord,renewalAttributeRate,renewalBlacksmithModifiers,renewalWeaponAttackComponent,renewalResearchHitChance,renewalWeaponSizeRate,renewalWeaponCatalog,renewalRefineBonus,renewalQualityBase,renewalEquippedWeaponStats,renewalArmorRefineDefense,renewalRefineQuote,renewalRefineOutcome,renewalRollAffixes,renewalAffixStats} from './survivor-renewal-stats.mjs';
+import {renewalMonsterRecord,renewalAttributeRate,renewalBlacksmithModifiers,renewalWeaponAttackComponent,renewalResearchHitChance,renewalWeaponSizeRate,renewalWeaponCatalog,renewalRefineBonus,renewalQualityBase,renewalEquippedWeaponStats,renewalArmorRefineDefense,renewalRefineQuote,renewalRefineOutcome,renewalRollAffixes,renewalAffixStats,renewalCardEffects} from './survivor-renewal-stats.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
@@ -918,4 +918,26 @@ test('Survivor affixes use unique six-stat keys and quality-specific counts',()=
  assert.equal(renewalAffixStats([{stat:'str',value:4},{stat:'str',value:4}],3),null);
  assert.equal(renewalAffixStats([{stat:'str',value:99}],0),null);
  assert.equal(renewalRollAffixes(5),null);
+});
+
+test('Original card parser preserves distinct effect types and unsupported conditions',()=>{
+ const records=Object.values(read('./survivor-renewal-drop-items.json').items).filter(x=>x.Type==='Card');
+ const card=id=>renewalCardEffects(records.find(x=>x.Id===id));
+ assert.equal(records.length,108);
+ assert.equal(card(4001).effects.luk,2);
+ assert.equal(card(4001).effects.perfectFlee,1);
+ assert.equal(card(4035).indexed.damageRace.DemiHuman,20);
+ assert.equal(card(4035).indexed.damageRace.Player_Human,20);
+ assert.equal(card(4105).indexed.resistStatus.Freeze,10000);
+ assert.equal(card(4105).indexed.resistElement.Water,5);
+ assert.equal(card(4102).indexed.resistElement.Ghost,-50);
+ assert.equal(card(4047).flags.defenseElement,'Ghost');
+ assert.equal(card(4137).flags.noSizeFix,true);
+ assert.equal(card(4040).skills.AL_TELEPORT,1);
+ assert.equal(card(4159).complete,false);
+ assert.equal(card(4159).effects.flee,undefined);
+ assert.equal(card(4159).effects.agi,2);
+ assert.equal(card(4212).complete,false);
+ assert.equal(card(4128).effects.magicImmunity,100);
+ for(const row of records)assert.ok(renewalCardEffects(row),row.Name);
 });
