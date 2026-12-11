@@ -318,6 +318,33 @@ const survivorRenewalImpactFx = Object.freeze({
 // matching the native renderer's 2600 world units/second. Damage scheduling
 // remains independent of the optional visual quality setting.
 const survivorArrowIds = new Set(["double_strafe", "arrow_repel", "phantasmic_arrow", "ro_dc_throwarrow"]);
+// Existing original texture assets; this is visual-only, not a second damage projectile.
+const survivorThrownFx = {
+  shuriken: ["tex_shuriken",540,18,1],
+  kunai: ["tex_kunai",760,0,1],
+  huuma: ["tex_huuma",380,14,2.4],
+  spear_boomerang: ["tex_goblin_spear",900,0,1],
+};
+function survivorThrowFx(game,target,profile) {
+  const [key,speed,spin,scale] = profile;
+  const texture = re.fxTextures.get(key);
+  if (!texture || !game.fxRoom()) return;
+  const x=game.player.x,y=game.player.y,dx=target.x-x,dy=target.y-y;
+  const duration=Math.hypot(dx,dy)/speed*1000;
+  if (!(duration>0)) return;
+  const sprite=new ja(texture);
+  sprite.anchor.set(.5);sprite.scale.set(scale);
+  const start=game.world3d.project(x,y),end=game.world3d.project(target.x,target.y);
+  const angle=Math.atan2(end.y-start.y,end.x-start.x);
+  const view=new be();view.addChild(sprite);
+  const anchor={x,y};let elapsed=0;
+  game.addFx({view,anchor,upright:true,lift:40,update(ms){
+    elapsed+=ms;const t=Math.min(1,elapsed/duration);
+    anchor.x=x+dx*t;anchor.y=y+dy*t;
+    sprite.rotation=angle+spin*elapsed/1000;
+    return elapsed>=duration;
+  }});
+}
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -388,14 +415,16 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   }
   const bolt = weapon.id === "firebolt" ? "fire" : weapon.id === "coldbolt" ? "water" : null;
   const soul = weapon.id === "soul_strike";
+  const thrown = target && survivorThrownFx[weapon.id];
   if (weapon.id === "thunderstorm" && game.fxRoom()) {
     const effect = xt("str_thunderstorm", x, y, .7, 0);
     if (effect) game.addFx(effect);
   }
-  const delay = bolt ? .45 : soul ? .25 : weapon.id === "arrow_shower" ? .15 : flight;
+  const delay = thrown ? distance/thrown[1] : bolt ? .45 : soul ? .25 : weapon.id === "arrow_shower" ? .15 : flight;
   const launch = i => {
     if (!target || target.dead || target.removed || !game.fxRoom()) return;
-    if (bolt) {
+    if (thrown) survivorThrowFx(game,target,thrown);
+    else if (bolt) {
       const effect = survivorNativeBoltFx(bolt, target.x, target.y);
       if (effect) game.addFx(effect);
     } else if (soul && re.sheets.has("fx_particle1")) {
@@ -404,7 +433,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   };
   for (let i = 0; i < maxRepeats; i++) {
     const start = i * interval;
-    if (bolt || soul) {
+    if (bolt || soul || thrown) {
       if (start <= 0) launch(i);
       else game.schedule(start, () => launch(i));
     }
