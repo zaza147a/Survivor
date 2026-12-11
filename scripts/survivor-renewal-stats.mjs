@@ -49,3 +49,11 @@ export function renewalHitChance(attackerHit, defenderFlee, min=5, max=100){
   if(!Number.isFinite(attackerHit)||!Number.isFinite(defenderFlee))return null;
   return Math.max(min,Math.min(max,attackerHit-defenderFlee))/100;
 }
+
+export function renewalAttributeRate(table, attack, defense, level){
+  if(!Number.isInteger(level)||level<1||level>4)return null;
+  const row=table?.[String(level)];
+  if(!row||!Object.hasOwn(row,attack)||!Object.hasOwn(row[attack],defense))return null;
+  const rate=row[attack][defense];
+  return Number.isFinite(rate)?rate:null;
+}
