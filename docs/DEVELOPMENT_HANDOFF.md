@@ -178,3 +178,5 @@
 - 7ad68fb / d1c0041：固定rAthena status.cpp、battle.cpp及skill_db核對鐵匠七技能，新增renewalBlacksmithModifiers與測試，分離STR、mastery ATK（手推車攻擊例外）、武器ATK、相對命中率、屬性抗性、ASPD rate、sizefix、skillratio及最大武器roll。速度激發保留原版自身300‰及斧/鈍器限制；Renewal ASPD其他加成層仍需整合。原版長持續時間及最大化SP間隔僅metadata，正式倖存者持續時間及無SP適配待定。七技能仍review，尚未接入正式傷害/ASPD/抗性或registry。2459a89 CI 48842773027查詢時pending，本輪CI未確認。未改其他分支或職業平衡。
 
 - 663ca56 / 582387a：依固定rAthena battle.cpp battle_calc_base_weapon_attack、battle_calc_sizefix，新增獨立武器傷害component（武器本身ATK與status weapon ATK分開、variance、STR/DEX主屬性由呼叫端提供、最大化/暴擊取上限、過度精煉隨機值、武器倍率、體型修正），及武器研究相對命中率helper與測試。未接入正式傷害引擎，未將weapon research的額外武器ATK重複加入status欄位。七項鐵匠技能仍review；完整武器資料、雙持、技能例外、ASPD、抗性與實戰驗收尚缺。0d11993 CI 48843234173查詢時pending，本輪CI未確認。未改其他分支或職業平衡。
+
+- 33a0192 / 6fc290f：固定rAthena db/size_fix.yml及db/re/size_fix.yml合併體型修正，25種武器類型（含徒手），Renewal拳套/鞭大型75%。以原版ID建立武器catalog，78種掉落武器加6種未收錄初始武器共84種，七種初始武器保留原版ATK/MATK/孔數/射程/武器等級及原裝備等級metadata，另套Base Lv1例外。新增資料與體型測試；尚未接入正式裝備存檔及傷害引擎，非完整原版武器全集。6f7fb88 CI 48843621549查詢時in_progress，本輪CI未確認。未改其他分支或職業平衡。
