@@ -266,7 +266,7 @@ function survivorRenewalFirewall(game, weapon, skill, target) {
   // Native STR supports a requested playback duration (milliseconds).
   // Keep each visual tied to the live wall cell, including charge depletion.
   for (const [index, cell] of cells.entries()) {
-    if (!game.fxRoom()) break;
+    if (!game.fxRoom?.()) break;
     const effect = xt(index % 2 ? "str_firewall2" : "str_firewall1", cell.x, cell.y, .7, 0, Math.max(0, (end - game.time) * 1000));
     if (!effect) continue;
     const update = effect.update.bind(effect);
@@ -328,7 +328,7 @@ const survivorThrownFx = {
 function survivorThrowFx(game,target,profile) {
   const [key,speed,spin,scale] = profile;
   const texture = re.fxTextures.get(key);
-  if (!texture || !game.fxRoom()) return;
+  if (!texture || !game.fxRoom?.()) return;
   const x=game.player.x,y=game.player.y,dx=target.x-x,dy=target.y-y;
   const duration=Math.hypot(dx,dy)/speed*1000;
   if (!(duration>0)) return;
@@ -405,24 +405,24 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const dx = x - game.player.x, dy = y - game.player.y;
   const distance = Math.hypot(dx, dy);
   const flight = arrow ? distance / 2600 : 0;
-  if (arrow && distance > 0 && re.sheets.has("fx_arrow")) {
+  if (arrow && distance > 0 && game.fxRoom?.() && re.sheets?.has("fx_arrow")) {
     for (let i = 0; i < maxRepeats; i++)
       fv(game, game.player.x, game.player.y, Math.atan2(dy, dx), distance, "arrow", i * interval * 1000);
   }
-  if (weapon.id === "arrow_shower" && re.sheets.has("fx_arrow")) {
+  if (weapon.id === "arrow_shower" && game.fxRoom?.() && re.sheets?.has("fx_arrow")) {
     const cells = targets().filter(enemy => !enemy.dead && !enemy.removed).slice(0, 12);
     tA(game, cells.map(enemy => ({x: enemy.x, y: enemy.y})));
   }
   const bolt = weapon.id === "firebolt" ? "fire" : weapon.id === "coldbolt" ? "water" : null;
   const soul = weapon.id === "soul_strike";
   const thrown = target && survivorThrownFx[weapon.id];
-  if (weapon.id === "thunderstorm" && game.fxRoom()) {
+  if (weapon.id === "thunderstorm" && game.fxRoom?.()) {
     const effect = xt("str_thunderstorm", x, y, .7, 0);
     if (effect) game.addFx(effect);
   }
   const delay = thrown ? distance/thrown[1] : bolt ? .45 : soul ? .25 : weapon.id === "arrow_shower" ? .15 : flight;
   const launch = i => {
-    if (!target || target.dead || target.removed || !game.fxRoom()) return;
+    if (!target || target.dead || target.removed || !game.fxRoom?.()) return;
     if (thrown) survivorThrowFx(game,target,thrown);
     else if (bolt) {
       const effect = survivorNativeBoltFx(bolt, target.x, target.y);
