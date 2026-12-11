@@ -345,11 +345,40 @@ function survivorThrowFx(game,target,profile) {
     return elapsed>=duration;
   }});
 }
+// Vermilion is one aggregate damage event per enemy, not twenty full attacks.
+// The square ground footprint adapts the RO unit layout to 32-unit Survivor cells.
+function survivorVermilionAttack(game, weapon, skill, target, rank) {
+  if (!target) return false;
+  const {x, y} = target;
+  const half = (skill.unitLayout + skill.unitRange + .5) * 32;
+  const mod = weapon.mod(game);
+  const base = Math.max(1, game.stats.matk);
+  const ratio = survivorRenewalValue(skill.ratio, rank) / 100;
+  if (game.fxRoom?.()) {
+    const effect = xt("str_thunderstorm", x, y, 2.4, 0);
+    if (effect) game.addFx(effect);
+  }
+  const seen = new Set();
+  for (const enemy of game.enemiesInRadius(x, y, Math.SQRT2 * half)) {
+    if (seen.has(enemy) || enemy.dead || enemy.removed ||
+        Math.abs(enemy.x - x) > half || Math.abs(enemy.y - y) > half) continue;
+    seen.add(enemy);
+    game.damageEnemy(enemy, Math.round(base * ratio * (1 + mod.dmg)), {
+      ...mod.hit, src: weapon.id, element: "wind", part: "技能",
+      fromX: x, fromY: y, blind: skill.duration2 / 1000,
+      blindChance: survivorRenewalValue(skill.blindChance, rank) / 100,
+    });
+    coffeePlayImpact(game, enemy, "str_lightning");
+  }
+  return true;
+}
+
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
   const centered = skill.target === "Self";
   if (!target && !centered) return false;
+  if (weapon.id === "lord_of_vermilion") return survivorVermilionAttack(game, weapon, skill, target, rank);
   if (skill.behavior === "firewall") return survivorRenewalFirewall(game, weapon, skill, target);
   const {x, y} = centered ? game.player : target;
   const area = survivorRenewalValue(skill.area, rank);
