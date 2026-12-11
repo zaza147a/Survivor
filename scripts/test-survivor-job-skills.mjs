@@ -1,5 +1,5 @@
 import './native-host.mjs';
-import {renewalMonsterRecord,renewalAttributeRate,renewalBlacksmithModifiers,renewalWeaponAttackComponent,renewalResearchHitChance,renewalWeaponSizeRate,renewalWeaponCatalog,renewalRefineBonus,renewalQualityBase,renewalEquippedWeaponStats,renewalArmorRefineDefense,renewalRefineQuote,renewalRefineOutcome} from './survivor-renewal-stats.mjs';
+import {renewalMonsterRecord,renewalAttributeRate,renewalBlacksmithModifiers,renewalWeaponAttackComponent,renewalResearchHitChance,renewalWeaponSizeRate,renewalWeaponCatalog,renewalRefineBonus,renewalQualityBase,renewalEquippedWeaponStats,renewalArmorRefineDefense,renewalRefineQuote,renewalRefineOutcome,renewalRollAffixes,renewalAffixStats} from './survivor-renewal-stats.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
@@ -904,4 +904,18 @@ test('Survivor refinement uses original costs but protects equipment',()=>{
  assert.equal(renewalRefineOutcome('Armor',1,6,'HD',.99).refine,6);
  assert.equal(renewalRefineQuote('Weapon',1,20,'Normal'),null);
  assert.equal(renewalRefineOutcome('Weapon',1,7,'Normal',1),null);
+});
+
+test('Survivor affixes use unique six-stat keys and quality-specific counts',()=>{
+ const counts=[1,1,1,2,3],min=[1,1,2,3,4],max=[2,3,4,5,6];
+ for(let q=0;q<5;q++){
+  const low=renewalRollAffixes(q,()=>0),high=renewalRollAffixes(q,()=>.999999);
+  assert.equal(low.length,counts[q]);assert.equal(new Set(low.map(x=>x.stat)).size,counts[q]);
+  assert.ok(low.every(x=>x.value===min[q]));assert.ok(high.every(x=>x.value===max[q]));
+  assert.equal(Object.values(renewalAffixStats(high,q)).reduce((a,b)=>a+b,0),counts[q]*max[q]);
+ }
+ assert.equal(renewalAffixStats([{stat:'atk',value:1}],0),null);
+ assert.equal(renewalAffixStats([{stat:'str',value:4},{stat:'str',value:4}],3),null);
+ assert.equal(renewalAffixStats([{stat:'str',value:99}],0),null);
+ assert.equal(renewalRollAffixes(5),null);
 });
