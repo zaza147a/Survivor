@@ -1,5 +1,5 @@
 import './native-host.mjs';
-import {renewalMonsterRecord,renewalAttributeRate,renewalBlacksmithModifiers,renewalWeaponAttackComponent,renewalResearchHitChance,renewalWeaponSizeRate,renewalWeaponCatalog} from './survivor-renewal-stats.mjs';
+import {renewalMonsterRecord,renewalAttributeRate,renewalBlacksmithModifiers,renewalWeaponAttackComponent,renewalResearchHitChance,renewalWeaponSizeRate,renewalWeaponCatalog,renewalRefineBonus,renewalQualityBase,renewalEquippedWeaponStats,renewalArmorRefineDefense} from './survivor-renewal-stats.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
@@ -876,4 +876,20 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
  assert.equal(renewalWeaponSizeRate('unknown','Large'),null);
  assert.equal(renewalWeaponSizeRate('Dagger','unknown'),null);
  assert.equal(renewalWeaponCatalog(items).get(1501).originalEquipLevelMin,2);
+});
+
+ test('Renewal refine bonuses and Survivor quality remain independent',()=>{
+ const item={Type:'Weapon',SubType:'1hSword',Attack:100,MagicAttack:20,WeaponLevel:4};
+ const white=renewalEquippedWeaponStats(item,{quality:0,refine:10});
+ const red=renewalEquippedWeaponStats(item,{quality:4,refine:10});
+ assert.equal(white.itemAtk,100);assert.equal(red.itemAtk,115);
+ assert.equal(red.itemMatk,23);assert.equal(red.refineAtk,70);assert.equal(red.refineMatk,70);
+ assert.equal(red.overrefine,84);assert.equal(white.overrefine,red.overrefine);
+ assert.equal(renewalEquippedWeaponStats({...item,SubType:'Bow'},{refine:10}).refineMatk,0);
+ assert.equal(renewalEquippedWeaponStats({...item,WeaponLevel:5},{refine:10}).patk,20);
+ assert.equal(renewalRefineBonus('Weapon',4,16).bonus,160);
+ assert.equal(renewalRefineBonus('Weapon',4,0).bonus,0);
+ assert.equal(renewalRefineBonus('Weapon',4,21),null);
+ assert.equal(renewalQualityBase(100,5),null);
+ assert.equal(renewalArmorRefineDefense([{level:2,refine:2},{level:2,refine:2}]),5);
 });
