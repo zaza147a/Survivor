@@ -22,7 +22,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -457,4 +457,27 @@ test('Sight Blaster waits for proximity, triggers once and expires without damag
   queue.shift()();
   assert.equal(output.length,1);
   assert.equal(game.survivorSightBlasterUntil,0);
+});
+
+test('Quagmire limits active fields, affects only living enemies within square, and expires',()=>{
+  const target={x:0,y:0},inside={x:80,y:80,def:{}},outside={x:81,y:0,def:{}},dead={x:0,y:0,dead:true};
+  const queue=[],status=[];
+  const game={time:10,enemiesInRadius:()=>[inside,inside,outside,dead],applyStatus:(enemy,hit)=>status.push({enemy,hit}),schedule:(delay,fn)=>queue.push({delay,fn})};
+  const weapon={id:'ro_wz_quagmire'};
+  const cast=(rank=1)=>abilities.survivorQuagmireCast(game,weapon,renewal.ro_wz_quagmire,target,rank);
+  assert.equal(abilities.survivorQuagmireCast(game,weapon,renewal.ro_wz_quagmire,null,1),false);
+  assert.equal(cast(),true);
+  assert.equal(status.length,1);
+  assert.equal(status[0].enemy,inside);
+  assert.equal(status[0].hit.slow,.25);
+  assert.equal(game.survivorQuagmires[0].end,15);
+  assert.equal(cast(5),true);
+  assert.equal(game.survivorQuagmires[1].end,35);
+  assert.equal(cast(),true);
+  assert.equal(cast(),false);
+  game.time=15;
+  queue.shift().fn();
+  assert.equal(game.survivorQuagmires.length,2);
+  assert.equal(cast(),true);
+  assert.equal(game.survivorQuagmires.length,2);
 });
