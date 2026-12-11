@@ -117,6 +117,7 @@ function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
   if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。";
+  if (id === "storm_gust") return "指定地面持續4.5秒，每450毫秒造成 " + survivorRenewalValue(skill.ratio,rank) + "％ 水屬性魔法傷害，擊退2格，基礎冰凍機率 " + survivorRenewalValue(skill.freezeChance,rank) + "％。";
   if (skill.kind !== "attack") return survivorRenewalDescriptions[skill.kind] ?? survivorNativeDescriptions[id] ?? "依原版技能的專屬規則執行。";
   const target = {Self: "以自身為中心", Ground: "指定地面", Attack: "指定敵人"}[skill.target];
   const kind = skill.magic ? "魔法" : "物理";
@@ -410,6 +411,10 @@ function survivorStormGustAttack(game, weapon, skill, target, rank) {
   const mod = weapon.mod(game);
   const damage = Math.round(Math.max(1,game.stats.matk) * survivorRenewalValue(skill.ratio,rank)/100 * (1+mod.dmg));
   const pulse = () => {
+    if (game.fxRoom?.()) {
+      const effect = survivorNativeFrostFx(game,x,y);
+      if (effect) game.addFx(effect);
+    }
     const seen = new Set();
     for (const enemy of game.enemiesInRadius(x,y,Math.SQRT2*half)) {
       if (seen.has(enemy) || enemy.dead || enemy.removed || Math.abs(enemy.x-x)>half || Math.abs(enemy.y-y)>half) continue;
@@ -551,7 +556,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
 }
 
 function survivorRenewalWeapon(id, skill, create) {
-  const attack = skill.kind === "attack";
+  const attack = skill.kind === "attack" || id === "storm_gust";
   const weapon = create?.() ?? (attack ? we.bash : we.concentration).create();
   weapon.id = id;
   weapon.coffeeMaxLevel = skill.rank;
@@ -596,7 +601,7 @@ function survivorApplyRenewalDefinitions(registry) {
   for (const [id, skill] of Object.entries(survivorRenewal)) {
     const def = registry[id];
     if (!def) continue;
-    if (skill.kind === "native") {
+    if (skill.kind === "native" && id !== "storm_gust") {
       registry[id] = {...def, name: skill.name, desc: level => survivorRenewalDescription(id, level)};
       continue;
     }
