@@ -265,7 +265,7 @@ function survivorRenewalTargets(game, weapon, skill) {
       const distance=Math.min(len-step,reach-step);
       if(distance<step*2)continue;
       const point={x:game.player.x+dx/len*distance,y:game.player.y+dy/len*distance};
-      if(survivorIceWallCells(game,point,rank).length>=3)return point;
+      if(survivorIceWallCells(game,point,rank).length>=3)return {...point,survivorAutoIceWall:true};
     }
     return null;
   }
@@ -728,7 +728,7 @@ function survivorIceWallCells(game,target,rank) {
 function survivorIceWallCast(game, weapon, skill, target, rank) {
   const walk=game.walk;
   const cells=survivorIceWallCells(game,target,rank);
-  if(!cells.length)return false;
+  if(!cells.length||(target.survivorAutoIceWall&&cells.length<3))return false;
   if(!walk.survivorIceWallPrivateMask){
     walk.mask=walk.mask.slice();
     walk.survivorIceWallPrivateMask=true;
