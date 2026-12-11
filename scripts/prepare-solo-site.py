@@ -32,6 +32,8 @@ def prepare_client(client):
     )
     # Keep the client on its local guest save path and skip server-only actions.
     replacements = (
+        # Grant the existing starter weapon set once; preserve current job auto-equip.
+        ('a.starterGiven=!0}function lC(a,e)', 'for(const id of [1101,1601,1701,1501,1201,1301,13101]){const def=Ae[id];if(def&&!a.inventory.some(item=>item.itemId===id&&item.owner===a.id))a.inventory.push({...Lh(id,def.cardSlots),owner:a.id})}a.starterGiven=!0}function lC(a,e)'),
         # Promotion is voluntary and unlocked by Job level, not a map clear.
         ('function io(a){if((a.stagesCleared??[]).includes("prt_castle"))localActivateSecond(a);', 'function io(a){localActivateSecond(a);'),
         ('if(coffeeCastleLocked(s,a)){if(!ce)await os(a.id);return}', 'if(!survivorSolo&&coffeeCastleLocked(s,a)){if(!ce)await os(a.id);return}'),
