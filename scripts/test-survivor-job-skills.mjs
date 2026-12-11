@@ -373,3 +373,35 @@ test('Frost Nova uses caster-centered Renewal damage and player freeze chance',(
     assert.equal(effects[0].y,0);
   }
 });
+
+
+test('Renewal overrides of native ground spells acquire automatic enemy targets',()=>{
+  const target={x:100,y:0,def:{}};
+  for(const id of ['storm_gust','meteor_storm','fire_pillar']){
+    const weapon=registry[id].create();
+    weapon.survivorBaseRank=10;
+    weapon.mod=()=>({dmg:0,reach:0});
+    const game={stats:{atkRange:70},time:0,priorityEnemies:(count,reach)=>{assert.equal(count,10);assert.equal(reach,288);return [target];}};
+    const aim=weapon.aim(game);
+    assert.equal(aim.kind,'enemy');
+    assert.equal(aim.e,target);
+    game.priorityEnemies=()=>[];
+    assert.equal(weapon.aim(game),null);
+  }
+  const weapon=registry.frost_nova.create();
+  weapon.survivorBaseRank=10;
+  weapon.mod=()=>({dmg:0,reach:0});
+  assert.equal(weapon.aim({stats:{atkRange:70},time:0,priorityEnemies:()=>assert.fail('self target')}).kind,'self');
+});
+
+test('unimplemented wizard utility and dependent skills remain outside attack cards',()=>{
+  for(const id of ['sight','ro_wz_quagmire','ro_wz_sightrasher','ro_wz_sightblaster','ro_wz_icewall','ro_wz_estimation']){
+    assert.equal(abilities.survivorRenewalAllowed(id),false);
+    assert.equal(abilities.survivorAttackCard(id),false);
+  }
+  assert.equal(renewal.ro_wz_sightrasher.requiresSight,true);
+  assert.equal(renewal.ro_wz_sightrasher.ratio[9],300);
+  assert.equal(renewal.ro_wz_sightblaster.ratio,600);
+  assert.equal(renewal.ro_wz_quagmire.activeInstance,3);
+  assert.equal(renewal.ro_wz_quagmire.duration[4],25000);
+});
