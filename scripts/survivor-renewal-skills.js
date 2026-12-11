@@ -1002,11 +1002,23 @@ function survivorConfiguredSupportRanks(character, weaponType, shield) {
   }
   return ranks;
 }
+function survivorSupportPreferenceKey(character){
+  return character?.id&&character?.job?character.id+"-"+character.job:null;
+}
+function survivorSupportSelection(character,ranks){
+  const key=survivorSupportPreferenceKey(character);
+  const preferences=typeof survivorUi!=="undefined"?survivorUi?.preferences:null;
+  const disabled=new Set(preferences?.supportDisabled?.[key]??[]);
+  const priority=preferences?.supportPriorities?.[key]??[];
+  return Object.fromEntries([...new Set([...priority,...Object.keys(ranks)])].filter(id=>Object.hasOwn(ranks,id)&&!disabled.has(id)).map(id=>[id,ranks[id]]));
+}
 function survivorEquipLoadoutSupports(game){
   const ranks={...game.loadout.survivorSupportRanks};
-  for(const row of game.loadout.starts??[]){
+  if(!game.loadout.survivorSupportRanks)for(const row of game.loadout.starts??[]){
     if(survivorAutomaticSupport(row.skill))ranks[row.skill]=Math.max(ranks[row.skill]??0,row.level??1);
   }
+  const disabled=new Set(game.weapons.filter(w=>survivorAutomaticSupport(w.id)&&!Object.hasOwn(ranks,w.id)).map(w=>w.id));
+  if(disabled.size){game.weapons=game.weapons.filter(w=>!disabled.has(w.id));game.slots=game.slots.filter(id=>!disabled.has(id));}
   for(const [id,level] of Object.entries(ranks)){
     if(!survivorAutomaticSupport(id))continue;
     if(we[id].weapons&&!we[id].weapons.includes(game.loadout.weapon?.wtype??""))continue;
