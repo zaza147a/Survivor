@@ -28,7 +28,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -747,4 +747,24 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
  mask[34]=1;
  assert.equal(abilities.survivorIceWallCast(game,{id:'ro_wz_icewall'},renewal.ro_wz_icewall,point,1),true);
  assert.equal(walk.survivorIceWalls.size,3);
+});
+
+ test('Ice Wall accepts only eligible explicit current skill-unit hits in PvE',()=>{
+ const queue=[],walk={mask:new Uint8Array(100).fill(1),cellOf:(x,y)=>Math.floor(y/32)*10+Math.floor(x/32),lineClear:()=>true};
+ const game={walk,player:{x:16,y:144},enemiesInRadius:()=>[],schedule:(_d,fn)=>queue.push(fn)};
+ const cast=()=>abilities.survivorIceWallCast(game,{id:'ro_wz_icewall'},renewal.ro_wz_icewall,{x:144,y:144},1);
+ assert.equal(cast(),true);
+ const cell=walk.survivorIceWalls.get(44);
+ const basic={skillKey:'',targetMode:'enemy'};
+ for(const skillKey of ['RK_DRAGONBREATH','RK_DRAGONBREATH_WATER','NC_SELFDESTRUCTION','NC_AXETORNADO','SR_SKYNETBLOW','HT_CLAYMORETRAP'])assert.equal(abilities.survivorHitIceWall(game,cell,50,{skillKey,targetMode:'enemy',targetTrap:true}),false);
+ assert.equal(abilities.survivorHitIceWall(game,cell,50,{skillKey:'MG_FIREBALL',targetMode:'all'}),false);
+ assert.equal(abilities.survivorHitIceWall(game,cell,50,{}),false);
+ assert.equal(cell.hp,400);
+ assert.equal(abilities.survivorHitIceWall(game,cell,100,basic),true);
+ assert.equal(cell.hp,300);
+ assert.equal(abilities.survivorHitIceWall(game,cell,300,basic),true);
+ assert.equal(cast(),true);
+ assert.equal(abilities.survivorHitIceWall(game,cell,100,basic),false);
+ assert.equal(walk.survivorIceWalls.get(44).hp,400);
+ assert.equal(abilities.survivorIceWallTargetAllowed({skillKey:'TEST',targetMode:'all',targetTrap:true}),true);
 });
