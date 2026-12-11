@@ -156,3 +156,5 @@
 - 783fff3 / e7d8ab5：新增即時怪物素質計算，泥沼地AGI/DEX各減10×Lv、最低0、到期恢復，不修改資料庫。3b9d63b / 1e215f8 / 0a55de2：從native Q怪物定義141筆與固定原版122筆資料，以ID/AegisName及名稱正規化雙重唯一相符建立72筆映射；其餘69筆保留未映射，不猜測變種。新增明確映射查詢與80+HIT-FLEE、預設5~100%限制的候選命中率helper及測試。命中率上下限、攻擊種類及原版HIT/FLEE來源尚需核對後才接入遊戲；未修改全局傷害公式，未開放泥沼地。CI及瀏覽器尚未確認，未改其他分支或平衡。
 
 - 6f2e753 / d4ed2ba / 141b802：固定rAthena battle.cpp attack hit核對，RENEWAL起始hitrate=0（非RENEWAL才80），公式修正為HIT-FLEE，預設5~100%；仍需技能特例、暴擊必中、魔法及攻擊者資料核對，不接入全局傷害。新增9筆原版名稱別名映射，合計81/141，歧義whisper/goblin/petite及自訂變種不猜測。測試同步修正。前次CI 48836525546於Test solo settings, movement, and save transfer失敗，詳細斷言未取得；本次CI未確認。未修改其他分支、未開放泥沼地或做職業平衡。
+
+- ad4b794 / cd9a38d：取得CI 48837141429 job 150166913823完整日誌，59項58通過1失敗；火狩registry測試在survivorRenewalWeapon fallback使用已轉passive且無create的we.concentration。改用we.bash.create作已稽核active shell，保留各技能aim/fire覆寫；新增全部自動輔助factory回歸測試。新CI尚未確認，不代表已部署；未改其他分支/平衡。
