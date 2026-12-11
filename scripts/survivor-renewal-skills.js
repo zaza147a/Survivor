@@ -118,6 +118,7 @@ function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
   if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。";
+  if (id === "lord_of_vermilion") return "指定地面造成總倍率 "+survivorRenewalValue(skill.ratio,rank)+"％風屬性魔法傷害，顯示20段，基礎黑暗機率 "+survivorRenewalValue(skill.blindChance,rank)+"％，持續18秒。";
   if (id === "frost_nova") return "以自身為中心造成 "+survivorRenewalValue(skill.ratio,rank)+"％水屬性魔法傷害，基礎冰凍機率 "+(rank*5+33)+"％，冰凍 "+survivorRenewalValue(skill.duration2,rank)/1000+" 秒。";
   if (id === "fire_pillar") return "設置火柱，敵人接近時引爆，總倍率 "+survivorRenewalValue(skill.ratio,rank)+"％，顯示 "+survivorRenewalValue(skill.hits,rank)+" 段，最多同時設置5個。";
   if (id === "meteor_storm") return "指定地面隨機落下 "+Math.floor(survivorRenewalValue(skill.duration,rank)/skill.interval)+" 顆隕石，每顆 "+survivorRenewalValue(skill.hits,rank)+" 段，每段125％火屬性魔法傷害。";
