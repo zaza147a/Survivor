@@ -118,6 +118,8 @@ function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
   if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。";
+  if (id === "sight") return "維持10秒火狩狀態，偵測周圍隱匿敵人，供火之獵殺消耗。";
+  if (id === "ro_wz_sightrasher") return "消耗火狩狀態，造成 "+survivorRenewalValue(skill.ratio,rank)+"％火屬性魔法傷害並擊退5格。";
   if (id === "lord_of_vermilion") return "指定地面造成總倍率 "+survivorRenewalValue(skill.ratio,rank)+"％風屬性魔法傷害，顯示20段，基礎黑暗機率 "+survivorRenewalValue(skill.blindChance,rank)+"％，持續18秒。";
   if (id === "frost_nova") return "以自身為中心造成 "+survivorRenewalValue(skill.ratio,rank)+"％水屬性魔法傷害，基礎冰凍機率 "+(rank*5+33)+"％，冰凍 "+survivorRenewalValue(skill.duration2,rank)/1000+" 秒。";
   if (id === "fire_pillar") return "設置火柱，敵人接近時引爆，總倍率 "+survivorRenewalValue(skill.ratio,rank)+"％，顯示 "+survivorRenewalValue(skill.hits,rank)+" 段，最多同時設置5個。";
@@ -556,6 +558,21 @@ function survivorSightCast(game, skill) {
   if (survivorSightActive(game)) return false;
   game.survivorSightUntil=game.time+skill.duration/1000;
   coffeePlayImpact(game,game.player,"fx_sight");
+  // Only explicit concealment may be revealed; native hiddenUntil also protects boss phases.
+  const end=game.survivorSightUntil;
+  const reveal=()=>{
+    if(game.survivorSightUntil!==end||!survivorSightActive(game))return;
+    const {x,y}=game.player,half=(skill.area+.5)*32;
+    for(const e of new Set(game.enemiesInRadius?.(x,y,Math.SQRT2*half)??[])){
+      if(e.dead||e.removed||Math.abs(e.x-x)>half||Math.abs(e.y-y)>half)continue;
+      if(e.survivorConcealedUntil>game.time){
+        e.survivorConcealedUntil=0;
+        if(e.survivorConcealOwnsHidden===true){e.hiddenUntil=0;e.survivorConcealOwnsHidden=false;}
+      }
+    }
+    game.schedule?.(.25,reveal);
+  };
+  reveal();
   return true;
 }
 function survivorSightRasherAttack(game, weapon, skill, rank) {
@@ -887,6 +904,7 @@ function survivorRenewalWeapon(id, skill, create) {
   };
   weapon.aim = game => {
     if (id === "sight" && survivorSightActive(game)) return null;
+    if (id === "ro_wz_sightblaster" && game.survivorSightBlasterUntil > game.time) return null;
     if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
     const target = survivorRenewalTargets(game, weapon, skill);
     if (target) return {kind: "enemy", e: target, all: [target]};
