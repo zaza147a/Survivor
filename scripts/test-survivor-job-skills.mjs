@@ -396,7 +396,7 @@ test('Renewal overrides of native ground spells acquire automatic enemy targets'
 });
 
 test('unimplemented wizard utility and dependent skills remain outside attack cards',()=>{
-  for(const id of ['sight','ro_wz_quagmire','ro_wz_sightrasher','ro_wz_sightblaster','ro_wz_icewall','ro_wz_estimation']){
+  for(const id of ['ro_wz_quagmire','ro_wz_icewall','ro_wz_estimation']){
     assert.equal(abilities.survivorRenewalAllowed(id),false);
     assert.equal(abilities.survivorAttackCard(id),false);
   }
@@ -574,9 +574,9 @@ test('Vermilion registry auto-targets and fires original rank damage once per en
 });
 
 test('Automatic support equips original ranks independently of attack slots and never duplicates on restore',()=>{
- const game={loadout:{survivorSupportRanks:{heal:7,provoke:3,sight:1},starts:[{skill:'heal',level:5}]},weapons:[],slots:['bash'],addWeapon(id,slot){assert.equal(slot,false);this.weapons.push({id,rank:1});}};
+ const game={loadout:{survivorSupportRanks:{heal:7,provoke:3,ro_wz_quagmire:1},starts:[{skill:'heal',level:5}]},weapons:[],slots:['bash'],addWeapon(id,slot){assert.equal(slot,false);this.weapons.push({id,rank:1});}};
  assert.equal(abilities.survivorAutomaticSupport('heal'),true);
- assert.equal(abilities.survivorAutomaticSupport('sight'),false);
+ assert.equal(abilities.survivorAutomaticSupport('ro_wz_quagmire'),false);
  assert.equal(abilities.survivorAttackCard('heal'),false);
  abilities.survivorEquipLoadoutSupports(game);
  abilities.survivorEquipLoadoutSupports(game);
@@ -617,4 +617,26 @@ test('Sight reveals explicit concealment but preserves scripted boss hidden stat
  game.survivorSightUntil=0;
  jobs.shift()();
  assert.equal(enemy.hiddenUntil,20);
+});
+
+test('Sight family registry links support states and attack without consuming against hidden targets',()=>{
+ const target={x:100,y:0,def:{},hiddenUntil:20},hits=[],buffs=new Map();
+ const game={time:1,player:{x:0,y:0},stats:{matk:100,atkRange:70},enemiesInRadius:()=>[target],addBuff:(key,value,seconds,id)=>buffs.set(key,{seconds,id}),clearBuff:key=>buffs.delete(key),damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit})};
+ const sight=registry.sight.create(),rasher=registry.ro_wz_sightrasher.create();
+ sight.mod=rasher.mod=()=>({dmg:0,reach:0,cd:0});
+ rasher.survivorBaseRank=10;
+ assert.equal(abilities.survivorAutomaticSupport('sight'),true);
+ assert.equal(abilities.survivorAutomaticSupport('ro_wz_sightblaster'),true);
+ assert.equal(abilities.survivorAttackCard('sight'),false);
+ assert.equal(abilities.survivorAttackCard('ro_wz_sightrasher'),true);
+ assert.equal(rasher.aim(game),null);
+ assert.equal(sight.fire(game,sight.aim(game)),true);
+ assert.equal(buffs.get('ro_sight').seconds,10);
+ assert.equal(rasher.aim(game),null);
+ target.hiddenUntil=0;
+ assert.equal(rasher.fire(game,rasher.aim(game)),true);
+ assert.equal(hits.length,1);
+ assert.equal(hits[0].damage,300);
+ assert.equal(buffs.has('ro_sight'),false);
+ assert.equal(rasher.aim(game),null);
 });
