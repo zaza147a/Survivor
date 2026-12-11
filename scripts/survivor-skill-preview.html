@@ -1,5 +1,6 @@
 <style>
   #splash[hidden], #survivor-preview-panel[hidden], #survivor-preview-dock[hidden] { display:none; }
+  body:has(#survivor-preview-dock:not([hidden])) #sp-top { display:none; }
   .survivor-preview-entry { width:100%; margin-top:8px; }
   #survivor-preview-panel {
     position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:12px;
