@@ -1,0 +1,29 @@
+// Renewal base stat calculations, independently implemented from rAthena
+// 1c3305835acb7387463b9e1395c2b58082bc8a1b src/map/status.cpp.
+// Equipment, buffs, weapon variance and damage calculations are separate.
+const i=Math.trunc;
+const rangedTypes=new Set(["Bow","Musical","Whip","Revolver","Rifle","Gatling","Shotgun","Grenade"]);
+export function renewalBaseStats(level,stats,weaponType=""){
+  const {str=1,agi=1,vit=1,int=1,dex=1,luk=1}=stats;
+  const [primary,secondary]=rangedTypes.has(weaponType)?[dex,str]:[str,dex];
+  return {
+    statusAtk:i((primary*10+i(secondary*10/5)+i(luk*10/3)+i(level*10/4))/10),
+    statusMatk:int+i(int/2)+i(dex/5)+i(luk/3)+i(level/4),
+    hit:175+level+dex+i(luk/3),
+    flee:100+level+agi+i(luk/5),
+    softDef:i((level+vit)/2+agi/5),
+    softMdef:i(int+level/4+(dex+vit)/5),
+    criticalTenths:10+luk*3+i(level/10),
+    perfectFleeTenths:10+luk
+  };
+}
+export function renewalMonsterStats(m){
+  return {statusAtk:m.Str+m.Level,
+    weaponAtkMin:i(m.Attack*80/100),weaponAtkMax:i(m.Attack*120/100),
+    matkMin:m.Int+m.Level+i(m.Attack2*70/100),
+    matkMax:m.Int+m.Level+i(m.Attack2*130/100),
+    hit:150+m.Level+m.Dex,flee:100+m.Level+m.Agi,
+    softDef:i((m.Level+m.Vit)/2),softMdef:i((m.Int+m.Level)/4),
+    hardDef:m.Defense,hardMdef:m.MagicDefense,
+    race:m.Race,element:m.Element,elementLevel:m.ElementLevel,size:m.Size};
+}
