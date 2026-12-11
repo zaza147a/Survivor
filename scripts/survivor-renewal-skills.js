@@ -117,6 +117,7 @@ function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
   if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。";
+  if (id === "meteor_storm") return "指定地面隨機落下 "+Math.floor(survivorRenewalValue(skill.duration,rank)/skill.interval)+" 顆隕石，每顆 "+survivorRenewalValue(skill.hits,rank)+" 段，每段125％火屬性魔法傷害。";
   if (id === "storm_gust") return "指定地面持續4.5秒，每450毫秒造成 " + survivorRenewalValue(skill.ratio,rank) + "％ 水屬性魔法傷害，擊退2格，基礎冰凍機率 " + survivorRenewalValue(skill.freezeChance,rank) + "％。";
   if (skill.kind !== "attack") return survivorRenewalDescriptions[skill.kind] ?? survivorNativeDescriptions[id] ?? "依原版技能的專屬規則執行。";
   const target = {Self: "以自身為中心", Ground: "指定地面", Attack: "指定敵人"}[skill.target];
@@ -429,11 +430,45 @@ function survivorStormGustAttack(game, weapon, skill, target, rank) {
   return true;
 }
 
+// Meteor count and damage hits per meteor are independent Renewal parameters.
+function survivorMeteorStormAttack(game, weapon, skill, target, rank, rng = Math.random) {
+  if (!target) return false;
+  const {x,y} = target;
+  const mod = weapon.mod(game);
+  const count = Math.floor(survivorRenewalValue(skill.duration,rank)/skill.interval);
+  const hits = survivorRenewalValue(skill.hits,rank);
+  const area = skill.area;
+  const half = (skill.unitRange+.5)*32;
+  const damage = Math.round(Math.max(1,game.stats.matk)*skill.ratio/100*(1+mod.dmg));
+  for(let i=1;i<=count;i++){
+    const mx=x+(Math.floor(rng()*(2*area+1))-area)*32;
+    const my=y+(Math.floor(rng()*(2*area+1))-area)*32;
+    game.schedule(i*skill.interval/1000,()=>{
+      if(game.fxRoom?.()){
+        const effect=xt("str_meteor"+(1+(i-1)%4),mx,my,1,0);
+        if(effect)game.addFx(effect);
+      }
+      const seen=new Set();
+      for(const enemy of game.enemiesInRadius(mx,my,Math.SQRT2*half)){
+        if(seen.has(enemy)||enemy.dead||enemy.removed||Math.abs(enemy.x-mx)>half||Math.abs(enemy.y-my)>half)continue;
+        seen.add(enemy);
+        survivorDisplaySplitHit(game,hits,()=>game.damageEnemy(enemy,damage*hits,{
+          ...mod.hit,src:weapon.id,element:"fire",part:"技能",fromX:mx,fromY:my,
+          stun:skill.duration2/1000,stunChance:survivorRenewalValue(skill.stunChance,rank)/100
+        }));
+        coffeePlayImpact(game,enemy,"str_firehit");
+      }
+    });
+  }
+  return true;
+}
+
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
   const centered = skill.target === "Self";
   if (!target && !centered) return false;
+  if (weapon.id === "meteor_storm") return survivorMeteorStormAttack(game, weapon, skill, target, rank);
   if (weapon.id === "storm_gust") return survivorStormGustAttack(game, weapon, skill, target, rank);
   if (weapon.id === "lord_of_vermilion") return survivorVermilionAttack(game, weapon, skill, target, rank);
   if (skill.behavior === "firewall") return survivorRenewalFirewall(game, weapon, skill, target);
@@ -556,7 +591,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
 }
 
 function survivorRenewalWeapon(id, skill, create) {
-  const attack = skill.kind === "attack" || id === "storm_gust";
+  const attack = skill.kind === "attack" || id === "storm_gust" || id === "meteor_storm";
   const weapon = create?.() ?? (attack ? we.bash : we.concentration).create();
   weapon.id = id;
   weapon.coffeeMaxLevel = skill.rank;
@@ -601,7 +636,7 @@ function survivorApplyRenewalDefinitions(registry) {
   for (const [id, skill] of Object.entries(survivorRenewal)) {
     const def = registry[id];
     if (!def) continue;
-    if (skill.kind === "native" && id !== "storm_gust") {
+    if (skill.kind === "native" && id !== "storm_gust" && id !== "meteor_storm") {
       registry[id] = {...def, name: skill.name, desc: level => survivorRenewalDescription(id, level)};
       continue;
     }
