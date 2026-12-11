@@ -326,3 +326,28 @@ test('Fire Pillar waits for an enemy, consumes once and respects active cap',()=
   jobs[1].cb();
   assert.equal(hits.length,2);
 });
+
+
+test('Earth Spike and Heavens Drive preserve Renewal ratios and target geometry',()=>{
+  const target={x:100,y:0,def:{}};
+  const corner={x:179,y:79,def:{}},outside={x:181,y:0,def:{}};
+  for(const rank of [1,5]){
+    const spike=cast('earth_spike',rank,{enemies:[target,corner,outside]});
+    assert.equal(spike.length,1);
+    assert.equal(spike[0].damage,200*rank);
+    assert.equal(spike[0].effect.element,'earth');
+    const drive=cast('heavens_drive',rank,{enemies:[target,target,corner,outside]});
+    assert.equal(drive.length,2);
+    assert.ok(drive.every(h=>h.damage===125*rank&&h.effect.element==='earth'));
+    assert.ok(drive.every(h=>h.enemy!==outside));
+  }
+  for(const id of ['earth_spike','heavens_drive']){
+    assert.equal(abilities.survivorAttackCard(id),true);
+    const weapon=registry[id].create();
+    weapon.survivorBaseRank=5;
+    weapon.mod=()=>({dmg:0,cd:0});
+    assert.ok(Math.abs(weapon.castByLevel(1)-(id==='earth_spike'?4.4:2.7))<1e-9);
+  }
+  assert.equal(abilities.survivorRenewalAllowed('ro_wz_waterball'),false);
+  assert.equal(renewal.ro_wz_waterball.requiresWater,true);
+});
