@@ -99,3 +99,23 @@ test("MVP cast checks implementation, HP trigger, cooldown and chance",()=>{
  assert.equal(readyAt[653],61100);
  assert.equal(selectMvpSkill([row],{...ctx,readyAt},()=>0),null);
 });
+
+import {mvpSkillRatio} from "./survivor-mvp-skill-ratios.mjs";
+test("verified original MVP skill coefficients",()=>{
+ assert.equal(mvpSkillRatio(5,10).percent,400);
+ assert.equal(mvpSkillRatio(7,5,{inner:true}).percent,200);
+ assert.equal(mvpSkillRatio(7,5).percent,150);
+ assert.equal(mvpSkillRatio(42,10).percent,600);
+ assert.equal(mvpSkillRatio(17,5,{edge:true}).percent,180);
+ assert.equal(mvpSkillRatio(14,5).hits,5);
+ assert.equal(mvpSkillRatio(15,10).status.baseChance,65);
+ assert.equal(mvpSkillRatio(21,5).hits,5);
+ assert.equal(mvpSkillRatio(19,5).hits,5);
+ assert.equal(mvpSkillRatio(20,5).element,"Wind");
+ assert.equal(mvpSkillRatio(86,5).percent,250);
+ assert.equal(mvpSkillRatio(86,5).requiresGeometry,true);
+ assert.equal(mvpSkillRatio(89,10).percent,570);
+ assert.equal(mvpSkillRatio(89,10).status.baseChance,15);
+ assert.equal(mvpSkillRatio(397,5).requiresMonsterFormula,true);
+ assert.equal(mvpSkillRatio(9999,1),null);
+});
