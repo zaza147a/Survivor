@@ -236,3 +236,21 @@ test('Vermilion floating numbers preserve actual damage and restore the renderer
   assert.deepEqual(small,[1,1,1]);
   assert.equal(own.addNumber, renderer);
 });
+
+
+test('Storm Gust uses ten fixed ground pulses and rank-specific freeze and damage', () => {
+  const target = {x:100,y:0,def:{}};
+  const frozen = {x:110,y:0,def:{},freezeUntil:30};
+  const corner = {x:270,y:170,def:{}};
+  const outside = {x:277,y:0,def:{}};
+  for (const [rank, damage, chance] of [[1,120,.6],[10,570,.15]]) {
+    const delays = [];
+    const hits = cast('storm_gust',rank,{enemies:[target,target,frozen,corner,outside],target,delays});
+    assert.equal(hits.length,20);
+    assert.equal(delays.length,10);
+    assert.equal(delays[0],.45);
+    assert.equal(delays[9],4.5);
+    assert.ok(hits.every(h=>h.damage===damage && h.effect.freezeChance===chance && h.effect.freeze===27 && h.effect.knock===64 && h.effect.element==='water'));
+    assert.ok(hits.every(h=>h.enemy===target || h.enemy===corner));
+  }
+});
