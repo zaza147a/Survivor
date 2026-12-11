@@ -713,20 +713,30 @@ function survivorIceWallCast(game, weapon, skill, target, rank) {
     walk.mask=walk.mask.slice();
     walk.survivorIceWallPrivateMask=true;
   }
-  const refresh=()=>{walk.flowCell=-1;walk.clearance=null;};
-  for(const cell of cells)walk.mask[cell.index]=0;
-  refresh();
+  walk.survivorIceWalls??=new Map();
+  for(const cell of cells){walk.mask[cell.index]=0;walk.survivorIceWalls.set(cell.index,cell);}
+  walk.flowCell=-1;walk.clearance=null;
   function decay(){
-    let changed=false;
     for(const cell of cells){
-      if(cell.hp<=0)continue;
-      cell.hp=Math.max(0,cell.hp-50);
-      if(!cell.hp){walk.mask[cell.index]=1;changed=true;}
+      if(walk.survivorIceWalls.get(cell.index)!==cell)continue;
+      survivorDamageIceWall(game,cell.index,50);
     }
-    if(changed)refresh();
-    if(cells.some(c=>c.hp>0))game.schedule(1,decay);
+    if(cells.some(c=>walk.survivorIceWalls.get(c.index)===c))game.schedule(1,decay);
   }
   game.schedule(1,decay);
+  return true;
+}
+
+// One damage entry point for natural decay and future verified unit attacks.
+// Ownership checks prevent an old wall timer from freeing a newer wall.
+function survivorDamageIceWall(game,index,amount){
+  const walk=game.walk,cell=walk?.survivorIceWalls?.get(index);
+  if(!cell||!Number.isFinite(amount)||amount<=0)return false;
+  cell.hp=Math.max(0,cell.hp-Math.floor(amount));
+  if(cell.hp===0){
+    walk.survivorIceWalls.delete(index);
+    walk.mask[index]=1;walk.flowCell=-1;walk.clearance=null;
+  }
   return true;
 }
 
