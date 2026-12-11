@@ -126,3 +126,5 @@
 - 13df191 / 11476d7 / 368d1b2：固定 rAthena earthspike.cpp、heavensdrive.cpp、waterball.cpp 與 skill_db 核對；地震術200%×1～5段、崩裂術125%×1～5段，正式改attack，聚合傷害與視覺分段，崩裂術近似5×5方形、每敵去重，使用既有fx_grounddrift暫代素材。新增倍率、範圍、registry及詠唱測試。崩裂術隱匿目標命中、解除RootTwist與PathCheck尚未接入；地震術精靈Earth Care加成未接入。水球術130～250%每球、地面水源與Layout0/1/2資料已匯入，仍review，因水源格與消耗判定尚缺；不可擅自取消原版水源需求。前版daac41c CI 48826318080 pending、6aab569 in_progress，最近已確認成功01c35c7。本輪CI及瀏覽器未確認，未改其他分支。
 
 - 2179499 / c61cc13：霜凍之術依固定 rAthena frostnova.cpp，玩家倍率110～200%、冰凍率38～83%、1.5～15秒；正式registry改走Renewal，施法者中心近似7×7方形、去重、冰柱素材暫代，新增正式fire測試。原版shootrange遮蔽、異常抗性、專屬動畫及CI尚未驗收，現有通用最短冷卻限制仍在。冰刃之牆、泥沼地、火之獵殺已查核skill_db，但本輪未接入；水源/動態碰撞介面尚未確認，不能宣稱已完成。未改其他分支。
+
+- 0ae7339 / d64b33a / 93cfe57：核對固定 rAthena 火狩、泥沼地、火之獵殺、火狩芽、冰刃之牆、怪物情報資料；火之獵殺120～300%及火狩前置/消耗，火狩芽600%與接近觸發，泥沼地5～25秒/最多3區，保留review，未實裝狀態與地形依賴。修正重要整合缺陷：先前native轉Renewal的暴風雪、隕石術、火柱攻擊因target selector只接受kind=attack而自動施法無目標，現統一override集合及目標判定；霜凍之術維持自身中心。新增自動aim與停用守門測試。前版7aecb7b CI 48828298478 success、4407dc7 CI 48826758416 success；本輪CI及瀏覽器未確認。未改其他分支。
