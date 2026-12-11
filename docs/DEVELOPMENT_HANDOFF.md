@@ -72,3 +72,5 @@
 
 - 9fdcb1a：scripts/survivor-renewal-drop-items.json，974 筆原版掉落對應 513 種道具，全部 AegisName 成功對應 ID；166 裝備、108 卡片、7 精煉/保留材料、232 暫列 Zeny。保留原版欄位與卡片 Script；卡片腳本尚未轉換執行。三項暫列 Zeny 道具缺售價 Token_of_OrcGeneral、Bs_Making_S、Fruits_Set_Trap，需分類確認，不捏造價格。其他特殊/消耗品分類也待核對。
 - 9707553：scripts/survivor-renewal-drops.mjs，按原版 Rate/10000 擲掉落、雜物直接加 NPC 售價 Zeny，卡片改普通 20/10000、MVP 5/10000，同卡單次擲骰；可選 MVP 獎勵。未接入引擎、難度保底、品質生成或素材。仍需自動測試、原版 MVP 獎勵抽選語義驗證、特殊道具分類及防止重複 Zeny 結算。
+
+- 7d44cfd：新增 scripts/test-survivor-renewal.mjs 共 13 項回歸測試，覆蓋職業、階段、MVP、資料參照、掉落。321165c：Pages CI 接入測試。尚未取得執行結果，不宣稱通過；接續先確認最新 CI，修正失敗後再接入正式遊戲。前次 CI 有多次被後續提交取消。
