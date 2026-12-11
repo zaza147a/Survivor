@@ -59,7 +59,6 @@ def prepare_client(client):
     entry = client / "index.html"
     html = entry.read_text(encoding="utf-8")
     html = html.replace("<title>Coffee 1.0</title>", "<title>Survivor</title>")
-    html = replace_once(html, 'src="./build/main-B5fPZH1M.js"', 'src="./build/main-B5fPZH1M.js?solo=2"')
     html = html.replace('<span>Coffee</span> <b>1.0</b>', '<span>Survivor</span>')
     html = html.replace('<span class="sp-tag">BETA</span>', '<span class="sp-tag">單人版</span>')
     html = html.replace("Geffen te espera", "開始遊戲")
