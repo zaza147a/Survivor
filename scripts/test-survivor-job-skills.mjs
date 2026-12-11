@@ -716,3 +716,20 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
  queue.shift()();
  assert.equal(replacement.hp,350);
 });
+
+ test('Ice Wall decay cannot touch replacement navigation map',()=>{
+ const queue=[];
+ const makeWalk=()=>({mask:new Uint8Array(100).fill(1),cellOf:(x,y)=>Math.floor(y/32)*10+Math.floor(x/32),lineClear:()=>true});
+ const game={walk:makeWalk(),player:{x:16,y:144},enemiesInRadius:()=>[],schedule:(_delay,fn)=>queue.push(fn)};
+ const cast=()=>abilities.survivorIceWallCast(game,{id:'ro_wz_icewall'},renewal.ro_wz_icewall,{x:144,y:144},1);
+ assert.equal(cast(),true);
+ const old=game.walk;
+ game.walk=makeWalk();
+ assert.equal(cast(),true);
+ assert.equal(abilities.survivorDamageIceWall(game,44,.5),false);
+ queue.shift()();
+ assert.equal(game.walk.survivorIceWalls.get(44).hp,400);
+ assert.equal(old.survivorIceWalls.get(44).hp,400);
+ queue.shift()();
+ assert.equal(game.walk.survivorIceWalls.get(44).hp,350);
+});
