@@ -76,3 +76,5 @@
 - 7d44cfd：新增 scripts/test-survivor-renewal.mjs 共 13 項回歸測試，覆蓋職業、階段、MVP、資料參照、掉落。321165c：Pages CI 接入測試。尚未取得執行結果，不宣稱通過；接續先確認最新 CI，修正失敗後再接入正式遊戲。前次 CI 有多次被後續提交取消。
 
 - 新增 scripts/survivor-renewal-stats.mjs：依固定 rAthena status.cpp 實作人物基礎 ATK/MATK/HIT/FLEE/軟DEF/MDEF/CRI/完全迴避，區分遠距主屬性，另建立怪物基礎衍生值。尚未接入遊戲或執行測試；怪物 MATK 上限、配點成本、職業 HP 表、ASPD、傷害、抗性、裝備加成仍需核對與實作。前版 CI 48816159851 pending。
+
+- 4d2ac5c：新增 scripts/survivor-renewal-mvp-skills.json，固定 rAthena Renewal mob_skill_db.txt，七隻 MVP 163 筆 AI 行為、52 種不重複技能 ID；保留等級、機率、詠唱、冷卻、目標、狀態及血量等觸發條件，5 筆反射盾行為標記停用。其他技能標記 pending-original-effect，尚未實裝傷害、原版範圍、狀態、動畫及施放排程；不得宣稱技能已復原。沿用反射類禁用、自爆固定傷害、單部位卸除/破壞10秒與全卸除5秒，短期 Buff 5～10秒的倖存者例外。後續核對 skill_db 與技能實作，固定終局區域，不讓 MVP 瞬移逃離戰鬥地圖。測試與引擎接入尚未完成。
