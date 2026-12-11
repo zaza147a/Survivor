@@ -1,5 +1,5 @@
 import './native-host.mjs';
-import {renewalMonsterRecord,renewalAttributeRate} from './survivor-renewal-stats.mjs';
+import {renewalMonsterRecord,renewalAttributeRate,renewalBlacksmithModifiers} from './survivor-renewal-stats.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
@@ -827,4 +827,20 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
  assert.equal(status.length,1);
  assert.equal(status[0].stunChance,.7);
  assert.equal(w.aim(game).e,near);
+});
+
+ test('Blacksmith Renewal modifiers retain separate weapon, mastery, ratio and resistance stages',()=>{
+ const ranks={hiltBinding:1,weaponResearch:10,skinTemper:5,adrenaline:5,weaponPerfection:5,overthrust:5,maximize:5};
+ const m=renewalBlacksmithModifiers(ranks,'1hAxe');
+ assert.equal(m.str,1);assert.equal(m.masteryAtk,4);assert.equal(m.cartRevolutionMasteryAtk,0);
+ assert.equal(m.weaponAtk,20);assert.equal(m.hitRateBonusPercent,20);
+ assert.equal(m.neutralResistance,5);assert.equal(m.fireResistance,25);
+ assert.deepEqual(m.adrenaline,{aspdRatePermille:300,durationMs:165000});
+ assert.deepEqual(m.weaponPerfection,{ignoreSizeFix:true,durationMs:55000});
+ assert.deepEqual(m.overthrust,{skillRatioPoints:25,durationMs:110000});
+ assert.deepEqual(m.maximize,{useMaximumWeaponRoll:true,originalSpIntervalMs:5000});
+ assert.equal(renewalBlacksmithModifiers(ranks,'Bow').adrenaline,null);
+ assert.equal(renewalBlacksmithModifiers().maximize,null);
+ assert.equal(renewalBlacksmithModifiers({weaponResearch:99,skinTemper:-1}).weaponAtk,20);
+ assert.equal(renewalBlacksmithModifiers({weaponResearch:99,skinTemper:-1}).fireResistance,0);
 });
