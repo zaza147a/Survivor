@@ -77,3 +77,25 @@ test("missing NPC sale price is reported rather than fabricated",()=>{
  const out=rollRenewalDrops({Drops:[{Item:"missing",Rate:10000}]},{missing:item},{rng:()=>0});
  assert.equal(out.zeny,0);assert.deepEqual(out.unresolved,["missing"]);
 });
+
+import {eligibleMvpSkills,selectMvpSkill,recordMvpCast} from "./survivor-mvp-ai.mjs";
+test("all retained MVP skill IDs have original definitions and disabled skills cannot cast",()=>{
+ const ai=load("./survivor-renewal-mvp-skills.json"), defs=load("./survivor-renewal-mvp-skill-definitions.json");
+ const rows=Object.values(ai.monsters).flat(),active=rows.filter(r=>!r.policy.startsWith("disabled-"));
+ assert.equal(rows.length,163);assert.equal(active.length,92);
+ assert.equal(new Set(active.map(r=>r.skillId)).size,42);
+ for(const row of active)assert.ok(defs.definitions[row.skillId]);
+ for(const row of rows.filter(r=>r.policy.startsWith("disabled-"))){
+  assert.equal(eligibleMvpSkills([row],{state:row.state,nowMs:1,hpPercent:0,implemented:new Set([row.skillId])}).length,0);
+ }
+});
+test("MVP cast checks implementation, HP trigger, cooldown and chance",()=>{
+ const row={skillId:653,policy:"pending-original-effect",state:"attack",condition:"myhpltmaxrate",conditionValue:"30",rate:10000,castMs:1000,delayMs:60000};
+ const ctx={state:"attack",nowMs:100,hpPercent:29,implemented:new Set([653])};
+ assert.equal(selectMvpSkill([row],ctx,()=>0),row);
+ assert.equal(selectMvpSkill([row],{...ctx,hpPercent:31},()=>0),null);
+ assert.equal(selectMvpSkill([row],{...ctx,implemented:new Set()},()=>0),null);
+ const readyAt=recordMvpCast(row,100);
+ assert.equal(readyAt[653],61100);
+ assert.equal(selectMvpSkill([row],{...ctx,readyAt},()=>0),null);
+});
