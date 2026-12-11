@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {exportSoloSave, parseSoloSave, readSoloSettings, restoreSoloSave, soloMovement} from "./survivor-solo-controls.mjs";
+import {exportSoloSave, parseSoloSave, pickSoloPriority, readSoloSettings, restoreSoloSave, soloMovement, soloPriority} from "./survivor-solo-controls.mjs";
 
 function memoryStorage(entries = {}) {
   const values = new Map(Object.entries(entries));
@@ -22,7 +22,29 @@ test("supports 3× independently of farming, automatic cards and retries", () =>
   const storage = memoryStorage({
     "survivor-solo.automation.v1": JSON.stringify({speed: 3, mode: "smart", autoCards: false, retry: true}),
   });
-  assert.deepEqual(readSoloSettings(storage), {speed: 3, mode: "smart", autoCards: false, retry: true});
+  assert.deepEqual(readSoloSettings(storage), {speed: 3, mode: "smart", autoCards: false, retry: true, priorities: {}});
+});
+
+test("auto card priority stays per job and only ranks skills in the current hand", () => {
+  const settings = "survivor-solo.automation.v1";
+  const original = memoryStorage({
+    [settings]: JSON.stringify({priorities: {
+      swordsman: ["bash", "provoke", "bash", null],
+      mage: ["fire_bolt"],
+    }}),
+  });
+  const restored = memoryStorage();
+  restoreSoloSave(restored, exportSoloSave(original));
+  const prefs = readSoloSettings(restored);
+  const idOf = card => card.id;
+  const provoke = {id: "provoke", rank: 2};
+  const bash = {id: "bash", rank: 1};
+  const swordPriority = soloPriority(prefs, "swordsman");
+  assert.deepEqual(swordPriority, ["bash", "provoke"]);
+  assert.equal(pickSoloPriority([provoke, bash], swordPriority, idOf), bash);
+  assert.equal(pickSoloPriority([provoke, {id: "potion"}], swordPriority, idOf), provoke);
+  assert.equal(pickSoloPriority([bash], soloPriority(prefs, "mage"), idOf), undefined);
+  assert.deepEqual(soloPriority(prefs, "archer"), []);
 });
 
 test("farming avoids nearby enemies, seeks loot and respects wall probes", () => {

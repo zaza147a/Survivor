@@ -9,13 +9,30 @@ const SAVE_LIMIT = 10 * 1024 * 1024;
 const ZERO = Object.freeze({x: 0, y: 0});
 const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
 
+const validId = id => typeof id === "string" && /^[a-zA-Z0-9_-]+$/.test(id);
+
 export function soloSettings(value = {}) {
+  const priorities = record(value?.priorities) ? Object.fromEntries(
+    Object.entries(value.priorities)
+      .filter(([job, order]) => validId(job) && Array.isArray(order))
+      .map(([job, order]) => [job, [...new Set(order.filter(validId))]]),
+  ) : {};
   return {
     speed: [1, 2, 3].includes(value?.speed) ? value.speed : 1,
     mode: MODES.includes(value?.mode) ? value.mode : "off",
     autoCards: value?.autoCards === true,
     retry: value?.retry === true,
+    priorities,
   };
+}
+
+export function soloPriority(preferences, job) {
+  return Object.hasOwn(preferences.priorities, job) ? preferences.priorities[job] : [];
+}
+
+export function pickSoloPriority(offers, priority, idOf) {
+  const byId = new Map(offers.map(offer => [idOf(offer), offer]));
+  return byId.get(priority.find(id => byId.has(id)));
 }
 
 export function readSoloSettings(storage) {

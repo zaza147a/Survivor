@@ -22,7 +22,7 @@ def prepare_client(client):
     bundle = client / "build" / "main-B5fPZH1M.js"
     source = bundle.read_text(encoding="utf-8")
     source = (
-        'import {bindSoloControls,soloMovement} from "./survivor-solo-controls.mjs";\n'
+        'import {bindSoloControls,pickSoloPriority,soloMovement,soloPriority} from "./survivor-solo-controls.mjs";\n'
         "const survivorSolo = true;\n" + source
     )
     # Keep the client on its local guest save path and skip server-only actions.
@@ -37,6 +37,23 @@ def prepare_client(client):
         ('e.dev||(Dv=window.setInterval(', 'e.dev||survivorSolo||(Dv=window.setInterval('),
         ('if(this.deterministic){const A=this.moveTicks++*2;', 'if(!n&&!h&&!f&&!this.movePath&&!this.deterministic&&survivorNormalRun(this)){const A=soloMovement(this,survivorUi.preferences.mode);c=A.x,u=A.y}if(this.deterministic){const A=this.moveTicks++*2;'),
         ('Math.min(this.stepAcc+e,Co.STEP*5)', 'Math.min(this.stepAcc+e,Co.STEP*30)'),
+        # Simulation speed is independent of encounter difficulty and loot.
+        ('function Dr(a){return DT(a)/(hh.includes(Number(a.pace))?Number(a.pace):1)}',
+         'function Dr(a){return DT(a)}'),
+        ('f=hh.includes(Number(o.pace))?Number(o.pace):1;o.pace=!t&&!m?f:1;const g=t||m?"":',
+         'f=survivorUi.preferences.speed;o.pace=t?1:f;const g=t?"":'),
+        ('o.pace=Number(B.dataset.speed)||1;for(const z of document.querySelectorAll("#npc-text .diff [data-speed]"))',
+         'o.pace=Number(B.dataset.speed)||1;survivorUi.update({speed:o.pace});for(const z of document.querySelectorAll("#npc-text .diff [data-speed]"))'),
+        ('{id:"controls",label:"Controles"}],LA=', '{id:"controls",label:"Controles"},{id:"solo",label:"自動選卡"}],LA='),
+        ('const a=As("opt-body");if(ki==="sound")',
+         'const a=As("opt-body"),solo=ki==="solo";'
+         'a.hidden=solo;As("solo-options-pane").hidden=!solo;As("opt-defaults").hidden=solo;'
+         'if(solo){survivorRenderSkillOptions();return}if(ki==="sound")'),
+        ('function dE(a,e){for(const t of e)', 'function dE(a,e){if(survivorNormalRun(a)){'
+         'const preferred=survivorPreferredSkill(a,e,card=>card.id);if(preferred)return preferred;'
+         'const skills=e.filter(card=>card.id!=="potion");if(skills.length)e=skills;}for(const t of e)'),
+        ('()=>{q.autoPick=!0,rf(),ve("skill-tip");',
+         '()=>{if(survivorNormalRun(q))survivorUi.update({autoCards:true});q.autoPick=!0,rf(),ve("skill-tip");'),
         ('e&&W.restore(e),e&&W.serverDrops', 'e&&W.restore(e),survivorApplyBattleOptions(W),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),
         ('if(j.autoChest){const B=N(T);', 'if(survivorAutoChest(j,N(T)))return;if(j.autoChest){const B=N(T);'),
@@ -74,21 +91,59 @@ def prepare_client(client):
         .sp-tabs, .sp-soon, #pb-register, #lobby-switch, #sp-legal-link {
             display: none !important;
         }
-        #solo-battle-options { display:flex; flex-wrap:wrap; gap:.35rem .65rem;
-            align-items:center; pointer-events:auto; font-size:.8rem; margin-top:.3rem; }
-        #solo-battle-options[hidden] { display:none; }
-        #solo-battle-options label { display:inline-flex; align-items:center; gap:.25rem; }
+        #minimap:has(#solo-battle-options:not([hidden])) { overflow:visible; }
+        #minimap:has(#solo-battle-options:not([hidden])) canvas { border-radius:0 0 8px 8px; }
+        #solo-battle-options {
+            position:absolute; top:calc(100% + 7px); right:-1px; left:-1px;
+            display:grid; gap:4px; padding:5px; pointer-events:auto;
+            border:1px solid #8da6d2; border-radius:8px;
+            background:#edf3ff; color:#24385e; box-shadow:0 2px 7px #14243f66;
+            font:600 12px/1.25 system-ui,sans-serif;
+        }
+        #solo-battle-options[hidden], #solo-options-pane[hidden], #opt-body[hidden],
+        #opt-defaults[hidden], #solo-skill-list[hidden], #solo-skill-reset[hidden] { display:none; }
+        #solo-battle-options label {
+            display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:4px;
+            white-space:nowrap;
+        }
+        #solo-battle-options select {
+            width:100%; min-width:0; height:27px; padding:0 2px;
+            border:1px solid #a5b7d8; border-radius:5px; font:inherit;
+            background:#fff; color:inherit; cursor:pointer;
+        }
+        #hud:has(#solo-battle-options:not([hidden])) #speed-btn { display:none; }
+        @media (max-width:720px),(max-height:500px) {
+            #hud:has(#solo-battle-options:not([hidden])) #timer-box {
+                top:calc(var(--col-t) + var(--col-w) + 97px);
+            }
+        }
+        #solo-options-pane { color:var(--ro-text); }
+        #solo-skill-title { margin:12px 0 4px; font-size:1em; }
+        #solo-skill-help { margin:0 0 8px; }
+        #solo-skill-list { margin:0 0 8px; padding-left:26px; max-height:min(36dvh,16rem); overflow:auto; }
+        #solo-skill-list li { padding:3px 4px 3px 0; border-bottom:1px solid #b5c7e485; }
+        .solo-skill-row { display:grid; grid-template-columns:1fr auto auto; gap:4px; align-items:center; }
+        .solo-skill-row button { min-width:30px; min-height:28px; }
+        .solo-skill-row button:disabled { opacity:.4; cursor:default; }
         #solo-save-options { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; margin-top:.5rem; }
         #solo-save-status { font-size:.85rem; }
         </style></head>""",
     )
-    html = replace_once(html, '<div id="weather"></div>', """<div id="weather"></div>
-        <div id="solo-battle-options" hidden aria-label="單人戰鬥設定">
+    html = replace_once(html, '      </div>\n      <div id="skillbar"></div>', """        <div id="solo-battle-options" hidden aria-label="單人戰鬥設定">
           <label>倍速 <select id="solo-speed"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label>
-          <label>掛機 <select id="solo-movement"><option value="off">關閉</option><option value="still">站樁</option><option value="smart">智慧移動</option><option value="circle">繞圈</option></select></label>
-          <label><input type="checkbox" id="solo-auto-cards">自動選卡</label>
-          <label><input type="checkbox" id="solo-auto-retry">自動再戰</label>
-        </div>""")
+          <label>掛機 <select id="solo-movement"><option value="off">關閉</option><option value="still">站樁</option><option value="smart">智慧</option><option value="circle">繞圈</option></select></label>
+        </div>
+      </div>
+      <div id="skillbar"></div>""")
+    html = replace_once(html, '<div id="opt-body"></div>', """<div id="opt-body"></div>
+          <div id="solo-options-pane" hidden>
+            <label class="opt-row opt-check"><b>自動選卡</b><input type="checkbox" id="solo-auto-cards"><span class="opt-switch" aria-hidden="true"></span></label>
+            <label class="opt-row opt-check"><b>自動再戰</b><input type="checkbox" id="solo-auto-retry"><span class="opt-switch" aria-hidden="true"></span></label>
+            <h3 id="solo-skill-title">技能優先順序</h3>
+            <p id="solo-skill-help" role="status"></p>
+            <ol id="solo-skill-list" aria-labelledby="solo-skill-title" hidden></ol>
+            <button class="ro-btn small" id="solo-skill-reset" type="button" hidden>恢復預設順序</button>
+          </div>""")
     html = replace_once(html, '<div id="slot-info" class="info-panel"></div>', """<div id="slot-info" class="info-panel"></div>
           <div id="solo-save-options">
             <button id="solo-export" class="ro-btn" type="button">匯出角色存檔</button>
