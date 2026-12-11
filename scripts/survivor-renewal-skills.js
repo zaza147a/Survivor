@@ -180,6 +180,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
   switch (mode) {
     case "sight": return survivorSightCast(game,skill);
     case "sightBlaster": return survivorSightBlasterCast(game,weapon,skill,rank);
+    case "quagmire": return survivorQuagmireCast(game,weapon,skill,target,rank);
     case "heal": {
       const power = Math.floor(((game.charExp?.level ?? 1) + game.stats.int) / 5) * 3 * rank + game.stats.matk;
       if (target?.def.undead) game.damageEnemy(target, power / 2, {src: weapon.id, element: "holy"});
@@ -593,6 +594,33 @@ function survivorSightBlasterCast(game, weapon, skill, rank) {
   }
   coffeePlayImpact(game,game.player,"fx_sight");
   game.schedule(.1,pulse);
+  return true;
+}
+
+// Quagmire: staged ground field. Only movement slow uses the existing status API;
+// AGI/DEX and buff cancellation require integration with the enemy stat pipeline.
+function survivorQuagmireCast(game, weapon, skill, target, rank) {
+  if (!target) return false;
+  const {x,y}=target;
+  const now=game.time;
+  game.survivorQuagmires=(game.survivorQuagmires??[]).filter(f=>f.end>now);
+  if(game.survivorQuagmires.length>=skill.activeInstance)return false;
+  const field={x,y,end:now+survivorRenewalValue(skill.duration,rank)/1000};
+  const half=(skill.unitLayout+.5)*32;
+  game.survivorQuagmires.push(field);
+  function pulse(){
+    const remaining=field.end-game.time;
+    if(remaining<=0){
+      game.survivorQuagmires=game.survivorQuagmires.filter(f=>f!==field);
+      return;
+    }
+    for(const enemy of new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))){
+      if(enemy.dead||enemy.removed||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
+      game.applyStatus(enemy,{slow:Math.min(.25,remaining),src:weapon.id});
+    }
+    game.schedule(Math.min(.2,remaining),pulse);
+  }
+  pulse();
   return true;
 }
 
