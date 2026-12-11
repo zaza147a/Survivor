@@ -189,3 +189,7 @@
 - 4ec7007：prepare-solo-site.py正式瀏覽器單人版建置接入六維affix roll、舊裝備WI遷移及Ri不乘精煉倍率，shared WJ/KJ/$J/coffeeCompleteGear改用六維規則。舊非法詞條整組重新生成，合法詞條保留，native starter遷移例外仍需查核；未修改原始多人server規則。a68429d CI 48844427248 success；4ec7007 CI 48845447255查詢時in_progress，尚未驗證產出網站、實際存檔及完整UI。裝備基礎能力、原版卡片、正式精煉交易及完整戰鬥仍未接入。未改其他分支或職業平衡。
 
 - e661066：prepare-solo-site.py生成版導入原版ID裝備catalog（84武器、88防具候選），kn與yg讀取品質基礎ATK/MATK/DEF及固定精煉數值，防具精煉DEF合計後取整；未對應或無效數據暫保留舊公式。尚未接入武器浮動roll、過度精煉實戰、體型、卡片、舊裝備額外bonus移除或正式精煉交易。4ec7007 CI 48845447255 success；本輪CI及瀏覽器未驗證。未改其他分支或職業平衡。
+
+- 705acb4 / 0dacb55：生成單人版Ri及裝備評分移除舊裝備自訂bonus和tier growth，掉落tooltip同步；原版裝備script未收錄，不宣稱已還原。卡片constant parser建立。
+- 7cc2d29 / c6b4962：108張卡片資料解析器擴充基礎值、百分比、種族、屬性、異常、旗標及技能；保留未支援條件式/自動詠唱原文，附測試。尚未完整實戰。
+- 9b3d8d4：生成單人版yg插卡入口替換舊Zt bonus，依原版卡ID套用已解析六維、固定HP、baseAtk暫映射atk、MATK、DEF；未對應卡不套舊能力。HIT/FLEE/CRI/完全迴避、MDEF、SP、百分比與特殊效果尚未接入，卡片UI/評分仍待同步。原版baseAtk到native atk屬過渡映射，非完整Renewal傷害階段。c6b4962 CI 48847469580查詢時pending，本輪CI未確認。未修改其他分支或職業平衡。
