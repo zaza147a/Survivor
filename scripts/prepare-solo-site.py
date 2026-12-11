@@ -32,6 +32,9 @@ def prepare_client(client):
     )
     # Keep the client on its local guest save path and skip server-only actions.
     replacements = (
+        # All implemented combat maps are selectable; gear score is advisory only.
+        ('return{needMvp:i,mvpOk:r,gsOk:l,jobOk:c,unlocked:r&&l&&c,cleared:Xm(n,s.mvp.id),storyOk:u,closed:h}', 'return{needMvp:null,mvpOk:true,gsOk:true,jobOk:true,unlocked:true,cleared:Xm(n,s.mvp.id),storyOk:true,closed:false}'),
+        ('this.jobCap=t.jobCap??1/0,this.jobMult=(t.jobExp??1)*Math.max(1,t.count??1)**-.5', 'this.jobCap=Infinity,this.jobMult=1'),
         ('async function et(a,e,t,s=!1){', 'async function et(a,e,t,s=!1){if(survivorSolo)throw new Error("Solo mode: online services are unavailable");'),
         ('HB(),at.enabled=!0,', 'at.enabled=!1,'),
         ('Gt=ZK(),ec||$d().then(_V);', 'Gt=ZK();'),
