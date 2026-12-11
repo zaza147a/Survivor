@@ -181,6 +181,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     case "sight": return survivorSightCast(game,skill);
     case "sightBlaster": return survivorSightBlasterCast(game,weapon,skill,rank);
     case "quagmire": return survivorQuagmireCast(game,weapon,skill,target,rank);
+    case "iceWall": return survivorIceWallCast(game,weapon,skill,target,rank);
     case "heal": {
       const power = Math.floor(((game.charExp?.level ?? 1) + game.stats.int) / 5) * 3 * rank + game.stats.matk;
       if (target?.def.undead) game.damageEnemy(target, power / 2, {src: weapon.id, element: "holy"});
@@ -621,6 +622,51 @@ function survivorQuagmireCast(game, weapon, skill, target, rank) {
     game.schedule(Math.min(.2,remaining),pulse);
   }
   pulse();
+  return true;
+}
+
+// Ice Wall is staged: private walk mask, five directional cells, independent HP decay.
+// The map's shared original mask is never mutated.
+function survivorIceWallCast(game, weapon, skill, target, rank) {
+  const walk=game.walk;
+  if(!target||!walk?.mask||!walk.cellOf||!walk.lineClear)return false;
+  const player=game.player;
+  if(!walk.lineClear(player.x,player.y,target.x,target.y))return false;
+  // Native navigation cells use half of the world tile (dt/2).
+  const step=dt/2;
+  const angle=Math.atan2(target.y-player.y,target.x-player.x);
+  const direction=Math.round(angle/(Math.PI/4))*Math.PI/4;
+  const dx=Math.round(-Math.sin(direction)),dy=Math.round(Math.cos(direction));
+  const occupied=new Set([walk.cellOf(player.x,player.y)]);
+  for(const enemy of game.enemiesInRadius(target.x,target.y,step*4)){
+    if(!enemy.dead&&!enemy.removed)occupied.add(walk.cellOf(enemy.x,enemy.y));
+  }
+  const cells=[];
+  for(let i=-2;i<=2;i++){
+    const x=target.x+i*dx*step,y=target.y+i*dy*step;
+    const index=walk.cellOf(x,y);
+    if(index<0||walk.mask[index]!==1||occupied.has(index)||walk.warpCells?.[index]||cells.some(c=>c.index===index))continue;
+    cells.push({index,hp:200+200*rank,x,y});
+  }
+  if(!cells.length)return false;
+  if(!walk.survivorIceWallPrivateMask){
+    walk.mask=walk.mask.slice();
+    walk.survivorIceWallPrivateMask=true;
+  }
+  const refresh=()=>{walk.flowCell=-1;walk.clearance=null;};
+  for(const cell of cells)walk.mask[cell.index]=0;
+  refresh();
+  function decay(){
+    let changed=false;
+    for(const cell of cells){
+      if(cell.hp<=0)continue;
+      cell.hp=Math.max(0,cell.hp-50);
+      if(!cell.hp){walk.mask[cell.index]=1;changed=true;}
+    }
+    if(changed)refresh();
+    if(cells.some(c=>c.hp>0))game.schedule(1,decay);
+  }
+  game.schedule(1,decay);
   return true;
 }
 
