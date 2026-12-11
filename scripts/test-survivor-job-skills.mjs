@@ -1,5 +1,5 @@
 import './native-host.mjs';
-import {renewalMonsterRecord,renewalAttributeRate,renewalBlacksmithModifiers,renewalWeaponAttackComponent,renewalResearchHitChance,renewalWeaponSizeRate,renewalWeaponCatalog,renewalRefineBonus,renewalQualityBase,renewalEquippedWeaponStats,renewalArmorRefineDefense} from './survivor-renewal-stats.mjs';
+import {renewalMonsterRecord,renewalAttributeRate,renewalBlacksmithModifiers,renewalWeaponAttackComponent,renewalResearchHitChance,renewalWeaponSizeRate,renewalWeaponCatalog,renewalRefineBonus,renewalQualityBase,renewalEquippedWeaponStats,renewalArmorRefineDefense,renewalRefineQuote,renewalRefineOutcome} from './survivor-renewal-stats.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
@@ -892,4 +892,16 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
  assert.equal(renewalRefineBonus('Weapon',4,21),null);
  assert.equal(renewalQualityBase(100,5),null);
  assert.equal(renewalArmorRefineDefense([{level:2,refine:2},{level:2,refine:2}]),5);
+});
+
+test('Survivor refinement uses original costs but protects equipment',()=>{
+ const q=renewalRefineQuote('Weapon',1,7,'Normal');
+ assert.equal(q.rate,.6);assert.equal(q.zeny,50);assert.equal(q.material,'Phracon');
+ assert.equal(renewalRefineOutcome('Weapon',1,7,'Normal',.59).refine,8);
+ const fail=renewalRefineOutcome('Weapon',1,7,'Normal',.6);
+ assert.equal(fail.refine,6);assert.equal(fail.destroyed,false);
+ assert.equal(renewalRefineOutcome('Armor',1,4,'Normal',.99).refine,4);
+ assert.equal(renewalRefineOutcome('Armor',1,6,'HD',.99).refine,6);
+ assert.equal(renewalRefineQuote('Weapon',1,20,'Normal'),null);
+ assert.equal(renewalRefineOutcome('Weapon',1,7,'Normal',1),null);
 });
