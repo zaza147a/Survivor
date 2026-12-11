@@ -20,7 +20,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorAttackCard});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -100,4 +100,20 @@ test('Renewal damage, hits, range and status remain distinct', () => {
   assert.equal(abilities.survivorAttackCard('meteor_storm'),true);
   assert.equal(abilities.survivorAttackCard('heal'),false);
   assert.equal(abilities.survivorAttackCard('potion'),false);
+});
+
+test('configured permanent skills apply once at fixed rank without attack slots', () => {
+  const game = {loadout:{survivorPassiveRanks:{concentration:10,blessing:5},starts:[]},passiveRank:new Map(),passives:new Map(),slots:[]};
+  abilities.survivorEquipLoadoutPassives(game);
+  abilities.survivorEquipLoadoutPassives(game);
+  assert.equal(game.passiveRank.get('concentration'),10);
+  assert.equal(game.passives.get('blessing'),5);
+  assert.equal(game.slots.length,0);
+  const stats={agi:100,dex:100,str:100,int:100};
+  registry.concentration.passive(stats,10,10);
+  assert.ok(Math.abs(stats.agi-112)<1e-9);
+  assert.ok(Math.abs(stats.dex-112)<1e-9);
+  registry.blessing.passive(stats,5,5);
+  assert.equal(stats.str,105);
+  assert.equal(stats.int,105);
 });
