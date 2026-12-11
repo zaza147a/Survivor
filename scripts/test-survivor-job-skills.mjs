@@ -1,4 +1,5 @@
 import './native-host.mjs';
+import {renewalMonsterRecord,renewalAttributeRate} from './survivor-renewal-stats.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
@@ -13,6 +14,10 @@ const manifest = read('../client/assets/manifest.json');
 const registry = {...we};
 const scope = {
   Wt, za, It, we: registry, ao, VE, survivorSkillCatalog,
+  renewalMonsterRecord,renewalAttributeRate,
+  survivorMonsterCatalog:read('./survivor-renewal-monsters.json').monsters,
+  survivorMonsterMapping:read('./survivor-renewal-monster-map.json').mapping,
+  survivorAttributeTable:read('./survivor-renewal-attributes.json').table,
   re: {icons: new Map(Object.entries(manifest.icons))},
   coffeePlayImpact() {},
   dt:64,
@@ -23,7 +28,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -396,7 +401,7 @@ test('Renewal overrides of native ground spells acquire automatic enemy targets'
 });
 
 test('unimplemented wizard utility and dependent skills remain outside attack cards',()=>{
-  for(const id of ['ro_wz_quagmire','ro_wz_icewall','ro_wz_estimation']){
+  for(const id of ['ro_wz_quagmire','ro_wz_icewall']){
     assert.equal(abilities.survivorRenewalAllowed(id),false);
     assert.equal(abilities.survivorAttackCard(id),false);
   }
@@ -537,7 +542,8 @@ test('Estimation exposes verified original monster information without changing 
  const game={survivorShowMonsterInfo:info=>output.push(info)};
  const weapon={id:'ro_wz_estimation'},skill=renewal.ro_wz_estimation;
  const cast=()=>abilities.survivorEstimationCast(game,weapon,skill,target);
- assert.equal(cast(),false);
+ assert.equal(cast(),true);
+ assert.equal(output.pop().attributeRates.Wind,150);
  game.survivorMonsterInfo=()=>({Id:1002,Name:'Poring',Level:1,Size:'Medium',Defense:2,MagicDefense:5,Race:'Plant',Element:'Water',ElementLevel:1});
  game.survivorAttributeRate=element=>element==='Wind'?175:element==='Water'?-25:undefined;
  assert.equal(cast(),true);
@@ -660,4 +666,26 @@ test('Quagmire automatic targeting avoids occupied areas, blocked paths and fiel
   assert.equal(typeof weapon.aim,'function');
   assert.equal(typeof weapon.fire,'function');
  }
+});
+
+test('Manual Estimation only works when learned and active, skips unverified or hidden targets',()=>{
+ const unknown={def:{id:'unknown'},x:10,y:0};
+ const hidden={def:{id:'poring'},hiddenUntil:10,x:20,y:0};
+ const blocked={def:{id:'poring'},x:30,y:0};
+ const target={def:{id:'poring'},hp:42,maxHp:55,x:40,y:0};
+ const output=[];
+ const game={state:'playing',time:1,player:{x:0,y:0},loadout:{survivorEstimation:false},priorityEnemies:()=>[unknown,hidden,blocked,target],walk:{lineClear:(x,y,tx)=>tx!==30},survivorShowMonsterInfo:info=>output.push(info)};
+ assert.equal(abilities.survivorRenewalAllowed('ro_wz_estimation'),true);
+ assert.equal(abilities.survivorAttackCard('ro_wz_estimation'),false);
+ assert.equal(abilities.survivorAutomaticSupport('ro_wz_estimation'),false);
+ assert.equal(registry.ro_wz_estimation.create().aim(game),null);
+ assert.equal(abilities.survivorManualEstimation(game),false);
+ game.loadout.survivorEstimation=true;
+ assert.equal(abilities.survivorManualEstimation(game),true);
+ assert.equal(output.length,1);
+ assert.equal(output[0].hp,42);
+ assert.equal(output[0].attributeRates.Wind,150);
+ assert.equal(Object.keys(output[0].attributeRates).length,9);
+ game.state='over';
+ assert.equal(abilities.survivorManualEstimation(game),false);
 });
