@@ -112,6 +112,49 @@ function survivorSkillOptionsContext() {
   return {};
 }
 
+function survivorRenderSupportOptions(character,game,help,panel,list,reset){
+  const key=survivorSupportPreferenceKey(character);
+  if(!key)return;
+  const loadout=yg(character);
+  const ranks=survivorConfiguredSupportRanks(character,loadout.weapon?.wtype,loadout.shield);
+  const prefs=survivorUi.preferences;
+  const disabled=new Set(prefs.supportDisabled?.[key]??[]);
+  const previous=prefs.supportPriorities?.[key]??[];
+  const order=[...new Set([...previous,...Object.keys(ranks)])].filter(id=>Object.hasOwn(ranks,id));
+  help.textContent=order.length?Ju(character)+"｜勾選攜帶技能及排列優先順序，下次進場生效。":"目前沒有已學習且可自動施放的輔助技能。";
+  if(!order.length)return;
+  panel.hidden=false;
+  reset.hidden=false;
+  reset.textContent="重設本角色職業輔助設定";
+  reset.onclick=()=>{
+    const supportDisabled={...prefs.supportDisabled},supportPriorities={...prefs.supportPriorities};
+    delete supportDisabled[key];delete supportPriorities[key];
+    survivorUi.update({supportDisabled,supportPriorities});survivorRenderSkillOptions();
+  };
+  for(const [index,id] of order.entries()){
+    const row=document.createElement("li");row.className="solo-skill-grid";
+    const rank=document.createElement("input");rank.type="number";rank.min="1";rank.max=String(order.length);rank.value=String(index+1);rank.setAttribute("aria-label",we[id].name+" 順位");
+    rank.onchange=()=>{
+      const pos=Math.max(1,Math.min(order.length,Math.trunc(Number(rank.value))||index+1))-1;
+      order.splice(index,1);order.splice(pos,0,id);
+      survivorUi.update({supportPriorities:{...survivorUi.preferences.supportPriorities,[key]:[...order,...previous.filter(x=>!order.includes(x))]}});
+      survivorRenderSkillOptions();
+    };
+    const name=document.createElement("span");name.className="solo-skill-name";
+    const src=re.icons.get(we[id].icon);
+    if(src){const icon=document.createElement("img");icon.src=src;icon.alt="";name.append(icon);}
+    name.append(we[id].name);
+    const level=document.createElement("span");level.textContent="Lv."+ranks[id];
+    const enabled=document.createElement("input");enabled.type="checkbox";enabled.checked=!disabled.has(id);enabled.setAttribute("aria-label","攜帶 "+we[id].name);
+    enabled.onchange=()=>{
+      const values=new Set(survivorUi.preferences.supportDisabled?.[key]??[]);
+      if(enabled.checked)values.delete(id);else values.add(id);
+      survivorUi.update({supportDisabled:{...survivorUi.preferences.supportDisabled,[key]:[...values]}});
+    };
+    row.append(rank,name,level,enabled,document.createElement("span"));list.append(row);
+  }
+}
+
 function survivorRenderSkillOptions(focusId) {
   const help = document.getElementById("solo-skill-help");
   const panel = document.getElementById("solo-skill-panel");
@@ -120,9 +163,12 @@ function survivorRenderSkillOptions(focusId) {
   const scrollTop = panel.scrollTop;
   const kind = survivorCardKind;
   const chest = kind === "chest";
+  const support = kind === "support";
   const priorityKey = chest ? "chestPriorities" : "priorities";
   const rulesKey = chest ? "chestRules" : "skillRules";
-  const label = chest ? "寶箱物品" : "技能";
+  const label = support ? "輔助技能" : chest ? "寶箱物品" : "技能";
+  const heading=panel.querySelector(".solo-skill-heading");
+  if(heading){heading.children[2].textContent=support?"技能等級":"等級上限";heading.children[3].textContent=support?"攜帶":"星標";heading.children[4].textContent=support?"":"放逐";}
   document.getElementById("solo-card-name").textContent = label;
   for (const button of document.querySelectorAll("#solo-card-kind [data-solo-kind]")) {
     button.setAttribute("aria-pressed", String(button.dataset.soloKind === kind));
@@ -134,6 +180,7 @@ function survivorRenderSkillOptions(focusId) {
     help.textContent = "先選擇角色，即可設定該職業的" + label + "規則。";
     return;
   }
+  if(support){survivorRenderSupportOptions(character,game,help,panel,list,reset);return;}
   const job = (game?.classDef ?? Oc(character)).id;
   const items = chest ? new Map(Object.values(Rs).map(item => [
     item.id, {name: d(item.name), icon: Li(item.slot, item.id)},
