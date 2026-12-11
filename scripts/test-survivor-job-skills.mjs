@@ -20,7 +20,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorAttackCard});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -82,4 +82,22 @@ test('Renewal damage, hits, range and status remain distinct', () => {
   const far = {x: 70, y: 0, def: {}};
   const near = {x: 32, y: 0, def: {}};
   assert.deepEqual(cast('magnum', 1, {enemies: [near, far]}).map(h => h.damage), [120, 110]);
+});
+
+ test('permanent buffs are passive and never attack cards', () => {
+  for (const id of ['concentration','blessing','increase_agi','angelus']) {
+    assert.equal(registry[id].kind, 'passive');
+    assert.equal(registry[id].create, undefined);
+    assert.equal(abilities.survivorAttackCard(id), false);
+    const fresh = () => ({str:100,int:100,dex:100,agi:100,vit:100,def:100,speedMult:1});
+    const a=fresh(), b=fresh();
+    registry[id].passive(a, 10, 10);
+    registry[id].passive(b, 10, 10);
+    assert.notDeepEqual(a, fresh());
+    assert.deepEqual(a,b);
+  }
+  assert.equal(abilities.survivorAttackCard('double_strafe'),true);
+  assert.equal(abilities.survivorAttackCard('meteor_storm'),true);
+  assert.equal(abilities.survivorAttackCard('heal'),false);
+  assert.equal(abilities.survivorAttackCard('potion'),false);
 });
