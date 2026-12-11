@@ -21,7 +21,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -205,4 +205,34 @@ test('Vermilion aggregates damage once per enemy and covers square ground footpr
   assert.equal(effects.length, 1);
   assert.equal(delays.length, 0);
   assert.equal(cast('lord_of_vermilion', 1, {enemies: [target]})[0].damage, 500);
+});
+
+
+test('Vermilion floating numbers preserve actual damage and restore the renderer', () => {
+  const numbers = [], jobs = [];
+  const proto = {addNumber(amount) { numbers.push(amount); return {amount}; }};
+  const game = Object.assign(Object.create(proto), {schedule(delay, cb) { jobs.push({delay, cb}); }});
+  let calls = 0;
+  const first = abilities.survivorDisplaySplitHit(game, 20, () => {
+    calls++;
+    const result = game.addNumber(1403);
+    game.addNumber(7); // unrelated nested damage remains unsplit
+    return result;
+  });
+  assert.equal(calls, 1);
+  assert.equal(first.amount, 71);
+  assert.equal(numbers[1], 7);
+  assert.equal(Object.hasOwn(game, 'addNumber'), false);
+  assert.equal(jobs.length, 19);
+  for (const job of jobs) job.cb();
+  assert.equal(numbers.length, 21);
+  assert.equal(numbers.reduce((a,b)=>a+b,0)-7, 1403);
+  assert.throws(() => abilities.survivorDisplaySplitHit(game,20,()=>{throw Error('failure');}));
+  assert.equal(game.addNumber, proto.addNumber);
+  const small = [];
+  const own = {addNumber(amount){small.push(amount);}};
+  const renderer = own.addNumber;
+  abilities.survivorDisplaySplitHit(own,20,()=>own.addNumber(3));
+  assert.deepEqual(small,[1,1,1]);
+  assert.equal(own.addNumber, renderer);
 });
