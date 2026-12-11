@@ -733,3 +733,18 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
  queue.shift()();
  assert.equal(game.walk.survivorIceWalls.get(44).hp,350);
 });
+
+ test('Automatic Ice Wall rejects fragmented placement at cast time without mutating navigation',()=>{
+ const mask=new Uint8Array(100).fill(1),queue=[];
+ const walk={mask,cellOf:(x,y)=>Math.floor(y/32)*10+Math.floor(x/32),lineClear:()=>true};
+ const game={walk,player:{x:16,y:144},enemiesInRadius:()=>[],schedule:(_delay,fn)=>queue.push(fn)};
+ const point={x:144,y:144,survivorAutoIceWall:true};
+ for(const i of [24,34,54])mask[i]=0;
+ assert.equal(abilities.survivorIceWallCast(game,{id:'ro_wz_icewall'},renewal.ro_wz_icewall,point,1),false);
+ assert.equal(walk.mask,mask);
+ assert.equal(walk.survivorIceWalls,undefined);
+ assert.equal(queue.length,0);
+ mask[34]=1;
+ assert.equal(abilities.survivorIceWallCast(game,{id:'ro_wz_icewall'},renewal.ro_wz_icewall,point,1),true);
+ assert.equal(walk.survivorIceWalls.size,3);
+});
