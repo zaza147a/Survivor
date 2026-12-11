@@ -374,6 +374,11 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     maxRepeats = size === "large" || size === 2 ? 3 : size === "medium" || size === 1 ? 2 : 1;
   }
   const strike = index => {
+    // Ground lightning remains at the chosen location and repeats with each damage pulse.
+    if (weapon.id === "thunderstorm" && game.fxRoom?.()) {
+      const effect = xt("str_thunderstorm", x, y, .7, 0);
+      if (effect) game.addFx(effect);
+    }
     const enemies = targets().filter(enemy => !enemy.dead && !enemy.removed);
     for (const enemy of enemies) {
       const distance = Math.hypot(enemy.x - x, enemy.y - y);
@@ -418,10 +423,6 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const frost = weapon.id === "frost_diver";
   const fireball = weapon.id === "ro_mg_fireball";
   const thrown = target && survivorThrownFx[weapon.id];
-  if (weapon.id === "thunderstorm" && game.fxRoom?.()) {
-    const effect = xt("str_thunderstorm", x, y, .7, 0);
-    if (effect) game.addFx(effect);
-  }
   const delay = fireball ? distance/800 : thrown ? distance/thrown[1] : frost ? .55 : bolt ? .45 : soul ? .25 : weapon.id === "arrow_shower" ? .15 : flight;
   const launch = i => {
     if (!target || target.dead || target.removed || !game.fxRoom?.()) return;
