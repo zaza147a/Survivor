@@ -670,11 +670,48 @@ function survivorIceWallCast(game, weapon, skill, target, rank) {
   return true;
 }
 
+// Water Ball requires a verified water-cell provider; dry/unknown terrain never casts.
+// Provider returns "water" for natural water or a consumable object with consume().
+function survivorWaterBallCast(game, weapon, skill, target, rank) {
+  if (!target || target.dead || target.removed || typeof game.survivorWaterCell !== "function") return false;
+  if (game.survivorWaterBallActive) return false;
+  const {x,y}=game.player;
+  const layout=survivorRenewalValue(skill.unitLayout,rank);
+  const step=dt/2;
+  const cells=[];
+  for(let dy=-layout;dy<=layout;dy++)for(let dx=-layout;dx<=layout;dx++){
+    const px=x+dx*step,py=y+dy*step;
+    if(game.walk?.lineClear&&!game.walk.lineClear(x,y,px,py))continue;
+    const source=game.survivorWaterCell(px,py);
+    if(source==="water"||typeof source?.consume==="function")cells.push({source,px,py});
+  }
+  if(!cells.length)return false;
+  const ready=cells.filter(c=>c.source==="water"||c.source.consume()===true);
+  if(!ready.length)return false;
+  const token={};game.survivorWaterBallActive=token;
+  const mod=weapon.mod(game);
+  const damage=Math.round(Math.max(1,game.stats.matk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
+  let index=0;
+  function strike(){
+    if(game.survivorWaterBallActive!==token)return;
+    if(target.dead||target.removed||game.hp===0){game.survivorWaterBallActive=null;return;}
+    if(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,target.x,target.y)){
+      game.damageEnemy(target,damage,{...mod.hit,src:weapon.id,element:"water",part:"技能",fromX:game.player.x,fromY:game.player.y});
+      coffeePlayImpact(game,target,"str_waterhit");
+    }
+    if(++index>=ready.length||target.dead||target.removed){game.survivorWaterBallActive=null;return;}
+    game.schedule(.15,strike);
+  }
+  game.schedule(.15,strike);
+  return true;
+}
+
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
   const centered = skill.target === "Self";
   if (!target && !centered) return false;
+  if (weapon.id === "ro_wz_waterball") return survivorWaterBallCast(game,weapon,skill,target,rank);
   if (weapon.id === "ro_wz_sightrasher") return survivorSightRasherAttack(game,weapon,skill,rank);
   if (weapon.id === "frost_nova") return survivorFrostNovaAttack(game, weapon, skill, rank);
   if (weapon.id === "earth_spike" || weapon.id === "heavens_drive") return survivorEarthAttack(game, weapon, skill, target, rank);
