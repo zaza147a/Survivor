@@ -652,3 +652,12 @@ test('Quagmire automatic targeting avoids occupied areas, blocked paths and fiel
  game.time=11;
  assert.equal(abilities.survivorRenewalTargets(game,weapon,skill),inside);
 });
+
+ test('every automatic support has a callable active factory even after passive registration',()=>{
+ for(const id of Object.keys(renewal).filter(abilities.survivorAutomaticSupport)){
+  const weapon=registry[id].create();
+  assert.equal(weapon.id,id);
+  assert.equal(typeof weapon.aim,'function');
+  assert.equal(typeof weapon.fire,'function');
+ }
+});
