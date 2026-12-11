@@ -181,3 +181,30 @@ export function renewalRefineOutcome(group,level,current,ore,roll){
   const downgrade=quote.protectedFromDowngrade?0:Math.max(quote.originalDowngrade,quote.originalBreakingRate>0?1:0);
   return {...quote,success,refine:success?quote.target:Math.max(0,current-downgrade),destroyed:false};
 }
+
+// Survivor quality affixes: six base stats only; unique keys per item.
+// Initial magnitude policy is provisional, independent of refinement and base quality.
+const renewalAffixKeys=["str","agi","vit","int","dex","luk"];
+const renewalAffixCounts=[1,1,1,2,3];
+const renewalAffixRanges=[[1,2],[1,3],[2,4],[3,5],[4,6]];
+export function renewalRollAffixes(quality,random=Math.random){
+  if(!Number.isInteger(quality)||quality<0||quality>=renewalAffixCounts.length)return null;
+  const pool=[...renewalAffixKeys],result=[];
+  const draw=n=>{const r=random();if(!Number.isFinite(r)||r<0||r>=1)throw Error("Invalid affix random value");return Math.floor(r*n);};
+  const [min,max]=renewalAffixRanges[quality];
+  for(let j=0;j<renewalAffixCounts[quality];j++){
+    const stat=pool.splice(draw(pool.length),1)[0];
+    result.push({stat,value:min+draw(max-min+1)});
+  }
+  return result;
+}
+export function renewalAffixStats(affixes,quality){
+  if(!Number.isInteger(quality)||quality<0||quality>=renewalAffixCounts.length||!Array.isArray(affixes)||affixes.length!==renewalAffixCounts[quality])return null;
+  const stats=Object.fromEntries(renewalAffixKeys.map(key=>[key,0]));
+  const seen=new Set(),[min,max]=renewalAffixRanges[quality];
+  for(const row of affixes){
+    if(!row||!Object.hasOwn(stats,row.stat)||seen.has(row.stat)||!Number.isInteger(row.value)||row.value<min||row.value>max)return null;
+    seen.add(row.stat);stats[row.stat]=row.value;
+  }
+  return stats;
+}
