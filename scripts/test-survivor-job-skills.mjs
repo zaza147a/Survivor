@@ -192,3 +192,17 @@ test('Vermilion retains pinned player formula and stays unavailable until ground
   assert.equal(abilities.survivorRenewalAllowed('lord_of_vermilion'), false);
   assert.equal(abilities.survivorAttackCard('lord_of_vermilion'), false);
 });
+
+
+test('Vermilion aggregates damage once per enemy and covers square ground footprint', () => {
+  const target = {x: 100, y: 0, def: {}};
+  const corner = {x: 330, y: 230, def: {}};
+  const outside = {x: 341, y: 0, def: {}};
+  const effects = [], delays = [];
+  const hits = cast('lord_of_vermilion', 10, {enemies: [target, target, corner, outside], target, effects, delays});
+  assert.equal(hits.length, 2);
+  assert.ok(hits.every(h => h.damage === 1400 && h.effect.blind === 18 && h.effect.blindChance === .6 && h.effect.element === 'wind'));
+  assert.equal(effects.length, 1);
+  assert.equal(delays.length, 0);
+  assert.equal(cast('lord_of_vermilion', 1, {enemies: [target]})[0].damage, 500);
+});
