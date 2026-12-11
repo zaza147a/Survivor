@@ -23,7 +23,7 @@ test("supports 3× independently of farming, automatic cards and retries", () =>
   const storage = memoryStorage({
     "survivor-solo.automation.v1": JSON.stringify({speed: 3, mode: "smart", autoCards: false, retry: true}),
   });
-  assert.deepEqual(readSoloSettings(storage), {speed: 3, mode: "smart", autoCards: false, retry: true, priorities: {}, skillRules: {}, chestPriorities: {}, chestRules: {}});
+  assert.deepEqual(readSoloSettings(storage), {speed: 3, mode: "smart", autoCards: false, retry: true, priorities: {}, skillRules: {}, chestPriorities: {}, chestRules: {}, supportDisabled: {}, supportPriorities: {}});
 });
 
 test("auto card priority stays per job and only ranks skills in the current hand", () => {
@@ -157,4 +157,13 @@ test("invalid backups and storage errors leave the previous save intact", () => 
   const next = exportSoloSave(memoryStorage({[characters]: JSON.stringify([character])}));
   assert.throws(() => restoreSoloSave(storage, next), /storage full/);
   assert.equal(storage.getItem(characters), "[]");
+});
+
+test("support selections and ordering survive export and import",()=>{
+ const key="survivor-solo.automation.v1";
+ const original=memoryStorage({[key]:JSON.stringify({supportDisabled:{"example-mage":["sight","sight"]},supportPriorities:{"example-mage":["heal","sight"]}})});
+ const restored=memoryStorage();restoreSoloSave(restored,exportSoloSave(original));
+ const prefs=readSoloSettings(restored);
+ assert.deepEqual(prefs.supportDisabled,{"example-mage":["sight"]});
+ assert.deepEqual(prefs.supportPriorities,{"example-mage":["heal","sight"]});
 });
