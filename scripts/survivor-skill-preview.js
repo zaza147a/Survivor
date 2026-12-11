@@ -171,6 +171,7 @@ async function survivorStartPreview(form, skills, reopen) {
     if (room.tick) Es.ticker.remove(room.tick);
     document.removeEventListener("keydown", room.escape, true);
     if (room.game?.hand) rf();
+    survivorCloseMonsterInfo();
     room.game?.destroy();
     survivorPreview = coffeeTraining = null;
     dock.hidden = true;
@@ -212,6 +213,7 @@ async function survivorStartPreview(form, skills, reopen) {
       })),
     ]);
     const loadout = yg(c);
+    loadout.survivorEstimation=skills.includes("ro_wz_estimation");
     // A preview may test shield skills on a two-handed preset. Normal runs still check equipment.
     if (skills.some(id => we[id].needsShield)) loadout.shield = true;
     const game = room.game = new Is(Es, Oc(c), sheets, loadout, events, coffeeTrainingId);
@@ -219,7 +221,7 @@ async function survivorStartPreview(form, skills, reopen) {
     game.charExp = new Iw(c, {count: 1});
     game.perksLeft = {reroll: 0, reroll_card: 0, banish: 0, banish_up: 0, focus: 0};
     game.perksMax = {...game.perksLeft};
-    game.grantSkills(skills);
+    game.grantSkills(skills.filter(id=>id!=="ro_wz_estimation"));
     for (const id of skills) if (we[id].kind === "passive") coffeePassiveLearn(game, id);
     // Disable the equipment's normal attack so the meter reflects the picked skills.
     for (const weapon of game.weapons) if (weapon.id === game.basicAttack) weapon.timer = 1e8;
@@ -232,6 +234,9 @@ async function survivorStartPreview(form, skills, reopen) {
     speed.onchange = () => { room.speed = Number(speed.value); };
     survivorPreviewElement("back").onclick = exit;
     survivorPreviewElement("hit").onclick = () => game.trainingHit();
+    const estimation=survivorPreviewElement("estimation");
+    estimation.hidden=!loadout.survivorEstimation;
+    estimation.onclick=()=>{if(survivorPreview===room&&!survivorManualEstimation(game))telemetry.textContent="附近沒有可查詢的怪物";};
     survivorPreviewElement("level").onclick = () => {
       if (game.state !== "playing") return;
       game.level++;
