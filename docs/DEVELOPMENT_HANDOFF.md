@@ -176,3 +176,5 @@
 - f0c856b / 87d8039 / fa56656 / c29a289：修正上輪大地之擊metadata誤寫ported顯示區，移回renewal；正式開放為hammerFall自動輔助，限制短劍、單手劍、單雙手斧、鈍器，32世界單位射程近似原版1格，待結算token防重複施放，非攻擊卡池。main-B5fPZH1M.js applyStatus確有stunChance及stunUntil，沿用native Boss免疫，完整Renewal抗性與專屬施放動畫尚未整合。新增正式registry測試。84443ca CI 48841988494 success；本輪CI/瀏覽器尚未確認。未修改其他分支或職業平衡。
 
 - 7ad68fb / d1c0041：固定rAthena status.cpp、battle.cpp及skill_db核對鐵匠七技能，新增renewalBlacksmithModifiers與測試，分離STR、mastery ATK（手推車攻擊例外）、武器ATK、相對命中率、屬性抗性、ASPD rate、sizefix、skillratio及最大武器roll。速度激發保留原版自身300‰及斧/鈍器限制；Renewal ASPD其他加成層仍需整合。原版長持續時間及最大化SP間隔僅metadata，正式倖存者持續時間及無SP適配待定。七技能仍review，尚未接入正式傷害/ASPD/抗性或registry。2459a89 CI 48842773027查詢時pending，本輪CI未確認。未改其他分支或職業平衡。
+
+- 663ca56 / 582387a：依固定rAthena battle.cpp battle_calc_base_weapon_attack、battle_calc_sizefix，新增獨立武器傷害component（武器本身ATK與status weapon ATK分開、variance、STR/DEX主屬性由呼叫端提供、最大化/暴擊取上限、過度精煉隨機值、武器倍率、體型修正），及武器研究相對命中率helper與測試。未接入正式傷害引擎，未將weapon research的額外武器ATK重複加入status欄位。七項鐵匠技能仍review；完整武器資料、雙持、技能例外、ASPD、抗性與實戰驗收尚缺。0d11993 CI 48843234173查詢時pending，本輪CI未確認。未改其他分支或職業平衡。
