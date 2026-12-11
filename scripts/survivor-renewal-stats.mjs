@@ -57,3 +57,22 @@ export function renewalAttributeRate(table, attack, defense, level){
   const rate=row[attack][defense];
   return Number.isFinite(rate)?rate:null;
 }
+
+// Blacksmith Renewal modifiers retain their original calculation stage.
+// Source: fixed rAthena status.cpp and battle.cpp. No global haste/ATK substitution.
+export function renewalBlacksmithModifiers(ranks={},weaponType=""){
+  const rank=(key,max)=>Math.max(0,Math.min(max,Math.trunc(ranks[key])||0));
+  const hilt=rank("hiltBinding",1),research=rank("weaponResearch",10),temper=rank("skinTemper",5);
+  const adrenaline=rank("adrenaline",5),perfection=rank("weaponPerfection",5),overthrust=rank("overthrust",5),maximize=rank("maximize",5);
+  const adrenalineAllowed=["1hAxe","2hAxe","Mace"].includes(weaponType);
+  const durationFactor=1+hilt*.1;
+  return {
+    str:hilt,masteryAtk:hilt*4,cartRevolutionMasteryAtk:0,
+    weaponAtk:research*2,hitRateBonusPercent:research*2,
+    neutralResistance:temper,fireResistance:temper*5,
+    adrenaline:adrenaline&&adrenalineAllowed?{aspdRatePermille:300,durationMs:Math.round(adrenaline*30000*durationFactor)}:null,
+    weaponPerfection:perfection?{ignoreSizeFix:true,durationMs:Math.round(perfection*10000*durationFactor)}:null,
+    overthrust:overthrust?{skillRatioPoints:overthrust*5,durationMs:Math.round(overthrust*20000*durationFactor)}:null,
+    maximize:maximize?{useMaximumWeaponRoll:true,originalSpIntervalMs:maximize*1000}:null
+  };
+}
