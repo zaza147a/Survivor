@@ -23,7 +23,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -571,4 +571,18 @@ test('Vermilion registry auto-targets and fires original rank damage once per en
  assert.ok(abilities.survivorRenewalDescription('lord_of_vermilion',10).includes('1400'));
  game.priorityEnemies=()=>[];
  assert.equal(weapon.aim(game),null);
+});
+
+test('Automatic support equips original ranks independently of attack slots and never duplicates on restore',()=>{
+ const game={loadout:{survivorSupportRanks:{heal:7,provoke:3,sight:1},starts:[{skill:'heal',level:5}]},weapons:[],slots:['bash'],addWeapon(id,slot){assert.equal(slot,false);this.weapons.push({id,rank:1});}};
+ assert.equal(abilities.survivorAutomaticSupport('heal'),true);
+ assert.equal(abilities.survivorAutomaticSupport('sight'),false);
+ assert.equal(abilities.survivorAttackCard('heal'),false);
+ abilities.survivorEquipLoadoutSupports(game);
+ abilities.survivorEquipLoadoutSupports(game);
+ assert.equal(game.weapons.length,2);
+ assert.equal(game.weapons.find(w=>w.id==='heal').survivorBaseRank,7);
+ assert.equal(abilities.survivorBaseSkillRank(game,game.weapons.find(w=>w.id==='heal')),7);
+ assert.equal(game.slots.length,1);
+ assert.equal(game.slots[0],'bash');
 });
