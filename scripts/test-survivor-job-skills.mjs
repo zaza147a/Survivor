@@ -15,6 +15,7 @@ const scope = {
   Wt, za, It, we: registry, ao, VE, survivorSkillCatalog,
   re: {icons: new Map(Object.entries(manifest.icons))},
   coffeePlayImpact() {},
+  dt:64,
   xt: (key, x, y) => ({key, x, y}),
   survivorNativeFrostFx: (_game,x,y) => ({key:"frost",x,y}),
   eligibleSkillIds: (game, _registry, pool) => [...pool.map(skill => skill.id), ...game.loadout.learned],
@@ -22,7 +23,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -480,4 +481,24 @@ test('Quagmire limits active fields, affects only living enemies within square, 
   assert.equal(game.survivorQuagmires.length,2);
   assert.equal(cast(),true);
   assert.equal(game.survivorQuagmires.length,2);
+});
+
+test('Ice Wall uses private directional navigation cells and restores them after HP decay',()=>{
+ const original=new Uint8Array(100).fill(1),queue=[];
+ const walk={mask:original,flowCell:4,clearance:{},cellOf:(x,y)=>x<0||y<0||x>=320||y>=320?-1:Math.floor(y/32)*10+Math.floor(x/32),lineClear:()=>true};
+ const game={walk,player:{x:16,y:144},enemiesInRadius:()=>[],schedule:(delay,fn)=>queue.push(fn)};
+ const skill=renewal.ro_wz_icewall,weapon={id:'ro_wz_icewall'};
+ assert.equal(abilities.survivorIceWallCast(game,weapon,skill,{x:144,y:144},1),true);
+ const cells=[24,34,44,54,64];
+ assert.ok(cells.every(i=>walk.mask[i]===0&&original[i]===1));
+ assert.equal(walk.flowCell,-1);
+ assert.equal(walk.clearance,null);
+ assert.equal(abilities.survivorIceWallCast(game,weapon,skill,{x:144,y:144},1),false);
+ for(let i=0;i<7;i++)queue.shift()();
+ assert.ok(cells.every(i=>walk.mask[i]===0));
+ queue.shift()();
+ assert.ok(cells.every(i=>walk.mask[i]===1));
+ assert.equal(queue.length,0);
+ walk.lineClear=()=>false;
+ assert.equal(abilities.survivorIceWallCast(game,weapon,skill,{x:144,y:144},1),false);
 });
