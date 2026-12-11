@@ -71,8 +71,15 @@ function survivorOriginalGearStats(item,refine){
     source = replace_once(source, 'const m=Zn(a);if(m)for(const v of F5(m))',
                           'if(survivorArmorRefineTotal)o.push(v=>{v.def+=Math.floor((survivorArmorRefineTotal+50)/100)});const m=Zn(a);if(m)for(const v of F5(m))')
     # Six-stat affixes are applied once, without the legacy refine multiplier.
-    source = replace_once(source, '...ng(a.itemId,En(a)),...Vv(a.affixes)].map(s=>vL(s,e))',
-                          '...ng(a.itemId,En(a))].map(s=>vL(s,e)).concat(Vv(a.affixes))')
+    # User's equipment rule: no built-in custom bonuses or map-tier growth.
+    # Original item scripts are a separate future audit, not silently substituted.
+    source = replace_once(source, 'function Ri(a){var t;const e=ed(a.refine);return[...((t=Ae[a.itemId])==null?void 0:t.bonuses)??[],...ng(a.itemId,En(a)),...Vv(a.affixes)].map(s=>vL(s,e))}',
+                          'function Ri(a){return Vv(a.affixes)}')
+    source = replace_once(source, 'const s=[...t.bonuses,...ng(a.itemId,En(a)),...Vv(a.affixes)].reduce((n,o)=>n+gg(o,e),0)*ed(a.refine);return Wu(Y_(a,e)+s+J_(a,e)+eI(a))',
+                          'const s=Ri(a).reduce((n,o)=>n+gg(o,e),0);return Wu(Y_(a,e)+s)')
+
+    # Show the same bonuses on drop tooltips as in the equipped stat calculation.
+    source = replace_once(source, '[...((O=Ae[s.id])==null?void 0:O.bonuses)??[],...ng(s.id,s.tier),...Vv(s.affixes)]', 'Vv(s.affixes)')
     # Migrate old rolls when loading gear, including items with an existing tier.
     source = replace_once(source, 's.tier&&BL(s.affixes)', 's.tier&&survivorValidAffixes(s.affixes,s.quality??0)')
     source = 'import {renewalAffixStats as survivorValidateAffixes} from "./survivor-renewal-stats.mjs";\n' + source
