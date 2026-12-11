@@ -263,7 +263,16 @@ function survivorRenewalFirewall(game, weapon, skill, target) {
     charges: rank + 4,
   }));
   const recentlyHit = new Map();
-  for (const cell of cells) coffeePlayImpact(game, cell, "str_firewall1");
+  // Native STR supports a requested playback duration (milliseconds).
+  // Keep each visual tied to the live wall cell, including charge depletion.
+  for (const [index, cell] of cells.entries()) {
+    if (!game.fxRoom()) break;
+    const effect = xt(index % 2 ? "str_firewall2" : "str_firewall1", cell.x, cell.y, .7, 0, Math.max(0, (end - game.time) * 1000));
+    if (!effect) continue;
+    const update = effect.update.bind(effect);
+    effect.update = ms => game.time >= end || cell.charges <= 0 || update(ms);
+    game.addFx(effect);
+  }
   function pulse() {
     if (game.time >= end || !cells.some(cell => cell.charges > 0)) return;
     for (const cell of cells) {
