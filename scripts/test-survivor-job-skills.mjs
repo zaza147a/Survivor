@@ -22,7 +22,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -404,4 +404,31 @@ test('unimplemented wizard utility and dependent skills remain outside attack ca
   assert.equal(renewal.ro_wz_sightblaster.ratio,600);
   assert.equal(renewal.ro_wz_quagmire.activeInstance,3);
   assert.equal(renewal.ro_wz_quagmire.duration[4],25000);
+});
+
+
+test('Sight state expires and Sightrasher consumes it only for a valid cast',()=>{
+  const target={x:100,y:0,def:{}},outside={x:241,y:0,def:{}};
+  const output=[];
+  const game={time:1,player:{x:0,y:0},stats:{matk:100},enemiesInRadius:()=>[target,target,outside],damageEnemy:(enemy,amount,hit)=>output.push({enemy,amount,hit})};
+  const weapon={id:'ro_wz_sightrasher',rank:10,mod:()=>({dmg:0})};
+  const castRasher=()=>abilities.survivorRenewalAttack(game,weapon,renewal.ro_wz_sightrasher,{kind:'self'});
+  assert.equal(castRasher(),false);
+  assert.equal(abilities.survivorSightCast(game,renewal.sight),true);
+  assert.equal(game.survivorSightUntil,11);
+  assert.equal(abilities.survivorSightCast(game,renewal.sight),false);
+  assert.equal(castRasher(),true);
+  assert.equal(output.length,1);
+  assert.equal(output[0].amount,300);
+  assert.equal(output[0].hit.knock,160);
+  assert.equal(output[0].hit.element,'fire');
+  assert.equal(castRasher(),false);
+  assert.equal(abilities.survivorSightCast(game,renewal.sight),true);
+  game.time=11;
+  assert.equal(abilities.survivorSightActive(game),false);
+  assert.equal(castRasher(),false);
+  assert.equal(abilities.survivorSightCast(game,renewal.sight),true);
+  game.enemiesInRadius=()=>[];
+  assert.equal(castRasher(),false);
+  assert.equal(abilities.survivorSightActive(game),true);
 });
