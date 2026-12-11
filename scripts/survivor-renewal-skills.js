@@ -720,7 +720,7 @@ function survivorIceWallCells(game,target,rank) {
   for(let i=-2;i<=2;i++){
     const x=target.x+i*dx*step,y=target.y+i*dy*step;
     const index=walk.cellOf(x,y);
-    if(index<0||walk.mask[index]!==1||occupied.has(index)||walk.warpCells?.[index]||cells.some(c=>c.index===index))continue;
+    if(!Number.isInteger(index)||index<0||index>=walk.mask.length||walk.mask[index]!==1||occupied.has(index)||walk.warpCells?.[index]||cells.some(c=>c.index===index))continue;
     cells.push({index,hp:200+200*rank,x,y});
   }
   return cells;
@@ -737,6 +737,7 @@ function survivorIceWallCast(game, weapon, skill, target, rank) {
   for(const cell of cells){walk.mask[cell.index]=0;walk.survivorIceWalls.set(cell.index,cell);}
   walk.flowCell=-1;walk.clearance=null;
   function decay(){
+    if(game.walk!==walk)return;
     for(const cell of cells){
       if(walk.survivorIceWalls.get(cell.index)!==cell)continue;
       survivorDamageIceWall(game,cell.index,50);
@@ -751,7 +752,7 @@ function survivorIceWallCast(game, weapon, skill, target, rank) {
 // Ownership checks prevent an old wall timer from freeing a newer wall.
 function survivorDamageIceWall(game,index,amount){
   const walk=game.walk,cell=walk?.survivorIceWalls?.get(index);
-  if(!cell||!Number.isFinite(amount)||amount<=0)return false;
+  if(!cell||!Number.isFinite(amount)||amount<1)return false;
   cell.hp=Math.max(0,cell.hp-Math.floor(amount));
   if(cell.hp===0){
     walk.survivorIceWalls.delete(index);
