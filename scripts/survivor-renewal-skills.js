@@ -415,15 +415,19 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   }
   const bolt = weapon.id === "firebolt" ? "fire" : weapon.id === "coldbolt" ? "water" : null;
   const soul = weapon.id === "soul_strike";
+  const frost = weapon.id === "frost_diver";
   const thrown = target && survivorThrownFx[weapon.id];
   if (weapon.id === "thunderstorm" && game.fxRoom?.()) {
     const effect = xt("str_thunderstorm", x, y, .7, 0);
     if (effect) game.addFx(effect);
   }
-  const delay = thrown ? distance/thrown[1] : bolt ? .45 : soul ? .25 : weapon.id === "arrow_shower" ? .15 : flight;
+  const delay = thrown ? distance/thrown[1] : frost ? .55 : bolt ? .45 : soul ? .25 : weapon.id === "arrow_shower" ? .15 : flight;
   const launch = i => {
     if (!target || target.dead || target.removed || !game.fxRoom?.()) return;
-    if (thrown) survivorThrowFx(game,target,thrown);
+    if (frost) {
+      const effect = survivorNativeFrostFx(game,target.x,target.y);
+      if (effect) game.addFx(effect);
+    } else if (thrown) survivorThrowFx(game,target,thrown);
     else if (bolt) {
       const effect = survivorNativeBoltFx(bolt, target.x, target.y);
       if (effect) game.addFx(effect);
@@ -433,7 +437,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   };
   for (let i = 0; i < maxRepeats; i++) {
     const start = i * interval;
-    if (bolt || soul || thrown) {
+    if (bolt || soul || thrown || frost) {
       if (start <= 0) launch(i);
       else game.schedule(start, () => launch(i));
     }
