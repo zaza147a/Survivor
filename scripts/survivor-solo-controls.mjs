@@ -25,24 +25,30 @@ function normalizeSkillRules(value) {
   )]));
 }
 
-export function soloSettings(value = {}) {
-  const priorities = record(value?.priorities) ? Object.fromEntries(
-    Object.entries(value.priorities)
+function normalizePriorities(value) {
+  return record(value) ? Object.fromEntries(
+    Object.entries(value)
       .filter(([job, order]) => validId(job) && Array.isArray(order))
       .map(([job, order]) => [job, [...new Set(order.filter(validId))]]),
   ) : {};
+}
+
+export function soloSettings(value = {}) {
   return {
     speed: [1, 2, 3].includes(value?.speed) ? value.speed : 1,
     mode: MODES.includes(value?.mode) ? value.mode : "off",
     autoCards: value?.autoCards === true,
     retry: value?.retry === true,
-    priorities,
+    priorities: normalizePriorities(value?.priorities),
     skillRules: normalizeSkillRules(value?.skillRules),
+    chestPriorities: normalizePriorities(value?.chestPriorities),
+    chestRules: normalizeSkillRules(value?.chestRules),
   };
 }
 
-export function soloPriority(preferences, job) {
-  return Object.hasOwn(preferences.priorities, job) ? preferences.priorities[job] : [];
+export function soloPriority(preferences, job, kind = "skill") {
+  const orders = kind === "chest" ? preferences.chestPriorities : preferences.priorities;
+  return Object.hasOwn(orders, job) ? orders[job] : [];
 }
 
 export function pickSoloPriority(offers, priority, idOf) {
@@ -50,8 +56,9 @@ export function pickSoloPriority(offers, priority, idOf) {
   return byId.get(priority.find(id => byId.has(id)));
 }
 
-export function soloRules(preferences, job) {
-  return Object.hasOwn(preferences.skillRules, job) ? preferences.skillRules[job] : {};
+export function soloRules(preferences, job, kind = "skill") {
+  const rules = kind === "chest" ? preferences.chestRules : preferences.skillRules;
+  return Object.hasOwn(rules, job) ? rules[job] : {};
 }
 
 export function soloAllowsSkill(rules, id, rank = 0) {
@@ -71,6 +78,12 @@ export function chooseSoloBuild(hand, {allows, pick, redraw, constrained}) {
   if (!constrained) return hand[0] ?? null;
   const refreshed = redraw(allows).filter(allows);
   return refreshed.length ? pick(refreshed) : null;
+}
+
+export function soloChestAllowed(slots, rules, banned, card) {
+  const equipped = slots.get(card.slot);
+  return (!equipped || equipped.item === card.item) && !banned.has(card.item)
+    && soloAllowsSkill(rules, card.item, (equipped?.vals.length ?? 0) + 1);
 }
 
 export function readSoloSettings(storage) {

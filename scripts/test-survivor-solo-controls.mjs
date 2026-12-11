@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {chooseSoloBuild, exportSoloSave, parseSoloSave, pickSoloBuild, pickSoloPriority, readSoloSettings, restoreSoloSave, soloAllowsSkill, soloMovement, soloPriority, soloRules} from "./survivor-solo-controls.mjs";
+import {chooseSoloBuild, exportSoloSave, parseSoloSave, pickSoloBuild, pickSoloPriority, readSoloSettings, restoreSoloSave, soloAllowsSkill, soloChestAllowed, soloMovement, soloPriority, soloRules} from "./survivor-solo-controls.mjs";
 
 function memoryStorage(entries = {}) {
   const values = new Map(Object.entries(entries));
@@ -22,7 +22,7 @@ test("supports 3× independently of farming, automatic cards and retries", () =>
   const storage = memoryStorage({
     "survivor-solo.automation.v1": JSON.stringify({speed: 3, mode: "smart", autoCards: false, retry: true}),
   });
-  assert.deepEqual(readSoloSettings(storage), {speed: 3, mode: "smart", autoCards: false, retry: true, priorities: {}, skillRules: {}});
+  assert.deepEqual(readSoloSettings(storage), {speed: 3, mode: "smart", autoCards: false, retry: true, priorities: {}, skillRules: {}, chestPriorities: {}, chestRules: {}});
 });
 
 test("auto card priority stays per job and only ranks skills in the current hand", () => {
@@ -80,6 +80,37 @@ test("keeps job bans, caps and stars in backups and redraws only eligible skills
   assert.equal(redrawCount, 1);
   assert.equal(chooseSoloBuild(bad, {...options, redraw: () => []}), null);
   assert.equal(chooseSoloBuild([bad[2]], {...options, constrained: false}), bad[2]);
+});
+
+test("chest builds keep their own rules and reject slot replacements, over-cap upgrades and bans", () => {
+  const storage = memoryStorage({
+    "survivor-solo.automation.v1": JSON.stringify({
+      priorities: {mage: ["fire_bolt"]},
+      chestPriorities: {mage: ["wand", "boots"]},
+      chestRules: {mage: {wand: {cap: 2}, boots: {star: true}, helm: {banned: true}}},
+    }),
+  });
+  const restored = memoryStorage();
+  restoreSoloSave(restored, exportSoloSave(storage));
+  const settings = readSoloSettings(restored);
+  assert.deepEqual(soloPriority(settings, "mage"), ["fire_bolt"]);
+  assert.deepEqual(soloPriority(settings, "mage", "chest"), ["wand", "boots"]);
+  assert.deepEqual(soloRules(settings, "swordsman", "chest"), {});
+  const rules = soloRules(settings, "mage", "chest");
+  const slots = new Map([["hand", {item: "wand", vals: [1, 2]}]]);
+  const wand = {slot: "hand", item: "wand"}, boots = {slot: "feet", item: "boots"};
+  const allows = card => soloChestAllowed(slots, rules, new Set(["belt"]), card);
+  assert.equal(allows(wand), false);
+  assert.equal(allows({slot: "hand", item: "sword"}), false);
+  assert.equal(allows({slot: "head", item: "helm"}), false);
+  assert.equal(allows({slot: "waist", item: "belt"}), false);
+  assert.equal(allows(boots), true);
+  assert.equal(chooseSoloBuild([wand], {
+    allows,
+    pick: cards => pickSoloBuild(cards, soloPriority(settings, "mage", "chest"), rules, card => card.item),
+    redraw: predicate => [wand, boots].filter(predicate),
+    constrained: true,
+  }), boots);
 });
 
 test("farming avoids nearby enemies, seeks loot and respects wall probes", () => {

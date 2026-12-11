@@ -22,7 +22,7 @@ def prepare_client(client):
     bundle = client / "build" / "main-B5fPZH1M.js"
     source = bundle.read_text(encoding="utf-8")
     source = (
-        'import {bindSoloControls,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloMovement,soloPriority,soloRules} from "./survivor-solo-build-controls.mjs";\n'
+        'import {bindSoloControls,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloMovement,soloPriority,soloRules} from "./survivor-solo-card-controls.mjs";\n'
         "const survivorSolo = true;\n" + source
     )
     # Keep the client on its local guest save path and skip server-only actions.
@@ -31,6 +31,11 @@ def prepare_client(client):
         ('HB(),at.enabled=!0,', 'at.enabled=!1,'),
         ('Gt=ZK(),ec||$d().then(_V);', 'Gt=ZK();'),
         ('bV(),ec||G4(),', 'bV(),survivorMount(),'),
+        ('function coffeeJobGate(job){', 'function coffeeJobGate(job){if(survivorStarterJob(job.id))return;'),
+        ('function dC(a){return Pt().unlocks.includes(a)}',
+         'function dC(a){return survivorStarterJob(a)||Pt().unlocks.includes(a)}'),
+        ('function QM(a){if(!a.secret)return{badge:"",pill:""};',
+         'function QM(a){if(!a.secret||survivorStarterJob(a.secret.job))return{badge:"",pill:""};'),
         ('function Ov(a){if(Mt())return a();', 'function Ov(a){if(survivorSolo||Mt())return a();'),
         ('async function localJoinCity(city,character){', 'async function localJoinCity(city,character){if(survivorSolo)return;'),
         ("function coffeeRefresh(){", "function coffeeRefresh(){if(survivorSolo)return Promise.resolve();"),
@@ -82,7 +87,7 @@ def prepare_client(client):
         ('return i?(this.perksLeft.banish_up--,',
          'return i?(survivorNormalRun(this)||this.perksLeft.banish_up--,'),
         ('o=a.perksLeft,i=c=>(a.perksMax[c]??0)>0,r=i("reroll")',
-         'o=survivorFreeSkillActions(a),i=c=>(a.perksMax[c]??0)>0||o[c]===Infinity,r=i("reroll")'),
+         'o=survivorFreeCardActions(a),i=c=>(a.perksMax[c]??0)>0||o[c]===Infinity,r=i("reroll")'),
         ('${a.left!==void 0?`<small>${a.left}</small>`:""}',
          '${a.left!==void 0?`<small>${a.left===Infinity?"∞":a.left}</small>`:""}'),
         ('title:d("Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano."),run:s',
@@ -90,7 +95,26 @@ def prepare_client(client):
          'd("Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano."),run:s'),
         ('e&&W.restore(e),e&&W.serverDrops', 'e&&W.restore(e),survivorApplyBattleOptions(W),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),
-        ('if(j.autoChest){const B=N(T);', 'if(survivorAutoChest(j,N(T)))return;if(j.autoChest){const B=N(T);'),
+        ('if(j.autoChest){const B=N(T);', 'if(survivorAutoChest(j,T))return;if(j.autoChest){const B=N(T);'),
+        ('R=()=>{j.autoChest=!0;const B=j.hand&&"chest"in j.hand?j.hand.chest:T,U=N(B);',
+         'R=()=>{const B=j.hand&&"chest"in j.hand?j.hand.chest:T;'
+         'if(survivorNormalRun(j)){survivorUi.update({autoCards:true});j.autoPick=!0;survivorAutoChest(j,B);return}'
+         'j.autoChest=!0;const U=N(B);'),
+        ('return{banished:this.banishedItems,focused:this.focusedItems,useless:this.uselessItems()}',
+         'return{banished:survivorChestBans(this),focused:this.focusedItems,useless:this.uselessItems()}'),
+        ('rerollChest(e=[]){return this.perksLeft.reroll<=0?null:(this.perksLeft.reroll--,',
+         'rerollChest(e=[]){const free=survivorNormalRun(this);return !free&&this.perksLeft.reroll<=0?null:(free||this.perksLeft.reroll--,'),
+        ('if(this.perksLeft.reroll_card<=0||!this.canRerollChestCard(e))',
+         'if(!survivorNormalRun(this)&&this.perksLeft.reroll_card<=0||!this.canRerollChestCard(e))'),
+        ('return n&&this.perksLeft.reroll_card--,n}banishChestCard',
+         'return n&&!survivorNormalRun(this)&&this.perksLeft.reroll_card--,n}banishChestCard'),
+        ('banishChestCard(e,t){return this.perksLeft.banish<=0?null:(this.perksLeft.banish--,',
+         'banishChestCard(e,t){const free=survivorNormalRun(this);return !free&&this.perksLeft.banish<=0?null:(free||this.perksLeft.banish--,'),
+        ('i=a.perksLeft,r=u=>(a.perksMax[u]??0)>0,l=r("reroll")',
+         'i=survivorFreeCardActions(a),r=u=>(a.perksMax[u]??0)>0||i[u]===Infinity,l=r("reroll")'),
+        ('title:d("Elige este y todos los siguientes cofres al azar, sin parar la partida. Las habilidades siguen a mano."),run:n',
+         'title:survivorNormalRun(a)?"依目前職業的設定自動選技能與寶箱卡":'
+         'd("Elige este y todos los siguientes cofres al azar, sin parar la partida. Las habilidades siguen a mano."),run:n'),
         ('W.advance(u.deltaMS/1e3*(tr>0&&W.endless?lW(W):qc))', 'survivorAdvance(W,u.deltaMS/1e3*(tr>0&&W.endless?lW(W):qc))'),
         ('h(),f&&qe(d("Continuará...")', 'h(),survivorSettle(r,i,e||f),f&&qe(d("Continuará...")'),
         ('document.hidden&&Be.autoPause&&(W==null?', 'document.hidden&&Be.autoPause&&(!survivorNormalRun(W)||survivorUi.preferences.mode==="off")&&(W==null?'),
@@ -98,7 +122,7 @@ def prepare_client(client):
     for old, new in replacements:
         source = replace_once(source, old, new)
     source += "\n" + (ROOT / "scripts" / "survivor-solo-runtime.js").read_text(encoding="utf-8")
-    shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-build-controls.mjs")
+    shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-card-controls.mjs")
     # Project pages share an origin. Keep this site's browser saves separate.
     source = source.replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
     bundle.write_text(source, encoding="utf-8")
@@ -152,7 +176,8 @@ def prepare_client(client):
             }
         }
         #solo-options-pane { color:var(--ro-text); }
-        #solo-skill-title { margin:12px 0 4px; font-size:1em; }
+        #solo-card-kind { display:flex; gap:4px; margin:10px 0 6px; }
+        #solo-card-kind button[aria-pressed="true"] { background:#d7e4ff; color:#193d86; border-color:#587dc6; }
         #solo-skill-help { margin:0 0 8px; }
         #solo-skill-panel { max-height:min(40dvh,20rem); overflow:auto; }
         .solo-skill-grid {
@@ -184,15 +209,18 @@ def prepare_client(client):
       <div id="skillbar"></div>""")
     html = replace_once(html, '<div id="opt-body"></div>', """<div id="opt-body"></div>
           <div id="solo-options-pane" hidden>
-            <label class="opt-row opt-check"><b>自動選卡</b><input type="checkbox" id="solo-auto-cards"><span class="opt-switch" aria-hidden="true"></span></label>
+            <label class="opt-row opt-check"><b>自動選卡（技能與寶箱）</b><input type="checkbox" id="solo-auto-cards"><span class="opt-switch" aria-hidden="true"></span></label>
             <label class="opt-row opt-check"><b>自動再戰</b><input type="checkbox" id="solo-auto-retry"><span class="opt-switch" aria-hidden="true"></span></label>
-            <h3 id="solo-skill-title">技能優先順序</h3>
+            <div id="solo-card-kind" role="group" aria-label="選卡設定類別">
+              <button class="ro-btn small" type="button" data-solo-kind="skill" aria-pressed="true">技能</button>
+              <button class="ro-btn small" type="button" data-solo-kind="chest" aria-pressed="false">寶箱</button>
+            </div>
             <p id="solo-skill-help" role="status"></p>
             <div id="solo-skill-panel" hidden>
               <div class="solo-skill-grid solo-skill-heading" aria-hidden="true">
-                <span>順位</span><span>技能</span><span>等級上限</span><span>星標</span><span>放逐</span>
+                <span>順位</span><span id="solo-card-name">技能</span><span>等級上限</span><span>星標</span><span>放逐</span>
               </div>
-              <ol id="solo-skill-list" aria-labelledby="solo-skill-title"></ol>
+              <ol id="solo-skill-list" aria-label="職業選卡規則"></ol>
             </div>
             <button class="ro-btn small" id="solo-skill-reset" type="button" hidden>重設本職業設定</button>
           </div>""")

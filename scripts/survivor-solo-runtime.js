@@ -2,6 +2,11 @@
 let survivorUi = null;
 let survivorRetryTarget = null;
 let survivorRetryTimer = 0;
+let survivorCardKind = "skill";
+
+function survivorStarterJob(job) {
+  return job === "taekwon" || job === "ninja" || job === "gunslinger";
+}
 
 function survivorNormalRun(game) {
   return !!survivorUi && !!game && !game.story && !game.endless && !game.coop
@@ -17,12 +22,20 @@ function survivorMount() {
     onCards(enabled) {
       if (!survivorNormalRun(W) || W.state === "over") return;
       W.autoPick = enabled;
-      if (enabled && W.state === "levelup" && W.hand?.level?.length) {
-        survivorAutoLevel(W, W.hand.level);
-      }
+      if (!enabled || W.state !== "levelup") return;
+      if (W.hand?.level?.length) survivorAutoLevel(W, W.hand.level);
+      if (W.hand?.chest?.length) survivorAutoChest(W, W.hand.chest);
     },
     onRetry: survivorScheduleRetry,
   });
+  for (const button of document.querySelectorAll("#solo-card-kind [data-solo-kind]")) {
+    button.onclick = () => {
+      if (survivorCardKind === button.dataset.soloKind) return;
+      survivorCardKind = button.dataset.soloKind;
+      document.getElementById("solo-skill-panel").scrollTop = 0;
+      survivorRenderSkillOptions();
+    };
+  }
 }
 
 function survivorApplyBattleOptions(game) {
@@ -59,7 +72,7 @@ function survivorBanned(game, id) {
     || !soloAllowsSkill(soloRules(survivorUi.preferences, game.classDef.id), base);
 }
 
-function survivorFreeSkillActions(game) {
+function survivorFreeCardActions(game) {
   if (!survivorNormalRun(game)) return game.perksLeft;
   return {...game.perksLeft, reroll: Infinity, reroll_card: Infinity, banish: Infinity, banish_up: Infinity};
 }
@@ -104,46 +117,55 @@ function survivorRenderSkillOptions(focusId) {
   const list = document.getElementById("solo-skill-list");
   const reset = document.getElementById("solo-skill-reset");
   const scrollTop = panel.scrollTop;
+  const kind = survivorCardKind;
+  const chest = kind === "chest";
+  const priorityKey = chest ? "chestPriorities" : "priorities";
+  const rulesKey = chest ? "chestRules" : "skillRules";
+  const label = chest ? "寶箱物品" : "技能";
+  document.getElementById("solo-card-name").textContent = label;
+  for (const button of document.querySelectorAll("#solo-card-kind [data-solo-kind]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.soloKind === kind));
+  }
   list.replaceChildren();
   panel.hidden = reset.hidden = true;
   const {character, game} = survivorSkillOptionsContext();
   if (!character) {
-    help.textContent = "先選擇角色，即可設定該職業可用的技能。";
+    help.textContent = "先選擇角色，即可設定該職業的" + label + "規則。";
     return;
   }
-  const {job, name, skills} = coffeeReadJob(character.job, () => {
+  const job = (game?.classDef ?? Oc(character)).id;
+  const items = chest ? new Map(Object.values(Rs).map(item => [
+    item.id, {name: d(item.name), icon: Li(item.slot, item.id)},
+  ])) : coffeeReadJob(character.job, () => {
     const context = game ?? {classDef: Oc(character), loadout: yg(character)};
-    const ids = survivorSkillOptionsIds(context);
-    return {
-      job: context.classDef.id,
-      name: Ju(character),
-      skills: new Map([...ids].filter(id => we[id]?.name).map(id => [
-        id, {name: we[id].name, icon: re.icons.get(we[id].icon)},
-      ])),
-    };
+    return new Map([...survivorSkillOptionsIds(context)].filter(id => we[id]?.name).map(id => [
+      id, {name: we[id].name, icon: re.icons.get(we[id].icon)},
+    ]));
   });
-  if (!skills.size) {
-    help.textContent = name + "目前沒有可設定的技能。";
+  if (!items.size) {
+    help.textContent = Ju(character) + "目前沒有可設定的" + label + "。";
     return;
   }
   const preferences = survivorUi.preferences;
-  const previous = soloPriority(preferences, job);
-  const rules = soloRules(preferences, job);
-  const order = [...new Set([...previous, ...skills.keys()])].filter(id => skills.has(id));
-  help.textContent = name + "｜星標優先，其次看順位。等級上限留空即不限。";
+  const previous = soloPriority(preferences, job, kind);
+  const rules = soloRules(preferences, job, kind);
+  const order = [...new Set([...previous, ...items.keys()])].filter(id => items.has(id));
+  help.textContent = Ju(character) + "｜星標優先，其次看順位。"
+    + (chest ? "Lv 1 為新物品（+0），上限留空即不限。" : "等級上限留空即不限。");
   panel.hidden = false;
   reset.hidden = !previous.length && !Object.keys(rules).length;
+  reset.textContent = "重設本職業" + label + "設定";
   reset.onclick = () => {
-    const priorities = {...survivorUi.preferences.priorities};
-    const skillRules = {...survivorUi.preferences.skillRules};
+    const priorities = {...survivorUi.preferences[priorityKey]};
+    const rulesByJob = {...survivorUi.preferences[rulesKey]};
     delete priorities[job];
-    delete skillRules[job];
-    survivorUi.update({priorities, skillRules});
+    delete rulesByJob[job];
+    survivorUi.update({[priorityKey]: priorities, [rulesKey]: rulesByJob});
     survivorRenderSkillOptions();
   };
 
   for (const [index, id] of order.entries()) {
-    const skill = skills.get(id);
+    const skill = items.get(id);
     const rule = rules[id] ?? {};
     const row = document.createElement("li");
     row.className = "solo-skill-grid";
@@ -162,8 +184,8 @@ function survivorRenderSkillOptions(focusId) {
       }
       order.splice(index, 1);
       order.splice(position, 0, id);
-      const hidden = previous.filter(key => !skills.has(key));
-      survivorUi.update({priorities: {...survivorUi.preferences.priorities, [job]: [...order, ...hidden]}});
+      const hidden = previous.filter(key => !items.has(key));
+      survivorUi.update({[priorityKey]: {...survivorUi.preferences[priorityKey], [job]: [...order, ...hidden]}});
       survivorRenderSkillOptions(id);
     };
 
@@ -178,11 +200,11 @@ function survivorRenderSkillOptions(focusId) {
     label.append(skill.name);
 
     function changeRule(patch) {
-      const current = soloRules(survivorUi.preferences, job);
+      const current = soloRules(survivorUi.preferences, job, kind);
       const updated = {...current, [id]: {...current[id], ...patch}};
-      survivorUi.update({skillRules: {...survivorUi.preferences.skillRules, [job]: updated}});
-      reset.hidden = !soloPriority(survivorUi.preferences, job).length
-        && !Object.keys(soloRules(survivorUi.preferences, job)).length;
+      survivorUi.update({[rulesKey]: {...survivorUi.preferences[rulesKey], [job]: updated}});
+      reset.hidden = !soloPriority(survivorUi.preferences, job, kind).length
+        && !Object.keys(soloRules(survivorUi.preferences, job, kind)).length;
     }
 
     const cap = document.createElement("input");
@@ -237,11 +259,42 @@ function survivorAutoDeity(game, skills) {
   return true;
 }
 
-function survivorAutoChest(game, compatible) {
+function survivorChestBans(game) {
+  if (!survivorNormalRun(game)) return game.banishedItems;
+  const rules = soloRules(survivorUi.preferences, game.classDef.id, "chest");
+  return new Set([...game.banishedItems, ...Object.keys(rules).filter(id => rules[id].banned)]);
+}
+
+function survivorChooseChestCard(game, hand) {
+  const preferences = survivorUi.preferences;
+  const job = game.classDef.id;
+  const rules = soloRules(preferences, job, "chest");
+  const priority = soloPriority(preferences, job, "chest");
+  const opts = game.chestOpts();
+  const allows = card => soloChestAllowed(game.runItems.slots, rules, opts.banished, card);
+  return chooseSoloBuild(hand, {
+    allows,
+    pick: cards => pickSoloBuild(cards, priority, rules, card => card.item) ?? uE(game, cards),
+    redraw: () => {
+      const banished = new Set(opts.banished);
+      for (const item of Object.values(Rs)) {
+        if (!allows({slot: item.slot, item: item.id})) banished.add(item.id);
+      }
+      return game.runItems.roll(game.deityLearned(), {...opts, banished});
+    },
+    constrained: true,
+  });
+}
+
+function survivorAutoChest(game, hand) {
   if (!survivorNormalRun(game) || !survivorUi.preferences.autoCards) return false;
   queueMicrotask(() => {
-    if (W !== game || game.state !== "levelup") return;
-    game.chooseChest(compatible.length ? uE(game, compatible) : null);
+    if (W !== game || game.state !== "levelup" || !survivorUi.preferences.autoCards) return;
+    if (game.hand?.chest) {
+      rf();
+      ve("skill-tip");
+    }
+    game.chooseChest(survivorChooseChestCard(game, hand));
     if (game.state !== "levelup") Ts();
   });
   return true;
