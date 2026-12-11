@@ -912,7 +912,8 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
 
 function survivorRenewalWeapon(id, skill, create) {
   const attack = skill.kind === "attack" || survivorRenewalNativeOverrides.has(id);
-  const weapon = create?.() ?? (attack ? we.bash : we.concentration).create();
+  // Concentration is now a passive and has no factory. Use the audited active shell.
+  const weapon = create?.() ?? we.bash.create();
   weapon.id = id;
   weapon.coffeeMaxLevel = skill.rank;
   weapon.castByLevel = level => {
