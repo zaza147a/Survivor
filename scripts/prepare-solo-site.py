@@ -32,6 +32,9 @@ def prepare_client(client):
     )
     # Keep the client on its local guest save path and skip server-only actions.
     replacements = (
+        # Promotion is voluntary and unlocked by Job level, not a map clear.
+        ('function io(a){if((a.stagesCleared??[]).includes("prt_castle"))localActivateSecond(a);', 'function io(a){localActivateSecond(a);'),
+        ('if(coffeeCastleLocked(s,a)){if(!ce)await os(a.id);return}', 'if(!survivorSolo&&coffeeCastleLocked(s,a)){if(!ce)await os(a.id);return}'),
         # New first-job characters start with ten unallocated skill points.
         ('return e&&rC(s),{level:1,exp:0,jobLevel:1,jobExp:0,talents:{}', 'return e&&rC(s),{level:1,exp:0,jobLevel:11,jobExp:0,talents:{}'),
         # All implemented combat maps are selectable; gear score is advisory only.
