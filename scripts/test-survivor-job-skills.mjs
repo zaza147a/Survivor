@@ -22,7 +22,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -431,4 +431,30 @@ test('Sight state expires and Sightrasher consumes it only for a valid cast',()=
   game.enemiesInRadius=()=>[];
   assert.equal(castRasher(),false);
   assert.equal(abilities.survivorSightActive(game),true);
+});
+
+test('Sight Blaster waits for proximity, triggers once and expires without damage',()=>{
+  const target={x:20,y:0,def:{}}, outside={x:49,y:0,def:{}};
+  const output=[],queue=[];
+  let enemies=[outside];
+  const game={time:1,player:{x:0,y:0},stats:{matk:100},enemiesInRadius:()=>enemies,damageEnemy:(enemy,amount,hit)=>output.push({enemy,amount,hit}),schedule:(delay,fn)=>queue.push(fn)};
+  const weapon={id:'ro_wz_sightblaster',rank:1,mod:()=>({dmg:0})};
+  const cast=()=>abilities.survivorSightBlasterCast(game,weapon,renewal.ro_wz_sightblaster,1);
+  assert.equal(cast(),true);
+  assert.equal(cast(),false);
+  assert.equal(game.survivorSightBlasterUntil,901);
+  queue.shift()();
+  assert.equal(output.length,0);
+  enemies=[target,target,outside];
+  queue.shift()();
+  assert.equal(output.length,1);
+  assert.equal(output[0].amount,600);
+  assert.equal(output[0].hit.knock,96);
+  assert.equal(game.survivorSightBlasterUntil,0);
+  assert.equal(queue.length,0);
+  assert.equal(cast(),true);
+  game.time=901;
+  queue.shift()();
+  assert.equal(output.length,1);
+  assert.equal(game.survivorSightBlasterUntil,0);
 });
