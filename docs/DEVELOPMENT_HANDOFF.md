@@ -118,3 +118,5 @@
 - f63cc5e / f2b5006 / 77acf88：核對固定 rAthena stormgust.cpp、meteorstorm.cpp、firepillar.cpp 與 skill_db。匯入暴風雪450ms/4.5秒、冰凍65-5×Lv%、27秒、Layout4/Range1；隕石術1000ms、暈眩3×Lv%、4.5秒；火柱攻擊玩家聚合傷害、無視防禦、最多5地面單元。新增暴風雪固定方形11×11近似、10次排程、已冰凍目標跳過、2格擊退及傷害測試。暴風雪目前仍為native，正式技能建立未切換到新增處理器；地面冰雪動畫、PathCheck/NoOverlap、抗性及實戰待完成。隕石與火柱僅資料匯入。CI未確認，未修改其他分支。
 
 - 90e0f69 / 46912bb：暴風雪正式 registry 建立路徑改走 Renewal weapon/fire，不再用舊 Cn 的傷害與冷卻；每450ms地面脈衝呼叫既有冰凍術冰柱素材（暫代暴風雪專屬動畫），繁中說明顯示等級倍率和冰凍率。新增 registry.create→fire 測試，Lv10 固定+變動詠唱7.8秒、冷卻6秒、10次570%及10次冰柱。CI查詢時55cb28a pending（48825166713）、77acf88 in_progress（48825124113）；本輪未確認測試結果及瀏覽器，PathCheck/NoOverlap與抗性仍待完成。隕石/火柱未變更，未改其他分支。
+
+- 4115b14 / 6d4e2a9：隕石術正式 registry 改走 Renewal runtime；依 Duration1/1000 得2～7顆，每顆2～7段、每段125% MATK，隨機落點中心±3格、每顆暫以7×7方形判定，1秒間隔。每顆每敵一次聚合傷害/暈眩判定（3×Lv%、4.5秒），視覺分段沿用怒雷強擊方法，輪替既有str_meteor1～4及str_firehit。新增落點邊界、顆數、傷害及registry測試。動畫起始與命中目前同時，尚待確認素材落地幀及PathCheck、異常抗性、實戰效能；CI未確認。未改其他分支、火柱及職業平衡。
