@@ -312,7 +312,7 @@ const survivorRenewalImpactFx = Object.freeze({
   holy_light: "str_holyhit", ro_gs_dust: "str_dust", rapid_shower: "fx_rapidshower",
   spread_attack: "fx_spread", tracking: "str_tracking", triple_action: "fx_tripleaction",
   cart_revolution: "str_cartrevolution", mammonite: "str_maemor",
-  ro_mg_fireball: "str_firehit", frost_diver: "str_freeze", lightning: "str_lightning",
+  ro_mg_fireball: "str_firehit", frost_diver: "str_freeze", lightning: "str_lightning", jupitel_thunder: "str_lightning",
 });
 // Use the engine's existing projected arrow renderer, with a flight interval
 // matching the native renderer's 2600 world units/second. Damage scheduling
@@ -423,7 +423,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const frost = weapon.id === "frost_diver";
   const fireball = weapon.id === "ro_mg_fireball";
   const thrown = target && survivorThrownFx[weapon.id];
-  const delay = fireball ? distance/800 : thrown ? distance/thrown[1] : frost ? .55 : bolt ? .45 : soul ? .25 : weapon.id === "arrow_shower" ? .15 : flight;
+  const delay = weapon.id === "jupitel_thunder" ? .15 : fireball ? distance/800 : thrown ? distance/thrown[1] : frost ? .55 : bolt ? .45 : soul ? .25 : weapon.id === "arrow_shower" ? .15 : flight;
   const launch = i => {
     if (!target || target.dead || target.removed || !game.fxRoom?.()) return;
     if (fireball && re.sheets?.has("fx_fireball")) {
