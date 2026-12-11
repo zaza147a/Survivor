@@ -172,3 +172,5 @@
 - 6b1523e / d4f0ee3：新增可選持續冰牆視覺factory介面，每格獨立播放，update依walk及cell身分結束，破壞、重建、換圖測試已提交。未提供實際renderer factory，未找到可靠專屬動畫，不拿冰凍或冰雷假冒；仍review。269be5a CI 48841802810查詢時pending，4592c70 cancelled；本輪CI未確認。未修改其他分支或職業平衡。
 
 - 2afec51 / 0ffc6ee / f206402：轉入鐵匠大地之擊，固定rAthena merchant/hammerfall.cpp與skill_db Id110，無傷害、原版5×5格、延遲1000ms、基礎暈眩30/40/50/60/70%、4.5秒；暫存處理器採32世界單位格近似、去重及死亡排除，附測試。仍review，尚未接入正式輔助registry、武器限制、實際暈眩抗性與原版施放動畫（manifest有hammerfall音效、fx_stun狀態素材但未確認專屬施放動畫）。269be5a CI 48841802810 success，84443ca CI 48841988494查詢時in_progress，本輪CI未確認；未改其他分支或職業平衡。
+
+- f0c856b / 87d8039 / fa56656 / c29a289：修正上輪大地之擊metadata誤寫ported顯示區，移回renewal；正式開放為hammerFall自動輔助，限制短劍、單手劍、單雙手斧、鈍器，32世界單位射程近似原版1格，待結算token防重複施放，非攻擊卡池。main-B5fPZH1M.js applyStatus確有stunChance及stunUntil，沿用native Boss免疫，完整Renewal抗性與專屬施放動畫尚未整合。新增正式registry測試。84443ca CI 48841988494 success；本輪CI/瀏覽器尚未確認。未修改其他分支或職業平衡。
