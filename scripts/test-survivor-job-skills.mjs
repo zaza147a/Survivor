@@ -23,7 +23,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -501,4 +501,33 @@ test('Ice Wall uses private directional navigation cells and restores them after
  assert.equal(queue.length,0);
  walk.lineClear=()=>false;
  assert.equal(abilities.survivorIceWallCast(game,weapon,skill,{x:144,y:144},1),false);
+});
+
+test('Water Ball requires verified cells, consumes temporary sources and hits once per usable cell',()=>{
+ const queue=[],hits=[];
+ const target={x:320,y:0,def:{}};
+ const game={player:{x:0,y:0},stats:{matk:100},hp:100,schedule:(delay,fn)=>queue.push(fn),damageEnemy:(enemy,amount,hit)=>hits.push({enemy,amount,hit})};
+ const weapon={id:'ro_wz_waterball',mod:()=>({dmg:0})};
+ const cast=rank=>abilities.survivorWaterBallCast(game,weapon,renewal.ro_wz_waterball,target,rank);
+ assert.equal(cast(5),false);
+ game.survivorWaterCell=()=>null;
+ assert.equal(cast(5),false);
+ let consumed=0;
+ game.survivorWaterCell=(x,y)=>y===0&&x===0?'water':y===0&&x===32?{consume:()=>{consumed++;return true;}}:null;
+ assert.equal(cast(5),true);
+ assert.equal(consumed,1);
+ assert.equal(cast(5),false);
+ while(queue.length)queue.shift()();
+ assert.equal(hits.length,2);
+ assert.ok(hits.every(h=>h.amount===250&&h.hit.element==='water'));
+ assert.equal(game.survivorWaterBallActive,null);
+ game.survivorWaterCell=()=> 'water';
+ assert.equal(cast(5),true);
+ while(queue.length)queue.shift()();
+ assert.equal(hits.length,27);
+ assert.equal(cast(1),true);
+ target.dead=true;
+ queue.shift()();
+ assert.equal(hits.length,27);
+ assert.equal(game.survivorWaterBallActive,null);
 });
