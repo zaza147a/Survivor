@@ -76,3 +76,24 @@ export function renewalBlacksmithModifiers(ranks={},weaponType=""){
     maximize:maximize?{useMaximumWeaponRoll:true,originalSpIntervalMs:maximize*1000}:null
   };
 }
+
+// Renewal weapon component: variance, stat bonus, overrefine, weapon rate, then size.
+// Inputs distinguish equipped item attack from already calculated status weapon attack.
+export function renewalWeaponAttackComponent({itemAtk,statusWeaponAtk,weaponLevel,primaryStat,sizeRate=100,overrefine=0,weaponDamageRate=0,critical=false,maximize=false,ignoreSize=false},random=Math.random){
+  if(![itemAtk,statusWeaponAtk,weaponLevel,primaryStat,sizeRate,overrefine,weaponDamageRate].every(Number.isFinite)||itemAtk<0||statusWeaponAtk<0||weaponLevel<1||primaryStat<0||sizeRate<0||overrefine<0)return null;
+  const variance=5*itemAtk*weaponLevel/100,bonus=itemAtk*primaryStat/200;
+  const min=Math.max(0,i(statusWeaponAtk-variance+bonus)),max=Math.min(65535,i(statusWeaponAtk+variance+bonus));
+  if(min>max)return null;
+  const roll=(lo,hi)=>lo+Math.min(hi-lo,Math.floor(Math.max(0,Math.min(1,random()))*(hi-lo+1)));
+  const rolled=critical||maximize?max:roll(min,max);
+  const refineBonus=overrefine>=1?roll(1,i(overrefine)):0;
+  const beforeRate=rolled+refineBonus;
+  const afterRate=beforeRate+i(beforeRate*weaponDamageRate/100);
+  return {min,max,rolled,refineBonus,afterRate,damage:ignoreSize?afterRate:i(afterRate*sizeRate/100)};
+}
+export function renewalResearchHitChance(attackerHit,defenderFlee,researchRank=0,min=5,max=100){
+  if(![attackerHit,defenderFlee,researchRank,min,max].every(Number.isFinite)||min>max)return null;
+  const hit=attackerHit-defenderFlee;
+  const rank=Math.max(0,Math.min(10,i(researchRank)));
+  return Math.max(min,Math.min(max,hit+i(hit*rank*2/100)))/100;
+}
