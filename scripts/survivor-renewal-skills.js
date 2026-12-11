@@ -117,6 +117,7 @@ function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
   if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。";
+  if (id === "frost_nova") return "以自身為中心造成 "+survivorRenewalValue(skill.ratio,rank)+"％水屬性魔法傷害，基礎冰凍機率 "+(rank*5+33)+"％，冰凍 "+survivorRenewalValue(skill.duration2,rank)/1000+" 秒。";
   if (id === "fire_pillar") return "設置火柱，敵人接近時引爆，總倍率 "+survivorRenewalValue(skill.ratio,rank)+"％，顯示 "+survivorRenewalValue(skill.hits,rank)+" 段，最多同時設置5個。";
   if (id === "meteor_storm") return "指定地面隨機落下 "+Math.floor(survivorRenewalValue(skill.duration,rank)/skill.interval)+" 顆隕石，每顆 "+survivorRenewalValue(skill.hits,rank)+" 段，每段125％火屬性魔法傷害。";
   if (id === "storm_gust") return "指定地面持續4.5秒，每450毫秒造成 " + survivorRenewalValue(skill.ratio,rank) + "％ 水屬性魔法傷害，擊退2格，基礎冰凍機率 " + survivorRenewalValue(skill.freezeChance,rank) + "％。";
@@ -520,11 +521,32 @@ function survivorEarthAttack(game, weapon, skill, target, rank) {
   return true;
 }
 
+// Frost Nova uses the player's own position and original level, not the run upgrade rank.
+function survivorFrostNovaAttack(game, weapon, skill, rank) {
+  const {x,y}=game.player;
+  const half=(skill.area+.5)*32;
+  const mod=weapon.mod(game);
+  const damage=Math.round(Math.max(1,game.stats.matk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
+  const freezeChance=(rank*5+33)/100;
+  if(game.fxRoom?.()){
+    const effect=survivorNativeFrostFx(game,x,y);
+    if(effect)game.addFx(effect);
+  }
+  for(const enemy of new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))){
+    if(enemy.dead||enemy.removed||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
+    game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,element:"water",part:"技能",fromX:x,fromY:y,
+      freeze:survivorRenewalValue(skill.duration2,rank)/1000,freezeChance});
+    coffeePlayImpact(game,enemy,"str_freeze");
+  }
+  return true;
+}
+
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
   const centered = skill.target === "Self";
   if (!target && !centered) return false;
+  if (weapon.id === "frost_nova") return survivorFrostNovaAttack(game, weapon, skill, rank);
   if (weapon.id === "earth_spike" || weapon.id === "heavens_drive") return survivorEarthAttack(game, weapon, skill, target, rank);
   if (weapon.id === "fire_pillar") return survivorFirePillarAttack(game, weapon, skill, target, rank);
   if (weapon.id === "meteor_storm") return survivorMeteorStormAttack(game, weapon, skill, target, rank);
@@ -650,7 +672,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
 }
 
 function survivorRenewalWeapon(id, skill, create) {
-  const attack = skill.kind === "attack" || id === "storm_gust" || id === "meteor_storm" || id === "fire_pillar";
+  const attack = skill.kind === "attack" || id === "storm_gust" || id === "meteor_storm" || id === "fire_pillar" || id === "frost_nova";
   const weapon = create?.() ?? (attack ? we.bash : we.concentration).create();
   weapon.id = id;
   weapon.coffeeMaxLevel = skill.rank;
@@ -695,7 +717,7 @@ function survivorApplyRenewalDefinitions(registry) {
   for (const [id, skill] of Object.entries(survivorRenewal)) {
     const def = registry[id];
     if (!def) continue;
-    if (skill.kind === "native" && id !== "storm_gust" && id !== "meteor_storm" && id !== "fire_pillar") {
+    if (skill.kind === "native" && id !== "storm_gust" && id !== "meteor_storm" && id !== "fire_pillar" && id !== "frost_nova") {
       registry[id] = {...def, name: skill.name, desc: level => survivorRenewalDescription(id, level)};
       continue;
     }
