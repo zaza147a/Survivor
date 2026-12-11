@@ -392,3 +392,40 @@ function survivorScheduleRetry() {
     }
   }, 3000);
 }
+
+function survivorShowMonsterInfo(game,info){
+  if(typeof document==="undefined")return false;
+  let panel=document.getElementById("survivor-monster-info");
+  if(!panel){
+    panel=document.createElement("section");
+    panel.id="survivor-monster-info";
+    panel.setAttribute("aria-label","怪物情報");
+    Object.assign(panel.style,{position:"fixed",top:"15%",right:"12px",width:"min(280px,85vw)",maxHeight:"70vh",overflow:"auto",background:"#202936",color:"#f0f3f7",border:"1px solid #8995a6",borderRadius:"8px",padding:"12px",zIndex:"1000",fontSize:"13px",boxShadow:"0 4px 18px #0006"});
+    document.body.append(panel);
+  }
+  panel.replaceChildren();
+  const header=document.createElement("div");header.style.display="flex";header.style.justifyContent="space-between";
+  const heading=document.createElement("strong");heading.textContent="怪物情報";
+  const close=document.createElement("button");close.type="button";close.textContent="關閉";close.className="ro-btn small";close.onclick=()=>panel.remove();
+  header.append(heading,close);panel.append(header);
+  const name=document.createElement("h3");name.textContent=info.name+"　Lv."+info.level;panel.append(name);
+  const races={Formless:"無形",Undead:"不死",Brute:"動物",Plant:"植物",Insect:"昆蟲",Fish:"魚貝",Demon:"惡魔",DemiHuman:"人形",Angel:"天使",Dragon:"龍"};
+  const sizes={Small:"小型",Medium:"中型",Large:"大型"};
+  const fields=[["怪物 ID",info.id],["HP",Math.ceil(info.hp??0)+" / "+Math.ceil(info.maxHp??0)],["種族",races[info.race]??info.race],["體型",sizes[info.size]??info.size],["屬性",(survivorRenewalElements[info.element]??info.element)+" Lv."+info.elementLevel],["基礎 DEF",info.baseDef],["基礎 MDEF",info.baseMdef]];
+  const addRow=(label,value)=>{
+    const row=document.createElement("div");row.style.display="flex";row.style.justifyContent="space-between";row.style.padding="4px 0";
+    const key=document.createElement("span");key.textContent=label;
+    const val=document.createElement("span");val.textContent=String(value);
+    row.append(key,val);panel.append(row);return val;
+  };
+  for(const [label,value] of fields)addRow(label,value);
+  const divider=document.createElement("hr");panel.append(divider);
+  for(const [element,rate] of Object.entries(info.attributeRates)){
+    const val=addRow(survivorRenewalElements[element]??element,rate+"%");
+    val.style.color=rate>100?"#8de5ab":rate<100?"#ffca8a":"#f0f3f7";
+  }
+  return true;
+}
+function survivorCloseMonsterInfo(){
+  if(typeof document!=="undefined")document.getElementById("survivor-monster-info")?.remove();
+}
