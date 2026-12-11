@@ -114,7 +114,7 @@ def prepare_client(client):
         #hud:has(#solo-battle-options:not([hidden])) #speed-btn { display:none; }
         @media (max-width:720px),(max-height:500px) {
             #hud:has(#solo-battle-options:not([hidden])) #timer-box {
-                top:calc(var(--col-t) + var(--col-w) + 97px);
+                top:calc(var(--col-t) + var(--col-w) + 115px);
             }
         }
         #solo-options-pane { color:var(--ro-text); }
