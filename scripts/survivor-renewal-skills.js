@@ -119,6 +119,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if (!skill) return "本階段額外技能，暫停使用。";
   if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。";
   if (id === "ro_wz_quagmire") return "指定地面形成泥沼，持續 "+survivorRenewalValue(skill.duration,rank)/1000+" 秒，最多3區；怪物移速降低，原版AGI/DEX降低 "+10*rank+" 點。";
+  if (id === "ro_wz_estimation") return "手動查詢附近怪物的原版能力、屬性及目前HP，不造成傷害。";
   if (id === "sight") return "維持10秒火狩狀態，偵測周圍隱匿敵人，供火之獵殺消耗。";
   if (id === "ro_wz_sightrasher") return "消耗火狩狀態，造成 "+survivorRenewalValue(skill.ratio,rank)+"％火屬性魔法傷害並擊退5格。";
   if (id === "lord_of_vermilion") return "指定地面造成總倍率 "+survivorRenewalValue(skill.ratio,rank)+"％風屬性魔法傷害，顯示20段，基礎黑暗機率 "+survivorRenewalValue(skill.blindChance,rank)+"％，持續18秒。";
@@ -649,6 +650,7 @@ function survivorSightBlasterCast(game, weapon, skill, rank) {
 // Both estimation and combat use the same verified original record.
 // Unmapped monsters must not inherit a guessed record.
 function survivorOriginalMonster(enemy){
+  if(typeof renewalMonsterRecord!=="function"||typeof survivorMonsterCatalog==="undefined"||typeof survivorMonsterMapping==="undefined")return null;
   return renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
 }
 function survivorEffectiveMonster(game,enemy){
@@ -942,6 +944,7 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : (game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if (id === "ro_wz_estimation") return null;
     if (id === "sight" && survivorSightActive(game)) return null;
     if (id === "ro_wz_sightblaster" && game.survivorSightBlasterUntil > game.time) return null;
     if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
@@ -1090,4 +1093,16 @@ function survivorEquipLoadoutSupports(game){
 function survivorBaseSkillRank(game, weapon) {
   const max = survivorRenewal[weapon.id]?.rank ?? 1;
   return Math.max(1, Math.min(max, game.loadout?.survivorAttackRanks?.[weapon.id] ?? game.loadout?.survivorSupportRanks?.[weapon.id] ?? weapon.survivorBaseRank ?? (game.loadout?.survivorAttackRanks ? 1 : weapon.rank) ?? 1));
+}
+
+function survivorEstimationLearned(character){
+  return Object.entries(character?.talents??{}).some(([id,points])=>{
+    const node=It[id];
+    return points>0&&node&&ao(character.job).includes(node.job)&&(node.learn==="ro_wz_estimation"||node.start?.skill==="ro_wz_estimation");
+  });
+}
+function survivorManualEstimation(game){
+  if(!game||game.state!=="playing"||!game.loadout?.survivorEstimation)return false;
+  const target=game.priorityEnemies(20,288).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&survivorOriginalMonster(e)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y)));
+  return !!target&&survivorEstimationCast(game,null,survivorRenewal.ro_wz_estimation,target);
 }
