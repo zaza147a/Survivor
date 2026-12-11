@@ -431,3 +431,36 @@ function survivorApplyRenewalDefinitions(registry) {
       create: () => survivorRenewalWeapon(id, skill, oldCreate)};
   }
 }
+
+ // Read the existing out-of-run talent allocations as skill levels, not random card power.
+function survivorConfiguredPassives(character, weaponType, shield) {
+  const ranks = {};
+  const jobs = ao(character.job);
+  for (const [nodeId, points] of Object.entries(character.talents ?? {})) {
+    const node = It[nodeId];
+    if (!node || !jobs.includes(node.job) || !(points > 0)) continue;
+    const id = node.learn ?? node.start?.skill;
+    if (!id || !survivorRenewalAllowed(id) || we[id]?.kind !== "passive") continue;
+    if (we[id].weapons && !we[id].weapons.includes(weaponType ?? "")) continue;
+    if (we[id].needsShield && !shield) continue;
+    const rank = Math.min(survivorRenewal[id].rank, Math.floor(node.start?.level ?? points));
+    ranks[id] = Math.max(ranks[id] ?? 0, rank);
+  }
+  return ranks;
+}
+function survivorEquipPassive(game, id, level) {
+  const def = we[id];
+  if (!survivorRenewalAllowed(id) || def?.kind !== "passive") return;
+  if (def.weapons && !def.weapons.includes(game.loadout.weapon?.wtype ?? "")) return;
+  if (def.needsShield && !game.loadout.shield) return;
+  const rank = Math.min(survivorRenewal[id].rank, Math.max(1, Math.floor(Number(level) || 1)));
+  game.passiveRank.set(id, rank);
+  game.passives.set(id, rank);
+}
+function survivorEquipLoadoutPassives(game) {
+  const ranks = {...game.loadout.survivorPassiveRanks};
+  for (const row of game.loadout.starts ?? []) {
+    if (we[row.skill]?.kind === "passive") ranks[row.skill] = Math.max(ranks[row.skill] ?? 0, row.level ?? 1);
+  }
+  for (const [id, rank] of Object.entries(ranks)) survivorEquipPassive(game, id, rank);
+}
