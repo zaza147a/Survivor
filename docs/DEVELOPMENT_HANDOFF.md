@@ -74,3 +74,5 @@
 - 9707553：scripts/survivor-renewal-drops.mjs，按原版 Rate/10000 擲掉落、雜物直接加 NPC 售價 Zeny，卡片改普通 20/10000、MVP 5/10000，同卡單次擲骰；可選 MVP 獎勵。未接入引擎、難度保底、品質生成或素材。仍需自動測試、原版 MVP 獎勵抽選語義驗證、特殊道具分類及防止重複 Zeny 結算。
 
 - 7d44cfd：新增 scripts/test-survivor-renewal.mjs 共 13 項回歸測試，覆蓋職業、階段、MVP、資料參照、掉落。321165c：Pages CI 接入測試。尚未取得執行結果，不宣稱通過；接續先確認最新 CI，修正失敗後再接入正式遊戲。前次 CI 有多次被後續提交取消。
+
+- 新增 scripts/survivor-renewal-stats.mjs：依固定 rAthena status.cpp 實作人物基礎 ATK/MATK/HIT/FLEE/軟DEF/MDEF/CRI/完全迴避，區分遠距主屬性，另建立怪物基礎衍生值。尚未接入遊戲或執行測試；怪物 MATK 上限、配點成本、職業 HP 表、ASPD、傷害、抗性、裝備加成仍需核對與實作。前版 CI 48816159851 pending。
