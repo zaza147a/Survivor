@@ -178,6 +178,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
   const target = aim?.e;
   const buff = apply => survivorSetRenewalBuff(game, weapon.id, seconds, apply);
   switch (mode) {
+    case "sight": return survivorSightCast(game,skill);
     case "heal": {
       const power = Math.floor(((game.charExp?.level ?? 1) + game.stats.int) / 5) * 3 * rank + game.stats.matk;
       if (target?.def.undead) game.damageEnemy(target, power / 2, {src: weapon.id, element: "holy"});
@@ -542,11 +543,38 @@ function survivorFrostNovaAttack(game, weapon, skill, rank) {
   return true;
 }
 
+// Sight is a timed, non-damaging state; Sightrasher consumes it once.
+function survivorSightActive(game) {
+  return (game.survivorSightUntil ?? 0) > game.time;
+}
+function survivorSightCast(game, skill) {
+  if (survivorSightActive(game)) return false;
+  game.survivorSightUntil=game.time+skill.duration/1000;
+  coffeePlayImpact(game,game.player,"fx_sight");
+  return true;
+}
+function survivorSightRasherAttack(game, weapon, skill, rank) {
+  if (!survivorSightActive(game)) return false;
+  const {x,y}=game.player;
+  const half=(skill.area+.5)*32;
+  const enemies=[...new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))].filter(e=>!e.dead&&!e.removed&&Math.abs(e.x-x)<=half&&Math.abs(e.y-y)<=half);
+  if(!enemies.length)return false;
+  game.survivorSightUntil=0;
+  const mod=weapon.mod(game);
+  const damage=Math.round(Math.max(1,game.stats.matk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
+  for(const enemy of enemies){
+    game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,element:"fire",part:"技能",fromX:x,fromY:y,knock:skill.knock*32});
+    coffeePlayImpact(game,enemy,"str_firehit");
+  }
+  return true;
+}
+
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
   const centered = skill.target === "Self";
   if (!target && !centered) return false;
+  if (weapon.id === "ro_wz_sightrasher") return survivorSightRasherAttack(game,weapon,skill,rank);
   if (weapon.id === "frost_nova") return survivorFrostNovaAttack(game, weapon, skill, rank);
   if (weapon.id === "earth_spike" || weapon.id === "heavens_drive") return survivorEarthAttack(game, weapon, skill, target, rank);
   if (weapon.id === "fire_pillar") return survivorFirePillarAttack(game, weapon, skill, target, rank);
@@ -695,6 +723,8 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : (game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if (id === "sight" && survivorSightActive(game)) return null;
+    if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
     const target = survivorRenewalTargets(game, weapon, skill);
     if (target) return {kind: "enemy", e: target, all: [target]};
     if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi"].includes(skill.kind)) return null;
