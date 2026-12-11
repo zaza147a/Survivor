@@ -144,13 +144,16 @@ test("Quagmire modifies derived monster HIT and FLEE only while active",()=>{
 
 test("native monster mapping resolves only explicit original records",()=>{
  const {mapping}=load("./survivor-renewal-monster-map.json");
- assert.equal(Object.keys(mapping).length,72);
+ assert.equal(Object.keys(mapping).length,81);
  for(const id of Object.values(mapping))assert.ok(mobs.monsters[id]);
  assert.equal(renewalMonsterRecord({def:{id:"poring"}},mobs.monsters,mapping).Id,1002);
  assert.equal(renewalMonsterRecord({def:{id:"hornet"}},mobs.monsters,mapping).Id,1004);
  assert.equal(renewalMonsterRecord({def:{id:"unknown"}},mobs.monsters,mapping),null);
- assert.equal(renewalHitChance(150,150),.8);
+ assert.equal(renewalHitChance(230,150),.8);
  assert.equal(renewalHitChance(100,200),.05);
+ assert.equal(renewalHitChance(150,150),.05);
+ assert.equal(renewalMonsterRecord({def:{id:"golden_thief_bug"}},mobs.monsters,mapping).Id,1086);
+ assert.equal(renewalMonsterRecord({def:{id:"whisper"}},mobs.monsters,mapping),null);
  assert.equal(renewalHitChance(300,100),1);
  assert.equal(renewalHitChance(undefined,100),null);
 });
