@@ -51,13 +51,13 @@ test('all Taiwan skill names exist and unavailable skills stay out of every norm
   assert.equal(registry.bash.name, '狂擊');
 });
 
-function cast(id, rank, {enemies, target = enemies[0], atk = 100, matk = 100, learned = false} = {}) {
+function cast(id, rank, {enemies, target = enemies[0], atk = 100, matk = 100, learned = false, delays = []} = {}) {
   const output = [];
   const game = {
     time: 0, zeny: 1000, player: {x: 0, y: 0}, stats: {atk, matk},
     charExp: {level: 50}, skillLevel: () => learned ? 1 : 0,
     enemiesInRadius: (x, y, radius) => enemies.filter(enemy => Math.hypot(enemy.x - x, enemy.y - y) <= radius),
-    schedule: (_delay, callback) => callback(),
+    schedule: (delay, callback) => { delays.push(delay); callback(); },
     damageEnemy: (enemy, damage, effect) => output.push({enemy, damage, effect}),
   };
   const weapon = {id, rank, element: 'neutral', mod: () => ({dmg: 0})};
@@ -82,6 +82,22 @@ test('Renewal damage, hits, range and status remain distinct', () => {
   const far = {x: 70, y: 0, def: {}};
   const near = {x: 32, y: 0, def: {}};
   assert.deepEqual(cast('magnum', 1, {enemies: [near, far]}).map(h => h.damage), [120, 110]);
+});
+
+test('headless projectile attacks retain damage when visual effects are unavailable', () => {
+  const mob = {x: 260, y: 0, def: {size: 0}};
+  for (const [id, rank, count, firstDelay] of [
+    ['double_strafe', 1, 2, .1],
+    ['coldbolt', 4, 4, .45],
+    ['firebolt', 3, 3, .45],
+    ['soul_strike', 3, 2, .25],
+  ]) {
+    const delays = [];
+    const hits = cast(id, rank, {enemies: [mob], delays});
+    assert.equal(hits.length, count, id);
+    assert.ok(delays.some(delay => Math.abs(delay-firstDelay)<1e-9), id);
+    assert.ok(hits.every(hit => hit.damage > 0), id);
+  }
 });
 
  test('permanent buffs are passive and never attack cards', () => {
