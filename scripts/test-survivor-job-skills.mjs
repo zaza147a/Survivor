@@ -16,6 +16,7 @@ const scope = {
   re: {icons: new Map(Object.entries(manifest.icons))},
   coffeePlayImpact() {},
   xt: (key, x, y) => ({key, x, y}),
+  survivorNativeFrostFx: (_game,x,y) => ({key:"frost",x,y}),
   eligibleSkillIds: (game, _registry, pool) => [...pool.map(skill => skill.id), ...game.loadout.learned],
 };
 const abilities = runInNewContext(
@@ -253,4 +254,21 @@ test('Storm Gust uses ten fixed ground pulses and rank-specific freeze and damag
     assert.ok(hits.every(h=>h.damage===damage && h.effect.freezeChance===chance && h.effect.freeze===27 && h.effect.knock===64 && h.effect.element==='water'));
     assert.ok(hits.every(h=>h.enemy===target || h.enemy===corner));
   }
+});
+
+
+test('registered Storm Gust creates Renewal weapon with fixed character-rank cast and cooldown', () => {
+  const weapon = registry.storm_gust.create();
+  weapon.survivorBaseRank=10;
+  weapon.mod=()=>({dmg:0,cd:0});
+  assert.equal(weapon.castByLevel(1),7.8);
+  assert.equal(weapon.finalCooldown({stats:{haste:0}}),6);
+  const target={x:100,y:0,def:{}};
+  const effects=[],hits=[],delays=[];
+  const game={time:0,stats:{matk:100},player:{x:0,y:0},fxRoom:()=>true,addFx:fx=>effects.push(fx),enemiesInRadius:()=>[target],schedule:(delay,cb)=>{delays.push(delay);cb();},damageEnemy:(_enemy,amount)=>hits.push(amount)};
+  assert.equal(weapon.fire(game,{e:target}),true);
+  assert.deepEqual(hits,Array(10).fill(570));
+  assert.equal(effects.length,10);
+  assert.ok(effects.every(fx=>fx.key==='frost'&&fx.x===100&&fx.y===0));
+  assert.equal(delays.at(-1),4.5);
 });
