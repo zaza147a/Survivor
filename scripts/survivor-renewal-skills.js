@@ -646,6 +646,15 @@ function survivorSightBlasterCast(game, weapon, skill, rank) {
 
 // Quagmire: staged ground field. Only movement slow uses the existing status API;
 // AGI/DEX and buff cancellation require integration with the enemy stat pipeline.
+// Both estimation and combat use the same verified original record.
+// Unmapped monsters must not inherit a guessed record.
+function survivorOriginalMonster(enemy){
+  return renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
+}
+function survivorEffectiveMonster(game,enemy){
+  const original=survivorOriginalMonster(enemy);
+  return original?renewalEffectiveMonsterStats(original,game.time,enemy.survivorQuagmire):null;
+}
 function survivorQuagmireCast(game, weapon, skill, target, rank) {
   if (!target) return false;
   const {x,y}=target;
