@@ -297,6 +297,14 @@ function survivorSpearTargets(game, target) {
   })])];
 }
 
+// Candidate skill-specific STR assets already present in the Survivor manifest.
+// Generic element impacts remain only as fallback for unmapped attacks.
+const survivorRenewalImpactFx = Object.freeze({
+  holy_light: "str_holyhit", ro_gs_dust: "str_dust", rapid_shower: "fx_rapidshower",
+  spread_attack: "fx_spread", tracking: "str_tracking", triple_action: "fx_tripleaction",
+  cart_revolution: "str_cartrevolution", mammonite: "str_maemor",
+  ro_mg_fireball: "str_firehit", frost_diver: "str_freeze", lightning: "str_lightning",
+});
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -349,7 +357,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
         hit.fromY = game.player.y;
       }
       game.damageEnemy(enemy, Math.round(base * multiplier * (1 + mod.dmg)), {...mod.hit, ...hit});
-      coffeePlayImpact(game, enemy, survivorSkillFx[attackElement] ?? "str_dkhit");
+      coffeePlayImpact(game, enemy, survivorRenewalImpactFx[weapon.id] ?? survivorSkillFx[attackElement] ?? "str_dkhit");
     }
   };
   const interval = Math.max(.06, (Math.abs(skill.interval ?? 0) || (field ? 360 : 100)) / 1000);
