@@ -38,3 +38,14 @@ export function renewalEffectiveMonsterStats(monster, time, quagmire=null){
   const effective={...monster,Agi:agi,Dex:dex};
   return {...renewalMonsterStats(effective),agi,dex,quagmireRank:rank};
 }
+
+// No name guessing or fallback to unrelated native monster stats.
+export function renewalMonsterRecord(enemy, catalog, mapping){
+  const id=enemy?.def?.id;
+  if(typeof id!=="string"||!Object.hasOwn(mapping,id))return null;
+  return catalog[String(mapping[id])]??null;
+}
+export function renewalHitChance(attackerHit, defenderFlee, min=5, max=100){
+  if(!Number.isFinite(attackerHit)||!Number.isFinite(defenderFlee))return null;
+  return Math.max(min,Math.min(max,80+attackerHit-defenderFlee))/100;
+}
