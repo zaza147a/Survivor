@@ -254,6 +254,21 @@ function survivorRenewalTargets(game, weapon, skill) {
   const mode = skill.kind;
   const reach = weapon.reach(game);
   if (mode === "heal") return game.priorityEnemies(8, reach).find(target => target.def.undead);
+  if(mode==="iceWall"){
+    if(!game.walk?.cellOf)return null;
+    const rank=survivorBaseSkillRank(game,weapon);
+    const step=dt/2;
+    for(const enemy of game.priorityEnemies(10,reach)){
+      if(enemy.dead||enemy.removed||enemy.hiddenUntil>game.time)continue;
+      const dx=enemy.x-game.player.x,dy=enemy.y-game.player.y,len=Math.hypot(dx,dy);
+      if(len<step*3)continue;
+      const distance=Math.min(len-step,reach-step);
+      if(distance<step*2)continue;
+      const point={x:game.player.x+dx/len*distance,y:game.player.y+dy/len*distance};
+      if(survivorIceWallCells(game,point,rank).length>=3)return point;
+    }
+    return null;
+  }
   if(mode==="quagmire"){
     const fields=(game.survivorQuagmires??[]).filter(f=>f.end>game.time);
     if(fields.length>=skill.activeInstance)return null;
@@ -687,11 +702,11 @@ function survivorQuagmireCast(game, weapon, skill, target, rank) {
 
 // Ice Wall is staged: private walk mask, five directional cells, independent HP decay.
 // The map's shared original mask is never mutated.
-function survivorIceWallCast(game, weapon, skill, target, rank) {
+function survivorIceWallCells(game,target,rank) {
   const walk=game.walk;
-  if(!target||!walk?.mask||!walk.cellOf||!walk.lineClear)return false;
+  if(!target||!walk?.mask||!walk.cellOf||!walk.lineClear)return [];
   const player=game.player;
-  if(!walk.lineClear(player.x,player.y,target.x,target.y))return false;
+  if(!walk.lineClear(player.x,player.y,target.x,target.y))return [];
   // Native navigation cells use half of the world tile (dt/2).
   const step=dt/2;
   const angle=Math.atan2(target.y-player.y,target.x-player.x);
@@ -708,6 +723,11 @@ function survivorIceWallCast(game, weapon, skill, target, rank) {
     if(index<0||walk.mask[index]!==1||occupied.has(index)||walk.warpCells?.[index]||cells.some(c=>c.index===index))continue;
     cells.push({index,hp:200+200*rank,x,y});
   }
+  return cells;
+}
+function survivorIceWallCast(game, weapon, skill, target, rank) {
+  const walk=game.walk;
+  const cells=survivorIceWallCells(game,target,rank);
   if(!cells.length)return false;
   if(!walk.survivorIceWallPrivateMask){
     walk.mask=walk.mask.slice();
@@ -960,7 +980,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
     const target = survivorRenewalTargets(game, weapon, skill);
     if (target) return {kind: "enemy", e: target, all: [target]};
-    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire"].includes(skill.kind)) return null;
+    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall"].includes(skill.kind)) return null;
     if (skill.kind === "heal" && game.hp >= game.stats.maxHp) return null;
     if (game.survivorRenewalBuffs?.get(id)?.until > game.time) return null;
     if (skill.kind === "hide" && game.hiddenUntil > game.time) return null;
