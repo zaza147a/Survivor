@@ -124,3 +124,5 @@
 - 6aab569 / e7c656d：火柱攻擊正式 registry 改走 Renewal runtime，地面單元30秒失效、最多5個、近似禁止同格重疊；每100ms掃描接近敵人（倖存者適配，非原版Unit Interval），首次觸發消耗，依Lv1～10總倍率60～240%及3～12段顯示、觸發3×3及傷害3×3/5×5近似，使用fx_firepillar與str_firehit。ignoreDefense僅傳入傷害旗標，現有damageEnemy未實作原版MDEF/無視防禦，移動延遲、待機火柱動畫、NoFootSet、藍色魔力礦石消耗尚未接入，不宣稱完整原版。新增正式技能、觸發、上限、去重、到期測試。已確認前版01c35c7 CI 48825680185 success；本輪尚未確認CI/瀏覽器，未改其他分支。
 
 - 13df191 / 11476d7 / 368d1b2：固定 rAthena earthspike.cpp、heavensdrive.cpp、waterball.cpp 與 skill_db 核對；地震術200%×1～5段、崩裂術125%×1～5段，正式改attack，聚合傷害與視覺分段，崩裂術近似5×5方形、每敵去重，使用既有fx_grounddrift暫代素材。新增倍率、範圍、registry及詠唱測試。崩裂術隱匿目標命中、解除RootTwist與PathCheck尚未接入；地震術精靈Earth Care加成未接入。水球術130～250%每球、地面水源與Layout0/1/2資料已匯入，仍review，因水源格與消耗判定尚缺；不可擅自取消原版水源需求。前版daac41c CI 48826318080 pending、6aab569 in_progress，最近已確認成功01c35c7。本輪CI及瀏覽器未確認，未改其他分支。
+
+- 2179499 / c61cc13：霜凍之術依固定 rAthena frostnova.cpp，玩家倍率110～200%、冰凍率38～83%、1.5～15秒；正式registry改走Renewal，施法者中心近似7×7方形、去重、冰柱素材暫代，新增正式fire測試。原版shootrange遮蔽、異常抗性、專屬動畫及CI尚未驗收，現有通用最短冷卻限制仍在。冰刃之牆、泥沼地、火之獵殺已查核skill_db，但本輪未接入；水源/動態碰撞介面尚未確認，不能宣稱已完成。未改其他分支。
