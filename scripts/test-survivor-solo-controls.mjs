@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {exportSoloSave, parseSoloSave, pickSoloPriority, readSoloSettings, restoreSoloSave, soloMovement, soloPriority} from "./survivor-solo-controls.mjs";
+import {chooseSoloBuild, exportSoloSave, parseSoloSave, pickSoloBuild, pickSoloPriority, readSoloSettings, restoreSoloSave, soloAllowsSkill, soloMovement, soloPriority, soloRules} from "./survivor-solo-controls.mjs";
 
 function memoryStorage(entries = {}) {
   const values = new Map(Object.entries(entries));
@@ -22,7 +22,7 @@ test("supports 3× independently of farming, automatic cards and retries", () =>
   const storage = memoryStorage({
     "survivor-solo.automation.v1": JSON.stringify({speed: 3, mode: "smart", autoCards: false, retry: true}),
   });
-  assert.deepEqual(readSoloSettings(storage), {speed: 3, mode: "smart", autoCards: false, retry: true, priorities: {}});
+  assert.deepEqual(readSoloSettings(storage), {speed: 3, mode: "smart", autoCards: false, retry: true, priorities: {}, skillRules: {}});
 });
 
 test("auto card priority stays per job and only ranks skills in the current hand", () => {
@@ -45,6 +45,41 @@ test("auto card priority stays per job and only ranks skills in the current hand
   assert.equal(pickSoloPriority([provoke, {id: "potion"}], swordPriority, idOf), provoke);
   assert.equal(pickSoloPriority([bash], soloPriority(prefs, "mage"), idOf), undefined);
   assert.deepEqual(soloPriority(prefs, "archer"), []);
+});
+
+test("keeps job bans, caps and stars in backups and redraws only eligible skills", () => {
+  const settings = "survivor-solo.automation.v1";
+  const original = memoryStorage({
+    [settings]: JSON.stringify({skillRules: {
+      swordsman: {
+        bash: {cap: 5},
+        magnum: {star: true},
+        provoke: {banned: true},
+        shield_bash: {cap: -1},
+      },
+    }}),
+  });
+  const restored = memoryStorage();
+  restoreSoloSave(restored, exportSoloSave(original));
+  const prefs = readSoloSettings(restored);
+  const rules = soloRules(prefs, "swordsman");
+  assert.equal(rules.shield_bash, undefined);
+  assert.deepEqual(soloRules(prefs, "mage"), {});
+  const bash = {id: "bash", rank: 5}, magnum = {id: "magnum", rank: 1};
+  const bad = [{id: "bash", rank: 6}, {id: "provoke", rank: 1}, {id: "potion", rank: 0}];
+  const allows = card => card.id !== "potion" && soloAllowsSkill(rules, card.id, card.rank);
+  const pick = cards => pickSoloBuild(cards, ["bash", "magnum"], rules, card => card.id) ?? cards[0];
+  let redrawCount = 0;
+  const options = {allows, pick, constrained: true, redraw: predicate => {
+    redrawCount++;
+    return [...bad, bash, magnum].filter(predicate);
+  }};
+  assert.equal(chooseSoloBuild([bash, magnum], options), magnum);
+  assert.equal(redrawCount, 0);
+  assert.equal(chooseSoloBuild(bad, options), magnum);
+  assert.equal(redrawCount, 1);
+  assert.equal(chooseSoloBuild(bad, {...options, redraw: () => []}), null);
+  assert.equal(chooseSoloBuild([bad[2]], {...options, constrained: false}), bad[2]);
 });
 
 test("farming avoids nearby enemies, seeks loot and respects wall probes", () => {

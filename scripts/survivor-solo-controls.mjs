@@ -11,6 +11,20 @@ const record = value => value !== null && typeof value === "object" && !Array.is
 
 const validId = id => typeof id === "string" && /^[a-zA-Z0-9_-]+$/.test(id);
 
+function normalizeSkillRules(value) {
+  if (!record(value)) return {};
+  return Object.fromEntries(Object.entries(value).filter(([job, rules]) =>
+    validId(job) && record(rules)).map(([job, rules]) => [job, Object.fromEntries(
+    Object.entries(rules).filter(([id, rule]) => validId(id) && record(rule)).map(([id, rule]) => [
+      id, {
+        cap: Number.isSafeInteger(rule.cap) && rule.cap > 0 ? rule.cap : null,
+        star: rule.star === true,
+        banned: rule.banned === true,
+      },
+    ]).filter(([, rule]) => rule.cap !== null || rule.star || rule.banned),
+  )]));
+}
+
 export function soloSettings(value = {}) {
   const priorities = record(value?.priorities) ? Object.fromEntries(
     Object.entries(value.priorities)
@@ -23,6 +37,7 @@ export function soloSettings(value = {}) {
     autoCards: value?.autoCards === true,
     retry: value?.retry === true,
     priorities,
+    skillRules: normalizeSkillRules(value?.skillRules),
   };
 }
 
@@ -33,6 +48,29 @@ export function soloPriority(preferences, job) {
 export function pickSoloPriority(offers, priority, idOf) {
   const byId = new Map(offers.map(offer => [idOf(offer), offer]));
   return byId.get(priority.find(id => byId.has(id)));
+}
+
+export function soloRules(preferences, job) {
+  return Object.hasOwn(preferences.skillRules, job) ? preferences.skillRules[job] : {};
+}
+
+export function soloAllowsSkill(rules, id, rank = 0) {
+  const rule = Object.hasOwn(rules, id) && rules[id];
+  return !rule || (!rule.banned && (rule.cap === null || rank <= rule.cap));
+}
+
+export function pickSoloBuild(offers, priority, rules, idOf) {
+  const starred = offers.filter(offer => Object.hasOwn(rules, idOf(offer)) && rules[idOf(offer)].star);
+  const choices = starred.length ? starred : offers;
+  return pickSoloPriority(choices, priority, idOf) ?? starred[0];
+}
+
+export function chooseSoloBuild(hand, {allows, pick, redraw, constrained}) {
+  const choices = hand.filter(allows);
+  if (choices.length) return pick(choices);
+  if (!constrained) return hand[0] ?? null;
+  const refreshed = redraw(allows).filter(allows);
+  return refreshed.length ? pick(refreshed) : null;
 }
 
 export function readSoloSettings(storage) {

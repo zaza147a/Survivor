@@ -22,7 +22,7 @@ def prepare_client(client):
     bundle = client / "build" / "main-B5fPZH1M.js"
     source = bundle.read_text(encoding="utf-8")
     source = (
-        'import {bindSoloControls,pickSoloPriority,soloMovement,soloPriority} from "./survivor-solo-controls.mjs";\n'
+        'import {bindSoloControls,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloMovement,soloPriority,soloRules} from "./survivor-solo-build-controls.mjs";\n'
         "const survivorSolo = true;\n" + source
     )
     # Keep the client on its local guest save path and skip server-only actions.
@@ -49,11 +49,45 @@ def prepare_client(client):
          'const a=As("opt-body"),solo=ki==="solo";'
          'a.hidden=solo;As("solo-options-pane").hidden=!solo;As("opt-defaults").hidden=solo;'
          'if(solo){survivorRenderSkillOptions();return}if(ki==="sound")'),
-        ('function dE(a,e){for(const t of e)', 'function dE(a,e){if(survivorNormalRun(a)){'
-         'const preferred=survivorPreferredSkill(a,e,card=>card.id);if(preferred)return preferred;'
-         'const skills=e.filter(card=>card.id!=="potion");if(skills.length)e=skills;}for(const t of e)'),
+        # Filter an automatic redraw before sampling, so an exhausted build never loops.
+        ('rollChoices(){const e=this.upgradeChoices(),t=this.freshChoices(),',
+         'rollChoices(accept=()=>true){const e=this.upgradeChoices().filter(accept),t=this.freshChoices().filter(accept),'),
+        ('this.banished.has(t.id)||coffeeBlocksUpgrade(this,t.id)',
+         'this.banished.has(t.id)||survivorBanned(this,t.id)||coffeeBlocksUpgrade(this,t.id)'),
+        ('this.banished.has(t)||coffeeBlocksUpgrade(this,t)',
+         'this.banished.has(t)||survivorBanned(this,t)||coffeeBlocksUpgrade(this,t)'),
+        ('!this.skillLevel(s)&&!this.banished.has(s)&&e.push',
+         '!this.skillLevel(s)&&!this.banished.has(s)&&!survivorBanned(this,s)&&e.push'),
+        ('return this.basicAttack&&Tj(this.basicAttack)&&e.push(this.basicAttack),coffeeDeities(this,e)',
+         'return this.basicAttack&&Tj(this.basicAttack)&&e.push(this.basicAttack),coffeeDeities(this,e).filter(id=>!survivorBanned(this,id))'),
+        ('choose(e){if(this.hand=null,e.id==="potion")',
+         'choose(e){this.hand=null;if(e){if(e.id==="potion")'),
+        ('coffeePassiveLearn(this,e.id);this.pendingLevelUps--',
+         'coffeePassiveLearn(this,e.id);}this.pendingLevelUps--'),
+        ('onLevelUp:T=>{const q=W;if(q.autoPick)',
+         'onLevelUp:T=>{const q=W;if(q.autoPick&&survivorNormalRun(q)){survivorAutoLevel(q,T);return}if(q.autoPick)'),
         ('()=>{q.autoPick=!0,rf(),ve("skill-tip");',
-         '()=>{if(survivorNormalRun(q))survivorUi.update({autoCards:true});q.autoPick=!0,rf(),ve("skill-tip");'),
+         '()=>{q.autoPick=!0;if(survivorNormalRun(q)){survivorUi.update({autoCards:true});'
+         'survivorAutoLevel(q,q.hand?.level??T);return}rf(),ve("skill-tip");'),
+        ('rerollDeck(e=[]){return this.perksLeft.reroll<=0?null:(this.perksLeft.reroll--,',
+         'rerollDeck(e=[]){const free=survivorNormalRun(this);return !free&&this.perksLeft.reroll<=0?null:(free||this.perksLeft.reroll--,'),
+        ('if(this.perksLeft.reroll_card<=0||!this.canRerollCard(e))',
+         'if(!survivorNormalRun(this)&&this.perksLeft.reroll_card<=0||!this.canRerollCard(e))'),
+        ('return n&&this.perksLeft.reroll_card--,n}banishCard',
+         'return n&&!survivorNormalRun(this)&&this.perksLeft.reroll_card--,n}banishCard'),
+        ('if(this.perksLeft.banish<=0||e.id==="potion")return null;this.perksLeft.banish--,',
+         'const free=survivorNormalRun(this);if(!free&&this.perksLeft.banish<=0||e.id==="potion")return null;free||this.perksLeft.banish--,'),
+        ('if(this.perksLeft.banish_up<=0||!this.canBanishUpgrade(e)||e.noBanUp)',
+         'if(!survivorNormalRun(this)&&this.perksLeft.banish_up<=0||!this.canBanishUpgrade(e)||e.noBanUp)'),
+        ('return i?(this.perksLeft.banish_up--,',
+         'return i?(survivorNormalRun(this)||this.perksLeft.banish_up--,'),
+        ('o=a.perksLeft,i=c=>(a.perksMax[c]??0)>0,r=i("reroll")',
+         'o=survivorFreeSkillActions(a),i=c=>(a.perksMax[c]??0)>0||o[c]===Infinity,r=i("reroll")'),
+        ('${a.left!==void 0?`<small>${a.left}</small>`:""}',
+         '${a.left!==void 0?`<small>${a.left===Infinity?"∞":a.left}</small>`:""}'),
+        ('title:d("Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano."),run:s',
+         'title:survivorNormalRun(a)?"依目前職業的技能設定自動選卡":'
+         'd("Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano."),run:s'),
         ('e&&W.restore(e),e&&W.serverDrops', 'e&&W.restore(e),survivorApplyBattleOptions(W),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),
         ('if(j.autoChest){const B=N(T);', 'if(survivorAutoChest(j,N(T)))return;if(j.autoChest){const B=N(T);'),
@@ -64,7 +98,7 @@ def prepare_client(client):
     for old, new in replacements:
         source = replace_once(source, old, new)
     source += "\n" + (ROOT / "scripts" / "survivor-solo-runtime.js").read_text(encoding="utf-8")
-    shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-controls.mjs")
+    shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-build-controls.mjs")
     # Project pages share an origin. Keep this site's browser saves separate.
     source = source.replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
     bundle.write_text(source, encoding="utf-8")
@@ -101,7 +135,7 @@ def prepare_client(client):
             font:600 12px/1.25 system-ui,sans-serif;
         }
         #solo-battle-options[hidden], #solo-options-pane[hidden], #opt-body[hidden],
-        #opt-defaults[hidden], #solo-skill-list[hidden], #solo-skill-reset[hidden] { display:none; }
+        #opt-defaults[hidden], #solo-skill-panel[hidden], #solo-skill-reset[hidden] { display:none; }
         #solo-battle-options label {
             display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:4px;
             white-space:nowrap;
@@ -120,11 +154,24 @@ def prepare_client(client):
         #solo-options-pane { color:var(--ro-text); }
         #solo-skill-title { margin:12px 0 4px; font-size:1em; }
         #solo-skill-help { margin:0 0 8px; }
-        #solo-skill-list { margin:0 0 8px; padding-left:26px; max-height:min(36dvh,16rem); overflow:auto; }
-        #solo-skill-list li { padding:3px 4px 3px 0; border-bottom:1px solid #b5c7e485; }
-        .solo-skill-row { display:grid; grid-template-columns:1fr auto auto; gap:4px; align-items:center; }
-        .solo-skill-row button { min-width:30px; min-height:28px; }
-        .solo-skill-row button:disabled { opacity:.4; cursor:default; }
+        #solo-skill-panel { max-height:min(40dvh,20rem); overflow:auto; }
+        .solo-skill-grid {
+            display:grid; grid-template-columns:3.2rem minmax(4rem,1fr) 4.5rem 2.1rem 2.5rem;
+            gap:4px; align-items:center; padding:4px; font-size:12px;
+        }
+        .solo-skill-heading { position:sticky; top:0; z-index:1; background:#e6eefc; font-weight:700; }
+        #solo-skill-list { margin:0; padding:0; list-style:none; }
+        #solo-skill-list li { border-bottom:1px solid #b5c7e485; }
+        #solo-skill-list li.solo-banished { background:#e5e8ef; }
+        #solo-skill-list li.solo-banished .solo-skill-name { text-decoration:line-through; }
+        .solo-skill-name { display:flex; align-items:center; gap:4px; overflow-wrap:anywhere; }
+        .solo-skill-name img { width:20px; height:20px; object-fit:contain; flex:none; }
+        .solo-skill-grid input { width:100%; min-width:0; height:29px; padding:2px 4px;
+            color:inherit; border:1px solid #99afd6; border-radius:5px; background:#fff; font:inherit; }
+        .solo-skill-grid button { min-height:29px; padding:2px; }
+        .solo-skill-grid button[aria-pressed="true"] { background:#d7e4ff; color:#193d86; border-color:#587dc6; }
+        .solo-skill-grid .solo-star[aria-pressed="true"] { color:#6a4100; background:#fff0bf; }
+        #solo-skill-reset { margin-top:8px; }
         #solo-save-options { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; margin-top:.5rem; }
         #solo-save-status { font-size:.85rem; }
         </style></head>""",
@@ -141,8 +188,13 @@ def prepare_client(client):
             <label class="opt-row opt-check"><b>自動再戰</b><input type="checkbox" id="solo-auto-retry"><span class="opt-switch" aria-hidden="true"></span></label>
             <h3 id="solo-skill-title">技能優先順序</h3>
             <p id="solo-skill-help" role="status"></p>
-            <ol id="solo-skill-list" aria-labelledby="solo-skill-title" hidden></ol>
-            <button class="ro-btn small" id="solo-skill-reset" type="button" hidden>恢復預設順序</button>
+            <div id="solo-skill-panel" hidden>
+              <div class="solo-skill-grid solo-skill-heading" aria-hidden="true">
+                <span>順位</span><span>技能</span><span>等級上限</span><span>星標</span><span>放逐</span>
+              </div>
+              <ol id="solo-skill-list" aria-labelledby="solo-skill-title"></ol>
+            </div>
+            <button class="ro-btn small" id="solo-skill-reset" type="button" hidden>重設本職業設定</button>
           </div>""")
     html = replace_once(html, '<div id="slot-info" class="info-panel"></div>', """<div id="slot-info" class="info-panel"></div>
           <div id="solo-save-options">
