@@ -41,6 +41,13 @@ def prepare_client(client):
         + json.dumps({key: row["name"] for key, row in json.loads((ROOT / "admin" / "skill-library.json").read_text(encoding="utf-8"))["skills"].items()}, ensure_ascii=False)
         + ";\n" + source
     )
+    # Six-stat affixes are applied once, without the legacy refine multiplier.
+    source = replace_once(source, '...ng(a.itemId,En(a)),...Vv(a.affixes)].map(s=>vL(s,e))',
+                          '...ng(a.itemId,En(a))].map(s=>vL(s,e)).concat(Vv(a.affixes))')
+    # Migrate old rolls when loading gear, including items with an existing tier.
+    source = replace_once(source, 's.tier&&BL(s.affixes)', 's.tier&&survivorValidAffixes(s.affixes,s.quality??0)')
+    source = 'import {renewalAffixStats as survivorValidateAffixes} from "./survivor-renewal-stats.mjs";\n' + source
+    source += '\nfunction survivorValidAffixes(affixes,quality){return survivorValidateAffixes(affixes,quality)!==null;}\n'
     # Keep the client on its local guest save path and skip server-only actions.
     replacements = (
         # Restore original starter weapon base values without map-tier scaling.
@@ -197,6 +204,24 @@ def prepare_client(client):
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
+    # Browser-only shared gear generation; retain native stat bonus factories.
+    source = 'import {renewalRollAffixes,renewalAffixStats} from "./survivor-renewal-stats.mjs";\n' + source
+    source = replace_once(source, 'function WJ(t,e=1,a=0,o){const preset=coffeeGear[a]?.affixes?.[t];if(preset?.pool)return coffeeAffixes(preset);return coffeeSystemDraw(coffeeAffixCount(a,t),t,e,a,o)}',
+                          'function WJ(t,e=1,a=0,o){return renewalRollAffixes(t)??[]}')
+    source = replace_once(source, 'function KJ(t){return(t??[]).map(B8).filter(e=>!!e)}',
+                          'function KJ(t){return(t??[]).filter(a=>a&&Object.hasOwn(Nu,a.stat)&&Number.isInteger(a.value)&&a.value>=1&&a.value<=6).map(B8).filter(e=>!!e)}')
+    source = replace_once(source, 'function $J(t,e=1){const a=[];', 'function $J(t,e=1){return [];const a=[];')
+    start = source.index('export function coffeeCompleteGear(item,tier,job){')
+    end = source.index('function coffeeAffixes(rule){', start)
+    source = source[:start] + """export function coffeeCompleteGear(item,tier,job){
+  const q=item.quality??0;
+  if(!Lo[item.itemId]||!Number.isInteger(q)||q<0||q>4)throw Error('bad');
+  const rolls=renewalAffixStats(item.affixes,q)!==null?item.affixes:renewalRollAffixes(q);
+  const out={...item,tier,affixes:rolls};
+  delete out.unid;delete out.coffeeAffixCount;
+  return out;
+}
+""" + source[end:]
     source += "\nexport function survivorNativeBoltFx(kind,x,y){return Hu(x,y,kind===\'fire\'?kT():[Xa(\'tex_icearrow\')],450,.55)}\nexport function survivorNativeFrostFx(game,x,y){return new L7(game,game.player.x,game.player.y,x,y,550)}\n"
     shared.write_text(source, encoding="utf-8")
 
