@@ -402,11 +402,34 @@ function survivorVermilionAttack(game, weapon, skill, target, rank) {
   return true;
 }
 
+// Renewal Storm Gust uses a fixed ground area and 450 ms damage pulses.
+function survivorStormGustAttack(game, weapon, skill, target, rank) {
+  if (!target) return false;
+  const {x,y} = target;
+  const half = (skill.unitLayout + skill.unitRange + .5) * 32;
+  const mod = weapon.mod(game);
+  const damage = Math.round(Math.max(1,game.stats.matk) * survivorRenewalValue(skill.ratio,rank)/100 * (1+mod.dmg));
+  const pulse = () => {
+    const seen = new Set();
+    for (const enemy of game.enemiesInRadius(x,y,Math.SQRT2*half)) {
+      if (seen.has(enemy) || enemy.dead || enemy.removed || Math.abs(enemy.x-x)>half || Math.abs(enemy.y-y)>half) continue;
+      seen.add(enemy);
+      if (enemy.freezeUntil > game.time) continue;
+      game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,element:"water",part:"技能",fromX:x,fromY:y,
+        knock:skill.knock*32,freeze:skill.duration2/1000,freezeChance:survivorRenewalValue(skill.freezeChance,rank)/100});
+      coffeePlayImpact(game,enemy,"str_freeze");
+    }
+  };
+  for(let ms=skill.interval;ms<=skill.duration;ms+=skill.interval) game.schedule(ms/1000,pulse);
+  return true;
+}
+
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
   const centered = skill.target === "Self";
   if (!target && !centered) return false;
+  if (weapon.id === "storm_gust") return survivorStormGustAttack(game, weapon, skill, target, rank);
   if (weapon.id === "lord_of_vermilion") return survivorVermilionAttack(game, weapon, skill, target, rank);
   if (skill.behavior === "firewall") return survivorRenewalFirewall(game, weapon, skill, target);
   const {x, y} = centered ? game.player : target;
