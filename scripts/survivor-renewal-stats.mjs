@@ -47,5 +47,5 @@ export function renewalMonsterRecord(enemy, catalog, mapping){
 }
 export function renewalHitChance(attackerHit, defenderFlee, min=5, max=100){
   if(!Number.isFinite(attackerHit)||!Number.isFinite(defenderFlee))return null;
-  return Math.max(min,Math.min(max,80+attackerHit-defenderFlee))/100;
+  return Math.max(min,Math.min(max,attackerHit-defenderFlee))/100;
 }
