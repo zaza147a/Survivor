@@ -110,3 +110,5 @@
 - 8d0673b / 901c5de / d6f8298：雷鳴術由 review 改 attack，固定 rAthena commit skill_db.yml Id84，3～12段、擊退2～7格、變詠唱2～3.8秒、固詠0.5秒；jupitelthunder.cpp 初始延遲150ms，現有引擎每段100ms及第一次擊退為倖存者適配，單段100%採預設倍率，沿用 str_lightning 命中特效（非專屬完整動畫）。新增Lv1/Lv10回歸測試。怒雷強擊已核對固定版資料及公式，但20段顯示、地面結算、致盲尚未完整接入，保持review。CI與瀏覽器尚未確認，未改其他分支。
 
 - 6ba54c0 / 0cbb55f：怒雷強擊固定版本 skill_db Id85 與 lordofvermilion.cpp，玩家倍率500～1400%、HitCount=-20、Unit Layout6/Range1/Interval1250ms、Duration1 1000ms、致盲15～60%/18秒、冷卻5秒。新增資料及停用守門測試；尚未實裝地面單元、20段顯示與致盲判定，保持review，不能聲稱可玩。未使用MVP舊倍率或將20段當20次完整倍率。CI與瀏覽器驗收未確認；未改其他分支。
+
+- 0e6ee46 / 12ec3a1：怒雷強擊獨立聚合傷害處理，每敵單次完整倍率與單次致盲判定；以32世界單位/格及 Layout+Range 近似15×15方形範圍，去除重複敵人，使用既有 str_thunderstorm / str_lightning 素材。新增Lv1/10、方形邊界、重複敵人、致盲參數與特效測試。仍保持review，原因20段顯示、原版地面單元PathCheck/NoOverlap、原版抗性及實戰驗收未完成；暫定一次即時結算而非完整地面單元計時。CI尚未確認，未修改其他分支。
