@@ -179,7 +179,7 @@ test('Jupitel Thunder preserves rank-dependent hits and initial knockback', () =
 });
 
 
-test('Vermilion retains pinned player formula and stays unavailable until ground mechanics are implemented', () => {
+test('Vermilion retains pinned player formula and enters the audited attack pool', () => {
   const skill = renewal.lord_of_vermilion;
   assert.equal(skill.ratio[0], 500);
   assert.equal(skill.ratio[9], 1400);
@@ -191,8 +191,8 @@ test('Vermilion retains pinned player formula and stays unavailable until ground
   assert.equal(skill.duration2, 18000);
   assert.equal(skill.blindChance[0], 15);
   assert.equal(skill.blindChance[9], 60);
-  assert.equal(abilities.survivorRenewalAllowed('lord_of_vermilion'), false);
-  assert.equal(abilities.survivorAttackCard('lord_of_vermilion'), false);
+  assert.equal(abilities.survivorRenewalAllowed('lord_of_vermilion'), true);
+  assert.equal(abilities.survivorAttackCard('lord_of_vermilion'), true);
 });
 
 
@@ -378,7 +378,7 @@ test('Frost Nova uses caster-centered Renewal damage and player freeze chance',(
 
 test('Renewal overrides of native ground spells acquire automatic enemy targets',()=>{
   const target={x:100,y:0,def:{}};
-  for(const id of ['storm_gust','meteor_storm','fire_pillar']){
+  for(const id of ['storm_gust','meteor_storm','fire_pillar','lord_of_vermilion']){
     const weapon=registry[id].create();
     weapon.survivorBaseRank=10;
     weapon.mod=()=>({dmg:0,reach:0});
@@ -554,4 +554,21 @@ test('Estimation exposes verified original monster information without changing 
  target.dead=true;
  assert.equal(cast(),false);
  assert.equal(output.length,1);
+});
+
+test('Vermilion registry auto-targets and fires original rank damage once per enemy',()=>{
+ const weapon=registry.lord_of_vermilion.create();
+ weapon.survivorBaseRank=10;
+ weapon.mod=()=>({dmg:0,reach:0,cd:0});
+ const target={x:100,y:0,def:{}},corner={x:330,y:230,def:{}},outside={x:341,y:0,def:{}},hits=[];
+ const game={time:0,player:{x:0,y:0},stats:{matk:100,atkRange:70},priorityEnemies:()=>[target],enemiesInRadius:()=>[target,target,corner,outside],damageEnemy:(enemy,damage,effect)=>hits.push({enemy,damage,effect})};
+ assert.equal(weapon.aim(game).e,target);
+ assert.equal(weapon.fire(game,weapon.aim(game)),true);
+ assert.equal(hits.length,2);
+ assert.ok(hits.every(h=>h.damage===1400&&h.effect.blindChance===.6));
+ assert.equal(weapon.castByLevel(1),6);
+ assert.equal(weapon.finalCooldown(game),5);
+ assert.ok(abilities.survivorRenewalDescription('lord_of_vermilion',10).includes('1400'));
+ game.priorityEnemies=()=>[];
+ assert.equal(weapon.aim(game),null);
 });
