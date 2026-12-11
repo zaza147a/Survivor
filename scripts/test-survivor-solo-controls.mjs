@@ -1,3 +1,4 @@
+import "./test-survivor-job-skills.mjs";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {chooseSoloBuild, exportSoloSave, parseSoloSave, pickSoloBuild, pickSoloPriority, readSoloSettings, restoreSoloSave, soloAllowsSkill, soloChestAllowed, soloMovement, soloPriority, soloRules} from "./survivor-solo-controls.mjs";

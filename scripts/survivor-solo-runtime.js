@@ -137,7 +137,7 @@ function survivorRenderSkillOptions(focusId) {
   const items = chest ? new Map(Object.values(Rs).map(item => [
     item.id, {name: d(item.name), icon: Li(item.slot, item.id)},
   ])) : coffeeReadJob(character.job, () => {
-    const context = game ?? {classDef: Oc(character), loadout: yg(character)};
+    const context = game ?? {classDef: Oc(character), loadout: yg(character), look: {look: character.look}};
     return new Map([...survivorSkillOptionsIds(context)].filter(id => we[id]?.name).map(id => [
       id, {name: we[id].name, icon: re.icons.get(we[id].icon)},
     ]));

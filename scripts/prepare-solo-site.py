@@ -23,7 +23,10 @@ def prepare_client(client):
     source = bundle.read_text(encoding="utf-8")
     source = (
         'import {bindSoloControls,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloMovement,soloPriority,soloRules} from "./survivor-solo-card-controls.mjs";\n'
-        "const survivorSolo = true;\n" + source
+        "const survivorSolo = true;\n"
+        "const survivorSkillCatalog = "
+        + (ROOT / "scripts" / "survivor-job-skills.json").read_text(encoding="utf-8").strip()
+        + ";\n" + source
     )
     # Keep the client on its local guest save path and skip server-only actions.
     replacements = (
@@ -31,6 +34,9 @@ def prepare_client(client):
         ('HB(),at.enabled=!0,', 'at.enabled=!1,'),
         ('Gt=ZK(),ec||$d().then(_V);', 'Gt=ZK();'),
         ('bV(),ec||G4(),', 'bV(),survivorMount(),'),
+        ('function coffeeEligible(g){return eligibleSkillIds(g,we,VE(g.classDef.id,g.loadout.learned))}',
+         'function coffeeEligible(g){return survivorEligibleSkills(g)}'),
+        ('ve("loading");const r=z1.create(Es);', 've("loading");survivorMountSkillPreview();const r=z1.create(Es);'),
         ('function coffeeJobGate(job){', 'function coffeeJobGate(job){if(survivorStarterJob(job.id))return;'),
         ('function dC(a){return Pt().unlocks.includes(a)}',
          'function dC(a){return survivorStarterJob(a)||Pt().unlocks.includes(a)}'),
@@ -121,7 +127,8 @@ def prepare_client(client):
     )
     for old, new in replacements:
         source = replace_once(source, old, new)
-    source += "\n" + (ROOT / "scripts" / "survivor-solo-runtime.js").read_text(encoding="utf-8")
+    for script in ("survivor-solo-runtime.js", "survivor-skill-preview.js"):
+        source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-card-controls.mjs")
     # Project pages share an origin. Keep this site's browser saves separate.
     source = source.replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
@@ -234,6 +241,10 @@ def prepare_client(client):
     html = replace_once(html, '<div id="go-stats"></div>', """<div id="go-stats"></div>
           <label id="solo-retry-option" hidden><input id="solo-stop-retry" type="checkbox">自動再戰</label>
           <small id="solo-retry-status" role="status"></small>""")
+    preview = (ROOT / "scripts" / "survivor-skill-preview.html").read_text(encoding="utf-8")
+    html = replace_once(html, "</body>", preview + "\n</body>")
+    button = '<button class="ro-btn survivor-preview-entry" id="survivor-preview-entry" type="button">一二轉技能試玩</button>'
+    html = re.sub(r'(<button [^>]*id="sp-play".*?</button>)', r'\1' + button, html, count=1)
     entry.write_text(html, encoding="utf-8")
 
     manifest = client / "app-manifest.json"
