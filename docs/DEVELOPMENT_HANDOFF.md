@@ -142,3 +142,5 @@
 - 6b94d94 / 5cd10ce：怪物情報依固定rAthena clif_skill_estimation核對顯示欄位；暫存唯讀資料介面，要求可靠RO ID對照、等級/體型/種族/屬性/基礎DEF及MDEF、當前HP與可用最大HP、九種屬性倍率（負值顯示0），無對照或顯示介面時拒絕施放，不影響戰鬥。新增資料/死亡/無副作用測試。仍review：實際怪物映射、當前衍生防禦、屬性表provider、繁中UI與手動選擇尚未接入；CI及瀏覽器未確認。未改其他分支或平衡。
 
 - 48ed281 / 5085234 / 5b7527f：怒雷強擊由review改attack，正式registry與攻擊卡池啟用，沿用已建立的聚合傷害500～1400%、20段視覺拆分、近似15×15方形地面判定、黑暗15～60%/18秒；查核native applyStatus已支援blindChance/blindUntil。新增繁中描述與正式registry aim/fire、Lv10 6秒詠唱/5秒冷卻測試。仍需原版地面動畫替換（現str_thunderstorm）、遮蔽/抗性與實際瀏覽器驗收，CI尚未確認。其餘依賴型技能仍review，未改其他分支或平衡。
+
+- 8df9a5c / 9ab7bc8 / 6ee0954：新增局外已學自動輔助技能等級收集、裝備限制、獨立supportRanks、進場及存檔還原的slot-free addWeapon、去重及原版技能等級解析。首批heal/provoke/decreaseAgi/coin/increasing依現有已開放效果；火狩/火狩芽/泥沼地仍review，不因分類而開放；手動位移/隱匿未納入。新增不佔攻擊格、不進攻擊卡池、還原去重測試。尚未建立獨立玩家勾選UI、全局施法排程/資源/狀態存檔驗收，現階段依已學及starts自動配置。CI與瀏覽器未驗收，未改其他分支或平衡。
