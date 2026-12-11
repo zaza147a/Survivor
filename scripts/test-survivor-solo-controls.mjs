@@ -1,0 +1,71 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {exportSoloSave, parseSoloSave, readSoloSettings, restoreSoloSave, soloMovement} from "./survivor-solo-controls.mjs";
+
+function memoryStorage(entries = {}) {
+  const values = new Map(Object.entries(entries));
+  return {
+    get length() { return values.size; },
+    key(i) { return [...values.keys()][i] ?? null; },
+    getItem(key) { return values.get(key) ?? null; },
+    setItem(key, value) { values.set(key, value); },
+    removeItem(key) { values.delete(key); },
+  };
+}
+
+const characters = "survivor-solo.characters.v1";
+const account = "survivor-solo.account.v1";
+const run = "survivor-solo.run.v1.example";
+const character = {id: "example", name: "測試", job: "swordsman", look: {hair: 1}, equipped: {}, slot: 0};
+
+test("supports 3× independently of farming, automatic cards and retries", () => {
+  const storage = memoryStorage({
+    "survivor-solo.automation.v1": JSON.stringify({speed: 3, mode: "smart", autoCards: false, retry: true}),
+  });
+  assert.deepEqual(readSoloSettings(storage), {speed: 3, mode: "smart", autoCards: false, retry: true});
+});
+
+test("farming avoids nearby enemies, seeks loot and respects wall probes", () => {
+  const game = {
+    player: {x: 100, y: 100}, bounds: {x0: 0, y0: 0, x1: 200, y1: 200}, time: 0,
+    pickups: [{x: 148, y: 100}], enemiesInRadius: () => [{x: 110, y: 100}],
+  };
+  assert.ok(soloMovement(game, "smart").x < 0);
+  game.enemiesInRadius = () => [];
+  assert.ok(soloMovement(game, "smart").x > 0);
+  game.walk = {resolve: (x, y) => [x, y]};
+  assert.deepEqual(soloMovement(game, "smart"), {x: 0, y: 0});
+  assert.deepEqual(soloMovement(game, "still"), {x: 0, y: 0});
+});
+
+test("backs up all Survivor characters, shared equipment and active runs without touching other games", () => {
+  const original = memoryStorage({
+    [characters]: JSON.stringify([character]),
+    [account]: JSON.stringify({inventory: [{uid: "sword", itemId: 1101}], cards: {"4001": 2}}),
+    [run]: JSON.stringify({v: 1, time: 123}),
+    "ro-survivors.stages-seen.v1.example": '["prontera"]',
+    "ro-survivors.stages-seen.v1.unrelated": '["other"]',
+  });
+  const serialized = exportSoloSave(original);
+  assert.equal(parseSoloSave(serialized).characterCount, 1);
+  const target = memoryStorage({"other-game": "safe", "survivor-solo.pets.v1": "{}"});
+  assert.equal(restoreSoloSave(target, serialized), 1);
+  assert.equal(target.getItem(account), original.getItem(account));
+  assert.equal(target.getItem(run), original.getItem(run));
+  assert.equal(target.getItem("other-game"), "safe");
+  assert.equal(target.getItem("ro-survivors.stages-seen.v1.unrelated"), null);
+  assert.equal(target.getItem("survivor-solo.pets.v1"), null);
+});
+
+test("invalid backups and storage errors leave the previous save intact", () => {
+  const storage = memoryStorage({[characters]: "[]"});
+  assert.throws(() => restoreSoloSave(storage, '{"format":"other"}'));
+  const set = storage.setItem;
+  storage.setItem = (key, value) => {
+    if (value === JSON.stringify([character])) throw Error("storage full");
+    set(key, value);
+  };
+  const next = exportSoloSave(memoryStorage({[characters]: JSON.stringify([character])}));
+  assert.throws(() => restoreSoloSave(storage, next), /storage full/);
+  assert.equal(storage.getItem(characters), "[]");
+});

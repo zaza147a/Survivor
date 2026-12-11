@@ -1,0 +1,200 @@
+const PREFIX = "survivor-solo.";
+const OPTIONS = PREFIX + "automation.v1";
+const CHARACTERS = PREFIX + "characters.v1";
+const ACCOUNT = PREFIX + "account.v1";
+const FORMAT = "survivor-solo-save";
+const MODES = ["off", "still", "smart", "circle"];
+const SAVES = /^(?:survivor-solo\.(?:characters\.v1|account\.v1|achievements\.v1|pets\.v1|cosmetics\.v1|profile\.v1|automation\.v1)|(?:survivor-solo\.run|ro-survivors\.stages-seen)\.v1\.[\w-]{1,80})$/;
+const SAVE_LIMIT = 10 * 1024 * 1024;
+const ZERO = Object.freeze({x: 0, y: 0});
+const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
+
+export function soloSettings(value = {}) {
+  return {
+    speed: [1, 2, 3].includes(value?.speed) ? value.speed : 1,
+    mode: MODES.includes(value?.mode) ? value.mode : "off",
+    autoCards: value?.autoCards === true,
+    retry: value?.retry === true,
+  };
+}
+
+export function readSoloSettings(storage) {
+  try {
+    return soloSettings(JSON.parse(storage.getItem(OPTIONS)));
+  } catch {
+    return soloSettings();
+  }
+}
+
+export function soloMovement(game, mode) {
+  if (mode === "off" || mode === "still") return ZERO;
+  const {player} = game;
+  const center = game.bounds;
+  const normalized = (x, y) => {
+    const length = Math.hypot(x, y);
+    return length > 0 ? {x: x / length, y: y / length} : ZERO;
+  };
+  const orbit = {x: Math.cos(game.time * 0.95), y: Math.sin(game.time * 0.95)};
+  let desired = orbit;
+  if (mode === "smart") {
+    const enemies = game.enemiesInRadius(player.x, player.y, 150);
+    let danger = ZERO, closest = 105;
+    for (const enemy of enemies) {
+      if (enemy.dead) continue;
+      const dx = player.x - enemy.x, dy = player.y - enemy.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance < closest) {
+        closest = distance;
+        danger = normalized(dx, dy);
+      }
+    }
+    let loot = ZERO, lootDistance = 300;
+    for (const pickup of game.pickups) {
+      if (pickup.dead) continue;
+      const distance = Math.hypot(pickup.x - player.x, pickup.y - player.y);
+      if (distance < lootDistance) {
+        lootDistance = distance;
+        loot = normalized(pickup.x - player.x, pickup.y - player.y);
+      }
+    }
+    desired = closest < 105 && danger !== ZERO ? danger : loot !== ZERO ? loot : orbit;
+  }
+  for (const turn of [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2, Math.PI]) {
+    const cos = Math.cos(turn), sin = Math.sin(turn);
+    const x = desired.x * cos - desired.y * sin, y = desired.x * sin + desired.y * cos;
+    const tx = Math.max(center.x0, Math.min(center.x1, player.x + 24 * x));
+    const ty = Math.max(center.y0, Math.min(center.y1, player.y + 24 * y));
+    const [px, py] = game.walk?.resolve(player.x, player.y, tx, ty) ?? [tx, ty];
+    if ((px - player.x) * x + (py - player.y) * y >= 12) return {x, y};
+  }
+  return ZERO;
+}
+
+function saveKeys(storage) {
+  const ownCharacters = new Set();
+  try {
+    for (const character of JSON.parse(storage.getItem(CHARACTERS) ?? "[]")) {
+      if (character?.id) ownCharacters.add(character.id);
+    }
+  } catch {}
+  return Array.from({length: storage.length}, (_, i) => storage.key(i))
+    .filter(key => key && SAVES.test(key) &&
+      (!key.startsWith("ro-survivors.") || ownCharacters.has(key.split(".").at(-1))));
+}
+
+export function exportSoloSave(storage) {
+  const data = Object.fromEntries(saveKeys(storage).map(key => [key, storage.getItem(key)]));
+  data[CHARACTERS] ??= "[]";
+  return JSON.stringify({format: FORMAT, version: 1, data}, null, 2);
+}
+
+export function parseSoloSave(text) {
+  if (typeof text !== "string" || text.length > SAVE_LIMIT) throw Error("存檔檔案過大");
+  const save = JSON.parse(text);
+  if (save?.format !== FORMAT || save.version !== 1 || !record(save.data)) {
+    throw Error("請選擇由 Survivor 單人版匯出的 JSON 存檔");
+  }
+  const values = {};
+  for (const [key, raw] of Object.entries(save.data)) {
+    if (!SAVES.test(key) || typeof raw !== "string") throw Error("存檔欄位不符");
+    values[key] = JSON.parse(raw);
+  }
+  const characters = values[CHARACTERS];
+  if (!Array.isArray(characters) || characters.length > 15) throw Error("角色欄位不符");
+  const ids = new Set(), slots = new Set();
+  for (const character of characters) {
+    if (!record(character) || typeof character.id !== "string" || !/^[\w-]{1,80}$/.test(character.id)
+        || typeof character.name !== "string" || !character.name.trim()
+        || typeof character.job !== "string" || !record(character.look)
+        || !record(character.equipped) || !Number.isInteger(character.slot)
+        || character.slot < 0 || character.slot >= 15 || slots.has(character.slot) || ids.has(character.id)) {
+      throw Error("角色資料不符，或角色欄位重複");
+    }
+    ids.add(character.id);
+    slots.add(character.slot);
+  }
+  if (Object.hasOwn(values, ACCOUNT)) {
+    const account = values[ACCOUNT];
+    if (!record(account) || !Array.isArray(account.inventory) || !record(account.cards)
+        || account.inventory.some(item => !record(item) || typeof item.uid !== "string" || !Number.isInteger(item.itemId))) {
+      throw Error("背包或卡片資料不符");
+    }
+  }
+  for (const [key, value] of Object.entries(values)) {
+    if (key.startsWith("ro-survivors.stages-seen.v1.")) {
+      if (!ids.has(key.split(".").at(-1)) || !Array.isArray(value)) throw Error("關卡紀錄的角色不符");
+    } else if (key !== CHARACTERS && !record(value)) {
+      throw Error("存檔資料不符");
+    }
+  }
+  return {data: save.data, characterCount: characters.length};
+}
+
+export function restoreSoloSave(storage, text) {
+  const {data, characterCount} = parseSoloSave(text);
+  const keys = new Set([...saveKeys(storage), ...Object.keys(data)]);
+  const before = new Map([...keys].map(key => [key, storage.getItem(key)]));
+  try {
+    for (const key of keys) storage.removeItem(key);
+    for (const [key, raw] of Object.entries(data)) storage.setItem(key, raw);
+  } catch (error) {
+    for (const key of keys) storage.removeItem(key);
+    for (const [key, raw] of before) if (raw !== null) storage.setItem(key, raw);
+    throw error;
+  }
+  return characterCount;
+}
+
+export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
+  const select = id => document.getElementById(id);
+  let preferences = readSoloSettings(storage);
+  const speed = select("solo-speed"), mode = select("solo-movement");
+  const cards = select("solo-auto-cards"), retry = select("solo-auto-retry");
+  const stop = select("solo-stop-retry"), status = select("solo-save-status");
+  function update(record) {
+    preferences = soloSettings({...preferences, ...record});
+    speed.value = String(preferences.speed);
+    mode.value = preferences.mode;
+    cards.checked = preferences.autoCards;
+    retry.checked = preferences.retry;
+    stop.checked = preferences.retry;
+    try { storage.setItem(OPTIONS, JSON.stringify(preferences)); } catch {}
+  }
+  speed.onchange = () => { update({speed: Number(speed.value)}); onSpeed(preferences.speed); };
+  mode.onchange = () => update({mode: mode.value});
+  cards.onchange = () => { update({autoCards: cards.checked}); onCards(preferences.autoCards); };
+  retry.onchange = () => { update({retry: retry.checked}); onRetry(); };
+  stop.onchange = () => { update({retry: stop.checked}); onRetry(); };
+  update({});
+  const file = select("solo-save-file");
+  select("solo-export").onclick = () => {
+    try {
+      const url = URL.createObjectURL(new Blob([exportSoloSave(storage)], {type: "application/json"}));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "survivor-save-" + new Date().toISOString().slice(0, 10) + ".json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      status.textContent = "角色存檔已匯出。";
+    } catch (error) {
+      status.textContent = "匯出失敗：" + error.message;
+    }
+  };
+  select("solo-import").onclick = () => file.click();
+  file.onchange = async () => {
+    const picked = file.files[0];
+    file.value = "";
+    if (!picked) return;
+    try {
+      if (picked.size > SAVE_LIMIT) throw Error("存檔檔案過大");
+      const text = await picked.text();
+      const {characterCount} = parseSoloSave(text);
+      if (!window.confirm("匯入 " + characterCount + " 名角色並取代此瀏覽器的 Survivor 存檔？請先匯出現有存檔以便復原。")) return;
+      restoreSoloSave(storage, text);
+      location.reload();
+    } catch (error) {
+      status.textContent = "匯入失敗：" + error.message;
+    }
+  };
+  return {get preferences() { return preferences; }, update};
+}
