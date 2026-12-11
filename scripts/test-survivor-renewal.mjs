@@ -1,0 +1,79 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {firstJobs,secondParents,initialJobProgress,skillPoints,canSwitchJob,switchJob,inheritedSkills} from "./survivor-ro-job-progress.mjs";
+import {createExpedition,stageAt,enemyMultiplier} from "./survivor-expedition.mjs";
+import {rollRenewalDrops} from "./survivor-renewal-drops.mjs";
+const load=name=>JSON.parse(readFileSync(new URL(name,import.meta.url),"utf8"));
+const spawns=load("./survivor-renewal-spawns.json"), mobs=load("./survivor-renewal-monsters.json"), items=load("./survivor-renewal-drop-items.json");
+test("all nine initial jobs have ten unspent skill points",()=>{
+ assert.equal(firstJobs.length,9);
+ for(const job of firstJobs){assert.ok(canSwitchJob(job));assert.equal(initialJobProgress(job).level,11);assert.equal(skillPoints(initialJobProgress(job)),10);}
+});
+test("all second jobs require their own first job at level 50",()=>{
+ assert.equal(Object.keys(secondParents).length,15);
+ for(const [job,parent] of Object.entries(secondParents)){
+  assert.equal(canSwitchJob(job,{[parent]:{level:49}}),false);
+  assert.equal(canSwitchJob(job,{[parent]:{level:50}}),true);
+  assert.equal(canSwitchJob(job,{[firstJobs.find(x=>x!==parent)]:{level:50}}),false);
+  assert.equal(initialJobProgress(job).level,1);
+ }
+});
+test("job switch preserves Base and independently restores skills stats equipment and experience",()=>{
+ const c={job:"swordsman",level:60,exp:123,jobLevel:50,jobExp:0,roSkills:{bash:10},stats:{str:30},equipped:{weapon:"sword"}};
+ const knight=switchJob(c,"knight");
+ assert.equal(knight.level,60);assert.equal(knight.exp,123);assert.equal(knight.jobLevel,1);
+ assert.deepEqual(inheritedSkills(knight),{bash:10});
+ assert.equal(switchJob(knight,"wizard"),null);
+ const trained={...knight,jobLevel:23,jobExp:17,roSkills:{pierce:5},stats:{str:40},equipped:{weapon:"spear"}};
+ const mage=switchJob(trained,"mage");assert.equal(mage.jobLevel,11);assert.deepEqual(inheritedSkills(mage),{});
+ const back=switchJob(mage,"knight");assert.equal(back.jobLevel,23);assert.equal(back.jobExp,17);assert.deepEqual(back.roSkills,{pierce:5});assert.deepEqual(back.stats,{str:40});assert.deepEqual(back.equipped,{weapon:"spear"});
+});
+const region={stages:[1,2,3,4].map(i=>({monsters:[i]})),mvps:[1086,1115]};
+for(let n=1;n<=4;n++)test("expedition stage count "+n+" preserves 600 seconds",()=>{
+ const plan=createExpedition(region,n,0,1115);assert.equal(plan.duration,600);
+ assert.equal(plan.stages.length,n);assert.equal(plan.stages.at(-1).to,600);
+ assert.equal(plan.final.id,1115);assert.equal(plan.final.at,600);
+ for(const stage of plan.stages){assert.equal(stage.to-stage.from,600/n);assert.equal(stageAt(plan,stage.from),stage);}
+ assert.equal(stageAt(plan,600),null);
+});
+test("invalid stages difficulty and foreign MVP rejected",()=>{
+ for(const n of [0,5,1.5])assert.throws(()=>createExpedition(region,n));
+ assert.throws(()=>createExpedition(region,1,501));assert.throws(()=>createExpedition(region,1,0,999));
+});
+test("MVP excludes time growth; region without MVP uses eligible elite",()=>{
+ assert.equal(enemyMultiplier("mvp",500,5),6);
+ assert.equal(enemyMultiplier("normal",500,5),30);
+ const plan=createExpedition({...region,mvps:[]},2,0,null,()=>0.99);
+ assert.equal(plan.final.kind,"elite");assert.equal(plan.final.id,2);
+});
+test("all imported spawn and drop references resolve against pinned data",()=>{
+ assert.equal(spawns.sourceCommit,mobs.sourceCommit);assert.equal(mobs.sourceCommit,items.sourceCommit);
+ const rows=Object.values(spawns.regions).flatMap(r=>Object.values(r.maps).flat());
+ assert.equal(rows.length,298);assert.equal(new Set(rows.map(x=>x.id)).size,122);
+ for(const row of rows)assert.ok(mobs.monsters[row.id],String(row.id));
+ let drops=0;
+ for(const m of Object.values(mobs.monsters))for(const d of [...m.Drops,...m.MvpDrops]){
+  assert.ok(items.items[d.Item],d.Item);assert.ok(Number.isFinite(d.Rate));drops++;
+ }
+ assert.equal(drops,974);assert.equal(Object.keys(items.items).length,513);
+ assert.equal(Object.values(mobs.monsters).filter(m=>m.Modes.Mvp===true).length,7);
+});
+test("junk converts to Zeny and original gear remains physical",()=>{
+ const drops=rollRenewalDrops(mobs.monsters[1002],items.items,{rng:()=>0});
+ assert.ok(drops.zeny>0);assert.ok(drops.equipment.includes(1202));assert.ok(drops.cards.includes(4001));
+});
+test("ordinary and MVP card boundaries and duplicate suppression",()=>{
+ const catalog={c:{Id:1,category:"card"}};
+ const monster={Drops:[{Item:"c",Rate:1},{Item:"c",Rate:1}]};
+ assert.deepEqual(rollRenewalDrops(monster,catalog,{rng:()=>0.0019}).cards,[1]);
+ assert.deepEqual(rollRenewalDrops(monster,catalog,{rng:()=>0.002}).cards,[]);
+ monster.Modes={Mvp:true};
+ assert.deepEqual(rollRenewalDrops(monster,catalog,{rng:()=>0.00049}).cards,[1]);
+ assert.deepEqual(rollRenewalDrops(monster,catalog,{rng:()=>0.0005}).cards,[]);
+});
+test("missing NPC sale price is reported rather than fabricated",()=>{
+ const item={Id:1,AegisName:"missing",category:"zeny",npcSell:null};
+ const out=rollRenewalDrops({Drops:[{Item:"missing",Rate:10000}]},{missing:item},{rng:()=>0});
+ assert.equal(out.zeny,0);assert.deepEqual(out.unresolved,["missing"]);
+});
