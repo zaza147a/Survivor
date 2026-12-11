@@ -202,7 +202,24 @@
     "ro_bs_weaponresearch": {"name": "武器研究", "rank": 10},
     "ro_bs_repairweapon": {"name": "武器修理", "rank": 1},
     "ro_bs_skintemper": {"name": "強化火屬性", "rank": 5},
-    "ro_bs_hammerfall": {"name": "大地之擊", "rank": 5},
+    "ro_bs_hammerfall": {
+      "key": "BS_HAMMERFALL",
+      "name": "大地之擊",
+      "rank": 5,
+      "kind": "review",
+      "target": "Ground",
+      "area": 2,
+      "range": 1,
+      "duration2": 4500,
+      "stunChance": [
+        30,
+        40,
+        50,
+        60,
+        70
+      ],
+      "effectDelay": 1000
+    },
     "ro_bs_adrenaline": {"name": "速度激發", "rank": 5},
     "ro_bs_overthrust": {"name": "凶砍", "rank": 5},
     "ro_bs_maximize": {"name": "武器值最大化", "rank": 5},
