@@ -23,7 +23,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -585,4 +585,20 @@ test('Automatic support equips original ranks independently of attack slots and 
  assert.equal(abilities.survivorBaseSkillRank(game,game.weapons.find(w=>w.id==='heal')),7);
  assert.equal(game.slots.length,1);
  assert.equal(game.slots[0],'bash');
+});
+
+test('Explicit empty support selection does not re-enable legacy starts or restored weapons',()=>{
+ const game={loadout:{survivorSupportRanks:{},starts:[{skill:'heal',level:5}]},weapons:[{id:'heal'},{id:'bash'}],slots:['bash','heal'],addWeapon(){assert.fail('disabled support must not be equipped');}};
+ abilities.survivorEquipLoadoutSupports(game);
+ assert.equal(game.weapons.length,1);
+ assert.equal(game.weapons[0].id,'bash');
+ assert.equal(game.slots.length,1);
+});
+test('Support preferences are applied by character and job, with unknown skills ignored',()=>{
+ scope.survivorUi={preferences:{supportDisabled:{'hero-acolyte':['heal']},supportPriorities:{'hero-acolyte':['provoke','unknown','decrease_agi']}}};
+ try{
+   const ranks={heal:5,decrease_agi:2,provoke:3};
+   assert.deepEqual(Object.entries(abilities.survivorSupportSelection({id:'hero',job:'acolyte'},ranks)),[['provoke',3],['decrease_agi',2]]);
+   assert.deepEqual(Object.entries(abilities.survivorSupportSelection({id:'other',job:'acolyte'},ranks)),Object.entries(ranks));
+ }finally{delete scope.survivorUi;}
 });
