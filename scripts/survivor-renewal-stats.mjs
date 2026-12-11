@@ -27,3 +27,14 @@ export function renewalMonsterStats(m){
     hardDef:m.Defense,hardMdef:m.MagicDefense,
     race:m.Race,element:m.Element,elementLevel:m.ElementLevel,size:m.Size};
 }
+
+// Calculate from immutable original monster data on demand. Expired effects
+// cannot leak into a later battle or change the shared catalog.
+export function renewalEffectiveMonsterStats(monster, time, quagmire=null){
+  const active=quagmire&&Number.isFinite(time)&&quagmire.until>time;
+  const rank=active?Math.max(0,Math.min(5,Math.trunc(quagmire.rank)||0)):0;
+  const agi=Math.max(0,monster.Agi-10*rank);
+  const dex=Math.max(0,monster.Dex-10*rank);
+  const effective={...monster,Agi:agi,Dex:dex};
+  return {...renewalMonsterStats(effective),agi,dex,quagmireRank:rank};
+}
