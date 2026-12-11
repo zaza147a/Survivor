@@ -97,3 +97,42 @@ export function renewalResearchHitChance(attackerHit,defenderFlee,researchRank=0
   const rank=Math.max(0,Math.min(10,i(researchRank)));
   return Math.max(min,Math.min(max,hit+i(hit*rank*2/100)))/100;
 }
+
+// Fixed Renewal db/size_fix.yml + db/re/size_fix.yml override (small/medium/large).
+const renewalSizeFix=Object.freeze({
+  Fist:[100,100,100],Dagger:[100,75,50],"1hSword":[75,100,75],"2hSword":[75,75,100],
+  "1hSpear":[75,75,100],"2hSpear":[75,75,100],"1hAxe":[50,75,100],"2hAxe":[50,75,100],
+  Mace:[75,100,100],"2hMace":[100,100,100],Staff:[100,100,100],"2hStaff":[100,100,100],
+  Bow:[100,100,75],Musical:[75,100,75],Whip:[75,100,75],Book:[100,100,50],
+  Katar:[75,100,75],Knuckle:[100,100,75],Revolver:[100,100,100],Rifle:[100,100,100],
+  Gatling:[100,100,100],Shotgun:[100,100,100],Grenade:[100,100,100],Huuma:[100,100,100]
+});
+export function renewalWeaponSizeRate(type,size){
+  const index=typeof size==="string"?["Small","Medium","Large"].indexOf(size):-1;
+  if(index<0||!Object.hasOwn(renewalSizeFix,type))return null;
+  return renewalSizeFix[type][index];
+}
+// Only exact original IDs may supply weapon data. Starter exceptions preserve
+// the original combat fields but permit Base Lv1, per Survivor rules.
+const renewalStarterWeapons=[
+  [1101,"Sword","1hSword",25,0,3,1,2],
+  [1201,"Knife","Dagger",17,0,3,1,1],
+  [1301,"Axe","1hAxe",38,0,3,1,3],
+  [1501,"Club","Mace",23,0,3,1,2],
+  [1601,"Rod","Staff",15,30,3,1,1],
+  [1701,"Bow","Bow",15,0,3,5,4],
+  [13101,"Six_Shooter_","Revolver",30,0,2,7,10]
+];
+export function renewalWeaponCatalog(items){
+  const records=new Map();
+  for(const item of Object.values(items??{})){
+    if(item.Type!=="Weapon"||!Number.isInteger(item.Id)||!Number.isFinite(item.Attack)||!Number.isInteger(item.WeaponLevel)||!Object.hasOwn(renewalSizeFix,item.SubType))continue;
+    if(records.has(item.Id))throw Error("Duplicate Renewal weapon ID: "+item.Id);
+    records.set(item.Id,{...item});
+  }
+  for(const [Id,AegisName,SubType,Attack,MagicAttack,Slots,Range,EquipLevelMin] of renewalStarterWeapons){
+    const original=records.get(Id)??{Id,AegisName,Type:"Weapon",SubType,Attack,MagicAttack,Slots,Range,WeaponLevel:1,EquipLevelMin};
+    records.set(Id,{...original,originalEquipLevelMin:original.EquipLevelMin??EquipLevelMin,EquipLevelMin:1,starter:true});
+  }
+  return records;
+}
