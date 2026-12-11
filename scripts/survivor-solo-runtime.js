@@ -39,6 +39,9 @@ function survivorMount() {
 }
 
 function survivorApplyBattleOptions(game) {
+  survivorCloseMonsterInfo();
+  const estimation=document.getElementById('solo-estimation');
+  if(estimation){estimation.hidden=!game.loadout?.survivorEstimation;estimation.onclick=()=>{if(W===game&&!survivorManualEstimation(game))estimation.title='附近沒有可查詢的怪物';};}
   const normal = survivorNormalRun(game);
   document.getElementById("solo-battle-options").hidden = !normal;
   if (!normal) return;
@@ -355,6 +358,8 @@ function survivorAdvance(game, elapsed) {
 }
 
 function survivorSettle(game, characterId, abandoned) {
+  survivorCloseMonsterInfo();
+  const estimation=document.getElementById('solo-estimation');if(estimation){estimation.hidden=true;estimation.onclick=null;}
   document.getElementById("solo-battle-options").hidden = true;
   const canRetry = !abandoned && survivorNormalRun(game) && characterId !== "dev";
   document.getElementById("solo-retry-option").hidden = !canRetry;
