@@ -194,7 +194,9 @@ async function survivorStartPreview(form, skills, reopen) {
       },
     };
     // str() starts loading but returns data synchronously; await its actual texture promise.
-    const impactStrs = [...new Set(skills.map(id => survivorRenewalImpactFx[id]).filter(fx => fx && re.strs.has(fx)))];
+    const impactStrs = [...new Set([...skills.map(id => survivorRenewalImpactFx[id]),
+      ...(skills.includes("fire_wall") ? ["str_firewall1", "str_firewall2", "str_firehit"] : []),
+      ...(skills.includes("thunderstorm") ? ["str_thunderstorm"] : [])].filter(fx => fx && re.strs.has(fx)))];
     const [sheets] = await Promise.all([
       Ta(Cn(c), c.look, gear), re.loadMap("endless"),
       re.loadSheets([...new Set([...eW(coffeeTrainingScript()), "fx_angelwing", "fx_angelfeather",
