@@ -28,7 +28,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -787,4 +787,25 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
  game.walk={};
  assert.equal(neighbor.update(16),true);
  assert.equal(effects.at(-1).update(16),true);
+});
+
+ test('Hammer Fall applies delayed non-damaging stun to unique original area targets',()=>{
+ const target={x:0,y:0},corner={x:80,y:80},outside={x:81,y:0},dead={x:0,y:0,dead:true},dying={x:0,y:5};
+ const queue=[],status=[];
+ const game={time:0,enemiesInRadius:()=>[target,target,corner,outside,dead,dying],schedule:(delay,fn)=>queue.push({delay,fn}),applyStatus:(enemy,hit)=>status.push({enemy,hit}),damageEnemy:()=>{throw Error('Hammer Fall must not damage');}};
+ for(const rank of [1,5]){
+   dying.dead=false;
+   assert.equal(abilities.survivorHammerFallCast(game,{id:'ro_bs_hammerfall'},renewal.ro_bs_hammerfall,target,rank),true);
+   assert.equal(queue.length,1);
+   assert.equal(queue[0].delay,1);
+   assert.equal(status.length,0);
+   dying.dead=true;queue.shift().fn();
+   assert.equal(status.length,2);
+   assert.equal(status[0].enemy,target);assert.equal(status[1].enemy,corner);
+   assert.equal(status[0].hit.stun,4.5);
+   assert.equal(status[0].hit.stunChance,rank===1?.3:.7);
+   status.length=0;
+ }
+ assert.equal(abilities.survivorRenewalAllowed('ro_bs_hammerfall'),false);
+ assert.equal(abilities.survivorAttackCard('ro_bs_hammerfall'),false);
 });
