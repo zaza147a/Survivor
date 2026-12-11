@@ -37,7 +37,7 @@ def prepare_client(client):
         ('Gt=ZK(),ec||$d().then(_V);', 'Gt=ZK();'),
         ('bV(),ec||G4(),', 'Eo({lang:"zh-TW"}),bV(),survivorMount(),'),
         ('function coffeeEligible(g){return eligibleSkillIds(g,we,VE(g.classDef.id,g.loadout.learned))}',
-         'function coffeeEligible(g){return survivorEligibleSkills(g)}'),
+         'function coffeeEligible(g){return survivorEligibleSkills(g).filter(survivorAttackCard)}'),
         ('ve("loading");const r=z1.create(Es);', 've("loading");survivorMountSkillPreview();const r=z1.create(Es);'),
         ('function coffeeJobGate(job){', 'function coffeeJobGate(job){if(survivorStarterJob(job.id))return;'),
         ('function dC(a){return Pt().unlocks.includes(a)}',
@@ -63,8 +63,10 @@ def prepare_client(client):
          'a.hidden=solo;As("solo-options-pane").hidden=!solo;As("opt-defaults").hidden=solo;'
          'if(solo){survivorRenderSkillOptions();return}if(ki==="sound")'),
         ('{id:"lang",label:"Idioma"},', ''),
+        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorPassiveRanks:survivorConfiguredPassives(a,c,u),missingWeapon:bb(a)'),
         ('for(const O of n.starts){if(we[O.skill]?.coffeeKind==="deity")continue;',
-         'for(const O of n.starts){if(!survivorRenewalAllowed(O.skill)||we[O.skill]?.coffeeKind==="deity")continue;'),
+         'for(const O of n.starts){if(!survivorRenewalAllowed(O.skill)||we[O.skill]?.coffeeKind==="deity")continue;if(we[O.skill]?.kind==="passive"){survivorEquipPassive(this,O.skill,O.level);continue;}'),
+        ('for(const O of ns.start)O(this);xy(this);', 'survivorEquipLoadoutPassives(this);this.recomputeStats();this.hp=this.stats.maxHp;for(const O of ns.start)O(this);xy(this);'),
         ('grantSkills(e){for(const t of e){const s=we[t];',
          'grantSkills(e){for(const t of e){if(!survivorRenewalAllowed(t))continue;const s=we[t];'),
         ('const r=we[i.id];if(!(r!=null&&r.create))continue;',
@@ -73,6 +75,7 @@ def prepare_client(client):
          'this.slots=e.slots.filter(i=>we[i]&&survivorRenewalAllowed(i)),'
          'this.passives=new Map((e.passives??[]).filter(([id])=>survivorRenewalAllowed(id))),'
          'this.passiveRank=new Map((e.passiveRank??[]).filter(([id])=>survivorRenewalAllowed(id)))'),
+        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'survivorEquipLoadoutPassives(this);this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
         ('const n=e.hand;n&&"chest"in n&&n.chest.length?',
          'const restoredHand=e.hand,n=restoredHand?.level?{level:restoredHand.level.filter(card=>survivorAttackCard(card.id))}:restoredHand;'
          'n&&"chest"in n&&n.chest.length?'),
@@ -102,6 +105,7 @@ def prepare_client(client):
          '!this.skillLevel(s)&&!this.banished.has(s)&&!survivorBanned(this,s)&&e.push'),
         ('return this.basicAttack&&Tj(this.basicAttack)&&e.push(this.basicAttack),coffeeDeities(this,e)',
          'return this.basicAttack&&Tj(this.basicAttack)&&e.push(this.basicAttack),coffeeDeities(this,e).filter(id=>!survivorBanned(this,id))'),
+        ('s.length||s.push(X8),s.sort((i,r)=>Number(r.isNew)-Number(i.isNew))', 's.sort((i,r)=>Number(r.isNew)-Number(i.isNew))'),
         ('choose(e){if(this.hand=null,e.id==="potion")',
          'choose(e){this.hand=null;if(e&&survivorAttackCard(e.id)){if(e.id==="potion")'),
         ('coffeePassiveLearn(this,e.id);this.pendingLevelUps--',
