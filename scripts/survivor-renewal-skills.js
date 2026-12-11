@@ -305,6 +305,10 @@ const survivorRenewalImpactFx = Object.freeze({
   cart_revolution: "str_cartrevolution", mammonite: "str_maemor",
   ro_mg_fireball: "str_firehit", frost_diver: "str_freeze", lightning: "str_lightning",
 });
+// Use the engine's existing projected arrow renderer, with a flight interval
+// matching the native renderer's 2600 world units/second. Damage scheduling
+// remains independent of the optional visual quality setting.
+const survivorArrowIds = new Set(["double_strafe", "arrow_repel", "phantasmic_arrow", "ro_dc_throwarrow"]);
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -361,9 +365,23 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     }
   };
   const interval = Math.max(.06, (Math.abs(skill.interval ?? 0) || (field ? 360 : 100)) / 1000);
+  const arrow = target && survivorArrowIds.has(weapon.id);
+  const dx = x - game.player.x, dy = y - game.player.y;
+  const distance = Math.hypot(dx, dy);
+  const flight = arrow ? distance / 2600 : 0;
+  if (arrow && distance > 0 && re.sheets.has("fx_arrow")) {
+    for (let i = 0; i < maxRepeats; i++)
+      fv(game, game.player.x, game.player.y, Math.atan2(dy, dx), distance, "arrow", i * interval * 1000);
+  }
+  if (weapon.id === "arrow_shower" && re.sheets.has("fx_arrow")) {
+    const cells = targets().filter(enemy => !enemy.dead && !enemy.removed).slice(0, 12);
+    tA(game, cells.map(enemy => ({x: enemy.x, y: enemy.y})));
+  }
+  const delay = weapon.id === "arrow_shower" ? .15 : flight;
   for (let i = 0; i < maxRepeats; i++) {
-    if (i === 0) strike(i);
-    else game.schedule(i * interval, () => strike(i));
+    const at = delay + i * interval;
+    if (at <= 0) strike(i);
+    else game.schedule(at, () => strike(i));
   }
   if (skill.behavior === "magnum") {
     game.survivorFireEnd = game.time + survivorRenewalValue(skill.duration2, rank, 10000) / 1000;
