@@ -602,3 +602,19 @@ test('Support preferences are applied by character and job, with unknown skills 
    assert.deepEqual(Object.entries(abilities.survivorSupportSelection({id:'other',job:'acolyte'},ranks)),Object.entries(ranks));
  }finally{delete scope.survivorUi;}
 });
+
+test('Sight reveals explicit concealment but preserves scripted boss hidden state',()=>{
+ const enemy={x:20,y:0,survivorConcealedUntil:20,survivorConcealOwnsHidden:true,hiddenUntil:20};
+ const boss={x:30,y:0,hiddenUntil:20,def:{boss:true}};
+ const outside={x:113,y:0,survivorConcealedUntil:20,hiddenUntil:20,survivorConcealOwnsHidden:true};
+ const jobs=[];
+ const game={time:1,player:{x:0,y:0},enemiesInRadius:()=>[enemy,boss,outside],schedule:(delay,fn)=>jobs.push(fn)};
+ assert.equal(abilities.survivorSightCast(game,renewal.sight),true);
+ assert.equal(enemy.hiddenUntil,0);
+ assert.equal(boss.hiddenUntil,20);
+ assert.equal(outside.hiddenUntil,20);
+ enemy.survivorConcealedUntil=20;enemy.hiddenUntil=20;enemy.survivorConcealOwnsHidden=true;
+ game.survivorSightUntil=0;
+ jobs.shift()();
+ assert.equal(enemy.hiddenUntil,20);
+});
