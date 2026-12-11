@@ -767,8 +767,8 @@ function survivorWaterBallCast(game, weapon, skill, target, rank) {
 // Estimation reveals information only. Require a verified RO monster mapping,
 // rather than silently treating a native string ID as an original monster ID.
 function survivorEstimationCast(game, weapon, skill, target) {
-  if(!target||target.dead||target.removed||typeof game.survivorMonsterInfo!=="function")return false;
-  const source=game.survivorMonsterInfo(target);
+  if(!target||target.dead||target.removed)return false;
+  const source=typeof game.survivorMonsterInfo==="function"?game.survivorMonsterInfo(target):survivorOriginalMonster(target);
   if(!source||!Number.isInteger(source.Id))return false;
   const fields=["Level","Size","Defense","MagicDefense","Race","Element","ElementLevel"];
   if(fields.some(k=>source[k]==null))return false;
@@ -779,12 +779,11 @@ function survivorEstimationCast(game, weapon, skill, target) {
     baseDef:source.Defense,baseMdef:source.MagicDefense,attributeRates:{}};
   // Original estimation displays these nine elemental multipliers (not Neutral).
   for(const element of ["Water","Earth","Fire","Wind","Poison","Holy","Dark","Ghost","Undead"]){
-    const rate=game.survivorAttributeRate?.(element,source.Element,source.ElementLevel);
+    const rate=typeof game.survivorAttributeRate==="function"?game.survivorAttributeRate(element,source.Element,source.ElementLevel):renewalAttributeRate(survivorAttributeTable,element,source.Element,source.ElementLevel);
     if(Number.isFinite(rate))info.attributeRates[element]=Math.max(0,rate);
   }
-  if(typeof game.survivorShowMonsterInfo!=="function")return false;
-  game.survivorShowMonsterInfo(info);
-  return true;
+  if(typeof game.survivorShowMonsterInfo==="function"){game.survivorShowMonsterInfo(info);return true;}
+  return typeof survivorShowMonsterInfo==="function"&&survivorShowMonsterInfo(game,info);
 }
 
 function survivorRenewalAttack(game, weapon, skill, aim) {
