@@ -120,3 +120,5 @@
 - 90e0f69 / 46912bb：暴風雪正式 registry 建立路徑改走 Renewal weapon/fire，不再用舊 Cn 的傷害與冷卻；每450ms地面脈衝呼叫既有冰凍術冰柱素材（暫代暴風雪專屬動畫），繁中說明顯示等級倍率和冰凍率。新增 registry.create→fire 測試，Lv10 固定+變動詠唱7.8秒、冷卻6秒、10次570%及10次冰柱。CI查詢時55cb28a pending（48825166713）、77acf88 in_progress（48825124113）；本輪未確認測試結果及瀏覽器，PathCheck/NoOverlap與抗性仍待完成。隕石/火柱未變更，未改其他分支。
 
 - 4115b14 / 6d4e2a9：隕石術正式 registry 改走 Renewal runtime；依 Duration1/1000 得2～7顆，每顆2～7段、每段125% MATK，隨機落點中心±3格、每顆暫以7×7方形判定，1秒間隔。每顆每敵一次聚合傷害/暈眩判定（3×Lv%、4.5秒），視覺分段沿用怒雷強擊方法，輪替既有str_meteor1～4及str_firehit。新增落點邊界、顆數、傷害及registry測試。動畫起始與命中目前同時，尚待確認素材落地幀及PathCheck、異常抗性、實戰效能；CI未確認。未改其他分支、火柱及職業平衡。
+
+- 6aab569 / e7c656d：火柱攻擊正式 registry 改走 Renewal runtime，地面單元30秒失效、最多5個、近似禁止同格重疊；每100ms掃描接近敵人（倖存者適配，非原版Unit Interval），首次觸發消耗，依Lv1～10總倍率60～240%及3～12段顯示、觸發3×3及傷害3×3/5×5近似，使用fx_firepillar與str_firehit。ignoreDefense僅傳入傷害旗標，現有damageEnemy未實作原版MDEF/無視防禦，移動延遲、待機火柱動畫、NoFootSet、藍色魔力礦石消耗尚未接入，不宣稱完整原版。新增正式技能、觸發、上限、去重、到期測試。已確認前版01c35c7 CI 48825680185 success；本輪尚未確認CI/瀏覽器，未改其他分支。
