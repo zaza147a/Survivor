@@ -117,6 +117,7 @@ function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
   if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。";
+  if (id === "fire_pillar") return "設置火柱，敵人接近時引爆，總倍率 "+survivorRenewalValue(skill.ratio,rank)+"％，顯示 "+survivorRenewalValue(skill.hits,rank)+" 段，最多同時設置5個。";
   if (id === "meteor_storm") return "指定地面隨機落下 "+Math.floor(survivorRenewalValue(skill.duration,rank)/skill.interval)+" 顆隕石，每顆 "+survivorRenewalValue(skill.hits,rank)+" 段，每段125％火屬性魔法傷害。";
   if (id === "storm_gust") return "指定地面持續4.5秒，每450毫秒造成 " + survivorRenewalValue(skill.ratio,rank) + "％ 水屬性魔法傷害，擊退2格，基礎冰凍機率 " + survivorRenewalValue(skill.freezeChance,rank) + "％。";
   if (skill.kind !== "attack") return survivorRenewalDescriptions[skill.kind] ?? survivorNativeDescriptions[id] ?? "依原版技能的專屬規則執行。";
@@ -463,11 +464,49 @@ function survivorMeteorStormAttack(game, weapon, skill, target, rank, rng = Math
   return true;
 }
 
+// Fire Pillar waits on a ground cell, then consumes itself on the first trigger.
+function survivorFirePillarAttack(game, weapon, skill, target, rank) {
+  if (!target) return false;
+  const {x,y}=target;
+  const now=game.time;
+  game.survivorFirePillars ??= [];
+  game.survivorFirePillars=game.survivorFirePillars.filter(p=>!p.spent&&p.end>now);
+  if(game.survivorFirePillars.length>=skill.activeInstance ||
+     game.survivorFirePillars.some(p=>Math.abs(p.x-x)<32&&Math.abs(p.y-y)<32)) return false;
+  const pillar={x,y,end:now+skill.duration/1000,spent:false};
+  game.survivorFirePillars.push(pillar);
+  const mod=weapon.mod(game);
+  const damage=Math.round(Math.max(1,game.stats.matk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
+  const hits=survivorRenewalValue(skill.hits,rank);
+  const triggerHalf=(skill.unitRange+.5)*32;
+  const hitHalf=(survivorRenewalValue(skill.area,rank)+.5)*32;
+  function nearby(half){
+    return [...new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))].filter(e=>!e.dead&&!e.removed&&Math.abs(e.x-x)<=half&&Math.abs(e.y-y)<=half);
+  }
+  function pulse(){
+    if(pillar.spent)return;
+    if(game.time>=pillar.end){pillar.spent=true;return;}
+    if(!nearby(triggerHalf).length){game.schedule(.1,pulse);return;}
+    pillar.spent=true;
+    if(game.fxRoom?.()) coffeePlayImpact(game,pillar,"fx_firepillar");
+    for(const enemy of nearby(hitHalf)){
+      survivorDisplaySplitHit(game,hits,()=>game.damageEnemy(enemy,damage,{
+        ...mod.hit,src:weapon.id,element:"fire",part:"技能",fromX:x,fromY:y,
+        ignoreDefense:skill.ignoreDefense,
+      }));
+      coffeePlayImpact(game,enemy,"str_firehit");
+    }
+  }
+  game.schedule(.1,pulse);
+  return true;
+}
+
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
   const centered = skill.target === "Self";
   if (!target && !centered) return false;
+  if (weapon.id === "fire_pillar") return survivorFirePillarAttack(game, weapon, skill, target, rank);
   if (weapon.id === "meteor_storm") return survivorMeteorStormAttack(game, weapon, skill, target, rank);
   if (weapon.id === "storm_gust") return survivorStormGustAttack(game, weapon, skill, target, rank);
   if (weapon.id === "lord_of_vermilion") return survivorVermilionAttack(game, weapon, skill, target, rank);
@@ -591,7 +630,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
 }
 
 function survivorRenewalWeapon(id, skill, create) {
-  const attack = skill.kind === "attack" || id === "storm_gust" || id === "meteor_storm";
+  const attack = skill.kind === "attack" || id === "storm_gust" || id === "meteor_storm" || id === "fire_pillar";
   const weapon = create?.() ?? (attack ? we.bash : we.concentration).create();
   weapon.id = id;
   weapon.coffeeMaxLevel = skill.rank;
@@ -636,7 +675,7 @@ function survivorApplyRenewalDefinitions(registry) {
   for (const [id, skill] of Object.entries(survivorRenewal)) {
     const def = registry[id];
     if (!def) continue;
-    if (skill.kind === "native" && id !== "storm_gust" && id !== "meteor_storm") {
+    if (skill.kind === "native" && id !== "storm_gust" && id !== "meteor_storm" && id !== "fire_pillar") {
       registry[id] = {...def, name: skill.name, desc: level => survivorRenewalDescription(id, level)};
       continue;
     }
