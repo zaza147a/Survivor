@@ -168,3 +168,5 @@
 - 84a7729 / f388eee：自動冰牆選點標記，詠唱後重新檢查至少3個可用格，拒絕碎片施放且不修改導航，保留手動格子重建測試。確認37dab37 CI 48840061024 success；894dd99 CI 48841178746查詢時in_progress。本輪新測試尚未確認CI。冰牆仍review，未找到可確認專屬動畫或正式受擊介面，未修改其他分支或職業平衡。
 
 - 0e4e53c / f84a58d：固定rAthena battle.cpp battle_check_target BL_SKILL/WZ_ICEWALL 核對非PvP/GVG受擊限制；新增明確技能物件受擊資格及物件身分檢查，排除限制技能、未具TargetTrap的BCT_ALL及過期物件，附回歸測試。僅為受擊介面，尚未接入實際攻擊者、原版完整目標關係、技能metadata及引擎事件；不將怪物碰撞當作傷害。冰牆仍review，專屬動畫未確認。4592c70 CI 48841553975查詢時pending，本輪CI未確認；未改其他分支或職業平衡。
+
+- 6b1523e / d4f0ee3：新增可選持續冰牆視覺factory介面，每格獨立播放，update依walk及cell身分結束，破壞、重建、換圖測試已提交。未提供實際renderer factory，未找到可靠專屬動畫，不拿冰凍或冰雷假冒；仍review。269be5a CI 48841802810查詢時pending，4592c70 cancelled；本輪CI未確認。未修改其他分支或職業平衡。
