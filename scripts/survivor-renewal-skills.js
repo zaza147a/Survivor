@@ -167,7 +167,7 @@ function survivorRenewalPassive(stats, rank, skill) {
 }
 
 function survivorRenewalSupport(game, weapon, skill, aim) {
-  const rank = weapon.rank;
+  const rank = survivorBaseSkillRank(game, weapon);
   const mode = skill.kind;
   const seconds = survivorRenewalValue(skill.duration, rank, 8000) / 1000 || 8;
   const target = aim?.e;
@@ -250,7 +250,7 @@ function survivorRenewalTargets(game, weapon, skill) {
 function survivorRenewalFirewall(game, weapon, skill, target) {
   const dx = target.x - game.player.x, dy = target.y - game.player.y;
   const length = Math.hypot(dx, dy) || 1;
-  const rank = weapon.rank;
+  const rank = survivorBaseSkillRank(game, weapon);
   const end = game.time + survivorRenewalValue(skill.duration, rank, 5000) / 1000;
   game.survivorFirewalls ??= [];
   game.survivorFirewalls = game.survivorFirewalls.filter(wall => wall.end > game.time);
@@ -298,7 +298,7 @@ function survivorSpearTargets(game, target) {
 }
 
 function survivorRenewalAttack(game, weapon, skill, aim) {
-  const rank = weapon.rank;
+  const rank = survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
   const centered = skill.target === "Self";
   if (!target && !centered) return false;
@@ -369,7 +369,8 @@ function survivorRenewalWeapon(id, skill, create) {
   weapon.id = id;
   weapon.coffeeMaxLevel = skill.rank;
   weapon.castByLevel = level => {
-    const total = survivorRenewalValue(skill.cast, level) + Math.max(0, survivorRenewalValue(skill.fixed, level));
+    const rank = weapon.survivorBaseRank ?? level;
+    const total = survivorRenewalValue(skill.cast, rank) + Math.max(0, survivorRenewalValue(skill.fixed, rank));
     return total / 1000;
   };
   weapon.castOffset = 0;
@@ -377,11 +378,11 @@ function survivorRenewalWeapon(id, skill, create) {
     ? survivorRenewalAttack(game, weapon, skill, aim)
     : survivorRenewalSupport(game, weapon, skill, aim);
   weapon.finalCooldown = function (game) {
-    const base = Math.max(survivorRenewalValue(skill.cd, this.rank), survivorRenewalValue(skill.delay, this.rank), 450) / 1000;
+    const base = Math.max(survivorRenewalValue(skill.cd, survivorBaseSkillRank(game, this)), survivorRenewalValue(skill.delay, survivorBaseSkillRank(game, this)), 450) / 1000;
     return Math.max(.25, base / (1 + (game.stats.haste ?? 0) + (this.mod(game).cd ?? 0)));
   };
   weapon.reach = game => {
-    const range = survivorRenewalValue(skill.range, weapon.rank);
+    const range = survivorRenewalValue(skill.range, survivorBaseSkillRank(game, weapon));
     return Math.max(70, range > 0 ? range * 32 : (game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
@@ -463,4 +464,23 @@ function survivorEquipLoadoutPassives(game) {
     if (we[row.skill]?.kind === "passive") ranks[row.skill] = Math.max(ranks[row.skill] ?? 0, row.level ?? 1);
   }
   for (const [id, rank] of Object.entries(ranks)) survivorEquipPassive(game, id, rank);
+}
+
+// Original RO skill level belongs to the character; run rank is a separate upgrade counter.
+function survivorConfiguredAttackRanks(character, weaponType, shield) {
+  const ranks = {};
+  for (const [nodeId, points] of Object.entries(character.talents ?? {})) {
+    const node = It[nodeId];
+    if (!node || !ao(character.job).includes(node.job) || !(points > 0)) continue;
+    const id = node.learn ?? node.start?.skill;
+    if (!survivorAttackCard(id)) continue;
+    if (we[id]?.weapons && !we[id].weapons.includes(weaponType ?? "")) continue;
+    if (we[id]?.needsShield && !shield) continue;
+    ranks[id] = Math.max(ranks[id] ?? 0, Math.min(survivorRenewal[id].rank, Math.floor(node.start?.level ?? points)));
+  }
+  return ranks;
+}
+function survivorBaseSkillRank(game, weapon) {
+  const max = survivorRenewal[weapon.id]?.rank ?? 1;
+  return Math.max(1, Math.min(max, game.loadout?.survivorAttackRanks?.[weapon.id] ?? weapon.survivorBaseRank ?? (game.loadout?.survivorAttackRanks ? 1 : weapon.rank) ?? 1));
 }
