@@ -15,6 +15,7 @@ const scope = {
   Wt, za, It, we: registry, ao, VE, survivorSkillCatalog,
   re: {icons: new Map(Object.entries(manifest.icons))},
   coffeePlayImpact() {},
+  xt: (key, x, y) => ({key, x, y}),
   eligibleSkillIds: (game, _registry, pool) => [...pool.map(skill => skill.id), ...game.loadout.learned],
 };
 const abilities = runInNewContext(
@@ -51,9 +52,10 @@ test('all Taiwan skill names exist and unavailable skills stay out of every norm
   assert.equal(registry.bash.name, '狂擊');
 });
 
-function cast(id, rank, {enemies, target = enemies[0], atk = 100, matk = 100, learned = false, delays = []} = {}) {
+function cast(id, rank, {enemies, target = enemies[0], atk = 100, matk = 100, learned = false, delays = [], effects = null} = {}) {
   const output = [];
   const game = {
+    fxRoom: () => effects !== null, addFx: fx => effects?.push(fx),
     time: 0, zeny: 1000, player: {x: 0, y: 0}, stats: {atk, matk},
     charExp: {level: 50}, skillLevel: () => learned ? 1 : 0,
     enemiesInRadius: (x, y, radius) => enemies.filter(enemy => Math.hypot(enemy.x - x, enemy.y - y) <= radius),
@@ -145,4 +147,17 @@ test('fireball keeps its inner and outer damage ratio without rendering', () => 
   assert.equal(hits.length, 2);
   assert.equal(hits[1].damage, Math.round(hits[0].damage * .75));
   assert.ok(delays.some(delay => Math.abs(delay - .125) < 1e-9));
+});
+
+
+test('thunderstorm plays a ground effect per pulse, independent of enemy count', () => {
+  const target = {x: 100, y: 0, def: {}};
+  const nearby = {x: 120, y: 0, def: {}};
+  const effects = [], delays = [];
+  const hits = cast('thunderstorm', 3, {enemies: [target, nearby], target, effects, delays});
+  assert.equal(hits.length, 6);
+  assert.equal(effects.length, 3);
+  assert.ok(effects.every(fx => fx.key === 'str_thunderstorm' && fx.x === 100 && fx.y === 0));
+  assert.deepEqual(delays, [1, 2]);
+  assert.equal(cast('thunderstorm', 3, {enemies: [target, nearby]}).length, 6);
 });
