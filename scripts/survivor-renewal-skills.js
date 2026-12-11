@@ -386,9 +386,29 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     const cells = targets().filter(enemy => !enemy.dead && !enemy.removed).slice(0, 12);
     tA(game, cells.map(enemy => ({x: enemy.x, y: enemy.y})));
   }
-  const delay = weapon.id === "arrow_shower" ? .15 : flight;
+  const bolt = weapon.id === "firebolt" ? "fire" : weapon.id === "coldbolt" ? "water" : null;
+  const soul = weapon.id === "soul_strike";
+  if (weapon.id === "thunderstorm" && game.fxRoom()) {
+    const effect = xt("str_thunderstorm", x, y, .7, 0);
+    if (effect) game.addFx(effect);
+  }
+  const delay = bolt ? .45 : soul ? .25 : weapon.id === "arrow_shower" ? .15 : flight;
+  const launch = i => {
+    if (!target || target.dead || target.removed || !game.fxRoom()) return;
+    if (bolt) {
+      const effect = survivorNativeBoltFx(bolt, target.x, target.y);
+      if (effect) game.addFx(effect);
+    } else if (soul && re.sheets.has("fx_particle1")) {
+      Qj(game, game.player, target, i);
+    }
+  };
   for (let i = 0; i < maxRepeats; i++) {
-    const at = delay + i * interval;
+    const start = i * interval;
+    if (bolt || soul) {
+      if (start <= 0) launch(i);
+      else game.schedule(start, () => launch(i));
+    }
+    const at = delay + start;
     if (at <= 0) strike(i);
     else game.schedule(at, () => strike(i));
   }
