@@ -621,7 +621,7 @@ function survivorSightBlasterCast(game, weapon, skill, rank) {
     if (game.survivorSightBlasterUntil !== end) return;
     if (game.time >= end) { game.survivorSightBlasterUntil = 0; return; }
     const {x,y} = game.player;
-    const targets = [...new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))].filter(e=>!e.dead&&!e.removed&&Math.abs(e.x-x)<=half&&Math.abs(e.y-y)<=half);
+    const targets = [...new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))].filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-x)<=half&&Math.abs(e.y-y)<=half);
     if (!targets.length) { game.schedule(.1,pulse); return; }
     game.survivorSightBlasterUntil = 0;
     game.clearBuff?.("ro_ro_wz_sightblaster");
