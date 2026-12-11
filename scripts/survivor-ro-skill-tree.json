@@ -1,0 +1,3311 @@
+{
+  "source": "rAthena db/re/skill_tree.yml @ 1c3305835acb7387463b9e1395c2b58082bc8a1b",
+  "jobs": {
+    "swordsman": {
+      "inherits": [],
+      "skills": [
+        {
+          "key": "SM_SWORD",
+          "max": 10,
+          "requires": {},
+          "id": "sword_mastery"
+        },
+        {
+          "key": "SM_TWOHAND",
+          "max": 10,
+          "requires": {
+            "SM_SWORD": 1
+          },
+          "id": "two_hand"
+        },
+        {
+          "key": "SM_RECOVERY",
+          "max": 10,
+          "requires": {},
+          "id": "hp_recovery"
+        },
+        {
+          "key": "SM_BASH",
+          "max": 10,
+          "requires": {},
+          "id": "bash"
+        },
+        {
+          "key": "SM_PROVOKE",
+          "max": 10,
+          "requires": {},
+          "id": "provoke"
+        },
+        {
+          "key": "SM_MAGNUM",
+          "max": 10,
+          "requires": {
+            "SM_BASH": 5
+          },
+          "id": "magnum"
+        },
+        {
+          "key": "SM_ENDURE",
+          "max": 10,
+          "requires": {
+            "SM_PROVOKE": 5
+          },
+          "id": "endure"
+        },
+        {
+          "key": "SM_MOVINGRECOVERY",
+          "max": 1,
+          "requires": {},
+          "id": "ro_sm_movingrecovery"
+        },
+        {
+          "key": "SM_FATALBLOW",
+          "max": 1,
+          "requires": {},
+          "id": "ro_sm_fatalblow"
+        },
+        {
+          "key": "SM_AUTOBERSERK",
+          "max": 1,
+          "requires": {},
+          "id": "auto_berserk"
+        }
+      ]
+    },
+    "mage": {
+      "inherits": [],
+      "skills": [
+        {
+          "key": "MG_SRECOVERY",
+          "max": 10,
+          "requires": {},
+          "id": "sp_recovery"
+        },
+        {
+          "key": "MG_SIGHT",
+          "max": 1,
+          "requires": {},
+          "id": "sight"
+        },
+        {
+          "key": "MG_NAPALMBEAT",
+          "max": 10,
+          "requires": {},
+          "id": "napalm"
+        },
+        {
+          "key": "MG_SAFETYWALL",
+          "max": 10,
+          "requires": {
+            "MG_NAPALMBEAT": 7,
+            "MG_SOULSTRIKE": 5
+          },
+          "id": "safety_wall"
+        },
+        {
+          "key": "MG_SOULSTRIKE",
+          "max": 10,
+          "requires": {
+            "MG_NAPALMBEAT": 4
+          },
+          "id": "soul_strike"
+        },
+        {
+          "key": "MG_COLDBOLT",
+          "max": 10,
+          "requires": {},
+          "id": "coldbolt"
+        },
+        {
+          "key": "MG_FROSTDIVER",
+          "max": 10,
+          "requires": {
+            "MG_COLDBOLT": 5
+          },
+          "id": "frost_diver"
+        },
+        {
+          "key": "MG_STONECURSE",
+          "max": 10,
+          "requires": {},
+          "id": "stone_curse"
+        },
+        {
+          "key": "MG_FIREBALL",
+          "max": 10,
+          "requires": {
+            "MG_FIREBOLT": 4
+          },
+          "id": "ro_mg_fireball"
+        },
+        {
+          "key": "MG_FIREWALL",
+          "max": 10,
+          "requires": {
+            "MG_FIREBALL": 5,
+            "MG_SIGHT": 1
+          },
+          "id": "fire_wall"
+        },
+        {
+          "key": "MG_FIREBOLT",
+          "max": 10,
+          "requires": {},
+          "id": "firebolt"
+        },
+        {
+          "key": "MG_LIGHTNINGBOLT",
+          "max": 10,
+          "requires": {},
+          "id": "lightning"
+        },
+        {
+          "key": "MG_THUNDERSTORM",
+          "max": 10,
+          "requires": {
+            "MG_LIGHTNINGBOLT": 4
+          },
+          "id": "thunderstorm"
+        },
+        {
+          "key": "MG_ENERGYCOAT",
+          "max": 1,
+          "requires": {},
+          "id": "energy_coat"
+        }
+      ]
+    },
+    "archer": {
+      "inherits": [],
+      "skills": [
+        {
+          "key": "AC_OWL",
+          "max": 10,
+          "requires": {},
+          "id": "owls_eye"
+        },
+        {
+          "key": "AC_VULTURE",
+          "max": 10,
+          "requires": {
+            "AC_OWL": 3
+          },
+          "id": "vultures_eye"
+        },
+        {
+          "key": "AC_CONCENTRATION",
+          "max": 10,
+          "requires": {
+            "AC_VULTURE": 1
+          },
+          "id": "concentration"
+        },
+        {
+          "key": "AC_DOUBLE",
+          "max": 10,
+          "requires": {},
+          "id": "double_strafe"
+        },
+        {
+          "key": "AC_SHOWER",
+          "max": 10,
+          "requires": {
+            "AC_DOUBLE": 5
+          },
+          "id": "arrow_shower"
+        },
+        {
+          "key": "AC_MAKINGARROW",
+          "max": 1,
+          "requires": {},
+          "id": "making_arrow"
+        },
+        {
+          "key": "AC_CHARGEARROW",
+          "max": 1,
+          "requires": {},
+          "id": "arrow_repel"
+        }
+      ]
+    },
+    "acolyte": {
+      "inherits": [],
+      "skills": [
+        {
+          "key": "AL_DP",
+          "max": 10,
+          "requires": {},
+          "id": "divine_protection"
+        },
+        {
+          "key": "AL_DEMONBANE",
+          "max": 10,
+          "requires": {
+            "AL_DP": 3
+          },
+          "id": "demon_bane"
+        },
+        {
+          "key": "AL_RUWACH",
+          "max": 1,
+          "requires": {},
+          "id": "ruwach"
+        },
+        {
+          "key": "AL_PNEUMA",
+          "max": 1,
+          "requires": {
+            "AL_WARP": 4
+          },
+          "id": "ro_al_pneuma"
+        },
+        {
+          "key": "AL_TELEPORT",
+          "max": 2,
+          "requires": {
+            "AL_RUWACH": 1
+          },
+          "id": "ro_al_teleport"
+        },
+        {
+          "key": "AL_WARP",
+          "max": 4,
+          "requires": {
+            "AL_TELEPORT": 2
+          },
+          "id": "ro_al_warp"
+        },
+        {
+          "key": "AL_HEAL",
+          "max": 10,
+          "requires": {},
+          "id": "heal"
+        },
+        {
+          "key": "AL_INCAGI",
+          "max": 10,
+          "requires": {
+            "AL_HEAL": 3
+          },
+          "id": "increase_agi"
+        },
+        {
+          "key": "AL_DECAGI",
+          "max": 10,
+          "requires": {
+            "AL_INCAGI": 1
+          },
+          "id": "decrease_agi"
+        },
+        {
+          "key": "AL_HOLYWATER",
+          "max": 1,
+          "requires": {},
+          "id": "aqua_benedicta"
+        },
+        {
+          "key": "AL_CRUCIS",
+          "max": 10,
+          "requires": {
+            "AL_DEMONBANE": 3
+          },
+          "id": "signum_crucis"
+        },
+        {
+          "key": "AL_ANGELUS",
+          "max": 10,
+          "requires": {
+            "AL_DP": 3
+          },
+          "id": "angelus"
+        },
+        {
+          "key": "AL_BLESSING",
+          "max": 10,
+          "requires": {
+            "AL_DP": 5
+          },
+          "id": "blessing"
+        },
+        {
+          "key": "AL_CURE",
+          "max": 1,
+          "requires": {
+            "AL_HEAL": 2
+          },
+          "id": "ro_al_cure"
+        },
+        {
+          "key": "AL_HOLYLIGHT",
+          "max": 1,
+          "requires": {},
+          "id": "holy_light"
+        }
+      ]
+    },
+    "thief": {
+      "inherits": [],
+      "skills": [
+        {
+          "key": "TF_DOUBLE",
+          "max": 10,
+          "requires": {},
+          "id": "double_attack"
+        },
+        {
+          "key": "TF_MISS",
+          "max": 10,
+          "requires": {},
+          "id": "improve_dodge"
+        },
+        {
+          "key": "TF_STEAL",
+          "max": 10,
+          "requires": {},
+          "id": "steal"
+        },
+        {
+          "key": "TF_HIDING",
+          "max": 10,
+          "requires": {
+            "TF_STEAL": 5
+          },
+          "id": "hiding"
+        },
+        {
+          "key": "TF_POISON",
+          "max": 10,
+          "requires": {},
+          "id": "envenom"
+        },
+        {
+          "key": "TF_DETOXIFY",
+          "max": 1,
+          "requires": {
+            "TF_POISON": 3
+          },
+          "id": "ro_tf_detoxify"
+        },
+        {
+          "key": "TF_SPRINKLESAND",
+          "max": 1,
+          "requires": {},
+          "id": "sand_attack"
+        },
+        {
+          "key": "TF_BACKSLIDING",
+          "max": 1,
+          "requires": {},
+          "id": "shadowstep"
+        },
+        {
+          "key": "TF_PICKSTONE",
+          "max": 1,
+          "requires": {},
+          "id": "ro_tf_pickstone"
+        },
+        {
+          "key": "TF_THROWSTONE",
+          "max": 1,
+          "requires": {},
+          "id": "throw_stone"
+        }
+      ]
+    },
+    "merchant": {
+      "inherits": [],
+      "skills": [
+        {
+          "key": "MC_INCCARRY",
+          "max": 10,
+          "requires": {},
+          "id": "enlarge_weight"
+        },
+        {
+          "key": "MC_DISCOUNT",
+          "max": 10,
+          "requires": {
+            "MC_INCCARRY": 3
+          },
+          "id": "discount"
+        },
+        {
+          "key": "MC_OVERCHARGE",
+          "max": 10,
+          "requires": {
+            "MC_DISCOUNT": 3
+          },
+          "id": "overcharge"
+        },
+        {
+          "key": "MC_PUSHCART",
+          "max": 10,
+          "requires": {
+            "MC_INCCARRY": 5
+          },
+          "id": "pushcart"
+        },
+        {
+          "key": "MC_IDENTIFY",
+          "max": 1,
+          "requires": {},
+          "id": "ro_mc_identify"
+        },
+        {
+          "key": "MC_VENDING",
+          "max": 10,
+          "requires": {
+            "MC_PUSHCART": 3
+          },
+          "id": "vending"
+        },
+        {
+          "key": "MC_MAMMONITE",
+          "max": 10,
+          "requires": {},
+          "id": "mammonite"
+        },
+        {
+          "key": "MC_CARTREVOLUTION",
+          "max": 1,
+          "requires": {},
+          "id": "cart_revolution"
+        },
+        {
+          "key": "MC_CHANGECART",
+          "max": 1,
+          "requires": {},
+          "id": "ro_mc_changecart"
+        },
+        {
+          "key": "MC_LOUD",
+          "max": 1,
+          "requires": {},
+          "id": "crazy_uproar"
+        },
+        {
+          "key": "ALL_BUYING_STORE",
+          "max": 1,
+          "requires": {
+            "MC_VENDING": 1
+          },
+          "id": "ro_all_buying_store"
+        },
+        {
+          "key": "MC_CARTDECORATE",
+          "max": 1,
+          "requires": {},
+          "id": "ro_mc_cartdecorate"
+        }
+      ]
+    },
+    "taekwon": {
+      "inherits": [],
+      "skills": [
+        {
+          "key": "TK_RUN",
+          "max": 10,
+          "requires": {},
+          "id": "sprint"
+        },
+        {
+          "key": "TK_READYSTORM",
+          "max": 1,
+          "requires": {
+            "TK_STORMKICK": 1
+          },
+          "id": "ro_tk_readystorm"
+        },
+        {
+          "key": "TK_STORMKICK",
+          "max": 7,
+          "requires": {},
+          "id": "tornado_kick"
+        },
+        {
+          "key": "TK_READYDOWN",
+          "max": 1,
+          "requires": {
+            "TK_DOWNKICK": 1
+          },
+          "id": "ro_tk_readydown"
+        },
+        {
+          "key": "TK_DOWNKICK",
+          "max": 7,
+          "requires": {},
+          "id": "heel_drop"
+        },
+        {
+          "key": "TK_READYTURN",
+          "max": 1,
+          "requires": {
+            "TK_TURNKICK": 1
+          },
+          "id": "ro_tk_readyturn"
+        },
+        {
+          "key": "TK_TURNKICK",
+          "max": 7,
+          "requires": {},
+          "id": "roundhouse"
+        },
+        {
+          "key": "TK_READYCOUNTER",
+          "max": 1,
+          "requires": {
+            "TK_COUNTER": 1
+          },
+          "id": "ro_tk_readycounter"
+        },
+        {
+          "key": "TK_COUNTER",
+          "max": 7,
+          "requires": {},
+          "id": "counter_kick"
+        },
+        {
+          "key": "TK_DODGE",
+          "max": 1,
+          "requires": {
+            "TK_JUMPKICK": 7
+          },
+          "id": "ro_tk_dodge"
+        },
+        {
+          "key": "TK_JUMPKICK",
+          "max": 7,
+          "requires": {},
+          "id": "ro_tk_jumpkick"
+        },
+        {
+          "key": "TK_HPTIME",
+          "max": 10,
+          "requires": {},
+          "id": "peaceful_break"
+        },
+        {
+          "key": "TK_SPTIME",
+          "max": 10,
+          "requires": {},
+          "id": "ro_tk_sptime"
+        },
+        {
+          "key": "TK_POWER",
+          "max": 5,
+          "requires": {},
+          "id": "kihop"
+        },
+        {
+          "key": "TK_SEVENWIND",
+          "max": 7,
+          "requires": {
+            "TK_HPTIME": 5,
+            "TK_SPTIME": 5,
+            "TK_POWER": 5
+          },
+          "id": "mild_wind"
+        },
+        {
+          "key": "TK_HIGHJUMP",
+          "max": 5,
+          "requires": {},
+          "id": "ro_tk_highjump"
+        },
+        {
+          "key": "TK_MISSION",
+          "max": 1,
+          "requires": {
+            "TK_POWER": 5
+          },
+          "id": "ro_tk_mission"
+        }
+      ]
+    },
+    "ninja": {
+      "inherits": [],
+      "skills": [
+        {
+          "key": "NJ_TOBIDOUGU",
+          "max": 10,
+          "requires": {},
+          "id": "dagger_throwing"
+        },
+        {
+          "key": "NJ_SYURIKEN",
+          "max": 10,
+          "requires": {
+            "NJ_TOBIDOUGU": 1
+          },
+          "id": "shuriken"
+        },
+        {
+          "key": "NJ_KUNAI",
+          "max": 5,
+          "requires": {
+            "NJ_SYURIKEN": 5
+          },
+          "id": "kunai"
+        },
+        {
+          "key": "NJ_HUUMA",
+          "max": 5,
+          "requires": {
+            "NJ_TOBIDOUGU": 5,
+            "NJ_KUNAI": 5
+          },
+          "id": "huuma"
+        },
+        {
+          "key": "NJ_ZENYNAGE",
+          "max": 10,
+          "requires": {
+            "NJ_TOBIDOUGU": 10,
+            "NJ_HUUMA": 5
+          },
+          "id": "ro_nj_zenynage"
+        },
+        {
+          "key": "NJ_TATAMIGAESHI",
+          "max": 5,
+          "requires": {},
+          "id": "ro_nj_tatamigaeshi"
+        },
+        {
+          "key": "NJ_KASUMIKIRI",
+          "max": 10,
+          "requires": {
+            "NJ_SHADOWJUMP": 1
+          },
+          "id": "ro_nj_kasumikiri"
+        },
+        {
+          "key": "NJ_SHADOWJUMP",
+          "max": 5,
+          "requires": {
+            "NJ_TATAMIGAESHI": 1
+          },
+          "id": "ro_nj_shadowjump"
+        },
+        {
+          "key": "NJ_KIRIKAGE",
+          "max": 5,
+          "requires": {
+            "NJ_KASUMIKIRI": 5
+          },
+          "id": "ro_nj_kirikage"
+        },
+        {
+          "key": "NJ_UTSUSEMI",
+          "max": 5,
+          "requires": {
+            "NJ_SHADOWJUMP": 5
+          },
+          "id": "cicada"
+        },
+        {
+          "key": "NJ_BUNSINJYUTSU",
+          "max": 10,
+          "requires": {
+            "NJ_UTSUSEMI": 4,
+            "NJ_KIRIKAGE": 3,
+            "NJ_NEN": 1
+          },
+          "id": "ro_nj_bunsinjyutsu"
+        },
+        {
+          "key": "NJ_NINPOU",
+          "max": 10,
+          "requires": {},
+          "id": "ro_nj_ninpou"
+        },
+        {
+          "key": "NJ_KOUENKA",
+          "max": 10,
+          "requires": {
+            "NJ_NINPOU": 1
+          },
+          "id": "flaming_petals"
+        },
+        {
+          "key": "NJ_KAENSIN",
+          "max": 10,
+          "requires": {
+            "NJ_KOUENKA": 5
+          },
+          "id": "ro_nj_kaensin"
+        },
+        {
+          "key": "NJ_BAKUENRYU",
+          "max": 5,
+          "requires": {
+            "NJ_NINPOU": 10,
+            "NJ_KAENSIN": 7
+          },
+          "id": "ro_nj_bakuenryu"
+        },
+        {
+          "key": "NJ_HYOUSENSOU",
+          "max": 10,
+          "requires": {
+            "NJ_NINPOU": 1
+          },
+          "id": "ro_nj_hyousensou"
+        },
+        {
+          "key": "NJ_SUITON",
+          "max": 10,
+          "requires": {
+            "NJ_HYOUSENSOU": 5
+          },
+          "id": "ro_nj_suiton"
+        },
+        {
+          "key": "NJ_HYOUSYOURAKU",
+          "max": 5,
+          "requires": {
+            "NJ_NINPOU": 10,
+            "NJ_SUITON": 7
+          },
+          "id": "ro_nj_hyousyouraku"
+        },
+        {
+          "key": "NJ_HUUJIN",
+          "max": 10,
+          "requires": {
+            "NJ_NINPOU": 1
+          },
+          "id": "lightning_strike"
+        },
+        {
+          "key": "NJ_RAIGEKISAI",
+          "max": 5,
+          "requires": {
+            "NJ_HUUJIN": 5
+          },
+          "id": "ro_nj_raigekisai"
+        },
+        {
+          "key": "NJ_KAMAITACHI",
+          "max": 5,
+          "requires": {
+            "NJ_NINPOU": 10,
+            "NJ_RAIGEKISAI": 5
+          },
+          "id": "ro_nj_kamaitachi"
+        },
+        {
+          "key": "NJ_NEN",
+          "max": 5,
+          "requires": {
+            "NJ_NINPOU": 5
+          },
+          "id": "ninja_soul"
+        },
+        {
+          "key": "NJ_ISSEN",
+          "max": 10,
+          "requires": {
+            "NJ_TOBIDOUGU": 7,
+            "NJ_KIRIKAGE": 5,
+            "NJ_NEN": 1
+          },
+          "id": "ro_nj_issen"
+        }
+      ]
+    },
+    "gunslinger": {
+      "inherits": [],
+      "skills": [
+        {
+          "key": "GS_GLITTERING",
+          "max": 5,
+          "requires": {},
+          "id": "ro_gs_glittering"
+        },
+        {
+          "key": "GS_FLING",
+          "max": 1,
+          "requires": {
+            "GS_GLITTERING": 1
+          },
+          "id": "ro_gs_fling"
+        },
+        {
+          "key": "GS_TRIPLEACTION",
+          "max": 1,
+          "requires": {
+            "GS_GLITTERING": 1
+          },
+          "id": "triple_action"
+        },
+        {
+          "key": "GS_BULLSEYE",
+          "max": 1,
+          "requires": {
+            "GS_GLITTERING": 5
+          },
+          "id": "ro_gs_bullseye"
+        },
+        {
+          "key": "GS_MADNESSCANCEL",
+          "max": 1,
+          "requires": {
+            "GS_GLITTERING": 4
+          },
+          "id": "madness_canceller"
+        },
+        {
+          "key": "GS_ADJUSTMENT",
+          "max": 1,
+          "requires": {
+            "GS_GLITTERING": 4
+          },
+          "id": "ro_gs_adjustment"
+        },
+        {
+          "key": "GS_INCREASING",
+          "max": 1,
+          "requires": {
+            "GS_GLITTERING": 2
+          },
+          "id": "ro_gs_increasing"
+        },
+        {
+          "key": "GS_MAGICALBULLET",
+          "max": 1,
+          "requires": {
+            "GS_GLITTERING": 1
+          },
+          "id": "ro_gs_magicalbullet"
+        },
+        {
+          "key": "GS_CRACKER",
+          "max": 1,
+          "requires": {
+            "GS_GLITTERING": 1
+          },
+          "id": "ro_gs_cracker"
+        },
+        {
+          "key": "GS_SINGLEACTION",
+          "max": 10,
+          "requires": {},
+          "id": "single_action"
+        },
+        {
+          "key": "GS_SNAKEEYE",
+          "max": 10,
+          "requires": {},
+          "id": "snake_eye"
+        },
+        {
+          "key": "GS_CHAINACTION",
+          "max": 10,
+          "requires": {
+            "GS_SINGLEACTION": 1
+          },
+          "id": "chain_action"
+        },
+        {
+          "key": "GS_TRACKING",
+          "max": 10,
+          "requires": {
+            "GS_SINGLEACTION": 5
+          },
+          "id": "tracking"
+        },
+        {
+          "key": "GS_DISARM",
+          "max": 5,
+          "requires": {
+            "GS_TRACKING": 7
+          },
+          "id": "ro_gs_disarm"
+        },
+        {
+          "key": "GS_PIERCINGSHOT",
+          "max": 5,
+          "requires": {
+            "GS_TRACKING": 5
+          },
+          "id": "ro_gs_piercingshot"
+        },
+        {
+          "key": "GS_RAPIDSHOWER",
+          "max": 10,
+          "requires": {
+            "GS_CHAINACTION": 3
+          },
+          "id": "rapid_shower"
+        },
+        {
+          "key": "GS_DESPERADO",
+          "max": 10,
+          "requires": {
+            "GS_RAPIDSHOWER": 5
+          },
+          "id": "desperado"
+        },
+        {
+          "key": "GS_GATLINGFEVER",
+          "max": 10,
+          "requires": {
+            "GS_RAPIDSHOWER": 7,
+            "GS_DESPERADO": 5
+          },
+          "id": "ro_gs_gatlingfever"
+        },
+        {
+          "key": "GS_DUST",
+          "max": 10,
+          "requires": {
+            "GS_SINGLEACTION": 5
+          },
+          "id": "ro_gs_dust"
+        },
+        {
+          "key": "GS_FULLBUSTER",
+          "max": 10,
+          "requires": {
+            "GS_DUST": 3
+          },
+          "id": "ro_gs_fullbuster"
+        },
+        {
+          "key": "GS_SPREADATTACK",
+          "max": 10,
+          "requires": {
+            "GS_SINGLEACTION": 5
+          },
+          "id": "spread_attack"
+        },
+        {
+          "key": "GS_GROUNDDRIFT",
+          "max": 10,
+          "requires": {
+            "GS_SPREADATTACK": 7
+          },
+          "id": "ground_drift"
+        }
+      ]
+    },
+    "knight": {
+      "inherits": [
+        "swordsman"
+      ],
+      "skills": [
+        {
+          "key": "KN_SPEARMASTERY",
+          "max": 10,
+          "requires": {},
+          "id": "ro_kn_spearmastery"
+        },
+        {
+          "key": "KN_PIERCE",
+          "max": 10,
+          "requires": {
+            "KN_SPEARMASTERY": 1
+          },
+          "id": "pierce"
+        },
+        {
+          "key": "KN_BRANDISHSPEAR",
+          "max": 10,
+          "requires": {
+            "KN_RIDING": 1,
+            "KN_SPEARSTAB": 3
+          },
+          "id": "brandish_spear"
+        },
+        {
+          "key": "KN_SPEARSTAB",
+          "max": 10,
+          "requires": {
+            "KN_PIERCE": 5
+          },
+          "id": "ro_kn_spearstab"
+        },
+        {
+          "key": "KN_SPEARBOOMERANG",
+          "max": 5,
+          "requires": {
+            "KN_PIERCE": 3
+          },
+          "id": "spear_boomerang"
+        },
+        {
+          "key": "KN_TWOHANDQUICKEN",
+          "max": 10,
+          "requires": {
+            "SM_TWOHAND": 1
+          },
+          "id": "ro_kn_twohandquicken"
+        },
+        {
+          "key": "KN_AUTOCOUNTER",
+          "max": 5,
+          "requires": {
+            "SM_TWOHAND": 1
+          },
+          "id": "auto_counter"
+        },
+        {
+          "key": "KN_BOWLINGBASH",
+          "max": 10,
+          "requires": {
+            "SM_BASH": 10,
+            "SM_MAGNUM": 3,
+            "SM_TWOHAND": 5,
+            "KN_TWOHANDQUICKEN": 10,
+            "KN_AUTOCOUNTER": 5
+          },
+          "id": "bowling_bash"
+        },
+        {
+          "key": "KN_RIDING",
+          "max": 1,
+          "requires": {
+            "SM_ENDURE": 1
+          },
+          "id": "peco"
+        },
+        {
+          "key": "KN_CAVALIERMASTERY",
+          "max": 5,
+          "requires": {
+            "KN_RIDING": 1
+          },
+          "id": "ro_kn_cavaliermastery"
+        },
+        {
+          "key": "KN_CHARGEATK",
+          "max": 1,
+          "requires": {},
+          "id": "charge_attack"
+        },
+        {
+          "key": "KN_ONEHAND",
+          "max": 1,
+          "requires": {
+            "KN_TWOHANDQUICKEN": 10
+          },
+          "id": "ro_kn_onehand"
+        }
+      ]
+    },
+    "crusader": {
+      "inherits": [
+        "swordsman"
+      ],
+      "skills": [
+        {
+          "key": "KN_RIDING",
+          "max": 1,
+          "requires": {
+            "SM_ENDURE": 1
+          },
+          "id": "peco"
+        },
+        {
+          "key": "KN_CAVALIERMASTERY",
+          "max": 5,
+          "requires": {
+            "KN_RIDING": 1
+          },
+          "id": "ro_kn_cavaliermastery"
+        },
+        {
+          "key": "KN_SPEARMASTERY",
+          "max": 10,
+          "requires": {},
+          "id": "ro_kn_spearmastery"
+        },
+        {
+          "key": "AL_CURE",
+          "max": 1,
+          "requires": {
+            "CR_TRUST": 5
+          },
+          "id": "ro_al_cure"
+        },
+        {
+          "key": "AL_DP",
+          "max": 10,
+          "requires": {
+            "AL_CURE": 1
+          },
+          "id": "divine_protection"
+        },
+        {
+          "key": "AL_DEMONBANE",
+          "max": 10,
+          "requires": {
+            "AL_DP": 3
+          },
+          "id": "demon_bane"
+        },
+        {
+          "key": "AL_HEAL",
+          "max": 10,
+          "requires": {
+            "AL_DEMONBANE": 5,
+            "CR_TRUST": 10
+          },
+          "id": "heal"
+        },
+        {
+          "key": "CR_TRUST",
+          "max": 10,
+          "requires": {},
+          "id": "ro_cr_trust"
+        },
+        {
+          "key": "CR_AUTOGUARD",
+          "max": 10,
+          "requires": {},
+          "id": "auto_guard"
+        },
+        {
+          "key": "CR_SHIELDCHARGE",
+          "max": 5,
+          "requires": {
+            "CR_AUTOGUARD": 5
+          },
+          "id": "shield_charge"
+        },
+        {
+          "key": "CR_SHIELDBOOMERANG",
+          "max": 5,
+          "requires": {
+            "CR_SHIELDCHARGE": 3
+          },
+          "id": "shield_boomerang"
+        },
+        {
+          "key": "CR_REFLECTSHIELD",
+          "max": 10,
+          "requires": {
+            "CR_SHIELDBOOMERANG": 3
+          },
+          "id": "ro_cr_reflectshield"
+        },
+        {
+          "key": "CR_HOLYCROSS",
+          "max": 10,
+          "requires": {
+            "CR_TRUST": 7
+          },
+          "id": "holy_cross"
+        },
+        {
+          "key": "CR_GRANDCROSS",
+          "max": 10,
+          "requires": {
+            "CR_HOLYCROSS": 6,
+            "CR_TRUST": 10
+          },
+          "id": "grand_cross"
+        },
+        {
+          "key": "CR_DEVOTION",
+          "max": 5,
+          "requires": {
+            "CR_REFLECTSHIELD": 5,
+            "CR_GRANDCROSS": 4
+          },
+          "id": "ro_cr_devotion"
+        },
+        {
+          "key": "CR_PROVIDENCE",
+          "max": 5,
+          "requires": {
+            "AL_DP": 5,
+            "AL_HEAL": 5
+          },
+          "id": "ro_cr_providence"
+        },
+        {
+          "key": "CR_DEFENDER",
+          "max": 5,
+          "requires": {
+            "CR_SHIELDBOOMERANG": 1
+          },
+          "id": "ro_cr_defender"
+        },
+        {
+          "key": "CR_SPEARQUICKEN",
+          "max": 10,
+          "requires": {
+            "KN_SPEARMASTERY": 10
+          },
+          "id": "spear_quicken"
+        },
+        {
+          "key": "CR_SHRINK",
+          "max": 1,
+          "requires": {},
+          "id": "ro_cr_shrink"
+        }
+      ]
+    },
+    "wizard": {
+      "inherits": [
+        "mage"
+      ],
+      "skills": [
+        {
+          "key": "WZ_FIREPILLAR",
+          "max": 10,
+          "requires": {
+            "MG_FIREWALL": 1
+          },
+          "id": "fire_pillar"
+        },
+        {
+          "key": "WZ_SIGHTRASHER",
+          "max": 10,
+          "requires": {
+            "MG_LIGHTNINGBOLT": 1,
+            "MG_SIGHT": 1
+          },
+          "id": "ro_wz_sightrasher"
+        },
+        {
+          "key": "WZ_METEOR",
+          "max": 10,
+          "requires": {
+            "WZ_SIGHTRASHER": 2,
+            "MG_THUNDERSTORM": 1
+          },
+          "id": "meteor_storm"
+        },
+        {
+          "key": "WZ_JUPITEL",
+          "max": 10,
+          "requires": {
+            "MG_NAPALMBEAT": 1,
+            "MG_LIGHTNINGBOLT": 1
+          },
+          "id": "jupitel_thunder"
+        },
+        {
+          "key": "WZ_VERMILION",
+          "max": 10,
+          "requires": {
+            "MG_THUNDERSTORM": 1,
+            "WZ_JUPITEL": 5
+          },
+          "id": "lord_of_vermilion"
+        },
+        {
+          "key": "WZ_WATERBALL",
+          "max": 5,
+          "requires": {
+            "MG_COLDBOLT": 1,
+            "MG_LIGHTNINGBOLT": 1
+          },
+          "id": "ro_wz_waterball"
+        },
+        {
+          "key": "WZ_ICEWALL",
+          "max": 10,
+          "requires": {
+            "MG_STONECURSE": 1,
+            "MG_FROSTDIVER": 1
+          },
+          "id": "ro_wz_icewall"
+        },
+        {
+          "key": "WZ_FROSTNOVA",
+          "max": 10,
+          "requires": {
+            "WZ_ICEWALL": 1
+          },
+          "id": "frost_nova"
+        },
+        {
+          "key": "WZ_STORMGUST",
+          "max": 10,
+          "requires": {
+            "MG_FROSTDIVER": 1,
+            "WZ_JUPITEL": 3
+          },
+          "id": "storm_gust"
+        },
+        {
+          "key": "WZ_EARTHSPIKE",
+          "max": 5,
+          "requires": {
+            "MG_STONECURSE": 1
+          },
+          "id": "earth_spike"
+        },
+        {
+          "key": "WZ_HEAVENDRIVE",
+          "max": 5,
+          "requires": {
+            "WZ_EARTHSPIKE": 3
+          },
+          "id": "heavens_drive"
+        },
+        {
+          "key": "WZ_QUAGMIRE",
+          "max": 5,
+          "requires": {
+            "WZ_HEAVENDRIVE": 1
+          },
+          "id": "ro_wz_quagmire"
+        },
+        {
+          "key": "WZ_ESTIMATION",
+          "max": 1,
+          "requires": {},
+          "id": "ro_wz_estimation"
+        },
+        {
+          "key": "WZ_SIGHTBLASTER",
+          "max": 1,
+          "requires": {},
+          "id": "ro_wz_sightblaster"
+        }
+      ]
+    },
+    "sage": {
+      "inherits": [
+        "mage"
+      ],
+      "skills": [
+        {
+          "key": "WZ_ESTIMATION",
+          "max": 1,
+          "requires": {},
+          "id": "ro_wz_estimation"
+        },
+        {
+          "key": "WZ_EARTHSPIKE",
+          "max": 5,
+          "requires": {
+            "SA_SEISMICWEAPON": 1
+          },
+          "id": "earth_spike"
+        },
+        {
+          "key": "WZ_HEAVENDRIVE",
+          "max": 5,
+          "requires": {
+            "WZ_EARTHSPIKE": 1
+          },
+          "id": "heavens_drive"
+        },
+        {
+          "key": "SA_ADVANCEDBOOK",
+          "max": 10,
+          "requires": {},
+          "id": "ro_sa_advancedbook"
+        },
+        {
+          "key": "SA_CASTCANCEL",
+          "max": 5,
+          "requires": {
+            "SA_ADVANCEDBOOK": 2
+          },
+          "id": "ro_sa_castcancel"
+        },
+        {
+          "key": "SA_MAGICROD",
+          "max": 5,
+          "requires": {
+            "SA_ADVANCEDBOOK": 4
+          },
+          "id": "ro_sa_magicrod"
+        },
+        {
+          "key": "SA_SPELLBREAKER",
+          "max": 5,
+          "requires": {
+            "SA_MAGICROD": 1
+          },
+          "id": "ro_sa_spellbreaker"
+        },
+        {
+          "key": "SA_FREECAST",
+          "max": 10,
+          "requires": {
+            "SA_CASTCANCEL": 1
+          },
+          "id": "ro_sa_freecast"
+        },
+        {
+          "key": "SA_AUTOSPELL",
+          "max": 10,
+          "requires": {
+            "SA_FREECAST": 4
+          },
+          "id": "hindsight"
+        },
+        {
+          "key": "SA_FLAMELAUNCHER",
+          "max": 5,
+          "requires": {
+            "MG_FIREBOLT": 1,
+            "SA_ADVANCEDBOOK": 5
+          },
+          "id": "ro_sa_flamelauncher"
+        },
+        {
+          "key": "SA_FROSTWEAPON",
+          "max": 5,
+          "requires": {
+            "MG_COLDBOLT": 1,
+            "SA_ADVANCEDBOOK": 5
+          },
+          "id": "ro_sa_frostweapon"
+        },
+        {
+          "key": "SA_LIGHTNINGLOADER",
+          "max": 5,
+          "requires": {
+            "MG_LIGHTNINGBOLT": 1,
+            "SA_ADVANCEDBOOK": 5
+          },
+          "id": "ro_sa_lightningloader"
+        },
+        {
+          "key": "SA_SEISMICWEAPON",
+          "max": 5,
+          "requires": {
+            "MG_STONECURSE": 1,
+            "SA_ADVANCEDBOOK": 5
+          },
+          "id": "ro_sa_seismicweapon"
+        },
+        {
+          "key": "SA_DRAGONOLOGY",
+          "max": 5,
+          "requires": {
+            "SA_ADVANCEDBOOK": 9
+          },
+          "id": "ro_sa_dragonology"
+        },
+        {
+          "key": "SA_VOLCANO",
+          "max": 5,
+          "requires": {
+            "SA_FLAMELAUNCHER": 2
+          },
+          "id": "volcano"
+        },
+        {
+          "key": "SA_DELUGE",
+          "max": 5,
+          "requires": {
+            "SA_FROSTWEAPON": 2
+          },
+          "id": "deluge"
+        },
+        {
+          "key": "SA_VIOLENTGALE",
+          "max": 5,
+          "requires": {
+            "SA_LIGHTNINGLOADER": 2
+          },
+          "id": "ro_sa_violentgale"
+        },
+        {
+          "key": "SA_LANDPROTECTOR",
+          "max": 5,
+          "requires": {
+            "SA_VOLCANO": 3,
+            "SA_DELUGE": 3,
+            "SA_VIOLENTGALE": 3
+          },
+          "id": "ro_sa_landprotector"
+        },
+        {
+          "key": "SA_DISPELL",
+          "max": 5,
+          "requires": {
+            "SA_SPELLBREAKER": 3
+          },
+          "id": "ro_sa_dispell"
+        },
+        {
+          "key": "SA_ABRACADABRA",
+          "max": 10,
+          "requires": {
+            "SA_AUTOSPELL": 5,
+            "SA_DISPELL": 1,
+            "SA_LANDPROTECTOR": 1
+          },
+          "id": "abracadabra"
+        },
+        {
+          "key": "SA_CREATECON",
+          "max": 1,
+          "requires": {},
+          "id": "ro_sa_createcon"
+        },
+        {
+          "key": "SA_ELEMENTWATER",
+          "max": 1,
+          "requires": {},
+          "id": "ro_sa_elementwater"
+        },
+        {
+          "key": "SA_ELEMENTGROUND",
+          "max": 1,
+          "requires": {},
+          "id": "ro_sa_elementground"
+        },
+        {
+          "key": "SA_ELEMENTFIRE",
+          "max": 1,
+          "requires": {},
+          "id": "ro_sa_elementfire"
+        },
+        {
+          "key": "SA_ELEMENTWIND",
+          "max": 1,
+          "requires": {},
+          "id": "ro_sa_elementwind"
+        }
+      ]
+    },
+    "hunter": {
+      "inherits": [
+        "archer"
+      ],
+      "skills": [
+        {
+          "key": "HT_SKIDTRAP",
+          "max": 5,
+          "requires": {},
+          "id": "ro_ht_skidtrap"
+        },
+        {
+          "key": "HT_LANDMINE",
+          "max": 5,
+          "requires": {},
+          "id": "ro_ht_landmine"
+        },
+        {
+          "key": "HT_ANKLESNARE",
+          "max": 5,
+          "requires": {
+            "HT_SKIDTRAP": 1
+          },
+          "id": "ro_ht_anklesnare"
+        },
+        {
+          "key": "HT_SHOCKWAVE",
+          "max": 5,
+          "requires": {
+            "HT_ANKLESNARE": 1
+          },
+          "id": "ro_ht_shockwave"
+        },
+        {
+          "key": "HT_SANDMAN",
+          "max": 5,
+          "requires": {
+            "HT_FLASHER": 1
+          },
+          "id": "sandman"
+        },
+        {
+          "key": "HT_FLASHER",
+          "max": 5,
+          "requires": {
+            "HT_SKIDTRAP": 1
+          },
+          "id": "ro_ht_flasher"
+        },
+        {
+          "key": "HT_FREEZINGTRAP",
+          "max": 5,
+          "requires": {
+            "HT_FLASHER": 1
+          },
+          "id": "ro_ht_freezingtrap"
+        },
+        {
+          "key": "HT_BLASTMINE",
+          "max": 5,
+          "requires": {
+            "HT_LANDMINE": 1,
+            "HT_SANDMAN": 1,
+            "HT_FREEZINGTRAP": 1
+          },
+          "id": "ro_ht_blastmine"
+        },
+        {
+          "key": "HT_CLAYMORETRAP",
+          "max": 5,
+          "requires": {
+            "HT_SHOCKWAVE": 1,
+            "HT_BLASTMINE": 1
+          },
+          "id": "claymore_trap"
+        },
+        {
+          "key": "HT_REMOVETRAP",
+          "max": 1,
+          "requires": {
+            "HT_LANDMINE": 1
+          },
+          "id": "ro_ht_removetrap"
+        },
+        {
+          "key": "HT_TALKIEBOX",
+          "max": 1,
+          "requires": {
+            "HT_SHOCKWAVE": 1,
+            "HT_REMOVETRAP": 1
+          },
+          "id": "ro_ht_talkiebox"
+        },
+        {
+          "key": "HT_BEASTBANE",
+          "max": 10,
+          "requires": {},
+          "id": "ro_ht_beastbane"
+        },
+        {
+          "key": "HT_FALCON",
+          "max": 1,
+          "requires": {
+            "HT_BEASTBANE": 1
+          },
+          "id": "ro_ht_falcon"
+        },
+        {
+          "key": "HT_STEELCROW",
+          "max": 10,
+          "requires": {
+            "HT_BLITZBEAT": 5
+          },
+          "id": "ro_ht_steelcrow"
+        },
+        {
+          "key": "HT_BLITZBEAT",
+          "max": 5,
+          "requires": {
+            "HT_FALCON": 1
+          },
+          "id": "blitz_beat"
+        },
+        {
+          "key": "HT_DETECTING",
+          "max": 4,
+          "requires": {
+            "AC_CONCENTRATION": 1,
+            "HT_FALCON": 1
+          },
+          "id": "detecting"
+        },
+        {
+          "key": "HT_SPRINGTRAP",
+          "max": 5,
+          "requires": {
+            "HT_REMOVETRAP": 1,
+            "HT_FALCON": 1
+          },
+          "id": "ro_ht_springtrap"
+        },
+        {
+          "key": "HT_PHANTASMIC",
+          "max": 1,
+          "requires": {},
+          "id": "phantasmic_arrow"
+        },
+        {
+          "key": "HT_POWER",
+          "max": 1,
+          "requires": {
+            "AC_DOUBLE": 10
+          },
+          "id": "beast_strafing"
+        }
+      ]
+    },
+    "bard": {
+      "inherits": [
+        "archer"
+      ],
+      "skills": [
+        {
+          "key": "BA_MUSICALLESSON",
+          "max": 10,
+          "requires": {},
+          "id": "ro_ba_musicallesson"
+        },
+        {
+          "key": "BA_MUSICALSTRIKE",
+          "max": 5,
+          "requires": {
+            "BA_MUSICALLESSON": 3
+          },
+          "id": "ro_ba_musicalstrike"
+        },
+        {
+          "key": "BA_DISSONANCE",
+          "max": 5,
+          "requires": {
+            "BA_MUSICALLESSON": 1,
+            "BD_ADAPTATION": 1
+          },
+          "id": "dissonance"
+        },
+        {
+          "key": "BA_FROSTJOKER",
+          "max": 5,
+          "requires": {
+            "BD_ENCORE": 1
+          },
+          "id": "ro_ba_frostjoker"
+        },
+        {
+          "key": "BA_WHISTLE",
+          "max": 10,
+          "requires": {
+            "BA_DISSONANCE": 3
+          },
+          "id": "ro_ba_whistle"
+        },
+        {
+          "key": "BA_ASSASSINCROSS",
+          "max": 10,
+          "requires": {
+            "BA_DISSONANCE": 3
+          },
+          "id": "ro_ba_assassincross"
+        },
+        {
+          "key": "BA_POEMBRAGI",
+          "max": 10,
+          "requires": {
+            "BA_DISSONANCE": 3
+          },
+          "id": "ro_ba_poembragi"
+        },
+        {
+          "key": "BA_APPLEIDUN",
+          "max": 10,
+          "requires": {
+            "BA_DISSONANCE": 3
+          },
+          "id": "ro_ba_appleidun"
+        },
+        {
+          "key": "BD_ADAPTATION",
+          "max": 1,
+          "requires": {},
+          "id": "ro_bd_adaptation"
+        },
+        {
+          "key": "BD_ENCORE",
+          "max": 1,
+          "requires": {
+            "BD_ADAPTATION": 1
+          },
+          "id": "ro_bd_encore"
+        },
+        {
+          "key": "BD_LULLABY",
+          "max": 1,
+          "requires": {
+            "BA_WHISTLE": 10
+          },
+          "id": "lullaby"
+        },
+        {
+          "key": "BD_RICHMANKIM",
+          "max": 5,
+          "requires": {
+            "BD_SIEGFRIED": 3
+          },
+          "id": "ro_bd_richmankim"
+        },
+        {
+          "key": "BD_ETERNALCHAOS",
+          "max": 1,
+          "requires": {
+            "BD_ROKISWEIL": 1
+          },
+          "id": "ro_bd_eternalchaos"
+        },
+        {
+          "key": "BD_DRUMBATTLEFIELD",
+          "max": 5,
+          "requires": {
+            "BA_APPLEIDUN": 10
+          },
+          "id": "drum_battlefield"
+        },
+        {
+          "key": "BD_RINGNIBELUNGEN",
+          "max": 5,
+          "requires": {
+            "BD_DRUMBATTLEFIELD": 3
+          },
+          "id": "ro_bd_ringnibelungen"
+        },
+        {
+          "key": "BD_ROKISWEIL",
+          "max": 1,
+          "requires": {
+            "BA_ASSASSINCROSS": 10
+          },
+          "id": "lokis_veil"
+        },
+        {
+          "key": "BD_INTOABYSS",
+          "max": 1,
+          "requires": {
+            "BD_LULLABY": 1
+          },
+          "id": "ro_bd_intoabyss"
+        },
+        {
+          "key": "BD_SIEGFRIED",
+          "max": 5,
+          "requires": {
+            "BA_POEMBRAGI": 10
+          },
+          "id": "siegfried"
+        },
+        {
+          "key": "BA_PANGVOICE",
+          "max": 1,
+          "requires": {},
+          "id": "ro_ba_pangvoice"
+        }
+      ]
+    },
+    "dancer": {
+      "inherits": [
+        "archer"
+      ],
+      "skills": [
+        {
+          "key": "DC_DANCINGLESSON",
+          "max": 10,
+          "requires": {},
+          "id": "ro_dc_dancinglesson"
+        },
+        {
+          "key": "DC_THROWARROW",
+          "max": 5,
+          "requires": {
+            "DC_DANCINGLESSON": 3
+          },
+          "id": "ro_dc_throwarrow"
+        },
+        {
+          "key": "DC_UGLYDANCE",
+          "max": 5,
+          "requires": {
+            "DC_DANCINGLESSON": 1,
+            "BD_ADAPTATION": 1
+          },
+          "id": "ro_dc_uglydance"
+        },
+        {
+          "key": "DC_SCREAM",
+          "max": 5,
+          "requires": {
+            "BD_ENCORE": 1
+          },
+          "id": "ro_dc_scream"
+        },
+        {
+          "key": "DC_HUMMING",
+          "max": 10,
+          "requires": {
+            "DC_UGLYDANCE": 3
+          },
+          "id": "ro_dc_humming"
+        },
+        {
+          "key": "DC_DONTFORGETME",
+          "max": 10,
+          "requires": {
+            "DC_UGLYDANCE": 3
+          },
+          "id": "ro_dc_dontforgetme"
+        },
+        {
+          "key": "DC_FORTUNEKISS",
+          "max": 10,
+          "requires": {
+            "DC_UGLYDANCE": 3
+          },
+          "id": "ro_dc_fortunekiss"
+        },
+        {
+          "key": "DC_SERVICEFORYOU",
+          "max": 10,
+          "requires": {
+            "DC_UGLYDANCE": 3
+          },
+          "id": "ro_dc_serviceforyou"
+        },
+        {
+          "key": "BD_ADAPTATION",
+          "max": 1,
+          "requires": {},
+          "id": "ro_bd_adaptation"
+        },
+        {
+          "key": "BD_ENCORE",
+          "max": 1,
+          "requires": {
+            "BD_ADAPTATION": 1
+          },
+          "id": "ro_bd_encore"
+        },
+        {
+          "key": "BD_LULLABY",
+          "max": 1,
+          "requires": {
+            "DC_HUMMING": 10
+          },
+          "id": "lullaby"
+        },
+        {
+          "key": "BD_RICHMANKIM",
+          "max": 5,
+          "requires": {
+            "BD_SIEGFRIED": 3
+          },
+          "id": "ro_bd_richmankim"
+        },
+        {
+          "key": "BD_ETERNALCHAOS",
+          "max": 1,
+          "requires": {
+            "BD_ROKISWEIL": 1
+          },
+          "id": "ro_bd_eternalchaos"
+        },
+        {
+          "key": "BD_DRUMBATTLEFIELD",
+          "max": 5,
+          "requires": {
+            "DC_SERVICEFORYOU": 10
+          },
+          "id": "drum_battlefield"
+        },
+        {
+          "key": "BD_RINGNIBELUNGEN",
+          "max": 5,
+          "requires": {
+            "BD_DRUMBATTLEFIELD": 3
+          },
+          "id": "ro_bd_ringnibelungen"
+        },
+        {
+          "key": "BD_ROKISWEIL",
+          "max": 1,
+          "requires": {
+            "DC_DONTFORGETME": 10
+          },
+          "id": "lokis_veil"
+        },
+        {
+          "key": "BD_INTOABYSS",
+          "max": 1,
+          "requires": {
+            "BD_LULLABY": 1
+          },
+          "id": "ro_bd_intoabyss"
+        },
+        {
+          "key": "BD_SIEGFRIED",
+          "max": 5,
+          "requires": {
+            "DC_FORTUNEKISS": 10
+          },
+          "id": "siegfried"
+        },
+        {
+          "key": "DC_WINKCHARM",
+          "max": 1,
+          "requires": {},
+          "id": "ro_dc_winkcharm"
+        }
+      ]
+    },
+    "priest": {
+      "inherits": [
+        "acolyte"
+      ],
+      "skills": [
+        {
+          "key": "MG_SRECOVERY",
+          "max": 10,
+          "requires": {},
+          "id": "sp_recovery"
+        },
+        {
+          "key": "MG_SAFETYWALL",
+          "max": 10,
+          "requires": {
+            "PR_ASPERSIO": 4,
+            "PR_SANCTUARY": 3
+          },
+          "id": "safety_wall"
+        },
+        {
+          "key": "ALL_RESURRECTION",
+          "max": 4,
+          "requires": {
+            "PR_STRECOVERY": 1,
+            "MG_SRECOVERY": 4
+          },
+          "id": "ro_all_resurrection"
+        },
+        {
+          "key": "PR_MACEMASTERY",
+          "max": 10,
+          "requires": {},
+          "id": "ro_pr_macemastery"
+        },
+        {
+          "key": "PR_IMPOSITIO",
+          "max": 5,
+          "requires": {},
+          "id": "impositio"
+        },
+        {
+          "key": "PR_SUFFRAGIUM",
+          "max": 3,
+          "requires": {
+            "PR_IMPOSITIO": 2
+          },
+          "id": "ro_pr_suffragium"
+        },
+        {
+          "key": "PR_ASPERSIO",
+          "max": 5,
+          "requires": {
+            "AL_HOLYWATER": 1,
+            "PR_IMPOSITIO": 3
+          },
+          "id": "ro_pr_aspersio"
+        },
+        {
+          "key": "PR_BENEDICTIO",
+          "max": 5,
+          "requires": {
+            "PR_GLORIA": 3,
+            "PR_ASPERSIO": 5
+          },
+          "id": "benedictio"
+        },
+        {
+          "key": "PR_SANCTUARY",
+          "max": 10,
+          "requires": {
+            "AL_HEAL": 1
+          },
+          "id": "sanctuary"
+        },
+        {
+          "key": "PR_SLOWPOISON",
+          "max": 4,
+          "requires": {},
+          "id": "ro_pr_slowpoison"
+        },
+        {
+          "key": "PR_STRECOVERY",
+          "max": 1,
+          "requires": {},
+          "id": "ro_pr_strecovery"
+        },
+        {
+          "key": "PR_KYRIE",
+          "max": 10,
+          "requires": {
+            "AL_ANGELUS": 2
+          },
+          "id": "ro_pr_kyrie"
+        },
+        {
+          "key": "PR_MAGNIFICAT",
+          "max": 5,
+          "requires": {},
+          "id": "magnificat"
+        },
+        {
+          "key": "PR_GLORIA",
+          "max": 5,
+          "requires": {
+            "PR_KYRIE": 4,
+            "PR_MAGNIFICAT": 3
+          },
+          "id": "ro_pr_gloria"
+        },
+        {
+          "key": "PR_LEXDIVINA",
+          "max": 10,
+          "requires": {
+            "AL_RUWACH": 1
+          },
+          "id": "ro_pr_lexdivina"
+        },
+        {
+          "key": "PR_TURNUNDEAD",
+          "max": 10,
+          "requires": {
+            "ALL_RESURRECTION": 1,
+            "PR_LEXDIVINA": 3
+          },
+          "id": "ro_pr_turnundead"
+        },
+        {
+          "key": "PR_LEXAETERNA",
+          "max": 1,
+          "requires": {
+            "PR_LEXDIVINA": 5
+          },
+          "id": "ro_pr_lexaeterna"
+        },
+        {
+          "key": "PR_MAGNUS",
+          "max": 10,
+          "requires": {
+            "MG_SAFETYWALL": 1,
+            "PR_LEXAETERNA": 1,
+            "PR_TURNUNDEAD": 3
+          },
+          "id": "magnus_exorcismus"
+        },
+        {
+          "key": "PR_REDEMPTIO",
+          "max": 1,
+          "requires": {},
+          "id": "ro_pr_redemptio"
+        }
+      ]
+    },
+    "monk": {
+      "inherits": [
+        "acolyte"
+      ],
+      "skills": [
+        {
+          "key": "MO_IRONHAND",
+          "max": 10,
+          "requires": {
+            "AL_DEMONBANE": 10,
+            "AL_DP": 10
+          },
+          "id": "ro_mo_ironhand"
+        },
+        {
+          "key": "MO_SPIRITSRECOVERY",
+          "max": 5,
+          "requires": {
+            "MO_BLADESTOP": 2
+          },
+          "id": "ro_mo_spiritsrecovery"
+        },
+        {
+          "key": "MO_CALLSPIRITS",
+          "max": 5,
+          "requires": {
+            "MO_IRONHAND": 2
+          },
+          "id": "call_spirits"
+        },
+        {
+          "key": "MO_ABSORBSPIRITS",
+          "max": 1,
+          "requires": {
+            "MO_CALLSPIRITS": 5
+          },
+          "id": "ro_mo_absorbspirits"
+        },
+        {
+          "key": "MO_TRIPLEATTACK",
+          "max": 10,
+          "requires": {
+            "MO_DODGE": 5
+          },
+          "id": "ro_mo_tripleattack"
+        },
+        {
+          "key": "MO_BODYRELOCATION",
+          "max": 1,
+          "requires": {
+            "MO_EXTREMITYFIST": 3,
+            "MO_SPIRITSRECOVERY": 2,
+            "MO_STEELBODY": 3
+          },
+          "id": "ro_mo_bodyrelocation"
+        },
+        {
+          "key": "MO_DODGE",
+          "max": 10,
+          "requires": {
+            "MO_IRONHAND": 5,
+            "MO_CALLSPIRITS": 5
+          },
+          "id": "ro_mo_dodge"
+        },
+        {
+          "key": "MO_INVESTIGATE",
+          "max": 5,
+          "requires": {
+            "MO_CALLSPIRITS": 5
+          },
+          "id": "ro_mo_investigate"
+        },
+        {
+          "key": "MO_FINGEROFFENSIVE",
+          "max": 5,
+          "requires": {
+            "MO_INVESTIGATE": 3
+          },
+          "id": "finger_offensive"
+        },
+        {
+          "key": "MO_STEELBODY",
+          "max": 5,
+          "requires": {
+            "MO_COMBOFINISH": 3
+          },
+          "id": "ro_mo_steelbody"
+        },
+        {
+          "key": "MO_BLADESTOP",
+          "max": 5,
+          "requires": {
+            "MO_DODGE": 5
+          },
+          "id": "ro_mo_bladestop"
+        },
+        {
+          "key": "MO_EXPLOSIONSPIRITS",
+          "max": 5,
+          "requires": {
+            "MO_ABSORBSPIRITS": 1
+          },
+          "id": "fury"
+        },
+        {
+          "key": "MO_EXTREMITYFIST",
+          "max": 5,
+          "requires": {
+            "MO_EXPLOSIONSPIRITS": 3,
+            "MO_FINGEROFFENSIVE": 3
+          },
+          "id": "asura_strike"
+        },
+        {
+          "key": "MO_CHAINCOMBO",
+          "max": 5,
+          "requires": {
+            "MO_TRIPLEATTACK": 5
+          },
+          "id": "chain_combo"
+        },
+        {
+          "key": "MO_COMBOFINISH",
+          "max": 5,
+          "requires": {
+            "MO_CHAINCOMBO": 3
+          },
+          "id": "combo_finish"
+        },
+        {
+          "key": "MO_KITRANSLATION",
+          "max": 1,
+          "requires": {},
+          "id": "ro_mo_kitranslation"
+        },
+        {
+          "key": "MO_BALKYOUNG",
+          "max": 1,
+          "requires": {},
+          "id": "ro_mo_balkyoung"
+        }
+      ]
+    },
+    "assassin": {
+      "inherits": [
+        "thief"
+      ],
+      "skills": [
+        {
+          "key": "AS_RIGHT",
+          "max": 5,
+          "requires": {},
+          "id": "ro_as_right"
+        },
+        {
+          "key": "AS_LEFT",
+          "max": 5,
+          "requires": {
+            "AS_RIGHT": 2
+          },
+          "id": "ro_as_left"
+        },
+        {
+          "key": "AS_KATAR",
+          "max": 10,
+          "requires": {},
+          "id": "ro_as_katar"
+        },
+        {
+          "key": "AS_CLOAKING",
+          "max": 10,
+          "requires": {
+            "TF_HIDING": 2
+          },
+          "id": "cloaking"
+        },
+        {
+          "key": "AS_SONICBLOW",
+          "max": 10,
+          "requires": {
+            "AS_KATAR": 4
+          },
+          "id": "sonic_blow"
+        },
+        {
+          "key": "AS_GRIMTOOTH",
+          "max": 5,
+          "requires": {
+            "AS_CLOAKING": 2,
+            "AS_SONICBLOW": 5
+          },
+          "id": "grimtooth"
+        },
+        {
+          "key": "AS_ENCHANTPOISON",
+          "max": 10,
+          "requires": {
+            "TF_POISON": 1
+          },
+          "id": "enchant_poison"
+        },
+        {
+          "key": "AS_POISONREACT",
+          "max": 10,
+          "requires": {
+            "AS_ENCHANTPOISON": 3
+          },
+          "id": "ro_as_poisonreact"
+        },
+        {
+          "key": "AS_VENOMDUST",
+          "max": 10,
+          "requires": {
+            "AS_ENCHANTPOISON": 5
+          },
+          "id": "venom_dust"
+        },
+        {
+          "key": "AS_SPLASHER",
+          "max": 10,
+          "requires": {
+            "AS_POISONREACT": 5,
+            "AS_VENOMDUST": 5
+          },
+          "id": "ro_as_splasher"
+        },
+        {
+          "key": "AS_SONICACCEL",
+          "max": 1,
+          "requires": {},
+          "id": "ro_as_sonicaccel"
+        },
+        {
+          "key": "AS_VENOMKNIFE",
+          "max": 1,
+          "requires": {},
+          "id": "venom_knife"
+        }
+      ]
+    },
+    "rogue": {
+      "inherits": [
+        "thief"
+      ],
+      "skills": [
+        {
+          "key": "SM_SWORD",
+          "max": 10,
+          "requires": {},
+          "id": "sword_mastery"
+        },
+        {
+          "key": "AC_VULTURE",
+          "max": 10,
+          "requires": {},
+          "id": "vultures_eye"
+        },
+        {
+          "key": "AC_DOUBLE",
+          "max": 10,
+          "requires": {
+            "AC_VULTURE": 10
+          },
+          "id": "double_strafe"
+        },
+        {
+          "key": "HT_REMOVETRAP",
+          "max": 1,
+          "requires": {
+            "AC_DOUBLE": 5
+          },
+          "id": "ro_ht_removetrap"
+        },
+        {
+          "key": "RG_SNATCHER",
+          "max": 10,
+          "requires": {
+            "TF_STEAL": 1
+          },
+          "id": "ro_rg_snatcher"
+        },
+        {
+          "key": "RG_STEALCOIN",
+          "max": 10,
+          "requires": {
+            "RG_SNATCHER": 4
+          },
+          "id": "steal_coin"
+        },
+        {
+          "key": "RG_BACKSTAP",
+          "max": 10,
+          "requires": {
+            "RG_STEALCOIN": 4
+          },
+          "id": "back_stab"
+        },
+        {
+          "key": "RG_TUNNELDRIVE",
+          "max": 5,
+          "requires": {
+            "TF_HIDING": 1
+          },
+          "id": "ro_rg_tunneldrive"
+        },
+        {
+          "key": "RG_RAID",
+          "max": 5,
+          "requires": {
+            "RG_BACKSTAP": 2,
+            "RG_TUNNELDRIVE": 2
+          },
+          "id": "raid"
+        },
+        {
+          "key": "RG_STRIPWEAPON",
+          "max": 5,
+          "requires": {
+            "RG_STRIPARMOR": 5
+          },
+          "id": "divest_weapon"
+        },
+        {
+          "key": "RG_STRIPSHIELD",
+          "max": 5,
+          "requires": {
+            "RG_STRIPHELM": 5
+          },
+          "id": "ro_rg_stripshield"
+        },
+        {
+          "key": "RG_STRIPARMOR",
+          "max": 5,
+          "requires": {
+            "RG_STRIPSHIELD": 5
+          },
+          "id": "ro_rg_striparmor"
+        },
+        {
+          "key": "RG_STRIPHELM",
+          "max": 5,
+          "requires": {
+            "RG_STEALCOIN": 2
+          },
+          "id": "ro_rg_striphelm"
+        },
+        {
+          "key": "RG_INTIMIDATE",
+          "max": 5,
+          "requires": {
+            "RG_BACKSTAP": 4,
+            "RG_RAID": 5
+          },
+          "id": "intimidate"
+        },
+        {
+          "key": "RG_GRAFFITI",
+          "max": 1,
+          "requires": {
+            "RG_FLAGGRAFFITI": 5
+          },
+          "id": "graffiti"
+        },
+        {
+          "key": "RG_FLAGGRAFFITI",
+          "max": 5,
+          "requires": {
+            "RG_CLEANER": 1
+          },
+          "id": "ro_rg_flaggraffiti"
+        },
+        {
+          "key": "RG_CLEANER",
+          "max": 1,
+          "requires": {
+            "RG_GANGSTER": 1
+          },
+          "id": "ro_rg_cleaner"
+        },
+        {
+          "key": "RG_GANGSTER",
+          "max": 1,
+          "requires": {
+            "RG_STRIPSHIELD": 3
+          },
+          "id": "ro_rg_gangster"
+        },
+        {
+          "key": "RG_COMPULSION",
+          "max": 5,
+          "requires": {
+            "RG_GANGSTER": 1
+          },
+          "id": "ro_rg_compulsion"
+        },
+        {
+          "key": "RG_PLAGIARISM",
+          "max": 10,
+          "requires": {
+            "RG_INTIMIDATE": 5
+          },
+          "id": "ro_rg_plagiarism"
+        },
+        {
+          "key": "RG_CLOSECONFINE",
+          "max": 1,
+          "requires": {},
+          "id": "ro_rg_closeconfine"
+        }
+      ]
+    },
+    "blacksmith": {
+      "inherits": [
+        "merchant"
+      ],
+      "skills": [
+        {
+          "key": "BS_IRON",
+          "max": 5,
+          "requires": {},
+          "id": "ro_bs_iron"
+        },
+        {
+          "key": "BS_STEEL",
+          "max": 5,
+          "requires": {
+            "BS_IRON": 1
+          },
+          "id": "ro_bs_steel"
+        },
+        {
+          "key": "BS_ENCHANTEDSTONE",
+          "max": 5,
+          "requires": {
+            "BS_IRON": 1
+          },
+          "id": "ro_bs_enchantedstone"
+        },
+        {
+          "key": "BS_ORIDEOCON",
+          "max": 5,
+          "requires": {
+            "BS_ENCHANTEDSTONE": 1
+          },
+          "id": "ro_bs_orideocon"
+        },
+        {
+          "key": "BS_DAGGER",
+          "max": 3,
+          "requires": {},
+          "id": "ro_bs_dagger"
+        },
+        {
+          "key": "BS_SWORD",
+          "max": 3,
+          "requires": {
+            "BS_DAGGER": 1
+          },
+          "id": "ro_bs_sword"
+        },
+        {
+          "key": "BS_TWOHANDSWORD",
+          "max": 3,
+          "requires": {
+            "BS_SWORD": 1
+          },
+          "id": "ro_bs_twohandsword"
+        },
+        {
+          "key": "BS_AXE",
+          "max": 3,
+          "requires": {
+            "BS_SWORD": 2
+          },
+          "id": "ro_bs_axe"
+        },
+        {
+          "key": "BS_MACE",
+          "max": 3,
+          "requires": {
+            "BS_KNUCKLE": 1
+          },
+          "id": "ro_bs_mace"
+        },
+        {
+          "key": "BS_KNUCKLE",
+          "max": 3,
+          "requires": {
+            "BS_DAGGER": 1
+          },
+          "id": "ro_bs_knuckle"
+        },
+        {
+          "key": "BS_SPEAR",
+          "max": 3,
+          "requires": {
+            "BS_DAGGER": 2
+          },
+          "id": "ro_bs_spear"
+        },
+        {
+          "key": "BS_HILTBINDING",
+          "max": 1,
+          "requires": {},
+          "id": "ro_bs_hiltbinding"
+        },
+        {
+          "key": "BS_FINDINGORE",
+          "max": 1,
+          "requires": {
+            "BS_STEEL": 1,
+            "BS_HILTBINDING": 1
+          },
+          "id": "ore_discovery"
+        },
+        {
+          "key": "BS_WEAPONRESEARCH",
+          "max": 10,
+          "requires": {
+            "BS_HILTBINDING": 1
+          },
+          "id": "ro_bs_weaponresearch"
+        },
+        {
+          "key": "BS_REPAIRWEAPON",
+          "max": 1,
+          "requires": {
+            "BS_WEAPONRESEARCH": 1
+          },
+          "id": "ro_bs_repairweapon"
+        },
+        {
+          "key": "BS_SKINTEMPER",
+          "max": 5,
+          "requires": {},
+          "id": "ro_bs_skintemper"
+        },
+        {
+          "key": "BS_HAMMERFALL",
+          "max": 5,
+          "requires": {},
+          "id": "ro_bs_hammerfall"
+        },
+        {
+          "key": "BS_ADRENALINE",
+          "max": 5,
+          "requires": {
+            "BS_HAMMERFALL": 2
+          },
+          "id": "ro_bs_adrenaline"
+        },
+        {
+          "key": "BS_WEAPONPERFECT",
+          "max": 5,
+          "requires": {
+            "BS_WEAPONRESEARCH": 2,
+            "BS_ADRENALINE": 2
+          },
+          "id": "weapon_perfection"
+        },
+        {
+          "key": "BS_OVERTHRUST",
+          "max": 5,
+          "requires": {
+            "BS_ADRENALINE": 3
+          },
+          "id": "ro_bs_overthrust"
+        },
+        {
+          "key": "BS_MAXIMIZE",
+          "max": 5,
+          "requires": {
+            "BS_WEAPONPERFECT": 3,
+            "BS_OVERTHRUST": 2
+          },
+          "id": "ro_bs_maximize"
+        },
+        {
+          "key": "BS_UNFAIRLYTRICK",
+          "max": 1,
+          "requires": {},
+          "id": "ro_bs_unfairlytrick"
+        },
+        {
+          "key": "BS_GREED",
+          "max": 1,
+          "requires": {},
+          "id": "greed"
+        },
+        {
+          "key": "BS_ADRENALINE2",
+          "max": 1,
+          "requires": {
+            "BS_ADRENALINE": 5
+          },
+          "id": "ro_bs_adrenaline2"
+        }
+      ]
+    },
+    "alchemist": {
+      "inherits": [
+        "merchant"
+      ],
+      "skills": [
+        {
+          "key": "AM_AXEMASTERY",
+          "max": 10,
+          "requires": {},
+          "id": "ro_am_axemastery"
+        },
+        {
+          "key": "AM_LEARNINGPOTION",
+          "max": 10,
+          "requires": {},
+          "id": "ro_am_learningpotion"
+        },
+        {
+          "key": "AM_PHARMACY",
+          "max": 10,
+          "requires": {
+            "AM_LEARNINGPOTION": 5
+          },
+          "id": "ro_am_pharmacy"
+        },
+        {
+          "key": "AM_DEMONSTRATION",
+          "max": 5,
+          "requires": {
+            "AM_PHARMACY": 4
+          },
+          "id": "demonstration"
+        },
+        {
+          "key": "AM_ACIDTERROR",
+          "max": 5,
+          "requires": {
+            "AM_PHARMACY": 5
+          },
+          "id": "acid_terror"
+        },
+        {
+          "key": "AM_POTIONPITCHER",
+          "max": 5,
+          "requires": {
+            "AM_PHARMACY": 3
+          },
+          "id": "potion_pitcher"
+        },
+        {
+          "key": "AM_CANNIBALIZE",
+          "max": 5,
+          "requires": {
+            "AM_PHARMACY": 6
+          },
+          "id": "summon_flora"
+        },
+        {
+          "key": "AM_SPHEREMINE",
+          "max": 5,
+          "requires": {
+            "AM_PHARMACY": 2
+          },
+          "id": "ro_am_spheremine"
+        },
+        {
+          "key": "AM_CP_WEAPON",
+          "max": 5,
+          "requires": {
+            "AM_CP_ARMOR": 3
+          },
+          "id": "ro_am_cp_weapon"
+        },
+        {
+          "key": "AM_CP_SHIELD",
+          "max": 5,
+          "requires": {
+            "AM_CP_HELM": 3
+          },
+          "id": "ro_am_cp_shield"
+        },
+        {
+          "key": "AM_CP_ARMOR",
+          "max": 5,
+          "requires": {
+            "AM_CP_SHIELD": 3
+          },
+          "id": "chemical_protection"
+        },
+        {
+          "key": "AM_CP_HELM",
+          "max": 5,
+          "requires": {
+            "AM_PHARMACY": 2
+          },
+          "id": "ro_am_cp_helm"
+        },
+        {
+          "key": "AM_BIOETHICS",
+          "max": 1,
+          "requires": {},
+          "id": "homunculus"
+        },
+        {
+          "key": "AM_CALLHOMUN",
+          "max": 1,
+          "requires": {
+            "AM_REST": 1
+          },
+          "id": "call_homunculus"
+        },
+        {
+          "key": "AM_REST",
+          "max": 1,
+          "requires": {
+            "AM_BIOETHICS": 1
+          },
+          "id": "ro_am_rest"
+        },
+        {
+          "key": "AM_RESURRECTHOMUN",
+          "max": 5,
+          "requires": {
+            "AM_CALLHOMUN": 1
+          },
+          "id": "ro_am_resurrecthomun"
+        },
+        {
+          "key": "AM_BERSERKPITCHER",
+          "max": 1,
+          "requires": {},
+          "id": "ro_am_berserkpitcher"
+        },
+        {
+          "key": "AM_TWILIGHT1",
+          "max": 1,
+          "requires": {
+            "AM_PHARMACY": 10
+          },
+          "id": "ro_am_twilight1"
+        },
+        {
+          "key": "AM_TWILIGHT2",
+          "max": 1,
+          "requires": {
+            "AM_PHARMACY": 10
+          },
+          "id": "ro_am_twilight2"
+        },
+        {
+          "key": "AM_TWILIGHT3",
+          "max": 1,
+          "requires": {
+            "AM_PHARMACY": 10
+          },
+          "id": "ro_am_twilight3"
+        }
+      ]
+    },
+    "star_gladiator": {
+      "inherits": [
+        "taekwon"
+      ],
+      "skills": [
+        {
+          "key": "SG_FEEL",
+          "max": 3,
+          "requires": {},
+          "id": "ro_sg_feel"
+        },
+        {
+          "key": "SG_SUN_WARM",
+          "max": 3,
+          "requires": {
+            "SG_FEEL": 1
+          },
+          "id": "warmth_sun"
+        },
+        {
+          "key": "SG_MOON_WARM",
+          "max": 3,
+          "requires": {
+            "SG_FEEL": 2
+          },
+          "id": "ro_sg_moon_warm"
+        },
+        {
+          "key": "SG_STAR_WARM",
+          "max": 3,
+          "requires": {
+            "SG_FEEL": 3
+          },
+          "id": "ro_sg_star_warm"
+        },
+        {
+          "key": "SG_SUN_COMFORT",
+          "max": 4,
+          "requires": {
+            "SG_FEEL": 1
+          },
+          "id": "ro_sg_sun_comfort"
+        },
+        {
+          "key": "SG_MOON_COMFORT",
+          "max": 4,
+          "requires": {
+            "SG_FEEL": 2
+          },
+          "id": "ro_sg_moon_comfort"
+        },
+        {
+          "key": "SG_STAR_COMFORT",
+          "max": 4,
+          "requires": {
+            "SG_FEEL": 3
+          },
+          "id": "ro_sg_star_comfort"
+        },
+        {
+          "key": "SG_HATE",
+          "max": 3,
+          "requires": {},
+          "id": "ro_sg_hate"
+        },
+        {
+          "key": "SG_SUN_ANGER",
+          "max": 3,
+          "requires": {
+            "SG_HATE": 1
+          },
+          "id": "ro_sg_sun_anger"
+        },
+        {
+          "key": "SG_MOON_ANGER",
+          "max": 3,
+          "requires": {
+            "SG_HATE": 2
+          },
+          "id": "ro_sg_moon_anger"
+        },
+        {
+          "key": "SG_STAR_ANGER",
+          "max": 3,
+          "requires": {
+            "SG_HATE": 3
+          },
+          "id": "ro_sg_star_anger"
+        },
+        {
+          "key": "SG_SUN_BLESS",
+          "max": 5,
+          "requires": {
+            "SG_FEEL": 1,
+            "SG_HATE": 1
+          },
+          "id": "ro_sg_sun_bless"
+        },
+        {
+          "key": "SG_MOON_BLESS",
+          "max": 5,
+          "requires": {
+            "SG_FEEL": 2,
+            "SG_HATE": 2
+          },
+          "id": "ro_sg_moon_bless"
+        },
+        {
+          "key": "SG_STAR_BLESS",
+          "max": 5,
+          "requires": {
+            "SG_FEEL": 3,
+            "SG_HATE": 3
+          },
+          "id": "ro_sg_star_bless"
+        },
+        {
+          "key": "SG_DEVIL",
+          "max": 10,
+          "requires": {},
+          "id": "ro_sg_devil"
+        },
+        {
+          "key": "SG_FRIEND",
+          "max": 3,
+          "requires": {},
+          "id": "ro_sg_friend"
+        },
+        {
+          "key": "SG_KNOWLEDGE",
+          "max": 10,
+          "requires": {},
+          "id": "ro_sg_knowledge"
+        },
+        {
+          "key": "SG_FUSION",
+          "max": 1,
+          "requires": {
+            "SG_KNOWLEDGE": 9
+          },
+          "id": "union"
+        }
+      ]
+    },
+    "soul_linker": {
+      "inherits": [
+        "taekwon"
+      ],
+      "skills": [
+        {
+          "key": "SL_ALCHEMIST",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_alchemist"
+        },
+        {
+          "key": "SL_MONK",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_monk"
+        },
+        {
+          "key": "SL_STAR",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_star"
+        },
+        {
+          "key": "SL_SAGE",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_sage"
+        },
+        {
+          "key": "SL_CRUSADER",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_crusader"
+        },
+        {
+          "key": "SL_SUPERNOVICE",
+          "max": 5,
+          "requires": {
+            "SL_STAR": 1
+          },
+          "id": "ro_sl_supernovice"
+        },
+        {
+          "key": "SL_KNIGHT",
+          "max": 5,
+          "requires": {
+            "SL_CRUSADER": 1
+          },
+          "id": "ro_sl_knight"
+        },
+        {
+          "key": "SL_WIZARD",
+          "max": 5,
+          "requires": {
+            "SL_SAGE": 1
+          },
+          "id": "ro_sl_wizard"
+        },
+        {
+          "key": "SL_PRIEST",
+          "max": 5,
+          "requires": {
+            "SL_MONK": 1
+          },
+          "id": "ro_sl_priest"
+        },
+        {
+          "key": "SL_BARDDANCER",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_barddancer"
+        },
+        {
+          "key": "SL_ROGUE",
+          "max": 5,
+          "requires": {
+            "SL_ASSASIN": 1
+          },
+          "id": "ro_sl_rogue"
+        },
+        {
+          "key": "SL_ASSASIN",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_assasin"
+        },
+        {
+          "key": "SL_BLACKSMITH",
+          "max": 5,
+          "requires": {
+            "SL_ALCHEMIST": 1
+          },
+          "id": "ro_sl_blacksmith"
+        },
+        {
+          "key": "SL_HUNTER",
+          "max": 5,
+          "requires": {
+            "SL_BARDDANCER": 1
+          },
+          "id": "ro_sl_hunter"
+        },
+        {
+          "key": "SL_SOULLINKER",
+          "max": 5,
+          "requires": {
+            "SL_STAR": 1
+          },
+          "id": "ro_sl_soullinker"
+        },
+        {
+          "key": "SL_KAIZEL",
+          "max": 7,
+          "requires": {
+            "SL_PRIEST": 1
+          },
+          "id": "kaizel"
+        },
+        {
+          "key": "SL_KAAHI",
+          "max": 7,
+          "requires": {
+            "SL_PRIEST": 1,
+            "SL_CRUSADER": 1,
+            "SL_MONK": 1
+          },
+          "id": "kaahi"
+        },
+        {
+          "key": "SL_KAUPE",
+          "max": 3,
+          "requires": {
+            "SL_ROGUE": 1,
+            "SL_ASSASIN": 1
+          },
+          "id": "kaupe"
+        },
+        {
+          "key": "SL_KAITE",
+          "max": 7,
+          "requires": {
+            "SL_WIZARD": 1,
+            "SL_SAGE": 1
+          },
+          "id": "ro_sl_kaite"
+        },
+        {
+          "key": "SL_KAINA",
+          "max": 7,
+          "requires": {
+            "TK_SPTIME": 1
+          },
+          "id": "ro_sl_kaina"
+        },
+        {
+          "key": "SL_STIN",
+          "max": 7,
+          "requires": {
+            "SL_WIZARD": 1
+          },
+          "id": "estin"
+        },
+        {
+          "key": "SL_STUN",
+          "max": 7,
+          "requires": {
+            "SL_WIZARD": 1
+          },
+          "id": "estun"
+        },
+        {
+          "key": "SL_SMA",
+          "max": 10,
+          "requires": {
+            "SL_STIN": 7,
+            "SL_STUN": 7
+          },
+          "id": "esma"
+        },
+        {
+          "key": "SL_SWOO",
+          "max": 7,
+          "requires": {
+            "SL_PRIEST": 1
+          },
+          "id": "ro_sl_swoo"
+        },
+        {
+          "key": "SL_SKE",
+          "max": 3,
+          "requires": {
+            "SL_KNIGHT": 1
+          },
+          "id": "ro_sl_ske"
+        },
+        {
+          "key": "SL_SKA",
+          "max": 3,
+          "requires": {
+            "SL_MONK": 1
+          },
+          "id": "ro_sl_ska"
+        },
+        {
+          "key": "SL_HIGH",
+          "max": 5,
+          "requires": {
+            "SL_SUPERNOVICE": 5
+          },
+          "id": "ro_sl_high"
+        }
+      ]
+    }
+  }
+}
