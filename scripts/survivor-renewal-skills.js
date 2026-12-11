@@ -103,6 +103,7 @@ function survivorRenewalValue(value, rank, fallback = 0) {
 }
 
 // Only explicitly audited damaging native skills enter the combat card pool.
+const survivorRenewalNativeOverrides = new Set(["storm_gust","meteor_storm","fire_pillar","frost_nova"]);
 const survivorNativeAttackIds = new Set(["demonstration","venom_dust","blitz_beat","claymore_trap","chain_combo","combo_finish","asura_strike","finger_offensive","magnus_exorcismus","fire_pillar","frost_nova","meteor_storm","storm_gust"]);
 function survivorAttackCard(id) {
   const skill = survivorRenewal[id];
@@ -243,7 +244,7 @@ function survivorRenewalTargets(game, weapon, skill) {
   const mode = skill.kind;
   const reach = weapon.reach(game);
   if (mode === "heal") return game.priorityEnemies(8, reach).find(target => target.def.undead);
-  if (["provoke", "decreaseAgi", "relocate"].includes(mode) || mode === "attack" && skill.target !== "Self") {
+  if (["provoke", "decreaseAgi", "relocate"].includes(mode) || (mode === "attack" || survivorRenewalNativeOverrides.has(weapon.id)) && skill.target !== "Self") {
     const enemies = game.priorityEnemies(10, reach);
     return mode === "provoke"
       ? enemies.find(enemy => !enemy.def.boss && !(enemy.survivorProvoke?.until > game.time))
@@ -672,7 +673,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
 }
 
 function survivorRenewalWeapon(id, skill, create) {
-  const attack = skill.kind === "attack" || id === "storm_gust" || id === "meteor_storm" || id === "fire_pillar" || id === "frost_nova";
+  const attack = skill.kind === "attack" || survivorRenewalNativeOverrides.has(id);
   const weapon = create?.() ?? (attack ? we.bash : we.concentration).create();
   weapon.id = id;
   weapon.coffeeMaxLevel = skill.rank;
@@ -717,7 +718,7 @@ function survivorApplyRenewalDefinitions(registry) {
   for (const [id, skill] of Object.entries(survivorRenewal)) {
     const def = registry[id];
     if (!def) continue;
-    if (skill.kind === "native" && id !== "storm_gust" && id !== "meteor_storm" && id !== "fire_pillar" && id !== "frost_nova") {
+    if (skill.kind === "native" && !survivorRenewalNativeOverrides.has(id)) {
       registry[id] = {...def, name: skill.name, desc: level => survivorRenewalDescription(id, level)};
       continue;
     }
