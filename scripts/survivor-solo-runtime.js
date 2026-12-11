@@ -56,7 +56,7 @@ function survivorSkillOptionsIds(context) {
   const ids = [...coffeeEligible(context), ...context.loadout.starts.map(start => start.skill).filter(survivorRenewalAllowed), basic,
     ...(context.weapons?.map(weapon => weapon.id).filter(survivorRenewalAllowed) ?? []),
     ...([...(context.passiveRank?.keys() ?? [])].filter(survivorRenewalAllowed))];
-  return new Set(ids.map(id => survivorPriorityId(id, context)));
+  return new Set(ids.map(id => survivorPriorityId(id, context)).filter(survivorAttackCard));
 }
 
 function survivorPreferredSkill(game, offers, idOf) {
@@ -82,11 +82,11 @@ function survivorChooseLevelCard(game, hand) {
   const rules = soloRules(survivorUi.preferences, game.classDef.id);
   const constrained = Object.values(rules).some(rule => rule.banned || rule.cap !== null);
   return chooseSoloBuild(hand, {
-    allows: card => survivorRenewalAllowed(card.id) && !survivorBanned(game, card.id)
+    allows: card => survivorAttackCard(card.id) && !survivorBanned(game, card.id)
       && soloAllowsSkill(rules, survivorPriorityId(card.id, game), card.rank),
     pick: cards => survivorPreferredSkill(game, cards, card => card.id) ?? dE(game, cards),
     redraw: allows => game.rollChoices(allows),
-    constrained: constrained || hand.some(card => card.id !== "potion" && !survivorRenewalAllowed(card.id)),
+    constrained: constrained || hand.some(card => !survivorAttackCard(card.id)),
   });
 }
 
