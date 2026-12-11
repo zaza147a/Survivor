@@ -212,14 +212,27 @@ export function renewalAffixStats(affixes,quality){
 // Parse only audited constant card commands; never execute original script text.
 // Unknown commands are reported rather than approximated as another bonus.
 const renewalCardSimpleKeys=Object.freeze({bStr:"str",bAgi:"agi",bVit:"vit",bInt:"int",bDex:"dex",bLuk:"luk",bMaxHP:"maxHp",bMaxSP:"maxSp",bBaseAtk:"baseAtk",bMatk:"matk",bDef:"def",bMdef:"mdef",bHit:"hit",bFlee:"flee",bFlee2:"perfectFlee",bCritical:"critical"});
+const renewalCardRates=Object.freeze({bHPrecovRate:"hpRecoveryRate",bSPrecovRate:"spRecoveryRate",bMaxHPrate:"maxHpRate",bMaxSPrate:"maxSpRate",bLongAtkDef:"rangedResistance",bLongAtkRate:"rangedDamage",bVariableCastrate:"variableCastRate",bNoMagicDamage:"magicImmunity",bUseSPrate:"spCostRate",bSpeedRate:"speedRate",bShortWeaponDamageReturn:"meleeReflect",bMagicDamageReturn:"magicReflect",bCritAtkRate:"criticalDamage"});
+const renewalCardIndexed=Object.freeze({bAddEle:"damageElement",bAddRace:"damageRace",bSubRace:"resistRace",bSubEle:"resistElement",bAddEff:"attackStatus",bResEff:"resistStatus",bAddRace2:"damageRaceGroup",bCriticalAddRace:"criticalRace",bExpAddRace:"expRace",bSPGainRace:"spGainRace"});
+const renewalCardFlags=Object.freeze({bUnbreakableArmor:"unbreakableArmor",bNoCastCancel:"noCastCancel",bNoWalkDelay:"noWalkDelay",bNoSizeFix:"noSizeFix"});
 export function renewalCardEffects(card){
   if(card?.Type!=="Card"||typeof card.Script!=="string")return null;
-  const effects={},unsupported=[];
+  const effects={},indexed={},flags={},skills={},unsupported=[];
+  const add=(target,key,value)=>target[key]=(target[key]??0)+value;
   for(const command of card.Script.split(";").map(s=>s.trim()).filter(Boolean)){
-    const match=/^bonus\s+(b\w+)\s*,\s*(-?\d+)\s*$/.exec(command);
-    if(!match||!Object.hasOwn(renewalCardSimpleKeys,match[1])){unsupported.push(command);continue;}
-    const key=renewalCardSimpleKeys[match[1]];
-    effects[key]=(effects[key]??0)+Number(match[2]);
+    let m;
+    if((m=/^bonus\s+(b\w+)\s*,\s*(-?\d+)\s*$/.exec(command))&&(Object.hasOwn(renewalCardSimpleKeys,m[1])||Object.hasOwn(renewalCardRates,m[1]))){
+      add(effects,renewalCardSimpleKeys[m[1]]??renewalCardRates[m[1]],Number(m[2]));continue;
+    }
+    if((m=/^bonus2\s+(b\w+)\s*,\s*((?:Ele|RC2?|Eff)_\w+)\s*,\s*(-?\d+)$/.exec(command))&&Object.hasOwn(renewalCardIndexed,m[1])){
+      const key=renewalCardIndexed[m[1]];
+      const prefix={damageElement:"Ele_",resistElement:"Ele_",damageRace:"RC_",resistRace:"RC_",criticalRace:"RC_",expRace:"RC_",spGainRace:"RC_",damageRaceGroup:"RC2_",attackStatus:"Eff_",resistStatus:"Eff_"}[key];
+      if(m[2].startsWith(prefix)){add(indexed[key]??={},m[2].slice(prefix.length),Number(m[3]));continue;}
+    }
+    if((m=/^bonus\s+(b\w+)$/.exec(command))&&Object.hasOwn(renewalCardFlags,m[1])){flags[renewalCardFlags[m[1]]]=true;continue;}
+    if((m=/^bonus\s+bDefEle\s*,\s*Ele_(\w+)$/.exec(command))){flags.defenseElement=m[1];continue;}
+    if((m=/^skill\s+"([A-Z0-9_]+)"\s*,\s*(\d+)$/.exec(command))){skills[m[1]]=Math.max(skills[m[1]]??0,Number(m[2]));continue;}
+    unsupported.push(command);
   }
-  return {effects,unsupported,complete:unsupported.length===0};
+  return {effects,indexed,flags,skills,unsupported,complete:unsupported.length===0};
 }
