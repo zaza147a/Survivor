@@ -91,6 +91,8 @@ test('headless projectile attacks retain damage when visual effects are unavaila
     ['coldbolt', 4, 4, .45],
     ['firebolt', 3, 3, .45],
     ['soul_strike', 3, 2, .25],
+    ['frost_diver', 4, 1, .55],
+    ['ro_mg_fireball', 1, 1, .325],
   ]) {
     const delays = [];
     const hits = cast(id, rank, {enemies: [mob], delays});
@@ -132,4 +134,15 @@ test('configured permanent skills apply once at fixed rank without attack slots'
   registry.blessing.passive(stats,5,5);
   assert.equal(stats.str,105);
   assert.equal(stats.int,105);
+});
+
+
+test('fireball keeps its inner and outer damage ratio without rendering', () => {
+  const target = {x: 100, y: 0, def: {size: 0}};
+  const edge = {x: 150, y: 0, def: {size: 0}};
+  const delays = [];
+  const hits = cast('ro_mg_fireball', 10, {enemies: [target, edge], target, delays, matk: 400});
+  assert.equal(hits.length, 2);
+  assert.equal(hits[1].damage, Math.round(hits[0].damage * .75));
+  assert.ok(delays.some(delay => Math.abs(delay - .125) < 1e-9));
 });
