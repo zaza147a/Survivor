@@ -597,7 +597,7 @@ function survivorSightRasherAttack(game, weapon, skill, rank) {
   if (!survivorSightActive(game)) return false;
   const {x,y}=game.player;
   const half=(skill.area+.5)*32;
-  const enemies=[...new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))].filter(e=>!e.dead&&!e.removed&&Math.abs(e.x-x)<=half&&Math.abs(e.y-y)<=half);
+  const enemies=[...new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))].filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-x)<=half&&Math.abs(e.y-y)<=half);
   if(!enemies.length)return false;
   game.survivorSightUntil=0;
   game.clearBuff?.("ro_sight");
@@ -925,7 +925,7 @@ function survivorRenewalWeapon(id, skill, create) {
   weapon.aim = game => {
     if (id === "sight" && survivorSightActive(game)) return null;
     if (id === "ro_wz_sightblaster" && game.survivorSightBlasterUntil > game.time) return null;
-    if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
+    if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
     const target = survivorRenewalTargets(game, weapon, skill);
     if (target) return {kind: "enemy", e: target, all: [target]};
     if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi"].includes(skill.kind)) return null;
@@ -967,7 +967,7 @@ function survivorApplyRenewalDefinitions(registry) {
         passive: (stats, _power, rank) => survivorRenewalPassive(stats, rank ?? _power, skill)};
       continue;
     }
-    const oldCreate = survivorSkillCatalog.ported[id] || def.kind !== "weapon" ? undefined : def.create;
+    const oldCreate = survivorSkillCatalog.ported[id] || id === "sight" || def.kind !== "weapon" ? undefined : def.create;
     registry[id] = {...def, ...fields, kind: "weapon", passive: undefined,
       create: () => survivorRenewalWeapon(id, skill, oldCreate)};
   }
