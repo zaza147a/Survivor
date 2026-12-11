@@ -140,3 +140,5 @@
 - d292b72 / 63edf4a：水球術暫存戰鬥邏輯，依固定rAthena waterball.cpp及skill.cpp核對每球100+30×Lv%與施法者周圍水格。Lv1/2～3/4～5分別最多1/9/25球，缺少水源provider或乾地拒絕，天然水不消耗、暫時水格須consume成功，連續獨立傷害、死亡停止、視線檢查、防止同時重複施放。0.15秒間隔為暫定，原版計時/移動鎖、真正地圖水格、Deluge/Suiton提供者、原版投射物動畫均未整合；目前只用str_waterhit命中特效，仍review。新增回歸測試，CI及瀏覽器未確認。未改其他分支或平衡。
 
 - 6b94d94 / 5cd10ce：怪物情報依固定rAthena clif_skill_estimation核對顯示欄位；暫存唯讀資料介面，要求可靠RO ID對照、等級/體型/種族/屬性/基礎DEF及MDEF、當前HP與可用最大HP、九種屬性倍率（負值顯示0），無對照或顯示介面時拒絕施放，不影響戰鬥。新增資料/死亡/無副作用測試。仍review：實際怪物映射、當前衍生防禦、屬性表provider、繁中UI與手動選擇尚未接入；CI及瀏覽器未確認。未改其他分支或平衡。
+
+- 48ed281 / 5085234 / 5b7527f：怒雷強擊由review改attack，正式registry與攻擊卡池啟用，沿用已建立的聚合傷害500～1400%、20段視覺拆分、近似15×15方形地面判定、黑暗15～60%/18秒；查核native applyStatus已支援blindChance/blindUntil。新增繁中描述與正式registry aim/fire、Lv10 6秒詠唱/5秒冷卻測試。仍需原版地面動畫替換（現str_thunderstorm）、遮蔽/抗性與實際瀏覽器驗收，CI尚未確認。其餘依賴型技能仍review，未改其他分支或平衡。
