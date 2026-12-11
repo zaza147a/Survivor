@@ -58,10 +58,10 @@ const survivorRenewalDescriptions = {
   heal: "依基礎等級、INT、技能等級和 MATK 恢復生命，也可攻擊不死屬性敵人。",
   provoke: "暫時提高目標的攻擊力並降低防禦力。",
   decreaseAgi: "降低目標的敏捷與移動速度。",
-  blessing: "暫時提高目標的 STR、INT 和 DEX。",
-  increaseAgi: "消耗少量 HP，提高敏捷和移動速度。",
-  angelus: "暫時提高由體質帶來的防禦。",
-  concentrate: "暫時提升 AGI 與 DEX。",
+  blessing: "進場常駐提高 STR、INT 和 DEX。",
+  increaseAgi: "進場常駐提高敏捷和移動速度。",
+  angelus: "進場常駐提高由體質帶來的防禦。",
+  concentrate: "進場常駐提升 AGI 與 DEX。",
   increasing: "消耗硬幣並提高命中與部分素質。",
   owl: "被動增加 DEX，每級加 1。",
   vulture: "每級提高弓的攻擊距離 1 格。",
@@ -102,8 +102,14 @@ function survivorRenewalValue(value, rank, fallback = 0) {
   return (Array.isArray(value) ? value[Math.max(0, Math.min(rank - 1, value.length - 1))] : value) ?? fallback;
 }
 
+// Only explicitly audited damaging native skills enter the combat card pool.
+const survivorNativeAttackIds = new Set(["demonstration","venom_dust","blitz_beat","claymore_trap","chain_combo","combo_finish","asura_strike","finger_offensive","magnus_exorcismus","fire_pillar","frost_nova","meteor_storm","storm_gust"]);
+function survivorAttackCard(id) {
+  const skill = survivorRenewal[id];
+  return !!skill && (skill.kind === "attack" || (skill.kind === "native" && survivorNativeAttackIds.has(id)));
+}
 function survivorRenewalIsPassive(kind) {
-  return ["owl", "vulture", "snakeeye", "singleaction",
+  return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
     "hpRecovery", "movingRecovery", "dodge", "fatalBlow"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
@@ -144,6 +150,10 @@ function survivorRenewalStats(game, stats) {
 
 function survivorRenewalPassive(stats, rank, skill) {
   const kind = skill.kind;
+  if (kind === "blessing") { stats.str += rank; stats.int += rank; stats.dex += rank; }
+  if (kind === "increaseAgi") { stats.agi += 2 + rank; stats.speedMult += .25; }
+  if (kind === "angelus") stats.def += stats.vit * .05 * rank;
+  if (kind === "concentrate") { const factor = 1 + (2 + rank) / 100; stats.agi *= factor; stats.dex *= factor; }
   if (kind === "owl") stats.dex += rank;
   if (kind === "vulture" || kind === "snakeeye") stats.atkRange += 32 * rank;
   if (kind === "singleaction") stats.haste += .01 * rank;
