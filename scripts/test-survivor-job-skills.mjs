@@ -351,3 +351,25 @@ test('Earth Spike and Heavens Drive preserve Renewal ratios and target geometry'
   assert.equal(abilities.survivorRenewalAllowed('ro_wz_waterball'),false);
   assert.equal(renewal.ro_wz_waterball.requiresWater,true);
 });
+
+
+test('Frost Nova uses caster-centered Renewal damage and player freeze chance',()=>{
+  const weapon=registry.frost_nova.create();
+  weapon.mod=()=>({dmg:0,cd:0});
+  const inside={x:111,y:111,def:{}},outside={x:113,y:0,def:{}},dead={x:0,y:0,dead:true,def:{}};
+  for(const [rank,damage,chance,duration] of [[1,110,.38,1.5],[10,200,.83,15]]){
+    weapon.survivorBaseRank=rank;
+    const hits=[],effects=[];
+    const game={player:{x:0,y:0},stats:{matk:100},fxRoom:()=>true,addFx:fx=>effects.push(fx),enemiesInRadius:()=>[inside,inside,outside,dead],damageEnemy:(enemy,amount,hit)=>hits.push({enemy,amount,hit})};
+    assert.equal(weapon.fire(game,{kind:'self'}),true);
+    assert.equal(hits.length,1);
+    assert.equal(hits[0].enemy,inside);
+    assert.equal(hits[0].amount,damage);
+    assert.equal(hits[0].hit.freezeChance,chance);
+    assert.equal(hits[0].hit.freeze,duration);
+    assert.equal(hits[0].hit.element,'water');
+    assert.equal(effects.length,1);
+    assert.equal(effects[0].x,0);
+    assert.equal(effects[0].y,0);
+  }
+});
