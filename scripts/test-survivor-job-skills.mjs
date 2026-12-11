@@ -304,3 +304,25 @@ test('registered Meteor Storm weapon uses Renewal cooldown and dispatch',()=>{
   assert.ok(effects.every(fx=>Math.abs(fx.x-100)<=96&&Math.abs(fx.y)<=96));
   assert.equal(delays.at(-1),7);
 });
+
+
+test('Fire Pillar waits for an enemy, consumes once and respects active cap',()=>{
+  const weapon=registry.fire_pillar.create();
+  weapon.survivorBaseRank=10;
+  weapon.mod=()=>({dmg:0,cd:0});
+  const jobs=[],hits=[];
+  const game={time:0,stats:{matk:100},fxRoom:()=>false,enemiesInRadius:()=>[],schedule:(delay,cb)=>jobs.push({delay,cb}),damageEnemy:(enemy,amount,hit)=>hits.push({enemy,amount,hit})};
+  for(let i=0;i<5;i++)assert.equal(weapon.fire(game,{e:{x:i*100,y:0}}),true);
+  assert.equal(weapon.fire(game,{e:{x:600,y:0}}),false);
+  assert.equal(hits.length,0);
+  const target={x:0,y:0,def:{}}, splash={x:70,y:0,def:{}},outside={x:81,y:0,def:{}};
+  game.enemiesInRadius=()=>[target,target,splash,outside];
+  game.time=.1;
+  jobs[0].cb();jobs[0].cb();
+  assert.equal(hits.length,2);
+  assert.ok(hits.every(h=>h.amount===240&&h.hit.ignoreDefense&&h.hit.element==='fire'));
+  assert.equal(weapon.fire(game,{e:{x:600,y:0}}),true);
+  game.time=31;
+  jobs[1].cb();
+  assert.equal(hits.length,2);
+});
