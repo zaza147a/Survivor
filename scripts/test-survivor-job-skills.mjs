@@ -23,7 +23,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -639,4 +639,16 @@ test('Sight family registry links support states and attack without consuming ag
  assert.equal(hits[0].damage,300);
  assert.equal(buffs.has('ro_sight'),false);
  assert.equal(rasher.aim(game),null);
+});
+
+test('Quagmire automatic targeting avoids occupied areas, blocked paths and field cap',()=>{
+ const inside={x:0,y:0},blocked={x:100,y:0},valid={x:200,y:0};
+ const game={time:1,player:{x:0,y:0},survivorQuagmires:[{x:0,y:0,end:10}],priorityEnemies:()=>[inside,blocked,valid],walk:{lineClear:(x,y,tx)=>tx!==100}};
+ const weapon={reach:()=>288};
+ const skill={...renewal.ro_wz_quagmire,kind:'quagmire'};
+ assert.equal(abilities.survivorRenewalTargets(game,weapon,skill),valid);
+ game.survivorQuagmires.push({x:500,y:0,end:10},{x:600,y:0,end:10});
+ assert.equal(abilities.survivorRenewalTargets(game,weapon,skill),null);
+ game.time=11;
+ assert.equal(abilities.survivorRenewalTargets(game,weapon,skill),inside);
 });
