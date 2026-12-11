@@ -41,6 +41,35 @@ def prepare_client(client):
         + json.dumps({key: row["name"] for key, row in json.loads((ROOT / "admin" / "skill-library.json").read_text(encoding="utf-8"))["skills"].items()}, ensure_ascii=False)
         + ";\n" + source
     )
+    # Use exact original equipment IDs; unmapped items retain legacy behavior.
+    equipment = json.loads((ROOT / "scripts" / "survivor-renewal-drop-items.json").read_text(encoding="utf-8"))["items"]
+    source = ('import {renewalWeaponCatalog,renewalEquippedWeaponStats,renewalQualityBase,renewalRefineBonus} from "./survivor-renewal-stats.mjs";\n'
+              + 'const survivorOriginalEquipment=' + json.dumps({str(row["Id"]): row for row in equipment.values() if row["Type"] in ("Weapon", "Armor")}, ensure_ascii=False, separators=(",", ":"))
+              + ';\nconst survivorWeaponRecords=renewalWeaponCatalog(survivorOriginalEquipment);\n' + source)
+    source += """
+function survivorOriginalGearStats(item,refine){
+  const id=Number(item.itemId),quality=item.quality??0;
+  const weapon=survivorWeaponRecords.get(id);
+  if(weapon){
+    const w=renewalEquippedWeaponStats(weapon,{quality,refine});
+    if(w)return {atk:w.itemAtk+w.refineAtk,matk:w.itemMatk+w.refineMatk,def:0,armorRefine:0};
+    return null;
+  }
+  const armor=survivorOriginalEquipment[id];
+  if(armor?.Type!=="Armor")return null;
+  const def=renewalQualityBase(armor.Defense??0,quality);
+  const row=renewalRefineBonus("Armor",armor.ArmorLevel??1,refine);
+  if(def===null||!row)return null;
+  return {atk:0,matk:0,def,armorRefine:row.bonusHundredths};
+}
+"""
+    source = replace_once(source, 'function kn(a,e=a.refine??0){const t=B_(a),s=ed(e);',
+                          'function kn(a,e=a.refine??0){const original=survivorOriginalGearStats(a,e);if(original)return {atk:original.atk,matk:original.matk,def:original.def+original.armorRefine/100};const t=B_(a),s=ed(e);')
+    # Accumulate original armor refine DEF once, not one rounded value per slot.
+    source = replace_once(source, 'for(const{inst:v}of zo(a)){const x=kn(v);',
+                          'let survivorArmorRefineTotal=0;for(const{inst:v}of zo(a)){const original=survivorOriginalGearStats(v,v.refine??0);const x=original??kn(v);if(original)survivorArmorRefineTotal+=original.armorRefine;')
+    source = replace_once(source, 'const m=Zn(a);if(m)for(const v of F5(m))',
+                          'if(survivorArmorRefineTotal)o.push(v=>{v.def+=Math.floor((survivorArmorRefineTotal+50)/100)});const m=Zn(a);if(m)for(const v of F5(m))')
     # Six-stat affixes are applied once, without the legacy refine multiplier.
     source = replace_once(source, '...ng(a.itemId,En(a)),...Vv(a.affixes)].map(s=>vL(s,e))',
                           '...ng(a.itemId,En(a))].map(s=>vL(s,e)).concat(Vv(a.affixes))')
