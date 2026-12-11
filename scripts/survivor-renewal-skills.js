@@ -725,6 +725,17 @@ function survivorIceWallCells(game,target,rank) {
   }
   return cells;
 }
+// A verified persistent wall asset can be supplied by the renderer.
+// Do not substitute a transient freeze or mine animation for an original wall.
+function survivorAttachIceWallVisual(game,walk,cell){
+  if(typeof game.survivorCreateIceWallFx!=="function"||typeof game.addFx!=="function")return false;
+  const effect=game.survivorCreateIceWallFx(cell.x,cell.y);
+  if(!effect||typeof effect.update!=="function")return false;
+  const update=effect.update.bind(effect);
+  effect.update=ms=>game.walk!==walk||walk.survivorIceWalls?.get(cell.index)!==cell||update(ms);
+  game.addFx(effect);
+  return true;
+}
 function survivorIceWallCast(game, weapon, skill, target, rank) {
   const walk=game.walk;
   const cells=survivorIceWallCells(game,target,rank);
@@ -736,6 +747,7 @@ function survivorIceWallCast(game, weapon, skill, target, rank) {
   walk.survivorIceWalls??=new Map();
   for(const cell of cells){walk.mask[cell.index]=0;walk.survivorIceWalls.set(cell.index,cell);}
   walk.flowCell=-1;walk.clearance=null;
+  for(const cell of cells)survivorAttachIceWallVisual(game,walk,cell);
   function decay(){
     if(game.walk!==walk)return;
     for(const cell of cells){
