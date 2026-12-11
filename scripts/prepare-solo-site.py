@@ -70,6 +70,24 @@ function survivorOriginalGearStats(item,refine){
                           'let survivorArmorRefineTotal=0;for(const{inst:v}of zo(a)){const original=survivorOriginalGearStats(v,v.refine??0);const x=original??kn(v);if(original)survivorArmorRefineTotal+=original.armorRefine;')
     source = replace_once(source, 'const m=Zn(a);if(m)for(const v of F5(m))',
                           'if(survivorArmorRefineTotal)o.push(v=>{v.def+=Math.floor((survivorArmorRefineTotal+50)/100)});const m=Zn(a);if(m)for(const v of F5(m))')
+    # Apply audited original card flat stats only; retain unsupported effects as metadata.
+    source = ('import {renewalCardEffects} from "./survivor-renewal-stats.mjs";\n'
+              + 'const survivorOriginalCards=' + json.dumps({str(row["Id"]): row for row in equipment.values() if row["Type"] == "Card"}, ensure_ascii=False, separators=(",", ":"))
+              + ';\n' + source)
+    source += """
+function survivorApplyOriginalCard(stats,id){
+  const card=survivorOriginalCards[id];
+  const parsed=renewalCardEffects(card);
+  if(!parsed)return;
+  const direct={str:"str",agi:"agi",vit:"vit",int:"int",dex:"dex",luk:"luk",maxHp:"maxHp",baseAtk:"atk",matk:"matk",def:"def"};
+  for(const [key,value] of Object.entries(parsed.effects)){
+    const field=direct[key];
+    if(field&&Number.isFinite(stats[field]))stats[field]+=value;
+  }
+}
+"""
+    source = replace_once(source, 'for(const k of v.cards){const M=k?Zt[k]:void 0;if(M)for(const E of M.bonuses)o.push($=>E.apply($,1))}',
+                          'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
     # Six-stat affixes are applied once, without the legacy refine multiplier.
     # User's equipment rule: no built-in custom bonuses or map-tier growth.
     # Original item scripts are a separate future audit, not silently substituted.
