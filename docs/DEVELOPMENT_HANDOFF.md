@@ -187,3 +187,5 @@
 - 52be309 / ddf3cd35：六維詞條獨立roll/validation，品質0～4對應1/1/1/2/3條，不重複，暫定每條1–2/1–3/2–4/3–5/4–6；獨立於精煉、品質倍率。現有native affixes仍有舊特殊技能詞條及精煉倍率，尚未修改實際生成、舊存檔遷移、UI或能力計算；不得宣稱正式生效。561fc7a CI 48844123523 success，但不含其後新增測試；a68429d CI 48844427248查詢時in_progress，本輪CI未確認。未改其他分支或職業平衡。
 
 - 4ec7007：prepare-solo-site.py正式瀏覽器單人版建置接入六維affix roll、舊裝備WI遷移及Ri不乘精煉倍率，shared WJ/KJ/$J/coffeeCompleteGear改用六維規則。舊非法詞條整組重新生成，合法詞條保留，native starter遷移例外仍需查核；未修改原始多人server規則。a68429d CI 48844427248 success；4ec7007 CI 48845447255查詢時in_progress，尚未驗證產出網站、實際存檔及完整UI。裝備基礎能力、原版卡片、正式精煉交易及完整戰鬥仍未接入。未改其他分支或職業平衡。
+
+- e661066：prepare-solo-site.py生成版導入原版ID裝備catalog（84武器、88防具候選），kn與yg讀取品質基礎ATK/MATK/DEF及固定精煉數值，防具精煉DEF合計後取整；未對應或無效數據暫保留舊公式。尚未接入武器浮動roll、過度精煉實戰、體型、卡片、舊裝備額外bonus移除或正式精煉交易。4ec7007 CI 48845447255 success；本輪CI及瀏覽器未驗證。未改其他分支或職業平衡。
