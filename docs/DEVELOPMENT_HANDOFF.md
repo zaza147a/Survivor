@@ -78,3 +78,5 @@
 - 新增 scripts/survivor-renewal-stats.mjs：依固定 rAthena status.cpp 實作人物基礎 ATK/MATK/HIT/FLEE/軟DEF/MDEF/CRI/完全迴避，區分遠距主屬性，另建立怪物基礎衍生值。尚未接入遊戲或執行測試；怪物 MATK 上限、配點成本、職業 HP 表、ASPD、傷害、抗性、裝備加成仍需核對與實作。前版 CI 48816159851 pending。
 
 - 4d2ac5c：新增 scripts/survivor-renewal-mvp-skills.json，固定 rAthena Renewal mob_skill_db.txt，七隻 MVP 163 筆 AI 行為、52 種不重複技能 ID；保留等級、機率、詠唱、冷卻、目標、狀態及血量等觸發條件，5 筆反射盾行為標記停用。其他技能標記 pending-original-effect，尚未實裝傷害、原版範圍、狀態、動畫及施放排程；不得宣稱技能已復原。沿用反射類禁用、自爆固定傷害、單部位卸除/破壞10秒與全卸除5秒，短期 Buff 5～10秒的倖存者例外。後續核對 skill_db 與技能實作，固定終局區域，不讓 MVP 瞬移逃離戰鬥地圖。測試與引擎接入尚未完成。
+
+- a49f4f2：MVP 禁用召喚/呼叫隨從33筆、防禦/治療15筆、反射5筆、逃離18筆；剩92筆、42種技能。治療、霸體、隱匿及瞬移屬延伸停用判定。acbf083：42種原版 skill_db 定義全數對應，保留欄位與多級原始資料。d0d01ef：MVP AI eligibility/cooldown 模組，只允許明確實作效果的技能，排除禁用項；支援 always、skillused、myhpltmaxrate。追加兩項回歸測試。施放時機、判定頻率、觸發邊界、真實傷害、狀態及動畫尚待引擎接入與原版驗證；CI 尚未確認。
