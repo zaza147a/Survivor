@@ -32,6 +32,8 @@ def prepare_client(client):
     )
     # Keep the client on its local guest save path and skip server-only actions.
     replacements = (
+        # New first-job characters start with ten unallocated skill points.
+        ('return e&&rC(s),{level:1,exp:0,jobLevel:1,jobExp:0,talents:{}', 'return e&&rC(s),{level:1,exp:0,jobLevel:11,jobExp:0,talents:{}'),
         # All implemented combat maps are selectable; gear score is advisory only.
         ('return{needMvp:i,mvpOk:r,gsOk:l,jobOk:c,unlocked:r&&l&&c,cleared:Xm(n,s.mvp.id),storyOk:u,closed:h}', 'return{needMvp:null,mvpOk:true,gsOk:true,jobOk:true,unlocked:true,cleared:Xm(n,s.mvp.id),storyOk:true,closed:false}'),
         ('this.jobCap=t.jobCap??1/0,this.jobMult=(t.jobExp??1)*Math.max(1,t.count??1)**-.5', 'this.jobCap=Infinity,this.jobMult=1'),
