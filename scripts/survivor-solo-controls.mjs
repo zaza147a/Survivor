@@ -43,6 +43,8 @@ export function soloSettings(value = {}) {
     skillRules: normalizeSkillRules(value?.skillRules),
     chestPriorities: normalizePriorities(value?.chestPriorities),
     chestRules: normalizeSkillRules(value?.chestRules),
+    supportDisabled: normalizePriorities(value?.supportDisabled),
+    supportPriorities: normalizePriorities(value?.supportPriorities),
   };
 }
 
