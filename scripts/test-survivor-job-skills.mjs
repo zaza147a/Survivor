@@ -161,3 +161,17 @@ test('thunderstorm plays a ground effect per pulse, independent of enemy count',
   assert.deepEqual(delays, [1, 2]);
   assert.equal(cast('thunderstorm', 3, {enemies: [target, nearby]}).length, 6);
 });
+
+
+test('Jupitel Thunder preserves rank-dependent hits and initial knockback', () => {
+  const mob = {x: 100, y: 0, def: {size: 0}};
+  for (const [rank, count, knock] of [[1, 3, 64], [10, 12, 224]]) {
+    const delays = [];
+    const hits = cast('jupitel_thunder', rank, {enemies: [mob], delays});
+    assert.equal(hits.length, count);
+    assert.equal(hits[0].effect.knock, knock);
+    assert.ok(hits.slice(1).every(hit => hit.effect.knock === undefined));
+    assert.ok(hits.every(hit => hit.effect.element === 'wind' && hit.damage === 100));
+    assert.equal(delays[0], .15);
+  }
+});
