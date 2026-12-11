@@ -982,7 +982,43 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
   }
   return ranks;
 }
+// Only audited, automatic active support skills are independent of attack slots.
+// Manual movement and concealment are intentionally excluded until controls exist.
+function survivorAutomaticSupport(id) {
+  const skill=survivorRenewal[id];
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire"].includes(skill.kind)&&we[id]?.kind==="weapon";
+}
+function survivorConfiguredSupportRanks(character, weaponType, shield) {
+  const ranks={};
+  for(const [nodeId,points] of Object.entries(character.talents??{})){
+    const node=It[nodeId];
+    if(!node||!ao(character.job).includes(node.job)||!(points>0))continue;
+    const id=node.learn??node.start?.skill;
+    if(!survivorAutomaticSupport(id))continue;
+    if(we[id].weapons&&!we[id].weapons.includes(weaponType??""))continue;
+    if(we[id].needsShield&&!shield)continue;
+    const rank=Math.min(survivorRenewal[id].rank,Math.floor(node.start?.level??points));
+    if(rank>0)ranks[id]=Math.max(ranks[id]??0,rank);
+  }
+  return ranks;
+}
+function survivorEquipLoadoutSupports(game){
+  const ranks={...game.loadout.survivorSupportRanks};
+  for(const row of game.loadout.starts??[]){
+    if(survivorAutomaticSupport(row.skill))ranks[row.skill]=Math.max(ranks[row.skill]??0,row.level??1);
+  }
+  for(const [id,level] of Object.entries(ranks)){
+    if(!survivorAutomaticSupport(id))continue;
+    if(we[id].weapons&&!we[id].weapons.includes(game.loadout.weapon?.wtype??""))continue;
+    if(we[id].needsShield&&!game.loadout.shield)continue;
+    const rank=Math.min(survivorRenewal[id].rank,Math.max(1,Math.floor(Number(level)||1)));
+    let weapon=game.weapons.find(w=>w.id===id);
+    if(!weapon){game.addWeapon(id,false);weapon=game.weapons.find(w=>w.id===id);}
+    if(weapon){weapon.survivorBaseRank=rank;game.slots=game.slots.filter(slot=>slot!==id);}
+  }
+}
+
 function survivorBaseSkillRank(game, weapon) {
   const max = survivorRenewal[weapon.id]?.rank ?? 1;
-  return Math.max(1, Math.min(max, game.loadout?.survivorAttackRanks?.[weapon.id] ?? weapon.survivorBaseRank ?? (game.loadout?.survivorAttackRanks ? 1 : weapon.rank) ?? 1));
+  return Math.max(1, Math.min(max, game.loadout?.survivorAttackRanks?.[weapon.id] ?? game.loadout?.survivorSupportRanks?.[weapon.id] ?? weapon.survivorBaseRank ?? (game.loadout?.survivorAttackRanks ? 1 : weapon.rank) ?? 1));
 }
