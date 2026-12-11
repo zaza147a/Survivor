@@ -702,6 +702,22 @@ function survivorQuagmireCast(game, weapon, skill, target, rank) {
 
 // Ice Wall is staged: private walk mask, five directional cells, independent HP decay.
 // The map's shared original mask is never mutated.
+// Hammer Fall is a no-damage control skill, not an attack-card multiplier.
+// Source: rAthena merchant/hammerfall.cpp, fixed Renewal revision.
+function survivorHammerFallCast(game,weapon,skill,target,rank){
+  if(!target||!Number.isFinite(target.x)||!Number.isFinite(target.y)||typeof game.applyStatus!=="function")return false;
+  const half=(skill.area+.5)*32;
+  const targets=[...new Set(game.enemiesInRadius(target.x,target.y,Math.SQRT2*half))].filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-target.x)<=half&&Math.abs(e.y-target.y)<=half);
+  if(!targets.length)return false;
+  const chance=Math.min(20+10*rank,50+5*rank)/100;
+  game.schedule(1,()=>{
+    for(const enemy of targets){
+      if(enemy.dead||enemy.removed)continue;
+      game.applyStatus(enemy,{src:weapon.id,stun:skill.duration2/1000,stunChance:chance});
+    }
+  });
+  return true;
+}
 function survivorIceWallCells(game,target,rank) {
   const walk=game.walk;
   if(!target||!walk?.mask||!walk.cellOf||!walk.lineClear)return [];
