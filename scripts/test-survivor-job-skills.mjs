@@ -10,80 +10,76 @@ import {
 const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url)));
 const survivorSkillCatalog = read('./survivor-job-skills.json');
 const manifest = read('../client/assets/manifest.json');
-const registry = Object.fromEntries(Object.entries(we).map(([id, skill]) => [id, {...skill}]));
+const registry = {...we};
 const scope = {
   Wt, za, It, we: registry, ao, VE, survivorSkillCatalog,
   re: {icons: new Map(Object.entries(manifest.icons))},
   coffeePlayImpact() {},
+  eligibleSkillIds: (game, _registry, pool) => [...pool.map(skill => skill.id), ...game.loadout.learned],
 };
 const abilities = runInNewContext(
-  readFileSync(new URL('./survivor-skill-preview.js', import.meta.url), 'utf8')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool});',
+  ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
+    readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
+const renewal = survivorSkillCatalog.renewal;
 
-test('all 24 job forms keep their existing skills and expose every source skill without a talent', () => {
-  const jobs = Object.entries(survivorSkillCatalog.byJob);
-  assert.equal(jobs.length, 24);
-  const distinct = new Set();
-  for (const [form, ids] of jobs) {
+test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
+  assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
+  assert.equal(Object.keys(renewal).length, 389);
+  for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
-    const available = abilities.survivorJobPool(job, form === 'dancer' ? 'f' : 'm');
-    for (const id of [...ids, ...VE(job, []).map(skill => skill.id)]) {
-      assert.ok(available.includes(id), form + ' missing ' + id);
-      assert.ok(registry[id]?.desc(1), form + ' has no skill description for ' + id);
+    const gender = form === 'dancer' ? 'f' : 'm';
+    const catalog = abilities.survivorCatalogJobPool(job, gender);
+    const pool = abilities.survivorEligibleSkills({
+      classDef: {id: job}, look: {look: {gender}},
+      loadout: {learned: ['sword_dance', 'retreat', 'ro_sm_fatalblow']},
+    });
+    for (const id of ids) {
+      assert.match(renewal[id]?.name ?? '', /[\u4e00-\u9fff]/u, id);
+      assert.ok(catalog.includes(id), form + ' missing ' + id);
+      assert.equal(pool.includes(id), abilities.survivorRenewalAllowed(id));
+      assert.match(abilities.survivorRenewalDescription(id), /[\u4e00-\u9fff]/u);
     }
-    for (const id of available) distinct.add(id);
+    for (const id of pool) assert.ok(abilities.survivorRenewalAllowed(id), id);
   }
-  assert.equal(distinct.size, 410);
-  const knight = abilities.survivorJobPool('knight', 'm');
-  assert.ok(knight.includes('bash') && knight.includes('ro_kn_spearstab'));
-  assert.ok(abilities.survivorJobPool('bard', 'f').includes('ro_dc_scream'));
-  assert.ok(!abilities.survivorJobPool('bard', 'm').includes('ro_dc_scream'));
+  assert.ok(abilities.survivorCatalogJobPool('swordsman', 'm').includes('sword_dance'));
+  assert.ok(!abilities.survivorJobPool('swordsman', 'm').includes('sword_dance'));
+  assert.ok(!abilities.survivorJobPool('crusader', 'm').includes('ro_cr_reflectshield'));
+  assert.equal(registry.bash.name, '狂擊');
 });
 
-test('each ported profile executes a cast or changes meaningful player stats', () => {
-  const ported = Object.entries(survivorSkillCatalog.ported);
-  assert.equal(ported.length, 231);
-  for (const [id, data] of ported) {
-    const skill = registry[id];
-    assert.equal(skill.maxLevel, data.rank);
-    assert.ok(scope.re.icons.has(skill.icon), id);
-    const stats = {
-      hp: 1, maxHp: 500, atk: 50, matk: 50, damageMult: 1, damageReduction: 0,
-      speedMult: 1, flee: .05, haste: 0, castHaste: 0, zenyMult: 1, pickupRadius: 120,
-    };
-    if (skill.passive && !skill.create) {
-      const before = {...stats};
-      skill.passive(stats, 1, 1);
-      assert.notDeepEqual(stats, before, 'passive did not update stats: ' + id);
-      continue;
-    }
+function cast(id, rank, {enemies, target = enemies[0], atk = 100, matk = 100, learned = false} = {}) {
+  const output = [];
+  const game = {
+    time: 0, zeny: 1000, player: {x: 0, y: 0}, stats: {atk, matk},
+    charExp: {level: 50}, skillLevel: () => learned ? 1 : 0,
+    enemiesInRadius: (x, y, radius) => enemies.filter(enemy => Math.hypot(enemy.x - x, enemy.y - y) <= radius),
+    schedule: (_delay, callback) => callback(),
+    damageEnemy: (enemy, damage, effect) => output.push({enemy, damage, effect}),
+  };
+  const weapon = {id, rank, element: 'neutral', mod: () => ({dmg: 0})};
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: target}), true);
+  return output;
+}
 
-    const hit = [];
-    const actions = [];
-    const target = {x: 75, y: 0, dead: false};
-    const game = {
-      stats, hp: 50, zeny: 0, player: {x: 0, y: 0}, buffs: new Map([['slow', 1]]),
-      walk: {resolve: (_fromX, _fromY, x, y) => [x, y]},
-      weapons: [{timer: 4}],
-      priorityEnemies: () => [target],
-      enemiesInRadius: () => [target],
-      damageEnemy: (_target, damage, effect) => hit.push([damage, effect]),
-      addBuff: (...args) => actions.push(args),
-      buffValue: () => 0,
-      healPlayer: value => { game.hp += value; },
-      schedule: (_delay, action) => action(),
-    };
-    const weapon = skill.create();
-    assert.equal(weapon.id, id);
-    weapon.mod = () => ({dmg: 0});
-    assert.equal(weapon.fire(game, weapon.aim(game)), true, id);
-    assert.ok(hit.length || actions.length || game.hp > 50 || game.weapons[0].timer < 4, 'no combat effect: ' + id);
-    for (const [damage, effect] of hit) {
-      assert.ok(Number.isFinite(damage) && damage >= 0, id);
-      assert.equal(effect.src, id);
-    }
+test('Renewal damage, hits, range and status remain distinct', () => {
+  const mob = {x: 50, y: 0, def: {size: 0}};
+  assert.equal(cast('bash', 1, {enemies: [mob]})[0].damage, 130);
+  assert.equal(cast('bash', 10, {enemies: [mob]})[0].damage, 400);
+  assert.equal(cast('bash', 6, {enemies: [mob]})[0].effect.stunChance, undefined);
+  assert.equal(cast('bash', 6, {enemies: [mob], learned: true})[0].effect.stunChance, .05);
+  assert.equal(cast('coldbolt', 4, {enemies: [mob]}).length, 4);
+  assert.equal(cast('frost_diver', 4, {enemies: [mob]})[0].effect.freezeChance, .47);
+  for (const size of [0,1,2]) {
+    const enemy = {...mob, def: {size}};
+    assert.equal(cast('pierce', 1, {enemies: [enemy]}).length, size + 1);
   }
+  const ahead = {x: 90, y: 0, def: {}}, inLine = {x: 45, y: 8, def: {}}, aside = {x: 45, y: 32, def: {}};
+  assert.deepEqual(cast('ro_kn_spearstab', 1, {enemies: [ahead, inLine, aside]}).map(h => h.enemy), [ahead, inLine]);
+  const far = {x: 70, y: 0, def: {}};
+  const near = {x: 32, y: 0, def: {}};
+  assert.deepEqual(cast('magnum', 1, {enemies: [near, far]}).map(h => h.damage), [120, 110]);
 });

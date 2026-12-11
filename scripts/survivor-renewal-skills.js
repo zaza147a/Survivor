@@ -1,0 +1,423 @@
+// Renewal data and audited effects shared by the game and the skill preview.
+const survivorRenewal = survivorSkillCatalog.renewal;
+const survivorRenewalWeapons = {
+  swordMastery: ["검", "단검"], twohandMastery: ["양손검"], spearMastery: ["창", "양손창"],
+  axeMastery: ["도끼", "양손도끼"], maceMastery: ["클럽"], katarMastery: ["카타르"],
+};
+const survivorRenewalElements = {
+  Neutral: "無", Water: "水", Earth: "地", Fire: "火", Wind: "風",
+  Poison: "毒", Holy: "聖", Dark: "暗", Ghost: "念", Undead: "不死", Weapon: "武器",
+};
+const survivorRenewalClients = {
+  "shield_boomerang": {needsShield: true},
+  "ro_kn_spearstab": {weapons: ["창", "양손창"]},
+  "pierce": {weapons: ["창", "양손창"]},
+  "spear_boomerang": {weapons: ["창", "양손창"]},
+  "double_strafe": {weapons: ["활"]},
+  "arrow_shower": {weapons: ["활"]},
+  "arrow_repel": {weapons: ["활"]},
+  "rapid_shower": {weapons: ["권총"]},
+  "spread_attack": {weapons: ["샷건"]},
+  "ro_gs_dust": {weapons: ["샷건"]},
+  "ro_gs_fullbuster": {weapons: ["샷건"]},
+  "huuma": {weapons: ["수리검"]},
+};
+const survivorNativeDescriptions = {
+  auto_guard: "暫時取得物理攻擊格擋機率。",
+  spear_quicken: "使用長矛時提高攻擊速度。",
+  auto_counter: "擺出反擊姿勢，受到近身攻擊時反擊。",
+  fire_pillar: "設置會對靠近敵人發動的火柱。",
+  meteor_storm: "在指定區域落下多顆火屬性隕石。",
+  storm_gust: "在指定區域持續造成水屬性魔法傷害，並使敵人冰凍。",
+  frost_nova: "在周圍施放冰凍波，造成水屬性傷害並有機率冰凍。",
+  sanctuary: "生成光耀之堂，回復友方並傷害不死魔物。",
+  magnus_exorcismus: "以聖屬性魔法持續攻擊指定地面上的適用目標。",
+  claymore_trap: "設置火屬性陷阱，敵人接觸時引爆。",
+  blitz_beat: "命令獵鷹攻擊目標及其周圍的敵人。",
+  homunculus: "取得使用生命體相關技能的資格。",
+  call_homunculus: "召喚生命體協助戰鬥。",
+  summon_flora: "召喚植物型魔物。",
+  demonstration: "在指定地面投擲火煙瓶，持續造成傷害。",
+  potion_pitcher: "投擲藥水回復生命。",
+  call_spirits: "聚集氣彈。",
+  fury: "消耗氣彈進入爆氣狀態，提升暴擊率。",
+  asura_strike: "消耗氣彈和剩餘能力資源，對單一目標造成重擊。",
+  combo_finish: "接續連環全身掌使用猛龍誇強。",
+  chain_combo: "接續三段掌發動連環全身掌。",
+  finger_offensive: "消耗氣彈遠距離攻擊。",
+  kaizel: "讓自己在倒下後復活一次。",
+  kaahi: "受到一般攻擊時，以技能資源換取生命回復。",
+  kaupe: "抵銷一次來自敵人的攻擊。",
+  cicada: "在受攻擊時迴避並退開。",
+  sprint: "向前快速奔跑。",
+  mild_wind: "改變攻擊屬性。",
+  enchant_poison: "賦予武器毒屬性。",
+  venom_dust: "在地面撒毒，使範圍內的敵人中毒。",
+};
+const survivorRenewalDescriptions = {
+  heal: "依基礎等級、INT、技能等級和 MATK 恢復生命，也可攻擊不死屬性敵人。",
+  provoke: "暫時提高目標的攻擊力並降低防禦力。",
+  decreaseAgi: "降低目標的敏捷與移動速度。",
+  blessing: "暫時提高目標的 STR、INT 和 DEX。",
+  increaseAgi: "消耗少量 HP，提高敏捷和移動速度。",
+  angelus: "暫時提高由體質帶來的防禦。",
+  concentrate: "暫時提升 AGI 與 DEX。",
+  increasing: "消耗硬幣並提高命中與部分素質。",
+  owl: "被動增加 DEX，每級加 1。",
+  vulture: "每級提高弓的攻擊距離 1 格。",
+  snakeeye: "每級提高槍的攻擊距離 1 格。",
+  singleaction: "裝備槍械時，提升命中和攻擊速度。",
+  hpRecovery: "站立時提高生命的自然恢復。",
+  movingRecovery: "移動時仍可自然恢復生命。",
+  swordMastery: "使用單手劍或短劍時，每級增加 4 點攻擊力。",
+  twohandMastery: "使用雙手劍時，每級增加 4 點攻擊力。",
+  spearMastery: "使用長矛時提高攻擊力。",
+  maceMastery: "使用鈍器時，每級增加 3 點攻擊力。",
+  axeMastery: "使用斧頭時提高攻擊力與命中。",
+  katarMastery: "使用拳刃時，每級增加 3 點攻擊力。",
+  dodge: "每級提高 3 點迴避。",
+  fatalBlow: "習得後，6 級以上的狂擊獲得暈眩機率。",
+  coin: "消耗少量 Zeny 擲硬幣，成功時獲得硬幣，最多持有 10 枚。",
+  hide: "藏匿身形，使一般敵人難以發現。",
+  teleport: "在目前地圖隨機傳送。返城選項適用於原版的地圖系統。",
+  relocate: "移動到前方可通行的位置。",
+};
+const survivorRenewalSpecialAttack = {
+  bash: "對單一敵人造成物理傷害。習得攻擊弱點時，狂擊達 6 級才可觸發暈眩。",
+  magnum: "以自身為中心造成火屬性傷害。近圈倍率較高，施放後短暫附加火屬性傷害。",
+  pierce: "小型敵人命中 1 次，中型 2 次，大型 3 次。",
+  souls: "以念屬性連續攻擊，對不死目標有額外傷害。",
+  fireball: "在目標周圍爆炸，外圈受到的傷害為內圈的四分之三。",
+  freezeDiver: "以水屬性魔法攻擊，有機率冰凍目標。",
+  mammonite: "消耗 Zeny，對單一目標造成物理傷害。",
+  spearStab: "以長矛刺穿施法者與目標之間的敵人，並將命中的敵人擊退。",
+  firewall: "在指定地面排列火焰，敵人接觸後受傷。火與不死屬性不會被火壁擊退。",
+};
+
+function survivorRenewalAllowed(id) {
+  return !!survivorRenewal[id] && survivorRenewal[id].kind !== "review";
+}
+
+function survivorRenewalValue(value, rank, fallback = 0) {
+  return (Array.isArray(value) ? value[Math.max(0, Math.min(rank - 1, value.length - 1))] : value) ?? fallback;
+}
+
+function survivorRenewalIsPassive(kind) {
+  return ["owl", "vulture", "snakeeye", "singleaction",
+    "hpRecovery", "movingRecovery", "dodge", "fatalBlow"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+}
+
+function survivorRenewalDescription(id, rank = 1) {
+  const skill = survivorRenewal[id];
+  if (!skill) return "本階段額外技能，暫停使用。";
+  if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。";
+  if (skill.kind !== "attack") return survivorRenewalDescriptions[skill.kind] ?? survivorNativeDescriptions[id] ?? "依原版技能的專屬規則執行。";
+  const target = {Self: "以自身為中心", Ground: "指定地面", Attack: "指定敵人"}[skill.target];
+  const kind = skill.magic ? "魔法" : "物理";
+  const element = survivorRenewalElements[survivorRenewalValue(skill.element, rank, "Weapon")] ?? "武器";
+  const ratio = survivorRenewalValue(skill.ratio, rank, 100);
+  const hits = Math.abs(survivorRenewalValue(skill.hits, rank, 1));
+  return [
+    survivorRenewalSpecialAttack[skill.behavior],
+    target + "，" + element + "屬性" + kind + "倍率 " + ratio + "％" + (hits > 1 ? "，" + hits + " 段" : "") + "。",
+  ].filter(Boolean).join(" ");
+}
+
+function survivorSetRenewalBuff(game, id, seconds, apply) {
+  game.survivorRenewalBuffs ??= new Map();
+  const entry = {until: game.time + seconds, apply};
+  game.survivorRenewalBuffs.set(id, entry);
+  game.addBuff("ro_" + id, 1, seconds, id);
+  game.recomputeStats();
+  game.schedule(seconds, () => {
+    if (game.survivorRenewalBuffs.get(id) !== entry) return;
+    game.survivorRenewalBuffs.delete(id);
+    game.recomputeStats();
+  });
+}
+
+function survivorRenewalStats(game, stats) {
+  for (const row of game.survivorRenewalBuffs?.values() ?? []) {
+    if (row.until > game.time) row.apply(stats);
+  }
+}
+
+function survivorRenewalPassive(stats, rank, skill) {
+  const kind = skill.kind;
+  if (kind === "owl") stats.dex += rank;
+  if (kind === "vulture" || kind === "snakeeye") stats.atkRange += 32 * rank;
+  if (kind === "singleaction") stats.haste += .01 * rank;
+  if (kind === "hpRecovery") stats.regenStill += (5 * rank + stats.maxHp * .002 * rank) / 10;
+  if (kind === "movingRecovery") stats.regenMoving += .5;
+  if (kind === "dodge") stats.flee += .006 * rank;
+  if (Object.hasOwn(survivorRenewalWeapons, kind)) {
+    const points = {swordMastery: 4, twohandMastery: 4, spearMastery: 4, maceMastery: 3, axeMastery: 3, katarMastery: 3}[kind];
+    stats.atk += points * rank;
+  }
+}
+
+function survivorRenewalSupport(game, weapon, skill, aim) {
+  const rank = weapon.rank;
+  const mode = skill.kind;
+  const seconds = survivorRenewalValue(skill.duration, rank, 8000) / 1000 || 8;
+  const target = aim?.e;
+  const buff = apply => survivorSetRenewalBuff(game, weapon.id, seconds, apply);
+  switch (mode) {
+    case "heal": {
+      const power = Math.floor(((game.charExp?.level ?? 1) + game.stats.int) / 5) * 3 * rank + game.stats.matk;
+      if (target?.def.undead) game.damageEnemy(target, power / 2, {src: weapon.id, element: "holy"});
+      else if (game.hp < game.stats.maxHp) game.healPlayer(power);
+      else return false;
+      break;
+    }
+    case "provoke":
+      if (!target || target.def.boss) return false;
+      target.addMark(weapon.id, .05 + .05 * rank, game.time + seconds, game.time);
+      target.survivorProvoke = {until: game.time + seconds, attack: .02 + .03 * rank};
+      break;
+    case "decreaseAgi":
+      if (!target) return false;
+      game.applyStatus(target, {slow: seconds, src: weapon.id});
+      break;
+    case "blessing":
+      buff(stats => { stats.str += rank; stats.int += rank; stats.dex += rank; });
+      break;
+    case "increaseAgi":
+      if (game.hp <= 15) return false;
+      game.hp -= 15;
+      buff(stats => { stats.agi += 2 + rank; stats.speedMult += .25; });
+      break;
+    case "angelus":
+      buff(stats => { stats.def += stats.vit * .05 * rank; });
+      break;
+    case "concentrate":
+      buff(stats => { const factor = 1 + (2 + rank) / 100; stats.agi *= factor; stats.dex *= factor; });
+      break;
+    case "increasing":
+      if ((game.survivorCoins ?? 0) < 4) return false;
+      game.survivorCoins -= 4;
+      buff(stats => { stats.dex += 4; stats.agi += 4; });
+      break;
+    case "coin":
+      if (game.zeny < 1) return false;
+      game.zeny--;
+      if (ge() < .20 + .10 * rank) game.survivorCoins = Math.min(10, (game.survivorCoins ?? 0) + 1);
+      break;
+    case "hide":
+      game.hidePlayer(seconds);
+      break;
+    case "teleport": {
+      const {x0, x1, y0, y1} = game.bounds;
+      const x = x0 + ge() * (x1 - x0), y = y0 + ge() * (y1 - y0);
+      const [px, py] = game.walk ? game.walk.nearestWalkable(x, y) : [x, y];
+      game.player.x = px;
+      game.player.y = py;
+      break;
+    }
+    case "relocate":
+      survivorMoveSkill(game, (target?.x ?? game.player.x + 120) - game.player.x,
+        (target?.y ?? game.player.y) - game.player.y, 180);
+      break;
+    default:
+      return false;
+  }
+  coffeePlayImpact(game, target ?? game.player, mode === "provoke" ? "str_provoke" : "str_angelus");
+  return true;
+}
+
+function survivorRenewalTargets(game, weapon, skill) {
+  const mode = skill.kind;
+  const reach = weapon.reach(game);
+  if (mode === "heal") return game.priorityEnemies(8, reach).find(target => target.def.undead);
+  if (["provoke", "decreaseAgi", "relocate"].includes(mode) || mode === "attack" && skill.target !== "Self") {
+    const enemies = game.priorityEnemies(10, reach);
+    return mode === "provoke"
+      ? enemies.find(enemy => !enemy.def.boss && !(enemy.survivorProvoke?.until > game.time))
+      : enemies[0];
+  }
+}
+
+function survivorRenewalFirewall(game, weapon, skill, target) {
+  const dx = target.x - game.player.x, dy = target.y - game.player.y;
+  const length = Math.hypot(dx, dy) || 1;
+  const rank = weapon.rank;
+  const end = game.time + survivorRenewalValue(skill.duration, rank, 5000) / 1000;
+  game.survivorFirewalls ??= [];
+  game.survivorFirewalls = game.survivorFirewalls.filter(wall => wall.end > game.time);
+  if (game.survivorFirewalls.length >= 3) return false;
+  const wall = {end};
+  game.survivorFirewalls.push(wall);
+  const cells = [-1, 0, 1].map(offset => ({
+    x: target.x - 32 * offset * dy / length,
+    y: target.y + 32 * offset * dx / length,
+    charges: rank + 4,
+  }));
+  const recentlyHit = new Map();
+  for (const cell of cells) coffeePlayImpact(game, cell, "str_firewall1");
+  function pulse() {
+    if (game.time >= end || !cells.some(cell => cell.charges > 0)) return;
+    for (const cell of cells) {
+      if (!cell.charges) continue;
+      for (const enemy of game.enemiesInRadius(cell.x, cell.y, 19)) {
+        if (enemy.dead || (recentlyHit.get(enemy) ?? -1) > game.time || !cell.charges) continue;
+        recentlyHit.set(enemy, game.time + .10);
+        const fire = enemy.def.element === "fire" || enemy.def.element === "Fire";
+        const hit = {src: weapon.id, element: "fire", part: "火焰之壁", fromX: cell.x, fromY: cell.y};
+        if (!fire && !enemy.def.undead) hit.knock = 64;
+        game.damageEnemy(enemy, Math.round(Math.max(1, game.stats.matk) * .5 * (1 + weapon.mod(game).dmg)), hit);
+        coffeePlayImpact(game, enemy, "str_firehit");
+        cell.charges--;
+      }
+    }
+    game.schedule(.10, pulse);
+  }
+  pulse();
+  return true;
+}
+
+function survivorSpearTargets(game, target) {
+  const {x, y} = game.player;
+  const dx = target.x - x, dy = target.y - y;
+  const distance = Math.hypot(dx, dy) || 1;
+  const nx = dx / distance, ny = dy / distance;
+  return [...new Set([target, ...game.enemiesInRadius(x, y, distance + 20).filter(enemy => {
+    const ex = enemy.x - x, ey = enemy.y - y;
+    const ahead = ex * nx + ey * ny;
+    return ahead >= 0 && ahead <= distance && Math.abs(ex * ny - ey * nx) <= 20;
+  })])];
+}
+
+function survivorRenewalAttack(game, weapon, skill, aim) {
+  const rank = weapon.rank;
+  const target = aim?.e;
+  const centered = skill.target === "Self";
+  if (!target && !centered) return false;
+  if (skill.behavior === "firewall") return survivorRenewalFirewall(game, weapon, skill, target);
+  const {x, y} = centered ? game.player : target;
+  const area = survivorRenewalValue(skill.area, rank);
+  const field = skill.field || skill.target === "Ground";
+  const radius = area ? (area + .5) * 32 : field ? 48 : 0;
+  const mod = weapon.mod(game);
+  const ratio = survivorRenewalValue(skill.ratio, rank, 100) / 100;
+  const element = survivorRenewalValue(skill.element, rank, "Weapon");
+  const attackElement = element === "Weapon" ? weapon.element : String(element).toLowerCase();
+  const signedHits = survivorRenewalValue(skill.hits, rank, 1);
+  const hits = Math.max(1, Math.abs(signedHits));
+  const cost = survivorRenewalValue(skill.zeny, rank);
+  if (cost > game.zeny) return false;
+  game.zeny -= cost;
+  const base = Math.max(1, skill.magic ? game.stats.matk : game.stats.atk);
+  const targets = () => skill.behavior === "spearStab" ? survivorSpearTargets(game, target)
+    : radius > 0 ? game.enemiesInRadius(x, y, radius) : target ? [target] : [];
+  if (!targets().length && !field) return false;
+  let maxRepeats = hits;
+  if (skill.behavior === "pierce") {
+    const size = target.def.size;
+    maxRepeats = size === "large" || size === 2 ? 3 : size === "medium" || size === 1 ? 2 : 1;
+  }
+  const strike = index => {
+    const enemies = targets().filter(enemy => !enemy.dead && !enemy.removed);
+    for (const enemy of enemies) {
+      const distance = Math.hypot(enemy.x - x, enemy.y - y);
+      let multiplier = ratio / (signedHits < 0 ? hits : 1);
+      const hit = {src: weapon.id, element: attackElement, part: "技能", fromX: x, fromY: y};
+      if (skill.behavior === "magnum" && distance > 48) multiplier = 1 + .1 * rank;
+      if (skill.behavior === "fireball" && distance > 48) multiplier *= .75;
+      if (skill.behavior === "souls" && enemy.def.undead) multiplier += .05 * rank;
+      if (skill.behavior === "freezeDiver") {
+        hit.freezeChance = Math.min(rank * 3 + 35, rank + 60) / 100;
+        hit.freeze = survivorRenewalValue(skill.duration2, rank, 3000) / 1000;
+      }
+      if (skill.behavior === "bash" && rank >= 6 && game.skillLevel("ro_sm_fatalblow")) {
+        hit.stunChance = (rank - 5) * (game.charExp?.level ?? 1) / 1000;
+        hit.stun = survivorRenewalValue(skill.duration2, rank, 4500) / 1000;
+      }
+      const knock = survivorRenewalValue(skill.knock, rank);
+      if (knock && index === 0) {
+        hit.knock = knock * 32;
+        hit.fromX = game.player.x;
+        hit.fromY = game.player.y;
+      }
+      game.damageEnemy(enemy, Math.round(base * multiplier * (1 + mod.dmg)), {...mod.hit, ...hit});
+      coffeePlayImpact(game, enemy, survivorSkillFx[attackElement] ?? "str_dkhit");
+    }
+  };
+  const interval = Math.max(.06, (Math.abs(skill.interval ?? 0) || (field ? 360 : 100)) / 1000);
+  for (let i = 0; i < maxRepeats; i++) {
+    if (i === 0) strike(i);
+    else game.schedule(i * interval, () => strike(i));
+  }
+  if (skill.behavior === "magnum") {
+    game.survivorFireEnd = game.time + survivorRenewalValue(skill.duration2, rank, 10000) / 1000;
+  }
+  return true;
+}
+
+function survivorRenewalWeapon(id, skill, create) {
+  const attack = skill.kind === "attack";
+  const weapon = create?.() ?? (attack ? we.bash : we.concentration).create();
+  weapon.id = id;
+  weapon.coffeeMaxLevel = skill.rank;
+  weapon.castByLevel = level => {
+    const total = survivorRenewalValue(skill.cast, level) + Math.max(0, survivorRenewalValue(skill.fixed, level));
+    return total / 1000;
+  };
+  weapon.castOffset = 0;
+  const oneCast = (game, aim) => attack
+    ? survivorRenewalAttack(game, weapon, skill, aim)
+    : survivorRenewalSupport(game, weapon, skill, aim);
+  weapon.finalCooldown = function (game) {
+    const base = Math.max(survivorRenewalValue(skill.cd, this.rank), survivorRenewalValue(skill.delay, this.rank), 450) / 1000;
+    return Math.max(.25, base / (1 + (game.stats.haste ?? 0) + (this.mod(game).cd ?? 0)));
+  };
+  weapon.reach = game => {
+    const range = survivorRenewalValue(skill.range, weapon.rank);
+    return Math.max(70, range > 0 ? range * 32 : (game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
+  };
+  weapon.aim = game => {
+    const target = survivorRenewalTargets(game, weapon, skill);
+    if (target) return {kind: "enemy", e: target, all: [target]};
+    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi"].includes(skill.kind)) return null;
+    if (skill.kind === "heal" && game.hp >= game.stats.maxHp) return null;
+    if (game.survivorRenewalBuffs?.get(id)?.until > game.time) return null;
+    if (skill.kind === "hide" && game.hiddenUntil > game.time) return null;
+    return {kind: "self", r: 0};
+  };
+  weapon.fire = oneCast;
+  return weapon;
+}
+
+function survivorMagnumHit(game, enemy, damage, hit) {
+  if (hit.src !== game.basicAttack || hit.survivorFireExtra || !(game.survivorFireEnd > game.time) || damage <= 0) return;
+  game.damageEnemy(enemy, damage * .2, {
+    src: hit.src, element: "fire", part: "怒爆附加", survivorFireExtra: true,
+  });
+}
+
+function survivorApplyRenewalDefinitions(registry) {
+  for (const [id, skill] of Object.entries(survivorRenewal)) {
+    const def = registry[id];
+    if (!def) continue;
+    if (skill.kind === "native") {
+      registry[id] = {...def, name: skill.name, desc: level => survivorRenewalDescription(id, level)};
+      continue;
+    }
+    const fields = {
+      name: skill.name, desc: level => survivorRenewalDescription(id, level), maxLevel: skill.rank,
+      ...survivorRenewalClients[id],
+    };
+    if (skill.kind === "review") {
+      registry[id] = {...def, ...fields};
+      continue;
+    }
+    if (survivorRenewalIsPassive(skill.kind)) {
+      registry[id] = {...def, ...fields, kind: "passive", create: undefined,
+        weapons: survivorRenewalWeapons[skill.kind] ?? fields.weapons,
+        passive: (stats, _power, rank) => survivorRenewalPassive(stats, rank ?? _power, skill)};
+      continue;
+    }
+    const oldCreate = survivorSkillCatalog.ported[id] || def.kind !== "weapon" ? undefined : def.create;
+    registry[id] = {...def, ...fields, kind: "weapon", passive: undefined,
+      create: () => survivorRenewalWeapon(id, skill, oldCreate)};
+  }
+}

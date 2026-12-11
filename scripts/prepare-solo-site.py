@@ -26,6 +26,8 @@ def prepare_client(client):
         "const survivorSolo = true;\n"
         "const survivorSkillCatalog = "
         + (ROOT / "scripts" / "survivor-job-skills.json").read_text(encoding="utf-8").strip()
+        + ";\nconst survivorLegacySkillNames = "
+        + json.dumps({key: row["name"] for key, row in json.loads((ROOT / "admin" / "skill-library.json").read_text(encoding="utf-8"))["skills"].items()}, ensure_ascii=False)
         + ";\n" + source
     )
     # Keep the client on its local guest save path and skip server-only actions.
@@ -33,7 +35,7 @@ def prepare_client(client):
         ('async function et(a,e,t,s=!1){', 'async function et(a,e,t,s=!1){if(survivorSolo)throw new Error("Solo mode: online services are unavailable");'),
         ('HB(),at.enabled=!0,', 'at.enabled=!1,'),
         ('Gt=ZK(),ec||$d().then(_V);', 'Gt=ZK();'),
-        ('bV(),ec||G4(),', 'bV(),survivorMount(),'),
+        ('bV(),ec||G4(),', 'Eo({lang:"zh-TW"}),bV(),survivorMount(),'),
         ('function coffeeEligible(g){return eligibleSkillIds(g,we,VE(g.classDef.id,g.loadout.learned))}',
          'function coffeeEligible(g){return survivorEligibleSkills(g)}'),
         ('ve("loading");const r=z1.create(Es);', 've("loading");survivorMountSkillPreview();const r=z1.create(Es);'),
@@ -60,6 +62,35 @@ def prepare_client(client):
          'const a=As("opt-body"),solo=ki==="solo";'
          'a.hidden=solo;As("solo-options-pane").hidden=!solo;As("opt-defaults").hidden=solo;'
          'if(solo){survivorRenderSkillOptions();return}if(ki==="sound")'),
+        ('{id:"lang",label:"Idioma"},', ''),
+        ('for(const O of n.starts){if(we[O.skill]?.coffeeKind==="deity")continue;',
+         'for(const O of n.starts){if(!survivorRenewalAllowed(O.skill)||we[O.skill]?.coffeeKind==="deity")continue;'),
+        ('grantSkills(e){for(const t of e){const s=we[t];',
+         'grantSkills(e){for(const t of e){if(!survivorRenewalAllowed(t))continue;const s=we[t];'),
+        ('const r=we[i.id];if(!(r!=null&&r.create))continue;',
+         'const r=we[i.id];if(!survivorRenewalAllowed(i.id)||!(r!=null&&r.create))continue;'),
+        ('this.slots=e.slots.filter(i=>we[i]),this.passives=new Map(e.passives),this.passiveRank=new Map(e.passiveRank)',
+         'this.slots=e.slots.filter(i=>we[i]&&survivorRenewalAllowed(i)),'
+         'this.passives=new Map((e.passives??[]).filter(([id])=>survivorRenewalAllowed(id))),'
+         'this.passiveRank=new Map((e.passiveRank??[]).filter(([id])=>survivorRenewalAllowed(id)))'),
+        ('const n=e.hand;n&&"chest"in n&&n.chest.length?',
+         'const restoredHand=e.hand,n=restoredHand?.level?{level:restoredHand.level.filter(card=>survivorRenewalAllowed(card.id)||card.id==="potion")}:restoredHand;'
+         'n&&"chest"in n&&n.chest.length?'),
+        ('get skillDeityOpen(){return!this.endless&&this.level>=Hu.level&&!this.runItems.skillDeity()}',
+         'get skillDeityOpen(){return false}'),
+        ('(i!=="deity"||Rs[r.item]||this.endless)&&this.runItems.slots.set',
+         '(i!=="skill"&&(i!=="deity"||Rs[r.item]||this.endless))&&this.runItems.slots.set'),
+        ('if(this.banished.has(t.id)||coffeeBlocksUpgrade(this,t.id))',
+         'if(!survivorRenewalAllowed(t.id)||this.banished.has(t.id)||coffeeBlocksUpgrade(this,t.id))'),
+        ('if(this.banished.has(t)||coffeeBlocksUpgrade(this,t))',
+         'if(!survivorRenewalAllowed(t)||this.banished.has(t)||coffeeBlocksUpgrade(this,t))'),
+        ('const s=this.buffValue("agiDex");t.agi*=1+s',
+         'survivorRenewalStats(this,t);const s=this.buffValue("agiDex");t.agi*=1+s'),
+        ('if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
+         'if(!s){e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);'
+         'if(t?.survivorProvoke?.until>this.time)e*=1+t.survivorProvoke.attack;}'),
+        ('damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;',
+         'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;survivorMagnumHit(this,e,t,s);'),
         # Filter an automatic redraw before sampling, so an exhausted build never loops.
         ('rollChoices(){const e=this.upgradeChoices(),t=this.freshChoices(),',
          'rollChoices(accept=()=>true){const e=this.upgradeChoices().filter(accept),t=this.freshChoices().filter(accept),'),
@@ -127,7 +158,7 @@ def prepare_client(client):
     )
     for old, new in replacements:
         source = replace_once(source, old, new)
-    for script in ("survivor-solo-runtime.js", "survivor-skill-preview.js"):
+    for script in ("survivor-solo-runtime.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-card-controls.mjs")
     # Project pages share an origin. Keep this site's browser saves separate.
@@ -140,6 +171,7 @@ def prepare_client(client):
 
     entry = client / "index.html"
     html = entry.read_text(encoding="utf-8")
+    html = html.replace('<html lang="en"', '<html lang="zh-Hant"')
     html = html.replace("<title>Coffee 1.0</title>", "<title>Survivor</title>")
     html = html.replace('<span>Coffee</span> <b>1.0</b>', '<span>Survivor</span>')
     html = html.replace('<span class="sp-tag">BETA</span>', '<span class="sp-tag">單人版</span>')
@@ -153,7 +185,7 @@ def prepare_client(client):
     html = html.replace(
         "</head>",
         """<style>
-        .sp-tabs, .sp-soon, #pb-register, #lobby-switch, #sp-legal-link {
+        .sp-tabs, .sp-soon, #pb-register, #lobby-switch, #sp-legal-link, #sp-lang {
             display: none !important;
         }
         #minimap:has(#solo-battle-options:not([hidden])) { overflow:visible; }
