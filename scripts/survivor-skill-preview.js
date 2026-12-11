@@ -193,10 +193,18 @@ async function survivorStartPreview(form, skills, reopen) {
         }
       },
     };
+    // str() starts loading but returns data synchronously; await its actual texture promise.
+    const impactStrs = [...new Set(skills.map(id => survivorRenewalImpactFx[id]).filter(fx => fx && re.strs.has(fx)))];
     const [sheets] = await Promise.all([
       Ta(Cn(c), c.look, gear), re.loadMap("endless"),
       re.loadSheets([...new Set([...eW(coffeeTrainingScript()), "fx_angelwing", "fx_angelfeather",
         ...skills.map(id => survivorRenewalImpactFx[id]).filter(fx => fx && re.sheets.has(fx))])]),
+      Promise.all(impactStrs.map(async fx => {
+        re.str(fx);
+        const entry = re.strs.get(fx);
+        await entry?.loading;
+        if (!entry?.data?.ready) throw Error("技能 STR 素材載入失敗：" + fx);
+      })),
     ]);
     const loadout = yg(c);
     // A preview may test shield skills on a two-handed preset. Normal runs still check equipment.
