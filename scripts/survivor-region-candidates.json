@@ -1,0 +1,74 @@
+{
+  "status": "candidate-only",
+  "source": "rAthena Renewal; spawn map associations pending import",
+  "regions": [
+    {
+      "id": "prontera",
+      "name": "普隆德拉原野",
+      "representative": "prt_fild08",
+      "candidates": [
+        "prt_fild08",
+        "prontera_field"
+      ],
+      "sourcePrefix": "prt_fild"
+    },
+    {
+      "id": "payon",
+      "name": "斐揚原野",
+      "representative": "pay_fild08",
+      "candidates": [
+        "pay_fild08",
+        "payon_field"
+      ],
+      "sourcePrefix": "pay_fild"
+    },
+    {
+      "id": "geffen",
+      "name": "吉芬原野",
+      "representative": "gef_fild08",
+      "candidates": [
+        "gef_fild08",
+        "gef_fild09_sur",
+        "geffen_field"
+      ],
+      "sourcePrefix": "gef_fild"
+    },
+    {
+      "id": "sewer",
+      "name": "普隆德拉地下水道",
+      "representative": "prt_sewer",
+      "candidates": [
+        "prt_sewer"
+      ],
+      "sourcePrefix": "prt_sewb"
+    },
+    {
+      "id": "byalan",
+      "name": "海底洞窟",
+      "representative": "byalan_field",
+      "candidates": [
+        "byalan_field"
+      ],
+      "sourcePrefix": "iz_dun"
+    },
+    {
+      "id": "payon_cave",
+      "name": "斐揚洞窟",
+      "representative": "payon_cave",
+      "candidates": [
+        "payon_cave"
+      ],
+      "sourcePrefix": "pay_dun"
+    },
+    {
+      "id": "sunken",
+      "name": "沉沒之船",
+      "representative": "sunken",
+      "candidates": [
+        "sunken",
+        "sunken_deck"
+      ],
+      "sourcePrefix": "treasure"
+    }
+  ]
+}
