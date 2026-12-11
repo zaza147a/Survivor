@@ -416,15 +416,32 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const bolt = weapon.id === "firebolt" ? "fire" : weapon.id === "coldbolt" ? "water" : null;
   const soul = weapon.id === "soul_strike";
   const frost = weapon.id === "frost_diver";
+  const fireball = weapon.id === "ro_mg_fireball";
   const thrown = target && survivorThrownFx[weapon.id];
   if (weapon.id === "thunderstorm" && game.fxRoom?.()) {
     const effect = xt("str_thunderstorm", x, y, .7, 0);
     if (effect) game.addFx(effect);
   }
-  const delay = thrown ? distance/thrown[1] : frost ? .55 : bolt ? .45 : soul ? .25 : weapon.id === "arrow_shower" ? .15 : flight;
+  const delay = fireball ? distance/800 : thrown ? distance/thrown[1] : frost ? .55 : bolt ? .45 : soul ? .25 : weapon.id === "arrow_shower" ? .15 : flight;
   const launch = i => {
     if (!target || target.dead || target.removed || !game.fxRoom?.()) return;
-    if (frost) {
+    if (fireball && re.sheets?.has("fx_fireball")) {
+      const sprite = new cs(re.sheet("fx_fireball"), "a0");
+      const view = new be(); view.addChild(sprite);
+      const origin = {x:game.player.x,y:game.player.y};
+      const anchor = {x:origin.x,y:origin.y};
+      const duration = Math.max(1, Math.hypot(target.x-origin.x,target.y-origin.y)/800*1000);
+      const destination = {x:target.x,y:target.y};
+      let elapsed = 0;
+      game.addFx({view,anchor,upright:true,lift:40,update(ms){
+        elapsed += ms;
+        const t = Math.min(1,elapsed/duration);
+        anchor.x = origin.x+(destination.x-origin.x)*t;
+        anchor.y = origin.y+(destination.y-origin.y)*t;
+        sprite.update(ms);
+        return elapsed>=duration;
+      }});
+    } else if (frost) {
       const effect = survivorNativeFrostFx(game,target.x,target.y);
       if (effect) game.addFx(effect);
     } else if (thrown) survivorThrowFx(game,target,thrown);
@@ -437,7 +454,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   };
   for (let i = 0; i < maxRepeats; i++) {
     const start = i * interval;
-    if (bolt || soul || thrown || frost) {
+    if (bolt || soul || thrown || frost || fireball) {
       if (start <= 0) launch(i);
       else game.schedule(start, () => launch(i));
     }
