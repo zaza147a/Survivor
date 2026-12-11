@@ -1,5 +1,5 @@
 import './native-host.mjs';
-import {renewalMonsterRecord,renewalAttributeRate,renewalBlacksmithModifiers} from './survivor-renewal-stats.mjs';
+import {renewalMonsterRecord,renewalAttributeRate,renewalBlacksmithModifiers,renewalWeaponAttackComponent,renewalResearchHitChance} from './survivor-renewal-stats.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
@@ -843,4 +843,17 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
  assert.equal(renewalBlacksmithModifiers().maximize,null);
  assert.equal(renewalBlacksmithModifiers({weaponResearch:99,skinTemper:-1}).weaponAtk,20);
  assert.equal(renewalBlacksmithModifiers({weaponResearch:99,skinTemper:-1}).fireResistance,0);
+});
+
+ test('Renewal weapon component preserves original variance, maximum and size stage',()=>{
+ const w={itemAtk:100,statusWeaponAtk:100,weaponLevel:4,primaryStat:100,sizeRate:75};
+ const low=renewalWeaponAttackComponent(w,()=>0),high=renewalWeaponAttackComponent(w,()=>.999999);
+ assert.equal(low.min,130);assert.equal(low.max,170);assert.equal(low.damage,97);assert.equal(high.damage,127);
+ assert.equal(renewalWeaponAttackComponent({...w,maximize:true},()=>0).damage,127);
+ assert.equal(renewalWeaponAttackComponent({...w,critical:true,ignoreSize:true},()=>0).damage,170);
+ assert.equal(renewalWeaponAttackComponent({...w,maximize:true,overrefine:10,weaponDamageRate:20},()=>0).damage,153);
+ assert.equal(renewalResearchHitChance(200,150,10),.6);
+ assert.equal(renewalResearchHitChance(200,150,0),.5);
+ assert.equal(renewalResearchHitChance(300,150,10),1);
+ assert.equal(renewalWeaponAttackComponent({...w,itemAtk:-1}),null);
 });
