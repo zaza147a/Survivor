@@ -78,7 +78,7 @@ def prepare_client(client):
          'a.hidden=solo;As("solo-options-pane").hidden=!solo;As("opt-defaults").hidden=solo;'
          'if(solo){survivorRenderSkillOptions();return}if(ki==="sound")'),
         ('{id:"lang",label:"Idioma"},', ''),
-        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorConfiguredAttackRanks(a,c,u),survivorSupportRanks:survivorConfiguredSupportRanks(a,c,u),missingWeapon:bb(a)'),
+        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorConfiguredAttackRanks(a,c,u),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),missingWeapon:bb(a)'),
         ('configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);return w}', 'configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);if(survivorAttackCard(w.id)||survivorAutomaticSupport(w.id))w.survivorBaseRank=survivorBaseSkillRank(this,w);return w}'),
         ('for(const O of n.starts){if(we[O.skill]?.coffeeKind==="deity")continue;',
          'for(const O of n.starts){if(!survivorRenewalAllowed(O.skill)||we[O.skill]?.coffeeKind==="deity")continue;if(we[O.skill]?.kind==="passive"){survivorEquipPassive(this,O.skill,O.level);continue;}if(survivorAutomaticSupport(O.skill))continue;'),
@@ -274,6 +274,7 @@ def prepare_client(client):
             <div id="solo-card-kind" role="group" aria-label="選卡設定類別">
               <button class="ro-btn small" type="button" data-solo-kind="skill" aria-pressed="true">技能</button>
               <button class="ro-btn small" type="button" data-solo-kind="chest" aria-pressed="false">寶箱</button>
+              <button class="ro-btn small" type="button" data-solo-kind="support" aria-pressed="false">輔助技能</button>
             </div>
             <p id="solo-skill-help" role="status"></p>
             <div id="solo-skill-panel" hidden>
