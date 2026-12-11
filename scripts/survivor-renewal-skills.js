@@ -179,6 +179,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
   const buff = apply => survivorSetRenewalBuff(game, weapon.id, seconds, apply);
   switch (mode) {
     case "sight": return survivorSightCast(game,skill);
+    case "sightBlaster": return survivorSightBlasterCast(game,weapon,skill,rank);
     case "heal": {
       const power = Math.floor(((game.charExp?.level ?? 1) + game.stats.int) / 5) * 3 * rank + game.stats.matk;
       if (target?.def.undead) game.damageEnemy(target, power / 2, {src: weapon.id, element: "holy"});
@@ -566,6 +567,32 @@ function survivorSightRasherAttack(game, weapon, skill, rank) {
     game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,element:"fire",part:"技能",fromX:x,fromY:y,knock:skill.knock*32});
     coffeePlayImpact(game,enemy,"str_firehit");
   }
+  return true;
+}
+
+// Sight Blaster is a one-shot reactive aura, not a repeating damage field.
+// Staged until support loadout and original aura visuals are integrated.
+function survivorSightBlasterCast(game, weapon, skill, rank) {
+  if (game.survivorSightBlasterUntil > game.time) return false;
+  const end = game.time + skill.duration / 1000;
+  game.survivorSightBlasterUntil = end;
+  const half = (skill.area + .5) * 32;
+  function pulse() {
+    if (game.survivorSightBlasterUntil !== end) return;
+    if (game.time >= end) { game.survivorSightBlasterUntil = 0; return; }
+    const {x,y} = game.player;
+    const targets = [...new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))].filter(e=>!e.dead&&!e.removed&&Math.abs(e.x-x)<=half&&Math.abs(e.y-y)<=half);
+    if (!targets.length) { game.schedule(.1,pulse); return; }
+    game.survivorSightBlasterUntil = 0;
+    const mod = weapon.mod(game);
+    const damage = Math.round(Math.max(1,game.stats.matk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
+    for (const enemy of targets) {
+      game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,element:"fire",part:"技能",fromX:x,fromY:y,knock:skill.knock*32});
+      coffeePlayImpact(game,enemy,"str_firehit");
+    }
+  }
+  coffeePlayImpact(game,game.player,"fx_sight");
+  game.schedule(.1,pulse);
   return true;
 }
 
