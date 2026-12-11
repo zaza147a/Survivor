@@ -806,6 +806,25 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
    assert.equal(status[0].hit.stunChance,rank===1?.3:.7);
    status.length=0;
  }
- assert.equal(abilities.survivorRenewalAllowed('ro_bs_hammerfall'),false);
+ assert.equal(abilities.survivorRenewalAllowed('ro_bs_hammerfall'),true);
+ assert.equal(abilities.survivorAutomaticSupport('ro_bs_hammerfall'),true);
  assert.equal(abilities.survivorAttackCard('ro_bs_hammerfall'),false);
+});
+
+ test('Hammer Fall formal support factory respects weapon types, range and pending cast',()=>{
+ const id='ro_bs_hammerfall',w=registry[id].create(),queue=[],status=[];
+ const near={x:30,y:0},far={x:33,y:0};
+ const game={state:'playing',time:0,player:{x:0,y:0},stats:{},priorityEnemies:()=>[far,near],enemiesInRadius:()=>[near],schedule:(delay,fn)=>queue.push(fn),applyStatus:(e,h)=>status.push(h)};
+ w.survivorBaseRank=5;
+ assert.equal(registry[id].weapons.includes('도끼'),true);
+ assert.equal(registry[id].weapons.includes('활'),false);
+ assert.equal(w.reach(game),32);
+ assert.equal(w.aim(game).e,near);
+ assert.equal(w.fire(game,w.aim(game)),true);
+ assert.equal(w.aim(game),null);
+ assert.equal(w.fire(game,{e:near}),false);
+ queue.shift()();
+ assert.equal(status.length,1);
+ assert.equal(status[0].stunChance,.7);
+ assert.equal(w.aim(game).e,near);
 });
