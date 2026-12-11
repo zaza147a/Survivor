@@ -136,3 +136,30 @@ export function renewalWeaponCatalog(items){
   }
   return records;
 }
+
+// Fixed rAthena db/re/refine.yml; raw bonuses in hundredths.
+// Quality is Survivor-specific, not original enchantgrade.
+const renewalRefineTable={"Armor":{"1":[[0,0],[100,0],[200,0],[300,0],[400,0],[600,0],[800,0],[1000,0],[1200,0],[1500,0],[1800,0],[2100,0],[2400,0],[2800,0],[3200,0],[3600,0],[4000,0],[4500,0],[5000,0],[5500,0],[6000,0]],"2":[[0,0],[120,0],[240,0],[360,0],[480,0],[720,0],[960,0],[1200,0],[1440,0],[1800,0],[2160,0],[2520,0],[2880,0],[3360,0],[3840,0],[4320,0],[4800,0],[5400,0],[6000,0],[6600,0],[7200,0]]},"Weapon":{"1":[[0,0],[200,0],[400,0],[600,0],[800,0],[1000,0],[1200,0],[1400,0],[1600,300],[1800,600],[2000,900],[2200,1200],[2400,1500],[2600,1800],[2800,2100],[3000,2400],[4800,2700],[5100,3000],[5400,3300],[5700,3600],[6000,3900]],"2":[[0,0],[300,0],[600,0],[900,0],[1200,0],[1500,0],[1800,0],[2100,500],[2400,1000],[2700,1500],[3000,2000],[3300,2500],[3600,3000],[3900,3500],[4200,4000],[4500,4500],[8000,5000],[8500,5500],[9000,6000],[9500,6500],[10000,7000]],"3":[[0,0],[500,0],[1000,0],[1500,0],[2000,0],[2500,0],[3000,800],[3500,1600],[4000,2400],[4500,3200],[5000,4000],[5500,4800],[6000,5600],[6500,6400],[7000,7200],[7500,8000],[11200,8800],[11900,9600],[12600,10400],[13300,11200],[14000,12000]],"4":[[0,0],[700,0],[1400,0],[2100,0],[2800,0],[3500,1400],[4200,2800],[4900,4200],[5600,5600],[6300,7000],[7000,8400],[7700,9800],[8400,11200],[9100,12600],[9800,14000],[10500,15400],[16000,16800],[17000,18200],[18000,19600],[19000,21000],[20000,22400]],"5":[[0,0],[800,0],[1600,0],[2400,0],[3200,0],[4000,0],[4800,0],[5600,0],[6400,0],[7200,0],[8000,0],[8800,0],[9600,0],[10400,0],[11200,0],[12000,0],[12800,0],[13600,0],[14400,0],[15200,0],[16000,0]]},"Shadow_Armor":{"1":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]},"Shadow_Weapon":{"1":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]}};
+const renewalQualityPercent=[100,102,105,110,115];
+export function renewalRefineBonus(group,level,refine){
+  if(!Number.isInteger(level)||!Number.isInteger(refine)||refine<0)return null;
+  const row=renewalRefineTable[group]?.[level]?.[refine];
+  return row?{bonusHundredths:row[0],randomBonusHundredths:row[1],bonus:i(row[0]/100),randomBonus:i(row[1]/100)}:null;
+}
+export function renewalQualityBase(value,quality){
+  if(!Number.isFinite(value)||value<0||!Number.isInteger(quality)||quality<0||quality>=renewalQualityPercent.length)return null;
+  return i(value*renewalQualityPercent[quality]/100);
+}
+export function renewalEquippedWeaponStats(item,{quality=0,refine=0}={}){
+  if(item?.Type!=="Weapon")return null;
+  const atk=renewalQualityBase(item.Attack,quality),matk=renewalQualityBase(item.MagicAttack??0,quality);
+  const row=renewalRefineBonus("Weapon",item.WeaponLevel,refine);
+  if(atk===null||matk===null||!row)return null;
+  return {itemAtk:atk,itemMatk:matk,refineAtk:row.bonus,refineMatk:item.SubType==="Bow"?0:row.bonus,overrefine:row.randomBonus,weaponLevel:item.WeaponLevel,patk:item.WeaponLevel===5?refine*2:0,smatk:item.WeaponLevel===5?refine*2:0};
+}
+// Armor refine DEF rounds once after summing all equipped armor pieces.
+export function renewalArmorRefineDefense(pieces){
+  let total=0;
+  for(const piece of pieces){const row=renewalRefineBonus("Armor",piece.level,piece.refine);if(!row)return null;total+=row.bonusHundredths;}
+  return i((total+50)/100);
+}
