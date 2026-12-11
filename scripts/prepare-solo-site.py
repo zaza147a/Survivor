@@ -24,6 +24,7 @@ def prepare_client(client):
     source = (
         'import {bindSoloControls,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloMovement,soloPriority,soloRules} from "./survivor-solo-card-controls.mjs";\n'
         "const survivorSolo = true;\n"
+        'const survivorStarterBases={"1101":{"atk":25,"matk":0,"slots":3},"1201":{"atk":17,"matk":0,"slots":3},"1301":{"atk":38,"matk":0,"slots":3},"1501":{"atk":23,"matk":0,"slots":3},"1601":{"atk":15,"matk":30,"slots":3},"1701":{"atk":15,"matk":0,"slots":3},"13101":{"atk":30,"matk":0,"slots":2}};\n'
         "const survivorSkillCatalog = "
         + (ROOT / "scripts" / "survivor-job-skills.json").read_text(encoding="utf-8").strip()
         + ";\nconst survivorLegacySkillNames = "
@@ -32,6 +33,9 @@ def prepare_client(client):
     )
     # Keep the client on its local guest save path and skip server-only actions.
     replacements = (
+        # Restore original starter weapon base values without map-tier scaling.
+        ('function B_(a){const rule=', 'function B_(a){const starter=survivorStarterBases[a.itemId];if(starter)return{atk:starter.atk,matk:starter.matk,def:0};const rule='),
+        ('function rC(a){const owned=', 'function rC(a){for(const [id,row] of Object.entries(survivorStarterBases)){const def=Ae[id];if(def){def.cardSlots=row.slots;def.base={...def.base,atk:row.atk,matk:row.matk,def:0,wlv:1,elv:1}}}const owned='),
         # Grant the existing starter weapon set once; preserve current job auto-equip.
         ('a.starterGiven=!0}function lC(a,e)', 'for(const id of [1101,1601,1701,1501,1201,1301,13101]){const def=Ae[id];if(def&&!a.inventory.some(item=>item.itemId===id&&item.owner===a.id))a.inventory.push({...Lh(id,def.cardSlots),owner:a.id})}a.starterGiven=!0}function lC(a,e)'),
         # Promotion is voluntary and unlocked by Job level, not a map clear.
