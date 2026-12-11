@@ -198,7 +198,8 @@ async function survivorStartPreview(form, skills, reopen) {
     const [sheets] = await Promise.all([
       Ta(Cn(c), c.look, gear), re.loadMap("endless"),
       re.loadSheets([...new Set([...eW(coffeeTrainingScript()), "fx_angelwing", "fx_angelfeather",
-        ...skills.map(id => survivorRenewalImpactFx[id]).filter(fx => fx && re.sheets.has(fx))])]),
+        ...skills.map(id => survivorRenewalImpactFx[id]).filter(fx => fx && re.sheets.has(fx)),
+        ...(skills.some(id => survivorArrowIds.has(id) || id === "arrow_shower") && re.sheets.has("fx_arrow") ? ["fx_arrow"] : [])])]),
       Promise.all(impactStrs.map(async fx => {
         re.str(fx);
         const entry = re.strs.get(fx);
