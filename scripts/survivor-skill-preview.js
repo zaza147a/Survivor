@@ -195,7 +195,8 @@ async function survivorStartPreview(form, skills, reopen) {
     };
     const [sheets] = await Promise.all([
       Ta(Cn(c), c.look, gear), re.loadMap("endless"),
-      re.loadSheets([...eW(coffeeTrainingScript()), "fx_angelwing", "fx_angelfeather"]),
+      re.loadSheets([...new Set([...eW(coffeeTrainingScript()), "fx_angelwing", "fx_angelfeather",
+        ...skills.map(id => survivorRenewalImpactFx[id]).filter(fx => fx && re.sheets.has(fx))])]),
     ]);
     const loadout = yg(c);
     // A preview may test shield skills on a two-handed preset. Normal runs still check equipment.
