@@ -23,7 +23,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -530,4 +530,28 @@ test('Water Ball requires verified cells, consumes temporary sources and hits on
  queue.shift()();
  assert.equal(hits.length,27);
  assert.equal(game.survivorWaterBallActive,null);
+});
+
+test('Estimation exposes verified original monster information without changing combat',()=>{
+ const target={hp:42,maxHp:55,def:{id:'poring'}}, output=[];
+ const game={survivorShowMonsterInfo:info=>output.push(info)};
+ const weapon={id:'ro_wz_estimation'},skill=renewal.ro_wz_estimation;
+ const cast=()=>abilities.survivorEstimationCast(game,weapon,skill,target);
+ assert.equal(cast(),false);
+ game.survivorMonsterInfo=()=>({Id:1002,Name:'Poring',Level:1,Size:'Medium',Defense:2,MagicDefense:5,Race:'Plant',Element:'Water',ElementLevel:1});
+ game.survivorAttributeRate=element=>element==='Wind'?175:element==='Water'?-25:undefined;
+ assert.equal(cast(),true);
+ assert.equal(output.length,1);
+ assert.equal(output[0].id,1002);
+ assert.equal(output[0].hp,42);
+ assert.equal(output[0].maxHp,55);
+ assert.equal(output[0].baseDef,2);
+ assert.equal(output[0].baseMdef,5);
+ assert.equal(output[0].attributeRates.Wind,175);
+ assert.equal(output[0].attributeRates.Water,0);
+ assert.equal(Object.keys(output[0].attributeRates).length,2);
+ assert.equal(target.hp,42);
+ target.dead=true;
+ assert.equal(cast(),false);
+ assert.equal(output.length,1);
 });
