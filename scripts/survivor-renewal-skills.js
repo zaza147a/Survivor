@@ -501,11 +501,31 @@ function survivorFirePillarAttack(game, weapon, skill, target, rank) {
   return true;
 }
 
+// Ground earth spell uses a square footprint rather than a circular approximation.
+function survivorEarthAttack(game, weapon, skill, target, rank) {
+  if (!target) return false;
+  const {x,y}=target;
+  const mod=weapon.mod(game);
+  const hits=survivorRenewalValue(skill.hits,rank);
+  const damage=Math.round(Math.max(1,game.stats.matk)*skill.ratio/100*hits*(1+mod.dmg));
+  const half=((skill.unitLayout??0)+.5)*32;
+  const enemies=weapon.id==="earth_spike"?[target]:game.enemiesInRadius(x,y,Math.SQRT2*half);
+  for(const enemy of new Set(enemies)){
+    if(enemy.dead||enemy.removed||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
+    survivorDisplaySplitHit(game,hits,()=>game.damageEnemy(enemy,damage,{
+      ...mod.hit,src:weapon.id,element:"earth",part:"技能",fromX:x,fromY:y
+    }));
+    coffeePlayImpact(game,enemy,"fx_grounddrift");
+  }
+  return true;
+}
+
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
   const centered = skill.target === "Self";
   if (!target && !centered) return false;
+  if (weapon.id === "earth_spike" || weapon.id === "heavens_drive") return survivorEarthAttack(game, weapon, skill, target, rank);
   if (weapon.id === "fire_pillar") return survivorFirePillarAttack(game, weapon, skill, target, rank);
   if (weapon.id === "meteor_storm") return survivorMeteorStormAttack(game, weapon, skill, target, rank);
   if (weapon.id === "storm_gust") return survivorStormGustAttack(game, weapon, skill, target, rank);
