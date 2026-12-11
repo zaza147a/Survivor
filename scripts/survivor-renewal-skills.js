@@ -554,10 +554,28 @@ function survivorFrostNovaAttack(game, weapon, skill, rank) {
 function survivorSightActive(game) {
   return (game.survivorSightUntil ?? 0) > game.time;
 }
+// Reuse the original animated sprite, following the player until the state ends.
+function survivorSightAura(game,id,field,end){
+  game.addBuff?.("ro_"+id,1,end-game.time,id);
+  if(!game.fxRoom?.()||!re.sheets?.has("fx_sight"))return;
+  const sprite=new cs(re.sheet("fx_sight"),"a0");
+  sprite.loop=true;
+  const view=new be();view.addChild(sprite);
+  const anchor={x:game.player.x,y:game.player.y};
+  const offset=id==="sight"?0:Math.PI;
+  game.addFx({view,anchor,upright:true,lift:35,update(ms){
+    if(game[field]!==end||game.time>=end||game.player.dead)return true;
+    const angle=game.time*4.8+offset;
+    anchor.x=game.player.x+Math.cos(angle)*70;
+    anchor.y=game.player.y+Math.sin(angle)*70;
+    sprite.update(ms);
+    return false;
+  }});
+}
 function survivorSightCast(game, skill) {
   if (survivorSightActive(game)) return false;
   game.survivorSightUntil=game.time+skill.duration/1000;
-  coffeePlayImpact(game,game.player,"fx_sight");
+  survivorSightAura(game,"sight","survivorSightUntil",game.survivorSightUntil);
   // Only explicit concealment may be revealed; native hiddenUntil also protects boss phases.
   const end=game.survivorSightUntil;
   const reveal=()=>{
@@ -582,6 +600,7 @@ function survivorSightRasherAttack(game, weapon, skill, rank) {
   const enemies=[...new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))].filter(e=>!e.dead&&!e.removed&&Math.abs(e.x-x)<=half&&Math.abs(e.y-y)<=half);
   if(!enemies.length)return false;
   game.survivorSightUntil=0;
+  game.clearBuff?.("ro_sight");
   const mod=weapon.mod(game);
   const damage=Math.round(Math.max(1,game.stats.matk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
   for(const enemy of enemies){
@@ -605,6 +624,7 @@ function survivorSightBlasterCast(game, weapon, skill, rank) {
     const targets = [...new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))].filter(e=>!e.dead&&!e.removed&&Math.abs(e.x-x)<=half&&Math.abs(e.y-y)<=half);
     if (!targets.length) { game.schedule(.1,pulse); return; }
     game.survivorSightBlasterUntil = 0;
+    game.clearBuff?.("ro_ro_wz_sightblaster");
     const mod = weapon.mod(game);
     const damage = Math.round(Math.max(1,game.stats.matk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
     for (const enemy of targets) {
@@ -612,7 +632,7 @@ function survivorSightBlasterCast(game, weapon, skill, rank) {
       coffeePlayImpact(game,enemy,"str_firehit");
     }
   }
-  coffeePlayImpact(game,game.player,"fx_sight");
+  survivorSightAura(game,"ro_wz_sightblaster","survivorSightBlasterUntil",end);
   game.schedule(.1,pulse);
   return true;
 }
