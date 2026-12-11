@@ -22,7 +22,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -271,4 +271,36 @@ test('registered Storm Gust creates Renewal weapon with fixed character-rank cas
   assert.equal(effects.length,10);
   assert.ok(effects.every(fx=>fx.key==='frost'&&fx.x===100&&fx.y===0));
   assert.equal(delays.at(-1),4.5);
+});
+
+
+test('Meteor Storm uses separate meteor count and per-meteor hits',()=>{
+  const target={x:100,y:0,def:{}};
+  const outside={x:213,y:0,def:{}};
+  for(const [rank,count,hits] of [[1,2,2],[10,7,7]]){
+    const output=[],effects=[],delays=[];
+    const game={stats:{matk:100},fxRoom:()=>true,addFx:fx=>effects.push(fx),enemiesInRadius:()=>[target,target,outside],schedule:(delay,cb)=>{delays.push(delay);cb();},damageEnemy:(enemy,damage,hit)=>output.push({enemy,damage,hit})};
+    const weapon={id:'meteor_storm',mod:()=>({dmg:0})};
+    assert.equal(abilities.survivorMeteorStormAttack(game,weapon,renewal.meteor_storm,target,rank,()=>.5),true);
+    assert.equal(output.length,count);
+    assert.equal(effects.length,count);
+    assert.ok(output.every(h=>h.enemy===target&&h.damage===125*hits&&h.hit.stun===4.5&&Math.abs(h.hit.stunChance-rank*.03)<1e-9));
+    assert.ok(effects.every(fx=>fx.x===100&&fx.y===0));
+    assert.deepEqual(delays,Array.from({length:count},(_,i)=>i+1));
+  }
+});
+
+test('registered Meteor Storm weapon uses Renewal cooldown and dispatch',()=>{
+  const weapon=registry.meteor_storm.create();
+  weapon.survivorBaseRank=10;
+  weapon.mod=()=>({dmg:0,cd:0});
+  assert.equal(weapon.castByLevel(1),7.8);
+  assert.equal(weapon.finalCooldown({stats:{haste:0}}),7);
+  const target={x:100,y:0,def:{}};
+  const effects=[],delays=[];
+  const game={stats:{matk:100},fxRoom:()=>true,addFx:fx=>effects.push(fx),enemiesInRadius:()=>[],schedule:(delay,cb)=>{delays.push(delay);cb();},damageEnemy:()=>assert.fail('no enemies')};
+  assert.equal(weapon.fire(game,{e:target}),true);
+  assert.equal(effects.length,7);
+  assert.ok(effects.every(fx=>Math.abs(fx.x-100)<=96&&Math.abs(fx.y)<=96));
+  assert.equal(delays.at(-1),7);
 });
