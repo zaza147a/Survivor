@@ -345,6 +345,35 @@ function survivorThrowFx(game,target,profile) {
     return elapsed>=duration;
   }});
 }
+// Split only the primary floating number, after actual damage modifiers.
+// Never split HP subtraction, status rolls, lifesteal or on-hit triggers.
+function survivorDisplaySplitHit(game, count, apply) {
+  if (typeof game.addNumber !== "function" || count <= 1) return apply();
+  const original = game.addNumber;
+  const own = Object.hasOwn(game, "addNumber");
+  game.addNumber = function(amount, ...args) {
+    // Restore immediately so nested damage keeps its own ordinary number.
+    if (own) game.addNumber = original;
+    else delete game.addNumber;
+    if (!Number.isFinite(amount) || amount <= 0) return original.call(this, amount, ...args);
+    const total = Math.round(amount);
+    const quotient = Math.floor(total / count), remainder = total % count;
+    const parts = Array.from({length: count}, (_, i) => quotient + (i < remainder ? 1 : 0)).filter(n => n > 0);
+    const first = original.call(this, parts[0], ...args);
+    for (let i = 1; i < parts.length; i++) {
+      const part = parts[i];
+      if (typeof game.schedule === "function") game.schedule(i * .045, () => original.call(game, part, ...args));
+      else original.call(game, part, ...args);
+    }
+    return first;
+  };
+  try { return apply(); }
+  finally {
+    if (own) game.addNumber = original;
+    else delete game.addNumber;
+  }
+}
+
 // Vermilion is one aggregate damage event per enemy, not twenty full attacks.
 // The square ground footprint adapts the RO unit layout to 32-unit Survivor cells.
 function survivorVermilionAttack(game, weapon, skill, target, rank) {
@@ -363,11 +392,11 @@ function survivorVermilionAttack(game, weapon, skill, target, rank) {
     if (seen.has(enemy) || enemy.dead || enemy.removed ||
         Math.abs(enemy.x - x) > half || Math.abs(enemy.y - y) > half) continue;
     seen.add(enemy);
-    game.damageEnemy(enemy, Math.round(base * ratio * (1 + mod.dmg)), {
+    survivorDisplaySplitHit(game, Math.abs(skill.hits), () => game.damageEnemy(enemy, Math.round(base * ratio * (1 + mod.dmg)), {
       ...mod.hit, src: weapon.id, element: "wind", part: "技能",
       fromX: x, fromY: y, blind: skill.duration2 / 1000,
       blindChance: survivorRenewalValue(skill.blindChance, rank) / 100,
-    });
+    }));
     coffeePlayImpact(game, enemy, "str_lightning");
   }
   return true;
