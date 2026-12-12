@@ -90,6 +90,37 @@ function survivorApplyOriginalCard(stats,id){
 """
     source = replace_once(source, 'for(const k of v.cards){const M=k?Zt[k]:void 0;if(M)for(const E of M.bonuses)o.push($=>E.apply($,1))}',
                           'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
+    # Preserve audited Renewal stats on the real loadout, separate from native fractions.
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses} from "./survivor-renewal-stats.mjs";\n' + source
+    source += """
+function survivorRenewalLoadout(character){
+  const equipped=zo(character),cards=[];
+  let hardDef=0,hardMdef=0,refine=0,complete=true;
+  for(const {inst} of equipped){
+    const gear=survivorOriginalGearStats(inst,inst.refine??0);
+    if(gear){hardDef+=gear.def;refine+=gear.armorRefine;}
+    else complete=false;
+    const row=survivorOriginalEquipment[inst.itemId];
+    if(row?.Type==="Armor"&&Number.isFinite(row.MagicDefense))hardMdef+=row.MagicDefense;
+    for(const id of inst.cards??[]){if(!id)continue;const card=survivorOriginalCards[id];if(card)cards.push(card);else complete=false;}
+  }
+  const bonuses=renewalCollectCardFlatBonuses(cards);
+  bonuses.def+=hardDef+Math.floor((refine+50)/100);
+  bonuses.mdef+=hardMdef;
+  const weapon=equipped.find(entry=>entry.slot==="weapon");
+  const type=weapon?survivorWeaponRecords.get(Number(weapon.inst.itemId))?.SubType:"Fist";
+  if(!type)complete=false;
+  return {level:character.level,weaponType:type??"",bonuses,complete};
+}
+function survivorRefreshRenewalStats(stats){
+  const context=stats.ext?.renewalLoadout;
+  if(!context||!Number.isInteger(context.level)||context.level<1)return;
+  stats.ext.renewalDerived={...renewalPlayerDerivedStats(context.level,stats,context.weaponType,context.bonuses),complete:context.complete};
+}
+"""
+    source = replace_once(source, 'applyStats:v=>o.forEach(x=>x(v)),mods:e',
+                          'applyStats:v=>{o.forEach(x=>x(v));v.ext.renewalLoadout=survivorRenewalLoadout(a);survivorRefreshRenewalStats(v)},mods:e')
+    source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'survivorRefreshRenewalStats(t),Nm(t,i,o.id),this.secondJob=i>=2;')
     # Score only the same original card effects applied by the character stat path.
     source = replace_once(source, 'function Wl(a,e){const t=typeof a=="number"?Zt[a]:a;return t?Wu(t.bonuses.reduce((s,n)=>s+gg(n,e),0)):0}',
                           'function Wl(a,e){const id=typeof a==="number"||typeof a==="string"?a:a?.id;if(id==null)return 0;return Wu(X_({apply:stats=>survivorApplyOriginalCard(stats,id)},e))}')
