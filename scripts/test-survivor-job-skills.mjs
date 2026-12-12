@@ -3094,3 +3094,11 @@ test("Monk and Wizard carried spirits use isolated Survivor adaptation values",(
  assert.equal(abilities.survivorWizardVariableCast(game,"bash",5),5);
  game.survivorSpirit=null;assert.equal(abilities.survivorWizardVariableCast(game,"firebolt",5),5);
 });
+
+test("Rogue carried spirit boosts only Back Stab and Raid",()=>{
+ const game={time:601,survivorSpirit:{id:"ro_sl_rogue",until:Infinity}};
+ for(const id of ["back_stab","raid"])assert.equal(abilities.survivorSpiritDamageMultiplier(game,id),1.2);
+ assert.equal(abilities.survivorSpiritDamageMultiplier(game,"double_strafe"),1);
+ assert.equal(abilities.survivorSpiritDelayMultiplier(game,"raid"),1);
+ game.survivorSpirit=null;assert.equal(abilities.survivorSpiritDamageMultiplier(game,"raid"),1);
+});
