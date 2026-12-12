@@ -20,6 +20,7 @@ const survivorRenewalClients = {
   "arrow_shower": {weapons: ["활"]},
   "arrow_repel": {weapons: ["활"]},
   "rapid_shower": {weapons: ["권총"]},
+  ro_gs_gatlingfever: {weapons: ["개틀링건"]},
   ro_gs_piercingshot: {weapons: ["권총", "라이플"]},
   "spread_attack": {weapons: ["샷건"]},
   "ro_gs_dust": {weapons: ["샷건"]},
@@ -148,6 +149,10 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_gs_cracker") return "消耗1枚硬幣，依距離以30～60％基礎機率暈眩敵人4.5秒。";
   if (id === "ro_gs_adjustment") return "消耗2枚硬幣，命中−30、迴避＋30，普通遠距物理傷害降低20％，持續10秒。";
   if (id === "ro_gs_piercingshot") return "無視物理防禦，手槍倍率 " + (200 + 20 * rank) + "％，來福槍倍率 " + (250 + 30 * rank) + "％，基礎出血率 " + 3 * rank + "％。";
+  if (id === "ro_gs_bullseye") return "消耗1枚硬幣。對非Boss的動物與人形怪物造成500％傷害，並有0.1％基礎機率將其HP降至1。其他目標倍率100％。";
+  if (id === "madness_canceller") return "消耗1枚硬幣，10秒內無法移動，物理ATK增加100並提高攻速。與終極閃躲互斥。";
+  if (id === "ro_gs_magicalbullet") return "消耗1枚硬幣，10秒內槍械物理攻擊加入扣除目標MDEF後的魔法攻擊成分。";
+  if (id === "ro_gs_gatlingfever") return "格林槍限定，10秒內提高攻速、物理ATK增加 " + (20 + 10 * rank) + "、迴避降低 " + 5 * rank + "，移動速度減半。";
   if (id === "ro_gs_fling") return "消耗最多5枚硬幣，造成等同 Job 等級的傷害。每枚讓目標的軟硬防禦降低5％，持續30秒。";
   if (id === "dagger_throwing") return "被動增加投擲飛鏢傷害 " + 3 * rank + " 點。";
   if (id === "ninja_soul") return "消耗5％最大HP，短時間增加 " + rank + " 點STR與INT。";
@@ -250,10 +255,28 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
   const buff = apply => survivorSetRenewalBuff(game, weapon.id, seconds, apply);
   switch (mode) {
     case "adjustment":
-      if ((game.survivorCoins ?? 0) < skill.coins || game.survivorRenewalBuffs?.get(weapon.id)?.until > game.time) return false;
-      game.survivorCoins -= skill.coins;
-      buff(stats => { stats.ext.survivorAdjustment = true; });
+    case "madnessCancel":
+    case "magicalBullet":
+    case "gatlingFever": {
+      const active = id => (game.survivorRenewalBuffs?.get(id)?.until ?? 0) > game.time;
+      const coins = skill.coins ?? 0;
+      if ((game.survivorCoins ?? 0) < coins || active(weapon.id)) return false;
+      const weaponType = game.stats?.ext?.renewalLoadout?.weaponType;
+      if (mode === "gatlingFever" && weaponType !== "Gatling" && game.loadout?.weapon?.wtype !== "개틀링건") return false;
+      const opposite = mode === "adjustment" ? "madness_canceller" : mode === "madnessCancel" ? "ro_gs_adjustment" : null;
+      if (opposite && active(opposite)) {
+        game.survivorRenewalBuffs.delete(opposite);
+        game.buffs?.delete("ro_" + opposite);
+      }
+      game.survivorCoins = (game.survivorCoins ?? 0) - coins;
+      buff(stats => {
+        if (mode === "adjustment") stats.ext.survivorAdjustment = true;
+        if (mode === "madnessCancel") stats.ext.survivorMadnessCancel = true;
+        if (mode === "magicalBullet") stats.ext.survivorMagicalBullet = true;
+        if (mode === "gatlingFever") stats.ext.survivorGatlingFever = rank;
+      });
       return true;
+    }
     case "cracker": {
       if (!target || target.dead || target.removed || target.def?.boss || target.hiddenUntil > game.time ||
           (game.survivorCoins ?? 0) < skill.coins) return false;
@@ -1457,6 +1480,39 @@ function survivorGunBleeding(game, enemy, rank, duration, random = Math.random) 
   return true;
 }
 
+function survivorGunslingerAttackBonus(game, enemy) {
+  const stats = game.stats, ext = stats.ext;
+  const gatling = ext?.survivorGatlingFever ?? 0;
+  const physical = (ext?.survivorMadnessCancel ? 100 : 0) + (gatling ? 20 + 10 * gatling : 0);
+  const defender = ext?.survivorMagicalBullet ? survivorEffectiveMonster(game, enemy) : null;
+  const magic = defender
+    ? Math.max(0, (stats.matk ?? 0) - defender.hardMdef - defender.softMdef) : 0;
+  return physical + magic;
+}
+
+function survivorBullseyeMultiplier(race, immune) {
+  return !immune && ["Brute", "DemiHuman", "Player_Human", "Player_Doram"].includes(race) ? 5 : 1;
+}
+
+function survivorBullseye(game, weapon, skill, enemy, random = Math.random) {
+  if ((game.survivorCoins ?? 0) < skill.coins || enemy.dead || enemy.removed ||
+      enemy.hiddenUntil > game.time || survivorGunTargetDistance(game, enemy) > skill.range) return false;
+  game.survivorCoins -= skill.coins;
+  const monster = survivorOriginalMonster(enemy);
+  const multiplier = survivorBullseyeMultiplier(monster?.Race, !!enemy.def?.boss || monster?.Modes?.StatusImmune === true);
+  const mod = weapon.mod(game);
+  const damage = (Math.max(1, game.stats.atkRanged ?? game.stats.atk) +
+    survivorGunslingerAttackBonus(game, enemy)) * multiplier;
+  game.damageEnemy(enemy, Math.round(damage * (1 + mod.dmg)), {
+    ...mod.hit, src: weapon.id, part: "技能", element: weapon.element, survivorAttackKind: "weapon",
+    afterHit: (_battle, target, dealt) => {
+      if (dealt > 0 && multiplier === 5 && target.hp > 1 && random() < .001) target.hp = 1;
+    },
+  });
+  coffeePlayImpact(game, enemy, "str_dkhit");
+  return true;
+}
+
 function survivorFling(game, weapon, skill, enemy) {
   const coins = Math.min(5, game.survivorCoins ?? 0);
   if (coins < 1 || enemy.dead || enemy.removed || enemy.hiddenUntil > game.time ||
@@ -1482,6 +1538,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   if (weapon.id === "ro_nj_tatamigaeshi") return survivorTatamiAttack(game, weapon, skill, rank);
   if (weapon.id === "ro_nj_zenynage") return survivorThrowZeny(game, weapon, skill, target, rank);
   if (weapon.id === "ro_nj_kasumikiri") return survivorVanishingSlash(game, weapon, skill, target, rank);
+  if (weapon.id === "ro_gs_bullseye") return survivorBullseye(game, weapon, skill, target);
   if (weapon.id === "ro_gs_fling") return survivorFling(game, weapon, skill, target);
   if (weapon.id === "ro_nj_issen") return survivorFinalStrike(game, weapon, target, rank);
   if (weapon.id === "ro_nj_kaensin") return survivorCrimsonFireFormation(game, weapon, skill, rank);
@@ -1606,7 +1663,9 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       const extra = skill.behavior === "envenom" ? 15 * rank
         : weapon.id === "shuriken" ? 3 * (game.skillLevel?.("dagger_throwing") ?? 0) : 0;
       if(skill.behavior==="envenom")hit.survivorAttackKind="weapon";
-      game.damageEnemy(enemy, Math.round((base * multiplier+extra) * (1 + mod.dmg)), {...mod.hit, ...hit});
+      const gunBonus = skill.key?.startsWith("GS_") && !skill.magic
+        ? survivorGunslingerAttackBonus(game, enemy) : 0;
+      game.damageEnemy(enemy, Math.round(((base + gunBonus) * multiplier+extra) * (1 + mod.dmg)), {...mod.hit, ...hit});
       if (raidTargets && !enemy.dead && !enemy.removed) enemy.survivorRaidUntil = game.time + 10;
       if(skill.behavior==="envenom")survivorEnvenomPoison(game,enemy,rank);
       if (skill.behavior === "venomKnife") {
@@ -1716,6 +1775,10 @@ function survivorRenewalWeapon(id, skill, create) {
   };
   weapon.aim = game => {
     if (skill.coins && (game.survivorCoins ?? 0) < skill.coins) return null;
+    const competing = id === "madness_canceller" ? "ro_gs_adjustment" : id === "ro_gs_adjustment" ? "madness_canceller" : null;
+    if (competing && game.survivorRenewalBuffs?.get(competing)?.until > game.time) return null;
+    if (id === "ro_gs_gatlingfever" && game.stats.ext?.renewalLoadout?.weaponType !== "Gatling" &&
+        game.loadout?.weapon?.wtype !== "개틀링건") return null;
     if (id === "ninja_soul") {
       return game.hp > Math.floor(game.stats.maxHp * .05) && !survivorNinjaSoulActive(game)
         ? {kind: "self", e: game.player} : null;
@@ -1859,7 +1922,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","adjustment","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

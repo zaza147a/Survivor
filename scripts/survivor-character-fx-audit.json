@@ -988,9 +988,9 @@
     "ro_gs_bullseye": {
       "key": "GS_BULLSEYE",
       "name": "公牛之眼",
-      "kind": "review",
+      "kind": "attack",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "chain_action": {
@@ -1054,9 +1054,9 @@
     "ro_gs_gatlingfever": {
       "key": "GS_GATLINGFEVER",
       "name": "格林狂熱",
-      "kind": "review",
+      "kind": "gatlingFever",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_gs_glittering": {
@@ -1086,17 +1086,17 @@
     "madness_canceller": {
       "key": "GS_MADNESSCANCEL",
       "name": "瘋狂凱斯樂",
-      "kind": "review",
+      "kind": "madnessCancel",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_gs_magicalbullet": {
       "key": "GS_MAGICALBULLET",
       "name": "魔術彈",
-      "kind": "review",
+      "kind": "magicalBullet",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_gs_piercingshot": {

@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -1882,4 +1882,44 @@ test("Fling spends up to five coins and Adjustment cannot spend again while acti
   const stats = {ext: {}};
   abilities.survivorRenewalStats(game, stats);
   assert.equal(stats.ext.survivorAdjustment, true);
+});
+
+test("Gunslinger buffs honor coin costs, mutually exclusive stance and Gatling requirements", () => {
+  const game = {
+    time: 0, player: {}, stats: {ext: {renewalLoadout: {weaponType: "Revolver"}}},
+    survivorCoins: 5, buffs: new Map(), addBuff(id) { this.buffs.set(id, true); },
+    recomputeStats() {}, schedule() {},
+  };
+  const activate = (id, rank = 1) => abilities.survivorRenewalSupport(game, {id, rank}, renewal[id]);
+  assert.equal(activate("ro_gs_adjustment"), true);
+  assert.equal(game.survivorCoins, 3);
+  assert.equal(activate("madness_canceller"), true);
+  assert.equal(game.survivorCoins, 2);
+  assert.equal(game.buffs.has("ro_ro_gs_adjustment"), false);
+  assert.equal(activate("ro_gs_magicalbullet"), true);
+  assert.equal(game.survivorCoins, 1);
+  assert.equal(activate("ro_gs_gatlingfever", 10), false);
+  game.stats.ext.renewalLoadout.weaponType = "Gatling";
+  assert.equal(activate("ro_gs_gatlingfever", 10), true);
+  abilities.survivorRenewalStats(game, game.stats);
+  assert.equal(game.stats.ext.survivorAdjustment, undefined);
+  assert.equal(game.stats.ext.survivorGatlingFever, 10);
+  assert.equal(game.stats.ext.survivorMagicalBullet, true);
+  assert.equal(abilities.survivorGunslingerAttackBonus(game, {def: {id: "unknown"}}), 220);
+});
+
+test("Bulls Eye racial bonus excludes immune targets and spends one coin per cast", () => {
+  assert.equal(abilities.survivorBullseyeMultiplier("Brute", false), 5);
+  assert.equal(abilities.survivorBullseyeMultiplier("DemiHuman", false), 5);
+  assert.equal(abilities.survivorBullseyeMultiplier("Brute", true), 1);
+  assert.equal(abilities.survivorBullseyeMultiplier("Undead", false), 1);
+  const id = "ro_gs_bullseye", hit = [];
+  const game = {time: 0, player: {x: 0,y: 0}, stats: {atk: 100, atkRanged: 120},
+    survivorCoins: 1, damageEnemy: (_target, damage) => hit.push(damage)};
+  const target = {x: 32,y: 0,def: {id: "unknown"}};
+  const weapon = {id, rank: 1, element: "neutral", mod: () => ({dmg: 0})};
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: target}), true);
+  assert.deepEqual(hit, [120]);
+  assert.equal(game.survivorCoins, 0);
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: target}), false);
 });

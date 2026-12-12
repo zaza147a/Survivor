@@ -2609,8 +2609,13 @@
       "key": "GS_BULLSEYE",
       "name": "公牛之眼",
       "rank": 1,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "range": 9,
+      "cast": 800,
+      "fixed": 200,
+      "cd": 1000,
+      "coins": 1
     },
     "chain_action": {
       "key": "GS_CHAINACTION",
@@ -2715,8 +2720,12 @@
       "key": "GS_GATLINGFEVER",
       "name": "格林狂熱",
       "rank": 10,
-      "kind": "review",
-      "target": "Self"
+      "kind": "gatlingFever",
+      "target": "Self",
+      "cast": 800,
+      "fixed": 200,
+      "delay": 1000,
+      "duration": 10000
     },
     "ro_gs_glittering": {
       "key": "GS_GLITTERING",
@@ -2746,16 +2755,23 @@
       "key": "GS_MADNESSCANCEL",
       "name": "瘋狂凱斯樂",
       "rank": 1,
-      "kind": "review",
-      "target": "Self"
+      "kind": "madnessCancel",
+      "target": "Self",
+      "cast": 1600,
+      "fixed": 400,
+      "delay": 3000,
+      "duration": 10000,
+      "coins": 1
     },
     "ro_gs_magicalbullet": {
       "key": "GS_MAGICALBULLET",
       "name": "魔術彈",
       "rank": 1,
-      "kind": "review",
+      "kind": "magicalBullet",
       "magic": true,
-      "target": "Self"
+      "target": "Self",
+      "duration": 10000,
+      "coins": 1
     },
     "ro_gs_piercingshot": {
       "key": "GS_PIERCINGSHOT",
