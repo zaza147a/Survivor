@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -1360,4 +1360,19 @@ test("Grimtooth requires Hiding and applies one hit per valid splash target",()=
  game.time=5;
  assert.equal(abilities.survivorGrimtooth(game,weapon,renewal.grimtooth,target,5),false);
  assert.equal(abilities.survivorAutomaticSupport("hiding"),true);
+});
+
+test("Renewal Double Attack dagger proc and katar offhand are passive hit profiles",()=>{
+ const profile=abilities.survivorDoubleAttackProfile;
+ for(let rank=1;rank<=10;rank++){
+  assert.equal(profile(rank,"단검",.07*rank-1e-8).multiplier,2);
+  assert.equal(profile(rank,"단검",.07*rank).multiplier,1);
+  assert.equal(profile(rank,"단검",0).hitBonus,rank);
+  assert.equal(profile(rank,"카타르",.99).multiplier,1+(1+2*rank)/100);
+  assert.equal(profile(rank,"검",0).multiplier,1);
+ }
+ assert.equal(profile(0,"단검",0).multiplier,1);
+ assert.equal(profile(0,"카타르",0).multiplier,1.01);
+ assert.equal(registry.double_attack.kind,"passive");
+ assert.equal(abilities.survivorAttackCard("double_attack"),false);
 });
