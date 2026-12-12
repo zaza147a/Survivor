@@ -1025,3 +1025,12 @@ test('equipped weapon roll selects primary stat and applies size only to weapon 
  assert.equal(renewalEquippedWeaponRoll({...item,SubType:'Bow'},{quality:0,refine:0},stats,'Small',{critical:true},()=>0).damage,155);
  assert.equal(renewalEquippedWeaponRoll(item,{quality:0,refine:0},stats,'unknown',{},()=>0),null);
 });
+
+import {renewalReplaceWeaponContribution} from './survivor-renewal-stats.mjs';
+test('weapon contribution replacement leaves nonweapon ATK unchanged',()=>{
+ assert.equal(renewalReplaceWeaponContribution(200,100,50),.75);
+ assert.equal(renewalReplaceWeaponContribution(200,100,150),1.25);
+ assert.equal(renewalReplaceWeaponContribution(200,100,100),1);
+ assert.equal(renewalReplaceWeaponContribution(0,0,0),null);
+ assert.equal(renewalReplaceWeaponContribution(50,100,50),null);
+});
