@@ -38,7 +38,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 314);
+  assert.equal(Object.keys(renewal).length, 313);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -3475,4 +3475,14 @@ test("Greed is excluded from the direct reward solo skill tree",()=>{
  assert.equal(abilities.survivorRenewalAllowed(id),false);
  assert.equal(abilities.survivorCatalogJobPool("blacksmith").includes(id),false);
  assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
+});
+
+test("Rogue Compulsion is redundant with shared merchant trade skills",()=>{
+ const id="ro_rg_compulsion",tree=read("./survivor-ro-skill-tree.json");
+ assert.ok(survivorSkillCatalog.removed.includes(id));
+ assert.equal(abilities.survivorRenewalAllowed(id),false);
+ assert.equal(abilities.survivorCatalogJobPool("rogue").includes(id),false);
+ assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
+ assert.ok(tree.jobs.merchant.skills.some(s=>s.id==="discount"));
+ assert.ok(tree.jobs.merchant.skills.some(s=>s.id==="overcharge"));
 });

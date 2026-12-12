@@ -2254,14 +2254,6 @@
           "id": "intimidate"
         },
         {
-          "key": "RG_COMPULSION",
-          "max": 5,
-          "requires": {
-            "RG_STEALCOIN": 2
-          },
-          "id": "ro_rg_compulsion"
-        },
-        {
           "key": "RG_PLAGIARISM",
           "max": 10,
           "requires": {

@@ -322,7 +322,6 @@
       "ro_rg_tunneldrive",
       "raid",
       "intimidate",
-      "ro_rg_compulsion",
       "ro_rg_plagiarism",
       "ro_sl_rogue"
     ],
@@ -862,10 +861,6 @@
     },
     "ro_rg_tunneldrive": {
       "name": "潛遁",
-      "rank": 5
-    },
-    "ro_rg_compulsion": {
-      "name": "強制減價",
       "rank": 5
     },
     "ro_rg_plagiarism": {
@@ -4329,12 +4324,6 @@
       "delay": 500,
       "duration2": 4500
     },
-    "ro_rg_compulsion": {
-      "key": "RG_COMPULSION",
-      "name": "強制減價",
-      "rank": 5,
-      "kind": "review"
-    },
     "intimidate": {
       "key": "RG_INTIMIDATE",
       "name": "脅持",
@@ -6124,6 +6113,7 @@
     "ro_pr_slowpoison",
     "enlarge_weight",
     "pushcart",
-    "greed"
+    "greed",
+    "ro_rg_compulsion"
   ]
 }
