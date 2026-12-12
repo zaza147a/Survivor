@@ -465,7 +465,13 @@ function survivorRefreshRenewalStats(stats){
          'this.slots=e.slots.filter(i=>we[i]&&survivorRenewalAllowed(i)),'
          'this.passives=new Map((e.passives??[]).filter(([id])=>survivorRenewalAllowed(id))),'
          'this.passiveRank=new Map((e.passiveRank??[]).filter(([id])=>survivorRenewalAllowed(id)))'),
-        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
+        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
+        ('return{v:1,savedAt:Date.now(),stage:this.stageId',
+         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{})'),
+        ('(1-k.left/Math.max(.01,k.total)).toFixed(3)',
+         '(Number.isFinite(k.left)?1-k.left/Math.max(.01,k.total):0).toFixed(3)'),
+        ('M.querySelector(".bt").textContent=E?"":String(Math.ceil(k.left))',
+         'M.querySelector(".bt").textContent=Number.isFinite(k.left)?(E?"":String(Math.ceil(k.left))):"",M.title=Number.isFinite(k.left)?"":"整場有效"'),
         ('const n=e.hand;n&&"chest"in n&&n.chest.length?',
          'const restoredHand=e.hand,n=restoredHand?.level?{level:restoredHand.level.filter(card=>survivorAttackCard(card.id))}:restoredHand;'
          'n&&"chest"in n&&n.chest.length?'),

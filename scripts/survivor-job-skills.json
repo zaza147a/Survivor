@@ -1826,6 +1826,7 @@
       "name": "塗毒",
       "rank": 10,
       "kind": "enchantPoison",
+      "fullRun": true,
       "target": "Support",
       "range": 1,
       "element": "Poison",
@@ -4582,7 +4583,7 @@
       "name": "撒水祈福",
       "rank": 5,
       "kind": "aspersio",
-      "duration": [6000, 7000, 8000, 9000, 10000],
+      "fullRun": true,
       "delay": 2000,
       "magic": true,
       "target": "Support"
@@ -4592,6 +4593,7 @@
       "name": "聖之祈福",
       "rank": 5,
       "kind": "review",
+      "fullRun": true,
       "magic": true,
       "target": "Ground"
     },
@@ -4953,6 +4955,7 @@
       "name": "火屬性附加",
       "rank": 5,
       "kind": "review",
+      "fullRun": true,
       "magic": true,
       "target": "Support"
     },
@@ -4968,6 +4971,7 @@
       "name": "水屬性附加",
       "rank": 5,
       "kind": "review",
+      "fullRun": true,
       "magic": true,
       "target": "Support"
     },
@@ -4984,6 +4988,7 @@
       "name": "風屬性附加",
       "rank": 5,
       "kind": "review",
+      "fullRun": true,
       "magic": true,
       "target": "Support"
     },
@@ -5000,6 +5005,7 @@
       "name": "地屬性附加",
       "rank": 5,
       "kind": "review",
+      "fullRun": true,
       "magic": true,
       "target": "Support"
     },

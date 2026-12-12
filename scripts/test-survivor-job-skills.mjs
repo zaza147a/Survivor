@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -2506,31 +2506,49 @@ test("Aspersio gives equipped weapons Holy while keeping explicit skill elements
   assert.match(readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8"),/if\(survivorAccuracy\)\{s=\{[^}]*element:survivorEndowedWeaponElement\(this,s.element\)/);
 });
 
-test("Holy and poison endows replace each other explicitly and do not auto-overwrite active endows", () => {
-  const holy=registry.ro_pr_aspersio.create(), poison=registry.enchant_poison.create(), queue=[];
+test("Holy and poison endows last the full run, without automatic replacement", () => {
+  const holy=registry.ro_pr_aspersio.create(), poison=registry.enchant_poison.create();
   holy.survivorBaseRank=1;
   poison.survivorBaseRank=10;
-  const game={time:2,player:{},loadout:{},stats:{ext:{}},buffs:new Map(),
-    addBuff(key){this.buffs.set(key,true);},
+  const game={time:0,player:{},loadout:{},stats:{ext:{}},buffs:new Map(),weapons:[holy,poison],
+    addBuff(key,_value,seconds){this.buffs.set(key,seconds);},
     recomputeStats(){this.stats.ext={};abilities.survivorRenewalStats(this,this.stats);},
-    schedule(seconds,callback){queue.push({seconds,callback});}};
+    schedule(){assert.fail("Whole-run endows must not schedule expiration");}};
   assert.equal(holy.aim(game),null);
   assert.equal(holy.fire(game,{kind:"self"}),false);
   game.loadout.weapon={wtype:"메이스"};
   assert.equal(poison.fire(game),true);
   assert.equal(game.stats.ext.renewalEnchantPoison,10);
+  game.time=599;
+  game.recomputeStats();
   assert.equal(holy.aim(game),null);
+  assert.equal(game.stats.ext.renewalEnchantPoison,10);
   assert.equal(holy.fire(game,{kind:"self"}),true);
   assert.equal(game.stats.ext.renewalEnchantPoison,undefined);
   assert.equal(game.stats.ext.renewalAspersio,true);
   assert.equal(game.buffs.has("ro_enchant_poison"),false);
-  assert.equal(queue[1].seconds,6);
+  assert.equal(game.buffs.get("ro_ro_pr_aspersio"),Infinity);
   assert.equal(poison.aim(game),null);
+  assert.equal(game.survivorWeaponEndow,"ro_pr_aspersio");
   assert.equal(poison.fire(game,{kind:"self"}),true);
   assert.equal(game.stats.ext.renewalAspersio,undefined);
-  queue[1].callback(); // cancelled holy timer cannot clear the replacement
-  assert.equal(game.stats.ext.renewalEnchantPoison,10);
-  game.time=12;
-  queue[2].callback();
-  assert.equal(holy.aim(game).e,game.player);
+  assert.equal(game.survivorWeaponEndow,"enchant_poison");
+});
+
+test("Saved whole-run endows are reapplied only from configured skills", () => {
+  const holy=registry.ro_pr_aspersio.create();
+  const game={time:560,loadout:{weapon:{}},stats:{ext:{}},weapons:[holy],addBuff(){},
+    recomputeStats(){this.stats.ext={};abilities.survivorRenewalStats(this,this.stats);}};
+  abilities.survivorRestoreWeaponEndow(game,"enchant_poison");
+  abilities.survivorRestoreWeaponEndow(game,"ro_sa_frostweapon");
+  assert.equal(game.stats.ext.renewalEnchantPoison,undefined);
+  assert.equal(game.survivorWeaponEndow,undefined);
+  abilities.survivorRestoreWeaponEndow(game,"ro_pr_aspersio");
+  assert.equal(game.stats.ext.renewalAspersio,true);
+  assert.equal(game.survivorWeaponEndow,"ro_pr_aspersio");
+  for (const id of ["ro_pr_aspersio","enchant_poison","benedictio","ro_sa_flamelauncher","ro_sa_frostweapon","ro_sa_lightningloader","ro_sa_seismicweapon"]) {
+    assert.match(abilities.survivorRenewalDescription(id),/整場有效/);
+  }
+  assert.match(abilities.survivorRenewalDescription("enchant_poison",10),/敵方中毒持續 100 秒/);
+  assert.equal(abilities.survivorRenewalAllowed("ro_sa_frostweapon"),false);
 });

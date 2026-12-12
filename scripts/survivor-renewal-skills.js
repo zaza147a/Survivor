@@ -130,7 +130,7 @@ function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
   if(id==="ro_as_poisonreact")return "受物理普通攻擊時50％機率反擊Lv5施毒，最多 "+Math.floor(rank/2)+" 次。格擋毒屬性普通攻擊後，下一次普攻倍率增加 "+30*rank+" 個百分點。增益採5.5～10秒適配。";
-  if(id==="enchant_poison")return "暫時賦予武器毒屬性，普攻有 "+(2.5+.5*rank)+"％基礎機率使敵人中毒，持續 "+10*rank+" 秒。增益維持 "+Math.min(10,5+rank*.5)+" 秒（倖存者適配）。";
+  if(id==="enchant_poison")return "賦予武器毒屬性，整場有效。普攻有 "+(2.5+.5*rank)+"％基礎機率使敵人中毒；敵方中毒持續 "+10*rank+" 秒。";
   if(id==="ro_as_sonicaccel")return "被動提高音速投擲傷害90％，不改變詠唱、冷卻或攻擊後延遲。";
   if(id==="ro_as_right")return "雙持武器時，右手傷害恢復至 "+(50+10*rank)+"％，不增加攻擊次數。";
   if(id==="ro_as_left")return "雙持武器時，左手傷害恢復至 "+(30+10*rank)+"％，不增加攻擊次數。";
@@ -184,7 +184,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_sa_dragonology") return "INT增加 " + Math.ceil(rank / 2) + "。對龍族的武器傷害增加 " + 4 * rank + "％、魔法傷害增加 " + 2 * rank + "％，受到已辨識的龍族普通攻擊傷害降低 " + 4 * rank + "％。";
   if (id === "impositio") return "自身武器攻擊與魔法攻擊各提高 " + 5 * rank + " 點，持續10秒（倖存者適配）。";
   if (id === "ro_pr_kyrie") return "護盾可吸收最大HP的 " + (10 + 2 * rank) + "％傷害，最多承受 " + (5 + Math.floor(rank / 2)) + " 擊，持續10秒。非武器傷害會消耗護盾但不被吸收。";
-  if (id === "ro_pr_aspersio") return "已裝備的武器暫時變為聖屬性，持續 " + survivorRenewalValue(skill.duration, rank) / 1000 + " 秒（倖存者適配）。不改固定屬性的技能。";
+  if (id === "ro_pr_aspersio") return "已裝備的武器變為聖屬性，整場有效。不改固定屬性的技能。";
   if (id === "ro_pr_lexaeterna") return "標記9格內未冰凍的敵人，10秒內下一次有效武器或魔法傷害加倍，使標記消失。";
   if (id === "ro_pr_gloria") return "自身LUK增加30，持續 " + survivorRenewalValue(skill.duration, rank) / 1000 + " 秒（倖存者適配）。";
   if (id === "ro_ht_landmine") return "地雷被踩中時，以DEX、INT、Base和技能等級計算單體地屬性傷害，並以10％基礎機率暈眩。";
@@ -205,7 +205,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_nj_kaensin") return "在周圍24格架設火炎陣，持續20秒。每格最多命中 " + (4 + Math.ceil(rank / 2)) + " 次，每次造成50％火屬性魔法傷害。";
   if (id === "ro_sm_fatalblow") return "狂擊達6級後，命中可造成暈眩，基礎機率隨狂擊等級與 Base 等級提高。";
   if (id === "crazy_uproar") return "STR +4、ATK +30，持續10秒，冷卻30秒。";
-  if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。";
+  if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。" + (skill.fullRun ? "啟用後轉屬性整場有效。" : "");
   if (id === "ro_bs_hiltbinding") return "STR +1，原版普攻熟練度傷害 +4；其他技能及持續時間加成待整合。";
   if (id === "ro_bs_weaponresearch") return "原版武器攻擊 +" + (2*rank) + "，命中率相對提高 " + (2*rank) + "％（目前原版物理普攻）。";
   if (id === "ro_bs_skintemper") return "無屬性抗性 +" + rank + "％，火屬性抗性 +" + (5*rank) + "％。";
@@ -241,6 +241,7 @@ function survivorSetRenewalBuff(game, id, seconds, apply) {
   game.survivorRenewalBuffs.set(id, entry);
   game.addBuff("ro_" + id, 1, seconds, id);
   game.recomputeStats();
+  if (seconds === Infinity) return;
   game.schedule(seconds, () => {
     if (game.survivorRenewalBuffs.get(id) !== entry) return;
     game.survivorRenewalBuffs.delete(id);
@@ -460,18 +461,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       return true;
     }
     case "aspersio":
-    case "enchantPoison": {
-      if (!game.loadout?.weapon || survivorEndowActive(game, weapon.id)) return false;
-      const holy = mode === "aspersio";
-      const replaced = holy ? "enchant_poison" : "ro_pr_aspersio";
-      game.survivorRenewalBuffs?.delete(replaced);
-      game.buffs?.delete("ro_" + replaced);
-      survivorSetRenewalBuff(game, weapon.id, holy ? seconds : Math.min(10, 5 + rank * .5), stats => {
-        if (holy) stats.ext.renewalAspersio = true;
-        else stats.ext.renewalEnchantPoison = rank;
-      });
-      return true;
-    }
+    case "enchantPoison": return survivorApplyWeaponEndow(game, weapon, rank);
     case "sight": return survivorSightCast(game, skill);
     case "ruwach": return survivorSightCast(game, skill, weapon);
     case "sightBlaster": return survivorSightBlasterCast(game,weapon,skill,rank);
@@ -1040,6 +1030,27 @@ function survivorWeaponMasteryBonus(ext) {
 
 function survivorEndowActive(game, id) {
   return (game.survivorRenewalBuffs?.get(id)?.until ?? 0) > game.time;
+}
+
+function survivorApplyWeaponEndow(game, weapon, rank) {
+  const id = weapon.id;
+  if (!game.loadout?.weapon || survivorEndowActive(game, id)) return false;
+  const holy = id === "ro_pr_aspersio";
+  const replaced = holy ? "enchant_poison" : "ro_pr_aspersio";
+  game.survivorRenewalBuffs?.delete(replaced);
+  game.buffs?.delete("ro_" + replaced);
+  game.survivorWeaponEndow = id;
+  survivorSetRenewalBuff(game, id, Infinity, stats => {
+    if (holy) stats.ext.renewalAspersio = true;
+    else stats.ext.renewalEnchantPoison = rank;
+  });
+  return true;
+}
+
+function survivorRestoreWeaponEndow(game, id) {
+  if (id !== "ro_pr_aspersio" && id !== "enchant_poison") return;
+  const weapon = game.weapons.find(weapon => weapon.id === id);
+  if (weapon) survivorApplyWeaponEndow(game, weapon, survivorBaseSkillRank(game, weapon));
 }
 
 function survivorEndowedWeaponElement(game, fallback) {
