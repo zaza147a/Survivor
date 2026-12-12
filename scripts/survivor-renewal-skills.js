@@ -3423,6 +3423,27 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   return true;
 }
 
+function survivorSetSkillCastTime(weapon, skill){
+  weapon.castByLevel = level => {
+    const rank = weapon.survivorBaseRank ?? level;
+    return (survivorRenewalValue(skill.cast,rank)+survivorRenewalValue(skill.fixed,rank))/1000;
+  };
+  weapon.finalCastTime = game => {
+    const rank = survivorBaseSkillRank(game,weapon);
+    const stats = game.stats;
+    const variable = survivorRenewalValue(skill.cast,rank);
+    const fixed = survivorRenewalValue(skill.fixed,rank);
+    if(variable<=0)return Math.max(0,fixed)/1000;
+    // Renewal skill.cpp and skill.conf use a 530 stat scale for variable cast only.
+    const statFactor=1-Math.sqrt(Math.max(0,Math.min(530,2*(stats.dex??0)+(stats.int??0)))/530);
+    const haste=Math.max(0,(stats.castHaste??0)+(weapon.mod(game).cast??0)+(game.buffValue?.("castHaste")??0));
+    const song=skill.magic?1-Math.max(0,1-(stats.ext?.songCast??0))*Math.max(0,1-(stats.ext?.priestCast??0)):0;
+    const reduced=survivorWizardVariableCast(game,weapon.id,variable)*statFactor*(1-song)/(1+haste);
+    return (Math.max(0,Math.trunc(reduced))+Math.max(0,fixed))/1000;
+  };
+  weapon.castOffset=0;
+}
+
 function survivorRenewalWeapon(id, skill, create) {
   const attack = skill.kind === "attack" || survivorRenewalNativeOverrides.has(id);
   // Concentration is now a passive and has no factory. Use the audited active shell.
@@ -3430,25 +3451,7 @@ function survivorRenewalWeapon(id, skill, create) {
   weapon.id = id;
   if (id === "abracadabra") weapon.noRepeat = true;
   weapon.coffeeMaxLevel = skill.rank;
-  weapon.castByLevel = level => {
-    const rank = weapon.survivorBaseRank ?? level;
-    const total = survivorRenewalValue(skill.cast, rank) + Math.max(0, survivorRenewalValue(skill.fixed, rank));
-    return total / 1000;
-  };
-  const originalFinalCast=weapon.finalCastTime.bind(weapon);
-  weapon.finalCastTime=game=>{
-    const total=originalFinalCast(game);
-    if(!skill.magic)return total;
-    const song=1-(1-(game.stats.ext?.songCast??0))*(1-(game.stats.ext?.priestCast??0));
-    if(!song&&!survivorSpiritActive(game,"ro_sl_wizard"))return total;
-    const rank=survivorBaseSkillRank(game,weapon);
-    const variable=Math.max(0,survivorRenewalValue(skill.cast,rank))/1000;
-    const fixed=Math.max(0,survivorRenewalValue(skill.fixed,rank))/1000;
-    if(variable<=0)return total;
-    // Native cast modifiers apply first; preserve the fixed share of the effective time.
-    return total*(fixed+survivorWizardVariableCast(game,id,variable)*(1-song))/(fixed+variable);
-  };
-  weapon.castOffset = 0;
+  survivorSetSkillCastTime(weapon,skill);
   // Native instant release(game) does not pass an aim. Resolve it here;
   // completed casts and echoes must retain their explicitly selected target.
   const oneCast = (game, aim) => {
@@ -3737,7 +3740,10 @@ function survivorEquipLoadoutSupports(game){
     if(!weapon){game.addWeapon(id,false);weapon=game.weapons.find(w=>w.id===id);}
     if(weapon){
       weapon.survivorBaseRank=rank;
-      if(survivorNativeSupportIds.has(id))weapon.level=rank;
+      if(survivorNativeSupportIds.has(id)){
+        weapon.level=rank;
+        survivorApplyNativeCastTime(weapon);
+      }
       game.slots=game.slots.filter(slot=>slot!==id);
     }
   }
@@ -3748,9 +3754,15 @@ function survivorBaseSkillRank(game, weapon) {
   return Math.max(1, Math.min(max, weapon.survivorCastRank ?? game.loadout?.survivorAttackRanks?.[weapon.id] ?? game.loadout?.survivorSupportRanks?.[weapon.id] ?? weapon.survivorBaseRank ?? (game.loadout?.survivorAttackRanks ? 1 : weapon.rank) ?? 1));
 }
 
+function survivorApplyNativeCastTime(weapon){
+  const skill=survivorRenewal[weapon.id];
+  if(skill?.cast!==undefined||skill?.fixed!==undefined)survivorSetSkillCastTime(weapon,skill);
+}
+
 function survivorApplyNativeSkillRank(game, weapon){
   if(survivorNativeAttackIds.has(weapon.id)&&!survivorRenewalNativeOverrides.has(weapon.id)){
     weapon.level=survivorBaseSkillRank(game,weapon);
+    survivorApplyNativeCastTime(weapon);
   }
 }
 

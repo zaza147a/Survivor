@@ -3504,13 +3504,32 @@ test("Monk combos require preceding action and expire after shared recovery",()=
  abilities.survivorMonkComboAdvance(game,"combo_finish");assert.equal(game.survivorMonkCombo,undefined);
 });
 
+test("Renewal fixed cast stays intact under stats and variable cast modifiers",()=>{
+ const weapon=registry.firebolt.create();
+ weapon.mod=()=>({cast:0});
+ const game={stats:{dex:0,int:0,castHaste:0,ext:{}},loadout:{survivorAttackRanks:{firebolt:1}}};
+ const skill=renewal.firebolt;
+ const variable=Array.isArray(skill.cast)?skill.cast[0]:skill.cast;
+ const fixed=Array.isArray(skill.fixed)?skill.fixed[0]:skill.fixed;
+ assert.equal(weapon.finalCastTime(game),(variable+fixed)/1000);
+ game.stats.dex=50;
+ game.stats.int=32.5;
+ assert.equal(weapon.finalCastTime(game),(Math.trunc(variable*.5)+fixed)/1000);
+ game.stats.dex=265;
+ game.stats.castHaste=5;
+ game.stats.ext.songCast=.5;
+ assert.equal(weapon.finalCastTime(game),fixed/1000);
+});
+
 test("native attack effects read learned level separately from run upgrade rank",()=>{
  const weapon=registry.finger_offensive.create();
+ weapon.mod=()=>({cast:0});
  weapon.rank=3;
- const game={loadout:{survivorAttackRanks:{finger_offensive:5}}};
+ const game={stats:{dex:265,int:0},loadout:{survivorAttackRanks:{finger_offensive:5}}};
  abilities.survivorApplyNativeSkillRank(game,weapon);
  assert.equal(weapon.rank,3);
  assert.equal(weapon.level,5);
+ assert.equal(weapon.finalCastTime(game),.5);
  const bolt=registry.firebolt.create();
  abilities.survivorApplyNativeSkillRank(game,bolt);
  assert.equal(bolt.level,1);
