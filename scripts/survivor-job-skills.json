@@ -1842,14 +1842,14 @@
       "key": "BA_APPLEIDUN",
       "name": "伊登的蘋果",
       "rank": 10,
-      "kind": "review",
+      "kind": "selfSong",
       "target": "Self"
     },
     "ro_ba_assassincross": {
       "key": "BA_ASSASSINCROSS",
       "name": "刺客的黃昏",
       "rank": 10,
-      "kind": "review",
+      "kind": "selfSong",
       "target": "Self"
     },
     "dissonance": {
@@ -1902,14 +1902,14 @@
       "key": "BA_POEMBRAGI",
       "name": "布萊奇之詩",
       "rank": 10,
-      "kind": "review",
+      "kind": "selfSong",
       "target": "Self"
     },
     "ro_ba_whistle": {
       "key": "BA_WHISTLE",
       "name": "吹口哨",
       "rank": 10,
-      "kind": "review",
+      "kind": "selfSong",
       "target": "Self"
     },
     "ro_bd_adaptation": {
@@ -1923,7 +1923,7 @@
       "key": "BD_DRUMBATTLEFIELD",
       "name": "戰鼓震天",
       "rank": 5,
-      "kind": "review",
+      "kind": "selfSong",
       "target": "Self"
     },
     "ro_bd_encore": {
@@ -1958,14 +1958,14 @@
       "key": "BD_RICHMANKIM",
       "name": "經驗值倍增",
       "rank": 5,
-      "kind": "review",
+      "kind": "selfSong",
       "target": "Self"
     },
     "ro_bd_ringnibelungen": {
       "key": "BD_RINGNIBELUNGEN",
       "name": "尼貝隆根之戒指",
       "rank": 5,
-      "kind": "review",
+      "kind": "selfSong",
       "target": "Self"
     },
     "lokis_veil": {
@@ -1979,7 +1979,7 @@
       "key": "BD_SIEGFRIED",
       "name": "不死神齊格弗里德",
       "rank": 5,
-      "kind": "review",
+      "kind": "selfSong",
       "target": "Self"
     },
     "ro_bs_adrenaline": {
@@ -2257,14 +2257,14 @@
       "key": "DC_FORTUNEKISS",
       "name": "女神之吻",
       "rank": 10,
-      "kind": "review",
+      "kind": "selfSong",
       "target": "Self"
     },
     "ro_dc_humming": {
       "key": "DC_HUMMING",
       "name": "哼唱之音",
       "rank": 10,
-      "kind": "review",
+      "kind": "selfSong",
       "target": "Self"
     },
     "ro_dc_scream": {
