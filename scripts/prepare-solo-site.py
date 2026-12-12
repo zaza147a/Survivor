@@ -242,7 +242,7 @@ function survivorAttachRecovery(game){
     const skill=survivorRenewal[weapon.id];
     const delay=skill?survivorRenewalValue(skill.delay,survivorBaseSkillRank(game,weapon))/1000:0;
     survivorFusionCost(game,weapon);
-    renewalCommitAttackRecovery(game,survivorSharedAttackInterval(game),delay*survivorSpiritDelayMultiplier(game,weapon.id)/(1+(game.stats.ext?.renewalAdrenaline??0)));
+    renewalCommitAttackRecovery(game,survivorSharedAttackInterval(game),delay*survivorSpiritDelayMultiplier(game,weapon.id)*(1-(game.stats.ext?.songDelay??0))/(1+(game.stats.ext?.renewalAdrenaline??0)));
   };
 }
 function survivorIncomingBaseDamage(game,enemy,nativeDamage){
@@ -320,14 +320,18 @@ function survivorRefreshRenewalStats(stats){
   const effectiveBonuses={...context.bonuses,hit:(context.bonuses.hit??0)+conditional.hit};
   stats.ext.renewalDerived={...renewalApplyDefenseRates(renewalPlayerDerivedStats(context.level,stats,context.weaponType,effectiveBonuses),context.damageRates??{}),complete:context.complete};
   stats.ext.renewalDerived.softDef+=stats.ext.renewalSunComfort??0;
-  stats.ext.renewalDerived.flee+=stats.ext.renewalMoonComfort??0;
+  stats.ext.renewalDerived.flee+=(stats.ext.renewalMoonComfort??0)+(stats.ext.songFlee??0);
+  stats.ext.renewalDerived.perfectFleeTenths+=stats.ext.songPerfectFlee??0;
+  stats.ext.renewalDerived.hit+=stats.ext.songHit??0;
+  stats.ext.renewalDerived.criticalTenths+=stats.ext.songCritTenths??0;
+  stats.ext.renewalDerived.hardDef+=stats.ext.songDef??0;
   const quicken=stats.ext.renewalTwohandQuicken??0;
   if(quicken){
     stats.ext.renewalDerived.hit+=2*quicken;
     stats.ext.renewalDerived.criticalTenths+=(2+quicken)*10;
   }
   stats.ext.renewalDerived.flee+=(stats.ext.renewalMonkFlee??0)+(stats.ext.renewalField?.id==="ro_sa_violentgale"?3*stats.ext.renewalField.rank:0);
-  const skillAgiRate=survivorMountedAspdRate(context.mounted,stats.ext.renewalCavalierMastery,quicken||stats.ext.renewalOnehandQuicken)+survivorBookAspdRate(context,stats.ext.renewalAdvancedBook)+(stats.ext.renewalStarComfort??0)+(stats.ext.renewalStarDevilRate??0);
+  const skillAgiRate=survivorMountedAspdRate(context.mounted,stats.ext.renewalCavalierMastery,quicken||stats.ext.renewalOnehandQuicken)+survivorBookAspdRate(context,stats.ext.renewalAdvancedBook)+(stats.ext.renewalStarComfort??0)+(stats.ext.renewalStarDevilRate??0)+(stats.ext.songAspd??0);
   const baseAspd=context.complete?renewalBaseAspd(survivorAspdTable,context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand,skillAgiRate}):null;
   if(stats.ext.survivorAdjustment){
     stats.ext.renewalDerived.hit-=30;
@@ -360,7 +364,7 @@ function survivorRefreshRenewalStats(stats){
                           'const survivorElementRate=s.survivorIgnoreElement?100:survivorOriginalHitElement(this,e,s);if(survivorElementRate!==null&&survivorElementRate<=0)return;const u=s.survivorIgnoreElement?1:survivorElementRate===null?(s.element?wS(s.element,e.def.id):this.hitElementMult(s.src,e.def.id)):survivorElementRate/100;')
     # Apply only to explicitly classified original basic weapon hits.
     source = replace_once(source, 'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0))',
-                          'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0)+(s.survivorCritical===true?(n.ext?.renewalLoadout?.damageRates?.criticalDamage??0)/100:0))')
+                          'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0)+(s.survivorCritical===true?(n.ext?.renewalLoadout?.damageRates?.criticalDamage??0)/100:0)+(n.ext?.songCritDamage??0))')
     source = replace_once(source, 'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i,s)));',
                           'let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorDamageAfterDefense(this,e,t*i*(s.survivorCritical!==undefined&&we[s.src]?.tags?.includes("ranged")?Math.max(0,1+(n.ext?.renewalLoadout?.damageRates?.rangedDamage??0)/100):1),s),s)));')
     source = replace_once(source,
@@ -522,7 +526,7 @@ function survivorRefreshRenewalStats(stats){
         ('const s=this.buffValue("agiDex");t.agi*=1+s',
          'survivorRenewalStats(this,t);const s=this.buffValue("agiDex");t.agi*=1+s'),
         ('if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
-         'if(!s){e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);'
+         'if(!s){e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element)*survivorSongResistance(this.stats,element);'
          'e*=survivorSkinTemperMultiplier(this.stats,element,survivorNormal)*survivorFaithResistance(this.stats,element);if(t?.survivorProvoke?.until>this.time)e*=1+t.survivorProvoke.attack;if(survivorEsEffectActive(this,t,"ro_sl_ske"))e*=4;}'),
         ('damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;',
          'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;s=survivorBasicElementOverride(this,s);if(!s.final)t*=survivorRaidMultiplier(this,e)*survivorMonkSpiritDamage(this,s.src)*survivorAlchemistSpiritDamage(this,s.src)*survivorExpandedSpiritDamage(this,s.src);const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical,survivorChainAction:survivorAccuracy.chain,element:survivorEndowedWeaponElement(this,s.element)};t*=survivorWeaponDamageRatio(this,e,survivorAccuracy.critical,s.src);if(this.classDef.id==="gunslinger")t+=survivorGunslingerAttackBonus(this,e);t*=survivorAccuracy.profile.multiplier;t*=survivorPoisonReactBoost(this,e,ge);t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}t*=survivorKihopMultiplier(this,s)*survivorCelestialDamage(this,e,s);t*=survivorFieldDamageMultiplier(this.stats,s.element,s.final);survivorMagnumHit(this,e,t,s);'),
