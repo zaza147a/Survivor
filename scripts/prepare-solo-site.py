@@ -106,9 +106,7 @@ function survivorRenewalLoadout(character){
     for(const id of inst.cards??[]){if(!id)continue;const card=survivorOriginalCards[id];if(card)cards.push(card);else complete=false;}
   }
   const bonuses=renewalCollectCardFlatBonuses(cards);
-  const gearAspd=renewalEquipmentAspdBonuses(equipped.map(({inst})=>survivorOriginalEquipment[inst.itemId]));
-  bonuses.aspdFlat+=gearAspd.aspdFlat;
-  bonuses.aspdRate+=gearAspd.aspdRate;
+  const equipmentIds=equipped.map(({inst})=>inst.itemId);
   bonuses.def+=hardDef+Math.floor((refine+50)/100);
   bonuses.mdef+=hardMdef;
   const weapon=equipped.find(entry=>entry.slot==="weapon");
@@ -118,7 +116,7 @@ function survivorRenewalLoadout(character){
   const dualWield=equipped.some(entry=>entry.slot==="shield"&&survivorWeaponRecords.has(Number(entry.inst.itemId)));
   const shield=equipped.find(entry=>entry.slot==="shield");
   const offhand=dualWield?survivorWeaponRecords.get(Number(shield.inst.itemId))?.SubType:null;
-  return {level:character.level,job:character.promotion??character.job,weaponType:type??"",bonuses,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand};
+  return {level:character.level,job:character.promotion??character.job,weaponType:type??"",bonuses,equipmentIds,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand};
 }
 function survivorBasicAccuracy(game,enemy,damage,hit){
   if(damage<=0||!hit.src||hit.src!==game.basicAttack||hit.src!==game.weaponBasic||hit.final||hit.part||hit.survivorFireExtra)return null;
@@ -221,7 +219,8 @@ function survivorRefreshRenewalStats(stats){
   stats.ext.renewalDerived={...renewalPlayerDerivedStats(context.level,stats,context.weaponType,context.bonuses),complete:context.complete};
   const baseAspd=context.complete?renewalBaseAspd(survivorAspdTable,context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand}):null;
   stats.ext.renewalDerived.baseAspd=baseAspd;
-  const equipmentAspd=baseAspd===null?null:renewalEquipmentAspd(baseAspd,context.bonuses.aspdFlat,context.bonuses.aspdRate);
+  const gearAspd=renewalEquipmentAspdBonuses((context.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),stats);
+  const equipmentAspd=baseAspd===null?null:renewalEquipmentAspd(baseAspd,context.bonuses.aspdFlat+gearAspd.aspdFlat,context.bonuses.aspdRate+gearAspd.aspdRate);
   stats.ext.renewalDerived.equipmentAspd=equipmentAspd;
   stats.ext.renewalDerived.baseAttackInterval=equipmentAspd===null?null:renewalAspdInterval(equipmentAspd);
 }
