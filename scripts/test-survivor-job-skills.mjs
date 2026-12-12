@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -1046,4 +1046,16 @@ test('blacksmith weapon buffs are support-only and expire without persisting wea
   const active={ext:{}};abilities.survivorRenewalStats(game,active);assert.equal(active.ext[key],true);
   game.time=10;timers[0][1]();const expired={ext:{}};abilities.survivorRenewalStats(game,expired);assert.equal(expired.ext[key],undefined);
  }
+});
+
+test('blacksmith hilt and research retain distinct passive fields',()=>{
+ const stats={str:30,atk:100,ext:{}};
+ abilities.survivorRenewalPassive(stats,1,renewal.ro_bs_hiltbinding);
+ abilities.survivorRenewalPassive(stats,10,renewal.ro_bs_weaponresearch);
+ assert.equal(stats.str,31);assert.equal(stats.atk,100);
+ assert.equal(stats.ext.renewalHiltBinding,1);assert.equal(stats.ext.renewalWeaponResearch,10);
+ for(const id of ['ro_bs_hiltbinding','ro_bs_weaponresearch']){
+  assert.equal(registry[id].kind,'passive');assert.equal(abilities.survivorAttackCard(id),false);
+ }
+ assert.equal(renewalResearchHitChance(200,150,10),.6);
 });
