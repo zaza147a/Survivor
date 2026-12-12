@@ -2076,8 +2076,13 @@
       "key": "AS_VENOMKNIFE",
       "name": "毒刃",
       "rank": 1,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": 500,
+      "range": 9,
+      "element": "Neutral",
+      "duration2": 18000,
+      "behavior": "venomKnife"
     },
     "ro_ba_appleidun": {
       "key": "BA_APPLEIDUN",
@@ -5047,7 +5052,7 @@
       "key": "TF_DETOXIFY",
       "name": "解毒",
       "rank": 1,
-      "kind": "review",
+      "kind": "detoxify",
       "target": "Support"
     },
     "double_attack": {

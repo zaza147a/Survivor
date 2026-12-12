@@ -1459,3 +1459,36 @@ test("Poison React blocks once and consumes its boosted attack once or expires",
   game.time = 5.5;
   assert.equal(abilities.survivorPoisonReactBlock(game, enemy, "poison"), false);
 });
+
+test("Throw Venom Knife lands once after travel and inflicts its own poison", () => {
+  const id = "venom_knife";
+  const enemy = {x: 152, y: 0, hp: 1000, maxHp: 1000, def: {}};
+  const delayed = [], hits = [];
+  const game = {
+    time: 10, player: {x: 0, y: 0}, stats: {atk: 100, ext: {renewalEnchantPoison: 10}},
+    schedule: (delay, action) => delayed.push({delay, action}),
+    damageEnemy: (_target, damage, hit) => hits.push({damage, hit}),
+  };
+  const weapon = {id, rank: 1, element: "fire", mod: () => ({dmg: 0})};
+
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: enemy}), true);
+  assert.equal(hits.length, 0);
+  assert.equal(delayed[0].delay, .2);
+  game.time += .2;
+  delayed.shift().action();
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].damage, 500);
+  assert.equal(hits[0].hit.element, "neutral");
+  assert.equal(enemy.survivorPoisonEnd, game.time + 18);
+});
+
+test("Detoxify is automatic support and only clears active player poison", () => {
+  const id = "ro_tf_detoxify";
+  const game = {time: 4, player: {}, survivorPlayerStatuses: {poison: 12, blind: 16}};
+  const weapon = {id, rank: 1};
+  assert.equal(abilities.survivorAutomaticSupport(id), true);
+  assert.equal(abilities.survivorAttackCard(id), false);
+  assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id]), true);
+  assert.deepEqual(game.survivorPlayerStatuses, {blind: 16});
+  assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id]), false);
+});

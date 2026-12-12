@@ -127,6 +127,8 @@ function survivorRenewalDescription(id, rank = 1) {
   if(id==="ro_as_left")return "雙持武器時，左手傷害恢復至 "+(30+10*rank)+"％，不增加攻擊次數。";
   if(id==="double_attack")return "短劍普攻有 "+7*rank+"％機率造成二刀連擊，命中判定增加 "+rank+" 個百分點，可暴擊。拳刃副手傷害為主手的 "+(1+2*rank)+"％。";
   if(id==="throw_stone")return "投擲石頭，基礎固定傷害50，3％暈眩4.5秒；未暈眩時再以3％機率造成黑暗20秒。暫不消耗石頭。";
+  if (id === "venom_knife") return "投擲毒刃，造成500％無屬性物理傷害，基礎中毒機率100％，持續18秒。目前不消耗飛刀。";
+  if (id === "ro_tf_detoxify") return "自身中毒時自動解除中毒，不消耗SP。";
   if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。";
   if (id === "ro_bs_hiltbinding") return "STR +1，原版普攻熟練度傷害 +4；其他技能及持續時間加成待整合。";
   if (id === "ro_bs_weaponresearch") return "原版武器攻擊 +" + (2*rank) + "，命中率相對提高 " + (2*rank) + "％（目前原版物理普攻）。";
@@ -232,6 +234,12 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       if (!game.stats.ext?.renewalLoadout?.mainWeapon || game.stats.ext.renewalLoadout.dualWield) return false;
       const key=mode==="weaponPerfection"?"renewalIgnoreSize":"renewalMaximize";
       survivorSetRenewalBuff(game,weapon.id,Math.min(10,Math.max(5,rank*2)),stats=>{stats.ext[key]=true;});
+      return true;
+    }
+    case "detoxify": {
+      const statuses = game.survivorPlayerStatuses;
+      if (!(statuses?.poison > game.time)) return false;
+      delete statuses.poison;
       return true;
     }
     case "poisonReact": {
@@ -429,6 +437,7 @@ const survivorThrownFx = {
   throw_stone: ["tex_stone",540,10,1],
   shuriken: ["tex_shuriken",540,18,1],
   kunai: ["tex_kunai",760,0,1],
+  venom_knife: ["tex_kunai",760,0,1],
   huuma: ["tex_huuma",380,14,2.4],
   spear_boomerang: ["tex_goblin_spear",900,0,1],
 };
@@ -1105,6 +1114,11 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       if(skill.behavior==="envenom")hit.survivorAttackKind="weapon";
       game.damageEnemy(enemy, Math.round((base * multiplier+extra) * (1 + mod.dmg)), {...mod.hit, ...hit});
       if(skill.behavior==="envenom")survivorEnvenomPoison(game,enemy,rank);
+      if (skill.behavior === "venomKnife") {
+        survivorEnvenomPoison(game, enemy, rank, Math.random, {
+          chance: 1, duration: skill.duration2 / 1000, source: weapon.id,
+        });
+      }
       coffeePlayImpact(game, enemy, survivorRenewalImpactFx[weapon.id] ?? survivorSkillFx[attackElement] ?? "str_dkhit");
     }
   };
@@ -1206,6 +1220,7 @@ function survivorRenewalWeapon(id, skill, create) {
   };
   weapon.aim = game => {
     if (id === "ro_wz_estimation") return null;
+    if (id === "ro_tf_detoxify") return game.survivorPlayerStatuses?.poison > game.time ? {kind: "self", e: game.player} : null;
     if(id==="ro_as_poisonreact"&&game.survivorPoisonReact?.until>game.time)return null;
     if(id==="grimtooth"&&(game.survivorHideSkill!=="hiding"||!(game.hiddenUntil>game.time)))return null;
     if (id === "sight" && survivorSightActive(game)) return null;
@@ -1323,7 +1338,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
