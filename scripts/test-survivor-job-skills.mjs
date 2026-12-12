@@ -38,7 +38,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 315);
+  assert.equal(Object.keys(renewal).length, 314);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -3467,4 +3467,12 @@ test("Cart Revolution always uses full-cart damage without inventory weight",()=
  assert.equal(abilities.survivorRenewalAllowed("cart_revolution"),true);
  assert.ok(survivorSkillCatalog.removed.includes("pushcart"));
  assert.ok(survivorSkillCatalog.removed.includes("enlarge_weight"));
+});
+
+test("Greed is excluded from the direct reward solo skill tree",()=>{
+ const id="greed",tree=read("./survivor-ro-skill-tree.json");
+ assert.ok(survivorSkillCatalog.removed.includes(id));
+ assert.equal(abilities.survivorRenewalAllowed(id),false);
+ assert.equal(abilities.survivorCatalogJobPool("blacksmith").includes(id),false);
+ assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
 });

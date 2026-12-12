@@ -2351,12 +2351,6 @@
           "id": "ro_bs_maximize"
         },
         {
-          "key": "BS_GREED",
-          "max": 1,
-          "requires": {},
-          "id": "greed"
-        },
-        {
           "key": "BS_ADRENALINE2",
           "max": 1,
           "requires": {

@@ -336,7 +336,6 @@
       "weapon_perfection",
       "ro_bs_overthrust",
       "ro_bs_maximize",
-      "greed",
       "ro_bs_adrenaline2",
       "ro_sl_blacksmith"
     ],
@@ -1798,13 +1797,6 @@
       "name": "尋找礦石",
       "rank": 1,
       "kind": "review"
-    },
-    "greed": {
-      "key": "BS_GREED",
-      "name": "貪婪",
-      "rank": 1,
-      "kind": "review",
-      "target": "Self"
     },
     "ro_bs_hammerfall": {
       "key": "BS_HAMMERFALL",
@@ -6131,6 +6123,7 @@
     "ro_am_berserkpitcher",
     "ro_pr_slowpoison",
     "enlarge_weight",
-    "pushcart"
+    "pushcart",
+    "greed"
   ]
 }
