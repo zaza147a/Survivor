@@ -3538,3 +3538,9 @@ test("Mug is automatically carried and rewards a mapped monster only once",()=>{
  assert.equal(abilities.survivorMug(game,failed,10,()=>.999999),true);
  assert.equal(abilities.survivorMug(game,failed,10,()=>0),false);assert.equal(game.zeny,9*monster.Level);
 });
+
+test("Steal and Gank use support and passive registration rather than attack cards",()=>{
+ assert.equal(abilities.survivorAutomaticSupport("steal"),true);
+ assert.equal(registry.ro_rg_snatcher.kind,"passive");
+ for(const id of ["steal","ro_rg_snatcher"]){assert.ok(abilities.survivorRenewalAllowed(id));assert.ok(!abilities.survivorAttackCard(id));}
+});

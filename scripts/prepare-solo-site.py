@@ -43,6 +43,7 @@ def prepare_client(client):
     )
     # Use exact original equipment IDs; unmapped items retain legacy behavior.
     equipment = json.loads((ROOT / "scripts" / "survivor-renewal-drop-items.json").read_text(encoding="utf-8"))["items"]
+    source = 'import {attemptRenewalSteal,grantRenewalStealReward} from "./survivor-renewal-drops.mjs";\nconst survivorOriginalDropItems=' + json.dumps({key: {k: row[k] for k in ("Id", "category", "npcSell") if k in row} for key,row in equipment.items()}, ensure_ascii=False, separators=(",", ":")) + ";\n" + source
     source = ('import {renewalWeaponCatalog,renewalEquippedWeaponStats,renewalQualityBase,renewalRefineBonus} from "./survivor-renewal-stats.mjs";\n'
               + 'const survivorOriginalEquipment=' + json.dumps({str(row["Id"]): row for row in equipment.values() if row["Type"] in ("Weapon", "Armor")}, ensure_ascii=False, separators=(",", ":"))
               + ';\nconst survivorWeaponRecords=renewalWeaponCatalog(survivorOriginalEquipment);\n' + source)
@@ -382,7 +383,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, "e.hp-=y;const p=s.combo", "e.hp-=y;if(y>0){e.survivorSleepUntil=0;survivorClearStone(this,e);}const p=s.combo")
     # Separate equipment status rolls from the native skill status rolls.
     source = replace_once(source, 'if(this.applyStatus(e,s),n.stunChance',
-                          'if(this.applyStatus(e,s),y>0&&e.hp>0&&!e.def.boss&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(n.ext?.renewalLoadout?.statusRates?.attack,ge)),(y>0&&e.hp>0&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorEquipmentAutocast(this,e,s,y),survivorHindsightProc(this,e,s,y,ge),survivorBlitzBeatProc(this,e,s,y,ge),survivorKickProc(this,e,s,y,ge),survivorSongHit(this,e,s,y,ge),(y>0&&survivorFusionWeaponHit(this,s)&&(this.survivorFusionPending=s.src)),n.stunChance')
+                          'if(this.applyStatus(e,s),y>0&&e.hp>0&&!e.def.boss&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(n.ext?.renewalLoadout?.statusRates?.attack,ge)),(y>0&&e.hp>0&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorEquipmentAutocast(this,e,s,y),survivorHindsightProc(this,e,s,y,ge),survivorGankProc(this,e,s,y,ge),survivorBlitzBeatProc(this,e,s,y,ge),survivorKickProc(this,e,s,y,ge),survivorSongHit(this,e,s,y,ge),(y>0&&survivorFusionWeaponHit(this,s)&&(this.survivorFusionPending=s.src)),n.stunChance')
     if source.count('this.charExp.kill(e.def.level,e.def.exp*(e.elite?5:1))') != 2:
         raise ValueError("Expected two kill experience paths")
     source = source.replace('this.charExp.kill(e.def.level,e.def.exp*(e.elite?5:1))', 'this.charExp.kill(e.def.level,e.def.exp*(e.elite?5:1)*survivorCelestialExp(this,e))')
@@ -604,6 +605,7 @@ function survivorRefreshRenewalStats(stats){
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-card-controls.mjs")
     shutil.copyfile(ROOT / "scripts" / "survivor-renewal-stats.mjs", bundle.parent / "survivor-renewal-stats.mjs")
+    shutil.copyfile(ROOT / "scripts" / "survivor-renewal-drops.mjs", bundle.parent / "survivor-renewal-drops.mjs")
     # Project pages share an origin. Keep this site's browser saves separate.
     source = source.replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
     bundle.write_text(source, encoding="utf-8")

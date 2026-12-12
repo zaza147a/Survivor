@@ -4352,7 +4352,7 @@
       "key": "RG_SNATCHER",
       "name": "強奪",
       "rank": 10,
-      "kind": "review"
+      "kind": "gank"
     },
     "steal_coin": {
       "key": "RG_STEALCOIN",
@@ -5227,8 +5227,10 @@
       "key": "TF_STEAL",
       "name": "偷竊",
       "rank": 10,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "steal",
+      "target": "Attack",
+      "range": 1,
+      "delay": 500
     },
     "throw_stone": {
       "key": "TF_THROWSTONE",

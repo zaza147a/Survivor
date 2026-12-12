@@ -124,7 +124,7 @@ function survivorAttackCard(id) {
   return !!skill && (skill.kind === "attack" || (skill.kind === "native" && survivorNativeAttackIds.has(id)));
 }
 function survivorRenewalIsPassive(kind) {
-  return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
+  return ["gank","blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
     "musicLesson", "danceLesson", "starDevil", "starFriend", "starKnowledge", "starHate", "starAnger", "starBless", "starFeel", "peacefulBreak", "spiritRecovery", "tunnelDrive", "potionResearch", "kihop", "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "tripleAttack", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
@@ -144,6 +144,8 @@ function survivorRenewalDescription(id, rank = 1) {
   if (!skill) return "本階段額外技能，暫停使用。";
   if (id === "energy_coat") return "固定詠唱5秒，10秒內減少已分類的武器普攻與單體魔法傷害18％。";
   if (id === "ro_am_spheremine") return "召喚氣泡蟲，3.5秒後自動引爆，對11×11格內敵人造成火屬性傷害並擊退3格；最多同時3隻，不傷害玩家。";
+  if (id === "steal") return "自動對普通怪物偷竊，每隻一次嘗試；依DEX及原版掉落率取得額外道具，不含卡片。";
+  if (id === "ro_rg_snatcher") return "非弓普攻有機率觸發偷竊，與主動偷竊共用成功紀錄。";
   if (id === "steal_coin") return "對普通怪物偷錢，成功率受DEX、LUK、等級差及技能等級影響。每隻怪物最多判定一次，不造成傷害。";
   if (id === "cart_revolution") return "固定以滿載手推車計算，造成250％武器傷害並擊退敵人，不需要重量或手推車裝載。";
   if (id === "ro_ht_falcon") return "習得後可使用獵鷹技能。";
@@ -591,6 +593,27 @@ function survivorPotionPitcherHeal(game,rank,random=Math.random){
   const spirit=survivorSpiritActive(game,"ro_sl_alchemist")?1+(game.charExp?.level??1)/100:1;
   return Math.floor(base*(100+10*lv+5*research)/100*spirit*(100+2*(game.stats.vit??0))/100*(100+10*(game.skillLevel?.("hp_recovery")??0))/100);
 }
+function survivorStealTarget(game,enemy){
+  if(!enemy||enemy.dead||enemy.removed||enemy.def?.boss||enemy.survivorItemStolen||enemy.survivorStealAttempted||enemy.hiddenUntil>game.time)return false;
+  const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
+  return !!monster&&!monster.Modes?.Mvp&&!monster.Modes?.StatusImmune;
+}
+function survivorStealReward(game,enemy,rank,options={}){
+  const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
+  return attemptRenewalSteal(enemy,monster,survivorOriginalDropItems,{rank,dex:game.stats.dex??0,...options,grant:reward=>grantRenewalStealReward(game,reward,{
+    gearExists:id=>!!Ae[id],gearAffixes:(id,tier,quality)=>Sh(quality,tier,id,game.classDef.id)
+  })});
+}
+function survivorStealCast(game,enemy,rank){
+  if(!survivorStealTarget(game,enemy))return false;
+  survivorStealReward(game,enemy,rank);return true;
+}
+function survivorGankProc(game,enemy,hit,damage,rng=Math.random){
+  const gankRank=game.skillLevel?.("ro_rg_snatcher")??0;
+  if(!gankRank||damage<=0||enemy.dead||enemy.removed||game.player.dead||hit.src!==game.basicAttack||hit.final||hit.part||hit.survivorCritical===undefined)return false;
+  const rank=game.loadout?.survivorSupportRanks?.steal??game.skillLevel?.("steal")??0;
+  return !!survivorStealReward(game,enemy,rank,{normalHit:true,gankRank,weaponType:game.loadout?.weapon?.wtype,rng});
+}
 function survivorMugTarget(game,enemy){
   if(!enemy||enemy.dead||enemy.removed||enemy.def?.boss||enemy.survivorMugAttempted||enemy.hiddenUntil>game.time)return false;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
@@ -616,6 +639,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
   const target = aim?.e;
   const buff = apply => survivorSetRenewalBuff(game, weapon.id, seconds, apply);
   switch (mode) {
+    case "steal": return survivorStealCast(game,target,rank);
     case "mug": return survivorMug(game,target,rank);
     case "hunterTrap": return survivorPlaceHunterTrap(game, weapon, skill, target, rank);
     case "falconDetect": return survivorFalconDetect(game, weapon, skill, target);
@@ -913,6 +937,7 @@ function survivorRenewalTargets(game, weapon, skill) {
   if (mode === "falconDetect") return survivorFalconDetectTarget(game, weapon, skill);
   if (skill.trap) return survivorHunterTrapAim(game, weapon, skill);
   if (weapon.id==="ro_am_spheremine"&&game.survivorSphereMines?.size>=3)return null;
+  if (mode === "steal") return game.priorityEnemies(10,reach).find(e=>survivorStealTarget(game,e));
   if (mode === "mug") return game.priorityEnemies(10,reach).find(e=>survivorMugTarget(game,e));
   if (mode === "cracker") {
     return game.priorityEnemies(10, reach).find(enemy => !enemy.def?.boss && !enemy.dead && !enemy.removed &&
@@ -3486,7 +3511,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_wz_sightblaster" && game.survivorSightBlasterUntil > game.time) return null;
     if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
     const target = survivorRenewalTargets(game, weapon, skill);
-    if(skill.kind==="mug"&&!target)return null;
+    if(["mug","steal"].includes(skill.kind)&&!target)return null;
     if (target) return {kind: "enemy", e: target, all: [target]};
     if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton", "shadowLeap", "cracker", "hunterTrap", "lexAeterna", "enemyElement", "dispell", "spellbreaker", "stoneCurse", "esSupport", "lexDivina"].includes(skill.kind)) return null;
     if (["heal","potionPitcher"].includes(skill.kind) && game.hp >= game.stats.maxHp) return null;
@@ -3598,7 +3623,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["mug","potionPitcher","bladeStop","steelBody","lexDivina","signumCrucis","suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["steal","mug","potionPitcher","bladeStop","steelBody","lexDivina","signumCrucis","suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
