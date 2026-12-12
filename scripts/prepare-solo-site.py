@@ -92,7 +92,7 @@ function survivorApplyOriginalCard(stats,id){
                           'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
     source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalPriorityWeaponUpdate,renewalCanUseAttackChannel,renewalEquipmentAspd,renewalEquipmentAspdBonuses,renewalEquipmentRefineBonuses,renewalEquipmentFlatBonuses,renewalCollectDamageRates,renewalApplyDefenseRates} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalPriorityWeaponUpdate,renewalCanUseAttackChannel,renewalEquipmentAspd,renewalEquipmentAspdBonuses,renewalEquipmentRefineBonuses,renewalEquipmentFlatBonuses,renewalCollectDamageRates,renewalApplyDefenseRates,renewalCollectAffinityRates,renewalAffinityMultiplier} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
@@ -115,7 +115,9 @@ function survivorRenewalLoadout(character){
   const bonuses=renewalCollectCardFlatBonuses(cards);
   for(const key of Object.keys(gearFlat))bonuses[key]=(bonuses[key]??0)+gearFlat[key];
   const equipmentIds=equipped.map(({inst})=>inst.itemId);
-  const damageRates=renewalCollectDamageRates([...equipmentIds.map(id=>survivorOriginalEquipment[id]),...cards]);
+  const originalItems=[...equipmentIds.map(id=>survivorOriginalEquipment[id]),...cards];
+  const damageRates=renewalCollectDamageRates(originalItems);
+  const affinityRates=renewalCollectAffinityRates(originalItems);
   bonuses.def+=hardDef+Math.floor((refine+50)/100);
   bonuses.mdef+=hardMdef;
   const weapon=equipped.find(entry=>entry.slot==="weapon");
@@ -125,7 +127,7 @@ function survivorRenewalLoadout(character){
   const dualWield=equipped.some(entry=>entry.slot==="shield"&&survivorWeaponRecords.has(Number(entry.inst.itemId)));
   const shield=equipped.find(entry=>entry.slot==="shield");
   const offhand=dualWield?survivorWeaponRecords.get(Number(shield.inst.itemId))?.SubType:null;
-  return {level:character.level,job:character.promotion??character.job,weaponType:type??"",bonuses,equipmentIds,damageRates,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand};
+  return {level:character.level,job:character.promotion??character.job,weaponType:type??"",bonuses,equipmentIds,damageRates,affinityRates,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand};
 }
 function survivorBasicAccuracy(game,enemy,damage,hit){
   if(damage<=0||!hit.src||hit.src!==game.basicAttack||hit.src!==game.weaponBasic||hit.final||hit.part||hit.survivorFireExtra)return null;
@@ -170,7 +172,8 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const kind=hit.survivorAttackKind??(hit.survivorCritical!==undefined?"weapon":null);
   if(!kind)return damage;
   const defender=renewalEffectiveMonsterStats(monster,game.time,enemy.survivorQuagmire);
-  return renewalDefenseDamage(damage,defender,kind,{ignoreDefense:hit.ignoreDefense===true})??damage;
+  const adjusted=kind==="weapon"&&hit.survivorCritical!==undefined?damage*renewalAffinityMultiplier(game.stats.ext?.renewalLoadout?.affinityRates,monster):damage;
+  return renewalDefenseDamage(adjusted,defender,kind,{ignoreDefense:hit.ignoreDefense===true})??adjusted;
 }
 function survivorSkinTemperMultiplier(stats,element,normal){
   const rank=stats.ext?.renewalSkinTemper??0;
