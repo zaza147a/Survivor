@@ -3645,7 +3645,7 @@
       "key": "MO_TRIPLEATTACK",
       "name": "六合拳",
       "rank": 10,
-      "kind": "review"
+      "kind": "tripleAttack"
     },
     "ro_nj_bakuenryu": {
       "key": "NJ_BAKUENRYU",

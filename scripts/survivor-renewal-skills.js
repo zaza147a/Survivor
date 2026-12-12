@@ -125,7 +125,7 @@ function survivorAttackCard(id) {
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "musicLesson", "danceLesson", "starDevil", "starFriend", "starKnowledge", "starHate", "starAnger", "starBless", "starFeel", "peacefulBreak", "kihop", "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "musicLesson", "danceLesson", "starDevil", "starFriend", "starKnowledge", "starHate", "starAnger", "starBless", "starFeel", "peacefulBreak", "kihop", "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "tripleAttack", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
 function survivorCastMovementMultiplier(game) {
@@ -241,6 +241,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if(skill.behavior==="celestialWarmth")return "自身周圍3×3範圍100％ATK，普通怪物擊退兩格，持續"+survivorRenewalValue(skill.duration,rank)/1000+"秒；共用攻擊後延遲，三種溫暖互斥。";
   if(skill.kind==="musicLesson")return "樂器武器傷害每級＋3，技能攻速加成每級＋1。";
   if(skill.kind==="danceLesson")return "鞭類武器傷害每級＋3，暴擊率每級＋1％。";
+  if(id==="ro_mo_tripleattack")return "普通武器攻擊30％機率替換為三段合計"+(100+20*rank)+"％ATK的六合拳，不增加攻擊次數。";
   if(id==="ro_mo_investigate")return "必中，"+100*rank+"％ATK，最終無屬性，射程2格；氣球消耗及真劍百破道連攜尚待整合。";
   if(id==="ro_pr_lexdivina")return "1秒後沉默一般怪物"+survivorRenewalValue(skill.duration2,rank)/1000+"秒，禁止其已接入的技能施放，不影響普攻；首領免疫。";
   if(id==="signum_crucis")return "自身周圍15格內符合條件的普通不死及惡魔怪物DEF降低"+(10+4*rank)+"％，持續至死亡；首領免疫。";
@@ -432,6 +433,10 @@ function survivorDualHandDamage(right,left,rightRank,leftRank){
   const rank=n=>Math.max(0,Math.min(5,Math.floor(n||0)));
   return {right:Math.max(0,right)*(50+10*rank(rightRank))/100,left:Math.max(0,left)*(30+10*rank(leftRank))/100};
 }
+function survivorTripleAttackProfile(rank,roll){
+  const lv=survivorTenRank(rank);
+  return lv>0&&roll<.3?{multiplier:1+.2*lv,hits:3,hitBonus:0}:null;
+}
 function survivorDoubleAttackProfile(rank,weaponType,roll){
   const lv=Math.max(0,Math.min(10,Math.floor(rank||0)));
   if(weaponType==="카타르")return {multiplier:1+(1+2*lv)/100,hits:2,hitBonus:0};
@@ -455,6 +460,7 @@ function survivorRenewalPassive(stats, rank, skill) {
   if (kind === "beastBane") stats.ext.renewalBeastBane = Math.min(10, Math.max(0, Math.floor(Number(rank) || 0)));
   if (kind === "monkDodge") stats.ext.renewalMonkFlee = Math.floor(3 * survivorTenRank(rank) / 2);
   if (kind === "ironHand") stats.ext.renewalIronHand = survivorTenRank(rank);
+  if (kind === "tripleAttack") stats.ext.renewalTripleAttack = survivorTenRank(rank);
   if (kind === "advancedBook") stats.ext.renewalAdvancedBook = survivorTenRank(rank);
   if (kind === "dragonology") {
     const level = Math.min(5, survivorTenRank(rank));
