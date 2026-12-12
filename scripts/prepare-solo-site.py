@@ -620,6 +620,22 @@ function survivorRefreshRenewalStats(stats){
     trade = trade.replace("if(en())", "if(!survivorSolo&&en())")
     source = source[:trade_start] + trade + source[trade_end:]
 
+
+    # Carry unspent run Zeny through the existing guarded settlement paths.
+    source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:a.zeny,killsBy:Object.fromEntries(a.killsBy??[])')
+    source = replace_once(source, 'baseExp:W.charExp.base,jobExp:W.charExp.job,killsBy:Object.fromEntries(W.killsBy)', 'baseExp:W.charExp.base,jobExp:W.charExp.job,zeny:W.zeny,killsBy:Object.fromEntries(W.killsBy)')
+    source = replace_once(source, 'return io(a),hB(e.stage),e.skipped||', 'return io(a),survivorCreditRunZeny(a,e),hB(e.stage),e.skipped||')
+    source += """
+function survivorCreditRunZeny(character,result){
+  if(!survivorSolo||!character?.id||character.id==="dev"||character.dev||result.skipped)return 0;
+  const amount=Math.floor(result.zeny??0);
+  if(!Number.isSafeInteger(amount)||amount<=0)return 0;
+  const wallet=Pt(),balance=wallet.zeny??0;
+  if(!Number.isSafeInteger(balance)||balance<0||!Number.isSafeInteger(balance+amount))return 0;
+  wallet.zeny=balance+amount;Yo(wallet);return amount;
+}
+"""
+
     for script in ("survivor-solo-runtime.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-card-controls.mjs")
