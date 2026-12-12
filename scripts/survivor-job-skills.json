@@ -5190,17 +5190,51 @@
       "key": "SL_SKA",
       "name": "艾斯卡",
       "rank": 3,
-      "kind": "review",
+      "kind": "esSupport",
       "magic": true,
-      "target": "Attack"
+      "target": "Attack",
+      "range": 9,
+      "delay": 500,
+      "cast": [
+        2400,
+        1600,
+        800
+      ],
+      "fixed": [
+        600,
+        400,
+        200
+      ],
+      "duration": [
+        10000,
+        20000,
+        30000
+      ]
     },
     "ro_sl_ske": {
       "key": "SL_SKE",
       "name": "艾斯克",
       "rank": 3,
-      "kind": "review",
+      "kind": "esSupport",
       "magic": true,
-      "target": "Attack"
+      "target": "Attack",
+      "range": 9,
+      "delay": 500,
+      "cast": [
+        2400,
+        1600,
+        800
+      ],
+      "fixed": [
+        600,
+        400,
+        200
+      ],
+      "duration": [
+        10000,
+        20000,
+        30000
+      ]
     },
     "esma": {
       "key": "SL_SMA",
@@ -5296,9 +5330,22 @@
       "key": "SL_SWOO",
       "name": "艾斯誣",
       "rank": 7,
-      "kind": "review",
+      "kind": "esSupport",
       "magic": true,
-      "target": "Attack"
+      "target": "Attack",
+      "range": 9,
+      "delay": 500,
+      "cast": 800,
+      "fixed": 200,
+      "duration": [
+        1000,
+        2000,
+        3000,
+        4000,
+        5000,
+        6000,
+        7000
+      ]
     },
     "ro_sl_wizard": {
       "key": "SL_WIZARD",
