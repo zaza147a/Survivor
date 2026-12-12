@@ -119,6 +119,7 @@ function survivorRenewalIsPassive(kind) {
 function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
+  if(id==="throw_stone")return "投擲石頭，基礎固定傷害50，3％暈眩4.5秒；未暈眩時再以3％機率造成黑暗20秒。暫不消耗石頭。";
   if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。";
   if (id === "ro_bs_hiltbinding") return "STR +1，原版普攻熟練度傷害 +4；其他技能及持續時間加成待整合。";
   if (id === "ro_bs_weaponresearch") return "原版武器攻擊 +" + (2*rank) + "，命中率相對提高 " + (2*rank) + "％（目前原版物理普攻）。";
@@ -390,6 +391,7 @@ const survivorRenewalImpactFx = Object.freeze({
 const survivorArrowIds = new Set(["double_strafe", "arrow_repel", "phantasmic_arrow", "ro_dc_throwarrow"]);
 // Existing original texture assets; this is visual-only, not a second damage projectile.
 const survivorThrownFx = {
+  throw_stone: ["tex_stone",540,10,1],
   shuriken: ["tex_shuriken",540,18,1],
   kunai: ["tex_kunai",760,0,1],
   huuma: ["tex_huuma",380,14,2.4],
@@ -992,6 +994,14 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
         hit.knock = knock * 32;
         hit.fromX = game.player.x;
         hit.fromY = game.player.y;
+      }
+      if(skill.behavior==="stoneFling"){
+        // Mutually exclusive base rolls; native status resistance remains a separate audit.
+        if(Math.random()<.03){hit.stun=4.5;hit.stunChance=1;}
+        else if(Math.random()<.03){hit.blind=20;hit.blindChance=1;}
+        game.damageEnemy(enemy,50,{...hit,element:"neutral",final:true});
+        coffeePlayImpact(game,enemy,"str_dkhit");
+        continue;
       }
       const extra=skill.behavior==="envenom"?15*rank:0;
       if(skill.behavior==="envenom")hit.survivorAttackKind="weapon";
