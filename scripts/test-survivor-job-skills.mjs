@@ -38,7 +38,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 326);
+  assert.equal(Object.keys(renewal).length, 321);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -3399,4 +3399,10 @@ test("Close Confine is removed and Snatch is an ordinary weapon AOE",()=>{
  const tree=read('./survivor-ro-skill-tree.json'),id="ro_rg_closeconfine";
  assert.ok(survivorSkillCatalog.removed.includes(id));assert.equal(renewal[id],undefined);assert.equal(survivorSkillCatalog.ported[id],undefined);assert.ok(!abilities.survivorRenewalAllowed(id));assert.ok(Object.values(survivorSkillCatalog.byJob).every(pool=>!pool.includes(id)));assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
  const skill=renewal.intimidate;assert.equal(skill.kind,"attack");assert.equal(skill.target,"Attack");assert.deepEqual(skill.ratio,[130,160,190,220,250]);assert.equal(skill.area,2);assert.equal(skill.element,"Weapon");assert.ok(abilities.survivorAttackCard("intimidate"));
+});
+
+test("Equipment protection and repair skills are excluded without dangling prerequisites",()=>{
+ const tree=read('./survivor-ro-skill-tree.json');
+ for(const id of ["ro_am_cp_weapon","ro_am_cp_shield","chemical_protection","ro_am_cp_helm","ro_bs_repairweapon"]){assert.ok(survivorSkillCatalog.removed.includes(id));assert.equal(renewal[id],undefined);assert.equal(survivorSkillCatalog.ported[id],undefined);assert.ok(!abilities.survivorRenewalAllowed(id));assert.ok(Object.values(survivorSkillCatalog.byJob).every(pool=>!pool.includes(id)));assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));}
+ for(const job of Object.values(tree.jobs))for(const skill of job.skills)for(const key of ["AM_CP_WEAPON","AM_CP_SHIELD","AM_CP_ARMOR","AM_CP_HELM","BS_REPAIRWEAPON"])assert.ok(!Object.hasOwn(skill.requires,key));
 });

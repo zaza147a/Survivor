@@ -2336,14 +2336,6 @@
           "id": "ro_bs_weaponresearch"
         },
         {
-          "key": "BS_REPAIRWEAPON",
-          "max": 1,
-          "requires": {
-            "BS_WEAPONRESEARCH": 1
-          },
-          "id": "ro_bs_repairweapon"
-        },
-        {
           "key": "BS_SKINTEMPER",
           "max": 5,
           "requires": {},
@@ -2474,38 +2466,6 @@
             "AM_LEARNINGPOTION": 5
           },
           "id": "ro_am_spheremine"
-        },
-        {
-          "key": "AM_CP_WEAPON",
-          "max": 5,
-          "requires": {
-            "AM_CP_ARMOR": 3
-          },
-          "id": "ro_am_cp_weapon"
-        },
-        {
-          "key": "AM_CP_SHIELD",
-          "max": 5,
-          "requires": {
-            "AM_CP_HELM": 3
-          },
-          "id": "ro_am_cp_shield"
-        },
-        {
-          "key": "AM_CP_ARMOR",
-          "max": 5,
-          "requires": {
-            "AM_CP_SHIELD": 3
-          },
-          "id": "chemical_protection"
-        },
-        {
-          "key": "AM_CP_HELM",
-          "max": 5,
-          "requires": {
-            "AM_LEARNINGPOTION": 5
-          },
-          "id": "ro_am_cp_helm"
         },
         {
           "key": "AM_BIOETHICS",

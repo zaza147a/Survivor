@@ -334,7 +334,6 @@
       "ro_bs_hiltbinding",
       "ore_discovery",
       "ro_bs_weaponresearch",
-      "ro_bs_repairweapon",
       "ro_bs_skintemper",
       "ro_bs_hammerfall",
       "ro_bs_adrenaline",
@@ -354,10 +353,6 @@
       "potion_pitcher",
       "summon_flora",
       "ro_am_spheremine",
-      "ro_am_cp_weapon",
-      "ro_am_cp_shield",
-      "chemical_protection",
-      "ro_am_cp_helm",
       "homunculus",
       "call_homunculus",
       "ro_am_rest",
@@ -900,10 +895,6 @@
       "name": "武器研究",
       "rank": 10
     },
-    "ro_bs_repairweapon": {
-      "name": "武器修理",
-      "rank": 1
-    },
     "ro_bs_skintemper": {
       "name": "強化火屬性",
       "rank": 5
@@ -942,18 +933,6 @@
     },
     "ro_am_spheremine": {
       "name": "氣泡蟲召喚",
-      "rank": 5
-    },
-    "ro_am_cp_weapon": {
-      "name": "化學武器保護",
-      "rank": 5
-    },
-    "ro_am_cp_shield": {
-      "name": "化學盾牌保護",
-      "rank": 5
-    },
-    "ro_am_cp_helm": {
-      "name": "化學頭盔保護",
       "rank": 5
     },
     "ro_am_rest": {
@@ -1425,34 +1404,6 @@
         60000
       ]
     },
-    "chemical_protection": {
-      "key": "AM_CP_ARMOR",
-      "name": "化學鎧甲保護",
-      "rank": 5,
-      "kind": "review",
-      "target": "Support"
-    },
-    "ro_am_cp_helm": {
-      "key": "AM_CP_HELM",
-      "name": "化學頭盔保護",
-      "rank": 5,
-      "kind": "review",
-      "target": "Support"
-    },
-    "ro_am_cp_shield": {
-      "key": "AM_CP_SHIELD",
-      "name": "化學盾牌保護",
-      "rank": 5,
-      "kind": "review",
-      "target": "Support"
-    },
-    "ro_am_cp_weapon": {
-      "key": "AM_CP_WEAPON",
-      "name": "化學武器保護",
-      "rank": 5,
-      "kind": "review",
-      "target": "Support"
-    },
     "demonstration": {
       "key": "AM_DEMONSTRATION",
       "name": "火煙瓶投擲",
@@ -1907,13 +1858,6 @@
       "rank": 5,
       "kind": "overthrust",
       "target": "Self"
-    },
-    "ro_bs_repairweapon": {
-      "key": "BS_REPAIRWEAPON",
-      "name": "武器修理",
-      "rank": 1,
-      "kind": "review",
-      "target": "Support"
     },
     "ro_bs_skintemper": {
       "key": "BS_SKINTEMPER",
@@ -6236,6 +6180,11 @@
     "ro_mo_absorbspirits",
     "ro_mo_kitranslation",
     "ro_rg_gangster",
-    "ro_rg_closeconfine"
+    "ro_rg_closeconfine",
+    "ro_am_cp_weapon",
+    "ro_am_cp_shield",
+    "chemical_protection",
+    "ro_am_cp_helm",
+    "ro_bs_repairweapon"
   ]
 }
