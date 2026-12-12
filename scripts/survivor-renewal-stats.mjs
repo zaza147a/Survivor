@@ -393,20 +393,37 @@ export function renewalEquipmentAspd(base,flat=0,rate=0){
  return Math.min(193,Math.max(0,Math.trunc(base)+Math.trunc(Math.max(195-Math.trunc(base),2)*rate/100)+Math.trunc(flat)));
 }
 
-// Only unconditional top-level numeric ASPD commands are executed. Never
-// interpret arbitrary item scripts or flatten conditional/refine effects.
-export function renewalEquipmentAspdBonuses(items){
+// Fail closed for unsupported control flow. Only parse entire independent
+// bonus/bonus2 statements or a whitelisted, braced numeric stat condition.
+// No arbitrary script execution, and no fall-through from unknown branches.
+export function renewalEquipmentAspdBonuses(items,stats=null){
  const result={aspdFlat:0,aspdRate:0};
+ const statKeys={bStr:"str",bAgi:"agi",bVit:"vit",bInt:"int",bDex:"dex",bLuk:"luk"};
+ const bonus=/^bonus\s+(bAspd|bAspdRate)\s*,\s*(-?\d+)\s*;$/;
+ const independent=/^bonus2?\s+b\w+\s*,[^;{}]+;$/;
+ const compare=(a,op,b)=>op===">="?a>=b:op==="<="?a<=b:op===">"?a>b:op==="<"?a<b:op==="=="?a===b:a!==b;
  for(const item of items){
   if(!["Weapon","Armor"].includes(item?.Type)||typeof item.Script!=="string")continue;
-  let depth=0;
-  for(const line of item.Script.split("\n")){
-   const trimmed=line.trim();
-   if(depth===0){
-    const m=/^bonus\s+(bAspd|bAspdRate)\s*,\s*(-?\d+)\s*;$/.exec(trimmed);
-    if(m)result[m[1]==="bAspd"?"aspdFlat":"aspdRate"]+=Number(m[2]);
+  // Parse the whole script before applying any effects. Unknown syntax
+  // (including unbraced if/else, loops, comments) rejects this item.
+  let rest=item.Script.trim(),pending=[],valid=true;
+  while(rest){
+   const conditional=/^if\s*\(\s*readparam\((b(?:Str|Agi|Vit|Int|Dex|Luk))\)\s*(>=|<=|==|!=|>|<)\s*(\d+)\s*\)\s*\{([^{}]*)\}/.exec(rest);
+   if(conditional){
+    const commands=conditional[4].trim().match(/[^;]+;/g)??[];
+    if(commands.join("").trim()!==conditional[4].trim()||commands.some(c=>!independent.test(c.trim()))){valid=false;break;}
+    const value=stats?.[statKeys[conditional[1]]];
+    if(Number.isFinite(value)&&compare(value,conditional[2],Number(conditional[3])))pending.push(...commands.map(c=>c.trim()));
+    rest=rest.slice(conditional[0].length).trim();continue;
    }
-   depth+= (line.match(/\{/g)??[]).length-(line.match(/\}/g)??[]).length;
+   const command=/^[^;{}]+;/.exec(rest);
+   if(!command||!independent.test(command[0].trim())){valid=false;break;}
+   pending.push(command[0].trim());rest=rest.slice(command[0].length).trim();
+  }
+  if(!valid)continue;
+  for(const command of pending){
+   const m=bonus.exec(command);
+   if(m)result[m[1]==="bAspd"?"aspdFlat":"aspdRate"]+=Number(m[2]);
   }
  }
  return result;
