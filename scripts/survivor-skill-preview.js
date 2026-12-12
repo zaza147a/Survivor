@@ -104,7 +104,8 @@ function survivorMountSkillPreview() {
     const c = survivorPreviewCharacter(job.value);
     const ids = survivorCatalogJobPool(c.job, c.look.gender);
     const filter = search.value.trim().toLowerCase();
-    survivorPreviewElement("total").textContent = ids.filter(survivorRenewalAllowed).length + " 招可試用";
+    const utilities=ids.filter(id=>["tradeBonus","refineBonus","copySelection"].includes(survivorRenewal[id]?.kind));
+    survivorPreviewElement("total").textContent = ids.filter(survivorRenewalAllowed).length + " 招可試用 · "+utilities.length+" 項局外功能";
     ids.sort((a, b) => Number(survivorRenewalAllowed(b)) - Number(survivorRenewalAllowed(a)));
     grid.replaceChildren();
     for (const id of ids) {
@@ -121,9 +122,10 @@ function survivorMountSkillPreview() {
       const text = coffeeElement("span");
       text.append(coffeeElement("strong", name), coffeeElement("small", survivorRenewalDescription(id)));
       const tag = info.kind === "passive" ? "被動" : "主動";
-      const status = survivorRenewalAllowed(id) ? tag : survivorRenewal[id] ? "待核對 · 不可用" : "額外技能 · 不可用";
+      const status = utilities.includes(id) ? "局外功能 · 不需戰鬥試玩" : survivorRenewalAllowed(id) ? tag : survivorRenewal[id] ? "待核對 · 不可用" : "額外技能 · 不可用";
       button.append(icon, text, coffeeElement("small", status, "survivor-preview-tag"));
       button.onclick = () => {
+        if(!survivorRenewalAllowed(id))return;
         if (selected.has(id)) selected.delete(id);
         else if (selected.size < survivorPreviewLimit) selected.add(id);
         updateSelection();
