@@ -238,6 +238,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if (skill.kind==="enemyElement") return "使一般敵人的防禦屬性變為"+survivorRenewalElements[skill.element]+"屬性Lv1，持續10秒；不影響Boss或MVP，不重複覆蓋有效的元素更換。";
   if (id === "hindsight") return "10秒內已分類普攻命中時，有"+(rank*2)+"％機率自動施放選定且已學習的魔法，最高施放等級為自身技能等級與自動念咒等級一半（向下取整）的較小值，再依原版隨機降級。不會連鎖觸發。";
   if (id === "benedictio") return "自身防禦屬性轉為聖屬性Lv1，整場有效，不影響武器附魔。";
+  if(skill.behavior==="celestialWarmth")return "自身周圍3×3範圍100％ATK，普通怪物擊退兩格，持續"+survivorRenewalValue(skill.duration,rank)/1000+"秒；共用攻擊後延遲，三種溫暖互斥。";
   if(skill.kind==="starFeel")return "解鎖太陽、月亮、星星技能；倖存者不限制指定地圖與日期。";
   if(skill.kind==="starComfort")return "攜帶後整場有效："+({ro_sg_sun_comfort:"軟物防增加（Base等級＋DEX＋LUK）／2。",ro_sg_moon_comfort:"迴避增加（Base等級＋DEX＋LUK）／10。",ro_sg_star_comfort:"攻速技能加成每級3點。"}[id]);
   if(skill.kind==="tumble")return "整場有效，20％機率閃避已分類遠距攻擊，成功後短時間強化飛腳踢。";
@@ -2737,6 +2738,31 @@ function survivorKickAttack(game,weapon,skill,target,rank){
   if(weapon.id==="roundhouse")for(const enemy of game.enemiesInRadius(target.x,target.y,Math.SQRT2*48))if(enemy!==target&&!enemy.dead&&!enemy.removed&&ordinary(enemy)&&Math.abs(enemy.x-target.x)<=48&&Math.abs(enemy.y-target.y)<=48){game.applyStatus?.(enemy,{src:weapon.id,knock:64,fromX:game.player.x,fromY:game.player.y,stun:2,stunChance:1});}
   return true;
 }
+function survivorWarmthTargets(game){
+  const {x,y}=game.player;
+  return game.enemiesInRadius(x,y,Math.SQRT2*48).filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-x)<=48&&Math.abs(e.y-y)<=48);
+}
+function survivorWarmthReady(game,id){
+  return !(game.survivorWarmth?.until>game.time)||game.survivorWarmth.id===id;
+}
+function survivorWarmthAttack(game,weapon,skill,rank){
+  if(!survivorWarmthReady(game,weapon.id))return false;
+  const enemies=survivorWarmthTargets(game);
+  if(!enemies.length)return false;
+  if(!(game.survivorWarmth?.until>game.time)){
+    const duration=survivorRenewalValue(skill.duration,rank)/1000;
+    game.survivorWarmth={id:weapon.id,until:game.time+duration};
+    game.addBuff?.("ro_"+weapon.id,1,duration,weapon.id);
+  }
+  const mod=weapon.mod(game),element=survivorEndowedWeaponElement(game,weapon.element);
+  const damage=Math.round(Math.max(1,game.stats.atk)*(1+(mod.dmg??0)));
+  for(const enemy of enemies){
+    const boss=enemy.def?.boss||enemy.def?.t3;
+    game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,part:"技能",element,survivorAttackKind:"weapon",fromX:game.player.x,fromY:game.player.y,...(boss?{}:{knock:64})});
+    coffeePlayImpact(game,enemy,"str_dkhit");
+  }
+  return true;
+}
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -2749,6 +2775,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   if (weapon.id === "blitz_beat") return survivorBlitzBeat(game, weapon, skill, target, rank);
   if (weapon.id === "beast_strafing") return survivorBeastStrafing(game,weapon,target);
   if (["estin","estun","esma"].includes(weapon.id)) return survivorEsAttack(game,weapon,skill,target,rank);
+  if(skill.behavior==="celestialWarmth")return survivorWarmthAttack(game,weapon,skill,rank);
   if(weapon.id==="ro_tk_jumpkick")return survivorJumpKick(game,weapon,target,rank);
   if(Object.hasOwn(survivorKickStances,weapon.id))return survivorKickAttack(game,weapon,skill,target,rank);
   const centered = skill.target === "Self";
@@ -3023,6 +3050,7 @@ function survivorRenewalWeapon(id, skill, create) {
   weapon.aim = game => {
     if (["trapRemove","classSpirit","mildWind","kickStance","tumble","starComfort"].includes(skill.kind)) return null;
     if (skill.kind === "falconDetect") { const point = survivorFalconDetectTarget(game, weapon, skill); return point ? {kind:"ground", e:point} : null; }
+    if(skill.behavior==="celestialWarmth")return survivorWarmthReady(game,id)&&survivorWarmthTargets(game).length?{kind:"self",e:game.player}:null;
     if (id === "esma" && !survivorEsmaReady(game)) return null;
     if (id === "blitz_beat" && !survivorFalconAvailable(game)) return null;
     if (id === "ro_wz_waterball" && game.survivorWaterBallActive) return null;
