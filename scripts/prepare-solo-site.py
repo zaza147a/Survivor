@@ -673,7 +673,7 @@ function survivorTradePrice(characterId,price,direction){
 
 
     # Render the canonical Renewal skill list in the existing character panel.
-    source = 'import {learnJobSkill,saveCurrentJob,inheritedSkills,switchJob,canSwitchJob,firstJobs,secondParents} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
+    source = 'import {learnJobSkill,saveCurrentJob,inheritedSkills,switchJob,canSwitchJob,firstJobs,secondParents,plagiarismRank,selectPlagiarism} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
     source = replace_once(source, 'Uh=()=>{const I=Se("cp-trees"),P=', 'Uh=()=>{if(survivorSolo&&survivorSkillTree.jobs[t.job]){survivorRenderSkillTree(t,next=>{const changed=t.job!==next.job;Object.assign(t,next);n();if(changed){coffeeUseJob(t.job);ve("charpanel");e.onBack();return}Ja()});return}const I=Se("cp-trees"),P=')
     source += """
 function survivorRenderSkillTree(character,save){
@@ -708,6 +708,18 @@ function survivorRenderSkillTree(character,save){
   const remaining=Math.max(0,character.jobLevel-1-Object.values(progress[job].skills??{}).reduce((sum,n)=>sum+n,0));
   Se("cp-points").textContent=remaining+" 技能點";
   Se("cp-points").classList.toggle("none",remaining===0);
+  if(job==="rogue"&&(inheritedSkills(character).ro_rg_plagiarism??0)>0){
+    const label=document.createElement("label");label.textContent="抄襲技能（擇一） ";
+    const select=document.createElement("select");const empty=document.createElement("option");empty.value="";empty.textContent="不攜帶";select.append(empty);
+    for(const [id,skill] of Object.entries(survivorSkillCatalog.renewal)){
+      const rank=plagiarismRank(character,id,survivorSkillCatalog.renewal);
+      if(!rank||!we[id]||!(survivorAttackCard(id)||survivorAutomaticSupport(id)||we[id].kind==="passive"))continue;
+      const option=document.createElement("option");option.value=id;option.textContent=skill.name+" Lv"+rank;select.append(option);
+    }
+    select.value=character.plagiarismSkill??"";if(select.selectedIndex<0)select.value="";
+    select.onchange=()=>{const next=selectPlagiarism(character,select.value||null,survivorSkillCatalog.renewal);if(next)save(next)};
+    label.append(select);root.append(label);
+  }
   const name=row=>survivorSkillCatalog.renewal[row.id]?.name??survivorSkillCatalog.ported[row.id]?.name??survivorLegacySkillNames[row.id]??row.key;
   const allRows=Object.values(tree.jobs).flatMap(entry=>entry.skills);
   for(const owner of [...new Set([...current.inherits,job])]){
