@@ -31,7 +31,8 @@ export function inheritedSkills(character) {
 // Learned merchant trade skills are character-wide, not equipped combat skills.
 // Read the saved merchant job (including unsaved current-job edits).
 export function commonTradeSkills(character) {
-  const merchant=saveCurrentJob(character).merchant?.skills??{};
+  const saved=character?.jobProgress?.merchant?.skills??{};
+  const merchant=character?.job==="merchant"?(character.roSkills??saved):saved;
   const rank=id=>Math.max(0,Math.min(10,Math.trunc(Number(merchant[id])||0)));
   return {discount:rank("discount"),overcharge:rank("overcharge")};
 }
