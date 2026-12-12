@@ -243,3 +243,5 @@
 - f9f6791 / c6ee5bc / 50240af / 47d2a8c：從固定rAthena db/re/item_db_equip.yml逐ID與AegisName核對166件現有武器/防具，79件含Script，保存Script/EquipScript/UnEquipScript資料。現有Doom Slayer 1371 bAspdRate -40、Cardo 1484 -10，已透過裝備loadout累加至共用攻擊後延遲；Giant Axe 1387 STR>=95的條件+3暫不執行。只解析頂層獨立數值ASPD命令，不執行任意腳本；後續應改更嚴格白名單或完整條件解析（目前括號深度不涵蓋無括號條件語法），其他效果、條件、精煉依存尚未實裝。新增實際裝備測試。前版CI 48935045312 success，本輪CI與瀏覽器未確認。未改其他分支或職業平衡。
 
 - 2fc78f9 / b48026a：裝備ASPD解析改成整份Script白名單檢查，支援有大括號的readparam六維數值比較，拒絕未知控制流程、無括號if及else，避免誤套常駐。新增Giant Axe STR94/95、缺素質、非法控制流程、Cardo回歸測試。正式loadout仍未傳入條件素質（避免誤用基礎STR代替原版當前STR），故Giant Axe條件尚未正式生效；未知語法整件ASPD暫不套用，精煉條件及其他bonus待完成。CI及瀏覽器未確認，未改其他分支或職業平衡。
+
+- 0bfc5a0 / 80ffd88：正式生成單人版loadout保存原版裝備ID，將裝備ASPD與卡片固定ASPD分離，在survivorRefreshRenewalStats使用當前native stats重新計算，避免多次重算累積。Giant Axe STR>=95的+3%已接到共用攻擊後延遲路徑（未修改技能CD/詠唱）；新增實際原版裝備STR94/95/110/94/95重算測試。現行native有效素質與完整原版readparam階段未完全等價，所有buff更新順序及實際瀏覽器待確認。未接入其他條件bonus、精煉或多人端，未改其他分支或職業平衡。本輪CI未確認。
