@@ -289,3 +289,5 @@
 - 63a73ed / e9d0e83：技能負數距離暫採abs(range)*32與武器距離較大值，再套用既有70最低距離；屬Survivor適配非原版伺服器完整距離規則，新增弓/長矛/狂擊測試。eb59817 / 453224d：已鎖定目標死亡、移除或隱匿時重新選目標，無目標返回false，新增冰箭術回歸。494cf91：以實際registry狂擊/二連矢技能factory及共用後延遲helper執行1/2/3倍速輪替回歸，update為測試替身，非瀏覽器原生step或實戰特效驗收。460078f CI 48939761866及1275ab7c CI 48939910508均success；453224d CI 48940133497查詢時in_progress。本輪CI與瀏覽器未確認。仍以技能與特效為唯一開發優先，不進行其他系統。
 
 - 29f0a82：發現Pages workflow先前僅執行solo-controls及renewal資料測試，未執行test-survivor-job-skills.mjs，因此過往CI success不能證明職業技能測試通過。已將完整職業技能測試加入部署必要條件，下一步先修正實際CI失敗再補原生Weapon.step整合與瀏覽器特效驗收。17a2a9a CI 48940262840查詢時in_progress；新版CI待確認。僅技能優先，不改其他系統。
+
+- CI確認：29f0a82 run 48940367166 build與deploy均success，完整職業技能測試已納入部署。316480b run 48940396670 build success、deploy查詢時in_progress。仍無瀏覽器逐招特效驗收，不將headless測試視為畫面通過。
