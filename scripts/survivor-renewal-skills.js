@@ -1583,7 +1583,34 @@ function survivorHitIceWall(game,cell,amount,hit){
   return survivorDamageIceWall(game,cell.index,amount);
 }
 
-// One damage entry point for natural decay and future verified unit attacks.
+// Same sampling step as native lineClear; an earlier solid tile occludes the wall.
+function survivorIceWallMeleeTarget(game, enemy, reach) {
+  const walk = game.walk;
+  if (!walk?.survivorIceWalls?.size || enemy.def?.boss || enemy.def?.t3) return null;
+  const dx = game.player.x - enemy.x, dy = game.player.y - enemy.y;
+  const distance = Math.hypot(dx, dy);
+  if (!(distance > 0)) return null;
+  const length = Math.min(distance, reach);
+  const steps = Math.ceil(length / (dt / 6));
+  for (let i = 1; i <= steps; i++) {
+    const ratio = length * i / (steps * distance);
+    const index = walk.cellOf(enemy.x + dx * ratio, enemy.y + dy * ratio);
+    if (!walk.mask[index]) return walk.survivorIceWalls.get(index) ?? null;
+  }
+  return null;
+}
+
+function survivorTryIceWallMelee(game, enemy) {
+  if (!(enemy.def.damage > 0) || enemy.attackCd > 0 || enemy.hiddenUntil > game.time) return false;
+  const cell = survivorIceWallMeleeTarget(game, enemy, enemy.def.radius + 16);
+  if (!cell || !survivorHitIceWall(game, cell, enemy.damage, {skillKey: "", targetMode: "enemy"})) return false;
+  enemy.setState("attack");
+  enemy.face(cell.x - enemy.x, cell.y - enemy.y);
+  enemy.attackCd = 1.4;
+  return true;
+}
+
+// One damage entry point for natural decay and resolved unit attacks.
 // Ownership checks prevent an old wall timer from freeing a newer wall.
 function survivorDamageIceWall(game,index,amount){
   const walk=game.walk,cell=walk?.survivorIceWalls?.get(index);
@@ -1596,23 +1623,44 @@ function survivorDamageIceWall(game,index,amount){
   return true;
 }
 
-// Water Ball requires a verified water-cell provider; dry/unknown terrain never casts.
-// Provider returns "water" for natural water or a consumable object with consume().
-function survivorWaterBallCast(game, weapon, skill, target, rank) {
-  if (!target || target.dead || target.removed || typeof game.survivorWaterCell !== "function") return false;
-  if (game.survivorWaterBallActive) return false;
-  const {x,y}=game.player;
-  const layout=survivorRenewalValue(skill.unitLayout,rank);
-  const step=dt/2;
-  const cells=[];
-  for(let dy=-layout;dy<=layout;dy++)for(let dx=-layout;dx<=layout;dx++){
-    const px=x+dx*step,py=y+dy*step;
-    if(game.walk?.lineClear&&!game.walk.lineClear(x,y,px,py))continue;
-    const source=game.survivorWaterCell(px,py);
-    if(source==="water"||typeof source?.consume==="function")cells.push({source,px,py});
+// Reuse the native renderer's water plane and tile check. Its navigation mask
+// marks reachable cells, and heightAt samples the floor under the player.
+function survivorNaturalWaterCell(game, x, y) {
+  const world = game.world3d;
+  const map = world?.map;
+  const water = map?.models?.water;
+  if (!world?.waterMesh?.visible || !Number.isFinite(water?.level) ||
+      !Number.isFinite(world.hScale) || !game.walk?.walkable(x, y)) return null;
+  const column = Math.floor(x / dt), row = Math.floor(y / dt);
+  if (column < 0 || row < 0 || column >= map.width || row >= map.height) return null;
+  const tile = row * map.width + column;
+  if (!Number.isFinite(map.cells?.[tile * 8])) return null;
+  const offset = tile * 4;
+  const deepest = Math.max(...map.heights.slice(offset, offset + 4));
+  if (!Number.isFinite(deepest) ||
+      (water.shore !== undefined ? deepest <= water.level : deepest < water.level - water.waveHeight - 1)) return null;
+  return world.heightAt(x, y) < -water.level * world.hScale ? "water" : null;
+}
+
+function survivorWaterBallCells(game, skill, rank) {
+  const {x, y} = game.player;
+  const layout = survivorRenewalValue(skill.unitLayout, rank);
+  const step = dt / 2;
+  const cells = [];
+  for (let dy = -layout; dy <= layout; dy++) for (let dx = -layout; dx <= layout; dx++) {
+    const px = x + dx * step, py = y + dy * step;
+    if (game.walk?.lineClear && !game.walk.lineClear(x, y, px, py)) continue;
+    const source = game.survivorWaterCell ? game.survivorWaterCell(px, py) : survivorNaturalWaterCell(game, px, py);
+    if (source === "water" || typeof source?.consume === "function") cells.push(source);
   }
+  return cells;
+}
+
+function survivorWaterBallCast(game, weapon, skill, target, rank) {
+  if (!target || target.dead || target.removed || game.survivorWaterBallActive) return false;
+  const cells = survivorWaterBallCells(game, skill, rank);
   if(!cells.length)return false;
-  const ready=cells.filter(c=>c.source==="water"||c.source.consume()===true);
+  const ready=cells.filter(source => source === "water" || source.consume() === true);
   if(!ready.length)return false;
   const token={};game.survivorWaterBallActive=token;
   const mod=weapon.mod(game);
@@ -1622,7 +1670,7 @@ function survivorWaterBallCast(game, weapon, skill, target, rank) {
     if(game.survivorWaterBallActive!==token)return;
     if(target.dead||target.removed||game.hp===0){game.survivorWaterBallActive=null;return;}
     if(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,target.x,target.y)){
-      game.damageEnemy(target,damage,{...mod.hit,src:weapon.id,element:"water",part:"技能",fromX:game.player.x,fromY:game.player.y});
+      game.damageEnemy(target,damage,{...mod.hit,src:weapon.id,element:"water",part:"技能",survivorAttackKind:"magic",fromX:game.player.x,fromY:game.player.y});
       coffeePlayImpact(game,target,"str_waterhit");
     }
     if(++index>=ready.length||target.dead||target.removed){game.survivorWaterBallActive=null;return;}
@@ -2595,6 +2643,8 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if (id === "ro_wz_waterball" && (game.survivorWaterBallActive ||
+        !survivorWaterBallCells(game, skill, survivorBaseSkillRank(game, weapon)).length)) return null;
     if (id === "abracadabra") return survivorAbracadabraOptions(game, survivorBaseSkillRank(game, weapon)).length
       ? {kind: "self", e: game.player} : null;
     if (skill.kind==="hindsight"&&!survivorHindsightOptions(game,survivorBaseSkillRank(game,weapon)).length)return null;

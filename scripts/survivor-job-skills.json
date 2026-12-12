@@ -6145,7 +6145,7 @@
       "key": "WZ_WATERBALL",
       "name": "水球術",
       "rank": 5,
-      "kind": "review",
+      "kind": "attack",
       "magic": true,
       "target": "Attack",
       "ratio": [
