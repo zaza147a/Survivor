@@ -2850,7 +2850,7 @@
       "key": "MC_DISCOUNT",
       "name": "低價買進",
       "rank": 10,
-      "kind": "review"
+      "kind": "tradeBonus"
     },
     "crazy_uproar": {
       "key": "MC_LOUD",
@@ -2888,7 +2888,7 @@
       "key": "MC_OVERCHARGE",
       "name": "高價賣出",
       "rank": 10,
-      "kind": "review"
+      "kind": "tradeBonus"
     },
     "coldbolt": {
       "key": "MG_COLDBOLT",
