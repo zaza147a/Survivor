@@ -1053,9 +1053,16 @@ function survivorRenewalWeapon(id, skill, create) {
     return total / 1000;
   };
   weapon.castOffset = 0;
-  const oneCast = (game, aim) => attack
-    ? survivorRenewalAttack(game, weapon, skill, aim)
-    : survivorRenewalSupport(game, weapon, skill, aim);
+  // Native instant release(game) does not pass an aim. Resolve it here;
+  // completed casts and echoes must retain their explicitly selected target.
+  const oneCast = (game, aim) => {
+    const resolved = aim ?? weapon.aim(game);
+    if (!resolved) return false;
+    weapon.shot = resolved;
+    return attack
+      ? survivorRenewalAttack(game, weapon, skill, resolved)
+      : survivorRenewalSupport(game, weapon, skill, resolved);
+  };
   weapon.finalCooldown = function (game) {
     const base = Math.max(survivorRenewalValue(skill.cd, survivorBaseSkillRank(game, this)), attack ? 0 : survivorRenewalValue(skill.delay, survivorBaseSkillRank(game, this)), 450) / 1000;
     return Math.max(.25, base / (1 + (game.stats.haste ?? 0) + (this.mod(game).cd ?? 0)));
