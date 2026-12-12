@@ -114,12 +114,13 @@ function survivorAttackCard(id) {
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "doubleAttack", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
 function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
+  if(id==="double_attack")return "短劍普攻有 "+7*rank+"％機率造成二刀連擊，命中判定增加 "+rank+" 個百分點，可暴擊。拳刃副手傷害為主手的 "+(1+2*rank)+"％。";
   if(id==="throw_stone")return "投擲石頭，基礎固定傷害50，3％暈眩4.5秒；未暈眩時再以3％機率造成黑暗20秒。暫不消耗石頭。";
   if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。";
   if (id === "ro_bs_hiltbinding") return "STR +1，原版普攻熟練度傷害 +4；其他技能及持續時間加成待整合。";
@@ -170,8 +171,15 @@ function survivorRenewalStats(game, stats) {
   }
 }
 
+function survivorDoubleAttackProfile(rank,weaponType,roll){
+  const lv=Math.max(0,Math.min(10,Math.floor(rank||0)));
+  if(weaponType==="카타르")return {multiplier:1+(1+2*lv)/100,hits:2,hitBonus:0};
+  if(weaponType==="단검"&&lv>0&&roll<.07*lv)return {multiplier:2,hits:2,hitBonus:lv};
+  return {multiplier:1,hits:1,hitBonus:0};
+}
 function survivorRenewalPassive(stats, rank, skill) {
   const kind = skill.kind;
+  if(kind==="doubleAttack")stats.ext.renewalDoubleAttack=Math.max(0,Math.min(10,rank));
   if (kind === "hiltBinding") { stats.str += 1; stats.ext.renewalHiltBinding = 1; }
   if (kind === "skinTemper") stats.ext.renewalSkinTemper = Math.max(0,Math.min(5,rank));
   if (kind === "weaponResearch") stats.ext.renewalWeaponResearch = Math.max(0,Math.min(10,rank));
