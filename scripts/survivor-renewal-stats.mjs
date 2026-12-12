@@ -317,3 +317,14 @@ export function renewalCardEffects(card){
   }
   return {effects,indexed,flags,skills,unsupported,complete:unsupported.length===0};
 }
+
+// Renewal player attack delay: 20 milliseconds per point below 200 ASPD.
+// Game speed is a simulation-clock multiplier, never a character stat.
+export function renewalAspdInterval(aspd){
+ if(!Number.isFinite(aspd))return null;
+ return (200-Math.max(0,Math.min(193,aspd)))/50;
+}
+export function renewalCapBasicInterval(seconds,rateBonus=0){
+ if(!Number.isFinite(seconds)||seconds<=0||!Number.isFinite(rateBonus)||rateBonus<=-1)return null;
+ return Math.max(renewalAspdInterval(193),seconds/(1+rateBonus));
+}
