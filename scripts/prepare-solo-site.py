@@ -362,10 +362,10 @@ function survivorRefreshRenewalStats(stats){
                           'let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorDamageAfterDefense(this,e,t*i*(s.survivorCritical!==undefined&&we[s.src]?.tags?.includes("ranged")?Math.max(0,1+(n.ext?.renewalLoadout?.damageRates?.rangedDamage??0)/100):1),s),s)));')
     source = replace_once(source,
                           'p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1',
-                          'Math.min(p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1,survivorSuitonAt(this,p)?2/3:1)')
+                          'Math.min(p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1,survivorSuitonAt(this,p)?2/3:1,survivorEsEffectActive(this,p,\"ro_sl_swoo\")?.25:1)')
     source = replace_once(source,
                           'e.slowUntil>this.time?.5:1',
-                          'Math.min(e.slowUntil>this.time?.5:1,survivorSuitonAt(this,e)?2/3:1)')
+                          'Math.min(e.slowUntil>this.time?.5:1,survivorSuitonAt(this,e)?2/3:1,survivorEsEffectActive(this,e,\"ro_sl_swoo\")?.25:1)')
     source = replace_once(source, 'const g=this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))',
                           'const g=(renewalPlayerStatusBlocks(this,"move")||this.stats.ext?.survivorMadnessCancel||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*survivorCastMovementMultiplier(this)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))')
     source = replace_once(source, "let q=C?0:p.def.speed", "let q=C||p.survivorAnkleUntil>this.time?0:p.def.speed")
@@ -513,7 +513,7 @@ function survivorRefreshRenewalStats(stats){
          'survivorRenewalStats(this,t);const s=this.buffValue("agiDex");t.agi*=1+s'),
         ('if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
          'if(!s){e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);'
-         'e*=survivorSkinTemperMultiplier(this.stats,element,survivorNormal)*survivorFaithResistance(this.stats,element);if(t?.survivorProvoke?.until>this.time)e*=1+t.survivorProvoke.attack;}'),
+         'e*=survivorSkinTemperMultiplier(this.stats,element,survivorNormal)*survivorFaithResistance(this.stats,element);if(t?.survivorProvoke?.until>this.time)e*=1+t.survivorProvoke.attack;if(survivorEsEffectActive(this,t,"ro_sl_ske"))e*=4;}'),
         ('damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;',
          'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;if(!s.final)t*=survivorRaidMultiplier(this,e)*survivorMonkSpiritDamage(this,s.src)*survivorAlchemistSpiritDamage(this,s.src)*survivorExpandedSpiritDamage(this,s.src);const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical,survivorChainAction:survivorAccuracy.chain,element:survivorEndowedWeaponElement(this,s.element)};t*=survivorWeaponDamageRatio(this,e,survivorAccuracy.critical,s.src);if(this.classDef.id==="gunslinger")t+=survivorGunslingerAttackBonus(this,e);t*=survivorAccuracy.profile.multiplier;t*=survivorPoisonReactBoost(this,e,ge);t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}t*=survivorFieldDamageMultiplier(this.stats,s.element,s.final);survivorMagnumHit(this,e,t,s);'),
         # Filter an automatic redraw before sampling, so an exhausted build never loops.
