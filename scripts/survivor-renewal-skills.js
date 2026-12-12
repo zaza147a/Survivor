@@ -150,6 +150,8 @@ function survivorRenewalDescription(id, rank = 1) {
     ro_sl_blacksmith:"攜帶後整場有效，解鎖所有速度激發。",
     ro_sl_barddancer:"攜帶後整場有效，樂器攻擊及纏箭投擲傷害增加20％（倖存者適配）。",
     ro_sl_alchemist:"攜帶後整場有效，火煙瓶投擲傷害增加20％（倖存者適配）。",
+    ro_sl_star:"攜帶後整場有效，武器或徒手普通攻擊傷害增加20％（倖存者適配）。",
+    ro_sl_soullinker:"攜帶後整場有效，魔法普通攻擊及悟靈士艾斯系攻擊傷害增加30％（倖存者適配）。",
     ro_sl_rogue:"攜帶後整場有效，背刺及潛擊傷害增加20％（倖存者適配）。",
     ro_sl_monk:"攜帶後整場有效，連環全身掌與猛龍誇強傷害增加20％（倖存者適配）。",
     ro_sl_wizard:"攜帶後整場有效，魔法可變詠唱時間減少20％（倖存者適配）。固定詠唱不變。",
@@ -1438,7 +1440,13 @@ function survivorBeastBaneBonus(monster, rank, game) {
   const level=Math.min(10, Math.max(0, Math.floor(Number(rank) || 0)));
   return 4*level+(level&&game&&survivorSpiritActive(game,"ro_sl_hunter")?Math.max(0,game.stats.str??0):0);
 }
-const survivorSpiritAdaptation=Object.freeze({monkComboDamage:1.2,wizardVariableCast:.8,rogueAttackDamage:1.2,bardDancerAttackDamage:1.2,alchemistFireDamage:1.2});
+const survivorSpiritAdaptation=Object.freeze({monkComboDamage:1.2,wizardVariableCast:.8,rogueAttackDamage:1.2,bardDancerAttackDamage:1.2,alchemistFireDamage:1.2,starBasicDamage:1.2,soulMagicDamage:1.3});
+function survivorExpandedSpiritDamage(game,id){
+  if(!id)return 1;
+  if(survivorSpiritActive(game,"ro_sl_star")&&id===game.basicAttack&&id===game.weaponBasic)return survivorSpiritAdaptation.starBasicDamage;
+  if(survivorSpiritActive(game,"ro_sl_soullinker")&&((id===game.basicAttack&&id!==game.weaponBasic)||["estin","estun","esma"].includes(id)))return survivorSpiritAdaptation.soulMagicDamage;
+  return 1;
+}
 function survivorAlchemistSpiritDamage(game,id){
   return id==="demonstration"&&survivorSpiritActive(game,"ro_sl_alchemist")?survivorSpiritAdaptation.alchemistFireDamage:1;
 }
