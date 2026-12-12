@@ -1070,7 +1070,7 @@ function survivorRenewalWeapon(id, skill, create) {
   weapon.reach = game => {
     const range = survivorRenewalValue(skill.range, survivorBaseSkillRank(game, weapon));
     if(id==="ro_bs_hammerfall")return range*32;
-    return Math.max(70, range > 0 ? range * 32 : (game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
+    return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
     if (id === "ro_wz_estimation") return null;
