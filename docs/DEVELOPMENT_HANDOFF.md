@@ -237,3 +237,5 @@
 - 807a26d / 956c760 / 5b6cb49：共用攻擊channel檢查其他攻擊武器casting，限制同時僅一個攻擊詠唱，普攻/其他攻擊需等待，非攻擊輔助仍獨立。把上一輪遺失的native非AGI haste、普攻mod.cd及原冷卻倍率透過renewalReplaceBasicCooldown遷回共用間隔，原版AGI不重複，速度激發僅共用後延遲；未改既有各技能獨立CD。特殊infuse/native adrenaline仍需核對，特殊覆寫release、存檔、1～3倍速實戰未確認。前版CI 48934548957 success，本輪新增排程測試，CI與瀏覽器待確認。未改其他分支或職業平衡。
 
 - 0992c7a：核對native shared bundle中release/step/startCooldown各有一個基礎方法；fireBoosted/fireMirror/fireEcho直接呼叫fire，依既有特殊追擊政策暫不額外消耗攻擊施放gate。新增混合攻擊排程600 frame、1/2/3倍速模擬回歸測試，檢查0.14秒下限、總次數界限、技能優先及普攻回退；此為helper模擬而非實際瀏覽器戰鬥。仍需審核覆寫update、特殊觸發、存檔恢復和實際tick精度。本輪未改戰鬥程式或其他分支，CI待確認。
+
+- 91b7a96 / ab17175 / e9cd594：固定rAthena status.cpp及pc.cpp核對bAspd、bAspdRate，新增卡片解析與累加，原版base ASPD + trunc(max(195-base,2)*rate/100) + flat，最終193上限；接入renewalDerived.equipmentAspd及共用後延遲。現有513筆drop catalog沒有任何Script含bAspd，裝備Script未匯入，故本輪尚無現有掉落卡片/裝備實際新增攻速，需補齊合法原版資料及裝備script解析；不宣稱裝備效果已完整實裝。新增合成卡片回歸測試，前版倍速CI與本輪CI待確認，未改其他分支或職業平衡。
