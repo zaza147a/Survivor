@@ -379,7 +379,7 @@ function survivorSpearTargets(game, target) {
 // Candidate skill-specific STR assets already present in the Survivor manifest.
 // Generic element impacts remain only as fallback for unmapped attacks.
 const survivorRenewalImpactFx = Object.freeze({
-  holy_light: "str_holyhit", ro_gs_dust: "str_dust", rapid_shower: "fx_rapidshower",
+  envenom: "fx_poisonhit", holy_light: "str_holyhit", ro_gs_dust: "str_dust", rapid_shower: "fx_rapidshower",
   spread_attack: "fx_spread", tracking: "str_tracking", triple_action: "fx_tripleaction",
   cart_revolution: "str_cartrevolution", mammonite: "str_maemor",
   ro_mg_fireball: "str_firehit", frost_diver: "str_freeze", lightning: "str_lightning", jupitel_thunder: "str_lightning",
@@ -901,6 +901,26 @@ function survivorEstimationCast(game, weapon, skill, target) {
   return typeof survivorShowMonsterInfo==="function"&&survivorShowMonsterInfo(game,info);
 }
 
+// Renewal monster poison: one tick per second, independent of native stacking DOT.
+function survivorEnvenomPoison(game,enemy,rank,random=Math.random){
+  if(enemy.dead||enemy.removed||enemy.def?.boss||!Number.isFinite(enemy.maxHp)||enemy.maxHp<=0)return false;
+  if(random()>=(4*rank+10)/100)return false;
+  if(enemy.survivorPoisonEnd>game.time)return false;
+  const end=game.time+18;
+  enemy.survivorPoisonEnd=end;
+  const tick=()=>{
+    if(enemy.dead||enemy.removed||enemy.survivorPoisonEnd!==end)return;
+    const damage=2+Math.floor(enemy.maxHp/200);
+    if(enemy.hp>Math.max(enemy.maxHp/4,damage)){
+      game.logDamage?.("envenom","中毒",damage,enemy.hp);
+      enemy.hp-=damage;
+      if(game.fxRoom?.())game.addNumber?.(damage,enemy.x,enemy.y,40,14264063,1.2);
+    }
+    if(game.time+1<=end+1e-9)game.schedule(1,tick);
+  };
+  game.schedule(1,tick);
+  return true;
+}
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -973,7 +993,10 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
         hit.fromX = game.player.x;
         hit.fromY = game.player.y;
       }
-      game.damageEnemy(enemy, Math.round(base * multiplier * (1 + mod.dmg)), {...mod.hit, ...hit});
+      const extra=skill.behavior==="envenom"?15*rank:0;
+      if(skill.behavior==="envenom")hit.survivorAttackKind="weapon";
+      game.damageEnemy(enemy, Math.round((base * multiplier+extra) * (1 + mod.dmg)), {...mod.hit, ...hit});
+      if(skill.behavior==="envenom")survivorEnvenomPoison(game,enemy,rank);
       coffeePlayImpact(game, enemy, survivorRenewalImpactFx[weapon.id] ?? survivorSkillFx[attackElement] ?? "str_dkhit");
     }
   };
