@@ -123,6 +123,20 @@ function survivorAttackCard(id) {
   const skill = survivorRenewal[id];
   return !!skill && (skill.kind === "attack" || (skill.kind === "native" && survivorNativeAttackIds.has(id)));
 }
+function survivorRestoredLevelChoices(game, hand) {
+  const cards = Array.isArray(hand?.level) ? hand.level : [];
+  if (!cards.length) return game.rollChoices();
+
+  const fresh = new Set(game.freshChoices().map(card => card.id));
+  const valid = cards.filter(card => {
+    if (!card || !survivorAttackCard(card.id) || game.banished.has(card.id) || survivorBanned(game, card.id)) return false;
+    if (card.isNew) return card.rank === 1 && fresh.has(card.id);
+    const weapon = game.weapons.find(weapon => weapon.id === card.id);
+    return !!weapon && !!card.upgrade && card.rank === weapon.rank + 1 && !coffeeBlocksUpgrade(game, card.id);
+  });
+  return valid.length ? valid : game.rollChoices();
+}
+
 function survivorRenewalIsPassive(kind) {
   return ["gank","blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
     "musicLesson", "danceLesson", "starDevil", "starFriend", "starKnowledge", "starHate", "starAnger", "starBless", "starFeel", "peacefulBreak", "spiritRecovery", "tunnelDrive", "potionResearch", "kihop", "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "tripleAttack", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);

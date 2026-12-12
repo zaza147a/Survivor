@@ -515,9 +515,8 @@ function survivorRefreshRenewalStats(stats){
          '(Number.isFinite(k.left)?1-k.left/Math.max(.01,k.total):0).toFixed(3)'),
         ('M.querySelector(".bt").textContent=E?"":String(Math.ceil(k.left))',
          'M.querySelector(".bt").textContent=Number.isFinite(k.left)?(E?"":String(Math.ceil(k.left))):"",M.title=Number.isFinite(k.left)?"":"整場有效"'),
-        ('const n=e.hand;n&&"chest"in n&&n.chest.length?',
-         'const restoredHand=e.hand,n=restoredHand?.level?{level:restoredHand.level.filter(card=>survivorAttackCard(card.id))}:restoredHand;'
-         'n&&"chest"in n&&n.chest.length?'),
+        ('this.events.onLevelUp(n&&"level"in n&&n.level.length?n.level:this.rollChoices())',
+         'this.events.onLevelUp(survivorRestoredLevelChoices(this,n))'),
         ('get skillDeityOpen(){return!this.endless&&this.level>=Hu.level&&!this.runItems.skillDeity()}',
          'get skillDeityOpen(){return false}'),
         ('(i!=="deity"||Rs[r.item]||this.endless)&&this.runItems.slots.set',
