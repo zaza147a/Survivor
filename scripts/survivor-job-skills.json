@@ -5536,8 +5536,20 @@
       "key": "TK_COUNTER",
       "name": "還擊踢",
       "rank": 7,
-      "kind": "review",
-      "target": "Self"
+      "kind": "attack",
+      "target": "Attack",
+      "range": 2,
+      "element": "Weapon",
+      "hits": -3,
+      "ratio": [
+        220,
+        250,
+        280,
+        310,
+        340,
+        370,
+        400
+      ]
     },
     "ro_tk_dodge": {
       "key": "TK_DODGE",
@@ -5550,8 +5562,20 @@
       "key": "TK_DOWNKICK",
       "name": "砸踢",
       "rank": 7,
-      "kind": "review",
-      "target": "Self"
+      "kind": "attack",
+      "target": "Attack",
+      "range": 2,
+      "element": "Weapon",
+      "hits": -3,
+      "ratio": [
+        180,
+        200,
+        220,
+        240,
+        260,
+        280,
+        300
+      ]
     },
     "ro_tk_highjump": {
       "key": "TK_HIGHJUMP",
@@ -5590,28 +5614,28 @@
       "key": "TK_READYCOUNTER",
       "name": "還擊準備",
       "rank": 1,
-      "kind": "review",
+      "kind": "kickStance",
       "target": "Self"
     },
     "ro_tk_readydown": {
       "key": "TK_READYDOWN",
       "name": "砸踢準備",
       "rank": 1,
-      "kind": "review",
+      "kind": "kickStance",
       "target": "Self"
     },
     "ro_tk_readystorm": {
       "key": "TK_READYSTORM",
       "name": "迴旋準備",
       "rank": 1,
-      "kind": "review",
+      "kind": "kickStance",
       "target": "Self"
     },
     "ro_tk_readyturn": {
       "key": "TK_READYTURN",
       "name": "踢準備",
       "rank": 1,
-      "kind": "review",
+      "kind": "kickStance",
       "target": "Self"
     },
     "sprint": {
@@ -5670,15 +5694,39 @@
       "key": "TK_STORMKICK",
       "name": "迴旋踢",
       "rank": 7,
-      "kind": "review",
-      "target": "Self"
+      "kind": "attack",
+      "target": "Attack",
+      "range": 2,
+      "element": "Weapon",
+      "hits": -3,
+      "ratio": [
+        180,
+        200,
+        220,
+        240,
+        260,
+        280,
+        300
+      ]
     },
     "roundhouse": {
       "key": "TK_TURNKICK",
       "name": "轉身踢",
       "rank": 7,
-      "kind": "review",
-      "target": "Self"
+      "kind": "attack",
+      "target": "Attack",
+      "range": 2,
+      "element": "Weapon",
+      "hits": -3,
+      "ratio": [
+        220,
+        250,
+        280,
+        310,
+        340,
+        370,
+        400
+      ]
     },
     "earth_spike": {
       "key": "WZ_EARTHSPIKE",
