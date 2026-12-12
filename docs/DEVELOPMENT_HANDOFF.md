@@ -229,3 +229,5 @@
 - 337faa7 / af5ebba / 292575b / 16a55b8：找到固定rAthena db/re/job_aspd.yml，抽取目前24職業BaseASPD表，保留來源及授權標記；依status_base_amotion_pc建立AGI/DEX近遠程公式、盾牌與副手懲罰、skillAgiRate輸入及缺資料null。生成單人loadout以promotion/job和原版武器SubType計算baseAspd/baseAttackInterval供後續使用；暫未替換正式普攻冷卻，尚需原版後段攻速修正與局內強化整合、共用技能排程及UI。測試預期值已算術確認，新CI及瀏覽器未確認。前版CI 48932996832 success。未改其他分支或職業平衡。
 
 - 0b882a3 / cc62394 / fb9a747：原版已映射普通武器普攻正式採用baseAttackInterval，透過nativeSeconds/nativeBase保留既有冷卻強化及無盡倍率，扣除native AGI haste（aU=(1/.6-1)/99）避免與Renewal AGI重算；速度激發暫保留除1.3；最低0.14秒。native adrenaline、特殊infuse、未知映射仍用native cooldown加上限。新增回歸測試。仍是過渡整合，原版後段ASPD加成、盾牌及裝備實戰驗收、共用技能排程及UI未完成；前版CI 48933334945 success，本輪CI與瀏覽器未確認。未改其他分支或職業平衡。
+
+- 56d13d1 / 0922497 / 0e8987e / e48c918：依使用者最新明確要求，速度激發縮短所有攻擊共用後延遲，不縮技能獨立CD或詠唱。新增game時間共用gate，單人生成client在武器release成功後記錄下一次攻擊時間；普通攻擊與survivorAttackCard均受限制，完成詠唱需等待gate，失敗fire不消耗；echo/多段傷害不額外消耗。攻擊技能cd與delay拆分，後延遲取ASPD間隔及技能原版delay（兩者暫以速度激發除1.3）的較大值且最低0.14秒；基礎普攻固定0.14個別timer，共用gate主導。保留非攻擊輔助原有CD。注意本輪暫未將局內非AGI冷卻強化完整遷移至共用ASPD間隔，已映射用原版baseAttackInterval、未映射回退舊普攻cooldown；需後續修正及驗證公平排程、所有特殊技能覆寫release路徑、存檔恢復、原版速度激發公式。前版CI 48933859952 success，本輪CI與瀏覽器未確認。未改其他分支或職業平衡。
