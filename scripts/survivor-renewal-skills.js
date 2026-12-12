@@ -3558,21 +3558,21 @@ function survivorApplyRenewalDefinitions(registry) {
   }
 }
 
- // Read the existing out-of-run talent allocations as skill levels, not random card power.
-function survivorConfiguredPassives(character, weaponType, shield) {
-  const ranks = {};
-  const jobs = ao(character.job);
-  for (const [nodeId, points] of Object.entries(character.talents ?? {})) {
-    const node = It[nodeId];
-    if (!node || !jobs.includes(node.job) || !(points > 0)) continue;
-    const id = node.learn ?? node.start?.skill;
-    if (!id || !survivorRenewalAllowed(id) || we[id]?.kind !== "passive") continue;
-    if (we[id].weapons && !we[id].weapons.includes(weaponType ?? "")) continue;
-    if (we[id].needsShield && !shield) continue;
-    const rank = Math.min(survivorRenewal[id].rank, Math.floor(node.start?.level ?? points));
-    ranks[id] = Math.max(ranks[id] ?? 0, rank);
+ // Learned Renewal ranks, including inherited first-job skills, are independent of run upgrades.
+function survivorLearnedRanks(character,weaponType,shield,accept){
+  const ranks={};
+  if(!survivorSkillTree.jobs[character.job])return ranks;
+  const learned=inheritedSkills(character);
+  for(const [id,points] of Object.entries(learned)){
+    if(!Number.isInteger(points)||points<=0||!survivorRenewalAllowed(id)||!accept(id)||!we[id])continue;
+    if(we[id].weapons&&!we[id].weapons.includes(weaponType??""))continue;
+    if(we[id].needsShield&&!shield)continue;
+    ranks[id]=Math.min(survivorRenewal[id].rank,points);
   }
   return ranks;
+}
+function survivorConfiguredPassives(character, weaponType, shield) {
+  return survivorLearnedRanks(character,weaponType,shield,id=>we[id]?.kind==="passive");
 }
 function survivorEquipPassive(game, id, level) {
   const def = we[id];
@@ -3607,16 +3607,9 @@ function survivorEquipmentGrantedRanks(character,weaponType,shield,accept){
   return ranks;
 }
 function survivorConfiguredAttackRanks(character, weaponType, shield) {
-  const ranks = survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAttackCard);
-  for (const [nodeId, points] of Object.entries(character.talents ?? {})) {
-    const node = It[nodeId];
-    if (!node || !ao(character.job).includes(node.job) || !(points > 0)) continue;
-    const id = node.learn ?? node.start?.skill;
-    if (!survivorAttackCard(id)) continue;
-    if (we[id]?.weapons && !we[id].weapons.includes(weaponType ?? "")) continue;
-    if (we[id]?.needsShield && !shield) continue;
-    ranks[id] = Math.max(ranks[id] ?? 0, Math.min(survivorRenewal[id].rank, Math.floor(node.start?.level ?? points)));
-  }
+  const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAttackCard);
+  for(const [id,rank] of Object.entries(survivorLearnedRanks(character,weaponType,shield,survivorAttackCard)))
+    ranks[id]=Math.max(ranks[id]??0,rank);
   return ranks;
 }
 // Only audited, automatic active support skills are independent of attack slots.
@@ -3627,16 +3620,8 @@ function survivorAutomaticSupport(id) {
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
-  for(const [nodeId,points] of Object.entries(character.talents??{})){
-    const node=It[nodeId];
-    if(!node||!ao(character.job).includes(node.job)||!(points>0))continue;
-    const id=node.learn??node.start?.skill;
-    if(!survivorAutomaticSupport(id))continue;
-    if(we[id].weapons&&!we[id].weapons.includes(weaponType??""))continue;
-    if(we[id].needsShield&&!shield)continue;
-    const rank=Math.min(survivorRenewal[id].rank,Math.floor(node.start?.level??points));
-    if(rank>0)ranks[id]=Math.max(ranks[id]??0,rank);
-  }
+  for(const [id,rank] of Object.entries(survivorLearnedRanks(character,weaponType,shield,survivorAutomaticSupport)))
+    ranks[id]=Math.max(ranks[id]??0,rank);
   return ranks;
 }
 function survivorSupportPreferenceKey(character){
@@ -3695,10 +3680,7 @@ function survivorBaseSkillRank(game, weapon) {
 }
 
 function survivorEstimationLearned(character){
-  return Object.entries(character?.talents??{}).some(([id,points])=>{
-    const node=It[id];
-    return points>0&&node&&ao(character.job).includes(node.job)&&(node.learn==="ro_wz_estimation"||node.start?.skill==="ro_wz_estimation");
-  });
+  return !!survivorSkillTree.jobs[character?.job]&&(inheritedSkills(character).ro_wz_estimation??0)>0;
 }
 function survivorManualEstimation(game){
   if(!game||game.state!=="playing"||!game.loadout?.survivorEstimation)return false;
