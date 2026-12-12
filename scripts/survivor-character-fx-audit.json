@@ -1834,9 +1834,11 @@
     "ro_nj_kaensin": {
       "key": "NJ_KAENSIN",
       "name": "火炎陣",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "attack",
+      "assets": {
+        "field": ["str_firewall1", "str_firewall2"]
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_nj_kamaitachi": {

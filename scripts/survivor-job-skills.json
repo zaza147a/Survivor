@@ -4090,9 +4090,16 @@
       "key": "NJ_KAENSIN",
       "name": "火炎陣",
       "rank": 10,
-      "kind": "review",
+      "kind": "attack",
       "magic": true,
-      "target": "Self"
+      "target": "Self",
+      "element": "Fire",
+      "ratio": 50,
+      "cast": [4800, 4400, 4000, 3600, 3200, 2800, 2400, 2000, 1600, 1200],
+      "fixed": [1200, 1100, 1000, 900, 800, 700, 600, 500, 400, 300],
+      "delay": 1000,
+      "duration": 20000,
+      "interval": 100
     },
     "ro_nj_kamaitachi": {
       "key": "NJ_KAMAITACHI",

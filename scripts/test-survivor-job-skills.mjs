@@ -1601,3 +1601,28 @@ test("Ninja ground, self and line spells apply one damage event per eligible tar
   assert.deepEqual(line.map(hit => hit.enemy), [center, ahead]);
   assert.ok(line.every(hit => hit.damage === 600));
 });
+
+test("Crimson Fire Formation excludes the center and spends charges independently per cell", () => {
+  const id = "ro_nj_kaensin", hits = [], schedules = [];
+  const center = {x: 0, y: 0, def: {}}, left = {x: -32, y: 0, def: {}}, right = {x: 32, y: 0, def: {}};
+  const game = {
+    time: 0, player: {x: 0, y: 0}, stats: {matk: 100}, enemiesInRadius: () => [center, left, right, right],
+    damageEnemy: (enemy, damage) => hits.push({enemy, damage}),
+    schedule: (delay, run) => schedules.push({delay, run}),
+  };
+  const weapon = {id, rank: 10, mod: () => ({dmg: 0})};
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {}), true);
+  assert.equal(game.survivorNinjaField.cells.length, 24);
+  for (let step = 1; step <= 10; step++) {
+    const {delay, run} = schedules.shift();
+    game.time += delay;
+    run();
+  }
+  assert.equal(hits.filter(entry => entry.enemy === left).length, 9);
+  assert.equal(hits.filter(entry => entry.enemy === right).length, 9);
+  assert.equal(hits.filter(entry => entry.enemy === center).length, 0);
+  assert.ok(hits.every(entry => entry.damage === 50));
+  game.time = 20;
+  schedules.shift().run();
+  assert.equal(schedules.length, 0);
+});
