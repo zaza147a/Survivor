@@ -414,8 +414,6 @@
       "kaizel",
       "kaahi",
       "kaupe",
-      "ro_sl_kaite",
-      "ro_sl_kaina",
       "estin",
       "estun",
       "esma",
@@ -1193,14 +1191,6 @@
     "ro_sl_soullinker": {
       "name": "悟靈士的靈魂",
       "rank": 5
-    },
-    "ro_sl_kaite": {
-      "name": "凱易特",
-      "rank": 7
-    },
-    "ro_sl_kaina": {
-      "name": "凱易娜",
-      "rank": 7
     },
     "ro_sl_swoo": {
       "name": "艾斯誣",
@@ -5085,21 +5075,6 @@
       "range": 9,
       "duration": 350000
     },
-    "ro_sl_kaina": {
-      "key": "SL_KAINA",
-      "name": "凱易娜",
-      "rank": 7,
-      "kind": "review",
-      "magic": true
-    },
-    "ro_sl_kaite": {
-      "key": "SL_KAITE",
-      "name": "凱易特",
-      "rank": 7,
-      "kind": "review",
-      "magic": true,
-      "target": "Support"
-    },
     "kaizel": {
       "key": "SL_KAIZEL",
       "name": "凱易哲",
@@ -6322,6 +6297,8 @@
     "sp_recovery",
     "ro_ht_shockwave",
     "ro_sl_high",
-    "ro_sl_supernovice"
+    "ro_sl_supernovice",
+    "ro_sl_kaina",
+    "ro_sl_kaite"
   ]
 }
