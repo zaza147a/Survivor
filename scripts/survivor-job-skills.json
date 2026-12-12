@@ -2753,7 +2753,7 @@
       "key": "HT_BLITZBEAT",
       "name": "閃電衝擊",
       "rank": 5,
-      "kind": "native",
+      "kind": "attack",
       "target": "Attack",
       "hits": [
         1,
@@ -2801,7 +2801,7 @@
       "key": "HT_FALCON",
       "name": "馴鷹術",
       "rank": 1,
-      "kind": "review"
+      "kind": "falconry"
     },
     "ro_ht_flasher": {
       "key": "HT_FLASHER",

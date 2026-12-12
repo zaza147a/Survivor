@@ -22,7 +22,7 @@ def prepare_client(client):
     bundle = client / "build" / "main-B5fPZH1M.js"
     source = bundle.read_text(encoding="utf-8")
     source = (
-        'import {survivorNativeBoltFx,survivorNativeFrostFx} from "./soul_linker-JI7_ZzFw.js";\n'
+        'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx} from "./soul_linker-JI7_ZzFw.js";\n'
         'import {bindSoloControls,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloMovement,soloPriority,soloRules} from "./survivor-solo-card-controls.mjs";\n'
         'import {renewalMonsterRecord,renewalEffectiveMonsterStats,renewalAttributeRate} from "./survivor-renewal-stats.mjs";\n'
         "const survivorMonsterCatalog = "
@@ -373,7 +373,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, "e.hp-=y;const p=s.combo", "e.hp-=y;if(y>0){e.survivorSleepUntil=0;survivorClearStone(this,e);}const p=s.combo")
     # Separate equipment status rolls from the native skill status rolls.
     source = replace_once(source, 'if(this.applyStatus(e,s),n.stunChance',
-                          'if(this.applyStatus(e,s),y>0&&e.hp>0&&!e.def.boss&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(n.ext?.renewalLoadout?.statusRates?.attack,ge)),(y>0&&e.hp>0&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorEquipmentAutocast(this,e,s,y),survivorHindsightProc(this,e,s,y,ge),n.stunChance')
+                          'if(this.applyStatus(e,s),y>0&&e.hp>0&&!e.def.boss&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(n.ext?.renewalLoadout?.statusRates?.attack,ge)),(y>0&&e.hp>0&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorEquipmentAutocast(this,e,s,y),survivorHindsightProc(this,e,s,y,ge),survivorBlitzBeatProc(this,e,s,y,ge),n.stunChance')
     # Only the native ordinary arrow sprite from a ranged monster is classified.
     source = replace_once(source, 'this.hurtPlayer(b,e),!0):p>o',
                           'this.hurtPlayer(b,e,false,undefined,false,u&&!!e.def.ranged?.arrow),!0):p>o')
@@ -603,9 +603,8 @@ function survivorRefreshRenewalStats(stats){
     # If no replacement exists at completion, finish without hitting a dead target.
     source = replace_once(source, 'if(!n)return this.endCast(a,!1);o.st.aim=n}o.left<=0&&this.endCast(a,!0)',
                           'if(n)o.st.aim=n;else if(o.left<=0)return this.endCast(a,!1)}o.left<=0&&(!a.survivorCanAttack||a.survivorCanAttack(this))&&this.endCast(a,!0)')
-    # All native Blitz Beat variants resolve their hit through yy.
-    source = replace_once(source, 'function yy(t,e,a,o,s,n,r){if(!a.dead){',
-                          'function yy(t,e,a,o,s,n,r){if(!a.dead){o+=t.stats.ext?.renewalSteelCrowDamage??0;')
+    # Renewal's bow-hit proc replaces the legacy talent's independent proc.
+    source = replace_once(source, 'if(ie(t,"autoBlitz")&&o.src&&fc(o.src)&&!o.part&&Ha()<A5){const s=M5(t,"blitz_beat");s&&t.schedule(.12,()=>yy(t,s,e,Do(t,s,15),E5(t,s),!1,"Halcón libre"))}', '')
     # Browser-only shared gear generation; retain native stat bonus factories.
     source = 'import {renewalRollAffixes,renewalAffixStats} from "./survivor-renewal-stats.mjs";\n' + source
     source = replace_once(source, 'function WJ(t,e=1,a=0,o){const preset=coffeeGear[a]?.affixes?.[t];if(preset?.pool)return coffeeAffixes(preset);return coffeeSystemDraw(coffeeAffixCount(a,t),t,e,a,o)}',
@@ -624,7 +623,7 @@ function survivorRefreshRenewalStats(stats){
   return out;
 }
 """ + source[end:]
-    source += "\nexport function survivorNativeBoltFx(kind,x,y){return Hu(x,y,kind===\'fire\'?kT():[Xa(\'tex_icearrow\')],450,.55)}\nexport function survivorNativeFrostFx(game,x,y){return new L7(game,game.player.x,game.player.y,x,y,550)}\n"
+    source += "\nexport function survivorNativeBoltFx(kind,x,y){return Hu(x,y,kind===\'fire\'?kT():[Xa(\'tex_icearrow\')],450,.55)}\nexport function survivorNativeFrostFx(game,x,y){return new L7(game,game.player.x,game.player.y,x,y,550)}\nexport function survivorNativeBlitzFx(game,target){game.addFx(es(target.x,target.y-20,Xa(\"tex_pok2\"),6,16773840,500,64,.3));he.play(\"hit_arrow\",.35)}\n"
     removed_skills = json.dumps(json.loads((ROOT / "scripts" / "survivor-job-skills.json").read_text(encoding="utf-8"))["removed"])
     source += """
 export const survivorRemovedSkills = new Set(""" + removed_skills + """);

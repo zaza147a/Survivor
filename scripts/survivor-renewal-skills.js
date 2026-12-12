@@ -116,14 +116,14 @@ function survivorRenewalValue(value, rank, fallback = 0) {
 
 // Only explicitly audited damaging native skills enter the combat card pool.
 const survivorRenewalNativeOverrides = new Set(["storm_gust","meteor_storm","fire_pillar","frost_nova"]);
-const survivorNativeAttackIds = new Set(["demonstration","venom_dust","blitz_beat","chain_combo","combo_finish","asura_strike","finger_offensive","magnus_exorcismus","fire_pillar","frost_nova","meteor_storm","storm_gust"]);
+const survivorNativeAttackIds = new Set(["demonstration","venom_dust","chain_combo","combo_finish","asura_strike","finger_offensive","magnus_exorcismus","fire_pillar","frost_nova","meteor_storm","storm_gust"]);
 function survivorAttackCard(id) {
   const skill = survivorRenewal[id];
   return !!skill && (skill.kind === "attack" || (skill.kind === "native" && survivorNativeAttackIds.has(id)));
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "monkDodge", "ironHand", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
 function survivorCastMovementMultiplier(game) {
@@ -136,6 +136,8 @@ function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
   if (id === "energy_coat") return "固定詠唱5秒，10秒內減少已分類的武器普攻與單體魔法傷害18％。";
+  if (id === "ro_ht_falcon") return "習得後可使用獵鷹技能。";
+  if (id === "blitz_beat") return "命令獵鷹攻擊目標及周圍敵人，造成 " + rank + " 段傷害。每段受 AGI、DEX 與鋼製喙加成。";
   if (id === "ro_ht_steelcrow") return "每次獵鷹突擊命中增加 " + (6 * survivorTenRank(rank)) + " 點基礎傷害。";
   if (id === "ro_wz_icewall") return "在敵人前方築起最多五格冰牆，每格耐久 " + (200 + 200 * rank) + "，每秒衰減50點。自動施放時同時維持一面冰牆。";
   if (id === "ro_wz_waterball") return "向目標連續發射 " + survivorRenewalValue(skill.ballCount, rank) + " 顆水球，每顆造成 " + survivorRenewalValue(skill.ratio, rank) + "％ MATK 水屬性魔法傷害。可在任何地形施放。";
@@ -303,6 +305,7 @@ function survivorRenewalPassive(stats, rank, skill) {
   if (kind === "cavalierMastery") stats.ext.renewalCavalierMastery = rank;
   if (kind === "divineProtection") stats.ext.renewalDivineProtection = rank;
   if (kind === "demonBane") stats.ext.renewalDemonBane = rank;
+  if (kind === "falconry") stats.ext.renewalFalconry = rank > 0;
   if (kind === "steelCrow") stats.ext.renewalSteelCrowDamage = 6 * survivorTenRank(rank);
   if (kind === "beastBane") stats.ext.renewalBeastBane = Math.min(10, Math.max(0, Math.floor(Number(rank) || 0)));
   if (kind === "monkDodge") stats.ext.renewalMonkFlee = Math.floor(3 * survivorTenRank(rank) / 2);
@@ -325,6 +328,7 @@ function survivorRenewalPassive(stats, rank, skill) {
   if (kind === "concentrate") { const factor = 1 + (2 + rank) / 100; stats.agi *= factor; stats.dex *= factor; }
   if (kind === "owl") stats.dex += rank;
   if (kind === "vulture" || kind === "snakeeye") stats.atkRange += 32 * rank;
+  if (kind === "vulture") stats.ext.renewalVultureRank = rank;
   if (kind === "singleaction") stats.haste += .01 * rank;
   if (kind === "hpRecovery") stats.regenStill += (5 * rank + stats.maxHp * .002 * rank) / 10;
   if (kind === "movingRecovery") stats.regenMoving += .5;
@@ -631,6 +635,11 @@ function survivorRenewalTargets(game, weapon, skill) {
     if(fields.length>=skill.activeInstance)return null;
     const half=(skill.unitLayout+.5)*32;
     return game.priorityEnemies(10,reach).find(e=>!e.dead&&!e.removed&&!e.def?.boss&&!e.def?.t3&&!fields.some(f=>Math.abs(e.x-f.x)<=half&&Math.abs(e.y-f.y)<=half)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y)));
+  }
+  if (weapon.id === "blitz_beat") {
+    return game.priorityEnemies(10, reach).find(enemy =>
+      !enemy.dead && !enemy.removed && !(enemy.hiddenUntil > game.time) &&
+      survivorSuitonCanPlace(game, enemy, reach));
   }
   if (["provoke", "decreaseAgi", "relocate"].includes(mode) || (mode === "attack" || survivorRenewalNativeOverrides.has(weapon.id)) && skill.target !== "Self") {
     const enemies = game.priorityEnemies(10, reach).filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time));
@@ -2354,6 +2363,53 @@ function survivorPlaceHunterTrap(game, weapon, skill, point, rank) {
   return true;
 }
 
+function survivorFalconAvailable(game) {
+  const loadout = game.loadout;
+  // Existing builds that learned Blitz Beat already satisfy its Falconry prerequisite.
+  return game.stats.ext?.renewalFalconry || (loadout?.survivorAttackRanks?.blitz_beat ?? 0) > 0 ||
+    loadout?.learned?.includes("blitz_beat");
+}
+
+function survivorBlitzBeatProc(game, enemy, hit, damage, random) {
+  if (damage <= 0 || enemy.hp <= 0 || enemy.dead || enemy.removed || game.player.dead ||
+      hit.src !== game.basicAttack || hit.src !== game.weaponBasic || hit.part ||
+      hit.final || hit.survivorEquipmentProc || hit.survivorFireExtra) return false;
+  const bow = game.stats.ext?.renewalLoadout?.weaponType === "Bow" || game.loadout?.weapon?.wtype === "활";
+  const learned = game.loadout?.survivorAttackRanks?.blitz_beat ??
+    (game.loadout?.learned?.includes("blitz_beat") ? 1 : 0);
+  if (!bow || learned < 1 || !survivorFalconAvailable(game)) return false;
+  const threshold = Math.floor(Math.max(0, game.stats.luk ?? 0) * 10 / 3) + 1;
+  if (Math.floor(random() * 1000) > threshold) return false;
+  const rank = Math.min(5, learned, Math.max(1, Math.ceil((game.charExp?.jobLevel ?? 1) / 10)));
+  const weapon = {id: "blitz_beat", mod: () => ({dmg: 0, hit: {}})};
+  game.schedule(0, () => {
+    if (!game.player.dead && game.state !== "over") survivorBlitzBeat(game, weapon, survivorRenewal.blitz_beat, enemy, rank, true);
+  });
+  return true;
+}
+
+function survivorBlitzBeat(game, weapon, skill, target, rank, automatic = false) {
+  if (!survivorFalconAvailable(game) || !target || target.dead || target.removed ||
+      target.hiddenUntil > game.time || !survivorSuitonCanPlace(game, target, automatic ? Infinity : weapon.reach(game))) return false;
+  const {x, y} = target;
+  const half = (skill.area + .5) * 32;
+  const count = survivorRenewalValue(skill.hits, rank);
+  const {agi, dex, ext} = game.stats;
+  const base = rank * 20 + (ext?.renewalSteelCrowDamage ?? 0) +
+    2 * Math.floor((agi ?? 0) / 2) + 2 * Math.floor((dex ?? 0) / 10);
+  const mod = weapon.mod(game);
+  const damage = Math.round(base * count * (1 + mod.dmg));
+  const targets = new Set([target, ...game.enemiesInRadius(x, y, Math.SQRT2 * half)]);
+  for (const enemy of targets) {
+    if (enemy.dead || enemy.removed || enemy.hiddenUntil > game.time ||
+        Math.abs(enemy.x - x) > half || Math.abs(enemy.y - y) > half) continue;
+    survivorDisplaySplitHit(game, count, () => game.damageEnemy(enemy, damage,
+      {...mod.hit, src: weapon.id, part: automatic ? "自動獵鷹突擊" : "獵鷹突擊", element: "neutral", fromX: x, fromY: y}));
+  }
+  if (game.fxRoom?.()) survivorNativeBlitzFx(game, target);
+  return true;
+}
+
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -2363,6 +2419,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     const {spell, aim: spellAim} = options[Math.floor(ge() * options.length)];
     return spell.fire(game, spellAim);
   }
+  if (weapon.id === "blitz_beat") return survivorBlitzBeat(game, weapon, skill, target, rank);
   const centered = skill.target === "Self";
   if (!target && !centered) return false;
   if (["ninjaIceMeteor", "ninjaLightning", "ninjaWindLine"].includes(skill.behavior)) {
@@ -2615,10 +2672,12 @@ function survivorRenewalWeapon(id, skill, create) {
   };
   weapon.reach = game => {
     const range = survivorRenewalValue(skill.range, survivorBaseSkillRank(game, weapon));
+    if (id === "blitz_beat") return (range + (game.stats.ext?.renewalVultureRank ?? 0)) * 32;
     if(id==="ro_bs_hammerfall" || id==="ro_pr_lexaeterna" || id==="stone_curse")return range*32;
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if (id === "blitz_beat" && !survivorFalconAvailable(game)) return null;
     if (id === "ro_wz_waterball" && game.survivorWaterBallActive) return null;
     if (id === "abracadabra") return survivorAbracadabraOptions(game, survivorBaseSkillRank(game, weapon)).length
       ? {kind: "self", e: game.player} : null;

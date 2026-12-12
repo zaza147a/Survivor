@@ -30,7 +30,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorTryIceWallMelee, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFieldDamageMultiplier, survivorFieldAreaMultiplier, survivorSelectField, survivorRestoreField, survivorHindsightOptions, survivorHindsightRoll, survivorHindsightProc, survivorEnemyElementTarget, survivorApplyEnemyElement, survivorEnemyElementOverride, survivorDispell, survivorSpellbreaker, survivorStoneCurse, survivorClearStone, survivorEnergyCoatMultiplier, survivorEndureHit, survivorMagicRodBlocks, survivorTryElderWillowBolt, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorTryIceWallMelee, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFieldDamageMultiplier, survivorFieldAreaMultiplier, survivorSelectField, survivorRestoreField, survivorHindsightOptions, survivorHindsightRoll, survivorHindsightProc, survivorBlitzBeatProc, survivorEnemyElementTarget, survivorApplyEnemyElement, survivorEnemyElementOverride, survivorDispell, survivorSpellbreaker, survivorStoneCurse, survivorClearStone, survivorEnergyCoatMultiplier, survivorEndureHit, survivorMagicRodBlocks, survivorTryElderWillowBolt, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -2932,4 +2932,58 @@ test("Steel Crow grants flat Blitz Beat damage and occupies no attack slot", () 
     registry[id].passive(stats, 1, rank);
     assert.equal(stats.ext.renewalSteelCrowDamage, bonus);
   }
+});
+
+test("Falconry enables Renewal Blitz Beat with rank-scaled splash and Steel Crow", () => {
+  const weapon = registry.blitz_beat.create();
+  weapon.mod = () => ({dmg: 0, hit: {}});
+  weapon.survivorBaseRank = 5;
+  const target = {x: 144, y: 0, def: {}};
+  const edge = {x: 192, y: 48, def: {}};
+  const outside = {x: 193, y: 48, def: {}};
+  const blocked = {x: 50, y: 0, def: {}};
+  const hits = [];
+  const game = {
+    time: 1, player: {x: 0, y: 0}, stats: {agi: 31, dex: 29, ext: {renewalSteelCrowDamage: 60}},
+    walk: {walkable: () => true, lineClear: (_x, _y, x) => x !== 50},
+    priorityEnemies: () => [blocked, target], enemiesInRadius: () => [target, edge, outside, target],
+    damageEnemy: (enemy, amount) => hits.push({enemy, amount}),
+  };
+  assert.equal(abilities.survivorAttackCard("blitz_beat"), true);
+  assert.equal(registry.ro_ht_falcon.kind, "passive");
+  assert.equal(weapon.aim(game), null);
+  registry.ro_ht_falcon.passive(game.stats, 1, 1);
+  assert.equal(weapon.aim(game).e, target);
+  assert.equal(weapon.castByLevel(5), 1);
+  assert.equal(weapon.fire(game), true);
+  assert.deepEqual(hits, [{enemy: target, amount: 970}, {enemy: edge, amount: 970}]);
+  assert.equal(weapon.reach(game), 160);
+  game.stats.ext.renewalVultureRank = 2;
+  assert.equal(weapon.reach(game), 224);
+  game.stats.ext.renewalFalconry = false;
+  game.loadout = {survivorAttackRanks: {blitz_beat: 5}};
+  assert.equal(weapon.aim(game).e, target);
+});
+
+test("Bow auto-Blitz uses the original LUK roll and Job cap without a new attack action", () => {
+  const queue = [], hits = [];
+  const enemy = {x: 200, y: 0, hp: 200, def: {}};
+  const game = {
+    time: 1, basicAttack: "bow_hit", weaponBasic: "bow_hit",
+    player: {x: 0, y: 0}, charExp: {jobLevel: 21},
+    loadout: {survivorAttackRanks: {blitz_beat: 5}, weapon: {wtype: "활"}},
+    stats: {luk: 30, agi: 30, dex: 20},
+    enemiesInRadius: () => [enemy], schedule: (_, callback) => queue.push(callback),
+    damageEnemy: (_, damage, hit) => hits.push({damage, hit}),
+  };
+  const proc = (hit, roll) => abilities.survivorBlitzBeatProc(game, enemy, hit, 10, () => roll);
+  assert.equal(proc({src: "blitz_beat", part: "自動獵鷹突擊"}, 0), false);
+  assert.equal(proc({src: "bow_hit", part: "額外傷害"}, 0), false);
+  assert.equal(proc({src: "bow_hit"}, .102), false);
+  assert.equal(proc({src: "bow_hit"}, .101), true);
+  assert.equal(queue.length, 1);
+  queue.shift()();
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].damage, 282);
+  assert.equal(hits[0].hit.part, "自動獵鷹突擊");
 });
