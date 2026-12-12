@@ -1181,3 +1181,13 @@ test('original ASPD card modifiers stack before the final 193 cap',()=>{
  assert.equal(renewalEquipmentAspd(175,0,-10),173);
  assert.equal(renewalEquipmentAspd(null),null);
 });
+
+import {renewalEquipmentAspdBonuses} from './survivor-renewal-stats.mjs';
+test('original equipped gear retains ASPD penalties without executing conditional bonuses',()=>{
+ const items=Object.values(read('./survivor-renewal-drop-items.json').items);
+ const get=id=>items.find(row=>row.Id===id);
+ assert.deepEqual(renewalEquipmentAspdBonuses([get(1371)]),{aspdFlat:0,aspdRate:-40});
+ assert.deepEqual(renewalEquipmentAspdBonuses([get(1484)]),{aspdFlat:0,aspdRate:-10});
+ assert.deepEqual(renewalEquipmentAspdBonuses([get(1387)]),{aspdFlat:0,aspdRate:0});
+ assert.equal(renewalEquipmentAspd(175,0,-40),167);
+});
