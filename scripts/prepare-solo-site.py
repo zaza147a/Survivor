@@ -287,7 +287,7 @@ function survivorRefreshRenewalStats(stats){
     source += """
 function survivorTickMvpStatus(game,enemy){
   if(!enemy.def.boss||enemy.dead||enemy.removed||game.player.dead||game.endless||game.coop||!game.survivorApplyStatus)return;
-  if(enemy.survivorStatusCastUntil>game.time||enemy.stopped(game.time))return;
+  if(enemy.survivorStatusCastUntil>game.time||enemy.busyUntil>game.time||enemy.stopped(game.time))return;
   if(game.time<(enemy.survivorStatusCheckAt??0))return;
   enemy.survivorStatusCheckAt=game.time+1;
   const id=survivorMonsterMapping[enemy.def.id],rows=survivorMvpStatusRows[id];
@@ -298,16 +298,18 @@ function survivorTickMvpStatus(game,enemy){
   const effect=mvpWideStatusEffect(row,survivorMvpStatusDefs,Us);
   if(!effect||distance>effect.radius)return;
   enemy.survivorStatusReadyAt=recordMvpCast(row,game.time*1000,enemy.survivorStatusReadyAt);
-  enemy.survivorStatusCastUntil=game.time+row.castMs/1000;
+  enemy.survivorStatusCastUntil=game.time+Math.max(.05,row.castMs/1000);
+  enemy.busyUntil=Math.max(enemy.busyUntil??0,enemy.survivorStatusCastUntil);
+  enemy.setState("attack");
   const x=enemy.x,y=enemy.y;
   game.groundWarning(x,y,effect.radius,Math.max(.05,row.castMs/1000),enemy,()=>{
-    if(enemy.dead||enemy.removed||game.player.dead||game.state==="over")return;
+    if(enemy.dead||enemy.removed||game.player.dead||game.state==="over"||(row.cancelable&&enemy.stopped(game.time)))return;
     if(ye(game.player.x-x,game.player.y-y)<=effect.radius)game.survivorApplyStatus(effect.status,effect.duration);
   });
 }
 """
-    source = replace_once(source, 'p.def.hatch&&!((c=this.coop)',
-                          'survivorTickMvpStatus(this,p);p.def.hatch&&!((c=this.coop)')
+    source = replace_once(source, '(h=this.bossBrains.get(p))==null||h.update(this,e),p.def.t3',
+                          'survivorTickMvpStatus(this,p);if(!(p.survivorStatusCastUntil>this.time))(h=this.bossBrains.get(p))==null||h.update(this,e);p.def.t3')
     # Separate equipment status rolls from the native skill status rolls.
     source = replace_once(source, 'if(this.applyStatus(e,s),n.stunChance',
                           'if(this.applyStatus(e,s),y>0&&e.hp>0&&!e.def.boss&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(n.ext?.renewalLoadout?.statusRates?.attack,ge)),n.stunChance')
