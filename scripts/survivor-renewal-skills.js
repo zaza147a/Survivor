@@ -128,6 +128,8 @@ function survivorRenewalDescription(id, rank = 1) {
   if(id==="double_attack")return "短劍普攻有 "+7*rank+"％機率造成二刀連擊，命中判定增加 "+rank+" 個百分點，可暴擊。拳刃副手傷害為主手的 "+(1+2*rank)+"％。";
   if(id==="throw_stone")return "投擲石頭，基礎固定傷害50，3％暈眩4.5秒；未暈眩時再以3％機率造成黑暗20秒。暫不消耗石頭。";
   if (id === "venom_knife") return "投擲毒刃，造成500％無屬性物理傷害，基礎中毒機率100％，持續18秒。目前不消耗飛刀。";
+  if (id === "ro_al_cure") return "自身可施法時，自動解除黑暗與混亂，不回復HP，也不解除中毒。";
+  if (id === "ro_nj_tatamigaeshi") return "攻擊周圍十字格，造成 " + (200 + 20 * rank) + "％武器傷害並擊退4格，3秒內擋下已辨識的遠距物理普通攻擊。";
   if (id === "ro_tf_detoxify") return "自身中毒時自動解除中毒，不消耗SP。";
   if (id === "back_stab") return "移動到敵人另一側並攻擊，造成 " + (300 + 40 * rank) + "％武器傷害，基礎暈眩率 " + (5 + 2 * rank) + "％，持續4.5秒。";
   if (id === "raid") return "解除隱匿並攻擊周圍5×5格，造成 " + (50 + 150 * rank) + "％武器傷害，附帶暈眩與黑暗。10秒內目標承傷增加30％，Boss 增加15％。";
@@ -255,6 +257,11 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       buff(stats => { stats.str += 4; stats.atk += 30; });
       coffeePlayImpact(game, game.player, "str_loud");
       return true;
+    case "cure": {
+      if (!survivorCureReady(game)) return false;
+      for (const status of ["blind", "confusion"]) delete game.survivorPlayerStatuses[status];
+      return true;
+    }
     case "detoxify": {
       const statuses = game.survivorPlayerStatuses;
       if (!(statuses?.poison > game.time)) return false;
@@ -1175,6 +1182,52 @@ function survivorNinjaAreaAttack(game, weapon, skill, target, rank) {
   return true;
 }
 
+function survivorCureReady(game) {
+  const statuses = game.survivorPlayerStatuses;
+  const active = key => statuses?.[key] > game.time;
+  return !game.player.dead && !["freeze", "stun", "sleep", "stone", "silence"].some(active) &&
+    ["blind", "confusion"].some(active);
+}
+
+function survivorTatamiTargets(game, rank) {
+  const {x, y} = game.player;
+  const reach = rank >= 4 ? 3 : rank >= 2 ? 2 : 1;
+  const walk = game.walk;
+  return [...new Set(game.enemiesInRadius(x, y, (reach + 1) * 32))].filter(enemy => {
+    if (enemy.dead || enemy.removed || enemy.hiddenUntil > game.time) return false;
+    const dx = Math.floor((enemy.x - x + 16) / 32);
+    const dy = Math.floor((enemy.y - y + 16) / 32);
+    if ((dx === 0) === (dy === 0) || Math.abs(dx || dy) > reach) return false;
+    const cellX = x + dx * 32, cellY = y + dy * 32;
+    const b = game.bounds;
+    if (b && (cellX < b.x0 || cellX > b.x1 || cellY < b.y0 || cellY > b.y1)) return false;
+    return (!walk?.walkable || walk.walkable(cellX, cellY)) &&
+      (!walk?.lineClear || (walk.lineClear(x, y, cellX, cellY) && walk.lineClear(x, y, enemy.x, enemy.y)));
+  });
+}
+
+function survivorTatamiGuard(game, fixed, ranged) {
+  return !fixed && ranged && game.survivorTatamiUntil > game.time;
+}
+
+function survivorTatamiAttack(game, weapon, skill, rank) {
+  if (game.player.dead) return false;
+  const targets = survivorTatamiTargets(game, rank);
+  if (!targets.length) return false;
+  const {x, y} = game.player;
+  const {dmg, hit} = weapon.mod(game);
+  const damage = Math.round(Math.max(1, game.stats.atk) * survivorRenewalValue(skill.ratio, rank) / 100 * (1 + dmg));
+  const element = game.stats.ext?.renewalEnchantPoison ? "poison" : weapon.element;
+  game.survivorTatamiUntil = game.time + skill.duration2 / 1000;
+  coffeePlayImpact(game, game.player, "str_guardstance");
+  for (const enemy of targets) {
+    game.damageEnemy(enemy, damage, {...hit, src: weapon.id, part: "技能", element,
+      survivorAttackKind: "weapon", fromX: x, fromY: y, knock: skill.knock * 32});
+    coffeePlayImpact(game, enemy, survivorSkillFx[element] ?? "str_dkhit");
+  }
+  return true;
+}
+
 function survivorThrowZeny(game, weapon, skill, target, rank, roll = Math.random) {
   const minimum = survivorRenewalValue(skill.zeny, rank);
   if (!target || target.dead || target.removed || target.hiddenUntil > game.time ||
@@ -1215,6 +1268,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   if (["ninjaIceMeteor", "ninjaLightning", "ninjaWindLine"].includes(skill.behavior)) {
     return survivorNinjaAreaAttack(game, weapon, skill, target, rank);
   }
+  if (weapon.id === "ro_nj_tatamigaeshi") return survivorTatamiAttack(game, weapon, skill, rank);
   if (weapon.id === "ro_nj_zenynage") return survivorThrowZeny(game, weapon, skill, target, rank);
   if (weapon.id === "ro_nj_kasumikiri") return survivorVanishingSlash(game, weapon, skill, target, rank);
   if (weapon.id === "ro_nj_kaensin") return survivorCrimsonFireFormation(game, weapon, skill, rank);
@@ -1438,6 +1492,9 @@ function survivorRenewalWeapon(id, skill, create) {
   };
   weapon.aim = game => {
     if (id === "ro_wz_estimation") return null;
+    if (id === "ro_al_cure") return survivorCureReady(game) ? {kind: "self", e: game.player} : null;
+    if (id === "ro_nj_tatamigaeshi") return survivorTatamiTargets(game, survivorBaseSkillRank(game, weapon)).length
+      ? {kind: "self", r: 0} : null;
     if (id === "ro_nj_zenynage" && !(game.zeny >= survivorRenewalValue(skill.zeny, survivorBaseSkillRank(game, weapon)))) return null;
     if (id === "ro_nj_kaensin") {
       const field = game.survivorNinjaField;
@@ -1569,7 +1626,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","loud"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

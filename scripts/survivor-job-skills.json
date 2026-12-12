@@ -1572,9 +1572,10 @@
       "key": "AL_CURE",
       "name": "治療術",
       "rank": 1,
-      "kind": "review",
+      "kind": "cure",
       "magic": true,
-      "target": "Support"
+      "target": "Support",
+      "delay": 1000
     },
     "decrease_agi": {
       "key": "AL_DECAGI",
@@ -4319,8 +4320,12 @@
       "key": "NJ_TATAMIGAESHI",
       "name": "榻榻米攻擊",
       "rank": 5,
-      "kind": "review",
-      "target": "Self"
+      "kind": "attack",
+      "target": "Self",
+      "ratio": [220, 240, 260, 280, 300],
+      "knock": 4,
+      "delay": 3000,
+      "duration2": 3000
     },
     "dagger_throwing": {
       "key": "NJ_TOBIDOUGU",

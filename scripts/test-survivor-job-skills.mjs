@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -1681,4 +1681,49 @@ test('Vanishing Slash lands one weapon hit, displays two numbers and enters Hidi
   enemy.dead = true;
   assert.equal(weapon.fire(game), false);
   assert.equal(landed.length, 2);
+});
+
+test('Improvised Defense hits only clear non-center cross cells and guards only ranged attacks', () => {
+  const id = 'ro_nj_tatamigaeshi';
+  const weapon = registry[id].create();
+  weapon.survivorBaseRank = 5;
+  weapon.element = 'neutral';
+  weapon.mod = () => ({dmg: 0});
+  const east = {x: 96, y: 0}, north = {x: 0, y: -32}, blocked = {x: -32, y: 0};
+  const game = {time: 4, player: {x: 0, y: 0}, stats: {atk: 100},
+    walk: {walkable: () => true, lineClear: (_x, _y, x) => x >= 0},
+    enemiesInRadius: () => [east, east, north, blocked, {x: 0, y: 0},
+      {x: 32, y: 32}, {x: 128, y: 0}, {x: 0, y: 32, dead: true}],
+    hits: [], damageEnemy(enemy, damage, hit) { this.hits.push({enemy, damage, hit}); }};
+  assert.equal(weapon.fire(game), true);
+  assert.deepEqual(game.hits.map(h => h.enemy), [east, north]);
+  for (const {damage, hit} of game.hits) {
+    assert.equal(damage, 300);
+    assert.equal(hit.knock, 128);
+    assert.equal(hit.fromX, 0);
+  }
+  assert.equal(game.survivorTatamiUntil, 7);
+  assert.equal(abilities.survivorTatamiGuard(game, false, true), true);
+  assert.equal(abilities.survivorTatamiGuard(game, false, false), false);
+  assert.equal(abilities.survivorTatamiGuard(game, true, true), false);
+  game.time = 7;
+  assert.equal(abilities.survivorTatamiGuard(game, false, true), false);
+  game.enemiesInRadius = () => [east];
+  weapon.survivorBaseRank = 1;
+  assert.equal(weapon.fire(game), false);
+});
+
+test('Cure is optional automatic support and preserves poison and HP', () => {
+  const id = 'ro_al_cure';
+  const weapon = registry[id].create();
+  const game = {time: 3, hp: 12, player: {}, stats: {},
+    survivorPlayerStatuses: {blind: 12, confusion: 20, poison: 40, silence: 5}};
+  assert.equal(abilities.survivorAutomaticSupport(id), true);
+  assert.equal(abilities.survivorAttackCard(id), false);
+  assert.equal(weapon.fire(game), false);
+  game.time = 5;
+  assert.equal(weapon.fire(game), true);
+  assert.deepEqual(game.survivorPlayerStatuses, {poison: 40, silence: 5});
+  assert.equal(game.hp, 12);
+  assert.equal(weapon.fire(game), false);
 });
