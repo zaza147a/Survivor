@@ -5025,7 +5025,7 @@
       "key": "SL_ALCHEMIST",
       "name": "鍊金術師的靈魂",
       "rank": 5,
-      "kind": "review",
+      "kind": "classSpirit",
       "target": "Self",
       "classSpirit": true,
       "spiritJob": "alchemist"
