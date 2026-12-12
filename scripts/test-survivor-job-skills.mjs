@@ -38,7 +38,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 349);
+  assert.equal(Object.keys(renewal).length, 347);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -3146,4 +3146,14 @@ test("Es support effects expire, exclude bosses and enable Esma",()=>{
  const stats={hardDef:100,softDef:50,softMdef:20};abilities.survivorEsDefense(game,enemy,stats);assert.equal(stats.hardDef,50);assert.equal(stats.softDef,25);
  assert.equal(abilities.survivorEsSupport(game,{id:"ro_sl_ska"},{duration:10000},{def:{boss:true}},1),false);
  game.time=11;assert.equal(abilities.survivorEsEffectActive(game,enemy,"ro_sl_ske"),false);
+});
+
+test("Soul Linker excludes SP-only Kaina and reflection Kaite",()=>{
+ const tree=read("./survivor-ro-skill-tree.json");
+ for(const id of ["ro_sl_kaina","ro_sl_kaite"]){
+  assert.ok(survivorSkillCatalog.removed.includes(id));
+  assert.equal(survivorSkillCatalog.renewal[id],undefined);
+  assert.ok(!survivorSkillCatalog.byJob.soul_linker.includes(id));
+  assert.ok(!tree.jobs.soul_linker.skills.some(x=>x.id===id));
+ }
 });
