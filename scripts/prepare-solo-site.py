@@ -134,7 +134,7 @@ function survivorWeaponComponent(game,enemy,critical){
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   const weapon=survivorWeaponRecords.get(context.mainWeapon.itemId);
   if(!monster||!weapon)return null;
-  return renewalEquippedWeaponRoll(weapon,context.mainWeapon,game.stats,monster.Size,{critical},ge);
+  return renewalEquippedWeaponRoll(weapon,context.mainWeapon,game.stats,monster.Size,{critical,maximize:game.stats.ext.renewalMaximize===true,ignoreSize:game.stats.ext.renewalIgnoreSize===true},ge);
 }
 function survivorWeaponDamageRatio(game,enemy,critical,source){
   const context=game.stats.ext?.renewalLoadout;
