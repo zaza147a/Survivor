@@ -287,3 +287,26 @@ test("weapon status procs roll independently with original rates and ignore unsu
  assert.deepEqual(renewalWeaponStatusHit({stun:700},()=>.069),{stun:4.5,stunChance:1});
  assert.deepEqual(renewalWeaponStatusHit({silence:10000},()=>{throw Error("unexpected roll")}),{});
 });
+
+import {renewalApplyPlayerStatus,renewalPlayerStatusActive,renewalPlayerStatusBlocks} from "./survivor-renewal-stats.mjs";
+test("player status timers respect immunity, simulation time and action type",()=>{
+ const game={time:10,player:{dead:false},stats:{ext:{renewalLoadout:{statusRates:{resist:{freeze:10000,stun:10000,silence:2000}}}}}};
+ assert.equal(renewalApplyPlayerStatus(game,"freeze",3,10000,()=>0),false);
+ assert.equal(renewalApplyPlayerStatus(game,"stun",3,10000,()=>0),false);
+ assert.equal(renewalApplyPlayerStatus(game,"silence",5,10000,()=>.8),false);
+ assert.equal(renewalApplyPlayerStatus(game,"silence",5,10000,()=>.79),true);
+ assert.equal(renewalPlayerStatusBlocks(game,"skill"),true);
+ assert.equal(renewalPlayerStatusBlocks(game,"basic"),false);
+ assert.equal(renewalPlayerStatusBlocks(game,"move"),false);
+ assert.equal(renewalApplyPlayerStatus(game,"sleep",3,10000,()=>0),true);
+ game.time=11;
+ renewalApplyPlayerStatus(game,"sleep",1,10000,()=>0);
+ assert.equal(renewalPlayerStatusBlocks(game,"move"),true);
+ game.time=13;
+ assert.equal(renewalPlayerStatusActive(game,"sleep"),false);
+ assert.equal(renewalPlayerStatusBlocks(game,"skill"),true);
+ game.time=15;
+ assert.equal(renewalPlayerStatusBlocks(game,"skill"),false);
+ game.player.dead=true;
+ assert.equal(renewalApplyPlayerStatus(game,"sleep",3,10000,()=>0),false);
+});
