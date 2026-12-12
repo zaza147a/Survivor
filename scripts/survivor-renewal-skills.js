@@ -125,7 +125,7 @@ function survivorAttackCard(id) {
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "starDevil", "starFriend", "starKnowledge", "starHate", "starAnger", "starBless", "starFeel", "peacefulBreak", "kihop", "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "musicLesson", "danceLesson", "starDevil", "starFriend", "starKnowledge", "starHate", "starAnger", "starBless", "starFeel", "peacefulBreak", "kihop", "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
 function survivorCastMovementMultiplier(game) {
@@ -239,6 +239,8 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "hindsight") return "10秒內已分類普攻命中時，有"+(rank*2)+"％機率自動施放選定且已學習的魔法，最高施放等級為自身技能等級與自動念咒等級一半（向下取整）的較小值，再依原版隨機降級。不會連鎖觸發。";
   if (id === "benedictio") return "自身防禦屬性轉為聖屬性Lv1，整場有效，不影響武器附魔。";
   if(skill.behavior==="celestialWarmth")return "自身周圍3×3範圍100％ATK，普通怪物擊退兩格，持續"+survivorRenewalValue(skill.duration,rank)/1000+"秒；共用攻擊後延遲，三種溫暖互斥。";
+  if(skill.kind==="musicLesson")return "樂器武器傷害每級＋3，技能攻速加成每級＋1。";
+  if(skill.kind==="danceLesson")return "鞭類武器傷害每級＋3，暴擊率每級＋1％。";
   if(skill.kind==="selfSong")return "自身常駐BUFF，不需要演奏或合奏："+survivorSongDescription(id,rank);
   if(skill.kind==="starDevil")return "Job達50後增加1＋技能等級點技能攻速。";
   if(skill.kind==="starFriend")return "單人適配：還擊準備觸發率提高至"+(30+10*rank)+"％。";
@@ -355,7 +357,7 @@ function survivorFusionCost(game,weapon){
 }
 function survivorStarDevilRate(rank,jobLevel){return jobLevel>=50&&rank>0?1+Math.min(10,rank):0;}
 function survivorStarFriendChance(rank){return rank>0?.2*(1+(.5+.5*Math.min(3,rank))):.2;}
-const survivorSelfSongs=Object.freeze(["ro_ba_whistle","ro_ba_assassincross","ro_ba_poembragi","ro_ba_appleidun","ro_dc_humming","ro_dc_fortunekiss","ro_bd_richmankim","drum_battlefield","siegfried","ro_bd_ringnibelungen"]);
+const survivorSelfSongs=Object.freeze(["ro_ba_whistle","ro_ba_assassincross","ro_ba_poembragi","ro_ba_appleidun","ro_dc_humming","ro_dc_fortunekiss","ro_bd_richmankim","drum_battlefield","siegfried","ro_bd_ringnibelungen","dissonance","lullaby","ro_bd_eternalchaos","lokis_veil","ro_dc_dontforgetme"]);
 function survivorSongDescription(id,rank){
   const r=Math.max(1,Math.floor(rank)||1);
   return ({
@@ -368,7 +370,12 @@ function survivorSongDescription(id,rank){
     ro_bd_richmankim:"擊殺經驗+"+(10+10*r)+"％。",
     drum_battlefield:"ATK+"+(15+5*r)+"，硬物防+"+15*r+"（ATK為倖存者適配）。",
     siegfried:"火水風地抗性+"+3*r+"％，指定異常抗性+"+5*r+"％。",
-    ro_bd_ringnibelungen:"ATK增加20％（原版隨機增益暫固定為攻擊）。"
+    ro_bd_ringnibelungen:"ATK增加20％（原版隨機增益暫固定為攻擊）。",
+    dissonance:"命中時附加"+(30+10*r)+"固定傷害（適配）。",
+    lullaby:"命中普通怪物10％機率暈眩2秒（睡眠暫以暈眩適配）。",
+    ro_bd_eternalchaos:"對普通怪物的武器傷害無視物防（適配）。",
+    lokis_veil:"自身沉默免疫（原封鎖技能適配）。",
+    ro_dc_dontforgetme:"命中普通怪物"+(5+2*r)+"％機率暈眩1秒（原減速暫以控制適配）。"
   })[id]??"";
 }
 function survivorSelfSongStats(game,stats){
@@ -385,6 +392,17 @@ function survivorSelfSongStats(game,stats){
   if(r.drum_battlefield){stats.atk=(stats.atk??0)+15+5*r.drum_battlefield;ext.songDef=15*r.drum_battlefield;}
   if(r.siegfried){ext.songElementResist=.03*r.siegfried;ext.songStatusResist=5*r.siegfried;}
   if(r.ro_bd_ringnibelungen)stats.atk=(stats.atk??0)*1.2;
+  if(r.dissonance)ext.songDissonance=30+10*r.dissonance;
+  if(r.lullaby)ext.songLullaby=true;
+  if(r.ro_bd_eternalchaos)ext.songChaos=true;
+  if(r.lokis_veil)ext.songLoki=true;
+  if(r.ro_dc_dontforgetme)ext.songForget=.01*(5+2*r.ro_dc_dontforgetme);
+}
+function survivorSongHit(game,enemy,hit,damage,random=Math.random){
+  if(damage<=0||hit.final||hit.survivorFireExtra||hit.survivorEquipmentProc||enemy.dead||enemy.removed||enemy.hp<=0||enemy.def?.boss||enemy.def?.t3)return;
+  const ext=game.stats.ext??{};
+  if(ext.songLullaby&&random()<.1)game.applyStatus?.(enemy,{src:"lullaby",stun:2,stunChance:1});
+  if(ext.songForget&&random()<ext.songForget)game.applyStatus?.(enemy,{src:"ro_dc_dontforgetme",stun:1,stunChance:1});
 }
 function survivorSongResistance(stats,element){return ["fire","water","wind","earth"].includes(String(element??"").toLowerCase())?1-(stats.ext?.songElementResist??0):1;}
 function survivorStarComfortStats(game,stats){
@@ -453,6 +471,8 @@ function survivorRenewalPassive(stats, rank, skill) {
   if (kind === "singleaction") stats.haste += .01 * rank;
   if(kind==="peacefulBreak")stats.regenStill+=(30*rank+stats.maxHp*.002*rank)/10;
   if(kind==="starAnger"||kind==="starBless"){const family=skill.key.split("_")[1].toLowerCase();const field=kind==="starAnger"?"renewalStarAnger":"renewalStarBless";stats.ext[field]={...stats.ext[field],[family]:rank};}
+  if(kind==="musicLesson")stats.ext.renewalMusicLesson=survivorTenRank(rank);
+  if(kind==="danceLesson"){stats.ext.renewalDanceLesson=survivorTenRank(rank);stats.critChance=(stats.critChance??0)+survivorTenRank(rank)/100;}
   if(kind==="starDevil")stats.ext.renewalStarDevil=rank;
   if(kind==="starFriend")stats.ext.renewalStarFriend=rank;
   if(kind==="kihop")stats.ext.renewalKihop=rank;
@@ -1258,6 +1278,8 @@ function survivorWeaponMasteryBonus(ext) {
     case "Fist":
     case "Knuckle": return 3 * survivorTenRank(ext.renewalIronHand);
     case "Book": return 3 * survivorTenRank(ext.renewalAdvancedBook);
+    case "Musical": return 3 * survivorTenRank(ext.renewalMusicLesson);
+    case "Whip": return 3 * survivorTenRank(ext.renewalDanceLesson);
     default: return 0;
   }
 }
