@@ -1314,3 +1314,17 @@ test("Envenom poison ticks independently and stops below quarter HP",()=>{
  enemy.hp=250;game.time=2;queue.shift().fn();assert.equal(enemy.hp,250);
  assert.equal(abilities.survivorEnvenomPoison(game,{hp:1000,maxHp:1000,def:{boss:true}},10,()=>0),false);
 });
+
+test("Stone Fling uses fixed base damage and projectile travel independent of ATK",()=>{
+ const enemy={x:108,y:0,def:{}},delays=[];
+ for(const atk of [10,1000]){
+  const hits=cast("throw_stone",1,{enemies:[enemy],atk,delays});
+  assert.equal(hits.length,1);
+  assert.equal(hits[0].damage,50);
+  assert.equal(hits[0].effect.element,"neutral");
+  assert.equal(hits[0].effect.final,true);
+  assert.ok(!(hits[0].effect.stun&&hits[0].effect.blind));
+ }
+ assert.ok(delays.every(d=>Math.abs(d-.2)<1e-9));
+ assert.ok(abilities.survivorAttackCard("throw_stone"));
+});
