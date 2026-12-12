@@ -4889,7 +4889,7 @@
       "key": "SG_FEEL",
       "name": "太陽和月亮和星星的感覺",
       "rank": 3,
-      "kind": "review",
+      "kind": "starFeel",
       "magic": true,
       "target": "Self"
     },
@@ -4936,7 +4936,7 @@
       "key": "SG_MOON_COMFORT",
       "name": "月亮的平安感",
       "rank": 4,
-      "kind": "review",
+      "kind": "starComfort",
       "magic": true,
       "target": "Self"
     },
@@ -4963,7 +4963,7 @@
       "key": "SG_STAR_COMFORT",
       "name": "星星的平安感",
       "rank": 4,
-      "kind": "review",
+      "kind": "starComfort",
       "magic": true,
       "target": "Self"
     },
@@ -4990,7 +4990,7 @@
       "key": "SG_SUN_COMFORT",
       "name": "太陽的平安感",
       "rank": 4,
-      "kind": "review",
+      "kind": "starComfort",
       "magic": true,
       "target": "Self"
     },
