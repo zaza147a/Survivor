@@ -81,6 +81,18 @@ export function renewalWeaponHitResult(attacker,defender,{critical=false,ignoreF
   return chance===null?null:roll<chance;
 }
 
+// Fixed rAthena battle.cpp Renewal ordinary weapon and magic defense stages.
+// Skill exceptions (piercing, alternate DEF formula, infinite defense) must be
+// resolved by the caller; this is not a complete damage pipeline.
+export function renewalDefenseDamage(damage,defender,kind,{ignoreDefense=false}={}){
+  if(!Number.isFinite(damage)||damage<0||!["weapon","magic"].includes(kind))return null;
+  if(ignoreDefense)return Math.trunc(damage);
+  const hard=kind==="weapon"?defender?.hardDef:defender?.hardMdef;
+  const soft=kind==="weapon"?defender?.softDef:defender?.softMdef;
+  if(!Number.isFinite(hard)||!Number.isFinite(soft))return null;
+  const defense=Math.max(0,Math.trunc(hard)),scale=kind==="weapon"?4000:1000;
+  return Math.max(damage>0?1:0,Math.trunc(Math.trunc(damage)*(scale+defense)/(scale+10*defense))-Math.trunc(soft));
+}
 export function renewalAttributeRate(table, attack, defense, level){
   if(!Number.isInteger(level)||level<1||level>4)return null;
   const row=table?.[String(level)];
