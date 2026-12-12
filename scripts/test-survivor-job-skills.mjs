@@ -3524,3 +3524,17 @@ test("Mug is non-damaging and excluded from the attack card pool",()=>{
  const game={time:0,zeny:0,stats:{dex:100,luk:100},charExp:{level:99}};
  assert.equal(abilities.survivorMug(game,{def:{boss:true}},10,()=>0),false);assert.equal(game.zeny,0);
 });
+
+test("Mug is automatically carried and rewards a mapped monster only once",()=>{
+ const enemy={x:20,y:0,def:{id:"poring"}},failed={x:20,y:0,def:{id:"poring"}};
+ const monster=scope.survivorMonsterCatalog[1002];
+ assert.ok(monster.Level>0);
+ const game={time:0,zeny:0,stats:{dex:100,luk:100,ext:{}},charExp:{level:99},player:{x:0,y:0},priorityEnemies:()=>[enemy]};
+ assert.equal(abilities.survivorAutomaticSupport("steal_coin"),true);
+ const weapon=registry.steal_coin.create();weapon.survivorBaseRank=10;
+ assert.ok(weapon.aim(game));assert.equal(abilities.survivorMug(game,enemy,10,()=>0),true);
+ assert.equal(game.zeny,9*monster.Level);assert.equal(weapon.aim(game),null);
+ assert.equal(abilities.survivorMug(game,enemy,10,()=>0),false);assert.equal(game.zeny,9*monster.Level);
+ assert.equal(abilities.survivorMug(game,failed,10,()=>.999999),true);
+ assert.equal(abilities.survivorMug(game,failed,10,()=>0),false);assert.equal(game.zeny,9*monster.Level);
+});
