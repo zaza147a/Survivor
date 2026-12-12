@@ -465,3 +465,26 @@ test("legacy promoted saves retain proven parent level without granting unlearne
  const back=switchJob(other,"blacksmith");assert.equal(back.jobLevel,22);assert.equal(back.jobExp,17);
  assert.equal(switchJob({...old,localSecondJob:{base:"mage",baseJobLevel:50}},"alchemist"),null);
 });
+
+import {oreRefineRate,plagiarismRank,selectPlagiarism,plagiarismKeys} from "./survivor-ro-job-progress.mjs";
+test("Ore Discovery multiplies refinement chance and caps at 100 without floating-point display noise",()=>{
+ const smith={job:"blacksmith",jobLevel:10,roSkills:{ore_discovery:1}};
+ for(const [base,expected] of [[100,100],[95,100],[80,88],[60,66],[30,33],[10,11],[0,0]])assert.equal(oreRefineRate(smith,base),expected);
+ assert.equal(oreRefineRate({job:"blacksmith",roSkills:{}},30),30);
+ assert.equal(oreRefineRate(switchJob(smith,"mage"),30),30);
+});
+test("Plagiarism selects one original copyable skill, caps rank and rejects learned or removed skills",()=>{
+ const catalog=load("./survivor-job-skills.json").renewal;
+ const rogue={job:"rogue",jobLevel:50,roSkills:{ro_rg_plagiarism:5}};
+ assert.equal(plagiarismKeys.length,76);
+ assert.equal(plagiarismRank(rogue,"firebolt",catalog),5);
+ const copied=selectPlagiarism(rogue,"firebolt",catalog);
+ assert.equal(copied.plagiarismSkill,"firebolt");
+ assert.equal(selectPlagiarism(copied,"coldbolt",catalog).plagiarismSkill,"coldbolt");
+ assert.equal(selectPlagiarism(copied,null,catalog).plagiarismSkill,null);
+ assert.equal(plagiarismRank({...rogue,roSkills:{...rogue.roSkills,firebolt:1}},"firebolt",catalog),0);
+ assert.equal(plagiarismRank(rogue,"ore_discovery",catalog),0);
+ assert.equal(plagiarismRank(switchJob(copied,"mage"),"firebolt",catalog),0);
+ assert.equal(plagiarismRank({...rogue,roSkills:{ro_rg_plagiarism:0}},"firebolt",catalog),0);
+ assert.equal(plagiarismRank(rogue,"firebolt",{...catalog,firebolt:{...catalog.firebolt,kind:"review"}}),0);
+});
