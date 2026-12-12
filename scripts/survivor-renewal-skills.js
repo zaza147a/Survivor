@@ -19,6 +19,7 @@ const survivorRenewalClients = {
   ro_cr_defender: {needsShield: true},
   brandish_spear: {weapons: ["창", "양손창"]},
   ro_kn_twohandquicken: {weapons: ["양손검"]},
+  ro_kn_onehand: {weapons: ["검"]},
   "ro_kn_spearstab": {weapons: ["창", "양손창"]},
   "pierce": {weapons: ["창", "양손창"]},
   "spear_boomerang": {weapons: ["창", "양손창"]},
@@ -144,6 +145,9 @@ function survivorRenewalDescription(id, rank = 1) {
     ro_sl_crusader:"攜帶後整場有效，迴旋盾擊傷害加倍、攻擊後延遲減半。",
     ro_sl_assasin:"攜帶後整場有效，音速投擲傷害加倍、攻擊後延遲減半。",
     ro_sl_priest:"攜帶後整場有效，神聖之光傷害為原本五倍。",
+    ro_sl_knight:"攜帶後整場有效，解鎖單手劍攻擊速度增加。",
+    ro_sl_sage:"攜帶後整場有效，自動念咒三種元素箭最高Lv10，取消隨機降級。",
+    ro_sl_blacksmith:"攜帶後整場有效，解鎖所有速度激發。",
   })[id]??"職業專屬靈魂，攜帶後整場有效；原版增益待接入。";
   if (id === "beast_strafing") return "獵人之魂有效時，二連矢後2秒內對動物、昆蟲及喵族施放，倍率50＋8×STR％，雙段顯示。";
   if (id === "detecting") return "命令獵鷹揭露指定區域7×7格內的普通隱匿怪物，不造成傷害。";
@@ -247,6 +251,8 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_bs_hiltbinding") return "STR +1，原版普攻熟練度傷害 +4；其他技能及持續時間加成待整合。";
   if (id === "ro_bs_weaponresearch") return "原版武器攻擊 +" + (2*rank) + "，命中率相對提高 " + (2*rank) + "％（目前原版物理普攻）。";
   if (id === "ro_bs_skintemper") return "無屬性抗性 +" + rank + "％，火屬性抗性 +" + (5*rank) + "％。";
+  if (id === "ro_kn_onehand") return "需要騎士靈魂與單手劍，10秒內提高攻速，不增加雙手劍專屬命中或暴擊。";
+  if (id === "ro_bs_adrenaline2") return "需要鐵匠靈魂，10秒內縮短適用近戰武器與法杖的共用攻擊後延遲，不與速度激發疊加。";
   if (id === "ro_bs_adrenaline") return "使用斧頭或鈍器時縮短普攻與物理、魔法攻擊技能的共用攻擊後延遲，不改變技能獨立冷卻或詠唱。";
   if (id === "ro_bs_overthrust") return "暫時增加物理普攻倍率 " + (5*rank) + " 個百分點；技能傷害及武器破壞尚未接入。";
   if (id === "weapon_perfection") return "短時間內無視武器體型懲罰（目前僅原版單武器普攻）。";
@@ -370,6 +376,15 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       game.addBuff?.("ro_" + weapon.id, 1, seconds, weapon.id);
       return true;
     }
+    case "onehandQuicken":
+      if (!survivorSpiritActive(game,"ro_sl_knight") || (game.stats.ext?.renewalLoadout?.weaponType !== "1hSword" && game.loadout?.weapon?.wtype !== "검")) return false;
+      if (game.survivorRenewalBuffs?.get(weapon.id)?.until > game.time) return false;
+      buff(stats=>{stats.ext.renewalOnehandQuicken=1;});
+      return true;
+    case "advancedAdrenaline":
+      if (!survivorAdvancedAdrenalineReady(game)) return false;
+      buff(stats=>{stats.ext.renewalAdrenaline=Math.max(stats.ext.renewalAdrenaline??0,.3);});
+      return true;
     case "twohandQuicken":
       if (game.stats.ext?.renewalLoadout?.weaponType !== "2hSword" && game.loadout?.weapon?.wtype !== "양손검") return false;
       if (game.survivorRenewalBuffs?.get(weapon.id)?.until > game.time) return false;
@@ -451,7 +466,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     case "overthrust": {
       const context=game.stats.ext?.renewalLoadout;
       if(!context?.mainWeapon||!context.complete||context.dualWield)return false;
-      if(mode==="adrenaline"&&!["1hAxe","2hAxe","Mace"].includes(context.weaponType))return false;
+      if(mode==="adrenaline"&&(!["1hAxe","2hAxe","Mace"].includes(context.weaponType)||game.survivorRenewalBuffs?.get("ro_bs_adrenaline2")?.until>game.time))return false;
       const key=mode==="adrenaline"?"renewalAdrenaline":"renewalOverthrust";
       survivorSetRenewalBuff(game,weapon.id,Math.min(10,Math.max(5,rank*2)),stats=>{stats.ext[key]=mode==="adrenaline"?.3:rank*5;});
       return true;
@@ -1337,10 +1352,11 @@ function survivorHindsightOptions(game,rank){
   const learned=game.loadout?.survivorAttackRanks??{};
   return Object.keys(survivorHindsightRequirements).filter(id=>rank>survivorHindsightRequirements[id]&&Number(learned[id])>0&&survivorAttackCard(id));
 }
-function survivorHindsightRoll(rank,learned,random=Math.random){
+function survivorHindsightRoll(rank,learned,random=Math.random,linked=false,bolt=false){
   rank=Math.min(10,Math.max(0,Math.floor(rank)||0));
-  const max=Math.min(Math.floor(rank/2),Math.floor(learned)||0);
+  const max=Math.min(linked&&bolt?10:Math.floor(rank/2),Math.floor(learned)||0);
   if(max<1||random()>=rank*.02)return 0;
+  if(linked)return max;
   const roll=random();
   return max===1?1:Math.max(1,roll>=.5?Math.floor(max/2):roll>=.15?max-1:max);
 }
@@ -1350,7 +1366,7 @@ function survivorHindsightProc(game,enemy,hit,damage,random=Math.random){
   const options=survivorHindsightOptions(game,rank);
   const id=options.includes(game.survivorHindsightChoice)?game.survivorHindsightChoice:options[0];
   if(!id)return false;
-  const level=survivorHindsightRoll(rank,game.loadout.survivorAttackRanks[id],random);
+  const level=survivorHindsightRoll(rank,game.loadout.survivorAttackRanks[id],random,survivorSpiritActive(game,"ro_sl_sage"),["firebolt","coldbolt","lightning"].includes(id));
   if(!level)return false;
   const weapon={id,survivorEquipmentProcRank:level,survivorHindsightProc:true,element:"neutral",mod:()=>({dmg:0,hit:{}})};
   game.schedule(.01,()=>{if(!game.player.dead&&!enemy.dead&&!enemy.removed&&enemy.hp>0&&game.state!=="over")survivorRenewalAttack(game,weapon,survivorRenewal[id],{e:enemy});});
@@ -2503,6 +2519,13 @@ function survivorBlitzBeat(game, weapon, skill, target, rank, automatic = false)
 }
 
 // Explicit externally granted spirit state; learning a skill never grants a link.
+function survivorAdvancedAdrenalineReady(game){
+  const c=game.stats.ext?.renewalLoadout;
+  return survivorSpiritActive(game,"ro_sl_blacksmith")&&!!c?.mainWeapon&&c.complete&&!c.dualWield&&
+    ["Fist","Dagger","1hSword","2hSword","1hSpear","2hSpear","1hAxe","2hAxe","Mace","2hMace","Staff","2hStaff","Knuckle","Musical","Whip","Book","Katar"].includes(c.weaponType)&&
+    !(game.survivorRenewalBuffs?.get("ro_bs_adrenaline2")?.until>game.time)&&
+    !(game.survivorRenewalBuffs?.get("ro_bs_adrenaline")?.until>game.time);
+}
 function survivorSpiritActive(game, id) {
   return game.survivorSpirit?.id === id && game.survivorSpirit.until > game.time;
 }
@@ -2834,6 +2857,9 @@ function survivorRenewalWeapon(id, skill, create) {
         game.survivorShrink?.end > game.time)) return null;
     if ((id === "ro_cr_defender" || id === "shield_charge") && !game.loadout?.shield) return null;
     if (id === "brandish_spear" && !game.loadout?.survivorMounted) return null;
+    if (id === "ro_kn_onehand" && (!survivorSpiritActive(game,"ro_sl_knight")||(game.stats.ext?.renewalLoadout?.weaponType!=="1hSword"&&game.loadout?.weapon?.wtype!=="검"))) return null;
+    if (id === "ro_bs_adrenaline2" && !survivorAdvancedAdrenalineReady(game)) return null;
+    if (id === "ro_bs_adrenaline" && game.survivorRenewalBuffs?.get("ro_bs_adrenaline2")?.until>game.time) return null;
     if (id === "ro_kn_twohandquicken" && game.stats.ext?.renewalLoadout?.weaponType !== "2hSword" &&
         game.loadout?.weapon?.wtype !== "양손검") return null;
     if (id === "grand_cross") {
@@ -2995,7 +3021,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

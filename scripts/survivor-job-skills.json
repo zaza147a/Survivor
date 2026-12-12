@@ -2013,8 +2013,9 @@
       "key": "BS_ADRENALINE2",
       "name": "所有速度激發",
       "rank": 1,
-      "kind": "review",
-      "target": "Self"
+      "kind": "advancedAdrenaline",
+      "target": "Self",
+      "duration": 10000
     },
     "ore_discovery": {
       "key": "BS_FINDINGORE",
@@ -3046,8 +3047,9 @@
       "key": "KN_ONEHAND",
       "name": "單手劍攻擊速度增加",
       "rank": 1,
-      "kind": "review",
-      "target": "Self"
+      "kind": "onehandQuicken",
+      "target": "Self",
+      "duration": 10000
     },
     "pierce": {
       "key": "KN_PIERCE",
@@ -5050,7 +5052,7 @@
       "key": "SL_BLACKSMITH",
       "name": "鐵匠的靈魂",
       "rank": 5,
-      "kind": "review",
+      "kind": "classSpirit",
       "target": "Self",
       "classSpirit": true,
       "spiritJob": "blacksmith"
@@ -5143,7 +5145,7 @@
       "key": "SL_KNIGHT",
       "name": "騎士的靈魂",
       "rank": 5,
-      "kind": "review",
+      "kind": "classSpirit",
       "target": "Self",
       "classSpirit": true,
       "spiritJob": "knight"
@@ -5179,7 +5181,7 @@
       "key": "SL_SAGE",
       "name": "賢者的靈魂",
       "rank": 5,
-      "kind": "review",
+      "kind": "classSpirit",
       "target": "Self",
       "classSpirit": true,
       "spiritJob": "sage"

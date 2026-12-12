@@ -1010,7 +1010,8 @@
           "key": "KN_ONEHAND",
           "max": 1,
           "requires": {
-            "KN_TWOHANDQUICKEN": 10
+            "KN_TWOHANDQUICKEN": 10,
+            "SL_KNIGHT": 1
           },
           "id": "ro_kn_onehand"
         },
@@ -2578,7 +2579,8 @@
           "key": "BS_ADRENALINE2",
           "max": 1,
           "requires": {
-            "BS_ADRENALINE": 5
+            "BS_ADRENALINE": 5,
+            "SL_BLACKSMITH": 1
           },
           "id": "ro_bs_adrenaline2"
         },

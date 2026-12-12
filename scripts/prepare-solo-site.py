@@ -324,7 +324,7 @@ function survivorRefreshRenewalStats(stats){
     stats.ext.renewalDerived.criticalTenths+=(2+quicken)*10;
   }
   stats.ext.renewalDerived.flee+=(stats.ext.renewalMonkFlee??0)+(stats.ext.renewalField?.id==="ro_sa_violentgale"?3*stats.ext.renewalField.rank:0);
-  const skillAgiRate=survivorMountedAspdRate(context.mounted,stats.ext.renewalCavalierMastery,quicken)+survivorBookAspdRate(context,stats.ext.renewalAdvancedBook);
+  const skillAgiRate=survivorMountedAspdRate(context.mounted,stats.ext.renewalCavalierMastery,quicken||stats.ext.renewalOnehandQuicken)+survivorBookAspdRate(context,stats.ext.renewalAdvancedBook);
   const baseAspd=context.complete?renewalBaseAspd(survivorAspdTable,context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand,skillAgiRate}):null;
   if(stats.ext.survivorAdjustment){
     stats.ext.renewalDerived.hit-=30;
