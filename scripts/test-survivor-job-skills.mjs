@@ -1059,3 +1059,19 @@ test('blacksmith hilt and research retain distinct passive fields',()=>{
  }
  assert.equal(renewalResearchHitChance(200,150,10),.6);
 });
+
+test('blacksmith remaining combat skills retain weapon restrictions and independent buff values',()=>{
+ const timers=[];
+ const game={time:0,stats:{ext:{renewalLoadout:{mainWeapon:{itemId:1301},complete:true,weaponType:'1hAxe'}}},loadout:{survivorSupportRanks:{ro_bs_adrenaline:5,ro_bs_overthrust:5}},addBuff(){},recomputeStats(){},schedule(seconds,fn){timers.push([seconds,fn])}};
+ for(const id of ['ro_bs_adrenaline','ro_bs_overthrust']){
+  assert.equal(abilities.survivorAutomaticSupport(id),true);
+  assert.equal(abilities.survivorAttackCard(id),false);
+  assert.equal(abilities.survivorRenewalSupport(game,{id,rank:5,survivorBaseRank:5},renewal[id],{}),true);
+ }
+ const stats={ext:{}};abilities.survivorRenewalStats(game,stats);
+ assert.equal(stats.ext.renewalAdrenaline,.3);assert.equal(stats.ext.renewalOverthrust,25);
+ game.stats.ext.renewalLoadout.weaponType='Bow';
+ assert.equal(abilities.survivorRenewalSupport(game,{id:'ro_bs_adrenaline',rank:5,survivorBaseRank:5},renewal.ro_bs_adrenaline,{}),false);
+ abilities.survivorRenewalPassive(stats,5,renewal.ro_bs_skintemper);assert.equal(stats.ext.renewalSkinTemper,5);
+ game.time=10;for(const [,fn] of timers)fn();const expired={ext:{}};abilities.survivorRenewalStats(game,expired);assert.equal(expired.ext.renewalAdrenaline,undefined);assert.equal(expired.ext.renewalOverthrust,undefined);
+});
