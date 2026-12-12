@@ -227,3 +227,5 @@
 - a865ce0 / edaffcf / 0e5b041：集中ASPD 193上限及普攻間隔(200-ASPD)/50秒，既有普攻cooldown wrapper改用統一helper，速度激發仍為過渡除1.3；遊戲3倍速只作時間流速，193約7.14次/s，3倍約21.43次/s。新增上限及無效輸入測試。未完成職業武器ASPD基礎表、AGI/DEX、裝備盾牌、原版攻速加成順序及多技能共用攻擊頻率上限；未限制多段命中或特殊追擊，不能宣稱總hit/s受控。前版CI 48932569053 success，本輪CI及實戰未確認。未改其他分支或職業平衡。
 
 - 337faa7 / af5ebba / 292575b / 16a55b8：找到固定rAthena db/re/job_aspd.yml，抽取目前24職業BaseASPD表，保留來源及授權標記；依status_base_amotion_pc建立AGI/DEX近遠程公式、盾牌與副手懲罰、skillAgiRate輸入及缺資料null。生成單人loadout以promotion/job和原版武器SubType計算baseAspd/baseAttackInterval供後續使用；暫未替換正式普攻冷卻，尚需原版後段攻速修正與局內強化整合、共用技能排程及UI。測試預期值已算術確認，新CI及瀏覽器未確認。前版CI 48932996832 success。未改其他分支或職業平衡。
+
+- 0b882a3 / cc62394 / fb9a747：原版已映射普通武器普攻正式採用baseAttackInterval，透過nativeSeconds/nativeBase保留既有冷卻強化及無盡倍率，扣除native AGI haste（aU=(1/.6-1)/99）避免與Renewal AGI重算；速度激發暫保留除1.3；最低0.14秒。native adrenaline、特殊infuse、未知映射仍用native cooldown加上限。新增回歸測試。仍是過渡整合，原版後段ASPD加成、盾牌及裝備實戰驗收、共用技能排程及UI未完成；前版CI 48933334945 success，本輪CI與瀏覽器未確認。未改其他分支或職業平衡。
