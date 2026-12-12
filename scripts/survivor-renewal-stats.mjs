@@ -379,3 +379,9 @@ export function renewalPriorityWeaponUpdate(game,dt,isAttack){
  game.survivorActiveCastPending=attacks.some(w=>!!w.casting);
  try{for(const w of basic)w.update(dt,game);}finally{game.survivorActiveCastPending=false;}
 }
+
+// A single attack cast owns the action channel until release or cancellation.
+export function renewalCanUseAttackChannel(game,weapon,isAttack){
+ if(weapon.id!==game.basicAttack&&!isAttack(weapon.id))return true;
+ return renewalAttackRecoveryReady(game)&&!game.weapons.some(w=>w!==weapon&&w.casting&&(w.id===game.basicAttack||isAttack(w.id)));
+}
