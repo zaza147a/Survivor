@@ -38,7 +38,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 340);
+  assert.equal(Object.keys(renewal).length, 336);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -3258,4 +3258,16 @@ test("Additional carried song effects do not control bosses or require performan
  const stats={ext:{}};abilities.survivorSelfSongStats({survivorSelfSongs:{dissonance:5,lullaby:1,ro_bd_eternalchaos:1,lokis_veil:1,ro_dc_dontforgetme:10}},stats);
  assert.equal(stats.ext.songDissonance,80);assert.equal(stats.ext.songChaos,true);assert.equal(stats.ext.songLoki,true);
  const events=[];const game={stats,applyStatus:(e,h)=>events.push(h)};abilities.survivorSongHit(game,{hp:100,def:{boss:true}},{},10,()=>0);assert.equal(events.length,0);abilities.survivorSongHit(game,{hp:100,def:{}},{},10,()=>0);assert.equal(events.length,2);
+});
+
+test("Removed bard and dancer control skills cannot return through old loadouts or trees",()=>{
+ const tree=read('./survivor-ro-skill-tree.json');
+ for(const id of ["ro_ba_frostjoker","ro_dc_scream","ro_ba_pangvoice","ro_dc_winkcharm"]){
+  assert.ok(survivorSkillCatalog.removed.includes(id));
+  assert.equal(renewal[id],undefined);
+  assert.equal(survivorSkillCatalog.ported[id],undefined);
+  assert.ok(!abilities.survivorRenewalAllowed(id));
+  assert.ok(Object.values(survivorSkillCatalog.byJob).every(pool=>!pool.includes(id)));
+  assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
+ }
 });

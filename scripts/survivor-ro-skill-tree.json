@@ -1658,12 +1658,6 @@
           "id": "dissonance"
         },
         {
-          "key": "BA_FROSTJOKER",
-          "max": 5,
-          "requires": {},
-          "id": "ro_ba_frostjoker"
-        },
-        {
           "key": "BA_WHISTLE",
           "max": 10,
           "requires": {
@@ -1752,12 +1746,6 @@
           "id": "siegfried"
         },
         {
-          "key": "BA_PANGVOICE",
-          "max": 1,
-          "requires": {},
-          "id": "ro_ba_pangvoice"
-        },
-        {
           "key": "SL_BARDDANCER",
           "max": 5,
           "requires": {},
@@ -1783,12 +1771,6 @@
             "DC_DANCINGLESSON": 3
           },
           "id": "ro_dc_throwarrow"
-        },
-        {
-          "key": "DC_SCREAM",
-          "max": 5,
-          "requires": {},
-          "id": "ro_dc_scream"
         },
         {
           "key": "DC_HUMMING",
@@ -1869,12 +1851,6 @@
             "DC_FORTUNEKISS": 10
           },
           "id": "siegfried"
-        },
-        {
-          "key": "DC_WINKCHARM",
-          "max": 1,
-          "requires": {},
-          "id": "ro_dc_winkcharm"
         },
         {
           "key": "SL_BARDDANCER",

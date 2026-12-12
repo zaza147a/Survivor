@@ -240,7 +240,6 @@
       "ro_ba_musicallesson",
       "ro_ba_musicalstrike",
       "dissonance",
-      "ro_ba_frostjoker",
       "ro_ba_whistle",
       "ro_ba_assassincross",
       "ro_ba_poembragi",
@@ -252,13 +251,11 @@
       "ro_bd_ringnibelungen",
       "lokis_veil",
       "siegfried",
-      "ro_ba_pangvoice",
       "ro_sl_barddancer"
     ],
     "dancer": [
       "ro_dc_dancinglesson",
       "ro_dc_throwarrow",
-      "ro_dc_scream",
       "ro_dc_humming",
       "ro_dc_dontforgetme",
       "ro_dc_fortunekiss",
@@ -269,7 +266,6 @@
       "ro_bd_ringnibelungen",
       "lokis_veil",
       "siegfried",
-      "ro_dc_winkcharm",
       "ro_sl_barddancer"
     ],
     "priest": [
@@ -754,10 +750,6 @@
       "name": "樂器攻擊",
       "rank": 5
     },
-    "ro_ba_frostjoker": {
-      "name": "冷笑話",
-      "rank": 5
-    },
     "ro_ba_whistle": {
       "name": "吹口哨",
       "rank": 10
@@ -786,20 +778,12 @@
       "name": "尼貝隆根之戒指",
       "rank": 5
     },
-    "ro_ba_pangvoice": {
-      "name": "陣痛之聲",
-      "rank": 1
-    },
     "ro_dc_dancinglesson": {
       "name": "練習舞蹈",
       "rank": 10
     },
     "ro_dc_throwarrow": {
       "name": "纏箭投擲",
-      "rank": 5
-    },
-    "ro_dc_scream": {
-      "name": "驚聲尖叫",
       "rank": 5
     },
     "ro_dc_humming": {
@@ -813,10 +797,6 @@
     "ro_dc_fortunekiss": {
       "name": "女神之吻",
       "rank": 10
-    },
-    "ro_dc_winkcharm": {
-      "name": "眨眼之誘",
-      "rank": 1
     },
     "ro_all_resurrection": {
       "name": "復活術",
@@ -1832,13 +1812,6 @@
       "magic": true,
       "target": "Self"
     },
-    "ro_ba_frostjoker": {
-      "key": "BA_FROSTJOKER",
-      "name": "冷笑話",
-      "rank": 5,
-      "kind": "review",
-      "target": "Self"
-    },
     "ro_ba_musicallesson": {
       "key": "BA_MUSICALLESSON",
       "name": "操控樂器",
@@ -1862,13 +1835,6 @@
       "range": 9,
       "cast": 500,
       "delay": 300
-    },
-    "ro_ba_pangvoice": {
-      "key": "BA_PANGVOICE",
-      "name": "陣痛之聲",
-      "rank": 1,
-      "kind": "review",
-      "target": "Attack"
     },
     "ro_ba_poembragi": {
       "key": "BA_POEMBRAGI",
@@ -2218,13 +2184,6 @@
       "kind": "selfSong",
       "target": "Self"
     },
-    "ro_dc_scream": {
-      "key": "DC_SCREAM",
-      "name": "驚聲尖叫",
-      "rank": 5,
-      "kind": "review",
-      "target": "Self"
-    },
     "ro_dc_throwarrow": {
       "key": "DC_THROWARROW",
       "name": "纏箭投擲",
@@ -2242,13 +2201,6 @@
       "range": 9,
       "cast": 500,
       "delay": 300
-    },
-    "ro_dc_winkcharm": {
-      "key": "DC_WINKCHARM",
-      "name": "眨眼之誘",
-      "rank": 1,
-      "kind": "review",
-      "target": "Attack"
     },
     "ro_gs_adjustment": {
       "key": "GS_ADJUSTMENT",
@@ -6309,6 +6261,10 @@
     "ro_bd_encore",
     "ro_bd_intoabyss",
     "ro_dc_uglydance",
-    "ro_dc_serviceforyou"
+    "ro_dc_serviceforyou",
+    "ro_ba_frostjoker",
+    "ro_dc_scream",
+    "ro_ba_pangvoice",
+    "ro_dc_winkcharm"
   ]
 }
