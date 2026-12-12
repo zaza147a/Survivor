@@ -2269,6 +2269,7 @@ test("solo damage pipeline applies race bonuses and mastery only in classified l
   const damage = runInNewContext(pipeline + "\nsurvivorDamageAfterDefense", {
     renewalMonsterRecord:enemy=>enemy.record, survivorMonsterCatalog:{}, survivorMonsterMapping:{},
     survivorEffectiveMonsterStats:()=>({}), survivorDragonAffinity:abilities.survivorDragonAffinity,
+    survivorFusionWeaponHit:abilities.survivorFusionWeaponHit,
     survivorAcolyteMonsterBonus:()=>0, survivorAutoBerserkActive:()=>false,
     survivorBeastBaneBonus:abilities.survivorBeastBaneBonus,
     survivorWeaponMasteryBonus:abilities.survivorWeaponMasteryBonus,
