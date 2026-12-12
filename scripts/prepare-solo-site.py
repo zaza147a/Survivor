@@ -280,6 +280,34 @@ function survivorRefreshRenewalStats(stats){
                           'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i*(s.survivorCritical!==undefined&&we[s.src]?.tags?.includes("ranged")?Math.max(0,1+(n.ext?.renewalLoadout?.damageRates?.rangedDamage??0)/100):1),s)));')
     source = replace_once(source, 'const g=this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))',
                           'const g=(renewalPlayerStatusBlocks(this,"move")?0:1)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))')
+    # Original status-only MVP casts use the pinned monster skill rows.
+    source = ('import {selectMvpSkill,recordMvpCast,mvpWideStatusEffect} from "./survivor-mvp-ai.mjs";\n'
+              + 'const survivorMvpStatusRows=' + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-mvp-skills.json").read_text(encoding="utf-8"))["monsters"], separators=(",", ":")) + ';\n'
+              + 'const survivorMvpStatusDefs=' + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-mvp-skill-definitions.json").read_text(encoding="utf-8"))["definitions"], separators=(",", ":")) + ';\n' + source)
+    source += """
+function survivorTickMvpStatus(game,enemy){
+  if(!enemy.def.boss||enemy.dead||enemy.removed||game.player.dead||game.endless||game.coop||!game.survivorApplyStatus)return;
+  if(enemy.survivorStatusCastUntil>game.time||enemy.stopped(game.time))return;
+  if(game.time<(enemy.survivorStatusCheckAt??0))return;
+  enemy.survivorStatusCheckAt=game.time+1;
+  const id=survivorMonsterMapping[enemy.def.id],rows=survivorMvpStatusRows[id];
+  if(!rows)return;
+  const distance=ye(enemy.x-game.player.x,enemy.y-game.player.y);
+  const state=distance<enemy.def.radius+16?"attack":"chase";
+  const row=selectMvpSkill(rows,{implemented:new Set([663,664,668]),state,nowMs:game.time*1000,readyAt:enemy.survivorStatusReadyAt,hpPercent:100*enemy.hp/enemy.maxHp},ge);
+  const effect=mvpWideStatusEffect(row,survivorMvpStatusDefs,Us);
+  if(!effect||distance>effect.radius)return;
+  enemy.survivorStatusReadyAt=recordMvpCast(row,game.time*1000,enemy.survivorStatusReadyAt);
+  enemy.survivorStatusCastUntil=game.time+row.castMs/1000;
+  const x=enemy.x,y=enemy.y;
+  game.groundWarning(x,y,effect.radius,Math.max(.05,row.castMs/1000),enemy,()=>{
+    if(enemy.dead||enemy.removed||game.player.dead||game.state==="over")return;
+    if(ye(game.player.x-x,game.player.y-y)<=effect.radius)game.survivorApplyStatus(effect.status,effect.duration);
+  });
+}
+"""
+    source = replace_once(source, 'p.def.hatch&&!((c=this.coop)',
+                          'survivorTickMvpStatus(this,p);p.def.hatch&&!((c=this.coop)')
     # Separate equipment status rolls from the native skill status rolls.
     source = replace_once(source, 'if(this.applyStatus(e,s),n.stunChance',
                           'if(this.applyStatus(e,s),y>0&&e.hp>0&&!e.def.boss&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(n.ext?.renewalLoadout?.statusRates?.attack,ge)),n.stunChance')
@@ -461,6 +489,7 @@ function survivorRefreshRenewalStats(stats){
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-card-controls.mjs")
     shutil.copyfile(ROOT / "scripts" / "survivor-renewal-stats.mjs", bundle.parent / "survivor-renewal-stats.mjs")
+    shutil.copyfile(ROOT / "scripts" / "survivor-mvp-ai.mjs", bundle.parent / "survivor-mvp-ai.mjs")
     # Project pages share an origin. Keep this site's browser saves separate.
     source = source.replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
     bundle.write_text(source, encoding="utf-8")
