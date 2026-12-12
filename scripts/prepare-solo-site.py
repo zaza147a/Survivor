@@ -92,7 +92,7 @@ function survivorApplyOriginalCard(stats,id){
                           'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
     source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalPriorityWeaponUpdate,renewalCanUseAttackChannel,renewalEquipmentAspd,renewalEquipmentAspdBonuses,renewalEquipmentRefineBonuses,renewalEquipmentFlatBonuses,renewalCollectDamageRates,renewalApplyDefenseRates,renewalCollectAffinityRates,renewalAffinityMultiplier,renewalEquipmentElement,renewalCanonicalElement,renewalCollectStatusRates,renewalWeaponStatusHit} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalPriorityWeaponUpdate,renewalCanUseAttackChannel,renewalEquipmentAspd,renewalEquipmentAspdBonuses,renewalEquipmentRefineBonuses,renewalEquipmentFlatBonuses,renewalCollectDamageRates,renewalApplyDefenseRates,renewalCollectAffinityRates,renewalAffinityMultiplier,renewalEquipmentElement,renewalCanonicalElement,renewalCollectStatusRates,renewalWeaponStatusHit,renewalApplyPlayerStatus,renewalPlayerStatusBlocks} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
@@ -205,7 +205,8 @@ function survivorSharedAttackInterval(game){
   return renewalCapBasicInterval(Number.isFinite(base)?base:fallback,rate)??.14;
 }
 function survivorAttachRecovery(game){
-  game.survivorCanAttack=weapon=>renewalCanUseAttackChannel(game,weapon,survivorAttackCard);
+  game.survivorApplyStatus=(status,duration,rate=10000)=>renewalApplyPlayerStatus(game,status,duration,rate,ge);
+  game.survivorCanAttack=weapon=>!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,survivorAttackCard);
   game.survivorCommitAttack=weapon=>{
     if(weapon.id!==game.basicAttack&&!survivorAttackCard(weapon.id))return;
     const skill=survivorRenewal[weapon.id];
@@ -277,6 +278,8 @@ function survivorRefreshRenewalStats(stats){
                           'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0)+(s.survivorCritical===true?(n.ext?.renewalLoadout?.damageRates?.criticalDamage??0)/100:0))')
     source = replace_once(source, 'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i,s)));',
                           'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i*(s.survivorCritical!==undefined&&we[s.src]?.tags?.includes("ranged")?Math.max(0,1+(n.ext?.renewalLoadout?.damageRates?.rangedDamage??0)/100):1),s)));')
+    source = replace_once(source, 'const g=this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))',
+                          'const g=(renewalPlayerStatusBlocks(this,"move")?0:1)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))')
     # Separate equipment status rolls from the native skill status rolls.
     source = replace_once(source, 'if(this.applyStatus(e,s),n.stunChance',
                           'if(this.applyStatus(e,s),y>0&&e.hp>0&&!e.def.boss&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(n.ext?.renewalLoadout?.statusRates?.attack,ge)),n.stunChance')
