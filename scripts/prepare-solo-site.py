@@ -743,8 +743,11 @@ function survivorRenderSkillTree(character,save){
 }
 """
 
+    # Keep legacy job modifiers out of Renewal loadouts.
+    source = replace_once(source, 'const l=i.reduce((v,x)=>v*(lI[x]??1),1);', 'const renewalJob=Object.hasOwn(survivorSkillTree.jobs,a.job),l=renewalJob?1:i.reduce((v,x)=>v*(lI[x]??1),1);')
+    source = replace_once(source, 'const h=i.map(v=>cI[v]).find(Boolean);', 'const h=renewalJob?undefined:i.map(v=>cI[v]).find(Boolean);')
     # Disable old talent-derived combat modifiers and starting skills in Renewal loadouts.
-    source = replace_once(source, 'for(const[v,x]of Object.entries(a.talents)){const k=It[v];', 'for(const[v,x]of Object.entries(survivorSkillTree.jobs[a.job]?{}:a.talents)){const k=It[v];')
+    source = replace_once(source, 'for(const[v,x]of Object.entries(a.talents)){const k=It[v];', 'for(const[v,x]of Object.entries(renewalJob?{}:a.talents)){const k=It[v];')
     source = replace_once(source, 'function coffeeEligible(g){return [...new Set([...survivorEligibleSkills(g),...Object.keys(g.loadout?.survivorAttackRanks??{})])].filter(survivorAttackCard)}', 'function coffeeEligible(g){return survivorSkillTree.jobs[g.classDef.id]?Object.keys(g.loadout?.survivorAttackRanks??{}).filter(survivorAttackCard):[...new Set([...survivorEligibleSkills(g),...Object.keys(g.loadout?.survivorAttackRanks??{})])].filter(survivorAttackCard)}')
 
 
