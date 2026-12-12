@@ -271,3 +271,5 @@
 - fd472d5 / 3884bff / b22e9e1：固定原版MVP資料中1150 moonlight及2202 kraken的663範圍沉默、664範圍冰凍、668範圍睡眠接入生成單人版，依原版等級/範圍/Duration2、AI條件、castMs及delayMs，使用groundWarning與玩家明確異常入口，範圍外/死亡不觸發。AI每秒檢查，距離推定attack/chase，暫以Us換算格距，異常施加基礎率暫100%，原版六維與status公式、完整詠唱取消/原生Boss AI互斥/idle/狀態UI未實裝，需瀏覽器確認；非完整MVP技能復原。新增資料回歸測試。前版cc22d53 CI 48937736806 success；本輪b22e9e1 CI 48938001724查詢時pending。未修改其他分支或職業平衡。
 
 - 0eb7dd9：依使用者最新指示，取消前述3884bff及d64bd54新增MVP範圍異常施放與AI互斥接線，保留原生Boss AI、地面範圍預警及預警後攻擊流程，不新增MVP冰凍/沉默/睡眠等異常。原版MVP技能資料與獨立解析測試保留備查，玩家異常及裝備卡片附加異常系統不移除。後續MVP先沿用現版攻擊模式，不啟用新增異常技能。未修改其他分支，最新CI及瀏覽器未確認。
+
+- 95a392a / 3b2a99e / 69ba3ee：新增固定裝備skill授予與bonus3 bAutoSpell解析及千分率判定，生成單人版loadout保留equipmentSkills資料；同技能授予取最高等級。Ice Falchon/Fire Brand 100/1000、Bon Gun 20/1000測試；Electric Eel條件式、Greatest General職業條件、OnSkill/WhenHit暫不解析。尚未呼叫實際自動詠唱或將授予技能加入可選技能池，下一步接入獨立技能施放入口及防遞迴、裝備卸除、UI。前版bf45914 CI 48938179870查詢時pending，本輪CI及瀏覽器未驗證。不修改MVP原生預警攻擊模式、其他分支或職業平衡。
