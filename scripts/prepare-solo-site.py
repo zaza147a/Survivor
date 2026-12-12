@@ -143,8 +143,10 @@ function survivorBasicAccuracy(game,enemy,damage,hit){
   const defender=renewalEffectiveMonsterStats(monster,game.time,enemy.survivorQuagmire);
   const critical=ge()<game.stats.critChance+game.buffValue("crit")+(hit.critBonus??0)+(game.stats.ext.blessCrit&&game.buffValue("blessing")>0?game.stats.ext.blessCrit:0);
   const research=game.stats.ext.renewalWeaponResearch??0;
-  const landed=research>0?(critical||ge()<renewalResearchHitChance(derived.hit,defender.flee,research)):renewalWeaponHitResult(derived,defender,{critical,roll:ge()});
-  return {critical,landed};
+  const profile=survivorDoubleAttackProfile(game.stats.ext.renewalDoubleAttack,game.loadout?.weapon?.wtype,ge());
+  const attacker={...derived,hit:derived.hit+profile.hitBonus};
+  const landed=research>0?(critical||ge()<renewalResearchHitChance(attacker.hit,defender.flee,research)):renewalWeaponHitResult(attacker,defender,{critical,roll:ge()});
+  return {critical,landed,profile};
 }
 // Record the original weapon component separately; do not multiply native
 // damage as a whole by size, or silently discard the existing run upgrades.
@@ -407,7 +409,7 @@ function survivorRefreshRenewalStats(stats){
          'if(!s){e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);'
          'e*=survivorSkinTemperMultiplier(this.stats,element,survivorNormal);if(t?.survivorProvoke?.until>this.time)e*=1+t.survivorProvoke.attack;}'),
         ('damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;',
-         'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical};t*=survivorWeaponDamageRatio(this,e,survivorAccuracy.critical,s.src);t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}survivorMagnumHit(this,e,t,s);'),
+         'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical};t*=survivorWeaponDamageRatio(this,e,survivorAccuracy.critical,s.src);t*=survivorAccuracy.profile.multiplier;t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}survivorMagnumHit(this,e,t,s);'),
         # Filter an automatic redraw before sampling, so an exhausted build never loops.
         ('rollChoices(){const e=this.upgradeChoices(),t=this.freshChoices(),',
          'rollChoices(accept=()=>true){const e=this.upgradeChoices().filter(card=>survivorAttackCard(card.id)&&accept(card)),t=this.freshChoices().filter(card=>survivorAttackCard(card.id)&&accept(card)),'),
