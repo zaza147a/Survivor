@@ -1,653 +1,5796 @@
 {
   "source": "rAthena renewal skill metadata at 1c3305835acb7387463b9e1395c2b58082bc8a1b",
   "byJob": {
-    "swordsman": ["sword_mastery", "two_hand", "hp_recovery", "bash", "provoke", "magnum", "endure", "ro_sm_movingrecovery", "ro_sm_fatalblow", "auto_berserk"],
-    "mage": ["sp_recovery", "sight", "napalm", "safety_wall", "soul_strike", "coldbolt", "frost_diver", "stone_curse", "ro_mg_fireball", "fire_wall", "firebolt", "lightning", "thunderstorm", "energy_coat"],
-    "archer": ["owls_eye", "vultures_eye", "concentration", "double_strafe", "arrow_shower", "making_arrow", "arrow_repel"],
-    "acolyte": ["divine_protection", "demon_bane", "ruwach", "ro_al_pneuma", "ro_al_teleport", "ro_al_warp", "heal", "increase_agi", "decrease_agi", "aqua_benedicta", "signum_crucis", "angelus", "blessing", "ro_al_cure", "holy_light"],
-    "thief": ["double_attack", "improve_dodge", "steal", "hiding", "envenom", "ro_tf_detoxify", "sand_attack", "shadowstep", "ro_tf_pickstone", "throw_stone"],
-    "merchant": ["enlarge_weight", "discount", "overcharge", "pushcart", "ro_mc_identify", "vending", "mammonite", "cart_revolution", "ro_mc_changecart", "crazy_uproar", "ro_all_buying_store", "ro_mc_cartdecorate"],
-    "taekwon": ["sprint", "ro_tk_readystorm", "tornado_kick", "ro_tk_readydown", "heel_drop", "ro_tk_readyturn", "roundhouse", "ro_tk_readycounter", "counter_kick", "ro_tk_dodge", "ro_tk_jumpkick", "peaceful_break", "ro_tk_sptime", "kihop", "mild_wind", "ro_tk_highjump", "ro_tk_mission"],
-    "ninja": ["dagger_throwing", "shuriken", "kunai", "huuma", "ro_nj_zenynage", "ro_nj_tatamigaeshi", "ro_nj_kasumikiri", "ro_nj_shadowjump", "ro_nj_kirikage", "cicada", "ro_nj_bunsinjyutsu", "ro_nj_ninpou", "flaming_petals", "ro_nj_kaensin", "ro_nj_bakuenryu", "ro_nj_hyousensou", "ro_nj_suiton", "ro_nj_hyousyouraku", "lightning_strike", "ro_nj_raigekisai", "ro_nj_kamaitachi", "ninja_soul", "ro_nj_issen"],
-    "gunslinger": ["ro_gs_glittering", "ro_gs_fling", "triple_action", "ro_gs_bullseye", "madness_canceller", "ro_gs_adjustment", "ro_gs_increasing", "ro_gs_magicalbullet", "ro_gs_cracker", "single_action", "snake_eye", "chain_action", "tracking", "ro_gs_disarm", "ro_gs_piercingshot", "rapid_shower", "desperado", "ro_gs_gatlingfever", "ro_gs_dust", "ro_gs_fullbuster", "spread_attack", "ground_drift"],
-    "knight": ["ro_kn_spearmastery", "pierce", "brandish_spear", "ro_kn_spearstab", "spear_boomerang", "ro_kn_twohandquicken", "auto_counter", "bowling_bash", "peco", "ro_kn_cavaliermastery", "charge_attack", "ro_kn_onehand"],
-    "crusader": ["peco", "ro_kn_cavaliermastery", "ro_kn_spearmastery", "ro_al_cure", "divine_protection", "demon_bane", "heal", "ro_cr_trust", "auto_guard", "shield_charge", "shield_boomerang", "ro_cr_reflectshield", "holy_cross", "grand_cross", "ro_cr_devotion", "ro_cr_providence", "ro_cr_defender", "spear_quicken", "ro_cr_shrink"],
-    "wizard": ["fire_pillar", "ro_wz_sightrasher", "meteor_storm", "jupitel_thunder", "lord_of_vermilion", "ro_wz_waterball", "ro_wz_icewall", "frost_nova", "storm_gust", "earth_spike", "heavens_drive", "ro_wz_quagmire", "ro_wz_estimation", "ro_wz_sightblaster"],
-    "sage": ["ro_wz_estimation", "earth_spike", "heavens_drive", "ro_sa_advancedbook", "ro_sa_castcancel", "ro_sa_magicrod", "ro_sa_spellbreaker", "ro_sa_freecast", "hindsight", "ro_sa_flamelauncher", "ro_sa_frostweapon", "ro_sa_lightningloader", "ro_sa_seismicweapon", "ro_sa_dragonology", "volcano", "deluge", "ro_sa_violentgale", "ro_sa_landprotector", "ro_sa_dispell", "abracadabra", "ro_sa_createcon", "ro_sa_elementwater", "ro_sa_elementground", "ro_sa_elementfire", "ro_sa_elementwind"],
-    "hunter": ["ro_ht_skidtrap", "ro_ht_landmine", "ro_ht_anklesnare", "ro_ht_shockwave", "sandman", "ro_ht_flasher", "ro_ht_freezingtrap", "ro_ht_blastmine", "claymore_trap", "ro_ht_removetrap", "ro_ht_talkiebox", "ro_ht_beastbane", "ro_ht_falcon", "ro_ht_steelcrow", "blitz_beat", "detecting", "ro_ht_springtrap", "phantasmic_arrow", "beast_strafing"],
-    "bard": ["ro_ba_musicallesson", "ro_ba_musicalstrike", "dissonance", "ro_ba_frostjoker", "ro_ba_whistle", "ro_ba_assassincross", "ro_ba_poembragi", "ro_ba_appleidun", "ro_bd_adaptation", "ro_bd_encore", "lullaby", "ro_bd_richmankim", "ro_bd_eternalchaos", "drum_battlefield", "ro_bd_ringnibelungen", "lokis_veil", "ro_bd_intoabyss", "siegfried", "ro_ba_pangvoice"],
-    "dancer": ["ro_dc_dancinglesson", "ro_dc_throwarrow", "ro_dc_uglydance", "ro_dc_scream", "ro_dc_humming", "ro_dc_dontforgetme", "ro_dc_fortunekiss", "ro_dc_serviceforyou", "ro_bd_adaptation", "ro_bd_encore", "lullaby", "ro_bd_richmankim", "ro_bd_eternalchaos", "drum_battlefield", "ro_bd_ringnibelungen", "lokis_veil", "ro_bd_intoabyss", "siegfried", "ro_dc_winkcharm"],
-    "priest": ["sp_recovery", "safety_wall", "ro_all_resurrection", "ro_pr_macemastery", "impositio", "ro_pr_suffragium", "ro_pr_aspersio", "benedictio", "sanctuary", "ro_pr_slowpoison", "ro_pr_strecovery", "ro_pr_kyrie", "magnificat", "ro_pr_gloria", "ro_pr_lexdivina", "ro_pr_turnundead", "ro_pr_lexaeterna", "magnus_exorcismus", "ro_pr_redemptio"],
-    "monk": ["ro_mo_ironhand", "ro_mo_spiritsrecovery", "call_spirits", "ro_mo_absorbspirits", "ro_mo_tripleattack", "ro_mo_bodyrelocation", "ro_mo_dodge", "ro_mo_investigate", "finger_offensive", "ro_mo_steelbody", "ro_mo_bladestop", "fury", "asura_strike", "chain_combo", "combo_finish", "ro_mo_kitranslation", "ro_mo_balkyoung"],
-    "assassin": ["ro_as_right", "ro_as_left", "ro_as_katar", "cloaking", "sonic_blow", "grimtooth", "enchant_poison", "ro_as_poisonreact", "venom_dust", "ro_as_splasher", "ro_as_sonicaccel", "venom_knife"],
-    "rogue": ["sword_mastery", "vultures_eye", "double_strafe", "ro_ht_removetrap", "ro_rg_snatcher", "steal_coin", "back_stab", "ro_rg_tunneldrive", "raid", "divest_weapon", "ro_rg_stripshield", "ro_rg_striparmor", "ro_rg_striphelm", "intimidate", "graffiti", "ro_rg_flaggraffiti", "ro_rg_cleaner", "ro_rg_gangster", "ro_rg_compulsion", "ro_rg_plagiarism", "ro_rg_closeconfine"],
-    "blacksmith": ["ro_bs_iron", "ro_bs_steel", "ro_bs_enchantedstone", "ro_bs_orideocon", "ro_bs_dagger", "ro_bs_sword", "ro_bs_twohandsword", "ro_bs_axe", "ro_bs_mace", "ro_bs_knuckle", "ro_bs_spear", "ro_bs_hiltbinding", "ore_discovery", "ro_bs_weaponresearch", "ro_bs_repairweapon", "ro_bs_skintemper", "ro_bs_hammerfall", "ro_bs_adrenaline", "weapon_perfection", "ro_bs_overthrust", "ro_bs_maximize", "ro_bs_unfairlytrick", "greed", "ro_bs_adrenaline2"],
-    "alchemist": ["ro_am_axemastery", "ro_am_learningpotion", "ro_am_pharmacy", "demonstration", "acid_terror", "potion_pitcher", "summon_flora", "ro_am_spheremine", "ro_am_cp_weapon", "ro_am_cp_shield", "chemical_protection", "ro_am_cp_helm", "homunculus", "call_homunculus", "ro_am_rest", "ro_am_resurrecthomun", "ro_am_berserkpitcher", "ro_am_twilight1", "ro_am_twilight2", "ro_am_twilight3"],
-    "star_gladiator": ["ro_sg_feel", "warmth_sun", "ro_sg_moon_warm", "ro_sg_star_warm", "ro_sg_sun_comfort", "ro_sg_moon_comfort", "ro_sg_star_comfort", "ro_sg_hate", "ro_sg_sun_anger", "ro_sg_moon_anger", "ro_sg_star_anger", "ro_sg_sun_bless", "ro_sg_moon_bless", "ro_sg_star_bless", "ro_sg_devil", "ro_sg_friend", "ro_sg_knowledge", "union"],
-    "soul_linker": ["ro_sl_alchemist", "ro_sl_monk", "ro_sl_star", "ro_sl_sage", "ro_sl_crusader", "ro_sl_supernovice", "ro_sl_knight", "ro_sl_wizard", "ro_sl_priest", "ro_sl_barddancer", "ro_sl_rogue", "ro_sl_assasin", "ro_sl_blacksmith", "ro_sl_hunter", "ro_sl_soullinker", "kaizel", "kaahi", "kaupe", "ro_sl_kaite", "ro_sl_kaina", "estin", "estun", "esma", "ro_sl_swoo", "ro_sl_ske", "ro_sl_ska", "ro_sl_high"]
+    "swordsman": [
+      "sword_mastery",
+      "two_hand",
+      "hp_recovery",
+      "bash",
+      "provoke",
+      "magnum",
+      "endure",
+      "ro_sm_movingrecovery",
+      "ro_sm_fatalblow",
+      "auto_berserk"
+    ],
+    "mage": [
+      "sp_recovery",
+      "sight",
+      "napalm",
+      "safety_wall",
+      "soul_strike",
+      "coldbolt",
+      "frost_diver",
+      "stone_curse",
+      "ro_mg_fireball",
+      "fire_wall",
+      "firebolt",
+      "lightning",
+      "thunderstorm",
+      "energy_coat"
+    ],
+    "archer": [
+      "owls_eye",
+      "vultures_eye",
+      "concentration",
+      "double_strafe",
+      "arrow_shower",
+      "making_arrow",
+      "arrow_repel"
+    ],
+    "acolyte": [
+      "divine_protection",
+      "demon_bane",
+      "ruwach",
+      "ro_al_pneuma",
+      "ro_al_teleport",
+      "ro_al_warp",
+      "heal",
+      "increase_agi",
+      "decrease_agi",
+      "aqua_benedicta",
+      "signum_crucis",
+      "angelus",
+      "blessing",
+      "ro_al_cure",
+      "holy_light"
+    ],
+    "thief": [
+      "double_attack",
+      "improve_dodge",
+      "steal",
+      "hiding",
+      "envenom",
+      "ro_tf_detoxify",
+      "sand_attack",
+      "shadowstep",
+      "ro_tf_pickstone",
+      "throw_stone"
+    ],
+    "merchant": [
+      "enlarge_weight",
+      "discount",
+      "overcharge",
+      "pushcart",
+      "ro_mc_identify",
+      "vending",
+      "mammonite",
+      "cart_revolution",
+      "ro_mc_changecart",
+      "crazy_uproar",
+      "ro_all_buying_store",
+      "ro_mc_cartdecorate"
+    ],
+    "taekwon": [
+      "sprint",
+      "ro_tk_readystorm",
+      "tornado_kick",
+      "ro_tk_readydown",
+      "heel_drop",
+      "ro_tk_readyturn",
+      "roundhouse",
+      "ro_tk_readycounter",
+      "counter_kick",
+      "ro_tk_dodge",
+      "ro_tk_jumpkick",
+      "peaceful_break",
+      "ro_tk_sptime",
+      "kihop",
+      "mild_wind",
+      "ro_tk_highjump",
+      "ro_tk_mission"
+    ],
+    "ninja": [
+      "dagger_throwing",
+      "shuriken",
+      "kunai",
+      "huuma",
+      "ro_nj_zenynage",
+      "ro_nj_tatamigaeshi",
+      "ro_nj_kasumikiri",
+      "ro_nj_shadowjump",
+      "ro_nj_kirikage",
+      "cicada",
+      "ro_nj_bunsinjyutsu",
+      "ro_nj_ninpou",
+      "flaming_petals",
+      "ro_nj_kaensin",
+      "ro_nj_bakuenryu",
+      "ro_nj_hyousensou",
+      "ro_nj_suiton",
+      "ro_nj_hyousyouraku",
+      "lightning_strike",
+      "ro_nj_raigekisai",
+      "ro_nj_kamaitachi",
+      "ninja_soul",
+      "ro_nj_issen"
+    ],
+    "gunslinger": [
+      "ro_gs_glittering",
+      "ro_gs_fling",
+      "triple_action",
+      "ro_gs_bullseye",
+      "madness_canceller",
+      "ro_gs_adjustment",
+      "ro_gs_increasing",
+      "ro_gs_magicalbullet",
+      "ro_gs_cracker",
+      "single_action",
+      "snake_eye",
+      "chain_action",
+      "tracking",
+      "ro_gs_disarm",
+      "ro_gs_piercingshot",
+      "rapid_shower",
+      "desperado",
+      "ro_gs_gatlingfever",
+      "ro_gs_dust",
+      "ro_gs_fullbuster",
+      "spread_attack",
+      "ground_drift"
+    ],
+    "knight": [
+      "ro_kn_spearmastery",
+      "pierce",
+      "brandish_spear",
+      "ro_kn_spearstab",
+      "spear_boomerang",
+      "ro_kn_twohandquicken",
+      "auto_counter",
+      "bowling_bash",
+      "peco",
+      "ro_kn_cavaliermastery",
+      "charge_attack",
+      "ro_kn_onehand"
+    ],
+    "crusader": [
+      "peco",
+      "ro_kn_cavaliermastery",
+      "ro_kn_spearmastery",
+      "ro_al_cure",
+      "divine_protection",
+      "demon_bane",
+      "heal",
+      "ro_cr_trust",
+      "auto_guard",
+      "shield_charge",
+      "shield_boomerang",
+      "ro_cr_reflectshield",
+      "holy_cross",
+      "grand_cross",
+      "ro_cr_devotion",
+      "ro_cr_providence",
+      "ro_cr_defender",
+      "spear_quicken",
+      "ro_cr_shrink"
+    ],
+    "wizard": [
+      "fire_pillar",
+      "ro_wz_sightrasher",
+      "meteor_storm",
+      "jupitel_thunder",
+      "lord_of_vermilion",
+      "ro_wz_waterball",
+      "ro_wz_icewall",
+      "frost_nova",
+      "storm_gust",
+      "earth_spike",
+      "heavens_drive",
+      "ro_wz_quagmire",
+      "ro_wz_estimation",
+      "ro_wz_sightblaster"
+    ],
+    "sage": [
+      "ro_wz_estimation",
+      "earth_spike",
+      "heavens_drive",
+      "ro_sa_advancedbook",
+      "ro_sa_castcancel",
+      "ro_sa_magicrod",
+      "ro_sa_spellbreaker",
+      "ro_sa_freecast",
+      "hindsight",
+      "ro_sa_flamelauncher",
+      "ro_sa_frostweapon",
+      "ro_sa_lightningloader",
+      "ro_sa_seismicweapon",
+      "ro_sa_dragonology",
+      "volcano",
+      "deluge",
+      "ro_sa_violentgale",
+      "ro_sa_landprotector",
+      "ro_sa_dispell",
+      "abracadabra",
+      "ro_sa_createcon",
+      "ro_sa_elementwater",
+      "ro_sa_elementground",
+      "ro_sa_elementfire",
+      "ro_sa_elementwind"
+    ],
+    "hunter": [
+      "ro_ht_skidtrap",
+      "ro_ht_landmine",
+      "ro_ht_anklesnare",
+      "ro_ht_shockwave",
+      "sandman",
+      "ro_ht_flasher",
+      "ro_ht_freezingtrap",
+      "ro_ht_blastmine",
+      "claymore_trap",
+      "ro_ht_removetrap",
+      "ro_ht_talkiebox",
+      "ro_ht_beastbane",
+      "ro_ht_falcon",
+      "ro_ht_steelcrow",
+      "blitz_beat",
+      "detecting",
+      "ro_ht_springtrap",
+      "phantasmic_arrow",
+      "beast_strafing"
+    ],
+    "bard": [
+      "ro_ba_musicallesson",
+      "ro_ba_musicalstrike",
+      "dissonance",
+      "ro_ba_frostjoker",
+      "ro_ba_whistle",
+      "ro_ba_assassincross",
+      "ro_ba_poembragi",
+      "ro_ba_appleidun",
+      "ro_bd_adaptation",
+      "ro_bd_encore",
+      "lullaby",
+      "ro_bd_richmankim",
+      "ro_bd_eternalchaos",
+      "drum_battlefield",
+      "ro_bd_ringnibelungen",
+      "lokis_veil",
+      "ro_bd_intoabyss",
+      "siegfried",
+      "ro_ba_pangvoice"
+    ],
+    "dancer": [
+      "ro_dc_dancinglesson",
+      "ro_dc_throwarrow",
+      "ro_dc_uglydance",
+      "ro_dc_scream",
+      "ro_dc_humming",
+      "ro_dc_dontforgetme",
+      "ro_dc_fortunekiss",
+      "ro_dc_serviceforyou",
+      "ro_bd_adaptation",
+      "ro_bd_encore",
+      "lullaby",
+      "ro_bd_richmankim",
+      "ro_bd_eternalchaos",
+      "drum_battlefield",
+      "ro_bd_ringnibelungen",
+      "lokis_veil",
+      "ro_bd_intoabyss",
+      "siegfried",
+      "ro_dc_winkcharm"
+    ],
+    "priest": [
+      "sp_recovery",
+      "safety_wall",
+      "ro_all_resurrection",
+      "ro_pr_macemastery",
+      "impositio",
+      "ro_pr_suffragium",
+      "ro_pr_aspersio",
+      "benedictio",
+      "sanctuary",
+      "ro_pr_slowpoison",
+      "ro_pr_strecovery",
+      "ro_pr_kyrie",
+      "magnificat",
+      "ro_pr_gloria",
+      "ro_pr_lexdivina",
+      "ro_pr_turnundead",
+      "ro_pr_lexaeterna",
+      "magnus_exorcismus",
+      "ro_pr_redemptio"
+    ],
+    "monk": [
+      "ro_mo_ironhand",
+      "ro_mo_spiritsrecovery",
+      "call_spirits",
+      "ro_mo_absorbspirits",
+      "ro_mo_tripleattack",
+      "ro_mo_bodyrelocation",
+      "ro_mo_dodge",
+      "ro_mo_investigate",
+      "finger_offensive",
+      "ro_mo_steelbody",
+      "ro_mo_bladestop",
+      "fury",
+      "asura_strike",
+      "chain_combo",
+      "combo_finish",
+      "ro_mo_kitranslation",
+      "ro_mo_balkyoung"
+    ],
+    "assassin": [
+      "ro_as_right",
+      "ro_as_left",
+      "ro_as_katar",
+      "cloaking",
+      "sonic_blow",
+      "grimtooth",
+      "enchant_poison",
+      "ro_as_poisonreact",
+      "venom_dust",
+      "ro_as_splasher",
+      "ro_as_sonicaccel",
+      "venom_knife"
+    ],
+    "rogue": [
+      "sword_mastery",
+      "vultures_eye",
+      "double_strafe",
+      "ro_ht_removetrap",
+      "ro_rg_snatcher",
+      "steal_coin",
+      "back_stab",
+      "ro_rg_tunneldrive",
+      "raid",
+      "divest_weapon",
+      "ro_rg_stripshield",
+      "ro_rg_striparmor",
+      "ro_rg_striphelm",
+      "intimidate",
+      "graffiti",
+      "ro_rg_flaggraffiti",
+      "ro_rg_cleaner",
+      "ro_rg_gangster",
+      "ro_rg_compulsion",
+      "ro_rg_plagiarism",
+      "ro_rg_closeconfine"
+    ],
+    "blacksmith": [
+      "ro_bs_iron",
+      "ro_bs_steel",
+      "ro_bs_enchantedstone",
+      "ro_bs_orideocon",
+      "ro_bs_dagger",
+      "ro_bs_sword",
+      "ro_bs_twohandsword",
+      "ro_bs_axe",
+      "ro_bs_mace",
+      "ro_bs_knuckle",
+      "ro_bs_spear",
+      "ro_bs_hiltbinding",
+      "ore_discovery",
+      "ro_bs_weaponresearch",
+      "ro_bs_repairweapon",
+      "ro_bs_skintemper",
+      "ro_bs_hammerfall",
+      "ro_bs_adrenaline",
+      "weapon_perfection",
+      "ro_bs_overthrust",
+      "ro_bs_maximize",
+      "ro_bs_unfairlytrick",
+      "greed",
+      "ro_bs_adrenaline2"
+    ],
+    "alchemist": [
+      "ro_am_axemastery",
+      "ro_am_learningpotion",
+      "ro_am_pharmacy",
+      "demonstration",
+      "acid_terror",
+      "potion_pitcher",
+      "summon_flora",
+      "ro_am_spheremine",
+      "ro_am_cp_weapon",
+      "ro_am_cp_shield",
+      "chemical_protection",
+      "ro_am_cp_helm",
+      "homunculus",
+      "call_homunculus",
+      "ro_am_rest",
+      "ro_am_resurrecthomun",
+      "ro_am_berserkpitcher",
+      "ro_am_twilight1",
+      "ro_am_twilight2",
+      "ro_am_twilight3"
+    ],
+    "star_gladiator": [
+      "ro_sg_feel",
+      "warmth_sun",
+      "ro_sg_moon_warm",
+      "ro_sg_star_warm",
+      "ro_sg_sun_comfort",
+      "ro_sg_moon_comfort",
+      "ro_sg_star_comfort",
+      "ro_sg_hate",
+      "ro_sg_sun_anger",
+      "ro_sg_moon_anger",
+      "ro_sg_star_anger",
+      "ro_sg_sun_bless",
+      "ro_sg_moon_bless",
+      "ro_sg_star_bless",
+      "ro_sg_devil",
+      "ro_sg_friend",
+      "ro_sg_knowledge",
+      "union"
+    ],
+    "soul_linker": [
+      "ro_sl_alchemist",
+      "ro_sl_monk",
+      "ro_sl_star",
+      "ro_sl_sage",
+      "ro_sl_crusader",
+      "ro_sl_supernovice",
+      "ro_sl_knight",
+      "ro_sl_wizard",
+      "ro_sl_priest",
+      "ro_sl_barddancer",
+      "ro_sl_rogue",
+      "ro_sl_assasin",
+      "ro_sl_blacksmith",
+      "ro_sl_hunter",
+      "ro_sl_soullinker",
+      "kaizel",
+      "kaahi",
+      "kaupe",
+      "ro_sl_kaite",
+      "ro_sl_kaina",
+      "estin",
+      "estun",
+      "esma",
+      "ro_sl_swoo",
+      "ro_sl_ske",
+      "ro_sl_ska",
+      "ro_sl_high"
+    ]
   },
   "ported": {
-    "ro_sm_movingrecovery": {"name": "移動時恢復HP", "rank": 1},
-    "ro_sm_fatalblow": {"name": "攻擊弱點", "rank": 1},
-    "ro_mg_fireball": {"name": "火球術", "rank": 10},
-    "ro_al_pneuma": {"name": "光之障壁", "rank": 1},
-    "ro_al_teleport": {"name": "瞬間移動", "rank": 2},
-    "ro_al_warp": {"name": "傳送之陣", "rank": 4},
-    "ro_al_cure": {"name": "治療術", "rank": 1},
-    "ro_tf_detoxify": {"name": "解毒", "rank": 1},
-    "ro_tf_pickstone": {"name": "撿石頭", "rank": 1},
-    "ro_mc_identify": {"name": "物品鑑定", "rank": 1},
-    "ro_mc_changecart": {"name": "改裝手推車", "rank": 1},
-    "ro_all_buying_store": {"name": "開設購買商店(BUYING STORE)", "rank": 1},
-    "ro_mc_cartdecorate": {"name": "改裝手推車II", "rank": 1},
-    "ro_tk_readystorm": {"name": "迴旋準備", "rank": 1},
-    "ro_tk_readydown": {"name": "砸踢準備", "rank": 1},
-    "ro_tk_readyturn": {"name": "踢準備", "rank": 1},
-    "ro_tk_readycounter": {"name": "還擊準備", "rank": 1},
-    "ro_tk_dodge": {"name": "落法", "rank": 1},
-    "ro_tk_jumpkick": {"name": "飛腳踢", "rank": 7},
-    "ro_tk_sptime": {"name": "快樂的休息", "rank": 10},
-    "ro_tk_highjump": {"name": "跳高", "rank": 5},
-    "ro_tk_mission": {"name": "太拳任務", "rank": 1},
-    "ro_nj_zenynage": {"name": "投擲金錢", "rank": 10},
-    "ro_nj_tatamigaeshi": {"name": "榻榻米攻擊", "rank": 5},
-    "ro_nj_kasumikiri": {"name": "霧裡砍劈", "rank": 10},
-    "ro_nj_shadowjump": {"name": "影子跳躍", "rank": 5},
-    "ro_nj_kirikage": {"name": "隱身攻擊", "rank": 5},
-    "ro_nj_bunsinjyutsu": {"name": "幻影分身", "rank": 10},
-    "ro_nj_ninpou": {"name": "忍術修練", "rank": 10},
-    "ro_nj_kaensin": {"name": "火炎陣", "rank": 10},
-    "ro_nj_bakuenryu": {"name": "爆炎龍", "rank": 5},
-    "ro_nj_hyousensou": {"name": "冰閃槍", "rank": 10},
-    "ro_nj_suiton": {"name": "水鈍", "rank": 10},
-    "ro_nj_hyousyouraku": {"name": "冰晶落", "rank": 5},
-    "ro_nj_raigekisai": {"name": "雷擊碎", "rank": 5},
-    "ro_nj_kamaitachi": {"name": "朔風", "rank": 5},
-    "ro_nj_issen": {"name": "一閃擊", "rank": 10},
-    "ro_gs_glittering": {"name": "裝滿硬幣", "rank": 5},
-    "ro_gs_fling": {"name": "投擲硬幣", "rank": 1},
-    "ro_gs_bullseye": {"name": "公牛之眼", "rank": 1},
-    "ro_gs_adjustment": {"name": "終極閃躲", "rank": 1},
-    "ro_gs_increasing": {"name": "命中率遞增", "rank": 1},
-    "ro_gs_magicalbullet": {"name": "魔術彈", "rank": 1},
-    "ro_gs_cracker": {"name": "轟然巨響", "rank": 1},
-    "ro_gs_disarm": {"name": "拋戈卸甲", "rank": 5},
-    "ro_gs_piercingshot": {"name": "霹靂彈", "rank": 5},
-    "ro_gs_gatlingfever": {"name": "格林狂熱", "rank": 10},
-    "ro_gs_dust": {"name": "彈片四射", "rank": 10},
-    "ro_gs_fullbuster": {"name": "全面破壞", "rank": 10},
-    "ro_kn_spearmastery": {"name": "長矛使用熟練度", "rank": 10},
-    "ro_kn_spearstab": {"name": "長矛刺擊", "rank": 10},
-    "ro_kn_twohandquicken": {"name": "雙手劍攻擊速度增加", "rank": 10},
-    "ro_kn_cavaliermastery": {"name": "騎兵修練", "rank": 5},
-    "ro_kn_onehand": {"name": "單手劍攻擊速度增加", "rank": 1},
-    "ro_cr_trust": {"name": "信任", "rank": 10},
-    "ro_cr_reflectshield": {"name": "反射盾", "rank": 10},
-    "ro_cr_devotion": {"name": "犧牲", "rank": 5},
-    "ro_cr_providence": {"name": "神祐之光", "rank": 5},
-    "ro_cr_defender": {"name": "光之盾", "rank": 5},
-    "ro_cr_shrink": {"name": "退縮", "rank": 1},
-    "ro_wz_sightrasher": {"name": "火之獵殺", "rank": 10},
-    "ro_wz_waterball": {"name": "水球術", "rank": 5},
-    "ro_wz_icewall": {"name": "冰刃之牆", "rank": 10},
-    "ro_wz_quagmire": {"name": "泥沼地", "rank": 5},
-    "ro_wz_estimation": {"name": "怪物情報", "rank": 1},
-    "ro_wz_sightblaster": {"name": "火狩芽", "rank": 1},
-    "ro_sa_advancedbook": {"name": "進化之書", "rank": 10},
-    "ro_sa_castcancel": {"name": "取消施法", "rank": 5},
-    "ro_sa_magicrod": {"name": "魔法懲罰", "rank": 5},
-    "ro_sa_spellbreaker": {"name": "念咒拆除", "rank": 5},
-    "ro_sa_freecast": {"name": "自由施法", "rank": 10},
-    "ro_sa_flamelauncher": {"name": "火屬性附加", "rank": 5},
-    "ro_sa_frostweapon": {"name": "水屬性附加", "rank": 5},
-    "ro_sa_lightningloader": {"name": "風屬性附加", "rank": 5},
-    "ro_sa_seismicweapon": {"name": "地屬性附加", "rank": 5},
-    "ro_sa_dragonology": {"name": "龍知識", "rank": 5},
-    "ro_sa_violentgale": {"name": "風元素領域", "rank": 5},
-    "ro_sa_landprotector": {"name": "地元素領域", "rank": 5},
-    "ro_sa_dispell": {"name": "魔法效果解除", "rank": 5},
-    "ro_sa_createcon": {"name": "元素肯貝特製作", "rank": 1},
-    "ro_sa_elementwater": {"name": "元素更換(水)", "rank": 1},
-    "ro_sa_elementground": {"name": "元素更換(地)", "rank": 1},
-    "ro_sa_elementfire": {"name": "元素更換(火)", "rank": 1},
-    "ro_sa_elementwind": {"name": "元素更換(風)", "rank": 1},
-    "ro_ht_skidtrap": {"name": "滑動陷阱", "rank": 5},
-    "ro_ht_landmine": {"name": "地雷陷阱", "rank": 5},
-    "ro_ht_anklesnare": {"name": "定位陷阱", "rank": 5},
-    "ro_ht_shockwave": {"name": "魔耗陷阱", "rank": 5},
-    "ro_ht_flasher": {"name": "強光陷阱", "rank": 5},
-    "ro_ht_freezingtrap": {"name": "霜凍陷阱", "rank": 5},
-    "ro_ht_blastmine": {"name": "定時爆炸陷阱", "rank": 5},
-    "ro_ht_removetrap": {"name": "陷阱移除", "rank": 1},
-    "ro_ht_talkiebox": {"name": "陷阱探查", "rank": 1},
-    "ro_ht_beastbane": {"name": "動物殺手", "rank": 10},
-    "ro_ht_falcon": {"name": "馴鷹術", "rank": 1},
-    "ro_ht_steelcrow": {"name": "鋼製喙", "rank": 10},
-    "ro_ht_springtrap": {"name": "爆破陷阱", "rank": 5},
-    "ro_ba_musicallesson": {"name": "操控樂器", "rank": 10},
-    "ro_ba_musicalstrike": {"name": "樂器攻擊", "rank": 5},
-    "ro_ba_frostjoker": {"name": "冷笑話", "rank": 5},
-    "ro_ba_whistle": {"name": "吹口哨", "rank": 10},
-    "ro_ba_assassincross": {"name": "刺客的黃昏", "rank": 10},
-    "ro_ba_poembragi": {"name": "布萊奇之詩", "rank": 10},
-    "ro_ba_appleidun": {"name": "伊登的蘋果", "rank": 10},
-    "ro_bd_adaptation": {"name": "臨機應變", "rank": 1},
-    "ro_bd_encore": {"name": "安可", "rank": 1},
-    "ro_bd_richmankim": {"name": "經驗值倍增", "rank": 5},
-    "ro_bd_eternalchaos": {"name": "永遠的混沌", "rank": 1},
-    "ro_bd_ringnibelungen": {"name": "尼貝隆根之戒指", "rank": 5},
-    "ro_bd_intoabyss": {"name": "觸媒之所", "rank": 1},
-    "ro_ba_pangvoice": {"name": "陣痛之聲", "rank": 1},
-    "ro_dc_dancinglesson": {"name": "練習舞蹈", "rank": 10},
-    "ro_dc_throwarrow": {"name": "纏箭投擲", "rank": 5},
-    "ro_dc_uglydance": {"name": "醜陋之舞", "rank": 5},
-    "ro_dc_scream": {"name": "驚聲尖叫", "rank": 5},
-    "ro_dc_humming": {"name": "哼唱之音", "rank": 10},
-    "ro_dc_dontforgetme": {"name": "勿忘我", "rank": 10},
-    "ro_dc_fortunekiss": {"name": "女神之吻", "rank": 10},
-    "ro_dc_serviceforyou": {"name": "為您服務", "rank": 10},
-    "ro_dc_winkcharm": {"name": "眨眼之誘", "rank": 1},
-    "ro_all_resurrection": {"name": "復活術", "rank": 4},
-    "ro_pr_macemastery": {"name": "權杖使用熟練度", "rank": 10},
-    "ro_pr_suffragium": {"name": "犧牲祈福", "rank": 3},
-    "ro_pr_aspersio": {"name": "撒水祈福", "rank": 5},
-    "ro_pr_slowpoison": {"name": "緩毒術", "rank": 4},
-    "ro_pr_strecovery": {"name": "痊癒術", "rank": 1},
-    "ro_pr_kyrie": {"name": "霸邪之陣", "rank": 10},
-    "ro_pr_gloria": {"name": "幸運之頌歌", "rank": 5},
-    "ro_pr_lexdivina": {"name": "沉默之術", "rank": 10},
-    "ro_pr_turnundead": {"name": "轉生術", "rank": 10},
-    "ro_pr_lexaeterna": {"name": "天使之怒", "rank": 1},
-    "ro_pr_redemptio": {"name": "捨身取義", "rank": 1},
-    "ro_mo_ironhand": {"name": "鐵沙掌", "rank": 10},
-    "ro_mo_spiritsrecovery": {"name": "運氣調息", "rank": 5},
-    "ro_mo_absorbspirits": {"name": "吸氣", "rank": 1},
-    "ro_mo_tripleattack": {"name": "六合拳", "rank": 10},
-    "ro_mo_bodyrelocation": {"name": "弓身彈影", "rank": 1},
-    "ro_mo_dodge": {"name": "移花接木", "rank": 10},
-    "ro_mo_investigate": {"name": "浸透勁", "rank": 5},
-    "ro_mo_steelbody": {"name": "金剛不壞", "rank": 5},
-    "ro_mo_bladestop": {"name": "真劍百破道", "rank": 5},
-    "ro_mo_kitranslation": {"name": "振氣注入", "rank": 1},
-    "ro_mo_balkyoung": {"name": "發勁", "rank": 1},
-    "ro_as_right": {"name": "右手修練", "rank": 5},
-    "ro_as_left": {"name": "左手修練", "rank": 5},
-    "ro_as_katar": {"name": "拳刃修練", "rank": 10},
-    "ro_as_poisonreact": {"name": "毒性反彈", "rank": 10},
-    "ro_as_splasher": {"name": "毒性感染", "rank": 10},
-    "ro_as_sonicaccel": {"name": "超音速投擲", "rank": 1},
-    "ro_rg_snatcher": {"name": "強奪", "rank": 10},
-    "ro_rg_tunneldrive": {"name": "潛遁", "rank": 5},
-    "ro_rg_stripshield": {"name": "卸除盾牌", "rank": 5},
-    "ro_rg_striparmor": {"name": "卸除鎧甲", "rank": 5},
-    "ro_rg_striphelm": {"name": "卸除頭盔", "rank": 5},
-    "ro_rg_flaggraffiti": {"name": "旗幟塗鴉", "rank": 5},
-    "ro_rg_cleaner": {"name": "清洗", "rank": 1},
-    "ro_rg_gangster": {"name": "流氓天國", "rank": 1},
-    "ro_rg_compulsion": {"name": "強制減價", "rank": 5},
-    "ro_rg_plagiarism": {"name": "抄襲", "rank": 10},
-    "ro_rg_closeconfine": {"name": "緊密的約束", "rank": 1},
-    "ro_bs_iron": {"name": "鐵製造", "rank": 5},
-    "ro_bs_steel": {"name": "鋼製造", "rank": 5},
-    "ro_bs_enchantedstone": {"name": "屬性石製造", "rank": 5},
-    "ro_bs_orideocon": {"name": "神之金屬研究", "rank": 5},
-    "ro_bs_dagger": {"name": "短劍製作", "rank": 3},
-    "ro_bs_sword": {"name": "單手劍製作", "rank": 3},
-    "ro_bs_twohandsword": {"name": "雙手劍製作", "rank": 3},
-    "ro_bs_axe": {"name": "斧頭製作", "rank": 3},
-    "ro_bs_mace": {"name": "鈍器製作", "rank": 3},
-    "ro_bs_knuckle": {"name": "拳套製作", "rank": 3},
-    "ro_bs_spear": {"name": "長矛製作", "rank": 3},
-    "ro_bs_hiltbinding": {"name": "武器保有", "rank": 1},
-    "ro_bs_weaponresearch": {"name": "武器研究", "rank": 10},
-    "ro_bs_repairweapon": {"name": "武器修理", "rank": 1},
-    "ro_bs_skintemper": {"name": "強化火屬性", "rank": 5},
-    "ro_bs_hammerfall": {"name": "大地之擊", "rank": 5},
-    "ro_bs_adrenaline": {"name": "速度激發", "rank": 5},
-    "ro_bs_overthrust": {"name": "凶砍", "rank": 5},
-    "ro_bs_maximize": {"name": "武器值最大化", "rank": 5},
-    "ro_bs_unfairlytrick": {"name": "詭計的商術", "rank": 1},
-    "ro_bs_adrenaline2": {"name": "所有速度激發", "rank": 1},
-    "ro_am_axemastery": {"name": "斧頭使用熟練度", "rank": 10},
-    "ro_am_learningpotion": {"name": "知識藥水", "rank": 10},
-    "ro_am_pharmacy": {"name": "配藥", "rank": 10},
-    "ro_am_spheremine": {"name": "氣泡蟲召喚", "rank": 5},
-    "ro_am_cp_weapon": {"name": "化學武器保護", "rank": 5},
-    "ro_am_cp_shield": {"name": "化學盾牌保護", "rank": 5},
-    "ro_am_cp_helm": {"name": "化學頭盔保護", "rank": 5},
-    "ro_am_rest": {"name": "安息", "rank": 1},
-    "ro_am_resurrecthomun": {"name": "復活生命體", "rank": 5},
-    "ro_am_berserkpitcher": {"name": "菠色克投擲", "rank": 1},
-    "ro_am_twilight1": {"name": "寬廣配藥", "rank": 1},
-    "ro_am_twilight2": {"name": "寬廣配藥", "rank": 1},
-    "ro_am_twilight3": {"name": "寬廣配藥", "rank": 1},
-    "ro_sg_feel": {"name": "太陽和月亮和星星的感覺", "rank": 3},
-    "ro_sg_moon_warm": {"name": "月亮的溫暖", "rank": 3},
-    "ro_sg_star_warm": {"name": "星星的溫暖", "rank": 3},
-    "ro_sg_sun_comfort": {"name": "太陽的平安感", "rank": 4},
-    "ro_sg_moon_comfort": {"name": "月亮的平安感", "rank": 4},
-    "ro_sg_star_comfort": {"name": "星星的平安感", "rank": 4},
-    "ro_sg_hate": {"name": "太陽和月亮和星星的憎惡", "rank": 3},
-    "ro_sg_sun_anger": {"name": "太陽的憤怒", "rank": 3},
-    "ro_sg_moon_anger": {"name": "月亮的憤怒", "rank": 3},
-    "ro_sg_star_anger": {"name": "星星的憤怒", "rank": 3},
-    "ro_sg_sun_bless": {"name": "太陽的祝福", "rank": 5},
-    "ro_sg_moon_bless": {"name": "月亮的祝福", "rank": 5},
-    "ro_sg_star_bless": {"name": "星星的祝福", "rank": 5},
-    "ro_sg_devil": {"name": "太陽和月亮和星星的惡魔", "rank": 10},
-    "ro_sg_friend": {"name": "太陽和月亮和星星的朋友", "rank": 3},
-    "ro_sg_knowledge": {"name": "太陽和月亮和星星的知識", "rank": 10},
-    "ro_sl_alchemist": {"name": "鍊金術師的靈魂", "rank": 5},
-    "ro_sl_monk": {"name": "武道家的靈魂", "rank": 5},
-    "ro_sl_star": {"name": "拳聖的靈魂", "rank": 5},
-    "ro_sl_sage": {"name": "賢者的靈魂", "rank": 5},
-    "ro_sl_crusader": {"name": "十字軍的靈魂", "rank": 5},
-    "ro_sl_supernovice": {"name": "超級初學者的靈魂", "rank": 5},
-    "ro_sl_knight": {"name": "騎士的靈魂", "rank": 5},
-    "ro_sl_wizard": {"name": "巫師的靈魂", "rank": 5},
-    "ro_sl_priest": {"name": "祭司的靈魂", "rank": 5},
-    "ro_sl_barddancer": {"name": "吟遊詩人和舞孃的靈魂", "rank": 5},
-    "ro_sl_rogue": {"name": "流氓的靈魂", "rank": 5},
-    "ro_sl_assasin": {"name": "刺客的靈魂", "rank": 5},
-    "ro_sl_blacksmith": {"name": "鐵匠的靈魂", "rank": 5},
-    "ro_sl_hunter": {"name": "獵人的靈魂", "rank": 5},
-    "ro_sl_soullinker": {"name": "悟靈士的靈魂", "rank": 5},
-    "ro_sl_kaite": {"name": "凱易特", "rank": 7},
-    "ro_sl_kaina": {"name": "凱易娜", "rank": 7},
-    "ro_sl_swoo": {"name": "艾斯誣", "rank": 7},
-    "ro_sl_ske": {"name": "艾斯克", "rank": 3},
-    "ro_sl_ska": {"name": "艾斯卡", "rank": 3},
-    "ro_sl_high": {"name": "一轉上等職業的靈魂", "rank": 5}
+    "ro_sm_movingrecovery": {
+      "name": "移動時恢復HP",
+      "rank": 1
+    },
+    "ro_sm_fatalblow": {
+      "name": "攻擊弱點",
+      "rank": 1
+    },
+    "ro_mg_fireball": {
+      "name": "火球術",
+      "rank": 10
+    },
+    "ro_al_pneuma": {
+      "name": "光之障壁",
+      "rank": 1
+    },
+    "ro_al_teleport": {
+      "name": "瞬間移動",
+      "rank": 2
+    },
+    "ro_al_warp": {
+      "name": "傳送之陣",
+      "rank": 4
+    },
+    "ro_al_cure": {
+      "name": "治療術",
+      "rank": 1
+    },
+    "ro_tf_detoxify": {
+      "name": "解毒",
+      "rank": 1
+    },
+    "ro_tf_pickstone": {
+      "name": "撿石頭",
+      "rank": 1
+    },
+    "ro_mc_identify": {
+      "name": "物品鑑定",
+      "rank": 1
+    },
+    "ro_mc_changecart": {
+      "name": "改裝手推車",
+      "rank": 1
+    },
+    "ro_all_buying_store": {
+      "name": "開設購買商店(BUYING STORE)",
+      "rank": 1
+    },
+    "ro_mc_cartdecorate": {
+      "name": "改裝手推車II",
+      "rank": 1
+    },
+    "ro_tk_readystorm": {
+      "name": "迴旋準備",
+      "rank": 1
+    },
+    "ro_tk_readydown": {
+      "name": "砸踢準備",
+      "rank": 1
+    },
+    "ro_tk_readyturn": {
+      "name": "踢準備",
+      "rank": 1
+    },
+    "ro_tk_readycounter": {
+      "name": "還擊準備",
+      "rank": 1
+    },
+    "ro_tk_dodge": {
+      "name": "落法",
+      "rank": 1
+    },
+    "ro_tk_jumpkick": {
+      "name": "飛腳踢",
+      "rank": 7
+    },
+    "ro_tk_sptime": {
+      "name": "快樂的休息",
+      "rank": 10
+    },
+    "ro_tk_highjump": {
+      "name": "跳高",
+      "rank": 5
+    },
+    "ro_tk_mission": {
+      "name": "太拳任務",
+      "rank": 1
+    },
+    "ro_nj_zenynage": {
+      "name": "投擲金錢",
+      "rank": 10
+    },
+    "ro_nj_tatamigaeshi": {
+      "name": "榻榻米攻擊",
+      "rank": 5
+    },
+    "ro_nj_kasumikiri": {
+      "name": "霧裡砍劈",
+      "rank": 10
+    },
+    "ro_nj_shadowjump": {
+      "name": "影子跳躍",
+      "rank": 5
+    },
+    "ro_nj_kirikage": {
+      "name": "隱身攻擊",
+      "rank": 5
+    },
+    "ro_nj_bunsinjyutsu": {
+      "name": "幻影分身",
+      "rank": 10
+    },
+    "ro_nj_ninpou": {
+      "name": "忍術修練",
+      "rank": 10
+    },
+    "ro_nj_kaensin": {
+      "name": "火炎陣",
+      "rank": 10
+    },
+    "ro_nj_bakuenryu": {
+      "name": "爆炎龍",
+      "rank": 5
+    },
+    "ro_nj_hyousensou": {
+      "name": "冰閃槍",
+      "rank": 10
+    },
+    "ro_nj_suiton": {
+      "name": "水鈍",
+      "rank": 10
+    },
+    "ro_nj_hyousyouraku": {
+      "name": "冰晶落",
+      "rank": 5
+    },
+    "ro_nj_raigekisai": {
+      "name": "雷擊碎",
+      "rank": 5
+    },
+    "ro_nj_kamaitachi": {
+      "name": "朔風",
+      "rank": 5
+    },
+    "ro_nj_issen": {
+      "name": "一閃擊",
+      "rank": 10
+    },
+    "ro_gs_glittering": {
+      "name": "裝滿硬幣",
+      "rank": 5
+    },
+    "ro_gs_fling": {
+      "name": "投擲硬幣",
+      "rank": 1
+    },
+    "ro_gs_bullseye": {
+      "name": "公牛之眼",
+      "rank": 1
+    },
+    "ro_gs_adjustment": {
+      "name": "終極閃躲",
+      "rank": 1
+    },
+    "ro_gs_increasing": {
+      "name": "命中率遞增",
+      "rank": 1
+    },
+    "ro_gs_magicalbullet": {
+      "name": "魔術彈",
+      "rank": 1
+    },
+    "ro_gs_cracker": {
+      "name": "轟然巨響",
+      "rank": 1
+    },
+    "ro_gs_disarm": {
+      "name": "拋戈卸甲",
+      "rank": 5
+    },
+    "ro_gs_piercingshot": {
+      "name": "霹靂彈",
+      "rank": 5
+    },
+    "ro_gs_gatlingfever": {
+      "name": "格林狂熱",
+      "rank": 10
+    },
+    "ro_gs_dust": {
+      "name": "彈片四射",
+      "rank": 10
+    },
+    "ro_gs_fullbuster": {
+      "name": "全面破壞",
+      "rank": 10
+    },
+    "ro_kn_spearmastery": {
+      "name": "長矛使用熟練度",
+      "rank": 10
+    },
+    "ro_kn_spearstab": {
+      "name": "長矛刺擊",
+      "rank": 10
+    },
+    "ro_kn_twohandquicken": {
+      "name": "雙手劍攻擊速度增加",
+      "rank": 10
+    },
+    "ro_kn_cavaliermastery": {
+      "name": "騎兵修練",
+      "rank": 5
+    },
+    "ro_kn_onehand": {
+      "name": "單手劍攻擊速度增加",
+      "rank": 1
+    },
+    "ro_cr_trust": {
+      "name": "信任",
+      "rank": 10
+    },
+    "ro_cr_reflectshield": {
+      "name": "反射盾",
+      "rank": 10
+    },
+    "ro_cr_devotion": {
+      "name": "犧牲",
+      "rank": 5
+    },
+    "ro_cr_providence": {
+      "name": "神祐之光",
+      "rank": 5
+    },
+    "ro_cr_defender": {
+      "name": "光之盾",
+      "rank": 5
+    },
+    "ro_cr_shrink": {
+      "name": "退縮",
+      "rank": 1
+    },
+    "ro_wz_sightrasher": {
+      "name": "火之獵殺",
+      "rank": 10
+    },
+    "ro_wz_waterball": {
+      "name": "水球術",
+      "rank": 5
+    },
+    "ro_wz_icewall": {
+      "name": "冰刃之牆",
+      "rank": 10
+    },
+    "ro_wz_quagmire": {
+      "name": "泥沼地",
+      "rank": 5
+    },
+    "ro_wz_estimation": {
+      "name": "怪物情報",
+      "rank": 1
+    },
+    "ro_wz_sightblaster": {
+      "name": "火狩芽",
+      "rank": 1
+    },
+    "ro_sa_advancedbook": {
+      "name": "進化之書",
+      "rank": 10
+    },
+    "ro_sa_castcancel": {
+      "name": "取消施法",
+      "rank": 5
+    },
+    "ro_sa_magicrod": {
+      "name": "魔法懲罰",
+      "rank": 5
+    },
+    "ro_sa_spellbreaker": {
+      "name": "念咒拆除",
+      "rank": 5
+    },
+    "ro_sa_freecast": {
+      "name": "自由施法",
+      "rank": 10
+    },
+    "ro_sa_flamelauncher": {
+      "name": "火屬性附加",
+      "rank": 5
+    },
+    "ro_sa_frostweapon": {
+      "name": "水屬性附加",
+      "rank": 5
+    },
+    "ro_sa_lightningloader": {
+      "name": "風屬性附加",
+      "rank": 5
+    },
+    "ro_sa_seismicweapon": {
+      "name": "地屬性附加",
+      "rank": 5
+    },
+    "ro_sa_dragonology": {
+      "name": "龍知識",
+      "rank": 5
+    },
+    "ro_sa_violentgale": {
+      "name": "風元素領域",
+      "rank": 5
+    },
+    "ro_sa_landprotector": {
+      "name": "地元素領域",
+      "rank": 5
+    },
+    "ro_sa_dispell": {
+      "name": "魔法效果解除",
+      "rank": 5
+    },
+    "ro_sa_createcon": {
+      "name": "元素肯貝特製作",
+      "rank": 1
+    },
+    "ro_sa_elementwater": {
+      "name": "元素更換(水)",
+      "rank": 1
+    },
+    "ro_sa_elementground": {
+      "name": "元素更換(地)",
+      "rank": 1
+    },
+    "ro_sa_elementfire": {
+      "name": "元素更換(火)",
+      "rank": 1
+    },
+    "ro_sa_elementwind": {
+      "name": "元素更換(風)",
+      "rank": 1
+    },
+    "ro_ht_skidtrap": {
+      "name": "滑動陷阱",
+      "rank": 5
+    },
+    "ro_ht_landmine": {
+      "name": "地雷陷阱",
+      "rank": 5
+    },
+    "ro_ht_anklesnare": {
+      "name": "定位陷阱",
+      "rank": 5
+    },
+    "ro_ht_shockwave": {
+      "name": "魔耗陷阱",
+      "rank": 5
+    },
+    "ro_ht_flasher": {
+      "name": "強光陷阱",
+      "rank": 5
+    },
+    "ro_ht_freezingtrap": {
+      "name": "霜凍陷阱",
+      "rank": 5
+    },
+    "ro_ht_blastmine": {
+      "name": "定時爆炸陷阱",
+      "rank": 5
+    },
+    "ro_ht_removetrap": {
+      "name": "陷阱移除",
+      "rank": 1
+    },
+    "ro_ht_talkiebox": {
+      "name": "陷阱探查",
+      "rank": 1
+    },
+    "ro_ht_beastbane": {
+      "name": "動物殺手",
+      "rank": 10
+    },
+    "ro_ht_falcon": {
+      "name": "馴鷹術",
+      "rank": 1
+    },
+    "ro_ht_steelcrow": {
+      "name": "鋼製喙",
+      "rank": 10
+    },
+    "ro_ht_springtrap": {
+      "name": "爆破陷阱",
+      "rank": 5
+    },
+    "ro_ba_musicallesson": {
+      "name": "操控樂器",
+      "rank": 10
+    },
+    "ro_ba_musicalstrike": {
+      "name": "樂器攻擊",
+      "rank": 5
+    },
+    "ro_ba_frostjoker": {
+      "name": "冷笑話",
+      "rank": 5
+    },
+    "ro_ba_whistle": {
+      "name": "吹口哨",
+      "rank": 10
+    },
+    "ro_ba_assassincross": {
+      "name": "刺客的黃昏",
+      "rank": 10
+    },
+    "ro_ba_poembragi": {
+      "name": "布萊奇之詩",
+      "rank": 10
+    },
+    "ro_ba_appleidun": {
+      "name": "伊登的蘋果",
+      "rank": 10
+    },
+    "ro_bd_adaptation": {
+      "name": "臨機應變",
+      "rank": 1
+    },
+    "ro_bd_encore": {
+      "name": "安可",
+      "rank": 1
+    },
+    "ro_bd_richmankim": {
+      "name": "經驗值倍增",
+      "rank": 5
+    },
+    "ro_bd_eternalchaos": {
+      "name": "永遠的混沌",
+      "rank": 1
+    },
+    "ro_bd_ringnibelungen": {
+      "name": "尼貝隆根之戒指",
+      "rank": 5
+    },
+    "ro_bd_intoabyss": {
+      "name": "觸媒之所",
+      "rank": 1
+    },
+    "ro_ba_pangvoice": {
+      "name": "陣痛之聲",
+      "rank": 1
+    },
+    "ro_dc_dancinglesson": {
+      "name": "練習舞蹈",
+      "rank": 10
+    },
+    "ro_dc_throwarrow": {
+      "name": "纏箭投擲",
+      "rank": 5
+    },
+    "ro_dc_uglydance": {
+      "name": "醜陋之舞",
+      "rank": 5
+    },
+    "ro_dc_scream": {
+      "name": "驚聲尖叫",
+      "rank": 5
+    },
+    "ro_dc_humming": {
+      "name": "哼唱之音",
+      "rank": 10
+    },
+    "ro_dc_dontforgetme": {
+      "name": "勿忘我",
+      "rank": 10
+    },
+    "ro_dc_fortunekiss": {
+      "name": "女神之吻",
+      "rank": 10
+    },
+    "ro_dc_serviceforyou": {
+      "name": "為您服務",
+      "rank": 10
+    },
+    "ro_dc_winkcharm": {
+      "name": "眨眼之誘",
+      "rank": 1
+    },
+    "ro_all_resurrection": {
+      "name": "復活術",
+      "rank": 4
+    },
+    "ro_pr_macemastery": {
+      "name": "權杖使用熟練度",
+      "rank": 10
+    },
+    "ro_pr_suffragium": {
+      "name": "犧牲祈福",
+      "rank": 3
+    },
+    "ro_pr_aspersio": {
+      "name": "撒水祈福",
+      "rank": 5
+    },
+    "ro_pr_slowpoison": {
+      "name": "緩毒術",
+      "rank": 4
+    },
+    "ro_pr_strecovery": {
+      "name": "痊癒術",
+      "rank": 1
+    },
+    "ro_pr_kyrie": {
+      "name": "霸邪之陣",
+      "rank": 10
+    },
+    "ro_pr_gloria": {
+      "name": "幸運之頌歌",
+      "rank": 5
+    },
+    "ro_pr_lexdivina": {
+      "name": "沉默之術",
+      "rank": 10
+    },
+    "ro_pr_turnundead": {
+      "name": "轉生術",
+      "rank": 10
+    },
+    "ro_pr_lexaeterna": {
+      "name": "天使之怒",
+      "rank": 1
+    },
+    "ro_pr_redemptio": {
+      "name": "捨身取義",
+      "rank": 1
+    },
+    "ro_mo_ironhand": {
+      "name": "鐵沙掌",
+      "rank": 10
+    },
+    "ro_mo_spiritsrecovery": {
+      "name": "運氣調息",
+      "rank": 5
+    },
+    "ro_mo_absorbspirits": {
+      "name": "吸氣",
+      "rank": 1
+    },
+    "ro_mo_tripleattack": {
+      "name": "六合拳",
+      "rank": 10
+    },
+    "ro_mo_bodyrelocation": {
+      "name": "弓身彈影",
+      "rank": 1
+    },
+    "ro_mo_dodge": {
+      "name": "移花接木",
+      "rank": 10
+    },
+    "ro_mo_investigate": {
+      "name": "浸透勁",
+      "rank": 5
+    },
+    "ro_mo_steelbody": {
+      "name": "金剛不壞",
+      "rank": 5
+    },
+    "ro_mo_bladestop": {
+      "name": "真劍百破道",
+      "rank": 5
+    },
+    "ro_mo_kitranslation": {
+      "name": "振氣注入",
+      "rank": 1
+    },
+    "ro_mo_balkyoung": {
+      "name": "發勁",
+      "rank": 1
+    },
+    "ro_as_right": {
+      "name": "右手修練",
+      "rank": 5
+    },
+    "ro_as_left": {
+      "name": "左手修練",
+      "rank": 5
+    },
+    "ro_as_katar": {
+      "name": "拳刃修練",
+      "rank": 10
+    },
+    "ro_as_poisonreact": {
+      "name": "毒性反彈",
+      "rank": 10
+    },
+    "ro_as_splasher": {
+      "name": "毒性感染",
+      "rank": 10
+    },
+    "ro_as_sonicaccel": {
+      "name": "超音速投擲",
+      "rank": 1
+    },
+    "ro_rg_snatcher": {
+      "name": "強奪",
+      "rank": 10
+    },
+    "ro_rg_tunneldrive": {
+      "name": "潛遁",
+      "rank": 5
+    },
+    "ro_rg_stripshield": {
+      "name": "卸除盾牌",
+      "rank": 5
+    },
+    "ro_rg_striparmor": {
+      "name": "卸除鎧甲",
+      "rank": 5
+    },
+    "ro_rg_striphelm": {
+      "name": "卸除頭盔",
+      "rank": 5
+    },
+    "ro_rg_flaggraffiti": {
+      "name": "旗幟塗鴉",
+      "rank": 5
+    },
+    "ro_rg_cleaner": {
+      "name": "清洗",
+      "rank": 1
+    },
+    "ro_rg_gangster": {
+      "name": "流氓天國",
+      "rank": 1
+    },
+    "ro_rg_compulsion": {
+      "name": "強制減價",
+      "rank": 5
+    },
+    "ro_rg_plagiarism": {
+      "name": "抄襲",
+      "rank": 10
+    },
+    "ro_rg_closeconfine": {
+      "name": "緊密的約束",
+      "rank": 1
+    },
+    "ro_bs_iron": {
+      "name": "鐵製造",
+      "rank": 5
+    },
+    "ro_bs_steel": {
+      "name": "鋼製造",
+      "rank": 5
+    },
+    "ro_bs_enchantedstone": {
+      "name": "屬性石製造",
+      "rank": 5
+    },
+    "ro_bs_orideocon": {
+      "name": "神之金屬研究",
+      "rank": 5
+    },
+    "ro_bs_dagger": {
+      "name": "短劍製作",
+      "rank": 3
+    },
+    "ro_bs_sword": {
+      "name": "單手劍製作",
+      "rank": 3
+    },
+    "ro_bs_twohandsword": {
+      "name": "雙手劍製作",
+      "rank": 3
+    },
+    "ro_bs_axe": {
+      "name": "斧頭製作",
+      "rank": 3
+    },
+    "ro_bs_mace": {
+      "name": "鈍器製作",
+      "rank": 3
+    },
+    "ro_bs_knuckle": {
+      "name": "拳套製作",
+      "rank": 3
+    },
+    "ro_bs_spear": {
+      "name": "長矛製作",
+      "rank": 3
+    },
+    "ro_bs_hiltbinding": {
+      "name": "武器保有",
+      "rank": 1
+    },
+    "ro_bs_weaponresearch": {
+      "name": "武器研究",
+      "rank": 10
+    },
+    "ro_bs_repairweapon": {
+      "name": "武器修理",
+      "rank": 1
+    },
+    "ro_bs_skintemper": {
+      "name": "強化火屬性",
+      "rank": 5
+    },
+    "ro_bs_hammerfall": {
+      "name": "大地之擊",
+      "rank": 5
+    },
+    "ro_bs_adrenaline": {
+      "name": "速度激發",
+      "rank": 5
+    },
+    "ro_bs_overthrust": {
+      "name": "凶砍",
+      "rank": 5
+    },
+    "ro_bs_maximize": {
+      "name": "武器值最大化",
+      "rank": 5
+    },
+    "ro_bs_unfairlytrick": {
+      "name": "詭計的商術",
+      "rank": 1
+    },
+    "ro_bs_adrenaline2": {
+      "name": "所有速度激發",
+      "rank": 1
+    },
+    "ro_am_axemastery": {
+      "name": "斧頭使用熟練度",
+      "rank": 10
+    },
+    "ro_am_learningpotion": {
+      "name": "知識藥水",
+      "rank": 10
+    },
+    "ro_am_pharmacy": {
+      "name": "配藥",
+      "rank": 10
+    },
+    "ro_am_spheremine": {
+      "name": "氣泡蟲召喚",
+      "rank": 5
+    },
+    "ro_am_cp_weapon": {
+      "name": "化學武器保護",
+      "rank": 5
+    },
+    "ro_am_cp_shield": {
+      "name": "化學盾牌保護",
+      "rank": 5
+    },
+    "ro_am_cp_helm": {
+      "name": "化學頭盔保護",
+      "rank": 5
+    },
+    "ro_am_rest": {
+      "name": "安息",
+      "rank": 1
+    },
+    "ro_am_resurrecthomun": {
+      "name": "復活生命體",
+      "rank": 5
+    },
+    "ro_am_berserkpitcher": {
+      "name": "菠色克投擲",
+      "rank": 1
+    },
+    "ro_am_twilight1": {
+      "name": "寬廣配藥",
+      "rank": 1
+    },
+    "ro_am_twilight2": {
+      "name": "寬廣配藥",
+      "rank": 1
+    },
+    "ro_am_twilight3": {
+      "name": "寬廣配藥",
+      "rank": 1
+    },
+    "ro_sg_feel": {
+      "name": "太陽和月亮和星星的感覺",
+      "rank": 3
+    },
+    "ro_sg_moon_warm": {
+      "name": "月亮的溫暖",
+      "rank": 3
+    },
+    "ro_sg_star_warm": {
+      "name": "星星的溫暖",
+      "rank": 3
+    },
+    "ro_sg_sun_comfort": {
+      "name": "太陽的平安感",
+      "rank": 4
+    },
+    "ro_sg_moon_comfort": {
+      "name": "月亮的平安感",
+      "rank": 4
+    },
+    "ro_sg_star_comfort": {
+      "name": "星星的平安感",
+      "rank": 4
+    },
+    "ro_sg_hate": {
+      "name": "太陽和月亮和星星的憎惡",
+      "rank": 3
+    },
+    "ro_sg_sun_anger": {
+      "name": "太陽的憤怒",
+      "rank": 3
+    },
+    "ro_sg_moon_anger": {
+      "name": "月亮的憤怒",
+      "rank": 3
+    },
+    "ro_sg_star_anger": {
+      "name": "星星的憤怒",
+      "rank": 3
+    },
+    "ro_sg_sun_bless": {
+      "name": "太陽的祝福",
+      "rank": 5
+    },
+    "ro_sg_moon_bless": {
+      "name": "月亮的祝福",
+      "rank": 5
+    },
+    "ro_sg_star_bless": {
+      "name": "星星的祝福",
+      "rank": 5
+    },
+    "ro_sg_devil": {
+      "name": "太陽和月亮和星星的惡魔",
+      "rank": 10
+    },
+    "ro_sg_friend": {
+      "name": "太陽和月亮和星星的朋友",
+      "rank": 3
+    },
+    "ro_sg_knowledge": {
+      "name": "太陽和月亮和星星的知識",
+      "rank": 10
+    },
+    "ro_sl_alchemist": {
+      "name": "鍊金術師的靈魂",
+      "rank": 5
+    },
+    "ro_sl_monk": {
+      "name": "武道家的靈魂",
+      "rank": 5
+    },
+    "ro_sl_star": {
+      "name": "拳聖的靈魂",
+      "rank": 5
+    },
+    "ro_sl_sage": {
+      "name": "賢者的靈魂",
+      "rank": 5
+    },
+    "ro_sl_crusader": {
+      "name": "十字軍的靈魂",
+      "rank": 5
+    },
+    "ro_sl_supernovice": {
+      "name": "超級初學者的靈魂",
+      "rank": 5
+    },
+    "ro_sl_knight": {
+      "name": "騎士的靈魂",
+      "rank": 5
+    },
+    "ro_sl_wizard": {
+      "name": "巫師的靈魂",
+      "rank": 5
+    },
+    "ro_sl_priest": {
+      "name": "祭司的靈魂",
+      "rank": 5
+    },
+    "ro_sl_barddancer": {
+      "name": "吟遊詩人和舞孃的靈魂",
+      "rank": 5
+    },
+    "ro_sl_rogue": {
+      "name": "流氓的靈魂",
+      "rank": 5
+    },
+    "ro_sl_assasin": {
+      "name": "刺客的靈魂",
+      "rank": 5
+    },
+    "ro_sl_blacksmith": {
+      "name": "鐵匠的靈魂",
+      "rank": 5
+    },
+    "ro_sl_hunter": {
+      "name": "獵人的靈魂",
+      "rank": 5
+    },
+    "ro_sl_soullinker": {
+      "name": "悟靈士的靈魂",
+      "rank": 5
+    },
+    "ro_sl_kaite": {
+      "name": "凱易特",
+      "rank": 7
+    },
+    "ro_sl_kaina": {
+      "name": "凱易娜",
+      "rank": 7
+    },
+    "ro_sl_swoo": {
+      "name": "艾斯誣",
+      "rank": 7
+    },
+    "ro_sl_ske": {
+      "name": "艾斯克",
+      "rank": 3
+    },
+    "ro_sl_ska": {
+      "name": "艾斯卡",
+      "rank": 3
+    },
+    "ro_sl_high": {
+      "name": "一轉上等職業的靈魂",
+      "rank": 5
+    }
   },
   "renewal": {
-    "arrow_repel": {"key": "AC_CHARGEARROW", "name": "衝鋒箭", "rank": 1, "kind": "attack", "target": "Attack", "ratio": 150, "range": -9, "knock": 6, "cast": 400, "fixed": 800, "behavior": "knock"},
-    "concentration": {"key": "AC_CONCENTRATION", "name": "心神凝聚", "rank": 10, "kind": "concentrate", "target": "Self", "duration": [60000, 80000, 100000, 120000, 140000, 160000, 180000, 200000, 220000, 240000]},
-    "double_strafe": {"key": "AC_DOUBLE", "name": "二連矢", "rank": 10, "kind": "attack", "target": "Attack", "ratio": [100, 110, 120, 130, 140, 150, 160, 170, 180, 190], "hits": 2, "range": -9, "delay": 100, "duration": 100},
-    "making_arrow": {"key": "AC_MAKINGARROW", "name": "製作箭", "rank": 1, "kind": "review", "target": "Self"},
-    "owls_eye": {"key": "AC_OWL", "name": "鶚梟之眼", "rank": 10, "kind": "owl"},
-    "arrow_shower": {"key": "AC_SHOWER", "name": "箭雨", "rank": 10, "kind": "attack", "target": "Ground", "ratio": [160, 170, 180, 190, 200, 210, 220, 230, 240, 250], "range": -9, "area": [1, 1, 1, 1, 1, 2, 2, 2, 2, 2], "knock": 2, "delay": 100, "duration": 100},
-    "vultures_eye": {"key": "AC_VULTURE", "name": "蒼鷹之眼", "rank": 10, "kind": "vulture"},
-    "ro_all_buying_store": {"key": "ALL_BUYING_STORE", "name": "開設購買商店(BUYING STORE)", "rank": 1, "kind": "review", "target": "Self"},
-    "ro_all_resurrection": {"key": "ALL_RESURRECTION", "name": "復活術", "rank": 4, "kind": "review", "magic": true, "target": "Support"},
-    "angelus": {"key": "AL_ANGELUS", "name": "天使之障壁", "rank": 10, "kind": "angelus", "magic": true, "target": "Self", "cast": 350, "fixed": 150, "delay": 500, "cd": 30000, "duration": [30000, 60000, 90000, 120000, 150000, 180000, 210000, 240000, 270000, 300000]},
-    "blessing": {"key": "AL_BLESSING", "name": "天使之賜福", "rank": 10, "kind": "blessing", "magic": true, "target": "Support", "duration": [60000, 80000, 100000, 120000, 140000, 160000, 180000, 200000, 220000, 240000]},
-    "signum_crucis": {"key": "AL_CRUCIS", "name": "天使之光", "rank": 10, "kind": "review", "magic": true, "target": "Self"},
-    "ro_al_cure": {"key": "AL_CURE", "name": "治療術", "rank": 1, "kind": "review", "magic": true, "target": "Support"},
-    "decrease_agi": {"key": "AL_DECAGI", "name": "緩速術", "rank": 10, "kind": "decreaseAgi", "magic": true, "target": "Attack", "cast": 750, "fixed": 250, "delay": 1000, "duration": [40000, 50000, 60000, 70000, 80000, 90000, 100000, 110000, 120000, 130000]},
-    "demon_bane": {"key": "AL_DEMONBANE", "name": "天使之擊", "rank": 10, "kind": "review"},
-    "divine_protection": {"key": "AL_DP", "name": "天使之護", "rank": 10, "kind": "review"},
-    "heal": {"key": "AL_HEAL", "name": "治癒術", "rank": 10, "kind": "heal", "magic": true, "target": "Support", "delay": 500},
-    "holy_light": {"key": "AL_HOLYLIGHT", "name": "神聖之光", "rank": 1, "kind": "attack", "magic": true, "target": "Attack", "ratio": 125, "range": 9, "element": "Holy", "cast": 800, "fixed": 200},
-    "aqua_benedicta": {"key": "AL_HOLYWATER", "name": "天使之淚", "rank": 1, "kind": "review", "magic": true, "target": "Self"},
-    "increase_agi": {"key": "AL_INCAGI", "name": "加速術", "rank": 10, "kind": "increaseAgi", "magic": true, "target": "Support", "cast": 800, "fixed": 200, "delay": 400, "duration": [60000, 80000, 100000, 120000, 140000, 160000, 180000, 200000, 220000, 240000]},
-    "ro_al_pneuma": {"key": "AL_PNEUMA", "name": "光之障壁", "rank": 1, "kind": "review", "magic": true, "target": "Ground"},
-    "ruwach": {"key": "AL_RUWACH", "name": "光獵", "rank": 1, "kind": "review", "magic": true, "target": "Self"},
-    "ro_al_teleport": {"key": "AL_TELEPORT", "name": "瞬間移動", "rank": 2, "kind": "teleport", "magic": true, "target": "Self"},
-    "ro_al_warp": {"key": "AL_WARP", "name": "傳送之陣", "rank": 4, "kind": "review", "magic": true, "target": "Ground"},
-    "acid_terror": {"key": "AM_ACIDTERROR", "name": "強酸攻擊", "rank": 5, "kind": "review", "target": "Attack"},
-    "ro_am_axemastery": {"key": "AM_AXEMASTERY", "name": "斧頭使用熟練度", "rank": 10, "kind": "axeMastery"},
-    "ro_am_berserkpitcher": {"key": "AM_BERSERKPITCHER", "name": "菠色克投擲", "rank": 1, "kind": "review", "target": "Support"},
-    "homunculus": {"key": "AM_BIOETHICS", "name": "生命倫理", "rank": 1, "kind": "native"},
-    "call_homunculus": {"key": "AM_CALLHOMUN", "name": "生命體召喚", "rank": 1, "kind": "native", "target": "Self", "area": 1, "duration": 1800000},
-    "summon_flora": {"key": "AM_CANNIBALIZE", "name": "生物調撥", "rank": 5, "kind": "native", "target": "Ground", "range": 4, "cast": 1600, "fixed": 400, "delay": 500, "duration": [300000, 240000, 180000, 120000, 60000]},
-    "chemical_protection": {"key": "AM_CP_ARMOR", "name": "化學鎧甲保護", "rank": 5, "kind": "review", "target": "Support"},
-    "ro_am_cp_helm": {"key": "AM_CP_HELM", "name": "化學頭盔保護", "rank": 5, "kind": "review", "target": "Support"},
-    "ro_am_cp_shield": {"key": "AM_CP_SHIELD", "name": "化學盾牌保護", "rank": 5, "kind": "review", "target": "Support"},
-    "ro_am_cp_weapon": {"key": "AM_CP_WEAPON", "name": "化學武器保護", "rank": 5, "kind": "review", "target": "Support"},
-    "demonstration": {"key": "AM_DEMONSTRATION", "name": "火煙瓶投擲", "rank": 5, "kind": "native", "target": "Ground", "ratio": [120, 140, 160, 180, 200], "range": 9, "element": "Fire", "cast": 800, "fixed": 200, "delay": 500, "duration": [40000, 45000, 50000, 55000, 60000]},
-    "ro_am_learningpotion": {"key": "AM_LEARNINGPOTION", "name": "知識藥水", "rank": 10, "kind": "review"},
-    "ro_am_pharmacy": {"key": "AM_PHARMACY", "name": "配藥", "rank": 10, "kind": "review", "target": "Self"},
-    "potion_pitcher": {"key": "AM_POTIONPITCHER", "name": "藥水投擲", "rank": 5, "kind": "native", "target": "Support", "range": 9, "delay": 500},
-    "ro_am_rest": {"key": "AM_REST", "name": "安息", "rank": 1, "kind": "review", "target": "Self"},
-    "ro_am_resurrecthomun": {"key": "AM_RESURRECTHOMUN", "name": "復活生命體", "rank": 5, "kind": "review", "target": "Self"},
-    "ro_am_spheremine": {"key": "AM_SPHEREMINE", "name": "氣泡蟲召喚", "rank": 5, "kind": "review", "target": "Ground"},
-    "ro_am_twilight1": {"key": "AM_TWILIGHT1", "name": "寬廣配藥", "rank": 1, "kind": "review", "target": "Self"},
-    "ro_am_twilight2": {"key": "AM_TWILIGHT2", "name": "寬廣配藥", "rank": 1, "kind": "review", "target": "Self"},
-    "ro_am_twilight3": {"key": "AM_TWILIGHT3", "name": "寬廣配藥", "rank": 1, "kind": "review", "target": "Self"},
-    "cloaking": {"key": "AS_CLOAKING", "name": "偽裝", "rank": 10, "kind": "hide", "target": "Self", "duration": [500, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000]},
-    "enchant_poison": {"key": "AS_ENCHANTPOISON", "name": "塗毒", "rank": 10, "kind": "native", "target": "Support", "range": 1, "element": "Poison", "duration": [30000, 45000, 60000, 75000, 90000, 105000, 120000, 135000, 150000, 165000], "duration2": [10000, 20000, 30000, 40000, 50000, 60000, 70000, 80000, 90000, 100000]},
-    "grimtooth": {"key": "AS_GRIMTOOTH", "name": "無影之牙", "rank": 5, "kind": "review", "target": "Attack"},
-    "ro_as_katar": {"key": "AS_KATAR", "name": "拳刃修練", "rank": 10, "kind": "katarMastery"},
-    "ro_as_left": {"key": "AS_LEFT", "name": "左手修練", "rank": 5, "kind": "review"},
-    "ro_as_poisonreact": {"key": "AS_POISONREACT", "name": "毒性反彈", "rank": 10, "kind": "review", "target": "Self"},
-    "ro_as_right": {"key": "AS_RIGHT", "name": "右手修練", "rank": 5, "kind": "review"},
-    "ro_as_sonicaccel": {"key": "AS_SONICACCEL", "name": "超音速投擲", "rank": 1, "kind": "review"},
-    "sonic_blow": {"key": "AS_SONICBLOW", "name": "音速投擲", "rank": 10, "kind": "review", "target": "Attack"},
-    "ro_as_splasher": {"key": "AS_SPLASHER", "name": "毒性感染", "rank": 10, "kind": "review", "target": "Attack"},
-    "venom_dust": {"key": "AS_VENOMDUST", "name": "病毒散播", "rank": 10, "kind": "native", "target": "Ground", "range": 2, "element": "Poison", "duration": [5000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000], "duration2": 18000},
-    "venom_knife": {"key": "AS_VENOMKNIFE", "name": "毒刃", "rank": 1, "kind": "review", "target": "Attack"},
-    "ro_ba_appleidun": {"key": "BA_APPLEIDUN", "name": "伊登的蘋果", "rank": 10, "kind": "review", "target": "Self"},
-    "ro_ba_assassincross": {"key": "BA_ASSASSINCROSS", "name": "刺客的黃昏", "rank": 10, "kind": "review", "target": "Self"},
-    "dissonance": {"key": "BA_DISSONANCE", "name": "不諧和音", "rank": 5, "kind": "review", "magic": true, "target": "Self"},
-    "ro_ba_frostjoker": {"key": "BA_FROSTJOKER", "name": "冷笑話", "rank": 5, "kind": "review", "target": "Self"},
-    "ro_ba_musicallesson": {"key": "BA_MUSICALLESSON", "name": "操控樂器", "rank": 10, "kind": "review"},
-    "ro_ba_musicalstrike": {"key": "BA_MUSICALSTRIKE", "name": "樂器攻擊", "rank": 5, "kind": "attack", "target": "Attack", "ratio": [150, 190, 230, 270, 310], "hits": 2, "range": 9, "cast": 500, "delay": 300},
-    "ro_ba_pangvoice": {"key": "BA_PANGVOICE", "name": "陣痛之聲", "rank": 1, "kind": "review", "target": "Attack"},
-    "ro_ba_poembragi": {"key": "BA_POEMBRAGI", "name": "布萊奇之詩", "rank": 10, "kind": "review", "target": "Self"},
-    "ro_ba_whistle": {"key": "BA_WHISTLE", "name": "吹口哨", "rank": 10, "kind": "review", "target": "Self"},
-    "ro_bd_adaptation": {"key": "BD_ADAPTATION", "name": "臨機應變", "rank": 1, "kind": "review", "target": "Self"},
-    "drum_battlefield": {"key": "BD_DRUMBATTLEFIELD", "name": "戰鼓震天", "rank": 5, "kind": "review", "target": "Self"},
-    "ro_bd_encore": {"key": "BD_ENCORE", "name": "安可", "rank": 1, "kind": "review", "target": "Self"},
-    "ro_bd_eternalchaos": {"key": "BD_ETERNALCHAOS", "name": "永遠的混沌", "rank": 1, "kind": "review", "target": "Self"},
-    "ro_bd_intoabyss": {"key": "BD_INTOABYSS", "name": "觸媒之所", "rank": 1, "kind": "review", "target": "Self"},
-    "lullaby": {"key": "BD_LULLABY", "name": "搖籃曲", "rank": 1, "kind": "review", "target": "Self"},
-    "ro_bd_richmankim": {"key": "BD_RICHMANKIM", "name": "經驗值倍增", "rank": 5, "kind": "review", "target": "Self"},
-    "ro_bd_ringnibelungen": {"key": "BD_RINGNIBELUNGEN", "name": "尼貝隆根之戒指", "rank": 5, "kind": "review", "target": "Self"},
-    "lokis_veil": {"key": "BD_ROKISWEIL", "name": "洛奇的悲鳴", "rank": 1, "kind": "review", "target": "Self"},
-    "siegfried": {"key": "BD_SIEGFRIED", "name": "不死神齊格弗里德", "rank": 5, "kind": "review", "target": "Self"},
-    "ro_bs_adrenaline": {"key": "BS_ADRENALINE", "name": "速度激發", "rank": 5, "kind": "adrenaline", "target": "Self"},
-    "ro_bs_adrenaline2": {"key": "BS_ADRENALINE2", "name": "所有速度激發", "rank": 1, "kind": "review", "target": "Self"},
-    "ro_bs_axe": {"key": "BS_AXE", "name": "斧頭製作", "rank": 3, "kind": "review"},
-    "ro_bs_dagger": {"key": "BS_DAGGER", "name": "短劍製作", "rank": 3, "kind": "review"},
-    "ro_bs_enchantedstone": {"key": "BS_ENCHANTEDSTONE", "name": "屬性石製造", "rank": 5, "kind": "review"},
-    "ore_discovery": {"key": "BS_FINDINGORE", "name": "尋找礦石", "rank": 1, "kind": "review"},
-    "greed": {"key": "BS_GREED", "name": "貪婪", "rank": 1, "kind": "review", "target": "Self"},
-    "ro_bs_hammerfall": {"key":"BS_HAMMERFALL","name":"大地之擊","rank":5,"kind":"hammerFall","target":"Ground","area":2,"range":1,"duration2":4500,"stunChance":[30,40,50,60,70],"effectDelay":1000},
-    "ro_bs_hiltbinding": {"key": "BS_HILTBINDING", "name": "武器保有", "rank": 1, "kind": "hiltBinding"},
-    "ro_bs_iron": {"key": "BS_IRON", "name": "鐵製造", "rank": 5, "kind": "review"},
-    "ro_bs_knuckle": {"key": "BS_KNUCKLE", "name": "拳套製作", "rank": 3, "kind": "review"},
-    "ro_bs_mace": {"key": "BS_MACE", "name": "鈍器製作", "rank": 3, "kind": "review"},
-    "ro_bs_maximize": {"key": "BS_MAXIMIZE", "name": "武器值最大化", "rank": 5, "kind": "maximizeWeapon", "target": "Self"},
-    "ro_bs_orideocon": {"key": "BS_ORIDEOCON", "name": "神之金屬研究", "rank": 5, "kind": "review"},
-    "ro_bs_overthrust": {"key": "BS_OVERTHRUST", "name": "凶砍", "rank": 5, "kind": "overthrust", "target": "Self"},
-    "ro_bs_repairweapon": {"key": "BS_REPAIRWEAPON", "name": "武器修理", "rank": 1, "kind": "review", "target": "Support"},
-    "ro_bs_skintemper": {"key": "BS_SKINTEMPER", "name": "強化火屬性", "rank": 5, "kind": "skinTemper"},
-    "ro_bs_spear": {"key": "BS_SPEAR", "name": "長矛製作", "rank": 3, "kind": "review"},
-    "ro_bs_steel": {"key": "BS_STEEL", "name": "鋼製造", "rank": 5, "kind": "review"},
-    "ro_bs_sword": {"key": "BS_SWORD", "name": "單手劍製作", "rank": 3, "kind": "review"},
-    "ro_bs_twohandsword": {"key": "BS_TWOHANDSWORD", "name": "雙手劍製作", "rank": 3, "kind": "review"},
-    "ro_bs_unfairlytrick": {"key": "BS_UNFAIRLYTRICK", "name": "詭計的商術", "rank": 1, "kind": "review"},
-    "weapon_perfection": {"key": "BS_WEAPONPERFECT", "name": "無視體型攻擊", "rank": 5, "kind": "weaponPerfection", "target": "Self"},
-    "ro_bs_weaponresearch": {"key": "BS_WEAPONRESEARCH", "name": "武器研究", "rank": 10, "kind": "weaponResearch"},
-    "auto_guard": {"key": "CR_AUTOGUARD", "name": "自動防禦", "rank": 10, "kind": "native", "target": "Self", "duration": 300000},
-    "ro_cr_defender": {"key": "CR_DEFENDER", "name": "光之盾", "rank": 5, "kind": "review", "target": "Self"},
-    "ro_cr_devotion": {"key": "CR_DEVOTION", "name": "犧牲", "rank": 5, "kind": "review", "target": "Support"},
-    "grand_cross": {"key": "CR_GRANDCROSS", "name": "聖十字審判", "rank": 10, "kind": "review", "magic": true, "target": "Self"},
-    "holy_cross": {"key": "CR_HOLYCROSS", "name": "聖十字攻擊", "rank": 10, "kind": "review", "target": "Attack"},
-    "ro_cr_providence": {"key": "CR_PROVIDENCE", "name": "神祐之光", "rank": 5, "kind": "review", "target": "Support"},
-    "ro_cr_reflectshield": {"key": "CR_REFLECTSHIELD", "name": "反射盾", "rank": 10, "kind": "review", "target": "Self"},
-    "shield_boomerang": {"key": "CR_SHIELDBOOMERANG", "name": "迴旋盾擊", "rank": 5, "kind": "attack", "target": "Attack", "ratio": [80, 160, 240, 320, 400], "range": [3, 5, 7, 9, 11], "delay": 700},
-    "shield_charge": {"key": "CR_SHIELDCHARGE", "name": "盾擊", "rank": 5, "kind": "review", "target": "Attack"},
-    "ro_cr_shrink": {"key": "CR_SHRINK", "name": "退縮", "rank": 1, "kind": "review", "target": "Self"},
-    "spear_quicken": {"key": "CR_SPEARQUICKEN", "name": "長矛加速術", "rank": 10, "kind": "native", "target": "Self", "duration": [30000, 60000, 90000, 120000, 150000, 180000, 210000, 240000, 270000, 300000]},
-    "ro_cr_trust": {"key": "CR_TRUST", "name": "信任", "rank": 10, "kind": "review"},
-    "ro_dc_dancinglesson": {"key": "DC_DANCINGLESSON", "name": "練習舞蹈", "rank": 10, "kind": "review"},
-    "ro_dc_dontforgetme": {"key": "DC_DONTFORGETME", "name": "勿忘我", "rank": 10, "kind": "review", "target": "Self"},
-    "ro_dc_fortunekiss": {"key": "DC_FORTUNEKISS", "name": "女神之吻", "rank": 10, "kind": "review", "target": "Self"},
-    "ro_dc_humming": {"key": "DC_HUMMING", "name": "哼唱之音", "rank": 10, "kind": "review", "target": "Self"},
-    "ro_dc_scream": {"key": "DC_SCREAM", "name": "驚聲尖叫", "rank": 5, "kind": "review", "target": "Self"},
-    "ro_dc_serviceforyou": {"key": "DC_SERVICEFORYOU", "name": "為您服務", "rank": 10, "kind": "review", "target": "Self"},
-    "ro_dc_throwarrow": {"key": "DC_THROWARROW", "name": "纏箭投擲", "rank": 5, "kind": "attack", "target": "Attack", "ratio": [150, 190, 230, 270, 310], "hits": 2, "range": 9, "cast": 500, "delay": 300},
-    "ro_dc_uglydance": {"key": "DC_UGLYDANCE", "name": "醜陋之舞", "rank": 5, "kind": "review", "target": "Self"},
-    "ro_dc_winkcharm": {"key": "DC_WINKCHARM", "name": "眨眼之誘", "rank": 1, "kind": "review", "target": "Attack"},
-    "ro_gs_adjustment": {"key": "GS_ADJUSTMENT", "name": "終極閃躲", "rank": 1, "kind": "review", "target": "Self"},
-    "ro_gs_bullseye": {"key": "GS_BULLSEYE", "name": "公牛之眼", "rank": 1, "kind": "review", "target": "Attack"},
-    "chain_action": {"key": "GS_CHAINACTION", "name": "連鎖衝擊", "rank": 10, "kind": "review"},
-    "ro_gs_cracker": {"key": "GS_CRACKER", "name": "轟然巨響", "rank": 1, "kind": "review", "target": "Attack", "behavior": "cracker"},
-    "desperado": {"key": "GS_DESPERADO", "name": "亡命之徒", "rank": 10, "kind": "review", "target": "Self"},
-    "ro_gs_disarm": {"key": "GS_DISARM", "name": "拋戈卸甲", "rank": 5, "kind": "review", "target": "Attack"},
-    "ro_gs_dust": {"key": "GS_DUST", "name": "彈片四射", "rank": 10, "kind": "attack", "target": "Attack", "ratio": [150, 200, 250, 300, 350, 400, 450, 500, 550, 600], "range": 2, "knock": 5, "delay": 1000},
-    "ro_gs_fling": {"key": "GS_FLING", "name": "投擲硬幣", "rank": 1, "kind": "review", "target": "Attack"},
-    "ro_gs_fullbuster": {"key": "GS_FULLBUSTER", "name": "全面破壞", "rank": 10, "kind": "attack", "target": "Attack", "ratio": [400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300], "range": -9, "cast": 800, "fixed": 200, "delay": [1200, 1400, 1600, 1800, 2000, 2200, 2400, 2600, 2800, 3000], "duration2": 10000},
-    "ro_gs_gatlingfever": {"key": "GS_GATLINGFEVER", "name": "格林狂熱", "rank": 10, "kind": "review", "target": "Self"},
-    "ro_gs_glittering": {"key": "GS_GLITTERING", "name": "裝滿硬幣", "rank": 5, "kind": "coin", "target": "Self", "duration": 600000},
-    "ground_drift": {"key": "GS_GROUNDDRIFT", "name": "四面埋伏", "rank": 10, "kind": "review", "target": "Ground"},
-    "ro_gs_increasing": {"key": "GS_INCREASING", "name": "命中率遞增", "rank": 1, "kind": "increasing", "target": "Self", "delay": 1000, "duration": 60000},
-    "madness_canceller": {"key": "GS_MADNESSCANCEL", "name": "瘋狂凱斯樂", "rank": 1, "kind": "review", "target": "Self"},
-    "ro_gs_magicalbullet": {"key": "GS_MAGICALBULLET", "name": "魔術彈", "rank": 1, "kind": "review", "magic": true, "target": "Self"},
-    "ro_gs_piercingshot": {"key": "GS_PIERCINGSHOT", "name": "霹靂彈", "rank": 5, "kind": "review", "target": "Attack"},
-    "rapid_shower": {"key": "GS_RAPIDSHOWER", "name": "五連擊", "rank": 10, "kind": "attack", "target": "Attack", "ratio": [550, 600, 650, 700, 750, 800, 850, 900, 950, 1000], "hits": -5, "range": -9, "delay": 1500},
-    "single_action": {"key": "GS_SINGLEACTION", "name": "單槍射擊", "rank": 10, "kind": "singleaction"},
-    "snake_eye": {"key": "GS_SNAKEEYE", "name": "瞄準之眼", "rank": 10, "kind": "snakeeye"},
-    "spread_attack": {"key": "GS_SPREADATTACK", "name": "火力全開", "rank": 10, "kind": "attack", "target": "Attack", "ratio": [130, 160, 190, 220, 250, 280, 310, 340, 370, 400], "range": -9, "area": [1, 1, 1, 2, 2, 2, 3, 3, 3, 4], "delay": 1000},
-    "tracking": {"key": "GS_TRACKING", "name": "百步穿楊", "rank": 10, "kind": "attack", "target": "Attack", "ratio": [300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200], "range": -9, "cast": [600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500], "delay": 1500},
-    "triple_action": {"key": "GS_TRIPLEACTION", "name": "三連攻擊", "rank": 1, "kind": "attack", "target": "Attack", "ratio": 150, "hits": 3, "range": -9, "delay": 1000},
-    "ro_ht_anklesnare": {"key": "HT_ANKLESNARE", "name": "定位陷阱", "rank": 5, "kind": "review", "target": "Ground"},
-    "ro_ht_beastbane": {"key": "HT_BEASTBANE", "name": "動物殺手", "rank": 10, "kind": "review"},
-    "ro_ht_blastmine": {"key": "HT_BLASTMINE", "name": "定時爆炸陷阱", "rank": 5, "kind": "review", "target": "Ground"},
-    "blitz_beat": {"key": "HT_BLITZBEAT", "name": "閃電衝擊", "rank": 5, "kind": "native", "target": "Attack", "hits": [1, 2, 3, 4, 5], "range": 5, "area": 1, "cast": 800, "fixed": 200, "delay": 1000},
-    "claymore_trap": {"key": "HT_CLAYMORETRAP", "name": "爆散陷阱", "rank": 5, "kind": "native", "target": "Ground", "range": 3, "area": 2, "element": "Fire", "cast": 500, "fixed": 300, "delay": 1000, "duration": [20000, 40000, 60000, 80000, 100000]},
-    "detecting": {"key": "HT_DETECTING", "name": "獵鷹尋敵", "rank": 4, "kind": "review", "target": "Ground"},
-    "ro_ht_falcon": {"key": "HT_FALCON", "name": "馴鷹術", "rank": 1, "kind": "review"},
-    "ro_ht_flasher": {"key": "HT_FLASHER", "name": "強光陷阱", "rank": 5, "kind": "review", "target": "Ground"},
-    "ro_ht_freezingtrap": {"key": "HT_FREEZINGTRAP", "name": "霜凍陷阱", "rank": 5, "kind": "review", "target": "Ground"},
-    "ro_ht_landmine": {"key": "HT_LANDMINE", "name": "地雷陷阱", "rank": 5, "kind": "review", "target": "Ground"},
-    "phantasmic_arrow": {"key": "HT_PHANTASMIC", "name": "幻影箭", "rank": 1, "kind": "attack", "target": "Attack", "ratio": 500, "range": -9, "knock": 3, "element": "Wind"},
-    "beast_strafing": {"key": "HT_POWER", "name": "動物猛擊", "rank": 1, "kind": "review", "target": "Attack"},
-    "ro_ht_removetrap": {"key": "HT_REMOVETRAP", "name": "陷阱移除", "rank": 1, "kind": "review", "target": "Trap"},
-    "sandman": {"key": "HT_SANDMAN", "name": "睡魔陷阱", "rank": 5, "kind": "review", "target": "Ground"},
-    "ro_ht_shockwave": {"key": "HT_SHOCKWAVE", "name": "魔耗陷阱", "rank": 5, "kind": "review", "target": "Ground"},
-    "ro_ht_skidtrap": {"key": "HT_SKIDTRAP", "name": "滑動陷阱", "rank": 5, "kind": "review", "target": "Ground"},
-    "ro_ht_springtrap": {"key": "HT_SPRINGTRAP", "name": "爆破陷阱", "rank": 5, "kind": "review", "target": "Trap"},
-    "ro_ht_steelcrow": {"key": "HT_STEELCROW", "name": "鋼製喙", "rank": 10, "kind": "review"},
-    "ro_ht_talkiebox": {"key": "HT_TALKIEBOX", "name": "陷阱探查", "rank": 1, "kind": "review", "target": "Ground"},
-    "auto_counter": {"key": "KN_AUTOCOUNTER", "name": "反擊", "rank": 5, "kind": "native", "target": "Self", "duration": [400, 800, 1200, 1600, 2000]},
-    "bowling_bash": {"key": "KN_BOWLINGBASH", "name": "怪物互擊", "rank": 10, "kind": "attack", "target": "Attack", "ratio": [140, 180, 220, 260, 300, 340, 380, 420, 460, 500], "hits": 2, "range": -2, "area": 2, "knock": [1, 1, 2, 2, 3, 3, 4, 4, 5, 5], "fixed": 350, "delay": 300, "cd": 1000, "duration": 1000},
-    "brandish_spear": {"key": "KN_BRANDISHSPEAR", "name": "騎乘攻擊", "rank": 10, "kind": "review", "target": "Attack"},
-    "ro_kn_cavaliermastery": {"key": "KN_CAVALIERMASTERY", "name": "騎兵修練", "rank": 5, "kind": "review"},
-    "charge_attack": {"key": "KN_CHARGEATK", "name": "衝鋒攻擊", "rank": 1, "kind": "attack", "target": "Attack", "ratio": 700, "range": 14, "knock": 2, "cd": 500},
-    "ro_kn_onehand": {"key": "KN_ONEHAND", "name": "單手劍攻擊速度增加", "rank": 1, "kind": "review", "target": "Self"},
-    "pierce": {"key": "KN_PIERCE", "name": "連刺攻擊", "rank": 10, "kind": "attack", "target": "Attack", "ratio": [110, 120, 130, 140, 150, 160, 170, 180, 190, 200], "hits": 3, "range": -2, "behavior": "pierce"},
-    "peco": {"key": "KN_RIDING", "name": "騎乘術", "rank": 1, "kind": "review"},
-    "spear_boomerang": {"key": "KN_SPEARBOOMERANG", "name": "投擲長矛攻擊", "rank": 5, "kind": "attack", "target": "Attack", "ratio": [150, 200, 250, 300, 350], "range": [3, 5, 7, 9, 11], "delay": 1000},
-    "ro_kn_spearmastery": {"key": "KN_SPEARMASTERY", "name": "長矛使用熟練度", "rank": 10, "kind": "spearMastery"},
-    "ro_kn_spearstab": {"key": "KN_SPEARSTAB", "name": "長矛刺擊", "rank": 10, "kind": "attack", "target": "Attack", "ratio": [120, 140, 160, 180, 200, 220, 240, 260, 280, 300], "range": -4, "knock": 6, "behavior": "spearStab"},
-    "ro_kn_twohandquicken": {"key": "KN_TWOHANDQUICKEN", "name": "雙手劍攻擊速度增加", "rank": 10, "kind": "review", "target": "Self"},
-    "ro_mc_cartdecorate": {"key": "MC_CARTDECORATE", "name": "改裝手推車II", "rank": 1, "kind": "review", "target": "Self"},
-    "cart_revolution": {"key": "MC_CARTREVOLUTION", "name": "手推車攻擊", "rank": 1, "kind": "attack", "target": "Attack", "ratio": 250, "range": 1, "area": 1, "knock": 2},
-    "ro_mc_changecart": {"key": "MC_CHANGECART", "name": "改裝手推車", "rank": 1, "kind": "review", "target": "Self"},
-    "discount": {"key": "MC_DISCOUNT", "name": "低價買進", "rank": 10, "kind": "review"},
-    "ro_mc_identify": {"key": "MC_IDENTIFY", "name": "物品鑑定", "rank": 1, "kind": "review", "target": "Self"},
-    "enlarge_weight": {"key": "MC_INCCARRY", "name": "負重量上升", "rank": 10, "kind": "review"},
-    "crazy_uproar": {"key": "MC_LOUD", "name": "大聲吶喊", "rank": 1, "kind": "review", "target": "Self"},
-    "mammonite": {"key": "MC_MAMMONITE", "name": "金錢攻擊", "rank": 10, "kind": "attack", "target": "Attack", "ratio": [150, 200, 250, 300, 350, 400, 450, 500, 550, 600], "range": -1, "zeny": [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000], "behavior": "mammonite"},
-    "overcharge": {"key": "MC_OVERCHARGE", "name": "高價賣出", "rank": 10, "kind": "review"},
-    "pushcart": {"key": "MC_PUSHCART", "name": "手推車使用", "rank": 10, "kind": "review"},
-    "vending": {"key": "MC_VENDING", "name": "露天商店", "rank": 10, "kind": "review", "target": "Self"},
-    "coldbolt": {"key": "MG_COLDBOLT", "name": "冰箭術", "rank": 10, "kind": "attack", "magic": true, "target": "Attack", "ratio": 100, "hits": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "range": 9, "element": "Water", "cast": [500, 800, 1100, 1400, 1700, 2000, 2300, 2600, 2900, 3200], "fixed": [300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200], "delay": 1400},
-    "energy_coat": {"key": "MG_ENERGYCOAT", "name": "能量外套", "rank": 1, "kind": "review", "magic": true, "target": "Self"},
-    "ro_mg_fireball": {"key": "MG_FIREBALL", "name": "火球術", "rank": 10, "kind": "attack", "magic": true, "target": "Attack", "ratio": [160, 180, 200, 220, 240, 260, 280, 300, 320, 340], "range": 9, "area": 2, "element": "Fire", "cast": 800, "fixed": 200, "delay": 700, "behavior": "fireball"},
-    "firebolt": {"key": "MG_FIREBOLT", "name": "火箭術", "rank": 10, "kind": "attack", "magic": true, "target": "Attack", "ratio": 100, "hits": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "range": 9, "element": "Fire", "cast": [500, 800, 1100, 1400, 1700, 2000, 2300, 2600, 2900, 3200], "fixed": [300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200], "delay": 1400},
-    "fire_wall": {"key": "MG_FIREWALL", "name": "火焰之壁", "rank": 10, "kind": "attack", "magic": true, "target": "Ground", "ratio": 50, "range": 9, "knock": 2, "element": "Fire", "cast": [1600, 1440, 1280, 1120, 960, 880, 800, 720, 640, 560], "fixed": [400, 360, 320, 280, 240, 220, 200, 180, 160, 140], "duration": [5000, 6000, 7000, 8000, 9000, 10000, 11000, 12000, 13000, 14000], "interval": 20, "field": true, "behavior": "firewall"},
-    "frost_diver": {"key": "MG_FROSTDIVER", "name": "冰凍術", "rank": 10, "kind": "attack", "magic": true, "target": "Attack", "ratio": [110, 120, 130, 140, 150, 160, 170, 180, 190, 200], "range": 9, "element": "Water", "cast": 640, "fixed": 160, "delay": 500, "duration2": [3000, 6000, 9000, 12000, 15000, 18000, 21000, 24000, 27000, 30000], "behavior": "freezeDiver"},
-    "lightning": {"key": "MG_LIGHTNINGBOLT", "name": "雷擊術", "rank": 10, "kind": "attack", "magic": true, "target": "Attack", "ratio": 100, "hits": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "range": 9, "element": "Wind", "cast": [500, 800, 1100, 1400, 1700, 2000, 2300, 2600, 2900, 3200], "fixed": [300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200], "delay": 1400},
-    "napalm": {"key": "MG_NAPALMBEAT", "name": "心靈爆破", "rank": 10, "kind": "attack", "magic": true, "target": "Attack", "ratio": [80, 90, 100, 110, 120, 130, 140, 150, 160, 170], "range": 9, "area": 1, "element": "Ghost", "cast": 400, "fixed": 100, "delay": 500},
-    "safety_wall": {"key": "MG_SAFETYWALL", "name": "暗之障壁", "rank": 10, "kind": "native", "magic": true, "target": "Ground", "range": 9, "element": "Ghost", "cast": [3200, 2880, 2560, 2240, 1920, 1600, 1280, 960, 640, 320], "fixed": [800, 720, 640, 560, 480, 400, 320, 240, 160, 80], "duration": [5000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000]},
-    "sight": {"key":"MG_SIGHT","name":"火狩","rank":1,"kind":"sight","magic":true,"target":"Self","duration":10000,"area":3,"element":"Fire","noDamage":true},
-    "soul_strike": {"key": "MG_SOULSTRIKE", "name": "聖靈召喚", "rank": 10, "kind": "attack", "magic": true, "target": "Attack", "ratio": 100, "hits": [1, 1, 2, 2, 3, 3, 4, 4, 5, 5], "range": 9, "element": "Ghost", "cast": 400, "fixed": 100, "delay": 1400, "behavior": "souls"},
-    "sp_recovery": {"key": "MG_SRECOVERY", "name": "禪心", "rank": 10, "kind": "review"},
-    "stone_curse": {"key": "MG_STONECURSE", "name": "石化術", "rank": 10, "kind": "review", "magic": true, "target": "Attack"},
-    "thunderstorm": {"key": "MG_THUNDERSTORM", "name": "雷爆術", "rank": 10, "kind": "attack", "magic": true, "target": "Ground", "ratio": 100, "hits": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "range": 9, "element": "Wind", "cast": [2700, 2900, 3100, 3300, 3500, 3700, 3900, 4100, 4300, 4500], "fixed": 1500, "delay": 2000, "duration": 100, "interval": 1000, "field": true},
-    "ro_mo_absorbspirits": {"key": "MO_ABSORBSPIRITS", "name": "吸氣", "rank": 1, "kind": "review", "target": "Support"},
-    "ro_mo_balkyoung": {"key": "MO_BALKYOUNG", "name": "發勁", "rank": 1, "kind": "review", "target": "Attack"},
-    "ro_mo_bladestop": {"key": "MO_BLADESTOP", "name": "真劍百破道", "rank": 5, "kind": "review", "target": "Self"},
-    "ro_mo_bodyrelocation": {"key": "MO_BODYRELOCATION", "name": "弓身彈影", "rank": 1, "kind": "relocate", "target": "Ground"},
-    "call_spirits": {"key": "MO_CALLSPIRITS", "name": "蓄氣", "rank": 5, "kind": "native", "target": "Self", "cast": 500, "fixed": 500, "duration": 600000},
-    "chain_combo": {"key": "MO_CHAINCOMBO", "name": "連環全身掌", "rank": 5, "kind": "native", "target": "Self", "hits": -4, "range": -2},
-    "combo_finish": {"key": "MO_COMBOFINISH", "name": "猛龍誇強", "rank": 5, "kind": "native", "target": "Self", "range": -2, "area": 2},
-    "ro_mo_dodge": {"key": "MO_DODGE", "name": "移花接木", "rank": 10, "kind": "review"},
-    "fury": {"key": "MO_EXPLOSIONSPIRITS", "name": "爆氣", "rank": 5, "kind": "native", "target": "Self", "duration": 180000},
-    "asura_strike": {"key": "MO_EXTREMITYFIST", "name": "阿修羅霸凰拳", "rank": 5, "kind": "native", "target": "Attack", "range": -2, "cast": [2000, 1750, 1500, 1250, 1000], "fixed": [2000, 1750, 1500, 1250, 1000], "delay": [3000, 2500, 2000, 1500, 1000], "duration": 3000},
-    "finger_offensive": {"key": "MO_FINGEROFFENSIVE", "name": "彈指神通", "rank": 5, "kind": "native", "target": "Attack", "hits": -5, "range": 9, "cast": 500, "fixed": 500, "delay": 500, "cd": 1000},
-    "ro_mo_investigate": {"key": "MO_INVESTIGATE", "name": "浸透勁", "rank": 5, "kind": "review", "target": "Attack"},
-    "ro_mo_ironhand": {"key": "MO_IRONHAND", "name": "鐵沙掌", "rank": 10, "kind": "review"},
-    "ro_mo_kitranslation": {"key": "MO_KITRANSLATION", "name": "振氣注入", "rank": 1, "kind": "review", "target": "Support"},
-    "ro_mo_spiritsrecovery": {"key": "MO_SPIRITSRECOVERY", "name": "運氣調息", "rank": 5, "kind": "review"},
-    "ro_mo_steelbody": {"key": "MO_STEELBODY", "name": "金剛不壞", "rank": 5, "kind": "review", "target": "Self"},
-    "ro_mo_tripleattack": {"key": "MO_TRIPLEATTACK", "name": "六合拳", "rank": 10, "kind": "review"},
-    "ro_nj_bakuenryu": {"key": "NJ_BAKUENRYU", "name": "爆炎龍", "rank": 5, "kind": "attack", "magic": true, "target": "Attack", "ratio": [300, 450, 600, 750, 900], "hits": -3, "range": 9, "element": "Fire", "cast": 2000, "fixed": 800, "delay": 500, "cd": 300, "duration": 100, "interval": 1000, "field": true},
-    "ro_nj_bunsinjyutsu": {"key": "NJ_BUNSINJYUTSU", "name": "幻影分身", "rank": 10, "kind": "review", "magic": true, "target": "Self"},
-    "lightning_strike": {"key": "NJ_HUUJIN", "name": "風刃", "rank": 10, "kind": "review", "magic": true, "target": "Attack"},
-    "huuma": {"key": "NJ_HUUMA", "name": "投擲風魔飛鏢", "rank": 5, "kind": "attack", "target": "Attack", "ratio": [200, 450, 700, 950, 1200], "hits": [-3, -3, -4, -4, -5], "range": 9, "area": [1, 1, 1, 2, 2], "cast": 1000, "fixed": 500, "delay": 500, "duration": 100},
-    "ro_nj_hyousensou": {"key": "NJ_HYOUSENSOU", "name": "冰閃槍", "rank": 10, "kind": "review", "magic": true, "target": "Attack"},
-    "ro_nj_hyousyouraku": {"key": "NJ_HYOUSYOURAKU", "name": "冰晶落", "rank": 5, "kind": "review", "magic": true, "target": "Self"},
-    "ro_nj_issen": {"key": "NJ_ISSEN", "name": "一閃擊", "rank": 10, "kind": "review", "target": "Attack"},
-    "ro_nj_kaensin": {"key": "NJ_KAENSIN", "name": "火炎陣", "rank": 10, "kind": "review", "magic": true, "target": "Self"},
-    "ro_nj_kamaitachi": {"key": "NJ_KAMAITACHI", "name": "朔風", "rank": 5, "kind": "review", "magic": true, "target": "Attack"},
-    "ro_nj_kasumikiri": {"key": "NJ_KASUMIKIRI", "name": "霧裡砍劈", "rank": 10, "kind": "review", "target": "Attack"},
-    "ro_nj_kirikage": {"key": "NJ_KIRIKAGE", "name": "隱身攻擊", "rank": 5, "kind": "attack", "target": "Attack", "ratio": [200, 350, 500, 650, 800], "hits": -3, "range": [6, 7, 8, 9, 10]},
-    "flaming_petals": {"key": "NJ_KOUENKA", "name": "火炎花", "rank": 10, "kind": "review", "magic": true, "target": "Attack"},
-    "kunai": {"key": "NJ_KUNAI", "name": "投擲飛刀", "rank": 5, "kind": "attack", "target": "Attack", "ratio": [100, 200, 300, 400, 500], "hits": 3, "range": 9, "cd": 200},
-    "ninja_soul": {"key": "NJ_NEN", "name": "念", "rank": 5, "kind": "review", "target": "Self"},
-    "ro_nj_ninpou": {"key": "NJ_NINPOU", "name": "忍術修練", "rank": 10, "kind": "review"},
-    "ro_nj_raigekisai": {"key": "NJ_RAIGEKISAI", "name": "雷擊碎", "rank": 5, "kind": "review", "magic": true, "target": "Ground"},
-    "ro_nj_shadowjump": {"key": "NJ_SHADOWJUMP", "name": "影子跳躍", "rank": 5, "kind": "review", "target": "Ground"},
-    "ro_nj_suiton": {"key": "NJ_SUITON", "name": "水鈍", "rank": 10, "kind": "review", "magic": true, "target": "Ground"},
-    "shuriken": {"key": "NJ_SYURIKEN", "name": "投擲飛鏢", "rank": 10, "kind": "attack", "target": "Attack", "ratio": [105, 110, 115, 120, 125, 130, 135, 140, 145, 150], "range": 9},
-    "ro_nj_tatamigaeshi": {"key": "NJ_TATAMIGAESHI", "name": "榻榻米攻擊", "rank": 5, "kind": "review", "target": "Self"},
-    "dagger_throwing": {"key": "NJ_TOBIDOUGU", "name": "飛刀修練", "rank": 10, "kind": "review"},
-    "cicada": {"key": "NJ_UTSUSEMI", "name": "金蟬脫殼", "rank": 5, "kind": "native", "target": "Self", "knock": 7, "delay": 1000, "duration": [20000, 30000, 40000, 50000, 60000]},
-    "ro_nj_zenynage": {"key": "NJ_ZENYNAGE", "name": "投擲金錢", "rank": 10, "kind": "review", "target": "Attack"},
-    "ro_pr_aspersio": {"key": "PR_ASPERSIO", "name": "撒水祈福", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "benedictio": {"key": "PR_BENEDICTIO", "name": "聖之祈福", "rank": 5, "kind": "review", "magic": true, "target": "Ground"},
-    "ro_pr_gloria": {"key": "PR_GLORIA", "name": "幸運之頌歌", "rank": 5, "kind": "review", "magic": true, "target": "Self"},
-    "impositio": {"key": "PR_IMPOSITIO", "name": "神威祈福", "rank": 5, "kind": "review", "magic": true, "target": "Self"},
-    "ro_pr_kyrie": {"key": "PR_KYRIE", "name": "霸邪之陣", "rank": 10, "kind": "review", "magic": true, "target": "Support"},
-    "ro_pr_lexaeterna": {"key": "PR_LEXAETERNA", "name": "天使之怒", "rank": 1, "kind": "review", "magic": true, "target": "Attack"},
-    "ro_pr_lexdivina": {"key": "PR_LEXDIVINA", "name": "沉默之術", "rank": 10, "kind": "review", "magic": true, "target": "Attack"},
-    "ro_pr_macemastery": {"key": "PR_MACEMASTERY", "name": "權杖使用熟練度", "rank": 10, "kind": "maceMastery"},
-    "magnificat": {"key": "PR_MAGNIFICAT", "name": "聖母之頌歌", "rank": 5, "kind": "review", "magic": true, "target": "Self"},
-    "magnus_exorcismus": {"key": "PR_MAGNUS", "name": "十字驅魔攻擊", "rank": 10, "kind": "native", "magic": true, "target": "Ground", "hits": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "range": 9, "element": "Holy", "cast": 4000, "fixed": 1000, "delay": 1000, "cd": 6000, "duration": [4000, 5000, 6000, 7000, 8000, 9000, 10000, 11000, 12000, 13000]},
-    "ro_pr_redemptio": {"key": "PR_REDEMPTIO", "name": "捨身取義", "rank": 1, "kind": "review", "magic": true, "target": "Self"},
-    "sanctuary": {"key": "PR_SANCTUARY", "name": "光耀之堂", "rank": 10, "kind": "native", "magic": true, "target": "Ground", "range": 9, "knock": 2, "element": "Holy", "cast": 4000, "fixed": 1000, "duration": [3900, 6900, 9900, 12900, 15900, 18900, 21900, 24900, 27900, 30900]},
-    "ro_pr_slowpoison": {"key": "PR_SLOWPOISON", "name": "緩毒術", "rank": 4, "kind": "review", "magic": true, "target": "Support"},
-    "ro_pr_strecovery": {"key": "PR_STRECOVERY", "name": "痊癒術", "rank": 1, "kind": "review", "magic": true, "target": "Support"},
-    "ro_pr_suffragium": {"key": "PR_SUFFRAGIUM", "name": "犧牲祈福", "rank": 3, "kind": "review", "magic": true, "target": "Self"},
-    "ro_pr_turnundead": {"key": "PR_TURNUNDEAD", "name": "轉生術", "rank": 10, "kind": "review", "magic": true, "target": "Attack"},
-    "back_stab": {"key": "RG_BACKSTAP", "name": "背刺", "rank": 10, "kind": "review", "target": "Attack"},
-    "ro_rg_cleaner": {"key": "RG_CLEANER", "name": "清洗", "rank": 1, "kind": "review", "target": "Ground"},
-    "ro_rg_closeconfine": {"key": "RG_CLOSECONFINE", "name": "緊密的約束", "rank": 1, "kind": "review", "target": "Attack"},
-    "ro_rg_compulsion": {"key": "RG_COMPULSION", "name": "強制減價", "rank": 5, "kind": "review"},
-    "ro_rg_flaggraffiti": {"key": "RG_FLAGGRAFFITI", "name": "旗幟塗鴉", "rank": 5, "kind": "review", "target": "Ground"},
-    "ro_rg_gangster": {"key": "RG_GANGSTER", "name": "流氓天國", "rank": 1, "kind": "review"},
-    "graffiti": {"key": "RG_GRAFFITI", "name": "塗鴉", "rank": 1, "kind": "review", "target": "Ground"},
-    "intimidate": {"key": "RG_INTIMIDATE", "name": "脅持", "rank": 5, "kind": "review", "target": "Attack"},
-    "ro_rg_plagiarism": {"key": "RG_PLAGIARISM", "name": "抄襲", "rank": 10, "kind": "review"},
-    "raid": {"key": "RG_RAID", "name": "潛擊", "rank": 5, "kind": "review", "target": "Self"},
-    "ro_rg_snatcher": {"key": "RG_SNATCHER", "name": "強奪", "rank": 10, "kind": "review"},
-    "steal_coin": {"key": "RG_STEALCOIN", "name": "偷錢", "rank": 10, "kind": "review", "target": "Attack"},
-    "ro_rg_striparmor": {"key": "RG_STRIPARMOR", "name": "卸除鎧甲", "rank": 5, "kind": "review", "target": "Attack"},
-    "ro_rg_striphelm": {"key": "RG_STRIPHELM", "name": "卸除頭盔", "rank": 5, "kind": "review", "target": "Attack"},
-    "ro_rg_stripshield": {"key": "RG_STRIPSHIELD", "name": "卸除盾牌", "rank": 5, "kind": "review", "target": "Attack"},
-    "divest_weapon": {"key": "RG_STRIPWEAPON", "name": "卸除武器", "rank": 5, "kind": "review", "target": "Attack"},
-    "ro_rg_tunneldrive": {"key": "RG_TUNNELDRIVE", "name": "潛遁", "rank": 5, "kind": "review"},
-    "abracadabra": {"key": "SA_ABRACADABRA", "name": "隨機技能", "rank": 10, "kind": "review", "magic": true, "target": "Self"},
-    "ro_sa_advancedbook": {"key": "SA_ADVANCEDBOOK", "name": "進化之書", "rank": 10, "kind": "review"},
-    "hindsight": {"key": "SA_AUTOSPELL", "name": "自動念咒", "rank": 10, "kind": "review", "magic": true, "target": "Self"},
-    "ro_sa_castcancel": {"key": "SA_CASTCANCEL", "name": "取消施法", "rank": 5, "kind": "review", "magic": true, "target": "Self"},
-    "ro_sa_createcon": {"key": "SA_CREATECON", "name": "元素肯貝特製作", "rank": 1, "kind": "review", "target": "Self"},
-    "deluge": {"key": "SA_DELUGE", "name": "水元素領域", "rank": 5, "kind": "review", "magic": true, "target": "Ground"},
-    "ro_sa_dispell": {"key": "SA_DISPELL", "name": "魔法效果解除", "rank": 5, "kind": "review", "magic": true, "target": "Attack"},
-    "ro_sa_dragonology": {"key": "SA_DRAGONOLOGY", "name": "龍知識", "rank": 5, "kind": "review"},
-    "ro_sa_elementfire": {"key": "SA_ELEMENTFIRE", "name": "元素更換(火)", "rank": 1, "kind": "review", "magic": true, "target": "Attack"},
-    "ro_sa_elementground": {"key": "SA_ELEMENTGROUND", "name": "元素更換(地)", "rank": 1, "kind": "review", "magic": true, "target": "Attack"},
-    "ro_sa_elementwater": {"key": "SA_ELEMENTWATER", "name": "元素更換(水)", "rank": 1, "kind": "review", "magic": true, "target": "Attack"},
-    "ro_sa_elementwind": {"key": "SA_ELEMENTWIND", "name": "元素更換(風)", "rank": 1, "kind": "review", "magic": true, "target": "Attack"},
-    "ro_sa_flamelauncher": {"key": "SA_FLAMELAUNCHER", "name": "火屬性附加", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "ro_sa_freecast": {"key": "SA_FREECAST", "name": "自由施法", "rank": 10, "kind": "review", "magic": true},
-    "ro_sa_frostweapon": {"key": "SA_FROSTWEAPON", "name": "水屬性附加", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "ro_sa_landprotector": {"key": "SA_LANDPROTECTOR", "name": "地元素領域", "rank": 5, "kind": "review", "magic": true, "target": "Ground"},
-    "ro_sa_lightningloader": {"key": "SA_LIGHTNINGLOADER", "name": "風屬性附加", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "ro_sa_magicrod": {"key": "SA_MAGICROD", "name": "魔法懲罰", "rank": 5, "kind": "review", "magic": true, "target": "Self"},
-    "ro_sa_seismicweapon": {"key": "SA_SEISMICWEAPON", "name": "地屬性附加", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "ro_sa_spellbreaker": {"key": "SA_SPELLBREAKER", "name": "念咒拆除", "rank": 5, "kind": "review", "magic": true, "target": "Attack"},
-    "ro_sa_violentgale": {"key": "SA_VIOLENTGALE", "name": "風元素領域", "rank": 5, "kind": "review", "magic": true, "target": "Ground"},
-    "volcano": {"key": "SA_VOLCANO", "name": "火元素領域", "rank": 5, "kind": "review", "magic": true, "target": "Ground"},
-    "ro_sg_devil": {"key": "SG_DEVIL", "name": "太陽和月亮和星星的惡魔", "rank": 10, "kind": "review"},
-    "ro_sg_feel": {"key": "SG_FEEL", "name": "太陽和月亮和星星的感覺", "rank": 3, "kind": "review", "magic": true, "target": "Self"},
-    "ro_sg_friend": {"key": "SG_FRIEND", "name": "太陽和月亮和星星的朋友", "rank": 3, "kind": "review"},
-    "union": {"key": "SG_FUSION", "name": "太陽和月亮和星星的融合", "rank": 1, "kind": "review", "target": "Self"},
-    "ro_sg_hate": {"key": "SG_HATE", "name": "太陽和月亮和星星的憎惡", "rank": 3, "kind": "review", "magic": true, "target": "Attack"},
-    "ro_sg_knowledge": {"key": "SG_KNOWLEDGE", "name": "太陽和月亮和星星的知識", "rank": 10, "kind": "review"},
-    "ro_sg_moon_anger": {"key": "SG_MOON_ANGER", "name": "月亮的憤怒", "rank": 3, "kind": "review"},
-    "ro_sg_moon_bless": {"key": "SG_MOON_BLESS", "name": "月亮的祝福", "rank": 5, "kind": "review"},
-    "ro_sg_moon_comfort": {"key": "SG_MOON_COMFORT", "name": "月亮的平安感", "rank": 4, "kind": "review", "magic": true, "target": "Self"},
-    "ro_sg_moon_warm": {"key": "SG_MOON_WARM", "name": "月亮的溫暖", "rank": 3, "kind": "review", "target": "Self"},
-    "ro_sg_star_anger": {"key": "SG_STAR_ANGER", "name": "星星的憤怒", "rank": 3, "kind": "review"},
-    "ro_sg_star_bless": {"key": "SG_STAR_BLESS", "name": "星星的祝福", "rank": 5, "kind": "review"},
-    "ro_sg_star_comfort": {"key": "SG_STAR_COMFORT", "name": "星星的平安感", "rank": 4, "kind": "review", "magic": true, "target": "Self"},
-    "ro_sg_star_warm": {"key": "SG_STAR_WARM", "name": "星星的溫暖", "rank": 3, "kind": "review", "target": "Self"},
-    "ro_sg_sun_anger": {"key": "SG_SUN_ANGER", "name": "太陽的憤怒", "rank": 3, "kind": "review"},
-    "ro_sg_sun_bless": {"key": "SG_SUN_BLESS", "name": "太陽的祝福", "rank": 5, "kind": "review"},
-    "ro_sg_sun_comfort": {"key": "SG_SUN_COMFORT", "name": "太陽的平安感", "rank": 4, "kind": "review", "magic": true, "target": "Self"},
-    "warmth_sun": {"key": "SG_SUN_WARM", "name": "太陽的溫暖", "rank": 3, "kind": "review", "target": "Self"},
-    "ro_sl_alchemist": {"key": "SL_ALCHEMIST", "name": "鍊金術師的靈魂", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "ro_sl_assasin": {"key": "SL_ASSASIN", "name": "刺客的靈魂", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "ro_sl_barddancer": {"key": "SL_BARDDANCER", "name": "吟遊詩人和舞孃的靈魂", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "ro_sl_blacksmith": {"key": "SL_BLACKSMITH", "name": "鐵匠的靈魂", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "ro_sl_crusader": {"key": "SL_CRUSADER", "name": "十字軍的靈魂", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "ro_sl_high": {"key": "SL_HIGH", "name": "一轉上等職業的靈魂", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "ro_sl_hunter": {"key": "SL_HUNTER", "name": "獵人的靈魂", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "kaahi": {"key": "SL_KAAHI", "name": "凱阿希", "rank": 7, "kind": "native", "magic": true, "target": "Support", "range": 9, "duration": 350000},
-    "ro_sl_kaina": {"key": "SL_KAINA", "name": "凱易娜", "rank": 7, "kind": "review", "magic": true},
-    "ro_sl_kaite": {"key": "SL_KAITE", "name": "凱易特", "rank": 7, "kind": "review", "magic": true, "target": "Support"},
-    "kaizel": {"key": "SL_KAIZEL", "name": "凱易哲", "rank": 7, "kind": "native", "magic": true, "target": "Support", "range": 9, "cast": [3600, 3200, 2800, 2400, 2000, 2000, 2000], "fixed": [900, 800, 700, 600, 500, 500, 500], "duration": 1800000, "duration2": 2000},
-    "kaupe": {"key": "SL_KAUPE", "name": "凱誣僕", "rank": 3, "kind": "native", "magic": true, "target": "Support", "range": 9, "cast": 400, "fixed": 100, "duration": 600000},
-    "ro_sl_knight": {"key": "SL_KNIGHT", "name": "騎士的靈魂", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "ro_sl_monk": {"key": "SL_MONK", "name": "武道家的靈魂", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "ro_sl_priest": {"key": "SL_PRIEST", "name": "祭司的靈魂", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "ro_sl_rogue": {"key": "SL_ROGUE", "name": "流氓的靈魂", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "ro_sl_sage": {"key": "SL_SAGE", "name": "賢者的靈魂", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "ro_sl_ska": {"key": "SL_SKA", "name": "艾斯卡", "rank": 3, "kind": "review", "magic": true, "target": "Attack"},
-    "ro_sl_ske": {"key": "SL_SKE", "name": "艾斯克", "rank": 3, "kind": "review", "magic": true, "target": "Attack"},
-    "esma": {"key": "SL_SMA", "name": "艾斯麻", "rank": 10, "kind": "review", "magic": true, "target": "Attack"},
-    "ro_sl_soullinker": {"key": "SL_SOULLINKER", "name": "悟靈士的靈魂", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "ro_sl_star": {"key": "SL_STAR", "name": "拳聖的靈魂", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "estin": {"key": "SL_STIN", "name": "艾斯提", "rank": 7, "kind": "review", "magic": true, "target": "Attack"},
-    "estun": {"key": "SL_STUN", "name": "艾斯敦", "rank": 7, "kind": "review", "magic": true, "target": "Attack"},
-    "ro_sl_supernovice": {"key": "SL_SUPERNOVICE", "name": "超級初學者的靈魂", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "ro_sl_swoo": {"key": "SL_SWOO", "name": "艾斯誣", "rank": 7, "kind": "review", "magic": true, "target": "Attack"},
-    "ro_sl_wizard": {"key": "SL_WIZARD", "name": "巫師的靈魂", "rank": 5, "kind": "review", "magic": true, "target": "Support"},
-    "auto_berserk": {"key": "SM_AUTOBERSERK", "name": "狂暴狀態", "rank": 1, "kind": "review", "target": "Self"},
-    "bash": {"key": "SM_BASH", "name": "狂擊", "rank": 10, "kind": "attack", "target": "Attack", "ratio": [130, 160, 190, 220, 250, 280, 310, 340, 370, 400], "range": -1, "duration2": 4500, "behavior": "bash"},
-    "endure": {"key": "SM_ENDURE", "name": "霸體", "rank": 10, "kind": "review", "target": "Self"},
-    "ro_sm_fatalblow": {"key": "SM_FATALBLOW", "name": "攻擊弱點", "rank": 1, "kind": "review"},
-    "magnum": {"key": "SM_MAGNUM", "name": "怒爆", "rank": 10, "kind": "attack", "target": "Self", "ratio": [120, 140, 160, 180, 200, 220, 240, 260, 280, 300], "area": 2, "knock": 2, "element": "Fire", "delay": 500, "cd": 2000, "duration2": 10000, "behavior": "magnum"},
-    "ro_sm_movingrecovery": {"key": "SM_MOVINGRECOVERY", "name": "移動時恢復HP", "rank": 1, "kind": "movingRecovery"},
-    "provoke": {"key": "SM_PROVOKE", "name": "挑釁", "rank": 10, "kind": "provoke", "target": "Attack", "duration": 30000},
-    "hp_recovery": {"key": "SM_RECOVERY", "name": "快速恢復", "rank": 10, "kind": "hpRecovery"},
-    "sword_mastery": {"key": "SM_SWORD", "name": "單手劍使用熟練度", "rank": 10, "kind": "swordMastery"},
-    "two_hand": {"key": "SM_TWOHAND", "name": "雙手劍使用熟練度", "rank": 10, "kind": "twohandMastery"},
-    "shadowstep": {"key": "TF_BACKSLIDING", "name": "後退迴避", "rank": 1, "kind": "review", "target": "Self"},
-    "ro_tf_detoxify": {"key": "TF_DETOXIFY", "name": "解毒", "rank": 1, "kind": "review", "target": "Support"},
-    "double_attack": {"key": "TF_DOUBLE", "name": "二刀連擊", "rank": 10, "kind": "review"},
-    "hiding": {"key": "TF_HIDING", "name": "隱匿", "rank": 10, "kind": "hide", "target": "Self", "duration": [30000, 60000, 90000, 120000, 150000, 180000, 210000, 240000, 270000, 300000]},
-    "improve_dodge": {"key": "TF_MISS", "name": "殘影", "rank": 10, "kind": "dodge"},
-    "ro_tf_pickstone": {"key": "TF_PICKSTONE", "name": "撿石頭", "rank": 1, "kind": "review", "target": "Self"},
-    "envenom": {"key": "TF_POISON", "name": "施毒", "rank": 10, "kind": "review", "target": "Attack"},
-    "sand_attack": {"key": "TF_SPRINKLESAND", "name": "噴砂", "rank": 1, "kind": "review", "target": "Attack"},
-    "steal": {"key": "TF_STEAL", "name": "偷竊", "rank": 10, "kind": "review", "target": "Attack"},
-    "throw_stone": {"key": "TF_THROWSTONE", "name": "投擲石頭", "rank": 1, "kind": "review", "target": "Attack"},
-    "counter_kick": {"key": "TK_COUNTER", "name": "還擊踢", "rank": 7, "kind": "review", "target": "Self"},
-    "ro_tk_dodge": {"key": "TK_DODGE", "name": "落法", "rank": 1, "kind": "review", "target": "Self"},
-    "heel_drop": {"key": "TK_DOWNKICK", "name": "砸踢", "rank": 7, "kind": "review", "target": "Self"},
-    "ro_tk_highjump": {"key": "TK_HIGHJUMP", "name": "跳高", "rank": 5, "kind": "review", "target": "Self"},
-    "peaceful_break": {"key": "TK_HPTIME", "name": "平安的休息", "rank": 10, "kind": "review"},
-    "ro_tk_jumpkick": {"key": "TK_JUMPKICK", "name": "飛腳踢", "rank": 7, "kind": "review", "target": "Attack"},
-    "ro_tk_mission": {"key": "TK_MISSION", "name": "太拳任務", "rank": 1, "kind": "review", "target": "Self"},
-    "kihop": {"key": "TK_POWER", "name": "加油", "rank": 5, "kind": "review"},
-    "ro_tk_readycounter": {"key": "TK_READYCOUNTER", "name": "還擊準備", "rank": 1, "kind": "review", "target": "Self"},
-    "ro_tk_readydown": {"key": "TK_READYDOWN", "name": "砸踢準備", "rank": 1, "kind": "review", "target": "Self"},
-    "ro_tk_readystorm": {"key": "TK_READYSTORM", "name": "迴旋準備", "rank": 1, "kind": "review", "target": "Self"},
-    "ro_tk_readyturn": {"key": "TK_READYTURN", "name": "踢準備", "rank": 1, "kind": "review", "target": "Self"},
-    "sprint": {"key": "TK_RUN", "name": "跑步", "rank": 10, "kind": "native", "target": "Self", "knock": 4, "cast": [3000, 2500, 2000, 1500, 100, 500, 0, 0, 0, 0], "fixed": [3000, 2500, 2000, 1500, 1000, 500, 0, 0, 0, 0], "delay": 300, "duration": 1000, "duration2": 150000},
-    "mild_wind": {"key": "TK_SEVENWIND", "name": "溫暖的風", "rank": 7, "kind": "native", "target": "Self", "element": ["Earth", "Wind", "Water", "Fire", "Ghost", "Dark", "Holy"], "duration": 300000},
-    "ro_tk_sptime": {"key": "TK_SPTIME", "name": "快樂的休息", "rank": 10, "kind": "review"},
-    "tornado_kick": {"key": "TK_STORMKICK", "name": "迴旋踢", "rank": 7, "kind": "review", "target": "Self"},
-    "roundhouse": {"key": "TK_TURNKICK", "name": "轉身踢", "rank": 7, "kind": "review", "target": "Self"},
-    "earth_spike": {"key":"WZ_EARTHSPIKE","name":"地震術","rank":5,"kind":"attack","magic":true,"target":"Attack","ratio":200,"hits":[1,2,3,4,5],"range":9,"element":"Earth","cast":[800,1400,2000,2600,3200],"fixed":[400,600,800,1000,1200],"delay":1400},
-    "ro_wz_estimation": {"key":"WZ_ESTIMATION","name":"怪物情報","rank":1,"kind":"estimation","magic":true,"target":"Attack","range":9,"noDamage":true},
-    "fire_pillar": {"key": "WZ_FIREPILLAR", "name": "火柱攻擊", "rank": 10, "kind": "native", "magic": true, "target": "Ground", "ratio": [60, 80, 100, 120, 140, 160, 180, 200, 220, 240], "hits": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "range": 9, "area": [1, 1, 1, 1, 1, 2, 2, 2, 2, 2], "element": "Fire", "cast": [1920, 1728, 1536, 1344, 1152, 960, 768, 576, 384, 192], "fixed": [480, 432, 384, 336, 288, 240, 192, 144, 96, 48], "delay": 1000, "duration": 30000, "duration2": [600, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400], "unitRange":1,"interval":2000,"activeInstance":5,"ignoreDefense":true,"playerAggregate":true},
-    "frost_nova": {"key": "WZ_FROSTNOVA", "name": "霜凍之術", "rank": 10, "kind": "native", "magic": true, "target": "Self", "ratio": [110, 120, 130, 140, 150, 160, 170, 180, 190, 200], "area": 3, "element": "Water", "cast": [640, 640, 576, 576, 512, 512, 448, 448, 384, 384], "fixed": [160, 160, 144, 144, 128, 128, 112, 112, 96, 96], "delay": 200, "duration2": [1500, 3000, 4500, 6000, 7500, 9000, 10500, 12000, 13500, 15000]},
-    "heavens_drive": {"key":"WZ_HEAVENDRIVE","name":"崩裂術","rank":5,"kind":"attack","magic":true,"target":"Ground","ratio":125,"hits":[1,2,3,4,5],"range":9,"element":"Earth","cast":[1100,1300,1500,1700,1900],"fixed":800,"delay":500,"cd":1000,"duration":100,"unitLayout":2,"interval":1000,"targetHidden":true},
-    "ro_wz_icewall": {"key":"WZ_ICEWALL","name":"冰刃之牆","rank":10,"kind":"review","magic":true,"target":"Ground","range":9,"element":"Water","unitLayout":-1,"interval":1000,"noDamage":true},
-    "jupitel_thunder": {"key": "WZ_JUPITEL", "name": "雷鳴術", "rank": 10, "kind": "attack", "magic": true, "target": "Attack", "ratio": 100, "hits": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "range": 9, "element": "Wind", "knock": [2, 3, 3, 4, 4, 5, 5, 6, 6, 7], "cast": [2000, 2200, 2400, 2600, 2800, 3000, 3200, 3400, 3600, 3800], "fixed": 500},
-    "meteor_storm": {"key": "WZ_METEOR", "name": "隕石術", "rank": 10, "kind": "native", "magic": true, "target": "Ground", "ratio": 125, "hits": [2, 3, 3, 4, 4, 5, 5, 6, 6, 7], "range": 9, "area": 3, "element": "Fire", "cast": 6300, "fixed": 1500, "delay": 1000, "cd": [2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500, 7000], "duration": [2000, 3000, 3000, 4000, 4000, 5000, 5000, 6000, 6000, 7000], "duration2": 4500, "unitRange":3,"interval":1000,"stunChance":[3,6,9,12,15,18,21,24,27,30]},
-    "ro_wz_quagmire": {"key":"WZ_QUAGMIRE","name":"泥沼地","rank":5,"kind":"review","magic":true,"target":"Ground","range":9,"element":"Earth","activeInstance":3,"delay":1000,"duration":[5000,10000,15000,20000,25000],"duration2":[5000,10000,15000,20000,25000],"unitLayout":2,"interval":-1,"noDamage":true,"targetHidden":true},
-    "ro_wz_sightblaster": {"key":"WZ_SIGHTBLASTER","name":"火狩芽","rank":1,"kind":"sightBlaster","magic":true,"target":"Self","ratio":600,"hits":1,"element":"Fire","area":1,"knock":3,"cast":1280,"fixed":320,"duration":900000,"quest":true},
-    "ro_wz_sightrasher": {"key":"WZ_SIGHTRASHER","name":"火之獵殺","rank":10,"kind":"attack","magic":true,"target":"Self","ratio":[120,140,160,180,200,220,240,260,280,300],"hits":1,"element":"Fire","area":7,"knock":5,"cast":320,"fixed":80,"delay":2000,"duration":500,"requiresSight":true},
-    "storm_gust": {"key": "WZ_STORMGUST", "name": "暴風雪", "rank": 10, "kind": "native", "magic": true, "target": "Ground", "ratio": [120, 170, 220, 270, 320, 370, 420, 470, 520, 570], "range": 9, "knock": 2, "element": "Water", "cast": [4500, 4700, 4900, 5100, 5300, 5500, 5700, 5900, 6100, 6300], "fixed": 1500, "delay": 1000, "cd": 6000, "duration": 4500, "duration2": 27000, "unitLayout":4,"unitRange":1,"interval":450,"freezeChance":[60,55,50,45,40,35,30,25,20,15]},
-    "lord_of_vermilion": {"key": "WZ_VERMILION", "name": "怒雷強擊", "rank": 10, "kind": "attack", "magic": true, "target": "Ground", "ratio": [500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400], "hits": -20, "range": 9, "element": "Wind", "cast": [6300, 6100, 5900, 5700, 5500, 5300, 5100, 4900, 4700, 4500], "fixed": 1500, "delay": 1000, "cd": 5000, "duration": 1000, "duration2": 18000, "interval": 1250, "unitLayout": 6, "unitRange": 1, "blindChance": [15, 20, 25, 30, 35, 40, 45, 50, 55, 60]},
-    "ro_wz_waterball": {"key":"WZ_WATERBALL","name":"水球術","rank":5,"kind":"review","magic":true,"target":"Attack","ratio":[130,160,190,220,250],"hits":1,"range":9,"element":"Water","cast":[640,1280,1920,2560,3200],"fixed":[160,320,480,640,800],"duration":10000,"unitLayout":[0,1,1,2,2],"requiresWater":true}
+    "arrow_repel": {
+      "key": "AC_CHARGEARROW",
+      "name": "衝鋒箭",
+      "rank": 1,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": 150,
+      "range": -9,
+      "knock": 6,
+      "cast": 400,
+      "fixed": 800,
+      "behavior": "knock"
+    },
+    "concentration": {
+      "key": "AC_CONCENTRATION",
+      "name": "心神凝聚",
+      "rank": 10,
+      "kind": "concentrate",
+      "target": "Self",
+      "duration": [
+        60000,
+        80000,
+        100000,
+        120000,
+        140000,
+        160000,
+        180000,
+        200000,
+        220000,
+        240000
+      ]
+    },
+    "double_strafe": {
+      "key": "AC_DOUBLE",
+      "name": "二連矢",
+      "rank": 10,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190
+      ],
+      "hits": 2,
+      "range": -9,
+      "delay": 100,
+      "duration": 100
+    },
+    "making_arrow": {
+      "key": "AC_MAKINGARROW",
+      "name": "製作箭",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "owls_eye": {
+      "key": "AC_OWL",
+      "name": "鶚梟之眼",
+      "rank": 10,
+      "kind": "owl"
+    },
+    "arrow_shower": {
+      "key": "AC_SHOWER",
+      "name": "箭雨",
+      "rank": 10,
+      "kind": "attack",
+      "target": "Ground",
+      "ratio": [
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250
+      ],
+      "range": -9,
+      "area": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "knock": 2,
+      "delay": 100,
+      "duration": 100
+    },
+    "vultures_eye": {
+      "key": "AC_VULTURE",
+      "name": "蒼鷹之眼",
+      "rank": 10,
+      "kind": "vulture"
+    },
+    "ro_all_buying_store": {
+      "key": "ALL_BUYING_STORE",
+      "name": "開設購買商店(BUYING STORE)",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_all_resurrection": {
+      "key": "ALL_RESURRECTION",
+      "name": "復活術",
+      "rank": 4,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "angelus": {
+      "key": "AL_ANGELUS",
+      "name": "天使之障壁",
+      "rank": 10,
+      "kind": "angelus",
+      "magic": true,
+      "target": "Self",
+      "cast": 350,
+      "fixed": 150,
+      "delay": 500,
+      "cd": 30000,
+      "duration": [
+        30000,
+        60000,
+        90000,
+        120000,
+        150000,
+        180000,
+        210000,
+        240000,
+        270000,
+        300000
+      ]
+    },
+    "blessing": {
+      "key": "AL_BLESSING",
+      "name": "天使之賜福",
+      "rank": 10,
+      "kind": "blessing",
+      "magic": true,
+      "target": "Support",
+      "duration": [
+        60000,
+        80000,
+        100000,
+        120000,
+        140000,
+        160000,
+        180000,
+        200000,
+        220000,
+        240000
+      ]
+    },
+    "signum_crucis": {
+      "key": "AL_CRUCIS",
+      "name": "天使之光",
+      "rank": 10,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "ro_al_cure": {
+      "key": "AL_CURE",
+      "name": "治療術",
+      "rank": 1,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "decrease_agi": {
+      "key": "AL_DECAGI",
+      "name": "緩速術",
+      "rank": 10,
+      "kind": "decreaseAgi",
+      "magic": true,
+      "target": "Attack",
+      "cast": 750,
+      "fixed": 250,
+      "delay": 1000,
+      "duration": [
+        40000,
+        50000,
+        60000,
+        70000,
+        80000,
+        90000,
+        100000,
+        110000,
+        120000,
+        130000
+      ]
+    },
+    "demon_bane": {
+      "key": "AL_DEMONBANE",
+      "name": "天使之擊",
+      "rank": 10,
+      "kind": "review"
+    },
+    "divine_protection": {
+      "key": "AL_DP",
+      "name": "天使之護",
+      "rank": 10,
+      "kind": "review"
+    },
+    "heal": {
+      "key": "AL_HEAL",
+      "name": "治癒術",
+      "rank": 10,
+      "kind": "heal",
+      "magic": true,
+      "target": "Support",
+      "delay": 500
+    },
+    "holy_light": {
+      "key": "AL_HOLYLIGHT",
+      "name": "神聖之光",
+      "rank": 1,
+      "kind": "attack",
+      "magic": true,
+      "target": "Attack",
+      "ratio": 125,
+      "range": 9,
+      "element": "Holy",
+      "cast": 800,
+      "fixed": 200
+    },
+    "aqua_benedicta": {
+      "key": "AL_HOLYWATER",
+      "name": "天使之淚",
+      "rank": 1,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "increase_agi": {
+      "key": "AL_INCAGI",
+      "name": "加速術",
+      "rank": 10,
+      "kind": "increaseAgi",
+      "magic": true,
+      "target": "Support",
+      "cast": 800,
+      "fixed": 200,
+      "delay": 400,
+      "duration": [
+        60000,
+        80000,
+        100000,
+        120000,
+        140000,
+        160000,
+        180000,
+        200000,
+        220000,
+        240000
+      ]
+    },
+    "ro_al_pneuma": {
+      "key": "AL_PNEUMA",
+      "name": "光之障壁",
+      "rank": 1,
+      "kind": "review",
+      "magic": true,
+      "target": "Ground"
+    },
+    "ruwach": {
+      "key": "AL_RUWACH",
+      "name": "光獵",
+      "rank": 1,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "ro_al_teleport": {
+      "key": "AL_TELEPORT",
+      "name": "瞬間移動",
+      "rank": 2,
+      "kind": "teleport",
+      "magic": true,
+      "target": "Self"
+    },
+    "ro_al_warp": {
+      "key": "AL_WARP",
+      "name": "傳送之陣",
+      "rank": 4,
+      "kind": "review",
+      "magic": true,
+      "target": "Ground"
+    },
+    "acid_terror": {
+      "key": "AM_ACIDTERROR",
+      "name": "強酸攻擊",
+      "rank": 5,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_am_axemastery": {
+      "key": "AM_AXEMASTERY",
+      "name": "斧頭使用熟練度",
+      "rank": 10,
+      "kind": "axeMastery"
+    },
+    "ro_am_berserkpitcher": {
+      "key": "AM_BERSERKPITCHER",
+      "name": "菠色克投擲",
+      "rank": 1,
+      "kind": "review",
+      "target": "Support"
+    },
+    "homunculus": {
+      "key": "AM_BIOETHICS",
+      "name": "生命倫理",
+      "rank": 1,
+      "kind": "native"
+    },
+    "call_homunculus": {
+      "key": "AM_CALLHOMUN",
+      "name": "生命體召喚",
+      "rank": 1,
+      "kind": "native",
+      "target": "Self",
+      "area": 1,
+      "duration": 1800000
+    },
+    "summon_flora": {
+      "key": "AM_CANNIBALIZE",
+      "name": "生物調撥",
+      "rank": 5,
+      "kind": "native",
+      "target": "Ground",
+      "range": 4,
+      "cast": 1600,
+      "fixed": 400,
+      "delay": 500,
+      "duration": [
+        300000,
+        240000,
+        180000,
+        120000,
+        60000
+      ]
+    },
+    "chemical_protection": {
+      "key": "AM_CP_ARMOR",
+      "name": "化學鎧甲保護",
+      "rank": 5,
+      "kind": "review",
+      "target": "Support"
+    },
+    "ro_am_cp_helm": {
+      "key": "AM_CP_HELM",
+      "name": "化學頭盔保護",
+      "rank": 5,
+      "kind": "review",
+      "target": "Support"
+    },
+    "ro_am_cp_shield": {
+      "key": "AM_CP_SHIELD",
+      "name": "化學盾牌保護",
+      "rank": 5,
+      "kind": "review",
+      "target": "Support"
+    },
+    "ro_am_cp_weapon": {
+      "key": "AM_CP_WEAPON",
+      "name": "化學武器保護",
+      "rank": 5,
+      "kind": "review",
+      "target": "Support"
+    },
+    "demonstration": {
+      "key": "AM_DEMONSTRATION",
+      "name": "火煙瓶投擲",
+      "rank": 5,
+      "kind": "native",
+      "target": "Ground",
+      "ratio": [
+        120,
+        140,
+        160,
+        180,
+        200
+      ],
+      "range": 9,
+      "element": "Fire",
+      "cast": 800,
+      "fixed": 200,
+      "delay": 500,
+      "duration": [
+        40000,
+        45000,
+        50000,
+        55000,
+        60000
+      ]
+    },
+    "ro_am_learningpotion": {
+      "key": "AM_LEARNINGPOTION",
+      "name": "知識藥水",
+      "rank": 10,
+      "kind": "review"
+    },
+    "ro_am_pharmacy": {
+      "key": "AM_PHARMACY",
+      "name": "配藥",
+      "rank": 10,
+      "kind": "review",
+      "target": "Self"
+    },
+    "potion_pitcher": {
+      "key": "AM_POTIONPITCHER",
+      "name": "藥水投擲",
+      "rank": 5,
+      "kind": "native",
+      "target": "Support",
+      "range": 9,
+      "delay": 500
+    },
+    "ro_am_rest": {
+      "key": "AM_REST",
+      "name": "安息",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_am_resurrecthomun": {
+      "key": "AM_RESURRECTHOMUN",
+      "name": "復活生命體",
+      "rank": 5,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_am_spheremine": {
+      "key": "AM_SPHEREMINE",
+      "name": "氣泡蟲召喚",
+      "rank": 5,
+      "kind": "review",
+      "target": "Ground"
+    },
+    "ro_am_twilight1": {
+      "key": "AM_TWILIGHT1",
+      "name": "寬廣配藥",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_am_twilight2": {
+      "key": "AM_TWILIGHT2",
+      "name": "寬廣配藥",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_am_twilight3": {
+      "key": "AM_TWILIGHT3",
+      "name": "寬廣配藥",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "cloaking": {
+      "key": "AS_CLOAKING",
+      "name": "偽裝",
+      "rank": 10,
+      "kind": "hide",
+      "target": "Self",
+      "duration": [
+        500,
+        1000,
+        2000,
+        3000,
+        4000,
+        5000,
+        6000,
+        7000,
+        8000,
+        9000
+      ]
+    },
+    "enchant_poison": {
+      "key": "AS_ENCHANTPOISON",
+      "name": "塗毒",
+      "rank": 10,
+      "kind": "native",
+      "target": "Support",
+      "range": 1,
+      "element": "Poison",
+      "duration": [
+        30000,
+        45000,
+        60000,
+        75000,
+        90000,
+        105000,
+        120000,
+        135000,
+        150000,
+        165000
+      ],
+      "duration2": [
+        10000,
+        20000,
+        30000,
+        40000,
+        50000,
+        60000,
+        70000,
+        80000,
+        90000,
+        100000
+      ]
+    },
+    "grimtooth": {
+      "key": "AS_GRIMTOOTH",
+      "name": "無影之牙",
+      "rank": 5,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_as_katar": {
+      "key": "AS_KATAR",
+      "name": "拳刃修練",
+      "rank": 10,
+      "kind": "katarMastery"
+    },
+    "ro_as_left": {
+      "key": "AS_LEFT",
+      "name": "左手修練",
+      "rank": 5,
+      "kind": "review"
+    },
+    "ro_as_poisonreact": {
+      "key": "AS_POISONREACT",
+      "name": "毒性反彈",
+      "rank": 10,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_as_right": {
+      "key": "AS_RIGHT",
+      "name": "右手修練",
+      "rank": 5,
+      "kind": "review"
+    },
+    "ro_as_sonicaccel": {
+      "key": "AS_SONICACCEL",
+      "name": "超音速投擲",
+      "rank": 1,
+      "kind": "review"
+    },
+    "sonic_blow": {
+      "key": "AS_SONICBLOW",
+      "name": "音速投擲",
+      "rank": 10,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900,
+        1000,
+        1100,
+        1200
+      ],
+      "hits": -8,
+      "range": 1,
+      "element": "Weapon",
+      "duration2": 4500,
+      "cd": 1000,
+      "behavior": "sonicBlow"
+    },
+    "ro_as_splasher": {
+      "key": "AS_SPLASHER",
+      "name": "毒性感染",
+      "rank": 10,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "venom_dust": {
+      "key": "AS_VENOMDUST",
+      "name": "病毒散播",
+      "rank": 10,
+      "kind": "native",
+      "target": "Ground",
+      "range": 2,
+      "element": "Poison",
+      "duration": [
+        5000,
+        10000,
+        15000,
+        20000,
+        25000,
+        30000,
+        35000,
+        40000,
+        45000,
+        50000
+      ],
+      "duration2": 18000
+    },
+    "venom_knife": {
+      "key": "AS_VENOMKNIFE",
+      "name": "毒刃",
+      "rank": 1,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_ba_appleidun": {
+      "key": "BA_APPLEIDUN",
+      "name": "伊登的蘋果",
+      "rank": 10,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_ba_assassincross": {
+      "key": "BA_ASSASSINCROSS",
+      "name": "刺客的黃昏",
+      "rank": 10,
+      "kind": "review",
+      "target": "Self"
+    },
+    "dissonance": {
+      "key": "BA_DISSONANCE",
+      "name": "不諧和音",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "ro_ba_frostjoker": {
+      "key": "BA_FROSTJOKER",
+      "name": "冷笑話",
+      "rank": 5,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_ba_musicallesson": {
+      "key": "BA_MUSICALLESSON",
+      "name": "操控樂器",
+      "rank": 10,
+      "kind": "review"
+    },
+    "ro_ba_musicalstrike": {
+      "key": "BA_MUSICALSTRIKE",
+      "name": "樂器攻擊",
+      "rank": 5,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        150,
+        190,
+        230,
+        270,
+        310
+      ],
+      "hits": 2,
+      "range": 9,
+      "cast": 500,
+      "delay": 300
+    },
+    "ro_ba_pangvoice": {
+      "key": "BA_PANGVOICE",
+      "name": "陣痛之聲",
+      "rank": 1,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_ba_poembragi": {
+      "key": "BA_POEMBRAGI",
+      "name": "布萊奇之詩",
+      "rank": 10,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_ba_whistle": {
+      "key": "BA_WHISTLE",
+      "name": "吹口哨",
+      "rank": 10,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_bd_adaptation": {
+      "key": "BD_ADAPTATION",
+      "name": "臨機應變",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "drum_battlefield": {
+      "key": "BD_DRUMBATTLEFIELD",
+      "name": "戰鼓震天",
+      "rank": 5,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_bd_encore": {
+      "key": "BD_ENCORE",
+      "name": "安可",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_bd_eternalchaos": {
+      "key": "BD_ETERNALCHAOS",
+      "name": "永遠的混沌",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_bd_intoabyss": {
+      "key": "BD_INTOABYSS",
+      "name": "觸媒之所",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "lullaby": {
+      "key": "BD_LULLABY",
+      "name": "搖籃曲",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_bd_richmankim": {
+      "key": "BD_RICHMANKIM",
+      "name": "經驗值倍增",
+      "rank": 5,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_bd_ringnibelungen": {
+      "key": "BD_RINGNIBELUNGEN",
+      "name": "尼貝隆根之戒指",
+      "rank": 5,
+      "kind": "review",
+      "target": "Self"
+    },
+    "lokis_veil": {
+      "key": "BD_ROKISWEIL",
+      "name": "洛奇的悲鳴",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "siegfried": {
+      "key": "BD_SIEGFRIED",
+      "name": "不死神齊格弗里德",
+      "rank": 5,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_bs_adrenaline": {
+      "key": "BS_ADRENALINE",
+      "name": "速度激發",
+      "rank": 5,
+      "kind": "adrenaline",
+      "target": "Self"
+    },
+    "ro_bs_adrenaline2": {
+      "key": "BS_ADRENALINE2",
+      "name": "所有速度激發",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_bs_axe": {
+      "key": "BS_AXE",
+      "name": "斧頭製作",
+      "rank": 3,
+      "kind": "review"
+    },
+    "ro_bs_dagger": {
+      "key": "BS_DAGGER",
+      "name": "短劍製作",
+      "rank": 3,
+      "kind": "review"
+    },
+    "ro_bs_enchantedstone": {
+      "key": "BS_ENCHANTEDSTONE",
+      "name": "屬性石製造",
+      "rank": 5,
+      "kind": "review"
+    },
+    "ore_discovery": {
+      "key": "BS_FINDINGORE",
+      "name": "尋找礦石",
+      "rank": 1,
+      "kind": "review"
+    },
+    "greed": {
+      "key": "BS_GREED",
+      "name": "貪婪",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_bs_hammerfall": {
+      "key": "BS_HAMMERFALL",
+      "name": "大地之擊",
+      "rank": 5,
+      "kind": "hammerFall",
+      "target": "Ground",
+      "area": 2,
+      "range": 1,
+      "duration2": 4500,
+      "stunChance": [
+        30,
+        40,
+        50,
+        60,
+        70
+      ],
+      "effectDelay": 1000
+    },
+    "ro_bs_hiltbinding": {
+      "key": "BS_HILTBINDING",
+      "name": "武器保有",
+      "rank": 1,
+      "kind": "hiltBinding"
+    },
+    "ro_bs_iron": {
+      "key": "BS_IRON",
+      "name": "鐵製造",
+      "rank": 5,
+      "kind": "review"
+    },
+    "ro_bs_knuckle": {
+      "key": "BS_KNUCKLE",
+      "name": "拳套製作",
+      "rank": 3,
+      "kind": "review"
+    },
+    "ro_bs_mace": {
+      "key": "BS_MACE",
+      "name": "鈍器製作",
+      "rank": 3,
+      "kind": "review"
+    },
+    "ro_bs_maximize": {
+      "key": "BS_MAXIMIZE",
+      "name": "武器值最大化",
+      "rank": 5,
+      "kind": "maximizeWeapon",
+      "target": "Self"
+    },
+    "ro_bs_orideocon": {
+      "key": "BS_ORIDEOCON",
+      "name": "神之金屬研究",
+      "rank": 5,
+      "kind": "review"
+    },
+    "ro_bs_overthrust": {
+      "key": "BS_OVERTHRUST",
+      "name": "凶砍",
+      "rank": 5,
+      "kind": "overthrust",
+      "target": "Self"
+    },
+    "ro_bs_repairweapon": {
+      "key": "BS_REPAIRWEAPON",
+      "name": "武器修理",
+      "rank": 1,
+      "kind": "review",
+      "target": "Support"
+    },
+    "ro_bs_skintemper": {
+      "key": "BS_SKINTEMPER",
+      "name": "強化火屬性",
+      "rank": 5,
+      "kind": "skinTemper"
+    },
+    "ro_bs_spear": {
+      "key": "BS_SPEAR",
+      "name": "長矛製作",
+      "rank": 3,
+      "kind": "review"
+    },
+    "ro_bs_steel": {
+      "key": "BS_STEEL",
+      "name": "鋼製造",
+      "rank": 5,
+      "kind": "review"
+    },
+    "ro_bs_sword": {
+      "key": "BS_SWORD",
+      "name": "單手劍製作",
+      "rank": 3,
+      "kind": "review"
+    },
+    "ro_bs_twohandsword": {
+      "key": "BS_TWOHANDSWORD",
+      "name": "雙手劍製作",
+      "rank": 3,
+      "kind": "review"
+    },
+    "ro_bs_unfairlytrick": {
+      "key": "BS_UNFAIRLYTRICK",
+      "name": "詭計的商術",
+      "rank": 1,
+      "kind": "review"
+    },
+    "weapon_perfection": {
+      "key": "BS_WEAPONPERFECT",
+      "name": "無視體型攻擊",
+      "rank": 5,
+      "kind": "weaponPerfection",
+      "target": "Self"
+    },
+    "ro_bs_weaponresearch": {
+      "key": "BS_WEAPONRESEARCH",
+      "name": "武器研究",
+      "rank": 10,
+      "kind": "weaponResearch"
+    },
+    "auto_guard": {
+      "key": "CR_AUTOGUARD",
+      "name": "自動防禦",
+      "rank": 10,
+      "kind": "native",
+      "target": "Self",
+      "duration": 300000
+    },
+    "ro_cr_defender": {
+      "key": "CR_DEFENDER",
+      "name": "光之盾",
+      "rank": 5,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_cr_devotion": {
+      "key": "CR_DEVOTION",
+      "name": "犧牲",
+      "rank": 5,
+      "kind": "review",
+      "target": "Support"
+    },
+    "grand_cross": {
+      "key": "CR_GRANDCROSS",
+      "name": "聖十字審判",
+      "rank": 10,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "holy_cross": {
+      "key": "CR_HOLYCROSS",
+      "name": "聖十字攻擊",
+      "rank": 10,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_cr_providence": {
+      "key": "CR_PROVIDENCE",
+      "name": "神祐之光",
+      "rank": 5,
+      "kind": "review",
+      "target": "Support"
+    },
+    "ro_cr_reflectshield": {
+      "key": "CR_REFLECTSHIELD",
+      "name": "反射盾",
+      "rank": 10,
+      "kind": "review",
+      "target": "Self"
+    },
+    "shield_boomerang": {
+      "key": "CR_SHIELDBOOMERANG",
+      "name": "迴旋盾擊",
+      "rank": 5,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        80,
+        160,
+        240,
+        320,
+        400
+      ],
+      "range": [
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "delay": 700
+    },
+    "shield_charge": {
+      "key": "CR_SHIELDCHARGE",
+      "name": "盾擊",
+      "rank": 5,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_cr_shrink": {
+      "key": "CR_SHRINK",
+      "name": "退縮",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "spear_quicken": {
+      "key": "CR_SPEARQUICKEN",
+      "name": "長矛加速術",
+      "rank": 10,
+      "kind": "native",
+      "target": "Self",
+      "duration": [
+        30000,
+        60000,
+        90000,
+        120000,
+        150000,
+        180000,
+        210000,
+        240000,
+        270000,
+        300000
+      ]
+    },
+    "ro_cr_trust": {
+      "key": "CR_TRUST",
+      "name": "信任",
+      "rank": 10,
+      "kind": "review"
+    },
+    "ro_dc_dancinglesson": {
+      "key": "DC_DANCINGLESSON",
+      "name": "練習舞蹈",
+      "rank": 10,
+      "kind": "review"
+    },
+    "ro_dc_dontforgetme": {
+      "key": "DC_DONTFORGETME",
+      "name": "勿忘我",
+      "rank": 10,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_dc_fortunekiss": {
+      "key": "DC_FORTUNEKISS",
+      "name": "女神之吻",
+      "rank": 10,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_dc_humming": {
+      "key": "DC_HUMMING",
+      "name": "哼唱之音",
+      "rank": 10,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_dc_scream": {
+      "key": "DC_SCREAM",
+      "name": "驚聲尖叫",
+      "rank": 5,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_dc_serviceforyou": {
+      "key": "DC_SERVICEFORYOU",
+      "name": "為您服務",
+      "rank": 10,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_dc_throwarrow": {
+      "key": "DC_THROWARROW",
+      "name": "纏箭投擲",
+      "rank": 5,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        150,
+        190,
+        230,
+        270,
+        310
+      ],
+      "hits": 2,
+      "range": 9,
+      "cast": 500,
+      "delay": 300
+    },
+    "ro_dc_uglydance": {
+      "key": "DC_UGLYDANCE",
+      "name": "醜陋之舞",
+      "rank": 5,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_dc_winkcharm": {
+      "key": "DC_WINKCHARM",
+      "name": "眨眼之誘",
+      "rank": 1,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_gs_adjustment": {
+      "key": "GS_ADJUSTMENT",
+      "name": "終極閃躲",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_gs_bullseye": {
+      "key": "GS_BULLSEYE",
+      "name": "公牛之眼",
+      "rank": 1,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "chain_action": {
+      "key": "GS_CHAINACTION",
+      "name": "連鎖衝擊",
+      "rank": 10,
+      "kind": "review"
+    },
+    "ro_gs_cracker": {
+      "key": "GS_CRACKER",
+      "name": "轟然巨響",
+      "rank": 1,
+      "kind": "review",
+      "target": "Attack",
+      "behavior": "cracker"
+    },
+    "desperado": {
+      "key": "GS_DESPERADO",
+      "name": "亡命之徒",
+      "rank": 10,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_gs_disarm": {
+      "key": "GS_DISARM",
+      "name": "拋戈卸甲",
+      "rank": 5,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_gs_dust": {
+      "key": "GS_DUST",
+      "name": "彈片四射",
+      "rank": 10,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        150,
+        200,
+        250,
+        300,
+        350,
+        400,
+        450,
+        500,
+        550,
+        600
+      ],
+      "range": 2,
+      "knock": 5,
+      "delay": 1000
+    },
+    "ro_gs_fling": {
+      "key": "GS_FLING",
+      "name": "投擲硬幣",
+      "rank": 1,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_gs_fullbuster": {
+      "key": "GS_FULLBUSTER",
+      "name": "全面破壞",
+      "rank": 10,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        400,
+        500,
+        600,
+        700,
+        800,
+        900,
+        1000,
+        1100,
+        1200,
+        1300
+      ],
+      "range": -9,
+      "cast": 800,
+      "fixed": 200,
+      "delay": [
+        1200,
+        1400,
+        1600,
+        1800,
+        2000,
+        2200,
+        2400,
+        2600,
+        2800,
+        3000
+      ],
+      "duration2": 10000
+    },
+    "ro_gs_gatlingfever": {
+      "key": "GS_GATLINGFEVER",
+      "name": "格林狂熱",
+      "rank": 10,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_gs_glittering": {
+      "key": "GS_GLITTERING",
+      "name": "裝滿硬幣",
+      "rank": 5,
+      "kind": "coin",
+      "target": "Self",
+      "duration": 600000
+    },
+    "ground_drift": {
+      "key": "GS_GROUNDDRIFT",
+      "name": "四面埋伏",
+      "rank": 10,
+      "kind": "review",
+      "target": "Ground"
+    },
+    "ro_gs_increasing": {
+      "key": "GS_INCREASING",
+      "name": "命中率遞增",
+      "rank": 1,
+      "kind": "increasing",
+      "target": "Self",
+      "delay": 1000,
+      "duration": 60000
+    },
+    "madness_canceller": {
+      "key": "GS_MADNESSCANCEL",
+      "name": "瘋狂凱斯樂",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_gs_magicalbullet": {
+      "key": "GS_MAGICALBULLET",
+      "name": "魔術彈",
+      "rank": 1,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "ro_gs_piercingshot": {
+      "key": "GS_PIERCINGSHOT",
+      "name": "霹靂彈",
+      "rank": 5,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "rapid_shower": {
+      "key": "GS_RAPIDSHOWER",
+      "name": "五連擊",
+      "rank": 10,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        550,
+        600,
+        650,
+        700,
+        750,
+        800,
+        850,
+        900,
+        950,
+        1000
+      ],
+      "hits": -5,
+      "range": -9,
+      "delay": 1500
+    },
+    "single_action": {
+      "key": "GS_SINGLEACTION",
+      "name": "單槍射擊",
+      "rank": 10,
+      "kind": "singleaction"
+    },
+    "snake_eye": {
+      "key": "GS_SNAKEEYE",
+      "name": "瞄準之眼",
+      "rank": 10,
+      "kind": "snakeeye"
+    },
+    "spread_attack": {
+      "key": "GS_SPREADATTACK",
+      "name": "火力全開",
+      "rank": 10,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        130,
+        160,
+        190,
+        220,
+        250,
+        280,
+        310,
+        340,
+        370,
+        400
+      ],
+      "range": -9,
+      "area": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        4
+      ],
+      "delay": 1000
+    },
+    "tracking": {
+      "key": "GS_TRACKING",
+      "name": "百步穿楊",
+      "rank": 10,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900,
+        1000,
+        1100,
+        1200
+      ],
+      "range": -9,
+      "cast": [
+        600,
+        700,
+        800,
+        900,
+        1000,
+        1100,
+        1200,
+        1300,
+        1400,
+        1500
+      ],
+      "delay": 1500
+    },
+    "triple_action": {
+      "key": "GS_TRIPLEACTION",
+      "name": "三連攻擊",
+      "rank": 1,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": 150,
+      "hits": 3,
+      "range": -9,
+      "delay": 1000
+    },
+    "ro_ht_anklesnare": {
+      "key": "HT_ANKLESNARE",
+      "name": "定位陷阱",
+      "rank": 5,
+      "kind": "review",
+      "target": "Ground"
+    },
+    "ro_ht_beastbane": {
+      "key": "HT_BEASTBANE",
+      "name": "動物殺手",
+      "rank": 10,
+      "kind": "review"
+    },
+    "ro_ht_blastmine": {
+      "key": "HT_BLASTMINE",
+      "name": "定時爆炸陷阱",
+      "rank": 5,
+      "kind": "review",
+      "target": "Ground"
+    },
+    "blitz_beat": {
+      "key": "HT_BLITZBEAT",
+      "name": "閃電衝擊",
+      "rank": 5,
+      "kind": "native",
+      "target": "Attack",
+      "hits": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "range": 5,
+      "area": 1,
+      "cast": 800,
+      "fixed": 200,
+      "delay": 1000
+    },
+    "claymore_trap": {
+      "key": "HT_CLAYMORETRAP",
+      "name": "爆散陷阱",
+      "rank": 5,
+      "kind": "native",
+      "target": "Ground",
+      "range": 3,
+      "area": 2,
+      "element": "Fire",
+      "cast": 500,
+      "fixed": 300,
+      "delay": 1000,
+      "duration": [
+        20000,
+        40000,
+        60000,
+        80000,
+        100000
+      ]
+    },
+    "detecting": {
+      "key": "HT_DETECTING",
+      "name": "獵鷹尋敵",
+      "rank": 4,
+      "kind": "review",
+      "target": "Ground"
+    },
+    "ro_ht_falcon": {
+      "key": "HT_FALCON",
+      "name": "馴鷹術",
+      "rank": 1,
+      "kind": "review"
+    },
+    "ro_ht_flasher": {
+      "key": "HT_FLASHER",
+      "name": "強光陷阱",
+      "rank": 5,
+      "kind": "review",
+      "target": "Ground"
+    },
+    "ro_ht_freezingtrap": {
+      "key": "HT_FREEZINGTRAP",
+      "name": "霜凍陷阱",
+      "rank": 5,
+      "kind": "review",
+      "target": "Ground"
+    },
+    "ro_ht_landmine": {
+      "key": "HT_LANDMINE",
+      "name": "地雷陷阱",
+      "rank": 5,
+      "kind": "review",
+      "target": "Ground"
+    },
+    "phantasmic_arrow": {
+      "key": "HT_PHANTASMIC",
+      "name": "幻影箭",
+      "rank": 1,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": 500,
+      "range": -9,
+      "knock": 3,
+      "element": "Wind"
+    },
+    "beast_strafing": {
+      "key": "HT_POWER",
+      "name": "動物猛擊",
+      "rank": 1,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_ht_removetrap": {
+      "key": "HT_REMOVETRAP",
+      "name": "陷阱移除",
+      "rank": 1,
+      "kind": "review",
+      "target": "Trap"
+    },
+    "sandman": {
+      "key": "HT_SANDMAN",
+      "name": "睡魔陷阱",
+      "rank": 5,
+      "kind": "review",
+      "target": "Ground"
+    },
+    "ro_ht_shockwave": {
+      "key": "HT_SHOCKWAVE",
+      "name": "魔耗陷阱",
+      "rank": 5,
+      "kind": "review",
+      "target": "Ground"
+    },
+    "ro_ht_skidtrap": {
+      "key": "HT_SKIDTRAP",
+      "name": "滑動陷阱",
+      "rank": 5,
+      "kind": "review",
+      "target": "Ground"
+    },
+    "ro_ht_springtrap": {
+      "key": "HT_SPRINGTRAP",
+      "name": "爆破陷阱",
+      "rank": 5,
+      "kind": "review",
+      "target": "Trap"
+    },
+    "ro_ht_steelcrow": {
+      "key": "HT_STEELCROW",
+      "name": "鋼製喙",
+      "rank": 10,
+      "kind": "review"
+    },
+    "ro_ht_talkiebox": {
+      "key": "HT_TALKIEBOX",
+      "name": "陷阱探查",
+      "rank": 1,
+      "kind": "review",
+      "target": "Ground"
+    },
+    "auto_counter": {
+      "key": "KN_AUTOCOUNTER",
+      "name": "反擊",
+      "rank": 5,
+      "kind": "native",
+      "target": "Self",
+      "duration": [
+        400,
+        800,
+        1200,
+        1600,
+        2000
+      ]
+    },
+    "bowling_bash": {
+      "key": "KN_BOWLINGBASH",
+      "name": "怪物互擊",
+      "rank": 10,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        140,
+        180,
+        220,
+        260,
+        300,
+        340,
+        380,
+        420,
+        460,
+        500
+      ],
+      "hits": 2,
+      "range": -2,
+      "area": 2,
+      "knock": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        5
+      ],
+      "fixed": 350,
+      "delay": 300,
+      "cd": 1000,
+      "duration": 1000
+    },
+    "brandish_spear": {
+      "key": "KN_BRANDISHSPEAR",
+      "name": "騎乘攻擊",
+      "rank": 10,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_kn_cavaliermastery": {
+      "key": "KN_CAVALIERMASTERY",
+      "name": "騎兵修練",
+      "rank": 5,
+      "kind": "review"
+    },
+    "charge_attack": {
+      "key": "KN_CHARGEATK",
+      "name": "衝鋒攻擊",
+      "rank": 1,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": 700,
+      "range": 14,
+      "knock": 2,
+      "cd": 500
+    },
+    "ro_kn_onehand": {
+      "key": "KN_ONEHAND",
+      "name": "單手劍攻擊速度增加",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "pierce": {
+      "key": "KN_PIERCE",
+      "name": "連刺攻擊",
+      "rank": 10,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200
+      ],
+      "hits": 3,
+      "range": -2,
+      "behavior": "pierce"
+    },
+    "peco": {
+      "key": "KN_RIDING",
+      "name": "騎乘術",
+      "rank": 1,
+      "kind": "review"
+    },
+    "spear_boomerang": {
+      "key": "KN_SPEARBOOMERANG",
+      "name": "投擲長矛攻擊",
+      "rank": 5,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        150,
+        200,
+        250,
+        300,
+        350
+      ],
+      "range": [
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "delay": 1000
+    },
+    "ro_kn_spearmastery": {
+      "key": "KN_SPEARMASTERY",
+      "name": "長矛使用熟練度",
+      "rank": 10,
+      "kind": "spearMastery"
+    },
+    "ro_kn_spearstab": {
+      "key": "KN_SPEARSTAB",
+      "name": "長矛刺擊",
+      "rank": 10,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        120,
+        140,
+        160,
+        180,
+        200,
+        220,
+        240,
+        260,
+        280,
+        300
+      ],
+      "range": -4,
+      "knock": 6,
+      "behavior": "spearStab"
+    },
+    "ro_kn_twohandquicken": {
+      "key": "KN_TWOHANDQUICKEN",
+      "name": "雙手劍攻擊速度增加",
+      "rank": 10,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_mc_cartdecorate": {
+      "key": "MC_CARTDECORATE",
+      "name": "改裝手推車II",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "cart_revolution": {
+      "key": "MC_CARTREVOLUTION",
+      "name": "手推車攻擊",
+      "rank": 1,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": 250,
+      "range": 1,
+      "area": 1,
+      "knock": 2
+    },
+    "ro_mc_changecart": {
+      "key": "MC_CHANGECART",
+      "name": "改裝手推車",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "discount": {
+      "key": "MC_DISCOUNT",
+      "name": "低價買進",
+      "rank": 10,
+      "kind": "review"
+    },
+    "ro_mc_identify": {
+      "key": "MC_IDENTIFY",
+      "name": "物品鑑定",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "enlarge_weight": {
+      "key": "MC_INCCARRY",
+      "name": "負重量上升",
+      "rank": 10,
+      "kind": "review"
+    },
+    "crazy_uproar": {
+      "key": "MC_LOUD",
+      "name": "大聲吶喊",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "mammonite": {
+      "key": "MC_MAMMONITE",
+      "name": "金錢攻擊",
+      "rank": 10,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        150,
+        200,
+        250,
+        300,
+        350,
+        400,
+        450,
+        500,
+        550,
+        600
+      ],
+      "range": -1,
+      "zeny": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900,
+        1000
+      ],
+      "behavior": "mammonite"
+    },
+    "overcharge": {
+      "key": "MC_OVERCHARGE",
+      "name": "高價賣出",
+      "rank": 10,
+      "kind": "review"
+    },
+    "pushcart": {
+      "key": "MC_PUSHCART",
+      "name": "手推車使用",
+      "rank": 10,
+      "kind": "review"
+    },
+    "vending": {
+      "key": "MC_VENDING",
+      "name": "露天商店",
+      "rank": 10,
+      "kind": "review",
+      "target": "Self"
+    },
+    "coldbolt": {
+      "key": "MG_COLDBOLT",
+      "name": "冰箭術",
+      "rank": 10,
+      "kind": "attack",
+      "magic": true,
+      "target": "Attack",
+      "ratio": 100,
+      "hits": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "range": 9,
+      "element": "Water",
+      "cast": [
+        500,
+        800,
+        1100,
+        1400,
+        1700,
+        2000,
+        2300,
+        2600,
+        2900,
+        3200
+      ],
+      "fixed": [
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900,
+        1000,
+        1100,
+        1200
+      ],
+      "delay": 1400
+    },
+    "energy_coat": {
+      "key": "MG_ENERGYCOAT",
+      "name": "能量外套",
+      "rank": 1,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "ro_mg_fireball": {
+      "key": "MG_FIREBALL",
+      "name": "火球術",
+      "rank": 10,
+      "kind": "attack",
+      "magic": true,
+      "target": "Attack",
+      "ratio": [
+        160,
+        180,
+        200,
+        220,
+        240,
+        260,
+        280,
+        300,
+        320,
+        340
+      ],
+      "range": 9,
+      "area": 2,
+      "element": "Fire",
+      "cast": 800,
+      "fixed": 200,
+      "delay": 700,
+      "behavior": "fireball"
+    },
+    "firebolt": {
+      "key": "MG_FIREBOLT",
+      "name": "火箭術",
+      "rank": 10,
+      "kind": "attack",
+      "magic": true,
+      "target": "Attack",
+      "ratio": 100,
+      "hits": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "range": 9,
+      "element": "Fire",
+      "cast": [
+        500,
+        800,
+        1100,
+        1400,
+        1700,
+        2000,
+        2300,
+        2600,
+        2900,
+        3200
+      ],
+      "fixed": [
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900,
+        1000,
+        1100,
+        1200
+      ],
+      "delay": 1400
+    },
+    "fire_wall": {
+      "key": "MG_FIREWALL",
+      "name": "火焰之壁",
+      "rank": 10,
+      "kind": "attack",
+      "magic": true,
+      "target": "Ground",
+      "ratio": 50,
+      "range": 9,
+      "knock": 2,
+      "element": "Fire",
+      "cast": [
+        1600,
+        1440,
+        1280,
+        1120,
+        960,
+        880,
+        800,
+        720,
+        640,
+        560
+      ],
+      "fixed": [
+        400,
+        360,
+        320,
+        280,
+        240,
+        220,
+        200,
+        180,
+        160,
+        140
+      ],
+      "duration": [
+        5000,
+        6000,
+        7000,
+        8000,
+        9000,
+        10000,
+        11000,
+        12000,
+        13000,
+        14000
+      ],
+      "interval": 20,
+      "field": true,
+      "behavior": "firewall"
+    },
+    "frost_diver": {
+      "key": "MG_FROSTDIVER",
+      "name": "冰凍術",
+      "rank": 10,
+      "kind": "attack",
+      "magic": true,
+      "target": "Attack",
+      "ratio": [
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200
+      ],
+      "range": 9,
+      "element": "Water",
+      "cast": 640,
+      "fixed": 160,
+      "delay": 500,
+      "duration2": [
+        3000,
+        6000,
+        9000,
+        12000,
+        15000,
+        18000,
+        21000,
+        24000,
+        27000,
+        30000
+      ],
+      "behavior": "freezeDiver"
+    },
+    "lightning": {
+      "key": "MG_LIGHTNINGBOLT",
+      "name": "雷擊術",
+      "rank": 10,
+      "kind": "attack",
+      "magic": true,
+      "target": "Attack",
+      "ratio": 100,
+      "hits": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "range": 9,
+      "element": "Wind",
+      "cast": [
+        500,
+        800,
+        1100,
+        1400,
+        1700,
+        2000,
+        2300,
+        2600,
+        2900,
+        3200
+      ],
+      "fixed": [
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900,
+        1000,
+        1100,
+        1200
+      ],
+      "delay": 1400
+    },
+    "napalm": {
+      "key": "MG_NAPALMBEAT",
+      "name": "心靈爆破",
+      "rank": 10,
+      "kind": "attack",
+      "magic": true,
+      "target": "Attack",
+      "ratio": [
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170
+      ],
+      "range": 9,
+      "area": 1,
+      "element": "Ghost",
+      "cast": 400,
+      "fixed": 100,
+      "delay": 500
+    },
+    "safety_wall": {
+      "key": "MG_SAFETYWALL",
+      "name": "暗之障壁",
+      "rank": 10,
+      "kind": "native",
+      "magic": true,
+      "target": "Ground",
+      "range": 9,
+      "element": "Ghost",
+      "cast": [
+        3200,
+        2880,
+        2560,
+        2240,
+        1920,
+        1600,
+        1280,
+        960,
+        640,
+        320
+      ],
+      "fixed": [
+        800,
+        720,
+        640,
+        560,
+        480,
+        400,
+        320,
+        240,
+        160,
+        80
+      ],
+      "duration": [
+        5000,
+        10000,
+        15000,
+        20000,
+        25000,
+        30000,
+        35000,
+        40000,
+        45000,
+        50000
+      ]
+    },
+    "sight": {
+      "key": "MG_SIGHT",
+      "name": "火狩",
+      "rank": 1,
+      "kind": "sight",
+      "magic": true,
+      "target": "Self",
+      "duration": 10000,
+      "area": 3,
+      "element": "Fire",
+      "noDamage": true
+    },
+    "soul_strike": {
+      "key": "MG_SOULSTRIKE",
+      "name": "聖靈召喚",
+      "rank": 10,
+      "kind": "attack",
+      "magic": true,
+      "target": "Attack",
+      "ratio": 100,
+      "hits": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        5
+      ],
+      "range": 9,
+      "element": "Ghost",
+      "cast": 400,
+      "fixed": 100,
+      "delay": 1400,
+      "behavior": "souls"
+    },
+    "sp_recovery": {
+      "key": "MG_SRECOVERY",
+      "name": "禪心",
+      "rank": 10,
+      "kind": "review"
+    },
+    "stone_curse": {
+      "key": "MG_STONECURSE",
+      "name": "石化術",
+      "rank": 10,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "thunderstorm": {
+      "key": "MG_THUNDERSTORM",
+      "name": "雷爆術",
+      "rank": 10,
+      "kind": "attack",
+      "magic": true,
+      "target": "Ground",
+      "ratio": 100,
+      "hits": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "range": 9,
+      "element": "Wind",
+      "cast": [
+        2700,
+        2900,
+        3100,
+        3300,
+        3500,
+        3700,
+        3900,
+        4100,
+        4300,
+        4500
+      ],
+      "fixed": 1500,
+      "delay": 2000,
+      "duration": 100,
+      "interval": 1000,
+      "field": true
+    },
+    "ro_mo_absorbspirits": {
+      "key": "MO_ABSORBSPIRITS",
+      "name": "吸氣",
+      "rank": 1,
+      "kind": "review",
+      "target": "Support"
+    },
+    "ro_mo_balkyoung": {
+      "key": "MO_BALKYOUNG",
+      "name": "發勁",
+      "rank": 1,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_mo_bladestop": {
+      "key": "MO_BLADESTOP",
+      "name": "真劍百破道",
+      "rank": 5,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_mo_bodyrelocation": {
+      "key": "MO_BODYRELOCATION",
+      "name": "弓身彈影",
+      "rank": 1,
+      "kind": "relocate",
+      "target": "Ground"
+    },
+    "call_spirits": {
+      "key": "MO_CALLSPIRITS",
+      "name": "蓄氣",
+      "rank": 5,
+      "kind": "native",
+      "target": "Self",
+      "cast": 500,
+      "fixed": 500,
+      "duration": 600000
+    },
+    "chain_combo": {
+      "key": "MO_CHAINCOMBO",
+      "name": "連環全身掌",
+      "rank": 5,
+      "kind": "native",
+      "target": "Self",
+      "hits": -4,
+      "range": -2
+    },
+    "combo_finish": {
+      "key": "MO_COMBOFINISH",
+      "name": "猛龍誇強",
+      "rank": 5,
+      "kind": "native",
+      "target": "Self",
+      "range": -2,
+      "area": 2
+    },
+    "ro_mo_dodge": {
+      "key": "MO_DODGE",
+      "name": "移花接木",
+      "rank": 10,
+      "kind": "review"
+    },
+    "fury": {
+      "key": "MO_EXPLOSIONSPIRITS",
+      "name": "爆氣",
+      "rank": 5,
+      "kind": "native",
+      "target": "Self",
+      "duration": 180000
+    },
+    "asura_strike": {
+      "key": "MO_EXTREMITYFIST",
+      "name": "阿修羅霸凰拳",
+      "rank": 5,
+      "kind": "native",
+      "target": "Attack",
+      "range": -2,
+      "cast": [
+        2000,
+        1750,
+        1500,
+        1250,
+        1000
+      ],
+      "fixed": [
+        2000,
+        1750,
+        1500,
+        1250,
+        1000
+      ],
+      "delay": [
+        3000,
+        2500,
+        2000,
+        1500,
+        1000
+      ],
+      "duration": 3000
+    },
+    "finger_offensive": {
+      "key": "MO_FINGEROFFENSIVE",
+      "name": "彈指神通",
+      "rank": 5,
+      "kind": "native",
+      "target": "Attack",
+      "hits": -5,
+      "range": 9,
+      "cast": 500,
+      "fixed": 500,
+      "delay": 500,
+      "cd": 1000
+    },
+    "ro_mo_investigate": {
+      "key": "MO_INVESTIGATE",
+      "name": "浸透勁",
+      "rank": 5,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_mo_ironhand": {
+      "key": "MO_IRONHAND",
+      "name": "鐵沙掌",
+      "rank": 10,
+      "kind": "review"
+    },
+    "ro_mo_kitranslation": {
+      "key": "MO_KITRANSLATION",
+      "name": "振氣注入",
+      "rank": 1,
+      "kind": "review",
+      "target": "Support"
+    },
+    "ro_mo_spiritsrecovery": {
+      "key": "MO_SPIRITSRECOVERY",
+      "name": "運氣調息",
+      "rank": 5,
+      "kind": "review"
+    },
+    "ro_mo_steelbody": {
+      "key": "MO_STEELBODY",
+      "name": "金剛不壞",
+      "rank": 5,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_mo_tripleattack": {
+      "key": "MO_TRIPLEATTACK",
+      "name": "六合拳",
+      "rank": 10,
+      "kind": "review"
+    },
+    "ro_nj_bakuenryu": {
+      "key": "NJ_BAKUENRYU",
+      "name": "爆炎龍",
+      "rank": 5,
+      "kind": "attack",
+      "magic": true,
+      "target": "Attack",
+      "ratio": [
+        300,
+        450,
+        600,
+        750,
+        900
+      ],
+      "hits": -3,
+      "range": 9,
+      "element": "Fire",
+      "cast": 2000,
+      "fixed": 800,
+      "delay": 500,
+      "cd": 300,
+      "duration": 100,
+      "interval": 1000,
+      "field": true
+    },
+    "ro_nj_bunsinjyutsu": {
+      "key": "NJ_BUNSINJYUTSU",
+      "name": "幻影分身",
+      "rank": 10,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "lightning_strike": {
+      "key": "NJ_HUUJIN",
+      "name": "風刃",
+      "rank": 10,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "huuma": {
+      "key": "NJ_HUUMA",
+      "name": "投擲風魔飛鏢",
+      "rank": 5,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        200,
+        450,
+        700,
+        950,
+        1200
+      ],
+      "hits": [
+        -3,
+        -3,
+        -4,
+        -4,
+        -5
+      ],
+      "range": 9,
+      "area": [
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "cast": 1000,
+      "fixed": 500,
+      "delay": 500,
+      "duration": 100
+    },
+    "ro_nj_hyousensou": {
+      "key": "NJ_HYOUSENSOU",
+      "name": "冰閃槍",
+      "rank": 10,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "ro_nj_hyousyouraku": {
+      "key": "NJ_HYOUSYOURAKU",
+      "name": "冰晶落",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "ro_nj_issen": {
+      "key": "NJ_ISSEN",
+      "name": "一閃擊",
+      "rank": 10,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_nj_kaensin": {
+      "key": "NJ_KAENSIN",
+      "name": "火炎陣",
+      "rank": 10,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "ro_nj_kamaitachi": {
+      "key": "NJ_KAMAITACHI",
+      "name": "朔風",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "ro_nj_kasumikiri": {
+      "key": "NJ_KASUMIKIRI",
+      "name": "霧裡砍劈",
+      "rank": 10,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_nj_kirikage": {
+      "key": "NJ_KIRIKAGE",
+      "name": "隱身攻擊",
+      "rank": 5,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        200,
+        350,
+        500,
+        650,
+        800
+      ],
+      "hits": -3,
+      "range": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "flaming_petals": {
+      "key": "NJ_KOUENKA",
+      "name": "火炎花",
+      "rank": 10,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "kunai": {
+      "key": "NJ_KUNAI",
+      "name": "投擲飛刀",
+      "rank": 5,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        100,
+        200,
+        300,
+        400,
+        500
+      ],
+      "hits": 3,
+      "range": 9,
+      "cd": 200
+    },
+    "ninja_soul": {
+      "key": "NJ_NEN",
+      "name": "念",
+      "rank": 5,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_nj_ninpou": {
+      "key": "NJ_NINPOU",
+      "name": "忍術修練",
+      "rank": 10,
+      "kind": "review"
+    },
+    "ro_nj_raigekisai": {
+      "key": "NJ_RAIGEKISAI",
+      "name": "雷擊碎",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Ground"
+    },
+    "ro_nj_shadowjump": {
+      "key": "NJ_SHADOWJUMP",
+      "name": "影子跳躍",
+      "rank": 5,
+      "kind": "review",
+      "target": "Ground"
+    },
+    "ro_nj_suiton": {
+      "key": "NJ_SUITON",
+      "name": "水鈍",
+      "rank": 10,
+      "kind": "review",
+      "magic": true,
+      "target": "Ground"
+    },
+    "shuriken": {
+      "key": "NJ_SYURIKEN",
+      "name": "投擲飛鏢",
+      "rank": 10,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        105,
+        110,
+        115,
+        120,
+        125,
+        130,
+        135,
+        140,
+        145,
+        150
+      ],
+      "range": 9
+    },
+    "ro_nj_tatamigaeshi": {
+      "key": "NJ_TATAMIGAESHI",
+      "name": "榻榻米攻擊",
+      "rank": 5,
+      "kind": "review",
+      "target": "Self"
+    },
+    "dagger_throwing": {
+      "key": "NJ_TOBIDOUGU",
+      "name": "飛刀修練",
+      "rank": 10,
+      "kind": "review"
+    },
+    "cicada": {
+      "key": "NJ_UTSUSEMI",
+      "name": "金蟬脫殼",
+      "rank": 5,
+      "kind": "native",
+      "target": "Self",
+      "knock": 7,
+      "delay": 1000,
+      "duration": [
+        20000,
+        30000,
+        40000,
+        50000,
+        60000
+      ]
+    },
+    "ro_nj_zenynage": {
+      "key": "NJ_ZENYNAGE",
+      "name": "投擲金錢",
+      "rank": 10,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_pr_aspersio": {
+      "key": "PR_ASPERSIO",
+      "name": "撒水祈福",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "benedictio": {
+      "key": "PR_BENEDICTIO",
+      "name": "聖之祈福",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Ground"
+    },
+    "ro_pr_gloria": {
+      "key": "PR_GLORIA",
+      "name": "幸運之頌歌",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "impositio": {
+      "key": "PR_IMPOSITIO",
+      "name": "神威祈福",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "ro_pr_kyrie": {
+      "key": "PR_KYRIE",
+      "name": "霸邪之陣",
+      "rank": 10,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_pr_lexaeterna": {
+      "key": "PR_LEXAETERNA",
+      "name": "天使之怒",
+      "rank": 1,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "ro_pr_lexdivina": {
+      "key": "PR_LEXDIVINA",
+      "name": "沉默之術",
+      "rank": 10,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "ro_pr_macemastery": {
+      "key": "PR_MACEMASTERY",
+      "name": "權杖使用熟練度",
+      "rank": 10,
+      "kind": "maceMastery"
+    },
+    "magnificat": {
+      "key": "PR_MAGNIFICAT",
+      "name": "聖母之頌歌",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "magnus_exorcismus": {
+      "key": "PR_MAGNUS",
+      "name": "十字驅魔攻擊",
+      "rank": 10,
+      "kind": "native",
+      "magic": true,
+      "target": "Ground",
+      "hits": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "range": 9,
+      "element": "Holy",
+      "cast": 4000,
+      "fixed": 1000,
+      "delay": 1000,
+      "cd": 6000,
+      "duration": [
+        4000,
+        5000,
+        6000,
+        7000,
+        8000,
+        9000,
+        10000,
+        11000,
+        12000,
+        13000
+      ]
+    },
+    "ro_pr_redemptio": {
+      "key": "PR_REDEMPTIO",
+      "name": "捨身取義",
+      "rank": 1,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "sanctuary": {
+      "key": "PR_SANCTUARY",
+      "name": "光耀之堂",
+      "rank": 10,
+      "kind": "native",
+      "magic": true,
+      "target": "Ground",
+      "range": 9,
+      "knock": 2,
+      "element": "Holy",
+      "cast": 4000,
+      "fixed": 1000,
+      "duration": [
+        3900,
+        6900,
+        9900,
+        12900,
+        15900,
+        18900,
+        21900,
+        24900,
+        27900,
+        30900
+      ]
+    },
+    "ro_pr_slowpoison": {
+      "key": "PR_SLOWPOISON",
+      "name": "緩毒術",
+      "rank": 4,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_pr_strecovery": {
+      "key": "PR_STRECOVERY",
+      "name": "痊癒術",
+      "rank": 1,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_pr_suffragium": {
+      "key": "PR_SUFFRAGIUM",
+      "name": "犧牲祈福",
+      "rank": 3,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "ro_pr_turnundead": {
+      "key": "PR_TURNUNDEAD",
+      "name": "轉生術",
+      "rank": 10,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "back_stab": {
+      "key": "RG_BACKSTAP",
+      "name": "背刺",
+      "rank": 10,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_rg_cleaner": {
+      "key": "RG_CLEANER",
+      "name": "清洗",
+      "rank": 1,
+      "kind": "review",
+      "target": "Ground"
+    },
+    "ro_rg_closeconfine": {
+      "key": "RG_CLOSECONFINE",
+      "name": "緊密的約束",
+      "rank": 1,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_rg_compulsion": {
+      "key": "RG_COMPULSION",
+      "name": "強制減價",
+      "rank": 5,
+      "kind": "review"
+    },
+    "ro_rg_flaggraffiti": {
+      "key": "RG_FLAGGRAFFITI",
+      "name": "旗幟塗鴉",
+      "rank": 5,
+      "kind": "review",
+      "target": "Ground"
+    },
+    "ro_rg_gangster": {
+      "key": "RG_GANGSTER",
+      "name": "流氓天國",
+      "rank": 1,
+      "kind": "review"
+    },
+    "graffiti": {
+      "key": "RG_GRAFFITI",
+      "name": "塗鴉",
+      "rank": 1,
+      "kind": "review",
+      "target": "Ground"
+    },
+    "intimidate": {
+      "key": "RG_INTIMIDATE",
+      "name": "脅持",
+      "rank": 5,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_rg_plagiarism": {
+      "key": "RG_PLAGIARISM",
+      "name": "抄襲",
+      "rank": 10,
+      "kind": "review"
+    },
+    "raid": {
+      "key": "RG_RAID",
+      "name": "潛擊",
+      "rank": 5,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_rg_snatcher": {
+      "key": "RG_SNATCHER",
+      "name": "強奪",
+      "rank": 10,
+      "kind": "review"
+    },
+    "steal_coin": {
+      "key": "RG_STEALCOIN",
+      "name": "偷錢",
+      "rank": 10,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_rg_striparmor": {
+      "key": "RG_STRIPARMOR",
+      "name": "卸除鎧甲",
+      "rank": 5,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_rg_striphelm": {
+      "key": "RG_STRIPHELM",
+      "name": "卸除頭盔",
+      "rank": 5,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_rg_stripshield": {
+      "key": "RG_STRIPSHIELD",
+      "name": "卸除盾牌",
+      "rank": 5,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "divest_weapon": {
+      "key": "RG_STRIPWEAPON",
+      "name": "卸除武器",
+      "rank": 5,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_rg_tunneldrive": {
+      "key": "RG_TUNNELDRIVE",
+      "name": "潛遁",
+      "rank": 5,
+      "kind": "review"
+    },
+    "abracadabra": {
+      "key": "SA_ABRACADABRA",
+      "name": "隨機技能",
+      "rank": 10,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "ro_sa_advancedbook": {
+      "key": "SA_ADVANCEDBOOK",
+      "name": "進化之書",
+      "rank": 10,
+      "kind": "review"
+    },
+    "hindsight": {
+      "key": "SA_AUTOSPELL",
+      "name": "自動念咒",
+      "rank": 10,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "ro_sa_castcancel": {
+      "key": "SA_CASTCANCEL",
+      "name": "取消施法",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "ro_sa_createcon": {
+      "key": "SA_CREATECON",
+      "name": "元素肯貝特製作",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "deluge": {
+      "key": "SA_DELUGE",
+      "name": "水元素領域",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Ground"
+    },
+    "ro_sa_dispell": {
+      "key": "SA_DISPELL",
+      "name": "魔法效果解除",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "ro_sa_dragonology": {
+      "key": "SA_DRAGONOLOGY",
+      "name": "龍知識",
+      "rank": 5,
+      "kind": "review"
+    },
+    "ro_sa_elementfire": {
+      "key": "SA_ELEMENTFIRE",
+      "name": "元素更換(火)",
+      "rank": 1,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "ro_sa_elementground": {
+      "key": "SA_ELEMENTGROUND",
+      "name": "元素更換(地)",
+      "rank": 1,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "ro_sa_elementwater": {
+      "key": "SA_ELEMENTWATER",
+      "name": "元素更換(水)",
+      "rank": 1,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "ro_sa_elementwind": {
+      "key": "SA_ELEMENTWIND",
+      "name": "元素更換(風)",
+      "rank": 1,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "ro_sa_flamelauncher": {
+      "key": "SA_FLAMELAUNCHER",
+      "name": "火屬性附加",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_sa_freecast": {
+      "key": "SA_FREECAST",
+      "name": "自由施法",
+      "rank": 10,
+      "kind": "review",
+      "magic": true
+    },
+    "ro_sa_frostweapon": {
+      "key": "SA_FROSTWEAPON",
+      "name": "水屬性附加",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_sa_landprotector": {
+      "key": "SA_LANDPROTECTOR",
+      "name": "地元素領域",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Ground"
+    },
+    "ro_sa_lightningloader": {
+      "key": "SA_LIGHTNINGLOADER",
+      "name": "風屬性附加",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_sa_magicrod": {
+      "key": "SA_MAGICROD",
+      "name": "魔法懲罰",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "ro_sa_seismicweapon": {
+      "key": "SA_SEISMICWEAPON",
+      "name": "地屬性附加",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_sa_spellbreaker": {
+      "key": "SA_SPELLBREAKER",
+      "name": "念咒拆除",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "ro_sa_violentgale": {
+      "key": "SA_VIOLENTGALE",
+      "name": "風元素領域",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Ground"
+    },
+    "volcano": {
+      "key": "SA_VOLCANO",
+      "name": "火元素領域",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Ground"
+    },
+    "ro_sg_devil": {
+      "key": "SG_DEVIL",
+      "name": "太陽和月亮和星星的惡魔",
+      "rank": 10,
+      "kind": "review"
+    },
+    "ro_sg_feel": {
+      "key": "SG_FEEL",
+      "name": "太陽和月亮和星星的感覺",
+      "rank": 3,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "ro_sg_friend": {
+      "key": "SG_FRIEND",
+      "name": "太陽和月亮和星星的朋友",
+      "rank": 3,
+      "kind": "review"
+    },
+    "union": {
+      "key": "SG_FUSION",
+      "name": "太陽和月亮和星星的融合",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_sg_hate": {
+      "key": "SG_HATE",
+      "name": "太陽和月亮和星星的憎惡",
+      "rank": 3,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "ro_sg_knowledge": {
+      "key": "SG_KNOWLEDGE",
+      "name": "太陽和月亮和星星的知識",
+      "rank": 10,
+      "kind": "review"
+    },
+    "ro_sg_moon_anger": {
+      "key": "SG_MOON_ANGER",
+      "name": "月亮的憤怒",
+      "rank": 3,
+      "kind": "review"
+    },
+    "ro_sg_moon_bless": {
+      "key": "SG_MOON_BLESS",
+      "name": "月亮的祝福",
+      "rank": 5,
+      "kind": "review"
+    },
+    "ro_sg_moon_comfort": {
+      "key": "SG_MOON_COMFORT",
+      "name": "月亮的平安感",
+      "rank": 4,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "ro_sg_moon_warm": {
+      "key": "SG_MOON_WARM",
+      "name": "月亮的溫暖",
+      "rank": 3,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_sg_star_anger": {
+      "key": "SG_STAR_ANGER",
+      "name": "星星的憤怒",
+      "rank": 3,
+      "kind": "review"
+    },
+    "ro_sg_star_bless": {
+      "key": "SG_STAR_BLESS",
+      "name": "星星的祝福",
+      "rank": 5,
+      "kind": "review"
+    },
+    "ro_sg_star_comfort": {
+      "key": "SG_STAR_COMFORT",
+      "name": "星星的平安感",
+      "rank": 4,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "ro_sg_star_warm": {
+      "key": "SG_STAR_WARM",
+      "name": "星星的溫暖",
+      "rank": 3,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_sg_sun_anger": {
+      "key": "SG_SUN_ANGER",
+      "name": "太陽的憤怒",
+      "rank": 3,
+      "kind": "review"
+    },
+    "ro_sg_sun_bless": {
+      "key": "SG_SUN_BLESS",
+      "name": "太陽的祝福",
+      "rank": 5,
+      "kind": "review"
+    },
+    "ro_sg_sun_comfort": {
+      "key": "SG_SUN_COMFORT",
+      "name": "太陽的平安感",
+      "rank": 4,
+      "kind": "review",
+      "magic": true,
+      "target": "Self"
+    },
+    "warmth_sun": {
+      "key": "SG_SUN_WARM",
+      "name": "太陽的溫暖",
+      "rank": 3,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_sl_alchemist": {
+      "key": "SL_ALCHEMIST",
+      "name": "鍊金術師的靈魂",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_sl_assasin": {
+      "key": "SL_ASSASIN",
+      "name": "刺客的靈魂",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_sl_barddancer": {
+      "key": "SL_BARDDANCER",
+      "name": "吟遊詩人和舞孃的靈魂",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_sl_blacksmith": {
+      "key": "SL_BLACKSMITH",
+      "name": "鐵匠的靈魂",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_sl_crusader": {
+      "key": "SL_CRUSADER",
+      "name": "十字軍的靈魂",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_sl_high": {
+      "key": "SL_HIGH",
+      "name": "一轉上等職業的靈魂",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_sl_hunter": {
+      "key": "SL_HUNTER",
+      "name": "獵人的靈魂",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "kaahi": {
+      "key": "SL_KAAHI",
+      "name": "凱阿希",
+      "rank": 7,
+      "kind": "native",
+      "magic": true,
+      "target": "Support",
+      "range": 9,
+      "duration": 350000
+    },
+    "ro_sl_kaina": {
+      "key": "SL_KAINA",
+      "name": "凱易娜",
+      "rank": 7,
+      "kind": "review",
+      "magic": true
+    },
+    "ro_sl_kaite": {
+      "key": "SL_KAITE",
+      "name": "凱易特",
+      "rank": 7,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "kaizel": {
+      "key": "SL_KAIZEL",
+      "name": "凱易哲",
+      "rank": 7,
+      "kind": "native",
+      "magic": true,
+      "target": "Support",
+      "range": 9,
+      "cast": [
+        3600,
+        3200,
+        2800,
+        2400,
+        2000,
+        2000,
+        2000
+      ],
+      "fixed": [
+        900,
+        800,
+        700,
+        600,
+        500,
+        500,
+        500
+      ],
+      "duration": 1800000,
+      "duration2": 2000
+    },
+    "kaupe": {
+      "key": "SL_KAUPE",
+      "name": "凱誣僕",
+      "rank": 3,
+      "kind": "native",
+      "magic": true,
+      "target": "Support",
+      "range": 9,
+      "cast": 400,
+      "fixed": 100,
+      "duration": 600000
+    },
+    "ro_sl_knight": {
+      "key": "SL_KNIGHT",
+      "name": "騎士的靈魂",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_sl_monk": {
+      "key": "SL_MONK",
+      "name": "武道家的靈魂",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_sl_priest": {
+      "key": "SL_PRIEST",
+      "name": "祭司的靈魂",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_sl_rogue": {
+      "key": "SL_ROGUE",
+      "name": "流氓的靈魂",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_sl_sage": {
+      "key": "SL_SAGE",
+      "name": "賢者的靈魂",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_sl_ska": {
+      "key": "SL_SKA",
+      "name": "艾斯卡",
+      "rank": 3,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "ro_sl_ske": {
+      "key": "SL_SKE",
+      "name": "艾斯克",
+      "rank": 3,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "esma": {
+      "key": "SL_SMA",
+      "name": "艾斯麻",
+      "rank": 10,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "ro_sl_soullinker": {
+      "key": "SL_SOULLINKER",
+      "name": "悟靈士的靈魂",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_sl_star": {
+      "key": "SL_STAR",
+      "name": "拳聖的靈魂",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "estin": {
+      "key": "SL_STIN",
+      "name": "艾斯提",
+      "rank": 7,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "estun": {
+      "key": "SL_STUN",
+      "name": "艾斯敦",
+      "rank": 7,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "ro_sl_supernovice": {
+      "key": "SL_SUPERNOVICE",
+      "name": "超級初學者的靈魂",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "ro_sl_swoo": {
+      "key": "SL_SWOO",
+      "name": "艾斯誣",
+      "rank": 7,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack"
+    },
+    "ro_sl_wizard": {
+      "key": "SL_WIZARD",
+      "name": "巫師的靈魂",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Support"
+    },
+    "auto_berserk": {
+      "key": "SM_AUTOBERSERK",
+      "name": "狂暴狀態",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "bash": {
+      "key": "SM_BASH",
+      "name": "狂擊",
+      "rank": 10,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        130,
+        160,
+        190,
+        220,
+        250,
+        280,
+        310,
+        340,
+        370,
+        400
+      ],
+      "range": -1,
+      "duration2": 4500,
+      "behavior": "bash"
+    },
+    "endure": {
+      "key": "SM_ENDURE",
+      "name": "霸體",
+      "rank": 10,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_sm_fatalblow": {
+      "key": "SM_FATALBLOW",
+      "name": "攻擊弱點",
+      "rank": 1,
+      "kind": "review"
+    },
+    "magnum": {
+      "key": "SM_MAGNUM",
+      "name": "怒爆",
+      "rank": 10,
+      "kind": "attack",
+      "target": "Self",
+      "ratio": [
+        120,
+        140,
+        160,
+        180,
+        200,
+        220,
+        240,
+        260,
+        280,
+        300
+      ],
+      "area": 2,
+      "knock": 2,
+      "element": "Fire",
+      "delay": 500,
+      "cd": 2000,
+      "duration2": 10000,
+      "behavior": "magnum"
+    },
+    "ro_sm_movingrecovery": {
+      "key": "SM_MOVINGRECOVERY",
+      "name": "移動時恢復HP",
+      "rank": 1,
+      "kind": "movingRecovery"
+    },
+    "provoke": {
+      "key": "SM_PROVOKE",
+      "name": "挑釁",
+      "rank": 10,
+      "kind": "provoke",
+      "target": "Attack",
+      "duration": 30000
+    },
+    "hp_recovery": {
+      "key": "SM_RECOVERY",
+      "name": "快速恢復",
+      "rank": 10,
+      "kind": "hpRecovery"
+    },
+    "sword_mastery": {
+      "key": "SM_SWORD",
+      "name": "單手劍使用熟練度",
+      "rank": 10,
+      "kind": "swordMastery"
+    },
+    "two_hand": {
+      "key": "SM_TWOHAND",
+      "name": "雙手劍使用熟練度",
+      "rank": 10,
+      "kind": "twohandMastery"
+    },
+    "shadowstep": {
+      "key": "TF_BACKSLIDING",
+      "name": "後退迴避",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_tf_detoxify": {
+      "key": "TF_DETOXIFY",
+      "name": "解毒",
+      "rank": 1,
+      "kind": "review",
+      "target": "Support"
+    },
+    "double_attack": {
+      "key": "TF_DOUBLE",
+      "name": "二刀連擊",
+      "rank": 10,
+      "kind": "review"
+    },
+    "hiding": {
+      "key": "TF_HIDING",
+      "name": "隱匿",
+      "rank": 10,
+      "kind": "hide",
+      "target": "Self",
+      "duration": [
+        30000,
+        60000,
+        90000,
+        120000,
+        150000,
+        180000,
+        210000,
+        240000,
+        270000,
+        300000
+      ]
+    },
+    "improve_dodge": {
+      "key": "TF_MISS",
+      "name": "殘影",
+      "rank": 10,
+      "kind": "dodge"
+    },
+    "ro_tf_pickstone": {
+      "key": "TF_PICKSTONE",
+      "name": "撿石頭",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "envenom": {
+      "key": "TF_POISON",
+      "name": "施毒",
+      "rank": 10,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "sand_attack": {
+      "key": "TF_SPRINKLESAND",
+      "name": "噴砂",
+      "rank": 1,
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": 130,
+      "hits": 1,
+      "range": 1,
+      "element": "Earth",
+      "duration2": 18000,
+      "behavior": "sandAttack"
+    },
+    "steal": {
+      "key": "TF_STEAL",
+      "name": "偷竊",
+      "rank": 10,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "throw_stone": {
+      "key": "TF_THROWSTONE",
+      "name": "投擲石頭",
+      "rank": 1,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "counter_kick": {
+      "key": "TK_COUNTER",
+      "name": "還擊踢",
+      "rank": 7,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_tk_dodge": {
+      "key": "TK_DODGE",
+      "name": "落法",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "heel_drop": {
+      "key": "TK_DOWNKICK",
+      "name": "砸踢",
+      "rank": 7,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_tk_highjump": {
+      "key": "TK_HIGHJUMP",
+      "name": "跳高",
+      "rank": 5,
+      "kind": "review",
+      "target": "Self"
+    },
+    "peaceful_break": {
+      "key": "TK_HPTIME",
+      "name": "平安的休息",
+      "rank": 10,
+      "kind": "review"
+    },
+    "ro_tk_jumpkick": {
+      "key": "TK_JUMPKICK",
+      "name": "飛腳踢",
+      "rank": 7,
+      "kind": "review",
+      "target": "Attack"
+    },
+    "ro_tk_mission": {
+      "key": "TK_MISSION",
+      "name": "太拳任務",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "kihop": {
+      "key": "TK_POWER",
+      "name": "加油",
+      "rank": 5,
+      "kind": "review"
+    },
+    "ro_tk_readycounter": {
+      "key": "TK_READYCOUNTER",
+      "name": "還擊準備",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_tk_readydown": {
+      "key": "TK_READYDOWN",
+      "name": "砸踢準備",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_tk_readystorm": {
+      "key": "TK_READYSTORM",
+      "name": "迴旋準備",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "ro_tk_readyturn": {
+      "key": "TK_READYTURN",
+      "name": "踢準備",
+      "rank": 1,
+      "kind": "review",
+      "target": "Self"
+    },
+    "sprint": {
+      "key": "TK_RUN",
+      "name": "跑步",
+      "rank": 10,
+      "kind": "native",
+      "target": "Self",
+      "knock": 4,
+      "cast": [
+        3000,
+        2500,
+        2000,
+        1500,
+        100,
+        500,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fixed": [
+        3000,
+        2500,
+        2000,
+        1500,
+        1000,
+        500,
+        0,
+        0,
+        0,
+        0
+      ],
+      "delay": 300,
+      "duration": 1000,
+      "duration2": 150000
+    },
+    "mild_wind": {
+      "key": "TK_SEVENWIND",
+      "name": "溫暖的風",
+      "rank": 7,
+      "kind": "native",
+      "target": "Self",
+      "element": [
+        "Earth",
+        "Wind",
+        "Water",
+        "Fire",
+        "Ghost",
+        "Dark",
+        "Holy"
+      ],
+      "duration": 300000
+    },
+    "ro_tk_sptime": {
+      "key": "TK_SPTIME",
+      "name": "快樂的休息",
+      "rank": 10,
+      "kind": "review"
+    },
+    "tornado_kick": {
+      "key": "TK_STORMKICK",
+      "name": "迴旋踢",
+      "rank": 7,
+      "kind": "review",
+      "target": "Self"
+    },
+    "roundhouse": {
+      "key": "TK_TURNKICK",
+      "name": "轉身踢",
+      "rank": 7,
+      "kind": "review",
+      "target": "Self"
+    },
+    "earth_spike": {
+      "key": "WZ_EARTHSPIKE",
+      "name": "地震術",
+      "rank": 5,
+      "kind": "attack",
+      "magic": true,
+      "target": "Attack",
+      "ratio": 200,
+      "hits": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "range": 9,
+      "element": "Earth",
+      "cast": [
+        800,
+        1400,
+        2000,
+        2600,
+        3200
+      ],
+      "fixed": [
+        400,
+        600,
+        800,
+        1000,
+        1200
+      ],
+      "delay": 1400
+    },
+    "ro_wz_estimation": {
+      "key": "WZ_ESTIMATION",
+      "name": "怪物情報",
+      "rank": 1,
+      "kind": "estimation",
+      "magic": true,
+      "target": "Attack",
+      "range": 9,
+      "noDamage": true
+    },
+    "fire_pillar": {
+      "key": "WZ_FIREPILLAR",
+      "name": "火柱攻擊",
+      "rank": 10,
+      "kind": "native",
+      "magic": true,
+      "target": "Ground",
+      "ratio": [
+        60,
+        80,
+        100,
+        120,
+        140,
+        160,
+        180,
+        200,
+        220,
+        240
+      ],
+      "hits": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "range": 9,
+      "area": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "element": "Fire",
+      "cast": [
+        1920,
+        1728,
+        1536,
+        1344,
+        1152,
+        960,
+        768,
+        576,
+        384,
+        192
+      ],
+      "fixed": [
+        480,
+        432,
+        384,
+        336,
+        288,
+        240,
+        192,
+        144,
+        96,
+        48
+      ],
+      "delay": 1000,
+      "duration": 30000,
+      "duration2": [
+        600,
+        800,
+        1000,
+        1200,
+        1400,
+        1600,
+        1800,
+        2000,
+        2200,
+        2400
+      ],
+      "unitRange": 1,
+      "interval": 2000,
+      "activeInstance": 5,
+      "ignoreDefense": true,
+      "playerAggregate": true
+    },
+    "frost_nova": {
+      "key": "WZ_FROSTNOVA",
+      "name": "霜凍之術",
+      "rank": 10,
+      "kind": "native",
+      "magic": true,
+      "target": "Self",
+      "ratio": [
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200
+      ],
+      "area": 3,
+      "element": "Water",
+      "cast": [
+        640,
+        640,
+        576,
+        576,
+        512,
+        512,
+        448,
+        448,
+        384,
+        384
+      ],
+      "fixed": [
+        160,
+        160,
+        144,
+        144,
+        128,
+        128,
+        112,
+        112,
+        96,
+        96
+      ],
+      "delay": 200,
+      "duration2": [
+        1500,
+        3000,
+        4500,
+        6000,
+        7500,
+        9000,
+        10500,
+        12000,
+        13500,
+        15000
+      ]
+    },
+    "heavens_drive": {
+      "key": "WZ_HEAVENDRIVE",
+      "name": "崩裂術",
+      "rank": 5,
+      "kind": "attack",
+      "magic": true,
+      "target": "Ground",
+      "ratio": 125,
+      "hits": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "range": 9,
+      "element": "Earth",
+      "cast": [
+        1100,
+        1300,
+        1500,
+        1700,
+        1900
+      ],
+      "fixed": 800,
+      "delay": 500,
+      "cd": 1000,
+      "duration": 100,
+      "unitLayout": 2,
+      "interval": 1000,
+      "targetHidden": true
+    },
+    "ro_wz_icewall": {
+      "key": "WZ_ICEWALL",
+      "name": "冰刃之牆",
+      "rank": 10,
+      "kind": "review",
+      "magic": true,
+      "target": "Ground",
+      "range": 9,
+      "element": "Water",
+      "unitLayout": -1,
+      "interval": 1000,
+      "noDamage": true
+    },
+    "jupitel_thunder": {
+      "key": "WZ_JUPITEL",
+      "name": "雷鳴術",
+      "rank": 10,
+      "kind": "attack",
+      "magic": true,
+      "target": "Attack",
+      "ratio": 100,
+      "hits": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "range": 9,
+      "element": "Wind",
+      "knock": [
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        6,
+        6,
+        7
+      ],
+      "cast": [
+        2000,
+        2200,
+        2400,
+        2600,
+        2800,
+        3000,
+        3200,
+        3400,
+        3600,
+        3800
+      ],
+      "fixed": 500
+    },
+    "meteor_storm": {
+      "key": "WZ_METEOR",
+      "name": "隕石術",
+      "rank": 10,
+      "kind": "native",
+      "magic": true,
+      "target": "Ground",
+      "ratio": 125,
+      "hits": [
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        6,
+        6,
+        7
+      ],
+      "range": 9,
+      "area": 3,
+      "element": "Fire",
+      "cast": 6300,
+      "fixed": 1500,
+      "delay": 1000,
+      "cd": [
+        2500,
+        3000,
+        3500,
+        4000,
+        4500,
+        5000,
+        5500,
+        6000,
+        6500,
+        7000
+      ],
+      "duration": [
+        2000,
+        3000,
+        3000,
+        4000,
+        4000,
+        5000,
+        5000,
+        6000,
+        6000,
+        7000
+      ],
+      "duration2": 4500,
+      "unitRange": 3,
+      "interval": 1000,
+      "stunChance": [
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21,
+        24,
+        27,
+        30
+      ]
+    },
+    "ro_wz_quagmire": {
+      "key": "WZ_QUAGMIRE",
+      "name": "泥沼地",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Ground",
+      "range": 9,
+      "element": "Earth",
+      "activeInstance": 3,
+      "delay": 1000,
+      "duration": [
+        5000,
+        10000,
+        15000,
+        20000,
+        25000
+      ],
+      "duration2": [
+        5000,
+        10000,
+        15000,
+        20000,
+        25000
+      ],
+      "unitLayout": 2,
+      "interval": -1,
+      "noDamage": true,
+      "targetHidden": true
+    },
+    "ro_wz_sightblaster": {
+      "key": "WZ_SIGHTBLASTER",
+      "name": "火狩芽",
+      "rank": 1,
+      "kind": "sightBlaster",
+      "magic": true,
+      "target": "Self",
+      "ratio": 600,
+      "hits": 1,
+      "element": "Fire",
+      "area": 1,
+      "knock": 3,
+      "cast": 1280,
+      "fixed": 320,
+      "duration": 900000,
+      "quest": true
+    },
+    "ro_wz_sightrasher": {
+      "key": "WZ_SIGHTRASHER",
+      "name": "火之獵殺",
+      "rank": 10,
+      "kind": "attack",
+      "magic": true,
+      "target": "Self",
+      "ratio": [
+        120,
+        140,
+        160,
+        180,
+        200,
+        220,
+        240,
+        260,
+        280,
+        300
+      ],
+      "hits": 1,
+      "element": "Fire",
+      "area": 7,
+      "knock": 5,
+      "cast": 320,
+      "fixed": 80,
+      "delay": 2000,
+      "duration": 500,
+      "requiresSight": true
+    },
+    "storm_gust": {
+      "key": "WZ_STORMGUST",
+      "name": "暴風雪",
+      "rank": 10,
+      "kind": "native",
+      "magic": true,
+      "target": "Ground",
+      "ratio": [
+        120,
+        170,
+        220,
+        270,
+        320,
+        370,
+        420,
+        470,
+        520,
+        570
+      ],
+      "range": 9,
+      "knock": 2,
+      "element": "Water",
+      "cast": [
+        4500,
+        4700,
+        4900,
+        5100,
+        5300,
+        5500,
+        5700,
+        5900,
+        6100,
+        6300
+      ],
+      "fixed": 1500,
+      "delay": 1000,
+      "cd": 6000,
+      "duration": 4500,
+      "duration2": 27000,
+      "unitLayout": 4,
+      "unitRange": 1,
+      "interval": 450,
+      "freezeChance": [
+        60,
+        55,
+        50,
+        45,
+        40,
+        35,
+        30,
+        25,
+        20,
+        15
+      ]
+    },
+    "lord_of_vermilion": {
+      "key": "WZ_VERMILION",
+      "name": "怒雷強擊",
+      "rank": 10,
+      "kind": "attack",
+      "magic": true,
+      "target": "Ground",
+      "ratio": [
+        500,
+        600,
+        700,
+        800,
+        900,
+        1000,
+        1100,
+        1200,
+        1300,
+        1400
+      ],
+      "hits": -20,
+      "range": 9,
+      "element": "Wind",
+      "cast": [
+        6300,
+        6100,
+        5900,
+        5700,
+        5500,
+        5300,
+        5100,
+        4900,
+        4700,
+        4500
+      ],
+      "fixed": 1500,
+      "delay": 1000,
+      "cd": 5000,
+      "duration": 1000,
+      "duration2": 18000,
+      "interval": 1250,
+      "unitLayout": 6,
+      "unitRange": 1,
+      "blindChance": [
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50,
+        55,
+        60
+      ]
+    },
+    "ro_wz_waterball": {
+      "key": "WZ_WATERBALL",
+      "name": "水球術",
+      "rank": 5,
+      "kind": "review",
+      "magic": true,
+      "target": "Attack",
+      "ratio": [
+        130,
+        160,
+        190,
+        220,
+        250
+      ],
+      "hits": 1,
+      "range": 9,
+      "element": "Water",
+      "cast": [
+        640,
+        1280,
+        1920,
+        2560,
+        3200
+      ],
+      "fixed": [
+        160,
+        320,
+        480,
+        640,
+        800
+      ],
+      "duration": 10000,
+      "unitLayout": [
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "requiresWater": true
+    }
   }
 }
