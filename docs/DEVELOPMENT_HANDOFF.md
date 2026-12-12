@@ -249,3 +249,5 @@
 - 2d55840 / 18eb933：核對現有七件getrefine裝備Script，新增限定整數算式解析（加減乘除、括號、getrefine及明確.@r別名，除法向零截斷），解析Cardo額外DEF、Amazing Foxtail MATK/SP、Model Foxtail DEX/SP；複雜條件、三元式、pow、BaseLevel及自動詠唱仍不執行。新增原版裝備回歸測試。僅獨立helper，尚未接入正式能力或UI，不能宣稱實戰生效。上一輪4da8b00 CI 48935691386 success；本輪CI及瀏覽器未確認，未改其他分支或職業平衡。
 
 - d4f8973：生成單人版裝備applyStats接入已解析精煉Script DEF/MATK/DEX，另將額外DEF加到Renewal hardDef資料（與native DEF為不同消費路徑，非同一數值重複累加）；維持基礎精煉獨立，不乘品質。SP無正式資源路徑暫不接入；裝備tooltip/評分、複雜條件、完整原版MATK公式及瀏覽器待確認。前版8089113 CI 48935898711 success，本輪CI未確認。未改其他分支或職業平衡。
+
+- 6396a34 / d7a55ab / e60cb66：原版裝備固定數值Script白名單解析與生成單人版角色接入，六維、HP、ATK/MATK/DEF及native暴擊，Renewal硬DEF/MDEF、HIT/FLEE/完全迴避/CRI資料合併；精煉依存與固定值分開，ASPD不重算。遇控制流程整份固定值暫不套用，百分比、屬性、特殊技能與SP未接入；原版暴擊與ATK仍沿用過渡映射，裝備說明/評分待同步。新增原版裝備測試；上一輪e852705 CI 48936136470查詢時waiting，本輪CI及瀏覽器未確認。未改其他分支或職業平衡。
