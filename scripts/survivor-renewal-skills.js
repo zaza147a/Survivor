@@ -312,6 +312,7 @@ function survivorRenewalTargets(game, weapon, skill) {
   }
   if (["provoke", "decreaseAgi", "relocate"].includes(mode) || (mode === "attack" || survivorRenewalNativeOverrides.has(weapon.id)) && skill.target !== "Self") {
     const enemies = game.priorityEnemies(10, reach).filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time));
+    if(weapon.id==="ro_as_splasher")return enemies.find(e=>!e.def?.boss&&!e.survivorSplasher);
     return mode === "provoke"
       ? enemies.find(enemy => !enemy.def.boss && !(enemy.survivorProvoke?.until > game.time))
       : enemies[0];
@@ -380,7 +381,7 @@ function survivorSpearTargets(game, target) {
 // Candidate skill-specific STR assets already present in the Survivor manifest.
 // Generic element impacts remain only as fallback for unmapped attacks.
 const survivorRenewalImpactFx = Object.freeze({
-  envenom: "fx_poisonhit", holy_light: "str_holyhit", ro_gs_dust: "str_dust", rapid_shower: "fx_rapidshower",
+  ro_as_splasher: "str_venomsplasher", envenom: "str_invenom", holy_light: "str_holyhit", ro_gs_dust: "str_dust", rapid_shower: "fx_rapidshower",
   spread_attack: "fx_spread", tracking: "str_tracking", triple_action: "fx_tripleaction",
   cart_revolution: "str_cartrevolution", mammonite: "str_maemor",
   ro_mg_fireball: "str_firehit", frost_diver: "str_freeze", lightning: "str_lightning", jupitel_thunder: "str_lightning",
@@ -923,11 +924,38 @@ function survivorEnvenomPoison(game,enemy,rank,random=Math.random){
   game.schedule(1,tick);
   return true;
 }
+function survivorVenomSplasher(game,weapon,skill,target,rank){
+  if(!target||target.dead||target.removed||target.def?.boss||target.survivorSplasher)return false;
+  const token={};
+  target.survivorSplasher=token;
+  const delay=survivorRenewalValue(skill.duration,rank)/1000;
+  game.schedule(delay,()=>{
+    if(target.survivorSplasher!==token)return;
+    delete target.survivorSplasher;
+    if(target.dead||target.removed||game.player.dead)return;
+    const x=target.x,y=target.y,half=48;
+    const mod=weapon.mod(game);
+    const ratio=(survivorRenewalValue(skill.ratio,rank)+20*(game.skillLevel?.("ro_as_poisonreact")??0))/100;
+    const damage=Math.round(Math.max(1,game.stats.atk)*ratio*(1+mod.dmg));
+    const enemies=new Set([target,...game.enemiesInRadius(x,y,Math.SQRT2*half)]);
+    for(const enemy of enemies){
+      if(enemy.dead||enemy.removed||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
+      game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,part:"技能",element:weapon.element,survivorAttackKind:"weapon",fromX:x,fromY:y});
+      survivorEnvenomPoison(game,enemy,rank,()=>0);
+    }
+    if(game.fxRoom?.()){
+      const fx=xt("str_venomsplasher",x,y,1,0);
+      if(fx)game.addFx(fx);
+    }
+  });
+  return true;
+}
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
   const centered = skill.target === "Self";
   if (!target && !centered) return false;
+  if (weapon.id === "ro_as_splasher") return survivorVenomSplasher(game,weapon,skill,target,rank);
   if (weapon.id === "ro_wz_waterball") return survivorWaterBallCast(game,weapon,skill,target,rank);
   if (weapon.id === "ro_wz_sightrasher") return survivorSightRasherAttack(game,weapon,skill,rank);
   if (weapon.id === "frost_nova") return survivorFrostNovaAttack(game, weapon, skill, rank);
