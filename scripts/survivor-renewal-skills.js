@@ -241,6 +241,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if(skill.behavior==="celestialWarmth")return "自身周圍3×3範圍100％ATK，普通怪物擊退兩格，持續"+survivorRenewalValue(skill.duration,rank)/1000+"秒；共用攻擊後延遲，三種溫暖互斥。";
   if(skill.kind==="musicLesson")return "樂器武器傷害每級＋3，技能攻速加成每級＋1。";
   if(skill.kind==="danceLesson")return "鞭類武器傷害每級＋3，暴擊率每級＋1％。";
+  if(id==="ro_pr_turnundead")return "對不死種族或不死屬性目標施放，依Base、INT、LUK及目標剩餘HP機率即死（最高70％），首領免疫即死；失敗造成"+rank+"倍MATK聖屬性傷害，無視魔防。";
   if(skill.kind==="suffragium")return "自身可變詠唱縮短"+(15*rank)+"％，持續10秒，不影響固定詠唱。";
   if(skill.kind==="statusRecovery")return "自身可行動時解除黑暗、混亂及詛咒（單人適配）。";
   if(skill.kind==="selfSong")return "自身常駐BUFF，不需要演奏或合奏："+survivorSongDescription(id,rank);
@@ -777,6 +778,7 @@ function survivorRenewalTargets(game, weapon, skill) {
   const reach = weapon.reach(game);
   if (weapon.id === "beast_strafing") return survivorBeastStrafingReady(game) ? game.priorityEnemies(10,reach).find(e=>survivorBeastStrafingTarget(game,weapon,e)) : null;
   if(Object.hasOwn(survivorKickStances,weapon.id))return survivorKickTarget(game,weapon);
+  if (weapon.id==="ro_pr_turnundead")return game.priorityEnemies(10,reach).find(e=>survivorTurnUndeadTarget(game,e));
   if (mode === "esSupport") return game.priorityEnemies(10,reach).find(enemy=>survivorEsSupportTarget(game,enemy,weapon.id));
   if (mode === "stoneCurse") return game.priorityEnemies(10, reach).find(enemy => survivorStoneCurseTarget(game, enemy));
   if (mode === "dispell") return game.priorityEnemies(10,reach).find(enemy=>survivorDispellTarget(game,enemy));
@@ -2877,6 +2879,27 @@ function survivorWarmthAttack(game,weapon,skill,rank){
   }
   return true;
 }
+function survivorTurnUndeadTarget(game,enemy){
+  if(!enemy||enemy.dead||enemy.removed||enemy.hiddenUntil>game.time||!(enemy.hp>0))return false;
+  const original=survivorOriginalMonster(enemy);
+  if(!original)return !!enemy.def?.undead;
+  const effective=survivorEnemyElementOverride(game,enemy,original)??original;
+  return original.Race==="Undead"||effective.Element==="Undead";
+}
+function survivorTurnUndeadChance(rank,level,int,luk,hp,maxHp){
+  if(!(maxHp>0))return 0;
+  return Math.max(0,Math.min(700,10*rank+luk+int+level+300-Math.floor(300*Math.max(0,Math.min(hp,maxHp))/maxHp)))/1000;
+}
+function survivorTurnUndead(game,weapon,enemy,rank,random=Math.random){
+  if(!survivorTurnUndeadTarget(game,enemy))return false;
+  const stats=game.stats,original=survivorOriginalMonster(enemy);
+  const immune=enemy.def?.boss||enemy.def?.t3||original?.Modes?.StatusImmune||original?.Modes?.Mvp;
+  const chance=survivorTurnUndeadChance(rank,game.charExp?.level??1,stats.int??0,stats.luk??0,enemy.hp,enemy.maxHp);
+  if(!immune&&random()<chance)game.damageEnemy(enemy,enemy.hp,{src:weapon.id,element:"holy",final:true});
+  else game.damageEnemy(enemy,Math.max(0,stats.matk??0)*rank,{src:weapon.id,element:"holy",ignoreDefense:true,survivorAttackKind:"magic"});
+  if(game.fxRoom?.())coffeePlayImpact(game,enemy,"str_holyhit");
+  return true;
+}
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -2886,6 +2909,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     const {spell, aim: spellAim} = options[Math.floor(ge() * options.length)];
     return spell.fire(game, spellAim);
   }
+  if(weapon.id==="ro_pr_turnundead")return survivorTurnUndead(game,weapon,target,rank);
   if (weapon.id === "blitz_beat") return survivorBlitzBeat(game, weapon, skill, target, rank);
   if (weapon.id === "beast_strafing") return survivorBeastStrafing(game,weapon,target);
   if (["estin","estun","esma"].includes(weapon.id)) return survivorEsAttack(game,weapon,skill,target,rank);

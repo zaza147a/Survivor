@@ -4396,9 +4396,15 @@
       "key": "PR_TURNUNDEAD",
       "name": "轉生術",
       "rank": 10,
-      "kind": "review",
+      "kind": "attack",
       "magic": true,
-      "target": "Attack"
+      "target": "Attack",
+      "range": 5,
+      "cast": 800,
+      "fixed": 200,
+      "delay": 3000,
+      "element": "Holy",
+      "hits": 1
     },
     "back_stab": {
       "key": "RG_BACKSTAP",
