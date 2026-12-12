@@ -241,6 +241,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if(skill.behavior==="celestialWarmth")return "自身周圍3×3範圍100％ATK，普通怪物擊退兩格，持續"+survivorRenewalValue(skill.duration,rank)/1000+"秒；共用攻擊後延遲，三種溫暖互斥。";
   if(skill.kind==="musicLesson")return "樂器武器傷害每級＋3，技能攻速加成每級＋1。";
   if(skill.kind==="danceLesson")return "鞭類武器傷害每級＋3，暴擊率每級＋1％。";
+  if(id==="ro_mo_balkyoung")return "消耗200HP，對主目標造成800％ATK，周圍1格其他普通怪物擊退5格並有70％機率暈眩4.5秒。";
   if(id==="ro_mo_steelbody")return "受到傷害降低90％，移動速度減半，普攻速度降低25％，禁止其他主動技能，持續"+30*rank+"秒；氣球消耗尚待整合。";
   if(id==="ro_mo_tripleattack")return "普通武器攻擊30％機率替換為三段合計"+(100+20*rank)+"％ATK的六合拳，不增加攻擊次數。";
   if(id==="ro_mo_investigate")return "必中，"+100*rank+"％ATK，最終無屬性，射程2格；氣球消耗及真劍百破道連攜尚待整合。";
@@ -2983,6 +2984,21 @@ function survivorInvestigate(game,weapon,target,rank){
   if(game.fxRoom?.())coffeePlayImpact(game,target,"str_dkhit");
   return true;
 }
+function survivorKiExplosion(game,weapon,target,random=Math.random){
+  if(!target||target.dead||target.removed||target.hiddenUntil>game.time||!(game.hp>200))return false;
+  const mod=weapon.mod(game);
+  game.hp-=200;
+  const before=target.hp;
+  game.damageEnemy(target,Math.round(game.stats.atk*8*(1+(mod.dmg??0))),{...mod.hit,src:weapon.id,part:"技能",element:survivorEndowedWeaponElement(game,weapon.element),survivorAttackKind:"weapon"});
+  if(target.hp<before||target.dead){
+    for(const e of game.enemiesInRadius(target.x,target.y,Math.SQRT2*32)){
+      if(e===target||e.dead||e.removed||e.def?.boss||e.def?.t3||Math.abs(e.x-target.x)>32||Math.abs(e.y-target.y)>32)continue;
+      game.applyStatus(e,{src:weapon.id,knock:160,fromX:game.player.x,fromY:game.player.y,...(random()<.7?{stun:4.5,stunChance:1}:{})});
+    }
+  }
+  if(game.fxRoom?.())coffeePlayImpact(game,target,"str_dkhit");
+  return true;
+}
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -2992,6 +3008,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     const {spell, aim: spellAim} = options[Math.floor(ge() * options.length)];
     return spell.fire(game, spellAim);
   }
+  if(weapon.id==="ro_mo_balkyoung")return survivorKiExplosion(game,weapon,target);
   if(weapon.id==="ro_mo_investigate")return survivorInvestigate(game,weapon,target,rank);
   if(weapon.id==="ro_pr_turnundead")return survivorTurnUndead(game,weapon,target,rank);
   if (weapon.id === "blitz_beat") return survivorBlitzBeat(game, weapon, skill, target, rank);
@@ -3334,6 +3351,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_nj_issen" && !survivorNinjaSoulActive(game)) return null;
     if (id === "ro_wz_estimation") return null;
     if (id === "signum_crucis") return survivorSignumTargets(game).length?{kind:"self",e:game.player}:null;
+    if (id === "ro_mo_balkyoung" && !(game.hp>200)) return null;
     if (id === "ro_pr_strecovery") return survivorStatusRecoveryReady(game)?{kind:"self",e:game.player}:null;
     if (id === "ro_al_cure") return survivorCureReady(game) ? {kind: "self", e: game.player} : null;
     if (id === "ro_nj_tatamigaeshi") return survivorTatamiTargets(game, survivorBaseSkillRank(game, weapon)).length

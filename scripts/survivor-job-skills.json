@@ -3493,8 +3493,16 @@
       "key": "MO_BALKYOUNG",
       "name": "發勁",
       "rank": 1,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "range": -1,
+      "ratio": 800,
+      "element": "Weapon",
+      "hits": 1,
+      "delay": 2000,
+      "area": 1,
+      "knock": 5,
+      "duration2": 4500
     },
     "ro_mo_bladestop": {
       "key": "MO_BLADESTOP",
