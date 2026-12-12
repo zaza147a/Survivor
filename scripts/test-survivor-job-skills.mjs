@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorEnvenomPoison, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorVenomSplasher, survivorEnvenomPoison, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -1327,4 +1327,21 @@ test("Stone Fling uses fixed base damage and projectile travel independent of AT
  }
  assert.ok(delays.every(d=>Math.abs(d-.2)<1e-9));
  assert.ok(abilities.survivorAttackCard("throw_stone"));
+});
+
+test("Venom Splasher delays one explosion and uses original 3x3 target search",()=>{
+ const target={x:100,y:0,def:{}},corner={x:148,y:48,def:{}},outside={x:149,y:0,def:{}},hits=[],queue=[],effects=[];
+ const game={time:0,player:{dead:false},stats:{atk:100},skillLevel:()=>2,fxRoom:()=>true,addFx:fx=>effects.push(fx),schedule:(delay,fn)=>queue.push({delay,fn}),enemiesInRadius:()=>[target,corner,corner,outside],damageEnemy:(enemy,damage)=>hits.push({enemy,damage})};
+ const weapon={id:"ro_as_splasher",element:"neutral",mod:()=>({dmg:0})};
+ assert.equal(abilities.survivorVenomSplasher(game,weapon,renewal.ro_as_splasher,target,10),true);
+ assert.equal(abilities.survivorVenomSplasher(game,weapon,renewal.ro_as_splasher,target,10),false);
+ assert.equal(hits.length,0);
+ assert.equal(queue[0].delay,2);
+ game.time=2;queue.shift().fn();
+ assert.deepEqual(hits.map(h=>h.enemy),[target,corner]);
+ assert.ok(hits.every(h=>h.damage===1440));
+ assert.equal(effects.length,1);
+ assert.equal(effects[0].key,"str_venomsplasher");
+ assert.equal(target.survivorSplasher,undefined);
+ assert.equal(abilities.survivorVenomSplasher(game,weapon,renewal.ro_as_splasher,{def:{boss:true}},10),false);
 });
