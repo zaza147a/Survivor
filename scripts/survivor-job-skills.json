@@ -5206,9 +5206,27 @@
       "key": "SL_SMA",
       "name": "艾斯麻",
       "rank": 10,
-      "kind": "review",
+      "kind": "attack",
       "magic": true,
-      "target": "Attack"
+      "target": "Attack",
+      "range": 9,
+      "element": "Endowed",
+      "cast": 1600,
+      "fixed": 400,
+      "delay": 500,
+      "hits": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "duration": 3000
     },
     "ro_sl_soullinker": {
       "key": "SL_SOULLINKER",
@@ -5232,17 +5250,47 @@
       "key": "SL_STIN",
       "name": "艾斯提",
       "rank": 7,
-      "kind": "review",
+      "kind": "attack",
       "magic": true,
-      "target": "Attack"
+      "target": "Attack",
+      "range": 9,
+      "element": "Endowed",
+      "cast": 80,
+      "fixed": 20,
+      "delay": 500,
+      "ratio": [
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170
+      ],
+      "knock": 2
     },
     "estun": {
       "key": "SL_STUN",
       "name": "艾斯敦",
       "rank": 7,
-      "kind": "review",
+      "kind": "attack",
       "magic": true,
-      "target": "Attack"
+      "target": "Attack",
+      "range": 9,
+      "element": "Endowed",
+      "cast": 80,
+      "fixed": 20,
+      "delay": 500,
+      "ratio": [
+        105,
+        110,
+        115,
+        120,
+        125,
+        130,
+        135
+      ],
+      "duration": 1500
     },
     "ro_sl_swoo": {
       "key": "SL_SWOO",
