@@ -72,6 +72,15 @@ export function renewalHitChance(attackerHit, defenderFlee, min=5, max=100){
   return Math.max(min,Math.min(max,attackerHit-defenderFlee))/100;
 }
 
+// Explicit hit classes only. Magic, fixed damage and unknown sources do not
+// inherit a weapon accuracy roll. Critical is determined by the caller first.
+export function renewalWeaponHitResult(attacker,defender,{critical=false,ignoreFlee=false,roll=0}={}){
+  if(!Number.isFinite(roll)||roll<0||roll>=1)return null;
+  if(critical||ignoreFlee)return true;
+  const chance=renewalHitChance(attacker?.hit,defender?.flee);
+  return chance===null?null:roll<chance;
+}
+
 export function renewalAttributeRate(table, attack, defense, level){
   if(!Number.isInteger(level)||level<1||level>4)return null;
   const row=table?.[String(level)];
