@@ -1780,9 +1780,9 @@
     "ro_nj_bunsinjyutsu": {
       "key": "NJ_BUNSINJYUTSU",
       "name": "幻影分身",
-      "kind": "review",
+      "kind": "mirrorImage",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "lightning_strike": {
@@ -1826,9 +1826,9 @@
     "ro_nj_issen": {
       "key": "NJ_ISSEN",
       "name": "一閃擊",
-      "kind": "review",
+      "kind": "attack",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_nj_kaensin": {
@@ -1890,9 +1890,9 @@
     "ninja_soul": {
       "key": "NJ_NEN",
       "name": "念",
-      "kind": "review",
+      "kind": "ninjaSoul",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_nj_ninpou": {
@@ -1916,9 +1916,9 @@
     "ro_nj_shadowjump": {
       "key": "NJ_SHADOWJUMP",
       "name": "影子跳躍",
-      "kind": "review",
+      "kind": "shadowLeap",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_nj_suiton": {
@@ -1948,9 +1948,9 @@
     "dagger_throwing": {
       "key": "NJ_TOBIDOUGU",
       "name": "飛刀修練",
-      "kind": "review",
+      "kind": "shurikenTraining",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "passive-no-dedicated-effect",
       "runtimeVerified": false
     },
     "cicada": {

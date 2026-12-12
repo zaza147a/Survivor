@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -1764,4 +1764,62 @@ test("Spear of Ice snapshots the Hidden Water bonus at release", () => {
   game.time = 2;
   pending.forEach(action => action());
   assert.deepEqual(hits, Array(12).fill(90));
+});
+
+test("Ninja Soul pays HP, applies stats, and Mirror Image consumes only eligible physical hits", () => {
+  const game = {
+    time: 0, hp: 1000, player: {}, stats: {maxHp: 1000}, buffs: new Map(),
+    addBuff(id) { this.buffs.set(id, true); }, schedule() {}, recomputeStats() {},
+  };
+  const soul = "ninja_soul", image = "ro_nj_bunsinjyutsu";
+  assert.equal(abilities.survivorRenewalSupport(game, {id: soul, rank: 5}, renewal[soul]), true);
+  assert.equal(game.hp, 950);
+  const stats = {str: 10, int: 10};
+  abilities.survivorRenewalStats(game, stats);
+  assert.deepEqual(stats, {str: 15, int: 15});
+  assert.equal(abilities.survivorRenewalSupport(game, {id: image, rank: 3}, renewal[image]), true);
+  assert.equal(game.buffs.has("ro_ninja_soul"), false);
+  assert.equal(abilities.survivorMirrorImageBlock(game, false), false);
+  assert.equal(abilities.survivorMirrorImageBlock(game, true), true);
+  assert.equal(abilities.survivorMirrorImageBlock(game, true), true);
+  assert.equal(abilities.survivorMirrorImageBlock(game, true), false);
+  assert.equal(game.buffs.has("ro_mirror_image"), false);
+});
+
+test("Shadow Leap requires Hiding and a clear landing, and Shuriken Training only adds to Shuriken", () => {
+  const id = "ro_nj_shadowjump", target = {x: 96, y: 0, def: {}};
+  const game = {time: 0, player: {x: 0, y: 0}, survivorHideSkill: "hiding", hiddenUntil: 5,
+    walk: {walkable: () => true, lineClear: () => false}};
+  const weapon = {id, rank: 1, reach: () => 192};
+  assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id], {e: target}), false);
+  game.walk.lineClear = () => true;
+  assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id], {e: target}), true);
+  assert.equal(game.player.x, 64);
+  assert.equal(game.hiddenUntil, 0);
+  assert.equal(registry.dagger_throwing.kind, "passive");
+  const hits = [];
+  Object.assign(game, {stats: {atk: 100}, skillLevel: name => name === "dagger_throwing" ? 10 : 0,
+    schedule: (_delay, callback) => callback(), damageEnemy: (_target, amount) => hits.push(amount)});
+  const shuriken = {id: "shuriken", rank: 1, mod: () => ({dmg: 0})};
+  abilities.survivorRenewalAttack(game, shuriken, renewal.shuriken, {e: target});
+  assert.deepEqual(hits, [135]);
+});
+
+test("Final Strike uses pre-cost HP and Mirror Image charges, then spends Soul and sets HP to 1%", () => {
+  const id = "ro_nj_issen", target = {x: 96, y: 0, def: {}};
+  const hits = [], game = {
+    hp: 500, time: 1, player: {x: 0, y: 0}, stats: {atk: 100, maxHp: 1000},
+    survivorRenewalBuffs: new Map([["ninja_soul", {until: 5}]]),
+    survivorMirrorImage: {end: 8, charges: 2}, recomputeStats() {},
+    damageEnemy: (_target, amount, hit) => hits.push({amount, hit}),
+  };
+  const weapon = {id, rank: 10, mod: () => ({dmg: 0})};
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: target}), true);
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].amount, 1600);
+  assert.equal(hits[0].hit.survivorIgnoreElement, true);
+  assert.equal(game.hp, 10);
+  assert.equal(game.player.x, 160);
+  assert.equal(game.survivorMirrorImage.charges, 2);
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: target}), false);
 });
