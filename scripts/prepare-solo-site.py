@@ -601,6 +601,25 @@ function survivorRefreshRenewalStats(stats){
     )
     for old, new in replacements:
         source = replace_once(source, old, new)
+
+    # Separate permanent Zeny wallet for NPC trade; keep unrelated Kafra systems.
+    source = replace_once(source, 'kafra:a.kafra??0,materials:', 'kafra:a.kafra??0,zeny:a.zeny??0,materials:')
+    source = replace_once(source, 'kafra:0,materials:{},unlocks:[]', 'kafra:0,zeny:0,materials:{},unlocks:[]')
+    trade_start = source.index("function KU(a,e)")
+    trade_end = source.index("const xo=a=>", trade_start)
+    trade = source[trade_start:trade_end]
+    if len(re.findall(r"\.kafra\b", trade)) != 10:
+        raise ValueError("Unexpected NPC trade wallet references")
+    trade = re.sub(r"\.kafra\b", ".zeny", trade)
+    if trade.count('Xc(v.zeny,fs)') != 2:
+        raise ValueError("Unexpected ore shop balance references")
+    trade = trade.replace('Xc(v.zeny,fs)', 'fs(v.zeny)+" Zeny"')
+    trade = replace_once(trade, 'Xc(l.zeny,Wd)', 'Wd(l.zeny)+" Zeny"')
+    trade = trade.replace('d("Puntos Kafra")', '"Zeny"').replace('d("{n} Puntos Kafra cada una",{n:fs(Vd(V))})', 'fs(Vd(V))+" Zeny／張"').replace('d("{n} Puntos Kafra cada una",{n:fs(Vd(_))})', 'fs(Vd(_))+" Zeny／張"')
+    # Solo transactions must not use the legacy remote Kafra endpoints.
+    trade = trade.replace("if(en())", "if(!survivorSolo&&en())")
+    source = source[:trade_start] + trade + source[trade_end:]
+
     for script in ("survivor-solo-runtime.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-card-controls.mjs")
