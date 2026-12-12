@@ -635,6 +635,27 @@ function survivorNpcBasePrice(id,direction,fallback){
     source = replace_once(source, 'const M=hb[k],E=v.materials[k]??0', 'const M=survivorNpcBasePrice(k,"buy",hb[k]),E=v.materials[k]??0')
     source = replace_once(source, 'C=hb[M]*E', 'C=survivorNpcBasePrice(M,"buy",hb[M])*E')
 
+
+    # Apply learned trade ranks only to the character opening the NPC shop.
+    source = 'import {merchantNpcPrice} from "./survivor-ro-job-progress.mjs";\n' + source
+    source += """
+function survivorTradePrice(characterId,price,direction){
+  const character=Tn().find(row=>row.id===characterId);
+  return character&&Number.isSafeInteger(price)&&price>=0?merchantNpcPrice(character,price,direction):price;
+}
+"""
+    shop_start = source.index("function KU(a,e)")
+    shop_end = source.index("const Rl=a=>", shop_start)
+    shop = source[shop_start:shop_end]
+    if shop.count("Kd(") != 5 or shop.count("Vd(") != 5:
+        raise ValueError("Unexpected trade quote references")
+    shop = shop.replace("Kd(", "tradeGear(").replace("Vd(", "tradeCard(")
+    shop = replace_once(shop, 'function KU(a,e){', 'function KU(a,e){const tradeGear=item=>survivorTradePrice(e,Kd(item),"sell"),tradeCard=id=>survivorTradePrice(e,Vd(id),"sell");')
+    shop = replace_once(shop, 'const M=survivorNpcBasePrice(k,"buy",hb[k]),', 'const M=survivorTradePrice(e,survivorNpcBasePrice(k,"buy",hb[k]),"buy"),')
+    shop = replace_once(shop, 'C=survivorNpcBasePrice(M,"buy",hb[M])*E', 'C=survivorTradePrice(e,survivorNpcBasePrice(M,"buy",hb[M]),"buy")*E')
+    source = source[:shop_start] + shop + source[shop_end:]
+    shutil.copyfile(ROOT / "scripts" / "survivor-ro-job-progress.mjs", bundle.parent / "survivor-ro-job-progress.mjs")
+
     # Carry unspent run Zeny through the existing guarded settlement paths.
     source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:a.zeny,killsBy:Object.fromEntries(a.killsBy??[])')
     source = replace_once(source, 'baseExp:W.charExp.base,jobExp:W.charExp.job,killsBy:Object.fromEntries(W.killsBy)', 'baseExp:W.charExp.base,jobExp:W.charExp.job,zeny:W.zeny,killsBy:Object.fromEntries(W.killsBy)')
