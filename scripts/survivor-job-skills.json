@@ -5064,8 +5064,16 @@
       "key": "TF_THROWSTONE",
       "name": "投擲石頭",
       "rank": 1,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": 100,
+      "hits": 1,
+      "range": 7,
+      "element": "Neutral",
+      "delay": 100,
+      "duration": 4500,
+      "duration2": 20000,
+      "behavior": "stoneFling"
     },
     "counter_kick": {
       "key": "TK_COUNTER",
