@@ -2899,18 +2899,6 @@
           "id": "kaupe"
         },
         {
-          "key": "SL_KAITE",
-          "max": 7,
-          "requires": {},
-          "id": "ro_sl_kaite"
-        },
-        {
-          "key": "SL_KAINA",
-          "max": 7,
-          "requires": {},
-          "id": "ro_sl_kaina"
-        },
-        {
           "key": "SL_STIN",
           "max": 7,
           "requires": {},
