@@ -5054,7 +5054,7 @@
       "key": "TF_DOUBLE",
       "name": "二刀連擊",
       "rank": 10,
-      "kind": "review"
+      "kind": "doubleAttack"
     },
     "hiding": {
       "key": "TF_HIDING",
