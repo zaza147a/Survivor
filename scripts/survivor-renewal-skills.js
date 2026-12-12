@@ -901,7 +901,7 @@ function survivorEstimationCast(game, weapon, skill, target) {
 }
 
 function survivorRenewalAttack(game, weapon, skill, aim) {
-  const rank = survivorBaseSkillRank(game, weapon);
+  const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
   const centered = skill.target === "Self";
   if (!target && !centered) return false;
@@ -946,7 +946,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     for (const enemy of enemies) {
       const distance = Math.hypot(enemy.x - x, enemy.y - y);
       let multiplier = ratio / (signedHits < 0 ? hits : 1);
-      const hit = {src: weapon.id, element: attackElement, part: "技能", fromX: x, fromY: y, ...(skill.magic===true?{survivorAttackKind:"magic"}:{})};
+      const hit = {src: weapon.id, element: attackElement, part: weapon.survivorEquipmentProcRank ? "裝備自動詠唱" : "技能", fromX: x, fromY: y, ...(weapon.survivorEquipmentProcRank?{survivorEquipmentProc:true,survivorAttackKind:skill.magic?"magic":"weapon"}:{}), ...(skill.magic===true?{survivorAttackKind:"magic"}:{})};
       if (skill.behavior === "magnum" && distance > 48) multiplier = 1 + .1 * rank;
       if (skill.behavior === "fireball" && distance > 48) multiplier *= .75;
       if (skill.behavior === "souls" && enemy.def.undead) multiplier += .05 * rank;
