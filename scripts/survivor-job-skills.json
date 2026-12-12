@@ -2957,7 +2957,7 @@
       "key": "HT_STEELCROW",
       "name": "鋼製喙",
       "rank": 10,
-      "kind": "review"
+      "kind": "steelCrow"
     },
     "auto_counter": {
       "key": "KN_AUTOCOUNTER",
@@ -5832,7 +5832,7 @@
       "key": "WZ_ICEWALL",
       "name": "冰刃之牆",
       "rank": 10,
-      "kind": "review",
+      "kind": "iceWall",
       "magic": true,
       "target": "Ground",
       "range": 9,

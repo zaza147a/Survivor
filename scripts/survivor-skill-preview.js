@@ -211,6 +211,7 @@ async function survivorStartPreview(form, skills, reopen) {
         ...skills.map(id => survivorRenewalImpactFx[id]).filter(fx => fx && re.sheets.has(fx)),
         ...(skills.some(id => survivorArrowIds.has(id) || id === "arrow_shower") && re.sheets.has("fx_arrow") ? ["fx_arrow"] : []),
         ...(skills.includes("soul_strike") && re.sheets.has("fx_particle1") ? ["fx_particle1"] : []),
+        ...(skills.includes("ro_wz_icewall") ? ["fx_freeze"] : []),
         ...(skills.includes("ro_mg_fireball") && re.sheets.has("fx_fireball") ? ["fx_fireball"] : [])])]),
       Promise.all(impactStrs.map(async fx => {
         re.str(fx);

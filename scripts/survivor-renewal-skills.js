@@ -123,7 +123,7 @@ function survivorAttackCard(id) {
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "monkDodge", "ironHand", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "monkDodge", "ironHand", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
 function survivorCastMovementMultiplier(game) {
@@ -136,6 +136,8 @@ function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
   if (id === "energy_coat") return "固定詠唱5秒，10秒內減少已分類的武器普攻與單體魔法傷害18％。";
+  if (id === "ro_ht_steelcrow") return "每次獵鷹突擊命中增加 " + (6 * survivorTenRank(rank)) + " 點基礎傷害。";
+  if (id === "ro_wz_icewall") return "在敵人前方築起最多五格冰牆，每格耐久 " + (200 + 200 * rank) + "，每秒衰減50點。自動施放時同時維持一面冰牆。";
   if (id === "ro_wz_waterball") return "向目標連續發射 " + survivorRenewalValue(skill.ballCount, rank) + " 顆水球，每顆造成 " + survivorRenewalValue(skill.ratio, rank) + "％ MATK 水屬性魔法傷害。可在任何地形施放。";
   if (id === "stone_curse") return "對兩格內的一般怪物施放，石化機率 " + (20 + 4 * rank) + "％。5秒後石化，受擊解除。";
   if (id === "endure") return "提高硬魔防 " + rank + " 點。持續 " + (5 + .5 * rank) + " 秒，承受7次怪物傷害後結束。";
@@ -301,6 +303,7 @@ function survivorRenewalPassive(stats, rank, skill) {
   if (kind === "cavalierMastery") stats.ext.renewalCavalierMastery = rank;
   if (kind === "divineProtection") stats.ext.renewalDivineProtection = rank;
   if (kind === "demonBane") stats.ext.renewalDemonBane = rank;
+  if (kind === "steelCrow") stats.ext.renewalSteelCrowDamage = 6 * survivorTenRank(rank);
   if (kind === "beastBane") stats.ext.renewalBeastBane = Math.min(10, Math.max(0, Math.floor(Number(rank) || 0)));
   if (kind === "monkDodge") stats.ext.renewalMonkFlee = Math.floor(3 * survivorTenRank(rank) / 2);
   if (kind === "ironHand") stats.ext.renewalIronHand = survivorTenRank(rank);
@@ -603,7 +606,8 @@ function survivorRenewalTargets(game, weapon, skill) {
     return game.priorityEnemies(10,reach).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.hypot(e.x-game.player.x,e.y-game.player.y)<=reach);
   }
   if(mode==="iceWall"){
-    if(!game.walk?.cellOf)return null;
+    if (!game.walk?.cellOf || game.walk.survivorIceWalls?.size ||
+        (game.world3d && !re.sheet("fx_freeze").loaded)) return null;
     const rank=survivorBaseSkillRank(game,weapon);
     const step=dt/2;
     for(const enemy of game.priorityEnemies(10,reach)){
@@ -1488,8 +1492,6 @@ function survivorQuagmireCast(game, weapon, skill, target, rank) {
   return true;
 }
 
-// Ice Wall is staged: private walk mask, five directional cells, independent HP decay.
-// The map's shared original mask is never mutated.
 // Hammer Fall is a no-damage control skill, not an attack-card multiplier.
 // Source: rAthena merchant/hammerfall.cpp, fixed Renewal revision.
 function survivorHammerFallCast(game,weapon,skill,target,rank){
@@ -1530,25 +1532,34 @@ function survivorIceWallCells(game,target,rank) {
     const x=target.x+i*dx*step,y=target.y+i*dy*step;
     const index=walk.cellOf(x,y);
     if(!Number.isInteger(index)||index<0||index>=walk.mask.length||walk.mask[index]!==1||occupied.has(index)||walk.warpCells?.[index]||cells.some(c=>c.index===index))continue;
-    cells.push({index,hp:200+200*rank,x,y});
+    cells.push({index, hp: 200 + 200 * rank,
+      x: (Math.floor(x / step) + .5) * step,
+      y: (Math.floor(y / step) + .5) * step});
   }
   return cells;
 }
-// A verified persistent wall asset can be supplied by the renderer.
-// Do not substitute a transient freeze or mine animation for an original wall.
-function survivorAttachIceWallVisual(game,walk,cell){
-  if(typeof game.survivorCreateIceWallFx!=="function"||typeof game.addFx!=="function")return false;
-  const effect=game.survivorCreateIceWallFx(cell.x,cell.y);
-  if(!effect||typeof effect.update!=="function")return false;
-  const update=effect.update.bind(effect);
-  effect.update=ms=>game.walk!==walk||walk.survivorIceWalls?.get(cell.index)!==cell||update(ms);
+// Keep the existing ice-crystal sprite visible for the life of its wall cell.
+function survivorAttachIceWallVisual(game, walk, cell) {
+  if (typeof game.addFx !== "function") return;
+  let effect = game.survivorCreateIceWallFx?.(cell.x, cell.y);
+  if (!effect && game.world3d) {
+    const sprite = new cs(re.sheet("fx_freeze"), "a0");
+    sprite.scale.set(.5);
+    const view = new be();
+    view.addChild(sprite);
+    effect = {view, anchor: {x: cell.x, y: cell.y}, upright: true, lift: 36, update: () => false};
+  }
+  if (!effect) return;
+  const update = effect.update.bind(effect);
+  effect.update = ms => game.walk !== walk || walk.survivorIceWalls?.get(cell.index) !== cell || update(ms);
   game.addFx(effect);
-  return true;
 }
+
 function survivorIceWallCast(game, weapon, skill, target, rank) {
   const walk=game.walk;
   const cells=survivorIceWallCells(game,target,rank);
-  if(!cells.length||(target.survivorAutoIceWall&&cells.length<3))return false;
+  if (!cells.length || (target.survivorAutoIceWall && (cells.length < 3 || walk.survivorIceWalls?.size)) ||
+      (game.world3d && !game.survivorCreateIceWallFx && !re.sheet("fx_freeze").loaded)) return false;
   if(!walk.survivorIceWallPrivateMask){
     walk.mask=walk.mask.slice();
     walk.survivorIceWallPrivateMask=true;
@@ -2796,7 +2807,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

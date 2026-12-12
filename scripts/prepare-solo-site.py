@@ -603,6 +603,9 @@ function survivorRefreshRenewalStats(stats){
     # If no replacement exists at completion, finish without hitting a dead target.
     source = replace_once(source, 'if(!n)return this.endCast(a,!1);o.st.aim=n}o.left<=0&&this.endCast(a,!0)',
                           'if(n)o.st.aim=n;else if(o.left<=0)return this.endCast(a,!1)}o.left<=0&&(!a.survivorCanAttack||a.survivorCanAttack(this))&&this.endCast(a,!0)')
+    # All native Blitz Beat variants resolve their hit through yy.
+    source = replace_once(source, 'function yy(t,e,a,o,s,n,r){if(!a.dead){',
+                          'function yy(t,e,a,o,s,n,r){if(!a.dead){o+=t.stats.ext?.renewalSteelCrowDamage??0;')
     # Browser-only shared gear generation; retain native stat bonus factories.
     source = 'import {renewalRollAffixes,renewalAffixStats} from "./survivor-renewal-stats.mjs";\n' + source
     source = replace_once(source, 'function WJ(t,e=1,a=0,o){const preset=coffeeGear[a]?.affixes?.[t];if(preset?.pool)return coffeeAffixes(preset);return coffeeSystemDraw(coffeeAffixCount(a,t),t,e,a,o)}',

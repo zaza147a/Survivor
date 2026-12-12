@@ -402,11 +402,10 @@ test('Renewal overrides of native ground spells acquire automatic enemy targets'
   assert.equal(weapon.aim({stats:{atkRange:70},time:0,priorityEnemies:()=>assert.fail('self target')}).kind,'self');
 });
 
-test('unimplemented wizard utility and dependent skills remain outside attack cards',()=>{
-  for(const id of ['ro_wz_icewall']){
-    assert.equal(abilities.survivorRenewalAllowed(id),false);
-    assert.equal(abilities.survivorAttackCard(id),false);
-  }
+test("Ice Wall is an automatic support and stays out of the attack pool", () => {
+  assert.equal(abilities.survivorRenewalAllowed("ro_wz_icewall"), true);
+  assert.equal(abilities.survivorAutomaticSupport("ro_wz_icewall"), true);
+  assert.equal(abilities.survivorAttackCard("ro_wz_icewall"), false);
   assert.equal(renewal.ro_wz_sightrasher.requiresSight,true);
   assert.equal(renewal.ro_wz_sightrasher.ratio[9],300);
   assert.equal(renewal.ro_wz_sightblaster.ratio,600);
@@ -2921,4 +2920,16 @@ test("ordinary melee attacks the first reachable Ice Wall cell rather than hitti
   assert.equal(abilities.survivorTryIceWallMelee(game, enemy), true);
   assert.equal(walk.survivorIceWalls.size, 0);
   assert.equal(walk.mask[2], 1);
+});
+
+test("Steel Crow grants flat Blitz Beat damage and occupies no attack slot", () => {
+  const id = "ro_ht_steelcrow";
+  assert.equal(registry[id].kind, "passive");
+  assert.equal(abilities.survivorAttackCard(id), false);
+  assert.equal(abilities.survivorAutomaticSupport(id), false);
+  for (const [rank, bonus] of [[1, 6], [5, 30], [10, 60]]) {
+    const stats = {ext: {}};
+    registry[id].passive(stats, 1, rank);
+    assert.equal(stats.ext.renewalSteelCrowDamage, bonus);
+  }
 });
