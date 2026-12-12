@@ -215,3 +215,5 @@
 - 756a79b / 11dcfef / 844eda2：核對native怪物建構與spawnEnemy：elite初始傷害1.5倍，普通怪物波次、climb、mobCurve等只在!boss區塊，mobDmg及script.mobDmg全體套用，t3另有倍率。新增原版怪物物理普通攻擊roll接入hurtPlayer，於原有incomingMultiplier之前，以native當前傷害/native資料庫damage比例保留既有倍率（含既有取整），不再重乘難度或時間；不改MVP原有時間排除。只處理已對照角色/怪物及明確普通近戰，排除endless和trap，缺資料保留native。此比例是過渡方案，混合波次原生p倍率仍保留，不代表完整原版怪物傷害；魔法、遠程、特殊技能尚未接入。新增邊界/倍率測試，本輪CI與實戰待確認。未改其他分支或職業平衡。
 
 - c777a96 / 0980c82 / bd28529：新增單手原版裝備武器component組合，依品質、精煉、武器等級、STR/DEX、浮動、過度精煉及怪物體型計算；暴擊取最大武器roll，支援最大化及無視體型選項。正式單人loadout保留主手原版ID、品質、精煉及雙持標記，建立survivorWeaponComponent但尚未由實際傷害事件呼叫，以避免全傷害乘體型、重複精煉或丟失局內強化。雙持、徒手、鐵匠buff、完整攻擊乘區仍未接入；新增回歸測試。未改其他分支或職業平衡，本輪CI與瀏覽器未確認。
+
+- be83640 / 9694c7d / 6324c66：單人已映射且成功命中的物理原武器普攻，單主手使用原版武器roll/體型，透過(newTotal/oldTotal)過渡比例修正native傷害；從原ATK扣掉舊固定武器ATK（含精煉），再加入新component，保留局內強化，怒爆附加沿用修正後基礎。native powerMelee/Ranged為非線性，比例並非完整Renewal傷害重建；雙持、徒手、未映射、技能、鐵匠buff未接入。前版CI 48931617140 success；本輪新增比例回歸測試，CI及瀏覽器未確認。未改其他分支或職業平衡。
