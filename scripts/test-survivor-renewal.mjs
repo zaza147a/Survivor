@@ -238,3 +238,14 @@ test("original target affinity rates stack within a group and preserve separate 
  assert.equal(renewalAffinityMultiplier(size,{Size:"Large"}),1.15);
  assert.equal(renewalAffinityMultiplier(size,{Size:"Small"}),1);
 });
+
+test("incoming affinity distinguishes attacker race and attack element from its defense element",()=>{
+ const item=id=>Object.values(items.items).find(row=>row.Id===id);
+ const rates=renewalCollectAffinityRates([item(4066),item(4095),item(4102)]);
+ const attacker={Race:"Brute",Element:"Water",Size:"Medium"};
+ assert.ok(Math.abs(renewalAffinityMultiplier(rates,attacker,{incoming:true,attackElement:"Neutral"})-.7)<1e-9);
+ assert.ok(Math.abs(renewalAffinityMultiplier(rates,attacker,{incoming:true,attackElement:"Water"})-.49)<1e-9);
+ assert.ok(Math.abs(renewalAffinityMultiplier(rates,attacker,{incoming:true,attackElement:"Ghost"})-1.05)<1e-9);
+ assert.equal(renewalAffinityMultiplier(rates,null,{incoming:true,attackElement:"Water"}),.7);
+ assert.equal(renewalAffinityMultiplier(rates,{Race:"Fish"},{incoming:true,attackElement:"Neutral"}),1);
+});
