@@ -254,7 +254,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bUnbreakableWeapon;"
     },
     "Ring_Pommel_Saber_": {
       "Id": 1125,
@@ -350,7 +351,8 @@
         "Right_Hand": true
       },
       "npcSell": 25000,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bInt,3;"
     },
     "Ice_Falchon": {
       "Id": 1131,
@@ -381,7 +383,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bAtkEle,Ele_Water;\nbonus2 bAddEff,Eff_Freeze,500;\nbonus2 bAddEff2,Eff_Freeze,100;\nskill \"MG_COLDBOLT\",3;\nbonus3 bAutoSpell,\"MG_COLDBOLT\",3,100;"
     },
     "Fire_Brand": {
       "Id": 1133,
@@ -412,7 +415,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bAtkEle,Ele_Fire;\nskill \"MG_FIREBOLT\",3;\nbonus3 bAutoSpell,\"MG_FIREBOLT\",3,100;"
     },
     "Cutlas": {
       "Id": 1135,
@@ -443,7 +447,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "skill \"SM_BASH\",5;\nbonus bStr,2;\nbonus bDef,1;"
     },
     "Slayer_": {
       "Id": 1152,
@@ -500,7 +505,8 @@
         "Both_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "if (readparam(bStr)>=95) {\n   bonus bBaseAtk,20;\n}"
     },
     "Knife_": {
       "Id": 1202,
@@ -884,7 +890,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bMaxSPrate,10;\nbonus bSPDrainValue,3;"
     },
     "Katar_Of_Cold_Icicle": {
       "Id": 1256,
@@ -907,7 +914,8 @@
         "Both_Hand": true
       },
       "npcSell": 22500,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bAtkEle,Ele_Water;\nbonus2 bAddEff,Eff_Freeze,500;"
     },
     "Katar_Of_Raging_Blaze": {
       "Id": 1258,
@@ -930,7 +938,8 @@
         "Both_Hand": true
       },
       "npcSell": 22500,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bAtkEle,Ele_Fire;\nbonus2 bAddEff,Eff_Silence,500;"
     },
     "Axe_": {
       "Id": 1302,
@@ -1050,7 +1059,8 @@
         "Both_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bStr,10;\nbonus bSpeedRate,25;"
     },
     "Right_Epsilon": {
       "Id": 1366,
@@ -1078,7 +1088,8 @@
         "Both_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bAtkEle,Ele_Holy;\nskill \"AL_HEAL\",3;\nbonus2 bAddRace,RC_Demon,3;"
     },
     "Doom_Slayer_": {
       "Id": 1371,
@@ -1107,7 +1118,8 @@
         "Both_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bAspdRate,-40;\nbonus bUseSPrate,100;\nif (readparam(bStr)>=95) {\n   bonus bBaseAtk,340;\n   bonus2 bAddEff,Eff_Stun,3000;\n   bonus bBreakArmorRate,500;\n}"
     },
     "Giant_Axe": {
       "Id": 1387,
@@ -1141,7 +1153,8 @@
         "Both_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus2 bSkillAtk,\"WS_CARTTERMINATION\",15;\nif (readparam(bStr)>=95) {\n   bonus bHit,10;\n   bonus bAspdRate,3;\n}"
     },
     "Javelin_": {
       "Id": 1402,
@@ -1250,7 +1263,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bIgnoreDefRace,RC_Brute;\nbonus bIgnoreDefRace,RC_Player_Doram;\nbonus3 bAddMonsterDropItem,517,RC_Brute,1000;\nbonus3 bAutoSpell,\"LK_JOINTBEAT\",3,100;"
     },
     "Guisarme_": {
       "Id": 1452,
@@ -1379,7 +1393,8 @@
         "Both_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus2 bSubRace,RC_Undead,10;\nbonus2 bSubRace,RC_Demon,10;\nbonus2 bSubEle,Ele_Dark,10;\nbonus2 bAddEle,Ele_Dark,20;\nbonus2 bAddEle,Ele_Undead,20;\nbonus2 bAddRace,RC_Demon,20;\nbonus2 bAddEff2,Eff_Confusion,1000;\nbonus bHPGainValue,50;"
     },
     "Cardo": {
       "Id": 1484,
@@ -1408,7 +1423,8 @@
         "Both_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bAspdRate,-10;\nbonus bDef,getrefine()/2;"
     },
     "Club": {
       "Id": 1501,
@@ -1665,7 +1681,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bCritical,40;\nbonus bDefRate,-66;\nbonus bDef2Rate,-66;"
     },
     "Golden_Mace": {
       "Id": 1524,
@@ -1691,7 +1708,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus2 bAddRace,RC_Undead,10;\nbonus bUnbreakableWeapon;"
     },
     "Long_Mace": {
       "Id": 1525,
@@ -1716,7 +1734,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bLongAtkDef,10;"
     },
     "Girl's_Diary": {
       "Id": 1558,
@@ -1742,7 +1761,8 @@
         "Right_Hand": true
       },
       "npcSell": 750,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus2 bAddDamageClass,1188,150;"
     },
     "Rod_": {
       "Id": 1602,
@@ -1808,7 +1828,8 @@
         "Right_Hand": true
       },
       "npcSell": 1250,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bInt,1;"
     },
     "Mighty_Staff": {
       "Id": 1613,
@@ -1838,7 +1859,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bStr,10;\nbonus bSPDrainValue,-2;"
     },
     "Staff_Of_Bordeaux": {
       "Id": 1648,
@@ -1869,7 +1891,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bInt,2;\nbonus bDex,1;\nif (getskilllv(\"SA_DRAGONOLOGY\") == 5) {\n   bonus bUseSPrate,-15;\n   bonus bInt,3;\n}"
     },
     "Amazing_Foxtail": {
       "Id": 1690,
@@ -1895,7 +1918,8 @@
         "Right_Hand": true
       },
       "npcSell": 5000,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": ".@r = getrefine();\nbonus bMaxSP,10*(.@r/3)+50;\nbonus bMatk,10*(.@r/3);\nbonus bUnbreakableWeapon;"
     },
     "Model_Foxtail": {
       "Id": 1694,
@@ -1920,7 +1944,8 @@
         "Right_Hand": true
       },
       "npcSell": 5000,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bLongAtkRate,8;\nbonus bMaxHP,100;\n.@r = getrefine();\nbonus bDex,(.@r/3)*2;\nbonus bMaxSP,(.@r/3)*10;"
     },
     "Composite_Bow_": {
       "Id": 1705,
@@ -1999,7 +2024,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bAtkEle,Ele_Fire;"
     },
     "Guitar_Of_Vast_Land": {
       "Id": 1916,
@@ -2022,7 +2048,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bAtkEle,Ele_Earth;"
     },
     "Guitar_Of_Gentle_Breeze": {
       "Id": 1917,
@@ -2045,7 +2072,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bAtkEle,Ele_Wind;"
     },
     "Whip_Of_Earth": {
       "Id": 1967,
@@ -2068,7 +2096,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bAtkEle,Ele_Earth;"
     },
     "Electric_Wire": {
       "Id": 1971,
@@ -2091,7 +2120,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bAtkEle,Ele_Wind;"
     },
     "Electric_Eel": {
       "Id": 1972,
@@ -2120,7 +2150,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bAtkEle,Ele_Wind;\nbonus bInt,2;\nbonus bAgi,2;\nbonus3 bAutoSpell,\"WZ_JUPITEL\",3,20;\n.@r = getrefine();\nif (.@r>0)\n   bonus3 bAutoSpell,\"CG_ARROWVULCAN\",.@r,50;"
     },
     "Guard_": {
       "Id": 2102,
@@ -2217,7 +2248,8 @@
         "Left_Hand": true
       },
       "npcSell": 5000,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus2 bSubRace,RC_Demon,5;"
     },
     "Siver_Guard": {
       "Id": 2146,
@@ -2296,7 +2328,8 @@
         "Head_Top": true
       },
       "npcSell": 11500,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bMdef,5;"
     },
     "Fancy_Flower": {
       "Id": 2207,
@@ -2311,7 +2344,8 @@
         "Head_Top": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus2 bSubRace,RC_Plant,10;"
     },
     "Ribbon_": {
       "Id": 2209,
@@ -2329,7 +2363,8 @@
         "Head_Top": true
       },
       "npcSell": 400,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bMdef,3;"
     },
     "Cat_Hairband": {
       "Id": 2213,
@@ -2403,7 +2438,8 @@
         "Head_Top": true
       },
       "npcSell": 7500,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bMdef,3;"
     },
     "Golden_Gear": {
       "Id": 2246,
@@ -2426,7 +2462,8 @@
         "Head_Top": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bUnbreakableHelm;"
     },
     "Oldman's_Romance": {
       "Id": 2247,
@@ -2469,7 +2506,8 @@
         "Head_Top": true
       },
       "npcSell": 250,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bMaxSP,20;"
     },
     "Sunflower": {
       "Id": 2253,
@@ -2485,7 +2523,8 @@
         "Head_Top": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus2 bSubRace,RC_Insect,10;"
     },
     "Angelic_Chain": {
       "Id": 2254,
@@ -2507,7 +2546,8 @@
         "Head_Top": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bMdef,3;\nbonus bAgi,1;\nbonus bLuk,1;\nbonus2 bSubRace,RC_Demon,3;"
     },
     "Satanic_Chain": {
       "Id": 2255,
@@ -2529,7 +2569,8 @@
         "Head_Top": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bMdef,2;\nbonus bStr,1;\nbonus2 bSubRace,RC_Angel,3;"
     },
     "Snowy_Horn": {
       "Id": 2257,
@@ -2599,7 +2640,8 @@
         "Head_Top": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus2 bSubRace,RC_Undead,10;"
     },
     "Cigar": {
       "Id": 2267,
@@ -2619,7 +2661,8 @@
         "Head_Low": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus2 bSubRace,RC_Insect,3;"
     },
     "Smoking_Pipe": {
       "Id": 2268,
@@ -2639,7 +2682,8 @@
         "Head_Low": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus2 bSubRace,RC_Insect,3;"
     },
     "Centimental_Flower": {
       "Id": 2269,
@@ -2659,7 +2703,8 @@
         "Head_Low": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus2 bSubRace,RC_Plant,3;"
     },
     "Centimental_Leaf": {
       "Id": 2270,
@@ -2679,7 +2724,8 @@
         "Head_Low": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus2 bSubRace,RC_Plant,3;"
     },
     "Stop_Post": {
       "Id": 2272,
@@ -2717,7 +2763,8 @@
         "Head_Top": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bAgi,2;\nbonus2 bSubEle,Ele_Ghost,10;"
     },
     "Red_Bandana": {
       "Id": 2275,
@@ -2772,7 +2819,8 @@
         "Head_Top": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bInt,1;"
     },
     "Bomb_Wick": {
       "Id": 2279,
@@ -2803,7 +2851,8 @@
         "Head_Top": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus2 bSubEle,Ele_Holy,15;"
     },
     "Apple_Of_Archer": {
       "Id": 2285,
@@ -2826,7 +2875,8 @@
         "Head_Top": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bDex,3;"
     },
     "Pirate_Bandana": {
       "Id": 2287,
@@ -2848,7 +2898,8 @@
         "Head_Top": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bStr,1;"
     },
     "Poo_Poo_Hat": {
       "Id": 2289,
@@ -2863,7 +2914,8 @@
         "Head_Top": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus2 bSubRace,RC_DemiHuman,10;\nbonus2 bSubRace,RC_Player_Human,10;"
     },
     "Star_Dust": {
       "Id": 2294,
@@ -3164,7 +3216,8 @@
         "Armor": true
       },
       "npcSell": 4000,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bMdef,10;"
     },
     "Scapulare_": {
       "Id": 2324,
@@ -3213,7 +3266,8 @@
         "Armor": true
       },
       "npcSell": 27000,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bMdef,5;"
     },
     "Silver_Robe_": {
       "Id": 2333,
@@ -3262,7 +3316,8 @@
         "Armor": true
       },
       "npcSell": 37000,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bAgi,1;"
     },
     "Ninja_Suit": {
       "Id": 2337,
@@ -3287,7 +3342,8 @@
         "Armor": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bAgi,1;\nbonus bMdef,3;"
     },
     "Wedding_Dress": {
       "Id": 2338,
@@ -3309,7 +3365,8 @@
         "Armor": true
       },
       "npcSell": 21500,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bMdef,15;"
     },
     "Water_Sprits_Armor_": {
       "Id": 2347,
@@ -3333,7 +3390,8 @@
         "Armor": true
       },
       "npcSell": 68000,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bDefEle,Ele_Water;"
     },
     "Angel's_Protection": {
       "Id": 2355,
@@ -3356,7 +3414,8 @@
         "Armor": true
       },
       "npcSell": 5000,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bMdef,20;"
     },
     "Sandals_": {
       "Id": 2402,
@@ -3419,7 +3478,8 @@
         "Shoes": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bMdef,10;\nbonus bLuk,5;"
     },
     "Angel's_Arrival": {
       "Id": 2420,
@@ -3442,7 +3502,8 @@
         "Shoes": true
       },
       "npcSell": 5000,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bMaxHP,100;"
     },
     "Tidal_Shoes": {
       "Id": 2424,
@@ -3486,7 +3547,8 @@
         "Shoes": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus2 bSubEle,Ele_Water,5;"
     },
     "Hood_": {
       "Id": 2502,
@@ -3548,7 +3610,8 @@
         "Both_Accessory": true
       },
       "npcSell": 15000,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bInt,2;"
     },
     "Brooch": {
       "Id": 2605,
@@ -3569,7 +3632,8 @@
         "Both_Accessory": true
       },
       "npcSell": 15000,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bAgi,2;"
     },
     "Skul_Ring": {
       "Id": 2609,
@@ -3621,7 +3685,8 @@
         "Both_Accessory": true
       },
       "npcSell": 15000,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bStr,1;"
     },
     "Rosary_": {
       "Id": 2626,
@@ -3643,7 +3708,8 @@
         "Both_Accessory": true
       },
       "npcSell": 7500,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bMdef,3;\nbonus bLuk,1;"
     },
     "Loard_Circlet": {
       "Id": 5007,
@@ -3666,7 +3732,8 @@
         "Head_Top": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bStr,1;\nbonus bInt,1;\nbonus bLuk,1;\nbonus bMdef,4;"
     },
     "Puppy_Love": {
       "Id": 5008,
@@ -3781,7 +3848,8 @@
         "Head_Top": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bVit,1;"
     },
     "Poring_Hat": {
       "Id": 5035,
@@ -3928,7 +3996,8 @@
         "Head_Top": true
       },
       "npcSell": 5000,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bSPrecovRate,5;"
     },
     "Marionette_Doll": {
       "Id": 5141,
@@ -3952,7 +4021,8 @@
         "Head_Top": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bStr,1;"
     },
     "Transparent_Headgear": {
       "Id": 10003,
@@ -4046,7 +4116,8 @@
         "Right_Hand": true
       },
       "npcSell": 120000,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bAtkEle,Ele_Dark;\nbonus2 bAddEff,Eff_Curse,1000;"
     },
     "Sandstorm": {
       "Id": 13035,
@@ -4106,7 +4177,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus3 bAddEffOnSkill,\"RG_BACKSTAP\",Eff_Bleeding,1000;\nbonus2 bSkillAtk,\"RG_BACKSTAP\",15;"
     },
     "The_Garrison": {
       "Id": 13104,
@@ -4131,7 +4203,8 @@
         "Both_Hand": true
       },
       "npcSell": 24000,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bHit,-10;"
     },
     "Butcher": {
       "Id": 13158,
@@ -4155,7 +4228,8 @@
         "Both_Hand": true
       },
       "npcSell": 65000,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus2 bCriticalAddRace,RC_Brute,10;\nbonus2 bCriticalAddRace,RC_Player_Doram,10;"
     },
     "Puente_Robe": {
       "Id": 15012,
@@ -4174,7 +4248,8 @@
         "Armor": true
       },
       "npcSell": 6000,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus bFixedCastrate,-3;\nbonus bHealPower,5;"
     },
     "Erde": {
       "Id": 16000,
@@ -4211,7 +4286,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus2 bSkillAtk,\"AM_ACIDTERROR\",20;\nbonus2 bSkillAtk,\"AM_DEMONSTRATION\",20;\nbonus bMaxSP,50;\nbonus bHealPower,10;"
     },
     "Scarlet_Mace": {
       "Id": 16040,
@@ -4245,7 +4321,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": ".@r = getrefine();\nbonus bBaseAtk,(((BaseLevel-70)/10)*5)+(.@r<=15?pow(.@r,2):225);"
     },
     "Velum_Claymore": {
       "Id": 21001,
@@ -4270,7 +4347,8 @@
         "Both_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": "bonus2 bAddRace,RC_Player_Human,80;\nbonus2 bAddRace,RC_Player_Doram,80;\nbonus2 bIgnoreDefRaceRate,RC_Player_Human,30;\nbonus2 bIgnoreDefRaceRate,RC_Player_Doram,30;\n.@r = getrefine();\nif (.@r>=6) {\n   bonus2 bAddRace,RC_Player_Human,40;\n   bonus2 bAddRace,RC_Player_Doram,40;\n}\nif (.@r>=9) {\n   bonus bShortWeaponDamageReturn,20;\n   bonus5 bAutoSpellWhenHit,\"NPC_MAGICMIRROR\",8,300,BF_MAGIC,0;\n}"
     },
     "Scarlet_Dagger": {
       "Id": 28705,
@@ -4313,7 +4391,8 @@
         "Right_Hand": true
       },
       "npcSell": 10,
-      "category": "equipment"
+      "category": "equipment",
+      "Script": ".@r = getrefine();\nbonus bBaseAtk,(((BaseLevel-70)/10)*5)+(.@r<=15?pow(.@r,2):225);\nbonus bMatk,(.@r<=15?(pow(.@r,2)/2):225);"
     },
     "Ora_Ora": {
       "Id": 701,
