@@ -1976,7 +1976,7 @@
       "key": "CR_PROVIDENCE",
       "name": "神祐之光",
       "rank": 5,
-      "kind": "review",
+      "kind": "selfSong",
       "target": "Support"
     },
     "shield_boomerang": {
