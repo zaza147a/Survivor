@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -2599,4 +2599,24 @@ test("Saved whole-run endows are reapplied only from configured skills", () => {
   assert.equal(restored.stats.ext.renewalWeaponEndowElement,undefined);
   const source=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
   assert.ok(source.includes("renewalArmorEndowElement??game.stats.ext?.renewalLoadout?.defenseElement"));
+});
+
+ test("Free Cast allows rank-scaled movement only while casting", () => {
+  const id="ro_sa_freecast";
+  assert.equal(registry[id].kind,"passive");
+  assert.equal(abilities.survivorAttackCard(id),false);
+  assert.equal(abilities.survivorAutomaticSupport(id),false);
+  const weapon={casting:null};
+  const game={weapons:[weapon],stats:{ext:{}}};
+  assert.equal(abilities.survivorCastMovementMultiplier(game),1);
+  weapon.casting={left:1};
+  assert.equal(abilities.survivorCastMovementMultiplier(game),0);
+  for(const rank of [1,5,10]){
+    registry[id].passive(game.stats,0,rank);
+    assert.equal(abilities.survivorCastMovementMultiplier(game),100/(175-5*rank));
+  }
+  weapon.casting=null;
+  assert.equal(abilities.survivorCastMovementMultiplier(game),1);
+  const source=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
+  assert.ok(source.includes("survivorCastMovementMultiplier(this)*this.classDef.speed"));
 });

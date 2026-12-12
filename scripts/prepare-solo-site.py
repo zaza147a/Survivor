@@ -362,7 +362,7 @@ function survivorRefreshRenewalStats(stats){
                           'e.slowUntil>this.time?.5:1',
                           'Math.min(e.slowUntil>this.time?.5:1,survivorSuitonAt(this,e)?2/3:1)')
     source = replace_once(source, 'const g=this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))',
-                          'const g=(renewalPlayerStatusBlocks(this,"move")||this.stats.ext?.survivorMadnessCancel||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))')
+                          'const g=(renewalPlayerStatusBlocks(this,"move")||this.stats.ext?.survivorMadnessCancel||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*survivorCastMovementMultiplier(this)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))')
     source = replace_once(source, "let q=C?0:p.def.speed", "let q=C||p.survivorAnkleUntil>this.time?0:p.def.speed")
     source = replace_once(source, "n=e.stopped(this.time)?0:e.def.speed", "n=e.stopped(this.time)||e.survivorAnkleUntil>this.time?0:e.def.speed")
     source = replace_once(source, "e.hp-=y;const p=s.combo", "e.hp-=y;if(y>0)e.survivorSleepUntil=0;const p=s.combo")

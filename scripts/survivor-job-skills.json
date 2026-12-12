@@ -4967,7 +4967,7 @@
       "key": "SA_FREECAST",
       "name": "自由施法",
       "rank": 10,
-      "kind": "review",
+      "kind": "freeCast",
       "magic": true
     },
     "ro_sa_frostweapon": {

@@ -123,12 +123,19 @@ function survivorAttackCard(id) {
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "monkDodge", "ironHand", "advancedBook", "dragonology", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "monkDodge", "ironHand", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+}
+
+function survivorCastMovementMultiplier(game) {
+  if (!game.weapons.some(weapon => weapon.casting)) return 1;
+  const rank = Math.max(0, Math.min(10, Math.floor(game.stats.ext?.renewalFreeCast ?? 0) || 0));
+  return rank > 0 ? 100 / (175 - 5 * rank) : 0;
 }
 
 function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
+  if (id === "ro_sa_freecast") return "詠唱期間仍可移動，移速為平常的 " + (10000 / (175 - 5 * rank)).toFixed(2) + "％，不改技能冷卻及共用攻擊後延遲。";
   if(id==="ro_as_poisonreact")return "受物理普通攻擊時50％機率反擊Lv5施毒，最多 "+Math.floor(rank/2)+" 次。格擋毒屬性普通攻擊後，下一次普攻倍率增加 "+30*rank+" 個百分點。增益採5.5～10秒適配。";
   if(id==="enchant_poison")return "賦予武器毒屬性，整場有效。普攻有 "+(2.5+.5*rank)+"％基礎機率使敵人中毒；敵方中毒持續 "+10*rank+" 秒。";
   if(id==="ro_as_sonicaccel")return "被動提高音速投擲傷害90％，不改變詠唱、冷卻或攻擊後延遲。";
@@ -269,6 +276,7 @@ function survivorDoubleAttackProfile(rank,weaponType,roll){
 }
 function survivorRenewalPassive(stats, rank, skill) {
   const kind = skill.kind;
+  if(kind==="freeCast")stats.ext.renewalFreeCast=Math.max(0,Math.min(10,Math.floor(rank)||0));
   if(kind==="doubleAttack")stats.ext.renewalDoubleAttack=Math.max(0,Math.min(10,rank));
   if(kind==="rightMastery")stats.ext.renewalRightMastery=Math.max(0,Math.min(5,rank));
   if(kind==="leftMastery")stats.ext.renewalLeftMastery=Math.max(0,Math.min(5,rank));
