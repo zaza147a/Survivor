@@ -1,0 +1,170 @@
+import './native-host.mjs';
+import assert from 'node:assert/strict';
+import {existsSync, readFileSync, unlinkSync, writeFileSync} from 'node:fs';
+import {resolve, sep} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+const output = pathToFileURL(resolve(process.argv[2] ?? 'dist') + sep);
+const main = new URL('build/main-B5fPZH1M.js', output);
+const probe = new URL(`build/survivor-test-${process.pid}.mjs`, output);
+let source = readFileSync(main, 'utf8');
+const boot = source.lastIndexOf('LV().catch(');
+const end = source.indexOf(';export{', boot);
+assert.ok(boot >= 0 && end > boot, 'Could not locate browser bootstrap');
+source = source.slice(0, boot) + 'Promise.resolve()' + source.slice(end);
+for (const [original, substitute] of [
+  ['this.world3d=new UE(this.map,document.getElementById("stage"))', 'this.world3d=new NativeWorld(this.map)'],
+  ['this.ambient=new _T(this.map),this.mapEffects=new yN(this.map)', 'this.ambient=new NativeWorld(this.map),this.mapEffects=new NativeWorld(this.map)'],
+  ['this.player=new fc(t,s)', 'this.player=new NativeAvatar(t,s)'],
+]) {
+  assert.ok(source.includes(original), original);
+  source = source.replace(original, substitute);
+}
+source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
+source += '\nexport const survivorAudit={Is,yg,OI,Oc,we,re,be,Mn,pt,Ae,Ao,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx};';
+writeFileSync(probe, source, {flag: 'wx'});
+let q;
+try {
+  ({survivorAudit: q} = await import(probe));
+} finally {
+  unlinkSync(probe);
+}
+
+const prefix=new URL('assets/',output);
+const json=name=>JSON.parse(readFileSync(new URL(name,prefix)));
+const manifest=json('manifest.json');
+q.re.icons=new Map(Object.entries(manifest.icons));
+q.survivorRegisterSourceSkills();
+for(const path of Object.values(q.survivorRenewalImpactFx)){
+ const file=manifest.str[path]??manifest.sprites[path];
+ assert.ok(file&&existsSync(new URL(file,prefix)),path);
+}
+for(const [path] of Object.values(q.survivorThrownFx))assert.ok(existsSync(new URL(manifest.fxTextures[path],prefix)),path);
+const m=json('maps/endless/map.json');
+const map={...m, walk:{w:m.collision.w,h:m.collision.h,mask:new Uint8Array(readFileSync(new URL('maps/endless/'+m.collision.file,prefix)))},
+ warps:m.warps??[],fires:m.fires??[],lights:m.lights??[],name:'endless',ambient:null};
+const empty=q.Mn.EMPTY;
+const dirs=Array.from({length:8},()=>Array(128).fill(empty));
+const sheet={textures:[empty],frames:[],action:()=>({delay:100,dirs,sounds:{}})};
+q.re.sheet=()=>sheet;q.re.sheetInfo=q.re.sheet;q.re.loadSheets=async()=>{};q.re.manifest=manifest;
+q.Is.prototype.setStageMood=()=>{};
+q.re.maps.set(q.pt.prontera.map,map);
+const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new q.be,canvas:document.createElement('canvas'),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
+const events=new Proxy({},{get:()=>()=>{}});
+// Create the conditions that normally come from a prior stance, buff or action.
+function prepareAttack(game, skill, id, target) {
+  if (["tornado_kick", "heel_drop", "roundhouse", "counter_kick"].includes(id)) {
+    game.survivorKickCombo = {id, target, until: 20};
+  }
+  if (id === "ro_nj_issen") {
+    game.survivorRenewalBuffs = new Map([["ninja_soul", {until: 20, apply() {}}]]);
+  }
+  if (skill.coins) game.survivorCoins = 10;
+  if (id === "ro_wz_sightrasher") game.survivorSightUntil = 20;
+  if (id === "beast_strafing") {
+    game.survivorSpirit = {id: "ro_sl_hunter", until: 20};
+    game.survivorBeastComboUntil = 20;
+  }
+  if (id === "chain_combo" || id === "combo_finish") game.survivorMonkCombo = {next: id, until: 20};
+  if (id === "grimtooth" || id === "raid") {
+    game.survivorHideSkill = "hiding";
+    game.hiddenUntil = 20;
+  }
+  if (id === "esma") game.survivorEsmaUntil = 20;
+}
+
+function verifyAttack(game, skill, id) {
+  const offsets = [[35, 0], [64, 10], [90, -15]];
+  const monster = id === "ro_pr_turnundead" ? "zombie"
+    : id === "beast_strafing" || id === "ro_gs_bullseye" ? "smokie" : "lunatic";
+  const enemies = offsets.map(([x, y]) => game.spawnEnemy(monster, 1, false,
+    {x: game.player.x + x, y: game.player.y + y}));
+  prepareAttack(game, skill, id, enemies[0]);
+  const basic = game.weapons.find(weapon => weapon.id === game.basicAttack);
+  if (basic) basic.timer = 1e8;
+  game.spawnHold = true;
+  game.god = true;
+  game.expNext = 1e12;
+  for (const enemy of enemies) enemy.hp = enemy.maxHp = 1e7;
+  const hit = game.damageEnemy.bind(game);
+  let damage = 0;
+  game.damageEnemy = (enemy, amount, info) => {
+    const before = enemy.hp;
+    const result = hit(enemy, amount, info);
+    if (info?.src === id || (id === "abracadabra" && info?.src && info.src !== game.basicAttack)) {
+      assert.ok(Number.isFinite(amount), id);
+      damage += before - enemy.hp;
+    }
+    return result;
+  };
+  const affected = () => damage > 0 || (id === "venom_dust" && enemies.some(enemy => enemy.poisons.size));
+  for (let frame = 0; frame < 450 && !affected(); frame++) {
+    enemies.forEach((enemy, i) => {
+      enemy.x = game.player.x + offsets[i][0];
+      enemy.y = game.player.y + offsets[i][1];
+    });
+    game.tick(1 / 30);
+  }
+  assert.ok(affected(), "no damage or poison under the activation conditions");
+}
+
+const checked=new Set(), failures=[], attackFailures=[];
+let attackCount=0;
+for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
+ for(const target of entry.skills){
+  const id=target.id;
+  if(checked.has(id))continue;
+  checked.add(id);
+  const skill=q.survivorRenewal[id],def=q.we[id];
+  if(def.kind==="utility")continue;
+  let c={...q.OI(job,true),id:'qa',job,jobLevel:50,level:99,look:{gender:'m',hair:0,hairColor:0,cloth:0},roSkills:{[id]:target.max}};
+  if(id==="brandish_spear")c.roSkills.peco=1;
+  if(def.weapons&&!def.weapons.includes(q.yg(c).weapon?.wtype)){
+   const found=Object.entries(q.Ae).find(([,item])=>item.slot==="weapon"&&def.weapons.includes(item.wtype)&&q.Ao(c,item));
+   if(!found){failures.push([job,id,'No usable weapon '+def.weapons]);continue;}
+   c.inventory=[...c.inventory,{uid:'audit-weapon',itemId:Number(found[0]),cards:[],owner:c.id}];
+   c.equipped={...c.equipped,weapon:'audit-weapon'};
+  }
+  if(def.needsShield&&!q.yg(c).shield){
+   const found=Object.entries(q.Ae).find(([,item])=>item.slot==="shield"&&q.Ao(c,item));
+   if(!found){failures.push([job,id,'No usable shield']);continue;}
+   c.inventory=[...c.inventory,{uid:'audit-shield',itemId:Number(found[0]),cards:[],owner:c.id}];
+   c.equipped={...c.equipped,shield:'audit-shield'};
+  }
+  let g;
+  try{
+   const loadout=q.yg(c);
+   g=new q.Is(app,q.Oc(c),{},loadout,events,"prontera");
+   const rank=Math.min(target.max,skill.rank);
+   if(q.survivorAttackCard(id)){
+    assert.equal(loadout.survivorAttackRanks[id],rank);
+    const card=g.freshChoices().find(card=>card.id===id);
+    assert.ok(card,'missing card');
+    g.pendingLevelUps=1;
+    g.choose(card);
+    assert.equal(g.skillLevel(id),1);
+    attackCount++;
+    try {
+      verifyAttack(g,skill,id);
+    } catch(error) {
+      attackFailures.push([job,id,error.message]);
+    }
+   }else if(q.survivorAutomaticSupport(id)){
+    assert.equal(loadout.survivorSupportRanks[id],rank);
+    assert.equal(g.weapons.find(w=>w.id===id)?.survivorBaseRank,rank,'support absent');
+   }else if(def.kind==="passive"){
+    assert.equal(g.passiveRank.get(id),rank);
+   }else if(id==="ro_wz_estimation"){
+    assert.equal(loadout.survivorEstimation,true);
+   }else if(id==="ro_mo_bodyrelocation"){
+    assert.equal(loadout.survivorRelocation,true);
+   }else throw Error('no battle route');
+  }catch(error){failures.push([job,id,error.message]);}
+  finally{g?.destroy();}
+ }
+}
+assert.deepEqual([...checked].sort(),Object.keys(q.survivorRenewal).sort());
+for(const [job,id,error] of [...failures,...attackFailures])console.error(job,id,error);
+console.log(`${checked.size-failures.length}/${checked.size} skills passed built-client configuration checks`);
+console.log(`${attackCount-attackFailures.length}/${attackCount} attack skills produced a hit or poison in the built engine`);
+process.exit(failures.length || attackFailures.length ? 1 : 0);

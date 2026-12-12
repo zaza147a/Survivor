@@ -3,6 +3,30 @@
   "sourceLicense": "GPL-3.0-or-later (rAthena)",
   "unresolved": [],
   "items": {
+    "Destroyer": {
+      "Id": 13160,
+      "AegisName": "Destroyer",
+      "source": "item_db_equip.yml",
+      "Name": "Destroyer",
+      "Type": "Weapon",
+      "SubType": "Grenade",
+      "Buy": 110000,
+      "Weight": 1200,
+      "Attack": 220,
+      "WeaponLevel": 2,
+      "EquipLevelMin": 52,
+      "Range": 9,
+      "Refineable": true,
+      "Jobs": {
+        "Gunslinger": true,
+        "Rebellion": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "npcSell": 55000,
+      "category": "equipment"
+    },
     "Sword_": {
       "Id": 1102,
       "AegisName": "Sword_",

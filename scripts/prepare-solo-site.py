@@ -495,8 +495,8 @@ function survivorRefreshRenewalStats(stats){
          'a.hidden=solo;As("solo-options-pane").hidden=!solo;As("opt-defaults").hidden=solo;'
          'if(solo){survivorRenderSkillOptions();return}if(ki==="sound")'),
         ('{id:"lang",label:"Idioma"},', ''),
-        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u)),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),missingWeapon:bb(a)'),
-        ('configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);return w}', 'configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);if(survivorAttackCard(w.id)||survivorAutomaticSupport(w.id))w.survivorBaseRank=survivorBaseSkillRank(this,w);return w}'),
+        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u)),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
+        ('configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);return w}', 'configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);if(survivorAttackCard(w.id)||survivorAutomaticSupport(w.id))w.survivorBaseRank=survivorBaseSkillRank(this,w);survivorApplyNativeSkillRank(this,w);return w}'),
         ('for(const O of n.starts){if(we[O.skill]?.coffeeKind==="deity")continue;',
          'for(const O of n.starts){if(!survivorRenewalAllowed(O.skill)||we[O.skill]?.coffeeKind==="deity")continue;if(we[O.skill]?.kind==="passive"){survivorEquipPassive(this,O.skill,O.level);continue;}if(survivorAutomaticSupport(O.skill)||O.skill==="ro_wz_estimation")continue;'),
         ('for(const O of ns.start)O(this);xy(this);', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);this.recomputeStats();this.hp=this.stats.maxHp;for(const O of ns.start)O(this);xy(this);'),
@@ -510,6 +510,7 @@ function survivorRefreshRenewalStats(stats){
          'this.passiveRank=new Map((e.passiveRank??[]).filter(([id])=>survivorRenewalAllowed(id)))'),
         ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);survivorRestoreMonkCombo(this,e.survivorMonkCombo);survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);survivorRestoreField(this,e.survivorActiveField);survivorRestoreAttackElements(this,e.survivorAttackElements);this.survivorHindsightChoice=e.survivorHindsightChoice;this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
         ('this.time=e.time,this.level=e.level', 'this.time=e.time,renewalRestoreAttackRecovery(this,e.survivorAttackReadyAt),this.level=e.level'),
+        ('r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)', 'survivorApplyNativeSkillRank(this,r);r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)'),
         ('return{v:1,savedAt:Date.now(),stage:this.stageId',
          'return{v:1,savedAt:Date.now(),stage:this.stageId,...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorMonkCombo?.until>this.time?{survivorMonkCombo:this.survivorMonkCombo}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
         ('(1-k.left/Math.max(.01,k.total)).toFixed(3)',
@@ -658,11 +659,16 @@ function survivorTradePrice(characterId,price,direction){
     shutil.copyfile(ROOT / "scripts" / "survivor-ro-skill-tree.mjs", bundle.parent / "survivor-ro-skill-tree.mjs")
 
 
+    # Gunslinger skills require their actual weapon categories.
+    source = replace_once(source, 'const t=k_.filter(l=>Ae[l]&&Ao(e,Ae[l]));',
+                          'const t=[...new Set([...k_,13158,13160])].filter(l=>Ae[l]&&Ao(e,Ae[l]));')
     # Armory uses per-item prices, including the learned merchant discount.
     armory_start = source.index("function VU(a)")
     armory_end = source.index("const xo=a=>", armory_start)
     armory = source[armory_start:armory_end]
     armory = replace_once(armory, 'function VU(a){', 'function VU(a){const price=id=>survivorTradePrice(a,survivorNpcBasePrice(id,"buy",Ml),"buy");')
+    armory = replace_once(armory, '<small>${d("Arma de inicio")}</small>',
+                          '<small>${m===13158?"格林機槍":m===13160?"榴彈發射器":d("Arma de inicio")}</small>')
     armory = replace_once(armory, 'l.zeny<Ml', 'l.zeny<price(m)')
     armory = replace_once(armory, 'Wd(Ml)} ${"Zeny"}</button>', 'Wd(price(m))} ${"Zeny"}</button>')
     armory = replace_once(armory, 'who:`<b>${Rl(e.name)}</b>`,price:`<b>${Wd(Ml)} ${"Zeny"}</b>`', 'who:`<b>${Rl(e.name)}</b>`,price:"依武器標示價格"')
@@ -743,6 +749,8 @@ function survivorRenderSkillTree(character,save){
 }
 """
 
+    source = replace_once(source, 'function cC(a){return _e(a.job).mount==="peco"&&(a.talents[DL(a.job)]??0)>0}',
+                          'function cC(a){return _e(a.job).mount==="peco"&&(Object.hasOwn(survivorSkillTree.jobs,a.job)?survivorRidingLearned(a):(a.talents[DL(a.job)]??0)>0)}')
     # Keep legacy job modifiers out of Renewal loadouts.
     source = replace_once(source, 'const l=i.reduce((v,x)=>v*(lI[x]??1),1);', 'const renewalJob=Object.hasOwn(survivorSkillTree.jobs,a.job),l=renewalJob?1:i.reduce((v,x)=>v*(lI[x]??1),1);')
     source = replace_once(source, 'const h=i.map(v=>cI[v]).find(Boolean);', 'const h=renewalJob?undefined:i.map(v=>cI[v]).find(Boolean);')
@@ -812,6 +820,14 @@ function survivorCreditRunZeny(character,result){
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
     source = replace_once(source, "stopped(e){return this.freezeUntil>e||this.stunUntil>e}",
                           "stopped(e){return this.freezeUntil>e||this.stunUntil>e||this.survivorSleepUntil>e||survivorBladeStopEnemyLocked(this,e)}")
+    source = replace_once(source, 'ae(13160,"weapon",0,[X(.16),wP(1)],{jobs:["gunslinger"],rare:!0,wtype:"샷건"});',
+                          'ae(13158,"weapon",0,[],{jobs:["gunslinger"],rare:!0,wtype:"개틀링건"});ae(13160,"weapon",0,[],{jobs:["gunslinger"],rare:!0,wtype:"그레네이드건"});')
+    source = replace_once(source, 'new Set(["활","권총","라이플","샷건","수리검","롯드","악기"])',
+                          'new Set(["활","권총","라이플","샷건","개틀링건","그레네이드건","수리검","롯드","악기"])')
+    source = replace_once(source, '"양손도끼","활","권총","라이플","샷건","수리검","카타르"]);',
+                          '"양손도끼","활","권총","라이플","샷건","개틀링건","그레네이드건","수리검","카타르"]);')
+    source = replace_once(source, '샷건:"atk_gun",수리검:"atk_shuriken"',
+                          '샷건:"atk_gun",개틀링건:"atk_gun",그레네이드건:"atk_gun",수리검:"atk_shuriken"')
     # Save independent cooldowns without serializing casts, targets or idle retry timers.
     source = replace_once(source, 'saveState(){return{id:this.id,level:this.level,rank:this.rank,',
                           'saveState(){return{id:this.id,level:this.level,rank:this.rank,...renewalSaveWeaponCooldown(this),')
@@ -827,7 +843,7 @@ function survivorCreditRunZeny(character,result){
     # Renewal's bow-hit proc replaces the legacy talent's independent proc.
     source = replace_once(source, 'if(ie(t,"autoBlitz")&&o.src&&fc(o.src)&&!o.part&&Ha()<A5){const s=M5(t,"blitz_beat");s&&t.schedule(.12,()=>yy(t,s,e,Do(t,s,15),E5(t,s),!1,"Halcón libre"))}', '')
     # Browser-only shared gear generation; retain native stat bonus factories.
-    source = 'import {renewalRollAffixes,renewalAffixStats,renewalSaveWeaponCooldown,renewalRestoreWeaponCooldown} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalRollAffixes,renewalAffixStats,renewalSaveWeaponCooldown,renewalRestoreWeaponCooldown,survivorBladeStopEnemyLocked} from "./survivor-renewal-stats.mjs";\n' + source
     source = replace_once(source, 'function WJ(t,e=1,a=0,o){const preset=coffeeGear[a]?.affixes?.[t];if(preset?.pool)return coffeeAffixes(preset);return coffeeSystemDraw(coffeeAffixCount(a,t),t,e,a,o)}',
                           'function WJ(t,e=1,a=0,o){return renewalRollAffixes(t)??[]}')
     source = replace_once(source, 'function KJ(t){return(t??[]).map(B8).filter(e=>!!e)}',
@@ -935,6 +951,7 @@ for (const [id, node] of Object.entries(Js)) {
     html = replace_once(html, '      </div>\n      <div id="skillbar"></div>', """        <div id="solo-battle-options" hidden aria-label="單人戰鬥設定">
           <label>倍速 <select id="solo-speed"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label>
           <button id="solo-estimation" class="ro-btn small" type="button" hidden>怪物情報</button>
+          <button id="solo-relocation" class="ro-btn small" type="button" hidden>弓身彈影</button>
           <button id="solo-ro_ht_removetrap" class="ro-btn small" type="button" hidden>陷阱移除</button>
           <button id="solo-ro_ht_springtrap" class="ro-btn small" type="button" hidden>爆破陷阱</button>\n          <select id="solo-element-field" aria-label="切換元素領域" hidden></select>\n          <select id="solo-hindsight" aria-label="自動念咒魔法" hidden></select>\n          <select id="solo-attack-element-wind" aria-label="溫暖的風屬性" hidden></select>\n          <select id="solo-attack-element-converter" aria-label="肯貝特屬性" hidden></select>\n          <select id="solo-attack-element-arrow" aria-label="箭矢屬性" hidden></select>
           <label>掛機 <select id="solo-movement"><option value="off">關閉</option><option value="still">站樁</option><option value="smart">智慧</option><option value="circle">繞圈</option></select></label>
@@ -975,6 +992,14 @@ for (const [id, node] of Object.entries(Js)) {
     button = '<button class="ro-btn survivor-preview-entry" id="survivor-preview-entry" type="button">一二轉技能試玩</button>'
     html = re.sub(r'(<button [^>]*id="sp-play".*?</button>)', r'\1' + button, html, count=1)
     entry.write_text(html, encoding="utf-8")
+
+    assets = client / "assets" / "manifest.json"
+    asset_catalog = json.loads(assets.read_text(encoding="utf-8"))
+    asset_catalog["items"]["13158"] = {
+        "name": "Butcher", "slots": 0, "icon": asset_catalog["icons"]["gs_gatlingfever"],
+        "description": ["格林機槍", "攻擊力 75", "武器等級 3", "需求 Base Lv.68"],
+    }
+    assets.write_text(json.dumps(asset_catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     manifest = client / "app-manifest.json"
     metadata = json.loads(manifest.read_text(encoding="utf-8"))

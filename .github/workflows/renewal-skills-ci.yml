@@ -16,3 +16,5 @@ jobs:
         run: node --test scripts/test-survivor-solo-controls.mjs scripts/test-survivor-renewal.mjs scripts/test-survivor-job-skills.mjs
       - name: Build the solo client
         run: python3 scripts/prepare-solo-site.py --output dist
+      - name: Verify all skills in the built client
+        run: node scripts/test-survivor-built-client.mjs dist

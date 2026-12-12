@@ -119,6 +119,10 @@ function survivorRenewalValue(value, rank, fallback = 0) {
 // Only explicitly audited damaging native skills enter the combat card pool.
 const survivorRenewalNativeOverrides = new Set(["storm_gust","meteor_storm","fire_pillar","frost_nova"]);
 const survivorNativeAttackIds = new Set(["demonstration","venom_dust","chain_combo","combo_finish","asura_strike","finger_offensive","magnus_exorcismus","fire_pillar","frost_nova","meteor_storm","storm_gust"]);
+const survivorNativeSupportIds = new Set([
+  "call_homunculus", "summon_flora", "spear_quicken", "auto_counter",
+  "safety_wall", "call_spirits", "fury", "sanctuary", "kaahi", "kaizel", "kaupe", "sprint",
+]);
 function survivorAttackCard(id) {
   const skill = survivorRenewal[id];
   return !!skill && (skill.kind === "attack" || (skill.kind === "native" && survivorNativeAttackIds.has(id)));
@@ -499,10 +503,6 @@ function survivorBladeStopBlock(game,enemy,normal){
   const lock={enemy,player:game.player,rank,until:game.time+10};
   game.survivorBladeStop=lock;enemy.survivorBladeStopLock=lock;
   return true;
-}
-function survivorBladeStopEnemyLocked(enemy,time){
-  const lock=enemy.survivorBladeStopLock;
-  return !!lock&&lock.until>time&&!lock.player.dead&&!enemy.dead&&!enemy.removed;
 }
 function survivorSteelBodyActive(game){return game.survivorRenewalBuffs?.get("ro_mo_steelbody")?.until>game.time;}
 function survivorSteelBodyDamage(game,damage){return survivorSteelBodyActive(game)&&damage>0?Math.max(1,damage/10):damage;}
@@ -3562,7 +3562,8 @@ function survivorApplyRenewalDefinitions(registry) {
     const def = registry[id];
     if (!def) continue;
     if (skill.kind === "native" && !survivorRenewalNativeOverrides.has(id)) {
-      registry[id] = {...def, name: skill.name, desc: level => survivorRenewalDescription(id, level)};
+      registry[id] = {...def, name: skill.name, desc: level => survivorRenewalDescription(id, level),
+        ...(id === "spear_quicken" ? {weapons: ["창", "양손창"]} : {})};
       continue;
     }
     const fields = {
@@ -3583,7 +3584,7 @@ function survivorApplyRenewalDefinitions(registry) {
         passive: (stats, _power, rank) => survivorRenewalPassive(stats, rank ?? _power, skill)};
       continue;
     }
-    const oldCreate = survivorSkillCatalog.ported[id] || id === "sight" || def.kind !== "weapon" ? undefined : def.create;
+    const oldCreate = survivorSkillCatalog.ported[id] || id === "sight" || id === "counter_kick" || def.kind !== "weapon" ? undefined : def.create;
     registry[id] = {...def, ...fields, kind: "weapon", passive: undefined,
       create: () => survivorRenewalWeapon(id, skill, oldCreate)};
   }
@@ -3656,7 +3657,9 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["steal","mug","potionPitcher","bladeStop","steelBody","lexDivina","signumCrucis","suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  if (!skill || !survivorRenewalAllowed(id) || we[id]?.kind !== "weapon" || typeof we[id].create !== "function") return false;
+  if (survivorNativeSupportIds.has(id)) return true;
+  return ["steal","mug","potionPitcher","bladeStop","steelBody","lexDivina","signumCrucis","suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind);
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
@@ -3710,13 +3713,43 @@ function survivorEquipLoadoutSupports(game){
     const rank=Math.min(survivorRenewal[id].rank,Math.max(1,Math.floor(Number(level)||1)));
     let weapon=game.weapons.find(w=>w.id===id);
     if(!weapon){game.addWeapon(id,false);weapon=game.weapons.find(w=>w.id===id);}
-    if(weapon){weapon.survivorBaseRank=rank;game.slots=game.slots.filter(slot=>slot!==id);}
+    if(weapon){
+      weapon.survivorBaseRank=rank;
+      if(survivorNativeSupportIds.has(id))weapon.level=rank;
+      game.slots=game.slots.filter(slot=>slot!==id);
+    }
   }
 }
 
 function survivorBaseSkillRank(game, weapon) {
   const max = survivorRenewal[weapon.id]?.rank ?? 1;
   return Math.max(1, Math.min(max, weapon.survivorCastRank ?? game.loadout?.survivorAttackRanks?.[weapon.id] ?? game.loadout?.survivorSupportRanks?.[weapon.id] ?? weapon.survivorBaseRank ?? (game.loadout?.survivorAttackRanks ? 1 : weapon.rank) ?? 1));
+}
+
+function survivorApplyNativeSkillRank(game, weapon){
+  if(survivorNativeAttackIds.has(weapon.id)&&!survivorRenewalNativeOverrides.has(weapon.id)){
+    weapon.level=survivorBaseSkillRank(game,weapon);
+  }
+}
+
+function survivorRidingLearned(character){
+  return (inheritedSkills(character).peco??0)>0;
+}
+
+function survivorRelocationLearned(character){
+  return !!survivorSkillTree.jobs[character?.job]&&(inheritedSkills(character).ro_mo_bodyrelocation??0)>0;
+}
+
+function survivorManualRelocation(game){
+  if(game?.state!=="playing"||!game.loadout?.survivorRelocation||!game.walk||
+     game.player.dead||game.weapons.some(weapon=>weapon.casting)||
+     survivorBladeStopActive(game)||survivorSteelBodyActive(game)||renewalPlayerStatusBlocks(game,"move"))return false;
+  const {x,y,facingX,facingY}=game.player;
+  if(!Number.isFinite(facingX)||!Number.isFinite(facingY))return false;
+  survivorMoveSkill(game,facingX*180,facingY*180,180);
+  if(game.player.x===x&&game.player.y===y)return false;
+  coffeePlayImpact(game,game.player,"str_angelus");
+  return true;
 }
 
 function survivorEstimationLearned(character){

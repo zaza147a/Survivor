@@ -40,7 +40,7 @@ function survivorMoveSkill(game, x, y, amount) {
   const length = Math.hypot(x, y);
   if (length < 1 || !game.walk) return;
   const distance = Math.min(amount, length);
-  const [px, py] = game.walk.resolve(player.x, player.y,
+  const [px, py] = game.walk.resolveSwept(player.x, player.y,
     player.x + x * distance / length, player.y + y * distance / length);
   player.x = px;
   player.y = py;
@@ -163,8 +163,7 @@ async function survivorStartPreview(form, skills, reopen) {
   if (survivorPreview || W || ce) throw Error("Session already active");
   const c = survivorPreviewCharacter(form);
   if (skills.some(id => id === "brandish_spear" || id === "peco" || id === "ro_kn_cavaliermastery")) {
-    const mountNode = DL(c.job);
-    if (mountNode) c.talents = {...c.talents, [mountNode]: 1};
+    c.roSkills = {...c.roSkills, peco: 1};
   }
   const gear = Qs(c);
   const room = {speed: 1, rewardSettings: {}, game: null};
@@ -230,6 +229,7 @@ async function survivorStartPreview(form, skills, reopen) {
     loadout.survivorPassiveRanks=Object.fromEntries(skills.filter(id=>we[id]?.kind==="passive").map(id=>[id,survivorRenewal[id].rank]));
     loadout.learned=[...new Set([...(loadout.learned??[]),...skills])];
     loadout.survivorEstimation=skills.includes("ro_wz_estimation");
+    loadout.survivorRelocation=skills.includes("ro_mo_bodyrelocation");
     // A preview may test shield skills on a two-handed preset. Normal runs still check equipment.
     if (skills.some(id => we[id].needsShield)) loadout.shield = true;
     const game = room.game = new Is(Es, Oc(c), sheets, loadout, events, coffeeTrainingId);
@@ -237,7 +237,7 @@ async function survivorStartPreview(form, skills, reopen) {
     game.charExp = new Iw(c, {count: 1});
     game.perksLeft = {reroll: 0, reroll_card: 0, banish: 0, banish_up: 0, focus: 0};
     game.perksMax = {...game.perksLeft};
-    game.grantSkills(skills.filter(id=>id!=="ro_wz_estimation"));
+    game.grantSkills(skills.filter(id=>id!=="ro_wz_estimation"&&id!=="ro_mo_bodyrelocation"));
     // Constructor already applies configured passive/support ranks.
     for (const weapon of game.weapons) if(skills.includes(weapon.id)) {
       weapon.survivorBaseRank=survivorRenewal[weapon.id].rank;
@@ -260,6 +260,9 @@ async function survivorStartPreview(form, skills, reopen) {
     for(const kind of ["wind","converter","arrow"]){const selector=survivorPreviewElement("attack-element-"+kind);const change=selector.onchange;selector.onchange=()=>{change?.();if(survivorPreview===room&&basicWeapon)basicWeapon.timer=0;};}
     survivorPreviewElement("active").textContent = La(_e(c.job), c.look.gender) + " · " + skills.map(id => d(we[id].name)).join("、");
     speed.onchange = () => { room.speed = Number(speed.value); };
+    const relocation=survivorPreviewElement("relocation");
+    relocation.hidden=!loadout.survivorRelocation;
+    relocation.onclick=()=>survivorManualRelocation(game);
     survivorPreviewElement("back").onclick = exit;
     survivorPreviewElement("hit").onclick = () => game.trainingHit({ordinary: poisonReact || skills.includes("ro_mo_dodge") || skills.includes("ro_pr_kyrie")});
     const poisonHit = survivorPreviewElement("poison-hit");

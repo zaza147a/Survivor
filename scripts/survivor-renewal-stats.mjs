@@ -350,6 +350,11 @@ export function renewalReplaceBasicCooldown(nativeSeconds,nativeBase,baseInterva
  return renewalCapBasicInterval(nativeSeconds/nativeBase*baseInterval*removeAgi,rateBonus);
 }
 
+export function survivorBladeStopEnemyLocked(enemy,time){
+  const lock=enemy.survivorBladeStopLock;
+  return !!lock&&lock.until>time&&!lock.player.dead&&!enemy.dead&&!enemy.removed;
+}
+
 // Shared action recovery is not a skill cooldown. Use simulation time only.
 export function renewalAttackRecoveryReady(game){
  return Number.isFinite(game?.time)&&game.time+1e-9>=(game.survivorAttackReadyAt??0);

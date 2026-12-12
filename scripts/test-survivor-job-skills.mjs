@@ -1,5 +1,6 @@
-import {renewalCanonicalElement,renewalAffinityMultiplier,renewalApplyDefenseRates,renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalCollectEquipmentSkills,renewalBaseStats as baseForCardTest} from './survivor-renewal-stats.mjs';
+import {renewalCanonicalElement,renewalAffinityMultiplier,renewalApplyDefenseRates,renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalCollectEquipmentSkills,renewalPlayerStatusBlocks,survivorBladeStopEnemyLocked,renewalBaseStats as baseForCardTest} from './survivor-renewal-stats.mjs';
 import './native-host.mjs';
+import {availableJobs} from './survivor-ro-skill-tree.mjs';
 import {inheritedSkills, learnJobSkill, plagiarismRank, selectPlagiarism} from './survivor-ro-job-progress.mjs';
 import {renewalMonsterRecord,renewalAttributeRate,renewalBlacksmithModifiers,renewalWeaponAttackComponent,renewalResearchHitChance,renewalWeaponSizeRate,renewalWeaponCatalog,renewalRefineBonus,renewalQualityBase,renewalEquippedWeaponStats,renewalArmorRefineDefense,renewalRefineQuote,renewalRefineOutcome,renewalRollAffixes,renewalAffixStats,renewalCardEffects} from './survivor-renewal-stats.mjs';
 import assert from 'node:assert/strict';
@@ -18,7 +19,7 @@ const registry = {...we};
 const scope = {
   Wt, za, It, we: registry, ao, VE, survivorSkillCatalog,
   survivorSkillTree, inheritedSkills, plagiarismRank, renewalCollectEquipmentSkills, zo: () => [],
-  renewalMonsterRecord,renewalAttributeRate,renewalAffinityMultiplier,
+  renewalMonsterRecord,renewalAttributeRate,renewalAffinityMultiplier,renewalPlayerStatusBlocks,survivorBladeStopEnemyLocked,
   survivorMonsterCatalog:read('./survivor-renewal-monsters.json').monsters,
   survivorMonsterMapping:read('./survivor-renewal-monster-map.json').mapping,
   survivorAttributeTable:read('./survivor-renewal-attributes.json').table,
@@ -35,7 +36,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSphereMine, survivorDoubleAttackProfile, survivorTripleAttackProfile, survivorMonkComboReady, survivorMonkComboAdvance, survivorRestoreMonkCombo, survivorBladeStopActive, survivorBladeStopRelease, survivorBladeStopAllows, survivorBladeStopBlock, survivorBladeStopEnemyLocked, survivorSteelBodyActive, survivorSteelBodyDamage, survivorSteelBodyAllows, survivorKiExplosion, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorConfiguredAttackRanks, survivorCombatCopyRank, survivorRestoredLevelChoices, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorTryIceWallMelee, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorMug, survivorRenewalStats, survivorRenewalPassive, survivorPotionPitcherHeal, survivorTunnelMovement, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFieldDamageMultiplier, survivorFieldAreaMultiplier, survivorSelectField, survivorRestoreField, survivorHindsightOptions, survivorHindsightRoll, survivorHindsightProc, survivorBlitzBeatProc, survivorEnemyElementTarget, survivorApplyEnemyElement, survivorEnemyElementOverride, survivorDispell, survivorSpellbreaker, survivorStoneCurse, survivorClearStone, survivorEnergyCoatMultiplier, survivorEndureHit, survivorMagicRodBlocks, survivorTryElderWillowBolt, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage, survivorTrySmokieHide, survivorManualTrapRemoval, survivorGrantSpirit, survivorSpiritActive, survivorBeastStrafing, survivorSpiritDamageMultiplier, survivorSpiritDelayMultiplier, survivorAdvancedAdrenalineReady, survivorMonkSpiritDamage, survivorWizardVariableCast, survivorAlchemistSpiritDamage, survivorExpandedSpiritDamage, survivorEsRatio, survivorEsmaReady, survivorEsSupport, survivorEsEffectActive, survivorEsDefense, survivorMildWindElement, survivorElementOptions, survivorSelectAttackElement, survivorRestoreAttackElements, survivorBasicElementOverride, survivorKickProc, survivorKickReady, survivorKickAttack, survivorTumbleBlock, survivorJumpKickRatio, survivorKihopMultiplier, survivorStarComfortStats, survivorWarmthAttack, survivorWarmthReady, survivorCelestialFamily, survivorCelestialAngerRate, survivorCelestialBlessRate, survivorFusionActive, survivorFusionWeaponHit, survivorFusionCost, survivorStarDevilRate, survivorStarFriendChance, survivorSelfSongStats, survivorProvidenceResistance, survivorSongResistance, survivorSongHit, survivorTurnUndead, survivorTurnUndeadChance, survivorSignumDefense, survivorLexDivina, survivorEnemySilenced});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSphereMine, survivorDoubleAttackProfile, survivorTripleAttackProfile, survivorMonkComboReady, survivorMonkComboAdvance, survivorRestoreMonkCombo, survivorBladeStopActive, survivorBladeStopRelease, survivorBladeStopAllows, survivorBladeStopBlock, survivorBladeStopEnemyLocked, survivorSteelBodyActive, survivorSteelBodyDamage, survivorSteelBodyAllows, survivorKiExplosion, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorConfiguredAttackRanks, survivorConfiguredSupportRanks, survivorCombatCopyRank, survivorRestoredLevelChoices, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorApplyNativeSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorRidingLearned, survivorManualRelocation, survivorRelocationLearned, survivorDamageIceWall, survivorTryIceWallMelee, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorMug, survivorRenewalStats, survivorRenewalPassive, survivorPotionPitcherHeal, survivorTunnelMovement, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFieldDamageMultiplier, survivorFieldAreaMultiplier, survivorSelectField, survivorRestoreField, survivorHindsightOptions, survivorHindsightRoll, survivorHindsightProc, survivorBlitzBeatProc, survivorEnemyElementTarget, survivorApplyEnemyElement, survivorEnemyElementOverride, survivorDispell, survivorSpellbreaker, survivorStoneCurse, survivorClearStone, survivorEnergyCoatMultiplier, survivorEndureHit, survivorMagicRodBlocks, survivorTryElderWillowBolt, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage, survivorTrySmokieHide, survivorManualTrapRemoval, survivorGrantSpirit, survivorSpiritActive, survivorBeastStrafing, survivorSpiritDamageMultiplier, survivorSpiritDelayMultiplier, survivorAdvancedAdrenalineReady, survivorMonkSpiritDamage, survivorWizardVariableCast, survivorAlchemistSpiritDamage, survivorExpandedSpiritDamage, survivorEsRatio, survivorEsmaReady, survivorEsSupport, survivorEsEffectActive, survivorEsDefense, survivorMildWindElement, survivorElementOptions, survivorSelectAttackElement, survivorRestoreAttackElements, survivorBasicElementOverride, survivorKickProc, survivorKickReady, survivorKickAttack, survivorTumbleBlock, survivorJumpKickRatio, survivorKihopMultiplier, survivorStarComfortStats, survivorWarmthAttack, survivorWarmthReady, survivorCelestialFamily, survivorCelestialAngerRate, survivorCelestialBlessRate, survivorFusionActive, survivorFusionWeaponHit, survivorFusionCost, survivorStarDevilRate, survivorStarFriendChance, survivorSelfSongStats, survivorProvidenceResistance, survivorSongResistance, survivorSongHit, survivorTurnUndead, survivorTurnUndeadChance, survivorSignumDefense, survivorLexDivina, survivorEnemySilenced});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -64,6 +65,59 @@ test('all Taiwan skill names exist and unavailable skills stay out of every norm
   assert.ok(!abilities.survivorJobPool('swordsman', 'm').includes('sword_dance'));
   assert.ok(!abilities.survivorJobPool('crusader', 'm').includes('ro_cr_reflectshield'));
   assert.equal(registry.bash.name, '狂擊');
+});
+
+test("every Renewal skill is reachable from a job tree and has its configured runtime route",()=>{
+ const covered=new Set();
+ const customRoutes={estimation:"ro_wz_estimation",relocate:"ro_mo_bodyrelocation"};
+ for(const [job,entry] of Object.entries(survivorSkillTree.jobs)){
+  const jobs=availableJobs(survivorSkillTree,job);
+  const rows=new Map();
+  for(const owner of jobs){
+   for(const row of survivorSkillTree.jobs[owner].skills){
+    if(!rows.has(row.key))rows.set(row.key,{...row,owner});
+   }
+  }
+  for(const target of entry.skills){
+   let character={job,jobLevel:50,level:99,jobProgress:Object.fromEntries(jobs.map(id=>[id,{level:50,skills:{}}]))};
+   function learn(key,rank,path=new Set()){
+    const row=rows.get(key);
+    assert.ok(row&&!path.has(key),job+" "+key);
+    const skills=character.jobProgress[row.owner].skills;
+    if((skills[row.id]??0)>=rank)return;
+    for(const [required,level] of Object.entries(row.requires))learn(required,level,new Set([...path,key]));
+    character=learnJobSkill(survivorSkillTree,{...character,job:row.owner,
+     roSkills:character.jobProgress[row.owner].skills},key,rank);
+    assert.ok(character,job+" "+key+" Lv"+rank);
+   }
+   learn(target.key,target.max);
+   const id=target.id,skill=renewal[id],def=registry[id];
+   covered.add(id);
+   assert.ok(def&&skill,job+" "+id);
+   const saved=JSON.parse(JSON.stringify({...character,job,roSkills:character.jobProgress[job].skills}));
+   const weapon=def.weapons?.[0]??"검",shield=!!def.needsShield;
+   const rank=Math.min(target.max,skill.rank);
+   assert.equal(inheritedSkills(saved)[id],target.max,job+" "+id);
+   if(abilities.survivorAttackCard(id)){
+    assert.equal(abilities.survivorConfiguredAttackRanks(saved,weapon,shield)[id],rank,id);
+    assert.equal(def.create().id,id);
+   } else if(abilities.survivorAutomaticSupport(id)){
+    assert.equal(abilities.survivorConfiguredSupportRanks(saved,weapon,shield)[id],rank,id);
+    assert.equal(def.create().id,id);
+   } else if(def.kind==="passive"){
+    assert.equal(abilities.survivorConfiguredPassives(saved,weapon,shield)[id],rank,id);
+    if(id!=="homunculus")assert.equal(typeof def.passive,"function",id);
+    if(id==="peco")assert.equal(abilities.survivorRidingLearned(saved),true,job);
+   } else if(def.kind==="utility"){
+    assert.equal(def.create,undefined,id);
+   } else {
+    assert.equal(customRoutes[skill.kind],id,"unclassified combat route: "+id);
+    if(skill.kind==="estimation")assert.equal(abilities.survivorEstimationLearned(saved),true,id);
+    if(skill.kind==="relocate")assert.equal(abilities.survivorRelocationLearned(saved),true,id);
+   }
+  }
+ }
+ assert.deepEqual([...covered].sort(),Object.keys(renewal).sort());
 });
 
 function cast(id, rank, {enemies, target = enemies[0], atk = 100, matk = 100, learned = false, delays = [], effects = null, ext = {}} = {}) {
@@ -601,6 +655,19 @@ test('Automatic support equips original ranks independently of attack slots and 
  assert.equal(game.slots[0],'bash');
 });
 
+test("native automatic supports keep learned ranks and weapon restrictions through restore",()=>{
+ const game={loadout:{weapon:{wtype:"창"},survivorSupportRanks:{spear_quicken:8,sanctuary:6,auto_counter:4}},
+  slots:[],weapons:[],addWeapon(id){this.weapons.push(registry[id].create())}};
+ abilities.survivorEquipLoadoutSupports(game);
+ assert.deepEqual(game.weapons.map(w=>[w.id,w.level,w.rank]),[
+  ["spear_quicken",8,1],["sanctuary",6,1],["auto_counter",4,1],
+ ]);
+ abilities.survivorEquipLoadoutSupports(game);
+ assert.equal(game.weapons.length,3);
+ assert.deepEqual(game.slots,[]);
+ assert.equal(abilities.survivorConfiguredSupportRanks({job:"crusader",roSkills:{spear_quicken:4}},"검",false).spear_quicken,undefined);
+});
+
 test('Explicit empty support selection does not re-enable legacy starts or restored weapons',()=>{
  const game={loadout:{survivorSupportRanks:{},starts:[{skill:'heal',level:5}]},weapons:[{id:'heal'},{id:'bash'}],slots:['bash','heal'],addWeapon(){assert.fail('disabled support must not be equipped');}};
  abilities.survivorEquipLoadoutSupports(game);
@@ -674,6 +741,20 @@ test('Quagmire automatic targeting avoids occupied areas, blocked paths and fiel
   assert.equal(typeof weapon.aim,'function');
   assert.equal(typeof weapon.fire,'function');
  }
+});
+
+test("manual relocation follows facing and respects walkability and active casting",()=>{
+ const player={x:10,y:20,facingX:0,facingY:1};
+ const game={state:"playing",time:0,player,weapons:[],loadout:{survivorRelocation:true},
+  walk:{resolveSwept:(_x,_y,destinationX,destinationY)=>[destinationX,Math.min(destinationY,100)]}};
+ assert.equal(abilities.survivorManualRelocation(game),true);
+ assert.equal(player.x,10);
+ assert.equal(player.y,100);
+ assert.equal(abilities.survivorManualRelocation(game),false);
+ player.facingY=-1;
+ game.weapons=[{casting:{}}];
+ assert.equal(abilities.survivorManualRelocation(game),false);
+ assert.equal(player.y,100);
 });
 
 test('Manual Estimation only works when learned and active, skips unverified or hidden targets',()=>{
@@ -869,7 +950,9 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
  test('Renewal original weapon catalog and size overrides use exact IDs',()=>{
  const items=read('./survivor-renewal-drop-items.json').items;
  const weapons=renewalWeaponCatalog(items);
- assert.equal(weapons.size,84);
+ assert.equal(weapons.size,85);
+ assert.equal(weapons.get(13158).SubType,"Gatling");
+ assert.equal(weapons.get(13160).SubType,"Grenade");
  for(const id of [1101,1201,1301,1501,1601,1701,13101]){
    assert.equal(weapons.get(id).EquipLevelMin,1);
    assert.equal(weapons.get(id).WeaponLevel,1);
@@ -3402,6 +3485,18 @@ test("Monk combos require preceding action and expire after shared recovery",()=
  assert.ok(!abilities.survivorMonkComboReady(game,"chain_combo"));assert.ok(abilities.survivorMonkComboReady(game,"combo_finish"));
  game.time=2;assert.ok(!abilities.survivorMonkComboReady(game,"combo_finish"));
  abilities.survivorMonkComboAdvance(game,"combo_finish");assert.equal(game.survivorMonkCombo,undefined);
+});
+
+test("native attack effects read learned level separately from run upgrade rank",()=>{
+ const weapon=registry.finger_offensive.create();
+ weapon.rank=3;
+ const game={loadout:{survivorAttackRanks:{finger_offensive:5}}};
+ abilities.survivorApplyNativeSkillRank(game,weapon);
+ assert.equal(weapon.rank,3);
+ assert.equal(weapon.level,5);
+ const bolt=registry.firebolt.create();
+ abilities.survivorApplyNativeSkillRank(game,bolt);
+ assert.equal(bolt.level,1);
 });
 
 test("Monk resumes only a live combo window for an equipped follow-up",()=>{
