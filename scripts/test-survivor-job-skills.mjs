@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -1033,4 +1033,17 @@ test('weapon contribution replacement leaves nonweapon ATK unchanged',()=>{
  assert.equal(renewalReplaceWeaponContribution(200,100,100),1);
  assert.equal(renewalReplaceWeaponContribution(0,0,0),null);
  assert.equal(renewalReplaceWeaponContribution(50,100,50),null);
+});
+
+test('blacksmith weapon buffs are support-only and expire without persisting weapon flags',()=>{
+ for(const [id,key] of [['weapon_perfection','renewalIgnoreSize'],['ro_bs_maximize','renewalMaximize']]){
+  assert.equal(abilities.survivorAutomaticSupport(id),true);
+  assert.equal(abilities.survivorAttackCard(id),false);
+  const timers=[];
+  const game={time:0,stats:{ext:{renewalLoadout:{mainWeapon:{itemId:1101}}}},loadout:{survivorSupportRanks:{[id]:5}},addBuff(){},recomputeStats(){},schedule(seconds,fn){timers.push([seconds,fn])}};
+  const weapon={id,rank:5,survivorBaseRank:5};
+  assert.equal(abilities.survivorRenewalSupport(game,weapon,renewal[id],{}),true);
+  const active={ext:{}};abilities.survivorRenewalStats(game,active);assert.equal(active.ext[key],true);
+  game.time=10;timers[0][1]();const expired={ext:{}};abilities.survivorRenewalStats(game,expired);assert.equal(expired.ext[key],undefined);
+ }
 });
