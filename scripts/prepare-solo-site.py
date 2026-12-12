@@ -91,7 +91,8 @@ function survivorApplyOriginalCard(stats,id){
     source = replace_once(source, 'for(const k of v.cards){const M=k?Zt[k]:void 0;if(M)for(const E of M.bonuses)o.push($=>E.apply($,1))}',
                           'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval} from "./survivor-renewal-stats.mjs";\n' + source
+    source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
@@ -112,7 +113,9 @@ function survivorRenewalLoadout(character){
   if(!type)complete=false;
   const mainWeapon=weapon?{itemId:Number(weapon.inst.itemId),quality:weapon.inst.quality??0,refine:weapon.inst.refine??0}:null;
   const dualWield=equipped.some(entry=>entry.slot==="shield"&&survivorWeaponRecords.has(Number(entry.inst.itemId)));
-  return {level:character.level,weaponType:type??"",bonuses,complete,mainWeapon,dualWield};
+  const shield=equipped.find(entry=>entry.slot==="shield");
+  const offhand=dualWield?survivorWeaponRecords.get(Number(shield.inst.itemId))?.SubType:null;
+  return {level:character.level,job:character.promotion??character.job,weaponType:type??"",bonuses,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand};
 }
 function survivorBasicAccuracy(game,enemy,damage,hit){
   if(damage<=0||!hit.src||hit.src!==game.basicAttack||hit.src!==game.weaponBasic||hit.final||hit.part||hit.survivorFireExtra)return null;
@@ -192,6 +195,9 @@ function survivorRefreshRenewalStats(stats){
   const context=stats.ext?.renewalLoadout;
   if(!context||!Number.isInteger(context.level)||context.level<1)return;
   stats.ext.renewalDerived={...renewalPlayerDerivedStats(context.level,stats,context.weaponType,context.bonuses),complete:context.complete};
+  const baseAspd=context.complete?renewalBaseAspd(survivorAspdTable,context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand}):null;
+  stats.ext.renewalDerived.baseAspd=baseAspd;
+  stats.ext.renewalDerived.baseAttackInterval=baseAspd===null?null:renewalAspdInterval(baseAspd);
 }
 """
     source = replace_once(source, 'applyStats:v=>o.forEach(x=>x(v)),mods:e',
