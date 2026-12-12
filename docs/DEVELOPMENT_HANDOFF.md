@@ -255,3 +255,5 @@
 - d5da6a9 / 72c7804 / 9f579e9：裝備與卡片固定百分比Script獨立收集遠距增傷/抗性、暴擊傷害、硬DEF/軟DEF倍率；生成單人版loadout保存damageRates，Renewal derived套用硬軟DEF倍率（Spike各-66%，MDEF不變），每次重算從原值開始。遠距/暴擊倍率僅收集未接傷害，native fallback DEF未改，完整原版負防禦與倍率順序仍待核對。新增實際裝備卡片組合測試。上一輪5034c14 CI 48936296481 success；本輪CI及瀏覽器未確認，未改其他分支或職業平衡。
 
 - 1595167 / 0ced6c5：核對native damageEnemy暴擊乘區與enemyArrow命中路徑，生成單人版已明確分類原武器普攻套用遠距增傷（ranged tag）及暴擊傷害（加到既有crit multiplier）；普通怪物fx_arrow且有ranged.arrow的非固定傷害套用遠距抗性。未覆蓋其他技能、特殊投射物及未映射普攻；遠距倍率階段仍屬native過渡，未核對完整原版cardfix分層，未新增本輪獨立測試。前版267f70b CI 48936638159查詢時in_progress，本輪CI及瀏覽器未確認。未改其他分支或職業平衡。
+
+- 0c50b8a / 6bab678 / 1bed0a7：新增原版裝備/卡片種族、體型、屬性增傷與抗性固定數值解析，依組內加總、組間相乘的過渡公式；單人版已映射武器普攻在Renewal防禦前套用目標種族/體型/防禦屬性增傷。抗性目前僅helper未接入hurtPlayer，攻擊屬性與防禦屬性尚未還原；RC2、玩家種族、複雜條件及完整原版cardfix分層未實裝。新增Hydra/Vadon/Orc Warrior/Whisper及合成體型測試。前版375a158 CI 48936770749查詢時in_progress，本輪CI及瀏覽器未確認；未改其他分支或職業平衡。
