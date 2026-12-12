@@ -363,3 +363,15 @@ test("equipment skill grants are rebuilt from equipped items and merged by maxim
  assert.match(skills,/survivorEquipmentGrantedRanks\(character,weaponType,shield,survivorAutomaticSupport\)/);
  assert.match(generator,/Object\.keys\(g\.loadout\?\.survivorAttackRanks\?\?\{\}\)/);
 });
+
+import {renewalConditionalEquipmentBonuses} from "./survivor-renewal-stats.mjs";
+test("original STR threshold equipment effects are recalculated without accumulation",()=>{
+ const item=id=>Object.values(items.items).find(row=>row.Id===id);
+ for(const str of [94,95,110,94,95]){
+  assert.deepEqual(renewalConditionalEquipmentBonuses(item(1189),{str}),str>=95?{baseAtk:20}:{});
+  assert.deepEqual(renewalConditionalEquipmentBonuses(item(1371),{str}),str>=95?{baseAtk:340}:{});
+  assert.deepEqual(renewalConditionalEquipmentBonuses(item(1387),{str}),str>=95?{hit:10}:{});
+ }
+ assert.deepEqual(renewalConditionalEquipmentBonuses(item(1371),{}),{});
+ assert.deepEqual(renewalConditionalEquipmentBonuses({Type:"Weapon",Script:"if (readparam(bStr)>=95) { bonus bBaseAtk,20; } else { bonus bBaseAtk,40; }"},{str:100}),{});
+});
