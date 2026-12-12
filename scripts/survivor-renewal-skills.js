@@ -125,7 +125,7 @@ function survivorAttackCard(id) {
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "musicLesson", "danceLesson", "starDevil", "starFriend", "starKnowledge", "starHate", "starAnger", "starBless", "starFeel", "peacefulBreak", "spiritRecovery", "tunnelDrive", "kihop", "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "tripleAttack", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "musicLesson", "danceLesson", "starDevil", "starFriend", "starKnowledge", "starHate", "starAnger", "starBless", "starFeel", "peacefulBreak", "spiritRecovery", "tunnelDrive", "potionResearch", "kihop", "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "tripleAttack", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
 function survivorTunnelMovement(game){
@@ -190,6 +190,8 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_nj_tatamigaeshi") return "攻擊周圍十字格，造成 " + (200 + 20 * rank) + "％武器傷害並擊退4格，3秒內擋下已辨識的遠距物理普通攻擊。";
   if (id === "ro_tf_detoxify") return "自身中毒時自動解除中毒，不消耗SP。";
   if (id === "back_stab") return "移動到敵人另一側並攻擊，造成 " + (300 + 40 * rank) + "％武器傷害，基礎暈眩率 " + (5 + 2 * rank) + "％，持續4.5秒。";
+  if (id === "ro_am_learningpotion") return "藥水投擲回復倍率增加"+5*rank+"個百分點；強酸攻擊增加100個百分點傷害倍率。";
+  if (id === "potion_pitcher") return "自動對自己投擲藥水，回復HP；受VIT、知識藥水及鍊金術師靈魂影響，不消耗SP或道具。";
   if (id === "acid_terror") return "造成 "+(200*rank)+"％無屬性物理傷害，習得知識藥水額外增加100個百分點，出血機率"+3*rank+"％，持續108秒。";
   if (id === "intimidate") return "對目標周圍造成 "+(100+30*rank)+"％武器屬性範圍傷害，不需隱匿、不傳送。";
   if (id === "raid") return "解除隱匿並攻擊周圍5×5格，造成 " + (50 + 150 * rank) + "％武器傷害，附帶暈眩與黑暗。10秒內目標承傷增加30％，Boss 增加15％。";
@@ -502,6 +504,7 @@ function survivorDoubleAttackProfile(rank,weaponType,roll){
 }
 function survivorRenewalPassive(stats, rank, skill) {
   const kind = skill.kind;
+  if(kind==="potionResearch")stats.ext.renewalPotionResearch=Math.min(10,Math.max(0,Math.floor(rank)||0));
   if(kind==="tunnelDrive")stats.ext.renewalTunnelDrive=Math.min(5,Math.max(0,Math.floor(rank)||0));
   if(kind==="freeCast")stats.ext.renewalFreeCast=Math.max(0,Math.min(10,Math.floor(rank)||0));
   if(kind==="doubleAttack")stats.ext.renewalDoubleAttack=Math.max(0,Math.min(10,rank));
@@ -571,6 +574,13 @@ function survivorEsDefense(game,enemy,stats){
   if(survivorEsEffectActive(game,enemy,"ro_sl_ske")){stats.hardDef=Math.trunc(stats.hardDef/2);stats.softDef=Math.trunc(stats.softDef/2);}
   if(survivorEsEffectActive(game,enemy,"ro_sl_ska")){stats.softDef+=80;stats.softMdef=90;}
   return stats;
+}
+function survivorPotionPitcherHeal(game,rank,random=Math.random){
+  const lv=Math.min(5,Math.max(1,Math.floor(rank)||1));
+  const research=Math.min(10,Math.max(0,game.stats.ext?.renewalPotionResearch??game.skillLevel?.("ro_am_learningpotion")??0));
+  const base=[45,105,175,325,325][lv-1]+Math.floor(random()*(lv*20+1));
+  const spirit=survivorSpiritActive(game,"ro_sl_alchemist")?1+(game.charExp?.level??1)/100:1;
+  return Math.floor(base*(1+.1*lv+.05*research)*spirit*(1+.02*(game.stats.vit??0))*(1+.1*(game.skillLevel?.("hp_recovery")??0)));
 }
 function survivorRenewalSupport(game, weapon, skill, aim) {
   const rank = survivorBaseSkillRank(game, weapon);
@@ -802,6 +812,10 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     case "hammerFall": return survivorHammerFallCast(game,weapon,skill,target,rank);
     case "iceWall": return survivorIceWallCast(game,weapon,skill,target,rank);
     case "estimation": return survivorEstimationCast(game,weapon,skill,target);
+    case "potionPitcher": {
+      if(game.hp>=game.stats.maxHp)return false;
+      game.healPlayer(survivorPotionPitcherHeal(game,rank));return true;
+    }
     case "heal": {
       const power = Math.floor(((game.charExp?.level ?? 1) + game.stats.int) / 5) * 3 * rank + game.stats.matk;
       if (target?.def.undead) game.damageEnemy(target, power / 2, {src: weapon.id, element: "holy"});
@@ -3433,7 +3447,7 @@ function survivorRenewalWeapon(id, skill, create) {
     const target = survivorRenewalTargets(game, weapon, skill);
     if (target) return {kind: "enemy", e: target, all: [target]};
     if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton", "shadowLeap", "cracker", "hunterTrap", "lexAeterna", "enemyElement", "dispell", "spellbreaker", "stoneCurse", "esSupport", "lexDivina"].includes(skill.kind)) return null;
-    if (skill.kind === "heal" && game.hp >= game.stats.maxHp) return null;
+    if (["heal","potionPitcher"].includes(skill.kind) && game.hp >= game.stats.maxHp) return null;
     if (game.survivorRenewalBuffs?.get(id)?.until > game.time) return null;
     if (skill.kind === "hide" && game.hiddenUntil > game.time) return null;
     return {kind: "self", r: 0};
@@ -3542,7 +3556,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["bladeStop","steelBody","lexDivina","signumCrucis","suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["potionPitcher","bladeStop","steelBody","lexDivina","signumCrucis","suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

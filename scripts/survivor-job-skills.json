@@ -1448,14 +1448,14 @@
       "key": "AM_LEARNINGPOTION",
       "name": "知識藥水",
       "rank": 10,
-      "kind": "review"
+      "kind": "potionResearch"
     },
     "potion_pitcher": {
       "key": "AM_POTIONPITCHER",
       "name": "藥水投擲",
       "rank": 5,
-      "kind": "native",
-      "target": "Support",
+      "kind": "potionPitcher",
+      "target": "Self",
       "range": 9,
       "delay": 500
     },
