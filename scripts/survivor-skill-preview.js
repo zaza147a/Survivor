@@ -250,7 +250,7 @@ async function survivorStartPreview(form, skills, reopen) {
     if (skills.some(id => survivorRenewal[id]?.coins)) game.survivorCoins = 10;
     // Preserve basic attacks when a selected passive needs that damage route.
     const basicWeapon = game.weapons.find(weapon => weapon.id === game.basicAttack);
-    if (basicWeapon && !skills.some(id => ["mild_wind","hindsight","chain_action","ro_mo_ironhand","ro_sa_advancedbook","ro_pr_lexaeterna","ro_pr_aspersio","ro_sa_flamelauncher","ro_sa_frostweapon","ro_sa_lightningloader","ro_sa_seismicweapon"].includes(id))) basicWeapon.timer = 1e8;
+    if (basicWeapon && !skills.some(id => ["mild_wind","tornado_kick","heel_drop","roundhouse","counter_kick","hindsight","chain_action","ro_mo_ironhand","ro_sa_advancedbook","ro_pr_lexaeterna","ro_pr_aspersio","ro_sa_flamelauncher","ro_sa_frostweapon","ro_sa_lightningloader","ro_sa_seismicweapon"].includes(id))) basicWeapon.timer = 1e8;
     coffeePlaceTargets(game);
     game.gainExp = () => {};
     await game.world3d.whenReady();
