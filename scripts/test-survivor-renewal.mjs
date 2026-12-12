@@ -157,3 +157,16 @@ test("native monster mapping resolves only explicit original records",()=>{
  assert.equal(renewalHitChance(300,100),1);
  assert.equal(renewalHitChance(undefined,100),null);
 });
+
+import {renewalEquipmentAspdBonuses} from "./survivor-renewal-stats.mjs";
+test("equipment ASPD rejects unsupported control flow and evaluates explicit stat conditions",()=>{
+ const gear=Script=>({Type:"Weapon",Script});
+ const axe=gear("bonus2 bSkillAtk,\"WS_CARTTERMINATION\",15;\nif (readparam(bStr)>=95) {\n bonus bHit,10;\n bonus bAspdRate,3;\n}");
+ assert.deepEqual(renewalEquipmentAspdBonuses([axe],{str:94}),{aspdFlat:0,aspdRate:0});
+ assert.deepEqual(renewalEquipmentAspdBonuses([axe],{str:95}),{aspdFlat:0,aspdRate:3});
+ assert.deepEqual(renewalEquipmentAspdBonuses([axe]),{aspdFlat:0,aspdRate:0});
+ for(const Script of ["if (readparam(bStr)>=95)\nbonus bAspdRate,3;","if (readparam(bStr)>=95) { bonus bAspdRate,3; } else { bonus bAspdRate,5; }","bonus bAspdRate,10;\nunknown();"]){
+  assert.deepEqual(renewalEquipmentAspdBonuses([gear(Script)],{str:100}),{aspdFlat:0,aspdRate:0});
+ }
+ assert.deepEqual(renewalEquipmentAspdBonuses([gear("bonus bAspdRate,-10;\nbonus bDef,getrefine()/2;")]),{aspdFlat:0,aspdRate:-10});
+});
