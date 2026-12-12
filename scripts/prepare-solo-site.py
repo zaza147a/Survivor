@@ -673,7 +673,7 @@ function survivorTradePrice(characterId,price,direction){
 
 
     # Render the canonical Renewal skill list in the existing character panel.
-    source = 'import {learnJobSkill,saveCurrentJob,inheritedSkills,switchJob,canSwitchJob,firstJobs,secondParents,plagiarismRank,selectPlagiarism} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
+    source = 'import {learnJobSkill,saveCurrentJob,inheritedSkills,switchJob,canSwitchJob,firstJobs,secondParents,plagiarismRank,selectPlagiarism,oreRefineRate} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
     source = replace_once(source, 'Uh=()=>{const I=Se("cp-trees"),P=', 'Uh=()=>{if(survivorSolo&&survivorSkillTree.jobs[t.job]){survivorRenderSkillTree(t,next=>{const changed=t.job!==next.job;Object.assign(t,next);n();if(changed){coffeeUseJob(t.job);ve("charpanel");e.onBack();return}Ja()});return}const I=Se("cp-trees"),P=')
     source += """
 function survivorRenderSkillTree(character,save){
@@ -777,7 +777,7 @@ function survivorAutoSellLoot(character,result){
     source = source[:smith_start] + smith + source[smith_end:]
     source += """
 function survivorRefineRate(character,base){
-  return Math.min(100,base*(character?.job==="blacksmith"&&inheritedSkills(character).ore_discovery>0?1.1:1));
+  return oreRefineRate(character,base);
 }
 """
 
