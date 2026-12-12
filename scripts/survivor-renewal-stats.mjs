@@ -233,6 +233,12 @@ export function renewalEquippedWeaponRoll(item,instance,stats,size,{critical=fal
   const primaryStat=rangedTypes.has(item.SubType)?stats?.dex:stats?.str;
   return renewalWeaponAttackComponent({itemAtk:gear.itemAtk,statusWeaponAtk:gear.itemAtk+gear.refineAtk,weaponLevel:gear.weaponLevel,primaryStat,sizeRate,overrefine:gear.overrefine,critical,maximize,ignoreSize},random);
 }
+// Transitional ratio: replace only the original equipped weapon contribution
+// in the legacy attack total, leaving the remaining attack parts intact.
+export function renewalReplaceWeaponContribution(total,oldWeapon,newWeapon){
+  if(![total,oldWeapon,newWeapon].every(Number.isFinite)||total<=0||oldWeapon<0||newWeapon<0||oldWeapon>total)return null;
+  return Math.max(0,(total-oldWeapon+newWeapon)/total);
+}
 export function renewalArmorRefineDefense(pieces){
   let total=0;
   for(const piece of pieces){const row=renewalRefineBonus("Armor",piece.level,piece.refine);if(!row)return null;total+=row.bonusHundredths;}
