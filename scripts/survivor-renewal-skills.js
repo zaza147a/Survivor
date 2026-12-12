@@ -3563,6 +3563,8 @@ function survivorLearnedRanks(character,weaponType,shield,accept){
   const ranks={};
   if(!survivorSkillTree.jobs[character.job])return ranks;
   const learned=inheritedSkills(character);
+  const copied=character.plagiarismSkill,rank=plagiarismRank(character,copied,survivorRenewal);
+  if(rank)learned[copied]=rank;
   for(const [id,points] of Object.entries(learned)){
     if(!Number.isInteger(points)||points<=0||!survivorRenewalAllowed(id)||!accept(id)||!we[id])continue;
     if(we[id].weapons&&!we[id].weapons.includes(weaponType??""))continue;
