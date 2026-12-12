@@ -291,3 +291,6 @@
 - 29f0a82：發現Pages workflow先前僅執行solo-controls及renewal資料測試，未執行test-survivor-job-skills.mjs，因此過往CI success不能證明職業技能測試通過。已將完整職業技能測試加入部署必要條件，下一步先修正實際CI失敗再補原生Weapon.step整合與瀏覽器特效驗收。17a2a9a CI 48940262840查詢時in_progress；新版CI待確認。僅技能優先，不改其他系統。
 
 - CI確認：29f0a82 run 48940367166 build與deploy均success，完整職業技能測試已納入部署。316480b run 48940396670 build success、deploy查詢時in_progress。仍無瀏覽器逐招特效驗收，不將headless測試視為畫面通過。
+
+- e4b8fb5 / ab93d6e / 5dc54d9：施毒依固定rAthena envenom.cpp、battle.cpp、status.cpp新增100%攻擊+15×Lv固定基礎加成、14～50%基礎中毒機率、18秒獨立1秒tick（2+floor(maxHP/200)，HP低於原版門檻停止），不疊加、不對boss施加，fx_poisonhit候選；原版雙重屬性及異常抗性、視覺待驗證。5dc54d9 CI 48940688249 success。
+- 3cac158 / 488452a / f8ab460：投擲石頭依固定rAthena TF_THROWSTONE、battle.cpp與stonefling.cpp新增50固定基礎傷害、7格、100ms後延遲、3%暈眩4.5秒，失敗後另3%黑暗20秒；tex_stone飛行速度540為暫定，原版石頭消耗暫不使用，final標記仍可能受引擎屬性/其他乘區影響，異常抗性與實際播放未驗證。新增傷害及飛行時間測試，CI待確認。仍只開發技能，不改裝備、卡片或MVP。
