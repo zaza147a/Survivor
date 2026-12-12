@@ -552,20 +552,6 @@
             "TK_POWER": 5
           },
           "id": "mild_wind"
-        },
-        {
-          "key": "TK_HIGHJUMP",
-          "max": 5,
-          "requires": {},
-          "id": "ro_tk_highjump"
-        },
-        {
-          "key": "TK_MISSION",
-          "max": 1,
-          "requires": {
-            "TK_POWER": 5
-          },
-          "id": "ro_tk_mission"
         }
       ]
     },
