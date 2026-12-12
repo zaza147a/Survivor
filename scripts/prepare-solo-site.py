@@ -550,7 +550,21 @@ function survivorRefreshRenewalStats(stats){
 }
 """ + source[end:]
     source += "\nexport function survivorNativeBoltFx(kind,x,y){return Hu(x,y,kind===\'fire\'?kT():[Xa(\'tex_icearrow\')],450,.55)}\nexport function survivorNativeFrostFx(game,x,y){return new L7(game,game.player.x,game.player.y,x,y,550)}\n"
+    removed_skills = json.dumps(json.loads((ROOT / "scripts" / "survivor-job-skills.json").read_text(encoding="utf-8"))["removed"])
+    source += """
+export const survivorRemovedSkills = new Set(""" + removed_skills + """);
+for (const [id, node] of Object.entries(Js)) {
+  const skill = node.learn ?? node.start?.skill ?? node.path?.split(".")[0];
+  if (survivorRemovedSkills.has(skill)) delete Js[id];
+}
+"""
     shared.write_text(source, encoding="utf-8")
+    talents_bundle = client / "build" / "talents-C3qgea03.js"
+    talents_source = talents_bundle.read_text(encoding="utf-8")
+    talents_source = replace_once(talents_source, "n.filter(o=>v[o]).map(o=>",
+                                  "n.filter(o=>v[o]&&!survivorRemovedSkills.has(o)).map(o=>")
+    talents_bundle.write_text('import {survivorRemovedSkills} from "./soul_linker-JI7_ZzFw.js";\n'
+                              + talents_source, encoding="utf-8")
 
     entry = client / "index.html"
     html = entry.read_text(encoding="utf-8")

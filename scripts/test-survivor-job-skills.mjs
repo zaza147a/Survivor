@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -37,7 +37,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 389);
+  assert.equal(Object.keys(renewal).length, 384);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -1922,4 +1922,58 @@ test("Bulls Eye racial bonus excludes immune targets and spends one coin per cas
   assert.deepEqual(hit, [120]);
   assert.equal(game.survivorCoins, 0);
   assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: target}), false);
+});
+
+test("Equipment removal skills stay out of job pools and no surviving prerequisite points to them", () => {
+  const expected = {
+    ro_gs_disarm: "GS_DISARM", divest_weapon: "RG_STRIPWEAPON", ro_rg_striparmor: "RG_STRIPARMOR",
+    ro_rg_striphelm: "RG_STRIPHELM", ro_rg_stripshield: "RG_STRIPSHIELD",
+  };
+  const tree = read("./survivor-ro-skill-tree.json");
+  for (const [id, key] of Object.entries(expected)) {
+    assert.equal(abilities.survivorRenewalAllowed(id), false);
+    assert.equal(abilities.survivorAttackCard(id), false);
+    assert.equal(abilities.survivorCatalogJobPool("gunslinger").includes(id), false);
+    assert.equal(abilities.survivorCatalogJobPool("rogue").includes(id), false);
+    assert.ok(Object.values(tree.jobs).every(job =>
+      job.skills.every(row => row.id !== id && !Object.hasOwn(row.requires, key))));
+  }
+});
+
+test("Desperado rolls each 100 ms and uses the original cell chance table", () => {
+  assert.deepEqual([0, 1, 2, 3, 4].map(x => abilities.survivorDesperadoChance(x, 0)), [.36, .36, .24, .12, 0]);
+  assert.equal(abilities.survivorDesperadoChance(3, 3), .04);
+  const target = {x: 0, y: 0, def: {}}, hits = [], queue = [];
+  const game = {time: 0, player: {x: 0, y: 0}, stats: {atkRanged: 100}, enemiesInRadius: () => [target, target],
+    schedule: (delay, action) => queue.push({delay, action}), damageEnemy: (_enemy, amount) => hits.push(amount)};
+  const weapon = {id: "desperado", rank: 10, element: "neutral", mod: () => ({dmg: 0})};
+  assert.equal(abilities.survivorDesperado(game, weapon, renewal.desperado, 10, () => .35), true);
+  assert.equal(hits.length, 1);
+  assert.equal(queue.length, 9);
+  assert.equal(queue[8].delay, .9);
+  queue.forEach(({action}) => action());
+  assert.deepEqual(hits, Array(10).fill(550));
+});
+
+test("Ground Drift snapshots element and triggers once when enemies enter its area", () => {
+  const target = {x: 32, y: 0, def: {}}, outside = {x: 81, y: 0, def: {}};
+  const hits = [], queue = [], monsters = [outside];
+  const game = {time: 0, player: {x: 0, y: 0}, stats: {atkRanged: 100, ext: {renewalLoadout: {attackElement: "Fire"}}},
+    enemiesInRadius: () => monsters, schedule: (delay, action) => queue.push({delay, action}),
+    damageEnemy: (enemy, amount, hit) => hits.push({enemy, amount, hit})};
+  const weapon = {id: "ground_drift", rank: 10, mod: () => ({dmg: 0})};
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal.ground_drift, {e: target}), true);
+  assert.equal(queue[0].delay, 1);
+  game.time = 1;
+  queue.shift().action();
+  assert.equal(hits.length, 0);
+  game.stats.ext.renewalLoadout.attackElement = "Water";
+  monsters.push(target, target);
+  game.time = 2;
+  queue.shift().action();
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].amount, 400);
+  assert.equal(hits[0].hit.element, "fire");
+  assert.equal(hits[0].hit.knock, 96);
+  assert.equal(queue.length, 0);
 });

@@ -24,7 +24,7 @@ function survivorCatalogJobPool(job, gender) {
   const native = VE(job, []).map(row => row.id);
   const talents = Object.values(It).filter(node => family.includes(node.job))
     .flatMap(node => [node.learn, node.start?.skill]);
-  return [...new Set([...source, ...native, ...talents])].filter(id => we[id]);
+  return [...new Set([...source, ...native, ...talents])].filter(id => we[id] && !survivorSkillCatalog.removed.includes(id));
 }
 
 function survivorEligibleSkills(game) {

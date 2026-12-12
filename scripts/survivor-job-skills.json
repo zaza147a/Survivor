@@ -139,7 +139,6 @@
       "snake_eye",
       "chain_action",
       "tracking",
-      "ro_gs_disarm",
       "ro_gs_piercingshot",
       "rapid_shower",
       "desperado",
@@ -354,10 +353,6 @@
       "back_stab",
       "ro_rg_tunneldrive",
       "raid",
-      "divest_weapon",
-      "ro_rg_stripshield",
-      "ro_rg_striparmor",
-      "ro_rg_striphelm",
       "intimidate",
       "graffiti",
       "ro_rg_flaggraffiti",
@@ -641,10 +636,6 @@
     "ro_gs_cracker": {
       "name": "轟然巨響",
       "rank": 1
-    },
-    "ro_gs_disarm": {
-      "name": "拋戈卸甲",
-      "rank": 5
     },
     "ro_gs_piercingshot": {
       "name": "霹靂彈",
@@ -1068,18 +1059,6 @@
     },
     "ro_rg_tunneldrive": {
       "name": "潛遁",
-      "rank": 5
-    },
-    "ro_rg_stripshield": {
-      "name": "卸除盾牌",
-      "rank": 5
-    },
-    "ro_rg_striparmor": {
-      "name": "卸除鎧甲",
-      "rank": 5
-    },
-    "ro_rg_striphelm": {
-      "name": "卸除頭盔",
       "rank": 5
     },
     "ro_rg_flaggraffiti": {
@@ -2639,15 +2618,25 @@
       "key": "GS_DESPERADO",
       "name": "亡命之徒",
       "rank": 10,
-      "kind": "review",
-      "target": "Self"
-    },
-    "ro_gs_disarm": {
-      "key": "GS_DISARM",
-      "name": "拋戈卸甲",
-      "rank": 5,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Self",
+      "element": "Weapon",
+      "ratio": [
+        100,
+        150,
+        200,
+        250,
+        300,
+        350,
+        400,
+        450,
+        500,
+        550
+      ],
+      "area": 3,
+      "duration": 1000,
+      "interval": 100,
+      "cd": 1000
     },
     "ro_gs_dust": {
       "key": "GS_DUST",
@@ -2739,8 +2728,39 @@
       "key": "GS_GROUNDDRIFT",
       "name": "四面埋伏",
       "rank": 10,
-      "kind": "review",
-      "target": "Ground"
+      "kind": "attack",
+      "target": "Ground",
+      "element": "Weapon",
+      "ratio": [
+        220,
+        240,
+        260,
+        280,
+        300,
+        320,
+        340,
+        360,
+        380,
+        400
+      ],
+      "range": 9,
+      "area": 1,
+      "cast": 800,
+      "fixed": 200,
+      "cd": 1000,
+      "interval": 1000,
+      "duration": [
+        3000,
+        6000,
+        9000,
+        12000,
+        15000,
+        18000,
+        21000,
+        24000,
+        27000,
+        30000
+      ]
     },
     "ro_gs_increasing": {
       "key": "GS_INCREASING",
@@ -4744,34 +4764,6 @@
       "kind": "review",
       "target": "Attack"
     },
-    "ro_rg_striparmor": {
-      "key": "RG_STRIPARMOR",
-      "name": "卸除鎧甲",
-      "rank": 5,
-      "kind": "review",
-      "target": "Attack"
-    },
-    "ro_rg_striphelm": {
-      "key": "RG_STRIPHELM",
-      "name": "卸除頭盔",
-      "rank": 5,
-      "kind": "review",
-      "target": "Attack"
-    },
-    "ro_rg_stripshield": {
-      "key": "RG_STRIPSHIELD",
-      "name": "卸除盾牌",
-      "rank": 5,
-      "kind": "review",
-      "target": "Attack"
-    },
-    "divest_weapon": {
-      "key": "RG_STRIPWEAPON",
-      "name": "卸除武器",
-      "rank": 5,
-      "kind": "review",
-      "target": "Attack"
-    },
     "ro_rg_tunneldrive": {
       "key": "RG_TUNNELDRIVE",
       "name": "潛遁",
@@ -6243,5 +6235,12 @@
       ],
       "requiresWater": true
     }
-  }
+  },
+  "removed": [
+    "ro_gs_disarm",
+    "divest_weapon",
+    "ro_rg_striparmor",
+    "ro_rg_striphelm",
+    "ro_rg_stripshield"
+  ]
 }

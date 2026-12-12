@@ -916,14 +916,6 @@
           "id": "tracking"
         },
         {
-          "key": "GS_DISARM",
-          "max": 5,
-          "requires": {
-            "GS_TRACKING": 7
-          },
-          "id": "ro_gs_disarm"
-        },
-        {
           "key": "GS_PIERCINGSHOT",
           "max": 5,
           "requires": {
@@ -2506,38 +2498,6 @@
           "id": "raid"
         },
         {
-          "key": "RG_STRIPWEAPON",
-          "max": 5,
-          "requires": {
-            "RG_STRIPARMOR": 5
-          },
-          "id": "divest_weapon"
-        },
-        {
-          "key": "RG_STRIPSHIELD",
-          "max": 5,
-          "requires": {
-            "RG_STRIPHELM": 5
-          },
-          "id": "ro_rg_stripshield"
-        },
-        {
-          "key": "RG_STRIPARMOR",
-          "max": 5,
-          "requires": {
-            "RG_STRIPSHIELD": 5
-          },
-          "id": "ro_rg_striparmor"
-        },
-        {
-          "key": "RG_STRIPHELM",
-          "max": 5,
-          "requires": {
-            "RG_STEALCOIN": 2
-          },
-          "id": "ro_rg_striphelm"
-        },
-        {
           "key": "RG_INTIMIDATE",
           "max": 5,
           "requires": {
@@ -2574,7 +2534,7 @@
           "key": "RG_GANGSTER",
           "max": 1,
           "requires": {
-            "RG_STRIPSHIELD": 3
+            "RG_STEALCOIN": 2
           },
           "id": "ro_rg_gangster"
         },

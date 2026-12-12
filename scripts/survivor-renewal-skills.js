@@ -20,6 +20,8 @@ const survivorRenewalClients = {
   "arrow_shower": {weapons: ["활"]},
   "arrow_repel": {weapons: ["활"]},
   "rapid_shower": {weapons: ["권총"]},
+  desperado: {weapons: ["권총"]},
+  ground_drift: {weapons: ["그레네이드건"]},
   ro_gs_gatlingfever: {weapons: ["개틀링건"]},
   ro_gs_piercingshot: {weapons: ["권총", "라이플"]},
   "spread_attack": {weapons: ["샷건"]},
@@ -153,6 +155,8 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "madness_canceller") return "消耗1枚硬幣，10秒內無法移動，物理ATK增加100並提高攻速。與終極閃躲互斥。";
   if (id === "ro_gs_magicalbullet") return "消耗1枚硬幣，10秒內槍械物理攻擊加入扣除目標MDEF後的魔法攻擊成分。";
   if (id === "ro_gs_gatlingfever") return "格林槍限定，10秒內提高攻速、物理ATK增加 " + (20 + 10 * rank) + "、迴避降低 " + 5 * rank + "，移動速度減半。";
+  if (id === "desperado") return "手槍攻擊周圍7×7格，1秒內每0.1秒依敵人距離判定一次命中。近距離命中機率較高。";
+  if (id === "ground_drift") return "榴彈槍設置感應榴彈，觸發後攻擊周圍3×3格，依榴彈屬性附加不同效果。";
   if (id === "ro_gs_fling") return "消耗最多5枚硬幣，造成等同 Job 等級的傷害。每枚讓目標的軟硬防禦降低5％，持續30秒。";
   if (id === "dagger_throwing") return "被動增加投擲飛鏢傷害 " + 3 * rank + " 點。";
   if (id === "ninja_soul") return "消耗5％最大HP，短時間增加 " + rank + " 點STR與INT。";
@@ -620,6 +624,7 @@ function survivorSpearTargets(game, target) {
 // Candidate skill-specific STR assets already present in the Survivor manifest.
 // Generic element impacts remain only as fallback for unmapped attacks.
 const survivorRenewalImpactFx = Object.freeze({
+  desperado: "fx_desperado", ground_drift: "fx_grounddrift",
   holy_cross: "str_cross", crazy_uproar: "str_loud", ro_nj_zenynage: "str_maemor",
   flaming_petals: "str_firehit1", ro_nj_hyousensou: "str_waterhit", lightning_strike: "str_windhit1",
   ro_nj_hyousyouraku: "str_waterhit", ro_nj_raigekisai: "str_thunderstorm", ro_nj_kamaitachi: "str_windhit3",
@@ -1527,6 +1532,73 @@ function survivorFling(game, weapon, skill, enemy) {
   return true;
 }
 
+function survivorDesperadoChance(dx, dy) {
+  const x = Math.abs(dx), y = Math.abs(dy);
+  if (Math.max(x, y) > 3) return 0;
+  return Math.max(1, Math.min(x, y) < 2 ? 36 - 12 * Math.max(0, x - 1, y - 1) : 28 - 4 * x - 4 * y) / 100;
+}
+
+function survivorDesperado(game, weapon, skill, rank, random = Math.random) {
+  const {x, y} = game.player;
+  const interval = skill.interval / 1000, pulses = skill.duration / skill.interval;
+  const mod = weapon.mod(game);
+  const attack = Math.max(1, game.stats.atkRanged ?? game.stats.atk);
+  const rate = survivorRenewalValue(skill.ratio, rank) / 100;
+  const hit = {...mod.hit, src: weapon.id, part: "技能", element: weapon.element,
+    survivorAttackKind: "weapon", fromX: x, fromY: y};
+  const pulse = () => {
+    if (game.player.dead) return;
+    for (const enemy of new Set(game.enemiesInRadius(x, y, Math.SQRT2 * 112))) {
+      if (enemy.dead || enemy.removed || enemy.hiddenUntil > game.time) continue;
+      const chance = survivorDesperadoChance(Math.floor((enemy.x - x + 16) / 32), Math.floor((enemy.y - y + 16) / 32));
+      if (chance <= 0 || random() >= chance) continue;
+      const bonus = survivorGunslingerAttackBonus(game, enemy);
+      game.damageEnemy(enemy, Math.round((attack + bonus) * rate * (1 + mod.dmg)), hit);
+    }
+  };
+  coffeePlayImpact(game, game.player, survivorRenewalImpactFx[weapon.id]);
+  pulse();
+  for (let index = 1; index < pulses; index++) game.schedule(index * interval, pulse);
+  return true;
+}
+
+function survivorGroundDrift(game, weapon, skill, target, rank) {
+  const {x, y} = target;
+  if (game.walk && (!game.walk.walkable(x, y) || !game.walk.lineClear(game.player.x, game.player.y, x, y))) return false;
+  const armedElement = String(game.stats.ext?.renewalLoadout?.attackElement ?? weapon.element ?? "").toLowerCase();
+  const element = ["wind", "dark", "poison", "water", "fire"].includes(armedElement) ? armedElement : "wind";
+  const half = (skill.area + .5) * 32;
+  const end = game.time + survivorRenewalValue(skill.duration, rank) / 1000;
+  const interval = skill.interval / 1000;
+  const mod = weapon.mod(game), attack = Math.max(1, game.stats.atkRanged ?? game.stats.atk);
+  const rate = survivorRenewalValue(skill.ratio, rank) / 100;
+  const status = {
+    wind: {stunChance: .5, stun: 5}, dark: {blindChance: .5, blind: 20},
+    water: {freezeChance: .5, freeze: 30}, fire: {knock: 96},
+  }[element];
+  const hit = {...mod.hit, ...status, src: weapon.id, part: "技能", element,
+    survivorAttackKind: "weapon", fromX: x, fromY: y};
+  coffeePlayImpact(game, {x, y}, survivorRenewalImpactFx[weapon.id]);
+  const pulse = () => {
+    if (game.player.dead || game.time > end) return;
+    const targets = [...new Set(game.enemiesInRadius(x, y, Math.SQRT2 * half))].filter(enemy =>
+      !enemy.dead && !enemy.removed && !(enemy.hiddenUntil > game.time) &&
+      Math.abs(enemy.x - x) <= half && Math.abs(enemy.y - y) <= half);
+    if (!targets.length) {
+      if (game.time + interval <= end) game.schedule(interval, pulse);
+      return;
+    }
+    for (const enemy of targets) {
+      const bonus = survivorGunslingerAttackBonus(game, enemy);
+      game.damageEnemy(enemy, Math.round((attack + bonus) * rate * (1 + mod.dmg)), hit);
+      if (element === "poison") survivorEnvenomPoison(game, enemy, rank, Math.random, {chance: .5, duration: 20, source: weapon.id});
+    }
+    coffeePlayImpact(game, {x,y}, survivorRenewalImpactFx[weapon.id]);
+  };
+  game.schedule(interval, pulse);
+  return true;
+}
+
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -1538,6 +1610,8 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   if (weapon.id === "ro_nj_tatamigaeshi") return survivorTatamiAttack(game, weapon, skill, rank);
   if (weapon.id === "ro_nj_zenynage") return survivorThrowZeny(game, weapon, skill, target, rank);
   if (weapon.id === "ro_nj_kasumikiri") return survivorVanishingSlash(game, weapon, skill, target, rank);
+  if (weapon.id === "desperado") return survivorDesperado(game, weapon, skill, rank);
+  if (weapon.id === "ground_drift") return survivorGroundDrift(game, weapon, skill, target, rank);
   if (weapon.id === "ro_gs_bullseye") return survivorBullseye(game, weapon, skill, target);
   if (weapon.id === "ro_gs_fling") return survivorFling(game, weapon, skill, target);
   if (weapon.id === "ro_nj_issen") return survivorFinalStrike(game, weapon, target, rank);
@@ -1774,6 +1848,12 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if (id === "desperado") {
+      const {x,y} = game.player;
+      return game.enemiesInRadius(x, y, Math.SQRT2 * 112).some(enemy =>
+        !enemy.dead && !enemy.removed && !(enemy.hiddenUntil > game.time) &&
+        Math.abs(enemy.x - x) < 112 && Math.abs(enemy.y - y) < 112) ? {kind: "self", r: 0} : null;
+    }
     if (skill.coins && (game.survivorCoins ?? 0) < skill.coins) return null;
     const competing = id === "madness_canceller" ? "ro_gs_adjustment" : id === "ro_gs_adjustment" ? "madness_canceller" : null;
     if (competing && game.survivorRenewalBuffs?.get(competing)?.until > game.time) return null;

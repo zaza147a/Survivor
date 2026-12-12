@@ -1012,17 +1012,11 @@
     "desperado": {
       "key": "GS_DESPERADO",
       "name": "亡命之徒",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
-      "runtimeVerified": false
-    },
-    "ro_gs_disarm": {
-      "key": "GS_DISARM",
-      "name": "拋戈卸甲",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "attack",
+      "assets": {
+        "impact": "fx_desperado"
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_gs_dust": {
@@ -1070,9 +1064,11 @@
     "ground_drift": {
       "key": "GS_GROUNDDRIFT",
       "name": "四面埋伏",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "attack",
+      "assets": {
+        "impact": "fx_grounddrift"
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_gs_increasing": {
@@ -1836,7 +1832,10 @@
       "name": "火炎陣",
       "kind": "attack",
       "assets": {
-        "field": ["str_firewall1", "str_firewall2"]
+        "field": [
+          "str_firewall1",
+          "str_firewall2"
+        ]
       },
       "status": "mapping-unverified",
       "runtimeVerified": false
@@ -2188,38 +2187,6 @@
     "steal_coin": {
       "key": "RG_STEALCOIN",
       "name": "偷錢",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
-      "runtimeVerified": false
-    },
-    "ro_rg_striparmor": {
-      "key": "RG_STRIPARMOR",
-      "name": "卸除鎧甲",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
-      "runtimeVerified": false
-    },
-    "ro_rg_striphelm": {
-      "key": "RG_STRIPHELM",
-      "name": "卸除頭盔",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
-      "runtimeVerified": false
-    },
-    "ro_rg_stripshield": {
-      "key": "RG_STRIPSHIELD",
-      "name": "卸除盾牌",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
-      "runtimeVerified": false
-    },
-    "divest_weapon": {
-      "key": "RG_STRIPWEAPON",
-      "name": "卸除武器",
       "kind": "review",
       "assets": {},
       "status": "effect-unimplemented",
