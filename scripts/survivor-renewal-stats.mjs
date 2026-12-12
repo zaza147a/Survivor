@@ -17,6 +17,28 @@ export function renewalBaseStats(level,stats,weaponType=""){
     perfectFleeTenths:10+luk
   };
 }
+// Flat original card bonuses remain in Renewal units, never native dodge fractions.
+export function renewalPlayerDerivedStats(level,stats,weaponType="",bonuses={}){
+  const base=renewalBaseStats(level,stats,weaponType);
+  const flat=key=>Number.isFinite(bonuses[key])?Math.trunc(bonuses[key]):0;
+  return {...base,
+    hit:Math.max(0,base.hit+flat("hit")),
+    flee:Math.max(0,base.flee+flat("flee")),
+    criticalTenths:Math.max(0,base.criticalTenths+10*flat("critical")),
+    perfectFleeTenths:Math.max(0,base.perfectFleeTenths+10*flat("perfectFlee")),
+    hardDef:Math.max(0,flat("def")),
+    hardMdef:Math.max(0,flat("mdef"))
+  };
+}
+export function renewalCollectCardFlatBonuses(cards){
+  const result={hit:0,flee:0,critical:0,perfectFlee:0,def:0,mdef:0};
+  for(const card of cards){
+    const parsed=renewalCardEffects(card);
+    if(!parsed)continue;
+    for(const key of Object.keys(result))result[key]+=parsed.effects[key]??0;
+  }
+  return result;
+}
 export function renewalMonsterStats(m){
   return {statusAtk:m.Str+m.Level,
     weaponAtkMin:i(m.Attack*80/100),weaponAtkMax:i(m.Attack*120/100),
