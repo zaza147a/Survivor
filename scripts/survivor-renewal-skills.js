@@ -109,7 +109,7 @@ const survivorRenewalSpecialAttack = {
 };
 
 function survivorRenewalAllowed(id) {
-  return !!survivorRenewal[id] && survivorRenewal[id].kind !== "review";
+  return !!survivorRenewal[id] && !["review","tradeBonus","refineBonus","copySelection"].includes(survivorRenewal[id].kind);
 }
 
 function survivorRenewalValue(value, rank, fallback = 0) {
@@ -142,6 +142,9 @@ function survivorCastMovementMultiplier(game) {
 function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
+  if(skill.kind==="tradeBonus"){const lv=Math.max(1,Math.min(10,Math.floor(rank)||1)),pct=lv===10?24:5+2*lv;return (id==="discount"?"NPC購買價格降低":"NPC販售收益增加")+pct+"％，習得後全職業共通，不占戰鬥欄位。";}
+  if(skill.kind==="refineBonus")return "鍛造師精煉成功率乘以1.1，最高100％。";
+  if(skill.kind==="copySelection")return "局外選擇一項原版允許抄襲的技能，等級不超過抄襲及原技能上限。";
   if (id === "energy_coat") return "固定詠唱5秒，10秒內減少已分類的武器普攻與單體魔法傷害18％。";
   if (id === "ro_am_spheremine") return "召喚氣泡蟲，3.5秒後自動引爆，對11×11格內敵人造成火屬性傷害並擊退3格；最多同時3隻，不傷害玩家。";
   if (id === "steal") return "自動對普通怪物偷竊，每隻一次嘗試；依DEX及原版掉落率取得額外道具，不含卡片。";
@@ -3542,6 +3545,10 @@ function survivorApplyRenewalDefinitions(registry) {
       name: skill.name, desc: level => survivorRenewalDescription(id, level), maxLevel: skill.rank,
       ...survivorRenewalClients[id],
     };
+    if (["tradeBonus","refineBonus","copySelection"].includes(skill.kind)) {
+      registry[id] = {...def, ...fields, kind:"utility", create:undefined, passive:undefined};
+      continue;
+    }
     if (skill.kind === "review") {
       registry[id] = {...def, ...fields};
       continue;
