@@ -125,7 +125,7 @@ function survivorAttackCard(id) {
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "starFeel", "peacefulBreak", "kihop", "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "starHate", "starAnger", "starBless", "starFeel", "peacefulBreak", "kihop", "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
 function survivorCastMovementMultiplier(game) {
@@ -239,6 +239,9 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "hindsight") return "10秒內已分類普攻命中時，有"+(rank*2)+"％機率自動施放選定且已學習的魔法，最高施放等級為自身技能等級與自動念咒等級一半（向下取整）的較小值，再依原版隨機降級。不會連鎖觸發。";
   if (id === "benedictio") return "自身防禦屬性轉為聖屬性Lv1，整場有效，不影響武器附魔。";
   if(skill.behavior==="celestialWarmth")return "自身周圍3×3範圍100％ATK，普通怪物擊退兩格，持續"+survivorRenewalValue(skill.duration,rank)/1000+"秒；共用攻擊後延遲，三種溫暖互斥。";
+  if(skill.kind==="starHate")return "解鎖小型、中型、大型怪物的憤怒與祝福；不需指定單一怪物種類。";
+  if(skill.kind==="starAnger")return "對應體型武器傷害依Base、DEX、LUK（星星另加STR）提高，每級上限25％。";
+  if(skill.kind==="starBless")return "對應體型擊殺經驗每級增加"+(id==="ro_sg_star_bless"?20:10)+"％，不影響掉落。";
   if(skill.kind==="starFeel")return "解鎖太陽、月亮、星星技能；倖存者不限制指定地圖與日期。";
   if(skill.kind==="starComfort")return "攜帶後整場有效："+({ro_sg_sun_comfort:"軟物防增加（Base等級＋DEX＋LUK）／2。",ro_sg_moon_comfort:"迴避增加（Base等級＋DEX＋LUK）／10。",ro_sg_star_comfort:"攻速技能加成每級3點。"}[id]);
   if(skill.kind==="tumble")return "整場有效，20％機率閃避已分類遠距攻擊，成功後短時間強化飛腳踢。";
@@ -316,6 +319,27 @@ function survivorSetRenewalBuff(game, id, seconds, apply) {
   });
 }
 
+function survivorCelestialFamily(size){
+  return ({small:"sun",medium:"moon",large:"star","0":"sun","1":"moon","2":"star"})[String(size??"").toLowerCase()]??null;
+}
+function survivorCelestialAngerRate(stats,level,family){
+  if(!family)return 0;
+  const rank=Math.min(3,Math.max(0,Math.floor(stats.ext?.renewalStarAnger?.[family]??0)));
+  if(!rank)return 0;
+  const sum=level+(stats.dex??0)+(stats.luk??0)+(family==="star"?(stats.str??0):0);
+  return Math.max(0,Math.min(25*rank,Math.floor(sum/(12-3*rank))));
+}
+function survivorCelestialBlessRate(stats,family){
+  if(!family)return 0;
+  const rank=Math.min(5,Math.max(0,Math.floor(stats.ext?.renewalStarBless?.[family]??0)));
+  return rank*(family==="star"?20:10);
+}
+function survivorCelestialFamilyOf(enemy){return survivorCelestialFamily(survivorOriginalMonster(enemy)?.Size??enemy.def?.size);}
+function survivorCelestialDamage(game,enemy,hit){
+  if(hit.final||hit.survivorFireExtra||!(hit.survivorAttackKind==="weapon"||hit.survivorCritical!==undefined))return 1;
+  return 1+survivorCelestialAngerRate(game.stats,game.charExp?.level??game.stats.ext?.renewalLoadout?.level??1,survivorCelestialFamilyOf(enemy))/100;
+}
+function survivorCelestialExp(game,enemy){return 1+survivorCelestialBlessRate(game.stats,survivorCelestialFamilyOf(enemy))/100;}
 function survivorStarComfortStats(game,stats){
   const ranks=game.survivorStarComfort??{};
   const total=Math.max(0,(game.charExp?.level??stats.ext?.renewalLoadout?.level??1)+(stats.dex??0)+(stats.luk??0));
@@ -378,6 +402,7 @@ function survivorRenewalPassive(stats, rank, skill) {
   if (kind === "vulture") stats.ext.renewalVultureRank = rank;
   if (kind === "singleaction") stats.haste += .01 * rank;
   if(kind==="peacefulBreak")stats.regenStill+=(30*rank+stats.maxHp*.002*rank)/10;
+  if(kind==="starAnger"||kind==="starBless"){const family=skill.key.split("_")[1].toLowerCase();const field=kind==="starAnger"?"renewalStarAnger":"renewalStarBless";stats.ext[field]={...stats.ext[field],[family]:rank};}
   if(kind==="kihop")stats.ext.renewalKihop=rank;
   if (kind === "hpRecovery") stats.regenStill += (5 * rank + stats.maxHp * .002 * rank) / 10;
   if (kind === "movingRecovery") stats.regenMoving += .5;
