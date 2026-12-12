@@ -4592,7 +4592,7 @@
       "key": "PR_BENEDICTIO",
       "name": "聖之祈福",
       "rank": 5,
-      "kind": "review",
+      "kind": "armorEndow",
       "fullRun": true,
       "magic": true,
       "target": "Ground"

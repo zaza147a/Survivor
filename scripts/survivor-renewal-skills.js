@@ -184,6 +184,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_sa_dragonology") return "INT增加 " + Math.ceil(rank / 2) + "。對龍族的武器傷害增加 " + 4 * rank + "％、魔法傷害增加 " + 2 * rank + "％，受到已辨識的龍族普通攻擊傷害降低 " + 4 * rank + "％。";
   if (id === "impositio") return "自身武器攻擊與魔法攻擊各提高 " + 5 * rank + " 點，持續10秒（倖存者適配）。";
   if (id === "ro_pr_kyrie") return "護盾可吸收最大HP的 " + (10 + 2 * rank) + "％傷害，最多承受 " + (5 + Math.floor(rank / 2)) + " 擊，持續10秒。非武器傷害會消耗護盾但不被吸收。";
+  if (id === "benedictio") return "自身防禦屬性轉為聖屬性Lv1，整場有效，不影響武器附魔。";
   if (skill.kind === "elementalEndow") return "已裝備的武器變為" + survivorRenewalElements[skill.element] + "屬性，整場有效。不改固定屬性的技能。";
   if (id === "ro_pr_aspersio") return "已裝備的武器變為聖屬性，整場有效。不改固定屬性的技能。";
   if (id === "ro_pr_lexaeterna") return "標記9格內未冰凍的敵人，10秒內下一次有效武器或魔法傷害加倍，使標記消失。";
@@ -461,6 +462,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       game.addBuff("ro_poisonreact",1,duration,weapon.id);
       return true;
     }
+    case "armorEndow": return survivorApplyArmorEndow(game);
     case "elementalEndow":
     case "aspersio":
     case "enchantPoison": return survivorApplyWeaponEndow(game, weapon, rank);
@@ -1052,6 +1054,19 @@ function survivorApplyWeaponEndow(game, weapon, rank) {
     if (id === "enchant_poison") stats.ext.renewalEnchantPoison = rank;
   });
   return true;
+}
+
+function survivorApplyArmorEndow(game) {
+  if (survivorEndowActive(game, "benedictio")) return false;
+  survivorSetRenewalBuff(game, "benedictio", Infinity, stats => {
+    stats.ext.renewalArmorEndowElement = "Holy";
+  });
+  game.survivorArmorEndow = "benedictio";
+  return true;
+}
+function survivorRestoreArmorEndow(game, id) {
+  if (id === "benedictio" && game.weapons.some(weapon => weapon.id === id))
+    survivorApplyArmorEndow(game);
 }
 
 function survivorRestoreWeaponEndow(game, id) {
@@ -2472,7 +2487,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

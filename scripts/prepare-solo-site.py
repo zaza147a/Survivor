@@ -282,10 +282,10 @@ function survivorIncomingAffinity(game,enemy,element){
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   const rates=game.stats.ext?.renewalLoadout?.affinityRates;
   const rank=game.stats.ext?.renewalDragonology;
-  if(!rates&&!rank)return 1;
+  if(!rates&&!rank&&!game.stats.ext?.renewalArmorEndowElement)return 1;
   // An ordinary weapon attack is neutral unless explicitly attributed otherwise.
   const attackElement=element==null?"Neutral":renewalCanonicalElement(element);
-  const defenseElement=game.stats.ext?.renewalLoadout?.defenseElement;
+  const defenseElement=game.stats.ext?.renewalArmorEndowElement??game.stats.ext?.renewalLoadout?.defenseElement;
   const rate=attackElement&&defenseElement?renewalAttributeRate(survivorAttributeTable,attackElement,defenseElement,1):null;
   return survivorDragonAffinity(rates,monster,rank,{incoming:true,attackElement})*(rate===null?1:Math.max(0,rate)/100);
 }
@@ -465,9 +465,9 @@ function survivorRefreshRenewalStats(stats){
          'this.slots=e.slots.filter(i=>we[i]&&survivorRenewalAllowed(i)),'
          'this.passives=new Map((e.passives??[]).filter(([id])=>survivorRenewalAllowed(id))),'
          'this.passiveRank=new Map((e.passiveRank??[]).filter(([id])=>survivorRenewalAllowed(id)))'),
-        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
+        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
         ('return{v:1,savedAt:Date.now(),stage:this.stageId',
-         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{})'),
+         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{})'),
         ('(1-k.left/Math.max(.01,k.total)).toFixed(3)',
          '(Number.isFinite(k.left)?1-k.left/Math.max(.01,k.total):0).toFixed(3)'),
         ('M.querySelector(".bt").textContent=E?"":String(Math.ceil(k.left))',

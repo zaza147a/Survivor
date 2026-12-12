@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -2558,7 +2558,7 @@ test("Saved whole-run endows are reapplied only from configured skills", () => {
   const elements = ["fire","water","wind","earth"];
   const weapons = ids.map(id => registry[id].create());
   const game = {time:0,player:{},loadout:{weapon:{}},stats:{ext:{}},buffs:new Map(),weapons,
-    addBuff(id,until){this.buffs.set(id,until);},
+    addBuff(id,_value,seconds){this.buffs.set(id,seconds);},
     recomputeStats(){this.stats.ext={};abilities.survivorRenewalStats(this,this.stats);}};
   for (const [i,weapon] of weapons.entries()) {
     assert.equal(abilities.survivorAutomaticSupport(ids[i]),true);
@@ -2577,4 +2577,26 @@ test("Saved whole-run endows are reapplied only from configured skills", () => {
   const restored={...game,stats:{ext:{}},buffs:new Map(),survivorRenewalBuffs:new Map()};
   abilities.survivorRestoreWeaponEndow(restored,ids[1]);
   assert.equal(abilities.survivorEndowedWeaponElement(restored,"neutral"),"water");
+});
+
+ test("Benedictio is a separate whole-run armor endow", () => {
+  const armor=registry.benedictio.create(), holy=registry.ro_pr_aspersio.create();
+  const game={time:0,player:{},loadout:{weapon:{}},stats:{ext:{}},buffs:new Map(),weapons:[armor,holy],
+    addBuff(key,_value,seconds){this.buffs.set(key,seconds);},
+    recomputeStats(){this.stats.ext={};abilities.survivorRenewalStats(this,this.stats);}};
+  assert.equal(abilities.survivorAutomaticSupport("benedictio"),true);
+  assert.equal(abilities.survivorAttackCard("benedictio"),false);
+  assert.equal(armor.fire(game,{kind:"self"}),true);
+  assert.equal(holy.fire(game,{kind:"self"}),true);
+  game.time=599;game.recomputeStats();
+  assert.equal(game.stats.ext.renewalArmorEndowElement,"Holy");
+  assert.equal(abilities.survivorEndowedWeaponElement(game,"neutral"),"holy");
+  assert.equal(armor.aim(game),null);
+  assert.equal(game.buffs.get("ro_benedictio"),Infinity);
+  const restored={...game,stats:{ext:{}},buffs:new Map(),survivorRenewalBuffs:new Map()};
+  abilities.survivorRestoreArmorEndow(restored,"benedictio");
+  assert.equal(restored.stats.ext.renewalArmorEndowElement,"Holy");
+  assert.equal(restored.stats.ext.renewalWeaponEndowElement,undefined);
+  const source=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
+  assert.ok(source.includes("renewalArmorEndowElement??game.stats.ext?.renewalLoadout?.defenseElement"));
 });
