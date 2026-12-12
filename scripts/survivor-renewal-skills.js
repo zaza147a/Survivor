@@ -9,6 +9,7 @@ const survivorRenewalElements = {
   Poison: "毒", Holy: "聖", Dark: "暗", Ghost: "念", Undead: "不死", Weapon: "武器",
 };
 const survivorRenewalClients = {
+  sonic_blow: {weapons:["카타르"]},
   "ro_bs_hammerfall": {weapons: ["단검","검","도끼","양손도끼","클럽"]},
   "shield_boomerang": {needsShield: true},
   "ro_kn_spearstab": {weapons: ["창", "양손창"]},
@@ -936,6 +937,13 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     const size = target.def.size;
     maxRepeats = size === "large" || size === 2 ? 3 : size === "medium" || size === 1 ? 2 : 1;
   }
+  if(skill.behavior==="sonicBlow"){
+    if(target.dead||target.removed)return false;
+    const multiplier=ratio*(target.hp<Math.floor(target.maxHp/2)?1.5:1);
+    survivorDisplaySplitHit(game,hits,()=>game.damageEnemy(target,Math.round(base*multiplier*(1+mod.dmg)),{...mod.hit,src:weapon.id,element:attackElement,part:"技能",survivorAttackKind:"weapon",stunChance:(2*rank+10)/100,stun:skill.duration2/1000,sounds:["sonicblow"],fromX:game.player.x,fromY:game.player.y}));
+    coffeePlayImpact(game,target,"str_dkhit");
+    return true;
+  }
   const strike = index => {
     // Ground lightning remains at the chosen location and repeats with each damage pulse.
     if (weapon.id === "thunderstorm" && game.fxRoom?.()) {
@@ -948,6 +956,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       let multiplier = ratio / (signedHits < 0 ? hits : 1);
       const hit = {src: weapon.id, element: attackElement, part: weapon.survivorEquipmentProcRank ? "裝備自動詠唱" : "技能", fromX: x, fromY: y, ...(weapon.survivorEquipmentProcRank?{survivorEquipmentProc:true,survivorAttackKind:skill.magic?"magic":"weapon"}:{}), ...(skill.magic===true?{survivorAttackKind:"magic"}:{})};
       if (skill.behavior === "magnum" && distance > 48) multiplier = 1 + .1 * rank;
+      if(skill.behavior==="sandAttack"){hit.blindChance=.2;hit.blind=skill.duration2/1000;}
       if (skill.behavior === "fireball" && distance > 48) multiplier *= .75;
       if (skill.behavior === "souls" && enemy.def.undead) multiplier += .05 * rank;
       if (skill.behavior === "freezeDiver") {
