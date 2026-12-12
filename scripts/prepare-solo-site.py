@@ -228,7 +228,8 @@ function survivorSharedAttackInterval(game){
 }
 function survivorAttachRecovery(game){
   game.survivorApplyStatus=(status,duration,rate=10000)=>renewalApplyPlayerStatus(game,status,duration,rate,ge);
-  game.survivorCanAttack=weapon=>!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,survivorAttackCard);
+  game.survivorCanFinishCast=weapon=>renewalCanUseAttackChannel(game,weapon,survivorAttackCard);
+  game.survivorCanAttack=weapon=>!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&game.survivorCanFinishCast(weapon);
   game.survivorCommitAttack=weapon=>{
     if(weapon.id!==game.basicAttack&&!survivorAttackCard(weapon.id))return;
     const skill=survivorRenewal[weapon.id];
@@ -319,7 +320,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i,s)));',
                           'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i*(s.survivorCritical!==undefined&&we[s.src]?.tags?.includes("ranged")?Math.max(0,1+(n.ext?.renewalLoadout?.damageRates?.rangedDamage??0)/100):1),s)));')
     source = replace_once(source, 'const g=this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))',
-                          'const g=(renewalPlayerStatusBlocks(this,"move")?0:1)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))')
+                          'const g=(renewalPlayerStatusBlocks(this,"move")?0:this.casts.length?0.5:1)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))')
     # Separate equipment status rolls from the native skill status rolls.
     source = replace_once(source, 'if(this.applyStatus(e,s),n.stunChance',
                           'if(this.applyStatus(e,s),y>0&&e.hp>0&&!e.def.boss&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(n.ext?.renewalLoadout?.statusRates?.attack,ge)),(y>0&&e.hp>0&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorEquipmentAutocast(this,e,s,y),n.stunChance')
@@ -510,9 +511,12 @@ function survivorRefreshRenewalStats(stats){
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
     # Gate actual release, including completed casts; echoes remain independent damage events.
-    source = replace_once(source, 'release(e,a){if(this.shot=a,!this.fire(e,a))return!1;', 'release(e,a){if(e.survivorCanAttack&&!e.survivorCanAttack(this))return!1;if(this.shot=a,!this.fire(e,a))return!1;e.survivorCommitAttack?.(this);')
+    source = replace_once(source, 'release(e,a){if(this.shot=a,!this.fire(e,a))return!1;', 'release(e,a,completedCast=false){const canRelease=completedCast?e.survivorCanFinishCast:e.survivorCanAttack;if(canRelease&&!canRelease(this))return!1;if(this.shot=a,!this.fire(e,a))return!1;e.survivorCommitAttack?.(this);')
     source = replace_once(source, 'if(this.casting)return this.tickCast(e,a);if(this.finalCastTime(a)>0)', 'if(this.casting)return this.tickCast(e,a);if(a.survivorCanAttack&&!a.survivorCanAttack(this)){this.timer=0;return;}if(this.finalCastTime(a)>0)')
-    source = replace_once(source, 'o.left<=0&&this.endCast(a,!0)', 'o.left<=0&&(!a.survivorCanAttack||a.survivorCanAttack(this))&&this.endCast(a,!0)')
+    source = replace_once(source, 'if(!n)return this.endCast(a,!1);o.st.aim=n}o.left<=0&&this.endCast(a,!0)',
+                          'if(n)o.st.aim=n;else if(o.left<=0)return this.endCast(a,!1);}'
+                          'o.left<=0&&(!a.survivorCanFinishCast||a.survivorCanFinishCast(this))&&this.endCast(a,!0)')
+    source = replace_once(source, 'a&&this.release(e,o.st.aim)?', 'a&&this.release(e,o.st.aim,true)?')
     # Browser-only shared gear generation; retain native stat bonus factories.
     source = 'import {renewalRollAffixes,renewalAffixStats} from "./survivor-renewal-stats.mjs";\n' + source
     source = replace_once(source, 'function WJ(t,e=1,a=0,o){const preset=coffeeGear[a]?.affixes?.[t];if(preset?.pool)return coffeeAffixes(preset);return coffeeSystemDraw(coffeeAffixCount(a,t),t,e,a,o)}',
