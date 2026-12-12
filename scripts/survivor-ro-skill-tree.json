@@ -365,12 +365,6 @@
           "id": "shadowstep"
         },
         {
-          "key": "TF_PICKSTONE",
-          "max": 1,
-          "requires": {},
-          "id": "ro_tf_pickstone"
-        },
-        {
           "key": "TF_THROWSTONE",
           "max": 1,
           "requires": {},
@@ -412,20 +406,6 @@
           "id": "pushcart"
         },
         {
-          "key": "MC_IDENTIFY",
-          "max": 1,
-          "requires": {},
-          "id": "ro_mc_identify"
-        },
-        {
-          "key": "MC_VENDING",
-          "max": 10,
-          "requires": {
-            "MC_PUSHCART": 3
-          },
-          "id": "vending"
-        },
-        {
           "key": "MC_MAMMONITE",
           "max": 10,
           "requires": {},
@@ -442,14 +422,6 @@
           "max": 1,
           "requires": {},
           "id": "crazy_uproar"
-        },
-        {
-          "key": "ALL_BUYING_STORE",
-          "max": 1,
-          "requires": {
-            "MC_VENDING": 1
-          },
-          "id": "ro_all_buying_store"
         }
       ]
     },
@@ -1875,14 +1847,6 @@
           "id": "safety_wall"
         },
         {
-          "key": "ALL_RESURRECTION",
-          "max": 4,
-          "requires": {
-            "PR_STRECOVERY": 1
-          },
-          "id": "ro_all_resurrection"
-        },
-        {
           "key": "PR_MACEMASTERY",
           "max": 10,
           "requires": {},
@@ -1967,8 +1931,8 @@
           "key": "PR_TURNUNDEAD",
           "max": 10,
           "requires": {
-            "ALL_RESURRECTION": 1,
-            "PR_LEXDIVINA": 3
+            "PR_LEXDIVINA": 3,
+            "PR_STRECOVERY": 1
           },
           "id": "ro_pr_turnundead"
         },
@@ -1989,12 +1953,6 @@
             "PR_TURNUNDEAD": 3
           },
           "id": "magnus_exorcismus"
-        },
-        {
-          "key": "PR_REDEMPTIO",
-          "max": 1,
-          "requires": {},
-          "id": "ro_pr_redemptio"
         },
         {
           "key": "SL_PRIEST",

@@ -38,7 +38,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 336);
+  assert.equal(Object.keys(renewal).length, 330);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -3270,4 +3270,12 @@ test("Removed bard and dancer control skills cannot return through old loadouts 
   assert.ok(Object.values(survivorSkillCatalog.byJob).every(pool=>!pool.includes(id)));
   assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
  }
+});
+
+test("Multiplayer resurrection, trade, identification and stone collection are excluded",()=>{
+ const tree=read('./survivor-ro-skill-tree.json');
+ for(const id of ["ro_all_resurrection","ro_pr_redemptio","ro_mc_identify","vending","ro_all_buying_store","ro_tf_pickstone"]){
+  assert.ok(survivorSkillCatalog.removed.includes(id));assert.equal(renewal[id],undefined);assert.equal(survivorSkillCatalog.ported[id],undefined);assert.ok(!abilities.survivorRenewalAllowed(id));assert.ok(Object.values(survivorSkillCatalog.byJob).every(pool=>!pool.includes(id)));assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
+ }
+ const turn=tree.jobs.priest.skills.find(s=>s.key==="PR_TURNUNDEAD");assert.deepEqual(turn.requires,{PR_LEXDIVINA:3,PR_STRECOVERY:1});
 });

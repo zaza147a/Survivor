@@ -59,7 +59,6 @@
       "ro_tf_detoxify",
       "sand_attack",
       "shadowstep",
-      "ro_tf_pickstone",
       "throw_stone"
     ],
     "merchant": [
@@ -67,12 +66,9 @@
       "discount",
       "overcharge",
       "pushcart",
-      "ro_mc_identify",
-      "vending",
       "mammonite",
       "cart_revolution",
-      "crazy_uproar",
-      "ro_all_buying_store"
+      "crazy_uproar"
     ],
     "taekwon": [
       "sprint",
@@ -270,7 +266,6 @@
     ],
     "priest": [
       "safety_wall",
-      "ro_all_resurrection",
       "ro_pr_macemastery",
       "impositio",
       "ro_pr_suffragium",
@@ -285,7 +280,6 @@
       "ro_pr_turnundead",
       "ro_pr_lexaeterna",
       "magnus_exorcismus",
-      "ro_pr_redemptio",
       "ro_sl_priest"
     ],
     "monk": [
@@ -432,18 +426,6 @@
     },
     "ro_tf_detoxify": {
       "name": "解毒",
-      "rank": 1
-    },
-    "ro_tf_pickstone": {
-      "name": "撿石頭",
-      "rank": 1
-    },
-    "ro_mc_identify": {
-      "name": "物品鑑定",
-      "rank": 1
-    },
-    "ro_all_buying_store": {
-      "name": "開設購買商店(BUYING STORE)",
       "rank": 1
     },
     "ro_tk_readystorm": {
@@ -798,10 +780,6 @@
       "name": "女神之吻",
       "rank": 10
     },
-    "ro_all_resurrection": {
-      "name": "復活術",
-      "rank": 4
-    },
     "ro_pr_macemastery": {
       "name": "權杖使用熟練度",
       "rank": 10
@@ -840,10 +818,6 @@
     },
     "ro_pr_lexaeterna": {
       "name": "天使之怒",
-      "rank": 1
-    },
-    "ro_pr_redemptio": {
-      "name": "捨身取義",
       "rank": 1
     },
     "ro_mo_ironhand": {
@@ -1249,21 +1223,6 @@
       "name": "蒼鷹之眼",
       "rank": 10,
       "kind": "vulture"
-    },
-    "ro_all_buying_store": {
-      "key": "ALL_BUYING_STORE",
-      "name": "開設購買商店(BUYING STORE)",
-      "rank": 1,
-      "kind": "review",
-      "target": "Self"
-    },
-    "ro_all_resurrection": {
-      "key": "ALL_RESURRECTION",
-      "name": "復活術",
-      "rank": 4,
-      "kind": "review",
-      "magic": true,
-      "target": "Support"
     },
     "angelus": {
       "key": "AL_ANGELUS",
@@ -3023,13 +2982,6 @@
       "rank": 10,
       "kind": "review"
     },
-    "ro_mc_identify": {
-      "key": "MC_IDENTIFY",
-      "name": "物品鑑定",
-      "rank": 1,
-      "kind": "review",
-      "target": "Self"
-    },
     "enlarge_weight": {
       "key": "MC_INCCARRY",
       "name": "負重量上升",
@@ -3091,13 +3043,6 @@
       "name": "手推車使用",
       "rank": 10,
       "kind": "review"
-    },
-    "vending": {
-      "key": "MC_VENDING",
-      "name": "露天商店",
-      "rank": 10,
-      "kind": "review",
-      "target": "Self"
     },
     "coldbolt": {
       "key": "MG_COLDBOLT",
@@ -4395,14 +4340,6 @@
         13000
       ]
     },
-    "ro_pr_redemptio": {
-      "key": "PR_REDEMPTIO",
-      "name": "捨身取義",
-      "rank": 1,
-      "kind": "review",
-      "magic": true,
-      "target": "Self"
-    },
     "sanctuary": {
       "key": "PR_SANCTUARY",
       "name": "光耀之堂",
@@ -5386,13 +5323,6 @@
       "rank": 10,
       "kind": "dodge"
     },
-    "ro_tf_pickstone": {
-      "key": "TF_PICKSTONE",
-      "name": "撿石頭",
-      "rank": 1,
-      "kind": "review",
-      "target": "Self"
-    },
     "envenom": {
       "key": "TF_POISON",
       "name": "施毒",
@@ -6265,6 +6195,12 @@
     "ro_ba_frostjoker",
     "ro_dc_scream",
     "ro_ba_pangvoice",
-    "ro_dc_winkcharm"
+    "ro_dc_winkcharm",
+    "ro_all_resurrection",
+    "ro_pr_redemptio",
+    "ro_mc_identify",
+    "vending",
+    "ro_all_buying_store",
+    "ro_tf_pickstone"
   ]
 }
