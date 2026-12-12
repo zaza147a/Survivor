@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFieldDamageMultiplier, survivorFieldAreaMultiplier, survivorSelectField, survivorRestoreField, survivorHindsightOptions, survivorHindsightRoll, survivorHindsightProc, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFieldDamageMultiplier, survivorFieldAreaMultiplier, survivorSelectField, survivorRestoreField, survivorHindsightOptions, survivorHindsightRoll, survivorHindsightProc, survivorEnemyElementTarget, survivorApplyEnemyElement, survivorEnemyElementOverride, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -37,7 +37,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 376);
+  assert.equal(Object.keys(renewal).length, 374);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -2682,4 +2682,27 @@ test("Saved whole-run endows are reapplied only from configured skills", () => {
   assert.equal(typeof game.pending,"function");
   assert.equal(abilities.survivorHindsightProc(game,enemy,{...hit,survivorEquipmentProc:true},10,roll(0,0)),false);
   assert.equal(abilities.survivorHindsightProc(game,enemy,{...hit,part:"技能"},10,roll(0,0)),false);
+});
+
+ test("Enemy elemental changes affect only ordinary enemies and expire independently",()=>{
+  const game={time:0};
+  const target={def:{}}, boss={def:{boss:true}}, mvp={def:{t3:true}};
+  for(const id of ["ro_sa_elementfire","ro_sa_elementground","ro_sa_elementwater","ro_sa_elementwind"]){
+    assert.equal(abilities.survivorAutomaticSupport(id),true);
+    assert.equal(abilities.survivorAttackCard(id),false);
+    assert.equal(abilities.survivorApplyEnemyElement(game,boss,id),false);
+    assert.equal(abilities.survivorApplyEnemyElement(game,mvp,id),false);
+    assert.equal(abilities.survivorApplyEnemyElement(game,target,id),true);
+    assert.equal(abilities.survivorEnemyElementOverride(game,target,null).Element,renewal[id].element);
+    assert.equal(abilities.survivorApplyEnemyElement(game,target,id),false);
+    game.time+=10;
+    assert.equal(abilities.survivorEnemyElementOverride(game,target,null),null);
+  }
+  const tree=read("./survivor-ro-skill-tree.json");
+  for(const id of ["ro_sa_castcancel","ro_sa_createcon"]){
+    assert.ok(survivorSkillCatalog.removed.includes(id));
+    assert.equal(abilities.survivorRenewalAllowed(id),false);
+    assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(row=>row.id!==id)));
+  }
+  assert.equal(tree.jobs.sage.skills.find(x=>x.key==="SA_FREECAST").requires.SA_ADVANCEDBOOK,2);
 });

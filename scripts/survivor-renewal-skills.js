@@ -196,6 +196,7 @@ function survivorRenewalDescription(id, rank = 1) {
     const text=id==="volcano"?"火屬性傷害增加"+bonus+"％、ATK/MATK增加"+(5+5*r)+"點":id==="deluge"?"水屬性傷害增加"+bonus+"％、最大HP增加"+[5,9,12,14,15][r-1]+"％":id==="ro_sa_violentgale"?"風屬性傷害增加"+bonus+"％、迴避增加"+3*r+"點":"範圍技能承傷降低"+5*r+"％";
     return text+"。自身切換增益，整場有效，四領域互斥。";
   }
+  if (skill.kind==="enemyElement") return "使一般敵人的防禦屬性變為"+survivorRenewalElements[skill.element]+"屬性Lv1，持續10秒；不影響Boss或MVP，不重複覆蓋有效的元素更換。";
   if (id === "hindsight") return "10秒內已分類普攻命中時，有"+(rank*2)+"％機率自動施放選定且已學習的魔法，最高施放等級為自身技能等級與自動念咒等級一半（向下取整）的較小值，再依原版隨機降級。不會連鎖觸發。";
   if (id === "benedictio") return "自身防禦屬性轉為聖屬性Lv1，整場有效，不影響武器附魔。";
   if (skill.kind === "elementalEndow") return "已裝備的武器變為" + survivorRenewalElements[skill.element] + "屬性，整場有效。不改固定屬性的技能。";
@@ -476,6 +477,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       game.addBuff("ro_poisonreact",1,duration,weapon.id);
       return true;
     }
+    case "enemyElement": return survivorApplyEnemyElement(game,target,weapon.id);
     case "hindsight":
       if(!survivorHindsightOptions(game,rank).length)return false;
       buff(stats=>{stats.ext.renewalHindsight=rank;});
@@ -551,6 +553,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
 function survivorRenewalTargets(game, weapon, skill) {
   const mode = skill.kind;
   const reach = weapon.reach(game);
+  if (mode === "enemyElement") return game.priorityEnemies(10,reach).find(enemy=>survivorEnemyElementTarget(game,enemy));
   if (mode === "lexAeterna") return game.priorityEnemies(10, reach).find(enemy => survivorLexTarget(game, enemy, reach));
   if (skill.trap) return survivorHunterTrapAim(game, weapon, skill);
   if (mode === "cracker") {
@@ -1110,6 +1113,19 @@ function survivorSelectField(game,id){
 function survivorRestoreField(game,id){survivorSelectField(game,id);}
 
 const survivorHindsightRequirements=Object.freeze({firebolt:0,coldbolt:0,lightning:0,soul_strike:3,ro_mg_fireball:3,earth_spike:6,frost_diver:6,thunderstorm:9,heavens_drive:9});
+const survivorEnemyElementIds=Object.freeze({"ro_sa_elementfire":"Fire","ro_sa_elementground":"Earth","ro_sa_elementwater":"Water","ro_sa_elementwind":"Wind"});
+function survivorEnemyElementTarget(game,enemy){
+  return !!enemy&&!enemy.dead&&!enemy.removed&&!enemy.def?.boss&&!enemy.def?.t3&&!(enemy.hiddenUntil>game.time)&&!(enemy.survivorElementChange?.until>game.time);
+}
+function survivorApplyEnemyElement(game,enemy,id){
+  if(!Object.hasOwn(survivorEnemyElementIds,id)||!survivorEnemyElementTarget(game,enemy))return false;
+  enemy.survivorElementChange={element:survivorEnemyElementIds[id],until:game.time+10};
+  return true;
+}
+function survivorEnemyElementOverride(game,enemy,original){
+  const change=enemy?.survivorElementChange;
+  return change?.until>game.time&&!enemy.def?.boss&&!enemy.def?.t3?{Element:change.element,ElementLevel:1}:original;
+}
 function survivorHindsightOptions(game,rank){
   const learned=game.loadout?.survivorAttackRanks??{};
   return Object.keys(survivorHindsightRequirements).filter(id=>rank>survivorHindsightRequirements[id]&&Number(learned[id])>0&&survivorAttackCard(id));
@@ -2456,7 +2472,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
     const target = survivorRenewalTargets(game, weapon, skill);
     if (target) return {kind: "enemy", e: target, all: [target]};
-    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton", "shadowLeap", "cracker", "hunterTrap", "lexAeterna"].includes(skill.kind)) return null;
+    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton", "shadowLeap", "cracker", "hunterTrap", "lexAeterna", "enemyElement"].includes(skill.kind)) return null;
     if (skill.kind === "heal" && game.hp >= game.stats.maxHp) return null;
     if (game.survivorRenewalBuffs?.get(id)?.until > game.time) return null;
     if (skill.kind === "hide" && game.hiddenUntil > game.time) return null;
@@ -2566,7 +2582,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","hindsight","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","hindsight","enemyElement","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

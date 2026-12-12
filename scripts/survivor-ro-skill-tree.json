@@ -1369,14 +1369,6 @@
           "id": "ro_sa_advancedbook"
         },
         {
-          "key": "SA_CASTCANCEL",
-          "max": 5,
-          "requires": {
-            "SA_ADVANCEDBOOK": 2
-          },
-          "id": "ro_sa_castcancel"
-        },
-        {
           "key": "SA_MAGICROD",
           "max": 5,
           "requires": {
@@ -1396,7 +1388,7 @@
           "key": "SA_FREECAST",
           "max": 10,
           "requires": {
-            "SA_CASTCANCEL": 1
+            "SA_ADVANCEDBOOK": 2
           },
           "id": "ro_sa_freecast"
         },
@@ -1503,12 +1495,6 @@
             "SA_LANDPROTECTOR": 1
           },
           "id": "abracadabra"
-        },
-        {
-          "key": "SA_CREATECON",
-          "max": 1,
-          "requires": {},
-          "id": "ro_sa_createcon"
         },
         {
           "key": "SA_ELEMENTWATER",

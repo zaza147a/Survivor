@@ -266,6 +266,11 @@ function survivorEquipmentAutocast(game,enemy,hit,damage){
   }
 }
 function survivorOriginalHitElement(game,enemy,hit){
+  if(!hit.final&&!hit.survivorFireExtra&&enemy.survivorElementChange?.until>game.time){
+    const target=survivorEnemyElementOverride(game,enemy,null);
+    const element=hit.element!=null?renewalCanonicalElement(hit.element):hit.src===game.basicAttack?game.stats.ext?.renewalLoadout?.attackElement:null;
+    if(target&&element)return renewalAttributeRate(survivorAttributeTable,element,target.Element,target.ElementLevel);
+  }
   if(hit.survivorTrapElement){
     const target=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
     return target?renewalAttributeRate(survivorAttributeTable,renewalCanonicalElement(hit.element),target.Element,target.ElementLevel):null;

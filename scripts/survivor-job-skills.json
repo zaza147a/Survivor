@@ -200,7 +200,6 @@
       "earth_spike",
       "heavens_drive",
       "ro_sa_advancedbook",
-      "ro_sa_castcancel",
       "ro_sa_magicrod",
       "ro_sa_spellbreaker",
       "ro_sa_freecast",
@@ -216,7 +215,6 @@
       "ro_sa_landprotector",
       "ro_sa_dispell",
       "abracadabra",
-      "ro_sa_createcon",
       "ro_sa_elementwater",
       "ro_sa_elementground",
       "ro_sa_elementfire",
@@ -701,10 +699,6 @@
       "name": "進化之書",
       "rank": 10
     },
-    "ro_sa_castcancel": {
-      "name": "取消施法",
-      "rank": 5
-    },
     "ro_sa_magicrod": {
       "name": "魔法懲罰",
       "rank": 5
@@ -748,10 +742,6 @@
     "ro_sa_dispell": {
       "name": "魔法效果解除",
       "rank": 5
-    },
-    "ro_sa_createcon": {
-      "name": "元素肯貝特製作",
-      "rank": 1
     },
     "ro_sa_elementwater": {
       "name": "元素更換(水)",
@@ -4276,8 +4266,30 @@
       "target": "Self",
       "element": "Fire",
       "ratio": 50,
-      "cast": [4800, 4400, 4000, 3600, 3200, 2800, 2400, 2000, 1600, 1200],
-      "fixed": [1200, 1100, 1000, 900, 800, 700, 600, 500, 400, 300],
+      "cast": [
+        4800,
+        4400,
+        4000,
+        3600,
+        3200,
+        2800,
+        2400,
+        2000,
+        1600,
+        1200
+      ],
+      "fixed": [
+        1200,
+        1100,
+        1000,
+        900,
+        800,
+        700,
+        600,
+        500,
+        400,
+        300
+      ],
       "delay": 1000,
       "duration": 20000,
       "interval": 100
@@ -4501,8 +4513,30 @@
       "cast": 2400,
       "fixed": 600,
       "delay": 2000,
-      "area": [1, 1, 1, 2, 2, 2, 3, 3, 3, 4],
-      "duration": [15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000, 55000, 60000]
+      "area": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        4
+      ],
+      "duration": [
+        15000,
+        20000,
+        25000,
+        30000,
+        35000,
+        40000,
+        45000,
+        50000,
+        55000,
+        60000
+      ]
     },
     "shuriken": {
       "key": "NJ_SYURIKEN",
@@ -4530,7 +4564,13 @@
       "rank": 5,
       "kind": "attack",
       "target": "Self",
-      "ratio": [220, 240, 260, 280, 300],
+      "ratio": [
+        220,
+        240,
+        260,
+        280,
+        300
+      ],
       "knock": 4,
       "delay": 3000,
       "duration2": 3000
@@ -4602,7 +4642,13 @@
       "name": "幸運之頌歌",
       "rank": 5,
       "kind": "gloria",
-      "duration": [6000, 7000, 8000, 9000, 10000],
+      "duration": [
+        6000,
+        7000,
+        8000,
+        9000,
+        10000
+      ],
       "delay": 2000,
       "magic": true,
       "target": "Self"
@@ -4883,21 +4929,6 @@
       "magic": true,
       "target": "Self"
     },
-    "ro_sa_castcancel": {
-      "key": "SA_CASTCANCEL",
-      "name": "取消施法",
-      "rank": 5,
-      "kind": "review",
-      "magic": true,
-      "target": "Self"
-    },
-    "ro_sa_createcon": {
-      "key": "SA_CREATECON",
-      "name": "元素肯貝特製作",
-      "rank": 1,
-      "kind": "review",
-      "target": "Self"
-    },
     "deluge": {
       "key": "SA_DELUGE",
       "name": "水元素領域",
@@ -4925,33 +4956,53 @@
       "key": "SA_ELEMENTFIRE",
       "name": "元素更換(火)",
       "rank": 1,
-      "kind": "review",
+      "kind": "enemyElement",
       "magic": true,
-      "target": "Attack"
+      "target": "Attack",
+      "element": "Fire",
+      "range": 9,
+      "fixed": 2000,
+      "delay": 1000,
+      "duration": 10000
     },
     "ro_sa_elementground": {
       "key": "SA_ELEMENTGROUND",
       "name": "元素更換(地)",
       "rank": 1,
-      "kind": "review",
+      "kind": "enemyElement",
       "magic": true,
-      "target": "Attack"
+      "target": "Attack",
+      "element": "Earth",
+      "range": 9,
+      "fixed": 2000,
+      "delay": 1000,
+      "duration": 10000
     },
     "ro_sa_elementwater": {
       "key": "SA_ELEMENTWATER",
       "name": "元素更換(水)",
       "rank": 1,
-      "kind": "review",
+      "kind": "enemyElement",
       "magic": true,
-      "target": "Attack"
+      "target": "Attack",
+      "element": "Water",
+      "range": 9,
+      "fixed": 2000,
+      "delay": 1000,
+      "duration": 10000
     },
     "ro_sa_elementwind": {
       "key": "SA_ELEMENTWIND",
       "name": "元素更換(風)",
       "rank": 1,
-      "kind": "review",
+      "kind": "enemyElement",
       "magic": true,
-      "target": "Attack"
+      "target": "Attack",
+      "element": "Wind",
+      "range": 9,
+      "fixed": 2000,
+      "delay": 1000,
+      "duration": 10000
     },
     "ro_sa_flamelauncher": {
       "key": "SA_FLAMELAUNCHER",
@@ -6364,6 +6415,8 @@
     "ro_rg_flaggraffiti",
     "ro_rg_cleaner",
     "ro_mc_changecart",
-    "ro_mc_cartdecorate"
+    "ro_mc_cartdecorate",
+    "ro_sa_castcancel",
+    "ro_sa_createcon"
   ]
 }
