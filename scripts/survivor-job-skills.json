@@ -326,7 +326,6 @@
       "ro_rg_tunneldrive",
       "raid",
       "intimidate",
-      "ro_rg_gangster",
       "ro_rg_compulsion",
       "ro_rg_plagiarism",
       "ro_rg_closeconfine",
@@ -885,10 +884,6 @@
     "ro_rg_tunneldrive": {
       "name": "潛遁",
       "rank": 5
-    },
-    "ro_rg_gangster": {
-      "name": "流氓天國",
-      "rank": 1
     },
     "ro_rg_compulsion": {
       "name": "強制減價",
@@ -4476,12 +4471,6 @@
       "rank": 5,
       "kind": "review"
     },
-    "ro_rg_gangster": {
-      "key": "RG_GANGSTER",
-      "name": "流氓天國",
-      "rank": 1,
-      "kind": "review"
-    },
     "intimidate": {
       "key": "RG_INTIMIDATE",
       "name": "脅持",
@@ -6246,6 +6235,7 @@
     "ro_all_buying_store",
     "ro_tf_pickstone",
     "ro_mo_absorbspirits",
-    "ro_mo_kitranslation"
+    "ro_mo_kitranslation",
+    "ro_rg_gangster"
   ]
 }

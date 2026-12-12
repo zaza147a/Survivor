@@ -2285,18 +2285,10 @@
           "id": "intimidate"
         },
         {
-          "key": "RG_GANGSTER",
-          "max": 1,
-          "requires": {
-            "RG_STEALCOIN": 2
-          },
-          "id": "ro_rg_gangster"
-        },
-        {
           "key": "RG_COMPULSION",
           "max": 5,
           "requires": {
-            "RG_GANGSTER": 1
+            "RG_STEALCOIN": 2
           },
           "id": "ro_rg_compulsion"
         },

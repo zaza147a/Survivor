@@ -38,7 +38,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 328);
+  assert.equal(Object.keys(renewal).length, 327);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -3378,4 +3378,10 @@ test("Monk SP recovery and party sphere transfer are excluded from solo play",()
  const tree=read('./survivor-ro-skill-tree.json');
  for(const id of ["ro_mo_absorbspirits","ro_mo_kitranslation"]){assert.ok(survivorSkillCatalog.removed.includes(id));assert.equal(renewal[id],undefined);assert.equal(survivorSkillCatalog.ported[id],undefined);assert.ok(!abilities.survivorRenewalAllowed(id));assert.ok(Object.values(survivorSkillCatalog.byJob).every(pool=>!pool.includes(id)));assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));}
  assert.deepEqual(tree.jobs.monk.skills.find(s=>s.id==="fury").requires,{MO_CALLSPIRITS:5});
+});
+
+test("Gangster Paradise is excluded and Compulsion retains a reachable prerequisite",()=>{
+ const tree=read('./survivor-ro-skill-tree.json'),id="ro_rg_gangster";
+ assert.ok(survivorSkillCatalog.removed.includes(id));assert.equal(renewal[id],undefined);assert.equal(survivorSkillCatalog.ported[id],undefined);assert.ok(!abilities.survivorRenewalAllowed(id));assert.ok(Object.values(survivorSkillCatalog.byJob).every(pool=>!pool.includes(id)));assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
+ assert.deepEqual(tree.jobs.rogue.skills.find(s=>s.id==="ro_rg_compulsion").requires,{RG_STEALCOIN:2});
 });
