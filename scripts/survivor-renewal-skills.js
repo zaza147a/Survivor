@@ -112,13 +112,15 @@ function survivorAttackCard(id) {
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "hpRecovery", "movingRecovery", "dodge", "fatalBlow"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "hiltBinding", "weaponResearch"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
 function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
   if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。";
+  if (id === "ro_bs_hiltbinding") return "STR +1，原版普攻熟練度傷害 +4；其他技能及持續時間加成待整合。";
+  if (id === "ro_bs_weaponresearch") return "原版武器攻擊 +" + (2*rank) + "，命中率相對提高 " + (2*rank) + "％（目前原版物理普攻）。";
   if (id === "weapon_perfection") return "短時間內無視武器體型懲罰（目前僅原版單武器普攻）。";
   if (id === "ro_bs_maximize") return "短時間內武器ATK浮動取最大值（目前僅原版單武器普攻，暫不消耗SP）。";
   if (id === "ro_bs_hammerfall") return "指定地面5×5格，1秒後以 "+survivorRenewalValue(skill.stunChance,rank)+"％基礎機率暈眩敵人4.5秒，不造成傷害。";
@@ -164,6 +166,8 @@ function survivorRenewalStats(game, stats) {
 
 function survivorRenewalPassive(stats, rank, skill) {
   const kind = skill.kind;
+  if (kind === "hiltBinding") { stats.str += 1; stats.ext.renewalHiltBinding = 1; }
+  if (kind === "weaponResearch") stats.ext.renewalWeaponResearch = Math.max(0,Math.min(10,rank));
   if (kind === "blessing") { stats.str += rank; stats.int += rank; stats.dex += rank; }
   if (kind === "increaseAgi") { stats.agi += 2 + rank; stats.speedMult += .25; }
   if (kind === "angelus") stats.def += stats.vit * .05 * rank;
