@@ -4377,17 +4377,20 @@
       "key": "PR_STRECOVERY",
       "name": "痊癒術",
       "rank": 1,
-      "kind": "review",
+      "kind": "statusRecovery",
       "magic": true,
-      "target": "Support"
+      "target": "Support",
+      "delay": 1000
     },
     "ro_pr_suffragium": {
       "key": "PR_SUFFRAGIUM",
       "name": "犧牲祈福",
       "rank": 3,
-      "kind": "review",
+      "kind": "suffragium",
       "magic": true,
-      "target": "Self"
+      "target": "Self",
+      "duration": 10000,
+      "delay": 1000
     },
     "ro_pr_turnundead": {
       "key": "PR_TURNUNDEAD",

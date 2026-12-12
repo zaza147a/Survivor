@@ -3279,3 +3279,11 @@ test("Multiplayer resurrection, trade, identification and stone collection are e
  }
  const turn=tree.jobs.priest.skills.find(s=>s.key==="PR_TURNUNDEAD");assert.deepEqual(turn.requires,{PR_LEXDIVINA:3,PR_STRECOVERY:1});
 });
+
+test("Priest recovery and suffragium are support-only and recovery respects disabled actions",()=>{
+ for(const id of ["ro_pr_suffragium","ro_pr_strecovery"]){assert.ok(abilities.survivorRenewalAllowed(id));assert.ok(abilities.survivorAutomaticSupport(id));assert.ok(!abilities.survivorAttackCard(id));}
+ const game={time:1,player:{},survivorPlayerStatuses:{blind:10,curse:10,poison:10}};
+ assert.equal(abilities.survivorRenewalSupport(game,{id:"ro_pr_strecovery",rank:1},renewal.ro_pr_strecovery),true);
+ assert.deepEqual(game.survivorPlayerStatuses,{poison:10});
+ game.survivorPlayerStatuses={curse:10,stun:10};assert.equal(abilities.survivorRenewalSupport(game,{id:"ro_pr_strecovery",rank:1},renewal.ro_pr_strecovery),false);
+});
