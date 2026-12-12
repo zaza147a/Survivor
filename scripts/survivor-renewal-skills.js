@@ -119,6 +119,8 @@ function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
   if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。";
+  if (id === "weapon_perfection") return "短時間內無視武器體型懲罰（目前僅原版單武器普攻）。";
+  if (id === "ro_bs_maximize") return "短時間內武器ATK浮動取最大值（目前僅原版單武器普攻，暫不消耗SP）。";
   if (id === "ro_bs_hammerfall") return "指定地面5×5格，1秒後以 "+survivorRenewalValue(skill.stunChance,rank)+"％基礎機率暈眩敵人4.5秒，不造成傷害。";
   if (id === "ro_wz_quagmire") return "指定地面形成泥沼，持續 "+survivorRenewalValue(skill.duration,rank)/1000+" 秒，最多3區；怪物移速降低，原版AGI/DEX降低 "+10*rank+" 點。";
   if (id === "ro_wz_estimation") return "手動查詢附近怪物的原版能力、屬性及目前HP，不造成傷害。";
@@ -185,6 +187,13 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
   const target = aim?.e;
   const buff = apply => survivorSetRenewalBuff(game, weapon.id, seconds, apply);
   switch (mode) {
+    case "weaponPerfection":
+    case "maximizeWeapon": {
+      if (!game.stats.ext?.renewalLoadout?.mainWeapon || game.stats.ext.renewalLoadout.dualWield) return false;
+      const key=mode==="weaponPerfection"?"renewalIgnoreSize":"renewalMaximize";
+      survivorSetRenewalBuff(game,weapon.id,Math.min(10,Math.max(5,rank*2)),stats=>{stats.ext[key]=true;});
+      return true;
+    }
     case "sight": return survivorSightCast(game,skill);
     case "sightBlaster": return survivorSightBlasterCast(game,weapon,skill,rank);
     case "quagmire": return survivorQuagmireCast(game,weapon,skill,target,rank);
@@ -1133,7 +1142,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","hammerFall"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","hammerFall","weaponPerfection","maximizeWeapon"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks={};
