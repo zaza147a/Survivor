@@ -375,3 +375,18 @@ test("original STR threshold equipment effects are recalculated without accumula
  assert.deepEqual(renewalConditionalEquipmentBonuses(item(1371),{}),{});
  assert.deepEqual(renewalConditionalEquipmentBonuses({Type:"Weapon",Script:"if (readparam(bStr)>=95) { bonus bBaseAtk,20; } else { bonus bBaseAtk,40; }"},{str:100}),{});
 });
+
+import {commonTradeSkills,merchantNpcPrice,merchantTradePercent} from "./survivor-ro-job-progress.mjs";
+test("learned merchant trade skills remain active after switching jobs without equipping",()=>{
+ const c={job:"merchant",jobLevel:50,roSkills:{discount:10,overcharge:5}};
+ assert.deepEqual(commonTradeSkills(c),{discount:10,overcharge:5});
+ for(const job of ["mage","blacksmith","alchemist","thief"]){
+  const next=switchJob(c,job);
+  assert.deepEqual(commonTradeSkills(next),{discount:10,overcharge:5});
+  assert.equal(merchantNpcPrice(next,1000,"buy"),760);
+  assert.equal(merchantNpcPrice(next,1000,"sell"),1150);
+  assert.equal(next.roSkills.discount,undefined);
+ }
+ assert.deepEqual(Array.from({length:11},(_,i)=>merchantTradePercent(i)),[0,7,9,11,13,15,17,19,21,23,24]);
+ assert.equal(merchantNpcPrice({job:"mage"},1000,"buy"),1000);
+});
