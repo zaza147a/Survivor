@@ -1355,8 +1355,22 @@
       "key": "AM_ACIDTERROR",
       "name": "強酸攻擊",
       "rank": 5,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        200,
+        400,
+        600,
+        800,
+        1000
+      ],
+      "range": 9,
+      "hits": 1,
+      "element": "neutral",
+      "cast": 500,
+      "fixed": 500,
+      "delay": 500,
+      "duration2": 108000
     },
     "ro_am_axemastery": {
       "key": "AM_AXEMASTERY",

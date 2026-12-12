@@ -3406,3 +3406,12 @@ test("Equipment protection and repair skills are excluded without dangling prere
  for(const id of ["ro_am_cp_weapon","ro_am_cp_shield","chemical_protection","ro_am_cp_helm","ro_bs_repairweapon"]){assert.ok(survivorSkillCatalog.removed.includes(id));assert.equal(renewal[id],undefined);assert.equal(survivorSkillCatalog.ported[id],undefined);assert.ok(!abilities.survivorRenewalAllowed(id));assert.ok(Object.values(survivorSkillCatalog.byJob).every(pool=>!pool.includes(id)));assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));}
  for(const job of Object.values(tree.jobs))for(const skill of job.skills)for(const key of ["AM_CP_WEAPON","AM_CP_SHIELD","AM_CP_ARMOR","AM_CP_HELM","BS_REPAIRWEAPON"])assert.ok(!Object.hasOwn(skill.requires,key));
 });
+
+test("Acid Terror uses Renewal ratios and Potion Research bonus",()=>{
+ const mob={x:50,y:0,def:{},hp:10000};
+ for(let rank=1;rank<=5;rank++){
+ const hit=cast("acid_terror",rank,{enemies:[mob]})[0];assert.equal(hit.damage,200*rank);assert.equal(hit.effect.element,"neutral");assert.equal(hit.effect.ignoreFlee,true);
+ assert.equal(cast("acid_terror",rank,{enemies:[mob],learned:true})[0].damage,200*rank+100);
+ }
+ assert.equal(abilities.survivorGunBleeding({time:0},{hp:100,def:{t3:true}},5,108,()=>0),false);
+});
