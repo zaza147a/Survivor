@@ -2610,7 +2610,7 @@ test("Saved whole-run endows are reapplied only from configured skills", () => {
   const game={weapons:[weapon],stats:{ext:{}}};
   assert.equal(abilities.survivorCastMovementMultiplier(game),1);
   weapon.casting={left:1};
-  assert.equal(abilities.survivorCastMovementMultiplier(game),0);
+  assert.equal(abilities.survivorCastMovementMultiplier(game),.5);
   for(const rank of [1,5,10]){
     registry[id].passive(game.stats,0,rank);
     assert.equal(abilities.survivorCastMovementMultiplier(game),100/(175-5*rank));
@@ -2619,4 +2619,16 @@ test("Saved whole-run endows are reapplied only from configured skills", () => {
   assert.equal(abilities.survivorCastMovementMultiplier(game),1);
   const source=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
   assert.ok(source.includes("survivorCastMovementMultiplier(this)*this.classDef.speed"));
+});
+
+ test("Casting continues while moving and retargets without premature cancellation", () => {
+  const game={weapons:[{casting:{left:1}}],stats:{ext:{}}};
+  for(const rank of [0,1,5,10]){
+    game.stats.ext.renewalFreeCast=rank;
+    const rate=abilities.survivorCastMovementMultiplier(game);
+    assert.ok(rate>=.5&&rate<=.8);
+    assert.equal(game.weapons[0].casting.left,1);
+  }
+  const source=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
+  assert.ok(source.includes("if(n)o.st.aim=n;else if(o.left<=0)return this.endCast(a,!1)"));
 });
