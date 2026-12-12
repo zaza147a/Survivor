@@ -23,7 +23,7 @@ def prepare_client(client):
     source = bundle.read_text(encoding="utf-8")
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx} from "./soul_linker-JI7_ZzFw.js";\n'
-        'import {bindSoloControls,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloMovement,soloPriority,soloRules} from "./survivor-solo-card-controls.mjs";\n'
+        'import {bindSoloControls,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloMovement,soloPriority,soloRules} from "./survivor-solo-card-controls.mjs";\n'
         'import {renewalMonsterRecord,renewalEffectiveMonsterStats,renewalAttributeRate} from "./survivor-renewal-stats.mjs";\n'
         "const survivorMonsterCatalog = "
         + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"], ensure_ascii=False, separators=(",", ":"))
@@ -735,6 +735,23 @@ function survivorRenderSkillTree(character,save){
     source = replace_once(source, 'for(const[v,x]of Object.entries(a.talents)){const k=It[v];', 'for(const[v,x]of Object.entries(survivorSkillTree.jobs[a.job]?{}:a.talents)){const k=It[v];')
     source = replace_once(source, 'function coffeeEligible(g){return [...new Set([...survivorEligibleSkills(g),...Object.keys(g.loadout?.survivorAttackRanks??{})])].filter(survivorAttackCard)}', 'function coffeeEligible(g){return survivorSkillTree.jobs[g.classDef.id]?Object.keys(g.loadout?.survivorAttackRanks??{}).filter(survivorAttackCard):[...new Set([...survivorEligibleSkills(g),...Object.keys(g.loadout?.survivorAttackRanks??{})])].filter(survivorAttackCard)}')
 
+
+    # Sell only fresh eligible gear, never pre-existing inventory or cards.
+    source = replace_once(source, 'for(const c of e.loot)a.inventory.push', 'for(const c of survivorAutoSellLoot(a,e))a.inventory.push')
+    source += """
+function survivorAutoSellLoot(character,result){
+  if(!survivorSolo||character.dev||character.id==="dev"||result.skipped)return result.loot;
+  const limit=survivorUi?.preferences?.autoSellQuality??-1;
+  const wallet=Pt(), balance=(wallet.zeny??0)+Math.max(0,Math.floor(result.zeny??0));
+  const sold=autoSellRunLoot(result.loot,limit,item=>{
+    const base=survivorNpcPrices[item.id]?.sell;
+    return Number.isSafeInteger(base)&&base>0?merchantNpcPrice(character,base,"sell"):null;
+  },balance);
+  result.zeny=(result.zeny??0)+sold.zeny;
+  return sold.kept;
+}
+"""
+
     # Carry unspent run Zeny through the existing guarded settlement paths.
     source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:a.zeny,killsBy:Object.fromEntries(a.killsBy??[])')
     source = replace_once(source, 'baseExp:W.charExp.base,jobExp:W.charExp.job,killsBy:Object.fromEntries(W.killsBy)', 'baseExp:W.charExp.base,jobExp:W.charExp.job,zeny:W.zeny,killsBy:Object.fromEntries(W.killsBy)')
@@ -891,6 +908,7 @@ for (const [id, node] of Object.entries(Js)) {
           <div id="solo-options-pane" hidden>
             <label class="opt-row opt-check"><b>自動選卡（技能與寶箱）</b><input type="checkbox" id="solo-auto-cards"><span class="opt-switch" aria-hidden="true"></span></label>
             <label class="opt-row opt-check"><b>自動再戰</b><input type="checkbox" id="solo-auto-retry"><span class="opt-switch" aria-hidden="true"></span></label>
+            <label class="opt-row"><b>自動販售新掉落裝備</b><select id="solo-auto-sell"><option value="-1">關閉</option><option value="0">白色</option><option value="1">白色及綠色</option><option value="2">藍色以下</option><option value="3">金色以下</option></select></label>
             <div id="solo-card-kind" role="group" aria-label="選卡設定類別">
               <button class="ro-btn small" type="button" data-solo-kind="skill" aria-pressed="true">技能</button>
               <button class="ro-btn small" type="button" data-solo-kind="chest" aria-pressed="false">寶箱</button>
