@@ -260,7 +260,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if(id==="ro_pr_turnundead")return "對不死種族或不死屬性目標施放，依Base、INT、LUK及目標剩餘HP機率即死（最高70％），首領免疫即死；失敗造成"+rank+"倍MATK聖屬性傷害，無視魔防。";
   if(skill.kind==="suffragium")return "自身可變詠唱縮短"+(15*rank)+"％，持續10秒，不影響固定詠唱。";
   if(skill.kind==="statusRecovery")return "自身可行動時解除黑暗、混亂及詛咒（單人適配）。";
-  if(skill.kind==="selfSong")return "自身常駐BUFF，不需要演奏或合奏："+survivorSongDescription(id,rank);
+  if(skill.kind==="selfSong")return "自身常駐BUFF："+survivorSongDescription(id,rank);
   if(skill.kind==="starDevil")return "Job達50後增加1＋技能等級點技能攻速。";
   if(skill.kind==="starFriend")return "單人適配：還擊準備觸發率提高至"+(30+10*rank)+"％。";
   if(skill.kind==="starKnowledge")return "融合前置技能；目前無負重系統，不提供額外戰鬥數值。";
@@ -378,7 +378,7 @@ function survivorFusionCost(game,weapon){
 }
 function survivorStarDevilRate(rank,jobLevel){return jobLevel>=50&&rank>0?1+Math.min(10,rank):0;}
 function survivorStarFriendChance(rank){return rank>0?.2*(1+(.5+.5*Math.min(3,rank))):.2;}
-const survivorSelfSongs=Object.freeze(["ro_ba_whistle","ro_ba_assassincross","ro_ba_poembragi","ro_ba_appleidun","ro_dc_humming","ro_dc_fortunekiss","ro_bd_richmankim","drum_battlefield","siegfried","ro_bd_ringnibelungen","dissonance","lullaby","ro_bd_eternalchaos","lokis_veil","ro_dc_dontforgetme"]);
+const survivorSelfSongs=Object.freeze(["ro_ba_whistle","ro_ba_assassincross","ro_ba_poembragi","ro_ba_appleidun","ro_dc_humming","ro_dc_fortunekiss","ro_bd_richmankim","drum_battlefield","siegfried","ro_bd_ringnibelungen","dissonance","lullaby","ro_bd_eternalchaos","lokis_veil","ro_dc_dontforgetme","ro_cr_providence"]);
 function survivorSongDescription(id,rank){
   const r=Math.max(1,Math.floor(rank)||1);
   return ({
@@ -396,7 +396,8 @@ function survivorSongDescription(id,rank){
     lullaby:"命中普通怪物10％機率暈眩2秒（睡眠暫以暈眩適配）。",
     ro_bd_eternalchaos:"對普通怪物的武器傷害無視物防（適配）。",
     lokis_veil:"自身沉默免疫（原封鎖技能適配）。",
-    ro_dc_dontforgetme:"命中普通怪物"+(5+2*r)+"％機率暈眩1秒（原減速暫以控制適配）。"
+    ro_dc_dontforgetme:"命中普通怪物"+(5+2*r)+"％機率暈眩1秒（原減速暫以控制適配）。",
+    ro_cr_providence:"聖屬性及惡魔種族抗性各+"+5*r+"％。"
   })[id]??"";
 }
 function survivorSelfSongStats(game,stats){
@@ -412,6 +413,7 @@ function survivorSelfSongStats(game,stats){
   if(r.ro_bd_richmankim)ext.songExp=(10+10*r.ro_bd_richmankim)/100;
   if(r.drum_battlefield){stats.atk=(stats.atk??0)+15+5*r.drum_battlefield;ext.songDef=15*r.drum_battlefield;}
   if(r.siegfried){ext.songElementResist=.03*r.siegfried;ext.songStatusResist=5*r.siegfried;}
+  if(r.ro_cr_providence)ext.renewalProvidence=.05*r.ro_cr_providence;
   if(r.ro_bd_ringnibelungen)stats.atk=(stats.atk??0)*1.2;
   if(r.dissonance)ext.songDissonance=30+10*r.dissonance;
   if(r.lullaby)ext.songLullaby=true;
@@ -424,6 +426,10 @@ function survivorSongHit(game,enemy,hit,damage,random=Math.random){
   const ext=game.stats.ext??{};
   if(ext.songLullaby&&random()<.1)game.applyStatus?.(enemy,{src:"lullaby",stun:2,stunChance:1});
   if(ext.songForget&&random()<ext.songForget)game.applyStatus?.(enemy,{src:"ro_dc_dontforgetme",stun:1,stunChance:1});
+}
+function survivorProvidenceResistance(stats,element,monster){
+  const rate=stats.ext?.renewalProvidence??0;
+  return (String(element??"").toLowerCase()==="holy"?1-rate:1)*(monster?.Race==="Demon"?1-rate:1);
 }
 function survivorSongResistance(stats,element){return ["fire","water","wind","earth"].includes(String(element??"").toLowerCase())?1-(stats.ext?.songElementResist??0):1;}
 function survivorStarComfortStats(game,stats){
