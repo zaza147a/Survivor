@@ -428,3 +428,42 @@ export function renewalEquipmentAspdBonuses(items,stats=null){
  }
  return result;
 }
+
+// Strict integer expressions used by audited equipment bonuses. No eval,
+// arbitrary variables, calls, or side effects. Division truncates toward zero.
+export function renewalRefineExpression(expression,refine){
+ if(typeof expression!=="string"||!Number.isSafeInteger(refine)||refine<0||refine>20)return null;
+ const tokens=expression.match(/getrefine\(\)|\.@r|\d+|[()+*/-]/g)??[];
+ if(tokens.join("")!==expression.replace(/\s/g,"")||tokens.length>100)return null;
+ let i=0;
+ function atom(){
+  const t=tokens[i++];
+  if(t==="("){const n=sum();if(tokens[i++]!==")")throw Error("parenthesis");return n;}
+  if(t==="-")return -atom();
+  if(t==="getrefine()"||t===".@r")return refine;
+  if(/^\d+$/.test(t??""))return Number(t);
+  throw Error("token");
+ }
+ function product(){let n=atom();while(tokens[i]==="*"||tokens[i]==="/"){const op=tokens[i++],b=atom();if(op==="/"&&b===0)throw Error("division");n=op==="*"?n*b:Math.trunc(n/b);if(!Number.isSafeInteger(n))throw Error("range");}return n;}
+ function sum(){let n=product();while(tokens[i]==="+"||tokens[i]==="-"){const op=tokens[i++],b=product();n=op==="+"?n+b:n-b;if(!Number.isSafeInteger(n))throw Error("range");}return n;}
+ try{const n=sum();return i===tokens.length&&Number.isSafeInteger(n)?n:null;}catch{return null;}
+}
+// Only scripts consisting of independent bonus statements and an optional
+// canonical refine alias are eligible. Complex control flow stays unhandled.
+export function renewalEquipmentRefineBonuses(item,refine){
+ const effects={},unsupported=[];
+ if(!["Weapon","Armor"].includes(item?.Type)||typeof item.Script!=="string")return {effects,unsupported};
+ let alias=false;
+ const commands=item.Script.split(";").map(c=>c.trim()).filter(Boolean);
+ for(const command of commands){
+  if(command===".@r = getrefine()"&&!alias){alias=true;continue;}
+  if(!/^bonus[2-5]?\s+b\w+(?:\s*,[^;{}]+)?$/.test(command))return {effects:{},unsupported:commands};
+  if(!/getrefine\(\)|\.@r/.test(command))continue;
+  const m=/^bonus\s+(bDef|bMatk|bMaxSP|bDex)\s*,\s*(.+)$/.exec(command);
+  const value=m&&(!m[2].includes(".@r")||alias)?renewalRefineExpression(m[2],refine):null;
+  if(value===null){unsupported.push(command);continue;}
+  const key={bDef:"def",bMatk:"matk",bMaxSP:"maxSp",bDex:"dex"}[m[1]];
+  effects[key]=(effects[key]??0)+value;
+ }
+ return {effects,unsupported};
+}
