@@ -5282,7 +5282,8 @@
       "key": "SM_ENDURE",
       "name": "霸體",
       "rank": 10,
-      "kind": "review",
+      "kind": "endure",
+      "cd": 10000,
       "target": "Self"
     },
     "ro_sm_fatalblow": {

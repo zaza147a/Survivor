@@ -30,7 +30,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFieldDamageMultiplier, survivorFieldAreaMultiplier, survivorSelectField, survivorRestoreField, survivorHindsightOptions, survivorHindsightRoll, survivorHindsightProc, survivorEnemyElementTarget, survivorApplyEnemyElement, survivorEnemyElementOverride, survivorDispell, survivorSpellbreaker, survivorMagicRodBlocks, survivorTryElderWillowBolt, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFieldDamageMultiplier, survivorFieldAreaMultiplier, survivorSelectField, survivorRestoreField, survivorHindsightOptions, survivorHindsightRoll, survivorHindsightProc, survivorEnemyElementTarget, survivorApplyEnemyElement, survivorEnemyElementOverride, survivorDispell, survivorSpellbreaker, survivorEndureHit, survivorMagicRodBlocks, survivorTryElderWillowBolt, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -2828,4 +2828,24 @@ test("Removed SP regeneration does not lock Ninja spells or other surviving skil
     assert.ok(survivorSkillCatalog.removed.includes(id));
     assert.equal(abilities.survivorRenewalAllowed(id), false);
   }
+});
+
+test("Endure protects for seven landed monster hits and has no reflection", () => {
+  const endure = registry.endure.create();
+  const game = {time: 0, player: {}, loadout: {survivorSupportRanks: {endure: 10}}, buffs: new Map(),
+    addBuff(key, _value, seconds) { this.buffs.set(key, seconds); }};
+  assert.equal(abilities.survivorAutomaticSupport("endure"), true);
+  assert.equal(abilities.survivorAttackCard("endure"), false);
+  assert.equal(endure.fire(game), true);
+  assert.equal(game.survivorEndure.rank, 10);
+  assert.equal(game.buffs.get("ro_endure"), 10);
+  assert.equal(endure.aim(game), null);
+  abilities.survivorEndureHit(game, undefined);
+  assert.equal(game.survivorEndure.remaining, 7);
+  for (let index = 0; index < 6; index++) abilities.survivorEndureHit(game, {});
+  assert.equal(game.survivorEndure.remaining, 1);
+  abilities.survivorEndureHit(game, {});
+  assert.equal(game.survivorEndure, null);
+  assert.equal(game.buffs.has("ro_endure"), false);
+  assert.equal(endure.aim(game).kind, "self");
 });
