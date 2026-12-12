@@ -222,8 +222,22 @@ function survivorIncomingBaseDamage(game,enemy,nativeDamage){
   const original=renewalEffectiveMonsterStats(monster,game.time,enemy.survivorQuagmire);
   return renewalScaledMonsterNormalAttack(original,enemy.def.damage,nativeDamage,ge())??nativeDamage;
 }
+function survivorEquipmentAutocast(game,enemy,hit,damage){
+  if(damage<=0||enemy.hp<=0||enemy.dead||enemy.removed||game.player.dead||hit.survivorEquipmentProc||hit.final||hit.part||hit.survivorCritical===undefined)return;
+  const ctx=game.stats.ext?.renewalLoadout;
+  if(!ctx?.complete)return;
+  const ids={MG_COLDBOLT:"coldbolt",MG_FIREBOLT:"firebolt",SM_BASH:"bash"};
+  const rows=renewalRollEquipmentAutocasts(ctx.equipmentSkills?.autocasts,new Set(Object.keys(ids)),ge);
+  for(const row of rows){
+    const id=ids[row.skill],skill=survivorRenewal[id];
+    if(!skill||row.level>skill.rank)continue;
+    const weapon={id,survivorEquipmentProcRank:row.level,element:ctx.attackElement?.toLowerCase()??"neutral",mod:()=>({dmg:0,hit:{}})};
+    // Schedule outside the current damage stack; never enter the active cast gate.
+    game.schedule(.01,()=>{if(!game.player.dead&&!enemy.dead&&!enemy.removed&&enemy.hp>0&&game.state!=="over")survivorRenewalAttack(game,weapon,skill,{e:enemy});});
+  }
+}
 function survivorOriginalHitElement(game,enemy,hit){
-  if(hit.survivorCritical===undefined||hit.final||hit.survivorFireExtra)return null;
+  if((hit.survivorCritical===undefined&&!hit.survivorEquipmentProc)||hit.final||hit.survivorFireExtra)return null;
   const ctx=game.stats.ext?.renewalLoadout;
   if(!ctx?.complete||ctx.dualWield||!ctx.attackElement)return null;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
@@ -283,7 +297,7 @@ function survivorRefreshRenewalStats(stats){
                           'const g=(renewalPlayerStatusBlocks(this,"move")?0:1)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))')
     # Separate equipment status rolls from the native skill status rolls.
     source = replace_once(source, 'if(this.applyStatus(e,s),n.stunChance',
-                          'if(this.applyStatus(e,s),y>0&&e.hp>0&&!e.def.boss&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(n.ext?.renewalLoadout?.statusRates?.attack,ge)),n.stunChance')
+                          'if(this.applyStatus(e,s),y>0&&e.hp>0&&!e.def.boss&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(n.ext?.renewalLoadout?.statusRates?.attack,ge)),survivorEquipmentAutocast(this,e,s,y),n.stunChance')
     # Only the native ordinary arrow sprite from a ranged monster is classified.
     source = replace_once(source, 'this.hurtPlayer(b,e),!0):p>o',
                           'this.hurtPlayer(b,e,false,undefined,false,u&&!!e.def.ranged?.arrow),!0):p>o')
