@@ -159,6 +159,20 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const defender=renewalEffectiveMonsterStats(monster,game.time,enemy.survivorQuagmire);
   return renewalDefenseDamage(damage,defender,kind,{ignoreDefense:hit.ignoreDefense===true})??damage;
 }
+function survivorSkinTemperMultiplier(stats,element,normal){
+  const rank=stats.ext?.renewalSkinTemper??0;
+  const type=String(element??(normal?"neutral":"")).toLowerCase();
+  return type==="fire"?1-rank*.05:type==="neutral"?1-rank*.01:1;
+}
+function survivorApplyBasicAdrenaline(game,weapon){
+  if(!weapon||weapon.survivorAdrenalineWrapped)return;
+  const original=weapon.finalCooldown.bind(weapon);
+  weapon.finalCooldown=function(g){
+    const seconds=original(g);
+    return Math.max(.14,seconds/(1+(g.stats.ext?.renewalAdrenaline??0)));
+  };
+  weapon.survivorAdrenalineWrapped=true;
+}
 function survivorIncomingBaseDamage(game,enemy,nativeDamage){
   if(!game.stats.ext?.renewalDerived?.complete||!enemy||game.endless||enemy.trap)return nativeDamage;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
@@ -199,6 +213,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'if(!s&&ge()<i){this.addFx(hd(ze("fx_miss"', 'const survivorAvoidance=!s&&survivorNormal?survivorIncomingNormal(this,t):null;if(!s&&(survivorAvoidance!==null?survivorAvoidance!=="hit":ge()<i)){this.addFx(hd(ze("fx_miss"')
     source = replace_once(source, 'Math.max(1,Math.round((e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))',
                           'Math.max(1,Math.round(survivorAvoidance==="hit"?(renewalDefenseDamage(e,this.stats.ext.renewalDerived,"weapon")??e)*(1-y):(e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))')
+    source = replace_once(source, 'b&&kj(b,y);', 'b&&kj(b,y);survivorApplyBasicAdrenaline(this,b);')
     # Six-stat affixes are applied once, without the legacy refine multiplier.
     # User's equipment rule: no built-in custom bonuses or map-tier growth.
     # Original item scripts are a separate future audit, not silently substituted.
@@ -288,9 +303,9 @@ function survivorRefreshRenewalStats(stats){
          'survivorRenewalStats(this,t);const s=this.buffValue("agiDex");t.agi*=1+s'),
         ('if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
          'if(!s){e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);'
-         'if(t?.survivorProvoke?.until>this.time)e*=1+t.survivorProvoke.attack;}'),
+         'e*=survivorSkinTemperMultiplier(this.stats,element,survivorNormal);if(t?.survivorProvoke?.until>this.time)e*=1+t.survivorProvoke.attack;}'),
         ('damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;',
-         'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical};t*=survivorWeaponDamageRatio(this,e,survivorAccuracy.critical,s.src);}survivorMagnumHit(this,e,t,s);'),
+         'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical};t*=survivorWeaponDamageRatio(this,e,survivorAccuracy.critical,s.src);t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}survivorMagnumHit(this,e,t,s);'),
         # Filter an automatic redraw before sampling, so an exhausted build never loops.
         ('rollChoices(){const e=this.upgradeChoices(),t=this.freshChoices(),',
          'rollChoices(accept=()=>true){const e=this.upgradeChoices().filter(card=>survivorAttackCard(card.id)&&accept(card)),t=this.freshChoices().filter(card=>survivorAttackCard(card.id)&&accept(card)),'),
