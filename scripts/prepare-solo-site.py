@@ -673,7 +673,7 @@ function survivorTradePrice(characterId,price,direction){
 
 
     # Render the canonical Renewal skill list in the existing character panel.
-    source = 'import {learnJobSkill,saveCurrentJob} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
+    source = 'import {learnJobSkill,saveCurrentJob,inheritedSkills} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
     source = replace_once(source, 'Uh=()=>{const I=Se("cp-trees"),P=', 'Uh=()=>{if(survivorSolo&&survivorSkillTree.jobs[t.job]){survivorRenderSkillTree(t,next=>{Object.assign(t,next);n();Ja()});return}const I=Se("cp-trees"),P=')
     source += """
 function survivorRenderSkillTree(character,save){
@@ -706,6 +706,10 @@ function survivorRenderSkillTree(character,save){
   }
 }
 """
+
+    # Disable old talent-derived combat modifiers and starting skills in Renewal loadouts.
+    source = replace_once(source, 'for(const[v,x]of Object.entries(a.talents)){const k=It[v];', 'for(const[v,x]of Object.entries(survivorSkillTree.jobs[a.job]?{}:a.talents)){const k=It[v];')
+    source = replace_once(source, 'function coffeeEligible(g){return [...new Set([...survivorEligibleSkills(g),...Object.keys(g.loadout?.survivorAttackRanks??{})])].filter(survivorAttackCard)}', 'function coffeeEligible(g){return survivorSkillTree.jobs[g.classDef.id]?Object.keys(g.loadout?.survivorAttackRanks??{}).filter(survivorAttackCard):[...new Set([...survivorEligibleSkills(g),...Object.keys(g.loadout?.survivorAttackRanks??{})])].filter(survivorAttackCard)}')
 
     # Carry unspent run Zeny through the existing guarded settlement paths.
     source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:a.zeny,killsBy:Object.fromEntries(a.killsBy??[])')
