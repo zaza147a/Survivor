@@ -990,3 +990,15 @@ test('normal attacks check perfect dodge even against critical before ordinary f
  assert.equal(renewalNormalAttackAvoidance(attacker,defender,{luckyRoll:.03,hitRoll:.99,critical:true}),'hit');
  assert.equal(renewalNormalAttackAvoidance(attacker,{}, {luckyRoll:0,hitRoll:0}),null);
 });
+
+import {renewalMonsterAttackRoll} from './survivor-renewal-stats.mjs';
+test('original monster attack rolls preserve physical base ATK and separate MATK',()=>{
+ const stats={statusAtk:30,weaponAtkMin:80,weaponAtkMax:120,matkMin:50,matkMax:90};
+ assert.equal(renewalMonsterAttackRoll(stats,'weapon',0),110);
+ assert.equal(renewalMonsterAttackRoll(stats,'weapon',.999999),149);
+ assert.equal(renewalMonsterAttackRoll(stats,'magic',0),50);
+ assert.equal(renewalMonsterAttackRoll(stats,'magic',.999999),89);
+ assert.equal(renewalMonsterAttackRoll({...stats,weaponAtkMax:80},'weapon',.5),110);
+ assert.equal(renewalMonsterAttackRoll(stats,'weapon',1),null);
+ assert.equal(renewalMonsterAttackRoll({},'magic',0),null);
+});
