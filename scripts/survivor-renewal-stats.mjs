@@ -71,6 +71,13 @@ export function renewalMonsterAttackRoll(stats,kind,roll){
   if(![min,max,base].every(Number.isFinite)||min<0||max<min||base<0)return null;
   return Math.trunc(base)+Math.trunc(min)+Math.floor(roll*(Math.trunc(max)-Math.trunc(min)));
 }
+// Preserve the Survivor instance's existing difficulty, elite and spawn
+// modifiers without applying them a second time to the original attack roll.
+export function renewalScaledMonsterNormalAttack(stats,nativeBase,nativeCurrent,roll){
+  if(!Number.isFinite(nativeBase)||nativeBase<=0||!Number.isFinite(nativeCurrent)||nativeCurrent<0)return null;
+  const raw=renewalMonsterAttackRoll(stats,"weapon",roll);
+  return raw===null?null:Math.max(nativeCurrent>0?1:0,Math.round(raw*nativeCurrent/nativeBase));
+}
 export function renewalMonsterRecord(enemy, catalog, mapping){
   const id=enemy?.def?.id;
   if(typeof id!=="string"||!Object.hasOwn(mapping,id))return null;
