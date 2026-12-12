@@ -1191,3 +1191,27 @@ test('original equipped gear retains ASPD penalties without executing conditiona
  assert.deepEqual(renewalEquipmentAspdBonuses([get(1387)]),{aspdFlat:0,aspdRate:0});
  assert.equal(renewalEquipmentAspd(175,0,-40),167);
 });
+
+test("Sonic Blow uses one aggregate damage event with HP threshold and one stun roll",()=>{
+ const mob={x:40,y:0,hp:500,maxHp:1000,def:{}};
+ const full=cast("sonic_blow",10,{enemies:[mob]});
+ assert.equal(full.length,1);
+ assert.equal(full[0].damage,1200);
+ assert.equal(full[0].effect.stunChance,.3);
+ assert.equal(full[0].effect.stun,4.5);
+ mob.hp=499;
+ assert.equal(cast("sonic_blow",10,{enemies:[mob]})[0].damage,1800);
+ assert.equal(cast("sonic_blow",1,{enemies:[mob]})[0].damage,450);
+ assert.equal(renewal.sonic_blow.hits,-8);
+ assert.equal(renewal.sonic_blow.cd,1000);
+ assert.ok(registry.sonic_blow.weapons.includes("카타르"));
+});
+test("Sand Attack has Earth element and original blind chance and duration",()=>{
+ const mob={x:40,y:0,def:{}};
+ const hits=cast("sand_attack",1,{enemies:[mob]});
+ assert.equal(hits.length,1);
+ assert.equal(hits[0].damage,130);
+ assert.equal(hits[0].effect.element,"earth");
+ assert.equal(hits[0].effect.blindChance,.2);
+ assert.equal(hits[0].effect.blind,18);
+});
