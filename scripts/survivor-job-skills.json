@@ -5043,7 +5043,7 @@
       "key": "SL_BARDDANCER",
       "name": "吟遊詩人和舞孃的靈魂",
       "rank": 5,
-      "kind": "review",
+      "kind": "classSpirit",
       "target": "Self",
       "classSpirit": true,
       "spiritJob": "bard"
