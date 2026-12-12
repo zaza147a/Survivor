@@ -655,6 +655,7 @@ function survivorTradePrice(characterId,price,direction){
     shop = replace_once(shop, 'C=survivorNpcBasePrice(M,"buy",hb[M])*E', 'C=survivorTradePrice(e,survivorNpcBasePrice(M,"buy",hb[M]),"buy")*E')
     source = source[:shop_start] + shop + source[shop_end:]
     shutil.copyfile(ROOT / "scripts" / "survivor-ro-job-progress.mjs", bundle.parent / "survivor-ro-job-progress.mjs")
+    shutil.copyfile(ROOT / "scripts" / "survivor-ro-skill-tree.mjs", bundle.parent / "survivor-ro-skill-tree.mjs")
 
 
     # Armory uses per-item prices, including the learned merchant discount.
