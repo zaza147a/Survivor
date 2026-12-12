@@ -290,7 +290,8 @@ async function survivorStartPreview(form, skills, reopen) {
       game.renderWorld();
       if ((room.nextUpdate ?? -1) > game.time) return;
       let damage = 0;
-      for (const id of skills) for (const amount of game.dmgLog.get(id)?.values() ?? []) damage += amount;
+      const measured = skills.includes("abracadabra") ? new Set([...skills, ...Object.keys(survivorHindsightRequirements)]) : skills;
+      for (const id of measured) for (const amount of game.dmgLog.get(id)?.values() ?? []) damage += amount;
       telemetry.textContent = "Lv " + game.level + "　傷害 " + Math.round(damage).toLocaleString() + "　HP " + Math.round(game.hp);
       room.nextUpdate = game.time + .15;
     };

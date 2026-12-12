@@ -387,6 +387,8 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'this.hurtPlayer(Math.round(e.damage*t.mult),e)', 'this.hurtPlayer(Math.round(e.damage*t.mult),e,false,undefined,false,false,true)')
     source = replace_once(source, 'R.radius&&this.hurtPlayer(p.damage,p)', 'R.radius&&this.hurtPlayer(p.damage,p,false,undefined,false,false,true)')
     source = replace_once(source, 'f.radius&&this.hurtPlayer(e.damage,e)', 'f.radius&&this.hurtPlayer(e.damage,e,false,undefined,false,false,true)')
+    source = replace_once(source, 'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0)',
+                          'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0,undefined,false,false,true)')
     source = replace_once(source, '<s&&this.hurtPlayer(o)', '<s&&this.hurtPlayer(o,undefined,false,undefined,false,false,true)')
     # Only known normal melee contacts are classified; boss spells and fixed hits stay native.
     source = replace_once(source, 'if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',

@@ -4909,7 +4909,9 @@
       "key": "SA_ABRACADABRA",
       "name": "隨機技能",
       "rank": 10,
-      "kind": "review",
+      "kind": "attack",
+      "fixed": 2000,
+      "cd": 3000,
       "magic": true,
       "target": "Self"
     },

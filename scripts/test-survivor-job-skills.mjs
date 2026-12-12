@@ -22,6 +22,7 @@ const scope = {
   re: {icons: new Map(Object.entries(manifest.icons))},
   coffeePlayImpact() {},
   dt:64,
+  ge: () => 0,
   xt: (key, x, y) => ({key, x, y}),
   survivorNativeFrostFx: (_game,x,y) => ({key:"frost",x,y}),
   eligibleSkillIds: (game, _registry, pool) => [...pool.map(skill => skill.id), ...game.loadout.learned],
@@ -2725,4 +2726,29 @@ test("Saved whole-run endows are reapplied only from configured skills", () => {
     assert.equal(abilities.survivorAutomaticSupport(id),true);
     assert.equal(abilities.survivorAttackCard(id),false);
   }
+});
+
+test("Abracadabra casts one eligible spell through the attack category", () => {
+  const id = "abracadabra";
+  const weapon = registry[id].create();
+  const enemy = {x: 40, y: 0, def: {}};
+  const hits = [];
+  const game = {
+    time: 0, player: {x: 0, y: 0}, stats: {atk: 100, matk: 100},
+    loadout: {survivorAttackRanks: {[id]: 3, firebolt: 10}},
+    skillMod: () => ({dmg: 0, reach: 0, hit: {}}),
+    priorityEnemies: () => [enemy], fxRoom: () => false,
+    schedule: (_delay, callback) => callback(),
+    damageEnemy: (target, damage, hit) => hits.push({target, damage, hit}),
+  };
+  assert.equal(abilities.survivorAttackCard(id), true);
+  assert.equal(abilities.survivorAutomaticSupport(id), false);
+  assert.equal(weapon.noRepeat, true);
+  assert.equal(weapon.castByLevel(3), 2);
+  assert.equal(weapon.fire(game), true);
+  assert.equal(hits.length, 3);
+  assert.ok(hits.every(hit => hit.target === enemy && hit.hit.src === "firebolt"));
+  enemy.dead = true;
+  assert.equal(weapon.fire(game), false);
+  assert.equal(hits.length, 3);
 });

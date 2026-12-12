@@ -135,6 +135,7 @@ function survivorCastMovementMultiplier(game) {
 function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
+  if (id === "abracadabra") return "從已實裝的九種攻擊魔法中隨機施放一招，等級以隨機技能等級及抽中技能的上限為準。固定詠唱2秒、冷卻3秒。";
   if (id === "ro_sa_freecast") return "減輕詠唱移動懲罰（未學習時為50％），移速為平常的 " + (10000 / (175 - 5 * rank)).toFixed(2) + "％，不改技能冷卻及共用攻擊後延遲。";
   if(id==="ro_as_poisonreact")return "受物理普通攻擊時50％機率反擊Lv5施毒，最多 "+Math.floor(rank/2)+" 次。格擋毒屬性普通攻擊後，下一次普攻倍率增加 "+30*rank+" 個百分點。增益採5.5～10秒適配。";
   if(id==="enchant_poison")return "賦予武器毒屬性，整場有效。普攻有 "+(2.5+.5*rank)+"％基礎機率使敵人中毒；敵方中毒持續 "+10*rank+" 秒。";
@@ -1157,6 +1158,18 @@ function survivorEnemyElementOverride(game,enemy,original){
   const change=enemy?.survivorElementChange;
   return change?.until>game.time&&!enemy.def?.boss&&!enemy.def?.t3?{Element:change.element,ElementLevel:1}:original;
 }
+function survivorAbracadabraOptions(game, rank) {
+  return Object.keys(survivorHindsightRequirements).flatMap(id => {
+    const skill = survivorRenewal[id];
+    if (skill?.kind !== "attack" || skill.magic !== true) return [];
+    const spell = survivorRenewalWeapon(id, skill);
+    spell.survivorCastRank = Math.min(rank, skill.rank);
+    spell.mod = () => ({dmg: 0, hit: {}});
+    const aim = spell.aim(game);
+    return aim ? [{spell, aim}] : [];
+  });
+}
+
 function survivorHindsightOptions(game,rank){
   const learned=game.loadout?.survivorAttackRanks??{};
   return Object.keys(survivorHindsightRequirements).filter(id=>rank>survivorHindsightRequirements[id]&&Number(learned[id])>0&&survivorAttackCard(id));
@@ -2181,6 +2194,12 @@ function survivorPlaceHunterTrap(game, weapon, skill, point, rank) {
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
+  if (weapon.id === "abracadabra") {
+    const options = survivorAbracadabraOptions(game, rank);
+    if (!options.length) return false;
+    const {spell, aim: spellAim} = options[Math.floor(ge() * options.length)];
+    return spell.fire(game, spellAim);
+  }
   const centered = skill.target === "Self";
   if (!target && !centered) return false;
   if (["ninjaIceMeteor", "ninjaLightning", "ninjaWindLine"].includes(skill.behavior)) {
@@ -2408,6 +2427,7 @@ function survivorRenewalWeapon(id, skill, create) {
   // Concentration is now a passive and has no factory. Use the audited active shell.
   const weapon = create?.() ?? we.bash.create();
   weapon.id = id;
+  if (id === "abracadabra") weapon.noRepeat = true;
   weapon.coffeeMaxLevel = skill.rank;
   weapon.castByLevel = level => {
     const rank = weapon.survivorBaseRank ?? level;
@@ -2436,6 +2456,8 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if (id === "abracadabra") return survivorAbracadabraOptions(game, survivorBaseSkillRank(game, weapon)).length
+      ? {kind: "self", e: game.player} : null;
     if (skill.kind==="hindsight"&&!survivorHindsightOptions(game,survivorBaseSkillRank(game,weapon)).length)return null;
     if (skill.kind==="elementField") return game.survivorActiveField ? null : {kind:"self",e:game.player};
     if (Object.hasOwn(survivorWeaponEndowElements, id)) {
@@ -2660,7 +2682,7 @@ function survivorEquipLoadoutSupports(game){
 
 function survivorBaseSkillRank(game, weapon) {
   const max = survivorRenewal[weapon.id]?.rank ?? 1;
-  return Math.max(1, Math.min(max, game.loadout?.survivorAttackRanks?.[weapon.id] ?? game.loadout?.survivorSupportRanks?.[weapon.id] ?? weapon.survivorBaseRank ?? (game.loadout?.survivorAttackRanks ? 1 : weapon.rank) ?? 1));
+  return Math.max(1, Math.min(max, weapon.survivorCastRank ?? game.loadout?.survivorAttackRanks?.[weapon.id] ?? game.loadout?.survivorSupportRanks?.[weapon.id] ?? weapon.survivorBaseRank ?? (game.loadout?.survivorAttackRanks ? 1 : weapon.rank) ?? 1));
 }
 
 function survivorEstimationLearned(character){
