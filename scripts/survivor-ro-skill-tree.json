@@ -376,17 +376,9 @@
       "inherits": [],
       "skills": [
         {
-          "key": "MC_INCCARRY",
-          "max": 10,
-          "requires": {},
-          "id": "enlarge_weight"
-        },
-        {
           "key": "MC_DISCOUNT",
           "max": 10,
-          "requires": {
-            "MC_INCCARRY": 3
-          },
+          "requires": {},
           "id": "discount"
         },
         {
@@ -396,14 +388,6 @@
             "MC_DISCOUNT": 3
           },
           "id": "overcharge"
-        },
-        {
-          "key": "MC_PUSHCART",
-          "max": 10,
-          "requires": {
-            "MC_INCCARRY": 5
-          },
-          "id": "pushcart"
         },
         {
           "key": "MC_MAMMONITE",

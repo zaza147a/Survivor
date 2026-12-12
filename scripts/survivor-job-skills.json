@@ -62,10 +62,8 @@
       "throw_stone"
     ],
     "merchant": [
-      "enlarge_weight",
       "discount",
       "overcharge",
-      "pushcart",
       "mammonite",
       "cart_revolution",
       "crazy_uproar"
@@ -2884,12 +2882,6 @@
       "rank": 10,
       "kind": "review"
     },
-    "enlarge_weight": {
-      "key": "MC_INCCARRY",
-      "name": "負重量上升",
-      "rank": 10,
-      "kind": "review"
-    },
     "crazy_uproar": {
       "key": "MC_LOUD",
       "name": "大聲吶喊",
@@ -2925,12 +2917,6 @@
     "overcharge": {
       "key": "MC_OVERCHARGE",
       "name": "高價賣出",
-      "rank": 10,
-      "kind": "review"
-    },
-    "pushcart": {
-      "key": "MC_PUSHCART",
-      "name": "手推車使用",
       "rank": 10,
       "kind": "review"
     },
@@ -6143,6 +6129,8 @@
     "ro_cr_devotion",
     "ro_bs_unfairlytrick",
     "ro_am_berserkpitcher",
-    "ro_pr_slowpoison"
+    "ro_pr_slowpoison",
+    "enlarge_weight",
+    "pushcart"
   ]
 }

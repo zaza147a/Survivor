@@ -38,7 +38,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 317);
+  assert.equal(Object.keys(renewal).length, 315);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -3447,4 +3447,17 @@ test("Slow Poison is excluded from the solo skill tree",()=>{
  assert.equal(abilities.survivorCatalogJobPool("priest").includes(id),false);
  assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
  assert.equal(abilities.survivorRenewalAllowed("ro_tf_detoxify"),true);
+});
+
+test("Solo inventory removes weight and cart prerequisites without removing trade or cart attacks",()=>{
+ const tree=read("./survivor-ro-skill-tree.json");
+ for(const id of ["enlarge_weight","pushcart"]){
+  assert.ok(survivorSkillCatalog.removed.includes(id));
+  assert.equal(abilities.survivorRenewalAllowed(id),false);
+  assert.equal(abilities.survivorCatalogJobPool("merchant").includes(id),false);
+  assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
+ }
+ assert.deepEqual(tree.jobs.merchant.skills.find(s=>s.id==="discount").requires,{});
+ assert.ok(tree.jobs.merchant.skills.some(s=>s.id==="overcharge"));
+ assert.equal(abilities.survivorRenewalAllowed("cart_revolution"),true);
 });
