@@ -24,3 +24,18 @@ export function rollRenewalDrops(monster,items,{rng=Math.random,mvpReward=false}
   }
   return out;
 }
+
+// Single attempt per defeated monster: survivor adaptation, not a repeatable cast.
+export function rollRenewalSteal(monster,items,{rank=0,dex=0,rng=Math.random}={}){
+  const level=Math.max(0,Math.min(10,Math.floor(rank)||0));
+  if(!level||!monster||monster.Modes?.Mvp||monster.Modes?.StatusImmune)return null;
+  const chance=Math.max(0,Math.min(100,Math.trunc((dex-(monster.Dex??0))/2)+6*level+4));
+  if(rng()*100>=chance)return null;
+  for(const drop of monster.Drops??[]){
+    const item=items[drop.Item];
+    if(drop.StealProtected||!item||item.category==="card"||!["zeny","equipment","material"].includes(item.category))continue;
+    if(item.category==="zeny"&&!Number.isFinite(item.npcSell))continue;
+    if(rng()*10000<(drop.Rate??0))return {category:item.category,id:item.Id,zeny:item.category==="zeny"?item.npcSell:0};
+  }
+  return null;
+}

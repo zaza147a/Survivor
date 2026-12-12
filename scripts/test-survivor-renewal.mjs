@@ -390,3 +390,14 @@ test("learned merchant trade skills remain active after switching jobs without e
  assert.deepEqual(Array.from({length:11},(_,i)=>merchantTradePercent(i)),[0,7,9,11,13,15,17,19,21,23,24]);
  assert.equal(merchantNpcPrice({job:"mage"},1000,"buy"),1000);
 });
+
+
+test("Renewal steal checks DEX and rank, excludes cards and protected drops, and returns at most one item",async()=>{
+ const {rollRenewalSteal}=await import("./survivor-renewal-drops.mjs");
+ const monster={Dex:10,Drops:[{Item:"card",Rate:10000},{Item:"protected",Rate:10000,StealProtected:true},{Item:"junk",Rate:10000},{Item:"equip",Rate:10000}]};
+ const items={card:{Id:1,category:"card"},protected:{Id:2,category:"material"},junk:{Id:3,category:"zeny",npcSell:12},equip:{Id:4,category:"equipment"}};
+ assert.equal(rollRenewalSteal(monster,items,{rank:0,rng:()=>0}),null);
+ assert.equal(rollRenewalSteal(monster,items,{rank:1,dex:10,rng:()=>.5}),null);
+ assert.deepEqual(rollRenewalSteal(monster,items,{rank:10,dex:10,rng:()=>0}),{category:"zeny",id:3,zeny:12});
+ assert.equal(rollRenewalSteal({...monster,Modes:{Mvp:true}},items,{rank:10,rng:()=>0}),null);
+});
