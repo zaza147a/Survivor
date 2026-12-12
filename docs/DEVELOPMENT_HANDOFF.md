@@ -209,3 +209,5 @@
 - 2cf3932 / 6f372a7 / 87b5800：固定rAthena battle.cpp確認普攻完全迴避在暴擊及一般命中前判定（flee2/1000）；新增helper及回歸測試，生成單人版兩處明確普通近身攻擊事件接入怪物HIT、玩家FLEE/完全迴避與硬軟DEF。成功命中改用Renewal DEF替代native armor/DEF，保留其他減傷乘區；無完整映射仍走native。怪物攻擊基礎傷害仍用現有p.damage/e.damage，怪物暴擊、遠程/魔法/特殊技能、多人端、完全迴避獨立特效及圍攻FLEE懲罰未完成。前版fb57858 CI 48930791950查詢時in_progress，本輪CI與瀏覽器未確認。未改其他分支或職業平衡。
 
 - b57138c：前版054a26f CI 48930942077 的79項測試全部通過，但Build the solo client失敗，原因prepare-client.py已將hurtPlayer第四參數改成element，而solo patch仍找舊簽名。修正為保留element第四參數，普通近戰分類使用第五參數，兩處呼叫傳undefined保留原元素推導。未改戰鬥倍率或測試；新CI及部署尚待確認。未修改其他分支。
+
+- 120ec0c / ee5efc7：固定rAthena status.cpp、battle.cpp及conf/battle/battle.conf核對怪物ATK/MATK；原版怪物物理基礎攻擊STR+Lv加80～120%資料庫ATK浮動，非暴擊roll上界不含；魔法基礎範圍INT+Lv+70～130%資料庫MATK，不再加物理基礎ATK。新增獨立roll及邊界測試；尚未替換現有怪物damage，需先釐清原生時間、難度、MVP乘區避免重複或丟失；魔法技能專屬倍率與原版MATK實際抽樣路徑仍待核對。未改其他分支或職業平衡。新CI尚未確認。
