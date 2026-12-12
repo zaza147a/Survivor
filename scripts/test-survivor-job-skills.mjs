@@ -1231,3 +1231,15 @@ test("native instant release without explicit aim fires Bash and Double Strafe",
   assert.equal(weapon.fire(game,{e:target}),true,id+" explicit cast target");
  }
 });
+
+test("preview configures chosen skills before constructing combat and rejects missing attacks",()=>{
+ const preview=readFileSync(new URL("./survivor-skill-preview.js",import.meta.url),"utf8");
+ const start=preview.indexOf("const loadout = yg(c)");
+ const construct=preview.indexOf("new Is(",start);
+ for(const field of ["survivorAttackRanks","survivorSupportRanks","survivorPassiveRanks"]){
+  const index=preview.indexOf("loadout."+field+"=",start);
+  assert.ok(index>start&&index<construct,field);
+ }
+ assert.match(preview,/weapon\.survivorBaseRank=survivorRenewal\[weapon\.id\]\.rank/);
+ assert.match(preview,/if\(missing\.length\)throw Error/);
+});
