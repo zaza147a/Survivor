@@ -1272,9 +1272,13 @@
       "key": "AL_CRUCIS",
       "name": "天使之光",
       "rank": 10,
-      "kind": "review",
+      "kind": "signumCrucis",
       "magic": true,
-      "target": "Self"
+      "target": "Self",
+      "range": 15,
+      "cast": 350,
+      "fixed": 150,
+      "delay": 2000
     },
     "ro_al_cure": {
       "key": "AL_CURE",

@@ -241,6 +241,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if(skill.behavior==="celestialWarmth")return "自身周圍3×3範圍100％ATK，普通怪物擊退兩格，持續"+survivorRenewalValue(skill.duration,rank)/1000+"秒；共用攻擊後延遲，三種溫暖互斥。";
   if(skill.kind==="musicLesson")return "樂器武器傷害每級＋3，技能攻速加成每級＋1。";
   if(skill.kind==="danceLesson")return "鞭類武器傷害每級＋3，暴擊率每級＋1％。";
+  if(id==="signum_crucis")return "自身周圍15格內符合條件的普通不死及惡魔怪物DEF降低"+(10+4*rank)+"％，持續至死亡；首領免疫。";
   if(id==="ro_pr_turnundead")return "對不死種族或不死屬性目標施放，依Base、INT、LUK及目標剩餘HP機率即死（最高70％），首領免疫即死；失敗造成"+rank+"倍MATK聖屬性傷害，無視魔防。";
   if(skill.kind==="suffragium")return "自身可變詠唱縮短"+(15*rank)+"％，持續10秒，不影響固定詠唱。";
   if(skill.kind==="statusRecovery")return "自身可行動時解除黑暗、混亂及詛咒（單人適配）。";
@@ -653,6 +654,11 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       buff(stats => { stats.str += 4; stats.atk += 30; });
       coffeePlayImpact(game, game.player, "str_loud");
       return true;
+    case "signumCrucis": {
+      const targets=survivorSignumTargets(game);
+      for(const enemy of targets)enemy.survivorSignumDef=10+4*rank;
+      return targets.length>0;
+    }
     case "suffragium": {
       if(game.survivorRenewalBuffs?.get(weapon.id)?.until>game.time)return false;
       buff(stats=>{(stats.ext??={}).priestCast=.15*rank;});return true;
@@ -881,6 +887,21 @@ function survivorSuitonAt(game, point) {
   return field;
 }
 
+function survivorSignumTarget(game,enemy){
+  if(!enemy||enemy.dead||enemy.removed||enemy.def?.boss||enemy.def?.t3||enemy.hiddenUntil>game.time||enemy.survivorSignumDef>0)return false;
+  const original=survivorOriginalMonster(enemy);
+  if(!original||original.Modes?.StatusImmune||original.Modes?.Mvp)return false;
+  const effective=survivorEnemyElementOverride(game,enemy,original)??original;
+  return original.Race==="Demon"||original.Race==="Undead"||effective.Element==="Undead";
+}
+function survivorSignumTargets(game){
+  const {x,y}=game.player,range=15*32;
+  return game.enemiesInRadius(x,y,Math.SQRT2*range).filter(e=>Math.abs(e.x-x)<=range&&Math.abs(e.y-y)<=range&&survivorSignumTarget(game,e));
+}
+function survivorSignumDefense(enemy,stats){
+  if(!enemy.def?.boss&&!enemy.def?.t3&&enemy.survivorSignumDef>0)stats.hardDef-=Math.trunc(stats.hardDef*Math.min(50,enemy.survivorSignumDef)/100);
+  return stats;
+}
 function survivorEffectiveMonsterStats(game, enemy, original) {
   const agiPenalty = survivorSuitonAt(game, enemy)?.agiPenalty ?? 0;
   const stats = renewalEffectiveMonsterStats(original, game.time, enemy.survivorQuagmire, agiPenalty);
@@ -893,7 +914,7 @@ function survivorEffectiveMonsterStats(game, enemy, original) {
     stats.hardDef = Math.trunc(stats.hardDef / 2);
     stats.hardMdef = Math.trunc(stats.hardMdef * 1.25);
   }
-  return survivorEsDefense(game,enemy,stats);
+  return survivorEsDefense(game,enemy,survivorSignumDefense(enemy,stats));
 }
 
 function survivorCrimsonFireFormation(game, weapon, skill, rank) {
@@ -3249,6 +3270,7 @@ function survivorRenewalWeapon(id, skill, create) {
     }
     if (id === "ro_nj_issen" && !survivorNinjaSoulActive(game)) return null;
     if (id === "ro_wz_estimation") return null;
+    if (id === "signum_crucis") return survivorSignumTargets(game).length?{kind:"self",e:game.player}:null;
     if (id === "ro_pr_strecovery") return survivorStatusRecoveryReady(game)?{kind:"self",e:game.player}:null;
     if (id === "ro_al_cure") return survivorCureReady(game) ? {kind: "self", e: game.player} : null;
     if (id === "ro_nj_tatamigaeshi") return survivorTatamiTargets(game, survivorBaseSkillRank(game, weapon)).length
@@ -3385,7 +3407,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["signumCrucis","suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
