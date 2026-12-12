@@ -3942,7 +3942,7 @@
       "key": "MO_DODGE",
       "name": "移花接木",
       "rank": 10,
-      "kind": "review"
+      "kind": "monkDodge"
     },
     "fury": {
       "key": "MO_EXPLOSIONSPIRITS",
@@ -4006,7 +4006,7 @@
       "key": "MO_IRONHAND",
       "name": "鐵沙掌",
       "rank": 10,
-      "kind": "review"
+      "kind": "ironHand"
     },
     "ro_mo_kitranslation": {
       "key": "MO_KITRANSLATION",
@@ -4853,7 +4853,7 @@
       "key": "SA_ADVANCEDBOOK",
       "name": "進化之書",
       "rank": 10,
-      "kind": "review"
+      "kind": "advancedBook"
     },
     "hindsight": {
       "key": "SA_AUTOSPELL",

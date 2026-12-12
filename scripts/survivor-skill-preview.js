@@ -247,9 +247,9 @@ async function survivorStartPreview(form, skills, reopen) {
     // A preview-only purse lets the maximum-rank Zeny skill fire without a save.
     if (skills.includes("ro_nj_zenynage")) game.zeny = 100000;
     if (skills.some(id => survivorRenewal[id]?.coins)) game.survivorCoins = 10;
-    // Keep ordinary shots enabled when testing their passive proc.
+    // Preserve basic attacks when a selected passive needs that damage route.
     const basicWeapon = game.weapons.find(weapon => weapon.id === game.basicAttack);
-    if (basicWeapon && !skills.includes("chain_action")) basicWeapon.timer = 1e8;
+    if (basicWeapon && !skills.some(id => ["chain_action","ro_mo_ironhand","ro_sa_advancedbook"].includes(id))) basicWeapon.timer = 1e8;
     coffeePlaceTargets(game);
     game.gainExp = () => {};
     await game.world3d.whenReady();
@@ -258,7 +258,7 @@ async function survivorStartPreview(form, skills, reopen) {
     survivorPreviewElement("active").textContent = La(_e(c.job), c.look.gender) + " · " + skills.map(id => d(we[id].name)).join("、");
     speed.onchange = () => { room.speed = Number(speed.value); };
     survivorPreviewElement("back").onclick = exit;
-    survivorPreviewElement("hit").onclick = () => game.trainingHit({ordinary: poisonReact});
+    survivorPreviewElement("hit").onclick = () => game.trainingHit({ordinary: poisonReact || skills.includes("ro_mo_dodge")});
     const poisonHit = survivorPreviewElement("poison-hit");
     poisonHit.hidden = !poisonReact;
     poisonHit.onclick = () => {

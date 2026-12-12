@@ -203,7 +203,8 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const bane=kind==="weapon"?survivorAcolyteMonsterBonus(monster,game.stats.ext?.renewalDemonBane,game.stats.ext?.renewalLoadout?.level):0;
   const prepared=kind==="weapon"&&survivorAutoBerserkActive(game)?adjusted*1.32:adjusted;
   const beastBane=kind==="weapon"?survivorBeastBaneBonus(monster,game.stats.ext?.renewalBeastBane):0;
-  return (renewalDefenseDamage(prepared,defender,kind,{ignoreDefense:hit.ignoreDefense===true})??prepared)+bane+beastBane;
+  const mastery=kind==="weapon"?survivorWeaponMasteryBonus(game.stats.ext):0;
+  return (renewalDefenseDamage(prepared,defender,kind,{ignoreDefense:hit.ignoreDefense===true})??prepared)+bane+beastBane+mastery;
 }
 function survivorSkinTemperMultiplier(stats,element,normal){
   const rank=stats.ext?.renewalSkinTemper??0;
@@ -314,7 +315,8 @@ function survivorRefreshRenewalStats(stats){
     stats.ext.renewalDerived.hit+=2*quicken;
     stats.ext.renewalDerived.criticalTenths+=(2+quicken)*10;
   }
-  const skillAgiRate=survivorMountedAspdRate(context.mounted,stats.ext.renewalCavalierMastery,quicken);
+  stats.ext.renewalDerived.flee+=stats.ext.renewalMonkFlee??0;
+  const skillAgiRate=survivorMountedAspdRate(context.mounted,stats.ext.renewalCavalierMastery,quicken)+survivorBookAspdRate(context,stats.ext.renewalAdvancedBook);
   const baseAspd=context.complete?renewalBaseAspd(survivorAspdTable,context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand,skillAgiRate}):null;
   if(stats.ext.survivorAdjustment){
     stats.ext.renewalDerived.hit-=30;

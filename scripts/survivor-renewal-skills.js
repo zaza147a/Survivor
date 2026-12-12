@@ -123,7 +123,7 @@ function survivorAttackCard(id) {
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "monkDodge", "ironHand", "advancedBook", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
 function survivorRenewalDescription(id, rank = 1) {
@@ -178,6 +178,9 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ruwach") return "10秒內揭露周圍5×5格內的隱匿敵人，揭露時造成145％聖屬性魔法傷害。";
   if (id === "ro_al_pneuma") return "在自身腳下形成3×3格光之障壁，持續10秒。站在區域內可格擋普通遠距物理箭矢。";
   if (id === "ro_ht_beastbane") return "對動物種族與昆蟲種族的武器傷害額外增加 " + (4 * rank) + " 點。";
+  if (id === "ro_mo_dodge") return "普通物理迴避增加 " + Math.floor(3 * rank / 2) + " 點。";
+  if (id === "ro_mo_ironhand") return "空手或裝備拳套時，武器攻擊追加 " + 3 * rank + " 點傷害。";
+  if (id === "ro_sa_advancedbook") return "裝備書籍時，武器攻擊追加 " + 3 * rank + " 點傷害，並增加攻速（效果依AGI）。";
   if (id === "ro_ht_landmine") return "地雷被踩中時，以DEX、INT、Base和技能等級計算單體地屬性傷害，並以10％基礎機率暈眩。";
   if (id === "ro_ht_blastmine") return "定時爆炸陷阱被踩中時，將風屬性傷害分攤給周圍3×3格內的敵人。";
   if (id === "claymore_trap") return "爆散陷阱被踩中時，將火屬性傷害分攤給周圍5×5格內的敵人，傷害取決於DEX、INT、Base和技能等級。";
@@ -267,6 +270,9 @@ function survivorRenewalPassive(stats, rank, skill) {
   if (kind === "divineProtection") stats.ext.renewalDivineProtection = rank;
   if (kind === "demonBane") stats.ext.renewalDemonBane = rank;
   if (kind === "beastBane") stats.ext.renewalBeastBane = Math.min(10, Math.max(0, Math.floor(Number(rank) || 0)));
+  if (kind === "monkDodge") stats.ext.renewalMonkFlee = Math.floor(3 * survivorTenRank(rank) / 2);
+  if (kind === "ironHand") stats.ext.renewalIronHand = survivorTenRank(rank);
+  if (kind === "advancedBook") stats.ext.renewalAdvancedBook = survivorTenRank(rank);
   if (kind === "faith") {
     stats.maxHp += 200 * rank;
     stats.ext.renewalFaith = rank;
@@ -975,6 +981,25 @@ function survivorSightCast(game, skill, revealWeapon = null) {
   };
   reveal();
   return true;
+}
+
+function survivorTenRank(rank) {
+  return Math.min(10, Math.max(0, Math.floor(Number(rank) || 0)));
+}
+
+function survivorWeaponMasteryBonus(ext) {
+  const context = ext?.renewalLoadout;
+  if (context?.dualWield) return 0;
+  switch (context?.weaponType) {
+    case "Fist":
+    case "Knuckle": return 3 * survivorTenRank(ext.renewalIronHand);
+    case "Book": return 3 * survivorTenRank(ext.renewalAdvancedBook);
+    default: return 0;
+  }
+}
+
+function survivorBookAspdRate(context, rank) {
+  return context?.weaponType === "Book" && !context.dualWield ? Math.ceil(survivorTenRank(rank) / 2) : 0;
 }
 
 function survivorBeastBaneBonus(monster, rank) {
