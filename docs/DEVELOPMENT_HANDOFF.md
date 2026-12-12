@@ -253,3 +253,5 @@
 - 6396a34 / d7a55ab / e60cb66：原版裝備固定數值Script白名單解析與生成單人版角色接入，六維、HP、ATK/MATK/DEF及native暴擊，Renewal硬DEF/MDEF、HIT/FLEE/完全迴避/CRI資料合併；精煉依存與固定值分開，ASPD不重算。遇控制流程整份固定值暫不套用，百分比、屬性、特殊技能與SP未接入；原版暴擊與ATK仍沿用過渡映射，裝備說明/評分待同步。新增原版裝備測試；上一輪e852705 CI 48936136470查詢時waiting，本輪CI及瀏覽器未確認。未改其他分支或職業平衡。
 
 - d5da6a9 / 72c7804 / 9f579e9：裝備與卡片固定百分比Script獨立收集遠距增傷/抗性、暴擊傷害、硬DEF/軟DEF倍率；生成單人版loadout保存damageRates，Renewal derived套用硬軟DEF倍率（Spike各-66%，MDEF不變），每次重算從原值開始。遠距/暴擊倍率僅收集未接傷害，native fallback DEF未改，完整原版負防禦與倍率順序仍待核對。新增實際裝備卡片組合測試。上一輪5034c14 CI 48936296481 success；本輪CI及瀏覽器未確認，未改其他分支或職業平衡。
+
+- 1595167 / 0ced6c5：核對native damageEnemy暴擊乘區與enemyArrow命中路徑，生成單人版已明確分類原武器普攻套用遠距增傷（ranged tag）及暴擊傷害（加到既有crit multiplier）；普通怪物fx_arrow且有ranged.arrow的非固定傷害套用遠距抗性。未覆蓋其他技能、特殊投射物及未映射普攻；遠距倍率階段仍屬native過渡，未核對完整原版cardfix分層，未新增本輪獨立測試。前版267f70b CI 48936638159查詢時in_progress，本輪CI及瀏覽器未確認。未改其他分支或職業平衡。
