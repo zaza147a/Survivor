@@ -1,3 +1,4 @@
+import {availableJobs,trySkillRank} from "./survivor-ro-skill-tree.mjs";
 // Independent permanent job progress. Base experience remains on the character.
 export const firstJobs = Object.freeze(["swordsman","mage","archer","acolyte","thief","merchant","taekwon","ninja","gunslinger"]);
 export const secondParents = Object.freeze({knight:"swordsman",crusader:"swordsman",wizard:"mage",sage:"mage",hunter:"archer",bard:"archer",dancer:"archer",priest:"acolyte",monk:"acolyte",assassin:"thief",rogue:"thief",blacksmith:"merchant",alchemist:"merchant",star_gladiator:"taekwon",soul_linker:"taekwon"});
@@ -46,4 +47,23 @@ export function merchantNpcPrice(character,price,direction) {
   if(direction!=="buy"&&direction!=="sell")throw new Error("Invalid trade direction");
   const percent=merchantTradePercent(direction==="buy"?skills.discount:skills.overcharge);
   return Math.floor(price*(100+(direction==="buy"?-percent:percent))/100);
+}
+
+/** Validate a permanent skill rank change using canonical tree keys, persist runtime IDs. */
+export function learnJobSkill(tree,character,key,rank) {
+  const job=character.job, row=tree.jobs[job]?.skills.find(skill=>skill.key===key);
+  if(!row||!Number.isInteger(rank)||rank<0||rank>row.max)return null;
+  const progress=saveCurrentJob(character), allocation={}, levels={};
+  for(const owner of availableJobs(tree,job)){
+    levels[owner]=progress[owner]?.level??1;
+    for(const skill of tree.jobs[owner].skills){
+      const value=progress[owner]?.skills?.[skill.id]??0;
+      if(value)allocation[skill.key]=value;
+    }
+  }
+  const next=trySkillRank(tree,job,allocation,levels,key,rank,character.level??1);
+  if(!next)return null;
+  const skills={...progress[job].skills};
+  if(rank)skills[row.id]=rank;else delete skills[row.id];
+  return {...character,roSkills:skills,jobProgress:{...progress,[job]:{...progress[job],skills:structuredClone(skills)}}};
 }
