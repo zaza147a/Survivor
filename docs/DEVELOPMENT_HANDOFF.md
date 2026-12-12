@@ -195,3 +195,5 @@
 - 9b3d8d4：生成單人版yg插卡入口替換舊Zt bonus，依原版卡ID套用已解析六維、固定HP、baseAtk暫映射atk、MATK、DEF；未對應卡不套舊能力。HIT/FLEE/CRI/完全迴避、MDEF、SP、百分比與特殊效果尚未接入，卡片UI/評分仍待同步。原版baseAtk到native atk屬過渡映射，非完整Renewal傷害階段。c6b4962 CI 48847469580查詢時pending，本輪CI未確認。未修改其他分支或職業平衡。
 
 - 2026-12-12：b8ccc55 / 0fdb3be / 2d46d85：六維詞條範圍修正為白1、綠1–2、藍2–3、金3–4、紅4–5；同步邊界回歸測試。生成單人版Wl卡片評分改用survivorApplyOriginalCard與X_，避免舊卡片bonus造成評分不一致。既有超出新範圍詞條沿用原遷移邏輯整組重擲，尚未驗證實際舊存檔；卡片特殊效果、UI、多人伺服器尚未同步。本輪CI及瀏覽器待確認，未修改其他分支或職業平衡。
+
+- 9cce3fe：核對native bJ/MJ能力欄位，原版bMaxHPrate接入maxHpPct（百分比除100，與現有VIT加成同層），bCritical接入critChance（每點1%），沿用現有卡片評分入口。HIT、FLEE、完全迴避、MDEF不直接映射成native百分比迴避或減傷，等待Renewal戰鬥接入；HP恢復率仍未整合。此為單人版過渡映射，非完整Renewal公式，未改其他分支或職業平衡；CI及瀏覽器待驗證。
