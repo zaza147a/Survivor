@@ -4942,9 +4942,12 @@
       "key": "SA_DISPELL",
       "name": "魔法效果解除",
       "rank": 5,
-      "kind": "review",
+      "kind": "dispell",
       "magic": true,
-      "target": "Attack"
+      "target": "Attack",
+      "range": 9,
+      "cast": 1600,
+      "fixed": 400
     },
     "ro_sa_dragonology": {
       "key": "SA_DRAGONOLOGY",
@@ -5084,9 +5087,12 @@
       "key": "SA_SPELLBREAKER",
       "name": "念咒拆除",
       "rank": 5,
-      "kind": "review",
+      "kind": "spellbreaker",
       "magic": true,
-      "target": "Attack"
+      "target": "Attack",
+      "range": 9,
+      "cast": 560,
+      "fixed": 140
     },
     "ro_sa_violentgale": {
       "key": "SA_VIOLENTGALE",

@@ -377,6 +377,10 @@ function survivorRefreshRenewalStats(stats){
     # Only the native ordinary arrow sprite from a ranged monster is classified.
     source = replace_once(source, 'this.hurtPlayer(b,e),!0):p>o',
                           'this.hurtPlayer(b,e,false,undefined,false,u&&!!e.def.ranged?.arrow),!0):p>o')
+    # Track each native warning independently; ordinary monster spell cancellation never affects bosses.
+    source = replace_once(source, 'function ke(a,e,t,s,n,o){const i=ei(a,t)', 'function ke(a,e,t,s,n,o){const survivorCast={cancelled:false};(e.survivorPendingCasts??=new Set()).add(survivorCast);const i=ei(a,t)')
+    source = replace_once(source, 'if(c<0&&(e.dead||e.removed)&&(c=0),c>=0)', 'if(c<0&&(e.dead||e.removed||survivorCast.cancelled)&&(c=0,e.survivorPendingCasts.delete(survivorCast)),c>=0)')
+    source = replace_once(source, 'm<1||(c=0,u=!0,t.kind==="circle"', 'm<1||(e.survivorPendingCasts.delete(survivorCast),c=0,u=!0,t.kind==="circle"')
     # Explicit area damage only; no inference from unclassified single-target attacks.
     source = replace_once(source, 'a.hurtPlayer(e.damage*t*(lO[e.def.id]??1),e)', 'a.hurtPlayer(e.damage*t*(lO[e.def.id]??1),e,false,undefined,false,false,true)')
     source = replace_once(source, 'a.hurtPlayer(a.stats.maxHp*t,e,!0)', 'a.hurtPlayer(a.stats.maxHp*t,e,!0,undefined,false,false,true)')
