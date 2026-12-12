@@ -1774,7 +1774,7 @@
       "key": "BS_FINDINGORE",
       "name": "尋找礦石",
       "rank": 1,
-      "kind": "review"
+      "kind": "refineBonus"
     },
     "ro_bs_hammerfall": {
       "key": "BS_HAMMERFALL",
