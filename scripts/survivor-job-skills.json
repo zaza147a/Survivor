@@ -3640,7 +3640,7 @@
       "key": "MO_SPIRITSRECOVERY",
       "name": "運氣調息",
       "rank": 5,
-      "kind": "review"
+      "kind": "spiritRecovery"
     },
     "ro_mo_steelbody": {
       "key": "MO_STEELBODY",

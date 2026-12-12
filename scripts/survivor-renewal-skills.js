@@ -125,7 +125,7 @@ function survivorAttackCard(id) {
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "musicLesson", "danceLesson", "starDevil", "starFriend", "starKnowledge", "starHate", "starAnger", "starBless", "starFeel", "peacefulBreak", "kihop", "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "tripleAttack", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "musicLesson", "danceLesson", "starDevil", "starFriend", "starKnowledge", "starHate", "starAnger", "starBless", "starFeel", "peacefulBreak", "spiritRecovery", "kihop", "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "tripleAttack", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
 function survivorCastMovementMultiplier(game) {
@@ -261,6 +261,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if(skill.kind==="starFeel")return "解鎖太陽、月亮、星星技能；倖存者不限制指定地圖與日期。";
   if(skill.kind==="starComfort")return "攜帶後整場有效："+({ro_sg_sun_comfort:"軟物防增加（Base等級＋DEX＋LUK）／2。",ro_sg_moon_comfort:"迴避增加（Base等級＋DEX＋LUK）／10。",ro_sg_star_comfort:"攻速技能加成每級3點。"}[id]);
   if(skill.kind==="tumble")return "整場有效，20％機率閃避已分類遠距攻擊，成功後短時間強化飛腳踢。";
+  if(skill.kind==="spiritRecovery")return "靜止時每10秒額外回復"+(4*rank)+"＋最大HP的"+(rank*.2).toFixed(1)+"％，不回復SP。";
   if(skill.kind==="peacefulBreak")return "站立時提高自然生命回復（單人適配，不需隊友）。";
   if(skill.kind==="kihop")return "武器攻擊傷害增加"+20*rank+"％。";
   if(id==="ro_tk_jumpkick")return "接近敵人並造成40～100％ATK傷害，落法連攜時改為4×Base等級％，三段顯示。";
@@ -498,6 +499,7 @@ function survivorRenewalPassive(stats, rank, skill) {
   if (kind === "vulture" || kind === "snakeeye") stats.atkRange += 32 * rank;
   if (kind === "vulture") stats.ext.renewalVultureRank = rank;
   if (kind === "singleaction") stats.haste += .01 * rank;
+  if(kind==="spiritRecovery"){const lv=Math.min(5,survivorTenRank(rank));stats.regenStill+=(4*lv+Math.floor(stats.maxHp*lv/500))/10;}
   if(kind==="peacefulBreak")stats.regenStill+=(30*rank+stats.maxHp*.002*rank)/10;
   if(kind==="starAnger"||kind==="starBless"){const family=skill.key.split("_")[1].toLowerCase();const field=kind==="starAnger"?"renewalStarAnger":"renewalStarBless";stats.ext[field]={...stats.ext[field],[family]:rank};}
   if(kind==="musicLesson")stats.ext.renewalMusicLesson=survivorTenRank(rank);

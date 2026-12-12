@@ -3354,3 +3354,12 @@ test("Ki Explosion damages only primary target, controls nearby ordinary monster
  assert.equal(abilities.survivorKiExplosion(game,w,target,()=>0),true);assert.equal(game.hp,300);assert.equal(hits[0],800);assert.equal(statuses.length,1);assert.equal(statuses[0].e,near);assert.equal(statuses[0].h.stun,4.5);
  game.hp=200;assert.equal(abilities.survivorKiExplosion(game,w,target,()=>0),false);
 });
+
+test("Spiritual Cadence adds stationary HP regeneration only",()=>{
+ for(let rank=1;rank<=5;rank++){
+  const stats={maxHp:10000,regenStill:1,regenMoving:2,ext:{}};
+  abilities.survivorRenewalPassive(stats,rank,renewal.ro_mo_spiritsrecovery);
+  assert.equal(stats.regenStill,1+24*rank/10);assert.equal(stats.regenMoving,2);
+ }
+ assert.ok(abilities.survivorRenewalAllowed("ro_mo_spiritsrecovery"));assert.ok(!abilities.survivorAttackCard("ro_mo_spiritsrecovery"));
+});
