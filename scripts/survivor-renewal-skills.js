@@ -310,7 +310,7 @@ function survivorRenewalTargets(game, weapon, skill) {
     return game.priorityEnemies(10,reach).find(e=>!e.dead&&!e.removed&&!fields.some(f=>Math.abs(e.x-f.x)<=half&&Math.abs(e.y-f.y)<=half)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y)));
   }
   if (["provoke", "decreaseAgi", "relocate"].includes(mode) || (mode === "attack" || survivorRenewalNativeOverrides.has(weapon.id)) && skill.target !== "Self") {
-    const enemies = game.priorityEnemies(10, reach);
+    const enemies = game.priorityEnemies(10, reach).filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time));
     return mode === "provoke"
       ? enemies.find(enemy => !enemy.def.boss && !(enemy.survivorProvoke?.until > game.time))
       : enemies[0];
@@ -1056,7 +1056,8 @@ function survivorRenewalWeapon(id, skill, create) {
   // Native instant release(game) does not pass an aim. Resolve it here;
   // completed casts and echoes must retain their explicitly selected target.
   const oneCast = (game, aim) => {
-    const resolved = aim ?? weapon.aim(game);
+    let resolved = aim ?? weapon.aim(game);
+    if(resolved?.kind==="enemy"&&(resolved.e?.dead||resolved.e?.removed||resolved.e?.hiddenUntil>game.time))resolved=weapon.aim(game);
     if (!resolved) return false;
     weapon.shot = resolved;
     return attack
