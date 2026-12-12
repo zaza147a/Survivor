@@ -84,6 +84,13 @@ export function renewalWeaponHitResult(attacker,defender,{critical=false,ignoreF
 // Fixed rAthena battle.cpp Renewal ordinary weapon and magic defense stages.
 // Skill exceptions (piercing, alternate DEF formula, infinite defense) must be
 // resolved by the caller; this is not a complete damage pipeline.
+// Normal weapon attacks check lucky dodge before critical and ordinary flee.
+export function renewalNormalAttackAvoidance(attacker,defender,{luckyRoll,hitRoll,critical=false}={}){
+  if(!Number.isFinite(defender?.perfectFleeTenths)||![luckyRoll,hitRoll].every(v=>Number.isFinite(v)&&v>=0&&v<1))return null;
+  if(luckyRoll<Math.max(0,Math.min(1000,defender.perfectFleeTenths))/1000)return "lucky";
+  const landed=renewalWeaponHitResult(attacker,defender,{critical,roll:hitRoll});
+  return landed===null?null:landed?"hit":"miss";
+}
 export function renewalDefenseDamage(damage,defender,kind,{ignoreDefense=false}={}){
   if(!Number.isFinite(damage)||damage<0||!["weapon","magic"].includes(kind))return null;
   if(ignoreDefense)return Math.trunc(damage);
