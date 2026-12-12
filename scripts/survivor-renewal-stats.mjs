@@ -584,3 +584,14 @@ export function renewalStatusChance(base,resist=0){
  if(!Number.isFinite(base)||!Number.isFinite(resist))return null;
  return Math.max(0,Math.min(1,base/10000*Math.max(0,1-resist/10000)));
 }
+
+// Survivor provisional durations until the complete Renewal status duration
+// and target resistance stages are implemented. One roll per supported effect.
+export function renewalWeaponStatusHit(rates,random=Math.random){
+ const hit={};
+ for(const [key,duration,chanceKey] of [["freeze",3,"freezeChance"],["stun",4.5,"stunChance"],["blind",5,"blindChance"]]){
+  const chance=renewalStatusChance(rates?.[key]??0);
+  if(chance>0&&random()<chance){hit[key]=duration;hit[chanceKey]=1;}
+ }
+ return hit;
+}
