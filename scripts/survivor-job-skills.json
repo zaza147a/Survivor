@@ -1878,7 +1878,7 @@
       "key": "BS_UNFAIRLYTRICK",
       "name": "詭計的商術",
       "rank": 1,
-      "kind": "review"
+      "kind": "unfairTrick"
     },
     "weapon_perfection": {
       "key": "BS_WEAPONPERFECT",

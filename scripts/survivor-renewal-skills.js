@@ -125,7 +125,7 @@ function survivorAttackCard(id) {
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "musicLesson", "danceLesson", "starDevil", "starFriend", "starKnowledge", "starHate", "starAnger", "starBless", "starFeel", "peacefulBreak", "spiritRecovery", "tunnelDrive", "potionResearch", "kihop", "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "tripleAttack", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "musicLesson", "danceLesson", "starDevil", "starFriend", "starKnowledge", "starHate", "starAnger", "starBless", "starFeel", "peacefulBreak", "spiritRecovery", "tunnelDrive", "potionResearch", "unfairTrick", "kihop", "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "tripleAttack", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
 function survivorTunnelMovement(game){
@@ -143,6 +143,7 @@ function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
   if (id === "energy_coat") return "固定詠唱5秒，10秒內減少已分類的武器普攻與單體魔法傷害18％。";
+  if (id === "ro_bs_unfairlytrick") return "金錢攻擊消耗的Zeny減少20％。";
   if (id === "ro_ht_falcon") return "習得後可使用獵鷹技能。";
   if (skill.kind === "trapRemove") return id === "ro_ht_springtrap" ? "命令獵鷹解除"+survivorRenewalValue(skill.range,rank)+"格內尚未觸發的陷阱。手動操作，不造成傷害。" : "手動解除兩格內自己的陷阱，不造成傷害。";
   if (skill.classSpirit) return ({
@@ -510,6 +511,7 @@ function survivorDoubleAttackProfile(rank,weaponType,roll){
 }
 function survivorRenewalPassive(stats, rank, skill) {
   const kind = skill.kind;
+  if(kind==="unfairTrick"&&rank>0)(stats.ext??={}).renewalUnfairTrick=true;
   if(kind==="potionResearch")stats.ext.renewalPotionResearch=Math.min(10,Math.max(0,Math.floor(rank)||0));
   if(kind==="tunnelDrive")stats.ext.renewalTunnelDrive=Math.min(5,Math.max(0,Math.floor(rank)||0));
   if(kind==="freeCast")stats.ext.renewalFreeCast=Math.max(0,Math.min(10,Math.floor(rank)||0));
@@ -2381,6 +2383,10 @@ function survivorTatamiAttack(game, weapon, skill, rank) {
   return true;
 }
 
+function survivorZenySkillCost(game,id,skill,rank){
+  const cost=survivorRenewalValue(skill.zeny,rank);
+  return id==="mammonite"&&(game.stats.ext?.renewalUnfairTrick||game.skillLevel?.("ro_bs_unfairlytrick")>0)?cost-Math.floor(cost*20/100):cost;
+}
 function survivorThrowZeny(game, weapon, skill, target, rank, roll = Math.random) {
   const minimum = survivorRenewalValue(skill.zeny, rank);
   if (!target || target.dead || target.removed || target.hiddenUntil > game.time ||
@@ -3139,7 +3145,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const attackElement = element === "Weapon" ? survivorEndowedWeaponElement(game, weapon.element) : String(element).toLowerCase();
   const signedHits = survivorRenewalValue(skill.hits, rank, 1);
   const hits = Math.max(1, Math.abs(signedHits));
-  const cost = survivorRenewalValue(skill.zeny, rank);
+  const cost = survivorZenySkillCost(game,weapon.id,skill,rank);
   if (cost > game.zeny) return false;
   game.zeny -= cost;
   const piercingShot = weapon.id === "ro_gs_piercingshot";
