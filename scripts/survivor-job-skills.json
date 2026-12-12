@@ -286,7 +286,6 @@
       "ro_mo_ironhand",
       "ro_mo_spiritsrecovery",
       "call_spirits",
-      "ro_mo_absorbspirits",
       "ro_mo_tripleattack",
       "ro_mo_bodyrelocation",
       "ro_mo_dodge",
@@ -298,7 +297,6 @@
       "asura_strike",
       "chain_combo",
       "combo_finish",
-      "ro_mo_kitranslation",
       "ro_mo_balkyoung",
       "ro_sl_monk"
     ],
@@ -828,10 +826,6 @@
       "name": "運氣調息",
       "rank": 5
     },
-    "ro_mo_absorbspirits": {
-      "name": "吸氣",
-      "rank": 1
-    },
     "ro_mo_tripleattack": {
       "name": "六合拳",
       "rank": 10
@@ -855,10 +849,6 @@
     "ro_mo_bladestop": {
       "name": "真劍百破道",
       "rank": 5
-    },
-    "ro_mo_kitranslation": {
-      "name": "振氣注入",
-      "rank": 1
     },
     "ro_mo_balkyoung": {
       "name": "發勁",
@@ -3482,13 +3472,6 @@
       "interval": 1000,
       "field": true
     },
-    "ro_mo_absorbspirits": {
-      "key": "MO_ABSORBSPIRITS",
-      "name": "吸氣",
-      "rank": 1,
-      "kind": "review",
-      "target": "Support"
-    },
     "ro_mo_balkyoung": {
       "key": "MO_BALKYOUNG",
       "name": "發勁",
@@ -3638,13 +3621,6 @@
       "name": "鐵沙掌",
       "rank": 10,
       "kind": "ironHand"
-    },
-    "ro_mo_kitranslation": {
-      "key": "MO_KITRANSLATION",
-      "name": "振氣注入",
-      "rank": 1,
-      "kind": "review",
-      "target": "Support"
     },
     "ro_mo_spiritsrecovery": {
       "key": "MO_SPIRITSRECOVERY",
@@ -6268,6 +6244,8 @@
     "ro_mc_identify",
     "vending",
     "ro_all_buying_store",
-    "ro_tf_pickstone"
+    "ro_tf_pickstone",
+    "ro_mo_absorbspirits",
+    "ro_mo_kitranslation"
   ]
 }

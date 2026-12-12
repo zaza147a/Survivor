@@ -1993,14 +1993,6 @@
           "id": "call_spirits"
         },
         {
-          "key": "MO_ABSORBSPIRITS",
-          "max": 1,
-          "requires": {
-            "MO_CALLSPIRITS": 5
-          },
-          "id": "ro_mo_absorbspirits"
-        },
-        {
           "key": "MO_TRIPLEATTACK",
           "max": 10,
           "requires": {
@@ -2063,7 +2055,7 @@
           "key": "MO_EXPLOSIONSPIRITS",
           "max": 5,
           "requires": {
-            "MO_ABSORBSPIRITS": 1
+            "MO_CALLSPIRITS": 5
           },
           "id": "fury"
         },
@@ -2091,12 +2083,6 @@
             "MO_CHAINCOMBO": 3
           },
           "id": "combo_finish"
-        },
-        {
-          "key": "MO_KITRANSLATION",
-          "max": 1,
-          "requires": {},
-          "id": "ro_mo_kitranslation"
         },
         {
           "key": "MO_BALKYOUNG",

@@ -38,7 +38,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 330);
+  assert.equal(Object.keys(renewal).length, 328);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -3372,4 +3372,10 @@ test("Blade Stop catches ordinary close attacks and releases both actors",()=>{
  assert.equal(abilities.survivorBladeStopActive(game),true);assert.equal(abilities.survivorBladeStopEnemyLocked(e,0),true);
  assert.equal(abilities.survivorBladeStopAllows(game,"basic"),false);assert.equal(abilities.survivorBladeStopAllows(game,"ro_mo_investigate"),true);
  abilities.survivorBladeStopRelease(game);assert.equal(abilities.survivorBladeStopEnemyLocked(e,0),false);assert.equal(abilities.survivorBladeStopAllows(game,"basic"),true);
+});
+
+test("Monk SP recovery and party sphere transfer are excluded from solo play",()=>{
+ const tree=read('./survivor-ro-skill-tree.json');
+ for(const id of ["ro_mo_absorbspirits","ro_mo_kitranslation"]){assert.ok(survivorSkillCatalog.removed.includes(id));assert.equal(renewal[id],undefined);assert.equal(survivorSkillCatalog.ported[id],undefined);assert.ok(!abilities.survivorRenewalAllowed(id));assert.ok(Object.values(survivorSkillCatalog.byJob).every(pool=>!pool.includes(id)));assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));}
+ assert.deepEqual(tree.jobs.monk.skills.find(s=>s.id==="fury").requires,{MO_CALLSPIRITS:5});
 });
