@@ -656,6 +656,20 @@ function survivorTradePrice(characterId,price,direction){
     source = source[:shop_start] + shop + source[shop_end:]
     shutil.copyfile(ROOT / "scripts" / "survivor-ro-job-progress.mjs", bundle.parent / "survivor-ro-job-progress.mjs")
 
+
+    # Armory uses per-item prices, including the learned merchant discount.
+    armory_start = source.index("function VU(a)")
+    armory_end = source.index("const xo=a=>", armory_start)
+    armory = source[armory_start:armory_end]
+    armory = replace_once(armory, 'function VU(a){', 'function VU(a){const price=id=>survivorTradePrice(a,survivorNpcBasePrice(id,"buy",Ml),"buy");')
+    armory = replace_once(armory, 'l.zeny<Ml', 'l.zeny<price(m)')
+    armory = replace_once(armory, 'Wd(Ml)} ${"Zeny"}</button>', 'Wd(price(m))} ${"Zeny"}</button>')
+    armory = replace_once(armory, 'who:`<b>${Rl(e.name)}</b>`,price:`<b>${Wd(Ml)} ${"Zeny"}</b>`', 'who:`<b>${Rl(e.name)}</b>`,price:"依武器標示價格"')
+    armory = replace_once(armory, 'price:`<b>${Wd(Ml)} ${"Zeny"}</b>`', 'price:`<b>${Wd(price(l))} Zeny</b>`')
+    armory = replace_once(armory, 'Pt().zeny<Ml', 'Pt().zeny<price(l)')
+    armory = replace_once(armory, 'c.zeny-=Ml', 'c.zeny-=price(l)')
+    source = source[:armory_start] + armory + source[armory_end:]
+
     # Carry unspent run Zeny through the existing guarded settlement paths.
     source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:a.zeny,killsBy:Object.fromEntries(a.killsBy??[])')
     source = replace_once(source, 'baseExp:W.charExp.base,jobExp:W.charExp.job,killsBy:Object.fromEntries(W.killsBy)', 'baseExp:W.charExp.base,jobExp:W.charExp.job,zeny:W.zeny,killsBy:Object.fromEntries(W.killsBy)')
