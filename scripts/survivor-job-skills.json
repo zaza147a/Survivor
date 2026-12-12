@@ -4910,7 +4910,7 @@
       "key": "SG_HATE",
       "name": "太陽和月亮和星星的憎惡",
       "rank": 3,
-      "kind": "review",
+      "kind": "starHate",
       "magic": true,
       "target": "Attack"
     },
@@ -4924,13 +4924,13 @@
       "key": "SG_MOON_ANGER",
       "name": "月亮的憤怒",
       "rank": 3,
-      "kind": "review"
+      "kind": "starAnger"
     },
     "ro_sg_moon_bless": {
       "key": "SG_MOON_BLESS",
       "name": "月亮的祝福",
       "rank": 5,
-      "kind": "review"
+      "kind": "starBless"
     },
     "ro_sg_moon_comfort": {
       "key": "SG_MOON_COMFORT",
@@ -4961,13 +4961,13 @@
       "key": "SG_STAR_ANGER",
       "name": "星星的憤怒",
       "rank": 3,
-      "kind": "review"
+      "kind": "starAnger"
     },
     "ro_sg_star_bless": {
       "key": "SG_STAR_BLESS",
       "name": "星星的祝福",
       "rank": 5,
-      "kind": "review"
+      "kind": "starBless"
     },
     "ro_sg_star_comfort": {
       "key": "SG_STAR_COMFORT",
@@ -4998,13 +4998,13 @@
       "key": "SG_SUN_ANGER",
       "name": "太陽的憤怒",
       "rank": 3,
-      "kind": "review"
+      "kind": "starAnger"
     },
     "ro_sg_sun_bless": {
       "key": "SG_SUN_BLESS",
       "name": "太陽的祝福",
       "rank": 5,
-      "kind": "review"
+      "kind": "starBless"
     },
     "ro_sg_sun_comfort": {
       "key": "SG_SUN_COMFORT",
