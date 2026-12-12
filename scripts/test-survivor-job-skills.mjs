@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -1375,4 +1375,23 @@ test("Renewal Double Attack dagger proc and katar offhand are passive hit profil
  assert.equal(profile(0,"카타르",0).multiplier,1.01);
  assert.equal(registry.double_attack.kind,"passive");
  assert.equal(abilities.survivorAttackCard("double_attack"),false);
+});
+
+test("left and right hand mastery coefficients remain independent",()=>{
+ for(let rank=0;rank<=5;rank++){
+  const right=abilities.survivorDualHandDamage(1000,1000,rank,0);
+  assert.equal(right.right,500+100*rank);
+  assert.equal(right.left,300);
+  const left=abilities.survivorDualHandDamage(1000,1000,0,rank);
+  assert.equal(left.right,500);
+  assert.equal(left.left,300+100*rank);
+ }
+ const both=abilities.survivorDualHandDamage(1000,1000,5,5);
+ assert.equal(both.right+both.left,1800);
+ for(const id of ["ro_as_right","ro_as_left"]){
+  assert.equal(registry[id].kind,"passive");
+  assert.equal(abilities.survivorAttackCard(id),false);
+ }
+ const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
+ assert.match(generator,/survivorDualHandDamage\(rr\.damage\+total-old,lr\.damage/);
 });
