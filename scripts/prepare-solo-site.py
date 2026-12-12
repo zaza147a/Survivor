@@ -91,7 +91,7 @@ function survivorApplyOriginalCard(stats,id){
     source = replace_once(source, 'for(const k of v.cards){const M=k?Zt[k]:void 0;if(M)for(const E of M.bonuses)o.push($=>E.apply($,1))}',
                           'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
@@ -123,6 +123,17 @@ function survivorBasicAccuracy(game,enemy,damage,hit){
   const critical=ge()<game.stats.critChance+game.buffValue("crit")+(hit.critBonus??0)+(game.stats.ext.blessCrit&&game.buffValue("blessing")>0?game.stats.ext.blessCrit:0);
   return {critical,landed:renewalWeaponHitResult(derived,defender,{critical,roll:ge()})};
 }
+function survivorDamageAfterDefense(game,enemy,damage,hit){
+  if(damage<=0||hit.final||hit.survivorFireExtra)return damage;
+  const derived=game.stats.ext?.renewalDerived;
+  if(!derived?.complete)return damage;
+  const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
+  if(!monster)return damage;
+  const kind=hit.survivorAttackKind??(hit.survivorCritical!==undefined?"weapon":null);
+  if(!kind)return damage;
+  const defender=renewalEffectiveMonsterStats(monster,game.time,enemy.survivorQuagmire);
+  return renewalDefenseDamage(damage,defender,kind,{ignoreDefense:hit.ignoreDefense===true})??damage;
+}
 function survivorRefreshRenewalStats(stats){
   const context=stats.ext?.renewalLoadout;
   if(!context||!Number.isInteger(context.level)||context.level<1)return;
@@ -137,6 +148,8 @@ function survivorRefreshRenewalStats(stats){
                           'function Wl(a,e){const id=typeof a==="number"||typeof a==="string"?a:a?.id;if(id==null)return 0;return Wu(X_({apply:stats=>survivorApplyOriginalCard(stats,id)},e))}')
     source = replace_once(source, 'f=!h&&!o&&ge()<n.critChance+this.buffValue("crit")+(s.critBonus??0)+m;',
                           'f=!h&&!o&&(s.survivorCritical??(ge()<n.critChance+this.buffValue("crit")+(s.critBonus??0)+m));')
+    source = replace_once(source, 'let y=h?0:Math.max(1,Math.round(t*i));',
+                          'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i,s)));')
     # Six-stat affixes are applied once, without the legacy refine multiplier.
     # User's equipment rule: no built-in custom bonuses or map-tier growth.
     # Original item scripts are a separate future audit, not silently substituted.
