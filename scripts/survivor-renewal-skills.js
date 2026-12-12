@@ -139,7 +139,12 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "energy_coat") return "固定詠唱5秒，10秒內減少已分類的武器普攻與單體魔法傷害18％。";
   if (id === "ro_ht_falcon") return "習得後可使用獵鷹技能。";
   if (skill.kind === "trapRemove") return id === "ro_ht_springtrap" ? "命令獵鷹解除"+survivorRenewalValue(skill.range,rank)+"格內尚未觸發的陷阱。手動操作，不造成傷害。" : "手動解除兩格內自己的陷阱，不造成傷害。";
-  if (skill.classSpirit) return skill.kind==="review" ? "職業專屬靈魂，攜帶後整場有效；原版增益待接入。" : "攜帶後整場獵人之魂有效，解鎖動物猛擊連攜。";
+  if (skill.classSpirit) return ({
+    ro_sl_hunter:"攜帶後整場有效，解鎖動物猛擊連攜，動物殺手額外增加STR傷害。",
+    ro_sl_crusader:"攜帶後整場有效，迴旋盾擊傷害加倍、攻擊後延遲減半。",
+    ro_sl_assasin:"攜帶後整場有效，音速投擲傷害加倍、攻擊後延遲減半。",
+    ro_sl_priest:"攜帶後整場有效，神聖之光傷害為原本五倍。",
+  })[id]??"職業專屬靈魂，攜帶後整場有效；原版增益待接入。";
   if (id === "beast_strafing") return "獵人之魂有效時，二連矢後2秒內對動物、昆蟲及喵族施放，倍率50＋8×STR％，雙段顯示。";
   if (id === "detecting") return "命令獵鷹揭露指定區域7×7格內的普通隱匿怪物，不造成傷害。";
   if (id === "blitz_beat") return "命令獵鷹攻擊目標及周圍敵人，造成 " + rank + " 段傷害。每段受 AGI、DEX 與鋼製喙加成。";
@@ -1407,9 +1412,19 @@ function survivorDragonAffinity(rates, monster, rank, {incoming = false, attackE
   return renewalAffinityMultiplier(rates, monster, {incoming, attackElement});
 }
 
-function survivorBeastBaneBonus(monster, rank) {
-  if (!["Brute", "Insect"].includes(monster?.Race)) return 0;
-  return 4 * Math.min(10, Math.max(0, Math.floor(Number(rank) || 0)));
+function survivorBeastBaneBonus(monster, rank, game) {
+  if (!["Brute", "Insect","Player_Doram"].includes(monster?.Race)) return 0;
+  const level=Math.min(10, Math.max(0, Math.floor(Number(rank) || 0)));
+  return 4*level+(level&&game&&survivorSpiritActive(game,"ro_sl_hunter")?Math.max(0,game.stats.str??0):0);
+}
+function survivorSpiritDamageMultiplier(game,id){
+  return id==="shield_boomerang"&&survivorSpiritActive(game,"ro_sl_crusader")?2:
+    id==="sonic_blow"&&survivorSpiritActive(game,"ro_sl_assasin")?2:
+    id==="holy_light"&&survivorSpiritActive(game,"ro_sl_priest")?5:1;
+}
+function survivorSpiritDelayMultiplier(game,id){
+  return (id==="shield_boomerang"&&survivorSpiritActive(game,"ro_sl_crusader")||
+    id==="sonic_blow"&&survivorSpiritActive(game,"ro_sl_assasin"))?.5:1;
 }
 
 function survivorAcolyteMonsterBonus(monster, rank, level, defense = false) {
@@ -2578,7 +2593,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const radius = area ? (area + .5) * 32 : field ? 48 : 0;
   const mod = weapon.mod(game);
   const suitonBonus = skill.behavior === "ninjaIce" && survivorSuitonAt(game, game.player) ? .02 * rank : 0;
-  const ratio = survivorRenewalValue(skill.ratio, rank, 100) / 100 + suitonBonus;
+  const ratio = (survivorRenewalValue(skill.ratio, rank, 100) / 100 + suitonBonus)*survivorSpiritDamageMultiplier(game,weapon.id);
   const element = survivorRenewalValue(skill.element, rank, "Weapon");
   const attackElement = element === "Weapon" ? survivorEndowedWeaponElement(game, weapon.element) : String(element).toLowerCase();
   const signedHits = survivorRenewalValue(skill.hits, rank, 1);

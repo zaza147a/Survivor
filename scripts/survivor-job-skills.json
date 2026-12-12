@@ -5032,7 +5032,7 @@
       "key": "SL_ASSASIN",
       "name": "刺客的靈魂",
       "rank": 5,
-      "kind": "review",
+      "kind": "classSpirit",
       "target": "Self",
       "classSpirit": true,
       "spiritJob": "assassin"
@@ -5059,7 +5059,7 @@
       "key": "SL_CRUSADER",
       "name": "十字軍的靈魂",
       "rank": 5,
-      "kind": "review",
+      "kind": "classSpirit",
       "target": "Self",
       "classSpirit": true,
       "spiritJob": "crusader"
@@ -5161,7 +5161,7 @@
       "key": "SL_PRIEST",
       "name": "祭司的靈魂",
       "rank": 5,
-      "kind": "review",
+      "kind": "classSpirit",
       "target": "Self",
       "classSpirit": true,
       "spiritJob": "priest"

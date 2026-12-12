@@ -204,7 +204,7 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const adjusted=existingRates||(rank&&monster.Race==="Dragon")?damage*survivorDragonAffinity(existingRates,monster,rank,{kind}):damage;
   const bane=kind==="weapon"?survivorAcolyteMonsterBonus(monster,game.stats.ext?.renewalDemonBane,game.stats.ext?.renewalLoadout?.level):0;
   const prepared=kind==="weapon"&&survivorAutoBerserkActive(game)?adjusted*1.32:adjusted;
-  const beastBane=kind==="weapon"?survivorBeastBaneBonus(monster,game.stats.ext?.renewalBeastBane):0;
+  const beastBane=kind==="weapon"?survivorBeastBaneBonus(monster,game.stats.ext?.renewalBeastBane,game):0;
   const mastery=kind==="weapon"?survivorWeaponMasteryBonus(game.stats.ext):0;
   return (renewalDefenseDamage(prepared,defender,kind,{ignoreDefense:hit.ignoreDefense===true})??prepared)+bane+beastBane+mastery;
 }
@@ -241,7 +241,7 @@ function survivorAttachRecovery(game){
     if(weapon.id!==game.basicAttack&&!survivorAttackCard(weapon.id))return;
     const skill=survivorRenewal[weapon.id];
     const delay=skill?survivorRenewalValue(skill.delay,survivorBaseSkillRank(game,weapon))/1000:0;
-    renewalCommitAttackRecovery(game,survivorSharedAttackInterval(game),delay/(1+(game.stats.ext?.renewalAdrenaline??0)));
+    renewalCommitAttackRecovery(game,survivorSharedAttackInterval(game),delay*survivorSpiritDelayMultiplier(game,weapon.id)/(1+(game.stats.ext?.renewalAdrenaline??0)));
   };
 }
 function survivorIncomingBaseDamage(game,enemy,nativeDamage){
