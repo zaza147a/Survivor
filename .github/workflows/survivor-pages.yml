@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v5
       - name: Test solo settings, movement, and save transfer
-        run: node --test scripts/test-survivor-solo-controls.mjs scripts/test-survivor-renewal.mjs
+        run: node --test scripts/test-survivor-solo-controls.mjs scripts/test-survivor-renewal.mjs scripts/test-survivor-job-skills.mjs
       - name: Build the solo client
         run: python3 scripts/prepare-solo-site.py --output dist
       - uses: actions/upload-pages-artifact@v5
