@@ -92,7 +92,7 @@ function survivorApplyOriginalCard(stats,id){
                           'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
     source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
@@ -170,22 +170,26 @@ function survivorSkinTemperMultiplier(stats,element,normal){
 function survivorApplyBasicAdrenaline(game,weapon){
   if(!weapon||weapon.survivorAdrenalineWrapped)return;
   const original=weapon.finalCooldown.bind(weapon);
-  weapon.finalCooldown=function(g){
-    const seconds=original(g);
-    const base=g.stats.ext?.renewalDerived?.baseAttackInterval;
-    // Only use the exact native cooldown decomposition for the mapped basic weapon.
-    if(Number.isFinite(base)&&g.basicAttack===g.weaponBasic&&g.basicAttack===this.id){
-      const nativeBase=this.cdBase??this.cooldown();
-      const haste=g.stats.haste+this.mod(g).cd+g.buffValue("haste")/100;
-      // Native adrenaline is separately included by finalCooldown; do not infer its weapon list.
-      if(!g.buffValue("adrenaline")){
-        const adjusted=renewalReplaceBasicCooldown(seconds,nativeBase,base,haste,(1/.6-1)/99*g.stats.agi,g.stats.ext?.renewalAdrenaline??0);
-        if(adjusted!==null)return adjusted;
-      }
-    }
-    return renewalCapBasicInterval(seconds,g.stats.ext?.renewalAdrenaline??0)??seconds;
-  };
+  // Basic recovery is controlled by the shared gate, not a second independent CD.
+  weapon.survivorOriginalCooldown=original;
+  weapon.finalCooldown=function(g){return .14;};
   weapon.survivorAdrenalineWrapped=true;
+}
+function survivorSharedAttackInterval(game){
+  const base=game.stats.ext?.renewalDerived?.baseAttackInterval;
+  const native=game.weapons.find(w=>w.id===game.basicAttack);
+  const fallback=native?.survivorOriginalCooldown?.(game)??.7;
+  const interval=Number.isFinite(base)?base:fallback;
+  return renewalCapBasicInterval(interval,game.stats.ext?.renewalAdrenaline??0)??.14;
+}
+function survivorAttachRecovery(game){
+  game.survivorCanAttack=weapon=>!(weapon.id===game.basicAttack||survivorAttackCard(weapon.id))||renewalAttackRecoveryReady(game);
+  game.survivorCommitAttack=weapon=>{
+    if(weapon.id!==game.basicAttack&&!survivorAttackCard(weapon.id))return;
+    const skill=survivorRenewal[weapon.id];
+    const delay=skill?survivorRenewalValue(skill.delay,survivorBaseSkillRank(game,weapon))/1000:0;
+    renewalCommitAttackRecovery(game,survivorSharedAttackInterval(game),delay/(1+(game.stats.ext?.renewalAdrenaline??0)));
+  };
 }
 function survivorIncomingBaseDamage(game,enemy,nativeDamage){
   if(!game.stats.ext?.renewalDerived?.complete||!enemy||game.endless||enemy.trap)return nativeDamage;
@@ -230,7 +234,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'if(!s&&ge()<i){this.addFx(hd(ze("fx_miss"', 'const survivorAvoidance=!s&&survivorNormal?survivorIncomingNormal(this,t):null;if(!s&&(survivorAvoidance!==null?survivorAvoidance!=="hit":ge()<i)){this.addFx(hd(ze("fx_miss"')
     source = replace_once(source, 'Math.max(1,Math.round((e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))',
                           'Math.max(1,Math.round(survivorAvoidance==="hit"?(renewalDefenseDamage(e,this.stats.ext.renewalDerived,"weapon")??e)*(1-y):(e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))')
-    source = replace_once(source, 'b&&kj(b,y);', 'b&&kj(b,y);survivorApplyBasicAdrenaline(this,b);')
+    source = replace_once(source, 'b&&kj(b,y);', 'b&&kj(b,y);survivorApplyBasicAdrenaline(this,b);survivorAttachRecovery(this);')
     # Six-stat affixes are applied once, without the legacy refine multiplier.
     # User's equipment rule: no built-in custom bonuses or map-tier growth.
     # Original item scripts are a separate future audit, not silently substituted.
@@ -401,6 +405,10 @@ function survivorRefreshRenewalStats(stats){
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
+    # Gate actual release, including completed casts; echoes remain independent damage events.
+    source = replace_once(source, 'release(e,a){if(this.shot=a,!this.fire(e,a))return!1;', 'release(e,a){if(e.survivorCanAttack&&!e.survivorCanAttack(this))return!1;if(this.shot=a,!this.fire(e,a))return!1;e.survivorCommitAttack?.(this);')
+    source = replace_once(source, 'if(this.casting)return this.tickCast(e,a);if(this.finalCastTime(a)>0)', 'if(this.casting)return this.tickCast(e,a);if(a.survivorCanAttack&&!a.survivorCanAttack(this)){this.timer=0;return;}if(this.finalCastTime(a)>0)')
+    source = replace_once(source, 'o.left<=0&&this.endCast(a,!0)', 'o.left<=0&&(!a.survivorCanAttack||a.survivorCanAttack(this))&&this.endCast(a,!0)')
     # Browser-only shared gear generation; retain native stat bonus factories.
     source = 'import {renewalRollAffixes,renewalAffixStats} from "./survivor-renewal-stats.mjs";\n' + source
     source = replace_once(source, 'function WJ(t,e=1,a=0,o){const preset=coffeeGear[a]?.affixes?.[t];if(preset?.pool)return coffeeAffixes(preset);return coffeeSystemDraw(coffeeAffixCount(a,t),t,e,a,o)}',
