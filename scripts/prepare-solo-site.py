@@ -244,6 +244,11 @@ function survivorRefreshRenewalStats(stats){
                           'f=!h&&!o&&(s.survivorCritical??(ge()<n.critChance+this.buffValue("crit")+(s.critBonus??0)+m));')
     source = replace_once(source, 'let y=h?0:Math.max(1,Math.round(t*i));',
                           'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i,s)));')
+    # Apply only to explicitly classified original basic weapon hits.
+    source = replace_once(source, 'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0))',
+                          'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0)+(s.survivorCritical===true?(n.ext?.renewalLoadout?.damageRates?.criticalDamage??0)/100:0))')
+    source = replace_once(source, 'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i,s)));',
+                          'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i*(s.survivorCritical!==undefined&&we[s.src]?.tags?.includes("ranged")?Math.max(0,1+(n.ext?.renewalLoadout?.damageRates?.rangedDamage??0)/100):1),s)));')
     # Only known normal melee contacts are classified; boss spells and fixed hits stay native.
     source = replace_once(source, 'if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
                           'if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e);if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
