@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorVenomSplasher, survivorEnvenomPoison, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -1344,4 +1344,20 @@ test("Venom Splasher delays one explosion and uses original 3x3 target search",(
  assert.equal(effects[0].key,"str_venomsplasher");
  assert.equal(target.survivorSplasher,undefined);
  assert.equal(abilities.survivorVenomSplasher(game,weapon,renewal.ro_as_splasher,{def:{boss:true}},10),false);
+});
+
+test("Grimtooth requires Hiding and applies one hit per valid splash target",()=>{
+ const target={x:100,y:0,def:{}},corner={x:148,y:48,def:{}},outside={x:149,y:0,def:{}},boss={x:100,y:20,def:{boss:true}},hits=[];
+ const game={time:1,hiddenUntil:5,survivorHideSkill:"cloaking",stats:{atk:100},enemiesInRadius:()=>[target,corner,corner,outside,boss],damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit})};
+ const weapon={id:"grimtooth",element:"neutral",mod:()=>({dmg:0})};
+ assert.equal(abilities.survivorGrimtooth(game,weapon,renewal.grimtooth,target,5),false);
+ game.survivorHideSkill="hiding";
+ assert.equal(abilities.survivorGrimtooth(game,weapon,renewal.grimtooth,target,5),true);
+ assert.equal(hits.length,3);
+ assert.ok(hits.every(h=>h.damage===200));
+ assert.equal(hits[0].hit.slow,1);
+ assert.equal(hits[2].hit.slow,undefined);
+ game.time=5;
+ assert.equal(abilities.survivorGrimtooth(game,weapon,renewal.grimtooth,target,5),false);
+ assert.equal(abilities.survivorAutomaticSupport("hiding"),true);
 });
