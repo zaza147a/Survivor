@@ -5172,7 +5172,7 @@
       "key": "SL_ROGUE",
       "name": "流氓的靈魂",
       "rank": 5,
-      "kind": "review",
+      "kind": "classSpirit",
       "target": "Self",
       "classSpirit": true,
       "spiritJob": "rogue"
