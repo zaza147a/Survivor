@@ -197,3 +197,5 @@
 - 2026-12-12：b8ccc55 / 0fdb3be / 2d46d85：六維詞條範圍修正為白1、綠1–2、藍2–3、金3–4、紅4–5；同步邊界回歸測試。生成單人版Wl卡片評分改用survivorApplyOriginalCard與X_，避免舊卡片bonus造成評分不一致。既有超出新範圍詞條沿用原遷移邏輯整組重擲，尚未驗證實際舊存檔；卡片特殊效果、UI、多人伺服器尚未同步。本輪CI及瀏覽器待確認，未修改其他分支或職業平衡。
 
 - 9cce3fe：核對native bJ/MJ能力欄位，原版bMaxHPrate接入maxHpPct（百分比除100，與現有VIT加成同層），bCritical接入critChance（每點1%），沿用現有卡片評分入口。HIT、FLEE、完全迴避、MDEF不直接映射成native百分比迴避或減傷，等待Renewal戰鬥接入；HP恢復率仍未整合。此為單人版過渡映射，非完整Renewal公式，未改其他分支或職業平衡；CI及瀏覽器待驗證。
+
+- 1243864 / 98ad512：新增renewalPlayerDerivedStats及renewalCollectCardFlatBonuses，原版卡片HIT/FLEE加固定點數、CRI/完全迴避依十分之一單位加值，DEF/MDEF區分硬防與既有軟防；多張卡加總及負值測試。尚未接入正式角色與傷害引擎，不能宣稱實戰生效；硬防輸入目前只含卡片，裝備硬防需於下一階段合併。沿用既有基礎公式，未再核對其完整性，未改其他分支或職業平衡。CI待確認。
