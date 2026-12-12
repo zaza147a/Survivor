@@ -946,7 +946,7 @@ test('Original card parser preserves distinct effect types and unsupported condi
 test('original card flat derived stats stack in Renewal units',()=>{
  const cards=[{Type:'Card',Script:'bonus bHit,20; bonus bFlee,10; bonus bCritical,5; bonus bFlee2,3; bonus bDef,2; bonus bMdef,4;'}, {Type:'Card',Script:'bonus bHit,-5; bonus bFlee,5;'}];
  const bonus=renewalCollectCardFlatBonuses(cards);
- assert.deepEqual(bonus,{hit:15,flee:15,critical:5,perfectFlee:3,def:2,mdef:4});
+ assert.deepEqual(bonus,{hit:15,flee:15,critical:5,perfectFlee:3,def:2,mdef:4,aspdFlat:0,aspdRate:0});
  const stats={str:30,agi:40,vit:20,int:10,dex:50,luk:20};
  const base=baseForCardTest(50,stats,'Bow'),actual=renewalPlayerDerivedStats(50,stats,'Bow',bonus);
  assert.equal(actual.hit,base.hit+15);assert.equal(actual.flee,base.flee+15);
@@ -1169,4 +1169,15 @@ test('mixed active skills and basics respect ASPD 193 across simulation speeds',
   assert.equal(events[0].id,'spell');
   for(const id of ['atk_basic','spell','strike'])assert.ok(events.some(e=>e.id===id));
  }
+});
+
+import {renewalEquipmentAspd} from './survivor-renewal-stats.mjs';
+test('original ASPD card modifiers stack before the final 193 cap',()=>{
+ const cards=[{Type:'Card',Script:'bonus bAspd,1; bonus bAspdRate,10;'},{Type:'Card',Script:'bonus bAspdRate,5;'}];
+ const bonuses=renewalCollectCardFlatBonuses(cards);
+ assert.equal(bonuses.aspdFlat,1);assert.equal(bonuses.aspdRate,15);
+ assert.equal(renewalEquipmentAspd(175,bonuses.aspdFlat,bonuses.aspdRate),179);
+ assert.equal(renewalEquipmentAspd(192,2,20),193);
+ assert.equal(renewalEquipmentAspd(175,0,-10),173);
+ assert.equal(renewalEquipmentAspd(null),null);
 });
