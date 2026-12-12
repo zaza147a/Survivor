@@ -453,3 +453,15 @@ test("permanent merchant skill learning shares canonical prerequisites and job p
  assert.equal(merchantNpcPrice(mage,1000,"sell"),1190);
  assert.equal(learnJobSkill(tree,mage,"MC_DISCOUNT",4),null);
 });
+
+test("legacy promoted saves retain proven parent level without granting unlearned skills",()=>{
+ const old={job:"blacksmith",jobLevel:22,jobExp:17,level:65,exp:500,localSecondJob:{base:"merchant",baseJobLevel:50,baseJobExp:2}};
+ const merchant=switchJob(old,"merchant");
+ assert.equal(merchant.jobLevel,50);assert.equal(merchant.jobExp,2);assert.deepEqual(merchant.roSkills,{});
+ assert.equal(merchant.level,65);assert.equal(merchant.exp,500);
+ const learned=learnJobSkill(load("./survivor-ro-skill-tree.json"),merchant,"MC_DISCOUNT",10);
+ const other=switchJob(learned,"alchemist");
+ assert.equal(merchantNpcPrice(other,1000,"buy"),760);
+ const back=switchJob(other,"blacksmith");assert.equal(back.jobLevel,22);assert.equal(back.jobExp,17);
+ assert.equal(switchJob({...old,localSecondJob:{base:"mage",baseJobLevel:50}},"alchemist"),null);
+});
