@@ -92,7 +92,7 @@ function survivorApplyOriginalCard(stats,id){
                           'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
     source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalPriorityWeaponUpdate,renewalCanUseAttackChannel,renewalEquipmentAspd,renewalEquipmentAspdBonuses,renewalEquipmentRefineBonuses,renewalEquipmentFlatBonuses,renewalCollectDamageRates,renewalApplyDefenseRates,renewalCollectAffinityRates,renewalAffinityMultiplier} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalPriorityWeaponUpdate,renewalCanUseAttackChannel,renewalEquipmentAspd,renewalEquipmentAspdBonuses,renewalEquipmentRefineBonuses,renewalEquipmentFlatBonuses,renewalCollectDamageRates,renewalApplyDefenseRates,renewalCollectAffinityRates,renewalAffinityMultiplier,renewalEquipmentElement,renewalCanonicalElement} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
@@ -123,11 +123,13 @@ function survivorRenewalLoadout(character){
   const weapon=equipped.find(entry=>entry.slot==="weapon");
   const type=weapon?survivorWeaponRecords.get(Number(weapon.inst.itemId))?.SubType:"Fist";
   if(!type)complete=false;
+  const attackElement=renewalEquipmentElement(weapon?[survivorOriginalEquipment[weapon.inst.itemId],...(weapon.inst.cards??[]).map(id=>survivorOriginalCards[id])]:[],"attack");
+  const defenseElement=renewalEquipmentElement(originalItems,"defense");
   const mainWeapon=weapon?{itemId:Number(weapon.inst.itemId),quality:weapon.inst.quality??0,refine:weapon.inst.refine??0}:null;
   const dualWield=equipped.some(entry=>entry.slot==="shield"&&survivorWeaponRecords.has(Number(entry.inst.itemId)));
   const shield=equipped.find(entry=>entry.slot==="shield");
   const offhand=dualWield?survivorWeaponRecords.get(Number(shield.inst.itemId))?.SubType:null;
-  return {level:character.level,job:character.promotion??character.job,weaponType:type??"",bonuses,equipmentIds,damageRates,affinityRates,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand};
+  return {level:character.level,job:character.promotion??character.job,weaponType:type??"",bonuses,equipmentIds,damageRates,affinityRates,attackElement,defenseElement,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand};
 }
 function survivorBasicAccuracy(game,enemy,damage,hit){
   if(damage<=0||!hit.src||hit.src!==game.basicAttack||hit.src!==game.weaponBasic||hit.final||hit.part||hit.survivorFireExtra)return null;
@@ -217,12 +219,24 @@ function survivorIncomingBaseDamage(game,enemy,nativeDamage){
   const original=renewalEffectiveMonsterStats(monster,game.time,enemy.survivorQuagmire);
   return renewalScaledMonsterNormalAttack(original,enemy.def.damage,nativeDamage,ge())??nativeDamage;
 }
+function survivorOriginalHitElement(game,enemy,hit){
+  if(hit.survivorCritical===undefined||hit.final||hit.survivorFireExtra)return null;
+  const ctx=game.stats.ext?.renewalLoadout;
+  if(!ctx?.complete||ctx.dualWield||!ctx.attackElement)return null;
+  const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
+  if(!monster)return null;
+  const attack=hit.element!=null?renewalCanonicalElement(hit.element):ctx.attackElement;
+  return renewalAttributeRate(survivorAttributeTable,attack,monster.Element,monster.ElementLevel);
+}
 function survivorIncomingAffinity(game,enemy,element){
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   const rates=game.stats.ext?.renewalLoadout?.affinityRates;
   if(!rates)return 1;
   // An ordinary weapon attack is neutral unless explicitly attributed otherwise.
-  return renewalAffinityMultiplier(rates,monster,{incoming:true,attackElement:element??"Neutral"});
+  const attackElement=element==null?"Neutral":renewalCanonicalElement(element);
+  const defenseElement=game.stats.ext?.renewalLoadout?.defenseElement;
+  const rate=attackElement&&defenseElement?renewalAttributeRate(survivorAttributeTable,attackElement,defenseElement,1):null;
+  return renewalAffinityMultiplier(rates,monster,{incoming:true,attackElement})*(rate===null?1:Math.max(0,rate)/100);
 }
 function survivorIncomingNormal(game,enemy){
   const derived=game.stats.ext?.renewalDerived;
@@ -254,6 +268,9 @@ function survivorRefreshRenewalStats(stats){
                           'f=!h&&!o&&(s.survivorCritical??(ge()<n.critChance+this.buffValue("crit")+(s.critBonus??0)+m));')
     source = replace_once(source, 'let y=h?0:Math.max(1,Math.round(t*i));',
                           'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i,s)));')
+    # Replace, rather than multiply, the native element factor for mapped basic attacks.
+    source = replace_once(source, 'const u=s.element?wS(s.element,e.def.id):this.hitElementMult(s.src,e.def.id);',
+                          'const survivorElementRate=survivorOriginalHitElement(this,e,s),u=survivorElementRate===null?(s.element?wS(s.element,e.def.id):this.hitElementMult(s.src,e.def.id)):Math.max(0,survivorElementRate)/100;')
     # Apply only to explicitly classified original basic weapon hits.
     source = replace_once(source, 'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0))',
                           'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0)+(s.survivorCritical===true?(n.ext?.renewalLoadout?.damageRates?.criticalDamage??0)/100:0))')
