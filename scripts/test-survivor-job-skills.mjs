@@ -1215,3 +1215,19 @@ test("Sand Attack has Earth element and original blind chance and duration",()=>
  assert.equal(hits[0].effect.blindChance,.2);
  assert.equal(hits[0].effect.blind,18);
 });
+
+test("native instant release without explicit aim fires Bash and Double Strafe",()=>{
+ for(const [id,count,amount] of [["bash",1,130],["double_strafe",2,100]]){
+  const weapon=registry[id].create(),target={x:40,y:0,def:{}},hits=[];
+  weapon.survivorBaseRank=1;
+  weapon.mod=()=>({dmg:0,reach:0,hit:{}});
+  const game={time:0,zeny:1000,player:{x:0,y:0},stats:{atk:100,matk:100},priorityEnemies:()=>[target],fxRoom:()=>false,schedule:(_delay,fn)=>fn(),damageEnemy:(enemy,damage)=>hits.push({enemy,damage})};
+  assert.equal(weapon.fire(game),true,id);
+  assert.equal(weapon.shot.e,target,id);
+  assert.equal(hits.length,count,id);
+  assert.ok(hits.every(h=>h.enemy===target&&h.damage===amount),id);
+  game.priorityEnemies=()=>[];
+  assert.equal(weapon.fire(game),false,id);
+  assert.equal(weapon.fire(game,{e:target}),true,id+" explicit cast target");
+ }
+});
