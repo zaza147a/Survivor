@@ -45,7 +45,6 @@ const survivorNativeDescriptions = {
   frost_nova: "在周圍施放冰凍波，造成水屬性傷害並有機率冰凍。",
   sanctuary: "生成光耀之堂，回復友方並傷害不死魔物。",
   magnus_exorcismus: "以聖屬性魔法持續攻擊指定地面上的適用目標。",
-  claymore_trap: "設置火屬性陷阱，敵人接觸時引爆。",
   blitz_beat: "命令獵鷹攻擊目標及其周圍的敵人。",
   homunculus: "取得使用生命體相關技能的資格。",
   call_homunculus: "召喚生命體協助戰鬥。",
@@ -117,7 +116,7 @@ function survivorRenewalValue(value, rank, fallback = 0) {
 
 // Only explicitly audited damaging native skills enter the combat card pool.
 const survivorRenewalNativeOverrides = new Set(["storm_gust","meteor_storm","fire_pillar","frost_nova"]);
-const survivorNativeAttackIds = new Set(["demonstration","venom_dust","blitz_beat","claymore_trap","chain_combo","combo_finish","asura_strike","finger_offensive","magnus_exorcismus","fire_pillar","frost_nova","meteor_storm","storm_gust"]);
+const survivorNativeAttackIds = new Set(["demonstration","venom_dust","blitz_beat","chain_combo","combo_finish","asura_strike","finger_offensive","magnus_exorcismus","fire_pillar","frost_nova","meteor_storm","storm_gust"]);
 function survivorAttackCard(id) {
   const skill = survivorRenewal[id];
   return !!skill && (skill.kind === "attack" || (skill.kind === "native" && survivorNativeAttackIds.has(id)));
@@ -179,7 +178,9 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ruwach") return "10秒內揭露周圍5×5格內的隱匿敵人，揭露時造成145％聖屬性魔法傷害。";
   if (id === "ro_al_pneuma") return "在自身腳下形成3×3格光之障壁，持續10秒。站在區域內可格擋普通遠距物理箭矢。";
   if (id === "ro_ht_landmine") return "地雷被踩中時，以DEX、INT、Base和技能等級計算單體地屬性傷害，並以10％基礎機率暈眩。";
-  if (id === "ro_ht_blastmine") return "爆散陷阱被踩中時，將風屬性傷害分攤給周圍3×3格內的敵人。";
+  if (id === "ro_ht_blastmine") return "定時爆炸陷阱被踩中時，將風屬性傷害分攤給周圍3×3格內的敵人。";
+  if (id === "claymore_trap") return "爆散陷阱被踩中時，將火屬性傷害分攤給周圍5×5格內的敵人，傷害取決於DEX、INT、Base和技能等級。";
+  if (id === "ro_ht_skidtrap") return "擊退踩中陷阱的普通敵人 " + survivorRenewalValue(skill.knock, rank) + " 格並限制移動3秒，不造成傷害。";
   if (id === "ro_ht_freezingtrap") return "霜凍陷阱以觸發敵人為中心，對3×3格內敵人造成水屬性傷害和冰凍。";
   if (id === "ro_ht_anklesnare") return "單體定身陷阱，持續時間受敵人AGI影響。";
   if (id === "ro_ht_flasher") return "讓踩中陷阱的敵人陷入黑暗18秒。";
@@ -684,7 +685,7 @@ function survivorSpearTargets(game, target) {
 // Candidate skill-specific STR assets already present in the Survivor manifest.
 // Generic element impacts remain only as fallback for unmapped attacks.
 const survivorRenewalImpactFx = Object.freeze({
-  ro_ht_landmine: "fx_blast", ro_ht_blastmine: "fx_blast", ro_ht_freezingtrap: "str_freeze",
+  ro_ht_landmine: "fx_blast", ro_ht_blastmine: "fx_blast", claymore_trap: "fx_blast", ro_ht_freezingtrap: "str_freeze",
   ro_ht_flasher: "str_holyhit", sandman: "str_stonecurse", auto_guard: "str_guardstance", ruwach: "fx_sight", desperado: "fx_desperado", ground_drift: "fx_grounddrift",
   holy_cross: "str_cross", grand_cross: "str_cross", crazy_uproar: "str_loud", ro_nj_zenynage: "str_maemor",
   flaming_petals: "str_firehit1", ro_nj_hyousensou: "str_waterhit", lightning_strike: "str_windhit1",
@@ -1812,10 +1813,15 @@ function survivorHunterTrapCanPlace(game, point, range) {
   return !survivorHunterTrapTargets(game,x,y,0).length;
 }
 
+function survivorHunterTrapTriggers(skill, enemy) {
+  if (["ankle", "skid"].includes(skill.trap) && enemy.def?.boss) return false;
+  return skill.trap !== "flasher" || !enemy.def?.boss || survivorOriginalMonster(enemy)?.Race !== "Plant";
+}
+
 function survivorHunterTrapAim(game, weapon, skill) {
   const {x,y} = game.player;
   for (const enemy of game.priorityEnemies(10, weapon.reach(game) + 32)) {
-    if (enemy.dead || enemy.removed || enemy.hiddenUntil > game.time || (skill.trap === "ankle" && enemy.def?.boss)) continue;
+    if (enemy.dead || enemy.removed || enemy.hiddenUntil > game.time || !survivorHunterTrapTriggers(skill, enemy)) continue;
     const dx = enemy.x-x, dy = enemy.y-y, distance = Math.hypot(dx,dy);
     if (distance < 48) continue;
     const reach = Math.min(distance-32, skill.range*32);
@@ -1841,6 +1847,12 @@ function survivorHunterTrapImpact(game, weapon, skill, trap, trigger, rank) {
       if (!enemy.def?.boss && Math.random() < (10*rank+40)/100) enemy.survivorSleepUntil = game.time+seconds;
       continue;
     }
+    if (mode === "skid") {
+      game.applyStatus(enemy, {src:id, knock:survivorRenewalValue(skill.knock,rank)*32,
+        fromX:trap.ownerX, fromY:trap.ownerY});
+      enemy.survivorAnkleUntil = Math.max(enemy.survivorAnkleUntil ?? 0, game.time + seconds);
+      continue;
+    }
     if (mode === "ankle") {
       const agi = survivorEffectiveMonster(game,enemy)?.agi ?? 0;
       enemy.survivorAnkleUntil = game.time + Math.max(seconds*(1-agi/200),.03*(level+100));
@@ -1855,7 +1867,7 @@ function survivorHunterTrapImpact(game, weapon, skill, trap, trigger, rank) {
       fromX:trap.x,fromY:trap.y,survivorTrapElement:true};
     const freezing = mode === "freezing";
     const amount = freezing ? (game.stats.atkRanged ?? game.stats.atk)
-      : survivorHunterMineDamage(game.stats,level,rank,Math.random()) / (mode === "blastmine" ? targets.length : 1);
+      : survivorHunterMineDamage(game.stats,level,rank,Math.random()) / (["blastmine", "claymore"].includes(mode) ? targets.length : 1);
     if (freezing) Object.assign(hit,{survivorAttackKind:"weapon",freezeChance:1,freeze:seconds});
     if (mode === "landmine") Object.assign(hit,{stunChance:.1,stun:seconds});
     game.damageEnemy(enemy,Math.max(1,Math.round(amount*(1+mod.dmg))),hit);
@@ -1865,15 +1877,14 @@ function survivorHunterTrapImpact(game, weapon, skill, trap, trigger, rank) {
 
 function survivorPlaceHunterTrap(game, weapon, skill, point, rank) {
   if (!survivorHunterTrapCanPlace(game,point,skill.range*32)) return false;
-  const trap = {x:point.x,y:point.y,end:game.time+survivorRenewalValue(skill.duration,rank)/1000};
+  const trap = {x:point.x,y:point.y,ownerX:game.player.x,ownerY:game.player.y,
+    end:game.time+survivorRenewalValue(skill.duration,rank)/1000};
   game.survivorHunterTraps = (game.survivorHunterTraps ?? []).filter(entry => entry.end > game.time);
   game.survivorHunterTraps.push(trap);
   const interval = skill.interval/1000;
   const pulse = () => {
     const trigger = game.time < trap.end && !game.player.dead &&
-      survivorHunterTrapTargets(game,trap.x,trap.y,1).find(enemy =>
-        (skill.trap !== "ankle" || !enemy.def?.boss) &&
-        (skill.trap !== "flasher" || !enemy.def?.boss || survivorOriginalMonster(enemy)?.Race !== "Plant"));
+      survivorHunterTrapTargets(game,trap.x,trap.y,1).find(enemy => survivorHunterTrapTriggers(skill, enemy));
     if (!trigger && game.time < trap.end && !game.player.dead) {
       game.schedule(Math.min(interval,trap.end-game.time),pulse);
       return;

@@ -2193,3 +2193,55 @@ test("Ankle Snare is support, skips bosses, and roots its first eligible target"
   assert.equal(regular.survivorAnkleUntil, 21);
   assert.equal(queue.length, 0);
 });
+
+test("Claymore uses the Renewal factory, splits fire damage over the full 5-by-5 splash, and consumes one trap", () => {
+  const id = "claymore_trap", queue = [], hits = [], monsters = [];
+  const weapon = registry[id].create();
+  weapon.survivorBaseRank = 5;
+  weapon.mod = () => ({dmg:0});
+  const aim = {kind:"enemy",e:{x:64,y:0}};
+  const game = {time:0, player:{x:0,y:0}, stats:{dex:100,int:35}, charExp:{level:100},
+    enemiesInRadius:() => monsters, schedule:(delay,run) => queue.push({delay,run}),
+    damageEnemy:(enemy,damage,hit) => hits.push({enemy,damage,hit})};
+  assert.equal(weapon.castByLevel(5), .8);
+  assert.equal(weapon.fire(game,aim),true);
+  assert.equal(game.survivorHunterTraps[0].end,100);
+  const trigger = {x:64,y:0}, splash = {x:128,y:64}, outside = {x:144,y:0};
+  monsters.push(trigger,splash,splash,outside);
+  game.time = 1;
+  assert.equal(queue[0].delay,1);
+  queue.shift().run();
+  assert.deepEqual(hits.map(row => row.enemy),[trigger,splash]);
+  assert.ok(hits.every(({damage,hit}) => damage >= 1800 && damage <= 2180 && hit.element === "fire" && hit.survivorTrapElement));
+  assert.equal(queue.length,0);
+  assert.equal(game.survivorHunterTraps.length,0);
+});
+
+test("Skid Trap ignores bosses and pushes away from the placement origin without damage", () => {
+  const id = "ro_ht_skidtrap", queue = [], statuses = [], monsters = [];
+  const weapon = registry[id].create();
+  weapon.survivorBaseRank = 5;
+  weapon.mod = () => ({dmg:0});
+  const game = {time:0, player:{x:0,y:0}, stats:{}, enemiesInRadius:() => monsters,
+    schedule:(delay,run) => queue.push({delay,run}), applyStatus:(enemy,hit) => statuses.push({enemy,hit}),
+    damageEnemy:() => assert.fail("Skid Trap must not damage")};
+  assert.equal(abilities.survivorAutomaticSupport(id),true);
+  assert.equal(abilities.survivorAttackCard(id),false);
+  assert.equal(weapon.fire(game,{kind:"enemy",e:{x:64,y:0}}),true);
+  assert.equal(game.survivorHunterTraps[0].end,60);
+  const boss = {x:64,y:0,def:{boss:true}}, target = {x:70,y:0,def:{}};
+  monsters.push(boss);
+  game.time = 1;
+  queue.shift().run();
+  assert.equal(statuses.length,0);
+  monsters.push(target);
+  game.player.x = 160;
+  game.time = 2;
+  queue.shift().run();
+  assert.equal(statuses.length,1);
+  assert.equal(statuses[0].enemy,target);
+  assert.equal(statuses[0].hit.fromX,0);
+  assert.equal(statuses[0].hit.knock,320);
+  assert.equal(target.survivorAnkleUntil,5);
+  assert.equal(queue.length,0);
+});

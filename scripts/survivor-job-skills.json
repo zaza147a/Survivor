@@ -2992,7 +2992,7 @@
       "key": "HT_CLAYMORETRAP",
       "name": "爆散陷阱",
       "rank": 5,
-      "kind": "native",
+      "kind": "attack",
       "target": "Ground",
       "range": 3,
       "area": 2,
@@ -3006,7 +3006,9 @@
         60000,
         80000,
         100000
-      ]
+      ],
+      "trap": "claymore",
+      "interval": 1000
     },
     "detecting": {
       "key": "HT_DETECTING",
@@ -3143,8 +3145,26 @@
       "key": "HT_SKIDTRAP",
       "name": "滑動陷阱",
       "rank": 5,
-      "kind": "review",
-      "target": "Ground"
+      "kind": "hunterTrap",
+      "target": "Ground",
+      "trap": "skid",
+      "range": 3,
+      "interval": 1000,
+      "knock": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "duration": [
+        300000,
+        240000,
+        180000,
+        120000,
+        60000
+      ],
+      "duration2": 3000
     },
     "ro_ht_springtrap": {
       "key": "HT_SPRINGTRAP",
