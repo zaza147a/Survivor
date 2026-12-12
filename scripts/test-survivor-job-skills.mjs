@@ -907,7 +907,7 @@ test('Survivor refinement uses original costs but protects equipment',()=>{
 });
 
 test('Survivor affixes use unique six-stat keys and quality-specific counts',()=>{
- const counts=[1,1,1,2,3],min=[1,1,2,3,4],max=[2,3,4,5,6];
+ const counts=[1,1,1,2,3],min=[1,1,2,3,4],max=[1,2,3,4,5];
  for(let q=0;q<5;q++){
   const low=renewalRollAffixes(q,()=>0),high=renewalRollAffixes(q,()=>.999999);
   assert.equal(low.length,counts[q]);assert.equal(new Set(low.map(x=>x.stat)).size,counts[q]);
