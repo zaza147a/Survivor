@@ -956,3 +956,15 @@ test('original card flat derived stats stack in Renewal units',()=>{
  assert.equal(actual.softDef,base.softDef);assert.equal(actual.softMdef,base.softMdef);
  assert.equal(renewalPlayerDerivedStats(50,stats,'Bow',{hit:-9999}).hit,0);
 });
+
+import {renewalWeaponHitResult} from './survivor-renewal-stats.mjs';
+test('Renewal weapon accuracy rolls only once and critical bypasses flee',()=>{
+ const attacker={hit:180},defender={flee:130};
+ assert.equal(renewalWeaponHitResult(attacker,defender,{roll:.49}),true);
+ assert.equal(renewalWeaponHitResult(attacker,defender,{roll:.5}),false);
+ assert.equal(renewalWeaponHitResult(attacker,defender,{roll:.99,critical:true}),true);
+ assert.equal(renewalWeaponHitResult(attacker,defender,{roll:.99,ignoreFlee:true}),true);
+ assert.equal(renewalWeaponHitResult({},defender,{roll:.1}),null);
+ assert.equal(renewalWeaponHitResult({hit:0},defender,{roll:.049}),true);
+ assert.equal(renewalWeaponHitResult({hit:0},defender,{roll:.05}),false);
+});
