@@ -106,6 +106,12 @@ function survivorPriorityId(id, game) {
   return (id === game.basicAttack && game.weaponBasic) || we[id]?.coffeeBase || id;
 }
 
+function survivorAttackSelection(character,ranks){
+  const key=survivorSupportPreferenceKey(character);
+  const disabled=new Set(typeof survivorUi!=="undefined"?survivorUi?.preferences?.attackDisabled?.[key]??[]:[]);
+  return Object.fromEntries(Object.entries(ranks).filter(([id])=>!disabled.has(id)));
+}
+
 function survivorSkillOptionsIds(context) {
   const basic = context.weaponBasic ?? bj(context.loadout.weapon?.wtype);
   const ids = [...coffeeEligible(context), ...context.loadout.starts.map(start => start.skill).filter(survivorRenewalAllowed), basic,
@@ -241,7 +247,8 @@ function survivorRenderSkillOptions(focusId) {
     item.id, {name: d(item.name), icon: Li(item.slot, item.id)},
   ])) : coffeeReadJob(character.job, () => {
     const context = game ?? {classDef: Oc(character), loadout: yg(character), look: {look: character.look}};
-    return new Map([...survivorSkillOptionsIds(context)].filter(id => we[id]?.name).map(id => [
+    const ranks=survivorConfiguredAttackRanks(character,context.loadout.weapon?.wtype,context.loadout.shield);
+    return new Map([...new Set([...survivorSkillOptionsIds(context),...Object.keys(ranks)])].filter(id => we[id]?.name).map(id => [
       id, {name: we[id].name, icon: re.icons.get(we[id].icon)},
     ]));
   });
@@ -301,6 +308,16 @@ function survivorRenderSkillOptions(focusId) {
       label.append(icon);
     }
     label.append(skill.name);
+    if(!chest){
+      const loadout=game?.loadout??yg(character), ranks=survivorConfiguredAttackRanks(character,loadout.weapon?.wtype,loadout.shield), key=survivorSupportPreferenceKey(character);
+      if(key&&Object.hasOwn(ranks,id)){
+        const carry=document.createElement("input");carry.type="checkbox";
+        carry.checked=!(survivorUi.preferences.attackDisabled?.[key]??[]).includes(id);
+        carry.setAttribute("aria-label","攜帶 "+skill.name);carry.title="下次進場攜帶";
+        carry.onchange=()=>{const values=new Set(survivorUi.preferences.attackDisabled?.[key]??[]);if(carry.checked)values.delete(id);else values.add(id);survivorUi.update({attackDisabled:{...survivorUi.preferences.attackDisabled,[key]:[...values]}})};
+        label.append(carry);
+      }
+    }
 
     function changeRule(patch) {
       const current = soloRules(survivorUi.preferences, job, kind);
