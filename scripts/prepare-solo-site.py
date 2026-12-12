@@ -237,13 +237,13 @@ function survivorSharedAttackInterval(game){
 }
 function survivorAttachRecovery(game){
   game.survivorApplyStatus=(status,duration,rate=10000)=>status==="silence"&&game.stats.ext?.songLoki?false:renewalApplyPlayerStatus(game,status,duration,rate,ge);
-  game.survivorCanAttack=weapon=>survivorMonkComboReady(game,weapon.id)&&!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,survivorAttackCard);
+  game.survivorCanAttack=weapon=>survivorSteelBodyAllows(game,weapon.id)&&survivorMonkComboReady(game,weapon.id)&&!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,survivorAttackCard);
   game.survivorCommitAttack=weapon=>{
     if(weapon.id!==game.basicAttack&&!survivorAttackCard(weapon.id))return;
     const skill=survivorRenewal[weapon.id];
     const delay=skill?survivorRenewalValue(skill.delay,survivorBaseSkillRank(game,weapon))/1000:0;
     survivorFusionCost(game,weapon);
-    renewalCommitAttackRecovery(game,survivorSharedAttackInterval(game),delay*survivorSpiritDelayMultiplier(game,weapon.id)*(1-(game.stats.ext?.songDelay??0))/(1+(game.stats.ext?.renewalAdrenaline??0)));
+    renewalCommitAttackRecovery(game,survivorSharedAttackInterval(game)/(survivorSteelBodyActive(game)?.75:1),delay*survivorSpiritDelayMultiplier(game,weapon.id)*(1-(game.stats.ext?.songDelay??0))/(1+(game.stats.ext?.renewalAdrenaline??0)));
     if(weapon.id==="chain_combo"||weapon.id==="combo_finish")survivorMonkComboAdvance(game,weapon.id);
   };
 }
@@ -415,7 +415,7 @@ function survivorRefreshRenewalStats(stats){
                           '&&H.play("ef_portal",.25,2)),!C&&!L&&!T&&!D&&survivorTryIceWallMelee(this,p),p.def.damage>0')
     source = replace_once(source, 'v&&this.hurtPlayer(p.damage,p)', 'v&&this.hurtPlayer(p.damage,p,false,undefined,true)')
     source = replace_once(source, 'this.hurtPlayer(e.damage,e)}const f=e.def.ranged;', 'this.hurtPlayer(e.damage,e,false,undefined,true)}const f=e.def.ranged;')
-    source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false,survivorArea=false,survivorAttackKind){if(e>0&&survivorMagicRodBlocks(this,survivorAttackKind))return;e*=survivorFieldAreaMultiplier(this.stats,survivorArea);e*=survivorEnergyCoatMultiplier(this,s,survivorNormal||survivorRanged,survivorAttackKind);')
+    source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false,survivorArea=false,survivorAttackKind){if(e>0&&survivorMagicRodBlocks(this,survivorAttackKind))return;e*=survivorFieldAreaMultiplier(this.stats,survivorArea);e*=survivorEnergyCoatMultiplier(this,s,survivorNormal||survivorRanged,survivorAttackKind);e=survivorSteelBodyDamage(this,e);')
     source = replace_once(source, 't&&t.weakUntil>this.time&&(e*=1-t.weak)', 'if(survivorTatamiGuard(this,s,survivorRanged)||survivorPneumaGuard(this,s,survivorRanged))return;if(!s&&(survivorNormal||survivorRanged)&&survivorPoisonReactBlock(this,t,element))return;t&&t.weakUntil>this.time&&(e*=1-t.weak)')
     source = replace_once(source, 'let l=r();for(const g of ns.hurt)',
                           'if(survivorTumbleBlock(this,!s&&survivorRanged,ge)||survivorAutoGuardBlock(this,t,!s&&(survivorNormal||survivorRanged),ge)||survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;let l=r();for(const g of ns.hurt)')

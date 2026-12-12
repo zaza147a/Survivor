@@ -241,6 +241,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if(skill.behavior==="celestialWarmth")return "自身周圍3×3範圍100％ATK，普通怪物擊退兩格，持續"+survivorRenewalValue(skill.duration,rank)/1000+"秒；共用攻擊後延遲，三種溫暖互斥。";
   if(skill.kind==="musicLesson")return "樂器武器傷害每級＋3，技能攻速加成每級＋1。";
   if(skill.kind==="danceLesson")return "鞭類武器傷害每級＋3，暴擊率每級＋1％。";
+  if(id==="ro_mo_steelbody")return "受到傷害降低90％，移動速度減半，普攻速度降低25％，禁止其他主動技能，持續"+30*rank+"秒；氣球消耗尚待整合。";
   if(id==="ro_mo_tripleattack")return "普通武器攻擊30％機率替換為三段合計"+(100+20*rank)+"％ATK的六合拳，不增加攻擊次數。";
   if(id==="ro_mo_investigate")return "必中，"+100*rank+"％ATK，最終無屬性，射程2格；氣球消耗及真劍百破道連攜尚待整合。";
   if(id==="ro_pr_lexdivina")return "1秒後沉默一般怪物"+survivorRenewalValue(skill.duration2,rank)/1000+"秒，禁止其已接入的技能施放，不影響普攻；首領免疫。";
@@ -433,6 +434,9 @@ function survivorDualHandDamage(right,left,rightRank,leftRank){
   const rank=n=>Math.max(0,Math.min(5,Math.floor(n||0)));
   return {right:Math.max(0,right)*(50+10*rank(rightRank))/100,left:Math.max(0,left)*(30+10*rank(leftRank))/100};
 }
+function survivorSteelBodyActive(game){return game.survivorRenewalBuffs?.get("ro_mo_steelbody")?.until>game.time;}
+function survivorSteelBodyDamage(game,damage){return survivorSteelBodyActive(game)&&damage>0?Math.max(1,damage/10):damage;}
+function survivorSteelBodyAllows(game,id){return !survivorSteelBodyActive(game)||id===game.basicAttack;}
 function survivorMonkComboReady(game,id){
   const combo=game.survivorMonkCombo;
   if(id!=="chain_combo"&&id!=="combo_finish")return true;
@@ -674,6 +678,11 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       buff(stats => { stats.str += 4; stats.atk += 30; });
       coffeePlayImpact(game, game.player, "str_loud");
       return true;
+    case "steelBody": {
+      if(survivorSteelBodyActive(game))return false;
+      buff(stats=>{stats.speedMult*=.5;});
+      return true;
+    }
     case "lexDivina": return survivorLexDivina(game,target,rank);
     case "signumCrucis": {
       const targets=survivorSignumTargets(game);
@@ -3461,7 +3470,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["lexDivina","signumCrucis","suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["steelBody","lexDivina","signumCrucis","suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
