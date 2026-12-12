@@ -621,6 +621,20 @@ function survivorRefreshRenewalStats(stats){
     source = source[:trade_start] + trade + source[trade_end:]
 
 
+
+    # Use the audited Renewal price table keyed by numeric item ID.
+    source = "const survivorNpcPrices=" + json.dumps({str(row["Id"]): {"buy": row.get("Buy"), "sell": row.get("npcSell")} for row in equipment.values()}, separators=(",", ":")) + ";\n" + source
+    source += """
+function survivorNpcBasePrice(id,direction,fallback){
+  const value=survivorNpcPrices[id]?.[direction];
+  return Number.isSafeInteger(value)&&value>=0?value:fallback;
+}
+"""
+    source = replace_once(source, 'function Kd(a){return $_(M_(Ae[a.itemId]),a,R5(Ae[a.itemId])??"weapon")}', 'function Kd(a){return survivorNpcBasePrice(a.itemId,"sell",$_(M_(Ae[a.itemId]),a,R5(Ae[a.itemId])??"weapon"))}')
+    source = replace_once(source, 'function Vd(a){return GU(a)}', 'function Vd(a){return survivorNpcBasePrice(a,"sell",GU(a))}')
+    source = replace_once(source, 'const M=hb[k],E=v.materials[k]??0', 'const M=survivorNpcBasePrice(k,"buy",hb[k]),E=v.materials[k]??0')
+    source = replace_once(source, 'C=hb[M]*E', 'C=survivorNpcBasePrice(M,"buy",hb[M])*E')
+
     # Carry unspent run Zeny through the existing guarded settlement paths.
     source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:a.zeny,killsBy:Object.fromEntries(a.killsBy??[])')
     source = replace_once(source, 'baseExp:W.charExp.base,jobExp:W.charExp.job,killsBy:Object.fromEntries(W.killsBy)', 'baseExp:W.charExp.base,jobExp:W.charExp.job,zeny:W.zeny,killsBy:Object.fromEntries(W.killsBy)')
