@@ -1013,3 +1013,15 @@ test('original monster normal attack retains existing instance scaling exactly o
  assert.equal(renewalScaledMonsterNormalAttack(stats,0,100,0),null);
  assert.equal(renewalScaledMonsterNormalAttack(stats,100,100,1),null);
 });
+
+import {renewalEquippedWeaponRoll} from './survivor-renewal-stats.mjs';
+test('equipped weapon roll selects primary stat and applies size only to weapon component',()=>{
+ const item={Type:'Weapon',SubType:'Dagger',Attack:100,WeaponLevel:1};
+ const stats={str:40,dex:100};
+ const small=renewalEquippedWeaponRoll(item,{quality:0,refine:0},stats,'Small',{critical:true},()=>0);
+ const large=renewalEquippedWeaponRoll(item,{quality:0,refine:0},stats,'Large',{critical:true},()=>0);
+ assert.equal(small.damage,125);assert.equal(large.damage,62);
+ assert.equal(renewalEquippedWeaponRoll(item,{quality:0,refine:0},stats,'Large',{critical:true,ignoreSize:true},()=>0).damage,125);
+ assert.equal(renewalEquippedWeaponRoll({...item,SubType:'Bow'},{quality:0,refine:0},stats,'Small',{critical:true},()=>0).damage,155);
+ assert.equal(renewalEquippedWeaponRoll(item,{quality:0,refine:0},stats,'unknown',{},()=>0),null);
+});
