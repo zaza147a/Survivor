@@ -224,6 +224,15 @@ export function renewalEquippedWeaponStats(item,{quality=0,refine=0}={}){
   return {itemAtk:atk,itemMatk:matk,refineAtk:row.bonus,refineMatk:item.SubType==="Bow"?0:row.bonus,overrefine:row.randomBonus,weaponLevel:item.WeaponLevel,patk:item.WeaponLevel===5?refine*2:0,smatk:item.WeaponLevel===5?refine*2:0};
 }
 // Armor refine DEF rounds once after summing all equipped armor pieces.
+// Single weapon component for a mapped equipped weapon. Keep status ATK
+// separate so size never multiplies it. Other attack parts remain caller-owned.
+export function renewalEquippedWeaponRoll(item,instance,stats,size,{critical=false,maximize=false,ignoreSize=false}={},random=Math.random){
+  const gear=renewalEquippedWeaponStats(item,instance);
+  const sizeRate=renewalWeaponSizeRate(item?.SubType,size);
+  if(!gear||sizeRate===null)return null;
+  const primaryStat=rangedTypes.has(item.SubType)?stats?.dex:stats?.str;
+  return renewalWeaponAttackComponent({itemAtk:gear.itemAtk,statusWeaponAtk:gear.itemAtk+gear.refineAtk,weaponLevel:gear.weaponLevel,primaryStat,sizeRate,overrefine:gear.overrefine,critical,maximize,ignoreSize},random);
+}
 export function renewalArmorRefineDefense(pieces){
   let total=0;
   for(const piece of pieces){const row=renewalRefineBonus("Armor",piece.level,piece.refine);if(!row)return null;total+=row.bonusHundredths;}
