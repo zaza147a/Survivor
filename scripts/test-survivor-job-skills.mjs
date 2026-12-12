@@ -1075,3 +1075,15 @@ test('blacksmith remaining combat skills retain weapon restrictions and independ
  abilities.survivorRenewalPassive(stats,5,renewal.ro_bs_skintemper);assert.equal(stats.ext.renewalSkinTemper,5);
  game.time=10;for(const [,fn] of timers)fn();const expired={ext:{}};abilities.survivorRenewalStats(game,expired);assert.equal(expired.ext.renewalAdrenaline,undefined);assert.equal(expired.ext.renewalOverthrust,undefined);
 });
+
+import {renewalAspdInterval,renewalCapBasicInterval} from './survivor-renewal-stats.mjs';
+test('ASPD 193 caps basic attack interval independently of simulation speed',()=>{
+ assert.equal(renewalAspdInterval(193),.14);
+ assert.equal(renewalAspdInterval(200),.14);
+ assert.equal(renewalAspdInterval(190),.2);
+ assert.equal(renewalCapBasicInterval(.1,.3),.14);
+ assert.equal(renewalCapBasicInterval(.26,.3),.2);
+ assert.equal(renewalCapBasicInterval(.2,0),.2);
+ assert.equal(renewalCapBasicInterval(0),null);
+ assert.ok(Math.abs(3/renewalAspdInterval(193)-21.428571428571427)<1e-9);
+});
