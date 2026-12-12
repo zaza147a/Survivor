@@ -1243,3 +1243,12 @@ test("preview configures chosen skills before constructing combat and rejects mi
  assert.match(preview,/weapon\.survivorBaseRank=survivorRenewal\[weapon\.id\]\.rank/);
  assert.match(preview,/if\(missing\.length\)throw Error/);
 });
+
+test("negative original skill ranges preserve minimum listed reach",()=>{
+ for(const [id,minimum] of [["double_strafe",288],["arrow_shower",288],["ro_kn_spearstab",128],["bash",70]]){
+  const w=registry[id].create();
+  w.mod=()=>({reach:0});
+  assert.equal(w.reach({stats:{atkRange:40}}),minimum,id);
+  assert.equal(w.reach({stats:{atkRange:400}}),400,id);
+ }
+});
