@@ -245,8 +245,6 @@ async function survivorStartPreview(form, skills, reopen) {
     if(missing.length)throw Error("試玩技能未建立："+missing.join(", "));
     game.recomputeStats();
     game.hp=game.stats.maxHp;
-    // A preview-only purse lets the maximum-rank Zeny skill fire without a save.
-    if (skills.includes("ro_nj_zenynage")) game.zeny = 100000;
     if (skills.some(id => survivorRenewal[id]?.coins)) game.survivorCoins = 10;
     // Preserve basic attacks when a selected passive needs that damage route.
     const basicWeapon = game.weapons.find(weapon => weapon.id === game.basicAttack);

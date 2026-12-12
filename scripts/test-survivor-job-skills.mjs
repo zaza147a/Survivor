@@ -30,7 +30,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorTripleAttackProfile, survivorMonkComboReady, survivorMonkComboAdvance, survivorBladeStopActive, survivorBladeStopRelease, survivorBladeStopAllows, survivorBladeStopBlock, survivorBladeStopEnemyLocked, survivorSteelBodyActive, survivorSteelBodyDamage, survivorSteelBodyAllows, survivorKiExplosion, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorTryIceWallMelee, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorPotionPitcherHeal, survivorZenySkillCost, survivorTunnelMovement, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFieldDamageMultiplier, survivorFieldAreaMultiplier, survivorSelectField, survivorRestoreField, survivorHindsightOptions, survivorHindsightRoll, survivorHindsightProc, survivorBlitzBeatProc, survivorEnemyElementTarget, survivorApplyEnemyElement, survivorEnemyElementOverride, survivorDispell, survivorSpellbreaker, survivorStoneCurse, survivorClearStone, survivorEnergyCoatMultiplier, survivorEndureHit, survivorMagicRodBlocks, survivorTryElderWillowBolt, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage, survivorTrySmokieHide, survivorManualTrapRemoval, survivorGrantSpirit, survivorSpiritActive, survivorBeastStrafing, survivorSpiritDamageMultiplier, survivorSpiritDelayMultiplier, survivorAdvancedAdrenalineReady, survivorMonkSpiritDamage, survivorWizardVariableCast, survivorAlchemistSpiritDamage, survivorExpandedSpiritDamage, survivorEsRatio, survivorEsmaReady, survivorEsSupport, survivorEsEffectActive, survivorEsDefense, survivorMildWindElement, survivorElementOptions, survivorSelectAttackElement, survivorRestoreAttackElements, survivorBasicElementOverride, survivorKickProc, survivorKickReady, survivorKickAttack, survivorTumbleBlock, survivorJumpKickRatio, survivorKihopMultiplier, survivorStarComfortStats, survivorWarmthAttack, survivorWarmthReady, survivorCelestialFamily, survivorCelestialAngerRate, survivorCelestialBlessRate, survivorFusionActive, survivorFusionWeaponHit, survivorFusionCost, survivorStarDevilRate, survivorStarFriendChance, survivorSelfSongStats, survivorProvidenceResistance, survivorSongResistance, survivorSongHit, survivorTurnUndead, survivorTurnUndeadChance, survivorSignumDefense, survivorLexDivina, survivorEnemySilenced});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorTripleAttackProfile, survivorMonkComboReady, survivorMonkComboAdvance, survivorBladeStopActive, survivorBladeStopRelease, survivorBladeStopAllows, survivorBladeStopBlock, survivorBladeStopEnemyLocked, survivorSteelBodyActive, survivorSteelBodyDamage, survivorSteelBodyAllows, survivorKiExplosion, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorTryIceWallMelee, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorPotionPitcherHeal, survivorTunnelMovement, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFieldDamageMultiplier, survivorFieldAreaMultiplier, survivorSelectField, survivorRestoreField, survivorHindsightOptions, survivorHindsightRoll, survivorHindsightProc, survivorBlitzBeatProc, survivorEnemyElementTarget, survivorApplyEnemyElement, survivorEnemyElementOverride, survivorDispell, survivorSpellbreaker, survivorStoneCurse, survivorClearStone, survivorEnergyCoatMultiplier, survivorEndureHit, survivorMagicRodBlocks, survivorTryElderWillowBolt, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage, survivorTrySmokieHide, survivorManualTrapRemoval, survivorGrantSpirit, survivorSpiritActive, survivorBeastStrafing, survivorSpiritDamageMultiplier, survivorSpiritDelayMultiplier, survivorAdvancedAdrenalineReady, survivorMonkSpiritDamage, survivorWizardVariableCast, survivorAlchemistSpiritDamage, survivorExpandedSpiritDamage, survivorEsRatio, survivorEsmaReady, survivorEsSupport, survivorEsEffectActive, survivorEsDefense, survivorMildWindElement, survivorElementOptions, survivorSelectAttackElement, survivorRestoreAttackElements, survivorBasicElementOverride, survivorKickProc, survivorKickReady, survivorKickAttack, survivorTumbleBlock, survivorJumpKickRatio, survivorKihopMultiplier, survivorStarComfortStats, survivorWarmthAttack, survivorWarmthReady, survivorCelestialFamily, survivorCelestialAngerRate, survivorCelestialBlessRate, survivorFusionActive, survivorFusionWeaponHit, survivorFusionCost, survivorStarDevilRate, survivorStarFriendChance, survivorSelfSongStats, survivorProvidenceResistance, survivorSongResistance, survivorSongHit, survivorTurnUndead, survivorTurnUndeadChance, survivorSignumDefense, survivorLexDivina, survivorEnemySilenced});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -38,7 +38,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 320);
+  assert.equal(Object.keys(renewal).length, 319);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -1629,32 +1629,16 @@ test("Crimson Fire Formation excludes the center and spends charges independentl
   assert.equal(schedules.length, 0);
 });
 
-test('Throw Zeny checks available funds in aim and fire and charges only its rolled hit', () => {
-  const id = 'ro_nj_zenynage';
-  const enemy = {x: 90, y: 0, def: {}};
-  const weapon = registry[id].create();
-  weapon.survivorBaseRank = 10;
-  weapon.mod = () => ({dmg: 0});
-  const hits = [];
-  const game = {time: 1, zeny: 4999, player: {x: 0, y: 0}, stats: {},
-    priorityEnemies: () => [enemy], damageEnemy: (_enemy, damage, hit) => hits.push({damage, hit})};
-  assert.equal(weapon.aim(game), null);
-  assert.equal(weapon.fire(game, {kind: 'enemy', e: enemy}), false);
-  assert.equal(game.zeny, 4999);
-  game.zeny = 5000;
-  assert.ok(weapon.aim(game));
-  assert.equal(weapon.fire(game), true);
-  assert.equal(game.zeny, 0);
-  assert.equal(hits[0].damage, 5000);
-  assert.equal(hits[0].hit.final, true);
-  assert.equal(hits[0].hit.survivorIgnoreElement, true);
-  enemy.def.boss = 'mvp';
-  game.zeny = 5000;
-  assert.equal(weapon.fire(game), true);
-  assert.ok(hits[1].damage >= 1666 && hits[1].damage <= 3333);
-  assert.equal(game.zeny, 5000 - hits[1].damage);
-  assert.equal(renewal[id].delay, 5000);
-  assert.equal(abilities.survivorAttackCard(id), true);
+test('Throw Zeny works with zero funds and never charges currency', () => {
+  const id='ro_nj_zenynage',enemy={x:90,y:0,def:{}},weapon=registry[id].create(),hits=[];
+  weapon.survivorBaseRank=10;weapon.mod=()=>({dmg:0});
+  const game={time:1,zeny:0,player:{x:0,y:0},stats:{},priorityEnemies:()=>[enemy],damageEnemy:(_enemy,damage,hit)=>hits.push({damage,hit})};
+  assert.ok(weapon.aim(game));assert.equal(weapon.fire(game),true);
+  assert.equal(game.zeny,0);assert.ok(hits[0].damage>=5000&&hits[0].damage<=10000);
+  assert.equal(hits[0].hit.final,true);assert.equal(hits[0].hit.survivorIgnoreElement,true);
+  enemy.def.boss='mvp';game.zeny=123;assert.equal(weapon.fire(game),true);
+  assert.ok(hits[1].damage>=1666&&hits[1].damage<=3333);assert.equal(game.zeny,123);
+  assert.equal(renewal[id].delay,5000);assert.ok(abilities.survivorAttackCard(id));
 });
 
 test('Vanishing Slash lands one weapon hit, displays two numbers and enters Hiding', () => {
@@ -3437,11 +3421,13 @@ test("Providence grants carried holy and demon resistance without attack cards",
  assert.ok(!abilities.survivorAttackCard("ro_cr_providence"));
 });
 
-test("Unfair Trick reduces only Mammonite Zeny cost by twenty percent",()=>{
- const game={stats:{ext:{}}};
- for(let rank=1;rank<=10;rank++)assert.equal(abilities.survivorZenySkillCost(game,"mammonite",renewal.mammonite,rank),100*rank);
- abilities.survivorRenewalPassive(game.stats,1,renewal.ro_bs_unfairlytrick);
- for(let rank=1;rank<=10;rank++)assert.equal(abilities.survivorZenySkillCost(game,"mammonite",renewal.mammonite,rank),80*rank);
- assert.equal(abilities.survivorZenySkillCost(game,"ro_nj_zenynage",{zeny:1000},1),1000);
- assert.ok(!abilities.survivorAttackCard("ro_bs_unfairlytrick"));
+test("Combat currency costs and Unfair Trick are removed",()=>{
+ const tree=read('./survivor-ro-skill-tree.json'),id="ro_bs_unfairlytrick";
+ assert.ok(survivorSkillCatalog.removed.includes(id));assert.equal(renewal[id],undefined);
+ assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
+ assert.ok(Object.values(renewal).every(skill=>skill.zeny===undefined));
+ const enemy={x:20,y:0,def:{},hp:10000},hits=[];
+ const weapon=registry.mammonite.create();weapon.survivorBaseRank=10;weapon.mod=()=>({dmg:0,hit:{}});
+ const game={time:0,zeny:0,player:{x:0,y:0},stats:{atk:100,matk:100,ext:{}},priorityEnemies:()=>[enemy],enemiesInRadius:()=>[enemy],damageEnemy:(_e,d)=>hits.push(d),schedule:(_d,fn)=>fn(),fxRoom:()=>false};
+ assert.equal(weapon.fire(game),true);assert.equal(game.zeny,0);assert.equal(hits[0],600);
 });

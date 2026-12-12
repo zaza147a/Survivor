@@ -339,7 +339,6 @@
       "weapon_perfection",
       "ro_bs_overthrust",
       "ro_bs_maximize",
-      "ro_bs_unfairlytrick",
       "greed",
       "ro_bs_adrenaline2",
       "ro_sl_blacksmith"
@@ -909,10 +908,6 @@
     "ro_bs_maximize": {
       "name": "武器值最大化",
       "rank": 5
-    },
-    "ro_bs_unfairlytrick": {
-      "name": "詭計的商術",
-      "rank": 1
     },
     "ro_bs_adrenaline2": {
       "name": "所有速度激發",
@@ -1873,12 +1868,6 @@
       "name": "強化火屬性",
       "rank": 5,
       "kind": "skinTemper"
-    },
-    "ro_bs_unfairlytrick": {
-      "key": "BS_UNFAIRLYTRICK",
-      "name": "詭計的商術",
-      "rank": 1,
-      "kind": "unfairTrick"
     },
     "weapon_perfection": {
       "key": "BS_WEAPONPERFECT",
@@ -2948,18 +2937,6 @@
         600
       ],
       "range": -1,
-      "zeny": [
-        100,
-        200,
-        300,
-        400,
-        500,
-        600,
-        700,
-        800,
-        900,
-        1000
-      ],
       "behavior": "mammonite"
     },
     "overcharge": {
@@ -4160,7 +4137,7 @@
       "target": "Attack",
       "range": 9,
       "delay": 5000,
-      "zeny": [
+      "damageBase": [
         500,
         1000,
         1500,
@@ -6188,6 +6165,7 @@
     "chemical_protection",
     "ro_am_cp_helm",
     "ro_bs_repairweapon",
-    "ro_cr_devotion"
+    "ro_cr_devotion",
+    "ro_bs_unfairlytrick"
   ]
 }

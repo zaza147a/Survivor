@@ -2373,12 +2373,6 @@
           "id": "ro_bs_maximize"
         },
         {
-          "key": "BS_UNFAIRLYTRICK",
-          "max": 1,
-          "requires": {},
-          "id": "ro_bs_unfairlytrick"
-        },
-        {
           "key": "BS_GREED",
           "max": 1,
           "requires": {},
