@@ -1002,3 +1002,14 @@ test('original monster attack rolls preserve physical base ATK and separate MATK
  assert.equal(renewalMonsterAttackRoll(stats,'weapon',1),null);
  assert.equal(renewalMonsterAttackRoll({},'magic',0),null);
 });
+
+import {renewalScaledMonsterNormalAttack} from './survivor-renewal-stats.mjs';
+test('original monster normal attack retains existing instance scaling exactly once',()=>{
+ const stats={statusAtk:30,weaponAtkMin:80,weaponAtkMax:120};
+ assert.equal(renewalScaledMonsterNormalAttack(stats,100,100,0),110);
+ assert.equal(renewalScaledMonsterNormalAttack(stats,100,150,0),165);
+ assert.equal(renewalScaledMonsterNormalAttack(stats,100,300,.999999),447);
+ assert.equal(renewalScaledMonsterNormalAttack(stats,100,0,0),0);
+ assert.equal(renewalScaledMonsterNormalAttack(stats,0,100,0),null);
+ assert.equal(renewalScaledMonsterNormalAttack(stats,100,100,1),null);
+});
