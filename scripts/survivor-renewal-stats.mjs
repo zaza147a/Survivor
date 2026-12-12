@@ -595,3 +595,24 @@ export function renewalWeaponStatusHit(rates,random=Math.random){
  }
  return hit;
 }
+
+// Player status timers use simulation seconds, never wall-clock time.
+// Application is explicit; native generic slows are not guessed as Freeze.
+export function renewalApplyPlayerStatus(game,status,duration,baseRate=10000,random=Math.random){
+ if(!game||!Number.isFinite(game.time)||game.player?.dead||!Number.isFinite(duration)||duration<=0)return false;
+ if(!["freeze","stun","silence","sleep","stone","blind","curse","poison","confusion"].includes(status))return false;
+ const resistance=game.stats?.ext?.renewalLoadout?.statusRates?.resist?.[status]??0;
+ const chance=renewalStatusChance(baseRate,resistance);
+ if(!(chance>0)||random()>=chance)return false;
+ const timers=game.survivorPlayerStatuses??(game.survivorPlayerStatuses={});
+ timers[status]=Math.max(timers[status]??0,game.time+duration);
+ return true;
+}
+export function renewalPlayerStatusActive(game,status){
+ return Number.isFinite(game?.time)&&(game.survivorPlayerStatuses?.[status]??0)>game.time;
+}
+export function renewalPlayerStatusBlocks(game,action){
+ const active=status=>renewalPlayerStatusActive(game,status);
+ const disabled=["freeze","stun","sleep","stone"].some(active);
+ return action==="move"||action==="basic"?disabled:action==="skill"?disabled||active("silence"):false;
+}
