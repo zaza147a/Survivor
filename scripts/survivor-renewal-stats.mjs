@@ -467,3 +467,22 @@ export function renewalEquipmentRefineBonuses(item,refine){
  }
  return {effects,unsupported};
 }
+
+// Audited constant equipment bonuses, separate from refine-dependent values.
+// Reject scripts with control flow until their conditions can be evaluated
+// in the correct stat calculation stage.
+export function renewalEquipmentFlatBonuses(item){
+ const effects={},unsupported=[];
+ if(!["Weapon","Armor"].includes(item?.Type)||typeof item.Script!=="string")return {effects,unsupported};
+ if(/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(item.Script))return {effects,unsupported:[item.Script]};
+ const commands=item.Script.split(";").map(c=>c.trim()).filter(Boolean);
+ const safe=/^(?:bonus[2-5]?\s+b\w+(?:\s*,[^;{}]+)?|skill\s+"[A-Z0-9_]+"\s*,\s*\d+|\.@r\s*=\s*getrefine\(\))$/;
+ if(commands.some(c=>!safe.test(c)))return {effects,unsupported:commands};
+ const keys={bStr:"str",bAgi:"agi",bVit:"vit",bInt:"int",bDex:"dex",bLuk:"luk",bMaxHP:"maxHp",bMaxSP:"maxSp",bBaseAtk:"baseAtk",bMatk:"matk",bDef:"def",bMdef:"mdef",bHit:"hit",bFlee:"flee",bFlee2:"perfectFlee",bCritical:"critical"};
+ for(const c of commands){
+  const m=/^bonus\s+(b\w+)\s*,\s*(-?\d+)$/.exec(c);
+  if(m&&Object.hasOwn(keys,m[1])){const key=keys[m[1]],n=Number(m[2]);if(Number.isSafeInteger(n))effects[key]=(effects[key]??0)+n;else unsupported.push(c);}
+  else unsupported.push(c);
+ }
+ return {effects,unsupported};
+}
