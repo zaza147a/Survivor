@@ -237,7 +237,7 @@ function survivorSharedAttackInterval(game){
 }
 function survivorAttachRecovery(game){
   game.survivorApplyStatus=(status,duration,rate=10000)=>status==="silence"&&game.stats.ext?.songLoki?false:renewalApplyPlayerStatus(game,status,duration,rate,ge);
-  game.survivorCanAttack=weapon=>survivorSteelBodyAllows(game,weapon.id)&&survivorMonkComboReady(game,weapon.id)&&!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,survivorAttackCard);
+  game.survivorCanAttack=weapon=>survivorBladeStopAllows(game,weapon.id)&&survivorSteelBodyAllows(game,weapon.id)&&survivorMonkComboReady(game,weapon.id)&&!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,survivorAttackCard);
   game.survivorCommitAttack=weapon=>{
     if(weapon.id!==game.basicAttack&&!survivorAttackCard(weapon.id))return;
     const skill=survivorRenewal[weapon.id];
@@ -376,7 +376,7 @@ function survivorRefreshRenewalStats(stats){
                           'e.slowUntil>this.time?.5:1',
                           'Math.min(e.slowUntil>this.time?.5:1,survivorSuitonAt(this,e)?2/3:1,survivorEsEffectActive(this,e,\"ro_sl_swoo\")?.25:1)')
     source = replace_once(source, 'const g=this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))',
-                          'const g=(renewalPlayerStatusBlocks(this,"move")||this.stats.ext?.survivorMadnessCancel||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*survivorCastMovementMultiplier(this)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))')
+                          'const g=(renewalPlayerStatusBlocks(this,"move")||survivorBladeStopActive(this)||this.stats.ext?.survivorMadnessCancel||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*survivorCastMovementMultiplier(this)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))')
     source = replace_once(source, "let q=C?0:p.def.speed", "let q=C||p.survivorAnkleUntil>this.time?0:p.def.speed")
     source = replace_once(source, "n=e.stopped(this.time)?0:e.def.speed", "n=e.stopped(this.time)||e.survivorAnkleUntil>this.time?0:e.def.speed")
     source = replace_once(source, "e.hp-=y;const p=s.combo", "e.hp-=y;if(y>0){e.survivorSleepUntil=0;survivorClearStone(this,e);}const p=s.combo")
@@ -416,7 +416,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'v&&this.hurtPlayer(p.damage,p)', 'v&&this.hurtPlayer(p.damage,p,false,undefined,true)')
     source = replace_once(source, 'this.hurtPlayer(e.damage,e)}const f=e.def.ranged;', 'this.hurtPlayer(e.damage,e,false,undefined,true)}const f=e.def.ranged;')
     source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false,survivorArea=false,survivorAttackKind){if(e>0&&survivorMagicRodBlocks(this,survivorAttackKind))return;e*=survivorFieldAreaMultiplier(this.stats,survivorArea);e*=survivorEnergyCoatMultiplier(this,s,survivorNormal||survivorRanged,survivorAttackKind);e=survivorSteelBodyDamage(this,e);')
-    source = replace_once(source, 't&&t.weakUntil>this.time&&(e*=1-t.weak)', 'if(survivorTatamiGuard(this,s,survivorRanged)||survivorPneumaGuard(this,s,survivorRanged))return;if(!s&&(survivorNormal||survivorRanged)&&survivorPoisonReactBlock(this,t,element))return;t&&t.weakUntil>this.time&&(e*=1-t.weak)')
+    source = replace_once(source, 't&&t.weakUntil>this.time&&(e*=1-t.weak)', 'if(survivorBladeStopBlock(this,t,!s&&survivorNormal&&!survivorRanged))return;if(survivorTatamiGuard(this,s,survivorRanged)||survivorPneumaGuard(this,s,survivorRanged))return;if(!s&&(survivorNormal||survivorRanged)&&survivorPoisonReactBlock(this,t,element))return;t&&t.weakUntil>this.time&&(e*=1-t.weak)')
     source = replace_once(source, 'let l=r();for(const g of ns.hurt)',
                           'if(survivorTumbleBlock(this,!s&&survivorRanged,ge)||survivorAutoGuardBlock(this,t,!s&&(survivorNormal||survivorRanged),ge)||survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;let l=r();for(const g of ns.hurt)')
     source = replace_once(source, 'return s?Math.round(e):Math.max(1,Math.round((e-this.stats.armor',
@@ -611,7 +611,7 @@ function survivorRefreshRenewalStats(stats){
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
     source = replace_once(source, "stopped(e){return this.freezeUntil>e||this.stunUntil>e}",
-                          "stopped(e){return this.freezeUntil>e||this.stunUntil>e||this.survivorSleepUntil>e}")
+                          "stopped(e){return this.freezeUntil>e||this.stunUntil>e||this.survivorSleepUntil>e||survivorBladeStopEnemyLocked(this,e)}")
     # Gate actual release, including completed casts; echoes remain independent damage events.
     source = replace_once(source, 'release(e,a){if(this.shot=a,!this.fire(e,a))return!1;', 'release(e,a){if(e.survivorCanAttack&&!e.survivorCanAttack(this))return!1;if(this.shot=a,!this.fire(e,a))return!1;e.survivorCommitAttack?.(this);')
     source = replace_once(source, 'if(this.casting)return this.tickCast(e,a);if(this.finalCastTime(a)>0)', 'if(this.casting)return this.tickCast(e,a);if(a.survivorCanAttack&&!a.survivorCanAttack(this)){this.timer=0;return;}if(this.finalCastTime(a)>0)')

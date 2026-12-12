@@ -3508,8 +3508,18 @@
       "key": "MO_BLADESTOP",
       "name": "真劍百破道",
       "rank": 5,
-      "kind": "review",
-      "target": "Self"
+      "kind": "bladeStop",
+      "target": "Self",
+      "delay": 500,
+      "cd": 3000,
+      "duration": [
+        500,
+        700,
+        900,
+        1100,
+        1300
+      ],
+      "duration2": 10000
     },
     "ro_mo_bodyrelocation": {
       "key": "MO_BODYRELOCATION",

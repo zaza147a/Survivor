@@ -241,6 +241,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if(skill.behavior==="celestialWarmth")return "自身周圍3×3範圍100％ATK，普通怪物擊退兩格，持續"+survivorRenewalValue(skill.duration,rank)/1000+"秒；共用攻擊後延遲，三種溫暖互斥。";
   if(skill.kind==="musicLesson")return "樂器武器傷害每級＋3，技能攻速加成每級＋1。";
   if(skill.kind==="danceLesson")return "鞭類武器傷害每級＋3，暴擊率每級＋1％。";
+  if(id==="ro_mo_bladestop")return "等待"+(.3+.2*rank).toFixed(1)+"秒，捕捉2格內普通近戰攻擊者10秒；限制雙方行動，依等級允許連攜技能，首領免疫。";
   if(id==="ro_mo_balkyoung")return "消耗200HP，對主目標造成800％ATK，周圍1格其他普通怪物擊退5格並有70％機率暈眩4.5秒。";
   if(id==="ro_mo_steelbody")return "受到傷害降低90％，移動速度減半，普攻速度降低25％，禁止其他主動技能，持續"+30*rank+"秒；氣球消耗尚待整合。";
   if(id==="ro_mo_tripleattack")return "普通武器攻擊30％機率替換為三段合計"+(100+20*rank)+"％ATK的六合拳，不增加攻擊次數。";
@@ -436,12 +437,42 @@ function survivorDualHandDamage(right,left,rightRank,leftRank){
   const rank=n=>Math.max(0,Math.min(5,Math.floor(n||0)));
   return {right:Math.max(0,right)*(50+10*rank(rightRank))/100,left:Math.max(0,left)*(30+10*rank(leftRank))/100};
 }
+function survivorBladeStopActive(game){
+  const lock=game.survivorBladeStop;
+  return !!lock&&lock.until>game.time&&!lock.enemy.dead&&!lock.enemy.removed&&!game.player.dead;
+}
+function survivorBladeStopRelease(game){
+  const lock=game.survivorBladeStop;
+  if(lock&&lock.enemy.survivorBladeStopLock===lock)delete lock.enemy.survivorBladeStopLock;
+  delete game.survivorBladeStop;
+}
+function survivorBladeStopAllows(game,id){
+  if(!survivorBladeStopActive(game))return true;
+  const rank=game.survivorBladeStop.rank;
+  return (rank>=2&&id==="ro_mo_investigate")||(rank>=3&&id==="finger_offensive")||(rank>=4&&id==="chain_combo")||(rank>=5&&id==="asura_strike");
+}
+function survivorBladeStopBlock(game,enemy,normal){
+  if(!normal||!game.survivorBladeStopWait||game.survivorBladeStopWait.until<=game.time||survivorBladeStopActive(game)||!survivorSageOrdinaryTarget(game,enemy)||Math.hypot(enemy.x-game.player.x,enemy.y-game.player.y)>64)return false;
+  const original=survivorOriginalMonster(enemy);
+  if(original?.Modes?.StatusImmune||original?.Modes?.Mvp)return false;
+  const rank=game.survivorBladeStopWait.rank;
+  delete game.survivorBladeStopWait;
+  survivorBladeStopRelease(game);
+  const lock={enemy,player:game.player,rank,until:game.time+10};
+  game.survivorBladeStop=lock;enemy.survivorBladeStopLock=lock;
+  return true;
+}
+function survivorBladeStopEnemyLocked(enemy,time){
+  const lock=enemy.survivorBladeStopLock;
+  return !!lock&&lock.until>time&&!lock.player.dead&&!enemy.dead&&!enemy.removed;
+}
 function survivorSteelBodyActive(game){return game.survivorRenewalBuffs?.get("ro_mo_steelbody")?.until>game.time;}
 function survivorSteelBodyDamage(game,damage){return survivorSteelBodyActive(game)&&damage>0?Math.max(1,damage/10):damage;}
 function survivorSteelBodyAllows(game,id){return !survivorSteelBodyActive(game)||id===game.basicAttack;}
 function survivorMonkComboReady(game,id){
   const combo=game.survivorMonkCombo;
   if(id!=="chain_combo"&&id!=="combo_finish")return true;
+  if(id==="chain_combo"&&survivorBladeStopActive(game)&&game.survivorBladeStop.rank>=4)return true;
   return combo?.next===id&&combo.until>game.time;
 }
 function survivorMonkComboAdvance(game,id){
@@ -681,6 +712,11 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       buff(stats => { stats.str += 4; stats.atk += 30; });
       coffeePlayImpact(game, game.player, "str_loud");
       return true;
+    case "bladeStop": {
+      if(survivorBladeStopActive(game)||game.survivorBladeStopWait?.until>game.time)return false;
+      game.survivorBladeStopWait={rank,until:game.time+survivorRenewalValue(skill.duration,rank)/1000};
+      return true;
+    }
     case "steelBody": {
       if(survivorSteelBodyActive(game))return false;
       buff(stats=>{stats.speedMult*=.5;});
@@ -2981,7 +3017,9 @@ function survivorInvestigate(game,weapon,target,rank){
   const effective=original?(survivorEnemyElementOverride(game,target,original)??original):null;
   const element=survivorEndowedWeaponElement(game,weapon.element);
   const rate=effective?renewalAttributeRate(survivorAttributeTable,renewalCanonicalElement(element),effective.Element,effective.ElementLevel):100;
-  const damage=Math.round(Math.max(0,game.stats.atk)*rank*Math.max(0,rate??100)/100*(1+(mod.dmg??0)));
+  const locked=survivorBladeStopActive(game)&&game.survivorBladeStop.enemy===target;
+  const damage=Math.round(Math.max(0,game.stats.atk)*rank*Math.max(0,rate??100)/100*(1+(mod.dmg??0))*(locked?1.5:1));
+  if(locked)survivorBladeStopRelease(game);
   if(damage>0)game.damageEnemy(target,damage,{...mod.hit,src:weapon.id,part:"技能",element:"neutral",survivorSwitchedElement:true,survivorAttackKind:"weapon"});
   if(game.fxRoom?.())coffeePlayImpact(game,target,"str_dkhit");
   return true;
@@ -3353,6 +3391,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_nj_issen" && !survivorNinjaSoulActive(game)) return null;
     if (id === "ro_wz_estimation") return null;
     if (id === "signum_crucis") return survivorSignumTargets(game).length?{kind:"self",e:game.player}:null;
+    if (id === "ro_mo_bladestop") return !survivorBladeStopActive(game)&&!(game.survivorBladeStopWait?.until>game.time)&&game.priorityEnemies(8,64).some(e=>survivorSageOrdinaryTarget(game,e))?{kind:"self",e:game.player}:null;
     if (id === "ro_mo_balkyoung" && !(game.hp>200)) return null;
     if (id === "ro_pr_strecovery") return survivorStatusRecoveryReady(game)?{kind:"self",e:game.player}:null;
     if (id === "ro_al_cure") return survivorCureReady(game) ? {kind: "self", e: game.player} : null;
@@ -3490,7 +3529,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["steelBody","lexDivina","signumCrucis","suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["bladeStop","steelBody","lexDivina","signumCrucis","suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
