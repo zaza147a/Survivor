@@ -4632,7 +4632,10 @@
       "key": "PR_LEXAETERNA",
       "name": "天使之怒",
       "rank": 1,
-      "kind": "review",
+      "kind": "lexAeterna",
+      "range": 9,
+      "delay": 3000,
+      "duration": 10000,
       "magic": true,
       "target": "Attack"
     },

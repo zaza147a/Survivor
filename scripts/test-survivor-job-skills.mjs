@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -2456,4 +2456,39 @@ test("Kyrie spends its HP and hit budgets once, and only absorbs classified weap
   game.time=12;
   assert.equal(abilities.survivorKyrieAbsorb(game,1,true,true),0);
   assert.equal(weapon.aim(game).e,game.player);
+});
+
+
+test("Lex Aeterna marks one eligible enemy as automatic support, without damaging or refreshing it", () => {
+  const id="ro_pr_lexaeterna", weapon=registry[id].create();
+  assert.equal(abilities.survivorAutomaticSupport(id),true);
+  assert.equal(abilities.survivorAttackCard(id),false);
+  assert.equal(renewal[id].delay,3000);
+  const frozen={x:64,y:0,freezeUntil:25}, hidden={x:96,y:0,hiddenUntil:25}, blocked={x:128,y:0};
+  const far={x:289,y:0}, boss={x:288,y:0,def:{boss:true}};
+  const game={time:4,player:{x:0,y:0},walk:{lineClear:(_x,_y,x)=>x!==128},
+    priorityEnemies:()=>[frozen,hidden,blocked,far,boss]};
+  assert.equal(weapon.aim(game).e,boss);
+  assert.equal(weapon.fire(game),true);
+  assert.equal(boss.survivorLexUntil,14);
+  assert.equal(weapon.aim(game),null);
+  assert.equal(weapon.fire(game,{kind:"enemy",e:frozen}),false);
+  assert.equal(frozen.survivorLexUntil,undefined);
+});
+
+test("Lex Aeterna doubles one landed classified hit per enemy, not fixed, zero or secondary damage", () => {
+  const mark={survivorLexUntil:12}, other={survivorLexUntil:12}, game={time:2};
+  const damage=abilities.survivorLexDamage;
+  assert.equal(damage(game,mark,0,{survivorAttackKind:"weapon"}),0);
+  assert.equal(damage(game,mark,50,{survivorAttackKind:"fixed",final:true}),50);
+  assert.equal(damage(game,mark,50,{survivorFireExtra:true,survivorCritical:false}),50);
+  assert.equal(damage(game,mark,50,{}),50);
+  assert.equal(mark.survivorLexUntil,12);
+  assert.equal(damage(game,mark,50,{survivorCritical:false}),100);
+  assert.equal(damage(game,mark,50,{survivorAttackKind:"magic"}),50);
+  assert.equal(damage(game,other,30,{survivorAttackKind:"magic"}),60);
+  game.time=12;
+  assert.equal(damage(game,{survivorLexUntil:12},50,{survivorAttackKind:"magic"}),50);
+  const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
+  assert.match(generator,/h\?0:Math.max\(1,Math.round\(survivorLexDamage\(this,e,survivorDamageAfterDefense\(/);
 });

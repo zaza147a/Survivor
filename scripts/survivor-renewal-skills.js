@@ -184,6 +184,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_sa_dragonology") return "INT增加 " + Math.ceil(rank / 2) + "。對龍族的武器傷害增加 " + 4 * rank + "％、魔法傷害增加 " + 2 * rank + "％，受到已辨識的龍族普通攻擊傷害降低 " + 4 * rank + "％。";
   if (id === "impositio") return "自身武器攻擊與魔法攻擊各提高 " + 5 * rank + " 點，持續10秒（倖存者適配）。";
   if (id === "ro_pr_kyrie") return "護盾可吸收最大HP的 " + (10 + 2 * rank) + "％傷害，最多承受 " + (5 + Math.floor(rank / 2)) + " 擊，持續10秒。非武器傷害會消耗護盾但不被吸收。";
+  if (id === "ro_pr_lexaeterna") return "標記9格內未冰凍的敵人，10秒內下一次有效武器或魔法傷害加倍，使標記消失。";
   if (id === "ro_pr_gloria") return "自身LUK增加30，持續 " + survivorRenewalValue(skill.duration, rank) / 1000 + " 秒（倖存者適配）。";
   if (id === "ro_ht_landmine") return "地雷被踩中時，以DEX、INT、Base和技能等級計算單體地屬性傷害，並以10％基礎機率暈眩。";
   if (id === "ro_ht_blastmine") return "定時爆炸陷阱被踩中時，將風屬性傷害分攤給周圍3×3格內的敵人。";
@@ -415,6 +416,10 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       survivorSetRenewalBuff(game,weapon.id,Math.min(10,Math.max(5,rank*2)),stats=>{stats.ext[key]=true;});
       return true;
     }
+    case "lexAeterna":
+      if (!survivorLexTarget(game, target, weapon.reach(game))) return false;
+      target.survivorLexUntil = game.time + seconds;
+      return true;
     case "impositio":
       if (game.survivorRenewalBuffs?.get(weapon.id)?.until > game.time) return false;
       buff(stats => { stats.atk += 5 * rank; stats.matk += 5 * rank; });
@@ -524,6 +529,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
 function survivorRenewalTargets(game, weapon, skill) {
   const mode = skill.kind;
   const reach = weapon.reach(game);
+  if (mode === "lexAeterna") return game.priorityEnemies(10, reach).find(enemy => survivorLexTarget(game, enemy, reach));
   if (skill.trap) return survivorHunterTrapAim(game, weapon, skill);
   if (mode === "cracker") {
     return game.priorityEnemies(10, reach).find(enemy => !enemy.def?.boss && !enemy.dead && !enemy.removed &&
@@ -1494,6 +1500,22 @@ function survivorRaidTargets(game, skill) {
     Math.abs(enemy.x - x) <= half && Math.abs(enemy.y - y) <= half);
 }
 
+function survivorLexTarget(game, enemy, reach) {
+  if (!enemy || enemy.dead || enemy.removed || enemy.hiddenUntil > game.time ||
+      enemy.freezeUntil > game.time || enemy.survivorLexUntil > game.time) return false;
+  const {x,y} = game.player;
+  return Math.hypot(enemy.x - x, enemy.y - y) <= reach &&
+    (!game.walk?.lineClear || game.walk.lineClear(x, y, enemy.x, enemy.y));
+}
+
+function survivorLexDamage(game, enemy, damage, hit) {
+  if (!(enemy.survivorLexUntil > game.time) || !(damage > 0) || hit.final || hit.survivorFireExtra) return damage;
+  const kind = hit.survivorAttackKind ?? (hit.survivorCritical !== undefined ? "weapon" : null);
+  if (kind !== "weapon" && kind !== "magic") return damage;
+  delete enemy.survivorLexUntil;
+  return 2 * damage;
+}
+
 function survivorRaidMultiplier(game, enemy) {
   return enemy.survivorRaidUntil > game.time ? (enemy.def?.boss ? 1.15 : 1.30) : 1;
 }
@@ -2235,7 +2257,7 @@ function survivorRenewalWeapon(id, skill, create) {
   };
   weapon.reach = game => {
     const range = survivorRenewalValue(skill.range, survivorBaseSkillRank(game, weapon));
-    if(id==="ro_bs_hammerfall")return range*32;
+    if(id==="ro_bs_hammerfall" || id==="ro_pr_lexaeterna")return range*32;
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
@@ -2300,7 +2322,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
     const target = survivorRenewalTargets(game, weapon, skill);
     if (target) return {kind: "enemy", e: target, all: [target]};
-    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton", "shadowLeap", "cracker", "hunterTrap"].includes(skill.kind)) return null;
+    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton", "shadowLeap", "cracker", "hunterTrap", "lexAeterna"].includes(skill.kind)) return null;
     if (skill.kind === "heal" && game.hp >= game.stats.maxHp) return null;
     if (game.survivorRenewalBuffs?.get(id)?.until > game.time) return null;
     if (skill.kind === "hide" && game.hiddenUntil > game.time) return null;
@@ -2410,7 +2432,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
