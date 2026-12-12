@@ -359,12 +359,6 @@
           "id": "sand_attack"
         },
         {
-          "key": "TF_BACKSLIDING",
-          "max": 1,
-          "requires": {},
-          "id": "shadowstep"
-        },
-        {
           "key": "TF_THROWSTONE",
           "max": 1,
           "requires": {},

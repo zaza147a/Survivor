@@ -38,7 +38,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 313);
+  assert.equal(Object.keys(renewal).length, 312);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -3363,10 +3363,10 @@ test("Monk SP recovery and party sphere transfer are excluded from solo play",()
  assert.deepEqual(tree.jobs.monk.skills.find(s=>s.id==="fury").requires,{MO_CALLSPIRITS:5});
 });
 
-test("Gangster Paradise is excluded and Compulsion retains a reachable prerequisite",()=>{
+test("Gangster Paradise and Compulsion are excluded",()=>{
  const tree=read('./survivor-ro-skill-tree.json'),id="ro_rg_gangster";
  assert.ok(survivorSkillCatalog.removed.includes(id));assert.equal(renewal[id],undefined);assert.equal(survivorSkillCatalog.ported[id],undefined);assert.ok(!abilities.survivorRenewalAllowed(id));assert.ok(Object.values(survivorSkillCatalog.byJob).every(pool=>!pool.includes(id)));assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
- assert.deepEqual(tree.jobs.rogue.skills.find(s=>s.id==="ro_rg_compulsion").requires,{RG_STEALCOIN:2});
+  assert.ok(!tree.jobs.rogue.skills.some(skill => skill.id === "ro_rg_compulsion"));
 });
 
 test("Tunnel Drive permits ranked Hiding movement without changing normal movement",()=>{
@@ -3485,4 +3485,12 @@ test("Rogue Compulsion is redundant with shared merchant trade skills",()=>{
  assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
  assert.ok(tree.jobs.merchant.skills.some(s=>s.id==="discount"));
  assert.ok(tree.jobs.merchant.skills.some(s=>s.id==="overcharge"));
+});
+
+test("Back Sliding is excluded from automatic solo progression",()=>{
+ const id="shadowstep",tree=read("./survivor-ro-skill-tree.json");
+ assert.ok(survivorSkillCatalog.removed.includes(id));
+ assert.equal(abilities.survivorRenewalAllowed(id),false);
+ assert.equal(abilities.survivorCatalogJobPool("thief").includes(id),false);
+ assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
 });
