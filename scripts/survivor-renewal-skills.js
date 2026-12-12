@@ -190,6 +190,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_nj_tatamigaeshi") return "攻擊周圍十字格，造成 " + (200 + 20 * rank) + "％武器傷害並擊退4格，3秒內擋下已辨識的遠距物理普通攻擊。";
   if (id === "ro_tf_detoxify") return "自身中毒時自動解除中毒，不消耗SP。";
   if (id === "back_stab") return "移動到敵人另一側並攻擊，造成 " + (300 + 40 * rank) + "％武器傷害，基礎暈眩率 " + (5 + 2 * rank) + "％，持續4.5秒。";
+  if (id === "intimidate") return "對目標周圍造成 "+(100+30*rank)+"％武器屬性範圍傷害，不需隱匿、不傳送。";
   if (id === "raid") return "解除隱匿並攻擊周圍5×5格，造成 " + (50 + 150 * rank) + "％武器傷害，附帶暈眩與黑暗。10秒內目標承傷增加30％，Boss 增加15％。";
   if (id === "holy_cross") return "造成 " + (100 + 35 * rank) + "％聖屬性物理傷害，雙手槍為 " + (100 + 70 * rank) + "％，顯示2段。基礎黑暗率 " + 3 * rank + "％，持續18秒。";
   if (skill.kind === "attack" && ["ninjaFire", "ninjaIce", "ninjaWind"].includes(skill.behavior)) {

@@ -2301,12 +2301,6 @@
           "id": "ro_rg_plagiarism"
         },
         {
-          "key": "RG_CLOSECONFINE",
-          "max": 1,
-          "requires": {},
-          "id": "ro_rg_closeconfine"
-        },
-        {
           "key": "SL_ROGUE",
           "max": 5,
           "requires": {},

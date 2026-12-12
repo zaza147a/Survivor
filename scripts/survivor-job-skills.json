@@ -328,7 +328,6 @@
       "intimidate",
       "ro_rg_compulsion",
       "ro_rg_plagiarism",
-      "ro_rg_closeconfine",
       "ro_sl_rogue"
     ],
     "blacksmith": [
@@ -892,10 +891,6 @@
     "ro_rg_plagiarism": {
       "name": "抄襲",
       "rank": 10
-    },
-    "ro_rg_closeconfine": {
-      "name": "緊密的約束",
-      "rank": 1
     },
     "ro_bs_hiltbinding": {
       "name": "武器保有",
@@ -4458,13 +4453,6 @@
       "delay": 500,
       "duration2": 4500
     },
-    "ro_rg_closeconfine": {
-      "key": "RG_CLOSECONFINE",
-      "name": "緊密的約束",
-      "rank": 1,
-      "kind": "review",
-      "target": "Attack"
-    },
     "ro_rg_compulsion": {
       "key": "RG_COMPULSION",
       "name": "強制減價",
@@ -4475,8 +4463,19 @@
       "key": "RG_INTIMIDATE",
       "name": "脅持",
       "rank": 5,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        130,
+        160,
+        190,
+        220,
+        250
+      ],
+      "range": 1,
+      "area": 2,
+      "hits": 1,
+      "element": "Weapon"
     },
     "ro_rg_plagiarism": {
       "key": "RG_PLAGIARISM",
@@ -6236,6 +6235,7 @@
     "ro_tf_pickstone",
     "ro_mo_absorbspirits",
     "ro_mo_kitranslation",
-    "ro_rg_gangster"
+    "ro_rg_gangster",
+    "ro_rg_closeconfine"
   ]
 }

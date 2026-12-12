@@ -38,7 +38,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 327);
+  assert.equal(Object.keys(renewal).length, 326);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -3393,4 +3393,10 @@ test("Tunnel Drive permits ranked Hiding movement without changing normal moveme
  game.survivorHideSkill="cloaking";assert.equal(abilities.survivorTunnelMovement(game),1);
  game.survivorHideSkill="hiding";game.time=10;assert.equal(abilities.survivorTunnelMovement(game),1);
  assert.ok(abilities.survivorRenewalAllowed("ro_rg_tunneldrive"));assert.ok(!abilities.survivorAttackCard("ro_rg_tunneldrive"));
+});
+
+test("Close Confine is removed and Snatch is an ordinary weapon AOE",()=>{
+ const tree=read('./survivor-ro-skill-tree.json'),id="ro_rg_closeconfine";
+ assert.ok(survivorSkillCatalog.removed.includes(id));assert.equal(renewal[id],undefined);assert.equal(survivorSkillCatalog.ported[id],undefined);assert.ok(!abilities.survivorRenewalAllowed(id));assert.ok(Object.values(survivorSkillCatalog.byJob).every(pool=>!pool.includes(id)));assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
+ const skill=renewal.intimidate;assert.equal(skill.kind,"attack");assert.equal(skill.target,"Attack");assert.deepEqual(skill.ratio,[130,160,190,220,250]);assert.equal(skill.area,2);assert.equal(skill.element,"Weapon");assert.ok(abilities.survivorAttackCard("intimidate"));
 });
