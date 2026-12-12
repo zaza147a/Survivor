@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorFaithResistance, survivorDefenderReduction});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -2084,4 +2084,38 @@ test("Grand Cross charges current HP once and hits the cross cells three times",
   delayed.forEach(row => row.run());
   assert.equal(hits.length, 3);
   assert.ok(hits.every(row => row.enemy === target && row.damage === 750 && row.hit.ignoreDefense && row.hit.element === "holy"));
+});
+
+test("Riding penalties diminish by Cavalier Mastery rank and Quicken requires a two-handed sword", () => {
+  assert.equal(registry.peco.kind, "passive");
+  assert.equal(registry.ro_kn_cavaliermastery.kind, "passive");
+  assert.equal(abilities.survivorMountedAspdRate(true, 0, 0), -50);
+  assert.equal(abilities.survivorMountedAspdRate(true, 3, 5), -13);
+  assert.equal(abilities.survivorMountedAspdRate(true, 5, 0), 0);
+  assert.equal(abilities.survivorMountedAspdRate(false, 0, 10), 7);
+  const id = "ro_kn_twohandquicken";
+  const game = {time: 0, stats: {ext: {renewalLoadout: {weaponType: "1hSword"}}}, addBuff() {}, recomputeStats() {}, schedule() {}};
+  assert.equal(abilities.survivorRenewalSupport(game, {id,rank: 10}, renewal[id]), false);
+  game.stats.ext.renewalLoadout.weaponType = "2hSword";
+  assert.equal(abilities.survivorRenewalSupport(game, {id,rank: 10}, renewal[id]), true);
+  const stats = {critChance: .1, ext: {}};
+  abilities.survivorRenewalStats(game, stats);
+  assert.equal(stats.ext.renewalTwohandQuicken, 10);
+  assert.equal(stats.critChance, .22);
+});
+
+test("Brandish Spear requires riding and hits the forward path once per target", () => {
+  const id = "brandish_spear";
+  const target = {x: 32,y: 0,def: {}}, edge = {x: 128,y: 64,def: {}};
+  const outside = {x: 128,y: 96,def: {}}, blocked = {x: 96,y: 0,def: {}};
+  const hits = [], game = {time: 0, player: {x: 0,y: 0}, loadout: {survivorMounted: false},
+    stats: {atk: 100,str: 100}, walk: {lineClear: (_x,_y,toX) => toX !== 96},
+    enemiesInRadius: () => [target,edge,target,outside,blocked],
+    damageEnemy: (enemy,damage,hit) => hits.push({enemy,damage,hit})};
+  const weapon = {id,rank: 10,element: "neutral",mod: () => ({dmg: 0})};
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: target}), false);
+  game.loadout.survivorMounted = true;
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: target}), true);
+  assert.deepEqual(hits.map(hit => hit.enemy), [target,edge]);
+  assert.ok(hits.every(hit => hit.damage === 1700 && hit.hit.knock === 64));
 });

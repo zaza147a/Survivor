@@ -3123,14 +3123,22 @@
       "key": "KN_BRANDISHSPEAR",
       "name": "騎乘攻擊",
       "rank": 10,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "range": 2,
+      "area": 2,
+      "length": 5,
+      "hits": -3,
+      "element": "Weapon",
+      "fixed": 350,
+      "cd": 1000,
+      "knock": 2
     },
     "ro_kn_cavaliermastery": {
       "key": "KN_CAVALIERMASTERY",
       "name": "騎兵修練",
       "rank": 5,
-      "kind": "review"
+      "kind": "cavalierMastery"
     },
     "charge_attack": {
       "key": "KN_CHARGEATK",
@@ -3176,7 +3184,7 @@
       "key": "KN_RIDING",
       "name": "騎乘術",
       "rank": 1,
-      "kind": "review"
+      "kind": "riding"
     },
     "spear_boomerang": {
       "key": "KN_SPEARBOOMERANG",
@@ -3232,8 +3240,9 @@
       "key": "KN_TWOHANDQUICKEN",
       "name": "雙手劍攻擊速度增加",
       "rank": 10,
-      "kind": "review",
-      "target": "Self"
+      "kind": "twohandQuicken",
+      "target": "Self",
+      "duration": 10000
     },
     "cart_revolution": {
       "key": "MC_CARTREVOLUTION",

@@ -160,6 +160,10 @@ function survivorMountSkillPreview() {
 async function survivorStartPreview(form, skills, reopen) {
   if (survivorPreview || W || ce) throw Error("Session already active");
   const c = survivorPreviewCharacter(form);
+  if (skills.some(id => id === "brandish_spear" || id === "peco" || id === "ro_kn_cavaliermastery")) {
+    const mountNode = DL(c.job);
+    if (mountNode) c.talents = {...c.talents, [mountNode]: 1};
+  }
   const gear = Qs(c);
   const room = {speed: 1, rewardSettings: {}, game: null};
   survivorPreview = coffeeTraining = room;

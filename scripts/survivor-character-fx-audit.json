@@ -1313,17 +1313,17 @@
     "brandish_spear": {
       "key": "KN_BRANDISHSPEAR",
       "name": "騎乘攻擊",
-      "kind": "review",
+      "kind": "attack",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_kn_cavaliermastery": {
       "key": "KN_CAVALIERMASTERY",
       "name": "騎兵修練",
-      "kind": "review",
+      "kind": "cavalierMastery",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "passive-no-dedicated-effect",
       "runtimeVerified": false
     },
     "charge_attack": {
@@ -1353,9 +1353,9 @@
     "peco": {
       "key": "KN_RIDING",
       "name": "騎乘術",
-      "kind": "review",
+      "kind": "riding",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "spear_boomerang": {
@@ -1387,9 +1387,9 @@
     "ro_kn_twohandquicken": {
       "key": "KN_TWOHANDQUICKEN",
       "name": "雙手劍攻擊速度增加",
-      "kind": "review",
+      "kind": "twohandQuicken",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "cart_revolution": {
