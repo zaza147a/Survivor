@@ -39,3 +39,21 @@ export function rollRenewalSteal(monster,items,{rank=0,dex=0,rng=Math.random}={}
   }
   return null;
 }
+
+// Gank triggers only on non-bow normal attacks. Both routes share the same victim state.
+export function renewalGankChance(rank,stealRank,weaponType){
+ const lv=Math.max(0,Math.min(10,Math.trunc(rank)||0));
+ const steal=Math.max(0,Math.min(10,Math.trunc(stealRank)||0));
+ if(!lv||!steal||["bow","활"].includes(weaponType))return 0;
+ return (15*lv+55+10*steal)/1000;
+}
+export function attemptRenewalSteal(victim,monster,items,{rank=0,gankRank=0,weaponType,normalHit=false,dex=0,rng=Math.random,grant}={}){
+ if(!victim||victim.survivorItemStolen||victim.def?.boss||typeof grant!=="function")return null;
+ if(normalHit){const chance=renewalGankChance(gankRank,rank,weaponType);if(!chance||rng()>=chance)return null;}
+ else if(victim.survivorStealAttempted)return null;
+ if(!normalHit)victim.survivorStealAttempted=true;
+ const reward=rollRenewalSteal(monster,items,{rank,dex,rng});
+ if(!reward||grant(reward)!==true)return null;
+ victim.survivorItemStolen=true;
+ return reward;
+}

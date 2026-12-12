@@ -401,3 +401,21 @@ test("Renewal steal checks DEX and rank, excludes cards and protected drops, and
  assert.deepEqual(rollRenewalSteal(monster,items,{rank:10,dex:10,rng:()=>0}),{category:"zeny",id:3,zeny:12});
  assert.equal(rollRenewalSteal({...monster,Modes:{Mvp:true}},items,{rank:10,rng:()=>0}),null);
 });
+
+
+test("Gank and direct steal share a successful item lock, with original proc chance",async()=>{
+ const {renewalGankChance,attemptRenewalSteal}=await import("./survivor-renewal-drops.mjs");
+ assert.equal(renewalGankChance(10,10,"dagger"),.305);
+ assert.equal(renewalGankChance(10,10,"bow"),0);
+ assert.equal(renewalGankChance(10,0,"dagger"),0);
+ const mob={Dex:10,Drops:[{Item:"ore",Rate:10000}]},catalog={ore:{Id:985,category:"material"}},victim={},rewards=[];
+ const grant=r=>{rewards.push(r);return true;};
+ const opts={rank:10,gankRank:10,dex:10,weaponType:"dagger",rng:()=>0,grant};
+ assert.equal(attemptRenewalSteal(victim,mob,catalog,{...opts,normalHit:true}).id,985);
+ assert.equal(attemptRenewalSteal(victim,mob,catalog,opts),null);
+ assert.equal(rewards.length,1);
+ const other={};assert.equal(attemptRenewalSteal(other,mob,catalog,{...opts,normalHit:true,grant:()=>false}),null);
+ assert.equal(other.survivorItemStolen,undefined);
+ assert.equal(attemptRenewalSteal(other,mob,catalog,opts).id,985);
+ assert.equal(attemptRenewalSteal({def:{boss:true}},mob,catalog,opts),null);
+});

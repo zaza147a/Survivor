@@ -4361,7 +4361,7 @@
       "kind": "mug",
       "target": "Attack",
       "range": 1,
-      "delay": 1000
+      "delay": 500
     },
     "ro_rg_tunneldrive": {
       "key": "RG_TUNNELDRIVE",
