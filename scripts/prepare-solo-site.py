@@ -83,6 +83,8 @@ function survivorApplyOriginalCard(stats,id){
   for(const [key,value] of Object.entries(parsed.effects)){
     const field=direct[key];
     if(field&&Number.isFinite(stats[field]))stats[field]+=value;
+    else if(key==="maxHpRate"&&Number.isFinite(stats.maxHpPct))stats.maxHpPct+=value/100;
+    else if(key==="critical"&&Number.isFinite(stats.critChance))stats.critChance+=value/100;
   }
 }
 """
