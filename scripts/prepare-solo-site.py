@@ -310,7 +310,8 @@ function survivorRefreshRenewalStats(stats){
   stats.ext.renewalDerived.flee-=5*gatling;
   stats.ext.renewalDerived.baseAspd=baseAspd;
   const gearAspd=renewalEquipmentAspdBonuses((context.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),stats);
-  const equipmentAspd=baseAspd===null?null:renewalEquipmentAspd(baseAspd,context.bonuses.aspdFlat+gearAspd.aspdFlat,context.bonuses.aspdRate+gearAspd.aspdRate+Math.max(stats.ext.survivorMadnessCancel?20:0,2*gatling));
+  const defenderPenalty=stats.ext.survivorDefenderRank?25-5*stats.ext.survivorDefenderRank:0;
+  const equipmentAspd=baseAspd===null?null:renewalEquipmentAspd(baseAspd,context.bonuses.aspdFlat+gearAspd.aspdFlat,context.bonuses.aspdRate+gearAspd.aspdRate+Math.max(stats.ext.survivorMadnessCancel?20:0,2*gatling)-defenderPenalty);
   stats.ext.renewalDerived.equipmentAspd=equipmentAspd;
   stats.ext.renewalDerived.baseAttackInterval=equipmentAspd===null?null:renewalAspdInterval(equipmentAspd);
 }
@@ -342,7 +343,7 @@ function survivorRefreshRenewalStats(stats){
                           'e.slowUntil>this.time?.5:1',
                           'Math.min(e.slowUntil>this.time?.5:1,survivorSuitonAt(this,e)?2/3:1)')
     source = replace_once(source, 'const g=this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))',
-                          'const g=(renewalPlayerStatusBlocks(this,"move")||this.stats.ext?.survivorMadnessCancel?0:(this.stats.ext?.survivorGatlingFever ? .5 : 1))*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))')
+                          'const g=(renewalPlayerStatusBlocks(this,"move")||this.stats.ext?.survivorMadnessCancel||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))')
     # Separate equipment status rolls from the native skill status rolls.
     source = replace_once(source, 'if(this.applyStatus(e,s),n.stunChance',
                           'if(this.applyStatus(e,s),y>0&&e.hp>0&&!e.def.boss&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(n.ext?.renewalLoadout?.statusRates?.attack,ge)),(y>0&&e.hp>0&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorEquipmentAutocast(this,e,s,y),n.stunChance')
@@ -351,7 +352,7 @@ function survivorRefreshRenewalStats(stats){
                           'this.hurtPlayer(b,e,false,undefined,false,u&&!!e.def.ranged?.arrow),!0):p>o')
     # Only known normal melee contacts are classified; boss spells and fixed hits stay native.
     source = replace_once(source, 'if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
-                          'if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e);if(!s&&(survivorNormal||survivorRanged)){e*=survivorIncomingAffinity(this,t,element);if(survivorRanged&&this.stats.ext?.survivorAdjustment)e*=.8;if(survivorRanged)e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.rangedResistance??0)/100);if(e<=0)return;}if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
+                          'if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e);if(!s&&(survivorNormal||survivorRanged)){e*=survivorIncomingAffinity(this,t,element);if(survivorRanged&&this.stats.ext?.survivorAdjustment)e*=.8;e*=survivorDefenderReduction(this.stats,survivorRanged);if(survivorRanged)e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.rangedResistance??0)/100);if(e<=0)return;}if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
     source = replace_once(source, 'v&&this.hurtPlayer(p.damage,p)', 'v&&this.hurtPlayer(p.damage,p,false,undefined,true)')
     source = replace_once(source, 'this.hurtPlayer(e.damage,e)}const f=e.def.ranged;', 'this.hurtPlayer(e.damage,e,false,undefined,true)}const f=e.def.ranged;')
     source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false){')

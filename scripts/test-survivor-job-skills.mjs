@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorFaithResistance});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorFaithResistance, survivorDefenderReduction});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -2042,4 +2042,46 @@ test("Ruwach damages only newly revealed enemies and preserves unrelated boss ph
   assert.equal(boss.hiddenUntil, 50);
   queue.shift()();
   assert.equal(hits.length, 1);
+});
+
+test("Smite requires an equipped shield, knocks back nine cells at max rank and rolls stun", () => {
+  const id = "shield_charge", enemy = {x: 96, y: 0, def: {}}, hits = [];
+  const game = {time: 0, player: {x: 0,y: 0}, stats: {atk: 100}, loadout: {shield: false},
+    damageEnemy: (_enemy, damage, hit) => hits.push({damage,hit})};
+  const weapon = {id, rank: 5, element: "neutral", mod: () => ({dmg: 0})};
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: enemy}), false);
+  game.loadout.shield = true;
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: enemy}), true);
+  assert.equal(hits[0].damage, 200);
+  assert.equal(hits[0].hit.knock, 288);
+  assert.equal(hits[0].hit.stunChance, .4);
+});
+
+test("Defending Aura requires a shield and only reduces classified ranged damage", () => {
+  const id = "ro_cr_defender", game = {time: 0, loadout: {shield: false}, addBuff() {}, recomputeStats() {}, schedule() {}};
+  assert.equal(abilities.survivorRenewalSupport(game, {id,rank: 5}, renewal[id]), false);
+  game.loadout.shield = true;
+  assert.equal(abilities.survivorRenewalSupport(game, {id,rank: 5}, renewal[id]), true);
+  const stats = {ext: {}};
+  abilities.survivorRenewalStats(game, stats);
+  assert.equal(stats.ext.survivorDefenderRank, 5);
+  assert.ok(Math.abs(abilities.survivorDefenderReduction(stats, true) - .2) < 1e-9);
+  assert.equal(abilities.survivorDefenderReduction(stats, false), 1);
+  assert.equal(abilities.survivorAutomaticSupport(id), true);
+});
+
+test("Grand Cross charges current HP once and hits the cross cells three times", () => {
+  const id = "grand_cross", target = {x: 128, y: 0, def: {}}, outside = {x: 32,y: 96,def: {}};
+  const delayed = [], hits = [];
+  const game = {time: 0, hp: 503, player: {x: 0,y: 0}, stats: {atk: 100,matk: 200},
+    enemiesInRadius: () => [target,outside,target], schedule: (delay, run) => delayed.push({delay,run}),
+    damageEnemy: (enemy, damage, hit) => hits.push({enemy,damage,hit})};
+  const weapon = {id, rank: 10, mod: () => ({dmg: 0})};
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {}), true);
+  assert.equal(game.hp, 403);
+  assert.equal(game.survivorGrandCrossUntil, .95);
+  assert.deepEqual(delayed.map(row => row.delay), [.3,.6,.9]);
+  delayed.forEach(row => row.run());
+  assert.equal(hits.length, 3);
+  assert.ok(hits.every(row => row.enemy === target && row.damage === 750 && row.hit.ignoreDefense && row.hit.element === "holy"));
 });

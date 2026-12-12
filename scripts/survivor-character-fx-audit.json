@@ -803,9 +803,9 @@
     "ro_cr_defender": {
       "key": "CR_DEFENDER",
       "name": "光之盾",
-      "kind": "review",
+      "kind": "defender",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_cr_devotion": {
@@ -819,9 +819,11 @@
     "grand_cross": {
       "key": "CR_GRANDCROSS",
       "name": "聖十字審判",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "attack",
+      "assets": {
+        "impact": "str_cross"
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "holy_cross": {
@@ -861,9 +863,9 @@
     "shield_charge": {
       "key": "CR_SHIELDCHARGE",
       "name": "盾擊",
-      "kind": "review",
+      "kind": "attack",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_cr_shrink": {

@@ -2338,8 +2338,10 @@
       "key": "CR_DEFENDER",
       "name": "光之盾",
       "rank": 5,
-      "kind": "review",
-      "target": "Self"
+      "kind": "defender",
+      "target": "Self",
+      "delay": 800,
+      "duration": 10000
     },
     "ro_cr_devotion": {
       "key": "CR_DEVOTION",
@@ -2352,9 +2354,28 @@
       "key": "CR_GRANDCROSS",
       "name": "聖十字審判",
       "rank": 10,
-      "kind": "review",
+      "kind": "attack",
       "magic": true,
-      "target": "Self"
+      "target": "Self",
+      "ratio": [
+        140,
+        180,
+        220,
+        260,
+        300,
+        340,
+        380,
+        420,
+        460,
+        500
+      ],
+      "element": "Holy",
+      "cast": 1000,
+      "fixed": 500,
+      "cd": 1000,
+      "duration": 950,
+      "duration2": 18000,
+      "interval": 300
     },
     "holy_cross": {
       "key": "CR_HOLYCROSS",
@@ -2419,8 +2440,24 @@
       "key": "CR_SHIELDCHARGE",
       "name": "盾擊",
       "rank": 5,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "range": 3,
+      "ratio": [
+        120,
+        140,
+        160,
+        180,
+        200
+      ],
+      "knock": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "duration2": 4500
     },
     "ro_cr_shrink": {
       "key": "CR_SHRINK",
