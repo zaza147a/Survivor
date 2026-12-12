@@ -43,6 +43,7 @@ function survivorApplyBattleOptions(game) {
   const estimation=document.getElementById('solo-estimation');
   if(estimation){estimation.hidden=!game.loadout?.survivorEstimation;estimation.onclick=()=>{if(W===game&&!survivorManualEstimation(game))estimation.title='附近沒有可查詢的怪物';};}
   for(const id of ["ro_ht_removetrap","ro_ht_springtrap"]){const button=document.getElementById("solo-"+id);if(button){button.hidden=!game.weapons?.some(w=>w.id===id);button.onclick=()=>{if(W===game&&!survivorManualTrapRemoval(game,id))button.title="附近沒有可解除的陷阱";};}}
+  survivorBindAttackElementSelectors(game);
   survivorBindFieldSelector(game);
   survivorBindHindsightSelector(game);
   const normal = survivorNormalRun(game);
@@ -67,6 +68,20 @@ function survivorBindHindsightSelector(game){
   if(!ids.includes(game.survivorHindsightChoice))game.survivorHindsightChoice=ids[0];
   selector.value=game.survivorHindsightChoice??"";
   selector.onchange=()=>{if(W===game&&ids.includes(selector.value))game.survivorHindsightChoice=selector.value;};
+}
+function survivorBindAttackElementSelectors(game){
+  const names={neutral:"無",fire:"火",water:"水",wind:"風",earth:"地",holy:"聖",dark:"暗",ghost:"念",poison:"毒","":"不使用"};
+  for(const [kind,label,field] of [["wind","溫暖的風","survivorMildWind"],["converter","肯貝特","survivorConverterElement"],["arrow","箭矢","survivorArrowElement"]]){
+    const selector=document.getElementById("solo-attack-element-"+kind);
+    if(!selector)continue;
+    const options=survivorElementOptions(game,kind);
+    selector.hidden=!options.length;
+    selector.replaceChildren();
+    if(kind==="arrow"&&!game[field]){const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="箭矢：原始屬性";placeholder.disabled=true;selector.append(placeholder);}
+    for(const element of options){const option=document.createElement("option");option.value=element;option.textContent=label+"："+names[element];selector.append(option);}
+    selector.value=game[field]??"";
+    selector.onchange=()=>{if(W===game&&game.state!=="over")survivorSelectAttackElement(game,kind,selector.value);selector.value=game[field]??"";};
+  }
 }
 function survivorBindFieldSelector(game){
   const selector=document.getElementById("solo-element-field");
