@@ -156,6 +156,9 @@ function survivorRenewalDescription(id, rank = 1) {
     ro_sl_monk:"攜帶後整場有效，連環全身掌與猛龍誇強傷害增加20％（倖存者適配）。",
     ro_sl_wizard:"攜帶後整場有效，魔法可變詠唱時間減少20％（倖存者適配）。固定詠唱不變。",
   })[id]??"職業專屬靈魂，攜帶後整場有效；原版增益待接入。";
+  if (id === "estin") return "小型怪物受到110～170％MATK傷害，其他體型1％，擊退兩格；Lv7開啟3秒艾斯麻連攜。";
+  if (id === "estun") return "105～135％MATK傷害，中型普通怪物有40～100％機率暈眩1.5秒；Lv7開啟3秒艾斯麻連攜。";
+  if (id === "esma") return "需艾斯提或艾斯敦Lv7連攜，3秒內施放；每段倍率為40＋Base等級％，最多10段。";
   if (id === "beast_strafing") return "獵人之魂有效時，二連矢後2秒內對動物、昆蟲及喵族施放，倍率50＋8×STR％，雙段顯示。";
   if (id === "detecting") return "命令獵鷹揭露指定區域7×7格內的普通隱匿怪物，不造成傷害。";
   if (id === "blitz_beat") return "命令獵鷹攻擊目標及周圍敵人，造成 " + rank + " 段傷害。每段受 AGI、DEX 與鋼製喙加成。";
@@ -2582,6 +2585,31 @@ function survivorBeastStrafing(game, weapon, target) {
   coffeePlayImpact(game,target,"str_dkhit");
   return true;
 }
+function survivorEsmaReady(game){return (game.survivorEsmaUntil??0)>game.time;}
+function survivorEsRatio(id,rank,level,size){
+  if(id==="estin")return size==="small"||size===0?1+.1*rank:.01;
+  if(id==="estun")return 1+.05*rank;
+  return (.4+Math.max(1,level)/100);
+}
+function survivorEsAttack(game,weapon,skill,target,rank){
+  if(!target||target.dead||target.removed||target.hiddenUntil>game.time)return false;
+  if(weapon.id==="esma"&&!survivorEsmaReady(game))return false;
+  const size=String(survivorOriginalMonster(target)?.Size??target.def?.size??"").toLowerCase();
+  const normalized=["0","1","2"].includes(size)?["small","medium","large"][Number(size)]:size;
+  const level=game.charExp?.level??game.stats.ext?.renewalLoadout?.level??1;
+  const ratio=survivorEsRatio(weapon.id,rank,level,normalized);
+  const mod=weapon.mod(game);
+  const element=survivorEndowedWeaponElement(game,"neutral");
+  const hit={...mod.hit,src:weapon.id,part:"技能",element,survivorAttackKind:"magic",fromX:game.player.x,fromY:game.player.y};
+  if(weapon.id==="estin")hit.knock=64;
+  if(weapon.id==="estun"&&normalized==="medium"&&!target.def?.boss&&!target.def?.t3){hit.stun=1.5;hit.stunChance=(30+10*rank)/100;}
+  if(weapon.id==="esma")game.survivorEsmaUntil=0;
+  else if(rank>=7&&!survivorEsmaReady(game))game.survivorEsmaUntil=game.time+3;
+  const hits=weapon.id==="esma"?rank:1;
+  survivorDisplaySplitHit(game,hits,()=>game.damageEnemy(target,Math.round(Math.max(1,game.stats.matk)*ratio*hits*(1+(mod.dmg??0))),hit));
+  coffeePlayImpact(game,target,survivorSkillFx[element]??"str_dkhit");
+  return true;
+}
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -2593,6 +2621,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   }
   if (weapon.id === "blitz_beat") return survivorBlitzBeat(game, weapon, skill, target, rank);
   if (weapon.id === "beast_strafing") return survivorBeastStrafing(game,weapon,target);
+  if (["estin","estun","esma"].includes(weapon.id)) return survivorEsAttack(game,weapon,skill,target,rank);
   const centered = skill.target === "Self";
   if (!target && !centered) return false;
   if (["ninjaIceMeteor", "ninjaLightning", "ninjaWindLine"].includes(skill.behavior)) {
@@ -2865,6 +2894,7 @@ function survivorRenewalWeapon(id, skill, create) {
   weapon.aim = game => {
     if (skill.kind === "trapRemove" || skill.kind === "classSpirit") return null;
     if (skill.kind === "falconDetect") { const point = survivorFalconDetectTarget(game, weapon, skill); return point ? {kind:"ground", e:point} : null; }
+    if (id === "esma" && !survivorEsmaReady(game)) return null;
     if (id === "blitz_beat" && !survivorFalconAvailable(game)) return null;
     if (id === "ro_wz_waterball" && game.survivorWaterBallActive) return null;
     if (id === "abracadabra") return survivorAbracadabraOptions(game, survivorBaseSkillRank(game, weapon)).length
