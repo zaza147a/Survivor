@@ -318,13 +318,15 @@ function survivorRefreshRenewalStats(stats){
   stats.ext.renewalConditional=conditional;
   const effectiveBonuses={...context.bonuses,hit:(context.bonuses.hit??0)+conditional.hit};
   stats.ext.renewalDerived={...renewalApplyDefenseRates(renewalPlayerDerivedStats(context.level,stats,context.weaponType,effectiveBonuses),context.damageRates??{}),complete:context.complete};
+  stats.ext.renewalDerived.softDef+=stats.ext.renewalSunComfort??0;
+  stats.ext.renewalDerived.flee+=stats.ext.renewalMoonComfort??0;
   const quicken=stats.ext.renewalTwohandQuicken??0;
   if(quicken){
     stats.ext.renewalDerived.hit+=2*quicken;
     stats.ext.renewalDerived.criticalTenths+=(2+quicken)*10;
   }
   stats.ext.renewalDerived.flee+=(stats.ext.renewalMonkFlee??0)+(stats.ext.renewalField?.id==="ro_sa_violentgale"?3*stats.ext.renewalField.rank:0);
-  const skillAgiRate=survivorMountedAspdRate(context.mounted,stats.ext.renewalCavalierMastery,quicken||stats.ext.renewalOnehandQuicken)+survivorBookAspdRate(context,stats.ext.renewalAdvancedBook);
+  const skillAgiRate=survivorMountedAspdRate(context.mounted,stats.ext.renewalCavalierMastery,quicken||stats.ext.renewalOnehandQuicken)+survivorBookAspdRate(context,stats.ext.renewalAdvancedBook)+(stats.ext.renewalStarComfort??0);
   const baseAspd=context.complete?renewalBaseAspd(survivorAspdTable,context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand,skillAgiRate}):null;
   if(stats.ext.survivorAdjustment){
     stats.ext.renewalDerived.hit-=30;
