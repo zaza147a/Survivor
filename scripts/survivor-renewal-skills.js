@@ -433,6 +433,18 @@ function survivorDualHandDamage(right,left,rightRank,leftRank){
   const rank=n=>Math.max(0,Math.min(5,Math.floor(n||0)));
   return {right:Math.max(0,right)*(50+10*rank(rightRank))/100,left:Math.max(0,left)*(30+10*rank(leftRank))/100};
 }
+function survivorMonkComboReady(game,id){
+  const combo=game.survivorMonkCombo;
+  if(id!=="chain_combo"&&id!=="combo_finish")return true;
+  return combo?.next===id&&combo.until>game.time;
+}
+function survivorMonkComboAdvance(game,id){
+  const next=id==="ro_mo_tripleattack"?"chain_combo":id==="chain_combo"?"combo_finish":null;
+  if(!next){delete game.survivorMonkCombo;return;}
+  // Solo adaptation: leave a usable window after the shared action recovery.
+  const recovery=Math.max(game.time,game.survivorAttackReadyAt??game.time);
+  game.survivorMonkCombo={next,until:recovery+Math.max(.35,1-.004*(game.stats.agi??0)-.002*(game.stats.dex??0))};
+}
 function survivorTripleAttackProfile(rank,roll){
   const lv=survivorTenRank(rank);
   return lv>0&&roll<.3?{multiplier:1+.2*lv,hits:3,hitBonus:0}:null;
