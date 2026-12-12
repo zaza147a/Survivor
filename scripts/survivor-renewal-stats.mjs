@@ -186,7 +186,7 @@ export function renewalRefineOutcome(group,level,current,ore,roll){
 // Initial magnitude policy is provisional, independent of refinement and base quality.
 const renewalAffixKeys=["str","agi","vit","int","dex","luk"];
 const renewalAffixCounts=[1,1,1,2,3];
-const renewalAffixRanges=[[1,2],[1,3],[2,4],[3,5],[4,6]];
+const renewalAffixRanges=[[1,1],[1,2],[2,3],[3,4],[4,5]];
 export function renewalRollAffixes(quality,random=Math.random){
   if(!Number.isInteger(quality)||quality<0||quality>=renewalAffixCounts.length)return null;
   const pool=[...renewalAffixKeys],result=[];
