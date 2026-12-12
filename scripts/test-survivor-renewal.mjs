@@ -170,3 +170,12 @@ test("equipment ASPD rejects unsupported control flow and evaluates explicit sta
  }
  assert.deepEqual(renewalEquipmentAspdBonuses([gear("bonus bAspdRate,-10;\nbonus bDef,getrefine()/2;")]),{aspdFlat:0,aspdRate:-10});
 });
+
+test("conditional gear attack speed is recalculated without accumulating previous bonuses",()=>{
+ const axe=Object.values(items.items).find(row=>row.Id===1387);
+ assert.ok(axe);
+ const equipped=[axe];
+ const cardRate=5;
+ const calculate=str=>cardRate+renewalEquipmentAspdBonuses(equipped,{str}).aspdRate;
+ assert.deepEqual([94,95,110,94,95].map(calculate),[5,8,8,5,8]);
+});
