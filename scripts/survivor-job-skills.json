@@ -5653,7 +5653,7 @@
       "key": "TK_SEVENWIND",
       "name": "溫暖的風",
       "rank": 7,
-      "kind": "native",
+      "kind": "mildWind",
       "target": "Self",
       "element": [
         "Earth",
