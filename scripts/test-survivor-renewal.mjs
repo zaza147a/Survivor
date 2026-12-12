@@ -263,3 +263,17 @@ test("original equipment element overrides and conflicts",()=>{
  assert.equal(renewalCanonicalElement("fire"),"Fire");
  assert.equal(renewalCanonicalElement("unknown"),null);
 });
+
+import {renewalCollectStatusRates,renewalStatusChance} from "./survivor-renewal-stats.mjs";
+test("original status resistance and attack chance use ten-thousandths",()=>{
+ const item=id=>Object.values(items.items).find(row=>row.Id===id);
+ const rates=renewalCollectStatusRates([item(4105),item(4143),item(4039),item(4017),item(4025),item(1131)]);
+ assert.deepEqual(rates.resist,{freeze:10000,stun:10000,silence:2000});
+ assert.deepEqual(rates.attack,{stun:700,freeze:500});
+ assert.equal(renewalStatusChance(500,10000),0);
+ assert.equal(renewalStatusChance(10000,2000),.8);
+ assert.equal(renewalStatusChance(700),.07);
+ assert.equal(renewalStatusChance(500,-10000),.1);
+ assert.equal(renewalStatusChance(500,20000),0);
+ assert.equal(renewalStatusChance(NaN),null);
+});
