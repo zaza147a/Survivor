@@ -2945,7 +2945,7 @@
       "key": "HT_BEASTBANE",
       "name": "動物殺手",
       "rank": 10,
-      "kind": "review"
+      "kind": "beastBane"
     },
     "ro_ht_blastmine": {
       "key": "HT_BLASTMINE",

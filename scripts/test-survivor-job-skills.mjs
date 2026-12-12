@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -2244,4 +2244,38 @@ test("Skid Trap ignores bosses and pushes away from the placement origin without
   assert.equal(statuses[0].hit.knock,320);
   assert.equal(target.survivorAnkleUntil,5);
   assert.equal(queue.length,0);
+});
+
+test("Beast Bane is an original passive and grants four mastery damage per rank to Brute and Insect", () => {
+  const id = "ro_ht_beastbane";
+  const stats = {ext:{}};
+  registry[id].passive(stats, 0, 7);
+  assert.equal(registry[id].kind,"passive");
+  assert.equal(abilities.survivorAttackCard(id),false);
+  assert.equal(abilities.survivorAutomaticSupport(id),false);
+  assert.equal(stats.ext.renewalBeastBane,7);
+  assert.equal(abilities.survivorBeastBaneBonus({Race:"Brute"},stats.ext.renewalBeastBane),28);
+  assert.equal(abilities.survivorBeastBaneBonus({Race:"Insect"},10),40);
+  assert.equal(abilities.survivorBeastBaneBonus({Race:"Fish"},10),0);
+  assert.equal(abilities.survivorBeastBaneBonus(null,10),0);
+});
+
+test("solo damage pipeline adds Beast Bane once on identified weapon hits only", () => {
+  const generator = readFileSync(new URL("./prepare-solo-site.py", import.meta.url),"utf8");
+  const pipeline = generator.match(/function survivorDamageAfterDefense\(game,enemy,damage,hit\)\{[\s\S]+?\n\}/u)?.[0];
+  assert.ok(pipeline);
+  const damage = runInNewContext(pipeline + "\nsurvivorDamageAfterDefense", {
+    renewalMonsterRecord:enemy=>enemy.record, survivorMonsterCatalog:{}, survivorMonsterMapping:{},
+    survivorEffectiveMonsterStats:()=>({}), renewalAffinityMultiplier:()=>1,
+    survivorAcolyteMonsterBonus:()=>0, survivorAutoBerserkActive:()=>false,
+    survivorBeastBaneBonus:abilities.survivorBeastBaneBonus,
+    renewalDefenseDamage:amount=>amount/2,
+  });
+  const game = {stats:{ext:{renewalDerived:{complete:true},renewalBeastBane:10}}};
+  assert.equal(damage(game,{record:{Race:"Brute"}},100,{survivorCritical:false}),90);
+  assert.equal(damage(game,{record:{Race:"Insect"}},100,{survivorAttackKind:"weapon"}),90);
+  assert.equal(damage(game,{record:{Race:"Fish"}},100,{survivorAttackKind:"weapon"}),50);
+  assert.equal(damage(game,{record:{Race:"Brute"}},100,{survivorAttackKind:"magic"}),50);
+  assert.equal(damage(game,{record:{Race:"Brute"}},100,{survivorAttackKind:"weapon",final:true}),100);
+  assert.equal(damage(game,{},100,{survivorCritical:false}),100);
 });

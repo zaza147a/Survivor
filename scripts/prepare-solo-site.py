@@ -202,7 +202,8 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const adjusted=kind==="weapon"&&hit.survivorCritical!==undefined?damage*renewalAffinityMultiplier(game.stats.ext?.renewalLoadout?.affinityRates,monster):damage;
   const bane=kind==="weapon"?survivorAcolyteMonsterBonus(monster,game.stats.ext?.renewalDemonBane,game.stats.ext?.renewalLoadout?.level):0;
   const prepared=kind==="weapon"&&survivorAutoBerserkActive(game)?adjusted*1.32:adjusted;
-  return (renewalDefenseDamage(prepared,defender,kind,{ignoreDefense:hit.ignoreDefense===true})??prepared)+bane;
+  const beastBane=kind==="weapon"?survivorBeastBaneBonus(monster,game.stats.ext?.renewalBeastBane):0;
+  return (renewalDefenseDamage(prepared,defender,kind,{ignoreDefense:hit.ignoreDefense===true})??prepared)+bane+beastBane;
 }
 function survivorSkinTemperMultiplier(stats,element,normal){
   const rank=stats.ext?.renewalSkinTemper??0;
