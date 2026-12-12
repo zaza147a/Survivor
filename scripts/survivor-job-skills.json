@@ -4518,7 +4518,7 @@
       "key": "RG_TUNNELDRIVE",
       "name": "潛遁",
       "rank": 5,
-      "kind": "review"
+      "kind": "tunnelDrive"
     },
     "abracadabra": {
       "key": "SA_ABRACADABRA",

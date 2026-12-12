@@ -125,9 +125,14 @@ function survivorAttackCard(id) {
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "musicLesson", "danceLesson", "starDevil", "starFriend", "starKnowledge", "starHate", "starAnger", "starBless", "starFeel", "peacefulBreak", "spiritRecovery", "kihop", "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "tripleAttack", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "musicLesson", "danceLesson", "starDevil", "starFriend", "starKnowledge", "starHate", "starAnger", "starBless", "starFeel", "peacefulBreak", "spiritRecovery", "tunnelDrive", "kihop", "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "tripleAttack", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
+function survivorTunnelMovement(game){
+  if(game.survivorHideSkill!=="hiding"||!(game.hiddenUntil>game.time))return 1;
+  const rank=Math.min(5,Math.max(0,Math.floor(game.stats.ext?.renewalTunnelDrive??0)||0));
+  return rank>0?100/(220-6*rank):0;
+}
 function survivorCastMovementMultiplier(game) {
   if (!game.weapons.some(weapon => weapon.casting)) return 1;
   const rank = Math.max(0, Math.min(10, Math.floor(game.stats.ext?.renewalFreeCast ?? 0) || 0));
@@ -262,6 +267,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if(skill.kind==="starFeel")return "解鎖太陽、月亮、星星技能；倖存者不限制指定地圖與日期。";
   if(skill.kind==="starComfort")return "攜帶後整場有效："+({ro_sg_sun_comfort:"軟物防增加（Base等級＋DEX＋LUK）／2。",ro_sg_moon_comfort:"迴避增加（Base等級＋DEX＋LUK）／10。",ro_sg_star_comfort:"攻速技能加成每級3點。"}[id]);
   if(skill.kind==="tumble")return "整場有效，20％機率閃避已分類遠距攻擊，成功後短時間強化飛腳踢。";
+  if(skill.kind==="tunnelDrive")return "隱匿中可移動，移動速度為正常的"+(10000/(220-6*Math.min(5,rank))).toFixed(1)+"％。";
   if(skill.kind==="spiritRecovery")return "靜止時每10秒額外回復"+(4*rank)+"＋最大HP的"+(rank*.2).toFixed(1)+"％，不回復SP。";
   if(skill.kind==="peacefulBreak")return "站立時提高自然生命回復（單人適配，不需隊友）。";
   if(skill.kind==="kihop")return "武器攻擊傷害增加"+20*rank+"％。";
@@ -494,6 +500,7 @@ function survivorDoubleAttackProfile(rank,weaponType,roll){
 }
 function survivorRenewalPassive(stats, rank, skill) {
   const kind = skill.kind;
+  if(kind==="tunnelDrive")stats.ext.renewalTunnelDrive=Math.min(5,Math.max(0,Math.floor(rank)||0));
   if(kind==="freeCast")stats.ext.renewalFreeCast=Math.max(0,Math.min(10,Math.floor(rank)||0));
   if(kind==="doubleAttack")stats.ext.renewalDoubleAttack=Math.max(0,Math.min(10,rank));
   if(kind==="rightMastery")stats.ext.renewalRightMastery=Math.max(0,Math.min(5,rank));
