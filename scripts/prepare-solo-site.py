@@ -131,7 +131,8 @@ function survivorRenewalLoadout(character){
   const dualWield=equipped.some(entry=>entry.slot==="shield"&&survivorWeaponRecords.has(Number(entry.inst.itemId)));
   const shield=equipped.find(entry=>entry.slot==="shield");
   const offhand=dualWield?survivorWeaponRecords.get(Number(shield.inst.itemId))?.SubType:null;
-  return {level:character.level,job:character.promotion??character.job,weaponType:type??"",bonuses,equipmentIds,damageRates,affinityRates,statusRates,equipmentSkills,attackElement,defenseElement,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand};
+  const offhandWeapon=dualWield?{itemId:Number(shield.inst.itemId),quality:shield.inst.quality??0,refine:shield.inst.refine??0}:null;
+  return {level:character.level,job:character.promotion??character.job,weaponType:type??"",bonuses,equipmentIds,damageRates,affinityRates,statusRates,equipmentSkills,attackElement,defenseElement,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand,offhandWeapon};
 }
 function survivorBasicAccuracy(game,enemy,damage,hit){
   if(damage<=0||!hit.src||hit.src!==game.basicAttack||hit.src!==game.weaponBasic||hit.final||hit.part||hit.survivorFireExtra)return null;
@@ -160,7 +161,25 @@ function survivorWeaponComponent(game,enemy,critical){
 }
 function survivorWeaponDamageRatio(game,enemy,critical,source){
   const context=game.stats.ext?.renewalLoadout;
-  if(!context?.mainWeapon||context.dualWield)return 1;
+  if(!context?.mainWeapon)return 1;
+  if(context.dualWield){
+    // Transitional dual-hand calculation: retain the native non-weapon ATK once.
+    if(!context.complete||!context.offhandWeapon)return 1;
+    const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
+    if(!monster)return 1;
+    const right=survivorWeaponRecords.get(context.mainWeapon.itemId),left=survivorWeaponRecords.get(context.offhandWeapon.itemId);
+    const rg=renewalEquippedWeaponStats(right,context.mainWeapon),lg=renewalEquippedWeaponStats(left,context.offhandWeapon);
+    if(!rg||!lg)return 1;
+    const options={critical,maximize:game.stats.ext.renewalMaximize===true,ignoreSize:game.stats.ext.renewalIgnoreSize===true};
+    const rr=renewalEquippedWeaponRoll(right,context.mainWeapon,game.stats,monster.Size,options,ge);
+    const lr=renewalEquippedWeaponRoll(left,context.offhandWeapon,game.stats,monster.Size,options,ge);
+    if(!rr||!lr)return 1;
+    const old=rg.itemAtk+rg.refineAtk+lg.itemAtk+lg.refineAtk;
+    const total=game.stats.atk;
+    if(!Number.isFinite(total)||total<old||total<=0)return 1;
+    const hands=survivorDualHandDamage(rr.damage+total-old,lr.damage,game.stats.ext.renewalRightMastery,game.stats.ext.renewalLeftMastery);
+    return (hands.right+hands.left)/total;
+  }
   const weapon=survivorWeaponRecords.get(context.mainWeapon.itemId);
   const gear=renewalEquippedWeaponStats(weapon,context.mainWeapon);
   if(!gear)return 1;
