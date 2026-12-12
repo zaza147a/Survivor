@@ -381,6 +381,11 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 't&&t.weakUntil>this.time&&(e*=1-t.weak)', 'if(survivorTatamiGuard(this,s,survivorRanged)||survivorPneumaGuard(this,s,survivorRanged))return;if(!s&&(survivorNormal||survivorRanged)&&survivorPoisonReactBlock(this,t,element))return;t&&t.weakUntil>this.time&&(e*=1-t.weak)')
     source = replace_once(source, 'let l=r();for(const g of ns.hurt)',
                           'if(survivorAutoGuardBlock(this,t,!s&&(survivorNormal||survivorRanged),ge)||survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;let l=r();for(const g of ns.hurt)')
+    # The shield is consumed once, including when a low-HP effect recalculates damage.
+    source = replace_once(source, 'if(l<=0)return;this.hp-l<this.stats.maxHp*o7',
+                          'const survivorShieldAbsorbed=survivorKyrieAbsorb(this,l,!s&&!!t,survivorNormal||survivorRanged);l-=survivorShieldAbsorbed;if(l<=0)return;this.hp-l<this.stats.maxHp*o7')
+    source = replace_once(source, 'g.onLowHp(this))&&(l=r()),t&&!t.dead',
+                          'g.onLowHp(this))&&(l=Math.max(0,r()-survivorShieldAbsorbed));if(l<=0)return;t&&!t.dead')
     source = replace_once(source, 'if(this.hp-=l,(m=this.petTalk)', 'if(this.hp-=l,!s&&(survivorNormal||survivorRanged)&&this.hp>0&&survivorPoisonReactCounter(this,t,ge),(m=this.petTalk)')
     source = replace_once(source, 'if(!s&&ge()<i){this.addFx(hd(ze("fx_miss"', 'const survivorAvoidance=!s&&survivorNormal?survivorIncomingNormal(this,t):null;if(!s&&(survivorAvoidance!==null?survivorAvoidance!=="hit":ge()<i)){this.addFx(hd(ze("fx_miss"')
     source = replace_once(source, 'Math.max(1,Math.round((e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))',

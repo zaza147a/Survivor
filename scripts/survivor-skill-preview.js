@@ -258,7 +258,7 @@ async function survivorStartPreview(form, skills, reopen) {
     survivorPreviewElement("active").textContent = La(_e(c.job), c.look.gender) + " · " + skills.map(id => d(we[id].name)).join("、");
     speed.onchange = () => { room.speed = Number(speed.value); };
     survivorPreviewElement("back").onclick = exit;
-    survivorPreviewElement("hit").onclick = () => game.trainingHit({ordinary: poisonReact || skills.includes("ro_mo_dodge")});
+    survivorPreviewElement("hit").onclick = () => game.trainingHit({ordinary: poisonReact || skills.includes("ro_mo_dodge") || skills.includes("ro_pr_kyrie")});
     const poisonHit = survivorPreviewElement("poison-hit");
     poisonHit.hidden = !poisonReact;
     poisonHit.onclick = () => {

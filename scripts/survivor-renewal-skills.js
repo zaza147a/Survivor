@@ -182,6 +182,8 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_mo_ironhand") return "空手或裝備拳套時，武器攻擊追加 " + 3 * rank + " 點傷害。";
   if (id === "ro_sa_advancedbook") return "裝備書籍時，武器攻擊追加 " + 3 * rank + " 點傷害，並增加攻速（效果依AGI）。";
   if (id === "ro_sa_dragonology") return "INT增加 " + Math.ceil(rank / 2) + "。對龍族的武器傷害增加 " + 4 * rank + "％、魔法傷害增加 " + 2 * rank + "％，受到已辨識的龍族普通攻擊傷害降低 " + 4 * rank + "％。";
+  if (id === "impositio") return "自身武器攻擊與魔法攻擊各提高 " + 5 * rank + " 點，持續10秒（倖存者適配）。";
+  if (id === "ro_pr_kyrie") return "護盾可吸收最大HP的 " + (10 + 2 * rank) + "％傷害，最多承受 " + (5 + Math.floor(rank / 2)) + " 擊，持續10秒。非武器傷害會消耗護盾但不被吸收。";
   if (id === "ro_pr_gloria") return "自身LUK增加30，持續 " + survivorRenewalValue(skill.duration, rank) / 1000 + " 秒（倖存者適配）。";
   if (id === "ro_ht_landmine") return "地雷被踩中時，以DEX、INT、Base和技能等級計算單體地屬性傷害，並以10％基礎機率暈眩。";
   if (id === "ro_ht_blastmine") return "定時爆炸陷阱被踩中時，將風屬性傷害分攤給周圍3×3格內的敵人。";
@@ -411,6 +413,18 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       if (!game.stats.ext?.renewalLoadout?.mainWeapon || game.stats.ext.renewalLoadout.dualWield) return false;
       const key=mode==="weaponPerfection"?"renewalIgnoreSize":"renewalMaximize";
       survivorSetRenewalBuff(game,weapon.id,Math.min(10,Math.max(5,rank*2)),stats=>{stats.ext[key]=true;});
+      return true;
+    }
+    case "impositio":
+      if (game.survivorRenewalBuffs?.get(weapon.id)?.until > game.time) return false;
+      buff(stats => { stats.atk += 5 * rank; stats.matk += 5 * rank; });
+      return true;
+    case "kyrie": {
+      if (survivorKyrieActive(game)) return false;
+      const hp = Math.floor(game.stats.maxHp * (10 + 2 * rank) / 100);
+      if (!(hp > 0)) return false;
+      game.survivorKyrie = {until: game.time + seconds, hp, hits: 5 + Math.floor(rank / 2)};
+      game.addBuff("ro_" + weapon.id, 1, seconds, weapon.id);
       return true;
     }
     case "gloria":
@@ -1007,6 +1021,23 @@ function survivorWeaponMasteryBonus(ext) {
     case "Book": return 3 * survivorTenRank(ext.renewalAdvancedBook);
     default: return 0;
   }
+}
+
+function survivorKyrieActive(game) {
+  const shield = game.survivorKyrie;
+  return !!shield && shield.until > game.time && shield.hp > 0 && shield.hits > 0;
+}
+
+function survivorKyrieAbsorb(game, damage, eligible, weapon) {
+  if (!eligible || !(damage > 0) || !survivorKyrieActive(game)) return 0;
+  const shield = game.survivorKyrie;
+  const absorbed = weapon ? Math.min(shield.hp, damage) : 0;
+  shield.hp -= damage;
+  if (--shield.hits <= 0 || shield.hp <= 0) {
+    game.survivorKyrie = null;
+    game.buffs?.delete("ro_ro_pr_kyrie");
+  }
+  return absorbed;
 }
 
 function survivorBookAspdRate(context, rank) {
@@ -2208,7 +2239,8 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
-    if (id === "ro_pr_gloria") {
+    if (id === "ro_pr_kyrie") return survivorKyrieActive(game) ? null : {kind: "self", e: game.player};
+    if (id === "ro_pr_gloria" || id === "impositio") {
       return game.survivorRenewalBuffs?.get(id)?.until > game.time ? null : {kind: "self", e: game.player};
     }
     if (id === "ro_al_pneuma" && game.survivorPneuma?.end > game.time) return null;
@@ -2378,7 +2410,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud","gloria"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

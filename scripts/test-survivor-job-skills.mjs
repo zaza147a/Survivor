@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -2403,4 +2403,57 @@ test("Gloria automatically applies +30 LUK to self without stacking and expires 
     assert.equal(game.stats.luk,8);
     assert.equal(weapon.aim(game).e,game.player);
   }
+});
+
+
+test("Impositio is an automatic nonstacking +5 per level to physical ATK and MATK", () => {
+  const id="impositio", queue=[], weapon=registry[id].create();
+  assert.equal(abilities.survivorAutomaticSupport(id),true);
+  assert.equal(abilities.survivorAttackCard(id),false);
+  weapon.survivorBaseRank=5;
+  const game={time:1,player:{},stats:{atk:15,matk:30},
+    recomputeStats(){Object.assign(this.stats,{atk:15,matk:30});abilities.survivorRenewalStats(this,this.stats);},
+    addBuff(){},schedule(seconds,callback){queue.push({seconds,callback});}};
+  assert.equal(weapon.castByLevel(5),1.5);
+  assert.equal(renewal[id].cd,30000);
+  assert.equal(weapon.fire(game),true);
+  assert.equal(game.stats.atk,40);
+  assert.equal(game.stats.matk,55);
+  assert.equal(weapon.aim(game),null);
+  assert.equal(queue[0].seconds,10);
+  game.time=11;
+  queue[0].callback();
+  assert.equal(game.stats.atk,15);
+  assert.equal(game.stats.matk,30);
+});
+
+test("Kyrie spends its HP and hit budgets once, and only absorbs classified weapon damage", () => {
+  const id="ro_pr_kyrie", weapon=registry[id].create();
+  assert.equal(abilities.survivorAutomaticSupport(id),true);
+  assert.equal(abilities.survivorAttackCard(id),false);
+  const game={time:2,player:{},stats:{maxHp:1000},buffs:new Map(),
+    addBuff(key){this.buffs.set(key,true);}};
+  weapon.survivorBaseRank=10;
+  assert.equal(weapon.castByLevel(10),2);
+  assert.equal(weapon.fire(game),true);
+  assert.equal(game.survivorKyrie.hp,300);
+  assert.equal(game.survivorKyrie.hits,10);
+  assert.equal(abilities.survivorKyrieAbsorb(game,999,false,true),0);
+  assert.equal(game.survivorKyrie.hp,300);
+  assert.equal(abilities.survivorKyrieAbsorb(game,50,true,false),0);
+  assert.equal(game.survivorKyrie.hp,250);
+  assert.equal(abilities.survivorKyrieAbsorb(game,100,true,true),100);
+  assert.equal(abilities.survivorKyrieAbsorb(game,200,true,true),150);
+  assert.equal(game.survivorKyrie,null);
+  assert.equal(game.buffs.size,0);
+  assert.equal(weapon.fire(game),true);
+  for(let i=0;i<10;i++)assert.equal(abilities.survivorKyrieAbsorb(game,1,true,true),1);
+  assert.equal(abilities.survivorKyrieActive(game),false);
+  weapon.survivorBaseRank=1;
+  assert.equal(weapon.fire(game),true);
+  assert.equal(game.survivorKyrie.hp,120);
+  assert.equal(game.survivorKyrie.hits,5);
+  game.time=12;
+  assert.equal(abilities.survivorKyrieAbsorb(game,1,true,true),0);
+  assert.equal(weapon.aim(game).e,game.player);
 });
