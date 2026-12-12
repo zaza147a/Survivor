@@ -10,6 +10,7 @@ const survivorRenewalElements = {
 };
 const survivorRenewalClients = {
   sonic_blow: {weapons:["카타르"]},
+  grimtooth: {weapons:["카타르"]},
   "ro_bs_hammerfall": {weapons: ["단검","검","도끼","양손도끼","클럽"]},
   "shield_boomerang": {needsShield: true},
   "ro_kn_spearstab": {weapons: ["창", "양손창"]},
@@ -261,6 +262,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       break;
     case "hide":
       game.hidePlayer(seconds);
+      game.survivorHideSkill=weapon.id;
       break;
     case "teleport": {
       const {x0, x1, y0, y1} = game.bounds;
@@ -924,6 +926,17 @@ function survivorEnvenomPoison(game,enemy,rank,random=Math.random){
   game.schedule(1,tick);
   return true;
 }
+function survivorGrimtooth(game,weapon,skill,target,rank){
+  if(!target||target.dead||target.removed||game.survivorHideSkill!=="hiding"||!(game.hiddenUntil>game.time))return false;
+  const x=target.x,y=target.y,half=48,mod=weapon.mod(game);
+  const damage=Math.round(Math.max(1,game.stats.atk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
+  for(const enemy of new Set([target,...game.enemiesInRadius(x,y,Math.SQRT2*half)])){
+    if(enemy.dead||enemy.removed||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
+    game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,part:"技能",element:weapon.element,survivorAttackKind:"weapon",fromX:x,fromY:y,...(!enemy.def?.boss?{slow:1}:{})});
+    coffeePlayImpact(game,enemy,"str_dkhit");
+  }
+  return true;
+}
 function survivorVenomSplasher(game,weapon,skill,target,rank){
   if(!target||target.dead||target.removed||target.def?.boss||target.survivorSplasher)return false;
   const token={};
@@ -955,6 +968,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const target = aim?.e;
   const centered = skill.target === "Self";
   if (!target && !centered) return false;
+  if (weapon.id === "grimtooth") return survivorGrimtooth(game,weapon,skill,target,rank);
   if (weapon.id === "ro_as_splasher") return survivorVenomSplasher(game,weapon,skill,target,rank);
   if (weapon.id === "ro_wz_waterball") return survivorWaterBallCast(game,weapon,skill,target,rank);
   if (weapon.id === "ro_wz_sightrasher") return survivorSightRasherAttack(game,weapon,skill,rank);
@@ -1136,6 +1150,7 @@ function survivorRenewalWeapon(id, skill, create) {
   };
   weapon.aim = game => {
     if (id === "ro_wz_estimation") return null;
+    if(id==="grimtooth"&&(game.survivorHideSkill!=="hiding"||!(game.hiddenUntil>game.time)))return null;
     if (id === "sight" && survivorSightActive(game)) return null;
     if (id === "ro_wz_sightblaster" && game.survivorSightBlasterUntil > game.time) return null;
     if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
@@ -1251,7 +1266,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
