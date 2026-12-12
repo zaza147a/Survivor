@@ -218,7 +218,6 @@
       "ro_ht_skidtrap",
       "ro_ht_landmine",
       "ro_ht_anklesnare",
-      "ro_ht_shockwave",
       "sandman",
       "ro_ht_flasher",
       "ro_ht_freezingtrap",
@@ -734,10 +733,6 @@
     },
     "ro_ht_anklesnare": {
       "name": "定位陷阱",
-      "rank": 5
-    },
-    "ro_ht_shockwave": {
-      "name": "魔耗陷阱",
       "rank": 5
     },
     "ro_ht_flasher": {
@@ -2914,13 +2909,6 @@
       "duration2": 18000,
       "area": 2
     },
-    "ro_ht_shockwave": {
-      "key": "HT_SHOCKWAVE",
-      "name": "魔耗陷阱",
-      "rank": 5,
-      "kind": "review",
-      "target": "Ground"
-    },
     "ro_ht_skidtrap": {
       "key": "HT_SKIDTRAP",
       "name": "滑動陷阱",
@@ -4845,7 +4833,13 @@
       "name": "魔法懲罰",
       "rank": 5,
       "kind": "magicRod",
-      "duration": [400, 600, 800, 1000, 1200],
+      "duration": [
+        400,
+        600,
+        800,
+        1000,
+        1200
+      ],
       "delay": 1000,
       "magic": true,
       "target": "Self"
@@ -6173,7 +6167,13 @@
         800
       ],
       "duration": 10000,
-      "ballCount": [1, 9, 9, 25, 25]
+      "ballCount": [
+        1,
+        9,
+        9,
+        25,
+        25
+      ]
     }
   },
   "removed": [
@@ -6213,6 +6213,7 @@
     "magnificat",
     "ro_nj_ninpou",
     "ro_tk_sptime",
-    "sp_recovery"
+    "sp_recovery",
+    "ro_ht_shockwave"
   ]
 }

@@ -2987,3 +2987,13 @@ test("Bow auto-Blitz uses the original LUK roll and Job cap without a new attack
   assert.equal(hits[0].damage, 282);
   assert.equal(hits[0].hit.part, "自動獵鷹突擊");
 });
+
+
+test("Shockwave Trap is retired without blocking Claymore Trap",()=>{
+ const id="ro_ht_shockwave",tree=read("./survivor-ro-skill-tree.json");
+ assert.ok(survivorSkillCatalog.removed.includes(id));
+ assert.equal(abilities.survivorRenewalAllowed(id),false);
+ assert.ok(Object.values(survivorSkillCatalog.byJob).every(job=>!job.includes(id)));
+ assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(row=>row.id!==id&&!Object.hasOwn(row.requires??{},"HT_SHOCKWAVE"))));
+ assert.deepEqual(tree.jobs.hunter.skills.find(row=>row.key==="HT_CLAYMORETRAP").requires,{HT_BLASTMINE:1,HT_ANKLESNARE:1});
+});

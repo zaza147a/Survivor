@@ -1498,14 +1498,6 @@
           "id": "ro_ht_anklesnare"
         },
         {
-          "key": "HT_SHOCKWAVE",
-          "max": 5,
-          "requires": {
-            "HT_ANKLESNARE": 1
-          },
-          "id": "ro_ht_shockwave"
-        },
-        {
           "key": "HT_SANDMAN",
           "max": 5,
           "requires": {
@@ -1543,8 +1535,8 @@
           "key": "HT_CLAYMORETRAP",
           "max": 5,
           "requires": {
-            "HT_SHOCKWAVE": 1,
-            "HT_BLASTMINE": 1
+            "HT_BLASTMINE": 1,
+            "HT_ANKLESNARE": 1
           },
           "id": "claymore_trap"
         },
