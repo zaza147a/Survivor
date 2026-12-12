@@ -1986,8 +1986,51 @@
       "key": "AS_SPLASHER",
       "name": "毒性感染",
       "rank": 10,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        500,
+        600,
+        700,
+        800,
+        900,
+        1000,
+        1100,
+        1200,
+        1300,
+        1400
+      ],
+      "hits": 1,
+      "range": 1,
+      "element": "Weapon",
+      "cast": 500,
+      "fixed": 500,
+      "duration": [
+        11000,
+        10000,
+        9000,
+        8000,
+        7000,
+        6000,
+        5000,
+        4000,
+        3000,
+        2000
+      ],
+      "cd": [
+        11000,
+        10000,
+        9000,
+        8000,
+        7000,
+        6000,
+        5000,
+        4000,
+        3000,
+        2000
+      ],
+      "duration2": 18000,
+      "area": 2
     },
     "venom_dust": {
       "key": "AS_VENOMDUST",
