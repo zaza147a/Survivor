@@ -1125,3 +1125,18 @@ test('shared attack recovery rejects simultaneous attacks and respects simulatio
  game.time=.839;assert.equal(renewalAttackRecoveryReady(game),false);
  game.time=.84;assert.equal(renewalAttackRecoveryReady(game),true);
 });
+
+import {renewalPriorityWeaponUpdate} from './survivor-renewal-stats.mjs';
+test('attack skill priority rotates equal skills and allows basic fallback',()=>{
+ const game={time:0,basicAttack:'atk_basic',weapons:[]};
+ const fired=[],updates=[];
+ const make=(id,ready=true)=>({id,ready,update(dt,g){updates.push(id);if(this.ready&&!(id===g.basicAttack&&g.survivorActiveCastPending)&&renewalCommitAttackRecovery(g,.14))fired.push(id)}});
+ const basic=make('atk_basic'),first=make('first'),second=make('second');game.weapons=[basic,first,second];
+ const isAttack=id=>id==='first'||id==='second';
+ renewalPriorityWeaponUpdate(game,.02,isAttack);assert.deepEqual(fired,['first']);assert.deepEqual(updates,['first','second','atk_basic']);
+ game.time=.14;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.deepEqual(fired,['first','second']);
+ first.ready=second.ready=false;game.time=.28;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.equal(fired.at(-1),'atk_basic');
+ first.casting={};game.time=.42;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.equal(fired.length,3);
+ assert.equal(game.survivorActiveCastPending,false);
+ first.casting=null;game.time=.56;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.equal(fired.length,4);
+});
