@@ -3599,8 +3599,21 @@
       "key": "MO_INVESTIGATE",
       "name": "浸透勁",
       "rank": 5,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "range": 2,
+      "cast": 500,
+      "fixed": 500,
+      "delay": 500,
+      "element": "Weapon",
+      "ratio": [
+        100,
+        200,
+        300,
+        400,
+        500
+      ],
+      "hits": 1
     },
     "ro_mo_ironhand": {
       "key": "MO_IRONHAND",

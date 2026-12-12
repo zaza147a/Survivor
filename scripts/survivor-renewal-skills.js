@@ -241,6 +241,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if(skill.behavior==="celestialWarmth")return "自身周圍3×3範圍100％ATK，普通怪物擊退兩格，持續"+survivorRenewalValue(skill.duration,rank)/1000+"秒；共用攻擊後延遲，三種溫暖互斥。";
   if(skill.kind==="musicLesson")return "樂器武器傷害每級＋3，技能攻速加成每級＋1。";
   if(skill.kind==="danceLesson")return "鞭類武器傷害每級＋3，暴擊率每級＋1％。";
+  if(id==="ro_mo_investigate")return "必中，"+100*rank+"％ATK，最終無屬性，射程2格；氣球消耗及真劍百破道連攜尚待整合。";
   if(id==="ro_pr_lexdivina")return "1秒後沉默一般怪物"+survivorRenewalValue(skill.duration2,rank)/1000+"秒，禁止其已接入的技能施放，不影響普攻；首領免疫。";
   if(id==="signum_crucis")return "自身周圍15格內符合條件的普通不死及惡魔怪物DEF降低"+(10+4*rank)+"％，持續至死亡；首領免疫。";
   if(id==="ro_pr_turnundead")return "對不死種族或不死屬性目標施放，依Base、INT、LUK及目標剩餘HP機率即死（最高70％），首領免疫即死；失敗造成"+rank+"倍MATK聖屬性傷害，無視魔防。";
@@ -2944,6 +2945,17 @@ function survivorTurnUndead(game,weapon,enemy,rank,random=Math.random){
   if(game.fxRoom?.())coffeePlayImpact(game,enemy,"str_holyhit");
   return true;
 }
+function survivorInvestigate(game,weapon,target,rank){
+  if(!target||target.dead||target.removed||target.hiddenUntil>game.time||Math.hypot(target.x-game.player.x,target.y-game.player.y)>64)return false;
+  const mod=weapon.mod(game),original=survivorOriginalMonster(target);
+  const effective=original?(survivorEnemyElementOverride(game,target,original)??original):null;
+  const element=survivorEndowedWeaponElement(game,weapon.element);
+  const rate=effective?renewalAttributeRate(survivorAttributeTable,renewalCanonicalElement(element),effective.Element,effective.ElementLevel):100;
+  const damage=Math.round(Math.max(0,game.stats.atk)*rank*Math.max(0,rate??100)/100*(1+(mod.dmg??0)));
+  if(damage>0)game.damageEnemy(target,damage,{...mod.hit,src:weapon.id,part:"技能",element:"neutral",survivorSwitchedElement:true,survivorAttackKind:"weapon"});
+  if(game.fxRoom?.())coffeePlayImpact(game,target,"str_dkhit");
+  return true;
+}
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -2953,6 +2965,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     const {spell, aim: spellAim} = options[Math.floor(ge() * options.length)];
     return spell.fire(game, spellAim);
   }
+  if(weapon.id==="ro_mo_investigate")return survivorInvestigate(game,weapon,target,rank);
   if(weapon.id==="ro_pr_turnundead")return survivorTurnUndead(game,weapon,target,rank);
   if (weapon.id === "blitz_beat") return survivorBlitzBeat(game, weapon, skill, target, rank);
   if (weapon.id === "beast_strafing") return survivorBeastStrafing(game,weapon,target);
