@@ -403,7 +403,7 @@ test('Renewal overrides of native ground spells acquire automatic enemy targets'
 });
 
 test('unimplemented wizard utility and dependent skills remain outside attack cards',()=>{
-  for(const id of ['ro_wz_quagmire','ro_wz_icewall']){
+  for(const id of ['ro_wz_waterball','ro_wz_icewall']){
     assert.equal(abilities.survivorRenewalAllowed(id),false);
     assert.equal(abilities.survivorAttackCard(id),false);
   }
@@ -470,7 +470,7 @@ test('Sight Blaster waits for proximity, triggers once and expires without damag
 test('Quagmire limits active fields, affects only living enemies within square, and expires',()=>{
   const target={x:0,y:0},inside={x:80,y:80,def:{}},outside={x:81,y:0,def:{}},dead={x:0,y:0,dead:true};
   const queue=[],status=[];
-  const game={time:10,enemiesInRadius:()=>[inside,inside,outside,dead],applyStatus:(enemy,hit)=>status.push({enemy,hit}),schedule:(delay,fn)=>queue.push({delay,fn})};
+  const game={time:10,enemiesInRadius:()=>[inside,inside,outside,dead,{x:0,y:0,def:{boss:true}}],applyStatus:(enemy,hit)=>status.push({enemy,hit}),schedule:(delay,fn)=>queue.push({delay,fn})};
   const weapon={id:'ro_wz_quagmire'};
   const cast=(rank=1)=>abilities.survivorQuagmireCast(game,weapon,renewal.ro_wz_quagmire,target,rank);
   assert.equal(abilities.survivorQuagmireCast(game,weapon,renewal.ro_wz_quagmire,null,1),false);
@@ -584,11 +584,12 @@ test('Vermilion registry auto-targets and fires original rank damage once per en
 test('Automatic support equips original ranks independently of attack slots and never duplicates on restore',()=>{
  const game={loadout:{survivorSupportRanks:{heal:7,provoke:3,ro_wz_quagmire:1},starts:[{skill:'heal',level:5}]},weapons:[],slots:['bash'],addWeapon(id,slot){assert.equal(slot,false);this.weapons.push({id,rank:1});}};
  assert.equal(abilities.survivorAutomaticSupport('heal'),true);
- assert.equal(abilities.survivorAutomaticSupport('ro_wz_quagmire'),false);
+ assert.equal(abilities.survivorAutomaticSupport('ro_wz_quagmire'),true);
+ assert.equal(abilities.survivorAttackCard('ro_wz_quagmire'),false);
  assert.equal(abilities.survivorAttackCard('heal'),false);
  abilities.survivorEquipLoadoutSupports(game);
  abilities.survivorEquipLoadoutSupports(game);
- assert.equal(game.weapons.length,2);
+ assert.equal(game.weapons.length,3);
  assert.equal(game.weapons.find(w=>w.id==='heal').survivorBaseRank,7);
  assert.equal(abilities.survivorBaseSkillRank(game,game.weapons.find(w=>w.id==='heal')),7);
  assert.equal(game.slots.length,1);

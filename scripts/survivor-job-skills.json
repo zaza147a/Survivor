@@ -5959,7 +5959,7 @@
       "key": "WZ_QUAGMIRE",
       "name": "泥沼地",
       "rank": 5,
-      "kind": "review",
+      "kind": "quagmire",
       "magic": true,
       "target": "Ground",
       "range": 9,

@@ -625,7 +625,7 @@ function survivorRenewalTargets(game, weapon, skill) {
     const fields=(game.survivorQuagmires??[]).filter(f=>f.end>game.time);
     if(fields.length>=skill.activeInstance)return null;
     const half=(skill.unitLayout+.5)*32;
-    return game.priorityEnemies(10,reach).find(e=>!e.dead&&!e.removed&&!fields.some(f=>Math.abs(e.x-f.x)<=half&&Math.abs(e.y-f.y)<=half)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y)));
+    return game.priorityEnemies(10,reach).find(e=>!e.dead&&!e.removed&&!e.def?.boss&&!e.def?.t3&&!fields.some(f=>Math.abs(e.x-f.x)<=half&&Math.abs(e.y-f.y)<=half)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y)));
   }
   if (["provoke", "decreaseAgi", "relocate"].includes(mode) || (mode === "attack" || survivorRenewalNativeOverrides.has(weapon.id)) && skill.target !== "Self") {
     const enemies = game.priorityEnemies(10, reach).filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time));
@@ -1455,14 +1455,19 @@ function survivorEffectiveMonster(game,enemy){
   return original ? survivorEffectiveMonsterStats(game, enemy, original) : null;
 }
 function survivorQuagmireCast(game, weapon, skill, target, rank) {
-  if (!target) return false;
+  if (!target || target.def?.boss || target.def?.t3 || target.dead || target.removed) return false;
   const {x,y}=target;
+  if (game.player && !survivorSuitonCanPlace(game, target, weapon.reach(game))) return false;
   const now=game.time;
   game.survivorQuagmires=(game.survivorQuagmires??[]).filter(f=>f.end>now);
   if(game.survivorQuagmires.length>=skill.activeInstance)return false;
   const field={x,y,end:now+survivorRenewalValue(skill.duration,rank)/1000};
   const half=(skill.unitLayout+.5)*32;
   game.survivorQuagmires.push(field);
+  if (game.fxRoom?.()) {
+    const effect = xt("str_dust", x, y, 1.4, 0, (field.end - now) * 1000);
+    if (effect) game.addFx(effect);
+  }
   function pulse(){
     const remaining=field.end-game.time;
     if(remaining<=0){
@@ -1470,9 +1475,9 @@ function survivorQuagmireCast(game, weapon, skill, target, rank) {
       return;
     }
     for(const enemy of new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))){
-      if(enemy.dead||enemy.removed||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
+      if(enemy.dead||enemy.removed||enemy.def?.boss||enemy.def?.t3||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
       game.applyStatus(enemy,{slow:Math.min(.25,remaining),src:weapon.id});
-      // Keep the original debuff available to the future Renewal monster stat pipeline.
+      // The Renewal monster stat pipeline reads the strongest active field.
       const old=enemy.survivorQuagmire;
       if(!old||old.until<=game.time||old.rank<=rank)enemy.survivorQuagmire={rank,agi:10*rank,dex:10*rank,until:game.time+Math.min(.25,remaining)};
     }
