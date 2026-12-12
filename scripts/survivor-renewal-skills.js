@@ -13,6 +13,8 @@ const survivorRenewalClients = {
   grimtooth: {weapons:["카타르"]},
   "ro_bs_hammerfall": {weapons: ["단검","검","도끼","양손도끼","클럽"]},
   "shield_boomerang": {needsShield: true},
+  auto_guard: {needsShield: true},
+  ro_cr_shrink: {needsShield: true},
   shield_charge: {needsShield: true},
   ro_cr_defender: {needsShield: true},
   brandish_spear: {weapons: ["창", "양손창"]},
@@ -122,7 +124,7 @@ function survivorAttackCard(id) {
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "riding", "cavalierMastery", "divineProtection", "demonBane", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
 function survivorRenewalDescription(id, rank = 1) {
@@ -167,6 +169,9 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_kn_cavaliermastery") return "抵銷部分騎乘攻速懲罰；5級時完全抵銷。";
   if (id === "brandish_spear") return "騎乘且使用長矛時，向前方掃擊。基礎倍率 " + (400 + 100 * rank) + "％，每點STR再加3個百分點，顯示3段並擊退2格。";
   if (id === "ro_kn_twohandquicken") return "雙手劍限定。10秒內提高攻速、命中 +" + 2 * rank + "、暴擊率 +" + (2 + rank) + " 個百分點。";
+  if (id === "auto_berserk") return "HP降至25％或以下時，武器傷害增加32％，軟物理防禦降低55％。";
+  if (id === "auto_guard") return "盾牌限定。10秒內以 " + Math.round(100 * survivorAutoGuardChance(rank)) + "％機率格擋普通物理攻擊。";
+  if (id === "ro_cr_shrink") return "盾牌限定。自動防禦成功時，有50％機率使攻擊者暈眩5秒。";
   if (id === "shield_charge") return "盾牌限定。造成 " + (100 + 20 * rank) + "％武器傷害，擊退 " + (4 + rank) + " 格，基礎暈眩率 " + (15 + 5 * rank) + "％。";
   if (id === "ro_cr_defender") return "盾牌限定。10秒內移動減慢、降低攻速，並減少 " + (5 + 15 * rank) + "％普通箭矢傷害。";
   if (id === "grand_cross") return "消耗目前HP的20％，在自身周圍形成聖十字並定身。每次傷害基於ATK與MATK平均值，對不死與惡魔附加黑暗。";
@@ -249,6 +254,7 @@ function survivorRenewalPassive(stats, rank, skill) {
   if(kind==="leftMastery")stats.ext.renewalLeftMastery=Math.max(0,Math.min(5,rank));
   if(kind==="sonicAcceleration")stats.ext.renewalSonicAcceleration=rank>0;
   if (kind === "hiltBinding") { stats.str += 1; stats.ext.renewalHiltBinding = 1; }
+  if (kind === "autoBerserk") stats.ext.renewalAutoBerserk = rank > 0;
   if (kind === "cavalierMastery") stats.ext.renewalCavalierMastery = rank;
   if (kind === "divineProtection") stats.ext.renewalDivineProtection = rank;
   if (kind === "demonBane") stats.ext.renewalDemonBane = rank;
@@ -281,6 +287,16 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
   const target = aim?.e;
   const buff = apply => survivorSetRenewalBuff(game, weapon.id, seconds, apply);
   switch (mode) {
+    case "autoGuard":
+    case "shrink": {
+      if (!game.loadout?.shield) return false;
+      const field = mode === "autoGuard" ? "survivorAutoGuard" : "survivorShrink";
+      if (game[field]?.end > game.time) return false;
+      if (mode === "shrink" && !(game.survivorAutoGuard?.end > game.time)) return false;
+      game[field] = {rank, end: game.time + seconds};
+      game.addBuff?.("ro_" + weapon.id, 1, seconds, weapon.id);
+      return true;
+    }
     case "twohandQuicken":
       if (game.stats.ext?.renewalLoadout?.weaponType !== "2hSword" && game.loadout?.weapon?.wtype !== "양손검") return false;
       if (game.survivorRenewalBuffs?.get(weapon.id)?.until > game.time) return false;
@@ -660,7 +676,7 @@ function survivorSpearTargets(game, target) {
 // Candidate skill-specific STR assets already present in the Survivor manifest.
 // Generic element impacts remain only as fallback for unmapped attacks.
 const survivorRenewalImpactFx = Object.freeze({
-  ruwach: "fx_sight", desperado: "fx_desperado", ground_drift: "fx_grounddrift",
+  auto_guard: "str_guardstance", ruwach: "fx_sight", desperado: "fx_desperado", ground_drift: "fx_grounddrift",
   holy_cross: "str_cross", grand_cross: "str_cross", crazy_uproar: "str_loud", ro_nj_zenynage: "str_maemor",
   flaming_petals: "str_firehit1", ro_nj_hyousensou: "str_waterhit", lightning_strike: "str_windhit1",
   ro_nj_hyousyouraku: "str_waterhit", ro_nj_raigekisai: "str_thunderstorm", ro_nj_kamaitachi: "str_windhit3",
@@ -1663,6 +1679,28 @@ function survivorGroundDrift(game, weapon, skill, target, rank) {
   return true;
 }
 
+function survivorAutoBerserkActive(game) {
+  return game.stats.ext?.renewalAutoBerserk === true && game.hp > 0 &&
+    game.hp <= Math.floor(game.stats.maxHp / 4);
+}
+
+function survivorAutoGuardChance(rank) {
+  let chance = 0;
+  for (let level = 0; level < Math.min(rank, 10); level++) chance += 5 - Math.floor(level / 2);
+  return chance / 100;
+}
+
+function survivorAutoGuardBlock(game, attacker, physical, random = Math.random) {
+  const guard = game.survivorAutoGuard;
+  if (!physical || !game.loadout?.shield || !attacker || !(guard?.end > game.time) ||
+      random() >= survivorAutoGuardChance(guard.rank)) return false;
+  if (game.survivorShrink?.end > game.time && !attacker.def?.boss && !attacker.dead && !attacker.removed) {
+    game.applyStatus(attacker, {src: "ro_cr_shrink", stun: survivorRenewal.ro_cr_shrink.duration2 / 1000, stunChance: .5});
+  }
+  coffeePlayImpact(game, game.player, "str_guardstance");
+  return true;
+}
+
 function survivorDefenderReduction(stats, ranged) {
   const rank = stats.ext?.survivorDefenderRank ?? 0;
   return ranged && rank ? 1 - (5 + 15 * rank) / 100 : 1;
@@ -2004,6 +2042,9 @@ function survivorRenewalWeapon(id, skill, create) {
   };
   weapon.aim = game => {
     if (id === "ro_al_pneuma" && game.survivorPneuma?.end > game.time) return null;
+    if (id === "auto_guard" && (!game.loadout?.shield || game.survivorAutoGuard?.end > game.time)) return null;
+    if (id === "ro_cr_shrink" && (!game.loadout?.shield || !(game.survivorAutoGuard?.end > game.time) ||
+        game.survivorShrink?.end > game.time)) return null;
     if ((id === "ro_cr_defender" || id === "shield_charge") && !game.loadout?.shield) return null;
     if (id === "brandish_spear" && !game.loadout?.survivorMounted) return null;
     if (id === "ro_kn_twohandquicken" && game.stats.ext?.renewalLoadout?.weaponType !== "2hSword" &&
@@ -2167,7 +2208,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

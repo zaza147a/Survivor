@@ -795,8 +795,10 @@
     "auto_guard": {
       "key": "CR_AUTOGUARD",
       "name": "自動防禦",
-      "kind": "native",
-      "assets": {},
+      "kind": "autoGuard",
+      "assets": {
+        "cast": "str_guardstance"
+      },
       "status": "mapping-unverified",
       "runtimeVerified": false
     },
@@ -871,9 +873,9 @@
     "ro_cr_shrink": {
       "key": "CR_SHRINK",
       "name": "退縮",
-      "kind": "review",
+      "kind": "shrink",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "spear_quicken": {
@@ -2680,9 +2682,9 @@
     "auto_berserk": {
       "key": "SM_AUTOBERSERK",
       "name": "狂暴狀態",
-      "kind": "review",
+      "kind": "autoBerserk",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "passive-no-dedicated-effect",
       "runtimeVerified": false
     },
     "bash": {

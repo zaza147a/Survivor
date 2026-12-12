@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -2118,4 +2118,39 @@ test("Brandish Spear requires riding and hits the forward path once per target",
   assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: target}), true);
   assert.deepEqual(hits.map(hit => hit.enemy), [target,edge]);
   assert.ok(hits.every(hit => hit.damage === 1700 && hit.hit.knock === 64));
+});
+
+test("Auto Berserk follows current HP at the 25 percent boundary", () => {
+  const game = {hp: 251, stats: {maxHp: 1000, ext: {}}};
+  abilities.survivorRenewalPassive(game.stats, 1, renewal.auto_berserk);
+  assert.equal(registry.auto_berserk.kind, "passive");
+  assert.equal(abilities.survivorAutoBerserkActive(game), false);
+  game.hp = 250;
+  assert.equal(abilities.survivorAutoBerserkActive(game), true);
+  game.hp = 400;
+  assert.equal(abilities.survivorAutoBerserkActive(game), false);
+  game.hp = 0;
+  assert.equal(abilities.survivorAutoBerserkActive(game), false);
+});
+
+test("Auto Guard and Shrink require a shield and only a successful block can stun", () => {
+  const guard = "auto_guard", shrink = "ro_cr_shrink", events = [];
+  const game = {time: 0, player: {}, loadout: {shield: false},
+    applyStatus: (target, hit) => events.push({target, hit})};
+  const target = {def: {}};
+  assert.equal(abilities.survivorAutoGuardChance(1), .05);
+  assert.equal(abilities.survivorAutoGuardChance(10), .30);
+  assert.equal(abilities.survivorRenewalSupport(game, {id: guard,rank: 10}, renewal[guard]), false);
+  game.loadout.shield = true;
+  assert.equal(abilities.survivorRenewalSupport(game, {id: shrink,rank: 1}, renewal[shrink]), false);
+  assert.equal(abilities.survivorRenewalSupport(game, {id: guard,rank: 10}, renewal[guard]), true);
+  assert.equal(abilities.survivorRenewalSupport(game, {id: shrink,rank: 1}, renewal[shrink]), true);
+  assert.equal(abilities.survivorAutoGuardBlock(game, target, false, () => 0), false);
+  assert.equal(abilities.survivorAutoGuardBlock(game, target, true, () => .3), false);
+  assert.equal(abilities.survivorAutoGuardBlock(game, target, true, () => .29), true);
+  assert.equal(events.length, 1);
+  assert.equal(events[0].hit.stunChance, .5);
+  assert.equal(events[0].hit.stun, 5);
+  game.time = 10;
+  assert.equal(abilities.survivorAutoGuardBlock(game, target, true, () => 0), false);
 });

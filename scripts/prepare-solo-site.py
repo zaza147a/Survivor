@@ -201,7 +201,8 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
   const adjusted=kind==="weapon"&&hit.survivorCritical!==undefined?damage*renewalAffinityMultiplier(game.stats.ext?.renewalLoadout?.affinityRates,monster):damage;
   const bane=kind==="weapon"?survivorAcolyteMonsterBonus(monster,game.stats.ext?.renewalDemonBane,game.stats.ext?.renewalLoadout?.level):0;
-  return (renewalDefenseDamage(adjusted,defender,kind,{ignoreDefense:hit.ignoreDefense===true})??adjusted)+bane;
+  const prepared=kind==="weapon"&&survivorAutoBerserkActive(game)?adjusted*1.32:adjusted;
+  return (renewalDefenseDamage(prepared,defender,kind,{ignoreDefense:hit.ignoreDefense===true})??prepared)+bane;
 }
 function survivorSkinTemperMultiplier(stats,element,normal){
   const rank=stats.ext?.renewalSkinTemper??0;
@@ -283,7 +284,9 @@ function survivorIncomingWeaponDefense(game,enemy,damage){
   const derived=game.stats.ext.renewalDerived;
   const rank=game.stats.ext.renewalDivineProtection;
   const extra=rank?survivorAcolyteMonsterBonus(survivorOriginalMonster(enemy),rank,game.stats.ext.renewalLoadout?.level,true):0;
-  return renewalDefenseDamage(damage,extra?{...derived,softDef:derived.softDef+extra}:derived,"weapon")??damage;
+  const softDef=derived.softDef+extra;
+  const berserk=survivorAutoBerserkActive(game);
+  return renewalDefenseDamage(damage,extra||berserk?{...derived,softDef:berserk?softDef-Math.trunc(.55*softDef):softDef}:derived,"weapon")??damage;
 }
 function survivorIncomingNormal(game,enemy){
   const derived=game.stats.ext?.renewalDerived;
@@ -364,7 +367,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false){')
     source = replace_once(source, 't&&t.weakUntil>this.time&&(e*=1-t.weak)', 'if(survivorTatamiGuard(this,s,survivorRanged)||survivorPneumaGuard(this,s,survivorRanged))return;if(!s&&(survivorNormal||survivorRanged)&&survivorPoisonReactBlock(this,t,element))return;t&&t.weakUntil>this.time&&(e*=1-t.weak)')
     source = replace_once(source, 'let l=r();for(const g of ns.hurt)',
-                          'if(survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;let l=r();for(const g of ns.hurt)')
+                          'if(survivorAutoGuardBlock(this,t,!s&&(survivorNormal||survivorRanged),ge)||survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;let l=r();for(const g of ns.hurt)')
     source = replace_once(source, 'if(this.hp-=l,(m=this.petTalk)', 'if(this.hp-=l,!s&&(survivorNormal||survivorRanged)&&this.hp>0&&survivorPoisonReactCounter(this,t,ge),(m=this.petTalk)')
     source = replace_once(source, 'if(!s&&ge()<i){this.addFx(hd(ze("fx_miss"', 'const survivorAvoidance=!s&&survivorNormal?survivorIncomingNormal(this,t):null;if(!s&&(survivorAvoidance!==null?survivorAvoidance!=="hit":ge()<i)){this.addFx(hd(ze("fx_miss"')
     source = replace_once(source, 'Math.max(1,Math.round((e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))',

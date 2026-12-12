@@ -2330,9 +2330,9 @@
       "key": "CR_AUTOGUARD",
       "name": "自動防禦",
       "rank": 10,
-      "kind": "native",
+      "kind": "autoGuard",
       "target": "Self",
-      "duration": 300000
+      "duration": 10000
     },
     "ro_cr_defender": {
       "key": "CR_DEFENDER",
@@ -2463,8 +2463,10 @@
       "key": "CR_SHRINK",
       "name": "退縮",
       "rank": 1,
-      "kind": "review",
-      "target": "Self"
+      "kind": "shrink",
+      "target": "Self",
+      "duration": 10000,
+      "duration2": 5000
     },
     "spear_quicken": {
       "key": "CR_SPEARQUICKEN",
@@ -5267,7 +5269,7 @@
       "key": "SM_AUTOBERSERK",
       "name": "狂暴狀態",
       "rank": 1,
-      "kind": "review",
+      "kind": "autoBerserk",
       "target": "Self"
     },
     "bash": {
