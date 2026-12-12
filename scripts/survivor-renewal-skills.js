@@ -136,6 +136,7 @@ function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
   if (id === "energy_coat") return "固定詠唱5秒，10秒內減少已分類的武器普攻與單體魔法傷害18％。";
+  if (id === "ro_wz_waterball") return "向目標連續發射 " + survivorRenewalValue(skill.ballCount, rank) + " 顆水球，每顆造成 " + survivorRenewalValue(skill.ratio, rank) + "％ MATK 水屬性魔法傷害。可在任何地形施放。";
   if (id === "stone_curse") return "對兩格內的一般怪物施放，石化機率 " + (20 + 4 * rank) + "％。5秒後石化，受擊解除。";
   if (id === "endure") return "提高硬魔防 " + rank + " 點。持續 " + (5 + .5 * rank) + " 秒，承受7次怪物傷害後結束。";
   if (id === "ro_sa_magicrod") return "在單體魔法即將命中時自動展開吸收，持續 " + survivorRenewalValue(skill.duration, rank) / 1000 + " 秒。";
@@ -1623,45 +1624,9 @@ function survivorDamageIceWall(game,index,amount){
   return true;
 }
 
-// Reuse the native renderer's water plane and tile check. Its navigation mask
-// marks reachable cells, and heightAt samples the floor under the player.
-function survivorNaturalWaterCell(game, x, y) {
-  const world = game.world3d;
-  const map = world?.map;
-  const water = map?.models?.water;
-  if (!world?.waterMesh?.visible || !Number.isFinite(water?.level) ||
-      !Number.isFinite(world.hScale) || !game.walk?.walkable(x, y)) return null;
-  const column = Math.floor(x / dt), row = Math.floor(y / dt);
-  if (column < 0 || row < 0 || column >= map.width || row >= map.height) return null;
-  const tile = row * map.width + column;
-  if (!Number.isFinite(map.cells?.[tile * 8])) return null;
-  const offset = tile * 4;
-  const deepest = Math.max(...map.heights.slice(offset, offset + 4));
-  if (!Number.isFinite(deepest) ||
-      (water.shore !== undefined ? deepest <= water.level : deepest < water.level - water.waveHeight - 1)) return null;
-  return world.heightAt(x, y) < -water.level * world.hScale ? "water" : null;
-}
-
-function survivorWaterBallCells(game, skill, rank) {
-  const {x, y} = game.player;
-  const layout = survivorRenewalValue(skill.unitLayout, rank);
-  const step = dt / 2;
-  const cells = [];
-  for (let dy = -layout; dy <= layout; dy++) for (let dx = -layout; dx <= layout; dx++) {
-    const px = x + dx * step, py = y + dy * step;
-    if (game.walk?.lineClear && !game.walk.lineClear(x, y, px, py)) continue;
-    const source = game.survivorWaterCell ? game.survivorWaterCell(px, py) : survivorNaturalWaterCell(game, px, py);
-    if (source === "water" || typeof source?.consume === "function") cells.push(source);
-  }
-  return cells;
-}
-
 function survivorWaterBallCast(game, weapon, skill, target, rank) {
   if (!target || target.dead || target.removed || game.survivorWaterBallActive) return false;
-  const cells = survivorWaterBallCells(game, skill, rank);
-  if(!cells.length)return false;
-  const ready=cells.filter(source => source === "water" || source.consume() === true);
-  if(!ready.length)return false;
+  const ballCount = survivorRenewalValue(skill.ballCount, rank);
   const token={};game.survivorWaterBallActive=token;
   const mod=weapon.mod(game);
   const damage=Math.round(Math.max(1,game.stats.matk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
@@ -1673,7 +1638,7 @@ function survivorWaterBallCast(game, weapon, skill, target, rank) {
       game.damageEnemy(target,damage,{...mod.hit,src:weapon.id,element:"water",part:"技能",survivorAttackKind:"magic",fromX:game.player.x,fromY:game.player.y});
       coffeePlayImpact(game,target,"str_waterhit");
     }
-    if(++index>=ready.length||target.dead||target.removed){game.survivorWaterBallActive=null;return;}
+    if(++index>=ballCount||target.dead||target.removed){game.survivorWaterBallActive=null;return;}
     game.schedule(.15,strike);
   }
   game.schedule(.15,strike);
@@ -2643,8 +2608,7 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
-    if (id === "ro_wz_waterball" && (game.survivorWaterBallActive ||
-        !survivorWaterBallCells(game, skill, survivorBaseSkillRank(game, weapon)).length)) return null;
+    if (id === "ro_wz_waterball" && game.survivorWaterBallActive) return null;
     if (id === "abracadabra") return survivorAbracadabraOptions(game, survivorBaseSkillRank(game, weapon)).length
       ? {kind: "self", e: game.player} : null;
     if (skill.kind==="hindsight"&&!survivorHindsightOptions(game,survivorBaseSkillRank(game,weapon)).length)return null;

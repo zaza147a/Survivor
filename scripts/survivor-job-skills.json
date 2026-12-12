@@ -6173,14 +6173,7 @@
         800
       ],
       "duration": 10000,
-      "unitLayout": [
-        0,
-        1,
-        1,
-        2,
-        2
-      ],
-      "requiresWater": true
+      "ballCount": [1, 9, 9, 25, 25]
     }
   },
   "removed": [

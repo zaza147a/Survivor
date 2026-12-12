@@ -30,7 +30,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorTryIceWallMelee, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorNaturalWaterCell, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFieldDamageMultiplier, survivorFieldAreaMultiplier, survivorSelectField, survivorRestoreField, survivorHindsightOptions, survivorHindsightRoll, survivorHindsightProc, survivorEnemyElementTarget, survivorApplyEnemyElement, survivorEnemyElementOverride, survivorDispell, survivorSpellbreaker, survivorStoneCurse, survivorClearStone, survivorEnergyCoatMultiplier, survivorEndureHit, survivorMagicRodBlocks, survivorTryElderWillowBolt, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorTryIceWallMelee, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFieldDamageMultiplier, survivorFieldAreaMultiplier, survivorSelectField, survivorRestoreField, survivorHindsightOptions, survivorHindsightRoll, survivorHindsightProc, survivorEnemyElementTarget, survivorApplyEnemyElement, survivorEnemyElementOverride, survivorDispell, survivorSpellbreaker, survivorStoneCurse, survivorClearStone, survivorEnergyCoatMultiplier, survivorEndureHit, survivorMagicRodBlocks, survivorTryElderWillowBolt, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -357,7 +357,7 @@ test('Earth Spike and Heavens Drive preserve Renewal ratios and target geometry'
     assert.ok(Math.abs(weapon.castByLevel(1)-(id==='earth_spike'?4.4:2.7))<1e-9);
   }
   assert.equal(abilities.survivorRenewalAllowed('ro_wz_waterball'),true);
-  assert.equal(renewal.ro_wz_waterball.requiresWater,true);
+  assert.deepEqual(renewal.ro_wz_waterball.ballCount,[1,9,9,25,25]);
 });
 
 
@@ -510,33 +510,34 @@ test('Ice Wall uses private directional navigation cells and restores them after
  assert.equal(abilities.survivorIceWallCast(game,weapon,skill,{x:144,y:144},1),false);
 });
 
-test('Water Ball requires verified cells, consumes temporary sources and hits once per usable cell',()=>{
- const queue=[],hits=[];
- const target={x:320,y:0,def:{}};
- const game={player:{x:0,y:0},stats:{matk:100},hp:100,schedule:(delay,fn)=>queue.push(fn),damageEnemy:(enemy,amount,hit)=>hits.push({enemy,amount,hit})};
- const weapon={id:'ro_wz_waterball',mod:()=>({dmg:0})};
- const cast=rank=>abilities.survivorWaterBallCast(game,weapon,renewal.ro_wz_waterball,target,rank);
- assert.equal(cast(5),false);
- game.survivorWaterCell=()=>null;
- assert.equal(cast(5),false);
- let consumed=0;
- game.survivorWaterCell=(x,y)=>y===0&&x===0?'water':y===0&&x===32?{consume:()=>{consumed++;return true;}}:null;
- assert.equal(cast(5),true);
- assert.equal(consumed,1);
- assert.equal(cast(5),false);
- while(queue.length)queue.shift()();
- assert.equal(hits.length,2);
- assert.ok(hits.every(h=>h.amount===250&&h.hit.element==='water'));
- assert.equal(game.survivorWaterBallActive,null);
- game.survivorWaterCell=()=> 'water';
- assert.equal(cast(5),true);
- while(queue.length)queue.shift()();
- assert.equal(hits.length,27);
- assert.equal(cast(1),true);
- target.dead=true;
- queue.shift()();
- assert.equal(hits.length,27);
- assert.equal(game.survivorWaterBallActive,null);
+test("Water Ball fires the full rank-scaled volley on dry terrain", () => {
+  const queue = [], hits = [];
+  const target = {x: 160, y: 0, def: {}};
+  const weapon = registry.ro_wz_waterball.create();
+  weapon.mod = () => ({dmg: 0, hit: {}});
+  const game = {
+    player: {x: 0, y: 0}, stats: {matk: 100}, hp: 100,
+    priorityEnemies: () => [target], walk: {lineClear: () => true},
+    schedule: (_, callback) => queue.push(callback),
+    damageEnemy: (enemy, amount, hit) => hits.push({enemy, amount, hit}),
+  };
+  for (const [rank, count, damage] of [[1, 1, 130], [2, 9, 160], [3, 9, 190], [4, 25, 220], [5, 25, 250]]) {
+    weapon.survivorBaseRank = rank;
+    assert.equal(weapon.aim(game).e, target);
+    assert.equal(weapon.fire(game), true);
+    assert.equal(weapon.aim(game), null);
+    assert.equal(weapon.fire(game, {kind: "enemy", e: target}), false);
+    while (queue.length) queue.shift()();
+    assert.equal(hits.length, count);
+    assert.ok(hits.every(hit => hit.enemy === target && hit.amount === damage && hit.hit.element === "water"));
+    assert.equal(game.survivorWaterBallActive, null);
+    hits.length = 0;
+  }
+  assert.equal(weapon.fire(game), true);
+  target.dead = true;
+  queue.shift()();
+  assert.equal(hits.length, 0);
+  assert.equal(game.survivorWaterBallActive, null);
 });
 
 test('Estimation exposes verified original monster information without changing combat',()=>{
@@ -2900,36 +2901,6 @@ test("Energy Coat applies only to classified non-fixed weapon or magic damage wh
   game.time = 10;
   assert.equal(abilities.survivorEnergyCoatMultiplier(game, false, true), 1);
   assert.equal(coat.aim(game).kind, "self");
-});
-
-test("Water Ball uses actual submerged walkable sewer terrain and rejects dry or hidden water", () => {
-  const directory = new URL("../client/assets/maps/prt_sewer/", import.meta.url);
-  const map = JSON.parse(readFileSync(new URL("map.json", directory)));
-  const models = JSON.parse(readFileSync(new URL("models.json", directory)));
-  const heights = new Float32Array(Uint8Array.from(readFileSync(new URL("heights.bin", directory))).buffer);
-  const cells = new Float32Array(Uint8Array.from(readFileSync(new URL("cells.bin", directory))).buffer);
-  const altitude = readFileSync(new URL("altitude.bin", directory));
-  const walk = readFileSync(new URL("walk.bin", directory));
-  const w = map.collision.w;
-  const indexAt = (x, y) => Math.floor(y / 32) * w + Math.floor(x / 32);
-  const depthAt = index => [0, 4, 8, 12].reduce((sum, offset) => sum + altitude.readFloatLE(index * 16 + offset), 0) / 4;
-  const game = {
-    walk: {walkable: (x, y) => walk[indexAt(x, y)] === 1},
-    world3d: {map: {...map, models, heights, cells}, hScale: 1, waterMesh: {visible: true},
-      heightAt: (x, y) => -depthAt(indexAt(x, y))},
-  };
-  let wet, dry;
-  for (let index = 0; index < walk.length && (!wet || !dry); index++) {
-    if (!walk[index]) continue;
-    const point = [(index % w) * 32 + 16, Math.floor(index / w) * 32 + 16];
-    if (depthAt(index) < models.water.level) dry ??= point;
-    else if (abilities.survivorNaturalWaterCell(game, ...point) === "water") wet ??= point;
-  }
-  assert.ok(wet && dry);
-  assert.equal(abilities.survivorNaturalWaterCell(game, ...wet), "water");
-  assert.equal(abilities.survivorNaturalWaterCell(game, ...dry), null);
-  game.world3d.waterMesh.visible = false;
-  assert.equal(abilities.survivorNaturalWaterCell(game, ...wet), null);
 });
 
 test("ordinary melee attacks the first reachable Ice Wall cell rather than hitting through it", () => {
