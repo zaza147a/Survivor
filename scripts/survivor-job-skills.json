@@ -5031,8 +5031,14 @@
       "key": "TF_POISON",
       "name": "施毒",
       "rank": 10,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": 100,
+      "hits": 1,
+      "range": -2,
+      "element": "Poison",
+      "duration2": 18000,
+      "behavior": "envenom"
     },
     "sand_attack": {
       "key": "TF_SPRINKLESAND",
