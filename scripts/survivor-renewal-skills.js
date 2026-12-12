@@ -3465,7 +3465,8 @@ function survivorRenewalWeapon(id, skill, create) {
   };
   weapon.finalCooldown = function (game) {
     const base = Math.max(survivorRenewalValue(skill.cd, survivorBaseSkillRank(game, this)), attack ? 0 : survivorRenewalValue(skill.delay, survivorBaseSkillRank(game, this)), 450) / 1000;
-    return Math.max(.25, base / (1 + (game.stats.haste ?? 0) + (this.mod(game).cd ?? 0)));
+    const cooldownHaste = (attack ? 0 : game.stats.haste ?? 0) + (this.mod(game).cd ?? 0);
+    return Math.max(.25, base / (1 + Math.max(0,cooldownHaste)));
   };
   weapon.reach = game => {
     const range = survivorRenewalValue(skill.range, survivorBaseSkillRank(game, weapon));
@@ -3763,6 +3764,12 @@ function survivorApplyNativeSkillRank(game, weapon){
   if(survivorNativeAttackIds.has(weapon.id)&&!survivorRenewalNativeOverrides.has(weapon.id)){
     weapon.level=survivorBaseSkillRank(game,weapon);
     survivorApplyNativeCastTime(weapon);
+    const skill = survivorRenewal[weapon.id];
+    weapon.finalCooldown=game=>{
+      const cooldown=skill.cd===undefined ? (weapon.cdBase??weapon.cooldown())
+        : survivorRenewalValue(skill.cd,survivorBaseSkillRank(game,weapon))/1000;
+      return cooldown/(1+Math.max(0,weapon.mod(game).cd??0));
+    };
   }
 }
 

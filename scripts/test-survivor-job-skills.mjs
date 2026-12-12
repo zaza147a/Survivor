@@ -3521,6 +3521,19 @@ test("Renewal fixed cast stays intact under stats and variable cast modifiers",(
  assert.equal(weapon.finalCastTime(game),fixed/1000);
 });
 
+test("independent attack cooldown honors cooldown cards without native attack haste",()=>{
+ const game={stats:{haste:4},loadout:{survivorAttackRanks:{lord_of_vermilion:1,finger_offensive:5}}};
+ const spell=registry.lord_of_vermilion.create();
+ spell.mod=()=>({cd:0});
+ assert.equal(spell.finalCooldown(game),5);
+ spell.mod=()=>({cd:.25});
+ assert.equal(spell.finalCooldown(game),4);
+ const native=registry.finger_offensive.create();
+ native.mod=()=>({cd:0});
+ abilities.survivorApplyNativeSkillRank(game,native);
+ assert.equal(native.finalCooldown(game),1);
+});
+
 test("native attack effects read learned level separately from run upgrade rank",()=>{
  const weapon=registry.finger_offensive.create();
  weapon.mod=()=>({cast:0});
