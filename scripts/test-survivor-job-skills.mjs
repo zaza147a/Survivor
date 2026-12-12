@@ -38,7 +38,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 312);
+  assert.equal(Object.keys(renewal).length, 310);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -3493,4 +3493,17 @@ test("Back Sliding is excluded from automatic solo progression",()=>{
  assert.equal(abilities.survivorRenewalAllowed(id),false);
  assert.equal(abilities.survivorCatalogJobPool("thief").includes(id),false);
  assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
+});
+
+test("Solo homunculus progression omits Rest and Resurrection and retains Bioethics",()=>{
+ const tree=read("./survivor-ro-skill-tree.json");
+ for(const id of ["ro_am_rest","ro_am_resurrecthomun"]){
+  assert.ok(survivorSkillCatalog.removed.includes(id));
+  assert.equal(abilities.survivorRenewalAllowed(id),false);
+  assert.equal(abilities.survivorCatalogJobPool("alchemist").includes(id),false);
+  assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
+ }
+ assert.deepEqual(tree.jobs.alchemist.skills.find(s=>s.id==="call_homunculus").requires,{AM_BIOETHICS:1});
+ assert.equal(abilities.survivorRenewalAllowed("call_homunculus"),true);
+ assert.equal(abilities.survivorRenewalAllowed("homunculus"),true);
 });

@@ -2420,25 +2420,9 @@
           "key": "AM_CALLHOMUN",
           "max": 1,
           "requires": {
-            "AM_REST": 1
-          },
-          "id": "call_homunculus"
-        },
-        {
-          "key": "AM_REST",
-          "max": 1,
-          "requires": {
             "AM_BIOETHICS": 1
           },
-          "id": "ro_am_rest"
-        },
-        {
-          "key": "AM_RESURRECTHOMUN",
-          "max": 5,
-          "requires": {
-            "AM_CALLHOMUN": 1
-          },
-          "id": "ro_am_resurrecthomun"
+          "id": "call_homunculus"
         },
         {
           "key": "SL_ALCHEMIST",

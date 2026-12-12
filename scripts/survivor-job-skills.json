@@ -347,8 +347,6 @@
       "ro_am_spheremine",
       "homunculus",
       "call_homunculus",
-      "ro_am_rest",
-      "ro_am_resurrecthomun",
       "ro_sl_alchemist"
     ],
     "star_gladiator": [
@@ -910,14 +908,6 @@
       "name": "氣泡蟲召喚",
       "rank": 5
     },
-    "ro_am_rest": {
-      "name": "安息",
-      "rank": 1
-    },
-    "ro_am_resurrecthomun": {
-      "name": "復活生命體",
-      "rank": 5
-    },
     "ro_sg_feel": {
       "name": "太陽和月亮和星星的感覺",
       "rank": 3
@@ -1422,20 +1412,6 @@
       "target": "Self",
       "range": 9,
       "delay": 500
-    },
-    "ro_am_rest": {
-      "key": "AM_REST",
-      "name": "安息",
-      "rank": 1,
-      "kind": "review",
-      "target": "Self"
-    },
-    "ro_am_resurrecthomun": {
-      "key": "AM_RESURRECTHOMUN",
-      "name": "復活生命體",
-      "rank": 5,
-      "kind": "review",
-      "target": "Self"
     },
     "ro_am_spheremine": {
       "key": "AM_SPHEREMINE",
@@ -6107,6 +6083,8 @@
     "pushcart",
     "greed",
     "ro_rg_compulsion",
-    "shadowstep"
+    "shadowstep",
+    "ro_am_rest",
+    "ro_am_resurrecthomun"
   ]
 }
