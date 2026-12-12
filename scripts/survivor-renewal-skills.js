@@ -120,6 +120,7 @@ function survivorRenewalIsPassive(kind) {
 function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
+  if(id==="ro_as_poisonreact")return "受物理普通攻擊時50％機率反擊Lv5施毒，最多 "+Math.floor(rank/2)+" 次。格擋毒屬性普通攻擊後，下一次普攻倍率增加 "+30*rank+" 個百分點。增益採5.5～10秒適配。";
   if(id==="enchant_poison")return "暫時賦予武器毒屬性，普攻有 "+(2.5+.5*rank)+"％基礎機率使敵人中毒，持續 "+10*rank+" 秒。增益維持 "+Math.min(10,5+rank*.5)+" 秒（倖存者適配）。";
   if(id==="ro_as_sonicaccel")return "被動提高音速投擲傷害90％，不改變詠唱、冷卻或攻擊後延遲。";
   if(id==="ro_as_right")return "雙持武器時，右手傷害恢復至 "+(50+10*rank)+"％，不增加攻擊次數。";
@@ -231,6 +232,13 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       if (!game.stats.ext?.renewalLoadout?.mainWeapon || game.stats.ext.renewalLoadout.dualWield) return false;
       const key=mode==="weaponPerfection"?"renewalIgnoreSize":"renewalMaximize";
       survivorSetRenewalBuff(game,weapon.id,Math.min(10,Math.max(5,rank*2)),stats=>{stats.ext[key]=true;});
+      return true;
+    }
+    case "poisonReact": {
+      if(game.survivorPoisonReact?.until>game.time)return false;
+      const duration=Math.min(10,5+rank*.5);
+      game.survivorPoisonReact={rank,charges:Math.floor(rank/2),until:game.time+duration,boost:false};
+      game.addBuff("ro_poisonreact",1,duration,weapon.id);
       return true;
     }
     case "enchantPoison": {
@@ -931,6 +939,29 @@ function survivorEstimationCast(game, weapon, skill, target) {
 }
 
 // Renewal monster poison: one tick per second, independent of native stacking DOT.
+function survivorPoisonReactBlock(game,enemy,element){
+  const state=game.survivorPoisonReact;
+  if(!state||state.until<=game.time||state.boost||!enemy)return false;
+  if(String(element??"").toLowerCase()!=="poison"&&String(survivorOriginalMonster(enemy)?.Element??"").toLowerCase()!=="poison")return false;
+  state.boost=true;
+  return true;
+}
+function survivorPoisonReactCounter(game,enemy,random=Math.random){
+  const state=game.survivorPoisonReact;
+  if(!state||state.until<=game.time||state.boost||state.charges<=0||!enemy||enemy.dead||enemy.removed||random()>=.5)return false;
+  state.charges--;
+  const weapon={id:"envenom",survivorEquipmentProcRank:5,element:"poison",mod:()=>({dmg:0,reach:0,hit:{}})};
+  game.schedule(.01,()=>{if(!game.player.dead&&!enemy.dead&&!enemy.removed)survivorRenewalAttack(game,weapon,survivorRenewal.envenom,{e:enemy});});
+  if(!state.charges)state.until=game.time;
+  return true;
+}
+function survivorPoisonReactBoost(game,enemy,random=Math.random){
+  const state=game.survivorPoisonReact;
+  if(!state||state.until<=game.time||!state.boost)return 1;
+  state.until=game.time;
+  survivorEnvenomPoison(game,enemy,state.rank,random,{chance:.5,duration:60,source:"ro_as_poisonreact"});
+  return 1+.3*state.rank;
+}
 function survivorEnvenomPoison(game,enemy,rank,random=Math.random,options={}){
   if(enemy.dead||enemy.removed||enemy.def?.boss||!Number.isFinite(enemy.maxHp)||enemy.maxHp<=0)return false;
   if(random()>=(options.chance??(4*rank+10)/100))return false;
@@ -1174,6 +1205,7 @@ function survivorRenewalWeapon(id, skill, create) {
   };
   weapon.aim = game => {
     if (id === "ro_wz_estimation") return null;
+    if(id==="ro_as_poisonreact"&&game.survivorPoisonReact?.until>game.time)return null;
     if(id==="grimtooth"&&(game.survivorHideSkill!=="hiding"||!(game.hiddenUntil>game.time)))return null;
     if (id === "sight" && survivorSightActive(game)) return null;
     if (id === "ro_wz_sightblaster" && game.survivorSightBlasterUntil > game.time) return null;
@@ -1290,7 +1322,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
