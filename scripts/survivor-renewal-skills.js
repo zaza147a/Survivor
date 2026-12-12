@@ -143,6 +143,7 @@ function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
   if (id === "energy_coat") return "固定詠唱5秒，10秒內減少已分類的武器普攻與單體魔法傷害18％。";
+  if (id === "ro_am_spheremine") return "召喚氣泡蟲，3.5秒後自動引爆，對11×11格內敵人造成火屬性傷害並擊退3格；最多同時3隻，不傷害玩家。";
   if (id === "cart_revolution") return "固定以滿載手推車計算，造成250％武器傷害並擊退敵人，不需要重量或手推車裝載。";
   if (id === "ro_ht_falcon") return "習得後可使用獵鷹技能。";
   if (skill.kind === "trapRemove") return id === "ro_ht_springtrap" ? "命令獵鷹解除"+survivorRenewalValue(skill.range,rank)+"格內尚未觸發的陷阱。手動操作，不造成傷害。" : "手動解除兩格內自己的陷阱，不造成傷害。";
@@ -891,6 +892,7 @@ function survivorRenewalTargets(game, weapon, skill) {
   if (mode === "lexAeterna") return game.priorityEnemies(10, reach).find(enemy => survivorLexTarget(game, enemy, reach));
   if (mode === "falconDetect") return survivorFalconDetectTarget(game, weapon, skill);
   if (skill.trap) return survivorHunterTrapAim(game, weapon, skill);
+  if (weapon.id==="ro_am_spheremine"&&game.survivorSphereMines?.size>=3)return null;
   if (mode === "cracker") {
     return game.priorityEnemies(10, reach).find(enemy => !enemy.def?.boss && !enemy.dead && !enemy.removed &&
       !(enemy.stunUntil > game.time) && !(enemy.hiddenUntil > game.time) && survivorGunTargetDistance(game, enemy) <= skill.range);
@@ -2380,6 +2382,23 @@ function survivorTatamiAttack(game, weapon, skill, rank) {
   return true;
 }
 
+function survivorSphereMine(game,weapon,skill,target,rank){
+  if(!target||target.dead||target.removed||target.hiddenUntil>game.time)return false;
+  game.survivorSphereMines??=new Set();
+  if(game.survivorSphereMines.size>=3)return false;
+  const mine={x:target.x,y:target.y},half=(skill.area+.5)*32;
+  const damage=Math.round((1831+200*rank)*(1+(weapon.mod(game).dmg??0)));
+  game.survivorSphereMines.add(mine);
+  game.schedule(3.5,()=>{
+    if(!game.survivorSphereMines.delete(mine)||game.player.dead||(game.state&&game.state!=="playing"))return;
+    coffeePlayImpact(game,mine,"fx_blast");
+    for(const enemy of new Set(game.enemiesInRadius(mine.x,mine.y,Math.SQRT2*half))){
+      if(enemy.dead||enemy.removed||enemy.hiddenUntil>game.time||Math.abs(enemy.x-mine.x)>half||Math.abs(enemy.y-mine.y)>half)continue;
+      game.damageEnemy(enemy,damage,{src:weapon.id,part:"技能",element:"fire",survivorTrapElement:true,knock:96,fromX:mine.x,fromY:mine.y});
+    }
+  });
+  return true;
+}
 function survivorThrowZeny(game, weapon, skill, target, rank, roll = Math.random) {
   const minimum = survivorRenewalValue(skill.damageBase, rank);
   if (!target || target.dead || target.removed || target.hiddenUntil > game.time ||
@@ -3090,6 +3109,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     return survivorNinjaAreaAttack(game, weapon, skill, target, rank);
   }
   if (weapon.id === "ro_nj_tatamigaeshi") return survivorTatamiAttack(game, weapon, skill, rank);
+  if (weapon.id === "ro_am_spheremine") return survivorSphereMine(game,weapon,skill,target,rank);
   if (weapon.id === "ro_nj_zenynage") return survivorThrowZeny(game, weapon, skill, target, rank);
   if (weapon.id === "ro_nj_kasumikiri") return survivorVanishingSlash(game, weapon, skill, target, rank);
   if (skill.trap) return survivorPlaceHunterTrap(game, weapon, skill, target, rank);

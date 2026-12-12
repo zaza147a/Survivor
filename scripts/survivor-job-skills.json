@@ -1417,8 +1417,16 @@
       "key": "AM_SPHEREMINE",
       "name": "氣泡蟲召喚",
       "rank": 5,
-      "kind": "review",
-      "target": "Ground"
+      "kind": "attack",
+      "target": "Ground",
+      "range": 1,
+      "area": 5,
+      "element": "Fire",
+      "cast": 1600,
+      "fixed": 400,
+      "delay": 500,
+      "duration": 30000,
+      "ratio": 100
     },
     "cloaking": {
       "key": "AS_CLOAKING",
