@@ -238,6 +238,8 @@ function survivorRenewalDescription(id, rank = 1) {
   if (skill.kind==="enemyElement") return "使一般敵人的防禦屬性變為"+survivorRenewalElements[skill.element]+"屬性Lv1，持續10秒；不影響Boss或MVP，不重複覆蓋有效的元素更換。";
   if (id === "hindsight") return "10秒內已分類普攻命中時，有"+(rank*2)+"％機率自動施放選定且已學習的魔法，最高施放等級為自身技能等級與自動念咒等級一半（向下取整）的較小值，再依原版隨機降級。不會連鎖觸發。";
   if (id === "benedictio") return "自身防禦屬性轉為聖屬性Lv1，整場有效，不影響武器附魔。";
+  if (skill.kind === "kickStance") return "攜帶後整場有效，普通攻擊有"+(id==="ro_tk_readycounter"?20:15)+"％機率開啟對應踢技連攜。";
+  if (["tornado_kick","heel_drop","roundhouse","counter_kick"].includes(id)) return "需要對應準備姿勢觸發，三段顯示，總倍率"+survivorRenewalValue(skill.ratio,rank)+"％ATK。";
   if (skill.kind === "mildWind") return "攜帶後整場有效，依配置等級切換普通攻擊及隨附魔屬性的技能："+(survivorRenewalElements[survivorRenewalValue(skill.element,rank)]??survivorRenewalValue(skill.element,rank))+"。";
   if (skill.kind === "elementalEndow") return "已裝備的武器變為" + survivorRenewalElements[skill.element] + "屬性，整場有效。不改固定屬性的技能。";
   if (id === "ro_pr_aspersio") return "已裝備的武器變為聖屬性，整場有效。不改固定屬性的技能。";
@@ -649,6 +651,7 @@ function survivorRenewalTargets(game, weapon, skill) {
   const mode = skill.kind;
   const reach = weapon.reach(game);
   if (weapon.id === "beast_strafing") return survivorBeastStrafingReady(game) ? game.priorityEnemies(10,reach).find(e=>survivorBeastStrafingTarget(game,weapon,e)) : null;
+  if(Object.hasOwn(survivorKickStances,weapon.id))return survivorKickTarget(game,weapon);
   if (mode === "esSupport") return game.priorityEnemies(10,reach).find(enemy=>survivorEsSupportTarget(game,enemy,weapon.id));
   if (mode === "stoneCurse") return game.priorityEnemies(10, reach).find(enemy => survivorStoneCurseTarget(game, enemy));
   if (mode === "dispell") return game.priorityEnemies(10,reach).find(enemy=>survivorDispellTarget(game,enemy));
@@ -2663,6 +2666,37 @@ function survivorEsAttack(game,weapon,skill,target,rank){
   coffeePlayImpact(game,target,survivorSkillFx[element]??"str_dkhit");
   return true;
 }
+const survivorKickStances=Object.freeze({tornado_kick:["ro_tk_readystorm",.15],heel_drop:["ro_tk_readydown",.15],roundhouse:["ro_tk_readyturn",.15],counter_kick:["ro_tk_readycounter",.20]});
+function survivorKickReady(game,id){return game.survivorKickCombo?.id===id&&game.survivorKickCombo.until>game.time;}
+function survivorKickProc(game,enemy,hit,damage,random=Math.random){
+  if(damage<=0||!hit.src||hit.src!==game.basicAttack||hit.src!==game.weaponBasic||hit.part||hit.final||hit.survivorFireExtra||hit.survivorEquipmentProc||game.player?.dead)return false;
+  if(game.survivorKickCombo?.until>game.time)return false;
+  for(const [id,[stance,chance]] of Object.entries(survivorKickStances)){
+    if(!game.survivorKickStances?.includes(stance)||!game.weapons?.some(w=>w.id===id)||random()>=chance)continue;
+    const seconds=Math.max(.1,(2000-4*(game.stats.agi??0)-2*(game.stats.dex??0))/1000);
+    game.survivorKickCombo={id,until:game.time+seconds,target:enemy};return true;
+  }
+  return false;
+}
+function survivorKickTarget(game,weapon){
+  if(!survivorKickReady(game,weapon.id))return null;
+  const target=game.survivorKickCombo.target;
+  const valid=e=>e&&!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.hypot(e.x-game.player.x,e.y-game.player.y)<=weapon.reach(game);
+  return valid(target)?target:game.priorityEnemies(10,weapon.reach(game)).find(valid);
+}
+function survivorKickAttack(game,weapon,skill,target,rank){
+  if(!survivorKickReady(game,weapon.id)||!target||target.dead||target.removed)return false;
+  game.survivorKickCombo=null;
+  const mod=weapon.mod(game),element=survivorEndowedWeaponElement(game,weapon.element);
+  const hit={...mod.hit,src:weapon.id,part:"技能",element,survivorAttackKind:"weapon",fromX:game.player.x,fromY:game.player.y};
+  const ordinary=e=>!e.def?.boss&&!e.def?.t3;
+  const fist=!game.loadout?.weapon||game.stats.ext?.renewalLoadout?.weaponType==="Fist";
+  const damage=Math.round((Math.max(1,game.stats.atk)*survivorRenewalValue(skill.ratio,rank)/100+(fist?10*(game.skillLevel?.("sprint")??0):0))*(1+(mod.dmg??0)));
+  const enemies=weapon.id==="tornado_kick"?game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*80).filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=80&&Math.abs(e.y-game.player.y)<=80):[target];
+  for(const enemy of enemies){const flags=weapon.id==="heel_drop"&&ordinary(enemy)?{stun:3,stunChance:1/3}:{};survivorDisplaySplitHit(game,3,()=>game.damageEnemy(enemy,damage,{...hit,...flags}));coffeePlayImpact(game,enemy,"str_dkhit");}
+  if(weapon.id==="roundhouse")for(const enemy of game.enemiesInRadius(target.x,target.y,Math.SQRT2*48))if(enemy!==target&&!enemy.dead&&!enemy.removed&&ordinary(enemy)&&Math.abs(enemy.x-target.x)<=48&&Math.abs(enemy.y-target.y)<=48){game.applyStatus?.(enemy,{src:weapon.id,knock:64,fromX:game.player.x,fromY:game.player.y,stun:2,stunChance:1});}
+  return true;
+}
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -2675,6 +2709,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   if (weapon.id === "blitz_beat") return survivorBlitzBeat(game, weapon, skill, target, rank);
   if (weapon.id === "beast_strafing") return survivorBeastStrafing(game,weapon,target);
   if (["estin","estun","esma"].includes(weapon.id)) return survivorEsAttack(game,weapon,skill,target,rank);
+  if(Object.hasOwn(survivorKickStances,weapon.id))return survivorKickAttack(game,weapon,skill,target,rank);
   const centered = skill.target === "Self";
   if (!target && !centered) return false;
   if (["ninjaIceMeteor", "ninjaLightning", "ninjaWindLine"].includes(skill.behavior)) {
@@ -2945,7 +2980,7 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
-    if (["trapRemove","classSpirit","mildWind"].includes(skill.kind)) return null;
+    if (["trapRemove","classSpirit","mildWind","kickStance"].includes(skill.kind)) return null;
     if (skill.kind === "falconDetect") { const point = survivorFalconDetectTarget(game, weapon, skill); return point ? {kind:"ground", e:point} : null; }
     if (id === "esma" && !survivorEsmaReady(game)) return null;
     if (id === "blitz_beat" && !survivorFalconAvailable(game)) return null;
@@ -3140,7 +3175,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
@@ -3171,6 +3206,9 @@ function survivorEquipLoadoutSupports(game){
   if(!game.loadout.survivorSupportRanks)for(const row of game.loadout.starts??[]){
     if(survivorAutomaticSupport(row.skill))ranks[row.skill]=Math.max(ranks[row.skill]??0,row.level??1);
   }
+  game.survivorKickStances=Object.values(survivorKickStances).map(row=>row[0]).filter(id=>Number(ranks[id])>0);
+  game.survivorKickCombo=null;
+  for(const [id] of Object.values(survivorKickStances)){if(game.survivorKickStances.includes(id))game.addBuff?.("ro_"+id,1,Infinity,id);else game.buffs?.delete("ro_"+id);}
   game.survivorMildWindRank=Math.max(0,Math.min(7,Math.floor(Number(ranks.mild_wind)||0)));
   game.survivorMildWind=game.survivorMildWindRank?survivorMildWindElement(game.survivorMildWindRank):null;
   if(game.survivorMildWind)game.addBuff?.("ro_mild_wind",1,Infinity,"mild_wind");
