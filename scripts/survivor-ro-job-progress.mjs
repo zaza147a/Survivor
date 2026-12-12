@@ -27,3 +27,22 @@ export function inheritedSkills(character) {
   const parent=secondParents[character.job];
   return {...(parent?progress[parent]?.skills:{}),...progress[character.job]?.skills};
 }
+
+// Learned merchant trade skills are character-wide, not equipped combat skills.
+// Read the saved merchant job (including unsaved current-job edits).
+export function commonTradeSkills(character) {
+  const merchant=saveCurrentJob(character).merchant?.skills??{};
+  const rank=id=>Math.max(0,Math.min(10,Math.trunc(Number(merchant[id])||0)));
+  return {discount:rank("discount"),overcharge:rank("overcharge")};
+}
+export function merchantTradePercent(rank) {
+  const level=Math.max(0,Math.min(10,Math.trunc(Number(rank)||0)));
+  return level===0?0:level===10?24:5+2*level;
+}
+export function merchantNpcPrice(character,price,direction) {
+  if(!Number.isSafeInteger(price)||price<0)throw new RangeError("Invalid NPC price");
+  const skills=commonTradeSkills(character);
+  if(direction!=="buy"&&direction!=="sell")throw new Error("Invalid trade direction");
+  const percent=merchantTradePercent(direction==="buy"?skills.discount:skills.overcharge);
+  return Math.floor(price*(100+(direction==="buy"?-percent:percent))/100);
+}
