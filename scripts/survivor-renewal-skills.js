@@ -135,6 +135,7 @@ function survivorCastMovementMultiplier(game) {
 function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
+  if (id === "energy_coat") return "固定詠唱5秒，10秒內減少已分類的武器普攻與單體魔法傷害18％。";
   if (id === "stone_curse") return "對兩格內的一般怪物施放，石化機率 " + (20 + 4 * rank) + "％。5秒後石化，受擊解除。";
   if (id === "endure") return "提高硬魔防 " + rank + " 點。持續 " + (5 + .5 * rank) + " 秒，承受7次怪物傷害後結束。";
   if (id === "ro_sa_magicrod") return "在單體魔法即將命中時自動展開吸收，持續 " + survivorRenewalValue(skill.duration, rank) / 1000 + " 秒。";
@@ -492,6 +493,11 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       return true;
     case "elementField": return survivorApplyField(game, weapon, rank);
     case "stoneCurse": return survivorStoneCurse(game, target, skill, rank, ge);
+    case "energyCoat":
+      if (game.survivorEnergyCoatUntil > game.time) return false;
+      game.survivorEnergyCoatUntil = game.time + seconds;
+      game.addBuff("ro_energycoat", 1, seconds, weapon.id);
+      return true;
     case "endure": {
       if (game.survivorEndure?.until > game.time) return false;
       const duration = 5 + .5 * rank;
@@ -1209,6 +1215,11 @@ function survivorStoneCurse(game, enemy, skill, rank, random) {
     });
   });
   return true;
+}
+
+function survivorEnergyCoatMultiplier(game, fixed, weaponAttack, attackKind) {
+  return !fixed && game.survivorEnergyCoatUntil > game.time &&
+    (weaponAttack || attackKind === "singleMagic") ? .82 : 1;
 }
 
 function survivorEndureHit(game, source) {
@@ -2587,6 +2598,8 @@ function survivorRenewalWeapon(id, skill, create) {
       if (!game.loadout?.weapon || Object.keys(survivorWeaponEndowElements).some(key => survivorEndowActive(game, key))) return null;
       return {kind: "self", e: game.player};
     }
+    if (skill.kind === "energyCoat") return game.survivorEnergyCoatUntil > game.time
+      ? null : {kind: "self", e: game.player};
     if (skill.kind === "endure") return game.survivorEndure?.until > game.time ? null : {kind: "self", e: game.player};
     if (skill.kind === "magicRod") {
       const seconds = survivorRenewalValue(skill.duration, survivorBaseSkillRank(game, weapon)) / 1000;
@@ -2764,7 +2777,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

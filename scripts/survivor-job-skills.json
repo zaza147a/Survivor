@@ -3281,7 +3281,9 @@
       "key": "MG_ENERGYCOAT",
       "name": "能量外套",
       "rank": 1,
-      "kind": "review",
+      "kind": "energyCoat",
+      "fixed": 5000,
+      "duration": 10000,
       "magic": true,
       "target": "Self"
     },
