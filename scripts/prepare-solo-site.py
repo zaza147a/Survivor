@@ -262,6 +262,10 @@ function survivorEquipmentAutocast(game,enemy,hit,damage){
   }
 }
 function survivorOriginalHitElement(game,enemy,hit){
+  if(hit.survivorTrapElement){
+    const target=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
+    return target?renewalAttributeRate(survivorAttributeTable,renewalCanonicalElement(hit.element),target.Element,target.ElementLevel):null;
+  }
   if((hit.survivorCritical===undefined&&!hit.survivorEquipmentProc)||hit.final||hit.survivorFireExtra)return null;
   const ctx=game.stats.ext?.renewalLoadout;
   if(!ctx?.complete||ctx.dualWield||!ctx.attackElement)return null;
@@ -353,6 +357,9 @@ function survivorRefreshRenewalStats(stats){
                           'Math.min(e.slowUntil>this.time?.5:1,survivorSuitonAt(this,e)?2/3:1)')
     source = replace_once(source, 'const g=this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))',
                           'const g=(renewalPlayerStatusBlocks(this,"move")||this.stats.ext?.survivorMadnessCancel||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))')
+    source = replace_once(source, "let q=C?0:p.def.speed", "let q=C||p.survivorAnkleUntil>this.time?0:p.def.speed")
+    source = replace_once(source, "n=e.stopped(this.time)?0:e.def.speed", "n=e.stopped(this.time)||e.survivorAnkleUntil>this.time?0:e.def.speed")
+    source = replace_once(source, "e.hp-=y;const p=s.combo", "e.hp-=y;if(y>0)e.survivorSleepUntil=0;const p=s.combo")
     # Separate equipment status rolls from the native skill status rolls.
     source = replace_once(source, 'if(this.applyStatus(e,s),n.stunChance',
                           'if(this.applyStatus(e,s),y>0&&e.hp>0&&!e.def.boss&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(n.ext?.renewalLoadout?.statusRates?.attack,ge)),(y>0&&e.hp>0&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorEquipmentAutocast(this,e,s,y),n.stunChance')
@@ -544,6 +551,8 @@ function survivorRefreshRenewalStats(stats){
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
+    source = replace_once(source, "stopped(e){return this.freezeUntil>e||this.stunUntil>e}",
+                          "stopped(e){return this.freezeUntil>e||this.stunUntil>e||this.survivorSleepUntil>e}")
     # Gate actual release, including completed casts; echoes remain independent damage events.
     source = replace_once(source, 'release(e,a){if(this.shot=a,!this.fire(e,a))return!1;', 'release(e,a){if(e.survivorCanAttack&&!e.survivorCanAttack(this))return!1;if(this.shot=a,!this.fire(e,a))return!1;e.survivorCommitAttack?.(this);')
     source = replace_once(source, 'if(this.casting)return this.tickCast(e,a);if(this.finalCastTime(a)>0)', 'if(this.casting)return this.tickCast(e,a);if(a.survivorCanAttack&&!a.survivorCanAttack(this)){this.timer=0;return;}if(this.finalCastTime(a)>0)')

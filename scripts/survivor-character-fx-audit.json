@@ -1153,9 +1153,9 @@
     "ro_ht_anklesnare": {
       "key": "HT_ANKLESNARE",
       "name": "定位陷阱",
-      "kind": "review",
+      "kind": "hunterTrap",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_ht_beastbane": {
@@ -1169,9 +1169,11 @@
     "ro_ht_blastmine": {
       "key": "HT_BLASTMINE",
       "name": "定時爆炸陷阱",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "attack",
+      "assets": {
+        "impact": "fx_blast"
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "blitz_beat": {
@@ -1209,25 +1211,31 @@
     "ro_ht_flasher": {
       "key": "HT_FLASHER",
       "name": "強光陷阱",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "hunterTrap",
+      "assets": {
+        "impact": "str_holyhit"
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_ht_freezingtrap": {
       "key": "HT_FREEZINGTRAP",
       "name": "霜凍陷阱",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "attack",
+      "assets": {
+        "impact": "str_freeze"
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_ht_landmine": {
       "key": "HT_LANDMINE",
       "name": "地雷陷阱",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "attack",
+      "assets": {
+        "impact": "fx_blast"
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "phantasmic_arrow": {
@@ -1259,9 +1267,11 @@
     "sandman": {
       "key": "HT_SANDMAN",
       "name": "睡魔陷阱",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "hunterTrap",
+      "assets": {
+        "impact": "str_stonecurse"
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_ht_shockwave": {

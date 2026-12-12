@@ -2921,8 +2921,25 @@
       "key": "HT_ANKLESNARE",
       "name": "定位陷阱",
       "rank": 5,
-      "kind": "review",
-      "target": "Ground"
+      "kind": "hunterTrap",
+      "target": "Ground",
+      "trap": "ankle",
+      "range": 3,
+      "interval": 1000,
+      "duration": [
+        250000,
+        200000,
+        150000,
+        100000,
+        50000
+      ],
+      "duration2": [
+        4000,
+        8000,
+        12000,
+        16000,
+        20000
+      ]
     },
     "ro_ht_beastbane": {
       "key": "HT_BEASTBANE",
@@ -2934,8 +2951,23 @@
       "key": "HT_BLASTMINE",
       "name": "定時爆炸陷阱",
       "rank": 5,
-      "kind": "review",
-      "target": "Ground"
+      "kind": "attack",
+      "target": "Ground",
+      "trap": "blastmine",
+      "range": 3,
+      "interval": 1000,
+      "duration": [
+        25000,
+        20000,
+        15000,
+        10000,
+        5000
+      ],
+      "cast": 500,
+      "fixed": 300,
+      "delay": 1000,
+      "area": 1,
+      "element": "Wind"
     },
     "blitz_beat": {
       "key": "HT_BLITZBEAT",
@@ -2993,22 +3025,68 @@
       "key": "HT_FLASHER",
       "name": "強光陷阱",
       "rank": 5,
-      "kind": "review",
-      "target": "Ground"
+      "kind": "hunterTrap",
+      "target": "Ground",
+      "trap": "flasher",
+      "range": 3,
+      "interval": 1000,
+      "duration": [
+        150000,
+        120000,
+        90000,
+        60000,
+        30000
+      ],
+      "duration2": 18000
     },
     "ro_ht_freezingtrap": {
       "key": "HT_FREEZINGTRAP",
       "name": "霜凍陷阱",
       "rank": 5,
-      "kind": "review",
-      "target": "Ground"
+      "kind": "attack",
+      "target": "Ground",
+      "trap": "freezing",
+      "range": 3,
+      "interval": 1000,
+      "duration": [
+        150000,
+        120000,
+        90000,
+        60000,
+        30000
+      ],
+      "duration2": [
+        3000,
+        6000,
+        9000,
+        12000,
+        15000
+      ],
+      "area": 1,
+      "element": "Water",
+      "ratio": 100
     },
     "ro_ht_landmine": {
       "key": "HT_LANDMINE",
       "name": "地雷陷阱",
       "rank": 5,
-      "kind": "review",
-      "target": "Ground"
+      "kind": "attack",
+      "target": "Ground",
+      "trap": "landmine",
+      "range": 3,
+      "interval": 1000,
+      "duration": [
+        200000,
+        160000,
+        120000,
+        80000,
+        40000
+      ],
+      "duration2": 4500,
+      "cast": 500,
+      "fixed": 300,
+      "delay": 1000,
+      "element": "Earth"
     },
     "phantasmic_arrow": {
       "key": "HT_PHANTASMIC",
@@ -3039,8 +3117,20 @@
       "key": "HT_SANDMAN",
       "name": "睡魔陷阱",
       "rank": 5,
-      "kind": "review",
-      "target": "Ground"
+      "kind": "hunterTrap",
+      "target": "Ground",
+      "trap": "sandman",
+      "range": 3,
+      "interval": 1000,
+      "duration": [
+        150000,
+        120000,
+        90000,
+        60000,
+        30000
+      ],
+      "duration2": 18000,
+      "area": 2
     },
     "ro_ht_shockwave": {
       "key": "HT_SHOCKWAVE",

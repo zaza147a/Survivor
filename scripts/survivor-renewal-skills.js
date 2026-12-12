@@ -178,6 +178,12 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_cr_trust") return "最大HP增加 " + 200 * rank + "，聖屬性抗性增加 " + 5 * rank + "％。";
   if (id === "ruwach") return "10秒內揭露周圍5×5格內的隱匿敵人，揭露時造成145％聖屬性魔法傷害。";
   if (id === "ro_al_pneuma") return "在自身腳下形成3×3格光之障壁，持續10秒。站在區域內可格擋普通遠距物理箭矢。";
+  if (id === "ro_ht_landmine") return "地雷被踩中時，以DEX、INT、Base和技能等級計算單體地屬性傷害，並以10％基礎機率暈眩。";
+  if (id === "ro_ht_blastmine") return "爆散陷阱被踩中時，將風屬性傷害分攤給周圍3×3格內的敵人。";
+  if (id === "ro_ht_freezingtrap") return "霜凍陷阱以觸發敵人為中心，對3×3格內敵人造成水屬性傷害和冰凍。";
+  if (id === "ro_ht_anklesnare") return "單體定身陷阱，持續時間受敵人AGI影響。";
+  if (id === "ro_ht_flasher") return "讓踩中陷阱的敵人陷入黑暗18秒。";
+  if (id === "sandman") return "以踩中陷阱的敵人為中心，對5×5格敵人擲睡眠，受傷時解除。";
   if (id === "ro_gs_fling") return "消耗最多5枚硬幣，造成等同 Job 等級的傷害。每枚讓目標的軟硬防禦降低5％，持續30秒。";
   if (id === "dagger_throwing") return "被動增加投擲飛鏢傷害 " + 3 * rank + " 點。";
   if (id === "ninja_soul") return "消耗5％最大HP，短時間增加 " + rank + " 點STR與INT。";
@@ -287,6 +293,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
   const target = aim?.e;
   const buff = apply => survivorSetRenewalBuff(game, weapon.id, seconds, apply);
   switch (mode) {
+    case "hunterTrap": return survivorPlaceHunterTrap(game, weapon, skill, target, rank);
     case "autoGuard":
     case "shrink": {
       if (!game.loadout?.shield) return false;
@@ -483,6 +490,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
 function survivorRenewalTargets(game, weapon, skill) {
   const mode = skill.kind;
   const reach = weapon.reach(game);
+  if (skill.trap) return survivorHunterTrapAim(game, weapon, skill);
   if (mode === "cracker") {
     return game.priorityEnemies(10, reach).find(enemy => !enemy.def?.boss && !enemy.dead && !enemy.removed &&
       !(enemy.stunUntil > game.time) && !(enemy.hiddenUntil > game.time) && survivorGunTargetDistance(game, enemy) <= skill.range);
@@ -676,7 +684,8 @@ function survivorSpearTargets(game, target) {
 // Candidate skill-specific STR assets already present in the Survivor manifest.
 // Generic element impacts remain only as fallback for unmapped attacks.
 const survivorRenewalImpactFx = Object.freeze({
-  auto_guard: "str_guardstance", ruwach: "fx_sight", desperado: "fx_desperado", ground_drift: "fx_grounddrift",
+  ro_ht_landmine: "fx_blast", ro_ht_blastmine: "fx_blast", ro_ht_freezingtrap: "str_freeze",
+  ro_ht_flasher: "str_holyhit", sandman: "str_stonecurse", auto_guard: "str_guardstance", ruwach: "fx_sight", desperado: "fx_desperado", ground_drift: "fx_grounddrift",
   holy_cross: "str_cross", grand_cross: "str_cross", crazy_uproar: "str_loud", ro_nj_zenynage: "str_maemor",
   flaming_petals: "str_firehit1", ro_nj_hyousensou: "str_waterhit", lightning_strike: "str_windhit1",
   ro_nj_hyousyouraku: "str_waterhit", ro_nj_raigekisai: "str_thunderstorm", ro_nj_kamaitachi: "str_windhit3",
@@ -1784,6 +1793,98 @@ function survivorBrandishAttack(game, weapon, skill, target, rank) {
   return true;
 }
 
+function survivorHunterTrapTargets(game,x,y,area) {
+  const half = (area + .5) * 32;
+  return [...new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))].filter(enemy =>
+    !enemy.dead && !enemy.removed && !(enemy.hiddenUntil > game.time) &&
+    Math.abs(enemy.x-x) < half && Math.abs(enemy.y-y) < half);
+}
+
+function survivorHunterTrapCanPlace(game, point, range) {
+  if (!point) return false;
+  const {x,y} = point, player = game.player, bounds = game.bounds;
+  if (!Number.isFinite(x) || !Number.isFinite(y) || Math.hypot(x-player.x,y-player.y) > range ||
+      Math.max(Math.abs(x-player.x),Math.abs(y-player.y)) < 16) return false;
+  if (bounds && (x < bounds.x0 || x > bounds.x1 || y < bounds.y0 || y > bounds.y1)) return false;
+  if (game.walk && (!game.walk.walkable(x,y) || !game.walk.lineClear(player.x,player.y,x,y))) return false;
+  if (game.survivorHunterTraps?.some(trap => trap.end > game.time &&
+      Math.abs(trap.x-x) < 16 && Math.abs(trap.y-y) < 16)) return false;
+  return !survivorHunterTrapTargets(game,x,y,0).length;
+}
+
+function survivorHunterTrapAim(game, weapon, skill) {
+  const {x,y} = game.player;
+  for (const enemy of game.priorityEnemies(10, weapon.reach(game) + 32)) {
+    if (enemy.dead || enemy.removed || enemy.hiddenUntil > game.time || (skill.trap === "ankle" && enemy.def?.boss)) continue;
+    const dx = enemy.x-x, dy = enemy.y-y, distance = Math.hypot(dx,dy);
+    if (distance < 48) continue;
+    const reach = Math.min(distance-32, skill.range*32);
+    const point = {x: x+dx/distance*reach, y: y+dy/distance*reach};
+    if (survivorHunterTrapCanPlace(game,point,skill.range*32)) return point;
+  }
+  return null;
+}
+
+function survivorHunterMineDamage(stats, level, rank, roll) {
+  const base = Math.trunc(rank*stats.dex*(3+level/100)*(1+stats.int/35));
+  return base + Math.trunc(base*(Math.floor(roll*20)-10)/100);
+}
+
+function survivorHunterTrapImpact(game, weapon, skill, trap, trigger, rank) {
+  const id = weapon.id, mode = skill.trap;
+  const center = mode === "sandman" || mode === "freezing" ? trigger : trap;
+  const targets = skill.area ? survivorHunterTrapTargets(game,center.x,center.y,skill.area) : [trigger];
+  const seconds = survivorRenewalValue(skill.duration2,rank)/1000;
+  const level = game.charExp?.level ?? game.stats.ext?.renewalLoadout?.level ?? 1;
+  for (const enemy of targets) {
+    if (mode === "sandman") {
+      if (!enemy.def?.boss && Math.random() < (10*rank+40)/100) enemy.survivorSleepUntil = game.time+seconds;
+      continue;
+    }
+    if (mode === "ankle") {
+      const agi = survivorEffectiveMonster(game,enemy)?.agi ?? 0;
+      enemy.survivorAnkleUntil = game.time + Math.max(seconds*(1-agi/200),.03*(level+100));
+      continue;
+    }
+    if (mode === "flasher") {
+      game.applyStatus(enemy,{src:id,blind:seconds,blindChance:1});
+      continue;
+    }
+    const mod = weapon.mod(game);
+    const hit = {...mod.hit, src:id, part:"技能",element:skill.element.toLowerCase(),
+      fromX:trap.x,fromY:trap.y,survivorTrapElement:true};
+    const freezing = mode === "freezing";
+    const amount = freezing ? (game.stats.atkRanged ?? game.stats.atk)
+      : survivorHunterMineDamage(game.stats,level,rank,Math.random()) / (mode === "blastmine" ? targets.length : 1);
+    if (freezing) Object.assign(hit,{survivorAttackKind:"weapon",freezeChance:1,freeze:seconds});
+    if (mode === "landmine") Object.assign(hit,{stunChance:.1,stun:seconds});
+    game.damageEnemy(enemy,Math.max(1,Math.round(amount*(1+mod.dmg))),hit);
+  }
+  coffeePlayImpact(game,center,survivorRenewalImpactFx[id]);
+}
+
+function survivorPlaceHunterTrap(game, weapon, skill, point, rank) {
+  if (!survivorHunterTrapCanPlace(game,point,skill.range*32)) return false;
+  const trap = {x:point.x,y:point.y,end:game.time+survivorRenewalValue(skill.duration,rank)/1000};
+  game.survivorHunterTraps = (game.survivorHunterTraps ?? []).filter(entry => entry.end > game.time);
+  game.survivorHunterTraps.push(trap);
+  const interval = skill.interval/1000;
+  const pulse = () => {
+    const trigger = game.time < trap.end && !game.player.dead &&
+      survivorHunterTrapTargets(game,trap.x,trap.y,1).find(enemy =>
+        (skill.trap !== "ankle" || !enemy.def?.boss) &&
+        (skill.trap !== "flasher" || !enemy.def?.boss || survivorOriginalMonster(enemy)?.Race !== "Plant"));
+    if (!trigger && game.time < trap.end && !game.player.dead) {
+      game.schedule(Math.min(interval,trap.end-game.time),pulse);
+      return;
+    }
+    game.survivorHunterTraps = game.survivorHunterTraps.filter(entry => entry !== trap);
+    if (trigger) survivorHunterTrapImpact(game,weapon,skill,trap,trigger,rank);
+  };
+  game.schedule(interval,pulse);
+  return true;
+}
+
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -1795,6 +1896,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   if (weapon.id === "ro_nj_tatamigaeshi") return survivorTatamiAttack(game, weapon, skill, rank);
   if (weapon.id === "ro_nj_zenynage") return survivorThrowZeny(game, weapon, skill, target, rank);
   if (weapon.id === "ro_nj_kasumikiri") return survivorVanishingSlash(game, weapon, skill, target, rank);
+  if (skill.trap) return survivorPlaceHunterTrap(game, weapon, skill, target, rank);
   if (weapon.id === "brandish_spear") return survivorBrandishAttack(game, weapon, skill, target, rank);
   if (weapon.id === "grand_cross") return survivorGrandCross(game, weapon, skill, rank);
   if (weapon.id === "shield_charge" && (!game.loadout?.shield ||
@@ -2098,7 +2200,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
     const target = survivorRenewalTargets(game, weapon, skill);
     if (target) return {kind: "enemy", e: target, all: [target]};
-    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton", "shadowLeap", "cracker"].includes(skill.kind)) return null;
+    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton", "shadowLeap", "cracker", "hunterTrap"].includes(skill.kind)) return null;
     if (skill.kind === "heal" && game.hp >= game.stats.maxHp) return null;
     if (game.survivorRenewalBuffs?.get(id)?.until > game.time) return null;
     if (skill.kind === "hide" && game.hiddenUntil > game.time) return null;
@@ -2208,7 +2310,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -2153,4 +2153,43 @@ test("Auto Guard and Shrink require a shield and only a successful block can stu
   assert.equal(events[0].hit.stun, 5);
   game.time = 10;
   assert.equal(abilities.survivorAutoGuardBlock(game, target, true, () => 0), false);
+});
+
+test("Hunter mines arm on empty ground, trigger once and split blast damage", () => {
+  const id = "ro_ht_blastmine", point = {x: 64,y: 0}, queue = [], hits = [], monsters = [];
+  const game = {time: 0, player: {x: 0,y: 0}, stats: {dex: 100,int: 35}, charExp: {level: 100},
+    enemiesInRadius: () => monsters, schedule: (delay, run) => queue.push({delay,run}),
+    damageEnemy: (enemy, damage, hit) => hits.push({enemy,damage,hit})};
+  const weapon = {id,rank: 5,mod: () => ({dmg: 0})};
+  assert.equal(abilities.survivorHunterMineDamage(game.stats,100,5,0), 3600);
+  assert.equal(abilities.survivorHunterMineDamage(game.stats,100,5,.5), 4000);
+  assert.equal(abilities.survivorHunterMineDamage(game.stats,100,5,.999), 4360);
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: game.player}), false);
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: point}), true);
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: point}), false);
+  assert.equal(queue[0].delay, 1);
+  game.time = 1;
+  monsters.push({x: 64,y: 0,def: {}}, {x: 96,y: 0,def: {}}, {x: 116,y: 0,def: {}});
+  queue.shift().run();
+  assert.equal(hits.length, 2);
+  assert.ok(hits.every(hit => hit.damage >= 1800 && hit.damage <= 2180 && hit.hit.element === "wind"));
+  assert.equal(queue.length, 0);
+  assert.equal(game.survivorHunterTraps.length, 0);
+});
+
+test("Ankle Snare is support, skips bosses, and roots its first eligible target", () => {
+  const id = "ro_ht_anklesnare", point = {x: 64,y: 0}, queue = [], monsters = [];
+  const game = {time: 0, player: {x: 0,y: 0}, stats: {}, enemiesInRadius: () => monsters,
+    schedule: (delay, run) => queue.push({delay,run})};
+  const weapon = {id,rank: 5};
+  assert.equal(abilities.survivorAttackCard(id), false);
+  assert.equal(abilities.survivorAutomaticSupport(id), true);
+  assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id], {e: point}), true);
+  const boss = {x: 64,y: 0,def: {boss:true}}, regular = {x: 64,y: 0,def: {}};
+  monsters.push(boss, regular);
+  game.time = 1;
+  queue.shift().run();
+  assert.equal(boss.survivorAnkleUntil, undefined);
+  assert.equal(regular.survivorAnkleUntil, 21);
+  assert.equal(queue.length, 0);
 });
