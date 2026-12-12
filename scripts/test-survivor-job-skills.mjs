@@ -38,7 +38,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 351);
+  assert.equal(Object.keys(renewal).length, 349);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -3044,4 +3044,15 @@ test("Beast Strafing requires explicit Hunter Spirit and consumes Double Strafe 
  assert.equal(hits[0].damage,210);
  assert.equal(abilities.survivorBeastStrafing(game,w,target),false);
  game.time=11;assert.equal(abilities.survivorSpiritActive(game,"ro_sl_hunter"),false);
+});
+
+
+test("Hunter Spirit is carried for the entire run and Beast Strafing is a gated attack",()=>{
+ const game={time:0,loadout:{survivorSupportRanks:{ro_sl_hunter:1},weapon:{wtype:"활"}},weapons:[],slots:[],addWeapon(id){this.weapons.push(registry[id].create());}};
+ abilities.survivorEquipLoadoutSupports(game);
+ game.time=601;assert.equal(abilities.survivorSpiritActive(game,"ro_sl_hunter"),true);
+ assert.equal(abilities.survivorAttackCard("beast_strafing"),true);
+ assert.equal(abilities.survivorAutomaticSupport("ro_sl_hunter"),true);
+ game.loadout.survivorSupportRanks={};abilities.survivorEquipLoadoutSupports(game);
+ assert.equal(abilities.survivorSpiritActive(game,"ro_sl_hunter"),false);
 });

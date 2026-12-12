@@ -1013,6 +1013,12 @@
             "KN_TWOHANDQUICKEN": 10
           },
           "id": "ro_kn_onehand"
+        },
+        {
+          "key": "SL_KNIGHT",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_knight"
         }
       ]
     },
@@ -1160,6 +1166,12 @@
           "max": 1,
           "requires": {},
           "id": "ro_cr_shrink"
+        },
+        {
+          "key": "SL_CRUSADER",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_crusader"
         }
       ]
     },
@@ -1282,6 +1294,12 @@
           "max": 1,
           "requires": {},
           "id": "ro_wz_sightblaster"
+        },
+        {
+          "key": "SL_WIZARD",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_wizard"
         }
       ]
     },
@@ -1469,6 +1487,12 @@
           "max": 1,
           "requires": {},
           "id": "ro_sa_elementwind"
+        },
+        {
+          "key": "SL_SAGE",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_sage"
         }
       ]
     },
@@ -1606,9 +1630,16 @@
           "key": "HT_POWER",
           "max": 1,
           "requires": {
-            "AC_DOUBLE": 10
+            "AC_DOUBLE": 10,
+            "SL_HUNTER": 1
           },
           "id": "beast_strafing"
+        },
+        {
+          "key": "SL_HUNTER",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_hunter"
         }
       ]
     },
@@ -1763,6 +1794,12 @@
           "max": 1,
           "requires": {},
           "id": "ro_ba_pangvoice"
+        },
+        {
+          "key": "SL_BARDDANCER",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_barddancer"
         }
       ]
     },
@@ -1917,6 +1954,12 @@
           "max": 1,
           "requires": {},
           "id": "ro_dc_winkcharm"
+        },
+        {
+          "key": "SL_BARDDANCER",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_barddancer"
         }
       ]
     },
@@ -2055,6 +2098,12 @@
           "max": 1,
           "requires": {},
           "id": "ro_pr_redemptio"
+        },
+        {
+          "key": "SL_PRIEST",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_priest"
         }
       ]
     },
@@ -2199,6 +2248,12 @@
           "max": 1,
           "requires": {},
           "id": "ro_mo_balkyoung"
+        },
+        {
+          "key": "SL_MONK",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_monk"
         }
       ]
     },
@@ -2296,6 +2351,12 @@
           "max": 1,
           "requires": {},
           "id": "venom_knife"
+        },
+        {
+          "key": "SL_ASSASIN",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_assasin"
         }
       ]
     },
@@ -2411,6 +2472,12 @@
           "max": 1,
           "requires": {},
           "id": "ro_rg_closeconfine"
+        },
+        {
+          "key": "SL_ROGUE",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_rogue"
         }
       ]
     },
@@ -2514,6 +2581,12 @@
             "BS_ADRENALINE": 5
           },
           "id": "ro_bs_adrenaline2"
+        },
+        {
+          "key": "SL_BLACKSMITH",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_blacksmith"
         }
       ]
     },
@@ -2641,6 +2714,12 @@
           "max": 1,
           "requires": {},
           "id": "ro_am_berserkpitcher"
+        },
+        {
+          "key": "SL_ALCHEMIST",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_alchemist"
         }
       ]
     },
@@ -2785,6 +2864,12 @@
             "SG_KNOWLEDGE": 9
           },
           "id": "union"
+        },
+        {
+          "key": "SL_STAR",
+          "max": 5,
+          "requires": {},
+          "id": "ro_sl_star"
         }
       ]
     },
@@ -2794,145 +2879,27 @@
       ],
       "skills": [
         {
-          "key": "SL_ALCHEMIST",
-          "max": 5,
-          "requires": {},
-          "id": "ro_sl_alchemist"
-        },
-        {
-          "key": "SL_MONK",
-          "max": 5,
-          "requires": {},
-          "id": "ro_sl_monk"
-        },
-        {
-          "key": "SL_STAR",
-          "max": 5,
-          "requires": {},
-          "id": "ro_sl_star"
-        },
-        {
-          "key": "SL_SAGE",
-          "max": 5,
-          "requires": {},
-          "id": "ro_sl_sage"
-        },
-        {
-          "key": "SL_CRUSADER",
-          "max": 5,
-          "requires": {},
-          "id": "ro_sl_crusader"
-        },
-        {
-          "key": "SL_SUPERNOVICE",
-          "max": 5,
-          "requires": {
-            "SL_STAR": 1
-          },
-          "id": "ro_sl_supernovice"
-        },
-        {
-          "key": "SL_KNIGHT",
-          "max": 5,
-          "requires": {
-            "SL_CRUSADER": 1
-          },
-          "id": "ro_sl_knight"
-        },
-        {
-          "key": "SL_WIZARD",
-          "max": 5,
-          "requires": {
-            "SL_SAGE": 1
-          },
-          "id": "ro_sl_wizard"
-        },
-        {
-          "key": "SL_PRIEST",
-          "max": 5,
-          "requires": {
-            "SL_MONK": 1
-          },
-          "id": "ro_sl_priest"
-        },
-        {
-          "key": "SL_BARDDANCER",
-          "max": 5,
-          "requires": {},
-          "id": "ro_sl_barddancer"
-        },
-        {
-          "key": "SL_ROGUE",
-          "max": 5,
-          "requires": {
-            "SL_ASSASIN": 1
-          },
-          "id": "ro_sl_rogue"
-        },
-        {
-          "key": "SL_ASSASIN",
-          "max": 5,
-          "requires": {},
-          "id": "ro_sl_assasin"
-        },
-        {
-          "key": "SL_BLACKSMITH",
-          "max": 5,
-          "requires": {
-            "SL_ALCHEMIST": 1
-          },
-          "id": "ro_sl_blacksmith"
-        },
-        {
-          "key": "SL_HUNTER",
-          "max": 5,
-          "requires": {
-            "SL_BARDDANCER": 1
-          },
-          "id": "ro_sl_hunter"
-        },
-        {
-          "key": "SL_SOULLINKER",
-          "max": 5,
-          "requires": {
-            "SL_STAR": 1
-          },
-          "id": "ro_sl_soullinker"
-        },
-        {
           "key": "SL_KAIZEL",
           "max": 7,
-          "requires": {
-            "SL_PRIEST": 1
-          },
+          "requires": {},
           "id": "kaizel"
         },
         {
           "key": "SL_KAAHI",
           "max": 7,
-          "requires": {
-            "SL_PRIEST": 1,
-            "SL_CRUSADER": 1,
-            "SL_MONK": 1
-          },
+          "requires": {},
           "id": "kaahi"
         },
         {
           "key": "SL_KAUPE",
           "max": 3,
-          "requires": {
-            "SL_ROGUE": 1,
-            "SL_ASSASIN": 1
-          },
+          "requires": {},
           "id": "kaupe"
         },
         {
           "key": "SL_KAITE",
           "max": 7,
-          "requires": {
-            "SL_WIZARD": 1,
-            "SL_SAGE": 1
-          },
+          "requires": {},
           "id": "ro_sl_kaite"
         },
         {
@@ -2944,17 +2911,13 @@
         {
           "key": "SL_STIN",
           "max": 7,
-          "requires": {
-            "SL_WIZARD": 1
-          },
+          "requires": {},
           "id": "estin"
         },
         {
           "key": "SL_STUN",
           "max": 7,
-          "requires": {
-            "SL_WIZARD": 1
-          },
+          "requires": {},
           "id": "estun"
         },
         {
@@ -2969,34 +2932,26 @@
         {
           "key": "SL_SWOO",
           "max": 7,
-          "requires": {
-            "SL_PRIEST": 1
-          },
+          "requires": {},
           "id": "ro_sl_swoo"
         },
         {
           "key": "SL_SKE",
           "max": 3,
-          "requires": {
-            "SL_KNIGHT": 1
-          },
+          "requires": {},
           "id": "ro_sl_ske"
         },
         {
           "key": "SL_SKA",
           "max": 3,
-          "requires": {
-            "SL_MONK": 1
-          },
+          "requires": {},
           "id": "ro_sl_ska"
         },
         {
-          "key": "SL_HIGH",
+          "key": "SL_SOULLINKER",
           "max": 5,
-          "requires": {
-            "SL_SUPERNOVICE": 5
-          },
-          "id": "ro_sl_high"
+          "requires": {},
+          "id": "ro_sl_soullinker"
         }
       ]
     }

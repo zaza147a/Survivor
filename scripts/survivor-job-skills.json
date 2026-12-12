@@ -151,7 +151,8 @@
       "peco",
       "ro_kn_cavaliermastery",
       "charge_attack",
-      "ro_kn_onehand"
+      "ro_kn_onehand",
+      "ro_sl_knight"
     ],
     "crusader": [
       "peco",
@@ -171,7 +172,8 @@
       "ro_cr_providence",
       "ro_cr_defender",
       "spear_quicken",
-      "ro_cr_shrink"
+      "ro_cr_shrink",
+      "ro_sl_crusader"
     ],
     "wizard": [
       "fire_pillar",
@@ -187,7 +189,8 @@
       "heavens_drive",
       "ro_wz_quagmire",
       "ro_wz_estimation",
-      "ro_wz_sightblaster"
+      "ro_wz_sightblaster",
+      "ro_sl_wizard"
     ],
     "sage": [
       "ro_wz_estimation",
@@ -212,7 +215,8 @@
       "ro_sa_elementwater",
       "ro_sa_elementground",
       "ro_sa_elementfire",
-      "ro_sa_elementwind"
+      "ro_sa_elementwind",
+      "ro_sl_sage"
     ],
     "hunter": [
       "ro_ht_skidtrap",
@@ -231,7 +235,8 @@
       "detecting",
       "ro_ht_springtrap",
       "phantasmic_arrow",
-      "beast_strafing"
+      "beast_strafing",
+      "ro_sl_hunter"
     ],
     "bard": [
       "ro_ba_musicallesson",
@@ -252,7 +257,8 @@
       "lokis_veil",
       "ro_bd_intoabyss",
       "siegfried",
-      "ro_ba_pangvoice"
+      "ro_ba_pangvoice",
+      "ro_sl_barddancer"
     ],
     "dancer": [
       "ro_dc_dancinglesson",
@@ -273,7 +279,8 @@
       "lokis_veil",
       "ro_bd_intoabyss",
       "siegfried",
-      "ro_dc_winkcharm"
+      "ro_dc_winkcharm",
+      "ro_sl_barddancer"
     ],
     "priest": [
       "safety_wall",
@@ -292,7 +299,8 @@
       "ro_pr_turnundead",
       "ro_pr_lexaeterna",
       "magnus_exorcismus",
-      "ro_pr_redemptio"
+      "ro_pr_redemptio",
+      "ro_sl_priest"
     ],
     "monk": [
       "ro_mo_ironhand",
@@ -311,7 +319,8 @@
       "chain_combo",
       "combo_finish",
       "ro_mo_kitranslation",
-      "ro_mo_balkyoung"
+      "ro_mo_balkyoung",
+      "ro_sl_monk"
     ],
     "assassin": [
       "ro_as_right",
@@ -325,7 +334,8 @@
       "venom_dust",
       "ro_as_splasher",
       "ro_as_sonicaccel",
-      "venom_knife"
+      "venom_knife",
+      "ro_sl_assasin"
     ],
     "rogue": [
       "sword_mastery",
@@ -341,7 +351,8 @@
       "ro_rg_gangster",
       "ro_rg_compulsion",
       "ro_rg_plagiarism",
-      "ro_rg_closeconfine"
+      "ro_rg_closeconfine",
+      "ro_sl_rogue"
     ],
     "blacksmith": [
       "ro_bs_hiltbinding",
@@ -356,7 +367,8 @@
       "ro_bs_maximize",
       "ro_bs_unfairlytrick",
       "greed",
-      "ro_bs_adrenaline2"
+      "ro_bs_adrenaline2",
+      "ro_sl_blacksmith"
     ],
     "alchemist": [
       "ro_am_axemastery",
@@ -374,7 +386,8 @@
       "call_homunculus",
       "ro_am_rest",
       "ro_am_resurrecthomun",
-      "ro_am_berserkpitcher"
+      "ro_am_berserkpitcher",
+      "ro_sl_alchemist"
     ],
     "star_gladiator": [
       "ro_sg_feel",
@@ -394,24 +407,10 @@
       "ro_sg_devil",
       "ro_sg_friend",
       "ro_sg_knowledge",
-      "union"
+      "union",
+      "ro_sl_star"
     ],
     "soul_linker": [
-      "ro_sl_alchemist",
-      "ro_sl_monk",
-      "ro_sl_star",
-      "ro_sl_sage",
-      "ro_sl_crusader",
-      "ro_sl_supernovice",
-      "ro_sl_knight",
-      "ro_sl_wizard",
-      "ro_sl_priest",
-      "ro_sl_barddancer",
-      "ro_sl_rogue",
-      "ro_sl_assasin",
-      "ro_sl_blacksmith",
-      "ro_sl_hunter",
-      "ro_sl_soullinker",
       "kaizel",
       "kaahi",
       "kaupe",
@@ -423,7 +422,7 @@
       "ro_sl_swoo",
       "ro_sl_ske",
       "ro_sl_ska",
-      "ro_sl_high"
+      "ro_sl_soullinker"
     ]
   },
   "ported": {
@@ -1159,10 +1158,6 @@
       "name": "十字軍的靈魂",
       "rank": 5
     },
-    "ro_sl_supernovice": {
-      "name": "超級初學者的靈魂",
-      "rank": 5
-    },
     "ro_sl_knight": {
       "name": "騎士的靈魂",
       "rank": 5
@@ -1218,10 +1213,6 @@
     "ro_sl_ska": {
       "name": "艾斯卡",
       "rank": 3
-    },
-    "ro_sl_high": {
-      "name": "一轉上等職業的靈魂",
-      "rank": 5
     }
   },
   "renewal": {
@@ -2887,8 +2878,13 @@
       "key": "HT_POWER",
       "name": "動物猛擊",
       "rank": 1,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "range": -9,
+      "hits": 2,
+      "delay": 100,
+      "duration": 100,
+      "element": "Weapon"
     },
     "ro_ht_removetrap": {
       "key": "HT_REMOVETRAP",
@@ -5028,56 +5024,54 @@
       "name": "鍊金術師的靈魂",
       "rank": 5,
       "kind": "review",
-      "magic": true,
-      "target": "Support"
+      "target": "Self",
+      "classSpirit": true,
+      "spiritJob": "alchemist"
     },
     "ro_sl_assasin": {
       "key": "SL_ASSASIN",
       "name": "刺客的靈魂",
       "rank": 5,
       "kind": "review",
-      "magic": true,
-      "target": "Support"
+      "target": "Self",
+      "classSpirit": true,
+      "spiritJob": "assassin"
     },
     "ro_sl_barddancer": {
       "key": "SL_BARDDANCER",
       "name": "吟遊詩人和舞孃的靈魂",
       "rank": 5,
       "kind": "review",
-      "magic": true,
-      "target": "Support"
+      "target": "Self",
+      "classSpirit": true,
+      "spiritJob": "bard"
     },
     "ro_sl_blacksmith": {
       "key": "SL_BLACKSMITH",
       "name": "鐵匠的靈魂",
       "rank": 5,
       "kind": "review",
-      "magic": true,
-      "target": "Support"
+      "target": "Self",
+      "classSpirit": true,
+      "spiritJob": "blacksmith"
     },
     "ro_sl_crusader": {
       "key": "SL_CRUSADER",
       "name": "十字軍的靈魂",
       "rank": 5,
       "kind": "review",
-      "magic": true,
-      "target": "Support"
-    },
-    "ro_sl_high": {
-      "key": "SL_HIGH",
-      "name": "一轉上等職業的靈魂",
-      "rank": 5,
-      "kind": "review",
-      "magic": true,
-      "target": "Support"
+      "target": "Self",
+      "classSpirit": true,
+      "spiritJob": "crusader"
     },
     "ro_sl_hunter": {
       "key": "SL_HUNTER",
       "name": "獵人的靈魂",
       "rank": 5,
-      "kind": "review",
-      "magic": true,
-      "target": "Support"
+      "kind": "classSpirit",
+      "target": "Self",
+      "classSpirit": true,
+      "spiritJob": "hunter"
     },
     "kaahi": {
       "key": "SL_KAAHI",
@@ -5150,40 +5144,45 @@
       "name": "騎士的靈魂",
       "rank": 5,
       "kind": "review",
-      "magic": true,
-      "target": "Support"
+      "target": "Self",
+      "classSpirit": true,
+      "spiritJob": "knight"
     },
     "ro_sl_monk": {
       "key": "SL_MONK",
       "name": "武道家的靈魂",
       "rank": 5,
       "kind": "review",
-      "magic": true,
-      "target": "Support"
+      "target": "Self",
+      "classSpirit": true,
+      "spiritJob": "monk"
     },
     "ro_sl_priest": {
       "key": "SL_PRIEST",
       "name": "祭司的靈魂",
       "rank": 5,
       "kind": "review",
-      "magic": true,
-      "target": "Support"
+      "target": "Self",
+      "classSpirit": true,
+      "spiritJob": "priest"
     },
     "ro_sl_rogue": {
       "key": "SL_ROGUE",
       "name": "流氓的靈魂",
       "rank": 5,
       "kind": "review",
-      "magic": true,
-      "target": "Support"
+      "target": "Self",
+      "classSpirit": true,
+      "spiritJob": "rogue"
     },
     "ro_sl_sage": {
       "key": "SL_SAGE",
       "name": "賢者的靈魂",
       "rank": 5,
       "kind": "review",
-      "magic": true,
-      "target": "Support"
+      "target": "Self",
+      "classSpirit": true,
+      "spiritJob": "sage"
     },
     "ro_sl_ska": {
       "key": "SL_SKA",
@@ -5214,16 +5213,18 @@
       "name": "悟靈士的靈魂",
       "rank": 5,
       "kind": "review",
-      "magic": true,
-      "target": "Support"
+      "target": "Self",
+      "classSpirit": true,
+      "spiritJob": "soul_linker"
     },
     "ro_sl_star": {
       "key": "SL_STAR",
       "name": "拳聖的靈魂",
       "rank": 5,
       "kind": "review",
-      "magic": true,
-      "target": "Support"
+      "target": "Self",
+      "classSpirit": true,
+      "spiritJob": "star_gladiator"
     },
     "estin": {
       "key": "SL_STIN",
@@ -5241,14 +5242,6 @@
       "magic": true,
       "target": "Attack"
     },
-    "ro_sl_supernovice": {
-      "key": "SL_SUPERNOVICE",
-      "name": "超級初學者的靈魂",
-      "rank": 5,
-      "kind": "review",
-      "magic": true,
-      "target": "Support"
-    },
     "ro_sl_swoo": {
       "key": "SL_SWOO",
       "name": "艾斯誣",
@@ -5262,8 +5255,9 @@
       "name": "巫師的靈魂",
       "rank": 5,
       "kind": "review",
-      "magic": true,
-      "target": "Support"
+      "target": "Self",
+      "classSpirit": true,
+      "spiritJob": "wizard"
     },
     "auto_berserk": {
       "key": "SM_AUTOBERSERK",
@@ -6229,6 +6223,8 @@
     "ro_nj_ninpou",
     "ro_tk_sptime",
     "sp_recovery",
-    "ro_ht_shockwave"
+    "ro_ht_shockwave",
+    "ro_sl_high",
+    "ro_sl_supernovice"
   ]
 }

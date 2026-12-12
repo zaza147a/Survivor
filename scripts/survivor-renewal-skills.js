@@ -23,6 +23,7 @@ const survivorRenewalClients = {
   "pierce": {weapons: ["창", "양손창"]},
   "spear_boomerang": {weapons: ["창", "양손창"]},
   "double_strafe": {weapons: ["활"]},
+  "beast_strafing": {weapons: ["활"]},
   "arrow_shower": {weapons: ["활"]},
   "arrow_repel": {weapons: ["활"]},
   "rapid_shower": {weapons: ["권총"]},
@@ -138,6 +139,8 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "energy_coat") return "固定詠唱5秒，10秒內減少已分類的武器普攻與單體魔法傷害18％。";
   if (id === "ro_ht_falcon") return "習得後可使用獵鷹技能。";
   if (skill.kind === "trapRemove") return id === "ro_ht_springtrap" ? "命令獵鷹解除"+survivorRenewalValue(skill.range,rank)+"格內尚未觸發的陷阱。手動操作，不造成傷害。" : "手動解除兩格內自己的陷阱，不造成傷害。";
+  if (skill.classSpirit) return skill.kind==="review" ? "職業專屬靈魂，攜帶後整場有效；原版增益待接入。" : "攜帶後整場獵人之魂有效，解鎖動物猛擊連攜。";
+  if (id === "beast_strafing") return "獵人之魂有效時，二連矢後2秒內對動物、昆蟲及喵族施放，倍率50＋8×STR％，雙段顯示。";
   if (id === "detecting") return "命令獵鷹揭露指定區域7×7格內的普通隱匿怪物，不造成傷害。";
   if (id === "blitz_beat") return "命令獵鷹攻擊目標及周圍敵人，造成 " + rank + " 段傷害。每段受 AGI、DEX 與鋼製喙加成。";
   if (id === "ro_ht_steelcrow") return "每次獵鷹突擊命中增加 " + (6 * survivorTenRank(rank)) + " 點基礎傷害。";
@@ -351,6 +354,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     case "hunterTrap": return survivorPlaceHunterTrap(game, weapon, skill, target, rank);
     case "falconDetect": return survivorFalconDetect(game, weapon, skill, target);
     case "trapRemove": return survivorRemoveHunterTrap(game, weapon, skill, target);
+    case "classSpirit": return false; // Applied at loadout initialization, never an attack action.
     case "autoGuard":
     case "shrink": {
       if (!game.loadout?.shield) return false;
@@ -592,6 +596,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
 function survivorRenewalTargets(game, weapon, skill) {
   const mode = skill.kind;
   const reach = weapon.reach(game);
+  if (weapon.id === "beast_strafing") return survivorBeastStrafingReady(game) ? game.priorityEnemies(10,reach).find(e=>survivorBeastStrafingTarget(game,weapon,e)) : null;
   if (mode === "stoneCurse") return game.priorityEnemies(10, reach).find(enemy => survivorStoneCurseTarget(game, enemy));
   if (mode === "dispell") return game.priorityEnemies(10,reach).find(enemy=>survivorDispellTarget(game,enemy));
   if (mode === "spellbreaker") return game.priorityEnemies(10,reach).find(enemy=>survivorSpellbreakerTarget(game,enemy));
@@ -2779,11 +2784,12 @@ function survivorRenewalWeapon(id, skill, create) {
   weapon.reach = game => {
     const range = survivorRenewalValue(skill.range, survivorBaseSkillRank(game, weapon));
     if (id === "blitz_beat") return (range + (game.stats.ext?.renewalVultureRank ?? 0)) * 32;
+    if (id === "beast_strafing") return (Math.abs(range)+(game.stats.ext?.renewalVultureRank??0))*32;
     if(id==="ro_bs_hammerfall" || id==="ro_pr_lexaeterna" || id==="stone_curse")return range*32;
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
-    if (skill.kind === "trapRemove") return null;
+    if (skill.kind === "trapRemove" || skill.kind === "classSpirit") return null;
     if (skill.kind === "falconDetect") { const point = survivorFalconDetectTarget(game, weapon, skill); return point ? {kind:"ground", e:point} : null; }
     if (id === "blitz_beat" && !survivorFalconAvailable(game)) return null;
     if (id === "ro_wz_waterball" && game.survivorWaterBallActive) return null;
@@ -2974,7 +2980,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
@@ -3004,6 +3010,11 @@ function survivorEquipLoadoutSupports(game){
   const ranks={...game.loadout.survivorSupportRanks};
   if(!game.loadout.survivorSupportRanks)for(const row of game.loadout.starts??[]){
     if(survivorAutomaticSupport(row.skill))ranks[row.skill]=Math.max(ranks[row.skill]??0,row.level??1);
+  }
+  if(game.survivorSpirit?.carried)game.survivorSpirit=null;
+  for(const [id,rank] of Object.entries(ranks))if(rank>0&&survivorRenewal[id]?.kind==="classSpirit"){
+    game.survivorSpirit={id,until:Infinity,carried:true};
+    game.addBuff?.("ro_"+id,1,Infinity,id);
   }
   const disabled=new Set(game.weapons.filter(w=>survivorAutomaticSupport(w.id)&&!Object.hasOwn(ranks,w.id)).map(w=>w.id));
   if(disabled.size){game.weapons=game.weapons.filter(w=>!disabled.has(w.id));game.slots=game.slots.filter(id=>!disabled.has(id));}
