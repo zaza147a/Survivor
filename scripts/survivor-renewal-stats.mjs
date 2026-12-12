@@ -62,6 +62,15 @@ export function renewalEffectiveMonsterStats(monster, time, quagmire=null){
 }
 
 // No name guessing or fallback to unrelated native monster stats.
+// Fixed rAthena status.cpp and battle_calc_base_damage: non-PC weapon
+// variance uses an exclusive upper bound; base ATK is added only to weapon.
+export function renewalMonsterAttackRoll(stats,kind,roll){
+  if(!Number.isFinite(roll)||roll<0||roll>=1||!["weapon","magic"].includes(kind))return null;
+  const weapon=kind==="weapon",min=weapon?stats?.weaponAtkMin:stats?.matkMin,max=weapon?stats?.weaponAtkMax:stats?.matkMax;
+  const base=weapon?stats?.statusAtk:0;
+  if(![min,max,base].every(Number.isFinite)||min<0||max<min||base<0)return null;
+  return Math.trunc(base)+Math.trunc(min)+Math.floor(roll*(Math.trunc(max)-Math.trunc(min)));
+}
 export function renewalMonsterRecord(enemy, catalog, mapping){
   const id=enemy?.def?.id;
   if(typeof id!=="string"||!Object.hasOwn(mapping,id))return null;
