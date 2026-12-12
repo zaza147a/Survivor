@@ -310,3 +310,16 @@ test("player status timers respect immunity, simulation time and action type",()
  game.player.dead=true;
  assert.equal(renewalApplyPlayerStatus(game,"sleep",3,10000,()=>0),false);
 });
+
+import {mvpWideStatusEffect} from "./survivor-mvp-ai.mjs";
+test("pinned MVP wide statuses resolve area and duration separately from AI rate",()=>{
+ const defs=load("./survivor-renewal-mvp-skill-definitions.json").definitions;
+ const rows=load("./survivor-renewal-mvp-skills.json").monsters["2202"];
+ for(const [id,status,duration] of [[663,"silence",18],[664,"freeze",27],[668,"sleep",18]]){
+  const row=rows.find(r=>r.skillId===id);
+  assert.deepEqual(mvpWideStatusEffect(row,defs,10),{status,duration,radius:140});
+  assert.equal(mvpWideStatusEffect({...row,policy:"disabled-defense"},defs,10),null);
+  assert.equal(mvpWideStatusEffect({...row,level:6},defs,10),null);
+ }
+ assert.equal(mvpWideStatusEffect(null,defs,10),null);
+});
