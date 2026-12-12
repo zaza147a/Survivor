@@ -355,8 +355,9 @@ function survivorFusionCost(game,weapon){
 function survivorStarDevilRate(rank,jobLevel){return jobLevel>=50&&rank>0?1+Math.min(10,rank):0;}
 function survivorStarFriendChance(rank){return rank>0?.2*(1+(.5+.5*Math.min(3,rank))):.2;}
 function survivorStarComfortStats(game,stats){
+  stats.ext??={};
   stats.ext.renewalStarDevilRate=survivorStarDevilRate(stats.ext.renewalStarDevil??0,game.charExp?.jobLevel??0);
-  if(survivorFusionActive(game))stats.speedMult*=4/3;
+  if(survivorFusionActive(game))stats.speedMult=(stats.speedMult??1)*4/3;
   const ranks=game.survivorStarComfort??{};
   const total=Math.max(0,(game.charExp?.level??stats.ext?.renewalLoadout?.level??1)+(stats.dex??0)+(stats.luk??0));
   if(ranks.ro_sg_sun_comfort)stats.ext.renewalSunComfort=Math.floor(total/2);
