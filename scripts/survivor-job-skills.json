@@ -4883,7 +4883,7 @@
       "key": "SG_DEVIL",
       "name": "太陽和月亮和星星的惡魔",
       "rank": 10,
-      "kind": "review"
+      "kind": "starDevil"
     },
     "ro_sg_feel": {
       "key": "SG_FEEL",
@@ -4897,13 +4897,13 @@
       "key": "SG_FRIEND",
       "name": "太陽和月亮和星星的朋友",
       "rank": 3,
-      "kind": "review"
+      "kind": "starFriend"
     },
     "union": {
       "key": "SG_FUSION",
       "name": "太陽和月亮和星星的融合",
       "rank": 1,
-      "kind": "review",
+      "kind": "starFusion",
       "target": "Self"
     },
     "ro_sg_hate": {
@@ -4918,7 +4918,7 @@
       "key": "SG_KNOWLEDGE",
       "name": "太陽和月亮和星星的知識",
       "rank": 10,
-      "kind": "review"
+      "kind": "starKnowledge"
     },
     "ro_sg_moon_anger": {
       "key": "SG_MOON_ANGER",
