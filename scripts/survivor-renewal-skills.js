@@ -114,12 +114,13 @@ function survivorAttackCard(id) {
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "doubleAttack", "rightMastery", "leftMastery", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
 function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
+  if(id==="ro_as_sonicaccel")return "被動提高音速投擲傷害90％，不改變詠唱、冷卻或攻擊後延遲。";
   if(id==="ro_as_right")return "雙持武器時，右手傷害恢復至 "+(50+10*rank)+"％，不增加攻擊次數。";
   if(id==="ro_as_left")return "雙持武器時，左手傷害恢復至 "+(30+10*rank)+"％，不增加攻擊次數。";
   if(id==="double_attack")return "短劍普攻有 "+7*rank+"％機率造成二刀連擊，命中判定增加 "+rank+" 個百分點，可暴擊。拳刃副手傷害為主手的 "+(1+2*rank)+"％。";
@@ -188,6 +189,7 @@ function survivorRenewalPassive(stats, rank, skill) {
   if(kind==="doubleAttack")stats.ext.renewalDoubleAttack=Math.max(0,Math.min(10,rank));
   if(kind==="rightMastery")stats.ext.renewalRightMastery=Math.max(0,Math.min(5,rank));
   if(kind==="leftMastery")stats.ext.renewalLeftMastery=Math.max(0,Math.min(5,rank));
+  if(kind==="sonicAcceleration")stats.ext.renewalSonicAcceleration=rank>0;
   if (kind === "hiltBinding") { stats.str += 1; stats.ext.renewalHiltBinding = 1; }
   if (kind === "skinTemper") stats.ext.renewalSkinTemper = Math.max(0,Math.min(5,rank));
   if (kind === "weaponResearch") stats.ext.renewalWeaponResearch = Math.max(0,Math.min(10,rank));
@@ -1019,7 +1021,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   }
   if(skill.behavior==="sonicBlow"){
     if(target.dead||target.removed)return false;
-    const multiplier=ratio*(target.hp<Math.floor(target.maxHp/2)?1.5:1);
+    const multiplier=ratio*(target.hp<Math.floor(target.maxHp/2)?1.5:1)*(game.stats.ext?.renewalSonicAcceleration?1.9:1);
     survivorDisplaySplitHit(game,hits,()=>game.damageEnemy(target,Math.round(base*multiplier*(1+mod.dmg)),{...mod.hit,src:weapon.id,element:attackElement,part:"技能",survivorAttackKind:"weapon",stunChance:(2*rank+10)/100,stun:skill.duration2/1000,sounds:["sonicblow"],fromX:game.player.x,fromY:game.player.y}));
     coffeePlayImpact(game,target,"str_dkhit");
     return true;
