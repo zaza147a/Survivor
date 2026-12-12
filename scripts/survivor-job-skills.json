@@ -4581,7 +4581,9 @@
       "key": "PR_ASPERSIO",
       "name": "撒水祈福",
       "rank": 5,
-      "kind": "review",
+      "kind": "aspersio",
+      "duration": [6000, 7000, 8000, 9000, 10000],
+      "delay": 2000,
       "magic": true,
       "target": "Support"
     },
