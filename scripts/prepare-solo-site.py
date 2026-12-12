@@ -752,6 +752,23 @@ function survivorAutoSellLoot(character,result){
 }
 """
 
+
+    # Ore Discovery is a refinement success multiplier, not a drop skill.
+    smith_start = source.index("function WU(a,e)")
+    smith_end = source.index("const Dt=a=>", smith_start)
+    smith = source[smith_start:smith_end]
+    if smith.count("ic(") != 4:
+        raise ValueError("Unexpected smith rate references")
+    smith = smith.replace("ic(", "rate(")
+    smith = replace_once(smith, 'function WU(a,e){let t=st(a),', 'function WU(a,e){const rate=level=>survivorRefineRate(st(a),ic(level));let t=st(a),')
+    smith = replace_once(smith, 'D_(E)?', 'D_(E,rate((E.refine??0)+1))?')
+    source = source[:smith_start] + smith + source[smith_end:]
+    source += """
+function survivorRefineRate(character,base){
+  return Math.min(100,base*(character?.job==="blacksmith"&&inheritedSkills(character).ore_discovery>0?1.1:1));
+}
+"""
+
     # Carry unspent run Zeny through the existing guarded settlement paths.
     source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:a.zeny,killsBy:Object.fromEntries(a.killsBy??[])')
     source = replace_once(source, 'baseExp:W.charExp.base,jobExp:W.charExp.job,killsBy:Object.fromEntries(W.killsBy)', 'baseExp:W.charExp.base,jobExp:W.charExp.job,zeny:W.zeny,killsBy:Object.fromEntries(W.killsBy)')
