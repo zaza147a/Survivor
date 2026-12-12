@@ -346,7 +346,7 @@ function survivorRefreshRenewalStats(stats){
         ('Gt=ZK(),ec||$d().then(_V);', 'Gt=ZK();'),
         ('bV(),ec||G4(),', 'Eo({lang:"zh-TW"}),bV(),survivorMount(),'),
         ('function coffeeEligible(g){return eligibleSkillIds(g,we,VE(g.classDef.id,g.loadout.learned))}',
-         'function coffeeEligible(g){return survivorEligibleSkills(g).filter(survivorAttackCard)}'),
+         'function coffeeEligible(g){return [...new Set([...survivorEligibleSkills(g),...Object.keys(g.loadout?.survivorAttackRanks??{})])].filter(survivorAttackCard)}'),
         ('ve("loading");const r=z1.create(Es);', 've("loading");survivorMountSkillPreview();const r=z1.create(Es);'),
         ('function coffeeJobGate(job){', 'function coffeeJobGate(job){if(survivorStarterJob(job.id))return;'),
         ('function dC(a){return Pt().unlocks.includes(a)}',
