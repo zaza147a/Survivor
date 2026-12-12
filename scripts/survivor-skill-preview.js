@@ -195,7 +195,9 @@ async function survivorStartPreview(form, skills, reopen) {
       },
     };
     // str() starts loading but returns data synchronously; await its actual texture promise.
+    const poisonReact = skills.includes("ro_as_poisonreact");
     const impactStrs = [...new Set([...skills.map(id => survivorRenewalImpactFx[id]),
+      ...(poisonReact ? [survivorRenewalImpactFx.envenom] : []),
       ...(skills.includes("fire_wall") ? ["str_firewall1", "str_firewall2", "str_firehit"] : []),
       ...(skills.includes("thunderstorm") ? ["str_thunderstorm"] : [])].filter(fx => fx && re.strs.has(fx)))];
     const [sheets] = await Promise.all([
@@ -238,7 +240,8 @@ async function survivorStartPreview(form, skills, reopen) {
     game.recomputeStats();
     game.hp=game.stats.maxHp;
     // Disable the equipment's normal attack so the meter reflects the picked skills.
-    for (const weapon of game.weapons) if (weapon.id === game.basicAttack) weapon.timer = 1e8;
+    const basicWeapon = game.weapons.find(weapon => weapon.id === game.basicAttack);
+    if (basicWeapon) basicWeapon.timer = 1e8;
     coffeePlaceTargets(game);
     game.gainExp = () => {};
     await game.world3d.whenReady();
@@ -247,7 +250,14 @@ async function survivorStartPreview(form, skills, reopen) {
     survivorPreviewElement("active").textContent = La(_e(c.job), c.look.gender) + " · " + skills.map(id => d(we[id].name)).join("、");
     speed.onchange = () => { room.speed = Number(speed.value); };
     survivorPreviewElement("back").onclick = exit;
-    survivorPreviewElement("hit").onclick = () => game.trainingHit();
+    survivorPreviewElement("hit").onclick = () => game.trainingHit({ordinary: poisonReact});
+    const poisonHit = survivorPreviewElement("poison-hit");
+    poisonHit.hidden = !poisonReact;
+    poisonHit.onclick = () => {
+      if (game.state !== "playing") return;
+      game.trainingHit({element: "poison", ordinary: true});
+      if (game.survivorPoisonReact?.boost && basicWeapon) basicWeapon.timer = 0;
+    };
     const estimation=survivorPreviewElement("estimation");
     estimation.hidden=!loadout.survivorEstimation;
     estimation.onclick=()=>{if(survivorPreview===room&&!survivorManualEstimation(game))telemetry.textContent="附近沒有可查詢的怪物";};
@@ -264,6 +274,10 @@ async function survivorStartPreview(form, skills, reopen) {
     };
     document.addEventListener("keydown", room.escape, true);
     room.tick = ticker => {
+      if (poisonReact && basicWeapon) {
+        const react = game.survivorPoisonReact;
+        if (!react?.boost || react.until <= game.time) basicWeapon.timer = 1e8;
+      }
       game.advance(ticker.deltaMS * room.speed / 1000);
       game.renderWorld();
       if ((room.nextUpdate ?? -1) > game.time) return;

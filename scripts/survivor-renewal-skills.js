@@ -938,7 +938,7 @@ function survivorEstimationCast(game, weapon, skill, target) {
   return typeof survivorShowMonsterInfo==="function"&&survivorShowMonsterInfo(game,info);
 }
 
-// Renewal monster poison: one tick per second, independent of native stacking DOT.
+// Renewal also blocks ordinary attacks from monsters with Poison defense property.
 function survivorPoisonReactBlock(game,enemy,element){
   const state=game.survivorPoisonReact;
   if(!state||state.until<=game.time||state.boost||!enemy)return false;
@@ -962,6 +962,7 @@ function survivorPoisonReactBoost(game,enemy,random=Math.random){
   survivorEnvenomPoison(game,enemy,state.rank,random,{chance:.5,duration:60,source:"ro_as_poisonreact"});
   return 1+.3*state.rank;
 }
+// Renewal monster poison: one tick per second, independent of native stacking DOT.
 function survivorEnvenomPoison(game,enemy,rank,random=Math.random,options={}){
   if(enemy.dead||enemy.removed||enemy.def?.boss||!Number.isFinite(enemy.maxHp)||enemy.maxHp<=0)return false;
   if(random()>=(options.chance??(4*rank+10)/100))return false;

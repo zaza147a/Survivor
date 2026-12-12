@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -1418,4 +1418,44 @@ test("Enchant Poison is automatic support and overrides weapon skill element onl
  assert.equal(abilities.survivorEnvenomPoison(game,enemy,10,()=>.075,options),false);
  assert.equal(abilities.survivorEnvenomPoison(game,enemy,10,()=>.074,options),true);
  assert.equal(enemy.survivorPoisonEnd,100);
+});
+
+test("Poison React is automatic support and counters with Lv5 Envenom up to its charge limit", () => {
+  const id = "ro_as_poisonreact";
+  const pending = [], damage = [];
+  const enemy = {x: 40, y: 0, hp: 1000, maxHp: 1000, def: {boss: true}};
+  const game = {
+    time: 0, player: {x: 0, y: 0}, stats: {atk: 100, ext: {}},
+    addBuff() {}, schedule: (_delay, action) => pending.push(action),
+    damageEnemy: (_enemy, amount) => damage.push(amount),
+  };
+  assert.equal(abilities.survivorAutomaticSupport(id), true);
+  assert.equal(abilities.survivorAttackCard(id), false);
+  assert.equal(abilities.survivorRenewalSupport(game, {id, rank: 4}, renewal[id]), true);
+  assert.equal(abilities.survivorRenewalSupport(game, {id, rank: 4}, renewal[id]), false);
+  assert.equal(game.survivorPoisonReact.until, 7);
+  assert.equal(abilities.survivorPoisonReactCounter(game, enemy, () => .5), false);
+  assert.equal(abilities.survivorPoisonReactCounter(game, enemy, () => .49), true);
+  assert.equal(abilities.survivorPoisonReactCounter(game, enemy, () => .49), true);
+  assert.equal(abilities.survivorPoisonReactCounter(game, enemy, () => .49), false);
+  for (const action of pending) action();
+  assert.deepEqual(damage, [175, 175]);
+});
+
+test("Poison React blocks once and consumes its boosted attack once or expires", () => {
+  const id = "ro_as_poisonreact";
+  const enemy = {hp: 1000, maxHp: 1000, def: {}};
+  const game = {time: 0, addBuff() {}, schedule() {}};
+  abilities.survivorRenewalSupport(game, {id, rank: 10}, renewal[id]);
+  assert.equal(abilities.survivorPoisonReactBlock(game, enemy, "neutral"), false);
+  assert.equal(abilities.survivorPoisonReactBoost(game, enemy), 1);
+  assert.equal(abilities.survivorPoisonReactBlock(game, enemy, "poison"), true);
+  assert.equal(abilities.survivorPoisonReactBlock(game, enemy, "poison"), false);
+  assert.equal(abilities.survivorPoisonReactBoost(game, enemy, () => .49), 4);
+  assert.equal(enemy.survivorPoisonEnd, 60);
+  assert.equal(abilities.survivorPoisonReactBoost(game, enemy), 1);
+
+  abilities.survivorRenewalSupport(game, {id, rank: 1}, renewal[id]);
+  game.time = 5.5;
+  assert.equal(abilities.survivorPoisonReactBlock(game, enemy, "poison"), false);
 });

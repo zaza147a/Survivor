@@ -31,11 +31,11 @@ function coffeePlaceTargets(game){
   game.spawn=()=>{};
   const receiveHit=game.hurtPlayer.bind(game);
   game.hurtPlayer=()=>{};
-  game.trainingHit=()=>{
+  game.trainingHit=({element, ordinary=false}={})=>{
     const attacker=game.enemies.find(enemy=>enemy.coffeeDummy);
     if(!attacker||game.player.dead)return;
     if(game.hp<=game.stats.maxHp*.1)game.healPlayer(game.stats.maxHp);
-    receiveHit(Math.max(1,Math.floor(game.stats.maxHp*.08)),attacker);
+    receiveHit(Math.max(1,Math.floor(game.stats.maxHp*.08)),attacker,false,element,ordinary);
   };
   for(let i=0;i<10;i++){
     const x=best.x+(i-4.5)*gap,y=best.y,enemy=game.spawnEnemy('poring',1,false,{x,y});

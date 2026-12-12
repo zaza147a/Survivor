@@ -1960,7 +1960,7 @@
       "key": "AS_POISONREACT",
       "name": "毒性反彈",
       "rank": 10,
-      "kind": "review",
+      "kind": "poisonReact",
       "target": "Self"
     },
     "ro_as_right": {
