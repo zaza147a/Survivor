@@ -125,7 +125,7 @@ function survivorAttackCard(id) {
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "starHate", "starAnger", "starBless", "starFeel", "peacefulBreak", "kihop", "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "starDevil", "starFriend", "starKnowledge", "starHate", "starAnger", "starBless", "starFeel", "peacefulBreak", "kihop", "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "steelCrow", "falconry", "monkDodge", "ironHand", "advancedBook", "dragonology", "freeCast", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
 function survivorCastMovementMultiplier(game) {
@@ -239,6 +239,10 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "hindsight") return "10秒內已分類普攻命中時，有"+(rank*2)+"％機率自動施放選定且已學習的魔法，最高施放等級為自身技能等級與自動念咒等級一半（向下取整）的較小值，再依原版隨機降級。不會連鎖觸發。";
   if (id === "benedictio") return "自身防禦屬性轉為聖屬性Lv1，整場有效，不影響武器附魔。";
   if(skill.behavior==="celestialWarmth")return "自身周圍3×3範圍100％ATK，普通怪物擊退兩格，持續"+survivorRenewalValue(skill.duration,rank)/1000+"秒；共用攻擊後延遲，三種溫暖互斥。";
+  if(skill.kind==="starDevil")return "Job達50後增加1＋技能等級點技能攻速。";
+  if(skill.kind==="starFriend")return "單人適配：還擊準備觸發率提高至"+(30+10*rank)+"％。";
+  if(skill.kind==="starKnowledge")return "融合前置技能；目前無負重系統，不提供額外戰鬥數值。";
+  if(skill.kind==="starFusion")return "攜帶拳聖靈魂時整場生效，武器攻擊必中、無視物防，移速提高；每次成功武器攻擊行動消耗2％最大HP，最低保留1HP。";
   if(skill.kind==="starHate")return "解鎖小型、中型、大型怪物的憤怒與祝福；不需指定單一怪物種類。";
   if(skill.kind==="starAnger")return "對應體型武器傷害依Base、DEX、LUK（星星另加STR）提高，每級上限25％。";
   if(skill.kind==="starBless")return "對應體型擊殺經驗每級增加"+(id==="ro_sg_star_bless"?20:10)+"％，不影響掉落。";
@@ -340,7 +344,19 @@ function survivorCelestialDamage(game,enemy,hit){
   return 1+survivorCelestialAngerRate(game.stats,game.charExp?.level??game.stats.ext?.renewalLoadout?.level??1,survivorCelestialFamilyOf(enemy))/100;
 }
 function survivorCelestialExp(game,enemy){return 1+survivorCelestialBlessRate(game.stats,survivorCelestialFamilyOf(enemy))/100;}
+function survivorFusionActive(game){return !!game.survivorFusionCarried&&survivorSpiritActive(game,"ro_sl_star");}
+function survivorFusionWeaponHit(game,hit){return survivorFusionActive(game)&&!hit.final&&!hit.survivorFireExtra&&!hit.survivorEquipmentProc&&(hit.survivorAttackKind==="weapon"||hit.survivorCritical!==undefined||(!hit.part&&hit.src===game.basicAttack&&hit.src===game.weaponBasic));}
+function survivorFusionCost(game,weapon){
+  if(!survivorFusionActive(game)||!game.survivorFusionPending)return false;
+  const pending=game.survivorFusionPending;game.survivorFusionPending=null;
+  if(pending!==weapon.id||game.player?.dead)return false;
+  game.hp=Math.max(1,game.hp-Math.max(1,Math.floor(game.stats.maxHp*.02)));return true;
+}
+function survivorStarDevilRate(rank,jobLevel){return jobLevel>=50&&rank>0?1+Math.min(10,rank):0;}
+function survivorStarFriendChance(rank){return rank>0?.2*(1+(.5+.5*Math.min(3,rank))):.2;}
 function survivorStarComfortStats(game,stats){
+  stats.ext.renewalStarDevilRate=survivorStarDevilRate(stats.ext.renewalStarDevil??0,game.charExp?.jobLevel??0);
+  if(survivorFusionActive(game))stats.speedMult*=4/3;
   const ranks=game.survivorStarComfort??{};
   const total=Math.max(0,(game.charExp?.level??stats.ext?.renewalLoadout?.level??1)+(stats.dex??0)+(stats.luk??0));
   if(ranks.ro_sg_sun_comfort)stats.ext.renewalSunComfort=Math.floor(total/2);
@@ -403,6 +419,8 @@ function survivorRenewalPassive(stats, rank, skill) {
   if (kind === "singleaction") stats.haste += .01 * rank;
   if(kind==="peacefulBreak")stats.regenStill+=(30*rank+stats.maxHp*.002*rank)/10;
   if(kind==="starAnger"||kind==="starBless"){const family=skill.key.split("_")[1].toLowerCase();const field=kind==="starAnger"?"renewalStarAnger":"renewalStarBless";stats.ext[field]={...stats.ext[field],[family]:rank};}
+  if(kind==="starDevil")stats.ext.renewalStarDevil=rank;
+  if(kind==="starFriend")stats.ext.renewalStarFriend=rank;
   if(kind==="kihop")stats.ext.renewalKihop=rank;
   if (kind === "hpRecovery") stats.regenStill += (5 * rank + stats.maxHp * .002 * rank) / 10;
   if (kind === "movingRecovery") stats.regenMoving += .5;
@@ -2738,7 +2756,7 @@ function survivorKickProc(game,enemy,hit,damage,random=Math.random){
   if(damage<=0||!hit.src||hit.src!==game.basicAttack||hit.src!==game.weaponBasic||hit.part||hit.final||hit.survivorFireExtra||hit.survivorEquipmentProc||game.player?.dead)return false;
   if(game.survivorKickCombo?.until>game.time)return false;
   for(const [id,[stance,chance]] of Object.entries(survivorKickStances)){
-    if(!game.survivorKickStances?.includes(stance)||!game.weapons?.some(w=>w.id===id)||random()>=chance)continue;
+    if(!game.survivorKickStances?.includes(stance)||!game.weapons?.some(w=>w.id===id)||random()>=(id==="counter_kick"?survivorStarFriendChance(game.stats.ext?.renewalStarFriend??0):chance))continue;
     const seconds=Math.max(.1,(2000-4*(game.stats.agi??0)-2*(game.stats.dex??0))/1000);
     game.survivorKickCombo={id,until:game.time+seconds,target:enemy};return true;
   }
@@ -3073,7 +3091,7 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
-    if (["trapRemove","classSpirit","mildWind","kickStance","tumble","starComfort"].includes(skill.kind)) return null;
+    if (["trapRemove","classSpirit","mildWind","kickStance","tumble","starComfort","starFusion"].includes(skill.kind)) return null;
     if (skill.kind === "falconDetect") { const point = survivorFalconDetectTarget(game, weapon, skill); return point ? {kind:"ground", e:point} : null; }
     if(skill.behavior==="celestialWarmth")return survivorWarmthReady(game,id)&&survivorWarmthTargets(game).length?{kind:"self",e:game.player}:null;
     if (id === "esma" && !survivorEsmaReady(game)) return null;
@@ -3269,7 +3287,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
@@ -3300,6 +3318,9 @@ function survivorEquipLoadoutSupports(game){
   if(!game.loadout.survivorSupportRanks)for(const row of game.loadout.starts??[]){
     if(survivorAutomaticSupport(row.skill))ranks[row.skill]=Math.max(ranks[row.skill]??0,row.level??1);
   }
+  game.survivorFusionCarried=Number(ranks.union)>0;
+  game.survivorFusionPending=null;
+  if(game.survivorFusionCarried&&Number(ranks.ro_sl_star)>0)game.addBuff?.("ro_union",1,Infinity,"union");else game.buffs?.delete("ro_union");
   game.survivorStarComfort={};
   for(const id of ["ro_sg_sun_comfort","ro_sg_moon_comfort","ro_sg_star_comfort"]){const rank=Math.min(4,Math.max(0,Math.floor(Number(ranks[id])||0)));if(rank){game.survivorStarComfort[id]=rank;game.addBuff?.("ro_"+id,1,Infinity,id);}else game.buffs?.delete("ro_"+id);}
   game.survivorTumble=Number(ranks.ro_tk_dodge)>0;
