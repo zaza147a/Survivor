@@ -245,15 +245,12 @@
       "ro_ba_assassincross",
       "ro_ba_poembragi",
       "ro_ba_appleidun",
-      "ro_bd_adaptation",
-      "ro_bd_encore",
       "lullaby",
       "ro_bd_richmankim",
       "ro_bd_eternalchaos",
       "drum_battlefield",
       "ro_bd_ringnibelungen",
       "lokis_veil",
-      "ro_bd_intoabyss",
       "siegfried",
       "ro_ba_pangvoice",
       "ro_sl_barddancer"
@@ -261,21 +258,16 @@
     "dancer": [
       "ro_dc_dancinglesson",
       "ro_dc_throwarrow",
-      "ro_dc_uglydance",
       "ro_dc_scream",
       "ro_dc_humming",
       "ro_dc_dontforgetme",
       "ro_dc_fortunekiss",
-      "ro_dc_serviceforyou",
-      "ro_bd_adaptation",
-      "ro_bd_encore",
       "lullaby",
       "ro_bd_richmankim",
       "ro_bd_eternalchaos",
       "drum_battlefield",
       "ro_bd_ringnibelungen",
       "lokis_veil",
-      "ro_bd_intoabyss",
       "siegfried",
       "ro_dc_winkcharm",
       "ro_sl_barddancer"
@@ -782,14 +774,6 @@
       "name": "伊登的蘋果",
       "rank": 10
     },
-    "ro_bd_adaptation": {
-      "name": "臨機應變",
-      "rank": 1
-    },
-    "ro_bd_encore": {
-      "name": "安可",
-      "rank": 1
-    },
     "ro_bd_richmankim": {
       "name": "經驗值倍增",
       "rank": 5
@@ -802,10 +786,6 @@
       "name": "尼貝隆根之戒指",
       "rank": 5
     },
-    "ro_bd_intoabyss": {
-      "name": "觸媒之所",
-      "rank": 1
-    },
     "ro_ba_pangvoice": {
       "name": "陣痛之聲",
       "rank": 1
@@ -816,10 +796,6 @@
     },
     "ro_dc_throwarrow": {
       "name": "纏箭投擲",
-      "rank": 5
-    },
-    "ro_dc_uglydance": {
-      "name": "醜陋之舞",
       "rank": 5
     },
     "ro_dc_scream": {
@@ -836,10 +812,6 @@
     },
     "ro_dc_fortunekiss": {
       "name": "女神之吻",
-      "rank": 10
-    },
-    "ro_dc_serviceforyou": {
-      "name": "為您服務",
       "rank": 10
     },
     "ro_dc_winkcharm": {
@@ -1856,7 +1828,7 @@
       "key": "BA_DISSONANCE",
       "name": "不諧和音",
       "rank": 5,
-      "kind": "review",
+      "kind": "selfSong",
       "magic": true,
       "target": "Self"
     },
@@ -1871,7 +1843,7 @@
       "key": "BA_MUSICALLESSON",
       "name": "操控樂器",
       "rank": 10,
-      "kind": "review"
+      "kind": "musicLesson"
     },
     "ro_ba_musicalstrike": {
       "key": "BA_MUSICALSTRIKE",
@@ -1912,13 +1884,6 @@
       "kind": "selfSong",
       "target": "Self"
     },
-    "ro_bd_adaptation": {
-      "key": "BD_ADAPTATION",
-      "name": "臨機應變",
-      "rank": 1,
-      "kind": "review",
-      "target": "Self"
-    },
     "drum_battlefield": {
       "key": "BD_DRUMBATTLEFIELD",
       "name": "戰鼓震天",
@@ -1926,32 +1891,18 @@
       "kind": "selfSong",
       "target": "Self"
     },
-    "ro_bd_encore": {
-      "key": "BD_ENCORE",
-      "name": "安可",
-      "rank": 1,
-      "kind": "review",
-      "target": "Self"
-    },
     "ro_bd_eternalchaos": {
       "key": "BD_ETERNALCHAOS",
       "name": "永遠的混沌",
       "rank": 1,
-      "kind": "review",
-      "target": "Self"
-    },
-    "ro_bd_intoabyss": {
-      "key": "BD_INTOABYSS",
-      "name": "觸媒之所",
-      "rank": 1,
-      "kind": "review",
+      "kind": "selfSong",
       "target": "Self"
     },
     "lullaby": {
       "key": "BD_LULLABY",
       "name": "搖籃曲",
       "rank": 1,
-      "kind": "review",
+      "kind": "selfSong",
       "target": "Self"
     },
     "ro_bd_richmankim": {
@@ -1972,7 +1923,7 @@
       "key": "BD_ROKISWEIL",
       "name": "洛奇的悲鳴",
       "rank": 1,
-      "kind": "review",
+      "kind": "selfSong",
       "target": "Self"
     },
     "siegfried": {
@@ -2244,13 +2195,13 @@
       "key": "DC_DANCINGLESSON",
       "name": "練習舞蹈",
       "rank": 10,
-      "kind": "review"
+      "kind": "danceLesson"
     },
     "ro_dc_dontforgetme": {
       "key": "DC_DONTFORGETME",
       "name": "勿忘我",
       "rank": 10,
-      "kind": "review",
+      "kind": "selfSong",
       "target": "Self"
     },
     "ro_dc_fortunekiss": {
@@ -2274,13 +2225,6 @@
       "kind": "review",
       "target": "Self"
     },
-    "ro_dc_serviceforyou": {
-      "key": "DC_SERVICEFORYOU",
-      "name": "為您服務",
-      "rank": 10,
-      "kind": "review",
-      "target": "Self"
-    },
     "ro_dc_throwarrow": {
       "key": "DC_THROWARROW",
       "name": "纏箭投擲",
@@ -2298,13 +2242,6 @@
       "range": 9,
       "cast": 500,
       "delay": 300
-    },
-    "ro_dc_uglydance": {
-      "key": "DC_UGLYDANCE",
-      "name": "醜陋之舞",
-      "rank": 5,
-      "kind": "review",
-      "target": "Self"
     },
     "ro_dc_winkcharm": {
       "key": "DC_WINKCHARM",
@@ -6367,6 +6304,11 @@
     "ro_sl_kaina",
     "ro_sl_kaite",
     "ro_tk_highjump",
-    "ro_tk_mission"
+    "ro_tk_mission",
+    "ro_bd_adaptation",
+    "ro_bd_encore",
+    "ro_bd_intoabyss",
+    "ro_dc_uglydance",
+    "ro_dc_serviceforyou"
   ]
 }
