@@ -601,7 +601,7 @@ export function renewalWeaponStatusHit(rates,random=Math.random){
 export function renewalApplyPlayerStatus(game,status,duration,baseRate=10000,random=Math.random){
  if(!game||!Number.isFinite(game.time)||game.player?.dead||!Number.isFinite(duration)||duration<=0)return false;
  if(!["freeze","stun","silence","sleep","stone","blind","curse","poison","confusion"].includes(status))return false;
- const resistance=game.stats?.ext?.renewalLoadout?.statusRates?.resist?.[status]??0;
+ const resistance=(game.stats?.ext?.renewalLoadout?.statusRates?.resist?.[status]??0)+(["blind","stone","freeze","stun","curse","sleep","silence"].includes(status)?100*(game.stats?.ext?.songStatusResist??0):0);
  const chance=renewalStatusChance(baseRate,resistance);
  if(!(chance>0)||random()>=chance)return false;
  const timers=game.survivorPlayerStatuses??(game.survivorPlayerStatuses={});
