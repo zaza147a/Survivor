@@ -318,7 +318,7 @@ function survivorRefreshRenewalStats(stats){
     stats.ext.renewalDerived.hit+=2*quicken;
     stats.ext.renewalDerived.criticalTenths+=(2+quicken)*10;
   }
-  stats.ext.renewalDerived.flee+=stats.ext.renewalMonkFlee??0;
+  stats.ext.renewalDerived.flee+=(stats.ext.renewalMonkFlee??0)+(stats.ext.renewalField?.id==="ro_sa_violentgale"?3*stats.ext.renewalField.rank:0);
   const skillAgiRate=survivorMountedAspdRate(context.mounted,stats.ext.renewalCavalierMastery,quicken)+survivorBookAspdRate(context,stats.ext.renewalAdvancedBook);
   const baseAspd=context.complete?renewalBaseAspd(survivorAspdTable,context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand,skillAgiRate}):null;
   if(stats.ext.survivorAdjustment){
@@ -372,12 +372,19 @@ function survivorRefreshRenewalStats(stats){
     # Only the native ordinary arrow sprite from a ranged monster is classified.
     source = replace_once(source, 'this.hurtPlayer(b,e),!0):p>o',
                           'this.hurtPlayer(b,e,false,undefined,false,u&&!!e.def.ranged?.arrow),!0):p>o')
+    # Explicit area damage only; no inference from unclassified single-target attacks.
+    source = replace_once(source, 'a.hurtPlayer(e.damage*t*(lO[e.def.id]??1),e)', 'a.hurtPlayer(e.damage*t*(lO[e.def.id]??1),e,false,undefined,false,false,true)')
+    source = replace_once(source, 'a.hurtPlayer(a.stats.maxHp*t,e,!0)', 'a.hurtPlayer(a.stats.maxHp*t,e,!0,undefined,false,false,true)')
+    source = replace_once(source, 'this.hurtPlayer(Math.round(e.damage*t.mult),e)', 'this.hurtPlayer(Math.round(e.damage*t.mult),e,false,undefined,false,false,true)')
+    source = replace_once(source, 'R.radius&&this.hurtPlayer(p.damage,p)', 'R.radius&&this.hurtPlayer(p.damage,p,false,undefined,false,false,true)')
+    source = replace_once(source, 'f.radius&&this.hurtPlayer(e.damage,e)', 'f.radius&&this.hurtPlayer(e.damage,e,false,undefined,false,false,true)')
+    source = replace_once(source, '<s&&this.hurtPlayer(o)', '<s&&this.hurtPlayer(o,undefined,false,undefined,false,false,true)')
     # Only known normal melee contacts are classified; boss spells and fixed hits stay native.
     source = replace_once(source, 'if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
                           'if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e);if(!s&&(survivorNormal||survivorRanged)){e*=survivorIncomingAffinity(this,t,element);if(survivorRanged&&this.stats.ext?.survivorAdjustment)e*=.8;e*=survivorDefenderReduction(this.stats,survivorRanged);if(survivorRanged)e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.rangedResistance??0)/100);if(e<=0)return;}if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
     source = replace_once(source, 'v&&this.hurtPlayer(p.damage,p)', 'v&&this.hurtPlayer(p.damage,p,false,undefined,true)')
     source = replace_once(source, 'this.hurtPlayer(e.damage,e)}const f=e.def.ranged;', 'this.hurtPlayer(e.damage,e,false,undefined,true)}const f=e.def.ranged;')
-    source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false){')
+    source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false,survivorArea=false){e*=survivorFieldAreaMultiplier(this.stats,survivorArea);')
     source = replace_once(source, 't&&t.weakUntil>this.time&&(e*=1-t.weak)', 'if(survivorTatamiGuard(this,s,survivorRanged)||survivorPneumaGuard(this,s,survivorRanged))return;if(!s&&(survivorNormal||survivorRanged)&&survivorPoisonReactBlock(this,t,element))return;t&&t.weakUntil>this.time&&(e*=1-t.weak)')
     source = replace_once(source, 'let l=r();for(const g of ns.hurt)',
                           'if(survivorAutoGuardBlock(this,t,!s&&(survivorNormal||survivorRanged),ge)||survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;let l=r();for(const g of ns.hurt)')
@@ -465,9 +472,9 @@ function survivorRefreshRenewalStats(stats){
          'this.slots=e.slots.filter(i=>we[i]&&survivorRenewalAllowed(i)),'
          'this.passives=new Map((e.passives??[]).filter(([id])=>survivorRenewalAllowed(id))),'
          'this.passiveRank=new Map((e.passiveRank??[]).filter(([id])=>survivorRenewalAllowed(id)))'),
-        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
+        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);survivorRestoreField(this,e.survivorActiveField);this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
         ('return{v:1,savedAt:Date.now(),stage:this.stageId',
-         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{})'),
+         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{})'),
         ('(1-k.left/Math.max(.01,k.total)).toFixed(3)',
          '(Number.isFinite(k.left)?1-k.left/Math.max(.01,k.total):0).toFixed(3)'),
         ('M.querySelector(".bt").textContent=E?"":String(Math.ceil(k.left))',
@@ -489,7 +496,7 @@ function survivorRefreshRenewalStats(stats){
          'if(!s){e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);'
          'e*=survivorSkinTemperMultiplier(this.stats,element,survivorNormal)*survivorFaithResistance(this.stats,element);if(t?.survivorProvoke?.until>this.time)e*=1+t.survivorProvoke.attack;}'),
         ('damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;',
-         'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;if(!s.final)t*=survivorRaidMultiplier(this,e);const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical,survivorChainAction:survivorAccuracy.chain,element:survivorEndowedWeaponElement(this,s.element)};t*=survivorWeaponDamageRatio(this,e,survivorAccuracy.critical,s.src);if(this.classDef.id==="gunslinger")t+=survivorGunslingerAttackBonus(this,e);t*=survivorAccuracy.profile.multiplier;t*=survivorPoisonReactBoost(this,e,ge);t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}survivorMagnumHit(this,e,t,s);'),
+         'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;if(!s.final)t*=survivorRaidMultiplier(this,e);const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical,survivorChainAction:survivorAccuracy.chain,element:survivorEndowedWeaponElement(this,s.element)};t*=survivorWeaponDamageRatio(this,e,survivorAccuracy.critical,s.src);if(this.classDef.id==="gunslinger")t+=survivorGunslingerAttackBonus(this,e);t*=survivorAccuracy.profile.multiplier;t*=survivorPoisonReactBoost(this,e,ge);t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}t*=survivorFieldDamageMultiplier(this.stats,s.element,s.final);survivorMagnumHit(this,e,t,s);'),
         # Filter an automatic redraw before sampling, so an exhausted build never loops.
         ('rollChoices(){const e=this.upgradeChoices(),t=this.freshChoices(),',
          'rollChoices(accept=()=>true){const e=this.upgradeChoices().filter(card=>survivorAttackCard(card.id)&&accept(card)),t=this.freshChoices().filter(card=>survivorAttackCard(card.id)&&accept(card)),'),
@@ -685,7 +692,7 @@ for (const [id, node] of Object.entries(Js)) {
     )
     html = replace_once(html, '      </div>\n      <div id="skillbar"></div>', """        <div id="solo-battle-options" hidden aria-label="單人戰鬥設定">
           <label>倍速 <select id="solo-speed"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label>
-          <button id="solo-estimation" class="ro-btn small" type="button" hidden>怪物情報</button>
+          <button id="solo-estimation" class="ro-btn small" type="button" hidden>怪物情報</button>\n          <select id="solo-element-field" aria-label="切換元素領域" hidden></select>
           <label>掛機 <select id="solo-movement"><option value="off">關閉</option><option value="still">站樁</option><option value="smart">智慧</option><option value="circle">繞圈</option></select></label>
         </div>
       </div>

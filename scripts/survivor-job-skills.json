@@ -4900,7 +4900,8 @@
       "key": "SA_DELUGE",
       "name": "水元素領域",
       "rank": 5,
-      "kind": "review",
+      "kind": "elementField",
+      "fullRun": true,
       "magic": true,
       "target": "Ground"
     },
@@ -4987,7 +4988,8 @@
       "key": "SA_LANDPROTECTOR",
       "name": "地元素領域",
       "rank": 5,
-      "kind": "review",
+      "kind": "elementField",
+      "fullRun": true,
       "magic": true,
       "target": "Ground"
     },
@@ -5037,7 +5039,8 @@
       "key": "SA_VIOLENTGALE",
       "name": "風元素領域",
       "rank": 5,
-      "kind": "review",
+      "kind": "elementField",
+      "fullRun": true,
       "magic": true,
       "target": "Ground"
     },
@@ -5045,7 +5048,8 @@
       "key": "SA_VOLCANO",
       "name": "火元素領域",
       "rank": 5,
-      "kind": "review",
+      "kind": "elementField",
+      "fullRun": true,
       "magic": true,
       "target": "Ground"
     },

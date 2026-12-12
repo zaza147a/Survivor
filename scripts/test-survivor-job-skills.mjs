@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFieldDamageMultiplier, survivorFieldAreaMultiplier, survivorSelectField, survivorRestoreField, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -2631,4 +2631,33 @@ test("Saved whole-run endows are reapplied only from configured skills", () => {
   }
   const source=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
   assert.ok(source.includes("if(n)o.st.aim=n;else if(o.left<=0)return this.endCast(a,!1)"));
+});
+
+ test("Element fields switch exclusively and Land Protector mitigates only area hits",()=>{
+  const ids=["volcano","deluge","ro_sa_violentgale","ro_sa_landprotector"];
+  const weapons=ids.map(id=>registry[id].create());
+  const game={time:0,player:{},weapons,loadout:{},stats:{ext:{}},hp:100,buffs:new Map(),addBuff(id,_value,seconds){this.buffs.set(id,seconds);},
+  recomputeStats(){this.stats={atk:100,matk:100,maxHp:100,ext:{}};abilities.survivorRenewalStats(this,this.stats);}};
+  for(const w of weapons)w.survivorBaseRank=5;
+  for(const id of ids){assert.equal(abilities.survivorAutomaticSupport(id),true);assert.equal(abilities.survivorAttackCard(id),false);}
+  assert.equal(abilities.survivorSelectField(game,ids[0]),true);
+  assert.equal(game.stats.atk,130);
+  assert.equal(game.stats.matk,130);
+  assert.equal(abilities.survivorFieldDamageMultiplier(game.stats,"fire"),1.2);
+  assert.equal(abilities.survivorFieldDamageMultiplier(game.stats,"fire",true),1);
+  assert.equal(abilities.survivorSelectField(game,ids[1]),true);
+  assert.ok(Math.abs(game.stats.maxHp-115)<1e-8);
+  assert.equal(game.stats.atk,100);
+  assert.equal(abilities.survivorSelectField(game,ids[2]),true);
+  assert.equal(abilities.survivorFieldDamageMultiplier(game.stats,"wind"),1.2);
+  assert.equal(abilities.survivorSelectField(game,ids[3]),true);
+  assert.equal(abilities.survivorFieldAreaMultiplier(game.stats,true),.75);
+  assert.equal(abilities.survivorFieldAreaMultiplier(game.stats,false),1);
+  game.time=599;game.recomputeStats();
+  assert.equal(game.survivorRenewalBuffs.size,1);
+  assert.equal(game.buffs.get("ro_"+ids[3]),Infinity);
+  assert.equal(weapons[0].aim(game),null);
+  const restored={...game,stats:{ext:{}},buffs:new Map(),survivorRenewalBuffs:new Map()};
+  abilities.survivorRestoreField(restored,ids[1]);
+  assert.equal(restored.stats.ext.renewalField.id,ids[1]);
 });

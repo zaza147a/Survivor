@@ -42,12 +42,32 @@ function survivorApplyBattleOptions(game) {
   survivorCloseMonsterInfo();
   const estimation=document.getElementById('solo-estimation');
   if(estimation){estimation.hidden=!game.loadout?.survivorEstimation;estimation.onclick=()=>{if(W===game&&!survivorManualEstimation(game))estimation.title='附近沒有可查詢的怪物';};}
+  survivorBindFieldSelector(game);
   const normal = survivorNormalRun(game);
   document.getElementById("solo-battle-options").hidden = !normal;
   if (!normal) return;
   const {speed, autoCards} = survivorUi.preferences;
   oW(speed);
   game.autoPick = autoCards;
+}
+
+function survivorBindFieldSelector(game){
+  const selector=document.getElementById("solo-element-field");
+  if(!selector)return;
+  const ids=game.weapons.map(w=>w.id).filter(id=>Object.hasOwn(survivorFieldElements,id));
+  selector.hidden=!ids.length;
+  selector.replaceChildren();
+  const placeholder=document.createElement("option");
+  placeholder.value="";placeholder.textContent="切換元素領域";placeholder.disabled=true;selector.append(placeholder);
+  for(const id of ids){
+    const option=document.createElement("option");
+    option.value=id;option.textContent=survivorRenewal[id].name;selector.append(option);
+  }
+  selector.value=game.survivorActiveField??"";
+  selector.onchange=()=>{
+    if(W===game&&game.state!=="over")survivorSelectField(game,selector.value);
+    selector.value=game.survivorActiveField??"";
+  };
 }
 
 function survivorPriorityId(id, game) {
