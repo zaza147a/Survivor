@@ -496,6 +496,7 @@ function survivorRefreshRenewalStats(stats){
          'if(solo){survivorRenderSkillOptions();return}if(ki==="sound")'),
         ('{id:"lang",label:"Idioma"},', ''),
         ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u)),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
+        ('addFx(e,t=!1){this.fx.push(e)', 'addFx(e,t=!1){if(!e)return;this.fx.push(e)'),
         ('configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);return w}', 'configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);if(survivorAttackCard(w.id)||survivorAutomaticSupport(w.id))w.survivorBaseRank=survivorBaseSkillRank(this,w);survivorApplyNativeSkillRank(this,w);return w}'),
         ('for(const O of n.starts){if(we[O.skill]?.coffeeKind==="deity")continue;',
          'for(const O of n.starts){if(!survivorRenewalAllowed(O.skill)||we[O.skill]?.coffeeKind==="deity")continue;if(we[O.skill]?.kind==="passive"){survivorEquipPassive(this,O.skill,O.level);continue;}if(survivorAutomaticSupport(O.skill)||O.skill==="ro_wz_estimation")continue;'),
