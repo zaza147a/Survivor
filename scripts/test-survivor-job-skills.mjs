@@ -1101,3 +1101,14 @@ test('pinned job ASPD covers all supported jobs and original stat and equipment 
  assert.equal(renewalBaseAspd(table,'mage','Bow',stats),null);
  assert.equal(renewalBaseAspd(table,'unknown','Fist',stats),null);
 });
+
+import {renewalReplaceBasicCooldown} from './survivor-renewal-stats.mjs';
+test('mapped basic cooldown replaces legacy AGI without losing other haste or difficulty',()=>{
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9);
+ near(renewalReplaceBasicCooldown(1/1.5,1,.4,.5,.5),.4);
+ near(renewalReplaceBasicCooldown(1/2,1,.4,1,.5),.4/1.5);
+ near(renewalReplaceBasicCooldown(2/2,1,.4,1,.5),.8/1.5);
+ near(renewalReplaceBasicCooldown(1/2,1,.4,1,.5,.3),.4/1.5/1.3);
+ near(renewalReplaceBasicCooldown(.01,1,.14,1,.5),.14);
+ assert.equal(renewalReplaceBasicCooldown(.5,0,.4,1,.5),null);
+});
