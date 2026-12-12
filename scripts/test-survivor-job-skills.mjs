@@ -3461,3 +3461,10 @@ test("Solo inventory removes weight and cart prerequisites without removing trad
  assert.ok(tree.jobs.merchant.skills.some(s=>s.id==="overcharge"));
  assert.equal(abilities.survivorRenewalAllowed("cart_revolution"),true);
 });
+
+test("Cart Revolution always uses full-cart damage without inventory weight",()=>{
+ assert.equal(renewal.cart_revolution.ratio,250);
+ assert.equal(abilities.survivorRenewalAllowed("cart_revolution"),true);
+ assert.ok(survivorSkillCatalog.removed.includes("pushcart"));
+ assert.ok(survivorSkillCatalog.removed.includes("enlarge_weight"));
+});
