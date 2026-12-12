@@ -1954,7 +1954,7 @@
       "key": "AS_LEFT",
       "name": "左手修練",
       "rank": 5,
-      "kind": "review"
+      "kind": "leftMastery"
     },
     "ro_as_poisonreact": {
       "key": "AS_POISONREACT",
@@ -1967,7 +1967,7 @@
       "key": "AS_RIGHT",
       "name": "右手修練",
       "rank": 5,
-      "kind": "review"
+      "kind": "rightMastery"
     },
     "ro_as_sonicaccel": {
       "key": "AS_SONICACCEL",
