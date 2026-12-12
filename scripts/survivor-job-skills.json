@@ -1923,8 +1923,26 @@
       "key": "AS_GRIMTOOTH",
       "name": "無影之牙",
       "rank": 5,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "ratio": [
+        120,
+        140,
+        160,
+        180,
+        200
+      ],
+      "hits": 1,
+      "range": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "element": "Weapon",
+      "area": 1,
+      "duration2": 1000
     },
     "ro_as_katar": {
       "key": "AS_KATAR",
