@@ -1890,7 +1890,7 @@
       "key": "AS_ENCHANTPOISON",
       "name": "塗毒",
       "rank": 10,
-      "kind": "native",
+      "kind": "enchantPoison",
       "target": "Support",
       "range": 1,
       "element": "Poison",
