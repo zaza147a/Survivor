@@ -91,7 +91,7 @@ function survivorApplyOriginalCard(stats,id){
     source = replace_once(source, 'for(const k of v.cards){const M=k?Zt[k]:void 0;if(M)for(const E of M.bonuses)o.push($=>E.apply($,1))}',
                           'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
@@ -134,6 +134,14 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const defender=renewalEffectiveMonsterStats(monster,game.time,enemy.survivorQuagmire);
   return renewalDefenseDamage(damage,defender,kind,{ignoreDefense:hit.ignoreDefense===true})??damage;
 }
+function survivorIncomingNormal(game,enemy){
+  const derived=game.stats.ext?.renewalDerived;
+  if(!derived?.complete||!enemy)return null;
+  const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
+  if(!monster)return null;
+  const attacker=renewalEffectiveMonsterStats(monster,game.time,enemy.survivorQuagmire);
+  return renewalNormalAttackAvoidance(attacker,derived,{luckyRoll:ge(),hitRoll:ge()});
+}
 function survivorRefreshRenewalStats(stats){
   const context=stats.ext?.renewalLoadout;
   if(!context||!Number.isInteger(context.level)||context.level<1)return;
@@ -150,6 +158,13 @@ function survivorRefreshRenewalStats(stats){
                           'f=!h&&!o&&(s.survivorCritical??(ge()<n.critChance+this.buffValue("crit")+(s.critBonus??0)+m));')
     source = replace_once(source, 'let y=h?0:Math.max(1,Math.round(t*i));',
                           'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i,s)));')
+    # Only known normal melee contacts are classified; boss spells and fixed hits stay native.
+    source = replace_once(source, 'v&&this.hurtPlayer(p.damage,p)', 'v&&this.hurtPlayer(p.damage,p,false,true)')
+    source = replace_once(source, 'this.hurtPlayer(e.damage,e)}const f=e.def.ranged;', 'this.hurtPlayer(e.damage,e,false,true)}const f=e.def.ranged;')
+    source = replace_once(source, 'hurtPlayer(e,t,s=!1){', 'hurtPlayer(e,t,s=!1,survivorNormal=false){')
+    source = replace_once(source, 'if(!s&&ge()<i){this.addFx(hd(ze("fx_miss"', 'const survivorAvoidance=!s&&survivorNormal?survivorIncomingNormal(this,t):null;if(!s&&(survivorAvoidance!==null?survivorAvoidance!=="hit":ge()<i)){this.addFx(hd(ze("fx_miss"')
+    source = replace_once(source, 'Math.max(1,Math.round((e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))',
+                          'Math.max(1,Math.round(survivorAvoidance==="hit"?(renewalDefenseDamage(e,this.stats.ext.renewalDerived,"weapon")??e)*(1-y):(e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))')
     # Six-stat affixes are applied once, without the legacy refine multiplier.
     # User's equipment rule: no built-in custom bonuses or map-tier growth.
     # Original item scripts are a separate future audit, not silently substituted.
