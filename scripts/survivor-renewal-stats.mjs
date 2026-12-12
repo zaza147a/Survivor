@@ -31,7 +31,7 @@ export function renewalPlayerDerivedStats(level,stats,weaponType="",bonuses={}){
   };
 }
 export function renewalCollectCardFlatBonuses(cards){
-  const result={hit:0,flee:0,critical:0,perfectFlee:0,def:0,mdef:0};
+  const result={hit:0,flee:0,critical:0,perfectFlee:0,def:0,mdef:0,aspdFlat:0,aspdRate:0};
   for(const card of cards){
     const parsed=renewalCardEffects(card);
     if(!parsed)continue;
@@ -292,8 +292,8 @@ export function renewalAffixStats(affixes,quality){
 
 // Parse only audited constant card commands; never execute original script text.
 // Unknown commands are reported rather than approximated as another bonus.
-const renewalCardSimpleKeys=Object.freeze({bStr:"str",bAgi:"agi",bVit:"vit",bInt:"int",bDex:"dex",bLuk:"luk",bMaxHP:"maxHp",bMaxSP:"maxSp",bBaseAtk:"baseAtk",bMatk:"matk",bDef:"def",bMdef:"mdef",bHit:"hit",bFlee:"flee",bFlee2:"perfectFlee",bCritical:"critical"});
-const renewalCardRates=Object.freeze({bHPrecovRate:"hpRecoveryRate",bSPrecovRate:"spRecoveryRate",bMaxHPrate:"maxHpRate",bMaxSPrate:"maxSpRate",bLongAtkDef:"rangedResistance",bLongAtkRate:"rangedDamage",bVariableCastrate:"variableCastRate",bNoMagicDamage:"magicImmunity",bUseSPrate:"spCostRate",bSpeedRate:"speedRate",bShortWeaponDamageReturn:"meleeReflect",bMagicDamageReturn:"magicReflect",bCritAtkRate:"criticalDamage"});
+const renewalCardSimpleKeys=Object.freeze({bStr:"str",bAgi:"agi",bVit:"vit",bInt:"int",bDex:"dex",bLuk:"luk",bMaxHP:"maxHp",bMaxSP:"maxSp",bBaseAtk:"baseAtk",bMatk:"matk",bDef:"def",bMdef:"mdef",bHit:"hit",bFlee:"flee",bFlee2:"perfectFlee",bCritical:"critical",bAspd:"aspdFlat"});
+const renewalCardRates=Object.freeze({bHPrecovRate:"hpRecoveryRate",bSPrecovRate:"spRecoveryRate",bMaxHPrate:"maxHpRate",bMaxSPrate:"maxSpRate",bLongAtkDef:"rangedResistance",bLongAtkRate:"rangedDamage",bVariableCastrate:"variableCastRate",bNoMagicDamage:"magicImmunity",bUseSPrate:"spCostRate",bSpeedRate:"speedRate",bShortWeaponDamageReturn:"meleeReflect",bMagicDamageReturn:"magicReflect",bCritAtkRate:"criticalDamage",bAspdRate:"aspdRate"});
 const renewalCardIndexed=Object.freeze({bAddEle:"damageElement",bAddRace:"damageRace",bSubRace:"resistRace",bSubEle:"resistElement",bAddEff:"attackStatus",bResEff:"resistStatus",bAddRace2:"damageRaceGroup",bCriticalAddRace:"criticalRace",bExpAddRace:"expRace",bSPGainRace:"spGainRace"});
 const renewalCardFlags=Object.freeze({bUnbreakableArmor:"unbreakableArmor",bNoCastCancel:"noCastCancel",bNoWalkDelay:"noWalkDelay",bNoSizeFix:"noSizeFix"});
 export function renewalCardEffects(card){
@@ -384,4 +384,11 @@ export function renewalPriorityWeaponUpdate(game,dt,isAttack){
 export function renewalCanUseAttackChannel(game,weapon,isAttack){
  if(weapon.id!==game.basicAttack&&!isAttack(weapon.id))return true;
  return renewalAttackRecoveryReady(game)&&!game.weapons.some(w=>w!==weapon&&w.casting&&(w.id===game.basicAttack||isAttack(w.id)));
+}
+
+// Pinned status.cpp: percentage ASPD uses the remaining gap to 195 (min 2),
+// then pc.cpp bAspd contributes flat points. Clamp only at the final stage.
+export function renewalEquipmentAspd(base,flat=0,rate=0){
+ if(![base,flat,rate].every(Number.isFinite))return null;
+ return Math.min(193,Math.max(0,Math.trunc(base)+Math.trunc(Math.max(195-Math.trunc(base),2)*rate/100)+Math.trunc(flat)));
 }
