@@ -312,7 +312,7 @@ function survivorRefreshRenewalStats(stats){
                           'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i,s)));')
     # Replace, rather than multiply, the native element factor for mapped basic attacks.
     source = replace_once(source, 'const u=s.element?wS(s.element,e.def.id):this.hitElementMult(s.src,e.def.id);',
-                          'const survivorElementRate=survivorOriginalHitElement(this,e,s);if(survivorElementRate!==null&&survivorElementRate<=0)return;const u=survivorElementRate===null?(s.element?wS(s.element,e.def.id):this.hitElementMult(s.src,e.def.id)):survivorElementRate/100;')
+                          'const survivorElementRate=s.survivorIgnoreElement?100:survivorOriginalHitElement(this,e,s);if(survivorElementRate!==null&&survivorElementRate<=0)return;const u=s.survivorIgnoreElement?1:survivorElementRate===null?(s.element?wS(s.element,e.def.id):this.hitElementMult(s.src,e.def.id)):survivorElementRate/100;')
     # Apply only to explicitly classified original basic weapon hits.
     source = replace_once(source, 'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0))',
                           'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0)+(s.survivorCritical===true?(n.ext?.renewalLoadout?.damageRates?.criticalDamage??0)/100:0))')

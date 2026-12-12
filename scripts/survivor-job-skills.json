@@ -4133,8 +4133,24 @@
       "key": "NJ_KASUMIKIRI",
       "name": "霧裡砍劈",
       "rank": 10,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "range": -1,
+      "cd": 500,
+      "ratio": [
+        120,
+        140,
+        160,
+        180,
+        200,
+        220,
+        240,
+        260,
+        280,
+        300
+      ],
+      "hits": -2,
+      "element": "Weapon"
     },
     "ro_nj_kirikage": {
       "key": "NJ_KIRIKAGE",
@@ -4332,8 +4348,22 @@
       "key": "NJ_ZENYNAGE",
       "name": "投擲金錢",
       "rank": 10,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "range": 9,
+      "delay": 5000,
+      "zeny": [
+        500,
+        1000,
+        1500,
+        2000,
+        2500,
+        3000,
+        3500,
+        4000,
+        4500,
+        5000
+      ]
     },
     "ro_pr_aspersio": {
       "key": "PR_ASPERSIO",

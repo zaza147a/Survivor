@@ -1626,3 +1626,59 @@ test("Crimson Fire Formation excludes the center and spends charges independentl
   schedules.shift().run();
   assert.equal(schedules.length, 0);
 });
+
+test('Throw Zeny checks available funds in aim and fire and charges only its rolled hit', () => {
+  const id = 'ro_nj_zenynage';
+  const enemy = {x: 90, y: 0, def: {}};
+  const weapon = registry[id].create();
+  weapon.survivorBaseRank = 10;
+  weapon.mod = () => ({dmg: 0});
+  const hits = [];
+  const game = {time: 1, zeny: 4999, player: {x: 0, y: 0}, stats: {},
+    priorityEnemies: () => [enemy], damageEnemy: (_enemy, damage, hit) => hits.push({damage, hit})};
+  assert.equal(weapon.aim(game), null);
+  assert.equal(weapon.fire(game, {kind: 'enemy', e: enemy}), false);
+  assert.equal(game.zeny, 4999);
+  game.zeny = 5000;
+  assert.ok(weapon.aim(game));
+  assert.equal(weapon.fire(game), true);
+  assert.equal(game.zeny, 0);
+  assert.equal(hits[0].damage, 5000);
+  assert.equal(hits[0].hit.final, true);
+  assert.equal(hits[0].hit.survivorIgnoreElement, true);
+  enemy.def.boss = 'mvp';
+  game.zeny = 5000;
+  assert.equal(weapon.fire(game), true);
+  assert.ok(hits[1].damage >= 1666 && hits[1].damage <= 3333);
+  assert.equal(game.zeny, 5000 - hits[1].damage);
+  assert.equal(renewal[id].delay, 5000);
+  assert.equal(abilities.survivorAttackCard(id), true);
+});
+
+test('Vanishing Slash lands one weapon hit, displays two numbers and enters Hiding', () => {
+  const id = 'ro_nj_kasumikiri';
+  const enemy = {x: 30, y: 0, def: {}};
+  const weapon = registry[id].create();
+  weapon.survivorBaseRank = 10;
+  weapon.element = 'fire';
+  weapon.mod = () => ({dmg: 0});
+  const shown = [], landed = [];
+  const game = {time: 1, player: {x: 0, y: 0}, stats: {atk: 101}, priorityEnemies: () => [enemy],
+    damageEnemy(_enemy, damage, hit) { landed.push([damage, hit]); this.addNumber(damage); },
+    addNumber: n => shown.push(n), schedule: (_delay, effect) => effect(),
+    hidePlayer(seconds) { this.hiddenUntil = this.time + seconds; }};
+  assert.equal(weapon.fire(game), true);
+  assert.equal(landed.length, 1);
+  assert.equal(landed[0][0], 303);
+  assert.equal(landed[0][1].element, 'fire');
+  assert.deepEqual(shown, [152, 151]);
+  assert.equal(game.survivorHideSkill, 'hiding');
+  assert.equal(game.hiddenUntil, 11);
+  assert.equal(weapon.finalCooldown(game), .5);
+  game.hiddenUntil = 25;
+  assert.equal(weapon.fire(game), true);
+  assert.equal(game.hiddenUntil, 25);
+  enemy.dead = true;
+  assert.equal(weapon.fire(game), false);
+  assert.equal(landed.length, 2);
+});

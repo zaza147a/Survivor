@@ -136,6 +136,11 @@ function survivorRenewalDescription(id, rank = 1) {
     const hits = survivorRenewalValue(skill.hits, rank);
     return "對單一敵人造成 " + hits + " 段" + survivorRenewalElements[skill.element] + "屬性魔法傷害，每段 " + skill.ratio + "％。";
   }
+  if (id === "ro_nj_zenynage") {
+    const min = survivorRenewalValue(skill.zeny, rank);
+    return "至少需 " + min + " Zeny；造成 " + min + "～" + 2 * min + " 點基礎傷害，對 Boss 為三分之一，實際扣款不超過持有金額。攻擊後延遲5秒。";
+  }
+  if (id === "ro_nj_kasumikiri") return "造成 " + (100 + 20 * rank) + "％武器傷害，顯示2段，並進入短暫隱匿（倖存者適配）。";
   if (id === "ro_nj_kaensin") return "在周圍24格架設火炎陣，持續20秒。每格最多命中 " + (4 + Math.ceil(rank / 2)) + " 次，每次造成50％火屬性魔法傷害。";
   if (id === "ro_sm_fatalblow") return "狂擊達6級後，命中可造成暈眩，基礎機率隨狂擊等級與 Base 等級提高。";
   if (id === "crazy_uproar") return "STR +4、ATK +30，持續10秒，冷卻30秒。";
@@ -481,7 +486,7 @@ function survivorSpearTargets(game, target) {
 // Candidate skill-specific STR assets already present in the Survivor manifest.
 // Generic element impacts remain only as fallback for unmapped attacks.
 const survivorRenewalImpactFx = Object.freeze({
-  holy_cross: "str_cross", crazy_uproar: "str_loud",
+  holy_cross: "str_cross", crazy_uproar: "str_loud", ro_nj_zenynage: "str_maemor",
   flaming_petals: "str_firehit1", ro_nj_hyousensou: "str_waterhit", lightning_strike: "str_windhit1",
   ro_nj_hyousyouraku: "str_waterhit", ro_nj_raigekisai: "str_thunderstorm", ro_nj_kamaitachi: "str_windhit3",
   ro_as_splasher: "str_venomsplasher", envenom: "str_invenom", holy_light: "str_holyhit", ro_gs_dust: "str_dust", rapid_shower: "fx_rapidshower",
@@ -1170,6 +1175,38 @@ function survivorNinjaAreaAttack(game, weapon, skill, target, rank) {
   return true;
 }
 
+function survivorThrowZeny(game, weapon, skill, target, rank, roll = Math.random) {
+  const minimum = survivorRenewalValue(skill.zeny, rank);
+  if (!target || target.dead || target.removed || target.hiddenUntil > game.time ||
+      !(minimum > 0) || !Number.isFinite(game.zeny) || game.zeny < minimum) return false;
+  const rolled = minimum + Math.floor(roll() * (minimum + 1));
+  const damage = Math.min(Math.floor(game.zeny), target.def?.boss ? Math.floor(rolled / 3) : rolled);
+  game.zeny -= damage;
+  game.damageEnemy(target, damage, {src: weapon.id, part: "技能", final: true, survivorIgnoreElement: true,
+    fromX: game.player.x, fromY: game.player.y});
+  coffeePlayImpact(game, target, survivorRenewalImpactFx[weapon.id]);
+  return true;
+}
+
+function survivorVanishingSlash(game, weapon, skill, target, rank) {
+  if (!target || target.dead || target.removed || target.hiddenUntil > game.time) return false;
+  const {dmg, hit} = weapon.mod(game);
+  const multiplier = survivorRenewalValue(skill.ratio, rank) / 100;
+  const damage = Math.round(Math.max(1, game.stats.atk) * multiplier * (1 + dmg));
+  const element = game.stats.ext?.renewalEnchantPoison ? "poison" : weapon.element;
+  survivorDisplaySplitHit(game, 2, () => game.damageEnemy(target, damage, {
+    ...hit, src: weapon.id, part: "技能", element, survivorAttackKind: "weapon",
+    fromX: game.player.x, fromY: game.player.y,
+  }));
+  coffeePlayImpact(game, target, survivorSkillFx[element] ?? "str_dkhit");
+  const duration = Math.min(10, 5 + rank * .5);
+  if (!(game.hiddenUntil >= game.time + duration)) {
+    game.hidePlayer(duration);
+    game.survivorHideSkill = "hiding";
+  }
+  return true;
+}
+
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -1178,6 +1215,8 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   if (["ninjaIceMeteor", "ninjaLightning", "ninjaWindLine"].includes(skill.behavior)) {
     return survivorNinjaAreaAttack(game, weapon, skill, target, rank);
   }
+  if (weapon.id === "ro_nj_zenynage") return survivorThrowZeny(game, weapon, skill, target, rank);
+  if (weapon.id === "ro_nj_kasumikiri") return survivorVanishingSlash(game, weapon, skill, target, rank);
   if (weapon.id === "ro_nj_kaensin") return survivorCrimsonFireFormation(game, weapon, skill, rank);
   if (weapon.id === "grimtooth") return survivorGrimtooth(game,weapon,skill,target,rank);
   if (weapon.id === "ro_as_splasher") return survivorVenomSplasher(game,weapon,skill,target,rank);
@@ -1399,6 +1438,7 @@ function survivorRenewalWeapon(id, skill, create) {
   };
   weapon.aim = game => {
     if (id === "ro_wz_estimation") return null;
+    if (id === "ro_nj_zenynage" && !(game.zeny >= survivorRenewalValue(skill.zeny, survivorBaseSkillRank(game, weapon)))) return null;
     if (id === "ro_nj_kaensin") {
       const field = game.survivorNinjaField;
       if (field?.end > game.time && field.cells.some(cell => cell.charges)) return null;
