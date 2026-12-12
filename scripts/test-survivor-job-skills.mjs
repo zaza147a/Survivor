@@ -1406,3 +1406,16 @@ test("Sonic Acceleration affects Sonic Blow damage only",()=>{
  assert.equal(registry.ro_as_sonicaccel.kind,"passive");
  assert.equal(abilities.survivorAttackCard("ro_as_sonicaccel"),false);
 });
+
+test("Enchant Poison is automatic support and overrides weapon skill element only",()=>{
+ const target={x:40,y:0,def:{}},ext={renewalEnchantPoison:10};
+ assert.equal(abilities.survivorAutomaticSupport("enchant_poison"),true);
+ assert.equal(abilities.survivorAttackCard("enchant_poison"),false);
+ assert.equal(cast("bash",1,{enemies:[target],ext})[0].effect.element,"poison");
+ assert.equal(cast("firebolt",1,{enemies:[target],ext})[0].effect.element,"fire");
+ const game={time:0,schedule:()=>{}},enemy={hp:1000,maxHp:1000,def:{}};
+ const options={chance:.075,duration:100,source:"enchant_poison"};
+ assert.equal(abilities.survivorEnvenomPoison(game,enemy,10,()=>.075,options),false);
+ assert.equal(abilities.survivorEnvenomPoison(game,enemy,10,()=>.074,options),true);
+ assert.equal(enemy.survivorPoisonEnd,100);
+});
