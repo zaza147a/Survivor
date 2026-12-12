@@ -355,7 +355,6 @@
       "call_homunculus",
       "ro_am_rest",
       "ro_am_resurrecthomun",
-      "ro_am_berserkpitcher",
       "ro_sl_alchemist"
     ],
     "star_gladiator": [
@@ -933,10 +932,6 @@
       "name": "復活生命體",
       "rank": 5
     },
-    "ro_am_berserkpitcher": {
-      "name": "菠色克投擲",
-      "rank": 1
-    },
     "ro_sg_feel": {
       "name": "太陽和月亮和星星的感覺",
       "rank": 3
@@ -1367,13 +1362,6 @@
       "name": "斧頭使用熟練度",
       "rank": 10,
       "kind": "axeMastery"
-    },
-    "ro_am_berserkpitcher": {
-      "key": "AM_BERSERKPITCHER",
-      "name": "菠色克投擲",
-      "rank": 1,
-      "kind": "review",
-      "target": "Support"
     },
     "homunculus": {
       "key": "AM_BIOETHICS",
@@ -6166,6 +6154,7 @@
     "ro_am_cp_helm",
     "ro_bs_repairweapon",
     "ro_cr_devotion",
-    "ro_bs_unfairlytrick"
+    "ro_bs_unfairlytrick",
+    "ro_am_berserkpitcher"
   ]
 }

@@ -38,7 +38,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 319);
+  assert.equal(Object.keys(renewal).length, 318);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -3430,4 +3430,12 @@ test("Combat currency costs and Unfair Trick are removed",()=>{
  const weapon=registry.mammonite.create();weapon.survivorBaseRank=10;weapon.mod=()=>({dmg:0,hit:{}});
  const game={time:0,zeny:0,player:{x:0,y:0},stats:{atk:100,matk:100,ext:{}},priorityEnemies:()=>[enemy],enemiesInRadius:()=>[enemy],damageEnemy:(_e,d)=>hits.push(d),schedule:(_d,fn)=>fn(),fxRoom:()=>false};
  assert.equal(weapon.fire(game),true);assert.equal(game.zeny,0);assert.equal(hits[0],600);
+});
+
+test("Berserk Pitcher is excluded because carried attack-speed potions last the run",()=>{
+ const id="ro_am_berserkpitcher",tree=read("./survivor-ro-skill-tree.json");
+ assert.ok(survivorSkillCatalog.removed.includes(id));
+ assert.equal(abilities.survivorRenewalAllowed(id),false);
+ assert.equal(abilities.survivorCatalogJobPool("alchemist").includes(id),false);
+ assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
 });
