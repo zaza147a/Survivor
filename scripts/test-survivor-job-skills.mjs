@@ -1112,3 +1112,16 @@ test('mapped basic cooldown replaces legacy AGI without losing other haste or di
  near(renewalReplaceBasicCooldown(.01,1,.14,1,.5),.14);
  assert.equal(renewalReplaceBasicCooldown(.5,0,.4,1,.5),null);
 });
+
+import {renewalAttackRecoveryReady,renewalCommitAttackRecovery} from './survivor-renewal-stats.mjs';
+test('shared attack recovery rejects simultaneous attacks and respects simulation clock',()=>{
+ const game={time:0};
+ assert.equal(renewalCommitAttackRecovery(game,.2),true);
+ assert.equal(renewalCommitAttackRecovery(game,.2),false);
+ game.time=.19;assert.equal(renewalAttackRecoveryReady(game),false);
+ game.time=.2;assert.equal(renewalCommitAttackRecovery(game,.01),true);
+ game.time=.339;assert.equal(renewalAttackRecoveryReady(game),false);
+ game.time=.34;assert.equal(renewalCommitAttackRecovery(game,.14,.5),true);
+ game.time=.839;assert.equal(renewalAttackRecoveryReady(game),false);
+ game.time=.84;assert.equal(renewalAttackRecoveryReady(game),true);
+});
