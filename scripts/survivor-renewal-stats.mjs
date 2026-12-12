@@ -560,3 +560,27 @@ export function renewalCanonicalElement(value){
  if(typeof value!=="string")return null;
  return ["Neutral","Water","Earth","Fire","Wind","Poison","Holy","Dark","Ghost","Undead"].find(x=>x.toLowerCase()===value.toLowerCase())??null;
 }
+
+// Original status rates are in units of 1/10000. Keep offensive and defensive
+// effects separate; bAddEff2 (self), skill-specific and conditional scripts
+// require their own event handlers.
+export function renewalCollectStatusRates(items){
+ const result={attack:{},resist:{}};
+ for(const item of items){
+  if(!["Weapon","Armor","Card"].includes(item?.Type)||typeof item.Script!=="string")continue;
+  if(/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(item.Script))continue;
+  const commands=item.Script.split(";").map(c=>c.trim()).filter(Boolean);
+  if(commands.some(c=>! /^(?:bonus[2-5]?\s+b\w+(?:\s*,[^;{}]+)?|skill\s+"[A-Z0-9_]+"\s*,\s*\d+|\.@r\s*=\s*getrefine\(\))$/.test(c)))continue;
+  for(const c of commands){
+   const m=/^bonus2\s+(bAddEff|bResEff)\s*,\s*Eff_(\w+)\s*,\s*(-?\d+)$/.exec(c);
+   if(!m||!Number.isSafeInteger(Number(m[3])))continue;
+   const group=result[m[1]==="bAddEff"?"attack":"resist"],key=m[2].toLowerCase();
+   group[key]=(group[key]??0)+Number(m[3]);
+  }
+ }
+ return result;
+}
+export function renewalStatusChance(base,resist=0){
+ if(!Number.isFinite(base)||!Number.isFinite(resist))return null;
+ return Math.max(0,Math.min(1,base/10000*Math.max(0,1-resist/10000)));
+}
