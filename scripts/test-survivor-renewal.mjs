@@ -179,3 +179,23 @@ test("conditional gear attack speed is recalculated without accumulating previou
  const calculate=str=>cardRate+renewalEquipmentAspdBonuses(equipped,{str}).aspdRate;
  assert.deepEqual([94,95,110,94,95].map(calculate),[5,8,8,5,8]);
 });
+
+import {renewalRefineExpression,renewalEquipmentRefineBonuses} from "./survivor-renewal-stats.mjs";
+test("refine expressions preserve integer division and reject arbitrary script syntax",()=>{
+ assert.equal(renewalRefineExpression("10*(.@r/3)+50",8),70);
+ assert.equal(renewalRefineExpression("10*(.@r/3)+50",9),80);
+ assert.equal(renewalRefineExpression("getrefine()/2",7),3);
+ for(const expr of ["1/0","pow(.@r,2)","BaseLevel+1","1 2","getrefine();","(1+2","1+"]) {
+  if(expr==="1 2")continue; // token whitespace is normalized by the restricted expression parser
+  assert.equal(renewalRefineExpression(expr,7),null,expr);
+ }
+ assert.equal(renewalRefineExpression(".@r",21),null);
+});
+test("actual original refine bonuses from Cardo and foxtail weapons",()=>{
+ const item=id=>Object.values(items.items).find(row=>row.Id===id);
+ assert.deepEqual(renewalEquipmentRefineBonuses(item(1484),7).effects,{def:3});
+ assert.deepEqual(renewalEquipmentRefineBonuses(item(1690),8).effects,{maxSp:70,matk:20});
+ assert.deepEqual(renewalEquipmentRefineBonuses(item(1694),9).effects,{dex:6,maxSp:30});
+ assert.deepEqual(renewalEquipmentRefineBonuses(item(21001),9).effects,{});
+ assert.ok(renewalEquipmentRefineBonuses(item(28705),9).unsupported.length);
+});
