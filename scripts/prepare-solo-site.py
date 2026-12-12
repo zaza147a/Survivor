@@ -217,6 +217,13 @@ function survivorIncomingBaseDamage(game,enemy,nativeDamage){
   const original=renewalEffectiveMonsterStats(monster,game.time,enemy.survivorQuagmire);
   return renewalScaledMonsterNormalAttack(original,enemy.def.damage,nativeDamage,ge())??nativeDamage;
 }
+function survivorIncomingAffinity(game,enemy,element){
+  const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
+  const rates=game.stats.ext?.renewalLoadout?.affinityRates;
+  if(!rates)return 1;
+  // An ordinary weapon attack is neutral unless explicitly attributed otherwise.
+  return renewalAffinityMultiplier(rates,monster,{incoming:true,attackElement:element??"Neutral"});
+}
 function survivorIncomingNormal(game,enemy){
   const derived=game.stats.ext?.renewalDerived;
   if(!derived?.complete||!enemy)return null;
@@ -257,7 +264,7 @@ function survivorRefreshRenewalStats(stats){
                           'this.hurtPlayer(b,e,false,undefined,false,u&&!!e.def.ranged?.arrow),!0):p>o')
     # Only known normal melee contacts are classified; boss spells and fixed hits stay native.
     source = replace_once(source, 'if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
-                          'if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e);if(!s&&survivorRanged)e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.rangedResistance??0)/100);if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
+                          'if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e);if(!s&&(survivorNormal||survivorRanged))e*=survivorIncomingAffinity(this,t,element);if(!s&&survivorRanged)e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.rangedResistance??0)/100);if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
     source = replace_once(source, 'v&&this.hurtPlayer(p.damage,p)', 'v&&this.hurtPlayer(p.damage,p,false,undefined,true)')
     source = replace_once(source, 'this.hurtPlayer(e.damage,e)}const f=e.def.ranged;', 'this.hurtPlayer(e.damage,e,false,undefined,true)}const f=e.def.ranged;')
     source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false){')
