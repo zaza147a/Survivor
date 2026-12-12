@@ -1252,3 +1252,18 @@ test("negative original skill ranges preserve minimum listed reach",()=>{
   assert.equal(w.reach({stats:{atkRange:400}}),400,id);
  }
 });
+
+test("completed casts retarget unavailable enemies instead of consuming cooldown",()=>{
+ const w=registry.coldbolt.create(),target={x:40,y:0,def:{}},dead={...target,dead:true},removed={...target,removed:true},hidden={...target,hiddenUntil:10},hits=[];
+ w.survivorBaseRank=3;
+ w.mod=()=>({dmg:0,reach:0,hit:{}});
+ const game={time:0,zeny:1000,player:{x:0,y:0},stats:{atk:100,matk:100},priorityEnemies:()=>[dead,removed,hidden,target],fxRoom:()=>false,schedule:(_delay,fn)=>fn(),damageEnemy:(enemy,damage)=>hits.push({enemy,damage})};
+ for(const invalid of [dead,removed,hidden]){
+  assert.equal(w.fire(game,{kind:"enemy",e:invalid}),true);
+  assert.equal(w.shot.e,target);
+ }
+ assert.equal(hits.length,9);
+ assert.ok(hits.every(h=>h.enemy===target));
+ game.priorityEnemies=()=>[dead,removed,hidden];
+ assert.equal(w.fire(game,{kind:"enemy",e:dead}),false);
+});
