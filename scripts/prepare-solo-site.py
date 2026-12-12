@@ -91,7 +91,7 @@ function survivorApplyOriginalCard(stats,id){
     source = replace_once(source, 'for(const k of v.cards){const M=k?Zt[k]:void 0;if(M)for(const E of M.bonuses)o.push($=>E.apply($,1))}',
                           'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
@@ -134,6 +134,13 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const defender=renewalEffectiveMonsterStats(monster,game.time,enemy.survivorQuagmire);
   return renewalDefenseDamage(damage,defender,kind,{ignoreDefense:hit.ignoreDefense===true})??damage;
 }
+function survivorIncomingBaseDamage(game,enemy,nativeDamage){
+  if(!game.stats.ext?.renewalDerived?.complete||!enemy||game.endless||enemy.trap)return nativeDamage;
+  const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
+  if(!monster)return nativeDamage;
+  const original=renewalEffectiveMonsterStats(monster,game.time,enemy.survivorQuagmire);
+  return renewalScaledMonsterNormalAttack(original,enemy.def.damage,nativeDamage,ge())??nativeDamage;
+}
 function survivorIncomingNormal(game,enemy){
   const derived=game.stats.ext?.renewalDerived;
   if(!derived?.complete||!enemy)return null;
@@ -159,6 +166,8 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'let y=h?0:Math.max(1,Math.round(t*i));',
                           'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i,s)));')
     # Only known normal melee contacts are classified; boss spells and fixed hits stay native.
+    source = replace_once(source, 'if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
+                          'if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e);if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
     source = replace_once(source, 'v&&this.hurtPlayer(p.damage,p)', 'v&&this.hurtPlayer(p.damage,p,false,undefined,true)')
     source = replace_once(source, 'this.hurtPlayer(e.damage,e)}const f=e.def.ranged;', 'this.hurtPlayer(e.damage,e,false,undefined,true)}const f=e.def.ranged;')
     source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false){')
