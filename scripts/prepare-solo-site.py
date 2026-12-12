@@ -713,7 +713,9 @@ for (const [id, node] of Object.entries(Js)) {
     )
     html = replace_once(html, '      </div>\n      <div id="skillbar"></div>', """        <div id="solo-battle-options" hidden aria-label="單人戰鬥設定">
           <label>倍速 <select id="solo-speed"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label>
-          <button id="solo-estimation" class="ro-btn small" type="button" hidden>怪物情報</button>\n          <select id="solo-element-field" aria-label="切換元素領域" hidden></select>\n          <select id="solo-hindsight" aria-label="自動念咒魔法" hidden></select>
+          <button id="solo-estimation" class="ro-btn small" type="button" hidden>怪物情報</button>
+          <button id="solo-ro_ht_removetrap" class="ro-btn small" type="button" hidden>陷阱移除</button>
+          <button id="solo-ro_ht_springtrap" class="ro-btn small" type="button" hidden>爆破陷阱</button>\n          <select id="solo-element-field" aria-label="切換元素領域" hidden></select>\n          <select id="solo-hindsight" aria-label="自動念咒魔法" hidden></select>
           <label>掛機 <select id="solo-movement"><option value="off">關閉</option><option value="still">站樁</option><option value="smart">智慧</option><option value="circle">繞圈</option></select></label>
         </div>
       </div>

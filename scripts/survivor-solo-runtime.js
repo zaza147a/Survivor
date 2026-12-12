@@ -42,6 +42,7 @@ function survivorApplyBattleOptions(game) {
   survivorCloseMonsterInfo();
   const estimation=document.getElementById('solo-estimation');
   if(estimation){estimation.hidden=!game.loadout?.survivorEstimation;estimation.onclick=()=>{if(W===game&&!survivorManualEstimation(game))estimation.title='附近沒有可查詢的怪物';};}
+  for(const id of ["ro_ht_removetrap","ro_ht_springtrap"]){const button=document.getElementById("solo-"+id);if(button){button.hidden=!game.weapons?.some(w=>w.id===id);button.onclick=()=>{if(W===game&&!survivorManualTrapRemoval(game,id))button.title="附近沒有可解除的陷阱";};}}
   survivorBindFieldSelector(game);
   survivorBindHindsightSelector(game);
   const normal = survivorNormalRun(game);
@@ -396,6 +397,7 @@ function survivorAdvance(game, elapsed) {
 function survivorSettle(game, characterId, abandoned) {
   survivorCloseMonsterInfo();
   const estimation=document.getElementById('solo-estimation');if(estimation){estimation.hidden=true;estimation.onclick=null;}
+  for(const id of ["ro_ht_removetrap","ro_ht_springtrap"]){const button=document.getElementById("solo-"+id);if(button){button.hidden=true;button.onclick=null;}}
   document.getElementById("solo-battle-options").hidden = true;
   const canRetry = !abandoned && survivorNormalRun(game) && characterId !== "dev";
   document.getElementById("solo-retry-option").hidden = !canRetry;

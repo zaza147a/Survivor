@@ -267,6 +267,7 @@ async function survivorStartPreview(form, skills, reopen) {
       game.trainingHit({element: "poison", ordinary: true});
       if (game.survivorPoisonReact?.boost && basicWeapon) basicWeapon.timer = 0;
     };
+    for(const id of ["ro_ht_removetrap","ro_ht_springtrap"]){const button=survivorPreviewElement(id);button.hidden=!skills.includes(id);button.onclick=()=>{if(survivorPreview===room&&!survivorManualTrapRemoval(game,id))telemetry.textContent="附近沒有可解除的陷阱";};}
     const estimation=survivorPreviewElement("estimation");
     estimation.hidden=!loadout.survivorEstimation;
     estimation.onclick=()=>{if(survivorPreview===room&&!survivorManualEstimation(game))telemetry.textContent="附近沒有可查詢的怪物";};

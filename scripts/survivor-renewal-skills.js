@@ -137,6 +137,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if (!skill) return "本階段額外技能，暫停使用。";
   if (id === "energy_coat") return "固定詠唱5秒，10秒內減少已分類的武器普攻與單體魔法傷害18％。";
   if (id === "ro_ht_falcon") return "習得後可使用獵鷹技能。";
+  if (skill.kind === "trapRemove") return id === "ro_ht_springtrap" ? "命令獵鷹解除"+survivorRenewalValue(skill.range,rank)+"格內尚未觸發的陷阱。手動操作，不造成傷害。" : "手動解除兩格內自己的陷阱，不造成傷害。";
   if (id === "detecting") return "命令獵鷹揭露指定區域7×7格內的普通隱匿怪物，不造成傷害。";
   if (id === "blitz_beat") return "命令獵鷹攻擊目標及周圍敵人，造成 " + rank + " 段傷害。每段受 AGI、DEX 與鋼製喙加成。";
   if (id === "ro_ht_steelcrow") return "每次獵鷹突擊命中增加 " + (6 * survivorTenRank(rank)) + " 點基礎傷害。";
@@ -349,6 +350,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
   switch (mode) {
     case "hunterTrap": return survivorPlaceHunterTrap(game, weapon, skill, target, rank);
     case "falconDetect": return survivorFalconDetect(game, weapon, skill, target);
+    case "trapRemove": return survivorRemoveHunterTrap(game, weapon, skill, target);
     case "autoGuard":
     case "shrink": {
       if (!game.loadout?.shield) return false;
@@ -2353,6 +2355,7 @@ function survivorPlaceHunterTrap(game, weapon, skill, point, rank) {
   game.survivorHunterTraps.push(trap);
   const interval = skill.interval/1000;
   const pulse = () => {
+    if (!game.survivorHunterTraps?.includes(trap) || trap.survivorDisarmed) return;
     const trigger = game.time < trap.end && !game.player.dead &&
       survivorHunterTrapTargets(game,trap.x,trap.y,1).find(enemy => survivorHunterTrapTriggers(skill, enemy));
     if (!trigger && game.time < trap.end && !game.player.dead) {
@@ -2366,6 +2369,27 @@ function survivorPlaceHunterTrap(game, weapon, skill, point, rank) {
   return true;
 }
 
+function survivorTrapRemovalTarget(game, weapon, skill) {
+  if (weapon.id === "ro_ht_springtrap" && !survivorFalconAvailable(game)) return null;
+  const {x,y}=game.player, reach=survivorRenewalValue(skill.range,survivorBaseSkillRank(game,weapon))*32;
+  return (game.survivorHunterTraps??[]).filter(t=>t.end>game.time&&!t.survivorDisarmed&&
+    Math.hypot(t.x-x,t.y-y)<=reach&&(!game.walk?.lineClear||game.walk.lineClear(x,y,t.x,t.y)))
+    .sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]??null;
+}
+function survivorRemoveHunterTrap(game, weapon, skill, trap) {
+  if (!trap || survivorTrapRemovalTarget(game,weapon,skill)!==trap) return false;
+  trap.survivorDisarmed=true;
+  game.survivorHunterTraps=game.survivorHunterTraps.filter(t=>t!==trap);
+  return true;
+}
+function survivorManualTrapRemoval(game,id) {
+  if (!game || game.state!=="playing" || game.player.dead) return false;
+  const skill=survivorRenewal[id];
+  const weapon=game.weapons?.find(w=>w.id===id);
+  if (!weapon || skill?.kind!=="trapRemove") return false;
+  const target=survivorTrapRemovalTarget(game,weapon,skill);
+  return !!target && weapon.fire(game,{kind:"ground",e:target});
+}
 // Smokie TF_HIDING: 5% when below half HP in melee, 0.5s cast, 5s reuse.
 function survivorTrySmokieHide(game, enemy, distance, random) {
   if (enemy.def?.id !== "smokie" || !survivorSageOrdinaryTarget(game, enemy) ||
@@ -2725,6 +2749,7 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if (skill.kind === "trapRemove") return null;
     if (skill.kind === "falconDetect") { const point = survivorFalconDetectTarget(game, weapon, skill); return point ? {kind:"ground", e:point} : null; }
     if (id === "blitz_beat" && !survivorFalconAvailable(game)) return null;
     if (id === "ro_wz_waterball" && game.survivorWaterBallActive) return null;
@@ -2915,7 +2940,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
