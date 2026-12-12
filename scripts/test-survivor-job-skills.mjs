@@ -1087,3 +1087,17 @@ test('ASPD 193 caps basic attack interval independently of simulation speed',()=
  assert.equal(renewalCapBasicInterval(0),null);
  assert.ok(Math.abs(3/renewalAspdInterval(193)-21.428571428571427)<1e-9);
 });
+
+import {renewalBaseAspd} from './survivor-renewal-stats.mjs';
+test('pinned job ASPD covers all supported jobs and original stat and equipment penalties',()=>{
+ const table=read('./survivor-renewal-aspd.json').jobs;
+ assert.deepEqual(Object.keys(table).sort(),Object.keys(survivorSkillCatalog.byJob).sort());
+ const stats={agi:100,dex:100};
+ assert.equal(renewalBaseAspd(table,'swordsman','1hSword',stats),169);
+ assert.equal(renewalBaseAspd(table,'swordsman','1hSword',stats,{shield:true}),164);
+ assert.equal(renewalBaseAspd(table,'assassin','Dagger',stats,{offhand:'Dagger'}),164);
+ assert.equal(renewalBaseAspd(table,'archer','Bow',stats),166);
+ assert.equal(renewalBaseAspd(table,'archer','Bow',stats,{skillAgiRate:10}),171);
+ assert.equal(renewalBaseAspd(table,'mage','Bow',stats),null);
+ assert.equal(renewalBaseAspd(table,'unknown','Fist',stats),null);
+});
