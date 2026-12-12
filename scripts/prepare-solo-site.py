@@ -92,7 +92,7 @@ function survivorApplyOriginalCard(stats,id){
                           'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
     source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalPriorityWeaponUpdate,renewalCanUseAttackChannel} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalPriorityWeaponUpdate,renewalCanUseAttackChannel,renewalEquipmentAspd} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
@@ -218,7 +218,9 @@ function survivorRefreshRenewalStats(stats){
   stats.ext.renewalDerived={...renewalPlayerDerivedStats(context.level,stats,context.weaponType,context.bonuses),complete:context.complete};
   const baseAspd=context.complete?renewalBaseAspd(survivorAspdTable,context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand}):null;
   stats.ext.renewalDerived.baseAspd=baseAspd;
-  stats.ext.renewalDerived.baseAttackInterval=baseAspd===null?null:renewalAspdInterval(baseAspd);
+  const equipmentAspd=baseAspd===null?null:renewalEquipmentAspd(baseAspd,context.bonuses.aspdFlat,context.bonuses.aspdRate);
+  stats.ext.renewalDerived.equipmentAspd=equipmentAspd;
+  stats.ext.renewalDerived.baseAttackInterval=equipmentAspd===null?null:renewalAspdInterval(equipmentAspd);
 }
 """
     source = replace_once(source, 'applyStats:v=>o.forEach(x=>x(v)),mods:e',
