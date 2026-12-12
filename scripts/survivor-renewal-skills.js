@@ -135,6 +135,7 @@ function survivorCastMovementMultiplier(game) {
 function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
+  if (id === "ro_sa_magicrod") return "在單體魔法即將命中時自動展開吸收，持續 " + survivorRenewalValue(skill.duration, rank) / 1000 + " 秒。";
   if (id === "abracadabra") return "從已實裝的九種攻擊魔法中隨機施放一招，等級以隨機技能等級及抽中技能的上限為準。固定詠唱2秒、冷卻3秒。";
   if (id === "ro_sa_freecast") return "減輕詠唱移動懲罰（未學習時為50％），移速為平常的 " + (10000 / (175 - 5 * rank)).toFixed(2) + "％，不改技能冷卻及共用攻擊後延遲。";
   if(id==="ro_as_poisonreact")return "受物理普通攻擊時50％機率反擊Lv5施毒，最多 "+Math.floor(rank/2)+" 次。格擋毒屬性普通攻擊後，下一次普攻倍率增加 "+30*rank+" 個百分點。增益採5.5～10秒適配。";
@@ -488,6 +489,11 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       buff(stats=>{stats.ext.renewalHindsight=rank;});
       return true;
     case "elementField": return survivorApplyField(game, weapon, rank);
+    case "magicRod":
+      if (!survivorMagicRodReady(game, seconds)) return false;
+      game.survivorMagicRodUntil = game.time + seconds;
+      game.addBuff("ro_magicrod", 1, seconds, weapon.id);
+      return true;
     case "armorEndow": return survivorApplyArmorEndow(game);
     case "elementalEndow":
     case "aspersio":
@@ -1134,6 +1140,43 @@ function survivorDispell(game,enemy,rank,random=Math.random){
   }
   return true;
 }
+function survivorMagicRodReady(game, seconds) {
+  if (game.survivorMagicRodUntil > game.time) return false;
+  return [...(game.survivorIncomingSingleMagic ?? [])].some(cast =>
+    !cast.cancelled && survivorSageOrdinaryTarget(game, cast.enemy) &&
+    cast.at >= game.time && cast.at < game.time + seconds);
+}
+
+function survivorMagicRodBlocks(game, attackKind) {
+  return attackKind === "singleMagic" && game.survivorMagicRodUntil > game.time;
+}
+
+// Pinned Renewal mob_skill_db: Elder Willow, Fire Bolt Lv3, 5%,
+// 1500 ms cast and 5000 ms delay. Roll once per second of eligible AI time.
+function survivorTryElderWillowBolt(game, enemy, distance, random) {
+  if (enemy.def.id !== "elder_willow" || !survivorSageOrdinaryTarget(game, enemy) ||
+      enemy.survivorNextBolt > game.time || distance > 288 ||
+      (game.walk && !game.walk.lineClear(enemy.x, enemy.y, game.player.x, game.player.y))) return false;
+  enemy.survivorNextBolt = game.time + 1;
+  if (random() >= .05) return false;
+  const cast = {enemy, at: game.time + 1.5, cancelled: false};
+  const incoming = game.survivorIncomingSingleMagic ??= new Set();
+  const pending = enemy.survivorPendingCasts ??= new Set();
+  incoming.add(cast);
+  pending.add(cast);
+  enemy.survivorNextBolt = game.time + 5;
+  enemy.attackCd = 1.5;
+  enemy.setState("attack");
+  game.schedule(1.5, () => {
+    incoming.delete(cast);
+    pending.delete(cast);
+    if (cast.cancelled || !survivorSageOrdinaryTarget(game, enemy) || game.player.dead) return;
+    coffeePlayImpact(game, game.player, "str_firehit");
+    game.hurtPlayer(enemy.damage, enemy, false, "fire", false, false, false, "singleMagic");
+  });
+  return true;
+}
+
 function survivorSpellbreakerTarget(game,enemy){
   return survivorSageOrdinaryTarget(game,enemy)&&[...(enemy.survivorPendingCasts??[])].some(c=>!c.cancelled);
 }
@@ -2464,6 +2507,10 @@ function survivorRenewalWeapon(id, skill, create) {
       if (!game.loadout?.weapon || Object.keys(survivorWeaponEndowElements).some(key => survivorEndowActive(game, key))) return null;
       return {kind: "self", e: game.player};
     }
+    if (skill.kind === "magicRod") {
+      const seconds = survivorRenewalValue(skill.duration, survivorBaseSkillRank(game, weapon)) / 1000;
+      return survivorMagicRodReady(game, seconds) ? {kind: "self", e: game.player} : null;
+    }
     if (id === "benedictio") return survivorEndowActive(game, id) ? null : {kind: "self", e: game.player};
     if (id === "ro_pr_kyrie") return survivorKyrieActive(game) ? null : {kind: "self", e: game.player};
     if (id === "ro_pr_gloria" || id === "impositio") {
@@ -2636,7 +2683,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","hindsight","enemyElement","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","hindsight","enemyElement","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

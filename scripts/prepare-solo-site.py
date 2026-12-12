@@ -390,12 +390,14 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0)',
                           'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0,undefined,false,false,true)')
     source = replace_once(source, '<s&&this.hurtPlayer(o)', '<s&&this.hurtPlayer(o,undefined,false,undefined,false,false,true)')
+    # Ordinary Elder Willow's audited Fire Bolt provides an explicitly single-target magic lane.
+    source = replace_once(source, 'if(R&&v&&M<R.range', 'if(v&&!C&&!L&&!T&&!D&&p.attackCd<=0)survivorTryElderWillowBolt(this,p,M,ge);if(R&&v&&M<R.range')
     # Only known normal melee contacts are classified; boss spells and fixed hits stay native.
     source = replace_once(source, 'if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
                           'if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e);if(!s&&(survivorNormal||survivorRanged)){e*=survivorIncomingAffinity(this,t,element);if(survivorRanged&&this.stats.ext?.survivorAdjustment)e*=.8;e*=survivorDefenderReduction(this.stats,survivorRanged);if(survivorRanged)e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.rangedResistance??0)/100);if(e<=0)return;}if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
     source = replace_once(source, 'v&&this.hurtPlayer(p.damage,p)', 'v&&this.hurtPlayer(p.damage,p,false,undefined,true)')
     source = replace_once(source, 'this.hurtPlayer(e.damage,e)}const f=e.def.ranged;', 'this.hurtPlayer(e.damage,e,false,undefined,true)}const f=e.def.ranged;')
-    source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false,survivorArea=false){e*=survivorFieldAreaMultiplier(this.stats,survivorArea);')
+    source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false,survivorArea=false,survivorAttackKind){if(e>0&&survivorMagicRodBlocks(this,survivorAttackKind))return;e*=survivorFieldAreaMultiplier(this.stats,survivorArea);')
     source = replace_once(source, 't&&t.weakUntil>this.time&&(e*=1-t.weak)', 'if(survivorTatamiGuard(this,s,survivorRanged)||survivorPneumaGuard(this,s,survivorRanged))return;if(!s&&(survivorNormal||survivorRanged)&&survivorPoisonReactBlock(this,t,element))return;t&&t.weakUntil>this.time&&(e*=1-t.weak)')
     source = replace_once(source, 'let l=r();for(const g of ns.hurt)',
                           'if(survivorAutoGuardBlock(this,t,!s&&(survivorNormal||survivorRanged),ge)||survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;let l=r();for(const g of ns.hurt)')

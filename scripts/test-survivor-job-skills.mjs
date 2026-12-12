@@ -30,7 +30,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFieldDamageMultiplier, survivorFieldAreaMultiplier, survivorSelectField, survivorRestoreField, survivorHindsightOptions, survivorHindsightRoll, survivorHindsightProc, survivorEnemyElementTarget, survivorApplyEnemyElement, survivorEnemyElementOverride, survivorDispell, survivorSpellbreaker, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFieldDamageMultiplier, survivorFieldAreaMultiplier, survivorSelectField, survivorRestoreField, survivorHindsightOptions, survivorHindsightRoll, survivorHindsightProc, survivorEnemyElementTarget, survivorApplyEnemyElement, survivorEnemyElementOverride, survivorDispell, survivorSpellbreaker, survivorMagicRodBlocks, survivorTryElderWillowBolt, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -2751,4 +2751,45 @@ test("Abracadabra casts one eligible spell through the attack category", () => {
   enemy.dead = true;
   assert.equal(weapon.fire(game), false);
   assert.equal(hits.length, 3);
+});
+
+test("Magic Rod reacts to a classified Elder Willow Fire Bolt and leaves other hit types alone", () => {
+  const id = "ro_sa_magicrod";
+  const rod = registry[id].create();
+  const enemy = {x: 50, y: 0, def: {id: "elder_willow"}, damage: 20, setState() {}};
+  const events = [];
+  const hits = [];
+  const game = {
+    time: 0, player: {x: 0, y: 0}, stats: {},
+    loadout: {survivorSupportRanks: {[id]: 1}},
+    schedule: (seconds, callback) => events.push({seconds, callback}),
+    hurtPlayer: (amount, source, fixed, element, normal, ranged, area, kind) => {
+      if (!abilities.survivorMagicRodBlocks(game, kind)) hits.push({amount, source, fixed, element, normal, ranged, area});
+    },
+    addBuff() {},
+  };
+  assert.equal(abilities.survivorAutomaticSupport(id), true);
+  assert.equal(abilities.survivorAttackCard(id), false);
+  assert.equal(abilities.survivorTryElderWillowBolt(game, {...enemy, def: {...enemy.def, boss: true}}, 50, () => 0), false);
+  assert.equal(abilities.survivorTryElderWillowBolt(game, enemy, 50, () => .049), true);
+  assert.equal(events[0].seconds, 1.5);
+  assert.equal(rod.aim(game), null);
+  game.time = 1.2;
+  assert.equal(rod.fire(game), true);
+  assert.equal(rod.fire(game), false);
+  assert.equal(abilities.survivorMagicRodBlocks(game, "singleMagic"), true);
+  for (const type of ["areaMagic", "normal", undefined]) {
+    assert.equal(abilities.survivorMagicRodBlocks(game, type), false);
+  }
+  game.time = 1.5;
+  events[0].callback();
+  assert.equal(hits.length, 0);
+  assert.equal(game.survivorIncomingSingleMagic.size, 0);
+  assert.equal(enemy.survivorPendingCasts.size, 0);
+
+  game.time = 5;
+  assert.equal(abilities.survivorTryElderWillowBolt(game, enemy, 50, () => 0), true);
+  game.time = 6.5;
+  events[1].callback();
+  assert.deepEqual(hits, [{amount: 20, source: enemy, fixed: false, element: "fire", normal: false, ranged: false, area: false}]);
 });
