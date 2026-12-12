@@ -120,6 +120,7 @@ function survivorRenewalIsPassive(kind) {
 function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
+  if(id==="enchant_poison")return "暫時賦予武器毒屬性，普攻有 "+(2.5+.5*rank)+"％基礎機率使敵人中毒，持續 "+10*rank+" 秒。增益維持 "+Math.min(10,5+rank*.5)+" 秒（倖存者適配）。";
   if(id==="ro_as_sonicaccel")return "被動提高音速投擲傷害90％，不改變詠唱、冷卻或攻擊後延遲。";
   if(id==="ro_as_right")return "雙持武器時，右手傷害恢復至 "+(50+10*rank)+"％，不增加攻擊次數。";
   if(id==="ro_as_left")return "雙持武器時，左手傷害恢復至 "+(30+10*rank)+"％，不增加攻擊次數。";
@@ -230,6 +231,11 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       if (!game.stats.ext?.renewalLoadout?.mainWeapon || game.stats.ext.renewalLoadout.dualWield) return false;
       const key=mode==="weaponPerfection"?"renewalIgnoreSize":"renewalMaximize";
       survivorSetRenewalBuff(game,weapon.id,Math.min(10,Math.max(5,rank*2)),stats=>{stats.ext[key]=true;});
+      return true;
+    }
+    case "enchantPoison": {
+      if(!game.loadout?.weapon)return false;
+      survivorSetRenewalBuff(game,weapon.id,Math.min(10,5+rank*.5),stats=>{stats.ext.renewalEnchantPoison=rank;});
       return true;
     }
     case "sight": return survivorSightCast(game,skill);
@@ -925,17 +931,17 @@ function survivorEstimationCast(game, weapon, skill, target) {
 }
 
 // Renewal monster poison: one tick per second, independent of native stacking DOT.
-function survivorEnvenomPoison(game,enemy,rank,random=Math.random){
+function survivorEnvenomPoison(game,enemy,rank,random=Math.random,options={}){
   if(enemy.dead||enemy.removed||enemy.def?.boss||!Number.isFinite(enemy.maxHp)||enemy.maxHp<=0)return false;
-  if(random()>=(4*rank+10)/100)return false;
+  if(random()>=(options.chance??(4*rank+10)/100))return false;
   if(enemy.survivorPoisonEnd>game.time)return false;
-  const end=game.time+18;
+  const end=game.time+(options.duration??18);
   enemy.survivorPoisonEnd=end;
   const tick=()=>{
     if(enemy.dead||enemy.removed||enemy.survivorPoisonEnd!==end)return;
     const damage=2+Math.floor(enemy.maxHp/200);
     if(enemy.hp>Math.max(enemy.maxHp/4,damage)){
-      game.logDamage?.("envenom","中毒",damage,enemy.hp);
+      game.logDamage?.(options.source??"envenom","中毒",damage,enemy.hp);
       enemy.hp-=damage;
       if(game.fxRoom?.())game.addNumber?.(damage,enemy.x,enemy.y,40,14264063,1.2);
     }
@@ -1004,7 +1010,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const mod = weapon.mod(game);
   const ratio = survivorRenewalValue(skill.ratio, rank, 100) / 100;
   const element = survivorRenewalValue(skill.element, rank, "Weapon");
-  const attackElement = element === "Weapon" ? weapon.element : String(element).toLowerCase();
+  const attackElement = element === "Weapon" ? (game.stats.ext?.renewalEnchantPoison?"poison":weapon.element) : String(element).toLowerCase();
   const signedHits = survivorRenewalValue(skill.hits, rank, 1);
   const hits = Math.max(1, Math.abs(signedHits));
   const cost = survivorRenewalValue(skill.zeny, rank);
@@ -1284,7 +1290,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
