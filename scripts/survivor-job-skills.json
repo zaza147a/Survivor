@@ -4944,8 +4944,18 @@
       "key": "SG_MOON_WARM",
       "name": "月亮的溫暖",
       "rank": 3,
-      "kind": "review",
-      "target": "Self"
+      "kind": "attack",
+      "target": "Self",
+      "behavior": "celestialWarmth",
+      "range": 1,
+      "area": 1,
+      "ratio": 100,
+      "element": "Weapon",
+      "duration": [
+        10000,
+        20000,
+        60000
+      ]
     },
     "ro_sg_star_anger": {
       "key": "SG_STAR_ANGER",
@@ -4971,8 +4981,18 @@
       "key": "SG_STAR_WARM",
       "name": "星星的溫暖",
       "rank": 3,
-      "kind": "review",
-      "target": "Self"
+      "kind": "attack",
+      "target": "Self",
+      "behavior": "celestialWarmth",
+      "range": 1,
+      "area": 1,
+      "ratio": 100,
+      "element": "Weapon",
+      "duration": [
+        10000,
+        20000,
+        60000
+      ]
     },
     "ro_sg_sun_anger": {
       "key": "SG_SUN_ANGER",
@@ -4998,8 +5018,18 @@
       "key": "SG_SUN_WARM",
       "name": "太陽的溫暖",
       "rank": 3,
-      "kind": "review",
-      "target": "Self"
+      "kind": "attack",
+      "target": "Self",
+      "behavior": "celestialWarmth",
+      "range": 1,
+      "area": 1,
+      "ratio": 100,
+      "element": "Weapon",
+      "duration": [
+        10000,
+        20000,
+        60000
+      ]
     },
     "ro_sl_alchemist": {
       "key": "SL_ALCHEMIST",
