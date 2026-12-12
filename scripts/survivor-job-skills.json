@@ -2425,8 +2425,24 @@
       "key": "CR_HOLYCROSS",
       "name": "聖十字攻擊",
       "rank": 10,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "range": -2,
+      "hits": -2,
+      "element": "Holy",
+      "duration2": 18000,
+      "ratio": [
+        135,
+        170,
+        205,
+        240,
+        275,
+        310,
+        345,
+        380,
+        415,
+        450
+      ]
     },
     "ro_cr_providence": {
       "key": "CR_PROVIDENCE",
@@ -3221,8 +3237,12 @@
       "key": "MC_LOUD",
       "name": "大聲吶喊",
       "rank": 1,
-      "kind": "review",
-      "target": "Self"
+      "kind": "loud",
+      "target": "Self",
+      "cast": 1000,
+      "delay": 1000,
+      "cd": 30000,
+      "duration": 10000
     },
     "mammonite": {
       "key": "MC_MAMMONITE",
@@ -4297,8 +4317,24 @@
       "key": "RG_BACKSTAP",
       "name": "背刺",
       "rank": 10,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "range": -1,
+      "ratio": [
+        340,
+        380,
+        420,
+        460,
+        500,
+        540,
+        580,
+        620,
+        660,
+        700
+      ],
+      "cd": 500,
+      "delay": 500,
+      "duration2": 4500
     },
     "ro_rg_cleaner": {
       "key": "RG_CLEANER",
@@ -4357,8 +4393,18 @@
       "key": "RG_RAID",
       "name": "潛擊",
       "rank": 5,
-      "kind": "review",
-      "target": "Self"
+      "kind": "attack",
+      "target": "Self",
+      "ratio": [
+        200,
+        350,
+        500,
+        650,
+        800
+      ],
+      "area": 2,
+      "duration": 5000,
+      "duration2": 20000
     },
     "ro_rg_snatcher": {
       "key": "RG_SNATCHER",
@@ -4981,7 +5027,7 @@
       "key": "SM_FATALBLOW",
       "name": "攻擊弱點",
       "rank": 1,
-      "kind": "review"
+      "kind": "fatalBlow"
     },
     "magnum": {
       "key": "SM_MAGNUM",

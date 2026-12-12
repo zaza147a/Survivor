@@ -840,9 +840,11 @@
     "holy_cross": {
       "key": "CR_HOLYCROSS",
       "name": "聖十字攻擊",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "attack",
+      "assets": {
+        "impact": "str_cross"
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_cr_providence": {
@@ -1466,9 +1468,11 @@
     "crazy_uproar": {
       "key": "MC_LOUD",
       "name": "大聲吶喊",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "loud",
+      "assets": {
+        "cast": "str_loud"
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "mammonite": {
@@ -2082,9 +2086,9 @@
     "back_stab": {
       "key": "RG_BACKSTAP",
       "name": "背刺",
-      "kind": "review",
+      "kind": "attack",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_rg_cleaner": {
@@ -2154,9 +2158,9 @@
     "raid": {
       "key": "RG_RAID",
       "name": "潛擊",
-      "kind": "review",
+      "kind": "attack",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_rg_snatcher": {
@@ -2778,9 +2782,9 @@
     "ro_sm_fatalblow": {
       "key": "SM_FATALBLOW",
       "name": "攻擊弱點",
-      "kind": "review",
+      "kind": "fatalBlow",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "passive-no-dedicated-effect",
       "runtimeVerified": false
     },
     "magnum": {

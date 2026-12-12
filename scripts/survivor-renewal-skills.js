@@ -129,6 +129,11 @@ function survivorRenewalDescription(id, rank = 1) {
   if(id==="throw_stone")return "投擲石頭，基礎固定傷害50，3％暈眩4.5秒；未暈眩時再以3％機率造成黑暗20秒。暫不消耗石頭。";
   if (id === "venom_knife") return "投擲毒刃，造成500％無屬性物理傷害，基礎中毒機率100％，持續18秒。目前不消耗飛刀。";
   if (id === "ro_tf_detoxify") return "自身中毒時自動解除中毒，不消耗SP。";
+  if (id === "back_stab") return "移動到敵人另一側並攻擊，造成 " + (300 + 40 * rank) + "％武器傷害，基礎暈眩率 " + (5 + 2 * rank) + "％，持續4.5秒。";
+  if (id === "raid") return "解除隱匿並攻擊周圍5×5格，造成 " + (50 + 150 * rank) + "％武器傷害，附帶暈眩與黑暗。10秒內目標承傷增加30％，Boss 增加15％。";
+  if (id === "holy_cross") return "造成 " + (100 + 35 * rank) + "％聖屬性物理傷害，雙手槍為 " + (100 + 70 * rank) + "％，顯示2段。基礎黑暗率 " + 3 * rank + "％，持續18秒。";
+  if (id === "ro_sm_fatalblow") return "狂擊達6級後，命中可造成暈眩，基礎機率隨狂擊等級與 Base 等級提高。";
+  if (id === "crazy_uproar") return "STR +4、ATK +30，持續10秒，冷卻30秒。";
   if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。";
   if (id === "ro_bs_hiltbinding") return "STR +1，原版普攻熟練度傷害 +4；其他技能及持續時間加成待整合。";
   if (id === "ro_bs_weaponresearch") return "原版武器攻擊 +" + (2*rank) + "，命中率相對提高 " + (2*rank) + "％（目前原版物理普攻）。";
@@ -236,6 +241,10 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       survivorSetRenewalBuff(game,weapon.id,Math.min(10,Math.max(5,rank*2)),stats=>{stats.ext[key]=true;});
       return true;
     }
+    case "loud":
+      buff(stats => { stats.str += 4; stats.atk += 30; });
+      coffeePlayImpact(game, game.player, "str_loud");
+      return true;
     case "detoxify": {
       const statuses = game.survivorPlayerStatuses;
       if (!(statuses?.poison > game.time)) return false;
@@ -354,6 +363,7 @@ function survivorRenewalTargets(game, weapon, skill) {
   }
   if (["provoke", "decreaseAgi", "relocate"].includes(mode) || (mode === "attack" || survivorRenewalNativeOverrides.has(weapon.id)) && skill.target !== "Self") {
     const enemies = game.priorityEnemies(10, reach).filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time));
+    if (weapon.id === "back_stab") return enemies.find(enemy => survivorBackStabLanding(game, enemy));
     if(weapon.id==="ro_as_splasher")return enemies.find(e=>!e.def?.boss&&!e.survivorSplasher);
     return mode === "provoke"
       ? enemies.find(enemy => !enemy.def.boss && !(enemy.survivorProvoke?.until > game.time))
@@ -423,6 +433,7 @@ function survivorSpearTargets(game, target) {
 // Candidate skill-specific STR assets already present in the Survivor manifest.
 // Generic element impacts remain only as fallback for unmapped attacks.
 const survivorRenewalImpactFx = Object.freeze({
+  holy_cross: "str_cross", crazy_uproar: "str_loud",
   ro_as_splasher: "str_venomsplasher", envenom: "str_invenom", holy_light: "str_holyhit", ro_gs_dust: "str_dust", rapid_shower: "fx_rapidshower",
   spread_attack: "fx_spread", tracking: "str_tracking", triple_action: "fx_tripleaction",
   cart_revolution: "str_cartrevolution", mammonite: "str_maemor",
@@ -1028,6 +1039,36 @@ function survivorVenomSplasher(game,weapon,skill,target,rank){
   });
   return true;
 }
+function survivorBackStabLanding(game, target) {
+  const {player, bounds, walk} = game;
+  const dx = target.x - player.x, dy = target.y - player.y;
+  if ((!dx && !dy) || Math.max(Math.abs(dx), Math.abs(dy)) > 48) return null;
+  const angle = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+  const x = target.x + Math.round(Math.cos(angle)) * 32;
+  const y = target.y + Math.round(Math.sin(angle)) * 32;
+  if (bounds && (x < bounds.x0 || x > bounds.x1 || y < bounds.y0 || y > bounds.y1)) return null;
+  if (walk && (!walk.walkable(x, y) || !walk.lineClear(player.x, player.y, x, y))) return null;
+  return {x, y};
+}
+
+function survivorEndHiding(game) {
+  if (game.survivorHideSkill !== "hiding") return;
+  game.hiddenUntil = game.time;
+  game.survivorHideSkill = null;
+}
+
+function survivorRaidTargets(game, skill) {
+  if (game.survivorHideSkill !== "hiding" || !(game.hiddenUntil > game.time)) return [];
+  const {x, y} = game.player, half = (skill.area + .5) * 32;
+  return [...new Set(game.enemiesInRadius(x, y, Math.SQRT2 * half))].filter(enemy =>
+    !enemy.dead && !enemy.removed && !(enemy.hiddenUntil > game.time) &&
+    Math.abs(enemy.x - x) <= half && Math.abs(enemy.y - y) <= half);
+}
+
+function survivorRaidMultiplier(game, enemy) {
+  return enemy.survivorRaidUntil > game.time ? (enemy.def?.boss ? 1.15 : 1.30) : 1;
+}
+
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -1044,6 +1085,18 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   if (weapon.id === "storm_gust") return survivorStormGustAttack(game, weapon, skill, target, rank);
   if (weapon.id === "lord_of_vermilion") return survivorVermilionAttack(game, weapon, skill, target, rank);
   if (skill.behavior === "firewall") return survivorRenewalFirewall(game, weapon, skill, target);
+  if (weapon.id === "back_stab") {
+    if (target.dead || target.removed || target.hiddenUntil > game.time) return false;
+    const landing = survivorBackStabLanding(game, target);
+    if (!landing) return false;
+    Object.assign(game.player, landing);
+    survivorEndHiding(game);
+  }
+  const raidTargets = weapon.id === "raid" ? survivorRaidTargets(game, skill) : null;
+  if (raidTargets) {
+    if (!raidTargets.length) return false;
+    survivorEndHiding(game);
+  }
   const {x, y} = centered ? game.player : target;
   const area = survivorRenewalValue(skill.area, rank);
   const field = skill.field || skill.target === "Ground";
@@ -1058,13 +1111,23 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   if (cost > game.zeny) return false;
   game.zeny -= cost;
   const base = Math.max(1, skill.magic ? game.stats.matk : game.stats.atk);
-  const targets = () => skill.behavior === "spearStab" ? survivorSpearTargets(game, target)
-    : radius > 0 ? game.enemiesInRadius(x, y, radius) : target ? [target] : [];
+  const targets = () => raidTargets ?? (skill.behavior === "spearStab" ? survivorSpearTargets(game, target)
+    : radius > 0 ? game.enemiesInRadius(x, y, radius) : target ? [target] : []);
   if (!targets().length && !field) return false;
   let maxRepeats = hits;
   if (skill.behavior === "pierce") {
     const size = target.def.size;
     maxRepeats = size === "large" || size === 2 ? 3 : size === "medium" || size === 1 ? 2 : 1;
+  }
+  if (weapon.id === "holy_cross") {
+    const twoHandSpear = game.stats.ext?.renewalLoadout?.weaponType === "2hSpear";
+    const damage = base * (twoHandSpear ? 2 * ratio - 1 : ratio) * (1 + mod.dmg);
+    survivorDisplaySplitHit(game, hits, () => game.damageEnemy(target, Math.round(damage), {
+      ...mod.hit, src: weapon.id, part: "技能", element: "holy", survivorAttackKind: "weapon",
+      blindChance: .03 * rank, blind: skill.duration2 / 1000, fromX: game.player.x, fromY: game.player.y,
+    }));
+    coffeePlayImpact(game, target, survivorRenewalImpactFx[weapon.id]);
+    return true;
   }
   if(skill.behavior==="sonicBlow"){
     if(target.dead||target.removed)return false;
@@ -1085,6 +1148,15 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       let multiplier = ratio / (signedHits < 0 ? hits : 1);
       const hit = {src: weapon.id, element: attackElement, part: weapon.survivorEquipmentProcRank ? "裝備自動詠唱" : "技能", fromX: x, fromY: y, ...(weapon.survivorEquipmentProcRank?{survivorEquipmentProc:true,survivorAttackKind:skill.magic?"magic":"weapon"}:{}), ...(skill.magic===true?{survivorAttackKind:"magic"}:{})};
       if (skill.behavior === "magnum" && distance > 48) multiplier = 1 + .1 * rank;
+      if (weapon.id === "back_stab") {
+        Object.assign(hit, {stunChance: (5 + 2 * rank) / 100, stun: skill.duration2 / 1000,
+          survivorAttackKind: "weapon", fromX: game.player.x, fromY: game.player.y});
+      }
+      if (raidTargets) {
+        const chance = (10 + 3 * rank) / 100;
+        Object.assign(hit, {stunChance: chance, stun: skill.duration / 1000,
+          blindChance: chance, blind: skill.duration2 / 1000, survivorAttackKind: "weapon"});
+      }
       if(skill.behavior==="sandAttack"){hit.blindChance=.2;hit.blind=skill.duration2/1000;}
       if (skill.behavior === "fireball" && distance > 48) multiplier *= .75;
       if (skill.behavior === "souls" && enemy.def.undead) multiplier += .05 * rank;
@@ -1113,6 +1185,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       const extra=skill.behavior==="envenom"?15*rank:0;
       if(skill.behavior==="envenom")hit.survivorAttackKind="weapon";
       game.damageEnemy(enemy, Math.round((base * multiplier+extra) * (1 + mod.dmg)), {...mod.hit, ...hit});
+      if (raidTargets && !enemy.dead && !enemy.removed) enemy.survivorRaidUntil = game.time + 10;
       if(skill.behavior==="envenom")survivorEnvenomPoison(game,enemy,rank);
       if (skill.behavior === "venomKnife") {
         survivorEnvenomPoison(game, enemy, rank, Math.random, {
@@ -1220,6 +1293,7 @@ function survivorRenewalWeapon(id, skill, create) {
   };
   weapon.aim = game => {
     if (id === "ro_wz_estimation") return null;
+    if (id === "raid" && !survivorRaidTargets(game, skill).length) return null;
     if (id === "ro_tf_detoxify") return game.survivorPlayerStatuses?.poison > game.time ? {kind: "self", e: game.player} : null;
     if(id==="ro_as_poisonreact"&&game.survivorPoisonReact?.until>game.time)return null;
     if(id==="grimtooth"&&(game.survivorHideSkill!=="hiding"||!(game.hiddenUntil>game.time)))return null;
@@ -1338,7 +1412,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","loud"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

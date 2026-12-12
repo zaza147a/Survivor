@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -1491,4 +1491,80 @@ test("Detoxify is automatic support and only clears active player poison", () =>
   assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id]), true);
   assert.deepEqual(game.survivorPlayerStatuses, {blind: 16});
   assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id]), false);
+});
+
+test("Back Stab requires a valid landing and only then ends Hiding and hits", () => {
+  const id = "back_stab", enemy = {x: 32, y: 0, def: {}}, hits = [];
+  const game = {
+    time: 2, player: {x: 0, y: 0}, survivorHideSkill: "hiding", hiddenUntil: 8,
+    walk: {walkable: () => false, lineClear: () => true}, stats: {atk: 100},
+    damageEnemy: (_enemy, damage, hit) => hits.push({damage, hit}),
+  };
+  const weapon = {id, rank: 10, element: "neutral", mod: () => ({dmg: 0})};
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: enemy}), false);
+  assert.equal(game.player.x, 0);
+  assert.equal(game.hiddenUntil, 8);
+  game.walk.walkable = (x, y) => x === 64 && y === 0;
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: enemy}), true);
+  assert.equal(game.player.x, 64);
+  assert.equal(game.hiddenUntil, game.time);
+  assert.equal(game.survivorHideSkill, null);
+  assert.equal(hits[0].damage, 700);
+  assert.equal(hits[0].hit.stunChance, .25);
+});
+
+test("Sightless Mind uses Hiding, hits each enemy in the square once and expires its mark", () => {
+  const id = "raid";
+  const enemy = {x: 80, y: 80, def: {}};
+  const boss = {x: 40, y: 0, def: {boss: true}};
+  const outside = {x: 81, y: 0, def: {}}, hits = [];
+  const game = {
+    time: 2, player: {x: 0, y: 0}, survivorHideSkill: "cloaking", hiddenUntil: 8,
+    stats: {atk: 100}, enemiesInRadius: () => [enemy, outside, boss, enemy],
+    damageEnemy: (target, damage, hit) => hits.push({target, damage, hit}),
+  };
+  const weapon = {id, rank: 5, element: "neutral", mod: () => ({dmg: 0})};
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {}), false);
+  game.survivorHideSkill = "hiding";
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {}), true);
+  assert.deepEqual(hits.map(hit => hit.target), [enemy, boss]);
+  assert.equal(hits[0].damage, 800);
+  assert.equal(hits[0].hit.stunChance, .25);
+  assert.equal(hits[0].hit.blind, 20);
+  assert.equal(game.hiddenUntil, game.time);
+  assert.equal(abilities.survivorRaidMultiplier(game, enemy), 1.30);
+  assert.equal(abilities.survivorRaidMultiplier(game, boss), 1.15);
+  assert.equal(abilities.survivorRaidMultiplier(game, outside), 1);
+  game.time = 12;
+  assert.equal(abilities.survivorRaidMultiplier(game, enemy), 1);
+});
+
+test("Holy Cross aggregates both hits and doubles only the spear skill bonus", () => {
+  const enemy = {x: 40, y: 0, def: {}};
+  const base = cast("holy_cross", 10, {enemies: [enemy]});
+  const spear = cast("holy_cross", 10, {
+    enemies: [enemy], ext: {renewalLoadout: {weaponType: "2hSpear"}},
+  });
+  assert.equal(base.length, 1);
+  assert.equal(base[0].damage, 450);
+  assert.equal(spear[0].damage, 800);
+  assert.equal(base[0].effect.element, "holy");
+  assert.equal(base[0].effect.blindChance, .3);
+  assert.equal(base[0].effect.blind, 18);
+});
+
+test("Fatal Blow is a passive and Crazy Uproar expires its stat bonuses", () => {
+  assert.equal(registry.ro_sm_fatalblow.kind, "passive");
+  assert.equal(abilities.survivorAttackCard("ro_sm_fatalblow"), false);
+  const id = "crazy_uproar";
+  const game = {time: 0, player: {}, addBuff() {}, recomputeStats() {}, schedule() {}};
+  assert.equal(abilities.survivorAutomaticSupport(id), true);
+  assert.equal(abilities.survivorRenewalSupport(game, {id, rank: 1}, renewal[id]), true);
+  const stats = {str: 10, atk: 100};
+  abilities.survivorRenewalStats(game, stats);
+  assert.deepEqual(stats, {str: 14, atk: 130});
+  game.time = 10;
+  const expired = {str: 10, atk: 100};
+  abilities.survivorRenewalStats(game, expired);
+  assert.deepEqual(expired, {str: 10, atk: 100});
 });
