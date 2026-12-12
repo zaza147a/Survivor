@@ -176,30 +176,14 @@
     "ro_al_pneuma": {
       "key": "AL_PNEUMA",
       "name": "光之障壁",
-      "kind": "review",
+      "kind": "pneuma",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ruwach": {
       "key": "AL_RUWACH",
       "name": "光獵",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
-      "runtimeVerified": false
-    },
-    "ro_al_teleport": {
-      "key": "AL_TELEPORT",
-      "name": "瞬間移動",
-      "kind": "teleport",
-      "assets": {},
-      "status": "mapping-unverified",
-      "runtimeVerified": false
-    },
-    "ro_al_warp": {
-      "key": "AL_WARP",
-      "name": "傳送之陣",
       "kind": "review",
       "assets": {},
       "status": "effect-unimplemented",
@@ -1305,14 +1289,6 @@
       "status": "effect-unimplemented",
       "runtimeVerified": false
     },
-    "ro_ht_talkiebox": {
-      "key": "HT_TALKIEBOX",
-      "name": "陷阱探查",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
-      "runtimeVerified": false
-    },
     "auto_counter": {
       "key": "KN_AUTOCOUNTER",
       "name": "反擊",
@@ -1411,14 +1387,6 @@
       "status": "effect-unimplemented",
       "runtimeVerified": false
     },
-    "ro_mc_cartdecorate": {
-      "key": "MC_CARTDECORATE",
-      "name": "改裝手推車II",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
-      "runtimeVerified": false
-    },
     "cart_revolution": {
       "key": "MC_CARTREVOLUTION",
       "name": "手推車攻擊",
@@ -1427,14 +1395,6 @@
         "impact": "str_cartrevolution"
       },
       "status": "asset-candidate-unverified",
-      "runtimeVerified": false
-    },
-    "ro_mc_changecart": {
-      "key": "MC_CHANGECART",
-      "name": "改裝手推車",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
       "runtimeVerified": false
     },
     "discount": {
@@ -2104,14 +2064,6 @@
       "status": "mapping-unverified",
       "runtimeVerified": false
     },
-    "ro_rg_cleaner": {
-      "key": "RG_CLEANER",
-      "name": "清洗",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
-      "runtimeVerified": false
-    },
     "ro_rg_closeconfine": {
       "key": "RG_CLOSECONFINE",
       "name": "緊密的約束",
@@ -2128,25 +2080,9 @@
       "status": "effect-unimplemented",
       "runtimeVerified": false
     },
-    "ro_rg_flaggraffiti": {
-      "key": "RG_FLAGGRAFFITI",
-      "name": "旗幟塗鴉",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
-      "runtimeVerified": false
-    },
     "ro_rg_gangster": {
       "key": "RG_GANGSTER",
       "name": "流氓天國",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
-      "runtimeVerified": false
-    },
-    "graffiti": {
-      "key": "RG_GRAFFITI",
-      "name": "塗鴉",
       "kind": "review",
       "assets": {},
       "status": "effect-unimplemented",

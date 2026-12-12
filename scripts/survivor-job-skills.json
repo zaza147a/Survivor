@@ -43,8 +43,6 @@
       "demon_bane",
       "ruwach",
       "ro_al_pneuma",
-      "ro_al_teleport",
-      "ro_al_warp",
       "heal",
       "increase_agi",
       "decrease_agi",
@@ -76,10 +74,8 @@
       "vending",
       "mammonite",
       "cart_revolution",
-      "ro_mc_changecart",
       "crazy_uproar",
-      "ro_all_buying_store",
-      "ro_mc_cartdecorate"
+      "ro_all_buying_store"
     ],
     "taekwon": [
       "sprint",
@@ -237,7 +233,6 @@
       "ro_ht_blastmine",
       "claymore_trap",
       "ro_ht_removetrap",
-      "ro_ht_talkiebox",
       "ro_ht_beastbane",
       "ro_ht_falcon",
       "ro_ht_steelcrow",
@@ -354,9 +349,6 @@
       "ro_rg_tunneldrive",
       "raid",
       "intimidate",
-      "graffiti",
-      "ro_rg_flaggraffiti",
-      "ro_rg_cleaner",
       "ro_rg_gangster",
       "ro_rg_compulsion",
       "ro_rg_plagiarism",
@@ -477,14 +469,6 @@
       "name": "光之障壁",
       "rank": 1
     },
-    "ro_al_teleport": {
-      "name": "瞬間移動",
-      "rank": 2
-    },
-    "ro_al_warp": {
-      "name": "傳送之陣",
-      "rank": 4
-    },
     "ro_al_cure": {
       "name": "治療術",
       "rank": 1
@@ -501,16 +485,8 @@
       "name": "物品鑑定",
       "rank": 1
     },
-    "ro_mc_changecart": {
-      "name": "改裝手推車",
-      "rank": 1
-    },
     "ro_all_buying_store": {
       "name": "開設購買商店(BUYING STORE)",
-      "rank": 1
-    },
-    "ro_mc_cartdecorate": {
-      "name": "改裝手推車II",
       "rank": 1
     },
     "ro_tk_readystorm": {
@@ -825,10 +801,6 @@
       "name": "陷阱移除",
       "rank": 1
     },
-    "ro_ht_talkiebox": {
-      "name": "陷阱探查",
-      "rank": 1
-    },
     "ro_ht_beastbane": {
       "name": "動物殺手",
       "rank": 10
@@ -1060,14 +1032,6 @@
     "ro_rg_tunneldrive": {
       "name": "潛遁",
       "rank": 5
-    },
-    "ro_rg_flaggraffiti": {
-      "name": "旗幟塗鴉",
-      "rank": 5
-    },
-    "ro_rg_cleaner": {
-      "name": "清洗",
-      "rank": 1
     },
     "ro_rg_gangster": {
       "name": "流氓天國",
@@ -1648,9 +1612,12 @@
       "key": "AL_PNEUMA",
       "name": "光之障壁",
       "rank": 1,
-      "kind": "review",
+      "kind": "pneuma",
       "magic": true,
-      "target": "Ground"
+      "target": "Ground",
+      "range": 9,
+      "area": 1,
+      "duration": 10000
     },
     "ruwach": {
       "key": "AL_RUWACH",
@@ -1659,22 +1626,6 @@
       "kind": "review",
       "magic": true,
       "target": "Self"
-    },
-    "ro_al_teleport": {
-      "key": "AL_TELEPORT",
-      "name": "瞬間移動",
-      "rank": 2,
-      "kind": "teleport",
-      "magic": true,
-      "target": "Self"
-    },
-    "ro_al_warp": {
-      "key": "AL_WARP",
-      "name": "傳送之陣",
-      "rank": 4,
-      "kind": "review",
-      "magic": true,
-      "target": "Ground"
     },
     "acid_terror": {
       "key": "AM_ACIDTERROR",
@@ -3075,13 +3026,6 @@
       "rank": 10,
       "kind": "review"
     },
-    "ro_ht_talkiebox": {
-      "key": "HT_TALKIEBOX",
-      "name": "陷阱探查",
-      "rank": 1,
-      "kind": "review",
-      "target": "Ground"
-    },
     "auto_counter": {
       "key": "KN_AUTOCOUNTER",
       "name": "反擊",
@@ -3250,13 +3194,6 @@
       "kind": "review",
       "target": "Self"
     },
-    "ro_mc_cartdecorate": {
-      "key": "MC_CARTDECORATE",
-      "name": "改裝手推車II",
-      "rank": 1,
-      "kind": "review",
-      "target": "Self"
-    },
     "cart_revolution": {
       "key": "MC_CARTREVOLUTION",
       "name": "手推車攻擊",
@@ -3267,13 +3204,6 @@
       "range": 1,
       "area": 1,
       "knock": 2
-    },
-    "ro_mc_changecart": {
-      "key": "MC_CHANGECART",
-      "name": "改裝手推車",
-      "rank": 1,
-      "kind": "review",
-      "target": "Self"
     },
     "discount": {
       "key": "MC_DISCOUNT",
@@ -4681,13 +4611,6 @@
       "delay": 500,
       "duration2": 4500
     },
-    "ro_rg_cleaner": {
-      "key": "RG_CLEANER",
-      "name": "清洗",
-      "rank": 1,
-      "kind": "review",
-      "target": "Ground"
-    },
     "ro_rg_closeconfine": {
       "key": "RG_CLOSECONFINE",
       "name": "緊密的約束",
@@ -4701,25 +4624,11 @@
       "rank": 5,
       "kind": "review"
     },
-    "ro_rg_flaggraffiti": {
-      "key": "RG_FLAGGRAFFITI",
-      "name": "旗幟塗鴉",
-      "rank": 5,
-      "kind": "review",
-      "target": "Ground"
-    },
     "ro_rg_gangster": {
       "key": "RG_GANGSTER",
       "name": "流氓天國",
       "rank": 1,
       "kind": "review"
-    },
-    "graffiti": {
-      "key": "RG_GRAFFITI",
-      "name": "塗鴉",
-      "rank": 1,
-      "kind": "review",
-      "target": "Ground"
     },
     "intimidate": {
       "key": "RG_INTIMIDATE",
@@ -6241,6 +6150,14 @@
     "divest_weapon",
     "ro_rg_striparmor",
     "ro_rg_striphelm",
-    "ro_rg_stripshield"
+    "ro_rg_stripshield",
+    "ro_al_teleport",
+    "ro_al_warp",
+    "ro_ht_talkiebox",
+    "graffiti",
+    "ro_rg_flaggraffiti",
+    "ro_rg_cleaner",
+    "ro_mc_changecart",
+    "ro_mc_cartdecorate"
   ]
 }

@@ -255,25 +255,9 @@
           "key": "AL_PNEUMA",
           "max": 1,
           "requires": {
-            "AL_WARP": 4
-          },
-          "id": "ro_al_pneuma"
-        },
-        {
-          "key": "AL_TELEPORT",
-          "max": 2,
-          "requires": {
             "AL_RUWACH": 1
           },
-          "id": "ro_al_teleport"
-        },
-        {
-          "key": "AL_WARP",
-          "max": 4,
-          "requires": {
-            "AL_TELEPORT": 2
-          },
-          "id": "ro_al_warp"
+          "id": "ro_al_pneuma"
         },
         {
           "key": "AL_HEAL",
@@ -472,12 +456,6 @@
           "id": "cart_revolution"
         },
         {
-          "key": "MC_CHANGECART",
-          "max": 1,
-          "requires": {},
-          "id": "ro_mc_changecart"
-        },
-        {
           "key": "MC_LOUD",
           "max": 1,
           "requires": {},
@@ -490,12 +468,6 @@
             "MC_VENDING": 1
           },
           "id": "ro_all_buying_store"
-        },
-        {
-          "key": "MC_CARTDECORATE",
-          "max": 1,
-          "requires": {},
-          "id": "ro_mc_cartdecorate"
         }
       ]
     },
@@ -1649,15 +1621,6 @@
           "id": "ro_ht_removetrap"
         },
         {
-          "key": "HT_TALKIEBOX",
-          "max": 1,
-          "requires": {
-            "HT_SHOCKWAVE": 1,
-            "HT_REMOVETRAP": 1
-          },
-          "id": "ro_ht_talkiebox"
-        },
-        {
           "key": "HT_BEASTBANE",
           "max": 10,
           "requires": {},
@@ -2505,30 +2468,6 @@
             "RG_RAID": 5
           },
           "id": "intimidate"
-        },
-        {
-          "key": "RG_GRAFFITI",
-          "max": 1,
-          "requires": {
-            "RG_FLAGGRAFFITI": 5
-          },
-          "id": "graffiti"
-        },
-        {
-          "key": "RG_FLAGGRAFFITI",
-          "max": 5,
-          "requires": {
-            "RG_CLEANER": 1
-          },
-          "id": "ro_rg_flaggraffiti"
-        },
-        {
-          "key": "RG_CLEANER",
-          "max": 1,
-          "requires": {
-            "RG_GANGSTER": 1
-          },
-          "id": "ro_rg_cleaner"
         },
         {
           "key": "RG_GANGSTER",

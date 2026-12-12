@@ -157,6 +157,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_gs_gatlingfever") return "格林槍限定，10秒內提高攻速、物理ATK增加 " + (20 + 10 * rank) + "、迴避降低 " + 5 * rank + "，移動速度減半。";
   if (id === "desperado") return "手槍攻擊周圍7×7格，1秒內每0.1秒依敵人距離判定一次命中。近距離命中機率較高。";
   if (id === "ground_drift") return "榴彈槍設置感應榴彈，觸發後攻擊周圍3×3格，依榴彈屬性附加不同效果。";
+  if (id === "ro_al_pneuma") return "在自身腳下形成3×3格光之障壁，持續10秒。站在區域內可格擋普通遠距物理箭矢。";
   if (id === "ro_gs_fling") return "消耗最多5枚硬幣，造成等同 Job 等級的傷害。每枚讓目標的軟硬防禦降低5％，持續30秒。";
   if (id === "dagger_throwing") return "被動增加投擲飛鏢傷害 " + 3 * rank + " 點。";
   if (id === "ninja_soul") return "消耗5％最大HP，短時間增加 " + rank + " 點STR與INT。";
@@ -258,6 +259,14 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
   const target = aim?.e;
   const buff = apply => survivorSetRenewalBuff(game, weapon.id, seconds, apply);
   switch (mode) {
+    case "pneuma": {
+      if (game.survivorPneuma?.end > game.time) return false;
+      game.survivorPneuma = {
+        x: game.player.x, y: game.player.y, end: game.time + seconds, half: (skill.area + .5) * 32,
+      };
+      game.addBuff?.("ro_pneuma", 1, seconds, weapon.id);
+      return true;
+    }
     case "adjustment":
     case "madnessCancel":
     case "magicalBullet":
@@ -409,14 +418,6 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       game.hidePlayer(seconds);
       game.survivorHideSkill=weapon.id;
       break;
-    case "teleport": {
-      const {x0, x1, y0, y1} = game.bounds;
-      const x = x0 + ge() * (x1 - x0), y = y0 + ge() * (y1 - y0);
-      const [px, py] = game.walk ? game.walk.nearestWalkable(x, y) : [x, y];
-      game.player.x = px;
-      game.player.y = py;
-      break;
-    }
     case "relocate":
       survivorMoveSkill(game, (target?.x ?? game.player.x + 120) - game.player.x,
         (target?.y ?? game.player.y) - game.player.y, 180);
@@ -1404,6 +1405,12 @@ function survivorTatamiTargets(game, rank) {
   });
 }
 
+function survivorPneumaGuard(game, fixed, ranged) {
+  const field = game.survivorPneuma;
+  return !fixed && ranged && !!field && field.end > game.time &&
+    Math.abs(game.player.x - field.x) <= field.half && Math.abs(game.player.y - field.y) <= field.half;
+}
+
 function survivorTatamiGuard(game, fixed, ranged) {
   return !fixed && ranged && game.survivorTatamiUntil > game.time;
 }
@@ -1848,6 +1855,7 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if (id === "ro_al_pneuma" && game.survivorPneuma?.end > game.time) return null;
     if (id === "desperado") {
       const {x,y} = game.player;
       return game.enemiesInRadius(x, y, Math.SQRT2 * 112).some(enemy =>
@@ -2002,7 +2010,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

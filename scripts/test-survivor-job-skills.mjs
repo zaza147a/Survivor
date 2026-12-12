@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -37,7 +37,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 384);
+  assert.equal(Object.keys(renewal).length, 376);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -1976,4 +1976,35 @@ test("Ground Drift snapshots element and triggers once when enemies enter its ar
   assert.equal(hits[0].hit.element, "fire");
   assert.equal(hits[0].hit.knock, 96);
   assert.equal(queue.length, 0);
+});
+
+test("Map travel and cosmetic skills are excluded while combat mobility and Pneuma remain", () => {
+  const ids = [
+    "ro_al_teleport", "ro_al_warp", "ro_ht_talkiebox", "graffiti",
+    "ro_rg_flaggraffiti", "ro_rg_cleaner", "ro_mc_changecart", "ro_mc_cartdecorate",
+  ];
+  const tree = read("./survivor-ro-skill-tree.json");
+  for (const id of ids) {
+    assert.ok(survivorSkillCatalog.removed.includes(id));
+    assert.equal(abilities.survivorRenewalAllowed(id), false);
+    assert.ok(Object.values(survivorSkillCatalog.byJob).every(job => !job.includes(id)));
+    assert.ok(Object.values(tree.jobs).every(job => job.skills.every(row => row.id !== id)));
+  }
+  assert.deepEqual(tree.jobs.acolyte.skills.find(row => row.key === "AL_PNEUMA").requires, {AL_RUWACH: 1});
+  assert.equal(abilities.survivorAutomaticSupport("ro_nj_shadowjump"), true);
+  assert.equal(abilities.survivorAutomaticSupport("ro_al_pneuma"), true);
+});
+
+test("Pneuma blocks ordinary ranged attacks only while standing inside its unexpired field", () => {
+  const id = "ro_al_pneuma", game = {time: 3, player: {x: 0, y: 0}};
+  assert.equal(abilities.survivorRenewalSupport(game, {id, rank: 1}, renewal[id]), true);
+  assert.equal(abilities.survivorPneumaGuard(game, false, true), true);
+  assert.equal(abilities.survivorPneumaGuard(game, true, true), false);
+  assert.equal(abilities.survivorPneumaGuard(game, false, false), false);
+  game.player.x = 49;
+  assert.equal(abilities.survivorPneumaGuard(game, false, true), false);
+  game.player.x = 48;
+  assert.equal(abilities.survivorPneumaGuard(game, false, true), true);
+  game.time = 13;
+  assert.equal(abilities.survivorPneumaGuard(game, false, true), false);
 });
