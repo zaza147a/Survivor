@@ -201,3 +201,5 @@
 - 1243864 / 98ad512：新增renewalPlayerDerivedStats及renewalCollectCardFlatBonuses，原版卡片HIT/FLEE加固定點數、CRI/完全迴避依十分之一單位加值，DEF/MDEF區分硬防與既有軟防；多張卡加總及負值測試。尚未接入正式角色與傷害引擎，不能宣稱實戰生效；硬防輸入目前只含卡片，裝備硬防需於下一階段合併。沿用既有基礎公式，未再核對其完整性，未改其他分支或職業平衡。CI待確認。
 
 - e4885d3：生成單人版正式角色yg.applyStats附加renewalLoadout/renewalDerived，使用局外Base、已裝備原版武器類型、卡片固定能力、防具基礎DEF與合計精煉DEF、原版MagicDefense欄位（如存在）；戰鬥recomputeStats在AGI/DEX buff後刷新。未對應裝備/卡標記complete=false，不冒用原版資料。此為正式能力資料接入，尚未取代damageEnemy/hurtPlayer命中或減傷，亦未顯示新UI；裝備MDEF資料完整性及全套公式仍待核對。CI及瀏覽器尚未確認，未改其他分支或職業平衡。
+
+- 2fa80bd / df044aa / af9528b：新增物理命中helper，生成單人版damageEnemy在傷害與怒爆附加前，對原武器普攻、melee/ranged tags、無part/final、完整原版裝備/怪物映射的事件採HIT-FLEE（5～100%）及暴擊必中；MISS提前返回並播放既有fx_miss，暴擊結果重用而不二次擲骰。未覆蓋有part的普攻、魔法普攻、技能特殊命中、完全迴避、怪物攻擊或防禦公式；暴擊機率仍沿用native過渡計算，實際事件覆蓋率與泥沼地metadata須瀏覽器驗證。新增helper測試，未確認本輪CI。前版ce61356 CI 48930160604 success。未改其他分支或職業平衡。
