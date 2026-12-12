@@ -245,3 +245,5 @@
 - 2fc78f9 / b48026a：裝備ASPD解析改成整份Script白名單檢查，支援有大括號的readparam六維數值比較，拒絕未知控制流程、無括號if及else，避免誤套常駐。新增Giant Axe STR94/95、缺素質、非法控制流程、Cardo回歸測試。正式loadout仍未傳入條件素質（避免誤用基礎STR代替原版當前STR），故Giant Axe條件尚未正式生效；未知語法整件ASPD暫不套用，精煉條件及其他bonus待完成。CI及瀏覽器未確認，未改其他分支或職業平衡。
 
 - 0bfc5a0 / 80ffd88：正式生成單人版loadout保存原版裝備ID，將裝備ASPD與卡片固定ASPD分離，在survivorRefreshRenewalStats使用當前native stats重新計算，避免多次重算累積。Giant Axe STR>=95的+3%已接到共用攻擊後延遲路徑（未修改技能CD/詠唱）；新增實際原版裝備STR94/95/110/94/95重算測試。現行native有效素質與完整原版readparam階段未完全等價，所有buff更新順序及實際瀏覽器待確認。未接入其他條件bonus、精煉或多人端，未改其他分支或職業平衡。本輪CI未確認。
+
+- 2d55840 / 18eb933：核對現有七件getrefine裝備Script，新增限定整數算式解析（加減乘除、括號、getrefine及明確.@r別名，除法向零截斷），解析Cardo額外DEF、Amazing Foxtail MATK/SP、Model Foxtail DEX/SP；複雜條件、三元式、pow、BaseLevel及自動詠唱仍不執行。新增原版裝備回歸測試。僅獨立helper，尚未接入正式能力或UI，不能宣稱實戰生效。上一輪4da8b00 CI 48935691386 success；本輪CI及瀏覽器未確認，未改其他分支或職業平衡。
