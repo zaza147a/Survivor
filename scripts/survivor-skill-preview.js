@@ -241,9 +241,10 @@ async function survivorStartPreview(form, skills, reopen) {
     game.hp=game.stats.maxHp;
     // A preview-only purse lets the maximum-rank Zeny skill fire without a save.
     if (skills.includes("ro_nj_zenynage")) game.zeny = 100000;
-    // Disable the equipment's normal attack so the meter reflects the picked skills.
+    if (skills.some(id => survivorRenewal[id]?.coins)) game.survivorCoins = 10;
+    // Keep ordinary shots enabled when testing their passive proc.
     const basicWeapon = game.weapons.find(weapon => weapon.id === game.basicAttack);
-    if (basicWeapon) basicWeapon.timer = 1e8;
+    if (basicWeapon && !skills.includes("chain_action")) basicWeapon.timer = 1e8;
     coffeePlaceTargets(game);
     game.gainExp = () => {};
     await game.world3d.whenReady();

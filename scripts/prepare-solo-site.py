@@ -141,13 +141,15 @@ function survivorBasicAccuracy(game,enemy,damage,hit){
   if(!derived?.complete)return null;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   if(!monster)return null;
-  const defender=survivorSuitonMonsterStats(game,enemy,monster);
+  const defender=survivorEffectiveMonsterStats(game,enemy,monster);
   const critical=ge()<game.stats.critChance+game.buffValue("crit")+(hit.critBonus??0)+(game.stats.ext.blessCrit&&game.buffValue("blessing")>0?game.stats.ext.blessCrit:0);
   const research=game.stats.ext.renewalWeaponResearch??0;
-  const profile=survivorDoubleAttackProfile(game.stats.ext.renewalDoubleAttack,game.loadout?.weapon?.wtype,ge());
+  const weaponType=game.loadout?.weapon?.wtype;
+  const chain=survivorChainActionProc(game.skillLevel("chain_action"),weaponType,ge());
+  const profile=chain?{multiplier:2,hitBonus:0}:survivorDoubleAttackProfile(game.stats.ext.renewalDoubleAttack,weaponType,ge());
   const attacker={...derived,hit:derived.hit+profile.hitBonus};
   const landed=research>0?(critical||ge()<renewalResearchHitChance(attacker.hit,defender.flee,research)):renewalWeaponHitResult(attacker,defender,{critical,roll:ge()});
-  return {critical,landed,profile};
+  return {critical,landed,profile,chain};
 }
 // Record the original weapon component separately; do not multiply native
 // damage as a whole by size, or silently discard the existing run upgrades.
@@ -196,7 +198,7 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   if(!monster)return damage;
   const kind=hit.survivorAttackKind??(hit.survivorCritical!==undefined?"weapon":null);
   if(!kind)return damage;
-  const defender=survivorSuitonMonsterStats(game,enemy,monster);
+  const defender=survivorEffectiveMonsterStats(game,enemy,monster);
   const adjusted=kind==="weapon"&&hit.survivorCritical!==undefined?damage*renewalAffinityMultiplier(game.stats.ext?.renewalLoadout?.affinityRates,monster):damage;
   return renewalDefenseDamage(adjusted,defender,kind,{ignoreDefense:hit.ignoreDefense===true})??adjusted;
 }
@@ -240,7 +242,7 @@ function survivorIncomingBaseDamage(game,enemy,nativeDamage){
   if(!game.stats.ext?.renewalDerived?.complete||!enemy||game.endless||enemy.trap)return nativeDamage;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   if(!monster)return nativeDamage;
-  const original=survivorSuitonMonsterStats(game,enemy,monster);
+  const original=survivorEffectiveMonsterStats(game,enemy,monster);
   return renewalScaledMonsterNormalAttack(original,enemy.def.damage,nativeDamage,ge())??nativeDamage;
 }
 function survivorEquipmentAutocast(game,enemy,hit,damage){
@@ -281,7 +283,7 @@ function survivorIncomingNormal(game,enemy){
   if(!derived?.complete||!enemy)return null;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   if(!monster)return null;
-  const attacker=survivorSuitonMonsterStats(game,enemy,monster);
+  const attacker=survivorEffectiveMonsterStats(game,enemy,monster);
   return renewalNormalAttackAvoidance(attacker,derived,{luckyRoll:ge(),hitRoll:ge()});
 }
 function survivorRefreshRenewalStats(stats){
@@ -293,6 +295,10 @@ function survivorRefreshRenewalStats(stats){
   const effectiveBonuses={...context.bonuses,hit:(context.bonuses.hit??0)+conditional.hit};
   stats.ext.renewalDerived={...renewalApplyDefenseRates(renewalPlayerDerivedStats(context.level,stats,context.weaponType,effectiveBonuses),context.damageRates??{}),complete:context.complete};
   const baseAspd=context.complete?renewalBaseAspd(survivorAspdTable,context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand}):null;
+  if(stats.ext.survivorAdjustment){
+    stats.ext.renewalDerived.hit-=30;
+    stats.ext.renewalDerived.flee+=30;
+  }
   stats.ext.renewalDerived.baseAspd=baseAspd;
   const gearAspd=renewalEquipmentAspdBonuses((context.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),stats);
   const equipmentAspd=baseAspd===null?null:renewalEquipmentAspd(baseAspd,context.bonuses.aspdFlat+gearAspd.aspdFlat,context.bonuses.aspdRate+gearAspd.aspdRate);
@@ -310,6 +316,8 @@ function survivorRefreshRenewalStats(stats){
                           'f=!h&&!o&&(s.survivorCritical??(ge()<n.critChance+this.buffValue("crit")+(s.critBonus??0)+m));')
     source = replace_once(source, 'let y=h?0:Math.max(1,Math.round(t*i));',
                           'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i,s)));')
+    source = replace_once(source, 'const C=this.addNumber(y,e.x,e.y,g,r?13215050:f?16769126:u>1?gM:u<1?yM:s.numColor??16777215,f?1.8:1.6,f);',
+                          'const C=survivorDisplaySplitHit(this,s.survivorChainAction?2:1,()=>this.addNumber(y,e.x,e.y,g,r?13215050:f?16769126:u>1?gM:u<1?yM:s.numColor??16777215,f?1.8:1.6,f));')
     # Replace, rather than multiply, the native element factor for mapped basic attacks.
     source = replace_once(source, 'const u=s.element?wS(s.element,e.def.id):this.hitElementMult(s.src,e.def.id);',
                           'const survivorElementRate=s.survivorIgnoreElement?100:survivorOriginalHitElement(this,e,s);if(survivorElementRate!==null&&survivorElementRate<=0)return;const u=s.survivorIgnoreElement?1:survivorElementRate===null?(s.element?wS(s.element,e.def.id):this.hitElementMult(s.src,e.def.id)):survivorElementRate/100;')
@@ -334,7 +342,7 @@ function survivorRefreshRenewalStats(stats){
                           'this.hurtPlayer(b,e,false,undefined,false,u&&!!e.def.ranged?.arrow),!0):p>o')
     # Only known normal melee contacts are classified; boss spells and fixed hits stay native.
     source = replace_once(source, 'if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
-                          'if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e);if(!s&&(survivorNormal||survivorRanged)){e*=survivorIncomingAffinity(this,t,element);if(survivorRanged)e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.rangedResistance??0)/100);if(e<=0)return;}if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
+                          'if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e);if(!s&&(survivorNormal||survivorRanged)){e*=survivorIncomingAffinity(this,t,element);if(survivorRanged&&this.stats.ext?.survivorAdjustment)e*=.8;if(survivorRanged)e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.rangedResistance??0)/100);if(e<=0)return;}if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
     source = replace_once(source, 'v&&this.hurtPlayer(p.damage,p)', 'v&&this.hurtPlayer(p.damage,p,false,undefined,true)')
     source = replace_once(source, 'this.hurtPlayer(e.damage,e)}const f=e.def.ranged;', 'this.hurtPlayer(e.damage,e,false,undefined,true)}const f=e.def.ranged;')
     source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false){')
@@ -438,7 +446,7 @@ function survivorRefreshRenewalStats(stats){
          'if(!s){e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);'
          'e*=survivorSkinTemperMultiplier(this.stats,element,survivorNormal);if(t?.survivorProvoke?.until>this.time)e*=1+t.survivorProvoke.attack;}'),
         ('damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;',
-         'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;if(!s.final)t*=survivorRaidMultiplier(this,e);const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical,...(this.stats.ext?.renewalEnchantPoison?{element:"poison"}:{})};t*=survivorWeaponDamageRatio(this,e,survivorAccuracy.critical,s.src);t*=survivorAccuracy.profile.multiplier;t*=survivorPoisonReactBoost(this,e,ge);t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}survivorMagnumHit(this,e,t,s);'),
+         'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;if(!s.final)t*=survivorRaidMultiplier(this,e);const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical,survivorChainAction:survivorAccuracy.chain,...(this.stats.ext?.renewalEnchantPoison?{element:"poison"}:{})};t*=survivorWeaponDamageRatio(this,e,survivorAccuracy.critical,s.src);t*=survivorAccuracy.profile.multiplier;t*=survivorPoisonReactBoost(this,e,ge);t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}survivorMagnumHit(this,e,t,s);'),
         # Filter an automatic redraw before sampling, so an exhausted build never loops.
         ('rollChoices(){const e=this.upgradeChoices(),t=this.freshChoices(),',
          'rollChoices(accept=()=>true){const e=this.upgradeChoices().filter(card=>survivorAttackCard(card.id)&&accept(card)),t=this.freshChoices().filter(card=>survivorAttackCard(card.id)&&accept(card)),'),

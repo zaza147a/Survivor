@@ -2597,8 +2597,13 @@
       "key": "GS_ADJUSTMENT",
       "name": "終極閃躲",
       "rank": 1,
-      "kind": "review",
-      "target": "Self"
+      "kind": "adjustment",
+      "target": "Self",
+      "cast": 800,
+      "fixed": 200,
+      "delay": 2000,
+      "duration": 10000,
+      "coins": 2
     },
     "ro_gs_bullseye": {
       "key": "GS_BULLSEYE",
@@ -2611,15 +2616,19 @@
       "key": "GS_CHAINACTION",
       "name": "連鎖衝擊",
       "rank": 10,
-      "kind": "review"
+      "kind": "chainAction"
     },
     "ro_gs_cracker": {
       "key": "GS_CRACKER",
       "name": "轟然巨響",
       "rank": 1,
-      "kind": "review",
+      "kind": "cracker",
       "target": "Attack",
-      "behavior": "cracker"
+      "behavior": "cracker",
+      "range": 9,
+      "delay": 1000,
+      "duration2": 4500,
+      "coins": 1
     },
     "desperado": {
       "key": "GS_DESPERADO",
@@ -2661,8 +2670,11 @@
       "key": "GS_FLING",
       "name": "投擲硬幣",
       "rank": 1,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "range": 9,
+      "duration": 30000,
+      "coins": 1
     },
     "ro_gs_fullbuster": {
       "key": "GS_FULLBUSTER",
@@ -2749,8 +2761,20 @@
       "key": "GS_PIERCINGSHOT",
       "name": "霹靂彈",
       "rank": 5,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "attack",
+      "target": "Attack",
+      "range": 9,
+      "cast": 1200,
+      "fixed": 300,
+      "cd": 500,
+      "duration2": 108000,
+      "ratio": [
+        220,
+        240,
+        260,
+        280,
+        300
+      ]
     },
     "rapid_shower": {
       "key": "GS_RAPIDSHOWER",

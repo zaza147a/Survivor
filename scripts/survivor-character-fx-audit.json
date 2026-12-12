@@ -980,9 +980,9 @@
     "ro_gs_adjustment": {
       "key": "GS_ADJUSTMENT",
       "name": "終極閃躲",
-      "kind": "review",
+      "kind": "adjustment",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_gs_bullseye": {
@@ -996,17 +996,17 @@
     "chain_action": {
       "key": "GS_CHAINACTION",
       "name": "連鎖衝擊",
-      "kind": "review",
+      "kind": "chainAction",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_gs_cracker": {
       "key": "GS_CRACKER",
       "name": "轟然巨響",
-      "kind": "review",
+      "kind": "cracker",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "desperado": {
@@ -1038,9 +1038,9 @@
     "ro_gs_fling": {
       "key": "GS_FLING",
       "name": "投擲硬幣",
-      "kind": "review",
+      "kind": "attack",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_gs_fullbuster": {
@@ -1102,9 +1102,9 @@
     "ro_gs_piercingshot": {
       "key": "GS_PIERCINGSHOT",
       "name": "霹靂彈",
-      "kind": "review",
+      "kind": "attack",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "rapid_shower": {

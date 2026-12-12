@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -1822,4 +1822,64 @@ test("Final Strike uses pre-cost HP and Mirror Image charges, then spends Soul a
   assert.equal(game.player.x, 160);
   assert.equal(game.survivorMirrorImage.charges, 2);
   assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: target}), false);
+});
+
+test("Chain Action is pistol-only and Cracker spends one coin with distance-based stun", () => {
+  assert.equal(registry.chain_action.kind, "passive");
+  assert.equal(abilities.survivorChainActionProc(10, "권총", .499), true);
+  assert.equal(abilities.survivorChainActionProc(10, "권총", .5), false);
+  assert.equal(abilities.survivorChainActionProc(10, "라이플", 0), false);
+  const applied = [], id = "ro_gs_cracker";
+  const game = {time: 0, player: {x: 0, y: 0}, survivorCoins: 2,
+    applyStatus: (_target, hit) => applied.push(hit)};
+  const weapon = {id, rank: 1};
+  assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id], {e: {x: 289,y: 0}}), false);
+  assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id], {e: {x: 32,y: 0}}), true);
+  assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id], {e: {x: 288,y: 0}}), true);
+  assert.deepEqual(applied.map(hit => [hit.stunChance, hit.stun]), [[.6, 4.5], [.3, 4.5]]);
+  assert.equal(game.survivorCoins, 0);
+});
+
+test("Piercing Shot bypasses physical defense and has distinct rifle and pistol ratios", () => {
+  const enemy = {x: 32, y: 0, def: {}};
+  const pistol = cast("ro_gs_piercingshot", 5, {enemies: [enemy], atk: 100});
+  const rifle = cast("ro_gs_piercingshot", 5, {enemies: [enemy], atk: 100,
+    ext: {renewalLoadout: {weaponType: "Rifle"}}});
+  assert.equal(pistol[0].damage, 300);
+  assert.equal(rifle[0].damage, 400);
+  assert.equal(rifle[0].effect.ignoreDefense, true);
+  const victim = {hp: 201}, ticks = [];
+  const game = {time: 0, schedule: (delay, run) => ticks.push({delay, run})};
+  assert.equal(abilities.survivorGunBleeding(game, victim, 5, 108, () => .15), false);
+  assert.equal(abilities.survivorGunBleeding(game, victim, 5, 108, () => .149), true);
+  assert.equal(abilities.survivorGunBleeding(game, victim, 5, 108, () => 0), false);
+  assert.equal(ticks[0].delay, 10);
+  game.time = 10;
+  ticks.shift().run();
+  assert.equal(victim.hp, 1);
+  assert.equal(ticks.length, 0);
+});
+
+test("Fling spends up to five coins and Adjustment cannot spend again while active", () => {
+  const game = {
+    time: 0, player: {x: 0, y: 0}, survivorCoins: 7, charExp: {jobLevel: 32},
+    damageEnemy: (_enemy, damage, hit) => {
+      assert.equal(damage, 32);
+      assert.equal(hit.survivorIgnoreElement, true);
+    },
+    addBuff() {}, recomputeStats() {}, schedule() {},
+  };
+  const enemy = {x: 32, y: 0, def: {}};
+  const fling = "ro_gs_fling", adjustment = "ro_gs_adjustment";
+  assert.equal(abilities.survivorRenewalAttack(game, {id: fling, rank: 1}, renewal[fling], {e: enemy}), true);
+  assert.equal(game.survivorCoins, 2);
+  assert.equal(enemy.survivorFling.coins, 5);
+  assert.equal(enemy.survivorFling.until, 30);
+  assert.equal(abilities.survivorRenewalSupport(game, {id: adjustment, rank: 1}, renewal[adjustment]), true);
+  assert.equal(game.survivorCoins, 0);
+  game.survivorCoins = 4;
+  assert.equal(abilities.survivorRenewalSupport(game, {id: adjustment, rank: 1}, renewal[adjustment]), false);
+  const stats = {ext: {}};
+  abilities.survivorRenewalStats(game, stats);
+  assert.equal(stats.ext.survivorAdjustment, true);
 });

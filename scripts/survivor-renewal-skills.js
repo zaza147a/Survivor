@@ -20,6 +20,7 @@ const survivorRenewalClients = {
   "arrow_shower": {weapons: ["활"]},
   "arrow_repel": {weapons: ["활"]},
   "rapid_shower": {weapons: ["권총"]},
+  ro_gs_piercingshot: {weapons: ["권총", "라이플"]},
   "spread_attack": {weapons: ["샷건"]},
   "ro_gs_dust": {weapons: ["샷건"]},
   "ro_gs_fullbuster": {weapons: ["샷건"]},
@@ -114,7 +115,7 @@ function survivorAttackCard(id) {
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "shurikenTraining", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
 function survivorRenewalDescription(id, rank = 1) {
@@ -143,6 +144,11 @@ function survivorRenewalDescription(id, rank = 1) {
     return "至少需 " + min + " Zeny；造成 " + min + "～" + 2 * min + " 點基礎傷害，對 Boss 為三分之一，實際扣款不超過持有金額。攻擊後延遲5秒。";
   }
   if (id === "ro_nj_kasumikiri") return "造成 " + (100 + 20 * rank) + "％武器傷害，顯示2段，並進入短暫隱匿（倖存者適配）。";
+  if (id === "chain_action") return "手槍普攻有 " + 5 * rank + "％機率發射兩段，可暴擊。";
+  if (id === "ro_gs_cracker") return "消耗1枚硬幣，依距離以30～60％基礎機率暈眩敵人4.5秒。";
+  if (id === "ro_gs_adjustment") return "消耗2枚硬幣，命中−30、迴避＋30，普通遠距物理傷害降低20％，持續10秒。";
+  if (id === "ro_gs_piercingshot") return "無視物理防禦，手槍倍率 " + (200 + 20 * rank) + "％，來福槍倍率 " + (250 + 30 * rank) + "％，基礎出血率 " + 3 * rank + "％。";
+  if (id === "ro_gs_fling") return "消耗最多5枚硬幣，造成等同 Job 等級的傷害。每枚讓目標的軟硬防禦降低5％，持續30秒。";
   if (id === "dagger_throwing") return "被動增加投擲飛鏢傷害 " + 3 * rank + " 點。";
   if (id === "ninja_soul") return "消耗5％最大HP，短時間增加 " + rank + " 點STR與INT。";
   if (id === "ro_nj_bunsinjyutsu") return "施放後消耗念，短時間內最多格擋 " + Math.ceil(rank / 2) + " 次普通物理攻擊。";
@@ -243,6 +249,20 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
   const target = aim?.e;
   const buff = apply => survivorSetRenewalBuff(game, weapon.id, seconds, apply);
   switch (mode) {
+    case "adjustment":
+      if ((game.survivorCoins ?? 0) < skill.coins || game.survivorRenewalBuffs?.get(weapon.id)?.until > game.time) return false;
+      game.survivorCoins -= skill.coins;
+      buff(stats => { stats.ext.survivorAdjustment = true; });
+      return true;
+    case "cracker": {
+      if (!target || target.dead || target.removed || target.def?.boss || target.hiddenUntil > game.time ||
+          (game.survivorCoins ?? 0) < skill.coins) return false;
+      const distance = survivorGunTargetDistance(game, target);
+      if (distance > skill.range) return false;
+      game.survivorCoins -= skill.coins;
+      game.applyStatus(target, {src: weapon.id, stun: skill.duration2 / 1000, stunChance: Math.max(30, 65 - 5 * distance) / 100});
+      return true;
+    }
     case "ninjaSoul": {
       const cost = Math.floor(game.stats.maxHp * .05);
       if (game.hp <= cost || survivorNinjaSoulActive(game)) return false;
@@ -384,6 +404,10 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
 function survivorRenewalTargets(game, weapon, skill) {
   const mode = skill.kind;
   const reach = weapon.reach(game);
+  if (mode === "cracker") {
+    return game.priorityEnemies(10, reach).find(enemy => !enemy.def?.boss && !enemy.dead && !enemy.removed &&
+      !(enemy.stunUntil > game.time) && !(enemy.hiddenUntil > game.time) && survivorGunTargetDistance(game, enemy) <= skill.range);
+  }
   if (mode === "shadowLeap") {
     if (game.survivorHideSkill !== "hiding" || !(game.hiddenUntil > game.time)) return null;
     return game.priorityEnemies(10, reach).find(enemy =>
@@ -468,9 +492,15 @@ function survivorSuitonAt(game, point) {
   return field;
 }
 
-function survivorSuitonMonsterStats(game, enemy, original) {
+function survivorEffectiveMonsterStats(game, enemy, original) {
   const agiPenalty = survivorSuitonAt(game, enemy)?.agiPenalty ?? 0;
-  return renewalEffectiveMonsterStats(original, game.time, enemy.survivorQuagmire, agiPenalty);
+  const stats = renewalEffectiveMonsterStats(original, game.time, enemy.survivorQuagmire, agiPenalty);
+  const fling = enemy.survivorFling;
+  if (fling?.until > game.time) {
+    stats.hardDef -= Math.trunc(stats.hardDef * fling.coins / 20);
+    stats.softDef -= Math.trunc(stats.softDef * fling.coins / 20);
+  }
+  return stats;
 }
 
 function survivorCrimsonFireFormation(game, weapon, skill, rank) {
@@ -897,7 +927,7 @@ function survivorOriginalMonster(enemy){
 }
 function survivorEffectiveMonster(game,enemy){
   const original=survivorOriginalMonster(enemy);
-  return original ? survivorSuitonMonsterStats(game, enemy, original) : null;
+  return original ? survivorEffectiveMonsterStats(game, enemy, original) : null;
 }
 function survivorQuagmireCast(game, weapon, skill, target, rank) {
   if (!target) return false;
@@ -1400,6 +1430,47 @@ function survivorVanishingSlash(game, weapon, skill, target, rank) {
   return true;
 }
 
+function survivorGunTargetDistance(game, enemy) {
+  return Math.max(1, Math.ceil(Math.max(Math.abs(enemy.x - game.player.x), Math.abs(enemy.y - game.player.y)) / 32));
+}
+
+function survivorChainActionProc(rank, weaponType, roll) {
+  return weaponType === "권총" && rank > 0 && roll < .05 * Math.min(10, rank);
+}
+
+function survivorGunBleeding(game, enemy, rank, duration, random = Math.random) {
+  if (enemy.dead || enemy.removed || enemy.def?.boss || !(enemy.hp > 1) ||
+      enemy.survivorGunBleedUntil > game.time || random() >= .03 * rank) return false;
+  const end = game.time + duration;
+  enemy.survivorGunBleedUntil = end;
+  const tick = () => {
+    if (enemy.dead || enemy.removed || game.time > end || enemy.survivorGunBleedUntil !== end) return;
+    const damage = Math.min(enemy.hp - 1, 200 + Math.floor(random() * 600));
+    if (damage > 0) {
+      game.logDamage?.("ro_gs_piercingshot", "出血", damage, enemy.hp);
+      enemy.hp -= damage;
+      if (game.fxRoom?.()) game.addNumber?.(damage, enemy.x, enemy.y, 40, 14264063, 1.2);
+    }
+    if (game.time + 10 <= end && enemy.hp > 1) game.schedule(10, tick);
+  };
+  game.schedule(10, tick);
+  return true;
+}
+
+function survivorFling(game, weapon, skill, enemy) {
+  const coins = Math.min(5, game.survivorCoins ?? 0);
+  if (coins < 1 || enemy.dead || enemy.removed || enemy.hiddenUntil > game.time ||
+      survivorGunTargetDistance(game, enemy) > skill.range) return false;
+  game.survivorCoins -= coins;
+  game.damageEnemy(enemy, Math.max(1, game.charExp?.jobLevel ?? 1), {
+    src: weapon.id, part: "技能", final: true, survivorIgnoreElement: true,
+  });
+  if (!enemy.dead && !enemy.removed && !enemy.def?.boss) {
+    enemy.survivorFling = {coins, until: game.time + skill.duration / 1000};
+  }
+  return true;
+}
+
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -1411,6 +1482,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   if (weapon.id === "ro_nj_tatamigaeshi") return survivorTatamiAttack(game, weapon, skill, rank);
   if (weapon.id === "ro_nj_zenynage") return survivorThrowZeny(game, weapon, skill, target, rank);
   if (weapon.id === "ro_nj_kasumikiri") return survivorVanishingSlash(game, weapon, skill, target, rank);
+  if (weapon.id === "ro_gs_fling") return survivorFling(game, weapon, skill, target);
   if (weapon.id === "ro_nj_issen") return survivorFinalStrike(game, weapon, target, rank);
   if (weapon.id === "ro_nj_kaensin") return survivorCrimsonFireFormation(game, weapon, skill, rank);
   if (weapon.id === "grimtooth") return survivorGrimtooth(game,weapon,skill,target,rank);
@@ -1450,7 +1522,8 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const cost = survivorRenewalValue(skill.zeny, rank);
   if (cost > game.zeny) return false;
   game.zeny -= cost;
-  const base = Math.max(1, skill.magic ? game.stats.matk : game.stats.atk);
+  const piercingShot = weapon.id === "ro_gs_piercingshot";
+  const base = Math.max(1, skill.magic ? game.stats.matk : piercingShot ? (game.stats.atkRanged ?? game.stats.atk) : game.stats.atk);
   const targets = () => raidTargets ?? (skill.behavior === "spearStab" ? survivorSpearTargets(game, target)
     : radius > 0 ? game.enemiesInRadius(x, y, radius) : target ? [target] : []);
   if (!targets().length && !field) return false;
@@ -1487,6 +1560,14 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       const distance = Math.hypot(enemy.x - x, enemy.y - y);
       let multiplier = ratio / (signedHits < 0 ? hits : 1);
       const hit = {src: weapon.id, element: attackElement, part: weapon.survivorEquipmentProcRank ? "裝備自動詠唱" : "技能", fromX: x, fromY: y, ...(weapon.survivorEquipmentProcRank?{survivorEquipmentProc:true,survivorAttackKind:skill.magic?"magic":"weapon"}:{}), ...(skill.magic===true?{survivorAttackKind:"magic"}:{})};
+      if (piercingShot) {
+        const rifle = game.stats.ext?.renewalLoadout?.weaponType === "Rifle" || game.loadout?.weapon?.wtype === "라이플";
+        if (rifle) multiplier = (250 + 30 * rank) / 100;
+        Object.assign(hit, {ignoreDefense: true, survivorAttackKind: "weapon",
+          afterHit: (battle, target, dealt) => {
+            if (dealt > 0) survivorGunBleeding(battle, target, rank, skill.duration2 / 1000);
+          }});
+      }
       if (skill.behavior === "magnum" && distance > 48) multiplier = 1 + .1 * rank;
       if (weapon.id === "back_stab") {
         Object.assign(hit, {stunChance: (5 + 2 * rank) / 100, stun: skill.duration2 / 1000,
@@ -1634,6 +1715,7 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if (skill.coins && (game.survivorCoins ?? 0) < skill.coins) return null;
     if (id === "ninja_soul") {
       return game.hp > Math.floor(game.stats.maxHp * .05) && !survivorNinjaSoulActive(game)
         ? {kind: "self", e: game.player} : null;
@@ -1667,7 +1749,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
     const target = survivorRenewalTargets(game, weapon, skill);
     if (target) return {kind: "enemy", e: target, all: [target]};
-    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton", "shadowLeap"].includes(skill.kind)) return null;
+    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton", "shadowLeap", "cracker"].includes(skill.kind)) return null;
     if (skill.kind === "heal" && game.hp >= game.stats.maxHp) return null;
     if (game.survivorRenewalBuffs?.get(id)?.until > game.time) return null;
     if (skill.kind === "hide" && game.hiddenUntil > game.time) return null;
@@ -1777,7 +1859,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","adjustment","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
