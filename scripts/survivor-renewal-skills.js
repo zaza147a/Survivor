@@ -1444,6 +1444,13 @@ function survivorSelectAttackElement(game,kind,element){
 function survivorRestoreAttackElements(game,saved){
   for(const [kind,element] of [["wind",saved?.wind],["arrow",saved?.arrow],["converter",saved?.converter]])if(typeof element==="string")survivorSelectAttackElement(game,kind,element);
 }
+function survivorBasicElementOverride(game,hit){
+  if(!hit.src||hit.src!==game.basicAttack||hit.final||hit.survivorFireExtra||hit.part)return hit;
+  const isWeapon=hit.src===game.weaponBasic;
+  const switched=game.survivorMildWind||(isWeapon&&(game.survivorConverterElement||(survivorElementOptions(game,"arrow").length&&game.survivorArrowElement)));
+  if(!switched)return hit;
+  return {...hit,element:isWeapon?survivorEndowedWeaponElement(game,hit.element):game.survivorMildWind,survivorSwitchedElement:true};
+}
 function survivorMildWindElement(rank){
   return ["earth","wind","water","fire","ghost","dark","holy"][Math.max(0,Math.min(6,Math.floor(rank)-1))];
 }
