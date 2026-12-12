@@ -281,3 +281,5 @@
 - f4903ae / 763c703 / ee46535：新增固定原版裝備readparam六維門檻的安全解析，限braced條件內bBaseAtk/bHit，Krasnaya STR>=95 ATK+20、Doom Slayer ATK+340、Giant Axe HIT+10。單人版每次refresh重新計算，不累加；HIT進derived，ATK暫接已映射單主手普攻武器貢獻，非完整原版ATK分層或技能加成。原有ASPD條件獨立保留。新增94/95/110/94/95及拒絕else測試。精煉條件、卡片條件、BaseLevel及其他特殊能力待接入。前版0d250a5 CI 48938687897 success，本輪CI與瀏覽器未確認。維持原生MVP預警攻擊、不新增異常，不修改其他分支或職業平衡。
 
 - 優先順序修正（使用者明確要求）：暫停裝備、卡片、地圖、MVP及職業平衡，先完成一二轉及擴充職業技能與特效，更新 https://zaza147a.github.io/Survivor/?skills=demo 逐招驗收。5148805 / 811796e / b70a29a：依固定rAthena thief/sonicblow.cpp、sandattack.cpp及db/re/skill_db.yml 實裝音速投擲、噴砂；音速投擲300～1200%聚合傷害、8段顯示、低於半血1.5倍、暈眩12～30%/4.5秒、1秒CD、拳刃限制；噴砂130%地屬性、黑暗20%/18秒。既有sonicblow音效與通用命中特效，專屬動畫及噴砂素材未驗證；音速加速命中修正、六維抗性未完成。新增技能傷害回歸測試，最新CI與瀏覽器未確認。不得把候選素材視為視覺驗收完成。未修改其他分支。
+
+- 5adf1c9 / 8378f73：使用者回報狂擊、二連矢等指定技能不施放。確認native Weapon.step即發技能呼叫release(game)，沒有aim參數；Renewal覆寫fire原本直接使用undefined aim，導致目標型技能返回false，既有測試傳入aim因此漏掉。修正oneCast於缺少aim時呼叫weapon.aim(game)，保存shot供原生claim/echo，明確詠唱目標仍保留，無目標不施放。新增狂擊與二連矢實際registry factory無aim呼叫回歸測試。前版0387edb CI 48939570717 success；本輪尚待CI及瀏覽器驗證。優先修復技能施放與特效，不改裝備、卡片、MVP、職業平衡或其他分支。
