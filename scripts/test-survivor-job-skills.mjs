@@ -60,11 +60,11 @@ test('all Taiwan skill names exist and unavailable skills stay out of every norm
   assert.equal(registry.bash.name, '狂擊');
 });
 
-function cast(id, rank, {enemies, target = enemies[0], atk = 100, matk = 100, learned = false, delays = [], effects = null} = {}) {
+function cast(id, rank, {enemies, target = enemies[0], atk = 100, matk = 100, learned = false, delays = [], effects = null, ext = {}} = {}) {
   const output = [];
   const game = {
     fxRoom: () => effects !== null, addFx: fx => effects?.push(fx),
-    time: 0, zeny: 1000, player: {x: 0, y: 0}, stats: {atk, matk},
+    time: 0, zeny: 1000, player: {x: 0, y: 0}, stats: {atk, matk, ext},
     charExp: {level: 50}, skillLevel: () => learned ? 1 : 0,
     enemiesInRadius: (x, y, radius) => enemies.filter(enemy => Math.hypot(enemy.x - x, enemy.y - y) <= radius),
     schedule: (delay, callback) => { delays.push(delay); callback(); },
@@ -1394,4 +1394,15 @@ test("left and right hand mastery coefficients remain independent",()=>{
  }
  const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
  assert.match(generator,/survivorDualHandDamage\(rr\.damage\+total-old,lr\.damage/);
+});
+
+test("Sonic Acceleration affects Sonic Blow damage only",()=>{
+ const target={x:40,y:0,hp:500,maxHp:1000,def:{}};
+ const ext={renewalSonicAcceleration:true};
+ assert.equal(cast("sonic_blow",10,{enemies:[target],ext})[0].damage,2280);
+ target.hp=499;
+ assert.equal(cast("sonic_blow",10,{enemies:[target],ext})[0].damage,3420);
+ assert.equal(cast("bash",1,{enemies:[target],ext})[0].damage,130);
+ assert.equal(registry.ro_as_sonicaccel.kind,"passive");
+ assert.equal(abilities.survivorAttackCard("ro_as_sonicaccel"),false);
 });
