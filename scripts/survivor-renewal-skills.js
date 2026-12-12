@@ -513,6 +513,16 @@ function survivorMonkComboReady(game,id){
   if(id==="chain_combo"&&survivorBladeStopActive(game)&&game.survivorBladeStop.rank>=4)return true;
   return combo?.next===id&&combo.until>game.time;
 }
+function survivorRestoreMonkCombo(game, combo) {
+  if (Number.isFinite(combo?.until) && combo.until > game.time &&
+      (combo.next === "chain_combo" || combo.next === "combo_finish") &&
+      game.weapons.some(weapon => weapon.id === combo.next)) {
+    game.survivorMonkCombo = {next: combo.next, until: combo.until};
+  } else {
+    delete game.survivorMonkCombo;
+  }
+}
+
 function survivorMonkComboAdvance(game,id){
   const next=id==="ro_mo_tripleattack"?"chain_combo":id==="chain_combo"?"combo_finish":null;
   if(!next){delete game.survivorMonkCombo;return;}
