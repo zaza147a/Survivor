@@ -637,3 +637,31 @@ export function renewalCollectEquipmentSkills(items){
 export function renewalRollEquipmentAutocasts(rows,implemented,random=Math.random){
  return (rows??[]).filter(row=>implemented.has(row.skill)&&row.level>0&&row.rate>0&&random()<Math.min(1,row.rate/1000));
 }
+
+// Audited stat-threshold bonuses from the pinned equipment catalog.
+// Keep these separate from constant bonuses and the ASPD evaluator.
+export function renewalConditionalEquipmentBonuses(item,stats){
+ const effects={};
+ if(!["Weapon","Armor"].includes(item?.Type)||typeof item.Script!=="string")return effects;
+ const keys={bStr:"str",bAgi:"agi",bVit:"vit",bInt:"int",bDex:"dex",bLuk:"luk"};
+ const compare=(a,op,b)=>op===">="?a>=b:op==="<="?a<=b:op===">"?a>b:op==="<"?a<b:op==="=="?a===b:a!==b;
+ let rest=item.Script.trim(),pending=[];
+ while(rest){
+  const m=/^if\s*\(\s*readparam\((b(?:Str|Agi|Vit|Int|Dex|Luk))\)\s*(>=|<=|==|!=|>|<)\s*(\d+)\s*\)\s*\{([^{}]*)\}/.exec(rest);
+  if(m){
+   const commands=m[4].split(";").map(x=>x.trim()).filter(Boolean);
+   if(!m[4].trim().endsWith(";")||commands.some(c=>!/^bonus2?\s+b\w+\s*,[^;{}]+$/.test(c)))return {};
+   const value=stats?.[keys[m[1]]];
+   if(Number.isFinite(value)&&compare(value,m[2],Number(m[3])))pending.push(...commands);
+   rest=rest.slice(m[0].length).trim();continue;
+  }
+  const c=/^bonus2?\s+b\w+\s*,[^;{}]+;/.exec(rest);
+  if(!c)return {};
+  rest=rest.slice(c[0].length).trim();
+ }
+ for(const c of pending){
+  const m=/^bonus\s+(bBaseAtk|bHit)\s*,\s*(-?\d+)$/.exec(c);
+  if(m){const key=m[1]==="bBaseAtk"?"baseAtk":"hit";effects[key]=(effects[key]??0)+Number(m[2]);}
+ }
+ return effects;
+}
