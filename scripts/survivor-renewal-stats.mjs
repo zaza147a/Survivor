@@ -536,3 +536,27 @@ export function renewalAffinityMultiplier(rates,monster,{incoming=false,attackEl
  };
  return group("Race",monster?.Race)*group("Size",monster?.Size)*group("Element",incoming?attackElement:monster?.Element);
 }
+
+// Resolve constant element overrides only; ambiguous equipment conflicts
+// remain unresolved rather than inventing a priority or a mixed element.
+export function renewalEquipmentElement(items,kind){
+ if(!["attack","defense"].includes(kind))return null;
+ const command=kind==="attack"?"bAtkEle":"bDefEle",found=new Set();
+ for(const item of items){
+  if(!item||typeof item.Script!=="string")continue;
+  if(!["Weapon","Armor","Card"].includes(item.Type))continue;
+  if(!item.Script.includes(command))continue;
+  if(/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(item.Script))return null;
+  for(const c of item.Script.split(";").map(x=>x.trim()).filter(Boolean)){
+   if(!c.includes(command))continue;
+   const m=new RegExp("^bonus\\s+"+command+"\\s*,\\s*Ele_(Neutral|Water|Earth|Fire|Wind|Poison|Holy|Dark|Ghost|Undead)$").exec(c);
+   if(!m)return null;
+   found.add(m[1]);
+  }
+ }
+ return found.size>1?null:found.values().next().value??"Neutral";
+}
+export function renewalCanonicalElement(value){
+ if(typeof value!=="string")return null;
+ return ["Neutral","Water","Earth","Fire","Wind","Poison","Holy","Dark","Ghost","Undead"].find(x=>x.toLowerCase()===value.toLowerCase())??null;
+}
