@@ -1547,13 +1547,13 @@
       "key": "AL_DEMONBANE",
       "name": "天使之擊",
       "rank": 10,
-      "kind": "review"
+      "kind": "demonBane"
     },
     "divine_protection": {
       "key": "AL_DP",
       "name": "天使之護",
       "rank": 10,
-      "kind": "review"
+      "kind": "divineProtection"
     },
     "heal": {
       "key": "AL_HEAL",
@@ -1623,9 +1623,13 @@
       "key": "AL_RUWACH",
       "name": "光獵",
       "rank": 1,
-      "kind": "review",
+      "kind": "ruwach",
       "magic": true,
-      "target": "Self"
+      "target": "Self",
+      "duration": 10000,
+      "area": 2,
+      "element": "Holy",
+      "ratio": 145
     },
     "acid_terror": {
       "key": "AM_ACIDTERROR",
@@ -2448,7 +2452,7 @@
       "key": "CR_TRUST",
       "name": "信任",
       "rank": 10,
-      "kind": "review"
+      "kind": "faith"
     },
     "ro_dc_dancinglesson": {
       "key": "DC_DANCINGLESSON",

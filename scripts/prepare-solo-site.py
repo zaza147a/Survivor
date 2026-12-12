@@ -200,7 +200,8 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   if(!kind)return damage;
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
   const adjusted=kind==="weapon"&&hit.survivorCritical!==undefined?damage*renewalAffinityMultiplier(game.stats.ext?.renewalLoadout?.affinityRates,monster):damage;
-  return renewalDefenseDamage(adjusted,defender,kind,{ignoreDefense:hit.ignoreDefense===true})??adjusted;
+  const bane=kind==="weapon"?survivorAcolyteMonsterBonus(monster,game.stats.ext?.renewalDemonBane,game.stats.ext?.renewalLoadout?.level):0;
+  return (renewalDefenseDamage(adjusted,defender,kind,{ignoreDefense:hit.ignoreDefense===true})??adjusted)+bane;
 }
 function survivorSkinTemperMultiplier(stats,element,normal){
   const rank=stats.ext?.renewalSkinTemper??0;
@@ -278,6 +279,12 @@ function survivorIncomingAffinity(game,enemy,element){
   const rate=attackElement&&defenseElement?renewalAttributeRate(survivorAttributeTable,attackElement,defenseElement,1):null;
   return renewalAffinityMultiplier(rates,monster,{incoming:true,attackElement})*(rate===null?1:Math.max(0,rate)/100);
 }
+function survivorIncomingWeaponDefense(game,enemy,damage){
+  const derived=game.stats.ext.renewalDerived;
+  const rank=game.stats.ext.renewalDivineProtection;
+  const extra=rank?survivorAcolyteMonsterBonus(survivorOriginalMonster(enemy),rank,game.stats.ext.renewalLoadout?.level,true):0;
+  return renewalDefenseDamage(damage,extra?{...derived,softDef:derived.softDef+extra}:derived,"weapon")??damage;
+}
 function survivorIncomingNormal(game,enemy){
   const derived=game.stats.ext?.renewalDerived;
   if(!derived?.complete||!enemy)return null;
@@ -354,7 +361,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'if(this.hp-=l,(m=this.petTalk)', 'if(this.hp-=l,!s&&(survivorNormal||survivorRanged)&&this.hp>0&&survivorPoisonReactCounter(this,t,ge),(m=this.petTalk)')
     source = replace_once(source, 'if(!s&&ge()<i){this.addFx(hd(ze("fx_miss"', 'const survivorAvoidance=!s&&survivorNormal?survivorIncomingNormal(this,t):null;if(!s&&(survivorAvoidance!==null?survivorAvoidance!=="hit":ge()<i)){this.addFx(hd(ze("fx_miss"')
     source = replace_once(source, 'Math.max(1,Math.round((e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))',
-                          'Math.max(1,Math.round(survivorAvoidance==="hit"?(renewalDefenseDamage(e,this.stats.ext.renewalDerived,"weapon")??e)*(1-y):(e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))')
+                          'Math.max(1,Math.round(survivorAvoidance==="hit"?survivorIncomingWeaponDefense(this,t,e)*(1-y):(e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))')
     source = replace_once(source, 'b&&kj(b,y);', 'b&&kj(b,y);survivorApplyBasicAdrenaline(this,b);survivorAttachRecovery(this);')
     source = replace_once(source, 'for(const A of this.weapons)A.update(e,this);', 'renewalPriorityWeaponUpdate(this,e,survivorAttackCard);')
     # Six-stat affixes are applied once, without the legacy refine multiplier.
@@ -446,7 +453,7 @@ function survivorRefreshRenewalStats(stats){
          'survivorRenewalStats(this,t);const s=this.buffValue("agiDex");t.agi*=1+s'),
         ('if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
          'if(!s){e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);'
-         'e*=survivorSkinTemperMultiplier(this.stats,element,survivorNormal);if(t?.survivorProvoke?.until>this.time)e*=1+t.survivorProvoke.attack;}'),
+         'e*=survivorSkinTemperMultiplier(this.stats,element,survivorNormal)*survivorFaithResistance(this.stats,element);if(t?.survivorProvoke?.until>this.time)e*=1+t.survivorProvoke.attack;}'),
         ('damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;',
          'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;if(!s.final)t*=survivorRaidMultiplier(this,e);const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical,survivorChainAction:survivorAccuracy.chain,...(this.stats.ext?.renewalEnchantPoison?{element:"poison"}:{})};t*=survivorWeaponDamageRatio(this,e,survivorAccuracy.critical,s.src);if(this.classDef.id==="gunslinger")t+=survivorGunslingerAttackBonus(this,e);t*=survivorAccuracy.profile.multiplier;t*=survivorPoisonReactBoost(this,e,ge);t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}survivorMagnumHit(this,e,t,s);'),
         # Filter an automatic redraw before sampling, so an exhausted build never loops.

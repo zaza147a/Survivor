@@ -126,17 +126,17 @@
     "demon_bane": {
       "key": "AL_DEMONBANE",
       "name": "天使之擊",
-      "kind": "review",
+      "kind": "demonBane",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "passive-no-dedicated-effect",
       "runtimeVerified": false
     },
     "divine_protection": {
       "key": "AL_DP",
       "name": "天使之護",
-      "kind": "review",
+      "kind": "divineProtection",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "passive-no-dedicated-effect",
       "runtimeVerified": false
     },
     "heal": {
@@ -184,9 +184,12 @@
     "ruwach": {
       "key": "AL_RUWACH",
       "name": "光獵",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "ruwach",
+      "assets": {
+        "aura": "fx_sight",
+        "impact": "str_holyhit"
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "acid_terror": {
@@ -882,9 +885,9 @@
     "ro_cr_trust": {
       "key": "CR_TRUST",
       "name": "信任",
-      "kind": "review",
+      "kind": "faith",
       "assets": {},
-      "status": "effect-unimplemented",
+      "status": "passive-no-dedicated-effect",
       "runtimeVerified": false
     },
     "ro_dc_dancinglesson": {

@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorFaithResistance});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -2007,4 +2007,39 @@ test("Pneuma blocks ordinary ranged attacks only while standing inside its unexp
   assert.equal(abilities.survivorPneumaGuard(game, false, true), true);
   game.time = 13;
   assert.equal(abilities.survivorPneumaGuard(game, false, true), false);
+});
+
+test("Acolyte anti-undead passives are race/property-specific and Faith grants HP and Holy resistance", () => {
+  const demon = {Race: "Demon", Element: "Fire"};
+  const undeadProperty = {Race: "Brute", Element: "Undead"};
+  assert.equal(abilities.survivorAcolyteMonsterBonus(demon, 10, 99, true), 70);
+  assert.equal(abilities.survivorAcolyteMonsterBonus(undeadProperty, 10, 99), 79);
+  assert.equal(abilities.survivorAcolyteMonsterBonus({Race: "Brute", Element: "Dark"}, 10, 99), 0);
+  const stats = {maxHp: 1000, ext: {}};
+  abilities.survivorRenewalPassive(stats, 10, renewal.ro_cr_trust);
+  assert.equal(stats.maxHp, 3000);
+  assert.equal(abilities.survivorFaithResistance(stats, "Holy"), .5);
+  assert.equal(abilities.survivorFaithResistance(stats, "dark"), 1);
+  for (const id of ["ro_cr_trust", "demon_bane", "divine_protection"]) {
+    assert.equal(registry[id].kind, "passive");
+    assert.equal(abilities.survivorAttackCard(id), false);
+  }
+});
+
+test("Ruwach damages only newly revealed enemies and preserves unrelated boss phase hiding", () => {
+  const hidden = {x: 32,y: 0,hiddenUntil: 50,survivorConcealOwnsHidden: true,survivorConcealedUntil: 50};
+  const boss = {x: 32,y: 0,hiddenUntil: 50,def: {boss: true}};
+  const hits = [], queue = [];
+  const game = {time: 0, player: {x: 0,y: 0}, stats: {matk: 100}, enemiesInRadius: () => [hidden, boss, hidden],
+    damageEnemy: (enemy, damage, hit) => hits.push({enemy,damage,hit}), schedule: (_delay, action) => queue.push(action)};
+  const id = "ruwach", weapon = {id, rank: 1, mod: () => ({dmg: 0})};
+  assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id]), true);
+  assert.equal(abilities.survivorAutomaticSupport(id), true);
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].enemy, hidden);
+  assert.equal(hits[0].damage, 145);
+  assert.equal(hits[0].hit.element, "holy");
+  assert.equal(boss.hiddenUntil, 50);
+  queue.shift()();
+  assert.equal(hits.length, 1);
 });

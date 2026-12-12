@@ -198,6 +198,7 @@ async function survivorStartPreview(form, skills, reopen) {
     const poisonReact = skills.includes("ro_as_poisonreact");
     const impactStrs = [...new Set([...skills.map(id => survivorRenewalImpactFx[id]),
       ...(poisonReact ? [survivorRenewalImpactFx.envenom] : []),
+      ...(skills.includes("ruwach") ? ["str_holyhit"] : []),
       ...(skills.some(id => id === "fire_wall" || id === "ro_nj_kaensin") ? ["str_firewall1", "str_firewall2", "str_firehit"] : []),
       ...(skills.includes("thunderstorm") ? ["str_thunderstorm"] : [])].filter(fx => fx && re.strs.has(fx)))];
     const [sheets] = await Promise.all([

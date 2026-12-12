@@ -118,7 +118,7 @@ function survivorAttackCard(id) {
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "divineProtection", "demonBane", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
 function survivorRenewalDescription(id, rank = 1) {
@@ -157,6 +157,10 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_gs_gatlingfever") return "格林槍限定，10秒內提高攻速、物理ATK增加 " + (20 + 10 * rank) + "、迴避降低 " + 5 * rank + "，移動速度減半。";
   if (id === "desperado") return "手槍攻擊周圍7×7格，1秒內每0.1秒依敵人距離判定一次命中。近距離命中機率較高。";
   if (id === "ground_drift") return "榴彈槍設置感應榴彈，觸發後攻擊周圍3×3格，依榴彈屬性附加不同效果。";
+  if (id === "divine_protection") return "增加對惡魔種族、不死種族及不死屬性怪物普通近戰攻擊的軟防禦。效果隨技能與Base等級提升。";
+  if (id === "demon_bane") return "對惡魔種族、不死種族及不死屬性怪物的武器攻擊追加傷害。效果隨技能與Base等級提升。";
+  if (id === "ro_cr_trust") return "最大HP增加 " + 200 * rank + "，聖屬性抗性增加 " + 5 * rank + "％。";
+  if (id === "ruwach") return "10秒內揭露周圍5×5格內的隱匿敵人，揭露時造成145％聖屬性魔法傷害。";
   if (id === "ro_al_pneuma") return "在自身腳下形成3×3格光之障壁，持續10秒。站在區域內可格擋普通遠距物理箭矢。";
   if (id === "ro_gs_fling") return "消耗最多5枚硬幣，造成等同 Job 等級的傷害。每枚讓目標的軟硬防禦降低5％，持續30秒。";
   if (id === "dagger_throwing") return "被動增加投擲飛鏢傷害 " + 3 * rank + " 點。";
@@ -234,6 +238,12 @@ function survivorRenewalPassive(stats, rank, skill) {
   if(kind==="leftMastery")stats.ext.renewalLeftMastery=Math.max(0,Math.min(5,rank));
   if(kind==="sonicAcceleration")stats.ext.renewalSonicAcceleration=rank>0;
   if (kind === "hiltBinding") { stats.str += 1; stats.ext.renewalHiltBinding = 1; }
+  if (kind === "divineProtection") stats.ext.renewalDivineProtection = rank;
+  if (kind === "demonBane") stats.ext.renewalDemonBane = rank;
+  if (kind === "faith") {
+    stats.maxHp += 200 * rank;
+    stats.ext.renewalFaith = rank;
+  }
   if (kind === "skinTemper") stats.ext.renewalSkinTemper = Math.max(0,Math.min(5,rank));
   if (kind === "weaponResearch") stats.ext.renewalWeaponResearch = Math.max(0,Math.min(10,rank));
   if (kind === "blessing") { stats.str += rank; stats.int += rank; stats.dex += rank; }
@@ -367,7 +377,8 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       survivorSetRenewalBuff(game,weapon.id,Math.min(10,5+rank*.5),stats=>{stats.ext.renewalEnchantPoison=rank;});
       return true;
     }
-    case "sight": return survivorSightCast(game,skill);
+    case "sight": return survivorSightCast(game, skill);
+    case "ruwach": return survivorSightCast(game, skill, weapon);
     case "sightBlaster": return survivorSightBlasterCast(game,weapon,skill,rank);
     case "suiton": return survivorSuitonCast(game, weapon, skill, target, rank);
     case "quagmire": return survivorQuagmireCast(game,weapon,skill,target,rank);
@@ -625,7 +636,7 @@ function survivorSpearTargets(game, target) {
 // Candidate skill-specific STR assets already present in the Survivor manifest.
 // Generic element impacts remain only as fallback for unmapped attacks.
 const survivorRenewalImpactFx = Object.freeze({
-  desperado: "fx_desperado", ground_drift: "fx_grounddrift",
+  ruwach: "fx_sight", desperado: "fx_desperado", ground_drift: "fx_grounddrift",
   holy_cross: "str_cross", crazy_uproar: "str_loud", ro_nj_zenynage: "str_maemor",
   flaming_petals: "str_firehit1", ro_nj_hyousensou: "str_waterhit", lightning_strike: "str_windhit1",
   ro_nj_hyousyouraku: "str_waterhit", ro_nj_raigekisai: "str_thunderstorm", ro_nj_kamaitachi: "str_windhit3",
@@ -881,27 +892,49 @@ function survivorSightAura(game,id,field,end){
     return false;
   }});
 }
-function survivorSightCast(game, skill) {
-  if (survivorSightActive(game)) return false;
-  game.survivorSightUntil=game.time+skill.duration/1000;
-  survivorSightAura(game,"sight","survivorSightUntil",game.survivorSightUntil);
-  // Only explicit concealment may be revealed; native hiddenUntil also protects boss phases.
-  const end=game.survivorSightUntil;
-  const reveal=()=>{
-    if(game.survivorSightUntil!==end||!survivorSightActive(game))return;
-    const {x,y}=game.player,half=(skill.area+.5)*32;
-    for(const e of new Set(game.enemiesInRadius?.(x,y,Math.SQRT2*half)??[])){
-      if(e.dead||e.removed||Math.abs(e.x-x)>half||Math.abs(e.y-y)>half)continue;
-      if(e.survivorConcealedUntil>game.time){
-        e.survivorConcealedUntil=0;
-        if(e.survivorConcealOwnsHidden===true){e.hiddenUntil=0;e.survivorConcealOwnsHidden=false;}
+function survivorSightCast(game, skill, revealWeapon = null) {
+  const id = revealWeapon?.id ?? "sight";
+  const field = revealWeapon ? "survivorRuwachUntil" : "survivorSightUntil";
+  if (game[field] > game.time) return false;
+  const end = game.time + skill.duration / 1000;
+  game[field] = end;
+  survivorSightAura(game, id, field, end);
+  // Only explicit concealment may be revealed; hiddenUntil can also protect boss phases.
+  const reveal = () => {
+    if (game[field] !== end || game.time >= end || game.player.dead) return;
+    const {x,y} = game.player, half = (skill.area + .5) * 32;
+    for (const enemy of new Set(game.enemiesInRadius?.(x,y,Math.SQRT2*half) ?? [])) {
+      if (enemy.dead || enemy.removed || Math.abs(enemy.x-x) > half || Math.abs(enemy.y-y) > half ||
+          !(enemy.survivorConcealedUntil > game.time)) continue;
+      enemy.survivorConcealedUntil = 0;
+      if (enemy.survivorConcealOwnsHidden === true) {
+        enemy.hiddenUntil = 0;
+        enemy.survivorConcealOwnsHidden = false;
+      }
+      if (revealWeapon && !(enemy.hiddenUntil > game.time)) {
+        const mod = revealWeapon.mod(game);
+        game.damageEnemy(enemy, Math.round(game.stats.matk * skill.ratio / 100 * (1 + mod.dmg)), {
+          ...mod.hit, src: id, part: "技能", element: "holy", survivorAttackKind: "magic", fromX: x, fromY: y,
+        });
+        coffeePlayImpact(game, enemy, "str_holyhit");
       }
     }
-    game.schedule?.(.25,reveal);
+    game.schedule?.(.25, reveal);
   };
   reveal();
   return true;
 }
+
+function survivorAcolyteMonsterBonus(monster, rank, level, defense = false) {
+  if (!monster || !(rank > 0) || !(level > 0) ||
+      (monster.Race !== "Demon" && monster.Race !== "Undead" && monster.Element !== "Undead")) return 0;
+  return defense ? Math.round((level / 25 + 3) * rank) : Math.trunc((level / 20 + 3) * rank);
+}
+
+function survivorFaithResistance(stats, element) {
+  return String(element ?? "").toLowerCase() === "holy" ? 1 - .05 * (stats.ext?.renewalFaith ?? 0) : 1;
+}
+
 function survivorSightRasherAttack(game, weapon, skill, rank) {
   if (!survivorSightActive(game)) return false;
   const {x,y}=game.player;
@@ -1896,6 +1929,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if(id==="ro_as_poisonreact"&&game.survivorPoisonReact?.until>game.time)return null;
     if(id==="grimtooth"&&(game.survivorHideSkill!=="hiding"||!(game.hiddenUntil>game.time)))return null;
     if (id === "sight" && survivorSightActive(game)) return null;
+    if (id === "ruwach" && game.survivorRuwachUntil > game.time) return null;
     if (id === "ro_wz_sightblaster" && game.survivorSightBlasterUntil > game.time) return null;
     if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
     const target = survivorRenewalTargets(game, weapon, skill);
@@ -2010,7 +2044,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
