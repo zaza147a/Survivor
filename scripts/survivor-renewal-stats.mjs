@@ -486,3 +486,24 @@ export function renewalEquipmentFlatBonuses(item){
  }
  return {effects,unsupported};
 }
+
+// Collect constant percentage effects without executing script control flow.
+export function renewalCollectDamageRates(items){
+ const result={rangedDamage:0,rangedResistance:0,criticalDamage:0,hardDefRate:0,softDefRate:0};
+ const keys={bLongAtkRate:"rangedDamage",bLongAtkDef:"rangedResistance",bCritAtkRate:"criticalDamage",bDefRate:"hardDefRate",bDef2Rate:"softDefRate"};
+ for(const item of items){
+  if(!["Weapon","Armor","Card"].includes(item?.Type)||typeof item.Script!=="string")continue;
+  if(/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(item.Script))continue;
+  const commands=item.Script.split(";").map(c=>c.trim()).filter(Boolean);
+  if(commands.some(c=>! /^(?:bonus[2-5]?\s+b\w+(?:\s*,[^;{}]+)?|skill\s+"[A-Z0-9_]+"\s*,\s*\d+|\.@r\s*=\s*getrefine\(\))$/.test(c)))continue;
+  for(const c of commands){
+   const m=/^bonus\s+(b\w+)\s*,\s*(-?\d+)$/.exec(c);
+   if(m&&Object.hasOwn(keys,m[1])&&Number.isSafeInteger(Number(m[2])))result[keys[m[1]]]+=Number(m[2]);
+  }
+ }
+ return result;
+}
+export function renewalApplyDefenseRates(stats,rates){
+ const scale=(value,rate)=>Math.max(0,Math.trunc(value*Math.max(0,100+(rate??0))/100));
+ return {...stats,hardDef:scale(stats.hardDef,rates.hardDefRate),softDef:scale(stats.softDef,rates.softDefRate)};
+}
