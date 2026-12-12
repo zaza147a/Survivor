@@ -1156,3 +1156,17 @@ test('a single active attack cast owns the channel; support remains independent'
  assert.equal(renewalCanUseAttackChannel(game,second,isAttack),false);
  game.time=.2;assert.equal(renewalCanUseAttackChannel(game,second,isAttack),true);
 });
+
+test('mixed active skills and basics respect ASPD 193 across simulation speeds',()=>{
+ for(const speed of [1,2,3]){
+  const game={time:0,basicAttack:'atk_basic',weapons:[]};
+  const events=[];const isAttack=id=>id==='spell'||id==='strike';
+  const make=(id,cd)=>({id,next:0,update(dt,g){if(g.time+1e-9<this.next||!renewalCanUseAttackChannel(g,this,isAttack))return;if(renewalCommitAttackRecovery(g,.14)){events.push({id,time:g.time});this.next=g.time+cd;}}});
+  game.weapons=[make('atk_basic',0),make('spell',1),make('strike',.7)];
+  for(let frame=0;frame<600;frame++){game.time=frame*speed/60;renewalPriorityWeaponUpdate(game,speed/60,isAttack);}
+  for(let i=1;i<events.length;i++)assert.ok(events[i].time-events[i-1].time>=.14-1e-9);
+  assert.ok(events.length<=Math.floor((599*speed/60)/.14)+1);
+  assert.equal(events[0].id,'spell');
+  for(const id of ['atk_basic','spell','strike'])assert.ok(events.some(e=>e.id===id));
+ }
+});
