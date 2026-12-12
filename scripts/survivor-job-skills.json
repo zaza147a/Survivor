@@ -5214,7 +5214,7 @@
       "key": "SL_SOULLINKER",
       "name": "悟靈士的靈魂",
       "rank": 5,
-      "kind": "review",
+      "kind": "classSpirit",
       "target": "Self",
       "classSpirit": true,
       "spiritJob": "soul_linker"
@@ -5223,7 +5223,7 @@
       "key": "SL_STAR",
       "name": "拳聖的靈魂",
       "rank": 5,
-      "kind": "review",
+      "kind": "classSpirit",
       "target": "Self",
       "classSpirit": true,
       "spiritJob": "star_gladiator"
