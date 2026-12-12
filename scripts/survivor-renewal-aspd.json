@@ -1,0 +1,210 @@
+{
+  "source": {
+    "repository": "rathena/rathena",
+    "commit": "1c3305835acb7387463b9e1395c2b58082bc8a1b",
+    "path": "db/re/job_aspd.yml",
+    "license": "GPL-3.0-or-later"
+  },
+  "jobs": {
+    "swordsman": {
+      "Fist": 40,
+      "Dagger": 47,
+      "1hSword": 47,
+      "2hSword": 54,
+      "1hSpear": 57,
+      "2hSpear": 65,
+      "1hAxe": 55,
+      "2hAxe": 60,
+      "Mace": 50,
+      "2hMace": 55,
+      "Shield": 5
+    },
+    "mage": {
+      "Fist": 50,
+      "Dagger": 50,
+      "Staff": 55,
+      "2hStaff": 55,
+      "Shield": 10
+    },
+    "archer": {
+      "Fist": 40,
+      "Dagger": 55,
+      "Bow": 50,
+      "Shield": 9
+    },
+    "acolyte": {
+      "Fist": 40,
+      "Mace": 45,
+      "2hMace": 50,
+      "Staff": 60,
+      "2hStaff": 60,
+      "Shield": 7
+    },
+    "thief": {
+      "Fist": 40,
+      "Dagger": 48,
+      "1hSword": 50,
+      "1hAxe": 60,
+      "Bow": 53,
+      "Shield": 6
+    },
+    "merchant": {
+      "Fist": 40,
+      "Dagger": 52,
+      "1hSword": 52,
+      "1hAxe": 48,
+      "2hAxe": 55,
+      "Mace": 50,
+      "2hMace": 55,
+      "Shield": 5
+    },
+    "taekwon": {
+      "Fist": 40,
+      "Shield": 6
+    },
+    "ninja": {
+      "Fist": 40,
+      "Dagger": 43,
+      "Huuma": 55,
+      "Shield": 6
+    },
+    "gunslinger": {
+      "Fist": 50,
+      "Revolver": 45,
+      "Rifle": 55,
+      "Gatling": 50,
+      "Shotgun": 90,
+      "Grenade": 100,
+      "Shield": 6
+    },
+    "knight": {
+      "Fist": 40,
+      "Dagger": 49,
+      "1hSword": 45,
+      "2hSword": 52,
+      "1hSpear": 55,
+      "2hSpear": 60,
+      "1hAxe": 50,
+      "2hAxe": 55,
+      "Mace": 45,
+      "2hMace": 50,
+      "Shield": 5
+    },
+    "crusader": {
+      "Fist": 40,
+      "Dagger": 48,
+      "1hSword": 43,
+      "2hSword": 55,
+      "1hSpear": 53,
+      "2hSpear": 52,
+      "1hAxe": 50,
+      "2hAxe": 55,
+      "Mace": 45,
+      "2hMace": 50,
+      "Shield": 5
+    },
+    "wizard": {
+      "Fist": 50,
+      "Dagger": 54,
+      "Staff": 53,
+      "2hStaff": 53,
+      "Shield": 8
+    },
+    "sage": {
+      "Fist": 45,
+      "Dagger": 53,
+      "1hSword": 60,
+      "Staff": 55,
+      "Book": 43,
+      "2hStaff": 55,
+      "Shield": 5
+    },
+    "hunter": {
+      "Fist": 40,
+      "Dagger": 53,
+      "Bow": 48,
+      "Shield": 9
+    },
+    "bard": {
+      "Fist": 40,
+      "Dagger": 53,
+      "Bow": 48,
+      "Musical": 45,
+      "Shield": 7
+    },
+    "dancer": {
+      "Fist": 40,
+      "Dagger": 53,
+      "Bow": 48,
+      "Whip": 45,
+      "Shield": 7
+    },
+    "priest": {
+      "Fist": 40,
+      "Mace": 43,
+      "2hMace": 48,
+      "Staff": 60,
+      "Knuckle": 60,
+      "Book": 44,
+      "2hStaff": 60,
+      "Shield": 5
+    },
+    "monk": {
+      "Fist": 40,
+      "Mace": 43,
+      "2hMace": 48,
+      "Staff": 60,
+      "Knuckle": 40,
+      "2hStaff": 58,
+      "Shield": 5
+    },
+    "assassin": {
+      "Fist": 40,
+      "Dagger": 42,
+      "1hSword": 50,
+      "1hAxe": 51,
+      "Katar": 42,
+      "Huuma": 110,
+      "Shield": 6
+    },
+    "rogue": {
+      "Fist": 40,
+      "Dagger": 45,
+      "1hSword": 50,
+      "Bow": 50,
+      "Shield": 5
+    },
+    "blacksmith": {
+      "Fist": 40,
+      "Dagger": 50,
+      "1hSword": 50,
+      "1hAxe": 46,
+      "2hAxe": 53,
+      "Mace": 48,
+      "2hMace": 53,
+      "Shield": 5
+    },
+    "alchemist": {
+      "Fist": 40,
+      "Dagger": 50,
+      "1hSword": 45,
+      "1hAxe": 45,
+      "2hAxe": 52,
+      "Mace": 45,
+      "2hMace": 50,
+      "Shield": 4
+    },
+    "star_gladiator": {
+      "Fist": 40,
+      "Book": 50,
+      "Shield": 6
+    },
+    "soul_linker": {
+      "Fist": 50,
+      "Dagger": 50,
+      "Staff": 53,
+      "2hStaff": 55,
+      "Shield": 8
+    }
+  }
+}
