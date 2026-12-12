@@ -3102,3 +3102,11 @@ test("Rogue carried spirit boosts only Back Stab and Raid",()=>{
  assert.equal(abilities.survivorSpiritDelayMultiplier(game,"raid"),1);
  game.survivorSpirit=null;assert.equal(abilities.survivorSpiritDamageMultiplier(game,"raid"),1);
 });
+
+test("Bard and Dancer carried spirit isolates performance weapon attacks",()=>{
+ const game={time:601,survivorSpirit:{id:"ro_sl_barddancer",until:Infinity}};
+ for(const id of ["ro_ba_musicalstrike","ro_dc_throwarrow"])assert.equal(abilities.survivorSpiritDamageMultiplier(game,id),1.2);
+ assert.equal(abilities.survivorSpiritDamageMultiplier(game,"double_strafe"),1);
+ assert.equal(abilities.survivorSpiritDelayMultiplier(game,"ro_dc_throwarrow"),1);
+ game.survivorSpirit=null;assert.equal(abilities.survivorSpiritDamageMultiplier(game,"ro_ba_musicalstrike"),1);
+});
