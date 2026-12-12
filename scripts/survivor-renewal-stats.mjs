@@ -507,3 +507,32 @@ export function renewalApplyDefenseRates(stats,rates){
  const scale=(value,rate)=>Math.max(0,Math.trunc(value*Math.max(0,100+(rate??0))/100));
  return {...stats,hardDef:scale(stats.hardDef,rates.hardDefRate),softDef:scale(stats.softDef,rates.softDefRate)};
 }
+
+// Keep independent original race, size and element groups. Unknown script
+// control flow is excluded; player-only race entries never match monsters.
+export function renewalCollectAffinityRates(items){
+ const result={damageRace:{},damageSize:{},damageElement:{},resistRace:{},resistSize:{},resistElement:{}};
+ const keys={bAddRace:["damageRace","RC"],bAddSize:["damageSize","Size"],bAddEle:["damageElement","Ele"],bSubRace:["resistRace","RC"],bSubSize:["resistSize","Size"],bSubEle:["resistElement","Ele"]};
+ for(const item of items){
+  if(!["Weapon","Armor","Card"].includes(item?.Type)||typeof item.Script!=="string")continue;
+  if(/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(item.Script))continue;
+  const commands=item.Script.split(";").map(c=>c.trim()).filter(Boolean);
+  if(commands.some(c=>! /^(?:bonus[2-5]?\s+b\w+(?:\s*,[^;{}]+)?|skill\s+"[A-Z0-9_]+"\s*,\s*\d+|\.@r\s*=\s*getrefine\(\))$/.test(c)))continue;
+  for(const c of commands){
+   const m=/^bonus2\s+(b\w+)\s*,\s*(RC|Size|Ele)_(\w+)\s*,\s*(-?\d+)$/.exec(c);
+   if(!m||!Object.hasOwn(keys,m[1])||keys[m[1]][1]!==m[2]||!Number.isSafeInteger(Number(m[4])))continue;
+   const group=result[keys[m[1]][0]],key=m[3].replace(/_/g,"").toLowerCase();
+   group[key]=(group[key]??0)+Number(m[4]);
+  }
+ }
+ return result;
+}
+export function renewalAffinityMultiplier(rates,monster,{incoming=false,attackElement=null}={}){
+ const prefix=incoming?"resist":"damage";
+ const group=(name,value)=>{
+  if(typeof value!=="string"||!value)return 1;
+  const values=rates?.[prefix+name]??{},key=value.replace(/_/g,"").toLowerCase();
+  return Math.max(0,1+(incoming?-1:1)*((values[key]??0)+(key==="all"?0:values.all??0))/100);
+ };
+ return group("Race",monster?.Race)*group("Size",monster?.Size)*group("Element",incoming?attackElement:monster?.Element);
+}
