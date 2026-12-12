@@ -238,6 +238,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if (skill.kind==="enemyElement") return "使一般敵人的防禦屬性變為"+survivorRenewalElements[skill.element]+"屬性Lv1，持續10秒；不影響Boss或MVP，不重複覆蓋有效的元素更換。";
   if (id === "hindsight") return "10秒內已分類普攻命中時，有"+(rank*2)+"％機率自動施放選定且已學習的魔法，最高施放等級為自身技能等級與自動念咒等級一半（向下取整）的較小值，再依原版隨機降級。不會連鎖觸發。";
   if (id === "benedictio") return "自身防禦屬性轉為聖屬性Lv1，整場有效，不影響武器附魔。";
+  if (skill.kind === "mildWind") return "攜帶後整場有效，依配置等級切換普通攻擊及隨附魔屬性的技能："+(survivorRenewalElements[survivorRenewalValue(skill.element,rank)]??survivorRenewalValue(skill.element,rank))+"。";
   if (skill.kind === "elementalEndow") return "已裝備的武器變為" + survivorRenewalElements[skill.element] + "屬性，整場有效。不改固定屬性的技能。";
   if (id === "ro_pr_aspersio") return "已裝備的武器變為聖屬性，整場有效。不改固定屬性的技能。";
   if (id === "ro_pr_lexaeterna") return "標記9格內未冰凍的敵人，10秒內下一次有效武器或魔法傷害加倍，使標記消失。";
@@ -395,6 +396,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     case "falconDetect": return survivorFalconDetect(game, weapon, skill, target);
     case "trapRemove": return survivorRemoveHunterTrap(game, weapon, skill, target);
     case "esSupport": return survivorEsSupport(game,weapon,skill,target,rank);
+    case "mildWind": return false; // Applied at loadout initialization.
     case "classSpirit": return false; // Applied at loadout initialization, never an attack action.
     case "autoGuard":
     case "shrink": {
@@ -1422,9 +1424,12 @@ function survivorRestoreWeaponEndow(game, id) {
   if (weapon) survivorApplyWeaponEndow(game, weapon, survivorBaseSkillRank(game, weapon));
 }
 
+function survivorMildWindElement(rank){
+  return ["earth","wind","water","fire","ghost","dark","holy"][Math.max(0,Math.min(6,Math.floor(rank)-1))];
+}
 function survivorEndowedWeaponElement(game, fallback) {
   const ext = game.stats.ext;
-  return ext?.renewalWeaponEndowElement ?? (ext?.renewalAspersio ? "holy" : ext?.renewalEnchantPoison ? "poison" : fallback);
+  return game.survivorMildWind ?? ext?.renewalWeaponEndowElement ?? (ext?.renewalAspersio ? "holy" : ext?.renewalEnchantPoison ? "poison" : fallback);
 }
 
 function survivorKyrieActive(game) {
@@ -2913,7 +2918,7 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
-    if (skill.kind === "trapRemove" || skill.kind === "classSpirit") return null;
+    if (["trapRemove","classSpirit","mildWind"].includes(skill.kind)) return null;
     if (skill.kind === "falconDetect") { const point = survivorFalconDetectTarget(game, weapon, skill); return point ? {kind:"ground", e:point} : null; }
     if (id === "esma" && !survivorEsmaReady(game)) return null;
     if (id === "blitz_beat" && !survivorFalconAvailable(game)) return null;
@@ -3108,7 +3113,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
@@ -3139,6 +3144,9 @@ function survivorEquipLoadoutSupports(game){
   if(!game.loadout.survivorSupportRanks)for(const row of game.loadout.starts??[]){
     if(survivorAutomaticSupport(row.skill))ranks[row.skill]=Math.max(ranks[row.skill]??0,row.level??1);
   }
+  game.survivorMildWind=Number(ranks.mild_wind)>0?survivorMildWindElement(ranks.mild_wind):null;
+  if(game.survivorMildWind)game.addBuff?.("ro_mild_wind",1,Infinity,"mild_wind");
+  else game.buffs?.delete("ro_mild_wind");
   if(game.survivorSpirit?.carried)game.survivorSpirit=null;
   for(const [id,rank] of Object.entries(ranks))if(rank>0&&survivorRenewal[id]?.kind==="classSpirit"){
     game.survivorSpirit={id,until:Infinity,carried:true};
