@@ -5154,7 +5154,7 @@
       "key": "SL_MONK",
       "name": "武道家的靈魂",
       "rank": 5,
-      "kind": "review",
+      "kind": "classSpirit",
       "target": "Self",
       "classSpirit": true,
       "spiritJob": "monk"
@@ -5256,7 +5256,7 @@
       "key": "SL_WIZARD",
       "name": "巫師的靈魂",
       "rank": 5,
-      "kind": "review",
+      "kind": "classSpirit",
       "target": "Self",
       "classSpirit": true,
       "spiritJob": "wizard"

@@ -148,6 +148,8 @@ function survivorRenewalDescription(id, rank = 1) {
     ro_sl_knight:"攜帶後整場有效，解鎖單手劍攻擊速度增加。",
     ro_sl_sage:"攜帶後整場有效，自動念咒三種元素箭最高Lv10，取消隨機降級。",
     ro_sl_blacksmith:"攜帶後整場有效，解鎖所有速度激發。",
+    ro_sl_monk:"攜帶後整場有效，連環全身掌與猛龍誇強傷害增加20％（倖存者適配）。",
+    ro_sl_wizard:"攜帶後整場有效，魔法可變詠唱時間減少20％（倖存者適配）。固定詠唱不變。",
   })[id]??"職業專屬靈魂，攜帶後整場有效；原版增益待接入。";
   if (id === "beast_strafing") return "獵人之魂有效時，二連矢後2秒內對動物、昆蟲及喵族施放，倍率50＋8×STR％，雙段顯示。";
   if (id === "detecting") return "命令獵鷹揭露指定區域7×7格內的普通隱匿怪物，不造成傷害。";
@@ -1432,6 +1434,13 @@ function survivorBeastBaneBonus(monster, rank, game) {
   if (!["Brute", "Insect","Player_Doram"].includes(monster?.Race)) return 0;
   const level=Math.min(10, Math.max(0, Math.floor(Number(rank) || 0)));
   return 4*level+(level&&game&&survivorSpiritActive(game,"ro_sl_hunter")?Math.max(0,game.stats.str??0):0);
+}
+const survivorSpiritAdaptation=Object.freeze({monkComboDamage:1.2,wizardVariableCast:.8});
+function survivorMonkSpiritDamage(game,id){
+  return ["chain_combo","combo_finish"].includes(id)&&survivorSpiritActive(game,"ro_sl_monk")?survivorSpiritAdaptation.monkComboDamage:1;
+}
+function survivorWizardVariableCast(game,id,variable){
+  return survivorRenewal[id]?.magic===true&&survivorSpiritActive(game,"ro_sl_wizard")?variable*survivorSpiritAdaptation.wizardVariableCast:variable;
 }
 function survivorSpiritDamageMultiplier(game,id){
   return id==="shield_boomerang"&&survivorSpiritActive(game,"ro_sl_crusader")?2:
@@ -2802,6 +2811,17 @@ function survivorRenewalWeapon(id, skill, create) {
     const rank = weapon.survivorBaseRank ?? level;
     const total = survivorRenewalValue(skill.cast, rank) + Math.max(0, survivorRenewalValue(skill.fixed, rank));
     return total / 1000;
+  };
+  const originalFinalCast=weapon.finalCastTime.bind(weapon);
+  weapon.finalCastTime=game=>{
+    const total=originalFinalCast(game);
+    if(!skill.magic||!survivorSpiritActive(game,"ro_sl_wizard"))return total;
+    const rank=survivorBaseSkillRank(game,weapon);
+    const variable=Math.max(0,survivorRenewalValue(skill.cast,rank))/1000;
+    const fixed=Math.max(0,survivorRenewalValue(skill.fixed,rank))/1000;
+    if(variable<=0)return total;
+    // Native cast modifiers apply first; preserve the fixed share of the effective time.
+    return total*(fixed+survivorWizardVariableCast(game,id,variable))/(fixed+variable);
   };
   weapon.castOffset = 0;
   // Native instant release(game) does not pass an aim. Resolve it here;
