@@ -156,6 +156,9 @@ function survivorRenewalDescription(id, rank = 1) {
     ro_sl_monk:"攜帶後整場有效，連環全身掌與猛龍誇強傷害增加20％（倖存者適配）。",
     ro_sl_wizard:"攜帶後整場有效，魔法可變詠唱時間減少20％（倖存者適配）。固定詠唱不變。",
   })[id]??"職業專屬靈魂，攜帶後整場有效；原版增益待接入。";
+  if (id === "ro_sl_swoo") return "普通怪物移速降至25％，持續1～7秒，不重複施放。";
+  if (id === "ro_sl_ske") return "普通怪物物防減半、攻擊傷害四倍，持續10～30秒；開啟3秒艾斯麻連攜。";
+  if (id === "ro_sl_ska") return "普通怪物軟物防增加80、軟魔防設為90，持續10～30秒。";
   if (id === "estin") return "小型怪物受到110～170％MATK傷害，其他體型1％，擊退兩格；Lv7開啟3秒艾斯麻連攜。";
   if (id === "estun") return "105～135％MATK傷害，中型普通怪物有40～100％機率暈眩1.5秒；Lv7開啟3秒艾斯麻連攜。";
   if (id === "esma") return "需艾斯提或艾斯敦Lv7連攜，3秒內施放；每段倍率為40＋Base等級％，最多10段。";
@@ -365,6 +368,22 @@ function survivorRenewalPassive(stats, rank, skill) {
   }
 }
 
+function survivorEsSupportTarget(game,enemy,id){
+  return !!enemy&&!enemy.dead&&!enemy.removed&&!enemy.def?.boss&&!enemy.def?.t3&&!(enemy.hiddenUntil>game.time)&&!(enemy.survivorEsEffects?.[id]>game.time);
+}
+function survivorEsEffectActive(game,enemy,id){return (enemy?.survivorEsEffects?.[id]??0)>game.time;}
+function survivorEsSupport(game,weapon,skill,target,rank){
+  if(!survivorEsSupportTarget(game,target,weapon.id))return false;
+  target.survivorEsEffects??={};
+  target.survivorEsEffects[weapon.id]=game.time+survivorRenewalValue(skill.duration,rank)/1000;
+  if(weapon.id==="ro_sl_ske")game.survivorEsmaUntil=game.time+3;
+  return true;
+}
+function survivorEsDefense(game,enemy,stats){
+  if(survivorEsEffectActive(game,enemy,"ro_sl_ske")){stats.hardDef=Math.trunc(stats.hardDef/2);stats.softDef=Math.trunc(stats.softDef/2);}
+  if(survivorEsEffectActive(game,enemy,"ro_sl_ska")){stats.softDef+=80;stats.softMdef=90;}
+  return stats;
+}
 function survivorRenewalSupport(game, weapon, skill, aim) {
   const rank = survivorBaseSkillRank(game, weapon);
   const mode = skill.kind;
@@ -375,6 +394,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     case "hunterTrap": return survivorPlaceHunterTrap(game, weapon, skill, target, rank);
     case "falconDetect": return survivorFalconDetect(game, weapon, skill, target);
     case "trapRemove": return survivorRemoveHunterTrap(game, weapon, skill, target);
+    case "esSupport": return survivorEsSupport(game,weapon,skill,target,rank);
     case "classSpirit": return false; // Applied at loadout initialization, never an attack action.
     case "autoGuard":
     case "shrink": {
@@ -627,6 +647,7 @@ function survivorRenewalTargets(game, weapon, skill) {
   const mode = skill.kind;
   const reach = weapon.reach(game);
   if (weapon.id === "beast_strafing") return survivorBeastStrafingReady(game) ? game.priorityEnemies(10,reach).find(e=>survivorBeastStrafingTarget(game,weapon,e)) : null;
+  if (mode === "esSupport") return game.priorityEnemies(10,reach).find(enemy=>survivorEsSupportTarget(game,enemy,weapon.id));
   if (mode === "stoneCurse") return game.priorityEnemies(10, reach).find(enemy => survivorStoneCurseTarget(game, enemy));
   if (mode === "dispell") return game.priorityEnemies(10,reach).find(enemy=>survivorDispellTarget(game,enemy));
   if (mode === "spellbreaker") return game.priorityEnemies(10,reach).find(enemy=>survivorSpellbreakerTarget(game,enemy));
@@ -740,7 +761,7 @@ function survivorEffectiveMonsterStats(game, enemy, original) {
     stats.hardDef = Math.trunc(stats.hardDef / 2);
     stats.hardMdef = Math.trunc(stats.hardMdef * 1.25);
   }
-  return stats;
+  return survivorEsDefense(game,enemy,stats);
 }
 
 function survivorCrimsonFireFormation(game, weapon, skill, rank) {
@@ -2977,7 +2998,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
     const target = survivorRenewalTargets(game, weapon, skill);
     if (target) return {kind: "enemy", e: target, all: [target]};
-    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton", "shadowLeap", "cracker", "hunterTrap", "lexAeterna", "enemyElement", "dispell", "spellbreaker", "stoneCurse"].includes(skill.kind)) return null;
+    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton", "shadowLeap", "cracker", "hunterTrap", "lexAeterna", "enemyElement", "dispell", "spellbreaker", "stoneCurse", "esSupport"].includes(skill.kind)) return null;
     if (skill.kind === "heal" && game.hp >= game.stats.maxHp) return null;
     if (game.survivorRenewalBuffs?.get(id)?.until > game.time) return null;
     if (skill.kind === "hide" && game.hiddenUntil > game.time) return null;
@@ -3087,7 +3108,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
