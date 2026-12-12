@@ -170,7 +170,11 @@ function observeSupport(game, weapon, id) {
 const checked=new Set(), failures=[], attackFailures=[], supportFailures=[];
 let supportCount=0, supportActivated=0;
 
-let attackCount=0, restoredAttacks=0;
+let attackCount=0, attackRanks=0, restoredAttacks=0, passiveStats=0;
+const passiveSpecialCases=new Set([
+  "ro_sm_fatalblow", "dagger_throwing", "chain_action", "peco",
+  "ro_rg_snatcher", "ro_sg_feel", "ro_sg_hate", "ro_sg_knowledge",
+]);
 for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
  for(const target of entry.skills){
   const id=target.id;
@@ -220,6 +224,19 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
       assert.equal(g.skillLevel(id),1,"saved attack missing after restore");
       restoredAttacks++;
       verifyAttack(g,skill,id);
+      attackRanks++;
+      for(let learnedRank=1;learnedRank<rank;learnedRank++){
+        const adjusted={...loadout,survivorAttackRanks:{...loadout.survivorAttackRanks,[id]:learnedRank}};
+        g.destroy();
+        g=new q.Is(app,q.Oc(c),{},adjusted,events,"prontera");
+        g.restore(saved);
+        try {
+          verifyAttack(g,skill,id);
+          attackRanks++;
+        } catch(error) {
+          throw Error(`Lv.${learnedRank}: ${error.message}`);
+        }
+      }
     } catch(error) {
       attackFailures.push([job,id,error.message]);
     }
@@ -236,6 +253,14 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
     }
    }else if(def.kind==="passive"){
     assert.equal(g.passiveRank.get(id),rank);
+    const withPassive=JSON.stringify(g.stats);
+    g.passiveRank.delete(id);
+    g.passives.delete(id);
+    g.recomputeStats();
+    if(!passiveSpecialCases.has(id)){
+      assert.notEqual(JSON.stringify(g.stats),withPassive,"passive did not alter combat stats");
+      passiveStats++;
+    }
    }else if(id==="ro_wz_estimation"){
     assert.equal(loadout.survivorEstimation,true);
    }else if(id==="ro_mo_bodyrelocation"){
@@ -248,6 +273,7 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
 assert.deepEqual([...checked].sort(),Object.keys(q.survivorRenewal).sort());
 for(const [job,id,error] of [...failures,...attackFailures,...supportFailures])console.error(job,id,error);
 console.log(`${checked.size-failures.length}/${checked.size} skills passed built-client configuration checks`);
-console.log(`${attackCount-attackFailures.length}/${attackCount} attack skills produced a hit or poison in the built engine; ${restoredAttacks} restored before casting`);
+console.log(`${attackCount-attackFailures.length}/${attackCount} attack skills produced a hit or poison in the built engine; ${attackRanks} learned ranks cast, ${restoredAttacks} skills restored before casting`);
 console.log(`${supportCount-supportFailures.length}/${supportCount} supports completed the activation checks; ${supportActivated} produced an observed action or buff`);
+console.log(`${passiveStats} passive cases modified combat stats; ${passiveSpecialCases.size} conditional or prerequisite cases checked for configuration`);
 process.exit(failures.length || attackFailures.length || supportFailures.length ? 1 : 0);
