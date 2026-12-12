@@ -212,3 +212,14 @@ test("constant equipment bonuses preserve original values and separate refine ef
  assert.deepEqual(renewalEquipmentFlatBonuses(item(1371)).effects,{});
  assert.ok(renewalEquipmentFlatBonuses(item(1523)).unsupported.length);
 });
+
+import {renewalCollectDamageRates,renewalApplyDefenseRates} from "./survivor-renewal-stats.mjs";
+test("original equipment and card percentage rates aggregate separately",()=>{
+ const item=id=>Object.values(items.items).find(row=>row.Id===id);
+ const rates=renewalCollectDamageRates([item(1523),item(1525),item(1694),item(4045),item(4094),item(4521)]);
+ assert.deepEqual(rates,{rangedDamage:18,rangedResistance:45,criticalDamage:15,hardDefRate:-66,softDefRate:-66});
+ const base=Object.freeze({hardDef:100,softDef:50,hardMdef:30});
+ assert.deepEqual(renewalApplyDefenseRates(base,rates),{hardDef:34,softDef:17,hardMdef:30});
+ assert.equal(renewalApplyDefenseRates(base,{hardDefRate:-120}).hardDef,0);
+ assert.equal(renewalApplyDefenseRates(base,{}).hardDef,100);
+});
