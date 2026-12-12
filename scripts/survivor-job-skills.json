@@ -1973,7 +1973,7 @@
       "key": "AS_SONICACCEL",
       "name": "超音速投擲",
       "rank": 1,
-      "kind": "review"
+      "kind": "sonicAcceleration"
     },
     "sonic_blow": {
       "key": "AS_SONICBLOW",
