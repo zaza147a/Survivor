@@ -328,3 +328,16 @@ export function renewalCapBasicInterval(seconds,rateBonus=0){
  if(!Number.isFinite(seconds)||seconds<=0||!Number.isFinite(rateBonus)||rateBonus<=-1)return null;
  return Math.max(renewalAspdInterval(193),seconds/(1+rateBonus));
 }
+
+// Base stage from pinned status_base_amotion_pc. Later flat and percentage
+// modifiers are separate; do not substitute a guessed value for missing jobs.
+export function renewalBaseAspd(table,job,weapon,stats,{shield=false,offhand=null,skillAgiRate=0}={}){
+ const row=table?.[job];
+ if(!row||!Number.isFinite(row[weapon])||![stats?.agi,stats?.dex,skillAgiRate].every(Number.isFinite))return null;
+ let penalty=row[weapon];
+ if(shield){if(!Number.isFinite(row.Shield))return null;penalty+=row.Shield;}
+ else if(offhand&&offhand!=="Fist"){if(!Number.isFinite(row[offhand]))return null;penalty+=Math.trunc(row[offhand]/4);}
+ const agi=Math.max(0,Math.trunc(stats.agi)),dex=Math.max(0,Math.trunc(stats.dex));
+ const base=196+.25*Math.sqrt(dex*dex/(rangedTypes.has(weapon)?7:5)+agi*agi*.5);
+ return Math.trunc(base+skillAgiRate*agi/200)-Math.min(penalty,200);
+}
