@@ -239,3 +239,5 @@
 - 0992c7a：核對native shared bundle中release/step/startCooldown各有一個基礎方法；fireBoosted/fireMirror/fireEcho直接呼叫fire，依既有特殊追擊政策暫不額外消耗攻擊施放gate。新增混合攻擊排程600 frame、1/2/3倍速模擬回歸測試，檢查0.14秒下限、總次數界限、技能優先及普攻回退；此為helper模擬而非實際瀏覽器戰鬥。仍需審核覆寫update、特殊觸發、存檔恢復和實際tick精度。本輪未改戰鬥程式或其他分支，CI待確認。
 
 - 91b7a96 / ab17175 / e9cd594：固定rAthena status.cpp及pc.cpp核對bAspd、bAspdRate，新增卡片解析與累加，原版base ASPD + trunc(max(195-base,2)*rate/100) + flat，最終193上限；接入renewalDerived.equipmentAspd及共用後延遲。現有513筆drop catalog沒有任何Script含bAspd，裝備Script未匯入，故本輪尚無現有掉落卡片/裝備實際新增攻速，需補齊合法原版資料及裝備script解析；不宣稱裝備效果已完整實裝。新增合成卡片回歸測試，前版倍速CI與本輪CI待確認，未改其他分支或職業平衡。
+
+- f9f6791 / c6ee5bc / 50240af / 47d2a8c：從固定rAthena db/re/item_db_equip.yml逐ID與AegisName核對166件現有武器/防具，79件含Script，保存Script/EquipScript/UnEquipScript資料。現有Doom Slayer 1371 bAspdRate -40、Cardo 1484 -10，已透過裝備loadout累加至共用攻擊後延遲；Giant Axe 1387 STR>=95的條件+3暫不執行。只解析頂層獨立數值ASPD命令，不執行任意腳本；後續應改更嚴格白名單或完整條件解析（目前括號深度不涵蓋無括號條件語法），其他效果、條件、精煉依存尚未實裝。新增實際裝備測試。前版CI 48935045312 success，本輪CI與瀏覽器未確認。未改其他分支或職業平衡。
