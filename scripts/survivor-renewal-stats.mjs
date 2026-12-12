@@ -616,3 +616,24 @@ export function renewalPlayerStatusBlocks(game,action){
  const disabled=["freeze","stun","sleep","stone"].some(active);
  return action==="move"||action==="basic"?disabled:action==="skill"?disabled||active("silence"):false;
 }
+
+// Constant equipment-granted skills and ordinary on-hit autocasts.
+// rAthena bAutoSpell rate is per thousand, unlike bAddEff (per ten thousand).
+export function renewalCollectEquipmentSkills(items){
+ const granted={},autocasts=[],unsupported=[];
+ for(const item of items){
+  if(!["Weapon","Armor","Card"].includes(item?.Type)||typeof item.Script!=="string")continue;
+  if(/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(item.Script)){if(/\bskill\s|bAutoSpell/.test(item.Script))unsupported.push(item.Id);continue;}
+  for(const c of item.Script.split(";").map(x=>x.trim()).filter(Boolean)){
+   const grant=/^skill\s+"([A-Z0-9_]+)"\s*,\s*(\d+)$/.exec(c);
+   if(grant){granted[grant[1]]=Math.max(granted[grant[1]]??0,Number(grant[2]));continue;}
+   const proc=/^bonus3\s+bAutoSpell\s*,\s*"([A-Z0-9_]+)"\s*,\s*(\d+)\s*,\s*(\d+)$/.exec(c);
+   if(proc){autocasts.push({skill:proc[1],level:Number(proc[2]),rate:Number(proc[3])});continue;}
+   if(/\bskill\s|bAutoSpell/.test(c))unsupported.push(item.Id);
+  }
+ }
+ return {granted,autocasts,unsupported:[...new Set(unsupported)]};
+}
+export function renewalRollEquipmentAutocasts(rows,implemented,random=Math.random){
+ return (rows??[]).filter(row=>implemented.has(row.skill)&&row.level>0&&row.rate>0&&random()<Math.min(1,row.rate/1000));
+}
