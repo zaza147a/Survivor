@@ -162,7 +162,6 @@
       "shield_boomerang",
       "holy_cross",
       "grand_cross",
-      "ro_cr_devotion",
       "ro_cr_providence",
       "ro_cr_defender",
       "spear_quicken",
@@ -566,10 +565,6 @@
     "ro_cr_trust": {
       "name": "信任",
       "rank": 10
-    },
-    "ro_cr_devotion": {
-      "name": "犧牲",
-      "rank": 5
     },
     "ro_cr_providence": {
       "name": "神祐之光",
@@ -1914,13 +1909,6 @@
       "target": "Self",
       "delay": 800,
       "duration": 10000
-    },
-    "ro_cr_devotion": {
-      "key": "CR_DEVOTION",
-      "name": "犧牲",
-      "rank": 5,
-      "kind": "review",
-      "target": "Support"
     },
     "grand_cross": {
       "key": "CR_GRANDCROSS",
@@ -6199,6 +6187,7 @@
     "ro_am_cp_shield",
     "chemical_protection",
     "ro_am_cp_helm",
-    "ro_bs_repairweapon"
+    "ro_bs_repairweapon",
+    "ro_cr_devotion"
   ]
 }

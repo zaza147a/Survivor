@@ -1087,15 +1087,6 @@
           "id": "grand_cross"
         },
         {
-          "key": "CR_DEVOTION",
-          "max": 5,
-          "requires": {
-            "CR_SHIELDBOOMERANG": 3,
-            "CR_GRANDCROSS": 4
-          },
-          "id": "ro_cr_devotion"
-        },
-        {
           "key": "CR_PROVIDENCE",
           "max": 5,
           "requires": {
