@@ -122,7 +122,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_bs_hiltbinding") return "STR +1，原版普攻熟練度傷害 +4；其他技能及持續時間加成待整合。";
   if (id === "ro_bs_weaponresearch") return "原版武器攻擊 +" + (2*rank) + "，命中率相對提高 " + (2*rank) + "％（目前原版物理普攻）。";
   if (id === "ro_bs_skintemper") return "無屬性抗性 +" + rank + "％，火屬性抗性 +" + (5*rank) + "％。";
-  if (id === "ro_bs_adrenaline") return "使用斧頭或鈍器時暫時提高普攻速度；目前採倖存者普攻間隔修正。";
+  if (id === "ro_bs_adrenaline") return "使用斧頭或鈍器時縮短普攻與物理、魔法攻擊技能的共用攻擊後延遲，不改變技能獨立冷卻或詠唱。";
   if (id === "ro_bs_overthrust") return "暫時增加物理普攻倍率 " + (5*rank) + " 個百分點；技能傷害及武器破壞尚未接入。";
   if (id === "weapon_perfection") return "短時間內無視武器體型懲罰（目前僅原版單武器普攻）。";
   if (id === "ro_bs_maximize") return "短時間內武器ATK浮動取最大值（目前僅原版單武器普攻，暫不消耗SP）。";
@@ -1048,7 +1048,7 @@ function survivorRenewalWeapon(id, skill, create) {
     ? survivorRenewalAttack(game, weapon, skill, aim)
     : survivorRenewalSupport(game, weapon, skill, aim);
   weapon.finalCooldown = function (game) {
-    const base = Math.max(survivorRenewalValue(skill.cd, survivorBaseSkillRank(game, this)), survivorRenewalValue(skill.delay, survivorBaseSkillRank(game, this)), 450) / 1000;
+    const base = Math.max(survivorRenewalValue(skill.cd, survivorBaseSkillRank(game, this)), attack ? 0 : survivorRenewalValue(skill.delay, survivorBaseSkillRank(game, this)), 450) / 1000;
     return Math.max(.25, base / (1 + (game.stats.haste ?? 0) + (this.mod(game).cd ?? 0)));
   };
   weapon.reach = game => {
