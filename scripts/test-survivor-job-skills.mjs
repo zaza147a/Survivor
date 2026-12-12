@@ -1267,3 +1267,29 @@ test("completed casts retarget unavailable enemies instead of consuming cooldown
  game.priorityEnemies=()=>[dead,removed,hidden];
  assert.equal(w.fire(game,{kind:"enemy",e:dead}),false);
 });
+
+test("real registered Bash and Double Strafe alternate through shared recovery at each speed",()=>{
+ for(const speed of [1,2,3]){
+  const hits=[],releases=[],target={x:40,y:0,def:{}};
+  const game={time:0,zeny:1000,player:{x:0,y:0},stats:{atk:100,matk:100,atkRange:288},basicAttack:"atk_basic",priorityEnemies:()=>[target],fxRoom:()=>false,schedule:(_delay,fn)=>fn(),damageEnemy:(enemy,damage,hit)=>hits.push(hit.src)};
+  const weapons=["bash","double_strafe"].map(id=>{
+   const w=registry[id].create();
+   w.survivorBaseRank=1;
+   w.mod=()=>({dmg:0,reach:0,hit:{},cd:0});
+   w.next=0;
+   w.update=function(dt,g){
+    if(g.time+1e-9<this.next||!renewalCanUseAttackChannel(g,this,abilities.survivorAttackCard))return;
+    if(this.fire(g)){
+     assert.ok(renewalCommitAttackRecovery(g,.14));
+     releases.push({id:this.id,time:g.time});
+     this.next=g.time+this.finalCooldown(g);
+    }
+   };
+   return w;
+  });
+  game.weapons=weapons;
+  for(let f=0;f<600;f++){game.time=f*speed/60;renewalPriorityWeaponUpdate(game,speed/60,abilities.survivorAttackCard);}
+  for(const id of ["bash","double_strafe"]){assert.ok(releases.filter(r=>r.id===id).length>5,id);assert.ok(hits.includes(id));}
+  for(let i=1;i<releases.length;i++)assert.ok(releases[i].time-releases[i-1].time>=.14-1e-9);
+ }
+});
