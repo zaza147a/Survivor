@@ -1,3 +1,4 @@
+import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalBaseStats as baseForCardTest} from './survivor-renewal-stats.mjs';
 import './native-host.mjs';
 import {renewalMonsterRecord,renewalAttributeRate,renewalBlacksmithModifiers,renewalWeaponAttackComponent,renewalResearchHitChance,renewalWeaponSizeRate,renewalWeaponCatalog,renewalRefineBonus,renewalQualityBase,renewalEquippedWeaponStats,renewalArmorRefineDefense,renewalRefineQuote,renewalRefineOutcome,renewalRollAffixes,renewalAffixStats,renewalCardEffects} from './survivor-renewal-stats.mjs';
 import assert from 'node:assert/strict';
@@ -940,4 +941,18 @@ test('Original card parser preserves distinct effect types and unsupported condi
  assert.equal(card(4212).complete,false);
  assert.equal(card(4128).effects.magicImmunity,100);
  for(const row of records)assert.ok(renewalCardEffects(row),row.Name);
+});
+
+test('original card flat derived stats stack in Renewal units',()=>{
+ const cards=[{Type:'Card',Script:'bonus bHit,20; bonus bFlee,10; bonus bCritical,5; bonus bFlee2,3; bonus bDef,2; bonus bMdef,4;'}, {Type:'Card',Script:'bonus bHit,-5; bonus bFlee,5;'}];
+ const bonus=renewalCollectCardFlatBonuses(cards);
+ assert.deepEqual(bonus,{hit:15,flee:15,critical:5,perfectFlee:3,def:2,mdef:4});
+ const stats={str:30,agi:40,vit:20,int:10,dex:50,luk:20};
+ const base=baseForCardTest(50,stats,'Bow'),actual=renewalPlayerDerivedStats(50,stats,'Bow',bonus);
+ assert.equal(actual.hit,base.hit+15);assert.equal(actual.flee,base.flee+15);
+ assert.equal(actual.criticalTenths,base.criticalTenths+50);
+ assert.equal(actual.perfectFleeTenths,base.perfectFleeTenths+30);
+ assert.equal(actual.hardDef,2);assert.equal(actual.hardMdef,4);
+ assert.equal(actual.softDef,base.softDef);assert.equal(actual.softMdef,base.softMdef);
+ assert.equal(renewalPlayerDerivedStats(50,stats,'Bow',{hit:-9999}).hit,0);
 });
