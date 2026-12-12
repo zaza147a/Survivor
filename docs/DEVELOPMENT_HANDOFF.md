@@ -199,3 +199,5 @@
 - 9cce3fe：核對native bJ/MJ能力欄位，原版bMaxHPrate接入maxHpPct（百分比除100，與現有VIT加成同層），bCritical接入critChance（每點1%），沿用現有卡片評分入口。HIT、FLEE、完全迴避、MDEF不直接映射成native百分比迴避或減傷，等待Renewal戰鬥接入；HP恢復率仍未整合。此為單人版過渡映射，非完整Renewal公式，未改其他分支或職業平衡；CI及瀏覽器待驗證。
 
 - 1243864 / 98ad512：新增renewalPlayerDerivedStats及renewalCollectCardFlatBonuses，原版卡片HIT/FLEE加固定點數、CRI/完全迴避依十分之一單位加值，DEF/MDEF區分硬防與既有軟防；多張卡加總及負值測試。尚未接入正式角色與傷害引擎，不能宣稱實戰生效；硬防輸入目前只含卡片，裝備硬防需於下一階段合併。沿用既有基礎公式，未再核對其完整性，未改其他分支或職業平衡。CI待確認。
+
+- e4885d3：生成單人版正式角色yg.applyStats附加renewalLoadout/renewalDerived，使用局外Base、已裝備原版武器類型、卡片固定能力、防具基礎DEF與合計精煉DEF、原版MagicDefense欄位（如存在）；戰鬥recomputeStats在AGI/DEX buff後刷新。未對應裝備/卡標記complete=false，不冒用原版資料。此為正式能力資料接入，尚未取代damageEnemy/hurtPlayer命中或減傷，亦未顯示新UI；裝備MDEF資料完整性及全套公式仍待核對。CI及瀏覽器尚未確認，未改其他分支或職業平衡。
