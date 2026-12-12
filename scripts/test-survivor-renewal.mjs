@@ -249,3 +249,17 @@ test("incoming affinity distinguishes attacker race and attack element from its 
  assert.equal(renewalAffinityMultiplier(rates,null,{incoming:true,attackElement:"Water"}),.7);
  assert.equal(renewalAffinityMultiplier(rates,{Race:"Fish"},{incoming:true,attackElement:"Neutral"}),1);
 });
+
+import {renewalEquipmentElement,renewalCanonicalElement} from "./survivor-renewal-stats.mjs";
+test("original equipment element overrides and conflicts",()=>{
+ const item=id=>Object.values(items.items).find(row=>row.Id===id);
+ assert.equal(renewalEquipmentElement([item(1131)],"attack"),"Water");
+ assert.equal(renewalEquipmentElement([item(1133)],"attack"),"Fire");
+ assert.equal(renewalEquipmentElement([item(4047)],"defense"),"Ghost");
+ assert.equal(renewalEquipmentElement([item(2347),item(4089)],"defense"),"Water");
+ assert.equal(renewalEquipmentElement([item(2347),item(4047)],"defense"),null);
+ assert.equal(renewalEquipmentElement([item(1972)],"attack"),null);
+ assert.equal(renewalEquipmentElement([],"attack"),"Neutral");
+ assert.equal(renewalCanonicalElement("fire"),"Fire");
+ assert.equal(renewalCanonicalElement("unknown"),null);
+});
