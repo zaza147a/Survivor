@@ -38,7 +38,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 318);
+  assert.equal(Object.keys(renewal).length, 317);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -3438,4 +3438,13 @@ test("Berserk Pitcher is excluded because carried attack-speed potions last the 
  assert.equal(abilities.survivorRenewalAllowed(id),false);
  assert.equal(abilities.survivorCatalogJobPool("alchemist").includes(id),false);
  assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
+});
+
+test("Slow Poison is excluded from the solo skill tree",()=>{
+ const id="ro_pr_slowpoison",tree=read("./survivor-ro-skill-tree.json");
+ assert.ok(survivorSkillCatalog.removed.includes(id));
+ assert.equal(abilities.survivorRenewalAllowed(id),false);
+ assert.equal(abilities.survivorCatalogJobPool("priest").includes(id),false);
+ assert.ok(Object.values(tree.jobs).every(job=>job.skills.every(s=>s.id!==id)));
+ assert.equal(abilities.survivorRenewalAllowed("ro_tf_detoxify"),true);
 });

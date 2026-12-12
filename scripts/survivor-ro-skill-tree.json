@@ -1883,12 +1883,6 @@
           "id": "sanctuary"
         },
         {
-          "key": "PR_SLOWPOISON",
-          "max": 4,
-          "requires": {},
-          "id": "ro_pr_slowpoison"
-        },
-        {
           "key": "PR_STRECOVERY",
           "max": 1,
           "requires": {},

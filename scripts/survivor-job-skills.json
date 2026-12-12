@@ -271,7 +271,6 @@
       "ro_pr_aspersio",
       "benedictio",
       "sanctuary",
-      "ro_pr_slowpoison",
       "ro_pr_strecovery",
       "ro_pr_kyrie",
       "ro_pr_gloria",
@@ -775,10 +774,6 @@
     "ro_pr_aspersio": {
       "name": "撒水祈福",
       "rank": 5
-    },
-    "ro_pr_slowpoison": {
-      "name": "緩毒術",
-      "rank": 4
     },
     "ro_pr_strecovery": {
       "name": "痊癒術",
@@ -4300,14 +4295,6 @@
         30900
       ]
     },
-    "ro_pr_slowpoison": {
-      "key": "PR_SLOWPOISON",
-      "name": "緩毒術",
-      "rank": 4,
-      "kind": "review",
-      "magic": true,
-      "target": "Support"
-    },
     "ro_pr_strecovery": {
       "key": "PR_STRECOVERY",
       "name": "痊癒術",
@@ -6155,6 +6142,7 @@
     "ro_bs_repairweapon",
     "ro_cr_devotion",
     "ro_bs_unfairlytrick",
-    "ro_am_berserkpitcher"
+    "ro_am_berserkpitcher",
+    "ro_pr_slowpoison"
   ]
 }
