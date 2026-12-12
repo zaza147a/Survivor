@@ -223,3 +223,18 @@ test("original equipment and card percentage rates aggregate separately",()=>{
  assert.equal(renewalApplyDefenseRates(base,{hardDefRate:-120}).hardDef,0);
  assert.equal(renewalApplyDefenseRates(base,{}).hardDef,100);
 });
+
+import {renewalCollectAffinityRates,renewalAffinityMultiplier} from "./survivor-renewal-stats.mjs";
+test("original target affinity rates stack within a group and preserve separate groups",()=>{
+ const item=id=>Object.values(items.items).find(row=>row.Id===id);
+ const rates=renewalCollectAffinityRates([item(4035),item(4035),item(4049),item(4066),item(4102)]);
+ assert.equal(rates.damageRace.demihuman,40);
+ assert.equal(rates.damageRace.playerhuman,40);
+ assert.ok(Math.abs(renewalAffinityMultiplier(rates,{Race:"DemiHuman",Element:"Fire"})-1.68)<1e-9);
+ assert.equal(renewalAffinityMultiplier(rates,{Race:"Human",Element:"Neutral"}),1);
+ assert.ok(Math.abs(renewalAffinityMultiplier(rates,{Race:"Brute"},{incoming:true,attackElement:"Ghost"})-1.05)<1e-9);
+ assert.equal(renewalAffinityMultiplier(rates,{Race:"Brute"},{incoming:true}),.7);
+ const size=renewalCollectAffinityRates([{Type:"Card",Script:"bonus2 bAddSize,Size_Large,15;"}]);
+ assert.equal(renewalAffinityMultiplier(size,{Size:"Large"}),1.15);
+ assert.equal(renewalAffinityMultiplier(size,{Size:"Small"}),1);
+});
