@@ -1875,7 +1875,8 @@
       "cd": 1000,
       "duration": 950,
       "duration2": 18000,
-      "interval": 300
+      "interval": 300,
+      "delay": 500
     },
     "holy_cross": {
       "key": "CR_HOLYCROSS",
@@ -2053,7 +2054,8 @@
       "cast": 800,
       "fixed": 200,
       "cd": 1000,
-      "coins": 1
+      "coins": 1,
+      "delay": 1000
     },
     "chain_action": {
       "key": "GS_CHAINACTION",
@@ -2095,7 +2097,8 @@
       "area": 3,
       "duration": 1000,
       "interval": 100,
-      "cd": 1000
+      "cd": 1000,
+      "delay": 1000
     },
     "ro_gs_dust": {
       "key": "GS_DUST",
@@ -2219,7 +2222,8 @@
         24000,
         27000,
         30000
-      ]
+      ],
+      "delay": 1000
     },
     "ro_gs_increasing": {
       "key": "GS_INCREASING",
@@ -2269,7 +2273,8 @@
         260,
         280,
         300
-      ]
+      ],
+      "delay": 500
     },
     "rapid_shower": {
       "key": "GS_RAPIDSHOWER",
@@ -2722,7 +2727,8 @@
       "element": "Weapon",
       "fixed": 350,
       "cd": 1000,
-      "knock": 2
+      "knock": 2,
+      "delay": 500
     },
     "ro_kn_cavaliermastery": {
       "key": "KN_CAVALIERMASTERY",
@@ -2861,7 +2867,8 @@
       "cast": 1000,
       "delay": 1000,
       "cd": 30000,
-      "duration": 10000
+      "duration": 10000,
+      "fixed": 300
     },
     "mammonite": {
       "key": "MC_MAMMONITE",
@@ -3732,7 +3739,8 @@
       "kind": "attack",
       "target": "Attack",
       "range": 5,
-      "cd": 3000
+      "cd": 3000,
+      "delay": 3000
     },
     "ro_nj_kaensin": {
       "key": "NJ_KAENSIN",
@@ -4258,7 +4266,7 @@
       "kind": "statusRecovery",
       "magic": true,
       "target": "Support",
-      "delay": 1000
+      "delay": 2000
     },
     "ro_pr_suffragium": {
       "key": "PR_SUFFRAGIUM",
@@ -4268,7 +4276,10 @@
       "magic": true,
       "target": "Self",
       "duration": 10000,
-      "delay": 1000
+      "delay": 1000,
+      "cast": 1000,
+      "fixed": 500,
+      "cd": 30000
     },
     "ro_pr_turnundead": {
       "key": "PR_TURNUNDEAD",

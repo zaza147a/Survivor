@@ -3444,6 +3444,20 @@ test("Multiplayer resurrection, trade, identification and stone collection are e
  const turn=tree.jobs.priest.skills.find(s=>s.key==="PR_TURNUNDEAD");assert.deepEqual(turn.requires,{PR_LEXDIVINA:3,PR_STRECOVERY:1});
 });
 
+test("Pinned skill timing reaches the shared attack delay and the support cast and cooldown",()=>{
+ for(const [id,delay] of Object.entries({
+  grand_cross:500,ro_gs_bullseye:1000,desperado:1000,ground_drift:1000,
+  ro_gs_piercingshot:500,brandish_spear:500,ro_nj_issen:3000,ro_pr_strecovery:2000,
+ }))assert.equal(renewal[id].delay,delay,id);
+ const game={stats:{dex:265,int:0,ext:{}},loadout:{survivorSupportRanks:{ro_pr_suffragium:3}}};
+ const suffragium=registry.ro_pr_suffragium.create();
+ suffragium.mod=()=>({cd:0,cast:0});
+ assert.equal(suffragium.castByLevel(3),1.5);
+ assert.equal(suffragium.finalCastTime(game),.5);
+ assert.equal(suffragium.finalCooldown(game),30);
+ assert.equal(registry.crazy_uproar.create().castByLevel(1),1.3);
+});
+
 test("Priest recovery and suffragium are support-only and recovery respects disabled actions",()=>{
  for(const id of ["ro_pr_suffragium","ro_pr_strecovery"]){assert.ok(abilities.survivorRenewalAllowed(id));assert.ok(abilities.survivorAutomaticSupport(id));assert.ok(!abilities.survivorAttackCard(id));}
  const game={time:1,player:{},survivorPlayerStatuses:{blind:10,curse:10,poison:10}};
