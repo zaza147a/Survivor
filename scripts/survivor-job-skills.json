@@ -2789,8 +2789,15 @@
       "key": "HT_DETECTING",
       "name": "獵鷹尋敵",
       "rank": 4,
-      "kind": "review",
-      "target": "Ground"
+      "kind": "falconDetect",
+      "target": "Ground",
+      "range": [
+        3,
+        5,
+        7,
+        9
+      ],
+      "area": 3
     },
     "ro_ht_falcon": {
       "key": "HT_FALCON",

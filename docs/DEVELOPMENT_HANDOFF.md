@@ -437,3 +437,5 @@
 - 獵鷹素材提取工具 6a3c03a：新增 scripts/extract-survivor-falcon.py，接受舊專案的實體 sprite.rar 與新輸出目錄，驗證 321648995 bytes 和 SHA256 bf9458f158b08f769d4e5c58e4047ed3b5b31bc6c8ff96a9b2ec62281b580417，辨識韓文及錯碼名稱、提取兩組 SPR/ACT、檢查檔頭並生成來源報告。執行方式 python scripts/extract-survivor-falcon.py <sprite.rar> <new-output-directory>，需 bsdtar。已用 Python 驗證 GBK→CP949 檔名轉碼；本環境無 Git LFS、bsdtar/解壓工具且外部 DNS 不通，GitHub connector 只回傳 LFS 指標，尚未對真實壓縮檔執行或轉圖集。舊專案 tools/convert-act.js、convert-spr.js 可供後續轉換，Survivor 圖集格式參考 client/assets/sprites/fx_freeze.json（image、frames、actions）。未接入常駐模型或其他獵人技能；未部署。下一步在具備 LFS 的工作環境取回原檔並實際轉換驗收，獵人其他戰鬥技能可並行開發。
 
 - 獵人後續批次：依固定版 rAthena HT_SHOCKWAVE 為無傷害純 SP 消耗陷阱，從目錄、職業池、技能樹及 ported 移除，舊 ID 加入停用清單。爆散陷阱保留 HT_BLASTMINE Lv1，原魔耗前置改承接 HT_ANKLESNARE Lv1，避免失效前置。新增回歸測試。目錄 351 招、review 138 招。本輪未執行本地測試或瀏覽器驗收，CI 待確認；其餘獵人技能及獵鷹素材仍待處理。僅更新開發分支，不部署。
+
+- 獵人尋敵批次：前次 CI 48976579375 因固定目錄數量 352 失敗，f67d282 修正為 351，CI 48976687204 通過。本批接入普通 Smokie（原版 1056）TF_HIDING，依原版 低於50% HP、近戰、5%機率、0.5秒詠唱、5秒技能間隔，單人適配每秒檢查及5秒隱匿時長。獵鷹尋敵需馴鷹、依等級3/5/7/9格射程與7×7揭露範圍，僅揭露自有隱匿標記的普通敵人，不影響首領、不造成傷害。新增回歸測試，351招、137招review。尚未驗證實際怪物演出、正式遠征、CI或瀏覽器，獵鷹素材仍待提取。未部署。

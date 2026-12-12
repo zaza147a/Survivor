@@ -137,6 +137,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if (!skill) return "本階段額外技能，暫停使用。";
   if (id === "energy_coat") return "固定詠唱5秒，10秒內減少已分類的武器普攻與單體魔法傷害18％。";
   if (id === "ro_ht_falcon") return "習得後可使用獵鷹技能。";
+  if (id === "detecting") return "命令獵鷹揭露指定區域7×7格內的普通隱匿怪物，不造成傷害。";
   if (id === "blitz_beat") return "命令獵鷹攻擊目標及周圍敵人，造成 " + rank + " 段傷害。每段受 AGI、DEX 與鋼製喙加成。";
   if (id === "ro_ht_steelcrow") return "每次獵鷹突擊命中增加 " + (6 * survivorTenRank(rank)) + " 點基礎傷害。";
   if (id === "ro_wz_icewall") return "在敵人前方築起最多五格冰牆，每格耐久 " + (200 + 200 * rank) + "，每秒衰減50點。自動施放時同時維持一面冰牆。";
@@ -347,6 +348,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
   const buff = apply => survivorSetRenewalBuff(game, weapon.id, seconds, apply);
   switch (mode) {
     case "hunterTrap": return survivorPlaceHunterTrap(game, weapon, skill, target, rank);
+    case "falconDetect": return survivorFalconDetect(game, weapon, skill, target);
     case "autoGuard":
     case "shrink": {
       if (!game.loadout?.shield) return false;
@@ -593,6 +595,7 @@ function survivorRenewalTargets(game, weapon, skill) {
   if (mode === "spellbreaker") return game.priorityEnemies(10,reach).find(enemy=>survivorSpellbreakerTarget(game,enemy));
   if (mode === "enemyElement") return game.priorityEnemies(10,reach).find(enemy=>survivorEnemyElementTarget(game,enemy));
   if (mode === "lexAeterna") return game.priorityEnemies(10, reach).find(enemy => survivorLexTarget(game, enemy, reach));
+  if (mode === "falconDetect") return survivorFalconDetectTarget(game, weapon, skill);
   if (skill.trap) return survivorHunterTrapAim(game, weapon, skill);
   if (mode === "cracker") {
     return game.priorityEnemies(10, reach).find(enemy => !enemy.def?.boss && !enemy.dead && !enemy.removed &&
@@ -2363,6 +2366,51 @@ function survivorPlaceHunterTrap(game, weapon, skill, point, rank) {
   return true;
 }
 
+// Smokie TF_HIDING: 5% when below half HP in melee, 0.5s cast, 5s reuse.
+function survivorTrySmokieHide(game, enemy, distance, random) {
+  if (enemy.def?.id !== "smokie" || !survivorSageOrdinaryTarget(game, enemy) ||
+      enemy.survivorNextHide > game.time || enemy.survivorHidePending ||
+      !(enemy.hp < enemy.maxHp * .5) || distance > (enemy.def.radius ?? 15) + 16) return false;
+  enemy.survivorNextHide = game.time + 1;
+  if (random() >= .05) return false;
+  enemy.survivorNextHide = game.time + 5;
+  enemy.survivorHidePending = true;
+  enemy.attackCd = Math.max(enemy.attackCd ?? 0, .5);
+  game.schedule(.5, () => {
+    enemy.survivorHidePending = false;
+    if (!survivorSageOrdinaryTarget(game, enemy) || game.player.dead) return;
+    // Short finite concealment for a solo survival run; not a boss phase.
+    enemy.survivorConcealedUntil = game.time + 5;
+    enemy.survivorConcealOwnsHidden = true;
+    enemy.hiddenUntil = enemy.survivorConcealedUntil;
+  });
+  return true;
+}
+function survivorFalconDetectTarget(game, weapon, skill) {
+  if (!survivorFalconAvailable(game)) return null;
+  const {x,y} = game.player, reach = weapon.reach(game);
+  const target = (game.enemies ?? []).find(e => !e.dead && !e.removed && !e.def?.boss && !e.def?.t3 &&
+    e.survivorConcealOwnsHidden === true && e.survivorConcealedUntil > game.time &&
+    Math.hypot(e.x-x,e.y-y) <= reach && (!game.walk?.lineClear || game.walk.lineClear(x,y,e.x,e.y)));
+  return target ? {x:target.x,y:target.y} : null;
+}
+function survivorFalconDetect(game, weapon, skill, point) {
+  if (!survivorFalconAvailable(game) || !point || !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
+      Math.hypot(point.x-game.player.x,point.y-game.player.y)>weapon.reach(game) ||
+      (game.walk?.lineClear && !game.walk.lineClear(game.player.x,game.player.y,point.x,point.y))) return false;
+  const half = (skill.area+.5)*32;
+  let revealed = false;
+  for (const enemy of game.enemies ?? []) {
+    if (enemy.dead || enemy.removed || enemy.def?.boss || enemy.def?.t3 ||
+        enemy.survivorConcealOwnsHidden !== true || !(enemy.survivorConcealedUntil > game.time) ||
+        Math.abs(enemy.x-point.x)>half || Math.abs(enemy.y-point.y)>half) continue;
+    if (enemy.hiddenUntil === enemy.survivorConcealedUntil) enemy.hiddenUntil = 0;
+    enemy.survivorConcealedUntil = 0;
+    enemy.survivorConcealOwnsHidden = false;
+    revealed = true;
+  }
+  return revealed;
+}
 function survivorFalconAvailable(game) {
   const loadout = game.loadout;
   // Existing builds that learned Blitz Beat already satisfy its Falconry prerequisite.
@@ -2677,6 +2725,7 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if (skill.kind === "falconDetect") { const point = survivorFalconDetectTarget(game, weapon, skill); return point ? {kind:"ground", e:point} : null; }
     if (id === "blitz_beat" && !survivorFalconAvailable(game)) return null;
     if (id === "ro_wz_waterball" && game.survivorWaterBallActive) return null;
     if (id === "abracadabra") return survivorAbracadabraOptions(game, survivorBaseSkillRank(game, weapon)).length
@@ -2866,7 +2915,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
