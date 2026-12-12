@@ -435,3 +435,21 @@ test("Steal reward adapter uses native run loot format and rejects unpersisted m
  assert.equal(grantRenewalStealReward(game,{category:"card",id:4001}),false);
  assert.equal(grantRenewalStealReward(game,{category:"zeny",zeny:-10}),false);
 });
+
+import {learnJobSkill} from "./survivor-ro-job-progress.mjs";
+test("permanent merchant skill learning shares canonical prerequisites and job points",()=>{
+ const tree=load("./survivor-ro-skill-tree.json");
+ const c={job:"merchant",jobLevel:11,level:10,roSkills:{}};
+ assert.equal(learnJobSkill(tree,c,"MC_OVERCHARGE",1),null);
+ const d=learnJobSkill(tree,c,"MC_DISCOUNT",3);
+ assert.equal(d.roSkills.discount,3);
+ assert.equal(c.roSkills.discount,undefined);
+ const o=learnJobSkill(tree,d,"MC_OVERCHARGE",7);
+ assert.equal(o.jobProgress.merchant.skills.overcharge,7);
+ assert.equal(learnJobSkill(tree,o,"MC_OVERCHARGE",8),null);
+ assert.equal(learnJobSkill(tree,o,"MC_DISCOUNT",2),null);
+ const mage=switchJob(JSON.parse(JSON.stringify(o)),"mage");
+ assert.equal(merchantNpcPrice(mage,1000,"buy"),890);
+ assert.equal(merchantNpcPrice(mage,1000,"sell"),1190);
+ assert.equal(learnJobSkill(tree,mage,"MC_DISCOUNT",4),null);
+});
