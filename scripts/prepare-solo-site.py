@@ -92,7 +92,7 @@ function survivorApplyOriginalCard(stats,id){
                           'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
     source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalPriorityWeaponUpdate} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalPriorityWeaponUpdate,renewalCanUseAttackChannel} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
@@ -179,11 +179,17 @@ function survivorSharedAttackInterval(game){
   const base=game.stats.ext?.renewalDerived?.baseAttackInterval;
   const native=game.weapons.find(w=>w.id===game.basicAttack);
   const fallback=native?.survivorOriginalCooldown?.(game)??.7;
-  const interval=Number.isFinite(base)?base:fallback;
-  return renewalCapBasicInterval(interval,game.stats.ext?.renewalAdrenaline??0)??.14;
+  const rate=game.stats.ext?.renewalAdrenaline??0;
+  if(Number.isFinite(base)&&native&&game.basicAttack===game.weaponBasic&&!game.buffValue("adrenaline")){
+    const nativeBase=native.cdBase??native.cooldown();
+    const haste=game.stats.haste+native.mod(game).cd+game.buffValue("haste")/100;
+    const interval=renewalReplaceBasicCooldown(fallback,nativeBase,base,haste,(1/.6-1)/99*game.stats.agi,rate);
+    if(interval!==null)return interval;
+  }
+  return renewalCapBasicInterval(Number.isFinite(base)?base:fallback,rate)??.14;
 }
 function survivorAttachRecovery(game){
-  game.survivorCanAttack=weapon=>!(weapon.id===game.basicAttack||survivorAttackCard(weapon.id))||(renewalAttackRecoveryReady(game)&&!(weapon.id===game.basicAttack&&game.survivorActiveCastPending));
+  game.survivorCanAttack=weapon=>renewalCanUseAttackChannel(game,weapon,survivorAttackCard);
   game.survivorCommitAttack=weapon=>{
     if(weapon.id!==game.basicAttack&&!survivorAttackCard(weapon.id))return;
     const skill=survivorRenewal[weapon.id];
