@@ -671,6 +671,42 @@ function survivorTradePrice(characterId,price,direction){
     armory = replace_once(armory, 'c.zeny-=Ml', 'c.zeny-=price(l)')
     source = source[:armory_start] + armory + source[armory_end:]
 
+
+    # Render the canonical Renewal skill list in the existing character panel.
+    source = 'import {learnJobSkill,saveCurrentJob} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
+    source = replace_once(source, 'Uh=()=>{const I=Se("cp-trees"),P=', 'Uh=()=>{if(survivorSolo&&survivorSkillTree.jobs[t.job]){survivorRenderSkillTree(t,next=>{Object.assign(t,next);n();Ja()});return}const I=Se("cp-trees"),P=')
+    source += """
+function survivorRenderSkillTree(character,save){
+  const root=Se("cp-trees"), tree=survivorSkillTree, job=character.job, current=tree.jobs[job], progress=saveCurrentJob(character);
+  root.replaceChildren();
+  Se("cp-reset").closest(".cp-reset-row").classList.add("hidden");
+  Se("cp-spec-reset").classList.add("hidden");
+  const remaining=Math.max(0,character.jobLevel-1-Object.values(progress[job].skills??{}).reduce((sum,n)=>sum+n,0));
+  Se("cp-points").textContent=remaining+" 技能點";
+  Se("cp-points").classList.toggle("none",remaining===0);
+  const name=row=>survivorSkillCatalog.renewal[row.id]?.name??survivorSkillCatalog.ported[row.id]?.name??survivorLegacySkillNames[row.id]??row.key;
+  const allRows=Object.values(tree.jobs).flatMap(entry=>entry.skills);
+  for(const owner of [...new Set([...current.inherits,job])]){
+    const heading=document.createElement("h3");heading.textContent=La(_e(owner),character.look.gender)+(owner===job?"":"（繼承）");root.append(heading);
+    const list=document.createElement("div");list.style.display="grid";list.style.gap="6px";root.append(list);
+    for(const row of tree.jobs[owner].skills){
+      const rank=progress[owner]?.skills?.[row.id]??0;
+      const line=document.createElement("div");line.className="ore-row";line.style.display="flex";line.style.alignItems="center";line.style.gap="8px";
+      const label=document.createElement("span");label.style.flex="1";label.textContent=name(row)+"  Lv "+rank+"/"+row.max;
+      const req=Object.entries(row.requires).map(([key,lv])=>name(allRows.find(r=>r.key===key)??{key})+" Lv"+lv);
+      if(req.length){const small=document.createElement("small");small.style.display="block";small.textContent="前置："+req.join("、");label.append(small)}
+      line.append(label);
+      for(const [delta,caption] of [[-1,"−"],[1,"+"]]){
+        const button=document.createElement("button");button.className="ro-btn small";button.textContent=caption;
+        const next=owner===job?learnJobSkill(tree,character,row.key,rank+delta):null;
+        button.disabled=!next;button.onclick=()=>{if(next)save(next)};line.append(button);
+      }
+      list.append(line);
+    }
+  }
+}
+"""
+
     # Carry unspent run Zeny through the existing guarded settlement paths.
     source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:a.zeny,killsBy:Object.fromEntries(a.killsBy??[])')
     source = replace_once(source, 'baseExp:W.charExp.base,jobExp:W.charExp.job,killsBy:Object.fromEntries(W.killsBy)', 'baseExp:W.charExp.base,jobExp:W.charExp.job,zeny:W.zeny,killsBy:Object.fromEntries(W.killsBy)')
