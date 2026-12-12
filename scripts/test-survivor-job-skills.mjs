@@ -1140,3 +1140,19 @@ test('attack skill priority rotates equal skills and allows basic fallback',()=>
  assert.equal(game.survivorActiveCastPending,false);
  first.casting=null;game.time=.56;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.equal(fired.length,4);
 });
+
+import {renewalCanUseAttackChannel} from './survivor-renewal-stats.mjs';
+test('a single active attack cast owns the channel; support remains independent',()=>{
+ const basic={id:'atk_basic'},first={id:'first',casting:{}},second={id:'second'},support={id:'support'};
+ const game={time:0,basicAttack:basic.id,weapons:[basic,first,second,support]};
+ const isAttack=id=>id==='first'||id==='second';
+ assert.equal(renewalCanUseAttackChannel(game,first,isAttack),true);
+ assert.equal(renewalCanUseAttackChannel(game,basic,isAttack),false);
+ assert.equal(renewalCanUseAttackChannel(game,second,isAttack),false);
+ assert.equal(renewalCanUseAttackChannel(game,support,isAttack),true);
+ first.casting=null;
+ assert.equal(renewalCanUseAttackChannel(game,second,isAttack),true);
+ assert.equal(renewalCommitAttackRecovery(game,.2),true);
+ assert.equal(renewalCanUseAttackChannel(game,second,isAttack),false);
+ game.time=.2;assert.equal(renewalCanUseAttackChannel(game,second,isAttack),true);
+});
