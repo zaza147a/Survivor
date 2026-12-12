@@ -213,6 +213,12 @@ async function survivorStartPreview(form, skills, reopen) {
       })),
     ]);
     const loadout = yg(c);
+    // Preview selection is independent of permanent character talents.
+    // Explicitly populate base ranks before the game constructor builds weapons.
+    loadout.survivorAttackRanks=Object.fromEntries(skills.filter(survivorAttackCard).map(id=>[id,survivorRenewal[id].rank]));
+    loadout.survivorSupportRanks=Object.fromEntries(skills.filter(survivorAutomaticSupport).map(id=>[id,survivorRenewal[id].rank]));
+    loadout.survivorPassiveRanks=Object.fromEntries(skills.filter(id=>we[id]?.kind==="passive").map(id=>[id,survivorRenewal[id].rank]));
+    loadout.learned=[...new Set([...(loadout.learned??[]),...skills])];
     loadout.survivorEstimation=skills.includes("ro_wz_estimation");
     // A preview may test shield skills on a two-handed preset. Normal runs still check equipment.
     if (skills.some(id => we[id].needsShield)) loadout.shield = true;
@@ -222,7 +228,15 @@ async function survivorStartPreview(form, skills, reopen) {
     game.perksLeft = {reroll: 0, reroll_card: 0, banish: 0, banish_up: 0, focus: 0};
     game.perksMax = {...game.perksLeft};
     game.grantSkills(skills.filter(id=>id!=="ro_wz_estimation"));
-    for (const id of skills) if (we[id].kind === "passive") coffeePassiveLearn(game, id);
+    // Constructor already applies configured passive/support ranks.
+    for (const weapon of game.weapons) if(skills.includes(weapon.id)) {
+      weapon.survivorBaseRank=survivorRenewal[weapon.id].rank;
+      weapon.timer=0;
+    }
+    const missing=skills.filter(id=>survivorAttackCard(id)&&!game.weapons.some(w=>w.id===id));
+    if(missing.length)throw Error("試玩技能未建立："+missing.join(", "));
+    game.recomputeStats();
+    game.hp=game.stats.maxHp;
     // Disable the equipment's normal attack so the meter reflects the picked skills.
     for (const weapon of game.weapons) if (weapon.id === game.basicAttack) weapon.timer = 1e8;
     coffeePlaceTargets(game);
