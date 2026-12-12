@@ -980,3 +980,13 @@ test('Renewal ordinary defense applies hard ratio before soft subtraction',()=>{
  assert.equal(renewalDefenseDamage(1000,{},'magic'),null);
  assert.equal(renewalDefenseDamage(1000,target,'fixed'),null);
 });
+
+import {renewalNormalAttackAvoidance} from './survivor-renewal-stats.mjs';
+test('normal attacks check perfect dodge even against critical before ordinary flee',()=>{
+ const attacker={hit:200},defender={flee:150,perfectFleeTenths:30};
+ assert.equal(renewalNormalAttackAvoidance(attacker,defender,{luckyRoll:.029,hitRoll:0,critical:true}),'lucky');
+ assert.equal(renewalNormalAttackAvoidance(attacker,defender,{luckyRoll:.03,hitRoll:.49}),'hit');
+ assert.equal(renewalNormalAttackAvoidance(attacker,defender,{luckyRoll:.03,hitRoll:.5}),'miss');
+ assert.equal(renewalNormalAttackAvoidance(attacker,defender,{luckyRoll:.03,hitRoll:.99,critical:true}),'hit');
+ assert.equal(renewalNormalAttackAvoidance(attacker,{}, {luckyRoll:0,hitRoll:0}),null);
+});
