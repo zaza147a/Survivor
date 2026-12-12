@@ -673,12 +673,36 @@ function survivorTradePrice(characterId,price,direction){
 
 
     # Render the canonical Renewal skill list in the existing character panel.
-    source = 'import {learnJobSkill,saveCurrentJob,inheritedSkills} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
-    source = replace_once(source, 'Uh=()=>{const I=Se("cp-trees"),P=', 'Uh=()=>{if(survivorSolo&&survivorSkillTree.jobs[t.job]){survivorRenderSkillTree(t,next=>{Object.assign(t,next);n();Ja()});return}const I=Se("cp-trees"),P=')
+    source = 'import {learnJobSkill,saveCurrentJob,inheritedSkills,switchJob,canSwitchJob,firstJobs,secondParents} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
+    source = replace_once(source, 'Uh=()=>{const I=Se("cp-trees"),P=', 'Uh=()=>{if(survivorSolo&&survivorSkillTree.jobs[t.job]){survivorRenderSkillTree(t,next=>{const changed=t.job!==next.job;Object.assign(t,next);n();if(changed){coffeeUseJob(t.job);ve("charpanel");e.onBack();return}Ja()});return}const I=Se("cp-trees"),P=')
     source += """
 function survivorRenderSkillTree(character,save){
   const root=Se("cp-trees"), tree=survivorSkillTree, job=character.job, current=tree.jobs[job], progress=saveCurrentJob(character);
   root.replaceChildren();
+  const jobs=document.createElement("div");jobs.style.display="flex";jobs.style.flexWrap="wrap";jobs.style.gap="6px";
+  const selector=document.createElement("select");selector.className="ro-btn";selector.setAttribute("aria-label","自由轉職");
+  for(const target of [...firstJobs,...Object.keys(secondParents)]){
+    const option=document.createElement("option");option.value=target;
+    const unlocked=canSwitchJob(target,progress);
+    option.textContent=La(_e(target),character.look.gender)+(unlocked?"":"（需前置 Job50）");
+    option.disabled=!unlocked;selector.append(option);
+  }
+  selector.value=job;
+  const change=document.createElement("button");change.className="ro-btn";change.textContent="轉職";change.disabled=true;
+  selector.onchange=()=>{change.disabled=selector.value===job||!canSwitchJob(selector.value,progress)};
+  change.onclick=()=>{
+    const target=selector.value;if(target===job)return;
+    const next=switchJob(character,target);if(!next)return;
+    next.talents={};
+    // Inventory is shared; discard references to sold or incompatible equipment.
+    next.equipped=Object.fromEntries(Object.entries(next.equipped).filter(([slot,uid])=>{
+      const item=character.inventory.find(row=>row.uid===uid),def=item&&Ae[item.itemId];
+      return !!def&&Lo(next,item)&&Ao(next,def)&&W5(next,def,slot);
+    }));
+    if(!progress[target]?.equipment)rC(next);
+    save(next);
+  };
+  jobs.append(selector,change);root.append(jobs);
   Se("cp-reset").closest(".cp-reset-row").classList.add("hidden");
   Se("cp-spec-reset").classList.add("hidden");
   const remaining=Math.max(0,character.jobLevel-1-Object.values(progress[job].skills??{}).reduce((sum,n)=>sum+n,0));
