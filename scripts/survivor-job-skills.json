@@ -35,7 +35,6 @@
       "concentration",
       "double_strafe",
       "arrow_shower",
-      "making_arrow",
       "arrow_repel"
     ],
     "acolyte": [
@@ -46,7 +45,6 @@
       "heal",
       "increase_agi",
       "decrease_agi",
-      "aqua_benedicta",
       "signum_crucis",
       "angelus",
       "blessing",
@@ -170,7 +168,6 @@
       "auto_guard",
       "shield_charge",
       "shield_boomerang",
-      "ro_cr_reflectshield",
       "holy_cross",
       "grand_cross",
       "ro_cr_devotion",
@@ -353,17 +350,6 @@
       "ro_rg_closeconfine"
     ],
     "blacksmith": [
-      "ro_bs_iron",
-      "ro_bs_steel",
-      "ro_bs_enchantedstone",
-      "ro_bs_orideocon",
-      "ro_bs_dagger",
-      "ro_bs_sword",
-      "ro_bs_twohandsword",
-      "ro_bs_axe",
-      "ro_bs_mace",
-      "ro_bs_knuckle",
-      "ro_bs_spear",
       "ro_bs_hiltbinding",
       "ore_discovery",
       "ro_bs_weaponresearch",
@@ -381,7 +367,6 @@
     "alchemist": [
       "ro_am_axemastery",
       "ro_am_learningpotion",
-      "ro_am_pharmacy",
       "demonstration",
       "acid_terror",
       "potion_pitcher",
@@ -395,10 +380,7 @@
       "call_homunculus",
       "ro_am_rest",
       "ro_am_resurrecthomun",
-      "ro_am_berserkpitcher",
-      "ro_am_twilight1",
-      "ro_am_twilight2",
-      "ro_am_twilight3"
+      "ro_am_berserkpitcher"
     ],
     "star_gladiator": [
       "ro_sg_feel",
@@ -649,10 +631,6 @@
     },
     "ro_cr_trust": {
       "name": "信任",
-      "rank": 10
-    },
-    "ro_cr_reflectshield": {
-      "name": "反射盾",
       "rank": 10
     },
     "ro_cr_devotion": {
@@ -1039,50 +1017,6 @@
       "name": "緊密的約束",
       "rank": 1
     },
-    "ro_bs_iron": {
-      "name": "鐵製造",
-      "rank": 5
-    },
-    "ro_bs_steel": {
-      "name": "鋼製造",
-      "rank": 5
-    },
-    "ro_bs_enchantedstone": {
-      "name": "屬性石製造",
-      "rank": 5
-    },
-    "ro_bs_orideocon": {
-      "name": "神之金屬研究",
-      "rank": 5
-    },
-    "ro_bs_dagger": {
-      "name": "短劍製作",
-      "rank": 3
-    },
-    "ro_bs_sword": {
-      "name": "單手劍製作",
-      "rank": 3
-    },
-    "ro_bs_twohandsword": {
-      "name": "雙手劍製作",
-      "rank": 3
-    },
-    "ro_bs_axe": {
-      "name": "斧頭製作",
-      "rank": 3
-    },
-    "ro_bs_mace": {
-      "name": "鈍器製作",
-      "rank": 3
-    },
-    "ro_bs_knuckle": {
-      "name": "拳套製作",
-      "rank": 3
-    },
-    "ro_bs_spear": {
-      "name": "長矛製作",
-      "rank": 3
-    },
     "ro_bs_hiltbinding": {
       "name": "武器保有",
       "rank": 1
@@ -1131,10 +1065,6 @@
       "name": "知識藥水",
       "rank": 10
     },
-    "ro_am_pharmacy": {
-      "name": "配藥",
-      "rank": 10
-    },
     "ro_am_spheremine": {
       "name": "氣泡蟲召喚",
       "rank": 5
@@ -1161,18 +1091,6 @@
     },
     "ro_am_berserkpitcher": {
       "name": "菠色克投擲",
-      "rank": 1
-    },
-    "ro_am_twilight1": {
-      "name": "寬廣配藥",
-      "rank": 1
-    },
-    "ro_am_twilight2": {
-      "name": "寬廣配藥",
-      "rank": 1
-    },
-    "ro_am_twilight3": {
-      "name": "寬廣配藥",
       "rank": 1
     },
     "ro_sg_feel": {
@@ -1380,13 +1298,6 @@
       "delay": 100,
       "duration": 100
     },
-    "making_arrow": {
-      "key": "AC_MAKINGARROW",
-      "name": "製作箭",
-      "rank": 1,
-      "kind": "review",
-      "target": "Self"
-    },
     "owls_eye": {
       "key": "AC_OWL",
       "name": "鶚梟之眼",
@@ -1567,14 +1478,6 @@
       "cast": 800,
       "fixed": 200
     },
-    "aqua_benedicta": {
-      "key": "AL_HOLYWATER",
-      "name": "天使之淚",
-      "rank": 1,
-      "kind": "review",
-      "magic": true,
-      "target": "Self"
-    },
     "increase_agi": {
       "key": "AL_INCAGI",
       "name": "加速術",
@@ -1734,13 +1637,6 @@
       "rank": 10,
       "kind": "review"
     },
-    "ro_am_pharmacy": {
-      "key": "AM_PHARMACY",
-      "name": "配藥",
-      "rank": 10,
-      "kind": "review",
-      "target": "Self"
-    },
     "potion_pitcher": {
       "key": "AM_POTIONPITCHER",
       "name": "藥水投擲",
@@ -1770,27 +1666,6 @@
       "rank": 5,
       "kind": "review",
       "target": "Ground"
-    },
-    "ro_am_twilight1": {
-      "key": "AM_TWILIGHT1",
-      "name": "寬廣配藥",
-      "rank": 1,
-      "kind": "review",
-      "target": "Self"
-    },
-    "ro_am_twilight2": {
-      "key": "AM_TWILIGHT2",
-      "name": "寬廣配藥",
-      "rank": 1,
-      "kind": "review",
-      "target": "Self"
-    },
-    "ro_am_twilight3": {
-      "key": "AM_TWILIGHT3",
-      "name": "寬廣配藥",
-      "rank": 1,
-      "kind": "review",
-      "target": "Self"
     },
     "cloaking": {
       "key": "AS_CLOAKING",
@@ -2168,24 +2043,6 @@
       "kind": "review",
       "target": "Self"
     },
-    "ro_bs_axe": {
-      "key": "BS_AXE",
-      "name": "斧頭製作",
-      "rank": 3,
-      "kind": "review"
-    },
-    "ro_bs_dagger": {
-      "key": "BS_DAGGER",
-      "name": "短劍製作",
-      "rank": 3,
-      "kind": "review"
-    },
-    "ro_bs_enchantedstone": {
-      "key": "BS_ENCHANTEDSTONE",
-      "name": "屬性石製造",
-      "rank": 5,
-      "kind": "review"
-    },
     "ore_discovery": {
       "key": "BS_FINDINGORE",
       "name": "尋找礦石",
@@ -2223,36 +2080,12 @@
       "rank": 1,
       "kind": "hiltBinding"
     },
-    "ro_bs_iron": {
-      "key": "BS_IRON",
-      "name": "鐵製造",
-      "rank": 5,
-      "kind": "review"
-    },
-    "ro_bs_knuckle": {
-      "key": "BS_KNUCKLE",
-      "name": "拳套製作",
-      "rank": 3,
-      "kind": "review"
-    },
-    "ro_bs_mace": {
-      "key": "BS_MACE",
-      "name": "鈍器製作",
-      "rank": 3,
-      "kind": "review"
-    },
     "ro_bs_maximize": {
       "key": "BS_MAXIMIZE",
       "name": "武器值最大化",
       "rank": 5,
       "kind": "maximizeWeapon",
       "target": "Self"
-    },
-    "ro_bs_orideocon": {
-      "key": "BS_ORIDEOCON",
-      "name": "神之金屬研究",
-      "rank": 5,
-      "kind": "review"
     },
     "ro_bs_overthrust": {
       "key": "BS_OVERTHRUST",
@@ -2273,30 +2106,6 @@
       "name": "強化火屬性",
       "rank": 5,
       "kind": "skinTemper"
-    },
-    "ro_bs_spear": {
-      "key": "BS_SPEAR",
-      "name": "長矛製作",
-      "rank": 3,
-      "kind": "review"
-    },
-    "ro_bs_steel": {
-      "key": "BS_STEEL",
-      "name": "鋼製造",
-      "rank": 5,
-      "kind": "review"
-    },
-    "ro_bs_sword": {
-      "key": "BS_SWORD",
-      "name": "單手劍製作",
-      "rank": 3,
-      "kind": "review"
-    },
-    "ro_bs_twohandsword": {
-      "key": "BS_TWOHANDSWORD",
-      "name": "雙手劍製作",
-      "rank": 3,
-      "kind": "review"
     },
     "ro_bs_unfairlytrick": {
       "key": "BS_UNFAIRLYTRICK",
@@ -2397,13 +2206,6 @@
       "rank": 5,
       "kind": "review",
       "target": "Support"
-    },
-    "ro_cr_reflectshield": {
-      "key": "CR_REFLECTSHIELD",
-      "name": "反射盾",
-      "rank": 10,
-      "kind": "review",
-      "target": "Self"
     },
     "shield_boomerang": {
       "key": "CR_SHIELDBOOMERANG",
@@ -6427,6 +6229,24 @@
     "ro_mc_changecart",
     "ro_mc_cartdecorate",
     "ro_sa_castcancel",
-    "ro_sa_createcon"
+    "ro_sa_createcon",
+    "aqua_benedicta",
+    "making_arrow",
+    "ro_am_pharmacy",
+    "ro_am_twilight1",
+    "ro_am_twilight2",
+    "ro_am_twilight3",
+    "ro_bs_axe",
+    "ro_bs_dagger",
+    "ro_bs_enchantedstone",
+    "ro_bs_iron",
+    "ro_bs_knuckle",
+    "ro_bs_mace",
+    "ro_bs_orideocon",
+    "ro_bs_spear",
+    "ro_bs_steel",
+    "ro_bs_sword",
+    "ro_bs_twohandsword",
+    "ro_cr_reflectshield"
   ]
 }

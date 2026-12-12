@@ -38,7 +38,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 374);
+  assert.equal(Object.keys(renewal).length, 356);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -2792,4 +2792,24 @@ test("Magic Rod reacts to a classified Elder Willow Fire Bolt and leaves other h
   game.time = 6.5;
   events[1].callback();
   assert.deepEqual(hits, [{amount: 20, source: enemy, fixed: false, element: "fire", normal: false, ranged: false, area: false}]);
+});
+
+test("Removed crafting and reflection leave valid prerequisites for combat skills", () => {
+  const tree = read("./survivor-ro-skill-tree.json");
+  const replacements = {
+    priest: ["ro_pr_aspersio", {PR_IMPOSITIO: 3}],
+    crusader: ["ro_cr_devotion", {CR_SHIELDBOOMERANG: 3, CR_GRANDCROSS: 4}],
+    blacksmith: ["ore_discovery", {BS_HILTBINDING: 1}],
+    alchemist: ["acid_terror", {AM_LEARNINGPOTION: 5}],
+  };
+  for (const [job, [id, requires]] of Object.entries(replacements)) {
+    assert.deepEqual(tree.jobs[job].skills.find(skill => skill.id === id).requires, requires);
+  }
+  for (const [job, id] of [["archer", "making_arrow"], ["acolyte", "aqua_benedicta"],
+    ["crusader", "ro_cr_reflectshield"], ["blacksmith", "ro_bs_dagger"], ["alchemist", "ro_am_pharmacy"]]) {
+    assert.ok(survivorSkillCatalog.removed.includes(id));
+    assert.equal(abilities.survivorCatalogJobPool(job).includes(id), false);
+    assert.equal(abilities.survivorRenewalAllowed(id), false);
+    assert.ok(Object.values(tree.jobs).every(row => row.skills.every(skill => skill.id !== id)));
+  }
 });

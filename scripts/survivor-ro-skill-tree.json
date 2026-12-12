@@ -215,12 +215,6 @@
           "id": "arrow_shower"
         },
         {
-          "key": "AC_MAKINGARROW",
-          "max": 1,
-          "requires": {},
-          "id": "making_arrow"
-        },
-        {
           "key": "AC_CHARGEARROW",
           "max": 1,
           "requires": {},
@@ -280,12 +274,6 @@
             "AL_INCAGI": 1
           },
           "id": "decrease_agi"
-        },
-        {
-          "key": "AL_HOLYWATER",
-          "max": 1,
-          "requires": {},
-          "id": "aqua_benedicta"
         },
         {
           "key": "AL_CRUCIS",
@@ -1147,14 +1135,6 @@
           "id": "shield_boomerang"
         },
         {
-          "key": "CR_REFLECTSHIELD",
-          "max": 10,
-          "requires": {
-            "CR_SHIELDBOOMERANG": 3
-          },
-          "id": "ro_cr_reflectshield"
-        },
-        {
           "key": "CR_HOLYCROSS",
           "max": 10,
           "requires": {
@@ -1175,7 +1155,7 @@
           "key": "CR_DEVOTION",
           "max": 5,
           "requires": {
-            "CR_REFLECTSHIELD": 5,
+            "CR_SHIELDBOOMERANG": 3,
             "CR_GRANDCROSS": 4
           },
           "id": "ro_cr_devotion"
@@ -2031,7 +2011,6 @@
           "key": "PR_ASPERSIO",
           "max": 5,
           "requires": {
-            "AL_HOLYWATER": 1,
             "PR_IMPOSITIO": 3
           },
           "id": "ro_pr_aspersio"
@@ -2493,90 +2472,6 @@
       ],
       "skills": [
         {
-          "key": "BS_IRON",
-          "max": 5,
-          "requires": {},
-          "id": "ro_bs_iron"
-        },
-        {
-          "key": "BS_STEEL",
-          "max": 5,
-          "requires": {
-            "BS_IRON": 1
-          },
-          "id": "ro_bs_steel"
-        },
-        {
-          "key": "BS_ENCHANTEDSTONE",
-          "max": 5,
-          "requires": {
-            "BS_IRON": 1
-          },
-          "id": "ro_bs_enchantedstone"
-        },
-        {
-          "key": "BS_ORIDEOCON",
-          "max": 5,
-          "requires": {
-            "BS_ENCHANTEDSTONE": 1
-          },
-          "id": "ro_bs_orideocon"
-        },
-        {
-          "key": "BS_DAGGER",
-          "max": 3,
-          "requires": {},
-          "id": "ro_bs_dagger"
-        },
-        {
-          "key": "BS_SWORD",
-          "max": 3,
-          "requires": {
-            "BS_DAGGER": 1
-          },
-          "id": "ro_bs_sword"
-        },
-        {
-          "key": "BS_TWOHANDSWORD",
-          "max": 3,
-          "requires": {
-            "BS_SWORD": 1
-          },
-          "id": "ro_bs_twohandsword"
-        },
-        {
-          "key": "BS_AXE",
-          "max": 3,
-          "requires": {
-            "BS_SWORD": 2
-          },
-          "id": "ro_bs_axe"
-        },
-        {
-          "key": "BS_MACE",
-          "max": 3,
-          "requires": {
-            "BS_KNUCKLE": 1
-          },
-          "id": "ro_bs_mace"
-        },
-        {
-          "key": "BS_KNUCKLE",
-          "max": 3,
-          "requires": {
-            "BS_DAGGER": 1
-          },
-          "id": "ro_bs_knuckle"
-        },
-        {
-          "key": "BS_SPEAR",
-          "max": 3,
-          "requires": {
-            "BS_DAGGER": 2
-          },
-          "id": "ro_bs_spear"
-        },
-        {
           "key": "BS_HILTBINDING",
           "max": 1,
           "requires": {},
@@ -2586,7 +2481,6 @@
           "key": "BS_FINDINGORE",
           "max": 1,
           "requires": {
-            "BS_STEEL": 1,
             "BS_HILTBINDING": 1
           },
           "id": "ore_discovery"
@@ -2693,18 +2587,10 @@
           "id": "ro_am_learningpotion"
         },
         {
-          "key": "AM_PHARMACY",
-          "max": 10,
-          "requires": {
-            "AM_LEARNINGPOTION": 5
-          },
-          "id": "ro_am_pharmacy"
-        },
-        {
           "key": "AM_DEMONSTRATION",
           "max": 5,
           "requires": {
-            "AM_PHARMACY": 4
+            "AM_LEARNINGPOTION": 5
           },
           "id": "demonstration"
         },
@@ -2712,7 +2598,7 @@
           "key": "AM_ACIDTERROR",
           "max": 5,
           "requires": {
-            "AM_PHARMACY": 5
+            "AM_LEARNINGPOTION": 5
           },
           "id": "acid_terror"
         },
@@ -2720,7 +2606,7 @@
           "key": "AM_POTIONPITCHER",
           "max": 5,
           "requires": {
-            "AM_PHARMACY": 3
+            "AM_LEARNINGPOTION": 5
           },
           "id": "potion_pitcher"
         },
@@ -2728,7 +2614,7 @@
           "key": "AM_CANNIBALIZE",
           "max": 5,
           "requires": {
-            "AM_PHARMACY": 6
+            "AM_LEARNINGPOTION": 5
           },
           "id": "summon_flora"
         },
@@ -2736,7 +2622,7 @@
           "key": "AM_SPHEREMINE",
           "max": 5,
           "requires": {
-            "AM_PHARMACY": 2
+            "AM_LEARNINGPOTION": 5
           },
           "id": "ro_am_spheremine"
         },
@@ -2768,7 +2654,7 @@
           "key": "AM_CP_HELM",
           "max": 5,
           "requires": {
-            "AM_PHARMACY": 2
+            "AM_LEARNINGPOTION": 5
           },
           "id": "ro_am_cp_helm"
         },
@@ -2807,30 +2693,6 @@
           "max": 1,
           "requires": {},
           "id": "ro_am_berserkpitcher"
-        },
-        {
-          "key": "AM_TWILIGHT1",
-          "max": 1,
-          "requires": {
-            "AM_PHARMACY": 10
-          },
-          "id": "ro_am_twilight1"
-        },
-        {
-          "key": "AM_TWILIGHT2",
-          "max": 1,
-          "requires": {
-            "AM_PHARMACY": 10
-          },
-          "id": "ro_am_twilight2"
-        },
-        {
-          "key": "AM_TWILIGHT3",
-          "max": 1,
-          "requires": {
-            "AM_PHARMACY": 10
-          },
-          "id": "ro_am_twilight3"
         }
       ]
     },
