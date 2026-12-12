@@ -350,3 +350,16 @@ test("autocast execution preserves equipment rank and does not enter ordinary at
  assert.match(skills,/weapon\.survivorEquipmentProcRank \?\? survivorBaseSkillRank/);
  assert.match(skills,/survivorEquipmentProc:true/);
 });
+
+test("equipment skill grants are rebuilt from equipped items and merged by maximum rank",()=>{
+ const item=id=>Object.values(items.items).find(row=>row.Id===id);
+ assert.equal(renewalCollectEquipmentSkills([item(1131)]).granted.MG_COLDBOLT,3);
+ assert.equal(renewalCollectEquipmentSkills([]).granted.MG_COLDBOLT,undefined);
+ assert.equal(renewalCollectEquipmentSkills([item(1135),item(1135)]).granted.SM_BASH,5);
+ const skills=readFileSync(new URL("./survivor-renewal-skills.js",import.meta.url),"utf8");
+ const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
+ assert.match(skills,/const equipped=zo\(character\)/);
+ assert.match(skills,/survivorEquipmentGrantedRanks\(character,weaponType,shield,survivorAttackCard\)/);
+ assert.match(skills,/survivorEquipmentGrantedRanks\(character,weaponType,shield,survivorAutomaticSupport\)/);
+ assert.match(generator,/Object\.keys\(g\.loadout\?\.survivorAttackRanks\?\?\{\}\)/);
+});
