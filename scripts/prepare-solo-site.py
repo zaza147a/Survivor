@@ -380,7 +380,9 @@ function survivorRefreshRenewalStats(stats){
         raise ValueError("Expected two kill experience paths")
     source = source.replace('this.charExp.kill(e.def.level,e.def.exp*(e.elite?5:1))', 'this.charExp.kill(e.def.level,e.def.exp*(e.elite?5:1)*survivorCelestialExp(this,e))')
     source = replace_once(source, 'Math.ceil(e.def.exp/12)', 'Math.ceil(e.def.exp*survivorCelestialExp(this,e)/12)')
-    source = replace_once(source, 'M=e.def.exp*e.gemMult*k', 'M=e.def.exp*e.gemMult*k*survivorCelestialExp(this,e)')
+    if source.count('M=e.def.exp*e.gemMult*k') != 2:
+        raise ValueError("Expected live and sample gem experience paths")
+    source = source.replace('M=e.def.exp*e.gemMult*k', 'M=e.def.exp*e.gemMult*k*survivorCelestialExp(this,e)')
     # Only the native ordinary arrow sprite from a ranged monster is classified.
     source = replace_once(source, 'this.hurtPlayer(b,e),!0):p>o',
                           'this.hurtPlayer(b,e,false,undefined,false,u&&!!e.def.ranged?.arrow),!0):p>o')
