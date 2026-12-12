@@ -57,3 +57,21 @@ export function attemptRenewalSteal(victim,monster,items,{rank=0,gankRank=0,weap
  victim.survivorItemStolen=true;
  return reward;
 }
+
+// The native run owns Zeny and gear. Do not claim a material reward until
+// its persistent settlement channel exists. An unsupported reward stays unclaimed.
+export function grantRenewalStealReward(game,reward,{gearExists=()=>false,gearAffixes=()=>[],materialGrant}={}){
+ if(!game||!reward)return false;
+ if(reward.category==="zeny"){
+  if(!Number.isFinite(reward.zeny)||reward.zeny<0||!Number.isFinite(game.zeny))return false;
+  game.zeny+=reward.zeny;return true;
+ }
+ if(reward.category==="equipment"){
+  if(!Number.isInteger(reward.id)||!gearExists(reward.id)||!Array.isArray(game.runLoot)||typeof game.itemLevel!=="function"||typeof game.itemTier!=="function")return false;
+  const tier=game.itemTier(),ilvl=game.itemLevel(),quality=0,affixes=game.serverLoot?[]:gearAffixes(reward.id,tier,quality);
+  if(!Array.isArray(affixes))return false;
+  game.runLoot.push({id:reward.id,quality,affixes,ilvl,tier,...game.serverLoot?{unid:true}:{}});return true;
+ }
+ if(reward.category==="material")return typeof materialGrant==="function"&&materialGrant(reward.id)===true;
+ return false;
+}

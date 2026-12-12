@@ -571,3 +571,5 @@
 - CI48998974356 失敗：偷錢新增測試 mock 缺少 skillMod，原生 weapon.mod 呼叫中斷。補上測試用 weapon.mod stub，保留實際收益、目標與重複判定斷言；新CI待確認。未部署，未更改技能完成數。
 
 - 偷竊/強奪共用收益入口：核對固定 rAthena skill.cpp 強奪非弓普攻觸發率 (15×強奪Lv+55+10×偷竊Lv)/1000。新增 renewalGankChance、attemptRenewalSteal，成功取得道具後共用怪物鎖；主動偷竊每怪一次嘗試，強奪可隨普攻重試直到成功，grant 必須明確回傳 true 才鎖定。尚未接原生背包/戰鬥，兩招仍 review。另核對偷錢原版後延遲500ms，修正原暫定1000ms。前批CI48999222595通過，本批待確認。310招304非review，未部署。
+
+- 偷竊/強奪原生收益轉接：新增 grantRenewalStealReward，Zeny直接加局內餘額，裝備使用原生runLoot的id/quality/affixes/ilvl/tier/unid格式，須驗證原生裝備存在；白品質暫定，詞綴由呼叫端提供。材料須持久化回呼成功才認領，未接時拒絕，卡片拒絕。新增回歸測試；本批尚未掛入遊戲事件，偷竊/強奪維持review。前批CI48999490285成功，本批CI待確認。未部署。

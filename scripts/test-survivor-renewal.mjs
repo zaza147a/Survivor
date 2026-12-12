@@ -419,3 +419,19 @@ test("Gank and direct steal share a successful item lock, with original proc cha
  assert.equal(attemptRenewalSteal(other,mob,catalog,opts).id,985);
  assert.equal(attemptRenewalSteal({def:{boss:true}},mob,catalog,opts),null);
 });
+
+
+test("Steal reward adapter uses native run loot format and rejects unpersisted materials",async()=>{
+ const {grantRenewalStealReward}=await import("./survivor-renewal-drops.mjs");
+ const game={zeny:7,runLoot:[],itemLevel:()=>30,itemTier:()=>2,serverLoot:false};
+ assert.equal(grantRenewalStealReward(game,{category:"zeny",zeny:12}),true);assert.equal(game.zeny,19);
+ assert.equal(grantRenewalStealReward(game,{category:"equipment",id:1101}),false);
+ const opts={gearExists:id=>id===1101,gearAffixes:()=>[{test:1}]};
+ assert.equal(grantRenewalStealReward(game,{category:"equipment",id:1101},opts),true);
+ assert.deepEqual(game.runLoot,[{id:1101,quality:0,affixes:[{test:1}],ilvl:30,tier:2}]);
+ game.serverLoot=true;assert.equal(grantRenewalStealReward(game,{category:"equipment",id:1101},opts),true);
+ assert.deepEqual(game.runLoot[1],{id:1101,quality:0,affixes:[],ilvl:30,tier:2,unid:true});
+ assert.equal(grantRenewalStealReward(game,{category:"material",id:985}),false);
+ assert.equal(grantRenewalStealReward(game,{category:"card",id:4001}),false);
+ assert.equal(grantRenewalStealReward(game,{category:"zeny",zeny:-10}),false);
+});
