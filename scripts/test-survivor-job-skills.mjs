@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorEnvenomPoison, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -1292,4 +1292,25 @@ test("real registered Bash and Double Strafe alternate through shared recovery a
   for(const id of ["bash","double_strafe"]){assert.ok(releases.filter(r=>r.id===id).length>5,id);assert.ok(hits.includes(id));}
   for(let i=1;i<releases.length;i++)assert.ok(releases[i].time-releases[i-1].time>=.14-1e-9);
  }
+});
+
+test("Envenom adds original fixed attack bonus at each rank",()=>{
+ const target={x:40,y:0,def:{}};
+ for(const [rank,damage] of [[1,115],[5,175],[10,250]]){
+  const hits=cast("envenom",rank,{enemies:[target]});
+  assert.equal(hits.length,1);
+  assert.equal(hits[0].damage,damage);
+  assert.equal(hits[0].effect.element,"poison");
+ }
+});
+test("Envenom poison ticks independently and stops below quarter HP",()=>{
+ const queue=[],enemy={hp:1000,maxHp:1000,def:{}};
+ const game={time:0,schedule:(delay,fn)=>queue.push({delay,fn})};
+ assert.equal(abilities.survivorEnvenomPoison(game,enemy,10,()=>.5),false);
+ assert.equal(abilities.survivorEnvenomPoison(game,enemy,10,()=>.49),true);
+ assert.equal(abilities.survivorEnvenomPoison(game,enemy,10,()=>0),false);
+ assert.equal(queue.length,1);
+ game.time=1;queue.shift().fn();assert.equal(enemy.hp,993);
+ enemy.hp=250;game.time=2;queue.shift().fn();assert.equal(enemy.hp,250);
+ assert.equal(abilities.survivorEnvenomPoison(game,{hp:1000,maxHp:1000,def:{boss:true}},10,()=>0),false);
 });
