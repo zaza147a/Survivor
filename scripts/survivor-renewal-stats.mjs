@@ -392,3 +392,22 @@ export function renewalEquipmentAspd(base,flat=0,rate=0){
  if(![base,flat,rate].every(Number.isFinite))return null;
  return Math.min(193,Math.max(0,Math.trunc(base)+Math.trunc(Math.max(195-Math.trunc(base),2)*rate/100)+Math.trunc(flat)));
 }
+
+// Only unconditional top-level numeric ASPD commands are executed. Never
+// interpret arbitrary item scripts or flatten conditional/refine effects.
+export function renewalEquipmentAspdBonuses(items){
+ const result={aspdFlat:0,aspdRate:0};
+ for(const item of items){
+  if(!["Weapon","Armor"].includes(item?.Type)||typeof item.Script!=="string")continue;
+  let depth=0;
+  for(const line of item.Script.split("\n")){
+   const trimmed=line.trim();
+   if(depth===0){
+    const m=/^bonus\s+(bAspd|bAspdRate)\s*,\s*(-?\d+)\s*;$/.exec(trimmed);
+    if(m)result[m[1]==="bAspd"?"aspdFlat":"aspdRate"]+=Number(m[2]);
+   }
+   depth+= (line.match(/\{/g)??[]).length-(line.match(/\}/g)??[]).length;
+  }
+ }
+ return result;
+}
