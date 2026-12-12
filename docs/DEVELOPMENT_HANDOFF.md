@@ -563,3 +563,5 @@
 - 氣泡蟲召喚 AM_SPHEREMINE：固定rAthena skill_db 原1格、可變1.6s固定0.4s、後延遲0.5s、30s存續、最多3隻；NPC_SELFDESTRUCTION火屬11×11格、擊退3格、當前HP傷害。倖存者適配採目標位置3.5秒後自動引爆，最多3個待爆物，不傷玩家，不扣道具。暫以原怪物HP1831+200×技能等級為傷害基準（自訂，未平衡），接武器強化倍率及既有fx_blast爆炸；尚未加入獨立氣泡蟲模型/移動/受擊HP、原版防禦忽略及瀏覽器驗收，不宣稱完整原版召喚。310招、303非review、7 review。前批CI48997466689成功，本批CI待確認，未部署。
 
 - 偷竊第一批：固定 rAthena pc_steal_item Renewal 成功率 (玩家DEX-怪物DEX)/2+6×Lv+4，成功後依原版掉落順序及機率取得至多一件。新增 rollRenewalSteal 純函式，排除卡片、受保護掉落、MVP及StatusImmune，雜物轉Zeny。倖存者方向每隻擊殺一次判定；本批尚未接入擊殺入口、永久收益或強奪/偷錢，未解除review。310招、303非review、7 review。前批CI48997799128成功，本批CI待確認，未部署。
+
+- 偷錢 RG_STEALCOIN：固定rAthena mug.cpp 核對千分率10Lv+DEX/2+LUK/2+2(BaseLv-怪Lv)，金額8~10倍怪Lv+floor(Lv*怪Lv/10)。接入無傷害目標型支援，普通已映射怪物每隻僅一次嘗試（倖存者適配，原版可重試），排除Boss/MVP/StatusImmune，直接增加局內Zeny。暫定後延遲1秒，未加入自動支援清單，需驗證攜帶入口與成功收益整合測試；本批僅基本排除測試，CI/瀏覽器待確認。310招、304非review、6 review。未部署。

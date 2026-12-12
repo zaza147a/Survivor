@@ -144,6 +144,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if (!skill) return "本階段額外技能，暫停使用。";
   if (id === "energy_coat") return "固定詠唱5秒，10秒內減少已分類的武器普攻與單體魔法傷害18％。";
   if (id === "ro_am_spheremine") return "召喚氣泡蟲，3.5秒後自動引爆，對11×11格內敵人造成火屬性傷害並擊退3格；最多同時3隻，不傷害玩家。";
+  if (id === "steal_coin") return "對普通怪物偷錢，成功率受DEX、LUK、等級差及技能等級影響。每隻怪物最多判定一次，不造成傷害。";
   if (id === "cart_revolution") return "固定以滿載手推車計算，造成250％武器傷害並擊退敵人，不需要重量或手推車裝載。";
   if (id === "ro_ht_falcon") return "習得後可使用獵鷹技能。";
   if (skill.kind === "trapRemove") return id === "ro_ht_springtrap" ? "命令獵鷹解除"+survivorRenewalValue(skill.range,rank)+"格內尚未觸發的陷阱。手動操作，不造成傷害。" : "手動解除兩格內自己的陷阱，不造成傷害。";
@@ -590,6 +591,24 @@ function survivorPotionPitcherHeal(game,rank,random=Math.random){
   const spirit=survivorSpiritActive(game,"ro_sl_alchemist")?1+(game.charExp?.level??1)/100:1;
   return Math.floor(base*(100+10*lv+5*research)/100*spirit*(100+2*(game.stats.vit??0))/100*(100+10*(game.skillLevel?.("hp_recovery")??0))/100);
 }
+function survivorMugTarget(game,enemy){
+  if(!enemy||enemy.dead||enemy.removed||enemy.def?.boss||enemy.survivorMugAttempted||enemy.hiddenUntil>game.time)return false;
+  const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
+  return !!monster&&monster.Level>0&&!monster.Modes?.Mvp&&!monster.Modes?.StatusImmune;
+}
+function survivorMug(game,enemy,rank,rng=Math.random){
+  if(!survivorMugTarget(game,enemy))return false;
+  const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
+  const level=monster.Level,lv=Math.max(1,Math.min(10,Math.trunc(rank)||1));
+  const base=game.charExp?.level??game.stats.ext?.renewalLoadout?.level??1;
+  const rate=10*lv+Math.trunc((game.stats.dex??0)/2)+Math.trunc((game.stats.luk??0)/2)+2*(base-level);
+  enemy.survivorMugAttempted=true;
+  if(rng()*1000<rate){
+    game.zeny=(game.zeny??0)+8*level+Math.floor(rng()*(2*level+1))+Math.floor(lv*level/10);
+    coffeePlayImpact(game,enemy,"str_dkhit");
+  }
+  return true;
+}
 function survivorRenewalSupport(game, weapon, skill, aim) {
   const rank = survivorBaseSkillRank(game, weapon);
   const mode = skill.kind;
@@ -597,6 +616,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
   const target = aim?.e;
   const buff = apply => survivorSetRenewalBuff(game, weapon.id, seconds, apply);
   switch (mode) {
+    case "mug": return survivorMug(game,target,rank);
     case "hunterTrap": return survivorPlaceHunterTrap(game, weapon, skill, target, rank);
     case "falconDetect": return survivorFalconDetect(game, weapon, skill, target);
     case "trapRemove": return survivorRemoveHunterTrap(game, weapon, skill, target);
@@ -893,6 +913,7 @@ function survivorRenewalTargets(game, weapon, skill) {
   if (mode === "falconDetect") return survivorFalconDetectTarget(game, weapon, skill);
   if (skill.trap) return survivorHunterTrapAim(game, weapon, skill);
   if (weapon.id==="ro_am_spheremine"&&game.survivorSphereMines?.size>=3)return null;
+  if (mode === "mug") return game.priorityEnemies(10,reach).find(e=>survivorMugTarget(game,e));
   if (mode === "cracker") {
     return game.priorityEnemies(10, reach).find(enemy => !enemy.def?.boss && !enemy.dead && !enemy.removed &&
       !(enemy.stunUntil > game.time) && !(enemy.hiddenUntil > game.time) && survivorGunTargetDistance(game, enemy) <= skill.range);
@@ -3465,6 +3486,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_wz_sightblaster" && game.survivorSightBlasterUntil > game.time) return null;
     if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
     const target = survivorRenewalTargets(game, weapon, skill);
+    if(skill.kind==="mug"&&!target)return null;
     if (target) return {kind: "enemy", e: target, all: [target]};
     if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton", "shadowLeap", "cracker", "hunterTrap", "lexAeterna", "enemyElement", "dispell", "spellbreaker", "stoneCurse", "esSupport", "lexDivina"].includes(skill.kind)) return null;
     if (["heal","potionPitcher"].includes(skill.kind) && game.hp >= game.stats.maxHp) return null;

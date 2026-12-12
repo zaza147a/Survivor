@@ -4358,8 +4358,10 @@
       "key": "RG_STEALCOIN",
       "name": "偷錢",
       "rank": 10,
-      "kind": "review",
-      "target": "Attack"
+      "kind": "mug",
+      "target": "Attack",
+      "range": 1,
+      "delay": 1000
     },
     "ro_rg_tunneldrive": {
       "key": "RG_TUNNELDRIVE",
