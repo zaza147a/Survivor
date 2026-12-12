@@ -337,3 +337,16 @@ test("original equipment skill grants and autocast rate units remain separate",(
  assert.deepEqual(renewalRollEquipmentAutocasts(parsed.autocasts,supported,()=>.1),[]);
  assert.equal(renewalCollectEquipmentSkills([item(1135),item(1135)]).granted.SM_BASH,5);
 });
+
+test("autocast execution preserves equipment rank and does not enter ordinary attack release",()=>{
+ const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
+ const skills=readFileSync(new URL("./survivor-renewal-skills.js",import.meta.url),"utf8");
+ const helper=generator.slice(generator.indexOf("function survivorEquipmentAutocast("),generator.indexOf("function survivorOriginalHitElement("));
+ assert.match(helper,/hit\.survivorEquipmentProc/);
+ assert.match(helper,/hit\.survivorCritical===undefined/);
+ assert.match(helper,/survivorEquipmentProcRank:row\.level/);
+ assert.match(helper,/survivorRenewalAttack\(game,weapon,skill,\{e:enemy\}\)/);
+ assert.doesNotMatch(helper,/\.release\(|survivorCommitAttack\(/);
+ assert.match(skills,/weapon\.survivorEquipmentProcRank \?\? survivorBaseSkillRank/);
+ assert.match(skills,/survivorEquipmentProc:true/);
+});
