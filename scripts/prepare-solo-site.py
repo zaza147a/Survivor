@@ -91,7 +91,7 @@ function survivorApplyOriginalCard(stats,id){
     source = replace_once(source, 'for(const k of v.cards){const M=k?Zt[k]:void 0;if(M)for(const E of M.bonuses)o.push($=>E.apply($,1))}',
                           'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
@@ -110,7 +110,9 @@ function survivorRenewalLoadout(character){
   const weapon=equipped.find(entry=>entry.slot==="weapon");
   const type=weapon?survivorWeaponRecords.get(Number(weapon.inst.itemId))?.SubType:"Fist";
   if(!type)complete=false;
-  return {level:character.level,weaponType:type??"",bonuses,complete};
+  const mainWeapon=weapon?{itemId:Number(weapon.inst.itemId),quality:weapon.inst.quality??0,refine:weapon.inst.refine??0}:null;
+  const dualWield=equipped.some(entry=>entry.slot==="shield"&&survivorWeaponRecords.has(Number(entry.inst.itemId)));
+  return {level:character.level,weaponType:type??"",bonuses,complete,mainWeapon,dualWield};
 }
 function survivorBasicAccuracy(game,enemy,damage,hit){
   if(damage<=0||!hit.src||hit.src!==game.basicAttack||hit.src!==game.weaponBasic||hit.final||hit.part||hit.survivorFireExtra)return null;
@@ -121,7 +123,18 @@ function survivorBasicAccuracy(game,enemy,damage,hit){
   if(!monster)return null;
   const defender=renewalEffectiveMonsterStats(monster,game.time,enemy.survivorQuagmire);
   const critical=ge()<game.stats.critChance+game.buffValue("crit")+(hit.critBonus??0)+(game.stats.ext.blessCrit&&game.buffValue("blessing")>0?game.stats.ext.blessCrit:0);
-  return {critical,landed:renewalWeaponHitResult(derived,defender,{critical,roll:ge()})};
+  const landed=renewalWeaponHitResult(derived,defender,{critical,roll:ge()});
+  return {critical,landed};
+}
+// Record the original weapon component separately; do not multiply native
+// damage as a whole by size, or silently discard the existing run upgrades.
+function survivorWeaponComponent(game,enemy,critical){
+  const context=game.stats.ext?.renewalLoadout;
+  if(!context?.complete||!context.mainWeapon||context.dualWield)return null;
+  const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
+  const weapon=survivorWeaponRecords.get(context.mainWeapon.itemId);
+  if(!monster||!weapon)return null;
+  return renewalEquippedWeaponRoll(weapon,context.mainWeapon,game.stats,monster.Size,{critical},ge);
 }
 function survivorDamageAfterDefense(game,enemy,damage,hit){
   if(damage<=0||hit.final||hit.survivorFireExtra)return damage;
