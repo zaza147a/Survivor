@@ -1653,17 +1653,14 @@
           "key": "BA_DISSONANCE",
           "max": 5,
           "requires": {
-            "BA_MUSICALLESSON": 1,
-            "BD_ADAPTATION": 1
+            "BA_MUSICALLESSON": 1
           },
           "id": "dissonance"
         },
         {
           "key": "BA_FROSTJOKER",
           "max": 5,
-          "requires": {
-            "BD_ENCORE": 1
-          },
+          "requires": {},
           "id": "ro_ba_frostjoker"
         },
         {
@@ -1697,20 +1694,6 @@
             "BA_DISSONANCE": 3
           },
           "id": "ro_ba_appleidun"
-        },
-        {
-          "key": "BD_ADAPTATION",
-          "max": 1,
-          "requires": {},
-          "id": "ro_bd_adaptation"
-        },
-        {
-          "key": "BD_ENCORE",
-          "max": 1,
-          "requires": {
-            "BD_ADAPTATION": 1
-          },
-          "id": "ro_bd_encore"
         },
         {
           "key": "BD_LULLABY",
@@ -1761,14 +1744,6 @@
           "id": "lokis_veil"
         },
         {
-          "key": "BD_INTOABYSS",
-          "max": 1,
-          "requires": {
-            "BD_LULLABY": 1
-          },
-          "id": "ro_bd_intoabyss"
-        },
-        {
           "key": "BD_SIEGFRIED",
           "max": 5,
           "requires": {
@@ -1810,27 +1785,16 @@
           "id": "ro_dc_throwarrow"
         },
         {
-          "key": "DC_UGLYDANCE",
-          "max": 5,
-          "requires": {
-            "DC_DANCINGLESSON": 1,
-            "BD_ADAPTATION": 1
-          },
-          "id": "ro_dc_uglydance"
-        },
-        {
           "key": "DC_SCREAM",
           "max": 5,
-          "requires": {
-            "BD_ENCORE": 1
-          },
+          "requires": {},
           "id": "ro_dc_scream"
         },
         {
           "key": "DC_HUMMING",
           "max": 10,
           "requires": {
-            "DC_UGLYDANCE": 3
+            "DC_DANCINGLESSON": 3
           },
           "id": "ro_dc_humming"
         },
@@ -1838,7 +1802,7 @@
           "key": "DC_DONTFORGETME",
           "max": 10,
           "requires": {
-            "DC_UGLYDANCE": 3
+            "DC_DANCINGLESSON": 3
           },
           "id": "ro_dc_dontforgetme"
         },
@@ -1846,31 +1810,9 @@
           "key": "DC_FORTUNEKISS",
           "max": 10,
           "requires": {
-            "DC_UGLYDANCE": 3
+            "DC_DANCINGLESSON": 3
           },
           "id": "ro_dc_fortunekiss"
-        },
-        {
-          "key": "DC_SERVICEFORYOU",
-          "max": 10,
-          "requires": {
-            "DC_UGLYDANCE": 3
-          },
-          "id": "ro_dc_serviceforyou"
-        },
-        {
-          "key": "BD_ADAPTATION",
-          "max": 1,
-          "requires": {},
-          "id": "ro_bd_adaptation"
-        },
-        {
-          "key": "BD_ENCORE",
-          "max": 1,
-          "requires": {
-            "BD_ADAPTATION": 1
-          },
-          "id": "ro_bd_encore"
         },
         {
           "key": "BD_LULLABY",
@@ -1900,7 +1842,7 @@
           "key": "BD_DRUMBATTLEFIELD",
           "max": 5,
           "requires": {
-            "DC_SERVICEFORYOU": 10
+            "DC_DANCINGLESSON": 10
           },
           "id": "drum_battlefield"
         },
@@ -1919,14 +1861,6 @@
             "DC_DONTFORGETME": 10
           },
           "id": "lokis_veil"
-        },
-        {
-          "key": "BD_INTOABYSS",
-          "max": 1,
-          "requires": {
-            "BD_LULLABY": 1
-          },
-          "id": "ro_bd_intoabyss"
         },
         {
           "key": "BD_SIEGFRIED",
