@@ -196,6 +196,7 @@ function survivorRenewalDescription(id, rank = 1) {
     const text=id==="volcano"?"火屬性傷害增加"+bonus+"％、ATK/MATK增加"+(5+5*r)+"點":id==="deluge"?"水屬性傷害增加"+bonus+"％、最大HP增加"+[5,9,12,14,15][r-1]+"％":id==="ro_sa_violentgale"?"風屬性傷害增加"+bonus+"％、迴避增加"+3*r+"點":"範圍技能承傷降低"+5*r+"％";
     return text+"。自身切換增益，整場有效，四領域互斥。";
   }
+  if (id === "hindsight") return "10秒內已分類普攻命中時，有"+(rank*2)+"％機率自動施放選定且已學習的魔法，最高施放等級為自身技能等級與自動念咒等級一半（向下取整）的較小值，再依原版隨機降級。不會連鎖觸發。";
   if (id === "benedictio") return "自身防禦屬性轉為聖屬性Lv1，整場有效，不影響武器附魔。";
   if (skill.kind === "elementalEndow") return "已裝備的武器變為" + survivorRenewalElements[skill.element] + "屬性，整場有效。不改固定屬性的技能。";
   if (id === "ro_pr_aspersio") return "已裝備的武器變為聖屬性，整場有效。不改固定屬性的技能。";
@@ -475,6 +476,10 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       game.addBuff("ro_poisonreact",1,duration,weapon.id);
       return true;
     }
+    case "hindsight":
+      if(!survivorHindsightOptions(game,rank).length)return false;
+      buff(stats=>{stats.ext.renewalHindsight=rank;});
+      return true;
     case "elementField": return survivorApplyField(game, weapon, rank);
     case "armorEndow": return survivorApplyArmorEndow(game);
     case "elementalEndow":
@@ -1104,6 +1109,30 @@ function survivorSelectField(game,id){
 }
 function survivorRestoreField(game,id){survivorSelectField(game,id);}
 
+const survivorHindsightRequirements=Object.freeze({firebolt:0,coldbolt:0,lightning:0,soul_strike:3,ro_mg_fireball:3,earth_spike:6,frost_diver:6,thunderstorm:9,heavens_drive:9});
+function survivorHindsightOptions(game,rank){
+  const learned=game.loadout?.survivorAttackRanks??{};
+  return Object.keys(survivorHindsightRequirements).filter(id=>rank>survivorHindsightRequirements[id]&&Number(learned[id])>0&&survivorAttackCard(id));
+}
+function survivorHindsightRoll(rank,learned,random=Math.random){
+  rank=Math.min(10,Math.max(0,Math.floor(rank)||0));
+  const max=Math.min(Math.floor(rank/2),Math.floor(learned)||0);
+  if(max<1||random()>=rank*.02)return 0;
+  const roll=random();
+  return max===1?1:Math.max(1,roll>=.5?Math.floor(max/2):roll>=.15?max-1:max);
+}
+function survivorHindsightProc(game,enemy,hit,damage,random=Math.random){
+  const rank=game.stats.ext?.renewalHindsight??0;
+  if(!rank||damage<=0||enemy.dead||enemy.removed||enemy.hp<=0||game.player.dead||hit.src!==game.basicAttack||hit.survivorEquipmentProc||hit.final||hit.part||hit.survivorFireExtra||hit.survivorCritical===undefined)return false;
+  const options=survivorHindsightOptions(game,rank);
+  const id=options.includes(game.survivorHindsightChoice)?game.survivorHindsightChoice:options[0];
+  if(!id)return false;
+  const level=survivorHindsightRoll(rank,game.loadout.survivorAttackRanks[id],random);
+  if(!level)return false;
+  const weapon={id,survivorEquipmentProcRank:level,survivorHindsightProc:true,element:"neutral",mod:()=>({dmg:0,hit:{}})};
+  game.schedule(.01,()=>{if(!game.player.dead&&!enemy.dead&&!enemy.removed&&enemy.hp>0&&game.state!=="over")survivorRenewalAttack(game,weapon,survivorRenewal[id],{e:enemy});});
+  return true;
+}
 function survivorApplyArmorEndow(game) {
   if (survivorEndowActive(game, "benedictio")) return false;
   survivorSetRenewalBuff(game, "benedictio", Infinity, stats => {
@@ -2198,7 +2227,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     for (const enemy of enemies) {
       const distance = Math.hypot(enemy.x - x, enemy.y - y);
       let multiplier = ratio / (signedHits < 0 ? hits : 1);
-      const hit = {src: weapon.id, element: attackElement, part: weapon.survivorEquipmentProcRank ? "裝備自動詠唱" : "技能", fromX: x, fromY: y, ...(weapon.survivorEquipmentProcRank?{survivorEquipmentProc:true,survivorAttackKind:skill.magic?"magic":"weapon"}:{}), ...(skill.magic===true?{survivorAttackKind:"magic"}:{})};
+      const hit = {src: weapon.id, element: attackElement, part: weapon.survivorHindsightProc ? "自動念咒" : weapon.survivorEquipmentProcRank ? "裝備自動詠唱" : "技能", fromX: x, fromY: y, ...(weapon.survivorEquipmentProcRank?{survivorEquipmentProc:true,survivorAttackKind:skill.magic?"magic":"weapon"}:{}), ...(skill.magic===true?{survivorAttackKind:"magic"}:{})};
       if (piercingShot) {
         const rifle = game.stats.ext?.renewalLoadout?.weaponType === "Rifle" || game.loadout?.weapon?.wtype === "라이플";
         if (rifle) multiplier = (250 + 30 * rank) / 100;
@@ -2360,6 +2389,7 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if (skill.kind==="hindsight"&&!survivorHindsightOptions(game,survivorBaseSkillRank(game,weapon)).length)return null;
     if (skill.kind==="elementField") return game.survivorActiveField ? null : {kind:"self",e:game.player};
     if (Object.hasOwn(survivorWeaponEndowElements, id)) {
       if (!game.loadout?.weapon || Object.keys(survivorWeaponEndowElements).some(key => survivorEndowActive(game, key))) return null;
@@ -2536,7 +2566,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","hindsight","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

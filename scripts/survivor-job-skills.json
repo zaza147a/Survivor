@@ -4877,7 +4877,9 @@
       "key": "SA_AUTOSPELL",
       "name": "自動念咒",
       "rank": 10,
-      "kind": "review",
+      "kind": "hindsight",
+      "fixed": 3000,
+      "duration": 10000,
       "magic": true,
       "target": "Self"
     },

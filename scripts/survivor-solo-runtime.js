@@ -43,6 +43,7 @@ function survivorApplyBattleOptions(game) {
   const estimation=document.getElementById('solo-estimation');
   if(estimation){estimation.hidden=!game.loadout?.survivorEstimation;estimation.onclick=()=>{if(W===game&&!survivorManualEstimation(game))estimation.title='附近沒有可查詢的怪物';};}
   survivorBindFieldSelector(game);
+  survivorBindHindsightSelector(game);
   const normal = survivorNormalRun(game);
   document.getElementById("solo-battle-options").hidden = !normal;
   if (!normal) return;
@@ -51,6 +52,21 @@ function survivorApplyBattleOptions(game) {
   game.autoPick = autoCards;
 }
 
+function survivorBindHindsightSelector(game){
+  const selector=document.getElementById("solo-hindsight");
+  if(!selector)return;
+  const weapon=game.weapons.find(w=>w.id==="hindsight");
+  const ids=weapon?survivorHindsightOptions(game,survivorBaseSkillRank(game,weapon)):[];
+  selector.hidden=!ids.length;
+  selector.replaceChildren();
+  for(const id of ids){
+    const option=document.createElement("option");
+    option.value=id;option.textContent="自動念咒："+survivorRenewal[id].name;selector.append(option);
+  }
+  if(!ids.includes(game.survivorHindsightChoice))game.survivorHindsightChoice=ids[0];
+  selector.value=game.survivorHindsightChoice??"";
+  selector.onchange=()=>{if(W===game&&ids.includes(selector.value))game.survivorHindsightChoice=selector.value;};
+}
 function survivorBindFieldSelector(game){
   const selector=document.getElementById("solo-element-field");
   if(!selector)return;
