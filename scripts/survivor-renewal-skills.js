@@ -143,6 +143,7 @@ function survivorRenewalDescription(id, rank = 1) {
     return "至少需 " + min + " Zeny；造成 " + min + "～" + 2 * min + " 點基礎傷害，對 Boss 為三分之一，實際扣款不超過持有金額。攻擊後延遲5秒。";
   }
   if (id === "ro_nj_kasumikiri") return "造成 " + (100 + 20 * rank) + "％武器傷害，顯示2段，並進入短暫隱匿（倖存者適配）。";
+  if (id === "ro_nj_suiton") return "在指定地面形成水鈍，降低範圍內敵人的移速與AGI。站在水鈍內時，冰閃槍每段倍率增加每級2個百分點。水鈍與火炎陣共用一個場域。";
   if (id === "ro_nj_kaensin") return "在周圍24格架設火炎陣，持續20秒。每格最多命中 " + (4 + Math.ceil(rank / 2)) + " 次，每次造成50％火屬性魔法傷害。";
   if (id === "ro_sm_fatalblow") return "狂擊達6級後，命中可造成暈眩，基礎機率隨狂擊等級與 Base 等級提高。";
   if (id === "crazy_uproar") return "STR +4、ATK +30，持續10秒，冷卻30秒。";
@@ -282,6 +283,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     }
     case "sight": return survivorSightCast(game,skill);
     case "sightBlaster": return survivorSightBlasterCast(game,weapon,skill,rank);
+    case "suiton": return survivorSuitonCast(game, weapon, skill, target, rank);
     case "quagmire": return survivorQuagmireCast(game,weapon,skill,target,rank);
     case "hammerFall": return survivorHammerFallCast(game,weapon,skill,target,rank);
     case "iceWall": return survivorIceWallCast(game,weapon,skill,target,rank);
@@ -372,6 +374,11 @@ function survivorRenewalTargets(game, weapon, skill) {
     }
     return null;
   }
+  if (mode === "suiton") {
+    if (game.survivorNinjaField?.kind === "suiton" && game.survivorNinjaField.end > game.time) return null;
+    return game.priorityEnemies(10, reach).find(enemy =>
+      !enemy.dead && !enemy.removed && !(enemy.hiddenUntil > game.time) && survivorSuitonCanPlace(game, enemy, reach));
+  }
   if(mode==="quagmire"){
     const fields=(game.survivorQuagmires??[]).filter(f=>f.end>game.time);
     if(fields.length>=skill.activeInstance)return null;
@@ -399,6 +406,37 @@ function survivorFireCellEffects(game, cells, end, active) {
   }
 }
 
+function survivorSuitonCanPlace(game, point, reach) {
+  const {player, walk, bounds} = game;
+  if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
+      Math.hypot(point.x - player.x, point.y - player.y) > reach) return false;
+  if (bounds && (point.x < bounds.x0 || point.x > bounds.x1 || point.y < bounds.y0 || point.y > bounds.y1)) return false;
+  return !walk || (walk.walkable(point.x, point.y) && walk.lineClear(player.x, player.y, point.x, point.y));
+}
+
+function survivorSuitonCast(game, weapon, skill, point, rank) {
+  if (!survivorSuitonCanPlace(game, point, weapon.reach(game))) return false;
+  game.survivorNinjaField = {
+    kind: "suiton", x: point.x, y: point.y, half: (survivorRenewalValue(skill.area, rank) + .5) * 32,
+    agiPenalty: Math.max(0, 3 * Math.floor((rank + 1) / 3) - (rank > 4 ? 1 : 0)),
+    end: game.time + survivorRenewalValue(skill.duration, rank) / 1000,
+  };
+  return true;
+}
+
+function survivorSuitonAt(game, point) {
+  const field = game.survivorNinjaField;
+  if (field?.kind !== "suiton" || field.end <= game.time || game.player.dead ||
+      Math.abs(point.x - field.x) > field.half || Math.abs(point.y - field.y) > field.half) return null;
+  if (game.walk?.lineClear && !game.walk.lineClear(field.x, field.y, point.x, point.y)) return null;
+  return field;
+}
+
+function survivorSuitonMonsterStats(game, enemy, original) {
+  const agiPenalty = survivorSuitonAt(game, enemy)?.agiPenalty ?? 0;
+  return renewalEffectiveMonsterStats(original, game.time, enemy.survivorQuagmire, agiPenalty);
+}
+
 function survivorCrimsonFireFormation(game, weapon, skill, rank) {
   const {x, y} = game.player, bounds = game.bounds, walk = game.walk;
   const cells = [];
@@ -413,7 +451,7 @@ function survivorCrimsonFireFormation(game, weapon, skill, rank) {
     }
   }
   if (!cells.length) return false;
-  const field = {end: game.time + skill.duration / 1000, cells};
+  const field = {kind: "fire", end: game.time + skill.duration / 1000, cells};
   game.survivorNinjaField = field;
   const active = () => game.survivorNinjaField === field && game.time < field.end && !game.player.dead;
   survivorFireCellEffects(game, cells, field.end, active);
@@ -823,7 +861,7 @@ function survivorOriginalMonster(enemy){
 }
 function survivorEffectiveMonster(game,enemy){
   const original=survivorOriginalMonster(enemy);
-  return original?renewalEffectiveMonsterStats(original,game.time,enemy.survivorQuagmire):null;
+  return original ? survivorSuitonMonsterStats(game, enemy, original) : null;
 }
 function survivorQuagmireCast(game, weapon, skill, target, rank) {
   if (!target) return false;
@@ -1300,7 +1338,8 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const field = skill.field || skill.target === "Ground";
   const radius = area ? (area + .5) * 32 : field ? 48 : 0;
   const mod = weapon.mod(game);
-  const ratio = survivorRenewalValue(skill.ratio, rank, 100) / 100;
+  const suitonBonus = skill.behavior === "ninjaIce" && survivorSuitonAt(game, game.player) ? .02 * rank : 0;
+  const ratio = survivorRenewalValue(skill.ratio, rank, 100) / 100 + suitonBonus;
   const element = survivorRenewalValue(skill.element, rank, "Weapon");
   const attackElement = element === "Weapon" ? (game.stats.ext?.renewalEnchantPoison?"poison":weapon.element) : String(element).toLowerCase();
   const signedHits = survivorRenewalValue(skill.hits, rank, 1);
@@ -1498,7 +1537,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_nj_zenynage" && !(game.zeny >= survivorRenewalValue(skill.zeny, survivorBaseSkillRank(game, weapon)))) return null;
     if (id === "ro_nj_kaensin") {
       const field = game.survivorNinjaField;
-      if (field?.end > game.time && field.cells.some(cell => cell.charges)) return null;
+      if (field?.end > game.time && (field.kind === "suiton" || field.cells.some(cell => cell.charges))) return null;
       return game.enemiesInRadius(game.player.x, game.player.y, Math.SQRT2 * 80)
         .some(enemy => !enemy.dead && !enemy.removed && !(enemy.hiddenUntil > game.time))
         ? {kind: "self", r: 0} : null;
@@ -1516,7 +1555,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
     const target = survivorRenewalTargets(game, weapon, skill);
     if (target) return {kind: "enemy", e: target, all: [target]};
-    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall"].includes(skill.kind)) return null;
+    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton"].includes(skill.kind)) return null;
     if (skill.kind === "heal" && game.hp >= game.stats.maxHp) return null;
     if (game.survivorRenewalBuffs?.get(id)?.until > game.time) return null;
     if (skill.kind === "hide" && game.hiddenUntil > game.time) return null;
@@ -1626,7 +1665,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","suiton","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

@@ -52,10 +52,10 @@ export function renewalMonsterStats(m){
 
 // Calculate from immutable original monster data on demand. Expired effects
 // cannot leak into a later battle or change the shared catalog.
-export function renewalEffectiveMonsterStats(monster, time, quagmire=null){
+export function renewalEffectiveMonsterStats(monster, time, quagmire=null, agiPenalty=0){
   const active=quagmire&&Number.isFinite(time)&&quagmire.until>time;
   const rank=active?Math.max(0,Math.min(5,Math.trunc(quagmire.rank)||0)):0;
-  const agi=Math.max(0,monster.Agi-10*rank);
+  const agi=Math.max(0,monster.Agi-10*rank-agiPenalty);
   const dex=Math.max(0,monster.Dex-10*rank);
   const effective={...monster,Agi:agi,Dex:dex};
   return {...renewalMonsterStats(effective),agi,dex,quagmireRank:rank};

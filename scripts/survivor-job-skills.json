@@ -4292,9 +4292,15 @@
       "key": "NJ_SUITON",
       "name": "水鈍",
       "rank": 10,
-      "kind": "review",
+      "kind": "suiton",
       "magic": true,
-      "target": "Ground"
+      "target": "Ground",
+      "range": 9,
+      "cast": 2400,
+      "fixed": 600,
+      "delay": 2000,
+      "area": [1, 1, 1, 2, 2, 2, 3, 3, 3, 4],
+      "duration": [15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000, 55000, 60000]
     },
     "shuriken": {
       "key": "NJ_SYURIKEN",

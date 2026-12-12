@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -1726,4 +1726,42 @@ test('Cure is optional automatic support and preserves poison and HP', () => {
   assert.deepEqual(game.survivorPlayerStatuses, {poison: 40, silence: 5});
   assert.equal(game.hp, 12);
   assert.equal(weapon.fire(game), false);
+});
+
+test("Hidden Water checks placement, expires, and shares the ninja's field slot with Fire Formation", () => {
+  const id = "ro_nj_suiton", point = {x: 64, y: 0};
+  const game = {
+    time: 5, player: {x: 0, y: 0}, stats: {matk: 100}, schedule() {},
+    walk: {walkable: () => true, lineClear: () => true}, enemiesInRadius: () => [],
+  };
+  const weapon = {id, rank: 10, reach: () => 288};
+  const fire = {id: "ro_nj_kaensin", rank: 10, mod: () => ({dmg: 0})};
+  assert.equal(abilities.survivorAutomaticSupport(id), true);
+  assert.equal(abilities.survivorAttackCard(id), false);
+  assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id], {e: {x: 289, y: 0}}), false);
+  assert.equal(abilities.survivorRenewalAttack(game, fire, renewal[fire.id], {}), true);
+  assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id], {e: point}), true);
+  assert.equal(game.survivorNinjaField.kind, "suiton");
+  assert.equal(abilities.survivorSuitonAt(game, {x: 208, y: 144}).agiPenalty, 8);
+  assert.equal(abilities.survivorSuitonAt(game, {x: 209, y: 0}), null);
+  assert.equal(abilities.survivorRenewalAttack(game, fire, renewal[fire.id], {}), true);
+  assert.equal(abilities.survivorSuitonAt(game, point), null);
+  assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id], {e: point}), true);
+  game.time = 65;
+  assert.equal(abilities.survivorSuitonAt(game, point), null);
+});
+
+test("Spear of Ice snapshots the Hidden Water bonus at release", () => {
+  const id = "ro_nj_hyousensou", hits = [], pending = [];
+  const target = {x: 40, y: 0, def: {}};
+  const game = {
+    time: 0, player: {x: 0, y: 0}, stats: {matk: 100}, damageEnemy: (_target, amount) => hits.push(amount),
+    survivorNinjaField: {kind: "suiton", x: 0, y: 0, half: 48, end: 1},
+    schedule: (_delay, action) => pending.push(action),
+  };
+  const weapon = {id, rank: 10, mod: () => ({dmg: 0})};
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: target}), true);
+  game.time = 2;
+  pending.forEach(action => action());
+  assert.deepEqual(hits, Array(12).fill(90));
 });

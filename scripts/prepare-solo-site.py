@@ -141,7 +141,7 @@ function survivorBasicAccuracy(game,enemy,damage,hit){
   if(!derived?.complete)return null;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   if(!monster)return null;
-  const defender=renewalEffectiveMonsterStats(monster,game.time,enemy.survivorQuagmire);
+  const defender=survivorSuitonMonsterStats(game,enemy,monster);
   const critical=ge()<game.stats.critChance+game.buffValue("crit")+(hit.critBonus??0)+(game.stats.ext.blessCrit&&game.buffValue("blessing")>0?game.stats.ext.blessCrit:0);
   const research=game.stats.ext.renewalWeaponResearch??0;
   const profile=survivorDoubleAttackProfile(game.stats.ext.renewalDoubleAttack,game.loadout?.weapon?.wtype,ge());
@@ -196,7 +196,7 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   if(!monster)return damage;
   const kind=hit.survivorAttackKind??(hit.survivorCritical!==undefined?"weapon":null);
   if(!kind)return damage;
-  const defender=renewalEffectiveMonsterStats(monster,game.time,enemy.survivorQuagmire);
+  const defender=survivorSuitonMonsterStats(game,enemy,monster);
   const adjusted=kind==="weapon"&&hit.survivorCritical!==undefined?damage*renewalAffinityMultiplier(game.stats.ext?.renewalLoadout?.affinityRates,monster):damage;
   return renewalDefenseDamage(adjusted,defender,kind,{ignoreDefense:hit.ignoreDefense===true})??adjusted;
 }
@@ -240,7 +240,7 @@ function survivorIncomingBaseDamage(game,enemy,nativeDamage){
   if(!game.stats.ext?.renewalDerived?.complete||!enemy||game.endless||enemy.trap)return nativeDamage;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   if(!monster)return nativeDamage;
-  const original=renewalEffectiveMonsterStats(monster,game.time,enemy.survivorQuagmire);
+  const original=survivorSuitonMonsterStats(game,enemy,monster);
   return renewalScaledMonsterNormalAttack(original,enemy.def.damage,nativeDamage,ge())??nativeDamage;
 }
 function survivorEquipmentAutocast(game,enemy,hit,damage){
@@ -281,7 +281,7 @@ function survivorIncomingNormal(game,enemy){
   if(!derived?.complete||!enemy)return null;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   if(!monster)return null;
-  const attacker=renewalEffectiveMonsterStats(monster,game.time,enemy.survivorQuagmire);
+  const attacker=survivorSuitonMonsterStats(game,enemy,monster);
   return renewalNormalAttackAvoidance(attacker,derived,{luckyRoll:ge(),hitRoll:ge()});
 }
 function survivorRefreshRenewalStats(stats){
@@ -318,6 +318,12 @@ function survivorRefreshRenewalStats(stats){
                           'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0)+(s.survivorCritical===true?(n.ext?.renewalLoadout?.damageRates?.criticalDamage??0)/100:0))')
     source = replace_once(source, 'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i,s)));',
                           'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i*(s.survivorCritical!==undefined&&we[s.src]?.tags?.includes("ranged")?Math.max(0,1+(n.ext?.renewalLoadout?.damageRates?.rangedDamage??0)/100):1),s)));')
+    source = replace_once(source,
+                          'p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1',
+                          'Math.min(p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1,survivorSuitonAt(this,p)?2/3:1)')
+    source = replace_once(source,
+                          'e.slowUntil>this.time?.5:1',
+                          'Math.min(e.slowUntil>this.time?.5:1,survivorSuitonAt(this,e)?2/3:1)')
     source = replace_once(source, 'const g=this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))',
                           'const g=(renewalPlayerStatusBlocks(this,"move")?0:1)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))')
     # Separate equipment status rolls from the native skill status rolls.
