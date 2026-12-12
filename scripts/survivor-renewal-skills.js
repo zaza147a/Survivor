@@ -2482,6 +2482,38 @@ function survivorBlitzBeat(game, weapon, skill, target, rank, automatic = false)
   return true;
 }
 
+// Explicit externally granted spirit state; learning a skill never grants a link.
+function survivorSpiritActive(game, id) {
+  return game.survivorSpirit?.id === id && game.survivorSpirit.until > game.time;
+}
+function survivorGrantSpirit(game, id, duration) {
+  if (survivorRenewal[id]?.key?.startsWith("SL_") !== true ||
+      !id.startsWith("ro_sl_") || !Number.isFinite(duration) || duration <= 0) return false;
+  game.survivorSpirit = {id, until:game.time+duration};
+  return true;
+}
+function survivorBeastStrafingReady(game) {
+  return survivorSpiritActive(game,"ro_sl_hunter") && game.survivorBeastComboUntil > game.time &&
+    (game.stats.ext?.renewalLoadout?.weaponType === "Bow" || game.loadout?.weapon?.wtype === "활");
+}
+function survivorBeastStrafingTarget(game, weapon, target) {
+  return survivorBeastStrafingReady(game) && !!target && !target.dead && !target.removed &&
+    !(target.hiddenUntil > game.time) &&
+    ["Brute","Insect","Player_Doram"].includes(survivorOriginalMonster(target)?.Race) &&
+    survivorSuitonCanPlace(game,target,weapon.reach(game));
+}
+function survivorBeastStrafing(game, weapon, target) {
+  if (!survivorBeastStrafingTarget(game,weapon,target)) return false;
+  game.survivorBeastComboUntil=0;
+  const mod=weapon.mod(game);
+  const ratio=(50+8*Math.max(0,game.stats.str??0))/100;
+  const damage=Math.round(Math.max(1,game.stats.atk)*ratio*(1+mod.dmg));
+  survivorDisplaySplitHit(game,2,()=>game.damageEnemy(target,damage,{...mod.hit,src:"beast_strafing",
+    part:"技能",element:survivorEndowedWeaponElement(game,weapon.element),survivorAttackKind:"weapon",
+    fromX:game.player.x,fromY:game.player.y}));
+  coffeePlayImpact(game,target,"str_dkhit");
+  return true;
+}
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -2492,6 +2524,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     return spell.fire(game, spellAim);
   }
   if (weapon.id === "blitz_beat") return survivorBlitzBeat(game, weapon, skill, target, rank);
+  if (weapon.id === "beast_strafing") return survivorBeastStrafing(game,weapon,target);
   const centered = skill.target === "Self";
   if (!target && !centered) return false;
   if (["ninjaIceMeteor", "ninjaLightning", "ninjaWindLine"].includes(skill.behavior)) {
@@ -2708,6 +2741,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     if (at <= 0) strike(i);
     else game.schedule(at, () => strike(i));
   }
+  if (weapon.id === "double_strafe" && !weapon.survivorEquipmentProcRank && survivorSpiritActive(game,"ro_sl_hunter")) game.survivorBeastComboUntil=game.time+2;
   if (skill.behavior === "magnum") {
     game.survivorFireEnd = game.time + survivorRenewalValue(skill.duration2, rank, 10000) / 1000;
   }
