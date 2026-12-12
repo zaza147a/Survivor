@@ -349,3 +349,13 @@ export function renewalReplaceBasicCooldown(nativeSeconds,nativeBase,baseInterva
  const removeAgi=(1+Math.max(0,totalHaste))/(1+Math.max(0,totalHaste-agiHaste));
  return renewalCapBasicInterval(nativeSeconds/nativeBase*baseInterval*removeAgi,rateBonus);
 }
+
+// Shared action recovery is not a skill cooldown. Use simulation time only.
+export function renewalAttackRecoveryReady(game){
+ return Number.isFinite(game?.time)&&game.time+1e-9>=(game.survivorAttackReadyAt??0);
+}
+export function renewalCommitAttackRecovery(game,interval,skillDelay=0){
+ if(!renewalAttackRecoveryReady(game)||!Number.isFinite(interval)||interval<=0||!Number.isFinite(skillDelay)||skillDelay<0)return false;
+ game.survivorAttackReadyAt=game.time+Math.max(.14,interval,skillDelay);
+ return true;
+}
