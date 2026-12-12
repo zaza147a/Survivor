@@ -235,3 +235,5 @@
 - 70af92d / ee42a48 / d676a4d：依使用者要求，實際戰鬥loop每tick先更新輔助/非攻擊、再更新已詠唱及主動攻擊技能、最後普攻；同順位技能成功占用共用gate後輪替cursor，無目標或未冷卻不占gate，普攻補空檔。攻擊技能詠唱期間普攻等待，不停止timer/echo更新；同時多技能詠唱仍需後續驗收。新增優先、輪替、回退、詠唱保護回歸測試。前版CI 48934220540 success，本輪CI與瀏覽器未確認。仍需局內非AGI冷卻強化遷移、特殊技能路徑及倍速實戰；未改其他分支或職業平衡。
 
 - 807a26d / 956c760 / 5b6cb49：共用攻擊channel檢查其他攻擊武器casting，限制同時僅一個攻擊詠唱，普攻/其他攻擊需等待，非攻擊輔助仍獨立。把上一輪遺失的native非AGI haste、普攻mod.cd及原冷卻倍率透過renewalReplaceBasicCooldown遷回共用間隔，原版AGI不重複，速度激發僅共用後延遲；未改既有各技能獨立CD。特殊infuse/native adrenaline仍需核對，特殊覆寫release、存檔、1～3倍速實戰未確認。前版CI 48934548957 success，本輪新增排程測試，CI與瀏覽器待確認。未改其他分支或職業平衡。
+
+- 0992c7a：核對native shared bundle中release/step/startCooldown各有一個基礎方法；fireBoosted/fireMirror/fireEcho直接呼叫fire，依既有特殊追擊政策暫不額外消耗攻擊施放gate。新增混合攻擊排程600 frame、1/2/3倍速模擬回歸測試，檢查0.14秒下限、總次數界限、技能優先及普攻回退；此為helper模擬而非實際瀏覽器戰鬥。仍需審核覆寫update、特殊觸發、存檔恢復和實際tick精度。本輪未改戰鬥程式或其他分支，CI待確認。
