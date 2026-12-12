@@ -360,6 +360,24 @@ export function renewalCommitAttackRecovery(game,interval,skillDelay=0){
  return true;
 }
 
+export function renewalRestoreAttackRecovery(game, readyAt){
+ game.survivorAttackReadyAt=Number.isFinite(readyAt)&&readyAt>game.time?readyAt:0;
+}
+
+export function renewalSaveWeaponCooldown(weapon){
+ const {timer,cdTotal}=weapon;
+ if(weapon.waiting||weapon.casting||!Number.isFinite(timer)||!Number.isFinite(cdTotal)||timer<=0||timer>cdTotal)return {};
+ return {survivorCooldownLeft:timer,survivorCooldownTotal:cdTotal};
+}
+
+export function renewalRestoreWeaponCooldown(weapon,state){
+ const {survivorCooldownLeft:timer,survivorCooldownTotal:total}=state;
+ if(!Number.isFinite(timer)||!Number.isFinite(total)||timer<=0||timer>total)return;
+ weapon.timer=timer;
+ weapon.cdTotal=total;
+ weapon.waiting=false;
+}
+
 // Update every weapon exactly once. Finished/in-progress attack casts first,
 // then active attack skills in rotating order, basic attacks last.
 export function renewalPriorityWeaponUpdate(game,dt,isAttack){

@@ -1120,7 +1120,31 @@ test('mapped basic cooldown replaces legacy AGI without losing other haste or di
  assert.equal(renewalReplaceBasicCooldown(.5,0,.4,1,.5),null);
 });
 
-import {renewalAttackRecoveryReady,renewalCommitAttackRecovery} from './survivor-renewal-stats.mjs';
+import {renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalRestoreAttackRecovery,renewalSaveWeaponCooldown,renewalRestoreWeaponCooldown} from './survivor-renewal-stats.mjs';
+
+test("battle save preserves required attack recovery and independent cooldowns",()=>{
+ const original={time:10};
+ assert.equal(renewalCommitAttackRecovery(original,.14,.5),true);
+ const bash={timer:1.2,cdTotal:2,waiting:false};
+ const saved=JSON.parse(JSON.stringify({
+  time:10.25, readyAt:original.survivorAttackReadyAt, ...renewalSaveWeaponCooldown(bash),
+ }));
+ const resumed={time:saved.time};
+ renewalRestoreAttackRecovery(resumed,saved.readyAt);
+ const weapon={timer:0,cdTotal:0,waiting:true};
+ renewalRestoreWeaponCooldown(weapon,saved);
+ assert.deepEqual(weapon,bash);
+ assert.equal(renewalAttackRecoveryReady(resumed),false);
+ resumed.time=10.5;
+ assert.equal(renewalAttackRecoveryReady(resumed),true);
+ assert.equal(weapon.timer,1.2);
+ assert.deepEqual(renewalSaveWeaponCooldown({...bash,waiting:true}),{});
+ assert.deepEqual(renewalSaveWeaponCooldown({...bash,casting:{}}),{});
+ renewalRestoreAttackRecovery(resumed,undefined);
+ assert.equal(renewalAttackRecoveryReady(resumed),true);
+ renewalRestoreWeaponCooldown(weapon,{survivorCooldownLeft:3,survivorCooldownTotal:2});
+ assert.deepEqual(weapon,bash);
+});
 test('shared attack recovery rejects simultaneous attacks and respects simulation clock',()=>{
  const game={time:0};
  assert.equal(renewalCommitAttackRecovery(game,.2),true);
