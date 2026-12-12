@@ -2442,6 +2442,7 @@ function survivorRenewalWeapon(id, skill, create) {
       if (!game.loadout?.weapon || Object.keys(survivorWeaponEndowElements).some(key => survivorEndowActive(game, key))) return null;
       return {kind: "self", e: game.player};
     }
+    if (id === "benedictio") return survivorEndowActive(game, id) ? null : {kind: "self", e: game.player};
     if (id === "ro_pr_kyrie") return survivorKyrieActive(game) ? null : {kind: "self", e: game.player};
     if (id === "ro_pr_gloria" || id === "impositio") {
       return game.survivorRenewalBuffs?.get(id)?.until > game.time ? null : {kind: "self", e: game.player};
