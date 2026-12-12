@@ -711,8 +711,8 @@ function survivorRenderSkillTree(character,save){
     const label=document.createElement("label");label.textContent="抄襲技能（擇一） ";
     const select=document.createElement("select");const empty=document.createElement("option");empty.value="";empty.textContent="不攜帶";select.append(empty);
     for(const [id,skill] of Object.entries(survivorSkillCatalog.renewal)){
-      const rank=plagiarismRank(character,id,survivorSkillCatalog.renewal);
-      if(!rank||!we[id]||!(survivorAttackCard(id)||survivorAutomaticSupport(id)||we[id].kind==="passive"))continue;
+      const rank=survivorCombatCopyRank(character,id);
+      if(!rank)continue;
       const option=document.createElement("option");option.value=id;option.textContent=skill.name+" Lv"+rank;select.append(option);
     }
     select.value=character.plagiarismSkill??"";if(select.selectedIndex<0)select.value="";
