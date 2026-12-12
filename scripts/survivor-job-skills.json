@@ -4329,7 +4329,7 @@
       "key": "RG_PLAGIARISM",
       "name": "抄襲",
       "rank": 10,
-      "kind": "review"
+      "kind": "copySelection"
     },
     "raid": {
       "key": "RG_RAID",
