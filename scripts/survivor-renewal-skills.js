@@ -241,6 +241,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if(skill.behavior==="celestialWarmth")return "自身周圍3×3範圍100％ATK，普通怪物擊退兩格，持續"+survivorRenewalValue(skill.duration,rank)/1000+"秒；共用攻擊後延遲，三種溫暖互斥。";
   if(skill.kind==="musicLesson")return "樂器武器傷害每級＋3，技能攻速加成每級＋1。";
   if(skill.kind==="danceLesson")return "鞭類武器傷害每級＋3，暴擊率每級＋1％。";
+  if(id==="ro_pr_lexdivina")return "1秒後沉默一般怪物"+survivorRenewalValue(skill.duration2,rank)/1000+"秒，禁止其已接入的技能施放，不影響普攻；首領免疫。";
   if(id==="signum_crucis")return "自身周圍15格內符合條件的普通不死及惡魔怪物DEF降低"+(10+4*rank)+"％，持續至死亡；首領免疫。";
   if(id==="ro_pr_turnundead")return "對不死種族或不死屬性目標施放，依Base、INT、LUK及目標剩餘HP機率即死（最高70％），首領免疫即死；失敗造成"+rank+"倍MATK聖屬性傷害，無視魔防。";
   if(skill.kind==="suffragium")return "自身可變詠唱縮短"+(15*rank)+"％，持續10秒，不影響固定詠唱。";
@@ -654,6 +655,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       buff(stats => { stats.str += 4; stats.atk += 30; });
       coffeePlayImpact(game, game.player, "str_loud");
       return true;
+    case "lexDivina": return survivorLexDivina(game,target,rank);
     case "signumCrucis": {
       const targets=survivorSignumTargets(game);
       for(const enemy of targets)enemy.survivorSignumDef=10+4*rank;
@@ -788,6 +790,7 @@ function survivorRenewalTargets(game, weapon, skill) {
   if (mode === "esSupport") return game.priorityEnemies(10,reach).find(enemy=>survivorEsSupportTarget(game,enemy,weapon.id));
   if (mode === "stoneCurse") return game.priorityEnemies(10, reach).find(enemy => survivorStoneCurseTarget(game, enemy));
   if (mode === "dispell") return game.priorityEnemies(10,reach).find(enemy=>survivorDispellTarget(game,enemy));
+  if (mode === "lexDivina") return game.priorityEnemies(10,reach).find(enemy=>survivorLexDivinaTarget(game,enemy));
   if (mode === "spellbreaker") return game.priorityEnemies(10,reach).find(enemy=>survivorSpellbreakerTarget(game,enemy));
   if (mode === "enemyElement") return game.priorityEnemies(10,reach).find(enemy=>survivorEnemyElementTarget(game,enemy));
   if (mode === "lexAeterna") return game.priorityEnemies(10, reach).find(enemy => survivorLexTarget(game, enemy, reach));
@@ -1474,7 +1477,7 @@ function survivorMagicRodBlocks(game, attackKind) {
 // Pinned Renewal mob_skill_db: Elder Willow, Fire Bolt Lv3, 5%,
 // 1500 ms cast and 5000 ms delay. Roll once per second of eligible AI time.
 function survivorTryElderWillowBolt(game, enemy, distance, random) {
-  if (enemy.def.id !== "elder_willow" || !survivorSageOrdinaryTarget(game, enemy) ||
+  if (enemy.def.id !== "elder_willow" || !survivorSageOrdinaryTarget(game, enemy) || survivorEnemySilenced(game,enemy) ||
       enemy.survivorNextBolt > game.time || distance > 288 ||
       (game.walk && !game.walk.lineClear(enemy.x, enemy.y, game.player.x, game.player.y))) return false;
   enemy.survivorNextBolt = game.time + 1;
@@ -1497,6 +1500,26 @@ function survivorTryElderWillowBolt(game, enemy, distance, random) {
   return true;
 }
 
+function survivorEnemySilenced(game,enemy){
+  return !enemy.def?.boss&&!enemy.def?.t3&&enemy.survivorSilenceUntil>game.time;
+}
+function survivorLexDivinaTarget(game,enemy){
+  if(!survivorSageOrdinaryTarget(game,enemy)||enemy.survivorSilencePending||survivorEnemySilenced(game,enemy))return false;
+  const original=survivorOriginalMonster(enemy);
+  if(original?.Modes?.StatusImmune||original?.Modes?.Mvp)return false;
+  return ["elder_willow","smokie"].includes(enemy.def?.id);
+}
+function survivorLexDivina(game,enemy,rank){
+  if(!survivorLexDivinaTarget(game,enemy))return false;
+  const token={};enemy.survivorSilencePending=token;
+  game.schedule(1,()=>{
+    if(enemy.survivorSilencePending!==token)return;
+    delete enemy.survivorSilencePending;
+    if(!survivorSageOrdinaryTarget(game,enemy)||game.player.dead)return;
+    enemy.survivorSilenceUntil=game.time+survivorRenewalValue(survivorRenewal.ro_pr_lexdivina.duration2,rank)/1000;
+  });
+  return true;
+}
 function survivorSpellbreakerTarget(game,enemy){
   return survivorSageOrdinaryTarget(game,enemy)&&[...(enemy.survivorPendingCasts??[])].some(c=>!c.cancelled);
 }
@@ -2666,7 +2689,7 @@ function survivorManualTrapRemoval(game,id) {
 }
 // Smokie TF_HIDING: 5% when below half HP in melee, 0.5s cast, 5s reuse.
 function survivorTrySmokieHide(game, enemy, distance, random) {
-  if (enemy.def?.id !== "smokie" || !survivorSageOrdinaryTarget(game, enemy) ||
+  if (enemy.def?.id !== "smokie" || !survivorSageOrdinaryTarget(game, enemy) || survivorEnemySilenced(game,enemy) ||
       enemy.survivorNextHide > game.time || enemy.survivorHidePending ||
       !(enemy.hp < enemy.maxHp * .5) || distance > (enemy.def.radius ?? 15) + 16) return false;
   enemy.survivorNextHide = game.time + 1;
@@ -3297,7 +3320,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
     const target = survivorRenewalTargets(game, weapon, skill);
     if (target) return {kind: "enemy", e: target, all: [target]};
-    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton", "shadowLeap", "cracker", "hunterTrap", "lexAeterna", "enemyElement", "dispell", "spellbreaker", "stoneCurse", "esSupport"].includes(skill.kind)) return null;
+    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton", "shadowLeap", "cracker", "hunterTrap", "lexAeterna", "enemyElement", "dispell", "spellbreaker", "stoneCurse", "esSupport", "lexDivina"].includes(skill.kind)) return null;
     if (skill.kind === "heal" && game.hp >= game.stats.maxHp) return null;
     if (game.survivorRenewalBuffs?.get(id)?.until > game.time) return null;
     if (skill.kind === "hide" && game.hiddenUntil > game.time) return null;
@@ -3407,7 +3430,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["signumCrucis","suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["lexDivina","signumCrucis","suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

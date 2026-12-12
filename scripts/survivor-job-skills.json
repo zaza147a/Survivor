@@ -4296,9 +4296,23 @@
       "key": "PR_LEXDIVINA",
       "name": "沉默之術",
       "rank": 10,
-      "kind": "review",
+      "kind": "lexDivina",
       "magic": true,
-      "target": "Attack"
+      "target": "Attack",
+      "range": 5,
+      "delay": 3000,
+      "duration2": [
+        30000,
+        35000,
+        40000,
+        45000,
+        50000,
+        60000,
+        60000,
+        60000,
+        60000,
+        60000
+      ]
     },
     "ro_pr_macemastery": {
       "key": "PR_MACEMASTERY",
