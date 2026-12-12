@@ -72,3 +72,15 @@ export function learnJobSkill(tree,character,key,rank) {
   if(rank)skills[row.id]=rank;else delete skills[row.id];
   return {...character,roSkills:skills,jobProgress:{...progress,[job]:{...progress[job],skills:structuredClone(skills)}}};
 }
+
+export const plagiarismKeys=Object.freeze(["SM_BASH","SM_MAGNUM","MG_NAPALMBEAT","MG_SOULSTRIKE","MG_COLDBOLT","MG_FROSTDIVER","MG_FIREBALL","MG_FIREWALL","MG_FIREBOLT","MG_LIGHTNINGBOLT","MG_THUNDERSTORM","AL_RUWACH","AL_HEAL","MC_MAMMONITE","AC_DOUBLE","AC_SHOWER","TF_POISON","ALL_RESURRECTION","KN_BOWLINGBASH","PR_ASPERSIO","PR_BENEDICTIO","PR_SANCTUARY","PR_TURNUNDEAD","PR_MAGNUS","WZ_FIREPILLAR","WZ_SIGHTRASHER","WZ_METEOR","WZ_JUPITEL","WZ_VERMILION","WZ_WATERBALL","WZ_FROSTNOVA","WZ_STORMGUST","WZ_EARTHSPIKE","WZ_HEAVENDRIVE","HT_LANDMINE","HT_FREEZINGTRAP","HT_BLASTMINE","HT_CLAYMORETRAP","AS_SPLASHER","AC_CHARGEARROW","TF_THROWSTONE","AL_HOLYLIGHT","RG_BACKSTAP","AM_DEMONSTRATION","AM_ACIDTERROR","CR_SHIELDCHARGE","CR_SHIELDBOOMERANG","CR_HOLYCROSS","CR_GRANDCROSS","MO_TRIPLEATTACK","MO_INVESTIGATE","MO_FINGEROFFENSIVE","MO_EXTREMITYFIST","MO_CHAINCOMBO","ITM_TOMAHAWK","TK_JUMPKICK","NJ_ZENYNAGE","NJ_TATAMIGAESHI","NJ_KASUMIKIRI","NJ_SHADOWJUMP","NJ_KIRIKAGE","NJ_UTSUSEMI","NJ_KOUENKA","NJ_KAENSIN","NJ_BAKUENRYU","NJ_HYOUSENSOU","NJ_HYOUSYOURAKU","NJ_HUUJIN","NJ_RAIGEKISAI","NJ_KAMAITACHI","KN_CHARGEATK","AS_VENOMKNIFE","WZ_SIGHTBLASTER","HT_PHANTASMIC","MO_KITRANSLATION","KO_MUCHANAGE"]);
+export function plagiarismRank(character,id,catalog){
+ if(character?.job!=="rogue")return 0;
+ const learned=inheritedSkills(character),rank=learned.ro_rg_plagiarism??0,skill=catalog[id];
+ if(!Number.isInteger(rank)||rank<=0||!skill||skill.kind==="review"||!plagiarismKeys.includes(skill.key)||learned[id]>0)return 0;
+ return Math.min(rank,skill.rank);
+}
+export function selectPlagiarism(character,id,catalog){
+ if(id!==null&&!plagiarismRank(character,id,catalog))return null;
+ return {...character,plagiarismSkill:id};
+}
