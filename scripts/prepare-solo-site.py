@@ -92,7 +92,7 @@ function survivorApplyOriginalCard(stats,id){
                           'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
     source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
@@ -172,6 +172,17 @@ function survivorApplyBasicAdrenaline(game,weapon){
   const original=weapon.finalCooldown.bind(weapon);
   weapon.finalCooldown=function(g){
     const seconds=original(g);
+    const base=g.stats.ext?.renewalDerived?.baseAttackInterval;
+    // Only use the exact native cooldown decomposition for the mapped basic weapon.
+    if(Number.isFinite(base)&&g.basicAttack===g.weaponBasic&&g.basicAttack===this.id){
+      const nativeBase=this.cdBase??this.cooldown();
+      const haste=g.stats.haste+this.mod(g).cd+g.buffValue("haste")/100;
+      // Native adrenaline is separately included by finalCooldown; do not infer its weapon list.
+      if(!g.buffValue("adrenaline")){
+        const adjusted=renewalReplaceBasicCooldown(seconds,nativeBase,base,haste,(1/.6-1)/99*g.stats.agi,g.stats.ext?.renewalAdrenaline??0);
+        if(adjusted!==null)return adjusted;
+      }
+    }
     return renewalCapBasicInterval(seconds,g.stats.ext?.renewalAdrenaline??0)??seconds;
   };
   weapon.survivorAdrenalineWrapped=true;
