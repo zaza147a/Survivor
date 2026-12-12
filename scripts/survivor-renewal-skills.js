@@ -184,6 +184,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_sa_dragonology") return "INT增加 " + Math.ceil(rank / 2) + "。對龍族的武器傷害增加 " + 4 * rank + "％、魔法傷害增加 " + 2 * rank + "％，受到已辨識的龍族普通攻擊傷害降低 " + 4 * rank + "％。";
   if (id === "impositio") return "自身武器攻擊與魔法攻擊各提高 " + 5 * rank + " 點，持續10秒（倖存者適配）。";
   if (id === "ro_pr_kyrie") return "護盾可吸收最大HP的 " + (10 + 2 * rank) + "％傷害，最多承受 " + (5 + Math.floor(rank / 2)) + " 擊，持續10秒。非武器傷害會消耗護盾但不被吸收。";
+  if (skill.kind === "elementalEndow") return "已裝備的武器變為" + survivorRenewalElements[skill.element] + "屬性，整場有效。不改固定屬性的技能。";
   if (id === "ro_pr_aspersio") return "已裝備的武器變為聖屬性，整場有效。不改固定屬性的技能。";
   if (id === "ro_pr_lexaeterna") return "標記9格內未冰凍的敵人，10秒內下一次有效武器或魔法傷害加倍，使標記消失。";
   if (id === "ro_pr_gloria") return "自身LUK增加30，持續 " + survivorRenewalValue(skill.duration, rank) / 1000 + " 秒（倖存者適配）。";
@@ -460,6 +461,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       game.addBuff("ro_poisonreact",1,duration,weapon.id);
       return true;
     }
+    case "elementalEndow":
     case "aspersio":
     case "enchantPoison": return survivorApplyWeaponEndow(game, weapon, rank);
     case "sight": return survivorSightCast(game, skill);
@@ -1028,6 +1030,8 @@ function survivorWeaponMasteryBonus(ext) {
   }
 }
 
+const survivorWeaponEndowElements = Object.freeze({"ro_sa_flamelauncher":"fire","ro_sa_frostweapon":"water","ro_sa_lightningloader":"wind","ro_sa_seismicweapon":"earth","ro_pr_aspersio":"holy","enchant_poison":"poison"});
+
 function survivorEndowActive(game, id) {
   return (game.survivorRenewalBuffs?.get(id)?.until ?? 0) > game.time;
 }
@@ -1035,27 +1039,30 @@ function survivorEndowActive(game, id) {
 function survivorApplyWeaponEndow(game, weapon, rank) {
   const id = weapon.id;
   if (!game.loadout?.weapon || survivorEndowActive(game, id)) return false;
-  const holy = id === "ro_pr_aspersio";
-  const replaced = holy ? "enchant_poison" : "ro_pr_aspersio";
-  game.survivorRenewalBuffs?.delete(replaced);
-  game.buffs?.delete("ro_" + replaced);
+  if (!Object.hasOwn(survivorWeaponEndowElements, id)) return false;
+  for (const replaced of Object.keys(survivorWeaponEndowElements)) {
+    if (replaced === id) continue;
+    game.survivorRenewalBuffs?.delete(replaced);
+    game.buffs?.delete("ro_" + replaced);
+  }
   game.survivorWeaponEndow = id;
   survivorSetRenewalBuff(game, id, Infinity, stats => {
-    if (holy) stats.ext.renewalAspersio = true;
-    else stats.ext.renewalEnchantPoison = rank;
+    stats.ext.renewalWeaponEndowElement = survivorWeaponEndowElements[id];
+    if (id === "ro_pr_aspersio") stats.ext.renewalAspersio = true;
+    if (id === "enchant_poison") stats.ext.renewalEnchantPoison = rank;
   });
   return true;
 }
 
 function survivorRestoreWeaponEndow(game, id) {
-  if (id !== "ro_pr_aspersio" && id !== "enchant_poison") return;
+  if (!Object.hasOwn(survivorWeaponEndowElements, id)) return;
   const weapon = game.weapons.find(weapon => weapon.id === id);
   if (weapon) survivorApplyWeaponEndow(game, weapon, survivorBaseSkillRank(game, weapon));
 }
 
 function survivorEndowedWeaponElement(game, fallback) {
   const ext = game.stats.ext;
-  return ext?.renewalAspersio ? "holy" : ext?.renewalEnchantPoison ? "poison" : fallback;
+  return ext?.renewalWeaponEndowElement ?? (ext?.renewalAspersio ? "holy" : ext?.renewalEnchantPoison ? "poison" : fallback);
 }
 
 function survivorKyrieActive(game) {
@@ -2290,8 +2297,8 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
-    if (id === "ro_pr_aspersio" || id === "enchant_poison") {
-      if (!game.loadout?.weapon || survivorEndowActive(game, "ro_pr_aspersio") || survivorEndowActive(game, "enchant_poison")) return null;
+    if (Object.hasOwn(survivorWeaponEndowElements, id)) {
+      if (!game.loadout?.weapon || Object.keys(survivorWeaponEndowElements).some(key => survivorEndowActive(game, key))) return null;
       return {kind: "self", e: game.player};
     }
     if (id === "ro_pr_kyrie") return survivorKyrieActive(game) ? null : {kind: "self", e: game.player};
@@ -2465,7 +2472,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

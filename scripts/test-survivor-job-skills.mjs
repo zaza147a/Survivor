@@ -2550,5 +2550,31 @@ test("Saved whole-run endows are reapplied only from configured skills", () => {
     assert.match(abilities.survivorRenewalDescription(id),/整場有效/);
   }
   assert.match(abilities.survivorRenewalDescription("enchant_poison",10),/敵方中毒持續 100 秒/);
-  assert.equal(abilities.survivorRenewalAllowed("ro_sa_frostweapon"),false);
+  assert.equal(abilities.survivorRenewalAllowed("ro_sa_frostweapon"),true);
+});
+
+ test("Sage elemental endows are exclusive whole-run weapon buffs", () => {
+  const ids = ["ro_sa_flamelauncher","ro_sa_frostweapon","ro_sa_lightningloader","ro_sa_seismicweapon"];
+  const elements = ["fire","water","wind","earth"];
+  const weapons = ids.map(id => registry[id].create());
+  const game = {time:0,player:{},loadout:{weapon:{}},stats:{ext:{}},buffs:new Map(),weapons,
+    addBuff(id,until){this.buffs.set(id,until);},
+    recomputeStats(){this.stats.ext={};abilities.survivorRenewalStats(this,this.stats);}};
+  for (const [i,weapon] of weapons.entries()) {
+    assert.equal(abilities.survivorAutomaticSupport(ids[i]),true);
+    assert.equal(abilities.survivorAttackCard(ids[i]),false);
+    assert.equal(weapon.fire(game,{kind:"self"}),true);
+    assert.equal(abilities.survivorEndowedWeaponElement(game,"neutral"),elements[i]);
+    assert.equal(game.buffs.get("ro_"+ids[i]),Infinity);
+    assert.equal(weapons[(i+1)%4].aim(game),null);
+    const target={x:40,y:0,def:{}};
+    assert.equal(cast("bash",1,{enemies:[target],ext:game.stats.ext})[0].effect.element,elements[i]);
+    assert.equal(cast("firebolt",1,{enemies:[target],ext:game.stats.ext})[0].effect.element,"fire");
+  }
+  game.time=599;game.recomputeStats();
+  assert.equal(abilities.survivorEndowedWeaponElement(game,"neutral"),"earth");
+  assert.equal(game.survivorRenewalBuffs.size,1);
+  const restored={...game,stats:{ext:{}},buffs:new Map(),survivorRenewalBuffs:new Map()};
+  abilities.survivorRestoreWeaponEndow(restored,ids[1]);
+  assert.equal(abilities.survivorEndowedWeaponElement(restored,"neutral"),"water");
 });
