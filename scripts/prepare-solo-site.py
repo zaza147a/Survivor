@@ -91,7 +91,7 @@ function survivorApplyOriginalCard(stats,id){
     source = replace_once(source, 'for(const k of v.cards){const M=k?Zt[k]:void 0;if(M)for(const E of M.bonuses)o.push($=>E.apply($,1))}',
                           'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
@@ -123,7 +123,8 @@ function survivorBasicAccuracy(game,enemy,damage,hit){
   if(!monster)return null;
   const defender=renewalEffectiveMonsterStats(monster,game.time,enemy.survivorQuagmire);
   const critical=ge()<game.stats.critChance+game.buffValue("crit")+(hit.critBonus??0)+(game.stats.ext.blessCrit&&game.buffValue("blessing")>0?game.stats.ext.blessCrit:0);
-  const landed=renewalWeaponHitResult(derived,defender,{critical,roll:ge()});
+  const research=game.stats.ext.renewalWeaponResearch??0;
+  const landed=research>0?(critical||ge()<renewalResearchHitChance(derived.hit,defender.flee,research)):renewalWeaponHitResult(derived,defender,{critical,roll:ge()});
   return {critical,landed};
 }
 // Record the original weapon component separately; do not multiply native
@@ -145,7 +146,7 @@ function survivorWeaponDamageRatio(game,enemy,critical,source){
   const component=survivorWeaponComponent(game,enemy,critical);
   if(!component)return 1;
   const total=we[source]?.tags?.includes("melee")?game.stats.atk:game.stats.atkRanged;
-  return renewalReplaceWeaponContribution(total,gear.itemAtk+gear.refineAtk,component.damage)??1;
+  return renewalReplaceWeaponContribution(total,gear.itemAtk+gear.refineAtk,component.damage+2*(game.stats.ext.renewalWeaponResearch??0)+4*(game.stats.ext.renewalHiltBinding??0))??1;
 }
 function survivorDamageAfterDefense(game,enemy,damage,hit){
   if(damage<=0||hit.final||hit.survivorFireExtra)return damage;
