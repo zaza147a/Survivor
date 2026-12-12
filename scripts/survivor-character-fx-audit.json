@@ -1788,9 +1788,11 @@
     "lightning_strike": {
       "key": "NJ_HUUJIN",
       "name": "風刃",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "attack",
+      "assets": {
+        "impact": "str_windhit1"
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "huuma": {
@@ -1804,17 +1806,21 @@
     "ro_nj_hyousensou": {
       "key": "NJ_HYOUSENSOU",
       "name": "冰閃槍",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "attack",
+      "assets": {
+        "impact": "str_waterhit"
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_nj_hyousyouraku": {
       "key": "NJ_HYOUSYOURAKU",
       "name": "冰晶落",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "attack",
+      "assets": {
+        "impact": "str_waterhit"
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_nj_issen": {
@@ -1836,9 +1842,11 @@
     "ro_nj_kamaitachi": {
       "key": "NJ_KAMAITACHI",
       "name": "朔風",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "attack",
+      "assets": {
+        "impact": "str_windhit3"
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_nj_kasumikiri": {
@@ -1860,9 +1868,11 @@
     "flaming_petals": {
       "key": "NJ_KOUENKA",
       "name": "火炎花",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "attack",
+      "assets": {
+        "impact": "str_firehit1"
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "kunai": {
@@ -1894,9 +1904,11 @@
     "ro_nj_raigekisai": {
       "key": "NJ_RAIGEKISAI",
       "name": "雷擊碎",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "attack",
+      "assets": {
+        "impact": "str_thunderstorm"
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "ro_nj_shadowjump": {

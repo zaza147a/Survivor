@@ -132,6 +132,10 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "back_stab") return "移動到敵人另一側並攻擊，造成 " + (300 + 40 * rank) + "％武器傷害，基礎暈眩率 " + (5 + 2 * rank) + "％，持續4.5秒。";
   if (id === "raid") return "解除隱匿並攻擊周圍5×5格，造成 " + (50 + 150 * rank) + "％武器傷害，附帶暈眩與黑暗。10秒內目標承傷增加30％，Boss 增加15％。";
   if (id === "holy_cross") return "造成 " + (100 + 35 * rank) + "％聖屬性物理傷害，雙手槍為 " + (100 + 70 * rank) + "％，顯示2段。基礎黑暗率 " + 3 * rank + "％，持續18秒。";
+  if (skill.kind === "attack" && ["ninjaFire", "ninjaIce", "ninjaWind"].includes(skill.behavior)) {
+    const hits = survivorRenewalValue(skill.hits, rank);
+    return "對單一敵人造成 " + hits + " 段" + survivorRenewalElements[skill.element] + "屬性魔法傷害，每段 " + skill.ratio + "％。";
+  }
   if (id === "ro_sm_fatalblow") return "狂擊達6級後，命中可造成暈眩，基礎機率隨狂擊等級與 Base 等級提高。";
   if (id === "crazy_uproar") return "STR +4、ATK +30，持續10秒，冷卻30秒。";
   if (skill.kind === "review") return "原版最高 " + skill.rank + " 級。效果尚未完成比對，目前不可選。";
@@ -434,6 +438,8 @@ function survivorSpearTargets(game, target) {
 // Generic element impacts remain only as fallback for unmapped attacks.
 const survivorRenewalImpactFx = Object.freeze({
   holy_cross: "str_cross", crazy_uproar: "str_loud",
+  flaming_petals: "str_firehit1", ro_nj_hyousensou: "str_waterhit", lightning_strike: "str_windhit1",
+  ro_nj_hyousyouraku: "str_waterhit", ro_nj_raigekisai: "str_thunderstorm", ro_nj_kamaitachi: "str_windhit3",
   ro_as_splasher: "str_venomsplasher", envenom: "str_invenom", holy_light: "str_holyhit", ro_gs_dust: "str_dust", rapid_shower: "fx_rapidshower",
   spread_attack: "fx_spread", tracking: "str_tracking", triple_action: "fx_tripleaction",
   cart_revolution: "str_cartrevolution", mammonite: "str_maemor",
@@ -1069,11 +1075,65 @@ function survivorRaidMultiplier(game, enemy) {
   return enemy.survivorRaidUntil > game.time ? (enemy.def?.boss ? 1.15 : 1.30) : 1;
 }
 
+function survivorNinjaSpellTargets(game, skill, rank, target) {
+  const behavior = skill.behavior;
+  if (behavior === "ninjaWindLine") {
+    const {x, y} = game.player;
+    const dx = target.x - x, dy = target.y - y;
+    const distance = Math.hypot(dx, dy);
+    if (!distance) return [target];
+    const length = survivorRenewalValue(skill.range, rank) * 32;
+    const half = (skill.area + .5) * 32;
+    const nx = dx / distance, ny = dy / distance;
+    return [...new Set([target, ...game.enemiesInRadius(x, y, Math.hypot(length, half))])]
+      .filter(enemy => {
+        const ex = enemy.x - x, ey = enemy.y - y;
+        const ahead = ex * nx + ey * ny;
+        return ahead >= 0 && ahead <= length && Math.abs(ex * ny - ey * nx) <= half;
+      });
+  }
+  const center = behavior === "ninjaIceMeteor" ? game.player : target;
+  const half = (survivorRenewalValue(skill.area, rank) + .5) * 32;
+  return [...new Set(game.enemiesInRadius(center.x, center.y, Math.SQRT2 * half))].filter(enemy =>
+    Math.abs(enemy.x - center.x) <= half && Math.abs(enemy.y - center.y) <= half);
+}
+
+function survivorNinjaAreaTargets(game, skill, target, rank) {
+  const {x, y} = skill.behavior === "ninjaLightning" ? target : game.player;
+  return survivorNinjaSpellTargets(game, skill, rank, target).filter(enemy =>
+    !enemy.dead && !enemy.removed && !(enemy.hiddenUntil > game.time) &&
+    (!game.walk?.lineClear || game.walk.lineClear(x, y, enemy.x, enemy.y)));
+}
+
+function survivorNinjaAreaAttack(game, weapon, skill, target, rank) {
+  const targets = survivorNinjaAreaTargets(game, skill, target, rank);
+  const {x, y} = skill.behavior === "ninjaLightning" ? target : game.player;
+  if (!targets.length) return false;
+  const mod = weapon.mod(game);
+  const damage = Math.round(Math.max(1, game.stats.matk) * survivorRenewalValue(skill.ratio, rank) / 100 * (1 + mod.dmg));
+  const hit = {...mod.hit, src: weapon.id, part: "技能", element: skill.element.toLowerCase(),
+    survivorAttackKind: "magic", fromX: x, fromY: y};
+  if (skill.behavior === "ninjaIceMeteor") {
+    hit.freezeChance = (10 + 10 * rank) / 100;
+    hit.freeze = survivorRenewalValue(skill.duration2, rank) / 1000;
+  }
+  const count = Math.abs(skill.hits);
+  for (const enemy of targets) {
+    survivorDisplaySplitHit(game, count, () => game.damageEnemy(enemy, damage, hit));
+    if (skill.behavior !== "ninjaLightning") coffeePlayImpact(game, enemy, survivorRenewalImpactFx[weapon.id]);
+  }
+  if (skill.behavior === "ninjaLightning") coffeePlayImpact(game, {x, y}, survivorRenewalImpactFx[weapon.id]);
+  return true;
+}
+
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
   const centered = skill.target === "Self";
   if (!target && !centered) return false;
+  if (["ninjaIceMeteor", "ninjaLightning", "ninjaWindLine"].includes(skill.behavior)) {
+    return survivorNinjaAreaAttack(game, weapon, skill, target, rank);
+  }
   if (weapon.id === "grimtooth") return survivorGrimtooth(game,weapon,skill,target,rank);
   if (weapon.id === "ro_as_splasher") return survivorVenomSplasher(game,weapon,skill,target,rank);
   if (weapon.id === "ro_wz_waterball") return survivorWaterBallCast(game,weapon,skill,target,rank);
@@ -1208,7 +1268,8 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     const cells = targets().filter(enemy => !enemy.dead && !enemy.removed).slice(0, 12);
     tA(game, cells.map(enemy => ({x: enemy.x, y: enemy.y})));
   }
-  const bolt = weapon.id === "firebolt" ? "fire" : weapon.id === "coldbolt" ? "water" : null;
+  const bolt = weapon.id === "firebolt" || skill.behavior === "ninjaFire" ? "fire"
+    : weapon.id === "coldbolt" || skill.behavior === "ninjaIce" ? "water" : null;
   const soul = weapon.id === "soul_strike";
   const frost = weapon.id === "frost_diver";
   const fireball = weapon.id === "ro_mg_fireball";
@@ -1293,6 +1354,10 @@ function survivorRenewalWeapon(id, skill, create) {
   };
   weapon.aim = game => {
     if (id === "ro_wz_estimation") return null;
+    if (id === "ro_nj_hyousyouraku") {
+      return survivorNinjaAreaTargets(game, skill, null, survivorBaseSkillRank(game, weapon)).length
+        ? {kind: "self", r: 0} : null;
+    }
     if (id === "raid" && !survivorRaidTargets(game, skill).length) return null;
     if (id === "ro_tf_detoxify") return game.survivorPlayerStatuses?.poison > game.time ? {kind: "self", e: game.player} : null;
     if(id==="ro_as_poisonreact"&&game.survivorPoisonReact?.until>game.time)return null;

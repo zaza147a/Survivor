@@ -3918,9 +3918,49 @@
       "key": "NJ_HUUJIN",
       "name": "風刃",
       "rank": 10,
-      "kind": "review",
+      "kind": "attack",
       "magic": true,
-      "target": "Attack"
+      "target": "Attack",
+      "ratio": 150,
+      "behavior": "ninjaWind",
+      "element": "Wind",
+      "hits": [
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        6
+      ],
+      "cast": [
+        800,
+        1200,
+        1600,
+        2000,
+        2400,
+        2800,
+        3200,
+        3600,
+        4000,
+        4400
+      ],
+      "fixed": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900,
+        1000,
+        1100
+      ],
+      "range": 9
     },
     "huuma": {
       "key": "NJ_HUUMA",
@@ -3959,17 +3999,85 @@
       "key": "NJ_HYOUSENSOU",
       "name": "冰閃槍",
       "rank": 10,
-      "kind": "review",
+      "kind": "attack",
       "magic": true,
-      "target": "Attack"
+      "target": "Attack",
+      "ratio": 70,
+      "behavior": "ninjaIce",
+      "element": "Water",
+      "hits": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "cast": [
+        560,
+        1120,
+        1680,
+        2240,
+        2800,
+        3360,
+        3840,
+        4480,
+        5040,
+        5600
+      ],
+      "fixed": [
+        140,
+        280,
+        420,
+        560,
+        700,
+        840,
+        960,
+        1120,
+        1260,
+        1400
+      ],
+      "range": 9
     },
     "ro_nj_hyousyouraku": {
       "key": "NJ_HYOUSYOURAKU",
       "name": "冰晶落",
       "rank": 5,
-      "kind": "review",
+      "kind": "attack",
       "magic": true,
-      "target": "Self"
+      "target": "Self",
+      "ratio": [
+        150,
+        200,
+        250,
+        300,
+        350
+      ],
+      "behavior": "ninjaIceMeteor",
+      "element": "Water",
+      "hits": 1,
+      "cast": [
+        1700,
+        1900,
+        2100,
+        2300,
+        2500
+      ],
+      "fixed": 800,
+      "delay": 500,
+      "cd": 300,
+      "duration2": [
+        5000,
+        10000,
+        15000,
+        20000,
+        25000
+      ],
+      "area": 3
     },
     "ro_nj_issen": {
       "key": "NJ_ISSEN",
@@ -3990,9 +4098,29 @@
       "key": "NJ_KAMAITACHI",
       "name": "朔風",
       "rank": 5,
-      "kind": "review",
+      "kind": "attack",
       "magic": true,
-      "target": "Attack"
+      "target": "Attack",
+      "ratio": [
+        200,
+        300,
+        400,
+        500,
+        600
+      ],
+      "behavior": "ninjaWindLine",
+      "element": "Wind",
+      "hits": -5,
+      "cast": 1200,
+      "fixed": 300,
+      "range": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "area": 1
     },
     "ro_nj_kasumikiri": {
       "key": "NJ_KASUMIKIRI",
@@ -4027,9 +4155,49 @@
       "key": "NJ_KOUENKA",
       "name": "火炎花",
       "rank": 10,
-      "kind": "review",
+      "kind": "attack",
       "magic": true,
-      "target": "Attack"
+      "target": "Attack",
+      "ratio": 90,
+      "behavior": "ninjaFire",
+      "element": "Fire",
+      "hits": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "cast": [
+        560,
+        1120,
+        1680,
+        2240,
+        2800,
+        3360,
+        3840,
+        4480,
+        5040,
+        5600
+      ],
+      "fixed": [
+        140,
+        280,
+        420,
+        560,
+        700,
+        840,
+        960,
+        1120,
+        1260,
+        1400
+      ],
+      "range": 9
     },
     "kunai": {
       "key": "NJ_KUNAI",
@@ -4065,9 +4233,29 @@
       "key": "NJ_RAIGEKISAI",
       "name": "雷擊碎",
       "rank": 5,
-      "kind": "review",
+      "kind": "attack",
       "magic": true,
-      "target": "Ground"
+      "target": "Ground",
+      "ratio": [
+        200,
+        300,
+        400,
+        500,
+        600
+      ],
+      "behavior": "ninjaLightning",
+      "element": "Wind",
+      "hits": -3,
+      "cast": 1700,
+      "fixed": 300,
+      "range": 9,
+      "area": [
+        1,
+        1,
+        2,
+        2,
+        3
+      ]
     },
     "ro_nj_shadowjump": {
       "key": "NJ_SHADOWJUMP",

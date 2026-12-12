@@ -1568,3 +1568,36 @@ test("Fatal Blow is a passive and Crazy Uproar expires its stat bonuses", () => 
   abilities.survivorRenewalStats(game, expired);
   assert.deepEqual(expired, {str: 10, atk: 100});
 });
+
+test("Ninja single-target spells use original segment counts and damage per segment", () => {
+  const enemy = {x: 56, y: 0, def: {}};
+  for (const [id, rank, count, damage, element] of [
+    ["flaming_petals", 1, 1, 90, "fire"], ["flaming_petals", 10, 10, 90, "fire"],
+    ["ro_nj_hyousensou", 1, 3, 70, "water"], ["ro_nj_hyousensou", 10, 12, 70, "water"],
+    ["lightning_strike", 3, 2, 150, "wind"], ["lightning_strike", 10, 6, 150, "wind"],
+  ]) {
+    const hits = cast(id, rank, {enemies: [enemy]});
+    assert.equal(hits.length, count, id);
+    assert.ok(hits.every(hit => hit.damage === damage && hit.effect.element === element), id);
+  }
+});
+
+test("Ninja ground, self and line spells apply one damage event per eligible target", () => {
+  const center = {x: 64, y: 0, def: {}};
+  const corner = {x: 176, y: 112, def: {}};
+  const outside = {x: 177, y: 112, def: {}};
+  const lightning = cast("ro_nj_raigekisai", 5, {enemies: [center, center, corner, outside]});
+  assert.deepEqual(lightning.map(hit => hit.enemy), [center, corner]);
+  assert.ok(lightning.every(hit => hit.damage === 600));
+  const ice = cast("ro_nj_hyousyouraku", 5, {enemies: [center, corner, outside]});
+  assert.equal(ice.length, 1);
+  assert.equal(ice[0].damage, 350);
+  assert.equal(ice[0].effect.freezeChance, .6);
+  assert.equal(ice[0].effect.freeze, 25);
+  const ahead = {x: 250, y: 40, def: {}};
+  const side = {x: 200, y: 49, def: {}};
+  const behind = {x: -20, y: 0, def: {}};
+  const line = cast("ro_nj_kamaitachi", 5, {enemies: [center, ahead, side, behind]});
+  assert.deepEqual(line.map(hit => hit.enemy), [center, ahead]);
+  assert.ok(line.every(hit => hit.damage === 600));
+});
