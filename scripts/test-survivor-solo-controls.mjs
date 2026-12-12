@@ -23,7 +23,7 @@ test("supports 3× independently of farming, automatic cards and retries", () =>
   const storage = memoryStorage({
     "survivor-solo.automation.v1": JSON.stringify({speed: 3, mode: "smart", autoCards: false, retry: true}),
   });
-  assert.deepEqual(readSoloSettings(storage), {speed: 3, mode: "smart", autoCards: false, retry: true, priorities: {}, skillRules: {}, chestPriorities: {}, chestRules: {}, attackDisabled: {}, supportDisabled: {}, supportPriorities: {}});
+  assert.deepEqual(readSoloSettings(storage), {speed: 3, mode: "smart", autoCards: false, retry: true, priorities: {}, skillRules: {}, chestPriorities: {}, chestRules: {}, autoSellQuality: -1, attackDisabled: {}, supportDisabled: {}, supportPriorities: {}});
 });
 
 test("auto card priority stays per job and only ranks skills in the current hand", () => {
@@ -173,4 +173,13 @@ test("attack carry preferences survive save export independently per character a
  const restored=memoryStorage();
  restoreSoloSave(restored,exportSoloSave(original));
  assert.deepEqual(readSoloSettings(restored).attackDisabled,{"example-mage":["firebolt"],"example-merchant":["mammonite"],"other-mage":["coldbolt"]});
+});
+
+import {autoSellRunLoot} from "./survivor-solo-controls.mjs";
+test("auto sell is opt-in and preserves unidentified, modified, high quality and unknown-price drops",()=>{
+ const plain={id:1,quality:0},blue={id:2,quality:2},hidden={id:1,quality:0,unid:true},refined={id:1,quality:0,refine:1},unknown={id:3,quality:0},carded={id:1,quality:0,cards:[4001]};
+ const loot=[plain,blue,hidden,refined,unknown,carded],price=i=>i.id===1?124:null;
+ assert.deepEqual(autoSellRunLoot(loot,-1,price),{kept:loot,zeny:0,count:0});
+ assert.deepEqual(autoSellRunLoot(loot,0,price),{kept:loot.slice(1),zeny:124,count:1});
+ assert.equal(autoSellRunLoot([plain],0,price,Number.MAX_SAFE_INTEGER).count,0);
 });
