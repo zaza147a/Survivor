@@ -586,7 +586,7 @@ function survivorPotionPitcherHeal(game,rank,random=Math.random){
   const research=Math.min(10,Math.max(0,game.stats.ext?.renewalPotionResearch??game.skillLevel?.("ro_am_learningpotion")??0));
   const base=[45,105,175,325,325][lv-1]+Math.floor(random()*(lv*20+1));
   const spirit=survivorSpiritActive(game,"ro_sl_alchemist")?1+(game.charExp?.level??1)/100:1;
-  return Math.floor(base*(1+.1*lv+.05*research)*spirit*(1+.02*(game.stats.vit??0))*(1+.1*(game.skillLevel?.("hp_recovery")??0)));
+  return Math.floor(base*(100+10*lv+5*research)/100*spirit*(100+2*(game.stats.vit??0))/100*(100+10*(game.skillLevel?.("hp_recovery")??0))/100);
 }
 function survivorRenewalSupport(game, weapon, skill, aim) {
   const rank = survivorBaseSkillRank(game, weapon);
