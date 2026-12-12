@@ -84,3 +84,9 @@ export function selectPlagiarism(character,id,catalog){
  if(id!==null&&!plagiarismRank(character,id,catalog))return null;
  return {...character,plagiarismSkill:id};
 }
+
+export function oreRefineRate(character,base){
+ if(!Number.isFinite(base)||base<0)return 0;
+ const bonus=character?.job==="blacksmith"&&(inheritedSkills(character).ore_discovery??0)>0;
+ return Math.min(100,Math.round(base*(bonus?1.1:1)*1e8)/1e8);
+}
