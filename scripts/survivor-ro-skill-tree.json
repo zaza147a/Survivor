@@ -76,12 +76,6 @@
       "inherits": [],
       "skills": [
         {
-          "key": "MG_SRECOVERY",
-          "max": 10,
-          "requires": {},
-          "id": "sp_recovery"
-        },
-        {
           "key": "MG_SIGHT",
           "max": 1,
           "requires": {},
@@ -545,12 +539,6 @@
           "id": "peaceful_break"
         },
         {
-          "key": "TK_SPTIME",
-          "max": 10,
-          "requires": {},
-          "id": "ro_tk_sptime"
-        },
-        {
           "key": "TK_POWER",
           "max": 5,
           "requires": {},
@@ -561,7 +549,6 @@
           "max": 7,
           "requires": {
             "TK_HPTIME": 5,
-            "TK_SPTIME": 5,
             "TK_POWER": 5
           },
           "id": "mild_wind"
@@ -674,17 +661,9 @@
           "id": "ro_nj_bunsinjyutsu"
         },
         {
-          "key": "NJ_NINPOU",
-          "max": 10,
-          "requires": {},
-          "id": "ro_nj_ninpou"
-        },
-        {
           "key": "NJ_KOUENKA",
           "max": 10,
-          "requires": {
-            "NJ_NINPOU": 1
-          },
+          "requires": {},
           "id": "flaming_petals"
         },
         {
@@ -699,7 +678,6 @@
           "key": "NJ_BAKUENRYU",
           "max": 5,
           "requires": {
-            "NJ_NINPOU": 10,
             "NJ_KAENSIN": 7
           },
           "id": "ro_nj_bakuenryu"
@@ -707,9 +685,7 @@
         {
           "key": "NJ_HYOUSENSOU",
           "max": 10,
-          "requires": {
-            "NJ_NINPOU": 1
-          },
+          "requires": {},
           "id": "ro_nj_hyousensou"
         },
         {
@@ -724,7 +700,6 @@
           "key": "NJ_HYOUSYOURAKU",
           "max": 5,
           "requires": {
-            "NJ_NINPOU": 10,
             "NJ_SUITON": 7
           },
           "id": "ro_nj_hyousyouraku"
@@ -732,9 +707,7 @@
         {
           "key": "NJ_HUUJIN",
           "max": 10,
-          "requires": {
-            "NJ_NINPOU": 1
-          },
+          "requires": {},
           "id": "lightning_strike"
         },
         {
@@ -749,7 +722,6 @@
           "key": "NJ_KAMAITACHI",
           "max": 5,
           "requires": {
-            "NJ_NINPOU": 10,
             "NJ_RAIGEKISAI": 5
           },
           "id": "ro_nj_kamaitachi"
@@ -757,9 +729,7 @@
         {
           "key": "NJ_NEN",
           "max": 5,
-          "requires": {
-            "NJ_NINPOU": 5
-          },
+          "requires": {},
           "id": "ninja_soul"
         },
         {
@@ -1964,12 +1934,6 @@
       ],
       "skills": [
         {
-          "key": "MG_SRECOVERY",
-          "max": 10,
-          "requires": {},
-          "id": "sp_recovery"
-        },
-        {
           "key": "MG_SAFETYWALL",
           "max": 10,
           "requires": {
@@ -1982,8 +1946,7 @@
           "key": "ALL_RESURRECTION",
           "max": 4,
           "requires": {
-            "PR_STRECOVERY": 1,
-            "MG_SRECOVERY": 4
+            "PR_STRECOVERY": 1
           },
           "id": "ro_all_resurrection"
         },
@@ -2053,17 +2016,10 @@
           "id": "ro_pr_kyrie"
         },
         {
-          "key": "PR_MAGNIFICAT",
-          "max": 5,
-          "requires": {},
-          "id": "magnificat"
-        },
-        {
           "key": "PR_GLORIA",
           "max": 5,
           "requires": {
-            "PR_KYRIE": 4,
-            "PR_MAGNIFICAT": 3
+            "PR_KYRIE": 4
           },
           "id": "ro_pr_gloria"
         },
@@ -2990,9 +2946,7 @@
         {
           "key": "SL_KAINA",
           "max": 7,
-          "requires": {
-            "TK_SPTIME": 1
-          },
+          "requires": {},
           "id": "ro_sl_kaina"
         },
         {

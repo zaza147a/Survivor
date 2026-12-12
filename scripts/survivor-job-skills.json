@@ -14,7 +14,6 @@
       "auto_berserk"
     ],
     "mage": [
-      "sp_recovery",
       "sight",
       "napalm",
       "safety_wall",
@@ -88,7 +87,6 @@
       "ro_tk_dodge",
       "ro_tk_jumpkick",
       "peaceful_break",
-      "ro_tk_sptime",
       "kihop",
       "mild_wind",
       "ro_tk_highjump",
@@ -106,7 +104,6 @@
       "ro_nj_kirikage",
       "cicada",
       "ro_nj_bunsinjyutsu",
-      "ro_nj_ninpou",
       "flaming_petals",
       "ro_nj_kaensin",
       "ro_nj_bakuenryu",
@@ -280,7 +277,6 @@
       "ro_dc_winkcharm"
     ],
     "priest": [
-      "sp_recovery",
       "safety_wall",
       "ro_all_resurrection",
       "ro_pr_macemastery",
@@ -292,7 +288,6 @@
       "ro_pr_slowpoison",
       "ro_pr_strecovery",
       "ro_pr_kyrie",
-      "magnificat",
       "ro_pr_gloria",
       "ro_pr_lexdivina",
       "ro_pr_turnundead",
@@ -493,10 +488,6 @@
       "name": "飛腳踢",
       "rank": 7
     },
-    "ro_tk_sptime": {
-      "name": "快樂的休息",
-      "rank": 10
-    },
     "ro_tk_highjump": {
       "name": "跳高",
       "rank": 5
@@ -527,10 +518,6 @@
     },
     "ro_nj_bunsinjyutsu": {
       "name": "幻影分身",
-      "rank": 10
-    },
-    "ro_nj_ninpou": {
-      "name": "忍術修練",
       "rank": 10
     },
     "ro_nj_kaensin": {
@@ -3621,12 +3608,6 @@
       "delay": 1400,
       "behavior": "souls"
     },
-    "sp_recovery": {
-      "key": "MG_SRECOVERY",
-      "name": "禪心",
-      "rank": 10,
-      "kind": "review"
-    },
     "stone_curse": {
       "key": "MG_STONECURSE",
       "name": "石化術",
@@ -4255,12 +4236,6 @@
         200
       ]
     },
-    "ro_nj_ninpou": {
-      "key": "NJ_NINPOU",
-      "name": "忍術修練",
-      "rank": 10,
-      "kind": "review"
-    },
     "ro_nj_raigekisai": {
       "key": "NJ_RAIGEKISAI",
       "name": "雷擊碎",
@@ -4504,14 +4479,6 @@
       "name": "權杖使用熟練度",
       "rank": 10,
       "kind": "maceMastery"
-    },
-    "magnificat": {
-      "key": "PR_MAGNIFICAT",
-      "name": "聖母之頌歌",
-      "rank": 5,
-      "kind": "review",
-      "magic": true,
-      "target": "Self"
     },
     "magnus_exorcismus": {
       "key": "PR_MAGNUS",
@@ -5616,12 +5583,6 @@
       ],
       "duration": 300000
     },
-    "ro_tk_sptime": {
-      "key": "TK_SPTIME",
-      "name": "快樂的休息",
-      "rank": 10,
-      "kind": "review"
-    },
     "tornado_kick": {
       "key": "TK_STORMKICK",
       "name": "迴旋踢",
@@ -6247,6 +6208,10 @@
     "ro_bs_steel",
     "ro_bs_sword",
     "ro_bs_twohandsword",
-    "ro_cr_reflectshield"
+    "ro_cr_reflectshield",
+    "magnificat",
+    "ro_nj_ninpou",
+    "ro_tk_sptime",
+    "sp_recovery"
   ]
 }

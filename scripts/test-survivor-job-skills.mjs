@@ -38,7 +38,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 356);
+  assert.equal(Object.keys(renewal).length, 352);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -2811,5 +2811,21 @@ test("Removed crafting and reflection leave valid prerequisites for combat skill
     assert.equal(abilities.survivorCatalogJobPool(job).includes(id), false);
     assert.equal(abilities.survivorRenewalAllowed(id), false);
     assert.ok(Object.values(tree.jobs).every(row => row.skills.every(skill => skill.id !== id)));
+  }
+});
+
+test("Removed SP regeneration does not lock Ninja spells or other surviving skill paths", () => {
+  const tree = read("./survivor-ro-skill-tree.json");
+  const expected = {
+    ninja: ["ro_nj_bakuenryu", {NJ_KAENSIN: 7}],
+    priest: ["ro_pr_gloria", {PR_KYRIE: 4}],
+    taekwon: ["mild_wind", {TK_HPTIME: 5, TK_POWER: 5}],
+  };
+  for (const [job, [id, requires]] of Object.entries(expected)) {
+    assert.deepEqual(tree.jobs[job].skills.find(skill => skill.id === id).requires, requires);
+  }
+  for (const id of ["ro_nj_ninpou", "sp_recovery", "magnificat", "ro_tk_sptime"]) {
+    assert.ok(survivorSkillCatalog.removed.includes(id));
+    assert.equal(abilities.survivorRenewalAllowed(id), false);
   }
 });
