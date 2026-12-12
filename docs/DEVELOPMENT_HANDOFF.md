@@ -207,3 +207,5 @@
 - dfbd1e6 / 78103e8 / 02abaf1 / 403767c：核對固定rAthena battle.cpp普通武器DEF (4000+DEF)/(4000+10DEF)及魔法MDEF (1000+MDEF)/(1000+10MDEF)，先硬防後扣軟防，獨立helper支援ignoreDefense及邊界測試；生成單人版damageEnemy接入已通過原版映射的物理普攻及通用Renewal attack明確magic=true事件，排除final與怒爆附加。現於native乘區後套用，非完整原版傷害階段；特殊地面魔法、技能物理傷害、穿刺、無限防禦、負硬DEF、怪物對玩家、完整暴擊及異常修正尚待整合，不宣稱全技能生效。前版a20fe8e CI 48930560614 success，本輪CI及瀏覽器尚未確認；未改其他分支或職業平衡。
 
 - 2cf3932 / 6f372a7 / 87b5800：固定rAthena battle.cpp確認普攻完全迴避在暴擊及一般命中前判定（flee2/1000）；新增helper及回歸測試，生成單人版兩處明確普通近身攻擊事件接入怪物HIT、玩家FLEE/完全迴避與硬軟DEF。成功命中改用Renewal DEF替代native armor/DEF，保留其他減傷乘區；無完整映射仍走native。怪物攻擊基礎傷害仍用現有p.damage/e.damage，怪物暴擊、遠程/魔法/特殊技能、多人端、完全迴避獨立特效及圍攻FLEE懲罰未完成。前版fb57858 CI 48930791950查詢時in_progress，本輪CI與瀏覽器未確認。未改其他分支或職業平衡。
+
+- b57138c：前版054a26f CI 48930942077 的79項測試全部通過，但Build the solo client失敗，原因prepare-client.py已將hurtPlayer第四參數改成element，而solo patch仍找舊簽名。修正為保留element第四參數，普通近戰分類使用第五參數，兩處呼叫傳undefined保留原元素推導。未改戰鬥倍率或測試；新CI及部署尚待確認。未修改其他分支。
