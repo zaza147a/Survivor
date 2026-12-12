@@ -67,7 +67,7 @@ function survivorOriginalGearStats(item,refine){
                           'function kn(a,e=a.refine??0){const original=survivorOriginalGearStats(a,e);if(original)return {atk:original.atk,matk:original.matk,def:original.def+original.armorRefine/100};const t=B_(a),s=ed(e);')
     # Accumulate original armor refine DEF once, not one rounded value per slot.
     source = replace_once(source, 'for(const{inst:v}of zo(a)){const x=kn(v);',
-                          'let survivorArmorRefineTotal=0;for(const{inst:v}of zo(a)){const original=survivorOriginalGearStats(v,v.refine??0);const x=original??kn(v);if(original){survivorArmorRefineTotal+=original.armorRefine;const extra=renewalEquipmentRefineBonuses(survivorOriginalEquipment[v.itemId],v.refine??0).effects;o.push(stats=>{for(const key of ["def","matk","dex"])if(Number.isFinite(stats[key])&&Number.isFinite(extra[key]))stats[key]+=extra[key]})};')
+                          'let survivorArmorRefineTotal=0;for(const{inst:v}of zo(a)){const original=survivorOriginalGearStats(v,v.refine??0);const x=original??kn(v);if(original){survivorArmorRefineTotal+=original.armorRefine;const row=survivorOriginalEquipment[v.itemId],extra=renewalEquipmentRefineBonuses(row,v.refine??0).effects,flat=renewalEquipmentFlatBonuses(row).effects;o.push(stats=>{for(const key of ["str","agi","vit","int","dex","luk","maxHp","def","matk"])if(Number.isFinite(stats[key]))stats[key]+=(flat[key]??0)+(extra[key]??0);if(Number.isFinite(stats.atk))stats.atk+=flat.baseAtk??0;if(Number.isFinite(stats.critChance))stats.critChance+=(flat.critical??0)/100})};')
     source = replace_once(source, 'const m=Zn(a);if(m)for(const v of F5(m))',
                           'if(survivorArmorRefineTotal)o.push(v=>{v.def+=Math.floor((survivorArmorRefineTotal+50)/100)});const m=Zn(a);if(m)for(const v of F5(m))')
     # Apply audited original card flat stats only; retain unsupported effects as metadata.
@@ -92,21 +92,28 @@ function survivorApplyOriginalCard(stats,id){
                           'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
     source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalPriorityWeaponUpdate,renewalCanUseAttackChannel,renewalEquipmentAspd,renewalEquipmentAspdBonuses,renewalEquipmentRefineBonuses} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalPriorityWeaponUpdate,renewalCanUseAttackChannel,renewalEquipmentAspd,renewalEquipmentAspdBonuses,renewalEquipmentRefineBonuses,renewalEquipmentFlatBonuses} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
   let hardDef=0,hardMdef=0,refine=0,complete=true;
+  const gearFlat={hit:0,flee:0,perfectFlee:0,critical:0};
   for(const {inst} of equipped){
     const gear=survivorOriginalGearStats(inst,inst.refine??0);
     if(gear){hardDef+=gear.def;refine+=gear.armorRefine;}
     else complete=false;
     const row=survivorOriginalEquipment[inst.itemId];
     if(row?.Type==="Armor"&&Number.isFinite(row.MagicDefense))hardMdef+=row.MagicDefense;
-    if(gear)hardDef+=renewalEquipmentRefineBonuses(row,inst.refine??0).effects.def??0;
+    if(gear){
+      const flat=renewalEquipmentFlatBonuses(row).effects;
+      hardDef+=(renewalEquipmentRefineBonuses(row,inst.refine??0).effects.def??0)+(flat.def??0);
+      hardMdef+=flat.mdef??0;
+      for(const key of Object.keys(gearFlat))gearFlat[key]+=flat[key]??0;
+    }
     for(const id of inst.cards??[]){if(!id)continue;const card=survivorOriginalCards[id];if(card)cards.push(card);else complete=false;}
   }
   const bonuses=renewalCollectCardFlatBonuses(cards);
+  for(const key of Object.keys(gearFlat))bonuses[key]=(bonuses[key]??0)+gearFlat[key];
   const equipmentIds=equipped.map(({inst})=>inst.itemId);
   bonuses.def+=hardDef+Math.floor((refine+50)/100);
   bonuses.mdef+=hardMdef;
