@@ -13,7 +13,12 @@ export function initialJobProgress(job) {
 }
 export function skillPoints(progress) {return Math.max(0,(progress?.level??1)-1);}
 export function saveCurrentJob(character) {
-  const old=character.jobProgress??{};
+  const old={...character.jobProgress};
+  const parent=secondParents[character.job], legacy=character.localSecondJob;
+  // Preserve earned parent progress for saves promoted by the original client.
+  if(parent&&!old[parent]&&legacy?.base===parent&&Number.isInteger(legacy.baseJobLevel)&&legacy.baseJobLevel>=50){
+    old[parent]={...initialJobProgress(parent),level:legacy.baseJobLevel,exp:legacy.baseJobExp??0};
+  }
   const previous=old[character.job]??initialJobProgress(character.job);
   return {...old,[character.job]:{...previous,level:character.jobLevel??previous.level,exp:character.jobExp??0,skills:structuredClone(character.roSkills??previous.skills),stats:structuredClone(character.stats??previous.stats),equipment:structuredClone(character.equipped??previous.equipment)}};
 }
