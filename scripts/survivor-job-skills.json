@@ -88,9 +88,7 @@
       "ro_tk_jumpkick",
       "peaceful_break",
       "kihop",
-      "mild_wind",
-      "ro_tk_highjump",
-      "ro_tk_mission"
+      "mild_wind"
     ],
     "ninja": [
       "dagger_throwing",
@@ -483,14 +481,6 @@
     "ro_tk_jumpkick": {
       "name": "飛腳踢",
       "rank": 7
-    },
-    "ro_tk_highjump": {
-      "name": "跳高",
-      "rank": 5
-    },
-    "ro_tk_mission": {
-      "name": "太拳任務",
-      "rank": 1
     },
     "ro_nj_zenynage": {
       "name": "投擲金錢",
@@ -5555,7 +5545,7 @@
       "key": "TK_DODGE",
       "name": "落法",
       "rank": 1,
-      "kind": "review",
+      "kind": "tumble",
       "target": "Self"
     },
     "heel_drop": {
@@ -5577,38 +5567,36 @@
         300
       ]
     },
-    "ro_tk_highjump": {
-      "key": "TK_HIGHJUMP",
-      "name": "跳高",
-      "rank": 5,
-      "kind": "review",
-      "target": "Self"
-    },
     "peaceful_break": {
       "key": "TK_HPTIME",
       "name": "平安的休息",
       "rank": 10,
-      "kind": "review"
+      "kind": "peacefulBreak"
     },
     "ro_tk_jumpkick": {
       "key": "TK_JUMPKICK",
       "name": "飛腳踢",
       "rank": 7,
-      "kind": "review",
-      "target": "Attack"
-    },
-    "ro_tk_mission": {
-      "key": "TK_MISSION",
-      "name": "太拳任務",
-      "rank": 1,
-      "kind": "review",
-      "target": "Self"
+      "kind": "attack",
+      "target": "Attack",
+      "range": 9,
+      "element": "Weapon",
+      "hits": -3,
+      "ratio": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
     },
     "kihop": {
       "key": "TK_POWER",
       "name": "加油",
       "rank": 5,
-      "kind": "review"
+      "kind": "kihop"
     },
     "ro_tk_readycounter": {
       "key": "TK_READYCOUNTER",
@@ -6347,6 +6335,8 @@
     "ro_sl_high",
     "ro_sl_supernovice",
     "ro_sl_kaina",
-    "ro_sl_kaite"
+    "ro_sl_kaite",
+    "ro_tk_highjump",
+    "ro_tk_mission"
   ]
 }
