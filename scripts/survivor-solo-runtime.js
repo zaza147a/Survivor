@@ -69,10 +69,10 @@ function survivorBindHindsightSelector(game){
   selector.value=game.survivorHindsightChoice??"";
   selector.onchange=()=>{if(W===game&&ids.includes(selector.value))game.survivorHindsightChoice=selector.value;};
 }
-function survivorBindAttackElementSelectors(game){
+function survivorBindAttackElementSelectors(game,prefix="solo-attack-element-",active=()=>W===game){
   const names={neutral:"無",fire:"火",water:"水",wind:"風",earth:"地",holy:"聖",dark:"暗",ghost:"念",poison:"毒","":"不使用"};
   for(const [kind,label,field] of [["wind","溫暖的風","survivorMildWind"],["converter","肯貝特","survivorConverterElement"],["arrow","箭矢","survivorArrowElement"]]){
-    const selector=document.getElementById("solo-attack-element-"+kind);
+    const selector=document.getElementById(prefix+kind);
     if(!selector)continue;
     const options=survivorElementOptions(game,kind);
     selector.hidden=!options.length;
@@ -80,7 +80,7 @@ function survivorBindAttackElementSelectors(game){
     if(kind==="arrow"&&!game[field]){const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="箭矢：原始屬性";placeholder.disabled=true;selector.append(placeholder);}
     for(const element of options){const option=document.createElement("option");option.value=element;option.textContent=label+"："+names[element];selector.append(option);}
     selector.value=game[field]??"";
-    selector.onchange=()=>{if(W===game&&game.state!=="over")survivorSelectAttackElement(game,kind,selector.value);selector.value=game[field]??"";};
+    selector.onchange=()=>{if(active()&&game.state!=="over")survivorSelectAttackElement(game,kind,selector.value);selector.value=game[field]??"";};
   }
 }
 function survivorBindFieldSelector(game){
