@@ -277,3 +277,13 @@ test("original status resistance and attack chance use ten-thousandths",()=>{
  assert.equal(renewalStatusChance(500,20000),0);
  assert.equal(renewalStatusChance(NaN),null);
 });
+
+import {renewalWeaponStatusHit} from "./survivor-renewal-stats.mjs";
+test("weapon status procs roll independently with original rates and ignore unsupported statuses",()=>{
+ const rates={freeze:500,stun:700,blind:500,silence:10000};
+ const rolls=[.049,.07,.01];let i=0;
+ assert.deepEqual(renewalWeaponStatusHit(rates,()=>rolls[i++]),{freeze:3,freezeChance:1,blind:5,blindChance:1});
+ assert.equal(i,3);
+ assert.deepEqual(renewalWeaponStatusHit({stun:700},()=>.069),{stun:4.5,stunChance:1});
+ assert.deepEqual(renewalWeaponStatusHit({silence:10000},()=>{throw Error("unexpected roll")}),{});
+});
