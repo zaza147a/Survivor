@@ -257,3 +257,5 @@
 - 1595167 / 0ced6c5：核對native damageEnemy暴擊乘區與enemyArrow命中路徑，生成單人版已明確分類原武器普攻套用遠距增傷（ranged tag）及暴擊傷害（加到既有crit multiplier）；普通怪物fx_arrow且有ranged.arrow的非固定傷害套用遠距抗性。未覆蓋其他技能、特殊投射物及未映射普攻；遠距倍率階段仍屬native過渡，未核對完整原版cardfix分層，未新增本輪獨立測試。前版267f70b CI 48936638159查詢時in_progress，本輪CI及瀏覽器未確認。未改其他分支或職業平衡。
 
 - 0c50b8a / 6bab678 / 1bed0a7：新增原版裝備/卡片種族、體型、屬性增傷與抗性固定數值解析，依組內加總、組間相乘的過渡公式；單人版已映射武器普攻在Renewal防禦前套用目標種族/體型/防禦屬性增傷。抗性目前僅helper未接入hurtPlayer，攻擊屬性與防禦屬性尚未還原；RC2、玩家種族、複雜條件及完整原版cardfix分層未實裝。新增Hydra/Vadon/Orc Warrior/Whisper及合成體型測試。前版375a158 CI 48936770749查詢時in_progress，本輪CI及瀏覽器未確認；未改其他分支或職業平衡。
+
+- 2f7b731 / b9acd7a：生成單人版hurtPlayer對明確普通近戰及普通箭矢接入種族/體型/攻擊屬性抗性，非固定傷害才套用；怪物種族與體型使用原版映射，無映射不猜測，普通攻擊未標元素暫按Neutral，非以怪物防禦屬性推測。保留負抗性與既有native倍率，尚非完整Renewal cardfix；特殊技能、武器與防具屬性、相剋表及多人端待接入。新增Orc Warrior/Marse/Whisper組合及無映射測試。前版ca8ea7a CI 48936933198 success；本輪CI及瀏覽器未確認。未改其他分支或職業平衡。
