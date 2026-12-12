@@ -92,7 +92,7 @@ function survivorApplyOriginalCard(stats,id){
                           'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
     source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalPriorityWeaponUpdate} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
@@ -183,7 +183,7 @@ function survivorSharedAttackInterval(game){
   return renewalCapBasicInterval(interval,game.stats.ext?.renewalAdrenaline??0)??.14;
 }
 function survivorAttachRecovery(game){
-  game.survivorCanAttack=weapon=>!(weapon.id===game.basicAttack||survivorAttackCard(weapon.id))||renewalAttackRecoveryReady(game);
+  game.survivorCanAttack=weapon=>!(weapon.id===game.basicAttack||survivorAttackCard(weapon.id))||(renewalAttackRecoveryReady(game)&&!(weapon.id===game.basicAttack&&game.survivorActiveCastPending));
   game.survivorCommitAttack=weapon=>{
     if(weapon.id!==game.basicAttack&&!survivorAttackCard(weapon.id))return;
     const skill=survivorRenewal[weapon.id];
@@ -235,6 +235,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'Math.max(1,Math.round((e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))',
                           'Math.max(1,Math.round(survivorAvoidance==="hit"?(renewalDefenseDamage(e,this.stats.ext.renewalDerived,"weapon")??e)*(1-y):(e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))')
     source = replace_once(source, 'b&&kj(b,y);', 'b&&kj(b,y);survivorApplyBasicAdrenaline(this,b);survivorAttachRecovery(this);')
+    source = replace_once(source, 'for(const A of this.weapons)A.update(e,this);', 'renewalPriorityWeaponUpdate(this,e,survivorAttackCard);')
     # Six-stat affixes are applied once, without the legacy refine multiplier.
     # User's equipment rule: no built-in custom bonuses or map-tier growth.
     # Original item scripts are a separate future audit, not silently substituted.
