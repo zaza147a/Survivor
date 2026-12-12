@@ -1142,8 +1142,22 @@ function survivorEquipLoadoutPassives(game) {
 }
 
 // Original RO skill level belongs to the character; run rank is a separate upgrade counter.
+function survivorEquipmentGrantedRanks(character,weaponType,shield,accept){
+  const equipped=zo(character);
+  const rows=equipped.flatMap(({inst})=>[survivorOriginalEquipment[inst.itemId],...(inst.cards??[]).map(id=>survivorOriginalCards[id])]);
+  const grants=renewalCollectEquipmentSkills(rows).granted;
+  const ranks={};
+  for(const [id,skill] of Object.entries(survivorRenewal)){
+    const rank=grants[skill.key];
+    if(!(rank>0)||!accept(id)||!we[id])continue;
+    if(we[id].weapons&&!we[id].weapons.includes(weaponType??""))continue;
+    if(we[id].needsShield&&!shield)continue;
+    ranks[id]=Math.min(skill.rank,rank);
+  }
+  return ranks;
+}
 function survivorConfiguredAttackRanks(character, weaponType, shield) {
-  const ranks = {};
+  const ranks = survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAttackCard);
   for (const [nodeId, points] of Object.entries(character.talents ?? {})) {
     const node = It[nodeId];
     if (!node || !ao(character.job).includes(node.job) || !(points > 0)) continue;
@@ -1162,7 +1176,7 @@ function survivorAutomaticSupport(id) {
   return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","sightBlaster","quagmire","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
-  const ranks={};
+  const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
   for(const [nodeId,points] of Object.entries(character.talents??{})){
     const node=It[nodeId];
     if(!node||!ao(character.job).includes(node.job)||!(points>0))continue;
