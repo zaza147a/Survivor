@@ -123,7 +123,7 @@ function survivorAttackCard(id) {
 }
 function survivorRenewalIsPassive(kind) {
   return ["blessing", "increaseAgi", "angelus", "concentrate", "owl", "vulture", "snakeeye", "singleaction",
-    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "monkDodge", "ironHand", "advancedBook", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
+    "hpRecovery", "movingRecovery", "dodge", "fatalBlow", "autoBerserk", "riding", "cavalierMastery", "divineProtection", "demonBane", "beastBane", "monkDodge", "ironHand", "advancedBook", "dragonology", "faith", "shurikenTraining", "chainAction", "doubleAttack", "rightMastery", "leftMastery", "sonicAcceleration", "hiltBinding", "weaponResearch", "skinTemper"].includes(kind) || Object.hasOwn(survivorRenewalWeapons, kind);
 }
 
 function survivorRenewalDescription(id, rank = 1) {
@@ -181,6 +181,8 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_mo_dodge") return "普通物理迴避增加 " + Math.floor(3 * rank / 2) + " 點。";
   if (id === "ro_mo_ironhand") return "空手或裝備拳套時，武器攻擊追加 " + 3 * rank + " 點傷害。";
   if (id === "ro_sa_advancedbook") return "裝備書籍時，武器攻擊追加 " + 3 * rank + " 點傷害，並增加攻速（效果依AGI）。";
+  if (id === "ro_sa_dragonology") return "INT增加 " + Math.ceil(rank / 2) + "。對龍族的武器傷害增加 " + 4 * rank + "％、魔法傷害增加 " + 2 * rank + "％，受到已辨識的龍族普通攻擊傷害降低 " + 4 * rank + "％。";
+  if (id === "ro_pr_gloria") return "自身LUK增加30，持續 " + survivorRenewalValue(skill.duration, rank) / 1000 + " 秒（倖存者適配）。";
   if (id === "ro_ht_landmine") return "地雷被踩中時，以DEX、INT、Base和技能等級計算單體地屬性傷害，並以10％基礎機率暈眩。";
   if (id === "ro_ht_blastmine") return "定時爆炸陷阱被踩中時，將風屬性傷害分攤給周圍3×3格內的敵人。";
   if (id === "claymore_trap") return "爆散陷阱被踩中時，將火屬性傷害分攤給周圍5×5格內的敵人，傷害取決於DEX、INT、Base和技能等級。";
@@ -273,6 +275,11 @@ function survivorRenewalPassive(stats, rank, skill) {
   if (kind === "monkDodge") stats.ext.renewalMonkFlee = Math.floor(3 * survivorTenRank(rank) / 2);
   if (kind === "ironHand") stats.ext.renewalIronHand = survivorTenRank(rank);
   if (kind === "advancedBook") stats.ext.renewalAdvancedBook = survivorTenRank(rank);
+  if (kind === "dragonology") {
+    const level = Math.min(5, survivorTenRank(rank));
+    stats.int += Math.ceil(level / 2);
+    stats.ext.renewalDragonology = level;
+  }
   if (kind === "faith") {
     stats.maxHp += 200 * rank;
     stats.ext.renewalFaith = rank;
@@ -406,6 +413,10 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       survivorSetRenewalBuff(game,weapon.id,Math.min(10,Math.max(5,rank*2)),stats=>{stats.ext[key]=true;});
       return true;
     }
+    case "gloria":
+      if (game.survivorRenewalBuffs?.get(weapon.id)?.until > game.time) return false;
+      buff(stats => { stats.luk += 30; });
+      return true;
     case "loud":
       buff(stats => { stats.str += 4; stats.atk += 30; });
       coffeePlayImpact(game, game.player, "str_loud");
@@ -1000,6 +1011,17 @@ function survivorWeaponMasteryBonus(ext) {
 
 function survivorBookAspdRate(context, rank) {
   return context?.weaponType === "Book" && !context.dualWield ? Math.ceil(survivorTenRank(rank) / 2) : 0;
+}
+
+function survivorDragonAffinity(rates, monster, rank, {incoming = false, attackElement = null, kind} = {}) {
+  const level = Math.min(5, survivorTenRank(rank));
+  if (level > 0 && monster?.Race === "Dragon" && (incoming || kind === "weapon" || kind === "magic")) {
+    const field = incoming ? "resistRace" : "damageRace";
+    const race = rates?.[field];
+    const amount = level * (!incoming && kind === "magic" ? 2 : 4);
+    rates = {...rates, [field]: {...race, dragon: (race?.dragon ?? 0) + amount}};
+  }
+  return renewalAffinityMultiplier(rates, monster, {incoming, attackElement});
 }
 
 function survivorBeastBaneBonus(monster, rank) {
@@ -2186,6 +2208,9 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if (id === "ro_pr_gloria") {
+      return game.survivorRenewalBuffs?.get(id)?.until > game.time ? null : {kind: "self", e: game.player};
+    }
     if (id === "ro_al_pneuma" && game.survivorPneuma?.end > game.time) return null;
     if (id === "auto_guard" && (!game.loadout?.shield || game.survivorAutoGuard?.end > game.time)) return null;
     if (id === "ro_cr_shrink" && (!game.loadout?.shield || !(game.survivorAutoGuard?.end > game.time) ||
@@ -2353,7 +2378,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","poisonReact","detoxify","cure","loud","gloria"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);

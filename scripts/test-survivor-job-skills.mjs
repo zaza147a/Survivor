@@ -1,4 +1,4 @@
-import {renewalApplyDefenseRates,renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalBaseStats as baseForCardTest} from './survivor-renewal-stats.mjs';
+import {renewalCanonicalElement,renewalAffinityMultiplier,renewalApplyDefenseRates,renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalBaseStats as baseForCardTest} from './survivor-renewal-stats.mjs';
 import './native-host.mjs';
 import {renewalMonsterRecord,renewalAttributeRate,renewalBlacksmithModifiers,renewalWeaponAttackComponent,renewalResearchHitChance,renewalWeaponSizeRate,renewalWeaponCatalog,renewalRefineBonus,renewalQualityBase,renewalEquippedWeaponStats,renewalArmorRefineDefense,renewalRefineQuote,renewalRefineOutcome,renewalRollAffixes,renewalAffixStats,renewalCardEffects} from './survivor-renewal-stats.mjs';
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ const manifest = read('../client/assets/manifest.json');
 const registry = {...we};
 const scope = {
   Wt, za, It, we: registry, ao, VE, survivorSkillCatalog,
-  renewalMonsterRecord,renewalAttributeRate,
+  renewalMonsterRecord,renewalAttributeRate,renewalAffinityMultiplier,
   survivorMonsterCatalog:read('./survivor-renewal-monsters.json').monsters,
   survivorMonsterMapping:read('./survivor-renewal-monster-map.json').mapping,
   survivorAttributeTable:read('./survivor-renewal-attributes.json').table,
@@ -29,7 +29,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
+    + '\n({survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorRenewalAttack, survivorDoubleAttackProfile, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorDamageIceWall, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorRenewalStats, survivorRenewalPassive, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -2260,13 +2260,13 @@ test("Beast Bane is an original passive and grants four mastery damage per rank 
   assert.equal(abilities.survivorBeastBaneBonus(null,10),0);
 });
 
-test("solo damage pipeline adds Beast Bane once on identified weapon hits only", () => {
+test("solo damage pipeline applies race bonuses and mastery only in classified lanes", () => {
   const generator = readFileSync(new URL("./prepare-solo-site.py", import.meta.url),"utf8");
   const pipeline = generator.match(/function survivorDamageAfterDefense\(game,enemy,damage,hit\)\{[\s\S]+?\n\}/u)?.[0];
   assert.ok(pipeline);
   const damage = runInNewContext(pipeline + "\nsurvivorDamageAfterDefense", {
     renewalMonsterRecord:enemy=>enemy.record, survivorMonsterCatalog:{}, survivorMonsterMapping:{},
-    survivorEffectiveMonsterStats:()=>({}), renewalAffinityMultiplier:()=>1,
+    survivorEffectiveMonsterStats:()=>({}), survivorDragonAffinity:abilities.survivorDragonAffinity,
     survivorAcolyteMonsterBonus:()=>0, survivorAutoBerserkActive:()=>false,
     survivorBeastBaneBonus:abilities.survivorBeastBaneBonus,
     survivorWeaponMasteryBonus:abilities.survivorWeaponMasteryBonus,
@@ -2286,6 +2286,12 @@ test("solo damage pipeline adds Beast Bane once on identified weapon hits only",
   game.stats.ext.renewalLoadout.weaponType="Book";
   assert.equal(damage(game,{record:{Race:"Fish"}},100,{survivorAttackKind:"weapon"}),80);
   assert.equal(damage(game,{record:{Race:"Fish"}},100,{survivorAttackKind:"magic"}),50);
+  Object.assign(game.stats.ext,{renewalDragonology:5,renewalLoadout:{weaponType:"Staff",affinityRates:{damageRace:{dragon:10}}}});
+  const dragon={record:{Race:"Dragon"}};
+  assert.equal(damage(game,dragon,100,{survivorCritical:false}),65);
+  assert.equal(damage(game,dragon,100,{survivorAttackKind:"weapon"}),60);
+  assert.ok(Math.abs(damage(game,dragon,100,{survivorAttackKind:"magic"})-55)<1e-9);
+  assert.equal(damage(game,dragon,100,{survivorAttackKind:"fixed",final:true}),100);
   game.stats.ext.renewalDerived.complete=false;
   assert.equal(damage(game,{record:{Race:"Fish"}},100,{survivorAttackKind:"weapon"}),100);
 });
@@ -2342,4 +2348,59 @@ test("Renewal stat refresh adds Monk's flat Flee and only accelerates equipped b
   stats.ext.renewalLoadout.weaponType="Staff";
   refresh(stats);
   assert.equal(stats.ext.renewalDerived.baseAspd,renewalBaseAspd(read("./survivor-renewal-aspd.json").jobs,"sage","Staff",stats));
+});
+
+
+test("Dragonology adds flat INT and merges Dragon race rates without mutating equipment", () => {
+  const id = "ro_sa_dragonology";
+  const stats = {int:11,ext:{}};
+  assert.equal(registry[id].kind,"passive");
+  assert.equal(abilities.survivorAttackCard(id),false);
+  registry[id].passive(stats,0,5);
+  assert.equal(stats.int,14);
+  assert.equal(stats.ext.renewalDragonology,5);
+  const dragon = {Race:"Dragon",Size:"Large"};
+  const rates = {damageRace:{dragon:10},resistRace:{dragon:10},resistSize:{large:20}};
+  assert.equal(abilities.survivorDragonAffinity(rates,dragon,5,{kind:"weapon"}),1.3);
+  assert.equal(abilities.survivorDragonAffinity(undefined,dragon,5,{kind:"magic"}),1.1);
+  assert.equal(abilities.survivorDragonAffinity(undefined,{Race:"Demon"},5,{kind:"magic"}),1);
+  assert.equal(abilities.survivorDragonAffinity(undefined,null,5,{incoming:true}),1);
+  assert.ok(Math.abs(abilities.survivorDragonAffinity(rates,dragon,5,{incoming:true})-.56)<1e-9);
+  assert.equal(rates.damageRace.dragon,10);
+  assert.equal(rates.resistRace.dragon,10);
+  const generator = readFileSync(new URL("./prepare-solo-site.py", import.meta.url),"utf8");
+  const line = generator.match(/function survivorIncomingAffinity\(game,enemy,element\)\{[\s\S]+?\n\}/u)?.[0];
+  assert.ok(line);
+  const incoming = runInNewContext(line+"\nsurvivorIncomingAffinity",{
+    renewalMonsterRecord:enemy=>enemy.record,survivorMonsterCatalog:{},survivorMonsterMapping:{},
+    survivorDragonAffinity:abilities.survivorDragonAffinity,renewalCanonicalElement,renewalAttributeRate,
+    survivorAttributeTable:scope.survivorAttributeTable,
+  });
+  assert.equal(incoming({stats},{record:dragon},undefined),.8);
+  assert.equal(incoming({stats},{record:{Race:"Brute"}},undefined),1);
+});
+
+test("Gloria automatically applies +30 LUK to self without stacking and expires at each adapted rank", () => {
+  const id="ro_pr_gloria";
+  assert.equal(abilities.survivorAutomaticSupport(id),true);
+  assert.equal(abilities.survivorAttackCard(id),false);
+  for (const [rank,duration] of [[1,6],[5,10]]) {
+    const queue=[],weapon=registry[id].create();
+    weapon.survivorBaseRank=rank;
+    const game={time:2,stats:{luk:8,haste:0,ext:{}},player:{x:0,y:0},enemiesInRadius:()=>[],
+      addBuff(){},recomputeStats(){this.stats.luk=8;abilities.survivorRenewalStats(this,this.stats);},
+      schedule(seconds,callback){queue.push({seconds,callback});}};
+    const aim=weapon.aim(game);
+    assert.equal(aim.e,game.player);
+    assert.equal(weapon.fire(game),true);
+    assert.equal(game.stats.luk,38);
+    assert.equal(weapon.aim(game),null);
+    assert.equal(weapon.fire(game,aim),false);
+    assert.equal(queue.length,1);
+    assert.equal(queue[0].seconds,duration);
+    game.time+=duration;
+    queue[0].callback();
+    assert.equal(game.stats.luk,8);
+    assert.equal(weapon.aim(game).e,game.player);
+  }
 });

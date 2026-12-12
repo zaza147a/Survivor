@@ -4597,7 +4597,9 @@
       "key": "PR_GLORIA",
       "name": "幸運之頌歌",
       "rank": 5,
-      "kind": "review",
+      "kind": "gloria",
+      "duration": [6000, 7000, 8000, 9000, 10000],
+      "delay": 2000,
       "magic": true,
       "target": "Self"
     },
@@ -4898,7 +4900,7 @@
       "key": "SA_DRAGONOLOGY",
       "name": "龍知識",
       "rank": 5,
-      "kind": "review"
+      "kind": "dragonology"
     },
     "ro_sa_elementfire": {
       "key": "SA_ELEMENTFIRE",

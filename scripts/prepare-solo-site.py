@@ -199,7 +199,9 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const kind=hit.survivorAttackKind??(hit.survivorCritical!==undefined?"weapon":null);
   if(!kind)return damage;
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
-  const adjusted=kind==="weapon"&&hit.survivorCritical!==undefined?damage*renewalAffinityMultiplier(game.stats.ext?.renewalLoadout?.affinityRates,monster):damage;
+  const rank=game.stats.ext?.renewalDragonology;
+  const existingRates=kind==="weapon"&&hit.survivorCritical!==undefined?game.stats.ext?.renewalLoadout?.affinityRates:undefined;
+  const adjusted=existingRates||(rank&&monster.Race==="Dragon")?damage*survivorDragonAffinity(existingRates,monster,rank,{kind}):damage;
   const bane=kind==="weapon"?survivorAcolyteMonsterBonus(monster,game.stats.ext?.renewalDemonBane,game.stats.ext?.renewalLoadout?.level):0;
   const prepared=kind==="weapon"&&survivorAutoBerserkActive(game)?adjusted*1.32:adjusted;
   const beastBane=kind==="weapon"?survivorBeastBaneBonus(monster,game.stats.ext?.renewalBeastBane):0;
@@ -279,12 +281,13 @@ function survivorOriginalHitElement(game,enemy,hit){
 function survivorIncomingAffinity(game,enemy,element){
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   const rates=game.stats.ext?.renewalLoadout?.affinityRates;
-  if(!rates)return 1;
+  const rank=game.stats.ext?.renewalDragonology;
+  if(!rates&&!rank)return 1;
   // An ordinary weapon attack is neutral unless explicitly attributed otherwise.
   const attackElement=element==null?"Neutral":renewalCanonicalElement(element);
   const defenseElement=game.stats.ext?.renewalLoadout?.defenseElement;
   const rate=attackElement&&defenseElement?renewalAttributeRate(survivorAttributeTable,attackElement,defenseElement,1):null;
-  return renewalAffinityMultiplier(rates,monster,{incoming:true,attackElement})*(rate===null?1:Math.max(0,rate)/100);
+  return survivorDragonAffinity(rates,monster,rank,{incoming:true,attackElement})*(rate===null?1:Math.max(0,rate)/100);
 }
 function survivorIncomingWeaponDefense(game,enemy,damage){
   const derived=game.stats.ext.renewalDerived;
