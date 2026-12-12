@@ -495,7 +495,7 @@ function survivorRefreshRenewalStats(stats){
          'a.hidden=solo;As("solo-options-pane").hidden=!solo;As("opt-defaults").hidden=solo;'
          'if(solo){survivorRenderSkillOptions();return}if(ki==="sound")'),
         ('{id:"lang",label:"Idioma"},', ''),
-        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorConfiguredAttackRanks(a,c,u),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),missingWeapon:bb(a)'),
+        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u)),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),missingWeapon:bb(a)'),
         ('configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);return w}', 'configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);if(survivorAttackCard(w.id)||survivorAutomaticSupport(w.id))w.survivorBaseRank=survivorBaseSkillRank(this,w);return w}'),
         ('for(const O of n.starts){if(we[O.skill]?.coffeeKind==="deity")continue;',
          'for(const O of n.starts){if(!survivorRenewalAllowed(O.skill)||we[O.skill]?.coffeeKind==="deity")continue;if(we[O.skill]?.kind==="passive"){survivorEquipPassive(this,O.skill,O.level);continue;}if(survivorAutomaticSupport(O.skill)||O.skill==="ro_wz_estimation")continue;'),
@@ -550,7 +550,7 @@ function survivorRefreshRenewalStats(stats){
         ('coffeePassiveLearn(this,e.id);this.pendingLevelUps--',
          'coffeePassiveLearn(this,e.id);}this.pendingLevelUps--'),
         ('onLevelUp:T=>{const q=W;if(q.autoPick)',
-         'onLevelUp:T=>{const q=W;if(q.autoPick&&survivorNormalRun(q)){survivorAutoLevel(q,T);return}if(q.autoPick)'),
+         'onLevelUp:T=>{const q=W;if(!T.length){queueMicrotask(()=>{if(W===q&&q.state===\"levelup\"&&q.pendingLevelUps>0){q.choose(null);if(q.state!==\"levelup\")Ts()}});return}if(q.autoPick&&survivorNormalRun(q)){survivorAutoLevel(q,T);return}if(q.autoPick)'),
         ('()=>{q.autoPick=!0,rf(),ve("skill-tip");',
          '()=>{q.autoPick=!0;if(survivorNormalRun(q)){survivorUi.update({autoCards:true});'
          'survivorAutoLevel(q,q.hand?.level??T);return}rf(),ve("skill-tip");'),
