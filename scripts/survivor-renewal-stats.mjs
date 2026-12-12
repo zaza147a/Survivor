@@ -341,3 +341,11 @@ export function renewalBaseAspd(table,job,weapon,stats,{shield=false,offhand=nul
  const base=196+.25*Math.sqrt(dex*dex/(rangedTypes.has(weapon)?7:5)+agi*agi*.5);
  return Math.trunc(base+skillAgiRate*agi/200)-Math.min(penalty,200);
 }
+
+// Replace native base cooldown and native AGI haste, retaining the remaining
+// effective cooldown modifiers (including run cards) as a transitional ratio.
+export function renewalReplaceBasicCooldown(nativeSeconds,nativeBase,baseInterval,totalHaste,agiHaste,rateBonus=0){
+ if(![nativeSeconds,nativeBase,baseInterval,totalHaste,agiHaste,rateBonus].every(Number.isFinite)||nativeSeconds<=0||nativeBase<=0||baseInterval<=0||rateBonus<=-1)return null;
+ const removeAgi=(1+Math.max(0,totalHaste))/(1+Math.max(0,totalHaste-agiHaste));
+ return renewalCapBasicInterval(nativeSeconds/nativeBase*baseInterval*removeAgi,rateBonus);
+}
