@@ -205,3 +205,5 @@
 - 2fa80bd / df044aa / af9528b：新增物理命中helper，生成單人版damageEnemy在傷害與怒爆附加前，對原武器普攻、melee/ranged tags、無part/final、完整原版裝備/怪物映射的事件採HIT-FLEE（5～100%）及暴擊必中；MISS提前返回並播放既有fx_miss，暴擊結果重用而不二次擲骰。未覆蓋有part的普攻、魔法普攻、技能特殊命中、完全迴避、怪物攻擊或防禦公式；暴擊機率仍沿用native過渡計算，實際事件覆蓋率與泥沼地metadata須瀏覽器驗證。新增helper測試，未確認本輪CI。前版ce61356 CI 48930160604 success。未改其他分支或職業平衡。
 
 - dfbd1e6 / 78103e8 / 02abaf1 / 403767c：核對固定rAthena battle.cpp普通武器DEF (4000+DEF)/(4000+10DEF)及魔法MDEF (1000+MDEF)/(1000+10MDEF)，先硬防後扣軟防，獨立helper支援ignoreDefense及邊界測試；生成單人版damageEnemy接入已通過原版映射的物理普攻及通用Renewal attack明確magic=true事件，排除final與怒爆附加。現於native乘區後套用，非完整原版傷害階段；特殊地面魔法、技能物理傷害、穿刺、無限防禦、負硬DEF、怪物對玩家、完整暴擊及異常修正尚待整合，不宣稱全技能生效。前版a20fe8e CI 48930560614 success，本輪CI及瀏覽器尚未確認；未改其他分支或職業平衡。
+
+- 2cf3932 / 6f372a7 / 87b5800：固定rAthena battle.cpp確認普攻完全迴避在暴擊及一般命中前判定（flee2/1000）；新增helper及回歸測試，生成單人版兩處明確普通近身攻擊事件接入怪物HIT、玩家FLEE/完全迴避與硬軟DEF。成功命中改用Renewal DEF替代native armor/DEF，保留其他減傷乘區；無完整映射仍走native。怪物攻擊基礎傷害仍用現有p.damage/e.damage，怪物暴擊、遠程/魔法/特殊技能、多人端、完全迴避獨立特效及圍攻FLEE懲罰未完成。前版fb57858 CI 48930791950查詢時in_progress，本輪CI與瀏覽器未確認。未改其他分支或職業平衡。
