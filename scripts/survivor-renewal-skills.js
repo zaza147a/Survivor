@@ -1424,12 +1424,32 @@ function survivorRestoreWeaponEndow(game, id) {
   if (weapon) survivorApplyWeaponEndow(game, weapon, survivorBaseSkillRank(game, weapon));
 }
 
+const survivorArrowElements=Object.freeze(["neutral","fire","water","wind","earth","holy","dark","ghost","poison"]);
+const survivorConverterElements=Object.freeze(["fire","water","wind","earth"]);
+function survivorElementOptions(game,kind){
+  if(kind==="wind")return Array.from({length:game.survivorMildWindRank??0},(_,i)=>survivorMildWindElement(i+1));
+  const type=game.stats?.ext?.renewalLoadout?.weaponType;
+  const wtype=game.loadout?.weapon?.wtype;
+  if(kind==="arrow")return type==="Bow"||wtype==="활"?survivorArrowElements:[];
+  if(kind==="converter")return game.loadout?.weapon?["",...survivorConverterElements]:[];
+  return [];
+}
+function survivorSelectAttackElement(game,kind,element){
+  if(!survivorElementOptions(game,kind).includes(element))return false;
+  if(kind==="wind")game.survivorMildWind=element;
+  if(kind==="arrow")game.survivorArrowElement=element;
+  if(kind==="converter")game.survivorConverterElement=element||null;
+  return true;
+}
+function survivorRestoreAttackElements(game,saved){
+  for(const [kind,element] of [["wind",saved?.wind],["arrow",saved?.arrow],["converter",saved?.converter]])if(typeof element==="string")survivorSelectAttackElement(game,kind,element);
+}
 function survivorMildWindElement(rank){
   return ["earth","wind","water","fire","ghost","dark","holy"][Math.max(0,Math.min(6,Math.floor(rank)-1))];
 }
 function survivorEndowedWeaponElement(game, fallback) {
   const ext = game.stats.ext;
-  return game.survivorMildWind ?? ext?.renewalWeaponEndowElement ?? (ext?.renewalAspersio ? "holy" : ext?.renewalEnchantPoison ? "poison" : fallback);
+  return game.survivorMildWind ?? game.survivorConverterElement ?? ext?.renewalWeaponEndowElement ?? (ext?.renewalAspersio ? "holy" : ext?.renewalEnchantPoison ? "poison" : (survivorElementOptions(game,"arrow").length?game.survivorArrowElement:null) ?? fallback);
 }
 
 function survivorKyrieActive(game) {
@@ -2625,7 +2645,7 @@ function survivorEsAttack(game,weapon,skill,target,rank){
   const level=game.charExp?.level??game.stats.ext?.renewalLoadout?.level??1;
   const ratio=survivorEsRatio(weapon.id,rank,level,normalized);
   const mod=weapon.mod(game);
-  const element=survivorEndowedWeaponElement(game,"neutral");
+  const element=game.survivorMildWind??"neutral";
   const hit={...mod.hit,src:weapon.id,part:"技能",element,survivorAttackKind:"magic",fromX:game.player.x,fromY:game.player.y};
   if(weapon.id==="estin")hit.knock=64;
   if(weapon.id==="estun"&&normalized==="medium"&&!target.def?.boss&&!target.def?.t3){hit.stun=1.5;hit.stunChance=(30+10*rank)/100;}
@@ -3144,7 +3164,8 @@ function survivorEquipLoadoutSupports(game){
   if(!game.loadout.survivorSupportRanks)for(const row of game.loadout.starts??[]){
     if(survivorAutomaticSupport(row.skill))ranks[row.skill]=Math.max(ranks[row.skill]??0,row.level??1);
   }
-  game.survivorMildWind=Number(ranks.mild_wind)>0?survivorMildWindElement(ranks.mild_wind):null;
+  game.survivorMildWindRank=Math.max(0,Math.min(7,Math.floor(Number(ranks.mild_wind)||0)));
+  game.survivorMildWind=game.survivorMildWindRank?survivorMildWindElement(game.survivorMildWindRank):null;
   if(game.survivorMildWind)game.addBuff?.("ro_mild_wind",1,Infinity,"mild_wind");
   else game.buffs?.delete("ro_mild_wind");
   if(game.survivorSpirit?.carried)game.survivorSpirit=null;
