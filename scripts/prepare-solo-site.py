@@ -91,7 +91,7 @@ function survivorApplyOriginalCard(stats,id){
     source = replace_once(source, 'for(const k of v.cards){const M=k?Zt[k]:void 0;if(M)for(const E of M.bonuses)o.push($=>E.apply($,1))}',
                           'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
@@ -135,6 +135,17 @@ function survivorWeaponComponent(game,enemy,critical){
   const weapon=survivorWeaponRecords.get(context.mainWeapon.itemId);
   if(!monster||!weapon)return null;
   return renewalEquippedWeaponRoll(weapon,context.mainWeapon,game.stats,monster.Size,{critical},ge);
+}
+function survivorWeaponDamageRatio(game,enemy,critical,source){
+  const context=game.stats.ext?.renewalLoadout;
+  if(!context?.mainWeapon||context.dualWield)return 1;
+  const weapon=survivorWeaponRecords.get(context.mainWeapon.itemId);
+  const gear=renewalEquippedWeaponStats(weapon,context.mainWeapon);
+  if(!gear)return 1;
+  const component=survivorWeaponComponent(game,enemy,critical);
+  if(!component)return 1;
+  const total=we[source]?.tags?.includes("melee")?game.stats.atk:game.stats.atkRanged;
+  return renewalReplaceWeaponContribution(total,gear.itemAtk+gear.refineAtk,component.damage)??1;
 }
 function survivorDamageAfterDefense(game,enemy,damage,hit){
   if(damage<=0||hit.final||hit.survivorFireExtra)return damage;
@@ -278,7 +289,7 @@ function survivorRefreshRenewalStats(stats){
          'if(!s){e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);'
          'if(t?.survivorProvoke?.until>this.time)e*=1+t.survivorProvoke.attack;}'),
         ('damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;',
-         'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy)s={...s,survivorCritical:survivorAccuracy.critical};survivorMagnumHit(this,e,t,s);'),
+         'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical};t*=survivorWeaponDamageRatio(this,e,survivorAccuracy.critical,s.src);}survivorMagnumHit(this,e,t,s);'),
         # Filter an automatic redraw before sampling, so an exhausted build never loops.
         ('rollChoices(){const e=this.upgradeChoices(),t=this.freshChoices(),',
          'rollChoices(accept=()=>true){const e=this.upgradeChoices().filter(card=>survivorAttackCard(card.id)&&accept(card)),t=this.freshChoices().filter(card=>survivorAttackCard(card.id)&&accept(card)),'),
