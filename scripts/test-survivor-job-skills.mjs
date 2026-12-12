@@ -3544,3 +3544,18 @@ test("Steal and Gank use support and passive registration rather than attack car
  assert.equal(registry.ro_rg_snatcher.kind,"passive");
  for(const id of ["steal","ro_rg_snatcher"]){assert.ok(abilities.survivorRenewalAllowed(id));assert.ok(!abilities.survivorAttackCard(id));}
 });
+
+test("all 310 Renewal entries classified; utility skills never create combat weapons",()=>{
+ assert.equal(Object.keys(renewal).length,310);
+ assert.equal(Object.values(renewal).filter(skill=>skill.kind==="review").length,0);
+ for(const id of ["discount","overcharge","ore_discovery","ro_rg_plagiarism"]){
+  assert.equal(abilities.survivorRenewalAllowed(id),false,id);
+  assert.equal(abilities.survivorAttackCard(id),false,id);
+  assert.equal(abilities.survivorAutomaticSupport(id),false,id);
+  assert.equal(registry[id].kind,"utility",id);
+  assert.equal(registry[id].create,undefined,id);
+  assert.equal(registry[id].passive,undefined,id);
+ }
+ const preview=readFileSync(new URL("survivor-skill-preview.js",import.meta.url),"utf8");
+ assert.match(preview,/局外功能 · 不需戰鬥試玩/);
+});
