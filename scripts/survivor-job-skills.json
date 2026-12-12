@@ -3612,7 +3612,12 @@
       "key": "MG_STONECURSE",
       "name": "石化術",
       "rank": 10,
-      "kind": "review",
+      "kind": "stoneCurse",
+      "range": 2,
+      "cast": 800,
+      "fixed": 200,
+      "duration": 5000,
+      "duration2": 17000,
       "magic": true,
       "target": "Attack"
     },

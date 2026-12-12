@@ -266,7 +266,7 @@ function survivorEquipmentAutocast(game,enemy,hit,damage){
   }
 }
 function survivorOriginalHitElement(game,enemy,hit){
-  if(!hit.final&&!hit.survivorFireExtra&&enemy.survivorElementChange?.until>game.time){
+  if(!hit.final&&!hit.survivorFireExtra&&(enemy.survivorElementChange?.until>game.time||survivorStoneActive(game,enemy))){
     const target=survivorEnemyElementOverride(game,enemy,null);
     const element=hit.element!=null?renewalCanonicalElement(hit.element):hit.src===game.basicAttack?game.stats.ext?.renewalLoadout?.attackElement:null;
     if(target&&element)return renewalAttributeRate(survivorAttributeTable,element,target.Element,target.ElementLevel);
@@ -370,7 +370,7 @@ function survivorRefreshRenewalStats(stats){
                           'const g=(renewalPlayerStatusBlocks(this,"move")||this.stats.ext?.survivorMadnessCancel||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*survivorCastMovementMultiplier(this)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))')
     source = replace_once(source, "let q=C?0:p.def.speed", "let q=C||p.survivorAnkleUntil>this.time?0:p.def.speed")
     source = replace_once(source, "n=e.stopped(this.time)?0:e.def.speed", "n=e.stopped(this.time)||e.survivorAnkleUntil>this.time?0:e.def.speed")
-    source = replace_once(source, "e.hp-=y;const p=s.combo", "e.hp-=y;if(y>0)e.survivorSleepUntil=0;const p=s.combo")
+    source = replace_once(source, "e.hp-=y;const p=s.combo", "e.hp-=y;if(y>0){e.survivorSleepUntil=0;survivorClearStone(this,e);}const p=s.combo")
     # Separate equipment status rolls from the native skill status rolls.
     source = replace_once(source, 'if(this.applyStatus(e,s),n.stunChance',
                           'if(this.applyStatus(e,s),y>0&&e.hp>0&&!e.def.boss&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(n.ext?.renewalLoadout?.statusRates?.attack,ge)),(y>0&&e.hp>0&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorEquipmentAutocast(this,e,s,y),survivorHindsightProc(this,e,s,y,ge),n.stunChance')

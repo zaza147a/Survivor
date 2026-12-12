@@ -135,6 +135,7 @@ function survivorCastMovementMultiplier(game) {
 function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
+  if (id === "stone_curse") return "對兩格內的一般怪物施放，石化機率 " + (20 + 4 * rank) + "％。5秒後石化，受擊解除。";
   if (id === "endure") return "提高硬魔防 " + rank + " 點。持續 " + (5 + .5 * rank) + " 秒，承受7次怪物傷害後結束。";
   if (id === "ro_sa_magicrod") return "在單體魔法即將命中時自動展開吸收，持續 " + survivorRenewalValue(skill.duration, rank) / 1000 + " 秒。";
   if (id === "abracadabra") return "從已實裝的九種攻擊魔法中隨機施放一招，等級以隨機技能等級及抽中技能的上限為準。固定詠唱2秒、冷卻3秒。";
@@ -490,6 +491,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       buff(stats=>{stats.ext.renewalHindsight=rank;});
       return true;
     case "elementField": return survivorApplyField(game, weapon, rank);
+    case "stoneCurse": return survivorStoneCurse(game, target, skill, rank, ge);
     case "endure": {
       if (game.survivorEndure?.until > game.time) return false;
       const duration = 5 + .5 * rank;
@@ -572,6 +574,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
 function survivorRenewalTargets(game, weapon, skill) {
   const mode = skill.kind;
   const reach = weapon.reach(game);
+  if (mode === "stoneCurse") return game.priorityEnemies(10, reach).find(enemy => survivorStoneCurseTarget(game, enemy));
   if (mode === "dispell") return game.priorityEnemies(10,reach).find(enemy=>survivorDispellTarget(game,enemy));
   if (mode === "spellbreaker") return game.priorityEnemies(10,reach).find(enemy=>survivorSpellbreakerTarget(game,enemy));
   if (mode === "enemyElement") return game.priorityEnemies(10,reach).find(enemy=>survivorEnemyElementTarget(game,enemy));
@@ -672,6 +675,10 @@ function survivorEffectiveMonsterStats(game, enemy, original) {
   if (fling?.until > game.time) {
     stats.hardDef -= Math.trunc(stats.hardDef * fling.coins / 20);
     stats.softDef -= Math.trunc(stats.softDef * fling.coins / 20);
+  }
+  if (survivorStoneActive(game, enemy)) {
+    stats.hardDef = Math.trunc(stats.hardDef / 2);
+    stats.hardMdef = Math.trunc(stats.hardMdef * 1.25);
   }
   return stats;
 }
@@ -1148,6 +1155,62 @@ function survivorDispell(game,enemy,rank,random=Math.random){
   }
   return true;
 }
+function survivorStoneCurseTarget(game, enemy) {
+  if (!survivorSageOrdinaryTarget(game, enemy) || enemy.survivorStone || enemy.freezeUntil > game.time) return false;
+  const original = survivorOriginalMonster(enemy);
+  return !enemy.def.undead && original?.Race !== "Undead" &&
+    survivorEnemyElementOverride(game, enemy, original)?.Element !== "Undead" &&
+    Math.hypot(enemy.x - game.player.x, enemy.y - game.player.y) <= 64 &&
+    (!game.walk?.lineClear || game.walk.lineClear(game.player.x, game.player.y, enemy.x, enemy.y));
+}
+
+function survivorStoneActive(game, enemy) {
+  return enemy.survivorStone?.until > game.time;
+}
+
+function survivorClearStone(game, enemy) {
+  if (!survivorStoneActive(game, enemy)) return;
+  if (enemy.petrified && enemy.freezeUntil === enemy.survivorStone.until) {
+    enemy.freezeUntil = game.time;
+    enemy.petrified = false;
+  }
+  enemy.survivorStone = null;
+}
+
+function survivorStoneCurse(game, enemy, skill, rank, random) {
+  if (!survivorStoneCurseTarget(game, enemy)) return false;
+  if (random() >= (20 + 4 * rank) / 100) return true;
+  const stone = enemy.survivorStone = {until: 0};
+  const delay = skill.duration / 1000;
+  const length = skill.duration2 / 1000 - delay;
+  game.schedule(delay, () => {
+    if (enemy.survivorStone !== stone) return;
+    if (!survivorSageOrdinaryTarget(game, enemy) || enemy.freezeUntil > game.time) {
+      enemy.survivorStone = null;
+      return;
+    }
+    stone.until = game.time + length;
+    enemy.freezeUntil = stone.until;
+    enemy.petrified = true;
+    coffeePlayImpact(game, enemy, "str_stonecurse");
+    for (let second = 5; second < length; second += 5) {
+      game.schedule(second, () => {
+        if (enemy.survivorStone !== stone || enemy.dead || enemy.removed || !survivorStoneActive(game, enemy)) return;
+        const tick = Math.floor(enemy.maxHp * .01);
+        if (tick > 0 && enemy.hp > enemy.maxHp / 4) {
+          game.logDamage?.("stone_curse", "石化", tick, enemy.hp);
+          enemy.hp -= tick;
+          if (game.fxRoom?.()) game.addNumber?.(tick, enemy.x, enemy.y, 40, 14264063, 1.2);
+        }
+      });
+    }
+    game.schedule(length, () => {
+      if (enemy.survivorStone === stone) enemy.survivorStone = null;
+    });
+  });
+  return true;
+}
+
 function survivorEndureHit(game, source) {
   const buff = game.survivorEndure;
   if (!source || !(buff?.until > game.time)) return;
@@ -1214,6 +1277,7 @@ function survivorApplyEnemyElement(game,enemy,id){
   return true;
 }
 function survivorEnemyElementOverride(game,enemy,original){
+  if (enemy && survivorStoneActive(game, enemy)) return {Element: "Earth", ElementLevel: 1};
   const change=enemy?.survivorElementChange;
   return change?.until>game.time&&!enemy.def?.boss&&!enemy.def?.t3?{Element:change.element,ElementLevel:1}:original;
 }
@@ -2511,7 +2575,7 @@ function survivorRenewalWeapon(id, skill, create) {
   };
   weapon.reach = game => {
     const range = survivorRenewalValue(skill.range, survivorBaseSkillRank(game, weapon));
-    if(id==="ro_bs_hammerfall" || id==="ro_pr_lexaeterna")return range*32;
+    if(id==="ro_bs_hammerfall" || id==="ro_pr_lexaeterna" || id==="stone_curse")return range*32;
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
@@ -2590,7 +2654,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
     const target = survivorRenewalTargets(game, weapon, skill);
     if (target) return {kind: "enemy", e: target, all: [target]};
-    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton", "shadowLeap", "cracker", "hunterTrap", "lexAeterna", "enemyElement", "dispell", "spellbreaker"].includes(skill.kind)) return null;
+    if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton", "shadowLeap", "cracker", "hunterTrap", "lexAeterna", "enemyElement", "dispell", "spellbreaker", "stoneCurse"].includes(skill.kind)) return null;
     if (skill.kind === "heal" && game.hp >= game.stats.maxHp) return null;
     if (game.survivorRenewalBuffs?.get(id)?.until > game.time) return null;
     if (skill.kind === "hide" && game.hiddenUntil > game.time) return null;
@@ -2700,7 +2764,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 // Manual movement and concealment are intentionally excluded until controls exist.
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
-  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","hindsight","enemyElement","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
+  return !!skill&&survivorRenewalAllowed(id)&&["heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","sightBlaster","quagmire","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind)&&we[id]?.kind==="weapon";
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
