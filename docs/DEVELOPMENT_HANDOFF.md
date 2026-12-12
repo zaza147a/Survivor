@@ -567,3 +567,5 @@
 - 偷錢 RG_STEALCOIN：固定rAthena mug.cpp 核對千分率10Lv+DEX/2+LUK/2+2(BaseLv-怪Lv)，金額8~10倍怪Lv+floor(Lv*怪Lv/10)。接入無傷害目標型支援，普通已映射怪物每隻僅一次嘗試（倖存者適配，原版可重試），排除Boss/MVP/StatusImmune，直接增加局內Zeny。暫定後延遲1秒，未加入自動支援清單，需驗證攜帶入口與成功收益整合測試；本批僅基本排除測試，CI/瀏覽器待確認。310招、304非review、6 review。未部署。
 
 - 偷錢第二批：加入 survivorAutomaticSupport，使用現有攜帶與自動施放流程；新增已映射波利收益、成功後禁止重複、失敗後禁止重試及無可用目標測試。前批 CI48998846610 成功，本批CI及瀏覽器待確認。310招、304非review、6 review；未部署。局外收益結算及整場實戰仍待驗收。
+
+- CI48998974356 失敗：偷錢新增測試 mock 缺少 skillMod，原生 weapon.mod 呼叫中斷。補上測試用 weapon.mod stub，保留實際收益、目標與重複判定斷言；新CI待確認。未部署，未更改技能完成數。

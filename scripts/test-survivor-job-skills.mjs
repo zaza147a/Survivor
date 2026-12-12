@@ -3531,7 +3531,7 @@ test("Mug is automatically carried and rewards a mapped monster only once",()=>{
  assert.ok(monster.Level>0);
  const game={time:0,zeny:0,stats:{dex:100,luk:100,ext:{}},charExp:{level:99},player:{x:0,y:0},priorityEnemies:()=>[enemy]};
  assert.equal(abilities.survivorAutomaticSupport("steal_coin"),true);
- const weapon=registry.steal_coin.create();weapon.survivorBaseRank=10;
+ const weapon=registry.steal_coin.create();weapon.survivorBaseRank=10;weapon.mod=()=>({reach:0});
  assert.ok(weapon.aim(game));assert.equal(abilities.survivorMug(game,enemy,10,()=>0),true);
  assert.equal(game.zeny,9*monster.Level);assert.equal(weapon.aim(game),null);
  assert.equal(abilities.survivorMug(game,enemy,10,()=>0),false);assert.equal(game.zeny,9*monster.Level);
