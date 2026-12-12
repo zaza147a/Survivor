@@ -21,7 +21,7 @@ for (const [original, substitute] of [
   source = source.replace(original, substitute);
 }
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={Is,yg,OI,Oc,we,re,be,Mn,pt,Ae,Ao,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorManualTrapRemoval};';
+source += '\nexport const survivorAudit={Is,yg,OI,Oc,we,re,be,Mn,pt,Ae,Ao,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -35,6 +35,16 @@ const json=name=>JSON.parse(readFileSync(new URL(name,prefix)));
 const manifest=json('manifest.json');
 q.re.icons=new Map(Object.entries(manifest.icons));
 q.survivorRegisterSourceSkills();
+for(const [id,type] of [["ro_gs_gatlingfever","개틀링건"],["ground_drift","그레네이드건"]]){
+  const preview=q.survivorPreviewCharacter("gunslinger");
+  assert.equal(q.survivorEquipPreviewWeapons(preview,[id]),true,id);
+  assert.equal(q.yg(preview).weapon.wtype,type,id);
+}
+const preview=q.survivorPreviewCharacter("gunslinger");
+assert.equal(q.survivorEquipPreviewWeapons(preview,["ro_gs_gatlingfever","ground_drift"]),false);
+const shieldPreview=q.survivorPreviewCharacter("crusader");
+assert.equal(q.survivorEquipPreviewWeapons(shieldPreview,["shield_boomerang"]),true);
+assert.equal(q.yg(shieldPreview).shield,true);
 for(const path of Object.values(q.survivorRenewalImpactFx)){
  const file=manifest.str[path]??manifest.sprites[path];
  assert.ok(file&&existsSync(new URL(file,prefix)),path);
@@ -182,6 +192,11 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
   checked.add(id);
   const skill=q.survivorRenewal[id],def=q.we[id];
   if(def.kind==="utility")continue;
+  const previewCharacter=q.survivorPreviewCharacter(job);
+  if(!q.survivorEquipPreviewWeapons(previewCharacter,[id])){
+    failures.push([job,id,"No compatible preview equipment"]);
+    continue;
+  }
   let c={...q.OI(job,true),id:'qa',job,jobLevel:50,level:99,look:{gender:'m',hair:0,hairColor:0,cloth:0},roSkills:{[id]:target.max}};
   if(id==="brandish_spear")c.roSkills.peco=1;
   if(id==="ro_cr_shrink")c.roSkills.auto_guard=10;

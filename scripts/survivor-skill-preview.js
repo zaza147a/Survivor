@@ -67,6 +67,31 @@ function survivorPreviewCharacter(form) {
   return c;
 }
 
+function survivorEquipPreviewWeapons(character, skills) {
+  const restrictions = skills.map(id=>we[id]?.weapons).filter(Boolean);
+  const needsShield = skills.some(id=>we[id]?.needsShield);
+  if (!restrictions.length && !needsShield) return true;
+  const accepts = item => !!item && Ao(character,item) &&
+    restrictions.every(types=>types.includes(item.wtype)) && (!needsShield || !Vo(item));
+  const current = character.inventory.find(item=>item.uid===character.equipped.weapon);
+  if (!accepts(current && Ae[current.itemId])) {
+    const weapon = Object.values(Ae).find(item=>item.slot==="weapon"&&accepts(item));
+    if (!weapon) return false;
+    const instance = Lh(weapon.id,weapon.cardSlots);
+    character.inventory.push(instance);
+    character.equipped.weapon=instance.uid;
+    if (Vo(weapon)) delete character.equipped.shield;
+  }
+  if (needsShield && !Dc(character)) {
+    const shield = Object.values(Ae).find(item=>item.slot==="shield"&&Ao(character,item));
+    if (!shield) return false;
+    const instance = Lh(shield.id,shield.cardSlots);
+    character.inventory.push(instance);
+    character.equipped.shield=instance.uid;
+  }
+  return true;
+}
+
 function survivorPreviewElement(id) {
   return document.getElementById("survivor-preview-" + id);
 }
@@ -152,7 +177,7 @@ function survivorMountSkillPreview() {
       panel.hidden = true;
     } catch (error) {
       console.error(error);
-      notice.textContent = "無法載入試玩場地，請重試。";
+      notice.textContent = error instanceof RangeError ? error.message : "無法載入試玩場地，請重試。";
       updateSelection();
     }
   };
@@ -162,6 +187,7 @@ function survivorMountSkillPreview() {
 async function survivorStartPreview(form, skills, reopen) {
   if (survivorPreview || W || ce) throw Error("Session already active");
   const c = survivorPreviewCharacter(form);
+  if (!survivorEquipPreviewWeapons(c,skills)) throw new RangeError("所選技能需要不同裝備，請分開試用。");
   if (skills.some(id => id === "brandish_spear" || id === "peco" || id === "ro_kn_cavaliermastery")) {
     c.roSkills = {...c.roSkills, peco: 1};
   }
@@ -230,9 +256,7 @@ async function survivorStartPreview(form, skills, reopen) {
     loadout.learned=[...new Set([...(loadout.learned??[]),...skills])];
     loadout.survivorEstimation=skills.includes("ro_wz_estimation");
     loadout.survivorRelocation=skills.includes("ro_mo_bodyrelocation");
-    // A preview may test shield skills on a two-handed preset. Normal runs still check equipment.
-    if (skills.some(id => we[id].needsShield)) loadout.shield = true;
-    const game = room.game = new Is(Es, Oc(c), sheets, loadout, events, coffeeTrainingId);
+      const game = room.game = new Is(Es, Oc(c), sheets, loadout, events, coffeeTrainingId);
     game.look = {look: c.look, equip: gear};
     game.charExp = new Iw(c, {count: 1});
     game.perksLeft = {reroll: 0, reroll_card: 0, banish: 0, banish_up: 0, focus: 0};
