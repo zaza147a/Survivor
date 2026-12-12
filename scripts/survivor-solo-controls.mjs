@@ -43,6 +43,7 @@ export function soloSettings(value = {}) {
     skillRules: normalizeSkillRules(value?.skillRules),
     chestPriorities: normalizePriorities(value?.chestPriorities),
     chestRules: normalizeSkillRules(value?.chestRules),
+    autoSellQuality: Number.isInteger(value?.autoSellQuality)&&value.autoSellQuality>=0&&value.autoSellQuality<=3?value.autoSellQuality:-1,
     attackDisabled: normalizePriorities(value?.attackDisabled),
     supportDisabled: normalizePriorities(value?.supportDisabled),
     supportPriorities: normalizePriorities(value?.supportPriorities),
@@ -229,8 +230,10 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
     cards.checked = preferences.autoCards;
     retry.checked = preferences.retry;
     stop.checked = preferences.retry;
+    if(select("solo-auto-sell"))select("solo-auto-sell").value=String(preferences.autoSellQuality);
     try { storage.setItem(OPTIONS, JSON.stringify(preferences)); } catch {}
   }
+  const sell=select("solo-auto-sell");if(sell)sell.onchange=()=>update({autoSellQuality:Number(sell.value)});
   speed.onchange = () => { update({speed: Number(speed.value)}); onSpeed(preferences.speed); };
   mode.onchange = () => update({mode: mode.value});
   cards.onchange = () => { update({autoCards: cards.checked}); onCards(preferences.autoCards); };
@@ -268,4 +271,17 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
     }
   };
   return {get preferences() { return preferences; }, update};
+}
+
+ // Only fresh, identified, unmodified drops are eligible. Unknown prices are kept.
+export function autoSellRunLoot(loot,limit,priceOf,balance=0){
+  if(!Number.isInteger(limit)||limit<0||limit>3)return {kept:loot.slice(),zeny:0,count:0};
+  const kept=[];let zeny=0,count=0;
+  for(const item of loot){
+    const quality=item?.quality;
+    const price=Number.isInteger(quality)&&quality>=0&&quality<=limit&&!item.unid&&!item.refine&&!item.cards?.some(Boolean)&&!item.jewels?.some(Boolean)?priceOf(item):null;
+    if(!Number.isSafeInteger(price)||price<=0||!Number.isSafeInteger(balance+zeny+price)){kept.push(item);continue;}
+    zeny+=price;count++;
+  }
+  return {kept,zeny,count};
 }
