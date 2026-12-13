@@ -4434,3 +4434,61 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
      assert.equal(abilities.survivorRaidMultiplier(game,target),1.30);
    });
  }
+
+ // Individual trap dispatch, not merely the common damage helper.
+ for(const [id,element,split] of [["ro_ht_blastmine","wind",true],["claymore_trap","fire",true],["ro_ht_landmine","earth",false],["ro_ht_freezingtrap","water",true]]){
+   for(let rank=1;rank<=5;rank++){
+     test(`Hunter trap individual matrix: ${id} Lv.${rank}`,()=>{
+       const point={x:64,y:0},monsters=[],hits=[],queue=[];
+       const game={time:0,player:{x:0,y:0},stats:{dex:100,int:35,atkRanged:150},charExp:{level:100},
+         enemiesInRadius:()=>monsters,schedule:(delay,cb)=>queue.push({delay,cb}),
+         damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit})};
+       const weapon={id,rank,mod:()=>({dmg:0})};
+       assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal[id],{e:point}),true);
+       assert.equal(hits.length,0);
+       monsters.push({x:64,y:0,def:{}},{x:96,y:0,def:{}});
+       const pulse=queue.shift();game.time=pulse.delay;pulse.cb();pulse.cb();
+       assert.equal(hits.length,split?2:1);
+       for(const row of hits){
+         assert.equal(row.hit.element,element);
+         if(id==="ro_ht_freezingtrap"){
+           assert.equal(row.damage,150);assert.equal(row.hit.freeze,3*rank);assert.equal(row.hit.freezeChance,1);
+         }else{
+           const divisor=split?2:1;
+           assert.ok(row.damage>=Math.round(720*rank/divisor)&&row.damage<=Math.round(872*rank/divisor));
+           if(id==="ro_ht_landmine"){assert.equal(row.hit.stun,4.5);assert.equal(row.hit.stunChance,.1);}
+         }
+       }
+       assert.equal(game.survivorHunterTraps.length,0);
+       assert.equal(queue.length,0);
+     });
+   }
+ }
+ for(let rank=1;rank<=10;rank++){
+   test(`Firewall cell charge matrix Lv.${rank}`,()=>{
+     const target={x:64,y:0,def:{}},hits=[],queue=[];
+     const game={time:0,player:{x:0,y:0},stats:{matk:100},
+       enemiesInRadius:(x,y,radius)=>Math.hypot(x-target.x,y-target.y)<=radius?[target]:[],
+       schedule:(delay,cb)=>queue.push({delay,cb}),damageEnemy:(_enemy,damage,hit)=>hits.push({damage,hit})};
+     const weapon={id:"fire_wall",rank,mod:()=>({dmg:0})};
+     assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.fire_wall,{e:target}),true);
+     for(let i=0;i<rank+5;i++){
+       const pulse=queue.shift();game.time+=pulse.delay;pulse.cb();
+     }
+     assert.equal(hits.length,rank+4);
+     assert.ok(hits.every(row=>row.damage===50&&row.hit.knock===64&&row.hit.element==="fire"));
+     assert.equal(game.survivorFirewalls[0].end,4+rank);
+   });
+   test(`Abracadabra delegated spell rank Lv.${rank}`,()=>{
+     const id="abracadabra",weapon=registry[id].create(),enemy={x:40,y:0,def:{}},hits=[];
+     weapon.survivorBaseRank=rank;
+     const game={time:0,player:{x:0,y:0},stats:{atk:100,matk:100},
+       loadout:{survivorAttackRanks:{[id]:rank,firebolt:10}},
+       skillMod:()=>({dmg:0,reach:0,hit:{}}),priorityEnemies:()=>[enemy],fxRoom:()=>false,
+       schedule:(_delay,cb)=>cb(),damageEnemy:(target,damage,hit)=>hits.push({target,damage,hit})};
+     assert.equal(weapon.fire(game),true);
+     assert.equal(hits.length,rank);
+     assert.ok(hits.every(row=>row.target===enemy&&row.damage===100&&row.hit.src==="firebolt"));
+     enemy.dead=true;assert.equal(weapon.fire(game),false);
+   });
+ }
