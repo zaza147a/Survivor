@@ -1230,7 +1230,8 @@
         110000,
         120000,
         130000
-      ]
+      ],
+      "range": 9
     },
     "demon_bane": {
       "key": "AL_DEMONBANE",
@@ -1251,7 +1252,8 @@
       "kind": "heal",
       "magic": true,
       "target": "Support",
-      "delay": 500
+      "delay": 500,
+      "range": 9
     },
     "holy_light": {
       "key": "AL_HOLYLIGHT",
@@ -2050,7 +2052,7 @@
       "rank": 1,
       "kind": "attack",
       "target": "Attack",
-      "range": 9,
+      "range": -9,
       "cast": 800,
       "fixed": 200,
       "cd": 1000,
@@ -2071,7 +2073,7 @@
       "kind": "cracker",
       "target": "Attack",
       "behavior": "cracker",
-      "range": 9,
+      "range": -9,
       "delay": 1000,
       "duration2": 4500,
       "coins": 1
@@ -2206,7 +2208,7 @@
         380,
         400
       ],
-      "range": 9,
+      "range": -9,
       "area": 1,
       "cast": 800,
       "fixed": 200,
@@ -2263,7 +2265,7 @@
       "rank": 5,
       "kind": "attack",
       "target": "Attack",
-      "range": 9,
+      "range": -9,
       "cast": 1200,
       "fixed": 300,
       "cd": 500,
@@ -5152,7 +5154,8 @@
       "rank": 10,
       "kind": "provoke",
       "target": "Attack",
-      "duration": 30000
+      "duration": 30000,
+      "range": 9
     },
     "hp_recovery": {
       "key": "SM_RECOVERY",

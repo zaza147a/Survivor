@@ -740,7 +740,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       if (!target || target.dead || target.removed || target.def?.boss || target.hiddenUntil > game.time ||
           (game.survivorCoins ?? 0) < skill.coins) return false;
       const distance = survivorGunTargetDistance(game, target);
-      if (distance > skill.range) return false;
+      if (distance > Math.abs(skill.range)) return false;
       game.survivorCoins -= skill.coins;
       game.applyStatus(target, {src: weapon.id, stun: skill.duration2 / 1000, stunChance: Math.max(30, 65 - 5 * distance) / 100});
       return true;
@@ -968,7 +968,7 @@ function survivorRenewalTargets(game, weapon, skill) {
   if (mode === "mug") return game.priorityEnemies(10,reach).find(e=>survivorMugTarget(game,e));
   if (mode === "cracker") {
     return game.priorityEnemies(10, reach).find(enemy => !enemy.def?.boss && !enemy.dead && !enemy.removed &&
-      !(enemy.stunUntil > game.time) && !(enemy.hiddenUntil > game.time) && survivorGunTargetDistance(game, enemy) <= skill.range);
+      !(enemy.stunUntil > game.time) && !(enemy.hiddenUntil > game.time) && survivorGunTargetDistance(game, enemy) <= Math.abs(skill.range));
   }
   if (mode === "shadowLeap") {
     if (game.survivorHideSkill !== "hiding" || !(game.hiddenUntil > game.time)) return null;
@@ -2568,7 +2568,7 @@ function survivorBullseyeMultiplier(race, immune) {
 
 function survivorBullseye(game, weapon, skill, enemy, random = Math.random) {
   if ((game.survivorCoins ?? 0) < skill.coins || enemy.dead || enemy.removed ||
-      enemy.hiddenUntil > game.time || survivorGunTargetDistance(game, enemy) > skill.range) return false;
+      enemy.hiddenUntil > game.time || survivorGunTargetDistance(game, enemy) > Math.abs(skill.range)) return false;
   game.survivorCoins -= skill.coins;
   const monster = survivorOriginalMonster(enemy);
   const multiplier = survivorBullseyeMultiplier(monster?.Race, !!enemy.def?.boss || monster?.Modes?.StatusImmune === true);
@@ -2588,7 +2588,7 @@ function survivorBullseye(game, weapon, skill, enemy, random = Math.random) {
 function survivorFling(game, weapon, skill, enemy) {
   const coins = Math.min(5, game.survivorCoins ?? 0);
   if (coins < 1 || enemy.dead || enemy.removed || enemy.hiddenUntil > game.time ||
-      survivorGunTargetDistance(game, enemy) > skill.range) return false;
+      survivorGunTargetDistance(game, enemy) > Math.abs(skill.range)) return false;
   game.survivorCoins -= coins;
   game.damageEnemy(enemy, Math.max(1, game.charExp?.jobLevel ?? 1), {
     src: weapon.id, part: "技能", final: true, survivorIgnoreElement: true,
@@ -3478,6 +3478,13 @@ function survivorRenewalWeapon(id, skill, create) {
   };
   weapon.reach = game => {
     const range = survivorRenewalValue(skill.range, survivorBaseSkillRank(game, weapon));
+    if (id === "ground_drift" || id === "ro_gs_piercingshot") {
+      const snakeEye = game.skillLevel?.("snake_eye") ?? 0;
+      return (Math.abs(range) + snakeEye) * 32 * (1 + (weapon.mod(game).reach ?? 0));
+    }
+    if (id === "ro_gs_bullseye" || id === "ro_gs_cracker") {
+      return Math.abs(range) * 32;
+    }
     if (id === "blitz_beat") return (range + (game.stats.ext?.renewalVultureRank ?? 0)) * 32;
     if (id === "beast_strafing") return (Math.abs(range)+(game.stats.ext?.renewalVultureRank??0))*32;
     if(id==="ro_bs_hammerfall" || id==="ro_pr_lexaeterna" || id==="stone_curse")return range*32;

@@ -154,6 +154,21 @@ function cast(id, rank, {enemies, target = enemies[0], atk = 100, matk = 100, le
   return output;
 }
 
+test("Renewal support range and Snake Eye apply to the correct skills",()=>{
+ const game={stats:{atkRange:640},skillLevel:id=>id==="snake_eye"?4:0};
+ for(const id of ["heal","decrease_agi","provoke","ro_gs_bullseye","ro_gs_cracker"]){
+  const weapon=registry[id].create();
+  weapon.mod=()=>({reach:0});
+  assert.equal(weapon.reach(game),288,id);
+ }
+ for(const id of ["ground_drift","ro_gs_piercingshot"]){
+  const weapon=registry[id].create();
+  weapon.mod=()=>({reach:0});
+  assert.equal(weapon.reach({...game,skillLevel:()=>0}),288,id);
+  assert.equal(weapon.reach(game),416,id);
+ }
+});
+
 test("Bash and Pierce scale hit chance and roll once for the whole cast",()=>{
  assert.equal(renewalRankedSkillHitChance(180,140,1),.42);
  assert.equal(renewalRankedSkillHitChance(180,140,10),.60);
