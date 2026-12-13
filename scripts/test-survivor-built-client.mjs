@@ -420,11 +420,15 @@ function observeSupport(game, weapon, id) {
     weapon.timer = 0;
     weapon.onPlayerHit(game, enemy);
   }
+  const initialStats = JSON.stringify(game.stats);
+  let observedHealing = 0;
   for (let frame = 0; frame < 450; frame++) {
     game.hp = Math.max(1, game.stats.maxHp * .4);
+    const hpBeforeTick = game.hp;
     enemy.x = game.player.x + distance;
     enemy.y = game.player.y;
     game.tick(1 / 30);
+    observedHealing = Math.max(observedHealing,game.hp-hpBeforeTick);
     if (weapon.casts > 0 || game.activeBuffs().some(buff => buff.skill === id)) {
       if (status) {
         assert.equal(game.survivorPlayerStatuses[status], undefined, "status was not cleared");
@@ -442,7 +446,14 @@ function observeSupport(game, weapon, id) {
         assert.equal(pendingCast.cancelled,true,"enemy cast not cancelled");
         effectAssertions.push("enemy-cast-cancelled");
       }
-      return {activated:true,effectAssertions,casts:weapon.casts,at:game.time};
+      if (["heal","potion_pitcher"].includes(id)) {
+        assert.ok(observedHealing>0,"no HP recovery observed");
+        effectAssertions.push("player-hp-increased");
+      }
+      const activeBuff = game.activeBuffs().some(buff => buff.skill === id);
+      const statsChanged = JSON.stringify(game.stats)!==initialStats;
+      return {activated:true,effectAssertions,casts:weapon.casts,at:game.time,
+        observedHealing,activeBuff,statsChanged};
     }
   }
   return false;
@@ -650,7 +661,7 @@ const traceFailures=traceCoverage.filter(row=>!row.passed);
 for(const row of incompleteRanks) console.error("Incomplete attack rank coverage",row.id,row.expected,row.actual);
 const continuations=skills.flatMap(skill=>skill.ranks.flatMap(rank=>rank.observation?.continuation??[]));
 const continued=continuations.filter(trace=>trace.completedWindow).length;
-const supportEffectCoverage=skills.filter(skill=>skill.route==="support").map(skill=>({id:skill.id,activation:skill.activation,effectAssertions:skill.supportObservation?.effectAssertions??[]}));
+const supportEffectCoverage=skills.filter(skill=>skill.route==="support").map(skill=>({id:skill.id,activation:skill.activation,effectAssertions:skill.supportObservation?.effectAssertions??[],observedHealing:skill.supportObservation?.observedHealing??null,activeBuff:skill.supportObservation?.activeBuff??null,statsChanged:skill.supportObservation?.statsChanged??null}));
 const configured=skills.filter(skill=>skill.configuration==="passed").length;
 const classified=skills.filter(skill=>skill.configuration==="classified").length;
 const failed=skills.filter(skill=>skill.issues.length).length;
