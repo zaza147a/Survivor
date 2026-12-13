@@ -1068,7 +1068,7 @@ function survivorSignumTarget(game,enemy){
   return original.Race==="Demon"||original.Race==="Undead"||effective.Element==="Undead";
 }
 function survivorSignumTargets(game){
-  const {x,y}=game.player,range=15*32;
+  const {x,y}=game.player,range=survivorRenewal.signum_crucis.area*32;
   return game.enemiesInRadius(x,y,Math.SQRT2*range).filter(e=>Math.abs(e.x-x)<=range&&Math.abs(e.y-y)<=range&&survivorSignumTarget(game,e));
 }
 function survivorSignumDefense(enemy,stats){
@@ -1729,7 +1729,7 @@ function survivorEnemyElementTarget(game,enemy){
 }
 function survivorApplyEnemyElement(game,enemy,id){
   if(!Object.hasOwn(survivorEnemyElementIds,id)||!survivorEnemyElementTarget(game,enemy))return false;
-  enemy.survivorElementChange={element:survivorEnemyElementIds[id],until:game.time+10};
+  enemy.survivorElementChange={element:survivorEnemyElementIds[id],until:game.time+survivorRenewal[id].duration/1000};
   return true;
 }
 function survivorEnemyElementOverride(game,enemy,original){
@@ -3104,7 +3104,14 @@ function survivorKickAttack(game,weapon,skill,target,rank){
   const ordinary=e=>!e.def?.boss&&!e.def?.t3;
   const fist=!game.loadout?.weapon||game.stats.ext?.renewalLoadout?.weaponType==="Fist";
   const damage=Math.round((Math.max(1,game.stats.atk)*survivorRenewalValue(skill.ratio,rank)/100+(fist?10*(game.skillLevel?.("sprint")??0):0))*(1+(mod.dmg??0)));
-  const enemies=weapon.id==="tornado_kick"?game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*80).filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=80&&Math.abs(e.y-game.player.y)<=80):[target];
+  const {x,y}=game.player;
+  const half=(survivorRenewalValue(skill.area,rank)+.5)*32;
+  const enemies=weapon.id==="tornado_kick"
+    ? game.enemiesInRadius(x,y,Math.SQRT2*half).filter(enemy=>
+      !enemy.dead&&!enemy.removed&&!(enemy.hiddenUntil>game.time)&&
+      Math.abs(enemy.x-x)<=half&&Math.abs(enemy.y-y)<=half&&
+      (!game.walk?.lineClear||game.walk.lineClear(x,y,enemy.x,enemy.y)))
+    : [target];
   for(const enemy of enemies){
     const flags=weapon.id==="heel_drop"&&ordinary(enemy)?{stun:skill.duration2/1000,stunChance:1}:{};
     survivorDisplaySplitHit(game,3,()=>game.damageEnemy(enemy,damage,{...hit,...flags}));

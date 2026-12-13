@@ -2173,6 +2173,18 @@ test("Desperado rolls each 100 ms and uses the original cell chance table", () =
   assert.deepEqual(hits, Array(10).fill(550));
 });
 
+test("Tornado Kick uses its fixed area and respects line of sight",()=>{
+ const [target,edge,blocked,outside]=[40,80,64,81].map(x=>({x,y:0,def:{}}));
+ const hits=[];
+ const game={time:0,player:{x:0,y:0},stats:{atk:100},
+  survivorKickCombo:{id:"tornado_kick",until:1,target},
+  walk:{lineClear:(_x,_y,toX)=>toX!==64},
+  enemiesInRadius:()=>[target,edge,blocked,outside],damageEnemy:enemy=>hits.push(enemy)};
+ const weapon={id:"tornado_kick",element:"neutral",mod:()=>({dmg:0})};
+ assert.equal(abilities.survivorKickAttack(game,weapon,renewal.tornado_kick,target,1),true);
+ assert.deepEqual(hits,[target,edge]);
+});
+
 test("Taekwon kick status timing comes from the pinned data and excludes MVPs",()=>{
  const [target,near,boss]=[{def:{}},{def:{}},{def:{boss:"mvp"}}].map(e=>({...e,x:32,y:0}));
  const hits=[],statuses=[];

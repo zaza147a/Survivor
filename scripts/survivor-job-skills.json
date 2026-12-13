@@ -1198,7 +1198,8 @@
       "range": 15,
       "cast": 350,
       "fixed": 150,
-      "delay": 2000
+      "delay": 2000,
+      "area": 15
     },
     "ro_al_cure": {
       "key": "AL_CURE",
@@ -1878,7 +1879,8 @@
       "duration": 950,
       "duration2": 18000,
       "interval": 300,
-      "delay": 500
+      "delay": 500,
+      "range": 9
     },
     "holy_cross": {
       "key": "CR_HOLYCROSS",
@@ -2101,7 +2103,8 @@
       "duration": 1000,
       "interval": 100,
       "cd": 1000,
-      "delay": 1000
+      "delay": 1000,
+      "range": 5
     },
     "ro_gs_dust": {
       "key": "GS_DUST",
@@ -5441,7 +5444,8 @@
         260,
         280,
         300
-      ]
+      ],
+      "area": 2
     },
     "roundhouse": {
       "key": "TK_TURNKICK",

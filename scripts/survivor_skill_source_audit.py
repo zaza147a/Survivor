@@ -22,13 +22,26 @@ SHORT_BUFFS = {
     "SA_AUTOSPELL": 10000,
 }
 
+SELF_BUFF_TARGET_FIELDS = {
+    "AC_CONCENTRATION": {"area"}, "AL_ANGELUS": {"area"}, "AL_BLESSING": {"range"},
+    "AL_INCAGI": {"range"}, "BS_ADRENALINE": {"area"}, "BS_ADRENALINE2": {"area"},
+    "BS_OVERTHRUST": {"area"}, "BS_WEAPONPERFECT": {"area"}, "MC_LOUD": {"area"},
+    "PR_ASPERSIO": {"range"}, "PR_BENEDICTIO": {"range", "area"},
+    "PR_GLORIA": {"area"}, "PR_IMPOSITIO": {"area"}, "PR_KYRIE": {"range"},
+    "PR_SUFFRAGIUM": {"area"},
+}
+
 
 def adaptation_reason(skill, field):
     key = skill["key"]
     if field == "duration" and key in SHORT_BUFFS and skill.get(field) == SHORT_BUFFS[key]:
         return "短效 BUFF 採已確認的倖存者持續時間"
+    if field == "duration" and skill["kind"] == "enemyElement" and skill.get(field) == 10000:
+        return "怪物暫時轉屬持續 10 秒"
     if field in skill:
         return None
+    if field in SELF_BUFF_TARGET_FIELDS.get(key, set()):
+        return "單人戰鬥採自身 BUFF，不使用隊友或隊伍作用範圍"
     if key == "CR_PROVIDENCE" and skill["kind"] == "selfSong" and field in SONG_FIELDS:
         return "神祐之光隨配置套用自身抗性"
     if key in {"SG_FEEL", "SG_HATE"} and skill["kind"] in {"starFeel", "starHate"} and field in {"range", "fixed"}:
