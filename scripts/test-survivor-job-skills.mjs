@@ -4560,3 +4560,52 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
      });
    }
  }
+
+test("Star Feel and Hate unlock the correct family by learned rank; Knowledge is Fusion prerequisite",()=>{
+ const initial={job:"star_gladiator",jobLevel:50,level:99,roSkills:{},jobProgress:{taekwon:{level:50,skills:{}}}};
+ for(const [index,family] of ["SUN","MOON","STAR"].entries()){
+   const rank=index+1;
+   const warm="SG_"+family+"_WARM",anger="SG_"+family+"_ANGER",bless="SG_"+family+"_BLESS";
+   const feel=learnJobSkill(survivorSkillTree,initial,"SG_FEEL",rank);
+   const hate=learnJobSkill(survivorSkillTree,initial,"SG_HATE",rank);
+   assert.ok(feel&&hate);
+   assert.equal(learnJobSkill(survivorSkillTree,initial,warm,1),null);
+   assert.equal(learnJobSkill(survivorSkillTree,initial,anger,1),null);
+   assert.ok(learnJobSkill(survivorSkillTree,feel,warm,1));
+   assert.ok(learnJobSkill(survivorSkillTree,hate,anger,1));
+   assert.equal(learnJobSkill(survivorSkillTree,feel,bless,1),null);
+   assert.ok(learnJobSkill(survivorSkillTree,learnJobSkill(survivorSkillTree,feel,"SG_HATE",rank),bless,1));
+ }
+ for(let rank=0;rank<=10;rank++){
+   const c=learnJobSkill(survivorSkillTree,initial,"SG_KNOWLEDGE",rank);
+   assert.ok(c);
+   assert.equal(!!learnJobSkill(survivorSkillTree,c,"SG_FUSION",1),rank>=9);
+ }
+});
+test("Fatal Blow starts at Bash six and uses Base level without changing damage",()=>{
+ for(let rank=1;rank<=10;rank++){
+   const enemy={x:32,y:0,def:{}};
+   const plain=cast("bash",rank,{enemies:[enemy],learned:false});
+   const learned=cast("bash",rank,{enemies:[enemy],learned:true});
+   assert.equal(plain[0].damage,learned[0].damage);
+   assert.equal(learned[0].effect.stunChance,rank>=6?(rank-5)*.05:undefined);
+ }
+});
+test("Shuriken Training adds exactly three damage per learned level",()=>{
+ for(let rank=0;rank<=10;rank++){
+   const enemy={x:32,y:0,def:{}},hits=[];
+   const game={time:0,player:{x:0,y:0},stats:{atk:100},skillLevel:id=>id==="dagger_throwing"?rank:0,
+     schedule:(_delay,cb)=>cb(),damageEnemy:(_enemy,amount)=>hits.push(amount)};
+   const weapon={id:"shuriken",rank:1,element:"neutral",mod:()=>({dmg:0})};
+   assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.shuriken,{e:enemy}),true);
+   assert.deepEqual(hits,[105+3*rank]);
+ }
+});
+test("Chain Action all learned ranks and non-pistol exclusion",()=>{
+ for(let rank=0;rank<=10;rank++){
+   const chance=.05*rank;
+   assert.equal(abilities.survivorChainActionProc(rank,"권총",Math.max(0,chance-1e-8)),rank>0);
+   assert.equal(abilities.survivorChainActionProc(rank,"권총",chance),false);
+   assert.equal(abilities.survivorChainActionProc(rank,"라이플",0),false);
+ }
+});
