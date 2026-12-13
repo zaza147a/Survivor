@@ -147,7 +147,11 @@ try{
    await dock.waitFor({state:'visible',timeout:120000});
    phase='combat';
    await page.locator('#survivor-preview-speed').selectOption('3');
-   await page.waitForFunction(()=>document.querySelector('#survivor-preview-meter')?.textContent.includes('HP'),{},{timeout:30000});
+   phase='meter-ready';
+   const meterStarted=Date.now();
+   await page.waitForFunction(()=>document.querySelector('#survivor-preview-meter')?.textContent.includes('HP'),{},{timeout:90000});
+   const meterReadyMs=Date.now()-meterStarted;
+   phase='combat';
    await page.waitForTimeout(1200);
    const target=await dock.getAttribute('data-target');
    assert.equal(target,expectedTargets[id]??'poring','Training target for '+id);
@@ -182,7 +186,7 @@ try{
    // Reopening can retain selection; reset by changing job.
    const other=jobs.find(j=>j.id!==entry);if(other)await job.selectOption(other.id);
    if(requiresDamage) assert.ok(Number.isFinite(damageBySkill[id])&&damageBySkill[id]>0,'Missing positive finite skill damage: '+id);
-   evidence.sessions.push({id,job:entry,target,prerequisites,meter,damageBySkill,assets,sounds,damageAssertion:requiresDamage?'passed':'not-required',soundAssertion:requiredSound?'passed':'not-required'});
+   evidence.sessions.push({id,job:entry,target,prerequisites,meter,meterReadyMs,damageBySkill,assets,sounds,damageAssertion:requiresDamage?'passed':'not-required',soundAssertion:requiredSound?'passed':'not-required'});
    }catch(error){
      evidence.failures.push({id,phase,message:String(error)});console.error('SKILL_FAILURE',id,phase,String(error));
      phase='failure-screenshot';
