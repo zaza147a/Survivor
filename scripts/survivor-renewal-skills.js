@@ -2854,7 +2854,11 @@ function survivorHunterTrapImpact(game, weapon, skill, trap, trigger, rank) {
     if (mode === "landmine") Object.assign(hit,{stunChance:.1,stun:seconds});
     game.damageEnemy(enemy,Math.max(1,Math.round(amount*(1+mod.dmg))),hit);
   }
-  coffeePlayImpact(game,center,survivorRenewalImpactFx[id]);
+  // Ground trap centers are coordinates, not enemy avatars. The generic
+  // impact path may follow a target and read its def.scale during updates.
+  if (["landmine","blastmine","claymore"].includes(mode)) {
+    if(game.fxRoom?.())game.addFx(survivorNativeTrapBlastFx(center.x,center.y,skill.area??0));
+  } else coffeePlayImpact(game,trigger,survivorRenewalImpactFx[id]);
 }
 
 function survivorPlaceHunterTrap(game, weapon, skill, point, rank) {
