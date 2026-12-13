@@ -906,3 +906,5 @@
 
 - Chromium 長場驗收擴成兩個平行案例。普隆德拉跑 2 階段／`mastering`，普隆德拉地下水道跑 4 階段／`golden_thief_bug`。各場經實際出發介面開始，檢查續戰設定、600 秒終局、勝利回呼恰好一次與續戰清除，各自保存報告及截圖。延續受控存活及擊倒首領的測試條件。
 - 地下水道已從本機 Chromium 的遠征選單進入正式戰鬥地圖，長場及 GitHub 矩陣結果待核對。
+
+- 地下水道本機長場通過。黃金蟲在 600.0167 秒出現，615.15 秒結算，勝利回呼一次、清除續戰，且無瀏覽器 JavaScript 例外。`497c7f7` 的 GitHub 引擎 1957/1957、全地圖終局邊界 32/32、普隆德拉及地下水道兩組 Chromium 長場皆通過。[地下水道證據](https://github.com/zaza147a/Survivor/actions/runs/49116690697/artifacts/16677806545) · [普隆德拉證據](https://github.com/zaza147a/Survivor/actions/runs/49116690697/artifacts/16677353432)
