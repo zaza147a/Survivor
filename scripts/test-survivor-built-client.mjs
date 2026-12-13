@@ -318,13 +318,26 @@ function verifyAttack(game, skill, id, continuationRank = null) {
     return result;
   };
   const affected = () => damage > 0 || (id === "venom_dust" && enemies.some(enemy => enemy.survivorPoisonEnd > game.time || enemy.poisons.size));
+  const statusTransitions = [];
+  const previousStatus = enemies.map(() => ({}));
+  const sampleStatus = () => {
+    enemies.forEach((enemy,target)=>{
+      for(const status of trackedEnemyTimers){
+        const until=enemy[status]>game.time?enemy[status]:0;
+        if(until!==(previousStatus[target][status]??0)) statusTransitions.push({target,status,time:game.time,until});
+        previousStatus[target][status]=until;
+      }
+    });
+  };
   const tick = () => {
     enemies.forEach((enemy, i) => {
       enemy.x = game.player.x + offsets[i][0];
       enemy.y = game.player.y + offsets[i][1];
     });
     game.tick(1 / 30);
+    sampleStatus();
   };
+  sampleStatus();
   for (let frame = 0; frame < 450 && !affected(); frame++) tick();
   assert.ok(affected(), "no damage or poison under the activation conditions");
   const observation = {fixture: monster, observation: "until-first-effective-tick", damage, hits: [...hits],
@@ -336,6 +349,17 @@ function verifyAttack(game, skill, id, continuationRank = null) {
     assert.ok(weapon, "attack weapon absent from continuation fixture");
     observation.continuation = observeAttackContinuation(game, weapon, skill, continuationRank, enemies, tick, hits);
   }
+  observation.statusTransitions = statusTransitions;
+  observation.observedUntil = game.time;
+  observation.fullObservedHitSummary = enemies.map((_,target)=>{
+    const targetHits=hits.filter(hit=>hit.target===target);
+    return {target,offset:offsets[target],damageEvents:targetHits.length,
+      requestedDamage:targetHits.reduce((sum,hit)=>sum+hit.requestedDamage,0),
+      hpLoss:targetHits.reduce((sum,hit)=>sum+hit.hpLoss,0),
+      firstHitAt:targetHits[0]?.time??null,lastHitAt:targetHits.at(-1)?.time??null};
+  });
+  observation.untrackedTargetHits=hits.filter(hit=>hit.target<0);
+  observation.observationScope=continuationRank===null?"first-effective-tick":"extended-window";
   return observation;
 }
 
