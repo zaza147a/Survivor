@@ -61,6 +61,89 @@ q.Is.prototype.setStageMood=()=>{};
 q.re.maps.set(q.pt.prontera.map,map);
 const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new q.be,canvas:document.createElement('canvas'),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
 const events=new Proxy({},{get:()=>()=>{}});
+
+function verifySoloExpedition() {
+  const stage = "prontera";
+  const mapName = q.pt[stage].map;
+  const stageMap = json(`maps/${mapName}/map.json`);
+  const originalMap = q.re.maps.get(mapName);
+  q.re.maps.set(mapName, {...stageMap, name: mapName, ambient: null,
+    warps: stageMap.warps ?? [], lights: stageMap.lights ?? [], fires: stageMap.fires ?? [],
+    walk: {w: stageMap.collision.w, h: stageMap.collision.h,
+      mask: new Uint8Array(readFileSync(new URL(`maps/${mapName}/${stageMap.collision.file}`, prefix)))},
+  });
+  const character = q.OI("mage", true);
+  const loadout = q.yg(character);
+  const legacy = new q.Is(app, q.Oc(character), {}, loadout, events, stage);
+  try {
+    assert.equal(legacy.runLength(), q.pt[stage].runLength);
+    assert.equal(legacy.snapshot().survivorExpeditionVersion, undefined);
+  } finally {
+    legacy.destroy();
+  }
+  const mvpSpawns = [], settlements = [];
+  let choose = null;
+  const expeditionEvents = Object.assign(Object.create(events), {
+      onBosses(enemies) {
+        for (const enemy of enemies) {
+          if (enemy.def.boss === "mvp" && !mvpSpawns.some(spawn => spawn.id === enemy.def.id)) {
+            mvpSpawns.push({id: enemy.def.id, time: combat.time});
+          }
+        }
+      },
+      onLevelUp(cards) { choose = () => combat.choose(cards[0] ?? null); },
+      onChest(cards) { choose = () => combat.chooseChest(cards[0]); },
+      onDrop() { choose = () => { combat.state = "playing"; }; },
+      onGameOver(won) { settlements.push(won); },
+    });
+  const createRun = () => new q.Is(app, q.Oc(character), {},
+    {...loadout, survivorExpeditionVersion: 1}, expeditionEvents, stage);
+  let combat = createRun();
+  // Keep survival constant so this checks timers and settlement before balance.
+  combat.god = true;
+  combat.gainExp = () => {};
+  function step() {
+    if (choose) {
+      const next = choose;
+      choose = null;
+      next();
+    } else {
+      assert.equal(combat.state, "playing");
+      combat.tick(1 / 30);
+    }
+  }
+  try {
+    assert.equal(combat.runLength(), 600);
+    assert.equal(combat.snapshot().survivorExpeditionVersion, 1);
+    for (let frame = 0; frame < 20000 && combat.time < 599; frame++) step();
+    assert.ok(combat.time >= 599);
+    assert.deepEqual(mvpSpawns, []);
+    assert.deepEqual(settlements, []);
+    const saved = JSON.parse(JSON.stringify(combat.snapshot()));
+    const nextBoss = combat.nextBoss;
+    combat.destroy();
+    combat = createRun();
+    combat.restore(saved);
+    combat.god = true;
+    combat.gainExp = () => {};
+    assert.equal(combat.nextBoss, nextBoss);
+    assert.equal(combat.time, saved.time);
+    assert.equal(combat.runLength(), 600);
+    for (let frame = 0; frame < 300 && !mvpSpawns.length; frame++) step();
+    assert.equal(mvpSpawns.length, 1);
+    assert.ok(mvpSpawns[0].time >= 600 && mvpSpawns[0].time < 600.04);
+    assert.ok(combat.mvpUntil > combat.time);
+    for (const boss of [...combat.bosses]) combat.killEnemy(boss);
+    for (let frame = 0; frame < 3600 && !settlements.length; frame++) step();
+    assert.deepEqual(settlements, [true]);
+    return {stage, resumedAt: saved.time, mvpSpawns, wonAt: combat.time};
+  } finally {
+    combat.destroy();
+    q.re.maps.set(mapName, originalMap);
+  }
+}
+
+
 // Create the conditions that normally come from a prior stance, buff or action.
 function prepareAttack(game, skill, id, target) {
   if (["tornado_kick", "heel_drop", "roundhouse", "counter_kick"].includes(id)) {
@@ -389,6 +472,13 @@ for(const skill of skills){
     skill.activation=skill.ranks.some(rank=>rank.status==="failed")?"failed":"passed";
   }
 }
+let expedition;
+try {
+  expedition = verifySoloExpedition();
+} catch (error) {
+  expedition = {error: error.message};
+  console.error("Solo expedition acceptance failed", error);
+}
 const combatSkills=skills.filter(skill=>skill.route!=="utility");
 const fxInventory=JSON.parse(readFileSync(new URL("survivor-character-fx-audit.json", import.meta.url))).skills;
 const assets=combatSkills.map(({id})=>{
@@ -421,6 +511,7 @@ const configured=skills.filter(skill=>skill.configuration==="passed").length;
 const classified=skills.filter(skill=>skill.configuration==="classified").length;
 const failed=skills.filter(skill=>skill.issues.length).length;
 const summary=[
+  expedition.error ? "普隆德拉遠征驗收失敗" : `普隆德拉 600 秒終局、續戰及引擎結算通過（${expedition.mvpSpawns[0].id}）`,
   `配置通過 ${configured}／${skills.length-classified}，局外功能分類 ${classified} 項`,
   `攻擊技能 ${attackCount} 招，通過 ${attackRanks} 個施放等級案例，${restoredAttacks} 招完成續戰還原`,
   `最高等級延遲傷害與異常觀測完成 ${continued}／${attackCount} 招`,
@@ -433,13 +524,13 @@ const pending=[
   "最高等級另記錄首次有效命中後的延遲傷害與異常；仍需比對完整段數、機率、時間及獨立公式",
   "正式瀏覽器的動畫、音效、試玩操作與完整遠征",
 ];
-const automatedPassed=failed===0&&continued===attackCount&&!missingFxRows.length&&!missingFxFiles.length;
+const automatedPassed=!expedition.error&&failed===0&&continued===attackCount&&!missingFxRows.length&&!missingFxFiles.length;
 console.log(summary.join("\n"));
 for (const id of missingFxRows) console.error("Missing effect inventory entry",id);
 for (const asset of missingFxFiles) console.error("Missing built effect asset",asset.id,asset.phase,asset.key);
 if(process.argv[3]){
   const effectAssets={scope:"listed files in built manifest; browser playback pending",missingFxRows,missingFxFiles,skills:assets};
-  writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,effectAssets},null,2)+"\n");
+  writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,effectAssets,expedition},null,2)+"\n");
 }
 if(process.env.GITHUB_STEP_SUMMARY){
   const issues=skills.flatMap(skill=>skill.issues.map(issue=>`- ${skill.name} (${skill.id}) · ${issue.stage} · ${issue.message}`));

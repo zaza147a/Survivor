@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {firstJobs,secondParents,initialJobProgress,skillPoints,canSwitchJob,switchJob,inheritedSkills} from "./survivor-ro-job-progress.mjs";
-import {createExpedition,stageAt,enemyMultiplier} from "./survivor-expedition.mjs";
+import {createExpedition,stageAt,enemyMultiplier,createTimedSoloExpedition} from "./survivor-expedition.mjs";
 import {rollRenewalDrops} from "./survivor-renewal-drops.mjs";
 const load=name=>JSON.parse(readFileSync(new URL(name,import.meta.url),"utf8"));
 const spawns=load("./survivor-renewal-spawns.json"), mobs=load("./survivor-renewal-monsters.json"), items=load("./survivor-renewal-drop-items.json");
@@ -46,6 +46,22 @@ test("MVP excludes time growth; region without MVP uses eligible elite",()=>{
  assert.equal(enemyMultiplier("normal",500,5),30);
  const plan=createExpedition({...region,mvps:[]},2,0,null,()=>0.99);
  assert.equal(plan.final.kind,"elite");assert.equal(plan.final.id,2);
+});
+test("normal map timing keeps the native waves and moves only one MVP to the finale",()=>{
+ const base={runLength:900,waves:[{from:0,to:300,pool:["poring"],perSecond:2},{from:300,to:900,pool:["lunatic"]}],
+  bosses:[{id:"first",t:100},{id:"early_mvp",t:250},{id:"second",t:450},{id:"final_mvp",t:900}]};
+ const plan=createTimedSoloExpedition(base,id=>id.endsWith("_mvp"));
+ assert.equal(plan.runLength,600);
+ assert.deepEqual(plan.waves.map(({from,to})=>[from,to]),[[0,200],[200,600]]);
+ assert.equal(plan.waves[0].pool,base.waves[0].pool);
+ assert.equal(plan.waves[0].perSecond,2);
+ assert.deepEqual(plan.bosses.map(boss=>boss.id),["first","second","final_mvp"]);
+ assert.equal(plan.bosses.at(-1).t,600);
+ assert.equal(base.runLength,900);
+ for(const flag of ["story","arena","season","throne"]){
+  const special={...base,[flag]:true};
+  assert.equal(createTimedSoloExpedition(special,()=>true),special);
+ }
 });
 test("all imported spawn and drop references resolve against pinned data",()=>{
  assert.equal(spawns.sourceCommit,mobs.sourceCommit);assert.equal(mobs.sourceCommit,items.sourceCommit);

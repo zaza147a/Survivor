@@ -30,3 +30,21 @@ export function enemyMultiplier(kind,difficulty,timeMultiplier=1){
   if(!Number.isFinite(timeMultiplier)||timeMultiplier<1)throw new RangeError("invalid time multiplier");
   return (1+difficulty/100)*(kind==="mvp"?1:timeMultiplier);
 }
+
+// Adapt existing normal maps without replacing their monster pools or boss AI.
+export function createTimedSoloExpedition(base, isMvp) {
+  if (base.story || base.arena || base.season || base.throne ||
+      !Number.isFinite(base.runLength) || base.runLength <= 0 ||
+      !base.waves.length || !base.bosses.length) return base;
+
+  // The existing map's last scheduled MVP is its default finale. Maps
+  // without an MVP keep their existing last scheduled boss.
+  const final = base.bosses.findLast(boss => isMvp(boss.id)) ?? base.bosses.at(-1);
+  const scale = EXPEDITION_SECONDS / base.runLength;
+  const bosses = base.bosses
+    .filter(boss => boss.id !== final.id && !isMvp(boss.id) && boss.t < base.runLength)
+    .map(boss => ({...boss, t: boss.t * scale}))
+    .concat({...final, t: EXPEDITION_SECONDS});
+  const waves = base.waves.map(wave => ({...wave, from: wave.from * scale, to: wave.to * scale}));
+  return {...base, runLength: EXPEDITION_SECONDS, waves, bosses, survivorExpeditionVersion: 1};
+}
