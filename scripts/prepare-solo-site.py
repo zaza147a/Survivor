@@ -21,7 +21,7 @@ def replace_once(text, old, new):
 def prepare_client(client):
     bundle = client / "build" / "main-B5fPZH1M.js"
     source = bundle.read_text(encoding="utf-8")
-    source = 'import {createTimedSoloExpedition} from "./survivor-expedition.mjs";\n' + source
+    source = 'import {createTimedSoloExpedition,supportsTimedSoloExpedition,timedSoloMvpIds} from "./survivor-expedition.mjs";\n' + source
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
         'import {bindSoloControls,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloMovement,soloPriority,soloRules} from "./survivor-solo-card-controls.mjs";\n'
@@ -362,7 +362,15 @@ function survivorRefreshRenewalStats(stats){
 }
 """
     source = replace_once(source, 'this.script=coffeeSpawnScript(i),',
-                          'this.script=coffeeSpawnScript(i),n?.survivorExpeditionVersion===1&&(this.script=createTimedSoloExpedition(this.script,id=>Xe[id]?.boss==="mvp")),')
+                          'this.script=coffeeSpawnScript(i),n?.survivorExpeditionVersion===1&&(this.script=createTimedSoloExpedition(this.script,id=>Xe[id]?.boss==="mvp",n.survivorExpedition)),')
+    source = replace_once(source, '!this.script.story&&i!=="endless"&&this.script.waves.length>1',
+                          '!this.script.story&&!this.script.survivorExpedition&&i!=="endless"&&this.script.waves.length>1')
+    source = replace_once(source, 't=Sn(t,!n);if(e?.difficulty)',
+                          'const survivorExpedition=e?e.survivorExpedition:t?.survivorExpedition;t=Sn(t,!n);delete t.survivorExpedition;if(e?.difficulty)')
+    source = replace_once(source, 'B&&(Ws(),Zi(B,void 0,o,e))',
+                          'if(B){const expedition=survivorReadExpeditionOptions();Ws(),Zi(B,void 0,{...o,survivorExpedition:expedition},e)}')
+    source = replace_once(source, '}}]);for(const B of document.querySelectorAll("#npc-text .diff [data-speed]"))',
+                          '}}]);if(!t)survivorAddExpeditionOptions(e);for(const B of document.querySelectorAll("#npc-text .diff [data-speed]"))')
     source = replace_once(source, 'if(this.closeAt>=0)return;const n=this.script.waves',
                           'if(this.closeAt>=0||this.script.survivorExpeditionVersion===1&&this.scriptSecs()>=this.script.runLength)return;const n=this.script.waves')
     source = replace_once(source, ':this.time>=this.timeUp&&this.meteorRain(e)}}updateFxList',
@@ -530,7 +538,7 @@ function survivorRefreshRenewalStats(stats){
         ('this.time=e.time,this.level=e.level', 'this.time=e.time,renewalRestoreAttackRecovery(this,e.survivorAttackReadyAt),this.level=e.level'),
         ('r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)', 'survivorApplyNativeSkillRank(this,r);r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)'),
         ('return{v:1,savedAt:Date.now(),stage:this.stageId',
-         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1}:{}),...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorMonkCombo?.until>this.time?{survivorMonkCombo:this.survivorMonkCombo}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
+         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition}:{}),...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorMonkCombo?.until>this.time?{survivorMonkCombo:this.survivorMonkCombo}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
         ('(1-k.left/Math.max(.01,k.total)).toFixed(3)',
          '(Number.isFinite(k.left)?1-k.left/Math.max(.01,k.total):0).toFixed(3)'),
         ('M.querySelector(".bt").textContent=E?"":String(Math.ceil(k.left))',
@@ -593,7 +601,7 @@ function survivorRefreshRenewalStats(stats){
          'title:survivorNormalRun(a)?"依目前職業的技能設定自動選卡":'
          'd("Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano."),run:s'),
         ('const k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]])]);',
-         'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&!n&&(e?e.survivorExpeditionVersion===1:true)?1:0},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
+         'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&!n&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
         ('new Is(Es,Oc(a),M,yg(a),E,s)', 'new Is(Es,Oc(a),M,survivorCombatLoadout,E,s)'),
         ('e&&W.restore(e),e&&W.serverDrops', 'e&&W.restore(e),survivorApplyBattleOptions(W),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),

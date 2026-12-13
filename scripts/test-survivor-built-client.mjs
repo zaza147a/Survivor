@@ -96,9 +96,10 @@ function verifySoloExpedition() {
       onDrop() { choose = () => { combat.state = "playing"; }; },
       onGameOver(won) { settlements.push(won); },
     });
-  const createRun = () => new q.Is(app, q.Oc(character), {},
-    {...loadout, survivorExpeditionVersion: 1}, expeditionEvents, stage);
-  let combat = createRun();
+  const options = {stageCount: 2, mvpId: "mastering"};
+  const createRun = survivorExpedition => new q.Is(app, q.Oc(character), {},
+    {...loadout, survivorExpeditionVersion: 1, survivorExpedition}, expeditionEvents, stage);
+  let combat = createRun(options);
   // Keep survival constant so this checks timers and settlement before balance.
   combat.god = true;
   combat.gainExp = () => {};
@@ -122,7 +123,8 @@ function verifySoloExpedition() {
     const saved = JSON.parse(JSON.stringify(combat.snapshot()));
     const nextBoss = combat.nextBoss;
     combat.destroy();
-    combat = createRun();
+    assert.deepEqual(saved.survivorExpedition, options);
+    combat = createRun(saved.survivorExpedition);
     combat.restore(saved);
     combat.god = true;
     combat.gainExp = () => {};
@@ -136,7 +138,7 @@ function verifySoloExpedition() {
     for (const boss of [...combat.bosses]) combat.killEnemy(boss);
     for (let frame = 0; frame < 3600 && !settlements.length; frame++) step();
     assert.deepEqual(settlements, [true]);
-    return {stage, resumedAt: saved.time, mvpSpawns, wonAt: combat.time};
+    return {stage, options, resumedAt: saved.time, mvpSpawns, wonAt: combat.time};
   } finally {
     combat.destroy();
     q.re.maps.set(mapName, originalMap);

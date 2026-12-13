@@ -63,6 +63,20 @@ test("normal map timing keeps the native waves and moves only one MVP to the fin
   assert.equal(createTimedSoloExpedition(special,()=>true),special);
  }
 });
+test("stage selection trims source waves and a chosen MVP waits for 600 seconds",()=>{
+ const base={runLength:800,waves:Array.from({length:4},(_,i)=>({from:i*200,to:(i+1)*200,pool:[String(i)]})),
+  bosses:[{id:"mini",t:500},{id:"mvpA",t:700},{id:"mvpB",t:800}]};
+ for(const stageCount of [1,2,3,4]){
+  const plan=createTimedSoloExpedition(base,id=>id.startsWith("mvp"),{stageCount,mvpId:"mvpA"});
+  assert.equal(plan.waves.length,stageCount);
+  assert.equal(plan.waves.at(-1).to,600);
+  assert.deepEqual(plan.bosses.at(-1),{id:"mvpA",t:600});
+  assert.equal(plan.bosses.some(boss=>boss.id==="mvpB"),false);
+  assert.equal(plan.bosses.some(boss=>boss.id==="mini"),stageCount>=3);
+ }
+ const invalid=createTimedSoloExpedition(base,id=>id.startsWith("mvp"),{stageCount:99,mvpId:"outside"});
+ assert.deepEqual(invalid.survivorExpedition,{stageCount:4,mvpId:"mvpB"});
+});
 test("all imported spawn and drop references resolve against pinned data",()=>{
  assert.equal(spawns.sourceCommit,mobs.sourceCommit);assert.equal(mobs.sourceCommit,items.sourceCommit);
  const rows=Object.values(spawns.regions).flatMap(r=>Object.values(r.maps).flat());

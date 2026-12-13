@@ -31,20 +31,32 @@ export function enemyMultiplier(kind,difficulty,timeMultiplier=1){
   return (1+difficulty/100)*(kind==="mvp"?1:timeMultiplier);
 }
 
-// Adapt existing normal maps without replacing their monster pools or boss AI.
-export function createTimedSoloExpedition(base, isMvp) {
-  if (base.story || base.arena || base.season || base.throne ||
-      !Number.isFinite(base.runLength) || base.runLength <= 0 ||
-      !base.waves.length || !base.bosses.length) return base;
+export function supportsTimedSoloExpedition(base) {
+  return !!base && !base.story && !base.arena && !base.season && !base.throne &&
+    Number.isFinite(base.runLength) && base.runLength > 0 && !!base.waves?.length && !!base.bosses?.length;
+}
 
-  // The existing map's last scheduled MVP is its default finale. Maps
-  // without an MVP keep their existing last scheduled boss.
-  const final = base.bosses.findLast(boss => isMvp(boss.id)) ?? base.bosses.at(-1);
-  const scale = EXPEDITION_SECONDS / base.runLength;
+export function timedSoloMvpIds(base, isMvp) {
+  return [...new Set(base.bosses.map(boss => boss.id).filter(isMvp))];
+}
+
+// Adapt the map's existing waves. The first N of four equal source intervals
+// are expanded to 600 seconds, retaining each wave's original monster pool.
+export function createTimedSoloExpedition(base, isMvp, options) {
+  if (!supportsTimedSoloExpedition(base)) return base;
+
+  const stageCount = [1, 2, 3, 4].includes(options?.stageCount) ? options.stageCount : 4;
+  const mvpIds = timedSoloMvpIds(base, isMvp);
+  const mvpId = mvpIds.includes(options?.mvpId) ? options.mvpId : mvpIds.at(-1);
+  const final = base.bosses.findLast(boss => boss.id === mvpId) ?? base.bosses.at(-1);
+  const sourceEnd = base.runLength * stageCount / 4;
+  const scale = EXPEDITION_SECONDS / sourceEnd;
   const bosses = base.bosses
-    .filter(boss => boss.id !== final.id && !isMvp(boss.id) && boss.t < base.runLength)
+    .filter(boss => boss.id !== final.id && !isMvp(boss.id) && boss.t < sourceEnd)
     .map(boss => ({...boss, t: boss.t * scale}))
     .concat({...final, t: EXPEDITION_SECONDS});
-  const waves = base.waves.map(wave => ({...wave, from: wave.from * scale, to: wave.to * scale}));
-  return {...base, runLength: EXPEDITION_SECONDS, waves, bosses, survivorExpeditionVersion: 1};
+  const waves = base.waves.filter(wave => wave.from < sourceEnd)
+    .map(wave => ({...wave, from: wave.from * scale, to: Math.min(wave.to, sourceEnd) * scale}));
+  const survivorExpedition = options ? {stageCount, mvpId: mvpId ?? null} : undefined;
+  return {...base, runLength: EXPEDITION_SECONDS, waves, bosses, survivorExpeditionVersion: 1, survivorExpedition};
 }

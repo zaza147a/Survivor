@@ -466,13 +466,46 @@ function survivorScheduleRetry() {
     cl();
     ve("gameover");
     try {
-      await Zi(character, null, {...difficulty}, stageId);
+      await Zi(character, null, {...difficulty, survivorExpedition: target.game.script.survivorExpedition}, stageId);
     } catch (error) {
       console.error(error);
       ve("loading");
       await os(character.id);
     }
   }, 3000);
+}
+
+function survivorAddExpeditionOptions(stageId) {
+  const script = pt[stageId];
+  const dialog = document.querySelector("#npc-text .diff");
+  if (!dialog || !supportsTimedSoloExpedition(script)) return;
+  const fields = document.createElement("div");
+  fields.className = "diff-bank";
+  const stages = document.createElement("select");
+  stages.id = "solo-expedition-stages";
+  for (const count of [1, 2, 3, 4]) stages.append(new Option(String(count), String(count)));
+  stages.value = "4";
+  const stageLabel = document.createElement("label");
+  stageLabel.append("階段數 ", stages);
+  fields.append(stageLabel);
+  const ids = timedSoloMvpIds(script, id => Xe[id]?.boss === "mvp");
+  if (ids.length > 1) {
+    const boss = document.createElement("select");
+    boss.id = "solo-expedition-mvp";
+    for (const id of ids) boss.append(new Option(d(Xe[id].name), id));
+    boss.value = ids.at(-1);
+    const bossLabel = document.createElement("label");
+    bossLabel.append("終局 MVP ", boss);
+    fields.append(bossLabel);
+  }
+  dialog.prepend(fields);
+}
+
+function survivorReadExpeditionOptions() {
+  const stageCount = document.getElementById("solo-expedition-stages");
+  if (!stageCount) return undefined;
+  return {stageCount: Number(stageCount.value),
+    mvpId: document.getElementById("solo-expedition-mvp")?.value ?? null};
 }
 
 function survivorShowMonsterInfo(game,info){
