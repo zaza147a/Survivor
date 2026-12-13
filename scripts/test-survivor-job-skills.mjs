@@ -4492,3 +4492,39 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
      enemy.dead=true;assert.equal(weapon.fire(game),false);
    });
  }
+
+ // Approved ROCalculator profiles, independent numeric expectations at each learned rank.
+ for(let rank=1;rank<=5;rank++){
+   for(const id of ["chain_combo","combo_finish","finger_offensive","asura_strike"]){
+     test(`Monk approved formula: ${id} Lv.${rank}`,()=>{
+       for(const fist of [false,true]){
+         const enemy={x:32,y:0,def:{}},hits=[];
+         const game={time:1,player:{x:0,y:0},stats:{atk:100,atkRanged:100,str:40,ext:{renewalLoadout:{weaponType:fist?"Knuckle":"Mace"}}},
+           survivorMonkCombo:{next:id,until:4},damageEnemy:(_enemy,damage,hit)=>hits.push({damage,hit})};
+         const weapon={id,rank,element:"neutral",mod:()=>({dmg:0})};
+         assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal[id],{e:enemy}),true);
+         const expected=id==="chain_combo"?(250+50*rank)*(fist?2:1):id==="combo_finish"?650+230*rank:id==="finger_offensive"?900+300*rank:1050+150*rank;
+         assert.equal(hits.length,1);assert.equal(hits[0].damage,expected);
+         if(id==="asura_strike")assert.equal(hits[0].hit.ignoreDefense,true);
+         if(id==="chain_combo"||id==="combo_finish"){
+           game.survivorMonkCombo=null;
+           assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal[id],{e:enemy}),false);
+         }
+       }
+     });
+   }
+ }
+ for(let rank=1;rank<=10;rank++){
+   test(`Magnus approved pulse formula Lv.${rank}`,()=>{
+     const normal={x:32,y:0,def:{}},undead={x:64,y:0,def:{undead:true}},hits=[],queue=[];
+     const game={time:0,player:{x:0,y:0},stats:{matk:100},enemiesInRadius:()=>[normal,undead],
+       schedule:(delay,cb)=>queue.push({delay,cb}),damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit})};
+     const weapon={id:"magnus_exorcismus",rank,mod:()=>({dmg:0})};
+     assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.magnus_exorcismus,{e:normal}),true);
+     const duration=3+rank;
+     assert.deepEqual(queue.map(x=>x.delay),Array.from({length:Math.ceil(duration/3)-1},(_,i)=>3*(i+1)));
+     for(const pulse of queue){game.time=pulse.delay;pulse.cb();}
+     assert.equal(hits.length,2*Math.ceil(duration/3));
+     assert.ok(hits.every(row=>row.damage===(row.enemy===normal?100:130)*rank&&row.hit.element==="holy"));
+   });
+ }
