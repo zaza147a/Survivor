@@ -3659,14 +3659,15 @@ test("independent attack cooldown honors cooldown cards without native attack ha
  assert.equal(native.finalCooldown(game),1);
 });
 
-test("native attack effects read learned level separately from run upgrade rank",()=>{
+test("ported attack effects read learned level separately from run upgrade rank",()=>{
  const weapon=registry.finger_offensive.create();
  weapon.mod=()=>({cast:0});
  weapon.rank=3;
  const game={stats:{dex:265,int:0},loadout:{survivorAttackRanks:{finger_offensive:5}}};
  abilities.survivorApplyNativeSkillRank(game,weapon);
  assert.equal(weapon.rank,3);
- assert.equal(weapon.level,5);
+ assert.equal(weapon.level,1);
+ assert.equal(abilities.survivorBaseSkillRank(game,weapon),5);
  assert.equal(weapon.finalCastTime(game),.5);
  const bolt=registry.firebolt.create();
  abilities.survivorApplyNativeSkillRank(game,bolt);
