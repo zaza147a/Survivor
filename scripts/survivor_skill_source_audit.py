@@ -12,7 +12,7 @@ def level_values(value, rank):
     if isinstance(value, dict):
         return tuple(value.get(str(level)) for level in range(1, rank + 1))
     if isinstance(value, list):
-        return tuple(value[:rank])
+        return tuple(value[level] if level < len(value) else None for level in range(rank))
     return (value,) * rank
 
 

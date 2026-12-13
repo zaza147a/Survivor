@@ -2226,7 +2226,8 @@
         27000,
         30000
       ],
-      "delay": 1000
+      "delay": 1000,
+      "duration2": [5000, 20000, 20000, 30000]
     },
     "ro_gs_increasing": {
       "key": "GS_INCREASING",
@@ -4951,7 +4952,8 @@
         10000,
         20000,
         30000
-      ]
+      ],
+      "duration2": 3000
     },
     "esma": {
       "key": "SL_SMA",
@@ -5307,7 +5309,8 @@
         260,
         280,
         300
-      ]
+      ],
+      "duration2": 3000
     },
     "peaceful_break": {
       "key": "TK_HPTIME",
@@ -5456,7 +5459,11 @@
         340,
         370,
         400
-      ]
+      ],
+      "area": 1,
+      "knock": 2,
+      "duration": 4500,
+      "duration2": 2000
     },
     "earth_spike": {
       "key": "WZ_EARTHSPIKE",

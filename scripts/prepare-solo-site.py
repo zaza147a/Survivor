@@ -833,7 +833,7 @@ function survivorCreditRunZeny(character,result){
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
     source = replace_once(source, "stopped(e){return this.freezeUntil>e||this.stunUntil>e}",
-                          "stopped(e){return this.freezeUntil>e||this.stunUntil>e||this.survivorSleepUntil>e||survivorBladeStopEnemyLocked(this,e)}")
+                          "stopped(e){return this.freezeUntil>e||this.stunUntil>e||this.survivorSleepUntil>e||this.survivorNoActionUntil>e||survivorBladeStopEnemyLocked(this,e)}")
     source = replace_once(source, 'ae(13160,"weapon",0,[X(.16),wP(1)],{jobs:["gunslinger"],rare:!0,wtype:"샷건"});',
                           'ae(13158,"weapon",0,[],{jobs:["gunslinger"],rare:!0,wtype:"개틀링건"});ae(13160,"weapon",0,[],{jobs:["gunslinger"],rare:!0,wtype:"그레네이드건"});')
     source = replace_once(source, 'new Set(["활","권총","라이플","샷건","수리검","롯드","악기"])',

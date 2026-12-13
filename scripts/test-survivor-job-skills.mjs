@@ -2172,6 +2172,42 @@ test("Desperado rolls each 100 ms and uses the original cell chance table", () =
   assert.deepEqual(hits, Array(10).fill(550));
 });
 
+test("Taekwon kick status timing comes from the pinned data and excludes MVPs",()=>{
+ const [target,near,boss]=[{def:{}},{def:{}},{def:{boss:"mvp"}}].map(e=>({...e,x:32,y:0}));
+ const hits=[],statuses=[];
+ const game={time:10,player:{x:0,y:0},stats:{atk:100},
+  enemiesInRadius:()=>[target,near,boss],damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit}),
+  applyStatus:(enemy,hit)=>statuses.push({enemy,hit})};
+ for(const id of ["heel_drop","roundhouse"]){
+  game.survivorKickCombo={id,until:12,target};
+  const weapon={id,element:"neutral",mod:()=>({dmg:0})};
+  assert.equal(abilities.survivorKickAttack(game,weapon,renewal[id],target,1),true);
+ }
+ assert.equal(hits[0].damage,180);
+ assert.equal(hits[0].hit.stun,3);
+ assert.equal(hits[0].hit.stunChance,1);
+ assert.equal(hits[1].damage,220);
+ assert.equal(statuses.length,1);
+ assert.equal(statuses[0].enemy,near);
+ assert.equal(statuses[0].hit.stun,4.5);
+ assert.equal(statuses[0].hit.knock,64);
+ assert.equal(near.survivorNoActionUntil,12);
+ assert.equal(boss.survivorNoActionUntil,undefined);
+});
+
+test("Ground Drift uses element-specific duration indices rather than its learned rank",()=>{
+ const target={x:32,y:0,def:{}};
+ for(const [element,field,seconds] of [["wind","stun",5],["dark","blind",20],["water","freeze",30]]){
+  const hits=[];
+  const game={time:0,player:{x:0,y:0},stats:{atk:100},enemiesInRadius:()=>[target],
+   schedule:(_delay,action)=>action(),damageEnemy:(_target,_damage,hit)=>hits.push(hit)};
+  const weapon={id:"ground_drift",rank:10,element,mod:()=>({dmg:0})};
+  assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.ground_drift,{e:target}),true);
+  assert.equal(hits[0][field],seconds);
+  assert.equal(hits[0][field+"Chance"],.5);
+ }
+});
+
 test("Ground Drift snapshots element and triggers once when enemies enter its area", () => {
   const target = {x: 32, y: 0, def: {}}, outside = {x: 81, y: 0, def: {}};
   const hits = [], queue = [], monsters = [outside];

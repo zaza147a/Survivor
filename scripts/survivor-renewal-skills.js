@@ -605,7 +605,7 @@ function survivorEsSupport(game,weapon,skill,target,rank){
   if(!survivorEsSupportTarget(game,target,weapon.id))return false;
   target.survivorEsEffects??={};
   target.survivorEsEffects[weapon.id]=game.time+survivorRenewalValue(skill.duration,rank)/1000;
-  if(weapon.id==="ro_sl_ske")game.survivorEsmaUntil=game.time+3;
+  if(weapon.id==="ro_sl_ske")game.survivorEsmaUntil=game.time+survivorRenewal.esma.duration/1000;
   return true;
 }
 function survivorEsDefense(game,enemy,stats){
@@ -2639,9 +2639,10 @@ function survivorGroundDrift(game, weapon, skill, target, rank) {
   const interval = skill.interval / 1000;
   const mod = weapon.mod(game), attack = Math.max(1, game.stats.atkRanged ?? game.stats.atk);
   const rate = survivorRenewalValue(skill.ratio, rank) / 100;
+  const statusSeconds = index => survivorRenewalValue(skill.duration2, index) / 1000;
   const status = {
-    wind: {stunChance: .5, stun: 5}, dark: {blindChance: .5, blind: 20},
-    water: {freezeChance: .5, freeze: 30}, fire: {knock: 96},
+    wind: {stunChance: .5, stun: statusSeconds(1)}, dark: {blindChance: .5, blind: statusSeconds(2)},
+    water: {freezeChance: .5, freeze: statusSeconds(4)}, fire: {knock: 96},
   }[element];
   const hit = {...mod.hit, ...status, src: weapon.id, part: "技能", element,
     survivorAttackKind: "weapon", fromX: x, fromY: y};
@@ -2658,7 +2659,7 @@ function survivorGroundDrift(game, weapon, skill, target, rank) {
     for (const enemy of targets) {
       const bonus = survivorGunslingerAttackBonus(game, enemy);
       game.damageEnemy(enemy, Math.round((attack + bonus) * rate * (1 + mod.dmg)), hit);
-      if (element === "poison") survivorEnvenomPoison(game, enemy, rank, Math.random, {chance: .5, duration: 20, source: weapon.id});
+      if (element === "poison") survivorEnvenomPoison(game, enemy, rank, Math.random, {chance: .5, duration: statusSeconds(3), source: weapon.id});
     }
     coffeePlayImpact(game, {x,y}, survivorRenewalImpactFx[weapon.id]);
   };
@@ -3102,8 +3103,21 @@ function survivorKickAttack(game,weapon,skill,target,rank){
   const fist=!game.loadout?.weapon||game.stats.ext?.renewalLoadout?.weaponType==="Fist";
   const damage=Math.round((Math.max(1,game.stats.atk)*survivorRenewalValue(skill.ratio,rank)/100+(fist?10*(game.skillLevel?.("sprint")??0):0))*(1+(mod.dmg??0)));
   const enemies=weapon.id==="tornado_kick"?game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*80).filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=80&&Math.abs(e.y-game.player.y)<=80):[target];
-  for(const enemy of enemies){const flags=weapon.id==="heel_drop"&&ordinary(enemy)?{stun:3,stunChance:1/3}:{};survivorDisplaySplitHit(game,3,()=>game.damageEnemy(enemy,damage,{...hit,...flags}));coffeePlayImpact(game,enemy,"str_dkhit");}
-  if(weapon.id==="roundhouse")for(const enemy of game.enemiesInRadius(target.x,target.y,Math.SQRT2*48))if(enemy!==target&&!enemy.dead&&!enemy.removed&&ordinary(enemy)&&Math.abs(enemy.x-target.x)<=48&&Math.abs(enemy.y-target.y)<=48){game.applyStatus?.(enemy,{src:weapon.id,knock:64,fromX:game.player.x,fromY:game.player.y,stun:2,stunChance:1});}
+  for(const enemy of enemies){
+    const flags=weapon.id==="heel_drop"&&ordinary(enemy)?{stun:skill.duration2/1000,stunChance:1}:{};
+    survivorDisplaySplitHit(game,3,()=>game.damageEnemy(enemy,damage,{...hit,...flags}));
+    coffeePlayImpact(game,enemy,"str_dkhit");
+  }
+  if(weapon.id==="roundhouse"){
+    const half=(skill.area+.5)*32;
+    for(const enemy of game.enemiesInRadius(target.x,target.y,Math.SQRT2*half)){
+      if(enemy===target||enemy.dead||enemy.removed||!ordinary(enemy)||enemy.hiddenUntil>game.time||
+        Math.abs(enemy.x-target.x)>half||Math.abs(enemy.y-target.y)>half)continue;
+      game.applyStatus?.(enemy,{src:weapon.id,knock:skill.knock*32,fromX:game.player.x,fromY:game.player.y,
+        stun:skill.duration/1000,stunChance:1});
+      enemy.survivorNoActionUntil=Math.max(enemy.survivorNoActionUntil??0,game.time+skill.duration2/1000);
+    }
+  }
   return true;
 }
 function survivorWarmthTargets(game){
