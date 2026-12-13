@@ -8,14 +8,92 @@ on:
       - scripts/test-survivor-expedition-browser.mjs
       - .github/workflows/renewal-expedition-ci.yml
 
+  workflow_dispatch:
+    inputs:
+      browser_mode:
+        description: Browser acceptance scope
+        type: choice
+        options: [none, focused, full]
+        default: none
+      skills:
+        description: Comma-separated skill IDs for focused mode
+        type: string
+        default: ''
+
 permissions:
   contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    outputs:
+      browser_matrix: ${{ steps.scope.outputs.matrix }}
+      browser_mode: ${{ steps.scope.outputs.mode }}
+      browser_skills: ${{ steps.scope.outputs.skills }}
+      browser_shards: ${{ steps.scope.outputs.shards }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Determine browser acceptance scope
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+          MANUAL_MODE: ${{ inputs.browser_mode }}
+          MANUAL_SKILLS: ${{ inputs.skills }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          env = os.environ
+          skills = ''
+          if env['EVENT'] == 'workflow_dispatch':
+              mode = env['MANUAL_MODE']
+              skills = env['MANUAL_SKILLS'].strip()
+          else:
+              message = env.get('MESSAGE', '')
+              focused = re.search(r'\[browser:([a-z0-9_, ]+)\]', message)
+              if '[browser-all]' in message:
+                  mode = 'full'
+              elif focused:
+                  mode, skills = 'focused', focused.group(1)
+              else:
+                  before = env.get('BEFORE', '')
+                  try:
+                      if not before or set(before) == {'0'}:
+                          raise ValueError('unknown push base')
+                      changed = subprocess.check_output(
+                          ['git', 'diff', '--name-only', before, 'HEAD'], text=True
+                      ).splitlines()
+                      test_only = {
+                          'scripts/test-survivor-built-client.mjs',
+                          'scripts/test-survivor-renewal.mjs',
+                          'scripts/test-survivor-browser.mjs',
+                          'scripts/run-survivor-acceptance.py',
+                          'scripts/test-survivor-expedition-browser.mjs',
+                          '.github/workflows/renewal-skills-ci.yml',
+                          '.github/workflows/renewal-expedition-ci.yml',
+                      }
+                      mode = 'none' if all(p.startswith('docs/') or p in test_only for p in changed) else 'full'
+                  except (ValueError, subprocess.CalledProcessError):
+                      mode = 'full'
+          if mode not in ('none', 'focused', 'full'):
+              raise ValueError('Invalid browser mode')
+          if mode == 'focused':
+              ids = list(dict.fromkeys(x.strip() for x in skills.split(',') if x.strip()))
+              if not ids or any(not re.fullmatch(r'[a-z0-9_]+', x) for x in ids):
+                  raise ValueError('Focused browser mode requires valid skill IDs')
+              skills = ','.join(ids)
+          else:
+              skills = ''
+          shards = 8 if mode == 'full' else 1
+          matrix = list(range(shards))
+          with open(env['GITHUB_OUTPUT'], 'a') as out:
+              for key, value in [('mode', mode), ('skills', skills), ('shards', shards), ('matrix', json.dumps(matrix))]:
+                  print(f'{key}={value}', file=out)
+          print(f'Browser scope: {mode}; shards: {shards}; skills: {skills}')
+          PY
       - name: Run complete skill acceptance
         run: python3 scripts/run-survivor-acceptance.py --report survivor-acceptance.json
       - name: Save acceptance report
@@ -25,16 +103,19 @@ jobs:
           name: survivor-skill-acceptance
           path: survivor-acceptance.json
   browser:
+    needs: test
+    if: needs.test.outputs.browser_mode != 'none'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
       max-parallel: 8
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: ${{ fromJSON(needs.test.outputs.browser_matrix) }}
     env:
       SURVIVOR_QA_SHARD: ${{ matrix.shard }}
-      SURVIVOR_QA_SHARDS: 8
+      SURVIVOR_QA_SHARDS: ${{ needs.test.outputs.browser_shards }}
+      SURVIVOR_QA_SKILL: ${{ needs.test.outputs.browser_skills }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v4

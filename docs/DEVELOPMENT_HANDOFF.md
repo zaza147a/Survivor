@@ -957,3 +957,8 @@
 
 - CI 49120855894 browser (2) 四招 ro_gs_fullbuster、ro_nj_bakuenryu、ro_sl_swoo、soul_strike 在 combat 的 30 秒 waitForFunction 逾時，其餘七分片及引擎通過。該版本該階段唯一 30 秒等待是計量 HP 文字就緒。未見日誌中的 BROWSER_ERROR；根因仍未確定。將此等待與既有 90 秒操作上限一致，獨立標記 meter-ready 階段並記錄成功耗時，保留原 HP、傷害、音效與退出斷言，不忽略失敗。待四招複驗及後續 CI，不宣稱修復戰鬥邏輯。
 - 遠征 CI 49120856385 八圖全通過，最新引擎 CI 49122195903 已通過。未改正式分支，未手動重跑全套 CI。
+
+### CI 範圍調整（2026-12-13，台灣時間）
+
+- 依使用者要求，Renewal CI 預設只跑引擎；明確列出的測試腳本與交接文件修改不再重複觸發八分片。其餘未分類變更保守使用完整瀏覽器驗收。引擎成功後才啟動瀏覽器，避免浪費失敗版本的 runner。
+- Push commit 訊息 `[browser:skill_id,skill_id]` 指定技能，以一個 browser job 驗收；`[browser-all]` 強制八分片。新增 workflow_dispatch none/focused/full 選項（手動入口是否可見取決於預設分支是否已有該 workflow）。本批以四個既有逾時技能作 focused 複驗。舊 CI 不取消，不部署。新 workflow 尚未執行確認。
