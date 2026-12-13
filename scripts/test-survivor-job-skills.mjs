@@ -4260,3 +4260,109 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
      }
    });
  }
+
+ for(let rank=1;rank<=10;rank++){
+   test(`Turn Undead probability and immunity Lv.${rank}`,()=>{
+     const target={hp:1000,maxHp:2000,def:{undead:true}},hits=[];
+     const game={time:0,stats:{matk:100,int:100,luk:100},charExp:{level:100},
+       damageEnemy:(_enemy,damage,hit)=>hits.push({damage,hit})};
+     const weapon={id:"ro_pr_turnundead"};
+     const chance=(450+10*rank)/1000;
+     assert.equal(abilities.survivorTurnUndeadChance(rank,100,100,100,1000,2000),chance);
+     for(const [enemy,roll,damage] of [[target,chance-1e-6,1000],[target,chance,100*rank],[{...target,def:{undead:true,boss:true}},0,100*rank]]){
+       assert.equal(abilities.survivorTurnUndead(game,weapon,enemy,rank,()=>roll),true);
+       assert.equal(hits.at(-1).damage,damage);
+       assert.equal(hits.at(-1).hit.element,"holy");
+     }
+   });
+   test(`Ground Drift complete trigger Lv.${rank}`,()=>{
+     for(const element of ["Fire","Water","Wind","Dark"]){
+       const target={x:32,y:0,def:{}},hits=[],queue=[];
+       const game={time:0,player:{x:0,y:0},stats:{atkRanged:100,ext:{renewalLoadout:{attackElement:element}}},
+         enemiesInRadius:()=>[target,target],schedule:(delay,cb)=>queue.push({delay,cb}),
+         damageEnemy:(_enemy,damage,hit)=>hits.push({damage,hit})};
+       const weapon={id:"ground_drift",rank,mod:()=>({dmg:0})};
+       assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.ground_drift,{e:target}),true);
+       assert.equal(queue.length,1);
+       game.time=queue[0].delay;queue.shift().cb();
+       assert.equal(hits.length,1);
+       assert.equal(hits[0].damage,200+20*rank);
+       assert.equal(hits[0].hit.element,element.toLowerCase());
+       assert.equal(queue.length,0);
+     }
+   });
+   test(`Fire Pillar aggregate damage Lv.${rank}`,()=>{
+     const target={x:64,y:0,def:{}},hits=[],queue=[];
+     const game={time:0,player:{x:0,y:0},stats:{matk:100},
+       enemiesInRadius:()=>[target,target],schedule:(delay,cb)=>queue.push({delay,cb}),
+       damageEnemy:(_enemy,damage,hit)=>hits.push({damage,hit})};
+     const weapon={id:"fire_pillar",rank,mod:()=>({dmg:0})};
+     assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.fire_pillar,{e:target}),true);
+     assert.equal(hits.length,0);
+     game.time=.1;const pulse=queue.shift();pulse.cb();pulse.cb();
+     assert.equal(hits.length,1);
+     assert.equal(hits[0].damage,40+20*rank);
+     assert.equal(hits[0].hit.ignoreDefense,true);
+   });
+ }
+ for(let rank=1;rank<=5;rank++){
+   test(`Shield Charge matrix Lv.${rank}`,()=>{
+     const target={x:64,y:0,def:{}},hits=[];
+     const game={time:0,player:{x:0,y:0},stats:{atk:100},loadout:{shield:true},
+       damageEnemy:(_enemy,damage,hit)=>hits.push({damage,hit})};
+     const weapon={id:"shield_charge",rank,element:"neutral",mod:()=>({dmg:0})};
+     assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.shield_charge,{e:target}),true);
+     assert.equal(hits.length,1);
+     assert.equal(hits[0].damage,100+20*rank);
+     assert.equal(hits[0].hit.knock,(4+rank)*32);
+     assert.equal(hits[0].hit.stunChance,(15+5*rank)/100);
+   });
+   test(`Marine Sphere complete detonation Lv.${rank}`,()=>{
+     const target={x:32,y:0,def:{}},hits=[],queue=[];
+     const game={time:0,player:{x:0,y:0},state:"playing",enemiesInRadius:()=>[target,target],
+       schedule:(delay,cb)=>queue.push({delay,cb}),damageEnemy:(_enemy,damage,hit)=>hits.push({damage,hit})};
+     const weapon={id:"ro_am_spheremine",mod:()=>({dmg:0})};
+     assert.equal(abilities.survivorSphereMine(game,weapon,renewal.ro_am_spheremine,target,rank),true);
+     assert.equal(queue[0].delay,3.5);
+     assert.equal(hits.length,0);
+     queue[0].cb();queue[0].cb();
+     assert.equal(hits.length,1);
+     assert.equal(hits[0].damage,1831+200*rank);
+     assert.equal(game.survivorSphereMines.size,0);
+   });
+   test(`Blitz Beat stat matrix Lv.${rank}`,()=>{
+     for(const [agi,dex,crow,flat] of [[0,0,0,0],[31,29,60,94],[100,100,0,120]]){
+       const target={x:32,y:0,def:{}},hits=[];
+       const game={time:0,player:{x:0,y:0},stats:{agi,dex,ext:{renewalFalconry:true,renewalSteelCrowDamage:crow}},
+         enemiesInRadius:()=>[target,target],damageEnemy:(_enemy,damage)=>hits.push(damage)};
+       const weapon={id:"blitz_beat",rank,reach:()=>160,mod:()=>({dmg:0})};
+       assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.blitz_beat,{e:target}),true);
+       assert.deepEqual(hits,[(20*rank+flat)*rank]);
+     }
+   });
+   test(`Tatami attack matrix Lv.${rank}`,()=>{
+     const target={x:32,y:0,def:{}},hits=[];
+     const game={time:1,player:{x:0,y:0},stats:{atk:100},enemiesInRadius:()=>[target,target],
+       damageEnemy:(_enemy,damage,hit)=>hits.push({damage,hit})};
+     const weapon={id:"ro_nj_tatamigaeshi",rank,element:"neutral",mod:()=>({dmg:0})};
+     assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.ro_nj_tatamigaeshi,{}),true);
+     assert.equal(hits.length,1);
+     assert.equal(hits[0].damage,200+20*rank);
+     assert.equal(game.survivorTatamiUntil,4);
+   });
+ }
+ for(const id of ["warmth_sun","ro_sg_moon_warm","ro_sg_star_warm"]){
+   for(let rank=1;rank<=3;rank++){
+     test(`Celestial warmth matrix: ${id} Lv.${rank}`,()=>{
+       const ordinary={x:20,y:0,def:{}},boss={x:0,y:20,def:{boss:true}},hits=[];
+       const game={time:1,player:{x:0,y:0},stats:{atk:100},enemiesInRadius:()=>[ordinary,boss],
+         damageEnemy:(_enemy,damage,hit)=>hits.push({damage,hit})};
+       const weapon={id,rank,element:"neutral",mod:()=>({dmg:0})};
+       assert.equal(abilities.survivorWarmthAttack(game,weapon,renewal[id],rank),true);
+       assert.deepEqual(hits.map(row=>row.damage),[100,100]);
+       assert.equal(hits[0].hit.knock,64);
+       assert.equal(hits[1].hit.knock,undefined);
+       assert.equal(game.survivorWarmth.until,1+[10,20,60][rank-1]);
+     });
+   }
+ }
