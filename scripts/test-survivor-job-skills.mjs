@@ -4120,3 +4120,76 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
      }
    });
  }
+
+ // Remaining ordinary attacks: explicit expected amounts, not catalog ratios.
+ for(const [id,max,count,amount] of [
+   ["ro_ba_musicalstrike",5,l=>2,l=>110+40*l],
+   ["ro_dc_throwarrow",5,l=>2,l=>110+40*l],
+   ["napalm",10,l=>1,l=>70+10*l],
+   ["holy_light",1,l=>1,l=>125],
+   ["ro_nj_kirikage",5,l=>3,l=>Math.round((50+150*l)/3)],
+   ["ro_nj_kasumikiri",10,l=>1,l=>100+20*l],
+   ["triple_action",1,l=>3,l=>150],
+   ["arrow_repel",1,l=>1,l=>150],
+   ["phantasmic_arrow",1,l=>1,l=>500],
+   ["charge_attack",1,l=>1,l=>700],
+   ["cart_revolution",1,l=>1,l=>250],
+   ["sand_attack",1,l=>1,l=>130],
+   ["throw_stone",1,l=>1,l=>50],
+ ]){
+   for(let rank=1;rank<=max;rank++){
+     test(`Remaining ordinary attack matrix: ${id} Lv.${rank}`,()=>{
+       const target={x:40,y:0,def:{size:0}};
+       const hits=cast(id,rank,{enemies:[target]});
+       assert.equal(hits.length,count(rank));
+       assert.deepEqual(hits.map(hit=>hit.damage),Array(count(rank)).fill(amount(rank)));
+     });
+   }
+ }
+ for(let rank=1;rank<=10;rank++){
+   test(`Soul Strike target property matrix Lv.${rank}`,()=>{
+     for(const undead of [false,true]){
+       const target={x:40,y:0,def:{size:0,undead}};
+       const hits=cast("soul_strike",rank,{enemies:[target]});
+       assert.equal(hits.length,Math.ceil(rank/2));
+       assert.ok(hits.every(hit=>hit.damage===(undead?100+5*rank:100)&&hit.effect.element==="ghost"));
+     }
+   });
+   test(`Frost Diver status matrix Lv.${rank}`,()=>{
+     const target={x:40,y:0,def:{}};
+     const hits=cast("frost_diver",rank,{enemies:[target]});
+     assert.equal(hits.length,1);
+     assert.equal(hits[0].damage,100+10*rank);
+     assert.equal(hits[0].effect.freeze,3*rank);
+     assert.equal(hits[0].effect.freezeChance,(35+3*rank)/100);
+   });
+   test(`Magnum Break distance matrix Lv.${rank}`,()=>{
+     const near={x:32,y:0,def:{}},far={x:70,y:0,def:{}};
+     const hits=cast("magnum",rank,{enemies:[near,far]});
+     assert.deepEqual(hits.map(hit=>hit.damage),[100+20*rank,100+10*rank]);
+   });
+   test(`Sight Rasher prerequisite matrix Lv.${rank}`,()=>{
+     const target={x:40,y:0,def:{}},hits=[];
+     const game={time:0,player:{x:0,y:0},stats:{matk:100},enemiesInRadius:()=>[target,target],
+       damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit})};
+     const weapon={id:"ro_wz_sightrasher",rank,mod:()=>({dmg:0})};
+     assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.ro_wz_sightrasher,{}),false);
+     game.survivorSightUntil=10;
+     assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.ro_wz_sightrasher,{}),true);
+     assert.equal(hits.length,1);
+     assert.equal(hits[0].damage,100+20*rank);
+     assert.equal(game.survivorSightUntil,0);
+   });
+ }
+ for(let rank=1;rank<=5;rank++){
+   test(`Grimtooth hiding matrix Lv.${rank}`,()=>{
+     const target={x:40,y:0,def:{}},hits=[];
+     const game={time:1,hiddenUntil:5,survivorHideSkill:"hiding",stats:{atk:100},enemiesInRadius:()=>[target,target],
+       damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit})};
+     const weapon={id:"grimtooth",element:"neutral",mod:()=>({dmg:0})};
+     assert.equal(abilities.survivorGrimtooth(game,weapon,renewal.grimtooth,target,rank),true);
+     assert.equal(hits.length,1);
+     assert.equal(hits[0].damage,100+20*rank);
+   });
+ }
+
