@@ -360,6 +360,13 @@ function verifyAttack(game, skill, id, continuationRank = null) {
   });
   observation.untrackedTargetHits=hits.filter(hit=>hit.target<0);
   observation.observationScope=continuationRank===null?"first-effective-tick":"extended-window";
+  // Validate accounting independently of the skill-specific damage formula.
+  const recordedLoss=hits.reduce((sum,hit)=>sum+hit.hpLoss,0);
+  assert.ok(Math.abs(recordedLoss-damage)<1e-6*Math.max(1,Math.abs(damage)), "damage trace accounting mismatch");
+  assert.equal(observation.fullObservedHitSummary.reduce((sum,target)=>sum+target.damageEvents,0)+observation.untrackedTargetHits.length,hits.length,"target event accounting mismatch");
+  assert.ok(hits.every((hit,i)=>Number.isFinite(hit.time)&&(!i||hit.time>=hits[i-1].time)),"damage events out of time order");
+  assert.ok(statusTransitions.every(event=>Number.isFinite(event.time)&&Number.isFinite(event.until)&&event.time<=game.time),"invalid status timeline");
+  observation.traceIntegrity="passed";
   return observation;
 }
 
@@ -619,6 +626,8 @@ const rankCoverage=skills.filter(skill=>skill.route==="attack").map(skill=>{
   return {id:skill.id,expected,actual,complete:expected.length>0&&JSON.stringify(expected)===JSON.stringify(actual)};
 });
 const incompleteRanks=rankCoverage.filter(row=>!row.complete);
+const traceCoverage=skills.filter(skill=>skill.route==="attack").flatMap(skill=>skill.ranks.map(rank=>({id:skill.id,rank:rank.rank,passed:rank.status==="passed"&&rank.observation?.traceIntegrity==="passed"})));
+const traceFailures=traceCoverage.filter(row=>!row.passed);
 for(const row of incompleteRanks) console.error("Incomplete attack rank coverage",row.id,row.expected,row.actual);
 const continuations=skills.flatMap(skill=>skill.ranks.flatMap(rank=>rank.observation?.continuation??[]));
 const continued=continuations.filter(trace=>trace.completedWindow).length;
@@ -631,6 +640,7 @@ const summary=[
   `配置通過 ${configured}／${skills.length-classified}，局外功能分類 ${classified} 項`,
   `攻擊技能 ${attackCount} 招，通過 ${attackRanks} 個施放等級案例，${restoredAttacks} 招完成續戰還原`,
   `攻擊技能完整等級覆蓋 ${rankCoverage.length-incompleteRanks.length}／${rankCoverage.length} 招`,
+  `傷害與異常事件紀錄一致性 ${traceCoverage.length-traceFailures.length}／${traceCoverage.length} 項`,
   `最高等級延遲傷害與異常觀測完成 ${continued}／${attackCount} 招`,
   `特效清冊 ${assets.length-missingFxRows.length}／${assets.length} 招，${assets.filter(row=>row.candidates.length).length} 招有清冊或程式的素材對應`,
   `輔助技能觸發 ${supportActivated}／${supportCount} 招`,
@@ -641,13 +651,13 @@ const pending=[
   "最高等級另記錄首次有效命中後的延遲傷害與異常；仍需比對完整段數、機率、時間及獨立公式",
   "正式瀏覽器的動畫、音效、試玩操作與完整遠征",
 ];
-const automatedPassed=finaleCases.length>0&&finaleFailures===0&&!expedition.error&&failed===0&&incompleteRanks.length===0&&continued===attackCount&&!missingFxRows.length&&!missingFxFiles.length;
+const automatedPassed=finaleCases.length>0&&finaleFailures===0&&!expedition.error&&failed===0&&incompleteRanks.length===0&&traceFailures.length===0&&continued===attackCount&&!missingFxRows.length&&!missingFxFiles.length;
 console.log(summary.join("\n"));
 for (const id of missingFxRows) console.error("Missing effect inventory entry",id);
 for (const asset of missingFxFiles) console.error("Missing built effect asset",asset.id,asset.phase,asset.key);
 if(process.argv[3]){
   const effectAssets={scope:"listed files in built manifest; browser playback pending",missingFxRows,missingFxFiles,skills:assets};
-  writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,rankCoverage,effectAssets,expedition,finaleCases},null,2)+"\n");
+  writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,rankCoverage,traceCoverage,effectAssets,expedition,finaleCases},null,2)+"\n");
 }
 if(process.env.GITHUB_STEP_SUMMARY){
   const issues=skills.flatMap(skill=>skill.issues.map(issue=>`- ${skill.name} (${skill.id}) · ${issue.stage} · ${issue.message}`));
