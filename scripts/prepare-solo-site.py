@@ -470,6 +470,11 @@ function survivorRefreshRenewalStats(stats){
 
     # Show the same bonuses on drop tooltips as in the equipped stat calculation.
     source = replace_once(source, '[...((O=Ae[s.id])==null?void 0:O.bonuses)??[],...ng(s.id,s.tier),...Vv(s.affixes)]', 'Vv(s.affixes)')
+    # Solo Renewal uses five equipment grades. Convert native Relic pickups before reveal and settlement.
+    source = replace_once(source, 'case"loot":{const n=Math.max(0,e.quality),',
+                          'case"loot":{const n=survivorSolo&&e.quality===5?4:Math.max(0,e.quality),')
+    source = replace_once(source, 'const M=BE(m,this.difficulty.easy===1,this.t3n,this.t3Loot);',
+                          'const quality=BE(m,this.difficulty.easy===1,this.t3n,this.t3Loot),M=survivorSolo&&quality===5?4:quality;')
     # Migrate old rolls when loading gear, including items with an existing tier.
     source = replace_once(source, 's.tier&&BL(s.affixes)', 's.tier&&survivorValidAffixes(s.affixes,s.quality??0)')
     source = 'import {renewalAffixStats as survivorValidateAffixes} from "./survivor-renewal-stats.mjs";\n' + source
@@ -884,10 +889,10 @@ function survivorCreditRunZeny(character,result){
     start = source.index('export function coffeeCompleteGear(item,tier,job){')
     end = source.index('function coffeeAffixes(rule){', start)
     source = source[:start] + """export function coffeeCompleteGear(item,tier,job){
-  const q=item.quality??0;
+  const q=item.quality===5?4:item.quality??0;
   if(!Lo[item.itemId]||!Number.isInteger(q)||q<0||q>4)throw Error('bad');
   const rolls=renewalAffixStats(item.affixes,q)!==null?item.affixes:renewalRollAffixes(q);
-  const out={...item,tier,affixes:rolls};
+  const out={...item,quality:q,tier,affixes:rolls};
   delete out.unid;delete out.coffeeAffixCount;
   return out;
 }

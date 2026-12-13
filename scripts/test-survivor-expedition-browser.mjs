@@ -21,6 +21,7 @@ assert.ok(fixture, `Unknown expedition fixture: ${stage}`);
 const {destination, stageCount, mvpId} = fixture;
 const errors = [];
 const report = {stage, stageCount, mvpId, checkpoints: [], errors};
+let read;
 await mkdir(evidence, {recursive: true});
 const saveReport = () => writeFile(`${evidence}/report.json`, JSON.stringify(report, null, 2));
 
@@ -36,6 +37,7 @@ try {
     const body = await response.text();
     await route.fulfill({response, body: body + `
 const expeditionOutcomes = [];
+const expeditionSettlementErrors = [];
 export const expeditionQA = {
   read() {
     if (!W || !Ht) return null;
@@ -46,6 +48,9 @@ export const expeditionQA = {
       activeMvps: W.bosses.filter(enemy => !enemy.dead && enemy.def.boss === "mvp")
         .map(enemy => ({id: enemy.def.id, bornAt: enemy.bornAt})),
       defeated: [...W.mvpsKilled], outcomes: [...expeditionOutcomes],
+      settlementErrors: [...expeditionSettlementErrors],
+      goblinMasks: Ht.inventory.filter(item => item.itemId === 5090)
+        .map(item => ({quality: item.quality, affixCount: item.affixes?.length})),
     };
   },
   holdSurvival() {
@@ -53,10 +58,19 @@ export const expeditionQA = {
     const onGameOver = W.events.onGameOver.bind(W.events);
     W.events.onGameOver = won => {
       expeditionOutcomes.push(won);
-      return onGameOver(won);
+      try {
+        return onGameOver(won);
+      } catch (error) {
+        expeditionSettlementErrors.push(String(error.stack ?? error));
+        throw error;
+      }
     };
     survivorUi.update({autoCards: true});
     W.autoPick = true;
+  },
+  collectLegacyGoblinMask() {
+    W.collect({kind: "loot", ref: 5090, quality: 5, src: "goblin_leader"});
+    return W.runLoot.at(-1)?.quality;
   },
   defeatBosses() {
     for (const boss of [...W.bosses]) W.killEnemy(boss);
@@ -83,7 +97,7 @@ export const expeditionQA = {
   await page.getByRole("button", {name: "前往野外", exact: true}).click();
   await page.evaluate(async bundle => { window.expeditionQA = (await import(bundle)).expeditionQA; }, bundle);
   await page.waitForFunction(stage => window.expeditionQA.read()?.stage === stage, stage);
-  const read = () => page.evaluate(() => window.expeditionQA.read());
+  read = () => page.evaluate(() => window.expeditionQA.read());
   report.entry = await read();
   assert.equal(report.entry.duration, 600);
   assert.deepEqual(report.entry.options, {stageCount, mvpId});
@@ -107,16 +121,28 @@ export const expeditionQA = {
   assert.equal(finale[0].id, mvpId);
   assert.ok(finale[0].bornAt >= 600 && finale[0].bornAt < 600.1);
   await page.evaluate(() => window.expeditionQA.defeatBosses());
-  await page.locator("#gameover").waitFor({state: "visible", timeout: 120000});
+  if (stage === "goblin_camp") {
+    // Exercise the old Relic grade even when the optional mini-boss drop does not roll.
+    assert.equal(await page.evaluate(() => window.expeditionQA.collectLegacyGoblinMask()), 4);
+    await page.locator("#drop-reveal .dr-get").waitFor({state: "visible"});
+  }
+  await page.waitForFunction(() => document.querySelector("#gameover:not(.hidden)")
+    || window.expeditionQA.read()?.settlementErrors.length, undefined, {timeout: 120000});
   report.settlement = await read();
+  assert.deepEqual(report.settlement.settlementErrors, []);
+  await page.locator("#gameover").waitFor({state: "visible"});
   assert.equal(report.settlement.state, "over");
   assert.equal(report.settlement.saved, null);
   assert.deepEqual(report.settlement.defeated, [mvpId]);
   assert.deepEqual(report.settlement.outcomes, [true]);
+  if (stage === "goblin_camp") {
+    assert.ok(report.settlement.goblinMasks.some(item => item.quality === 4 && item.affixCount === 3));
+  }
   assert.deepEqual(errors, []);
   await page.screenshot({path: `${evidence}/settlement.png`, timeout: 90000});
 } catch (error) {
   report.error = String(error);
+  if (read) report.failureState = await read().catch(() => null);
   throw error;
 } finally {
   await saveReport();
