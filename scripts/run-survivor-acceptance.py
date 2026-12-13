@@ -31,7 +31,8 @@ FORMULA_MATRIX = {
     "physicalAndNinja": "flaming_petals ro_nj_hyousensou lightning_strike ro_nj_raigekisai ro_nj_hyousyouraku ro_nj_kamaitachi ro_mo_investigate mammonite ro_kn_spearstab arrow_shower spear_boomerang sonic_blow ro_gs_piercingshot",
     "additionalAttack": "ro_gs_dust ro_gs_fullbuster rapid_shower spread_attack tracking bowling_bash shield_boomerang intimidate ro_nj_bakuenryu huuma kunai shuriken frost_nova holy_cross",
     "specialCycle": "meteor_storm grand_cross brandish_spear desperado ro_as_splasher",
-    "earlierRankFixtures": "bash double_strafe pierce acid_terror ro_wz_waterball",
+    "earlierRankFixtures": "bash double_strafe pierce acid_terror ro_wz_waterball envenom",
+    "remainingOrdinary": "ro_ba_musicalstrike ro_dc_throwarrow napalm holy_light ro_nj_kirikage ro_nj_kasumikiri triple_action arrow_repel phantasmic_arrow charge_attack cart_revolution sand_attack throw_stone soul_strike frost_diver magnum ro_wz_sightrasher grimtooth",
 }
 
 def formula_coverage(skills, catalog, regression):
