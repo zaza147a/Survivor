@@ -2357,6 +2357,16 @@ test("Riding penalties diminish by Cavalier Mastery rank and Quicken requires a 
   assert.equal(stats.critChance, .22);
 });
 
+test("Short-range melee targeting stays independent of a longer basic range",()=>{
+ const game={stats:{atkRange:400}};
+ for(const [id,range] of [["brandish_spear",64],["ro_nj_issen",160],["counter_kick",64],
+  ["heel_drop",64],["tornado_kick",64],["roundhouse",64]]){
+  const weapon=registry[id].create();
+  weapon.mod=()=>({reach:0});
+  assert.equal(weapon.reach(game),range,id);
+ }
+});
+
 test("Brandish Spear requires riding and hits the forward path once per target", () => {
   const id = "brandish_spear";
   const target = {x: 32,y: 0,def: {}}, edge = {x: 128,y: 64,def: {}};
@@ -2368,6 +2378,7 @@ test("Brandish Spear requires riding and hits the forward path once per target",
   const weapon = {id,rank: 10,element: "neutral",mod: () => ({dmg: 0})};
   assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: target}), false);
   game.loadout.survivorMounted = true;
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: edge}), false);
   assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: target}), true);
   assert.deepEqual(hits.map(hit => hit.enemy), [target,edge]);
   assert.ok(hits.every(hit => hit.damage === 1700 && hit.hit.knock === 64));

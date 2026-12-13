@@ -2724,7 +2724,7 @@
       "rank": 10,
       "kind": "attack",
       "target": "Attack",
-      "range": 2,
+      "range": -2,
       "area": 2,
       "length": 5,
       "hits": -3,
@@ -3743,7 +3743,7 @@
       "rank": 10,
       "kind": "attack",
       "target": "Attack",
-      "range": 5,
+      "range": -5,
       "cd": 3000,
       "delay": 3000
     },
@@ -5272,7 +5272,7 @@
       "rank": 7,
       "kind": "attack",
       "target": "Attack",
-      "range": 2,
+      "range": -2,
       "element": "Weapon",
       "hits": -3,
       "ratio": [
@@ -5298,7 +5298,7 @@
       "rank": 7,
       "kind": "attack",
       "target": "Attack",
-      "range": 2,
+      "range": -2,
       "element": "Weapon",
       "hits": -3,
       "ratio": [
@@ -5429,7 +5429,7 @@
       "rank": 7,
       "kind": "attack",
       "target": "Attack",
-      "range": 2,
+      "range": -2,
       "element": "Weapon",
       "hits": -3,
       "ratio": [
@@ -5448,7 +5448,7 @@
       "rank": 7,
       "kind": "attack",
       "target": "Attack",
-      "range": 2,
+      "range": -2,
       "element": "Weapon",
       "hits": -3,
       "ratio": [

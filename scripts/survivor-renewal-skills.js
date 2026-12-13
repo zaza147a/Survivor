@@ -2272,7 +2272,7 @@ function survivorBackStabLanding(game, target) {
 
 function survivorFinalStrike(game, weapon, target, rank) {
   if (!survivorNinjaSoulActive(game) || !target || target.dead || target.removed ||
-      target.hiddenUntil > game.time || Math.hypot(target.x - game.player.x, target.y - game.player.y) > 160) return false;
+      target.hiddenUntil > game.time || Math.hypot(target.x - game.player.x, target.y - game.player.y) > Math.abs(survivorRenewal.ro_nj_issen.range)*32) return false;
   const {player, walk, bounds} = game;
   const dx = target.x - player.x, dy = target.y - player.y;
   if (dx || dy) {
@@ -2756,7 +2756,9 @@ function survivorBrandishTargets(game, target, skill) {
 }
 
 function survivorBrandishAttack(game, weapon, skill, target, rank) {
-  if (!game.loadout?.survivorMounted) return false;
+  if (!game.loadout?.survivorMounted || !target || target.dead || target.removed ||
+      target.hiddenUntil > game.time ||
+      Math.hypot(target.x-game.player.x,target.y-game.player.y) > (weapon.reach?.(game) ?? Math.abs(skill.range)*32)) return false;
   const targets = survivorBrandishTargets(game,target,skill);
   if (!targets.length) return false;
   const mod = weapon.mod(game), {x,y} = game.player;
@@ -3498,6 +3500,10 @@ function survivorRenewalWeapon(id, skill, create) {
     }
     if (id === "ro_gs_bullseye" || id === "ro_gs_cracker") {
       return Math.abs(range) * 32;
+    }
+    if (id === "ro_nj_issen") return Math.abs(range)*32;
+    if (id === "brandish_spear" || Object.hasOwn(survivorKickStances,id)) {
+      return Math.abs(range)*32*(1+(weapon.mod(game).reach??0));
     }
     if (id === "blitz_beat") return (range + (game.stats.ext?.renewalVultureRank ?? 0)) * 32;
     if (id === "beast_strafing") return (Math.abs(range)+(game.stats.ext?.renewalVultureRank??0))*32;
