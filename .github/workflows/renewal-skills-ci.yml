@@ -3,6 +3,8 @@ name: Renewal skills CI
 on:
   push:
     branches: [feature/renewal-skills]
+    paths-ignore:
+      - docs/DEVELOPMENT_HANDOFF.md
 
 permissions:
   contents: read
