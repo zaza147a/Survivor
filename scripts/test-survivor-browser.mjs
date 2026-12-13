@@ -1,13 +1,17 @@
 // Actual Chromium smoke test for all visible Renewal skill cards, and representative preview sessions.
 import assert from 'node:assert/strict';
-import {writeFileSync,mkdirSync} from 'node:fs';
+import {writeFileSync,mkdirSync,readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 const url=process.env.SURVIVOR_QA_URL??'http://127.0.0.1:8765/';
 const out=process.env.SURVIVOR_QA_OUTPUT??'browser-evidence';
 mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 const page=await browser.newPage({viewport:{width:1280,height:900},locale:'zh-TW'});
-const evidence={jobs:[],sessions:[],errors:[],failedAssets:[]};
+const evidence={jobs:[],sessions:[],errors:[],failedAssets:[],failures:[]};
+const catalog=JSON.parse(readFileSync(new URL('survivor-job-skills.json',import.meta.url))).renewal;
+const shard=Number(process.env.SURVIVOR_QA_SHARD??0), shards=Number(process.env.SURVIVOR_QA_SHARDS??1);
+assert.ok(Number.isInteger(shard)&&shard>=0&&shard<shards);
+evidence.shard=shard;evidence.shards=shards;
 page.on('pageerror',e=>evidence.errors.push(e.message));
 page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(url)&&/\/assets\//.test(r.url()))evidence.failedAssets.push({url:r.url(),status:r.status()});});
 try{
@@ -24,10 +28,15 @@ try{
    for(const card of cards){assert.ok(card.name?.trim(),card.id);if(card.enabled&&!all.has(card.id))all.set(card.id,entry.id);}
    evidence.jobs.push({...entry,cards});
  }
- assert.ok(all.size>=250,'Too few usable skills: '+all.size);
+ const expected=Object.entries(catalog).filter(([id,skill])=>!["tradeBonus","refineBonus","copySelection"].includes(skill.kind)).map(([id])=>id).sort();
+ const missing=expected.filter(id=>!all.has(id));assert.deepEqual(missing,[],"Missing usable catalog skills");
+ evidence.expectedCount=expected.length;
+ const assigned=expected.filter((id,i)=>i%shards===shard);
+ evidence.assigned=assigned;
  await page.screenshot({path:out+'/skill-catalog.png'});
  // Run a diverse sample first; report actual browser observations separately from the full engine matrix.
- for(const id of ['bash','double_strafe','firebolt','demonstration','venom_dust','finger_offensive','asura_strike','magnus_exorcismus']){
+ for(const id of assigned){
+   try{
    const entry=all.get(id);assert.ok(entry,'Missing '+id);
    await job.selectOption(entry);
    await page.locator('[data-skill="'+id+'"]').click();
@@ -36,14 +45,22 @@ try{
    await dock.waitFor({state:'visible',timeout:120000});
    await page.locator('#survivor-preview-speed').selectOption('3');
    await page.waitForFunction(()=>document.querySelector('#survivor-preview-meter')?.textContent.includes('HP'),{},{timeout:30000});
-   await page.waitForTimeout(5000);
+   await page.waitForTimeout(1200);
    evidence.sessions.push({id,job:entry,meter:await page.locator('#survivor-preview-meter').textContent()});
-   await page.screenshot({path:out+'/'+id+'.png'});
+   if(evidence.sessions.length===1||['bash','double_strafe','firebolt','asura_strike','magnus_exorcismus'].includes(id))await page.screenshot({path:out+'/'+id+'.png'});
    await page.locator('#survivor-preview-back').click();
    await panel.waitFor({state:'visible'});
    // Reopening can retain selection; reset by changing job.
    const other=jobs.find(j=>j.id!==entry);if(other)await job.selectOption(other.id);
+   }catch(error){
+     evidence.failures.push({id,message:String(error)});
+     await page.screenshot({path:out+'/failed-'+id+'.png'}).catch(()=>{});
+     await page.goto(url+'?skills=demo',{waitUntil:'domcontentloaded'});
+     await panel.waitFor({state:'visible',timeout:120000});
+   }
+   writeFileSync(out+'/report.json',JSON.stringify(evidence,null,2));
  }
+ assert.deepEqual(evidence.failures,[]);
  assert.deepEqual(evidence.errors,[]);
  assert.deepEqual(evidence.failedAssets,[]);
 }finally{
