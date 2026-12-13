@@ -451,6 +451,46 @@ function observeSupport(game, weapon, id) {
         assert.ok(observedHealing>0,"no HP recovery observed");
         effectAssertions.push("player-hp-increased");
       }
+      // Verify concrete post-cast state, not merely the cast counter. Each
+      // assertion describes its limited scope; it does not certify consumption,
+      // expiry, probabilities or every downstream use of the state.
+      const rank = weapon.survivorBaseRank;
+      const check = (condition, label) => {
+        assert.ok(condition, label);
+        effectAssertions.push(label);
+      };
+      const future = value => Number.isFinite(value) && value > game.time;
+      const stateChecks = {
+        autoGuard: () => check(game.survivorAutoGuard?.rank === rank && future(game.survivorAutoGuard.end), "auto-guard-rank-and-window"),
+        shrink: () => check(game.survivorShrink?.rank === rank && future(game.survivorShrink.end), "shrink-rank-and-window"),
+        pneuma: () => check(future(game.survivorPneuma?.end) && game.survivorPneuma.half > 0, "pneuma-field-created"),
+        kyrie: () => check(future(game.survivorKyrie?.until) && game.survivorKyrie.hp === Math.floor(game.stats.maxHp*(10+2*rank)/100) && game.survivorKyrie.hits === 5+Math.floor(rank/2), "kyrie-shield-hp-and-hit-budget"),
+        bladeStop: () => check(game.survivorBladeStopWait?.rank === rank && future(game.survivorBladeStopWait.until), "blade-stop-ready-window"),
+        poisonReact: () => check(future(game.survivorPoisonReact?.until) && game.survivorPoisonReact.charges === Math.floor(rank/2) && game.survivorPoisonReact.boost === false, "poison-react-charge-budget"),
+        energyCoat: () => check(future(game.survivorEnergyCoatUntil), "energy-coat-window"),
+        endure: () => check(future(game.survivorEndure?.until) && game.survivorEndure.rank === rank && game.survivorEndure.remaining === 7, "endure-seven-hit-budget"),
+        magicRod: () => check(future(game.survivorMagicRodUntil), "magic-rod-window"),
+        sight: () => check(future(game.survivorSightUntil), "sight-reveal-window"),
+        ruwach: () => check(future(game.survivorRuwachUntil), "ruwach-reveal-window"),
+        lexAeterna: () => check(future(enemy.survivorLexUntil), "lex-target-mark"),
+        signumCrucis: () => check(enemy.survivorSignumDef === 10+4*rank, "signum-defense-penalty"),
+        provoke: () => check(future(enemy.survivorProvoke?.until) && Math.abs(enemy.survivorProvoke.attack-(.02+.03*rank))<1e-9, "provoke-attack-and-window"),
+        esSupport: () => check(future(enemy.survivorEsEffects?.[id]), "es-target-effect-window"),
+        mirrorImage: () => check(future(game.survivorMirrorImage?.end) && game.survivorMirrorImage.charges === Math.ceil(rank/2), "mirror-image-charge-budget"),
+        suiton: () => check(game.survivorNinjaField?.kind === "suiton" && future(game.survivorNinjaField.end) && game.survivorNinjaField.half > 0, "suiton-field-created"),
+        quagmire: () => check(game.survivorQuagmires?.some(field=>future(field.end)) && enemy.survivorQuagmire?.rank === rank && enemy.survivorQuagmire.agi === 10*rank && enemy.survivorQuagmire.dex === 10*rank, "quagmire-agi-dex-penalty"),
+        iceWall: () => check(game.walk.survivorIceWalls?.size > 0 && [...game.walk.survivorIceWalls.keys()].every(index=>game.walk.mask[index]===0), "ice-wall-blocks-navigation"),
+        hammerFall: () => check(!!game.survivorHammerFallPending, "hammer-fall-pending-delayed-control"),
+        armorEndow: () => check(game.survivorArmorEndow === id && game.stats.ext.renewalArmorEndowElement === "Holy", "holy-armor-element"),
+        elementalEndow: () => check(game.survivorWeaponEndow === id && game.stats.ext.renewalWeaponEndowElement === ({ro_sa_flamelauncher:"fire",ro_sa_frostweapon:"water",ro_sa_lightningloader:"wind",ro_sa_seismicweapon:"earth"})[id], "weapon-element-changed"),
+        aspersio: () => check(game.survivorWeaponEndow === id && game.stats.ext.renewalAspersio === true, "holy-weapon-endow"),
+        enchantPoison: () => check(game.survivorWeaponEndow === id && game.stats.ext.renewalEnchantPoison === rank, "poison-weapon-endow-rank"),
+        hide: () => check(future(game.hiddenUntil) && game.survivorHideSkill === id, "player-hidden"),
+        enemyElement: () => check(future(enemy.survivorElementChange?.until) && enemy.survivorElementChange.element === ({ro_sa_elementfire:"Fire",ro_sa_elementground:"Earth",ro_sa_elementwater:"Water",ro_sa_elementwind:"Wind"})[id], "enemy-element-changed"),
+        sightBlaster: () => check(future(game.survivorSightBlasterUntil), "sight-blaster-armed"),
+        hunterTrap: () => check(game.survivorHunterTraps?.some(trap=>future(trap.end)), "hunter-trap-placed"),
+      };
+      stateChecks[kind]?.();
       const activeBuff = game.activeBuffs().some(buff => buff.skill === id);
       const statsChanged = JSON.stringify(game.stats)!==initialStats;
       return {activated:true,effectAssertions,casts:weapon.casts,at:game.time,
