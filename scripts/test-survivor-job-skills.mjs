@@ -144,6 +144,7 @@ function cast(id, rank, {enemies, target = enemies[0], atk = 100, matk = 100, le
     survivorRankedSkillLands: rankedSkillLands,
     fxRoom: () => effects !== null, addFx: fx => effects?.push(fx),
     time: 0, zeny: 1000, player: {x: 0, y: 0}, stats: {atk, matk, ext},
+    hidePlayer(seconds) { this.hiddenUntil = this.time + seconds; },
     charExp: {level: 50}, skillLevel: () => learned ? 1 : 0,
     enemiesInRadius: (x, y, radius) => enemies.filter(enemy => Math.hypot(enemy.x - x, enemy.y - y) <= radius),
     schedule: (delay, callback) => { delays.push(delay); callback(); },
@@ -4193,3 +4194,69 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
    });
  }
 
+
+ // Verify the actual concealment transition, not just Vanishing Slash damage.
+ for(let rank=1;rank<=10;rank++){
+   test(`Vanishing Slash concealment Lv.${rank}`,()=>{
+     const target={x:32,y:0,def:{}},hits=[];
+     const game={time:2,player:{x:0,y:0},stats:{atk:100},
+       hidePlayer(seconds){this.hiddenUntil=this.time+seconds;},
+       damageEnemy:(_enemy,amount)=>hits.push(amount)};
+     const weapon={id:"ro_nj_kasumikiri",rank,element:"neutral",mod:()=>({dmg:0})};
+     assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.ro_nj_kasumikiri,{e:target}),true);
+     assert.deepEqual(hits,[100+20*rank]);
+     assert.equal(game.survivorHideSkill,"hiding");
+     assert.equal(game.hiddenUntil,2+5+.5*rank);
+   });
+ }
+ for(const [id,base,step] of [["tornado_kick",160,20],["heel_drop",160,20],["roundhouse",190,30],["counter_kick",190,30]]){
+   for(let rank=1;rank<=7;rank++){
+     test(`Taekwon stance damage matrix: ${id} Lv.${rank}`,()=>{
+       for(const sprint of [0,5,10]){
+         const target={x:32,y:0,def:{}},hits=[];
+         const game={time:1,player:{x:0,y:0},stats:{atk:100},
+           survivorKickCombo:{id,target,until:2},skillLevel:key=>key==="sprint"?sprint:0,
+           enemiesInRadius:()=>[target],damageEnemy:(_enemy,amount)=>hits.push(amount)};
+         const weapon={id,element:"neutral",mod:()=>({dmg:0})};
+         assert.equal(abilities.survivorKickAttack(game,weapon,renewal[id],target,rank),true);
+         assert.deepEqual(hits,[base+step*rank+10*sprint]);
+         assert.equal(game.survivorKickCombo,null);
+         assert.equal(abilities.survivorKickAttack(game,weapon,renewal[id],target,rank),false);
+       }
+     });
+   }
+ }
+ for(const [id,max] of [["estin",7],["estun",7],["esma",10]]){
+   for(let rank=1;rank<=max;rank++){
+     test(`Es spell damage matrix: ${id} Lv.${rank}`,()=>{
+       for(const size of [0,1,2]){
+         const target={x:32,y:0,def:{size}},hits=[];
+         const game={time:1,player:{x:0,y:0},stats:{matk:100},
+           charExp:{level:100},survivorEsmaUntil:id==="esma"?3:0,survivorMildWind:"fire",
+           damageEnemy:(_enemy,amount,hit)=>hits.push({amount,hit})};
+         const weapon={id,rank,mod:()=>({dmg:0})};
+         assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal[id],{e:target}),true);
+         const expected=id==="estin"?(size===0?100+10*rank:1):id==="estun"?100+5*rank:140*rank;
+         assert.equal(hits.length,1);
+         assert.equal(hits[0].amount,expected);
+         assert.equal(hits[0].hit.element,"fire");
+         if(id==="esma")assert.equal(game.survivorEsmaUntil,0);
+         else if(rank===7)assert.equal(game.survivorEsmaUntil,4);
+       }
+     });
+   }
+ }
+ for(let rank=1;rank<=7;rank++){
+   test(`Flying Kick normal and tumble matrix Lv.${rank}`,()=>{
+     for(const tumble of [false,true]){
+       const target={x:64,y:0,def:{}},hits=[];
+       const game={time:1,player:{x:0,y:0},stats:{atk:100},charExp:{level:100},
+         survivorTumbleUntil:tumble?2:0,damageEnemy:(_enemy,amount)=>hits.push(amount)};
+       const weapon={id:"ro_tk_jumpkick",element:"neutral",reach:()=>160,mod:()=>({dmg:0})};
+       assert.equal(abilities.survivorRenewalAttack(game,{...weapon,rank},renewal.ro_tk_jumpkick,{e:target}),true);
+       assert.deepEqual(hits,[tumble?400:30+10*rank]);
+       assert.equal(game.player.x,40);
+       assert.equal(game.survivorTumbleUntil,0);
+     }
+   });
+ }
