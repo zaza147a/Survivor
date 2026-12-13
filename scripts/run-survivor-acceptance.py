@@ -34,6 +34,8 @@ FORMULA_MATRIX = {
     "earlierRankFixtures": "bash double_strafe pierce acid_terror ro_wz_waterball envenom",
     "specialSummonAndCondition": "ro_pr_turnundead ground_drift fire_pillar shield_charge ro_am_spheremine blitz_beat ro_nj_tatamigaeshi warmth_sun ro_sg_moon_warm ro_sg_star_warm",
     "rogueAndNinjaConditions": "back_stab ro_nj_issen ro_nj_zenynage ro_nj_kaensin raid",
+    "approvedMonkAndMagnus": "chain_combo combo_finish finger_offensive asura_strike magnus_exorcismus",
+    "persistentFirePoison": "demonstration venom_dust",
     "trapAndDelegation": "ro_ht_blastmine claymore_trap ro_ht_landmine ro_ht_freezingtrap fire_wall abracadabra",
     "singleRankFixtures": "venom_knife ro_gs_bullseye ro_gs_fling beast_strafing ro_mo_balkyoung",
     "taekwonAndEs": "tornado_kick heel_drop roundhouse counter_kick ro_tk_jumpkick estin estun esma",
