@@ -894,3 +894,5 @@
 - 瀏覽器在每個時間點寫入 JSON，CI 保留報告、伺服器日誌與結算截圖。本機已確認第 120 秒沒有 MVP，2 階段設定有寫入續戰存檔，完整結果待執行完成。
 
 - 本機 Chromium 長場通過。普隆德拉 2 階段在 120、300、480 秒均未出現 MVP，續戰持續保留所選設定。`mastering` 出生於 600.0167 秒，受控擊倒後在 615.6167 秒顯示結算，續戰存檔清除，無瀏覽器 JavaScript 例外。已留下 JSON 與截圖。[GitHub run 49114404453](https://github.com/zaza147a/Survivor/actions/runs/49114404453) 引擎工作已通過，瀏覽器長場在執行中。
+
+- `8468211` 的 GitHub 引擎 1,957/1,957 項通過，Chromium 長場 `expedition` 工作也通過。CI 日誌有 120、300、480、600 秒四個取樣點，且結算、清除續戰存檔及截圖斷言全部完成。[瀏覽器結算證據](https://github.com/zaza147a/Survivor/actions/runs/49114404453/artifacts/16676083494)
