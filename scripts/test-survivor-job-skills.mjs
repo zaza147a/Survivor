@@ -152,6 +152,18 @@ function cast(id, rank, {enemies, target = enemies[0], atk = 100, matk = 100, le
   return output;
 }
 
+test("Pinned Bash, Double Strafe and Pierce formulas apply across all learned levels",()=>{
+ const enemy={x:40,y:0,def:{size:0}};
+ for(let rank=1;rank<=10;rank++){
+  assert.deepEqual(cast("bash",rank,{enemies:[enemy]}).map(hit=>hit.damage),[100+30*rank]);
+  assert.deepEqual(cast("double_strafe",rank,{enemies:[enemy]}).map(hit=>hit.damage),Array(2).fill(90+10*rank));
+  for(const [id,count] of [["lunatic",1],["poring",2],["bigfoot",3]]){
+   const mapped={...enemy,def:{id,size:count===1?2:0}};
+   assert.deepEqual(cast("pierce",rank,{enemies:[mapped]}).map(hit=>hit.damage),Array(count).fill(100+10*rank),id);
+  }
+ }
+});
+
 test('Renewal damage, hits, range and status remain distinct', () => {
   const mob = {x: 50, y: 0, def: {size: 0}};
   assert.equal(cast('bash', 1, {enemies: [mob]})[0].damage, 130);

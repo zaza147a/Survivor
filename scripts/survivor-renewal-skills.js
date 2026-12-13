@@ -3259,8 +3259,9 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   if (!targets().length && !field) return false;
   let maxRepeats = hits;
   if (skill.behavior === "pierce") {
-    const size = target.def.size;
-    maxRepeats = size === "large" || size === 2 ? 3 : size === "medium" || size === 1 ? 2 : 1;
+    const size = survivorOriginalMonster(target)?.Size ?? target.def.size;
+    const normalized = String(size).toLowerCase();
+    maxRepeats = normalized === "large" || normalized === "2" ? 3 : normalized === "medium" || normalized === "1" ? 2 : 1;
   }
   if (weapon.id === "holy_cross") {
     const twoHandSpear = game.stats.ext?.renewalLoadout?.weaponType === "2hSpear";
