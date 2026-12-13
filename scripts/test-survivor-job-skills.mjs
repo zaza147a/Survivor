@@ -4588,7 +4588,7 @@ test("Fatal Blow starts at Bash six and uses Base level without changing damage"
    const plain=cast("bash",rank,{enemies:[enemy],learned:false});
    const learned=cast("bash",rank,{enemies:[enemy],learned:true});
    assert.equal(plain[0].damage,learned[0].damage);
-   assert.equal(learned[0].effect.stunChance,rank>=6?(rank-5)*.05:undefined);
+   assert.equal(learned[0].effect.stunChance,rank>=6?(rank-5)*50/1000:undefined);
  }
 });
 test("Shuriken Training adds exactly three damage per learned level",()=>{
