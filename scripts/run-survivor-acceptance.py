@@ -23,6 +23,47 @@ def run(command):
     return subprocess.run(command, cwd=ROOT, check=False).returncode
 
 
+
+# Explicit coverage inventory, not a claim of source or browser equivalence.
+# Each entry maps to an existing all-learned-rank regression fixture.
+FORMULA_MATRIX = {
+    "spell": "firebolt coldbolt lightning thunderstorm jupitel_thunder lord_of_vermilion storm_gust earth_spike heavens_drive ro_mg_fireball",
+    "physicalAndNinja": "flaming_petals ro_nj_hyousensou lightning_strike ro_nj_raigekisai ro_nj_hyousyouraku ro_nj_kamaitachi ro_mo_investigate mammonite ro_kn_spearstab arrow_shower spear_boomerang sonic_blow ro_gs_piercingshot",
+    "additionalAttack": "ro_gs_dust ro_gs_fullbuster rapid_shower spread_attack tracking bowling_bash shield_boomerang intimidate ro_nj_bakuenryu huuma kunai shuriken frost_nova holy_cross",
+    "specialCycle": "meteor_storm grand_cross brandish_spear desperado ro_as_splasher",
+    "earlierRankFixtures": "bash double_strafe pierce acid_terror ro_wz_waterball",
+}
+
+def formula_coverage(skills, catalog, regression):
+    groups = {skill_id: group for group, ids in FORMULA_MATRIX.items()
+              for skill_id in ids.split()}
+    rows = []
+    for skill in skills:
+        if skill.get("route") != "attack":
+            continue
+        skill_id = skill["id"]
+        group = groups.get(skill_id)
+        rows.append({
+            "id": skill_id, "name": skill.get("name", skill_id),
+            "maxRank": catalog[skill_id]["rank"],
+            "matrixGroup": group,
+            "matrixStatus": ("suite-passed" if regression == 0 else "suite-not-passed") if group else "not-mapped",
+            "sourceFormulaReview": "not-established-by-this-report",
+            "browserVerification": "pending",
+        })
+    rows.sort(key=lambda row: row["id"])
+    mapped = sum(row["matrixGroup"] is not None for row in rows)
+    return {
+        "attackCount": len(rows), "mappedCount": mapped,
+        "unmappedCount": len(rows) - mapped,
+        "unmappedIds": [row["id"] for row in rows if not row["matrixGroup"]],
+        "inventoryIdsOutsideAttackReport": sorted(set(groups) - {row["id"] for row in rows}),
+        "sharedHelperCoverage": {"hunterMineDamage": "all-five-ranks; not individual trap acceptance"},
+        "skills": rows,
+        "limitations": "Explicit fixture inventory; unmapped does not mean untested. Suite pass is not per-case evidence or a fresh pinned-source audit.",
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, required=True, help="JSON report path")
@@ -42,6 +83,12 @@ def main():
     snapshot = json.loads((ROOT / "scripts/survivor-renewal-skill-db.json").read_text(encoding="utf-8"))
     source_audit = compare_skill_source(catalog, snapshot)
     report["sourceAudit"] = source_audit
+    coverage = formula_coverage(report["skills"], catalog, regression)
+    report["formulaCoverage"] = coverage
+    formula_line = (f"攻擊公式全等級矩陣已登錄 {coverage['mappedCount']}／{coverage['attackCount']} 招，"
+                    f"未登錄 {coverage['unmappedCount']} 招（不代表完全未測）")
+    report["summary"].append(formula_line)
+    print(formula_line, flush=True)
     source_ok = source_audit["matchedRanks"] == len(catalog)
     source_line = (
         f"固定版技能 ID／最高等級 {source_audit['matchedRanks']}／{len(catalog)}，"
@@ -60,6 +107,9 @@ def main():
     if summary_path := os.environ.get("GITHUB_STEP_SUMMARY"):
         with Path(summary_path).open("a", encoding="utf-8") as summary:
             summary.write(f"\n### 固定版來源比對\n- {source_line}\n\n### 執行階段\n")
+            summary.write(f"- {formula_line}\n")
+            if coverage["unmappedIds"]:
+                summary.write("\n### 未登錄全等級公式矩陣\n" + ", ".join(coverage["unmappedIds"]) + "\n")
             for label, result in report["stages"].items():
                 status = "未執行" if result is None else "通過" if result == 0 else "失敗"
                 summary.write(f"- {label} · {status}\n")
