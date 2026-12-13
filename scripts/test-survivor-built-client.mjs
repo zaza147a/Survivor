@@ -380,6 +380,8 @@ function observeSupport(game, weapon, id) {
   const enemy = game.spawnEnemy(monster, 1, false, {x: game.player.x + distance, y: game.player.y});
   const status = {ro_al_cure: "blind", ro_tf_detoxify: "poison", ro_pr_strecovery: "curse"}[id];
   if (status) game.survivorPlayerStatuses = {[status]: 20};
+  const effectAssertions = [];
+  let pendingCast;
   if (id === "ro_nj_shadowjump") {
     game.survivorHideSkill = "hiding";
     game.hiddenUntil = 20;
@@ -391,6 +393,7 @@ function observeSupport(game, weapon, id) {
   if (id === "union") game.survivorSpirit = {id: "ro_sl_star", until: 20};
   if (id === "ro_sa_magicrod" || id === "ro_sa_spellbreaker") {
     const cast = {enemy, at: 1, cancelled: false};
+    pendingCast = cast;
     enemy.survivorPendingCasts = new Set([cast]);
     game.survivorIncomingSingleMagic = new Set([cast]);
   }
@@ -404,7 +407,7 @@ function observeSupport(game, weapon, id) {
     game.survivorHunterTraps = [{x:game.player.x+24,y:game.player.y,end:20}];
     assert.equal(q.survivorManualTrapRemoval(game,id),true);
     assert.equal(game.survivorHunterTraps.length,0);
-    return true;
+    return {activated:true,effectAssertions:["manual-trap-removed"]};
   }
   const basic = game.weapons.find(candidate => candidate.id === game.basicAttack);
   if (basic) basic.timer = 1e8;
@@ -423,8 +426,23 @@ function observeSupport(game, weapon, id) {
     enemy.y = game.player.y;
     game.tick(1 / 30);
     if (weapon.casts > 0 || game.activeBuffs().some(buff => buff.skill === id)) {
-      if (status) assert.equal(game.survivorPlayerStatuses[status], undefined, "status was not cleared");
-      return true;
+      if (status) {
+        assert.equal(game.survivorPlayerStatuses[status], undefined, "status was not cleared");
+        effectAssertions.push("player-status-cleared");
+      }
+      if (id === "ro_sa_dispell") {
+        assert.ok(!(enemy.guard > 0 && enemy.guardUntil > game.time), "enemy shield remains active");
+        effectAssertions.push("enemy-shield-removed");
+      }
+      if (id === "detecting") {
+        assert.ok(!(enemy.survivorConcealedUntil > game.time), "enemy remains concealed");
+        effectAssertions.push("enemy-concealment-removed");
+      }
+      if (id === "ro_sa_spellbreaker") {
+        assert.equal(pendingCast.cancelled,true,"enemy cast not cancelled");
+        effectAssertions.push("enemy-cast-cancelled");
+      }
+      return {activated:true,effectAssertions,casts:weapon.casts,at:game.time};
     }
   }
   return false;
@@ -540,7 +558,8 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
     result.configuration="passed";
     supportCount++;
     try {
-      if (observeSupport(g,weapon,id)) {supportActivated++;result.activation="passed";}
+      const observation=observeSupport(g,weapon,id);
+      if (observation?.activated) {supportActivated++;result.activation="passed";result.supportObservation=observation;}
       else supportFailures.push([job,id,"no activation observed"]);
     } catch (error) {
       supportFailures.push([job,id,error.message]);
@@ -631,6 +650,7 @@ const traceFailures=traceCoverage.filter(row=>!row.passed);
 for(const row of incompleteRanks) console.error("Incomplete attack rank coverage",row.id,row.expected,row.actual);
 const continuations=skills.flatMap(skill=>skill.ranks.flatMap(rank=>rank.observation?.continuation??[]));
 const continued=continuations.filter(trace=>trace.completedWindow).length;
+const supportEffectCoverage=skills.filter(skill=>skill.route==="support").map(skill=>({id:skill.id,activation:skill.activation,effectAssertions:skill.supportObservation?.effectAssertions??[]}));
 const configured=skills.filter(skill=>skill.configuration==="passed").length;
 const classified=skills.filter(skill=>skill.configuration==="classified").length;
 const failed=skills.filter(skill=>skill.issues.length).length;
@@ -644,6 +664,7 @@ const summary=[
   `最高等級延遲傷害與異常觀測完成 ${continued}／${attackCount} 招`,
   `特效清冊 ${assets.length-missingFxRows.length}／${assets.length} 招，${assets.filter(row=>row.candidates.length).length} 招有清冊或程式的素材對應`,
   `輔助技能觸發 ${supportActivated}／${supportCount} 招`,
+  `輔助技能具獨立效果斷言 ${supportEffectCoverage.filter(row=>row.effectAssertions.length).length}／${supportCount} 招`,
   `被動能力變化 ${passiveStats} 項，條件式或前置技能 ${passiveSpecialCases.size} 項待個別效果驗收`,
   `本輪有 ${failed} 項技能發生自動驗收失敗`,
 ];
@@ -657,7 +678,7 @@ for (const id of missingFxRows) console.error("Missing effect inventory entry",i
 for (const asset of missingFxFiles) console.error("Missing built effect asset",asset.id,asset.phase,asset.key);
 if(process.argv[3]){
   const effectAssets={scope:"listed files in built manifest; browser playback pending",missingFxRows,missingFxFiles,skills:assets};
-  writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,rankCoverage,traceCoverage,effectAssets,expedition,finaleCases},null,2)+"\n");
+  writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,rankCoverage,traceCoverage,supportEffectCoverage,effectAssets,expedition,finaleCases},null,2)+"\n");
 }
 if(process.env.GITHUB_STEP_SUMMARY){
   const issues=skills.flatMap(skill=>skill.issues.map(issue=>`- ${skill.name} (${skill.id}) · ${issue.stage} · ${issue.message}`));
