@@ -1,0 +1,53 @@
+"""Build and verify the complete Renewal skill catalog in one command."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SUITES = [
+    "scripts/test-survivor-solo-controls.mjs",
+    "scripts/test-survivor-renewal.mjs",
+    "scripts/test-survivor-job-skills.mjs",
+]
+
+
+def run(command):
+    return subprocess.run(command, cwd=ROOT, check=False).returncode
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report", type=Path, required=True, help="JSON report path")
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory(prefix="survivor-acceptance-") as temporary:
+        output = Path(temporary) / "site"
+        evidence = Path(temporary) / "skills.json"
+        regression = run(["node", "--test", *SUITES])
+        build = run([sys.executable, "scripts/prepare-solo-site.py", "--output", str(output)])
+        runtime = None
+        if build == 0:
+            runtime = run(["node", "scripts/test-survivor-built-client.mjs", str(output), str(evidence)])
+        report = json.loads(evidence.read_text(encoding="utf-8")) if evidence.exists() else {
+            "summary": [], "pending": ["建置後的全技能引擎驗收未產出資料"], "skills": [],
+        }
+    report["stages"] = {
+        "regression": regression, "build": build, "builtClient": runtime,
+    }
+    args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if summary_path := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with Path(summary_path).open("a", encoding="utf-8") as summary:
+            summary.write("\n### 執行階段\n")
+            for label, result in report["stages"].items():
+                status = "未執行" if result is None else "通過" if result == 0 else "失敗"
+                summary.write(f"- {label} · {status}\n")
+    return int(any(result != 0 for result in report["stages"].values()))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

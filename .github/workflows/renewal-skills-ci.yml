@@ -12,9 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Test Survivor combat and controls
-        run: node --test scripts/test-survivor-solo-controls.mjs scripts/test-survivor-renewal.mjs scripts/test-survivor-job-skills.mjs
-      - name: Build the solo client
-        run: python3 scripts/prepare-solo-site.py --output dist
-      - name: Verify all skills in the built client
-        run: node scripts/test-survivor-built-client.mjs dist
+      - name: Run complete skill acceptance
+        run: python3 scripts/run-survivor-acceptance.py --report survivor-acceptance.json
+      - name: Save acceptance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: survivor-skill-acceptance
+          path: survivor-acceptance.json

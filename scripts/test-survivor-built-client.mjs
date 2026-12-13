@@ -1,6 +1,6 @@
 import './native-host.mjs';
 import assert from 'node:assert/strict';
-import {existsSync, readFileSync, unlinkSync, writeFileSync} from 'node:fs';
+import {appendFileSync, existsSync, readFileSync, unlinkSync, writeFileSync} from 'node:fs';
 import {resolve, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
@@ -177,7 +177,7 @@ function observeSupport(game, weapon, id) {
   return false;
 }
 
-const checked=new Set(), failures=[], attackFailures=[], supportFailures=[];
+const results=new Map(), failures=[], attackFailures=[], supportFailures=[];
 let supportCount=0, supportActivated=0;
 
 let attackCount=0, attackRanks=0, restoredAttacks=0, passiveStats=0;
@@ -188,15 +188,28 @@ const passiveSpecialCases=new Set([
 for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
  for(const target of entry.skills){
   const id=target.id;
-  if(checked.has(id))continue;
-  checked.add(id);
+  const previous=results.get(id);
+  if(previous){previous.jobs.push(job);continue;}
   const skill=q.survivorRenewal[id],def=q.we[id];
-  if(def.kind==="utility")continue;
+  const route=def?.kind==="utility"?"utility":q.survivorAttackCard(id)?"attack":
+    q.survivorAutomaticSupport(id)?"support":def?.kind==="passive"?"passive":"manual";
+  const result={id,name:skill?.name??id,jobs:[job],route,configuration:"pending",
+    previewEquipment:"pending",activation:"pending",restore:"pending",ranks:[],issues:[]};
+  results.set(id,result);
+  if(!skill||!def){failures.push([job,id,"Skill missing from built registry"]);continue;}
+  if(route==="utility"){
+    result.configuration="classified";
+    result.previewEquipment="not-applicable";
+    result.restore="not-applicable";
+    continue;
+  }
   const previewCharacter=q.survivorPreviewCharacter(job);
   if(!q.survivorEquipPreviewWeapons(previewCharacter,[id])){
+    result.previewEquipment="failed";
     failures.push([job,id,"No compatible preview equipment"]);
     continue;
   }
+  result.previewEquipment="passed";
   let c={...q.OI(job,true),id:'qa',job,jobLevel:50,level:99,look:{gender:'m',hair:0,hairColor:0,cloth:0},roSkills:{[id]:target.max}};
   if(id==="brandish_spear")c.roSkills.peco=1;
   if(id==="ro_cr_shrink")c.roSkills.auto_guard=10;
@@ -230,6 +243,7 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
     g.pendingLevelUps=1;
     g.choose(card);
     assert.equal(g.skillLevel(id),1);
+    result.configuration="passed";
     attackCount++;
     try {
       const saved = JSON.parse(JSON.stringify(g.snapshot()));
@@ -238,18 +252,28 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
       g.restore(saved);
       assert.equal(g.skillLevel(id),1,"saved attack missing after restore");
       restoredAttacks++;
-      verifyAttack(g,skill,id);
-      attackRanks++;
+      result.restore="passed";
+      try {
+        verifyAttack(g,skill,id);
+        result.ranks.push({rank,status:"passed"});
+        attackRanks++;
+      } catch(error) {
+        result.ranks.push({rank,status:"failed",message:error.message});
+        attackFailures.push([job,id,`Lv.${rank}: ${error.message}`]);
+      }
       for(let learnedRank=1;learnedRank<rank;learnedRank++){
         const adjusted={...loadout,survivorAttackRanks:{...loadout.survivorAttackRanks,[id]:learnedRank}};
-        g.destroy();
-        g=new q.Is(app,q.Oc(c),{},adjusted,events,"prontera");
-        g.restore(saved);
         try {
+          g.destroy();
+          g=undefined;
+          g=new q.Is(app,q.Oc(c),{},adjusted,events,"prontera");
+          g.restore(saved);
           verifyAttack(g,skill,id);
+          result.ranks.push({rank:learnedRank,status:"passed"});
           attackRanks++;
         } catch(error) {
-          throw Error(`Lv.${learnedRank}: ${error.message}`);
+          result.ranks.push({rank:learnedRank,status:"failed",message:error.message});
+          attackFailures.push([job,id,`Lv.${learnedRank}: ${error.message}`]);
         }
       }
     } catch(error) {
@@ -259,15 +283,17 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
     assert.equal(loadout.survivorSupportRanks[id],rank);
     const weapon = g.weapons.find(w=>w.id===id);
     assert.equal(weapon?.survivorBaseRank,rank,'support absent');
+    result.configuration="passed";
     supportCount++;
     try {
-      if (observeSupport(g,weapon,id)) supportActivated++;
+      if (observeSupport(g,weapon,id)) {supportActivated++;result.activation="passed";}
       else supportFailures.push([job,id,"no activation observed"]);
     } catch (error) {
       supportFailures.push([job,id,error.message]);
     }
    }else if(def.kind==="passive"){
     assert.equal(g.passiveRank.get(id),rank);
+    result.configuration="passed";
     const withPassive=JSON.stringify(g.stats);
     g.passiveRank.delete(id);
     g.passives.delete(id);
@@ -275,20 +301,58 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
     if(!passiveSpecialCases.has(id)){
       assert.notEqual(JSON.stringify(g.stats),withPassive,"passive did not alter combat stats");
       passiveStats++;
+      result.activation="passed";
     }
    }else if(id==="ro_wz_estimation"){
     assert.equal(loadout.survivorEstimation,true);
+    result.configuration="passed";
    }else if(id==="ro_mo_bodyrelocation"){
     assert.equal(loadout.survivorRelocation,true);
+    result.configuration="passed";
    }else throw Error('no battle route');
   }catch(error){failures.push([job,id,error.message]);}
   finally{g?.destroy();}
  }
 }
-assert.deepEqual([...checked].sort(),Object.keys(q.survivorRenewal).sort());
-for(const [job,id,error] of [...failures,...attackFailures,...supportFailures])console.error(job,id,error);
-console.log(`${checked.size-failures.length}/${checked.size} skills passed built-client configuration checks`);
-console.log(`${attackCount-attackFailures.length}/${attackCount} attack skills produced a hit or poison in the built engine; ${attackRanks} learned ranks cast, ${restoredAttacks} skills restored before casting`);
-console.log(`${supportCount-supportFailures.length}/${supportCount} supports completed the activation checks; ${supportActivated} produced an observed action or buff`);
-console.log(`${passiveStats} passive cases modified combat stats; ${passiveSpecialCases.size} conditional or prerequisite cases checked for configuration`);
-process.exit(failures.length || attackFailures.length || supportFailures.length ? 1 : 0);
+assert.deepEqual([...results.keys()].sort(),Object.keys(q.survivorRenewal).sort());
+for(const [stage,errors] of [["configuration",failures],["attack",attackFailures],["support",supportFailures]]){
+  for(const [job,id,message] of errors){
+    const skill=results.get(id);
+    skill.issues.push({stage,job,message});
+    if(stage==="configuration")skill.configuration="failed";
+    else skill.activation="failed";
+    console.error(job,id,message);
+  }
+}
+const skills=[...results.values()];
+for(const skill of skills){
+  skill.ranks.sort((a,b)=>a.rank-b.rank);
+  if(skill.route==="attack"&&skill.ranks.length&&skill.activation!=="failed"){
+    skill.activation=skill.ranks.some(rank=>rank.status==="failed")?"failed":"passed";
+  }
+}
+const configured=skills.filter(skill=>skill.configuration==="passed").length;
+const classified=skills.filter(skill=>skill.configuration==="classified").length;
+const failed=skills.filter(skill=>skill.issues.length).length;
+const summary=[
+  `配置通過 ${configured}／${skills.length-classified}，局外功能分類 ${classified} 項`,
+  `攻擊技能 ${attackCount} 招，通過 ${attackRanks} 個施放等級案例，${restoredAttacks} 招完成續戰還原`,
+  `輔助技能觸發 ${supportActivated}／${supportCount} 招`,
+  `被動能力變化 ${passiveStats} 項，條件式或前置技能 ${passiveSpecialCases.size} 項待個別效果驗收`,
+  `本輪有 ${failed} 項技能發生自動驗收失敗`,
+];
+const pending=[
+  "逐招核對精確傷害、段數與異常持續時間",
+  "正式瀏覽器的動畫、音效、試玩操作與完整遠征",
+];
+console.log(summary.join("\n"));
+if(process.argv[3]){
+  writeFileSync(process.argv[3],JSON.stringify({automatedPassed:failed===0,summary,pending,skills},null,2)+"\n");
+}
+if(process.env.GITHUB_STEP_SUMMARY){
+  const issues=skills.flatMap(skill=>skill.issues.map(issue=>`- ${skill.name} (${skill.id}) · ${issue.stage} · ${issue.message}`));
+  const report=["## 技能批次驗收",...summary.map(line=>"- "+line),
+    "### 待驗",...pending.map(line=>"- "+line),...(issues.length?["### 失敗",...issues]:[])];
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY,report.join("\n")+"\n");
+}
+process.exit(failed ? 1 : 0);
