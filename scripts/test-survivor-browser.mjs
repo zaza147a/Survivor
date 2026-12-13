@@ -56,8 +56,10 @@ try{
    evidence.sessions.push({id,job:entry,meter:await page.locator('#survivor-preview-meter').textContent()});
    if(evidence.sessions.length===1||['bash','double_strafe','firebolt','asura_strike','magnus_exorcismus'].includes(id))await page.screenshot({path:out+'/'+id+'.png'});
    phase='exit';
-   await page.locator('#survivor-preview-back').click();
-   await panel.waitFor({state:'visible'});
+   // Under software WebGL, input dispatch can be delayed by rendering.
+   // Keep the real input path and verify the completed transition.
+   await page.locator('#survivor-preview-back').click({timeout:90000});
+   await panel.waitFor({state:'visible',timeout:90000});
    // Reopening can retain selection; reset by changing job.
    const other=jobs.find(j=>j.id!==entry);if(other)await job.selectOption(other.id);
    }catch(error){
