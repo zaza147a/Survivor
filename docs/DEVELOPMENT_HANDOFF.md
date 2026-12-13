@@ -967,3 +967,8 @@
 
 - 使用者要求停止不必要的舊分片並以必要範圍重跑。#313 九組全成功；#312 browser 7 額外三招 meter 30 秒逾時 heavens_drive、ro_gs_piercingshot、ro_sl_ske。保留 #316 全傷害與特殊前置瀏覽器；#314、#315、#317、#318、#319、#320 為重複或被取代批次。
 - GitHub connector 沒有取消 API；新增一次性分支專用 workflow，以 actions:write token 對上述六個明確 run ID 發送取消，核對分支與 workflow ID，不取消其他工作，已完成的結果保留。取消是否接受待 cleanup 工作執行確認。最新 push 以七招 focused 模式重驗；未部署。
+
+### 完整瀏覽器驗收收尾（2026-12-13，台灣時間）
+
+- #316 八分片結束，六成功、兩失敗；唯一失敗技能 estin、ro_nj_tatamigaeshi 均在傷害等待90秒逾時。#321 七招指定複驗全成功（其中四招有正傷害斷言）；取消工作成功，六舊 CI 共33 jobs cancelled。完整遠征8/8保留。
+- 固定 Renewal 怪物資料 Poring 1002 為 Medium、Lunatic 1063 為 Small；艾斯提試玩改用 Lunatic，瀏覽器目標斷言同步。榻榻米試玩在既有訓練場額外生成一個正常敵人於合法十字格，保留原本攻擊範圍、倍率與戰鬥入口。這是場景修正，尚未證明為唯一根因；兩招 focused 複驗待 CI。正式戰鬥、正式分支未改。

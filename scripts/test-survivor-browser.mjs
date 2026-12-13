@@ -7,6 +7,7 @@ const out=process.env.SURVIVOR_QA_OUTPUT??'browser-evidence';
 const expectedTargets={
  ro_pr_turnundead:'zombie',magnus_exorcismus:'zombie',signum_crucis:'zombie',
  beast_strafing:'smokie',ro_gs_bullseye:'smokie',
+ estin:'lunatic',
 };
 const comboPrerequisites={
  beast_strafing:['double_strafe','ro_sl_hunter'],

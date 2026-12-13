@@ -65,6 +65,7 @@ const survivorPreviewTargets = {
   signum_crucis: "zombie",
   beast_strafing: "smokie",
   ro_gs_bullseye: "smokie",
+  estin: "lunatic",
 };
 
 function survivorPreviewCharacter(form) {
@@ -295,6 +296,18 @@ async function survivorStartPreview(form, skills, reopen) {
     const basicWeapon = game.weapons.find(weapon => weapon.id === game.basicAttack);
     if (basicWeapon && !skills.some(id => ["mild_wind","tornado_kick","heel_drop","roundhouse","counter_kick","hindsight","chain_action","ro_mo_ironhand","ro_mo_tripleattack","ro_sa_advancedbook","ro_pr_lexaeterna","ro_pr_aspersio","ro_sa_flamelauncher","ro_sa_frostweapon","ro_sa_lightningloader","ro_sa_seismicweapon"].includes(id))) basicWeapon.timer = 1e8;
     coffeePlaceTargets(game, targetId);
+    // Tatami is a cross of tiles, not a radial attack. Give its preview
+    // a real enemy on a legal cardinal tile within its normal reach.
+    if (skills.includes("ro_nj_tatamigaeshi")) {
+      const {x, y} = game.player;
+      const positions = [[32,0],[-32,0],[0,32],[0,-32],[64,0],[-64,0],[0,64],[0,-64]];
+      const point = positions.map(([dx,dy])=>({x:x+dx,y:y+dy})).find(p=>
+        (!game.bounds || (p.x>=game.bounds.x0 && p.x<=game.bounds.x1 && p.y>=game.bounds.y0 && p.y<=game.bounds.y1)) &&
+        (!game.walk?.walkable || game.walk.walkable(p.x,p.y)) &&
+        (!game.walk?.lineClear || game.walk.lineClear(x,y,p.x,p.y)));
+      if (!point) throw Error("榻榻米試玩缺少可通行十字格");
+      game.spawnEnemy(targetId, 1, false, point);
+    }
     game.gainExp = () => {};
     await game.world3d.whenReady();
     document.getElementById("splash").hidden = true;
