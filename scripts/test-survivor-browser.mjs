@@ -13,7 +13,18 @@ const comboPrerequisites={
  chain_combo:['ro_mo_tripleattack'],
  combo_finish:['ro_mo_tripleattack','chain_combo'],
 };
-const damageCases=new Set(['ro_pr_turnundead','magnus_exorcismus','ro_gs_bullseye','asura_strike','meteor_storm']);
+const damageCases=new Set(['ro_pr_turnundead','magnus_exorcismus','ro_gs_bullseye','asura_strike','meteor_storm',
+ 'bash','magnum','arrow_repel','arrow_shower','holy_light','acid_terror','sonic_blow',
+ 'venom_knife','ro_ba_musicalstrike','holy_cross','shield_boomerang','shield_charge',
+ 'ro_dc_throwarrow','desperado','ro_gs_dust','ro_gs_fullbuster','rapid_shower','spread_attack',
+ 'tracking','blitz_beat','phantasmic_arrow','bowling_bash','charge_attack','pierce','spear_boomerang',
+ 'ro_kn_spearstab','cart_revolution','mammonite','ro_mg_fireball','fire_wall','frost_diver',
+ 'lightning','napalm','soul_strike','thunderstorm','ro_mo_balkyoung','ro_mo_investigate',
+ 'ro_nj_bakuenryu','lightning_strike','huuma','ro_nj_hyousensou','ro_nj_hyousyouraku',
+ 'ro_nj_kaensin','ro_nj_kamaitachi','ro_nj_kasumikiri','flaming_petals','kunai',
+ 'ro_nj_raigekisai','shuriken','ro_nj_tatamigaeshi','ro_nj_zenynage','envenom',
+ 'sand_attack','throw_stone','earth_spike','heavens_drive','jupitel_thunder',
+ 'lord_of_vermilion','ro_wz_waterball']);
 const requiredSounds={
  firebolt:'ef_firearrow',coldbolt:'ef_icearrow',double_strafe:'hit_arrow',
  claymore_trap:'ef_firehit',ro_ht_landmine:'ef_firehit',ro_ht_blastmine:'ef_firehit',
@@ -131,7 +142,8 @@ try{
    const target=await dock.getAttribute('data-target');
    assert.equal(target,expectedTargets[id]??'poring','Training target for '+id);
    const requiredSound=requiredSounds[id];
-   if(requiredSound||damageCases.has(id)||prerequisites.length) {
+   const requiresDamage=!!requiredSound||damageCases.has(id)||prerequisites.length>0;
+   if(requiresDamage) {
      await page.waitForFunction(skill=>{
        const damage=document.querySelector('#survivor-preview-meter')?.dataset.damageBySkill??'{}';
        return JSON.parse(damage)[skill]>0;
@@ -159,7 +171,7 @@ try{
    await panel.waitFor({state:'visible',timeout:90000});
    // Reopening can retain selection; reset by changing job.
    const other=jobs.find(j=>j.id!==entry);if(other)await job.selectOption(other.id);
-   evidence.sessions.push({id,job:entry,target,prerequisites,meter,damageBySkill,assets,sounds});
+   evidence.sessions.push({id,job:entry,target,prerequisites,meter,damageBySkill,assets,sounds,damageAssertion:requiresDamage?'passed':'not-required',soundAssertion:requiredSound?'passed':'not-required'});
    }catch(error){
      evidence.failures.push({id,phase,message:String(error)});console.error('SKILL_FAILURE',id,phase,String(error));
      phase='failure-screenshot';
@@ -171,6 +183,9 @@ try{
    console.log('SKILL_PROGRESS',shard,evidence.sessions.length,evidence.failures.length,id);
  }
  activeSkill=null;phase='complete';
+ evidence.damageAssertionCount=evidence.sessions.filter(session=>session.damageAssertion==='passed').length;
+ evidence.soundAssertionCount=evidence.sessions.filter(session=>session.soundAssertion==='passed').length;
+ console.log('SKILL_ASSERTION_COVERAGE',JSON.stringify({damage:evidence.damageAssertionCount,sound:evidence.soundAssertionCount,sessions:evidence.sessions.length}));
  assert.deepEqual(evidence.failures,[]);
  assert.deepEqual(evidence.errors,[]);
  assert.deepEqual(evidence.failedAssets,[]);
