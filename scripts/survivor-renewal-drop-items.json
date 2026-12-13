@@ -3,6 +3,41 @@
   "sourceLicense": "GPL-3.0-or-later (rAthena)",
   "unresolved": [],
   "items": {
+    "Cotton_Shirt": {
+      "Id": 2301,
+      "AegisName": "Cotton_Shirt",
+      "source": "item_db_equip.yml",
+      "Name": "Cotton Shirt",
+      "Type": "Armor",
+      "Buy": 10,
+      "Weight": 100,
+      "Defense": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "ArmorLevel": 1,
+      "Refineable": true,
+      "npcSell": 5,
+      "category": "equipment"
+    },
+    "Guard": {
+      "Id": 2101,
+      "AegisName": "Guard",
+      "source": "item_db_equip.yml",
+      "Name": "Guard",
+      "Type": "Armor",
+      "Buy": 500,
+      "Weight": 300,
+      "Defense": 20,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "ArmorLevel": 1,
+      "Refineable": true,
+      "View": 1,
+      "npcSell": 250,
+      "category": "equipment"
+    },
     "Destroyer": {
       "Id": 13160,
       "AegisName": "Destroyer",

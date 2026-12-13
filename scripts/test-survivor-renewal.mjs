@@ -86,7 +86,7 @@ test("all imported spawn and drop references resolve against pinned data",()=>{
  for(const m of Object.values(mobs.monsters))for(const d of [...m.Drops,...m.MvpDrops]){
   assert.ok(items.items[d.Item],d.Item);assert.ok(Number.isFinite(d.Rate));drops++;
  }
- assert.equal(drops,974);assert.equal(Object.keys(items.items).length,514);
+ assert.equal(drops,974);assert.equal(Object.keys(items.items).length,516);
  assert.equal(items.items.Destroyer.SubType,"Grenade");
  assert.equal(Object.values(mobs.monsters).filter(m=>m.Modes.Mvp===true).length,7);
 });

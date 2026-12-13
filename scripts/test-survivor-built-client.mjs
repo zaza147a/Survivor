@@ -1,5 +1,6 @@
 import './native-host.mjs';
 import assert from 'node:assert/strict';
+import {firstJobs} from './survivor-ro-job-progress.mjs';
 import {appendFileSync, existsSync, readFileSync, unlinkSync, writeFileSync} from 'node:fs';
 import {resolve, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -21,7 +22,7 @@ for (const [original, substitute] of [
   source = source.replace(original, substitute);
 }
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons};';
+source += '\nexport const survivorAudit={Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -35,6 +36,14 @@ const json=name=>JSON.parse(readFileSync(new URL(name,prefix)));
 const manifest=json('manifest.json');
 q.re.icons=new Map(Object.entries(manifest.icons));
 q.survivorRegisterSourceSkills();
+for (const job of firstJobs) {
+  const character = q.OI(job, true);
+  q.rC(character);
+  const loadout = q.survivorRenewalLoadout(character);
+  assert.equal(loadout.complete, true, job);
+  assert.ok(loadout.equipmentIds.includes(2301), job);
+  assert.equal(loadout.bonuses.def, job === "swordsman" ? 30 : 10, job);
+}
 for(const [id,type] of [["ro_gs_gatlingfever","개틀링건"],["ground_drift","그레네이드건"]]){
   const preview=q.survivorPreviewCharacter("gunslinger");
   assert.equal(q.survivorEquipPreviewWeapons(preview,[id]),true,id);
