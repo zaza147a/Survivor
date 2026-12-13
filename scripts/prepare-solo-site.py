@@ -850,6 +850,8 @@ function survivorCreditRunZeny(character,result){
     # Gate actual release, including completed casts; echoes remain independent damage events.
     source = replace_once(source, 'release(e,a){if(this.shot=a,!this.fire(e,a))return!1;', 'release(e,a){if(e.survivorCanAttack&&!e.survivorCanAttack(this))return!1;if(this.shot=a,!this.fire(e,a))return!1;e.survivorCommitAttack?.(this);')
     source = replace_once(source, 'if(this.casting)return this.tickCast(e,a);if(this.finalCastTime(a)>0)', 'if(this.casting)return this.tickCast(e,a);if(a.survivorCanAttack&&!a.survivorCanAttack(this)){this.timer=0;return;}if(this.finalCastTime(a)>0)')
+    # Lock-on markers are only valid for real enemies. Ground points use HG.
+    source = replace_once(source, 'Pr(e.aim).filter(r=>!r.dead)', 'Pr(e.aim).filter(r=>r?.def&&!r.dead&&!r.removed)')
     # Keep casting when a target dies; retarget during the remaining cast time.
     # If no replacement exists at completion, finish without hitting a dead target.
     source = replace_once(source, 'if(!n)return this.endCast(a,!1);o.st.aim=n}o.left<=0&&this.endCast(a,!0)',
