@@ -3952,3 +3952,54 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
      });
    }
  }
+
+ // Full-rank regression matrix for previously established physical and ninja
+ // formulas. Keep expected values separate from the live catalog.
+ for (const [id,max,count,amount,element] of [
+   ["flaming_petals",10,l=>l,l=>90,"fire"],
+   ["ro_nj_hyousensou",10,l=>l+2,l=>70,"water"],
+   ["lightning_strike",10,l=>1+Math.floor(l/2),l=>150,"wind"],
+   ["ro_nj_raigekisai",5,l=>1,l=>100+100*l,"wind"],
+   ["ro_nj_hyousyouraku",5,l=>1,l=>100+50*l,"water"],
+   ["ro_nj_kamaitachi",5,l=>1,l=>100+100*l,"wind"],
+   ["ro_mo_investigate",5,l=>1,l=>100*l,"neutral"],
+   ["mammonite",10,l=>1,l=>100+50*l,"neutral"],
+   ["ro_kn_spearstab",10,l=>1,l=>100+20*l,"neutral"],
+   ["arrow_shower",10,l=>1,l=>150+10*l,"neutral"],
+   ["spear_boomerang",5,l=>1,l=>100+50*l,"neutral"],
+ ]){
+   for(let rank=1;rank<=max;rank++){
+     test(`Physical and ninja matrix: ${id} Lv.${rank}`,()=>{
+       const target={x:40,y:0,hp:10000,maxHp:10000,def:{size:0}};
+       const hits=cast(id,rank,{enemies:[target]});
+       assert.equal(hits.length,count(rank),"damage event count");
+       assert.deepEqual(hits.map(hit=>hit.damage),Array(count(rank)).fill(amount(rank)));
+       assert.ok(hits.every(hit=>hit.effect.element===element),"element");
+     });
+   }
+ }
+ for(let rank=1;rank<=10;rank++){
+   test(`Sonic Blow HP threshold matrix Lv.${rank}`,()=>{
+     const mob={x:40,y:0,hp:500,maxHp:1000,def:{}};
+     const normal=cast("sonic_blow",rank,{enemies:[mob]});
+     assert.equal(normal.length,1);
+     assert.equal(normal[0].damage,200+100*rank);
+     assert.equal(normal[0].effect.stunChance,(10+2*rank)/100);
+     mob.hp=499;
+     const low=cast("sonic_blow",rank,{enemies:[mob]});
+     assert.equal(low.length,1);
+     assert.equal(low[0].damage,300+150*rank);
+   });
+ }
+ for(let rank=1;rank<=5;rank++){
+   test(`Piercing Shot weapon matrix Lv.${rank}`,()=>{
+     const target={x:32,y:0,def:{}};
+     for(const [ext,damage] of [[{},200+20*rank],[{renewalLoadout:{weaponType:"Rifle"}},250+30*rank]]){
+       const hits=cast("ro_gs_piercingshot",rank,{enemies:[target],ext});
+       assert.equal(hits.length,1);
+       assert.equal(hits[0].damage,damage);
+       assert.equal(hits[0].effect.ignoreDefense,true);
+     }
+   });
+ }
+
