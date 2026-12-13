@@ -2061,7 +2061,8 @@
       "key": "GS_CHAINACTION",
       "name": "連鎖衝擊",
       "rank": 10,
-      "kind": "chainAction"
+      "kind": "chainAction",
+      "hits": 2
     },
     "ro_gs_cracker": {
       "key": "GS_CRACKER",
@@ -3507,7 +3508,8 @@
       "key": "MO_TRIPLEATTACK",
       "name": "六合拳",
       "rank": 10,
-      "kind": "tripleAttack"
+      "kind": "tripleAttack",
+      "hits": -3
     },
     "ro_nj_bakuenryu": {
       "key": "NJ_BAKUENRYU",
@@ -5181,7 +5183,8 @@
       "key": "TF_DOUBLE",
       "name": "二刀連擊",
       "rank": 10,
-      "kind": "doubleAttack"
+      "kind": "doubleAttack",
+      "hits": 2
     },
     "hiding": {
       "key": "TF_HIDING",

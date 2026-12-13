@@ -8,6 +8,8 @@ import subprocess
 import sys
 import tempfile
 
+from survivor_skill_source_audit import compare_skill_source
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITES = [
@@ -36,13 +38,26 @@ def main():
         report = json.loads(evidence.read_text(encoding="utf-8")) if evidence.exists() else {
             "summary": [], "pending": ["建置後的全技能引擎驗收未產出資料"], "skills": [],
         }
+    catalog = json.loads((ROOT / "scripts/survivor-job-skills.json").read_text(encoding="utf-8"))["renewal"]
+    snapshot = json.loads((ROOT / "scripts/survivor-renewal-skill-db.json").read_text(encoding="utf-8"))
+    source_audit = compare_skill_source(catalog, snapshot)
+    report["sourceAudit"] = source_audit
+    source_ok = source_audit["matchedRanks"] == len(catalog)
+    source_line = (
+        f"固定版技能 ID／最高等級 {source_audit['matchedRanks']}／{len(catalog)}，"
+        f"{source_audit['skillsWithDifferences']} 項技能有靜態欄位差異"
+        f"（共 {source_audit['differenceCount']} 欄，詳見 JSON）"
+    )
+    report["summary"].append(source_line)
+    print(source_line, flush=True)
     report["stages"] = {
         "regression": regression, "build": build, "builtClient": runtime,
+        "sourceIdentity": 0 if source_ok else 1,
     }
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if summary_path := os.environ.get("GITHUB_STEP_SUMMARY"):
         with Path(summary_path).open("a", encoding="utf-8") as summary:
-            summary.write("\n### 執行階段\n")
+            summary.write(f"\n### 固定版來源比對\n- {source_line}\n\n### 執行階段\n")
             for label, result in report["stages"].items():
                 status = "未執行" if result is None else "通過" if result == 0 else "失敗"
                 summary.write(f"- {label} · {status}\n")
