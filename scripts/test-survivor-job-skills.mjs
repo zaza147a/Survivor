@@ -4366,3 +4366,71 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
      });
    }
  }
+
+ for(let rank=1;rank<=10;rank++){
+   test(`Back Stab landing and damage Lv.${rank}`,()=>{
+     const target={x:32,y:0,def:{}},hits=[];
+     const game={time:2,player:{x:0,y:0},survivorHideSkill:"hiding",hiddenUntil:8,stats:{atk:100},
+       walk:{walkable:()=>true,lineClear:()=>true},damageEnemy:(_enemy,damage,hit)=>hits.push({damage,hit})};
+     const weapon={id:"back_stab",rank,element:"neutral",mod:()=>({dmg:0})};
+     assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.back_stab,{e:target}),true);
+     assert.equal(hits.length,1);
+     assert.equal(hits[0].damage,300+40*rank);
+     assert.equal(game.player.x,64);
+     assert.equal(game.hiddenUntil,2);
+     assert.equal(hits[0].hit.stunChance,(5+2*rank)/100);
+   });
+   test(`Final Strike HP and mirror matrix Lv.${rank}`,()=>{
+     for(const charges of [0,2]){
+       const target={x:96,y:0,def:{}},hits=[];
+       const game={hp:500,time:1,player:{x:0,y:0},stats:{atk:100,maxHp:1000},
+         survivorRenewalBuffs:new Map([["ninja_soul",{until:5}]]),
+         survivorMirrorImage:{end:8,charges},recomputeStats(){},
+         damageEnemy:(_target,amount,hit)=>hits.push({amount,hit})};
+       const weapon={id:"ro_nj_issen",rank,mod:()=>({dmg:0})};
+       assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.ro_nj_issen,{e:target}),true);
+       const base=500+50*rank;
+       assert.equal(hits.length,1);
+       assert.equal(hits[0].amount,charges?base+Math.trunc(base*3/5):base);
+       assert.equal(hits[0].hit.survivorIgnoreElement,true);
+       assert.equal(game.hp,10);
+       assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.ro_nj_issen,{e:target}),false);
+     }
+   });
+   test(`Throw Zeny bounds Lv.${rank}`,()=>{
+     const id="ro_nj_zenynage",target={x:90,y:0,def:{}},hits=[];
+     const weapon=registry[id].create();weapon.survivorBaseRank=rank;weapon.mod=()=>({dmg:0});
+     const game={time:1,zeny:0,player:{x:0,y:0},stats:{},priorityEnemies:()=>[target],
+       damageEnemy:(_enemy,damage,hit)=>hits.push({damage,hit})};
+     for(const boss of [false,true]){
+       target.def.boss=boss;
+       assert.equal(weapon.fire(game),true);
+       const row=hits.at(-1),divisor=boss?3:1;
+       assert.ok(row.damage>=Math.floor(500*rank/divisor)&&row.damage<=Math.floor(1000*rank/divisor));
+       assert.equal(row.hit.final,true);assert.equal(game.zeny,0);
+     }
+   });
+   test(`Crimson Fire Formation charges Lv.${rank}`,()=>{
+     const target={x:32,y:0,def:{}},center={x:0,y:0,def:{}},hits=[],queue=[];
+     const game={time:0,player:{x:0,y:0},stats:{matk:100},
+       enemiesInRadius:()=>[target,target,center],damageEnemy:(enemy,damage)=>hits.push({enemy,damage}),
+       schedule:(delay,run)=>queue.push({delay,run})};
+     const weapon={id:"ro_nj_kaensin",rank,mod:()=>({dmg:0})};
+     assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.ro_nj_kaensin,{}),true);
+     for(let i=0;i<11;i++){const next=queue.shift();game.time+=next.delay;next.run();}
+     assert.equal(hits.length,4+Math.ceil(rank/2));
+     assert.ok(hits.every(row=>row.enemy===target&&row.damage===50));
+   });
+ }
+ for(let rank=1;rank<=5;rank++){
+   test(`Raid damage and mark Lv.${rank}`,()=>{
+     const target={x:32,y:0,def:{}},hits=[];
+     const game={time:2,player:{x:0,y:0},survivorHideSkill:"hiding",hiddenUntil:8,stats:{atk:100},
+       enemiesInRadius:()=>[target,target],damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit})};
+     const weapon={id:"raid",rank,element:"neutral",mod:()=>({dmg:0})};
+     assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.raid,{}),true);
+     assert.equal(hits.length,1);assert.equal(hits[0].damage,50+150*rank);
+     assert.equal(hits[0].hit.stunChance,(10+3*rank)/100);
+     assert.equal(abilities.survivorRaidMultiplier(game,target),1.30);
+   });
+ }
