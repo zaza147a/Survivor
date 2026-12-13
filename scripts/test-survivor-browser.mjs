@@ -12,6 +12,11 @@ const comboPrerequisites={
  beast_strafing:['double_strafe','ro_sl_hunter'],
  chain_combo:['ro_mo_tripleattack'],
  combo_finish:['ro_mo_tripleattack','chain_combo'],
+ grimtooth:['hiding'],raid:['hiding'],
+ ro_nj_issen:['ninja_soul'],esma:['estun'],
+ counter_kick:['ro_tk_readycounter'],heel_drop:['ro_tk_readydown'],
+ tornado_kick:['ro_tk_readystorm'],roundhouse:['ro_tk_readyturn'],
+ brandish_spear:['peco'],ro_wz_sightrasher:['sight'],
 };
 const damageCases=new Set(['ro_pr_turnundead','magnus_exorcismus','ro_gs_bullseye','asura_strike','meteor_storm',
  'bash','magnum','arrow_repel','arrow_shower','holy_light','acid_terror','sonic_blow',
@@ -24,7 +29,9 @@ const damageCases=new Set(['ro_pr_turnundead','magnus_exorcismus','ro_gs_bullsey
  'ro_nj_kaensin','ro_nj_kamaitachi','ro_nj_kasumikiri','flaming_petals','kunai',
  'ro_nj_raigekisai','shuriken','ro_nj_tatamigaeshi','ro_nj_zenynage','envenom',
  'sand_attack','throw_stone','earth_spike','heavens_drive','jupitel_thunder',
- 'lord_of_vermilion','ro_wz_waterball']);
+ 'lord_of_vermilion','ro_wz_waterball','estin','estun','ro_gs_fling','triple_action',
+ 'ground_drift','ro_as_splasher','ro_am_spheremine','back_stab','intimidate',
+ 'grand_cross','fire_pillar','frost_nova','storm_gust','demonstration']);
 const requiredSounds={
  firebolt:'ef_firearrow',coldbolt:'ef_icearrow',double_strafe:'hit_arrow',
  claymore_trap:'ef_firehit',ro_ht_landmine:'ef_firehit',ro_ht_blastmine:'ef_firehit',
@@ -110,6 +117,9 @@ try{
  }
  const expected=Object.entries(catalog).filter(([id,skill])=>!["tradeBonus","refineBonus","copySelection"].includes(skill.kind)).map(([id])=>id).sort();
  const missing=expected.filter(id=>!all.has(id));assert.deepEqual(missing,[],"Missing usable catalog skills");
+ for(const id of [...damageCases,...Object.keys(requiredSounds),...Object.keys(comboPrerequisites)]) assert.ok(expected.includes(id),'Stale damage fixture: '+id);
+ evidence.damageRequired=expected.filter(id=>damageCases.has(id)||requiredSounds[id]||comboPrerequisites[id]?.length);
+ evidence.damageNotRequired=expected.filter(id=>!evidence.damageRequired.includes(id));
  evidence.expectedCount=expected.length;
  const focusedIds=[...new Set((process.env.SURVIVOR_QA_SKILL??'').split(',').map(id=>id.trim()).filter(Boolean))];
  const unknownIds=focusedIds.filter(id=>!all.has(id)||!expected.includes(id));
@@ -171,6 +181,7 @@ try{
    await panel.waitFor({state:'visible',timeout:90000});
    // Reopening can retain selection; reset by changing job.
    const other=jobs.find(j=>j.id!==entry);if(other)await job.selectOption(other.id);
+   if(requiresDamage) assert.ok(Number.isFinite(damageBySkill[id])&&damageBySkill[id]>0,'Missing positive finite skill damage: '+id);
    evidence.sessions.push({id,job:entry,target,prerequisites,meter,damageBySkill,assets,sounds,damageAssertion:requiresDamage?'passed':'not-required',soundAssertion:requiredSound?'passed':'not-required'});
    }catch(error){
      evidence.failures.push({id,phase,message:String(error)});console.error('SKILL_FAILURE',id,phase,String(error));
