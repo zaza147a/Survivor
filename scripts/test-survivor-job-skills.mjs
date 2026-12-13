@@ -1902,20 +1902,21 @@ test('Vanishing Slash lands one weapon hit, displays two numbers and enters Hidi
   assert.equal(landed.length, 2);
 });
 
-test('Improvised Defense hits only clear non-center cross cells and guards only ranged attacks', () => {
+test('Improvised Defense hits all clear enemies within its circular area and guards only ranged attacks', () => {
   const id = 'ro_nj_tatamigaeshi';
   const weapon = registry[id].create();
   weapon.survivorBaseRank = 5;
   weapon.element = 'neutral';
   weapon.mod = () => ({dmg: 0});
   const east = {x: 96, y: 0}, north = {x: 0, y: -32}, blocked = {x: -32, y: 0};
+  const center = {x: 0, y: 0}, diagonal = {x: 32, y: 32};
   const game = {time: 4, player: {x: 0, y: 0}, stats: {atk: 100},
     walk: {walkable: () => true, lineClear: (_x, _y, x) => x >= 0},
-    enemiesInRadius: () => [east, east, north, blocked, {x: 0, y: 0},
-      {x: 32, y: 32}, {x: 128, y: 0}, {x: 0, y: 32, dead: true}],
+    enemiesInRadius: () => [east, east, north, blocked, center, diagonal,
+      {x: 80, y: 80}, {x: 128, y: 0}, {x: 0, y: 32, dead: true}, {x: 32, y: 0, hiddenUntil: 9}],
     hits: [], damageEnemy(enemy, damage, hit) { this.hits.push({enemy, damage, hit}); }};
   assert.equal(weapon.fire(game), true);
-  assert.deepEqual(game.hits.map(h => h.enemy), [east, north]);
+  assert.deepEqual(game.hits.map(h => h.enemy), [east, north, center, diagonal]);
   for (const {damage, hit} of game.hits) {
     assert.equal(damage, 300);
     assert.equal(hit.knock, 128);

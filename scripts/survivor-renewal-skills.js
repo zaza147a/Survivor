@@ -213,7 +213,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if(id==="throw_stone")return "投擲石頭，基礎固定傷害50，3％暈眩4.5秒；未暈眩時再以3％機率造成黑暗20秒。暫不消耗石頭。";
   if (id === "venom_knife") return "投擲毒刃，造成500％無屬性物理傷害，基礎中毒機率100％，持續18秒。目前不消耗飛刀。";
   if (id === "ro_al_cure") return "自身可施法時，自動解除黑暗與混亂，不回復HP，也不解除中毒。";
-  if (id === "ro_nj_tatamigaeshi") return "攻擊周圍十字格，造成 " + (200 + 20 * rank) + "％武器傷害並擊退4格，3秒內擋下已辨識的遠距物理普通攻擊。";
+  if (id === "ro_nj_tatamigaeshi") return "以自身為中心，半徑 " + (rank >= 4 ? 3 : rank >= 2 ? 2 : 1) + " 格範圍攻擊，造成 " + (200 + 20 * rank) + "％武器傷害並擊退4格，3秒內擋下已辨識的遠距物理普通攻擊。";
   if (id === "ro_tf_detoxify") return "自身中毒時自動解除中毒，不消耗SP。";
   if (id === "back_stab") return "移動到敵人另一側並攻擊，造成 " + (300 + 40 * rank) + "％武器傷害，基礎暈眩率 " + (5 + 2 * rank) + "％，持續4.5秒。";
   if (id === "ro_am_learningpotion") return "藥水投擲回復倍率增加"+5*rank+"個百分點；強酸攻擊增加100個百分點傷害倍率。";
@@ -2436,18 +2436,15 @@ function survivorCureReady(game) {
 
 function survivorTatamiTargets(game, rank) {
   const {x, y} = game.player;
-  const reach = rank >= 4 ? 3 : rank >= 2 ? 2 : 1;
+  const radius = (rank >= 4 ? 3 : rank >= 2 ? 2 : 1) * 32;
   const walk = game.walk;
-  return [...new Set(game.enemiesInRadius(x, y, (reach + 1) * 32))].filter(enemy => {
+  return [...new Set(game.enemiesInRadius(x, y, radius))].filter(enemy => {
     if (enemy.dead || enemy.removed || enemy.hiddenUntil > game.time) return false;
-    const dx = Math.floor((enemy.x - x + 16) / 32);
-    const dy = Math.floor((enemy.y - y + 16) / 32);
-    if ((dx === 0) === (dy === 0) || Math.abs(dx || dy) > reach) return false;
-    const cellX = x + dx * 32, cellY = y + dy * 32;
+    if (Math.hypot(enemy.x - x, enemy.y - y) > radius) return false;
     const b = game.bounds;
-    if (b && (cellX < b.x0 || cellX > b.x1 || cellY < b.y0 || cellY > b.y1)) return false;
-    return (!walk?.walkable || walk.walkable(cellX, cellY)) &&
-      (!walk?.lineClear || (walk.lineClear(x, y, cellX, cellY) && walk.lineClear(x, y, enemy.x, enemy.y)));
+    if (b && (enemy.x < b.x0 || enemy.x > b.x1 || enemy.y < b.y0 || enemy.y > b.y1)) return false;
+    return (!walk?.walkable || walk.walkable(enemy.x, enemy.y)) &&
+      (!walk?.lineClear || walk.lineClear(x, y, enemy.x, enemy.y));
   });
 }
 
