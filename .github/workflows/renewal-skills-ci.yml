@@ -22,7 +22,15 @@ jobs:
           path: survivor-acceptance.json
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      SURVIVOR_QA_SHARD: ${{ matrix.shard }}
+      SURVIVOR_QA_SHARDS: 8
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v4
@@ -45,7 +53,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: survivor-browser-evidence
+          name: survivor-browser-evidence-${{ matrix.shard }}
           path: |
             browser-evidence/
             /tmp/survivor-http.log
