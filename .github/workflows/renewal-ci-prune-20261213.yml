@@ -1,0 +1,42 @@
+name: Prune superseded Renewal CI (2026-12-13)
+on:
+  push:
+    branches: [feature/renewal-skills]
+    paths:
+      - .github/workflows/renewal-ci-prune-20261213.yml
+permissions:
+  contents: read
+  actions: write
+jobs:
+  cancel:
+    if: contains(github.event.head_commit.message, '[prune-ci-20261213]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Cancel only explicitly superseded runs
+        run: |
+          set -euo pipefail
+          failures=0
+          for id in 49121717006 49121849645 49122061927 49122195903 49125715876 49127544794; do
+            info=$(gh api "repos/$GH_REPO/actions/runs/$id")
+            branch=$(jq -r .head_branch <<< "$info")
+            workflow=$(jq -r .workflow_id <<< "$info")
+            status=$(jq -r .status <<< "$info")
+            if [[ "$branch" != "feature/renewal-skills" || "$workflow" != "451072146" ]]; then
+              echo "::error::Refusing unexpected run $id"
+              failures=$((failures+1))
+              continue
+            fi
+            if [[ "$status" == "completed" ]]; then
+              echo "Run $id already completed; preserving result"
+            elif gh api --method POST "repos/$GH_REPO/actions/runs/$id/cancel" --silent; then
+              echo "Cancellation accepted for $id"
+            else
+              echo "::error::Cancellation request failed for $id"
+              failures=$((failures+1))
+            fi
+          done
+          test "$failures" -eq 0

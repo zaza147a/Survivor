@@ -962,3 +962,8 @@
 
 - 依使用者要求，Renewal CI 預設只跑引擎；明確列出的測試腳本與交接文件修改不再重複觸發八分片。其餘未分類變更保守使用完整瀏覽器驗收。引擎成功後才啟動瀏覽器，避免浪費失敗版本的 runner。
 - Push commit 訊息 `[browser:skill_id,skill_id]` 指定技能，以一個 browser job 驗收；`[browser-all]` 強制八分片。新增 workflow_dispatch none/focused/full 選項（手動入口是否可見取決於預設分支是否已有該 workflow）。本批以四個既有逾時技能作 focused 複驗。舊 CI 不取消，不部署。新 workflow 尚未執行確認。
+
+### 舊 CI 去重（2026-12-13，台灣時間）
+
+- 使用者要求停止不必要的舊分片並以必要範圍重跑。#313 九組全成功；#312 browser 7 額外三招 meter 30 秒逾時 heavens_drive、ro_gs_piercingshot、ro_sl_ske。保留 #316 全傷害與特殊前置瀏覽器；#314、#315、#317、#318、#319、#320 為重複或被取代批次。
+- GitHub connector 沒有取消 API；新增一次性分支專用 workflow，以 actions:write token 對上述六個明確 run ID 發送取消，核對分支與 workflow ID，不取消其他工作，已完成的結果保留。取消是否接受待 cleanup 工作執行確認。最新 push 以七招 focused 模式重驗；未部署。
