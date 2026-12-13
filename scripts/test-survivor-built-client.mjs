@@ -329,7 +329,8 @@ function verifyAttack(game, skill, id, continuationRank = null) {
   assert.ok(affected(), "no damage or poison under the activation conditions");
   const observation = {fixture: monster, observation: "until-first-effective-tick", damage, hits: [...hits],
     targets: enemies.map(enemy => ({hpLoss: 1e7 - enemy.hp, poisonCount: enemy.poisons.size, renewalPoisonUntil: enemy.survivorPoisonEnd ?? 0})),
-    formulaVerification: "pending"};
+    formulaVerification: "pending",
+    hitSummary: enemies.map((_,target)=>({target,hitCount:hits.filter(hit=>hit.target===target).length,requestedDamage:hits.filter(hit=>hit.target===target).reduce((sum,hit)=>sum+hit.requestedDamage,0),hpLoss:hits.filter(hit=>hit.target===target).reduce((sum,hit)=>sum+hit.hpLoss,0)}))};
   if (continuationRank !== null) {
     const weapon = game.weapons.find(weapon => weapon.id === id);
     assert.ok(weapon, "attack weapon absent from continuation fixture");
@@ -457,6 +458,7 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
    const loadout=q.yg(c);
    g=new q.Is(app,q.Oc(c),{},loadout,events,"prontera");
    const rank=Math.min(target.max,skill.rank);
+   result.expectedRankCount=rank;
    if(q.survivorAttackCard(id)){
     assert.equal(loadout.survivorAttackRanks[id],rank);
     const card=g.freshChoices().find(card=>card.id===id);
@@ -587,6 +589,13 @@ const assets=combatSkills.map(({id})=>{
 });
 const missingFxRows=assets.filter(row=>!row.listed).map(row=>row.id);
 const missingFxFiles=assets.flatMap(row=>row.candidates.filter(asset=>!asset.fileExists).map(asset=>({id:row.id,...asset})));
+const rankCoverage=skills.filter(skill=>skill.route==="attack").map(skill=>{
+  const expected=Array.from({length:skill.expectedRankCount??0},(_,i)=>i+1);
+  const actual=skill.ranks.filter(rank=>rank.status==="passed").map(rank=>rank.rank);
+  return {id:skill.id,expected,actual,complete:expected.length>0&&JSON.stringify(expected)===JSON.stringify(actual)};
+});
+const incompleteRanks=rankCoverage.filter(row=>!row.complete);
+for(const row of incompleteRanks) console.error("Incomplete attack rank coverage",row.id,row.expected,row.actual);
 const continuations=skills.flatMap(skill=>skill.ranks.flatMap(rank=>rank.observation?.continuation??[]));
 const continued=continuations.filter(trace=>trace.completedWindow).length;
 const configured=skills.filter(skill=>skill.configuration==="passed").length;
@@ -597,6 +606,7 @@ const summary=[
   `全一般單人地圖終局邊界 ${finaleCases.length - finaleFailures}／${finaleCases.length}`,
   `配置通過 ${configured}／${skills.length-classified}，局外功能分類 ${classified} 項`,
   `攻擊技能 ${attackCount} 招，通過 ${attackRanks} 個施放等級案例，${restoredAttacks} 招完成續戰還原`,
+  `攻擊技能完整等級覆蓋 ${rankCoverage.length-incompleteRanks.length}／${rankCoverage.length} 招`,
   `最高等級延遲傷害與異常觀測完成 ${continued}／${attackCount} 招`,
   `特效清冊 ${assets.length-missingFxRows.length}／${assets.length} 招，${assets.filter(row=>row.candidates.length).length} 招有清冊或程式的素材對應`,
   `輔助技能觸發 ${supportActivated}／${supportCount} 招`,
@@ -607,13 +617,13 @@ const pending=[
   "最高等級另記錄首次有效命中後的延遲傷害與異常；仍需比對完整段數、機率、時間及獨立公式",
   "正式瀏覽器的動畫、音效、試玩操作與完整遠征",
 ];
-const automatedPassed=finaleCases.length>0&&finaleFailures===0&&!expedition.error&&failed===0&&continued===attackCount&&!missingFxRows.length&&!missingFxFiles.length;
+const automatedPassed=finaleCases.length>0&&finaleFailures===0&&!expedition.error&&failed===0&&incompleteRanks.length===0&&continued===attackCount&&!missingFxRows.length&&!missingFxFiles.length;
 console.log(summary.join("\n"));
 for (const id of missingFxRows) console.error("Missing effect inventory entry",id);
 for (const asset of missingFxFiles) console.error("Missing built effect asset",asset.id,asset.phase,asset.key);
 if(process.argv[3]){
   const effectAssets={scope:"listed files in built manifest; browser playback pending",missingFxRows,missingFxFiles,skills:assets};
-  writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,effectAssets,expedition,finaleCases},null,2)+"\n");
+  writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,rankCoverage,effectAssets,expedition,finaleCases},null,2)+"\n");
 }
 if(process.env.GITHUB_STEP_SUMMARY){
   const issues=skills.flatMap(skill=>skill.issues.map(issue=>`- ${skill.name} (${skill.id}) · ${issue.stage} · ${issue.message}`));
