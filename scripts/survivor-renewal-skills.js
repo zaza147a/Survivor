@@ -117,7 +117,7 @@ function survivorRenewalValue(value, rank, fallback = 0) {
 }
 
 // Only explicitly audited damaging native skills enter the combat card pool.
-const survivorRenewalNativeOverrides = new Set(["storm_gust","meteor_storm","fire_pillar","frost_nova","chain_combo","combo_finish","finger_offensive","asura_strike","magnus_exorcismus"]);
+const survivorRenewalNativeOverrides = new Set(["storm_gust","meteor_storm","fire_pillar","frost_nova","chain_combo","combo_finish","finger_offensive","asura_strike","magnus_exorcismus","demonstration","venom_dust"]);
 const survivorNativeAttackIds = new Set(["demonstration","venom_dust","chain_combo","combo_finish","asura_strike","finger_offensive","magnus_exorcismus","fire_pillar","frost_nova","meteor_storm","storm_gust"]);
 const survivorNativeSupportIds = new Set([
   "call_homunculus", "summon_flora", "spear_quicken", "auto_counter",
@@ -3241,9 +3241,45 @@ function survivorMonkPriestAttack(game,weapon,skill,target,rank){
   return true;
 }
 
+// Pinned learned duration/ratio; field radius and pulse cadence are solo adaptations.
+function survivorPoisonFireField(game,weapon,skill,target,rank){
+  if(!target||!Number.isFinite(target.x)||!Number.isFinite(target.y))return false;
+  const id=weapon.id, poison=id==="venom_dust", {x,y}=target;
+  const end=game.time+survivorRenewalValue(skill.duration,rank)/1000;
+  const radius=poison?48:80, interval=1;
+  const fields=game.survivorPoisonFireFields??=new Map();
+  // One active field per skill, preventing repeated overlapping automatic casts.
+  if(fields.get(id)?.end>game.time)return false;
+  const field={x,y,end};fields.set(id,field);
+  if(game.fxRoom?.()){
+    const fx=xt(poison?"str_venomsplasher":"str_firewall1",x,y,1,0,(end-game.time)*1000);
+    if(fx)game.addFx(fx);
+  }
+  const pulse=()=>{
+    if(fields.get(id)!==field)return;
+    if(game.time>=end-1e-8){fields.delete(id);return;}
+    const mod=weapon.mod(game);
+    for(const enemy of new Set(game.enemiesInRadius(x,y,radius))){
+      if(enemy.dead||enemy.removed||enemy.hiddenUntil>game.time||Math.hypot(enemy.x-x,enemy.y-y)>radius)continue;
+      if(poison){
+        if(enemy.def?.t3)continue;
+        survivorEnvenomPoison(game,enemy,rank,()=>0,{chance:1,duration:survivorRenewalValue(skill.duration2,rank)/1000,source:id});
+      }else{
+        const damage=Math.round(Math.max(1,game.stats.atk)*survivorRenewalValue(skill.ratio,rank)/100*survivorSpiritDamageMultiplier(game,id)*(1+(mod.dmg??0)));
+        game.damageEnemy(enemy,damage,{...mod.hit,src:id,element:"fire",part:"技能",survivorAttackKind:"weapon",fromX:x,fromY:y});
+        coffeePlayImpact(game,enemy,"str_firehit");
+      }
+    }
+    game.schedule(Math.min(interval,end-game.time),pulse);
+  };
+  pulse();
+  return true;
+}
+
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
+  if (weapon.id==="demonstration"||weapon.id==="venom_dust") return survivorPoisonFireField(game,weapon,skill,target,rank);
   if (["chain_combo","combo_finish","finger_offensive","asura_strike","magnus_exorcismus"].includes(weapon.id)) return survivorMonkPriestAttack(game,weapon,skill,target,rank);
   if (weapon.id === "abracadabra") {
     const options = survivorAbracadabraOptions(game, rank);
@@ -3557,6 +3593,7 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if ((id==="demonstration"||id==="venom_dust")&&game.survivorPoisonFireFields?.get(id)?.end>game.time)return null;
     if (id==="chain_combo"||id==="combo_finish"){
       if(!survivorMonkComboReady(game,id))return null;
       const e=game.priorityEnemies(10,weapon.reach(game)).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time));
