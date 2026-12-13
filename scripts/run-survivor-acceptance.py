@@ -45,8 +45,9 @@ def main():
     source_ok = source_audit["matchedRanks"] == len(catalog)
     source_line = (
         f"固定版技能 ID／最高等級 {source_audit['matchedRanks']}／{len(catalog)}，"
-        f"{source_audit['skillsWithDifferences']} 項技能有靜態欄位差異"
-        f"（共 {source_audit['differenceCount']} 欄，詳見 JSON）"
+        f"{source_audit['differenceCount']} 筆靜態差異中，"
+        f"{source_audit['adaptedDifferenceCount']} 筆符合既定改動，"
+        f"{source_audit['skillsPendingReview']} 項技能的 {source_audit['pendingDifferenceCount']} 筆待核對"
     )
     report["summary"].append(source_line)
     print(source_line, flush=True)
