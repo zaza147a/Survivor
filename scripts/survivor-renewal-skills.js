@@ -2198,7 +2198,9 @@ function survivorPoisonReactBoost(game,enemy,random=Math.random){
   const state=game.survivorPoisonReact;
   if(!state||state.until<=game.time||!state.boost)return 1;
   state.until=game.time;
-  survivorEnvenomPoison(game,enemy,state.rank,random,{chance:.5,duration:60,source:"ro_as_poisonreact"});
+  const skill=survivorRenewal.ro_as_poisonreact;
+  const duration=survivorRenewalValue(skill.duration2,state.rank)/1000;
+  survivorEnvenomPoison(game,enemy,state.rank,random,{chance:.5,duration,source:"ro_as_poisonreact"});
   return 1+.3*state.rank;
 }
 // Renewal monster poison: one tick per second, independent of native stacking DOT.

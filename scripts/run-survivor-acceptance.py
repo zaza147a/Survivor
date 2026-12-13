@@ -54,6 +54,7 @@ def main():
     report["stages"] = {
         "regression": regression, "build": build, "builtClient": runtime,
         "sourceIdentity": 0 if source_ok else 1,
+        "sourceReview": 1 if source_audit["pendingDifferenceCount"] else 0,
     }
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if summary_path := os.environ.get("GITHUB_STEP_SUMMARY"):

@@ -1527,7 +1527,8 @@
       "rank": 10,
       "kind": "poisonReact",
       "target": "Self",
-      "duration": [5500, 6000, 6500, 7000, 7500, 8000, 8500, 9000, 9500, 10000]
+      "duration": [5500, 6000, 6500, 7000, 7500, 8000, 8500, 9000, 9500, 10000],
+      "duration2": 60000
     },
     "ro_as_right": {
       "key": "AS_RIGHT",
@@ -2740,7 +2741,8 @@
       "fixed": 350,
       "cd": 1000,
       "knock": 2,
-      "delay": 500
+      "delay": 500,
+      "duration": 1000
     },
     "ro_kn_cavaliermastery": {
       "key": "KN_CAVALIERMASTERY",
@@ -5221,7 +5223,8 @@
         240000,
         270000,
         300000
-      ]
+      ],
+      "range": 1
     },
     "improve_dodge": {
       "key": "TF_MISS",

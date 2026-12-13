@@ -51,6 +51,20 @@ def adaptation_reason(skill, field):
         return None
     if field in SELF_BUFF_TARGET_FIELDS.get(key, set()):
         return "單人戰鬥採自身 BUFF，不使用隊友或隊伍作用範圍"
+    if field == "duration2" and key == "SM_ENDURE" and kind == "endure":
+        return "原版自身霸體施放讀取 Duration1，單人短效 BUFF 亦由主時間欄位控制"
+    if field == "duration" and key == "NJ_TATAMIGAESHI":
+        return "地面格攻擊改為一次結算，遠程防護仍讀取 Duration2 的 3 秒"
+    if field == "duration2" and key == "AL_CURE" and kind == "cure":
+        return "自身解除異常於施放時結算，沒有次要持續效果"
+    if field == "duration2" and key == "PR_STRECOVERY" and kind == "statusRecovery":
+        return "單人版只用於自身解除異常，沒有原版對不死目標施加黑暗的分支"
+    if field == "duration" and key in {"NJ_HYOUSYOURAKU", "NJ_RAIGEKISAI"}:
+        return "地面效果改為一次傷害結算，未建立原版的短期技能單元"
+    if field == "duration" and key == "SG_FRIEND" and kind == "starFriend":
+        return "單人版被動常駐提高還擊踢準備機率"
+    if field == "duration" and key == "SG_KNOWLEDGE" and kind == "starKnowledge":
+        return "取消負重系統後保留為融合前置技能"
     if field == "range" and kind in {"cure", "statusRecovery", "detoxify"}:
         return "單人戰鬥的解狀態技能施放於自身"
     if field == "range" and key == "MO_BODYRELOCATION" and kind == "relocate":
