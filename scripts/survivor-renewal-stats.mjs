@@ -88,6 +88,12 @@ export function renewalHitChance(attackerHit, defenderFlee, min=5, max=100){
   return Math.max(min,Math.min(max,attackerHit-defenderFlee))/100;
 }
 
+export function renewalRankedSkillHitChance(attackerHit, defenderFlee, rank){
+ const raw=attackerHit-defenderFlee;
+ if(![attackerHit,defenderFlee,rank].every(Number.isFinite)||rank<1)return null;
+ return renewalHitChance(raw+Math.trunc(raw*5*rank/100),0);
+}
+
 // Explicit hit classes only. Magic, fixed damage and unknown sources do not
 // inherit a weapon accuracy roll. Critical is determined by the caller first.
 export function renewalWeaponHitResult(attacker,defender,{critical=false,ignoreFlee=false,roll=0}={}){

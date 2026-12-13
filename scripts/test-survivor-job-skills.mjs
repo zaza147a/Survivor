@@ -1,3 +1,4 @@
+import {renewalRankedSkillHitChance} from "./survivor-renewal-stats.mjs";
 import {renewalCanonicalElement,renewalAffinityMultiplier,renewalApplyDefenseRates,renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalCollectEquipmentSkills,renewalPlayerStatusBlocks,survivorBladeStopEnemyLocked,renewalBaseStats as baseForCardTest} from './survivor-renewal-stats.mjs';
 import './native-host.mjs';
 import {availableJobs} from './survivor-ro-skill-tree.mjs';
@@ -137,9 +138,10 @@ test("formal combat preloads the equipped skill sheets and STR effects",async()=
  }finally{Object.assign(re,prior)}
 });
 
-function cast(id, rank, {enemies, target = enemies[0], atk = 100, matk = 100, learned = false, delays = [], effects = null, ext = {}} = {}) {
+function cast(id, rank, {enemies, target = enemies[0], atk = 100, matk = 100, learned = false, delays = [], effects = null, ext = {}, rankedSkillLands} = {}) {
   const output = [];
   const game = {
+    survivorRankedSkillLands: rankedSkillLands,
     fxRoom: () => effects !== null, addFx: fx => effects?.push(fx),
     time: 0, zeny: 1000, player: {x: 0, y: 0}, stats: {atk, matk, ext},
     charExp: {level: 50}, skillLevel: () => learned ? 1 : 0,
@@ -151,6 +153,27 @@ function cast(id, rank, {enemies, target = enemies[0], atk = 100, matk = 100, le
   assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: target}), true);
   return output;
 }
+
+test("Bash and Pierce scale hit chance and roll once for the whole cast",()=>{
+ assert.equal(renewalRankedSkillHitChance(180,140,1),.42);
+ assert.equal(renewalRankedSkillHitChance(180,140,10),.60);
+ assert.equal(renewalRankedSkillHitChance(110,140,10),.05);
+ assert.equal(renewalRankedSkillHitChance(220,140,10),1);
+ const enemy={x:40,y:0,def:{size:2}};
+ for(const [id,segments] of [["bash",1],["pierce",3]]){
+  for(const lands of [false,true]){
+   let rolls=0;
+   const hits=cast(id,10,{enemies:[enemy],rankedSkillLands:(target,rank)=>{
+    assert.equal(target,enemy);
+    assert.equal(rank,10);
+    rolls++;
+    return lands;
+   }});
+   assert.equal(rolls,1);
+   assert.equal(hits.length,lands?segments:0);
+  }
+ }
+});
 
 test("Pinned Bash, Double Strafe and Pierce formulas apply across all learned levels",()=>{
  const enemy={x:40,y:0,def:{size:0}};

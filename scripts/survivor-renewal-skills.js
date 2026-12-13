@@ -3280,7 +3280,14 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     coffeePlayImpact(game,target,"str_dkhit");
     return true;
   }
+  const checkRankedAccuracy = skill.behavior === "bash" || skill.behavior === "pierce";
+  let castLanded;
   const strike = index => {
+    if (checkRankedAccuracy) {
+      if (target.dead || target.removed || target.hiddenUntil > game.time) return;
+      castLanded ??= game.survivorRankedSkillLands?.(target, rank) ?? true;
+      if (!castLanded) return;
+    }
     // Ground lightning remains at the chosen location and repeats with each damage pulse.
     if (weapon.id === "thunderstorm" && game.fxRoom?.()) {
       const effect = xt("str_thunderstorm", x, y, .7, 0);
