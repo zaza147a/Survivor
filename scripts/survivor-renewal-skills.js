@@ -117,7 +117,7 @@ function survivorRenewalValue(value, rank, fallback = 0) {
 }
 
 // Only explicitly audited damaging native skills enter the combat card pool.
-const survivorRenewalNativeOverrides = new Set(["storm_gust","meteor_storm","fire_pillar","frost_nova"]);
+const survivorRenewalNativeOverrides = new Set(["storm_gust","meteor_storm","fire_pillar","frost_nova","chain_combo","combo_finish","finger_offensive","asura_strike","magnus_exorcismus"]);
 const survivorNativeAttackIds = new Set(["demonstration","venom_dust","chain_combo","combo_finish","asura_strike","finger_offensive","magnus_exorcismus","fire_pillar","frost_nova","meteor_storm","storm_gust"]);
 const survivorNativeSupportIds = new Set([
   "call_homunculus", "summon_flora", "spear_quicken", "auto_counter",
@@ -3205,9 +3205,46 @@ function survivorKiExplosion(game,weapon,target,random=Math.random){
   if(game.fxRoom?.())coffeePlayImpact(game,target,"str_dkhit");
   return true;
 }
+// User-approved ROCalculator ZERO ratios; Asura omits SP. Source timing remains pinned Renewal.
+function survivorMonkPriestAttack(game,weapon,skill,target,rank){
+  const id=weapon.id, mod=weapon.mod(game), player=game.player;
+  if(!target||target.dead||target.removed||target.hiddenUntil>game.time)return false;
+  if(!survivorMonkComboReady(game,id))return false;
+  const atk=Math.max(1,game.stats.atk??1), matk=Math.max(1,game.stats.matk??1);
+  const boost=1+(mod.dmg??0), spirit=survivorSpiritDamageMultiplier(game,id);
+  const fist=game.stats.ext?.renewalLoadout?.weaponType==="Knuckle";
+  const element=survivorEndowedWeaponElement(game,weapon.element);
+  const hit={...mod.hit,src:id,part:"技能",element,survivorAttackKind:"weapon",fromX:player.x,fromY:player.y};
+  const deal=(enemy,amount,count=1,flags={})=>{
+    if(enemy.dead||enemy.removed||enemy.hiddenUntil>game.time)return;
+    survivorDisplaySplitHit(game,count,()=>game.damageEnemy(enemy,Math.round(amount*boost),{...hit,...flags}));
+    coffeePlayImpact(game,enemy,survivorRenewalImpactFx[id]??"str_dkhit");
+  };
+  if(id==="chain_combo")deal(target,atk*(250+50*rank)/100*(fist?2:1)*spirit,fist?6:4);
+  else if(id==="combo_finish")deal(target,atk*(450+230*rank+5*(game.stats.str??0))/100*spirit);
+  else if(id==="finger_offensive")deal(target,(game.stats.atkRanged??atk)*(900+300*rank)/100,5);
+  else if(id==="asura_strike")deal(target,atk*8+250+150*rank,1,{element:"neutral",ignoreDefense:true,ignoreFlee:true});
+  else {
+    const {x,y}=target, duration=survivorRenewalValue(skill.duration,rank)/1000;
+    // Three-second pulses; learned rank controls hits per pulse.
+    const pulse=()=>{
+      for(const enemy of new Set(game.enemiesInRadius(x,y,112))){
+        const original=survivorOriginalMonster(enemy),race=String(original?.Race??enemy.def?.race??"").toLowerCase();
+        const property=String(original?.Element??enemy.def?.element??"").toLowerCase();
+        const bonus=enemy.def?.undead||race==="demon"||property==="dark"||property==="undead";
+        deal(enemy,matk*rank*(bonus?1.3:1),rank,{element:"holy",survivorAttackKind:"magic"});
+      }
+    };
+    pulse();
+    for(let t=3;t<duration;t+=3)game.schedule(t,pulse);
+  }
+  return true;
+}
+
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
+  if (["chain_combo","combo_finish","finger_offensive","asura_strike","magnus_exorcismus"].includes(weapon.id)) return survivorMonkPriestAttack(game,weapon,skill,target,rank);
   if (weapon.id === "abracadabra") {
     const options = survivorAbracadabraOptions(game, rank);
     if (!options.length) return false;
@@ -3520,6 +3557,11 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if (id==="chain_combo"||id==="combo_finish"){
+      if(!survivorMonkComboReady(game,id))return null;
+      const e=game.priorityEnemies(10,weapon.reach(game)).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time));
+      return e?{kind:"enemy",e}:null;
+    }
     if (["selfSong","trapRemove","classSpirit","mildWind","kickStance","tumble","starComfort","starFusion"].includes(skill.kind)) return null;
     if (skill.kind === "falconDetect") { const point = survivorFalconDetectTarget(game, weapon, skill); return point ? {kind:"ground", e:point} : null; }
     if(skill.behavior==="celestialWarmth")return survivorWarmthReady(game,id)&&survivorWarmthTargets(game).length?{kind:"self",e:game.player}:null;
