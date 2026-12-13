@@ -20,3 +20,32 @@ jobs:
         with:
           name: survivor-skill-acceptance
           path: survivor-acceptance.json
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Build isolated preview
+        run: python3 scripts/prepare-solo-site.py --output /tmp/survivor-browser-site
+      - name: Run actual Chromium acceptance
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/survivor-browser-site > /tmp/survivor-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node scripts/test-survivor-browser.mjs
+      - name: Save browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: survivor-browser-evidence
+          path: |
+            browser-evidence/
+            /tmp/survivor-http.log
