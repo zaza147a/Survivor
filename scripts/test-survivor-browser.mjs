@@ -13,7 +13,7 @@ const comboPrerequisites={
  chain_combo:['ro_mo_tripleattack'],
  combo_finish:['ro_mo_tripleattack','chain_combo'],
 };
-const damageCases=new Set(['ro_pr_turnundead','magnus_exorcismus','ro_gs_bullseye','asura_strike']);
+const damageCases=new Set(['ro_pr_turnundead','magnus_exorcismus','ro_gs_bullseye','asura_strike','meteor_storm']);
 const requiredSounds={
  firebolt:'ef_firearrow',coldbolt:'ef_icearrow',double_strafe:'hit_arrow',
  claymore_trap:'ef_firehit',ro_ht_landmine:'ef_firehit',ro_ht_blastmine:'ef_firehit',
@@ -21,6 +21,8 @@ const requiredSounds={
 mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 const page=await browser.newPage({viewport:{width:1280,height:900},locale:'zh-TW'});
+// Software WebGL can delay even DOM reads while a large effect is rendering.
+page.setDefaultTimeout(90000);
 // Observe requests and Web Audio playback in Chromium without changing the preview.
 await page.addInitScript(() => {
  const sources = new WeakMap();
