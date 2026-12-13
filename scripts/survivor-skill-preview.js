@@ -296,6 +296,18 @@ async function survivorStartPreview(form, skills, reopen) {
     const basicWeapon = game.weapons.find(weapon => weapon.id === game.basicAttack);
     if (basicWeapon && !skills.some(id => ["mild_wind","tornado_kick","heel_drop","roundhouse","counter_kick","hindsight","chain_action","ro_mo_ironhand","ro_mo_tripleattack","ro_sa_advancedbook","ro_pr_lexaeterna","ro_pr_aspersio","ro_sa_flamelauncher","ro_sa_frostweapon","ro_sa_lightningloader","ro_sa_seismicweapon"].includes(id))) basicWeapon.timer = 1e8;
     coffeePlaceTargets(game, targetId);
+    // The default training layout is not designed for point-blank skills.
+    // Use a reachable nearby enemy without modifying the actual combat radius.
+    if (skills.includes("ro_nj_tatamigaeshi")) {
+      const {x, y} = game.player;
+      const point = [[24,0],[-24,0],[0,24],[0,-24],[48,0],[-48,0],[0,48],[0,-48]]
+        .map(([dx,dy])=>({x:x+dx,y:y+dy})).find(p=>
+          (!game.bounds || (p.x>=game.bounds.x0 && p.x<=game.bounds.x1 && p.y>=game.bounds.y0 && p.y<=game.bounds.y1)) &&
+          (!game.walk?.walkable || game.walk.walkable(p.x,p.y)) &&
+          (!game.walk?.lineClear || game.walk.lineClear(x,y,p.x,p.y)));
+      if (!point) throw Error("榻榻米試玩缺少可通行的近距離目標");
+      game.spawnEnemy(targetId, 1, false, point);
+    }
     game.gainExp = () => {};
     await game.world3d.whenReady();
     document.getElementById("splash").hidden = true;

@@ -289,7 +289,8 @@ function observeAttackContinuation(game, weapon, skill, rank, enemies, tick, hit
 }
 
 function verifyAttack(game, skill, id, continuationRank = null) {
-  const offsets = [[35, 0], [64, 10], [90, -15]];
+  // Tatami Lv.1 has a true 32-unit radius; keep one valid target inside it.
+  const offsets = id === "ro_nj_tatamigaeshi" ? [[24, 0], [48, 16], [90, -15]] : [[35, 0], [64, 10], [90, -15]];
   const monster = id === "ro_pr_turnundead" ? "zombie"
     : id === "beast_strafing" || id === "ro_gs_bullseye" ? "smokie" : "lunatic";
   const enemies = offsets.map(([x, y]) => game.spawnEnemy(monster, 1, false,
