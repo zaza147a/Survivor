@@ -876,7 +876,18 @@ function survivorCreditRunZeny(character,result){
   return out;
 }
 """ + source[end:]
-    source += "\nexport function survivorNativeBoltFx(kind,x,y){return Hu(x,y,kind===\'fire\'?kT():[Xa(\'tex_icearrow\')],450,.55)}\nexport function survivorNativeFrostFx(game,x,y){return new L7(game,game.player.x,game.player.y,x,y,550)}\nexport function survivorNativeBlitzFx(game,target){game.addFx(es(target.x,target.y-20,Xa(\"tex_pok2\"),6,16773840,500,64,.3));he.play(\"hit_arrow\",.35)}\nexport function survivorNativeTrapBlastFx(x,y,area){he.play(\"ef_firehit\",.5,3);return C1(\"fx_blast\",x,y,{scale:Math.max(.6,(area+.5)*32/80)})}\n"
+    source += """
+export function survivorNativeBoltFx(kind, x, y, playSound) {
+  const fire = kind === "fire";
+  if (playSound) {
+    const sounds = fire ? ["ef_firearrow", "ef_firearrow2", "ef_firearrow3"]
+      : ["ef_icearrow1", "ef_icearrow2", "ef_icearrow3"];
+    ik(sounds, .35, 4);
+  }
+  return Hu(x, y, fire ? kT() : [Xa("tex_icearrow")], 450, .55);
+}
+"""
+    source += "\nexport function survivorNativeFrostFx(game,x,y){return new L7(game,game.player.x,game.player.y,x,y,550)}\nexport function survivorNativeBlitzFx(game,target){game.addFx(es(target.x,target.y-20,Xa(\"tex_pok2\"),6,16773840,500,64,.3));he.play(\"hit_arrow\",.35)}\nexport function survivorNativeTrapBlastFx(x,y,area){he.play(\"ef_firehit\",.5,3);return C1(\"fx_blast\",x,y,{scale:Math.max(.6,(area+.5)*32/80)})}\n"
     removed_skills = json.dumps(json.loads((ROOT / "scripts" / "survivor-job-skills.json").read_text(encoding="utf-8"))["removed"])
     source += """
 export const survivorRemovedSkills = new Set(""" + removed_skills + """);

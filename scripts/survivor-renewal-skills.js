@@ -3400,6 +3400,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       const distance = Math.hypot(enemy.x - x, enemy.y - y);
       let multiplier = ratio / (signedHits < 0 ? hits : 1);
       const hit = {src: weapon.id, element: attackElement, part: weapon.survivorHindsightProc ? "自動念咒" : weapon.survivorEquipmentProcRank ? "裝備自動詠唱" : "技能", fromX: x, fromY: y, ...(weapon.survivorEquipmentProcRank?{survivorEquipmentProc:true,survivorAttackKind:skill.magic?"magic":"weapon"}:{}), ...(skill.magic===true?{survivorAttackKind:"magic"}:{})};
+      if (weapon.id === "double_strafe") hit.sound = "hit_arrow";
       if (weapon.id === "acid_terror") {
         if(game.skillLevel?.("ro_am_learningpotion")>0)multiplier+=1;
         Object.assign(hit,{survivorAttackKind:"weapon",ignoreFlee:true,afterHit:(battle,target,dealt)=>{if(dealt>0)survivorGunBleeding(battle,target,rank,survivorRenewalValue(skill.duration2,rank)/1000,Math.random,"acid_terror");}});
@@ -3510,7 +3511,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       if (effect) game.addFx(effect);
     } else if (thrown) survivorThrowFx(game,target,thrown);
     else if (bolt) {
-      const effect = survivorNativeBoltFx(bolt, target.x, target.y);
+      const effect = survivorNativeBoltFx(bolt, target.x, target.y, weapon.id === "firebolt" || weapon.id === "coldbolt");
       if (effect) game.addFx(effect);
     } else if (soul && re.sheets.has("fx_particle1")) {
       Qj(game, game.player, target, i);

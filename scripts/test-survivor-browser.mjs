@@ -4,15 +4,51 @@ import {writeFileSync,mkdirSync,readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 const url=process.env.SURVIVOR_QA_URL??'http://127.0.0.1:8765/';
 const out=process.env.SURVIVOR_QA_OUTPUT??'browser-evidence';
+const requiredSounds={
+ firebolt:'ef_firearrow',coldbolt:'ef_icearrow',double_strafe:'hit_arrow',
+ claymore_trap:'ef_firehit',ro_ht_landmine:'ef_firehit',ro_ht_blastmine:'ef_firehit',
+};
 mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 const page=await browser.newPage({viewport:{width:1280,height:900},locale:'zh-TW'});
+// Observe requests and Web Audio playback in Chromium without changing the preview.
+await page.addInitScript(() => {
+ const sources = new WeakMap();
+ const decoded = new WeakMap();
+ const played = [];
+ const sounds = /\/assets\/sounds\//;
+ const arrayBuffer = Response.prototype.arrayBuffer;
+ Response.prototype.arrayBuffer = function (...args) {
+   const result = Reflect.apply(arrayBuffer,this,args);
+   const url = this.url;
+   if(sounds.test(url)) result.then(buffer=>sources.set(buffer,url),()=>{});
+   return result;
+ };
+ const decode = BaseAudioContext.prototype.decodeAudioData;
+ BaseAudioContext.prototype.decodeAudioData = function (bytes,...args) {
+   const url=sources.get(bytes);
+   const result=Reflect.apply(decode,this,[bytes,...args]);
+   if(url) result.then(buffer=>decoded.set(buffer,url),()=>{});
+   return result;
+ };
+ const start = AudioBufferSourceNode.prototype.start;
+ AudioBufferSourceNode.prototype.start = function (...args) {
+   const result=Reflect.apply(start,this,args);
+   const url=decoded.get(this.buffer);
+   if(url) played.push(new URL(url).pathname);
+   return result;
+ };
+ window.survivorQAPlayedSounds=played;
+});
 const evidence={jobs:[],sessions:[],errors:[],failedAssets:[],failures:[],screenshots:[],captureFailures:[]};
 const catalog=JSON.parse(readFileSync(new URL('survivor-job-skills.json',import.meta.url))).renewal;
 const shard=Number(process.env.SURVIVOR_QA_SHARD??0), shards=Number(process.env.SURVIVOR_QA_SHARDS??1);
 assert.ok(Number.isInteger(shard)&&shard>=0&&shard<shards);
 evidence.shard=shard;evidence.shards=shards;
-let activeSkill=null,phase="bootstrap";
+let activeSkill=null,phase="bootstrap",loadedAssets=new Set();
+async function playedSounds() {
+ return page.evaluate(()=>window.survivorQAPlayedSounds);
+}
 async function capture(name) {
  const started = Date.now();
  try {
@@ -28,7 +64,13 @@ page.on('pageerror',e=>{
  const error={id:activeSkill,phase,message:e.message,stack:e.stack};
  evidence.errors.push(error);console.error("BROWSER_ERROR",JSON.stringify(error));
 });
-page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(url)&&/\/assets\//.test(r.url()))evidence.failedAssets.push({url:r.url(),status:r.status()});});
+page.on('response',response=>{
+ const asset=response.url();
+ if(!asset.startsWith(url)||!/\/assets\//.test(asset)) return;
+ const status=response.status();
+ if(status>=400) evidence.failedAssets.push({id:activeSkill,phase,url:asset,status});
+ else if(activeSkill&&(phase==='entry'||phase==='combat')) loadedAssets.add(new URL(asset).pathname);
+});
 try{
  await page.goto(url+'?skills=demo',{waitUntil:'domcontentloaded',timeout:90000});
  const panel=page.locator('#survivor-preview-panel'),job=page.locator('#survivor-preview-job');
@@ -46,17 +88,19 @@ try{
  const expected=Object.entries(catalog).filter(([id,skill])=>!["tradeBonus","refineBonus","copySelection"].includes(skill.kind)).map(([id])=>id).sort();
  const missing=expected.filter(id=>!all.has(id));assert.deepEqual(missing,[],"Missing usable catalog skills");
  evidence.expectedCount=expected.length;
- const focus=process.env.SURVIVOR_QA_SKILL;
- if(focus) assert.ok(expected.includes(focus),'Unknown combat skill: '+focus);
- const assigned=focus?[focus]:expected.filter((id,i)=>i%shards===shard);
+ const focusedIds=[...new Set((process.env.SURVIVOR_QA_SKILL??'').split(',').map(id=>id.trim()).filter(Boolean))];
+ const unknownIds=focusedIds.filter(id=>!all.has(id)||!expected.includes(id));
+ assert.deepEqual(unknownIds,[],'Unknown combat skills');
+ const assigned=focusedIds.length?focusedIds:expected.filter((id,i)=>i%shards===shard);
  evidence.assigned=assigned;
  await capture('skill-catalog');
  for(const id of assigned){
-   activeSkill=id;phase='selection';
+   activeSkill=id;phase='selection';loadedAssets=new Set();
    try{
    const entry=all.get(id);assert.ok(entry,'Missing '+id);
    await job.selectOption(entry);
    await page.locator('[data-skill="'+id+'"]').click();
+   const initialSounds=(await playedSounds()).length;
    phase='entry';
    await page.locator('#survivor-preview-start').click();
    const dock=page.locator('#survivor-preview-dock');
@@ -65,13 +109,19 @@ try{
    await page.locator('#survivor-preview-speed').selectOption('3');
    await page.waitForFunction(()=>document.querySelector('#survivor-preview-meter')?.textContent.includes('HP'),{},{timeout:30000});
    await page.waitForTimeout(1200);
-   if(id==='firebolt') {
+   const requiredSound=requiredSounds[id];
+   if(requiredSound) {
      await page.waitForFunction(()=>{
        const meter=document.querySelector('#survivor-preview-meter')?.textContent??'';
        return /傷害\s+[1-9]/u.test(meter);
      },{},{timeout:90000});
+     await page.waitForFunction(({initialSounds,requiredSound})=>
+       window.survivorQAPlayedSounds.slice(initialSounds).some(url=>url.includes('/'+requiredSound)),
+       {initialSounds,requiredSound},{timeout:90000});
    }
    const meter=await page.locator('#survivor-preview-meter').textContent();
+   const sounds=[...new Set((await playedSounds()).slice(initialSounds))];
+   const assets=[...loadedAssets].sort();
    if(evidence.sessions.length===0||['bash','double_strafe','firebolt','asura_strike','magnus_exorcismus'].includes(id)) {
      phase='screenshot';
      await capture(id);
@@ -83,7 +133,7 @@ try{
    await panel.waitFor({state:'visible',timeout:90000});
    // Reopening can retain selection; reset by changing job.
    const other=jobs.find(j=>j.id!==entry);if(other)await job.selectOption(other.id);
-   evidence.sessions.push({id,job:entry,meter});
+   evidence.sessions.push({id,job:entry,meter,assets,sounds});
    }catch(error){
      evidence.failures.push({id,phase,message:String(error)});console.error('SKILL_FAILURE',id,phase,String(error));
      phase='failure-screenshot';

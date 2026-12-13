@@ -26,7 +26,8 @@
       "name": "二連矢",
       "kind": "attack",
       "assets": {
-        "projectile": "fx_arrow"
+        "projectile": "fx_arrow",
+        "impactSound": "hit_arrow"
       },
       "status": "asset-candidate-unverified",
       "runtimeVerified": false
@@ -1171,9 +1172,10 @@
       "name": "定時爆炸陷阱",
       "kind": "attack",
       "assets": {
-        "impact": "fx_blast"
+        "impact": "fx_blast",
+        "impactSound": "ef_firehit"
       },
-      "status": "mapping-unverified",
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "blitz_beat": {
@@ -1188,8 +1190,11 @@
       "key": "HT_CLAYMORETRAP",
       "name": "爆散陷阱",
       "kind": "native",
-      "assets": {},
-      "status": "mapping-unverified",
+      "assets": {
+        "impact": "fx_blast",
+        "impactSound": "ef_firehit"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "detecting": {
@@ -1233,9 +1238,10 @@
       "name": "地雷陷阱",
       "kind": "attack",
       "assets": {
-        "impact": "fx_blast"
+        "impact": "fx_blast",
+        "impactSound": "ef_firehit"
       },
-      "status": "mapping-unverified",
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "phantasmic_arrow": {
@@ -1486,8 +1492,15 @@
       "key": "MG_COLDBOLT",
       "name": "冰箭術",
       "kind": "attack",
-      "assets": {},
-      "status": "mapping-unverified",
+      "assets": {
+        "projectile": "tex_icearrow",
+        "launchSound": [
+          "ef_icearrow1",
+          "ef_icearrow2",
+          "ef_icearrow3"
+        ]
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "energy_coat": {
@@ -1513,8 +1526,22 @@
       "key": "MG_FIREBOLT",
       "name": "火箭術",
       "kind": "attack",
-      "assets": {},
-      "status": "mapping-unverified",
+      "assets": {
+        "projectile": [
+          "tex_firebolt1",
+          "tex_firebolt2",
+          "tex_firebolt3",
+          "tex_firebolt4",
+          "tex_firebolt5",
+          "tex_firebolt6"
+        ],
+        "launchSound": [
+          "ef_firearrow",
+          "ef_firearrow2",
+          "ef_firearrow3"
+        ]
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "fire_wall": {
