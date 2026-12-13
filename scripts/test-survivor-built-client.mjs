@@ -83,7 +83,51 @@ function prepareAttack(game, skill, id, target) {
   if (id === "esma") game.survivorEsmaUntil = 20;
 }
 
-function verifyAttack(game, skill, id) {
+const trackedEnemyTimers = [
+  "slowUntil", "freezeUntil", "stunUntil", "blindUntil", "weakUntil",
+  "survivorPoisonEnd", "survivorGunBleedUntil", "survivorSleepUntil",
+  "survivorAnkleUntil", "survivorSilenceUntil",
+];
+
+function observeAttackContinuation(game, weapon, skill, rank, enemies, tick, hits) {
+  const value = field => Array.isArray(field) ? field[rank - 1] ?? 0 : field ?? 0;
+  const effectWindow = Math.max(3, value(skill.duration) / 1000,
+    value(skill.duration2) / 1000, value(skill.interval) * Math.abs(value(skill.hits)) / 1000);
+  const startedAt = game.time;
+  const initialCasts = weapon.casts;
+  const initialHits = hits.length;
+  const statuses = [];
+  const lastTimers = enemies.map(() => ({}));
+  const sample = () => {
+    enemies.forEach((enemy, target) => {
+      for (const status of trackedEnemyTimers) {
+        const until = enemy[status] > game.time ? enemy[status] : 0;
+        if (until !== (lastTimers[target][status] ?? 0)) {
+          statuses.push({target, status, time: game.time, until});
+        }
+        lastTimers[target][status] = until;
+      }
+    });
+  };
+  sample();
+  // Allow scheduled effects to run through the same combat clock while preventing
+  // further automatic casts of the tested weapon from obscuring the observation.
+  while (game.time < startedAt + effectWindow && game.state === "playing") {
+    const time = game.time;
+    weapon.timer = 1e8;
+    tick();
+    sample();
+    if (game.time <= time) break;
+  }
+  return {
+    startedAt, endedAt: game.time, effectWindow, initialCasts,
+    additionalCasts: weapon.casts - initialCasts,
+    completedWindow: game.time >= startedAt + effectWindow,
+    hits: hits.slice(initialHits), statuses,
+  };
+}
+
+function verifyAttack(game, skill, id, continuationRank = null) {
   const offsets = [[35, 0], [64, 10], [90, -15]];
   const monster = id === "ro_pr_turnundead" ? "zombie"
     : id === "beast_strafing" || id === "ro_gs_bullseye" ? "smokie" : "lunatic";
@@ -112,17 +156,24 @@ function verifyAttack(game, skill, id) {
     return result;
   };
   const affected = () => damage > 0 || (id === "venom_dust" && enemies.some(enemy => enemy.survivorPoisonEnd > game.time || enemy.poisons.size));
-  for (let frame = 0; frame < 450 && !affected(); frame++) {
+  const tick = () => {
     enemies.forEach((enemy, i) => {
       enemy.x = game.player.x + offsets[i][0];
       enemy.y = game.player.y + offsets[i][1];
     });
     game.tick(1 / 30);
-  }
+  };
+  for (let frame = 0; frame < 450 && !affected(); frame++) tick();
   assert.ok(affected(), "no damage or poison under the activation conditions");
-  return {fixture: monster, observation: "until-first-effective-tick", damage, hits,
+  const observation = {fixture: monster, observation: "until-first-effective-tick", damage, hits: [...hits],
     targets: enemies.map(enemy => ({hpLoss: 1e7 - enemy.hp, poisonCount: enemy.poisons.size, renewalPoisonUntil: enemy.survivorPoisonEnd ?? 0})),
     formulaVerification: "pending"};
+  if (continuationRank !== null) {
+    const weapon = game.weapons.find(weapon => weapon.id === id);
+    assert.ok(weapon, "attack weapon absent from continuation fixture");
+    observation.continuation = observeAttackContinuation(game, weapon, skill, continuationRank, enemies, tick, hits);
+  }
+  return observation;
 }
 
 // Exercise automatic supports with an enemy present and a wounded player.
@@ -261,7 +312,7 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
       restoredAttacks++;
       result.restore="passed";
       try {
-        const observation=verifyAttack(g,skill,id);
+        const observation=verifyAttack(g,skill,id,rank);
         result.ranks.push({rank,status:"passed",observation});
         attackRanks++;
       } catch(error) {
@@ -338,23 +389,43 @@ for(const skill of skills){
     skill.activation=skill.ranks.some(rank=>rank.status==="failed")?"failed":"passed";
   }
 }
+const combatSkills=skills.filter(skill=>skill.route!=="utility");
+const fxInventory=JSON.parse(readFileSync(new URL("survivor-character-fx-audit.json", import.meta.url))).skills;
+const assets=combatSkills.map(({id})=>{
+  const entry=fxInventory[id];
+  const candidates=Object.entries(entry?.assets??{}).flatMap(([phase,keys])=>[keys].flat().map(key=>{
+    const path=manifest.str[key]??manifest.sprites[key]??manifest.fxTextures[key]??manifest.sounds[key];
+    return {phase,key,path:path??null,fileExists:!!path&&existsSync(new URL(path,prefix))};
+  }));
+  return {id,listed:!!entry,candidates};
+});
+const missingFxRows=assets.filter(row=>!row.listed).map(row=>row.id);
+const missingFxFiles=assets.flatMap(row=>row.candidates.filter(asset=>!asset.fileExists).map(asset=>({id:row.id,...asset})));
+const continuations=skills.flatMap(skill=>skill.ranks.flatMap(rank=>rank.observation?.continuation??[]));
+const continued=continuations.filter(trace=>trace.completedWindow).length;
 const configured=skills.filter(skill=>skill.configuration==="passed").length;
 const classified=skills.filter(skill=>skill.configuration==="classified").length;
 const failed=skills.filter(skill=>skill.issues.length).length;
 const summary=[
   `配置通過 ${configured}／${skills.length-classified}，局外功能分類 ${classified} 項`,
   `攻擊技能 ${attackCount} 招，通過 ${attackRanks} 個施放等級案例，${restoredAttacks} 招完成續戰還原`,
+  `最高等級延遲傷害與異常觀測完成 ${continued}／${attackCount} 招`,
+  `特效清冊 ${assets.length-missingFxRows.length}／${assets.length} 招，${assets.filter(row=>row.candidates.length).length} 招列有專屬素材候選`,
   `輔助技能觸發 ${supportActivated}／${supportCount} 招`,
   `被動能力變化 ${passiveStats} 項，條件式或前置技能 ${passiveSpecialCases.size} 項待個別效果驗收`,
   `本輪有 ${failed} 項技能發生自動驗收失敗`,
 ];
 const pending=[
-  "逐招核對精確傷害、完整段數與異常持續時間；首個有效 tick 的觀測不是完整施放公式驗證",
+  "最高等級另記錄首次有效命中後的延遲傷害與異常；仍需比對完整段數、機率、時間及獨立公式",
   "正式瀏覽器的動畫、音效、試玩操作與完整遠征",
 ];
+const automatedPassed=failed===0&&continued===attackCount&&!missingFxRows.length&&!missingFxFiles.length;
 console.log(summary.join("\n"));
+for (const id of missingFxRows) console.error("Missing effect inventory entry",id);
+for (const asset of missingFxFiles) console.error("Missing built effect asset",asset.id,asset.phase,asset.key);
 if(process.argv[3]){
-  writeFileSync(process.argv[3],JSON.stringify({automatedPassed:failed===0,summary,pending,skills},null,2)+"\n");
+  const effectAssets={scope:"listed files in built manifest; browser playback pending",missingFxRows,missingFxFiles,skills:assets};
+  writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,effectAssets},null,2)+"\n");
 }
 if(process.env.GITHUB_STEP_SUMMARY){
   const issues=skills.flatMap(skill=>skill.issues.map(issue=>`- ${skill.name} (${skill.id}) · ${issue.stage} · ${issue.message}`));
@@ -362,4 +433,4 @@ if(process.env.GITHUB_STEP_SUMMARY){
     "### 待驗",...pending.map(line=>"- "+line),...(issues.length?["### 失敗",...issues]:[])];
   appendFileSync(process.env.GITHUB_STEP_SUMMARY,report.join("\n")+"\n");
 }
-process.exit(failed ? 1 : 0);
+process.exit(automatedPassed?0:1);
