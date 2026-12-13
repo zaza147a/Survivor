@@ -3332,7 +3332,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
           survivorAttackKind: "weapon"});
       }
       if (weapon.id === "back_stab") {
-        Object.assign(hit, {stunChance: (5 + 2 * rank) / 100, stun: skill.duration2 / 1000,
+        Object.assign(hit, {stunChance: (5 + 2 * rank) / 100, stun: skill.duration / 1000,
           survivorAttackKind: "weapon", fromX: game.player.x, fromY: game.player.y});
       }
       if (raidTargets) {

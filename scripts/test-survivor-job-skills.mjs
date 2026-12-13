@@ -1744,6 +1744,7 @@ test("Back Stab requires a valid landing and only then ends Hiding and hits", ()
   assert.equal(game.survivorHideSkill, null);
   assert.equal(hits[0].damage, 700);
   assert.equal(hits[0].hit.stunChance, .25);
+  assert.equal(hits[0].hit.stun, 4.5);
 });
 
 test("Sightless Mind uses Hiding, hits each enemy in the square once and expires its mark", () => {

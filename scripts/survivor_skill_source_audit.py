@@ -8,14 +8,31 @@ DEFAULTS = {"hits": 1, "cast": 0, "fixed": 0, "delay": 0, "cd": 0}
 
 
 # These rules are limited to source fields deliberately unused by the
-# Survivor version. Explicit catalog values and rank changes still need review.
+# Survivor version, plus the specific approved short buff values below.
 SONG_FIELDS = {"range", "area", "cast", "fixed", "delay", "cd", "duration", "duration2"}
 SPIRIT_FIELDS = {"range", "cast", "fixed", "duration"}
+# The explicitly shortened combat buffs in the current Survivor rules.
+SHORT_BUFFS = {
+    "BS_ADRENALINE2": 10000, "CR_AUTOGUARD": 10000, "CR_DEFENDER": 10000,
+    "CR_SHRINK": 10000, "GS_ADJUSTMENT": 10000, "GS_GATLINGFEVER": 10000,
+    "GS_MADNESSCANCEL": 10000, "GS_MAGICALBULLET": 10000, "KN_ONEHAND": 10000,
+    "KN_TWOHANDQUICKEN": 10000, "MC_LOUD": 10000, "MG_ENERGYCOAT": 10000,
+    "PR_GLORIA": [6000, 7000, 8000, 9000, 10000], "PR_IMPOSITIO": 10000,
+    "PR_KYRIE": 10000, "PR_LEXAETERNA": 10000, "PR_SUFFRAGIUM": 10000,
+    "SA_AUTOSPELL": 10000,
+}
 
 
 def adaptation_reason(skill, field):
+    key = skill["key"]
+    if field == "duration" and key in SHORT_BUFFS and skill.get(field) == SHORT_BUFFS[key]:
+        return "短效 BUFF 採已確認的倖存者持續時間"
     if field in skill:
         return None
+    if key == "CR_PROVIDENCE" and skill["kind"] == "selfSong" and field in SONG_FIELDS:
+        return "神祐之光隨配置套用自身抗性"
+    if key in {"SG_FEEL", "SG_HATE"} and skill["kind"] in {"starFeel", "starHate"} and field in {"range", "fixed"}:
+        return "拳聖前置技能由職業配置解鎖，沒有局內施放"
     kind = skill["kind"]
     if kind == "selfSong" and skill["target"] == "Self" and field in SONG_FIELDS:
         return "演奏與共奏改為攜帶後整場生效的自身 BUFF"
