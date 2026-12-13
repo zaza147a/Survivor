@@ -4041,3 +4041,82 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
      }
    });
  }
+
+ // Complete scheduled-cast and conditional-stat matrices.
+ for(let rank=1;rank<=10;rank++){
+   test(`Meteor Storm full volley Lv.${rank}`,()=>{
+     const target={x:100,y:0,def:{}},hits=[],queue=[];
+     const game={stats:{matk:100},enemiesInRadius:()=>[target,target],
+       schedule:(delay,cb)=>queue.push({delay,cb}),
+       damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit})};
+     const weapon={id:"meteor_storm",mod:()=>({dmg:0})};
+     const count=2+Math.floor(rank/2);
+     assert.equal(abilities.survivorMeteorStormAttack(game,weapon,renewal.meteor_storm,target,rank,()=>.5),true);
+     assert.equal(queue.length,count);
+     assert.deepEqual(queue.map(row=>row.delay),Array.from({length:count},(_,i)=>i+1));
+     queue.forEach(row=>row.cb());
+     assert.equal(hits.length,count);
+     assert.ok(hits.every(row=>row.enemy===target&&row.damage===125*count&&row.hit.stun===4.5));
+     assert.ok(hits.every(row=>Math.abs(row.hit.stunChance-.03*rank)<1e-9));
+   });
+   test(`Grand Cross complete cast Lv.${rank}`,()=>{
+     const target={x:128,y:0,def:{}},hits=[],queue=[];
+     const game={time:0,hp:503,player:{x:0,y:0},stats:{atk:100,matk:200},
+       enemiesInRadius:()=>[target,target],schedule:(delay,cb)=>queue.push({delay,cb}),
+       damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit})};
+     const weapon={id:"grand_cross",rank,mod:()=>({dmg:0})};
+     assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.grand_cross,{}),true);
+     assert.equal(game.hp,403);
+     assert.deepEqual(queue.map(row=>row.delay),[.3,.6,.9]);
+     queue.forEach(row=>row.cb());
+     assert.equal(hits.length,3);
+     assert.ok(hits.every(row=>row.enemy===target&&row.damage===150+60*rank&&row.hit.element==="holy"&&row.hit.ignoreDefense));
+   });
+   test(`Brandish Spear STR matrix Lv.${rank}`,()=>{
+     for(const str of [0,50,100]){
+       const target={x:32,y:0,def:{}},hits=[];
+       const game={time:0,player:{x:0,y:0},loadout:{survivorMounted:true},
+         stats:{atk:100,str},enemiesInRadius:()=>[target,target],
+         damageEnemy:(enemy,damage)=>hits.push({enemy,damage})};
+       const weapon={id:"brandish_spear",rank,element:"neutral",mod:()=>({dmg:0})};
+       assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.brandish_spear,{e:target}),true);
+       assert.equal(hits.length,1);
+       assert.equal(hits[0].damage,400+100*rank+3*str);
+     }
+   });
+   test(`Desperado complete ten-pulse matrix Lv.${rank}`,()=>{
+     const target={x:0,y:0,def:{}},hits=[],queue=[];
+     const game={time:0,player:{x:0,y:0},stats:{atkRanged:100},enemiesInRadius:()=>[target,target],
+       schedule:(delay,cb)=>queue.push({delay,cb}),damageEnemy:(_enemy,amount)=>hits.push(amount)};
+     const weapon={id:"desperado",rank,element:"neutral",mod:()=>({dmg:0})};
+     assert.equal(abilities.survivorDesperado(game,weapon,renewal.desperado,rank,()=>.35),true);
+     assert.equal(queue.length,9);
+     queue.forEach(row=>row.cb());
+     assert.deepEqual(hits,Array(10).fill(50+50*rank));
+   });
+   test(`Venom Splasher delayed damage Lv.${rank}`,()=>{
+     const target={x:100,y:0,def:{}},hits=[],queue=[];
+     const game={time:0,player:{dead:false},stats:{atk:100},skillLevel:()=>2,
+       schedule:(delay,cb)=>queue.push({delay,cb}),enemiesInRadius:()=>[target,target],
+       damageEnemy:(enemy,damage)=>hits.push({enemy,damage})};
+     const weapon={id:"ro_as_splasher",element:"neutral",mod:()=>({dmg:0})};
+     assert.equal(abilities.survivorVenomSplasher(game,weapon,renewal.ro_as_splasher,target,rank),true);
+     assert.equal(hits.length,0);
+     const explosion=queue.shift();
+     game.time=explosion.delay;
+     explosion.cb();
+     assert.equal(hits.length,1);
+     assert.equal(hits[0].damage,440+100*rank);
+     assert.equal(target.survivorSplasher,undefined);
+   });
+ }
+ for(let rank=1;rank<=5;rank++){
+   test(`Hunter mine variance matrix Lv.${rank}`,()=>{
+     for(const [dex,int,level,base] of [[100,35,100,800],[50,0,50,175],[200,70,200,3000]]){
+       const stats={dex,int};
+       assert.equal(abilities.survivorHunterMineDamage(stats,level,rank,.5),base*rank);
+       assert.equal(abilities.survivorHunterMineDamage(stats,level,rank,0),base*rank-Math.trunc(base*rank*.1));
+       assert.equal(abilities.survivorHunterMineDamage(stats,level,rank,.999),base*rank+Math.trunc(base*rank*.09));
+     }
+   });
+ }
