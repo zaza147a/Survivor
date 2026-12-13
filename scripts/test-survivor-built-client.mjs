@@ -21,7 +21,7 @@ for (const [original, substitute] of [
   source = source.replace(original, substitute);
 }
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={Is,yg,OI,Oc,we,re,be,Mn,pt,Ae,Ao,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons};';
+source += '\nexport const survivorAudit={Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -62,16 +62,83 @@ q.re.maps.set(q.pt.prontera.map,map);
 const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new q.be,canvas:document.createElement('canvas'),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
 const events=new Proxy({},{get:()=>()=>{}});
 
-function verifySoloExpedition() {
-  const stage = "prontera";
-  const mapName = q.pt[stage].map;
+function loadExpeditionMap(mapName) {
   const stageMap = json(`maps/${mapName}/map.json`);
-  const originalMap = q.re.maps.get(mapName);
-  q.re.maps.set(mapName, {...stageMap, name: mapName, ambient: null,
+  return {...stageMap, name: mapName, ambient: null,
     warps: stageMap.warps ?? [], lights: stageMap.lights ?? [], fires: stageMap.fires ?? [],
     walk: {w: stageMap.collision.w, h: stageMap.collision.h,
       mask: new Uint8Array(readFileSync(new URL(`maps/${mapName}/${stageMap.collision.file}`, prefix)))},
-  });
+  };
+}
+
+function verifyExpeditionFinales() {
+  const outcomes = [];
+  const character = q.OI("mage", true);
+  for (const [stage, original] of Object.entries(q.pt)) {
+    if (!q.supportsTimedSoloExpedition(original)) continue;
+    const mapName = original.map;
+    const originalMap = q.re.maps.get(mapName);
+    try {
+      q.re.maps.set(mapName, loadExpeditionMap(mapName));
+      const expected = original.bosses.findLast(boss => q.Xe[boss.id]?.boss === "mvp") ?? original.bosses.at(-1);
+      for (const stageCount of [1, 2, 3, 4]) {
+        let game;
+        const result = {stage, stageCount};
+        try {
+          game = new q.Is(app, q.Oc(character), {}, {
+            ...q.yg(character), survivorExpeditionVersion: 1,
+            survivorExpedition: {stageCount},
+          }, events, stage);
+          assert.equal(game.runLength(), 600);
+          assert.ok(Math.abs(game.script.waves.at(-1).to - 600) < 1e-8);
+          assert.ok(game.script.waves.every(wave => wave.pool.every(id => q.Xe[id] && q.Xe[id].boss !== "mvp")));
+          assert.deepEqual(game.script.bosses.at(-1), {...expected, t: 600});
+          assert.ok(game.script.bosses.slice(0, -1).every(boss => q.Xe[boss.id]?.boss !== "mvp"));
+          // The long Prontera case exercises all earlier waves. Here, start
+          // at the final scheduler entry to verify each map's spawn boundary.
+          game.nextBoss = game.script.bosses.length - 1;
+          game.spawnHold = true;
+          game.walk?.updateFlow(game.player.x,game.player.y);
+          game.time = 599.99;
+          game.spawn(0);
+          assert.deepEqual(game.bosses, []);
+          game.time = 600;
+          game.spawn(0);
+          assert.equal(game.bosses.length, 1);
+          const [boss] = game.bosses;
+          assert.equal(boss.def.id, expected.id);
+          assert.equal(boss.bornAt, 600);
+          assert.ok(game.mvpUntil > game.time);
+          game.spawn(0);
+          assert.equal(game.bosses.length, 1);
+          result.boss = boss.def.id;
+          result.bornAt = boss.bornAt;
+        } catch (error) {
+          result.error = error.message;
+          console.error(stage, stageCount, error);
+        } finally {
+          game?.destroy();
+        }
+        outcomes.push(result);
+      }
+    } catch (error) {
+      console.error(stage, error);
+      for (const stageCount of [1, 2, 3, 4]) {
+        outcomes.push({stage, stageCount, error: error.message});
+      }
+    } finally {
+      if (originalMap) q.re.maps.set(mapName, originalMap);
+      else q.re.maps.delete(mapName);
+    }
+  }
+  return outcomes;
+}
+
+function verifySoloExpedition() {
+  const stage = "prontera";
+  const mapName = q.pt[stage].map;
+  const originalMap = q.re.maps.get(mapName);
+  q.re.maps.set(mapName, loadExpeditionMap(mapName));
   const character = q.OI("mage", true);
   const loadout = q.yg(character);
   const legacy = new q.Is(app, q.Oc(character), {}, loadout, events, stage);
@@ -222,6 +289,7 @@ function verifyAttack(game, skill, id, continuationRank = null) {
   const basic = game.weapons.find(weapon => weapon.id === game.basicAttack);
   if (basic) basic.timer = 1e8;
   game.spawnHold = true;
+          game.walk?.updateFlow(game.player.x,game.player.y);
   game.god = true;
   game.expNext = 1e12;
   for (const enemy of enemies) enemy.hp = enemy.maxHp = 1e7;
@@ -300,6 +368,7 @@ function observeSupport(game, weapon, id) {
   const basic = game.weapons.find(candidate => candidate.id === game.basicAttack);
   if (basic) basic.timer = 1e8;
   game.spawnHold = true;
+          game.walk?.updateFlow(game.player.x,game.player.y);
   game.god = true;
   game.expNext = 1e12;
   enemy.hp = enemy.maxHp = 1e7;
@@ -481,6 +550,8 @@ try {
   expedition = {error: error.message};
   console.error("Solo expedition acceptance failed", error);
 }
+const finaleCases = verifyExpeditionFinales();
+const finaleFailures = finaleCases.filter(result => result.error).length;
 const combatSkills=skills.filter(skill=>skill.route!=="utility");
 const fxInventory=JSON.parse(readFileSync(new URL("survivor-character-fx-audit.json", import.meta.url))).skills;
 const assets=combatSkills.map(({id})=>{
@@ -514,6 +585,7 @@ const classified=skills.filter(skill=>skill.configuration==="classified").length
 const failed=skills.filter(skill=>skill.issues.length).length;
 const summary=[
   expedition.error ? "普隆德拉遠征驗收失敗" : `普隆德拉 600 秒終局、續戰及引擎結算通過（${expedition.mvpSpawns[0].id}）`,
+  `全一般單人地圖終局邊界 ${finaleCases.length - finaleFailures}／${finaleCases.length}`,
   `配置通過 ${configured}／${skills.length-classified}，局外功能分類 ${classified} 項`,
   `攻擊技能 ${attackCount} 招，通過 ${attackRanks} 個施放等級案例，${restoredAttacks} 招完成續戰還原`,
   `最高等級延遲傷害與異常觀測完成 ${continued}／${attackCount} 招`,
@@ -526,13 +598,13 @@ const pending=[
   "最高等級另記錄首次有效命中後的延遲傷害與異常；仍需比對完整段數、機率、時間及獨立公式",
   "正式瀏覽器的動畫、音效、試玩操作與完整遠征",
 ];
-const automatedPassed=!expedition.error&&failed===0&&continued===attackCount&&!missingFxRows.length&&!missingFxFiles.length;
+const automatedPassed=finaleCases.length>0&&finaleFailures===0&&!expedition.error&&failed===0&&continued===attackCount&&!missingFxRows.length&&!missingFxFiles.length;
 console.log(summary.join("\n"));
 for (const id of missingFxRows) console.error("Missing effect inventory entry",id);
 for (const asset of missingFxFiles) console.error("Missing built effect asset",asset.id,asset.phase,asset.key);
 if(process.argv[3]){
   const effectAssets={scope:"listed files in built manifest; browser playback pending",missingFxRows,missingFxFiles,skills:assets};
-  writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,effectAssets,expedition},null,2)+"\n");
+  writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,effectAssets,expedition,finaleCases},null,2)+"\n");
 }
 if(process.env.GITHUB_STEP_SUMMARY){
   const issues=skills.flatMap(skill=>skill.issues.map(issue=>`- ${skill.name} (${skill.id}) · ${issue.stage} · ${issue.message}`));
