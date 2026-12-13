@@ -8,6 +8,12 @@ const bundle = new URL("build/main-B5fPZH1M.js", url).href;
 const fixtures = new Map([
   ["prontera", {destination: "普隆德拉原野", stageCount: 2, mvpId: "mastering"}],
   ["sewer", {destination: "普隆德拉地下水道", stageCount: 4, mvpId: "golden_thief_bug"}],
+  ["sunken", {destination: "失事輪", stageCount: 1, mvpId: "drake"}],
+  ["byalan", {destination: "柏伊亞嵐島", stageCount: 3, mvpId: "kraken"}],
+  ["payon", {destination: "斐揚森林", stageCount: 4, mvpId: "eddga"}],
+  ["payon_cave", {destination: "斐揚洞穴", stageCount: 2, mvpId: "moonlight"}],
+  ["geffen", {destination: "吉芬原野", stageCount: 1, mvpId: "kobold_leader"}],
+  ["goblin_camp", {destination: "哥布靈營地", stageCount: 3, mvpId: "goblin_king"}],
 ]);
 const stage = process.env.SURVIVOR_QA_EXPEDITION ?? "prontera";
 const fixture = fixtures.get(stage);
