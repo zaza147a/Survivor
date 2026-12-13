@@ -98,12 +98,16 @@ function verifyAttack(game, skill, id) {
   for (const enemy of enemies) enemy.hp = enemy.maxHp = 1e7;
   const hit = game.damageEnemy.bind(game);
   let damage = 0;
+  const hits = [];
   game.damageEnemy = (enemy, amount, info) => {
     const before = enemy.hp;
     const result = hit(enemy, amount, info);
     if (info?.src === id || (id === "abracadabra" && info?.src && info.src !== game.basicAttack)) {
       assert.ok(Number.isFinite(amount), id);
-      damage += before - enemy.hp;
+      const hpLoss = before - enemy.hp;
+      assert.ok(Number.isFinite(hpLoss), "non-finite HP delta");
+      damage += hpLoss;
+      hits.push({target: enemies.indexOf(enemy), source: info.src, requestedDamage: amount, hpLoss, time: game.time});
     }
     return result;
   };
@@ -116,6 +120,9 @@ function verifyAttack(game, skill, id) {
     game.tick(1 / 30);
   }
   assert.ok(affected(), "no damage or poison under the activation conditions");
+  return {fixture: monster, observation: "until-first-effective-tick", damage, hits,
+    targets: enemies.map(enemy => ({hpLoss: 1e7 - enemy.hp, poisonCount: enemy.poisons.size})),
+    formulaVerification: "pending"};
 }
 
 // Exercise automatic supports with an enemy present and a wounded player.
@@ -254,8 +261,8 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
       restoredAttacks++;
       result.restore="passed";
       try {
-        verifyAttack(g,skill,id);
-        result.ranks.push({rank,status:"passed"});
+        const observation=verifyAttack(g,skill,id);
+        result.ranks.push({rank,status:"passed",observation});
         attackRanks++;
       } catch(error) {
         result.ranks.push({rank,status:"failed",message:error.message});
@@ -268,8 +275,8 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
           g=undefined;
           g=new q.Is(app,q.Oc(c),{},adjusted,events,"prontera");
           g.restore(saved);
-          verifyAttack(g,skill,id);
-          result.ranks.push({rank:learnedRank,status:"passed"});
+          const observation=verifyAttack(g,skill,id);
+          result.ranks.push({rank:learnedRank,status:"passed",observation});
           attackRanks++;
         } catch(error) {
           result.ranks.push({rank:learnedRank,status:"failed",message:error.message});
@@ -342,7 +349,7 @@ const summary=[
   `本輪有 ${failed} 項技能發生自動驗收失敗`,
 ];
 const pending=[
-  "逐招核對精確傷害、段數與異常持續時間",
+  "逐招核對精確傷害、完整段數與異常持續時間；首個有效 tick 的觀測不是完整施放公式驗證",
   "正式瀏覽器的動畫、音效、試玩操作與完整遠征",
 ];
 console.log(summary.join("\n"));
