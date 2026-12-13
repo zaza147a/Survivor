@@ -111,7 +111,7 @@ function verifyAttack(game, skill, id) {
     }
     return result;
   };
-  const affected = () => damage > 0 || (id === "venom_dust" && enemies.some(enemy => enemy.poisons.size));
+  const affected = () => damage > 0 || (id === "venom_dust" && enemies.some(enemy => enemy.survivorPoisonEnd > game.time || enemy.poisons.size));
   for (let frame = 0; frame < 450 && !affected(); frame++) {
     enemies.forEach((enemy, i) => {
       enemy.x = game.player.x + offsets[i][0];
@@ -121,7 +121,7 @@ function verifyAttack(game, skill, id) {
   }
   assert.ok(affected(), "no damage or poison under the activation conditions");
   return {fixture: monster, observation: "until-first-effective-tick", damage, hits,
-    targets: enemies.map(enemy => ({hpLoss: 1e7 - enemy.hp, poisonCount: enemy.poisons.size})),
+    targets: enemies.map(enemy => ({hpLoss: 1e7 - enemy.hp, poisonCount: enemy.poisons.size, renewalPoisonUntil: enemy.survivorPoisonEnd ?? 0})),
     formulaVerification: "pending"};
 }
 
