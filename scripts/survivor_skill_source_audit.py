@@ -20,6 +20,15 @@ SHORT_BUFFS = {
     "PR_GLORIA": [6000, 7000, 8000, 9000, 10000], "PR_IMPOSITIO": 10000,
     "PR_KYRIE": 10000, "PR_LEXAETERNA": 10000, "PR_SUFFRAGIUM": 10000,
     "SA_AUTOSPELL": 10000,
+    "NJ_NEN": [6000, 7000, 8000, 9000, 10000],
+    **dict.fromkeys(
+        ("SM_ENDURE", "NJ_BUNSINJYUTSU", "NJ_KASUMIKIRI", "AS_POISONREACT"),
+        list(range(5500, 10001, 500)),
+    ),
+    **dict.fromkeys(
+        ("BS_ADRENALINE", "BS_OVERTHRUST", "BS_MAXIMIZE", "BS_WEAPONPERFECT"),
+        [5000, 5000, 6000, 8000, 10000],
+    ),
 }
 
 SELF_BUFF_TARGET_FIELDS = {
@@ -33,7 +42,7 @@ SELF_BUFF_TARGET_FIELDS = {
 
 
 def adaptation_reason(skill, field):
-    key = skill["key"]
+    key, kind = skill["key"], skill["kind"]
     if field == "duration" and key in SHORT_BUFFS and skill.get(field) == SHORT_BUFFS[key]:
         return "短效 BUFF 採已確認的倖存者持續時間"
     if field == "duration" and skill["kind"] == "enemyElement" and skill.get(field) == 10000:
@@ -42,11 +51,22 @@ def adaptation_reason(skill, field):
         return None
     if field in SELF_BUFF_TARGET_FIELDS.get(key, set()):
         return "單人戰鬥採自身 BUFF，不使用隊友或隊伍作用範圍"
+    if field == "range" and kind in {"cure", "statusRecovery", "detoxify"}:
+        return "單人戰鬥的解狀態技能施放於自身"
+    if field == "range" and key == "MO_BODYRELOCATION" and kind == "relocate":
+        return "單人戰鬥改為朝面向的固定短距位移"
+    if field == "duration" and key == "AM_ACIDTERROR":
+        return "Duration1 用於非 Renewal 的破壞防具機率，Renewal 出血取 Duration2"
+    if field == "area" and kind == "peacefulBreak":
+        return "單人戰鬥改為自身站立回復"
+    if field == "range" and kind in {"chainAction", "tripleAttack", "doubleAttack"}:
+        return "普攻觸發技能沿用該次普攻的目標與射程"
+    if field == "duration" and kind in {"starComfort", "starFusion"}:
+        return "攜帶後依職業或靈魂條件整場生效"
     if key == "CR_PROVIDENCE" and skill["kind"] == "selfSong" and field in SONG_FIELDS:
         return "神祐之光隨配置套用自身抗性"
     if key in {"SG_FEEL", "SG_HATE"} and skill["kind"] in {"starFeel", "starHate"} and field in {"range", "fixed"}:
         return "拳聖前置技能由職業配置解鎖，沒有局內施放"
-    kind = skill["kind"]
     if kind == "selfSong" and skill["target"] == "Self" and field in SONG_FIELDS:
         return "演奏與共奏改為攜帶後整場生效的自身 BUFF"
     if kind == "classSpirit" and skill.get("classSpirit") and field in SPIRIT_FIELDS:

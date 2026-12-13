@@ -218,7 +218,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "back_stab") return "移動到敵人另一側並攻擊，造成 " + (300 + 40 * rank) + "％武器傷害，基礎暈眩率 " + (5 + 2 * rank) + "％，持續4.5秒。";
   if (id === "ro_am_learningpotion") return "藥水投擲回復倍率增加"+5*rank+"個百分點；強酸攻擊增加100個百分點傷害倍率。";
   if (id === "potion_pitcher") return "自動對自己投擲藥水，回復HP；受VIT、知識藥水及鍊金術師靈魂影響，不消耗SP或道具。";
-  if (id === "acid_terror") return "造成 "+(200*rank)+"％無屬性物理傷害，習得知識藥水額外增加100個百分點，出血機率"+3*rank+"％，持續108秒。";
+  if (id === "acid_terror") return "造成 "+(200*rank)+"％無屬性物理傷害，習得知識藥水額外增加100個百分點，出血機率"+3*rank+"％，持續"+survivorRenewalValue(skill.duration2,rank)/1000+"秒。";
   if (id === "intimidate") return "對目標周圍造成 "+(100+30*rank)+"％武器屬性範圍傷害，不需隱匿、不傳送。";
   if (id === "raid") return "解除隱匿並攻擊周圍5×5格，造成 " + (50 + 150 * rank) + "％武器傷害，附帶暈眩與黑暗。10秒內目標承傷增加30％，Boss 增加15％。";
   if (id === "holy_cross") return "造成 " + (100 + 35 * rank) + "％聖屬性物理傷害，雙手槍為 " + (100 + 70 * rank) + "％，顯示2段。基礎黑暗率 " + 3 * rank + "％，持續18秒。";
@@ -749,7 +749,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       const cost = Math.floor(game.stats.maxHp * .05);
       if (game.hp <= cost || survivorNinjaSoulActive(game)) return false;
       game.hp -= cost;
-      survivorSetRenewalBuff(game, weapon.id, 5 + rank, stats => {
+      survivorSetRenewalBuff(game, weapon.id, seconds, stats => {
         stats.str += rank;
         stats.int += rank;
       });
@@ -757,7 +757,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     }
     case "mirrorImage": {
       if (!survivorNinjaSoulActive(game) || survivorMirrorImageActive(game)) return false;
-      const duration = 5 + rank * .5;
+      const duration = seconds;
       game.survivorMirrorImage = {charges: Math.ceil(rank / 2), end: game.time + duration};
       survivorClearNinjaSoul(game);
       game.addBuff("ro_mirror_image", 1, duration, weapon.id);
@@ -776,14 +776,14 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       if(!context?.mainWeapon||!context.complete||context.dualWield)return false;
       if(mode==="adrenaline"&&(!["1hAxe","2hAxe","Mace"].includes(context.weaponType)||game.survivorRenewalBuffs?.get("ro_bs_adrenaline2")?.until>game.time))return false;
       const key=mode==="adrenaline"?"renewalAdrenaline":"renewalOverthrust";
-      survivorSetRenewalBuff(game,weapon.id,Math.min(10,Math.max(5,rank*2)),stats=>{stats.ext[key]=mode==="adrenaline"?.3:rank*5;});
+      survivorSetRenewalBuff(game,weapon.id,seconds,stats=>{stats.ext[key]=mode==="adrenaline"?.3:rank*5;});
       return true;
     }
     case "weaponPerfection":
     case "maximizeWeapon": {
       if (!game.stats.ext?.renewalLoadout?.mainWeapon || game.stats.ext.renewalLoadout.dualWield) return false;
       const key=mode==="weaponPerfection"?"renewalIgnoreSize":"renewalMaximize";
-      survivorSetRenewalBuff(game,weapon.id,Math.min(10,Math.max(5,rank*2)),stats=>{stats.ext[key]=true;});
+      survivorSetRenewalBuff(game,weapon.id,seconds,stats=>{stats.ext[key]=true;});
       return true;
     }
     case "lexAeterna":
@@ -848,7 +848,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     }
     case "poisonReact": {
       if(game.survivorPoisonReact?.until>game.time)return false;
-      const duration=Math.min(10,5+rank*.5);
+      const duration=seconds;
       game.survivorPoisonReact={rank,charges:Math.floor(rank/2),until:game.time+duration,boost:false};
       game.addBuff("ro_poisonreact",1,duration,weapon.id);
       return true;
@@ -869,7 +869,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       return true;
     case "endure": {
       if (game.survivorEndure?.until > game.time) return false;
-      const duration = 5 + .5 * rank;
+      const duration = seconds;
       game.survivorEndure = {rank, until: game.time + duration, remaining: 7};
       game.addBuff("ro_endure", 1, duration, weapon.id);
       return true;
@@ -2517,7 +2517,7 @@ function survivorVanishingSlash(game, weapon, skill, target, rank) {
     fromX: game.player.x, fromY: game.player.y,
   }));
   coffeePlayImpact(game, target, survivorSkillFx[element] ?? "str_dkhit");
-  const duration = Math.min(10, 5 + rank * .5);
+  const duration = survivorRenewalValue(skill.duration,rank)/1000;
   if (!(game.hiddenUntil >= game.time + duration)) {
     game.hidePlayer(duration);
     game.survivorHideSkill = "hiding";
@@ -3323,7 +3323,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       const hit = {src: weapon.id, element: attackElement, part: weapon.survivorHindsightProc ? "自動念咒" : weapon.survivorEquipmentProcRank ? "裝備自動詠唱" : "技能", fromX: x, fromY: y, ...(weapon.survivorEquipmentProcRank?{survivorEquipmentProc:true,survivorAttackKind:skill.magic?"magic":"weapon"}:{}), ...(skill.magic===true?{survivorAttackKind:"magic"}:{})};
       if (weapon.id === "acid_terror") {
         if(game.skillLevel?.("ro_am_learningpotion")>0)multiplier+=1;
-        Object.assign(hit,{survivorAttackKind:"weapon",ignoreFlee:true,afterHit:(battle,target,dealt)=>{if(dealt>0)survivorGunBleeding(battle,target,rank,108,Math.random,"acid_terror");}});
+        Object.assign(hit,{survivorAttackKind:"weapon",ignoreFlee:true,afterHit:(battle,target,dealt)=>{if(dealt>0)survivorGunBleeding(battle,target,rank,survivorRenewalValue(skill.duration2,rank)/1000,Math.random,"acid_terror");}});
       }
       if (piercingShot) {
         const rifle = game.stats.ext?.renewalLoadout?.weaponType === "Rifle" || game.loadout?.weapon?.wtype === "라이플";

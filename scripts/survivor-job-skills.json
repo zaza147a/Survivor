@@ -1526,7 +1526,8 @@
       "name": "毒性反彈",
       "rank": 10,
       "kind": "poisonReact",
-      "target": "Self"
+      "target": "Self",
+      "duration": [5500, 6000, 6500, 7000, 7500, 8000, 8500, 9000, 9500, 10000]
     },
     "ro_as_right": {
       "key": "AS_RIGHT",
@@ -1763,7 +1764,8 @@
       "name": "速度激發",
       "rank": 5,
       "kind": "adrenaline",
-      "target": "Self"
+      "target": "Self",
+      "duration": [5000, 5000, 6000, 8000, 10000]
     },
     "ro_bs_adrenaline2": {
       "key": "BS_ADRENALINE2",
@@ -1808,14 +1810,16 @@
       "name": "武器值最大化",
       "rank": 5,
       "kind": "maximizeWeapon",
-      "target": "Self"
+      "target": "Self",
+      "duration": [5000, 5000, 6000, 8000, 10000]
     },
     "ro_bs_overthrust": {
       "key": "BS_OVERTHRUST",
       "name": "凶砍",
       "rank": 5,
       "kind": "overthrust",
-      "target": "Self"
+      "target": "Self",
+      "duration": [5000, 5000, 6000, 8000, 10000]
     },
     "ro_bs_skintemper": {
       "key": "BS_SKINTEMPER",
@@ -1828,7 +1832,8 @@
       "name": "無視體型攻擊",
       "rank": 5,
       "kind": "weaponPerfection",
-      "target": "Self"
+      "target": "Self",
+      "duration": [5000, 5000, 6000, 8000, 10000]
     },
     "ro_bs_weaponresearch": {
       "key": "BS_WEAPONRESEARCH",
@@ -3573,7 +3578,8 @@
         200,
         200
       ],
-      "delay": 1000
+      "delay": 1000,
+      "duration": [5500, 6000, 6500, 7000, 7500, 8000, 8500, 9000, 9500, 10000]
     },
     "lightning_strike": {
       "key": "NJ_HUUJIN",
@@ -3836,7 +3842,8 @@
         300
       ],
       "hits": -2,
-      "element": "Weapon"
+      "element": "Weapon",
+      "duration": [5500, 6000, 6500, 7000, 7500, 8000, 8500, 9000, 9500, 10000]
     },
     "ro_nj_kirikage": {
       "key": "NJ_KIRIKAGE",
@@ -3944,7 +3951,8 @@
         600,
         400,
         200
-      ]
+      ],
+      "duration": [6000, 7000, 8000, 9000, 10000]
     },
     "ro_nj_raigekisai": {
       "key": "NJ_RAIGEKISAI",
@@ -5114,7 +5122,8 @@
       "rank": 10,
       "kind": "endure",
       "cd": 10000,
-      "target": "Self"
+      "target": "Self",
+      "duration": [5500, 6000, 6500, 7000, 7500, 8000, 8500, 9000, 9500, 10000]
     },
     "ro_sm_fatalblow": {
       "key": "SM_FATALBLOW",
