@@ -93,6 +93,27 @@ def main():
     report["sourceAudit"] = source_audit
     coverage = formula_coverage(report["skills"], catalog, regression)
     report["formulaCoverage"] = coverage
+    # These conditional passives are covered by dedicated regression fixtures,
+    # not by a direct comparison of derived stats in the built-client probe.
+    special_passives = {
+        "ro_sm_fatalblow": "Fatal Blow starts at Bash six and uses Base level without changing damage",
+        "dagger_throwing": "Shuriken Training adds exactly three damage per learned level",
+        "chain_action": "Chain Action all learned ranks and non-pistol exclusion",
+        "peco": "Riding penalties diminish by Cavalier Mastery rank and Quicken requires a two-handed sword",
+        "ro_rg_snatcher": "Shared steal/gank reward and duplicate prevention regression",
+        "ro_sg_feel": "Star Feel and Hate unlock the correct family by learned rank; Knowledge is Fusion prerequisite",
+        "ro_sg_hate": "Star Feel and Hate unlock the correct family by learned rank; Knowledge is Fusion prerequisite",
+        "ro_sg_knowledge": "Star Feel and Hate unlock the correct family by learned rank; Knowledge is Fusion prerequisite",
+    }
+    report["conditionalPassiveCoverage"] = {
+        "status": "suite-passed" if regression == 0 else "suite-not-passed",
+        "fixtures": special_passives,
+        "limitation": "Dedicated regression evidence, not browser observation or direct stat-change evidence.",
+    }
+    report["summary"].append(
+        f"條件式被動與前置技能 {len(special_passives)} 項已登錄獨立回歸依據；"
+        + ("回歸通過" if regression == 0 else "回歸未通過")
+    )
     formula_line = (f"攻擊公式全等級矩陣已登錄 {coverage['mappedCount']}／{coverage['attackCount']} 招，"
                     f"未登錄 {coverage['unmappedCount']} 招（不代表完全未測）")
     report["summary"].append(formula_line)
