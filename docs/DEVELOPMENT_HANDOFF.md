@@ -803,3 +803,6 @@
 
 - 前批 90bd418，CI 49069877903 成功，實際 Node 摘要 1777 tests／1777 pass／0 fail，正式報表 89/107 招登錄。752dfd6 新增 40 個獨立等級案例：四種傷害陷阱各五級、火焰之壁十級、隨機技能十級，確認觸發、傷害範圍、異常、消耗、火牆充能及委派火箭術。73db070 登錄上述六招及既有五招單級測試（毒刃、公牛之眼、投擲硬幣、動物猛擊、發勁），清單共 100 ID。
 - 預計剩七招：demonstration、venom_dust、chain_combo、combo_finish、asura_strike、finger_offensive、magnus_exorcismus。這些為原生實作，需檢查正式引擎入口而非通用模擬攻擊函式。新 CI 待確認；火牆排程和陷阱案例仍需 CI 驗證，未部署、未完成固定來源獨立核對與瀏覽器驗收。
+
+### User-approved ROCalculator profiles (2026-12-13)
+- 002fa98 ports chain_combo, combo_finish, finger_offensive, asura_strike, magnus_exorcismus to Renewal override routing using user-approved Landgris/ROCalculator data/skills_zero.json (Asura also data/skills.json). Preserve pinned timing; not a claim of exact pinned rAthena ratio parity. Asura uses ATK*8+250+150*rank, neutral and defense bypass, no SP scaling or cost; balance later. Magnus uses rank hits per 3s pulse, 130% versus specified enemies, 112px radius provisional. cad00cf adds 30 all-rank regression cases. CI pending; do not register these five as passed before verification. Remaining native demonstration and venom_dust need explicit field behavior. Browser animation/audio, full expedition and exact presentation remain unverified. No deployment or merge.
