@@ -59,6 +59,13 @@ function survivorRegisterSourceSkills() {
 let survivorPreview = null;
 const survivorPreviewJobs = [...Wt, ...za.filter(job => job.rank === 2)];
 const survivorPreviewLimit = 3;
+const survivorPreviewTargets = {
+  ro_pr_turnundead: "zombie",
+  magnus_exorcismus: "zombie",
+  signum_crucis: "zombie",
+  beast_strafing: "smokie",
+  ro_gs_bullseye: "smokie",
+};
 
 function survivorPreviewCharacter(form) {
   const id = form === "dancer" ? "bard" : form;
@@ -187,6 +194,7 @@ function survivorMountSkillPreview() {
 async function survivorStartPreview(form, skills, reopen) {
   if (survivorPreview || W || ce) throw Error("Session already active");
   const c = survivorPreviewCharacter(form);
+  const targetId = skills.map(id => survivorPreviewTargets[id]).find(Boolean) ?? "poring";
   if (!survivorEquipPreviewWeapons(c,skills)) throw new RangeError("所選技能需要不同裝備，請分開試用。");
   if (skills.some(id => id === "brandish_spear" || id === "peco" || id === "ro_kn_cavaliermastery")) {
     c.roSkills = {...c.roSkills, peco: 1};
@@ -236,7 +244,7 @@ async function survivorStartPreview(form, skills, reopen) {
       ...(skills.includes("thunderstorm") ? ["str_thunderstorm"] : [])].filter(fx => fx && re.strs.has(fx)))];
     const [sheets] = await Promise.all([
       Ta(Cn(c), c.look, gear), re.loadMap("endless"),
-      re.loadSheets([...new Set([...eW(coffeeTrainingScript()), "fx_angelwing", "fx_angelfeather",
+      re.loadSheets([...new Set([...eW(coffeeTrainingScript(targetId)), "fx_angelwing", "fx_angelfeather",
         ...skills.map(id => survivorRenewalImpactFx[id]).filter(fx => fx && re.sheets.has(fx)),
         ...(skills.some(id => survivorArrowIds.has(id) || id === "arrow_shower") && re.sheets.has("fx_arrow") ? ["fx_arrow"] : []),
         ...(skills.includes("soul_strike") && re.sheets.has("fx_particle1") ? ["fx_particle1"] : []),
@@ -277,14 +285,16 @@ async function survivorStartPreview(form, skills, reopen) {
     // Preserve basic attacks when a selected passive needs that damage route.
     const basicWeapon = game.weapons.find(weapon => weapon.id === game.basicAttack);
     if (basicWeapon && !skills.some(id => ["mild_wind","tornado_kick","heel_drop","roundhouse","counter_kick","hindsight","chain_action","ro_mo_ironhand","ro_sa_advancedbook","ro_pr_lexaeterna","ro_pr_aspersio","ro_sa_flamelauncher","ro_sa_frostweapon","ro_sa_lightningloader","ro_sa_seismicweapon"].includes(id))) basicWeapon.timer = 1e8;
-    coffeePlaceTargets(game);
+    coffeePlaceTargets(game, targetId);
     game.gainExp = () => {};
     await game.world3d.whenReady();
     document.getElementById("splash").hidden = true;
+    dock.dataset.target = targetId;
     dock.hidden = false;
     survivorBindAttackElementSelectors(game,"survivor-preview-attack-element-",()=>survivorPreview===room);
     for(const kind of ["wind","converter","arrow"]){const selector=survivorPreviewElement("attack-element-"+kind);const change=selector.onchange;selector.onchange=()=>{change?.();if(survivorPreview===room&&basicWeapon)basicWeapon.timer=0;};}
-    survivorPreviewElement("active").textContent = La(_e(c.job), c.look.gender) + " · " + skills.map(id => d(we[id].name)).join("、");
+    survivorPreviewElement("active").textContent = La(_e(c.job), c.look.gender) + " · " + skills.map(id => d(we[id].name)).join("、") +
+      " · 目標：" + d(Xe[targetId].name);
     speed.onchange = () => { room.speed = Number(speed.value); };
     const relocation=survivorPreviewElement("relocation");
     relocation.hidden=!loadout.survivorRelocation;

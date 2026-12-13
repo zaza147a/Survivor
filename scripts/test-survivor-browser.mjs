@@ -4,6 +4,11 @@ import {writeFileSync,mkdirSync,readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 const url=process.env.SURVIVOR_QA_URL??'http://127.0.0.1:8765/';
 const out=process.env.SURVIVOR_QA_OUTPUT??'browser-evidence';
+const expectedTargets={
+ ro_pr_turnundead:'zombie',magnus_exorcismus:'zombie',signum_crucis:'zombie',
+ beast_strafing:'smokie',ro_gs_bullseye:'smokie',
+};
+const targetAttackCases=new Set(['ro_pr_turnundead','magnus_exorcismus','ro_gs_bullseye']);
 const requiredSounds={
  firebolt:'ef_firearrow',coldbolt:'ef_icearrow',double_strafe:'hit_arrow',
  claymore_trap:'ef_firehit',ro_ht_landmine:'ef_firehit',ro_ht_blastmine:'ef_firehit',
@@ -109,12 +114,16 @@ try{
    await page.locator('#survivor-preview-speed').selectOption('3');
    await page.waitForFunction(()=>document.querySelector('#survivor-preview-meter')?.textContent.includes('HP'),{},{timeout:30000});
    await page.waitForTimeout(1200);
+   const target=await dock.getAttribute('data-target');
+   assert.equal(target,expectedTargets[id]??'poring','Training target for '+id);
    const requiredSound=requiredSounds[id];
-   if(requiredSound) {
+   if(requiredSound||targetAttackCases.has(id)) {
      await page.waitForFunction(()=>{
        const meter=document.querySelector('#survivor-preview-meter')?.textContent??'';
        return /傷害\s+[1-9]/u.test(meter);
      },{},{timeout:90000});
+   }
+   if(requiredSound) {
      await page.waitForFunction(({initialSounds,requiredSound})=>
        window.survivorQAPlayedSounds.slice(initialSounds).some(url=>url.includes('/'+requiredSound)),
        {initialSounds,requiredSound},{timeout:90000});
@@ -133,7 +142,7 @@ try{
    await panel.waitFor({state:'visible',timeout:90000});
    // Reopening can retain selection; reset by changing job.
    const other=jobs.find(j=>j.id!==entry);if(other)await job.selectOption(other.id);
-   evidence.sessions.push({id,job:entry,meter,assets,sounds});
+   evidence.sessions.push({id,job:entry,target,meter,assets,sounds});
    }catch(error){
      evidence.failures.push({id,phase,message:String(error)});console.error('SKILL_FAILURE',id,phase,String(error));
      phase='failure-screenshot';

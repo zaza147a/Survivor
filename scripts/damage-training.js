@@ -12,10 +12,10 @@ function coffeeCastleLocked(stage,c){
   if(stage!=='prt_castle'||!c||localSecondJobId(c)||!sr(c.job).length||coffeePromotionOptions(c.job).length)return false;
   qe('轉職尚未開放','此職業目前沒有開放的二轉路線，請稍後再向隊長報名。',[{label:'確定',primary:true}]);return true;
 }
-function coffeeTrainingScript(){
-  return {...pt.prontera,map:'endless',waves:[{...pt.prontera.waves[0],to:1e12,pool:['poring'],perSecond:0,maxAlive:10}],bosses:[],runLength:1e12};
+function coffeeTrainingScript(targetId="poring"){
+  return {...pt.prontera,map:'endless',waves:[{...pt.prontera.waves[0],to:1e12,pool:[targetId],perSecond:0,maxAlive:10}],bosses:[],runLength:1e12};
 }
-function coffeePlaceTargets(game){
+function coffeePlaceTargets(game,targetId="poring"){
   const gap=42, bounds=game.bounds,midX=(bounds.x0+bounds.x1)/2,midY=(bounds.y0+bounds.y1)/2;
   const valid=(x,y)=>x>=bounds.x0&&x<=bounds.x1&&y>=bounds.y0&&y<=bounds.y1&&(!game.walk||game.walk.walkable(x,y));
   let best=null,distance=Infinity;
@@ -38,7 +38,7 @@ function coffeePlaceTargets(game){
     receiveHit(Math.max(1,Math.floor(game.stats.maxHp*.08)),attacker,false,element,ordinary);
   };
   for(let i=0;i<10;i++){
-    const x=best.x+(i-4.5)*gap,y=best.y,enemy=game.spawnEnemy('poring',1,false,{x,y});
+    const x=best.x+(i-4.5)*gap,y=best.y,enemy=game.spawnEnemy(targetId,1,false,{x,y});
     enemy.coffeeDummy=true;
     // Keep ordinary maximum health for percentage-based skills, but never consume hit points.
     for(const [key,value] of Object.entries({x,y,hp:enemy.maxHp})){
