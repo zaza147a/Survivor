@@ -809,3 +809,7 @@
 
 ### Final native attack overrides (2026-12-13)
 - 2f80f24 learned-rank assertion correction; CI 49072118075 success. 92dac260 ports demonstration and venom_dust to explicit field lifecycle, using pinned catalog durations and existing fire ratio/poison implementation. One active field per skill, 1s pulse and 80/48px radius are provisional solo adaptations; poison does not affect MVP. f3da469 records renewalPoisonUntil in built-client acceptance. 96b920e adds 15 all-rank full-lifetime fixtures. Final seven groups now registered (107/107 expected); latest CI pending, not yet all passed. Pending actual browser, visual/audio, full expedition, support and passive effect depth; no merge/deployment. No offline or class balance work.
+
+### Browser acceptance pipeline (2026-12-13)
+- CI 49072246315 passed 1947/1947 regressions, 107/107 attack formula groups and 746/746 attack activation rank cases. CI 49072387824 passed final seven preview FX preload patch 8acd694.
+- e3ea032 adds scripts/test-survivor-browser.mjs, covering all visible job skill cards plus eight representative actual preview sessions. fe1499e adds an isolated Chromium CI job, static localhost build, JSON evidence and screenshots. First browser CI result pending. Smoke checks do not establish per-skill damage, animation or audio correctness; expand to all 306 applicable skills after browser bootstrap is verified. Remaining eight special passives and full expedition acceptance still pending. No production deployment or merge.
