@@ -4003,3 +4003,41 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
    });
  }
 
+ // Batch coverage of remaining ordinary attacks and weapon-specific Holy Cross.
+ for(const [id,max,count,amount] of [
+   ["ro_gs_dust",10,l=>1,l=>100+50*l],
+   ["ro_gs_fullbuster",10,l=>1,l=>300+100*l],
+   ["rapid_shower",10,l=>5,l=>(500+50*l)/5],
+   ["spread_attack",10,l=>1,l=>100+30*l],
+   ["tracking",10,l=>1,l=>200+100*l],
+   ["bowling_bash",10,l=>2,l=>100+40*l],
+   ["shield_boomerang",5,l=>1,l=>80*l],
+   ["intimidate",5,l=>1,l=>100+30*l],
+   ["ro_nj_bakuenryu",5,l=>3,l=>Math.round((150+150*l)/3)],
+   ["huuma",5,l=>[3,3,4,4,5][l-1],l=>Math.round((250*l-50)/[3,3,4,4,5][l-1])],
+   ["kunai",5,l=>3,l=>100*l],
+   ["shuriken",10,l=>1,l=>100+5*l],
+   ["frost_nova",10,l=>1,l=>100+10*l],
+ ]){
+   for(let rank=1;rank<=max;rank++){
+     test(`Additional attack matrix: ${id} Lv.${rank}`,()=>{
+       const target={x:40,y:0,hp:10000,maxHp:10000,def:{size:0}};
+       const hits=cast(id,rank,{enemies:[target]});
+       assert.equal(hits.length,count(rank),"damage event count");
+       assert.deepEqual(hits.map(hit=>hit.damage),Array(count(rank)).fill(amount(rank)));
+     });
+   }
+ }
+ for(let rank=1;rank<=10;rank++){
+   test(`Holy Cross weapon matrix Lv.${rank}`,()=>{
+     const target={x:40,y:0,def:{}};
+     for(const [ext,damage] of [[{},100+35*rank],[{renewalLoadout:{weaponType:"2hSpear"}},100+70*rank]]){
+       const hits=cast("holy_cross",rank,{enemies:[target],ext});
+       assert.equal(hits.length,1);
+       assert.equal(hits[0].damage,damage);
+       assert.equal(hits[0].effect.element,"holy");
+       assert.ok(Math.abs(hits[0].effect.blindChance-.03*rank)<1e-9);
+       assert.equal(hits[0].effect.blind,18);
+     }
+   });
+ }
