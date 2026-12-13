@@ -3928,3 +3928,27 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
  const preview=readFileSync(new URL("survivor-skill-preview.js",import.meta.url),"utf8");
  assert.match(preview,/局外功能 · 不需戰鬥試玩/);
 });
+
+ // Independent expected values extend the previously reviewed spell formulas
+ // to every learned rank. The mock drains scheduled callbacks synchronously.
+ for(const [id,max,count,amount] of [
+   ["firebolt",10,l=>l,l=>100],
+   ["coldbolt",10,l=>l,l=>100],
+   ["lightning",10,l=>l,l=>100],
+   ["thunderstorm",10,l=>l,l=>100],
+   ["jupitel_thunder",10,l=>l+2,l=>100],
+   ["lord_of_vermilion",10,l=>1,l=>400+100*l],
+   ["storm_gust",10,l=>10,l=>70+50*l],
+   ["earth_spike",5,l=>1,l=>200*l],
+   ["heavens_drive",5,l=>1,l=>125*l],
+   ["ro_mg_fireball",10,l=>1,l=>140+20*l],
+ ]){
+   for(let rank=1;rank<=max;rank++){
+     test(`Spell formula matrix: ${id} Lv.${rank}`,()=>{
+       const target={x:100,y:0,def:{size:0}};
+       const hits=cast(id,rank,{enemies:[target]});
+       assert.equal(hits.length,count(rank),"damage event count");
+       assert.deepEqual(hits.map(hit=>hit.damage),Array(count(rank)).fill(amount(rank)));
+     });
+   }
+ }
