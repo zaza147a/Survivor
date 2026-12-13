@@ -33,6 +33,7 @@ FORMULA_MATRIX = {
     "specialCycle": "meteor_storm grand_cross brandish_spear desperado ro_as_splasher",
     "earlierRankFixtures": "bash double_strafe pierce acid_terror ro_wz_waterball envenom",
     "specialSummonAndCondition": "ro_pr_turnundead ground_drift fire_pillar shield_charge ro_am_spheremine blitz_beat ro_nj_tatamigaeshi warmth_sun ro_sg_moon_warm ro_sg_star_warm",
+    "rogueAndNinjaConditions": "back_stab ro_nj_issen ro_nj_zenynage ro_nj_kaensin raid",
     "taekwonAndEs": "tornado_kick heel_drop roundhouse counter_kick ro_tk_jumpkick estin estun esma",
     "remainingOrdinary": "ro_ba_musicalstrike ro_dc_throwarrow napalm holy_light ro_nj_kirikage ro_nj_kasumikiri triple_action arrow_repel phantasmic_arrow charge_attack cart_revolution sand_attack throw_stone soul_strike frost_diver magnum ro_wz_sightrasher grimtooth",
 }
