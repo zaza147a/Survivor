@@ -12,7 +12,11 @@ const catalog=JSON.parse(readFileSync(new URL('survivor-job-skills.json',import.
 const shard=Number(process.env.SURVIVOR_QA_SHARD??0), shards=Number(process.env.SURVIVOR_QA_SHARDS??1);
 assert.ok(Number.isInteger(shard)&&shard>=0&&shard<shards);
 evidence.shard=shard;evidence.shards=shards;
-page.on('pageerror',e=>evidence.errors.push(e.message));
+let activeSkill=null,phase="bootstrap";
+page.on('pageerror',e=>{
+ const error={id:activeSkill,phase,message:e.message,stack:e.stack};
+ evidence.errors.push(error);console.error("BROWSER_ERROR",JSON.stringify(error));
+});
 page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(url)&&/\/assets\//.test(r.url()))evidence.failedAssets.push({url:r.url(),status:r.status()});});
 try{
  await page.goto(url+'?skills=demo',{waitUntil:'domcontentloaded',timeout:90000});
@@ -36,30 +40,36 @@ try{
  await page.screenshot({path:out+'/skill-catalog.png'});
  // Run a diverse sample first; report actual browser observations separately from the full engine matrix.
  for(const id of assigned){
+   activeSkill=id;phase='selection';
    try{
    const entry=all.get(id);assert.ok(entry,'Missing '+id);
    await job.selectOption(entry);
    await page.locator('[data-skill="'+id+'"]').click();
+   phase='entry';
    await page.locator('#survivor-preview-start').click();
    const dock=page.locator('#survivor-preview-dock');
    await dock.waitFor({state:'visible',timeout:120000});
+   phase='combat';
    await page.locator('#survivor-preview-speed').selectOption('3');
    await page.waitForFunction(()=>document.querySelector('#survivor-preview-meter')?.textContent.includes('HP'),{},{timeout:30000});
    await page.waitForTimeout(1200);
    evidence.sessions.push({id,job:entry,meter:await page.locator('#survivor-preview-meter').textContent()});
    if(evidence.sessions.length===1||['bash','double_strafe','firebolt','asura_strike','magnus_exorcismus'].includes(id))await page.screenshot({path:out+'/'+id+'.png'});
+   phase='exit';
    await page.locator('#survivor-preview-back').click();
    await panel.waitFor({state:'visible'});
    // Reopening can retain selection; reset by changing job.
    const other=jobs.find(j=>j.id!==entry);if(other)await job.selectOption(other.id);
    }catch(error){
-     evidence.failures.push({id,message:String(error)});
+     evidence.failures.push({id,phase,message:String(error)});console.error('SKILL_FAILURE',id,phase,String(error));
      await page.screenshot({path:out+'/failed-'+id+'.png'}).catch(()=>{});
      await page.goto(url+'?skills=demo',{waitUntil:'domcontentloaded'});
      await panel.waitFor({state:'visible',timeout:120000});
    }
    writeFileSync(out+'/report.json',JSON.stringify(evidence,null,2));
+   console.log('SKILL_PROGRESS',shard,evidence.sessions.length,evidence.failures.length,id);
  }
+ activeSkill=null;phase='complete';
  assert.deepEqual(evidence.failures,[]);
  assert.deepEqual(evidence.errors,[]);
  assert.deepEqual(evidence.failedAssets,[]);
