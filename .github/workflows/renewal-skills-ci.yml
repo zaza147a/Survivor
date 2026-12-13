@@ -62,6 +62,12 @@ jobs:
   expedition:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: [prontera, sewer]
+    env:
+      SURVIVOR_QA_EXPEDITION: ${{ matrix.stage }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v4
@@ -84,7 +90,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: survivor-expedition-evidence
+          name: survivor-expedition-evidence-${{ matrix.stage }}
           path: |
             expedition-evidence/
             /tmp/survivor-expedition-http.log

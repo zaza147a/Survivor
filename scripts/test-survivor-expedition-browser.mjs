@@ -5,8 +5,16 @@ import {chromium} from "playwright";
 const url = new URL(process.env.SURVIVOR_QA_URL ?? "http://127.0.0.1:8765/");
 const evidence = process.env.SURVIVOR_QA_OUTPUT ?? "expedition-evidence";
 const bundle = new URL("build/main-B5fPZH1M.js", url).href;
+const fixtures = new Map([
+  ["prontera", {destination: "普隆德拉原野", stageCount: 2, mvpId: "mastering"}],
+  ["sewer", {destination: "普隆德拉地下水道", stageCount: 4, mvpId: "golden_thief_bug"}],
+]);
+const stage = process.env.SURVIVOR_QA_EXPEDITION ?? "prontera";
+const fixture = fixtures.get(stage);
+assert.ok(fixture, `Unknown expedition fixture: ${stage}`);
+const {destination, stageCount, mvpId} = fixture;
 const errors = [];
-const report = {checkpoints: [], errors};
+const report = {stage, stageCount, mvpId, checkpoints: [], errors};
 await mkdir(evidence, {recursive: true});
 const saveReport = () => writeFile(`${evidence}/report.json`, JSON.stringify(report, null, 2));
 
@@ -21,6 +29,7 @@ try {
     const response = await route.fetch();
     const body = await response.text();
     await route.fulfill({response, body: body + `
+const expeditionOutcomes = [];
 export const expeditionQA = {
   read() {
     if (!W || !Ht) return null;
@@ -30,11 +39,16 @@ export const expeditionQA = {
       saved: Ah(Ht.id)?.survivorExpedition ?? null,
       activeMvps: W.bosses.filter(enemy => !enemy.dead && enemy.def.boss === "mvp")
         .map(enemy => ({id: enemy.def.id, bornAt: enemy.bornAt})),
-      defeated: [...W.mvpsKilled],
+      defeated: [...W.mvpsKilled], outcomes: [...expeditionOutcomes],
     };
   },
   holdSurvival() {
     W.god = true;
+    const onGameOver = W.events.onGameOver.bind(W.events);
+    W.events.onGameOver = won => {
+      expeditionOutcomes.push(won);
+      return onGameOver(won);
+    };
     survivorUi.update({autoCards: true});
     W.autoPick = true;
   },
@@ -57,16 +71,16 @@ export const expeditionQA = {
   assert.ok(marker, "遠征隊長未顯示");
   await page.mouse.click(marker.x + marker.width / 2, marker.y + 80);
   await page.getByRole("button", {name: "與隊長交談 空格", exact: true}).click();
-  await page.getByRole("button", {name: /普隆德拉原野/}).click();
+  await page.getByRole("button", {name: new RegExp(destination)}).click();
   await page.getByRole("button", {name: "出發", exact: true}).click();
-  await page.locator("#solo-expedition-stages").selectOption("2");
+  await page.locator("#solo-expedition-stages").selectOption(String(stageCount));
   await page.getByRole("button", {name: "前往野外", exact: true}).click();
   await page.evaluate(async bundle => { window.expeditionQA = (await import(bundle)).expeditionQA; }, bundle);
-  await page.waitForFunction(() => window.expeditionQA.read()?.stage === "prontera");
+  await page.waitForFunction(stage => window.expeditionQA.read()?.stage === stage, stage);
   const read = () => page.evaluate(() => window.expeditionQA.read());
   report.entry = await read();
   assert.equal(report.entry.duration, 600);
-  assert.deepEqual(report.entry.options, {stageCount: 2, mvpId: "mastering"});
+  assert.deepEqual(report.entry.options, {stageCount, mvpId});
   await page.evaluate(() => window.expeditionQA.holdSurvival());
   await page.locator("#solo-speed").selectOption("3");
 
@@ -84,14 +98,15 @@ export const expeditionQA = {
   }
   const finale = report.checkpoints.at(-1).activeMvps;
   assert.equal(finale.length, 1);
-  assert.equal(finale[0].id, "mastering");
+  assert.equal(finale[0].id, mvpId);
   assert.ok(finale[0].bornAt >= 600 && finale[0].bornAt < 600.1);
   await page.evaluate(() => window.expeditionQA.defeatBosses());
   await page.locator("#gameover").waitFor({state: "visible", timeout: 120000});
   report.settlement = await read();
   assert.equal(report.settlement.state, "over");
   assert.equal(report.settlement.saved, null);
-  assert.deepEqual(report.settlement.defeated, ["mastering"]);
+  assert.deepEqual(report.settlement.defeated, [mvpId]);
+  assert.deepEqual(report.settlement.outcomes, [true]);
   assert.deepEqual(errors, []);
   await page.screenshot({path: `${evidence}/settlement.png`, timeout: 90000});
 } catch (error) {
