@@ -393,10 +393,24 @@ const combatSkills=skills.filter(skill=>skill.route!=="utility");
 const fxInventory=JSON.parse(readFileSync(new URL("survivor-character-fx-audit.json", import.meta.url))).skills;
 const assets=combatSkills.map(({id})=>{
   const entry=fxInventory[id];
-  const candidates=Object.entries(entry?.assets??{}).flatMap(([phase,keys])=>[keys].flat().map(key=>{
+  const references=new Map();
+  const record=(phase,key,source)=>{
+    const index=phase+":"+key;
+    if(!references.has(index)) references.set(index,{phase,key,sources:[]});
+    references.get(index).sources.push(source);
+  };
+  for(const [phase,keys] of Object.entries(entry?.assets??{})){
+    for(const key of [keys].flat()) record(phase,key,"inventory");
+  }
+  const impact=q.survivorRenewalImpactFx[id];
+  const projectile=q.survivorThrownFx[id]?.[0];
+  if(impact) record("impact",impact,"runtime");
+  if(projectile) record("projectile",projectile,"runtime");
+  const candidates=[...references.values()].map(reference=>{
+    const key=reference.key;
     const path=manifest.str[key]??manifest.sprites[key]??manifest.fxTextures[key]??manifest.sounds[key];
-    return {phase,key,path:path??null,fileExists:!!path&&existsSync(new URL(path,prefix))};
-  }));
+    return {...reference,path:path??null,fileExists:!!path&&existsSync(new URL(path,prefix))};
+  });
   return {id,listed:!!entry,candidates};
 });
 const missingFxRows=assets.filter(row=>!row.listed).map(row=>row.id);
@@ -410,7 +424,7 @@ const summary=[
   `配置通過 ${configured}／${skills.length-classified}，局外功能分類 ${classified} 項`,
   `攻擊技能 ${attackCount} 招，通過 ${attackRanks} 個施放等級案例，${restoredAttacks} 招完成續戰還原`,
   `最高等級延遲傷害與異常觀測完成 ${continued}／${attackCount} 招`,
-  `特效清冊 ${assets.length-missingFxRows.length}／${assets.length} 招，${assets.filter(row=>row.candidates.length).length} 招列有專屬素材候選`,
+  `特效清冊 ${assets.length-missingFxRows.length}／${assets.length} 招，${assets.filter(row=>row.candidates.length).length} 招有清冊或程式的素材對應`,
   `輔助技能觸發 ${supportActivated}／${supportCount} 招`,
   `被動能力變化 ${passiveStats} 項，條件式或前置技能 ${passiveSpecialCases.size} 項待個別效果驗收`,
   `本輪有 ${failed} 項技能發生自動驗收失敗`,
