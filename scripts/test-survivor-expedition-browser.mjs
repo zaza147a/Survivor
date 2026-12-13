@@ -1,0 +1,103 @@
+import assert from "node:assert/strict";
+import {mkdir, writeFile} from "node:fs/promises";
+import {chromium} from "playwright";
+
+const url = new URL(process.env.SURVIVOR_QA_URL ?? "http://127.0.0.1:8765/");
+const evidence = process.env.SURVIVOR_QA_OUTPUT ?? "expedition-evidence";
+const bundle = new URL("build/main-B5fPZH1M.js", url).href;
+const errors = [];
+const report = {checkpoints: [], errors};
+await mkdir(evidence, {recursive: true});
+const saveReport = () => writeFile(`${evidence}/report.json`, JSON.stringify(report, null, 2));
+
+const browser = await chromium.launch({args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"]});
+try {
+  const page = await browser.newPage({viewport: {width: 960, height: 700}, locale: "zh-TW"});
+  page.setDefaultTimeout(90000);
+  page.on("pageerror", error => errors.push(error.message));
+  // Instrument only the browser fixture. Use the same combat code, clock,
+  // entry screens, card handling and settlement as the built client.
+  await page.route(bundle, async route => {
+    const response = await route.fetch();
+    const body = await response.text();
+    await route.fulfill({response, body: body + `
+export const expeditionQA = {
+  read() {
+    if (!W || !Ht) return null;
+    return {
+      stage: W.stageId, duration: W.runLength(), time: W.time, state: W.state,
+      options: W.script.survivorExpedition,
+      saved: Ah(Ht.id)?.survivorExpedition ?? null,
+      activeMvps: W.bosses.filter(enemy => !enemy.dead && enemy.def.boss === "mvp")
+        .map(enemy => ({id: enemy.def.id, bornAt: enemy.bornAt})),
+      defeated: [...W.mvpsKilled],
+    };
+  },
+  holdSurvival() {
+    W.god = true;
+    survivorUi.update({autoCards: true});
+    W.autoPick = true;
+  },
+  defeatBosses() {
+    for (const boss of [...W.bosses]) W.killEnemy(boss);
+  },
+};
+`});
+  });
+  await page.goto(url.href);
+  await page.locator("#sp-play").click();
+  await page.getByRole("button", {name: "建立", exact: true}).click();
+  await page.locator("#cc-name").fill("遠征驗收");
+  await page.locator("#cc-ok").click();
+  const start = page.getByRole("button", {name: "開始遊戲", exact: true});
+  if (await start.isVisible()) await start.click();
+  const captain = page.getByText("遠征隊長", {exact: true});
+  await captain.waitFor();
+  const marker = await captain.boundingBox();
+  assert.ok(marker, "遠征隊長未顯示");
+  await page.mouse.click(marker.x + marker.width / 2, marker.y + 80);
+  await page.getByRole("button", {name: "與隊長交談 空格", exact: true}).click();
+  await page.getByRole("button", {name: /普隆德拉原野/}).click();
+  await page.getByRole("button", {name: "出發", exact: true}).click();
+  await page.locator("#solo-expedition-stages").selectOption("2");
+  await page.getByRole("button", {name: "前往野外", exact: true}).click();
+  await page.evaluate(async bundle => { window.expeditionQA = (await import(bundle)).expeditionQA; }, bundle);
+  await page.waitForFunction(() => window.expeditionQA.read()?.stage === "prontera");
+  const read = () => page.evaluate(() => window.expeditionQA.read());
+  report.entry = await read();
+  assert.equal(report.entry.duration, 600);
+  assert.deepEqual(report.entry.options, {stageCount: 2, mvpId: "mastering"});
+  await page.evaluate(() => window.expeditionQA.holdSurvival());
+  await page.locator("#solo-speed").selectOption("3");
+
+  for (const second of [120, 300, 480, 600]) {
+    await page.waitForFunction(second => {
+      const run = window.expeditionQA.read();
+      return run && run.time >= second && (second < 600 || run.activeMvps.length > 0);
+    }, second, {timeout: 360000});
+    const observation = await read();
+    report.checkpoints.push(observation);
+    assert.deepEqual(observation.saved, report.entry.options);
+    if (second < 600) assert.deepEqual(observation.activeMvps, []);
+    await saveReport();
+    console.log("EXPEDITION_CHECKPOINT", second, observation.time);
+  }
+  const finale = report.checkpoints.at(-1).activeMvps;
+  assert.equal(finale.length, 1);
+  assert.equal(finale[0].id, "mastering");
+  assert.ok(finale[0].bornAt >= 600 && finale[0].bornAt < 600.1);
+  await page.evaluate(() => window.expeditionQA.defeatBosses());
+  await page.locator("#gameover").waitFor({state: "visible", timeout: 120000});
+  report.settlement = await read();
+  assert.equal(report.settlement.state, "over");
+  assert.equal(report.settlement.saved, null);
+  assert.deepEqual(report.settlement.defeated, ["mastering"]);
+  assert.deepEqual(errors, []);
+  await page.screenshot({path: `${evidence}/settlement.png`, timeout: 90000});
+} catch (error) {
+  report.error = String(error);
+  throw error;
+} finally {
+  await saveReport();
+  await browser.close();
+}

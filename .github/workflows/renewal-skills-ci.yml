@@ -59,3 +59,32 @@ jobs:
           path: |
             browser-evidence/
             /tmp/survivor-http.log
+  expedition:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps --only-shell chromium
+      - name: Build isolated preview
+        run: python3 scripts/prepare-solo-site.py --output /tmp/survivor-expedition-site
+      - name: Run solo expedition through browser settlement
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/survivor-expedition-site > /tmp/survivor-expedition-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node scripts/test-survivor-expedition-browser.mjs
+      - name: Save expedition evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: survivor-expedition-evidence
+          path: |
+            expedition-evidence/
+            /tmp/survivor-expedition-http.log
