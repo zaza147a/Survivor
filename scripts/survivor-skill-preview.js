@@ -196,6 +196,13 @@ async function survivorStartPreview(form, skills, reopen) {
   const c = survivorPreviewCharacter(form);
   const targetId = skills.map(id => survivorPreviewTargets[id]).find(Boolean) ?? "poring";
   if (!survivorEquipPreviewWeapons(c,skills)) throw new RangeError("所選技能需要不同裝備，請分開試用。");
+  if (skills.includes("ro_mo_tripleattack")) {
+    // A legacy starter item with no Renewal stats prevents the combo's basic-attack proc.
+    for (const [slot, uid] of Object.entries(c.equipped)) {
+      const item = c.inventory.find(candidate => candidate.uid === uid);
+      if (item && !survivorOriginalGearStats(item, item.refine ?? 0)) delete c.equipped[slot];
+    }
+  }
   if (skills.some(id => id === "brandish_spear" || id === "peco" || id === "ro_kn_cavaliermastery")) {
     c.roSkills = {...c.roSkills, peco: 1};
   }
@@ -204,6 +211,8 @@ async function survivorStartPreview(form, skills, reopen) {
   survivorPreview = coffeeTraining = room;
   const dock = survivorPreviewElement("dock");
   const telemetry = survivorPreviewElement("meter");
+  telemetry.textContent = "";
+  delete telemetry.dataset.damageBySkill;
   const speed = survivorPreviewElement("speed");
   speed.value = "1";
   const exit = () => {
@@ -284,7 +293,7 @@ async function survivorStartPreview(form, skills, reopen) {
     if (skills.some(id => survivorRenewal[id]?.coins)) game.survivorCoins = 10;
     // Preserve basic attacks when a selected passive needs that damage route.
     const basicWeapon = game.weapons.find(weapon => weapon.id === game.basicAttack);
-    if (basicWeapon && !skills.some(id => ["mild_wind","tornado_kick","heel_drop","roundhouse","counter_kick","hindsight","chain_action","ro_mo_ironhand","ro_sa_advancedbook","ro_pr_lexaeterna","ro_pr_aspersio","ro_sa_flamelauncher","ro_sa_frostweapon","ro_sa_lightningloader","ro_sa_seismicweapon"].includes(id))) basicWeapon.timer = 1e8;
+    if (basicWeapon && !skills.some(id => ["mild_wind","tornado_kick","heel_drop","roundhouse","counter_kick","hindsight","chain_action","ro_mo_ironhand","ro_mo_tripleattack","ro_sa_advancedbook","ro_pr_lexaeterna","ro_pr_aspersio","ro_sa_flamelauncher","ro_sa_frostweapon","ro_sa_lightningloader","ro_sa_seismicweapon"].includes(id))) basicWeapon.timer = 1e8;
     coffeePlaceTargets(game, targetId);
     game.gainExp = () => {};
     await game.world3d.whenReady();
@@ -332,9 +341,13 @@ async function survivorStartPreview(form, skills, reopen) {
       game.advance(ticker.deltaMS * room.speed / 1000);
       game.renderWorld();
       if ((room.nextUpdate ?? -1) > game.time) return;
-      let damage = 0;
       const measured = skills.includes("abracadabra") ? new Set([...skills, ...Object.keys(survivorHindsightRequirements)]) : skills;
-      for (const id of measured) for (const amount of game.dmgLog.get(id)?.values() ?? []) damage += amount;
+      const damageBySkill = Object.fromEntries(Array.from(measured, id => {
+        const total = [...(game.dmgLog.get(id)?.values() ?? [])].reduce((sum, amount) => sum + amount, 0);
+        return [id, total];
+      }));
+      const damage = Object.values(damageBySkill).reduce((sum, amount) => sum + amount, 0);
+      telemetry.dataset.damageBySkill = JSON.stringify(damageBySkill);
       telemetry.textContent = "Lv " + game.level + "　傷害 " + Math.round(damage).toLocaleString() + "　HP " + Math.round(game.hp);
       room.nextUpdate = game.time + .15;
     };

@@ -8,7 +8,12 @@ const expectedTargets={
  ro_pr_turnundead:'zombie',magnus_exorcismus:'zombie',signum_crucis:'zombie',
  beast_strafing:'smokie',ro_gs_bullseye:'smokie',
 };
-const targetAttackCases=new Set(['ro_pr_turnundead','magnus_exorcismus','ro_gs_bullseye']);
+const comboPrerequisites={
+ beast_strafing:['double_strafe','ro_sl_hunter'],
+ chain_combo:['ro_mo_tripleattack'],
+ combo_finish:['ro_mo_tripleattack','chain_combo'],
+};
+const damageCases=new Set(['ro_pr_turnundead','magnus_exorcismus','ro_gs_bullseye','asura_strike']);
 const requiredSounds={
  firebolt:'ef_firearrow',coldbolt:'ef_icearrow',double_strafe:'hit_arrow',
  claymore_trap:'ef_firehit',ro_ht_landmine:'ef_firehit',ro_ht_blastmine:'ef_firehit',
@@ -102,9 +107,16 @@ try{
  for(const id of assigned){
    activeSkill=id;phase='selection';loadedAssets=new Set();
    try{
-   const entry=all.get(id);assert.ok(entry,'Missing '+id);
+   const prerequisites=comboPrerequisites[id]??[];
+   const entry=prerequisites.length?evidence.jobs.find(candidate=>
+     [id,...prerequisites].every(skill=>candidate.cards.some(card=>card.id===skill&&card.enabled)))?.id:all.get(id);
+   assert.ok(entry,'Missing trial configuration for '+id);
    await job.selectOption(entry);
-   await page.locator('[data-skill="'+id+'"]').click();
+   for(const skill of [id,...prerequisites]) await page.locator('[data-skill="'+skill+'"]').click();
+   if(id==='asura_strike') {
+     const description=await page.locator('[data-skill="asura_strike"]').textContent();
+     assert.match(description,/SP 消耗為 0/u);
+   }
    const initialSounds=(await playedSounds()).length;
    phase='entry';
    await page.locator('#survivor-preview-start').click();
@@ -117,18 +129,21 @@ try{
    const target=await dock.getAttribute('data-target');
    assert.equal(target,expectedTargets[id]??'poring','Training target for '+id);
    const requiredSound=requiredSounds[id];
-   if(requiredSound||targetAttackCases.has(id)) {
-     await page.waitForFunction(()=>{
-       const meter=document.querySelector('#survivor-preview-meter')?.textContent??'';
-       return /傷害\s+[1-9]/u.test(meter);
-     },{},{timeout:90000});
+   if(requiredSound||damageCases.has(id)||prerequisites.length) {
+     await page.waitForFunction(skill=>{
+       const damage=document.querySelector('#survivor-preview-meter')?.dataset.damageBySkill??'{}';
+       return JSON.parse(damage)[skill]>0;
+     },id,{timeout:90000});
    }
    if(requiredSound) {
      await page.waitForFunction(({initialSounds,requiredSound})=>
        window.survivorQAPlayedSounds.slice(initialSounds).some(url=>url.includes('/'+requiredSound)),
        {initialSounds,requiredSound},{timeout:90000});
    }
-   const meter=await page.locator('#survivor-preview-meter').textContent();
+   const {meter,damageBySkill}=await page.locator('#survivor-preview-meter').evaluate(element=>({
+     meter:element.textContent,
+     damageBySkill:JSON.parse(element.dataset.damageBySkill??'{}'),
+   }));
    const sounds=[...new Set((await playedSounds()).slice(initialSounds))];
    const assets=[...loadedAssets].sort();
    if(evidence.sessions.length===0||['bash','double_strafe','firebolt','asura_strike','magnus_exorcismus'].includes(id)) {
@@ -142,7 +157,7 @@ try{
    await panel.waitFor({state:'visible',timeout:90000});
    // Reopening can retain selection; reset by changing job.
    const other=jobs.find(j=>j.id!==entry);if(other)await job.selectOption(other.id);
-   evidence.sessions.push({id,job:entry,target,meter,assets,sounds});
+   evidence.sessions.push({id,job:entry,target,prerequisites,meter,damageBySkill,assets,sounds});
    }catch(error){
      evidence.failures.push({id,phase,message:String(error)});console.error('SKILL_FAILURE',id,phase,String(error));
      phase='failure-screenshot';

@@ -55,7 +55,7 @@ const survivorNativeDescriptions = {
   potion_pitcher: "投擲藥水回復生命。",
   call_spirits: "聚集氣彈。",
   fury: "消耗氣彈進入爆氣狀態，提升暴擊率。",
-  asura_strike: "消耗氣彈和剩餘能力資源，對單一目標造成重擊。",
+  asura_strike: "對單一目標造成無屬性重擊，無視防禦與迴避。傷害依 ATK 與技能等級計算，SP 消耗為 0。",
   combo_finish: "接續連環全身掌使用猛龍誇強。",
   chain_combo: "接續三段掌發動連環全身掌。",
   finger_offensive: "消耗氣彈遠距離攻擊。",
