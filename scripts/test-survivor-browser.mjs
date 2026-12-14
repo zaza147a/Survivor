@@ -32,9 +32,10 @@ const damageCases=new Set(['ro_pr_turnundead','magnus_exorcismus','ro_gs_bullsey
  'sand_attack','throw_stone','earth_spike','heavens_drive','jupitel_thunder',
  'lord_of_vermilion','ro_wz_waterball','estin','estun','ro_gs_fling','triple_action',
  'ground_drift','ro_as_splasher','ro_am_spheremine','back_stab','intimidate',
- 'grand_cross','fire_pillar','frost_nova','storm_gust','demonstration']);
+ 'grand_cross','fire_pillar','frost_nova','storm_gust','demonstration',
+ 'ruwach','firebolt','coldbolt','double_strafe','claymore_trap','ro_ht_landmine','ro_ht_blastmine']);
 const requiredSounds={
- ruwach:'ef_ruwach',firebolt:'ef_firearrow',coldbolt:'ef_icearrow',double_strafe:'hit_arrow',
+ sight:'ef_sight',ruwach:'ef_ruwach',firebolt:'ef_firearrow',coldbolt:'ef_icearrow',double_strafe:'hit_arrow',
  claymore_trap:'ef_firehit',ro_ht_landmine:'ef_firehit',ro_ht_blastmine:'ef_firehit',
 };
 mkdirSync(out,{recursive:true});
@@ -119,7 +120,7 @@ try{
  const expected=Object.entries(catalog).filter(([id,skill])=>!["tradeBonus","refineBonus","copySelection"].includes(skill.kind)).map(([id])=>id).sort();
  const missing=expected.filter(id=>!all.has(id));assert.deepEqual(missing,[],"Missing usable catalog skills");
  for(const id of [...damageCases,...Object.keys(requiredSounds),...Object.keys(comboPrerequisites)]) assert.ok(expected.includes(id),'Stale damage fixture: '+id);
- evidence.damageRequired=expected.filter(id=>damageCases.has(id)||requiredSounds[id]||comboPrerequisites[id]?.length);
+ evidence.damageRequired=expected.filter(id=>damageCases.has(id)||comboPrerequisites[id]?.length);
  evidence.damageNotRequired=expected.filter(id=>!evidence.damageRequired.includes(id));
  evidence.expectedCount=expected.length;
  const focusedIds=[...new Set((process.env.SURVIVOR_QA_SKILL??'').split(',').map(id=>id.trim()).filter(Boolean))];
@@ -157,7 +158,7 @@ try{
    const target=await dock.getAttribute('data-target');
    assert.equal(target,expectedTargets[id]??'poring','Training target for '+id);
    const requiredSound=requiredSounds[id];
-   const requiresDamage=!!requiredSound||damageCases.has(id)||prerequisites.length>0;
+   const requiresDamage=damageCases.has(id)||prerequisites.length>0;
    if(requiresDamage) {
      await page.waitForFunction(skill=>{
        const damage=document.querySelector('#survivor-preview-meter')?.dataset.damageBySkill??'{}';
@@ -175,7 +176,7 @@ try{
    }));
    const sounds=[...new Set((await playedSounds()).slice(initialSounds))];
    const assets=[...loadedAssets].sort();
-   if(evidence.sessions.length===0||['bash','double_strafe','firebolt','asura_strike','magnus_exorcismus','ruwach'].includes(id)) {
+   if(evidence.sessions.length===0||['sight','bash','double_strafe','firebolt','asura_strike','magnus_exorcismus','ruwach'].includes(id)) {
      phase='screenshot';
      await capture(id);
    }
@@ -186,6 +187,7 @@ try{
    await panel.waitFor({state:'visible',timeout:90000});
    // Reopening can retain selection; reset by changing job.
    const other=jobs.find(j=>j.id!==entry);if(other)await job.selectOption(other.id);
+   if(id==="sight") assert.equal(damageBySkill[id] ?? 0, 0, "Sight must not damage its revealed target");
    if(requiresDamage) assert.ok(Number.isFinite(damageBySkill[id])&&damageBySkill[id]>0,'Missing positive finite skill damage: '+id);
    evidence.sessions.push({id,job:entry,target,prerequisites,meter,meterReadyMs,damageBySkill,assets,sounds,damageAssertion:requiresDamage?'passed':'not-required',soundAssertion:requiredSound?'passed':'not-required'});
    }catch(error){

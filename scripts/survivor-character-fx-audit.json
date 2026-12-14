@@ -188,6 +188,7 @@
       "kind": "ruwach",
       "assets": {
         "aura": "fx_sight",
+        "castSound": "ef_ruwach",
         "impact": "str_holyhit"
       },
       "status": "mapping-unverified",
@@ -1594,9 +1595,12 @@
     "sight": {
       "key": "MG_SIGHT",
       "name": "火狩",
-      "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "kind": "sight",
+      "assets": {
+        "aura": "fx_sight",
+        "castSound": "ef_sight"
+      },
+      "status": "mapping-unverified",
       "runtimeVerified": false
     },
     "soul_strike": {

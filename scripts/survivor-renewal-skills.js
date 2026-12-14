@@ -1185,7 +1185,7 @@ function survivorSpearTargets(game, target) {
 // Generic element impacts remain only as fallback for unmapped attacks.
 const survivorRenewalImpactFx = Object.freeze({
   ro_ht_landmine: "fx_blast", ro_ht_blastmine: "fx_blast", claymore_trap: "fx_blast", ro_ht_freezingtrap: "str_freeze",
-  ro_ht_flasher: "str_holyhit", sandman: "str_stonecurse", auto_guard: "str_guardstance", ruwach: "fx_sight", desperado: "fx_desperado", ground_drift: "fx_grounddrift",
+  ro_ht_flasher: "str_holyhit", sandman: "str_stonecurse", auto_guard: "str_guardstance", sight: "fx_sight", ruwach: "fx_sight", desperado: "fx_desperado", ground_drift: "fx_grounddrift",
   holy_cross: "str_cross", grand_cross: "str_cross", crazy_uproar: "str_loud", ro_nj_zenynage: "str_maemor",
   flaming_petals: "str_firehit1", ro_nj_hyousensou: "str_waterhit", lightning_strike: "str_windhit1",
   ro_nj_hyousyouraku: "str_waterhit", ro_nj_raigekisai: "str_thunderstorm", ro_nj_kamaitachi: "str_windhit3",
