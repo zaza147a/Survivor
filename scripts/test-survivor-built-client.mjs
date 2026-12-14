@@ -45,7 +45,7 @@ const impactEntry = "function coffeePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout};';
+source += '\nexport const survivorAudit={survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -150,6 +150,49 @@ q.Is.prototype.setStageMood=()=>{};
 q.re.maps.set(q.pt.prontera.map,map);
 const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new q.be,canvas:document.createElement('canvas'),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
 const events=new Proxy({},{get:()=>()=>{}});
+
+function verifyStartingCombatAndMonsterStats() {
+  const catalog = JSON.parse(readFileSync(new URL('survivor-renewal-monsters.json', import.meta.url), 'utf8')).monsters;
+  for (const job of ['archer', 'swordsman']) {
+    const character = q.survivorPreviewCharacter(job);
+    character.stats = {str: 20, agi: 20, vit: 20, int: 20, dex: 40, luk: 30};
+    const game = new q.Is(app, q.Oc(character), {}, {
+      ...q.yg(character), survivorExpeditionVersion: 1, survivorExpedition: {stageCount: 1},
+    }, events, 'prontera');
+    try {
+      const rows = new Map(q.survivorStatusRows(game.stats));
+      assert.equal(rows.get("HIT"), game.stats.ext.renewalDerived.hit);
+      assert.equal(game.stats.doubleChance, 0);
+      const {x, y} = game.player;
+      const primary = game.spawnEnemy("lunatic", game.mobHp, false, {x:x+44,y});
+      const secondary = game.spawnEnemy("lunatic", game.mobHp, false, {x:x+60,y});
+      assert.equal(primary.survivorWalkSpeed, 32000/catalog[1063].WalkSpeed);
+      const mvp = game.spawnBoss("eddga", x+110,y);
+      assert.equal(mvp.maxHp, Math.round(catalog[1115].Hp*game.mobHp));
+      const weapon = game.weapons.find(entry=>entry.id===game.basicAttack);
+      game.walk.lineClear=()=>true;
+      const aim = {kind:"enemy",e:primary,all:[primary]};
+      if (job === 'archer') {
+        game.stats.pierceChance=0;
+        assert.ok(weapon.upgradeAspects().includes("pierce"));
+        assert.equal(weapon.fire(game,aim),true);
+        assert.ok(game.projectiles.some(projectile=>projectile.pierce>=1));
+      } else {
+        const hits=[];
+        game.damageEnemy=(enemy,amount,hit)=>{hits.push({enemy,amount,hit});enemy.hp-=amount;};
+        game.enemiesInRadius=()=>[primary,secondary];
+        assert.equal(weapon.fire(game,aim),true);
+        assert.equal(hits.filter(hit=>hit.enemy===secondary&&hit.hit.part==="Salpicadura").length,1);
+        const initial=weapon.eff("survivorSplash");
+        weapon.applyUpgrade({aspect:"effect",effect:"survivorSplash",amount:1,rarity:0});
+        assert.ok(weapon.eff("survivorSplash")>initial);
+      }
+    } finally {
+      game.destroy();
+    }
+  }
+}
+verifyStartingCombatAndMonsterStats();
 
 function loadExpeditionMap(mapName) {
   const stageMap = json(`maps/${mapName}/map.json`);

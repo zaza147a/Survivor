@@ -4861,7 +4861,7 @@ test("Chain Action all learned ranks and non-pistol exclusion",()=>{
 });
 
  test("Target cards use stored up.targets and preserve distinct targets and original hits",()=>{
-  for(const id of ["bash","double_strafe","firebolt","sonic_blow","ro_tk_jumpkick","charge_attack"]){
+  for(const id of ["bash","double_strafe","firebolt","sonic_blow","ro_tk_jumpkick","charge_attack","ro_wz_waterball"]){
    const skill=renewal[id];if(!skill)continue;
    assert.equal(abilities.survivorMultiTargetSkill(id,skill),true,id);
    const w=registry[id].create();assert.ok(w.upgradeAspects().includes("targets"),id);

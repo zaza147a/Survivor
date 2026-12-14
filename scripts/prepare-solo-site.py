@@ -265,6 +265,9 @@ function survivorIncomingBaseDamage(game,enemy,nativeDamage){
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   if(!monster)return nativeDamage;
   const original=survivorEffectiveMonsterStats(game,enemy,monster);
+  if(survivorExpeditionMonster(game,enemy)?.Modes?.Mvp){
+    nativeDamage=enemy.def.damage*game.mobDmg;
+  }
   return renewalScaledMonsterNormalAttack(original,enemy.def.damage,nativeDamage,ge())??nativeDamage;
 }
 function survivorEquipmentAutocast(game,enemy,hit,damage){
@@ -326,6 +329,39 @@ function survivorIncomingNormal(game,enemy){
   const attacker=survivorEffectiveMonsterStats(game,enemy,monster);
   return renewalNormalAttackAvoidance(attacker,derived,{luckyRoll:ge(),hitRoll:ge()});
 }
+function survivorExpeditionMonster(game,enemy){
+  if(game.script?.survivorExpeditionVersion!==1)return null;
+  return renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
+}
+function survivorApplyMonsterSpawnStats(game,enemy){
+  const original=survivorExpeditionMonster(game,enemy);
+  if(!original)return;
+  const scale=original.Modes?.Mvp ? game.mobHp : enemy.maxHp/Math.max(1,enemy.def.hp);
+  enemy.maxHp=enemy.hp=Math.max(1,Math.round(original.Hp*scale));
+  if(original.WalkSpeed>0)enemy.survivorWalkSpeed=32000/original.WalkSpeed;
+}
+function survivorMonsterExperience(game,enemy){
+  const original=survivorExpeditionMonster(game,enemy);
+  const multiplier=(enemy.elite?5:1)*survivorCelestialExp(game,enemy);
+  game.charExp.kill(original?.Level??enemy.def.level,(original?.BaseExp??enemy.def.exp)*multiplier,
+    original ? original.JobExp*multiplier : undefined);
+}
+function survivorMonsterMoveSpeed(enemy){
+  return enemy.survivorWalkSpeed??enemy.def.speed;
+}
+function survivorStatusRows(stats){
+  const data=stats.ext?.renewalDerived;
+  const rows=[["MaxHP",Math.round(stats.maxHp)]];
+  if(data){
+    for(const [label,key] of [["素質 ATK","statusAtk"],["素質 MATK","statusMatk"],["HIT","hit"],["FLEE","flee"],
+      ["裝備 DEF","hardDef"],["素質 DEF","softDef"],["裝備 MDEF","hardMdef"],["素質 MDEF","softMdef"]]){
+      rows.push([label,data[key]]);
+    }
+    rows.push(["CRI",data.criticalTenths/10],["完全迴避",data.perfectFleeTenths/10]);
+    if(Number.isFinite(data.equipmentAspd))rows.push(["ASPD",Math.round(data.equipmentAspd*100)/100]);
+  }
+  return rows;
+}
 function survivorRefreshRenewalStats(stats){
   const context=stats.ext?.renewalLoadout;
   if(!context||!Number.isInteger(context.level)||context.level<1)return;
@@ -379,6 +415,32 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'applyStats:v=>o.forEach(x=>x(v)),mods:e',
                           'applyStats:v=>{o.forEach(x=>x(v));v.ext.renewalLoadout=survivorRenewalLoadout(a);survivorRefreshRenewalStats(v)},mods:e')
     source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'survivorRefreshRenewalStats(t),Nm(t,i,o.id),this.secondJob=i>=2;')
+    # Scale ordinary HP at the spawn boundary and use the Renewal MVP baseline.
+    source = replace_once(source, 'i&&(o.maxHp=o.hp=Math.max(1,Math.round(o.maxHp*i/n.hp)))',
+                          'i&&!survivorExpeditionMonster(this,o)?.Modes?.Mvp&&(o.maxHp=o.hp=Math.max(1,Math.round(o.maxHp*i/n.hp)))')
+    source = replace_once(source, 'i.boss&&this.bossBrains.set(u,this.bossBrain(u)),this.enemies.push(u)',
+                          'survivorApplyMonsterSpawnStats(this,u),i.boss&&this.bossBrains.set(u,this.bossBrain(u)),this.enemies.push(u)')
+    # Use the same Renewal values in the character panel and the live run.
+    start = source.index('const le=L(),Ge=T1(t),Pe=le.pierceChance+_E(Ge),Je=')
+    end = source.index('const $t=bb(t);Se("cp-stats")', start)
+    source = source[:start] + 'const Je=survivorStatusRows(L());' + source[end:]
+    source = replace_once(source, 'for(const[h,m,f]of HL){const g=h==="Perforación",y=m(e)+(g?r:0),p=m(t)+(g?r:0);Math.abs(y)<1e-6&&Math.abs(p)<1e-6&&!(g&&l)||(c(h,y,p,f),g&&this.basicPierce(e,r,c))}',
+                          'const total=new Map(survivorStatusRows(t)),before=new Map(survivorStatusRows(e));for(const[label,value]of total){const base=before.get(label)??value;if(Number.isFinite(base)&&Number.isFinite(value))c(label,base,value,Number.isInteger(base)&&Number.isInteger(value)?"int":"dec")}')
+    source = replace_once(source, '(l.doubleChance+c.double)>0', 'c.double>0')
+    source = replace_once(source, 'Math.min(1,l.doubleChance+c.double)', 'Math.min(1,c.double)')
+    source = replace_once(source, '{id:"double",group:"pace",name:"Doble casteo",per:a=>d("+{v} de probabilidad de doble casteo",{v:hs(.02*a)}),apply:(a,e)=>a.doubleChance+=.02*e},', '')
+    source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'Nm(t,i,o.id),t.doubleChance=0,this.secondJob=i>=2;')
+    source = replace_once(source, 'return Nm(e,s.rank??1,s.id),e.damageReduction', 'return Nm(e,s.rank??1,s.id),e.doubleChance=0,e.damageReduction')
+    start = source.index('const s=jv(),n=da.reduce')
+    end = source.index('<div class="wk-out-foot', start)
+    source = source[:start] + '''const n=da.reduce((total,stat)=>total+Fk(ys.stats[stat.id]),0);let o=1;
+    for(;o<99&&$o(o)<n;)o++;
+    const i=$o(o)>=n, data=renewalPlayerDerivedStats(o,ys.stats), ranged=renewalPlayerDerivedStats(o,ys.stats,"Bow");
+    const rows=[["近戰素質 ATK",data.statusAtk],["遠程素質 ATK",ranged.statusAtk],["武器 ATK",ys.eqAtk],
+      ["素質 MATK",data.statusMatk],["裝備 MATK",ys.eqMatk],["HIT",data.hit],["FLEE",data.flee],
+      ["素質 DEF",data.softDef],["素質 MDEF",data.softMdef],["CRI",data.criticalTenths/10],["完全迴避",data.perfectFleeTenths/10]];
+    e.innerHTML=`<div class="wk-out-group">${rows.map(([label,value])=>`<div class="wk-out-row"><span>${label}</span><b>${value}</b></div>`).join("")}</div>
+    ''' + source[end:]
     # Score only the same original card effects applied by the character stat path.
     source = replace_once(source, 'function Wl(a,e){const t=typeof a=="number"?Zt[a]:a;return t?Wu(t.bonuses.reduce((s,n)=>s+gg(n,e),0)):0}',
                           'function Wl(a,e){const id=typeof a==="number"||typeof a==="string"?a:a?.id;if(id==null)return 0;return Wu(X_({apply:stats=>survivorApplyOriginalCard(stats,id)},e))}')
@@ -404,8 +466,8 @@ function survivorRefreshRenewalStats(stats){
                           'Math.min(e.slowUntil>this.time?.5:1,survivorSuitonAt(this,e)?2/3:1,survivorEsEffectActive(this,e,\"ro_sl_swoo\")?.25:1)')
     source = replace_once(source, 'const g=this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))',
                           'const g=(renewalPlayerStatusBlocks(this,"move")||survivorBladeStopActive(this)||this.stats.ext?.survivorMadnessCancel||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*survivorTunnelMovement(this)*survivorCastMovementMultiplier(this)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))')
-    source = replace_once(source, "let q=C?0:p.def.speed", "let q=C||p.survivorAnkleUntil>this.time?0:p.def.speed")
-    source = replace_once(source, "n=e.stopped(this.time)?0:e.def.speed", "n=e.stopped(this.time)||e.survivorAnkleUntil>this.time?0:e.def.speed")
+    source = replace_once(source, "let q=C?0:p.def.speed", "let q=C||p.survivorAnkleUntil>this.time?0:survivorMonsterMoveSpeed(p)")
+    source = replace_once(source, "n=e.stopped(this.time)?0:e.def.speed", "n=e.stopped(this.time)||e.survivorAnkleUntil>this.time?0:survivorMonsterMoveSpeed(e)")
     source = replace_once(source, "e.hp-=y;const p=s.combo", "e.hp-=y;if(y>0){e.survivorSleepUntil=0;survivorClearStone(this,e);}const p=s.combo")
     source = replace_once(source, 's||((t.freeze||t.freezeChance)',
                           'survivorEnemyStatusImmune(e)||((t.freeze||t.freezeChance)')
@@ -418,7 +480,11 @@ function survivorRefreshRenewalStats(stats){
                               f'n.{chance}>0&&!survivorEnemyStatusImmune(e)')
     if source.count('this.charExp.kill(e.def.level,e.def.exp*(e.elite?5:1))') != 2:
         raise ValueError("Expected two kill experience paths")
-    source = source.replace('this.charExp.kill(e.def.level,e.def.exp*(e.elite?5:1))', 'this.charExp.kill(e.def.level,e.def.exp*(e.elite?5:1)*survivorCelestialExp(this,e))')
+    source = source.replace('this.charExp.kill(e.def.level,e.def.exp*(e.elite?5:1))', 'survivorMonsterExperience(this,e)')
+    source = replace_once(source, 'kill(e,t){const s=t*this.baseMult*eb(this.level,e);',
+                          'kill(e,t,jobExp){const factor=this.baseMult*eb(this.level,e),s=t*factor;')
+    source = replace_once(source, 'o=s*NL*this.jobMult*(n<0?1:tR**(n+1))',
+                          'o=(jobExp===undefined?s*NL:jobExp*factor)*this.jobMult*(n<0?1:tR**(n+1))')
     source = replace_once(source, 'Math.ceil(e.def.exp/12)', 'Math.ceil(e.def.exp*survivorCelestialExp(this,e)/12)')
     if source.count('M=e.def.exp*e.gemMult*k') != 2:
         raise ValueError("Expected live and sample gem experience paths")
@@ -749,7 +815,13 @@ function survivorRenderSkillTree(character,save){
     if(!progress[target]?.equipment)rC(next);
     save(next);
   };
-  change.style.minHeight="40px";jobs.append(selector,change);root.append(jobs);
+  change.style.minHeight="40px";
+  const jobIcon=re.icons.get("job_"+job);
+  if(jobIcon){
+    const portrait=document.createElement("img");portrait.src=jobIcon;portrait.alt="";
+    portrait.width=40;portrait.height=40;portrait.style.objectFit="contain";jobs.append(portrait);
+  }
+  jobs.append(selector,change);root.append(jobs);
   Se("cp-reset").closest(".cp-reset-row").classList.add("hidden");
   Se("cp-spec-reset").classList.add("hidden");
   const remaining=Math.max(0,character.jobLevel-1-Object.values(progress[job].skills??{}).reduce((sum,n)=>sum+n,0));
@@ -871,6 +943,16 @@ function survivorCreditRunZeny(character,result){
                           '"양손도끼","활","권총","라이플","샷건","개틀링건","그레네이드건","수리검","카타르"]);')
     source = replace_once(source, '샷건:"atk_gun",수리검:"atk_shuriken"',
                           '샷건:"atk_gun",개틀링건:"atk_gun",그레네이드건:"atk_gun",수리검:"atk_shuriken"')
+    # Add one guaranteed pass-through to ranged basics while retaining the existing chance roll.
+    source = replace_once(source, 'pierce:(s.coffeePierce?.()==null?', 'pierce:(this.id===a.basicAttack&&!(s.pierce?.(n)>0)&&!(s.coffeePierce?.()>0)?1:0)+(s.coffeePierce?.()==null?')
+    # Use the native effect-upgrade path so saved upgrades, rerolls and auto-pick work as usual.
+    source = replace_once(source, '_(this,"firedBow",!1);this.cfg=o}shoots(a)',
+                          '_(this,"firedBow",!1);this.cfg=o;if(On(this))this.effects=[...this.effects,{key:"survivorSplash",label:"濺射傷害",base:.15,step:.05,max:1,fmt:"pct",when:game=>game.basicAttack===this.id}]}shoots(a)')
+    # A landed melee basic adds splash at the impact point, through the native damage channel.
+    source = replace_once(source, 'g&&a.addFx(g),a.damageEnemy(v,h,{knock:40,fromX:d.x,fromY:d.y,...u})',
+                          'const hpBeforeSplash=v.hp;g&&a.addFx(g),a.damageEnemy(v,h,{knock:40,fromX:d.x,fromY:d.y,...u})')
+    source = replace_once(source, 'ZP(a,v,c*r.splash,Iu(a,r),u)}return!0}shootArrows',
+                          'ZP(a,v,c*r.splash,Iu(a,r),u);if(this.id===a.basicAttack&&v.hp<hpBeforeSplash){const splash={...r,splash:r.splash+this.eff("survivorSplash"),splashR:Math.max(r.splashR,1)};ZP(a,v,c*(splash.splash-r.splash),Iu(a,splash),u)}}return!0}shootArrows')
     # Save independent cooldowns without serializing casts, targets or idle retry timers.
     source = replace_once(source, 'saveState(){return{id:this.id,level:this.level,rank:this.rank,',
                           'saveState(){return{id:this.id,level:this.level,rank:this.rank,...renewalSaveWeaponCooldown(this),')

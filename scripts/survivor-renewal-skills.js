@@ -2195,8 +2195,9 @@ function survivorDamageIceWall(game,index,amount){
   return true;
 }
 
-function survivorWaterBallCast(game, weapon, skill, target, rank) {
+function survivorWaterBallCast(game, weapon, skill, target, rank, extraTargets=[]) {
   if (!target || target.dead || target.removed || game.survivorWaterBallActive) return false;
+  const targets=[target,...extraTargets];
   const ballCount = survivorRenewalValue(skill.ballCount, rank);
   const token={};game.survivorWaterBallActive=token;
   const mod=weapon.mod(game);
@@ -2205,12 +2206,14 @@ function survivorWaterBallCast(game, weapon, skill, target, rank) {
   let index=0;
   function strike(){
     if(game.survivorWaterBallActive!==token)return;
-    if(target.dead||target.removed||game.hp===0){game.survivorWaterBallActive=null;return;}
-    if(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,target.x,target.y)){
-      game.damageEnemy(target,damage,{...mod.hit,src:weapon.id,element:"water",part:"技能",survivorAttackKind:"magic",fromX:game.player.x,fromY:game.player.y});
-      coffeePlayImpact(game,target,"str_waterhit");
+    const active=targets.filter(enemy=>!enemy.dead&&!enemy.removed&&!(enemy.hiddenUntil>game.time));
+    if(!active.length||game.hp===0){game.survivorWaterBallActive=null;return;}
+    for(const enemy of active){
+      if(game.walk?.lineClear&&!game.walk.lineClear(game.player.x,game.player.y,enemy.x,enemy.y))continue;
+      game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,element:"water",part:"技能",survivorAttackKind:"magic",fromX:game.player.x,fromY:game.player.y});
+      coffeePlayImpact(game,enemy,"str_waterhit");
     }
-    if(++index>=ballCount||target.dead||target.removed){game.survivorWaterBallActive=null;return;}
+    if(++index>=ballCount||active.every(enemy=>enemy.dead||enemy.removed)){game.survivorWaterBallActive=null;return;}
     game.schedule(Math.max(0,castAt+(index+1)*interval-game.time),strike);
   }
   game.schedule(interval,strike);
@@ -3145,7 +3148,9 @@ function survivorJumpKick(game,weapon,target,rank){
   const {player,walk,bounds}=game;
   const dx=target.x-player.x,dy=target.y-player.y,len=Math.hypot(dx,dy);
   if(!weapon.survivorExtraTarget&&len>weapon.reach(game))return false;
-  const distance=Math.max(0,len-24),x=player.x+(len?dx/len*distance:0),y=player.y+(len?dy/len*distance:0);
+  if(weapon.survivorExtraTarget&&walk?.lineClear&&!walk.lineClear(player.x,player.y,target.x,target.y))return false;
+  const distance=weapon.survivorExtraTarget?0:Math.max(0,len-24);
+  const x=player.x+(len?dx/len*distance:0),y=player.y+(len?dy/len*distance:0);
   if(!weapon.survivorExtraTarget&&bounds&&(x<bounds.x0||x>bounds.x1||y<bounds.y0||y>bounds.y1))return false;
   if(!weapon.survivorExtraTarget&&walk&&(!walk.walkable(x,y)||!walk.lineClear(player.x,player.y,x,y)))return false;
   const ratio=weapon.survivorJumpKickRatioOverride??survivorJumpKickRatio(game,rank),mod=weapon.mod(game);
@@ -3632,7 +3637,7 @@ function survivorSetSkillCastTime(weapon, skill){
   weapon.castOffset=0;
 }
 
-function survivorMultiTargetSkill(id,skill){return skill.target==="Attack"&&!skill.area&&!skill.field&&!skill.trap&&!["back_stab","ro_nj_kasumikiri","ro_nj_issen","ro_mo_balkyoung","asura_strike","chain_combo","combo_finish","beast_strafing","estin","estun","esma"].includes(id)&&!Object.hasOwn(survivorKickStances,id)&&!["ro_wz_waterball","ro_am_spheremine","ro_as_splasher"].includes(id);}
+function survivorMultiTargetSkill(id,skill){return skill.target==="Attack"&&!skill.area&&!skill.field&&!skill.trap&&!["back_stab","ro_nj_kasumikiri","ro_nj_issen","ro_mo_balkyoung","asura_strike","chain_combo","combo_finish","beast_strafing","estin","estun","esma"].includes(id)&&!Object.hasOwn(survivorKickStances,id)&&!["ro_am_spheremine","ro_as_splasher"].includes(id);}
 function survivorExtraTargetCount(weapon,game){
   const mod=weapon.mod(game);
   return Math.max(0,Math.floor((weapon.up?.targets??0)+(mod.targets??0)+(weapon.countUnit?.()==="objetivo"?(mod.count??0):0)));
@@ -3668,6 +3673,7 @@ function survivorRenewalWeapon(id, skill, create) {
     const count=multi?survivorExtraTargetCount(weapon,game):0;
     const primary=resolved.e;
     const extra=count&&primary&&game.priorityEnemies? [...new Set(game.priorityEnemies(count+1,weapon.reach(game)))].filter(e=>e!==primary&&!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.hypot(e.x-game.player.x,e.y-game.player.y)<=weapon.reach(game)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y))).slice(0,count):[];
+    if(id==="ro_wz_waterball")return survivorWaterBallCast(game,weapon,skill,primary,survivorBaseSkillRank(game,weapon),extra);
     const kickRatio=id==="ro_tk_jumpkick"?survivorJumpKickRatio(game,survivorBaseSkillRank(game,weapon)):undefined;
     const fired=survivorRenewalAttack(game,weapon,skill,resolved);
     if(fired)for(const e of extra){
