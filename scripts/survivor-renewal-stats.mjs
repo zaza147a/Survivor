@@ -535,8 +535,8 @@ export function renewalEquipmentFlatBonuses(item){
 
 // Collect constant percentage effects without executing script control flow.
 export function renewalCollectDamageRates(items){
- const result={rangedDamage:0,rangedResistance:0,criticalDamage:0,hardDefRate:0,softDefRate:0};
- const keys={bLongAtkRate:"rangedDamage",bLongAtkDef:"rangedResistance",bCritAtkRate:"criticalDamage",bDefRate:"hardDefRate",bDef2Rate:"softDefRate"};
+ const result={rangedDamage:0,rangedResistance:0,criticalDamage:0,hardDefRate:0,softDefRate:0,hardMdefRate:0,softMdefRate:0,meleeDamage:0,meleeResistance:0,atkRate:0,matkRate:0};
+ const keys={bLongAtkRate:"rangedDamage",bLongAtkDef:"rangedResistance",bCritAtkRate:"criticalDamage",bDefRate:"hardDefRate",bDef2Rate:"softDefRate",bMdefRate:"hardMdefRate",bMdef2Rate:"softMdefRate",bShortAtkRate:"meleeDamage",bShortAtkDef:"meleeResistance",bAtkRate:"atkRate",bMatkRate:"matkRate"};
  for(const item of items){
   if(!["Weapon","Armor","Card"].includes(item?.Type)||typeof item.Script!=="string")continue;
   if(/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(item.Script))continue;
@@ -551,7 +551,7 @@ export function renewalCollectDamageRates(items){
 }
 export function renewalApplyDefenseRates(stats,rates){
  const scale=(value,rate)=>Math.max(0,Math.trunc(value*Math.max(0,100+(rate??0))/100));
- return {...stats,hardDef:scale(stats.hardDef,rates.hardDefRate),softDef:scale(stats.softDef,rates.softDefRate)};
+ return {...stats,hardDef:scale(stats.hardDef,rates.hardDefRate),softDef:scale(stats.softDef,rates.softDefRate),hardMdef:scale(stats.hardMdef,rates.hardMdefRate),softMdef:scale(stats.softMdef,rates.softMdefRate)};
 }
 
 // Keep independent original race, size and element groups. Unknown script
@@ -761,3 +761,6 @@ export function renewalConditionalEquipmentBonuses(item,stats){
  }
  return effects;
 }
+
+// Renewal critical damage is independent of the native Coffee critical baseline.
+export function renewalCriticalMultiplier(rate=0){return Math.max(0,1.4*(1+rate/100));}
