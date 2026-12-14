@@ -2002,13 +2002,269 @@
           "mvp": null
         }
       ]
+    },
+    {
+      "id": "prt_sewb1",
+      "region": "sewer",
+      "source": "npc/re/mobs/dungeons/prt_sew.txt",
+      "monsters": [
+        {
+          "id": 1051,
+          "name": "THIEF_BUG",
+          "level": 21,
+          "weight": 40,
+          "spawnType": "monster",
+          "cardIds": [
+            4016
+          ],
+          "nativeId": "thief_bug",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1048,
+          "name": "THIEF_BUG_EGG",
+          "level": 20,
+          "weight": 106,
+          "spawnType": "monster",
+          "cardIds": [
+            4012
+          ],
+          "nativeId": "thief_bug_egg",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1175,
+          "name": "TAROU",
+          "level": 22,
+          "weight": 13,
+          "spawnType": "monster",
+          "cardIds": [
+            4028
+          ],
+          "nativeId": "tarou",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "prt_sewb2",
+      "region": "sewer",
+      "source": "npc/re/mobs/dungeons/prt_sew.txt",
+      "monsters": [
+        {
+          "id": 1051,
+          "name": "THIEF_BUG",
+          "level": 21,
+          "weight": 70,
+          "spawnType": "monster",
+          "cardIds": [
+            4016
+          ],
+          "nativeId": "thief_bug",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1175,
+          "name": "TAROU",
+          "level": 22,
+          "weight": 60,
+          "spawnType": "monster",
+          "cardIds": [
+            4028
+          ],
+          "nativeId": "tarou",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1048,
+          "name": "THIEF_BUG_EGG",
+          "level": 20,
+          "weight": 20,
+          "spawnType": "monster",
+          "cardIds": [
+            4012
+          ],
+          "nativeId": "thief_bug_egg",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1014,
+          "name": "SPORE",
+          "level": 18,
+          "weight": 20,
+          "spawnType": "monster",
+          "cardIds": [
+            4022
+          ],
+          "nativeId": "spore",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1053,
+          "name": "THIEF_BUG_",
+          "level": 28,
+          "weight": 10,
+          "spawnType": "monster",
+          "cardIds": [
+            4026
+          ],
+          "nativeId": "thief_bug_female",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "prt_sewb3",
+      "region": "sewer",
+      "source": "npc/re/mobs/dungeons/prt_sew.txt",
+      "monsters": [
+        {
+          "id": 1053,
+          "name": "THIEF_BUG_",
+          "level": 28,
+          "weight": 65,
+          "spawnType": "monster",
+          "cardIds": [
+            4026
+          ],
+          "nativeId": "thief_bug_female",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1054,
+          "name": "THIEF_BUG__",
+          "level": 30,
+          "weight": 65,
+          "spawnType": "monster",
+          "cardIds": [
+            4050
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1051,
+          "name": "THIEF_BUG",
+          "level": 21,
+          "weight": 20,
+          "spawnType": "monster",
+          "cardIds": [
+            4016
+          ],
+          "nativeId": "thief_bug",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1175,
+          "name": "TAROU",
+          "level": 22,
+          "weight": 15,
+          "spawnType": "monster",
+          "cardIds": [
+            4028
+          ],
+          "nativeId": "tarou",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1048,
+          "name": "THIEF_BUG_EGG",
+          "level": 20,
+          "weight": 10,
+          "spawnType": "monster",
+          "cardIds": [
+            4012
+          ],
+          "nativeId": "thief_bug_egg",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "prt_sewb4",
+      "region": "sewer",
+      "source": "npc/re/mobs/dungeons/prt_sew.txt",
+      "monsters": [
+        {
+          "id": 1054,
+          "name": "THIEF_BUG__",
+          "level": 30,
+          "weight": 70,
+          "spawnType": "monster",
+          "cardIds": [
+            4050
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1051,
+          "name": "THIEF_BUG",
+          "level": 21,
+          "weight": 20,
+          "spawnType": "monster",
+          "cardIds": [
+            4016
+          ],
+          "nativeId": "thief_bug",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1053,
+          "name": "THIEF_BUG_",
+          "level": 28,
+          "weight": 20,
+          "spawnType": "monster",
+          "cardIds": [
+            4026
+          ],
+          "nativeId": "thief_bug_female",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1111,
+          "name": "DRAINLIAR",
+          "level": 47,
+          "weight": 20,
+          "spawnType": "monster",
+          "cardIds": [
+            4069
+          ],
+          "nativeId": "drainliar",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1048,
+          "name": "THIEF_BUG_EGG",
+          "level": 20,
+          "weight": 10,
+          "spawnType": "monster",
+          "cardIds": [
+            4012
+          ],
+          "nativeId": "thief_bug_egg",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
     }
   ],
-  "errors": [
-    {
-      "region": "sewer",
-      "path": "dungeons/prt_sewer.txt",
-      "error": "NOT_FOUND: Error code: NOT_FOUND; Error: GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/repos/contents#get-repository-content\",\"status\":\"404\"}"
-    }
-  ]
+  "errors": []
 }
