@@ -434,14 +434,18 @@ function survivorSelfSongStats(game,stats){
   if(r.ro_ba_whistle){ext.songFlee=18+2*r.ro_ba_whistle;ext.songPerfectFlee=10*Math.floor((r.ro_ba_whistle+1)/2);}
   if(r.ro_ba_assassincross)ext.songAspd=r.ro_ba_assassincross>=10?20:2*r.ro_ba_assassincross-1;
   if(r.ro_ba_poembragi){ext.songCast=.02*r.ro_ba_poembragi;ext.songDelay=.03*r.ro_ba_poembragi;}
-  if(r.ro_ba_appleidun)stats.maxHp*=1+(r.ro_ba_appleidun>=10?20:9+r.ro_ba_appleidun)/100;
+  if(r.ro_ba_appleidun){
+    const bonus=1+(r.ro_ba_appleidun>=10?20:9+r.ro_ba_appleidun)/100;
+    if(ext.renewalLoadout?.baseHp)ext.songMaxHpMultiplier=bonus;
+    else stats.maxHp*=bonus;
+  }
   if(r.ro_dc_humming)ext.songHit=4*r.ro_dc_humming;
   if(r.ro_dc_fortunekiss){stats.critChance=(stats.critChance??0)+.01*r.ro_dc_fortunekiss;ext.songCritDamage=.02*r.ro_dc_fortunekiss;ext.songCritTenths=10*r.ro_dc_fortunekiss;}
   if(r.ro_bd_richmankim)ext.songExp=(10+10*r.ro_bd_richmankim)/100;
   if(r.drum_battlefield){stats.atk=(stats.atk??0)+15+5*r.drum_battlefield;ext.songDef=15*r.drum_battlefield;}
   if(r.siegfried){ext.songElementResist=.03*r.siegfried;ext.songStatusResist=5*r.siegfried;}
   if(r.ro_cr_providence)ext.renewalProvidence=.05*r.ro_cr_providence;
-  if(r.ro_bd_ringnibelungen)stats.atk=(stats.atk??0)*1.2;
+  if(r.ro_bd_ringnibelungen){stats.atk=(stats.atk??0)*1.2;stats.ext.songAtkMultiplier=1.2;}
   if(r.dissonance)ext.songDissonance=30+10*r.dissonance;
   if(r.lullaby)ext.songLullaby=true;
   if(r.ro_bd_eternalchaos)ext.songChaos=true;

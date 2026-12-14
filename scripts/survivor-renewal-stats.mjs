@@ -17,6 +17,13 @@ export function renewalBaseStats(level,stats,weaponType=""){
     perfectFleeTenths:10+luk
   };
 }
+// Fixed Renewal job growth, before VIT, equipment and temporary run bonuses.
+export function renewalJobBaseHp(level, job) {
+  if (!Number.isInteger(level) || level<1 || !job) return null;
+  let hp=35+Math.floor(level*job.increase/100);
+  for(let current=2;current<=level;current++)hp+=Math.floor(job.factor*current/100+.5);
+  return hp;
+}
 // Flat original card bonuses remain in Renewal units, never native dodge fractions.
 export function renewalPlayerDerivedStats(level,stats,weaponType="",bonuses={}){
   const base=renewalBaseStats(level,stats,weaponType);

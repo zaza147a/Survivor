@@ -170,6 +170,8 @@ function verifyStartingCombatAndMonsterStats() {
       const rows = new Map(q.survivorStatusRows(game.stats));
       assert.equal(rows.get("HIT"), game.stats.ext.renewalDerived.hit);
       assert.equal(game.stats.doubleChance, 0);
+      assert.ok(game.stats.ext.renewalLoadout.baseHp>=40);
+      assert.ok(game.stats.maxHp>=game.stats.ext.renewalLoadout.baseHp);
       const {x, y} = game.player;
       const primary = game.spawnEnemy("lunatic", game.mobHp, false, {x:x+44,y});
       const secondary = game.spawnEnemy("lunatic", game.mobHp, false, {x:x+60,y});

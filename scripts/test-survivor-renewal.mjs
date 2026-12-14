@@ -578,3 +578,12 @@ test("player natural status uses explicit source level, effective stats and equi
  assert.equal(renewalApplyPlayerStatus(game,"stun",10,10000,()=>.49),true);
  assert.equal(game.survivorPlayerStatuses.stun,20);
 });
+
+
+test("Renewal base HP uses the job curve before equipped bonuses and VIT", async () => {
+  const {renewalJobBaseHp}=await import("./survivor-renewal-stats.mjs");
+  assert.equal(renewalJobBaseHp(1,{increase:500,factor:70}),40);
+  assert.equal(renewalJobBaseHp(10,{increase:500,factor:70}),123);
+  assert.equal(renewalJobBaseHp(10,{increase:500,factor:0}),85);
+  assert.equal(renewalJobBaseHp(0,{increase:500,factor:70}),null);
+});

@@ -1,0 +1,102 @@
+{
+  "sourceCommit": "1c3305835acb7387463b9e1395c2b58082bc8a1b",
+  "source": "db/re/job_stats.yml",
+  "jobs": {
+    "swordsman": {
+      "factor": 70,
+      "increase": 500
+    },
+    "mage": {
+      "factor": 30,
+      "increase": 500
+    },
+    "archer": {
+      "factor": 50,
+      "increase": 500
+    },
+    "acolyte": {
+      "factor": 40,
+      "increase": 500
+    },
+    "thief": {
+      "factor": 50,
+      "increase": 500
+    },
+    "merchant": {
+      "factor": 40,
+      "increase": 500
+    },
+    "taekwon": {
+      "factor": 70,
+      "increase": 500
+    },
+    "ninja": {
+      "factor": 75,
+      "increase": 500
+    },
+    "gunslinger": {
+      "factor": 90,
+      "increase": 650
+    },
+    "knight": {
+      "factor": 150,
+      "increase": 500
+    },
+    "crusader": {
+      "factor": 110,
+      "increase": 700
+    },
+    "wizard": {
+      "factor": 55,
+      "increase": 500
+    },
+    "sage": {
+      "factor": 75,
+      "increase": 500
+    },
+    "hunter": {
+      "factor": 85,
+      "increase": 500
+    },
+    "bard": {
+      "factor": 75,
+      "increase": 300
+    },
+    "dancer": {
+      "factor": 75,
+      "increase": 300
+    },
+    "priest": {
+      "factor": 75,
+      "increase": 500
+    },
+    "monk": {
+      "factor": 90,
+      "increase": 650
+    },
+    "assassin": {
+      "factor": 110,
+      "increase": 500
+    },
+    "rogue": {
+      "factor": 85,
+      "increase": 500
+    },
+    "blacksmith": {
+      "factor": 90,
+      "increase": 500
+    },
+    "alchemist": {
+      "factor": 90,
+      "increase": 500
+    },
+    "star_gladiator": {
+      "factor": 90,
+      "increase": 650
+    },
+    "soul_linker": {
+      "factor": 75,
+      "increase": 500
+    }
+  }
+}
