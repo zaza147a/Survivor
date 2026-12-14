@@ -1819,7 +1819,7 @@
           "cardIds": [
             4135
           ],
-          "nativeId": null,
+          "nativeId": "orc_lord",
           "class": "Boss",
           "mvp": true
         }
@@ -3512,7 +3512,7 @@
           "cardIds": [
             4236
           ],
-          "nativeId": null,
+          "nativeId": "amon_ra",
           "class": "Boss",
           "mvp": true
         }
