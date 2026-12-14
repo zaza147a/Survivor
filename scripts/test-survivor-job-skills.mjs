@@ -17,6 +17,7 @@ const survivorSkillCatalog = read('./survivor-job-skills.json');
 const survivorSkillTree = read('./survivor-ro-skill-tree.json');
 const manifest = read('../client/assets/manifest.json');
 const registry = {...we};
+const playedSounds = [];
 const scope = {
   Wt, za, It, we: registry, ao, VE, survivorSkillCatalog,
   survivorSkillTree, inheritedSkills, plagiarismRank, renewalCollectEquipmentSkills, zo: () => [],
@@ -26,6 +27,7 @@ const scope = {
   survivorAttributeTable:read('./survivor-renewal-attributes.json').table,
   re: {icons: new Map(Object.entries(manifest.icons))},
   coffeePlayImpact() {},
+  H: {play: sound => playedSounds.push(sound)},
   survivorBanned: (game, id) => game.blocked?.has(id) ?? false,
   coffeeBlocksUpgrade: (game, id) => game.upgradeBlocked?.has(id) ?? false,
   dt:64,
@@ -290,7 +292,9 @@ test('thunderstorm plays a ground effect per pulse, independent of enemy count',
   const target = {x: 100, y: 0, def: {}};
   const nearby = {x: 120, y: 0, def: {}};
   const effects = [], delays = [];
+  const soundStart = playedSounds.length;
   const hits = cast('thunderstorm', 3, {enemies: [target, nearby], target, effects, delays});
+  assert.deepEqual(playedSounds.slice(soundStart), ['ef_thunderstorm']);
   assert.equal(hits.length, 6);
   assert.equal(effects.length, 3);
   assert.ok(effects.every(fx => fx.key === 'str_thunderstorm' && fx.x === 100 && fx.y === 0));

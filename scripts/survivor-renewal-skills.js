@@ -3391,6 +3391,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     }
     // Ground lightning remains at the chosen location and repeats with each damage pulse.
     if (weapon.id === "thunderstorm" && game.fxRoom?.()) {
+      if (index === 0) H.play("ef_thunderstorm", .3, 3);
       const effect = xt("str_thunderstorm", x, y, .7, 0);
       if (effect) game.addFx(effect);
     }
@@ -3489,6 +3490,8 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const delay = weapon.id === "jupitel_thunder" ? .15 : fireball ? distance/800 : thrown ? distance/thrown[1] : frost ? .55 : bolt ? .45 : soul ? .25 : weapon.id === "arrow_shower" ? .15 : flight;
   const launch = i => {
     if (!target || target.dead || target.removed || !game.fxRoom?.()) return;
+    if (i === 0 && fireball) H.play("ef_fireball", .35, 2);
+    if (i === 0 && frost) H.play("ef_frostdiver2", .4, 2);
     if (fireball && re.sheets?.has("fx_fireball")) {
       const sprite = new cs(re.sheet("fx_fireball"), "a0");
       const view = new be(); view.addChild(sprite);
