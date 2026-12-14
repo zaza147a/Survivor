@@ -2611,7 +2611,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-equipment-break"
       },
       {
         "skillId": 185,
@@ -2726,7 +2726,7 @@
         ],
         "emotion": "9",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-status"
       },
       {
         "skillId": 76,
@@ -2749,7 +2749,7 @@
         ],
         "emotion": "9",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-status"
       },
       {
         "skillId": 6,
@@ -2772,7 +2772,7 @@
         ],
         "emotion": "2",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-status"
       },
       {
         "skillId": 28,
@@ -2795,7 +2795,745 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "disabled-defense"
+        "policy": "pending-original-effect"
+      }
+    ],
+    "1511": [
+      {
+        "skillId": 199,
+        "key": "NPC_BLOODDRAIN",
+        "state": "idle",
+        "level": 1,
+        "rate": 2000,
+        "castMs": 0,
+        "delayMs": 5000,
+        "cancelable": true,
+        "target": "randomtarget",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "29",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 199,
+        "key": "NPC_BLOODDRAIN",
+        "state": "idle",
+        "level": 1,
+        "rate": 2000,
+        "castMs": 0,
+        "delayMs": 5000,
+        "cancelable": true,
+        "target": "randomtarget",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "29",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 199,
+        "key": "NPC_BLOODDRAIN",
+        "state": "attack",
+        "level": 1,
+        "rate": 2000,
+        "castMs": 0,
+        "delayMs": 5000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "29",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 199,
+        "key": "NPC_BLOODDRAIN",
+        "state": "attack",
+        "level": 1,
+        "rate": 2000,
+        "castMs": 0,
+        "delayMs": 5000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "29",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 209,
+        "key": "NPC_SUMMONMONSTER",
+        "state": "idle",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 10000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "longrangeattacked",
+        "conditionValue": "0",
+        "values": [
+          "1474",
+          "1477",
+          "1438",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "disabled-minions"
+      },
+      {
+        "skillId": 209,
+        "key": "NPC_SUMMONMONSTER",
+        "state": "idle",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 10000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "casttargeted",
+        "conditionValue": "0",
+        "values": [
+          "1474",
+          "1477",
+          "1438",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "disabled-minions"
+      },
+      {
+        "skillId": 209,
+        "key": "NPC_SUMMONMONSTER",
+        "state": "attack",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 10000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "longrangeattacked",
+        "conditionValue": "0",
+        "values": [
+          "1474",
+          "1477",
+          "1438",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "disabled-minions"
+      },
+      {
+        "skillId": 209,
+        "key": "NPC_SUMMONMONSTER",
+        "state": "attack",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 10000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "casttargeted",
+        "conditionValue": "0",
+        "values": [
+          "1474",
+          "1477",
+          "1438",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "disabled-minions"
+      },
+      {
+        "skillId": 209,
+        "key": "NPC_SUMMONMONSTER",
+        "state": "idle",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 10000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "skillused",
+        "conditionValue": "18",
+        "values": [
+          "1474",
+          "1477",
+          "1438",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "disabled-minions"
+      },
+      {
+        "skillId": 209,
+        "key": "NPC_SUMMONMONSTER",
+        "state": "idle",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 10000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "skillused",
+        "conditionValue": "89",
+        "values": [
+          "1474",
+          "1477",
+          "1438",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "disabled-minions"
+      },
+      {
+        "skillId": 209,
+        "key": "NPC_SUMMONMONSTER",
+        "state": "idle",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 10000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "skillused",
+        "conditionValue": "21",
+        "values": [
+          "1474",
+          "1477",
+          "1438",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "disabled-minions"
+      },
+      {
+        "skillId": 209,
+        "key": "NPC_SUMMONMONSTER",
+        "state": "idle",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 10000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "skillused",
+        "conditionValue": "28",
+        "values": [
+          "1474",
+          "1477",
+          "1438",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "disabled-minions"
+      },
+      {
+        "skillId": 209,
+        "key": "NPC_SUMMONMONSTER",
+        "state": "idle",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 10000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "skillused",
+        "conditionValue": "79",
+        "values": [
+          "1474",
+          "1477",
+          "1438",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "disabled-minions"
+      },
+      {
+        "skillId": 209,
+        "key": "NPC_SUMMONMONSTER",
+        "state": "idle",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 10000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "skillused",
+        "conditionValue": "83",
+        "values": [
+          "1474",
+          "1477",
+          "1438",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "disabled-minions"
+      },
+      {
+        "skillId": 83,
+        "key": "WZ_METEOR",
+        "state": "idle",
+        "level": 11,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 0,
+        "cancelable": true,
+        "target": "randomtarget",
+        "condition": "skillused",
+        "conditionValue": "18",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 83,
+        "key": "WZ_METEOR",
+        "state": "idle",
+        "level": 11,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 0,
+        "cancelable": true,
+        "target": "randomtarget",
+        "condition": "skillused",
+        "conditionValue": "89",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 83,
+        "key": "WZ_METEOR",
+        "state": "idle",
+        "level": 11,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 0,
+        "cancelable": true,
+        "target": "randomtarget",
+        "condition": "skillused",
+        "conditionValue": "21",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 83,
+        "key": "WZ_METEOR",
+        "state": "idle",
+        "level": 11,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 0,
+        "cancelable": true,
+        "target": "randomtarget",
+        "condition": "skillused",
+        "conditionValue": "28",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 83,
+        "key": "WZ_METEOR",
+        "state": "idle",
+        "level": 11,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 0,
+        "cancelable": true,
+        "target": "randomtarget",
+        "condition": "skillused",
+        "conditionValue": "79",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 83,
+        "key": "WZ_METEOR",
+        "state": "idle",
+        "level": 11,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 0,
+        "cancelable": true,
+        "target": "randomtarget",
+        "condition": "skillused",
+        "conditionValue": "83",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 83,
+        "key": "WZ_METEOR",
+        "state": "idle",
+        "level": 11,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 0,
+        "cancelable": true,
+        "target": "randomtarget",
+        "condition": "longrangeattacked",
+        "conditionValue": "",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 83,
+        "key": "WZ_METEOR",
+        "state": "idle",
+        "level": 11,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 0,
+        "cancelable": true,
+        "target": "randomtarget",
+        "condition": "casttargeted",
+        "conditionValue": "",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 83,
+        "key": "WZ_METEOR",
+        "state": "attack",
+        "level": 11,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 3000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 80,
+        "key": "WZ_FIREPILLAR",
+        "state": "idle",
+        "level": 10,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 2000,
+        "cancelable": true,
+        "target": "around2",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 80,
+        "key": "WZ_FIREPILLAR",
+        "state": "idle",
+        "level": 10,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 2000,
+        "cancelable": true,
+        "target": "around2",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 80,
+        "key": "WZ_FIREPILLAR",
+        "state": "attack",
+        "level": 10,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 2000,
+        "cancelable": true,
+        "target": "around2",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 203,
+        "key": "NPC_DARKBLESSING",
+        "state": "attack",
+        "level": 1,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 2000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 83,
+        "key": "WZ_METEOR",
+        "state": "idle",
+        "level": 11,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 5000,
+        "cancelable": true,
+        "target": "randomtarget",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 26,
+        "key": "AL_TELEPORT",
+        "state": "idle",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 0,
+        "cancelable": true,
+        "target": "self",
+        "condition": "rudeattacked",
+        "conditionValue": "",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-escape"
+      },
+      {
+        "skillId": 26,
+        "key": "AL_TELEPORT",
+        "state": "walk",
+        "level": 1,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 5000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "rudeattacked",
+        "conditionValue": "",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-escape"
+      },
+      {
+        "skillId": 28,
+        "key": "AL_HEAL",
+        "state": "idle",
+        "level": 11,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 10000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "50",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 89,
+        "key": "WZ_STORMGUST",
+        "state": "idle",
+        "level": 10,
+        "rate": 3000,
+        "castMs": 0,
+        "delayMs": 0,
+        "cancelable": true,
+        "target": "target",
+        "condition": "groundattacked",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "9",
+        "chat": "",
+        "policy": "pending-original-effect"
       }
     ],
     "2202": [
@@ -3767,5 +4505,17 @@
       }
     ]
   },
-  "global": []
+  "global": [],
+  "sourceOverrides": {
+    "1190": {
+      "repository": "PandasWS/Pandas",
+      "commit": "292be125d3ad516dc20f4e183a3ab80a0fb918d5",
+      "path": "db/re/mob_skill_db.txt"
+    },
+    "1511": {
+      "repository": "PandasWS/Pandas",
+      "commit": "292be125d3ad516dc20f4e183a3ab80a0fb918d5",
+      "path": "db/re/mob_skill_db.txt"
+    }
+  }
 }
