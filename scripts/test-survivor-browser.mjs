@@ -35,7 +35,7 @@ const damageCases=new Set(['ro_pr_turnundead','magnus_exorcismus','ro_gs_bullsey
  'grand_cross','fire_pillar','frost_nova','storm_gust','demonstration',
  'ruwach','firebolt','coldbolt','double_strafe','claymore_trap','ro_ht_landmine','ro_ht_blastmine']);
 const requiredSounds={
- sight:'ef_sight',ruwach:'ef_ruwach',firebolt:'ef_firearrow',coldbolt:'ef_icearrow',double_strafe:'hit_arrow',
+ sight:'ef_sight',ruwach:'ef_ruwach',firebolt:['ef_firearrow','ef_firearrow2','ef_firearrow3'],coldbolt:['ef_icearrow1','ef_icearrow2','ef_icearrow3'],double_strafe:'hit_arrow',
  ro_mg_fireball:'ef_fireball',frost_diver:'ef_frostdiver2',thunderstorm:'ef_thunderstorm',
  claymore_trap:'ef_firehit',ro_ht_landmine:'ef_firehit',ro_ht_blastmine:'ef_firehit',
 };
@@ -167,9 +167,11 @@ try{
      },id,{timeout:90000});
    }
    if(requiredSound) {
-     await page.waitForFunction(({initialSounds,requiredSound})=>
-       window.survivorQAPlayedSounds.slice(initialSounds).some(url=>new URL(url,location.href).pathname.endsWith('/'+requiredSound+'.wav')),
-       {initialSounds,requiredSound},{timeout:90000});
+     const soundFiles=[requiredSound].flat().map(sound=>sound+'.wav');
+     await page.waitForFunction(({initialSounds,soundFiles})=>
+       window.survivorQAPlayedSounds.slice(initialSounds).some(url=>
+         soundFiles.includes(new URL(url,location.href).pathname.split('/').pop())),
+       {initialSounds,soundFiles},{timeout:90000});
    }
    const {meter,damageBySkill}=await page.locator('#survivor-preview-meter').evaluate(element=>({
      meter:element.textContent,
