@@ -2342,7 +2342,7 @@ function survivorBackStabLanding(game, target) {
   return {x, y};
 }
 
-function survivorFinalStrike(game, weapon, target, rank) {
+function survivorFinalStrike(game, weapon, target, rank, extraTargets=[]) {
   if (!survivorNinjaSoulActive(game) || !target || target.dead || target.removed ||
       target.hiddenUntil > game.time || Math.hypot(target.x - game.player.x, target.y - game.player.y) > Math.abs(survivorRenewal.ro_nj_issen.range)*32) return false;
   const {player, walk, bounds} = game;
@@ -2359,17 +2359,20 @@ function survivorFinalStrike(game, weapon, target, rank) {
   const charges = survivorMirrorImageActive(game) ? game.survivorMirrorImage.charges : 0;
   const base = game.hp + Math.trunc(game.stats.atk * game.hp * rank / game.stats.maxHp);
   const bonus = charges ? Math.trunc(base * (charges + 1) / 5) : 0;
-  const defense = survivorEffectiveMonster(game, target);
   const mod = weapon.mod(game);
-  const damage = Math.max(1, Math.round((base + bonus - (defense?.hardDef ?? 0) - (defense?.softDef ?? 0)) * (1 + mod.dmg)));
-  survivorDisplaySplitHit(game, charges ? charges + 2 : 1, () => game.damageEnemy(target, damage, {
-    ...mod.hit, src: weapon.id, element: "neutral", part: "技能", final: true,
-    survivorIgnoreElement: true, fromX: player.x, fromY: player.y,
-  }));
+  for(const enemy of [target,...extraTargets]){
+    if(enemy.dead||enemy.removed||enemy.hiddenUntil>game.time)continue;
+    const defense=survivorEffectiveMonster(game,enemy);
+    const damage=Math.max(1,Math.round((base+bonus-(defense?.hardDef??0)-(defense?.softDef??0))*(1+mod.dmg)));
+    survivorDisplaySplitHit(game,charges?charges+2:1,()=>game.damageEnemy(enemy,damage,{
+      ...mod.hit,src:weapon.id,element:"neutral",part:"技能",final:true,
+      survivorIgnoreElement:true,fromX:player.x,fromY:player.y,
+    }));
+    coffeePlayImpact(game,enemy,"str_dkhit");
+  }
   game.hp = Math.min(game.hp, Math.max(1, Math.floor(game.stats.maxHp / 100)));
   survivorClearNinjaSoul(game);
   survivorEndHiding(game);
-  coffeePlayImpact(game, target, "str_dkhit");
   return true;
 }
 
@@ -3095,8 +3098,10 @@ function survivorBeastStrafingTarget(game, weapon, target) {
     survivorSuitonCanPlace(game,target,weapon.reach(game));
 }
 function survivorBeastStrafing(game, weapon, target) {
-  if (!survivorBeastStrafingTarget(game,weapon,target)) return false;
-  game.survivorBeastComboUntil=0;
+  if (!weapon.survivorExtraTarget) {
+    if (!survivorBeastStrafingTarget(game,weapon,target)) return false;
+    game.survivorBeastComboUntil=0;
+  }
   const mod=weapon.mod(game);
   const ratio=(50+8*Math.max(0,game.stats.str??0))/100;
   const damage=Math.round(Math.max(1,game.stats.atk)*ratio*(1+mod.dmg));
@@ -3114,7 +3119,7 @@ function survivorEsRatio(id,rank,level,size){
 }
 function survivorEsAttack(game,weapon,skill,target,rank){
   if(!target||target.dead||target.removed||target.hiddenUntil>game.time)return false;
-  if(weapon.id==="esma"&&!survivorEsmaReady(game))return false;
+  if(weapon.id==="esma"&&!weapon.survivorExtraTarget&&!survivorEsmaReady(game))return false;
   const size=String(survivorOriginalMonster(target)?.Size??target.def?.size??"").toLowerCase();
   const normalized=["0","1","2"].includes(size)?["small","medium","large"][Number(size)]:size;
   const level=game.charExp?.level??game.stats.ext?.renewalLoadout?.level??1;
@@ -3124,8 +3129,10 @@ function survivorEsAttack(game,weapon,skill,target,rank){
   const hit={...mod.hit,src:weapon.id,part:"技能",element,survivorAttackKind:"magic",fromX:game.player.x,fromY:game.player.y};
   if(weapon.id==="estin")hit.knock=64;
   if(weapon.id==="estun"&&normalized==="medium"&&!survivorEnemyStatusImmune(target)){hit.stun=1.5;hit.stunChance=(30+10*rank)/100;}
-  if(weapon.id==="esma")game.survivorEsmaUntil=0;
-  else if(rank>=7&&!survivorEsmaReady(game))game.survivorEsmaUntil=game.time+3;
+  if(!weapon.survivorExtraTarget){
+    if(weapon.id==="esma")game.survivorEsmaUntil=0;
+    else if(rank>=7&&!survivorEsmaReady(game))game.survivorEsmaUntil=game.time+3;
+  }
   const hits=weapon.id==="esma"?rank:1;
   survivorDisplaySplitHit(game,hits,()=>game.damageEnemy(target,Math.round(Math.max(1,game.stats.matk)*ratio*hits*(1+(mod.dmg??0))),hit));
   coffeePlayImpact(game,target,survivorSkillFx[element]??"str_dkhit");
@@ -3410,7 +3417,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     const dx=target.x-game.player.x,dy=target.y-game.player.y,len=Math.hypot(dx,dy);
     if(len>24 && game.walk)survivorMoveSkill(game,dx,dy,len-24);
   }
-  if (weapon.id === "back_stab") {
+  if (weapon.id === "back_stab" && !weapon.survivorExtraTarget) {
     if (target.dead || target.removed || target.hiddenUntil > game.time) return false;
     const landing = survivorBackStabLanding(game, target);
     if (!landing) return false;
@@ -3637,7 +3644,7 @@ function survivorSetSkillCastTime(weapon, skill){
   weapon.castOffset=0;
 }
 
-function survivorMultiTargetSkill(id,skill){return skill.target==="Attack"&&!skill.area&&!skill.field&&!skill.trap&&!["back_stab","ro_nj_kasumikiri","ro_nj_issen","ro_mo_balkyoung","asura_strike","chain_combo","combo_finish","beast_strafing","estin","estun","esma"].includes(id)&&!Object.hasOwn(survivorKickStances,id)&&!["ro_am_spheremine","ro_as_splasher"].includes(id);}
+function survivorMultiTargetSkill(id,skill){return skill.target==="Attack"&&!skill.area&&!skill.field&&!skill.trap&&!Object.hasOwn(survivorKickStances,id)&&!["ro_am_spheremine","ro_as_splasher"].includes(id);}
 function survivorExtraTargetCount(weapon,game){
   const mod=weapon.mod(game);
   return Math.max(0,Math.floor((weapon.up?.targets??0)+(mod.targets??0)+(weapon.countUnit?.()==="objetivo"?(mod.count??0):0)));
@@ -3672,8 +3679,9 @@ function survivorRenewalWeapon(id, skill, create) {
     if(!attack)return survivorRenewalSupport(game,weapon,skill,resolved);
     const count=multi?survivorExtraTargetCount(weapon,game):0;
     const primary=resolved.e;
-    const extra=count&&primary&&game.priorityEnemies? [...new Set(game.priorityEnemies(count+1,weapon.reach(game)))].filter(e=>e!==primary&&!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.hypot(e.x-game.player.x,e.y-game.player.y)<=weapon.reach(game)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y))).slice(0,count):[];
+    const extra=count&&primary&&game.priorityEnemies? [...new Set(game.priorityEnemies(id==="beast_strafing"?Infinity:count+1,weapon.reach(game)))].filter(e=>e!==primary&&!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.hypot(e.x-game.player.x,e.y-game.player.y)<=weapon.reach(game)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y))&&(id!=="beast_strafing"||survivorBeastStrafingTarget(game,weapon,e))).slice(0,count):[];
     if(id==="ro_wz_waterball")return survivorWaterBallCast(game,weapon,skill,primary,survivorBaseSkillRank(game,weapon),extra);
+    if(id==="ro_nj_issen")return survivorFinalStrike(game,weapon,primary,survivorBaseSkillRank(game,weapon),extra);
     const kickRatio=id==="ro_tk_jumpkick"?survivorJumpKickRatio(game,survivorBaseSkillRank(game,weapon)):undefined;
     const fired=survivorRenewalAttack(game,weapon,skill,resolved);
     if(fired)for(const e of extra){

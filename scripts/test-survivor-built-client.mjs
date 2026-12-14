@@ -32,6 +32,7 @@ source = source.slice(0, statusStart) +
   statusMethod.replaceAll("ge()", "(this.auditStatusRoll?.()??ge())") + source.slice(statusEnd);
 // Record floating-number instructions in the built combat code without a drawing surface.
 for (const [original, substitute] of [
+  ["if(Math.random()<(23+4*rank)/100)enemy.survivorSignumDef=", "if((game.auditSignumRoll?.()??Math.random())<(23+4*rank)/100)enemy.survivorSignumDef="],
   ["survivorBasicAccuracy(this,e,t,s);", "survivorBasicAccuracy(this,e,t,s,this.auditBasicRoll);"],
   ["const first = original.call(this, parts[0], ...args);",
     "const trace = game.auditFloatingNumber?.(amount, parts); trace?.push(parts[0]); const first = original.call(this, parts[0], ...args);"],
@@ -837,6 +838,7 @@ function observeEndowReplacement(game, id, check) {
 // Conditional and reactive effects may need separate fixtures before they can fire.
 function observeSupport(game, weapon, id) {
   const kind = q.survivorRenewal[id].kind;
+  if(kind==="signumCrucis")game.auditSignumRoll=()=>0;
   const distance = kind === "hammerFall" ? 24 : kind === "iceWall" ? 160
     : ["hunterTrap", "shadowLeap"].includes(kind) ? 96 : id === "call_spirits" ? 72 : 40;
   const monster = id === "signum_crucis" ? "zombie" : id === "ro_pr_lexdivina" ? "elder_willow" : "lunatic";

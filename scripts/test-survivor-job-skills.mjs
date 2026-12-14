@@ -2135,18 +2135,22 @@ test("Shadow Leap requires Hiding and a clear landing, and Shuriken Training onl
 });
 
 test("Final Strike uses pre-cost HP and Mirror Image charges, then spends Soul and sets HP to 1%", () => {
-  const id = "ro_nj_issen", target = {x: 96, y: 0, def: {}};
+  const id = "ro_nj_issen", target = {x: 96, y: 0, def: {}}, extra = {x: 72, y: 40, def: {}};
   const hits = [], game = {
     hp: 500, time: 1, player: {x: 0, y: 0}, stats: {atk: 100, maxHp: 1000},
     survivorRenewalBuffs: new Map([["ninja_soul", {until: 5}]]),
     survivorMirrorImage: {end: 8, charges: 2}, recomputeStats() {},
-    damageEnemy: (_target, amount, hit) => hits.push({amount, hit}),
+    priorityEnemies:()=>[target,extra],
+    damageEnemy: (enemy, amount, hit) => hits.push({enemy, amount, hit}),
   };
-  const weapon = {id, rank: 10, mod: () => ({dmg: 0})};
-  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: target}), true);
-  assert.equal(hits.length, 1);
-  assert.equal(hits[0].amount, 1600);
-  assert.equal(hits[0].hit.survivorIgnoreElement, true);
+  const weapon=registry[id].create();
+  weapon.rank=10;
+  weapon.mod=()=>({dmg:0,hit:{}});
+  weapon.applyUpgrade({aspect:"targets",amount:1,rarity:0});
+  assert.equal(weapon.fire(game,{kind:"enemy",e:target}),true);
+  assert.deepEqual(hits.map(hit=>hit.enemy),[target,extra]);
+  assert.deepEqual(hits.map(hit=>hit.amount),[1600,1600]);
+  assert.ok(hits.every(hit=>hit.hit.survivorIgnoreElement));
   assert.equal(game.hp, 10);
   assert.equal(game.player.x, 160);
   assert.equal(game.survivorMirrorImage.charges, 2);
@@ -4861,7 +4865,7 @@ test("Chain Action all learned ranks and non-pistol exclusion",()=>{
 });
 
  test("Target cards use stored up.targets and preserve distinct targets and original hits",()=>{
-  for(const id of ["bash","double_strafe","firebolt","sonic_blow","ro_tk_jumpkick","charge_attack","ro_wz_waterball"]){
+  for(const id of ["bash","double_strafe","firebolt","sonic_blow","ro_tk_jumpkick","charge_attack","ro_wz_waterball","estin","estun","esma"]){
    const skill=renewal[id];if(!skill)continue;
    assert.equal(abilities.survivorMultiTargetSkill(id,skill),true,id);
    const w=registry[id].create();assert.ok(w.upgradeAspects().includes("targets"),id);
@@ -4869,9 +4873,10 @@ test("Chain Action all learned ranks and non-pistol exclusion",()=>{
    w.mod=()=>({dmg:0,targets:0,count:0,hit:{}});w.reach=()=>300;
    assert.equal(abilities.survivorExtraTargetCount(w,{}),1,id);
    const first={x:64,y:0,def:{}},second={x:96,y:0,def:{}},third={x:100,y:30,def:{}},hits=[];
-   const g={time:1,player:{x:0,y:0},stats:{atk:100,matk:100},priorityEnemies:()=>[first,second,third],enemiesInRadius:()=>[first,second,third],fxRoom:()=>false,schedule:(_d,fn)=>fn(),damageEnemy:(e,d)=>hits.push({e,d})};
+   const g={time:1,survivorEsmaUntil:4,player:{x:0,y:0},stats:{atk:100,matk:100},priorityEnemies:()=>[first,second,third],enemiesInRadius:()=>[first,second,third],fxRoom:()=>false,schedule:(_d,fn)=>fn(),damageEnemy:(e,d)=>hits.push({e,d})};
    assert.equal(w.fire(g,{kind:"enemy",e:first}),true,id);
    assert.deepEqual([...new Set(hits.map(h=>h.e))],[first,second],id);
+   if(id==="esma")assert.equal(g.survivorEsmaUntil,0);
    assert.equal(hits.filter(h=>h.e===first).length,hits.filter(h=>h.e===second).length,id);
   }
   assert.equal(abilities.survivorLevelCard({basicAttack:"atk_basic"},"atk_basic"),true);
