@@ -33,6 +33,9 @@ def main():
     def composite(layers, dst):
         import math
         w,h,ox,oy=dst[2:6]
+        scale=dst[6] if len(dst)>6 else 1
+        if scale<=0:
+            raise ValueError("Invalid Coffee frame scale")
         canvas=Image.new("RGBA",(w,h))
         for layer in layers:
             x,y,k,mirror=layer[:4]
@@ -52,7 +55,7 @@ def main():
             theta=math.radians(angle)
             c,s=math.cos(theta),math.sin(theta)
             cx,cy=ox+x,oy+y
-            matrix=(c/sx,s/sx,img.width/2-(c*cx+s*cy)/sx,-s/sy,c/sy,img.height/2-(-s*cx+c*cy)/sy)
+            matrix=(c*scale/sx,s*scale/sx,(img.width+1)//2-scale*(c*cx+s*cy)/sx,-s*scale/sy,c*scale/sy,(img.height+1)//2-scale*(-s*cx+c*cy)/sy)
             transformed=img.transform((w,h),Image.Transform.AFFINE,matrix,resample=Image.Resampling.NEAREST)
             canvas.alpha_composite(transformed)
         return canvas
@@ -106,6 +109,7 @@ def main():
                 else:
                     result["failures"].append(f"{label}/{i}: origin")
     print(json.dumps(result,ensure_ascii=False,indent=2))
+    # Composite diagnostic uses Coffee bounds; exact match alone does not certify full bounds.
     return 1 if result["failures"] else 2 if result["multilayer_or_transformed"] else 0
 
 if __name__=="__main__":
