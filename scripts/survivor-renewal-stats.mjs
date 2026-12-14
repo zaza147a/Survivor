@@ -555,7 +555,7 @@ export function renewalCollectDamageRates(items){
 }
 export function renewalApplyDefenseRates(stats,rates){
  const scale=(value,rate)=>Math.max(0,Math.trunc(value*Math.max(0,100+(rate??0))/100));
- return {...stats,hardDef:scale(stats.hardDef,rates.hardDefRate),softDef:scale(stats.softDef,rates.softDefRate),hardMdef:scale(stats.hardMdef,rates.hardMdefRate),softMdef:scale(stats.softMdef,rates.softMdefRate)};
+ return {...stats,hardDef:scale(stats.hardDef,rates.hardDefRate),softDef:scale(stats.softDef,rates.softDefRate),hardMdef:scale(stats.hardMdef,rates.hardMdefRate),...(stats.softMdef===undefined?{}:{softMdef:scale(stats.softMdef,rates.softMdefRate)})};
 }
 
 // Keep independent original race, size and element groups. Unknown script

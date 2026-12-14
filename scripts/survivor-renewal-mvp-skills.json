@@ -3418,7 +3418,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-survivor-status"
       },
       {
         "skillId": 83,

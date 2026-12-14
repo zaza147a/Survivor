@@ -1392,3 +1392,11 @@
 
 ### Coffee 圖集適配首批 CI 成功
 - 54d96a3、4ed74e5：RAGX輸出後必要格式適配，不改RAGX原始解析器或Coffee renderer；沿用RAGX pack_sheet、Poring接受的單層及多層座標/最近鄰合成約定。CI 49271934818 成功完成原始LFS SHA256、RAGX轉換、Coffee圖集輸出及既有Node格式驗證。1190 orc_lord 238 Coffee影格 1680x1299，各方向idle/walk/attack/hurt/die為9/6/26/6/40；1511 amon_ra 158影格 1886x1481，12/12/21/5/25。均40方向、failed=[]，音效事件保存在報告但sounds暫空。Artifact 16742828965，2629238 bytes，https://github.com/zaza147a/Survivor/actions/runs/49271934818/artifacts/16742828965 。仍為staging，visual_verified=false，未提交PNG/JSON到client、未註冊manifest或nativeId、未開release gate、未做實際瀏覽器渲染。下一步批次接入及實際渲染驗收，不再研究波利。Renewal Skills CI 49271934901失敗原因待查；未部署。
+
+### 2026-12-14 MVP 戰鬥與批次回歸
+
+- 接續 `7f06860`。該版 Renewal Skills CI 49279713559 失敗，Solo expedition browser CI 49279713497 成功。獸人酋長及古埃及王的 RAGX 圖集、Manifest、怪物及候選均已在該版接入。
+- 獸人酋長新增地震連繫三次預警命中、加速術、爆氣及治癒術。古埃及王新增吸血攻擊、暴風雪脈衝及治癒術，黑暗祝福標記停用。使用 Pandas `292be125d3ad516dc20f4e183a3ab80a0fb918d5` 的 `skill.cpp`、`status.cpp`、`battle.cpp`、`db/re/skill_db.yml`、`conf/battle/skill.conf`。怪物 Lv11 治癒術為 9999 HP，受 MaxHP 界限。地震連繫為 Pandas 舊版物理基礎與無屬性傷害，台服公式差異待確認。
+- 隕石術採多落點，每顆按 Lv11 15 段計算。Duration1 沿用七秒，落點及命中範圍需實戰校驗。火柱轉為預警後布置、近身觸發的消耗型地面單元。古埃及王採固定站位，加入 idle、已標記地面傷害與遠距命中的回應。skillused、casttargeted 原版事件尚缺。部分地面攻擊仍需補齊事件標記。MVP 預警最短一秒，範圍為 Coffee 圓形適配。加速術已接移速與 AGI，怪物攻擊間隔的原版換算尚待比對。
+- 物理技能接入 Renewal HIT／FLEE 與 DEF，吸血無視 FLEE 並依實際扣血回復。單體魔法進入與範圍魔法一致的屬性及抗性分流。固定來源補齊 11 筆首領掉落物品，包括 Assasin_Dagger，新增四筆缺漏的 MVP 技能定義。
+- 本機 `python3 scripts/run-survivor-acceptance.py --report /tmp/survivor-after.json` 完成，1,986 項回歸通過並包含 MVP 排程。建置後 107／107 招攻擊技能完成最高等級延遲傷害觀測，134／134 招輔助技能有獨立效果斷言，自動驗收失敗 0 項。這些測試的 MVP 部分僅驗證排程。仍待遠端 CI、兩隻首領的實際瀏覽器視覺與命中、金字塔 B2 一般怪物池、4135／4236 卡圖及所有開放區域的 BOSS 卡片驗收。正式站待上述工作完成。

@@ -1022,7 +1022,7 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
  test('Renewal original weapon catalog and size overrides use exact IDs',()=>{
  const items=read('./survivor-renewal-drop-items.json').items;
  const weapons=renewalWeaponCatalog(items);
- assert.equal(weapons.size,85);
+ assert.equal(weapons.size,89);
  assert.equal(weapons.get(13158).SubType,"Gatling");
  assert.equal(weapons.get(13160).SubType,"Grenade");
  for(const id of [1101,1201,1301,1501,1601,1701,13101]){
@@ -1086,7 +1086,7 @@ test('Survivor affixes use unique six-stat keys and quality-specific counts',()=
 test('Original card parser preserves distinct effect types and unsupported conditions',()=>{
  const records=Object.values(read('./survivor-renewal-drop-items.json').items).filter(x=>x.Type==='Card');
  const card=id=>renewalCardEffects(records.find(x=>x.Id===id));
- assert.equal(records.length,108);
+ assert.equal(records.length,111);
  assert.equal(card(4001).effects.luk,2);
  assert.equal(card(4001).effects.perfectFlee,1);
  assert.equal(card(4035).indexed.damageRace.DemiHuman,20);
@@ -2754,7 +2754,7 @@ test("solo damage pipeline applies race bonuses and mastery only in classified l
   Object.assign(game.stats.ext,{renewalDragonology:5,renewalLoadout:{weaponType:"Staff",affinityRates:{damageRace:{dragon:10}}}});
   const dragon={record:{Race:"Dragon"}};
   assert.equal(damage(game,dragon,100,{survivorCritical:false}),65);
-  assert.equal(damage(game,dragon,100,{survivorAttackKind:"weapon"}),60);
+  assert.equal(damage(game,dragon,100,{survivorAttackKind:"weapon"}),65);
   assert.ok(Math.abs(damage(game,dragon,100,{survivorAttackKind:"magic"})-55)<1e-9);
   assert.equal(damage(game,dragon,100,{survivorAttackKind:"fixed",final:true}),100);
   game.stats.ext.renewalDerived.complete=false;
@@ -2955,7 +2955,7 @@ test("Lex Aeterna doubles one landed classified hit per enemy, not fixed, zero o
   game.time=12;
   assert.equal(damage(game,{survivorLexUntil:12},50,{survivorAttackKind:"magic"}),50);
   const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
-  assert.match(generator,/h\?0:Math.max\(1,Math.round\(survivorLexDamage\(this,e,survivorDamageAfterDefense\(/);
+  assert.match(generator,/h\?0:Math.max\(1,Math.round\(survivorLexDamage\(this,e,survivorTaiwanBasicDamage\(/);
 });
 
 
@@ -3899,13 +3899,13 @@ test("Renewal fixed cast stays intact under stats and variable cast modifiers",(
  assert.equal(weapon.finalCastTime(game),fixed/1000);
 });
 
-test("independent attack cooldown honors cooldown cards without native attack haste",()=>{
+test("independent attack cooldown stays fixed when shared-delay cards are selected",()=>{
  const game={stats:{haste:4},loadout:{survivorAttackRanks:{lord_of_vermilion:1,finger_offensive:5}}};
  const spell=registry.lord_of_vermilion.create();
  spell.mod=()=>({cd:0});
  assert.equal(spell.finalCooldown(game),5);
  spell.mod=()=>({cd:.25});
- assert.equal(spell.finalCooldown(game),4);
+ assert.equal(spell.finalCooldown(game),5);
  const native=registry.finger_offensive.create();
  native.mod=()=>({cd:0});
  abilities.survivorApplyNativeSkillRank(game,native);

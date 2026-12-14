@@ -86,9 +86,9 @@ test("all imported spawn and drop references resolve against pinned data",()=>{
  for(const m of Object.values(mobs.monsters))for(const d of [...m.Drops,...m.MvpDrops]){
   assert.ok(items.items[d.Item],d.Item);assert.ok(Number.isFinite(d.Rate));drops++;
  }
- assert.equal(drops,974);assert.equal(Object.keys(items.items).length,516);
+ assert.equal(drops,997);assert.equal(Object.keys(items.items).length,530);
  assert.equal(items.items.Destroyer.SubType,"Grenade");
- assert.equal(Object.values(mobs.monsters).filter(m=>m.Modes.Mvp===true).length,7);
+ assert.equal(Object.values(mobs.monsters).filter(m=>m.Modes.Mvp===true).length,9);
 });
 test("junk converts to Zeny and original gear remains physical",()=>{
  const drops=rollRenewalDrops(mobs.monsters[1002],items.items,{rng:()=>0});
@@ -113,8 +113,8 @@ import {eligibleMvpSkills,selectMvpSkill,recordMvpCast} from "./survivor-mvp-ai.
 test("all retained MVP skill IDs have original definitions and disabled skills cannot cast",()=>{
  const ai=load("./survivor-renewal-mvp-skills.json"), defs=load("./survivor-renewal-mvp-skill-definitions.json");
  const rows=Object.values(ai.monsters).flat(),active=rows.filter(r=>!r.policy.startsWith("disabled-"));
- assert.equal(rows.length,163);assert.equal(active.length,92);
- assert.equal(new Set(active.map(r=>r.skillId)).size,42);
+ assert.equal(rows.length,195);assert.equal(active.length,108);
+ assert.equal(new Set(active.map(r=>r.skillId)).size,43);
  for(const row of active)assert.ok(defs.definitions[row.skillId]);
  for(const row of rows.filter(r=>r.policy.startsWith("disabled-"))){
   assert.equal(eligibleMvpSkills([row],{state:row.state,nowMs:1,hpPercent:0,implemented:new Set([row.skillId])}).length,0);
@@ -175,7 +175,7 @@ test("Quagmire modifies derived monster HIT and FLEE only while active",()=>{
 
 test("native monster mapping resolves only explicit original records",()=>{
  const {mapping}=load("./survivor-renewal-monster-map.json");
- assert.equal(Object.keys(mapping).length,81);
+ assert.equal(Object.keys(mapping).length,84);
  for(const id of Object.values(mapping))assert.ok(mobs.monsters[id]);
  assert.equal(renewalMonsterRecord({def:{id:"poring"}},mobs.monsters,mapping).Id,1002);
  assert.equal(renewalMonsterRecord({def:{id:"hornet"}},mobs.monsters,mapping).Id,1004);
@@ -248,7 +248,7 @@ import {renewalCollectDamageRates,renewalApplyDefenseRates} from "./survivor-ren
 test("original equipment and card percentage rates aggregate separately",()=>{
  const item=id=>Object.values(items.items).find(row=>row.Id===id);
  const rates=renewalCollectDamageRates([item(1523),item(1525),item(1694),item(4045),item(4094),item(4521)]);
- assert.deepEqual(rates,{rangedDamage:18,rangedResistance:45,criticalDamage:15,hardDefRate:-66,softDefRate:-66});
+ assert.deepEqual(rates,{rangedDamage:18,rangedResistance:45,criticalDamage:15,hardDefRate:-66,softDefRate:-66,hardMdefRate:0,softMdefRate:0,meleeDamage:0,meleeResistance:0,atkRate:0,matkRate:0});
  const base=Object.freeze({hardDef:100,softDef:50,hardMdef:30});
  assert.deepEqual(renewalApplyDefenseRates(base,rates),{hardDef:34,softDef:17,hardMdef:30});
  assert.equal(renewalApplyDefenseRates(base,{hardDefRate:-120}).hardDef,0);

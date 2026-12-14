@@ -8684,6 +8684,238 @@
       "source": "item_db_etc.yml",
       "npcSell": 10,
       "category": "card"
+    },
+    "Assasin_Dagger": {
+      "Id": 1232,
+      "AegisName": "Assasin_Dagger",
+      "source": "item_db_equip.yml",
+      "Name": "Assassin Dagger",
+      "Type": "Weapon",
+      "SubType": "Dagger",
+      "Buy": 20,
+      "Weight": 600,
+      "Attack": 140,
+      "Range": 1,
+      "Jobs": {
+        "Assassin": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 36,
+      "Refineable": true,
+      "Script": "bonus bMaxHPrate,20;\nbonus bMaxSPrate,15;\nbonus bAspdRate,2;\nbonus bAtkEle,Ele_Dark;\n",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Jamadhar_": {
+      "Id": 1255,
+      "AegisName": "Jamadhar_",
+      "source": "item_db_equip.yml",
+      "Name": "Jamadhar",
+      "Type": "Weapon",
+      "SubType": "Katar",
+      "Buy": 37200,
+      "Weight": 1500,
+      "Attack": 165,
+      "Range": 1,
+      "Slots": 1,
+      "Jobs": {
+        "Assassin": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 3,
+      "EquipLevelMin": 33,
+      "Refineable": true,
+      "npcSell": 18600,
+      "category": "equipment"
+    },
+    "Cakram": {
+      "Id": 1285,
+      "AegisName": "Cakram",
+      "source": "item_db_equip.yml",
+      "Name": "Chakram",
+      "Type": "Weapon",
+      "SubType": "Katar",
+      "Buy": 20,
+      "Weight": 1000,
+      "Attack": 130,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Assassin": true
+      },
+      "Classes": {
+        "Upper": true,
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 3,
+      "EquipLevelMin": 50,
+      "Refineable": true,
+      "Script": "if (getskilllv(\"AS_KATAR\") == 10) {\n   bonus bHit,10;\n   bonus2 bSkillAtk,\"ASC_METEORASSAULT\",20;\n}\n",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Tablet": {
+      "Id": 1552,
+      "AegisName": "Tablet",
+      "source": "item_db_equip.yml",
+      "Name": "Tablet",
+      "Type": "Weapon",
+      "SubType": "Book",
+      "Buy": 51000,
+      "Weight": 800,
+      "Attack": 125,
+      "Range": 1,
+      "Slots": 1,
+      "Jobs": {
+        "Priest": true,
+        "Sage": true,
+        "StarGladiator": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 3,
+      "EquipLevelMin": 27,
+      "Refineable": true,
+      "npcSell": 25500,
+      "category": "equipment"
+    },
+    "Crown": {
+      "Id": 2235,
+      "AegisName": "Crown",
+      "source": "item_db_equip.yml",
+      "Name": "Crown",
+      "Type": "Armor",
+      "Buy": 20,
+      "Weight": 400,
+      "Defense": 7,
+      "Jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "Locations": {
+        "Head_Top": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 45,
+      "Refineable": true,
+      "View": 45,
+      "Script": "bonus bInt,2;\n",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Safety_Ring": {
+      "Id": 2615,
+      "AegisName": "Safety_Ring",
+      "source": "item_db_equip.yml",
+      "Name": "Safety Ring",
+      "Type": "Armor",
+      "Buy": 75000,
+      "Weight": 100,
+      "Jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 40,
+      "Script": "bonus bMdef,5;\n",
+      "npcSell": 37500,
+      "category": "equipment"
+    },
+    "Spinx_Helm": {
+      "Id": 5053,
+      "AegisName": "Spinx_Helm",
+      "source": "item_db_equip.yml",
+      "Name": "Sphinx Hat",
+      "Type": "Armor",
+      "Buy": 20,
+      "Weight": 3000,
+      "Defense": 5,
+      "Jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Head_Low": true,
+        "Head_Top": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 65,
+      "View": 137,
+      "Script": "bonus bStr,2;\n",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Crystal_Jewel__": {
+      "Id": 732,
+      "AegisName": "Crystal_Jewel__",
+      "source": "item_db_etc.yml",
+      "Name": "3carat Diamond",
+      "Type": "Etc",
+      "Buy": 55000,
+      "Weight": 100,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "npcSell": 27500,
+      "category": "zeny"
+    },
+    "Osiris_Doll": {
+      "Id": 751,
+      "AegisName": "Osiris_Doll",
+      "source": "item_db_etc.yml",
+      "Name": "Osiris Doll",
+      "Type": "Etc",
+      "Buy": 14000,
+      "Weight": 100,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "npcSell": 7000,
+      "category": "zeny"
+    },
+    "Sacred_Marks": {
+      "Id": 1009,
+      "AegisName": "Sacred_Marks",
+      "source": "item_db_etc.yml",
+      "Name": "Hand of God",
+      "Type": "Etc",
+      "Buy": 2,
+      "Weight": 20,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "npcSell": 1,
+      "category": "zeny"
+    },
+    "Rojerta_Piece": {
+      "Id": 7211,
+      "AegisName": "Rojerta_Piece",
+      "source": "item_db_etc.yml",
+      "Name": "Fragment of Rossata Stone",
+      "Type": "Etc",
+      "Buy": 2600,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "npcSell": 1300,
+      "category": "zeny"
     }
   }
 }
