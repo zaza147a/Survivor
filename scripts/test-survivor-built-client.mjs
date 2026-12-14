@@ -203,13 +203,30 @@ assert.equal(q.yg(shieldPreview).shield,true);
   }
 }
 
+// King Dramoh's base STR applies to every job; refine STR only to swordman family.
+{
+  for(const job of ["swordsman","knight","crusader","mage"]){
+    const c=q.survivorPreviewCharacter(job);
+    const shoe=Object.entries(q.Ae).find(([,item])=>item.slot==="shoes"&&q.Ao(c,item));
+    assert.ok(shoe,"King Dramoh shoe fixture "+job);
+    const inst={uid:"audit-dramoh",itemId:Number(shoe[0]),cards:[],owner:c.id,refine:0};
+    c.inventory=[...c.inventory,inst];
+    c.equipped={...c.equipped,shoes:inst.uid};
+    for(const refine of [0,2,3,8,9,10]){
+      inst.refine=refine;inst.cards=[];
+      const plain=q.K5(c).str;
+      inst.cards=[4524];
+      assert.equal(q.K5(c).str-plain,2+(job==="mage"?0:Math.floor(refine/3)),job+" King Dramoh "+refine);
+    }
+  }
+}
 // Compare the same garment, stats and refinement with and without each card.
 {
   const c=q.survivorPreviewCharacter("swordsman");
   c.level=99;
-  const garment=Object.values(q.Ae).find(item=>[2502,2504].includes(Number(item.id))&&q.Ao(c,item));
+  const garment=Object.entries(q.Ae).find(([id,item])=>[2502,2504].includes(Number(id))&&q.Ao(c,item));
   assert.ok(garment,"conditional garment card fixture");
-  const inst={uid:"audit-garment",itemId:Number(garment.id),cards:[],owner:c.id,refine:0};
+  const inst={uid:"audit-garment",itemId:Number(garment[0]),cards:[],owner:c.id,refine:0};
   c.inventory=[...c.inventory,inst];
   c.equipped={...c.equipped,garment:inst.uid};
   for(const refine of [0,8,9,10]){
