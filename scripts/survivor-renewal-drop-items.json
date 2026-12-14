@@ -8669,6 +8669,21 @@
       "Weight": 10,
       "npcSell": 10,
       "category": "card"
+    },
+    "Deviling_Card": {
+      "Id": 4174,
+      "AegisName": "Deviling_Card",
+      "Name": "Deviling Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Script": "bonus2 bSubEle,Ele_Neutral,50;\nbonus2 bSubEle,Ele_Water,-50;\nbonus2 bSubEle,Ele_Earth,-50;\nbonus2 bSubEle,Ele_Fire,-50;\nbonus2 bSubEle,Ele_Wind,-50;\nbonus2 bSubEle,Ele_Poison,-50;\nbonus2 bSubEle,Ele_Holy,-50;\nbonus2 bSubEle,Ele_Dark,-50;\nbonus2 bSubEle,Ele_Ghost,-50;\nbonus2 bSubEle,Ele_Undead,-50;",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
     }
   }
 }
