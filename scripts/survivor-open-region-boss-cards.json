@@ -126,7 +126,7 @@
       "source": "npc/re/mobs/fields/geffen.txt",
       "region": "geffen",
       "id": 1190,
-      "nativeId": null,
+      "nativeId": "orc_lord",
       "name": "Orc Lord",
       "mvp": true,
       "cards": [
@@ -279,7 +279,7 @@
       "source": "npc/re/mobs/dungeons/moc_pryd.txt",
       "region": "pyramid",
       "id": 1511,
-      "nativeId": null,
+      "nativeId": "amon_ra",
       "name": "Amon Ra",
       "mvp": true,
       "cards": [
