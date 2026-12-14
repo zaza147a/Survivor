@@ -904,6 +904,45 @@
           "nativeId": "mastering",
           "class": "Boss",
           "mvp": false
+        },
+        {
+          "id": 1096,
+          "name": "ANGELING",
+          "level": 77,
+          "weight": 1,
+          "spawnType": "monster",
+          "cardIds": [
+            4054
+          ],
+          "nativeId": "angeling",
+          "class": "Boss",
+          "mvp": false
+        },
+        {
+          "id": 1120,
+          "name": "GHOSTRING",
+          "level": 90,
+          "weight": 1,
+          "spawnType": "monster",
+          "cardIds": [
+            4047
+          ],
+          "nativeId": "ghostring",
+          "class": "Boss",
+          "mvp": false
+        },
+        {
+          "id": 1582,
+          "name": "DEVILING",
+          "level": 66,
+          "weight": 1,
+          "spawnType": "monster",
+          "cardIds": [
+            4174
+          ],
+          "nativeId": "deviling",
+          "class": "Boss",
+          "mvp": false
         }
       ],
       "name": "波利島",
@@ -915,6 +954,21 @@
         {
           "id": 1090,
           "level": 42,
+          "kind": "boss"
+        },
+        {
+          "id": 1096,
+          "level": 77,
+          "kind": "boss"
+        },
+        {
+          "id": 1120,
+          "level": 90,
+          "kind": "boss"
+        },
+        {
+          "id": 1582,
+          "level": 66,
           "kind": "boss"
         }
       ]
