@@ -654,7 +654,7 @@ const survivorPrimaryStatHelp={
 function survivorOriginalMvpBrain(enemy){
   const id=survivorMonsterMapping[enemy.def.id];
   if(id!==1190&&id!==1511)return null;
-  const supported=new Set(["MG_FIREBOLT","MG_COLDBOLT","CR_SHIELDCHARGE","NPC_GROUNDATTACK"]);
+  const supported=new Set(["MG_FIREBOLT","MG_COLDBOLT","CR_SHIELDCHARGE","NPC_GROUNDATTACK","WZ_FIREPILLAR","WZ_METEOR"]);
   const scheduler=new RenewalMvpScheduler(survivorMvpRows[id]??[],supported);
   return {update(game,dt){
     if(enemy.dead||enemy.removed||game.player.dead)return;
@@ -662,22 +662,26 @@ function survivorOriginalMvpBrain(enemy){
     const pos=target?.pos();
     const distance=pos?Math.hypot(pos.x-enemy.x,pos.y-enemy.y):Infinity;
     const melee=distance<=enemy.def.radius+32;
-    const row=scheduler.choose(game.time,{blocked:enemy.busyUntil>game.time||enemy.castLockUntil>game.time||enemy.stopped(game.time),hasTarget:!!target,state:melee?"attack":"chase",hpRate:enemy.hp/enemy.maxHp,inRange:r=>r.key.startsWith("MG_")?distance<=9*32:melee},ge);
+    const row=scheduler.choose(game.time,{blocked:enemy.busyUntil>game.time||enemy.castLockUntil>game.time||enemy.stopped(game.time),hasTarget:!!target,state:melee?"attack":"chase",hpRate:enemy.hp/enemy.maxHp,inRange:r=>r.key.startsWith("MG_")||r.key.startsWith("WZ_")?distance<=9*32:melee},ge);
     if(!row)return;
-    const magic=row.key.startsWith("MG_");
-    const element=row.key==="MG_FIREBOLT"?"fire":row.key==="MG_COLDBOLT"?"water":row.key==="NPC_GROUNDATTACK"?"earth":"neutral";
-    const ratio=magic?1:row.key==="CR_SHIELDCHARGE"?1+.2*row.level:row.level;
+    const area=row.key.startsWith("WZ_");
+    const magic=area||row.key.startsWith("MG_");
+    const pillar=row.key==="WZ_FIREPILLAR",meteor=row.key==="WZ_METEOR";
+    const element=area||row.key==="MG_FIREBOLT"?"fire":row.key==="MG_COLDBOLT"?"water":row.key==="NPC_GROUNDATTACK"?"earth":"neutral";
+    const ratio=pillar?.4+.2*row.level:meteor?1.25:magic?1:row.key==="CR_SHIELDCHARGE"?1+.2*row.level:row.level;
     const warning=Math.max(1000,row.castMs);
-    const x=pos.x,y=pos.y,radius=magic?32:40;
-    Ze(enemy,x,y);qf(game,enemy,({MG_FIREBOLT:"火箭術",MG_COLDBOLT:"冰箭術",CR_SHIELDCHARGE:"盾擊",NPC_GROUNDATTACK:"地屬性攻擊"})[row.key]);
+    const radius=pillar?64:meteor?96:magic?32:40;
+    const hits=pillar?row.level+2:meteor?15:magic?row.level:1;
+    const x=pos.x,y=pos.y;
+    Ze(enemy,x,y);qf(game,enemy,({MG_FIREBOLT:"火箭術",MG_COLDBOLT:"冰箭術",CR_SHIELDCHARGE:"盾擊",NPC_GROUNDATTACK:"地屬性攻擊",WZ_FIREPILLAR:"火柱攻擊",WZ_METEOR:"隕石術"})[row.key]);
     enemy.busyUntil=game.time+warning/1000+.2;
     ke(game,enemy,{kind:"circle",x,y,r:radius},warning,()=>{
       const record=survivorMonsterCatalog[id];
       const stats=survivorEffectiveMonsterStats(game,enemy,record);
-      for(let hit=0;hit<(magic?row.level:1);hit++){
+      for(let hit=0;hit<hits;hit++){
         if(game.player.dead)break;
         const raw=renewalMonsterAttackRoll(stats,magic?"magic":"weapon",ge());
-        if(raw!==null)game.hurtPlayer(raw*ratio*game.mobDmg,enemy,false,element,false,false,false,magic?"singleMagic":"weapon");
+        if(raw!==null)game.hurtPlayer(raw*ratio*game.mobDmg,enemy,false,element,false,false,area,magic?(area?"magic":"singleMagic"):"weapon",pillar);
       }
     },()=>{enemy.setState("attack");Fe(game,element==="fire"?"fire":element==="water"?"peach":"dust",x,y,radius)});
   }};
@@ -702,17 +706,17 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'if(R&&v&&M<R.range', 'if(v&&!C&&!L&&!T&&!D&&p.attackCd<=0)survivorTryElderWillowBolt(this,p,M,ge);if(v&&!C&&!L&&!T&&!D&&p.attackCd<=0)survivorTrySmokieHide(this,p,M,ge);if(R&&v&&M<R.range')
     # Only known normal melee contacts are classified; boss spells and fixed hits stay native.
     source = replace_once(source, 'if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
-                          'if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e);if(!s&&(survivorNormal||survivorRanged||survivorAttackKind==="magic"||survivorAttackKind==="weapon")){e*=survivorIncomingAffinity(this,t,element);if(survivorRanged&&this.stats.ext?.survivorAdjustment)e*=.8;e*=survivorDefenderReduction(this.stats,survivorRanged);if(survivorRanged)e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.rangedResistance??0)/100);else if(survivorNormal||survivorAttackKind==="weapon")e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.meleeResistance??0)/100);if(e<=0)return;}if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
+                          'if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e);if(!s&&(survivorNormal||survivorRanged||survivorAttackKind==="magic"||survivorAttackKind==="singleMagic"||survivorAttackKind==="weapon")){e*=survivorIncomingAffinity(this,t,element);if(survivorRanged&&this.stats.ext?.survivorAdjustment)e*=.8;e*=survivorDefenderReduction(this.stats,survivorRanged);if(survivorRanged)e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.rangedResistance??0)/100);else if(survivorNormal||survivorAttackKind==="weapon")e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.meleeResistance??0)/100);if(e<=0)return;}if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
     source = replace_once(source, '&&H.play("ef_portal",.25,2)),p.def.damage>0',
                           '&&H.play("ef_portal",.25,2)),!C&&!L&&!T&&!D&&survivorTryIceWallMelee(this,p),p.def.damage>0')
     source = replace_once(source, 'v&&this.hurtPlayer(p.damage,p)', 'v&&this.hurtPlayer(p.damage,p,false,undefined,true)')
     source = replace_once(source, 'this.hurtPlayer(e.damage,e)}const f=e.def.ranged;', 'this.hurtPlayer(e.damage,e,false,undefined,true)}const f=e.def.ranged;')
-    source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false,survivorArea=false,survivorAttackKind){if(e>0&&survivorMagicRodBlocks(this,survivorAttackKind))return;if(!s&&(survivorAttackKind==="magic"||survivorAttackKind==="singleMagic")){e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.cardSpecial?.magicImmunity??0)/100);if(e<=0)return;}e*=survivorFieldAreaMultiplier(this.stats,survivorArea);e*=survivorEnergyCoatMultiplier(this,s,survivorNormal||survivorRanged,survivorAttackKind);e=survivorSteelBodyDamage(this,e);')
+    source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false,survivorArea=false,survivorAttackKind,survivorIgnoreMdef=false){if(e>0&&survivorMagicRodBlocks(this,survivorAttackKind))return;if(!s&&(survivorAttackKind==="magic"||survivorAttackKind==="singleMagic")){e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.cardSpecial?.magicImmunity??0)/100);if(e<=0)return;}e*=survivorFieldAreaMultiplier(this.stats,survivorArea);e*=survivorEnergyCoatMultiplier(this,s,survivorNormal||survivorRanged,survivorAttackKind);e=survivorSteelBodyDamage(this,e);')
     source = replace_once(source, 't&&t.weakUntil>this.time&&(e*=1-t.weak)', 'if(survivorBladeStopBlock(this,t,!s&&survivorNormal&&!survivorRanged))return;if(survivorTatamiGuard(this,s,survivorRanged)||survivorPneumaGuard(this,s,survivorRanged))return;if(!s&&(survivorNormal||survivorRanged)&&survivorPoisonReactBlock(this,t,element))return;t&&t.weakUntil>this.time&&(e*=1-t.weak)')
     source = replace_once(source, 'let l=r();for(const g of ns.hurt)',
                           'if(survivorTumbleBlock(this,!s&&survivorRanged,ge)||survivorAutoGuardBlock(this,t,!s&&(survivorNormal||survivorRanged),ge)||survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;let l=r();for(const g of ns.hurt)')
     source = replace_once(source, 'return s?Math.round(e):Math.max(1,Math.round((e-this.stats.armor',
-                          'if(!s&&survivorAttackKind==="singleMagic"){const d=this.stats.ext?.renewalDerived;const hardMdef=(d?.hardMdef??0)+(this.survivorEndure?.until>this.time?this.survivorEndure.rank:0);return Math.round((renewalDefenseDamage(e,{hardMdef,softMdef:d?.softMdef??0},"magic")??e)*(1-y));}return s?Math.round(e):Math.max(1,Math.round((e-this.stats.armor')
+                          'if(!s&&(survivorAttackKind==="singleMagic"||survivorAttackKind==="magic")){if(survivorIgnoreMdef)return Math.round(e*(1-y));const d=this.stats.ext?.renewalDerived;const hardMdef=(d?.hardMdef??0)+(this.survivorEndure?.until>this.time?this.survivorEndure.rank:0);return Math.round((renewalDefenseDamage(e,{hardMdef,softMdef:d?.softMdef??0},"magic")??e)*(1-y));}return s?Math.round(e):Math.max(1,Math.round((e-this.stats.armor')
     # Osiris uses the native, persisted once-per-run revive counter.
     source = replace_once(source, 'this.hp<=0&&this.revivesUsed<this.stats.revives', 'this.hp<=0&&this.revivesUsed<Math.max(this.stats.revives??0,this.stats.ext?.renewalLoadout?.cardSpecial?.osirisRevive?1:0)')
     # Remove the legacy Endure talent reflection from the incoming damage path.
