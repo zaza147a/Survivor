@@ -8869,6 +8869,12 @@
         {
           "Item": "Ghost_Scroll_1_3",
           "Rate": 50
+        },
+        {
+          "Item": "Deviling_Card",
+          "Index": 7,
+          "Rate": 2,
+          "StealProtected": true
         }
       ],
       "MvpDrops": [],
