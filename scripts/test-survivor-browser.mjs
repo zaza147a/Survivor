@@ -1,5 +1,6 @@
 // Actual Chromium smoke test for Renewal skill cards and preview sessions.
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {writeFileSync,mkdirSync,readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 const url=process.env.SURVIVOR_QA_URL??'http://127.0.0.1:8765/';
@@ -76,7 +77,7 @@ await page.addInitScript(() => {
  };
  window.survivorQAPlayedSounds=played;
 });
-const evidence={jobs:[],sessions:[],errors:[],failedAssets:[],failures:[],screenshots:[],captureFailures:[]};
+const evidence={jobs:[],sessions:[],errors:[],failedAssets:[],failures:[],screenshots:[],captureFailures:[],animationSamples:[]};
 const catalog=JSON.parse(readFileSync(new URL('survivor-job-skills.json',import.meta.url))).renewal;
 const shard=Number(process.env.SURVIVOR_QA_SHARD??0), shards=Number(process.env.SURVIVOR_QA_SHARDS??1);
 assert.ok(Number.isInteger(shard)&&shard>=0&&shard<shards);
@@ -84,6 +85,22 @@ evidence.shard=shard;evidence.shards=shards;
 let activeSkill=null,phase="bootstrap",loadedAssets=new Set();
 async function playedSounds() {
  return page.evaluate(()=>window.survivorQAPlayedSounds);
+}
+// Short multi-frame samples supplement, not replace, visual inspection.
+// Focused runs only: no additional full-catalog browser workload.
+async function captureAnimation(id){
+ const frames=[];
+ const canvas=page.locator('canvas:visible').first();
+ if(!(await canvas.count()))throw new Error('No visible combat canvas: '+id);
+ const start=Date.now();
+ for(let index=0;index<4;index++){
+   const name=id+'-frame-'+index+'.png';
+   const bytes=await canvas.screenshot({path:out+'/'+name,timeout:90000});
+   frames.push({name,elapsedMs:Date.now()-start,sha256:createHash('sha256').update(bytes).digest('hex')});
+   if(index<3)await page.waitForTimeout(180);
+ }
+ const uniqueFrames=new Set(frames.map(frame=>frame.sha256)).size;
+ evidence.animationSamples.push({id,frames,uniqueFrames,assessment:'canvas changes only; skill-specific visual accuracy not reviewed'});
 }
 async function capture(name) {
  const started = Date.now();
@@ -158,6 +175,11 @@ try{
    await page.waitForFunction(()=>document.querySelector('#survivor-preview-meter')?.textContent.includes('HP'),{},{timeout:90000});
    const meterReadyMs=Date.now()-meterStarted;
    phase='combat';
+   if(focusedIds.length && ['attack','native','blessing','energyCoat','heal'].includes(catalog[id].kind)) {
+     phase='animation-sampling';
+     await captureAnimation(id);
+     phase='combat';
+   }
    await page.waitForTimeout(1200);
    const target=await dock.getAttribute('data-target');
    assert.equal(target,expectedTargets[id]??'poring','Training target for '+id);
@@ -226,6 +248,7 @@ try{
    console.log('SKILL_PROGRESS',shard,evidence.sessions.length,evidence.failures.length,id);
  }
  activeSkill=null;phase='complete';
+ console.log('SKILL_ANIMATION_SAMPLES',JSON.stringify(evidence.animationSamples.map(({id,frames,uniqueFrames})=>({id,frames:frames.length,uniqueFrames}))));
  evidence.damageAssertionCount=evidence.sessions.filter(session=>session.damageAssertion==='passed').length;
  evidence.soundAssertionCount=evidence.sessions.filter(session=>session.soundAssertion==='passed').length;
  evidence.screenshotCoverage=evidence.sessions.filter(session=>session.combatScreenshot!==null).length;
