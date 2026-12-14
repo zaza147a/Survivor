@@ -647,6 +647,44 @@ const survivorPrimaryStatHelp={
     # Only the native ordinary arrow sprite from a ranged monster is classified.
     source = replace_once(source, 'this.hurtPlayer(b,e),!0):p>o',
                           'this.hurtPlayer(b,e,false,undefined,false,u&&!!e.def.ranged?.arrow),!0):p>o')
+    # First executable original-data MVP attacks. Other rows remain gated.
+    source = 'import {RenewalMvpScheduler} from "./survivor-renewal-mvp-scheduler.mjs";\n' + source
+    source = "const survivorMvpRows=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-mvp-skills.json").read_text(encoding="utf-8"))["monsters"], separators=(",", ":")) + ";\n" + source
+    source += """
+function survivorOriginalMvpBrain(enemy){
+  const id=survivorMonsterMapping[enemy.def.id];
+  if(id!==1190&&id!==1511)return null;
+  const supported=new Set(["MG_FIREBOLT","MG_COLDBOLT","CR_SHIELDCHARGE","NPC_GROUNDATTACK"]);
+  const scheduler=new RenewalMvpScheduler(survivorMvpRows[id]??[],supported);
+  return {update(game,dt){
+    if(enemy.dead||enemy.removed||game.player.dead)return;
+    const target=game.bossTarget(enemy);
+    const pos=target?.pos();
+    const distance=pos?Math.hypot(pos.x-enemy.x,pos.y-enemy.y):Infinity;
+    const melee=distance<=enemy.def.radius+32;
+    const row=scheduler.choose(game.time,{blocked:enemy.busyUntil>game.time||enemy.castLockUntil>game.time||enemy.stopped(game.time),hasTarget:!!target,state:melee?"attack":"chase",hpRate:enemy.hp/enemy.maxHp,inRange:r=>r.key.startsWith("MG_")?distance<=9*32:melee},ge);
+    if(!row)return;
+    const magic=row.key.startsWith("MG_");
+    const element=row.key==="MG_FIREBOLT"?"fire":row.key==="MG_COLDBOLT"?"water":row.key==="NPC_GROUNDATTACK"?"earth":"neutral";
+    const ratio=magic?1:row.key==="CR_SHIELDCHARGE"?1+.2*row.level:row.level;
+    const warning=Math.max(1000,row.castMs);
+    const x=pos.x,y=pos.y,radius=magic?32:40;
+    Ze(enemy,x,y);qf(game,enemy,({MG_FIREBOLT:"火箭術",MG_COLDBOLT:"冰箭術",CR_SHIELDCHARGE:"盾擊",NPC_GROUNDATTACK:"地屬性攻擊"})[row.key]);
+    enemy.busyUntil=game.time+warning/1000+.2;
+    ke(game,enemy,{kind:"circle",x,y,r:radius},warning,()=>{
+      const record=survivorMonsterCatalog[id];
+      const stats=survivorEffectiveMonsterStats(game,enemy,record);
+      for(let hit=0;hit<(magic?row.level:1);hit++){
+        if(game.player.dead)break;
+        const raw=renewalMonsterAttackRoll(stats,magic?"magic":"weapon",ge());
+        if(raw!==null)game.hurtPlayer(raw*ratio*game.mobDmg,enemy,false,element,false,false,false,magic?"singleMagic":"weapon");
+      }
+    },()=>{enemy.setState("attack");Fe(game,element==="fire"?"fire":element==="water"?"peach":"dust",x,y,radius)});
+  }};
+}
+"""
+    source = replace_once(source, 'bossBrain(e){return this.t3Boss?', 'bossBrain(e){const original=survivorOriginalMvpBrain(e);if(original)return original;return this.t3Boss?')
+    shutil.copyfile(ROOT / "scripts" / "survivor-renewal-mvp-scheduler.mjs", bundle.parent / "survivor-renewal-mvp-scheduler.mjs")
     # Track each native warning independently; ordinary monster spell cancellation never affects bosses.
     source = replace_once(source, 'function ke(a,e,t,s,n,o){const i=ei(a,t)', 'function ke(a,e,t,s,n,o){const survivorCast={cancelled:false};(e.survivorPendingCasts??=new Set()).add(survivorCast);const i=ei(a,t)')
     source = replace_once(source, 'if(c<0&&(e.dead||e.removed)&&(c=0),c>=0)', 'if(c<0&&(e.dead||e.removed||survivorCast.cancelled)&&(c=0,e.survivorPendingCasts.delete(survivorCast)),c>=0)')
