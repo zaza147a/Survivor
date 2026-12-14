@@ -315,6 +315,10 @@ export function renewalCardEffects(card){
   const add=(target,key,value)=>target[key]=(target[key]??0)+value;
   for(const command of card.Script.split(";").map(s=>s.trim()).filter(Boolean)){
     let m;
+    if((m=/^bonus\s+bAllStats\s*,\s*(-?\d+)$/.exec(command))){
+      for(const key of ["str","agi","vit","int","dex","luk"])add(effects,key,Number(m[1]));
+      continue;
+    }
     if((m=/^bonus\s+(b\w+)\s*,\s*(-?\d+)\s*$/.exec(command))&&(Object.hasOwn(renewalCardSimpleKeys,m[1])||Object.hasOwn(renewalCardRates,m[1]))){
       add(effects,renewalCardSimpleKeys[m[1]]??renewalCardRates[m[1]],Number(m[2]));continue;
     }
@@ -820,4 +824,10 @@ export function renewalCardReflection(damage,kind,special={},roll=Math.random){
  if(kind==="shortWeapon")return Math.max(0,Math.floor(damage*Math.max(0,special.meleeReflect??0)/100));
  if(kind==="magic"&&(special.magicReflect??0)>0&&roll()<Math.min(1,special.magicReflect/100))return Math.floor(damage);
  return 0;
+}
+
+// Pinned Amon Ra script uses effective INT and per-thousand autocast rates.
+export function renewalAmonRaKyrieRate(int,count=1){
+ if(!Number.isFinite(int)||!Number.isInteger(count)||count<=0)return 0;
+ return Math.min(1,count*(int>=99?.10:.03));
 }
