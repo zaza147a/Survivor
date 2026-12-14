@@ -2611,9 +2611,9 @@ function survivorChainActionProc(rank, weaponType, roll) {
   return weaponType === "권총" && rank > 0 && roll < .05 * Math.min(10, rank);
 }
 
-function survivorGunBleeding(game, enemy, rank, duration, random = Math.random, source = "ro_gs_piercingshot") {
+function survivorGunBleeding(game, enemy, rank, duration, random = Math.random, source = "ro_gs_piercingshot", chance = .03 * rank) {
   if (enemy.dead || enemy.removed || survivorEnemyStatusImmune(enemy) || !(enemy.hp > 1) ||
-      enemy.survivorGunBleedUntil > game.time || random() >= .03 * rank) return false;
+      enemy.survivorGunBleedUntil > game.time || random() >= chance) return false;
   const startedAt = game.time, interval = 10;
   const end = startedAt + duration;
   let nextTickAt = startedAt + interval;
@@ -3435,6 +3435,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   if (raidTargets) {
     if (!raidTargets.length) return false;
     survivorEndHiding(game);
+    survivorKrakenRaidProc(game);
   }
   const {x, y} = centered ? game.player : target;
   const area = survivorRenewalValue(skill.area, rank);
@@ -4080,3 +4081,17 @@ function survivorManualEstimation(game){
   const target=game.priorityEnemies(20,288).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&survivorOriginalMonster(e)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y)));
   return !!target&&survivorEstimationCast(game,null,survivorRenewal.ro_wz_estimation,target);
 }
+
+ // Card 4525: one roll per successful Raid cast, independent of hit count.
+ // Pinned rAthena widebleeding.cpp: 100% base status chance after proc.
+ function survivorKrakenRaidProc(game,random=ge){
+   const rows=game.stats.ext?.renewalLoadout?.equipmentSkills?.onSkillAutocasts??[];
+   const rate=rows.filter(row=>row.trigger==="RG_RAID"&&row.skill==="NPC_WIDEBLEEDING"&&row.level===1&&row.flag===1).reduce((sum,row)=>sum+row.rate,0);
+   if(rate<=0||random()>=Math.min(1,rate/1000))return false;
+   const {x,y}=game.player,half=2.5*32;
+   for(const enemy of new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))){
+     if(Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half||enemy.hiddenUntil>game.time)continue;
+     survivorGunBleeding(game,enemy,1,108,random,"card_kraken",1);
+   }
+   return true;
+ }
