@@ -3699,9 +3699,7 @@ function survivorRenewalWeapon(id, skill, create) {
     return fired;
   };
   weapon.finalCooldown = function (game) {
-    const base = Math.max(survivorRenewalValue(skill.cd, survivorBaseSkillRank(game, this)), attack ? 0 : survivorRenewalValue(skill.delay, survivorBaseSkillRank(game, this)), 450) / 1000;
-    const cooldownHaste = (attack ? 0 : game.stats.haste ?? 0) + (this.mod(game).cd ?? 0);
-    return Math.max(.25, base / (1 + Math.max(0,cooldownHaste)));
+    return survivorIndependentCooldown(game,this);
   };
   weapon.reach = game => {
     const range = survivorRenewalValue(skill.range, survivorBaseSkillRank(game, weapon));
@@ -4013,16 +4011,40 @@ function survivorApplyNativeCastTime(weapon){
   if(skill?.cast!==undefined||skill?.fixed!==undefined)survivorSetSkillCastTime(weapon,skill);
 }
 
+function survivorIndependentCooldown(game,weapon){
+  const skill=survivorRenewal[weapon.id];
+  return Math.max(0,survivorRenewalValue(skill?.cd,survivorBaseSkillRank(game,weapon)))/1000;
+}
+function survivorSkillSharedDelay(game,weapon){
+  const skill=survivorRenewal[weapon.id];
+  if(!skill)return 0;
+  const base=Math.max(0,survivorRenewalValue(skill.delay,survivorBaseSkillRank(game,weapon)))/1000;
+  const cardRate=Math.max(0,weapon.mod(game).cd??0);
+  return base*survivorSpiritDelayMultiplier(game,weapon.id)*Math.max(0,1-(game.stats.ext?.songDelay??0))/(1+cardRate)/(1+Math.max(0,game.stats.ext?.renewalAdrenaline??0));
+}
+function survivorAllowsPaceCard(game,weapon){
+  if(!game)return true;
+  if(weapon.id===game.basicAttack)return (survivorEffectiveRunAspd(game)??0)<193;
+  return !survivorRenewal[weapon.id]||survivorSkillSharedDelay(game,weapon)>.14+1e-9;
+}
+function survivorWrapPaceCards(weapon){
+  if(weapon.survivorPaceWrapped)return;
+  weapon.survivorPaceWrapped=true;
+  const original=weapon.rollPart;
+  if(typeof original!=="function")return;
+  weapon.rollPart=function(...args){
+    if(args[6]&&!survivorAllowsPaceCard(args[6],this)){
+      args[5]=new Set([...(args[5]??[]),"cd"]);
+    }
+    return original.apply(this,args);
+  };
+}
 function survivorApplyNativeSkillRank(game, weapon){
   if(survivorNativeAttackIds.has(weapon.id)&&!survivorRenewalNativeOverrides.has(weapon.id)){
     weapon.level=survivorBaseSkillRank(game,weapon);
     survivorApplyNativeCastTime(weapon);
     const skill = survivorRenewal[weapon.id];
-    weapon.finalCooldown=game=>{
-      const cooldown=skill.cd===undefined ? (weapon.cdBase??weapon.cooldown())
-        : survivorRenewalValue(skill.cd,survivorBaseSkillRank(game,weapon))/1000;
-      return cooldown/(1+Math.max(0,weapon.mod(game).cd??0));
-    };
+    weapon.finalCooldown=game=>survivorIndependentCooldown(game,weapon);
   }
 }
 
