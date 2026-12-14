@@ -1,0 +1,2014 @@
+{
+  "sourceCommit": "1c3305835acb7387463b9e1395c2b58082bc8a1b",
+  "status": "candidate-only; original spawn counts filtered to numeric-card drop candidates; runtime availability and boss classification require verification",
+  "maps": [
+    {
+      "id": "prt_fild00",
+      "region": "prontera",
+      "source": "npc/re/mobs/fields/prontera.txt",
+      "monsters": [
+        {
+          "id": 1094,
+          "name": "AMBERNITE",
+          "level": 19,
+          "weight": 65,
+          "spawnType": "monster",
+          "cardIds": [
+            4032
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "prt_fild01",
+      "region": "prontera",
+      "source": "npc/re/mobs/fields/prontera.txt",
+      "monsters": [
+        {
+          "id": 1063,
+          "name": "LUNATIC",
+          "level": 3,
+          "weight": 196,
+          "spawnType": "monster",
+          "cardIds": [
+            4006
+          ],
+          "nativeId": "lunatic",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1002,
+          "name": "PORING",
+          "level": 1,
+          "weight": 42,
+          "spawnType": "monster",
+          "cardIds": [
+            4001
+          ],
+          "nativeId": "poring",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1007,
+          "name": "FABRE",
+          "level": 6,
+          "weight": 42,
+          "spawnType": "monster",
+          "cardIds": [
+            4002
+          ],
+          "nativeId": "fabre",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "prt_fild02",
+      "region": "prontera",
+      "source": "npc/re/mobs/fields/prontera.txt",
+      "monsters": [
+        {
+          "id": 1093,
+          "name": "ECLIPSE",
+          "level": 31,
+          "weight": 1,
+          "spawnType": "monster",
+          "cardIds": [
+            4266
+          ],
+          "nativeId": "eclipse",
+          "class": "Boss",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "prt_fild03",
+      "region": "prontera",
+      "source": "npc/re/mobs/fields/prontera.txt",
+      "monsters": [
+        {
+          "id": 1057,
+          "name": "YOYO",
+          "level": 38,
+          "weight": 127,
+          "spawnType": "monster",
+          "cardIds": [
+            4051
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1128,
+          "name": "HORN",
+          "level": 32,
+          "weight": 38,
+          "spawnType": "monster",
+          "cardIds": [
+            4045
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1214,
+          "name": "CHOCO",
+          "level": 48,
+          "weight": 1,
+          "spawnType": "monster",
+          "cardIds": [
+            4285
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "prt_fild04",
+      "region": "prontera",
+      "source": "npc/re/mobs/fields/prontera.txt",
+      "monsters": [
+        {
+          "id": 1094,
+          "name": "AMBERNITE",
+          "level": 19,
+          "weight": 111,
+          "spawnType": "monster",
+          "cardIds": [
+            4032
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1088,
+          "name": "VOCAL",
+          "level": 18,
+          "weight": 1,
+          "spawnType": "monster",
+          "cardIds": [
+            4211
+          ],
+          "nativeId": "vocal",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "prt_fild05",
+      "region": "prontera",
+      "source": "npc/re/mobs/fields/prontera.txt",
+      "monsters": [
+        {
+          "id": 1004,
+          "name": "HORNET",
+          "level": 11,
+          "weight": 199,
+          "spawnType": "monster",
+          "cardIds": [
+            4019
+          ],
+          "nativeId": "hornet",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1048,
+          "name": "THIEF_BUG_EGG",
+          "level": 20,
+          "weight": 42,
+          "spawnType": "monster",
+          "cardIds": [
+            4012
+          ],
+          "nativeId": "thief_bug_egg",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1051,
+          "name": "THIEF_BUG",
+          "level": 21,
+          "weight": 42,
+          "spawnType": "monster",
+          "cardIds": [
+            4016
+          ],
+          "nativeId": "thief_bug",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "prt_fild06",
+      "region": "prontera",
+      "source": "npc/re/mobs/fields/prontera.txt",
+      "monsters": [
+        {
+          "id": 1007,
+          "name": "FABRE",
+          "level": 6,
+          "weight": 149,
+          "spawnType": "monster",
+          "cardIds": [
+            4002
+          ],
+          "nativeId": "fabre",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1002,
+          "name": "PORING",
+          "level": 1,
+          "weight": 32,
+          "spawnType": "monster",
+          "cardIds": [
+            4001
+          ],
+          "nativeId": "poring",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1063,
+          "name": "LUNATIC",
+          "level": 3,
+          "weight": 32,
+          "spawnType": "monster",
+          "cardIds": [
+            4006
+          ],
+          "nativeId": "lunatic",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "prt_fild07",
+      "region": "prontera",
+      "source": "npc/re/mobs/fields/prontera.txt",
+      "monsters": [
+        {
+          "id": 1052,
+          "name": "ROCKER",
+          "level": 15,
+          "weight": 203,
+          "spawnType": "monster",
+          "cardIds": [
+            4021
+          ],
+          "nativeId": "rocker",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1088,
+          "name": "VOCAL",
+          "level": 18,
+          "weight": 1,
+          "spawnType": "monster",
+          "cardIds": [
+            4211
+          ],
+          "nativeId": "vocal",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "prt_fild08",
+      "region": "prontera",
+      "source": "npc/re/mobs/fields/prontera.txt",
+      "monsters": [
+        {
+          "id": 1002,
+          "name": "PORING",
+          "level": 1,
+          "weight": 87,
+          "spawnType": "monster",
+          "cardIds": [
+            4001
+          ],
+          "nativeId": "poring",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1063,
+          "name": "LUNATIC",
+          "level": 3,
+          "weight": 67,
+          "spawnType": "monster",
+          "cardIds": [
+            4006
+          ],
+          "nativeId": "lunatic",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1007,
+          "name": "FABRE",
+          "level": 6,
+          "weight": 77,
+          "spawnType": "monster",
+          "cardIds": [
+            4002
+          ],
+          "nativeId": "fabre",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1008,
+          "name": "PUPA",
+          "level": 4,
+          "weight": 20,
+          "spawnType": "monster",
+          "cardIds": [
+            4003
+          ],
+          "nativeId": "pupa",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 2398,
+          "name": "LITTLE_PORING",
+          "level": 1,
+          "weight": 20,
+          "spawnType": "monster",
+          "cardIds": [
+            4545
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "prt_fild10",
+      "region": "prontera",
+      "source": "npc/re/mobs/fields/prontera.txt",
+      "monsters": [
+        {
+          "id": 1033,
+          "name": "ELDER_WILOW",
+          "level": 34,
+          "weight": 157,
+          "spawnType": "monster",
+          "cardIds": [
+            4052
+          ],
+          "nativeId": "elder_willow",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1128,
+          "name": "HORN",
+          "level": 32,
+          "weight": 22,
+          "spawnType": "monster",
+          "cardIds": [
+            4045
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "prt_fild11",
+      "region": "prontera",
+      "source": "npc/re/mobs/fields/prontera.txt",
+      "monsters": [
+        {
+          "id": 1126,
+          "name": "GOBLIN_5",
+          "level": 56,
+          "weight": 60,
+          "spawnType": "monster",
+          "cardIds": [
+            4060
+          ],
+          "nativeId": "goblin_5",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1124,
+          "name": "GOBLIN_3",
+          "level": 44,
+          "weight": 10,
+          "spawnType": "monster",
+          "cardIds": [
+            4060
+          ],
+          "nativeId": "goblin_3",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1125,
+          "name": "GOBLIN_4",
+          "level": 49,
+          "weight": 10,
+          "spawnType": "monster",
+          "cardIds": [
+            4060
+          ],
+          "nativeId": "goblin_4",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1123,
+          "name": "GOBLIN_2",
+          "level": 44,
+          "weight": 10,
+          "spawnType": "monster",
+          "cardIds": [
+            4060
+          ],
+          "nativeId": "goblin_2",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1122,
+          "name": "GOBLIN_1",
+          "level": 48,
+          "weight": 10,
+          "spawnType": "monster",
+          "cardIds": [
+            4060
+          ],
+          "nativeId": "goblin_1",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "pay_fild01",
+      "region": "payon",
+      "source": "npc/re/mobs/fields/payon.txt",
+      "monsters": [
+        {
+          "id": 1002,
+          "name": "PORING",
+          "level": 1,
+          "weight": 38,
+          "spawnType": "monster",
+          "cardIds": [
+            4001
+          ],
+          "nativeId": "poring",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1007,
+          "name": "FABRE",
+          "level": 6,
+          "weight": 38,
+          "spawnType": "monster",
+          "cardIds": [
+            4002
+          ],
+          "nativeId": "fabre",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "pay_fild02",
+      "region": "payon",
+      "source": "npc/re/mobs/fields/payon.txt",
+      "monsters": [
+        {
+          "id": 1024,
+          "name": "WORM_TAIL",
+          "level": 17,
+          "weight": 30,
+          "spawnType": "monster",
+          "cardIds": [
+            4034
+          ],
+          "nativeId": "worm_tail",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1014,
+          "name": "SPORE",
+          "level": 18,
+          "weight": 30,
+          "spawnType": "monster",
+          "cardIds": [
+            4022
+          ],
+          "nativeId": "spore",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "pay_fild03",
+      "region": "payon",
+      "source": "npc/re/mobs/fields/payon.txt",
+      "monsters": [
+        {
+          "id": 1007,
+          "name": "FABRE",
+          "level": 6,
+          "weight": 130,
+          "spawnType": "monster",
+          "cardIds": [
+            4002
+          ],
+          "nativeId": "fabre",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1002,
+          "name": "PORING",
+          "level": 1,
+          "weight": 25,
+          "spawnType": "monster",
+          "cardIds": [
+            4001
+          ],
+          "nativeId": "poring",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1008,
+          "name": "PUPA",
+          "level": 4,
+          "weight": 20,
+          "spawnType": "monster",
+          "cardIds": [
+            4003
+          ],
+          "nativeId": "pupa",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "pay_fild04",
+      "region": "payon",
+      "source": "npc/re/mobs/fields/payon.txt",
+      "monsters": [
+        {
+          "id": 1113,
+          "name": "DROPS",
+          "level": 2,
+          "weight": 21,
+          "spawnType": "monster",
+          "cardIds": [
+            4004
+          ],
+          "nativeId": "drops",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1002,
+          "name": "PORING",
+          "level": 1,
+          "weight": 16,
+          "spawnType": "monster",
+          "cardIds": [
+            4001
+          ],
+          "nativeId": "poring",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1090,
+          "name": "MASTERING",
+          "level": 42,
+          "weight": 1,
+          "spawnType": "monster",
+          "cardIds": [
+            4197
+          ],
+          "nativeId": "mastering",
+          "class": "Boss",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "pay_fild06",
+      "region": "payon",
+      "source": "npc/re/mobs/fields/payon.txt",
+      "monsters": [
+        {
+          "id": 1024,
+          "name": "WORM_TAIL",
+          "level": 17,
+          "weight": 140,
+          "spawnType": "monster",
+          "cardIds": [
+            4034
+          ],
+          "nativeId": "worm_tail",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1014,
+          "name": "SPORE",
+          "level": 18,
+          "weight": 30,
+          "spawnType": "monster",
+          "cardIds": [
+            4022
+          ],
+          "nativeId": "spore",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "pay_fild07",
+      "region": "payon",
+      "source": "npc/re/mobs/fields/payon.txt",
+      "monsters": [
+        {
+          "id": 1060,
+          "name": "BIGFOOT",
+          "level": 29,
+          "weight": 174,
+          "spawnType": "monster",
+          "cardIds": [
+            4074
+          ],
+          "nativeId": "bigfoot",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1103,
+          "name": "CARAMEL",
+          "level": 25,
+          "weight": 40,
+          "spawnType": "monster",
+          "cardIds": [
+            4063
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "pay_fild08",
+      "region": "payon",
+      "source": "npc/re/mobs/fields/payon.txt",
+      "monsters": [
+        {
+          "id": 1014,
+          "name": "SPORE",
+          "level": 18,
+          "weight": 148,
+          "spawnType": "monster",
+          "cardIds": [
+            4022
+          ],
+          "nativeId": "spore",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1024,
+          "name": "WORM_TAIL",
+          "level": 17,
+          "weight": 31,
+          "spawnType": "monster",
+          "cardIds": [
+            4034
+          ],
+          "nativeId": "worm_tail",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "pay_fild09",
+      "region": "payon",
+      "source": "npc/re/mobs/fields/payon.txt",
+      "monsters": [
+        {
+          "id": 1033,
+          "name": "ELDER_WILOW",
+          "level": 34,
+          "weight": 25,
+          "spawnType": "monster",
+          "cardIds": [
+            4052
+          ],
+          "nativeId": "elder_willow",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1128,
+          "name": "HORN",
+          "level": 32,
+          "weight": 181,
+          "spawnType": "monster",
+          "cardIds": [
+            4045
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "pay_fild10",
+      "region": "payon",
+      "source": "npc/re/mobs/fields/payon.txt",
+      "monsters": [
+        {
+          "id": 1166,
+          "name": "SAVAGE",
+          "level": 59,
+          "weight": 64,
+          "spawnType": "monster",
+          "cardIds": [
+            4078
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "gef_fild00",
+      "region": "geffen",
+      "source": "npc/re/mobs/fields/geffen.txt",
+      "monsters": [
+        {
+          "id": 1011,
+          "name": "CHONCHON",
+          "level": 5,
+          "weight": 160,
+          "spawnType": "monster",
+          "cardIds": [
+            4009
+          ],
+          "nativeId": "chonchon",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1002,
+          "name": "PORING",
+          "level": 1,
+          "weight": 34,
+          "spawnType": "monster",
+          "cardIds": [
+            4001
+          ],
+          "nativeId": "poring",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1007,
+          "name": "FABRE",
+          "level": 6,
+          "weight": 34,
+          "spawnType": "monster",
+          "cardIds": [
+            4002
+          ],
+          "nativeId": "fabre",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "gef_fild01",
+      "region": "geffen",
+      "source": "npc/re/mobs/fields/geffen.txt",
+      "monsters": [
+        {
+          "id": 1094,
+          "name": "AMBERNITE",
+          "level": 19,
+          "weight": 28,
+          "spawnType": "monster",
+          "cardIds": [
+            4032
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1089,
+          "name": "TOAD",
+          "level": 27,
+          "weight": 1,
+          "spawnType": "monster",
+          "cardIds": [
+            4306
+          ],
+          "nativeId": "toad",
+          "class": "Boss",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "gef_fild02",
+      "region": "geffen",
+      "source": "npc/re/mobs/fields/geffen.txt",
+      "monsters": [
+        {
+          "id": 1128,
+          "name": "HORN",
+          "level": 32,
+          "weight": 24,
+          "spawnType": "monster",
+          "cardIds": [
+            4045
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1033,
+          "name": "ELDER_WILOW",
+          "level": 34,
+          "weight": 24,
+          "spawnType": "monster",
+          "cardIds": [
+            4052
+          ],
+          "nativeId": "elder_willow",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "gef_fild03",
+      "region": "geffen",
+      "source": "npc/re/mobs/fields/geffen.txt",
+      "monsters": [
+        {
+          "id": 1273,
+          "name": "ORC_LADY",
+          "level": 45,
+          "weight": 160,
+          "spawnType": "monster",
+          "cardIds": [
+            4255
+          ],
+          "nativeId": "orc_lady",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1023,
+          "name": "ORK_WARRIOR",
+          "level": 44,
+          "weight": 73,
+          "spawnType": "monster",
+          "cardIds": [
+            4066
+          ],
+          "nativeId": "orc_warrior",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "gef_fild04",
+      "region": "geffen",
+      "source": "npc/re/mobs/fields/geffen.txt",
+      "monsters": [
+        {
+          "id": 1020,
+          "name": "MANDRAGORA",
+          "level": 13,
+          "weight": 125,
+          "spawnType": "monster",
+          "cardIds": [
+            4030
+          ],
+          "nativeId": "mandragora",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1063,
+          "name": "LUNATIC",
+          "level": 3,
+          "weight": 25,
+          "spawnType": "monster",
+          "cardIds": [
+            4006
+          ],
+          "nativeId": "lunatic",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1007,
+          "name": "FABRE",
+          "level": 6,
+          "weight": 25,
+          "spawnType": "monster",
+          "cardIds": [
+            4002
+          ],
+          "nativeId": "fabre",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1011,
+          "name": "CHONCHON",
+          "level": 5,
+          "weight": 25,
+          "spawnType": "monster",
+          "cardIds": [
+            4009
+          ],
+          "nativeId": "chonchon",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "gef_fild05",
+      "region": "geffen",
+      "source": "npc/re/mobs/fields/geffen.txt",
+      "monsters": [
+        {
+          "id": 1048,
+          "name": "THIEF_BUG_EGG",
+          "level": 20,
+          "weight": 10,
+          "spawnType": "monster",
+          "cardIds": [
+            4012
+          ],
+          "nativeId": "thief_bug_egg",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1051,
+          "name": "THIEF_BUG",
+          "level": 21,
+          "weight": 10,
+          "spawnType": "monster",
+          "cardIds": [
+            4016
+          ],
+          "nativeId": "thief_bug",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "gef_fild06",
+      "region": "geffen",
+      "source": "npc/re/mobs/fields/geffen.txt",
+      "monsters": [
+        {
+          "id": 1155,
+          "name": "PETIT",
+          "level": 86,
+          "weight": 158,
+          "spawnType": "monster",
+          "cardIds": [
+            4118
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1139,
+          "name": "MANTIS",
+          "level": 65,
+          "weight": 36,
+          "spawnType": "monster",
+          "cardIds": [
+            4079
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "gef_fild07",
+      "region": "geffen",
+      "source": "npc/re/mobs/fields/geffen.txt",
+      "monsters": [
+        {
+          "id": 1008,
+          "name": "PUPA",
+          "level": 4,
+          "weight": 134,
+          "spawnType": "monster",
+          "cardIds": [
+            4003
+          ],
+          "nativeId": "pupa",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1002,
+          "name": "PORING",
+          "level": 1,
+          "weight": 20,
+          "spawnType": "monster",
+          "cardIds": [
+            4001
+          ],
+          "nativeId": "poring",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1007,
+          "name": "FABRE",
+          "level": 6,
+          "weight": 20,
+          "spawnType": "monster",
+          "cardIds": [
+            4002
+          ],
+          "nativeId": "fabre",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1011,
+          "name": "CHONCHON",
+          "level": 5,
+          "weight": 20,
+          "spawnType": "monster",
+          "cardIds": [
+            4009
+          ],
+          "nativeId": "chonchon",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "gef_fild08",
+      "region": "geffen",
+      "source": "npc/re/mobs/fields/geffen.txt",
+      "monsters": [
+        {
+          "id": 1156,
+          "name": "PETIT_",
+          "level": 79,
+          "weight": 163,
+          "spawnType": "monster",
+          "cardIds": [
+            4120
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1139,
+          "name": "MANTIS",
+          "level": 65,
+          "weight": 37,
+          "spawnType": "monster",
+          "cardIds": [
+            4079
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1118,
+          "name": "FLORA",
+          "level": 59,
+          "weight": 37,
+          "spawnType": "monster",
+          "cardIds": [
+            4080
+          ],
+          "nativeId": "flora",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "gef_fild10",
+      "region": "geffen",
+      "source": "npc/re/mobs/fields/geffen.txt",
+      "monsters": [
+        {
+          "id": 1023,
+          "name": "ORK_WARRIOR",
+          "level": 44,
+          "weight": 179,
+          "spawnType": "monster",
+          "cardIds": [
+            4066
+          ],
+          "nativeId": "orc_warrior",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1273,
+          "name": "ORC_LADY",
+          "level": 45,
+          "weight": 55,
+          "spawnType": "monster",
+          "cardIds": [
+            4255
+          ],
+          "nativeId": "orc_lady",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "gef_fild11",
+      "region": "geffen",
+      "source": "npc/re/mobs/fields/geffen.txt",
+      "monsters": [
+        {
+          "id": 1122,
+          "name": "GOBLIN_1",
+          "level": 48,
+          "weight": 58,
+          "spawnType": "monster",
+          "cardIds": [
+            4060
+          ],
+          "nativeId": "goblin_1",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1123,
+          "name": "GOBLIN_2",
+          "level": 44,
+          "weight": 58,
+          "spawnType": "monster",
+          "cardIds": [
+            4060
+          ],
+          "nativeId": "goblin_2",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1124,
+          "name": "GOBLIN_3",
+          "level": 44,
+          "weight": 58,
+          "spawnType": "monster",
+          "cardIds": [
+            4060
+          ],
+          "nativeId": "goblin_3",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1125,
+          "name": "GOBLIN_4",
+          "level": 49,
+          "weight": 58,
+          "spawnType": "monster",
+          "cardIds": [
+            4060
+          ],
+          "nativeId": "goblin_4",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1299,
+          "name": "GOBLIN_LEADER",
+          "level": 55,
+          "weight": 1,
+          "spawnType": "monster",
+          "cardIds": [
+            4155
+          ],
+          "nativeId": "goblin_leader",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "iz_dun00",
+      "region": "byalan",
+      "source": "npc/re/mobs/dungeons/iz_dun.txt",
+      "monsters": [
+        {
+          "id": 1066,
+          "name": "VADON",
+          "level": 45,
+          "weight": 20,
+          "spawnType": "monster",
+          "cardIds": [
+            4049
+          ],
+          "nativeId": "vadon",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1070,
+          "name": "KUKRE",
+          "level": 42,
+          "weight": 20,
+          "spawnType": "monster",
+          "cardIds": [
+            4027
+          ],
+          "nativeId": "kukre",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1068,
+          "name": "HYDRA",
+          "level": 34,
+          "weight": 20,
+          "spawnType": "monster",
+          "cardIds": [
+            4035
+          ],
+          "nativeId": "hydra",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "iz_dun01",
+      "region": "byalan",
+      "source": "npc/re/mobs/dungeons/iz_dun.txt",
+      "monsters": [
+        {
+          "id": 1066,
+          "name": "VADON",
+          "level": 45,
+          "weight": 60,
+          "spawnType": "monster",
+          "cardIds": [
+            4049
+          ],
+          "nativeId": "vadon",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1070,
+          "name": "KUKRE",
+          "level": 42,
+          "weight": 50,
+          "spawnType": "monster",
+          "cardIds": [
+            4027
+          ],
+          "nativeId": "kukre",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1068,
+          "name": "HYDRA",
+          "level": 34,
+          "weight": 30,
+          "spawnType": "monster",
+          "cardIds": [
+            4035
+          ],
+          "nativeId": "hydra",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "iz_dun02",
+      "region": "byalan",
+      "source": "npc/re/mobs/dungeons/iz_dun.txt",
+      "monsters": [
+        {
+          "id": 1144,
+          "name": "MARSE",
+          "level": 47,
+          "weight": 40,
+          "spawnType": "monster",
+          "cardIds": [
+            4095
+          ],
+          "nativeId": "marse",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1068,
+          "name": "HYDRA",
+          "level": 34,
+          "weight": 40,
+          "spawnType": "monster",
+          "cardIds": [
+            4035
+          ],
+          "nativeId": "hydra",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "iz_dun03",
+      "region": "byalan",
+      "source": "npc/re/mobs/dungeons/iz_dun.txt",
+      "monsters": [
+        {
+          "id": 1068,
+          "name": "HYDRA",
+          "level": 34,
+          "weight": 30,
+          "spawnType": "monster",
+          "cardIds": [
+            4035
+          ],
+          "nativeId": "hydra",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "iz_dun04",
+      "region": "byalan",
+      "source": "npc/re/mobs/dungeons/iz_dun.txt",
+      "monsters": [
+        {
+          "id": 1065,
+          "name": "STROUF",
+          "level": 61,
+          "weight": 58,
+          "spawnType": "monster",
+          "cardIds": [
+            4111
+          ],
+          "nativeId": "strouf",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1108,
+          "name": "DEVIACE",
+          "level": 60,
+          "weight": 3,
+          "spawnType": "monster",
+          "cardIds": [
+            4125
+          ],
+          "nativeId": "deviace",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1068,
+          "name": "HYDRA",
+          "level": 34,
+          "weight": 18,
+          "spawnType": "monster",
+          "cardIds": [
+            4035
+          ],
+          "nativeId": "hydra",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "iz_dun05",
+      "region": "byalan",
+      "source": "npc/re/mobs/dungeons/iz_dun.txt",
+      "monsters": [
+        {
+          "id": 2204,
+          "name": "SEDORA",
+          "level": 110,
+          "weight": 60,
+          "spawnType": "monster",
+          "cardIds": [
+            4521
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "pay_dun01",
+      "region": "payon_cave",
+      "source": "npc/re/mobs/dungeons/pay_dun.txt",
+      "monsters": [
+        {
+          "id": 1028,
+          "name": "SOLDIER_SKELETON",
+          "level": 34,
+          "weight": 53,
+          "spawnType": "monster",
+          "cardIds": [
+            4086
+          ],
+          "nativeId": "skel_soldier",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1016,
+          "name": "ARCHER_SKELETON",
+          "level": 50,
+          "weight": 32,
+          "spawnType": "monster",
+          "cardIds": [
+            4094
+          ],
+          "nativeId": "skel_archer",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1111,
+          "name": "DRAINLIAR",
+          "level": 47,
+          "weight": 5,
+          "spawnType": "monster",
+          "cardIds": [
+            4069
+          ],
+          "nativeId": "drainliar",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "pay_dun02",
+      "region": "payon_cave",
+      "source": "npc/re/mobs/dungeons/pay_dun.txt",
+      "monsters": [
+        {
+          "id": 1028,
+          "name": "SOLDIER_SKELETON",
+          "level": 34,
+          "weight": 45,
+          "spawnType": "monster",
+          "cardIds": [
+            4086
+          ],
+          "nativeId": "skel_soldier",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1016,
+          "name": "ARCHER_SKELETON",
+          "level": 50,
+          "weight": 20,
+          "spawnType": "monster",
+          "cardIds": [
+            4094
+          ],
+          "nativeId": "skel_archer",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1068,
+          "name": "HYDRA",
+          "level": 34,
+          "weight": 31,
+          "spawnType": "monster",
+          "cardIds": [
+            4035
+          ],
+          "nativeId": "hydra",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1020,
+          "name": "MANDRAGORA",
+          "level": 13,
+          "weight": 3,
+          "spawnType": "monster",
+          "cardIds": [
+            4030
+          ],
+          "nativeId": "mandragora",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "pay_dun03",
+      "region": "payon_cave",
+      "source": "npc/re/mobs/dungeons/pay_dun.txt",
+      "monsters": [
+        {
+          "id": 1020,
+          "name": "MANDRAGORA",
+          "level": 13,
+          "weight": 10,
+          "spawnType": "monster",
+          "cardIds": [
+            4030
+          ],
+          "nativeId": "mandragora",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1068,
+          "name": "HYDRA",
+          "level": 34,
+          "weight": 17,
+          "spawnType": "monster",
+          "cardIds": [
+            4035
+          ],
+          "nativeId": "hydra",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "pay_dun04",
+      "region": "payon_cave",
+      "source": "npc/re/mobs/dungeons/pay_dun.txt",
+      "monsters": [
+        {
+          "id": 1016,
+          "name": "ARCHER_SKELETON",
+          "level": 50,
+          "weight": 15,
+          "spawnType": "monster",
+          "cardIds": [
+            4094
+          ],
+          "nativeId": "skel_archer",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "treasure01",
+      "region": "sunken",
+      "source": "npc/re/mobs/dungeons/treasure.txt",
+      "monsters": [
+        {
+          "id": 1070,
+          "name": "KUKRE",
+          "level": 42,
+          "weight": 10,
+          "spawnType": "monster",
+          "cardIds": [
+            4027
+          ],
+          "nativeId": "kukre",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1068,
+          "name": "HYDRA",
+          "level": 34,
+          "weight": 71,
+          "spawnType": "monster",
+          "cardIds": [
+            4035
+          ],
+          "nativeId": "hydra",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "treasure02",
+      "region": "sunken",
+      "source": "npc/re/mobs/dungeons/treasure.txt",
+      "monsters": [
+        {
+          "id": 1070,
+          "name": "KUKRE",
+          "level": 42,
+          "weight": 20,
+          "spawnType": "monster",
+          "cardIds": [
+            4027
+          ],
+          "nativeId": "kukre",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1179,
+          "name": "WHISPER",
+          "level": 46,
+          "weight": 10,
+          "spawnType": "monster",
+          "cardIds": [
+            4102
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1143,
+          "name": "MARIONETTE",
+          "level": 90,
+          "weight": 1,
+          "spawnType": "monster",
+          "cardIds": [
+            4113
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1068,
+          "name": "HYDRA",
+          "level": 34,
+          "weight": 18,
+          "spawnType": "monster",
+          "cardIds": [
+            4035
+          ],
+          "nativeId": "hydra",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "treasure_n1",
+      "region": "sunken",
+      "source": "npc/re/mobs/dungeons/treasure.txt",
+      "monsters": [
+        {
+          "id": 1014,
+          "name": "SPORE",
+          "level": 18,
+          "weight": 12,
+          "spawnType": "monster",
+          "cardIds": [
+            4022
+          ],
+          "nativeId": "spore",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "moc_pryd02",
+      "region": "pyramid",
+      "source": "npc/re/mobs/dungeons/moc_pryd.txt",
+      "monsters": [
+        {
+          "id": 1041,
+          "name": "MUMMY",
+          "level": 55,
+          "weight": 31,
+          "spawnType": "monster",
+          "cardIds": [
+            4106
+          ],
+          "nativeId": null,
+          "class": null,
+          "mvp": null
+        },
+        {
+          "id": 1028,
+          "name": "SOLDIER_SKELETON",
+          "level": 34,
+          "weight": 31,
+          "spawnType": "monster",
+          "cardIds": [
+            4086
+          ],
+          "nativeId": "skel_soldier",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1016,
+          "name": "ARCHER_SKELETON",
+          "level": 50,
+          "weight": 31,
+          "spawnType": "monster",
+          "cardIds": [
+            4094
+          ],
+          "nativeId": "skel_archer",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1111,
+          "name": "DRAINLIAR",
+          "level": 47,
+          "weight": 20,
+          "spawnType": "monster",
+          "cardIds": [
+            4069
+          ],
+          "nativeId": "drainliar",
+          "class": "Normal",
+          "mvp": null
+        },
+        {
+          "id": 1029,
+          "name": "ISIS",
+          "level": 59,
+          "weight": 5,
+          "spawnType": "monster",
+          "cardIds": [
+            4116
+          ],
+          "nativeId": null,
+          "class": null,
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "moc_pryd03",
+      "region": "pyramid",
+      "source": "npc/re/mobs/dungeons/moc_pryd.txt",
+      "monsters": [
+        {
+          "id": 1041,
+          "name": "MUMMY",
+          "level": 55,
+          "weight": 70,
+          "spawnType": "monster",
+          "cardIds": [
+            4106
+          ],
+          "nativeId": null,
+          "class": null,
+          "mvp": null
+        },
+        {
+          "id": 1146,
+          "name": "MATYR",
+          "level": 58,
+          "weight": 10,
+          "spawnType": "monster",
+          "cardIds": [
+            4097
+          ],
+          "nativeId": null,
+          "class": null,
+          "mvp": null
+        },
+        {
+          "id": 1111,
+          "name": "DRAINLIAR",
+          "level": 47,
+          "weight": 5,
+          "spawnType": "monster",
+          "cardIds": [
+            4069
+          ],
+          "nativeId": "drainliar",
+          "class": "Normal",
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "moc_pryd04",
+      "region": "pyramid",
+      "source": "npc/re/mobs/dungeons/moc_pryd.txt",
+      "monsters": [
+        {
+          "id": 1029,
+          "name": "ISIS",
+          "level": 59,
+          "weight": 62,
+          "spawnType": "monster",
+          "cardIds": [
+            4116
+          ],
+          "nativeId": null,
+          "class": null,
+          "mvp": null
+        },
+        {
+          "id": 1041,
+          "name": "MUMMY",
+          "level": 55,
+          "weight": 31,
+          "spawnType": "monster",
+          "cardIds": [
+            4106
+          ],
+          "nativeId": null,
+          "class": null,
+          "mvp": null
+        },
+        {
+          "id": 1146,
+          "name": "MATYR",
+          "level": 58,
+          "weight": 24,
+          "spawnType": "monster",
+          "cardIds": [
+            4097
+          ],
+          "nativeId": null,
+          "class": null,
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "moc_pryd05",
+      "region": "pyramid",
+      "source": "npc/re/mobs/dungeons/moc_pryd.txt",
+      "monsters": [
+        {
+          "id": 1149,
+          "name": "MINOROUS",
+          "level": 58,
+          "weight": 78,
+          "spawnType": "monster",
+          "cardIds": [
+            4126
+          ],
+          "nativeId": null,
+          "class": null,
+          "mvp": null
+        },
+        {
+          "id": 1041,
+          "name": "MUMMY",
+          "level": 55,
+          "weight": 13,
+          "spawnType": "monster",
+          "cardIds": [
+            4106
+          ],
+          "nativeId": null,
+          "class": null,
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "moc_prydn1",
+      "region": "pyramid",
+      "source": "npc/re/mobs/dungeons/moc_pryd.txt",
+      "monsters": [
+        {
+          "id": 2353,
+          "name": "N_MINOROUS",
+          "level": 121,
+          "weight": 78,
+          "spawnType": "monster",
+          "cardIds": [
+            4655
+          ],
+          "nativeId": null,
+          "class": null,
+          "mvp": null
+        }
+      ]
+    },
+    {
+      "id": "moc_prydn2",
+      "region": "pyramid",
+      "source": "npc/re/mobs/dungeons/moc_pryd.txt",
+      "monsters": [
+        {
+          "id": 2356,
+          "name": "N_MIMIC",
+          "level": 137,
+          "weight": 35,
+          "spawnType": "monster",
+          "cardIds": [
+            4654
+          ],
+          "nativeId": null,
+          "class": null,
+          "mvp": null
+        },
+        {
+          "id": 2358,
+          "name": "N_ARCLOUSE",
+          "level": 134,
+          "weight": 23,
+          "spawnType": "monster",
+          "cardIds": [
+            4653
+          ],
+          "nativeId": null,
+          "class": null,
+          "mvp": null
+        },
+        {
+          "id": 2362,
+          "name": "N_AMON_RA",
+          "level": 145,
+          "weight": 1,
+          "spawnType": "boss_monster",
+          "cardIds": [
+            4652
+          ],
+          "nativeId": null,
+          "class": null,
+          "mvp": null
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "region": "sewer",
+      "path": "dungeons/prt_sewer.txt",
+      "error": "NOT_FOUND: Error code: NOT_FOUND; Error: GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/repos/contents#get-repository-content\",\"status\":\"404\"}"
+    }
+  ]
+}
