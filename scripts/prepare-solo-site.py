@@ -948,6 +948,40 @@ function survivorRefineRate(character,base){
 }
 """
 
+    # Resolve drops at their source after the native quality, card and Zeny rules.
+    source = replace_once(source, 'dropGem(e,t,s){if(this.pickups.length>J8)',
+                          'dropGem(e,t,s){if(!survivorDirectRewards(this)&&this.pickups.length>J8)')
+    source = replace_once(source, 'const h=new EP(e,t,s,n,c,u);h.ref=o,h.src=r,',
+                          'if(survivorCollectDirectReward(this,e,n,o,i,r))return;const h=new EP(e,t,s,n,c,u);h.ref=o,h.src=r,')
+    source += """
+function survivorDirectRewards(game){
+  return !game.coop&&!game.serverDrops&&!game.replayMoves&&game.stageId!==coffeeTrainingId;
+}
+function survivorCollectDirectReward(game,kind,value,ref,quality,src){
+  if(!survivorDirectRewards(game))return false;
+  switch(kind){
+    case "gem_blue":
+    case "gem_yellow":
+    case "gem_red":
+      game.gainExp(value);
+      return true;
+    case "zeny":
+      game.zeny+=value;
+      return true;
+    case "loot":
+    case "card":
+    case "egg":
+    case "meat":
+      game.collect({kind,value,ref,quality,src},undefined,true);
+      return true;
+    case "magnet":
+      return true;
+    default:
+      return false;
+  }
+}
+"""
+
     # Carry unspent run Zeny through the existing guarded settlement paths.
     source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:a.zeny,killsBy:Object.fromEntries(a.killsBy??[])')
     source = replace_once(source, 'baseExp:W.charExp.base,jobExp:W.charExp.job,killsBy:Object.fromEntries(W.killsBy)', 'baseExp:W.charExp.base,jobExp:W.charExp.job,zeny:W.zeny,killsBy:Object.fromEntries(W.killsBy)')

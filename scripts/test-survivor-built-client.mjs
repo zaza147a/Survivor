@@ -234,6 +234,50 @@ function verifyStartingCombatAndMonsterStats() {
 }
 verifyStartingCombatAndMonsterStats();
 
+function verifyDirectExpeditionRewards() {
+  const character=q.survivorPreviewCharacter("swordsman");
+  const createRun=()=>new q.Is(app,q.Oc(character),{},q.yg(character),events,"prontera");
+  const game=createRun();
+  const restored=createRun();
+  try {
+    const {x,y}=game.player;
+    const expAmount=game.expNext+game.expNext/2;
+    game.dropGem(x+1000,y,expAmount);
+    assert.ok(game.pendingLevelUps>=1);
+    const previousZeny=game.zeny;
+    game.dropPickup("zeny",x+1000,y,20);
+    assert.ok(game.zeny>previousZeny);
+    game.dropPickup("loot",x+1000,y,0,1101,0,"lunatic");
+    game.dropPickup("card",x+1000,y,0,4001,0,"poring");
+    game.dropPickup("egg",x+1000,y,0,9001,0);
+    game.hp=1;
+    game.dropMeat(x+1000,y);
+    assert.ok(game.hp>1);
+    assert.equal(game.runLoot.length,1);
+    assert.deepEqual(game.runCards,[4001]);
+    assert.deepEqual(game.runEggs,[9001]);
+    assert.equal(game.pickups.length,0);
+    assert.equal(game.state,"playing");
+    const saved=game.snapshot();
+    // Older runs may still carry a card on the ground.
+    saved.pickups.push({kind:"card",ref:4002,quality:0,x,y});
+    restored.restore(saved);
+    assert.equal(restored.exp,game.exp);
+    assert.equal(restored.zeny,game.zeny);
+    assert.deepEqual(restored.runLoot,game.runLoot);
+    assert.deepEqual(restored.runEggs,game.runEggs);
+    assert.deepEqual(restored.runCards,[4001,4002]);
+    assert.equal(restored.pickups.length,0);
+    const savedAgain=restored.snapshot();
+    game.restore(savedAgain);
+    assert.deepEqual(game.runCards,[4001,4002]);
+  } finally {
+    game.destroy();
+    restored.destroy();
+  }
+}
+verifyDirectExpeditionRewards();
+
 function loadExpeditionMap(mapName) {
   const stageMap = json(`maps/${mapName}/map.json`);
   return {...stageMap, name: mapName, ambient: null,
