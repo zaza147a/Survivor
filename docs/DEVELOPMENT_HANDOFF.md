@@ -1353,3 +1353,8 @@
 ### 固定素材來源與重用流程（使用者指示）
 - 後續所有缺少的怪物、人物、裝備、卡片、技能、地圖、介面及特效素材，一律先查舊庫 zaza147a/ro-survivors/main 的 asset-library/raw、素材索引及 generated-assets/playable，不自行尋找替代美術；舊庫只讀。優先重用經來源驗證的已轉換素材，缺少才用原始RAR與舊庫tools/convert-native-sprites.js、convert-act.js、convert-spr.js、extract-native-item-icons.py等工具；移植格式須配合新庫渲染器，不直接假設相容。
 - 已查證 generated-assets/playable/monsters/1190、1038 均含 animation.json及62張PNG；1511尚未轉換，原始amon_ra.act/spr存在索引。item-icons/4135、4144均有icon.png/detail.png，但檔案大小相同，需核對資源名稱及圖像是否為通用卡片，不宣稱專屬卡面。4174、4236待提取。現有GitHub連線可讀文字及目錄，未取得LFS RAR實際二進位及未移植PNG，不解除release gate。開發與提交仍僅Survivor/feature/renewal-skills。
+
+### 最新公式實作來源：Pandas（使用者指定）
+- 使用者確認直接使用 PandasWS/Pandas 伺服器端公式，取代零散推導；固定來源 https://github.com/PandasWS/Pandas/tree/292be125d3ad516dc20f4e183a3ab80a0fb918d5 （master核對時HEAD，GPL-3.0）。此版本是移植基準而非台服官方原始碼，明確使用者自訂規則優先；TWRO資料及既有台服截圖用於差異核對，rAthena及ROCalculator僅輔助。不得混用Coffee舊公式填缺，不引入未開放職業/技能。
+- 已定位 battle.cpp：battle_attr_fix L494、battle_calc_cardfix L752、battle_calc_base_weapon_attack L2437、battle_calc_damage_parts L4084、battle_calc_attack_skill_ratio L4639、battle_calc_defense_reduction L6906、battle_calc_attack_left_right_hands L7213、battle_calc_weapon_attack L7709、battle_calc_magic_attack L8112、battle_calc_misc_attack L9616、battle_calc_attack L10075。status.cpp status_calc_pc_sub L3937；skill.cpp skill_calc_heal L533、skill_castfix L20681、skill_delayfix L20944。行號限固定commit。
+- 移植應將整套運算依賴、Renewal編譯分支及技能/狀態/卡裝資料一起核對，轉成既有瀏覽器戰鬥引擎可用模組；直接移植或改寫受GPL程式碼前核對本專案授權相容性，保留必要版權及授權聲明，提供相應原始碼。先完成卡片與素材既定工作，再批次替換戰鬥引擎及驗收。此輪僅確認來源與入口，尚未改寫公式、執行CI或部署。
