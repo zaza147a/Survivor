@@ -76,7 +76,9 @@ def formula_coverage(skills, catalog, regression):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, required=True, help="JSON report path")
+    parser.add_argument("--scope", choices=["core", "full"], default="full")
     args = parser.parse_args()
+    os.environ["SURVIVOR_BUILT_SCOPE"] = args.scope
     with tempfile.TemporaryDirectory(prefix="survivor-acceptance-") as temporary:
         output = Path(temporary) / "site"
         evidence = Path(temporary) / "skills.json"
@@ -92,6 +94,14 @@ def main():
     snapshot = json.loads((ROOT / "scripts/survivor-renewal-skill-db.json").read_text(encoding="utf-8"))
     source_audit = compare_skill_source(catalog, snapshot)
     report["sourceAudit"] = source_audit
+    if args.scope == "core":
+        report["scope"] = "core"
+        report["stages"] = {"regression": regression, "build": build, "builtClientCore": runtime,
+                            "sourceIdentity": 0 if source_audit["matchedRanks"] == len(catalog) else 1,
+                            "sourceReview": 1 if source_audit["pendingDifferenceCount"] else 0}
+        report["skippedStages"] = ["fullSkillEngine", "fullExpeditionEngine"]
+        args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        return int(any(result != 0 for result in report["stages"].values()))
     coverage = formula_coverage(report["skills"], catalog, regression)
     report["formulaCoverage"] = coverage
     conditional_passives = {
