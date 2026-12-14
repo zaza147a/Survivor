@@ -1374,3 +1374,9 @@
 
 ### 首領卡片繁中說明第一批
 - b56016d：prepare-solo-site.py 生成版 manifest 更新既有4144、4128、4123、4054、4047、4174名稱及說明，符合目前自訂復活、無SP、無霸體與十屬性等級規則。保留原Coffee圖像及其他metadata，缺圖像條目不建立。俄塞里斯與既有復活額度共用的既有實作明列於說明。此批僅更新說明，不修改戰鬥效果，不宣稱所有效果已驗收；尚未執行建置、UI或CI。4135/4236缺原生manifest卡片條目，素材轉換仍限定Coffee原作者工具，不自行重寫。未部署。
+
+### RAGX 素材轉換與 Coffee 像素基準（2026-12-14 最新決策）
+- 使用者確認可採用 joaopedrosgs/ragx，固定候選版本 74607e6158df5f6a388cdb14a1a4e03fdb5228b3（MIT 程式碼，非 RO 素材發布授權）。沿用 RAGX 原生解析、Coffee 原生渲染，僅做必要格式適配；不自行重寫 SPR/ACT/STR 解析器，不用舊 ro-survivors 轉換產物。此前僅限 Coffee 作者工具的限制依本次確認放寬至 RAGX。
+- Coffee 最早提交 4de9d3b1 的 import-art.py 從 Godot PCK 擷取已轉換素材，public/sprites/poring.json 與 RAGX 格式一致；6a755dec 的 mirror-official.py 則鏡像 ro-survivors.com 官方 build 9742f92f6。兩條素材來源不同，未證明 RAGX 為原作者工具。
+- 以 GitHub fetch_file encoding=base64 成功取得早期及 Survivor 波利 PNG，實際解碼 RGBA（328x303 vs 2025x318）。五動作八方向 40/40 的 delay（早期乘25毫秒）及影格數吻合；總512動畫位置中392單圖層全部尺寸、原點（ceil(w/2)-ACT x、ceil(h/2)-ACT y）及可見像素吻合。200直接、192水平翻轉後一致，透明像素RGB不比較；Coffee第8欄為水平翻轉旗標。其餘120死亡多圖層含旋轉、縮放、透明度，尚未驗收。這是既有圖集比較，不是本次原始SPR/ACT重轉換，也不是瀏覽器實測。
+- 下一步：保存可執行的像素驗收腳本，驗證多圖層，擴展至其他怪物與人物分層；原始 LFS RAR 尚未取得。未驗收素材不開放release gate，不修改渲染器，不部署。
