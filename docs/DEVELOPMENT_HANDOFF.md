@@ -1368,3 +1368,6 @@
 
 ### Coffee 原生怪物圖集格式核對
 - 772bcb0：核對 reference/manifest.json 及 client/assets/sprites/osiris.json；Coffee 怪物採 PNG atlas、frames 六或八整數欄位、actions idle/walk/attack/hurt/die、八方向索引及毫秒 delay。新增 scripts/check-coffee-monster-atlas.mjs 檢查新轉換圖集的 PNG header、尺寸、影格邊界及四項必要動作。此為驗證工具而非原檔轉換器，尚未執行本機測試或接入CI；未核對可選影格欄位的完整渲染語義。tools 目錄未找到 Coffee 素材轉換器，原始 LFS 二進位仍未取得。1190/1511 尚未轉換，不開放 release gate，不部署。原始 hurt 資料可保留，但不新增遊戲受擊動作/硬直。
+
+### Coffee 原作者工具限定（最新使用者指示）
+- 禁止自行重寫素材轉換器，禁止使用舊專案轉換器。只使用 Coffee 原作者現有素材轉換工具及流程；前文缺工具時自行建立轉換器的指示撤銷。原始 Coffee repo 為 hauserJr/coffee-surviors；已檢查 master 的 scripts/tools/patches，mirror-official.py 僅鏡像與驗證已轉換資源，不是 ACT/SPR 轉換器。尚未定位原作者轉換工具；未找到前不擅自替代、不開放缺素材怪物。既有格式驗證腳本不是轉換器。其他戰鬥與卡片工作可獨立接續。
