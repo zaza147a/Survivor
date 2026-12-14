@@ -221,9 +221,9 @@ function survivorSkinTemperMultiplier(stats,element,normal){
 function survivorApplyBasicAdrenaline(game,weapon){
   if(!weapon||weapon.survivorAdrenalineWrapped)return;
   const original=weapon.finalCooldown.bind(weapon);
-  // Basic recovery is controlled by the shared gate, not a second independent CD.
+  // Report the same interval as the shared gate; the two timers run concurrently.
   weapon.survivorOriginalCooldown=original;
-  weapon.finalCooldown=function(g){return .14;};
+  weapon.finalCooldown=function(g){return survivorSharedAttackInterval(g);};
   weapon.survivorAdrenalineWrapped=true;
 }
 function survivorSharedAttackInterval(game){
