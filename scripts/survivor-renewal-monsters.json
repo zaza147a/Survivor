@@ -1569,6 +1569,106 @@
       "DamageMotion": 576,
       "Ai": 19
     },
+    "1038": {
+      "Sp": 1,
+      "RaceGroups": {},
+      "Modes": {
+        "Mvp": true
+      },
+      "Drops": [
+        {
+          "Item": "Shadowdecon",
+          "Index": 0,
+          "Rate": 50
+        },
+        {
+          "Item": "Assasin_Dagger",
+          "Index": 1,
+          "Rate": 75
+        },
+        {
+          "Item": "Crown",
+          "Index": 2,
+          "Rate": 100
+        },
+        {
+          "Item": "Jamadhar_",
+          "Index": 3,
+          "Rate": 300
+        },
+        {
+          "Item": "Sacred_Marks",
+          "Index": 4,
+          "Rate": 500
+        },
+        {
+          "Item": "Spinx_Helm",
+          "Index": 5,
+          "Rate": 75
+        },
+        {
+          "Item": "Cakram",
+          "Index": 6,
+          "Rate": 50
+        },
+        {
+          "Item": "Osiris_Card",
+          "Index": 7,
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Bs_Making_S",
+          "Index": 0,
+          "Rate": 5000
+        },
+        {
+          "Item": "Seed_Of_Yggdrasil",
+          "Index": 1,
+          "Rate": 3000
+        },
+        {
+          "Item": "Osiris_Doll",
+          "Index": 2,
+          "Rate": 500
+        }
+      ],
+      "AegisName": "OSIRIS",
+      "Name": "Osiris",
+      "Level": 68,
+      "Hp": 1175840,
+      "BaseExp": 122760,
+      "JobExp": 100440,
+      "MvpExp": 61380,
+      "Attack": 1980,
+      "Attack2": 1503,
+      "Defense": 172,
+      "MagicDefense": 164,
+      "Str": 97,
+      "Agi": 99,
+      "Vit": 86,
+      "Int": 131,
+      "Dex": 165,
+      "Luk": 67,
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "Size": "Medium",
+      "Race": "Undead",
+      "Element": "Undead",
+      "ElementLevel": 4,
+      "WalkSpeed": 100,
+      "AttackDelay": 1072,
+      "AttackMotion": 672,
+      "ClientAttackMotion": 192,
+      "DamageMotion": 384,
+      "DamageTaken": 10,
+      "Ai": 21,
+      "Class": "Boss",
+      "Id": 1038
+    },
     "1044": {
       "Id": 1044,
       "Level": 53,
@@ -8616,6 +8716,106 @@
       "ClientAttackMotion": 240,
       "DamageMotion": 576,
       "Ai": 3
+    },
+    "1511": {
+      "Sp": 1,
+      "RaceGroups": {},
+      "Modes": {
+        "Mvp": true
+      },
+      "Drops": [
+        {
+          "Item": "Spinx_Helm",
+          "Index": 0,
+          "Rate": 75
+        },
+        {
+          "Item": "Safety_Ring",
+          "Index": 1,
+          "Rate": 25
+        },
+        {
+          "Item": "Rojerta_Piece",
+          "Index": 2,
+          "Rate": 3880
+        },
+        {
+          "Item": "Shadowdecon",
+          "Index": 3,
+          "Rate": 50
+        },
+        {
+          "Item": "Old_Card_Album",
+          "Index": 4,
+          "Rate": 200
+        },
+        {
+          "Item": "Tablet",
+          "Index": 5,
+          "Rate": 5
+        },
+        {
+          "Item": "Yggdrasilberry",
+          "Index": 6,
+          "Rate": 1500
+        },
+        {
+          "Item": "Amon_Ra_Card",
+          "Index": 7,
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Bs_Making_S",
+          "Index": 0,
+          "Rate": 1000
+        },
+        {
+          "Item": "Seed_Of_Yggdrasil",
+          "Index": 1,
+          "Rate": 3500
+        },
+        {
+          "Item": "Crystal_Jewel__",
+          "Index": 2,
+          "Rate": 5500
+        }
+      ],
+      "AegisName": "AMON_RA",
+      "Name": "Amon Ra",
+      "Level": 69,
+      "Hp": 1009000,
+      "BaseExp": 120060,
+      "JobExp": 93960,
+      "MvpExp": 60030,
+      "Attack": 2090,
+      "Attack2": 2052,
+      "Defense": 213,
+      "MagicDefense": 123,
+      "Str": 86,
+      "Agi": 89,
+      "Vit": 120,
+      "Int": 131,
+      "Dex": 101,
+      "Luk": 92,
+      "AttackRange": 3,
+      "SkillRange": 14,
+      "ChaseRange": 12,
+      "Size": "Large",
+      "Race": "Demihuman",
+      "Element": "Earth",
+      "ElementLevel": 3,
+      "WalkSpeed": 170,
+      "AttackDelay": 854,
+      "AttackMotion": 2016,
+      "ClientAttackMotion": 720,
+      "DamageMotion": 480,
+      "DamageTaken": 10,
+      "Ai": 10,
+      "Class": "Boss",
+      "Id": 1511
     },
     "1582": {
       "Id": 1582,
