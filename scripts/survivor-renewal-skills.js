@@ -1470,6 +1470,7 @@ function survivorSightCast(game, skill, revealWeapon = null) {
   const end = game.time + skill.duration / 1000;
   game[field] = end;
   survivorSightAura(game, id, field, end);
+  if (game.fxRoom?.()) H.play(revealWeapon ? "ef_ruwach" : "ef_sight", .35, 2);
   // Only explicit concealment may be revealed; hiddenUntil can also protect boss phases.
   const reveal = () => {
     if (game[field] !== end || game.time >= end || game.player.dead) return;

@@ -296,6 +296,15 @@ async function survivorStartPreview(form, skills, reopen) {
     const basicWeapon = game.weapons.find(weapon => weapon.id === game.basicAttack);
     if (basicWeapon && !skills.some(id => ["mild_wind","tornado_kick","heel_drop","roundhouse","counter_kick","hindsight","chain_action","ro_mo_ironhand","ro_mo_tripleattack","ro_sa_advancedbook","ro_pr_lexaeterna","ro_pr_aspersio","ro_sa_flamelauncher","ro_sa_frostweapon","ro_sa_lightningloader","ro_sa_seismicweapon"].includes(id))) basicWeapon.timer = 1e8;
     coffeePlaceTargets(game, targetId);
+    if (skills.includes("sight") || skills.includes("ruwach")) {
+      const {x, y} = game.player;
+      const concealed = game.enemies.find(enemy => enemy.coffeeDummy &&
+        Math.abs(enemy.x - x) <= 32 && Math.abs(enemy.y - y) <= 48);
+      if (!concealed) throw Error("偵測技能試玩缺少近距離目標");
+      concealed.survivorConcealedUntil = game.time + 20;
+      concealed.hiddenUntil = concealed.survivorConcealedUntil;
+      concealed.survivorConcealOwnsHidden = true;
+    }
     // The default training layout is not designed for point-blank skills.
     // Use a reachable nearby enemy without modifying the actual combat radius.
     if (skills.includes("ro_nj_tatamigaeshi")) {

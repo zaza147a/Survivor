@@ -34,7 +34,7 @@ const damageCases=new Set(['ro_pr_turnundead','magnus_exorcismus','ro_gs_bullsey
  'ground_drift','ro_as_splasher','ro_am_spheremine','back_stab','intimidate',
  'grand_cross','fire_pillar','frost_nova','storm_gust','demonstration']);
 const requiredSounds={
- firebolt:'ef_firearrow',coldbolt:'ef_icearrow',double_strafe:'hit_arrow',
+ ruwach:'ef_ruwach',firebolt:'ef_firearrow',coldbolt:'ef_icearrow',double_strafe:'hit_arrow',
  claymore_trap:'ef_firehit',ro_ht_landmine:'ef_firehit',ro_ht_blastmine:'ef_firehit',
 };
 mkdirSync(out,{recursive:true});
@@ -175,7 +175,7 @@ try{
    }));
    const sounds=[...new Set((await playedSounds()).slice(initialSounds))];
    const assets=[...loadedAssets].sort();
-   if(evidence.sessions.length===0||['bash','double_strafe','firebolt','asura_strike','magnus_exorcismus'].includes(id)) {
+   if(evidence.sessions.length===0||['bash','double_strafe','firebolt','asura_strike','magnus_exorcismus','ruwach'].includes(id)) {
      phase='screenshot';
      await capture(id);
    }

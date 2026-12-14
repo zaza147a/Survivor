@@ -1,6 +1,7 @@
 import './native-host.mjs';
 import assert from 'node:assert/strict';
 import {firstJobs} from './survivor-ro-job-progress.mjs';
+import {validateSkillAllocation} from './survivor-ro-skill-tree.mjs';
 import {appendFileSync, existsSync, readFileSync, unlinkSync, writeFileSync} from 'node:fs';
 import {resolve, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -22,7 +23,7 @@ for (const [original, substitute] of [
   source = source.replace(original, substitute);
 }
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout};';
+source += '\nexport const survivorAudit={survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -371,6 +372,45 @@ function verifyAttack(game, skill, id, continuationRank = null) {
   return observation;
 }
 
+const songEffects = {
+  ro_ba_whistle: (stats, rank) => stats.ext.songFlee === 18 + 2 * rank &&
+    stats.ext.songPerfectFlee === 10 * Math.floor((rank + 1) / 2),
+  ro_ba_assassincross: (stats, rank) => stats.ext.songAspd === (rank >= 10 ? 20 : 2 * rank - 1),
+  ro_ba_poembragi: (stats, rank) => stats.ext.songCast === .02 * rank && stats.ext.songDelay === .03 * rank,
+  ro_ba_appleidun: (stats, rank, base) => Math.abs(stats.maxHp - base.maxHp * (1 + (rank >= 10 ? 20 : 9 + rank) / 100)) < 1,
+  ro_dc_humming: (stats, rank) => stats.ext.songHit === 4 * rank,
+  ro_dc_fortunekiss: (stats, rank, base) => stats.ext.songCritDamage === .02 * rank &&
+    Math.abs(stats.critChance - base.critChance - .01 * rank) < 1e-9,
+  ro_bd_richmankim: (stats, rank) => stats.ext.songExp === (10 + 10 * rank) / 100,
+  drum_battlefield: (stats, rank, base) => stats.atk - base.atk === 15 + 5 * rank && stats.ext.songDef === 15 * rank,
+  siegfried: (stats, rank) => stats.ext.songElementResist === .03 * rank && stats.ext.songStatusResist === 5 * rank,
+  ro_cr_providence: (stats, rank) => stats.ext.renewalProvidence === .05 * rank,
+  ro_bd_ringnibelungen: (stats, _rank, base) => Math.abs(stats.atk - base.atk * 1.2) < 1,
+  dissonance: (stats, rank) => stats.ext.songDissonance === 30 + 10 * rank,
+  lullaby: stats => stats.ext.songLullaby === true,
+  ro_bd_eternalchaos: stats => stats.ext.songChaos === true,
+  lokis_veil: stats => stats.ext.songLoki === true,
+  ro_dc_dontforgetme: (stats, rank) => stats.ext.songForget === .01 * (5 + 2 * rank),
+};
+
+function observeSongStats(game, id, rank, check) {
+  const effect = songEffects[id];
+  assert.ok(effect, "missing song effect assertion");
+  const withSong = game.stats;
+  const songs = game.survivorSelfSongs;
+  try {
+    const otherSongs = {...songs};
+    delete otherSongs[id];
+    game.survivorSelfSongs = otherSongs;
+    game.recomputeStats();
+    check(effect(withSong, rank, game.stats), "song-calculated-effect");
+    check(!effect(game.stats, rank, game.stats), "song-effect-absent-without-carrying");
+  } finally {
+    game.survivorSelfSongs = songs;
+    game.recomputeStats();
+  }
+}
+
 // Drive the generated client's incoming-damage entry point after a support cast.
 function observeSupportDefense(game, enemy, kind, check) {
   if (!["pneuma", "kyrie", "mirrorImage", "magicRod", "endure"].includes(kind)) return;
@@ -510,6 +550,7 @@ function observeSupport(game, weapon, id) {
       };
       const future = value => Number.isFinite(value) && value > game.time;
       const stateChecks = {
+        selfSong: () => observeSongStats(game, id, rank, check),
         autoGuard: () => check(game.survivorAutoGuard?.rank === rank && future(game.survivorAutoGuard.end), "auto-guard-rank-and-window"),
         shrink: () => check(game.survivorShrink?.rank === rank && future(game.survivorShrink.end), "shrink-rank-and-window"),
         pneuma: () => check(future(game.survivorPneuma?.end) && game.survivorPneuma.half > 0, "pneuma-field-created"),
@@ -576,10 +617,122 @@ const results=new Map(), failures=[], attackFailures=[], supportFailures=[];
 let supportCount=0, supportActivated=0;
 
 let attackCount=0, attackRanks=0, restoredAttacks=0, passiveStats=0;
-const passiveSpecialCases=new Set([
-  "ro_sm_fatalblow", "dagger_throwing", "chain_action", "peco",
-  "ro_rg_snatcher", "ro_sg_feel", "ro_sg_hate", "ro_sg_knowledge",
-]);
+function passiveTarget(game, monster = "poring") {
+  const enemy = game.spawnEnemy(monster, 1, false, {x: game.player.x + 30, y: game.player.y});
+  enemy.hp = enemy.maxHp = 1e6;
+  game.walk?.updateFlow(game.player.x, game.player.y);
+  return enemy;
+}
+
+function passiveAttack(game, enemy, id, rank) {
+  const weapon = game.configureWeapon(q.we[id].create());
+  weapon.mod = () => ({dmg: 0, hit: {}, reach: 0});
+  weapon.survivorBaseRank = rank;
+  const hits = [];
+  const originalDamage = game.damageEnemy;
+  const originalSchedule = game.schedule;
+  try {
+    game.damageEnemy = (_enemy, damage, hit) => hits.push({damage, hit});
+    game.schedule = (_delay, run) => run();
+    assert.equal(weapon.fire(game, {kind: "enemy", e: enemy}), true, id);
+  } finally {
+    game.damageEnemy = originalDamage;
+    game.schedule = originalSchedule;
+  }
+  assert.ok(hits.length, id);
+  return hits[0];
+}
+
+function withoutPassive(game, id, operation) {
+  const rank = game.passiveRank.get(id);
+  game.passiveRank.delete(id);
+  try {
+    return operation();
+  } finally {
+    game.passiveRank.set(id, rank);
+  }
+}
+
+function celestialPrerequisite(skill, key, requiredRank) {
+  const job = "star_gladiator";
+  const levels = {star_gladiator: 50};
+  const validate = allocation => validateSkillAllocation(q.survivorSkillTree, job, allocation, levels, 99);
+  assert.equal(validate({[skill]: 1, [key]: requiredRank}).valid, true);
+  assert.ok(validate({[skill]: 1, [key]: requiredRank - 1}).errors.some(error =>
+    error.key === skill && error.required === key && error.reason === "prerequisite"));
+}
+
+const conditionalPassives = {
+  ro_sm_fatalblow(game) {
+    const enemy = passiveTarget(game);
+    const low = passiveAttack(game, enemy, "bash", 5);
+    const before = withoutPassive(game, "ro_sm_fatalblow", () => passiveAttack(game, enemy, "bash", 6));
+    const after = passiveAttack(game, enemy, "bash", 6);
+    assert.equal(low.hit.stunChance ?? 0, 0);
+    assert.equal(before.hit.stunChance ?? 0, 0);
+    assert.equal(after.hit.stunChance, game.charExp.level / 1000);
+    assert.equal(after.damage, before.damage);
+    return "bash-rank-six-stun-chance";
+  },
+  dagger_throwing(game) {
+    const enemy = passiveTarget(game);
+    const before = withoutPassive(game, "dagger_throwing", () => passiveAttack(game, enemy, "shuriken", 1));
+    const after = passiveAttack(game, enemy, "shuriken", 1);
+    assert.equal(after.damage - before.damage, 3 * game.skillLevel("dagger_throwing"));
+    return "shuriken-damage-per-trained-rank";
+  },
+  chain_action(game) {
+    const enemy = passiveTarget(game);
+    const hit = {src: game.basicAttack};
+    assert.equal(game.loadout.weapon.wtype, "권총");
+    const profile = roll => q.survivorBasicAccuracy(game, enemy, 100, hit, () => roll);
+    const atThreshold = game.skillLevel("chain_action") * .05;
+    const twoHits = profile(atThreshold - .001);
+    assert.equal(twoHits.chain, true);
+    assert.equal(twoHits.profile.multiplier, 2);
+    assert.equal(profile(atThreshold).chain, false);
+    assert.equal(withoutPassive(game, "chain_action", () => profile(0)).chain, false);
+    const pistol = game.loadout.weapon;
+    try {
+      game.loadout.weapon = {...pistol, wtype: "라이플"};
+      assert.equal(profile(0).chain, false);
+    } finally {
+      game.loadout.weapon = pistol;
+    }
+    return "pistol-basic-attack-double-hit-profile";
+  },
+  peco(game, character) {
+    assert.equal(game.loadout.survivorMounted, true);
+    assert.equal(q.yg({...character, roSkills: {}}).survivorMounted, false);
+    return "learned-riding-enables-mount";
+  },
+  ro_rg_snatcher(game) {
+    const enemy = passiveTarget(game);
+    const hit = {src: game.basicAttack, survivorCritical: false};
+    assert.equal(q.survivorGankProc(game, enemy, {...hit, part: "技能"}, 100, () => 0), false);
+    assert.equal(q.survivorGankProc(game, enemy, hit, 100, () => 0), true);
+    assert.equal(enemy.survivorItemStolen, true);
+    assert.equal(q.survivorGankProc(game, enemy, hit, 100, () => 0), false);
+    return "gank-normal-hit-rewards-once";
+  },
+  ro_sg_feel() {
+    for (const [rank, family] of ["SUN", "MOON", "STAR"].entries()) {
+      celestialPrerequisite("SG_" + family + "_COMFORT", "SG_FEEL", rank + 1);
+    }
+    return "celestial-comfort-family-prerequisites";
+  },
+  ro_sg_hate() {
+    for (const [rank, family] of ["SUN", "MOON", "STAR"].entries()) {
+      celestialPrerequisite("SG_" + family + "_ANGER", "SG_HATE", rank + 1);
+    }
+    return "celestial-anger-family-prerequisites";
+  },
+  ro_sg_knowledge() {
+    celestialPrerequisite("SG_FUSION", "SG_KNOWLEDGE", 9);
+    return "fusion-knowledge-rank-nine-prerequisite";
+  },
+};
+let passiveConditionsPassed = 0;
 for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
  for(const target of entry.skills){
   const id=target.id;
@@ -607,6 +760,7 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
   result.previewEquipment="passed";
   let c={...q.OI(job,true),id:'qa',job,jobLevel:50,level:99,look:{gender:'m',hair:0,hairColor:0,cloth:0},roSkills:{[id]:target.max}};
   if(id==="brandish_spear")c.roSkills.peco=1;
+  if(id==="ro_rg_snatcher")c.roSkills.steal=10;
   if(id==="ro_cr_shrink")c.roSkills.auto_guard=10;
   if(id==="hindsight")c.roSkills.firebolt=10;
   if(id==="union")c.roSkills.ro_sl_star=1;
@@ -691,11 +845,15 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
    }else if(def.kind==="passive"){
     assert.equal(g.passiveRank.get(id),rank);
     result.configuration="passed";
-    const withPassive=JSON.stringify(g.stats);
-    g.passiveRank.delete(id);
-    g.passives.delete(id);
-    g.recomputeStats();
-    if(!passiveSpecialCases.has(id)){
+    if (Object.hasOwn(conditionalPassives, id)) {
+      result.passiveEffect = conditionalPassives[id](g, c);
+      passiveConditionsPassed++;
+      result.activation = "passed";
+    } else {
+      const withPassive=JSON.stringify(g.stats);
+      g.passiveRank.delete(id);
+      g.passives.delete(id);
+      g.recomputeStats();
       assert.notEqual(JSON.stringify(g.stats),withPassive,"passive did not alter combat stats");
       passiveStats++;
       result.activation="passed";
@@ -789,10 +947,11 @@ const summary=[
   `特效清冊 ${assets.length-missingFxRows.length}／${assets.length} 招，${assets.filter(row=>row.candidates.length).length} 招有清冊或程式的素材對應`,
   `輔助技能觸發 ${supportActivated}／${supportCount} 招`,
   `輔助技能具獨立效果斷言 ${supportEffectCoverage.filter(row=>row.effectAssertions.length).length}／${supportCount} 招`,
-  `被動能力變化 ${passiveStats} 項，條件式或前置技能 ${passiveSpecialCases.size} 項待個別效果驗收`,
+  `被動能力變化 ${passiveStats} 項，條件式或前置技能 ${passiveConditionsPassed}／${Object.keys(conditionalPassives).length} 項通過正式建置驗收`,
   `本輪有 ${failed} 項技能發生自動驗收失敗`,
 ];
 const pending=[
+  "條件式被動已測觸發條件及前置，瀏覽器視聽表現仍需獨立驗收",
   "最高等級另記錄首次有效命中後的延遲傷害與異常；仍需比對完整段數、機率、時間及獨立公式",
   "正式瀏覽器的動畫、音效、試玩操作與完整遠征",
 ];

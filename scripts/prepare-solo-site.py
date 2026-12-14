@@ -136,22 +136,23 @@ function survivorRenewalLoadout(character){
   const offhandWeapon=dualWield?{itemId:Number(shield.inst.itemId),quality:shield.inst.quality??0,refine:shield.inst.refine??0}:null;
   return {level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",bonuses,equipmentIds,damageRates,affinityRates,statusRates,equipmentSkills,attackElement,defenseElement,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand,offhandWeapon};
 }
-function survivorBasicAccuracy(game,enemy,damage,hit){
+function survivorBasicAccuracy(game,enemy,damage,hit,roll=ge){
   if(damage<=0||!hit.src||hit.src!==game.basicAttack||hit.src!==game.weaponBasic||hit.final||hit.part||hit.survivorFireExtra)return null;
-  if(!we[hit.src]?.tags?.some(tag=>tag==="melee"||tag==="ranged"))return null;
+  // The firearm basic is tagged projectile by the native registry.
+  if(hit.src!=="atk_gun"&&!we[hit.src]?.tags?.some(tag=>tag==="melee"||tag==="ranged"))return null;
   const derived=game.stats.ext?.renewalDerived;
   if(!derived?.complete)return null;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   if(!monster)return null;
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
-  const triple=game.stats.ext.renewalTripleAttack>0?survivorTripleAttackProfile(game.stats.ext.renewalTripleAttack,ge()):null;
-  const critical=!triple&&ge()<game.stats.critChance+game.buffValue("crit")+(hit.critBonus??0)+(game.stats.ext.blessCrit&&game.buffValue("blessing")>0?game.stats.ext.blessCrit:0);
+  const triple=game.stats.ext.renewalTripleAttack>0?survivorTripleAttackProfile(game.stats.ext.renewalTripleAttack,roll()):null;
+  const critical=!triple&&roll()<game.stats.critChance+game.buffValue("crit")+(hit.critBonus??0)+(game.stats.ext.blessCrit&&game.buffValue("blessing")>0?game.stats.ext.blessCrit:0);
   const research=game.stats.ext.renewalWeaponResearch??0;
   const weaponType=game.loadout?.weapon?.wtype;
-  const chain=!triple&&survivorChainActionProc(game.skillLevel("chain_action"),weaponType,ge());
-  const profile=triple??(chain?{multiplier:2,hitBonus:0}:survivorDoubleAttackProfile(game.stats.ext.renewalDoubleAttack,weaponType,ge()));
+  const chain=!triple&&survivorChainActionProc(game.skillLevel("chain_action"),weaponType,roll());
+  const profile=triple??(chain?{multiplier:2,hitBonus:0}:survivorDoubleAttackProfile(game.stats.ext.renewalDoubleAttack,weaponType,roll()));
   const attacker={...derived,hit:derived.hit+profile.hitBonus};
-  const landed=survivorFusionActive(game)?true:research>0?(critical||ge()<renewalResearchHitChance(attacker.hit,defender.flee,research)):renewalWeaponHitResult(attacker,defender,{critical,roll:ge()});
+  const landed=survivorFusionActive(game)?true:research>0?(critical||roll()<renewalResearchHitChance(attacker.hit,defender.flee,research)):renewalWeaponHitResult(attacker,defender,{critical,roll:roll()});
   return {critical,landed,profile,chain,triple:!!triple};
 }
 // Record the original weapon component separately; do not multiply native
