@@ -1349,3 +1349,7 @@
 ### 使用者指定原始素材庫
 - 原始素材來源： https://github.com/zaza147a/ro-survivors/tree/main/asset-library/raw （舊庫只讀，新庫仍為 Survivor/feature/renewal-skills）。已確認八個RAR檔及Git LFS指標；sprite.rar指標大小321648995，尚未下載實際LFS內容或解壓驗證。先使用 asset-library/native-sprite-index.txt、native-texture-index.txt、native-item-resource-map.json、sprite-source-map.json 及既有轉換報告批次定位素材。
 - 原始索引確認怪物目錄包含 orc_load.act/spr、orc_lord.act/spr、amon_ra.act/spr、osiris.act/spr；亦有 n_amon_ra，但不擅自開放區域。需取得實際LFS檔、辨識正確變體、轉換並註冊原生動畫。尚未完成素材匯入、卡片圖片映射或CI。保留台服優先規則，不修改舊庫。
+
+### 固定素材來源與重用流程（使用者指示）
+- 後續所有缺少的怪物、人物、裝備、卡片、技能、地圖、介面及特效素材，一律先查舊庫 zaza147a/ro-survivors/main 的 asset-library/raw、素材索引及 generated-assets/playable，不自行尋找替代美術；舊庫只讀。優先重用經來源驗證的已轉換素材，缺少才用原始RAR與舊庫tools/convert-native-sprites.js、convert-act.js、convert-spr.js、extract-native-item-icons.py等工具；移植格式須配合新庫渲染器，不直接假設相容。
+- 已查證 generated-assets/playable/monsters/1190、1038 均含 animation.json及62張PNG；1511尚未轉換，原始amon_ra.act/spr存在索引。item-icons/4135、4144均有icon.png/detail.png，但檔案大小相同，需核對資源名稱及圖像是否為通用卡片，不宣稱專屬卡面。4174、4236待提取。現有GitHub連線可讀文字及目錄，未取得LFS RAR實際二進位及未移植PNG，不解除release gate。開發與提交仍僅Survivor/feature/renewal-skills。
