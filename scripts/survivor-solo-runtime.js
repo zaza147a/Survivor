@@ -210,6 +210,7 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset){
     const src=re.icons.get(we[id].icon);
     if(src){const icon=document.createElement("img");icon.src=src;icon.alt="";name.append(icon);}
     name.append(we[id].name);
+    const description=document.createElement("small");description.className="solo-skill-description";description.textContent=survivorRenewalDescription(id,ranks[id]);name.append(description);
     const level=document.createElement("span");level.textContent="Lv."+ranks[id];
     const enabled=document.createElement("input");enabled.type="checkbox";enabled.checked=!disabled.has(id);enabled.setAttribute("aria-label","攜帶 "+we[id].name);
     enabled.onchange=()=>{
@@ -313,6 +314,7 @@ function survivorRenderSkillOptions(focusId) {
       label.append(icon);
     }
     label.append(skill.name);
+    if(!chest&&survivorRenewal[id]){const description=document.createElement("small");description.className="solo-skill-description";const loadout=game?.loadout??yg(character);const ranks=survivorConfiguredAttackRanks(character,loadout.weapon?.wtype,loadout.shield);description.textContent=survivorRenewalDescription(id,ranks[id]??1);label.append(description);}
     if(!chest){
       const loadout=game?.loadout??yg(character), ranks=survivorConfiguredAttackRanks(character,loadout.weapon?.wtype,loadout.shield), key=survivorSupportPreferenceKey(character);
       if(key&&Object.hasOwn(ranks,id)){
