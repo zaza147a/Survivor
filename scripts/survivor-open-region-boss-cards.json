@@ -1,0 +1,261 @@
+{
+  "sourceCommit": "1c3305835acb7387463b9e1395c2b58082bc8a1b",
+  "policy": "All original Boss and MVP card drops in audited open region spawn sources; no numeric-only filter. Runtime implementation and release verification pending.",
+  "rows": [
+    {
+      "map": "prt_fild02",
+      "source": "npc/re/mobs/fields/prontera.txt",
+      "region": "prontera",
+      "id": 1093,
+      "nativeId": "eclipse",
+      "name": "Eclipse",
+      "mvp": false,
+      "cards": [
+        {
+          "id": 4266,
+          "name": "Eclipse Card",
+          "script": "bonus bVit,1;",
+          "rate": 1
+        }
+      ]
+    },
+    {
+      "map": "pay_fild04",
+      "source": "npc/re/mobs/fields/payon.txt",
+      "region": "payon",
+      "id": 1096,
+      "nativeId": "angeling",
+      "name": "Angeling",
+      "mvp": false,
+      "cards": [
+        {
+          "id": 4054,
+          "name": "Angeling Card",
+          "script": "bonus bDefEle,Ele_Holy;",
+          "rate": 1
+        }
+      ]
+    },
+    {
+      "map": "pay_fild04",
+      "source": "npc/re/mobs/fields/payon.txt",
+      "region": "payon",
+      "id": 1120,
+      "nativeId": "ghostring",
+      "name": "Ghostring",
+      "mvp": false,
+      "cards": [
+        {
+          "id": 4047,
+          "name": "Ghostring Card",
+          "script": "bonus bDefEle,Ele_Ghost;\nbonus bHPrecovRate,-25;",
+          "rate": 1
+        }
+      ]
+    },
+    {
+      "map": "pay_fild04",
+      "source": "npc/re/mobs/fields/payon.txt",
+      "region": "payon",
+      "id": 1090,
+      "nativeId": "mastering",
+      "name": "Mastering",
+      "mvp": false,
+      "cards": [
+        {
+          "id": 4197,
+          "name": "Mastering Card",
+          "script": "bonus bLuk,1;",
+          "rate": 1
+        }
+      ]
+    },
+    {
+      "map": "pay_fild10",
+      "source": "npc/re/mobs/fields/payon.txt",
+      "region": "payon",
+      "id": 1115,
+      "nativeId": "eddga",
+      "name": "Eddga",
+      "mvp": true,
+      "cards": [
+        {
+          "id": 4123,
+          "name": "Eddga Card",
+          "script": "bonus bMaxHPrate,-25;\nbonus bNoWalkDelay;",
+          "rate": 1
+        }
+      ]
+    },
+    {
+      "map": "gef_fild01",
+      "source": "npc/re/mobs/fields/geffen.txt",
+      "region": "geffen",
+      "id": 1089,
+      "nativeId": "toad",
+      "name": "Toad",
+      "mvp": false,
+      "cards": [
+        {
+          "id": 4306,
+          "name": "Toad Card",
+          "script": "bonus bFlee2,1;",
+          "rate": 1
+        }
+      ]
+    },
+    {
+      "map": "gef_fild03",
+      "source": "npc/re/mobs/fields/geffen.txt",
+      "region": "geffen",
+      "id": 1087,
+      "nativeId": "orc_hero",
+      "name": "Orc Hero",
+      "mvp": true,
+      "cards": [
+        {
+          "id": 4143,
+          "name": "Orc Hero Card",
+          "script": "bonus bVit,3;\nbonus2 bResEff,Eff_Stun,10000;",
+          "rate": 1
+        }
+      ]
+    },
+    {
+      "map": "gef_fild10",
+      "source": "npc/re/mobs/fields/geffen.txt",
+      "region": "geffen",
+      "id": 1190,
+      "nativeId": null,
+      "name": "Orc Lord",
+      "mvp": true,
+      "cards": [
+        {
+          "id": 4135,
+          "name": "Orc Lord Card",
+          "script": "bonus bShortWeaponDamageReturn,30;",
+          "rate": 1
+        }
+      ]
+    },
+    {
+      "map": "iz_dun05",
+      "source": "npc/re/mobs/dungeons/iz_dun.txt",
+      "region": "byalan",
+      "id": 2198,
+      "nativeId": "king_dramoh",
+      "name": "King Dramoh",
+      "mvp": false,
+      "cards": [
+        {
+          "id": 4524,
+          "name": "King Dramoh Card",
+          "script": "bonus bStr,2;\nif (BaseClass == Job_Swordman)\nbonus bStr,getrefine()/3;",
+          "rate": 1
+        }
+      ]
+    },
+    {
+      "map": "iz_dun05",
+      "source": "npc/re/mobs/dungeons/iz_dun.txt",
+      "region": "byalan",
+      "id": 2202,
+      "nativeId": "kraken",
+      "name": "Kraken",
+      "mvp": true,
+      "cards": [
+        {
+          "id": 4525,
+          "name": "Kraken Card",
+          "script": "bonus bFlee,10;\nskill \"TF_HIDING\",1;\nskill \"RG_RAID\",1;\nbonus5 bAutoSpellOnSkill,\"RG_RAID\",\"NPC_WIDEBLEEDING\",1,250,1;",
+          "rate": 1
+        }
+      ]
+    },
+    {
+      "map": "pay_dun04",
+      "source": "npc/re/mobs/dungeons/pay_dun.txt",
+      "region": "payon_cave",
+      "id": 1150,
+      "nativeId": "moonlight",
+      "name": "Moonlight Flower",
+      "mvp": true,
+      "cards": [
+        {
+          "id": 4131,
+          "name": "Moonlight Flower Card",
+          "script": "bonus bSpeedRate,25;",
+          "rate": 1
+        }
+      ]
+    },
+    {
+      "map": "pay_dun04",
+      "source": "npc/re/mobs/dungeons/pay_dun.txt",
+      "region": "payon_cave",
+      "id": 1307,
+      "nativeId": "cat_o_nine_tail",
+      "name": "Cat o' Nine Tails",
+      "mvp": false,
+      "cards": [
+        {
+          "id": 4290,
+          "name": "Cat O' Nine Tails Card",
+          "script": "bonus bMdef,3;\nbonus bMagicDamageReturn,5;",
+          "rate": 1
+        }
+      ]
+    },
+    {
+      "map": "treasure02",
+      "source": "npc/re/mobs/dungeons/treasure.txt",
+      "region": "sunken",
+      "id": 1120,
+      "nativeId": "ghostring",
+      "name": "Ghostring",
+      "mvp": false,
+      "cards": [
+        {
+          "id": 4047,
+          "name": "Ghostring Card",
+          "script": "bonus bDefEle,Ele_Ghost;\nbonus bHPrecovRate,-25;",
+          "rate": 1
+        }
+      ]
+    },
+    {
+      "map": "treasure02",
+      "source": "npc/re/mobs/dungeons/treasure.txt",
+      "region": "sunken",
+      "id": 1112,
+      "nativeId": "drake",
+      "name": "Drake",
+      "mvp": true,
+      "cards": [
+        {
+          "id": 4137,
+          "name": "Drake Card",
+          "script": "bonus bNoSizeFix;",
+          "rate": 1
+        }
+      ]
+    },
+    {
+      "map": "prt_sewb4",
+      "source": "npc/re/mobs/dungeons/prt_sew.txt",
+      "region": "sewer",
+      "id": 1086,
+      "nativeId": "golden_thief_bug",
+      "name": "Golden Thief Bug",
+      "mvp": true,
+      "cards": [
+        {
+          "id": 4128,
+          "name": "Golden Thief Bug Card",
+          "script": "bonus bNoMagicDamage,100;\nbonus bUseSPrate,100;",
+          "rate": 1
+        }
+      ]
+    }
+  ]
+}
