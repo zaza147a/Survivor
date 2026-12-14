@@ -481,7 +481,7 @@ function survivorMonsterExperience(game,enemy){
 }
 function survivorDropMonsterLoot(game,enemy,monster,quality,rng=ge){
   const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng});
-  const mimicCount=game.stats.ext?.renewalLoadout?.cardSpecial?.mimicCount??0;
+  const mimicCount=game.stats?.ext?.renewalLoadout?.cardSpecial?.mimicCount??0;
   const box=survivorOriginalDropItems.Old_Blue_Box;
   // Original extra drop: 10/10000 per card. Existing junk conversion applies.
   if(mimicCount>0&&box?.category==="zeny"&&Number.isFinite(box.npcSell)&&rng()<Math.min(1,mimicCount*10/10000))drops.zeny+=box.npcSell;
