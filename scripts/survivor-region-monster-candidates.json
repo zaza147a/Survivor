@@ -2795,6 +2795,19 @@
           "nativeId": null,
           "class": "Normal",
           "mvp": false
+        },
+        {
+          "id": 1038,
+          "name": "OSIRIS",
+          "level": 68,
+          "weight": 1,
+          "spawnType": "boss_monster",
+          "cardIds": [
+            4144
+          ],
+          "nativeId": null,
+          "class": "Boss",
+          "mvp": true
         }
       ],
       "name": "金字塔 4F",
@@ -2804,19 +2817,9 @@
       ],
       "finalCandidates": [
         {
-          "id": 1029,
-          "level": 59,
-          "kind": "elite"
-        },
-        {
-          "id": 1041,
-          "level": 55,
-          "kind": "elite"
-        },
-        {
-          "id": 1146,
-          "level": 58,
-          "kind": "elite"
+          "id": 1038,
+          "level": 68,
+          "kind": "mvp"
         }
       ]
     },
@@ -2852,7 +2855,7 @@
           "mvp": false
         }
       ],
-      "name": "金字塔 5F",
+      "name": "金字塔 B1",
       "levelRange": [
         55,
         58
@@ -3337,6 +3340,35 @@
           "id": 1048,
           "level": 20,
           "kind": "elite"
+        }
+      ]
+    },
+    {
+      "id": "moc_pryd06",
+      "region": "pyramid",
+      "source": "npc/re/mobs/dungeons/moc_pryd.txt",
+      "name": "金字塔 B2",
+      "monsters": [
+        {
+          "id": 1511,
+          "name": "AMON_RA",
+          "level": 69,
+          "weight": 1,
+          "spawnType": "boss_monster",
+          "cardIds": [
+            4236
+          ],
+          "nativeId": null,
+          "class": "Boss",
+          "mvp": true
+        }
+      ],
+      "levelRange": null,
+      "finalCandidates": [
+        {
+          "id": 1511,
+          "level": 69,
+          "kind": "mvp"
         }
       ]
     }
