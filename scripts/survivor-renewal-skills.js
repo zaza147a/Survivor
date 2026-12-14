@@ -3551,6 +3551,10 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       if(skill.behavior==="envenom")hit.survivorAttackKind="weapon";
       const gunBonus = skill.key?.startsWith("GS_") && !skill.magic
         ? survivorGunslingerAttackBonus(game, enemy) : 0;
+      if(skill.magic===true&&!extra&&!gunBonus){
+        hit.survivorTaiwanRatio=multiplier;
+        hit.survivorRunDamageRate=1+(mod.dmg??0);
+      }
       game.damageEnemy(enemy, Math.round(((base + gunBonus) * multiplier+extra) * (1 + mod.dmg)), {...mod.hit, ...hit});
       if (raidTargets && !enemy.dead && !enemy.removed) enemy.survivorRaidUntil = game.time + 10;
       if(skill.behavior==="envenom")survivorEnvenomPoison(game,enemy,rank);
