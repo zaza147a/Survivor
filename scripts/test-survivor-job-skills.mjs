@@ -646,9 +646,9 @@ test("Water Ball fires the full rank-scaled volley on dry terrain", () => {
   const weapon = registry.ro_wz_waterball.create();
   weapon.mod = () => ({dmg: 0, hit: {}});
   const game = {
-    player: {x: 0, y: 0}, stats: {matk: 100}, hp: 100,
+    time: 0, player: {x: 0, y: 0}, stats: {matk: 100}, hp: 100,
     priorityEnemies: () => [target], walk: {lineClear: () => true},
-    schedule: (_, callback) => queue.push(callback),
+    schedule: (delay, callback) => queue.push(() => { game.time += delay; callback(); }),
     damageEnemy: (enemy, amount, hit) => hits.push({enemy, amount, hit}),
   };
   for (const [rank, count, damage] of [[1, 1, 130], [2, 9, 160], [3, 9, 190], [4, 25, 220], [5, 25, 250]]) {

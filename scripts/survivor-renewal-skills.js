@@ -2142,6 +2142,7 @@ function survivorWaterBallCast(game, weapon, skill, target, rank) {
   const token={};game.survivorWaterBallActive=token;
   const mod=weapon.mod(game);
   const damage=Math.round(Math.max(1,game.stats.matk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
+  const castAt=game.time, interval=.15;
   let index=0;
   function strike(){
     if(game.survivorWaterBallActive!==token)return;
@@ -2151,9 +2152,9 @@ function survivorWaterBallCast(game, weapon, skill, target, rank) {
       coffeePlayImpact(game,target,"str_waterhit");
     }
     if(++index>=ballCount||target.dead||target.removed){game.survivorWaterBallActive=null;return;}
-    game.schedule(.15,strike);
+    game.schedule(Math.max(0,castAt+(index+1)*interval-game.time),strike);
   }
-  game.schedule(.15,strike);
+  game.schedule(interval,strike);
   return true;
 }
 

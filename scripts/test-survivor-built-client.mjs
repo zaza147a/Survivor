@@ -352,6 +352,12 @@ function verifyAttack(game, skill, id, continuationRank = null) {
     observation.continuation = observeAttackContinuation(game, observedWeapon, skill, continuationRank, enemies, tick, hits);
     assert.equal(observation.continuation.initialCasts, 1, "expected one cast before observing delayed effects");
     assert.equal(observation.continuation.additionalCasts, 0, "another cast mixed into delayed effects");
+    if (id === "ro_wz_waterball") {
+      const times = hits.filter(hit => hit.target === 0).map(hit => hit.time);
+      assert.equal(times.length, skill.ballCount[continuationRank - 1]);
+      assert.ok(times.every((time, index) => Math.abs(time - times[0] - index * .15) <= 1 / 30 + 1e-8),
+        "Water Ball volley drifts from its scheduled intervals");
+    }
     if (id === "demonstration") {
       const pulseTimes = hits.filter(hit => hit.target === 0).map(hit => hit.time);
       assert.equal(pulseTimes.length, skill.duration[continuationRank - 1] / 1000);
