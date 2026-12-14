@@ -1386,3 +1386,6 @@
 
 ### RAGX 正式採用（2026-12-14 18:48 使用者決策）
 - 使用者接受波利既有圖集吻合程度，停止像素參數研究，正式採用固定 RAGX 74607e6158df5f6a388cdb14a1a4e03fdb5228b3。第三輪 CI 49267105071：392/392單圖層完全一致、120多圖層0完全一致、最佳差異197276/1503260（含透明背景吻合86.88%）；屬使用者接受差異，不冒稱嚴格CI通過或已由原始SPR/ACT重轉換。後續批次驗收實際載入、動畫、原點、翻轉及縮放異常，不逐怪研究像素等價。優先1190獸人酋長與1511古埃及王。原始來源只用舊庫raw，禁止舊轉換成品，保留Coffee渲染器，不重寫RAGX解析器。尚未取得原始RAR或完成實際轉換，未部署。
+
+### RAGX 原始素材首批實際轉換成功
+- e479807 原始RAR讀取介面委派 RAGX export_sprite；4e59f5d 建置獨立CI；f94dd86改用Git LFS；123635d確認舊庫公開後移除權杖需求。CI 49270056227 全部步驟成功，已取得原始sprite.rar並通過固定SHA256。RAGX固定74607e6實際輸出1190獸人酋長orc_lord（62 SPR影格、40 ACT動作方向）及1511古埃及王amon_ra（51影格、40方向），failed=[]。Artifact 16742696656，ZIP 410208 bytes，https://github.com/zaza147a/Survivor/actions/runs/49270056227/artifacts/16742696656 。目前是RAGX原生圖集，coffee_compatible=false，尚未接入Coffee、實際遊戲渲染或release gate。後續直接進入Coffee格式適配與批次載入測試，不再研究波利。未部署；既有Renewal Skills CI失敗原因尚待查明。
