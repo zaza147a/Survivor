@@ -154,12 +154,13 @@ function survivorRenewalLoadout(character){
   if(!type)complete=false;
   const attackElement=renewalEquipmentElement(weapon?[survivorOriginalEquipment[weapon.inst.itemId],...(weapon.inst.cards??[]).map(id=>survivorOriginalCards[id])]:[],"attack");
   const defenseElement=renewalEquipmentElement(originalItems,"defense");
+  const defenseElementLevel=1; // bDefEle (Angeling, Ghostring, etc.) grants level 1.
   const mainWeapon=weapon?{itemId:Number(weapon.inst.itemId),quality:weapon.inst.quality??0,refine:weapon.inst.refine??0}:null;
   const dualWield=equipped.some(entry=>entry.slot==="shield"&&survivorWeaponRecords.has(Number(entry.inst.itemId)));
   const shield=equipped.find(entry=>entry.slot==="shield");
   const offhand=dualWield?survivorWeaponRecords.get(Number(shield.inst.itemId))?.SubType:null;
   const offhandWeapon=dualWield?{itemId:Number(shield.inst.itemId),quality:shield.inst.quality??0,refine:shield.inst.refine??0}:null;
-  return {level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,bonuses,equipmentIds,damageRates,affinityRates,statusRates,equipmentSkills,attackElement,defenseElement,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand,offhandWeapon};
+  return {level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,bonuses,equipmentIds,damageRates,affinityRates,statusRates,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand,offhandWeapon};
 }
 function survivorBasicAccuracy(game,enemy,damage,hit,roll=ge){
   if(damage<=0||!hit.src||hit.src!==game.basicAttack||hit.src!==game.weaponBasic||hit.final||hit.part||hit.survivorFireExtra)return null;
@@ -380,7 +381,8 @@ function survivorIncomingAffinity(game,enemy,element){
   // An ordinary weapon attack is neutral unless explicitly attributed otherwise.
   const attackElement=element==null?"Neutral":renewalCanonicalElement(element);
   const defenseElement=game.stats.ext?.renewalArmorEndowElement??game.stats.ext?.renewalLoadout?.defenseElement;
-  const rate=attackElement&&defenseElement?renewalAttributeRate(survivorAttributeTable,attackElement,defenseElement,1):null;
+  const defenseLevel=game.stats.ext?.renewalArmorEndowElement?(game.stats.ext?.renewalArmorEndowLevel??1):(game.stats.ext?.renewalLoadout?.defenseElementLevel??1);
+  const rate=attackElement&&defenseElement?renewalAttributeRate(survivorAttributeTable,attackElement,defenseElement,defenseLevel):null;
   return survivorDragonAffinity(rates,monster,rank,{incoming:true,attackElement})*(rate===null?1:Math.max(0,rate)/100);
 }
 function survivorIncomingWeaponDefense(game,enemy,damage){
