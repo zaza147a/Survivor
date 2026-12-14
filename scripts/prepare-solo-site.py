@@ -864,6 +864,14 @@ function survivorRenderSkillTree(character,save){
     portrait.width=40;portrait.height=40;portrait.style.objectFit="contain";jobs.append(portrait);
   }
   jobs.append(selector,change);root.append(jobs);
+  const supportSection=document.createElement("details");supportSection.open=true;
+  const supportTitle=document.createElement("summary");supportTitle.textContent="輔助技能攜帶設定";supportTitle.style.fontWeight="bold";supportSection.append(supportTitle);
+  const supportHelp=document.createElement("p"),supportPanel=document.createElement("div"),supportList=document.createElement("ol"),supportReset=document.createElement("button");
+  supportList.style.padding="0";supportList.style.listStyle="none";supportReset.type="button";supportReset.className="ro-btn small";
+  supportPanel.append(supportList);supportSection.append(supportHelp,supportPanel,supportReset);root.append(supportSection);
+  const renderSupport=()=>{supportList.replaceChildren();supportPanel.hidden=supportReset.hidden=true;survivorRenderSupportOptions(character,null,supportHelp,supportPanel,supportList,supportReset,renderSupport);};
+  renderSupport();
+
   Se("cp-reset").closest(".cp-reset-row").classList.add("hidden");
   Se("cp-spec-reset").classList.add("hidden");
   const remaining=Math.max(0,character.jobLevel-1-Object.values(progress[job].skills??{}).reduce((sum,n)=>sum+n,0));
