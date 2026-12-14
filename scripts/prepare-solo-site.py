@@ -110,6 +110,7 @@ function survivorApplyOriginalCard(stats,id){
 """
     source = replace_once(source, 'for(const k of v.cards){const M=k?Zt[k]:void 0;if(M)for(const E of M.bonuses)o.push($=>E.apply($,1))}',
                           'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
+    source = 'import {twPhysical,twMagic,twWeaponAtk,twWeaponMatk,twStatusMatk} from "./survivor-taiwan-renewal.mjs";\n' + source
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
     source = 'import {renewalJobBaseHp} from "./survivor-renewal-stats.mjs";\nconst survivorHpGrowth=' + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-hp.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ';\n' + source
     source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
@@ -118,6 +119,7 @@ function survivorApplyOriginalCard(stats,id){
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
   let hardDef=0,hardMdef=0,refine=0,complete=true;
+  let equipAtk=0,otherMatk=0;
   const gearFlat={hit:0,flee:0,perfectFlee:0,critical:0};
   for(const {inst} of equipped){
     const gear=survivorOriginalGearStats(inst,inst.refine??0);
@@ -127,12 +129,16 @@ function survivorRenewalLoadout(character){
     if(row?.Type==="Armor"&&Number.isFinite(row.MagicDefense))hardMdef+=row.MagicDefense;
     if(gear){
       const flat=renewalEquipmentFlatBonuses(row).effects;
+      const extra=renewalEquipmentRefineBonuses(row,inst.refine??0).effects;
+      equipAtk+=(flat.baseAtk??0)+(extra.baseAtk??0);
+      otherMatk+=(flat.matk??0)+(extra.matk??0);
       hardDef+=(renewalEquipmentRefineBonuses(row,inst.refine??0).effects.def??0)+(flat.def??0);
       hardMdef+=flat.mdef??0;
       for(const key of Object.keys(gearFlat))gearFlat[key]+=flat[key]??0;
     }
     for(const id of inst.cards??[]){if(!id)continue;const card=survivorOriginalCards[id];if(card)cards.push(card);else complete=false;}
   }
+  for(const card of cards){const effects=renewalCardEffects(card)?.effects??{};equipAtk+=effects.baseAtk??0;otherMatk+=effects.matk??0;}
   const bonuses=renewalCollectCardFlatBonuses(cards);
   for(const key of Object.keys(gearFlat))bonuses[key]=(bonuses[key]??0)+gearFlat[key];
   const equipmentIds=equipped.map(({inst})=>inst.itemId);
@@ -153,7 +159,7 @@ function survivorRenewalLoadout(character){
   const shield=equipped.find(entry=>entry.slot==="shield");
   const offhand=dualWield?survivorWeaponRecords.get(Number(shield.inst.itemId))?.SubType:null;
   const offhandWeapon=dualWield?{itemId:Number(shield.inst.itemId),quality:shield.inst.quality??0,refine:shield.inst.refine??0}:null;
-  return {level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",bonuses,equipmentIds,damageRates,affinityRates,statusRates,equipmentSkills,attackElement,defenseElement,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand,offhandWeapon};
+  return {level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,bonuses,equipmentIds,damageRates,affinityRates,statusRates,equipmentSkills,attackElement,defenseElement,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand,offhandWeapon};
 }
 function survivorBasicAccuracy(game,enemy,damage,hit,roll=ge){
   if(damage<=0||!hit.src||hit.src!==game.basicAttack||hit.src!==game.weaponBasic||hit.final||hit.part||hit.survivorFireExtra)return null;
@@ -1042,6 +1048,7 @@ function survivorCreditRunZeny(character,result){
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-card-controls.mjs")
     shutil.copyfile(ROOT / "scripts" / "survivor-renewal-stats.mjs", bundle.parent / "survivor-renewal-stats.mjs")
+    shutil.copyfile(ROOT / "scripts" / "survivor-taiwan-renewal.mjs", bundle.parent / "survivor-taiwan-renewal.mjs")
     shutil.copyfile(ROOT / "scripts" / "survivor-renewal-drops.mjs", bundle.parent / "survivor-renewal-drops.mjs")
     shutil.copyfile(ROOT / "scripts" / "survivor-expedition.mjs", bundle.parent / "survivor-expedition.mjs")
     # Project pages share an origin. Keep this site's browser saves separate.
