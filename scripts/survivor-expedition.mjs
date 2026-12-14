@@ -88,3 +88,22 @@ export function ordinaryMonsterGrowth(seconds,start=.3){
   if(!Number.isFinite(seconds)||!Number.isFinite(start)||start<=0||start>1)throw new RangeError("invalid growth");
   return start+(1-start)*Math.max(0,Math.min(1,seconds/EXPEDITION_SECONDS));
 }
+
+// Verified spawn counts from pinned rAthena npc/re/mobs/fields/payon.txt.
+// Original IDs are retained even when their game sprite/behavior is pending.
+export const renewalSourceMaps=Object.freeze([
+ {id:"pay_fild01",region:"payon",name:"斐揚森林 01",monsters:[[1010,181],[1002,38],[1007,38]],bosses:[],mvps:[]},
+ {id:"pay_fild02",region:"payon",name:"斐揚森林 02",monsters:[[1025,142],[1024,30],[1014,30]],bosses:[],mvps:[]},
+ {id:"pay_fild03",region:"payon",name:"斐揚森林 03",monsters:[[1007,130],[1002,25],[1010,25],[1008,20]],bosses:[],mvps:[]},
+ {id:"pay_fild04",region:"payon",name:"波利島",monsters:[[1031,141],[1242,32],[1113,21],[1002,16]],bosses:[1096,1120,1090,1582],mvps:[]},
+ {id:"pay_fild06",region:"payon",name:"斐揚森林 06",monsters:[[1024,140],[1025,30],[1014,30]],bosses:[],mvps:[]},
+ {id:"pay_fild08",region:"payon",name:"斐揚森林 08",monsters:[[1014,148],[1024,31],[1025,31]],bosses:[],mvps:[]},
+]);
+export function describeRenewalSourceMap(source,catalog,mapping,available=()=>true){
+ const reverse=new Map(Object.entries(mapping).filter(([id])=>available(id)).map(([id,original])=>[Number(original),id]));
+ const ids=source.monsters.map(([id])=>id),levels=ids.map(id=>catalog[id]?.Level);
+ const range=levels.every(Number.isFinite)?[Math.min(...levels),Math.max(...levels)]:null;
+ const required=[...ids,...source.bosses,...source.mvps];
+ const missing=[...new Set(required.filter(id=>!catalog[id]||!reverse.has(id)))];
+ return {...source,range,missing,verified:!missing.length,monsters:source.monsters.map(([id,weight])=>({id:reverse.get(id),originalId:id,weight})),bosses:source.bosses.map(id=>reverse.get(id)).filter(Boolean),mvps:source.mvps.map(id=>reverse.get(id)).filter(Boolean)};
+}
