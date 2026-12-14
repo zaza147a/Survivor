@@ -506,6 +506,33 @@ function survivorAddExpeditionOptions(stageId) {
   const script = pt[stageId];
   const dialog = document.querySelector("#npc-text .diff");
   if (!dialog || !supportsTimedSoloExpedition(script)) return;
+  const sources = survivorReadyMaps(stageId);
+  if (sources.length) {
+    const fields = document.createElement("div");
+    fields.className = "diff-bank";
+    const maps = document.createElement("select");
+    maps.id = "solo-expedition-source";
+    const boss = document.createElement("select");
+    boss.id = "solo-expedition-final";
+    for (const source of sources) maps.append(new Option(source.name + "（Lv." + source.range.join("–") + "）", source.id));
+    const update = () => {
+      const source = sources.find(row => row.id === maps.value);
+      boss.replaceChildren();
+      for (const row of sourceMapFinalCandidates(source)) {
+        const label = {mvp:"MVP",boss:"BOSS",elite:"菁英"}[row.kind];
+        boss.append(new Option(d(Xe[row.id].name) + "（" + label + "）", row.id));
+      }
+    };
+    maps.addEventListener("change", update);
+    update();
+    const mapLabel = document.createElement("label");
+    mapLabel.append("怪物來源地圖 ", maps);
+    const bossLabel = document.createElement("label");
+    bossLabel.append("終局首領 ", boss);
+    fields.append(mapLabel,bossLabel);
+    dialog.prepend(fields);
+    return;
+  }
   const fields = document.createElement("div");
   fields.className = "diff-bank";
   const stages = document.createElement("select");
@@ -529,6 +556,8 @@ function survivorAddExpeditionOptions(stageId) {
 }
 
 function survivorReadExpeditionOptions() {
+  const source = document.getElementById("solo-expedition-source");
+  if (source) return {sourceId:source.value,finalId:document.getElementById("solo-expedition-final")?.value??null};
   const stageCount = document.getElementById("solo-expedition-stages");
   if (!stageCount) return undefined;
   return {stageCount: Number(stageCount.value),
