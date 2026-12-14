@@ -221,6 +221,10 @@ async function survivorStartPreview(form, skills, reopen) {
     document.removeEventListener("keydown", room.escape, true);
     if (room.game?.hand) rf();
     survivorCloseMonsterInfo();
+    for (const control of dock.querySelectorAll("button, select")) {
+      control.onclick = null;
+      control.onchange = null;
+    }
     room.game?.destroy();
     survivorPreview = coffeeTraining = null;
     dock.hidden = true;

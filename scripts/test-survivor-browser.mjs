@@ -185,6 +185,13 @@ try{
    // Keep the real input path and verify the completed transition.
    await page.locator('#survivor-preview-back').click({timeout:90000});
    await panel.waitFor({state:'visible',timeout:90000});
+   await dock.waitFor({state:'hidden',timeout:90000});
+   const activeHandlers=await dock.evaluate(element=>
+     [...element.querySelectorAll('button, select')]
+       .filter(control=>control.onclick||control.onchange)
+       .map(control=>control.id)
+   );
+   assert.deepEqual(activeHandlers,[],'Preview controls retained session handlers after '+id);
    // Reopening can retain selection; reset by changing job.
    const other=jobs.find(j=>j.id!==entry);if(other)await job.selectOption(other.id);
    if(id==="sight") assert.equal(damageBySkill[id] ?? 0, 0, "Sight must not damage its revealed target");
