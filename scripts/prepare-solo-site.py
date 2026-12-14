@@ -407,9 +407,14 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, "let q=C?0:p.def.speed", "let q=C||p.survivorAnkleUntil>this.time?0:p.def.speed")
     source = replace_once(source, "n=e.stopped(this.time)?0:e.def.speed", "n=e.stopped(this.time)||e.survivorAnkleUntil>this.time?0:e.def.speed")
     source = replace_once(source, "e.hp-=y;const p=s.combo", "e.hp-=y;if(y>0){e.survivorSleepUntil=0;survivorClearStone(this,e);}const p=s.combo")
+    source = replace_once(source, 's||((t.freeze||t.freezeChance)',
+                          'survivorEnemyStatusImmune(e)||((t.freeze||t.freezeChance)')
     # Separate equipment status rolls from the native skill status rolls.
     source = replace_once(source, 'if(this.applyStatus(e,s),n.stunChance',
-                          'if(this.applyStatus(e,s),y>0&&e.hp>0&&!e.def.boss&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(n.ext?.renewalLoadout?.statusRates?.attack,ge)),(y>0&&e.hp>0&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorEquipmentAutocast(this,e,s,y),survivorHindsightProc(this,e,s,y,ge),survivorGankProc(this,e,s,y,ge),survivorBlitzBeatProc(this,e,s,y,ge),survivorKickProc(this,e,s,y,ge),survivorSongHit(this,e,s,y,ge),(y>0&&survivorFusionWeaponHit(this,s)&&(this.survivorFusionPending=s.src)),n.stunChance')
+                          'if(this.applyStatus(e,s),y>0&&e.hp>0&&!survivorEnemyStatusImmune(e)&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(n.ext?.renewalLoadout?.statusRates?.attack,ge)),(y>0&&e.hp>0&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorEquipmentAutocast(this,e,s,y),survivorHindsightProc(this,e,s,y,ge),survivorGankProc(this,e,s,y,ge),survivorBlitzBeatProc(this,e,s,y,ge),survivorKickProc(this,e,s,y,ge),survivorSongHit(this,e,s,y,ge),(y>0&&survivorFusionWeaponHit(this,s)&&(this.survivorFusionPending=s.src)),n.stunChance')
+    for chance in ("stunChance", "petrifyChance"):
+        source = replace_once(source, f'n.{chance}>0&&!e.def.boss',
+                              f'n.{chance}>0&&!survivorEnemyStatusImmune(e)')
     if source.count('this.charExp.kill(e.def.level,e.def.exp*(e.elite?5:1))') != 2:
         raise ValueError("Expected two kill experience paths")
     source = source.replace('this.charExp.kill(e.def.level,e.def.exp*(e.elite?5:1))', 'this.charExp.kill(e.def.level,e.def.exp*(e.elite?5:1)*survivorCelestialExp(this,e))')

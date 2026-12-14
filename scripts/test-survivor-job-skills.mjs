@@ -3175,6 +3175,14 @@ test("Endure protects for seven landed monster hits and has no reflection", () =
   assert.equal(endure.aim(game).kind, "self");
 });
 
+test("Original MVP identity blocks custom poison, bleed and petrification without native flags", () => {
+  const enemy = {x: 24, y: 0, hp: 10000, maxHp: 10000, def: {id: "drake"}};
+  const game = {time: 0, player: {x: 0, y: 0}, schedule: () => assert.fail("immune target queued a status")};
+  assert.equal(abilities.survivorEnvenomPoison(game, enemy, 10, () => 0), false);
+  assert.equal(abilities.survivorGunBleeding(game, enemy, 5, 108, () => 0), false);
+  assert.equal(abilities.survivorStoneCurse(game, enemy, renewal.stone_curse, 10, () => 0), false);
+});
+
 test("Stone Curse uses delayed petrification, Earth defense, and breaks on a later hit", () => {
   const id = "stone_curse";
   const skill = renewal[id];

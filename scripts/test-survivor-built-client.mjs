@@ -32,6 +32,14 @@ try {
   unlinkSync(probe);
 }
 
+// Verify the built engine's common status application, including an original MVP
+// with no native boss flag and an ordinary target that must still take the effects.
+for (const [def, immune] of [[{id: "lunatic"}, false], [{id: "drake"}, true], [{t3: true}, true], [{boss: true}, true]]) {
+  const enemy = {def, freezeUntil: 0, stunUntil: 0, blindUntil: 0};
+  q.Is.prototype.applyStatus.call({time: 10}, enemy, {freeze: 3, stun: 4, blind: 5});
+  assert.deepEqual([enemy.freezeUntil, enemy.stunUntil, enemy.blindUntil], immune ? [0, 0, 0] : [13, 14, 15]);
+}
+
 const prefix=new URL('assets/',output);
 const json=name=>JSON.parse(readFileSync(new URL(name,prefix)));
 const manifest=json('manifest.json');

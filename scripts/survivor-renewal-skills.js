@@ -1589,7 +1589,7 @@ function survivorDispell(game,enemy,rank,random=Math.random){
   return true;
 }
 function survivorStoneCurseTarget(game, enemy) {
-  if (!survivorSageOrdinaryTarget(game, enemy) || enemy.survivorStone || enemy.freezeUntil > game.time) return false;
+  if (!survivorSageOrdinaryTarget(game, enemy) || survivorEnemyStatusImmune(enemy) || enemy.survivorStone || enemy.freezeUntil > game.time) return false;
   const original = survivorOriginalMonster(enemy);
   return !enemy.def.undead && original?.Race !== "Undead" &&
     survivorEnemyElementOverride(game, enemy, original)?.Element !== "Undead" &&
@@ -1618,7 +1618,7 @@ function survivorStoneCurse(game, enemy, skill, rank, random) {
   const length = skill.duration2 / 1000 - delay;
   game.schedule(delay, () => {
     if (enemy.survivorStone !== stone) return;
-    if (!survivorSageOrdinaryTarget(game, enemy) || enemy.freezeUntil > game.time) {
+    if (!survivorSageOrdinaryTarget(game, enemy) || survivorEnemyStatusImmune(enemy) || enemy.freezeUntil > game.time) {
       enemy.survivorStone = null;
       return;
     }
@@ -1956,6 +1956,11 @@ function survivorOriginalMonster(enemy){
   if(typeof renewalMonsterRecord!=="function"||typeof survivorMonsterCatalog==="undefined"||typeof survivorMonsterMapping==="undefined")return null;
   return renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
 }
+function survivorEnemyStatusImmune(enemy) {
+  if (enemy.def?.boss || enemy.def?.t3) return true;
+  const {Modes: modes}=survivorOriginalMonster(enemy) ?? {};
+  return !!(modes?.Mvp || modes?.StatusImmune);
+}
 function survivorEffectiveMonster(game,enemy){
   const original=survivorOriginalMonster(enemy);
   return original ? survivorEffectiveMonsterStats(game, enemy, original) : null;
@@ -2208,7 +2213,7 @@ function survivorPoisonReactBoost(game,enemy,random=Math.random){
 }
 // Renewal monster poison: one tick per second, independent of native stacking DOT.
 function survivorEnvenomPoison(game,enemy,rank,random=Math.random,options={}){
-  if(enemy.dead||enemy.removed||enemy.def?.boss||!Number.isFinite(enemy.maxHp)||enemy.maxHp<=0)return false;
+  if(enemy.dead||enemy.removed||survivorEnemyStatusImmune(enemy)||!Number.isFinite(enemy.maxHp)||enemy.maxHp<=0)return false;
   if(random()>=(options.chance??(4*rank+10)/100))return false;
   if(enemy.survivorPoisonEnd>game.time)return false;
   const startedAt=game.time, duration=options.duration??18;
@@ -2540,7 +2545,7 @@ function survivorChainActionProc(rank, weaponType, roll) {
 }
 
 function survivorGunBleeding(game, enemy, rank, duration, random = Math.random, source = "ro_gs_piercingshot") {
-  if (enemy.dead || enemy.removed || enemy.def?.boss || enemy.def?.t3 || !(enemy.hp > 1) ||
+  if (enemy.dead || enemy.removed || survivorEnemyStatusImmune(enemy) || !(enemy.hp > 1) ||
       enemy.survivorGunBleedUntil > game.time || random() >= .03 * rank) return false;
   const startedAt = game.time, interval = 10;
   const end = startedAt + duration;
@@ -2833,7 +2838,7 @@ function survivorHunterTrapImpact(game, weapon, skill, trap, trigger, rank) {
   const level = game.charExp?.level ?? game.stats.ext?.renewalLoadout?.level ?? 1;
   for (const enemy of targets) {
     if (mode === "sandman") {
-      if (!enemy.def?.boss && Math.random() < (10*rank+40)/100) enemy.survivorSleepUntil = game.time+seconds;
+      if (!survivorEnemyStatusImmune(enemy) && Math.random() < (10*rank+40)/100) enemy.survivorSleepUntil = game.time+seconds;
       continue;
     }
     if (mode === "skid") {
