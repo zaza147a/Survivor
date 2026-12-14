@@ -32,6 +32,7 @@ source = source.slice(0, statusStart) +
   statusMethod.replaceAll("ge()", "(this.auditStatusRoll?.()??ge())") + source.slice(statusEnd);
 // Record floating-number instructions in the built combat code without a drawing surface.
 for (const [original, substitute] of [
+  ["survivorBasicAccuracy(this,e,t,s);", "survivorBasicAccuracy(this,e,t,s,this.auditBasicRoll);"],
   ["const first = original.call(this, parts[0], ...args);",
     "const trace = game.auditFloatingNumber?.(amount, parts); trace?.push(parts[0]); const first = original.call(this, parts[0], ...args);"],
   ["game.schedule(i * .045, () => original.call(game, part, ...args));",
@@ -1021,6 +1022,106 @@ function observeSupport(game, weapon, id) {
   return false;
 }
 
+function checkConditionalFloat(game, enemy, expected, strike) {
+  const groups = [];
+  game.auditFloatingNumber = (amount, parts) => {
+    const emitted = [];
+    groups.push({amount, parts, emitted});
+    return emitted;
+  };
+  const queued = [];
+  const schedule = game.schedule;
+  const hp = enemy.hp;
+  try {
+    game.schedule = (delay, run) => queued.push({delay, run});
+    strike();
+    const damage = Math.round(hp - enemy.hp);
+    assert.ok(damage > 0, "conditional hit did not land");
+    if (expected === 1) {
+      assert.equal(groups.length, 0, "ordinary hit was unexpectedly split");
+      return;
+    }
+    assert.equal(groups.length, 1);
+    const [{amount, parts, emitted}] = groups;
+    assert.equal(amount, damage);
+    assert.equal(parts.length, Math.min(damage, expected));
+    assert.equal(parts.reduce((sum, part) => sum + part, 0), damage);
+    for (const entry of queued.sort((a,b) => a.delay - b.delay)) entry.run();
+    assert.deepEqual(emitted, parts);
+    assert.equal(Math.round(hp - enemy.hp), damage, "floating number callback dealt additional damage");
+  } finally {
+    game.schedule = schedule;
+    delete game.auditFloatingNumber;
+  }
+}
+
+function verifyConditionalFloats() {
+  const fixtures = [
+    {job:"thief", type:"단검", skill:"double_attack", parts:2, roll:rank=>.07*rank},
+    {job:"assassin", type:"카타르", skill:"double_attack", parts:2, always:true},
+    {job:"gunslinger", type:"권총", skill:"chain_action", parts:2, roll:rank=>.05*rank},
+    {job:"gunslinger", type:"라이플", equipType:"권총", skill:"chain_action", parts:1, always:true},
+    {job:"monk", type:"Fist", skill:"ro_mo_tripleattack", parts:3, roll:()=>.3},
+  ];
+  const coverage = [];
+  for (const {job,type,equipType=type,skill,parts,roll,always} of fixtures) {
+    const c = {...q.OI(job,true),id:"qa",job,jobLevel:50,level:99,roSkills:{[skill]:10}};
+    if (type === "Fist") {
+      c.equipped = {};
+    } else {
+      const equipped = {weapon:"audit-float-weapon"};
+      const weaponCharacter = itemId => ({...c,equipped,inventory:[{uid:equipped.weapon,itemId:Number(itemId),cards:[],owner:c.id}]});
+      const found = Object.entries(q.Ae).find(([itemId, item]) => item.slot === "weapon" && item.wtype === equipType &&
+        q.Ao(c,item) && q.survivorRenewalLoadout(weaponCharacter(itemId)).complete);
+      assert.ok(found, "no mapped audit weapon: " + type);
+      Object.assign(c,weaponCharacter(found[0]));
+    }
+    const game = new q.Is(app,q.Oc(c),{},q.yg(c),events,"prontera");
+    let cases = 0;
+    try {
+      if (equipType !== type) game.loadout.weapon = {...game.loadout.weapon,wtype:type};
+      for (let rank=1; rank<=10; rank++) {
+        game.passiveRank.set(skill,rank);
+        if (skill === "double_attack") game.stats.ext.renewalDoubleAttack = rank;
+        if (skill === "ro_mo_tripleattack") game.stats.ext.renewalTripleAttack = rank;
+        const checks = always ? [[.01,parts]] : [[.01,parts],[roll(rank),1]];
+        for (const [random, expected] of checks) {
+          const enemy = passiveTarget(game);
+          game.auditBasicRoll = () => random;
+          const hit = {src:game.basicAttack,element:"neutral"};
+          const profile = q.survivorBasicAccuracy(game,enemy,100,hit,game.auditBasicRoll);
+          assert.ok(profile?.landed, JSON.stringify({job,type,rank,random,expected,profile,basic:game.basicAttack,weapon:game.weaponBasic}));
+          assert.equal(profile.profile.hits, expected, JSON.stringify({job,type,rank,random,expected,profile}));
+          checkConditionalFloat(game, enemy, expected, () => game.damageEnemy(enemy,100,hit));
+          cases++;
+        }
+      }
+    } finally {
+      game.destroy();
+    }
+    coverage.push({skill, type, cases});
+  }
+  const id = "ro_nj_issen", c = {...q.OI("ninja",true),id:"qa",job:"ninja",jobLevel:50,level:99,roSkills:{[id]:10}};
+  const game = new q.Is(app,q.Oc(c),{},q.yg(c),events,"prontera");
+  try {
+    for (let charges=0; charges<=5; charges++) {
+      const enemy = passiveTarget(game);
+      prepareAttack(game,q.survivorRenewal[id],id,enemy);
+      game.survivorMirrorImage = {end:game.time+5,charges};
+      game.hp = game.stats.maxHp;
+      const weapon = game.configureWeapon(q.we[id].create());
+      weapon.mod = () => ({dmg:0,hit:{},reach:0});
+      weapon.survivorBaseRank = 10;
+      checkConditionalFloat(game,enemy,charges ? charges+2 : 1,() =>
+        assert.equal(weapon.fire(game,{kind:"enemy",e:enemy}),true));
+    }
+  } finally {
+    game.destroy();
+  }
+  coverage.push({skill:id,cases:6});
+  return coverage;
+}
+
 const results=new Map(), failures=[], attackFailures=[], supportFailures=[];
 let supportCount=0, supportActivated=0;
 
@@ -1358,6 +1459,7 @@ const unsupportedEffects = supportEffectCoverage.filter(row => !row.effectAssert
 const configured=skills.filter(skill=>skill.configuration==="passed").length;
 const classified=skills.filter(skill=>skill.configuration==="classified").length;
 const failed=skills.filter(skill=>skill.issues.length).length;
+const conditionalFloatingCoverage=verifyConditionalFloats();
 const summary=[
   expedition.error ? "普隆德拉遠征驗收失敗" : `普隆德拉 600 秒終局、續戰及引擎結算通過（${expedition.mvpSpawns[0].id}）`,
   `全一般單人地圖終局邊界 ${finaleCases.length - finaleFailures}／${finaleCases.length}`,
@@ -1367,6 +1469,7 @@ const summary=[
   `傷害與異常事件紀錄一致性 ${traceCoverage.length-traceFailures.length}／${traceCoverage.length} 項`,
   `異常參數正式建置比對 ${statusPayloadCoverage.filter(row=>row.complete).length}／${statusPayloadCoverage.length} 招，${statusPayloadCoverage.reduce((sum,row)=>sum+row.passed,0)} 個等級案例`,
   `多段浮字比對 ${floatingNumberCoverage.filter(row=>row.complete).length}／${floatingNumberCoverage.length} 招，${floatingNumberCoverage.reduce((sum,row)=>sum+row.passed,0)} 個等級案例`,
+  `條件式浮字比對 ${conditionalFloatingCoverage.reduce((sum,row)=>sum+row.cases,0)} 個案例`,
   `最高等級延遲傷害與異常觀測完成 ${continued}／${attackCount} 招`,
   `特效清冊 ${assets.length-missingFxRows.length}／${assets.length} 招，${assets.filter(row=>row.candidates.length).length} 招有清冊或程式的素材對應`,
   `輔助技能觸發 ${supportActivated}／${supportCount} 招`,
@@ -1386,7 +1489,7 @@ for (const id of missingFxRows) console.error("Missing effect inventory entry",i
 for (const asset of missingFxFiles) console.error("Missing built effect asset",asset.id,asset.phase,asset.key);
 if(process.argv[3]){
   const effectAssets={scope:"listed files in built manifest; browser playback pending",missingFxRows,missingFxFiles,skills:assets};
-  writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,rankCoverage,traceCoverage,statusPayloadCoverage,floatingNumberCoverage,supportEffectCoverage,effectAssets,expedition,finaleCases},null,2)+"\n");
+  writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,rankCoverage,traceCoverage,statusPayloadCoverage,floatingNumberCoverage,conditionalFloatingCoverage,supportEffectCoverage,effectAssets,expedition,finaleCases},null,2)+"\n");
 }
 if(process.env.GITHUB_STEP_SUMMARY){
   const issues=skills.flatMap(skill=>skill.issues.map(issue=>`- ${skill.name} (${skill.id}) · ${issue.stage} · ${issue.message}`));
