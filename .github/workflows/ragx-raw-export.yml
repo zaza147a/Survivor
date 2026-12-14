@@ -5,6 +5,8 @@ on:
     paths:
       - .github/workflows/ragx-raw-export.yml
       - scripts/export-ragx-raw-monsters.py
+      - scripts/adapt-ragx-coffee-monsters.py
+      - scripts/check-coffee-monster-atlas.mjs
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,6 +38,19 @@ jobs:
           echo "bf9458f158b08f769d4e5c58e4047ed3b5b31bc6c8ff96a9b2ec62281b580417  /tmp/sprite.rar" | sha256sum -c -
       - name: Export missing monster pairs using RAGX
         run: python scripts/export-ragx-raw-monsters.py /tmp/sprite.rar /tmp/ragx-monsters
+      - name: Adapt RAGX exports to Coffee atlas schema
+        run: python scripts/adapt-ragx-coffee-monsters.py /tmp/ragx-monsters /tmp/coffee-monsters
+      - name: Validate native Coffee atlas schema
+        run: |
+          node scripts/check-coffee-monster-atlas.mjs /tmp/coffee-monsters/orc_lord.json
+          node scripts/check-coffee-monster-atlas.mjs /tmp/coffee-monsters/amon_ra.json
+      - name: Retain Coffee staging assets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coffee-monster-staging
+          path: /tmp/coffee-monsters/
+          if-no-files-found: warn
       - name: Retain conversion evidence
         if: always()
         uses: actions/upload-artifact@v4
