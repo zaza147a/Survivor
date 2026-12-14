@@ -810,3 +810,12 @@ export function renewalMagicDamage({matkMin,matkMax,roll=0,split=1,constant=0,si
  damage=t(damage*elementRate/100);
  return {rolled,cardAdjusted,beforeDefense,afterDefense,damage:Math.max(0,damage)};
 }
+
+// Card reflection: short weapon damage returns a percentage; magic return
+// is a chance to return the full received magic damage, not a damage fraction.
+export function renewalCardReflection(damage,kind,special={},roll=Math.random){
+ if(!Number.isFinite(damage)||damage<=0)return 0;
+ if(kind==="shortWeapon")return Math.max(0,Math.floor(damage*Math.max(0,special.meleeReflect??0)/100));
+ if(kind==="magic"&&(special.magicReflect??0)>0&&roll()<Math.min(1,special.magicReflect/100))return Math.floor(damage);
+ return 0;
+}
