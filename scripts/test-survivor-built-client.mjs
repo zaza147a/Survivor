@@ -23,7 +23,7 @@ for (const [original, substitute] of [
   source = source.replace(original, substitute);
 }
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout};';
+source += '\nexport const survivorAudit={survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -456,6 +456,75 @@ function observeSupportDefense(game, enemy, kind, check) {
   }
 }
 
+function observeNativeSupport(game, enemy, weapon, id, check, damage) {
+  switch (id) {
+    case "sprint":
+      check(game.buffValue("speed") > 0, "sprint-applies-movement-speed");
+      return;
+    case "spear_quicken":
+      check(game.buffValue("haste") > 0 && game.buffValue("crit") >= .04, "spear-quicken-haste-and-critical-rate");
+      return;
+    case "fury":
+      check(game.buffValue("haste") >= 10 && game.buffValue("crit") >= .1, "fury-haste-and-critical-rate");
+      return;
+    case "auto_counter":
+      check(damage() > 0, "auto-counter-damages-attacker");
+      return;
+    case "safety_wall":
+    case "kaupe": {
+      const key = id === "safety_wall" ? "safetywall" : "kaupe";
+      const charges = game.buffValue(key);
+      const hp = game.hp;
+      game.god = false;
+      game.hurtPlayer(20, enemy, true);
+      check(charges === 3 && game.hp === hp && game.buffValue(key) === 2, "native-guard-negates-hit-and-spends-charge");
+      return;
+    }
+    case "kaizel":
+      game.god = false;
+      game.hurtPlayer(game.stats.maxHp * 2, enemy, true);
+      check(Math.abs(game.hp - game.stats.maxHp * .5) < 1 && game.buffValue("kaizel") === 0,
+        "kaizel-revives-once-at-half-health");
+      return;
+    case "kaahi": {
+      game.god = false;
+      const hp = game.hp;
+      game.hurtPlayer(20, enemy, true);
+      check(Math.abs(game.hp - (hp - 20 + game.stats.maxHp * .02)) < 1,
+        "kaahi-heals-two-percent-on-incoming-hit");
+      return;
+    }
+    case "sanctuary": {
+      weapon.timer = 1e8;
+      const heal = game.healPlayer.bind(game);
+      const pulses = [];
+      game.healPlayer = amount => {
+        pulses.push(amount);
+        return heal(amount);
+      };
+      for (let frame = 0; frame < 24; frame++) game.tick(1 / 30);
+      const expected = game.stats.maxHp * .0075;
+      check(pulses.some(amount => Math.abs(amount - expected) < 1e-9), "sanctuary-heals-player-in-field");
+      const count = pulses.length;
+      game.player.x += 300;
+      for (let frame = 0; frame < 24; frame++) game.tick(1 / 30);
+      check(pulses.length === count, "sanctuary-healing-stops-outside-field");
+      return;
+    }
+    case "call_spirits":
+    case "summon_flora":
+    case "call_homunculus": {
+      const {x, y} = enemy;
+      for (let frame = 0; frame < 120 && damage() <= 0; frame++) {
+        Object.assign(enemy, {x, y});
+        game.tick(1 / 30);
+      }
+      check(damage() > 0, "summoned-effect-deals-skill-damage");
+      return;
+    }
+  }
+}
+
 const spiritEffects = {
   ro_sl_crusader: [game => q.survivorSpiritDamageMultiplier(game, "shield_boomerang"), 1, 2],
   ro_sl_assasin: [game => q.survivorSpiritDamageMultiplier(game, "sonic_blow"), 1, 2],
@@ -466,6 +535,9 @@ const spiritEffects = {
   ro_sl_monk: [game => q.survivorMonkSpiritDamage(game, "chain_combo"), 1, 1.2],
   ro_sl_alchemist: [game => q.survivorAlchemistSpiritDamage(game, "demonstration"), 1, 1.2],
   ro_sl_hunter: [game => q.survivorBeastBaneBonus({Race: "Brute"}, 1, game) - 4, 0, game => game.stats.str],
+  ro_sl_star: [game => q.survivorExpandedSpiritDamage({...game, basicAttack: game.weaponBasic}, game.weaponBasic), 1, 1.2],
+  ro_sl_blacksmith: [game => q.survivorAdvancedAdrenalineReady(game), false, true],
+  ro_sl_sage: [game => q.survivorHindsightRoll(10, 10, () => .1, q.survivorSpiritActive(game, "ro_sl_sage"), true), 5, 10],
   ro_sl_soullinker: [game => q.survivorExpandedSpiritDamage(game, "esma"), 1, 1.3],
 };
 
@@ -514,11 +586,19 @@ function observeEndowReplacement(game, id, check) {
 function observeSupport(game, weapon, id) {
   const kind = q.survivorRenewal[id].kind;
   const distance = kind === "hammerFall" ? 24 : kind === "iceWall" ? 160
-    : ["hunterTrap", "shadowLeap"].includes(kind) ? 96 : 40;
+    : ["hunterTrap", "shadowLeap"].includes(kind) ? 96 : id === "call_spirits" ? 72 : 40;
   const monster = id === "signum_crucis" ? "zombie" : id === "ro_pr_lexdivina" ? "elder_willow" : "lunatic";
   const enemy = game.spawnEnemy(monster, 1, false, {x: game.player.x + distance, y: game.player.y});
   const status = {ro_al_cure: "blind", ro_tf_detoxify: "poison", ro_pr_strecovery: "curse"}[id];
   if (status) game.survivorPlayerStatuses = {[status]: 20};
+  let damage = 0;
+  const originalDamage = game.damageEnemy.bind(game);
+  game.damageEnemy = (target, amount, hit) => {
+    const hp = target.hp;
+    const result = originalDamage(target, amount, hit);
+    if (hit?.src === id) damage += hp - target.hp;
+    return result;
+  };
   const effectAssertions = [];
   let pendingCast;
   if (id === "ro_nj_shadowjump") {
@@ -617,6 +697,46 @@ function observeSupport(game, weapon, id) {
       };
       const future = value => Number.isFinite(value) && value > game.time;
       const stateChecks = {
+        kickStance: () => {
+          const kick = {
+            ro_tk_readystorm: "tornado_kick", ro_tk_readydown: "heel_drop",
+            ro_tk_readyturn: "roundhouse", ro_tk_readycounter: "counter_kick",
+          }[id];
+          game.addWeapon(kick, false);
+          const hit = {src: game.basicAttack};
+          check(!q.survivorKickProc(game, enemy, {...hit, part: "技能"}, 100, () => 0),
+            "kick-stance-ignores-skill-damage");
+          check(q.survivorKickProc(game, enemy, hit, 100, () => 0) &&
+            game.survivorKickCombo?.id === kick && game.survivorKickCombo.target === enemy,
+            "kick-stance-arms-matching-follow-up");
+        },
+        tumble: () => {
+          check(!q.survivorTumbleBlock(game, false, () => 0) && !q.survivorTumbleBlock(game, true, () => .2),
+            "tumble-rejects-non-ranged-hit-and-roll-at-threshold");
+          check(q.survivorTumbleBlock(game, true, () => .199) &&
+            q.survivorJumpKickRatio(game, 7) === 4 * game.charExp.level, "tumble-blocks-and-empowers-flying-kick");
+        },
+        steal: () => {
+          const victim = passiveTarget(game);
+          check(!!q.survivorStealReward(game, victim, rank, {rng: () => 0}) && victim.survivorItemStolen,
+            "steal-grants-one-item-from-eligible-target");
+          check(!q.survivorStealReward(game, victim, rank, {rng: () => 0}), "steal-cannot-repeat-on-same-target");
+        },
+        mug: () => {
+          const victim = passiveTarget(game);
+          const zeny = game.zeny;
+          check(q.survivorMug(game, victim, rank, () => 0) && game.zeny > zeny, "mug-grants-zeny");
+          check(!q.survivorMug(game, victim, rank, () => 0), "mug-cannot-repeat-on-same-target");
+        },
+        stoneCurse: () => {
+          const victim = passiveTarget(game);
+          check(q.survivorStoneCurse(game, victim, q.survivorRenewal[id], rank, () => 0),
+            "stone-curse-schedules-petrification");
+          weapon.timer = 1e8;
+          for (let frame = 0; frame < 180 && !victim.petrified; frame++) game.tick(1 / 30);
+          check(victim.petrified && victim.freezeUntil === victim.survivorStone?.until &&
+            victim.freezeUntil > game.time, "stone-curse-petrifies-after-delay");
+        },
         selfSong: () => observeSongStats(game, id, rank, check),
         decreaseAgi: () => check(future(enemy.slowUntil), "decrease-agi-applies-slow"),
         lexDivina: () => check(future(enemy.survivorSilenceUntil) && !enemy.survivorSilencePending,
@@ -715,7 +835,32 @@ function observeSupport(game, weapon, id) {
         hunterTrap: () => check(game.survivorHunterTraps?.some(trap=>future(trap.end)), "hunter-trap-placed"),
       };
       stateChecks[kind]?.();
+      if (kind === "native") observeNativeSupport(game, enemy, weapon, id, check, () => damage);
+      if (kind === "poisonReact") {
+        const charges = game.survivorPoisonReact.charges;
+        check(!q.survivorPoisonReactCounter(game, enemy, () => .5), "poison-react-rejects-roll-at-threshold");
+        check(q.survivorPoisonReactCounter(game, enemy, () => .499) &&
+          game.survivorPoisonReact.charges === charges - 1, "poison-react-spends-charge-on-counter");
+      }
       if (Object.hasOwn(spiritEffects, id)) observeCarriedSpirit(game, id, check);
+      if (id === "ro_sl_knight") {
+        const context = game.stats.ext.renewalLoadout;
+        const original = context.weaponType;
+        const weapon = game.loadout.weapon;
+        const skill = q.survivorRenewal.ro_kn_onehand;
+        const swordSkill = {id: "ro_kn_onehand", rank: 1};
+        try {
+          context.weaponType = "2hSword";
+          game.loadout.weapon = {...weapon, wtype: "양손검"};
+          check(!q.survivorRenewalSupport(game, swordSkill, skill), "knight-link-rejects-two-handed-sword");
+          context.weaponType = "1hSword";
+          check(q.survivorRenewalSupport(game, swordSkill, skill) &&
+            game.stats.ext.renewalOnehandQuicken === 1, "knight-link-enables-one-handed-quicken");
+        } finally {
+          context.weaponType = original;
+          game.loadout.weapon = weapon;
+        }
+      }
       if (["elementalEndow", "aspersio", "enchantPoison"].includes(kind)) {
         observeEndowReplacement(game, id, check);
       }
@@ -1049,6 +1194,7 @@ for(const row of incompleteRanks) console.error("Incomplete attack rank coverage
 const continuations=skills.flatMap(skill=>skill.ranks.flatMap(rank=>rank.observation?.continuation??[]));
 const continued=continuations.filter(trace=>trace.completedWindow).length;
 const supportEffectCoverage=skills.filter(skill=>skill.route==="support").map(skill=>({id:skill.id,activation:skill.activation,effectAssertions:skill.supportObservation?.effectAssertions??[],observedHealing:skill.supportObservation?.observedHealing??null,activeBuff:skill.supportObservation?.activeBuff??null,statsChanged:skill.supportObservation?.statsChanged??null}));
+const unsupportedEffects = supportEffectCoverage.filter(row => !row.effectAssertions.length).map(row => row.id);
 const configured=skills.filter(skill=>skill.configuration==="passed").length;
 const classified=skills.filter(skill=>skill.configuration==="classified").length;
 const failed=skills.filter(skill=>skill.issues.length).length;
@@ -1071,8 +1217,9 @@ const pending=[
   "最高等級另記錄首次有效命中後的延遲傷害與異常；仍需比對完整段數、機率、時間及獨立公式",
   "正式瀏覽器的動畫、音效、試玩操作與完整遠征",
 ];
-const automatedPassed=finaleCases.length>0&&finaleFailures===0&&!expedition.error&&failed===0&&incompleteRanks.length===0&&traceFailures.length===0&&continued===attackCount&&!missingFxRows.length&&!missingFxFiles.length;
+const automatedPassed=finaleCases.length>0&&finaleFailures===0&&!expedition.error&&failed===0&&incompleteRanks.length===0&&traceFailures.length===0&&continued===attackCount&&!missingFxRows.length&&!missingFxFiles.length&&!unsupportedEffects.length;
 console.log(summary.join("\n"));
+for (const id of unsupportedEffects) console.error("Missing support effect assertion", id);
 for (const id of missingFxRows) console.error("Missing effect inventory entry",id);
 for (const asset of missingFxFiles) console.error("Missing built effect asset",asset.id,asset.phase,asset.key);
 if(process.argv[3]){
