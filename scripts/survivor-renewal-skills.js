@@ -1882,12 +1882,12 @@ function survivorBookAspdRate(context, rank) {
 function survivorDragonAffinity(rates, monster, rank, {incoming = false, attackElement = null, kind} = {}) {
   const level = Math.min(5, survivorTenRank(rank));
   if (level > 0 && monster?.Race === "Dragon" && (incoming || kind === "weapon" || kind === "magic")) {
-    const field = incoming ? "resistRace" : "damageRace";
+    const field = incoming ? "resistRace" : kind==="magic"?"magicDamageRace":"damageRace";
     const race = rates?.[field];
     const amount = level * (!incoming && kind === "magic" ? 2 : 4);
     rates = {...rates, [field]: {...race, dragon: (race?.dragon ?? 0) + amount}};
   }
-  return renewalAffinityMultiplier(rates, monster, {incoming, attackElement});
+  return renewalAffinityMultiplier(rates, monster, {incoming, attackElement, kind});
 }
 
 function survivorBeastBaneBonus(monster, rank, game) {
