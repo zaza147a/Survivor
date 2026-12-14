@@ -1380,3 +1380,6 @@
 - Coffee 最早提交 4de9d3b1 的 import-art.py 從 Godot PCK 擷取已轉換素材，public/sprites/poring.json 與 RAGX 格式一致；6a755dec 的 mirror-official.py 則鏡像 ro-survivors.com 官方 build 9742f92f6。兩條素材來源不同，未證明 RAGX 為原作者工具。
 - 以 GitHub fetch_file encoding=base64 成功取得早期及 Survivor 波利 PNG，實際解碼 RGBA（328x303 vs 2025x318）。五動作八方向 40/40 的 delay（早期乘25毫秒）及影格數吻合；總512動畫位置中392單圖層全部尺寸、原點（ceil(w/2)-ACT x、ceil(h/2)-ACT y）及可見像素吻合。200直接、192水平翻轉後一致，透明像素RGB不比較；Coffee第8欄為水平翻轉旗標。其餘120死亡多圖層含旋轉、縮放、透明度，尚未驗收。這是既有圖集比較，不是本次原始SPR/ACT重轉換，也不是瀏覽器實測。
 - 下一步：保存可執行的像素驗收腳本，驗證多圖層，擴展至其他怪物與人物分層；原始 LFS RAR 尚未取得。未驗收素材不開放release gate，不修改渲染器，不部署。
+
+### 波利單一基準驗收（使用者最新指示）
+- 波利確認正確後即採用 RAGX 作為共用素材轉換工具，不逐隻重複做轉換器來源與等價性研究。其餘素材走批次格式、完整性及渲染異常檢查。77143ad 已增加獨立多圖層像素診斷，尚未執行，不能當作通過。仍須確認波利剩餘120多圖層影格及原始SPR/ACT重轉換；不修改Coffee渲染器、不部署。
