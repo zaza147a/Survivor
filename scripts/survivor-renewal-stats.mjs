@@ -775,7 +775,8 @@ export function renewalRightHandDamage({statusAtk,weaponAtk,equipAtk,masteryAtk=
  const status=2*rate(statusAtk,neutralRate),weapon=rate(weaponAtk,weaponElementRate),equip=rate(equipAtk,weaponElementRate);
  // percentAtk is computed BEFORE attacker cardfix, not on the combined total.
  const percent=rate(weapon+equip,atkRate);
- const fixedWeapon=t(weapon*cardfix/1000),fixedEquip=t(equip*cardfix/1000);
+ const fix=value=>value-t(value*(1000-Math.max(0,cardfix))/1000);
+ const fixedWeapon=fix(weapon),fixedEquip=fix(equip);
  let damage=status+fixedWeapon+fixedEquip+percent+masteryAtk;
  if(critical)damage+=Math.floor(damage*criticalRate/(skillId>0?200:100));
  damage=add(damage,rangeRate);
@@ -786,4 +787,26 @@ export function renewalRightHandDamage({statusAtk,weaponAtk,equipAtk,masteryAtk=
  const afterDefense=damage;
  if(critical)damage=Math.floor(damage*renewalCriticalMultiplier(crate));
  return {status,weapon,equip,percent,fixedWeapon,fixedEquip,beforeDefense,afterDefense,damage:Math.max(0,damage)};
+}
+
+// rAthena 1c330583 battle.cpp:807-846, 5970-6020, 6090-6170, 6235.
+// Ordinary single magic lane. Special and mixed skills use separate paths.
+export function renewalMagicDamage({matkMin,matkMax,roll=0,split=1,constant=0,sizeRate=0,race2Rate=0,targetElementRate=0,debuffRate=0,attackElementRate=0,raceRate=0,classRate=0,staffRate=0,smatk=0,skillRatio=100,hardMdef=0,softMdef=0,ignoreMdefRate=0,ignoreDefense=false,skillBonus=0,elementRate=100}){
+ const values=[matkMin,matkMax,roll,split,constant,sizeRate,race2Rate,targetElementRate,debuffRate,attackElementRate,raceRate,classRate,staffRate,smatk,skillRatio,hardMdef,softMdef,ignoreMdefRate,skillBonus,elementRate];
+ if(!values.every(Number.isFinite)||matkMin<0||matkMax<matkMin||roll<0||roll>=1||!Number.isInteger(split)||split<1||elementRate<0)return null;
+ const t=Math.trunc,add=(v,p)=>v+t(v*p/100),fix=(v,p)=>v-t(v*(100-Math.max(0,100+p))/100);
+ const rolled=matkMin+t(roll*(matkMax-matkMin));
+ let damage=t(rolled/split)+constant;
+ for(const rate of [sizeRate,race2Rate,targetElementRate,debuffRate,attackElementRate,raceRate,classRate])damage=fix(damage,rate);
+ const cardAdjusted=damage;
+ damage=add(damage,staffRate);
+ if(smatk>0)damage=add(damage,smatk);
+ damage=t(damage*skillRatio/100);
+ const beforeDefense=damage;
+ const mdef=Math.max(0,t(hardMdef-hardMdef*Math.max(0,Math.min(100,ignoreMdefRate))/100));
+ if(!ignoreDefense)damage=t(damage*(1000+mdef)/(1000+10*mdef))-softMdef;
+ damage=add(damage,skillBonus);
+ const afterDefense=damage;
+ damage=t(damage*elementRate/100);
+ return {rolled,cardAdjusted,beforeDefense,afterDefense,damage:Math.max(0,damage)};
 }
