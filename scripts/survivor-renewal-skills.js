@@ -2808,8 +2808,7 @@ function survivorHunterTrapCanPlace(game, point, range) {
 }
 
 function survivorHunterTrapTriggers(skill, enemy) {
-  if (["ankle", "skid"].includes(skill.trap) && enemy.def?.boss) return false;
-  return skill.trap !== "flasher" || !enemy.def?.boss || survivorOriginalMonster(enemy)?.Race !== "Plant";
+  return !["ankle", "skid", "sandman", "flasher"].includes(skill.trap) || !survivorEnemyStatusImmune(enemy);
 }
 
 function survivorHunterTrapAim(game, weapon, skill) {
@@ -2837,8 +2836,9 @@ function survivorHunterTrapImpact(game, weapon, skill, trap, trigger, rank) {
   const seconds = survivorRenewalValue(skill.duration2,rank)/1000;
   const level = game.charExp?.level ?? game.stats.ext?.renewalLoadout?.level ?? 1;
   for (const enemy of targets) {
+    if (!survivorHunterTrapTriggers(skill, enemy)) continue;
     if (mode === "sandman") {
-      if (!survivorEnemyStatusImmune(enemy) && Math.random() < (10*rank+40)/100) enemy.survivorSleepUntil = game.time+seconds;
+      if (Math.random() < (10*rank+40)/100) enemy.survivorSleepUntil = game.time+seconds;
       continue;
     }
     if (mode === "skid") {

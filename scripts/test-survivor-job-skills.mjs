@@ -954,7 +954,7 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
  const target={x:0,y:0},corner={x:80,y:80},outside={x:81,y:0},dead={x:0,y:0,dead:true},dying={x:0,y:5};
  const queue=[],status=[];
  const game={time:0,enemiesInRadius:()=>[target,target,corner,outside,dead,dying],schedule:(delay,fn)=>queue.push({delay,fn}),applyStatus:(enemy,hit)=>status.push({enemy,hit}),damageEnemy:()=>{throw Error('Hammer Fall must not damage');}};
- for(const rank of [1,5]){
+ for(const rank of [1,2,3,4,5]){
    dying.dead=false;
    assert.equal(abilities.survivorHammerFallCast(game,{id:'ro_bs_hammerfall'},renewal.ro_bs_hammerfall,target,rank),true);
    assert.equal(queue.length,1);
@@ -964,7 +964,7 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
    assert.equal(status.length,2);
    assert.equal(status[0].enemy,target);assert.equal(status[1].enemy,corner);
    assert.equal(status[0].hit.stun,4.5);
-   assert.equal(status[0].hit.stunChance,rank===1?.3:.7);
+   assert.equal(status[0].hit.stunChance,(20+10*rank)/100);
    status.length=0;
  }
  assert.equal(abilities.survivorRenewalAllowed('ro_bs_hammerfall'),true);
@@ -2070,13 +2070,15 @@ test("Chain Action is pistol-only and Cracker spends one coin with distance-base
   assert.equal(abilities.survivorChainActionProc(10, "권총", .5), false);
   assert.equal(abilities.survivorChainActionProc(10, "라이플", 0), false);
   const applied = [], id = "ro_gs_cracker";
-  const game = {time: 0, player: {x: 0, y: 0}, survivorCoins: 2,
+  const game = {time: 0, player: {x: 0, y: 0}, survivorCoins: 9,
     applyStatus: (_target, hit) => applied.push(hit)};
   const weapon = {id, rank: 1};
   assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id], {e: {x: 289,y: 0}}), false);
-  assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id], {e: {x: 32,y: 0}}), true);
-  assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id], {e: {x: 288,y: 0}}), true);
-  assert.deepEqual(applied.map(hit => [hit.stunChance, hit.stun]), [[.6, 4.5], [.3, 4.5]]);
+  for (let cells = 1; cells <= 9; cells++) {
+    assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id], {e: {x: 32 * cells, y: 0}}), true);
+    assert.equal(applied.at(-1).stun, 4.5);
+    assert.equal(applied.at(-1).stunChance, Math.max(30, 65 - 5 * cells) / 100);
+  }
   assert.equal(game.survivorCoins, 0);
 });
 
@@ -2519,6 +2521,48 @@ test("Ankle Snare is support, skips bosses, and roots its first eligible target"
   assert.equal(boss.survivorAnkleUntil, undefined);
   assert.equal(regular.survivorAnkleUntil, 21);
   assert.equal(queue.length, 0);
+});
+
+test("Control-trap matrix protects immune targets and preserves ordinary effects at every rank", () => {
+  const rules = {
+    ro_ht_anklesnare: (rank, time) => ({root: time + 4 * rank}),
+    ro_ht_skidtrap: (rank, time) => ({root: time + 3, knock: (rank + 5) * 32}),
+    sandman: (_rank, time) => ({sleep: time + 18}),
+    ro_ht_flasher: () => ({blind: 18, blindChance: 1}),
+  };
+  const previousMath = scope.Math;
+  try {
+    scope.Math = Object.create(Math, {random: {value: () => 0}});
+    for (const [id, expected] of Object.entries(rules)) {
+      for (let rank = 1; rank <= 5; rank++) {
+        const weapon = registry[id].create();
+        weapon.survivorBaseRank = rank;
+        const queue = [], monsters = [], effects = new Map();
+        const game = {time: 0, player: {x: 0, y: 0}, stats: {}, enemiesInRadius: () => monsters,
+          schedule: (delay, run) => queue.push({delay, run}), applyStatus: (enemy, effect) => effects.set(enemy, effect)};
+        assert.equal(weapon.fire(game, {kind: "enemy", e: {x: 64, y: 0}}), true, id);
+        const immune = [{id: "drake"}, {boss: true}, {t3: true}].map(def => ({x: 64, y: 0, def}));
+        monsters.push(...immune);
+        const pulse = () => { const next = queue.shift(); game.time += next.delay; next.run(); };
+        pulse();
+        assert.equal(game.survivorHunterTraps.length, 1, id + " consumed by immune target");
+        const ordinary = {x: 64, y: 0, def: {}};
+        monsters.push(ordinary);
+        pulse();
+        assert.equal(game.survivorHunterTraps.length, 0, id + " did not trigger");
+        const read = enemy => {
+          const {knock, blind, blindChance} = effects.get(enemy) ?? {};
+          return Object.fromEntries(Object.entries({root: enemy.survivorAnkleUntil, sleep: enemy.survivorSleepUntil,
+            knock, blind, blindChance}).filter(([, value]) => value !== undefined));
+        };
+        assert.deepEqual(read(ordinary), expected(rank, game.time), id + " Lv." + rank);
+        for (const enemy of immune) assert.deepEqual(read(enemy), {}, id + " applied to immune target");
+      }
+    }
+  } finally {
+    if (previousMath === undefined) delete scope.Math;
+    else scope.Math = previousMath;
+  }
 });
 
 test("Claymore uses the Renewal factory, splits fire damage over the full 5-by-5 splash, and consumes one trap", () => {
