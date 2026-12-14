@@ -22,6 +22,14 @@ for (const [original, substitute] of [
   assert.ok(source.includes(original), original);
   source = source.replace(original, substitute);
 }
+// Enable deterministic rolls only inside the audit copy of the native status method.
+const statusStart = source.indexOf("applyStatus(e,t){");
+const statusEnd = source.indexOf("}shareParty(", statusStart);
+assert.ok(statusStart >= 0 && statusEnd > statusStart, "Could not locate native status method");
+const statusMethod = source.slice(statusStart, statusEnd);
+assert.ok(statusMethod.includes("ge()"), "Native status method has no expected random rolls");
+source = source.slice(0, statusStart) +
+  statusMethod.replaceAll("ge()", "(this.auditStatusRoll?.()??ge())") + source.slice(statusEnd);
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
 source += '\nexport const survivorAudit={survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout};';
 writeFileSync(probe, source, {flag: 'wx'});
@@ -295,7 +303,28 @@ function observeAttackContinuation(game, weapon, skill, rank, enemies, tick, hit
   };
 }
 
-function verifyAttack(game, skill, id, continuationRank = null) {
+// Expectations for unconditional hit-status payloads under the ordinary-target
+// fixture. Conditional status and standalone status skills are tracked separately.
+const attackStatusExpectations = {
+  frost_diver: rank => ({freeze: [Math.min(35 + 3 * rank, 60 + rank), 3 * rank]}),
+  frost_nova: rank => ({freeze: [33 + 5 * rank, 1.5 * rank]}),
+  storm_gust: rank => ({freeze: [65 - 5 * rank, 27]}),
+  meteor_storm: rank => ({stun: [3 * rank, 4.5]}),
+  lord_of_vermilion: rank => ({blind: [10 + 5 * rank, 18]}),
+  ro_nj_hyousyouraku: rank => ({freeze: [10 + 10 * rank, 5 * rank]}),
+  holy_cross: rank => ({blind: [3 * rank, 18]}),
+  sonic_blow: rank => ({stun: [10 + 2 * rank, 4.5]}),
+  shield_charge: rank => ({stun: [15 + 5 * rank, 4.5]}),
+  raid: rank => ({stun: [10 + 3 * rank, 5], blind: [10 + 3 * rank, 20]}),
+  sand_attack: () => ({blind: [20, 18]}),
+  ro_ht_freezingtrap: rank => ({freeze: [100, 3 * rank]}),
+  ro_ht_landmine: () => ({stun: [10, 4.5]}),
+};
+
+function verifyAttack(game, skill, id, rank, extended = false) {
+  const continuationRank = extended ? rank : null;
+  const expectedStatuses = attackStatusExpectations[id]?.(rank);
+  let statusPayloads = 0;
   // Tatami Lv.1 has a true 32-unit radius; keep one valid target inside it.
   const offsets = id === "ro_nj_tatamigaeshi" ? [[24, 0], [48, 16], [90, -15]] : [[35, 0], [64, 10], [90, -15]];
   const monster = id === "ro_pr_turnundead" ? "zombie"
@@ -318,6 +347,13 @@ function verifyAttack(game, skill, id, continuationRank = null) {
     const result = hit(enemy, amount, info);
     if (info?.src === id || (id === "abracadabra" && info?.src && info.src !== game.basicAttack)) {
       assert.ok(Number.isFinite(amount), id);
+      if (expectedStatuses) {
+        for (const [status, [percent, seconds]] of Object.entries(expectedStatuses)) {
+          assert.ok(Math.abs(info[status + "Chance"] - percent / 100) < 1e-9, id + " " + status + " chance");
+          assert.equal(info[status], seconds, id + " " + status + " duration");
+        }
+        statusPayloads++;
+      }
       const hpLoss = before - enemy.hp;
       assert.ok(Number.isFinite(hpLoss), "non-finite HP delta");
       damage += hpLoss;
@@ -372,6 +408,22 @@ function verifyAttack(game, skill, id, continuationRank = null) {
       assert.ok(pulseTimes.every((time, index) => Math.abs(time - pulseTimes[0] - index) <= 1 / 30 + 1e-8),
         "fire field pulses drift from their scheduled seconds");
     }
+  }
+  if (expectedStatuses) {
+    assert.ok(statusPayloads > 0, "expected a status-bearing damage event");
+    for (const [status, [percent, seconds]] of Object.entries(expectedStatuses)) {
+      const chance = percent / 100;
+      const timer = status + "Until";
+      const target = {def: {id: "lunatic"}, [timer]: 0};
+      const effect = {[status]: seconds, [status + "Chance"]: chance};
+      const atBoundary = {time: 10, auditStatusRoll: () => chance};
+      q.Is.prototype.applyStatus.call(atBoundary, target, effect);
+      assert.equal(target[timer], 0, id + " " + status + " chance boundary");
+      const belowBoundary = {time: 10, auditStatusRoll: () => chance - .0001};
+      q.Is.prototype.applyStatus.call(belowBoundary, target, effect);
+      assert.equal(target[timer], 10 + seconds, id + " " + status + " timer");
+    }
+    observation.statusPayloadVerification = {expected: expectedStatuses, events: statusPayloads, engineThreshold: "passed"};
   }
   observation.statusTransitions = statusTransitions;
   observation.observedUntil = game.time;
@@ -1087,7 +1139,7 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
       restoredAttacks++;
       result.restore="passed";
       try {
-        const observation=verifyAttack(g,skill,id,rank);
+        const observation=verifyAttack(g,skill,id,rank,true);
         result.ranks.push({rank,status:"passed",observation});
         attackRanks++;
       } catch(error) {
@@ -1101,7 +1153,7 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
           g=undefined;
           g=new q.Is(app,q.Oc(c),{},adjusted,events,"prontera");
           g.restore(saved);
-          const observation=verifyAttack(g,skill,id);
+          const observation=verifyAttack(g,skill,id,learnedRank);
           result.ranks.push({rank:learnedRank,status:"passed",observation});
           attackRanks++;
         } catch(error) {
@@ -1212,6 +1264,12 @@ const rankCoverage=skills.filter(skill=>skill.route==="attack").map(skill=>{
 const incompleteRanks=rankCoverage.filter(row=>!row.complete);
 const traceCoverage=skills.filter(skill=>skill.route==="attack").flatMap(skill=>skill.ranks.map(rank=>({id:skill.id,rank:rank.rank,passed:rank.status==="passed"&&rank.observation?.traceIntegrity==="passed"})));
 const traceFailures=traceCoverage.filter(row=>!row.passed);
+const statusPayloadCoverage = Object.keys(attackStatusExpectations).map(id => {
+  const skill = skills.find(result => result.id === id);
+  const expected = skill?.expectedRankCount ?? 0;
+  const passed = skill?.ranks.filter(rank => rank.observation?.statusPayloadVerification).length ?? 0;
+  return {id, expected, passed, complete: expected > 0 && passed === expected};
+});
 for(const row of incompleteRanks) console.error("Incomplete attack rank coverage",row.id,row.expected,row.actual);
 const continuations=skills.flatMap(skill=>skill.ranks.flatMap(rank=>rank.observation?.continuation??[]));
 const continued=continuations.filter(trace=>trace.completedWindow).length;
@@ -1227,6 +1285,7 @@ const summary=[
   `攻擊技能 ${attackCount} 招，通過 ${attackRanks} 個施放等級案例，${restoredAttacks} 招完成續戰還原`,
   `攻擊技能完整等級覆蓋 ${rankCoverage.length-incompleteRanks.length}／${rankCoverage.length} 招`,
   `傷害與異常事件紀錄一致性 ${traceCoverage.length-traceFailures.length}／${traceCoverage.length} 項`,
+  `異常參數正式建置比對 ${statusPayloadCoverage.filter(row=>row.complete).length}／${statusPayloadCoverage.length} 招，${statusPayloadCoverage.reduce((sum,row)=>sum+row.passed,0)} 個等級案例`,
   `最高等級延遲傷害與異常觀測完成 ${continued}／${attackCount} 招`,
   `特效清冊 ${assets.length-missingFxRows.length}／${assets.length} 招，${assets.filter(row=>row.candidates.length).length} 招有清冊或程式的素材對應`,
   `輔助技能觸發 ${supportActivated}／${supportCount} 招`,
@@ -1239,14 +1298,14 @@ const pending=[
   "最高等級另記錄首次有效命中後的延遲傷害與異常；仍需比對完整段數、機率、時間及獨立公式",
   "正式瀏覽器的動畫、音效、試玩操作與完整遠征",
 ];
-const automatedPassed=finaleCases.length>0&&finaleFailures===0&&!expedition.error&&failed===0&&incompleteRanks.length===0&&traceFailures.length===0&&continued===attackCount&&!missingFxRows.length&&!missingFxFiles.length&&!unsupportedEffects.length;
+const automatedPassed=finaleCases.length>0&&finaleFailures===0&&!expedition.error&&failed===0&&incompleteRanks.length===0&&traceFailures.length===0&&statusPayloadCoverage.every(row=>row.complete)&&continued===attackCount&&!missingFxRows.length&&!missingFxFiles.length&&!unsupportedEffects.length;
 console.log(summary.join("\n"));
 for (const id of unsupportedEffects) console.error("Missing support effect assertion", id);
 for (const id of missingFxRows) console.error("Missing effect inventory entry",id);
 for (const asset of missingFxFiles) console.error("Missing built effect asset",asset.id,asset.phase,asset.key);
 if(process.argv[3]){
   const effectAssets={scope:"listed files in built manifest; browser playback pending",missingFxRows,missingFxFiles,skills:assets};
-  writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,rankCoverage,traceCoverage,supportEffectCoverage,effectAssets,expedition,finaleCases},null,2)+"\n");
+  writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,rankCoverage,traceCoverage,statusPayloadCoverage,supportEffectCoverage,effectAssets,expedition,finaleCases},null,2)+"\n");
 }
 if(process.env.GITHUB_STEP_SUMMARY){
   const issues=skills.flatMap(skill=>skill.issues.map(issue=>`- ${skill.name} (${skill.id}) · ${issue.stage} · ${issue.message}`));
