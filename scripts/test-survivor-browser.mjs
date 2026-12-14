@@ -192,10 +192,10 @@ try{
    }));
    const sounds=[...new Set((await playedSounds()).slice(initialSounds))];
    const assets=[...loadedAssets].sort();
-   if(evidence.sessions.length===0||['sight','bash','double_strafe','firebolt','asura_strike','magnus_exorcismus','ruwach'].includes(id)) {
-     phase='screenshot';
-     await capture(id);
-   }
+   // Capture each assigned skill, including passive/support sessions.
+   // A still frame proves capture coverage, not the presence or accuracy of animation.
+   phase='screenshot';
+   await capture(id);
    phase='exit';
    // Under software WebGL, input dispatch can be delayed by rendering.
    // Keep the real input path and verify the completed transition.
@@ -212,7 +212,9 @@ try{
    const other=jobs.find(j=>j.id!==entry);if(other)await job.selectOption(other.id);
    if(id==="sight") assert.equal(damageBySkill[id] ?? 0, 0, "Sight must not damage its revealed target");
    if(requiresDamage) assert.ok(Number.isFinite(damageBySkill[id])&&damageBySkill[id]>0,'Missing positive finite skill damage: '+id);
-   evidence.sessions.push({id,job:entry,target,prerequisites,meter,meterReadyMs,damageBySkill,targetStatuses,assets,sounds,damageAssertion:requiresDamage?'passed':'not-required',soundAssertion:requiredSound?'passed':'not-required'});
+   evidence.sessions.push({id,job:entry,target,prerequisites,meter,meterReadyMs,damageBySkill,targetStatuses,assets,sounds,
+     skillKind:catalog[id].kind,combatScreenshot:evidence.screenshots.some(shot=>shot.name===id)?id+'.png':null,
+     visualQuality:'not-reviewed',damageAssertion:requiresDamage?'passed':'not-required',soundAssertion:requiredSound?'passed':'not-required'});
    }catch(error){
      evidence.failures.push({id,phase,message:String(error)});console.error('SKILL_FAILURE',id,phase,String(error));
      phase='failure-screenshot';
@@ -226,6 +228,9 @@ try{
  activeSkill=null;phase='complete';
  evidence.damageAssertionCount=evidence.sessions.filter(session=>session.damageAssertion==='passed').length;
  evidence.soundAssertionCount=evidence.sessions.filter(session=>session.soundAssertion==='passed').length;
+ evidence.screenshotCoverage=evidence.sessions.filter(session=>session.combatScreenshot!==null).length;
+ assert.equal(evidence.screenshotCoverage,evidence.sessions.length,'Missing per-skill combat screenshot');
+ console.log('SKILL_SCREENSHOT_COVERAGE',JSON.stringify({captured:evidence.screenshotCoverage,assigned:assigned.length,visualQuality:'not-reviewed'}));
  console.log('SKILL_ASSERTION_COVERAGE',JSON.stringify({damage:evidence.damageAssertionCount,sound:evidence.soundAssertionCount,sessions:evidence.sessions.length}));
  assert.deepEqual([...evidence.sessions.map(session=>session.id),...evidence.failures.map(failure=>failure.id)].sort(),
    [...assigned].sort(),'Missing or duplicate browser skill results');
@@ -242,6 +247,8 @@ try{
    pageErrors:evidence.errors.map(({id,phase,message})=>({id,phase,message})),
    assetFailures:evidence.failedAssets,
    screenshotFailures:evidence.captureFailures,
+   combatScreenshots:evidence.sessions.filter(session=>session.combatScreenshot).map(session=>session.id),
+   visualQuality:'not-reviewed',
  }));
  writeFileSync(out+'/report.json',JSON.stringify(evidence,null,2));
  await browser.close();
