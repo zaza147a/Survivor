@@ -1,0 +1,1038 @@
+{
+  "sourceCommit": "1c3305835acb7387463b9e1395c2b58082bc8a1b",
+  "status": "candidate-only; not a runtime allowlist until full effect validation",
+  "scope": "Existing imported catalogs only. All commands must match first-batch constant numeric effects; no special or conditional commands.",
+  "cards": [
+    {
+      "id": 4001,
+      "name": "Poring_Card",
+      "commands": [
+        "bonus bLuk,2",
+        "bonus bFlee2,1"
+      ],
+      "monsterIds": [
+        1002
+      ]
+    },
+    {
+      "id": 4002,
+      "name": "Fabre_Card",
+      "commands": [
+        "bonus bVit,1",
+        "bonus bMaxHP,100"
+      ],
+      "monsterIds": [
+        1007
+      ]
+    },
+    {
+      "id": 4003,
+      "name": "Pupa_Card",
+      "commands": [
+        "bonus bMaxHP,700"
+      ],
+      "monsterIds": [
+        1008
+      ]
+    },
+    {
+      "id": 4004,
+      "name": "Drops_Card",
+      "commands": [
+        "bonus bDex,1",
+        "bonus bHit,3"
+      ],
+      "monsterIds": [
+        1113
+      ]
+    },
+    {
+      "id": 4006,
+      "name": "Lunatic_Card",
+      "commands": [
+        "bonus bLuk,1",
+        "bonus bCritical,1",
+        "bonus bFlee2,1"
+      ],
+      "monsterIds": [
+        1063
+      ]
+    },
+    {
+      "id": 4009,
+      "name": "Chonchon_Card",
+      "commands": [
+        "bonus bAgi,1",
+        "bonus bFlee,2"
+      ],
+      "monsterIds": [
+        1011
+      ]
+    },
+    {
+      "id": 4012,
+      "name": "Thief_Bug_Egg_Card",
+      "commands": [
+        "bonus bMaxHP,400"
+      ],
+      "monsterIds": [
+        1048
+      ]
+    },
+    {
+      "id": 4016,
+      "name": "Thief_Bug_Card",
+      "commands": [
+        "bonus bAgi,1"
+      ],
+      "monsterIds": [
+        1051
+      ]
+    },
+    {
+      "id": 4019,
+      "name": "Hornet_Card",
+      "commands": [
+        "bonus bStr,1",
+        "bonus bBaseAtk,3"
+      ],
+      "monsterIds": [
+        1004
+      ]
+    },
+    {
+      "id": 4021,
+      "name": "Rocker_Card",
+      "commands": [
+        "bonus bDex,1",
+        "bonus bBaseAtk,5"
+      ],
+      "monsterIds": [
+        1052
+      ]
+    },
+    {
+      "id": 4022,
+      "name": "Spore_Card",
+      "commands": [
+        "bonus bVit,2"
+      ],
+      "monsterIds": [
+        1014
+      ]
+    },
+    {
+      "id": 4026,
+      "name": "Thief_Bug_Female_Card",
+      "commands": [
+        "bonus bAgi,1",
+        "bonus bFlee,1"
+      ],
+      "monsterIds": [
+        1053
+      ]
+    },
+    {
+      "id": 4027,
+      "name": "Kukre_Card",
+      "commands": [
+        "bonus bAgi,2"
+      ],
+      "monsterIds": [
+        1070
+      ]
+    },
+    {
+      "id": 4028,
+      "name": "Tarou_Card",
+      "commands": [
+        "bonus bStr,2"
+      ],
+      "monsterIds": [
+        1175
+      ]
+    },
+    {
+      "id": 4030,
+      "name": "Mandragora_Card",
+      "commands": [
+        "bonus2 bAddEle,Ele_Wind,20"
+      ],
+      "monsterIds": [
+        1020
+      ]
+    },
+    {
+      "id": 4032,
+      "name": "Ambernite_Card",
+      "commands": [
+        "bonus bDef,2"
+      ],
+      "monsterIds": [
+        1094
+      ]
+    },
+    {
+      "id": 4034,
+      "name": "Worm_Tail_Card",
+      "commands": [
+        "bonus bDex,2"
+      ],
+      "monsterIds": [
+        1024
+      ]
+    },
+    {
+      "id": 4035,
+      "name": "Hydra_Card",
+      "commands": [
+        "bonus2 bAddRace,RC_DemiHuman,20",
+        "bonus2 bAddRace,RC_Player_Human,20"
+      ],
+      "monsterIds": [
+        1068
+      ]
+    },
+    {
+      "id": 4045,
+      "name": "Horn_Card",
+      "commands": [
+        "bonus bLongAtkDef,35"
+      ],
+      "monsterIds": [
+        1128
+      ]
+    },
+    {
+      "id": 4049,
+      "name": "Vadon_Card",
+      "commands": [
+        "bonus2 bAddEle,Ele_Fire,20"
+      ],
+      "monsterIds": [
+        1066
+      ]
+    },
+    {
+      "id": 4050,
+      "name": "Thief_Bug_Male_Card",
+      "commands": [
+        "bonus bAgi,2"
+      ],
+      "monsterIds": [
+        1054
+      ]
+    },
+    {
+      "id": 4051,
+      "name": "Yoyo_Card",
+      "commands": [
+        "bonus bFlee2,5",
+        "bonus bAgi,1"
+      ],
+      "monsterIds": [
+        1057
+      ]
+    },
+    {
+      "id": 4052,
+      "name": "Elder_Wilow_Card",
+      "commands": [
+        "bonus bInt,2"
+      ],
+      "monsterIds": [
+        1033
+      ]
+    },
+    {
+      "id": 4060,
+      "name": "Goblin_Card",
+      "commands": [
+        "bonus2 bAddRace,RC_Brute,20",
+        "bonus2 bAddRace,RC_Player_Doram,20"
+      ],
+      "monsterIds": [
+        1122,
+        1123,
+        1124,
+        1125,
+        1126
+      ]
+    },
+    {
+      "id": 4063,
+      "name": "Caramel_Card",
+      "commands": [
+        "bonus2 bAddRace,RC_Insect,20"
+      ],
+      "monsterIds": [
+        1103
+      ]
+    },
+    {
+      "id": 4066,
+      "name": "Orc_Warrior_Card",
+      "commands": [
+        "bonus2 bSubRace,RC_Brute,30",
+        "bonus2 bSubRace,RC_Player_Doram,30"
+      ],
+      "monsterIds": [
+        1023
+      ]
+    },
+    {
+      "id": 4069,
+      "name": "Drainliar_Card",
+      "commands": [
+        "bonus2 bAddEle,Ele_Water,20"
+      ],
+      "monsterIds": [
+        1111
+      ]
+    },
+    {
+      "id": 4074,
+      "name": "BigFoot_Card",
+      "commands": [
+        "bonus2 bSubRace,RC_Insect,30"
+      ],
+      "monsterIds": [
+        1060
+      ]
+    },
+    {
+      "id": 4078,
+      "name": "Savage_Card",
+      "commands": [
+        "bonus bVit,3"
+      ],
+      "monsterIds": [
+        1166
+      ]
+    },
+    {
+      "id": 4079,
+      "name": "Mantis_Card",
+      "commands": [
+        "bonus bStr,3"
+      ],
+      "monsterIds": [
+        1139
+      ]
+    },
+    {
+      "id": 4080,
+      "name": "Flora_Card",
+      "commands": [
+        "bonus2 bAddRace,RC_Fish,20"
+      ],
+      "monsterIds": [
+        1118
+      ]
+    },
+    {
+      "id": 4086,
+      "name": "Soldier_Skeleton_Card",
+      "commands": [
+        "bonus bCritical,9"
+      ],
+      "monsterIds": [
+        1028
+      ]
+    },
+    {
+      "id": 4094,
+      "name": "Archer_Skeleton_Card",
+      "commands": [
+        "bonus bLongAtkRate,10"
+      ],
+      "monsterIds": [
+        1016
+      ]
+    },
+    {
+      "id": 4095,
+      "name": "Marse_Card",
+      "commands": [
+        "bonus2 bSubEle,Ele_Water,30",
+        "bonus bFlee,5"
+      ],
+      "monsterIds": [
+        1144
+      ]
+    },
+    {
+      "id": 4102,
+      "name": "Whisper_Card",
+      "commands": [
+        "bonus bFlee,20",
+        "bonus2 bSubEle,Ele_Ghost,-50"
+      ],
+      "monsterIds": [
+        1179
+      ]
+    },
+    {
+      "id": 4111,
+      "name": "Strouf_Card",
+      "commands": [
+        "bonus2 bAddRace,RC_Demon,20"
+      ],
+      "monsterIds": [
+        1065
+      ]
+    },
+    {
+      "id": 4113,
+      "name": "Marionette_Card",
+      "commands": [
+        "bonus2 bSubEle,Ele_Ghost,30",
+        "bonus bFlee,5"
+      ],
+      "monsterIds": [
+        1143
+      ]
+    },
+    {
+      "id": 4118,
+      "name": "Petit_Card",
+      "commands": [
+        "bonus2 bAddRace,RC_Dragon,20"
+      ],
+      "monsterIds": [
+        1155
+      ]
+    },
+    {
+      "id": 4120,
+      "name": "Petit__Card",
+      "commands": [
+        "bonus2 bSubRace,RC_Dragon,30"
+      ],
+      "monsterIds": [
+        1156
+      ]
+    },
+    {
+      "id": 4125,
+      "name": "Deviace_Card",
+      "commands": [
+        "bonus2 bAddRace,RC_DemiHuman,7",
+        "bonus2 bAddRace,RC_Player_Human,7",
+        "bonus2 bAddRace,RC_Brute,7",
+        "bonus2 bAddRace,RC_Player_Doram,7",
+        "bonus2 bAddRace,RC_Plant,7",
+        "bonus2 bAddRace,RC_Insect,7"
+      ],
+      "monsterIds": [
+        1108
+      ]
+    },
+    {
+      "id": 4197,
+      "name": "Mastering_Card",
+      "commands": [
+        "bonus bLuk,1"
+      ],
+      "monsterIds": [
+        1090
+      ]
+    },
+    {
+      "id": 4211,
+      "name": "Vocal_Card",
+      "commands": [
+        "bonus bMdef,3"
+      ],
+      "monsterIds": [
+        1088
+      ]
+    },
+    {
+      "id": 4266,
+      "name": "Eclipse_Card",
+      "commands": [
+        "bonus bVit,1"
+      ],
+      "monsterIds": [
+        1093
+      ]
+    },
+    {
+      "id": 4285,
+      "name": "Choco_Card",
+      "commands": [
+        "bonus bFlee2,5",
+        "bonus bFlee,10"
+      ],
+      "monsterIds": [
+        1214
+      ]
+    },
+    {
+      "id": 4306,
+      "name": "Toad_Card",
+      "commands": [
+        "bonus bFlee2,1"
+      ],
+      "monsterIds": [
+        1089
+      ]
+    },
+    {
+      "id": 4521,
+      "name": "Sedora_Card",
+      "commands": [
+        "bonus bCritAtkRate,15"
+      ],
+      "monsterIds": [
+        2204
+      ]
+    },
+    {
+      "id": 4545,
+      "name": "Novice_Poring_Card",
+      "commands": [
+        "bonus bLuk,1"
+      ],
+      "monsterIds": [
+        2398
+      ]
+    }
+  ],
+  "monsters": [
+    {
+      "id": 1002,
+      "name": "Poring",
+      "level": 1,
+      "cardIds": [
+        4001
+      ],
+      "nativeIds": [
+        "poring"
+      ]
+    },
+    {
+      "id": 1004,
+      "name": "Hornet",
+      "level": 11,
+      "cardIds": [
+        4019
+      ],
+      "nativeIds": [
+        "hornet"
+      ]
+    },
+    {
+      "id": 1007,
+      "name": "Fabre",
+      "level": 6,
+      "cardIds": [
+        4002
+      ],
+      "nativeIds": [
+        "fabre"
+      ]
+    },
+    {
+      "id": 1008,
+      "name": "Pupa",
+      "level": 4,
+      "cardIds": [
+        4003
+      ],
+      "nativeIds": [
+        "pupa"
+      ]
+    },
+    {
+      "id": 1011,
+      "name": "Chonchon",
+      "level": 5,
+      "cardIds": [
+        4009
+      ],
+      "nativeIds": [
+        "chonchon"
+      ]
+    },
+    {
+      "id": 1014,
+      "name": "Spore",
+      "level": 18,
+      "cardIds": [
+        4022
+      ],
+      "nativeIds": [
+        "spore"
+      ]
+    },
+    {
+      "id": 1016,
+      "name": "Archer Skeleton",
+      "level": 50,
+      "cardIds": [
+        4094
+      ],
+      "nativeIds": [
+        "skel_archer"
+      ]
+    },
+    {
+      "id": 1020,
+      "name": "Mandragora",
+      "level": 13,
+      "cardIds": [
+        4030
+      ],
+      "nativeIds": [
+        "mandragora"
+      ]
+    },
+    {
+      "id": 1023,
+      "name": "Orc Warrior",
+      "level": 44,
+      "cardIds": [
+        4066
+      ],
+      "nativeIds": [
+        "orc_warrior"
+      ]
+    },
+    {
+      "id": 1024,
+      "name": "Wormtail",
+      "level": 17,
+      "cardIds": [
+        4034
+      ],
+      "nativeIds": [
+        "worm_tail"
+      ]
+    },
+    {
+      "id": 1028,
+      "name": "Soldier Skeleton",
+      "level": 34,
+      "cardIds": [
+        4086
+      ],
+      "nativeIds": [
+        "skel_soldier"
+      ]
+    },
+    {
+      "id": 1033,
+      "name": "Elder Willow",
+      "level": 34,
+      "cardIds": [
+        4052
+      ],
+      "nativeIds": [
+        "elder_willow"
+      ]
+    },
+    {
+      "id": 1048,
+      "name": "Thief Bug Egg",
+      "level": 20,
+      "cardIds": [
+        4012
+      ],
+      "nativeIds": [
+        "thief_bug_egg"
+      ]
+    },
+    {
+      "id": 1051,
+      "name": "Thief Bug",
+      "level": 21,
+      "cardIds": [
+        4016
+      ],
+      "nativeIds": [
+        "thief_bug"
+      ]
+    },
+    {
+      "id": 1052,
+      "name": "Rocker",
+      "level": 15,
+      "cardIds": [
+        4021
+      ],
+      "nativeIds": [
+        "rocker"
+      ]
+    },
+    {
+      "id": 1053,
+      "name": "Thief Bug Female",
+      "level": 28,
+      "cardIds": [
+        4026
+      ],
+      "nativeIds": [
+        "thief_bug_female"
+      ]
+    },
+    {
+      "id": 1054,
+      "name": "Thief Bug Male",
+      "level": 30,
+      "cardIds": [
+        4050
+      ],
+      "nativeIds": []
+    },
+    {
+      "id": 1057,
+      "name": "Yoyo",
+      "level": 38,
+      "cardIds": [
+        4051
+      ],
+      "nativeIds": []
+    },
+    {
+      "id": 1060,
+      "name": "Bigfoot",
+      "level": 29,
+      "cardIds": [
+        4074
+      ],
+      "nativeIds": [
+        "bigfoot"
+      ]
+    },
+    {
+      "id": 1063,
+      "name": "Lunatic",
+      "level": 3,
+      "cardIds": [
+        4006
+      ],
+      "nativeIds": [
+        "lunatic"
+      ]
+    },
+    {
+      "id": 1065,
+      "name": "Strouf",
+      "level": 61,
+      "cardIds": [
+        4111
+      ],
+      "nativeIds": [
+        "strouf"
+      ]
+    },
+    {
+      "id": 1066,
+      "name": "Vadon",
+      "level": 45,
+      "cardIds": [
+        4049
+      ],
+      "nativeIds": [
+        "vadon"
+      ]
+    },
+    {
+      "id": 1068,
+      "name": "Hydra",
+      "level": 34,
+      "cardIds": [
+        4035
+      ],
+      "nativeIds": [
+        "hydra"
+      ]
+    },
+    {
+      "id": 1070,
+      "name": "Kukre",
+      "level": 42,
+      "cardIds": [
+        4027
+      ],
+      "nativeIds": [
+        "kukre"
+      ]
+    },
+    {
+      "id": 1088,
+      "name": "Vocal",
+      "level": 18,
+      "cardIds": [
+        4211
+      ],
+      "nativeIds": [
+        "vocal"
+      ]
+    },
+    {
+      "id": 1089,
+      "name": "Toad",
+      "level": 27,
+      "cardIds": [
+        4306
+      ],
+      "nativeIds": [
+        "toad"
+      ]
+    },
+    {
+      "id": 1090,
+      "name": "Mastering",
+      "level": 42,
+      "cardIds": [
+        4197
+      ],
+      "nativeIds": [
+        "mastering"
+      ]
+    },
+    {
+      "id": 1093,
+      "name": "Eclipse",
+      "level": 31,
+      "cardIds": [
+        4266
+      ],
+      "nativeIds": [
+        "eclipse"
+      ]
+    },
+    {
+      "id": 1094,
+      "name": "Ambernite",
+      "level": 19,
+      "cardIds": [
+        4032
+      ],
+      "nativeIds": []
+    },
+    {
+      "id": 1103,
+      "name": "Caramel",
+      "level": 25,
+      "cardIds": [
+        4063
+      ],
+      "nativeIds": []
+    },
+    {
+      "id": 1108,
+      "name": "Deviace",
+      "level": 60,
+      "cardIds": [
+        4125
+      ],
+      "nativeIds": [
+        "deviace"
+      ]
+    },
+    {
+      "id": 1111,
+      "name": "Drainliar",
+      "level": 47,
+      "cardIds": [
+        4069
+      ],
+      "nativeIds": [
+        "drainliar"
+      ]
+    },
+    {
+      "id": 1113,
+      "name": "Drops",
+      "level": 2,
+      "cardIds": [
+        4004
+      ],
+      "nativeIds": [
+        "drops"
+      ]
+    },
+    {
+      "id": 1118,
+      "name": "Flora",
+      "level": 59,
+      "cardIds": [
+        4080
+      ],
+      "nativeIds": [
+        "flora"
+      ]
+    },
+    {
+      "id": 1122,
+      "name": "Goblin",
+      "level": 48,
+      "cardIds": [
+        4060
+      ],
+      "nativeIds": [
+        "goblin_1"
+      ]
+    },
+    {
+      "id": 1123,
+      "name": "Goblin",
+      "level": 44,
+      "cardIds": [
+        4060
+      ],
+      "nativeIds": [
+        "goblin_2"
+      ]
+    },
+    {
+      "id": 1124,
+      "name": "Goblin",
+      "level": 44,
+      "cardIds": [
+        4060
+      ],
+      "nativeIds": [
+        "goblin_3"
+      ]
+    },
+    {
+      "id": 1125,
+      "name": "Goblin",
+      "level": 49,
+      "cardIds": [
+        4060
+      ],
+      "nativeIds": [
+        "goblin_4"
+      ]
+    },
+    {
+      "id": 1126,
+      "name": "Goblin",
+      "level": 56,
+      "cardIds": [
+        4060
+      ],
+      "nativeIds": [
+        "goblin_5"
+      ]
+    },
+    {
+      "id": 1128,
+      "name": "Horn",
+      "level": 32,
+      "cardIds": [
+        4045
+      ],
+      "nativeIds": []
+    },
+    {
+      "id": 1139,
+      "name": "Mantis",
+      "level": 65,
+      "cardIds": [
+        4079
+      ],
+      "nativeIds": []
+    },
+    {
+      "id": 1143,
+      "name": "Marionette",
+      "level": 90,
+      "cardIds": [
+        4113
+      ],
+      "nativeIds": []
+    },
+    {
+      "id": 1144,
+      "name": "Marse",
+      "level": 47,
+      "cardIds": [
+        4095
+      ],
+      "nativeIds": [
+        "marse"
+      ]
+    },
+    {
+      "id": 1155,
+      "name": "Petite",
+      "level": 86,
+      "cardIds": [
+        4118
+      ],
+      "nativeIds": []
+    },
+    {
+      "id": 1156,
+      "name": "Petite",
+      "level": 79,
+      "cardIds": [
+        4120
+      ],
+      "nativeIds": []
+    },
+    {
+      "id": 1166,
+      "name": "Savage",
+      "level": 59,
+      "cardIds": [
+        4078
+      ],
+      "nativeIds": []
+    },
+    {
+      "id": 1175,
+      "name": "Tarou",
+      "level": 22,
+      "cardIds": [
+        4028
+      ],
+      "nativeIds": [
+        "tarou"
+      ]
+    },
+    {
+      "id": 1179,
+      "name": "Whisper",
+      "level": 46,
+      "cardIds": [
+        4102
+      ],
+      "nativeIds": []
+    },
+    {
+      "id": 1214,
+      "name": "Choco",
+      "level": 48,
+      "cardIds": [
+        4285
+      ],
+      "nativeIds": []
+    },
+    {
+      "id": 2204,
+      "name": "Sedora",
+      "level": 110,
+      "cardIds": [
+        4521
+      ],
+      "nativeIds": []
+    },
+    {
+      "id": 2398,
+      "name": "Little Poring",
+      "level": 1,
+      "cardIds": [
+        4545
+      ],
+      "nativeIds": []
+    }
+  ]
+}
