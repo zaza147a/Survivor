@@ -1016,7 +1016,7 @@ function survivorRenewalTargets(game, weapon, skill) {
   if (["provoke", "decreaseAgi", "relocate"].includes(mode) || (mode === "attack" || survivorRenewalNativeOverrides.has(weapon.id)) && skill.target !== "Self") {
     const enemies = game.priorityEnemies(10, reach).filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time));
     if (weapon.id === "back_stab") return enemies.find(enemy => survivorBackStabLanding(game, enemy));
-    if(weapon.id==="ro_as_splasher")return enemies.find(e=>!e.def?.boss&&!e.survivorSplasher);
+    if(weapon.id==="ro_as_splasher")return enemies.find(e=>!survivorEnemyStatusImmune(e)&&!e.survivorSplasher);
     return mode === "provoke"
       ? enemies.find(enemy => !enemy.def.boss && !(enemy.survivorProvoke?.until > game.time))
       : enemies[0];
@@ -2241,13 +2241,13 @@ function survivorGrimtooth(game,weapon,skill,target,rank){
   const damage=Math.round(Math.max(1,game.stats.atk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
   for(const enemy of new Set([target,...game.enemiesInRadius(x,y,Math.SQRT2*half)])){
     if(enemy.dead||enemy.removed||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
-    game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,part:"技能",element:weapon.element,survivorAttackKind:"weapon",fromX:x,fromY:y,...(!enemy.def?.boss?{slow:1}:{})});
+    game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,part:"技能",element:weapon.element,survivorAttackKind:"weapon",fromX:x,fromY:y,...(!survivorEnemyStatusImmune(enemy)?{slow:1}:{})});
     coffeePlayImpact(game,enemy,"str_dkhit");
   }
   return true;
 }
 function survivorVenomSplasher(game,weapon,skill,target,rank){
-  if(!target||target.dead||target.removed||target.def?.boss||target.survivorSplasher)return false;
+  if(!target||target.dead||target.removed||survivorEnemyStatusImmune(target)||target.survivorSplasher)return false;
   const token={};
   target.survivorSplasher=token;
   const delay=survivorRenewalValue(skill.duration,rank)/1000;
@@ -2263,7 +2263,7 @@ function survivorVenomSplasher(game,weapon,skill,target,rank){
     for(const enemy of enemies){
       if(enemy.dead||enemy.removed||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
       game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,part:"技能",element:weapon.element,survivorAttackKind:"weapon",fromX:x,fromY:y});
-      survivorEnvenomPoison(game,enemy,rank,()=>0);
+      survivorEnvenomPoison(game,enemy,rank,()=>0,{source:weapon.id});
     }
     if(game.fxRoom?.()){
       const fx=xt("str_venomsplasher",x,y,1,0);
@@ -3213,7 +3213,7 @@ function survivorKiExplosion(game,weapon,target,random=Math.random){
   game.damageEnemy(target,Math.round(game.stats.atk*8*(1+(mod.dmg??0))),{...mod.hit,src:weapon.id,part:"技能",element:survivorEndowedWeaponElement(game,weapon.element),survivorAttackKind:"weapon"});
   if(target.hp<before||target.dead){
     for(const e of game.enemiesInRadius(target.x,target.y,Math.SQRT2*32)){
-      if(e===target||e.dead||e.removed||e.def?.boss||e.def?.t3||Math.abs(e.x-target.x)>32||Math.abs(e.y-target.y)>32)continue;
+      if(e===target||e.dead||e.removed||survivorEnemyStatusImmune(e)||Math.abs(e.x-target.x)>32||Math.abs(e.y-target.y)>32)continue;
       game.applyStatus(e,{src:weapon.id,knock:160,fromX:game.player.x,fromY:game.player.y,...(random()<.7?{stun:4.5,stunChance:1}:{})});
     }
   }

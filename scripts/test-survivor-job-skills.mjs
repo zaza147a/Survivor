@@ -1736,6 +1736,95 @@ test("Throw Venom Knife lands once after travel and inflicts its own poison", ()
   assert.equal(enemy.survivorPoisonEnd, game.time + 18);
 });
 
+test("Attack status dispatch covers poison, bleed, conditional slow and splash stun across ranks", () => {
+  const previousMath = scope.Math;
+  let roll = 0;
+  const makeTarget = def => ({x: 32, y: 0, hp: 100000, maxHp: 100000, def});
+  const scenario = (id, rank, options = {}) => {
+    const target = makeTarget(options.def ?? {});
+    const near = {...makeTarget({}), y: 16};
+    const mvp = {...makeTarget({id: "drake"}), y: -16};
+    const hits = [], queue = [], ticks = [], statuses = [];
+    const game = {time: 10, hp: 500, player: {x: 0, y: 0}, stats: {atk: 100, atkRanged: 100, matk: 100},
+      survivorHideSkill: "hiding", hiddenUntil: 20,
+      enemiesInRadius: () => [target, near, mvp],
+      schedule: (delay, run) => queue.push({at: game.time + delay, run}),
+      logDamage: (source, label) => ticks.push({source, label}),
+      damageEnemy(enemy, amount, hit) {
+        hits.push({enemy, hit});
+        enemy.hp -= amount;
+        hit.afterHit?.(this, enemy, options.noDamage ? 0 : amount);
+      },
+      applyStatus: (enemy, hit) => statuses.push({enemy, hit}),
+    };
+    const advance = () => {
+      queue.sort((a,b) => a.at-b.at);
+      const next = queue.shift();
+      game.time = next.at;
+      next.run();
+    };
+    const weapon = {id, rank, element: options.element ?? "neutral", mod: () => ({dmg: 0})};
+    const fired = abilities.survivorRenewalAttack(game, weapon, renewal[id], {e:target});
+    if (fired && !hits.length && queue.length && !target.survivorPoisonEnd) advance();
+    return {fired, target, near, mvp, hits, ticks, statuses, game, advance};
+  };
+  try {
+    scope.Math = Object.create(Math, {random: {value: () => roll}});
+    for (const id of ["envenom","venom_knife","ro_as_splasher","venom_dust"]) {
+      for (let rank = 1; rank <= renewal[id].rank; rank++) {
+        const chance = id === "envenom" ? (4 * rank + 10) / 100 : 1;
+        if (id === "envenom") {
+          roll = chance;
+          assert.equal(scenario(id, rank).target.survivorPoisonEnd, undefined);
+        }
+        roll = chance - .0001;
+        const {target, mvp, game, ticks, advance} = scenario(id, rank);
+        assert.equal(target.survivorPoisonEnd, game.time + 18, id);
+        assert.equal(mvp.survivorPoisonEnd, undefined, id);
+        advance();
+        assert.deepEqual(ticks[0], {source:id,label:"中毒"}, id);
+      }
+    }
+    assert.equal(scenario("ro_as_splasher", 10, {def:{id:"drake"}}).fired, false);
+    for (let rank = 1; rank <= 5; rank++) {
+      const id = "ro_gs_piercingshot", chance = .03 * rank;
+      roll = chance;
+      assert.equal(scenario(id, rank).target.survivorGunBleedUntil, undefined);
+      roll = chance - .0001;
+      assert.equal(scenario(id, rank, {noDamage:true}).target.survivorGunBleedUntil, undefined);
+      const {target, game, advance, ticks} = scenario(id, rank);
+      assert.equal(target.survivorGunBleedUntil, game.time + 108);
+      advance();
+      assert.deepEqual(ticks, [{source:id,label:"出血"}]);
+      const {hits, mvp} = scenario("grimtooth", rank);
+      assert.equal(hits[0].hit.slow, 1);
+      assert.equal(hits.find(entry => entry.enemy === mvp).hit.slow, undefined);
+    }
+    for (let rank = 1; rank <= 10; rank++) {
+      for (const [element, status, seconds] of [["wind","stun",5],["dark","blind",20],["water","freeze",30]]) {
+        const {hits} = scenario("ground_drift", rank, {element});
+        assert.equal(hits[0].hit[status], seconds);
+        assert.equal(hits[0].hit[status + "Chance"], .5);
+      }
+      roll = .5;
+      assert.equal(scenario("ground_drift", rank, {element:"poison"}).target.survivorPoisonEnd, undefined);
+      roll = .4999;
+      const {target, game, ticks, advance} = scenario("ground_drift", rank, {element:"poison"});
+      assert.equal(target.survivorPoisonEnd, game.time + 20);
+      advance();
+      assert.deepEqual(ticks[0], {source:"ground_drift",label:"中毒"});
+    }
+    roll = .7;
+    assert.equal(scenario("ro_mo_balkyoung", 1).statuses[0].hit.stun, undefined);
+    roll = .6999;
+    const {near, statuses} = scenario("ro_mo_balkyoung", 1);
+    assert.deepEqual(statuses.map(({enemy, hit}) => [enemy, hit.stun]), [[near, 4.5]]);
+  } finally {
+    if (previousMath === undefined) delete scope.Math;
+    else scope.Math = previousMath;
+  }
+});
+
 test("Detoxify is automatic support and only clears active player poison", () => {
   const id = "ro_tf_detoxify";
   const game = {time: 4, player: {}, survivorPlayerStatuses: {poison: 12, blind: 16}};
