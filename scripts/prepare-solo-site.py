@@ -310,22 +310,14 @@ function survivorEquipmentAutocast(game,enemy,hit,damage){
   }
 }
 function survivorOriginalHitElement(game,enemy,hit){
-  if(!hit.final&&!hit.survivorFireExtra&&(enemy.survivorElementChange?.until>game.time||survivorStoneActive(game,enemy))){
-    const target=survivorEnemyElementOverride(game,enemy,null);
-    const element=hit.element!=null?renewalCanonicalElement(hit.element):hit.src===game.basicAttack?game.stats.ext?.renewalLoadout?.attackElement:null;
-    if(target&&element)return renewalAttributeRate(survivorAttributeTable,element,target.Element,target.ElementLevel);
-  }
-  if(hit.survivorTrapElement||hit.survivorSwitchedElement){
-    const target=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
-    return target?renewalAttributeRate(survivorAttributeTable,renewalCanonicalElement(hit.element),target.Element,target.ElementLevel):null;
-  }
-  if((hit.survivorCritical===undefined&&!hit.survivorEquipmentProc)||hit.final||hit.survivorFireExtra)return null;
+  if(hit.final||hit.survivorFireExtra)return null;
   const ctx=game.stats.ext?.renewalLoadout;
-  if(!ctx?.complete||ctx.dualWield||!ctx.attackElement)return null;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   if(!monster)return null;
-  const attack=hit.element!=null?renewalCanonicalElement(hit.element):ctx.attackElement;
-  return renewalAttributeRate(survivorAttributeTable,attack,monster.Element,monster.ElementLevel);
+  const target=survivorEnemyElementOverride(game,enemy,monster)??monster;
+  const kind=hit.survivorAttackKind??(hit.survivorCritical!==undefined?"weapon":null);
+  const attack=hit.element!=null?renewalCanonicalElement(hit.element):kind==="weapon"?(ctx?.attackElement??"Neutral"):null;
+  return attack?renewalAttributeRate(survivorAttributeTable,attack,target.Element,target.ElementLevel):null;
 }
 function survivorIncomingAffinity(game,enemy,element){
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
@@ -465,6 +457,8 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'survivorRefreshRenewalStats(t),Nm(t,i,o.id),this.secondJob=i>=2;')
     source = replace_once(source, 'this.spawnEnemy(h[Math.floor(ge()*h.length)],o)', 'this.spawnEnemy(survivorChooseWaveMonster(this,h),o)')
     source = source.replace('this.spawnEnemy(e[Math.floor(ge()*e.length)],t,!1,{x:', 'this.spawnEnemy(survivorChooseWaveMonster(this,e),t,!1,{x:')
+    # Source-map combat uses its explicit Renewal and Survivor modifiers rather than legacy boss tuning.
+    source = replace_once(source, 'if(e.def.boss&&s.src&&!s.bossTaken&&this.difficulty.easy!==1)', 'if(!this.script?.survivorSourcePlan&&e.def.boss&&s.src&&!s.bossTaken&&this.difficulty.easy!==1)')
     # Scale ordinary HP at the spawn boundary and use the Renewal MVP baseline.
     source = replace_once(source, 'i&&(o.maxHp=o.hp=Math.max(1,Math.round(o.maxHp*i/n.hp)))',
                           'i&&!survivorExpeditionMonster(this,o)?.Modes?.Mvp&&(o.maxHp=o.hp=Math.max(1,Math.round(o.maxHp*i/n.hp)))')
@@ -715,7 +709,7 @@ const survivorPrimaryStatHelp={
         ('const s=this.buffValue("agiDex");t.agi*=1+s',
          'survivorRenewalStats(this,t);const s=this.buffValue("agiDex");t.agi*=1+s'),
         ('if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
-         'if(!s){e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element)*survivorSongResistance(this.stats,element)*survivorProvidenceResistance(this.stats,element,renewalMonsterRecord(t,survivorMonsterCatalog,survivorMonsterMapping));'
+         'if(!s){e*=(this.script?.survivorSourcePlan?1:coffeeIncomingMultiplier(this.stats,t?.def?.id,element))*survivorSongResistance(this.stats,element)*survivorProvidenceResistance(this.stats,element,renewalMonsterRecord(t,survivorMonsterCatalog,survivorMonsterMapping));'
          'e*=survivorSkinTemperMultiplier(this.stats,element,survivorNormal)*survivorFaithResistance(this.stats,element);if(t?.survivorProvoke?.until>this.time)e*=1+t.survivorProvoke.attack;if(survivorEsEffectActive(this,t,"ro_sl_ske"))e*=4;}'),
         ('damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;',
          'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;s=survivorBasicElementOverride(this,s);if(!s.final)t*=survivorRaidMultiplier(this,e)*survivorMonkSpiritDamage(this,s.src)*survivorAlchemistSpiritDamage(this,s.src)*survivorExpandedSpiritDamage(this,s.src);const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical,element:survivorEndowedWeaponElement(this,s.element)};if(survivorAccuracy.triple)survivorMonkComboAdvance(this,"ro_mo_tripleattack");t*=survivorWeaponDamageRatio(this,e,survivorAccuracy.critical,s.src);if(this.classDef.id==="gunslinger")t+=survivorGunslingerAttackBonus(this,e);t*=survivorAccuracy.profile.multiplier;t*=survivorPoisonReactBoost(this,e,ge);t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}t*=survivorKihopMultiplier(this,s)*survivorCelestialDamage(this,e,s);if(!s.final&&!s.survivorFireExtra&&!s.survivorEquipmentProc)t+=this.stats.ext?.songDissonance??0;t*=survivorFieldDamageMultiplier(this.stats,s.element,s.final);survivorMagnumHit(this,e,t,s);'),
