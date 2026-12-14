@@ -291,6 +291,22 @@ function verifyStartingCombatAndMonsterStats() {
   assert.equal(mimicExtra(1,0.001),0);
   assert.equal(mimicExtra(2,0.0019),5000);
   assert.equal(mimicExtra(2,0.002),0);
+  const marinExtra=(count,rolls)=>{
+    const result=[];
+    let index=0;
+    q.survivorDropMonsterLoot({
+      stats:{ext:{renewalLoadout:{cardSpecial:{marinCount:count}}}},
+      dropPickup:(...drop)=>result.push(drop),
+    },{x:0,y:0,def:{id:"poring"}},{Drops:[],MvpDrops:[]},0,()=>rolls[index++]??1);
+    return result.filter(drop=>drop[0]==="zeny").reduce((sum,drop)=>sum+drop[3],0);
+  };
+  assert.equal(marinExtra(0,[0,0]),0);
+  assert.equal(marinExtra(1,[.1999,.0009]),423);
+  assert.equal(marinExtra(1,[.2,.001]),0);
+  assert.equal(marinExtra(1,[.1999,.001]),3);
+  assert.equal(marinExtra(1,[.2,.0009]),420);
+  assert.equal(marinExtra(2,[.3999,.0019]),423);
+  assert.equal(marinExtra(2,[.4,.002]),0);
 
   const manifest=json("manifest.json");
   const bossCards=JSON.parse(readFileSync(new URL("./survivor-open-region-boss-cards.json",import.meta.url),"utf8")).rows;
