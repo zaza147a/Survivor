@@ -155,9 +155,10 @@ function survivorRenewalLoadout(character){
     for(const id of inst.cards??[]){if(!id)continue;const card=survivorOriginalCards[id];if(card)cards.push(card);else complete=false;}
   }
   for(const card of cards){const effects=renewalCardEffects(card)?.effects??{};equipAtk+=effects.baseAtk??0;otherMatk+=effects.matk??0;}
-  const cardSpecial={amonRaCount:0,meleeReflect:0,magicReflect:0,magicImmunity:0,hpRecoveryRate:0,speedRate:0,noSizeFix:false,noWalkDelay:false};
+  const cardSpecial={osirisRevive:false,amonRaCount:0,meleeReflect:0,magicReflect:0,magicImmunity:0,hpRecoveryRate:0,speedRate:0,noSizeFix:false,noWalkDelay:false};
   for(const card of cards){
     const parsed=renewalCardEffects(card);
+    if(card.Id===4144)cardSpecial.osirisRevive=true;
     if(card.Id===4236)cardSpecial.amonRaCount++;
     for(const key of ["meleeReflect","magicReflect","magicImmunity","hpRecoveryRate","speedRate"])cardSpecial[key]+=parsed?.effects?.[key]??0;
     cardSpecial.noSizeFix||=parsed?.flags?.noSizeFix===true;
@@ -674,6 +675,8 @@ const survivorPrimaryStatHelp={
                           'if(survivorTumbleBlock(this,!s&&survivorRanged,ge)||survivorAutoGuardBlock(this,t,!s&&(survivorNormal||survivorRanged),ge)||survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;let l=r();for(const g of ns.hurt)')
     source = replace_once(source, 'return s?Math.round(e):Math.max(1,Math.round((e-this.stats.armor',
                           'if(!s&&survivorAttackKind==="singleMagic"){const d=this.stats.ext?.renewalDerived;const hardMdef=(d?.hardMdef??0)+(this.survivorEndure?.until>this.time?this.survivorEndure.rank:0);return Math.round((renewalDefenseDamage(e,{hardMdef,softMdef:d?.softMdef??0},"magic")??e)*(1-y));}return s?Math.round(e):Math.max(1,Math.round((e-this.stats.armor')
+    # Osiris uses the native, persisted once-per-run revive counter.
+    source = replace_once(source, 'this.hp<=0&&this.revivesUsed<this.stats.revives', 'this.hp<=0&&this.revivesUsed<Math.max(this.stats.revives??0,this.stats.ext?.renewalLoadout?.cardSpecial?.osirisRevive?1:0)')
     # Remove the legacy Endure talent reflection from the incoming damage path.
     source = replace_once(source, 'const u=this.buffs.get("reduction");if(t&&!t.dead&&this.stats.endureReflect>0&&(u==null?void 0:u.skill)==="endure"&&u.until>this.time){const reflect=this.independentDamageScale("endure")*(coffeeEffects(this,"endure")?.damage??1);if(reflect>0){const g=Math.max(1,Math.round(e*this.stats.endureReflect*reflect*coffeeTargetMultiplier(this.stats,t.def.id)));this.logDamage("endure","Reflejo (talento)",g,t.hp),t.hp-=g,this.addNumber(g,t.x,t.y,50*(t.def.scale??1),16756832,1.4),t.hp<=0&&this.killEnemy(t)}}', '')
     # The shield is consumed once, including when a low-HP effect recalculates damage.
