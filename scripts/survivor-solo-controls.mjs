@@ -40,6 +40,7 @@ export function soloSettings(value = {}) {
     autoCards: value?.autoCards === true,
     retry: value?.retry === true,
     priorities: normalizePriorities(value?.priorities),
+    aspectPriorities: normalizePriorities(value?.aspectPriorities),
     skillRules: normalizeSkillRules(value?.skillRules),
     chestPriorities: normalizePriorities(value?.chestPriorities),
     chestRules: normalizeSkillRules(value?.chestRules),
@@ -74,6 +75,14 @@ export function pickSoloBuild(offers, priority, rules, idOf) {
   const starred = offers.filter(offer => Object.hasOwn(rules, idOf(offer)) && rules[idOf(offer)].star);
   const choices = starred.length ? starred : offers;
   return pickSoloPriority(choices, priority, idOf) ?? starred[0];
+}
+
+// Upgrade preference breaks ties within the selected skill; other skill rules keep precedence.
+export const soloUpgradeAspects = Object.freeze(["dmg","count","targets","area","reach","cd","cast","duration","speed","new"]);
+export function pickSoloAspect(offers, order) {
+  const ranks = new Map((order ?? []).map((id,index)=>[id,index]));
+  const score = card => Math.min(Infinity,...(card.isNew ? ["new"] : (card.upgrade?.parts ?? [card.upgrade]).map(part=>part?.aspect)).map(id=>ranks.get(id)??Infinity));
+  return offers.reduce((best,card)=>!best||score(card)<score(best)?card:best,undefined);
 }
 
 export function chooseSoloBuild(hand, {allows, pick, redraw, constrained}) {
