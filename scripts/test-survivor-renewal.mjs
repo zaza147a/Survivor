@@ -537,3 +537,32 @@ test("Plagiarism selects one original copyable skill, caps rank and rejects lear
  assert.equal(plagiarismRank({...rogue,roSkills:{ro_rg_plagiarism:0}},"firebolt",catalog),0);
  assert.equal(plagiarismRank(rogue,"firebolt",{...catalog,firebolt:{...catalog.firebolt,kind:"review"}}),0);
 });
+
+import {renewalNaturalStatus} from "./survivor-renewal-stats.mjs";
+test("pinned Renewal natural resistance matrix for all eleven statuses",()=>{
+ const rows=[["poison","vit",2000],["dpoison","vit",2000],["stun","vit",500],["silence","int",2000],["bleeding","agi",12000],["sleep","agi",2000],["stone","mdef",3000],["freeze","mdef",3000],["curse","luk",2000],["blind","int",2000],["confusion","luk",2000]];
+ for(const [status,stat,extension] of rows){
+  const targetStats={vit:1,int:1,agi:1,mdef:1,luk:1,[stat]:40};
+  const base={status,rate:5000,durationMs:10000,sourceLevel:50,targetLevel:50,targetStats};
+  assert.deepEqual(renewalNaturalStatus(base),{rateUnits:3000,chance:.3,durationMs:6000+extension,naturalResistance:4000},status);
+  assert.equal(renewalNaturalStatus({...base,sourceLevel:60}).rateUnits,4000,status);
+  assert.equal(renewalNaturalStatus({...base,sourceLevel:100}).rateUnits,5000,status);
+  assert.equal(renewalNaturalStatus({...base,targetStats:{...targetStats,[stat]:100}}).chance,0,status);
+  assert.equal(renewalNaturalStatus({...base,immune:true}).durationMs,0,status);
+  assert.equal(renewalNaturalStatus({...base,itemResist:[5000]}).durationMs,3000+extension,status);
+  assert.equal(renewalNaturalStatus({...base,itemResist:[5000]}).rateUnits,1500,status);
+  assert.equal(renewalNaturalStatus({...base,noRateDefense:true,noDurationDefense:true}).durationMs,10000,status);
+ }
+});
+test("natural status resistance preserves integer rounding and special boundaries",()=>{
+ const base={status:"stun",rate:1234,durationMs:1000,sourceLevel:50,targetLevel:50,targetStats:{vit:33}};
+ assert.equal(renewalNaturalStatus(base).rateUnits,830);
+ assert.equal(renewalNaturalStatus(base).durationMs,1170);
+ assert.equal(renewalNaturalStatus({...base,rate:0,minRate:50}).rateUnits,50);
+ assert.equal(renewalNaturalStatus({...base,minDurationMs:2000}).durationMs,2000);
+ assert.equal(renewalNaturalStatus({...base,status:"curse",targetStats:{luk:0}}).chance,0);
+ assert.equal(renewalNaturalStatus({...base,songResist:1000}).rateUnits,710);
+ assert.equal(renewalNaturalStatus({...base,status:"poison",songResist:1000}).rateUnits,830);
+ assert.equal(renewalNaturalStatus({...base,targetStats:{}}),null);
+ assert.equal(renewalNaturalStatus({...base,status:"unsupported"}),null);
+});

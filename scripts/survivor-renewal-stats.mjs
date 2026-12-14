@@ -614,6 +614,42 @@ export function renewalStatusChance(base,resist=0){
  return Math.max(0,Math.min(1,base/10000*Math.max(0,1-resist/10000)));
 }
 
+// Fixed Renewal natural status resistance, status.cpp:9620-9970.
+// Inputs: rate in 1/10000 units, duration in milliseconds, hard MDEF,
+// explicit original/effective target stats. Defaults match the pinned server.
+const renewalNaturalStatusRules=Object.freeze({
+ poison:["vit",2000],dpoison:["vit",2000],stun:["vit",500],
+ silence:["int",2000],bleeding:["agi",12000],sleep:["agi",2000],
+ stone:["mdef",3000],freeze:["mdef",3000],curse:["luk",2000],
+ blind:["int",2000],confusion:["luk",2000],
+});
+export function renewalNaturalStatus({status,rate,durationMs,sourceLevel,targetLevel,targetStats,immune=false,
+ itemResist=[],songResist=0,minRate=0,minDurationMs=1,noRateDefense=false,noDurationDefense=false}={}){
+ const rule=Object.hasOwn(renewalNaturalStatusRules,status)?renewalNaturalStatusRules[status]:null;
+ if(!rule||![rate,durationMs,sourceLevel,targetLevel,targetStats?.[rule[0]],songResist,minRate,minDurationMs].every(Number.isFinite)||
+    !Array.isArray(itemResist)||!itemResist.every(Number.isFinite)||durationMs<0||sourceLevel<0||targetLevel<0)return null;
+ const [stat,extension]=rule;
+ const result=(rateUnits,durationMs,naturalResistance)=>({rateUnits,chance:Math.max(0,Math.min(1,rateUnits/10000)),durationMs,naturalResistance});
+ if(immune||(status==="curse"&&targetStats.luk===0))return result(0,0,10000);
+ const advantage=Math.floor((Math.trunc(Math.max(0,sourceLevel-targetLevel)**2)%65536)/5)*100;
+ let resistance=Math.max(0,Math.min(10000,Math.trunc(targetStats[stat])*100-advantage));
+ if(["blind","stone","freeze","stun","curse","sleep","silence"].includes(status))resistance+=Math.trunc(songResist);
+ let adjusted=Math.trunc(rate);
+ if(!noRateDefense){
+   adjusted-=Math.trunc(adjusted*resistance/10000);
+   for(const item of itemResist)adjusted-=Math.trunc(adjusted*item/10000);
+   if(adjusted>0&&adjusted%10)adjusted+=10-adjusted%10;
+ }
+ adjusted=Math.max(adjusted,Math.trunc(minRate));
+ let duration=Math.trunc(durationMs);
+ if(!noDurationDefense){
+   duration-=Math.trunc(duration*resistance/10000);
+   for(const item of itemResist)duration-=Math.trunc(duration*item/10000);
+   duration+=extension;
+ }
+ return result(adjusted,Math.max(duration,Math.trunc(minDurationMs)),resistance);
+}
+
 // Survivor provisional durations until the complete Renewal status duration
 // and target resistance stages are implemented. One roll per supported effect.
 export function renewalWeaponStatusHit(rates,random=Math.random){
