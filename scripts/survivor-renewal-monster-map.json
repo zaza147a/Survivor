@@ -82,6 +82,8 @@
     "skel_archer": 1016,
     "skel_soldier": 1028,
     "orc_warrior": 1023,
-    "osiris": 1038
+    "osiris": 1038,
+    "orc_lord": 1190,
+    "amon_ra": 1511
   }
 }
