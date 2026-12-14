@@ -1,12 +1,13 @@
 """Compare existing RAGX-layout sprites to Coffee atlases; validation only.
 Usage: python scripts/check-ragx-coffee-pixels.py early.json coffee.json
 Requires Pillow. Each JSON's corresponding PNG must be beside it.
-Multilayer frames are explicitly reported as unverified, never passed.
+Multilayer frames use an experimental independent nearest-neighbor reference.
+Comparison is restricted to the Coffee frame rectangle; no full bounds certification.
 """
 import argparse
 import json
 from pathlib import Path
-from PIL import Image, ImageChops
+from PIL import Image
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -29,8 +30,34 @@ def main():
             return False
         return all(p[3]==q[3] and (p[3]==0 or p[:3]==q[:3])
                    for p,q in zip(x.getdata(),y.getdata()))
+    def composite(layers, dst):
+        import math
+        w,h,ox,oy=dst[2:6]
+        canvas=Image.new("RGBA",(w,h))
+        for layer in layers:
+            x,y,k,mirror=layer[:4]
+            if len(layer)==11:
+                rgba,sx,sy,angle=layer[4:8],*layer[8:11]
+            elif len(layer)==4:
+                rgba,sx,sy,angle=(255,255,255,255),1,1,0
+            else:
+                raise ValueError("Unsupported layer layout")
+            if not sx or not sy:
+                continue
+            img=crop(a,early["frames"][k])
+            if mirror==1:
+                img=img.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            if list(rgba)!=[255,255,255,255]:
+                img=Image.merge("RGBA",tuple(channel.point([round(i*factor/255) for i in range(256)]) for channel,factor in zip(img.split(),rgba)))
+            theta=math.radians(angle)
+            c,s=math.cos(theta),math.sin(theta)
+            cx,cy=ox+x,oy+y
+            matrix=(c/sx,s/sx,img.width/2-(c*cx+s*cy)/sx,-s/sy,c/sy,img.height/2-(-s*cx+c*cy)/sy)
+            transformed=img.transform((w,h),Image.Transform.AFFINE,matrix,resample=Image.Resampling.NEAREST)
+            canvas.alpha_composite(transformed)
+        return canvas
     result = {"actions":0,"timing":0,"single":0,"pixels":0,"origins":0,
-              "multilayer_or_transformed":0,"failures":[]}
+              "multilayer_or_transformed":0,"composite_pixels":0,"composite_differences":[],"failures":[]}
     for action_index, name in enumerate(("idle","walk","attack","hurt","die")):
         for direction in range(8):
             label=f"{name}/{direction}"
@@ -49,6 +76,16 @@ def main():
                 layers=pose["layers"]
                 if len(layers)!=1 or len(layers[0])!=4:
                     result["multilayer_or_transformed"]+=1
+                    dst=coffee["frames"][idx]
+                    expected=crop(b,dst)
+                    if len(dst)>7 and dst[7]==1:
+                        expected=expected.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+                    actual=composite(layers,dst)
+                    if equal_visible(actual,expected):
+                        result["composite_pixels"]+=1
+                    else:
+                        changed=sum(p[3]!=q[3] or (p[3]!=0 and p[:3]!=q[:3]) for p,q in zip(actual.getdata(),expected.getdata()))
+                        result["composite_differences"].append({"frame":f"{label}/{i}","different_pixels":changed,"total_pixels":expected.width*expected.height})
                     continue
                 result["single"]+=1
                 x,y,k,mirror=layers[0]
