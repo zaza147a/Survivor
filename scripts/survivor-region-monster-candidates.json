@@ -1190,6 +1190,19 @@
           "nativeId": null,
           "class": "Normal",
           "mvp": false
+        },
+        {
+          "id": 1115,
+          "name": "EDDGA",
+          "level": 65,
+          "weight": 1,
+          "spawnType": "boss_monster",
+          "cardIds": [
+            4123
+          ],
+          "nativeId": "eddga",
+          "class": "Boss",
+          "mvp": true
         }
       ],
       "name": "斐揚原野 10",
@@ -1199,9 +1212,9 @@
       ],
       "finalCandidates": [
         {
-          "id": 1166,
-          "level": 59,
-          "kind": "elite"
+          "id": 1115,
+          "level": 65,
+          "kind": "mvp"
         }
       ]
     },
@@ -1398,6 +1411,19 @@
           "nativeId": "orc_warrior",
           "class": "Normal",
           "mvp": false
+        },
+        {
+          "id": 1087,
+          "name": "ORK_HERO",
+          "level": 50,
+          "weight": 1,
+          "spawnType": "boss_monster",
+          "cardIds": [
+            4143
+          ],
+          "nativeId": "orc_hero",
+          "class": "Boss",
+          "mvp": true
         }
       ],
       "name": "吉芬原野 03",
@@ -1407,14 +1433,9 @@
       ],
       "finalCandidates": [
         {
-          "id": 1273,
-          "level": 45,
-          "kind": "elite"
-        },
-        {
-          "id": 1023,
-          "level": 44,
-          "kind": "elite"
+          "id": 1087,
+          "level": 50,
+          "kind": "mvp"
         }
       ]
     },
@@ -1788,6 +1809,19 @@
           "nativeId": "orc_lady",
           "class": "Normal",
           "mvp": false
+        },
+        {
+          "id": 1190,
+          "name": "ORC_LORD",
+          "level": 55,
+          "weight": 1,
+          "spawnType": "boss_monster",
+          "cardIds": [
+            4135
+          ],
+          "nativeId": null,
+          "class": "Boss",
+          "mvp": true
         }
       ],
       "name": "吉芬原野 10",
@@ -1797,14 +1831,9 @@
       ],
       "finalCandidates": [
         {
-          "id": 1023,
-          "level": 44,
-          "kind": "elite"
-        },
-        {
-          "id": 1273,
-          "level": 45,
-          "kind": "elite"
+          "id": 1190,
+          "level": 55,
+          "kind": "mvp"
         }
       ]
     },
@@ -2215,6 +2244,32 @@
           "nativeId": null,
           "class": "Normal",
           "mvp": false
+        },
+        {
+          "id": 2198,
+          "name": "KING_DRAMOH",
+          "level": 117,
+          "weight": 1,
+          "spawnType": "monster",
+          "cardIds": [
+            4524
+          ],
+          "nativeId": "king_dramoh",
+          "class": "Boss",
+          "mvp": false
+        },
+        {
+          "id": 2202,
+          "name": "KRAKEN",
+          "level": 124,
+          "weight": 1,
+          "spawnType": "boss_monster",
+          "cardIds": [
+            4525
+          ],
+          "nativeId": "kraken",
+          "class": "Boss",
+          "mvp": true
         }
       ],
       "name": "海底洞穴 6F",
@@ -2224,9 +2279,14 @@
       ],
       "finalCandidates": [
         {
-          "id": 2204,
-          "level": 110,
-          "kind": "elite"
+          "id": 2198,
+          "level": 117,
+          "kind": "boss"
+        },
+        {
+          "id": 2202,
+          "level": 124,
+          "kind": "mvp"
         }
       ]
     },
@@ -2451,6 +2511,32 @@
           "nativeId": "skel_archer",
           "class": "Normal",
           "mvp": false
+        },
+        {
+          "id": 1150,
+          "name": "MOONLIGHT",
+          "level": 79,
+          "weight": 1,
+          "spawnType": "boss_monster",
+          "cardIds": [
+            4131
+          ],
+          "nativeId": "moonlight",
+          "class": "Boss",
+          "mvp": true
+        },
+        {
+          "id": 1307,
+          "name": "CAT_O_NINE_TAIL",
+          "level": 79,
+          "weight": 1,
+          "spawnType": "monster",
+          "cardIds": [
+            4290
+          ],
+          "nativeId": "cat_o_nine_tail",
+          "class": "Boss",
+          "mvp": false
         }
       ],
       "name": "斐揚洞穴 5F",
@@ -2460,9 +2546,14 @@
       ],
       "finalCandidates": [
         {
-          "id": 1016,
-          "level": 50,
-          "kind": "elite"
+          "id": 1150,
+          "level": 79,
+          "kind": "mvp"
+        },
+        {
+          "id": 1307,
+          "level": 79,
+          "kind": "boss"
         }
       ]
     },
@@ -2572,6 +2663,32 @@
           "nativeId": "hydra",
           "class": "Normal",
           "mvp": false
+        },
+        {
+          "id": 1120,
+          "name": "GHOSTRING",
+          "level": 90,
+          "weight": 1,
+          "spawnType": "monster",
+          "cardIds": [
+            4047
+          ],
+          "nativeId": "ghostring",
+          "class": "Boss",
+          "mvp": false
+        },
+        {
+          "id": 1112,
+          "name": "DRAKE",
+          "level": 91,
+          "weight": 1,
+          "spawnType": "boss_monster",
+          "cardIds": [
+            4137
+          ],
+          "nativeId": "drake",
+          "class": "Boss",
+          "mvp": true
         }
       ],
       "name": "沉沒之船 2F",
@@ -2581,24 +2698,14 @@
       ],
       "finalCandidates": [
         {
-          "id": 1070,
-          "level": 42,
-          "kind": "elite"
-        },
-        {
-          "id": 1179,
-          "level": 46,
-          "kind": "elite"
-        },
-        {
-          "id": 1143,
+          "id": 1120,
           "level": 90,
-          "kind": "elite"
+          "kind": "boss"
         },
         {
-          "id": 1068,
-          "level": 34,
-          "kind": "elite"
+          "id": 1112,
+          "level": 91,
+          "kind": "mvp"
         }
       ]
     },
@@ -3362,6 +3469,19 @@
           "nativeId": "thief_bug_egg",
           "class": "Normal",
           "mvp": false
+        },
+        {
+          "id": 1086,
+          "name": "GOLDEN_BUG",
+          "level": 65,
+          "weight": 1,
+          "spawnType": "boss_monster",
+          "cardIds": [
+            4128
+          ],
+          "nativeId": "golden_thief_bug",
+          "class": "Boss",
+          "mvp": true
         }
       ],
       "name": "地下水道 4F",
@@ -3371,29 +3491,9 @@
       ],
       "finalCandidates": [
         {
-          "id": 1054,
-          "level": 30,
-          "kind": "elite"
-        },
-        {
-          "id": 1051,
-          "level": 21,
-          "kind": "elite"
-        },
-        {
-          "id": 1053,
-          "level": 28,
-          "kind": "elite"
-        },
-        {
-          "id": 1111,
-          "level": 47,
-          "kind": "elite"
-        },
-        {
-          "id": 1048,
-          "level": 20,
-          "kind": "elite"
+          "id": 1086,
+          "level": 65,
+          "kind": "mvp"
         }
       ]
     },
