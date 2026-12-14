@@ -18,7 +18,19 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "普隆德拉原野 00",
+      "levelRange": [
+        19,
+        19
+      ],
+      "finalCandidates": [
+        {
+          "id": 1094,
+          "level": 19,
+          "kind": "elite"
         }
       ]
     },
@@ -38,7 +50,7 @@
           ],
           "nativeId": "lunatic",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1002,
@@ -51,7 +63,7 @@
           ],
           "nativeId": "poring",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1007,
@@ -64,7 +76,29 @@
           ],
           "nativeId": "fabre",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "普隆德拉原野 01",
+      "levelRange": [
+        1,
+        6
+      ],
+      "finalCandidates": [
+        {
+          "id": 1063,
+          "level": 3,
+          "kind": "elite"
+        },
+        {
+          "id": 1002,
+          "level": 1,
+          "kind": "elite"
+        },
+        {
+          "id": 1007,
+          "level": 6,
+          "kind": "elite"
         }
       ]
     },
@@ -84,7 +118,16 @@
           ],
           "nativeId": "eclipse",
           "class": "Boss",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "普隆德拉原野 02",
+      "levelRange": null,
+      "finalCandidates": [
+        {
+          "id": 1093,
+          "level": 31,
+          "kind": "boss"
         }
       ]
     },
@@ -104,7 +147,7 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1128,
@@ -117,7 +160,7 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1214,
@@ -130,7 +173,29 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "普隆德拉原野 03",
+      "levelRange": [
+        32,
+        48
+      ],
+      "finalCandidates": [
+        {
+          "id": 1057,
+          "level": 38,
+          "kind": "elite"
+        },
+        {
+          "id": 1128,
+          "level": 32,
+          "kind": "elite"
+        },
+        {
+          "id": 1214,
+          "level": 48,
+          "kind": "elite"
         }
       ]
     },
@@ -150,7 +215,7 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1088,
@@ -163,7 +228,24 @@
           ],
           "nativeId": "vocal",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "普隆德拉原野 04",
+      "levelRange": [
+        18,
+        19
+      ],
+      "finalCandidates": [
+        {
+          "id": 1094,
+          "level": 19,
+          "kind": "elite"
+        },
+        {
+          "id": 1088,
+          "level": 18,
+          "kind": "elite"
         }
       ]
     },
@@ -183,7 +265,7 @@
           ],
           "nativeId": "hornet",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1048,
@@ -196,7 +278,7 @@
           ],
           "nativeId": "thief_bug_egg",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1051,
@@ -209,7 +291,29 @@
           ],
           "nativeId": "thief_bug",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "普隆德拉原野 05",
+      "levelRange": [
+        11,
+        21
+      ],
+      "finalCandidates": [
+        {
+          "id": 1004,
+          "level": 11,
+          "kind": "elite"
+        },
+        {
+          "id": 1048,
+          "level": 20,
+          "kind": "elite"
+        },
+        {
+          "id": 1051,
+          "level": 21,
+          "kind": "elite"
         }
       ]
     },
@@ -229,7 +333,7 @@
           ],
           "nativeId": "fabre",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1002,
@@ -242,7 +346,7 @@
           ],
           "nativeId": "poring",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1063,
@@ -255,7 +359,29 @@
           ],
           "nativeId": "lunatic",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "普隆德拉原野 06",
+      "levelRange": [
+        1,
+        6
+      ],
+      "finalCandidates": [
+        {
+          "id": 1007,
+          "level": 6,
+          "kind": "elite"
+        },
+        {
+          "id": 1002,
+          "level": 1,
+          "kind": "elite"
+        },
+        {
+          "id": 1063,
+          "level": 3,
+          "kind": "elite"
         }
       ]
     },
@@ -275,7 +401,7 @@
           ],
           "nativeId": "rocker",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1088,
@@ -288,7 +414,24 @@
           ],
           "nativeId": "vocal",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "普隆德拉原野 07",
+      "levelRange": [
+        15,
+        18
+      ],
+      "finalCandidates": [
+        {
+          "id": 1052,
+          "level": 15,
+          "kind": "elite"
+        },
+        {
+          "id": 1088,
+          "level": 18,
+          "kind": "elite"
         }
       ]
     },
@@ -308,7 +451,7 @@
           ],
           "nativeId": "poring",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1063,
@@ -321,7 +464,7 @@
           ],
           "nativeId": "lunatic",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1007,
@@ -334,7 +477,7 @@
           ],
           "nativeId": "fabre",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1008,
@@ -347,7 +490,7 @@
           ],
           "nativeId": "pupa",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 2398,
@@ -360,7 +503,39 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "普隆德拉原野 08",
+      "levelRange": [
+        1,
+        6
+      ],
+      "finalCandidates": [
+        {
+          "id": 1002,
+          "level": 1,
+          "kind": "elite"
+        },
+        {
+          "id": 1063,
+          "level": 3,
+          "kind": "elite"
+        },
+        {
+          "id": 1007,
+          "level": 6,
+          "kind": "elite"
+        },
+        {
+          "id": 1008,
+          "level": 4,
+          "kind": "elite"
+        },
+        {
+          "id": 2398,
+          "level": 1,
+          "kind": "elite"
         }
       ]
     },
@@ -380,7 +555,7 @@
           ],
           "nativeId": "elder_willow",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1128,
@@ -393,7 +568,24 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "普隆德拉原野 10",
+      "levelRange": [
+        32,
+        34
+      ],
+      "finalCandidates": [
+        {
+          "id": 1033,
+          "level": 34,
+          "kind": "elite"
+        },
+        {
+          "id": 1128,
+          "level": 32,
+          "kind": "elite"
         }
       ]
     },
@@ -413,7 +605,7 @@
           ],
           "nativeId": "goblin_5",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1124,
@@ -426,7 +618,7 @@
           ],
           "nativeId": "goblin_3",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1125,
@@ -439,7 +631,7 @@
           ],
           "nativeId": "goblin_4",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1123,
@@ -452,7 +644,7 @@
           ],
           "nativeId": "goblin_2",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1122,
@@ -465,7 +657,39 @@
           ],
           "nativeId": "goblin_1",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "普隆德拉原野 11",
+      "levelRange": [
+        44,
+        56
+      ],
+      "finalCandidates": [
+        {
+          "id": 1126,
+          "level": 56,
+          "kind": "elite"
+        },
+        {
+          "id": 1124,
+          "level": 44,
+          "kind": "elite"
+        },
+        {
+          "id": 1125,
+          "level": 49,
+          "kind": "elite"
+        },
+        {
+          "id": 1123,
+          "level": 44,
+          "kind": "elite"
+        },
+        {
+          "id": 1122,
+          "level": 48,
+          "kind": "elite"
         }
       ]
     },
@@ -485,7 +709,7 @@
           ],
           "nativeId": "poring",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1007,
@@ -498,7 +722,24 @@
           ],
           "nativeId": "fabre",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "斐揚原野 01",
+      "levelRange": [
+        1,
+        6
+      ],
+      "finalCandidates": [
+        {
+          "id": 1002,
+          "level": 1,
+          "kind": "elite"
+        },
+        {
+          "id": 1007,
+          "level": 6,
+          "kind": "elite"
         }
       ]
     },
@@ -518,7 +759,7 @@
           ],
           "nativeId": "worm_tail",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1014,
@@ -531,7 +772,24 @@
           ],
           "nativeId": "spore",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "斐揚原野 02",
+      "levelRange": [
+        17,
+        18
+      ],
+      "finalCandidates": [
+        {
+          "id": 1024,
+          "level": 17,
+          "kind": "elite"
+        },
+        {
+          "id": 1014,
+          "level": 18,
+          "kind": "elite"
         }
       ]
     },
@@ -551,7 +809,7 @@
           ],
           "nativeId": "fabre",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1002,
@@ -564,7 +822,7 @@
           ],
           "nativeId": "poring",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1008,
@@ -577,7 +835,29 @@
           ],
           "nativeId": "pupa",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "斐揚原野 03",
+      "levelRange": [
+        1,
+        6
+      ],
+      "finalCandidates": [
+        {
+          "id": 1007,
+          "level": 6,
+          "kind": "elite"
+        },
+        {
+          "id": 1002,
+          "level": 1,
+          "kind": "elite"
+        },
+        {
+          "id": 1008,
+          "level": 4,
+          "kind": "elite"
         }
       ]
     },
@@ -597,7 +877,7 @@
           ],
           "nativeId": "drops",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1002,
@@ -610,7 +890,7 @@
           ],
           "nativeId": "poring",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1090,
@@ -623,7 +903,19 @@
           ],
           "nativeId": "mastering",
           "class": "Boss",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "波利島",
+      "levelRange": [
+        1,
+        2
+      ],
+      "finalCandidates": [
+        {
+          "id": 1090,
+          "level": 42,
+          "kind": "boss"
         }
       ]
     },
@@ -643,7 +935,7 @@
           ],
           "nativeId": "worm_tail",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1014,
@@ -656,7 +948,24 @@
           ],
           "nativeId": "spore",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "斐揚原野 06",
+      "levelRange": [
+        17,
+        18
+      ],
+      "finalCandidates": [
+        {
+          "id": 1024,
+          "level": 17,
+          "kind": "elite"
+        },
+        {
+          "id": 1014,
+          "level": 18,
+          "kind": "elite"
         }
       ]
     },
@@ -676,7 +985,7 @@
           ],
           "nativeId": "bigfoot",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1103,
@@ -689,7 +998,24 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "斐揚原野 07",
+      "levelRange": [
+        25,
+        29
+      ],
+      "finalCandidates": [
+        {
+          "id": 1060,
+          "level": 29,
+          "kind": "elite"
+        },
+        {
+          "id": 1103,
+          "level": 25,
+          "kind": "elite"
         }
       ]
     },
@@ -709,7 +1035,7 @@
           ],
           "nativeId": "spore",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1024,
@@ -722,7 +1048,24 @@
           ],
           "nativeId": "worm_tail",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "斐揚原野 08",
+      "levelRange": [
+        17,
+        18
+      ],
+      "finalCandidates": [
+        {
+          "id": 1014,
+          "level": 18,
+          "kind": "elite"
+        },
+        {
+          "id": 1024,
+          "level": 17,
+          "kind": "elite"
         }
       ]
     },
@@ -742,7 +1085,7 @@
           ],
           "nativeId": "elder_willow",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1128,
@@ -755,7 +1098,24 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "斐揚原野 09",
+      "levelRange": [
+        32,
+        34
+      ],
+      "finalCandidates": [
+        {
+          "id": 1033,
+          "level": 34,
+          "kind": "elite"
+        },
+        {
+          "id": 1128,
+          "level": 32,
+          "kind": "elite"
         }
       ]
     },
@@ -775,7 +1135,19 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "斐揚原野 10",
+      "levelRange": [
+        59,
+        59
+      ],
+      "finalCandidates": [
+        {
+          "id": 1166,
+          "level": 59,
+          "kind": "elite"
         }
       ]
     },
@@ -795,7 +1167,7 @@
           ],
           "nativeId": "chonchon",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1002,
@@ -808,7 +1180,7 @@
           ],
           "nativeId": "poring",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1007,
@@ -821,7 +1193,29 @@
           ],
           "nativeId": "fabre",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "吉芬原野 00",
+      "levelRange": [
+        1,
+        6
+      ],
+      "finalCandidates": [
+        {
+          "id": 1011,
+          "level": 5,
+          "kind": "elite"
+        },
+        {
+          "id": 1002,
+          "level": 1,
+          "kind": "elite"
+        },
+        {
+          "id": 1007,
+          "level": 6,
+          "kind": "elite"
         }
       ]
     },
@@ -841,7 +1235,7 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1089,
@@ -854,7 +1248,19 @@
           ],
           "nativeId": "toad",
           "class": "Boss",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "吉芬原野 01",
+      "levelRange": [
+        19,
+        19
+      ],
+      "finalCandidates": [
+        {
+          "id": 1089,
+          "level": 27,
+          "kind": "boss"
         }
       ]
     },
@@ -874,7 +1280,7 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1033,
@@ -887,7 +1293,24 @@
           ],
           "nativeId": "elder_willow",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "吉芬原野 02",
+      "levelRange": [
+        32,
+        34
+      ],
+      "finalCandidates": [
+        {
+          "id": 1128,
+          "level": 32,
+          "kind": "elite"
+        },
+        {
+          "id": 1033,
+          "level": 34,
+          "kind": "elite"
         }
       ]
     },
@@ -907,7 +1330,7 @@
           ],
           "nativeId": "orc_lady",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1023,
@@ -920,7 +1343,24 @@
           ],
           "nativeId": "orc_warrior",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "吉芬原野 03",
+      "levelRange": [
+        44,
+        45
+      ],
+      "finalCandidates": [
+        {
+          "id": 1273,
+          "level": 45,
+          "kind": "elite"
+        },
+        {
+          "id": 1023,
+          "level": 44,
+          "kind": "elite"
         }
       ]
     },
@@ -940,7 +1380,7 @@
           ],
           "nativeId": "mandragora",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1063,
@@ -953,7 +1393,7 @@
           ],
           "nativeId": "lunatic",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1007,
@@ -966,7 +1406,7 @@
           ],
           "nativeId": "fabre",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1011,
@@ -979,7 +1419,34 @@
           ],
           "nativeId": "chonchon",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "吉芬原野 04",
+      "levelRange": [
+        3,
+        13
+      ],
+      "finalCandidates": [
+        {
+          "id": 1020,
+          "level": 13,
+          "kind": "elite"
+        },
+        {
+          "id": 1063,
+          "level": 3,
+          "kind": "elite"
+        },
+        {
+          "id": 1007,
+          "level": 6,
+          "kind": "elite"
+        },
+        {
+          "id": 1011,
+          "level": 5,
+          "kind": "elite"
         }
       ]
     },
@@ -999,7 +1466,7 @@
           ],
           "nativeId": "thief_bug_egg",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1051,
@@ -1012,7 +1479,24 @@
           ],
           "nativeId": "thief_bug",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "吉芬原野 05",
+      "levelRange": [
+        20,
+        21
+      ],
+      "finalCandidates": [
+        {
+          "id": 1048,
+          "level": 20,
+          "kind": "elite"
+        },
+        {
+          "id": 1051,
+          "level": 21,
+          "kind": "elite"
         }
       ]
     },
@@ -1032,7 +1516,7 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1139,
@@ -1045,7 +1529,24 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "吉芬原野 06",
+      "levelRange": [
+        65,
+        86
+      ],
+      "finalCandidates": [
+        {
+          "id": 1155,
+          "level": 86,
+          "kind": "elite"
+        },
+        {
+          "id": 1139,
+          "level": 65,
+          "kind": "elite"
         }
       ]
     },
@@ -1065,7 +1566,7 @@
           ],
           "nativeId": "pupa",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1002,
@@ -1078,7 +1579,7 @@
           ],
           "nativeId": "poring",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1007,
@@ -1091,7 +1592,7 @@
           ],
           "nativeId": "fabre",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1011,
@@ -1104,7 +1605,34 @@
           ],
           "nativeId": "chonchon",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "吉芬原野 07",
+      "levelRange": [
+        1,
+        6
+      ],
+      "finalCandidates": [
+        {
+          "id": 1008,
+          "level": 4,
+          "kind": "elite"
+        },
+        {
+          "id": 1002,
+          "level": 1,
+          "kind": "elite"
+        },
+        {
+          "id": 1007,
+          "level": 6,
+          "kind": "elite"
+        },
+        {
+          "id": 1011,
+          "level": 5,
+          "kind": "elite"
         }
       ]
     },
@@ -1124,7 +1652,7 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1139,
@@ -1137,7 +1665,7 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1118,
@@ -1150,7 +1678,29 @@
           ],
           "nativeId": "flora",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "吉芬原野 08",
+      "levelRange": [
+        59,
+        79
+      ],
+      "finalCandidates": [
+        {
+          "id": 1156,
+          "level": 79,
+          "kind": "elite"
+        },
+        {
+          "id": 1139,
+          "level": 65,
+          "kind": "elite"
+        },
+        {
+          "id": 1118,
+          "level": 59,
+          "kind": "elite"
         }
       ]
     },
@@ -1170,7 +1720,7 @@
           ],
           "nativeId": "orc_warrior",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1273,
@@ -1183,7 +1733,24 @@
           ],
           "nativeId": "orc_lady",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "吉芬原野 10",
+      "levelRange": [
+        44,
+        45
+      ],
+      "finalCandidates": [
+        {
+          "id": 1023,
+          "level": 44,
+          "kind": "elite"
+        },
+        {
+          "id": 1273,
+          "level": 45,
+          "kind": "elite"
         }
       ]
     },
@@ -1203,7 +1770,7 @@
           ],
           "nativeId": "goblin_1",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1123,
@@ -1216,7 +1783,7 @@
           ],
           "nativeId": "goblin_2",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1124,
@@ -1229,7 +1796,7 @@
           ],
           "nativeId": "goblin_3",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1125,
@@ -1242,7 +1809,7 @@
           ],
           "nativeId": "goblin_4",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1299,
@@ -1255,7 +1822,39 @@
           ],
           "nativeId": "goblin_leader",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "吉芬原野 11",
+      "levelRange": [
+        44,
+        55
+      ],
+      "finalCandidates": [
+        {
+          "id": 1122,
+          "level": 48,
+          "kind": "elite"
+        },
+        {
+          "id": 1123,
+          "level": 44,
+          "kind": "elite"
+        },
+        {
+          "id": 1124,
+          "level": 44,
+          "kind": "elite"
+        },
+        {
+          "id": 1125,
+          "level": 49,
+          "kind": "elite"
+        },
+        {
+          "id": 1299,
+          "level": 55,
+          "kind": "elite"
         }
       ]
     },
@@ -1275,7 +1874,7 @@
           ],
           "nativeId": "vadon",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1070,
@@ -1288,7 +1887,7 @@
           ],
           "nativeId": "kukre",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1068,
@@ -1301,7 +1900,29 @@
           ],
           "nativeId": "hydra",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "海底洞穴 1F",
+      "levelRange": [
+        34,
+        45
+      ],
+      "finalCandidates": [
+        {
+          "id": 1066,
+          "level": 45,
+          "kind": "elite"
+        },
+        {
+          "id": 1070,
+          "level": 42,
+          "kind": "elite"
+        },
+        {
+          "id": 1068,
+          "level": 34,
+          "kind": "elite"
         }
       ]
     },
@@ -1321,7 +1942,7 @@
           ],
           "nativeId": "vadon",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1070,
@@ -1334,7 +1955,7 @@
           ],
           "nativeId": "kukre",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1068,
@@ -1347,7 +1968,29 @@
           ],
           "nativeId": "hydra",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "海底洞穴 2F",
+      "levelRange": [
+        34,
+        45
+      ],
+      "finalCandidates": [
+        {
+          "id": 1066,
+          "level": 45,
+          "kind": "elite"
+        },
+        {
+          "id": 1070,
+          "level": 42,
+          "kind": "elite"
+        },
+        {
+          "id": 1068,
+          "level": 34,
+          "kind": "elite"
         }
       ]
     },
@@ -1367,7 +2010,7 @@
           ],
           "nativeId": "marse",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1068,
@@ -1380,7 +2023,24 @@
           ],
           "nativeId": "hydra",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "海底洞穴 3F",
+      "levelRange": [
+        34,
+        47
+      ],
+      "finalCandidates": [
+        {
+          "id": 1144,
+          "level": 47,
+          "kind": "elite"
+        },
+        {
+          "id": 1068,
+          "level": 34,
+          "kind": "elite"
         }
       ]
     },
@@ -1400,7 +2060,19 @@
           ],
           "nativeId": "hydra",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "海底洞穴 4F",
+      "levelRange": [
+        34,
+        34
+      ],
+      "finalCandidates": [
+        {
+          "id": 1068,
+          "level": 34,
+          "kind": "elite"
         }
       ]
     },
@@ -1420,7 +2092,7 @@
           ],
           "nativeId": "strouf",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1108,
@@ -1433,7 +2105,7 @@
           ],
           "nativeId": "deviace",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1068,
@@ -1446,7 +2118,29 @@
           ],
           "nativeId": "hydra",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "海底洞穴 5F",
+      "levelRange": [
+        34,
+        61
+      ],
+      "finalCandidates": [
+        {
+          "id": 1065,
+          "level": 61,
+          "kind": "elite"
+        },
+        {
+          "id": 1108,
+          "level": 60,
+          "kind": "elite"
+        },
+        {
+          "id": 1068,
+          "level": 34,
+          "kind": "elite"
         }
       ]
     },
@@ -1466,7 +2160,19 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "海底洞穴 6F",
+      "levelRange": [
+        110,
+        110
+      ],
+      "finalCandidates": [
+        {
+          "id": 2204,
+          "level": 110,
+          "kind": "elite"
         }
       ]
     },
@@ -1486,7 +2192,7 @@
           ],
           "nativeId": "skel_soldier",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1016,
@@ -1499,7 +2205,7 @@
           ],
           "nativeId": "skel_archer",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1111,
@@ -1512,7 +2218,29 @@
           ],
           "nativeId": "drainliar",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "斐揚洞穴 2F",
+      "levelRange": [
+        34,
+        50
+      ],
+      "finalCandidates": [
+        {
+          "id": 1028,
+          "level": 34,
+          "kind": "elite"
+        },
+        {
+          "id": 1016,
+          "level": 50,
+          "kind": "elite"
+        },
+        {
+          "id": 1111,
+          "level": 47,
+          "kind": "elite"
         }
       ]
     },
@@ -1532,7 +2260,7 @@
           ],
           "nativeId": "skel_soldier",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1016,
@@ -1545,7 +2273,7 @@
           ],
           "nativeId": "skel_archer",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1068,
@@ -1558,7 +2286,7 @@
           ],
           "nativeId": "hydra",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1020,
@@ -1571,7 +2299,34 @@
           ],
           "nativeId": "mandragora",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "斐揚洞穴 3F",
+      "levelRange": [
+        13,
+        50
+      ],
+      "finalCandidates": [
+        {
+          "id": 1028,
+          "level": 34,
+          "kind": "elite"
+        },
+        {
+          "id": 1016,
+          "level": 50,
+          "kind": "elite"
+        },
+        {
+          "id": 1068,
+          "level": 34,
+          "kind": "elite"
+        },
+        {
+          "id": 1020,
+          "level": 13,
+          "kind": "elite"
         }
       ]
     },
@@ -1591,7 +2346,7 @@
           ],
           "nativeId": "mandragora",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1068,
@@ -1604,7 +2359,24 @@
           ],
           "nativeId": "hydra",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "斐揚洞穴 4F",
+      "levelRange": [
+        13,
+        34
+      ],
+      "finalCandidates": [
+        {
+          "id": 1020,
+          "level": 13,
+          "kind": "elite"
+        },
+        {
+          "id": 1068,
+          "level": 34,
+          "kind": "elite"
         }
       ]
     },
@@ -1624,7 +2396,19 @@
           ],
           "nativeId": "skel_archer",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "斐揚洞穴 5F",
+      "levelRange": [
+        50,
+        50
+      ],
+      "finalCandidates": [
+        {
+          "id": 1016,
+          "level": 50,
+          "kind": "elite"
         }
       ]
     },
@@ -1644,7 +2428,7 @@
           ],
           "nativeId": "kukre",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1068,
@@ -1657,7 +2441,24 @@
           ],
           "nativeId": "hydra",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "沉沒之船 1F",
+      "levelRange": [
+        34,
+        42
+      ],
+      "finalCandidates": [
+        {
+          "id": 1070,
+          "level": 42,
+          "kind": "elite"
+        },
+        {
+          "id": 1068,
+          "level": 34,
+          "kind": "elite"
         }
       ]
     },
@@ -1677,7 +2478,7 @@
           ],
           "nativeId": "kukre",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1179,
@@ -1690,7 +2491,7 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1143,
@@ -1703,7 +2504,7 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1068,
@@ -1716,7 +2517,34 @@
           ],
           "nativeId": "hydra",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "沉沒之船 2F",
+      "levelRange": [
+        34,
+        90
+      ],
+      "finalCandidates": [
+        {
+          "id": 1070,
+          "level": 42,
+          "kind": "elite"
+        },
+        {
+          "id": 1179,
+          "level": 46,
+          "kind": "elite"
+        },
+        {
+          "id": 1143,
+          "level": 90,
+          "kind": "elite"
+        },
+        {
+          "id": 1068,
+          "level": 34,
+          "kind": "elite"
         }
       ]
     },
@@ -1736,7 +2564,19 @@
           ],
           "nativeId": "spore",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "沉沒之船 1F",
+      "levelRange": [
+        18,
+        18
+      ],
+      "finalCandidates": [
+        {
+          "id": 1014,
+          "level": 18,
+          "kind": "elite"
         }
       ]
     },
@@ -1755,8 +2595,8 @@
             4106
           ],
           "nativeId": null,
-          "class": null,
-          "mvp": null
+          "class": "Normal",
+          "mvp": false
         },
         {
           "id": 1028,
@@ -1769,7 +2609,7 @@
           ],
           "nativeId": "skel_soldier",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1016,
@@ -1782,7 +2622,7 @@
           ],
           "nativeId": "skel_archer",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1111,
@@ -1795,7 +2635,7 @@
           ],
           "nativeId": "drainliar",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1029,
@@ -1807,8 +2647,40 @@
             4116
           ],
           "nativeId": null,
-          "class": null,
-          "mvp": null
+          "class": "Normal",
+          "mvp": false
+        }
+      ],
+      "name": "金字塔 2F",
+      "levelRange": [
+        34,
+        59
+      ],
+      "finalCandidates": [
+        {
+          "id": 1041,
+          "level": 55,
+          "kind": "elite"
+        },
+        {
+          "id": 1028,
+          "level": 34,
+          "kind": "elite"
+        },
+        {
+          "id": 1016,
+          "level": 50,
+          "kind": "elite"
+        },
+        {
+          "id": 1111,
+          "level": 47,
+          "kind": "elite"
+        },
+        {
+          "id": 1029,
+          "level": 59,
+          "kind": "elite"
         }
       ]
     },
@@ -1827,8 +2699,8 @@
             4106
           ],
           "nativeId": null,
-          "class": null,
-          "mvp": null
+          "class": "Normal",
+          "mvp": false
         },
         {
           "id": 1146,
@@ -1840,8 +2712,8 @@
             4097
           ],
           "nativeId": null,
-          "class": null,
-          "mvp": null
+          "class": "Normal",
+          "mvp": false
         },
         {
           "id": 1111,
@@ -1854,7 +2726,29 @@
           ],
           "nativeId": "drainliar",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "金字塔 3F",
+      "levelRange": [
+        47,
+        58
+      ],
+      "finalCandidates": [
+        {
+          "id": 1041,
+          "level": 55,
+          "kind": "elite"
+        },
+        {
+          "id": 1146,
+          "level": 58,
+          "kind": "elite"
+        },
+        {
+          "id": 1111,
+          "level": 47,
+          "kind": "elite"
         }
       ]
     },
@@ -1873,8 +2767,8 @@
             4116
           ],
           "nativeId": null,
-          "class": null,
-          "mvp": null
+          "class": "Normal",
+          "mvp": false
         },
         {
           "id": 1041,
@@ -1886,8 +2780,8 @@
             4106
           ],
           "nativeId": null,
-          "class": null,
-          "mvp": null
+          "class": "Normal",
+          "mvp": false
         },
         {
           "id": 1146,
@@ -1899,8 +2793,30 @@
             4097
           ],
           "nativeId": null,
-          "class": null,
-          "mvp": null
+          "class": "Normal",
+          "mvp": false
+        }
+      ],
+      "name": "金字塔 4F",
+      "levelRange": [
+        55,
+        59
+      ],
+      "finalCandidates": [
+        {
+          "id": 1029,
+          "level": 59,
+          "kind": "elite"
+        },
+        {
+          "id": 1041,
+          "level": 55,
+          "kind": "elite"
+        },
+        {
+          "id": 1146,
+          "level": 58,
+          "kind": "elite"
         }
       ]
     },
@@ -1919,8 +2835,8 @@
             4126
           ],
           "nativeId": null,
-          "class": null,
-          "mvp": null
+          "class": "Normal",
+          "mvp": false
         },
         {
           "id": 1041,
@@ -1932,8 +2848,25 @@
             4106
           ],
           "nativeId": null,
-          "class": null,
-          "mvp": null
+          "class": "Normal",
+          "mvp": false
+        }
+      ],
+      "name": "金字塔 5F",
+      "levelRange": [
+        55,
+        58
+      ],
+      "finalCandidates": [
+        {
+          "id": 1149,
+          "level": 58,
+          "kind": "elite"
+        },
+        {
+          "id": 1041,
+          "level": 55,
+          "kind": "elite"
         }
       ]
     },
@@ -1952,8 +2885,20 @@
             4655
           ],
           "nativeId": null,
-          "class": null,
-          "mvp": null
+          "class": "Normal",
+          "mvp": false
+        }
+      ],
+      "name": "金字塔 特殊 1F",
+      "levelRange": [
+        121,
+        121
+      ],
+      "finalCandidates": [
+        {
+          "id": 2353,
+          "level": 121,
+          "kind": "elite"
         }
       ]
     },
@@ -1972,8 +2917,8 @@
             4654
           ],
           "nativeId": null,
-          "class": null,
-          "mvp": null
+          "class": "Normal",
+          "mvp": false
         },
         {
           "id": 2358,
@@ -1985,8 +2930,8 @@
             4653
           ],
           "nativeId": null,
-          "class": null,
-          "mvp": null
+          "class": "Normal",
+          "mvp": false
         },
         {
           "id": 2362,
@@ -1998,8 +2943,20 @@
             4652
           ],
           "nativeId": null,
-          "class": null,
-          "mvp": null
+          "class": "Boss",
+          "mvp": true
+        }
+      ],
+      "name": "金字塔 特殊 2F",
+      "levelRange": [
+        134,
+        137
+      ],
+      "finalCandidates": [
+        {
+          "id": 2362,
+          "level": 145,
+          "kind": "mvp"
         }
       ]
     },
@@ -2019,7 +2976,7 @@
           ],
           "nativeId": "thief_bug",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1048,
@@ -2032,7 +2989,7 @@
           ],
           "nativeId": "thief_bug_egg",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1175,
@@ -2045,7 +3002,29 @@
           ],
           "nativeId": "tarou",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "地下水道 1F",
+      "levelRange": [
+        20,
+        22
+      ],
+      "finalCandidates": [
+        {
+          "id": 1051,
+          "level": 21,
+          "kind": "elite"
+        },
+        {
+          "id": 1048,
+          "level": 20,
+          "kind": "elite"
+        },
+        {
+          "id": 1175,
+          "level": 22,
+          "kind": "elite"
         }
       ]
     },
@@ -2065,7 +3044,7 @@
           ],
           "nativeId": "thief_bug",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1175,
@@ -2078,7 +3057,7 @@
           ],
           "nativeId": "tarou",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1048,
@@ -2091,7 +3070,7 @@
           ],
           "nativeId": "thief_bug_egg",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1014,
@@ -2104,7 +3083,7 @@
           ],
           "nativeId": "spore",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1053,
@@ -2117,7 +3096,39 @@
           ],
           "nativeId": "thief_bug_female",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "地下水道 2F",
+      "levelRange": [
+        18,
+        28
+      ],
+      "finalCandidates": [
+        {
+          "id": 1051,
+          "level": 21,
+          "kind": "elite"
+        },
+        {
+          "id": 1175,
+          "level": 22,
+          "kind": "elite"
+        },
+        {
+          "id": 1048,
+          "level": 20,
+          "kind": "elite"
+        },
+        {
+          "id": 1014,
+          "level": 18,
+          "kind": "elite"
+        },
+        {
+          "id": 1053,
+          "level": 28,
+          "kind": "elite"
         }
       ]
     },
@@ -2137,7 +3148,7 @@
           ],
           "nativeId": "thief_bug_female",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1054,
@@ -2150,7 +3161,7 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1051,
@@ -2163,7 +3174,7 @@
           ],
           "nativeId": "thief_bug",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1175,
@@ -2176,7 +3187,7 @@
           ],
           "nativeId": "tarou",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1048,
@@ -2189,7 +3200,39 @@
           ],
           "nativeId": "thief_bug_egg",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "地下水道 3F",
+      "levelRange": [
+        20,
+        30
+      ],
+      "finalCandidates": [
+        {
+          "id": 1053,
+          "level": 28,
+          "kind": "elite"
+        },
+        {
+          "id": 1054,
+          "level": 30,
+          "kind": "elite"
+        },
+        {
+          "id": 1051,
+          "level": 21,
+          "kind": "elite"
+        },
+        {
+          "id": 1175,
+          "level": 22,
+          "kind": "elite"
+        },
+        {
+          "id": 1048,
+          "level": 20,
+          "kind": "elite"
         }
       ]
     },
@@ -2209,7 +3252,7 @@
           ],
           "nativeId": null,
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1051,
@@ -2222,7 +3265,7 @@
           ],
           "nativeId": "thief_bug",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1053,
@@ -2235,7 +3278,7 @@
           ],
           "nativeId": "thief_bug_female",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1111,
@@ -2248,7 +3291,7 @@
           ],
           "nativeId": "drainliar",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
         },
         {
           "id": 1048,
@@ -2261,7 +3304,39 @@
           ],
           "nativeId": "thief_bug_egg",
           "class": "Normal",
-          "mvp": null
+          "mvp": false
+        }
+      ],
+      "name": "地下水道 4F",
+      "levelRange": [
+        20,
+        47
+      ],
+      "finalCandidates": [
+        {
+          "id": 1054,
+          "level": 30,
+          "kind": "elite"
+        },
+        {
+          "id": 1051,
+          "level": 21,
+          "kind": "elite"
+        },
+        {
+          "id": 1053,
+          "level": 28,
+          "kind": "elite"
+        },
+        {
+          "id": 1111,
+          "level": 47,
+          "kind": "elite"
+        },
+        {
+          "id": 1048,
+          "level": 20,
+          "kind": "elite"
         }
       ]
     }
