@@ -803,12 +803,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       buff(stats => { stats.atk += 5 * rank; stats.matk += 5 * rank; });
       return true;
     case "kyrie": {
-      if (survivorKyrieActive(game)) return false;
-      const hp = Math.floor(game.stats.maxHp * (10 + 2 * rank) / 100);
-      if (!(hp > 0)) return false;
-      game.survivorKyrie = {until: game.time + seconds, hp, hits: 5 + Math.floor(rank / 2)};
-      game.addBuff("ro_" + weapon.id, 1, seconds, weapon.id);
-      return true;
+      return survivorApplyKyrieShield(game,weapon.id,rank,seconds);
     }
     case "gloria":
       if (game.survivorRenewalBuffs?.get(weapon.id)?.until > game.time) return false;
@@ -4095,3 +4090,12 @@ function survivorManualEstimation(game){
    }
    return true;
  }
+
+function survivorApplyKyrieShield(game,id,rank,seconds,refresh=false){
+  if (!refresh && survivorKyrieActive(game)) return false;
+  const hp=Math.floor(game.stats.maxHp*(10+2*rank)/100);
+  if(!(hp>0))return false;
+  game.survivorKyrie={until:game.time+seconds,hp,hits:5+Math.floor(rank/2)};
+  game.addBuff("ro_"+id,1,seconds,id);
+  return true;
+}
