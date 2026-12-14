@@ -174,12 +174,13 @@ function survivorRenewalLoadout(character){
     for(const id of inst.cards??[]){if(!id)continue;const card=survivorOriginalCards[id];if(card){cards.push(card);if(card.Id===4240&&Number.isInteger(inst.refine??0)&&(inst.refine??0)>=0&&(inst.refine??0)<=5){hardDef+=2;hardMdef+=3;}if(card.Id===4159&&Number.isInteger(inst.refine)&&inst.refine>=9)gearFlat.flee+=20;}else complete=false;}
   }
   for(const card of cards){const effects=renewalCardEffects(card)?.effects??{};equipAtk+=effects.baseAtk??0;otherMatk+=effects.matk??0;}
-  const cardSpecial={osirisRevive:false,amonRaCount:0,mimicCount:0,ancientMummyCount:0,meleeReflect:0,magicReflect:0,magicImmunity:0,hpRecoveryRate:0,speedRate:0,noSizeFix:false,noWalkDelay:false};
+  const cardSpecial={giantWhisperCount:0,osirisRevive:false,amonRaCount:0,mimicCount:0,ancientMummyCount:0,meleeReflect:0,magicReflect:0,magicImmunity:0,hpRecoveryRate:0,speedRate:0,noSizeFix:false,noWalkDelay:false};
   for(const card of cards){
     const parsed=renewalCardEffects(card);
     if(card.Id===4144)cardSpecial.osirisRevive=true;
     if(card.Id===4236)cardSpecial.amonRaCount++;
     if(card.Id===4205)cardSpecial.mimicCount++;
+    if(card.Id===4303)cardSpecial.giantWhisperCount++;
     if(card.Id===4248)cardSpecial.ancientMummyCount++;
     for(const key of ["meleeReflect","magicReflect","magicImmunity","hpRecoveryRate","speedRate"])cardSpecial[key]+=parsed?.effects?.[key]??0;
     cardSpecial.noSizeFix||=parsed?.flags?.noSizeFix===true;
@@ -517,6 +518,8 @@ function survivorRefreshRenewalStats(stats){
   if(!context||!Number.isInteger(context.level)||context.level<1)return;
   const conditional={baseAtk:0,hit:0};
   for(const id of context.equipmentIds??[]){const effects=renewalConditionalEquipmentBonuses(survivorOriginalEquipment[id],stats);conditional.baseAtk+=effects.baseAtk??0;conditional.hit+=effects.hit??0;}
+  const whisper=context.cardSpecial?.giantWhisperCount??0;
+  if(stats.str>=80)conditional.baseAtk+=20*whisper;
   stats.ext.renewalConditional=conditional;
   const effectiveBonuses={...context.bonuses,hit:(context.bonuses.hit??0)+conditional.hit};
   stats.ext.renewalDerived={...renewalApplyDefenseRates(renewalPlayerDerivedStats(context.level,stats,context.weaponType,effectiveBonuses),context.damageRates??{}),complete:context.complete};
@@ -524,7 +527,7 @@ function survivorRefreshRenewalStats(stats){
   stats.ext.renewalDerived.flee+=(stats.ext.renewalMoonComfort??0)+(stats.ext.songFlee??0);
   stats.ext.renewalDerived.perfectFleeTenths+=stats.ext.songPerfectFlee??0;
   stats.ext.renewalDerived.hit+=stats.ext.songHit??0;
-  stats.ext.renewalDerived.criticalTenths+=(stats.ext.songCritTenths??0)+10*(stats.ext.renewalDanceLesson??0);
+  stats.ext.renewalDerived.criticalTenths+=(stats.ext.songCritTenths??0)+10*(stats.ext.renewalDanceLesson??0)+(stats.luk>=80?30*whisper:0);
   stats.ext.renewalDerived.hardDef+=stats.ext.songDef??0;
   const quicken=stats.ext.renewalTwohandQuicken??0;
   if(quicken){
@@ -1334,7 +1337,7 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, 't.atkRanged=t.atk+o+3*s,t.atk+=3*o,t.matk+=3*P0(t.int),t.doubleChance+=IP*t.dex,',
                           'const level=t.ext?.renewalLoadout?.level;if(Number.isInteger(level)&&level>0){const melee=renewalBaseStats(level,t),ranged=renewalBaseStats(level,t,"Bow");const song=t.ext.songAtkMultiplier??1;t.atkRanged=t.atk+2*ranged.statusAtk*song;t.atk+=2*melee.statusAtk*song;t.matk+=melee.statusMatk;t.critChance+=melee.criticalTenths/1000-.03;}else{t.atkRanged=t.atk+o+3*s;t.atk+=3*o;t.matk+=3*P0(t.int);t.critChance+=tU*t.luk;}')
     source = replace_once(source, 't.maxHp*=1+_U*t.vit+t.maxHpPct',
-                          't.maxHp=t.ext?.renewalLoadout?.baseHp?(t.maxHp+t.ext.renewalLoadout.baseHp*t.vit/100)*(1+t.maxHpPct)*(t.ext.songMaxHpMultiplier??1):t.maxHp*(1+_U*t.vit+t.maxHpPct)')
+                          't.maxHp=t.ext?.renewalLoadout?.baseHp?(t.maxHp+t.ext.renewalLoadout.baseHp*t.vit/100)*(1+t.maxHpPct+(t.vit>=80?.03*(t.ext.renewalLoadout.cardSpecial?.giantWhisperCount??0):0))*(t.ext.songMaxHpMultiplier??1):t.maxHp*(1+_U*t.vit+t.maxHpPct)')
     source = replace_once(source, 't.critChance+=tU*t.luk,t.flee+=oU*t.luk,t.doubleChance+=sU*t.luk,', 't.flee+=oU*t.luk,')
     source = replace_once(source, 't.haste+=aU*t.agi,', 't.haste+=t.ext?.renewalLoadout?0:aU*t.agi,')
     source = replace_once(source, 't.regen+=xU*t.vit,', 't.regen+=t.ext?.renewalLoadout?renewalNaturalHpPerSecond(t)*Math.max(0,1+(t.ext.renewalLoadout.cardSpecial?.hpRecoveryRate??0)/100):xU*t.vit,')
