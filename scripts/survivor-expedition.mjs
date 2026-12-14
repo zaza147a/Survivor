@@ -60,3 +60,31 @@ export function createTimedSoloExpedition(base, isMvp, options) {
   const survivorExpedition = options ? {stageCount, mvpId: mvpId ?? null} : undefined;
   return {...base, runLength: EXPEDITION_SECONDS, waves, bosses, survivorExpeditionVersion: 1, survivorExpedition};
 }
+
+// Original map pools are independent of the rendered region. Only verified,
+// available monsters may enter a source map configuration.
+export function sourceMapFinalCandidates(source){
+  for(const [kind,ids] of [["mvp",source?.mvps],["boss",source?.bosses],["elite",source?.monsters?.map(row=>row.id)]]){
+    const pool=[...new Set((ids??[]).filter(id=>typeof id==="string"&&id.length))];
+    if(pool.length)return pool.map(id=>({id,kind}));
+  }
+  return [];
+}
+export function createSourceMapExpedition(region,sourceId,{difficulty=0,finalId=null}={},random=Math.random){
+  if(!Number.isFinite(difficulty)||difficulty<0||difficulty>500)throw new RangeError("invalid difficulty");
+  const source=region?.sources?.find(row=>row.id===sourceId);
+  if(!source||source.verified!==true)throw new Error("Source map not verified");
+  const monsters=source.monsters??[];
+  if(!monsters.length||monsters.some(row=>typeof row.id!=="string"||!Number.isFinite(row.weight)||row.weight<=0))throw new Error("Invalid source monster pool");
+  const candidates=sourceMapFinalCandidates(source);
+  if(!candidates.length)throw new Error("No final enemy");
+  const final=finalId===null?candidates[Math.min(candidates.length-1,Math.floor(Math.max(0,random())*candidates.length))]:candidates.find(row=>row.id===finalId);
+  if(!final)throw new Error("Final enemy not eligible for source map");
+  return {regionId:region.id,scene:region.scene,sourceId,difficulty,duration:EXPEDITION_SECONDS,monsters:monsters.map(row=>({...row})),final:{...final,at:EXPEDITION_SECONDS}};
+}
+// Proposed ordinary-enemy curve: original baseline at the end, independently
+// of difficulty. Final bosses are excluded from time scaling.
+export function ordinaryMonsterGrowth(seconds,start=.3){
+  if(!Number.isFinite(seconds)||!Number.isFinite(start)||start<=0||start>1)throw new RangeError("invalid growth");
+  return start+(1-start)*Math.max(0,Math.min(1,seconds/EXPEDITION_SECONDS));
+}
