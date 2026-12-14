@@ -1,8 +1,10 @@
 // Taiwan Renewal reference: docs/TAIWAN_RENEWAL_DAMAGE.md.
 // Pure reference lanes; no Coffee state. Inputs are explicit combat components.
 // Unsupported special skills must not silently enter the ordinary lanes.
-const floor=Math.floor;
-export function twRate(value,rate){return rate<1?Math.ceil(value*rate):floor(value*rate);}
+// Snap binary floating-point noise at integer boundaries only.
+const snap=v=>Math.abs(v-Math.round(v))<1e-9?Math.round(v):v;
+const floor=v=>Math.floor(snap(v));
+export function twRate(value,rate){return rate<1?Math.ceil(snap(value*rate)):floor(value*rate);}
 export function twSize(value,rate){return floor(value*rate);}
 export function twStatusMatk(level,{int,dex,luk}){return floor(level/4)+floor(int*1.5)+floor(dex/5)+floor(luk/3);}
 export function twWeaponAtk({base,primary,level,refineAtk=0,overrefineAtk=0,extra=0,size=1,arrowAtk=0,roll=0,maximize=false,critical=false,bow=false}){
@@ -33,4 +35,19 @@ export function twMagic({statusMatk,weaponMatk,otherMatk=0,amplificationLevel=0,
  const afterDefense=floor(effective*skillRatio*(1000+hardMdef)/(1000+10*hardMdef)-softMdef);
  const single=Math.max(0,floor(afterDefense*element*(1+skillBonus/100)/split)*split);
  return {base,effective,afterDefense,single,damage:single*hits};
+}
+
+// Screenshot TF1/TF2 table. Refuse the missing level-5 TF2 and +16
+// promotion ambiguity rather than substituting a different server's rules.
+export function twWeaponMatk({base,level,refine=0,bow=false,roll=0,overroll=0}){
+ if(![base,level,refine,roll,overroll].every(Number.isFinite)||base<0||!Number.isInteger(level)||level<1||level>5||!Number.isInteger(refine)||refine<0||refine>=16||roll<0||roll>=1||overroll<0||overroll>=1)return null;
+ const tf1=[0,2,3,5,7,10][level],tf2=[0,3,5,8,14][level];
+ const amount=bow?base:base+tf1*refine;
+ const lo=floor(amount*(1-.1*level)),hi=floor(amount*(1+.1*level));
+ const overcount=bow?0:Math.max(0,level+refine-8);
+ if(overcount&&tf2===undefined)return null;
+ const overmax=overcount?overcount*tf2:0;
+ // Screenshot gives a single 1..TF2*overcount random interval.
+ const over=overmax?1+floor(overroll*overmax):0;
+ return {lo,hi,overmax,over,damage:lo+floor(roll*(hi-lo+1))+over};
 }
