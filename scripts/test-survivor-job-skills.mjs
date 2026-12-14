@@ -3216,6 +3216,34 @@ test("Stone Curse uses delayed petrification, Earth defense, and breaks on a lat
   assert.equal(enemy.hp, 990);
 });
 
+test("Stone Curse chance and natural expiration are consistent at every rank", () => {
+  for (let rank = 1; rank <= 10; rank++) {
+    const enemy = {x: 32, y: 0, hp: 1000, maxHp: 1000, def: {}};
+    const queue = [];
+    const game = {time: 0, player: {x: 0, y: 0}, schedule: (delay, run) => queue.push({at: game.time + delay, run})};
+    const chance = (20 + 4 * rank) / 100;
+    const castStone = roll => abilities.survivorStoneCurse(game, enemy, renewal.stone_curse, rank, () => roll);
+    assert.equal(castStone(chance), true);
+    assert.equal(queue.length, 0);
+    assert.equal(castStone(chance - .0001), true);
+    assert.equal(queue[0].at, 5);
+    game.time = 5;
+    queue.shift().run();
+    assert.equal(enemy.freezeUntil, 17);
+    assert.equal(enemy.petrified, true);
+    while (queue.length) {
+      const {at, run} = queue.shift();
+      game.time = at;
+      run();
+    }
+    assert.equal(game.time, 17);
+    assert.equal(enemy.hp, 980);
+    assert.equal(enemy.survivorStone, null);
+    assert.equal(enemy.petrified, false);
+    assert.equal(abilities.survivorEnemyElementOverride(game, enemy, {Element: "Fire"}).Element, "Fire");
+  }
+});
+
 test("Energy Coat applies only to classified non-fixed weapon or magic damage while active", () => {
   const id = "energy_coat";
   const coat = registry[id].create();
@@ -3658,6 +3686,25 @@ test("Lex Divina delays silence, blocks audited monster skills and excludes boss
  assert.equal(abilities.survivorTryElderWillowBolt(game,enemy,10,()=>0),false);
  assert.equal(abilities.survivorLexDivina(game,{def:{id:"elder_willow",boss:true}},6),false);
  game.time=61;assert.equal(!!abilities.survivorEnemySilenced(game,enemy),false);
+});
+
+test("Lex Divina expires at the configured rank duration after its application delay", () => {
+  const durations = [30, 35, 40, 45, 50, 60, 60, 60, 60, 60];
+  for (const [index, duration] of durations.entries()) {
+    const enemy = {def: {id: "elder_willow"}, hp: 100};
+    const queue = [];
+    const game = {time: 0, player: {}, schedule: (delay, run) => queue.push({delay, run})};
+    assert.equal(abilities.survivorLexDivina(game, enemy, index + 1), true);
+    assert.equal(queue[0].delay, 1);
+    assert.equal(!!abilities.survivorEnemySilenced(game, enemy), false);
+    game.time = 1;
+    queue.shift().run();
+    assert.equal(enemy.survivorSilenceUntil, 1 + duration);
+    game.time = duration + .999;
+    assert.equal(abilities.survivorEnemySilenced(game, enemy), true);
+    game.time = duration + 1;
+    assert.equal(abilities.survivorEnemySilenced(game, enemy), false);
+  }
 });
 
 test("Occult Impaction uses rank-scaled weapon damage and two-cell range",()=>{

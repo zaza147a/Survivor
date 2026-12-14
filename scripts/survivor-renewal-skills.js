@@ -1602,7 +1602,7 @@ function survivorStoneActive(game, enemy) {
 }
 
 function survivorClearStone(game, enemy) {
-  if (!survivorStoneActive(game, enemy)) return;
+  if (!enemy.survivorStone?.until) return;
   if (enemy.petrified && enemy.freezeUntil === enemy.survivorStone.until) {
     enemy.freezeUntil = game.time;
     enemy.petrified = false;
@@ -1638,7 +1638,7 @@ function survivorStoneCurse(game, enemy, skill, rank, random) {
       });
     }
     game.schedule(length, () => {
-      if (enemy.survivorStone === stone) enemy.survivorStone = null;
+      if (enemy.survivorStone === stone) survivorClearStone(game, enemy);
     });
   });
   return true;
