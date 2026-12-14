@@ -13,6 +13,8 @@ on:
       - scripts/survivor-renewal-*
       - client/**
 
+  workflow_dispatch:
+
 permissions:
   contents: read
 
