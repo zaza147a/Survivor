@@ -262,7 +262,7 @@
       "source": "npc/re/mobs/dungeons/moc_pryd.txt",
       "region": "pyramid",
       "id": 1038,
-      "nativeId": null,
+      "nativeId": "osiris",
       "name": "Osiris",
       "mvp": true,
       "cards": [
