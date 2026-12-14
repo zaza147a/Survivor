@@ -67,6 +67,7 @@ for (const [def, immune] of [[{id: "lunatic"}, false], [{id: "drake"}, true], [{
 for (const [def,immune] of [[{id:"lunatic"},false],[{id:"drake"},true],[{boss:true},true],[{t3:true},true]]) {
   const enemy={def,x:32,y:0,hp:100,maxHp:100};
   const game={time:10,player:{x:0,y:0},survivorCoins:5,charExp:{jobLevel:10},
+    fxRoom:()=>false,
     damageEnemy(){this.damageCalls=(this.damageCalls??0)+1;}};
   assert.equal(q.survivorEnemyStatusImmune(enemy),immune);
   assert.equal(q.survivorEnemyElementTarget(game,enemy),!immune);
