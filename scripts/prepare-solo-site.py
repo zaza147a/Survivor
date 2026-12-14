@@ -1173,7 +1173,8 @@ for (const [id, node] of Object.entries(Js)) {
         #solo-skill-list li { border-bottom:1px solid #b5c7e485; }
         #solo-skill-list li.solo-banished { background:#e5e8ef; }
         #solo-skill-list li.solo-banished .solo-skill-name { text-decoration:line-through; }
-        .solo-skill-name { display:flex; align-items:center; gap:4px; overflow-wrap:anywhere; }
+        .solo-skill-name { display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-width:0; overflow-wrap:anywhere; }
+        .solo-skill-description { flex:0 0 100%; font-size:11px; line-height:1.4; white-space:pre-wrap; }
         .solo-skill-name img { width:20px; height:20px; object-fit:contain; flex:none; }
         .solo-skill-grid input { width:100%; min-width:0; height:29px; padding:2px 4px;
             color:inherit; border:1px solid #99afd6; border-radius:5px; background:#fff; font:inherit; }
