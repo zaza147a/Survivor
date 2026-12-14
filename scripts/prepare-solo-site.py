@@ -245,6 +245,27 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   const result=twPhysical({statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk:ctx.equipAtk??0,masteryAtk:survivorWeaponMasteryBonus(stats.ext),statusElement:neutral/100,element:attr/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),atkRate:damageRates.atkRate??0,rangeRate:ranged?damageRates.rangedDamage??0:damageRates.meleeDamage??0,criticalRate:damageRates.criticalDamage??0,critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreDefense:survivorFusionWeaponHit(game,hit)});
   return result?result.damage*accuracy.profile.multiplier:null;
 }
+// Explicit per-hit skill ratio; never infer a ratio from Coffee total damage.
+function survivorTaiwanMagicDamage(game,enemy,hit){
+  const ctx=game.stats.ext?.renewalLoadout,stats=game.stats;
+  if(hit.final||hit.survivorAttackKind!=="magic"||!Number.isFinite(hit.survivorTaiwanRatio)||!ctx?.complete||ctx.dualWield)return null;
+  const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
+  if(!monster)return null;
+  const item=ctx.mainWeapon?survivorWeaponRecords.get(ctx.mainWeapon.itemId):null;
+  const gear=item?renewalEquippedWeaponStats(item,ctx.mainWeapon):null;
+  if(ctx.mainWeapon&&!gear)return null;
+  const weapon=gear?twWeaponMatk({base:gear.itemMatk,level:gear.weaponLevel,refine:ctx.mainWeapon.refine,bow:item.SubType==="Bow",roll:ge(),overroll:ge()}):{damage:0};
+  if(!weapon)return null;
+  const target=survivorEnemyElementOverride(game,enemy,monster)??monster;
+  const element=renewalCanonicalElement(hit.element);
+  const attr=renewalAttributeRate(survivorAttributeTable,element,target.Element,target.ElementLevel);
+  if(attr===null||attr<0)return null;
+  const rates=ctx.affinityRates??{},damageRates=ctx.damageRates??{};
+  const group=(key,value)=>{const row=rates[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
+  const defender=survivorEffectiveMonsterStats(game,enemy,monster);
+  const result=twMagic({statusMatk:twStatusMatk(ctx.level,stats),weaponMatk:weapon.damage,otherMatk:ctx.otherMatk??0,matkRate:damageRates.matkRate??0,raceRate:group("magicDamageRace",monster.Race),targetElementRate:group("magicDamageElement",target.Element),attackElementRate:group("magicAttackElement",element),skillRatio:hit.survivorTaiwanRatio,hardMdef:hit.ignoreDefense?0:defender.hardMdef,softMdef:hit.ignoreDefense?0:defender.softMdef,element:hit.survivorIgnoreElement?1:attr/100});
+  return result?result.damage*(hit.survivorRunDamageRate??1):null;
+}
 function survivorDamageAfterDefense(game,enemy,damage,hit){
   if(damage<=0||hit.final||hit.survivorFireExtra)return damage;
   const derived=game.stats.ext?.renewalDerived;
@@ -559,12 +580,12 @@ const survivorPrimaryStatHelp={
                           'const C=survivorDisplaySplitHit(this,survivorAccuracy?.profile.hits??1,()=>this.addNumber(y,e.x,e.y,g,r?13215050:f?16769126:u>1?gM:u<1?yM:s.numColor??16777215,f?1.8:1.6,f));')
     # Replace, rather than multiply, the native element factor for mapped basic attacks.
     source = replace_once(source, 'const u=s.element?wS(s.element,e.def.id):this.hitElementMult(s.src,e.def.id);',
-                          'const survivorElementRate=s.survivorIgnoreElement?100:survivorOriginalHitElement(this,e,s);if(survivorElementRate!==null&&survivorElementRate<=0)return;const u=s.survivorIgnoreElement?1:survivorElementRate===null?(s.element?wS(s.element,e.def.id):this.hitElementMult(s.src,e.def.id)):survivorElementRate/100;')
+                          'const survivorElementRate=s.survivorIgnoreElement?100:survivorOriginalHitElement(this,e,s);if(survivorElementRate!==null&&survivorElementRate<=0&&!survivorAccuracy)return;const u=s.survivorIgnoreElement?1:survivorElementRate===null?(s.element?wS(s.element,e.def.id):this.hitElementMult(s.src,e.def.id)):survivorElementRate/100;')
     # Apply only to explicitly classified original basic weapon hits.
     source = replace_once(source, 'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0))',
                           'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0)+(s.survivorCritical===true?(n.ext?.renewalLoadout?.damageRates?.criticalDamage??0)/100:0)+(n.ext?.songCritDamage??0))')
     source = replace_once(source, 'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i,s)));',
-                          'let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorTaiwanBasicDamage(this,e,s,survivorAccuracy)??survivorDamageAfterDefense(this,e,t*i*(s.survivorCritical!==undefined&&we[s.src]?.tags?.includes("ranged")?Math.max(0,1+(n.ext?.renewalLoadout?.damageRates?.rangedDamage??0)/100):1),s),s)));')
+                          'let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorTaiwanBasicDamage(this,e,s,survivorAccuracy)??survivorTaiwanMagicDamage(this,e,s)??survivorDamageAfterDefense(this,e,t*i*(s.survivorCritical!==undefined&&we[s.src]?.tags?.includes("ranged")?Math.max(0,1+(n.ext?.renewalLoadout?.damageRates?.rangedDamage??0)/100):1),s),s)));')
     source = replace_once(source,
                           'p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1',
                           'Math.min(p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1,survivorSuitonAt(this,p)?2/3:1,survivorEsEffectActive(this,p,\"ro_sl_swoo\")?.25:1)')
