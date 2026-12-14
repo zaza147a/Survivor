@@ -1,0 +1,36 @@
+// Taiwan Renewal reference: docs/TAIWAN_RENEWAL_DAMAGE.md.
+// Pure reference lanes; no Coffee state. Inputs are explicit combat components.
+// Unsupported special skills must not silently enter the ordinary lanes.
+const floor=Math.floor;
+export function twRate(value,rate){return rate<1?Math.ceil(value*rate):floor(value*rate);}
+export function twSize(value,rate){return floor(value*rate);}
+export function twStatusMatk(level,{int,dex,luk}){return floor(level/4)+floor(int*1.5)+floor(dex/5)+floor(luk/3);}
+export function twWeaponAtk({base,primary,level,refineAtk=0,overrefineAtk=0,extra=0,size=1,arrowAtk=0,roll=0,maximize=false,critical=false,bow=false}){
+ if(![base,primary,level,refineAtk,overrefineAtk,extra,size,arrowAtk,roll].every(Number.isFinite)||roll<0||roll>1||level<1)return null;
+ const lo=floor(base*(1+primary/200-level*.05)),hi=floor(base*(1+primary/200+level*.05));
+ const rolled=critical||maximize?hi:lo+Math.min(hi-lo,floor(roll*(hi-lo+1)));
+ return {lo,hi,rolled,damage:twSize(rolled+refineAtk+(bow?0:overrefineAtk)+extra,size)+arrowAtk};
+}
+export function twPhysical({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAtk=0,hand="right",statusElement=1,element=1,race=0,size=0,targetElement=0,enemyClass=0,atkRate=0,rangeRate=0,criticalRate=0,critical=false,skillRatio=1,hardDef=0,softDef=0,skillEquipRate=0,skillBuffRate=0,handMastery=1,constant=0,ignoreDefense=false}){
+ const values=[statusAtk,weaponAtk,equipAtk,masteryAtk,strongAtk,statusElement,element,race,size,targetElement,enemyClass,atkRate,rangeRate,criticalRate,skillRatio,hardDef,softDef,skillEquipRate,skillBuffRate,handMastery,constant];
+ if(!values.every(Number.isFinite)||!["right","left"].includes(hand)||element<0||statusElement<0||hardDef<0)return null;
+ const crit=critical&&hand==="right";
+ const front=twRate(statusAtk*(hand==="right"?2:1),statusElement)+masteryAtk+strongAtk;
+ const base=weaponAtk+equipAtk;
+ const cardRate=(1+race/100)*(1+size/100)*(1+targetElement/100)*(1+enemyClass/100);
+ const rear=twRate(twRate(base,cardRate)+floor(base*atkRate/100),element*(hand==="left"?.75:1));
+ const total=twRate(front+rear,(1+rangeRate/100)*(1+(crit?criticalRate:0)/100));
+ const beforeDefense=floor(total*skillRatio);
+ const afterDefense=ignoreDefense?beforeDefense:floor(beforeDefense*(4000+hardDef)/(4000+10*hardDef))-softDef;
+ const afterSkill=twRate(twRate(afterDefense,1+skillEquipRate/100),1+skillBuffRate/100)+constant;
+ return {front,rear,total,beforeDefense,afterDefense,damage:Math.max(0,floor(afterSkill*handMastery*(crit?1.4:1)))};
+}
+export function twMagic({statusMatk,weaponMatk,otherMatk=0,amplificationLevel=0,matkRate=0,raceRate=0,targetElementRate=0,attackElementRate=0,resistElement=0,resistRace=0,resistClass=0,resistSize=0,skillRatio=1,hardMdef=0,softMdef=0,element=1,skillBonus=0,split=1,hits=1}){
+ const values=[statusMatk,weaponMatk,otherMatk,amplificationLevel,matkRate,raceRate,targetElementRate,attackElementRate,resistElement,resistRace,resistClass,resistSize,skillRatio,hardMdef,softMdef,element,skillBonus,split,hits];
+ if(!values.every(Number.isFinite)||hardMdef<0||element<0||!Number.isInteger(split)||split<1||!Number.isInteger(hits)||hits<1)return null;
+ const base=floor((statusMatk+weaponMatk)*(1+.05*amplificationLevel))+otherMatk;
+ const effective=floor(base*(1+matkRate/100)*(1+raceRate/100)*(1+targetElementRate/100)*(1+attackElementRate/100)*(1-resistElement/100)*(1-resistRace/100)*(1-resistClass/100)*(1-resistSize/100));
+ const afterDefense=floor(effective*skillRatio*(1000+hardMdef)/(1000+10*hardMdef)-softMdef);
+ const single=Math.max(0,floor(afterDefense*element*(1+skillBonus/100)/split)*split);
+ return {base,effective,afterDefense,single,damage:single*hits};
+}
