@@ -598,3 +598,14 @@ test("Renewal base HP uses the job curve before equipped bonuses and VIT", async
  assert.equal(renewalCardReflection(0,"magic",cards,()=>0),0);
  assert.equal(renewalCardReflection(999,null,cards,()=>0),0);
  });
+
+test("Kraken grants two skills and parses skill-triggered bleeding separately",()=>{
+ const card=Object.values(items.items).find(row=>row.Id===4525);
+ assert.ok(card);
+ const p=renewalCollectEquipmentSkills([card]);
+ assert.equal(p.granted.TF_HIDING,1);
+ assert.equal(p.granted.RG_RAID,1);
+ assert.deepEqual(p.onSkillAutocasts,[{trigger:"RG_RAID",skill:"NPC_WIDEBLEEDING",level:1,rate:250,flag:1}]);
+ assert.deepEqual(p.autocasts,[]);
+ assert.deepEqual(renewalCollectEquipmentSkills([]).onSkillAutocasts,[]);
+});
