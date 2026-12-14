@@ -135,7 +135,7 @@ try{
    await job.selectOption(entry.id);
    const cards=await page.locator('#survivor-preview-skills button[data-skill]').evaluateAll(xs=>xs.map(x=>({id:x.dataset.skill,name:x.querySelector('strong')?.textContent,enabled:!x.disabled,icon:x.querySelector('img')?.getAttribute('src')})));
    assert.ok(cards.length,'No cards: '+entry.id);
-   for(const card of cards){assert.ok(card.name?.trim(),card.id);if(card.enabled&&!all.has(card.id))all.set(card.id,entry.id);}
+   for(const card of cards){assert.ok(card.name?.trim(),card.id);assert.ok(card.enabled && catalog[card.id] && !['review','tradeBonus','refineBonus','copySelection'].includes(catalog[card.id].kind),'Unavailable skill visible: '+card.id);if(card.enabled&&!all.has(card.id))all.set(card.id,entry.id);}
    evidence.jobs.push({...entry,cards});
  }
  const expected=Object.entries(catalog).filter(([id,skill])=>!["tradeBonus","refineBonus","copySelection"].includes(skill.kind)).map(([id])=>id).sort();
