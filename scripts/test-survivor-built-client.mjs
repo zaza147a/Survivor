@@ -475,6 +475,19 @@ function verifyDirectExpeditionRewards() {
 }
 verifyDirectExpeditionRewards();
 
+// Focused built-client regression: keep real loadout, card, combat and reward
+// assertions above; do not report unexecuted skill or expedition matrices as passed.
+if (process.env.SURVIVOR_BUILT_SCOPE === "core") {
+  const summary = ["建置後核心回歸通過：裝備、卡片、基礎戰鬥及直接獎勵"];
+  const pending = ["全技能引擎矩陣與完整遠征未執行"];
+  console.log([...summary, ...pending].join("\n"));
+  if (process.argv[3]) writeFileSync(process.argv[3], JSON.stringify({
+    scope: "core", automatedPassed: true, summary, pending, skills: []
+  }, null, 2) + "\n");
+  process.exit(0);
+}
+
+
 function loadExpeditionMap(mapName) {
   const stageMap = json(`maps/${mapName}/map.json`);
   return {...stageMap, name: mapName, ambient: null,
