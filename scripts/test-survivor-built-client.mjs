@@ -45,7 +45,7 @@ const impactEntry = "function coffeePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout};';
+source += '\nexport const survivorAudit={survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -80,6 +80,19 @@ for (const [def,immune] of [[{id:"lunatic"},false],[{id:"drake"},true],[{boss:tr
   assert.equal(game.damageCalls,1);
   assert.equal(!!enemy.survivorFling,!immune);
   if(immune) assert.equal(q.survivorQuagmireCast(game,{},q.survivorRenewal.ro_wz_quagmire,enemy,1),false);
+}
+// Verify the real mapped-monster resistance adapter and poison entry.
+{
+ const enemy={def:{id:"lunatic"},x:0,y:0,hp:100,maxHp:100};
+ const game={time:10,charExp:{level:1},schedule(){},fxRoom:()=>false};
+ const effect=q.survivorMonsterStatus(game,enemy,"poison",1,18);
+ assert.ok(effect.chance>0&&effect.chance<1);
+ assert.ok(effect.duration>0&&effect.duration<18);
+ assert.equal(q.survivorEnvenomPoison(game,enemy,1,()=>effect.chance,{chance:1,duration:18}),false);
+ assert.equal(q.survivorEnvenomPoison(game,enemy,1,()=>0,{chance:1,duration:18}),true);
+ assert.equal(enemy.survivorPoisonEnd,game.time+effect.duration);
+ assert.deepEqual(q.survivorMonsterStatus(game,{def:{id:"drake"}},"poison",1,18),{chance:0,duration:0});
+ assert.deepEqual(q.survivorMonsterStatus(game,{def:{id:"unmapped_qa"}},"poison",.5,18),{chance:.5,duration:18});
 }
 const prefix=new URL('assets/',output);
 const json=name=>JSON.parse(readFileSync(new URL(name,prefix)));

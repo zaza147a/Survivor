@@ -1719,7 +1719,8 @@ function survivorLexDivina(game,enemy,rank){
     if(enemy.survivorSilencePending!==token)return;
     delete enemy.survivorSilencePending;
     if(!survivorSageOrdinaryTarget(game,enemy)||game.player.dead)return;
-    enemy.survivorSilenceUntil=game.time+survivorRenewalValue(survivorRenewal.ro_pr_lexdivina.duration2,rank)/1000;
+    const outcome=survivorMonsterStatus(game,enemy,"silence",1,survivorRenewalValue(survivorRenewal.ro_pr_lexdivina.duration2,rank)/1000);
+    if((game.auditStatusRoll?.()??Math.random())<outcome.chance)enemy.survivorSilenceUntil=game.time+outcome.duration;
   });
   return true;
 }
@@ -1969,6 +1970,23 @@ function survivorEnemyStatusImmune(enemy) {
   if (enemy.def?.boss || enemy.def?.t3) return true;
   const {Modes: modes}=survivorOriginalMonster(enemy) ?? {};
   return !!(modes?.Mvp || modes?.StatusImmune);
+}
+// A missing source level or original monster record retains native behavior.
+// Custom durations are already effective baseline seconds, so remove the
+// original fixed extension before applying the natural resistance formula.
+function survivorMonsterStatus(game,enemy,status,chance,duration){
+  if(survivorEnemyStatusImmune(enemy))return {chance:0,duration:0};
+  const original=survivorOriginalMonster(enemy),level=game.charExp?.level;
+  if(!original||!Number.isFinite(level))return {chance,duration};
+  const stats=survivorEffectiveMonsterStats(game,enemy,original);
+  const extensions={poison:2000,silence:2000,stun:500,freeze:3000,blind:2000,sleep:2000,stone:3000};
+  // Survivor uses short custom durations; scale those directly with natural
+  // resistance instead of importing the original fixed time extension twice.
+  const natural=renewalNaturalStatus({status,rate:Math.round(chance*10000),
+    durationMs:Math.round(duration*1000),sourceLevel:level,targetLevel:original.Level,
+    targetStats:{vit:original.Vit,int:original.Int,agi:stats.agi,mdef:stats.hardMdef,luk:original.Luk}});
+  if(!natural)return {chance,duration};
+  return {chance:natural.chance,duration:Math.max(.001,(natural.durationMs-(extensions[status]??0))/1000)};
 }
 function survivorEffectiveMonster(game,enemy){
   const original=survivorOriginalMonster(enemy);
@@ -2223,9 +2241,10 @@ function survivorPoisonReactBoost(game,enemy,random=Math.random){
 // Renewal monster poison: one tick per second, independent of native stacking DOT.
 function survivorEnvenomPoison(game,enemy,rank,random=Math.random,options={}){
   if(enemy.dead||enemy.removed||survivorEnemyStatusImmune(enemy)||!Number.isFinite(enemy.maxHp)||enemy.maxHp<=0)return false;
-  if(random()>=(options.chance??(4*rank+10)/100))return false;
   if(enemy.survivorPoisonEnd>game.time)return false;
-  const startedAt=game.time, duration=options.duration??18;
+  const outcome=survivorMonsterStatus(game,enemy,"poison",options.chance??(4*rank+10)/100,options.duration??18);
+  if(random()>=outcome.chance)return false;
+  const startedAt=game.time, duration=outcome.duration;
   const end=startedAt+duration;
   let tickNumber=1;
   enemy.survivorPoisonEnd=end;
