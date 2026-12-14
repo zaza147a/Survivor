@@ -46,7 +46,7 @@ const impactEntry = "function coffeePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot};';
+source += '\nexport const survivorAudit={survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,zA,K5,survivorSharedAttackInterval};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -160,7 +160,7 @@ function verifyStartingCombatAndMonsterStats() {
   }, catalog[1002], 0, ()=>0);
   assert.ok(pickups.some(drop=>drop[0]==="zeny"&&drop[3]>0));
   assert.ok(pickups.some(drop=>drop[0]==="card"&&drop[4]===4001));
-  for (const job of ['archer', 'swordsman']) {
+  for (const job of ['archer', 'gunslinger', 'swordsman']) {
     const character = q.survivorPreviewCharacter(job);
     character.stats = {str: 20, agi: 20, vit: 20, int: 20, dex: 40, luk: 30};
     const game = new q.Is(app, q.Oc(character), {}, {
@@ -181,20 +181,51 @@ function verifyStartingCombatAndMonsterStats() {
       const weapon = game.weapons.find(entry=>entry.id===game.basicAttack);
       game.walk.lineClear=()=>true;
       const aim = {kind:"enemy",e:primary,all:[primary]};
-      if (job === 'archer') {
+      const preview = new Map(q.zA(q.K5(character)));
+      assert.equal(preview.get("ASPD"), String(rows.get("ASPD")));
+      assert.equal(q.survivorSharedAttackInterval(game), (200-rows.get("ASPD"))/50);
+      assert.ok(!preview.has("Celeridad"));
+      const faster = q.K5({...character,stats:{...character.stats,agi:90}});
+      assert.ok(faster.ext.renewalDerived.equipmentAspd>rows.get("ASPD"));
+      assert.equal(faster.haste, q.K5(character).haste, "AGI must not grant cooldown reduction");
+      assert.ok(!weapon.upgradeAspects().includes("pierce"));
+      assert.ok(weapon.upgradeAspects().includes("targets"));
+      assert.ok(!weapon.effects.some(effect=>effect.key==="survivorSplash"));
+      const candidates = new Set(weapon.upgradeAspects().filter(aspect=>aspect!=="targets"));
+      const targetCard = weapon.rollPart(0, undefined, false, Infinity, false, candidates, game);
+      assert.equal(targetCard?.aspect,"targets");
+      assert.equal(targetCard?.amount,1);
+      assert.ok(!q.we.rapid_shower.create().upgradeAspects().includes("pierce"));
+      const hits=[];
+      game.damageEnemy=(enemy,amount,hit)=>{hits.push({enemy,amount,hit});enemy.hp-=amount;};
+      const extra = game.spawnEnemy("lunatic",game.mobHp,false,{x:x+42,y:y+84});
+      game.nearestEnemies=count=>[primary,extra].slice(0,count);
+      if (job !== 'swordsman') {
         game.stats.pierceChance=0;
-        assert.ok(weapon.upgradeAspects().includes("pierce"));
+        const rear = game.spawnEnemy("lunatic",game.mobHp,false,{x:x+90,y});
+        game.rebuildGrid();
         assert.equal(weapon.fire(game,aim),true);
-        assert.ok(game.projectiles.some(projectile=>projectile.pierce>=1));
+        assert.equal(game.projectiles[0].pierce,Infinity);
+        game.updateProjectiles(.16,16);
+        for(const enemy of [primary,secondary,rear])assert.ok(hits.some(hit=>hit.enemy===enemy));
+        assert.ok(!hits.some(hit=>hit.enemy===extra));
+        game.clearCombatFx();
+        hits.length=0;
+        weapon.applyUpgrade(targetCard);
+        assert.equal(weapon.fire(game,aim),true);
+        assert.equal(game.projectiles.length,2);
+        game.updateProjectiles(.2,16);
+        assert.ok(hits.some(hit=>hit.enemy===extra));
       } else {
-        const hits=[];
-        game.damageEnemy=(enemy,amount,hit)=>{hits.push({enemy,amount,hit});enemy.hp-=amount;};
-        game.enemiesInRadius=()=>[primary,secondary];
+        game.enemiesInRadius=(px,py,r)=>[primary,secondary,extra].filter(enemy=>Math.hypot(enemy.x-px,enemy.y-py)<=r);
         assert.equal(weapon.fire(game,aim),true);
-        assert.equal(hits.filter(hit=>hit.enemy===secondary&&hit.hit.part==="Salpicadura").length,1);
-        const initial=weapon.eff("survivorSplash");
-        weapon.applyUpgrade({aspect:"effect",effect:"survivorSplash",amount:1,rarity:0});
-        assert.ok(weapon.eff("survivorSplash")>initial);
+        const splash=hits.find(hit=>hit.enemy===secondary&&hit.hit.part==="Salpicadura");
+        assert.equal(splash.amount,hits.find(hit=>hit.enemy===primary).amount);
+        assert.ok(!hits.some(hit=>hit.enemy===extra));
+        hits.length=0;
+        weapon.applyUpgrade(targetCard);
+        assert.equal(weapon.fire(game,aim),true);
+        assert.ok(hits.some(hit=>hit.enemy===extra&&!hit.hit.part));
       }
     } finally {
       game.destroy();

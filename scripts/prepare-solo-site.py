@@ -95,7 +95,7 @@ function survivorApplyOriginalCard(stats,id){
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
     source = 'import {renewalJobBaseHp} from "./survivor-renewal-stats.mjs";\nconst survivorHpGrowth=' + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-hp.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ';\n' + source
     source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalRankedSkillHitChance,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalRestoreAttackRecovery,renewalPriorityWeaponUpdate,renewalCanUseAttackChannel,renewalEquipmentAspd,renewalEquipmentAspdBonuses,renewalEquipmentRefineBonuses,renewalEquipmentFlatBonuses,renewalCollectDamageRates,renewalApplyDefenseRates,renewalCollectAffinityRates,renewalAffinityMultiplier,renewalEquipmentElement,renewalCanonicalElement,renewalCollectStatusRates,renewalNaturalStatus,renewalWeaponStatusHit,renewalApplyPlayerStatus,renewalPlayerStatusBlocks,renewalCollectEquipmentSkills,renewalRollEquipmentAutocasts,renewalConditionalEquipmentBonuses} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalRankedSkillHitChance,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalVariableCastFactor,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalRestoreAttackRecovery,renewalPriorityWeaponUpdate,renewalCanUseAttackChannel,renewalEquipmentAspd,renewalEquipmentAspdBonuses,renewalEquipmentRefineBonuses,renewalEquipmentFlatBonuses,renewalCollectDamageRates,renewalApplyDefenseRates,renewalCollectAffinityRates,renewalAffinityMultiplier,renewalEquipmentElement,renewalCanonicalElement,renewalCollectStatusRates,renewalNaturalStatus,renewalWeaponStatusHit,renewalApplyPlayerStatus,renewalPlayerStatusBlocks,renewalCollectEquipmentSkills,renewalRollEquipmentAutocasts,renewalConditionalEquipmentBonuses} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
@@ -234,7 +234,7 @@ function survivorSharedAttackInterval(game){
   if(Number.isFinite(base)&&native&&game.basicAttack===game.weaponBasic&&!game.buffValue("adrenaline")){
     const nativeBase=native.cdBase??native.cooldown();
     const haste=game.stats.haste+native.mod(game).cd+game.buffValue("haste")/100;
-    const interval=renewalReplaceBasicCooldown(fallback,nativeBase,base,haste,(1/.6-1)/99*game.stats.agi,rate);
+    const interval=renewalReplaceBasicCooldown(fallback,nativeBase,base,haste,0,rate);
     if(interval!==null)return interval;
   }
   return renewalCapBasicInterval(Number.isFinite(base)?base:fallback,rate)??.14;
@@ -394,7 +394,7 @@ function survivorRefreshRenewalStats(stats){
   }
   stats.ext.renewalDerived.flee+=(stats.ext.renewalMonkFlee??0)+(stats.ext.renewalField?.id==="ro_sa_violentgale"?3*stats.ext.renewalField.rank:0);
   const skillAgiRate=survivorMountedAspdRate(context.mounted,stats.ext.renewalCavalierMastery,quicken||stats.ext.renewalOnehandQuicken)+survivorBookAspdRate(context,stats.ext.renewalAdvancedBook)+(stats.ext.renewalStarComfort??0)+(stats.ext.renewalStarDevilRate??0)+(stats.ext.songAspd??0)+(stats.ext.renewalMusicLesson??0);
-  const baseAspd=context.complete?renewalBaseAspd(survivorAspdTable,context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand,skillAgiRate}):null;
+  const baseAspd=renewalBaseAspd(survivorAspdTable,context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand,skillAgiRate});
   if(stats.ext.survivorAdjustment){
     stats.ext.renewalDerived.hit-=30;
     stats.ext.renewalDerived.flee+=30;
@@ -441,6 +441,15 @@ function survivorRefreshRenewalStats(stats){
                           '(!renewalLoot&&this.dropPickup("zeny",e.x+20,e.y-10,Math.round(e.def.exp*.6)*this.partyZeny(e)))')
     source = replace_once(source, 'this.dropPickup("zeny",e.x+16,e.y-8,(15+e.def.exp*3)*this.partyZeny(e))):(ge()<.22&&',
                           '(!renewalLoot&&this.dropPickup("zeny",e.x+16,e.y-8,(15+e.def.exp*3)*this.partyZeny(e)))):(!renewalLoot&&ge()<.22&&')
+    # Both allocation and character inspection use the live Renewal stat projection.
+    start = source.index("function zA(a){")
+    end = source.index("function a$(a){", start)
+    source = source[:start] + '''function zA(stats){
+      const rows=survivorStatusRows(stats);
+      rows.splice(1,0,["自然回復",`${Qe(stats.regen,2)} HP/s`],["近戰 ATK",Math.round(stats.atk)],["遠程 ATK",Math.round(stats.atkRanged)],["MATK",Math.round(stats.matk)]);
+      rows.push(["素質變動詠唱縮減",`${Qe((1-renewalVariableCastFactor(stats))*100,1)}%`]);
+      return rows.map(([label,value])=>[label,String(value)]);
+    }''' + source[end:]
     # Use the same Renewal values in the character panel and the live run.
     start = source.index('const le=L(),Ge=T1(t),Pe=le.pierceChance+_E(Ge),Je=')
     end = source.index('const $t=bb(t);Se("cp-stats")', start)
@@ -672,7 +681,7 @@ function survivorRefreshRenewalStats(stats){
          'return this.basicAttack&&Tj(this.basicAttack)&&e.push(this.basicAttack),coffeeDeities(this,e).filter(id=>!survivorBanned(this,id))'),
         ('s.length||s.push(X8),s.sort((i,r)=>Number(r.isNew)-Number(i.isNew))', 's.sort((i,r)=>Number(r.isNew)-Number(i.isNew))'),
         ('choose(e){if(this.hand=null,e.id==="potion")',
-         'choose(e){this.hand=null;if(e&&survivorLevelCard(this,e.id)){if(e.id==="potion")'),
+         'choose(e){this.hand=null;if(e&&survivorLevelCard(this,e.id)&&(!e.upgrade||survivorAllowedUpgrade(e.upgrade))){if(e.id==="potion")'),
         ('coffeePassiveLearn(this,e.id);this.pendingLevelUps--',
          'coffeePassiveLearn(this,e.id);}this.pendingLevelUps--'),
         ('onLevelUp:T=>{const q=W;if(q.autoPick)',
@@ -964,22 +973,39 @@ function survivorCreditRunZeny(character,result){
                           '"양손도끼","활","권총","라이플","샷건","개틀링건","그레네이드건","수리검","카타르"]);')
     source = replace_once(source, '샷건:"atk_gun",수리검:"atk_shuriken"',
                           '샷건:"atk_gun",개틀링건:"atk_gun",그레네이드건:"atk_gun",수리검:"atk_shuriken"')
-    source = 'import {renewalBaseStats} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalBaseStats,renewalNaturalHpPerSecond} from "./survivor-renewal-stats.mjs";\n' + source
     source = replace_once(source, 't.atkRanged=t.atk+o+3*s,t.atk+=3*o,t.matk+=3*P0(t.int),t.doubleChance+=IP*t.dex,',
                           'const level=t.ext?.renewalLoadout?.level;if(Number.isInteger(level)&&level>0){const melee=renewalBaseStats(level,t),ranged=renewalBaseStats(level,t,"Bow");const song=t.ext.songAtkMultiplier??1;t.atkRanged=t.atk+2*ranged.statusAtk*song;t.atk+=2*melee.statusAtk*song;t.matk+=melee.statusMatk;t.critChance+=melee.criticalTenths/1000-.03;}else{t.atkRanged=t.atk+o+3*s;t.atk+=3*o;t.matk+=3*P0(t.int);t.critChance+=tU*t.luk;}')
     source = replace_once(source, 't.maxHp*=1+_U*t.vit+t.maxHpPct',
                           't.maxHp=t.ext?.renewalLoadout?.baseHp?(t.maxHp+t.ext.renewalLoadout.baseHp*t.vit/100)*(1+t.maxHpPct)*(t.ext.songMaxHpMultiplier??1):t.maxHp*(1+_U*t.vit+t.maxHpPct)')
     source = replace_once(source, 't.critChance+=tU*t.luk,t.flee+=oU*t.luk,t.doubleChance+=sU*t.luk,', 't.flee+=oU*t.luk,')
-    # Add one guaranteed pass-through to ranged basics while retaining the existing chance roll.
-    source = replace_once(source, 'pierce:(s.coffeePierce?.()==null?', 'pierce:(this.id===a.basicAttack&&!(s.pierce?.(n)>0)&&!(s.coffeePierce?.()>0)?1:0)+(s.coffeePierce?.()==null?')
-    # Use the native effect-upgrade path so saved upgrades, rerolls and auto-pick work as usual.
-    source = replace_once(source, '_(this,"firedBow",!1);this.cfg=o}shoots(a)',
-                          '_(this,"firedBow",!1);this.cfg=o;if(On(this))this.effects=[...this.effects,{key:"survivorSplash",label:"濺射傷害",base:.15,step:.05,max:1,fmt:"pct",when:game=>game.basicAttack===this.id}]}shoots(a)')
-    # A landed melee basic adds splash at the impact point, through the native damage channel.
+    source = replace_once(source, 't.haste+=aU*t.agi,', 't.haste+=t.ext?.renewalLoadout?0:aU*t.agi,')
+    source = replace_once(source, 't.regen+=xU*t.vit,', 't.regen+=t.ext?.renewalLoadout?renewalNaturalHpPerSecond(t):xU*t.vit,')
+    # Ranged basics pierce every enemy along the projectile's normal path.
+    source = replace_once(source, 'pierce:(s.coffeePierce?.()==null?', 'pierce:(this.id===a.basicAttack?Infinity:s.coffeePierce?.()==null?')
+    source = replace_once(source, 'aimX:h,aimY:p,splash:u,life:Th.life',
+                          'aimX:h,aimY:p,pierce:this.id===a.basicAttack?Infinity:0,splash:u,life:Th.life')
+    source = replace_once(source, 'm=this.upgradeAspects().filter(g=>!(c&&g==="count")', 'm=this.upgradeAspects().filter(g=>g!=="pierce"&&!(c&&g==="count")')
+    source = replace_once(source, 'piercesAll(){var a,o;return(((o=(a=this.cfg).pierce)',
+                          'piercesAll(){var a,o;return On(this)||(((o=(a=this.cfg).pierce)')
+    source = replace_once(source, 'this.cfg.aim==="ring"?"area":this.piercesAll()?"pierce":',
+                          'this.cfg.aim==="ring"?"area":!On(this)&&this.piercesAll()?"pierce":')
+    # Both basic attack classes read the persisted target card counter.
+    source = replace_once(source, 'targets(a){return 1+this.up.targets+this.mod(a).targets}aim(a){const o=this.cfg.range??600;',
+                          'targets(a){return 1+a.sharedUpgrades(this).up.targets+this.mod(a).targets}aim(a){const o=this.cfg.range??600;')
+    source = replace_once(source, 'targets(a){const o=this.mod(a);return 1+o.count+o.targets}',
+                          'targets(a){const o=this.mod(a);return 1+o.count+o.targets+(On(this)?a.sharedUpgrades(this).up.targets:0)}')
+    source = replace_once(source, 'return this.cfg.cone?this.cfg.coneByReach?["dmg","cd","reach","count"]',
+                          'if(On(this))return ["dmg","cd","reach","targets"];return this.cfg.cone?this.cfg.coneByReach?["dmg","cd","reach","count"]')
+    source = replace_once(source, 'upgradeAspects(){const e=HU[this.type].aspects;return this.aspects().filter(a=>e.includes(a))}',
+                          'upgradeAspects(){const e=HU[this.type].aspects;return this.aspects().filter(a=>a!=="pierce"&&(e.includes(a)||On(this)&&a==="targets"))}')
+    # Full-damage splash applies on landed melee basics, excluding direct targets.
+    source = replace_once(source, 'function ZP(t,e,a,o,s={})', 'function ZP(t,e,a,o,s={},exclude)')
+    source = replace_once(source, 'r!==e&&t.damageEnemy(r,a,n)', 'r!==e&&!exclude?.has(r)&&t.damageEnemy(r,a,n)')
     source = replace_once(source, 'g&&a.addFx(g),a.damageEnemy(v,h,{knock:40,fromX:d.x,fromY:d.y,...u})',
                           'const hpBeforeSplash=v.hp;g&&a.addFx(g),a.damageEnemy(v,h,{knock:40,fromX:d.x,fromY:d.y,...u})')
     source = replace_once(source, 'ZP(a,v,c*r.splash,Iu(a,r),u)}return!0}shootArrows',
-                          'ZP(a,v,c*r.splash,Iu(a,r),u);if(this.id===a.basicAttack&&v.hp<hpBeforeSplash){const splash={...r,splash:r.splash+this.eff("survivorSplash"),splashR:Math.max(r.splashR,1)};ZP(a,v,c*(splash.splash-r.splash),Iu(a,splash),u)}}return!0}shootArrows')
+                          'ZP(a,v,c*r.splash,Iu(a,r),u);if(this.id===a.basicAttack&&v.hp<hpBeforeSplash)ZP(a,v,h,Hs*a.stats.areaMult*(1+r.area),u,m)}return!0}shootArrows')
     # Save independent cooldowns without serializing casts, targets or idle retry timers.
     source = replace_once(source, 'saveState(){return{id:this.id,level:this.level,rank:this.rank,',
                           'saveState(){return{id:this.id,level:this.level,rank:this.rank,...renewalSaveWeaponCooldown(this),')

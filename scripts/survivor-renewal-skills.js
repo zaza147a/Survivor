@@ -128,6 +128,9 @@ function survivorAttackCard(id) {
   return !!skill && (skill.kind === "attack" || (skill.kind === "native" && survivorNativeAttackIds.has(id)));
 }
 function survivorLevelCard(game,id) { return !!id && (id === game.basicAttack || survivorAttackCard(id)); }
+function survivorAllowedUpgrade(upgrade){
+  return (upgrade.parts??[upgrade]).every(part=>part.aspect!=="pierce"&&part.effect!=="survivorSplash");
+}
 function survivorRestoredLevelChoices(game, hand) {
   const cards = Array.isArray(hand?.level) ? hand.level : [];
   if (!cards.length) return game.rollChoices();
@@ -137,7 +140,7 @@ function survivorRestoredLevelChoices(game, hand) {
     if (!card || !survivorLevelCard(game,card.id) || game.banished.has(card.id) || survivorBanned(game, card.id)) return false;
     if (card.isNew) return card.rank === 1 && fresh.has(card.id);
     const weapon = game.weapons.find(weapon => weapon.id === card.id);
-    return !!weapon && !!card.upgrade && card.rank === weapon.rank + 1 && !coffeeBlocksUpgrade(game, card.id);
+    return !!weapon && !!card.upgrade && survivorAllowedUpgrade(card.upgrade) && card.rank === weapon.rank + 1 && !coffeeBlocksUpgrade(game, card.id);
   });
   return valid.length ? valid : game.rollChoices();
 }
@@ -3639,7 +3642,7 @@ function survivorSetSkillCastTime(weapon, skill){
     const fixed = survivorRenewalValue(skill.fixed,rank);
     if(variable<=0)return Math.max(0,fixed)/1000;
     // Renewal skill.cpp and skill.conf use a 530 stat scale for variable cast only.
-    const statFactor=1-Math.sqrt(Math.max(0,Math.min(530,2*(stats.dex??0)+(stats.int??0)))/530);
+    const statFactor=renewalVariableCastFactor(stats);
     const haste=Math.max(0,(stats.castHaste??0)+(weapon.mod(game).cast??0)+(game.buffValue?.("castHaste")??0));
     const song=skill.magic?1-Math.max(0,1-(stats.ext?.songCast??0))*Math.max(0,1-(stats.ext?.priestCast??0)):0;
     const reduced=survivorWizardVariableCast(game,weapon.id,variable)*statFactor*(1-song)/(1+haste);

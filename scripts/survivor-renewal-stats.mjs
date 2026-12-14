@@ -331,6 +331,16 @@ export function renewalCardEffects(card){
   return {effects,indexed,flags,skills,unsupported,complete:unsupported.length===0};
 }
 
+// Only variable cast time is affected by the original DEX/INT stat term.
+export function renewalVariableCastFactor({dex=0,int=0}={}){
+  return 1-Math.sqrt(Math.max(0,Math.min(530,2*dex+int))/530);
+}
+
+// Pinned status_calc_regen and the 6000 ms natural HP recovery interval.
+export function renewalNaturalHpPerSecond({vit=0,maxHp=1}={}){
+  return (Math.trunc(vit/5)+Math.max(1,Math.trunc(maxHp/200)))/6;
+}
+
 // Renewal player attack delay: 20 milliseconds per point below 200 ASPD.
 // Game speed is a simulation-clock multiplier, never a character stat.
 export function renewalAspdInterval(aspd){
