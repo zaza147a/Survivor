@@ -8639,6 +8639,36 @@
       "Weight": 10,
       "npcSell": null,
       "category": "zeny"
+    },
+    "Osiris_Card": {
+      "Id": 4144,
+      "AegisName": "Osiris_Card",
+      "Name": "Osiris Card",
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "Script": "bonus bRestartFullRecover;",
+      "source": "item_db_etc.yml",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Amon_Ra_Card": {
+      "Id": 4236,
+      "AegisName": "Amon_Ra_Card",
+      "Name": "Amon Ra Card",
+      "Locations": {
+        "Shoes": true
+      },
+      "Script": "bonus bAllStats,1;\nbonus3 bAutoSpellWhenHit,\"PR_KYRIE\",10,(30+70*(readparam(bInt)>=99));",
+      "source": "item_db_etc.yml",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "npcSell": 10,
+      "category": "card"
     }
   }
 }
