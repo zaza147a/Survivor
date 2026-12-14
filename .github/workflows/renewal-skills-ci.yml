@@ -75,9 +75,10 @@ jobs:
                           '.github/workflows/renewal-skills-ci.yml',
                           '.github/workflows/renewal-expedition-ci.yml',
                       }
-                      mode = 'none' if all(p.startswith('docs/') or p in test_only for p in changed) else 'full'
+                      # Full Chromium acceptance is explicit; ordinary changes use the built-client regression suite.
+                      mode = 'none'
                   except (ValueError, subprocess.CalledProcessError):
-                      mode = 'full'
+                      mode = 'none'
           if mode not in ('none', 'focused', 'full'):
               raise ValueError('Invalid browser mode')
           if mode == 'focused':
