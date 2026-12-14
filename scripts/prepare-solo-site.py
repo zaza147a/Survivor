@@ -174,12 +174,13 @@ function survivorRenewalLoadout(character){
     for(const id of inst.cards??[]){if(!id)continue;const card=survivorOriginalCards[id];if(card){cards.push(card);if(card.Id===4240&&Number.isInteger(inst.refine??0)&&(inst.refine??0)>=0&&(inst.refine??0)<=5){hardDef+=2;hardMdef+=3;}if(card.Id===4159&&Number.isInteger(inst.refine)&&inst.refine>=9)gearFlat.flee+=20;}else complete=false;}
   }
   for(const card of cards){const effects=renewalCardEffects(card)?.effects??{};equipAtk+=effects.baseAtk??0;otherMatk+=effects.matk??0;}
-  const cardSpecial={giantWhisperCount:0,osirisRevive:false,amonRaCount:0,mimicCount:0,ancientMummyCount:0,meleeReflect:0,magicReflect:0,magicImmunity:0,hpRecoveryRate:0,speedRate:0,noSizeFix:false,noWalkDelay:false};
+  const cardSpecial={marinCount:0,giantWhisperCount:0,osirisRevive:false,amonRaCount:0,mimicCount:0,ancientMummyCount:0,meleeReflect:0,magicReflect:0,magicImmunity:0,hpRecoveryRate:0,speedRate:0,noSizeFix:false,noWalkDelay:false};
   for(const card of cards){
     const parsed=renewalCardEffects(card);
     if(card.Id===4144)cardSpecial.osirisRevive=true;
     if(card.Id===4236)cardSpecial.amonRaCount++;
     if(card.Id===4205)cardSpecial.mimicCount++;
+    if(card.Id===4196)cardSpecial.marinCount++;
     if(card.Id===4303)cardSpecial.giantWhisperCount++;
     if(card.Id===4248)cardSpecial.ancientMummyCount++;
     for(const key of ["meleeReflect","magicReflect","magicImmunity","hpRecoveryRate","speedRate"])cardSpecial[key]+=parsed?.effects?.[key]??0;
@@ -486,6 +487,11 @@ function survivorDropMonsterLoot(game,enemy,monster,quality,rng=ge){
   const box=survivorOriginalDropItems.Old_Blue_Box;
   // Original extra drop: 10/10000 per card. Existing junk conversion applies.
   if(mimicCount>0&&box?.category==="zeny"&&Number.isFinite(box.npcSell)&&rng()<Math.min(1,mimicCount*10/10000))drops.zeny+=box.npcSell;
+  const marinCount=game.stats?.ext?.renewalLoadout?.cardSpecial?.marinCount??0;
+  if(marinCount>0)for(const [name,rate] of [["Jellopy",2000],["Large_Jellopy",10]]){
+    const item=survivorOriginalDropItems[name];
+    if(item?.category==="zeny"&&Number.isFinite(item.npcSell)&&rng()<Math.min(1,marinCount*rate/10000))drops.zeny+=item.npcSell;
+  }
   if(drops.zeny>0)game.dropPickup("zeny",enemy.x,enemy.y,drops.zeny);
   for(const id of drops.equipment){
     if(Ae[id])game.dropPickup("loot",enemy.x,enemy.y+10,0,id,quality,enemy.def.id);
