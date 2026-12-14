@@ -205,7 +205,7 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   if(!kind)return damage;
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
   const rank=game.stats.ext?.renewalDragonology;
-  const existingRates=kind==="weapon"&&hit.survivorCritical!==undefined?game.stats.ext?.renewalLoadout?.affinityRates:undefined;
+  const existingRates=game.stats.ext?.renewalLoadout?.affinityRates;
   const adjusted=existingRates||(rank&&monster.Race==="Dragon")?damage*survivorDragonAffinity(existingRates,monster,rank,{kind}):damage;
   const bane=kind==="weapon"?survivorAcolyteMonsterBonus(monster,game.stats.ext?.renewalDemonBane,game.stats.ext?.renewalLoadout?.level):0;
   const prepared=kind==="weapon"&&survivorAutoBerserkActive(game)?adjusted*1.32:adjusted;
