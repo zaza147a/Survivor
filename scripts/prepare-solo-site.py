@@ -109,7 +109,7 @@ function survivorApplyOriginalCard(stats,id){
 }
 """
     source = replace_once(source, 'for(const k of v.cards){const M=k?Zt[k]:void 0;if(M)for(const E of M.bonuses)o.push($=>E.apply($,1))}',
-                          'for(const k of v.cards){if(k)o.push(stats=>survivorApplyOriginalCard(stats,k))}')
+                          'for(const k of v.cards){if(k)o.push(stats=>{survivorApplyOriginalCard(stats,k);if(Number(k)===4524&&["swordsman","knight","crusader"].includes(a.promotion??a.job))stats.str+=Math.floor(Math.max(0,v.refine??0)/3)})}')
     source = 'import {twPhysical,twMagic,twWeaponAtk,twWeaponMatk,twStatusMatk} from "./survivor-taiwan-renewal.mjs";\n' + source
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
     source = 'import {renewalJobBaseHp} from "./survivor-renewal-stats.mjs";\nconst survivorHpGrowth=' + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-hp.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ';\n' + source
