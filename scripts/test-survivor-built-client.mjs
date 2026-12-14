@@ -183,6 +183,26 @@ assert.equal(q.survivorEquipPreviewWeapons(preview,["ro_gs_gatlingfever","ground
 const shieldPreview=q.survivorPreviewCharacter("crusader");
 assert.equal(q.survivorEquipPreviewWeapons(shieldPreview,["shield_boomerang"]),true);
 assert.equal(q.yg(shieldPreview).shield,true);
+{
+  const shield=shieldPreview.inventory.find(item=>item.uid===shieldPreview.equipped.shield);
+  assert.ok(shield,"Arclouse test requires an equipped shield");
+  const originalCards=shield.cards, originalRefine=shield.refine;
+  try {
+    for(const refine of [0,5,6,10]){
+      shield.refine=refine;
+      shield.cards=[];
+      const plain=q.survivorRenewalLoadout(shieldPreview).bonuses;
+      shield.cards=[4240];
+      const socketed=q.survivorRenewalLoadout(shieldPreview).bonuses;
+      assert.equal(socketed.def-plain.def,refine<6?2:0,"Arclouse equipped DEF "+refine);
+      assert.equal(socketed.mdef-plain.mdef,refine<6?3:0,"Arclouse equipped MDEF "+refine);
+    }
+  } finally {
+    shield.cards=originalCards;
+    shield.refine=originalRefine;
+  }
+}
+
 for(const path of Object.values(q.survivorRenewalImpactFx)){
  const file=manifest.str[path]??manifest.sprites[path];
  assert.ok(file&&existsSync(new URL(file,prefix)),path);
