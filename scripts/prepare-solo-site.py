@@ -450,6 +450,18 @@ function survivorRefreshRenewalStats(stats){
       rows.push(["素質變動詠唱縮減",`${Qe((1-renewalVariableCastFactor(stats))*100,1)}%`]);
       return rows.map(([label,value])=>[label,String(value)]);
     }''' + source[end:]
+    source = replace_once(source, 'title="${ot(Ge)}"><b class="prim-name">',
+                          'title="${ot(survivorPrimaryStatHelp[de]??Ge)}"><b class="prim-name">')
+    source += '''
+const survivorPrimaryStatHelp={
+  str:"力量影響近戰素質 ATK，也提供部分遠程素質 ATK。",
+  agi:"敏捷影響 ASPD、FLEE 與素質 DEF。",
+  vit:"體質影響最大 HP、自然 HP 回復、素質 DEF 與素質 MDEF。",
+  int:"智力影響素質 MATK、素質 MDEF 與變動詠唱。",
+  dex:"靈巧影響遠程素質 ATK、HIT、ASPD 與變動詠唱，也提供部分近戰素質 ATK。",
+  luk:"幸運影響 CRI、完全迴避、HIT、FLEE、素質 ATK 與素質 MATK。"
+};
+'''
     # Use the same Renewal values in the character panel and the live run.
     start = source.index('const le=L(),Ge=T1(t),Pe=le.pierceChance+_E(Ge),Je=')
     end = source.index('const $t=bb(t);Se("cp-stats")', start)
