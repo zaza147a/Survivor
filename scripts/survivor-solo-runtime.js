@@ -184,7 +184,7 @@ function survivorSkillOptionsContext() {
   return {};
 }
 
-function survivorRenderSupportOptions(character,game,help,panel,list,reset){
+function survivorRenderSupportOptions(character,game,help,panel,list,reset,rerender=survivorRenderSkillOptions){
   const key=survivorSupportPreferenceKey(character);
   if(!key)return;
   const loadout=yg(character);
@@ -201,7 +201,7 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset){
   reset.onclick=()=>{
     const supportDisabled={...prefs.supportDisabled},supportPriorities={...prefs.supportPriorities};
     delete supportDisabled[key];delete supportPriorities[key];
-    survivorUi.update({supportDisabled,supportPriorities});survivorRenderSkillOptions();
+    survivorUi.update({supportDisabled,supportPriorities});rerender();
   };
   for(const [index,id] of order.entries()){
     const row=document.createElement("li");row.className="solo-skill-grid";
@@ -210,7 +210,7 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset){
       const pos=Math.max(1,Math.min(order.length,Math.trunc(Number(rank.value))||index+1))-1;
       order.splice(index,1);order.splice(pos,0,id);
       survivorUi.update({supportPriorities:{...survivorUi.preferences.supportPriorities,[key]:[...order,...previous.filter(x=>!order.includes(x))]}});
-      survivorRenderSkillOptions();
+      rerender();
     };
     const name=document.createElement("span");name.className="solo-skill-name";
     const src=re.icons.get(we[id].icon);
