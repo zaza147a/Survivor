@@ -8916,6 +8916,226 @@
       },
       "npcSell": 1300,
       "category": "zeny"
+    },
+    "Silver_Ring": {
+      "Id": 2611,
+      "AegisName": "Silver_Ring",
+      "Name": "Silver Ring",
+      "Type": "Armor",
+      "Buy": 20000,
+      "Weight": 100,
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "ArmorLevel": 1,
+      "source": "item_db_equip.yml",
+      "category": "equipment",
+      "npcSell": 10000
+    },
+    "Flower_Ring": {
+      "Id": 2612,
+      "AegisName": "Flower_Ring",
+      "Name": "Flower Ring",
+      "Type": "Armor",
+      "Buy": 1500,
+      "Weight": 100,
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "ArmorLevel": 1,
+      "source": "item_db_equip.yml",
+      "category": "equipment",
+      "npcSell": 750
+    },
+    "Glove_": {
+      "Id": 2624,
+      "AegisName": "Glove_",
+      "Name": "Glove",
+      "Type": "Armor",
+      "Buy": 30000,
+      "Weight": 200,
+      "Slots": 1,
+      "Jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 90,
+      "Script": "bonus bDex,1;\n",
+      "source": "item_db_equip.yml",
+      "category": "equipment",
+      "npcSell": 15000
+    },
+    "Immortal_Heart": {
+      "Id": 929,
+      "AegisName": "Immortal_Heart",
+      "Name": "Immortal Heart",
+      "Type": "Etc",
+      "Buy": 374,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "category": "zeny",
+      "npcSell": 187
+    },
+    "Rotten_Bandage": {
+      "Id": 930,
+      "AegisName": "Rotten_Bandage",
+      "Name": "Rotten Bandage",
+      "Type": "Etc",
+      "Buy": 350,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "category": "zeny",
+      "npcSell": 175
+    },
+    "Mementos": {
+      "Id": 934,
+      "AegisName": "Mementos",
+      "Name": "Memento",
+      "Type": "Etc",
+      "Buy": 600,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "category": "zeny",
+      "npcSell": 300
+    },
+    "Great_Nature": {
+      "Id": 997,
+      "AegisName": "Great_Nature",
+      "Name": "Great Nature",
+      "Type": "Etc",
+      "Buy": 3000,
+      "Weight": 300,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "category": "zeny",
+      "npcSell": 1500
+    },
+    "Round_Shell": {
+      "Id": 1096,
+      "AegisName": "Round_Shell",
+      "Name": "Round Shell",
+      "Type": "Etc",
+      "Buy": 780,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "category": "zeny",
+      "npcSell": 390
+    },
+    "Verit_Card": {
+      "Id": 4107,
+      "AegisName": "Verit_Card",
+      "Name": "Verit Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bMaxHPrate,8;\nbonus bMaxSPrate,8;\n",
+      "source": "item_db_etc.yml",
+      "category": "card",
+      "npcSell": 10
+    },
+    "Arclouse_Card": {
+      "Id": 4240,
+      "AegisName": "Arclouse_Card",
+      "Name": "Arclouze Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "if (getrefine()<6) {\n   bonus bDef,2;\n   bonus bMdef,3;\n}\n",
+      "source": "item_db_etc.yml",
+      "category": "card",
+      "npcSell": 10
+    },
+    "Ancient_Mummy_Card": {
+      "Id": 4248,
+      "AegisName": "Ancient_Mummy_Card",
+      "Name": "Ancient Mummy Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus3 bAutoSpellWhenHit,\"AL_CRUCIS\",5,30;\n",
+      "source": "item_db_etc.yml",
+      "category": "card",
+      "npcSell": 10
+    },
+    "Armlet_Of_Obedience": {
+      "Id": 639,
+      "AegisName": "Armlet_Of_Obedience",
+      "Name": "Armlet of Obedience",
+      "Type": "Usable",
+      "Buy": 18000,
+      "Weight": 50,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "NoUse": {
+        "Sitting": true
+      },
+      "Script": "pet;\n",
+      "source": "item_db_usable.yml",
+      "category": "zeny",
+      "npcSell": 9000
+    },
+    "Runstone_Ancient": {
+      "Id": 12735,
+      "AegisName": "Runstone_Ancient",
+      "Name": "Ancient Rune",
+      "Type": "Healing",
+      "Buy": 2,
+      "Weight": 100,
+      "Jobs": {
+        "Knight": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Flags": {
+        "BuyingStore": true
+      },
+      "Script": "makerune 30;\n",
+      "source": "item_db_usable.yml",
+      "category": "zeny",
+      "npcSell": 1
     }
   }
 }

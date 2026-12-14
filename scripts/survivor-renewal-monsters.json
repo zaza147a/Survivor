@@ -9435,6 +9435,239 @@
       "ClientAttackMotion": 288,
       "DamageMotion": 480,
       "Ai": 2
+    },
+    "1032": {
+      "Sp": 1,
+      "MvpExp": 0,
+      "Class": "Normal",
+      "DamageTaken": 100,
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "Id": 1032,
+      "AegisName": "VERIT",
+      "Name": "Verit",
+      "Level": 52,
+      "Hp": 1642,
+      "BaseExp": 479,
+      "JobExp": 362,
+      "Attack": 111,
+      "Attack2": 20,
+      "Defense": 63,
+      "MagicDefense": 10,
+      "Str": 51,
+      "Agi": 4,
+      "Vit": 25,
+      "Int": 10,
+      "Dex": 6,
+      "Luk": 5,
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "Size": "Medium",
+      "Race": "Undead",
+      "Element": "Undead",
+      "ElementLevel": 1,
+      "WalkSpeed": 250,
+      "AttackDelay": 2468,
+      "AttackMotion": 768,
+      "ClientAttackMotion": 480,
+      "DamageMotion": 480,
+      "Ai": 2,
+      "Drops": [
+        {
+          "Item": "Immortal_Heart",
+          "Rate": 4500
+        },
+        {
+          "Item": "Zargon",
+          "Rate": 350
+        },
+        {
+          "Item": "Rotten_Bandage",
+          "Rate": 550
+        },
+        {
+          "Item": "White_Herb",
+          "Rate": 300
+        },
+        {
+          "Item": "Skul_Ring",
+          "Rate": 1
+        },
+        {
+          "Item": "Flower_Ring",
+          "Rate": 100
+        },
+        {
+          "Item": "Armlet_Of_Obedience",
+          "Rate": 10
+        },
+        {
+          "Item": "Verit_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ]
+    },
+    "1194": {
+      "Sp": 1,
+      "MvpExp": 0,
+      "Class": "Normal",
+      "DamageTaken": 100,
+      "MvpDrops": [],
+      "Modes": {
+        "Detector": true
+      },
+      "RaceGroups": {},
+      "Id": 1194,
+      "AegisName": "ARCLOUSE",
+      "Name": "Arclouze",
+      "JapaneseName": "Arclouse",
+      "Level": 107,
+      "Hp": 14944,
+      "BaseExp": 1937,
+      "JobExp": 1759,
+      "Attack": 681,
+      "Attack2": 40,
+      "Defense": 101,
+      "MagicDefense": 36,
+      "Str": 60,
+      "Agi": 73,
+      "Vit": 45,
+      "Int": 35,
+      "Dex": 168,
+      "Luk": 15,
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "Size": "Medium",
+      "Race": "Insect",
+      "Element": "Earth",
+      "ElementLevel": 2,
+      "WalkSpeed": 100,
+      "AttackDelay": 960,
+      "AttackMotion": 500,
+      "ClientAttackMotion": 480,
+      "DamageMotion": 480,
+      "Ai": 19,
+      "Drops": [
+        {
+          "Item": "Round_Shell",
+          "Index": 0,
+          "Rate": 1750
+        },
+        {
+          "Item": "Sticky_Mucus",
+          "Index": 1,
+          "Rate": 1500
+        },
+        {
+          "Item": "Solid_Shell",
+          "Index": 2,
+          "Rate": 400
+        },
+        {
+          "Item": "Zargon",
+          "Index": 3,
+          "Rate": 225
+        },
+        {
+          "Item": "Red_Gemstone",
+          "Index": 4,
+          "Rate": 150
+        },
+        {
+          "Item": "Great_Nature",
+          "Index": 5,
+          "Rate": 10
+        },
+        {
+          "Item": "Zargon",
+          "Index": 6,
+          "Rate": 1250
+        },
+        {
+          "Item": "Arclouse_Card",
+          "Index": 7,
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ]
+    },
+    "1297": {
+      "Sp": 1,
+      "MvpExp": 0,
+      "Class": "Normal",
+      "DamageTaken": 100,
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "Id": 1297,
+      "AegisName": "ANCIENT_MUMMY",
+      "Name": "Ancient Mummy",
+      "Level": 114,
+      "Hp": 20935,
+      "BaseExp": 2446,
+      "JobExp": 2017,
+      "Attack": 744,
+      "Attack2": 200,
+      "Defense": 93,
+      "MagicDefense": 51,
+      "Str": 126,
+      "Agi": 57,
+      "Vit": 55,
+      "Int": 69,
+      "Dex": 157,
+      "Luk": 15,
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "Size": "Medium",
+      "Race": "Undead",
+      "Element": "Undead",
+      "ElementLevel": 2,
+      "WalkSpeed": 175,
+      "AttackDelay": 1772,
+      "AttackMotion": 120,
+      "ClientAttackMotion": 288,
+      "DamageMotion": 384,
+      "Ai": 21,
+      "Drops": [
+        {
+          "Item": "Rotten_Bandage",
+          "Rate": 2207
+        },
+        {
+          "Item": "Mementos",
+          "Rate": 900
+        },
+        {
+          "Item": "Glove_",
+          "Rate": 1
+        },
+        {
+          "Item": "Silver_Ring",
+          "Rate": 75
+        },
+        {
+          "Item": "Runstone_Ancient",
+          "Rate": 5
+        },
+        {
+          "Item": "Oridecon_Stone",
+          "Rate": 75
+        },
+        {
+          "Item": "Elunium_Stone",
+          "Rate": 50
+        },
+        {
+          "Item": "Ancient_Mummy_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ]
     }
   }
 }

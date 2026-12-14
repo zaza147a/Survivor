@@ -13,13 +13,14 @@ const fixtures = new Map([
   ["payon", {destination: "斐揚森林", stageCount: 4, mvpId: "eddga"}],
   ["payon_cave", {destination: "斐揚洞穴", stageCount: 2, mvpId: "moonlight"}],
   ["geffen", {destination: "吉芬原野", stageCount: 1, mvpId: "kobold_leader"}],
+  ["pyramid", {destination: "金字塔 B2", sourceId: "moc_pryd06", mvpId: "amon_ra"}],
   ["goblin_camp", {destination: "哥布靈營地", stageCount: 3, mvpId: "goblin_king"}],
 ]);
 const scenario = process.env.SURVIVOR_QA_EXPEDITION ?? "prontera";
 const stage = scenario === "mvp" ? "prontera" : scenario;
 const fixture = fixtures.get(stage);
 assert.ok(fixture, `Unknown expedition fixture: ${stage}`);
-const {destination, stageCount, mvpId} = fixture;
+const {destination, stageCount, sourceId, mvpId} = fixture;
 const errors = [];
 const report = {scenario, stage, stageCount, mvpId, checkpoints: [], errors};
 let read;
@@ -40,14 +41,19 @@ try {
 const expeditionOutcomes = [];
 const expeditionSettlementErrors = [];
 export const expeditionQA = {
+  walkToCaptain() {
+    const captain = ce?.npcs.find(npc => npc.id === "captain");
+    if (!captain) throw new Error("Expedition captain was not loaded");
+    ce.moveTo(captain.x, captain.y);
+  },
   read() {
     if (!W || !Ht) return null;
     return {
-      stage: W.stageId, duration: W.runLength(), time: W.time, state: W.state,
+      stage: W.stageId, map: W.map.name, sourcePool: W.script.survivorSourcePlan?.monsters, duration: W.runLength(), time: W.time, state: W.state,
       options: W.script.survivorExpedition,
       saved: Ah(Ht.id)?.survivorExpedition ?? null,
       activeMvps: W.bosses.filter(enemy => !enemy.dead && enemy.def.boss === "mvp")
-        .map(enemy => ({id: enemy.def.id, bornAt: enemy.bornAt})),
+        .map(enemy => ({id: enemy.def.id, bornAt: enemy.bornAt, x: enemy.x, y: enemy.y})),
       defeated: [...W.mvpsKilled], outcomes: [...expeditionOutcomes],
       settlementErrors: [...expeditionSettlementErrors],
       goblinMasks: Ht.inventory.filter(item => item.itemId === 5090)
@@ -117,17 +123,29 @@ export const expeditionQA = {
   await page.locator("#cc-ok").click();
   const start = page.getByRole("button", {name: "開始遊戲", exact: true});
   if (await start.isVisible()) await start.click();
-  const captain = page.getByText("遠征隊長", {exact: true});
-  await captain.waitFor();
-  const marker = await captain.boundingBox();
-  assert.ok(marker, "遠征隊長未顯示");
-  await page.mouse.click(marker.x + marker.width / 2, marker.y + 80);
-  await page.getByRole("button", {name: "與隊長交談 空格", exact: true}).click();
-  await page.getByRole("button", {name: new RegExp(destination)}).click();
+  await page.getByText("遠征隊長", {exact: true}).waitFor();
+  await page.evaluate(async bundle => {
+    window.expeditionQA = (await import(bundle)).expeditionQA;
+    window.expeditionQA.walkToCaptain();
+  }, bundle);
+  const destinationButton = page.getByRole("button", {name: new RegExp(destination)});
+  const talkButton = page.getByRole("button", {name: "與隊長交談 空格", exact: true});
+  // Movement can open the destination dialog automatically on arrival.
+  await destinationButton.or(talkButton).filter({visible: true}).first().waitFor();
+  if (!(await destinationButton.isVisible()) && await talkButton.isVisible()) {
+    await talkButton.click({timeout: 3000}).catch(async error => {
+      if (!(await destinationButton.isVisible())) throw error;
+    });
+  }
+  await destinationButton.click();
   await page.getByRole("button", {name: "出發", exact: true}).click();
-  await page.locator("#solo-expedition-stages").selectOption(String(stageCount));
+  if (sourceId) {
+    await page.locator("#solo-expedition-source").selectOption(sourceId);
+    await page.locator("#solo-expedition-final").selectOption(mvpId);
+  } else {
+    await page.locator("#solo-expedition-stages").selectOption(String(stageCount));
+  }
   await page.getByRole("button", {name: "前往野外", exact: true}).click();
-  await page.evaluate(async bundle => { window.expeditionQA = (await import(bundle)).expeditionQA; }, bundle);
   await page.waitForFunction(stage => window.expeditionQA.read()?.stage === stage, stage);
   read = () => page.evaluate(() => window.expeditionQA.read());
   if (scenario === "mvp") {
@@ -149,7 +167,12 @@ export const expeditionQA = {
   } else {
     report.entry = await read();
     assert.equal(report.entry.duration, 600);
-    assert.deepEqual(report.entry.options, {stageCount, mvpId});
+    assert.deepEqual(report.entry.options, sourceId ? {sourceId, finalId: mvpId} : {stageCount, mvpId});
+    if (sourceId) {
+      assert.equal(report.entry.map, sourceId);
+      assert.deepEqual(report.entry.sourcePool.map(({id, weight}) => [id, weight]),
+        [["mimic", 35], ["vorit", 35], ["arclouse", 23], ["ancient_mummy", 23]]);
+    }
     await page.evaluate(() => window.expeditionQA.holdSurvival());
     await page.locator("#solo-speed").selectOption("3");
 
@@ -169,6 +192,10 @@ export const expeditionQA = {
     assert.equal(finale.length, 1);
     assert.equal(finale[0].id, mvpId);
     assert.ok(finale[0].bornAt >= 600 && finale[0].bornAt < 600.1);
+    if (sourceId === "moc_pryd06") {
+      assert.equal(Math.floor(finale[0].x / 32), 102);
+      assert.equal(Math.floor(finale[0].y / 32), 118);
+    }
     await page.evaluate(() => window.expeditionQA.defeatBosses());
     if (stage === "goblin_camp") {
       // Exercise the old Relic grade even when the optional mini-boss drop does not roll.

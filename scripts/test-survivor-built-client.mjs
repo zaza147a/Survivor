@@ -173,6 +173,16 @@ function verifyStartingCombatAndMonsterStats() {
       assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
     }
   }
+  for (const [id, nativeId, card] of [[1191,"mimic",4205],[1032,"vorit",4107],
+    [1194,"arclouse",4240],[1297,"ancient_mummy",4248]]) {
+    assert.equal(q.Xe[nativeId].hp, catalog[id].Hp);
+    pickups.length = 0;
+    q.survivorDropMonsterLoot({dropPickup:(...drop)=>pickups.push(drop)}, {x:0,y:0,def:{id:nativeId}},
+      catalog[id], 0, ()=>0);
+    assert.ok(pickups.some(drop=>drop[0]==="card"&&drop[4]===card), nativeId);
+    assert.equal(readFileSync(new URL(manifest.cards[card].image,prefix)).subarray(0,8).toString("hex"),
+      "89504e470d0a1a0a");
+  }
   assert.ok(q.survivorExpeditionBase(q.pt.geffen,"geffen").bosses.some(boss=>boss.id==="orc_lord"));
   assert.ok(!q.pt.geffen.bosses.some(boss=>boss.id==="orc_lord"));
   for (const job of ['archer', 'gunslinger', 'swordsman']) {
@@ -333,16 +343,17 @@ function verifyExpeditionFinales() {
     if (!q.supportsTimedSoloExpedition(original)) continue;
     const mapName = original.map;
     const originalMap = q.re.maps.get(mapName);
+    const cases = stage === "pyramid" ? [1, 2, 3, 4, null] : [1, 2, 3, 4];
     try {
       q.re.maps.set(mapName, loadExpeditionMap(mapName));
       const expected = original.bosses.findLast(boss => q.Xe[boss.id]?.boss === "mvp") ?? original.bosses.at(-1);
-      for (const stageCount of [1, 2, 3, 4]) {
+      for (const stageCount of cases) {
         let game;
         const result = {stage, stageCount};
         try {
           game = new q.Is(app, q.Oc(character), {}, {
             ...q.yg(character), survivorExpeditionVersion: 1,
-            survivorExpedition: {stageCount},
+            survivorExpedition: stageCount === null ? {sourceId: "moc_pryd06", finalId: "amon_ra"} : {stageCount},
           }, events, stage);
           assert.equal(game.runLength(), 600);
           assert.ok(Math.abs(game.script.waves.at(-1).to - 600) < 1e-8);
@@ -363,6 +374,12 @@ function verifyExpeditionFinales() {
           const [boss] = game.bosses;
           assert.equal(boss.def.id, expected.id);
           assert.equal(boss.bornAt, 600);
+          if (stageCount === null) {
+            assert.deepEqual(game.script.survivorSourcePlan.monsters.map(({id, weight}) => [id, weight]),
+              [["mimic", 35], ["vorit", 35], ["arclouse", 23], ["ancient_mummy", 23]]);
+            assert.equal(Math.floor(boss.x / 32), 102);
+            assert.equal(Math.floor(boss.y / 32), 118);
+          }
           assert.ok(game.mvpUntil > game.time);
           game.spawn(0);
           assert.equal(game.bosses.length, 1);
@@ -378,7 +395,7 @@ function verifyExpeditionFinales() {
       }
     } catch (error) {
       console.error(stage, error);
-      for (const stageCount of [1, 2, 3, 4]) {
+      for (const stageCount of cases) {
         outcomes.push({stage, stageCount, error: error.message});
       }
     } finally {

@@ -30,14 +30,20 @@ def prepare_client(client):
     source += """
 function survivorReadyMaps(region){
   const cards=new Set(survivorRegionRelease.cards),monsters=new Set(survivorRegionRelease.monsters);
-  return readySourceMaps(survivorRegionCandidates,region,{monsterReady:row=>monsters.has(row.id)&&!!Xe[row.nativeId]&&!!survivorMonsterCatalog[row.id],cardReady:id=>cards.has(id)&&!!Zt[id]&&!!survivorOriginalCards[id]});
+  const candidates=survivorRegionCandidates.filter(map=>!survivorRegionRelease.maps||survivorRegionRelease.maps.includes(map.id));
+  return readySourceMaps(candidates,region,{monsterReady:row=>monsters.has(row.id)&&!!Xe[row.nativeId]&&!!survivorMonsterCatalog[row.id],cardReady:id=>cards.has(id)&&!!Zt[id]&&!!survivorOriginalCards[id]});
 }
 function survivorExpeditionBase(base,region){
   if(region!=="geffen"||!supportsTimedSoloExpedition(base)||base.bosses.some(boss=>boss.id==="orc_lord"))return base;
   return {...base,bosses:[{id:"orc_lord",t:600},...base.bosses]};
 }
 function survivorAdaptExpedition(base,region,options){
-  return options?.sourceId?adaptSourceMapExpedition(base,region,survivorReadyMaps(region),options):createTimedSoloExpedition(survivorExpeditionBase(base,region),id=>Xe[id]?.boss==="mvp",options);
+  if(options?.sourceId){
+    const expedition=adaptSourceMapExpedition(base,region,survivorReadyMaps(region),options);
+    return options.sourceId==="moc_pryd06"&&expedition.survivorSourcePlan?.final.id==="amon_ra"
+      ?{...expedition,mvpAt:[102,118]}:expedition;
+  }
+  return createTimedSoloExpedition(survivorExpeditionBase(base,region),id=>Xe[id]?.boss==="mvp",options);
 }
 function survivorChooseWaveMonster(game,pool){
   const rows=game.script.survivorSourcePlan?.monsters;
@@ -972,7 +978,7 @@ function survivorOriginalMvpBrain(enemy){
          'title:survivorNormalRun(a)?"依目前職業的技能設定自動選卡":'
          'd("Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano."),run:s'),
         ('const k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]])]);',
-         'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&!n&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...survivorExpedition?.mvpId?[survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
+         'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&!n&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
         ('new Is(Es,Oc(a),M,yg(a),E,s)', 'new Is(Es,Oc(a),M,survivorCombatLoadout,E,s)'),
         ('e&&W.restore(e),e&&W.serverDrops', 'e&&W.restore(e),survivorApplyBattleOptions(W),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),
@@ -1263,6 +1269,13 @@ function survivorCreditRunZeny(character,result){
     shutil.copyfile(ROOT / "scripts" / "survivor-taiwan-renewal.mjs", bundle.parent / "survivor-taiwan-renewal.mjs")
     shutil.copyfile(ROOT / "scripts" / "survivor-renewal-drops.mjs", bundle.parent / "survivor-renewal-drops.mjs")
     shutil.copyfile(ROOT / "scripts" / "survivor-expedition.mjs", bundle.parent / "survivor-expedition.mjs")
+    source = replace_once(source, 'document.getElementById("minimap-name").textContent=ux(e.map.name)',
+                          'document.getElementById("minimap-name").textContent=e.map.name==="moc_pryd06"?"金字塔 B2":ux(e.map.name)')
+    # Unlock the existing Pyramid stage with the original B2 encounter pool.
+    source = replace_once(source, 'const We=[{id:"prontera",',
+                          'pt.pyramid={map:"moc_pryd06",bgm:"payon_cave",start:[102,154],waves:[{from:0,to:600,pool:["mimic","vorit","arclouse","ancient_mummy"]}],runLength:600,bosses:[{t:600,id:"amon_ra"}],mood:"cave",mobDmg:1,gemExp:.42};const We=[{id:"prontera",')
+    source = replace_once(source, '{id:"pyramid",name:"Pirámides de Morroc",place:"Desierto de Morroc",levels:"41–50",tier:3,monsters:["zombie","orc_skeleton"],minis:[{id:"ghostring"},{id:"deviling"}],mvp:{id:"osiris"},gsMin:1200}',
+                          '{id:"pyramid",name:"金字塔 B2",place:"夢羅克",levels:"52–114",tier:3,gsMin:0,...sn("pyramid")}')
     # Project pages share an origin. Keep this site's browser saves separate.
     source = source.replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
     bundle.write_text(source, encoding="utf-8")
@@ -1274,17 +1287,24 @@ function survivorCreditRunZeny(character,result){
     # are provisional Coffee world geometry; no other boss's skills are inherited.
     monsters = json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"]
     definitions = []
-    for native_id, original_id, name in (("orc_lord", "1190", "獸人酋長"), ("amon_ra", "1511", "古埃及王")):
+    for native_id, original_id, name, is_mvp in (
+        ("orc_lord", "1190", "獸人酋長", True), ("amon_ra", "1511", "古埃及王", True),
+        ("mimic", "1191", "邪惡箱", False), ("vorit", "1032", "木乃伊犬", False),
+        ("arclouse", "1194", "亞克勞索", False), ("ancient_mummy", "1297", "古代木乃伊", False),
+    ):
         row = monsters[original_id]
-        definitions.append({"id": native_id, "name": name, "level": row["Level"],
-                            "hp": row["Hp"], "speed": 32000 / row["WalkSpeed"],
-                            "damage": row["Attack"], "exp": row["BaseExp"],
-                            "radius": 41, "boss": "mvp", "scale": 1.5})
+        definition = {"id": native_id, "name": name, "level": row["Level"],
+                      "hp": row["Hp"], "speed": 32000 / row["WalkSpeed"],
+                      "damage": row["Attack"], "exp": row["BaseExp"],
+                      "radius": 41 if is_mvp else 20, "scale": 1.5 if is_mvp else 1}
+        if is_mvp:
+            definition["boss"] = "mvp"
+        definitions.append(definition)
     marker = 'Q({id:"osiris",name:"Osiris",'
     source = replace_once(source, marker, "".join("Q(" + json.dumps(row, ensure_ascii=False, separators=(",", ":")) + ");" for row in definitions) + marker)
     # Correct socket type and register missing boss cards before derived pools.
     source = replace_once(source, "de(4197,\"mastering\",\"accessory\",1,", "de(4197,\"mastering\",\"garment\",1,")
-    source = replace_once(source, "de(4144,\"osiris\",\"accessory\",3,[CP(1)]);", "de(4144,\"osiris\",\"accessory\",3,[]);de(4135,\"orc_lord\",\"armor\",3,[]);de(4236,\"amon_ra\",\"shoes\",3,[]);")
+    source = replace_once(source, "de(4144,\"osiris\",\"accessory\",3,[CP(1)]);", "de(4144,\"osiris\",\"accessory\",3,[]);de(4135,\"orc_lord\",\"armor\",3,[]);de(4236,\"amon_ra\",\"shoes\",3,[]);de(4205,\"mimic\",\"accessory\",1,[]);de(4107,\"vorit\",\"shoes\",1,[]);de(4240,\"arclouse\",\"shield\",1,[]);de(4248,\"ancient_mummy\",\"shield\",1,[]);")
     source = replace_once(source, "stopped(e){return this.freezeUntil>e||this.stunUntil>e}",
                           "stopped(e){return this.freezeUntil>e||this.stunUntil>e||this.survivorSleepUntil>e||this.survivorNoActionUntil>e||survivorBladeStopEnemyLocked(this,e)}")
     source = replace_once(source, 'ae(13160,"weapon",0,[X(.16),wP(1)],{jobs:["gunslinger"],rare:!0,wtype:"샷건"});',

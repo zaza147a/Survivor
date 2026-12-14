@@ -86,7 +86,7 @@ test("all imported spawn and drop references resolve against pinned data",()=>{
  for(const m of Object.values(mobs.monsters))for(const d of [...m.Drops,...m.MvpDrops]){
   assert.ok(items.items[d.Item],d.Item);assert.ok(Number.isFinite(d.Rate));drops++;
  }
- assert.equal(drops,997);assert.equal(Object.keys(items.items).length,530);
+ assert.equal(drops,1021);assert.equal(Object.keys(items.items).length,543);
  assert.equal(items.items.Destroyer.SubType,"Grenade");
  assert.equal(Object.values(mobs.monsters).filter(m=>m.Modes.Mvp===true).length,9);
 });
@@ -175,7 +175,7 @@ test("Quagmire modifies derived monster HIT and FLEE only while active",()=>{
 
 test("native monster mapping resolves only explicit original records",()=>{
  const {mapping}=load("./survivor-renewal-monster-map.json");
- assert.equal(Object.keys(mapping).length,84);
+ assert.equal(Object.keys(mapping).length,88);
  for(const id of Object.values(mapping))assert.ok(mobs.monsters[id]);
  assert.equal(renewalMonsterRecord({def:{id:"poring"}},mobs.monsters,mapping).Id,1002);
  assert.equal(renewalMonsterRecord({def:{id:"hornet"}},mobs.monsters,mapping).Id,1004);

@@ -1086,7 +1086,7 @@ test('Survivor affixes use unique six-stat keys and quality-specific counts',()=
 test('Original card parser preserves distinct effect types and unsupported conditions',()=>{
  const records=Object.values(read('./survivor-renewal-drop-items.json').items).filter(x=>x.Type==='Card');
  const card=id=>renewalCardEffects(records.find(x=>x.Id===id));
- assert.equal(records.length,111);
+ assert.equal(records.length,114);
  assert.equal(card(4001).effects.luk,2);
  assert.equal(card(4001).effects.perfectFlee,1);
  assert.equal(card(4035).indexed.damageRace.DemiHuman,20);

@@ -1,0 +1,35 @@
+{
+  "name": "moc_pryd06",
+  "width": 102,
+  "height": 102,
+  "zoom": 10.0,
+  "lightmapCell": 6,
+  "atlas": "atlas.png",
+  "shadow": "shadow.png",
+  "light": "light.png",
+  "cells": "cells.bin",
+  "heights": "heights.bin",
+  "walls": "walls.bin",
+  "minimap": "minimap.png",
+  "textures": [
+    "BACKSIDE.BMP",
+    "필드바닥\\mo-피라미드1-벽3.bmp",
+    "필드바닥\\mo-피라미드1-바닥.bmp",
+    "필드바닥\\mo-피라미드3-바닥2.bmp",
+    "필드바닥\\mo-피라미드1-벽2.bmp",
+    "필드바닥\\mo-피라미드1-벽1.bmp",
+    "필드바닥\\mo-피라미드3-바닥1.bmp",
+    "필드바닥\\mo-피라미드1-벽4.bmp"
+  ],
+  "collision": {
+    "file": "walk.bin",
+    "w": 204,
+    "h": 204
+  },
+  "altitude": {
+    "file": "altitude.bin",
+    "w": 204,
+    "h": 204
+  },
+  "models": "models.json"
+}

@@ -3512,7 +3512,7 @@
           "cardIds": [
             4205
           ],
-          "nativeId": null,
+          "nativeId": "mimic",
           "class": "Normal",
           "mvp": false
         },
@@ -3525,7 +3525,7 @@
           "cardIds": [
             4107
           ],
-          "nativeId": null,
+          "nativeId": "vorit",
           "class": "Normal",
           "mvp": false
         },
@@ -3538,7 +3538,7 @@
           "cardIds": [
             4240
           ],
-          "nativeId": null,
+          "nativeId": "arclouse",
           "class": "Normal",
           "mvp": false
         },
@@ -3551,7 +3551,7 @@
           "cardIds": [
             4248
           ],
-          "nativeId": null,
+          "nativeId": "ancient_mummy",
           "class": "Normal",
           "mvp": false
         },
