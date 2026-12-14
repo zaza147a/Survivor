@@ -1345,3 +1345,7 @@
 
 ### 首領原有資源映射
 - 7694f76、5daa0c9、88ff84e：reference/main.js 確認已有 osiris 原生ID、MVP技能及分類設定；將1038加入怪物映射、首領卡片清單及金字塔4F候選。18筆來源中16筆已有nativeId，剩1190獸人酋長、1511古埃及王。兩者在reference/main.js未找到對應英文ID，不使用替代素材冒充。尚未核對實際素材檔、CI或部署，不解除release gate。
+
+### 使用者指定原始素材庫
+- 原始素材來源： https://github.com/zaza147a/ro-survivors/tree/main/asset-library/raw （舊庫只讀，新庫仍為 Survivor/feature/renewal-skills）。已確認八個RAR檔及Git LFS指標；sprite.rar指標大小321648995，尚未下載實際LFS內容或解壓驗證。先使用 asset-library/native-sprite-index.txt、native-texture-index.txt、native-item-resource-map.json、sprite-source-map.json 及既有轉換報告批次定位素材。
+- 原始索引確認怪物目錄包含 orc_load.act/spr、orc_lord.act/spr、amon_ra.act/spr、osiris.act/spr；亦有 n_amon_ra，但不擅自開放區域。需取得實際LFS檔、辨識正確變體、轉換並註冊原生動畫。尚未完成素材匯入、卡片圖片映射或CI。保留台服優先規則，不修改舊庫。
