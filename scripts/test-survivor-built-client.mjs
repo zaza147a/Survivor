@@ -203,6 +203,38 @@ assert.equal(q.yg(shieldPreview).shield,true);
   }
 }
 
+// Compare the same garment, stats and refinement with and without each card.
+{
+  const c=q.survivorPreviewCharacter("swordsman");
+  c.level=99;
+  const garment=Object.values(q.Ae).find(item=>[2502,2504].includes(Number(item.id))&&q.Ao(c,item));
+  assert.ok(garment,"conditional garment card fixture");
+  const inst={uid:"audit-garment",itemId:Number(garment.id),cards:[],owner:c.id,refine:0};
+  c.inventory=[...c.inventory,inst];
+  c.equipped={...c.equipped,garment:inst.uid};
+  for(const refine of [0,8,9,10]){
+    inst.refine=refine;inst.cards=[];
+    const plain=q.survivorRenewalLoadout(c).bonuses;
+    inst.cards=[4159];
+    const socketed=q.survivorRenewalLoadout(c).bonuses;
+    assert.equal(socketed.flee-plain.flee,refine>=9?20:0,"Nine Tail refine "+refine);
+  }
+  inst.refine=0;
+  for(const values of [[79,79,79],[80,79,79],[79,80,79],[79,79,80],[80,80,80]]){
+    const [str,vit,luk]=values;
+    c.stats={str,vit,luk,agi:1,int:1,dex:1};
+    inst.cards=[];
+    const plain=q.K5(c);
+    inst.cards=[4303];
+    const socketed=q.K5(c);
+    assert.equal(socketed.ext.renewalConditional.baseAtk-plain.ext.renewalConditional.baseAtk,str>=80?20:0,"Giant Whisper ATK "+values);
+    assert.equal(socketed.ext.renewalDerived.criticalTenths-plain.ext.renewalDerived.criticalTenths,luk>=80?30:0,"Giant Whisper CRI "+values);
+    assert.equal(socketed.ext.renewalDerived.flee-plain.ext.renewalDerived.flee,10,"Giant Whisper FLEE "+values);
+    if(vit>=80)assert.ok(socketed.maxHp>plain.maxHp,"Giant Whisper HP "+values);
+    else assert.equal(socketed.maxHp,plain.maxHp,"Giant Whisper HP "+values);
+  }
+}
+
 for(const path of Object.values(q.survivorRenewalImpactFx)){
  const file=manifest.str[path]??manifest.sprites[path];
  assert.ok(file&&existsSync(new URL(file,prefix)),path);
