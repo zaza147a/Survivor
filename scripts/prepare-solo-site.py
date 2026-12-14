@@ -113,7 +113,7 @@ function survivorApplyOriginalCard(stats,id){
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
     source = 'import {renewalJobBaseHp} from "./survivor-renewal-stats.mjs";\nconst survivorHpGrowth=' + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-hp.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ';\n' + source
     source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalRankedSkillHitChance,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalVariableCastFactor,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalRestoreAttackRecovery,renewalPriorityWeaponUpdate,renewalCanUseAttackChannel,renewalEquipmentAspd,renewalEquipmentAspdBonuses,renewalEquipmentRefineBonuses,renewalEquipmentFlatBonuses,renewalCollectDamageRates,renewalApplyDefenseRates,renewalCollectAffinityRates,renewalAffinityMultiplier,renewalEquipmentElement,renewalCanonicalElement,renewalCollectStatusRates,renewalNaturalStatus,renewalWeaponStatusHit,renewalApplyPlayerStatus,renewalPlayerStatusBlocks,renewalCollectEquipmentSkills,renewalRollEquipmentAutocasts,renewalConditionalEquipmentBonuses} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalRankedSkillHitChance,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalMonsterAttackRoll,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalVariableCastFactor,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalRestoreAttackRecovery,renewalPriorityWeaponUpdate,renewalCanUseAttackChannel,renewalEquipmentAspd,renewalEquipmentAspdBonuses,renewalEquipmentRefineBonuses,renewalEquipmentFlatBonuses,renewalCollectDamageRates,renewalApplyDefenseRates,renewalCollectAffinityRates,renewalAffinityMultiplier,renewalEquipmentElement,renewalCanonicalElement,renewalCollectStatusRates,renewalNaturalStatus,renewalWeaponStatusHit,renewalApplyPlayerStatus,renewalPlayerStatusBlocks,renewalCollectEquipmentSkills,renewalRollEquipmentAutocasts,renewalConditionalEquipmentBonuses} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
@@ -286,6 +286,10 @@ function survivorIncomingBaseDamage(game,enemy,nativeDamage){
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   if(!monster)return nativeDamage;
   const original=survivorEffectiveMonsterStats(game,enemy,monster);
+  if(game.script?.survivorSourcePlan){
+    const raw=renewalMonsterAttackRoll(original,"weapon",ge());
+    if(raw!==null)return Math.max(1,Math.round(raw*game.mobDmg*(enemy.survivorGrowth??1)));
+  }
   if(survivorExpeditionMonster(game,enemy)?.Modes?.Mvp){
     nativeDamage=enemy.def.damage*game.mobDmg;
   }
@@ -357,6 +361,17 @@ function survivorExpeditionMonster(game,enemy){
 function survivorApplyMonsterSpawnStats(game,enemy){
   const original=survivorExpeditionMonster(game,enemy);
   if(!original)return;
+  if(game.script?.survivorSourcePlan){
+    const final=game.script.survivorSourcePlan.final;
+    const isFinal=game.scriptSecs()>=600&&enemy.def.id===final.id;
+    enemy.survivorGrowth=isFinal?1:ordinaryMonsterGrowth(game.scriptSecs());
+    const eliteScale=isFinal&&final.kind==="elite"?5:enemy.elite?5:1;
+    enemy.maxHp=enemy.hp=Math.max(1,Math.round(original.Hp*game.mobHp*enemy.survivorGrowth*eliteScale));
+    const raw=renewalMonsterAttackRoll(renewalEffectiveMonsterStats(original,game.time),"weapon",.5);
+    if(raw!==null)enemy.damage=Math.max(1,Math.round(raw*game.mobDmg*enemy.survivorGrowth));
+    if(original.WalkSpeed>0)enemy.survivorWalkSpeed=32000/original.WalkSpeed;
+    return;
+  }
   const scale=original.Modes?.Mvp ? game.mobHp : enemy.maxHp/Math.max(1,enemy.def.hp);
   enemy.maxHp=enemy.hp=Math.max(1,Math.round(original.Hp*scale));
   if(original.WalkSpeed>0)enemy.survivorWalkSpeed=32000/original.WalkSpeed;
@@ -449,6 +464,7 @@ function survivorRefreshRenewalStats(stats){
                           'applyStats:v=>{const context=survivorRenewalLoadout(a);const hp=renewalJobBaseHp(context.level,survivorHpGrowth[context.job]);if(hp!==null){v.maxHp=hp;context.baseHp=hp;}o.forEach(x=>x(v));v.ext.renewalLoadout=context;survivorRefreshRenewalStats(v)},mods:e')
     source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'survivorRefreshRenewalStats(t),Nm(t,i,o.id),this.secondJob=i>=2;')
     source = replace_once(source, 'this.spawnEnemy(h[Math.floor(ge()*h.length)],o)', 'this.spawnEnemy(survivorChooseWaveMonster(this,h),o)')
+    source = source.replace('this.spawnEnemy(e[Math.floor(ge()*e.length)],t,!1,{x:', 'this.spawnEnemy(survivorChooseWaveMonster(this,e),t,!1,{x:')
     # Scale ordinary HP at the spawn boundary and use the Renewal MVP baseline.
     source = replace_once(source, 'i&&(o.maxHp=o.hp=Math.max(1,Math.round(o.maxHp*i/n.hp)))',
                           'i&&!survivorExpeditionMonster(this,o)?.Modes?.Mvp&&(o.maxHp=o.hp=Math.max(1,Math.round(o.maxHp*i/n.hp)))')
