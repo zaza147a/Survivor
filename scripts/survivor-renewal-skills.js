@@ -2542,7 +2542,9 @@ function survivorChainActionProc(rank, weaponType, roll) {
 function survivorGunBleeding(game, enemy, rank, duration, random = Math.random, source = "ro_gs_piercingshot") {
   if (enemy.dead || enemy.removed || enemy.def?.boss || enemy.def?.t3 || !(enemy.hp > 1) ||
       enemy.survivorGunBleedUntil > game.time || random() >= .03 * rank) return false;
-  const end = game.time + duration;
+  const startedAt = game.time, interval = 10;
+  const end = startedAt + duration;
+  let nextTickAt = startedAt + interval;
   enemy.survivorGunBleedUntil = end;
   const tick = () => {
     if (enemy.dead || enemy.removed || game.time > end || enemy.survivorGunBleedUntil !== end) return;
@@ -2552,9 +2554,10 @@ function survivorGunBleeding(game, enemy, rank, duration, random = Math.random, 
       enemy.hp -= damage;
       if (game.fxRoom?.()) game.addNumber?.(damage, enemy.x, enemy.y, 40, 14264063, 1.2);
     }
-    if (game.time + 10 <= end && enemy.hp > 1) game.schedule(10, tick);
+    nextTickAt += interval;
+    if (nextTickAt <= end && enemy.hp > 1) game.schedule(Math.max(0, nextTickAt - game.time), tick);
   };
-  game.schedule(10, tick);
+  if (nextTickAt <= end) game.schedule(interval, tick);
   return true;
 }
 

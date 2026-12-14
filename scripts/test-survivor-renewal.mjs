@@ -342,6 +342,24 @@ test("player status timers respect immunity, simulation time and action type",()
  assert.equal(renewalApplyPlayerStatus(game,"sleep",3,10000,()=>0),false);
 });
 
+test("player status matrix checks resistance thresholds and expiration for every supported status",()=>{
+ const songStatuses = new Set(["blind","stone","freeze","stun","curse","sleep","silence"]);
+ const statuses = [...songStatuses,"poison","confusion"];
+ for (const status of statuses) {
+   const game = {time: 10, player: {dead: false},
+     stats: {ext: {songStatusResist: 50, renewalLoadout: {statusRates: {resist: {[status]: 2500}}}}}};
+   const threshold = songStatuses.has(status) ? .125 : .375;
+   assert.equal(renewalApplyPlayerStatus(game,status,4,5000,()=>threshold),false,status);
+   assert.equal(renewalApplyPlayerStatus(game,status,4,5000,()=>threshold-.0001),true,status);
+   game.time=13.99;
+   assert.equal(renewalPlayerStatusActive(game,status),true,status);
+   game.time=14;
+   assert.equal(renewalPlayerStatusActive(game,status),false,status);
+   game.stats.ext.renewalLoadout.statusRates.resist[status]=10000;
+   assert.equal(renewalApplyPlayerStatus(game,status,4,5000,()=>0),false,status);
+ }
+});
+
 import {mvpWideStatusEffect} from "./survivor-mvp-ai.mjs";
 test("pinned MVP wide statuses resolve area and duration separately from AI rate",()=>{
  const defs=load("./survivor-renewal-mvp-skill-definitions.json").definitions;

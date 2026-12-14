@@ -2100,6 +2100,33 @@ test("Piercing Shot bypasses physical defense and has distinct rifle and pistol 
   assert.equal(ticks.length, 0);
 });
 
+test("Bleed from both skills keeps its ten-second cadence through the full status", () => {
+  for (const id of ["ro_gs_piercingshot", "acid_terror"]) {
+    const duration = renewal[id].duration2 / 1000;
+    const boundaryGame = {time: 0, schedule() {}};
+    for (let rank = 1; rank <= 5; rank++) {
+      const chance = .03 * rank;
+      assert.equal(abilities.survivorGunBleeding(boundaryGame, {hp: 10000}, rank, duration, () => chance, id), false);
+      assert.equal(abilities.survivorGunBleeding(boundaryGame, {hp: 10000}, rank, duration, () => chance - .0001, id), true);
+    }
+    const enemy = {hp: 10000, def: {}}, queued = [], events = [];
+    const game = {time: 0, schedule: (delay, run) => queued.push({at: game.time + delay, run}),
+      logDamage: (source, kind) => events.push({source, kind, time: game.time})};
+    const attack = cast(id, 5, {enemies: [{x: 32, y: 0, def: {}}]})[0];
+    assert.equal(typeof attack.effect.afterHit, "function");
+    assert.equal(abilities.survivorGunBleeding(game, enemy, 5, duration, () => .149, id), true);
+    while (queued.length) {
+      const {at, run} = queued.shift();
+      game.time = at + 1 / 30;
+      run();
+    }
+    assert.equal(events.length, 10);
+    assert.ok(events.every((event, index) => event.source === id && event.kind === "出血" &&
+      Math.abs(event.time - 10 * (index + 1)) <= 1 / 30 + 1e-8));
+    assert.equal(enemy.survivorGunBleedUntil, 108);
+  }
+});
+
 test("Fling spends up to five coins and Adjustment cannot spend again while active", () => {
   const game = {
     time: 0, player: {x: 0, y: 0}, survivorCoins: 7, charExp: {jobLevel: 32},
