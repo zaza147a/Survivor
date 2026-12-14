@@ -4177,7 +4177,8 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
   assert.equal(registry[id].passive,undefined,id);
  }
  const preview=readFileSync(new URL("survivor-skill-preview.js",import.meta.url),"utf8");
- assert.match(preview,/局外功能 · 不需戰鬥試玩/);
+  assert.match(preview, /survivorCatalogJobPool\(c\.job, c\.look\.gender\)\.filter\(survivorRenewalAllowed\)/);
+  assert.doesNotMatch(preview, /局外功能 · 不需戰鬥試玩/);
 });
 
  // Independent expected values extend the previously reviewed spell formulas
