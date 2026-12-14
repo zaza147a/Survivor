@@ -122,7 +122,7 @@ function survivorSkillOptionsIds(context) {
   const ids = [...coffeeEligible(context), ...context.loadout.starts.map(start => start.skill).filter(survivorRenewalAllowed), basic,
     ...(context.weapons?.map(weapon => weapon.id).filter(survivorRenewalAllowed) ?? []),
     ...([...(context.passiveRank?.keys() ?? [])].filter(survivorRenewalAllowed))];
-  return new Set(ids.map(id => survivorPriorityId(id, context)).filter(survivorAttackCard));
+  return new Set(ids.map(id => survivorPriorityId(id, context)).filter(id=>id===context?.weaponBasic||id===context?.basicAttack||survivorAttackCard(id)));
 }
 
 function survivorPreferredSkill(game, offers, idOf) {

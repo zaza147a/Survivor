@@ -3146,8 +3146,8 @@ function survivorJumpKick(game,weapon,target,rank){
   const dx=target.x-player.x,dy=target.y-player.y,len=Math.hypot(dx,dy);
   if(!weapon.survivorExtraTarget&&len>weapon.reach(game))return false;
   const distance=Math.max(0,len-24),x=player.x+(len?dx/len*distance:0),y=player.y+(len?dy/len*distance:0);
-  if(bounds&&(x<bounds.x0||x>bounds.x1||y<bounds.y0||y>bounds.y1))return false;
-  if(walk&&(!walk.walkable(x,y)||!walk.lineClear(player.x,player.y,x,y)))return false;
+  if(!weapon.survivorExtraTarget&&bounds&&(x<bounds.x0||x>bounds.x1||y<bounds.y0||y>bounds.y1))return false;
+  if(!weapon.survivorExtraTarget&&walk&&(!walk.walkable(x,y)||!walk.lineClear(player.x,player.y,x,y)))return false;
   const ratio=weapon.survivorJumpKickRatioOverride??survivorJumpKickRatio(game,rank),mod=weapon.mod(game);
   if(!weapon.survivorExtraTarget){game.survivorTumbleUntil=0;Object.assign(player,{x,y});}
   survivorDisplaySplitHit(game,3,()=>game.damageEnemy(target,Math.round(game.stats.atk*ratio/100*(1+(mod.dmg??0))),{...mod.hit,src:weapon.id,element:survivorEndowedWeaponElement(game,weapon.element),part:"技能",survivorAttackKind:"weapon",fromX:x,fromY:y}));
@@ -3632,6 +3632,11 @@ function survivorSetSkillCastTime(weapon, skill){
   weapon.castOffset=0;
 }
 
+function survivorMultiTargetSkill(id,skill){return skill.target==="Attack"&&!skill.area&&!skill.field&&!skill.trap&&!["back_stab","ro_nj_kasumikiri","ro_nj_issen","ro_mo_balkyoung","asura_strike","chain_combo","combo_finish","beast_strafing","estin","estun","esma"].includes(id)&&!Object.hasOwn(survivorKickStances,id)&&!["ro_wz_waterball","ro_am_spheremine","ro_as_splasher"].includes(id);}
+function survivorExtraTargetCount(weapon,game){
+  const mod=weapon.mod(game);
+  return Math.max(0,Math.floor((weapon.up?.targets??0)+(mod.targets??0)+(weapon.countUnit?.()==="objetivo"?(mod.count??0):0)));
+}
 function survivorRenewalWeapon(id, skill, create) {
   const attack = skill.kind === "attack" || survivorRenewalNativeOverrides.has(id);
   // Concentration is now a passive and has no factory. Use the audited active shell.
@@ -3646,7 +3651,10 @@ function survivorRenewalWeapon(id, skill, create) {
       return this.step(dt, game);
     };
   }
-  if (id === "abracadabra") weapon.noRepeat = true;
+  if (id === "abracadabra" || id === "ro_tk_jumpkick" || id === "charge_attack") weapon.noRepeat = true;
+  const multi=attack&&survivorMultiTargetSkill(id,skill);
+  if(multi){const original=weapon.upgradeAspects.bind(weapon);weapon.upgradeAspects=()=>[...new Set([...original().filter(a=>a!=="count"),"targets"])];}
+
   weapon.coffeeMaxLevel = skill.rank;
   survivorSetSkillCastTime(weapon,skill);
   // Native instant release(game) does not pass an aim. Resolve it here;
@@ -3657,10 +3665,9 @@ function survivorRenewalWeapon(id, skill, create) {
     if (!resolved) return false;
     weapon.shot = resolved;
     if(!attack)return survivorRenewalSupport(game,weapon,skill,resolved);
-    const count=Math.max(0,Math.floor(weapon.mod(game).count??0));
-    const single=skill.target==="Attack"&&!skill.area&&!skill.field&&!skill.trap&&!["back_stab","ro_nj_kasumikiri","ro_nj_issen","ro_mo_balkyoung","asura_strike","chain_combo","combo_finish","beast_strafing","estin","estun","esma"].includes(id)&&!Object.hasOwn(survivorKickStances,id);
+    const count=multi?survivorExtraTargetCount(weapon,game):0;
     const primary=resolved.e;
-    const extra=single&&count&&primary&&game.priorityEnemies? [...new Set(game.priorityEnemies(count+1,weapon.reach(game)))].filter(e=>e!==primary&&!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)).slice(0,count):[];
+    const extra=count&&primary&&game.priorityEnemies? [...new Set(game.priorityEnemies(count+1,weapon.reach(game)))].filter(e=>e!==primary&&!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.hypot(e.x-game.player.x,e.y-game.player.y)<=weapon.reach(game)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y))).slice(0,count):[];
     const kickRatio=id==="ro_tk_jumpkick"?survivorJumpKickRatio(game,survivorBaseSkillRank(game,weapon)):undefined;
     const fired=survivorRenewalAttack(game,weapon,skill,resolved);
     if(fired)for(const e of extra){
