@@ -1621,10 +1621,12 @@ function survivorClearStone(game, enemy) {
 
 function survivorStoneCurse(game, enemy, skill, rank, random) {
   if (!survivorStoneCurseTarget(game, enemy)) return false;
-  if (random() >= (20 + 4 * rank) / 100) return true;
+  const baseDelay = skill.duration / 1000;
+  const outcome=survivorMonsterStatus(game,enemy,"stone",(20+4*rank)/100,baseDelay);
+  if(random()>=outcome.chance)return true;
   const stone = enemy.survivorStone = {until: 0};
-  const delay = skill.duration / 1000;
-  const length = skill.duration2 / 1000 - delay;
+  const delay = outcome.duration;
+  const length = skill.duration2 / 1000 - baseDelay;
   game.schedule(delay, () => {
     if (enemy.survivorStone !== stone) return;
     if (!survivorSageOrdinaryTarget(game, enemy) || survivorEnemyStatusImmune(enemy) || enemy.freezeUntil > game.time) {

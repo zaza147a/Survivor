@@ -249,7 +249,7 @@ function survivorAttachRecovery(game){
     if(game.fxRoom?.())game.addFx(hd(ze("fx_miss",enemy.x,enemy.y-50,{add:!1,ms:600}),50));
     return false;
   };
-  game.survivorApplyStatus=(status,duration,rate=10000)=>status==="silence"&&game.stats.ext?.songLoki?false:renewalApplyPlayerStatus(game,status,duration,rate,ge);
+  game.survivorApplyStatus=(status,duration,rate=10000,source=null)=>status==="silence"&&game.stats.ext?.songLoki?false:renewalApplyPlayerStatus(game,status,duration,rate,ge,Number.isFinite(source)?source:source?survivorOriginalMonster(source)?.Level:null);
   game.survivorCanAttack=weapon=>survivorBladeStopAllows(game,weapon.id)&&survivorSteelBodyAllows(game,weapon.id)&&survivorMonkComboReady(game,weapon.id)&&!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,survivorAttackCard);
   game.survivorCommitAttack=weapon=>{
     if(weapon.id!==game.basicAttack&&!survivorAttackCard(weapon.id))return;

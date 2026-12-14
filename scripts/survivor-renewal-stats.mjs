@@ -663,11 +663,25 @@ export function renewalWeaponStatusHit(rates,random=Math.random){
 
 // Player status timers use simulation seconds, never wall-clock time.
 // Application is explicit; native generic slows are not guessed as Freeze.
-export function renewalApplyPlayerStatus(game,status,duration,baseRate=10000,random=Math.random){
+export function renewalApplyPlayerStatus(game,status,duration,baseRate=10000,random=Math.random,sourceLevel=null){
  if(!game||!Number.isFinite(game.time)||game.player?.dead||!Number.isFinite(duration)||duration<=0)return false;
  if(!["freeze","stun","silence","sleep","stone","blind","curse","poison","confusion"].includes(status))return false;
  const resistance=(game.stats?.ext?.renewalLoadout?.statusRates?.resist?.[status]??0)+(["blind","stone","freeze","stun","curse","sleep","silence"].includes(status)?100*(game.stats?.ext?.songStatusResist??0):0);
- const chance=renewalStatusChance(baseRate,resistance);
+ let chance=renewalStatusChance(baseRate,resistance);
+ const targetLevel=game.charExp?.level??game.stats?.ext?.renewalLoadout?.level;
+ // Without a known source, preserve the existing item-only path rather
+ // than invent a monster level. Callers may explicitly supply a source.
+ if(Number.isFinite(sourceLevel)&&Number.isFinite(targetLevel)){
+   const stats=game.stats??{},ext=stats.ext??{};
+   const outcome=renewalNaturalStatus({status,rate:baseRate,durationMs:Math.round(duration*1000),
+     sourceLevel,targetLevel,targetStats:{vit:stats.vit,int:stats.int,agi:stats.agi,luk:stats.luk,mdef:ext.renewalDerived?.hardMdef},
+     itemResist:[ext.renewalLoadout?.statusRates?.resist?.[status]??0],songResist:100*(ext.songStatusResist??0)});
+   if(outcome){
+     chance=outcome.chance;
+     const fixed={poison:2000,stun:500,silence:2000,sleep:2000,stone:3000,freeze:3000,curse:2000,blind:2000,confusion:2000};
+     duration=Math.max(.001,(outcome.durationMs-(fixed[status]??0))/1000);
+   }
+ }
  if(!(chance>0)||random()>=chance)return false;
  const timers=game.survivorPlayerStatuses??(game.survivorPlayerStatuses={});
  timers[status]=Math.max(timers[status]??0,game.time+duration);

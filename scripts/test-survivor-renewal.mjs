@@ -566,3 +566,15 @@ test("natural status resistance preserves integer rounding and special boundarie
  assert.equal(renewalNaturalStatus({...base,targetStats:{}}),null);
  assert.equal(renewalNaturalStatus({...base,status:"unsupported"}),null);
 });
+
+test("player natural status uses explicit source level, effective stats and equipment once",()=>{
+ const game={time:10,charExp:{level:50},player:{dead:false},stats:{vit:40,int:40,agi:40,luk:40,ext:{renewalDerived:{hardMdef:40},renewalLoadout:{statusRates:{resist:{stun:5000}}}}}};
+ assert.equal(renewalApplyPlayerStatus(game,"stun",10,10000,()=>.3,50),false);
+ assert.equal(renewalApplyPlayerStatus(game,"stun",10,10000,()=>.299,50),true);
+ assert.equal(game.survivorPlayerStatuses.stun,13);
+ assert.equal(renewalApplyPlayerStatus(game,"freeze",10,10000,()=>.6,50),false);
+ assert.equal(renewalApplyPlayerStatus(game,"freeze",10,10000,()=>.59,50),true);
+ assert.equal(game.survivorPlayerStatuses.freeze,16);
+ assert.equal(renewalApplyPlayerStatus(game,"stun",10,10000,()=>.49),true);
+ assert.equal(game.survivorPlayerStatuses.stun,20);
+});
