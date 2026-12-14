@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import {twRate,twSize,twStatusMatk,twWeaponAtk,twPhysical,twMagic} from "./survivor-taiwan-renewal.mjs";
+// User reference screenshot numerical examples.
+assert.equal(twRate(999,1.25),1248);
+assert.equal(twRate(999,.6),600);
+assert.equal(twSize(999,.5),499);
+assert.equal(twRate(999,1.4),1398);
+const weapon=twWeaponAtk({base:200,primary:100,level:4});
+assert.deepEqual([weapon.lo,weapon.hi],[260,340]);
+assert.equal(twWeaponAtk({base:200,primary:100,level:4,maximize:true}).damage,340);
+assert.equal(twStatusMatk(99,{int:99,dex:40,luk:30}),190);
+const base={statusAtk:50,weaponAtk:200,equipAtk:50};
+assert.equal(twPhysical(base).damage,350);
+assert.equal(twPhysical({...base,race:20}).damage,400);
+assert.equal(twPhysical({...base,hand:"left"}).damage,238);
+assert.equal(twPhysical({...base,hand:"left",critical:true}).damage,238);
+assert.equal(twPhysical({...base,critical:true}).damage,489);
+assert.equal(twPhysical({...base,hardDef:400,softDef:20}).damage,172);
+const magic=twMagic({statusMatk:100,weaponMatk:100,otherMatk:50,amplificationLevel:10,skillRatio:2,hits:3});
+assert.equal(magic.effective,350);
+assert.equal(magic.damage,2100);
+assert.equal(twMagic({statusMatk:100,weaponMatk:101,split:3,hits:2}).damage,402);
+console.log("Taiwan Renewal formula reference fixtures passed");
