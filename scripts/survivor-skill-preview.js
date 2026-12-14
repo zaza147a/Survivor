@@ -194,6 +194,9 @@ async function survivorStartPreview(form, skills, reopen) {
   if (survivorPreview || W || ce) throw Error("Session already active");
   if(!skills.length || skills.some(id=>!survivorRenewalAllowed(id))) throw new RangeError("請選擇可試玩的技能。");
   const c = survivorPreviewCharacter(form);
+  // HP-cost skills need a viable training character, not a waived combat cost.
+  // A level-1 Monk has less than the 200 HP required for Ki Explosion.
+  if (skills.includes("ro_mo_balkyoung")) c.level = Math.max(c.level, 30);
   const targetId = skills.map(id => survivorPreviewTargets[id]).find(Boolean) ?? "poring";
   if (!survivorEquipPreviewWeapons(c,skills)) throw new RangeError("所選技能需要不同裝備，請分開試用。");
   if (skills.includes("ro_mo_tripleattack")) {
