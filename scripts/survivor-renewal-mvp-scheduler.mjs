@@ -1,0 +1,28 @@
+// Pure MVP skill scheduling. Time is simulation time in seconds.
+export class RenewalMvpScheduler {
+  constructor(rows, supported, {interval=1, gcd=2.2}={}) {
+    this.rows=rows.filter(r=>!r.policy.startsWith("disabled")&&supported.has(r.key));
+    this.interval=interval; this.gcd=gcd; this.next=0; this.ready=new Map();
+  }
+  choose(now, context, rng=Math.random) {
+    if (!Number.isFinite(now)||now<this.next||context.blocked||!context.hasTarget) return null;
+    this.next=now+this.interval;
+    const available=this.rows.filter(r=>{
+      if ((this.ready.get(r.key)??0)>now||!context.inRange(r)) return false;
+      if (r.state!==context.state&&r.state!=="any") return false;
+      if (r.condition==="always") return true;
+      if (r.condition==="myhpltmaxrate") return context.hpRate<Number(r.conditionValue)/100;
+      // Reactive conditions need real events; never treat them as always.
+      return context.reactive?.(r)===true;
+    });
+    // One roll per skill even if the database has duplicate rows.
+    const unique=new Map();
+    for(const row of available) if(!unique.has(row.key)||unique.get(row.key).rate<row.rate) unique.set(row.key,row);
+    const eligible=[...unique.values()].filter(r=>rng()<Math.max(0,Math.min(1,r.rate/10000)));
+    if(!eligible.length)return null;
+    const row=eligible[Math.min(eligible.length-1,Math.floor(rng()*eligible.length))];
+    this.ready.set(row.key,now+row.delayMs/1000);
+    this.next=now+Math.max(this.gcd,row.castMs/1000);
+    return row;
+  }
+}
