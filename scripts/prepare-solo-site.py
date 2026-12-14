@@ -24,7 +24,7 @@ def prepare_client(client):
     source = 'import {createTimedSoloExpedition,supportsTimedSoloExpedition,timedSoloMvpIds} from "./survivor-expedition.mjs";\n' + source
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
-        'import {bindSoloControls,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloMovement,soloPriority,soloRules} from "./survivor-solo-card-controls.mjs";\n'
+        'import {bindSoloControls,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloMovement,soloPriority,soloRules,pickSoloAspect,soloUpgradeAspects} from "./survivor-solo-card-controls.mjs";\n'
         'import {renewalMonsterRecord,renewalEffectiveMonsterStats,renewalAttributeRate} from "./survivor-renewal-stats.mjs";\n'
         "const survivorMonsterCatalog = "
         + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"], ensure_ascii=False, separators=(",", ":"))
@@ -1207,6 +1207,7 @@ for (const [id, node] of Object.entries(Js)) {
               <button class="ro-btn small" type="button" data-solo-kind="support" aria-pressed="false">輔助技能</button>
             </div>
             <p id="solo-skill-help" role="status"></p>
+            <div id="solo-aspect-priority" hidden></div>
             <div id="solo-skill-panel" hidden>
               <div class="solo-skill-grid solo-skill-heading" aria-hidden="true">
                 <span>順位</span><span id="solo-card-name">技能</span><span>等級上限</span><span>星標</span><span>放逐</span>
