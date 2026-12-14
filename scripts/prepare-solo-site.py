@@ -226,18 +226,21 @@ function survivorApplyBasicAdrenaline(game,weapon){
   weapon.finalCooldown=function(g){return survivorSharedAttackInterval(g);};
   weapon.survivorAdrenalineWrapped=true;
 }
+function survivorEffectiveRunAspd(game){
+  const base=game.stats.ext?.renewalDerived?.equipmentAspd;
+  if(!Number.isFinite(base))return null;
+  const native=game.weapons.find(w=>w.id===game.basicAttack);
+  // Only basic attack pace cards modify ASPD. Native global haste and skill
+  // cooldown modifiers are not part of the Renewal attack-speed calculation.
+  const cardRate=native?.mod(game)?.cd??0;
+  return renewalEquipmentAspd(base,0,100*cardRate);
+}
 function survivorSharedAttackInterval(game){
-  const base=game.stats.ext?.renewalDerived?.baseAttackInterval;
+  const aspd=survivorEffectiveRunAspd(game);
   const native=game.weapons.find(w=>w.id===game.basicAttack);
   const fallback=native?.survivorOriginalCooldown?.(game)??.7;
   const rate=game.stats.ext?.renewalAdrenaline??0;
-  if(Number.isFinite(base)&&native&&game.basicAttack===game.weaponBasic&&!game.buffValue("adrenaline")){
-    const nativeBase=native.cdBase??native.cooldown();
-    const haste=game.stats.haste+native.mod(game).cd+game.buffValue("haste")/100;
-    const interval=renewalReplaceBasicCooldown(fallback,nativeBase,base,haste,0,rate);
-    if(interval!==null)return interval;
-  }
-  return renewalCapBasicInterval(Number.isFinite(base)?base:fallback,rate)??.14;
+  return renewalCapBasicInterval(aspd===null?fallback:renewalAspdInterval(aspd),rate)??.14;
 }
 function survivorAttachRecovery(game){
   game.survivorRankedSkillLands=(enemy,rank)=>{
@@ -360,7 +363,7 @@ function survivorDropMonsterLoot(game,enemy,monster,quality,rng=ge){
 function survivorMonsterMoveSpeed(enemy){
   return enemy.survivorWalkSpeed??enemy.def.speed;
 }
-function survivorStatusRows(stats){
+function survivorStatusRows(stats,game=null){
   const data=stats.ext?.renewalDerived;
   const rows=[["MaxHP",Math.round(stats.maxHp)]];
   if(data){
@@ -369,7 +372,9 @@ function survivorStatusRows(stats){
       rows.push([label,data[key]]);
     }
     rows.push(["CRI",data.criticalTenths/10],["完全迴避",data.perfectFleeTenths/10]);
-    if(Number.isFinite(data.equipmentAspd))rows.push(["ASPD",Math.round(data.equipmentAspd*100)/100]);
+    const aspd=game?survivorEffectiveRunAspd(game):data.equipmentAspd;
+    if(Number.isFinite(aspd))rows.push(["ASPD",Math.round(aspd*100)/100]);
+    if(game&&Number.isFinite(aspd))rows.push(["攻擊後延遲",Math.round(survivorSharedAttackInterval(game)*1000)/1000]);
   }
   return rows;
 }
@@ -467,7 +472,7 @@ const survivorPrimaryStatHelp={
     end = source.index('const $t=bb(t);Se("cp-stats")', start)
     source = source[:start] + 'const Je=survivorStatusRows(L());' + source[end:]
     source = replace_once(source, 'for(const[h,m,f]of HL){const g=h==="Perforación",y=m(e)+(g?r:0),p=m(t)+(g?r:0);Math.abs(y)<1e-6&&Math.abs(p)<1e-6&&!(g&&l)||(c(h,y,p,f),g&&this.basicPierce(e,r,c))}',
-                          'const total=new Map(survivorStatusRows(t)),before=new Map(survivorStatusRows(e));for(const[label,value]of total){const base=before.get(label)??value;if(Number.isFinite(base)&&Number.isFinite(value))c(label,base,value,Number.isInteger(base)&&Number.isInteger(value)?"int":"dec")}')
+                          'const total=new Map(survivorStatusRows(t,this)),before=new Map(survivorStatusRows(e));for(const[label,value]of total){const base=before.get(label)??value;if(Number.isFinite(base)&&Number.isFinite(value))c(label,base,value,Number.isInteger(base)&&Number.isInteger(value)?"int":"dec")}')
     source = replace_once(source, '(l.doubleChance+c.double)>0', 'c.double>0')
     source = replace_once(source, 'Math.min(1,l.doubleChance+c.double)', 'Math.min(1,c.double)')
     source = replace_once(source, '{id:"double",group:"pace",name:"Doble casteo",per:a=>d("+{v} de probabilidad de doble casteo",{v:hs(.02*a)}),apply:(a,e)=>a.doubleChance+=.02*e},', '')
