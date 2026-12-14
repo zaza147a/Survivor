@@ -160,6 +160,21 @@ function verifyStartingCombatAndMonsterStats() {
   }, catalog[1002], 0, ()=>0);
   assert.ok(pickups.some(drop=>drop[0]==="zeny"&&drop[3]>0));
   assert.ok(pickups.some(drop=>drop[0]==="card"&&drop[4]===4001));
+  // Mimic's bonus is separate from normal drops and uses the original box NPC value.
+  const mimicExtra = (count, roll) => {
+    const result=[];
+    q.survivorDropMonsterLoot({
+      stats:{ext:{renewalLoadout:{cardSpecial:{mimicCount:count}}}},
+      dropPickup:(...drop)=>result.push(drop),
+    }, {x:0,y:0,def:{id:"poring"}}, {Drops:[],MvpDrops:[]}, 0, ()=>roll);
+    return result.filter(drop=>drop[0]==="zeny").reduce((sum,drop)=>sum+drop[3],0);
+  };
+  assert.equal(mimicExtra(0,0),0);
+  assert.equal(mimicExtra(1,0.0009),5000);
+  assert.equal(mimicExtra(1,0.001),0);
+  assert.equal(mimicExtra(2,0.0019),5000);
+  assert.equal(mimicExtra(2,0.002),0);
+
   const manifest=json("manifest.json");
   const bossCards=JSON.parse(readFileSync(new URL("./survivor-open-region-boss-cards.json",import.meta.url),"utf8")).rows;
   for(const {id,nativeId,cards} of bossCards){
