@@ -1346,7 +1346,7 @@ function survivorStormGustAttack(game, weapon, skill, target, rank) {
       if (seen.has(enemy) || enemy.dead || enemy.removed || Math.abs(enemy.x-x)>half || Math.abs(enemy.y-y)>half) continue;
       seen.add(enemy);
       if (enemy.freezeUntil > game.time) continue;
-      game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,survivorGroundAttack:true,element:"water",part:"技能",fromX:x,fromY:y,
+      game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,element:"water",part:"技能",fromX:x,fromY:y,
         knock:skill.knock*32,freeze:skill.duration2/1000,freezeChance:survivorRenewalValue(skill.freezeChance,rank)/100});
       coffeePlayImpact(game,enemy,"str_freeze");
     }
@@ -1378,7 +1378,7 @@ function survivorMeteorStormAttack(game, weapon, skill, target, rank, rng = Math
         if(seen.has(enemy)||enemy.dead||enemy.removed||Math.abs(enemy.x-mx)>half||Math.abs(enemy.y-my)>half)continue;
         seen.add(enemy);
         survivorDisplaySplitHit(game,hits,()=>game.damageEnemy(enemy,damage*hits,{
-          ...mod.hit,src:weapon.id,survivorGroundAttack:true,element:"fire",part:"技能",fromX:mx,fromY:my,
+          ...mod.hit,src:weapon.id,element:"fire",part:"技能",fromX:mx,fromY:my,
           stun:skill.duration2/1000,stunChance:survivorRenewalValue(skill.stunChance,rank)/100
         }));
         coffeePlayImpact(game,enemy,"str_firehit");
@@ -1415,7 +1415,7 @@ function survivorFirePillarAttack(game, weapon, skill, target, rank) {
     if(game.fxRoom?.()) coffeePlayImpact(game,pillar,"fx_firepillar");
     for(const enemy of nearby(hitHalf)){
       survivorDisplaySplitHit(game,hits,()=>game.damageEnemy(enemy,damage,{
-        ...mod.hit,src:weapon.id,survivorGroundAttack:true,element:"fire",part:"技能",fromX:x,fromY:y,
+        ...mod.hit,src:weapon.id,element:"fire",part:"技能",fromX:x,fromY:y,
         ignoreDefense:skill.ignoreDefense,
       }));
       coffeePlayImpact(game,enemy,"str_firehit");

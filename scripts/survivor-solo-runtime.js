@@ -542,7 +542,7 @@ function survivorAddExpeditionOptions(stageId) {
   const stageLabel = document.createElement("label");
   stageLabel.append("階段數 ", stages);
   fields.append(stageLabel);
-  const ids = timedSoloMvpIds(script, id => Xe[id]?.boss === "mvp");
+  const ids = timedSoloMvpIds(survivorExpeditionBase(script, stageId), id => Xe[id]?.boss === "mvp");
   if (ids.length > 1) {
     const boss = document.createElement("select");
     boss.id = "solo-expedition-mvp";

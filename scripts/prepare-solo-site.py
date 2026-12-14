@@ -32,8 +32,12 @@ function survivorReadyMaps(region){
   const cards=new Set(survivorRegionRelease.cards),monsters=new Set(survivorRegionRelease.monsters);
   return readySourceMaps(survivorRegionCandidates,region,{monsterReady:row=>monsters.has(row.id)&&!!Xe[row.nativeId]&&!!survivorMonsterCatalog[row.id],cardReady:id=>cards.has(id)&&!!Zt[id]&&!!survivorOriginalCards[id]});
 }
+function survivorExpeditionBase(base,region){
+  if(region!=="geffen"||!supportsTimedSoloExpedition(base)||base.bosses.some(boss=>boss.id==="orc_lord"))return base;
+  return {...base,bosses:[{id:"orc_lord",t:600},...base.bosses]};
+}
 function survivorAdaptExpedition(base,region,options){
-  return options?.sourceId?adaptSourceMapExpedition(base,region,survivorReadyMaps(region),options):createTimedSoloExpedition(base,id=>Xe[id]?.boss==="mvp",options);
+  return options?.sourceId?adaptSourceMapExpedition(base,region,survivorReadyMaps(region),options):createTimedSoloExpedition(survivorExpeditionBase(base,region),id=>Xe[id]?.boss==="mvp",options);
 }
 function survivorChooseWaveMonster(game,pool){
   const rows=game.script.survivorSourcePlan?.monsters;
@@ -352,6 +356,10 @@ function survivorAttachRecovery(game){
   };
   game.survivorApplyStatus=(status,duration,rate=10000,source=null)=>status==="silence"&&game.stats.ext?.songLoki?false:renewalApplyPlayerStatus(game,status,duration,rate,ge,Number.isFinite(source)?source:source?survivorOriginalMonster(source)?.Level:null);
   game.survivorCanAttack=weapon=>survivorBladeStopAllows(game,weapon.id)&&survivorSteelBodyAllows(game,weapon.id)&&survivorMonkComboReady(game,weapon.id)&&!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,id=>survivorAttackCard(id)||survivorAutomaticSupport(id));
+  game.survivorCastTargeted=aim=>{
+    const enemy=aim?.kind==="enemy"?aim.e:null;
+    if(enemy&&survivorMonsterMapping[enemy.def?.id]===1511)enemy.survivorMvpCastTargetedAt=game.time;
+  };
   game.survivorCommitAttack=weapon=>{
     if(weapon.id!==game.basicAttack&&!survivorAttackCard(weapon.id)&&!survivorAutomaticSupport(weapon.id))return;
     const delay=survivorSkillSharedDelay(game,weapon);
@@ -624,7 +632,8 @@ const survivorPrimaryStatHelp={
                           'const g=(renewalPlayerStatusBlocks(this,"move")||survivorBladeStopActive(this)||this.stats.ext?.survivorMadnessCancel||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*survivorTunnelMovement(this)*survivorCastMovementMultiplier(this)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))*(1+Math.max(0,this.stats.ext?.renewalLoadout?.cardSpecial?.speedRate??0)/100)')
     source = replace_once(source, "let q=C?0:p.def.speed", "let q=C||p.survivorAnkleUntil>this.time?0:survivorMonsterMoveSpeed(p,this.time)")
     source = replace_once(source, "n=e.stopped(this.time)?0:e.def.speed", "n=e.stopped(this.time)||e.survivorAnkleUntil>this.time?0:survivorMonsterMoveSpeed(e,this.time)")
-    source = replace_once(source, "e.hp-=y;const p=s.combo", "e.hp-=y;if(y>0){if(survivorMonsterMapping[e.def.id]===1511){e.survivorMvpHit={time:this.time,ground:s.survivorGroundAttack===true,ranged:we[s.src]?.tags?.includes(\"ranged\")===true};}e.survivorSleepUntil=0;survivorClearStone(this,e);}const p=s.combo")
+    source = replace_once(source, 'e.hp-=y;const p=s.combo',
+                          'e.hp-=y;if(y>0){survivorRecordMvpHit(this,e,s);e.survivorSleepUntil=0;survivorClearStone(this,e);}const p=s.combo')
     source = replace_once(source, 's||((t.freeze||t.freezeChance)',
                           'survivorEnemyStatusImmune(e)||((t.freeze||t.freezeChance)')
     source = replace_once(source, 'applyStatus(e,t){', 'applyStatus(e,t){t=survivorNativeStatusResistance(this,e,t);')
@@ -652,6 +661,15 @@ const survivorPrimaryStatHelp={
     source = 'import {RenewalMvpScheduler} from "./survivor-renewal-mvp-scheduler.mjs";\n' + source
     source = "const survivorMvpRows=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-mvp-skills.json").read_text(encoding="utf-8"))["monsters"], separators=(",", ":")) + ";\n" + source
     source += """
+function survivorRecordMvpHit(game,enemy,hit){
+  if(enemy.hp<=0||survivorMonsterMapping[enemy.def.id]!==1511)return;
+  const skill=survivorRenewal[hit.src];
+  const events=enemy.survivorMvpEvents??={skills:new Map()};
+  const originalId={MG_FIREWALL:18,MG_THUNDERSTORM:21,AL_HEAL:28,PR_MAGNUS:79,WZ_METEOR:83,WZ_STORMGUST:89}[skill?.key];
+  if(originalId)events.skills.set(originalId,game.time);
+  if(skill?.target==="Ground")events.groundAt=game.time;
+  if(!skill?.magic&&we[hit.src]?.tags?.includes("ranged"))events.rangedAt=game.time;
+}
 function survivorOriginalMvpBrain(enemy){
   const id=survivorMonsterMapping[enemy.def.id];
   if(id!==1190&&id!==1511)return null;
@@ -676,11 +694,12 @@ function survivorOriginalMvpBrain(enemy){
       inRange:r=>r.target==="self"||r.key==="NPC_EARTHQUAKE"||r.key==="WZ_FIREPILLAR"||
         (r.key==="NPC_BLOODDRAIN"?distance<=7*32:r.key.startsWith("MG_")||r.key.startsWith("WZ_")?distance<=9*32:melee),
       reactive:r=>{
-        const event=enemy.survivorMvpHit;
-        if(!event||event.time<game.time-1)return false;
-        if(r.condition==="groundattacked")return event.ground;
-        if(r.condition==="longrangeattacked")return event.ranged;
-        return false;
+        const events=enemy.survivorMvpEvents;
+        const recent=time=>time>=game.time-1;
+        if(r.condition==="casttargeted")return recent(enemy.survivorMvpCastTargetedAt);
+        if(r.condition==="groundattacked")return recent(events?.groundAt);
+        if(r.condition==="longrangeattacked")return recent(events?.rangedAt);
+        return r.condition==="skillused"&&recent(events?.skills.get(Number(r.conditionValue)));
       },
     },ge);
     if(!row)return;
@@ -698,19 +717,18 @@ function survivorOriginalMvpBrain(enemy){
       });
       return;
     }
-    const strike=(ratio,element,kind,{hits=1,area=false,ignoreMdef=false,drain=false}={})=>{
+    const strike=(ratio,element,kind,{hits=1,area=false,ignoreMdef=false,drain=false,weaponBasis=false}={})=>{
       const stats=survivorEffectiveMonsterStats(game,enemy,survivorMonsterCatalog[id]);
       const weapon=kind==="weapon";
       const defender=game.stats.ext?.renewalDerived;
       if(weapon&&defender?.complete&&key!=="NPC_BLOODDRAIN"&&key!=="NPC_EARTHQUAKE"&&
         !renewalWeaponHitResult(stats,defender,{roll:ge()}))return;
-      const raw=renewalMonsterAttackRoll(stats,kind,ge());
+      const raw=renewalMonsterAttackRoll(stats,weaponBasis?"weapon":kind,ge());
       if(raw===null)return;
       for(let hit=0;hit<hits&&alive(game);hit++){
-        const before=game.hp;
         game.hurtPlayer(raw*ratio*game.mobDmg*(weapon&&enemy.survivorMvpPowerUntil>game.time?3:1),enemy,false,element,false,false,area,
-          kind==="magic"?(area?"magic":"singleMagic"):"weapon",ignoreMdef);
-        if(drain)enemy.hp=Math.min(enemy.maxHp,enemy.hp+Math.max(0,before-Math.max(0,game.hp)));
+          kind==="magic"?(area?"magic":"singleMagic"):"weapon",ignoreMdef,
+          drain?amount=>{enemy.hp=Math.min(enemy.maxHp,enemy.hp+amount);}:undefined);
       }
     };
     const warn=(x,y,radius,ms,effect,onHit,onEnd)=>{
@@ -721,9 +739,9 @@ function survivorOriginalMvpBrain(enemy){
     const {x,y}=pos;
     Ze(enemy,x,y);
     if(key==="NPC_EARTHQUAKE"){
-      // Pandas legacy physical basis and 1000% total at Lv5, split into three pulses.
+      // Pandas legacy physical basis, with 1000% per pulse at Lv5.
       for(let hit=0;hit<3;hit++)game.schedule(.3*hit,()=>{
-        if(alive(game))warn(enemy.x,enemy.y,10*32,warning,"dust",()=>strike(10/3,"neutral","weapon",{area:true}));
+        if(alive(game))warn(enemy.x,enemy.y,13*32,warning,"dust",()=>strike(10,"neutral","magic",{area:true,ignoreMdef:true,weaponBasis:true}));
       });
     }else if(key==="WZ_METEOR"){
       // Pandas Lv11 has 15 hits per meteor and a 14-cell landing spread.
@@ -787,7 +805,7 @@ function survivorOriginalMvpBrain(enemy){
                           '&&H.play("ef_portal",.25,2)),!C&&!L&&!T&&!D&&survivorTryIceWallMelee(this,p),p.def.damage>0')
     source = replace_once(source, 'v&&this.hurtPlayer(p.damage,p)', 'v&&this.hurtPlayer(p.damage,p,false,undefined,true)')
     source = replace_once(source, 'this.hurtPlayer(e.damage,e)}const f=e.def.ranged;', 'this.hurtPlayer(e.damage,e,false,undefined,true)}const f=e.def.ranged;')
-    source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false,survivorArea=false,survivorAttackKind,survivorIgnoreMdef=false){if(e>0&&survivorMagicRodBlocks(this,survivorAttackKind))return;if(!s&&(survivorAttackKind==="magic"||survivorAttackKind==="singleMagic")){e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.cardSpecial?.magicImmunity??0)/100);if(e<=0)return;}e*=survivorFieldAreaMultiplier(this.stats,survivorArea);e*=survivorEnergyCoatMultiplier(this,s,survivorNormal||survivorRanged,survivorAttackKind);e=survivorSteelBodyDamage(this,e);')
+    source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false,survivorArea=false,survivorAttackKind,survivorIgnoreMdef=false,survivorOnDamage){if(e>0&&survivorMagicRodBlocks(this,survivorAttackKind))return;if(!s&&(survivorAttackKind==="magic"||survivorAttackKind==="singleMagic")){e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.cardSpecial?.magicImmunity??0)/100);if(e<=0)return;}e*=survivorFieldAreaMultiplier(this.stats,survivorArea);e*=survivorEnergyCoatMultiplier(this,s,survivorNormal||survivorRanged,survivorAttackKind);e=survivorSteelBodyDamage(this,e);')
     source = replace_once(source, 't&&t.weakUntil>this.time&&(e*=1-t.weak)', 'if(survivorBladeStopBlock(this,t,!s&&survivorNormal&&!survivorRanged))return;if(survivorTatamiGuard(this,s,survivorRanged)||survivorPneumaGuard(this,s,survivorRanged))return;if(!s&&(survivorNormal||survivorRanged)&&survivorPoisonReactBlock(this,t,element))return;t&&t.weakUntil>this.time&&(e*=1-t.weak)')
     source = replace_once(source, 'let l=r();for(const g of ns.hurt)',
                           'if(survivorTumbleBlock(this,!s&&survivorRanged,ge)||survivorAutoGuardBlock(this,t,!s&&(survivorNormal||survivorRanged),ge)||survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;let l=r();for(const g of ns.hurt)')
@@ -802,7 +820,7 @@ function survivorOriginalMvpBrain(enemy){
                           'const survivorShieldAbsorbed=survivorKyrieAbsorb(this,l,!s&&!!t,survivorNormal||survivorRanged);l-=survivorShieldAbsorbed;if(l<=0)return;this.hp-l<this.stats.maxHp*o7')
     source = replace_once(source, 'g.onLowHp(this))&&(l=r()),t&&!t.dead',
                           'g.onLowHp(this))&&(l=Math.max(0,r()-survivorShieldAbsorbed));if(l<=0)return;t&&!t.dead')
-    source = replace_once(source, 'if(this.hp-=l,(m=this.petTalk)', 'if(this.hp-=l,survivorApplyCardReflection(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorAmonRaOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorEndureHit(this,t),!s&&(survivorNormal||survivorRanged)&&this.hp>0&&survivorPoisonReactCounter(this,t,ge),(m=this.petTalk)')
+    source = replace_once(source, 'if(this.hp-=l,(m=this.petTalk)', 'if(survivorOnDamage?.(Math.max(0,Math.min(l,this.hp))),this.hp-=l,survivorApplyCardReflection(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorAmonRaOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorEndureHit(this,t),!s&&(survivorNormal||survivorRanged)&&this.hp>0&&survivorPoisonReactCounter(this,t,ge),(m=this.petTalk)')
     source = replace_once(source, 'if(!s&&ge()<i){this.addFx(hd(ze("fx_miss"', 'const survivorAvoidance=!s&&survivorNormal?survivorIncomingNormal(this,t):null;if(!s&&(survivorAvoidance!==null?survivorAvoidance!=="hit":survivorAttackKind===undefined&&ge()<i)){this.addFx(hd(ze("fx_miss"')
     source = replace_once(source, 'Math.max(1,Math.round((e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))',
                           'Math.max(1,Math.round((survivorAvoidance==="hit"||survivorAttackKind==="weapon"&&this.stats.ext?.renewalDerived?.complete)?survivorIncomingWeaponDefense(this,t,e)*(1-y):(e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))')
@@ -954,7 +972,7 @@ function survivorOriginalMvpBrain(enemy){
          'title:survivorNormalRun(a)?"依目前職業的技能設定自動選卡":'
          'd("Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano."),run:s'),
         ('const k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]])]);',
-         'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&!n&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
+         'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&!n&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...survivorExpedition?.mvpId?[survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
         ('new Is(Es,Oc(a),M,yg(a),E,s)', 'new Is(Es,Oc(a),M,survivorCombatLoadout,E,s)'),
         ('e&&W.restore(e),e&&W.serverDrops', 'e&&W.restore(e),survivorApplyBattleOptions(W),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),
@@ -1318,6 +1336,8 @@ function survivorCreditRunZeny(character,result){
     # Gate actual release, including completed casts; echoes remain independent damage events.
     source = replace_once(source, 'release(e,a){if(this.shot=a,!this.fire(e,a))return!1;', 'release(e,a){if(e.survivorCanAttack&&!e.survivorCanAttack(this))return!1;if(this.shot=a,!this.fire(e,a))return!1;e.survivorCommitAttack?.(this);')
     source = replace_once(source, 'if(this.casting)return this.tickCast(e,a);if(this.finalCastTime(a)>0)', 'if(this.casting)return this.tickCast(e,a);if(a.survivorCanAttack&&!a.survivorCanAttack(this)){this.timer=0;return;}if(this.finalCastTime(a)>0)')
+    source = replace_once(source, 'beginCast(e){const a=this.aim(e);if(!a)return this.idle();',
+                          'beginCast(e){const a=this.aim(e);if(!a)return this.idle();e.survivorCastTargeted?.(a);')
     # Lock-on markers are only valid for real enemies. Ground points use HG.
     source = replace_once(source, 'Pr(e.aim).filter(r=>!r.dead)', 'Pr(e.aim).filter(r=>r?.def&&!r.dead&&!r.removed)')
     # Keep casting when a target dies; retarget during the remaining cast time.

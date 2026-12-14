@@ -26,3 +26,12 @@ assert.equal(d.choose(1,{...ctx,blocked:true},zero),null);
 assert.equal(d.choose(1,{...ctx,inRange:()=>false},zero),null);
 assert.equal(d.choose(2,{...ctx,hasTarget:false},zero),null);
 console.log("MVP scheduler assertions passed");
+
+const groundRows=catalog.monsters["1511"].filter(row=>row.condition==="groundattacked");
+const storm=new RenewalMvpScheduler(groundRows,new Set(["WZ_STORMGUST"]));
+const idle={...ctx,state:"idle"};
+assert.equal(storm.choose(0,idle,zero),null);
+assert.equal(storm.choose(1,{...idle,reactive:row=>row.condition==="casttargeted"},zero),null);
+assert.equal(storm.choose(2,{...idle,reactive:row=>row.condition==="groundattacked"},zero).key,"WZ_STORMGUST");
+const blessing=new RenewalMvpScheduler(catalog.monsters["1511"],new Set(["NPC_DARKBLESSING"]));
+assert.equal(blessing.choose(0,ctx,zero),null);

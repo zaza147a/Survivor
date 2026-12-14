@@ -3504,6 +3504,58 @@
       "name": "金字塔 B2",
       "monsters": [
         {
+          "id": 1191,
+          "name": "MIMIC",
+          "level": 56,
+          "weight": 35,
+          "spawnType": "monster",
+          "cardIds": [
+            4205
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": false
+        },
+        {
+          "id": 1032,
+          "name": "VERIT",
+          "level": 52,
+          "weight": 35,
+          "spawnType": "monster",
+          "cardIds": [
+            4107
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": false
+        },
+        {
+          "id": 1194,
+          "name": "ARCLOUSE",
+          "level": 107,
+          "weight": 23,
+          "spawnType": "monster",
+          "cardIds": [
+            4240
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": false
+        },
+        {
+          "id": 1297,
+          "name": "ANCIENT_MUMMY",
+          "level": 114,
+          "weight": 23,
+          "spawnType": "monster",
+          "cardIds": [
+            4248
+          ],
+          "nativeId": null,
+          "class": "Normal",
+          "mvp": false
+        },
+        {
           "id": 1511,
           "name": "AMON_RA",
           "level": 69,
@@ -3517,7 +3569,10 @@
           "mvp": true
         }
       ],
-      "levelRange": null,
+      "levelRange": [
+        52,
+        114
+      ],
       "finalCandidates": [
         {
           "id": 1511,

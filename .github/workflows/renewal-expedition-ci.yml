@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stage: [prontera, sewer, sunken, byalan, payon, payon_cave, geffen, goblin_camp]
+        stage: [prontera, sewer, sunken, byalan, payon, payon_cave, geffen, goblin_camp, mvp]
     env:
       SURVIVOR_QA_EXPEDITION: ${{ matrix.stage }}
     steps:

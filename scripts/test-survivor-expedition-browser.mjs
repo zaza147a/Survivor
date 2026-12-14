@@ -15,12 +15,13 @@ const fixtures = new Map([
   ["geffen", {destination: "吉芬原野", stageCount: 1, mvpId: "kobold_leader"}],
   ["goblin_camp", {destination: "哥布靈營地", stageCount: 3, mvpId: "goblin_king"}],
 ]);
-const stage = process.env.SURVIVOR_QA_EXPEDITION ?? "prontera";
+const scenario = process.env.SURVIVOR_QA_EXPEDITION ?? "prontera";
+const stage = scenario === "mvp" ? "prontera" : scenario;
 const fixture = fixtures.get(stage);
 assert.ok(fixture, `Unknown expedition fixture: ${stage}`);
 const {destination, stageCount, mvpId} = fixture;
 const errors = [];
-const report = {stage, stageCount, mvpId, checkpoints: [], errors};
+const report = {scenario, stage, stageCount, mvpId, checkpoints: [], errors};
 let read;
 await mkdir(evidence, {recursive: true});
 const saveReport = () => writeFile(`${evidence}/report.json`, JSON.stringify(report, null, 2));
@@ -68,6 +69,37 @@ export const expeditionQA = {
     survivorUi.update({autoCards: true});
     W.autoPick = true;
   },
+  async startMvpEffects() {
+    await re.loadSheets(["orc_lord", "amon_ra"]);
+    W.god = true;
+    W.weapons = [];
+    W.spawnHold = true;
+    const calls = [];
+    const original = W.hurtPlayer.bind(W);
+    W.hurtPlayer = (raw, mob, ...args) => {
+      if (args[5] === "magic" && (mob?.def.id === "orc_lord" || mob?.def.id === "amon_ra")) {
+        calls.push({id: mob.def.id, time: W.time, element: args[1], kind: args[5]});
+      }
+      return original(raw, mob, ...args);
+    };
+    // Select two fixed casts to test warnings, pulse timing and native rendering.
+    const choose = RenewalMvpScheduler.prototype.choose;
+    RenewalMvpScheduler.prototype.choose = function(now, context) {
+      const orc = this.rows.some(row => row.key === "NPC_EARTHQUAKE");
+      const selected = orc ? "NPC_EARTHQUAKE" : "WZ_STORMGUST";
+      const row = this.rows.find(row => row.key === selected);
+      if (!row) return choose.call(this, now, context);
+      if (this.auditUsed) return null;
+      this.auditUsed = true;
+      return row;
+    };
+    const orc=W.spawnBoss("orc_lord",W.player.x+55,W.player.y);
+    const amon=W.spawnBoss("amon_ra",W.player.x-150,W.player.y);
+    if (!orc || !amon) throw new Error("MVP spawn failed");
+    const since=W.time;
+    window.readMvpEffects = () => ({calls, since, elapsed:W.time-since,
+      map:W.stageId, orc:{x:orc.x,y:orc.y,dead:orc.dead}, amon:{x:amon.x,y:amon.y,dead:amon.dead}});
+  },
   collectLegacyGoblinMask() {
     W.collect({kind: "loot", ref: 5090, quality: 5, src: "goblin_leader"});
     return W.runLoot.at(-1)?.quality;
@@ -98,48 +130,66 @@ export const expeditionQA = {
   await page.evaluate(async bundle => { window.expeditionQA = (await import(bundle)).expeditionQA; }, bundle);
   await page.waitForFunction(stage => window.expeditionQA.read()?.stage === stage, stage);
   read = () => page.evaluate(() => window.expeditionQA.read());
-  report.entry = await read();
-  assert.equal(report.entry.duration, 600);
-  assert.deepEqual(report.entry.options, {stageCount, mvpId});
-  await page.evaluate(() => window.expeditionQA.holdSurvival());
-  await page.locator("#solo-speed").selectOption("3");
+  if (scenario === "mvp") {
+    await page.evaluate(() => window.expeditionQA.startMvpEffects());
+    const initial = await page.evaluate(() => window.readMvpEffects());
+    await page.waitForFunction(() => window.readMvpEffects().elapsed >= 6, undefined, {timeout:30000});
+    const result=await page.evaluate(() => window.readMvpEffects());
+    report.mvpEffects=result;
+    assert.equal(result.calls.filter(hit=>hit.id==="orc_lord").length,3);
+    assert.equal(result.calls.filter(hit=>hit.id==="amon_ra").length,10);
+    assert.ok(result.calls.every(hit=>hit.time-initial.since>=1));
+    assert.deepEqual(result.amon, initial.amon);
+    assert.deepEqual(errors, []);
+    await page.screenshot({path: `${evidence}/mvp.png`});
+    for(const [id,spacing] of [["orc_lord",.3],["amon_ra",.45]]){
+      const hits=result.calls.filter(hit=>hit.id===id);
+      assert.ok(hits.slice(1).every((hit,index)=>Math.abs(hit.time-hits[index].time-spacing)<.1),id);
+    }
+  } else {
+    report.entry = await read();
+    assert.equal(report.entry.duration, 600);
+    assert.deepEqual(report.entry.options, {stageCount, mvpId});
+    await page.evaluate(() => window.expeditionQA.holdSurvival());
+    await page.locator("#solo-speed").selectOption("3");
 
-  for (const second of [120, 300, 480, 600]) {
-    await page.waitForFunction(second => {
-      const run = window.expeditionQA.read();
-      return run && run.time >= second && (second < 600 || run.activeMvps.length > 0);
-    }, second, {timeout: 360000});
-    const observation = await read();
-    report.checkpoints.push(observation);
-    assert.deepEqual(observation.saved, report.entry.options);
-    if (second < 600) assert.deepEqual(observation.activeMvps, []);
-    await saveReport();
-    console.log("EXPEDITION_CHECKPOINT", second, observation.time);
+    for (const second of [120, 300, 480, 600]) {
+      await page.waitForFunction(second => {
+        const run = window.expeditionQA.read();
+        return run && run.time >= second && (second < 600 || run.activeMvps.length > 0);
+      }, second, {timeout: 360000});
+      const observation = await read();
+      report.checkpoints.push(observation);
+      assert.deepEqual(observation.saved, report.entry.options);
+      if (second < 600) assert.deepEqual(observation.activeMvps, []);
+      await saveReport();
+      console.log("EXPEDITION_CHECKPOINT", second, observation.time);
+    }
+    const finale = report.checkpoints.at(-1).activeMvps;
+    assert.equal(finale.length, 1);
+    assert.equal(finale[0].id, mvpId);
+    assert.ok(finale[0].bornAt >= 600 && finale[0].bornAt < 600.1);
+    await page.evaluate(() => window.expeditionQA.defeatBosses());
+    if (stage === "goblin_camp") {
+      // Exercise the old Relic grade even when the optional mini-boss drop does not roll.
+      assert.equal(await page.evaluate(() => window.expeditionQA.collectLegacyGoblinMask()), 4);
+      await page.locator("#drop-reveal .dr-get").waitFor({state: "visible"});
+    }
+    await page.waitForFunction(() => document.querySelector("#gameover:not(.hidden)")
+      || window.expeditionQA.read()?.settlementErrors.length, undefined, {timeout: 120000});
+    report.settlement = await read();
+    assert.deepEqual(report.settlement.settlementErrors, []);
+    await page.locator("#gameover").waitFor({state: "visible"});
+    assert.equal(report.settlement.state, "over");
+    assert.equal(report.settlement.saved, null);
+    assert.deepEqual(report.settlement.defeated, [mvpId]);
+    assert.deepEqual(report.settlement.outcomes, [true]);
+    if (stage === "goblin_camp") {
+      assert.ok(report.settlement.goblinMasks.some(item => item.quality === 4 && item.affixCount === 3));
+    }
+    assert.deepEqual(errors, []);
+    await page.screenshot({path: `${evidence}/settlement.png`, timeout: 90000});
   }
-  const finale = report.checkpoints.at(-1).activeMvps;
-  assert.equal(finale.length, 1);
-  assert.equal(finale[0].id, mvpId);
-  assert.ok(finale[0].bornAt >= 600 && finale[0].bornAt < 600.1);
-  await page.evaluate(() => window.expeditionQA.defeatBosses());
-  if (stage === "goblin_camp") {
-    // Exercise the old Relic grade even when the optional mini-boss drop does not roll.
-    assert.equal(await page.evaluate(() => window.expeditionQA.collectLegacyGoblinMask()), 4);
-    await page.locator("#drop-reveal .dr-get").waitFor({state: "visible"});
-  }
-  await page.waitForFunction(() => document.querySelector("#gameover:not(.hidden)")
-    || window.expeditionQA.read()?.settlementErrors.length, undefined, {timeout: 120000});
-  report.settlement = await read();
-  assert.deepEqual(report.settlement.settlementErrors, []);
-  await page.locator("#gameover").waitFor({state: "visible"});
-  assert.equal(report.settlement.state, "over");
-  assert.equal(report.settlement.saved, null);
-  assert.deepEqual(report.settlement.defeated, [mvpId]);
-  assert.deepEqual(report.settlement.outcomes, [true]);
-  if (stage === "goblin_camp") {
-    assert.ok(report.settlement.goblinMasks.some(item => item.quality === 4 && item.affixCount === 3));
-  }
-  assert.deepEqual(errors, []);
-  await page.screenshot({path: `${evidence}/settlement.png`, timeout: 90000});
 } catch (error) {
   report.error = String(error);
   if (read) report.failureState = await read().catch(() => null);
