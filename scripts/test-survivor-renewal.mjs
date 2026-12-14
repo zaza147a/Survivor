@@ -619,3 +619,13 @@ test("Amon Ra all-stat bonus and INT threshold",async()=>{
  assert.equal(renewalAmonRaKyrieRate(99),.10);
  assert.equal(renewalAmonRaKyrieRate(120,0),0);
 });
+
+test("Deviling signed resistance covers all ten attack elements",async()=>{
+ const {renewalCollectAffinityRates,renewalAffinityMultiplier}=await import("./survivor-renewal-stats.mjs");
+ const card=Object.values(items.items).find(row=>row.Id===4174);
+ assert.ok(card);
+ const rates=renewalCollectAffinityRates([card]);
+ for(const element of ["Neutral","Water","Earth","Fire","Wind","Poison","Holy","Dark","Ghost","Undead"]){
+  assert.equal(renewalAffinityMultiplier(rates,{}, {incoming:true,attackElement:element}),element==="Neutral"?.5:1.5);
+ }
+});
