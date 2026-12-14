@@ -96,8 +96,10 @@
       "key": "AL_BLESSING",
       "name": "天使之賜福",
       "kind": "blessing",
-      "assets": {},
-      "status": "mapping-unverified",
+      "assets": {
+        "cast": "fx_blessing"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "signum_crucis": {
@@ -120,8 +122,10 @@
       "key": "AL_DECAGI",
       "name": "緩速術",
       "kind": "decreaseAgi",
-      "assets": {},
-      "status": "mapping-unverified",
+      "assets": {
+        "cast": "str_dust"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "demon_bane": {
@@ -144,8 +148,10 @@
       "key": "AL_HEAL",
       "name": "治癒術",
       "kind": "heal",
-      "assets": {},
-      "status": "mapping-unverified",
+      "assets": {
+        "cast": "str_holyhit"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "holy_light": {
@@ -170,8 +176,10 @@
       "key": "AL_INCAGI",
       "name": "加速術",
       "kind": "increaseAgi",
-      "assets": {},
-      "status": "mapping-unverified",
+      "assets": {
+        "cast": "fx_blessing"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "ro_al_pneuma": {
@@ -302,8 +310,10 @@
       "key": "AM_POTIONPITCHER",
       "name": "藥水投擲",
       "kind": "native",
-      "assets": {},
-      "status": "mapping-unverified",
+      "assets": {
+        "cast": "str_holyhit"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "ro_am_rest": {
@@ -358,8 +368,10 @@
       "key": "AS_CLOAKING",
       "name": "偽裝",
       "kind": "hide",
-      "assets": {},
-      "status": "mapping-unverified",
+      "assets": {
+        "cast": "fx_smoke"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "enchant_poison": {
@@ -450,7 +462,9 @@
       "key": "AS_VENOMKNIFE",
       "name": "毒刃",
       "kind": "review",
-      "assets": {},
+      "assets": {
+        "projectile": "tex_kunai"
+      },
       "status": "effect-unimplemented",
       "runtimeVerified": false
     },
@@ -666,8 +680,10 @@
       "key": "BS_HAMMERFALL",
       "name": "大地之擊",
       "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "assets": {
+        "cast": "fx_stun"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "ro_bs_hiltbinding": {
@@ -1056,8 +1072,10 @@
       "key": "GS_GLITTERING",
       "name": "裝滿硬幣",
       "kind": "coin",
-      "assets": {},
-      "status": "mapping-unverified",
+      "assets": {
+        "cast": "fx_coin"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "ground_drift": {
@@ -1074,8 +1092,10 @@
       "key": "GS_INCREASING",
       "name": "命中率遞增",
       "kind": "increasing",
-      "assets": {},
-      "status": "mapping-unverified",
+      "assets": {
+        "cast": "fx_blessing"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "madness_canceller": {
@@ -1391,7 +1411,7 @@
       "name": "投擲長矛攻擊",
       "kind": "attack",
       "assets": {
-        "projectile": "fx_spear"
+        "projectile": "tex_goblin_spear"
       },
       "status": "asset-candidate-unverified",
       "runtimeVerified": false
@@ -1461,7 +1481,7 @@
       "assets": {
         "cast": "str_loud"
       },
-      "status": "mapping-unverified",
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "mammonite": {
@@ -1517,8 +1537,10 @@
       "key": "MG_ENERGYCOAT",
       "name": "能量外套",
       "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "assets": {
+        "cast": "str_energycoat"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "ro_mg_fireball": {
@@ -1632,8 +1654,10 @@
       "key": "MG_STONECURSE",
       "name": "石化術",
       "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "assets": {
+        "cast": "str_stonecurse"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "thunderstorm": {
@@ -1674,8 +1698,10 @@
       "key": "MO_BODYRELOCATION",
       "name": "弓身彈影",
       "kind": "relocate",
-      "assets": {},
-      "status": "mapping-unverified",
+      "assets": {
+        "cast": "fx_smoke"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "call_spirits": {
@@ -1812,7 +1838,9 @@
       "key": "NJ_HUUMA",
       "name": "投擲風魔飛鏢",
       "kind": "attack",
-      "assets": {},
+      "assets": {
+        "projectile": "tex_huuma"
+      },
       "status": "mapping-unverified",
       "runtimeVerified": false
     },
@@ -1898,7 +1926,7 @@
       "name": "投擲飛刀",
       "kind": "attack",
       "assets": {
-        "projectile": "fx_kunai"
+        "projectile": "tex_kunai"
       },
       "status": "asset-candidate-unverified",
       "runtimeVerified": false
@@ -1949,7 +1977,9 @@
       "key": "NJ_SYURIKEN",
       "name": "投擲飛鏢",
       "kind": "attack",
-      "assets": {},
+      "assets": {
+        "projectile": "tex_shuriken"
+      },
       "status": "mapping-unverified",
       "runtimeVerified": false
     },
@@ -2749,8 +2779,10 @@
       "key": "SM_ENDURE",
       "name": "霸體",
       "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "assets": {
+        "cast": "str_guardstance"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "ro_sm_fatalblow": {
@@ -2782,7 +2814,8 @@
       "name": "挑釁",
       "kind": "provoke",
       "assets": {
-        "impact": "str_provoke"
+        "impact": "str_provoke",
+        "cast": "str_provoke"
       },
       "status": "asset-candidate-unverified",
       "runtimeVerified": false
@@ -2839,8 +2872,10 @@
       "key": "TF_HIDING",
       "name": "隱匿",
       "kind": "hide",
-      "assets": {},
-      "status": "mapping-unverified",
+      "assets": {
+        "cast": "fx_smoke"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "improve_dodge": {
@@ -2887,7 +2922,9 @@
       "key": "TF_THROWSTONE",
       "name": "投擲石頭",
       "kind": "review",
-      "assets": {},
+      "assets": {
+        "projectile": "tex_stone"
+      },
       "status": "effect-unimplemented",
       "runtimeVerified": false
     },
@@ -3071,8 +3108,10 @@
       "key": "WZ_ICEWALL",
       "name": "冰刃之牆",
       "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "assets": {
+        "cast": "fx_freeze"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "jupitel_thunder": {
@@ -3095,8 +3134,10 @@
       "key": "WZ_QUAGMIRE",
       "name": "泥沼地",
       "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "assets": {
+        "cast": "str_dust"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "ro_wz_sightblaster": {

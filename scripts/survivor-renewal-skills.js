@@ -866,12 +866,14 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       if (game.survivorEnergyCoatUntil > game.time) return false;
       game.survivorEnergyCoatUntil = game.time + seconds;
       game.addBuff("ro_energycoat", 1, seconds, weapon.id);
+      coffeePlayImpact(game,game.player,"str_energycoat");
       return true;
     case "endure": {
       if (game.survivorEndure?.until > game.time) return false;
       const duration = seconds;
       game.survivorEndure = {rank, until: game.time + duration, remaining: 7};
       game.addBuff("ro_endure", 1, duration, weapon.id);
+      coffeePlayImpact(game,game.player,"str_guardstance");
       return true;
     }
     case "magicRod":
@@ -893,7 +895,8 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     case "estimation": return survivorEstimationCast(game,weapon,skill,target);
     case "potionPitcher": {
       if(game.hp>=game.stats.maxHp)return false;
-      game.healPlayer(survivorPotionPitcherHeal(game,rank));return true;
+      game.healPlayer(survivorPotionPitcherHeal(game,rank));
+      coffeePlayImpact(game,game.player,"str_holyhit");return true;
     }
     case "heal": {
       const power = Math.floor(((game.charExp?.level ?? 1) + game.stats.int) / 5) * 3 * rank + game.stats.matk;
@@ -944,7 +947,9 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     default:
       return false;
   }
-  coffeePlayImpact(game, target ?? game.player, mode === "provoke" ? "str_provoke" : "str_angelus");
+  const castFx=survivorSupportCastFx[mode];
+  if(castFx)coffeePlayImpact(game, ["provoke","decreaseAgi"].includes(mode)||(mode==="heal"&&target?.def.undead)?target:game.player,castFx);
+
   return true;
 }
 
@@ -1194,8 +1199,12 @@ const survivorRenewalImpactFx = Object.freeze({
   cart_revolution: "str_cartrevolution", mammonite: "str_maemor",
   ro_mg_fireball: "str_firehit", frost_diver: "str_freeze", lightning: "str_lightning", jupitel_thunder: "str_lightning",
 });
+const survivorSupportCastFx=Object.freeze({"blessing":"fx_blessing","angelus":"str_angelus","concentrate":"str_concentration","heal":"str_holyhit","increaseAgi":"fx_blessing","decreaseAgi":"str_dust","provoke":"str_provoke","hide":"fx_smoke","coin":"fx_coin","increasing":"fx_blessing","relocate":"fx_smoke"});
+const survivorSupportPreloadFx=Object.freeze({"concentration":"str_concentration","angelus":"str_angelus","blessing":"fx_blessing","decrease_agi":"str_dust","heal":"str_holyhit","increase_agi":"fx_blessing","potion_pitcher":"str_holyhit","cloaking":"fx_smoke","ro_bs_hammerfall":"fx_stun","ro_gs_glittering":"fx_coin","ro_gs_increasing":"fx_blessing","crazy_uproar":"str_loud","energy_coat":"str_energycoat","stone_curse":"str_stonecurse","ro_mo_bodyrelocation":"fx_smoke","endure":"str_guardstance","provoke":"str_provoke","hiding":"fx_smoke","ro_wz_icewall":"fx_freeze","ro_wz_quagmire":"str_dust"});
 function survivorCombatEffectAssets(ids) {
-  const assets = new Set([...ids].map(id=>survivorRenewalImpactFx[id]).filter(Boolean));
+  const assets = new Set([...ids].flatMap(id=>[survivorRenewalImpactFx[id],survivorSupportPreloadFx[id]]).filter(Boolean));
+  // Shared physical and elemental impacts cover runtime weapon/element changes.
+  if(ids.size)for(const fx of ["str_dkhit","str_firehit","str_waterhit","str_windhit1","str_holyhit","str_invenom","str_dust"])assets.add(fx);
   if(ids.has("ro_as_poisonreact"))assets.add(survivorRenewalImpactFx.envenom);
   if(ids.has("ruwach"))assets.add("str_holyhit");
   if(ids.has("fire_wall")||ids.has("ro_nj_kaensin")||ids.has("demonstration"))

@@ -1502,6 +1502,9 @@ const alternateEffectRoutes = {
   venom_dust:"persistent-ground-str", ro_as_splasher:"delayed-ground-str",
 };
 for(const row of assets) if(alternateEffectRoutes[row.id]) row.alternateEffectRoute=alternateEffectRoutes[row.id];
+for(const [id,key] of Object.entries({"concentration":"str_concentration","angelus":"str_angelus","blessing":"fx_blessing","decrease_agi":"str_dust","heal":"str_holyhit","increase_agi":"fx_blessing","potion_pitcher":"str_holyhit","cloaking":"fx_smoke","ro_bs_hammerfall":"fx_stun","ro_gs_glittering":"fx_coin","ro_gs_increasing":"fx_blessing","crazy_uproar":"str_loud","energy_coat":"str_energycoat","stone_curse":"str_stonecurse","ro_mo_bodyrelocation":"fx_smoke","endure":"str_guardstance","provoke":"str_provoke","hiding":"fx_smoke","ro_wz_icewall":"fx_freeze","ro_wz_quagmire":"str_dust"})){
+  assert.ok(q.survivorCombatEffectAssets(new Set([id])).has(key),id+" support FX preload missing");
+}
 const flingEffect=assets.find(row=>row.id==="ro_gs_fling");
 assert.ok(flingEffect?.preloads.includes("fx_coin"),"Fling coin effect preload missing");
 assert.ok(flingEffect?.impactRequests.includes("fx_coin"),"Fling coin impact not requested");
