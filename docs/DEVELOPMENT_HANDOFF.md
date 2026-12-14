@@ -1303,3 +1303,6 @@
 
 ### 台服 R 版公式優先（最新）
 以使用者提供的巴哈公式截圖摘要 `docs/TAIWAN_RENEWAL_DAMAGE.md` 為主要傷害基準，rAthena 與 ROCalculator 交叉核對。Coffee 只保留技術框架。獨立模組 `scripts/survivor-taiwan-renewal.mjs`、測試 `scripts/test-survivor-taiwan-renewal.mjs`；遠端程式在 JS 環境 20/20 斷言通過，尚未跑 CI。Lv5 無過度精煉 ATK/MATK（使用者確認）。現有 rAthena 與 Coffee 混合 runtime 未全面替換，優先整合明確 ATK/MATK 組成、技能分類、雙持與抗性；再接卡片/怪物白名單，批次驗收後部署。不得以舊公式補缺後聲稱完成。+16 武器等級規則仍待確認。
+
+### 開放區域首領卡片與屬性等級
+使用者要求所有已開放區域 MVP/BOSS 卡片納入，不限純數值卡片。d59cf2a 建立初步首領掉落清單，仍需補齊區域、素材、卡片實際效果及掉落。天使波利聖1、幽靈波利念1；全部十屬性四級，原版表400格已確認齊全。b1ec62a 將角色防禦屬性等級傳入受擊倍率，裝備 bDefEle 預設 Lv1；怪物保留原版等級。尚未驗證全部受擊入口、卡片完整功能及 CI，不得聲稱已正式開放。
