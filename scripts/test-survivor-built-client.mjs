@@ -272,11 +272,9 @@ function observeAttackContinuation(game, weapon, skill, rank, enemies, tick, hit
     });
   };
   sample();
-  // Allow scheduled effects to run through the same combat clock while preventing
-  // further automatic casts of the tested weapon from obscuring the observation.
+  // Let delayed events from the isolated cast run on the normal combat clock.
   while (game.time < startedAt + effectWindow && game.state === "playing") {
     const time = game.time;
-    weapon.timer = 1e8;
     tick();
     sample();
     if (game.time <= time) break;
@@ -331,7 +329,11 @@ function verifyAttack(game, skill, id, continuationRank = null) {
       }
     });
   };
+  const observedWeapon = continuationRank === null ? null : game.weapons.find(weapon => weapon.id === id);
+  if (continuationRank !== null) assert.ok(observedWeapon, "attack weapon absent from continuation fixture");
   const tick = () => {
+    // Keep the first cast's delayed effects while preventing a second cast from entering the queue.
+    if (observedWeapon?.casts > 0) observedWeapon.timer = 1e8;
     enemies.forEach((enemy, i) => {
       enemy.x = game.player.x + offsets[i][0];
       enemy.y = game.player.y + offsets[i][1];
@@ -347,9 +349,9 @@ function verifyAttack(game, skill, id, continuationRank = null) {
     formulaVerification: "pending",
     hitSummary: enemies.map((_,target)=>({target,hitCount:hits.filter(hit=>hit.target===target).length,requestedDamage:hits.filter(hit=>hit.target===target).reduce((sum,hit)=>sum+hit.requestedDamage,0),hpLoss:hits.filter(hit=>hit.target===target).reduce((sum,hit)=>sum+hit.hpLoss,0)}))};
   if (continuationRank !== null) {
-    const weapon = game.weapons.find(weapon => weapon.id === id);
-    assert.ok(weapon, "attack weapon absent from continuation fixture");
-    observation.continuation = observeAttackContinuation(game, weapon, skill, continuationRank, enemies, tick, hits);
+    observation.continuation = observeAttackContinuation(game, observedWeapon, skill, continuationRank, enemies, tick, hits);
+    assert.equal(observation.continuation.initialCasts, 1, "expected one cast before observing delayed effects");
+    assert.equal(observation.continuation.additionalCasts, 0, "another cast mixed into delayed effects");
   }
   observation.statusTransitions = statusTransitions;
   observation.observedUntil = game.time;
