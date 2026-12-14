@@ -136,7 +136,7 @@ test("formal combat preloads the equipped skill sheets and STR effects",async()=
    survivorAttackRanks:{double_strafe:5,thunderstorm:2},
    survivorSupportRanks:{sight:1,ro_wz_icewall:2,ro_as_poisonreact:4},
   });
-  assert.deepEqual(calls.sort(),["fx_arrow","fx_freeze","fx_sight","str_invenom","str_thunderstorm"]);
+  assert.deepEqual(calls.sort(),["fx_arrow","fx_freeze","fx_sight","str_firehit","str_holyhit","str_invenom","str_thunderstorm"]);
  }finally{Object.assign(re,prior)}
 });
 
