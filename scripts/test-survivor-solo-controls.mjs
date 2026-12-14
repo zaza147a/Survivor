@@ -1,7 +1,7 @@
 import "./test-survivor-job-skills.mjs";
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {chooseSoloBuild, exportSoloSave, parseSoloSave, pickSoloBuild, pickSoloPriority, readSoloSettings, restoreSoloSave, soloAllowsSkill, soloChestAllowed, soloMovement, soloPriority, soloRules} from "./survivor-solo-controls.mjs";
+import {chooseSoloBuild, exportSoloSave, parseSoloSave, pickSoloBuild, pickSoloPriority, pickSoloAspect, readSoloSettings, restoreSoloSave, soloAllowsSkill, soloChestAllowed, soloMovement, soloPriority, soloRules} from "./survivor-solo-controls.mjs";
 
 function memoryStorage(entries = {}) {
   const values = new Map(Object.entries(entries));
@@ -23,7 +23,7 @@ test("supports 3× independently of farming, automatic cards and retries", () =>
   const storage = memoryStorage({
     "survivor-solo.automation.v1": JSON.stringify({speed: 3, mode: "smart", autoCards: false, retry: true}),
   });
-  assert.deepEqual(readSoloSettings(storage), {speed: 3, mode: "smart", autoCards: false, retry: true, priorities: {}, skillRules: {}, chestPriorities: {}, chestRules: {}, autoSellQuality: -1, attackDisabled: {}, supportDisabled: {}, supportPriorities: {}});
+  assert.deepEqual(readSoloSettings(storage), {speed: 3, mode: "smart", autoCards: false, retry: true, priorities: {}, aspectPriorities: {}, skillRules: {}, chestPriorities: {}, chestRules: {}, autoSellQuality: -1, attackDisabled: {}, supportDisabled: {}, supportPriorities: {}});
 });
 
 test("auto card priority stays per job and only ranks skills in the current hand", () => {
@@ -183,3 +183,11 @@ test("auto sell is opt-in and preserves unidentified, modified, high quality and
  assert.deepEqual(autoSellRunLoot(loot,0,price),{kept:loot.slice(1),zeny:124,count:1});
  assert.equal(autoSellRunLoot([plain],0,price,Number.MAX_SAFE_INTEGER).count,0);
 });
+
+ test("upgrade priority survives settings and ranks multi-part cards",()=>{
+ const prefs=readSoloSettings(memoryStorage({"survivor-solo.automation.v1":JSON.stringify({aspectPriorities:{mage:["count","dmg","count"],archer:["targets"]}})}));
+ assert.deepEqual(prefs.aspectPriorities.mage,["count","dmg"]);
+ const damage={id:"fire_bolt",upgrade:{aspect:"dmg"}}, count={id:"fire_bolt",upgrade:{parts:[{aspect:"area"},{aspect:"count"}]}};
+ assert.equal(pickSoloAspect([damage,count],prefs.aspectPriorities.mage),count);
+ assert.equal(pickSoloAspect([count,damage],["dmg","count"]),damage);
+ });
