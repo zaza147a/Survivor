@@ -609,3 +609,13 @@ test("Kraken grants two skills and parses skill-triggered bleeding separately",(
  assert.deepEqual(p.autocasts,[]);
  assert.deepEqual(renewalCollectEquipmentSkills([]).onSkillAutocasts,[]);
 });
+
+test("Amon Ra all-stat bonus and INT threshold",async()=>{
+ const {renewalCardEffects,renewalAmonRaKyrieRate}=await import("./survivor-renewal-stats.mjs");
+ const card=Object.values(items.items).find(row=>row.Id===4236);
+ assert.ok(card);
+ assert.deepEqual(renewalCardEffects(card).effects,{str:1,agi:1,vit:1,int:1,dex:1,luk:1});
+ assert.equal(renewalAmonRaKyrieRate(98),.03);
+ assert.equal(renewalAmonRaKyrieRate(99),.10);
+ assert.equal(renewalAmonRaKyrieRate(120,0),0);
+});
