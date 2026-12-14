@@ -192,7 +192,9 @@ function verifyStartingCombatAndMonsterStats() {
       try {
         const base=rows.get("ASPD");
         game.stats.haste=originalHaste+.5;
-        assert.equal(q.survivorSharedAttackInterval(game),(200-base)/50,"legacy global haste must not change Renewal attack interval");
+        const chestAspd=Math.min(193,base+Math.trunc(Math.max(195-base,2)*50/100));
+        assert.equal(q.survivorEffectiveRunAspd(game),chestAspd,"chest haste must become percentage ASPD");
+        game.stats.haste=originalHaste;
         weapon.mod=g=>({...originalMod(g),cd:.2});
         const expected=Math.min(193,base+Math.trunc(Math.max(195-base,2)*.2));
         assert.equal(q.survivorEffectiveRunAspd(game),expected);
@@ -201,6 +203,7 @@ function verifyStartingCombatAndMonsterStats() {
         weapon.mod=g=>({...originalMod(g),cd:10});
         assert.equal(q.survivorEffectiveRunAspd(game),193);
         assert.equal(weapon.finalCooldown(game),.14);
+        assert.equal(q.survivorAllowsPaceCard(game,weapon),false);
       } finally {
         weapon.mod=originalMod;
         game.stats.haste=originalHaste;
