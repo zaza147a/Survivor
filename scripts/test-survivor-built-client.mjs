@@ -315,6 +315,9 @@ const attackStatusExpectations = {
   holy_cross: rank => ({blind: [3 * rank, 18]}),
   sonic_blow: rank => ({stun: [10 + 2 * rank, 4.5]}),
   shield_charge: rank => ({stun: [15 + 5 * rank, 4.5]}),
+  back_stab: rank => ({stun: [5 + 2 * rank, 4.5]}),
+  heel_drop: () => ({stun: [100, 3]}),
+  roundhouse: () => ({stun: [100, 4.5]}),
   raid: rank => ({stun: [10 + 3 * rank, 5], blind: [10 + 3 * rank, 20]}),
   sand_attack: () => ({blind: [20, 18]}),
   ro_ht_freezingtrap: rank => ({freeze: [100, 3 * rank]}),
@@ -347,13 +350,6 @@ function verifyAttack(game, skill, id, rank, extended = false) {
     const result = hit(enemy, amount, info);
     if (info?.src === id || (id === "abracadabra" && info?.src && info.src !== game.basicAttack)) {
       assert.ok(Number.isFinite(amount), id);
-      if (expectedStatuses) {
-        for (const [status, [percent, seconds]] of Object.entries(expectedStatuses)) {
-          assert.ok(Math.abs(info[status + "Chance"] - percent / 100) < 1e-9, id + " " + status + " chance");
-          assert.equal(info[status], seconds, id + " " + status + " duration");
-        }
-        statusPayloads++;
-      }
       const hpLoss = before - enemy.hp;
       assert.ok(Number.isFinite(hpLoss), "non-finite HP delta");
       damage += hpLoss;
@@ -361,6 +357,23 @@ function verifyAttack(game, skill, id, rank, extended = false) {
     }
     return result;
   };
+  if (expectedStatuses) {
+    const applyStatus = game.applyStatus.bind(game);
+    game.applyStatus = (enemy, effect) => {
+      if (effect.src === id) {
+        if (id === "roundhouse" && enemy === enemies[0]) {
+          assert.equal(effect.stun, undefined, "Roundhouse must only stun nearby enemies");
+        } else {
+          for (const [status, [percent, seconds]] of Object.entries(expectedStatuses)) {
+            assert.ok(Math.abs(effect[status + "Chance"] - percent / 100) < 1e-9, id + " " + status + " chance");
+            assert.equal(effect[status], seconds, id + " " + status + " duration");
+          }
+          statusPayloads++;
+        }
+      }
+      return applyStatus(enemy, effect);
+    };
+  }
   const affected = () => damage > 0 || (id === "venom_dust" && enemies.some(enemy => enemy.survivorPoisonEnd > game.time || enemy.poisons.size));
   const statusTransitions = [];
   const previousStatus = enemies.map(() => ({}));
@@ -1000,14 +1013,15 @@ function celestialPrerequisite(skill, key, requiredRank) {
 const conditionalPassives = {
   ro_sm_fatalblow(game) {
     const enemy = passiveTarget(game);
-    const low = passiveAttack(game, enemy, "bash", 5);
-    const before = withoutPassive(game, "ro_sm_fatalblow", () => passiveAttack(game, enemy, "bash", 6));
-    const after = passiveAttack(game, enemy, "bash", 6);
-    assert.equal(low.hit.stunChance ?? 0, 0);
-    assert.equal(before.hit.stunChance ?? 0, 0);
-    assert.equal(after.hit.stunChance, game.charExp.level / 1000);
-    assert.equal(after.damage, before.damage);
-    return "bash-rank-six-stun-chance";
+    for (let rank = 1; rank <= 10; rank++) {
+      const before = withoutPassive(game, "ro_sm_fatalblow", () => passiveAttack(game, enemy, "bash", rank));
+      const after = passiveAttack(game, enemy, "bash", rank);
+      assert.equal(before.hit.stunChance ?? 0, 0);
+      assert.equal(after.hit.stunChance ?? 0, Math.max(0, rank - 5) * game.charExp.level / 1000);
+      assert.equal(after.hit.stun, rank >= 6 ? 4.5 : undefined);
+      assert.equal(after.damage, before.damage);
+    }
+    return "bash-all-ranks-stun-with-and-without-fatal-blow";
   },
   dagger_throwing(game) {
     const enemy = passiveTarget(game);

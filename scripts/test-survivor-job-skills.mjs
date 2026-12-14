@@ -2235,10 +2235,10 @@ test("Tornado Kick uses its fixed area and respects line of sight",()=>{
 });
 
 test("Taekwon kick status timing comes from the pinned data and excludes MVPs",()=>{
- const [target,near,boss]=[{def:{}},{def:{}},{def:{boss:"mvp"}}].map(e=>({...e,x:32,y:0}));
+ const [target,near,boss,mappedMvp]=[{def:{}},{def:{}},{def:{boss:"mvp"}},{def:{id:"drake"}}].map(e=>({...e,x:32,y:0}));
  const hits=[],statuses=[];
  const game={time:10,player:{x:0,y:0},stats:{atk:100},
-  enemiesInRadius:()=>[target,near,boss],damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit}),
+  enemiesInRadius:()=>[target,near,boss,mappedMvp],damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit}),
   applyStatus:(enemy,hit)=>statuses.push({enemy,hit})};
  for(const id of ["heel_drop","roundhouse"]){
   game.survivorKickCombo={id,until:12,target};
@@ -2255,6 +2255,7 @@ test("Taekwon kick status timing comes from the pinned data and excludes MVPs",(
  assert.equal(statuses[0].hit.knock,64);
  assert.equal(near.survivorNoActionUntil,12);
  assert.equal(boss.survivorNoActionUntil,undefined);
+ assert.equal(mappedMvp.survivorNoActionUntil,undefined);
 });
 
 test("Ground Drift uses element-specific duration indices rather than its learned rank",()=>{
@@ -3496,6 +3497,18 @@ test("Es spells retain Renewal size ratios and strict combo expiry",()=>{
  assert.equal(abilities.survivorEsRatio("estun",7,99,"medium"),1.35);
  assert.equal(abilities.survivorEsRatio("esma",10,100,"large"),1.4);
  const game={time:2,survivorEsmaUntil:3};assert.equal(abilities.survivorEsmaReady(game),true);game.time=3;assert.equal(abilities.survivorEsmaReady(game),false);
+});
+
+test("Estun adds its rank-scaled stun only to ordinary medium targets",()=>{
+ const id = "estun";
+ for (let rank = 1; rank <= 7; rank++) {
+  for (const [def, applies] of [[{size:"small"},false],[{size:"medium"},true],
+      [{size:"large"},false],[{size:"medium",boss:true},false],[{size:"medium",t3:true},false]]) {
+   const [attack] = cast(id, rank, {enemies:[{x:32,y:0,def}]});
+   assert.equal(attack.effect.stun, applies ? 1.5 : undefined);
+   assert.equal(attack.effect.stunChance, applies ? (30 + 10 * rank) / 100 : undefined);
+  }
+ }
 });
 
 test("Es support effects expire, exclude bosses and enable Esma",()=>{

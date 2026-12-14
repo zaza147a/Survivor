@@ -3119,7 +3119,6 @@ function survivorKickAttack(game,weapon,skill,target,rank){
   game.survivorKickCombo=null;
   const mod=weapon.mod(game),element=survivorEndowedWeaponElement(game,weapon.element);
   const hit={...mod.hit,src:weapon.id,part:"技能",element,survivorAttackKind:"weapon",fromX:game.player.x,fromY:game.player.y};
-  const ordinary=e=>!e.def?.boss&&!e.def?.t3;
   const fist=!game.loadout?.weapon||game.stats.ext?.renewalLoadout?.weaponType==="Fist";
   const damage=Math.round((Math.max(1,game.stats.atk)*survivorRenewalValue(skill.ratio,rank)/100+(fist?10*(game.skillLevel?.("sprint")??0):0))*(1+(mod.dmg??0)));
   const {x,y}=game.player;
@@ -3131,14 +3130,14 @@ function survivorKickAttack(game,weapon,skill,target,rank){
       (!game.walk?.lineClear||game.walk.lineClear(x,y,enemy.x,enemy.y)))
     : [target];
   for(const enemy of enemies){
-    const flags=weapon.id==="heel_drop"&&ordinary(enemy)?{stun:skill.duration2/1000,stunChance:1}:{};
+    const flags=weapon.id==="heel_drop"&&!survivorEnemyStatusImmune(enemy)?{stun:skill.duration2/1000,stunChance:1}:{};
     survivorDisplaySplitHit(game,3,()=>game.damageEnemy(enemy,damage,{...hit,...flags}));
     coffeePlayImpact(game,enemy,"str_dkhit");
   }
   if(weapon.id==="roundhouse"){
     const half=(skill.area+.5)*32;
     for(const enemy of game.enemiesInRadius(target.x,target.y,Math.SQRT2*half)){
-      if(enemy===target||enemy.dead||enemy.removed||!ordinary(enemy)||enemy.hiddenUntil>game.time||
+      if(enemy===target||enemy.dead||enemy.removed||survivorEnemyStatusImmune(enemy)||enemy.hiddenUntil>game.time||
         Math.abs(enemy.x-target.x)>half||Math.abs(enemy.y-target.y)>half)continue;
       game.applyStatus?.(enemy,{src:weapon.id,knock:skill.knock*32,fromX:game.player.x,fromY:game.player.y,
         stun:skill.duration/1000,stunChance:1});
