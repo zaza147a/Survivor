@@ -352,6 +352,12 @@ function verifyAttack(game, skill, id, continuationRank = null) {
     observation.continuation = observeAttackContinuation(game, observedWeapon, skill, continuationRank, enemies, tick, hits);
     assert.equal(observation.continuation.initialCasts, 1, "expected one cast before observing delayed effects");
     assert.equal(observation.continuation.additionalCasts, 0, "another cast mixed into delayed effects");
+    if (id === "demonstration") {
+      const pulseTimes = hits.filter(hit => hit.target === 0).map(hit => hit.time);
+      assert.equal(pulseTimes.length, skill.duration[continuationRank - 1] / 1000);
+      assert.ok(pulseTimes.every((time, index) => Math.abs(time - pulseTimes[0] - index) <= 1 / 30 + 1e-8),
+        "fire field pulses drift from their scheduled seconds");
+    }
   }
   observation.statusTransitions = statusTransitions;
   observation.observedUntil = game.time;

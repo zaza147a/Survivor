@@ -3258,6 +3258,7 @@ function survivorPoisonFireField(game,weapon,skill,target,rank){
     const fx=xt(poison?"str_venomsplasher":"str_firewall1",x,y,1,0,(end-game.time)*1000);
     if(fx)game.addFx(fx);
   }
+  let nextPulseAt=game.time;
   const pulse=()=>{
     if(fields.get(id)!==field)return;
     if(game.time>=end-1e-8){fields.delete(id);return;}
@@ -3273,7 +3274,9 @@ function survivorPoisonFireField(game,weapon,skill,target,rank){
         coffeePlayImpact(game,enemy,"str_firehit");
       }
     }
-    game.schedule(Math.min(interval,end-game.time),pulse);
+    // Keep pulses on the original timeline so frame rounding cannot shorten the field.
+    nextPulseAt+=interval;
+    game.schedule(Math.max(0,Math.min(nextPulseAt,end)-game.time),pulse);
   };
   pulse();
   return true;
