@@ -587,3 +587,14 @@ test("Renewal base HP uses the job curve before equipped bonuses and VIT", async
   assert.equal(renewalJobBaseHp(10,{increase:500,factor:0}),85);
   assert.equal(renewalJobBaseHp(0,{increase:500,factor:70}),null);
 });
+
+ test("boss card reflection distinguishes short weapon percentage and magic probability",async()=>{
+ const {renewalCardReflection}=await import("./survivor-renewal-stats.mjs");
+ const cards={meleeReflect:30,magicReflect:5};
+ assert.equal(renewalCardReflection(999,"shortWeapon",cards),299);
+ assert.equal(renewalCardReflection(999,"rangedWeapon",cards),0);
+ assert.equal(renewalCardReflection(999,"magic",cards,()=>.049),999);
+ assert.equal(renewalCardReflection(999,"magic",cards,()=>.05),0);
+ assert.equal(renewalCardReflection(0,"magic",cards,()=>0),0);
+ assert.equal(renewalCardReflection(999,null,cards,()=>0),0);
+ });
