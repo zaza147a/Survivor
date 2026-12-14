@@ -107,3 +107,25 @@ export function describeRenewalSourceMap(source,catalog,mapping,available=()=>tr
  const missing=[...new Set(required.filter(id=>!catalog[id]||!reverse.has(id)))];
  return {...source,range,missing,verified:!missing.length,monsters:source.monsters.map(([id,weight])=>({id:reverse.get(id),originalId:id,weight})),bosses:source.bosses.map(id=>reverse.get(id)).filter(Boolean),mvps:source.mvps.map(id=>reverse.get(id)).filter(Boolean)};
 }
+
+// Keep candidate data separate from the release allowlist. Every selected row
+// must have a native definition, complete card support, and a verified monster.
+export function readySourceMaps(candidates,region,{monsterReady,cardReady}={}){
+  if(typeof monsterReady!=="function"||typeof cardReady!=="function")return [];
+  return candidates.filter(map=>map.region===region).flatMap(map=>{
+    const rows=map.monsters.filter(row=>row.nativeId&&monsterReady(row)&&row.cardIds.some(cardReady));
+    const ordinary=rows.filter(row=>!row.mvp&&row.class!=="Boss"&&row.spawnType!=="boss_monster");
+    if(!ordinary.length)return [];
+    const bosses=rows.filter(row=>!ordinary.includes(row));
+    const levels=ordinary.map(row=>row.level);
+    if(levels.some(level=>!Number.isFinite(level)))return [];
+    return [{id:map.id,name:map.name,verified:true,range:[Math.min(...levels),Math.max(...levels)],monsters:ordinary.map(row=>({id:row.nativeId,weight:row.weight})),mvps:bosses.filter(row=>row.mvp).map(row=>row.nativeId),bosses:bosses.filter(row=>!row.mvp).map(row=>row.nativeId)}];
+  });
+}
+export function pickSourceMonster(rows,random=Math.random){
+  const total=rows.reduce((sum,row)=>sum+row.weight,0);
+  if(!Number.isFinite(total)||total<=0)return null;
+  let roll=Math.max(0,Math.min(1-Number.EPSILON,random()))*total;
+  for(const row of rows){roll-=row.weight;if(roll<0)return row.id;}
+  return rows.at(-1)?.id??null;
+}
