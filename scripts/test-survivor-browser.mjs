@@ -33,6 +33,8 @@ const damageCases=new Set(['ro_pr_turnundead','magnus_exorcismus','ro_gs_bullsey
  'lord_of_vermilion','ro_wz_waterball','estin','estun','ro_gs_fling','triple_action',
  'ground_drift','ro_as_splasher','ro_am_spheremine','back_stab','intimidate',
  'grand_cross','fire_pillar','frost_nova','storm_gust','demonstration',
+ 'ro_tk_jumpkick','ro_nj_kirikage','ro_gs_piercingshot','finger_offensive',
+ 'warmth_sun','ro_sg_moon_warm','ro_sg_star_warm',
  'ruwach','firebolt','coldbolt','double_strafe','claymore_trap','ro_ht_landmine','ro_ht_blastmine']);
 const requiredSounds={
  sight:'ef_sight',ruwach:'ef_ruwach',firebolt:['ef_firearrow','ef_firearrow2','ef_firearrow3'],coldbolt:['ef_icearrow1','ef_icearrow2','ef_icearrow3'],double_strafe:'hit_arrow',
