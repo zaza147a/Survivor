@@ -430,16 +430,20 @@
       "key": "AS_SPLASHER",
       "name": "毒性感染",
       "kind": "review",
-      "assets": {},
-      "status": "effect-unimplemented",
+      "assets": {
+        "impact": "str_venomsplasher"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "venom_dust": {
       "key": "AS_VENOMDUST",
       "name": "病毒散播",
       "kind": "native",
-      "assets": {},
-      "status": "mapping-unverified",
+      "assets": {
+        "ground": "str_venomsplasher"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "venom_knife": {
@@ -1026,8 +1030,10 @@
       "key": "GS_FLING",
       "name": "投擲硬幣",
       "kind": "attack",
-      "assets": {},
-      "status": "mapping-unverified",
+      "assets": {
+        "impact": "fx_coin"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "ro_gs_fullbuster": {
@@ -1183,8 +1189,11 @@
       "key": "HT_BLITZBEAT",
       "name": "閃電衝擊",
       "kind": "native",
-      "assets": {},
-      "status": "mapping-unverified",
+      "assets": {
+        "impact": "tex_pok2",
+        "impactSound": "hit_arrow"
+      },
+      "status": "asset-candidate-unverified",
       "runtimeVerified": false
     },
     "claymore_trap": {

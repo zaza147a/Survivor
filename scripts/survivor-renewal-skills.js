@@ -1189,7 +1189,7 @@ const survivorRenewalImpactFx = Object.freeze({
   holy_cross: "str_cross", grand_cross: "str_cross", crazy_uproar: "str_loud", ro_nj_zenynage: "str_maemor",
   flaming_petals: "str_firehit1", ro_nj_hyousensou: "str_waterhit", lightning_strike: "str_windhit1",
   ro_nj_hyousyouraku: "str_waterhit", ro_nj_raigekisai: "str_thunderstorm", ro_nj_kamaitachi: "str_windhit3",
-  ro_as_splasher: "str_venomsplasher", envenom: "str_invenom", holy_light: "str_holyhit", ro_gs_dust: "str_dust", rapid_shower: "fx_rapidshower",
+  ro_gs_fling: "fx_coin", ro_as_splasher: "str_venomsplasher", envenom: "str_invenom", holy_light: "str_holyhit", ro_gs_dust: "str_dust", rapid_shower: "fx_rapidshower",
   spread_attack: "fx_spread", tracking: "str_tracking", triple_action: "fx_tripleaction",
   cart_revolution: "str_cartrevolution", mammonite: "str_maemor",
   ro_mg_fireball: "str_firehit", frost_diver: "str_freeze", lightning: "str_lightning", jupitel_thunder: "str_lightning",
@@ -2616,6 +2616,7 @@ function survivorFling(game, weapon, skill, enemy) {
   game.damageEnemy(enemy, Math.max(1, game.charExp?.jobLevel ?? 1), {
     src: weapon.id, part: "技能", final: true, survivorIgnoreElement: true,
   });
+  coffeePlayImpact(game, enemy, survivorRenewalImpactFx[weapon.id]);
   if (!enemy.dead && !enemy.removed && !enemy.def?.boss) {
     enemy.survivorFling = {coins, until: game.time + skill.duration / 1000};
   }

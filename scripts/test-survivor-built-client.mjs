@@ -1445,6 +1445,18 @@ const missingFxPreloads=assets.flatMap(({id,preloads})=>preloads.filter(key=>{
   return !path||!existsSync(new URL(path,prefix));
 }).map(key=>({id,key})));
 const attackImpactRoutes=assets.filter(row=>row.route==="attack"&&row.impactRequests.length>0);
+// These paths use native or persistent ground renderers rather than coffeePlayImpact.
+// A source mapping is not evidence of actual browser playback.
+const alternateEffectRoutes = {
+  ro_ht_landmine:"native-trap-blast", ro_ht_blastmine:"native-trap-blast",
+  claymore_trap:"native-trap-blast", blitz_beat:"native-blitz",
+  venom_dust:"persistent-ground-str", ro_as_splasher:"delayed-ground-str",
+};
+for(const row of assets) if(alternateEffectRoutes[row.id]) row.alternateEffectRoute=alternateEffectRoutes[row.id];
+const flingEffect=assets.find(row=>row.id==="ro_gs_fling");
+assert.ok(flingEffect?.preloads.includes("fx_coin"),"Fling coin effect preload missing");
+assert.ok(flingEffect?.impactRequests.includes("fx_coin"),"Fling coin impact not requested");
+const attackEffectRouteGaps=assets.filter(row=>row.route==="attack"&&!row.impactRequests.length&&!row.alternateEffectRoute).map(row=>row.id);
 const rankCoverage=skills.filter(skill=>skill.route==="attack").map(skill=>{
   const expected=Array.from({length:skill.expectedRankCount??0},(_,i)=>i+1);
   const actual=skill.ranks.filter(rank=>rank.status==="passed").map(rank=>rank.rank);
@@ -1486,7 +1498,7 @@ const summary=[
   `條件式浮字比對 ${conditionalFloatingCoverage.reduce((sum,row)=>sum+row.cases,0)} 個案例`,
   `最高等級延遲傷害與異常觀測完成 ${continued}／${attackCount} 招`,
   `特效清冊 ${assets.length-missingFxRows.length}／${assets.length} 招，${assets.filter(row=>row.candidates.length).length} 招有清冊或程式的素材對應`,
-  `共用特效預載 ${assets.filter(row=>row.preloads.length).length} 招，命中特效呼叫觀測 ${attackImpactRoutes.length} 招`,
+  `共用特效預載 ${assets.filter(row=>row.preloads.length).length} 招，命中特效呼叫觀測 ${attackImpactRoutes.length} 招，其他已知程式路徑 ${Object.keys(alternateEffectRoutes).length} 招，尚無路徑證據 ${attackEffectRouteGaps.length} 招`,
   `輔助技能觸發 ${supportActivated}／${supportCount} 招`,
   `輔助技能具獨立效果斷言 ${supportEffectCoverage.filter(row=>row.effectAssertions.length).length}／${supportCount} 招`,
   `被動能力變化 ${passiveStats} 項，條件式或前置技能 ${passiveConditionsPassed}／${Object.keys(conditionalPassives).length} 項通過正式建置驗收`,
@@ -1504,7 +1516,7 @@ for (const id of missingFxRows) console.error("Missing effect inventory entry",i
 for (const asset of missingFxFiles) console.error("Missing built effect asset",asset.id,asset.phase,asset.key);
 for (const asset of missingFxPreloads) console.error("Missing preload effect asset",asset.id,asset.key);
 if(process.argv[3]){
-  const effectAssets={scope:"manifest, shared preload and observed impact call sites; browser playback pending",missingFxRows,missingFxFiles,missingFxPreloads,skills:assets};
+  const effectAssets={scope:"manifest, shared preload and observed impact call sites; browser playback pending",missingFxRows,missingFxFiles,missingFxPreloads,attackEffectRouteGaps,skills:assets};
   writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,rankCoverage,traceCoverage,statusPayloadCoverage,floatingNumberCoverage,conditionalFloatingCoverage,supportEffectCoverage,effectAssets,expedition,finaleCases},null,2)+"\n");
 }
 if(process.env.GITHUB_STEP_SUMMARY){
