@@ -1414,3 +1414,6 @@
 - `2b2f3e4` 遠端驗證為 Renewal Skills CI 49291493102 與 Solo expedition browser CI 49291492937。
 - 已從 SHA256 相符的 `asset-library/raw/sprite.rar` 使用固定 RAGX `74607e6` 及現有 Coffee 圖集適配匯入 Mimic（188 影格）、Verit（原始檔名 vorit，84）、Arclouse（176）、Ancient Mummy（112）。四組五動作八方向均通過 Coffee 圖集結構檢查，尚待實戰動畫驗收。
 - 已從原始 `data.part01.rar`／`data.part02.rar` 取得 `moc_pryd06.gnd`、`moc_pryd06.gat`、`moc_pryd06.rsw`，RAGX 成功解析 GND 1.7，102×102 地形格、8 張地表紋理，GAT 204×204。原始小地圖位於 texture archive 的使用者介面地圖目錄。現有 RAGX 地圖輸出是 glTF，Coffee 地圖入口需要 atlas、cells、heights、walls、光影圖與原生碰撞資料，尚缺格式適配及整合驗收。四隻圖集已註冊資產，地圖候選與怪物生成的發布門檻仍待上述檢查。
+
+- 本機已在 `15d6579` 同版內容重建並通過正式建置測試與 Chromium MVP 情境。前一版 `2b2f3e4` 的遠端 Renewal Skills test job 已通過，遠端 Solo expedition `mvp` job 已通過。`15d6579` 的 [Renewal Skills CI](https://github.com/zaza147a/Survivor/actions/runs/49291921186) 與 [Solo expedition browser CI](https://github.com/zaza147a/Survivor/actions/runs/49291920987) 查詢時仍排隊，未計入通過。
+- 舊 `ro-survivors` 的地圖工具輸出俯視圖片或該專案自己的 GPU 場景格式，無法直接供 Coffee 地圖入口使用。剩餘發布阻礙為金字塔 B2 的原始地圖轉換、怪物與進場接線，以及其餘技能的瀏覽器驗收。
