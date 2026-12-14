@@ -24,19 +24,14 @@ jobs:
           python -m pip install "ragx @ git+https://github.com/joaopedrosgs/ragx.git@74607e6158df5f6a388cdb14a1a4e03fdb5228b3"
       - name: Obtain original source archive via Git LFS
         env:
-          RAW_ASSET_READ_TOKEN: ${{ secrets.RAW_ASSET_READ_TOKEN }}
           GIT_LFS_SKIP_SMUDGE: '1'
           GIT_TERMINAL_PROMPT: '0'
         run: |
-          if [ -z "$RAW_ASSET_READ_TOKEN" ]; then
-            echo "::error::RAW_ASSET_READ_TOKEN is required to read the private raw asset repository"
-            exit 1
-          fi
           git lfs install --skip-smudge
-          git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$RAW_ASSET_READ_TOKEN" | base64 -w0)" clone --depth 1 --filter=blob:none --sparse --branch main https://github.com/zaza147a/ro-survivors.git /tmp/raw-source
+          git clone --depth 1 --filter=blob:none --sparse --branch main https://github.com/zaza147a/ro-survivors.git /tmp/raw-source
           cd /tmp/raw-source
           git sparse-checkout set asset-library/raw
-          git -c credential.helper= -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$RAW_ASSET_READ_TOKEN" | base64 -w0)" lfs pull --include="asset-library/raw/sprite.rar" --exclude=""
+          git lfs pull --include="asset-library/raw/sprite.rar" --exclude=""
           cp asset-library/raw/sprite.rar /tmp/sprite.rar
           echo "bf9458f158b08f769d4e5c58e4047ed3b5b31bc6c8ff96a9b2ec62281b580417  /tmp/sprite.rar" | sha256sum -c -
       - name: Export missing monster pairs using RAGX
