@@ -250,21 +250,12 @@ async function survivorStartPreview(form, skills, reopen) {
     };
     // str() starts loading but returns data synchronously; await its actual texture promise.
     const poisonReact = skills.includes("ro_as_poisonreact");
-    const impactStrs = [...new Set([...skills.map(id => survivorRenewalImpactFx[id]),
-      ...(poisonReact ? [survivorRenewalImpactFx.envenom] : []),
-      ...(skills.includes("ruwach") ? ["str_holyhit"] : []),
-      ...(skills.some(id => ["fire_wall","ro_nj_kaensin","demonstration"].includes(id)) ? ["str_firewall1", "str_firewall2", "str_firehit"] : []),
-      ...(skills.includes("venom_dust") ? ["str_venomsplasher"] : []),
-      ...(skills.some(id=>["chain_combo","combo_finish","finger_offensive","asura_strike","magnus_exorcismus"].includes(id)) ? ["str_dkhit"] : []),
-      ...(skills.includes("thunderstorm") ? ["str_thunderstorm"] : [])].filter(fx => fx && re.strs.has(fx)))];
+    const skillAssets = [...survivorCombatEffectAssets(new Set(skills))];
+    const impactStrs = skillAssets.filter(fx => re.strs.has(fx));
     const [sheets] = await Promise.all([
       Ta(Cn(c), c.look, gear), re.loadMap("endless"),
       re.loadSheets([...new Set([...eW(coffeeTrainingScript(targetId)), "fx_angelwing", "fx_angelfeather",
-        ...skills.map(id => survivorRenewalImpactFx[id]).filter(fx => fx && re.sheets.has(fx)),
-        ...(skills.some(id => survivorArrowIds.has(id) || id === "arrow_shower") && re.sheets.has("fx_arrow") ? ["fx_arrow"] : []),
-        ...(skills.includes("soul_strike") && re.sheets.has("fx_particle1") ? ["fx_particle1"] : []),
-        ...(skills.includes("ro_wz_icewall") ? ["fx_freeze"] : []),
-        ...(skills.includes("ro_mg_fireball") && re.sheets.has("fx_fireball") ? ["fx_fireball"] : [])])]),
+        ...skillAssets.filter(fx => re.sheets.has(fx))])]),
       Promise.all(impactStrs.map(async fx => {
         re.str(fx);
         const entry = re.strs.get(fx);

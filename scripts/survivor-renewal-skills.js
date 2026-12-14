@@ -1194,20 +1194,29 @@ const survivorRenewalImpactFx = Object.freeze({
   cart_revolution: "str_cartrevolution", mammonite: "str_maemor",
   ro_mg_fireball: "str_firehit", frost_diver: "str_freeze", lightning: "str_lightning", jupitel_thunder: "str_lightning",
 });
-async function survivorPreloadCombatEffects(loadout){
-  const ids = new Set([
-    ...Object.keys(loadout.survivorAttackRanks ?? {}),
-    ...Object.keys(loadout.survivorSupportRanks ?? {}),
-  ]);
+function survivorCombatEffectAssets(ids) {
   const assets = new Set([...ids].map(id=>survivorRenewalImpactFx[id]).filter(Boolean));
   if(ids.has("ro_as_poisonreact"))assets.add(survivorRenewalImpactFx.envenom);
   if(ids.has("ruwach"))assets.add("str_holyhit");
-  if(ids.has("fire_wall")||ids.has("ro_nj_kaensin"))for(const fx of ["str_firewall1","str_firewall2","str_firehit"])assets.add(fx);
+  if(ids.has("fire_wall")||ids.has("ro_nj_kaensin")||ids.has("demonstration"))
+    for(const fx of ["str_firewall1","str_firewall2","str_firehit"])assets.add(fx);
+  if(ids.has("venom_dust"))assets.add("str_venomsplasher");
   if(ids.has("thunderstorm"))assets.add("str_thunderstorm");
   if(ids.has("ro_wz_icewall"))assets.add("fx_freeze");
   if(ids.has("soul_strike"))assets.add("fx_particle1");
   if(ids.has("ro_mg_fireball"))assets.add("fx_fireball");
   if(ids.has("arrow_shower")||[...ids].some(id=>survivorArrowIds.has(id)))assets.add("fx_arrow");
+  if(ids.has("fire_pillar"))for(const fx of ["fx_firepillar","str_firehit"])assets.add(fx);
+  if(ids.has("meteor_storm"))for(const fx of ["str_meteor1","str_meteor2","str_meteor3","str_meteor4","str_firehit"])assets.add(fx);
+  if(["chain_combo","combo_finish","finger_offensive","asura_strike","magnus_exorcismus"].some(id=>ids.has(id)))assets.add("str_dkhit");
+  return assets;
+}
+
+async function survivorPreloadCombatEffects(loadout){
+  const assets = survivorCombatEffectAssets(new Set([
+    ...Object.keys(loadout.survivorAttackRanks ?? {}),
+    ...Object.keys(loadout.survivorSupportRanks ?? {}),
+  ]));
   const sheets = [...assets].filter(fx=>re.sheets.has(fx));
   const strLoads = [...assets].filter(fx=>re.strs.has(fx)).map(async fx=>{
     re.str(fx);

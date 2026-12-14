@@ -41,8 +41,11 @@ for (const [original, substitute] of [
   assert.ok(source.includes(original), original);
   source = source.replace(original, substitute);
 }
+const impactEntry = "function coffeePlayImpact(game,target,fx){";
+assert.ok(source.includes(impactEntry));
+source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout};';
+source += '\nexport const survivorAudit={survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -362,6 +365,8 @@ const floatingExpectations = {
 
 function verifyAttack(game, skill, id, rank, extended = false) {
   const continuationRank = extended ? rank : null;
+  const observedImpactRequests = new Set();
+  game.auditImpactRequest = fx => observedImpactRequests.add(fx);
   const expectedStatuses = attackStatusExpectations[id]?.(rank);
   let statusPayloads = 0;
   const expectedFloats = floatingExpectations[id]?.(rank, game);
@@ -499,6 +504,7 @@ function verifyAttack(game, skill, id, rank, extended = false) {
     }
     observation.floatingNumberVerification = {expectedParts: expectedFloats, events: floatingEvents.length, emitted: extended};
   }
+  observation.observedImpactRequests = [...observedImpactRequests].sort();
   observation.statusTransitions = statusTransitions;
   observation.observedUntil = game.time;
   observation.fullObservedHitSummary = enemies.map((_,target)=>{
@@ -1407,7 +1413,7 @@ const finaleCases = verifyExpeditionFinales();
 const finaleFailures = finaleCases.filter(result => result.error).length;
 const combatSkills=skills.filter(skill=>skill.route!=="utility");
 const fxInventory=JSON.parse(readFileSync(new URL("survivor-character-fx-audit.json", import.meta.url))).skills;
-const assets=combatSkills.map(({id})=>{
+const assets=combatSkills.map(({id,route,ranks})=>{
   const entry=fxInventory[id];
   const references=new Map();
   const record=(phase,key,source)=>{
@@ -1427,10 +1433,18 @@ const assets=combatSkills.map(({id})=>{
     const path=manifest.str[key]??manifest.sprites[key]??manifest.fxTextures[key]??manifest.sounds[key];
     return {...reference,path:path??null,fileExists:!!path&&existsSync(new URL(path,prefix))};
   });
-  return {id,listed:!!entry,candidates};
+  const preloads = [...q.survivorCombatEffectAssets(new Set([id]))].sort();
+  const impactRequests = [...new Set(ranks.flatMap(rank=>rank.observation?.observedImpactRequests??[]))].sort();
+  return {id,route,listed:!!entry,candidates,preloads,impactRequests,
+    unmappedImpactRequests:impactRequests.filter(key=>!manifest.str[key]&&!manifest.sprites[key]&&!manifest.fxTextures[key])};
 });
 const missingFxRows=assets.filter(row=>!row.listed).map(row=>row.id);
 const missingFxFiles=assets.flatMap(row=>row.candidates.filter(asset=>!asset.fileExists).map(asset=>({id:row.id,...asset})));
+const missingFxPreloads=assets.flatMap(({id,preloads})=>preloads.filter(key=>{
+  const path=manifest.str[key]??manifest.sprites[key];
+  return !path||!existsSync(new URL(path,prefix));
+}).map(key=>({id,key})));
+const attackImpactRoutes=assets.filter(row=>row.route==="attack"&&row.impactRequests.length>0);
 const rankCoverage=skills.filter(skill=>skill.route==="attack").map(skill=>{
   const expected=Array.from({length:skill.expectedRankCount??0},(_,i)=>i+1);
   const actual=skill.ranks.filter(rank=>rank.status==="passed").map(rank=>rank.rank);
@@ -1472,6 +1486,7 @@ const summary=[
   `條件式浮字比對 ${conditionalFloatingCoverage.reduce((sum,row)=>sum+row.cases,0)} 個案例`,
   `最高等級延遲傷害與異常觀測完成 ${continued}／${attackCount} 招`,
   `特效清冊 ${assets.length-missingFxRows.length}／${assets.length} 招，${assets.filter(row=>row.candidates.length).length} 招有清冊或程式的素材對應`,
+  `共用特效預載 ${assets.filter(row=>row.preloads.length).length} 招，命中特效呼叫觀測 ${attackImpactRoutes.length} 招`,
   `輔助技能觸發 ${supportActivated}／${supportCount} 招`,
   `輔助技能具獨立效果斷言 ${supportEffectCoverage.filter(row=>row.effectAssertions.length).length}／${supportCount} 招`,
   `被動能力變化 ${passiveStats} 項，條件式或前置技能 ${passiveConditionsPassed}／${Object.keys(conditionalPassives).length} 項通過正式建置驗收`,
@@ -1482,13 +1497,14 @@ const pending=[
   "最高等級另記錄首次有效命中後的延遲傷害與異常；仍需比對完整段數、機率、時間及獨立公式",
   "正式瀏覽器的動畫、音效、試玩操作與完整遠征",
 ];
-const automatedPassed=finaleCases.length>0&&finaleFailures===0&&!expedition.error&&failed===0&&incompleteRanks.length===0&&traceFailures.length===0&&statusPayloadCoverage.every(row=>row.complete)&&floatingNumberCoverage.every(row=>row.complete)&&continued===attackCount&&!missingFxRows.length&&!missingFxFiles.length&&!unsupportedEffects.length;
+const automatedPassed=finaleCases.length>0&&finaleFailures===0&&!expedition.error&&failed===0&&incompleteRanks.length===0&&traceFailures.length===0&&statusPayloadCoverage.every(row=>row.complete)&&floatingNumberCoverage.every(row=>row.complete)&&continued===attackCount&&!missingFxRows.length&&!missingFxFiles.length&&!missingFxPreloads.length&&!unsupportedEffects.length;
 console.log(summary.join("\n"));
 for (const id of unsupportedEffects) console.error("Missing support effect assertion", id);
 for (const id of missingFxRows) console.error("Missing effect inventory entry",id);
 for (const asset of missingFxFiles) console.error("Missing built effect asset",asset.id,asset.phase,asset.key);
+for (const asset of missingFxPreloads) console.error("Missing preload effect asset",asset.id,asset.key);
 if(process.argv[3]){
-  const effectAssets={scope:"listed files in built manifest; browser playback pending",missingFxRows,missingFxFiles,skills:assets};
+  const effectAssets={scope:"manifest, shared preload and observed impact call sites; browser playback pending",missingFxRows,missingFxFiles,missingFxPreloads,skills:assets};
   writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,rankCoverage,traceCoverage,statusPayloadCoverage,floatingNumberCoverage,conditionalFloatingCoverage,supportEffectCoverage,effectAssets,expedition,finaleCases},null,2)+"\n");
 }
 if(process.env.GITHUB_STEP_SUMMARY){
