@@ -139,6 +139,12 @@ function survivorRenewalLoadout(character){
     for(const id of inst.cards??[]){if(!id)continue;const card=survivorOriginalCards[id];if(card)cards.push(card);else complete=false;}
   }
   for(const card of cards){const effects=renewalCardEffects(card)?.effects??{};equipAtk+=effects.baseAtk??0;otherMatk+=effects.matk??0;}
+  const cardSpecial={magicImmunity:0,spCostRate:0,hpRecoveryRate:0,noSizeFix:false};
+  for(const card of cards){
+    const parsed=renewalCardEffects(card);
+    for(const key of ["magicImmunity","spCostRate","hpRecoveryRate"])cardSpecial[key]+=parsed?.effects?.[key]??0;
+    cardSpecial.noSizeFix||=parsed?.flags?.noSizeFix===true;
+  }
   const bonuses=renewalCollectCardFlatBonuses(cards);
   for(const key of Object.keys(gearFlat))bonuses[key]=(bonuses[key]??0)+gearFlat[key];
   const equipmentIds=equipped.map(({inst})=>inst.itemId);
@@ -160,7 +166,7 @@ function survivorRenewalLoadout(character){
   const shield=equipped.find(entry=>entry.slot==="shield");
   const offhand=dualWield?survivorWeaponRecords.get(Number(shield.inst.itemId))?.SubType:null;
   const offhandWeapon=dualWield?{itemId:Number(shield.inst.itemId),quality:shield.inst.quality??0,refine:shield.inst.refine??0}:null;
-  return {level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,bonuses,equipmentIds,damageRates,affinityRates,statusRates,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand,offhandWeapon};
+  return {level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,damageRates,affinityRates,statusRates,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand,offhandWeapon};
 }
 function survivorBasicAccuracy(game,enemy,damage,hit,roll=ge){
   if(damage<=0||!hit.src||hit.src!==game.basicAttack||hit.src!==game.weaponBasic||hit.final||hit.part||hit.survivorFireExtra)return null;
@@ -189,7 +195,7 @@ function survivorWeaponComponent(game,enemy,critical){
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   const weapon=survivorWeaponRecords.get(context.mainWeapon.itemId);
   if(!monster||!weapon)return null;
-  return renewalEquippedWeaponRoll(weapon,context.mainWeapon,game.stats,monster.Size,{critical,maximize:game.stats.ext.renewalMaximize===true,ignoreSize:game.stats.ext.renewalIgnoreSize===true},ge);
+  return renewalEquippedWeaponRoll(weapon,context.mainWeapon,game.stats,monster.Size,{critical,maximize:game.stats.ext.renewalMaximize===true,ignoreSize:game.stats.ext.renewalIgnoreSize===true||game.stats.ext.renewalLoadout?.cardSpecial?.noSizeFix===true},ge);
 }
 function survivorWeaponDamageRatio(game,enemy,critical,source){
   const context=game.stats.ext?.renewalLoadout;
@@ -202,7 +208,7 @@ function survivorWeaponDamageRatio(game,enemy,critical,source){
     const right=survivorWeaponRecords.get(context.mainWeapon.itemId),left=survivorWeaponRecords.get(context.offhandWeapon.itemId);
     const rg=renewalEquippedWeaponStats(right,context.mainWeapon),lg=renewalEquippedWeaponStats(left,context.offhandWeapon);
     if(!rg||!lg)return 1;
-    const options={critical,maximize:game.stats.ext.renewalMaximize===true,ignoreSize:game.stats.ext.renewalIgnoreSize===true};
+    const options={critical,maximize:game.stats.ext.renewalMaximize===true,ignoreSize:game.stats.ext.renewalIgnoreSize===true||game.stats.ext.renewalLoadout?.cardSpecial?.noSizeFix===true};
     const rr=renewalEquippedWeaponRoll(right,context.mainWeapon,game.stats,monster.Size,options,ge);
     const lr=renewalEquippedWeaponRoll(left,context.offhandWeapon,game.stats,monster.Size,options,ge);
     if(!rr||!lr)return 1;
@@ -238,7 +244,7 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   if(attr===null||neutral===null||attr<0||neutral<0||sizeRate===null)return null;
   const ranged=["Bow","Musical","Whip","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(item.SubType);
   const over=gear.overrefine>0?1+Math.floor(ge()*gear.overrefine):0;
-  const weapon=twWeaponAtk({base:gear.itemAtk,primary:ranged?stats.dex:stats.str,level:gear.weaponLevel,refineAtk:gear.refineAtk,overrefineAtk:over,size:stats.ext.renewalIgnoreSize?1:sizeRate/100,roll:ge(),maximize:!!stats.ext.renewalMaximize,critical:accuracy.critical,bow:item.SubType==="Bow"});
+  const weapon=twWeaponAtk({base:gear.itemAtk,primary:ranged?stats.dex:stats.str,level:gear.weaponLevel,refineAtk:gear.refineAtk,overrefineAtk:over,size:stats.ext.renewalIgnoreSize||ctx.cardSpecial?.noSizeFix?1:sizeRate/100,roll:ge(),maximize:!!stats.ext.renewalMaximize,critical:accuracy.critical,bow:item.SubType==="Bow"});
   if(!weapon)return null;
   const rates=ctx.affinityRates??{},damageRates=ctx.damageRates??{};
   const group=(key,value)=>{const row=rates[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
@@ -644,7 +650,7 @@ const survivorPrimaryStatHelp={
                           '&&H.play("ef_portal",.25,2)),!C&&!L&&!T&&!D&&survivorTryIceWallMelee(this,p),p.def.damage>0')
     source = replace_once(source, 'v&&this.hurtPlayer(p.damage,p)', 'v&&this.hurtPlayer(p.damage,p,false,undefined,true)')
     source = replace_once(source, 'this.hurtPlayer(e.damage,e)}const f=e.def.ranged;', 'this.hurtPlayer(e.damage,e,false,undefined,true)}const f=e.def.ranged;')
-    source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false,survivorArea=false,survivorAttackKind){if(e>0&&survivorMagicRodBlocks(this,survivorAttackKind))return;e*=survivorFieldAreaMultiplier(this.stats,survivorArea);e*=survivorEnergyCoatMultiplier(this,s,survivorNormal||survivorRanged,survivorAttackKind);e=survivorSteelBodyDamage(this,e);')
+    source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false,survivorArea=false,survivorAttackKind){if(e>0&&survivorMagicRodBlocks(this,survivorAttackKind))return;if(!s&&survivorAttackKind==="magic"){e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.cardSpecial?.magicImmunity??0)/100);if(e<=0)return;}e*=survivorFieldAreaMultiplier(this.stats,survivorArea);e*=survivorEnergyCoatMultiplier(this,s,survivorNormal||survivorRanged,survivorAttackKind);e=survivorSteelBodyDamage(this,e);')
     source = replace_once(source, 't&&t.weakUntil>this.time&&(e*=1-t.weak)', 'if(survivorBladeStopBlock(this,t,!s&&survivorNormal&&!survivorRanged))return;if(survivorTatamiGuard(this,s,survivorRanged)||survivorPneumaGuard(this,s,survivorRanged))return;if(!s&&(survivorNormal||survivorRanged)&&survivorPoisonReactBlock(this,t,element))return;t&&t.weakUntil>this.time&&(e*=1-t.weak)')
     source = replace_once(source, 'let l=r();for(const g of ns.hurt)',
                           'if(survivorTumbleBlock(this,!s&&survivorRanged,ge)||survivorAutoGuardBlock(this,t,!s&&(survivorNormal||survivorRanged),ge)||survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;let l=r();for(const g of ns.hurt)')
@@ -1123,7 +1129,7 @@ function survivorCreditRunZeny(character,result){
                           't.maxHp=t.ext?.renewalLoadout?.baseHp?(t.maxHp+t.ext.renewalLoadout.baseHp*t.vit/100)*(1+t.maxHpPct)*(t.ext.songMaxHpMultiplier??1):t.maxHp*(1+_U*t.vit+t.maxHpPct)')
     source = replace_once(source, 't.critChance+=tU*t.luk,t.flee+=oU*t.luk,t.doubleChance+=sU*t.luk,', 't.flee+=oU*t.luk,')
     source = replace_once(source, 't.haste+=aU*t.agi,', 't.haste+=t.ext?.renewalLoadout?0:aU*t.agi,')
-    source = replace_once(source, 't.regen+=xU*t.vit,', 't.regen+=t.ext?.renewalLoadout?renewalNaturalHpPerSecond(t):xU*t.vit,')
+    source = replace_once(source, 't.regen+=xU*t.vit,', 't.regen+=t.ext?.renewalLoadout?renewalNaturalHpPerSecond(t)*Math.max(0,1+(t.ext.renewalLoadout.cardSpecial?.hpRecoveryRate??0)/100):xU*t.vit,')
     # Ranged basics pierce every enemy along the projectile's normal path.
     source = replace_once(source, 'pierce:(s.coffeePierce?.()==null?', 'pierce:(this.id===a.basicAttack?Infinity:s.coffeePierce?.()==null?')
     source = replace_once(source, 'aimX:h,aimY:p,splash:u,life:Th.life',
