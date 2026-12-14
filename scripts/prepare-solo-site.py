@@ -1269,11 +1269,11 @@ function survivorCreditRunZeny(character,result){
     shutil.copyfile(ROOT / "scripts" / "survivor-taiwan-renewal.mjs", bundle.parent / "survivor-taiwan-renewal.mjs")
     shutil.copyfile(ROOT / "scripts" / "survivor-renewal-drops.mjs", bundle.parent / "survivor-renewal-drops.mjs")
     shutil.copyfile(ROOT / "scripts" / "survivor-expedition.mjs", bundle.parent / "survivor-expedition.mjs")
-    source = replace_once(source, 'document.getElementById("minimap-name").textContent=ux(e.map.name)',
-                          'document.getElementById("minimap-name").textContent=e.map.name==="moc_pryd06"?"金字塔 B2":ux(e.map.name)')
+    source = replace_once(source, 'const ux=a=>d(zL[a]??a)',
+                          'const ux=a=>a==="moc_pryd06"?"金字塔 B2":d(zL[a]??a)')
     # Unlock the existing Pyramid stage with the original B2 encounter pool.
     source = replace_once(source, 'const We=[{id:"prontera",',
-                          'pt.pyramid={map:"moc_pryd06",bgm:"payon_cave",start:[102,154],waves:[{from:0,to:600,pool:["mimic","vorit","arclouse","ancient_mummy"]}],runLength:600,bosses:[{t:600,id:"amon_ra"}],mood:"cave",mobDmg:1,gemExp:.42};const We=[{id:"prontera",')
+                          'pt.pyramid={map:"moc_pryd06",bgm:"payon_cave",start:[91,117],waves:[{from:0,to:600,pool:["mimic","vorit","arclouse","ancient_mummy"]}],runLength:600,bosses:[{t:600,id:"amon_ra"}],mood:"cave",mobDmg:1,gemExp:.42};const We=[{id:"prontera",')
     source = replace_once(source, '{id:"pyramid",name:"Pirámides de Morroc",place:"Desierto de Morroc",levels:"41–50",tier:3,monsters:["zombie","orc_skeleton"],minis:[{id:"ghostring"},{id:"deviling"}],mvp:{id:"osiris"},gsMin:1200}',
                           '{id:"pyramid",name:"金字塔 B2",place:"夢羅克",levels:"52–114",tier:3,gsMin:0,...sn("pyramid")}')
     # Project pages share an origin. Keep this site's browser saves separate.

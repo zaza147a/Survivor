@@ -1417,3 +1417,11 @@
 
 - 本機已在 `15d6579` 同版內容重建並通過正式建置測試與 Chromium MVP 情境。前一版 `2b2f3e4` 的遠端 Renewal Skills test job 已通過，遠端 Solo expedition `mvp` job 已通過。`15d6579` 的 [Renewal Skills CI](https://github.com/zaza147a/Survivor/actions/runs/49291921186) 與 [Solo expedition browser CI](https://github.com/zaza147a/Survivor/actions/runs/49291920987) 查詢時仍排隊，未計入通過。
 - 舊 `ro-survivors` 的地圖工具輸出俯視圖片或該專案自己的 GPU 場景格式，無法直接供 Coffee 地圖入口使用。剩餘發布阻礙為金字塔 B2 的原始地圖轉換、怪物與進場接線，以及其餘技能的瀏覽器驗收。
+
+### 2026-12-14 金字塔 B2 遠征接入與驗收
+
+- `3416a16` 將 `moc_pryd06` 接入「遠征隊長 → 金字塔 B2」。使用原始 GND／GAT／RSW 與 BMP、RSM，固定 RAGX `74607e6` 負責解析及紋理轉換，`scripts/adapt-ragx-coffee-terrain.py` 寫入 Coffee 原有格式。素材來源為舊專案 `asset-library/raw` 的 `data.part01.rar`、`data.part02.rar`、`texture.part1.rar` 至 `texture.part3.rar` 以及 `model.rar`。地形為 102×102，GAT 為 204×204，27,829 個可走格連通，5,266 個牆面，11 個靜態 RSM 共 553 筆場景配置。已重跑轉換並確認輸出與提交素材逐檔吻合。Coffee 使用原生渲染路徑；背景音沿用既有洞窟音樂，未另接 RSW 音源或動態點光。
+- B2 的原版怪物池已接實戰。邪惡箱、木乃伊犬、亞克勞索、古代木乃伊，權重 35／35／23／23。這四種怪物的卡片已註冊原始圖卡與掉落。特殊效果仍依現有卡片解析涵蓋範圍，邪惡箱額外掉落、亞克勞索精煉條件、古代木乃伊受擊自詠待接入。古埃及王於 600 秒出現在原始座標 (102,85)，Coffee 座標為 (102,118)。
+- 吉芬前一輪失敗是測試當中的隊長辨識與交談時機。測試現使用原生移動與尋路接近隊長，等待目的地選單或交談提示，本機已重現吉芬成功進場。
+- 本機 1,986 項回歸測試通過，正式建置的終局邊界 37／37，包含 B2 原版怪物池與古埃及王固定座標。B2 完整 Chromium 遠征通過 120／300／480／600 秒檢查，古埃及王於約 600.017 秒出現，並完成勝利結算。出生點另調整至較開闊的可走格，已與原生地形比對，並通過 Chromium 進場及繁中小地圖名稱檢查。
+- 遠端 [B2 遠征瀏覽器](https://github.com/zaza147a/Survivor/actions/runs/49295624328) 與 [Renewal Skills](https://github.com/zaza147a/Survivor/actions/runs/49295624458) 查詢時仍在排程。完整遠端 CI 與其餘尚未驗收的 MVP 技能畫面仍待確認，尚未達部署條件。
