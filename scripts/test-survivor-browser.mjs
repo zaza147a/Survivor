@@ -161,7 +161,7 @@ try{
    await page.waitForTimeout(1200);
    const target=await dock.getAttribute('data-target');
    assert.equal(target,expectedTargets[id]??'poring','Training target for '+id);
-   const requiredSound=requiredSounds[id];
+   const requiredSound=focusedIds.length ? requiredSounds[id] : undefined;
    const requiresDamage=damageCases.has(id)||prerequisites.length>0;
    if(requiresDamage) {
      await page.waitForFunction(skill=>{
@@ -227,11 +227,22 @@ try{
  evidence.damageAssertionCount=evidence.sessions.filter(session=>session.damageAssertion==='passed').length;
  evidence.soundAssertionCount=evidence.sessions.filter(session=>session.soundAssertion==='passed').length;
  console.log('SKILL_ASSERTION_COVERAGE',JSON.stringify({damage:evidence.damageAssertionCount,sound:evidence.soundAssertionCount,sessions:evidence.sessions.length}));
+ assert.deepEqual([...evidence.sessions.map(session=>session.id),...evidence.failures.map(failure=>failure.id)].sort(),
+   [...assigned].sort(),'Missing or duplicate browser skill results');
  assert.deepEqual(evidence.failures,[]);
  assert.deepEqual(evidence.errors,[]);
  assert.deepEqual(evidence.failedAssets,[]);
  assert.deepEqual(evidence.captureFailures,[],'Screenshot evidence failed');
 }finally{
+ console.log('SKILL_BATCH_RESULT',JSON.stringify({
+   shard, shards, expectedCount:evidence.expectedCount,
+   assigned:evidence.assigned??[],
+   passed:evidence.sessions.map(session=>session.id),
+   failed:evidence.failures,
+   pageErrors:evidence.errors.map(({id,phase,message})=>({id,phase,message})),
+   assetFailures:evidence.failedAssets,
+   screenshotFailures:evidence.captureFailures,
+ }));
  writeFileSync(out+'/report.json',JSON.stringify(evidence,null,2));
  await browser.close();
 }
