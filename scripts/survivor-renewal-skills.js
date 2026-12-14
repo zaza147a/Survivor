@@ -1474,12 +1474,13 @@ function survivorSightCast(game, skill, revealWeapon = null) {
   const reveal = () => {
     if (game[field] !== end || game.time >= end || game.player.dead) return;
     const {x,y} = game.player, half = (skill.area + .5) * 32;
-    for (const enemy of new Set(game.enemiesInRadius?.(x,y,Math.SQRT2*half) ?? [])) {
+    for (const enemy of game.enemies ?? []) {
       if (enemy.dead || enemy.removed || Math.abs(enemy.x-x) > half || Math.abs(enemy.y-y) > half ||
           !(enemy.survivorConcealedUntil > game.time)) continue;
+      const concealmentEnd = enemy.survivorConcealedUntil;
       enemy.survivorConcealedUntil = 0;
       if (enemy.survivorConcealOwnsHidden === true) {
-        enemy.hiddenUntil = 0;
+        if (enemy.hiddenUntil === concealmentEnd) enemy.hiddenUntil = 0;
         enemy.survivorConcealOwnsHidden = false;
       }
       if (revealWeapon && !(enemy.hiddenUntil > game.time)) {
@@ -3557,6 +3558,15 @@ function survivorRenewalWeapon(id, skill, create) {
   // Concentration is now a passive and has no factory. Use the audited active shell.
   const weapon = create?.() ?? we.bash.create();
   weapon.id = id;
+  if (id === "ruwach" && create) {
+    // The original orb updater bypasses release/fire. Keep it for sentinels
+    // and use the standard cast lifecycle for learned Ruwach.
+    const updateOrbs = weapon.update;
+    weapon.update = function (dt, game) {
+      if (this.sentinelOnly) return updateOrbs.call(this, dt, game);
+      return this.step(dt, game);
+    };
+  }
   if (id === "abracadabra") weapon.noRepeat = true;
   weapon.coffeeMaxLevel = skill.rank;
   survivorSetSkillCastTime(weapon,skill);

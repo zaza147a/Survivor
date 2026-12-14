@@ -757,7 +757,7 @@ test('Sight reveals explicit concealment but preserves scripted boss hidden stat
  const boss={x:30,y:0,hiddenUntil:20,def:{boss:true}};
  const outside={x:113,y:0,survivorConcealedUntil:20,hiddenUntil:20,survivorConcealOwnsHidden:true};
  const jobs=[];
- const game={time:1,player:{x:0,y:0},enemiesInRadius:()=>[enemy,boss,outside],schedule:(delay,fn)=>jobs.push(fn)};
+ const game={time:1,player:{x:0,y:0},enemies:[enemy,boss,outside],schedule:(delay,fn)=>jobs.push(fn)};
  assert.equal(abilities.survivorSightCast(game,renewal.sight),true);
  assert.equal(enemy.hiddenUntil,0);
  assert.equal(boss.hiddenUntil,20);
@@ -2298,7 +2298,7 @@ test("Ruwach damages only newly revealed enemies and preserves unrelated boss ph
   const hidden = {x: 32,y: 0,hiddenUntil: 50,survivorConcealOwnsHidden: true,survivorConcealedUntil: 50};
   const boss = {x: 32,y: 0,hiddenUntil: 50,def: {boss: true}};
   const hits = [], queue = [];
-  const game = {time: 0, player: {x: 0,y: 0}, stats: {matk: 100}, enemiesInRadius: () => [hidden, boss, hidden],
+  const game = {time: 0, player: {x: 0,y: 0}, stats: {matk: 100}, enemies: [hidden, boss],
     damageEnemy: (enemy, damage, hit) => hits.push({enemy,damage,hit}), schedule: (_delay, action) => queue.push(action)};
   const id = "ruwach", weapon = {id, rank: 1, mod: () => ({dmg: 0})};
   assert.equal(abilities.survivorRenewalSupport(game, weapon, renewal[id]), true);

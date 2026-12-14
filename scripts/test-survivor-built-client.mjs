@@ -371,6 +371,51 @@ function verifyAttack(game, skill, id, continuationRank = null) {
   return observation;
 }
 
+// Drive the generated client's incoming-damage entry point after a support cast.
+function observeSupportDefense(game, enemy, kind, check) {
+  if (!["pneuma", "kyrie", "mirrorImage", "magicRod", "endure"].includes(kind)) return;
+  game.god = false;
+  game.stats.flee = 0;
+  game.hp = game.stats.maxHp;
+  const hp = game.hp;
+  const rangedHit = damage => game.hurtPlayer(damage, enemy, false, "neutral", false, true);
+  switch (kind) {
+    case "pneuma": {
+      rangedHit(100);
+      check(game.hp === hp, "pneuma-blocks-ranged-hit-inside-field");
+      game.player.x += game.survivorPneuma.half + 1;
+      rangedHit(100);
+      check(game.hp < hp, "pneuma-allows-ranged-hit-outside-field");
+      break;
+    }
+    case "kyrie": {
+      const shield = game.survivorKyrie;
+      const {hp: capacity, hits} = shield;
+      rangedHit(1);
+      check(game.hp === hp && shield.hp === capacity - 1 && shield.hits === hits - 1,
+        "kyrie-absorbs-weapon-damage-and-consumes-budget");
+      break;
+    }
+    case "mirrorImage": {
+      const state = game.survivorMirrorImage;
+      const charges = state.charges;
+      rangedHit(100);
+      check(game.hp === hp && state.charges === charges - 1, "mirror-image-blocks-and-consumes-charge");
+      break;
+    }
+    case "magicRod":
+      game.hurtPlayer(100, enemy, false, "fire", false, false, false, "singleMagic");
+      check(game.hp === hp, "magic-rod-blocks-single-target-magic");
+      rangedHit(100);
+      check(game.hp < hp, "magic-rod-allows-ranged-weapon-damage");
+      break;
+    case "endure":
+      rangedHit(100);
+      check(game.hp < hp && game.survivorEndure?.remaining === 6, "endure-consumes-one-charge-on-damage");
+      break;
+  }
+}
+
 // Exercise automatic supports with an enemy present and a wounded player.
 // Conditional and reactive effects may need separate fixtures before they can fire.
 function observeSupport(game, weapon, id) {
@@ -400,7 +445,9 @@ function observeSupport(game, weapon, id) {
   }
   if (id === "detecting") {
     game.stats.ext.renewalFalconry = true;
-    Object.assign(enemy,{hiddenUntil:20,survivorConcealedUntil:20,survivorConcealOwnsHidden:true});
+  }
+  if (["detecting", "sight", "ruwach"].includes(id)) {
+    Object.assign(enemy, {hiddenUntil: 20, survivorConcealedUntil: 20, survivorConcealOwnsHidden: true});
   }
   if (id === "ro_sa_dispell") Object.assign(enemy,{guard:100,guardUntil:20});
   if (kind === "trapRemove") {
@@ -421,7 +468,8 @@ function observeSupport(game, weapon, id) {
     weapon.timer = 0;
     weapon.onPlayerHit(game, enemy);
   }
-  const initialStats = JSON.stringify(game.stats);
+  const baseline = game.stats;
+  const initialStats = JSON.stringify(baseline);
   let observedHealing = 0;
   for (let frame = 0; frame < 450; frame++) {
     game.hp = Math.max(1, game.stats.maxHp * .4);
@@ -430,7 +478,8 @@ function observeSupport(game, weapon, id) {
     enemy.y = game.player.y;
     game.tick(1 / 30);
     observedHealing = Math.max(observedHealing,game.hp-hpBeforeTick);
-    if (weapon.casts > 0 || game.activeBuffs().some(buff => buff.skill === id)) {
+    // The native cast counter can increment when windup starts.
+    if (!weapon.casting && (weapon.casts > 0 || game.activeBuffs().some(buff => buff.skill === id))) {
       if (status) {
         assert.equal(game.survivorPlayerStatuses[status], undefined, "status was not cleared");
         effectAssertions.push("player-status-cleared");
@@ -470,8 +519,30 @@ function observeSupport(game, weapon, id) {
         energyCoat: () => check(future(game.survivorEnergyCoatUntil), "energy-coat-window"),
         endure: () => check(future(game.survivorEndure?.until) && game.survivorEndure.rank === rank && game.survivorEndure.remaining === 7, "endure-seven-hit-budget"),
         magicRod: () => check(future(game.survivorMagicRodUntil), "magic-rod-window"),
-        sight: () => check(future(game.survivorSightUntil), "sight-reveal-window"),
-        ruwach: () => check(future(game.survivorRuwachUntil), "ruwach-reveal-window"),
+        sight: () => {
+          check(future(game.survivorSightUntil), "sight-reveal-window");
+          check(enemy.hiddenUntil === 0 && enemy.survivorConcealedUntil === 0 && enemy.hp === enemy.maxHp,
+            "sight-reveals-without-damage");
+        },
+        ruwach: () => {
+          check(future(game.survivorRuwachUntil), "ruwach-reveal-window");
+          check(enemy.hiddenUntil === 0 && enemy.survivorConcealedUntil === 0 && enemy.hp < enemy.maxHp,
+            "ruwach-reveals-and-damages");
+        },
+        impositio: () => check(game.stats.atk - baseline.atk === 5 * rank &&
+          game.stats.matk - baseline.matk === 5 * rank, "impositio-atk-matk-bonus"),
+        gloria: () => check(game.stats.luk - baseline.luk === 30, "gloria-luk-bonus"),
+        loud: () => check(game.stats.str - baseline.str === 4, "loud-str-bonus"),
+        defender: () => check(game.stats.ext.survivorDefenderRank === rank, "defender-applied-rank"),
+        twohandQuicken: () => check(game.stats.ext.renewalTwohandQuicken === rank &&
+          Math.abs(game.stats.critChance - baseline.critChance - (2 + rank) / 100) < 1e-9,
+          "twohand-quicken-critical-bonus"),
+        onehandQuicken: () => check(game.stats.ext.renewalOnehandQuicken === 1, "onehand-quicken-applied"),
+        weaponPerfection: () => check(game.stats.ext.renewalIgnoreSize === true, "weapon-perfection-applied"),
+        maximizeWeapon: () => check(game.stats.ext.renewalMaximize === true, "maximize-weapon-applied"),
+        overthrust: () => check(game.stats.ext.renewalOverthrust === 5 * rank, "overthrust-bonus"),
+        adrenaline: () => check(game.stats.ext.renewalAdrenaline === .3, "adrenaline-bonus"),
+        advancedAdrenaline: () => check(game.stats.ext.renewalAdrenaline === .3, "advanced-adrenaline-bonus"),
         lexAeterna: () => check(future(enemy.survivorLexUntil), "lex-target-mark"),
         signumCrucis: () => check(enemy.survivorSignumDef === 10+4*rank, "signum-defense-penalty"),
         provoke: () => check(future(enemy.survivorProvoke?.until) && Math.abs(enemy.survivorProvoke.attack-(.02+.03*rank))<1e-9, "provoke-attack-and-window"),
@@ -493,6 +564,7 @@ function observeSupport(game, weapon, id) {
       stateChecks[kind]?.();
       const activeBuff = game.activeBuffs().some(buff => buff.skill === id);
       const statsChanged = JSON.stringify(game.stats)!==initialStats;
+      observeSupportDefense(game, enemy, kind, check);
       return {activated:true,effectAssertions,casts:weapon.casts,at:game.time,
         observedHealing,activeBuff,statsChanged};
     }

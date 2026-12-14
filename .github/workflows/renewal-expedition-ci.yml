@@ -18,6 +18,9 @@ permissions:
 
 jobs:
   expedition:
+    # Use the opt-out only for isolated skill changes with focused browser coverage.
+    # Explicit full browser validation always keeps the expedition matrix.
+    if: ${{ !contains(github.event.head_commit.message, '[expedition-skip]') || contains(github.event.head_commit.message, '[browser-all]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
