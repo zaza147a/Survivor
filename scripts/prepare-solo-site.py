@@ -1365,6 +1365,20 @@ for (const [id, node] of Object.entries(Js)) {
         "name": "Butcher", "slots": 0, "icon": asset_catalog["icons"]["gs_gatlingfever"],
         "description": ["格林機槍", "攻擊力 75", "武器等級 3", "需求 Base Lv.68"],
     }
+    # Survivor card descriptions follow implemented custom rules, not Coffee's original text.
+    # Keep original Coffee images and do not create entries for missing assets.
+    card_descriptions = {
+        "4144": ("俄塞里斯卡片", ["當局受到致死傷害時自動復活一次，HP 恢復至 100%。", "多張不增加復活次數；與既有復活額度共用。", "插槽：飾品"]),
+        "4128": ("黃金蟲卡片", ["免疫魔法傷害。", "本遊戲不使用 SP 消耗。", "插槽：盾牌"]),
+        "4123": ("虎王卡片", ["MaxHP -25%。", "霸體效果暫不實裝。", "插槽：鞋子"]),
+        "4054": ("天使波利卡片", ["防禦屬性變為聖屬性 Lv.1。", "插槽：鎧甲"]),
+        "4047": ("幽靈波利卡片", ["防禦屬性變為念屬性 Lv.1。", "自然 HP 回復量 -25%。", "插槽：鎧甲"]),
+        "4174": ("惡魔波利卡片", ["受到無屬性傷害 -50%。", "受到其他九種屬性傷害 +50%。", "插槽：披肩"]),
+    }
+    for card_id, (name, description) in card_descriptions.items():
+        card = asset_catalog.get("cards", {}).get(card_id)
+        if card is not None:
+            card.update(name=name, description=description)
     assets.write_text(json.dumps(asset_catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     manifest = client / "app-manifest.json"
