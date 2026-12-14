@@ -150,7 +150,13 @@ function survivorChooseLevelCard(game, hand) {
   return chooseSoloBuild(hand, {
     allows: card => survivorLevelCard(game,card.id) && !survivorBanned(game, card.id)
       && soloAllowsSkill(rules, survivorPriorityId(card.id, game), card.rank),
-    pick: cards => survivorPreferredSkill(game, cards, card => card.id) ?? dE(game, cards),
+    pick: cards => {
+      const preferred=survivorPreferredSkill(game,cards,card=>card.id);
+      const order=survivorUi.preferences.aspectPriorities?.[game.classDef.id]??[];
+      if(!order.length)return preferred??dE(game,cards);
+      const candidates=preferred?cards.filter(card=>survivorPriorityId(card.id,game)===survivorPriorityId(preferred.id,game)):cards;
+      return pickSoloAspect(candidates,order)??preferred??dE(game,cards);
+    },
     redraw: allows => game.rollChoices(allows),
     constrained: constrained || hand.some(card => !survivorLevelCard(game,card.id)),
   });
@@ -222,6 +228,23 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset){
   }
 }
 
+function survivorRenderAspectPriority(job,visible){
+  const pane=document.getElementById("solo-aspect-priority");
+  if(!pane)return;
+  pane.hidden=!visible;pane.replaceChildren();
+  if(!visible)return;
+  const labels={dmg:"傷害",count:"數量",targets:"目標數",area:"範圍",reach:"射程",cd:"間隔／冷卻",cast:"詠唱",duration:"持續時間",speed:"速度",new:"新技能"};
+  const saved=survivorUi.preferences.aspectPriorities?.[job]??[];
+  const order=[...new Set([...saved,...soloUpgradeAspects])].filter(id=>soloUpgradeAspects.includes(id));
+  const title=document.createElement("p");title.textContent="強化項目優先順序（同技能優先比較；未指定技能時比較全部）";pane.append(title);
+  for(const [index,id] of order.entries()){
+    const label=document.createElement("label");label.style.display="inline-flex";label.style.gap="4px";label.style.margin="4px";label.textContent=labels[id];
+    const rank=document.createElement("input");rank.type="number";rank.min="1";rank.max=String(order.length);rank.value=String(index+1);rank.style.width="3.5em";rank.setAttribute("aria-label",labels[id]+" 強化順位");
+    rank.onchange=()=>{const position=Math.max(1,Math.min(order.length,Math.trunc(Number(rank.value))||index+1))-1;order.splice(index,1);order.splice(position,0,id);survivorUi.update({aspectPriorities:{...survivorUi.preferences.aspectPriorities,[job]:order}});survivorRenderAspectPriority(job,true);};
+    label.append(rank);pane.append(label);
+  }
+  const reset=document.createElement("button");reset.type="button";reset.className="ro-btn small";reset.textContent=saved.length?"取消強化順位":"啟用強化順位";reset.onclick=()=>{const next={...survivorUi.preferences.aspectPriorities};if(saved.length)delete next[job];else next[job]=order;survivorUi.update({aspectPriorities:next});survivorRenderAspectPriority(job,true);};pane.append(reset);
+}
 function survivorRenderSkillOptions(focusId) {
   const help = document.getElementById("solo-skill-help");
   const panel = document.getElementById("solo-skill-panel");
@@ -242,6 +265,7 @@ function survivorRenderSkillOptions(focusId) {
   }
   list.replaceChildren();
   panel.hidden = reset.hidden = true;
+  survivorRenderAspectPriority(null,false);
   const {character, game} = survivorSkillOptionsContext();
   if (!character) {
     help.textContent = "先選擇角色，即可設定該職業的" + label + "規則。";
@@ -249,6 +273,7 @@ function survivorRenderSkillOptions(focusId) {
   }
   if(support){survivorRenderSupportOptions(character,game,help,panel,list,reset);return;}
   const job = (game?.classDef ?? Oc(character)).id;
+  survivorRenderAspectPriority(job,!chest);
   const items = chest ? new Map(Object.values(Rs).map(item => [
     item.id, {name: d(item.name), icon: Li(item.slot, item.id)},
   ])) : coffeeReadJob(character.job, () => {
