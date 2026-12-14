@@ -1389,3 +1389,6 @@
 
 ### RAGX 原始素材首批實際轉換成功
 - e479807 原始RAR讀取介面委派 RAGX export_sprite；4e59f5d 建置獨立CI；f94dd86改用Git LFS；123635d確認舊庫公開後移除權杖需求。CI 49270056227 全部步驟成功，已取得原始sprite.rar並通過固定SHA256。RAGX固定74607e6實際輸出1190獸人酋長orc_lord（62 SPR影格、40 ACT動作方向）及1511古埃及王amon_ra（51影格、40方向），failed=[]。Artifact 16742696656，ZIP 410208 bytes，https://github.com/zaza147a/Survivor/actions/runs/49270056227/artifacts/16742696656 。目前是RAGX原生圖集，coffee_compatible=false，尚未接入Coffee、實際遊戲渲染或release gate。後續直接進入Coffee格式適配與批次載入測試，不再研究波利。未部署；既有Renewal Skills CI失敗原因尚待查明。
+
+### Coffee 圖集適配首批 CI 成功
+- 54d96a3、4ed74e5：RAGX輸出後必要格式適配，不改RAGX原始解析器或Coffee renderer；沿用RAGX pack_sheet、Poring接受的單層及多層座標/最近鄰合成約定。CI 49271934818 成功完成原始LFS SHA256、RAGX轉換、Coffee圖集輸出及既有Node格式驗證。1190 orc_lord 238 Coffee影格 1680x1299，各方向idle/walk/attack/hurt/die為9/6/26/6/40；1511 amon_ra 158影格 1886x1481，12/12/21/5/25。均40方向、failed=[]，音效事件保存在報告但sounds暫空。Artifact 16742828965，2629238 bytes，https://github.com/zaza147a/Survivor/actions/runs/49271934818/artifacts/16742828965 。仍為staging，visual_verified=false，未提交PNG/JSON到client、未註冊manifest或nativeId、未開release gate、未做實際瀏覽器渲染。下一步批次接入及實際渲染驗收，不再研究波利。Renewal Skills CI 49271934901失敗原因待查；未部署。
