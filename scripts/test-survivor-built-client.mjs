@@ -79,7 +79,7 @@ for (const [def,immune] of [[{id:"lunatic"},false],[{id:"drake"},true],[{boss:tr
   assert.equal(q.survivorFling(game,weapon,q.survivorRenewal.ro_gs_fling,enemy),true);
   assert.equal(game.damageCalls,1);
   assert.equal(!!enemy.survivorFling,!immune);
-  if(immune) assert.equal(q.survivorQuagmireCast(game,{},q.survivorRenewal.quagmire,enemy,1),false);
+  if(immune) assert.equal(q.survivorQuagmireCast(game,{},q.survivorRenewal.ro_wz_quagmire,enemy,1),false);
 }
 const prefix=new URL('assets/',output);
 const json=name=>JSON.parse(readFileSync(new URL(name,prefix)));
