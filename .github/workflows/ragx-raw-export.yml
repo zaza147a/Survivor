@@ -9,7 +9,7 @@ on:
       - scripts/check-coffee-monster-atlas.mjs
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   export:
     runs-on: ubuntu-24.04
@@ -51,6 +51,32 @@ jobs:
           name: coffee-monster-staging
           path: /tmp/coffee-monsters/
           if-no-files-found: warn
+      - name: Import validated atlases into development branch
+        if: github.ref == 'refs/heads/feature/renewal-skills'
+        run: |
+          set -euo pipefail
+          git fetch origin feature/renewal-skills
+          git checkout -B feature/renewal-skills origin/feature/renewal-skills
+          for stem in orc_lord amon_ra; do
+            node scripts/check-coffee-monster-atlas.mjs "/tmp/coffee-monsters/$stem.json"
+            cp "/tmp/coffee-monsters/$stem.json" "/tmp/coffee-monsters/$stem.png" client/assets/sprites/
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("client/assets/manifest.json")
+          m = json.loads(p.read_text(encoding="utf-8"))
+          for stem in ("orc_lord", "amon_ra"):
+              m["sprites"][stem] = f"sprites/{stem}.json"
+          p.write_text(json.dumps(m, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+          PY
+          git add client/assets/sprites/orc_lord.json client/assets/sprites/orc_lord.png client/assets/sprites/amon_ra.json client/assets/sprites/amon_ra.png client/assets/manifest.json
+          if git diff --cached --quiet; then
+            echo "Atlases already imported"
+          else
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "assets: import validated RAGX Coffee monster atlases"
+            git push origin HEAD:refs/heads/feature/renewal-skills
+          fi
       - name: Retain conversion evidence
         if: always()
         uses: actions/upload-artifact@v4
