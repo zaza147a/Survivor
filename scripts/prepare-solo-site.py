@@ -21,7 +21,25 @@ def replace_once(text, old, new):
 def prepare_client(client):
     bundle = client / "build" / "main-B5fPZH1M.js"
     source = bundle.read_text(encoding="utf-8")
-    source = 'import {createTimedSoloExpedition,supportsTimedSoloExpedition,timedSoloMvpIds} from "./survivor-expedition.mjs";\n' + source
+    source = 'import {createTimedSoloExpedition,supportsTimedSoloExpedition,timedSoloMvpIds,readySourceMaps,sourceMapFinalCandidates,adaptSourceMapExpedition,pickSourceMonster,ordinaryMonsterGrowth} from "./survivor-expedition.mjs";\n' + source
+    source = "const survivorRegionCandidates=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-region-monster-candidates.json").read_text(encoding="utf-8"))["maps"], ensure_ascii=False, separators=(",", ":")) + ";\n" + source
+    # Explicit release gates: do not enable unverified cards or monsters.
+    release_path = ROOT / "scripts" / "survivor-region-release.json"
+    release = json.loads(release_path.read_text(encoding="utf-8")) if release_path.exists() else {"cards": [], "monsters": []}
+    source = "const survivorRegionRelease=" + json.dumps(release, separators=(",", ":")) + ";\n" + source
+    source += """
+function survivorReadyMaps(region){
+  const cards=new Set(survivorRegionRelease.cards),monsters=new Set(survivorRegionRelease.monsters);
+  return readySourceMaps(survivorRegionCandidates,region,{monsterReady:row=>monsters.has(row.id)&&!!Xe[row.nativeId]&&!!survivorMonsterCatalog[row.id],cardReady:id=>cards.has(id)&&!!Zt[id]&&!!survivorOriginalCards[id]});
+}
+function survivorAdaptExpedition(base,region,options){
+  return options?.sourceId?adaptSourceMapExpedition(base,region,survivorReadyMaps(region),options):createTimedSoloExpedition(base,id=>Xe[id]?.boss==="mvp",options);
+}
+function survivorChooseWaveMonster(game,pool){
+  const rows=game.script.survivorSourcePlan?.monsters;
+  return rows?pickSourceMonster(rows,ge):pool[Math.floor(ge()*pool.length)];
+}
+"""
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
         'import {bindSoloControls,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloMovement,soloPriority,soloRules,pickSoloAspect,soloUpgradeAspects} from "./survivor-solo-card-controls.mjs";\n'
@@ -414,7 +432,7 @@ function survivorRefreshRenewalStats(stats){
 }
 """
     source = replace_once(source, 'this.script=coffeeSpawnScript(i),',
-                          'this.script=coffeeSpawnScript(i),n?.survivorExpeditionVersion===1&&(this.script=createTimedSoloExpedition(this.script,id=>Xe[id]?.boss==="mvp",n.survivorExpedition)),')
+                          'this.script=coffeeSpawnScript(i),n?.survivorExpeditionVersion===1&&(this.script=survivorAdaptExpedition(this.script,i,n.survivorExpedition)),')
     source = replace_once(source, '!this.script.story&&i!=="endless"&&this.script.waves.length>1',
                           '!this.script.story&&!this.script.survivorExpedition&&i!=="endless"&&this.script.waves.length>1')
     source = replace_once(source, 't=Sn(t,!n);if(e?.difficulty)',
@@ -430,6 +448,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'applyStats:v=>o.forEach(x=>x(v)),mods:e',
                           'applyStats:v=>{const context=survivorRenewalLoadout(a);const hp=renewalJobBaseHp(context.level,survivorHpGrowth[context.job]);if(hp!==null){v.maxHp=hp;context.baseHp=hp;}o.forEach(x=>x(v));v.ext.renewalLoadout=context;survivorRefreshRenewalStats(v)},mods:e')
     source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'survivorRefreshRenewalStats(t),Nm(t,i,o.id),this.secondJob=i>=2;')
+    source = replace_once(source, 'this.spawnEnemy(h[Math.floor(ge()*h.length)],o)', 'this.spawnEnemy(survivorChooseWaveMonster(this,h),o)')
     # Scale ordinary HP at the spawn boundary and use the Renewal MVP baseline.
     source = replace_once(source, 'i&&(o.maxHp=o.hp=Math.max(1,Math.round(o.maxHp*i/n.hp)))',
                           'i&&!survivorExpeditionMonster(this,o)?.Modes?.Mvp&&(o.maxHp=o.hp=Math.max(1,Math.round(o.maxHp*i/n.hp)))')
