@@ -1365,3 +1365,6 @@
 - 所有後續怪物、人物、技能、特效、裝備、卡片、地圖及 UI 素材均從原檔重新經 Survivor 現有 Coffee 渲染器相容的轉換流程產出；先核對 Coffee 實際載入器、manifest、atlas、動畫 action/方向/影格時序、透明與座標規格。若缺轉換工具，建立 Coffee 格式的轉換工具並驗證，不能退回舊格式。
 - 1190 獸人酋長、1511 古埃及王及任何待補素材均遵守此規則；1038 俄塞里斯既有 Coffee 原生資源須核對，不直接使用舊庫生成素材。保留原始來源、轉換工具版本、輸出及瀏覽器播放證據。未取得原始 LFS 二進位、未完成轉換或未驗收時，不開放 release gate，不以替代素材冒充。
 - Coffee 僅為渲染及技術框架；戰鬥公式仍依 Pandas 與台服資料、使用者自訂規則。此次只固定規格，尚未執行素材轉換或 CI，不部署。
+
+### Coffee 原生怪物圖集格式核對
+- 772bcb0：核對 reference/manifest.json 及 client/assets/sprites/osiris.json；Coffee 怪物採 PNG atlas、frames 六或八整數欄位、actions idle/walk/attack/hurt/die、八方向索引及毫秒 delay。新增 scripts/check-coffee-monster-atlas.mjs 檢查新轉換圖集的 PNG header、尺寸、影格邊界及四項必要動作。此為驗證工具而非原檔轉換器，尚未執行本機測試或接入CI；未核對可選影格欄位的完整渲染語義。tools 目錄未找到 Coffee 素材轉換器，原始 LFS 二進位仍未取得。1190/1511 尚未轉換，不開放 release gate，不部署。原始 hurt 資料可保留，但不新增遊戲受擊動作/硬直。
