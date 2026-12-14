@@ -129,3 +129,12 @@ export function pickSourceMonster(rows,random=Math.random){
   for(const row of rows){roll-=row.weight;if(roll<0)return row.id;}
   return rows.at(-1)?.id??null;
 }
+
+// Runtime adapter for the verified map plan. Legacy saves continue to use
+// createTimedSoloExpedition; new source-map saves retain a fixed final ID.
+export function adaptSourceMapExpedition(base,region,sources,options){
+ if(!supportsTimedSoloExpedition(base))return base;
+ const plan=createSourceMapExpedition({id:region,scene:base.map,sources},options.sourceId,{finalId:options.finalId??null});
+ const wave=base.waves[0];
+ return {...base,runLength:EXPEDITION_SECONDS,waves:[{...wave,from:0,to:EXPEDITION_SECONDS,pool:plan.monsters.map(row=>row.id)}],bosses:[{id:plan.final.id,t:EXPEDITION_SECONDS}],gate:undefined,rare:undefined,bossHp:undefined,mvpAt:undefined,survivorExpeditionVersion:1,survivorExpedition:{sourceId:plan.sourceId,finalId:plan.final.id},survivorSourcePlan:plan};
+}
