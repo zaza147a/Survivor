@@ -184,6 +184,9 @@ function verifyStartingCombatAndMonsterStats() {
       const preview = new Map(q.zA(q.K5(character)));
       assert.equal(preview.get("ASPD"), String(rows.get("ASPD")));
       assert.equal(q.survivorSharedAttackInterval(game), (200-rows.get("ASPD"))/50);
+      assert.ok(rows.get("ASPD")<193, "starter fixture must not already reach ASPD cap");
+      assert.equal(weapon.finalCooldown(game), q.survivorSharedAttackInterval(game), "displayed basic interval must match shared recovery");
+      assert.ok(weapon.finalCooldown(game)>.14, "starter cooldown must not show the cap");
       assert.ok(!preview.has("Celeridad"));
       const faster = q.K5({...character,stats:{...character.stats,agi:90}});
       assert.ok(faster.ext.renewalDerived.equipmentAspd>rows.get("ASPD"));
