@@ -23,7 +23,7 @@ for (const [original, substitute] of [
   source = source.replace(original, substitute);
 }
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout};';
+source += '\nexport const survivorAudit={survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -456,6 +456,59 @@ function observeSupportDefense(game, enemy, kind, check) {
   }
 }
 
+const spiritEffects = {
+  ro_sl_crusader: [game => q.survivorSpiritDamageMultiplier(game, "shield_boomerang"), 1, 2],
+  ro_sl_assasin: [game => q.survivorSpiritDamageMultiplier(game, "sonic_blow"), 1, 2],
+  ro_sl_priest: [game => q.survivorSpiritDamageMultiplier(game, "holy_light"), 1, 5],
+  ro_sl_rogue: [game => q.survivorSpiritDamageMultiplier(game, "back_stab"), 1, 1.2],
+  ro_sl_barddancer: [game => q.survivorSpiritDamageMultiplier(game, "ro_ba_musicalstrike"), 1, 1.2],
+  ro_sl_wizard: [game => q.survivorWizardVariableCast(game, "firebolt", 1000), 1000, 800],
+  ro_sl_monk: [game => q.survivorMonkSpiritDamage(game, "chain_combo"), 1, 1.2],
+  ro_sl_alchemist: [game => q.survivorAlchemistSpiritDamage(game, "demonstration"), 1, 1.2],
+  ro_sl_hunter: [game => q.survivorBeastBaneBonus({Race: "Brute"}, 1, game) - 4, 0, game => game.stats.str],
+  ro_sl_soullinker: [game => q.survivorExpandedSpiritDamage(game, "esma"), 1, 1.3],
+};
+
+function observeCarriedSpirit(game, id, check) {
+  const [effect, without, withSpirit] = spiritEffects[id];
+  const spirit = game.survivorSpirit;
+  const time = game.time;
+  try {
+    game.time = Math.max(time, 600);
+    check(effect(game) === (typeof withSpirit === "function" ? withSpirit(game) : withSpirit),
+      "carried-spirit-effect-at-end-of-run");
+    game.survivorSpirit = null;
+    check(effect(game) === without, "spirit-effect-absent-without-carrying");
+  } finally {
+    game.time = time;
+    game.survivorSpirit = spirit;
+  }
+}
+
+function observeElementField(game, id, rank, check) {
+  const element = {volcano: "fire", deluge: "water", ro_sa_violentgale: "wind"}[id];
+  check(game.survivorRenewalBuffs.get(id)?.until === Infinity, "field-lasts-until-switched");
+  if (element) {
+    check(q.survivorFieldDamageMultiplier(game.stats, element) === 1 + [.1, .14, .17, .19, .2][rank - 1] &&
+      q.survivorFieldDamageMultiplier(game.stats, "neutral") === 1, "field-matching-element-damage");
+  } else {
+    check(q.survivorFieldAreaMultiplier(game.stats, true) === 1 - .05 * rank &&
+      q.survivorFieldAreaMultiplier(game.stats, false) === 1, "land-protector-area-damage-reduction");
+  }
+  const replacement = id === "volcano" ? "deluge" : "volcano";
+  check(q.survivorApplyField(game, {id: replacement}, 1) &&
+    game.stats.ext.renewalField.id === replacement && !game.survivorRenewalBuffs.has(id), "field-switch-replaces-old-effect");
+}
+
+function observeEndowReplacement(game, id, check) {
+  check(game.survivorRenewalBuffs.get(id)?.until === Infinity, "endow-lasts-until-switched");
+  const replacement = id === "ro_sa_flamelauncher" ? "ro_sa_frostweapon" : "ro_sa_flamelauncher";
+  const element = replacement === "ro_sa_frostweapon" ? "water" : "fire";
+  check(q.survivorApplyWeaponEndow(game, {id: replacement}, 1) &&
+    q.survivorEndowedWeaponElement(game, "neutral") === element &&
+    !game.survivorRenewalBuffs.has(id), "endow-switch-updates-element-and-clears-old-effect");
+}
+
 // Exercise automatic supports with an enemy present and a wounded player.
 // Conditional and reactive effects may need separate fixtures before they can fire.
 function observeSupport(game, weapon, id) {
@@ -473,7 +526,7 @@ function observeSupport(game, weapon, id) {
     game.hiddenUntil = 20;
   }
   if (id === "ro_nj_bunsinjyutsu") game.survivorRenewalBuffs = new Map([["ninja_soul", {until: 20, apply() {}}]]);
-  if (id.startsWith("ro_gs_") || id === "madness_canceller") game.survivorCoins = 10;
+  if (id.startsWith("ro_gs_") || id === "madness_canceller") game.survivorCoins = kind === "coin" ? 0 : 10;
   if (id === "ro_kn_onehand") game.survivorSpirit = {id: "ro_sl_knight", until: 20};
   if (id === "ro_bs_adrenaline2") game.survivorSpirit = {id: "ro_sl_blacksmith", until: 20};
   if (id === "union") game.survivorSpirit = {id: "ro_sl_star", until: 20};
@@ -508,9 +561,21 @@ function observeSupport(game, weapon, id) {
     weapon.timer = 0;
     weapon.onPlayerHit(game, enemy);
   }
+  const start = {x: game.player.x, y: game.player.y};
   const baseline = game.stats;
   const initialStats = JSON.stringify(baseline);
   let observedHealing = 0;
+  let soulHpCost;
+  if (kind === "ninjaSoul") {
+    const fire = weapon.fire;
+    weapon.fire = function (battle, aim) {
+      const hp = battle.hp;
+      const maxHp = battle.stats.maxHp;
+      const cast = fire.call(this, battle, aim);
+      if (cast) soulHpCost = {actual: hp - battle.hp, expected: Math.floor(maxHp * .05)};
+      return cast;
+    };
+  }
   for (let frame = 0; frame < 450; frame++) {
     game.hp = Math.max(1, game.stats.maxHp * .4);
     const hpBeforeTick = game.hp;
@@ -519,6 +584,8 @@ function observeSupport(game, weapon, id) {
     game.tick(1 / 30);
     observedHealing = Math.max(observedHealing,game.hp-hpBeforeTick);
     // The native cast counter can increment when windup starts.
+    if (kind === "coin" && game.survivorCoins === 0) continue;
+    if (kind === "lexDivina" && !(enemy.survivorSilenceUntil > game.time)) continue;
     if (!weapon.casting && (weapon.casts > 0 || game.activeBuffs().some(buff => buff.skill === id))) {
       if (status) {
         assert.equal(game.survivorPlayerStatuses[status], undefined, "status was not cleared");
@@ -551,6 +618,51 @@ function observeSupport(game, weapon, id) {
       const future = value => Number.isFinite(value) && value > game.time;
       const stateChecks = {
         selfSong: () => observeSongStats(game, id, rank, check),
+        decreaseAgi: () => check(future(enemy.slowUntil), "decrease-agi-applies-slow"),
+        lexDivina: () => check(future(enemy.survivorSilenceUntil) && !enemy.survivorSilencePending,
+          "lex-divina-applies-delayed-silence"),
+        ninjaSoul: () => check(game.stats.str - baseline.str === rank && game.stats.int - baseline.int === rank &&
+          soulHpCost?.actual === soulHpCost?.expected && soulHpCost?.actual > 0, "ninja-soul-stat-bonus-and-hp-cost"),
+        shadowLeap: () => check(Math.hypot(game.player.x - start.x, game.player.y - start.y) > 0 &&
+          game.hiddenUntil <= game.time && !game.survivorHideSkill, "shadow-leap-moves-and-ends-hiding"),
+        coin: () => check(game.survivorCoins === 1, "glittering-generates-one-coin"),
+        increasing: () => check(game.stats.dex - baseline.dex === 4 && game.stats.agi - baseline.agi === 4 &&
+          game.survivorCoins === 6, "increasing-stats-and-four-coin-cost"),
+        adjustment: () => check(game.stats.ext.survivorAdjustment === true &&
+          game.survivorCoins === 10 - (q.survivorRenewal[id].coins ?? 0), "adjustment-bonus-and-coin-cost"),
+        madnessCancel: () => check(game.stats.ext.survivorMadnessCancel === true &&
+          game.survivorCoins === 10 - (q.survivorRenewal[id].coins ?? 0), "madness-canceller-bonus-and-coin-cost"),
+        magicalBullet: () => check(game.stats.ext.survivorMagicalBullet === true &&
+          game.survivorCoins === 10 - (q.survivorRenewal[id].coins ?? 0), "magical-bullet-bonus-and-coin-cost"),
+        gatlingFever: () => check(game.stats.ext.survivorGatlingFever === rank &&
+          game.survivorCoins === 10 - (q.survivorRenewal[id].coins ?? 0), "gatling-fever-rank-and-coin-cost"),
+        cracker: () => check(game.survivorCoins === 10 - (q.survivorRenewal[id].coins ?? 0), "cracker-consumes-coin"),
+        steelBody: () => check(Math.abs(game.stats.speedMult - baseline.speedMult * .5) < 1e-9,
+          "steel-body-movement-penalty"),
+        suffragium: () => check(game.stats.ext.priestCast === .15 * rank, "suffragium-variable-cast-reduction"),
+        hindsight: () => check(game.stats.ext.renewalHindsight === rank, "hindsight-effects-use-learned-rank"),
+        starComfort: () => {
+          const total = game.charExp.level + game.stats.dex + game.stats.luk;
+          const [key, bonus] = {
+            ro_sg_sun_comfort: ["renewalSunComfort", Math.floor(total / 2)],
+            ro_sg_moon_comfort: ["renewalMoonComfort", Math.floor(total / 10)],
+            ro_sg_star_comfort: ["renewalStarComfort", 3 * rank],
+          }[id];
+          check(game.stats.ext[key] === bonus, "star-comfort-calculated-bonus");
+        },
+        starFusion: () => {
+          check(q.survivorFusionActive(game), "fusion-active-with-link");
+          const spirit = game.survivorSpirit;
+          game.survivorSpirit = null;
+          check(!q.survivorFusionActive(game), "fusion-inactive-without-link");
+          game.survivorSpirit = spirit;
+        },
+        mildWind: () => {
+          check(game.survivorMildWind === "holy" && q.survivorSelectAttackElement(game, "wind", "fire"),
+            "mild-wind-unlocks-switching");
+          check(q.survivorEndowedWeaponElement(game, "neutral") === "fire", "mild-wind-switch-changes-attack-element");
+        },
+        elementField: () => observeElementField(game, id, rank, check),
         autoGuard: () => check(game.survivorAutoGuard?.rank === rank && future(game.survivorAutoGuard.end), "auto-guard-rank-and-window"),
         shrink: () => check(game.survivorShrink?.rank === rank && future(game.survivorShrink.end), "shrink-rank-and-window"),
         pneuma: () => check(future(game.survivorPneuma?.end) && game.survivorPneuma.half > 0, "pneuma-field-created"),
@@ -603,6 +715,10 @@ function observeSupport(game, weapon, id) {
         hunterTrap: () => check(game.survivorHunterTraps?.some(trap=>future(trap.end)), "hunter-trap-placed"),
       };
       stateChecks[kind]?.();
+      if (Object.hasOwn(spiritEffects, id)) observeCarriedSpirit(game, id, check);
+      if (["elementalEndow", "aspersio", "enchantPoison"].includes(kind)) {
+        observeEndowReplacement(game, id, check);
+      }
       const activeBuff = game.activeBuffs().some(buff => buff.skill === id);
       const statsChanged = JSON.stringify(game.stats)!==initialStats;
       observeSupportDefense(game, enemy, kind, check);
