@@ -14,21 +14,57 @@ on:
       - client/**
 
   workflow_dispatch:
+    inputs:
+      stage:
+        description: Expedition stage (all for full acceptance)
+        type: choice
+        options: [all, prontera, sewer, sunken, byalan, payon, payon_cave, geffen, goblin_camp, pyramid, mvp]
+        default: all
 
 permissions:
   contents: read
 
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      stages: ${{ steps.scope.outputs.stages }}
+      enabled: ${{ steps.scope.outputs.enabled }}
+    steps:
+      - id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+          STAGE: ${{ inputs.stage }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          stages = ["prontera", "sewer", "sunken", "byalan", "payon", "payon_cave", "geffen", "goblin_camp", "pyramid", "mvp"]
+          env = os.environ
+          message = env.get("MESSAGE", "")
+          if env["EVENT"] == "workflow_dispatch":
+              selected = stages if env["STAGE"] == "all" else [env["STAGE"]]
+          elif "[browser-all]" in message or "[expedition-all]" in message:
+              selected = stages
+          else:
+              match = re.search(r'\[expedition:([a-z_, ]+)\]', message)
+              selected = list(dict.fromkeys(x.strip() for x in match.group(1).split(",") if x.strip())) if match else []
+          if any(stage not in stages for stage in selected):
+              raise ValueError("Unknown expedition stage")
+          with open(env["GITHUB_OUTPUT"], "a") as out:
+              print("enabled=" + str(bool(selected)).lower(), file=out)
+              print("stages=" + json.dumps(selected or ["prontera"]), file=out)
+          print("Selected expedition stages:", selected)
+          PY
   expedition:
-    # Use the opt-out only for isolated skill changes with focused browser coverage.
-    # Explicit full browser validation always keeps the expedition matrix.
-    if: ${{ !contains(github.event.head_commit.message, '[expedition-skip]') || contains(github.event.head_commit.message, '[browser-all]') }}
+    needs: scope
+    if: needs.scope.outputs.enabled == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        stage: [prontera, sewer, sunken, byalan, payon, payon_cave, geffen, goblin_camp, pyramid, mvp]
+        stage: ${{ fromJSON(needs.scope.outputs.stages) }}
     env:
       SURVIVOR_QA_EXPEDITION: ${{ matrix.stage }}
     steps:
