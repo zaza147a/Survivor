@@ -409,6 +409,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, "e.hp-=y;const p=s.combo", "e.hp-=y;if(y>0){e.survivorSleepUntil=0;survivorClearStone(this,e);}const p=s.combo")
     source = replace_once(source, 's||((t.freeze||t.freezeChance)',
                           'survivorEnemyStatusImmune(e)||((t.freeze||t.freezeChance)')
+    source = replace_once(source, 'applyStatus(e,t){', 'applyStatus(e,t){t=survivorNativeStatusResistance(this,e,t);')
     # Separate equipment status rolls from the native skill status rolls.
     source = replace_once(source, 'if(this.applyStatus(e,s),n.stunChance',
                           'if(this.applyStatus(e,s),y>0&&e.hp>0&&!survivorEnemyStatusImmune(e)&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(n.ext?.renewalLoadout?.statusRates?.attack,ge)),(y>0&&e.hp>0&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorEquipmentAutocast(this,e,s,y),survivorHindsightProc(this,e,s,y,ge),survivorGankProc(this,e,s,y,ge),survivorBlitzBeatProc(this,e,s,y,ge),survivorKickProc(this,e,s,y,ge),survivorSongHit(this,e,s,y,ge),(y>0&&survivorFusionWeaponHit(this,s)&&(this.survivorFusionPending=s.src)),n.stunChance')

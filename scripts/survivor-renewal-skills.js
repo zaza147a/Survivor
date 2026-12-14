@@ -1988,6 +1988,21 @@ function survivorMonsterStatus(game,enemy,status,chance,duration){
   if(!natural)return {chance,duration};
   return {chance:natural.chance,duration:Math.max(.001,(natural.durationMs-(extensions[status]??0))/1000)};
 }
+// Normalize native status inputs without mutating the shared attack descriptor.
+// The native method still performs its own single random roll per effect.
+function survivorNativeStatusResistance(game,enemy,hit){
+  if(!hit||!Number.isFinite(game.charExp?.level)||!survivorOriginalMonster(enemy))return hit;
+  let result=hit;
+  for(const status of ["freeze","stun","blind"]){
+    const key=status+"Chance",duration=hit[status];
+    if(!Number.isFinite(duration)||duration<=0)continue;
+    const outcome=survivorMonsterStatus(game,enemy,status,hit[key]??1,duration);
+    if(result===hit)result={...hit};
+    result[status]=outcome.chance>0?outcome.duration:0;
+    result[key]=outcome.chance;
+  }
+  return result;
+}
 function survivorEffectiveMonster(game,enemy){
   const original=survivorOriginalMonster(enemy);
   return original ? survivorEffectiveMonsterStats(game, enemy, original) : null;
@@ -2867,7 +2882,8 @@ function survivorHunterTrapImpact(game, weapon, skill, trap, trigger, rank) {
   for (const enemy of targets) {
     if (!survivorHunterTrapTriggers(skill, enemy)) continue;
     if (mode === "sandman") {
-      if (Math.random() < (10*rank+40)/100) enemy.survivorSleepUntil = game.time+seconds;
+      const outcome=survivorMonsterStatus(game,enemy,"sleep",(10*rank+40)/100,seconds);
+      if ((game.auditStatusRoll?.()??Math.random()) < outcome.chance) enemy.survivorSleepUntil = game.time+outcome.duration;
       continue;
     }
     if (mode === "skid") {
