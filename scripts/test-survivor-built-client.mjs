@@ -42,11 +42,20 @@ for (const [original, substitute] of [
   assert.ok(source.includes(original), original);
   source = source.replace(original, substitute);
 }
+// Deterministic rolls in the audit copy only, for incoming-hit card triggers.
+for (const name of ["survivorAncientMummyOnHurt","survivorAmonRaOnHurt"]) {
+  const start=source.indexOf("function "+name+"(");
+  const end=source.indexOf("\nfunction ",start+1);
+  assert.ok(start>=0&&end>start,name);
+  const body=source.slice(start,end);
+  assert.ok(body.includes("ge()"),name);
+  source=source.slice(0,start)+body.replaceAll("ge()","(game.auditCardRoll?.()??ge())")+source.slice(end);
+}
 const impactEntry = "function coffeePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase};';
+source += '\nexport const survivorAudit={survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -125,6 +134,31 @@ for (const [def,immune] of [[{id:"lunatic"},false],[{id:"drake"},true],[{boss:tr
     q.survivorApplyOriginalCard(stats,4240,refine);
     assert.equal(stats.def,refine<6?12:10,"Arclouse refine boundary "+refine);
   }
+}
+// On-hit card triggers: actual built functions, fixed random thresholds.
+{
+  const undead={def:{id:"zombie"},x:16,y:0,hp:100};
+  const neutral={def:{id:"poring"},x:16,y:0,hp:100};
+  const boss={def:{id:"drake",boss:true},x:16,y:0,hp:100};
+  const game={time:10,hp:100,player:{x:0,y:0},stats:{int:98,maxHp:1000,ext:{renewalLoadout:{cardSpecial:{ancientMummyCount:1,amonRaCount:1}}}},
+    enemiesInRadius:()=>[undead,neutral,boss],addBuff(){},auditCardRoll:()=>0};
+  const ancient=(...args)=>q.survivorAncientMummyOnHurt(game,undead,...args);
+  assert.equal(ancient(10,false,true,false,"magic"),false);
+  game.auditCardRoll=()=>.03;
+  assert.equal(ancient(10,false,true,false,"weapon"),false);
+  game.auditCardRoll=()=>0;
+  assert.equal(ancient(10,false,true,false,"weapon"),true);
+  assert.equal(undead.survivorSignumDef,30);
+  assert.equal(neutral.survivorSignumDef,undefined);
+  assert.equal(boss.survivorSignumDef,undefined);
+  const amon=()=>q.survivorAmonRaOnHurt(game,undead,10,false,true,false,"weapon");
+  game.auditCardRoll=()=>.03;
+  assert.equal(amon(),false);
+  game.stats.int=99;
+  assert.equal(amon(),true);
+  assert.deepEqual(game.survivorKyrie,{until:20,hp:300,hits:10});
+  game.auditCardRoll=()=>.10;
+  assert.equal(amon(),false);
 }
 const prefix=new URL('assets/',output);
 const json=name=>JSON.parse(readFileSync(new URL(name,prefix)));
