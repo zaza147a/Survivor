@@ -30,7 +30,7 @@ def main():
             return False
         return all(p[3]==q[3] and (p[3]==0 or p[:3]==q[:3])
                    for p,q in zip(x.getdata(),y.getdata()))
-    def composite(layers, dst):
+    def composite(layers, dst, sign=1, center="ceil", sampling="nearest"):
         import math
         w,h,ox,oy=dst[2:6]
         scale=dst[6] if len(dst)>6 else 1
@@ -52,13 +52,17 @@ def main():
                 img=img.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
             if list(rgba)!=[255,255,255,255]:
                 img=Image.merge("RGBA",tuple(channel.point([round(i*factor/255) for i in range(256)]) for channel,factor in zip(img.split(),rgba)))
-            theta=math.radians(angle)
+            theta=math.radians(angle*sign)
             c,s=math.cos(theta),math.sin(theta)
-            cx,cy=ox+x,oy+y
-            matrix=(c*scale/sx,s*scale/sx,(img.width+1)//2-scale*(c*cx+s*cy)/sx,-s*scale/sy,c*scale/sy,(img.height+1)//2-scale*(-s*cx+c*cy)/sy)
-            transformed=img.transform((w,h),Image.Transform.AFFINE,matrix,resample=Image.Resampling.NEAREST)
+            cx,cy=ox+x/scale,oy+y/scale
+            pivot=lambda n: (n+1)//2 if center=="ceil" else n//2 if center=="floor" else n/2
+            matrix=(c*scale/sx,s*scale/sx,pivot(img.width)-scale*(c*cx+s*cy)/sx,-s*scale/sy,c*scale/sy,pivot(img.height)-scale*(-s*cx+c*cy)/sy)
+            transformed=img.transform((w,h),Image.Transform.AFFINE,matrix,resample=Image.Resampling.NEAREST if sampling=="nearest" else Image.Resampling.BILINEAR)
             canvas.alpha_composite(transformed)
         return canvas
+    from itertools import product
+    variants=list(product((1,-1),("ceil","floor","half"),("nearest","bilinear")))
+    scores={v:{"different_pixels":0,"visible_union":0,"exact_frames":0} for v in variants}
     result = {"actions":0,"timing":0,"single":0,"pixels":0,"origins":0,
               "multilayer_or_transformed":0,"composite_pixels":0,"composite_differences":[],"failures":[]}
     for action_index, name in enumerate(("idle","walk","attack","hurt","die")):
@@ -83,6 +87,15 @@ def main():
                     expected=crop(b,dst)
                     if len(dst)>7 and dst[7]==1:
                         expected=expected.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+                    for v in variants:
+                        candidate=composite(layers,dst,*v)
+                        diff=union=0
+                        for p,q in zip(candidate.getdata(),expected.getdata()):
+                            union+=bool(p[3] or q[3])
+                            diff+=p[3]!=q[3] or (p[3]!=0 and p[:3]!=q[:3])
+                        scores[v]["different_pixels"]+=diff
+                        scores[v]["visible_union"]+=union
+                        scores[v]["exact_frames"]+=diff==0
                     actual=composite(layers,dst)
                     if equal_visible(actual,expected):
                         result["composite_pixels"]+=1
@@ -108,6 +121,7 @@ def main():
                     result["origins"]+=1
                 else:
                     result["failures"].append(f"{label}/{i}: origin")
+    result["variant_scores"]=sorted([{"rotation_sign":v[0],"center":v[1],"sampling":v[2],**score} for v,score in scores.items()],key=lambda x:x["different_pixels"])
     print(json.dumps(result,ensure_ascii=False,indent=2))
     # Composite diagnostic uses Coffee bounds; exact match alone does not certify full bounds.
     return 1 if result["failures"] else 2 if result["multilayer_or_transformed"] else 0
