@@ -11,7 +11,7 @@ export function twWeaponAtk({base,primary,level,refineAtk=0,overrefineAtk=0,extr
  if(![base,primary,level,refineAtk,overrefineAtk,extra,size,arrowAtk,roll].every(Number.isFinite)||roll<0||roll>1||level<1)return null;
  const lo=floor(base*(1+primary/200-level*.05)),hi=floor(base*(1+primary/200+level*.05));
  const rolled=critical||maximize?hi:lo+Math.min(hi-lo,floor(roll*(hi-lo+1)));
- return {lo,hi,rolled,damage:twSize(rolled+refineAtk+(bow?0:overrefineAtk)+extra,size)+arrowAtk};
+ return {lo,hi,rolled,damage:twSize(rolled+refineAtk+(bow||level===5?0:overrefineAtk)+extra,size)+arrowAtk};
 }
 export function twPhysical({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAtk=0,hand="right",statusElement=1,element=1,race=0,size=0,targetElement=0,enemyClass=0,atkRate=0,rangeRate=0,criticalRate=0,critical=false,skillRatio=1,hardDef=0,softDef=0,skillEquipRate=0,skillBuffRate=0,handMastery=1,constant=0,ignoreDefense=false}){
  const values=[statusAtk,weaponAtk,equipAtk,masteryAtk,strongAtk,statusElement,element,race,size,targetElement,enemyClass,atkRate,rangeRate,criticalRate,skillRatio,hardDef,softDef,skillEquipRate,skillBuffRate,handMastery,constant];
@@ -37,14 +37,14 @@ export function twMagic({statusMatk,weaponMatk,otherMatk=0,amplificationLevel=0,
  return {base,effective,afterDefense,single,damage:single*hits};
 }
 
-// Screenshot TF1/TF2 table. Refuse the missing level-5 TF2 and +16
+// Screenshot TF1/TF2 table. User confirmed Lv5 has no overrefine; +16
 // promotion ambiguity rather than substituting a different server's rules.
 export function twWeaponMatk({base,level,refine=0,bow=false,roll=0,overroll=0}){
  if(![base,level,refine,roll,overroll].every(Number.isFinite)||base<0||!Number.isInteger(level)||level<1||level>5||!Number.isInteger(refine)||refine<0||refine>=16||roll<0||roll>=1||overroll<0||overroll>=1)return null;
  const tf1=[0,2,3,5,7,10][level],tf2=[0,3,5,8,14][level];
  const amount=bow?base:base+tf1*refine;
  const lo=floor(amount*(1-.1*level)),hi=floor(amount*(1+.1*level));
- const overcount=bow?0:Math.max(0,level+refine-8);
+ const overcount=bow||level===5?0:Math.max(0,level+refine-8);
  if(overcount&&tf2===undefined)return null;
  const overmax=overcount?overcount*tf2:0;
  // Screenshot gives a single 1..TF2*overcount random interval.
