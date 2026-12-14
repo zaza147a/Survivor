@@ -127,6 +127,14 @@ function survivorApplyOriginalCard(stats,id,refine){
     source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
     source = 'import {renewalBaseStats,renewalAmonRaKyrieRate,renewalCardReflection,renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalRankedSkillHitChance,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalMonsterAttackRoll,renewalEquippedWeaponRoll,renewalWeaponSizeRate,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalVariableCastFactor,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalRestoreAttackRecovery,renewalPriorityWeaponUpdate,renewalCanUseAttackChannel,renewalEquipmentAspd,renewalEquipmentAspdBonuses,renewalEquipmentRefineBonuses,renewalEquipmentFlatBonuses,renewalCollectDamageRates,renewalApplyDefenseRates,renewalCollectAffinityRates,renewalAffinityMultiplier,renewalEquipmentElement,renewalCanonicalElement,renewalCollectStatusRates,renewalNaturalStatus,renewalWeaponStatusHit,renewalApplyPlayerStatus,renewalPlayerStatusBlocks,renewalCollectEquipmentSkills,renewalRollEquipmentAutocasts,renewalConditionalEquipmentBonuses} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
+function survivorAncientMummyOnHurt(game,enemy,damage,fixed,normal,ranged,kind){
+  if(fixed||!enemy||damage<=0||game.hp<=0||!(normal||ranged||kind==="weapon")||kind==="magic"||kind==="singleMagic")return false;
+  const count=game.stats.ext?.renewalLoadout?.cardSpecial?.ancientMummyCount??0;
+  if(count<=0||ge()>=Math.min(1,count*.03))return false;
+  const targets=survivorSignumTargets(game);
+  for(const target of targets)if(ge()<.43)target.survivorSignumDef=30;
+  return targets.length>0;
+}
 function survivorAmonRaOnHurt(game,enemy,damage,fixed,normal,ranged,kind){
   if(fixed||!enemy||damage<=0||game.hp<=0||!(normal||ranged||kind==="weapon")||kind==="magic"||kind==="singleMagic")return false;
   const chance=renewalAmonRaKyrieRate(game.stats.int,game.stats.ext?.renewalLoadout?.cardSpecial?.amonRaCount??0);
@@ -166,12 +174,13 @@ function survivorRenewalLoadout(character){
     for(const id of inst.cards??[]){if(!id)continue;const card=survivorOriginalCards[id];if(card){cards.push(card);if(card.Id===4240&&Number.isInteger(inst.refine??0)&&(inst.refine??0)>=0&&(inst.refine??0)<=5){hardDef+=2;hardMdef+=3;}}else complete=false;}
   }
   for(const card of cards){const effects=renewalCardEffects(card)?.effects??{};equipAtk+=effects.baseAtk??0;otherMatk+=effects.matk??0;}
-  const cardSpecial={osirisRevive:false,amonRaCount:0,mimicCount:0,meleeReflect:0,magicReflect:0,magicImmunity:0,hpRecoveryRate:0,speedRate:0,noSizeFix:false,noWalkDelay:false};
+  const cardSpecial={osirisRevive:false,amonRaCount:0,mimicCount:0,ancientMummyCount:0,meleeReflect:0,magicReflect:0,magicImmunity:0,hpRecoveryRate:0,speedRate:0,noSizeFix:false,noWalkDelay:false};
   for(const card of cards){
     const parsed=renewalCardEffects(card);
     if(card.Id===4144)cardSpecial.osirisRevive=true;
     if(card.Id===4236)cardSpecial.amonRaCount++;
     if(card.Id===4205)cardSpecial.mimicCount++;
+    if(card.Id===4248)cardSpecial.ancientMummyCount++;
     for(const key of ["meleeReflect","magicReflect","magicImmunity","hpRecoveryRate","speedRate"])cardSpecial[key]+=parsed?.effects?.[key]??0;
     cardSpecial.noSizeFix||=parsed?.flags?.noSizeFix===true;
     cardSpecial.noWalkDelay||=parsed?.flags?.noWalkDelay===true;
@@ -832,7 +841,7 @@ function survivorOriginalMvpBrain(enemy){
                           'const survivorShieldAbsorbed=survivorKyrieAbsorb(this,l,!s&&!!t,survivorNormal||survivorRanged);l-=survivorShieldAbsorbed;if(l<=0)return;this.hp-l<this.stats.maxHp*o7')
     source = replace_once(source, 'g.onLowHp(this))&&(l=r()),t&&!t.dead',
                           'g.onLowHp(this))&&(l=Math.max(0,r()-survivorShieldAbsorbed));if(l<=0)return;t&&!t.dead')
-    source = replace_once(source, 'if(this.hp-=l,(m=this.petTalk)', 'if(survivorOnDamage?.(Math.max(0,Math.min(l,this.hp))),this.hp-=l,survivorApplyCardReflection(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorAmonRaOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorEndureHit(this,t),!s&&(survivorNormal||survivorRanged)&&this.hp>0&&survivorPoisonReactCounter(this,t,ge),(m=this.petTalk)')
+    source = replace_once(source, 'if(this.hp-=l,(m=this.petTalk)', 'if(survivorOnDamage?.(Math.max(0,Math.min(l,this.hp))),this.hp-=l,survivorApplyCardReflection(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorAmonRaOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorAncientMummyOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorEndureHit(this,t),!s&&(survivorNormal||survivorRanged)&&this.hp>0&&survivorPoisonReactCounter(this,t,ge),(m=this.petTalk)')
     source = replace_once(source, 'if(!s&&ge()<i){this.addFx(hd(ze("fx_miss"', 'const survivorAvoidance=!s&&survivorNormal?survivorIncomingNormal(this,t):null;if(!s&&(survivorAvoidance!==null?survivorAvoidance!=="hit":survivorAttackKind===undefined&&ge()<i)){this.addFx(hd(ze("fx_miss"')
     source = replace_once(source, 'Math.max(1,Math.round((e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))',
                           'Math.max(1,Math.round((survivorAvoidance==="hit"||survivorAttackKind==="weapon"&&this.stats.ext?.renewalDerived?.complete)?survivorIncomingWeaponDefense(this,t,e)*(1-y):(e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))')
