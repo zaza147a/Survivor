@@ -1553,6 +1553,22 @@ test("Envenom poison ticks independently and stops below quarter HP",()=>{
  assert.equal(abilities.survivorEnvenomPoison(game,{hp:1000,maxHp:1000,def:{boss:true}},10,()=>0),false);
 });
 
+test("Renewal poison keeps every one-second tick on a quantized combat clock",()=>{
+ const queued=[], times=[], enemy={hp:1000,maxHp:1000,def:{}};
+ const game={time:0,schedule:(delay,fn)=>queued.push({at:game.time+delay,fn}),
+   logDamage:()=>times.push(game.time)};
+ assert.equal(abilities.survivorEnvenomPoison(game,enemy,10,()=>0),true);
+ while(queued.length){
+   const {at,fn}=queued.shift();
+   game.time=at+1/30;
+   fn();
+ }
+ assert.equal(times.length,18);
+ assert.ok(times.every((time,index)=>Math.abs(time-index-1)<=1/30+1e-8));
+ assert.equal(enemy.hp,1000-18*7);
+ assert.equal(enemy.survivorPoisonEnd,18);
+});
+
 test("Stone Fling uses fixed base damage and projectile travel independent of ATK",()=>{
  const enemy={x:108,y:0,def:{}},delays=[];
  for(const atk of [10,1000]){

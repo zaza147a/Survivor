@@ -2211,7 +2211,9 @@ function survivorEnvenomPoison(game,enemy,rank,random=Math.random,options={}){
   if(enemy.dead||enemy.removed||enemy.def?.boss||!Number.isFinite(enemy.maxHp)||enemy.maxHp<=0)return false;
   if(random()>=(options.chance??(4*rank+10)/100))return false;
   if(enemy.survivorPoisonEnd>game.time)return false;
-  const end=game.time+(options.duration??18);
+  const startedAt=game.time, duration=options.duration??18;
+  const end=startedAt+duration;
+  let tickNumber=1;
   enemy.survivorPoisonEnd=end;
   const tick=()=>{
     if(enemy.dead||enemy.removed||enemy.survivorPoisonEnd!==end)return;
@@ -2221,9 +2223,11 @@ function survivorEnvenomPoison(game,enemy,rank,random=Math.random,options={}){
       enemy.hp-=damage;
       if(game.fxRoom?.())game.addNumber?.(damage,enemy.x,enemy.y,40,14264063,1.2);
     }
-    if(game.time+1<=end+1e-9)game.schedule(1,tick);
+    if(++tickNumber<=duration+1e-9) {
+      game.schedule(Math.max(0,startedAt+tickNumber-game.time),tick);
+    }
   };
-  game.schedule(1,tick);
+  if(tickNumber<=duration+1e-9)game.schedule(1,tick);
   return true;
 }
 function survivorGrimtooth(game,weapon,skill,target,rank){
