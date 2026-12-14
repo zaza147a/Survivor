@@ -762,5 +762,28 @@ export function renewalConditionalEquipmentBonuses(item,stats){
  return effects;
 }
 
-// Renewal critical damage is independent of the native Coffee critical baseline.
-export function renewalCriticalMultiplier(rate=0){return Math.max(0,1.4*(1+rate/100));}
+// rAthena 1c330583, battle.cpp:3900-3949, 5491-5570, 5643-5655.
+// Baseline critical is separate from pre-defense equipment critical bonuses.
+export function renewalCriticalMultiplier(crate=0){return 1.4+crate/100;}
+// Single right-hand, ordinary Renewal weapon lane. Inputs are already rolled
+// weapon ATK and cardfix permille (integer), not a legacy total damage.
+// Special skills, left-hand and signed elemental absorption require other lanes.
+export function renewalRightHandDamage({statusAtk,weaponAtk,equipAtk,masteryAtk=0,neutralRate=100,weaponElementRate=100,cardfix=1000,atkRate=0,critical=false,criticalRate=0,crate=0,skillId=0,rangeRate=0,skillRatio=100,constant=0,hardDef=0,softDef=0,ignoreDefense=false,skillBonus=0}){
+ const fields=[statusAtk,weaponAtk,equipAtk,masteryAtk,neutralRate,weaponElementRate,cardfix,atkRate,criticalRate,crate,skillId,rangeRate,skillRatio,constant,hardDef,softDef,skillBonus];
+ if(!fields.every(Number.isFinite)||neutralRate<0||weaponElementRate<0||hardDef<0)return null;
+ const t=Math.trunc,rate=(value,pct)=>t(value*pct/100),add=(value,pct)=>value+rate(value,pct);
+ const status=2*rate(statusAtk,neutralRate),weapon=rate(weaponAtk,weaponElementRate),equip=rate(equipAtk,weaponElementRate);
+ // percentAtk is computed BEFORE attacker cardfix, not on the combined total.
+ const percent=rate(weapon+equip,atkRate);
+ const fixedWeapon=t(weapon*cardfix/1000),fixedEquip=t(equip*cardfix/1000);
+ let damage=status+fixedWeapon+fixedEquip+percent+masteryAtk;
+ if(critical)damage+=Math.floor(damage*criticalRate/(skillId>0?200:100));
+ damage=add(damage,rangeRate);
+ damage=rate(damage,skillRatio)+constant;
+ const beforeDefense=damage;
+ if(!ignoreDefense)damage=t(damage*(4000+hardDef)/(4000+10*hardDef))-softDef;
+ damage=add(damage,skillBonus);
+ const afterDefense=damage;
+ if(critical)damage=Math.floor(damage*renewalCriticalMultiplier(crate));
+ return {status,weapon,equip,percent,fixedWeapon,fixedEquip,beforeDefense,afterDefense,damage:Math.max(0,damage)};
+}
