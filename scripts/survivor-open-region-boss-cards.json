@@ -256,6 +256,57 @@
           "rate": 1
         }
       ]
+    },
+    {
+      "map": "moc_pryd04",
+      "source": "npc/re/mobs/dungeons/moc_pryd.txt",
+      "region": "pyramid",
+      "id": 1038,
+      "nativeId": null,
+      "name": "Osiris",
+      "mvp": true,
+      "cards": [
+        {
+          "id": 4144,
+          "name": "Osiris Card",
+          "script": "bonus bRestartFullRecover;",
+          "rate": 1
+        }
+      ]
+    },
+    {
+      "map": "moc_pryd06",
+      "source": "npc/re/mobs/dungeons/moc_pryd.txt",
+      "region": "pyramid",
+      "id": 1511,
+      "nativeId": null,
+      "name": "Amon Ra",
+      "mvp": true,
+      "cards": [
+        {
+          "id": 4236,
+          "name": "Amon Ra Card",
+          "script": "bonus bAllStats,1;\nbonus3 bAutoSpellWhenHit,\"PR_KYRIE\",10,(30+70*(readparam(bInt)>=99));",
+          "rate": 1
+        }
+      ]
+    }
+  ],
+  "pendingRegionConfirmation": [
+    {
+      "map": "moc_prydn2",
+      "source": "npc/re/mobs/dungeons/moc_pryd.txt",
+      "id": 2362,
+      "name": "Amon Ra (Nightmare)",
+      "mvp": true,
+      "cards": [
+        {
+          "id": 4652,
+          "name": "Nightmare Amon Ra Card",
+          "script": "bonus2 bMagicAddRace,RC_Demon,50;\nbonus2 bMagicAddRace,RC_Undead,50;\nbonus2 bMagicAddEle,Ele_Dark,50;\nbonus2 bMagicAddEle,Ele_Undead,50;",
+          "rate": 1
+        }
+      ]
     }
   ]
 }
