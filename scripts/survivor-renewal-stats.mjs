@@ -313,7 +313,10 @@ export function renewalCardEffects(card){
   if(card?.Type!=="Card"||typeof card.Script!=="string")return null;
   const effects={},indexed={},flags={},skills={},unsupported=[];
   const add=(target,key,value)=>target[key]=(target[key]??0)+value;
-  for(const command of card.Script.split(";").map(s=>s.trim()).filter(Boolean)){
+  // Arclouse is evaluated against the hosting item's refine in the loadout.
+  // Do not parse a conditional block's second bonus as an unconditional bonus.
+  const script=card.Id===4240?card.Script.replace(/if\s*\(getrefine\(\)\s*<\s*6\)\s*\{[^{}]*\}/g,""):card.Script;
+  for(const command of script.split(";").map(s=>s.trim()).filter(Boolean)){
     let m;
     if((m=/^bonus\s+bAllStats\s*,\s*(-?\d+)$/.exec(command))){
       for(const key of ["str","agi","vit","int","dex","luk"])add(effects,key,Number(m[1]));
