@@ -187,6 +187,24 @@ function verifyStartingCombatAndMonsterStats() {
       assert.ok(rows.get("ASPD")<193, "starter fixture must not already reach ASPD cap");
       assert.equal(weapon.finalCooldown(game), q.survivorSharedAttackInterval(game), "displayed basic interval must match shared recovery");
       assert.ok(weapon.finalCooldown(game)>.14, "starter cooldown must not show the cap");
+      const originalMod=weapon.mod.bind(weapon);
+      const originalHaste=game.stats.haste;
+      try {
+        const base=rows.get("ASPD");
+        game.stats.haste=originalHaste+.5;
+        assert.equal(q.survivorSharedAttackInterval(game),(200-base)/50,"legacy global haste must not change Renewal attack interval");
+        weapon.mod=g=>({...originalMod(g),cd:.2});
+        const expected=Math.min(193,base+Math.trunc(Math.max(195-base,2)*.2));
+        assert.equal(q.survivorEffectiveRunAspd(game),expected);
+        assert.equal(weapon.finalCooldown(game),(200-expected)/50);
+        assert.equal(new Map(q.survivorStatusRows(game.stats,game)).get("ASPD"),expected);
+        weapon.mod=g=>({...originalMod(g),cd:10});
+        assert.equal(q.survivorEffectiveRunAspd(game),193);
+        assert.equal(weapon.finalCooldown(game),.14);
+      } finally {
+        weapon.mod=originalMod;
+        game.stats.haste=originalHaste;
+      }
       assert.ok(!preview.has("Celeridad"));
       const faster = q.K5({...character,stats:{...character.stats,agi:90}});
       assert.ok(faster.ext.renewalDerived.equipmentAspd>rows.get("ASPD"));
