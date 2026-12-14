@@ -34,8 +34,9 @@ const damageCases=new Set(['ro_pr_turnundead','magnus_exorcismus','ro_gs_bullsey
  'ground_drift','ro_as_splasher','ro_am_spheremine','back_stab','intimidate',
  'grand_cross','fire_pillar','frost_nova','storm_gust','demonstration',
  'ro_tk_jumpkick','ro_nj_kirikage','ro_gs_piercingshot','finger_offensive',
- 'warmth_sun','ro_sg_moon_warm','ro_sg_star_warm',
+ 'warmth_sun','ro_sg_moon_warm','ro_sg_star_warm','ro_ht_freezingtrap',
  'ruwach','firebolt','coldbolt','double_strafe','claymore_trap','ro_ht_landmine','ro_ht_blastmine']);
+const requiredTargetStatuses={ro_ht_freezingtrap:"frozen",venom_dust:"poisoned"};
 const requiredSounds={
  sight:'ef_sight',ruwach:'ef_ruwach',firebolt:['ef_firearrow','ef_firearrow2','ef_firearrow3'],coldbolt:['ef_icearrow1','ef_icearrow2','ef_icearrow3'],double_strafe:'hit_arrow',
  ro_mg_fireball:'ef_fireball',frost_diver:'ef_frostdiver2',thunderstorm:'ef_thunderstorm',
@@ -122,7 +123,7 @@ try{
  }
  const expected=Object.entries(catalog).filter(([id,skill])=>!["tradeBonus","refineBonus","copySelection"].includes(skill.kind)).map(([id])=>id).sort();
  const missing=expected.filter(id=>!all.has(id));assert.deepEqual(missing,[],"Missing usable catalog skills");
- for(const id of [...damageCases,...Object.keys(requiredSounds),...Object.keys(comboPrerequisites)]) assert.ok(expected.includes(id),'Stale damage fixture: '+id);
+ for(const id of [...damageCases,...Object.keys(requiredTargetStatuses),...Object.keys(requiredSounds),...Object.keys(comboPrerequisites)]) assert.ok(expected.includes(id),'Stale damage fixture: '+id);
  evidence.damageRequired=expected.filter(id=>damageCases.has(id)||comboPrerequisites[id]?.length);
  evidence.damageNotRequired=expected.filter(id=>!evidence.damageRequired.includes(id));
  evidence.expectedCount=expected.length;
@@ -168,6 +169,16 @@ try{
        return JSON.parse(damage)[skill]>0;
      },id,{timeout:90000});
    }
+   const targetStatus=requiredTargetStatuses[id];
+   let targetStatuses=null;
+   if(targetStatus) {
+     const observed=await page.waitForFunction(status=>{
+       const counts=JSON.parse(document.querySelector('#survivor-preview-meter')?.dataset.targetStatuses??'{}');
+       return counts[status]>0 && counts[status]<counts.total ? counts : false;
+     },targetStatus,{timeout:90000});
+     targetStatuses=await observed.jsonValue();
+     await observed.dispose();
+   }
    if(requiredSound) {
      const soundFiles=[requiredSound].flat().map(sound=>sound+'.wav');
      await page.waitForFunction(({initialSounds,soundFiles})=>
@@ -201,7 +212,7 @@ try{
    const other=jobs.find(j=>j.id!==entry);if(other)await job.selectOption(other.id);
    if(id==="sight") assert.equal(damageBySkill[id] ?? 0, 0, "Sight must not damage its revealed target");
    if(requiresDamage) assert.ok(Number.isFinite(damageBySkill[id])&&damageBySkill[id]>0,'Missing positive finite skill damage: '+id);
-   evidence.sessions.push({id,job:entry,target,prerequisites,meter,meterReadyMs,damageBySkill,assets,sounds,damageAssertion:requiresDamage?'passed':'not-required',soundAssertion:requiredSound?'passed':'not-required'});
+   evidence.sessions.push({id,job:entry,target,prerequisites,meter,meterReadyMs,damageBySkill,targetStatuses,assets,sounds,damageAssertion:requiresDamage?'passed':'not-required',soundAssertion:requiredSound?'passed':'not-required'});
    }catch(error){
      evidence.failures.push({id,phase,message:String(error)});console.error('SKILL_FAILURE',id,phase,String(error));
      phase='failure-screenshot';

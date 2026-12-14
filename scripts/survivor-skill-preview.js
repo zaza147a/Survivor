@@ -214,6 +214,7 @@ async function survivorStartPreview(form, skills, reopen) {
   const telemetry = survivorPreviewElement("meter");
   telemetry.textContent = "";
   delete telemetry.dataset.damageBySkill;
+  delete telemetry.dataset.targetStatuses;
   const speed = survivorPreviewElement("speed");
   speed.value = "1";
   const exit = () => {
@@ -374,6 +375,14 @@ async function survivorStartPreview(form, skills, reopen) {
       }));
       const damage = Object.values(damageBySkill).reduce((sum, amount) => sum + amount, 0);
       telemetry.dataset.damageBySkill = JSON.stringify(damageBySkill);
+      if (skills.includes("ro_ht_freezingtrap") || skills.includes("venom_dust")) {
+        const targets = game.enemies.filter(enemy => enemy.coffeeDummy && !enemy.dead && !enemy.removed);
+        telemetry.dataset.targetStatuses = JSON.stringify({
+          total: targets.length,
+          frozen: targets.filter(enemy => enemy.freezeUntil > game.time).length,
+          poisoned: targets.filter(enemy => enemy.survivorPoisonEnd > game.time).length,
+        });
+      }
       telemetry.textContent = "Lv " + game.level + "　傷害 " + Math.round(damage).toLocaleString() + "　HP " + Math.round(game.hp);
       room.nextUpdate = game.time + .15;
     };
