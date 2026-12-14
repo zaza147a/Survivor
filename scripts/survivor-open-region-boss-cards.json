@@ -1,6 +1,6 @@
 {
   "sourceCommit": "1c3305835acb7387463b9e1395c2b58082bc8a1b",
-  "policy": "All original Boss and MVP card drops in audited open region spawn sources; no numeric-only filter. Runtime implementation and release verification pending.",
+  "policy": "TWRO data takes priority; pinned rAthena is a supplementary source. User-approved Survivor adaptations override original mechanics. Candidates are not release approval.",
   "rows": [
     {
       "map": "prt_fild02",
@@ -288,6 +288,25 @@
           "name": "Amon Ra Card",
           "script": "bonus bAllStats,1;\nbonus3 bAutoSpellWhenHit,\"PR_KYRIE\",10,(30+70*(readparam(bInt)>=99));",
           "rate": 1
+        }
+      ]
+    },
+    {
+      "map": "pay_fild04",
+      "source": "npc/re/mobs/fields/payon.txt",
+      "region": "payon",
+      "id": 1582,
+      "nativeId": "deviling",
+      "name": "Deviling",
+      "mvp": false,
+      "cards": [
+        {
+          "id": 4174,
+          "name": "Deviling Card",
+          "nameZhHant": "惡魔波利卡片",
+          "script": "bonus2 bSubEle,Ele_Neutral,50;\nbonus2 bSubEle,Ele_Water,-50;\nbonus2 bSubEle,Ele_Earth,-50;\nbonus2 bSubEle,Ele_Fire,-50;\nbonus2 bSubEle,Ele_Wind,-50;\nbonus2 bSubEle,Ele_Poison,-50;\nbonus2 bSubEle,Ele_Holy,-50;\nbonus2 bSubEle,Ele_Dark,-50;\nbonus2 bSubEle,Ele_Ghost,-50;\nbonus2 bSubEle,Ele_Undead,-50;",
+          "rate": 2,
+          "dropSource": "TWRO"
         }
       ]
     }
