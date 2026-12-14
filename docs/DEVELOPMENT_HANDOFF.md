@@ -1358,3 +1358,10 @@
 - 使用者確認直接使用 PandasWS/Pandas 伺服器端公式，取代零散推導；固定來源 https://github.com/PandasWS/Pandas/tree/292be125d3ad516dc20f4e183a3ab80a0fb918d5 （master核對時HEAD，GPL-3.0）。此版本是移植基準而非台服官方原始碼，明確使用者自訂規則優先；TWRO資料及既有台服截圖用於差異核對，rAthena及ROCalculator僅輔助。不得混用Coffee舊公式填缺，不引入未開放職業/技能。
 - 已定位 battle.cpp：battle_attr_fix L494、battle_calc_cardfix L752、battle_calc_base_weapon_attack L2437、battle_calc_damage_parts L4084、battle_calc_attack_skill_ratio L4639、battle_calc_defense_reduction L6906、battle_calc_attack_left_right_hands L7213、battle_calc_weapon_attack L7709、battle_calc_magic_attack L8112、battle_calc_misc_attack L9616、battle_calc_attack L10075。status.cpp status_calc_pc_sub L3937；skill.cpp skill_calc_heal L533、skill_castfix L20681、skill_delayfix L20944。行號限固定commit。
 - 移植應將整套運算依賴、Renewal編譯分支及技能/狀態/卡裝資料一起核對，轉成既有瀏覽器戰鬥引擎可用模組；直接移植或改寫受GPL程式碼前核對本專案授權相容性，保留必要版權及授權聲明，提供相應原始碼。先完成卡片與素材既定工作，再批次替換戰鬥引擎及驗收。此輪僅確認來源與入口，尚未改寫公式、執行CI或部署。
+
+
+### 永久素材轉換規則：Coffee 渲染器（2026-12-14 使用者指示）
+- 此規則優先於前文所有舊素材重用、舊轉換工具及 generated-assets/playable 建議。舊庫 zaza147a/ro-survivors 的 asset-library/raw 與原始資源索引只作原檔來源與定位；禁止直接移植舊庫已轉換的 PNG 幀、animation.json、atlas、舊渲染格式或舊轉換工具產物。
+- 所有後續怪物、人物、技能、特效、裝備、卡片、地圖及 UI 素材均從原檔重新經 Survivor 現有 Coffee 渲染器相容的轉換流程產出；先核對 Coffee 實際載入器、manifest、atlas、動畫 action/方向/影格時序、透明與座標規格。若缺轉換工具，建立 Coffee 格式的轉換工具並驗證，不能退回舊格式。
+- 1190 獸人酋長、1511 古埃及王及任何待補素材均遵守此規則；1038 俄塞里斯既有 Coffee 原生資源須核對，不直接使用舊庫生成素材。保留原始來源、轉換工具版本、輸出及瀏覽器播放證據。未取得原始 LFS 二進位、未完成轉換或未驗收時，不開放 release gate，不以替代素材冒充。
+- Coffee 僅為渲染及技術框架；戰鬥公式仍依 Pandas 與台服資料、使用者自訂規則。此次只固定規格，尚未執行素材轉換或 CI，不部署。
