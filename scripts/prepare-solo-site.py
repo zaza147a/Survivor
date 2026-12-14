@@ -1133,6 +1133,19 @@ function survivorCreditRunZeny(character,result){
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
+    # Register RAGX-imported MVPs before Coffee derives the monster and card pools.
+    # Original stats are sourced from the existing Renewal catalog. Radius/scale
+    # are provisional Coffee world geometry; no other boss's skills are inherited.
+    monsters = json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"]
+    definitions = []
+    for native_id, original_id, name in (("orc_lord", "1190", "獸人酋長"), ("amon_ra", "1511", "古埃及王")):
+        row = monsters[original_id]
+        definitions.append({"id": native_id, "name": name, "level": row["Level"],
+                            "hp": row["Hp"], "speed": 32000 / row["WalkSpeed"],
+                            "damage": row["Attack"], "exp": row["BaseExp"],
+                            "radius": 41, "boss": "mvp", "scale": 1.5})
+    marker = 'Q({id:"osiris",name:"Osiris",'
+    source = replace_once(source, marker, "".join("Q(" + json.dumps(row, ensure_ascii=False, separators=(",", ":")) + ");" for row in definitions) + marker)
     # Correct socket type and register missing boss cards before derived pools.
     source = replace_once(source, "de(4197,\"mastering\",\"accessory\",1,", "de(4197,\"mastering\",\"garment\",1,")
     source = replace_once(source, "de(4144,\"osiris\",\"accessory\",3,[CP(1)]);", "de(4144,\"osiris\",\"accessory\",3,[]);de(4135,\"orc_lord\",\"armor\",3,[]);de(4236,\"amon_ra\",\"shoes\",3,[]);")
