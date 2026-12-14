@@ -2966,7 +2966,7 @@
           "cardIds": [
             4144
           ],
-          "nativeId": null,
+          "nativeId": "osiris",
           "class": "Boss",
           "mvp": true
         }
