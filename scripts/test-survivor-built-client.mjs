@@ -30,6 +30,16 @@ const statusMethod = source.slice(statusStart, statusEnd);
 assert.ok(statusMethod.includes("ge()"), "Native status method has no expected random rolls");
 source = source.slice(0, statusStart) +
   statusMethod.replaceAll("ge()", "(this.auditStatusRoll?.()??ge())") + source.slice(statusEnd);
+// Record floating-number instructions in the built combat code without a drawing surface.
+for (const [original, substitute] of [
+  ["const first = original.call(this, parts[0], ...args);",
+    "const trace = game.auditFloatingNumber?.(amount, parts); trace?.push(parts[0]); const first = original.call(this, parts[0], ...args);"],
+  ["game.schedule(i * .045, () => original.call(game, part, ...args));",
+    "game.schedule(i * .045, () => {trace?.push(part); return original.call(game, part, ...args);});"],
+]) {
+  assert.ok(source.includes(original), original);
+  source = source.replace(original, substitute);
+}
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
 source += '\nexport const survivorAudit={survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout};';
 writeFileSync(probe, source, {flag: 'wx'});
@@ -324,10 +334,42 @@ const attackStatusExpectations = {
   ro_ht_landmine: () => ({stun: [10, 4.5]}),
 };
 
+const floatingExpectations = {
+  lord_of_vermilion: () => 20,
+  meteor_storm: rank => 2 + Math.floor(rank / 2),
+  fire_pillar: rank => rank + 2,
+  earth_spike: rank => rank,
+  heavens_drive: rank => rank,
+  ro_nj_raigekisai: () => 3,
+  ro_nj_kamaitachi: () => 5,
+  ro_nj_kasumikiri: () => 2,
+  brandish_spear: () => 3,
+  blitz_beat: rank => rank,
+  beast_strafing: () => 2,
+  esma: rank => rank,
+  magnus_exorcismus: rank => rank,
+  holy_cross: () => 2,
+  sonic_blow: () => 8,
+  finger_offensive: () => 5,
+  chain_combo: (_rank, game) => game.stats.ext?.renewalLoadout?.weaponType === "Knuckle" ? 6 : 4,
+  ro_tk_jumpkick: () => 3,
+  tornado_kick: () => 3,
+  heel_drop: () => 3,
+  roundhouse: () => 3,
+  counter_kick: () => 3,
+};
+
 function verifyAttack(game, skill, id, rank, extended = false) {
   const continuationRank = extended ? rank : null;
   const expectedStatuses = attackStatusExpectations[id]?.(rank);
   let statusPayloads = 0;
+  const expectedFloats = floatingExpectations[id]?.(rank, game);
+  const floatingEvents = [];
+  if (expectedFloats !== undefined) game.auditFloatingNumber = (amount, parts) => {
+    const emitted = [];
+    floatingEvents.push({amount, parts, emitted});
+    return emitted;
+  };
   // Tatami Lv.1 has a true 32-unit radius; keep one valid target inside it.
   const offsets = id === "ro_nj_tatamigaeshi" ? [[24, 0], [48, 16], [90, -15]] : [[35, 0], [64, 10], [90, -15]];
   const monster = id === "ro_pr_turnundead" ? "zombie"
@@ -347,11 +389,21 @@ function verifyAttack(game, skill, id, rank, extended = false) {
   const hits = [];
   game.damageEnemy = (enemy, amount, info) => {
     const before = enemy.hp;
+    const beforeFloats = floatingEvents.length;
     const result = hit(enemy, amount, info);
     if (info?.src === id || (id === "abracadabra" && info?.src && info.src !== game.basicAttack)) {
       assert.ok(Number.isFinite(amount), id);
       const hpLoss = before - enemy.hp;
       assert.ok(Number.isFinite(hpLoss), "non-finite HP delta");
+      if (expectedFloats > 1 && hpLoss > 0) {
+        assert.equal(floatingEvents.length - beforeFloats, 1, id + " split number groups per damage event");
+        const group = floatingEvents.at(-1);
+        const total = Math.round(hpLoss);
+        assert.equal(group.amount, total, id + " split number source");
+        assert.equal(group.parts.length, Math.min(total, expectedFloats), id + " number of floating parts");
+        assert.ok(group.parts.every(part => Number.isInteger(part) && part > 0), id + " invalid floating part");
+        assert.equal(group.parts.reduce((sum, part) => sum + part, 0), total, id + " floating part sum");
+      }
       damage += hpLoss;
       hits.push({target: enemies.indexOf(enemy), source: info.src, requestedDamage: amount, hpLoss, time: game.time});
     }
@@ -437,6 +489,14 @@ function verifyAttack(game, skill, id, rank, extended = false) {
       assert.equal(target[timer], 10 + seconds, id + " " + status + " timer");
     }
     observation.statusPayloadVerification = {expected: expectedStatuses, events: statusPayloads, engineThreshold: "passed"};
+  }
+  if (expectedFloats !== undefined) {
+    if (expectedFloats === 1) assert.equal(floatingEvents.length, 0, id + " single-part damage was split");
+    else assert.ok(floatingEvents.length > 0, id + " missing floating number evidence");
+    if (extended) {
+      for (const {parts, emitted} of floatingEvents) assert.deepEqual(emitted, parts, id + " floating emission sequence");
+    }
+    observation.floatingNumberVerification = {expectedParts: expectedFloats, events: floatingEvents.length, emitted: extended};
   }
   observation.statusTransitions = statusTransitions;
   observation.observedUntil = game.time;
@@ -1285,6 +1345,12 @@ const statusPayloadCoverage = Object.keys(attackStatusExpectations).map(id => {
   return {id, expected, passed, complete: expected > 0 && passed === expected};
 });
 for(const row of incompleteRanks) console.error("Incomplete attack rank coverage",row.id,row.expected,row.actual);
+const floatingNumberCoverage = Object.keys(floatingExpectations).map(id => {
+  const skill = skills.find(result => result.id === id);
+  const expected = skill?.expectedRankCount ?? 0;
+  const passed = skill?.ranks.filter(rank => rank.observation?.floatingNumberVerification).length ?? 0;
+  return {id, expected, passed, complete: expected > 0 && passed === expected};
+});
 const continuations=skills.flatMap(skill=>skill.ranks.flatMap(rank=>rank.observation?.continuation??[]));
 const continued=continuations.filter(trace=>trace.completedWindow).length;
 const supportEffectCoverage=skills.filter(skill=>skill.route==="support").map(skill=>({id:skill.id,activation:skill.activation,effectAssertions:skill.supportObservation?.effectAssertions??[],observedHealing:skill.supportObservation?.observedHealing??null,activeBuff:skill.supportObservation?.activeBuff??null,statsChanged:skill.supportObservation?.statsChanged??null}));
@@ -1300,6 +1366,7 @@ const summary=[
   `攻擊技能完整等級覆蓋 ${rankCoverage.length-incompleteRanks.length}／${rankCoverage.length} 招`,
   `傷害與異常事件紀錄一致性 ${traceCoverage.length-traceFailures.length}／${traceCoverage.length} 項`,
   `異常參數正式建置比對 ${statusPayloadCoverage.filter(row=>row.complete).length}／${statusPayloadCoverage.length} 招，${statusPayloadCoverage.reduce((sum,row)=>sum+row.passed,0)} 個等級案例`,
+  `多段浮字比對 ${floatingNumberCoverage.filter(row=>row.complete).length}／${floatingNumberCoverage.length} 招，${floatingNumberCoverage.reduce((sum,row)=>sum+row.passed,0)} 個等級案例`,
   `最高等級延遲傷害與異常觀測完成 ${continued}／${attackCount} 招`,
   `特效清冊 ${assets.length-missingFxRows.length}／${assets.length} 招，${assets.filter(row=>row.candidates.length).length} 招有清冊或程式的素材對應`,
   `輔助技能觸發 ${supportActivated}／${supportCount} 招`,
@@ -1312,14 +1379,14 @@ const pending=[
   "最高等級另記錄首次有效命中後的延遲傷害與異常；仍需比對完整段數、機率、時間及獨立公式",
   "正式瀏覽器的動畫、音效、試玩操作與完整遠征",
 ];
-const automatedPassed=finaleCases.length>0&&finaleFailures===0&&!expedition.error&&failed===0&&incompleteRanks.length===0&&traceFailures.length===0&&statusPayloadCoverage.every(row=>row.complete)&&continued===attackCount&&!missingFxRows.length&&!missingFxFiles.length&&!unsupportedEffects.length;
+const automatedPassed=finaleCases.length>0&&finaleFailures===0&&!expedition.error&&failed===0&&incompleteRanks.length===0&&traceFailures.length===0&&statusPayloadCoverage.every(row=>row.complete)&&floatingNumberCoverage.every(row=>row.complete)&&continued===attackCount&&!missingFxRows.length&&!missingFxFiles.length&&!unsupportedEffects.length;
 console.log(summary.join("\n"));
 for (const id of unsupportedEffects) console.error("Missing support effect assertion", id);
 for (const id of missingFxRows) console.error("Missing effect inventory entry",id);
 for (const asset of missingFxFiles) console.error("Missing built effect asset",asset.id,asset.phase,asset.key);
 if(process.argv[3]){
   const effectAssets={scope:"listed files in built manifest; browser playback pending",missingFxRows,missingFxFiles,skills:assets};
-  writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,rankCoverage,traceCoverage,statusPayloadCoverage,supportEffectCoverage,effectAssets,expedition,finaleCases},null,2)+"\n");
+  writeFileSync(process.argv[3],JSON.stringify({automatedPassed,summary,pending,skills,rankCoverage,traceCoverage,statusPayloadCoverage,floatingNumberCoverage,supportEffectCoverage,effectAssets,expedition,finaleCases},null,2)+"\n");
 }
 if(process.env.GITHUB_STEP_SUMMARY){
   const issues=skills.flatMap(skill=>skill.issues.map(issue=>`- ${skill.name} (${skill.id}) · ${issue.stage} · ${issue.message}`));
