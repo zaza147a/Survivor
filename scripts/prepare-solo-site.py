@@ -44,7 +44,7 @@ def prepare_client(client):
     )
     # Use exact original equipment IDs; unmapped items retain legacy behavior.
     equipment = json.loads((ROOT / "scripts" / "survivor-renewal-drop-items.json").read_text(encoding="utf-8"))["items"]
-    source = 'import {attemptRenewalSteal,grantRenewalStealReward} from "./survivor-renewal-drops.mjs";\nconst survivorOriginalDropItems=' + json.dumps({key: {k: row[k] for k in ("Id", "category", "npcSell") if k in row} for key,row in equipment.items()}, ensure_ascii=False, separators=(",", ":")) + ";\n" + source
+    source = 'import {attemptRenewalSteal,grantRenewalStealReward,rollRenewalDrops} from "./survivor-renewal-drops.mjs";\nconst survivorOriginalDropItems=' + json.dumps({key: {k: row[k] for k in ("Id", "category", "npcSell") if k in row} for key,row in equipment.items()}, ensure_ascii=False, separators=(",", ":")) + ";\n" + source
     source = ('import {renewalWeaponCatalog,renewalEquippedWeaponStats,renewalQualityBase,renewalRefineBonus} from "./survivor-renewal-stats.mjs";\n'
               + 'const survivorOriginalEquipment=' + json.dumps({str(row["Id"]): row for row in equipment.values() if row["Type"] in ("Weapon", "Armor")}, ensure_ascii=False, separators=(",", ":"))
               + ';\nconst survivorWeaponRecords=renewalWeaponCatalog(survivorOriginalEquipment);\n' + source)
@@ -346,6 +346,16 @@ function survivorMonsterExperience(game,enemy){
   game.charExp.kill(original?.Level??enemy.def.level,(original?.BaseExp??enemy.def.exp)*multiplier,
     original ? original.JobExp*multiplier : undefined);
 }
+function survivorDropMonsterLoot(game,enemy,monster,quality,rng=ge){
+  const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng});
+  if(drops.zeny>0)game.dropPickup("zeny",enemy.x,enemy.y,drops.zeny);
+  for(const id of drops.equipment){
+    if(Ae[id])game.dropPickup("loot",enemy.x,enemy.y+10,0,id,quality,enemy.def.id);
+  }
+  for(const id of drops.cards){
+    if(Zt[id])game.dropPickup("card",enemy.x-14,enemy.y+4,0,id,Gn);
+  }
+}
 function survivorMonsterMoveSpeed(enemy){
   return enemy.survivorWalkSpeed??enemy.def.speed;
 }
@@ -420,6 +430,16 @@ function survivorRefreshRenewalStats(stats){
                           'i&&!survivorExpeditionMonster(this,o)?.Modes?.Mvp&&(o.maxHp=o.hp=Math.max(1,Math.round(o.maxHp*i/n.hp)))')
     source = replace_once(source, 'i.boss&&this.bossBrains.set(u,this.bossBrain(u)),this.enemies.push(u)',
                           'survivorApplyMonsterSpawnStats(this,u),i.boss&&this.bossBrains.set(u,this.bossBrain(u)),this.enemies.push(u)')
+    # Keep chests, meat and gems on the run's normal reward path.
+    source = replace_once(source, 'const c=i*(this.coop&&!e.elite&&!e.def.boss?',
+                          'const renewalLoot=survivorExpeditionMonster(this,e);const c=i*(this.coop&&!e.elite&&!e.def.boss?')
+    source = replace_once(source, '),u=l||e.def.boss&&this.difficulty.easy===1?0:', '),u=l||renewalLoot||e.def.boss&&this.difficulty.easy===1?0:')
+    source = replace_once(source, 'f=!!e.def.boss;for(const k of l?[]:qi[e.def.id]??[])',
+                          'f=!!e.def.boss;if(renewalLoot&&!l)survivorDropMonsterLoot(this,e,renewalLoot,Math.min(4,BE(m,this.difficulty.easy===1,this.t3n,this.t3Loot)));for(const k of l||renewalLoot?[]:qi[e.def.id]??[])')
+    source = replace_once(source, 'this.dropPickup("zeny",e.x+20,e.y-10,Math.round(e.def.exp*.6)*this.partyZeny(e))',
+                          '(!renewalLoot&&this.dropPickup("zeny",e.x+20,e.y-10,Math.round(e.def.exp*.6)*this.partyZeny(e)))')
+    source = replace_once(source, 'this.dropPickup("zeny",e.x+16,e.y-8,(15+e.def.exp*3)*this.partyZeny(e))):(ge()<.22&&',
+                          '(!renewalLoot&&this.dropPickup("zeny",e.x+16,e.y-8,(15+e.def.exp*3)*this.partyZeny(e)))):(!renewalLoot&&ge()<.22&&')
     # Use the same Renewal values in the character panel and the live run.
     start = source.index('const le=L(),Ge=T1(t),Pe=le.pierceChance+_E(Ge),Je=')
     end = source.index('const $t=bb(t);Se("cp-stats")', start)
