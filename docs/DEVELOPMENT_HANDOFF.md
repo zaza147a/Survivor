@@ -1408,3 +1408,9 @@
 - 原始卡圖來源為舊專案 `asset-library/raw/texture.part1.rar` 至 `texture.part3.rar`，與 Git LFS SHA256 相符。以固定 RAGX `74607e6` 的 `ragx.textures.convert_texture` 轉換原始 `오크로드카드.bmp`（4135）與 `아몬라카드.bmp`（4236），均為 300×400，已註冊繁中 Manifest。建置後驗收對八個區域候選中的 17 張不同 BOSS／MVP 卡片檢查正式掉落函式及 PNG 圖檔。這項測試使用固定擲骰，地圖可達性另行驗收。
 - 獸人酋長已加入吉芬遠征的終局 MVP 選單，沿用可玩的吉芬區域場景，原本的預設首領順位保留。進場預載自選 MVP 圖集。金字塔 B2 候選池按兩份固定來源的共同生成資料補上邪惡箱 35、木乃伊犬 35、亞克勞索 23、古代木乃伊 23。現有 Coffee 素材包未提供金字塔 B2 場景及這四隻怪物的圖集，候選地圖仍待接入，古埃及王目前僅可由測試場景生成。
 - 本機批次驗收 1,986 項通過，建置後技能自動驗收 0 項失敗。本機 Chromium MVP 情境已成功載入兩隻首領圖集，驗證地震連繫 3 次、暴風雪 10 次、各次間隔、預警先於命中，以及古埃及王固定站位。該情境固定選取這兩招，其餘技能動畫與確切台服差異待驗收。完整遠端 browser CI 與金字塔 B2 正式進場仍待完成，正式站待驗收。
+
+### 2026-12-14 金字塔 B2 原始素材檢查
+
+- `2b2f3e4` 遠端驗證為 Renewal Skills CI 49291493102 與 Solo expedition browser CI 49291492937。
+- 已從 SHA256 相符的 `asset-library/raw/sprite.rar` 使用固定 RAGX `74607e6` 及現有 Coffee 圖集適配匯入 Mimic（188 影格）、Verit（原始檔名 vorit，84）、Arclouse（176）、Ancient Mummy（112）。四組五動作八方向均通過 Coffee 圖集結構檢查，尚待實戰動畫驗收。
+- 已從原始 `data.part01.rar`／`data.part02.rar` 取得 `moc_pryd06.gnd`、`moc_pryd06.gat`、`moc_pryd06.rsw`，RAGX 成功解析 GND 1.7，102×102 地形格、8 張地表紋理，GAT 204×204。原始小地圖位於 texture archive 的使用者介面地圖目錄。現有 RAGX 地圖輸出是 glTF，Coffee 地圖入口需要 atlas、cells、heights、walls、光影圖與原生碰撞資料，尚缺格式適配及整合驗收。四隻圖集已註冊資產，地圖候選與怪物生成的發布門檻仍待上述檢查。
