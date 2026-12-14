@@ -45,7 +45,7 @@ const impactEntry = "function coffeePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout};';
+source += '\nexport const survivorAudit={survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -62,6 +62,24 @@ for (const [def, immune] of [[{id: "lunatic"}, false], [{id: "drake"}, true], [{
   assert.deepEqual([enemy.freezeUntil, enemy.stunUntil, enemy.blindUntil], immune ? [0, 0, 0] : [13, 14, 15]);
 }
 
+// Mapped MVPs must be rejected even without a native boss flag; ordinary
+// monsters remain eligible. Check actual control entry points and damage isolation.
+for (const [def,immune] of [[{id:"lunatic"},false],[{id:"drake"},true],[{boss:true},true],[{t3:true},true]]) {
+  const enemy={def,x:32,y:0,hp:100,maxHp:100};
+  const game={time:10,player:{x:0,y:0},survivorCoins:5,charExp:{jobLevel:10},
+    damageEnemy(){this.damageCalls=(this.damageCalls??0)+1;}};
+  assert.equal(q.survivorEnemyStatusImmune(enemy),immune);
+  assert.equal(q.survivorEnemyElementTarget(game,enemy),!immune);
+  assert.equal(q.survivorEsSupportTarget(game,enemy,"ro_sl_ske"),!immune);
+  const original={Element:"Water",ElementLevel:1};
+  enemy.survivorElementChange={element:"Fire",until:20};
+  assert.equal(q.survivorEnemyElementOverride(game,enemy,original).Element,immune?"Water":"Fire");
+  const weapon={id:"ro_gs_fling"};
+  assert.equal(q.survivorFling(game,weapon,q.survivorRenewal.ro_gs_fling,enemy),true);
+  assert.equal(game.damageCalls,1);
+  assert.equal(!!enemy.survivorFling,!immune);
+  if(immune) assert.equal(q.survivorQuagmireCast(game,{},q.survivorRenewal.quagmire,enemy,1),false);
+}
 const prefix=new URL('assets/',output);
 const json=name=>JSON.parse(readFileSync(new URL(name,prefix)));
 const manifest=json('manifest.json');

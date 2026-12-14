@@ -448,7 +448,7 @@ function survivorSelfSongStats(game,stats){
   if(r.ro_dc_dontforgetme)ext.songForget=.01*(5+2*r.ro_dc_dontforgetme);
 }
 function survivorSongHit(game,enemy,hit,damage,random=Math.random){
-  if(damage<=0||hit.final||hit.survivorFireExtra||hit.survivorEquipmentProc||enemy.dead||enemy.removed||enemy.hp<=0||enemy.def?.boss||enemy.def?.t3)return;
+  if(damage<=0||hit.final||hit.survivorFireExtra||hit.survivorEquipmentProc||enemy.dead||enemy.removed||enemy.hp<=0||survivorEnemyStatusImmune(enemy))return;
   const ext=game.stats.ext??{};
   if(ext.songLullaby&&random()<.1)game.applyStatus?.(enemy,{src:"lullaby",stun:2,stunChance:1});
   if(ext.songForget&&random()<ext.songForget)game.applyStatus?.(enemy,{src:"ro_dc_dontforgetme",stun:1,stunChance:1});
@@ -598,7 +598,7 @@ function survivorRenewalPassive(stats, rank, skill) {
 }
 
 function survivorEsSupportTarget(game,enemy,id){
-  return !!enemy&&!enemy.dead&&!enemy.removed&&!enemy.def?.boss&&!enemy.def?.t3&&!(enemy.hiddenUntil>game.time)&&!(enemy.survivorEsEffects?.[id]>game.time);
+  return !!enemy&&!enemy.dead&&!enemy.removed&&!survivorEnemyStatusImmune(enemy)&&!(enemy.hiddenUntil>game.time)&&!(enemy.survivorEsEffects?.[id]>game.time);
 }
 function survivorEsEffectActive(game,enemy,id){return (enemy?.survivorEsEffects?.[id]??0)>game.time;}
 function survivorEsSupport(game,weapon,skill,target,rank){
@@ -737,7 +737,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       return true;
     }
     case "cracker": {
-      if (!target || target.dead || target.removed || target.def?.boss || target.hiddenUntil > game.time ||
+      if (!target || target.dead || target.removed || survivorEnemyStatusImmune(target) || target.hiddenUntil > game.time ||
           (game.survivorCoins ?? 0) < skill.coins) return false;
       const distance = survivorGunTargetDistance(game, target);
       if (distance > Math.abs(skill.range)) return false;
@@ -903,7 +903,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       break;
     }
     case "provoke":
-      if (!target || target.def.boss) return false;
+      if (!target || survivorEnemyStatusImmune(target)) return false;
       target.addMark(weapon.id, .05 + .05 * rank, game.time + seconds, game.time);
       target.survivorProvoke = {until: game.time + seconds, attack: .02 + .03 * rank};
       break;
@@ -967,7 +967,7 @@ function survivorRenewalTargets(game, weapon, skill) {
   if (mode === "steal") return game.priorityEnemies(10,reach).find(e=>survivorStealTarget(game,e));
   if (mode === "mug") return game.priorityEnemies(10,reach).find(e=>survivorMugTarget(game,e));
   if (mode === "cracker") {
-    return game.priorityEnemies(10, reach).find(enemy => !enemy.def?.boss && !enemy.dead && !enemy.removed &&
+    return game.priorityEnemies(10, reach).find(enemy => !survivorEnemyStatusImmune(enemy) && !enemy.dead && !enemy.removed &&
       !(enemy.stunUntil > game.time) && !(enemy.hiddenUntil > game.time) && survivorGunTargetDistance(game, enemy) <= Math.abs(skill.range));
   }
   if (mode === "shadowLeap") {
@@ -1006,7 +1006,7 @@ function survivorRenewalTargets(game, weapon, skill) {
     const fields=(game.survivorQuagmires??[]).filter(f=>f.end>game.time);
     if(fields.length>=skill.activeInstance)return null;
     const half=(skill.unitLayout+.5)*32;
-    return game.priorityEnemies(10,reach).find(e=>!e.dead&&!e.removed&&!e.def?.boss&&!e.def?.t3&&!fields.some(f=>Math.abs(e.x-f.x)<=half&&Math.abs(e.y-f.y)<=half)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y)));
+    return game.priorityEnemies(10,reach).find(e=>!e.dead&&!e.removed&&!survivorEnemyStatusImmune(e)&&!fields.some(f=>Math.abs(e.x-f.x)<=half&&Math.abs(e.y-f.y)<=half)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y)));
   }
   if (weapon.id === "blitz_beat") {
     return game.priorityEnemies(10, reach).find(enemy =>
@@ -1018,7 +1018,7 @@ function survivorRenewalTargets(game, weapon, skill) {
     if (weapon.id === "back_stab") return enemies.find(enemy => survivorBackStabLanding(game, enemy));
     if(weapon.id==="ro_as_splasher")return enemies.find(e=>!survivorEnemyStatusImmune(e)&&!e.survivorSplasher);
     return mode === "provoke"
-      ? enemies.find(enemy => !enemy.def.boss && !(enemy.survivorProvoke?.until > game.time))
+      ? enemies.find(enemy => !survivorEnemyStatusImmune(enemy) && !(enemy.survivorProvoke?.until > game.time))
       : enemies[0];
   }
 }
@@ -1736,7 +1736,7 @@ function survivorSpellbreaker(game,enemy,rank){
   return true;
 }
 function survivorEnemyElementTarget(game,enemy){
-  return !!enemy&&!enemy.dead&&!enemy.removed&&!enemy.def?.boss&&!enemy.def?.t3&&!(enemy.hiddenUntil>game.time)&&!(enemy.survivorElementChange?.until>game.time);
+  return !!enemy&&!enemy.dead&&!enemy.removed&&!survivorEnemyStatusImmune(enemy)&&!(enemy.hiddenUntil>game.time)&&!(enemy.survivorElementChange?.until>game.time);
 }
 function survivorApplyEnemyElement(game,enemy,id){
   if(!Object.hasOwn(survivorEnemyElementIds,id)||!survivorEnemyElementTarget(game,enemy))return false;
@@ -1746,7 +1746,7 @@ function survivorApplyEnemyElement(game,enemy,id){
 function survivorEnemyElementOverride(game,enemy,original){
   if (enemy && survivorStoneActive(game, enemy)) return {Element: "Earth", ElementLevel: 1};
   const change=enemy?.survivorElementChange;
-  return change?.until>game.time&&!enemy.def?.boss&&!enemy.def?.t3?{Element:change.element,ElementLevel:1}:original;
+  return change?.until>game.time&&!survivorEnemyStatusImmune(enemy)?{Element:change.element,ElementLevel:1}:original;
 }
 function survivorAbracadabraOptions(game, rank) {
   return Object.keys(survivorHindsightRequirements).flatMap(id => {
@@ -1975,7 +1975,7 @@ function survivorEffectiveMonster(game,enemy){
   return original ? survivorEffectiveMonsterStats(game, enemy, original) : null;
 }
 function survivorQuagmireCast(game, weapon, skill, target, rank) {
-  if (!target || target.def?.boss || target.def?.t3 || target.dead || target.removed) return false;
+  if (!target || survivorEnemyStatusImmune(target) || target.dead || target.removed) return false;
   const {x,y}=target;
   if (game.player && !survivorSuitonCanPlace(game, target, weapon.reach(game))) return false;
   const now=game.time;
@@ -1995,7 +1995,7 @@ function survivorQuagmireCast(game, weapon, skill, target, rank) {
       return;
     }
     for(const enemy of new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))){
-      if(enemy.dead||enemy.removed||enemy.def?.boss||enemy.def?.t3||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
+      if(enemy.dead||enemy.removed||survivorEnemyStatusImmune(enemy)||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
       game.applyStatus(enemy,{slow:Math.min(.25,remaining),src:weapon.id});
       // The Renewal monster stat pipeline reads the strongest active field.
       const old=enemy.survivorQuagmire;
@@ -2617,7 +2617,7 @@ function survivorFling(game, weapon, skill, enemy) {
     src: weapon.id, part: "技能", final: true, survivorIgnoreElement: true,
   });
   coffeePlayImpact(game, enemy, survivorRenewalImpactFx[weapon.id]);
-  if (!enemy.dead && !enemy.removed && !enemy.def?.boss) {
+  if (!enemy.dead && !enemy.removed && !survivorEnemyStatusImmune(enemy)) {
     enemy.survivorFling = {coins, until: game.time + skill.duration / 1000};
   }
   return true;
@@ -3074,7 +3074,7 @@ function survivorEsAttack(game,weapon,skill,target,rank){
   const element=game.survivorMildWind??"neutral";
   const hit={...mod.hit,src:weapon.id,part:"技能",element,survivorAttackKind:"magic",fromX:game.player.x,fromY:game.player.y};
   if(weapon.id==="estin")hit.knock=64;
-  if(weapon.id==="estun"&&normalized==="medium"&&!target.def?.boss&&!target.def?.t3){hit.stun=1.5;hit.stunChance=(30+10*rank)/100;}
+  if(weapon.id==="estun"&&normalized==="medium"&&!survivorEnemyStatusImmune(target)){hit.stun=1.5;hit.stunChance=(30+10*rank)/100;}
   if(weapon.id==="esma")game.survivorEsmaUntil=0;
   else if(rank>=7&&!survivorEsmaReady(game))game.survivorEsmaUntil=game.time+3;
   const hits=weapon.id==="esma"?rank:1;
