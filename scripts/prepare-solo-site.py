@@ -562,7 +562,7 @@ function survivorRefreshRenewalStats(stats){
         ('(i!=="deity"||Rs[r.item]||this.endless)&&this.runItems.slots.set',
          '(i!=="skill"&&(i!=="deity"||Rs[r.item]||this.endless))&&this.runItems.slots.set'),
         ('if(this.banished.has(t.id)||coffeeBlocksUpgrade(this,t.id))',
-         'if(!survivorAttackCard(t.id)||this.banished.has(t.id)||coffeeBlocksUpgrade(this,t.id))'),
+         'if(!survivorLevelCard(this,t.id)||this.banished.has(t.id)||coffeeBlocksUpgrade(this,t.id))'),
         ('if(this.banished.has(t)||coffeeBlocksUpgrade(this,t))',
          'if(!survivorAttackCard(t)||this.banished.has(t)||coffeeBlocksUpgrade(this,t))'),
         ('const s=this.buffValue("agiDex");t.agi*=1+s',
@@ -574,7 +574,7 @@ function survivorRefreshRenewalStats(stats){
          'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;s=survivorBasicElementOverride(this,s);if(!s.final)t*=survivorRaidMultiplier(this,e)*survivorMonkSpiritDamage(this,s.src)*survivorAlchemistSpiritDamage(this,s.src)*survivorExpandedSpiritDamage(this,s.src);const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical,element:survivorEndowedWeaponElement(this,s.element)};if(survivorAccuracy.triple)survivorMonkComboAdvance(this,"ro_mo_tripleattack");t*=survivorWeaponDamageRatio(this,e,survivorAccuracy.critical,s.src);if(this.classDef.id==="gunslinger")t+=survivorGunslingerAttackBonus(this,e);t*=survivorAccuracy.profile.multiplier;t*=survivorPoisonReactBoost(this,e,ge);t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}t*=survivorKihopMultiplier(this,s)*survivorCelestialDamage(this,e,s);if(!s.final&&!s.survivorFireExtra&&!s.survivorEquipmentProc)t+=this.stats.ext?.songDissonance??0;t*=survivorFieldDamageMultiplier(this.stats,s.element,s.final);survivorMagnumHit(this,e,t,s);'),
         # Filter an automatic redraw before sampling, so an exhausted build never loops.
         ('rollChoices(){const e=this.upgradeChoices(),t=this.freshChoices(),',
-         'rollChoices(accept=()=>true){const e=this.upgradeChoices().filter(card=>survivorAttackCard(card.id)&&accept(card)),t=this.freshChoices().filter(card=>survivorAttackCard(card.id)&&accept(card)),'),
+         'rollChoices(accept=()=>true){const e=this.upgradeChoices().filter(card=>survivorLevelCard(this,card.id)&&accept(card)),t=this.freshChoices().filter(card=>survivorLevelCard(this,card.id)&&accept(card)),'),
         ('this.banished.has(t.id)||coffeeBlocksUpgrade(this,t.id)',
          'this.banished.has(t.id)||survivorBanned(this,t.id)||coffeeBlocksUpgrade(this,t.id)'),
         ('this.banished.has(t)||coffeeBlocksUpgrade(this,t)',
@@ -585,7 +585,7 @@ function survivorRefreshRenewalStats(stats){
          'return this.basicAttack&&Tj(this.basicAttack)&&e.push(this.basicAttack),coffeeDeities(this,e).filter(id=>!survivorBanned(this,id))'),
         ('s.length||s.push(X8),s.sort((i,r)=>Number(r.isNew)-Number(i.isNew))', 's.sort((i,r)=>Number(r.isNew)-Number(i.isNew))'),
         ('choose(e){if(this.hand=null,e.id==="potion")',
-         'choose(e){this.hand=null;if(e&&survivorAttackCard(e.id)){if(e.id==="potion")'),
+         'choose(e){this.hand=null;if(e&&survivorLevelCard(this,e.id)){if(e.id==="potion")'),
         ('coffeePassiveLearn(this,e.id);this.pendingLevelUps--',
          'coffeePassiveLearn(this,e.id);}this.pendingLevelUps--'),
         ('onLevelUp:T=>{const q=W;if(q.autoPick)',
@@ -725,8 +725,8 @@ function survivorTradePrice(characterId,price,direction){
     source += """
 function survivorRenderSkillTree(character,save){
   const root=Se("cp-trees"), tree=survivorSkillTree, job=character.job, current=tree.jobs[job], progress=saveCurrentJob(character);
-  root.replaceChildren();
-  const jobs=document.createElement("div");jobs.style.display="flex";jobs.style.flexWrap="wrap";jobs.style.gap="6px";
+  root.replaceChildren();root.style.display="flex";root.style.flexDirection="column";root.style.alignItems="stretch";root.style.gap="10px";
+  const jobs=document.createElement("div");jobs.style.display="flex";jobs.style.flexWrap="wrap";jobs.style.gap="8px";jobs.style.alignItems="center";
   const selector=document.createElement("select");selector.className="ro-btn";selector.setAttribute("aria-label","自由轉職");
   for(const target of [...firstJobs,...Object.keys(secondParents)]){
     const option=document.createElement("option");option.value=target;
@@ -734,7 +734,7 @@ function survivorRenderSkillTree(character,save){
     option.textContent=La(_e(target),character.look.gender)+(unlocked?"":"（需前置 Job50）");
     option.disabled=!unlocked;selector.append(option);
   }
-  selector.value=job;
+  selector.value=job;selector.style.flex="1";selector.style.minHeight="40px";
   const change=document.createElement("button");change.className="ro-btn";change.textContent="轉職";change.disabled=true;
   selector.onchange=()=>{change.disabled=selector.value===job||!canSwitchJob(selector.value,progress)};
   change.onclick=()=>{
@@ -749,7 +749,7 @@ function survivorRenderSkillTree(character,save){
     if(!progress[target]?.equipment)rC(next);
     save(next);
   };
-  jobs.append(selector,change);root.append(jobs);
+  change.style.minHeight="40px";jobs.append(selector,change);root.append(jobs);
   Se("cp-reset").closest(".cp-reset-row").classList.add("hidden");
   Se("cp-spec-reset").classList.add("hidden");
   const remaining=Math.max(0,character.jobLevel-1-Object.values(progress[job].skills??{}).reduce((sum,n)=>sum+n,0));
@@ -778,7 +778,8 @@ function survivorRenderSkillTree(character,save){
       const label=document.createElement("span");label.style.flex="1";label.textContent=name(row)+"  Lv "+rank+"/"+row.max;
       const req=Object.entries(row.requires).map(([key,lv])=>name(allRows.find(r=>r.key===key)??{key})+" Lv"+lv);
       if(req.length){const small=document.createElement("small");small.style.display="block";small.textContent="前置："+req.join("、");label.append(small)}
-      line.append(label);
+      const icon=document.createElement("img");const src=re.icons.get(we[row.id]?.icon);if(src){icon.src=src;icon.alt="";icon.style.width="32px";icon.style.height="32px";icon.style.objectFit="contain";line.append(icon)}
+      line.style.padding="8px";line.style.borderRadius="10px";line.append(label);
       for(const [delta,caption] of [[-1,"−"],[1,"+"]]){
         const button=document.createElement("button");button.className="ro-btn small";button.textContent=caption;
         const next=owner===job?learnJobSkill(tree,character,row.key,rank+delta):null;

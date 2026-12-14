@@ -1600,19 +1600,19 @@ test("Venom Splasher delays one explosion and uses original 3x3 target search",(
  assert.equal(abilities.survivorVenomSplasher(game,weapon,renewal.ro_as_splasher,{def:{boss:true}},10),false);
 });
 
-test("Grimtooth requires Hiding and applies one hit per valid splash target",()=>{
+test("Grimtooth without Hiding applies one hit per valid splash target",()=>{
  const target={x:100,y:0,def:{}},corner={x:148,y:48,def:{}},outside={x:149,y:0,def:{}},boss={x:100,y:20,def:{boss:true}},hits=[];
  const game={time:1,hiddenUntil:5,survivorHideSkill:"cloaking",stats:{atk:100},enemiesInRadius:()=>[target,corner,corner,outside,boss],damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit})};
  const weapon={id:"grimtooth",element:"neutral",mod:()=>({dmg:0})};
- assert.equal(abilities.survivorGrimtooth(game,weapon,renewal.grimtooth,target,5),false);
- game.survivorHideSkill="hiding";
+ assert.equal(abilities.survivorGrimtooth(game,weapon,renewal.grimtooth,target,5),true);
+ hits.length=0;game.survivorHideSkill="hiding";
  assert.equal(abilities.survivorGrimtooth(game,weapon,renewal.grimtooth,target,5),true);
  assert.equal(hits.length,3);
  assert.ok(hits.every(h=>h.damage===200));
  assert.equal(hits[0].hit.slow,1);
  assert.equal(hits[2].hit.slow,undefined);
  game.time=5;
- assert.equal(abilities.survivorGrimtooth(game,weapon,renewal.grimtooth,target,5),false);
+ assert.equal(abilities.survivorGrimtooth(game,weapon,renewal.grimtooth,target,5),true);
  assert.equal(abilities.survivorAutomaticSupport("hiding"),true);
 });
 
@@ -1857,7 +1857,7 @@ test("Back Stab requires a valid landing and only then ends Hiding and hits", ()
   assert.equal(hits[0].hit.stun, 4.5);
 });
 
-test("Sightless Mind uses Hiding, hits each enemy in the square once and expires its mark", () => {
+test("Sightless Mind needs no Hiding, hits each enemy in the square once and expires its mark", () => {
   const id = "raid";
   const enemy = {x: 80, y: 80, def: {}};
   const boss = {x: 40, y: 0, def: {boss: true}};
@@ -1868,8 +1868,8 @@ test("Sightless Mind uses Hiding, hits each enemy in the square once and expires
     damageEnemy: (target, damage, hit) => hits.push({target, damage, hit}),
   };
   const weapon = {id, rank: 5, element: "neutral", mod: () => ({dmg: 0})};
-  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {}), false);
-  game.survivorHideSkill = "hiding";
+  assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {}), true);
+  hits.length=0;game.survivorHideSkill = "hiding";
   assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {}), true);
   assert.deepEqual(hits.map(hit => hit.target), [enemy, boss]);
   assert.equal(hits[0].damage, 800);

@@ -148,11 +148,11 @@ function survivorChooseLevelCard(game, hand) {
   const rules = soloRules(survivorUi.preferences, game.classDef.id);
   const constrained = Object.values(rules).some(rule => rule.banned || rule.cap !== null);
   return chooseSoloBuild(hand, {
-    allows: card => survivorAttackCard(card.id) && !survivorBanned(game, card.id)
+    allows: card => survivorLevelCard(game,card.id) && !survivorBanned(game, card.id)
       && soloAllowsSkill(rules, survivorPriorityId(card.id, game), card.rank),
     pick: cards => survivorPreferredSkill(game, cards, card => card.id) ?? dE(game, cards),
     redraw: allows => game.rollChoices(allows),
-    constrained: constrained || hand.some(card => !survivorAttackCard(card.id)),
+    constrained: constrained || hand.some(card => !survivorLevelCard(game,card.id)),
   });
 }
 
