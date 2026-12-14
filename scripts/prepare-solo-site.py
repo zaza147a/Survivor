@@ -114,7 +114,7 @@ function survivorApplyOriginalCard(stats,id){
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
     source = 'import {renewalJobBaseHp} from "./survivor-renewal-stats.mjs";\nconst survivorHpGrowth=' + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-hp.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ';\n' + source
     source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
-    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalRankedSkillHitChance,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalMonsterAttackRoll,renewalEquippedWeaponRoll,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalVariableCastFactor,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalRestoreAttackRecovery,renewalPriorityWeaponUpdate,renewalCanUseAttackChannel,renewalEquipmentAspd,renewalEquipmentAspdBonuses,renewalEquipmentRefineBonuses,renewalEquipmentFlatBonuses,renewalCollectDamageRates,renewalApplyDefenseRates,renewalCollectAffinityRates,renewalAffinityMultiplier,renewalEquipmentElement,renewalCanonicalElement,renewalCollectStatusRates,renewalNaturalStatus,renewalWeaponStatusHit,renewalApplyPlayerStatus,renewalPlayerStatusBlocks,renewalCollectEquipmentSkills,renewalRollEquipmentAutocasts,renewalConditionalEquipmentBonuses} from "./survivor-renewal-stats.mjs";\n' + source
+    source = 'import {renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalWeaponHitResult,renewalRankedSkillHitChance,renewalDefenseDamage,renewalNormalAttackAvoidance,renewalScaledMonsterNormalAttack,renewalMonsterAttackRoll,renewalEquippedWeaponRoll,renewalWeaponSizeRate,renewalReplaceWeaponContribution,renewalResearchHitChance,renewalVariableCastFactor,renewalCapBasicInterval,renewalBaseAspd,renewalAspdInterval,renewalReplaceBasicCooldown,renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalRestoreAttackRecovery,renewalPriorityWeaponUpdate,renewalCanUseAttackChannel,renewalEquipmentAspd,renewalEquipmentAspdBonuses,renewalEquipmentRefineBonuses,renewalEquipmentFlatBonuses,renewalCollectDamageRates,renewalApplyDefenseRates,renewalCollectAffinityRates,renewalAffinityMultiplier,renewalEquipmentElement,renewalCanonicalElement,renewalCollectStatusRates,renewalNaturalStatus,renewalWeaponStatusHit,renewalApplyPlayerStatus,renewalPlayerStatusBlocks,renewalCollectEquipmentSkills,renewalRollEquipmentAutocasts,renewalConditionalEquipmentBonuses} from "./survivor-renewal-stats.mjs";\n' + source
     source += """
 function survivorRenewalLoadout(character){
   const equipped=zo(character),cards=[];
@@ -218,6 +218,32 @@ function survivorWeaponDamageRatio(game,enemy,critical,source){
   if(!component)return 1;
   const total=we[source]?.tags?.includes("melee")?game.stats.atk:game.stats.atkRanged;
   return renewalReplaceWeaponContribution(total,gear.itemAtk+gear.refineAtk,component.damage+(game.stats.ext.renewalConditional?.baseAtk??0)+2*(game.stats.ext.renewalWeaponResearch??0)+4*(game.stats.ext.renewalHiltBinding??0))??1;
+}
+// Initial verified runtime lane: ordinary single-hand physical basic attack.
+// Keep special skills and incomplete equipment on the existing path until audited.
+function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
+  const ctx=game.stats.ext?.renewalLoadout,stats=game.stats;
+  if(!accuracy||!ctx?.complete||ctx.dualWield||!ctx.mainWeapon||ctx.mainWeapon.refine>=16)return null;
+  const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
+  const item=survivorWeaponRecords.get(ctx.mainWeapon.itemId);
+  const gear=renewalEquippedWeaponStats(item,ctx.mainWeapon);
+  if(!monster||!gear)return null;
+  const target=survivorEnemyElementOverride(game,enemy,monster)??monster;
+  const element=renewalCanonicalElement(hit.element??ctx.attackElement??"Neutral");
+  const statusElement=renewalCanonicalElement(game.survivorMildWind??"Neutral");
+  const attr=renewalAttributeRate(survivorAttributeTable,element,target.Element,target.ElementLevel);
+  const neutral=renewalAttributeRate(survivorAttributeTable,statusElement,target.Element,target.ElementLevel);
+  const sizeRate=renewalWeaponSizeRate(item.SubType,monster.Size);
+  if(attr===null||neutral===null||attr<0||neutral<0||sizeRate===null)return null;
+  const ranged=["Bow","Musical","Whip","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(item.SubType);
+  const over=gear.overrefine>0?1+Math.floor(ge()*gear.overrefine):0;
+  const weapon=twWeaponAtk({base:gear.itemAtk,primary:ranged?stats.dex:stats.str,level:gear.weaponLevel,refineAtk:gear.refineAtk,overrefineAtk:over,size:stats.ext.renewalIgnoreSize?1:sizeRate/100,roll:ge(),maximize:!!stats.ext.renewalMaximize,critical:accuracy.critical,bow:item.SubType==="Bow"});
+  if(!weapon)return null;
+  const rates=ctx.affinityRates??{},damageRates=ctx.damageRates??{};
+  const group=(key,value)=>{const row=rates[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
+  const defender=survivorEffectiveMonsterStats(game,enemy,monster);
+  const result=twPhysical({statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk:ctx.equipAtk??0,masteryAtk:survivorWeaponMasteryBonus(stats.ext),statusElement:neutral/100,element:attr/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),atkRate:damageRates.atkRate??0,rangeRate:ranged?damageRates.rangedDamage??0:damageRates.meleeDamage??0,criticalRate:damageRates.criticalDamage??0,critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreDefense:survivorFusionWeaponHit(game,hit)});
+  return result?result.damage*accuracy.profile.multiplier:null;
 }
 function survivorDamageAfterDefense(game,enemy,damage,hit){
   if(damage<=0||hit.final||hit.survivorFireExtra)return damage;
@@ -538,7 +564,7 @@ const survivorPrimaryStatHelp={
     source = replace_once(source, 'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0))',
                           'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0)+(s.survivorCritical===true?(n.ext?.renewalLoadout?.damageRates?.criticalDamage??0)/100:0)+(n.ext?.songCritDamage??0))')
     source = replace_once(source, 'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i,s)));',
-                          'let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorDamageAfterDefense(this,e,t*i*(s.survivorCritical!==undefined&&we[s.src]?.tags?.includes("ranged")?Math.max(0,1+(n.ext?.renewalLoadout?.damageRates?.rangedDamage??0)/100):1),s),s)));')
+                          'let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorTaiwanBasicDamage(this,e,s,survivorAccuracy)??survivorDamageAfterDefense(this,e,t*i*(s.survivorCritical!==undefined&&we[s.src]?.tags?.includes("ranged")?Math.max(0,1+(n.ext?.renewalLoadout?.damageRates?.rangedDamage??0)/100):1),s),s)));')
     source = replace_once(source,
                           'p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1',
                           'Math.min(p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1,survivorSuitonAt(this,p)?2/3:1,survivorEsEffectActive(this,p,\"ro_sl_swoo\")?.25:1)')
