@@ -763,6 +763,37 @@ function verifyStartingCombatAndMonsterStats() {
   }
   assert.ok(q.survivorExpeditionBase(q.pt.geffen,"geffen").bosses.some(boss=>boss.id==="orc_lord"));
   assert.ok(!q.pt.geffen.bosses.some(boss=>boss.id==="orc_lord"));
+  // Actual scheduled equipment casts on a built combat instance, without learned skills.
+  for(const [key,id,rank] of [["MG_COLDBOLT","coldbolt",3],["MG_FIREBOLT","firebolt",3],["SM_BASH","bash",3]]){
+    const c=q.survivorPreviewCharacter("swordsman");
+    const game=new q.Is(app,q.Oc(c),{},q.yg(c),events,"prontera");
+    try{
+      game.spawnHold=true;game.god=true;game.expNext=1e12;
+      for(const w of game.weapons)w.timer=1e8;
+      const enemy=game.spawnEnemy("poring",1,false,{x:game.player.x+24,y:game.player.y});
+      enemy.hp=enemy.maxHp=1e7;
+      game.stats.ext.renewalLoadout.equipmentSkills={autocasts:[{skill:key,level:rank,rate:1000}]};
+      game.survivorRankedSkillLands=()=>true;
+      const hits=[],fx=[];
+      game.auditImpactRequest=name=>fx.push(name);
+      const original=game.damageEnemy.bind(game);
+      game.damageEnemy=(target,amount,info)=>{
+        const before=target.hp;
+        const result=original(target,amount,info);
+        if(info?.src===id)hits.push({amount,loss:before-target.hp,info});
+        return result;
+      };
+      q.survivorEquipmentAutocast(game,enemy,{survivorCritical:false,survivorRightLanded:true},100);
+      for(let i=0;i<120;i++){
+        enemy.x=game.player.x+24;enemy.y=game.player.y;
+        game.tick(1/30);
+      }
+      assert.ok(hits.length>0,id+" proc produced damage events");
+      assert.ok(hits.some(h=>h.loss>0),id+" proc reduced HP");
+      assert.ok(hits.every(h=>h.info.survivorEquipmentProc===true&&h.info.part==="裝備自動詠唱"),id+" proc flags");
+      assert.ok(fx.length>0,id+" requests impact assets");
+    }finally{game.destroy();}
+  }
   for (const job of ['archer', 'gunslinger', 'swordsman']) {
     const character = q.survivorPreviewCharacter(job);
     character.stats = {str: 20, agi: 20, vit: 20, int: 20, dex: 40, luk: 30};
