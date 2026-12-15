@@ -4102,10 +4102,10 @@ function survivorManualRelocation(game){
 }
 
 function survivorEstimationLearned(character){
-  return !!survivorSkillTree.jobs[character?.job]&&(inheritedSkills(character).ro_wz_estimation??0)>0;
+  return survivorRenewalAllowed("ro_wz_estimation")&&!!survivorSkillTree.jobs[character?.job]&&(inheritedSkills(character).ro_wz_estimation??0)>0;
 }
 function survivorManualEstimation(game){
-  if(!game||game.state!=="playing"||!game.loadout?.survivorEstimation)return false;
+  if(!survivorRenewalAllowed("ro_wz_estimation")||!game||game.state!=="playing"||!game.loadout?.survivorEstimation)return false;
   const target=game.priorityEnemies(20,288).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&survivorOriginalMonster(e)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y)));
   return !!target&&survivorEstimationCast(game,null,survivorRenewal.ro_wz_estimation,target);
 }
