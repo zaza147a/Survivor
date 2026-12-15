@@ -1938,7 +1938,7 @@ for (const [id, node] of Object.entries(Js)) {
     card_descriptions = {
         "4144": ("俄塞里斯卡片", ["當局受到致死傷害時自動復活一次，HP 恢復至 100%。", "多張不增加復活次數；與既有復活額度共用。", "插槽：飾品"]),
         "4128": ("黃金蟲卡片", ["免疫魔法傷害。", "本遊戲不使用 SP 消耗。", "插槽：盾牌"]),
-        "4123": ("虎王卡片", ["MaxHP -25%。", "霸體效果暫不實裝。", "插槽：鞋子"]),
+        "4123": ("虎王卡片", ["最大 HP -25%。", "霸體效果暫不實裝。", "插槽：鞋子"]),
         "4054": ("天使波利卡片", ["防禦屬性變為聖屬性 Lv.1。", "插槽：鎧甲"]),
         "4047": ("幽靈波利卡片", ["防禦屬性變為念屬性 Lv.1。", "自然 HP 回復量 -25%。", "插槽：鎧甲"]),
         "4174": ("惡魔波利卡片", ["受到無屬性傷害 -50%。", "受到其他九種屬性傷害 +50%。", "插槽：披肩"]),
@@ -1959,6 +1959,15 @@ for (const [id, node] of Object.entries(Js)) {
         "4303": ("巨大白幽靈卡片", ["迴避 +10。","力量達 80：ATK +20。","體力達 80：最大 HP +3%。","幸運達 80：暴擊 +3。","插槽：披肩"]),
         "4522": ("深海電鰻卡片", ["近距離物理攻擊命中時，5% 機率使非免疫目標冷凍（結晶化）。","基礎持續 3 秒，受目標體力縮短。","插槽：武器"]),
     })
+    # Runtime-specific descriptions; preserve the TWRO catalog name by ID.
+    for card_id, description in {
+        "4040": ["原版效果為使用瞬間移動 Lv.1；本遊戲已移除此技能。"],
+        "4196": ["擊倒怪物時，20% 機率額外取得傑勒比結晶售價，0.1% 機率額外取得大傑勒比結晶售價，直接換算為 Zeny。"],
+        "4290": ["MDEF +3。","受到魔法傷害時，有 5% 機率反射該次傷害。"],
+    }.items():
+        card = asset_catalog.get("cards", {}).get(card_id)
+        if card is not None:
+            card["description"] = description
     for card_id, (name, description) in card_descriptions.items():
         card = asset_catalog.get("cards", {}).get(card_id)
         if card is not None:
