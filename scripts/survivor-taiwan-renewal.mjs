@@ -29,15 +29,17 @@ export function twPhysical({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAt
 }
 // Pandas battle.cpp: damage_parts, weapon_attack, attack_left_right_hands.
  // Ordinary player weapon lane, no extra left-hand 75% coefficient.
- // Card rate inputs are aggregated until hand-specific equipment collection is available.
+ // With shipped left_cardfix_to_right: yes, ordinary affinity rates merge into the right hand.
 export function pandasBasicHand({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,hand="right",statusElement=1,element=1,race=0,size=0,targetElement=0,enemyClass=0,atkRate=0,rangeRate=0,criticalRate=0,critical=false,hardDef=0,softDef=0,ignoreDefense=false}){
  const values=[statusAtk,weaponAtk,equipAtk,masteryAtk,statusElement,element,race,size,targetElement,enemyClass,atkRate,rangeRate,criticalRate,hardDef,softDef];
  if(!values.every(Number.isFinite)||!["right","left"].includes(hand)||element<0||statusElement<0||hardDef<0)return null;
  const front=twRate(statusAtk,statusElement)*(hand==="right"?2:1);
  const w=twRate(weaponAtk,element),e=twRate(equipAtk,element);
  const percent=Math.trunc((w+e)*atkRate/100);
- const cardRate=(1+race/100)*(1+size/100)*(1+targetElement/100)*(1+enemyClass/100);
- const rear=Math.trunc(w*cardRate)+Math.trunc(e*cardRate);
+ // battle_calc_cardfix: merged melee branch uses element, race, size, class.
+ const cardfix=[targetElement,race,size,enemyClass].reduce((fix,rate)=>Math.trunc(fix*(100+rate)/100),1000);
+ const applyCardfix=damage=>damage-Math.trunc(damage*(1000-Math.max(0,cardfix))/1000);
+ const rear=applyCardfix(w)+applyCardfix(e);
  let total=front+rear+percent+masteryAtk;
  if(critical)total+=Math.trunc(total*criticalRate/100);
  total+=Math.trunc(total*rangeRate/100);
