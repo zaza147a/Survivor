@@ -925,3 +925,13 @@ export function renewalWeaponKillHeal(game,enemy,hit,damage){
  const amount=Math.max(0,Math.min(50,game.stats.maxHp-game.hp));
  game.hp+=amount;return amount;
 }
+
+// Pinned weapon self-status effects, only on a successful physical attack.
+export function renewalWeaponSelfStatus(game,hit,damage,rng=Math.random){
+ if(!(damage>0)||hit?.final||hit?.part||hit?.survivorEquipmentProc||hit?.survivorRightLanded===false||hit?.survivorCritical===undefined||hit?.survivorAttackKind==="magic"||hit?.survivorAttackKind==="misc"||game?.player?.dead||!(game?.hp>0))return [];
+ const ids=game.stats?.ext?.renewalLoadout?.equipmentIds??[],applied=[];
+ for(const [id,status,duration,rate] of [[1131,"freeze",3,100],[1477,"confusion",5,1000]]){
+  if(ids.includes(id)&&renewalApplyPlayerStatus(game,status,duration,rate,rng))applied.push(status);
+ }
+ return applied;
+}
