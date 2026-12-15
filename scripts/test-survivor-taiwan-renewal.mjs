@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {twRate,twSize,twStatusMatk,twWeaponAtk,twWeaponMatk,twPhysical,twMagic,pandasBasicHand,twBasicHand,twMonsterPhysicalResistance} from "./survivor-taiwan-renewal.mjs";
+import {twRate,twSize,twStatusMatk,twWeaponAtk,twWeaponMatk,twPhysical,twMagic,pandasBasicHand,twBasicHand,twMonsterPhysicalResistance,twEffectiveHardDefense} from "./survivor-taiwan-renewal.mjs";
 // User reference screenshot numerical examples.
 assert.equal(twRate(999,1.25),1248);
 assert.equal(twRate(999,.6),600);
@@ -78,3 +78,14 @@ assert.equal(twMonsterPhysicalResistance({...monsterParts,critical:true,resistRa
 assert.equal(twMonsterPhysicalResistance({...monsterParts,critical:true,resistRace:105,resistCritical:20,resistRange:50}).total,160);
 assert.equal(twMonsterPhysicalResistance({...monsterParts,critical:true,resistRace:105,frontElement:.7,rearElement:.7}).total,140);
 assert.equal(twMonsterPhysicalResistance({frontAtk:0,rearAtk:8777,critical:true,rearElement:.7}).total,6144);
+
+// PDF pp. 32–34: additive penetration, capped; soft defense remains.
+assert.ok(Math.abs(twEffectiveHardDefense(206,30,30)-82.4)<1e-9);
+assert.equal(twEffectiveHardDefense(206,30,30,50),0);
+assert.equal(twEffectiveHardDefense(237,50),118.5);
+assert.equal(twEffectiveHardDefense(206,-10),206);
+assert.equal(twPhysical({statusAtk:50,weaponAtk:200,equipAtk:50,hardDef:400,softDef:20,ignoreHardDefRate:100}).damage,330);
+assert.equal(twPhysical({statusAtk:50,weaponAtk:200,equipAtk:50,hardDef:400,softDef:20,ignoreDefense:true}).damage,350);
+assert.equal(twBasicHand({statusAtk:50,weaponAtk:200,equipAtk:50,hardDef:400,softDef:20,ignoreHardDefRate:100}).damage,330);
+assert.equal(twMagic({statusMatk:100,weaponMatk:100,hardMdef:100,softMdef:20,ignoreHardMdefRate:100}).damage,180);
+assert.equal(twMagic({statusMatk:100,weaponMatk:100,hardMdef:100,softMdef:20,ignoreHardMdefRate:50}).damage,120);
