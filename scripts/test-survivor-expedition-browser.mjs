@@ -129,6 +129,8 @@ export const expeditionQA = {
       return original(raw, mob, ...args);
     };
     // Select fixed casts to test warnings, pulse timing and native rendering.
+    // This existing scenario intentionally exercises Orc Lord and Amon Ra only;
+    // other source MVPs require separate coverage before visual acceptance.
     const choose = RenewalMvpScheduler.prototype.choose;
     RenewalMvpScheduler.prototype.choose = function(now, context) {
       const orc = this.rows.some(row => row.key === "NPC_EARTHQUAKE");
