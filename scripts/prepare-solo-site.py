@@ -212,8 +212,13 @@ function survivorRenewalLoadout(character){
   const shield=equipped.find(entry=>entry.slot==="shield");
   const offhand=dualWield?survivorWeaponRecords.get(Number(shield.inst.itemId))?.SubType:null;
   const offhandWeapon=dualWield?{itemId:Number(shield.inst.itemId),quality:shield.inst.quality??0,refine:shield.inst.refine??0}:null;
+  // Pandas default left_cardfix_to_right=0: left weapon bonuses stay left.
+  // Non-weapon equipment bonuses follow the ordinary right-hand script context.
+  const handItems=entry=>[survivorOriginalEquipment[entry.inst.itemId],...(entry.inst.cards??[]).map(id=>survivorOriginalCards[id])];
+  const rightAffinityRates=dualWield?renewalCollectAffinityRates(equipped.filter(entry=>entry!==shield).flatMap(handItems)):affinityRates;
+  const leftAffinityRates=dualWield?renewalCollectAffinityRates(handItems(shield)):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
-  return {level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,damageRates,affinityRates,statusRates,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand,offhandWeapon,offhandElement};
+  return {level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,damageRates,affinityRates,statusRates,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand,offhandWeapon,offhandElement,rightAffinityRates,leftAffinityRates};
 }
 function survivorBasicAccuracy(game,enemy,damage,hit,roll=ge){
   if(damage<=0||!hit.src||hit.src!==game.basicAttack||hit.src!==game.weaponBasic||hit.final||hit.part||hit.survivorFireExtra)return null;
@@ -293,8 +298,8 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   const over=gear.overrefine>0?1+Math.floor(ge()*gear.overrefine):0;
   const weapon=twWeaponAtk({base:gear.itemAtk,primary:ranged?stats.dex:stats.str,level:gear.weaponLevel,refineAtk:gear.refineAtk,overrefineAtk:over,size:stats.ext.renewalIgnoreSize||ctx.cardSpecial?.noSizeFix?1:sizeRate/100,roll:ge(),maximize:!!stats.ext.renewalMaximize,critical:accuracy.critical,bow:item.SubType==="Bow"});
   if(!weapon)return null;
-  const rates=ctx.affinityRates??{},damageRates=ctx.damageRates??{};
-  const group=(key,value)=>{const row=rates[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
+  const rates=(ctx.dualWield?ctx.rightAffinityRates:ctx.affinityRates)??{},damageRates=ctx.damageRates??{};
+  const group=(key,value,source=rates)=>{const row=source[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
   const equipAtk=(ctx.equipAtk??0)+(stats.ext.renewalConditional?.baseAtk??0);
   const inputs={statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:neutral/100,element:attr/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),atkRate:damageRates.atkRate??0,rangeRate:ranged?damageRates.rangedDamage??0:damageRates.meleeDamage??0,criticalRate:damageRates.criticalDamage??0,critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreDefense:survivorFusionWeaponHit(game,hit)};
@@ -312,7 +317,8 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
     const leftOver=leftGear.overrefine>0?1+Math.floor(ge()*leftGear.overrefine):0;
     const leftWeapon=twWeaponAtk({base:leftGear.itemAtk,primary:stats.str,level:leftGear.weaponLevel,refineAtk:leftGear.refineAtk,overrefineAtk:leftOver,size:stats.ext.renewalIgnoreSize||ctx.cardSpecial?.noSizeFix?1:leftSize/100,roll:ge(),maximize:!!stats.ext.renewalMaximize,critical:accuracy.critical});
     if(!leftWeapon)return null;
-    const left=pandasBasicHand({...inputs,hand:"left",weaponAtk:leftWeapon.damage,element:leftAttr/100});
+    const leftRates=ctx.leftAffinityRates??{};
+    const left=pandasBasicHand({...inputs,hand:"left",weaponAtk:leftWeapon.damage,element:leftAttr/100,race:group("damageRace",monster.Race,leftRates),size:group("damageSize",monster.Size,leftRates),targetElement:group("damageElement",target.Element,leftRates),enemyClass:group("damageClass",monster.Class,leftRates)});
     if(!left)return null;
     const hands=survivorDualHandDamage(result.damage,left.damage,stats.ext.renewalRightMastery,stats.ext.renewalLeftMastery);
     settled=hands.right+hands.left;
