@@ -890,3 +890,22 @@ test("monster-specific rates feed both Taiwan basic attack hands",()=>{
  assert.ok(source.includes("rearSkillRate:renewalMonsterSpecificRates(rates,monster)"));
  assert.ok(source.includes("rearSkillRate:renewalMonsterSpecificRates(leftRates,monster)"));
 });
+
+test("equipment sleep silence and poison share landed attack and immunity gates",()=>{
+ const source=readFileSync(new URL("./survivor-renewal-skills.js",import.meta.url),"utf8");
+ const code=source.slice(source.indexOf("function survivorEquipmentExtendedStatus("));
+ const calls=[];
+ const proc=new Function("survivorEnemyStatusImmune","survivorMonsterStatus","survivorEnvenomPoison",code+"return survivorEquipmentExtendedStatus;")(enemy=>!!enemy.def?.boss,(_g,_e,_s,chance,duration)=>({chance,duration}),(...args)=>calls.push(args));
+ const game={time:5,stats:{ext:{renewalLoadout:{statusRates:{attack:{sleep:500,silence:500,poison:500}}}}}},hit={survivorCritical:false};
+ const enemy={hp:100};
+ proc(game,enemy,hit,10,()=>.05);
+ assert.equal(enemy.survivorSleepUntil,undefined);assert.equal(enemy.survivorSilenceUntil,undefined);
+ proc(game,enemy,hit,10,()=>.049);
+ assert.equal(enemy.survivorSleepUntil,15);assert.equal(enemy.survivorSilenceUntil,15);
+ assert.equal(calls[1][4].chance,.05);
+ for(const flags of [{final:true},{part:true},{survivorRightLanded:false},{survivorEquipmentProc:true}]){
+  const target={hp:100};proc(game,target,{...hit,...flags},10,()=>0);assert.equal(target.survivorSleepUntil,undefined);
+ }
+ const boss={hp:100,def:{boss:true}};proc(game,boss,hit,10,()=>0);assert.equal(boss.survivorSleepUntil,undefined);
+ assert.equal(calls.length,2);
+});
