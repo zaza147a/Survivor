@@ -1212,12 +1212,6 @@
           "id": "ro_wz_quagmire"
         },
         {
-          "key": "WZ_ESTIMATION",
-          "max": 1,
-          "requires": {},
-          "id": "ro_wz_estimation"
-        },
-        {
           "key": "WZ_SIGHTBLASTER",
           "max": 1,
           "requires": {},
@@ -1236,12 +1230,6 @@
         "mage"
       ],
       "skills": [
-        {
-          "key": "WZ_ESTIMATION",
-          "max": 1,
-          "requires": {},
-          "id": "ro_wz_estimation"
-        },
         {
           "key": "WZ_EARTHSPIKE",
           "max": 5,
