@@ -3941,8 +3941,19 @@ test("Lex Divina expires at the configured rank duration after its application d
 test("Occult Impaction uses rank-scaled weapon damage and two-cell range",()=>{
  const hits=[],game={time:0,player:{x:0,y:0},stats:{atk:100,ext:{}},damageEnemy:(e,d,h)=>hits.push({d,h})},w={id:"ro_mo_investigate",rank:5,element:"neutral",mod:()=>({dmg:0})};
  const e={x:64,y:0,hp:1000,def:{}};
- assert.equal(abilities.survivorRenewalAttack(game,w,renewal.ro_mo_investigate,{e}),true);assert.equal(hits[0].d,500);assert.equal(hits[0].h.element,"neutral");assert.equal(hits[0].h.survivorAttackKind,"weapon");
+ assert.equal(abilities.survivorRenewalAttack(game,w,renewal.ro_mo_investigate,{e}),true);assert.equal(hits[0].d,500);assert.equal(hits[0].h.element,"neutral");assert.equal(hits[0].h.survivorAttackKind,"weapon");assert.equal(hits[0].h.ignoreDefense,true);assert.equal(hits[0].h.survivorIgnoreElement,true);
  assert.equal(abilities.survivorRenewalAttack(game,w,renewal.ro_mo_investigate,{e:{...e,x:65}}),false);assert.equal(hits.length,1);
+});
+
+test("浸透勁：波利後 DEF 轉換與武器屬性乘區",()=>{
+ const hits=[],game={time:0,player:{x:0,y:0},stats:{atk:100,ext:{}},damageEnemy:(e,d,h)=>hits.push({d,h})};
+ const e={x:32,y:0,hp:1000,def:{id:"poring"}};
+ for(const [element,expected] of [["neutral",505],["wind",880],["fire",255]]){
+  const w={id:"ro_mo_investigate",rank:5,element,mod:()=>({dmg:0})};
+  assert.equal(abilities.survivorRenewalAttack(game,w,renewal.ro_mo_investigate,{e}),true);
+  assert.equal(hits.at(-1).d,expected,element);
+  assert.equal(hits.at(-1).h.ignoreDefense,true);
+ }
 });
 
 test("Raging Trifecta replaces one normal weapon action at fixed thirty percent",()=>{
