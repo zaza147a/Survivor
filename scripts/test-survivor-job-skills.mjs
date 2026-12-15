@@ -2853,8 +2853,9 @@ test("Dragonology adds flat INT and merges Dragon race rates without mutating eq
   assert.equal(rates.resistRace.dragon,10);
   const generator = readFileSync(new URL("./prepare-solo-site.py", import.meta.url),"utf8");
   const line = generator.match(/function survivorIncomingAffinity\(game,enemy,element\)\{[\s\S]+?\n\}/u)?.[0];
-  assert.ok(line);
-  const incoming = runInNewContext(line+"\nsurvivorIncomingAffinity",{
+  const armor = generator.match(/function survivorIncomingArmorAffinity\(game,element\)\{[\s\S]+?\n\}/u)?.[0];
+  assert.ok(line&&armor);
+  const incoming = runInNewContext(armor+"\n"+line+"\nsurvivorIncomingAffinity",{
     renewalMonsterRecord:enemy=>enemy.record,survivorMonsterCatalog:{},survivorMonsterMapping:{},
     survivorDragonAffinity:abilities.survivorDragonAffinity,renewalCanonicalElement,renewalAttributeRate,
     survivorAttributeTable:scope.survivorAttributeTable,

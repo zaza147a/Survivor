@@ -55,7 +55,7 @@ const impactEntry = "function coffeePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
+source += '\nexport const survivorAudit={survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -300,6 +300,34 @@ assert.equal(q.yg(shieldPreview).shield,true);
   assert.equal(q.survivorSrophoProc(game,enemy,leftOnly,100,()=>0),false);
   assert.equal(q.survivorGreatestGeneralProc(game,leftOnly,100,()=>0),false);
   assert.equal(q.survivorEquipmentAutocast(game,enemy,leftOnly,100),undefined);
+}
+
+// Actual generated normal incoming path: preserve the old total without resistance,
+ // and keep front ATK when rear-only immunity is equipped.
+{
+  const c=q.survivorPreviewCharacter("swordman");
+  c.level=50;
+  const stats=q.K5(c);
+  assert.ok(stats.ext.renewalDerived.complete);
+  const ctx=stats.ext.renewalLoadout;
+  ctx.affinityRates={};
+  ctx.defenseElement="Neutral";
+  ctx.defenseElementLevel=1;
+  const game={stats,time:0,mobDmg:1,script:{survivorSourcePlan:true}};
+  const enemy={def:{id:"poring",damage:100}};
+  const hit=()=>{const split={element:"neutral",applied:false};const damage=q.survivorIncomingBaseDamage(game,enemy,100,()=>.5,split);assert.equal(split.applied,true);return damage;};
+  const base=hit();
+  assert.equal(base,q.survivorIncomingBaseDamage(game,enemy,100,()=>.5));
+  ctx.affinityRates={resistSize:{all:100}};
+  const front=hit();
+  assert.ok(front>0&&front<base,"rear-only resistance retains monster front ATK");
+  ctx.affinityRates={resistSize:{all:100},resistRace:{all:50}};
+  assert.equal(hit(),Math.ceil(front*.5));
+  ctx.affinityRates={resistRace:{all:100}};
+  assert.equal(hit(),0);
+  const fallback={element:"neutral",applied:false};
+  assert.equal(q.survivorIncomingBaseDamage(game,{def:{id:"unknown-audit-monster"}},123,()=>.5,fallback),123);
+  assert.equal(fallback.applied,false);
 }
 
 // Taiwan magic reconstructs the base hit. Keep run upgrades and field multipliers once.
