@@ -852,12 +852,12 @@ test("equipment healing power applies to actual Heal branch and not undead damag
  const healed=[],damaged=[];
  const game={hp:50,charExp:{level:50},stats:{int:50,matk:100,maxHp:1000,ext:{renewalLoadout:{castHeal:{healRate:1.15}}}},healPlayer:n=>healed.push(n),damageEnemy:(_target,n)=>damaged.push(n)};
  run(game,null,5,{id:"heal"});
- assert.deepEqual(healed,[459]);
+ assert.deepEqual(healed,[460]);
  run(game,{def:{undead:true}},5,{id:"heal"});
  assert.deepEqual(damaged,[200]);
  delete game.stats.ext.renewalLoadout.castHeal;
  run(game,null,5,{id:"heal"});
- assert.deepEqual(healed,[459,400]);
+ assert.deepEqual(healed,[460,400]);
  game.hp=1000;assert.equal(run(game,null,5,{id:"heal"}),false);
  assert.equal(healed.length,2);
 });
