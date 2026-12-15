@@ -55,7 +55,7 @@ const impactEntry = "function coffeePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorTaiwanBasicDamage};';
+source += '\nexport const survivorAudit={survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -260,6 +260,30 @@ assert.equal(q.yg(shieldPreview).shield,true);
     if(vit>=80)assert.ok(socketed.maxHp>plain.maxHp,"Giant Whisper HP "+values);
     else assert.equal(socketed.maxHp,plain.maxHp,"Giant Whisper HP "+values);
   }
+}
+
+// Taiwan magic reconstructs the base hit. Keep run upgrades and field multipliers once.
+{
+  const c=q.survivorPreviewCharacter("mage");
+  c.level=50;
+  c.stats={str:1,agi:1,vit:1,int:60,dex:30,luk:1};
+  const stats=q.K5(c);
+  stats.ext.renewalLoadout={...stats.ext.renewalLoadout,mainWeapon:null};
+  const game={stats,time:0,damageMultiplier:()=>1};
+  const enemy={def:{id:"poring"},x:0,y:0};
+  const fire={src:"firebolt",survivorAttackKind:"magic",survivorTaiwanRatio:1,element:"fire"};
+  const damage=hit=>q.survivorTaiwanMagicDamage(game,enemy,hit);
+  const base=damage(fire);
+  assert.ok(base>0,"Taiwan magic baseline");
+  assert.equal(damage({...fire,survivorRunDamageRate:1.25}),base*1.25);
+  stats.ext.renewalField={id:"volcano",rank:5};
+  assert.equal(damage(fire),base*1.2);
+  game.damageMultiplier=()=>1.2;
+  assert.ok(Math.abs(damage({...fire,survivorRunDamageRate:1.25})-base*1.8)<1e-9);
+  const water={...fire,src:"coldbolt",element:"water"};
+  const waterWithField=damage(water);
+  delete stats.ext.renewalField;
+  assert.equal(damage(water),waterWithField);
 }
 
 for(const path of Object.values(q.survivorRenewalImpactFx)){
