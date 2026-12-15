@@ -339,6 +339,12 @@ assert.equal(q.yg(shieldPreview).shield,true);
   assert.equal(skillSplit.applied,true);
   ctx.affinityRates={resistSize:{large:100},resistRace:{dragon:50}};
   assert.equal(q.survivorIncomingPhysicalSplit(game,monster,{statusAtk:63},105,315,{element:"neutral"}),95);
+  ctx.affinityRates={resistSize:{small:100}};
+  const fractional={element:"neutral",applied:false};
+  assert.equal(q.survivorIncomingPhysicalSplit(game,monster,{statusAtk:63},105,315.25,fractional),315.25);
+  assert.equal(fractional.applied,true);
+  ctx.affinityRates={};
+  assert.equal(q.survivorIncomingPhysicalSplit(game,monster,{statusAtk:63},105,315.75,{element:"neutral"}),315.75);
 
 }
 

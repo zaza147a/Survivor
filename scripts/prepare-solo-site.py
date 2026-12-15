@@ -441,11 +441,19 @@ function survivorIncomingPhysicalSplit(game,monster,original,raw,scaled,split){
       return (row[key]??0)+(key==="all"?0:row.all??0);
   }
     const attackElement=split.element==null?"Neutral":renewalCanonicalElement(split.element);
-    const frontAtk=Math.round(scaled*original.statusAtk/raw),rearAtk=scaled-frontAtk;
-    const result=twMonsterPhysicalResistance({frontAtk,rearAtk,
+    const resistance={
       resistRace:group("Race",monster.Race)+(monster.Race==="Dragon"?4*rank:0),
       resistSize:group("Size",monster.Size),resistClass:group("Class",monster.Class),
-      resistAttackElement:group("Element",attackElement)});
+      resistAttackElement:group("Element",attackElement)};
+    // Preserve fractional MVP scaling until the original defense stage when no
+    // affinity modifier applies; only the TWRO resistance lane rounds early.
+    if(Object.values(resistance).every(rate=>rate===0)){
+      split.applied=true;
+      return scaled*survivorIncomingArmorAffinity(game,split.element);
+    }
+    const rounded=Math.round(scaled);
+    const frontAtk=Math.round(rounded*original.statusAtk/raw),rearAtk=rounded-frontAtk;
+    const result=twMonsterPhysicalResistance({frontAtk,rearAtk,...resistance});
     if(!result)return scaled;
     split.applied=true;
     return result.total*survivorIncomingArmorAffinity(game,split.element);
@@ -914,7 +922,7 @@ function survivorOriginalMvpBrain(enemy){
         const scaled=damage*game.mobDmg*(weapon?survivorMvpWeaponPower(game,enemy):1);
         // Only ordinary weapon-based strikes share the normal monster lane.
         const incoming=weapon&&defender?.complete&&!["LK_SPIRALPIERCE","NPC_BLOODDRAIN","NPC_EARTHQUAKE"].includes(key)
-          ?survivorIncomingPhysicalSplit(game,survivorMonsterCatalog[id],stats,raw,Math.round(scaled),split):scaled;
+          ?survivorIncomingPhysicalSplit(game,survivorMonsterCatalog[id],stats,raw,scaled,split):scaled;
         game.hurtPlayer(incoming,enemy,false,element,false,ranged,area,
           kind==="magic"?(area?"magic":"singleMagic"):key==="LK_SPIRALPIERCE"?"misc":"weapon",ignoreMdef,
           drain?amount=>{enemy.hp=Math.min(enemy.maxHp,enemy.hp+amount);}:undefined,split.applied);
