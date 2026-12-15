@@ -13,15 +13,17 @@ export function twWeaponAtk({base,primary,level,refineAtk=0,overrefineAtk=0,extr
  const rolled=critical||maximize?hi:lo+Math.min(hi-lo,floor(roll*(hi-lo+1)));
  return {lo,hi,rolled,damage:twSize(rolled+refineAtk+(bow||level===5?0:overrefineAtk)+extra,size)+arrowAtk};
 }
-export function twPhysical({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAtk=0,hand="right",statusElement=1,element=1,race=0,size=0,targetElement=0,enemyClass=0,atkRate=0,rangeRate=0,criticalRate=0,critical=false,skillRatio=1,hardDef=0,softDef=0,skillEquipRate=0,skillBuffRate=0,handMastery=1,constant=0,ignoreDefense=false}){
- const values=[statusAtk,weaponAtk,equipAtk,masteryAtk,strongAtk,statusElement,element,race,size,targetElement,enemyClass,atkRate,rangeRate,criticalRate,skillRatio,hardDef,softDef,skillEquipRate,skillBuffRate,handMastery,constant];
+export function twPhysical({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAtk=0,hand="right",statusElement=1,element=1,race=0,size=0,targetElement=0,enemyClass=0,atkRate=0,rearSkillRate=1,resistSize=0,resistClass=0,resistAttackElement=0,resistTargetElement=0,resistRace=0,resistRange=0,resistCritical=0,ammoAtk=0,rangeRate=0,criticalRate=0,critical=false,skillRatio=1,hardDef=0,softDef=0,skillEquipRate=0,skillBuffRate=0,handMastery=1,constant=0,ignoreDefense=false}){
+ const values=[statusAtk,weaponAtk,equipAtk,masteryAtk,strongAtk,statusElement,element,race,size,targetElement,enemyClass,atkRate,rearSkillRate,resistSize,resistClass,resistAttackElement,resistTargetElement,resistRace,resistRange,resistCritical,ammoAtk,rangeRate,criticalRate,skillRatio,hardDef,softDef,skillEquipRate,skillBuffRate,handMastery,constant];
  if(!values.every(Number.isFinite)||!["right","left"].includes(hand)||element<0||statusElement<0||hardDef<0)return null;
  const crit=critical&&hand==="right";
  const front=twRate(statusAtk*(hand==="right"?2:1),statusElement)+masteryAtk+strongAtk;
  const base=weaponAtk+equipAtk;
- const cardRate=(1+race/100)*(1+size/100)*(1+targetElement/100)*(1+enemyClass/100);
- const rear=twRate(twRate(base,cardRate)+floor(base*atkRate/100),element*(hand==="left"?.75:1));
- const total=twRate(front+rear,(1+rangeRate/100)*(1+(crit?criticalRate:0)/100));
+ const cardRate=(1+race/100)*(1+size/100)*rearSkillRate*(1+targetElement/100)*(1+enemyClass/100);
+ // TWRO PDF p.2–3: rear-only resistance precedes ammo and elemental affinity.
+ const rearResist=(1-resistSize/100)*(1-resistClass/100)*(1-resistAttackElement/100)*(1-resistTargetElement/100);
+ const rear=twRate(twRate(twRate(base,cardRate)+floor(base*atkRate/100),rearResist)+ammoAtk,element*(hand==="left"?.75:1));
+ const total=twRate(front+rear,(1+rangeRate/100)*(1+(crit?criticalRate:0)/100)*(1-resistRace/100)*(1-resistRange/100)*(1-(crit?resistCritical:0)/100));
  const beforeDefense=floor(total*skillRatio);
  const afterDefense=ignoreDefense?beforeDefense:floor(beforeDefense*(4000+hardDef)/(4000+10*hardDef))-softDef;
  const afterSkill=twRate(twRate(afterDefense,1+skillEquipRate/100),1+skillBuffRate/100)+constant;
