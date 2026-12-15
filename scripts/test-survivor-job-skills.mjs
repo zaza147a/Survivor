@@ -2740,6 +2740,24 @@ test("Beast Bane is an original passive and grants four mastery damage per rank 
   assert.equal(abilities.survivorBeastBaneBonus(null,10),0);
 });
 
+test("雙持物理技能保留原始倍率並獨立標記左手武器 ATK",()=>{
+ const enemy={x:30,y:0,hp:10000,def:{}};
+ for(const [id,rank] of [["bash",10],["sonic_blow",10],["ro_nj_kasumikiri",10]]){
+  const run=ctx=>cast(id,rank,{enemies:[enemy],atk:200,ext:{renewalFrontAtk:{melee:40,ranged:60},renewalLoadout:{complete:true,...ctx}}});
+  const single=run({}),dual=run({dualWield:true,offhandSkillAtk:80});
+  assert.ok(single.length>0,id);
+  assert.deepEqual(dual.map(h=>h.damage),single.map(h=>h.damage),id+" 原始技能倍率不重複扣除");
+  for(const {effect} of dual){
+   assert.equal(effect.survivorWeaponBaseAtk,200,id);
+   assert.equal(effect.survivorWeaponFrontShare,.2,id);
+   assert.equal(effect.survivorSkillOffhandAtk,80,id);
+  }
+  for(const ctx of [{dualWield:true},{dualWield:true,offhandSkillAtk:161}]){
+   for(const {effect} of run(ctx))assert.equal(effect.survivorWeaponFrontShare,undefined,id+" 不完整裝備保留備援");
+  }
+ }
+});
+
 test("ordinary weapon routing covers the shared attack handler at every learned rank", () => {
   // These source Weapon skills already have dedicated handlers or traps.
   const separate = new Set([
