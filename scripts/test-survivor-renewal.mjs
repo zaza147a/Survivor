@@ -815,3 +815,13 @@ test("Krierg Back Stab applies bleeding only on landed damage with the weapon eq
  const unequipped={};run(game,{id:"back_stab"},unequipped,3,{duration:4500},()=>{throw Error("unexpected proc");});
  assert.equal(unequipped.afterHit,undefined);
 });
+
+import {renewalEquipmentCastHeal} from "./survivor-renewal-stats.mjs";
+test("original healing and fixed cast equipment bonuses",()=>{
+ const item=id=>Object.values(items.items).find(row=>row.Id===id);
+ assert.deepEqual(renewalEquipmentCastHeal([]),{healRate:1,fixedCastRate:1});
+ assert.deepEqual(renewalEquipmentCastHeal([item(15012)]),{healRate:1.05,fixedCastRate:.97});
+ assert.deepEqual(renewalEquipmentCastHeal([item(16000)]),{healRate:1.1,fixedCastRate:1});
+ assert.deepEqual(renewalEquipmentCastHeal([item(15012),item(16000)]),{healRate:1.15,fixedCastRate:.97});
+ assert.equal(renewalEquipmentCastHeal([item(15012),item(15012)]).fixedCastRate,.97);
+});
