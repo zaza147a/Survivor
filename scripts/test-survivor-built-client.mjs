@@ -181,12 +181,13 @@ for (const [job,card,id,rank,field,category] of [
   const c=q.survivorPreviewCharacter(job);
   q.rC(c);
   c.level=99;
-  const slot=q.ua.find(row=>row.gear===category)?.id;
+  const gearCategory=category==="accessory"?"acc":category;
+  const slot=q.ua.find(row=>row.gear===gearCategory)?.id;
   assert.ok(slot,"equipment slot "+category);
   let inst=c.inventory.find(item=>item.uid===c.equipped[slot]);
   if(category!=="weapon"){
     const candidates=category==="accessory"?[2621,2626,2624]:[2502,2504];
-    const itemId=candidates.find(id=>q.Ae[id]?.slot===category&&q.Ae[id].cardSlots>0&&q.Ao(c,q.Ae[id]));
+    const itemId=candidates.find(id=>q.Ae[id]?.slot===gearCategory&&q.Ae[id].cardSlots>0&&q.Ao(c,q.Ae[id]));
     assert.ok(itemId,"slotted equipment fixture "+category);
     inst={uid:"audit-grant-"+card,itemId,cards:[],owner:c.id,refine:0};
     c.inventory=[...c.inventory,inst];
