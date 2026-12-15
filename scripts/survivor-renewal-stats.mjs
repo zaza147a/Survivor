@@ -744,6 +744,15 @@ export function renewalNaturalStatus({status,rate,durationMs,sourceLevel,targetL
 
 // Survivor provisional durations until the complete Renewal status duration
 // and target resistance stages are implemented. One roll per supported effect.
+// Doom Slayer's conditional stun is evaluated at hit time, without mutating base rates.
+export function renewalEffectiveWeaponStatusRates(rates,items,stats){
+ const result={...rates};
+ if(!(stats?.str>=95))return result;
+ for(const item of items??[]){
+  if(item?.Id===1371&&item.Type==="Weapon"&&item.Script?.replace(/\s/g,"")==="bonusbAspdRate,-40;bonusbUseSPrate,100;if(readparam(bStr)>=95){bonusbBaseAtk,340;bonus2bAddEff,Eff_Stun,3000;bonusbBreakArmorRate,500;}")result.stun=(result.stun??0)+3000;
+ }
+ return result;
+}
 export function renewalWeaponStatusHit(rates,random=Math.random){
  const hit={};
  for(const [key,duration,chanceKey] of [["freeze",3,"freezeChance"],["stun",4.5,"stunChance"],["blind",5,"blindChance"]]){
