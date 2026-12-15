@@ -485,7 +485,8 @@ function survivorRenewalStats(game, stats) {
 
 function survivorDualHandDamage(right,left,rightRank,leftRank){
   const rank=n=>Math.max(0,Math.min(5,Math.floor(n||0)));
-  return {right:Math.max(0,right)*(50+10*rank(rightRank))/100,left:Math.max(0,left)*(30+10*rank(leftRank))/100};
+  const settle=(damage,rate)=>damage>0?Math.max(1,Math.trunc(damage*rate/100)):0;
+  return {right:settle(right,50+10*rank(rightRank)),left:settle(left,30+10*rank(leftRank))};
 }
 function survivorBladeStopActive(game){
   const lock=game.survivorBladeStop;
