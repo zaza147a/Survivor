@@ -165,6 +165,27 @@ const json=name=>JSON.parse(readFileSync(new URL(name,prefix)));
 const manifest=json('manifest.json');
 q.re.icons=new Map(Object.entries(manifest.icons));
 q.survivorRegisterSourceSkills();
+
+ // Audit real equipped card grants, not injected permanent skill ranks.
+ {
+   const c=q.survivorPreviewCharacter("swordsman");
+   q.rC(c);
+   const inst=c.inventory.find(item=>item.uid===c.equipped.weapon);
+   assert.ok(inst,"card grant fixture weapon");
+   const original=inst.cards;
+   const snapshot=JSON.stringify(c.roSkills??{});
+   try {
+     inst.cards=[];
+     const before=q.yg(c);
+     inst.cards=[4084];
+     const after=q.yg(c);
+     assert.equal(after.survivorAttackRanks.magnum,Math.max(3,before.survivorAttackRanks.magnum??0),"Marine Sphere grant");
+     inst.cards=[];
+     assert.equal(q.yg(c).survivorAttackRanks.magnum,before.survivorAttackRanks.magnum,"removed card restores attack rank");
+     assert.equal(JSON.stringify(c.roSkills??{}),snapshot,"temporary grants never change learned skills");
+   } finally {inst.cards=original;}
+ }
+
 for (const job of firstJobs) {
   const character = q.OI(job, true);
   q.rC(character);
