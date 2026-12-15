@@ -3376,8 +3376,11 @@ function survivorPoisonFireField(game,weapon,skill,target,rank){
 
 function survivorWeaponSkillComponents(game,base,ranged=false){
   const ext=game.stats.ext,front=ext?.renewalFrontAtk?.[ranged?"ranged":"melee"];
-  if(!Number.isFinite(base)||base<=0||!Number.isFinite(front)||front<0||front>base||!ext?.renewalLoadout?.complete||ext.renewalLoadout.dualWield)return {};
-  return {survivorWeaponFrontShare:front/base,survivorWeaponBaseAtk:base};
+  const ctx=ext?.renewalLoadout;
+  if(!Number.isFinite(base)||base<=0||!Number.isFinite(front)||front<0||front>base||!ctx?.complete)return {};
+  const offhand=ctx.dualWield?ctx.offhandSkillAtk:0;
+  if(!Number.isFinite(offhand)||offhand<0||offhand>base-front)return {};
+  return {survivorWeaponFrontShare:front/base,survivorWeaponBaseAtk:base,...(ctx.dualWield?{survivorSkillOffhandAtk:offhand}:{})};
 }
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
