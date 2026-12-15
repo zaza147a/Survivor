@@ -3540,6 +3540,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       if (weapon.id === "back_stab") {
         Object.assign(hit, {stunChance: (5 + 2 * rank) / 100, stun: skill.duration / 1000,
           survivorAttackKind: "weapon", fromX: game.player.x, fromY: game.player.y});
+        if(game.stats.ext?.renewalLoadout?.equipmentIds?.includes(13046))hit.afterHit=(battle,victim,dealt)=>{if(dealt>0)survivorGunBleeding(battle,victim,rank,120,Math.random,"back_stab",.1);};
       }
       if (raidTargets) {
         const chance = (10 + 3 * rank) / 100;
