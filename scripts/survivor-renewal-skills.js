@@ -2304,7 +2304,7 @@ function survivorGrimtooth(game,weapon,skill,target,rank){
   const damage=Math.round(Math.max(1,game.stats.atk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
   for(const enemy of new Set([target,...game.enemiesInRadius(x,y,Math.SQRT2*half)])){
     if(enemy.dead||enemy.removed||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
-    game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,part:"技能",element:weapon.element,survivorAttackKind:"weapon",fromX:x,fromY:y,...(!survivorEnemyStatusImmune(enemy)?{slow:1}:{})});
+    game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,part:"技能",element:weapon.element,survivorAttackKind:"weapon",survivorWeaponRange:rank>=3?"ranged":"melee",...survivorWeaponSkillComponents(game,Math.max(1,game.stats.atk)),fromX:x,fromY:y,...(!survivorEnemyStatusImmune(enemy)?{slow:1}:{})});
     coffeePlayImpact(game,enemy,"str_dkhit");
   }
   return true;
@@ -2652,10 +2652,10 @@ function survivorBullseye(game, weapon, skill, enemy, random = Math.random) {
   const monster = survivorOriginalMonster(enemy);
   const multiplier = survivorBullseyeMultiplier(monster?.Race, !!enemy.def?.boss || monster?.Modes?.StatusImmune === true);
   const mod = weapon.mod(game);
-  const damage = (Math.max(1, game.stats.atkRanged ?? game.stats.atk) +
-    survivorGunslingerAttackBonus(game, enemy)) * multiplier;
+  const attack=Math.max(1,game.stats.atkRanged??game.stats.atk),bonus=survivorGunslingerAttackBonus(game,enemy);
+  const damage=(attack+bonus)*multiplier;
   game.damageEnemy(enemy, Math.round(damage * (1 + mod.dmg)), {
-    ...mod.hit, src: weapon.id, part: "技能", element: weapon.element, survivorAttackKind: "weapon",
+    ...mod.hit, src: weapon.id, part: "技能", element: weapon.element, survivorAttackKind: "weapon", survivorWeaponRange:"ranged", ...(!bonus?survivorWeaponSkillComponents(game,attack,true):{}),
     afterHit: (_battle, target, dealt) => {
       if (dealt > 0 && multiplier === 5 && target.hp > 1 && random() < .001) target.hp = 1;
     },
@@ -2692,7 +2692,7 @@ function survivorDesperado(game, weapon, skill, rank, random = Math.random) {
   const attack = Math.max(1, game.stats.atkRanged ?? game.stats.atk);
   const rate = survivorRenewalValue(skill.ratio, rank) / 100;
   const hit = {...mod.hit, src: weapon.id, part: "技能", element: weapon.element,
-    survivorAttackKind: "weapon", fromX: x, fromY: y};
+    survivorAttackKind: "weapon", survivorWeaponRange:"ranged", fromX: x, fromY: y};
   const pulse = () => {
     if (game.player.dead) return;
     for (const enemy of new Set(game.enemiesInRadius(x, y, Math.SQRT2 * 112))) {
@@ -2700,7 +2700,7 @@ function survivorDesperado(game, weapon, skill, rank, random = Math.random) {
       const chance = survivorDesperadoChance(Math.floor((enemy.x - x + 16) / 32), Math.floor((enemy.y - y + 16) / 32));
       if (chance <= 0 || random() >= chance) continue;
       const bonus = survivorGunslingerAttackBonus(game, enemy);
-      game.damageEnemy(enemy, Math.round((attack + bonus) * rate * (1 + mod.dmg)), hit);
+      game.damageEnemy(enemy, Math.round((attack + bonus) * rate * (1 + mod.dmg)), {...hit,...(!bonus?survivorWeaponSkillComponents(game,attack,true):{})});
     }
   };
   coffeePlayImpact(game, game.player, survivorRenewalImpactFx[weapon.id]);
@@ -2725,7 +2725,7 @@ function survivorGroundDrift(game, weapon, skill, target, rank) {
     water: {freezeChance: .5, freeze: statusSeconds(4)}, fire: {knock: 96},
   }[element];
   const hit = {...mod.hit, ...status, src: weapon.id, part: "技能", element,
-    survivorAttackKind: "weapon", fromX: x, fromY: y};
+    survivorAttackKind: "weapon", survivorWeaponRange:"ranged", fromX: x, fromY: y};
   coffeePlayImpact(game, {x, y}, survivorRenewalImpactFx[weapon.id]);
   const pulse = () => {
     if (game.player.dead || game.time > end) return;
@@ -2738,7 +2738,7 @@ function survivorGroundDrift(game, weapon, skill, target, rank) {
     }
     for (const enemy of targets) {
       const bonus = survivorGunslingerAttackBonus(game, enemy);
-      game.damageEnemy(enemy, Math.round((attack + bonus) * rate * (1 + mod.dmg)), hit);
+      game.damageEnemy(enemy, Math.round((attack + bonus) * rate * (1 + mod.dmg)), {...hit,...(!bonus?survivorWeaponSkillComponents(game,attack,true):{})});
       if (element === "poison") survivorEnvenomPoison(game, enemy, rank, Math.random, {chance: .5, duration: statusSeconds(3), source: weapon.id});
     }
     coffeePlayImpact(game, {x,y}, survivorRenewalImpactFx[weapon.id]);
