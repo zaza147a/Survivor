@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {RenewalMvpScheduler,mvpFirePillarDamage} from "./survivor-renewal-mvp-scheduler.mjs";
+import {RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell} from "./survivor-renewal-mvp-scheduler.mjs";
 import {readFileSync} from "node:fs";
 const catalog=JSON.parse(readFileSync(new URL("./survivor-renewal-mvp-skills.json",import.meta.url),"utf8"));
 const all=new Set(["NPC_EARTHQUAKE","MG_FIREBOLT","WZ_METEOR","WZ_FIREPILLAR","NPC_SUMMONSLAVE"]);
@@ -41,3 +41,8 @@ assert.equal(mvpFirePillarDamage(501,5),1191);
 assert.equal(mvpFirePillarDamage(1000,10),3840);
 const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
 assert.match(generator,/strike\(1,"fire","magic",\{hits:level\+2,area:true,ignoreMdef:true,damageForRoll:matk=>mvpFirePillarDamage\(matk,level\)\}\)/);
+
+assert.deepEqual(mvpWeatherSpell("WZ_METEOR",11),{pulses:7,interval:1,hits:15,spread:14,rate:125});
+assert.deepEqual(mvpWeatherSpell("WZ_METEOR",10),{pulses:7,interval:1,hits:7,spread:3,rate:125});
+assert.deepEqual(mvpWeatherSpell("WZ_STORMGUST",10),{pulses:10,interval:.45,hits:1,rate:570});
+assert.equal(mvpWeatherSpell("WZ_STORMGUST",5).rate,320);

@@ -32,3 +32,13 @@ export class RenewalMvpScheduler {
 export function mvpFirePillarDamage(matk, level) {
   return Math.trunc((matk + 100 + 50 * level) * (40 + 20 * level) / 100);
 }
+
+// Pinned Renewal skill_db.yml: Lv11 Meteor uses its special hit/spread
+// entries and the last defined duration (Lv10). Storm uses one hit per pulse.
+export function mvpWeatherSpell(key, level) {
+  if(key==="WZ_METEOR"){
+    const pulses=Math.min(7,2+Math.floor(level/2));
+    return {pulses,interval:1,hits:level===11?15:pulses,spread:level===11?14:3,rate:125};
+  }
+  return {pulses:10,interval:.45,hits:1,rate:70+50*level};
+}

@@ -756,7 +756,7 @@ const survivorPrimaryStatHelp={
     source = replace_once(source, 'this.hurtPlayer(b,e),!0):p>o',
                           'this.hurtPlayer(b,e,false,undefined,false,u&&!!e.def.ranged?.arrow),!0):p>o')
     # First executable original-data MVP attacks. Other rows remain gated.
-    source = 'import {RenewalMvpScheduler,mvpFirePillarDamage} from "./survivor-renewal-mvp-scheduler.mjs";\n' + source
+    source = 'import {RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell} from "./survivor-renewal-mvp-scheduler.mjs";\n' + source
     source = "const survivorMvpRows=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-mvp-skills.json").read_text(encoding="utf-8"))["monsters"], separators=(",", ":")) + ";\n" + source
     source += """
 function survivorRecordMvpHit(game,enemy,hit){
@@ -843,12 +843,12 @@ function survivorOriginalMvpBrain(enemy){
         if(alive(game))warn(enemy.x,enemy.y,13*32,warning,"dust",()=>strike(10,"neutral","magic",{area:true,ignoreMdef:true,weaponBasis:true}));
       });
     }else if(key==="WZ_METEOR"){
-      // Pandas Lv11 has 15 hits per meteor and a 14-cell landing spread.
-      // Duration1 ends at Lv10 (7000ms), with one meteor per second.
-      for(let meteor=0;meteor<7;meteor++){
-        const mx=x+(Math.floor(ge()*29)-14)*32,my=y+(Math.floor(ge()*29)-14)*32;
-        game.schedule(meteor,()=>{if(alive(game))warn(mx,my,96,warning,null,
-          ()=>strike(1.25,"fire","magic",{hits:15,area:true}),
+      const spell=mvpWeatherSpell(key,level);
+      for(let meteor=0;meteor<spell.pulses;meteor++){
+        const offset=()=> (Math.floor(ge()*(2*spell.spread+1))-spell.spread)*32;
+        const mx=x+offset(),my=y+offset();
+        game.schedule(meteor*spell.interval,()=>{if(alive(game))warn(mx,my,96,warning,null,
+          ()=>strike(1,"fire","magic",{hits:spell.hits,area:true,damageForRoll:matk=>Math.trunc(matk*spell.rate/100)}),
           ()=>Oy(game,`str_meteor${1+meteor%4}`,mx,my,96));});
       }
     }else if(key==="WZ_FIREPILLAR"){
@@ -867,8 +867,10 @@ function survivorOriginalMvpBrain(enemy){
         game.schedule(.1,check);
       });
     }else if(key==="WZ_STORMGUST"){
-      for(let pulse=0;pulse<10;pulse++)game.schedule(.45*pulse,()=>{
-        if(alive(game))warn(x,y,160,warning,"peach",()=>strike(5.7,"water","magic",{area:true}));
+      const spell=mvpWeatherSpell(key,level);
+      for(let pulse=0;pulse<spell.pulses;pulse++)game.schedule(spell.interval*pulse,()=>{
+        if(alive(game))warn(x,y,160,warning,"peach",
+          ()=>strike(1,"water","magic",{area:true,damageForRoll:matk=>Math.trunc(matk*spell.rate/100)}));
       });
     }else{
       const magic=key==="MG_FIREBOLT"||key==="MG_COLDBOLT";

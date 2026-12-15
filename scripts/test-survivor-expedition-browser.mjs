@@ -41,6 +41,9 @@ try {
       const placement='const px=enemy.x+(Math.floor(ge()*5)-2)*32,py=enemy.y+(Math.floor(ge()*5)-2)*32;';
       assert.ok(body.includes(placement), "Fire Pillar placement fixture");
       body=body.replace(placement,'const px=game.player.x,py=game.player.y;');
+      const spread='const offset=()=> (Math.floor(ge()*(2*spell.spread+1))-spell.spread)*32;';
+      assert.ok(body.includes(spread), "Meteor landing fixture");
+      body=body.replace(spread,'const offset=()=>0;');
     }
     await route.fulfill({response, body: body + `
 const expeditionOutcomes = [];
@@ -89,7 +92,7 @@ export const expeditionQA = {
     const original = W.hurtPlayer.bind(W);
     W.hurtPlayer = (raw, mob, ...args) => {
       if (args[5] === "magic" && (mob?.def.id === "orc_lord" || mob?.def.id === "amon_ra")) {
-        calls.push({id: mob.def.id, time: W.time, element: args[1], kind: args[5], raw, ignoreMdef: args[6]});
+        calls.push({id: mob.def.id, time: W.time, element: args[1], kind: args[5], raw: raw/W.mobDmg, ignoreMdef: args[6]});
       }
       return original(raw, mob, ...args);
     };
@@ -103,10 +106,18 @@ export const expeditionQA = {
         this.auditUsedAt=now;
         return orc ? this.rows.find(row => row.key === "NPC_EARTHQUAKE") : storm;
       }
-      if (orc || this.auditPillar || now-this.auditUsedAt<6) return null;
-      this.auditPillar=true;
-      selectedCasts.push({key:"WZ_FIREPILLAR",time:now});
-      return this.rows.find(row => row.key === "WZ_FIREPILLAR");
+      if (orc) return null;
+      if (!this.auditPillar && now-this.auditUsedAt>=6) {
+        this.auditPillar=true;
+        selectedCasts.push({key:"WZ_FIREPILLAR",time:now});
+        return this.rows.find(row => row.key === "WZ_FIREPILLAR");
+      }
+      if (!this.auditMeteor && now-this.auditUsedAt>=10) {
+        this.auditMeteor=true;
+        selectedCasts.push({key:"WZ_METEOR",time:now});
+        return this.rows.find(row => row.key === "WZ_METEOR");
+      }
+      return null;
     };
     const orc=W.spawnBoss("orc_lord",W.player.x+55,W.player.y);
     const amon=W.spawnBoss("amon_ra",W.player.x-150,W.player.y);
@@ -160,16 +171,26 @@ export const expeditionQA = {
   if (scenario === "mvp") {
     await page.evaluate(() => window.expeditionQA.startMvpEffects());
     const initial = await page.evaluate(() => window.readMvpEffects());
-    await page.waitForFunction(() => window.readMvpEffects().elapsed >= 12, undefined, {timeout:30000});
+    await page.waitForFunction(() => window.readMvpEffects().elapsed >= 19, undefined, {timeout:60000});
     const result=await page.evaluate(() => window.readMvpEffects());
     report.mvpEffects=result;
     assert.equal(result.calls.filter(hit=>hit.id==="orc_lord").length,3);
     const storm=result.calls.filter(hit=>hit.id==="amon_ra"&&hit.element==="water");
-    const pillar=result.calls.filter(hit=>hit.id==="amon_ra"&&hit.element==="fire");
+    const pillar=result.calls.filter(hit=>hit.id==="amon_ra"&&hit.element==="fire"&&hit.ignoreMdef);
+    const meteor=result.calls.filter(hit=>hit.id==="amon_ra"&&hit.element==="fire"&&!hit.ignoreMdef);
+    const impacts=Map.groupBy(meteor,hit=>hit.time);
+    assert.equal(impacts.size,7);
+    for(const hits of impacts.values()){
+      assert.equal(hits.length,15);
+      assert.ok(hits.every(hit=>hit.raw===hits[0].raw&&Math.abs(hit.raw-Math.round(hit.raw))<1e-9&&hit.raw>0));
+    }
+    const times=[...impacts.keys()];
+    assert.ok(times.slice(1).every((time,i)=>Math.abs(time-times[i]-1)<.1));
     assert.equal(storm.length,10);
     assert.equal(pillar.length,12,JSON.stringify({casts:result.selectedCasts,amon:result.amon}));
     assert.ok(pillar.every(hit=>hit.ignoreMdef&&hit.raw===pillar[0].raw&&hit.raw>0));
     assert.ok(pillar[0].time>storm.at(-1).time);
+    assert.ok(times[0]>pillar.at(-1).time);
     assert.ok(result.calls.every(hit=>hit.time-initial.since>=1));
     assert.deepEqual(result.amon, initial.amon);
     assert.deepEqual(errors, []);
