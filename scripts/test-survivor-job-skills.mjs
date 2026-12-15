@@ -3948,7 +3948,7 @@ test("Occult Impaction uses rank-scaled weapon damage and two-cell range",()=>{
 test("浸透勁：波利後 DEF 轉換與武器屬性乘區",()=>{
  const hits=[],game={time:0,player:{x:0,y:0},stats:{atk:100,ext:{}},damageEnemy:(e,d,h)=>hits.push({d,h})};
  const e={x:32,y:0,hp:1000,def:{id:"poring"}};
- for(const [element,expected] of [["neutral",505],["wind",880],["fire",255]]){
+ for(const [element,expected] of [["neutral",505],["wind",880],["fire",455]]){
   const w={id:"ro_mo_investigate",rank:5,element,mod:()=>({dmg:0})};
   assert.equal(abilities.survivorRenewalAttack(game,w,renewal.ro_mo_investigate,{e}),true);
   assert.equal(hits.at(-1).d,expected,element);
@@ -4797,7 +4797,7 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
    for(let rank=1;rank<=5;rank++){
      test(`Hunter trap individual matrix: ${id} Lv.${rank}`,()=>{
        const point={x:64,y:0},monsters=[],hits=[],queue=[];
-       const game={time:0,player:{x:0,y:0},stats:{dex:100,int:35,atkRanged:150},charExp:{level:100},
+       const game={time:0,player:{x:0,y:0},stats:{dex:100,int:35,atkRanged:150,ext:{renewalFrontAtk:{ranged:60},renewalLoadout:{complete:true}}},charExp:{level:100},
          enemiesInRadius:()=>monsters,schedule:(delay,cb)=>queue.push({delay,cb}),
          damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit})};
        const weapon={id,rank,mod:()=>({dmg:0})};
@@ -4810,6 +4810,7 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
          assert.equal(row.hit.element,element);
          if(id==="ro_ht_freezingtrap"){
            assert.equal(row.damage,150);assert.equal(row.hit.freeze,3*rank);assert.equal(row.hit.freezeChance,1);
+           assert.equal(row.hit.survivorAttackKind,"weapon");assert.equal(row.hit.survivorTrapElement,true);assert.equal(row.hit.survivorWeaponFrontShare,undefined);
          }else{
            const divisor=split?2:1;
            assert.ok(row.damage>=Math.round(720*rank/divisor)&&row.damage<=Math.round(872*rank/divisor));
