@@ -687,3 +687,29 @@ test("Greatest General rolls by base job and refreshes the oldest of five sphere
  game.time=606;
  assert.deepEqual(spheres(game),[]);
 });
+
+test("Sropho applies Crystalize only to eligible melee weapon hits",()=>{
+ const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
+ const helper=generator.slice(generator.indexOf("function survivorCrystalized("),generator.indexOf("function survivorGreatestGeneralProc("));
+ const slots={renewalLoadout:{cardSpecial:{srophoCount:1}}};
+ const game={time:10,weaponBasic:"attack",stats:{ext:slots}};
+ const enemy={hp:100,vit:10};
+ const registry={attack:{tags:[]}};
+ const {proc,bonus}=new Function("we","survivorEnemyStatusImmune","survivorOriginalMonster",helper+
+   "return {proc:survivorSrophoProc,bonus:survivorCrystalElementBonus};")(registry,e=>!!e.boss,e=>({Vit:e.vit}));
+ const basic={src:"attack",survivorCritical:false};
+ assert.equal(proc(game,enemy,basic,10,()=>.05),false);
+ registry.attack.tags=["ranged"];
+ assert.equal(proc(game,enemy,basic,10,()=>0),false);
+ assert.equal(proc(game,enemy,{src:"bash",survivorShortWeapon:true},10,()=>.0499),true);
+ assert.equal(enemy.survivorCrystalUntil,12);
+ assert.equal(enemy.hp,100);
+ assert.equal(bonus(game,enemy,"magic","Wind"),50);
+ assert.equal(bonus(game,enemy,"weapon","Wind"),0);
+ assert.equal(proc(game,enemy,basic,10,()=>0),false);
+ game.time=12;
+ assert.equal(bonus(game,enemy,"magic","Wind"),0);
+ assert.equal(proc(game,{...enemy,boss:true},{survivorShortWeapon:true},10,()=>0),false);
+ assert.equal(proc(game,enemy,{survivorShortWeapon:true,survivorEquipmentProc:true},10,()=>0),false);
+ assert.match(generator,/renewalCanonicalElement\(s\.element\)==="Fire"\)delete e\.survivorCrystalUntil/);
+});

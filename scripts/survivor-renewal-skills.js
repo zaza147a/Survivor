@@ -3491,7 +3491,9 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     for (const enemy of enemies) {
       const distance = Math.hypot(enemy.x - x, enemy.y - y);
       let multiplier = ratio / (signedHits < 0 ? hits : 1);
-      const hit = {src: weapon.id, element: attackElement, part: weapon.survivorHindsightProc ? "自動念咒" : weapon.survivorEquipmentProcRank ? "裝備自動詠唱" : "技能", fromX: x, fromY: y, ...(weapon.survivorEquipmentProcRank?{survivorEquipmentProc:true,survivorAttackKind:skill.magic?"magic":"weapon"}:{}), ...(skill.magic===true?{survivorAttackKind:"magic"}:{})};
+      const range=Math.abs(survivorRenewalValue(skill.range,rank,0));
+      const shortWeapon=!skill.magic&&range<4&&skill.key!=="KN_BRANDISHSPEAR";
+      const hit = {src: weapon.id, element: attackElement, survivorShortWeapon:shortWeapon, part: weapon.survivorHindsightProc ? "自動念咒" : weapon.survivorEquipmentProcRank ? "裝備自動詠唱" : "技能", fromX: x, fromY: y, ...(weapon.survivorEquipmentProcRank?{survivorEquipmentProc:true,survivorAttackKind:skill.magic?"magic":"weapon"}:{}), ...(skill.magic===true?{survivorAttackKind:"magic"}:{})};
       if (weapon.id === "double_strafe") hit.sound = "hit_arrow";
       if (weapon.id === "acid_terror") {
         if(game.skillLevel?.("ro_am_learningpotion")>0)multiplier+=1;

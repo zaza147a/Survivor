@@ -115,7 +115,7 @@
 | 4310 | Panzer Goblin Card | 待核對 | `bonus bCritAtkRate,10;`<br>`bonus2 bCriticalAddRace,RC_Demon,7;` |
 | 4375 | Orc Baby Card | 待核對 | `.@i = (getrefine()>=9?15:10);`<br>`bonus2 bSubEle,Ele_Neutral,.@i;`<br>`bonus bFlee,.@i;` |
 | 4521 | Sedora Card | 待核對 | `bonus bCritAtkRate,15;` |
-| 4522 | Sropho Card | 未實裝（近距離結晶化） | `bonus4 bAddEff,Eff_Crystalize,500,ATF_SHORT,3000;` |
+| 4522 | Sropho Card | 部分實裝（近距離普攻及共用技能入口的結晶化；特殊攻擊入口及視覺待驗證） | `bonus4 bAddEff,Eff_Crystalize,500,ATF_SHORT,3000;` |
 | 4523 | Pot Dofle Card | 待核對 | `bonus bDefEle,Ele_Water;`<br>`bonus2 bSubRace,RC_Fish,10;` |
 | 4524 | King Dramoh Card | 已接入（劍士系精煉 STR） | `bonus bStr,2;`<br>`if (BaseClass == Job_Swordman)`<br>`bonus bStr,getrefine()/3;` |
 | 4525 | Kraken Card | 已接入（FLEE、裝備授予潛擊、潛擊觸發出血；隱匿不列為潛擊前置） | `bonus bFlee,10;`<br>`skill "TF_HIDING",1;`<br>`skill "RG_RAID",1;`<br>`bonus5 bAutoSpellOnSkill,"RG_RAID","NPC_WIDEBLEEDING",1,250,1;` |
