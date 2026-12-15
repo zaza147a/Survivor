@@ -189,11 +189,13 @@ const manifest=json('manifest.json');
 {
  const groups={};
  for(const [kind,original,native,art] of [["equipment",q.survivorOriginalEquipment,q.Ae,manifest.items],["cards",q.survivorOriginalCards,q.Zt,manifest.cards]]){
-  const rows=Object.entries(original).map(([id,row])=>({id:Number(id),native:!!native[id],art:!!art?.[id],commands:[...new Set(Array.from((row.Script??"").matchAll(/\\bbonus[2-5]?\\s+(b\\w+)/g),m=>m[1]))].sort()}));
+  const rows=Object.entries(original).map(([id,row])=>({id:Number(id),native:!!native[id],art:!!art?.[id],commands:[...new Set(Array.from((row.Script??"").matchAll(/\bbonus[2-5]?\s+(b\w+)/g),m=>m[1]))].sort()}));
   groups[kind]={original:rows.length,native:rows.filter(row=>row.native).length,nativeWithArt:rows.filter(row=>row.native&&row.art).length,notNative:rows.filter(row=>!row.native).map(row=>row.id),nativeEffects:rows.filter(row=>row.native).map(({id,commands})=>({id,commands}))};
  }
  console.log("SURVIVOR_EQUIPMENT_SCOPE "+JSON.stringify(groups));
  assert.ok(groups.equipment.native>0&&groups.cards.native>0,"nonempty mapped equipment and card scope");
+ assert.ok(groups.equipment.nativeEffects.some(row=>row.id===1131&&row.commands.includes("bAutoSpell")),"known weapon effect must appear in scope");
+ assert.ok(groups.cards.nativeEffects.some(row=>row.id===4077&&row.commands.includes("bVariableCastrate")),"known card effect must appear in scope");
 }
 
 q.re.icons=new Map(Object.entries(manifest.icons));
