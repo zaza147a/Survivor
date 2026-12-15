@@ -825,3 +825,21 @@ test("original healing and fixed cast equipment bonuses",()=>{
  assert.deepEqual(renewalEquipmentCastHeal([item(15012),item(16000)]),{healRate:1.15,fixedCastRate:.97});
  assert.equal(renewalEquipmentCastHeal([item(15012),item(15012)]).fixedCastRate,.97);
 });
+
+test("equipment fixed cast reduction applies to the actual skill cast function only",()=>{
+ const skills=readFileSync(new URL("./survivor-renewal-skills.js",import.meta.url),"utf8");
+ const start=skills.indexOf("function survivorSetSkillCastTime("),end=skills.indexOf("function survivorMultiTargetSkill(",start);
+ assert.ok(start>=0&&end>start);
+ const configure=new Function("survivorRenewalValue","survivorBaseSkillRank","renewalVariableCastFactor","survivorWizardVariableCast",skills.slice(start,end)+"return survivorSetSkillCastTime;")((value)=>value??0,()=>1,()=>1,(_game,_id,variable)=>variable);
+ const game={stats:{ext:{renewalLoadout:{castHeal:{fixedCastRate:.97}}}}};
+ const weapon={id:"test",mod:()=>({})};
+ configure(weapon,{cast:1000,fixed:1000});
+ assert.equal(weapon.finalCastTime(game),1.97);
+ configure(weapon,{cast:0,fixed:1000});
+ assert.equal(weapon.finalCastTime(game),.97);
+ configure(weapon,{cast:1000,fixed:0});
+ assert.equal(weapon.finalCastTime(game),1);
+ delete game.stats.ext.renewalLoadout.castHeal;
+ configure(weapon,{cast:1000,fixed:1000});
+ assert.equal(weapon.finalCastTime(game),2);
+});
