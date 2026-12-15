@@ -749,6 +749,8 @@ function verifyStartingCombatAndMonsterStats() {
     }
   }
   const openCards=new Set(), fallbackCards=new Set(), missing=[], withoutMapping=[];
+  const equipmentSources = new Map();
+  const availableEquipment = new Set();
   for(const nativeId of openEnemies){
     const original=catalog[mapping[nativeId]];
     let cardIds, available;
@@ -758,6 +760,15 @@ function verifyStartingCombatAndMonsterStats() {
       q.survivorDropMonsterLoot({dropPickup:(...drop)=>pickups.push(drop)},
         {x:0,y:0,def:{id:nativeId}},original,0,()=>0);
       available=new Set(pickups.filter(drop=>drop[0]==="card").map(drop=>drop[4]));
+      for (const drop of original.Drops ?? []) {
+        const item = items[drop.Item];
+        if (item?.category !== "equipment" || !(drop.Rate > 0)) continue;
+        if (!equipmentSources.has(item.Id)) equipmentSources.set(item.Id, new Set());
+        equipmentSources.get(item.Id).add(nativeId);
+      }
+      for (const pickup of pickups) {
+        if (pickup[0] === "loot") availableEquipment.add(pickup[4]);
+      }
     }else{
       const cardId=q.survivorOpenMapCardId(nativeId);
       cardIds=cardId?[cardId]:[];
@@ -774,6 +785,28 @@ function verifyStartingCombatAndMonsterStats() {
   console.log("Open expedition cards:",openCards.size,"from",openEnemies.size,"enemies; legacy drop table:",fallbackCards.size,
     "unmapped without a native card:",withoutMapping.join(",")||"none");
   assert.deepEqual(missing,[], "Missing card drops or images in open expeditions");
+  const missingEquipment = [];
+  for (const [id, enemies] of [...equipmentSources].sort(([a], [b]) => a - b)) {
+    const art = manifest.items[id]?.icon;
+    const drops = availableEquipment.has(id);
+    const hasImage = !!art && existsSync(new URL(art, prefix));
+    if (!drops || !hasImage) {
+      missingEquipment.push({id, enemies: [...enemies].sort(), drops, hasImage});
+    }
+  }
+  console.log("Open expedition equipment:", equipmentSources.size,
+    "with both a drop and image:", equipmentSources.size - missingEquipment.length);
+  console.log("Open expedition equipment gaps:", JSON.stringify(missingEquipment));
+  for (const [id, enemy] of [[2611, "ancient_mummy"], [2612, "vorit"]]) {
+    assert.ok(equipmentSources.get(id)?.has(enemy), `Missing ${enemy} drop source for ${id}`);
+    assert.ok(!missingEquipment.some(row => row.id === id), `Missing drop or icon for ${id}`);
+    assert.equal(q.Ae[id].slot, "acc");
+    assert.equal(q.Ae[id].cardSlots, 0);
+    assert.deepEqual(q.Ae[id].bonuses, []);
+    assert.match(manifest.items[id].name, /\p{Script=Han}/u);
+    const png = readFileSync(new URL(manifest.items[id].icon, prefix));
+    assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  }
   const bossCards=JSON.parse(readFileSync(new URL("./survivor-open-region-boss-cards.json",import.meta.url),"utf8")).rows;
   for(const {id,nativeId,cards} of bossCards){
     pickups.length=0;

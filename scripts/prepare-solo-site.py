@@ -1667,6 +1667,24 @@ function survivorCreditRunZeny(character,result){
                           'if(n)o.st.aim=n;else if(o.left<=0)return this.endCast(a,!1)}o.left<=0&&(!a.survivorCanAttack||a.survivorCanAttack(this))&&this.endCast(a,!0)')
     # Renewal's bow-hit proc replaces the legacy talent's independent proc.
     source = replace_once(source, 'if(ie(t,"autoBlitz")&&o.src&&fc(o.src)&&!o.part&&Ha()<A5){const s=M5(t,"blitz_beat");s&&t.schedule(.12,()=>yy(t,s,e,Do(t,s,15),E5(t,s),!1,"Halcón libre"))}', '')
+    # The open Pyramid pools drop these unrestricted accessories. Register
+    # their original definitions before the item library snapshots the registry.
+    registry_snapshot = "const coffeeOriginalGear={...Lo},coffeeOriginalCards={...Df};"
+    accessory_ids = {"Silver_Ring", "Flower_Ring"}
+    accessories = [row for name, row in equipment.items() if name in accessory_ids]
+    if len(accessories) != len(accessory_ids):
+        raise ValueError("Missing original data for an open Pyramid accessory")
+    registrations = []
+    for row in accessories:
+        if (row["Type"] != "Armor" or row["Locations"] != {"Both_Accessory": True}
+                or any(row.get(key) for key in ("Jobs", "Classes", "Gender", "Script"))):
+            raise ValueError(f"Unsupported accessory restrictions or effects: {row['Id']}")
+        base = {"atk": 0, "matk": 0, "def": row.get("Defense", 0), "elv": row.get("EquipLevelMin", 1)}
+        registrations.append(
+            f'te({row["Id"]},"acc",{row.get("Slots", 0)},{json.dumps(base, separators=(",", ":"))});'
+        )
+    source = replace_once(source, registry_snapshot, "\n".join([*registrations, registry_snapshot]))
+
     # Browser-only shared gear generation; retain native stat bonus factories.
     source = 'import {renewalRollAffixes,renewalAffixStats,renewalSaveWeaponCooldown,renewalRestoreWeaponCooldown,survivorBladeStopEnemyLocked} from "./survivor-renewal-stats.mjs";\n' + source
     source = replace_once(source, 'function WJ(t,e=1,a=0,o){const preset=coffeeGear[a]?.affixes?.[t];if(preset?.pool)return coffeeAffixes(preset);return coffeeSystemDraw(coffeeAffixCount(a,t),t,e,a,o)}',
