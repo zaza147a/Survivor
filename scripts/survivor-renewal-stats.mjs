@@ -598,6 +598,8 @@ export function renewalCollectAffinityRates(items){
   const commands=item.Script.split(";").map(c=>c.trim()).filter(Boolean);
   if(commands.some(c=>! /^(?:bonus[2-5]?\s+b\w+(?:\s*,[^;{}]+)?|skill\s+"[A-Z0-9_]+"\s*,\s*\d+|\.@r\s*=\s*getrefine\(\))$/.test(c)))continue;
   for(const c of commands){
+   const special=/^bonus2\s+(bAddRace2|bAddDamageClass)\s*,\s*(RC2_\w+|\d+)\s*,\s*(-?\d+)$/.exec(c);
+   if(special){const group=special[1]==="bAddRace2"?"damageRaceGroup":"damageMonsterId";const key=special[2].replace(/^RC2_/,"").toLowerCase();const values=result[group]??={};values[key]=(values[key]??0)+Number(special[3]);continue;}
    const m=/^bonus2\s+(b\w+)\s*,\s*(RC|Size|Ele|Class)_(\w+)\s*,\s*(-?\d+)$/.exec(c);
    if(!m||!Object.hasOwn(keys,m[1])||keys[m[1]][1]!==m[2]||!Number.isSafeInteger(Number(m[4])))continue;
    const group=result[keys[m[1]][0]],key=m[3].replace(/_/g,"").toLowerCase();
@@ -653,6 +655,10 @@ export function renewalAffinityMultiplier(rates,monster,{incoming=false,attackEl
   return Math.max(0,1+(incoming?-1:1)*((values[key]??0)+(key==="all"?0:values.all??0))/100);
  };
  const stages=[group("Race",monster?.Race),group("Size",monster?.Size),group("Element",incoming?attackElement:monster?.Element),group("Class",monster?.Class)];
+ if(!incoming&&kind==="weapon"){
+  const raceGroup=Object.entries(monster?.RaceGroups??{}).reduce((sum,[name,active])=>sum+(active===true?(rates?.damageRaceGroup?.[name.toLowerCase()]??0):0),0);
+  stages.push(Math.max(0,1+raceGroup/100),Math.max(0,1+(rates?.damageMonsterId?.[monster?.Id]??0)/100));
+ }
  return weaponAtk===undefined?stages.reduce((value,rate)=>value*rate,1)
   :stages.reduce((value,rate)=>rate===1?value:twRate(value,rate),weaponAtk);
 }
