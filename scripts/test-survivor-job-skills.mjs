@@ -3604,7 +3604,7 @@ test("Beast Strafing requires explicit Hunter Spirit and consumes Double Strafe 
  const hits=[],queue=[];
  const bow=registry.double_strafe.create();bow.mod=()=>({dmg:0,reach:0,hit:{}});
  const target={x:64,y:0,def:{id:"smokie"}},invalid={x:64,y:0,def:{id:"poring"}};
- const game={time:1,zeny:0,player:{x:0,y:0},stats:{atk:100,str:20,ext:{}},loadout:{weapon:{wtype:"활"}},schedule:(delay,run)=>queue.push(run),damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit}),fxRoom:()=>false};
+ const game={time:1,zeny:0,player:{x:0,y:0},stats:{atk:100,str:20,ext:{renewalFrontAtk:{melee:40,ranged:60},renewalLoadout:{complete:true}}},loadout:{weapon:{wtype:"활"}},schedule:(delay,run)=>queue.push(run),damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit}),fxRoom:()=>false};
  const w={id:"beast_strafing",element:"neutral",reach:()=>288,mod:()=>({dmg:0,hit:{}})};
  assert.equal(abilities.survivorBeastStrafing(game,w,target),false);
  assert.equal(abilities.survivorGrantSpirit(game,"ro_sl_hunter",10),true);
@@ -3614,6 +3614,9 @@ test("Beast Strafing requires explicit Hunter Spirit and consumes Double Strafe 
  assert.equal(abilities.survivorBeastStrafing(game,w,invalid),false);
  assert.equal(abilities.survivorBeastStrafing(game,w,target),true);
  assert.equal(hits[0].damage,210);
+ assert.equal(hits[0].hit.survivorWeaponRange,"ranged");
+ assert.equal(hits[0].hit.survivorWeaponFrontShare,.4);
+ assert.equal(hits[0].hit.survivorWeaponBaseAtk,100);
  assert.equal(abilities.survivorBeastStrafing(game,w,target),false);
  game.time=11;assert.equal(abilities.survivorSpiritActive(game,"ro_sl_hunter"),false);
 });
@@ -4543,12 +4546,15 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
      test(`Taekwon stance damage matrix: ${id} Lv.${rank}`,()=>{
        for(const sprint of [0,5,10]){
          const target={x:32,y:0,def:{}},hits=[];
-         const game={time:1,player:{x:0,y:0},stats:{atk:100},
+         const game={time:1,player:{x:0,y:0},stats:{atk:100,ext:{renewalFrontAtk:{melee:40},renewalLoadout:{complete:true}}},
            survivorKickCombo:{id,target,until:2},skillLevel:key=>key==="sprint"?sprint:0,
-           enemiesInRadius:()=>[target],damageEnemy:(_enemy,amount)=>hits.push(amount)};
+           enemiesInRadius:()=>[target],damageEnemy:(_enemy,amount,hit)=>hits.push({amount,hit})};
          const weapon={id,element:"neutral",mod:()=>({dmg:0})};
          assert.equal(abilities.survivorKickAttack(game,weapon,renewal[id],target,rank),true);
-         assert.deepEqual(hits,[base+step*rank+10*sprint]);
+         assert.deepEqual(hits.map(h=>h.amount),[base+step*rank+10*sprint]);
+         assert.equal(hits[0].hit.survivorWeaponRange,"melee");
+         assert.equal(hits[0].hit.survivorWeaponFrontShare,sprint?undefined:.4);
+         assert.equal(hits[0].hit.survivorWeaponBaseAtk,sprint?undefined:100);
          assert.equal(game.survivorKickCombo,null);
          assert.equal(abilities.survivorKickAttack(game,weapon,renewal[id],target,rank),false);
        }
@@ -4684,11 +4690,12 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
    for(let rank=1;rank<=3;rank++){
      test(`Celestial warmth matrix: ${id} Lv.${rank}`,()=>{
        const ordinary={x:20,y:0,def:{}},boss={x:0,y:20,def:{boss:true}},hits=[];
-       const game={time:1,player:{x:0,y:0},stats:{atk:100},enemiesInRadius:()=>[ordinary,boss],
+       const game={time:1,player:{x:0,y:0},stats:{atk:100,ext:{renewalFrontAtk:{melee:40},renewalLoadout:{complete:true}}},enemiesInRadius:()=>[ordinary,boss],
          damageEnemy:(_enemy,damage,hit)=>hits.push({damage,hit})};
        const weapon={id,rank,element:"neutral",mod:()=>({dmg:0})};
        assert.equal(abilities.survivorWarmthAttack(game,weapon,renewal[id],rank),true);
        assert.deepEqual(hits.map(row=>row.damage),[100,100]);
+       for(const {hit} of hits){assert.equal(hit.survivorWeaponRange,"melee");assert.equal(hit.survivorWeaponFrontShare,.4);assert.equal(hit.survivorWeaponBaseAtk,100);}
        assert.equal(hits[0].hit.knock,64);
        assert.equal(hits[1].hit.knock,undefined);
        assert.equal(game.survivorWarmth.until,1+[10,20,60][rank-1]);
