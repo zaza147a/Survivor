@@ -42,3 +42,11 @@ export function mvpWeatherSpell(key, level) {
   }
   return {pulses:10,interval:.45,hits:1,rate:70+50*level};
 }
+
+// Direct weapon attacks use the pinned Renewal skill ranges and ratios.
+export function mvpDirectWeaponSkill(key, level) {
+  if(key==="CR_SHIELDCHARGE")return {range:3,rate:100+20*level,element:"neutral"};
+  if(key==="NPC_GROUNDATTACK")return {range:7,rate:100*level,element:"earth"};
+  if(key==="NPC_BLOODDRAIN")return {range:7,rate:100*level,element:"dark"};
+  return null;
+}

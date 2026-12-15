@@ -1524,3 +1524,8 @@
 
 - 固定 Pandas `skill.cpp`、`battle.cpp`、`status.cpp` 與 `db/re/skill_db.yml` 確認爆氣 Lv5 持續 25 秒，物理 ATK +200%、HIT +100%。修正既有地圖的普攻路徑漏吃爆氣；固定資料怪物池與物理技能也共用同一倍率，魔法維持原判定。治癒術 Lv11 依 `conf/battle/skill.conf` 回復 9999，受 MaxHP 上限。
 - 本機 1,990 項回歸及正式建置核心通過。MVP Chromium 增加獸人酋長實際施放治癒術與爆氣，核對回血差值與爆氣前後的同骰傷害及 HIT。[核心 CI 49446186296](https://github.com/zaza147a/Survivor/actions/runs/49446186296) 與 [MVP Chromium CI 49446186368](https://github.com/zaza147a/Survivor/actions/runs/49446186368) 皆通過。未部署。
+
+### 2026-12-15 獸人酋長地屬性攻擊與盾擊
+
+- 固定 Pandas `battle.cpp`／`db/re/skill_db.yml` 核對地屬性攻擊 Lv5 為 500% 武器傷害、7 格；盾擊 Lv5 為 200%、3 格。兩者與吸血共用直接武器技能設定，施放距離依原版資料，仍維持原 AI 當前狀態條件。遠距防禦分流套用至三招，保留 MVP 預警及不新增異常狀態的既定規則。
+- MVP Chromium 新增地屬性攻擊及盾擊固定傷害擲骰，驗證預警完成才命中、離開盾擊預警範圍可避開；本機 1,990 項核心回歸及正式建置通過，遠端結果待確認。未部署。

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell} from "./survivor-renewal-mvp-scheduler.mjs";
+import {RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell,mvpDirectWeaponSkill} from "./survivor-renewal-mvp-scheduler.mjs";
 import {readFileSync} from "node:fs";
 const catalog=JSON.parse(readFileSync(new URL("./survivor-renewal-mvp-skills.json",import.meta.url),"utf8"));
 const all=new Set(["NPC_EARTHQUAKE","MG_FIREBOLT","WZ_METEOR","WZ_FIREPILLAR","NPC_SUMMONSLAVE"]);
@@ -46,3 +46,8 @@ assert.deepEqual(mvpWeatherSpell("WZ_METEOR",11),{pulses:7,interval:1,hits:15,sp
 assert.deepEqual(mvpWeatherSpell("WZ_METEOR",10),{pulses:7,interval:1,hits:7,spread:3,rate:125});
 assert.deepEqual(mvpWeatherSpell("WZ_STORMGUST",10),{pulses:10,interval:.45,hits:1,rate:570});
 assert.equal(mvpWeatherSpell("WZ_STORMGUST",5).rate,320);
+
+assert.deepEqual(mvpDirectWeaponSkill("NPC_GROUNDATTACK",5),{range:7,rate:500,element:"earth"});
+assert.deepEqual(mvpDirectWeaponSkill("CR_SHIELDCHARGE",5),{range:3,rate:200,element:"neutral"});
+assert.equal(mvpDirectWeaponSkill("NPC_BLOODDRAIN",1).rate,100);
+assert.equal(mvpDirectWeaponSkill("WZ_METEOR",11),null);

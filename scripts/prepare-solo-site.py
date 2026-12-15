@@ -768,7 +768,7 @@ const survivorPrimaryStatHelp={
     source = replace_once(source, 'this.hurtPlayer(b,e),!0):p>o',
                           'this.hurtPlayer(b,e,false,undefined,false,u&&!!e.def.ranged?.arrow),!0):p>o')
     # First executable original-data MVP attacks. Other rows remain gated.
-    source = 'import {RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell} from "./survivor-renewal-mvp-scheduler.mjs";\n' + source
+    source = 'import {RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell,mvpDirectWeaponSkill} from "./survivor-renewal-mvp-scheduler.mjs";\n' + source
     source = "const survivorMvpRows=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-mvp-skills.json").read_text(encoding="utf-8"))["monsters"], separators=(",", ":")) + ";\n" + source
     source += """
 function survivorRecordMvpHit(game,enemy,hit){
@@ -802,7 +802,7 @@ function survivorOriginalMvpBrain(enemy){
       blocked:enemy.busyUntil>game.time||enemy.castLockUntil>game.time||enemy.stopped(game.time),
       hasTarget:!!target,state,hpRate:enemy.hp/enemy.maxHp,
       inRange:r=>r.target==="self"||r.key==="NPC_EARTHQUAKE"||r.key==="WZ_FIREPILLAR"||
-        (r.key==="NPC_BLOODDRAIN"?distance<=7*32:r.key.startsWith("MG_")||r.key.startsWith("WZ_")?distance<=9*32:melee),
+        distance<=(mvpDirectWeaponSkill(r.key,r.level)?.range??(r.key.startsWith("MG_")||r.key.startsWith("WZ_")?9:0))*32,
       reactive:r=>{
         const events=enemy.survivorMvpEvents;
         const recent=time=>time>=game.time-1;
@@ -839,7 +839,7 @@ function survivorOriginalMvpBrain(enemy){
       const raw=renewalMonsterAttackRoll(stats,weaponBasis?"weapon":kind,ge());
       if(raw===null)return;
       const damage=damageForRoll?damageForRoll(raw):raw*ratio;
-      const ranged=drain&&Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)>3*32;
+      const ranged=weapon&&Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)>3*32;
       for(let hit=0;hit<hits&&alive(game);hit++){
         game.hurtPlayer(damage*game.mobDmg*(weapon?survivorMvpWeaponPower(game,enemy):1),enemy,false,element,false,ranged,area,
           kind==="magic"?(area?"magic":"singleMagic"):"weapon",ignoreMdef,
@@ -890,10 +890,11 @@ function survivorOriginalMvpBrain(enemy){
       });
     }else{
       const magic=key==="MG_FIREBOLT"||key==="MG_COLDBOLT";
-      const element=key==="MG_FIREBOLT"?"fire":key==="MG_COLDBOLT"?"water":key==="NPC_GROUNDATTACK"?"earth":key==="NPC_BLOODDRAIN"?"dark":"neutral";
-      const ratio=magic||key==="NPC_BLOODDRAIN"?1:key==="CR_SHIELDCHARGE"?1+.2*level:level;
+      const direct=mvpDirectWeaponSkill(key,level);
+      const element=direct?.element??(key==="MG_FIREBOLT"?"fire":"water");
+      const hitDamage=direct?raw=>Math.trunc(raw*direct.rate/100):null;
       warn(x,y,magic?32:40,warning,element==="fire"?"fire":element==="water"?"peach":"dust",
-        ()=>strike(ratio,element,magic?"magic":"weapon",{hits:magic?level:1,drain:key==="NPC_BLOODDRAIN"}));
+        ()=>strike(1,element,magic?"magic":"weapon",{hits:magic?level:1,drain:key==="NPC_BLOODDRAIN",damageForRoll:hitDamage}));
     }
   }};
 }

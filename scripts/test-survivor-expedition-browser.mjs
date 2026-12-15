@@ -44,6 +44,11 @@ try {
       const spread='const offset=()=> (Math.floor(ge()*(2*spell.spread+1))-spell.spread)*32;';
       assert.ok(body.includes(spread), "Meteor landing fixture");
       body=body.replace(spread,'const offset=()=>0;');
+      const raw='const raw=renewalMonsterAttackRoll(stats,weaponBasis?"weapon":kind,ge());';
+      const accuracy='!renewalWeaponHitResult(stats,defender,{roll:ge()}))return;';
+      assert.ok(body.includes(raw)&&body.includes(accuracy),"MVP weapon roll fixture");
+      body=body.replace(raw,'const raw=renewalMonsterAttackRoll(stats,weaponBasis?"weapon":kind,.5);')
+        .replace(accuracy,'!renewalWeaponHitResult(stats,defender,{roll:0}))return;');
     }
     await route.fulfill({response, body: body + `
 const expeditionOutcomes = [];
@@ -88,11 +93,16 @@ export const expeditionQA = {
     W.god = true;
     W.weapons = [];
     W.spawnHold = true;
-    const calls = [], selectedCasts = [], drains = [];
+    const calls = [], selectedCasts = [], drains = [], directHits = [];
     const original = W.hurtPlayer.bind(W);
     W.hurtPlayer = (raw, mob, ...args) => {
       if (args[5] === "magic" && (mob?.def.id === "orc_lord" || mob?.def.id === "amon_ra")) {
         calls.push({id: mob.def.id, time: W.time, element: args[1], kind: args[5], raw: raw/W.mobDmg, ignoreMdef: args[6]});
+      }
+      if(mob?.def.id==="orc_lord"&&args[5]==="weapon"&&["earth","neutral"].includes(args[1])){
+        const stats=survivorEffectiveMonsterStats(W,mob,survivorMonsterCatalog[1190]);
+        directHits.push({element:args[1],time:W.time,raw:raw/W.mobDmg/survivorMvpWeaponPower(W,mob),
+          basis:renewalMonsterAttackRoll(stats,"weapon",.5)});
       }
       if(mob?.def.id==="amon_ra"&&args[5]==="weapon"&&args[1]==="dark"&&args[7]){
         const saved={hp:W.hp,god:W.god,shield:W.survivorKyrie,mobHp:mob.hp,flee:W.stats.flee};
@@ -136,6 +146,17 @@ export const expeditionQA = {
           selectedCasts.push({key,time:now});
           return this.rows.find(row=>row.key===key);
         }
+        for (const [label,key,at] of [["earth","NPC_GROUNDATTACK",23],["shield-dodge","CR_SHIELDCHARGE",27],["shield-hit","CR_SHIELDCHARGE",30]]) {
+          if(phase<at||this[label])continue;
+          this[label]=true;
+          selectedCasts.push({key,label,time:now});
+          if(label==="shield-dodge"){
+            const x=W.player.x;
+            W.schedule(.25,()=>{W.player.x=x+96;});
+            W.schedule(1.25,()=>{W.player.x=x;});
+          }
+          return this.rows.find(row=>row.key===key);
+        }
         return null;
       }
       if (!this.auditPillar && now-this.auditUsedAt>=6) {
@@ -160,7 +181,7 @@ export const expeditionQA = {
     if (!orc || !amon) throw new Error("MVP spawn failed");
     orc.hp=orc.maxHp-15000;
     const since=W.time;
-    window.readMvpEffects = () => ({calls, selectedCasts, drains, since, elapsed:W.time-since,
+    window.readMvpEffects = () => ({calls, selectedCasts, drains, directHits, since, elapsed:W.time-since,
       map:W.stageId, orc:{x:orc.x,y:orc.y,dead:orc.dead}, amon:{x:amon.x,y:amon.y,dead:amon.dead},
       attackDelay:{orc:survivorMvpAttackInterval(W,orc),amon:survivorMvpAttackInterval(W,amon)},
       speed:{orc:survivorMonsterMoveSpeed(orc,W.time),amon:survivorMonsterMoveSpeed(amon,W.time)},
@@ -214,7 +235,7 @@ export const expeditionQA = {
   if (scenario === "mvp") {
     await page.evaluate(() => window.expeditionQA.startMvpEffects());
     const initial = await page.evaluate(() => window.readMvpEffects());
-    await page.waitForFunction(() => window.readMvpEffects().elapsed >= 23, undefined, {timeout:75000});
+    await page.waitForFunction(() => window.readMvpEffects().elapsed >= 34, undefined, {timeout:100000});
     const result=await page.evaluate(() => window.readMvpEffects());
     report.mvpEffects=result;
     assert.equal(result.calls.filter(hit=>hit.id==="orc_lord").length,3);
@@ -241,6 +262,17 @@ export const expeditionQA = {
     assert.deepEqual(shielded,{mode:"shielded",taken:0,healed:0,ranged:true});
     assert.ok(capped.taken>1);
     assert.equal(capped.healed,1);
+    const [earth,shield]=result.directHits;
+    assert.equal(result.directHits.length,2,JSON.stringify(result.selectedCasts));
+    assert.equal(earth.element,"earth");
+    assert.equal(shield.element,"neutral");
+    assert.ok(Math.abs(earth.raw-earth.basis*5)<1e-9);
+    assert.ok(Math.abs(shield.raw-shield.basis*2)<1e-9);
+    for(const [label,hit] of [["earth",earth],["shield-hit",shield]]){
+      const cast=result.selectedCasts.find(row=>row.label===label);
+      assert.ok(hit.time-cast.time>=1&&hit.time-cast.time<1.2,label);
+    }
+    assert.ok(result.selectedCasts.some(row=>row.label==="shield-dodge"));
     assert.ok(result.calls.every(hit=>hit.time-initial.since>=1));
     assert.deepEqual(result.amon, initial.amon);
     assert.deepEqual(result.attackDelay,{orc:1.248,amon:.854});
