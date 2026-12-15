@@ -990,3 +990,16 @@ export function renewalMonsterSpecificRates(rates,monster){
  const raceGroup=Object.entries(monster?.RaceGroups??{}).reduce((sum,[name,active])=>sum+(active===true?(rates?.damageRaceGroup?.[name.toLowerCase()]??0):0),0);
  return [Math.max(0,1+raceGroup/100),Math.max(0,1+(rates?.damageMonsterId?.[monster?.Id]??0)/100)];
 }
+
+// Constant movement bonuses on original gear; card bonuses are collected separately.
+export function renewalGearMovementRate(items){
+ let rate=0;
+ for(const item of items??[]){
+  if(!["Weapon","Armor"].includes(item?.Type)||typeof item.Script!=="string"||/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(item.Script))continue;
+  for(const command of item.Script.split(";")){
+   const m=/^\s*bonus\s+bSpeedRate\s*,\s*(-?\d+)\s*$/.exec(command);
+   if(m)rate+=Number(m[1]);
+  }
+ }
+ return rate;
+}
