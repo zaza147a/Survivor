@@ -1792,3 +1792,9 @@
 - 前批已提交至 feature/renewal-skills 的 c40c51e，與本機 c87b1b6 的檔案樹相同。[完整技能 CI](https://github.com/zaza147a/Survivor/actions/runs/49613947477) 引擎通過，[遠征 CI](https://github.com/zaza147a/Survivor/actions/runs/49613947621) 及技能瀏覽器結果以各工作最終狀態為準。
 - 建置後檢查 97 張開放遠征卡片，8 張仍顯示籠統說明。依既有戰鬥處理補齊劍魚的變動詠唱、妖道的狂擊與受傷、邪骸戰士長的種族經驗、大腳龍蝦的職業精煉條件。海葵、哥布靈、卡那多斯及狄奧斯移除單人模式不適用的附註。未改戰鬥效果。
 - 新回歸測試在舊版列出上述 8 張，修正後完整引擎驗收通過。前後網站建置逐檔比對，僅 assets/manifest.json 的 8 張卡片說明有差異。97 張的文字、圖示和掉落檢查不涵蓋每種卡片組合的實戰效果。未發布，職業平衡暫緩。
+
+### GitHub 批次驗收結案（未發布）
+
+- c40c51e 的[全技能驗收](https://github.com/zaza147a/Survivor/actions/runs/49613947477)引擎及八個 Chromium 分片全部成功。以 summarize-survivor-browser.mjs 彙整八份 SKILL_BATCH_RESULT，共 305/305 招，無失敗、漏測、缺圖、頁面錯誤或素材請求失敗。前次逾時的火炎花和冰閃槍均已通過。截圖數量僅確認有留存畫面，動畫品質仍需目視驗收。
+- 同版[遠征驗收](https://github.com/zaza147a/Survivor/actions/runs/49613947621)九圖與 MVP 專項全數成功，九圖各有 120、300、480、600 秒檢查紀錄。測試角色保持存活且以腳本擊殺終局首領，不作職業平衡結論。
+- 033083e 的[完整引擎驗收](https://github.com/zaza147a/Survivor/actions/runs/49614877978)成功，305/305 招、37/37 終局，包含 97 張卡片說明檢查。此版只改建置後的卡片說明，瀏覽器矩陣未重跑。待辦仍有裝備圖示與穿戴條件、特殊效果、繁中和逐招畫面品質。維持開發分支，未合併至 Survivor。
