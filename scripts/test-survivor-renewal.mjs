@@ -383,7 +383,7 @@ test("original equipment skill grants and autocast rate units remain separate",(
  const item=id=>Object.values(items.items).find(row=>row.Id===id);
  const parsed=renewalCollectEquipmentSkills([item(1131),item(1133),item(1135),item(4212),item(1972),item(4283)]);
  assert.deepEqual(parsed.granted,{MG_COLDBOLT:3,MG_FIREBOLT:3,SM_BASH:5});
- assert.deepEqual(parsed.autocasts,[{skill:"MG_COLDBOLT",level:3,rate:100},{skill:"MG_FIREBOLT",level:3,rate:100},{skill:"SM_BASH",level:1,rate:20}]);
+ assert.deepEqual(parsed.autocasts,[{skill:"MG_COLDBOLT",level:3,rate:100},{skill:"MG_FIREBOLT",level:3,rate:100},{skill:"SM_BASH",level:1,rate:20},{skill:"WZ_JUPITEL",level:3,rate:20}]);
  assert.deepEqual(parsed.unsupported,[1972,4283]);
  const supported=new Set(["MG_COLDBOLT","SM_BASH"]);
  assert.deepEqual(renewalRollEquipmentAutocasts(parsed.autocasts,supported,()=>.019),[parsed.autocasts[0],parsed.autocasts[2]]);
