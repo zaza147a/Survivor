@@ -949,3 +949,17 @@ export function renewalEquipmentSkillDamageRate(items,key){
  }
  return Math.max(0,1+rate/100);
 }
+
+// Original equipment healing power adds; fixed cast uses the strongest reduction.
+export function renewalEquipmentCastHeal(items){
+ let heal=0,fixed=0;
+ for(const item of items??[]){
+  if(!["Weapon","Armor","Card"].includes(item?.Type)||typeof item.Script!=="string"||/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(item.Script))continue;
+  for(const command of item.Script.split(";").map(x=>x.trim())){
+   const m=/^bonus\s+(bHealPower|bFixedCastrate)\s*,\s*(-?\d+)$/.exec(command);
+   if(!m||!Number.isSafeInteger(Number(m[2])))continue;
+   if(m[1]==="bHealPower")heal+=Number(m[2]);else fixed=Math.min(fixed,Number(m[2]));
+  }
+ }
+ return {healRate:Math.max(0,1+heal/100),fixedCastRate:Math.max(0,1+fixed/100)};
+}
