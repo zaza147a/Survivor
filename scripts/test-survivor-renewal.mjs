@@ -861,3 +861,10 @@ test("equipment healing power applies to actual Heal branch and not undead damag
  game.hp=1000;assert.equal(run(game,null,5,{id:"heal"}),false);
  assert.equal(healed.length,2);
 });
+
+import {renewalEquipmentRaceUtility} from "./survivor-renewal-stats.mjs";
+test("original race EXP, race critical and variable cast equipment effects",()=>{
+ const item=id=>Object.values(items.items).find(row=>row.Id===id);
+ assert.deepEqual(renewalEquipmentRaceUtility([item(4221),item(4245),item(4156),item(13158),item(4077)]),{critical:{Formless:7,Brute:10,Player_Doram:10},exp:{Insect:10,DemiHuman:10},variableCastRate:1.25});
+ assert.deepEqual(renewalEquipmentRaceUtility([]),{critical:{},exp:{},variableCastRate:1});
+});
