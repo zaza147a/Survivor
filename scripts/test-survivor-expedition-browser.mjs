@@ -128,7 +128,11 @@ export const expeditionQA = {
         this.auditUsedAt=now;
         return orc ? this.rows.find(row => row.key === "NPC_EARTHQUAKE") : storm;
       }
-      if (orc) return null;
+      if (orc) {
+        if(this.auditAgi||now-this.auditUsedAt<5)return null;
+        this.auditAgi=true;
+        return this.rows.find(row=>row.key==="AL_INCAGI");
+      }
       if (!this.auditPillar && now-this.auditUsedAt>=6) {
         this.auditPillar=true;
         selectedCasts.push({key:"WZ_FIREPILLAR",time:now});
@@ -151,7 +155,10 @@ export const expeditionQA = {
     if (!orc || !amon) throw new Error("MVP spawn failed");
     const since=W.time;
     window.readMvpEffects = () => ({calls, selectedCasts, drains, since, elapsed:W.time-since,
-      map:W.stageId, orc:{x:orc.x,y:orc.y,dead:orc.dead}, amon:{x:amon.x,y:amon.y,dead:amon.dead}});
+      map:W.stageId, orc:{x:orc.x,y:orc.y,dead:orc.dead}, amon:{x:amon.x,y:amon.y,dead:amon.dead},
+      attackDelay:{orc:survivorMvpAttackInterval(W,orc),amon:survivorMvpAttackInterval(W,amon)},
+      speed:{orc:survivorMonsterMoveSpeed(orc,W.time),amon:survivorMonsterMoveSpeed(amon,W.time)},
+      agi:{bonus:orc.survivorMvpAgiBonus,remaining:orc.survivorMvpAgiUntil-W.time}});
   },
   collectLegacyGoblinMask() {
     W.collect({kind: "loot", ref: 5090, quality: 5, src: "goblin_leader"});
@@ -227,6 +234,12 @@ export const expeditionQA = {
     assert.equal(capped.healed,1);
     assert.ok(result.calls.every(hit=>hit.time-initial.since>=1));
     assert.deepEqual(result.amon, initial.amon);
+    assert.deepEqual(result.attackDelay,{orc:1.248,amon:.854});
+    assert.deepEqual(result.attackDelay,initial.attackDelay);
+    assert.equal(result.agi.bonus,12);
+    assert.ok(result.agi.remaining>210&&result.agi.remaining<=240);
+    assert.equal(result.speed.orc,initial.speed.orc/.75);
+    assert.equal(result.speed.amon,0);
     assert.deepEqual(errors, []);
     await page.screenshot({path: `${evidence}/mvp.png`});
     for(const [id,spacing] of [["orc_lord",.3],["amon_ra",.45]]){

@@ -562,6 +562,10 @@ function survivorDropMonsterLoot(game,enemy,monster,quality,rng=ge){
     if(Zt[id])game.dropPickup("card",enemy.x-14,enemy.y+4,0,id,Gn);
   }
 }
+function survivorMvpAttackInterval(game,enemy){
+  const original=survivorExpeditionMonster(game,enemy);
+  return original?.Modes?.Mvp&&original.AttackDelay>0?original.AttackDelay/1000:null;
+}
 function survivorMonsterMoveSpeed(enemy,time){
   if(survivorMonsterMapping[enemy.def.id]===1511)return 0;
   return (enemy.survivorWalkSpeed??enemy.def.speed)/(enemy.survivorMvpAgiUntil>time?.75:1);
@@ -728,6 +732,8 @@ const survivorPrimaryStatHelp={
     source = replace_once(source, 's.castLockUntil>e.time||s.stopped(e.time)||!n', 's.castLockUntil>e.time||s.stopped(e.time)||survivorCrystalized(s,e.time)||!n')
     source = replace_once(source, 'm<e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)', 'm<e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)&&!survivorCrystalized(e,this.time)')
     source = replace_once(source, 'm>=e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)', 'm>=e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)&&!survivorCrystalized(e,this.time)')
+    source = replace_once(source, 'p.face(x,k),p.attackCd=1.4;', 'p.face(x,k),p.attackCd=survivorMvpAttackInterval(this,p)??1.4;')
+    source = replace_once(source, 'p.attackCd=R.cd*(.85+ge()*.3);', 'p.attackCd=survivorMvpAttackInterval(this,p)??R.cd*(.85+ge()*.3);')
     source = replace_once(source, "let q=C?0:p.def.speed", "let q=C||p.survivorAnkleUntil>this.time?0:survivorMonsterMoveSpeed(p,this.time)")
     source = replace_once(source, "n=e.stopped(this.time)?0:e.def.speed", "n=e.stopped(this.time)||e.survivorAnkleUntil>this.time?0:survivorMonsterMoveSpeed(e,this.time)")
     source = replace_once(source, 'e.hp-=y;const p=s.combo',
@@ -810,7 +816,10 @@ function survivorOriginalMvpBrain(enemy){
         if(!alive(game))return;
         // Pandas conf/battle/skill.conf caps monster Heal at 9999 from Lv11.
         if(key==="AL_HEAL")enemy.hp=Math.min(enemy.maxHp,enemy.hp+9999);
-        if(key==="AL_INCAGI")enemy.survivorMvpAgiUntil=game.time+40+20*level;
+        if(key==="AL_INCAGI"){
+          enemy.survivorMvpAgiUntil=game.time+40+20*level;
+          enemy.survivorMvpAgiBonus=2+level;
+        }
         if(key==="NPC_POWERUP")enemy.survivorMvpPowerUntil=game.time+5*level;
       });
       return;

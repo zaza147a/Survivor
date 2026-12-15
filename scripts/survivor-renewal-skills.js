@@ -1085,7 +1085,7 @@ function survivorSignumDefense(enemy,stats){
 }
 function survivorEffectiveMonsterStats(game, enemy, original) {
   const agiPenalty = survivorSuitonAt(game, enemy)?.agiPenalty ?? 0;
-  const agiBonus = enemy.survivorMvpAgiUntil > game.time ? 12 : 0;
+  const agiBonus = enemy.survivorMvpAgiUntil > game.time ? (enemy.survivorMvpAgiBonus ?? 0) : 0;
   const stats = renewalEffectiveMonsterStats(original, game.time, enemy.survivorQuagmire, agiPenalty - agiBonus);
   if (enemy.survivorMvpPowerUntil > game.time) stats.hit *= 2;
   const fling = enemy.survivorFling;
