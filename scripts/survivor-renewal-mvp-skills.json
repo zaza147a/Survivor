@@ -395,7 +395,7 @@
         ],
         "emotion": "6",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-survivor-status"
       },
       {
         "skillId": 26,
@@ -487,7 +487,7 @@
         ],
         "emotion": "6",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-equipment-break"
       },
       {
         "skillId": 344,
@@ -510,7 +510,7 @@
         ],
         "emotion": "6",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-equipment-break"
       },
       {
         "skillId": 349,
@@ -834,7 +834,7 @@
         ],
         "emotion": "29",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-survivor-status"
       },
       {
         "skillId": 344,
@@ -857,7 +857,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-equipment-break"
       },
       {
         "skillId": 26,
@@ -1896,7 +1896,7 @@
         ],
         "emotion": "6",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-equipment-break"
       },
       {
         "skillId": 349,
@@ -2287,7 +2287,7 @@
         ],
         "emotion": "0",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-survivor-status"
       },
       {
         "skillId": 110,
@@ -2310,7 +2310,7 @@
         ],
         "emotion": "0",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-survivor-status"
       }
     ],
     "1190": [
