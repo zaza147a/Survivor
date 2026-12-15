@@ -411,12 +411,22 @@ function survivorTaiwanMagicDamage(game,enemy,hit){
   const result=twMagic({statusMatk:twStatusMatk(ctx.level,stats),weaponMatk:weapon.damage,otherMatk:ctx.otherMatk??0,matkRate:damageRates.matkRate??0,raceRate:group("magicDamageRace",monster.Race),sizeRate:group("magicDamageSize",monster.Size),targetElementRate:group("magicDamageElement",target.Element),attackElementRate:group("magicAttackElement",element),skillRatio:hit.survivorTaiwanRatio,hardMdef:hit.ignoreDefense?0:defender.hardMdef,softMdef:hit.ignoreDefense?0:defender.softMdef,ignoreHardMdefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"magic"),element:hit.survivorIgnoreElement?1:Math.max(0,attr+survivorCrystalElementBonus(game,enemy,"magic",element))/100});
   return result?result.damage*(hit.survivorRunDamageRate??1)*survivorTaiwanRunDamageMultiplier(game,enemy,hit):null;
 }
+// Native Geffen variants share the original Kobold group, including the
+// enlarged melee variants and runner. The banner is a separate object.
+const survivorNativeKobolds=new Set(["kobold","kobold_2","kobold_3","kobold_archer",
+  "kobold_axe","kobold_hammer","kobold_mace","kobold_leader","kobold_runner"]);
 function survivorDamageAfterDefense(game,enemy,damage,hit){
   if(damage<=0||hit.final||hit.survivorFireExtra)return damage;
   const derived=game.stats.ext?.renewalDerived;
-  if(!derived?.complete)return damage;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
-  if(!monster)return damage;
+  if(!monster){
+    const physical=hit.survivorAttackKind==="weapon"||
+      (hit.survivorAttackKind==null&&!hit.part&&hit.src&&hit.src===game.basicAttack&&hit.src===game.weaponBasic);
+    if(!physical||!survivorNativeKobolds.has(enemy?.def?.id))return damage;
+    const rate=game.stats.ext?.renewalLoadout?.affinityRates?.damageRaceGroup?.kobold??0;
+    return damage*Math.max(0,1+rate/100);
+  }
+  if(!derived?.complete)return damage;
   const kind=hit.survivorAttackKind??(hit.survivorCritical!==undefined?"weapon":null);
   if(!kind)return damage;
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
@@ -2060,7 +2070,7 @@ for (const [id, node] of Object.entries(Js)) {
                 description.append(f"{label}傷害 {int(skill[2]):+d}%")
                 continue
             if re.fullmatch(r"bonus2\s+bAddRace2\s*,\s*RC2_Kobold\s*,\s*30", command):
-                description.append("原版對犬妖系列的物理傷害 +30%。犬妖系列判定待接入。")
+                description.append("對犬妖系列怪物的物理傷害 +30%。")
                 continue
             if command == "bonus bNoSizeFix":
                 description.append("無視武器體型修正")

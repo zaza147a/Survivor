@@ -182,6 +182,31 @@ for (const [def,immune] of [[{id:"lunatic"},false],[{id:"drake"},true],[{boss:tr
   game.auditCardRoll=()=>.10;
   assert.equal(amon(),false);
 }
+{
+  const {renewalCollectAffinityRates} = await import(new URL("build/survivor-renewal-stats.mjs", output));
+  const koboldCard = q.survivorOriginalCards[4291];
+  const game = {
+    basicAttack: "atk_sword",
+    weaponBasic: "atk_sword",
+    stats: {ext: {
+      renewalDerived: {complete: true},
+      renewalLoadout: {affinityRates: renewalCollectAffinityRates([koboldCard])},
+    }},
+  };
+  const damage = (id, hit) => q.survivorDamageAfterDefense(game, {def: {id}}, 100, hit);
+  for (const id of ["kobold", "kobold_2", "kobold_3", "kobold_archer", "kobold_axe",
+    "kobold_hammer", "kobold_mace", "kobold_leader", "kobold_runner"]) {
+    assert.equal(damage(id, {src: "atk_sword"}), 130, id);
+    assert.equal(damage(id, {survivorAttackKind: "weapon"}), 130, id);
+    assert.equal(damage(id, {survivorAttackKind: "magic"}), 100, id);
+    assert.equal(damage(id, {survivorAttackKind: "misc"}), 100, id);
+    assert.equal(damage(id, {survivorAttackKind: "weapon", final: true}), 100, id);
+  }
+  assert.equal(damage("kobold_banner", {survivorAttackKind: "weapon"}), 100);
+  assert.equal(damage("unmapped_monster", {src: "atk_sword"}), 100);
+  game.stats.ext.renewalLoadout.affinityRates = renewalCollectAffinityRates([koboldCard, koboldCard]);
+  assert.equal(damage("kobold_leader", {survivorAttackKind: "weapon"}), 160);
+}
 const prefix=new URL('assets/',output);
 const json=name=>JSON.parse(readFileSync(new URL(name,prefix)));
 const manifest=json('manifest.json');
