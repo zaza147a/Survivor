@@ -3923,7 +3923,10 @@ function survivorLearnedRanks(character,weaponType,shield,accept){
   return ranks;
 }
 function survivorConfiguredPassives(character, weaponType, shield) {
-  return survivorLearnedRanks(character,weaponType,shield,id=>we[id]?.kind==="passive");
+  const accept=id=>survivorRenewalAllowed(id)&&we[id]?.kind==="passive";
+  const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,accept);
+  for(const [id,rank] of Object.entries(survivorLearnedRanks(character,weaponType,shield,accept))) ranks[id]=Math.max(ranks[id]??0,rank);
+  return ranks;
 }
 function survivorEquipPassive(game, id, level) {
   const def = we[id];
