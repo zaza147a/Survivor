@@ -913,6 +913,14 @@ const survivorPrimaryStatHelp={
     if source.count('this.charExp.kill(e.def.level,e.def.exp*(e.elite?5:1))') != 2:
         raise ValueError("Expected two kill experience paths")
     source = source.replace('this.charExp.kill(e.def.level,e.def.exp*(e.elite?5:1))', 'survivorMonsterExperience(this,e)')
+    # Snapshots store the run total, not the character's starting Job progress.
+    # Rebuild from the same baseline even when reloading an earlier checkpoint.
+    source = replace_once(source, 'this.jobExp=e.jobExp??0,this.jobMax=',
+                          'this.jobExp=e.jobExp??0,this.startJobLevel=this.jobLevel,this.startJobExp=this.jobExp,this.jobMax=')
+    source = replace_once(source, 'Object.assign(this.charExp,e.charExp),this.runLoot=',
+                          'Object.assign(this.charExp,e.charExp),this.charExp instanceof Iw&&this.charExp.restoreJob(),this.runLoot=')
+    source = replace_once(source, 'addJob(e){[this.jobLevel,this.jobExp]=',
+                          'restoreJob(){this.jobLevel=this.startJobLevel;this.jobExp=this.startJobExp;this.addJob(this.job)}addJob(e){[this.jobLevel,this.jobExp]=')
     source = replace_once(source, 'kill(e,t){const s=t*this.baseMult*eb(this.level,e);',
                           'kill(e,t,jobExp){const factor=this.baseMult*eb(this.level,e),s=t*factor;')
     source = replace_once(source, 'o=s*NL*this.jobMult*(n<0?1:tR**(n+1))',
@@ -1176,6 +1184,11 @@ function survivorOriginalMvpBrain(enemy){
         ('return e&&rC(s),{level:1,exp:0,jobLevel:1,jobExp:0,talents:{}', 'return e&&rC(s),{level:1,exp:0,jobLevel:11,jobExp:0,talents:{}'),
         # All implemented combat maps are selectable; gear score is advisory only.
         ('return{needMvp:i,mvpOk:r,gsOk:l,jobOk:c,unlocked:r&&l&&c,cleared:Xm(n,s.mvp.id),storyOk:u,closed:h}', 'return{needMvp:null,mvpOk:true,gsOk:true,jobOk:true,unlocked:true,cleared:Xm(n,s.mvp.id),storyOk:true,closed:false}'),
+        # Hg uses a separate threshold for restoring and toggling tier-3 options.
+        # Keep the party and special-mode checks intact.
+        ('const b=((R=zg(e))==null?void 0:R.gsMin)??0,v=st(a.id);',
+         'const freeSolo=survivorSolo&&!t&&supportsTimedSoloExpedition(pt[e]),b=freeSolo?0:((R=zg(e))==null?void 0:R.gsMin)??0,v=st(a.id);'),
+        ('<small class="diff-note diff-gs" data-out="gs">', '<small class="diff-note diff-gs" data-out="gs"${freeSolo?" hidden":""}>'),
         ('this.jobCap=t.jobCap??1/0,this.jobMult=(t.jobExp??1)*Math.max(1,t.count??1)**-.5', 'this.jobCap=Infinity,this.jobMult=1'),
         ('async function et(a,e,t,s=!1){', 'async function et(a,e,t,s=!1){if(survivorSolo)throw new Error("單人模式無法使用線上服務");'),
         ('HB(),at.enabled=!0,', 'at.enabled=!1,'),

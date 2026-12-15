@@ -5021,6 +5021,47 @@ test("Chain Action all learned ranks and non-pistol exclusion",()=>{
  }
 });
 
+test("Flying Kick cannot hit through a wall or spend Tumbling on a blocked kick",()=>{
+  const weapon=registry.ro_tk_jumpkick.create();
+  weapon.reach=()=>160;
+  weapon.mod=()=>({dmg:0});
+  for(const [targetX,wallX] of [[64,20],[64,52],[20,10]]){
+    const hits=[];
+    const game={time:1,player:{x:0,y:0},stats:{atk:100},charExp:{level:100},
+      survivorTumbleUntil:2,damageEnemy:(e,d)=>hits.push(d),
+      walk:{walkable:()=>true,lineClear:(x,_y,endX)=>!(x<wallX&&wallX<endX)}};
+    const aim={kind:"enemy",e:{x:targetX,y:0,def:{}}};
+    assert.equal(weapon.fire(game,aim),false,`wall at ${wallX}`);
+    assert.deepEqual(hits,[]);
+    assert.deepEqual(game.player,{x:0,y:0});
+    assert.equal(game.survivorTumbleUntil,2);
+    game.walk.lineClear=()=>true;
+    assert.equal(weapon.fire(game,aim),true);
+    assert.deepEqual(hits,[400]);
+    assert.equal(game.player.x,Math.max(0,targetX-24));
+    assert.equal(game.survivorTumbleUntil,0);
+  }
+});
+
+test("Flying Kick rechecks extra targets from the landing point without moving twice",()=>{
+  const weapon=registry.ro_tk_jumpkick.create();
+  weapon.applyUpgrade({aspect:"targets",amount:1,rarity:0});
+  weapon.reach=()=>160;
+  weapon.mod=()=>({dmg:0});
+  const first={x:64,y:0,def:{}},second={x:40,y:60,def:{}};
+  for(const blocked of [true,false]){
+    const hits=[];
+    const game={time:1,player:{x:0,y:0},stats:{atk:100},charExp:{level:100},
+      survivorTumbleUntil:2,priorityEnemies:()=>[first,second],
+      damageEnemy:(e,d)=>hits.push([e,d]),
+      walk:{walkable:()=>true,lineClear:(x,_y,_endX,endY)=>!(blocked&&x===40&&endY===60)}};
+    assert.equal(weapon.fire(game,{kind:"enemy",e:first}),true);
+    assert.deepEqual(hits,blocked?[[first,400]]:[[first,400],[second,400]]);
+    assert.deepEqual(game.player,{x:40,y:0});
+    assert.equal(game.survivorTumbleUntil,0);
+  }
+});
+
  test("Target cards use stored up.targets and preserve distinct targets and original hits",()=>{
   for(const id of ["bash","double_strafe","firebolt","sonic_blow","ro_tk_jumpkick","charge_attack","ro_wz_waterball","estin","estun","esma"]){
    const skill=renewal[id];if(!skill)continue;

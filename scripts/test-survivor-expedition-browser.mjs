@@ -272,6 +272,16 @@ export const expeditionQA = {
   }
   await destinationButton.click();
   await page.getByRole("button", {name: "出發", exact: true}).click();
+  if (["geffen", "goblin_camp", "pyramid"].includes(stage)) {
+    const options = page.locator("#npc-text .diff-t3 input[data-t3]");
+    await options.first().waitFor({state:"attached"});
+    assert.ok(await page.locator("#npc-text .diff-gs").isHidden());
+    for (const option of await options.all()) {
+      assert.ok(await option.isEnabled(), "Fresh characters may select difficulty modifiers");
+      await option.check();
+    }
+    for (const option of await options.all()) await option.uncheck();
+  }
   if (sourceId) {
     await page.locator("#solo-expedition-source").selectOption(sourceId);
     await page.locator("#solo-expedition-final").selectOption(mvpId);

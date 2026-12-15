@@ -55,7 +55,7 @@ const impactEntry = "function coffeePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
+source += '\nexport const survivorAudit={Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -627,6 +627,23 @@ assert.equal(q.yg(shieldPreview).shield,true);
 }
 
 // Taiwan magic reconstructs the base hit. Keep run upgrades and field multipliers once.
+// Run the training character through the actual TWRO magic path. The
+// general skill matrix uses a high-level character and misses zero hits.
+for (const id of ["flaming_petals", "ro_nj_hyousensou"]) {
+  const skill=q.survivorRenewal[id];
+  const enemy={def:{id:"poring"},x:0,y:0};
+  const hit={src:id,survivorAttackKind:"magic",survivorTaiwanRatio:skill.ratio/100,
+    element:skill.element.toLowerCase()};
+  const damage=skills=>{
+    const c=q.survivorPreviewCharacter("ninja",skills);
+    assert.ok(q.survivorEquipPreviewWeapons(c,skills));
+    return q.survivorTaiwanMagicDamage({stats:q.K5(c),time:0,damageMultiplier:()=>1},enemy,hit);
+  };
+  assert.equal(damage(["lightning_strike"]),0,"unrelated selection retains starter stats");
+  assert.ok(damage([id])>0,id+" must damage the training Poring");
+  assert.ok(damage(["lightning_strike",id])>0,id+" in a mixed selection");
+}
+
 {
   const c=q.survivorPreviewCharacter("mage");
   c.level=50;
@@ -1122,6 +1139,35 @@ function verifyDirectExpeditionRewards() {
 }
 verifyDirectExpeditionRewards();
 
+// Snapshots carry accumulated Job EXP. It must already be reflected in
+// combat stats before the first kill after reconnecting.
+function verifyExpeditionJobResume() {
+  const character=q.survivorPreviewCharacter("swordsman");
+  const create=()=>{
+    const game=new q.Is(app,q.Oc(character),{},q.yg(character),events,"prontera");
+    game.charExp=new q.Iw(character,{jobCap:1,jobExp:0});
+    return game;
+  };
+  const original=create(),resumed=create();
+  const progress=({charExp:e})=>[e.level,e.exp,e.base,e.jobLevel,e.jobExp,e.job,e.jobCounted];
+  try {
+    original.charExp.kill(1,50,5000);
+    assert.ok(original.charExp.jobLevel>character.jobLevel);
+    const saved=JSON.parse(JSON.stringify(original.snapshot()));
+    resumed.restore(saved);
+    assert.deepEqual(progress(resumed),progress(original),"Job progress before next kill");
+    resumed.charExp.kill(1,10,3000);
+    resumed.restore(saved);
+    assert.deepEqual(progress(resumed),progress(original),"restoring twice must not add EXP");
+    for(const run of [original,resumed]) run.charExp.kill(1,20,37);
+    assert.deepEqual(progress(resumed),progress(original),"next kill adds EXP once");
+  } finally {
+    original.destroy();
+    resumed.destroy();
+  }
+}
+verifyExpeditionJobResume();
+
 // Focused built-client regression: keep real loadout, card, combat and reward
 // assertions above; do not report unexecuted skill or expedition matrices as passed.
 if (process.env.SURVIVOR_BUILT_SCOPE === "core") {
@@ -1149,6 +1195,11 @@ function verifyExpeditionFinales() {
   const character = q.OI("mage", true);
   for (const [stage, original] of Object.entries(q.pt)) {
     if (!q.supportsTimedSoloExpedition(original)) continue;
+    const index=q.We.findIndex(entry=>entry.id===stage);
+    assert.ok(index>=0,stage+" must have an entry in the map list");
+    const gate=q.Ym(character,index,0);
+    assert.ok(gate.unlocked && !gate.closed && gate.gsOk && gate.jobOk && gate.mvpOk && gate.storyOk,
+      stage+" must be available to a fresh character with zero gear score");
     const mapName = original.map;
     const originalMap = q.re.maps.get(mapName);
     const cases = stage === "pyramid" ? [1, 2, 3, 4, null] : [1, 2, 3, 4];

@@ -3161,11 +3161,12 @@ function survivorJumpKick(game,weapon,target,rank){
   const {player,walk,bounds}=game;
   const dx=target.x-player.x,dy=target.y-player.y,len=Math.hypot(dx,dy);
   if(!weapon.survivorExtraTarget&&len>weapon.reach(game))return false;
-  if(weapon.survivorExtraTarget&&walk?.lineClear&&!walk.lineClear(player.x,player.y,target.x,target.y))return false;
   const distance=weapon.survivorExtraTarget?0:Math.max(0,len-24);
   const x=player.x+(len?dx/len*distance:0),y=player.y+(len?dy/len*distance:0);
   if(!weapon.survivorExtraTarget&&bounds&&(x<bounds.x0||x>bounds.x1||y<bounds.y0||y>bounds.y1))return false;
   if(!weapon.survivorExtraTarget&&walk&&(!walk.walkable(x,y)||!walk.lineClear(player.x,player.y,x,y)))return false;
+  // Check the final gap before moving or consuming Tumbling, even at melee range.
+  if(walk?.lineClear&&!walk.lineClear(x,y,target.x,target.y))return false;
   const ratio=weapon.survivorJumpKickRatioOverride??survivorJumpKickRatio(game,rank),mod=weapon.mod(game);
   if(!weapon.survivorExtraTarget){game.survivorTumbleUntil=0;Object.assign(player,{x,y});}
   survivorDisplaySplitHit(game,3,()=>game.damageEnemy(target,Math.round(game.stats.atk*ratio/100*(1+(mod.dmg??0))),{...mod.hit,src:weapon.id,element:survivorEndowedWeaponElement(game,weapon.element),part:"技能",survivorAttackKind:"weapon",survivorWeaponRange:"melee",...survivorWeaponSkillComponents(game,game.stats.atk),fromX:x,fromY:y}));
