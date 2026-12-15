@@ -537,9 +537,13 @@ export function renewalEquipmentRefineBonuses(item,refine,baseLevel){
 // Audited constant equipment bonuses, separate from refine-dependent values.
 // Reject scripts with control flow until their conditions can be evaluated
 // in the correct stat calculation stage.
+function renewalIsPinnedElectricEel(item){
+ return item.Id===1972&&item.Type==="Weapon"&&item.Script.replace(/\s/g,"")==='bonusbAtkEle,Ele_Wind;bonusbInt,2;bonusbAgi,2;bonus3bAutoSpell,"WZ_JUPITEL",3,20;.@r=getrefine();if(.@r>0)bonus3bAutoSpell,"CG_ARROWVULCAN",.@r,50;';
+}
 export function renewalEquipmentFlatBonuses(item){
  const effects={},unsupported=[];
  if(!["Weapon","Armor"].includes(item?.Type)||typeof item.Script!=="string")return {effects,unsupported};
+ if(renewalIsPinnedElectricEel(item))return {effects:{int:2,agi:2},unsupported:[item.Script]};
  if(/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(item.Script))return {effects,unsupported:[item.Script]};
  const commands=item.Script.split(";").map(c=>c.trim()).filter(Boolean);
  const safe=/^(?:bonus[2-5]?\s+b\w+(?:\s*,[^;{}]+)?|skill\s+"[A-Z0-9_]+"\s*,\s*\d+|\.@r\s*=\s*getrefine\(\))$/;
@@ -653,6 +657,7 @@ export function renewalEquipmentElement(items,kind){
   if(!item||typeof item.Script!=="string")continue;
   if(!["Weapon","Armor","Card"].includes(item.Type))continue;
   if(!item.Script.includes(command))continue;
+  if(kind==="attack"&&renewalIsPinnedElectricEel(item)){found.add("Wind");continue;}
   if(/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(item.Script))return null;
   for(const c of item.Script.split(";").map(x=>x.trim()).filter(Boolean)){
    if(!c.includes(command))continue;
@@ -781,7 +786,7 @@ export function renewalCollectEquipmentSkills(items){
  for(const item of items){
   if(!["Weapon","Armor","Card"].includes(item?.Type)||typeof item.Script!=="string")continue;
   // Exact pinned Electric Eel script; keep the supported unconditional proc.
-  if(item.Id===1972&&item.Type==="Weapon"&&item.Script.replace(/\s/g,"")==='bonusbAtkEle,Ele_Wind;bonusbInt,2;bonusbAgi,2;bonus3bAutoSpell,"WZ_JUPITEL",3,20;.@r=getrefine();if(.@r>0)bonus3bAutoSpell,"CG_ARROWVULCAN",.@r,50;'){
+  if(renewalIsPinnedElectricEel(item)){
    autocasts.push({skill:"WZ_JUPITEL",level:3,rate:20});unsupported.push(item.Id);continue;
   }
   if(/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(item.Script)){if(/\bskill\s|bAutoSpell/.test(item.Script))unsupported.push(item.Id);continue;}
