@@ -858,7 +858,7 @@ function survivorOriginalMvpBrain(enemy){
       const ranged=weapon&&(fixedMvpAttack(key,level)?.forceRanged||Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)>3*32);
       for(let hit=0;hit<hits&&alive(game);hit++){
         game.hurtPlayer(damage*game.mobDmg*(weapon?survivorMvpWeaponPower(game,enemy):1),enemy,false,element,false,ranged,area,
-          kind==="magic"?(area?"magic":"singleMagic"):"weapon",ignoreMdef,
+          kind==="magic"?(area?"magic":"singleMagic"):key==="LK_SPIRALPIERCE"?"misc":"weapon",ignoreMdef,
           drain?amount=>{enemy.hp=Math.min(enemy.maxHp,enemy.hp+amount);}:undefined);
       }
     };
@@ -956,7 +956,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'if(R&&v&&M<R.range', 'if(v&&!C&&!L&&!T&&!D&&p.attackCd<=0)survivorTryElderWillowBolt(this,p,M,ge);if(v&&!C&&!L&&!T&&!D&&p.attackCd<=0)survivorTrySmokieHide(this,p,M,ge);if(R&&v&&M<R.range')
     # Only known normal melee contacts are classified; boss spells and fixed hits stay native.
     source = replace_once(source, 'if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
-                          'if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e);if(!s&&(survivorNormal||survivorRanged||survivorAttackKind==="magic"||survivorAttackKind==="singleMagic"||survivorAttackKind==="weapon")){e*=survivorIncomingAffinity(this,t,element);if(survivorNormal||survivorRanged||survivorAttackKind==="weapon")e*=survivorBongunIncomingWeaponMultiplier(this,t);if(survivorRanged&&this.stats.ext?.survivorAdjustment)e*=.8;e*=survivorDefenderReduction(this.stats,survivorRanged);if(survivorRanged)e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.rangedResistance??0)/100);else if(survivorNormal||survivorAttackKind==="weapon")e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.meleeResistance??0)/100);if(e<=0)return;}if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
+                          'if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e);if(!s&&(survivorNormal||survivorRanged||survivorAttackKind==="magic"||survivorAttackKind==="singleMagic"||survivorAttackKind==="weapon")){e*=survivorIncomingAffinity(this,t,element);if(survivorNormal||survivorRanged&&survivorAttackKind!=="misc"||survivorAttackKind==="weapon")e*=survivorBongunIncomingWeaponMultiplier(this,t);if(survivorRanged&&this.stats.ext?.survivorAdjustment)e*=.8;e*=survivorDefenderReduction(this.stats,survivorRanged);if(survivorRanged)e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.rangedResistance??0)/100);else if(survivorNormal||survivorAttackKind==="weapon")e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.meleeResistance??0)/100);if(e<=0)return;}if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
     source = replace_once(source, '&&H.play("ef_portal",.25,2)),p.def.damage>0',
                           '&&H.play("ef_portal",.25,2)),!C&&!L&&!T&&!D&&survivorTryIceWallMelee(this,p),p.def.damage>0')
     source = replace_once(source, 'v&&this.hurtPlayer(p.damage,p)', 'v&&this.hurtPlayer(p.damage,p,false,undefined,true)')
@@ -973,13 +973,13 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'const u=this.buffs.get("reduction");if(t&&!t.dead&&this.stats.endureReflect>0&&(u==null?void 0:u.skill)==="endure"&&u.until>this.time){const reflect=this.independentDamageScale("endure")*(coffeeEffects(this,"endure")?.damage??1);if(reflect>0){const g=Math.max(1,Math.round(e*this.stats.endureReflect*reflect*coffeeTargetMultiplier(this.stats,t.def.id)));this.logDamage("endure","Reflejo (talento)",g,t.hp),t.hp-=g,this.addNumber(g,t.x,t.y,50*(t.def.scale??1),16756832,1.4),t.hp<=0&&this.killEnemy(t)}}', '')
     # The shield is consumed once, including when a low-HP effect recalculates damage.
     source = replace_once(source, 'if(l<=0)return;this.hp-l<this.stats.maxHp*o7',
-                          'const survivorShieldAbsorbed=survivorKyrieAbsorb(this,l,!s&&!!t,survivorAttackKind==="weapon"||survivorNormal||survivorRanged);l-=survivorShieldAbsorbed;if(l<=0)return;this.hp-l<this.stats.maxHp*o7')
+                          'const survivorShieldAbsorbed=survivorKyrieAbsorb(this,l,!s&&!!t,survivorAttackKind==="weapon"||survivorNormal||survivorRanged&&survivorAttackKind!=="misc");l-=survivorShieldAbsorbed;if(l<=0)return;this.hp-l<this.stats.maxHp*o7')
     source = replace_once(source, 'g.onLowHp(this))&&(l=r()),t&&!t.dead',
                           'g.onLowHp(this))&&(l=Math.max(0,r()-survivorShieldAbsorbed));if(l<=0)return;t&&!t.dead')
     source = replace_once(source, 'if(this.hp-=l,(m=this.petTalk)', 'if(survivorOnDamage?.(Math.max(0,Math.min(l,this.hp))),this.hp-=l,survivorApplyCardReflection(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorAmonRaOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorAncientMummyOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorEndureHit(this,t),!s&&(survivorNormal||survivorRanged)&&this.hp>0&&survivorPoisonReactCounter(this,t,ge),(m=this.petTalk)')
     source = replace_once(source, 'if(!s&&ge()<i){this.addFx(hd(ze("fx_miss"', 'const survivorAvoidance=!s&&survivorNormal?survivorIncomingNormal(this,t):null;if(!s&&(survivorAvoidance!==null?survivorAvoidance!=="hit":survivorAttackKind===undefined&&ge()<i)){this.addFx(hd(ze("fx_miss"')
     source = replace_once(source, 'Math.max(1,Math.round((e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))',
-                          'Math.max(1,Math.round((survivorAvoidance==="hit"||survivorAttackKind==="weapon"&&this.stats.ext?.renewalDerived?.complete)?survivorIncomingWeaponDefense(this,t,e)*(1-y):(e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))')
+                          'Math.max(1,Math.round((survivorAvoidance==="hit"||(survivorAttackKind==="weapon"||survivorAttackKind==="misc")&&this.stats.ext?.renewalDerived?.complete)?survivorIncomingWeaponDefense(this,t,e)*(1-y):(e-this.stats.armor-this.buffValue("armor"))*(1-y)*(1-Jr(this.stats.def))))')
     source = replace_once(source, 'b&&kj(b,y);', 'b&&kj(b,y);survivorApplyBasicAdrenaline(this,b);if(b)survivorWrapPaceCards(b);survivorAttachRecovery(this);')
     source = replace_once(source, 'for(const A of this.weapons)A.update(e,this);', 'renewalPriorityWeaponUpdate(this,e,survivorAttackCard);')
     # Six-stat affixes are applied once, without the legacy refine multiplier.
