@@ -185,6 +185,17 @@ for (const [def,immune] of [[{id:"lunatic"},false],[{id:"drake"},true],[{boss:tr
 const prefix=new URL('assets/',output);
 const json=name=>JSON.parse(readFileSync(new URL(name,prefix)));
 const manifest=json('manifest.json');
+// Batch scope inventory: distinguish native registry, art availability, and original scripts.
+{
+ const groups={};
+ for(const [kind,original,native,art] of [["equipment",q.survivorOriginalEquipment,q.Ae,manifest.items],["cards",q.survivorOriginalCards,q.Zt,manifest.cards]]){
+  const rows=Object.entries(original).map(([id,row])=>({id:Number(id),native:!!native[id],art:!!art?.[id],commands:[...new Set(Array.from((row.Script??"").matchAll(/\\bbonus[2-5]?\\s+(b\\w+)/g),m=>m[1]))].sort()}));
+  groups[kind]={original:rows.length,native:rows.filter(row=>row.native).length,nativeWithArt:rows.filter(row=>row.native&&row.art).length,notNative:rows.filter(row=>!row.native).map(row=>row.id),nativeEffects:rows.filter(row=>row.native).map(({id,commands})=>({id,commands}))};
+ }
+ console.log("SURVIVOR_EQUIPMENT_SCOPE "+JSON.stringify(groups));
+ assert.ok(groups.equipment.native>0&&groups.cards.native>0,"nonempty mapped equipment and card scope");
+}
+
 q.re.icons=new Map(Object.entries(manifest.icons));
 q.survivorRegisterSourceSkills();
 
