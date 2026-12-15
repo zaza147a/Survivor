@@ -296,6 +296,12 @@ assert.equal(q.yg(shieldPreview).shield,true);
   assert.equal(damage(),499);
   enemy.survivorElementChange={element:"Fire",until:10};
   assert.equal(damage(),999,"target element bonus uses the current element");
+  const split={survivorWeaponFrontShare:.25,survivorWeaponFrontRate:1,survivorWeaponRearRate:1};
+  assert.equal(damage(split),874,"target affinity only applies to rear ATK");
+  assert.equal(damage({...split,survivorWeaponRearRate:0}),124,"immune rear leaves neutral front");
+  assert.equal(damage({...split,survivorWeaponFrontRate:0}),749,"immune front leaves weapon rear");
+  assert.equal(damage({...split,survivorWeaponFrontRate:0,survivorWeaponRearRate:0}),0);
+  assert.equal(damage({...split,survivorWeaponRearRate:0,final:true}),400,"fixed damage bypasses split");
 }
 
 // TWRO dual-hand independent hit rolls and settlement in the generated engine.
@@ -657,6 +663,9 @@ function verifyStartingCombatAndMonsterStats() {
         game.damageEnemy(target,1000,{...blocked,survivorTaiwanRatio:10});
         assert.equal(target.hp,hp,"negative affinity is zero in both generated magic lanes");
         assert.equal(target.survivorLexUntil,game.time+10,"zero damage does not consume Lex");
+        const physical={src:"bash",element:"poison",survivorAttackKind:"weapon",survivorWeaponRange:"melee",survivorWeaponFrontShare:.5};
+        game.damageEnemy(target,1000,physical);
+        assert.ok(target.hp<hp,"weapon immunity still lets the neutral front component land");
       }
       const primary = game.spawnEnemy("lunatic", game.mobHp, false, {x:x+44,y});
       const secondary = game.spawnEnemy("lunatic", game.mobHp, false, {x:x+60,y});

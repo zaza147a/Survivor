@@ -2756,7 +2756,7 @@ test("ordinary weapon routing covers the shared attack handler at every learned 
     for(let rank=1;rank<=skill.rank;rank++){
       const enemy={x:30,y:0,hp:100,maxHp:100,def:{size:"medium"}};
       const hits=[];
-      const game={time:0,player:{x:0,y:0},stats:{atk:100,atkRanged:100},loadout:{shield:true},
+      const game={time:0,player:{x:0,y:0},stats:{atk:100,atkRanged:100,ext:{renewalFrontAtk:{melee:40,ranged:60},renewalLoadout:{complete:true}}},loadout:{shield:true},
         skillLevel:()=>0,fxRoom:()=>false,priorityEnemies:()=>[enemy],enemiesInRadius:()=>[enemy],
         schedule:(_delay,callback)=>callback(),damageEnemy:(_enemy,_damage,hit)=>hits.push(hit)};
       const weapon={id,rank,element:"neutral",survivorExtraTarget:true,mod:()=>({dmg:0,hit:{}})};
@@ -2767,6 +2767,8 @@ test("ordinary weapon routing covers the shared attack handler at every learned 
         assert.ok(["melee","ranged"].includes(hit.survivorWeaponRange),id);
         assert.equal(hit.survivorShortWeapon,hit.survivorWeaponRange==="melee",id);
         if(expectedRanges[id])assert.equal(hit.survivorWeaponRange,expectedRanges[id],id);
+        if(id==="envenom")assert.equal(hit.survivorWeaponFrontShare,undefined,"flat poison addition stays on its dedicated fallback");
+        else assert.equal(hit.survivorWeaponFrontShare,id==="ro_gs_piercingshot"?.6:.4,id);
         if(id==="ro_gs_piercingshot")assert.equal(hit.ignoreDefense,true);
       }
     }
@@ -3022,7 +3024,7 @@ test("Lex Aeterna doubles one landed classified hit per enemy, not fixed, zero o
   assert.equal(damage(game,{survivorLexUntil:12},50,{survivorAttackKind:"magic"}),50);
   const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
   assert.match(generator,/if\(!h&&\(survivorTaiwanDamage===0\|\|/);
-  assert.match(generator,/survivorLexDamage\(this,e,survivorTaiwanDamage\?\?/);
+  assert.match(generator,/survivorLexDamage\(this,e,survivorSettled,s\)/);
 });
 
 

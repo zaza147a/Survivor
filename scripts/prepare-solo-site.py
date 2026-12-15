@@ -378,7 +378,11 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const existingRates=ctx?.affinityRates;
   const override=existingRates?survivorEnemyElementOverride(game,enemy,monster):null;
   const affinityTarget=override&&override!==monster?{...monster,...override}:monster;
-  const adjusted=existingRates||(rank&&monster.Race==="Dragon")?damage*survivorDragonAffinity(existingRates,affinityTarget,rank,{kind}):damage;
+  const affinity=existingRates||(rank&&monster.Race==="Dragon")?survivorDragonAffinity(existingRates,affinityTarget,rank,{kind}):1;
+  const split=kind==="weapon"&&Number.isFinite(hit.survivorWeaponFrontRate);
+  const front=split?damage*hit.survivorWeaponFrontShare:0;
+  const adjusted=split?front*hit.survivorWeaponFrontRate+(damage-front)*hit.survivorWeaponRearRate*affinity:damage*affinity;
+  if(split&&adjusted<=0)return 0;
   const bane=kind==="weapon"?survivorAcolyteMonsterBonus(monster,game.stats.ext?.renewalDemonBane,game.stats.ext?.renewalLoadout?.level):0;
   const prepared=kind==="weapon"&&survivorAutoBerserkActive(game)?adjusted*1.32:adjusted;
   const beastBane=kind==="weapon"?survivorBeastBaneBonus(monster,game.stats.ext?.renewalBeastBane,game):0;
@@ -800,11 +804,13 @@ const survivorPrimaryStatHelp={
     # Replace, rather than multiply, the native element factor for mapped basic attacks.
     source = replace_once(source, 'const u=s.element?wS(s.element,e.def.id):this.hitElementMult(s.src,e.def.id);',
                           'const survivorElementRate=s.survivorIgnoreElement?100:survivorOriginalHitElement(this,e,s);const u=s.survivorIgnoreElement?1:survivorElementRate===null?(s.element?wS(s.element,e.def.id):this.hitElementMult(s.src,e.def.id)):Math.max(0,survivorElementRate)/100;')
+    source = replace_once(source, 'i*=u*coffeeTargetMultiplier(n,e.def.id),i*=this.petrifiedMult(e)',
+                          'const frontElementRate=!o&&survivorElementRate!==null&&Number.isFinite(s.survivorWeaponFrontShare)&&n.ext?.renewalDerived?.complete?(s.survivorIgnoreElement?100:survivorOriginalHitElement(this,e,{...s,element:this.survivorMildWind??"Neutral"})):null;if(frontElementRate!==null)s={...s,survivorWeaponFrontRate:Math.max(0,frontElementRate)/100,survivorWeaponRearRate:u};else i*=u;i*=coffeeTargetMultiplier(n,e.def.id),i*=this.petrifiedMult(e)')
     # Apply only to explicitly classified original basic weapon hits.
     source = replace_once(source, 'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0))',
                           'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0)+(s.survivorCritical===true?(n.ext?.renewalLoadout?.damageRates?.criticalDamage??0)/100:0)+(n.ext?.songCritDamage??0))')
     source = replace_once(source, 'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i,s)));',
-                          'const survivorTaiwanDamage=h?null:survivorTaiwanBasicDamage(this,e,s,survivorAccuracy)??survivorTaiwanMagicDamage(this,e,s);if(!h&&(survivorTaiwanDamage===0||survivorTaiwanDamage===null&&survivorElementRate!==null&&survivorElementRate<=0))return;if(!h&&!s.final&&renewalCanonicalElement(s.element)==="Fire")delete e.survivorCrystalUntil;let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorTaiwanDamage??survivorDamageAfterDefense(this,e,t*i*(s.survivorCritical!==undefined&&we[s.src]?.tags?.includes("ranged")?Math.max(0,1+(n.ext?.renewalLoadout?.damageRates?.rangedDamage??0)/100):1),s),s)));')
+                          'const survivorTaiwanDamage=h?null:survivorTaiwanBasicDamage(this,e,s,survivorAccuracy)??survivorTaiwanMagicDamage(this,e,s);if(!h&&(survivorTaiwanDamage===0||survivorTaiwanDamage===null&&frontElementRate===null&&survivorElementRate!==null&&survivorElementRate<=0))return;const survivorSettled=h?0:survivorTaiwanDamage??survivorDamageAfterDefense(this,e,t*i*(s.survivorCritical!==undefined&&we[s.src]?.tags?.includes("ranged")?Math.max(0,1+(n.ext?.renewalLoadout?.damageRates?.rangedDamage??0)/100):1),s);if(!h&&frontElementRate!==null&&survivorSettled===0)return;if(!h&&!s.final&&renewalCanonicalElement(s.element)==="Fire")delete e.survivorCrystalUntil;let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));')
     source = replace_once(source,
                           'p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1',
                           'Math.min(p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1,survivorSuitonAt(this,p)?2/3:1,survivorEsEffectActive(this,p,\"ro_sl_swoo\")?.25:1)')
@@ -1549,7 +1555,7 @@ function survivorCreditRunZeny(character,result){
                           '샷건:"atk_gun",개틀링건:"atk_gun",그레네이드건:"atk_gun",수리검:"atk_shuriken"')
     source = 'import {renewalBaseStats,renewalNaturalHpPerSecond} from "./survivor-renewal-stats.mjs";\n' + source
     source = replace_once(source, 't.atkRanged=t.atk+o+3*s,t.atk+=3*o,t.matk+=3*P0(t.int),t.doubleChance+=IP*t.dex,',
-                          'const level=t.ext?.renewalLoadout?.level;if(Number.isInteger(level)&&level>0){const melee=renewalBaseStats(level,t),ranged=renewalBaseStats(level,t,"Bow");const song=t.ext.songAtkMultiplier??1;t.atkRanged=t.atk+2*ranged.statusAtk*song;t.atk+=2*melee.statusAtk*song;t.matk+=melee.statusMatk;t.critChance+=melee.criticalTenths/1000-.03;}else{t.atkRanged=t.atk+o+3*s;t.atk+=3*o;t.matk+=3*P0(t.int);t.critChance+=tU*t.luk;}')
+                          'const level=t.ext?.renewalLoadout?.level;if(Number.isInteger(level)&&level>0){const melee=renewalBaseStats(level,t),ranged=renewalBaseStats(level,t,"Bow");const song=t.ext.songAtkMultiplier??1;const frontAtk=t.ext.renewalFrontAtk={melee:2*melee.statusAtk*song,ranged:2*ranged.statusAtk*song};t.atkRanged=t.atk+frontAtk.ranged;t.atk+=frontAtk.melee;t.matk+=melee.statusMatk;t.critChance+=melee.criticalTenths/1000-.03;}else{t.atkRanged=t.atk+o+3*s;t.atk+=3*o;t.matk+=3*P0(t.int);t.critChance+=tU*t.luk;}')
     source = replace_once(source, 't.maxHp*=1+_U*t.vit+t.maxHpPct',
                           't.maxHp=t.ext?.renewalLoadout?.baseHp?(t.maxHp+t.ext.renewalLoadout.baseHp*t.vit/100)*(1+t.maxHpPct+(t.vit>=80?.03*(t.ext.renewalLoadout.cardSpecial?.giantWhisperCount??0):0))*(t.ext.songMaxHpMultiplier??1):t.maxHp*(1+_U*t.vit+t.maxHpPct)')
     source = replace_once(source, 't.critChance+=tU*t.luk,t.flee+=oU*t.luk,t.doubleChance+=sU*t.luk,', 't.flee+=oU*t.luk,')

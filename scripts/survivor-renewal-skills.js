@@ -3561,6 +3561,13 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       if(skill.behavior==="envenom")hit.survivorAttackKind="weapon";
       const gunBonus = skill.key?.startsWith("GS_") && !skill.magic
         ? survivorGunslingerAttackBonus(game, enemy) : 0;
+      // Carry the base ATK split that produced this hit. Extra-damage and
+      // dual-wield cases keep their existing settlement until source-audited.
+      const frontAtk=game.stats.ext?.renewalFrontAtk?.[piercingShot?"ranged":"melee"];
+      if(weaponAttack&&!extra&&!gunBonus&&Number.isFinite(frontAtk)&&frontAtk>=0&&frontAtk<=base
+          &&game.stats.ext?.renewalLoadout?.complete&&!game.stats.ext.renewalLoadout.dualWield){
+        hit.survivorWeaponFrontShare=frontAtk/base;
+      }
       if(skill.magic===true&&!extra&&!gunBonus){
         hit.survivorTaiwanRatio=multiplier;
         hit.survivorRunDamageRate=1+(mod.dmg??0);
