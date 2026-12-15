@@ -880,3 +880,13 @@ test("original group and monster ID physical affinity bonuses",()=>{
  assert.equal(renewalAffinityMultiplier(rates,{Id:1188},{kind:"magic"}),1);
  assert.equal(renewalAffinityMultiplier(rates,{Id:1188},{incoming:true}),1);
 });
+
+import {renewalMonsterSpecificRates} from "./survivor-renewal-stats.mjs";
+test("monster-specific rates feed both Taiwan basic attack hands",()=>{
+ const rates={damageRaceGroup:{goblin:30},damageMonsterId:{1188:150}};
+ assert.deepEqual(renewalMonsterSpecificRates(rates,{Id:1122,RaceGroups:{Goblin:true}}),[1.3,1]);
+ assert.deepEqual(renewalMonsterSpecificRates(rates,{Id:1188}),[1,2.5]);
+ const source=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
+ assert.ok(source.includes("rearSkillRate:renewalMonsterSpecificRates(rates,monster)"));
+ assert.ok(source.includes("rearSkillRate:renewalMonsterSpecificRates(leftRates,monster)"));
+});
