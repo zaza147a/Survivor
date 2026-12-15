@@ -756,7 +756,7 @@ const survivorPrimaryStatHelp={
     source = replace_once(source, 'this.hurtPlayer(b,e),!0):p>o',
                           'this.hurtPlayer(b,e,false,undefined,false,u&&!!e.def.ranged?.arrow),!0):p>o')
     # First executable original-data MVP attacks. Other rows remain gated.
-    source = 'import {RenewalMvpScheduler} from "./survivor-renewal-mvp-scheduler.mjs";\n' + source
+    source = 'import {RenewalMvpScheduler,mvpFirePillarDamage} from "./survivor-renewal-mvp-scheduler.mjs";\n' + source
     source = "const survivorMvpRows=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-mvp-skills.json").read_text(encoding="utf-8"))["monsters"], separators=(",", ":")) + ";\n" + source
     source += """
 function survivorRecordMvpHit(game,enemy,hit){
@@ -815,7 +815,7 @@ function survivorOriginalMvpBrain(enemy){
       });
       return;
     }
-    const strike=(ratio,element,kind,{hits=1,area=false,ignoreMdef=false,drain=false,weaponBasis=false}={})=>{
+    const strike=(ratio,element,kind,{hits=1,area=false,ignoreMdef=false,drain=false,weaponBasis=false,damageForRoll=null}={})=>{
       const stats=survivorEffectiveMonsterStats(game,enemy,survivorMonsterCatalog[id]);
       const weapon=kind==="weapon";
       const defender=game.stats.ext?.renewalDerived;
@@ -823,8 +823,9 @@ function survivorOriginalMvpBrain(enemy){
         !renewalWeaponHitResult(stats,defender,{roll:ge()}))return;
       const raw=renewalMonsterAttackRoll(stats,weaponBasis?"weapon":kind,ge());
       if(raw===null)return;
+      const damage=damageForRoll?damageForRoll(raw):raw*ratio;
       for(let hit=0;hit<hits&&alive(game);hit++){
-        game.hurtPlayer(raw*ratio*game.mobDmg*(weapon&&enemy.survivorMvpPowerUntil>game.time?3:1),enemy,false,element,false,false,area,
+        game.hurtPlayer(damage*game.mobDmg*(weapon&&enemy.survivorMvpPowerUntil>game.time?3:1),enemy,false,element,false,false,area,
           kind==="magic"?(area?"magic":"singleMagic"):"weapon",ignoreMdef,
           drain?amount=>{enemy.hp=Math.min(enemy.maxHp,enemy.hp+amount);}:undefined);
       }
@@ -861,7 +862,7 @@ function survivorOriginalMvpBrain(enemy){
           if(!alive(game)||game.time>=pillar.until){pillars.splice(pillars.indexOf(pillar),1);return;}
           if(Math.hypot(game.player.x-px,game.player.y-py)>48){game.schedule(.1,check);return;}
           pillars.splice(pillars.indexOf(pillar),1);
-          warn(px,py,64,1000,"fire",()=>strike(.4+.2*level,"fire","magic",{hits:level+2,area:true,ignoreMdef:true}));
+          warn(px,py,64,1000,"fire",()=>strike(1,"fire","magic",{hits:level+2,area:true,ignoreMdef:true,damageForRoll:matk=>mvpFirePillarDamage(matk,level)}));
         };
         game.schedule(.1,check);
       });

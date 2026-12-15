@@ -36,7 +36,12 @@ try {
   // entry screens, card handling and settlement as the built client.
   await page.route(bundle, async route => {
     const response = await route.fetch();
-    const body = await response.text();
+    let body = await response.text();
+    if (scenario === "mvp") {
+      const placement='const px=enemy.x+(Math.floor(ge()*5)-2)*32,py=enemy.y+(Math.floor(ge()*5)-2)*32;';
+      assert.ok(body.includes(placement), "Fire Pillar placement fixture");
+      body=body.replace(placement,'const px=enemy.x,py=enemy.y;');
+    }
     await route.fulfill({response, body: body + `
 const expeditionOutcomes = [];
 const expeditionSettlementErrors = [];
@@ -84,23 +89,26 @@ export const expeditionQA = {
     const original = W.hurtPlayer.bind(W);
     W.hurtPlayer = (raw, mob, ...args) => {
       if (args[5] === "magic" && (mob?.def.id === "orc_lord" || mob?.def.id === "amon_ra")) {
-        calls.push({id: mob.def.id, time: W.time, element: args[1], kind: args[5]});
+        calls.push({id: mob.def.id, time: W.time, element: args[1], kind: args[5], raw, ignoreMdef: args[6]});
       }
       return original(raw, mob, ...args);
     };
-    // Select two fixed casts to test warnings, pulse timing and native rendering.
+    // Select fixed casts to test warnings, pulse timing and native rendering.
     const choose = RenewalMvpScheduler.prototype.choose;
     RenewalMvpScheduler.prototype.choose = function(now, context) {
       const orc = this.rows.some(row => row.key === "NPC_EARTHQUAKE");
-      const selected = orc ? "NPC_EARTHQUAKE" : "WZ_STORMGUST";
-      const row = this.rows.find(row => row.key === selected);
-      if (!row) return choose.call(this, now, context);
-      if (this.auditUsed) return null;
-      this.auditUsed = true;
-      return row;
+      const storm = this.rows.find(row => row.key === "WZ_STORMGUST");
+      if (!orc && !storm) return choose.call(this, now, context);
+      if (this.auditUsedAt === undefined) {
+        this.auditUsedAt=now;
+        return orc ? this.rows.find(row => row.key === "NPC_EARTHQUAKE") : storm;
+      }
+      if (orc || this.auditPillar || now-this.auditUsedAt<6) return null;
+      this.auditPillar=true;
+      return this.rows.find(row => row.key === "WZ_FIREPILLAR");
     };
     const orc=W.spawnBoss("orc_lord",W.player.x+55,W.player.y);
-    const amon=W.spawnBoss("amon_ra",W.player.x-150,W.player.y);
+    const amon=W.spawnBoss("amon_ra",W.player.x-32,W.player.y);
     if (!orc || !amon) throw new Error("MVP spawn failed");
     const since=W.time;
     window.readMvpEffects = () => ({calls, since, elapsed:W.time-since,
@@ -151,17 +159,22 @@ export const expeditionQA = {
   if (scenario === "mvp") {
     await page.evaluate(() => window.expeditionQA.startMvpEffects());
     const initial = await page.evaluate(() => window.readMvpEffects());
-    await page.waitForFunction(() => window.readMvpEffects().elapsed >= 6, undefined, {timeout:30000});
+    await page.waitForFunction(() => window.readMvpEffects().elapsed >= 10, undefined, {timeout:30000});
     const result=await page.evaluate(() => window.readMvpEffects());
     report.mvpEffects=result;
     assert.equal(result.calls.filter(hit=>hit.id==="orc_lord").length,3);
-    assert.equal(result.calls.filter(hit=>hit.id==="amon_ra").length,10);
+    const storm=result.calls.filter(hit=>hit.id==="amon_ra"&&hit.element==="water");
+    const pillar=result.calls.filter(hit=>hit.id==="amon_ra"&&hit.element==="fire");
+    assert.equal(storm.length,10);
+    assert.equal(pillar.length,12);
+    assert.ok(pillar.every(hit=>hit.ignoreMdef&&hit.raw===pillar[0].raw&&hit.raw>0));
+    assert.ok(pillar[0].time>storm.at(-1).time);
     assert.ok(result.calls.every(hit=>hit.time-initial.since>=1));
     assert.deepEqual(result.amon, initial.amon);
     assert.deepEqual(errors, []);
     await page.screenshot({path: `${evidence}/mvp.png`});
     for(const [id,spacing] of [["orc_lord",.3],["amon_ra",.45]]){
-      const hits=result.calls.filter(hit=>hit.id===id);
+      const hits=id==="amon_ra"?storm:result.calls.filter(hit=>hit.id===id);
       assert.ok(hits.slice(1).every((hit,index)=>Math.abs(hit.time-hits[index].time-spacing)<.1),id);
     }
   } else {

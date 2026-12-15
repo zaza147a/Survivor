@@ -26,3 +26,9 @@ export class RenewalMvpScheduler {
     return row;
   }
 }
+
+
+// Pandas battle.cpp applies Fire Pillar's flat MATK before its Renewal skill ratio.
+export function mvpFirePillarDamage(matk, level) {
+  return Math.trunc((matk + 100 + 50 * level) * (40 + 20 * level) / 100);
+}

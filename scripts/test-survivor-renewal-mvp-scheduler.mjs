@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {RenewalMvpScheduler} from "./survivor-renewal-mvp-scheduler.mjs";
+import {RenewalMvpScheduler,mvpFirePillarDamage} from "./survivor-renewal-mvp-scheduler.mjs";
 import {readFileSync} from "node:fs";
 const catalog=JSON.parse(readFileSync(new URL("./survivor-renewal-mvp-skills.json",import.meta.url),"utf8"));
 const all=new Set(["NPC_EARTHQUAKE","MG_FIREBOLT","WZ_METEOR","WZ_FIREPILLAR","NPC_SUMMONSLAVE"]);
@@ -35,3 +35,9 @@ assert.equal(storm.choose(1,{...idle,reactive:row=>row.condition==="casttargeted
 assert.equal(storm.choose(2,{...idle,reactive:row=>row.condition==="groundattacked"},zero).key,"WZ_STORMGUST");
 const blessing=new RenewalMvpScheduler(catalog.monsters["1511"],new Set(["NPC_DARKBLESSING"]));
 assert.equal(blessing.choose(0,ctx,zero),null);
+
+assert.equal(mvpFirePillarDamage(501,1),390);
+assert.equal(mvpFirePillarDamage(501,5),1191);
+assert.equal(mvpFirePillarDamage(1000,10),3840);
+const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
+assert.match(generator,/strike\(1,"fire","magic",\{hits:level\+2,area:true,ignoreMdef:true,damageForRoll:matk=>mvpFirePillarDamage\(matk,level\)\}\)/);
