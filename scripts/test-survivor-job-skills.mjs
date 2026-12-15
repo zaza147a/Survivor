@@ -4033,9 +4033,9 @@ test("Steel Body reduces damage and allows only basic attacks while active",()=>
 
 test("Ki Explosion damages only primary target, controls nearby ordinary monsters and costs HP",()=>{
  const target={x:10,y:0,hp:1000,def:{}},near={x:20,y:0,def:{}},boss={x:20,y:0,def:{boss:true}},hits=[],statuses=[];
- const game={time:0,hp:500,player:{x:0,y:0},stats:{atk:100,ext:{}},enemiesInRadius:()=>[target,near,boss],damageEnemy:(e,d,h)=>{hits.push(d);e.hp-=d;},applyStatus:(e,h)=>statuses.push({e,h})};
+ const game={time:0,hp:500,player:{x:0,y:0},stats:{atk:100,ext:{renewalFrontAtk:{melee:40},renewalLoadout:{complete:true}}},enemiesInRadius:()=>[target,near,boss],damageEnemy:(e,d,h)=>{hits.push({d,h});e.hp-=d;},applyStatus:(e,h)=>statuses.push({e,h})};
  const w={id:"ro_mo_balkyoung",element:"neutral",mod:()=>({dmg:0})};
- assert.equal(abilities.survivorKiExplosion(game,w,target,()=>0),true);assert.equal(game.hp,300);assert.equal(hits[0],800);assert.equal(statuses.length,1);assert.equal(statuses[0].e,near);assert.equal(statuses[0].h.stun,4.5);
+ assert.equal(abilities.survivorKiExplosion(game,w,target,()=>0),true);assert.equal(game.hp,300);assert.equal(hits[0].d,800);assert.equal(hits[0].h.survivorWeaponRange,"melee");assert.equal(hits[0].h.survivorWeaponFrontShare,.4);assert.equal(hits[0].h.survivorWeaponBaseAtk,100);assert.equal(statuses.length,1);assert.equal(statuses[0].e,near);assert.equal(statuses[0].h.stun,4.5);
  game.hp=200;assert.equal(abilities.survivorKiExplosion(game,w,target,()=>0),false);
 });
 
@@ -4409,12 +4409,12 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
      for(const str of [0,50,100]){
        const target={x:32,y:0,def:{}},hits=[];
        const game={time:0,player:{x:0,y:0},loadout:{survivorMounted:true},
-         stats:{atk:100,str},enemiesInRadius:()=>[target,target],
-         damageEnemy:(enemy,damage)=>hits.push({enemy,damage})};
+         stats:{atk:100,str,ext:{renewalFrontAtk:{melee:40},renewalLoadout:{complete:true}}},enemiesInRadius:()=>[target,target],
+         damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit})};
        const weapon={id:"brandish_spear",rank,element:"neutral",mod:()=>({dmg:0})};
        assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.brandish_spear,{e:target}),true);
        assert.equal(hits.length,1);
-       assert.equal(hits[0].damage,400+100*rank+3*str);
+       assert.equal(hits[0].damage,400+100*rank+3*str);assert.equal(hits[0].hit.survivorWeaponRange,"melee");assert.equal(hits[0].hit.survivorWeaponFrontShare,.4);assert.equal(hits[0].hit.survivorWeaponBaseAtk,100);
      }
    });
    test(`Desperado complete ten-pulse matrix Lv.${rank}`,()=>{
@@ -4429,9 +4429,9 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
    });
    test(`Venom Splasher delayed damage Lv.${rank}`,()=>{
      const target={x:100,y:0,def:{}},hits=[],queue=[];
-     const game={time:0,player:{dead:false},stats:{atk:100},skillLevel:()=>2,
+     const game={time:0,player:{dead:false},stats:{atk:100,ext:{renewalFrontAtk:{melee:40},renewalLoadout:{complete:true}}},skillLevel:()=>2,
        schedule:(delay,cb)=>queue.push({delay,cb}),enemiesInRadius:()=>[target,target],
-       damageEnemy:(enemy,damage)=>hits.push({enemy,damage})};
+       damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit})};
      const weapon={id:"ro_as_splasher",element:"neutral",mod:()=>({dmg:0})};
      assert.equal(abilities.survivorVenomSplasher(game,weapon,renewal.ro_as_splasher,target,rank),true);
      assert.equal(hits.length,0);
@@ -4439,7 +4439,7 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
      game.time=explosion.delay;
      explosion.cb();
      assert.equal(hits.length,1);
-     assert.equal(hits[0].damage,440+100*rank);
+     assert.equal(hits[0].damage,440+100*rank);assert.equal(hits[0].hit.survivorWeaponRange,"melee");assert.equal(hits[0].hit.survivorWeaponFrontShare,.4);assert.equal(hits[0].hit.survivorWeaponBaseAtk,100);
      assert.equal(target.survivorSplasher,undefined);
    });
  }
@@ -4531,12 +4531,12 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
  for(let rank=1;rank<=10;rank++){
    test(`Vanishing Slash concealment Lv.${rank}`,()=>{
      const target={x:32,y:0,def:{}},hits=[];
-     const game={time:2,player:{x:0,y:0},stats:{atk:100},
+     const game={time:2,player:{x:0,y:0},stats:{atk:100,ext:{renewalFrontAtk:{melee:40},renewalLoadout:{complete:true}}},
        hidePlayer(seconds){this.hiddenUntil=this.time+seconds;},
-       damageEnemy:(_enemy,amount)=>hits.push(amount)};
+       damageEnemy:(_enemy,amount,hit)=>hits.push({amount,hit})};
      const weapon={id:"ro_nj_kasumikiri",rank,element:"neutral",mod:()=>({dmg:0})};
      assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.ro_nj_kasumikiri,{e:target}),true);
-     assert.deepEqual(hits,[100+20*rank]);
+     assert.deepEqual(hits.map(h=>h.amount),[100+20*rank]);assert.equal(hits[0].hit.survivorWeaponRange,"melee");assert.equal(hits[0].hit.survivorWeaponFrontShare,.4);assert.equal(hits[0].hit.survivorWeaponBaseAtk,100);
      assert.equal(game.survivorHideSkill,"hiding");
      assert.equal(game.hiddenUntil,2+5+.5*rank);
    });
@@ -4680,12 +4680,12 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
    });
    test(`Tatami attack matrix Lv.${rank}`,()=>{
      const target={x:32,y:0,def:{}},hits=[];
-     const game={time:1,player:{x:0,y:0},stats:{atk:100},enemiesInRadius:()=>[target,target],
+     const game={time:1,player:{x:0,y:0},stats:{atk:100,ext:{renewalFrontAtk:{melee:40},renewalLoadout:{complete:true}}},enemiesInRadius:()=>[target,target],
        damageEnemy:(_enemy,damage,hit)=>hits.push({damage,hit})};
      const weapon={id:"ro_nj_tatamigaeshi",rank,element:"neutral",mod:()=>({dmg:0})};
      assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.ro_nj_tatamigaeshi,{}),true);
      assert.equal(hits.length,1);
-     assert.equal(hits[0].damage,200+20*rank);
+     assert.equal(hits[0].damage,200+20*rank);assert.equal(hits[0].hit.survivorWeaponRange,"melee");assert.equal(hits[0].hit.survivorWeaponFrontShare,.4);assert.equal(hits[0].hit.survivorWeaponBaseAtk,100);
      assert.equal(game.survivorTatamiUntil,4);
    });
  }
