@@ -1811,6 +1811,12 @@ for (const [id, node] of Object.entries(Js)) {
         "name": "Butcher", "slots": 0, "icon": asset_catalog["icons"]["gs_gatlingfever"],
         "description": ["格林機槍", "攻擊力 75", "武器等級 3", "需求 Base Lv.68"],
     }
+    # TWRO display names by numeric ID; never alter the original combat catalog.
+    twro_names = json.loads((ROOT / "scripts" / "survivor-twro-item-names.json").read_text(encoding="utf-8"))["names"]
+    for category in ("items", "cards"):
+        for item_id, item in asset_catalog.get(category, {}).items():
+            if item_id in twro_names and isinstance(item, dict):
+                item["name"] = twro_names[item_id]
     # Survivor card descriptions follow implemented custom rules, not Coffee's original text.
     # Keep original Coffee images and do not create entries for missing assets.
     card_descriptions = {
