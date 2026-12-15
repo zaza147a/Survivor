@@ -918,3 +918,13 @@ test("gear movement bonus is collected without duplicating card effects",()=>{
  assert.equal(renewalGearMovementRate([item(1363),item(4131)]),25);
  assert.equal(renewalGearMovementRate([]),0);
 });
+
+test("weapon maximum HP rate is separate from flat HP and SP",()=>{
+ const item=id=>Object.values(items.items).find(row=>row.Id===id);
+ assert.equal(renewalEquipmentFlatBonuses(item(1232)).effects.maxHpRate,20);
+ assert.equal(renewalEquipmentFlatBonuses(item(2420)).effects.maxHp,100);
+ assert.equal(renewalEquipmentFlatBonuses(item(2420)).effects.maxHpRate,undefined);
+ assert.equal(renewalEquipmentFlatBonuses(item(4107)).effects.maxHpRate,undefined);
+ const source=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
+ assert.ok(source.includes("stats.maxHpPct+=(flat.maxHpRate??0)/100"));
+});
