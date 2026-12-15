@@ -1829,6 +1829,27 @@ for (const [id, node] of Object.entries(Js)) {
         for item_id, item in asset_catalog.get(category, {}).items():
             if item_id in twro_names and isinstance(item, dict):
                 item["name"] = twro_names[item_id]
+    # Equipment descriptions report base values only; dynamic bonuses belong to the equipped-stat UI.
+    # Do not advertise original script effects that the Survivor engine may not implement.
+    starter_stats = {1101: (25, 0, 3), 1201: (17, 0, 3), 1301: (38, 0, 3),
+                     1501: (23, 0, 3), 1601: (15, 30, 3), 1701: (15, 0, 3), 13101: (30, 0, 2)}
+    gear_rows = {row["Id"]: row for row in equipment.values() if row["Type"] in ("Weapon", "Armor")}
+    for item_id, (atk, matk, slots) in starter_stats.items():
+        gear_rows[item_id] = {**gear_rows.get(item_id, {}), "Type": "Weapon", "Attack": atk,
+                             "MagicAttack": matk, "Slots": slots, "WeaponLevel": 1, "EquipLevelMin": 1}
+    for item_id, row in gear_rows.items():
+        entry = asset_catalog.get("items", {}).get(str(item_id))
+        if not isinstance(entry, dict):
+            continue
+        if row["Type"] == "Weapon":
+            description = [f'基礎物理攻擊力：{row.get("Attack", 0)}',
+                           f'基礎魔法攻擊力：{row.get("MagicAttack", 0)}',
+                           f'武器等級：{row.get("WeaponLevel", 1)}']
+        else:
+            description = [f'基礎物理防禦力：{row.get("Defense", 0)}',
+                           f'防具等級：{row.get("ArmorLevel", 1)}']
+        description.append("實際能力依裝備品質、精煉、詞條及已實裝效果計算。")
+        entry["description"] = description
     # Survivor card descriptions follow implemented custom rules, not Coffee's original text.
     # Keep original Coffee images and do not create entries for missing assets.
     card_descriptions = {
