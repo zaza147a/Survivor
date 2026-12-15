@@ -11,6 +11,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 
+STARTER_STATS = {1101: (25, 0, 3), 1201: (17, 0, 3), 1301: (38, 0, 3),
+                     1501: (23, 0, 3), 1601: (15, 30, 3), 1701: (15, 0, 3), 13101: (30, 0, 2)}
+
 
 def replace_once(text, old, new):
     if text.count(old) != 1:
@@ -63,7 +66,9 @@ function survivorChooseWaveMonster(game,pool){
         + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-attributes.json").read_text(encoding="utf-8"))["table"], separators=(",", ":"))
         + ";\n"
         "const survivorSolo = true;\n"
-        'const survivorStarterBases={"1101":{"atk":25,"matk":0,"slots":3},"1201":{"atk":17,"matk":0,"slots":3},"1301":{"atk":38,"matk":0,"slots":3},"1501":{"atk":23,"matk":0,"slots":3},"1601":{"atk":15,"matk":30,"slots":3},"1701":{"atk":15,"matk":0,"slots":3},"13101":{"atk":30,"matk":0,"slots":2}};\n'
+        "const survivorStarterBases="
+        + json.dumps({str(item_id): {"atk": atk, "matk": matk, "slots": slots} for item_id, (atk, matk, slots) in STARTER_STATS.items()}, separators=(",", ":"))
+        + ";\n"
         "const survivorWeaponAttackKeys = new Set("
         + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-skill-db.json").read_text(encoding="utf-8"))["weaponAttackKeys"])
         + ");\n"
@@ -1835,11 +1840,10 @@ for (const [id, node] of Object.entries(Js)) {
                 item["name"] = twro_names[item_id]
     # Equipment descriptions report base values only; dynamic bonuses belong to the equipped-stat UI.
     # Do not advertise original script effects that the Survivor engine may not implement.
-    starter_stats = {1101: (25, 0, 3), 1201: (17, 0, 3), 1301: (38, 0, 3),
-                     1501: (23, 0, 3), 1601: (15, 30, 3), 1701: (15, 0, 3), 13101: (30, 0, 2)}
+    starter_stats = STARTER_STATS
     gear_rows = {row["Id"]: row for row in equipment.values() if row["Type"] in ("Weapon", "Armor")}
     for item_id, (atk, matk, slots) in starter_stats.items():
-        gear_rows[item_id] = {**gear_rows.get(item_id, {}), "Type": "Weapon", "Attack": atk,
+        gear_rows[item_id] = {**gear_rows.get(item_id, {}), "Id": item_id, "Type": "Weapon", "Attack": atk,
                              "MagicAttack": matk, "Slots": slots, "WeaponLevel": 1, "EquipLevelMin": 1}
     for item_id, row in gear_rows.items():
         entry = asset_catalog.get("items", {}).get(str(item_id))
