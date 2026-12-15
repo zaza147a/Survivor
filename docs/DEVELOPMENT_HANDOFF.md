@@ -1611,3 +1611,4 @@
 - 狂擊、連刺攻擊、怒爆、金幣攻擊、手推車攻擊、二連矢、箭雨、投擲長矛共八招，從施放處標記 weapon 及近／遠距。先前這些普通技能未明確標記類別，正式 fallback 會直接回傳輸入傷害而略過後 DEF、前 DEF 與穿透。
 - 八招使用既有 ATK 與每擊倍率，裝備近／遠距傷害加成在 DEF 前進入 fallback；屬性對象增傷使用戰鬥中當下屬性。保留已分類的無視防禦、固定傷害及無可映射怪物的守門。未把台服參考砲擊公式套到現行技能，因 PDF 的 Arm Cannon／Cart Cannon 與現行職業技能池未對應。
 - 測試覆蓋這八招正式施放產生的分類和距離，以及建置後入口的近遠加成、100% 穿透仍扣前 DEF、全無視、固定傷害與目標轉屬。本機核心 1,993 項與建置後核心通過。下一批仍須核對物理技能前後 ATK 拆段及其他特殊技能 fallback，並辦理技能、地圖、MVP 驗收。
+- 程式提交 `17b47bb` 的 [核心 CI 49527928587](https://github.com/zaza147a/Survivor/actions/runs/49527928587) 實際 `test` 成功、`browser` skipped。[遠征 CI 49527929326](https://github.com/zaza147a/Survivor/actions/runs/49527929326) 的 `scope` 成功、`expedition` skipped。
