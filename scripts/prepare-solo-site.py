@@ -212,11 +212,10 @@ function survivorRenewalLoadout(character){
   const shield=equipped.find(entry=>entry.slot==="shield");
   const offhand=dualWield?survivorWeaponRecords.get(Number(shield.inst.itemId))?.SubType:null;
   const offhandWeapon=dualWield?{itemId:Number(shield.inst.itemId),quality:shield.inst.quality??0,refine:shield.inst.refine??0}:null;
-  // Pandas default left_cardfix_to_right=0: left weapon bonuses stay left.
-  // Non-weapon equipment bonuses follow the ordinary right-hand script context.
-  const handItems=entry=>[survivorOriginalEquipment[entry.inst.itemId],...(entry.inst.cards??[]).map(id=>survivorOriginalCards[id])];
-  const rightAffinityRates=dualWield?renewalCollectAffinityRates(equipped.filter(entry=>entry!==shield).flatMap(handItems)):affinityRates;
-  const leftAffinityRates=dualWield?renewalCollectAffinityRates(handItems(shield)):null;
+  // Pandas conf/battle/player.conf: left_cardfix_to_right: yes.
+  // Ordinary offensive affinity cards from both weapons apply to right only.
+  const rightAffinityRates=affinityRates;
+  const leftAffinityRates=dualWield?{}:null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
   return {level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,damageRates,affinityRates,statusRates,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand,offhandWeapon,offhandElement,rightAffinityRates,leftAffinityRates};
 }
