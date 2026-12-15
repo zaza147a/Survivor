@@ -22,7 +22,7 @@ const playedSounds = [];
 const scope = {
   Wt, za, It, we: registry, ao, VE, survivorSkillCatalog, survivorWeaponAttackKeys,
   survivorSkillTree, inheritedSkills, plagiarismRank, renewalCollectEquipmentSkills, zo: () => [],
-  renewalMonsterRecord,renewalAttributeRate,renewalAffinityMultiplier,renewalPlayerStatusBlocks,survivorBladeStopEnemyLocked,renewalVariableCastFactor,
+  renewalCanonicalElement,renewalMonsterRecord,renewalAttributeRate,renewalAffinityMultiplier,renewalPlayerStatusBlocks,survivorBladeStopEnemyLocked,renewalVariableCastFactor,
   survivorMonsterCatalog:read('./survivor-renewal-monsters.json').monsters,
   survivorMonsterMapping:read('./survivor-renewal-monster-map.json').mapping,
   survivorAttributeTable:read('./survivor-renewal-attributes.json').table,
