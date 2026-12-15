@@ -1461,4 +1461,4 @@
 ### 2026-12-15 特殊卡片戰鬥接入
 
 - Bongun 4212 已有 Lv1 狂擊 2% 自詠，本批補上每張狂擊擊退 +5 格，並依固定 Pandas `battle.cpp` 的物理卡片修正公式，來自 1026 的物理承傷每張 +100%。
-- Kraken 4525 延用既有潛擊授予與施放觸發出血，補固定擲骰、範圍邊界、隱匿對象與重複目標的回歸斷言。兩張卡片的 CI 待出結果。優先項目餘 Greatest General、Sropho，Cramp 套裝仍待核對。
+- Kraken 4525 延用既有潛擊授予與施放觸發出血，補固定擲骰、範圍邊界、隱匿對象與重複目標的回歸斷言。程式提交 `63d95fd` 的 [Renewal Skills CI](https://github.com/zaza147a/Survivor/actions/runs/49430487133) 核心測試與建置成功，新增兩組回歸通過。技能瀏覽器矩陣跳過，遠征 CI 僅通過 scope job，遠征瀏覽器跳過。優先項目餘 Greatest General、Sropho，Cramp 套裝仍待核對。
