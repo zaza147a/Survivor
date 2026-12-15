@@ -44,7 +44,7 @@ try {
       const spread='const offset=()=> (Math.floor(ge()*(2*spell.spread+1))-spell.spread)*32;';
       assert.ok(body.includes(spread), "Meteor landing fixture");
       body=body.replace(spread,'const offset=()=>0;');
-      const raw='const raw=renewalMonsterAttackRoll(stats,weaponBasis?"weapon":kind,ge());';
+      const raw='const raw=renewalMonsterAttackRoll(stats,weaponBasis?"weapon":kind,weapon&&enemy.survivorMvpMaximize?1-Number.EPSILON:ge());';
       const accuracy='!renewalWeaponHitResult(stats,defender,{roll:ge()}))return;';
       assert.ok(body.includes(raw)&&body.includes(accuracy),"MVP weapon roll fixture");
       body=body.replace(raw,'const raw=renewalMonsterAttackRoll(stats,weaponBasis?"weapon":kind,.5);')
