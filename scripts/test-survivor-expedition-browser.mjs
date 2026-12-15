@@ -109,7 +109,7 @@ export const expeditionQA = {
       return this.rows.find(row => row.key === "WZ_FIREPILLAR");
     };
     const orc=W.spawnBoss("orc_lord",W.player.x+55,W.player.y);
-    const amon=W.spawnBoss("amon_ra",W.player.x-32,W.player.y);
+    const amon=W.spawnBoss("amon_ra",W.player.x-150,W.player.y);
     if (!orc || !amon) throw new Error("MVP spawn failed");
     const since=W.time;
     window.readMvpEffects = () => ({calls, selectedCasts, since, elapsed:W.time-since,
