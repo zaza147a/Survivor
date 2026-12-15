@@ -229,6 +229,11 @@ test("actual original refine bonuses from Cardo and foxtail weapons",()=>{
  assert.deepEqual(renewalEquipmentRefineBonuses(item(1694),9).effects,{dex:6,maxSp:30});
  assert.deepEqual(renewalEquipmentRefineBonuses(item(21001),9).effects,{});
  assert.ok(renewalEquipmentRefineBonuses(item(28705),9).unsupported.length);
+ for(const [level,refine,atk,matk] of [[70,0,0,0],[99,9,91,40],[99,15,235,112],[99,16,235,225],[69,1,1,0],[60,0,-5,0]]){
+  assert.deepEqual(renewalEquipmentRefineBonuses(item(16040),refine,level).effects,{baseAtk:atk});
+  assert.deepEqual(renewalEquipmentRefineBonuses(item(28705),refine,level).effects,{baseAtk:atk,matk});
+ }
+ assert.ok(renewalEquipmentRefineBonuses({...item(28705),Script:item(28705).Script+"bonus bHit,1;"},9,99).unsupported.length);
 });
 
 import {renewalEquipmentFlatBonuses} from "./survivor-renewal-stats.mjs";
