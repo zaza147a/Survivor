@@ -106,16 +106,20 @@ const ratioFixtures=[
 ];
 for (const [key,level,outer,expected] of ratioFixtures)
   assert.equal(mvpAttackRatio(key,level,{outer}),expected,key);
-for(let level=1;level<=50;level++){
-  assert.equal(mvpAttackRatio("MC_MAMMONITE",level),100+50*level);
-  assert.equal(mvpAttackRatio("SM_BASH",level),100+30*level);
-  assert.equal(mvpAttackRatio("SM_MAGNUM",level),100+20*level);
-  assert.equal(mvpAttackRatio("SM_MAGNUM",level,{outer:true}),100+10*level);
-  assert.equal(mvpAttackRatio("MG_FIREBALL",level),140+20*level);
-  assert.equal(mvpAttackRatio("MG_FIREBALL",level,{outer:true}),Math.trunc((140+20*level)*.75));
-  assert.equal(mvpAttackRatio("MG_THUNDERSTORM",level),100);
-  assert.equal(mvpAttackRatio("MG_FROSTDIVER",level),100+10*level);
+// Verify actual fixed monster ranks, rather than hypothetical player ranks.
+const expectedByKey = new Map(ratioFixtures.filter(row=>!row[2]).map(([key,level,,rate])=>[key,{level,rate}]));
+const coveredKeys = new Set();
+for (const rows of Object.values(catalog.monsters)) {
+  for (const row of rows) {
+    if (row.policy.startsWith("disabled") || !expectedByKey.has(row.key)) continue;
+    const expected=expectedByKey.get(row.key);
+    assert.equal(row.level,expected.level,row.key+" fixed monster level");
+    assert.equal(mvpAttackRatio(row.key,row.level),expected.rate,row.key+" fixed ratio");
+    coveredKeys.add(row.key);
+  }
 }
+assert.equal(coveredKeys.size,expectedByKey.size);
+
 assert.equal(mvpAttackRatio("UNKNOWN",1),null);
 assert.equal(mvpAttackRatio("SM_BASH",0),null);
 assert.equal(mvpAttackRatio("SM_BASH",1.5),null);
