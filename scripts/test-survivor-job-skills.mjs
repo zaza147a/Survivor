@@ -839,6 +839,7 @@ test('怪物情報已停用，舊存檔亦不可手動施放',()=>{
  for(const job of ["wizard","sage"]){
   assert.ok(!survivorSkillTree.jobs[job].skills.some(row=>row.id===id));
   assert.ok(!abilities.survivorCatalogJobPool(job).includes(id));
+  assert.ok(!abilities.survivorJobPool(job).includes(id));
   assert.equal(abilities.survivorEstimationLearned({job,roSkills:{[id]:1}}),false);
  }
  assert.equal(abilities.survivorManualEstimation({state:"playing",loadout:{survivorEstimation:true}}),false);
