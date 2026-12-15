@@ -766,6 +766,8 @@ function verifyStartingCombatAndMonsterStats() {
   // Actual scheduled equipment casts on a built combat instance, without learned skills.
   for(const [key,id,rank] of [["MG_COLDBOLT","coldbolt",3],["MG_FIREBOLT","firebolt",3],["SM_BASH","bash",3]]){
     const c=q.survivorPreviewCharacter("swordsman");
+    c.level=99;
+    c.stats={str:80,agi:20,vit:20,int:80,dex:80,luk:1};
     const game=new q.Is(app,q.Oc(c),{},q.yg(c),events,"prontera");
     try{
       game.spawnHold=true;game.god=true;game.expNext=1e12;
@@ -789,7 +791,7 @@ function verifyStartingCombatAndMonsterStats() {
         game.tick(1/30);
       }
       assert.ok(hits.length>0,id+" proc produced damage events");
-      assert.ok(hits.some(h=>h.loss>0),id+" proc reduced HP");
+      assert.ok(hits.some(h=>h.loss>0),id+" proc reduced HP: "+JSON.stringify({matk:game.stats.matk,atk:game.stats.atk,hits:hits.map(h=>({amount:h.amount,loss:h.loss,element:h.info.element}))}));
       assert.ok(hits.every(h=>h.info.survivorEquipmentProc===true&&h.info.part==="裝備自動詠唱"),id+" proc flags");
       assert.ok(fx.length>0,id+" requests impact assets");
     }finally{game.destroy();}
