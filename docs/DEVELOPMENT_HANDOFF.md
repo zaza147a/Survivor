@@ -1451,3 +1451,9 @@
 ### 2026-12-15 04:35 巡檢：核心回歸拆分
 - 遠端起始 HEAD a035361；af2d498 的 CI 49349084976 completed/success，Marin 回歸通過。
 - 77be042 新增 built-client core 模式，在裝備、卡片、基礎戰鬥、直接獎勵斷言後結束，跳過完整技能迴圈與遠征矩陣；8f9cabf 新增 runner --scope core/full，core 報告明列 skippedStages，保留原單元套件及固定來源核對；075e856 CI 一般提交預設 core，明確 [engine-all] 或瀏覽器模式仍跑 full。手動 runner 預設 full 保持相容。尚待遠端 CI 確認，未宣稱新模式通過。後續確認 core 報告及必要技能/遠征回歸，避免漏測；再接續剩餘卡片及 Pandas。未部署。
+
+### 2026-12-15 掉落卡片覆蓋盤點與 Cramp
+
+- 接手 HEAD `09c0d96`。核心 CI 49386685669 的 test 成功，browser 跳過。Work executor 啟動失敗，改用 GitHub 讀取；巡檢查詢未列出 Survivor 排程，無法確認前次停用結果。
+- [掉落卡片腳本覆蓋清單](RENEWAL_CARD_SCRIPT_COVERAGE.md) 涵蓋 114 張候選卡片的原始腳本及已知狀態。待核對條目仍需確認實戰路徑及取得入口。
+- Cramp 4296 按固定版 Pandas 的 `src/map/pc.cpp` 與 `src/map/mob.cpp` 接入擊殺 3% 取得 1～500 Zeny，多張不疊加，沿用直接獎勵入口。增加五項固定擲骰斷言。完整建置及 GitHub CI 結果待查。優先清單餘 Bongun、Greatest General、Sropho、Kraken 四張；共用公式差異與 MVP 目視驗收後續接續。

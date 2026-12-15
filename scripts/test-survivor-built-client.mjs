@@ -308,6 +308,21 @@ function verifyStartingCombatAndMonsterStats() {
   assert.equal(marinExtra(2,[.3999,.0019]),423);
   assert.equal(marinExtra(2,[.4,.002]),0);
 
+  const crampExtra=(cramp,rolls)=>{
+    const result=[];
+    let index=0;
+    q.survivorDropMonsterLoot({
+      stats:{ext:{renewalLoadout:{cardSpecial:{cramp}}}},
+      dropPickup:(...drop)=>result.push(drop),
+    },{x:0,y:0,def:{id:"poring"}},{Drops:[],MvpDrops:[]},0,()=>rolls[index++]??1);
+    return [result[0]?.[3]??0,index];
+  };
+  assert.deepEqual(crampExtra(false,[0,0]),[0,0]);
+  assert.deepEqual(crampExtra(true,[.03,0]),[0,1]);
+  assert.deepEqual(crampExtra(true,[.0299,0]),[1,2]);
+  assert.deepEqual(crampExtra(true,[.0299,.5]),[251,2]);
+  assert.deepEqual(crampExtra(true,[.0299,.9999]),[500,2]);
+
   const manifest=json("manifest.json");
   const bossCards=JSON.parse(readFileSync(new URL("./survivor-open-region-boss-cards.json",import.meta.url),"utf8")).rows;
   for(const {id,nativeId,cards} of bossCards){
