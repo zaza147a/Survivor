@@ -55,7 +55,7 @@ const impactEntry = "function coffeePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorMvpAttackInterval};';
+source += '\nexport const survivorAudit={survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -260,6 +260,46 @@ assert.equal(q.yg(shieldPreview).shield,true);
     if(vit>=80)assert.ok(socketed.maxHp>plain.maxHp,"Giant Whisper HP "+values);
     else assert.equal(socketed.maxHp,plain.maxHp,"Giant Whisper HP "+values);
   }
+}
+
+// TWRO dual-hand independent hit rolls and settlement in the generated engine.
+{
+  const c=q.survivorPreviewCharacter("thief");
+  c.level=50;
+  const stats=q.K5(c);
+  const ctx=stats.ext.renewalLoadout;
+  assert.ok(ctx.complete&&ctx.mainWeapon,"dual-hand fixture main weapon");
+  Object.assign(ctx,{dualWield:true,offhandWeapon:{...ctx.mainWeapon,refine:0},mainWeapon:{...ctx.mainWeapon,refine:0},rightAffinityRates:ctx.affinityRates,leftAffinityRates:ctx.affinityRates,offhandElement:ctx.attackElement});
+  Object.assign(stats.ext,{renewalMaximize:true,renewalRightMastery:5,renewalLeftMastery:5,renewalTripleAttack:0,renewalDoubleAttack:0,renewalWeaponResearch:0});
+  stats.ext.renewalDerived.hit=1;
+  stats.critChance=0;
+  const game={stats,time:0,basicAttack:"atk_dagger",weaponBasic:"atk_dagger",player:{dead:false},buffValue:()=>0,skillLevel:()=>0,damageMultiplier:()=>1};
+  // Use the registered basic melee source rather than assume a weapon alias.
+  const source=Object.keys(q.we).find(id=>q.we[id]?.tags?.includes("melee"));
+  assert.ok(source,"melee source");
+  game.basicAttack=game.weaponBasic=source;
+  const enemy={def:{id:"poring"},x:0,y:0,hp:1000};
+  const hit={src:source};
+  const accuracy=(right,left,crit=false)=>{
+    stats.critChance=crit?1:0;
+    const rolls=[.5,.5,.5,right?0:.999999,left?0:.999999];
+    const result=q.survivorBasicAccuracy(game,enemy,100,hit,()=>rolls.shift()??.999999);
+    assert.equal(result.rightLanded,right||crit);
+    assert.equal(result.leftLanded,left);
+    assert.equal(result.landed,right||left||crit);
+    return result;
+  };
+  const damage=(r,l,crit=false)=>q.survivorTaiwanBasicDamage(game,enemy,hit,accuracy(r,l,crit));
+  const right=damage(true,false),left=damage(false,true);
+  assert.ok(right>0&&left>0);
+  assert.equal(damage(true,true),right+left);
+  assert.equal(damage(false,false),0);
+  assert.equal(damage(false,true,true)-damage(false,false,true),left);
+  ctx.cardSpecial={...ctx.cardSpecial,srophoCount:1,greatestGeneral:true};
+  const leftOnly={...hit,survivorCritical:false,survivorRightLanded:false,survivorShortWeapon:true};
+  assert.equal(q.survivorSrophoProc(game,enemy,leftOnly,100,()=>0),false);
+  assert.equal(q.survivorGreatestGeneralProc(game,leftOnly,100,()=>0),false);
+  assert.equal(q.survivorEquipmentAutocast(game,enemy,leftOnly,100),undefined);
 }
 
 // Taiwan magic reconstructs the base hit. Keep run upgrades and field multipliers once.
