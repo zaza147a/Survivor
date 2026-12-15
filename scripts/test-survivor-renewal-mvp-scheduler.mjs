@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell,mvpDirectWeaponSkill,mvpBoltSkill} from "./survivor-renewal-mvp-scheduler.mjs";
+import {RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell,mvpDirectWeaponSkill,mvpBoltSkill,mvpAttackRatio} from "./survivor-renewal-mvp-scheduler.mjs";
 import {readFileSync} from "node:fs";
 const catalog=JSON.parse(readFileSync(new URL("./survivor-renewal-mvp-skills.json",import.meta.url),"utf8"));
 const all=new Set(["NPC_EARTHQUAKE","MG_FIREBOLT","WZ_METEOR","WZ_FIREPILLAR","NPC_SUMMONSLAVE"]);
@@ -93,3 +93,29 @@ assert.match(generator,/const bolt=mvpBoltSkill\(key,level\)/);
 for (const [key,element] of [["NPC_GROUNDATTACK","earth"],["NPC_WATERATTACK","water"]]) {
   for (let level=1;level<=10;level++) assert.deepEqual(mvpDirectWeaponSkill(key,level),{range:7,rate:100*level,element});
 }
+
+const ratioFixtures=[
+  ["MC_MAMMONITE",22,false,1200],
+  ["SM_BASH",10,false,400],
+  ["SM_MAGNUM",25,false,600],
+  ["SM_MAGNUM",25,true,350],
+  ["MG_FIREBALL",43,false,1000],
+  ["MG_FIREBALL",43,true,750],
+  ["MG_THUNDERSTORM",20,false,100],
+  ["MG_FROSTDIVER",40,false,500],
+];
+for (const [key,level,outer,expected] of ratioFixtures)
+  assert.equal(mvpAttackRatio(key,level,{outer}),expected,key);
+for(let level=1;level<=50;level++){
+  assert.equal(mvpAttackRatio("MC_MAMMONITE",level),100+50*level);
+  assert.equal(mvpAttackRatio("SM_BASH",level),100+30*level);
+  assert.equal(mvpAttackRatio("SM_MAGNUM",level),100+20*level);
+  assert.equal(mvpAttackRatio("SM_MAGNUM",level,{outer:true}),100+10*level);
+  assert.equal(mvpAttackRatio("MG_FIREBALL",level),140+20*level);
+  assert.equal(mvpAttackRatio("MG_FIREBALL",level,{outer:true}),Math.trunc((140+20*level)*.75));
+  assert.equal(mvpAttackRatio("MG_THUNDERSTORM",level),100);
+  assert.equal(mvpAttackRatio("MG_FROSTDIVER",level),100+10*level);
+}
+assert.equal(mvpAttackRatio("UNKNOWN",1),null);
+assert.equal(mvpAttackRatio("SM_BASH",0),null);
+assert.equal(mvpAttackRatio("SM_BASH",1.5),null);
