@@ -1909,6 +1909,21 @@ for (const [id, node] of Object.entries(Js)) {
                     label = labels[target] + ("屬性" if domain == "Ele" else "種族")
                     description.append(f"對{label}物理傷害 {int(value):+d}%" if key.startswith("bAdd") else f"受到{label}傷害 {-int(value):+d}%")
                     continue
+            match = re.fullmatch(r"bonus2\s+(bAddEff|bResEff)\s*,\s*Eff_(\w+)\s*,\s*(-?\d+)", command)
+            if match:
+                key, target, value = match.groups()
+                statuses = {"Stun": "暈眩", "Blind": "黑暗", "Sleep": "睡眠", "Poison": "中毒",
+                            "Silence": "沉默", "Freeze": "冰凍", "Curse": "詛咒", "Stone": "石化"}
+                if target in statuses:
+                    label = statuses[target]
+                    rate = int(value) / 100
+                    description.append(f"攻擊命中時，基礎 {rate:g}% 機率使敵人陷入{label}。" if key == "bAddEff" else f"{label}抗性 {rate:+g}%")
+                    continue
+            match = re.fullmatch(r"bonus2\s+bAddRace2\s*,\s*RC2_(Goblin|Orc)\s*,\s*(-?\d+)", command)
+            if match:
+                label = {"Goblin": "哥布靈", "Orc": "獸人"}[match.group(1)]
+                description.append(f"對{label}系列怪物的物理傷害 {int(match.group(2)):+d}%")
+                continue
             if command == "bonus bNoSizeFix":
                 description.append("無視武器體型修正")
                 continue
