@@ -1687,3 +1687,9 @@
 - 繁中：指南與共用語系共七處「失事輪」修正為「沉船」。最新程式 CI 尚待確認。注意遠征瀏覽器 fixture 若使用舊字串必須同步更新，再針對沉船執行複驗。
 - 裝備/卡片名稱來源 reference/shared.js 的 JL / Op / Rg / qg；自訂名稱 coffeeGear / coffeeCards 優先。仍需依 TwRO 來源核對實際可取得物品及怪物名稱，不可宣稱全部翻譯已驗收。
 - 尚待：翻譯完整性、實際特效畫面品質、最終 CI。保留 +16 精煉備援待核對。禁止正式部署及合併 Survivor/master，於部署前停止。
+
+### 2026-12-15 TWRO 道具名稱 ID 對照
+- 使用者指定 Divine Pride（https://www.divine-pride.net/）為台服技能、道具、卡片、怪物與說明主要查詢來源，必須選 twRO 資料；傷害公式仍以使用者指定 TWRO PDF 優先，客製規則最高，OpenKore twRO 可作批次名稱索引，固定 rAthena/Pandas 補足實作語義。
+- eb14756、906084b：建立 544 筆原始掉落道具 ID 名稱對照，543 筆來自 OpenKore twRO items.txt 固定 blob，101331 綜合水果陷阱由 Divine Pride twRO 頁面核對。未逐筆與 Divine Pride 複核。
+- 4a71550：建置輸出 manifest 的 items/cards 按 ID 更新名稱，不新增素材、不改開放清單、不改原始戰鬥資料；既有客製卡片名稱與描述在後段優先覆寫。尚待建置 CI、實際 UI 顯示與其他名稱入口核對，不能宣稱全站翻譯完成。
+- 沉船複驗 49546005415 查詢結果：scope=success；expedition (sunken)=success。禁止合併或部署正式網站。
