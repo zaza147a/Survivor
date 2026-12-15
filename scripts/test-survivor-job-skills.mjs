@@ -141,12 +141,12 @@ test("formal combat preloads the equipped skill sheets and STR effects",async()=
  }finally{Object.assign(re,prior)}
 });
 
-function cast(id, rank, {enemies, target = enemies[0], atk = 100, matk = 100, learned = false, delays = [], effects = null, ext = {}, rankedSkillLands} = {}) {
+function cast(id, rank, {enemies, target = enemies[0], atk = 100, matk = 100, learned = false, delays = [], effects = null, ext = {}, rankedSkillLands, player = {x: 0, y: 0}, walk} = {}) {
   const output = [];
   const game = {
     survivorRankedSkillLands: rankedSkillLands,
     fxRoom: () => effects !== null, addFx: fx => effects?.push(fx),
-    time: 0, zeny: 1000, player: {x: 0, y: 0}, stats: {atk, matk, ext},
+    time: 0, zeny: 1000, player, walk, stats: {atk, matk, ext},
     hidePlayer(seconds) { this.hiddenUntil = this.time + seconds; },
     charExp: {level: 50}, skillLevel: () => learned ? 1 : 0,
     enemiesInRadius: (x, y, radius) => enemies.filter(enemy => Math.hypot(enemy.x - x, enemy.y - y) <= radius),
@@ -1393,9 +1393,37 @@ test("Sonic Blow uses one aggregate damage event with HP threshold and one stun 
  assert.equal(renewal.sonic_blow.cd,1000);
  assert.ok(registry.sonic_blow.weapons.includes("카타르"));
 });
+test("Charge Attack moves toward the target through the map collision resolver", () => {
+ const target = {x: 120, y: 160, def: {}};
+ for (const [landing, expected] of [[null, {x: 105.6, y: 140.8}], [[30, 40], {x: 30, y: 40}]]) {
+  const player = {x: 0, y: 0};
+  let calls = 0;
+  const walk = {resolveSwept(x, y, destX, destY) {
+   calls++;
+   assert.deepEqual([x, y], [0, 0]);
+   assert.ok(Math.abs(Math.hypot(target.x - destX, target.y - destY) - 24) < 1e-8);
+   return landing ?? [destX, destY];
+  }};
+  const hits = cast("charge_attack", 1, {enemies: [target], player, walk});
+  assert.equal(calls, 1);
+  assert.ok(Math.hypot(player.x - expected.x, player.y - expected.y) < 1e-8);
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].enemy, target);
+ }
+});
+
 test("Sand Attack has Earth element and original blind chance and duration",()=>{
  const mob={x:40,y:0,def:{}};
- const hits=cast("sand_attack",1,{enemies:[mob]});
+ const impacts = [];
+ const previous = scope.coffeePlayImpact;
+ let hits;
+ try {
+  scope.coffeePlayImpact = (_game, target, asset) => impacts.push([target, asset]);
+  hits = cast("sand_attack", 1, {enemies: [mob]});
+ } finally {
+  scope.coffeePlayImpact = previous;
+ }
+ assert.deepEqual(impacts, [[mob, "str_dust"]]);
  assert.equal(hits.length,1);
  assert.equal(hits[0].damage,130);
  assert.equal(hits[0].effect.element,"earth");
