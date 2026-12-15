@@ -314,13 +314,16 @@ assert.equal(q.yg(shieldPreview).shield,true);
   ctx.defenseElement="Neutral";
   ctx.defenseElementLevel=1;
   const game={stats,time:0,mobDmg:1,script:{survivorSourcePlan:true}};
-  const enemy={def:{id:"poring",damage:100}};
+  // Poring has Attack=1, yielding zero rear ATK at the midpoint roll.
+  // Plankton has Attack=43, Level=40, STR=23: front=63, rear=42.
+  const enemy={def:{id:"plankton",damage:100}};
   const hit=()=>{const split={element:"neutral",applied:false};const damage=q.survivorIncomingBaseDamage(game,enemy,100,()=>.5,split);assert.equal(split.applied,true);return damage;};
   const base=hit();
   assert.equal(base,q.survivorIncomingBaseDamage(game,enemy,100,()=>.5));
   ctx.affinityRates={resistSize:{all:100}};
   const front=hit();
-  assert.ok(front>0&&front<base,"rear-only resistance retains monster front ATK");
+  assert.equal(base,105,"fixed Plankton baseline");
+  assert.equal(front,63,"rear-only resistance retains monster front ATK");
   ctx.affinityRates={resistSize:{all:100},resistRace:{all:50}};
   assert.equal(hit(),Math.ceil(front*.5));
   ctx.affinityRates={resistRace:{all:100}};
