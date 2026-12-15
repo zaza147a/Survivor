@@ -1523,4 +1523,4 @@
 ### 2026-12-15 獸人酋長爆氣與治癒術
 
 - 固定 Pandas `skill.cpp`、`battle.cpp`、`status.cpp` 與 `db/re/skill_db.yml` 確認爆氣 Lv5 持續 25 秒，物理 ATK +200%、HIT +100%。修正既有地圖的普攻路徑漏吃爆氣；固定資料怪物池與物理技能也共用同一倍率，魔法維持原判定。治癒術 Lv11 依 `conf/battle/skill.conf` 回復 9999，受 MaxHP 上限。
-- 本機 1,990 項回歸及正式建置核心通過。MVP Chromium 增加獸人酋長實際施放治癒術與爆氣，核對回血差值與爆氣前後的同骰傷害及 HIT。遠端 CI 待確認。未部署。
+- 本機 1,990 項回歸及正式建置核心通過。MVP Chromium 增加獸人酋長實際施放治癒術與爆氣，核對回血差值與爆氣前後的同骰傷害及 HIT。[核心 CI 49446186296](https://github.com/zaza147a/Survivor/actions/runs/49446186296) 與 [MVP Chromium CI 49446186368](https://github.com/zaza147a/Survivor/actions/runs/49446186368) 皆通過。未部署。
