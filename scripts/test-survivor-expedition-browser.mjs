@@ -40,7 +40,7 @@ try {
     if (scenario === "mvp") {
       const placement='const px=enemy.x+(Math.floor(ge()*5)-2)*32,py=enemy.y+(Math.floor(ge()*5)-2)*32;';
       assert.ok(body.includes(placement), "Fire Pillar placement fixture");
-      body=body.replace(placement,'const px=enemy.x,py=enemy.y;');
+      body=body.replace(placement,'const px=game.player.x,py=game.player.y;');
     }
     await route.fulfill({response, body: body + `
 const expeditionOutcomes = [];
@@ -85,7 +85,7 @@ export const expeditionQA = {
     W.god = true;
     W.weapons = [];
     W.spawnHold = true;
-    const calls = [];
+    const calls = [], selectedCasts = [];
     const original = W.hurtPlayer.bind(W);
     W.hurtPlayer = (raw, mob, ...args) => {
       if (args[5] === "magic" && (mob?.def.id === "orc_lord" || mob?.def.id === "amon_ra")) {
@@ -105,13 +105,14 @@ export const expeditionQA = {
       }
       if (orc || this.auditPillar || now-this.auditUsedAt<6) return null;
       this.auditPillar=true;
+      selectedCasts.push({key:"WZ_FIREPILLAR",time:now});
       return this.rows.find(row => row.key === "WZ_FIREPILLAR");
     };
     const orc=W.spawnBoss("orc_lord",W.player.x+55,W.player.y);
     const amon=W.spawnBoss("amon_ra",W.player.x-32,W.player.y);
     if (!orc || !amon) throw new Error("MVP spawn failed");
     const since=W.time;
-    window.readMvpEffects = () => ({calls, since, elapsed:W.time-since,
+    window.readMvpEffects = () => ({calls, selectedCasts, since, elapsed:W.time-since,
       map:W.stageId, orc:{x:orc.x,y:orc.y,dead:orc.dead}, amon:{x:amon.x,y:amon.y,dead:amon.dead}});
   },
   collectLegacyGoblinMask() {
@@ -159,14 +160,14 @@ export const expeditionQA = {
   if (scenario === "mvp") {
     await page.evaluate(() => window.expeditionQA.startMvpEffects());
     const initial = await page.evaluate(() => window.readMvpEffects());
-    await page.waitForFunction(() => window.readMvpEffects().elapsed >= 10, undefined, {timeout:30000});
+    await page.waitForFunction(() => window.readMvpEffects().elapsed >= 12, undefined, {timeout:30000});
     const result=await page.evaluate(() => window.readMvpEffects());
     report.mvpEffects=result;
     assert.equal(result.calls.filter(hit=>hit.id==="orc_lord").length,3);
     const storm=result.calls.filter(hit=>hit.id==="amon_ra"&&hit.element==="water");
     const pillar=result.calls.filter(hit=>hit.id==="amon_ra"&&hit.element==="fire");
     assert.equal(storm.length,10);
-    assert.equal(pillar.length,12);
+    assert.equal(pillar.length,12,JSON.stringify({casts:result.selectedCasts,amon:result.amon}));
     assert.ok(pillar.every(hit=>hit.ignoreMdef&&hit.raw===pillar[0].raw&&hit.raw>0));
     assert.ok(pillar[0].time>storm.at(-1).time);
     assert.ok(result.calls.every(hit=>hit.time-initial.since>=1));
