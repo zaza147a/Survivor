@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {twRate,twSize,twStatusMatk,twWeaponAtk,twWeaponMatk,twPhysical,twMagic} from "./survivor-taiwan-renewal.mjs";
+import {twRate,twSize,twStatusMatk,twWeaponAtk,twWeaponMatk,twPhysical,twMagic,pandasBasicHand} from "./survivor-taiwan-renewal.mjs";
 // User reference screenshot numerical examples.
 assert.equal(twRate(999,1.25),1248);
 assert.equal(twRate(999,.6),600);
@@ -25,3 +25,13 @@ assert.equal(twWeaponMatk({base:200,level:5,refine:10}).lo,150);
 assert.equal(twWeaponAtk({base:200,primary:100,level:5,overrefineAtk:100,maximize:true}).damage,350);
 assert.equal(twWeaponMatk({base:200,level:4,refine:7}).overmax,42);
 console.log("Taiwan Renewal formula reference fixtures passed");
+
+// Fixed Pandas ordinary hand settlement, prior to separate mastery rates.
+assert.equal(pandasBasicHand(base).damage,350);
+assert.equal(pandasBasicHand({...base,hand:"left"}).damage,300);
+assert.equal(pandasBasicHand({...base,hand:"left",critical:true}).damage,420);
+assert.equal(pandasBasicHand({...base,critical:true}).damage,490);
+assert.equal(pandasBasicHand({...base,hand:"left",hardDef:400,softDef:20}).damage,145);
+assert.equal(pandasBasicHand({...base,hand:"left",critical:true,hardDef:400,softDef:20}).damage,203);
+assert.equal(pandasBasicHand({...base,hand:"left",element:.5,atkRate:20}).damage,230);
+assert.equal(pandasBasicHand({...base,hand:"left",hardDef:400,softDef:999}).damage,1);
