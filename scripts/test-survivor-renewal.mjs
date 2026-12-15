@@ -775,3 +775,15 @@ test("Spectral Spear lethal physical attack heals once and caps at max HP",()=>{
  game.stats.ext.renewalLoadout.equipmentIds=[];game.hp=20;
  assert.equal(renewalWeaponKillHeal(game,{hp:1},{survivorCritical:false},1),0);
 });
+
+import {renewalWeaponSelfStatus} from "./survivor-renewal-stats.mjs";
+test("weapon self-status rates and eligible hit gates",()=>{
+ const game={time:10,hp:100,player:{dead:false},stats:{ext:{renewalLoadout:{equipmentIds:[1131,1477]}}}},hit={survivorCritical:false};
+ assert.deepEqual(renewalWeaponSelfStatus(game,hit,10,()=>.1),[]);
+ assert.deepEqual(renewalWeaponSelfStatus(game,hit,10,()=>.01),["confusion"]);
+ assert.deepEqual(renewalWeaponSelfStatus(game,hit,10,()=>.009),["freeze","confusion"]);
+ for(const flags of [{final:true},{part:true},{survivorEquipmentProc:true},{survivorRightLanded:false},{survivorAttackKind:"magic"}])assert.deepEqual(renewalWeaponSelfStatus(game,{...hit,...flags},10,()=>0),[]);
+ assert.deepEqual(renewalWeaponSelfStatus(game,hit,0,()=>0),[]);
+ game.stats.ext.renewalLoadout.equipmentIds=[];
+ assert.deepEqual(renewalWeaponSelfStatus(game,hit,10,()=>0),[]);
+});
