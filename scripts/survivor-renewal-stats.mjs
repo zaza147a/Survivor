@@ -540,10 +540,19 @@ export function renewalEquipmentRefineBonuses(item,refine,baseLevel){
 function renewalIsPinnedElectricEel(item){
  return item.Id===1972&&item.Type==="Weapon"&&item.Script.replace(/\s/g,"")==='bonusbAtkEle,Ele_Wind;bonusbInt,2;bonusbAgi,2;bonus3bAutoSpell,"WZ_JUPITEL",3,20;.@r=getrefine();if(.@r>0)bonus3bAutoSpell,"CG_ARROWVULCAN",.@r,50;';
 }
+// Exact source scripts, with learned ranks supplied by the character.
+export function renewalEquipmentLearnedBonuses(item,learned={}){
+ const script=item?.Script?.replace(/\s/g,"");
+ if(item?.Type!=="Weapon")return {};
+ if(item.Id===1648&&script==='bonusbInt,2;bonusbDex,1;if(getskilllv("SA_DRAGONOLOGY")==5){bonusbUseSPrate,-15;bonusbInt,3;}')return learned.ro_sa_dragonology===5?{int:3}:{};
+ if(item.Id===1285&&script==='if(getskilllv("AS_KATAR")==10){bonusbHit,10;bonus2bSkillAtk,"ASC_METEORASSAULT",20;}')return learned.ro_as_katar===10?{hit:10}:{};
+ return {};
+}
 export function renewalEquipmentFlatBonuses(item){
  const effects={},unsupported=[];
  if(!["Weapon","Armor"].includes(item?.Type)||typeof item.Script!=="string")return {effects,unsupported};
  if(renewalIsPinnedElectricEel(item))return {effects:{int:2,agi:2},unsupported:[item.Script]};
+ if(item.Id===1648&&item.Type==="Weapon"&&item.Script.replace(/\s/g,"")==='bonusbInt,2;bonusbDex,1;if(getskilllv("SA_DRAGONOLOGY")==5){bonusbUseSPrate,-15;bonusbInt,3;}')return {effects:{int:2,dex:1},unsupported:[item.Script]};
  if(/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(item.Script))return {effects,unsupported:[item.Script]};
  const commands=item.Script.split(";").map(c=>c.trim()).filter(Boolean);
  const safe=/^(?:bonus[2-5]?\s+b\w+(?:\s*,[^;{}]+)?|skill\s+"[A-Z0-9_]+"\s*,\s*\d+|\.@r\s*=\s*getrefine\(\))$/;
