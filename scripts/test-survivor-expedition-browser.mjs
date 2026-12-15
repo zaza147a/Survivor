@@ -226,7 +226,7 @@ export const expeditionQA = {
           });
           output.push({id,key,selected,hits,firstHit});
         }finally{
-          boss.dead=true;
+          boss.hp=0;
           boss.removed=true;
           W.hurtPlayer=hurt;
         }
