@@ -1557,6 +1557,18 @@ function survivorCreditRunZeny(character,result){
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
+    # Verified Divine Pride twRO names; distinguish same-name Goblin variants by native ID.
+    for native_id, old_name, twro_name in (
+        ("coco", "Coco", "松鼠"),
+        ("flora", "Flora", "噬人花"),
+        ("thief_bug_female", "Thief Bug Female", "浮勒盜蟲"),
+        ("goblin_2", "Goblin", "鏈錘哥布靈"),
+        ("goblin_3", "Goblin", "大斧哥布靈"),
+        ("goblin_4", "Goblin", "鎯頭哥布靈"),
+        ("goblin_5", "Goblin", "刺錘哥布靈"),
+    ):
+        source = replace_once(source, f'Q({{id:"{native_id}",name:"{old_name}",',
+                              f'Q({{id:"{native_id}",name:"{twro_name}",')
     # Register RAGX-imported MVPs before Coffee derives the monster and card pools.
     # Original stats are sourced from the existing Renewal catalog. Radius/scale
     # are provisional Coffee world geometry; no other boss's skills are inherited.
