@@ -431,14 +431,7 @@ function survivorAttachRecovery(game){
 function survivorMvpWeaponPower(game,enemy){
   return enemy.survivorMvpPowerUntil>game.time?3:1;
 }
-function survivorIncomingBaseDamage(game,enemy,nativeDamage,roll=ge,split=null){
-  if(!enemy||game.endless||enemy.trap)return nativeDamage;
-  const power=survivorMvpWeaponPower(game,enemy);
-  if(!game.stats.ext?.renewalDerived?.complete)return nativeDamage*power;
-  const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
-  if(!monster)return nativeDamage*power;
-  const original=survivorEffectiveMonsterStats(game,enemy,monster);
-  const settle=(raw,scaled)=>{
+function survivorIncomingPhysicalSplit(game,monster,original,raw,scaled,split){
     if(!split||!(raw>0)||!Number.isFinite(scaled)||scaled<0)return scaled;
     const rates=game.stats.ext?.renewalLoadout?.affinityRates;
     const rank=Math.min(5,survivorTenRank(game.stats.ext?.renewalDragonology));
@@ -446,7 +439,7 @@ function survivorIncomingBaseDamage(game,enemy,nativeDamage,roll=ge,split=null){
       if(typeof value!=="string"||!value)return 0;
       const key=value.replace(/_/g,"").toLowerCase(),row=rates?.["resist"+name]??{};
       return (row[key]??0)+(key==="all"?0:row.all??0);
-    };
+  }
     const attackElement=split.element==null?"Neutral":renewalCanonicalElement(split.element);
     const frontAtk=Math.round(scaled*original.statusAtk/raw),rearAtk=scaled-frontAtk;
     const result=twMonsterPhysicalResistance({frontAtk,rearAtk,
@@ -457,6 +450,14 @@ function survivorIncomingBaseDamage(game,enemy,nativeDamage,roll=ge,split=null){
     split.applied=true;
     return result.total*survivorIncomingArmorAffinity(game,split.element);
   };
+function survivorIncomingBaseDamage(game,enemy,nativeDamage,roll=ge,split=null){
+  if(!enemy||game.endless||enemy.trap)return nativeDamage;
+  const power=survivorMvpWeaponPower(game,enemy);
+  if(!game.stats.ext?.renewalDerived?.complete)return nativeDamage*power;
+  const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
+  if(!monster)return nativeDamage*power;
+  const original=survivorEffectiveMonsterStats(game,enemy,monster);
+  const settle=(raw,scaled)=>survivorIncomingPhysicalSplit(game,monster,original,raw,scaled,split);
   if(game.script?.survivorSourcePlan){
     const raw=renewalMonsterAttackRoll(original,"weapon",enemy.survivorMvpMaximize?1-Number.EPSILON:roll());
     if(raw!==null)return settle(raw,Math.max(1,Math.round(raw*game.mobDmg*(enemy.survivorGrowth??1)*power)));
@@ -909,9 +910,14 @@ function survivorOriginalMvpBrain(enemy){
       const damage=damageForRoll?damageForRoll(raw):raw*ratio;
       const ranged=weapon&&(fixedMvpAttack(key,level)?.forceRanged||Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)>3*32);
       for(let hit=0;hit<hits&&alive(game);hit++){
-        game.hurtPlayer(damage*game.mobDmg*(weapon?survivorMvpWeaponPower(game,enemy):1),enemy,false,element,false,ranged,area,
+        const split={element,applied:false};
+        const scaled=damage*game.mobDmg*(weapon?survivorMvpWeaponPower(game,enemy):1);
+        // Only ordinary weapon-based strikes share the normal monster lane.
+        const incoming=weapon&&defender?.complete&&!["LK_SPIRALPIERCE","NPC_BLOODDRAIN","NPC_EARTHQUAKE"].includes(key)
+          ?survivorIncomingPhysicalSplit(game,survivorMonsterCatalog[id],stats,raw,Math.round(scaled),split):scaled;
+        game.hurtPlayer(incoming,enemy,false,element,false,ranged,area,
           kind==="magic"?(area?"magic":"singleMagic"):key==="LK_SPIRALPIERCE"?"misc":"weapon",ignoreMdef,
-          drain?amount=>{enemy.hp=Math.min(enemy.maxHp,enemy.hp+amount);}:undefined);
+          drain?amount=>{enemy.hp=Math.min(enemy.maxHp,enemy.hp+amount);}:undefined,split.applied);
       }
     };
     const warn=(x,y,radius,ms,effect,onHit,onEnd)=>{
@@ -1008,12 +1014,12 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'if(R&&v&&M<R.range', 'if(v&&!C&&!L&&!T&&!D&&p.attackCd<=0)survivorTryElderWillowBolt(this,p,M,ge);if(v&&!C&&!L&&!T&&!D&&p.attackCd<=0)survivorTrySmokieHide(this,p,M,ge);if(R&&v&&M<R.range')
     # Only known normal melee contacts are classified; boss spells and fixed hits stay native.
     source = replace_once(source, 'if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
-                          'const survivorIncomingSplit={element,applied:false};if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e,ge,survivorIncomingSplit);if(!s&&(survivorNormal||survivorRanged||survivorAttackKind==="magic"||survivorAttackKind==="singleMagic"||survivorAttackKind==="weapon")){if(!survivorIncomingSplit.applied)e*=survivorIncomingAffinity(this,t,element);if(survivorNormal||survivorRanged&&survivorAttackKind!=="misc"||survivorAttackKind==="weapon")e*=survivorBongunIncomingWeaponMultiplier(this,t);if(survivorRanged&&this.stats.ext?.survivorAdjustment)e*=.8;e*=survivorDefenderReduction(this.stats,survivorRanged);if(survivorRanged)e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.rangedResistance??0)/100);else if(survivorNormal||survivorAttackKind==="weapon")e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.meleeResistance??0)/100);if(e<=0)return;}if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
+                          'const survivorIncomingSplit={element,applied:survivorAffinityApplied===true};if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e,ge,survivorIncomingSplit);if(!s&&(survivorNormal||survivorRanged||survivorAttackKind==="magic"||survivorAttackKind==="singleMagic"||survivorAttackKind==="weapon")){if(!survivorIncomingSplit.applied)e*=survivorIncomingAffinity(this,t,element);if(survivorNormal||survivorRanged&&survivorAttackKind!=="misc"||survivorAttackKind==="weapon")e*=survivorBongunIncomingWeaponMultiplier(this,t);if(survivorRanged&&this.stats.ext?.survivorAdjustment)e*=.8;e*=survivorDefenderReduction(this.stats,survivorRanged);if(survivorRanged)e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.rangedResistance??0)/100);else if(survivorNormal||survivorAttackKind==="weapon")e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.meleeResistance??0)/100);if(e<=0)return;}if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
     source = replace_once(source, '&&H.play("ef_portal",.25,2)),p.def.damage>0',
                           '&&H.play("ef_portal",.25,2)),!C&&!L&&!T&&!D&&survivorTryIceWallMelee(this,p),p.def.damage>0')
     source = replace_once(source, 'v&&this.hurtPlayer(p.damage,p)', 'v&&this.hurtPlayer(p.damage,p,false,undefined,true)')
     source = replace_once(source, 'this.hurtPlayer(e.damage,e)}const f=e.def.ranged;', 'this.hurtPlayer(e.damage,e,false,undefined,true)}const f=e.def.ranged;')
-    source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false,survivorArea=false,survivorAttackKind,survivorIgnoreMdef=false,survivorOnDamage){if(e>0&&survivorMagicRodBlocks(this,survivorAttackKind))return;if(!s&&(survivorAttackKind==="magic"||survivorAttackKind==="singleMagic")){e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.cardSpecial?.magicImmunity??0)/100);if(e<=0)return;}e*=survivorFieldAreaMultiplier(this.stats,survivorArea);e*=survivorEnergyCoatMultiplier(this,s,survivorNormal||survivorRanged,survivorAttackKind);e=survivorSteelBodyDamage(this,e);')
+    source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false,survivorArea=false,survivorAttackKind,survivorIgnoreMdef=false,survivorOnDamage,survivorAffinityApplied=false){if(e>0&&survivorMagicRodBlocks(this,survivorAttackKind))return;if(!s&&(survivorAttackKind==="magic"||survivorAttackKind==="singleMagic")){e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.cardSpecial?.magicImmunity??0)/100);if(e<=0)return;}e*=survivorFieldAreaMultiplier(this.stats,survivorArea);e*=survivorEnergyCoatMultiplier(this,s,survivorNormal||survivorRanged,survivorAttackKind);e=survivorSteelBodyDamage(this,e);')
     source = replace_once(source, 't&&t.weakUntil>this.time&&(e*=1-t.weak)', 'if(survivorBladeStopBlock(this,t,!s&&survivorNormal&&!survivorRanged))return;if(survivorTatamiGuard(this,s,survivorRanged)||survivorPneumaGuard(this,s,survivorRanged))return;if(!s&&(survivorNormal||survivorRanged)&&survivorPoisonReactBlock(this,t,element))return;t&&t.weakUntil>this.time&&(e*=1-t.weak)')
     source = replace_once(source, 'let l=r();for(const g of ns.hurt)',
                           'if(survivorTumbleBlock(this,!s&&survivorRanged,ge)||survivorAutoGuardBlock(this,t,!s&&(survivorNormal||survivorRanged),ge)||survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;let l=r();for(const g of ns.hurt)')
