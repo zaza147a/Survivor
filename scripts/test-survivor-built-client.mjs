@@ -781,7 +781,7 @@ function verifyStartingCombatAndMonsterStats() {
       const entry = manifest.cards[id];
       assert.match(entry?.name ?? "", /\p{Script=Han}/u, `Missing TWRO name for open card ${id}`);
       assert.ok(entry?.description?.some(line => /\p{Script=Han}/u.test(line)) ||
-        entry?.description?.every(line => /^(?:MDEF|DEF|ATK|MATK|HP|SP) [+-]\d+%?。?$/.test(line)),
+        entry?.description?.length && entry.description.every(line => /^(?:MDEF|DEF|ATK|MATK|HP|SP) [+-]\d+%?。?$/.test(line)),
         `Missing TWRO description for open card ${id}`);
       const art=entry?.image;
       if(!available.has(id)||!art||!existsSync(new URL(art,prefix)))missing.push(nativeId+":"+id);
@@ -802,6 +802,29 @@ function verifyStartingCombatAndMonsterStats() {
   console.log("Open expedition equipment:", equipmentSources.size,
     "with both a drop and image:", equipmentSources.size - missingEquipment.length);
   console.log("Open expedition equipment gaps:", JSON.stringify(missingEquipment));
+  assert.ok(equipmentSources.get(1102)?.has("lunatic"));
+  assert.ok(!missingEquipment.some(row => row.id === 1102), "Missing Sword drop or icon");
+  assert.equal(manifest.items[1102].icon, manifest.items[1101].icon);
+  assert.equal(q.Ae[1102].slot, "weapon");
+  assert.equal(q.Ae[1102].cardSlots, 4);
+  assert.deepEqual(q.Ae[1102].base, {atk:25, matk:0, def:0, wlv:1, elv:2});
+  assert.deepEqual(q.Ae[1102].jobs, ["novice", "swordsman", "merchant", "thief"]);
+  assert.ok(!q.Ae[1102].starter);
+  for (const [id, iconId, enemy, slots, level] of [
+    [1211, 1210, "goblin_1", 3, 12],
+    [1520, 1519, "marine_sphere", 3, 14],
+    [1605, 1604, "goblin_5", 3, 12],
+    [2315, 2314, "skel_soldier", 1, 1],
+    [2317, 2316, "merman", 1, 40],
+  ]) {
+    assert.ok(equipmentSources.get(id)?.has(enemy), `Missing ${enemy} drop source for ${id}`);
+    assert.ok(!missingEquipment.some(row => row.id === id), `Missing drop or icon for ${id}`);
+    assert.equal(manifest.items[id].icon, manifest.items[iconId].icon);
+    assert.equal(q.Ae[id].cardSlots, slots);
+    assert.equal(q.Ae[id].base.elv, level);
+    assert.deepEqual(q.Ae[id].bonuses, []);
+    assert.match(manifest.items[id].name, /\p{Script=Han}/u);
+  }
   for (const [id, enemy] of [[2611, "ancient_mummy"], [2612, "vorit"]]) {
     assert.ok(equipmentSources.get(id)?.has(enemy), `Missing ${enemy} drop source for ${id}`);
     assert.ok(!missingEquipment.some(row => row.id === id), `Missing drop or icon for ${id}`);

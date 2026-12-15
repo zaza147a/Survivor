@@ -14,6 +14,18 @@ ROOT = Path(__file__).resolve().parents[1]
 STARTER_STATS = {1101: (25, 0, 3), 1201: (17, 0, 3), 1301: (38, 0, 3),
                      1501: (23, 0, 3), 1601: (15, 30, 3), 1701: (15, 0, 3), 13101: (30, 0, 2)}
 
+# Each variant uses the same identified resource as the listed icon source.
+# Resource keys were compared against itemInfo.lua blob 82c46dcae9dab75731d9a211f1392d09b1fd256c.
+# Slots, stats and jobs come from the variant's own data.
+OPEN_GEAR_VARIANTS = {
+    "Sword_": (1101, "weapon", "검", ("novice", "swordsman", "merchant", "thief")),
+    "Dirk_": (1210, "weapon", "단검", ("novice", "swordsman", "merchant", "thief", "archer", "mage", "ninja", "soul_linker")),
+    "Chain_": (1519, "weapon", "클럽", ("swordsman", "merchant", "acolyte")),
+    "Wand_": (1604, "weapon", "롯드", ("novice", "mage", "acolyte", "soul_linker")),
+    "Chain_Mail_": (2314, "armor", None, ("swordsman", "merchant", "thief")),
+    "Plate_Armor_": (2316, "armor", None, ("swordsman",)),
+}
+
 
 def replace_once(text, old, new):
     if text.count(old) != 1:
@@ -1683,6 +1695,18 @@ function survivorCreditRunZeny(character,result){
         registrations.append(
             f'te({row["Id"]},"acc",{row.get("Slots", 0)},{json.dumps(base, separators=(",", ":"))});'
         )
+    for aegis, (_, slot, weapon_type, jobs) in OPEN_GEAR_VARIANTS.items():
+        row = equipment[aegis]
+        base = {"atk": row.get("Attack", 0), "matk": row.get("MagicAttack", 0),
+                "def": row.get("Defense", 0), "elv": row.get("EquipLevelMin", 1)}
+        restrictions = {"jobs": jobs}
+        if weapon_type:
+            base["wlv"] = row["WeaponLevel"]
+            restrictions["wtype"] = weapon_type
+        registrations.append(
+            f'te({row["Id"]},{json.dumps(slot)},{row.get("Slots", 0)},'
+            f'{json.dumps(base)},{json.dumps(restrictions, ensure_ascii=False)});'
+        )
     source = replace_once(source, registry_snapshot, "\n".join([*registrations, registry_snapshot]))
 
     # Browser-only shared gear generation; retain native stat bonus factories.
@@ -1851,6 +1875,13 @@ for (const [id, node] of Object.entries(Js)) {
 
     assets = client / "assets" / "manifest.json"
     asset_catalog = json.loads(assets.read_text(encoding="utf-8"))
+    for aegis, (icon_source_id, *_restrictions) in OPEN_GEAR_VARIANTS.items():
+        row = equipment[aegis]
+        icon_source = asset_catalog["items"][str(icon_source_id)]
+        asset_catalog["items"][str(row["Id"])] = {
+            **{key: icon_source[key] for key in ("icon", "art") if key in icon_source},
+            "slots": row.get("Slots", 0),
+        }
     asset_catalog["items"]["13158"] = {
         "name": "Butcher", "slots": 0, "icon": asset_catalog["icons"]["gs_gatlingfever"],
         "description": ["格林機槍", "攻擊力 75", "武器等級 3", "需求 Base Lv.68"],
