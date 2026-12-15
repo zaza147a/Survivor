@@ -290,6 +290,10 @@ assert.equal(q.yg(shieldPreview).shield,true);
   ctx.defensePenetration={defClass:{normal:100}};
   assert.equal(damage(),499,"100% penetration retains soft DEF");
   assert.equal(damage({ignoreDefense:true}),500);
+  for(const [src,kind] of [["asura_strike","weapon"],["ro_gs_piercingshot","weapon"],["grand_cross","magic"]]){
+    const masked={src,survivorAttackKind:kind,ignoreDefense:true,survivorWeaponRange:undefined};
+    assert.equal(damage(masked),400,src+" is settled without a second DEF deduction");
+  }
   assert.equal(damage({final:true}),400);
   assert.equal(damage({}, {def:{id:"unknown-audit-monster"}}),400);
   ctx.affinityRates={damageElement:{fire:100}};
@@ -696,6 +700,18 @@ function verifyStartingCombatAndMonsterStats() {
         const physical={src:"bash",element:"poison",survivorAttackKind:"weapon",survivorWeaponRange:"melee",survivorWeaponFrontShare:.5};
         game.damageEnemy(target,1000,physical);
         assert.ok(target.hp<hp,"weapon immunity still lets the neutral front component land");
+        // These sources supply their own fixed or already-settled amount.
+        const beforeFixed=target.hp;
+        target.guard=.5;
+        target.guardUntil=game.time+10;
+        target.survivorLexUntil=game.time+10;
+        for(const src of ["throw_stone","ro_gs_fling","ro_nj_zenynage","ro_nj_issen","ro_pr_turnundead"]){
+          const before=target.hp;
+          game.damageEnemy(target,50,{src,element:"poison",part:"技能",final:true});
+          assert.equal(before-target.hp,50,src+" final amount ignores target element and guard");
+        }
+        assert.equal(beforeFixed-target.hp,250);
+        assert.equal(target.survivorLexUntil,game.time+10,"fixed hits preserve Lex");
       }
       const primary = game.spawnEnemy("lunatic", game.mobHp, false, {x:x+44,y});
       const secondary = game.spawnEnemy("lunatic", game.mobHp, false, {x:x+60,y});

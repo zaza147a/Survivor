@@ -3850,7 +3850,7 @@ function survivorRenewalWeapon(id, skill, create) {
 }
 
 function survivorMagnumHit(game, enemy, damage, hit) {
-  if (hit.src !== game.basicAttack || hit.survivorFireExtra || !(game.survivorFireEnd > game.time) || damage <= 0) return;
+  if (hit.src !== game.basicAttack || hit.final || hit.survivorFireExtra || !(game.survivorFireEnd > game.time) || damage <= 0) return;
   game.damageEnemy(enemy, damage * .2, {
     src: hit.src, element: "fire", part: "怒爆附加", survivorFireExtra: true,
   });
