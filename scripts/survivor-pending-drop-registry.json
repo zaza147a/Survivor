@@ -1,0 +1,1224 @@
+{
+  "scope": "Mapped original monsters; not a release list. Native registry absence verified by CI 49569672231. Map eligibility and assets require verification before activation.",
+  "sourceCommit": "4a02b41c7207106b1e3be92a9c88d6eb4325a56c",
+  "assetSource": {
+    "repository": "zaza147a/ro-survivors",
+    "ref": "feature/combat-engine",
+    "manifest": "asset-library/manifest.json",
+    "archives": [
+      "data.part01.rar",
+      "data.part02.rar",
+      "texture.part1.rar",
+      "texture.part2.rar",
+      "texture.part3.rar"
+    ],
+    "binaryVerificationRun": 48088898858
+  },
+  "items": [
+    {
+      "id": 1102,
+      "name": "長劍",
+      "aegis": "Sword_",
+      "type": "Weapon",
+      "subType": "1hSword",
+      "locations": {
+        "Right_Hand": true
+      },
+      "jobs": {
+        "Alchemist": true,
+        "Assassin": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Novice": true,
+        "Rogue": true,
+        "SuperNovice": true,
+        "Swordman": true,
+        "Thief": true
+      },
+      "classes": null,
+      "slots": 4,
+      "level": 2,
+      "monsters": [
+        1063
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1205,
+      "name": "卡特短劍",
+      "aegis": "Cutter_",
+      "type": "Weapon",
+      "subType": "Dagger",
+      "locations": {
+        "Right_Hand": true
+      },
+      "jobs": {
+        "Alchemist": true,
+        "Archer": true,
+        "Assassin": true,
+        "BardDancer": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Hunter": true,
+        "KagerouOboro": true,
+        "Knight": true,
+        "Mage": true,
+        "Merchant": true,
+        "Ninja": true,
+        "Novice": true,
+        "Rogue": true,
+        "Sage": true,
+        "SoulLinker": true,
+        "SuperNovice": true,
+        "Swordman": true,
+        "Thief": true,
+        "Wizard": true
+      },
+      "classes": null,
+      "slots": 4,
+      "level": 1,
+      "monsters": [
+        1011
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1211,
+      "name": "德克短劍",
+      "aegis": "Dirk_",
+      "type": "Weapon",
+      "subType": "Dagger",
+      "locations": {
+        "Right_Hand": true
+      },
+      "jobs": {
+        "Alchemist": true,
+        "Archer": true,
+        "Assassin": true,
+        "BardDancer": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Hunter": true,
+        "KagerouOboro": true,
+        "Knight": true,
+        "Mage": true,
+        "Merchant": true,
+        "Ninja": true,
+        "Novice": true,
+        "Rogue": true,
+        "Sage": true,
+        "SoulLinker": true,
+        "SuperNovice": true,
+        "Swordman": true,
+        "Thief": true,
+        "Wizard": true
+      },
+      "classes": null,
+      "slots": 3,
+      "level": 12,
+      "monsters": [
+        1122
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1232,
+      "name": "妖短劍 泣神怨",
+      "aegis": "Assasin_Dagger",
+      "type": "Weapon",
+      "subType": "Dagger",
+      "locations": {
+        "Right_Hand": true
+      },
+      "jobs": {
+        "Assassin": true
+      },
+      "classes": null,
+      "slots": 0,
+      "level": 36,
+      "monsters": [
+        1038
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1255,
+      "name": "秘刃 闇嘯",
+      "aegis": "Jamadhar_",
+      "type": "Weapon",
+      "subType": "Katar",
+      "locations": {
+        "Both_Hand": true
+      },
+      "jobs": {
+        "Assassin": true
+      },
+      "classes": null,
+      "slots": 1,
+      "level": 33,
+      "monsters": [
+        1038
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1285,
+      "name": "恰克蘭拳刃",
+      "aegis": "Cakram",
+      "type": "Weapon",
+      "subType": "Katar",
+      "locations": {
+        "Both_Hand": true
+      },
+      "jobs": {
+        "Assassin": true
+      },
+      "classes": {
+        "Upper": true,
+        "All_Third": true,
+        "Fourth": true
+      },
+      "slots": 2,
+      "level": 50,
+      "monsters": [
+        1038
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1363,
+      "name": "血斧",
+      "aegis": "Brood_Axe",
+      "type": "Weapon",
+      "subType": "2hAxe",
+      "locations": {
+        "Both_Hand": true
+      },
+      "jobs": {
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Swordman": true
+      },
+      "classes": null,
+      "slots": 0,
+      "level": 44,
+      "monsters": [
+        1190
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1366,
+      "name": "智天使之斧",
+      "aegis": "Right_Epsilon",
+      "type": "Weapon",
+      "subType": "2hAxe",
+      "locations": {
+        "Both_Hand": true
+      },
+      "jobs": {
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Swordman": true
+      },
+      "classes": null,
+      "slots": 0,
+      "level": 44,
+      "monsters": [
+        1087
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1371,
+      "name": "超重雙手斧",
+      "aegis": "Doom_Slayer_",
+      "type": "Weapon",
+      "subType": "2hAxe",
+      "locations": {
+        "Both_Hand": true
+      },
+      "jobs": {
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Swordman": true
+      },
+      "classes": null,
+      "slots": 1,
+      "level": 80,
+      "monsters": [
+        1190
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1387,
+      "name": "巨人斧",
+      "aegis": "Giant_Axe",
+      "type": "Weapon",
+      "subType": "2hAxe",
+      "locations": {
+        "Both_Hand": true
+      },
+      "jobs": {
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Swordman": true
+      },
+      "classes": {
+        "Upper": true,
+        "All_Third": true,
+        "Fourth": true
+      },
+      "slots": 1,
+      "level": 50,
+      "monsters": [
+        1087
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1422,
+      "name": "狩獵長矛",
+      "aegis": "Hunting_Spear",
+      "type": "Weapon",
+      "subType": "1hSpear",
+      "locations": {
+        "Right_Hand": true
+      },
+      "jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "classes": {
+        "Upper": true,
+        "All_Third": true,
+        "Fourth": true
+      },
+      "slots": 1,
+      "level": 60,
+      "monsters": [
+        2202
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1484,
+      "name": "樞機長槍",
+      "aegis": "Cardo",
+      "type": "Weapon",
+      "subType": "2hSpear",
+      "locations": {
+        "Both_Hand": true
+      },
+      "jobs": {
+        "Knight": true
+      },
+      "classes": {
+        "Upper": true,
+        "All_Third": true,
+        "Fourth": true
+      },
+      "slots": 1,
+      "level": 70,
+      "monsters": [
+        2202
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1520,
+      "name": "鏈錘",
+      "aegis": "Chain_",
+      "type": "Weapon",
+      "subType": "Mace",
+      "locations": {
+        "Right_Hand": true
+      },
+      "jobs": {
+        "Acolyte": true,
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Monk": true,
+        "Priest": true,
+        "Swordman": true
+      },
+      "classes": null,
+      "slots": 3,
+      "level": 14,
+      "monsters": [
+        1142
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1523,
+      "name": "闇盲之錘",
+      "aegis": "Spike",
+      "type": "Weapon",
+      "subType": "Mace",
+      "locations": {
+        "Right_Hand": true
+      },
+      "jobs": {
+        "Acolyte": true,
+        "Monk": true,
+        "Priest": true
+      },
+      "classes": null,
+      "slots": 0,
+      "level": 40,
+      "monsters": [
+        2198
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1552,
+      "name": "智慧石碑",
+      "aegis": "Tablet",
+      "type": "Weapon",
+      "subType": "Book",
+      "locations": {
+        "Right_Hand": true
+      },
+      "jobs": {
+        "Priest": true,
+        "Sage": true,
+        "StarGladiator": true
+      },
+      "classes": null,
+      "slots": 1,
+      "level": 27,
+      "monsters": [
+        1511
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1605,
+      "name": "橡木魔杖",
+      "aegis": "Wand_",
+      "type": "Weapon",
+      "subType": "Staff",
+      "locations": {
+        "Right_Hand": true
+      },
+      "jobs": {
+        "Acolyte": true,
+        "Mage": true,
+        "Monk": true,
+        "Novice": true,
+        "Priest": true,
+        "Sage": true,
+        "SoulLinker": true,
+        "SuperNovice": true,
+        "Wizard": true
+      },
+      "classes": null,
+      "slots": 3,
+      "level": 12,
+      "monsters": [
+        1126
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1690,
+      "name": "神秘狐尾草手杖",
+      "aegis": "Amazing_Foxtail",
+      "type": "Weapon",
+      "subType": "Staff",
+      "locations": {
+        "Right_Hand": true
+      },
+      "jobs": {
+        "Summoner": true,
+        "Spirit_Handler": true
+      },
+      "classes": null,
+      "slots": 3,
+      "level": 60,
+      "monsters": [
+        1126
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1694,
+      "name": "狐尾草模型",
+      "aegis": "Model_Foxtail",
+      "type": "Weapon",
+      "subType": "Staff",
+      "locations": {
+        "Right_Hand": true
+      },
+      "jobs": {
+        "Summoner": true,
+        "Spirit_Handler": true
+      },
+      "classes": null,
+      "slots": 3,
+      "level": 60,
+      "monsters": [
+        1126
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1705,
+      "name": "坎普茲弓",
+      "aegis": "Composite_Bow_",
+      "type": "Weapon",
+      "subType": "Bow",
+      "locations": {
+        "Both_Hand": true
+      },
+      "jobs": {
+        "Archer": true,
+        "BardDancer": true,
+        "Hunter": true,
+        "Rogue": true,
+        "Thief": true
+      },
+      "classes": null,
+      "slots": 4,
+      "level": 4,
+      "monsters": [
+        1258
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1916,
+      "name": "大地的吉他",
+      "aegis": "Guitar_Of_Vast_Land",
+      "type": "Weapon",
+      "subType": "Musical",
+      "locations": {
+        "Right_Hand": true
+      },
+      "jobs": {
+        "BardDancer": true
+      },
+      "classes": null,
+      "slots": 0,
+      "level": 27,
+      "monsters": [
+        1052
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1917,
+      "name": "涼風的吉他",
+      "aegis": "Guitar_Of_Gentle_Breeze",
+      "type": "Weapon",
+      "subType": "Musical",
+      "locations": {
+        "Right_Hand": true
+      },
+      "jobs": {
+        "BardDancer": true
+      },
+      "classes": null,
+      "slots": 0,
+      "level": 27,
+      "monsters": [
+        1088
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 1967,
+      "name": "大地鞭子",
+      "aegis": "Whip_Of_Earth",
+      "type": "Weapon",
+      "subType": "Whip",
+      "locations": {
+        "Right_Hand": true
+      },
+      "jobs": {
+        "BardDancer": true
+      },
+      "classes": null,
+      "slots": 0,
+      "level": 30,
+      "monsters": [
+        1020
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 2106,
+      "name": "鋼盾",
+      "aegis": "Shield_",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Left_Hand": true
+      },
+      "jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "classes": null,
+      "slots": 1,
+      "level": 1,
+      "monsters": [
+        1067,
+        1087,
+        1299
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 2146,
+      "name": "銀盾",
+      "aegis": "Siver_Guard",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Left_Hand": true
+      },
+      "jobs": null,
+      "classes": null,
+      "slots": 1,
+      "level": 22,
+      "monsters": [
+        1123,
+        1125
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 2147,
+      "name": "圓形鋁盾",
+      "aegis": "Round_Buckler",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Left_Hand": true
+      },
+      "jobs": {
+        "Swordman": true,
+        "Mage": true,
+        "Archer": true,
+        "Acolyte": true,
+        "Merchant": true,
+        "Thief": true,
+        "Crusader": true,
+        "Knight": true,
+        "Wizard": true,
+        "Sage": true,
+        "Hunter": true,
+        "BardDancer": true,
+        "Priest": true,
+        "Monk": true,
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Assassin": true,
+        "Rogue": true
+      },
+      "classes": {
+        "Upper": true,
+        "All_Third": true,
+        "Fourth": true
+      },
+      "slots": 1,
+      "level": 22,
+      "monsters": [
+        1023
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 2206,
+      "name": "婚禮頭紗",
+      "aegis": "Wedding_Veil",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Head_Top": true
+      },
+      "jobs": null,
+      "classes": null,
+      "slots": 0,
+      "level": 1,
+      "monsters": [
+        1273
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 2267,
+      "name": "香菸",
+      "aegis": "Cigar",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Head_Low": true
+      },
+      "jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "classes": null,
+      "slots": 0,
+      "level": 1,
+      "monsters": [
+        1023
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 2279,
+      "name": "火線頭飾",
+      "aegis": "Bomb_Wick",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Head_Top": true
+      },
+      "jobs": null,
+      "classes": null,
+      "slots": 0,
+      "level": 1,
+      "monsters": [
+        1129
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 2313,
+      "name": "鐵製鎧甲",
+      "aegis": "Padded_Armor_",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Armor": true
+      },
+      "jobs": {
+        "Alchemist": true,
+        "Assassin": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Rogue": true,
+        "Swordman": true,
+        "Thief": true
+      },
+      "classes": null,
+      "slots": 1,
+      "level": 1,
+      "monsters": [
+        1066
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 2315,
+      "name": "鋼鐵鎖子甲",
+      "aegis": "Chain_Mail_",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Armor": true
+      },
+      "jobs": {
+        "Alchemist": true,
+        "Assassin": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Rogue": true,
+        "Swordman": true,
+        "Thief": true
+      },
+      "classes": null,
+      "slots": 1,
+      "level": 1,
+      "monsters": [
+        1028,
+        1065
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 2317,
+      "name": "鋼鐵鎧甲",
+      "aegis": "Plate_Armor_",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Armor": true
+      },
+      "jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "classes": null,
+      "slots": 1,
+      "level": 40,
+      "monsters": [
+        1264
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 2326,
+      "name": "聖職之衣",
+      "aegis": "Saint_Robe_",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Armor": true
+      },
+      "jobs": {
+        "Acolyte": true,
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Merchant": true,
+        "Monk": true,
+        "Priest": true
+      },
+      "classes": null,
+      "slots": 1,
+      "level": 1,
+      "monsters": [
+        1044
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 2338,
+      "name": "結婚禮服",
+      "aegis": "Wedding_Dress",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Armor": true
+      },
+      "jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "classes": null,
+      "slots": 0,
+      "level": 1,
+      "monsters": [
+        1273
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 2347,
+      "name": "水鱗鎧甲",
+      "aegis": "Water_Sprits_Armor_",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Armor": true
+      },
+      "jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "classes": null,
+      "slots": 1,
+      "level": 45,
+      "monsters": [
+        2202
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 2602,
+      "name": "智力耳環",
+      "aegis": "Earring",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Both_Accessory": true
+      },
+      "jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "classes": null,
+      "slots": 0,
+      "level": 20,
+      "monsters": [
+        1273
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 2611,
+      "name": "銀戒指",
+      "aegis": "Silver_Ring",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Both_Accessory": true
+      },
+      "jobs": null,
+      "classes": null,
+      "slots": 0,
+      "level": 1,
+      "monsters": [
+        1297
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 2612,
+      "name": "花戒指",
+      "aegis": "Flower_Ring",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Both_Accessory": true
+      },
+      "jobs": null,
+      "classes": null,
+      "slots": 0,
+      "level": 1,
+      "monsters": [
+        1032
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 2621,
+      "name": "力量戒指",
+      "aegis": "Ring_",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Both_Accessory": true
+      },
+      "jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "classes": null,
+      "slots": 1,
+      "level": 90,
+      "monsters": [
+        1190
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 2624,
+      "name": "防禦手套",
+      "aegis": "Glove_",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Both_Accessory": true
+      },
+      "jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "classes": null,
+      "slots": 1,
+      "level": 90,
+      "monsters": [
+        1297
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 4255,
+      "name": "獸人女戰士卡片",
+      "aegis": "Orc_Lady_Card",
+      "type": "Card",
+      "subType": null,
+      "locations": {
+        "Right_Hand": true
+      },
+      "jobs": null,
+      "classes": null,
+      "slots": 0,
+      "level": 1,
+      "monsters": [
+        1273
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 5007,
+      "name": "領導者頭箍",
+      "aegis": "Loard_Circlet",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Head_Top": true
+      },
+      "jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "classes": null,
+      "slots": 0,
+      "level": 55,
+      "monsters": [
+        1190
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 5011,
+      "name": "天線頭飾",
+      "aegis": "Antenna",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Head_Top": true
+      },
+      "jobs": null,
+      "classes": null,
+      "slots": 0,
+      "level": 1,
+      "monsters": [
+        1108
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 5014,
+      "name": "劍士頭盔",
+      "aegis": "Fin_Helm",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Head_Mid": true
+      },
+      "jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "classes": null,
+      "slots": 0,
+      "level": 65,
+      "monsters": [
+        1044
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 5053,
+      "name": "人面獅身帽",
+      "aegis": "Spinx_Helm",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Head_Low": true,
+        "Head_Top": true
+      },
+      "jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "classes": null,
+      "slots": 0,
+      "level": 65,
+      "monsters": [
+        1038,
+        1511
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 5125,
+      "name": "天使之吻",
+      "aegis": "Kiss_Of_Angel",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Head_Top": true
+      },
+      "jobs": {
+        "Novice": true,
+        "SuperNovice": true
+      },
+      "classes": null,
+      "slots": 1,
+      "level": 50,
+      "monsters": [
+        1089
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 13035,
+      "name": "沙漠風暴",
+      "aegis": "Sandstorm",
+      "type": "Weapon",
+      "subType": "Dagger",
+      "locations": {
+        "Right_Hand": true
+      },
+      "jobs": {
+        "Assassin": true
+      },
+      "classes": {
+        "Upper": true,
+        "All_Third": true,
+        "Fourth": true
+      },
+      "slots": 4,
+      "level": 70,
+      "monsters": [
+        1290
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 15012,
+      "name": "皎潔長袍",
+      "aegis": "Puente_Robe",
+      "type": "Armor",
+      "subType": null,
+      "locations": {
+        "Armor": true
+      },
+      "jobs": null,
+      "classes": null,
+      "slots": 1,
+      "level": 22,
+      "monsters": [
+        1170,
+        1273
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 16000,
+      "name": "智慧之錘",
+      "aegis": "Erde",
+      "type": "Weapon",
+      "subType": "Mace",
+      "locations": {
+        "Right_Hand": true
+      },
+      "jobs": {
+        "Acolyte": true,
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Monk": true,
+        "Priest": true,
+        "Swordman": true
+      },
+      "classes": {
+        "Upper": true,
+        "All_Third": true,
+        "Fourth": true
+      },
+      "slots": 2,
+      "level": 50,
+      "monsters": [
+        1190
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 21001,
+      "name": "戰神十字巨劍",
+      "aegis": "Velum_Claymore",
+      "type": "Weapon",
+      "subType": "2hSword",
+      "locations": {
+        "Both_Hand": true
+      },
+      "jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "classes": null,
+      "slots": 0,
+      "level": 95,
+      "monsters": [
+        1290
+      ],
+      "status": "pending_asset_and_registry"
+    },
+    {
+      "id": 28705,
+      "name": "緋紅色大駒短劍",
+      "aegis": "Scarlet_Dagger",
+      "type": "Weapon",
+      "subType": "Dagger",
+      "locations": {
+        "Right_Hand": true
+      },
+      "jobs": {
+        "Alchemist": true,
+        "Archer": true,
+        "Assassin": true,
+        "BardDancer": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Hunter": true,
+        "KagerouOboro": true,
+        "Knight": true,
+        "Mage": true,
+        "Merchant": true,
+        "Ninja": true,
+        "Novice": true,
+        "Rogue": true,
+        "Sage": true,
+        "SoulLinker": true,
+        "SuperNovice": true,
+        "Swordman": true,
+        "Thief": true,
+        "Wizard": true
+      },
+      "classes": null,
+      "slots": 2,
+      "level": 70,
+      "monsters": [
+        1290
+      ],
+      "status": "pending_asset_and_registry"
+    }
+  ]
+}
