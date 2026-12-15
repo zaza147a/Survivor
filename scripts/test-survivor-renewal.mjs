@@ -797,3 +797,21 @@ test("original unconditional equipment skill damage modifiers are skill-specific
  assert.equal(renewalEquipmentSkillDamageRate([],"RG_BACKSTAP"),1);
  assert.equal(renewalEquipmentSkillDamageRate([item(1285)],"ASC_METEORASSAULT"),1);
 });
+
+test("Krierg Back Stab applies bleeding only on landed damage with the weapon equipped",()=>{
+ const skills=readFileSync(new URL("./survivor-renewal-skills.js",import.meta.url),"utf8");
+ const start=skills.indexOf('if (weapon.id === "back_stab") {');
+ const end=skills.indexOf("if (raidTargets)",start);
+ assert.ok(start>=0&&end>start);
+ const calls=[];
+ const run=new Function("game","weapon","hit","rank","skill","survivorGunBleeding",skills.slice(start,end));
+ const game={player:{x:0,y:0},stats:{ext:{renewalLoadout:{equipmentIds:[13046]}}}},hit={},victim={hp:100};
+ run(game,{id:"back_stab"},hit,3,{duration:4500},(...args)=>calls.push(args));
+ assert.equal(typeof hit.afterHit,"function");
+ hit.afterHit(game,victim,0);assert.equal(calls.length,0);
+ hit.afterHit(game,victim,10);assert.equal(calls.length,1);
+ assert.equal(calls[0][1],victim);assert.equal(calls[0][3],120);assert.equal(calls[0][5],"back_stab");assert.equal(calls[0][6],.1);
+ game.stats.ext.renewalLoadout.equipmentIds=[];
+ const unequipped={};run(game,{id:"back_stab"},unequipped,3,{duration:4500},()=>{throw Error("unexpected proc");});
+ assert.equal(unequipped.afterHit,undefined);
+});
