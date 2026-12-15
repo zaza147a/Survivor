@@ -105,7 +105,7 @@ function survivorOriginalGearStats(item,refine){
                           'function kn(a,e=a.refine??0){const original=survivorOriginalGearStats(a,e);if(original)return {atk:original.atk,matk:original.matk,def:original.def+original.armorRefine/100};const t=B_(a),s=ed(e);')
     # Accumulate original armor refine DEF once, not one rounded value per slot.
     source = replace_once(source, 'for(const{inst:v}of zo(a)){const x=kn(v);',
-                          'let survivorArmorRefineTotal=0;for(const{inst:v}of zo(a)){const original=survivorOriginalGearStats(v,v.refine??0);const x=original??kn(v);if(original){survivorArmorRefineTotal+=original.armorRefine;const row=survivorOriginalEquipment[v.itemId],extra=renewalEquipmentRefineBonuses(row,v.refine??0,a.level).effects,flat=renewalEquipmentFlatBonuses(row).effects,learned=renewalEquipmentLearnedBonuses(row,inheritedSkills(a));o.push(stats=>{for(const key of ["str","agi","vit","int","dex","luk","maxHp","def","matk"])if(Number.isFinite(stats[key]))stats[key]+=(flat[key]??0)+(extra[key]??0)+(learned[key]??0);if(Number.isFinite(stats.atk))stats.atk+=(flat.baseAtk??0)+(extra.baseAtk??0);if(Number.isFinite(stats.critChance))stats.critChance+=(flat.critical??0)/100})};')
+                          'let survivorArmorRefineTotal=0;for(const{inst:v}of zo(a)){const original=survivorOriginalGearStats(v,v.refine??0);const x=original??kn(v);if(original){survivorArmorRefineTotal+=original.armorRefine;const row=survivorOriginalEquipment[v.itemId],extra=renewalEquipmentRefineBonuses(row,v.refine??0,a.level).effects,flat=renewalEquipmentFlatBonuses(row).effects,learned=renewalEquipmentLearnedBonuses(row,survivorSkillTree.jobs[a.job]?inheritedSkills(a):{});o.push(stats=>{for(const key of ["str","agi","vit","int","dex","luk","maxHp","def","matk"])if(Number.isFinite(stats[key]))stats[key]+=(flat[key]??0)+(extra[key]??0)+(learned[key]??0);if(Number.isFinite(stats.atk))stats.atk+=(flat.baseAtk??0)+(extra.baseAtk??0);if(Number.isFinite(stats.critChance))stats.critChance+=(flat.critical??0)/100})};')
     source = replace_once(source, 'const m=Zn(a);if(m)for(const v of F5(m))',
                           'if(survivorArmorRefineTotal)o.push(v=>{v.def+=Math.floor((survivorArmorRefineTotal+50)/100)});const m=Zn(a);if(m)for(const v of F5(m))')
     # Apply audited original card flat stats only; retain unsupported effects as metadata.
@@ -177,7 +177,7 @@ function survivorRenewalLoadout(character){
       otherMatk+=(flat.matk??0)+(extra.matk??0);
       hardDef+=(renewalEquipmentRefineBonuses(row,inst.refine??0,character.level).effects.def??0)+(flat.def??0);
       hardMdef+=flat.mdef??0;
-      const learned=renewalEquipmentLearnedBonuses(row,inheritedSkills(character));
+      const learned=renewalEquipmentLearnedBonuses(row,survivorSkillTree.jobs[character.job]?inheritedSkills(character):{});
       for(const key of Object.keys(gearFlat))gearFlat[key]+=(flat[key]??0)+(learned[key]??0);
     }
     for(const id of inst.cards??[]){if(!id)continue;const card=survivorOriginalCards[id];if(card){cards.push(card);if(card.Id===4240&&Number.isInteger(inst.refine??0)&&(inst.refine??0)>=0&&(inst.refine??0)<=5){hardDef+=2;hardMdef+=3;}if(card.Id===4159&&Number.isInteger(inst.refine)&&inst.refine>=9)gearFlat.flee+=20;}else complete=false;}
