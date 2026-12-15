@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell,mvpDirectWeaponSkill} from "./survivor-renewal-mvp-scheduler.mjs";
+import {RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell,mvpDirectWeaponSkill,mvpBoltSkill} from "./survivor-renewal-mvp-scheduler.mjs";
 import {readFileSync} from "node:fs";
 const catalog=JSON.parse(readFileSync(new URL("./survivor-renewal-mvp-skills.json",import.meta.url),"utf8"));
 const all=new Set(["NPC_EARTHQUAKE","MG_FIREBOLT","WZ_METEOR","WZ_FIREPILLAR","NPC_SUMMONSLAVE"]);
@@ -81,3 +81,10 @@ for (const [id, rows] of Object.entries(catalog.monsters)) {
   }
 }
 console.log("All source MVP scheduling policies checked");
+
+for (const [key,element] of [["MG_FIREBOLT","fire"],["MG_COLDBOLT","water"],["MG_LIGHTNINGBOLT","wind"]]) {
+  for (const level of [1,5,10,20]) assert.deepEqual(mvpBoltSkill(key,level),{range:9,rate:100,hits:level,element});
+  for (const level of [0,-1,1.5,NaN]) assert.equal(mvpBoltSkill(key,level),null);
+}
+assert.equal(mvpBoltSkill("WZ_METEOR",10),null);
+assert.match(generator,/const bolt=mvpBoltSkill\(key,level\)/);
