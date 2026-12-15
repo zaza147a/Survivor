@@ -113,8 +113,8 @@ import {eligibleMvpSkills,selectMvpSkill,recordMvpCast} from "./survivor-mvp-ai.
 test("all retained MVP skill IDs have original definitions and disabled skills cannot cast",()=>{
  const ai=load("./survivor-renewal-mvp-skills.json"), defs=load("./survivor-renewal-mvp-skill-definitions.json");
  const rows=Object.values(ai.monsters).flat(),active=rows.filter(r=>!r.policy.startsWith("disabled-"));
- assert.equal(rows.length,195);assert.equal(active.length,88);
- assert.equal(new Set(active.map(r=>r.skillId)).size,36);
+ assert.equal(rows.length,195);assert.equal(active.length,80);
+ assert.equal(new Set(active.map(r=>r.skillId)).size,32);
  for(const row of active)assert.ok(defs.definitions[row.skillId]);
  for(const row of rows.filter(r=>r.policy.startsWith("disabled-"))){
   assert.equal(eligibleMvpSkills([row],{state:row.state,nowMs:1,hpPercent:0,implemented:new Set([row.skillId])}).length,0);
