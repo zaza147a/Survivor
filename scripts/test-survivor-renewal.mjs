@@ -236,7 +236,14 @@ test("actual original refine bonuses from Cardo and foxtail weapons",()=>{
  assert.ok(renewalEquipmentRefineBonuses({...item(28705),Script:item(28705).Script+"bonus bHit,1;"},9,99).unsupported.length);
 });
 
-import {renewalEquipmentFlatBonuses} from "./survivor-renewal-stats.mjs";
+import {renewalEquipmentFlatBonuses,renewalEquipmentLearnedBonuses} from "./survivor-renewal-stats.mjs";
+test("pinned learned skill equipment bonuses",()=>{
+ const item=id=>Object.values(items.items).find(row=>row.Id===id);
+ assert.deepEqual(renewalEquipmentFlatBonuses(item(1648)).effects,{int:2,dex:1});
+ for(const rank of [0,4,5,6])assert.deepEqual(renewalEquipmentLearnedBonuses(item(1648),{ro_sa_dragonology:rank}),rank===5?{int:3}:{});
+ for(const rank of [0,9,10,11])assert.deepEqual(renewalEquipmentLearnedBonuses(item(1285),{ro_as_katar:rank}),rank===10?{hit:10}:{});
+ assert.deepEqual(renewalEquipmentLearnedBonuses(item(1285),{ro_sa_dragonology:5}),{});
+});
 test("constant equipment bonuses preserve original values and separate refine effects",()=>{
  const item=id=>Object.values(items.items).find(row=>row.Id===id);
  assert.deepEqual(renewalEquipmentFlatBonuses(item(1135)).effects,{str:2,def:1});
