@@ -1869,6 +1869,56 @@ for (const [id, node] of Object.entries(Js)) {
     races = {"Formless": "無形", "Undead": "不死", "Brute": "動物",
              "Plant": "植物", "Insect": "昆蟲", "Fish": "魚貝", "Demon": "惡魔",
              "DemiHuman": "人形", "Angel": "天使", "Dragon": "龍"}
+    # Only describe unconditional gear scripts accepted by the runtime parsers.
+    gear_flat = {k: v for k, v in card_flat.items()}
+    gear_rates = {"bLongAtkRate": "遠距離物理傷害", "bCritAtkRate": "暴擊傷害",
+                  "bDefRate": "硬 DEF", "bDef2Rate": "軟 DEF",
+                  "bMdefRate": "硬 MDEF", "bMdef2Rate": "軟 MDEF",
+                  "bShortAtkRate": "近距離物理傷害", "bAtkRate": "物理攻擊力",
+                  "bMatkRate": "魔法攻擊力"}
+    gear_grants = {"MG_COLDBOLT": "冰箭術", "MG_FIREBOLT": "火箭術",
+                   "SM_BASH": "狂擊", "AL_HEAL": "治癒術"}
+    for row in gear_rows.values():
+        entry = asset_catalog.get("items", {}).get(str(row.get("Id")))
+        script = row.get("Script", "")
+        if not isinstance(entry, dict) or not script:
+            continue
+        commands = [part.strip() for part in script.split(";") if part.strip()]
+        if re.search(r"[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b", script):
+            entry["description"].append("原版另有條件式效果，依目前實裝功能計算。")
+            continue
+        if any(not re.fullmatch(r'(?:bonus[2-5]?\s+b\w+(?:\s*,[^;{}]+)?|skill\s+"[A-Z0-9_]+"\s*,\s*\d+|\.@r\s*=\s*getrefine\(\))', cmd) for cmd in commands):
+            continue
+        extra = []
+        for cmd in commands:
+            m = re.fullmatch(r"bonus\s+(b\w+)\s*,\s*(-?\d+)", cmd)
+            if m:
+                key, raw = m.groups()
+                n = int(raw)
+                if key in gear_flat:
+                    extra.append(f"{gear_flat[key]} {n:+d}")
+                elif key in gear_rates:
+                    extra.append(f"{gear_rates[key]} {n:+d}%")
+                elif key in ("bLongAtkDef", "bShortAtkDef"):
+                    extra.append(f"受到{'遠' if key == 'bLongAtkDef' else '近'}距離物理傷害 {-n:+d}%")
+                continue
+            m = re.fullmatch(r"bonus\s+b(Atk|Def)Ele\s*,\s*Ele_(\w+)", cmd)
+            if m and m[2] in elements:
+                extra.append(f"{'武器攻擊' if m[1] == 'Atk' else '防禦'}屬性：{elements[m[2]]}" + (" Lv.1" if m[1] == "Def" else ""))
+                continue
+            m = re.fullmatch(r"bonus2\s+(bAddRace|bSubRace|bAddEle|bSubEle|bAddSize|bSubSize|bMagicAddRace|bMagicAddEle|bMagicAddSize)\s*,\s*(RC|Ele|Size)_(\w+)\s*,\s*(-?\d+)", cmd)
+            if m:
+                key, domain, target, raw = m.groups()
+                labels = {"RC": races, "Ele": elements, "Size": {"Small": "小型", "Medium": "中型", "Large": "大型"}}[domain]
+                if target in labels:
+                    label = labels[target] + {"RC": "種族", "Ele": "屬性", "Size": ""}[domain]
+                    n = int(raw)
+                    extra.append(f"受到{label}傷害 {-n:+d}%" if key.startswith("bSub") else f"對{label}的{'魔法' if key.startswith('bMagic') else '物理'}傷害 {n:+d}%")
+                continue
+            m = re.fullmatch(r' skill\s+"([A-Z0-9_]+)"\s*,\s*(\d+)'.strip(), cmd)
+            if m and m[1] in gear_grants:
+                extra.append(f"原版授予{gear_grants[m[1]]} Lv.{m[2]}；依技能支援及裝備條件生效。")
+        entry["description"].extend(extra)
     for row in equipment.values():
         if row["Type"] != "Card":
             continue
