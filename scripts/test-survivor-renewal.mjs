@@ -868,3 +868,15 @@ test("original race EXP, race critical and variable cast equipment effects",()=>
  assert.deepEqual(renewalEquipmentRaceUtility([item(4221),item(4245),item(4156),item(13158),item(4077)]),{critical:{Formless:7,Brute:10,Player_Doram:10},exp:{Insect:10,DemiHuman:10},variableCastRate:1.25});
  assert.deepEqual(renewalEquipmentRaceUtility([]),{critical:{},exp:{},variableCastRate:1});
 });
+
+test("original group and monster ID physical affinity bonuses",()=>{
+ const item=id=>Object.values(items.items).find(row=>row.Id===id);
+ const rates=renewalCollectAffinityRates([item(4155),item(4255),item(1558)]);
+ assert.equal(renewalAffinityMultiplier(rates,{Id:1122,RaceGroups:{Goblin:true}},{weaponAtk:100}),130);
+ assert.equal(renewalAffinityMultiplier(rates,{Id:1023,RaceGroups:{Orc:true}},{weaponAtk:100}),130);
+ assert.equal(renewalAffinityMultiplier(rates,{Id:1188,RaceGroups:{}},{weaponAtk:100}),250);
+ assert.equal(renewalAffinityMultiplier(rates,{Id:1002,RaceGroups:{}},{weaponAtk:100}),100);
+ assert.equal(renewalAffinityMultiplier(rates,{Id:1122,RaceGroups:{Goblin:false}},{weaponAtk:100}),100);
+ assert.equal(renewalAffinityMultiplier(rates,{Id:1188},{kind:"magic"}),1);
+ assert.equal(renewalAffinityMultiplier(rates,{Id:1188},{incoming:true}),1);
+});
