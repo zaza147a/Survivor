@@ -787,10 +787,11 @@ function survivorMvpEffectiveDefender(game,enemy,monster){
 }
 function survivorOriginalMvpBrain(enemy){
   const id=survivorMonsterMapping[enemy.def.id];
-  if(id!==1190&&id!==1511&&id!==2202&&id!==1086)return null;
+  if(id!==1190&&id!==1511&&id!==2202&&id!==1086&&id!==1115&&id!==1112)return null;
   const names={
     MG_FIREBOLT:"火箭術",MG_COLDBOLT:"冰箭術",MG_LIGHTNINGBOLT:"雷擊術",CR_SHIELDCHARGE:"盾擊",NPC_GROUNDATTACK:"地屬性攻擊",NPC_WATERATTACK:"水屬性攻擊",
     MC_MAMMONITE:"金錢攻擊",SM_MAGNUM:"怒爆",SM_BASH:"狂擊",MG_FIREBALL:"火球術",MG_FROSTDIVER:"冰凍術",
+    NPC_BLEEDING:"出血攻擊",AM_DEMONSTRATION:"火煙瓶投擲",WZ_WATERBALL:"水球術",BS_MAXIMIZE:"武器值最大化",
     NPC_GUIDEDATTACK:"導引攻擊",NPC_COMBOATTACK:"連續攻擊",NPC_PULSESTRIKE:"脈震衝擊",NPC_HELLJUDGEMENT:"地獄審判",
     WZ_FIREPILLAR:"火柱攻擊",WZ_METEOR:"隕石術",NPC_EARTHQUAKE:"地震連繫",
     AL_HEAL:"治癒術",AL_INCAGI:"加速術",NPC_AGIUP:"敏捷提升",NPC_POWERUP:"爆氣",NPC_BLOODDRAIN:"吸血攻擊",WZ_STORMGUST:"暴風雪",
@@ -833,7 +834,8 @@ function survivorOriginalMvpBrain(enemy){
           enemy.survivorMvpAgiUntil=game.time+40+20*level;
           enemy.survivorMvpAgiBonus=2+level;
         }
-        if(key==="NPC_AGIUP")enemy.survivorMvpNpcAgiUntil=game.time+50;
+        if(key==="NPC_AGIUP")enemy.survivorMvpNpcAgiUntil=game.time+(level===10?100:50);
+        if(key==="BS_MAXIMIZE")enemy.survivorMvpMaximize=true;
         if(key==="NPC_POWERUP")enemy.survivorMvpPowerUntil=game.time+5*level;
       });
       return;
@@ -844,7 +846,7 @@ function survivorOriginalMvpBrain(enemy){
       const defender=game.stats.ext?.renewalDerived;
       if(weapon&&defender?.complete&&key!=="NPC_BLOODDRAIN"&&key!=="NPC_EARTHQUAKE"&&!fixedMvpAttack(key,level)?.ignoreFlee&&
         !renewalWeaponHitResult(stats,defender,{roll:ge()}))return;
-      const raw=renewalMonsterAttackRoll(stats,weaponBasis?"weapon":kind,ge());
+      const raw=renewalMonsterAttackRoll(stats,weaponBasis?"weapon":kind,weapon&&enemy.survivorMvpMaximize?1-Number.EPSILON:ge());
       if(raw===null)return;
       const damage=damageForRoll?damageForRoll(raw):raw*ratio;
       const ranged=weapon&&Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)>3*32;
@@ -899,10 +901,21 @@ function survivorOriginalMvpBrain(enemy){
       });
     }else if(fixedMvpAttack(key,level)){
       const attack=fixedMvpAttack(key,level);
+      if(attack.fieldDuration){
+        warn(x,y,attack.radius,warning,"fire",()=>{},()=>{
+          for(let pulse=0;pulse<attack.fieldDuration/attack.fieldInterval;pulse++)game.schedule(pulse*attack.fieldInterval,()=>{
+            if(!alive(game))return;
+            if(Math.hypot(game.player.x-x,game.player.y-y)<=attack.radius)strike(attack.rate/100,attack.element,attack.kind,{area:true});
+          });
+        });
+        return;
+      }
       warn(attack.selfArea?enemy.x:x,attack.selfArea?enemy.y:y,attack.radius,warning,attack.element==="fire"?"fire":attack.element==="water"?"peach":"dust",()=>{
         const outer=attack.innerRadius!==undefined&&Math.hypot(game.player.x-x,game.player.y-y)>attack.innerRadius;
         const rate=outer?attack.outerRate:attack.rate;
-        strike(1,attack.element,attack.kind,{hits:attack.hits,area:!!attack.selfArea||attack.innerRadius!==undefined,damageForRoll:raw=>Math.trunc(Math.trunc(raw*rate/100)/(attack.splitTotal?attack.hits:1))});
+        const hit=()=>strike(1,attack.element,attack.kind,{hits:attack.hitInterval?1:attack.hits,area:!!attack.selfArea||attack.innerRadius!==undefined,damageForRoll:raw=>Math.trunc(Math.trunc(raw*rate/100)/(attack.splitTotal?attack.hits:1))});
+        if(attack.hitInterval){for(let i=0;i<attack.hits;i++)game.schedule(i*attack.hitInterval,()=>{if(alive(game))hit();});}
+        else hit();
       });
     }else{
       const bolt=mvpBoltSkill(key,level);
