@@ -46,11 +46,12 @@ export function merchantTradePercent(rank) {
   const level=Math.max(0,Math.min(10,Math.trunc(Number(rank)||0)));
   return level===0?0:level===10?24:5+2*level;
 }
-export function merchantNpcPrice(character,price,direction) {
+export function merchantNpcPrice(character,price,direction,grants={}) {
   if(!Number.isSafeInteger(price)||price<0)throw new RangeError("Invalid NPC price");
   const skills=commonTradeSkills(character);
   if(direction!=="buy"&&direction!=="sell")throw new Error("Invalid trade direction");
-  const percent=merchantTradePercent(direction==="buy"?skills.discount:skills.overcharge);
+  const rank=direction==="buy"?Math.max(skills.discount,Number(grants.MC_DISCOUNT)||0):Math.max(skills.overcharge,Number(grants.MC_OVERCHARGE)||0);
+  const percent=merchantTradePercent(rank);
   return Math.floor(price*(100+(direction==="buy"?-percent:percent))/100);
 }
 
