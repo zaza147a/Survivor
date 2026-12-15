@@ -915,3 +915,13 @@ export function renewalAmonRaKyrieRate(int,count=1){
  if(!Number.isFinite(int)||!Number.isInteger(count)||count<=0)return 0;
  return Math.min(1,count*(int>=99?.10:.03));
 }
+
+// bHPGainValue: recover HP on a lethal physical attack, not magic or status ticks.
+export function renewalWeaponKillHeal(game,enemy,hit,damage){
+ if(!game||!enemy||enemy.dead||enemy.removed||enemy.survivorWeaponKillHealed||!(enemy.hp>0)||!(damage>=enemy.hp)||!(game.hp>0)||game.player?.dead)return 0;
+ if(hit?.final||hit?.survivorAttackKind==="magic"||hit?.survivorAttackKind==="misc"||!(hit?.survivorAttackKind==="weapon"||hit?.survivorCritical!==undefined))return 0;
+ if(!game.stats?.ext?.renewalLoadout?.equipmentIds?.includes(1477)||!Number.isFinite(game.stats.maxHp))return 0;
+ enemy.survivorWeaponKillHealed=true;
+ const amount=Math.max(0,Math.min(50,game.stats.maxHp-game.hp));
+ game.hp+=amount;return amount;
+}
