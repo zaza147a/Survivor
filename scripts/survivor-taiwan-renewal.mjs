@@ -27,6 +27,24 @@ export function twPhysical({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAt
  const afterSkill=twRate(twRate(afterDefense,1+skillEquipRate/100),1+skillBuffRate/100)+constant;
  return {front,rear,total,beforeDefense,afterDefense,damage:Math.max(0,floor(afterSkill*handMastery*(crit?1.4:1)))};
 }
+// Pandas battle.cpp: damage_parts, weapon_attack, attack_left_right_hands.
+ // Ordinary player weapon lane, no extra left-hand 75% coefficient.
+ // Card rate inputs are aggregated until hand-specific equipment collection is available.
+export function pandasBasicHand({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,hand="right",statusElement=1,element=1,race=0,size=0,targetElement=0,enemyClass=0,atkRate=0,rangeRate=0,criticalRate=0,critical=false,hardDef=0,softDef=0,ignoreDefense=false}){
+ const values=[statusAtk,weaponAtk,equipAtk,masteryAtk,statusElement,element,race,size,targetElement,enemyClass,atkRate,rangeRate,criticalRate,hardDef,softDef];
+ if(!values.every(Number.isFinite)||!["right","left"].includes(hand)||element<0||statusElement<0||hardDef<0)return null;
+ const front=twRate(statusAtk,statusElement)*(hand==="right"?2:1);
+ const w=twRate(weaponAtk,element),e=twRate(equipAtk,element);
+ const percent=Math.trunc((w+e)*atkRate/100);
+ const cardRate=(1+race/100)*(1+size/100)*(1+targetElement/100)*(1+enemyClass/100);
+ const rear=Math.trunc(w*cardRate)+Math.trunc(e*cardRate);
+ let total=front+rear+percent+masteryAtk;
+ if(critical)total+=Math.trunc(total*criticalRate/100);
+ total+=Math.trunc(total*rangeRate/100);
+ const afterDefense=ignoreDefense?total:Math.trunc(total*(4000+hardDef)/(4000+10*hardDef))-softDef;
+ const damage=total>0?Math.max(1,afterDefense):0;
+ return {front,rear,total,afterDefense,damage:critical?floor(damage*1.4):damage};
+}
 export function twMagic({statusMatk,weaponMatk,otherMatk=0,amplificationLevel=0,matkRate=0,raceRate=0,targetElementRate=0,attackElementRate=0,resistElement=0,resistRace=0,resistClass=0,resistSize=0,skillRatio=1,hardMdef=0,softMdef=0,element=1,skillBonus=0,split=1,hits=1}){
  const values=[statusMatk,weaponMatk,otherMatk,amplificationLevel,matkRate,raceRate,targetElementRate,attackElementRate,resistElement,resistRace,resistClass,resistSize,skillRatio,hardMdef,softMdef,element,skillBonus,split,hits];
  if(!values.every(Number.isFinite)||hardMdef<0||element<0||!Number.isInteger(split)||split<1||!Number.isInteger(hits)||hits<1)return null;
