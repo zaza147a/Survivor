@@ -21,6 +21,7 @@ const stage = scenario === "mvp" ? "prontera" : scenario;
 const fixture = fixtures.get(stage);
 assert.ok(fixture, `Unknown expedition fixture: ${stage}`);
 const {destination, stageCount, sourceId, mvpId} = fixture;
+// Pre-release browser acceptance retains actual map names and settlement assertions.
 const errors = [];
 const report = {scenario, stage, stageCount, mvpId, checkpoints: [], errors};
 let read;
