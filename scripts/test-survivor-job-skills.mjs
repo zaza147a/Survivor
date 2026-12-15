@@ -2735,6 +2735,25 @@ test("Beast Bane is an original passive and grants four mastery damage per rank 
   assert.equal(abilities.survivorBeastBaneBonus(null,10),0);
 });
 
+test("ordinary Renewal skills emit weapon classification and their attack range", () => {
+  const enemy={x:48,y:0,hp:100,def:{size:"medium"}};
+  const cases={bash:"melee",pierce:"melee",magnum:"melee",mammonite:"melee",cart_revolution:"melee",
+    double_strafe:"ranged",arrow_shower:"ranged",spear_boomerang:"ranged"};
+  for(const [id,range] of Object.entries(cases)){
+    const hits=[];
+    const game={time:0,player:{x:0,y:0},stats:{atk:100},skillLevel:()=>0,fxRoom:()=>false,
+      enemiesInRadius:()=>[enemy],schedule:(_delay,callback)=>callback(),
+      damageEnemy:(_enemy,_damage,hit)=>hits.push(hit)};
+    const weapon={id,rank:1,element:"neutral",mod:()=>({dmg:0,hit:{}})};
+    assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal[id],{e:enemy}),true,id);
+    assert.ok(hits.length>0,id);
+    for(const hit of hits){
+      assert.equal(hit.survivorAttackKind,"weapon",id);
+      assert.equal(hit.survivorWeaponRange,range,id);
+    }
+  }
+});
+
 test("solo damage pipeline applies race bonuses and mastery only in classified lanes", () => {
   const generator = readFileSync(new URL("./prepare-solo-site.py", import.meta.url),"utf8");
   const pipeline = generator.match(/function survivorDamageAfterDefense\(game,enemy,damage,hit\)\{[\s\S]+?\n\}/u)?.[0];
@@ -2744,6 +2763,7 @@ test("solo damage pipeline applies race bonuses and mastery only in classified l
   const damage = runInNewContext(spheres + "\n" + pipeline + "\nsurvivorDamageAfterDefense", {
     renewalMonsterRecord:enemy=>enemy.record, survivorMonsterCatalog:{}, survivorMonsterMapping:{},
     survivorEffectiveMonsterStats:()=>({}), survivorDragonAffinity:abilities.survivorDragonAffinity,
+    survivorEnemyElementOverride:abilities.survivorEnemyElementOverride,
     survivorFusionWeaponHit:abilities.survivorFusionWeaponHit,
     survivorAcolyteMonsterBonus:()=>0, survivorAutoBerserkActive:()=>false,
     survivorBeastBaneBonus:abilities.survivorBeastBaneBonus,

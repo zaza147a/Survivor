@@ -371,16 +371,21 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   if(!kind)return damage;
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
   const rank=game.stats.ext?.renewalDragonology;
-  const existingRates=game.stats.ext?.renewalLoadout?.affinityRates;
-  const adjusted=existingRates||(rank&&monster.Race==="Dragon")?damage*survivorDragonAffinity(existingRates,monster,rank,{kind}):damage;
+  const ctx=game.stats.ext?.renewalLoadout;
+  const existingRates=ctx?.affinityRates;
+  const override=existingRates?survivorEnemyElementOverride(game,enemy,monster):null;
+  const affinityTarget=override&&override!==monster?{...monster,...override}:monster;
+  const adjusted=existingRates||(rank&&monster.Race==="Dragon")?damage*survivorDragonAffinity(existingRates,affinityTarget,rank,{kind}):damage;
   const bane=kind==="weapon"?survivorAcolyteMonsterBonus(monster,game.stats.ext?.renewalDemonBane,game.stats.ext?.renewalLoadout?.level):0;
   const prepared=kind==="weapon"&&survivorAutoBerserkActive(game)?adjusted*1.32:adjusted;
   const beastBane=kind==="weapon"?survivorBeastBaneBonus(monster,game.stats.ext?.renewalBeastBane,game):0;
   const mastery=kind==="weapon"?survivorWeaponMasteryBonus(game.stats.ext)+3*survivorCardSpiritSpheres(game).length:0;
-  const ctx=game.stats.ext?.renewalLoadout;
+  const range=kind==="weapon"?hit.survivorWeaponRange:null;
+  const rangeRate=range==="ranged"?ctx?.damageRates?.rangedDamage:range==="melee"?ctx?.damageRates?.meleeDamage:0;
+  const beforeDefense=prepared*Math.max(0,1+(rangeRate??0)/100);
   const penetration=renewalTargetDefensePenetration(ctx?.defensePenetration,monster,kind);
   const ignoreDefense=hit.ignoreDefense===true||kind==="weapon"&&(renewalTargetIgnoresPhysicalDefense(ctx?.rightDefenseIgnore,monster)||survivorFusionWeaponHit(game,hit)||game.stats.ext?.songChaos&&!enemy.def?.boss&&!enemy.def?.t3);
-  return (renewalDefenseDamage(prepared,defender,kind,{ignoreDefense,penetration})??prepared)+bane+beastBane+mastery;
+  return (renewalDefenseDamage(beforeDefense,defender,kind,{ignoreDefense,penetration})??beforeDefense)+bane+beastBane+mastery;
 }
 function survivorSkinTemperMultiplier(stats,element,normal){
   const rank=stats.ext?.renewalSkinTemper??0;

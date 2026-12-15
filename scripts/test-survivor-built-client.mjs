@@ -276,6 +276,28 @@ assert.equal(q.yg(shieldPreview).shield,true);
   }
 }
 
+// Full generated defense settlement for scoped ordinary weapons and fallback inputs.
+{
+  const character=q.survivorPreviewCharacter("swordsman");
+  const stats=q.K5(character),ctx=stats.ext.renewalLoadout;
+  const game={stats,time:0};
+  const enemy={def:{id:"poring"}};
+  const hit={src:"bash",survivorAttackKind:"weapon",survivorWeaponRange:"melee"};
+  const damage=(flags={},target=enemy)=>q.survivorDamageAfterDefense(game,target,400,{...hit,...flags});
+  ctx.damageRates={meleeDamage:25,rangedDamage:50};
+  assert.equal(damage(),496);
+  assert.equal(damage({survivorWeaponRange:"ranged"}),596);
+  ctx.defensePenetration={defClass:{normal:100}};
+  assert.equal(damage(),499,"100% penetration retains soft DEF");
+  assert.equal(damage({ignoreDefense:true}),500);
+  assert.equal(damage({final:true}),400);
+  assert.equal(damage({}, {def:{id:"unknown-audit-monster"}}),400);
+  ctx.affinityRates={damageElement:{fire:100}};
+  assert.equal(damage(),499);
+  enemy.survivorElementChange={element:"Fire",until:10};
+  assert.equal(damage(),999,"target element bonus uses the current element");
+}
+
 // TWRO dual-hand independent hit rolls and settlement in the generated engine.
 {
   const c=q.survivorPreviewCharacter("thief");

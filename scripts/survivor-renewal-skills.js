@@ -8,6 +8,17 @@ const survivorRenewalElements = {
   Neutral: "無", Water: "水", Earth: "地", Fire: "火", Wind: "風",
   Poison: "毒", Holy: "聖", Dark: "暗", Ghost: "念", Undead: "不死", Weapon: "武器",
 };
+// Ordinary ATK skills whose weapon range is independent of targeting radius.
+const survivorOrdinaryWeaponRange = Object.freeze({
+  bash: "melee",
+  pierce: "melee",
+  magnum: "melee",
+  mammonite: "melee",
+  cart_revolution: "melee",
+  double_strafe: "ranged",
+  arrow_shower: "ranged",
+  spear_boomerang: "ranged",
+});
 const survivorRenewalClients = {
   sonic_blow: {weapons:["카타르"]},
   grimtooth: {weapons:["카타르"]},
@@ -3495,6 +3506,10 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       const range=Math.abs(survivorRenewalValue(skill.range,rank,0));
       const shortWeapon=!skill.magic&&range<4&&skill.key!=="KN_BRANDISHSPEAR";
       const hit = {src: weapon.id, element: attackElement, survivorShortWeapon:shortWeapon, part: weapon.survivorHindsightProc ? "自動念咒" : weapon.survivorEquipmentProcRank ? "裝備自動詠唱" : "技能", fromX: x, fromY: y, ...(weapon.survivorEquipmentProcRank?{survivorEquipmentProc:true,survivorAttackKind:skill.magic?"magic":"weapon"}:{}), ...(skill.magic===true?{survivorAttackKind:"magic"}:{})};
+      if (!skill.magic && Object.hasOwn(survivorOrdinaryWeaponRange,weapon.id)) {
+        hit.survivorAttackKind="weapon";
+        hit.survivorWeaponRange=survivorOrdinaryWeaponRange[weapon.id];
+      }
       if (weapon.id === "double_strafe") hit.sound = "hit_arrow";
       if (weapon.id === "acid_terror") {
         if(game.skillLevel?.("ro_am_learningpotion")>0)multiplier+=1;
