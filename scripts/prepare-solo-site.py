@@ -297,7 +297,12 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
   const equipAtk=(ctx.equipAtk??0)+(stats.ext.renewalConditional?.baseAtk??0);
   const result=twPhysical({statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:neutral/100,element:attr/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),atkRate:damageRates.atkRate??0,rangeRate:ranged?damageRates.rangedDamage??0:damageRates.meleeDamage??0,criticalRate:damageRates.criticalDamage??0,critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreDefense:survivorFusionWeaponHit(game,hit)});
-  return result?result.damage*accuracy.profile.multiplier:null;
+  if(!result)return null;
+  const activeWeapon=game.weapons?.find(weapon=>weapon.id===game.basicAttack);
+  const upgradeRate=1+(activeWeapon?.mod(game).dmg??0);
+  const definitionRate=coffeeEffects(game,hit.src)?.damage??1;
+  const runRate=game.damageMultiplier?.()??1;
+  return result.damage*accuracy.profile.multiplier*upgradeRate*definitionRate*runRate;
 }
 // Explicit per-hit skill ratio; never infer a ratio from Coffee total damage.
 function survivorTaiwanMagicDamage(game,enemy,hit){

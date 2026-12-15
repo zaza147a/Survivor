@@ -409,6 +409,29 @@ function verifyStartingCombatAndMonsterStats() {
       assert.equal(game.stats.doubleChance, 0);
       assert.ok(game.stats.ext.renewalLoadout.baseHp>=40);
       assert.ok(game.stats.maxHp>=game.stats.ext.renewalLoadout.baseHp);
+      if(job==="swordsman"){
+        const target={def:{id:"poring"},x:0,y:0};
+        const accuracy={critical:false,profile:{multiplier:1}};
+        const weapon=game.weapons.find(entry=>entry.id===game.basicAttack);
+        const hit={src:weapon.id};
+        const priorMod=weapon.mod;
+        const priorMultiplier=game.damageMultiplier;
+        game.stats.ext.renewalMaximize=true;
+        try {
+          weapon.mod=()=>({dmg:0});
+          game.damageMultiplier=()=>1;
+          const base=q.survivorTaiwanBasicDamage(game,target,hit,accuracy);
+          assert.ok(base>0);
+          weapon.mod=()=>({dmg:.25});
+          assert.equal(q.survivorTaiwanBasicDamage(game,target,hit,accuracy),base*1.25);
+          game.damageMultiplier=()=>1.2;
+          assert.ok(Math.abs(q.survivorTaiwanBasicDamage(game,target,hit,accuracy)-base*1.5)<1e-9);
+        } finally {
+          weapon.mod=priorMod;
+          game.damageMultiplier=priorMultiplier;
+          delete game.stats.ext.renewalMaximize;
+        }
+      }
       const {x, y} = game.player;
       const primary = game.spawnEnemy("lunatic", game.mobHp, false, {x:x+44,y});
       const secondary = game.spawnEnemy("lunatic", game.mobHp, false, {x:x+60,y});
