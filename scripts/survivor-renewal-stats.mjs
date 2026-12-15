@@ -656,8 +656,7 @@ export function renewalAffinityMultiplier(rates,monster,{incoming=false,attackEl
  };
  const stages=[group("Race",monster?.Race),group("Size",monster?.Size),group("Element",incoming?attackElement:monster?.Element),group("Class",monster?.Class)];
  if(!incoming&&kind==="weapon"){
-  const raceGroup=Object.entries(monster?.RaceGroups??{}).reduce((sum,[name,active])=>sum+(active===true?(rates?.damageRaceGroup?.[name.toLowerCase()]??0):0),0);
-  stages.push(Math.max(0,1+raceGroup/100),Math.max(0,1+(rates?.damageMonsterId?.[monster?.Id]??0)/100));
+  stages.push(...renewalMonsterSpecificRates(rates,monster));
  }
  return weaponAtk===undefined?stages.reduce((value,rate)=>value*rate,1)
   :stages.reduce((value,rate)=>rate===1?value:twRate(value,rate),weaponAtk);
@@ -985,4 +984,9 @@ export function renewalEquipmentRaceUtility(items){
  }
  result.variableCastRate=Math.max(0,1+cast/100);
  return result;
+}
+
+export function renewalMonsterSpecificRates(rates,monster){
+ const raceGroup=Object.entries(monster?.RaceGroups??{}).reduce((sum,[name,active])=>sum+(active===true?(rates?.damageRaceGroup?.[name.toLowerCase()]??0):0),0);
+ return [Math.max(0,1+raceGroup/100),Math.max(0,1+(rates?.damageMonsterId?.[monster?.Id]??0)/100)];
 }
