@@ -246,6 +246,8 @@ test("constant equipment bonuses preserve original values and separate refine ef
  assert.deepEqual(renewalEquipmentFlatBonuses(item(1484)).effects,{});
  assert.deepEqual(renewalEquipmentFlatBonuses(item(13104)).effects,{hit:-10});
  assert.deepEqual(renewalEquipmentFlatBonuses(item(1371)).effects,{});
+ assert.deepEqual(renewalEquipmentFlatBonuses(item(1972)).effects,{int:2,agi:2});
+ assert.deepEqual(renewalEquipmentFlatBonuses({...item(1972),Script:item(1972).Script+"bonus bStr,1;"}).effects,{});
  assert.ok(renewalEquipmentFlatBonuses(item(1523)).unsupported.length);
 });
 
@@ -294,7 +296,7 @@ test("original equipment element overrides and conflicts",()=>{
  assert.equal(renewalEquipmentElement([item(4047)],"defense"),"Ghost");
  assert.equal(renewalEquipmentElement([item(2347),item(4089)],"defense"),"Water");
  assert.equal(renewalEquipmentElement([item(2347),item(4047)],"defense"),null);
- assert.equal(renewalEquipmentElement([item(1972)],"attack"),null);
+ assert.equal(renewalEquipmentElement([item(1972)],"attack"),"Wind");
  assert.equal(renewalEquipmentElement([],"attack"),"Neutral");
  assert.equal(renewalCanonicalElement("fire"),"Fire");
  assert.equal(renewalCanonicalElement("unknown"),null);
