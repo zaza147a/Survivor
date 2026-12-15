@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {twRate,twSize,twStatusMatk,twWeaponAtk,twWeaponMatk,twPhysical,twMagic,pandasBasicHand} from "./survivor-taiwan-renewal.mjs";
+import {twRate,twSize,twStatusMatk,twWeaponAtk,twWeaponMatk,twPhysical,twMagic,pandasBasicHand,twBasicHand} from "./survivor-taiwan-renewal.mjs";
 // User reference screenshot numerical examples.
 assert.equal(twRate(999,1.25),1248);
 assert.equal(twRate(999,.6),600);
@@ -35,3 +35,11 @@ assert.equal(pandasBasicHand({...base,hand:"left",hardDef:400,softDef:20}).damag
 assert.equal(pandasBasicHand({...base,hand:"left",critical:true,hardDef:400,softDef:20}).damage,203);
 assert.equal(pandasBasicHand({...base,hand:"left",element:.5,atkRate:20}).damage,230);
 assert.equal(pandasBasicHand({...base,hand:"left",hardDef:400,softDef:999}).damage,1);
+
+// TWRO 2020 case 4: screenshots give post-size weapon ATK 146/132/108.
+// Ice Pick's +60 and zero DEF are already resolved inputs here.
+const case4={statusAtk:225,equipAtk:259,size:15,enemyClass:3,atkRate:11,element:1.5,weaponExtraRate:.25,rearSkillRate:4,ignoreDefense:true};
+assert.equal(twBasicHand({...case4,weaponAtk:146,critical:true,criticalRate:76}).damage,9003);
+assert.equal(twBasicHand({...case4,weaponAtk:132,hand:"left",critical:true,criticalRate:76,handMastery:.8}).damage,2026);
+assert.equal(twBasicHand({...case4,weaponAtk:108,hand:"left",handMastery:.8}).damage,1897);
+assert.equal(twBasicHand({...case4,weaponAtk:146,critical:true,criticalRate:76,weaponExtraRate:.2}).damage,8877);
