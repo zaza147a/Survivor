@@ -4141,7 +4141,7 @@ function survivorApplyKyrieShield(game,id,rank,seconds,refresh=false){
 function survivorEquipmentExtendedStatus(game,enemy,hit,damage,random=Math.random){
  if(!(damage>0)||enemy.dead||enemy.removed||!(enemy.hp>0)||survivorEnemyStatusImmune(enemy)||hit.final||hit.part||hit.survivorEquipmentProc||hit.survivorRightLanded===false||hit.survivorCritical===undefined)return;
  const rates=game.stats.ext?.renewalLoadout?.statusRates?.attack??{};
- for(const [status,duration,field] of [["sleep",10,"survivorSleepUntil"],["silence",10,"survivorSilenceUntil"]]){
+ for(const [status,duration,field] of [["sleep",10,"survivorSleepUntil"],["silence",10,"survivorSilenceUntil"],["curse",10,"survivorCurseUntil"]]){
   if(!(rates[status]>0)||enemy[field]>game.time)continue;
   const outcome=survivorMonsterStatus(game,enemy,status,Math.min(1,rates[status]/10000),duration);
   if(outcome.chance>0&&random()<outcome.chance)enemy[field]=game.time+outcome.duration;
