@@ -55,7 +55,7 @@ const impactEntry = "function coffeePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
+source += '\nexport const survivorAudit={ua,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -166,21 +166,33 @@ const manifest=json('manifest.json');
 q.re.icons=new Map(Object.entries(manifest.icons));
 q.survivorRegisterSourceSkills();
 
- // Exercise support and passive grants against actual character loadout construction.
-for (const [job,card,id,rank,field] of [
-  ["swordsman",4033,"ro_tf_detoxify",1,"survivorSupportRanks"],
-  ["swordsman",4044,"hiding",1,"survivorSupportRanks"],
-  ["swordsman",4525,"hiding",1,"survivorSupportRanks"],
-  ["swordsman",4103,"sight",1,"survivorSupportRanks"],
-  ["swordsman",4093,"ro_al_cure",1,"survivorSupportRanks"],
-  ["swordsman",4048,"envenom",3,"survivorAttackRanks"],
-  ["swordsman",4525,"raid",1,"survivorAttackRanks"],
-  ["thief",4117,"double_attack",1,"survivorPassiveRanks"],
+ // Exercise card grants using their actual equipment categories.
+for (const [job,card,id,rank,field,category] of [
+  ["swordsman",4033,"ro_tf_detoxify",1,"survivorSupportRanks","accessory"],
+  ["swordsman",4044,"hiding",1,"survivorSupportRanks","accessory"],
+  ["swordsman",4525,"hiding",1,"survivorSupportRanks","garment"],
+  ["swordsman",4103,"sight",1,"survivorSupportRanks","accessory"],
+  ["swordsman",4093,"ro_al_cure",1,"survivorSupportRanks","accessory"],
+  ["swordsman",4048,"envenom",3,"survivorAttackRanks","accessory"],
+  ["swordsman",4525,"raid",1,"survivorAttackRanks","garment"],
+  ["swordsman",4084,"magnum",3,"survivorAttackRanks","accessory"],
+  ["thief",4117,"double_attack",1,"survivorPassiveRanks","weapon"],
 ]) {
   const c=q.survivorPreviewCharacter(job);
   q.rC(c);
-  const inst=c.inventory.find(item=>item.uid===c.equipped.weapon);
-  assert.ok(inst,"grant fixture "+id);
+  c.level=99;
+  const slot=q.ua.find(row=>row.gear===category)?.id;
+  assert.ok(slot,"equipment slot "+category);
+  let inst=c.inventory.find(item=>item.uid===c.equipped[slot]);
+  if(category!=="weapon"){
+    const candidates=category==="accessory"?[2621,2626,2624]:[2502,2504];
+    const itemId=candidates.find(id=>q.Ae[id]?.slot===category&&q.Ae[id].cardSlots>0&&q.Ao(c,q.Ae[id]));
+    assert.ok(itemId,"slotted equipment fixture "+category);
+    inst={uid:"audit-grant-"+card,itemId,cards:[],owner:c.id,refine:0};
+    c.inventory=[...c.inventory,inst];
+    c.equipped={...c.equipped,[slot]:inst.uid};
+  }
+  assert.ok(inst&&q.Ae[inst.itemId]?.cardSlots>0,"grant fixture "+id);
   const original=inst.cards;
   const snapshot=JSON.stringify(c.roSkills??{});
   try {
@@ -193,26 +205,6 @@ for (const [job,card,id,rank,field] of [
     assert.equal(JSON.stringify(c.roSkills??{}),snapshot,"permanent ranks "+id);
   } finally {inst.cards=original;}
 }
-
-// Audit real equipped card grants, not injected permanent skill ranks.
- {
-   const c=q.survivorPreviewCharacter("swordsman");
-   q.rC(c);
-   const inst=c.inventory.find(item=>item.uid===c.equipped.weapon);
-   assert.ok(inst,"card grant fixture weapon");
-   const original=inst.cards;
-   const snapshot=JSON.stringify(c.roSkills??{});
-   try {
-     inst.cards=[];
-     const before=q.yg(c);
-     inst.cards=[4084];
-     const after=q.yg(c);
-     assert.equal(after.survivorAttackRanks.magnum,Math.max(3,before.survivorAttackRanks.magnum??0),"Marine Sphere grant");
-     inst.cards=[];
-     assert.equal(q.yg(c).survivorAttackRanks.magnum,before.survivorAttackRanks.magnum,"removed card restores attack rank");
-     assert.equal(JSON.stringify(c.roSkills??{}),snapshot,"temporary grants never change learned skills");
-   } finally {inst.cards=original;}
- }
 
 for (const job of firstJobs) {
   const character = q.OI(job, true);
