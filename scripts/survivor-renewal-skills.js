@@ -3275,9 +3275,13 @@ function survivorInvestigate(game,weapon,target,rank){
   const element=survivorEndowedWeaponElement(game,weapon.element);
   const rate=effective?renewalAttributeRate(survivorAttributeTable,renewalCanonicalElement(element),effective.Element,effective.ElementLevel):100;
   const locked=survivorBladeStopActive(game)&&game.survivorBladeStop.enemy===target;
-  const damage=Math.round(Math.max(0,game.stats.atk)*rank*Math.max(0,rate??100)/100*(1+(mod.dmg??0))*(locked?1.5:1));
+  const defender=survivorEffectiveMonster(game,target);
+  const neutralRate=effective?renewalAttributeRate(survivorAttributeTable,"Neutral",effective.Element,effective.ElementLevel):100;
+  const weaponDamage=Math.max(0,game.stats.atk)*rank*Math.max(0,rate??100)/100;
+  const piercingDamage=Math.trunc((defender?.hardDef??0)*rank/2);
+  const damage=Math.round(Math.max(0,weaponDamage+piercingDamage)*Math.max(0,neutralRate??100)/100*(1+(mod.dmg??0))*(locked?1.5:1));
   if(locked)survivorBladeStopRelease(game);
-  if(damage>0)game.damageEnemy(target,damage,{...mod.hit,src:weapon.id,part:"技能",element:"neutral",survivorSwitchedElement:true,survivorIgnoreElement:true,survivorAttackKind:"weapon"});
+  if(damage>0)game.damageEnemy(target,damage,{...mod.hit,src:weapon.id,part:"技能",element:"neutral",survivorSwitchedElement:true,survivorIgnoreElement:true,survivorAttackKind:"weapon",ignoreDefense:true,survivorWeaponRange:"melee"});
   if(game.fxRoom?.())coffeePlayImpact(game,target,"str_dkhit");
   return true;
 }
