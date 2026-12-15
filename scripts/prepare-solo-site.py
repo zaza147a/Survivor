@@ -824,8 +824,9 @@ function survivorOriginalMvpBrain(enemy){
       const raw=renewalMonsterAttackRoll(stats,weaponBasis?"weapon":kind,ge());
       if(raw===null)return;
       const damage=damageForRoll?damageForRoll(raw):raw*ratio;
+      const ranged=drain&&Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)>3*32;
       for(let hit=0;hit<hits&&alive(game);hit++){
-        game.hurtPlayer(damage*game.mobDmg*(weapon&&enemy.survivorMvpPowerUntil>game.time?3:1),enemy,false,element,false,false,area,
+        game.hurtPlayer(damage*game.mobDmg*(weapon&&enemy.survivorMvpPowerUntil>game.time?3:1),enemy,false,element,false,ranged,area,
           kind==="magic"?(area?"magic":"singleMagic"):"weapon",ignoreMdef,
           drain?amount=>{enemy.hp=Math.min(enemy.maxHp,enemy.hp+amount);}:undefined);
       }
@@ -918,7 +919,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'const u=this.buffs.get("reduction");if(t&&!t.dead&&this.stats.endureReflect>0&&(u==null?void 0:u.skill)==="endure"&&u.until>this.time){const reflect=this.independentDamageScale("endure")*(coffeeEffects(this,"endure")?.damage??1);if(reflect>0){const g=Math.max(1,Math.round(e*this.stats.endureReflect*reflect*coffeeTargetMultiplier(this.stats,t.def.id)));this.logDamage("endure","Reflejo (talento)",g,t.hp),t.hp-=g,this.addNumber(g,t.x,t.y,50*(t.def.scale??1),16756832,1.4),t.hp<=0&&this.killEnemy(t)}}', '')
     # The shield is consumed once, including when a low-HP effect recalculates damage.
     source = replace_once(source, 'if(l<=0)return;this.hp-l<this.stats.maxHp*o7',
-                          'const survivorShieldAbsorbed=survivorKyrieAbsorb(this,l,!s&&!!t,survivorNormal||survivorRanged);l-=survivorShieldAbsorbed;if(l<=0)return;this.hp-l<this.stats.maxHp*o7')
+                          'const survivorShieldAbsorbed=survivorKyrieAbsorb(this,l,!s&&!!t,survivorAttackKind==="weapon"||survivorNormal||survivorRanged);l-=survivorShieldAbsorbed;if(l<=0)return;this.hp-l<this.stats.maxHp*o7')
     source = replace_once(source, 'g.onLowHp(this))&&(l=r()),t&&!t.dead',
                           'g.onLowHp(this))&&(l=Math.max(0,r()-survivorShieldAbsorbed));if(l<=0)return;t&&!t.dead')
     source = replace_once(source, 'if(this.hp-=l,(m=this.petTalk)', 'if(survivorOnDamage?.(Math.max(0,Math.min(l,this.hp))),this.hp-=l,survivorApplyCardReflection(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorAmonRaOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorAncientMummyOnHurt(this,t,l,s,survivorNormal,survivorRanged,survivorAttackKind),survivorEndureHit(this,t),!s&&(survivorNormal||survivorRanged)&&this.hp>0&&survivorPoisonReactCounter(this,t,ge),(m=this.petTalk)')

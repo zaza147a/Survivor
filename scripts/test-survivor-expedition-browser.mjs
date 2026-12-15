@@ -88,11 +88,33 @@ export const expeditionQA = {
     W.god = true;
     W.weapons = [];
     W.spawnHold = true;
-    const calls = [], selectedCasts = [];
+    const calls = [], selectedCasts = [], drains = [];
     const original = W.hurtPlayer.bind(W);
     W.hurtPlayer = (raw, mob, ...args) => {
       if (args[5] === "magic" && (mob?.def.id === "orc_lord" || mob?.def.id === "amon_ra")) {
         calls.push({id: mob.def.id, time: W.time, element: args[1], kind: args[5], raw: raw/W.mobDmg, ignoreMdef: args[6]});
+      }
+      if(mob?.def.id==="amon_ra"&&args[5]==="weapon"&&args[1]==="dark"&&args[7]){
+        const saved={hp:W.hp,god:W.god,shield:W.survivorKyrie,mobHp:mob.hp,flee:W.stats.flee};
+        try {
+          W.god=false;
+          W.stats.flee=1;
+          for(const mode of ["unshielded","shielded","capped"]){
+            W.hp=100000;
+            mob.hp=mode==="capped"?mob.maxHp-1:Math.floor(mob.maxHp/2);
+            W.survivorKyrie=mode==="shielded"?{until:W.time+1,hp:100000,hits:5}:null;
+            const startHp=mob.hp;
+            original(raw,mob,...args);
+            drains.push({mode,taken:100000-W.hp,healed:mob.hp-startHp,ranged:args[3]});
+          }
+        } finally {
+          W.hp=saved.hp;
+          W.god=saved.god;
+          W.survivorKyrie=saved.shield;
+          W.stats.flee=saved.flee;
+          mob.hp=saved.mobHp;
+        }
+        return;
       }
       return original(raw, mob, ...args);
     };
@@ -117,13 +139,18 @@ export const expeditionQA = {
         selectedCasts.push({key:"WZ_METEOR",time:now});
         return this.rows.find(row => row.key === "WZ_METEOR");
       }
+      if (!this.auditDrain && now-this.auditUsedAt>=19) {
+        this.auditDrain=true;
+        selectedCasts.push({key:"NPC_BLOODDRAIN",time:now});
+        return this.rows.find(row => row.key === "NPC_BLOODDRAIN");
+      }
       return null;
     };
     const orc=W.spawnBoss("orc_lord",W.player.x+55,W.player.y);
     const amon=W.spawnBoss("amon_ra",W.player.x-150,W.player.y);
     if (!orc || !amon) throw new Error("MVP spawn failed");
     const since=W.time;
-    window.readMvpEffects = () => ({calls, selectedCasts, since, elapsed:W.time-since,
+    window.readMvpEffects = () => ({calls, selectedCasts, drains, since, elapsed:W.time-since,
       map:W.stageId, orc:{x:orc.x,y:orc.y,dead:orc.dead}, amon:{x:amon.x,y:amon.y,dead:amon.dead}});
   },
   collectLegacyGoblinMask() {
@@ -171,7 +198,7 @@ export const expeditionQA = {
   if (scenario === "mvp") {
     await page.evaluate(() => window.expeditionQA.startMvpEffects());
     const initial = await page.evaluate(() => window.readMvpEffects());
-    await page.waitForFunction(() => window.readMvpEffects().elapsed >= 19, undefined, {timeout:60000});
+    await page.waitForFunction(() => window.readMvpEffects().elapsed >= 23, undefined, {timeout:75000});
     const result=await page.evaluate(() => window.readMvpEffects());
     report.mvpEffects=result;
     assert.equal(result.calls.filter(hit=>hit.id==="orc_lord").length,3);
@@ -191,6 +218,13 @@ export const expeditionQA = {
     assert.ok(pillar.every(hit=>hit.ignoreMdef&&hit.raw===pillar[0].raw&&hit.raw>0));
     assert.ok(pillar[0].time>storm.at(-1).time);
     assert.ok(times[0]>pillar.at(-1).time);
+    assert.equal(result.drains.length,3,JSON.stringify(result.selectedCasts));
+    const [unshielded,shielded,capped]=result.drains;
+    assert.ok(unshielded.ranged&&unshielded.taken>1);
+    assert.equal(unshielded.healed,unshielded.taken);
+    assert.deepEqual(shielded,{mode:"shielded",taken:0,healed:0,ranged:true});
+    assert.ok(capped.taken>1);
+    assert.equal(capped.healed,1);
     assert.ok(result.calls.every(hit=>hit.time-initial.since>=1));
     assert.deepEqual(result.amon, initial.amon);
     assert.deepEqual(errors, []);
