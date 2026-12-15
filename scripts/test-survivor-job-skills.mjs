@@ -2728,7 +2728,9 @@ test("solo damage pipeline applies race bonuses and mastery only in classified l
   const generator = readFileSync(new URL("./prepare-solo-site.py", import.meta.url),"utf8");
   const pipeline = generator.match(/function survivorDamageAfterDefense\(game,enemy,damage,hit\)\{[\s\S]+?\n\}/u)?.[0];
   assert.ok(pipeline);
-  const damage = runInNewContext(pipeline + "\nsurvivorDamageAfterDefense", {
+  const spheres = generator.match(/function survivorCardSpiritSpheres\(game\)\{[\s\S]+?\n\}/u)?.[0];
+  assert.ok(spheres);
+  const damage = runInNewContext(spheres + "\n" + pipeline + "\nsurvivorDamageAfterDefense", {
     renewalMonsterRecord:enemy=>enemy.record, survivorMonsterCatalog:{}, survivorMonsterMapping:{},
     survivorEffectiveMonsterStats:()=>({}), survivorDragonAffinity:abilities.survivorDragonAffinity,
     survivorFusionWeaponHit:abilities.survivorFusionWeaponHit,
@@ -2741,6 +2743,11 @@ test("solo damage pipeline applies race bonuses and mastery only in classified l
   assert.equal(damage(game,{record:{Race:"Brute"}},100,{survivorCritical:false}),90);
   assert.equal(damage(game,{record:{Race:"Insect"}},100,{survivorAttackKind:"weapon"}),90);
   assert.equal(damage(game,{record:{Race:"Fish"}},100,{survivorAttackKind:"weapon"}),50);
+  game.time=10;
+  game.survivorCardSpiritSpheres=[10,11,12];
+  assert.equal(damage(game,{record:{Race:"Fish"}},100,{survivorAttackKind:"weapon"}),56);
+  assert.equal(damage(game,{record:{Race:"Fish"}},100,{survivorAttackKind:"magic"}),50);
+  delete game.survivorCardSpiritSpheres;
   assert.equal(damage(game,{record:{Race:"Brute"}},100,{survivorAttackKind:"magic"}),50);
   assert.equal(damage(game,{record:{Race:"Brute"}},100,{survivorAttackKind:"weapon",final:true}),100);
   assert.equal(damage(game,{},100,{survivorCritical:false}),100);
