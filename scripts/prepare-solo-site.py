@@ -787,7 +787,7 @@ function survivorMvpEffectiveDefender(game,enemy,monster){
 }
 function survivorOriginalMvpBrain(enemy){
   const id=survivorMonsterMapping[enemy.def.id];
-  if(id!==1190&&id!==1511&&id!==2202&&id!==1086&&id!==1115&&id!==1112&&id!==1087)return null;
+  if(![1190,1511,2202,1086,1115,1112,1087,1150].includes(id))return null;
   const names={
     MG_FIREBOLT:"火箭術",MG_COLDBOLT:"冰箭術",MG_LIGHTNINGBOLT:"雷擊術",CR_SHIELDCHARGE:"盾擊",NPC_GROUNDATTACK:"地屬性攻擊",NPC_WATERATTACK:"水屬性攻擊",
     MC_MAMMONITE:"金錢攻擊",SM_MAGNUM:"怒爆",SM_BASH:"狂擊",MG_FIREBALL:"火球術",MG_FROSTDIVER:"冰凍術",
