@@ -2172,7 +2172,7 @@
         ],
         "emotion": "6",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-survivor-status"
       },
       {
         "skillId": 289,
@@ -2195,7 +2195,7 @@
         ],
         "emotion": "6",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-survivor-status"
       },
       {
         "skillId": 196,
