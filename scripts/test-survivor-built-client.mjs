@@ -186,7 +186,7 @@ for (const [job,card,id,rank,field,category] of [
   assert.ok(slot,"equipment slot "+category);
   let inst=c.inventory.find(item=>item.uid===c.equipped[slot]);
   if(category!=="weapon"){
-    const candidates=category==="accessory"?[2621,2626,2624]:[2502,2504];
+    const candidates=category==="accessory"?[2607,2627,2626]:[2502,2504];
     const itemId=candidates.find(id=>q.Ae[id]?.slot===gearCategory&&q.Ae[id].cardSlots>0&&q.Ao(c,q.Ae[id]));
     assert.ok(itemId,"slotted equipment fixture "+category);
     inst={uid:"audit-grant-"+card,itemId,cards:[],owner:c.id,refine:0};
