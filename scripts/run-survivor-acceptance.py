@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SUITES = [
     "scripts/test-survivor-solo-controls.mjs",
     "scripts/test-survivor-renewal.mjs",
+    "scripts/test-survivor-taiwan-renewal.mjs",
     "scripts/test-survivor-renewal-mvp-scheduler.mjs",
     "scripts/test-survivor-job-skills.mjs",
 ]

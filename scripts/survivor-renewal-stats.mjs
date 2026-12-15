@@ -1,3 +1,5 @@
+import {twEffectiveHardDefense,twEffectiveHardPhysicalDefense} from "./survivor-taiwan-renewal.mjs";
+
 // Renewal base stat calculations, independently implemented from rAthena
 // 1c3305835acb7387463b9e1395c2b58082bc8a1b src/map/status.cpp.
 // Equipment, buffs, weapon variance and damage calculations are separate.
@@ -120,13 +122,15 @@ export function renewalNormalAttackAvoidance(attacker,defender,{luckyRoll,hitRol
   const landed=renewalWeaponHitResult(attacker,defender,{critical,roll:hitRoll});
   return landed===null?null:landed?"hit":"miss";
 }
-export function renewalDefenseDamage(damage,defender,kind,{ignoreDefense=false}={}){
+export function renewalDefenseDamage(damage,defender,kind,{ignoreDefense=false,penetration=0}={}){
   if(!Number.isFinite(damage)||damage<0||!["weapon","magic"].includes(kind))return null;
   if(ignoreDefense)return Math.trunc(damage);
   const hard=kind==="weapon"?defender?.hardDef:defender?.hardMdef;
   const soft=kind==="weapon"?defender?.softDef:defender?.softMdef;
   if(!Number.isFinite(hard)||!Number.isFinite(soft))return null;
-  const defense=Math.max(0,Math.trunc(hard)),scale=kind==="weapon"?4000:1000;
+  const effectiveHard=kind==="weapon"?twEffectiveHardPhysicalDefense:twEffectiveHardDefense;
+  const defense=effectiveHard(Math.max(0,Math.trunc(hard)),penetration),scale=kind==="weapon"?4000:1000;
+  if(defense===null)return null;
   return Math.max(damage>0?1:0,Math.trunc(Math.trunc(damage)*(scale+defense)/(scale+10*defense))-Math.trunc(soft));
 }
 export function renewalAttributeRate(table, attack, defense, level){
@@ -579,6 +583,45 @@ export function renewalCollectAffinityRates(items){
   }
  }
  return result;
+}
+// Fixed Renewal scripts store percentage penetration on the character and
+// physical full-ignore flags on the weapon hand (pc.cpp, battle.cpp).
+export function renewalCollectDefensePenetration(items,{fullIgnoreOnly=false}={}){
+ const result={defRace:{},defClass:{},mdefRace:{},mdefClass:{},ignoreDefRace:{},ignoreDefClass:{}};
+ for(const item of items){
+  if(!["Weapon","Armor","Card"].includes(item?.Type)||typeof item.Script!=="string")continue;
+  const script=item.Script;
+  if(/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(script))continue;
+  for(const command of script.split(";")){
+   const full=/^\s*bonus\s+bIgnoreDef(Race|Class)\s*,\s*(RC|Class)_(\w+)\s*$/.exec(command);
+   if(full){
+    const [,group,prefix,name]=full;
+    if(prefix===(group==="Race"?"RC":"Class"))result["ignoreDef"+group][name.replace(/_/g,"").toLowerCase()]=1;
+    continue;
+   }
+   if(fullIgnoreOnly)continue;
+   const rate=/^\s*bonus2\s+bIgnore(Mdef|Def)(Race|Class)Rate\s*,\s*(RC|Class)_(\w+)\s*,\s*(-?\d+)\s*$/.exec(command);
+   if(!rate)continue;
+   const [,kind,group,prefix,name,amount]=rate;
+   if(prefix!==(group==="Race"?"RC":"Class")||!Number.isSafeInteger(Number(amount)))continue;
+   const rates=result[kind.toLowerCase()+group],key=name.replace(/_/g,"").toLowerCase();
+   rates[key]=(rates[key]??0)+Number(amount);
+  }
+ }
+ return result;
+}
+export function renewalTargetDefensePenetration(rates,monster,kind){
+ const prefix=kind==="magic"?"mdef":"def";
+ const match=(table,value)=>{
+  const key=String(value??"").replace(/_/g,"").toLowerCase();
+  return (table?.[key]??0)+(key==="all"?0:table?.all??0);
+ };
+ return match(rates?.[prefix+"Race"],monster.Race)+match(rates?.[prefix+"Class"],monster.Class);
+}
+export function renewalTargetIgnoresPhysicalDefense(rates,monster){
+ const race=String(monster.Race??"").replace(/_/g,"").toLowerCase();
+ const rank=String(monster.Class??"").toLowerCase();
+ return !!(rates?.ignoreDefRace?.[race]||rates?.ignoreDefRace?.all||rates?.ignoreDefClass?.[rank]||rates?.ignoreDefClass?.all);
 }
 export function renewalAffinityMultiplier(rates,monster,{incoming=false,attackElement=null,kind="weapon"}={}){
  const prefix=incoming?"resist":kind==="magic"?"magicDamage":"damage";

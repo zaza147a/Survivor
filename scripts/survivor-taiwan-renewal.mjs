@@ -10,6 +10,11 @@ export function twEffectiveHardDefense(hard,...rates){
  if(!Number.isFinite(hard)||hard<0||!rates.every(Number.isFinite))return null;
  return hard*(1-Math.max(0,Math.min(100,rates.reduce((sum,v)=>sum+v,0)))/100);
 }
+// TWRO p. 33 uses 83 hard DEF after 60% penetration of 206 DEF.
+export function twEffectiveHardPhysicalDefense(hard,rate){
+ const remaining=twEffectiveHardDefense(hard,rate);
+ return remaining===null?null:Math.ceil(snap(remaining));
+}
 export function twSize(value,rate){return floor(value*rate);}
 export function twStatusMatk(level,{int,dex,luk}){return floor(level/4)+floor(int*1.5)+floor(dex/5)+floor(luk/3);}
 export function twWeaponAtk({base,primary,level,refineAtk=0,overrefineAtk=0,extra=0,size=1,arrowAtk=0,roll=0,maximize=false,critical=false,bow=false}){
@@ -30,7 +35,7 @@ export function twPhysical({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAt
  const rear=twRate(twRate(twRate(base,cardRate)+floor(base*atkRate/100),rearResist)+ammoAtk,element*(hand==="left"?.75:1));
  const total=twRate(front+rear,(1+rangeRate/100)*(1+(crit?criticalRate:0)/100)*(1-resistRace/100)*(1-resistRange/100)*(1-(crit?resistCritical:0)/100));
  const beforeDefense=floor(total*skillRatio);
- const effectiveHard=twEffectiveHardDefense(hardDef,ignoreHardDefRate);
+ const effectiveHard=twEffectiveHardPhysicalDefense(hardDef,ignoreHardDefRate);
  const afterDefense=ignoreDefense?beforeDefense:floor(beforeDefense*(4000+effectiveHard)/(4000+10*effectiveHard))-softDef;
  const afterSkill=twRate(twRate(afterDefense,1+skillEquipRate/100),1+skillBuffRate/100)+constant;
  return {front,rear,total,beforeDefense,afterDefense,damage:Math.max(0,floor(afterSkill*handMastery*(crit?1.4:1)))};
@@ -53,7 +58,7 @@ export function twBasicHand({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongA
  const percent=floor(base*atkRate/100*element*left);
  const front=twRate(statusAtk*(hand==="right"?2:1),statusElement)+masteryAtk+strongAtk+percent;
  let total=twRate(front+rear,1+rangeRate/100);
- const effectiveHard=twEffectiveHardDefense(hardDef,ignoreHardDefRate);
+ const effectiveHard=twEffectiveHardPhysicalDefense(hardDef,ignoreHardDefRate);
  const afterDefense=ignoreDefense?total:floor(total*(4000+effectiveHard)/(4000+10*effectiveHard))-softDef;
  const afterCritical=crit?twRate(twRate(afterDefense,1+criticalRate/100),1.4):afterDefense;
  return {base,front,rear,total,afterDefense,damage:Math.max(0,floor(afterCritical*handMastery))};

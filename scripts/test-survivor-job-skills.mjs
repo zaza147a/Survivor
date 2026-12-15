@@ -1,4 +1,4 @@
-import {renewalRankedSkillHitChance,renewalVariableCastFactor} from "./survivor-renewal-stats.mjs";
+import {renewalRankedSkillHitChance,renewalVariableCastFactor,renewalTargetDefensePenetration,renewalTargetIgnoresPhysicalDefense} from "./survivor-renewal-stats.mjs";
 import {renewalCanonicalElement,renewalAffinityMultiplier,renewalApplyDefenseRates,renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalCollectEquipmentSkills,renewalPlayerStatusBlocks,survivorBladeStopEnemyLocked,renewalBaseStats as baseForCardTest} from './survivor-renewal-stats.mjs';
 import './native-host.mjs';
 import {availableJobs} from './survivor-ro-skill-tree.mjs';
@@ -2748,6 +2748,7 @@ test("solo damage pipeline applies race bonuses and mastery only in classified l
     survivorAcolyteMonsterBonus:()=>0, survivorAutoBerserkActive:()=>false,
     survivorBeastBaneBonus:abilities.survivorBeastBaneBonus,
     survivorWeaponMasteryBonus:abilities.survivorWeaponMasteryBonus,
+    renewalTargetDefensePenetration,renewalTargetIgnoresPhysicalDefense,
     renewalDefenseDamage:amount=>amount/2,
   });
   const game = {stats:{ext:{renewalDerived:{complete:true},renewalBeastBane:10}}};

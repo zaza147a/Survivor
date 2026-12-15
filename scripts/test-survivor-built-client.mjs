@@ -55,7 +55,7 @@ const impactEntry = "function coffeePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
+source += '\nexport const survivorAudit={survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -260,6 +260,20 @@ assert.equal(q.yg(shieldPreview).shield,true);
     if(vit>=80)assert.ok(socketed.maxHp>plain.maxHp,"Giant Whisper HP "+values);
     else assert.equal(socketed.maxHp,plain.maxHp,"Giant Whisper HP "+values);
   }
+  // Use an equipped card to verify the loadout passes script rates to damage.
+  const card=q.survivorOriginalCards[4303],script=card.Script;
+  const enemy={def:{id:"poring"},x:0,y:0};
+  const skill={survivorAttackKind:"weapon"};
+  try{
+    card.Script="bonus2 bIgnoreDefRaceRate,RC_Plant,60; bonus2 bIgnoreDefClassRate,Class_Normal,50;";
+    const game={stats:q.K5(c),time:0};
+    assert.equal(q.survivorDamageAfterDefense(game,enemy,400,skill),399);
+    inst.cards=[];
+    game.stats=q.K5(c);
+    assert.ok(q.survivorDamageAfterDefense(game,enemy,400,skill)<399);
+  }finally{
+    card.Script=script;
+  }
 }
 
 // TWRO dual-hand independent hit rolls and settlement in the generated engine.
@@ -293,6 +307,15 @@ assert.equal(q.yg(shieldPreview).shield,true);
   const right=damage(true,false),left=damage(false,true);
   assert.ok(right>0&&left>0);
   assert.equal(damage(true,true),right+left);
+  ctx.defensePenetration={defRace:{plant:60},defClass:{normal:50}};
+  assert.ok(damage(true,false)>right,"physical penetration applies to the right hand");
+  assert.ok(damage(false,true)>left,"physical penetration applies to the left hand");
+  const piercedRight=damage(true,false),piercedLeft=damage(false,true);
+  ctx.leftDefenseIgnore={ignoreDefRace:{plant:1}};
+  assert.equal(damage(true,false),piercedRight,"left full ignore stays on the left hand");
+  assert.ok(damage(false,true)>piercedLeft,"full ignore removes soft DEF too");
+  delete ctx.defensePenetration;
+  delete ctx.leftDefenseIgnore;
   assert.equal(damage(false,false),0);
   assert.equal(damage(false,true,true)-damage(false,false,true),left);
   ctx.cardSpecial={...ctx.cardSpecial,srophoCount:1,greatestGeneral:true};
@@ -361,6 +384,18 @@ assert.equal(q.yg(shieldPreview).shield,true);
   const damage=hit=>q.survivorTaiwanMagicDamage(game,enemy,hit);
   const base=damage(fire);
   assert.ok(base>0,"Taiwan magic baseline");
+  const ctx=stats.ext.renewalLoadout;
+  ctx.defensePenetration={defRace:{plant:60},defClass:{normal:50},mdefClass:{boss:100}};
+  const weaponSkill={survivorAttackKind:"weapon"};
+  assert.equal(q.survivorDamageAfterDefense(game,enemy,400,weaponSkill),399);
+  assert.equal(damage(fire),base,"DEF penetration and boss-only MDEF penetration do not affect Poring magic damage");
+  ctx.defensePenetration.mdefClass.normal=100;
+  assert.ok(damage(fire)>base,"MDEF penetration reaches the Taiwan magic lane");
+  const plankton={def:{id:"plankton"},x:0,y:0};
+  assert.ok(q.survivorTaiwanMagicDamage(game,plankton,{...fire,ignoreDefense:true})>q.survivorTaiwanMagicDamage(game,plankton,fire),"100% MDEF penetration retains soft MDEF");
+  assert.equal(q.survivorDamageAfterDefense(game,enemy,400,fire),400);
+  assert.equal(q.survivorDamageAfterDefense(game,enemy,400,{...weaponSkill,final:true}),400);
+  delete ctx.defensePenetration;
   // Exercise the actual generated magic lane, not only the pure reference.
   const originalAffinity=stats.ext.renewalLoadout.affinityRates;
   stats.ext.renewalLoadout.affinityRates={...originalAffinity,magicDamageSize:{medium:100}};

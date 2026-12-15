@@ -1,3 +1,4 @@
+import {renewalCollectDefensePenetration,renewalTargetDefensePenetration,renewalTargetIgnoresPhysicalDefense,renewalDefenseDamage} from "./survivor-renewal-stats.mjs";
 import assert from "node:assert/strict";
 import {twRate,twSize,twStatusMatk,twWeaponAtk,twWeaponMatk,twPhysical,twMagic,pandasBasicHand,twBasicHand,twMonsterPhysicalResistance,twEffectiveHardDefense} from "./survivor-taiwan-renewal.mjs";
 // User reference screenshot numerical examples.
@@ -24,7 +25,6 @@ assert.equal(twWeaponMatk({base:200,level:5,refine:10}).overmax,0);
 assert.equal(twWeaponMatk({base:200,level:5,refine:10}).lo,150);
 assert.equal(twWeaponAtk({base:200,primary:100,level:5,overrefineAtk:100,maximize:true}).damage,350);
 assert.equal(twWeaponMatk({base:200,level:4,refine:7}).overmax,42);
-console.log("Taiwan Renewal formula reference fixtures passed");
 
 // Fixed Pandas ordinary hand settlement, prior to separate mastery rates.
 assert.equal(pandasBasicHand(base).damage,350);
@@ -33,7 +33,8 @@ assert.equal(pandasBasicHand({...base,hand:"left",critical:true}).damage,420);
 assert.equal(pandasBasicHand({...base,critical:true}).damage,490);
 assert.equal(pandasBasicHand({...base,hand:"left",hardDef:400,softDef:20}).damage,145);
 assert.equal(pandasBasicHand({...base,hand:"left",critical:true,hardDef:400,softDef:20}).damage,203);
-assert.equal(pandasBasicHand({...base,hand:"left",element:.5,atkRate:20}).damage,230);
+// 50 status + (200 + 50) × 0.5 rear + 25 ATK-rate contribution.
+assert.equal(pandasBasicHand({...base,hand:"left",element:.5,atkRate:20}).damage,200);
 assert.equal(pandasBasicHand({...base,hand:"left",hardDef:400,softDef:999}).damage,1);
 
 // TWRO 2020 case 4: screenshots give post-size weapon ATK 146/132/108.
@@ -89,3 +90,26 @@ assert.equal(twPhysical({statusAtk:50,weaponAtk:200,equipAtk:50,hardDef:400,soft
 assert.equal(twBasicHand({statusAtk:50,weaponAtk:200,equipAtk:50,hardDef:400,softDef:20,ignoreHardDefRate:100}).damage,330);
 assert.equal(twMagic({statusMatk:100,weaponMatk:100,hardMdef:100,softMdef:20,ignoreHardMdefRate:100}).damage,180);
 assert.equal(twMagic({statusMatk:100,weaponMatk:100,hardMdef:100,softMdef:20,ignoreHardMdefRate:50}).damage,120);
+
+// Defense script syntax and scope are tested together with the fallback lane.
+{
+ const hunter={Type:"Weapon",Script:"bonus bIgnoreDefRace,RC_Brute; bonus bIgnoreDefRace,RC_Player_Doram;"};
+ const card={Type:"Card",Script:"bonus2 bIgnoreDefRaceRate,RC_Brute,60; bonus2 bIgnoreDefClassRate,Class_Normal,50; bonus2 bIgnoreMdefClassRate,Class_Normal,100; bonus2 bIgnoreMdefRaceRate,RC_All,10;"};
+ const conditional={Type:"Armor",Script:"if (getrefine() > 5) { bonus2 bIgnoreDefRaceRate,RC_All,100; }"};
+ const rates=renewalCollectDefensePenetration([hunter,card,conditional]);
+ const brute={Race:"Brute",Class:"Normal"}, boss={Race:"Plant",Class:"Boss"};
+ assert.equal(renewalTargetDefensePenetration(rates,brute,"weapon"),110);
+ assert.equal(renewalTargetDefensePenetration(rates,boss,"weapon"),0);
+ assert.equal(renewalTargetDefensePenetration(rates,brute,"magic"),110);
+ assert.equal(renewalTargetDefensePenetration(rates,boss,"magic"),10);
+ assert.equal(renewalTargetIgnoresPhysicalDefense(rates,brute),true);
+ assert.equal(renewalTargetIgnoresPhysicalDefense(rates,boss),false);
+ assert.equal(renewalTargetIgnoresPhysicalDefense(rates,{Race:"Doram",Class:"Normal"}),false);
+ const defender={hardDef:206,softDef:76,hardMdef:50,softMdef:20};
+ assert.equal(renewalDefenseDamage(1672,defender,"weapon",{penetration:60}),1337);
+ assert.equal(renewalDefenseDamage(1894,defender,"weapon",{penetration:110}),1818);
+ assert.equal(renewalDefenseDamage(500,defender,"magic",{penetration:110}),480);
+ assert.equal(renewalDefenseDamage(500,defender,"magic",{ignoreDefense:true}),500);
+}
+
+console.log("Taiwan Renewal formula reference fixtures passed");
