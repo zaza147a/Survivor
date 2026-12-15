@@ -2325,7 +2325,7 @@ function survivorVenomSplasher(game,weapon,skill,target,rank){
     const enemies=new Set([target,...game.enemiesInRadius(x,y,Math.SQRT2*half)]);
     for(const enemy of enemies){
       if(enemy.dead||enemy.removed||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
-      game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,part:"技能",element:weapon.element,survivorAttackKind:"weapon",fromX:x,fromY:y});
+      game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,part:"技能",element:weapon.element,survivorAttackKind:"weapon",survivorWeaponRange:"melee",...survivorWeaponSkillComponents(game,Math.max(1,game.stats.atk)),fromX:x,fromY:y});
       survivorEnvenomPoison(game,enemy,rank,()=>0,{source:weapon.id});
     }
     if(game.fxRoom?.()){
@@ -2547,7 +2547,7 @@ function survivorTatamiAttack(game, weapon, skill, rank) {
   coffeePlayImpact(game, game.player, "str_guardstance");
   for (const enemy of targets) {
     game.damageEnemy(enemy, damage, {...hit, src: weapon.id, part: "技能", element,
-      survivorAttackKind: "weapon", fromX: x, fromY: y, knock: skill.knock * 32});
+      survivorAttackKind: "weapon", survivorWeaponRange:"melee", ...survivorWeaponSkillComponents(game,Math.max(1,game.stats.atk)), fromX: x, fromY: y, knock: skill.knock * 32});
     coffeePlayImpact(game, enemy, survivorSkillFx[element] ?? "str_dkhit");
   }
   return true;
@@ -2589,7 +2589,7 @@ function survivorVanishingSlash(game, weapon, skill, target, rank) {
   const damage = Math.round(Math.max(1, game.stats.atk) * multiplier * (1 + dmg));
   const element = survivorEndowedWeaponElement(game, weapon.element);
   survivorDisplaySplitHit(game, 2, () => game.damageEnemy(target, damage, {
-    ...hit, src: weapon.id, part: "技能", element, survivorAttackKind: "weapon",
+    ...hit, src: weapon.id, part: "技能", element, survivorAttackKind: "weapon", survivorWeaponRange:"melee", ...survivorWeaponSkillComponents(game,Math.max(1,game.stats.atk)),
     fromX: game.player.x, fromY: game.player.y,
   }));
   coffeePlayImpact(game, target, survivorSkillFx[element] ?? "str_dkhit");
@@ -2846,7 +2846,7 @@ function survivorBrandishAttack(game, weapon, skill, target, rank) {
   const damage = Math.round(game.stats.atk*ratio*(1+mod.dmg));
   for (const enemy of targets) {
     survivorDisplaySplitHit(game,Math.abs(skill.hits),()=>game.damageEnemy(enemy,damage,{
-      ...mod.hit, src: weapon.id, part: "技能", element: weapon.element, survivorAttackKind: "weapon",
+      ...mod.hit, src: weapon.id, part: "技能", element: weapon.element, survivorAttackKind: "weapon", survivorWeaponRange:"melee", ...survivorWeaponSkillComponents(game,game.stats.atk),
       knock: skill.knock*32, fromX: x, fromY: y,
     }));
     coffeePlayImpact(game,enemy,"str_dkhit");
@@ -3286,7 +3286,7 @@ function survivorKiExplosion(game,weapon,target,random=Math.random){
   const mod=weapon.mod(game);
   game.hp-=200;
   const before=target.hp;
-  game.damageEnemy(target,Math.round(game.stats.atk*8*(1+(mod.dmg??0))),{...mod.hit,src:weapon.id,part:"技能",element:survivorEndowedWeaponElement(game,weapon.element),survivorAttackKind:"weapon"});
+  game.damageEnemy(target,Math.round(game.stats.atk*8*(1+(mod.dmg??0))),{...mod.hit,src:weapon.id,part:"技能",element:survivorEndowedWeaponElement(game,weapon.element),survivorAttackKind:"weapon",survivorWeaponRange:"melee",...survivorWeaponSkillComponents(game,game.stats.atk)});
   if(target.hp<before||target.dead){
     for(const e of game.enemiesInRadius(target.x,target.y,Math.SQRT2*32)){
       if(e===target||e.dead||e.removed||survivorEnemyStatusImmune(e)||Math.abs(e.x-target.x)>32||Math.abs(e.y-target.y)>32)continue;
