@@ -787,3 +787,13 @@ test("weapon self-status rates and eligible hit gates",()=>{
  game.stats.ext.renewalLoadout.equipmentIds=[];
  assert.deepEqual(renewalWeaponSelfStatus(game,hit,10,()=>0),[]);
 });
+
+import {renewalEquipmentSkillDamageRate} from "./survivor-renewal-stats.mjs";
+test("original unconditional equipment skill damage modifiers are skill-specific",()=>{
+ const item=id=>Object.values(items.items).find(row=>row.Id===id);
+ assert.equal(renewalEquipmentSkillDamageRate([item(13046)],"RG_BACKSTAP"),1.15);
+ for(const key of ["AM_ACIDTERROR","AM_DEMONSTRATION"])assert.equal(renewalEquipmentSkillDamageRate([item(16000)],key),1.2);
+ assert.equal(renewalEquipmentSkillDamageRate([item(13046),item(16000)],"SM_BASH"),1);
+ assert.equal(renewalEquipmentSkillDamageRate([],"RG_BACKSTAP"),1);
+ assert.equal(renewalEquipmentSkillDamageRate([item(1285)],"ASC_METEORASSAULT"),1);
+});
