@@ -166,7 +166,30 @@ const manifest=json('manifest.json');
 q.re.icons=new Map(Object.entries(manifest.icons));
 q.survivorRegisterSourceSkills();
 
- // Audit real equipped card grants, not injected permanent skill ranks.
+ // Exercise support and passive grants against actual character loadout construction.
+for (const [job,card,id,rank,field] of [
+  ["swordsman",4033,"ro_tf_detoxify",1,"survivorSupportRanks"],
+  ["swordsman",4103,"sight",1,"survivorSupportRanks"],
+  ["thief",4117,"double_attack",1,"survivorPassiveRanks"],
+]) {
+  const c=q.survivorPreviewCharacter(job);
+  q.rC(c);
+  const inst=c.inventory.find(item=>item.uid===c.equipped.weapon);
+  assert.ok(inst,"grant fixture "+id);
+  const original=inst.cards;
+  const snapshot=JSON.stringify(c.roSkills??{});
+  try {
+    inst.cards=[];
+    const before=q.yg(c)[field]?.[id];
+    inst.cards=[card];
+    assert.equal(q.yg(c)[field]?.[id],Math.max(rank,before??0),"equipped grant "+id);
+    inst.cards=[];
+    assert.equal(q.yg(c)[field]?.[id],before,"removed grant "+id);
+    assert.equal(JSON.stringify(c.roSkills??{}),snapshot,"permanent ranks "+id);
+  } finally {inst.cards=original;}
+}
+
+// Audit real equipped card grants, not injected permanent skill ranks.
  {
    const c=q.survivorPreviewCharacter("swordsman");
    q.rC(c);
