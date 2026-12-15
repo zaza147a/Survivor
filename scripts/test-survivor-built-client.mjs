@@ -318,6 +318,36 @@ assert.equal(q.yg(shieldPreview).shield,true);
   }
 }
 
+// Equipment autocasts schedule only supported, eligible skills and never recurse.
+{
+  const ctx={complete:true,attackElement:"Neutral",equipmentSkills:{autocasts:[
+    {skill:"MG_COLDBOLT",level:1,rate:1000},
+    {skill:"MG_FIREBOLT",level:1,rate:1000},
+    {skill:"SM_BASH",level:1,rate:1000},
+    {skill:"MG_COLDBOLT",level:999,rate:1000},
+    {skill:"unsupported",level:1,rate:1000},
+    {skill:"MG_FIREBOLT",level:1,rate:0}
+  ]}};
+  const calls=[];
+  const game={player:{dead:false},stats:{ext:{renewalLoadout:ctx}},schedule:(delay,fn)=>calls.push([delay,fn])};
+  const enemy={hp:100};
+  const hit={survivorCritical:false,survivorRightLanded:true};
+  q.survivorEquipmentAutocast(game,enemy,hit,100);
+  assert.equal(calls.length,3,"three supported autocasts");
+  assert.ok(calls.every(([delay,fn])=>delay===.01&&typeof fn==="function"));
+  for(const flags of [{final:true},{part:true},{survivorEquipmentProc:true},{survivorRightLanded:false},{survivorCritical:undefined}]){
+    q.survivorEquipmentAutocast(game,enemy,{...hit,...flags},100);
+  }
+  q.survivorEquipmentAutocast(game,{hp:0},hit,100);
+  q.survivorEquipmentAutocast(game,enemy,hit,0);
+  ctx.complete=false;
+  q.survivorEquipmentAutocast(game,enemy,hit,100);
+  assert.equal(calls.length,3,"ineligible hits do not queue autocasts");
+  // A target dying before the scheduled callback must cancel the cast.
+  enemy.hp=0;
+  for(const [,fn] of calls)fn();
+}
+
 // Positive and negative proc boundaries in the actual generated client.
 {
   const ctx={job:"swordsman",cardSpecial:{greatestGeneral:true,srophoCount:1}};
