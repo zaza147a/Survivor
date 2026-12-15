@@ -270,7 +270,8 @@ export const expeditionQA = {
     assert.ok(Math.abs(shield.raw-shield.basis*2)<1e-9);
     for(const [label,hit] of [["earth",earth],["shield-hit",shield]]){
       const cast=result.selectedCasts.find(row=>row.label===label);
-      assert.ok(hit.time-cast.time>=1&&hit.time-cast.time<1.2,label);
+      const elapsed=hit.time-cast.time;
+      assert.ok(Math.abs(elapsed-1)<=.05, label+" warning duration: "+elapsed);
     }
     assert.ok(result.selectedCasts.some(row=>row.label==="shield-dodge"));
     assert.ok(result.calls.every(hit=>hit.time-initial.since>=1));
