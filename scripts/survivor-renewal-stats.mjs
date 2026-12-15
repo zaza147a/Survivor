@@ -935,3 +935,17 @@ export function renewalWeaponSelfStatus(game,hit,damage,rng=Math.random){
  }
  return applied;
 }
+
+// Supported, unconditional skill damage modifiers from original equipment scripts.
+export function renewalEquipmentSkillDamageRate(items,key){
+ let rate=0;
+ if(typeof key!=="string"||!key)return 1;
+ for(const item of items??[]){
+  if(!["Weapon","Armor","Card"].includes(item?.Type)||typeof item.Script!=="string"||/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(item.Script))continue;
+  for(const command of item.Script.split(";").map(x=>x.trim())){
+   const m=/^bonus2\s+bSkillAtk\s*,\s*"([A-Z0-9_]+)"\s*,\s*(-?\d+)$/.exec(command);
+   if(m&&m[1]===key&&Number.isSafeInteger(Number(m[2])))rate+=Number(m[2]);
+  }
+ }
+ return Math.max(0,1+rate/100);
+}
