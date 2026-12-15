@@ -83,7 +83,7 @@ export function mvpAttackRatio(key, level, {outer=false}={}) {
 const fixedMvpAttacks = Object.freeze({
   "MC_MAMMONITE:22": {kind:"weapon",element:"neutral",rate:1200,hits:1,range:1,radius:40},
   "SM_BASH:10": {kind:"weapon",element:"neutral",rate:400,hits:1,range:1,radius:40},
-  "MG_FIREBALL:43": {kind:"magic",element:"fire",rate:1000,outerRate:750,hits:1,range:9,radius:64,innerRadius:32},
+  "MG_FIREBALL:44": {kind:"magic",element:"fire",rate:1020,outerRate:765,hits:1,range:9,radius:64,innerRadius:32},
   "MG_FROSTDIVER:40": {kind:"magic",element:"water",rate:500,hits:1,range:9,radius:32},
   "NPC_WATERATTACK:5": {kind:"weapon",element:"water",rate:500,hits:1,range:7,radius:40},
 });
