@@ -428,6 +428,9 @@ patch_once('return a.pet&&mg(a.pet)?a.pet:null','return a.pet&&!coffeePetEdits[a
 patch_once('return Fo.filter(e=>!e.secret||!!a.pets[e.id])','return Fo.filter(e=>(!coffeePetEdits[e.id]?.disabled||!!a.pets[e.id])&&(!e.secret||!!a.pets[e.id]))')
 patch_once('const h=$n[e.def.id];h&&','const h=$n[e.def.id];h&&!coffeePetEdits[h.id]?.disabled&&')
 patch_once('function eW(a){const e=new Set,t=new Set,s=(n,o)=>{','function eW(a){const e=new Set,t=new Set,s=(n,o)=>{if(typeof n==="string"&&coffeeMonsterEdits[n]?.template){s(Xe[n].sprite,0);return}')
+# Localize verified player-facing guide text without changing source IDs.
+patch_once('S("Barco hundido","Sunken Ship","失事輪","Navio Naufragado","沈没船")',
+           'S("Barco hundido","Sunken Ship","沉船","Navio Naufragado","沈没船")')
 write_if_changed(main,source)
 start=source.rindex('LV().catch(')
 end=source.index(';export{',start)
