@@ -91,6 +91,9 @@ const fixedMvpAttacks = Object.freeze({
   "NPC_PULSESTRIKE:5": {kind:"weapon",element:"neutral",rate:500,hits:1,range:7,radius:224,selfArea:true},
   "NPC_HELLJUDGEMENT:10": {kind:"weapon",element:"neutral",rate:1000,hits:1,range:14,radius:448,selfArea:true},
   "NPC_COMBOATTACK:2": {kind:"weapon",element:"neutral",rate:150,hits:3,range:7,radius:40,splitTotal:true},
+  "NPC_BLEEDING:5": {kind:"weapon",element:"neutral",rate:100,hits:1,range:9,radius:40},
+  "WZ_WATERBALL:10": {kind:"magic",element:"water",rate:400,hits:25,range:9,radius:32,hitInterval:.15},
+  "AM_DEMONSTRATION:5": {kind:"weapon",element:"fire",rate:200,hits:1,range:9,radius:32,fieldDuration:60,fieldInterval:.5},
   "NPC_WATERATTACK:5": {kind:"weapon",element:"water",rate:500,hits:1,range:7,radius:40},
 });
 export function fixedMvpAttack(key, level) {
