@@ -192,6 +192,51 @@ export const expeditionQA = {
       orcNormalDamage:survivorIncomingBaseDamage(W,orc,orc.def.damage,()=>.5),
       orcHit:survivorEffectiveMonsterStats(W,orc,survivorMonsterCatalog[1190]).hit});
   },
+  async auditRemainingMvpBrains() {
+    const cases=[["golden_thief_bug",1086,"MC_MAMMONITE"],["orc_hero",1087,"LK_SPIRALPIERCE"],["drake",1112,"WZ_WATERBALL"],["eddga",1115,"AM_DEMONSTRATION"],["moonlight",1150,"MG_COLDBOLT"],["kraken",2202,"NPC_HELLJUDGEMENT"]];
+    await re.loadSheets(cases.map(c=>c[0]));
+    const output=[];
+    const choose=RenewalMvpScheduler.prototype.choose;
+    const hurt=W.hurtPlayer;
+    try {
+      for(const [id,source,key] of cases){
+        const row=survivorMvpRows[source].find(r=>r.key===key&&!r.policy.startsWith("disabled"));
+        if(!row)throw new Error("Missing active MVP row "+id+":"+key);
+        let selected=0;
+        RenewalMvpScheduler.prototype.choose=function(now,context){
+          if(this.rows.includes(row)&&!selected){selected++;return row;}
+          return null;
+        };
+        const boss=W.spawnBoss(id,W.player.x+24,W.player.y);
+        if(!boss)throw new Error("MVP spawn failed "+id);
+        let hits=0,firstHit=null;
+        const started=W.time;
+        W.hurtPlayer=function(raw,mob,...args){
+          if(mob===boss&&args[5]){hits++;firstHit??=W.time-started;}
+          return hurt.call(W,raw,mob,...args);
+        };
+        try{
+          const brain=survivorOriginalMvpBrain(boss);
+          if(!brain)throw new Error("Missing MVP brain "+id);
+          brain.update(W);
+          const until=W.time+Math.max(1,row.castMs/1000)+5;
+          await new Promise(resolve=>{
+            const check=()=>W.time>=until?resolve():requestAnimationFrame(check);
+            check();
+          });
+          output.push({id,key,selected,hits,firstHit});
+        }finally{
+          boss.dead=true;
+          boss.removed=true;
+          W.hurtPlayer=hurt;
+        }
+      }
+    }finally{
+      RenewalMvpScheduler.prototype.choose=choose;
+      W.hurtPlayer=hurt;
+    }
+    return output;
+  },
   collectLegacyGoblinMask() {
     W.collect({kind: "loot", ref: 5090, quality: 5, src: "goblin_leader"});
     return W.runLoot.at(-1)?.quality;
@@ -290,6 +335,14 @@ export const expeditionQA = {
     assert.equal(result.orcHit,initial.orcHit*2);
     assert.deepEqual(errors, []);
     await page.screenshot({path: `${evidence}/mvp.png`});
+    report.remainingMvpBrains=await page.evaluate(()=>window.expeditionQA.auditRemainingMvpBrains());
+    assert.equal(report.remainingMvpBrains.length,6);
+    for(const entry of report.remainingMvpBrains){
+      assert.equal(entry.selected,1,entry.id);
+      assert.ok(entry.hits>0,JSON.stringify(entry));
+      assert.ok(entry.firstHit>=.95,JSON.stringify(entry));
+    }
+    assert.deepEqual(errors, []);
     for(const [id,spacing] of [["orc_lord",.3],["amon_ra",.45]]){
       const hits=id==="amon_ra"?storm:result.calls.filter(hit=>hit.id===id);
       assert.ok(hits.slice(1).every((hit,index)=>Math.abs(hit.time-hits[index].time-spacing)<.1),id);
