@@ -59,3 +59,22 @@ export function mvpBoltSkill(key, level) {
   if (!element || !Number.isInteger(level) || level < 1) return null;
   return {range:9,rate:100,hits:level,element};
 }
+
+// Pinned Pandas battle.cpp, Renewal skillratio additions to the base 100%.
+// Ratios only: targeting, hit-rate modifiers, area geometry and hit counts
+// are separate runtime concerns. Do not clamp monster levels to player caps.
+export function mvpAttackRatio(key, level, {outer=false}={}) {
+  if (!Number.isInteger(level) || level < 1) return null;
+  switch (key) {
+    case "MC_MAMMONITE": return 100+50*level;
+    case "SM_BASH": return 100+30*level;
+    case "SM_MAGNUM": return 100+(outer?10:20)*level;
+    case "MG_FIREBALL": {
+      const ratio=140+20*level;
+      return outer?Math.trunc(ratio*3/4):ratio;
+    }
+    case "MG_THUNDERSTORM": return 100;
+    case "MG_FROSTDIVER": return 100+10*level;
+    default: return null;
+  }
+}
