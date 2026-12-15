@@ -963,3 +963,20 @@ export function renewalEquipmentCastHeal(items){
  }
  return {healRate:Math.max(0,1+heal/100),fixedCastRate:Math.max(0,1+fixed/100)};
 }
+
+// Race bonuses apply only to the matching original monster race.
+export function renewalEquipmentRaceUtility(items){
+ const result={critical:{},exp:{},variableCastRate:1};
+ let cast=0;
+ for(const item of items??[]){
+  if(!["Weapon","Armor","Card"].includes(item?.Type)||typeof item.Script!=="string"||/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(item.Script))continue;
+  for(const command of item.Script.split(";").map(x=>x.trim())){
+   const m=/^bonus2\s+(bCriticalAddRace|bExpAddRace)\s*,\s*RC_(\w+)\s*,\s*(-?\d+)$/.exec(command);
+   if(m){const group=result[m[1]==="bCriticalAddRace"?"critical":"exp"];group[m[2]]=(group[m[2]]??0)+Number(m[3]);}
+   const v=/^bonus\s+bVariableCastrate\s*,\s*(-?\d+)$/.exec(command);
+   if(v)cast+=Number(v[1]);
+  }
+ }
+ result.variableCastRate=Math.max(0,1+cast/100);
+ return result;
+}
