@@ -105,7 +105,7 @@
 | 4248 | Ancient Mummy Card | 已實裝（物理受擊自詠） | `bonus3 bAutoSpellWhenHit,"AL_CRUCIS",5,30;` |
 | 4255 | Orc Lady Card | 待核對 | `bonus2 bAddRace2,RC2_Orc,30;` |
 | 4266 | Eclipse Card | 待核對 | `bonus bVit,1;` |
-| 4283 | Greatest General Card | 未實裝（自動召喚氣球） | `bonus3 bAutoSpell,"MO_CALLSPIRITS",5,2+18*(BaseClass == Job_Acolyte);` |
+| 4283 | Greatest General Card | 部分實裝（普攻自詠氣彈、上限、期限及武器精通 ATK；武僧技能消耗與顯示特效待整合） | `bonus3 bAutoSpell,"MO_CALLSPIRITS",5,2+18*(BaseClass == Job_Acolyte);` |
 | 4285 | Choco Card | 待核對 | `bonus bFlee2,5;`<br>`bonus bFlee,10;` |
 | 4290 | Cat O' Nine Tails Card | 待核對 | `bonus bMdef,3;`<br>`bonus bMagicDamageReturn,5;` |
 | 4296 | Cramp Card | 已實裝（擊殺額外 Zeny）；既有圖卡所列 Tarou 套裝待核對 | `bonus2 bGetZenyNum,500,3;` |

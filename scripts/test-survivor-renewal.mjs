@@ -663,3 +663,27 @@ test("Kraken rolls once per Raid and applies its original square radius",()=>{
  assert.equal(rolls,2);
  assert.match(skills,/if \(raidTargets\) \{\s*if \(!raidTargets.length\) return false;\s*survivorEndHiding\(game\);\s*survivorKrakenRaidProc\(game\);/);
 });
+
+test("Greatest General rolls by base job and refreshes the oldest of five spheres",()=>{
+ const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
+ const helper=generator.slice(generator.indexOf("function survivorCardSpiritSpheres("),generator.indexOf("function survivorEquipmentAutocast("));
+ const {spheres,proc}=new Function("ge",helper+"return {spheres:survivorCardSpiritSpheres,proc:survivorGreatestGeneralProc};")(Math.random);
+ const loadout={job:"mage",cardSpecial:{greatestGeneral:true}};
+ const game={time:1,weaponBasic:"attack",player:{dead:false},stats:{ext:{renewalLoadout:loadout}}};
+ const hit={src:"attack",survivorCritical:false};
+ assert.equal(proc(game,hit,1,()=>.002),false);
+ assert.equal(proc(game,hit,1,()=>.00199),true);
+ assert.equal(proc(game,{...hit,survivorEquipmentProc:true},1,()=>0),false);
+ assert.equal(proc(game,hit,0,()=>0),false);
+ loadout.job="monk";
+ assert.equal(proc(game,hit,1,()=>.02),false);
+ for(let time=2;time<=6;time++){
+   game.time=time;
+   assert.equal(proc(game,hit,1,()=>.01999),true);
+ }
+ assert.deepEqual(spheres(game),[602,603,604,605,606]);
+ game.time=602;
+ assert.deepEqual(spheres(game),[603,604,605,606]);
+ game.time=606;
+ assert.deepEqual(spheres(game),[]);
+});
