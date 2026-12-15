@@ -751,3 +751,13 @@ test("Doom Slayer conditional stun uses effective STR without accumulating rates
  assert.deepEqual(renewalEffectiveWeaponStatusRates(base,[],{str:120}),base);
  assert.deepEqual(renewalEffectiveWeaponStatusRates(base,[{...item,Script:item.Script+"bonus bHit,1;"}],{str:120}),base);
 });
+
+import {renewalHuntingSpearDrop} from "./survivor-renewal-drops.mjs";
+test("Hunting Spear extra Meat uses original Brute-only rate and junk conversion",()=>{
+ const beast={Race:"Brute"};
+ assert.equal(renewalHuntingSpearDrop(beast,items.items,[1422],()=>.09999),25);
+ assert.equal(renewalHuntingSpearDrop(beast,items.items,[1422],()=>.1),0);
+ assert.equal(renewalHuntingSpearDrop({Race:"Demon"},items.items,[1422],()=>0),0);
+ assert.equal(renewalHuntingSpearDrop(beast,items.items,[],()=>0),0);
+ assert.equal(renewalHuntingSpearDrop(beast,{},[1422],()=>0),0);
+});
