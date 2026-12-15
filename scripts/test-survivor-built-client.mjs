@@ -284,6 +284,18 @@ assert.equal(q.yg(shieldPreview).shield,true);
   const waterWithField=damage(water);
   delete stats.ext.renewalField;
   assert.equal(damage(water),waterWithField);
+  const boss={def:{id:"eddga",boss:"mvp"},x:0,y:0};
+  const raidDamage=(target)=>q.survivorTaiwanMagicDamage(game,target,water);
+  for(const [target,ratio] of [[enemy,1.3],[boss,1.15]]){
+    const plain=raidDamage(target);
+    assert.ok(plain>0);
+    target.survivorRaidUntil=10;
+    assert.ok(Math.abs(raidDamage(target)-plain*ratio)<1e-9);
+    game.time=10;
+    assert.equal(raidDamage(target),plain);
+    game.time=0;
+  }
+
 }
 
 for(const path of Object.values(q.survivorRenewalImpactFx)){
@@ -446,6 +458,15 @@ function verifyStartingCombatAndMonsterStats() {
           game.damageMultiplier=()=>1;
           const base=q.survivorTaiwanBasicDamage(game,target,hit,accuracy);
           assert.ok(base>0);
+          const boss={...target,def:{...target.def,boss:"mvp"}};
+          for(const [enemy,ratio] of [[target,1.3],[boss,1.15]]){
+            const plain=q.survivorTaiwanBasicDamage(game,enemy,hit,accuracy);
+            assert.ok(plain>0);
+            enemy.survivorRaidUntil=game.time+10;
+            assert.ok(Math.abs(q.survivorTaiwanBasicDamage(game,enemy,hit,accuracy)-plain*ratio)<1e-9);
+            enemy.survivorRaidUntil=game.time;
+            assert.equal(q.survivorTaiwanBasicDamage(game,enemy,hit,accuracy),plain);
+          }
           weapon.mod=()=>({dmg:.25});
           assert.equal(q.survivorTaiwanBasicDamage(game,target,hit,accuracy),base*1.25);
           game.damageMultiplier=()=>1.2;

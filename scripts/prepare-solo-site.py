@@ -300,12 +300,12 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   if(!result)return null;
   const activeWeapon=game.weapons?.find(weapon=>weapon.id===game.basicAttack);
   const upgradeRate=1+(activeWeapon?.mod(game).dmg??0);
-  return result.damage*accuracy.profile.multiplier*upgradeRate*survivorTaiwanRunDamageMultiplier(game,hit);
+  return result.damage*accuracy.profile.multiplier*upgradeRate*survivorTaiwanRunDamageMultiplier(game,enemy,hit);
 }
-function survivorTaiwanRunDamageMultiplier(game,hit){
+function survivorTaiwanRunDamageMultiplier(game,enemy,hit){
   const definitionRate=coffeeEffects(game,hit.src)?.damage??1;
   const runRate=game.damageMultiplier?.()??1;
-  return definitionRate*runRate*survivorFieldDamageMultiplier(game.stats,hit.element,hit.final);
+  return definitionRate*runRate*survivorFieldDamageMultiplier(game.stats,hit.element,hit.final)*survivorRaidMultiplier(game,enemy);
 }
 // Explicit per-hit skill ratio; never infer a ratio from Coffee total damage.
 function survivorTaiwanMagicDamage(game,enemy,hit){
@@ -326,7 +326,7 @@ function survivorTaiwanMagicDamage(game,enemy,hit){
   const group=(key,value)=>{const row=rates[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
   const result=twMagic({statusMatk:twStatusMatk(ctx.level,stats),weaponMatk:weapon.damage,otherMatk:ctx.otherMatk??0,matkRate:damageRates.matkRate??0,raceRate:group("magicDamageRace",monster.Race),targetElementRate:group("magicDamageElement",target.Element),attackElementRate:group("magicAttackElement",element),skillRatio:hit.survivorTaiwanRatio,hardMdef:hit.ignoreDefense?0:defender.hardMdef,softMdef:hit.ignoreDefense?0:defender.softMdef,element:hit.survivorIgnoreElement?1:(attr+survivorCrystalElementBonus(game,enemy,"magic",element))/100});
-  return result?result.damage*(hit.survivorRunDamageRate??1)*survivorTaiwanRunDamageMultiplier(game,hit):null;
+  return result?result.damage*(hit.survivorRunDamageRate??1)*survivorTaiwanRunDamageMultiplier(game,enemy,hit):null;
 }
 function survivorDamageAfterDefense(game,enemy,damage,hit){
   if(damage<=0||hit.final||hit.survivorFireExtra)return damage;
