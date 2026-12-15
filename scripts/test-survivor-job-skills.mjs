@@ -2743,13 +2743,14 @@ test("ordinary weapon routing covers the shared attack handler at every learned 
     "ro_ht_freezingtrap","beast_strafing","brandish_spear","ro_mo_balkyoung",
     "ro_mo_investigate","ro_nj_kasumikiri","ro_nj_tatamigaeshi","ro_sg_moon_warm",
     "ro_sg_star_warm","warmth_sun","counter_kick","heel_drop","ro_tk_jumpkick",
-    "tornado_kick","roundhouse","sonic_blow","holy_cross",
+    "tornado_kick","roundhouse",
   ]);
   const sourceWeapons = Object.entries(renewal).filter(([,skill])=>survivorWeaponAttackKeys.has(skill.key));
   assert.equal(sourceWeapons.length,57);
   const expectedRanges = {
     bash:"melee",pierce:"melee",magnum:"melee",mammonite:"melee",cart_revolution:"melee",
     double_strafe:"ranged",arrow_shower:"ranged",spear_boomerang:"ranged",ro_nj_kirikage:"melee",
+    sonic_blow:"melee",holy_cross:"melee",
   };
   for(const [id,skill] of sourceWeapons){
     if(separate.has(id))continue;
@@ -2765,7 +2766,8 @@ test("ordinary weapon routing covers the shared attack handler at every learned 
       for(const hit of hits){
         assert.equal(hit.survivorAttackKind,"weapon",id);
         assert.ok(["melee","ranged"].includes(hit.survivorWeaponRange),id);
-        assert.equal(hit.survivorShortWeapon,hit.survivorWeaponRange==="melee",id);
+        // Dedicated multi-hit handlers retain their existing proc eligibility.
+        if(id!=="sonic_blow"&&id!=="holy_cross")assert.equal(hit.survivorShortWeapon,hit.survivorWeaponRange==="melee",id);
         if(expectedRanges[id])assert.equal(hit.survivorWeaponRange,expectedRanges[id],id);
         if(id==="envenom")assert.equal(hit.survivorWeaponFrontShare,undefined,"flat poison addition stays on its dedicated fallback");
         else {
