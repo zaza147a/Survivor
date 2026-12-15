@@ -329,6 +329,20 @@ assert.equal(q.yg(shieldPreview).shield,true);
   assert.equal(q.survivorDamageAfterDefense(game,enemy,1876,{...staged,survivorWeaponRearRate:.75}),2299,"rear element reduction rounds up before skill scaling");
   ctx.damageRates={};
   ctx.affinityRates={};
+  // Dual wield skill: same right-hand and common bonuses, different left weapon ATK.
+  ctx.dualWield=true;
+  ctx.affinityRates={damageRace:{plant:50}};
+  ctx.damageRates={atkRate:10};
+  const dualSkill={...hit,survivorWeaponFrontRate:1,survivorWeaponRearRate:1,ignoreDefense:true};
+  for(const left of [0,80,160]){
+    const base=120+left;
+    const flags={...dualSkill,survivorWeaponBaseAtk:base,survivorWeaponFrontShare:40/base,survivorSkillOffhandAtk:left};
+    assert.equal(q.survivorDamageAfterDefense(game,enemy,base*2,flags),336,"left weapon ATK excluded; common race and ATK% retained");
+    assert.equal(q.survivorDamageAfterDefense(game,enemy,base*2,{...flags,survivorWeaponRearRate:0}),80,"immune rear preserves front");
+  }
+  ctx.dualWield=false;
+  ctx.affinityRates={};
+  ctx.damageRates={};
   const beast={def:{id:"lunatic"}},undead={def:{id:"zombie"}};
   const baselineBeast=damage(scaled,beast),baselineUndead=damage(scaled,undead);
   stats.ext.renewalBeastBane=5;
