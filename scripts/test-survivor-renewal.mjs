@@ -742,3 +742,12 @@ test("equipped card trade grants use highest rank without persisting or sharing"
  assert.equal(JSON.stringify(character),before);
  assert.equal(merchantNpcPrice(JSON.parse(before),10000,"buy"),8900);
 });
+
+import {renewalEffectiveWeaponStatusRates} from "./survivor-renewal-stats.mjs";
+test("Doom Slayer conditional stun uses effective STR without accumulating rates",()=>{
+ const item=Object.values(items.items).find(row=>row.Id===1371),base={stun:500};
+ for(const str of [0,94,95,96,120,94])assert.deepEqual(renewalEffectiveWeaponStatusRates(base,[item],{str}),{stun:str>=95?3500:500});
+ assert.deepEqual(base,{stun:500});
+ assert.deepEqual(renewalEffectiveWeaponStatusRates(base,[],{str:120}),base);
+ assert.deepEqual(renewalEffectiveWeaponStatusRates(base,[{...item,Script:item.Script+"bonus bHit,1;"}],{str:120}),base);
+});
