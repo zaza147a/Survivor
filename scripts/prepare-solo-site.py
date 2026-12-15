@@ -1552,6 +1552,12 @@ function survivorCollectDirectReward(game,kind,value,ref,quality,src){
 }
 """
 
+    # Settlement labels use the same terminology as the character UI.
+    source = replace_once(source, '${m("Job",a.jobLabel||a.classDef.name)}',
+                          '${m("職業",a.jobLabel||a.classDef.name)}')
+    source = replace_once(source, ' · Base Lv <b>${s.level}</b>', ' · 基本等級 <b>${s.level}</b>')
+    source = replace_once(source, ' · Job Lv <b>${vg(s)}</b>', ' · 職業等級 <b>${vg(s)}</b>')
+
     # Carry unspent run Zeny through the existing guarded settlement paths.
     source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:a.zeny,killsBy:Object.fromEntries(a.killsBy??[])')
     source = replace_once(source, 'baseExp:W.charExp.base,jobExp:W.charExp.job,killsBy:Object.fromEntries(W.killsBy)', 'baseExp:W.charExp.base,jobExp:W.charExp.job,zeny:W.zeny,killsBy:Object.fromEntries(W.killsBy)')

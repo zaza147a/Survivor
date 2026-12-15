@@ -1750,3 +1750,9 @@
 - 最新本機完整引擎 2016/2016 成功。134 件原始掉落裝備候選中 108 件通過掉落與圖示檢查，剩 26 件。5125 限未開放初心者系，21001 的對玩家套用與魔鏡效果不適用目前模式，均保持原開放狀態。其餘 24 件中，1552、1967 尚未找到可直接沿用的轉換圖示，22 件有舊專案轉換紀錄，需確認原版圖示再散布權利及註冊適用性。
 - 舊倉 Git LFS fetch 掃描 partial clone 發生 `missing object: 21e29352015e2cd881a1dc26ef6d2b5aa2582fd2`，未取得多卷內容。LFS batch 端點已另確認可回傳下載動作。
 - 卡片修正 `1363bf4e9c8c22086eb3bbf77daf3f912d91776f` 的 [核心 CI 49574673881](https://github.com/zaza147a/Survivor/actions/runs/49574673881) test 成功，browser skipped。六件裝備變體 `e08c6277` 的 [核心 CI 49575273980](https://github.com/zaza147a/Survivor/actions/runs/49575273980) workflow 成功。正式旗標仍未達成，尚待裝備其餘缺漏、犬妖群組效果、全站繁中與實際特效驗收。
+
+### 素材重試及最新 CI 記錄
+- 以 Git LFS batch 端點回傳的下載動作重試，`data.part01.rar` 524288000 bytes、`data.part02.rar` 12566562 bytes 都與舊專案 manifest 的長度及 SHA-256 完全相符。兩卷已取得實體，工作區暫存，沒有改動原始檔或將 RAR 加入 Survivor。
+- Tablet 1552 與 Gaia Whip 1967 的已識別資源鍵分別為 `c5b8baedb7bf`、`b6a5c0c7c3a4c2ef`。在舊倉 `native-texture-index.txt` 均找到對應 item 及 collection BMP。舊倉其餘 22 件已有轉換圖示的候選可依報告索引，尚待公開再散布授權確認及註冊適用性驗證。
+- 最新程式提交 `9535efb8d518a127c3201c978ad38ce0e26e18ec` 的 [核心 CI 49575613401](https://github.com/zaza147a/Survivor/actions/runs/49575613401) 實際 test 成功、browser skipped。未啟動八職業瀏覽器矩陣。
+- 哥布靈營地 [遠征 CI 49574673746](https://github.com/zaza147a/Survivor/actions/runs/49574673746) 的 expedition (goblin_camp) 成功；下載實際瀏覽器報告確認 120／300／480 秒無 MVP，600 秒後一隻、勝利結算一次、無頁面錯誤。目視結算截圖發現 Job、Base Lv、Job Lv 三處後備英文，已改為職業、基本等級、職業等級，新增結算畫面文字斷言，需等後續瀏覽器複驗。

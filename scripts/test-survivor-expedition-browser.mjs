@@ -392,6 +392,11 @@ export const expeditionQA = {
     report.settlement = await read();
     assert.deepEqual(report.settlement.settlementErrors, []);
     await page.locator("#gameover").waitFor({state: "visible"});
+    const settlementText = await page.locator("#go-stats").innerText();
+    assert.match(settlementText, /職業\s*劍士/u);
+    assert.match(settlementText, /基本等級\s*\d+/u);
+    assert.match(settlementText, /職業等級\s*\d+/u);
+    assert.doesNotMatch(settlementText, /\b(?:Base Lv|Job Lv|Job)\b/u);
     assert.equal(report.settlement.state, "over");
     assert.equal(report.settlement.saved, null);
     assert.deepEqual(report.settlement.defeated, [mvpId]);
