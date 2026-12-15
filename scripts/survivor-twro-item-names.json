@@ -1,9 +1,7 @@
 {
   "source": "https://github.com/OpenKore/openkore/blob/master/tables/twRO/items.txt",
   "sourceBlob": "3a7bd88c8cd3f3f443abf43570940a976952adeb",
-  "unresolved": [
-    101331
-  ],
+  "unresolved": [],
   "names": {
     "504": "白色藥水",
     "507": "紅色藥草",
@@ -547,6 +545,10 @@
     "25508": "獸人將軍徽章",
     "25729": "影子神秘金屬",
     "25731": "鍺金石",
-    "28705": "緋紅色大駒短劍"
+    "28705": "緋紅色大駒短劍",
+    "101331": "綜合水果陷阱"
+  },
+  "overrides": {
+    "101331": "https://www.divine-pride.net/database/item/101331 (twRO - Chinese)"
   }
 }
