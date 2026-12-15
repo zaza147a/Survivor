@@ -1968,6 +1968,25 @@ for (const [id, node] of Object.entries(Js)) {
         card = asset_catalog.get("cards", {}).get(card_id)
         if card is not None:
             card["description"] = description
+    # Original granted skills are parsed but not wired into the skill loadout.
+    # Describe the original grant separately, never advertise it as usable.
+    grant_names = {"TF_DETOXIFY": "解毒", "MC_DISCOUNT": "低價購買",
+                   "TF_HIDING": "隱匿", "TF_POISON": "施毒", "SM_MAGNUM": "怒爆",
+                   "AL_CURE": "治療術", "MG_SIGHT": "火狩", "TF_DOUBLE": "二刀連擊",
+                   "RG_RAID": "潛擊"}
+    for row in equipment.values():
+        if row["Type"] != "Card":
+            continue
+        card_id = str(row["Id"])
+        entry = asset_catalog.get("cards", {}).get(card_id)
+        if not isinstance(entry, dict) or card_id in card_descriptions:
+            continue
+        grants = re.findall(r'\bskill\s+"([A-Z0-9_]+)"\s*,\s*(\d+)\s*;', row.get("Script", ""))
+        lines = [f"原版可使用{grant_names[key]} Lv.{rank}；卡片授予技能尚未接入。"
+                 for key, rank in grants if key in grant_names]
+        if lines:
+            entry["description"] = [line for line in entry.get("description", [])
+                                    if line != "其他效果依目前已實裝的戰鬥規則生效。"] + lines
     for card_id, (name, description) in card_descriptions.items():
         card = asset_catalog.get("cards", {}).get(card_id)
         if card is not None:
