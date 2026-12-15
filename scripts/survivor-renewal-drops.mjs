@@ -75,3 +75,10 @@ export function grantRenewalStealReward(game,reward,{gearExists=()=>false,gearAf
  if(reward.category==="material")return typeof materialGrant==="function"&&materialGrant(reward.id)===true;
  return false;
 }
+
+// Pinned Hunting Spear: extra Meat against Brute, independently of native drops.
+export function renewalHuntingSpearDrop(monster,items,equipmentIds,rng=Math.random){
+ const meat=items?.Meat;
+ if(monster?.Race!=="Brute"||!equipmentIds?.includes(1422)||meat?.Id!==517||meat.category!=="zeny"||!Number.isFinite(meat.npcSell))return 0;
+ return rng()<.1?meat.npcSell:0;
+}
