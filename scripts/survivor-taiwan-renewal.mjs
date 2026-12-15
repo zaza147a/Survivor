@@ -94,3 +94,19 @@ export function twWeaponMatk({base,level,refine=0,bow=false,roll=0,overroll=0}){
  const over=overmax?1+floor(overroll*overmax):0;
  return {lo,hi,overmax,over,damage:lo+floor(roll*(hi-lo+1))+over};
 }
+
+// TWRO PDF pp. 2–4, 17. Monster front ATK is level + STR, not player status ATK ×2.
+// Inputs are the already rolled/scaled components; no assumption about critical's
+// base multiplier or power-up is made here. Normal split follows the detailed
+// physical formula; the monster-critical exceptions are explicit on p.3.
+export function twMonsterPhysicalResistance({frontAtk,rearAtk,resistRace=0,resistSize=0,resistClass=0,resistAttackElement=0,resistTargetElement=0,resistRange=0,resistCritical=0,ranged=false,critical=false,frontElement=1,rearElement=1}){
+ const values=[frontAtk,rearAtk,resistRace,resistSize,resistClass,resistAttackElement,resistTargetElement,resistRange,resistCritical,frontElement,rearElement];
+ if(!values.every(Number.isFinite)||frontAtk<0||rearAtk<0||frontElement<0||rearElement<0)return null;
+ const reduction=p=>Math.max(0,1-p/100);
+ let front=twRate(frontAtk,frontElement),rear=rearAtk;
+ if(critical)front=twRate(front,reduction(resistRace));
+ else rear=twRate(rear,reduction(resistSize)*reduction(resistClass)*reduction(resistAttackElement)*reduction(resistTargetElement));
+ rear=twRate(rear,rearElement);
+ const total=twRate(front+rear,(critical?reduction(resistCritical):reduction(resistRace))*(ranged?reduction(resistRange):1));
+ return {front,rear,total};
+}

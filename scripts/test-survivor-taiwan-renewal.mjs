@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {twRate,twSize,twStatusMatk,twWeaponAtk,twWeaponMatk,twPhysical,twMagic,pandasBasicHand,twBasicHand} from "./survivor-taiwan-renewal.mjs";
+import {twRate,twSize,twStatusMatk,twWeaponAtk,twWeaponMatk,twPhysical,twMagic,pandasBasicHand,twBasicHand,twMonsterPhysicalResistance} from "./survivor-taiwan-renewal.mjs";
 // User reference screenshot numerical examples.
 assert.equal(twRate(999,1.25),1248);
 assert.equal(twRate(999,.6),600);
@@ -67,3 +67,14 @@ assert.equal(twPhysical({...physicalGroups,resistSize:40,atkRate:20,race:20}).da
 assert.equal(twPhysical({...physicalGroups,resistCritical:40}).damage,350);
 assert.equal(twPhysical({...physicalGroups,critical:true,resistCritical:40}).damage,294);
 assert.equal(twPhysical({...physicalGroups,rearSkillRate:4}).damage,1100);
+
+// Monster-only resistance: the critical exception is not the player crit lane.
+const monsterParts={frontAtk:100,rearAtk:200};
+assert.equal(twMonsterPhysicalResistance(monsterParts).total,300);
+assert.equal(twMonsterPhysicalResistance({...monsterParts,resistSize:50,resistClass:20}).total,180);
+assert.equal(twMonsterPhysicalResistance({...monsterParts,resistRace:50}).total,150);
+assert.equal(twMonsterPhysicalResistance({...monsterParts,critical:true,resistRace:105,resistSize:50,resistClass:50,resistAttackElement:50}).total,200);
+assert.equal(twMonsterPhysicalResistance({...monsterParts,critical:true,resistRace:105,resistCritical:20,ranged:true,resistRange:50}).total,80);
+assert.equal(twMonsterPhysicalResistance({...monsterParts,critical:true,resistRace:105,resistCritical:20,resistRange:50}).total,160);
+assert.equal(twMonsterPhysicalResistance({...monsterParts,critical:true,resistRace:105,frontElement:.7,rearElement:.7}).total,140);
+assert.equal(twMonsterPhysicalResistance({frontAtk:0,rearAtk:8777,critical:true,rearElement:.7}).total,6144);
