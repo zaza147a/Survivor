@@ -215,6 +215,8 @@ function survivorRenewalLoadout(character){
   const shield=equipped.find(entry=>entry.slot==="shield");
   const offhand=dualWield?survivorWeaponRecords.get(Number(shield.inst.itemId))?.SubType:null;
   const offhandWeapon=dualWield?{itemId:Number(shield.inst.itemId),quality:shield.inst.quality??0,refine:shield.inst.refine??0}:null;
+  const offhandGear=offhandWeapon?renewalEquippedWeaponStats(survivorWeaponRecords.get(offhandWeapon.itemId),offhandWeapon):null;
+  const offhandSkillAtk=offhandGear?offhandGear.itemAtk+offhandGear.refineAtk:null;
   // TWRO 2020 case 4: both hands share offensive affinity rates.
   const rightAffinityRates=affinityRates;
   const leftAffinityRates=dualWield?affinityRates:null;
@@ -223,7 +225,7 @@ function survivorRenewalLoadout(character){
   const rightDefenseIgnore=dualWield?renewalCollectDefensePenetration(equipped.filter(entry=>entry!==shield).flatMap(itemEffects),{fullIgnoreOnly:true}):defensePenetration;
   const leftDefenseIgnore=dualWield?renewalCollectDefensePenetration(itemEffects(shield),{fullIgnoreOnly:true}):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
-  return {level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,damageRates,affinityRates,statusRates,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand,offhandWeapon,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
+  return {level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,damageRates,affinityRates,statusRates,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
 }
 function survivorBasicAccuracy(game,enemy,damage,hit,roll=ge){
   if(damage<=0||!hit.src||hit.src!==game.basicAttack||hit.src!==game.weaponBasic||hit.final||hit.part||hit.survivorFireExtra)return null;
@@ -303,7 +305,7 @@ function survivorTaiwanSkillWeaponDelta(game,monster,hit){
   const gear=renewalEquippedWeaponStats(item,equipped);
   if(!gear)return 0;
   const equippedAtk=gear.itemAtk+gear.refineAtk;
-  const rearAtk=hit.survivorWeaponBaseAtk*(1-hit.survivorWeaponFrontShare);
+  const rearAtk=hit.survivorWeaponBaseAtk*(1-hit.survivorWeaponFrontShare)-(hit.survivorSkillOffhandAtk??0);
   const sizeRate=renewalWeaponSizeRate(item.SubType,monster.Size);
   if(sizeRate===null||equippedAtk>rearAtk+1e-9)return 0;
   const weapon=survivorTaiwanWeaponRoll(game,item,gear,sizeRate,hit.survivorWeaponCritical===true);
@@ -409,7 +411,7 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
     // Mastery and the two elemental parts are combined before skill scaling.
     const base=hit.survivorWeaponBaseAtk;
     const front=base*hit.survivorWeaponFrontShare;
-    const rear=base-front+survivorTaiwanSkillWeaponDelta(game,monster,hit);
+    const rear=base-front-(hit.survivorSkillOffhandAtk??0)+survivorTaiwanSkillWeaponDelta(game,monster,hit);
     const cardAtk=survivorDragonAffinity(existingRates,affinityTarget,rank,{kind,weaponAtk:rear});
     const percentAtk=Math.floor(rear*(ctx?.damageRates?.atkRate??0)/100);
     const frontAtk=hit.survivorWeaponFrontRate===1?front:twRate(front,hit.survivorWeaponFrontRate);
