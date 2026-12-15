@@ -174,7 +174,7 @@ function survivorRenewalLoadout(character){
     for(const id of inst.cards??[]){if(!id)continue;const card=survivorOriginalCards[id];if(card){cards.push(card);if(card.Id===4240&&Number.isInteger(inst.refine??0)&&(inst.refine??0)>=0&&(inst.refine??0)<=5){hardDef+=2;hardMdef+=3;}if(card.Id===4159&&Number.isInteger(inst.refine)&&inst.refine>=9)gearFlat.flee+=20;}else complete=false;}
   }
   for(const card of cards){const effects=renewalCardEffects(card)?.effects??{};equipAtk+=effects.baseAtk??0;otherMatk+=effects.matk??0;}
-  const cardSpecial={cramp:false,marinCount:0,giantWhisperCount:0,osirisRevive:false,amonRaCount:0,mimicCount:0,ancientMummyCount:0,meleeReflect:0,magicReflect:0,magicImmunity:0,hpRecoveryRate:0,speedRate:0,noSizeFix:false,noWalkDelay:false};
+  const cardSpecial={bongunCount:0,cramp:false,marinCount:0,giantWhisperCount:0,osirisRevive:false,amonRaCount:0,mimicCount:0,ancientMummyCount:0,meleeReflect:0,magicReflect:0,magicImmunity:0,hpRecoveryRate:0,speedRate:0,noSizeFix:false,noWalkDelay:false};
   for(const card of cards){
     const parsed=renewalCardEffects(card);
     if(card.Id===4144)cardSpecial.osirisRevive=true;
@@ -182,6 +182,7 @@ function survivorRenewalLoadout(character){
     if(card.Id===4205)cardSpecial.mimicCount++;
     if(card.Id===4196)cardSpecial.marinCount++;
     if(card.Id===4296)cardSpecial.cramp=true;
+    if(card.Id===4212)cardSpecial.bongunCount++;
     if(card.Id===4303)cardSpecial.giantWhisperCount++;
     if(card.Id===4248)cardSpecial.ancientMummyCount++;
     for(const key of ["meleeReflect","magicReflect","magicImmunity","hpRecoveryRate","speedRate"])cardSpecial[key]+=parsed?.effects?.[key]??0;
@@ -437,6 +438,10 @@ function survivorIncomingAffinity(game,enemy,element){
   const defenseLevel=game.stats.ext?.renewalArmorEndowElement?(game.stats.ext?.renewalArmorEndowLevel??1):(game.stats.ext?.renewalLoadout?.defenseElementLevel??1);
   const rate=attackElement&&defenseElement?renewalAttributeRate(survivorAttributeTable,attackElement,defenseElement,defenseLevel):null;
   return survivorDragonAffinity(rates,monster,rank,{incoming:true,attackElement})*(rate===null?1:Math.max(0,rate)/100);
+}
+function survivorBongunIncomingWeaponMultiplier(game,enemy){
+  const count=game.stats.ext?.renewalLoadout?.cardSpecial?.bongunCount??0;
+  return count>0&&survivorOriginalMonster(enemy)?.Id===1026?1+count:1;
 }
 function survivorIncomingWeaponDefense(game,enemy,damage){
   const derived=game.stats.ext.renewalDerived;
@@ -833,7 +838,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'if(R&&v&&M<R.range', 'if(v&&!C&&!L&&!T&&!D&&p.attackCd<=0)survivorTryElderWillowBolt(this,p,M,ge);if(v&&!C&&!L&&!T&&!D&&p.attackCd<=0)survivorTrySmokieHide(this,p,M,ge);if(R&&v&&M<R.range')
     # Only known normal melee contacts are classified; boss spells and fixed hits stay native.
     source = replace_once(source, 'if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
-                          'if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e);if(!s&&(survivorNormal||survivorRanged||survivorAttackKind==="magic"||survivorAttackKind==="singleMagic"||survivorAttackKind==="weapon")){e*=survivorIncomingAffinity(this,t,element);if(survivorRanged&&this.stats.ext?.survivorAdjustment)e*=.8;e*=survivorDefenderReduction(this.stats,survivorRanged);if(survivorRanged)e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.rangedResistance??0)/100);else if(survivorNormal||survivorAttackKind==="weapon")e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.meleeResistance??0)/100);if(e<=0)return;}if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
+                          'if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e);if(!s&&(survivorNormal||survivorRanged||survivorAttackKind==="magic"||survivorAttackKind==="singleMagic"||survivorAttackKind==="weapon")){e*=survivorIncomingAffinity(this,t,element);if(survivorNormal||survivorRanged||survivorAttackKind==="weapon")e*=survivorBongunIncomingWeaponMultiplier(this,t);if(survivorRanged&&this.stats.ext?.survivorAdjustment)e*=.8;e*=survivorDefenderReduction(this.stats,survivorRanged);if(survivorRanged)e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.rangedResistance??0)/100);else if(survivorNormal||survivorAttackKind==="weapon")e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.meleeResistance??0)/100);if(e<=0)return;}if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
     source = replace_once(source, '&&H.play("ef_portal",.25,2)),p.def.damage>0',
                           '&&H.play("ef_portal",.25,2)),!C&&!L&&!T&&!D&&survivorTryIceWallMelee(this,p),p.def.damage>0')
     source = replace_once(source, 'v&&this.hurtPlayer(p.damage,p)', 'v&&this.hurtPlayer(p.damage,p,false,undefined,true)')

@@ -3530,7 +3530,8 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
         hit.stunChance = (rank - 5) * (game.charExp?.level ?? 1) / 1000;
         hit.stun = survivorRenewalValue(skill.duration2, rank, 4500) / 1000;
       }
-      const knock = survivorRenewalValue(skill.knock, rank);
+      const bongunCount=skill.behavior==="bash"?(game.stats.ext?.renewalLoadout?.cardSpecial?.bongunCount??0):0;
+      const knock = survivorRenewalValue(skill.knock, rank) + 5*bongunCount;
       if (knock && index === 0) {
         hit.knock = knock * 32;
         hit.fromX = game.player.x;

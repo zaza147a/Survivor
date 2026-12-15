@@ -629,3 +629,37 @@ test("Deviling signed resistance covers all ten attack elements",async()=>{
   assert.equal(renewalAffinityMultiplier(rates,{}, {incoming:true,attackElement:element}),element==="Neutral"?.5:1.5);
  }
 });
+
+test("Bongun modifies Bash knockback and only Munak's incoming weapon multiplier",()=>{
+ const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
+ const skills=readFileSync(new URL("./survivor-renewal-skills.js",import.meta.url),"utf8");
+ const helper=generator.slice(generator.indexOf("function survivorBongunIncomingWeaponMultiplier("),generator.indexOf("function survivorIncomingWeaponDefense("));
+ const multiplier=new Function("survivorOriginalMonster",helper+"return survivorBongunIncomingWeaponMultiplier;")(enemy=>enemy);
+ const game=count=>({stats:{ext:{renewalLoadout:{cardSpecial:{bongunCount:count}}}}});
+ assert.equal(multiplier(game(0),{Id:1026}),1);
+ assert.equal(multiplier(game(1),{Id:1026}),2);
+ assert.equal(multiplier(game(2),{Id:1026}),3);
+ assert.equal(multiplier(game(2),{Id:1025}),1);
+ assert.equal(multiplier(game(2),null),1);
+ assert.match(generator,/if\(survivorNormal\|\|survivorRanged\|\|survivorAttackKind==="weapon"\)e\*=survivorBongunIncomingWeaponMultiplier/);
+ assert.match(skills,/skill\.behavior==="bash"\?\(game\.stats\.ext\?\.renewalLoadout\?\.cardSpecial\?\.bongunCount/);
+ assert.match(skills,/const knock = survivorRenewalValue\(skill\.knock, rank\) \+ 5\*bongunCount;/);
+});
+
+test("Kraken rolls once per Raid and applies its original square radius",()=>{
+ const skills=readFileSync(new URL("./survivor-renewal-skills.js",import.meta.url),"utf8");
+ const helper=skills.slice(skills.indexOf("function survivorKrakenRaidProc("),skills.indexOf("function survivorApplyKyrieShield("));
+ const affected=[];
+ const onRaid=new Function("ge","survivorGunBleeding",helper+"return survivorKrakenRaidProc;")(Math.random,(_game,enemy)=>affected.push(enemy));
+ const near={x:80,y:80},outside={x:81,y:0},hidden={x:0,y:0,hiddenUntil:20};
+ const game={time:10,player:{x:0,y:0},stats:{ext:{renewalLoadout:{equipmentSkills:{onSkillAutocasts:[
+   {trigger:"RG_RAID",skill:"NPC_WIDEBLEEDING",level:1,rate:250,flag:1},
+ ]}}}},enemiesInRadius:()=>[near,near,outside,hidden]};
+ let rolls=0;
+ assert.equal(onRaid(game,()=>{rolls++;return .25;}),false);
+ assert.deepEqual(affected,[]);
+ assert.equal(onRaid(game,()=>{rolls++;return .2499;}),true);
+ assert.deepEqual(affected,[near]);
+ assert.equal(rolls,2);
+ assert.match(skills,/if \(raidTargets\) \{\s*if \(!raidTargets.length\) return false;\s*survivorEndHiding\(game\);\s*survivorKrakenRaidProc\(game\);/);
+});

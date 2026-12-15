@@ -97,7 +97,7 @@
 | 4199 | Merman Card | 待核對 | `bonus bHPrecovRate,10;`<br>`bonus bSPrecovRate,10;` |
 | 4205 | Mimic Card | 已實裝（掉落轉 Zeny） | `bonus2 bAddMonsterDropItem,603,10;` |
 | 4211 | Vocal Card | 待核對 | `bonus bMdef,3;` |
-| 4212 | Bongun Card | 未實裝（自詠、擊退與對指定怪物防禦） | `bonus3 bAutoSpell,"SM_BASH",1,20;`<br>`bonus2 bAddSkillBlow,"SM_BASH",5;`<br>`bonus2 bAddDefMonster,1026,-100;` |
+| 4212 | Bongun Card | 已接入（2% 狂擊自詠、狂擊擊退、Munak（1026）物理承傷） | `bonus3 bAutoSpell,"SM_BASH",1,20;`<br>`bonus2 bAddSkillBlow,"SM_BASH",5;`<br>`bonus2 bAddDefMonster,1026,-100;` |
 | 4221 | Skeleton General Card | 待核對 | `bonus2 bSubRace,RC_Insect,-20;`<br>`bonus2 bExpAddRace,RC_Insect,10;` |
 | 4236 | Amon Ra Card | 已實裝（物理受擊自詠） | `bonus bAllStats,1;`<br>`bonus3 bAutoSpellWhenHit,"PR_KYRIE",10,(30+70*(readparam(bInt)>=99));` |
 | 4240 | Arclouze Card | 已實裝 | `if (getrefine()<6) {`<br>`bonus bDef,2;`<br>`bonus bMdef,3;`<br>`}` |
@@ -118,5 +118,5 @@
 | 4522 | Sropho Card | 未實裝（近距離結晶化） | `bonus4 bAddEff,Eff_Crystalize,500,ATF_SHORT,3000;` |
 | 4523 | Pot Dofle Card | 待核對 | `bonus bDefEle,Ele_Water;`<br>`bonus2 bSubRace,RC_Fish,10;` |
 | 4524 | King Dramoh Card | 已接入（劍士系精煉 STR） | `bonus bStr,2;`<br>`if (BaseClass == Job_Swordman)`<br>`bonus bStr,getrefine()/3;` |
-| 4525 | Kraken Card | 部分實裝（FLEE；裝備授予潛擊及出血待驗證；隱匿不作為潛擊前置） | `bonus bFlee,10;`<br>`skill "TF_HIDING",1;`<br>`skill "RG_RAID",1;`<br>`bonus5 bAutoSpellOnSkill,"RG_RAID","NPC_WIDEBLEEDING",1,250,1;` |
+| 4525 | Kraken Card | 已接入（FLEE、裝備授予潛擊、潛擊觸發出血；隱匿不列為潛擊前置） | `bonus bFlee,10;`<br>`skill "TF_HIDING",1;`<br>`skill "RG_RAID",1;`<br>`bonus5 bAutoSpellOnSkill,"RG_RAID","NPC_WIDEBLEEDING",1,250,1;` |
 | 4545 | Novice Poring Card | 待核對 | `bonus bLuk,1;` |
