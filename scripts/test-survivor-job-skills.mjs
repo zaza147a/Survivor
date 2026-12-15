@@ -2288,13 +2288,17 @@ test("Bulls Eye racial bonus excludes immune targets and spends one coin per cas
   assert.equal(abilities.survivorBullseyeMultiplier("Brute", true), 1);
   assert.equal(abilities.survivorBullseyeMultiplier("Undead", false), 1);
   const id = "ro_gs_bullseye", hit = [];
-  const game = {time: 0, player: {x: 0,y: 0}, stats: {atk: 100, atkRanged: 120},
-    survivorCoins: 1, damageEnemy: (_target, damage) => hit.push(damage)};
+  const game = {time: 0, player: {x: 0,y: 0}, stats: {atk: 100, atkRanged: 120,ext:{renewalFrontAtk:{melee:40,ranged:60},renewalLoadout:{complete:true}}},
+    survivorCoins: 1, damageEnemy: (_target, damage, effect) => hit.push({damage,effect})};
   const target = {x: 32,y: 0,def: {id: "unknown"}};
   const weapon = {id, rank: 1, element: "neutral", mod: () => ({dmg: 0})};
   assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: target}), true);
-  assert.deepEqual(hit, [120]);
+  assert.deepEqual(hit.map(h=>h.damage), [120]);
+  assert.equal(hit[0].effect.survivorWeaponRange,"ranged");assert.equal(hit[0].effect.survivorWeaponFrontShare,.5);assert.equal(hit[0].effect.survivorWeaponBaseAtk,120);
   assert.equal(game.survivorCoins, 0);
+  game.survivorCoins=1;game.stats.ext.survivorMadnessCancel=true;
+  assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal[id],{e:target}),true);
+  assert.equal(hit[1].damage,220);assert.equal(hit[1].effect.survivorWeaponFrontShare,undefined);
   assert.equal(abilities.survivorRenewalAttack(game, weapon, renewal[id], {e: target}), false);
 });
 
@@ -4419,13 +4423,14 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
    });
    test(`Desperado complete ten-pulse matrix Lv.${rank}`,()=>{
      const target={x:0,y:0,def:{}},hits=[],queue=[];
-     const game={time:0,player:{x:0,y:0},stats:{atkRanged:100},enemiesInRadius:()=>[target,target],
-       schedule:(delay,cb)=>queue.push({delay,cb}),damageEnemy:(_enemy,amount)=>hits.push(amount)};
+     const game={time:0,player:{x:0,y:0},stats:{atkRanged:100,ext:{renewalFrontAtk:{melee:40,ranged:60},renewalLoadout:{complete:true}}},enemiesInRadius:()=>[target,target],
+       schedule:(delay,cb)=>queue.push({delay,cb}),damageEnemy:(_enemy,amount,hit)=>hits.push({amount,hit})};
      const weapon={id:"desperado",rank,element:"neutral",mod:()=>({dmg:0})};
      assert.equal(abilities.survivorDesperado(game,weapon,renewal.desperado,rank,()=>.35),true);
      assert.equal(queue.length,9);
      queue.forEach(row=>row.cb());
-     assert.deepEqual(hits,Array(10).fill(50+50*rank));
+     assert.deepEqual(hits.map(h=>h.amount),Array(10).fill(50+50*rank));
+     for(const {hit} of hits){assert.equal(hit.survivorWeaponRange,"ranged");assert.equal(hit.survivorWeaponFrontShare,.6);assert.equal(hit.survivorWeaponBaseAtk,100);}
    });
    test(`Venom Splasher delayed damage Lv.${rank}`,()=>{
      const target={x:100,y:0,def:{}},hits=[],queue=[];
@@ -4517,12 +4522,13 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
  for(let rank=1;rank<=5;rank++){
    test(`Grimtooth hiding matrix Lv.${rank}`,()=>{
      const target={x:40,y:0,def:{}},hits=[];
-     const game={time:1,hiddenUntil:5,survivorHideSkill:"hiding",stats:{atk:100},enemiesInRadius:()=>[target,target],
+     const game={time:1,hiddenUntil:5,survivorHideSkill:"hiding",stats:{atk:100,ext:{renewalFrontAtk:{melee:40,ranged:60},renewalLoadout:{complete:true}}},enemiesInRadius:()=>[target,target],
        damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit})};
      const weapon={id:"grimtooth",element:"neutral",mod:()=>({dmg:0})};
      assert.equal(abilities.survivorGrimtooth(game,weapon,renewal.grimtooth,target,rank),true);
      assert.equal(hits.length,1);
      assert.equal(hits[0].damage,100+20*rank);
+     assert.equal(hits[0].hit.survivorWeaponRange,rank>=3?"ranged":"melee");assert.equal(hits[0].hit.survivorWeaponFrontShare,.4);assert.equal(hits[0].hit.survivorWeaponBaseAtk,100);
    });
  }
 
@@ -4616,7 +4622,7 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
    test(`Ground Drift complete trigger Lv.${rank}`,()=>{
      for(const element of ["Fire","Water","Wind","Dark"]){
        const target={x:32,y:0,def:{}},hits=[],queue=[];
-       const game={time:0,player:{x:0,y:0},stats:{atkRanged:100,ext:{renewalLoadout:{attackElement:element}}},
+       const game={time:0,player:{x:0,y:0},stats:{atkRanged:100,ext:{renewalFrontAtk:{ranged:60},renewalLoadout:{complete:true,attackElement:element}}},
          enemiesInRadius:()=>[target,target],schedule:(delay,cb)=>queue.push({delay,cb}),
          damageEnemy:(_enemy,damage,hit)=>hits.push({damage,hit})};
        const weapon={id:"ground_drift",rank,mod:()=>({dmg:0})};
@@ -4626,6 +4632,7 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
        assert.equal(hits.length,1);
        assert.equal(hits[0].damage,200+20*rank);
        assert.equal(hits[0].hit.element,element.toLowerCase());
+       assert.equal(hits[0].hit.survivorWeaponRange,"ranged");assert.equal(hits[0].hit.survivorWeaponFrontShare,.6);assert.equal(hits[0].hit.survivorWeaponBaseAtk,100);
        assert.equal(queue.length,0);
      }
    });
