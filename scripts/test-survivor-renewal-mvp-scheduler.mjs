@@ -51,3 +51,33 @@ assert.deepEqual(mvpDirectWeaponSkill("NPC_GROUNDATTACK",5),{range:7,rate:500,el
 assert.deepEqual(mvpDirectWeaponSkill("CR_SHIELDCHARGE",5),{range:3,rate:200,element:"neutral"});
 assert.equal(mvpDirectWeaponSkill("NPC_BLOODDRAIN",1).rate,100);
 assert.equal(mvpDirectWeaponSkill("WZ_METEOR",11),null);
+
+
+// Batch-check every source MVP, including those still on the legacy brain.
+// These assertions exercise policy and scheduling, not damage or visual parity.
+for (const [id, rows] of Object.entries(catalog.monsters)) {
+  const keys = new Set(rows.map(row => row.key));
+  const scheduler = new RenewalMvpScheduler(rows, keys);
+  assert.deepEqual(scheduler.rows, rows.filter(row => !row.policy.startsWith("disabled")), id + ": disabled rows excluded");
+  for (const row of rows) {
+    const isolated = new RenewalMvpScheduler([row], keys);
+    const context = {...ctx, state: row.state, hpRate: 0, reactive: () => true};
+    const selected = isolated.choose(0, context, zero);
+    if (row.policy.startsWith("disabled")) {
+      assert.equal(selected, null, id + ": " + row.key + " disabled");
+      continue;
+    }
+    if (row.rate > 0 && (row.condition !== "myhpltmaxrate" || Number(row.conditionValue) > 0)) {
+      assert.equal(selected, row, id + ": " + row.key + " eligible");
+      const blocked = new RenewalMvpScheduler([row], keys);
+      assert.equal(blocked.choose(0, {...context, blocked: true}, zero), null);
+      const outOfRange = new RenewalMvpScheduler([row], keys);
+      assert.equal(outOfRange.choose(0, {...context, inRange: () => false}, zero), null);
+      if (!["always", "myhpltmaxrate"].includes(row.condition)) {
+        const noEvent = new RenewalMvpScheduler([row], keys);
+        assert.equal(noEvent.choose(0, {...context, reactive: () => false}, zero), null);
+      }
+    }
+  }
+}
+console.log("All source MVP scheduling policies checked");
