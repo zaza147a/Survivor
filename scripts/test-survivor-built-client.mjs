@@ -170,6 +170,9 @@ q.survivorRegisterSourceSkills();
 for (const [job,card,id,rank,field] of [
   ["swordsman",4033,"ro_tf_detoxify",1,"survivorSupportRanks"],
   ["swordsman",4103,"sight",1,"survivorSupportRanks"],
+  ["swordsman",4093,"ro_al_cure",1,"survivorSupportRanks"],
+  ["swordsman",4048,"envenom",3,"survivorAttackRanks"],
+  ["swordsman",4525,"raid",1,"survivorAttackRanks"],
   ["thief",4117,"double_attack",1,"survivorPassiveRanks"],
 ]) {
   const c=q.survivorPreviewCharacter(job);
