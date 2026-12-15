@@ -16,6 +16,7 @@ const fixtures = new Map([
   ["pyramid", {destination: "金字塔 B2", sourceId: "moc_pryd06", mvpId: "amon_ra"}],
   ["goblin_camp", {destination: "哥布靈營地", stageCount: 3, mvpId: "goblin_king"}],
 ]);
+// All nine released map fixtures use the same entry and settlement checks.
 const scenario = process.env.SURVIVOR_QA_EXPEDITION ?? "prontera";
 const stage = scenario === "mvp" ? "prontera" : scenario;
 const fixture = fixtures.get(stage);
