@@ -174,6 +174,7 @@ try{
    const meterStarted=Date.now();
    await page.waitForFunction(()=>document.querySelector('#survivor-preview-meter')?.textContent.includes('HP'),{},{timeout:90000});
    const meterReadyMs=Date.now()-meterStarted;
+   assert.match(await page.locator('#survivor-preview-meter').textContent(), /^本局等級 \d+\s+傷害 [\d,]+\s+HP \d+$/u);
    phase='combat';
    if(focusedIds.length && ['attack','native','blessing','energyCoat','heal'].includes(catalog[id].kind)) {
      phase='animation-sampling';

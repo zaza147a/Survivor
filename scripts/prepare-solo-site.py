@@ -1568,6 +1568,16 @@ function survivorCollectDirectReward(game,kind,value,ref,quality,src){
     source = replace_once(source, ' · Base Lv <b>${s.level}</b>', ' · 基本等級 <b>${s.level}</b>')
     source = replace_once(source, ' · Job Lv <b>${vg(s)}</b>', ' · 職業等級 <b>${vg(s)}</b>')
 
+    for old, localized in (
+        ('<br>Base Lv ${C.level} · Job Lv ${vg(C)}', '<br>基本等級 ${C.level} · 職業等級 ${vg(C)}'),
+        ('`Base Lv ${t.level}`', '`基本等級 ${t.level}`'),
+        ('`Job Lv ${vg(t)}`', '`職業等級 ${vg(t)}`'),
+        ('>Base Lv ${s.level}</b>', '>基本等級 ${s.level}</b>'),
+        ('>Job Lv ${vg(s)}</b>', '>職業等級 ${vg(s)}</b>'),
+        ('data-devjob="@max">Job Lv ', 'data-devjob="@max">職業等級 '),
+    ):
+        source = replace_once(source, old, localized)
+
     # Carry unspent run Zeny through the existing guarded settlement paths.
     source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:a.zeny,killsBy:Object.fromEntries(a.killsBy??[])')
     source = replace_once(source, 'baseExp:W.charExp.base,jobExp:W.charExp.job,killsBy:Object.fromEntries(W.killsBy)', 'baseExp:W.charExp.base,jobExp:W.charExp.job,zeny:W.zeny,killsBy:Object.fromEntries(W.killsBy)')
@@ -1906,7 +1916,7 @@ for (const [id, node] of Object.entries(Js)) {
         }
     asset_catalog["items"]["13158"] = {
         "name": "Butcher", "slots": 0, "icon": asset_catalog["icons"]["gs_gatlingfever"],
-        "description": ["格林機槍", "攻擊力 75", "武器等級 3", "需求 Base Lv.68"],
+        "description": ["格林機槍", "攻擊力 75", "武器等級 3", "需求基本等級 68"],
     }
     # TWRO display names by numeric ID; never alter the original combat catalog.
     twro_names = json.loads((ROOT / "scripts" / "survivor-twro-item-names.json").read_text(encoding="utf-8"))["names"]

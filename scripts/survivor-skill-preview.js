@@ -376,7 +376,7 @@ async function survivorStartPreview(form, skills, reopen) {
           poisoned: targets.filter(enemy => enemy.survivorPoisonEnd > game.time).length,
         });
       }
-      telemetry.textContent = "Lv " + game.level + "　傷害 " + Math.round(damage).toLocaleString() + "　HP " + Math.round(game.hp);
+      telemetry.textContent = "本局等級 " + game.level + "　傷害 " + Math.round(damage).toLocaleString() + "　HP " + Math.round(game.hp);
       room.nextUpdate = game.time + .15;
     };
     Es.ticker.add(room.tick);
