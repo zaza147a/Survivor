@@ -4136,3 +4136,15 @@ function survivorApplyKyrieShield(game,id,rank,seconds,refresh=false){
   game.addBuff("ro_"+id,1,seconds,id);
   return true;
 }
+
+// Equipment status effects that require explicit enemy timers or poison ticks.
+function survivorEquipmentExtendedStatus(game,enemy,hit,damage,random=Math.random){
+ if(!(damage>0)||enemy.dead||enemy.removed||!(enemy.hp>0)||survivorEnemyStatusImmune(enemy)||hit.final||hit.part||hit.survivorEquipmentProc||hit.survivorRightLanded===false||hit.survivorCritical===undefined)return;
+ const rates=game.stats.ext?.renewalLoadout?.statusRates?.attack??{};
+ for(const [status,duration,field] of [["sleep",10,"survivorSleepUntil"],["silence",10,"survivorSilenceUntil"]]){
+  if(!(rates[status]>0)||enemy[field]>game.time)continue;
+  const outcome=survivorMonsterStatus(game,enemy,status,Math.min(1,rates[status]/10000),duration);
+  if(outcome.chance>0&&random()<outcome.chance)enemy[field]=game.time+outcome.duration;
+ }
+ if(rates.poison>0)survivorEnvenomPoison(game,enemy,1,random,{chance:Math.min(1,rates.poison/10000),duration:18,source:"equipment_poison"});
+}
