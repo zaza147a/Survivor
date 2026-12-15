@@ -1565,7 +1565,7 @@ function survivorCreditRunZeny(character,result){
     for native_id, original_id, name, is_mvp in (
         ("orc_lord", "1190", "獸人酋長", True), ("amon_ra", "1511", "古埃及王", True),
         ("mimic", "1191", "邪惡箱", False), ("vorit", "1032", "木乃伊犬", False),
-        ("arclouse", "1194", "亞克勞索", False), ("ancient_mummy", "1297", "古代木乃伊", False),
+        ("arclouse", "1194", "卷甲蟲", False), ("ancient_mummy", "1297", "狂暴木乃伊", False),
     ):
         row = monsters[original_id]
         definition = {"id": native_id, "name": name, "level": row["Level"],
