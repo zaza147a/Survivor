@@ -510,7 +510,8 @@ function survivorIncomingNormal(game,enemy){
   if(!derived?.complete||!enemy)return null;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   if(!monster)return null;
-  const attacker=survivorEffectiveMonsterStats(game,enemy,monster);
+  const original=survivorEffectiveMonsterStats(game,enemy,monster);
+  const attacker=enemy.survivorMvpQuickenUntil>game.time?{...original,hit:original.hit+60}:original;
   return renewalNormalAttackAvoidance(attacker,derived,{luckyRoll:ge(),hitRoll:ge()});
 }
 function survivorExpeditionMonster(game,enemy){
@@ -845,8 +846,12 @@ function survivorOriginalMvpBrain(enemy){
       const stats=survivorEffectiveMonsterStats(game,enemy,survivorMonsterCatalog[id]);
       const weapon=kind==="weapon";
       const defender=game.stats.ext?.renewalDerived;
+      const hitBonus=enemy.survivorMvpQuickenUntil>game.time?60:0;
+      const hitRate=stats.hit+hitBonus-(defender?.flee??0);
+      const hitRateBonus=({SM_BASH:50,SM_MAGNUM:250,NPC_WATERATTACK:20,NPC_GROUNDATTACK:20,NPC_BLEEDING:20})[key]??0;
+      const accuracy={...stats,hit:stats.hit+hitBonus+Math.trunc(hitRate*hitRateBonus/100)};
       if(weapon&&defender?.complete&&key!=="NPC_BLOODDRAIN"&&key!=="NPC_EARTHQUAKE"&&!fixedMvpAttack(key,level)?.ignoreFlee&&
-        !renewalWeaponHitResult(stats,defender,{roll:ge()}))return;
+        !renewalWeaponHitResult(accuracy,defender,{roll:ge()}))return;
       const raw=renewalMonsterAttackRoll(stats,weaponBasis?"weapon":kind,weapon&&enemy.survivorMvpMaximize?1-Number.EPSILON:ge());
       if(raw===null)return;
       const damage=damageForRoll?damageForRoll(raw):raw*ratio;
