@@ -1575,3 +1575,11 @@
 
 ### 2026-12-15 MVP 抗性取整回歸
 - ff5a36a 核心 CI 49497791773 test 成功；49497791556 scope 成功，但 expedition/browser 均 skipped，不算實際瀏覽器驗收。修正未命中任何抗性乘區的 MVP 小數傷害提前取整：保持既有倍率精度至防禦階段，抗性有效才按暫定前後段分配取整。新增小數與非對應體型測試。來源 MVP rows 查無 CRITICAL/CRIT 技能鍵；不為未開放技能新增行為，怪物暴擊參考公式保留。新 CI 待確認，未部署。
+
+### 2026-12-15 Work 接續：DEF／MDEF 穿透正式整合（最新）
+- 最新已確認程式 HEAD `4018b40db1ea30abe3f56e6f18707c1d4fa5bb5a`，核心 CI [49511775236](https://github.com/zaza147a/Survivor/actions/runs/49511775236) 成功。6c99252 的 49501832302、49501832311 亦成功；不可把 workflow 成功等同未執行的 browser job。開始前重新確認遠端 HEAD 和 CI。
+- 4018b40 新增 twEffectiveHardDefense(hard,...rates)，穿透率加總並限制 0–100%，保留小數後防禦；twPhysical／twBasicHand 接收 ignoreHardDefRate，twMagic 接收 ignoreHardMdefRate。九項參考斷言已通過。後 DEF/MDEF 穿透 100% 仍扣前防禦，完全無視另行處理。**目前尚未從裝備腳本接入正式戰鬥**，不可宣稱卡片已生效。
+- 下一批直接修改 scripts/survivor-renewal-stats.mjs 的裝備解析及 scripts/prepare-solo-site.py 的 survivorTaiwanBasicDamage、survivorTaiwanMagicDamage、survivorDamageAfterDefense；先核對 scripts/survivor-renewal-drop-items.json、survivor-open-region-boss-cards.json、實際開放裝備及卡片腳本，按 PDF pp.15–16、32–34 實測核對種族／階級穿透、一般怪物與 Boss 適用限制、取整及上限；PDF 未涵蓋的腳本語義才查固定 rAthena/Pandas。雙手穿透是否共用需另依來源核對，不能因其他 affinity 共用而直接推定。確認達納托斯、破甲短錐的全無視及依敵方 DEF 加 ATK 特殊規則和實際開放範圍；不提前開放新職業、未開放卡片／武器。
+- 物理抗性參考 twPhysical 新增的參數並非所有正式攻擊路徑均已接入；一般怪物普攻已驗證，MVP 普通物理技能共用抗性已通過核心但仍需有針對性的實戰回歸。怪物暴擊公式保留，現有 MVP 來源技能列無 CRITICAL/CRIT 鍵；不提前添加技能。怪物前後段倍率後比例拆分為暫定取整方案，無相關抗性時保留原小數精度。
+- 後續：核對完整四級屬性表、PDF 十組實測（案例4、9、10已有參考回歸，不重做已過測試）、物理技能乘區與正式 fallback；技能／地圖／MVP 整體驗收，最後職業平衡。只對開放區域怪物對應卡片負責；既有紀錄 97 張、八隻來源 MVP 78 列/31 種技能及代表技能瀏覽器驗收，不等同所有特效人工驗收。
+- 來源優先級：使用者客製規則 > 使用者上傳 38 頁 TWRO PDF > 固定 rAthena 1c3305835acb7387463b9e1395c2b58082bc8a1b / Pandas 292be125d3ad516dc20f4e183a3ab80a0fb918d5 補缺。若 Work 無法讀取上傳 PDF，先找同一附件或巴哈原文，不以本摘要冒充原文。批次修改、測試、提交及更新交接；不逐招等待、不重跑無關八職業矩陣。只修改 feature/renewal-skills，不合併正式分支、不部署。
