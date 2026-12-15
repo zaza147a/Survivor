@@ -507,9 +507,18 @@ export function renewalRefineExpression(expression,refine){
 }
 // Only scripts consisting of independent bonus statements and an optional
 // canonical refine alias are eligible. Complex control flow stays unhandled.
-export function renewalEquipmentRefineBonuses(item,refine){
+export function renewalEquipmentRefineBonuses(item,refine,baseLevel){
  const effects={},unsupported=[];
  if(!["Weapon","Armor"].includes(item?.Type)||typeof item.Script!=="string")return {effects,unsupported};
+ // Exact pinned Crimson scripts; do not evaluate arbitrary script expressions.
+ if(item.Type==="Weapon"&&[16040,28705].includes(item.Id)&&Number.isSafeInteger(refine)&&refine>=0&&refine<=20&&Number.isSafeInteger(baseLevel)&&baseLevel>=1){
+  const expected=".@r=getrefine();bonusbBaseAtk,(((BaseLevel-70)/10)*5)+(.@r<=15?pow(.@r,2):225);"+(item.Id===28705?"bonusbMatk,(.@r<=15?(pow(.@r,2)/2):225);":"");
+  if(item.Script.replace(/\s/g,"")===expected){
+   effects.baseAtk=Math.trunc((baseLevel-70)/10)*5+Math.min(refine,15)**2;
+   if(item.Id===28705)effects.matk=refine<=15?Math.trunc(refine**2/2):225;
+   return {effects,unsupported};
+  }
+ }
  let alias=false;
  const commands=item.Script.split(";").map(c=>c.trim()).filter(Boolean);
  for(const command of commands){
