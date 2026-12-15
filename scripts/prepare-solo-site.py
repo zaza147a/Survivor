@@ -1991,6 +1991,19 @@ for (const [id, node] of Object.entries(Js)) {
         if not description:
             description.append("目前無可顯示的適用效果（不使用 SP 系統）。")
         entry["description"] = description
+    # Audited refinement and conditional bonuses supported by the runtime.
+    gear_special = {
+        1189: ["力量達 95 時，ATK +20。"],
+        1371: ["力量達 95 時，ATK +340。"],
+        1387: ["力量達 95 時，命中 +10。"],
+        1484: ["每精煉 2 級，DEF +1。"],
+        1690: ["每精煉 3 級，MATK +10。"],
+        1694: ["每精煉 3 級，靈巧 +2。"],
+    }
+    for item_id, lines in gear_special.items():
+        entry = asset_catalog.get("items", {}).get(str(item_id))
+        if isinstance(entry, dict):
+            entry["description"].extend(lines)
     # Survivor card descriptions follow implemented custom rules, not Coffee's original text.
     # Keep original Coffee images and do not create entries for missing assets.
     card_descriptions = {
