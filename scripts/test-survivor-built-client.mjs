@@ -764,7 +764,7 @@ function verifyStartingCombatAndMonsterStats() {
   assert.ok(q.survivorExpeditionBase(q.pt.geffen,"geffen").bosses.some(boss=>boss.id==="orc_lord"));
   assert.ok(!q.pt.geffen.bosses.some(boss=>boss.id==="orc_lord"));
   // Actual scheduled equipment casts on a built combat instance, without learned skills.
-  for(const [key,id,rank] of [["MG_COLDBOLT","coldbolt",3],["MG_FIREBOLT","firebolt",3],["SM_BASH","bash",3]]){
+  for(const [key,id,rank] of [["MG_COLDBOLT","coldbolt",3],["MG_FIREBOLT","firebolt",3],["SM_BASH","bash",3],["WZ_JUPITEL","jupitel_thunder",3]]){
     const c=q.survivorPreviewCharacter("swordsman");
     c.level=99;
     c.stats={str:80,agi:20,vit:20,int:80,dex:80,luk:1};
