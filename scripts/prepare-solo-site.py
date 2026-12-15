@@ -580,7 +580,7 @@ function survivorEquipmentAutocast(game,enemy,hit,damage){
   if(damage<=0||hit.survivorRightLanded===false||enemy.hp<=0||enemy.dead||enemy.removed||game.player.dead||hit.survivorEquipmentProc||hit.final||hit.part||hit.survivorCritical===undefined)return;
   const ctx=game.stats.ext?.renewalLoadout;
   if(!ctx?.complete)return;
-  const ids={MG_COLDBOLT:"coldbolt",MG_FIREBOLT:"firebolt",SM_BASH:"bash"};
+  const ids={MG_COLDBOLT:"coldbolt",MG_FIREBOLT:"firebolt",SM_BASH:"bash",WZ_JUPITEL:"jupitel_thunder"};
   const rows=renewalRollEquipmentAutocasts(ctx.equipmentSkills?.autocasts,new Set(Object.keys(ids)),ge);
   for(const row of rows){
     const id=ids[row.skill],skill=survivorRenewal[id];
