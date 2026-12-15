@@ -222,7 +222,7 @@ function survivorBasicAccuracy(game,enemy,damage,hit,roll=ge){
   if(!derived?.complete)return null;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   if(!monster)return null;
-  const defender=survivorEffectiveMonsterStats(game,enemy,monster);
+  const defender=survivorMvpEffectiveDefender(game,enemy,monster);
   const triple=game.stats.ext.renewalTripleAttack>0?survivorTripleAttackProfile(game.stats.ext.renewalTripleAttack,roll()):null;
   const critical=!triple&&roll()<game.stats.critChance+game.buffValue("crit")+(hit.critBonus??0)+(game.stats.ext.blessCrit&&game.buffValue("blessing")>0?game.stats.ext.blessCrit:0);
   const research=game.stats.ext.renewalWeaponResearch??0;
@@ -294,7 +294,7 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   if(!weapon)return null;
   const rates=ctx.affinityRates??{},damageRates=ctx.damageRates??{};
   const group=(key,value)=>{const row=rates[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
-  const defender=survivorEffectiveMonsterStats(game,enemy,monster);
+  const defender=survivorMvpEffectiveDefender(game,enemy,monster);
   const equipAtk=(ctx.equipAtk??0)+(stats.ext.renewalConditional?.baseAtk??0);
   const result=twPhysical({statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:neutral/100,element:attr/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),atkRate:damageRates.atkRate??0,rangeRate:ranged?damageRates.rangedDamage??0:damageRates.meleeDamage??0,criticalRate:damageRates.criticalDamage??0,critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreDefense:survivorFusionWeaponHit(game,hit)});
   if(!result)return null;
@@ -324,7 +324,7 @@ function survivorTaiwanMagicDamage(game,enemy,hit){
   if(attr===null||attr<0)return null;
   const rates=ctx.affinityRates??{},damageRates=ctx.damageRates??{};
   const group=(key,value)=>{const row=rates[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
-  const defender=survivorEffectiveMonsterStats(game,enemy,monster);
+  const defender=survivorMvpEffectiveDefender(game,enemy,monster);
   const result=twMagic({statusMatk:twStatusMatk(ctx.level,stats),weaponMatk:weapon.damage,otherMatk:ctx.otherMatk??0,matkRate:damageRates.matkRate??0,raceRate:group("magicDamageRace",monster.Race),targetElementRate:group("magicDamageElement",target.Element),attackElementRate:group("magicAttackElement",element),skillRatio:hit.survivorTaiwanRatio,hardMdef:hit.ignoreDefense?0:defender.hardMdef,softMdef:hit.ignoreDefense?0:defender.softMdef,element:hit.survivorIgnoreElement?1:(attr+survivorCrystalElementBonus(game,enemy,"magic",element))/100});
   return result?result.damage*(hit.survivorRunDamageRate??1)*survivorTaiwanRunDamageMultiplier(game,enemy,hit):null;
 }
@@ -336,7 +336,7 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   if(!monster)return damage;
   const kind=hit.survivorAttackKind??(hit.survivorCritical!==undefined?"weapon":null);
   if(!kind)return damage;
-  const defender=survivorEffectiveMonsterStats(game,enemy,monster);
+  const defender=survivorMvpEffectiveDefender(game,enemy,monster);
   const rank=game.stats.ext?.renewalDragonology;
   const existingRates=game.stats.ext?.renewalLoadout?.affinityRates;
   const adjusted=existingRates||(rank&&monster.Race==="Dragon")?damage*survivorDragonAffinity(existingRates,monster,rank,{kind}):damage;
@@ -380,7 +380,7 @@ function survivorAttachRecovery(game){
     const attacker=game.stats.ext?.renewalDerived;
     const monster=survivorOriginalMonster(enemy);
     if(!Number.isFinite(attacker?.hit)||!monster)return true;
-    const defender=survivorEffectiveMonsterStats(game,enemy,monster);
+    const defender=survivorMvpEffectiveDefender(game,enemy,monster);
     const chance=renewalRankedSkillHitChance(attacker.hit,defender.flee,rank);
     if(chance===null||ge()<chance)return true;
     if(game.fxRoom?.())game.addFx(hd(ze("fx_miss",enemy.x,enemy.y-50,{add:!1,ms:600}),50));
@@ -574,7 +574,7 @@ function survivorMvpAttackInterval(game,enemy){
 }
 function survivorMonsterMoveSpeed(enemy,time){
   if(survivorMonsterMapping[enemy.def.id]===1511)return 0;
-  return (enemy.survivorWalkSpeed??enemy.def.speed)/(enemy.survivorMvpAgiUntil>time?.75:1);
+  return (enemy.survivorWalkSpeed??enemy.def.speed)/(enemy.survivorMvpNpcAgiUntil>time?.5:enemy.survivorMvpAgiUntil>time?.75:1);
 }
 function survivorStatusRows(stats,game=null){
   const data=stats.ext?.renewalDerived;
@@ -780,15 +780,20 @@ function survivorRecordMvpHit(game,enemy,hit){
   if(skill?.target==="Ground")events.groundAt=game.time;
   if(!skill?.magic&&we[hit.src]?.tags?.includes("ranged"))events.rangedAt=game.time;
 }
+function survivorMvpEffectiveDefender(game,enemy,monster){
+  const stats=survivorEffectiveMonsterStats(game,enemy,monster);
+  if(enemy.survivorMvpNpcAgiUntil>game.time&&Number.isFinite(stats?.flee))return {...stats,flee:stats.flee*2};
+  return stats;
+}
 function survivorOriginalMvpBrain(enemy){
   const id=survivorMonsterMapping[enemy.def.id];
-  if(id!==1190&&id!==1511)return null;
+  if(id!==1190&&id!==1511&&id!==2202)return null;
   const names={
     MG_FIREBOLT:"火箭術",MG_COLDBOLT:"冰箭術",MG_LIGHTNINGBOLT:"雷擊術",CR_SHIELDCHARGE:"盾擊",NPC_GROUNDATTACK:"地屬性攻擊",NPC_WATERATTACK:"水屬性攻擊",
     MC_MAMMONITE:"金錢攻擊",SM_BASH:"狂擊",MG_FIREBALL:"火球術",MG_FROSTDIVER:"冰凍術",
     NPC_GUIDEDATTACK:"導引攻擊",NPC_COMBOATTACK:"連續攻擊",NPC_PULSESTRIKE:"脈震衝擊",NPC_HELLJUDGEMENT:"地獄審判",
     WZ_FIREPILLAR:"火柱攻擊",WZ_METEOR:"隕石術",NPC_EARTHQUAKE:"地震連繫",
-    AL_HEAL:"治癒術",AL_INCAGI:"加速術",NPC_POWERUP:"爆氣",NPC_BLOODDRAIN:"吸血攻擊",WZ_STORMGUST:"暴風雪",
+    AL_HEAL:"治癒術",AL_INCAGI:"加速術",NPC_AGIUP:"敏捷提升",NPC_POWERUP:"爆氣",NPC_BLOODDRAIN:"吸血攻擊",WZ_STORMGUST:"暴風雪",
   };
   const scheduler=new RenewalMvpScheduler(survivorMvpRows[id]??[],new Set(Object.keys(names)));
   const pillars=[];
@@ -828,6 +833,7 @@ function survivorOriginalMvpBrain(enemy){
           enemy.survivorMvpAgiUntil=game.time+40+20*level;
           enemy.survivorMvpAgiBonus=2+level;
         }
+        if(key==="NPC_AGIUP")enemy.survivorMvpNpcAgiUntil=game.time+50;
         if(key==="NPC_POWERUP")enemy.survivorMvpPowerUntil=game.time+5*level;
       });
       return;
