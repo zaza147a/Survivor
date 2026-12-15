@@ -275,6 +275,15 @@ assert.equal(q.yg(shieldPreview).shield,true);
   const damage=hit=>q.survivorTaiwanMagicDamage(game,enemy,hit);
   const base=damage(fire);
   assert.ok(base>0,"Taiwan magic baseline");
+  // Exercise the actual generated magic lane, not only the pure reference.
+  const originalAffinity=stats.ext.renewalLoadout.affinityRates;
+  stats.ext.renewalLoadout.affinityRates={...originalAffinity,magicDamageSize:{small:100}};
+  assert.ok(damage(fire)>base,"Taiwan magic size bonus applies to small Poring");
+  stats.ext.renewalLoadout.affinityRates={...originalAffinity,magicDamageSize:{large:100}};
+  assert.equal(damage(fire),base,"Taiwan magic size bonus does not apply to other sizes");
+  stats.ext.renewalLoadout.affinityRates={...originalAffinity,magicDamageSize:{all:100}};
+  assert.ok(damage(fire)>base,"Taiwan magic all-size bonus");
+  stats.ext.renewalLoadout.affinityRates=originalAffinity;
   assert.equal(damage({...fire,survivorRunDamageRate:1.25}),base*1.25);
   stats.ext.renewalField={id:"volcano",rank:5};
   assert.equal(damage(fire),base*1.2);
