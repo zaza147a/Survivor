@@ -1850,6 +1850,74 @@ for (const [id, node] of Object.entries(Js)) {
                            f'防具等級：{row.get("ArmorLevel", 1)}']
         description.append("實際能力依裝備品質、精煉、詞條及已實裝效果計算。")
         entry["description"] = description
+    # Translate audited unconditional card bonuses only. Never interpret a conditional
+    # statement as an unconditional bonus or advertise removed SP effects.
+    card_flat = {"bStr": "力量", "bAgi": "敏捷", "bVit": "體力", "bInt": "智力",
+                 "bDex": "靈巧", "bLuk": "幸運", "bMaxHP": "最大 HP", "bBaseAtk": "ATK",
+                 "bMatk": "MATK", "bDef": "DEF", "bMdef": "MDEF", "bHit": "命中",
+                 "bFlee": "迴避", "bFlee2": "完全迴避", "bCritical": "暴擊"}
+    card_rates = {"bMaxHPrate": "最大 HP", "bHPrecovRate": "自然 HP 回復量",
+                  "bLongAtkRate": "遠距離物理傷害", "bCritAtkRate": "暴擊傷害",
+                  "bSpeedRate": "移動速度"}
+    elements = {"Neutral": "無", "Water": "水", "Earth": "地", "Fire": "火",
+                "Wind": "風", "Poison": "毒", "Holy": "聖", "Dark": "暗",
+                "Ghost": "念", "Undead": "不死"}
+    races = {"Formless": "無形", "Undead": "不死", "Brute": "動物",
+             "Plant": "植物", "Insect": "昆蟲", "Fish": "魚貝", "Demon": "惡魔",
+             "DemiHuman": "人形", "Angel": "天使", "Dragon": "龍"}
+    for row in equipment.values():
+        if row["Type"] != "Card":
+            continue
+        entry = asset_catalog.get("cards", {}).get(str(row["Id"]))
+        if not isinstance(entry, dict):
+            continue
+        script = row.get("Script", "")
+        description = []
+        unresolved = False
+        for command in (part.strip() for part in script.split(";")):
+            if not command:
+                continue
+            if re.search(r"\b(?:if|else|for|while|switch)\b|[{}]", command):
+                unresolved = True
+                break
+            if re.fullmatch(r"bonus\s+b(?:MaxSP|MaxSPrate|SPrecovRate|UseSPrate)\s*,\s*-?\d+", command):
+                continue
+            match = re.fullmatch(r"bonus\s+(b\w+)\s*,\s*(-?\d+)", command)
+            if match:
+                key, value = match.group(1), int(match.group(2))
+                if key in card_flat:
+                    description.append(f"{card_flat[key]} {value:+d}")
+                    continue
+                if key in card_rates:
+                    description.append(f"{card_rates[key]} {value:+d}%")
+                    continue
+                if key == "bLongAtkDef":
+                    description.append(f"受到遠距離物理傷害 {-value:+d}%")
+                    continue
+                if key == "bAllStats":
+                    description.append(f"六維能力各 {value:+d}")
+                    continue
+            match = re.fullmatch(r"bonus\s+bDefEle\s*,\s*Ele_(\w+)", command)
+            if match and match.group(1) in elements:
+                description.append(f"防禦屬性變為{elements[match.group(1)]}屬性 Lv.1")
+                continue
+            match = re.fullmatch(r"bonus2\s+(bAddEle|bSubEle|bAddRace|bSubRace)\s*,\s*(Ele|RC)_(\w+)\s*,\s*(-?\d+)", command)
+            if match:
+                key, domain, target, value = match.groups()
+                labels = elements if domain == "Ele" else races
+                if target in labels:
+                    label = labels[target] + ("屬性" if domain == "Ele" else "種族")
+                    description.append(f"對{label}物理傷害 {int(value):+d}%" if key.startswith("bAdd") else f"受到{label}傷害 {-int(value):+d}%")
+                    continue
+            if command == "bonus bNoSizeFix":
+                description.append("無視武器體型修正")
+                continue
+            unresolved = True
+        if unresolved:
+            description.append("其他效果依目前已實裝的戰鬥規則生效。")
+        if not description:
+            description.append("目前無可顯示的適用效果（不使用 SP 系統）。")
+        entry["description"] = description
     # Survivor card descriptions follow implemented custom rules, not Coffee's original text.
     # Keep original Coffee images and do not create entries for missing assets.
     card_descriptions = {
