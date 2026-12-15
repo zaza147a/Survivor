@@ -43,7 +43,7 @@
       "monsters": [
         1063
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1205,
@@ -82,7 +82,7 @@
       "monsters": [
         1011
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1211,
@@ -121,7 +121,7 @@
       "monsters": [
         1122
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1232,
@@ -141,7 +141,7 @@
       "monsters": [
         1038
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1255,
@@ -161,7 +161,7 @@
       "monsters": [
         1038
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1285,
@@ -185,7 +185,7 @@
       "monsters": [
         1038
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1363,
@@ -210,7 +210,7 @@
       "monsters": [
         1190
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1366,
@@ -235,7 +235,7 @@
       "monsters": [
         1087
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1371,
@@ -260,7 +260,7 @@
       "monsters": [
         1190
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1387,
@@ -289,7 +289,7 @@
       "monsters": [
         1087
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1422,
@@ -315,7 +315,7 @@
       "monsters": [
         2202
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1484,
@@ -339,7 +339,7 @@
       "monsters": [
         2202
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1520,
@@ -367,7 +367,7 @@
       "monsters": [
         1142
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1523,
@@ -389,7 +389,7 @@
       "monsters": [
         2198
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1552,
@@ -411,7 +411,7 @@
       "monsters": [
         1511
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1605,
@@ -439,7 +439,7 @@
       "monsters": [
         1126
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1690,
@@ -460,7 +460,7 @@
       "monsters": [
         1126
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1694,
@@ -481,7 +481,7 @@
       "monsters": [
         1126
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1705,
@@ -505,7 +505,7 @@
       "monsters": [
         1258
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1916,
@@ -525,7 +525,7 @@
       "monsters": [
         1052
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1917,
@@ -545,7 +545,7 @@
       "monsters": [
         1088
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 1967,
@@ -565,7 +565,7 @@
       "monsters": [
         1020
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 2106,
@@ -589,7 +589,7 @@
         1087,
         1299
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 2146,
@@ -608,7 +608,7 @@
         1123,
         1125
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 2147,
@@ -649,7 +649,7 @@
       "monsters": [
         1023
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 2206,
@@ -667,7 +667,13 @@
       "monsters": [
         1273
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_present_registry_pending",
+      "assets": [
+        {
+          "path": "items/2206.png",
+          "verified": true
+        }
+      ]
     },
     {
       "id": 2267,
@@ -689,7 +695,7 @@
       "monsters": [
         1023
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 2279,
@@ -707,7 +713,7 @@
       "monsters": [
         1129
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 2313,
@@ -735,7 +741,7 @@
       "monsters": [
         1066
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 2315,
@@ -764,7 +770,7 @@
         1028,
         1065
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 2317,
@@ -786,7 +792,7 @@
       "monsters": [
         1264
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 2326,
@@ -811,7 +817,7 @@
       "monsters": [
         1044
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 2338,
@@ -833,7 +839,7 @@
       "monsters": [
         1273
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 2347,
@@ -855,7 +861,7 @@
       "monsters": [
         2202
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 2602,
@@ -877,7 +883,17 @@
       "monsters": [
         1273
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_present_registry_pending",
+      "assets": [
+        {
+          "path": "items/2602.png",
+          "verified": true
+        },
+        {
+          "path": "items/2602_art.png",
+          "verified": true
+        }
+      ]
     },
     {
       "id": 2611,
@@ -895,7 +911,17 @@
       "monsters": [
         1297
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_present_registry_pending",
+      "assets": [
+        {
+          "path": "items/2611.png",
+          "verified": true
+        },
+        {
+          "path": "items/2611_art.png",
+          "verified": true
+        }
+      ]
     },
     {
       "id": 2612,
@@ -913,7 +939,17 @@
       "monsters": [
         1032
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_present_registry_pending",
+      "assets": [
+        {
+          "path": "items/2612.png",
+          "verified": true
+        },
+        {
+          "path": "items/2612_art.png",
+          "verified": true
+        }
+      ]
     },
     {
       "id": 2621,
@@ -935,7 +971,7 @@
       "monsters": [
         1190
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 2624,
@@ -957,7 +993,7 @@
       "monsters": [
         1297
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 4255,
@@ -975,7 +1011,7 @@
       "monsters": [
         1273
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 5007,
@@ -997,7 +1033,7 @@
       "monsters": [
         1190
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 5011,
@@ -1015,7 +1051,7 @@
       "monsters": [
         1108
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 5014,
@@ -1037,7 +1073,7 @@
       "monsters": [
         1044
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 5053,
@@ -1061,7 +1097,7 @@
         1038,
         1511
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 5125,
@@ -1082,7 +1118,7 @@
       "monsters": [
         1089
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 13035,
@@ -1106,7 +1142,7 @@
       "monsters": [
         1290
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 15012,
@@ -1125,7 +1161,7 @@
         1170,
         1273
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 16000,
@@ -1157,7 +1193,7 @@
       "monsters": [
         1190
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 21001,
@@ -1179,7 +1215,7 @@
       "monsters": [
         1290
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     },
     {
       "id": 28705,
@@ -1218,7 +1254,7 @@
       "monsters": [
         1290
       ],
-      "status": "pending_asset_and_registry"
+      "status": "asset_missing_manifest_registry_pending"
     }
   ]
 }
