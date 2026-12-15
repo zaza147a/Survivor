@@ -108,7 +108,7 @@
 | 4283 | Greatest General Card | 未實裝（自動召喚氣球） | `bonus3 bAutoSpell,"MO_CALLSPIRITS",5,2+18*(BaseClass == Job_Acolyte);` |
 | 4285 | Choco Card | 待核對 | `bonus bFlee2,5;`<br>`bonus bFlee,10;` |
 | 4290 | Cat O' Nine Tails Card | 待核對 | `bonus bMdef,3;`<br>`bonus bMagicDamageReturn,5;` |
-| 4296 | Cramp Card | 已接入（擊殺額外 Zeny，待完整建置驗證） | `bonus2 bGetZenyNum,500,3;` |
+| 4296 | Cramp Card | 已實裝（擊殺額外 Zeny）；既有圖卡所列 Tarou 套裝待核對 | `bonus2 bGetZenyNum,500,3;` |
 | 4303 | Giant Whisper Card | 部分實裝（條件能力值已接入，HP 疊加及傷害仍待核對） | `bonus bFlee,10;`<br>`if (readparam(bStr)>=80)`<br>`bonus bBaseAtk,20;`<br>`if (readparam(bVit)>=80)`<br>`bonus bMaxHPrate,3;`<br>`if (readparam(bLuk)>=80)`<br>`bonus bCritical,3;` |
 | 4306 | Toad Card | 待核對 | `bonus bFlee2,1;` |
 | 4307 | Beetle King Card | 待核對 | `bonus2 bSPGainRace,RC_Fish,5;` |

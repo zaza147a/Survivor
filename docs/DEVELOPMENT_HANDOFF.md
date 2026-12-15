@@ -1456,4 +1456,4 @@
 
 - 接手 HEAD `09c0d96`。核心 CI 49386685669 的 test 成功，browser 跳過。Work executor 啟動失敗，改用 GitHub 讀取；巡檢查詢未列出 Survivor 排程，無法確認前次停用結果。
 - [掉落卡片腳本覆蓋清單](RENEWAL_CARD_SCRIPT_COVERAGE.md) 涵蓋 114 張候選卡片的原始腳本及已知狀態。待核對條目仍需確認實戰路徑及取得入口。
-- Cramp 4296 按固定版 Pandas 的 `src/map/pc.cpp` 與 `src/map/mob.cpp` 接入擊殺 3% 取得 1～500 Zeny，多張不疊加，沿用直接獎勵入口。增加五項固定擲骰斷言。完整建置及 GitHub CI 結果待查。優先清單餘 Bongun、Greatest General、Sropho、Kraken 四張；共用公式差異與 MVP 目視驗收後續接續。
+- Cramp 4296 按固定版 Pandas 的 `src/map/pc.cpp` 與 `src/map/mob.cpp` 接入擊殺 3% 取得 1～500 Zeny，多張不疊加，沿用直接獎勵入口。增加五項固定擲骰斷言。程式提交 `7850420` 的 [Renewal Skills CI](https://github.com/zaza147a/Survivor/actions/runs/49430011378) 核心回歸成功，包含正式建置及五項新增斷言，瀏覽器矩陣跳過。既有圖卡另列 Tarou 套裝，該效果待核對。優先清單餘 Bongun、Greatest General、Sropho、Kraken 四張；共用公式差異與 MVP 目視驗收後續接續。
