@@ -905,7 +905,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     case "heal": {
       const power = Math.floor(((game.charExp?.level ?? 1) + game.stats.int) / 5) * 3 * rank + game.stats.matk;
       if (target?.def.undead) game.damageEnemy(target, power / 2, {src: weapon.id, element: "holy"});
-      else if (game.hp < game.stats.maxHp) game.healPlayer(Math.floor(power*(game.stats.ext?.renewalLoadout?.castHeal?.healRate??1)));
+      else if (game.hp < game.stats.maxHp) game.healPlayer(Math.floor(power*Math.round(100*(game.stats.ext?.renewalLoadout?.castHeal?.healRate??1))/100));
       else return false;
       break;
     }
