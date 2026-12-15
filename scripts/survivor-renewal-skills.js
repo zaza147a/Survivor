@@ -3567,6 +3567,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       if(weaponAttack&&!extra&&!gunBonus&&Number.isFinite(frontAtk)&&frontAtk>=0&&frontAtk<=base
           &&game.stats.ext?.renewalLoadout?.complete&&!game.stats.ext.renewalLoadout.dualWield){
         hit.survivorWeaponFrontShare=frontAtk/base;
+        hit.survivorWeaponBaseAtk=base;
       }
       if(skill.magic===true&&!extra&&!gunBonus){
         hit.survivorTaiwanRatio=multiplier;

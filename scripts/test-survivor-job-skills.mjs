@@ -2768,7 +2768,10 @@ test("ordinary weapon routing covers the shared attack handler at every learned 
         assert.equal(hit.survivorShortWeapon,hit.survivorWeaponRange==="melee",id);
         if(expectedRanges[id])assert.equal(hit.survivorWeaponRange,expectedRanges[id],id);
         if(id==="envenom")assert.equal(hit.survivorWeaponFrontShare,undefined,"flat poison addition stays on its dedicated fallback");
-        else assert.equal(hit.survivorWeaponFrontShare,id==="ro_gs_piercingshot"?.6:.4,id);
+        else {
+          assert.equal(hit.survivorWeaponFrontShare,id==="ro_gs_piercingshot"?.6:.4,id);
+          assert.equal(hit.survivorWeaponBaseAtk,100,id);
+        }
         if(id==="ro_gs_piercingshot")assert.equal(hit.ignoreDefense,true);
       }
     }

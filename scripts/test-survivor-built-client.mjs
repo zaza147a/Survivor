@@ -302,6 +302,20 @@ assert.equal(q.yg(shieldPreview).shield,true);
   assert.equal(damage({...split,survivorWeaponFrontRate:0}),749,"immune front leaves weapon rear");
   assert.equal(damage({...split,survivorWeaponFrontRate:0,survivorWeaponRearRate:0}),0);
   assert.equal(damage({...split,survivorWeaponRearRate:0,final:true}),400,"fixed damage bypasses split");
+  ctx.affinityRates={};
+  const scaled={...split,survivorWeaponBaseAtk:200};
+  ctx.mainWeapon={itemId:1101,quality:0,refine:0};
+  stats.str=200;
+  stats.ext.renewalIgnoreSize=true;
+  stats.ext.renewalMaximize=true;
+  assert.equal(damage(scaled),564,"max roll replaces the equipped 25 ATK with 51 before range and DEF");
+  assert.equal(damage({...scaled,survivorWeaponRearRate:0}),124,"weapon roll cannot leak through immune rear");
+  ctx.mainWeapon=null;
+  ctx.weaponType="Knuckle";
+  stats.ext.renewalIronHand=5;
+  assert.equal(damage(scaled),536,"15 mastery ATK scales with the skill before range and DEF");
+  assert.equal(damage({...scaled,survivorWeaponFrontRate:0,survivorWeaponRearRate:0}),36,"mastery has its own non-elemental contribution");
+  assert.equal(damage(),514,"legacy fallback adds mastery only once after defense");
 }
 
 // TWRO dual-hand independent hit rolls and settlement in the generated engine.

@@ -288,6 +288,27 @@ function survivorWeaponDamageRatio(game,enemy,critical,source){
   const total=we[source]?.tags?.includes("melee")?game.stats.atk:game.stats.atkRanged;
   return renewalReplaceWeaponContribution(total,gear.itemAtk+gear.refineAtk,component.damage+(game.stats.ext.renewalConditional?.baseAtk??0)+2*(game.stats.ext.renewalWeaponResearch??0)+4*(game.stats.ext.renewalHiltBinding??0))??1;
 }
+function survivorTaiwanWeaponRoll(game,item,gear,sizeRate,critical){
+  const stats=game.stats,ctx=stats.ext.renewalLoadout;
+  const ranged=["Bow","Musical","Whip","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(item.SubType);
+  const over=gear.overrefine>0?1+Math.floor(ge()*gear.overrefine):0;
+  return twWeaponAtk({base:gear.itemAtk,primary:ranged?stats.dex:stats.str,level:gear.weaponLevel,
+    refineAtk:gear.refineAtk,overrefineAtk:over,size:stats.ext.renewalIgnoreSize||ctx.cardSpecial?.noSizeFix?1:sizeRate/100,
+    roll:ge(),maximize:!!stats.ext.renewalMaximize,critical,bow:item.SubType==="Bow"});
+}
+function survivorTaiwanSkillWeaponDelta(game,monster,hit){
+  const equipped=game.stats.ext.renewalLoadout?.mainWeapon;
+  if(!equipped||equipped.refine>=16||hit.survivorWeaponRearRate<=0)return 0;
+  const item=survivorWeaponRecords.get(equipped.itemId);
+  const gear=renewalEquippedWeaponStats(item,equipped);
+  if(!gear)return 0;
+  const equippedAtk=gear.itemAtk+gear.refineAtk;
+  const rearAtk=hit.survivorWeaponBaseAtk*(1-hit.survivorWeaponFrontShare);
+  const sizeRate=renewalWeaponSizeRate(item.SubType,monster.Size);
+  if(sizeRate===null||equippedAtk>rearAtk+1e-9)return 0;
+  const weapon=survivorTaiwanWeaponRoll(game,item,gear,sizeRate,hit.survivorWeaponCritical===true);
+  return weapon?weapon.damage-equippedAtk:0;
+}
 // Initial verified runtime lane: ordinary single-hand physical basic attack.
 // Keep special skills and incomplete equipment on the existing path until audited.
 function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
@@ -305,8 +326,7 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   const sizeRate=renewalWeaponSizeRate(item.SubType,monster.Size);
   if(attr===null||neutral===null||sizeRate===null)return null;
   const ranged=["Bow","Musical","Whip","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(item.SubType);
-  const over=gear.overrefine>0?1+Math.floor(ge()*gear.overrefine):0;
-  const weapon=twWeaponAtk({base:gear.itemAtk,primary:ranged?stats.dex:stats.str,level:gear.weaponLevel,refineAtk:gear.refineAtk,overrefineAtk:over,size:stats.ext.renewalIgnoreSize||ctx.cardSpecial?.noSizeFix?1:sizeRate/100,roll:ge(),maximize:!!stats.ext.renewalMaximize,critical:accuracy.critical,bow:item.SubType==="Bow"});
+  const weapon=survivorTaiwanWeaponRoll(game,item,gear,sizeRate,accuracy.critical);
   if(!weapon)return null;
   const rates=(ctx.dualWield?ctx.rightAffinityRates:ctx.affinityRates)??{},damageRates=ctx.damageRates??{};
   const group=(key,value,source=rates)=>{const row=source[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
@@ -380,19 +400,22 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const affinityTarget=override&&override!==monster?{...monster,...override}:monster;
   const affinity=existingRates||(rank&&monster.Race==="Dragon")?survivorDragonAffinity(existingRates,affinityTarget,rank,{kind}):1;
   const split=kind==="weapon"&&Number.isFinite(hit.survivorWeaponFrontRate);
+  const mastery=kind==="weapon"?survivorWeaponMasteryBonus(game.stats.ext)+3*survivorCardSpiritSpheres(game).length:0;
+  const hasBaseAtk=split&&Number.isFinite(hit.survivorWeaponBaseAtk)&&hit.survivorWeaponBaseAtk>0;
+  const perAtk=hasBaseAtk?damage/hit.survivorWeaponBaseAtk:0;
   const front=split?damage*hit.survivorWeaponFrontShare:0;
-  const adjusted=split?front*hit.survivorWeaponFrontRate+(damage-front)*hit.survivorWeaponRearRate*affinity:damage*affinity;
+  const rear=damage-front+(hasBaseAtk?survivorTaiwanSkillWeaponDelta(game,monster,hit)*perAtk:0);
+  const adjusted=split?front*hit.survivorWeaponFrontRate+rear*hit.survivorWeaponRearRate*affinity+mastery*perAtk:damage*affinity;
   if(split&&adjusted<=0)return 0;
   const bane=kind==="weapon"?survivorAcolyteMonsterBonus(monster,game.stats.ext?.renewalDemonBane,game.stats.ext?.renewalLoadout?.level):0;
   const prepared=kind==="weapon"&&survivorAutoBerserkActive(game)?adjusted*1.32:adjusted;
   const beastBane=kind==="weapon"?survivorBeastBaneBonus(monster,game.stats.ext?.renewalBeastBane,game):0;
-  const mastery=kind==="weapon"?survivorWeaponMasteryBonus(game.stats.ext)+3*survivorCardSpiritSpheres(game).length:0;
   const range=kind==="weapon"?hit.survivorWeaponRange:null;
   const rangeRate=range==="ranged"?ctx?.damageRates?.rangedDamage:range==="melee"?ctx?.damageRates?.meleeDamage:0;
   const beforeDefense=prepared*Math.max(0,1+(rangeRate??0)/100);
   const penetration=renewalTargetDefensePenetration(ctx?.defensePenetration,monster,kind);
   const ignoreDefense=hit.ignoreDefense===true||kind==="weapon"&&(renewalTargetIgnoresPhysicalDefense(ctx?.rightDefenseIgnore,monster)||survivorFusionWeaponHit(game,hit)||game.stats.ext?.songChaos&&!enemy.def?.boss&&!enemy.def?.t3);
-  return (renewalDefenseDamage(beforeDefense,defender,kind,{ignoreDefense,penetration})??beforeDefense)+bane+beastBane+mastery;
+  return (renewalDefenseDamage(beforeDefense,defender,kind,{ignoreDefense,penetration})??beforeDefense)+bane+beastBane+(hasBaseAtk?0:mastery);
 }
 function survivorSkinTemperMultiplier(stats,element,normal){
   const rank=stats.ext?.renewalSkinTemper??0;
@@ -810,7 +833,7 @@ const survivorPrimaryStatHelp={
     source = replace_once(source, 'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0))',
                           'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0)+(s.survivorCritical===true?(n.ext?.renewalLoadout?.damageRates?.criticalDamage??0)/100:0)+(n.ext?.songCritDamage??0))')
     source = replace_once(source, 'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i,s)));',
-                          'const survivorTaiwanDamage=h?null:survivorTaiwanBasicDamage(this,e,s,survivorAccuracy)??survivorTaiwanMagicDamage(this,e,s);if(!h&&(survivorTaiwanDamage===0||survivorTaiwanDamage===null&&frontElementRate===null&&survivorElementRate!==null&&survivorElementRate<=0))return;const survivorSettled=h?0:survivorTaiwanDamage??survivorDamageAfterDefense(this,e,t*i*(s.survivorCritical!==undefined&&we[s.src]?.tags?.includes("ranged")?Math.max(0,1+(n.ext?.renewalLoadout?.damageRates?.rangedDamage??0)/100):1),s);if(!h&&frontElementRate!==null&&survivorSettled===0)return;if(!h&&!s.final&&renewalCanonicalElement(s.element)==="Fire")delete e.survivorCrystalUntil;let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));')
+                          'const survivorTaiwanDamage=h?null:survivorTaiwanBasicDamage(this,e,s,survivorAccuracy)??survivorTaiwanMagicDamage(this,e,s);if(!h&&(survivorTaiwanDamage===0||survivorTaiwanDamage===null&&frontElementRate===null&&survivorElementRate!==null&&survivorElementRate<=0))return;if(frontElementRate!==null)s.survivorWeaponCritical=f;const survivorSettled=h?0:survivorTaiwanDamage??survivorDamageAfterDefense(this,e,t*i*(s.survivorCritical!==undefined&&we[s.src]?.tags?.includes("ranged")?Math.max(0,1+(n.ext?.renewalLoadout?.damageRates?.rangedDamage??0)/100):1),s);if(!h&&frontElementRate!==null&&survivorSettled===0)return;if(!h&&!s.final&&renewalCanonicalElement(s.element)==="Fire")delete e.survivorCrystalUntil;let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));')
     source = replace_once(source,
                           'p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1',
                           'Math.min(p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1,survivorSuitonAt(this,p)?2/3:1,survivorEsEffectActive(this,p,\"ro_sl_swoo\")?.25:1)')
