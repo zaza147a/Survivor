@@ -867,6 +867,7 @@ function survivorOriginalMvpBrain(enemy){
         ()=>{if(alive(game))onHit();},
         ()=>{if(alive(game)){enemy.setState("attack");if(effect)Fe(game,effect,x,y,radius);onEnd?.();}});
     };
+    if(!pos)return;
     const {x,y}=pos;
     Ze(enemy,x,y);
     if(key==="NPC_EARTHQUAKE"){
@@ -911,6 +912,7 @@ function survivorOriginalMvpBrain(enemy){
         warn(x,y,attack.radius,warning,"fire",()=>{},()=>{
           for(let pulse=0;pulse<attack.fieldDuration/attack.fieldInterval;pulse++)game.schedule(pulse*attack.fieldInterval,()=>{
             if(!alive(game))return;
+            Fe(game,"fire",x,y,attack.radius);
             if(Math.hypot(game.player.x-x,game.player.y-y)<=attack.radius)strike(attack.rate/100,attack.element,attack.kind,{area:true});
           });
         });
