@@ -3367,6 +3367,11 @@ function survivorPoisonFireField(game,weapon,skill,target,rank){
   return true;
 }
 
+function survivorWeaponSkillComponents(game,base,ranged=false){
+  const ext=game.stats.ext,front=ext?.renewalFrontAtk?.[ranged?"ranged":"melee"];
+  if(!Number.isFinite(base)||base<=0||!Number.isFinite(front)||front<0||front>base||!ext?.renewalLoadout?.complete||ext.renewalLoadout.dualWield)return {};
+  return {survivorWeaponFrontShare:front/base,survivorWeaponBaseAtk:base};
+}
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -3467,6 +3472,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     const damage = base * (twoHandSpear ? 2 * ratio - 1 : ratio) * (1 + mod.dmg);
     survivorDisplaySplitHit(game, hits, () => game.damageEnemy(target, Math.round(damage), {
       ...mod.hit, src: weapon.id, part: "技能", element: "holy", survivorAttackKind: "weapon",
+      survivorWeaponRange:"melee", ...survivorWeaponSkillComponents(game,base),
       blindChance: .03 * rank, blind: skill.duration2 / 1000, fromX: game.player.x, fromY: game.player.y,
     }));
     coffeePlayImpact(game, target, survivorRenewalImpactFx[weapon.id]);
@@ -3475,7 +3481,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   if(skill.behavior==="sonicBlow"){
     if(target.dead||target.removed)return false;
     const multiplier=ratio*(target.hp<Math.floor(target.maxHp/2)?1.5:1)*(game.stats.ext?.renewalSonicAcceleration?1.9:1);
-    survivorDisplaySplitHit(game,hits,()=>game.damageEnemy(target,Math.round(base*multiplier*(1+mod.dmg)),{...mod.hit,src:weapon.id,element:attackElement,part:"技能",survivorAttackKind:"weapon",stunChance:(2*rank+10)/100,stun:skill.duration2/1000,sounds:["sonicblow"],fromX:game.player.x,fromY:game.player.y}));
+    survivorDisplaySplitHit(game,hits,()=>game.damageEnemy(target,Math.round(base*multiplier*(1+mod.dmg)),{...mod.hit,src:weapon.id,element:attackElement,part:"技能",survivorAttackKind:"weapon",survivorWeaponRange:"melee",...survivorWeaponSkillComponents(game,base),stunChance:(2*rank+10)/100,stun:skill.duration2/1000,sounds:["sonicblow"],fromX:game.player.x,fromY:game.player.y}));
     coffeePlayImpact(game,target,"str_dkhit");
     return true;
   }
@@ -3563,12 +3569,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
         ? survivorGunslingerAttackBonus(game, enemy) : 0;
       // Carry the base ATK split that produced this hit. Extra-damage and
       // dual-wield cases keep their existing settlement until source-audited.
-      const frontAtk=game.stats.ext?.renewalFrontAtk?.[piercingShot?"ranged":"melee"];
-      if(weaponAttack&&!extra&&!gunBonus&&Number.isFinite(frontAtk)&&frontAtk>=0&&frontAtk<=base
-          &&game.stats.ext?.renewalLoadout?.complete&&!game.stats.ext.renewalLoadout.dualWield){
-        hit.survivorWeaponFrontShare=frontAtk/base;
-        hit.survivorWeaponBaseAtk=base;
-      }
+      if(weaponAttack&&!extra&&!gunBonus)Object.assign(hit,survivorWeaponSkillComponents(game,base,piercingShot));
       if(skill.magic===true&&!extra&&!gunBonus){
         hit.survivorTaiwanRatio=multiplier;
         hit.survivorRunDamageRate=1+(mod.dmg??0);
