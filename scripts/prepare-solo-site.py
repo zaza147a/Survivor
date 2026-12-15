@@ -525,7 +525,7 @@ function survivorIncomingPhysicalSplit(game,monster,original,raw,scaled,split){
   };
 function survivorIncomingBaseDamage(game,enemy,nativeDamage,roll=ge,split=null){
   if(!enemy||game.endless||enemy.trap)return nativeDamage;
-  const power=survivorMvpWeaponPower(game,enemy);
+  const power=survivorMvpWeaponPower(game,enemy)*(enemy.survivorCurseUntil>game.time?.75:1);
   if(!game.stats.ext?.renewalDerived?.complete)return nativeDamage*power;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   if(!monster)return nativeDamage*power;
@@ -702,7 +702,7 @@ function survivorMvpAttackInterval(game,enemy){
 }
 function survivorMonsterMoveSpeed(enemy,time){
   if(survivorMonsterMapping[enemy.def.id]===1511)return 0;
-  return (enemy.survivorWalkSpeed??enemy.def.speed)/(enemy.survivorMvpNpcAgiUntil>time?.5:enemy.survivorMvpAgiUntil>time?.75:1);
+  return (enemy.survivorWalkSpeed??enemy.def.speed)*(enemy.survivorCurseUntil>time?.25:1)/(enemy.survivorMvpNpcAgiUntil>time?.5:enemy.survivorMvpAgiUntil>time?.75:1);
 }
 function survivorStatusRows(stats,game=null){
   const data=stats.ext?.renewalDerived;
