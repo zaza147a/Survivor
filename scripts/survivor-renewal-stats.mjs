@@ -1,4 +1,4 @@
-import {twEffectiveHardDefense,twEffectiveHardPhysicalDefense} from "./survivor-taiwan-renewal.mjs";
+import {twRate,twEffectiveHardDefense,twEffectiveHardPhysicalDefense} from "./survivor-taiwan-renewal.mjs";
 
 // Renewal base stat calculations, independently implemented from rAthena
 // 1c3305835acb7387463b9e1395c2b58082bc8a1b src/map/status.cpp.
@@ -623,14 +623,16 @@ export function renewalTargetIgnoresPhysicalDefense(rates,monster){
  const rank=String(monster.Class??"").toLowerCase();
  return !!(rates?.ignoreDefRace?.[race]||rates?.ignoreDefRace?.all||rates?.ignoreDefClass?.[rank]||rates?.ignoreDefClass?.all);
 }
-export function renewalAffinityMultiplier(rates,monster,{incoming=false,attackElement=null,kind="weapon"}={}){
+export function renewalAffinityMultiplier(rates,monster,{incoming=false,attackElement=null,kind="weapon",weaponAtk}={}){
  const prefix=incoming?"resist":kind==="magic"?"magicDamage":"damage";
  const group=(name,value)=>{
   if(typeof value!=="string"||!value)return 1;
   const values=rates?.[prefix+name]??{},key=value.replace(/_/g,"").toLowerCase();
   return Math.max(0,1+(incoming?-1:1)*((values[key]??0)+(key==="all"?0:values.all??0))/100);
  };
- return group("Race",monster?.Race)*group("Size",monster?.Size)*group("Element",incoming?attackElement:monster?.Element)*group("Class",monster?.Class);
+ const stages=[group("Race",monster?.Race),group("Size",monster?.Size),group("Element",incoming?attackElement:monster?.Element),group("Class",monster?.Class)];
+ return weaponAtk===undefined?stages.reduce((value,rate)=>value*rate,1)
+  :stages.reduce((value,rate)=>rate===1?value:twRate(value,rate),weaponAtk);
 }
 
 // Resolve constant element overrides only; ambiguous equipment conflicts

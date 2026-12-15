@@ -124,7 +124,7 @@ function survivorApplyOriginalCard(stats,id,refine){
 """
     source = replace_once(source, 'for(const k of v.cards){const M=k?Zt[k]:void 0;if(M)for(const E of M.bonuses)o.push($=>E.apply($,1))}',
                           'for(const k of v.cards){if(k)o.push(stats=>{survivorApplyOriginalCard(stats,k,v.refine??0);if(Number(k)===4524&&["swordsman","knight","crusader"].includes(a.promotion??a.job))stats.str+=Math.floor(Math.max(0,v.refine??0)/3)})}')
-    source = 'import {twPhysical,twMagic,twWeaponAtk,twWeaponMatk,twStatusMatk,twBasicHand,twMonsterPhysicalResistance} from "./survivor-taiwan-renewal.mjs";\n' + source
+    source = 'import {twRate,twPhysical,twMagic,twWeaponAtk,twWeaponMatk,twStatusMatk,twBasicHand,twMonsterPhysicalResistance} from "./survivor-taiwan-renewal.mjs";\n' + source
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
     source = 'import {renewalJobBaseHp} from "./survivor-renewal-stats.mjs";\nconst survivorHpGrowth=' + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-hp.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ';\n' + source
     source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
@@ -398,24 +398,36 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const existingRates=ctx?.affinityRates;
   const override=existingRates?survivorEnemyElementOverride(game,enemy,monster):null;
   const affinityTarget=override&&override!==monster?{...monster,...override}:monster;
-  const affinity=existingRates||(rank&&monster.Race==="Dragon")?survivorDragonAffinity(existingRates,affinityTarget,rank,{kind}):1;
   const split=kind==="weapon"&&Number.isFinite(hit.survivorWeaponFrontRate);
-  const mastery=kind==="weapon"?survivorWeaponMasteryBonus(game.stats.ext)+3*survivorCardSpiritSpheres(game).length:0;
   const hasBaseAtk=split&&Number.isFinite(hit.survivorWeaponBaseAtk)&&hit.survivorWeaponBaseAtk>0;
-  const perAtk=hasBaseAtk?damage/hit.survivorWeaponBaseAtk:0;
-  const front=split?damage*hit.survivorWeaponFrontShare:0;
-  const rear=damage-front+(hasBaseAtk?survivorTaiwanSkillWeaponDelta(game,monster,hit)*perAtk:0);
-  const adjusted=split?front*hit.survivorWeaponFrontRate+rear*hit.survivorWeaponRearRate*affinity+mastery*perAtk:damage*affinity;
-  if(split&&adjusted<=0)return 0;
-  const bane=kind==="weapon"?survivorAcolyteMonsterBonus(monster,game.stats.ext?.renewalDemonBane,game.stats.ext?.renewalLoadout?.level):0;
-  const prepared=kind==="weapon"&&survivorAutoBerserkActive(game)?adjusted*1.32:adjusted;
+  const bane=kind==="weapon"?survivorAcolyteMonsterBonus(monster,game.stats.ext?.renewalDemonBane,ctx?.level):0;
   const beastBane=kind==="weapon"?survivorBeastBaneBonus(monster,game.stats.ext?.renewalBeastBane,game):0;
+  const mastery=kind==="weapon"?survivorWeaponMasteryBonus(game.stats.ext)+3*survivorCardSpiritSpheres(game).length+bane+beastBane:0;
+  let adjusted;
+  if(hasBaseAtk){
+    // TWRO pp. 2–3: rear cards round separately, then add the ATK% branch.
+    // Mastery and the two elemental parts are combined before skill scaling.
+    const base=hit.survivorWeaponBaseAtk;
+    const front=base*hit.survivorWeaponFrontShare;
+    const rear=base-front+survivorTaiwanSkillWeaponDelta(game,monster,hit);
+    const cardAtk=survivorDragonAffinity(existingRates,affinityTarget,rank,{kind,weaponAtk:rear});
+    const percentAtk=Math.floor(rear*(ctx?.damageRates?.atkRate??0)/100);
+    const frontAtk=hit.survivorWeaponFrontRate===1?front:twRate(front,hit.survivorWeaponFrontRate);
+    const rearAtk=hit.survivorWeaponRearRate===1?cardAtk+percentAtk:twRate(cardAtk+percentAtk,hit.survivorWeaponRearRate);
+    adjusted=(frontAtk+rearAtk+mastery)*(damage/base);
+  }else{
+    const affinity=existingRates||(rank&&monster.Race==="Dragon")?survivorDragonAffinity(existingRates,affinityTarget,rank,{kind}):1;
+    const front=split?damage*hit.survivorWeaponFrontShare:0;
+    adjusted=split?front*hit.survivorWeaponFrontRate+(damage-front)*hit.survivorWeaponRearRate*affinity:damage*affinity;
+  }
+  if(split&&adjusted<=0)return 0;
+  const prepared=kind==="weapon"&&survivorAutoBerserkActive(game)?adjusted*1.32:adjusted;
   const range=kind==="weapon"?hit.survivorWeaponRange:null;
   const rangeRate=range==="ranged"?ctx?.damageRates?.rangedDamage:range==="melee"?ctx?.damageRates?.meleeDamage:0;
   const beforeDefense=prepared*Math.max(0,1+(rangeRate??0)/100);
   const penetration=renewalTargetDefensePenetration(ctx?.defensePenetration,monster,kind);
   const ignoreDefense=hit.ignoreDefense===true||kind==="weapon"&&(renewalTargetIgnoresPhysicalDefense(ctx?.rightDefenseIgnore,monster)||survivorFusionWeaponHit(game,hit)||game.stats.ext?.songChaos&&!enemy.def?.boss&&!enemy.def?.t3);
-  return (renewalDefenseDamage(beforeDefense,defender,kind,{ignoreDefense,penetration})??beforeDefense)+bane+beastBane+(hasBaseAtk?0:mastery);
+  return (renewalDefenseDamage(beforeDefense,defender,kind,{ignoreDefense,penetration})??beforeDefense)+(hasBaseAtk?0:mastery);
 }
 function survivorSkinTemperMultiplier(stats,element,normal){
   const rank=stats.ext?.renewalSkinTemper??0;

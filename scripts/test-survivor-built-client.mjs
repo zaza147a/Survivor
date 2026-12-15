@@ -316,6 +316,22 @@ assert.equal(q.yg(shieldPreview).shield,true);
   assert.equal(damage(scaled),536,"15 mastery ATK scales with the skill before range and DEF");
   assert.equal(damage({...scaled,survivorWeaponFrontRate:0,survivorWeaponRearRate:0}),36,"mastery has its own non-elemental contribution");
   assert.equal(damage(),514,"legacy fallback adds mastery only once after defense");
+  delete stats.ext.renewalIronHand;
+  ctx.damageRates={atkRate:11};
+  ctx.affinityRates={damageRace:{plant:3},damageSize:{medium:30},damageClass:{normal:14}};
+  const staged={...hit,survivorWeaponBaseAtk:938,survivorWeaponFrontShare:0,
+    survivorWeaponFrontRate:1,survivorWeaponRearRate:1};
+  assert.equal(q.survivorDamageAfterDefense(game,enemy,1876,staged),3065,"rear card stages round to 1430 and ATK% contributes 103 before skill scaling");
+  assert.equal(q.survivorDamageAfterDefense(game,enemy,1876,{...staged,survivorWeaponRearRate:.75}),2299,"rear element reduction rounds up before skill scaling");
+  ctx.damageRates={};
+  ctx.affinityRates={};
+  const beast={def:{id:"lunatic"}},undead={def:{id:"zombie"}};
+  const baselineBeast=damage(scaled,beast),baselineUndead=damage(scaled,undead);
+  stats.ext.renewalBeastBane=5;
+  assert.equal(damage(scaled,beast)-baselineBeast,40,"Beast Bane scales as mastery");
+  assert.equal(damage(scaled,enemy),399,"Beast Bane does not affect plants");
+  stats.ext.renewalDemonBane=5;
+  assert.equal(damage(scaled,undead)-baselineUndead,30,"Demon Bane scales as mastery against undead");
 }
 
 // TWRO dual-hand independent hit rolls and settlement in the generated engine.
