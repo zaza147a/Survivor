@@ -178,12 +178,10 @@
       "earth_spike",
       "heavens_drive",
       "ro_wz_quagmire",
-      "ro_wz_estimation",
       "ro_wz_sightblaster",
       "ro_sl_wizard"
     ],
     "sage": [
-      "ro_wz_estimation",
       "earth_spike",
       "heavens_drive",
       "ro_sa_advancedbook",
@@ -583,10 +581,6 @@
     "ro_wz_quagmire": {
       "name": "泥沼地",
       "rank": 5
-    },
-    "ro_wz_estimation": {
-      "name": "怪物情報",
-      "rank": 1
     },
     "ro_wz_sightblaster": {
       "name": "火狩芽",
@@ -1527,7 +1521,18 @@
       "rank": 10,
       "kind": "poisonReact",
       "target": "Self",
-      "duration": [5500, 6000, 6500, 7000, 7500, 8000, 8500, 9000, 9500, 10000],
+      "duration": [
+        5500,
+        6000,
+        6500,
+        7000,
+        7500,
+        8000,
+        8500,
+        9000,
+        9500,
+        10000
+      ],
       "duration2": 60000
     },
     "ro_as_right": {
@@ -1766,7 +1771,13 @@
       "rank": 5,
       "kind": "adrenaline",
       "target": "Self",
-      "duration": [5000, 5000, 6000, 8000, 10000]
+      "duration": [
+        5000,
+        5000,
+        6000,
+        8000,
+        10000
+      ]
     },
     "ro_bs_adrenaline2": {
       "key": "BS_ADRENALINE2",
@@ -1812,7 +1823,13 @@
       "rank": 5,
       "kind": "maximizeWeapon",
       "target": "Self",
-      "duration": [5000, 5000, 6000, 8000, 10000]
+      "duration": [
+        5000,
+        5000,
+        6000,
+        8000,
+        10000
+      ]
     },
     "ro_bs_overthrust": {
       "key": "BS_OVERTHRUST",
@@ -1820,7 +1837,13 @@
       "rank": 5,
       "kind": "overthrust",
       "target": "Self",
-      "duration": [5000, 5000, 6000, 8000, 10000]
+      "duration": [
+        5000,
+        5000,
+        6000,
+        8000,
+        10000
+      ]
     },
     "ro_bs_skintemper": {
       "key": "BS_SKINTEMPER",
@@ -1834,7 +1857,13 @@
       "rank": 5,
       "kind": "weaponPerfection",
       "target": "Self",
-      "duration": [5000, 5000, 6000, 8000, 10000]
+      "duration": [
+        5000,
+        5000,
+        6000,
+        8000,
+        10000
+      ]
     },
     "ro_bs_weaponresearch": {
       "key": "BS_WEAPONRESEARCH",
@@ -2236,7 +2265,12 @@
         30000
       ],
       "delay": 1000,
-      "duration2": [5000, 20000, 20000, 30000]
+      "duration2": [
+        5000,
+        20000,
+        20000,
+        30000
+      ]
     },
     "ro_gs_increasing": {
       "key": "GS_INCREASING",
@@ -3581,7 +3615,18 @@
         200
       ],
       "delay": 1000,
-      "duration": [5500, 6000, 6500, 7000, 7500, 8000, 8500, 9000, 9500, 10000]
+      "duration": [
+        5500,
+        6000,
+        6500,
+        7000,
+        7500,
+        8000,
+        8500,
+        9000,
+        9500,
+        10000
+      ]
     },
     "lightning_strike": {
       "key": "NJ_HUUJIN",
@@ -3845,7 +3890,18 @@
       ],
       "hits": -2,
       "element": "Weapon",
-      "duration": [5500, 6000, 6500, 7000, 7500, 8000, 8500, 9000, 9500, 10000]
+      "duration": [
+        5500,
+        6000,
+        6500,
+        7000,
+        7500,
+        8000,
+        8500,
+        9000,
+        9500,
+        10000
+      ]
     },
     "ro_nj_kirikage": {
       "key": "NJ_KIRIKAGE",
@@ -3954,7 +4010,13 @@
         400,
         200
       ],
-      "duration": [6000, 7000, 8000, 9000, 10000]
+      "duration": [
+        6000,
+        7000,
+        8000,
+        9000,
+        10000
+      ]
     },
     "ro_nj_raigekisai": {
       "key": "NJ_RAIGEKISAI",
@@ -4034,7 +4096,18 @@
         55000,
         60000
       ],
-      "duration2": [15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000, 55000, 60000]
+      "duration2": [
+        15000,
+        20000,
+        25000,
+        30000,
+        35000,
+        40000,
+        45000,
+        50000,
+        55000,
+        60000
+      ]
     },
     "shuriken": {
       "key": "NJ_SYURIKEN",
@@ -5125,7 +5198,18 @@
       "kind": "endure",
       "cd": 10000,
       "target": "Self",
-      "duration": [5500, 6000, 6500, 7000, 7500, 8000, 8500, 9000, 9500, 10000]
+      "duration": [
+        5500,
+        6000,
+        6500,
+        7000,
+        7500,
+        8000,
+        8500,
+        9000,
+        9500,
+        10000
+      ]
     },
     "ro_sm_fatalblow": {
       "key": "SM_FATALBLOW",
@@ -5514,16 +5598,6 @@
         1200
       ],
       "delay": 1400
-    },
-    "ro_wz_estimation": {
-      "key": "WZ_ESTIMATION",
-      "name": "怪物情報",
-      "rank": 1,
-      "kind": "estimation",
-      "magic": true,
-      "target": "Attack",
-      "range": 9,
-      "noDamage": true
     },
     "fire_pillar": {
       "key": "WZ_FIREPILLAR",
@@ -6138,6 +6212,7 @@
     "ro_rg_compulsion",
     "shadowstep",
     "ro_am_rest",
-    "ro_am_resurrecthomun"
+    "ro_am_resurrecthomun",
+    "ro_wz_estimation"
   ]
 }
