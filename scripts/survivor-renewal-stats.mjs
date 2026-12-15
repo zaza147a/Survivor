@@ -780,6 +780,10 @@ export function renewalCollectEquipmentSkills(items){
  const granted={},autocasts=[],onSkillAutocasts=[],unsupported=[];
  for(const item of items){
   if(!["Weapon","Armor","Card"].includes(item?.Type)||typeof item.Script!=="string")continue;
+  // Exact pinned Electric Eel script; keep the supported unconditional proc.
+  if(item.Id===1972&&item.Type==="Weapon"&&item.Script.replace(/\s/g,"")==='bonusbAtkEle,Ele_Wind;bonusbInt,2;bonusbAgi,2;bonus3bAutoSpell,"WZ_JUPITEL",3,20;.@r=getrefine();if(.@r>0)bonus3bAutoSpell,"CG_ARROWVULCAN",.@r,50;'){
+   autocasts.push({skill:"WZ_JUPITEL",level:3,rate:20});unsupported.push(item.Id);continue;
+  }
   if(/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(item.Script)){if(/\bskill\s|bAutoSpell/.test(item.Script))unsupported.push(item.Id);continue;}
   for(const c of item.Script.split(";").map(x=>x.trim()).filter(Boolean)){
    const grant=/^skill\s+"([A-Z0-9_]+)"\s*,\s*(\d+)$/.exec(c);
