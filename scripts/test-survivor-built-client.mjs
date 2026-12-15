@@ -318,6 +318,40 @@ assert.equal(q.yg(shieldPreview).shield,true);
   }
 }
 
+// Positive and negative proc boundaries in the actual generated client.
+{
+  const ctx={job:"swordsman",cardSpecial:{greatestGeneral:true,srophoCount:1}};
+  const game={time:10,weaponBasic:"audit_basic",player:{dead:false},stats:{ext:{renewalLoadout:ctx}}};
+  const hit={src:"audit_basic",survivorCritical:false,survivorRightLanded:true};
+  for(const job of ["swordsman","acolyte","priest","monk"]){
+    ctx.job=job;
+    game.survivorCardSpiritSpheres=[];
+    const chance=job==="swordsman"?.002:.020;
+    assert.equal(q.survivorGreatestGeneralProc(game,hit,100,()=>chance),false,job);
+    assert.equal(q.survivorGreatestGeneralProc(game,hit,100,()=>chance/2),true,job);
+    assert.deepEqual(Array.from(game.survivorCardSpiritSpheres),[610],job);
+  }
+  for(let i=0;i<6;i++){
+    game.time=11+i;
+    assert.equal(q.survivorGreatestGeneralProc(game,hit,100,()=>0),true);
+  }
+  assert.deepEqual(Array.from(game.survivorCardSpiritSpheres),[612,613,614,615,616]);
+  for(const flags of [{final:true},{part:true},{survivorEquipmentProc:true},{survivorRightLanded:false}]){
+    assert.equal(q.survivorGreatestGeneralProc(game,{...hit,...flags},100,()=>0),false);
+  }
+  game.time=10;
+  const enemy={def:{id:"lunatic"},hp:100};
+  const short={survivorShortWeapon:true};
+  assert.equal(q.survivorSrophoProc(game,enemy,short,100,()=>.05),false);
+  assert.equal(q.survivorSrophoProc(game,enemy,short,100,()=>.049),true);
+  assert.ok(enemy.survivorCrystalUntil>10&&enemy.survivorCrystalUntil<=13);
+  assert.equal(q.survivorSrophoProc(game,enemy,short,100,()=>0),false,"no refresh while crystallized");
+  assert.equal(q.survivorSrophoProc(game,{def:{id:"drake"},hp:100},short,100,()=>0),false);
+  assert.equal(q.survivorSrophoProc(game,{def:{id:"lunatic"},hp:100},{},100,()=>0),false);
+  ctx.cardSpecial.srophoCount=2;
+  assert.equal(q.survivorSrophoProc(game,{def:{id:"lunatic"},hp:100},short,100,()=>.099),true);
+}
+ 
 // Full generated defense settlement for scoped ordinary weapons and fallback inputs.
 {
   const character=q.survivorPreviewCharacter("swordsman");
