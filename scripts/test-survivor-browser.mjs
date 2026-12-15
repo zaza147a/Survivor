@@ -149,6 +149,8 @@ try{
  assert.deepEqual(unknownIds,[],'Unknown combat skills');
  const assigned=focusedIds.length?focusedIds:expected.filter((id,i)=>i%shards===shard);
  evidence.assigned=assigned;
+ // Preserve the assigned skills even if Chromium times out before the first result.
+ writeFileSync(out+'/report.json',JSON.stringify(evidence,null,2));
  await capture('skill-catalog');
  for(const id of assigned){
    activeSkill=id;phase='selection';loadedAssets=new Set();
