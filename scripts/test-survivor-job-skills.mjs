@@ -4272,6 +4272,15 @@ test("Steal and Gank use support and passive registration rather than attack car
  for(const id of ["steal","ro_rg_snatcher"]){assert.ok(abilities.survivorRenewalAllowed(id));assert.ok(!abilities.survivorAttackCard(id));}
 });
 
+test("玩家可見技能名稱不得退回英文原始索引",()=>{
+ for(const [source,rows] of [["renewal",renewal],["ported",survivorSkillCatalog.ported]]){
+  for(const [id,row] of Object.entries(rows)){
+   assert.ok(typeof row.name==="string"&&/[\u3400-\u9fff]/u.test(row.name),source+" "+id);
+   assert.ok(!/[A-Za-z]{3,}/.test(row.name),source+" "+id+" "+row.name);
+  }
+ }
+});
+
 test("all 309 Renewal entries classified; utility skills never create combat weapons",()=>{
  assert.equal(Object.keys(renewal).length,309);
  assert.equal(Object.values(renewal).filter(skill=>skill.kind==="review").length,0);
