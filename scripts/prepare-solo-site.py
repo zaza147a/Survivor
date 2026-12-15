@@ -390,7 +390,7 @@ function survivorAttachRecovery(game){
   game.survivorCanAttack=weapon=>survivorBladeStopAllows(game,weapon.id)&&survivorSteelBodyAllows(game,weapon.id)&&survivorMonkComboReady(game,weapon.id)&&!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,id=>survivorAttackCard(id)||survivorAutomaticSupport(id));
   game.survivorCastTargeted=aim=>{
     const enemy=aim?.kind==="enemy"?aim.e:null;
-    if(enemy&&survivorMonsterMapping[enemy.def?.id]===1511)enemy.survivorMvpCastTargetedAt=game.time;
+    if(enemy&&survivorMvpRows[survivorMonsterMapping[enemy.def?.id]])enemy.survivorMvpCastTargetedAt=game.time;
   };
   game.survivorCommitAttack=weapon=>{
     if(weapon.id!==game.basicAttack&&!survivorAttackCard(weapon.id)&&!survivorAutomaticSupport(weapon.id))return;
@@ -772,7 +772,7 @@ const survivorPrimaryStatHelp={
     source = "const survivorMvpRows=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-mvp-skills.json").read_text(encoding="utf-8"))["monsters"], separators=(",", ":")) + ";\n" + source
     source += """
 function survivorRecordMvpHit(game,enemy,hit){
-  if(enemy.hp<=0||survivorMonsterMapping[enemy.def.id]!==1511)return;
+  if(enemy.hp<=0||!survivorMvpRows[survivorMonsterMapping[enemy.def.id]])return;
   const skill=survivorRenewal[hit.src];
   const events=enemy.survivorMvpEvents??={skills:new Map()};
   const originalId={MG_FIREWALL:18,MG_THUNDERSTORM:21,AL_HEAL:28,PR_MAGNUS:79,WZ_METEOR:83,WZ_STORMGUST:89}[skill?.key];
