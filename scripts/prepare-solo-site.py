@@ -1978,7 +1978,8 @@ for (const [id, node] of Object.entries(Js)) {
                  "bFlee": "迴避", "bFlee2": "完全迴避", "bCritical": "暴擊"}
     card_rates = {"bMaxHPrate": "最大 HP", "bHPrecovRate": "自然 HP 回復量",
                   "bLongAtkRate": "遠距離物理傷害", "bCritAtkRate": "暴擊傷害",
-                  "bSpeedRate": "移動速度", "bAtkRate": "物理攻擊力"}
+                  "bSpeedRate": "移動速度", "bAtkRate": "物理攻擊力",
+                  "bVariableCastrate": "變動詠唱時間"}
     elements = {"Neutral": "無", "Water": "水", "Earth": "地", "Fire": "火",
                 "Wind": "風", "Poison": "毒", "Holy": "聖", "Dark": "暗",
                 "Ghost": "念", "Undead": "不死"}
@@ -2098,7 +2099,14 @@ for (const [id, node] of Object.entries(Js)) {
             if critical_race and critical_race[1] in races:
                 description.append(f"攻擊{races[critical_race[1]]}種族時，暴擊 {int(critical_race[2]):+d}")
                 continue
-            if re.fullmatch(r"bonus2\s+bSubRace\s*,\s*RC_Player_\w+\s*,\s*-?\d+", command):
+            # Solo expeditions have no player targets, armor break or cast interruption.
+            if re.fullmatch(r"bonus2\s+b(?:Add|Sub)Race\s*,\s*RC_Player_\w+\s*,\s*-?\d+", command):
+                continue
+            if command in {"bonus bUnbreakableArmor", "bonus bNoCastCancel"}:
+                continue
+            exp = re.fullmatch(r"bonus2\s+bExpAddRace\s*,\s*RC_(\w+)\s*,\s*(-?\d+)", command)
+            if exp and exp[1] in races:
+                description.append(f"擊倒{races[exp[1]]}種族怪物時，基本與職業經驗值 {int(exp[2]):+d}%")
                 continue
             skill = re.fullmatch(r'bonus2\s+bSkillAtk\s*,\s*"(AC_DOUBLE|AC_SHOWER)"\s*,\s*(-?\d+)', command)
             if skill:
@@ -2160,6 +2168,9 @@ for (const [id, node] of Object.entries(Js)) {
     # Runtime-specific descriptions; preserve the TWRO catalog name by ID.
     for card_id, description in {
         "4040": ["原版效果為使用瞬間移動 Lv.1；本遊戲已移除此技能。"],
+        "4212": ["普攻命中後，若目標仍存活，有 2% 機率自動施放狂擊 Lv.1。",
+                 "狂擊額外擊退 5 格。", "受到殭屍（Munak）的物理傷害 +100%。"],
+        "4524": ["力量 +2。", "劍士系裝備時，頭具每精煉 3 級，額外獲得力量 +1。"],
         "4196": ["擊倒怪物時，20% 機率額外取得傑勒比結晶售價，0.1% 機率額外取得大傑勒比結晶售價，直接換算為 Zeny。"],
         "4290": ["MDEF +3。","受到魔法傷害時，有 5% 機率反射該次傷害。"],
     }.items():

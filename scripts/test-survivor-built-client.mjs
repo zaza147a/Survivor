@@ -831,6 +831,14 @@ function verifyStartingCombatAndMonsterStats() {
   }
   console.log("Open expedition cards:",openCards.size,"from",openEnemies.size,"enemies; legacy drop table:",fallbackCards.size,
     "unmapped without a native card:",withoutMapping.join(",")||"none");
+  const vagueCards=[...openCards].filter(id=>manifest.cards[id].description.some(
+    line=>line.includes("其他效果依目前已實裝的戰鬥規則生效")));
+  assert.deepEqual(vagueCards,[],"Open cards need specific descriptions");
+  const cardText=id=>manifest.cards[id].description.join(" ");
+  assert.match(cardText(4077),/變動詠唱時間 \+25%/);
+  assert.match(cardText(4212),/2%.*狂擊 Lv\.1.*5 格.*殭屍.*\+100%/);
+  assert.match(cardText(4221),/昆蟲.*\+20%.*昆蟲.*經驗值 \+10%/);
+  assert.match(cardText(4524),/力量 \+2.*劍士系.*精煉 3 級.*力量 \+1/);
   assert.deepEqual(missing,[], "Missing card drops or images in open expeditions");
   const missingEquipment = [];
   for (const [id, enemies] of [...equipmentSources].sort(([a], [b]) => a - b)) {
