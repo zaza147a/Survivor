@@ -768,7 +768,7 @@ const survivorPrimaryStatHelp={
     source = replace_once(source, 'this.hurtPlayer(b,e),!0):p>o',
                           'this.hurtPlayer(b,e,false,undefined,false,u&&!!e.def.ranged?.arrow),!0):p>o')
     # First executable original-data MVP attacks. Other rows remain gated.
-    source = 'import {RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell,mvpDirectWeaponSkill,mvpBoltSkill} from "./survivor-renewal-mvp-scheduler.mjs";\n' + source
+    source = 'import {RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell,mvpDirectWeaponSkill,mvpBoltSkill,fixedMvpAttack} from "./survivor-renewal-mvp-scheduler.mjs";\n' + source
     source = "const survivorMvpRows=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-mvp-skills.json").read_text(encoding="utf-8"))["monsters"], separators=(",", ":")) + ";\n" + source
     source += """
 function survivorRecordMvpHit(game,enemy,hit){
@@ -784,7 +784,8 @@ function survivorOriginalMvpBrain(enemy){
   const id=survivorMonsterMapping[enemy.def.id];
   if(id!==1190&&id!==1511)return null;
   const names={
-    MG_FIREBOLT:"火箭術",MG_COLDBOLT:"冰箭術",MG_LIGHTNINGBOLT:"雷擊術",CR_SHIELDCHARGE:"盾擊",NPC_GROUNDATTACK:"地屬性攻擊",
+    MG_FIREBOLT:"火箭術",MG_COLDBOLT:"冰箭術",MG_LIGHTNINGBOLT:"雷擊術",CR_SHIELDCHARGE:"盾擊",NPC_GROUNDATTACK:"地屬性攻擊",NPC_WATERATTACK:"水屬性攻擊",
+    MC_MAMMONITE:"金錢攻擊",SM_BASH:"狂擊",MG_FIREBALL:"火球術",MG_FROSTDIVER:"冰凍術",
     WZ_FIREPILLAR:"火柱攻擊",WZ_METEOR:"隕石術",NPC_EARTHQUAKE:"地震連繫",
     AL_HEAL:"治癒術",AL_INCAGI:"加速術",NPC_POWERUP:"爆氣",NPC_BLOODDRAIN:"吸血攻擊",WZ_STORMGUST:"暴風雪",
   };
@@ -802,7 +803,7 @@ function survivorOriginalMvpBrain(enemy){
       blocked:enemy.busyUntil>game.time||enemy.castLockUntil>game.time||enemy.stopped(game.time),
       hasTarget:!!target,state,hpRate:enemy.hp/enemy.maxHp,
       inRange:r=>r.target==="self"||r.key==="NPC_EARTHQUAKE"||r.key==="WZ_FIREPILLAR"||
-        distance<=(mvpDirectWeaponSkill(r.key,r.level)?.range??mvpBoltSkill(r.key,r.level)?.range??(r.key.startsWith("MG_")||r.key.startsWith("WZ_")?9:0))*32,
+        distance<=(fixedMvpAttack(r.key,r.level)?.range??mvpDirectWeaponSkill(r.key,r.level)?.range??mvpBoltSkill(r.key,r.level)?.range??(r.key.startsWith("MG_")||r.key.startsWith("WZ_")?9:0))*32,
       reactive:r=>{
         const events=enemy.survivorMvpEvents;
         const recent=time=>time>=game.time-1;
@@ -887,6 +888,13 @@ function survivorOriginalMvpBrain(enemy){
       for(let pulse=0;pulse<spell.pulses;pulse++)game.schedule(spell.interval*pulse,()=>{
         if(alive(game))warn(x,y,160,warning,"peach",
           ()=>strike(1,"water","magic",{area:true,damageForRoll:matk=>Math.trunc(matk*spell.rate/100)}));
+      });
+    }else if(fixedMvpAttack(key,level)){
+      const attack=fixedMvpAttack(key,level);
+      warn(x,y,attack.radius,warning,attack.element==="fire"?"fire":attack.element==="water"?"peach":"dust",()=>{
+        const outer=attack.innerRadius!==undefined&&Math.hypot(game.player.x-x,game.player.y-y)>attack.innerRadius;
+        const rate=outer?attack.outerRate:attack.rate;
+        strike(1,attack.element,attack.kind,{hits:attack.hits,area:attack.innerRadius!==undefined,damageForRoll:raw=>Math.trunc(raw*rate/100)});
       });
     }else{
       const bolt=mvpBoltSkill(key,level);
