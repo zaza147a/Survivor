@@ -3112,6 +3112,7 @@ function survivorBeastStrafing(game, weapon, target) {
   const damage=Math.round(Math.max(1,game.stats.atk)*ratio*(1+mod.dmg));
   survivorDisplaySplitHit(game,2,()=>game.damageEnemy(target,damage,{...mod.hit,src:"beast_strafing",
     part:"技能",element:survivorEndowedWeaponElement(game,weapon.element),survivorAttackKind:"weapon",
+    survivorWeaponRange:"ranged",...survivorWeaponSkillComponents(game,Math.max(1,game.stats.atk)),
     fromX:game.player.x,fromY:game.player.y}));
   coffeePlayImpact(game,target,"str_dkhit");
   return true;
@@ -3167,7 +3168,7 @@ function survivorJumpKick(game,weapon,target,rank){
   if(!weapon.survivorExtraTarget&&walk&&(!walk.walkable(x,y)||!walk.lineClear(player.x,player.y,x,y)))return false;
   const ratio=weapon.survivorJumpKickRatioOverride??survivorJumpKickRatio(game,rank),mod=weapon.mod(game);
   if(!weapon.survivorExtraTarget){game.survivorTumbleUntil=0;Object.assign(player,{x,y});}
-  survivorDisplaySplitHit(game,3,()=>game.damageEnemy(target,Math.round(game.stats.atk*ratio/100*(1+(mod.dmg??0))),{...mod.hit,src:weapon.id,element:survivorEndowedWeaponElement(game,weapon.element),part:"技能",survivorAttackKind:"weapon",fromX:x,fromY:y}));
+  survivorDisplaySplitHit(game,3,()=>game.damageEnemy(target,Math.round(game.stats.atk*ratio/100*(1+(mod.dmg??0))),{...mod.hit,src:weapon.id,element:survivorEndowedWeaponElement(game,weapon.element),part:"技能",survivorAttackKind:"weapon",survivorWeaponRange:"melee",...survivorWeaponSkillComponents(game,game.stats.atk),fromX:x,fromY:y}));
   coffeePlayImpact(game,target,"str_dkhit");return true;
 }
 function survivorKickReady(game,id){return game.survivorKickCombo?.id===id&&game.survivorKickCombo.until>game.time;}
@@ -3193,7 +3194,9 @@ function survivorKickAttack(game,weapon,skill,target,rank){
   const mod=weapon.mod(game),element=survivorEndowedWeaponElement(game,weapon.element);
   const hit={...mod.hit,src:weapon.id,part:"技能",element,survivorAttackKind:"weapon",fromX:game.player.x,fromY:game.player.y};
   const fist=!game.loadout?.weapon||game.stats.ext?.renewalLoadout?.weaponType==="Fist";
-  const damage=Math.round((Math.max(1,game.stats.atk)*survivorRenewalValue(skill.ratio,rank)/100+(fist?10*(game.skillLevel?.("sprint")??0):0))*(1+(mod.dmg??0)));
+  const base=Math.max(1,game.stats.atk),extra=fist?10*(game.skillLevel?.("sprint")??0):0;
+  Object.assign(hit,{survivorWeaponRange:"melee",...(!extra?survivorWeaponSkillComponents(game,base):{})});
+  const damage=Math.round((base*survivorRenewalValue(skill.ratio,rank)/100+extra)*(1+(mod.dmg??0)));
   const {x,y}=game.player;
   const half=(survivorRenewalValue(skill.area,rank)+.5)*32;
   const enemies=weapon.id==="tornado_kick"
@@ -3239,7 +3242,7 @@ function survivorWarmthAttack(game,weapon,skill,rank){
   const damage=Math.round(Math.max(1,game.stats.atk)*(1+(mod.dmg??0)));
   for(const enemy of enemies){
     const boss=enemy.def?.boss||enemy.def?.t3;
-    game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,part:"技能",element,survivorAttackKind:"weapon",fromX:game.player.x,fromY:game.player.y,...(boss?{}:{knock:64})});
+    game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,part:"技能",element,survivorAttackKind:"weapon",survivorWeaponRange:"melee",...survivorWeaponSkillComponents(game,Math.max(1,game.stats.atk)),fromX:game.player.x,fromY:game.player.y,...(boss?{}:{knock:64})});
     coffeePlayImpact(game,enemy,"str_dkhit");
   }
   return true;
