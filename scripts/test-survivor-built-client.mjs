@@ -277,8 +277,8 @@ assert.equal(q.yg(shieldPreview).shield,true);
   assert.ok(base>0,"Taiwan magic baseline");
   // Exercise the actual generated magic lane, not only the pure reference.
   const originalAffinity=stats.ext.renewalLoadout.affinityRates;
-  stats.ext.renewalLoadout.affinityRates={...originalAffinity,magicDamageSize:{small:100}};
-  assert.ok(damage(fire)>base,"Taiwan magic size bonus applies to small Poring");
+  stats.ext.renewalLoadout.affinityRates={...originalAffinity,magicDamageSize:{medium:100}};
+  assert.ok(damage(fire)>base,"Taiwan magic size bonus applies to medium Poring");
   stats.ext.renewalLoadout.affinityRates={...originalAffinity,magicDamageSize:{large:100}};
   assert.equal(damage(fire),base,"Taiwan magic size bonus does not apply to other sizes");
   stats.ext.renewalLoadout.affinityRates={...originalAffinity,magicDamageSize:{all:100}};
