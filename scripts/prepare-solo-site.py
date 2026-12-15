@@ -768,7 +768,7 @@ const survivorPrimaryStatHelp={
     source = replace_once(source, 'this.hurtPlayer(b,e),!0):p>o',
                           'this.hurtPlayer(b,e,false,undefined,false,u&&!!e.def.ranged?.arrow),!0):p>o')
     # First executable original-data MVP attacks. Other rows remain gated.
-    source = 'import {RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell,mvpDirectWeaponSkill,mvpBoltSkill,fixedMvpAttack} from "./survivor-renewal-mvp-scheduler.mjs";\n' + source
+    source = 'import {RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell,mvpDirectWeaponSkill,mvpBoltSkill,fixedMvpAttack,fixedMvpEarthquake} from "./survivor-renewal-mvp-scheduler.mjs";\n' + source
     source = "const survivorMvpRows=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-mvp-skills.json").read_text(encoding="utf-8"))["monsters"], separators=(",", ":")) + ";\n" + source
     source += """
 function survivorRecordMvpHit(game,enemy,hit){
@@ -786,7 +786,7 @@ function survivorOriginalMvpBrain(enemy){
   const names={
     MG_FIREBOLT:"火箭術",MG_COLDBOLT:"冰箭術",MG_LIGHTNINGBOLT:"雷擊術",CR_SHIELDCHARGE:"盾擊",NPC_GROUNDATTACK:"地屬性攻擊",NPC_WATERATTACK:"水屬性攻擊",
     MC_MAMMONITE:"金錢攻擊",SM_BASH:"狂擊",MG_FIREBALL:"火球術",MG_FROSTDIVER:"冰凍術",
-    NPC_GUIDEDATTACK:"導引攻擊",NPC_PULSESTRIKE:"脈震衝擊",NPC_HELLJUDGEMENT:"地獄審判",
+    NPC_GUIDEDATTACK:"導引攻擊",NPC_COMBOATTACK:"連續攻擊",NPC_PULSESTRIKE:"脈震衝擊",NPC_HELLJUDGEMENT:"地獄審判",
     WZ_FIREPILLAR:"火柱攻擊",WZ_METEOR:"隕石術",NPC_EARTHQUAKE:"地震連繫",
     AL_HEAL:"治癒術",AL_INCAGI:"加速術",NPC_POWERUP:"爆氣",NPC_BLOODDRAIN:"吸血攻擊",WZ_STORMGUST:"暴風雪",
   };
@@ -856,9 +856,10 @@ function survivorOriginalMvpBrain(enemy){
     const {x,y}=pos;
     Ze(enemy,x,y);
     if(key==="NPC_EARTHQUAKE"){
-      // Pandas legacy physical basis, with 1000% per pulse at Lv5.
-      for(let hit=0;hit<3;hit++)game.schedule(.3*hit,()=>{
-        if(alive(game))warn(enemy.x,enemy.y,13*32,warning,"dust",()=>strike(10,"neutral","magic",{area:true,ignoreMdef:true,weaponBasis:true}));
+      const attack=fixedMvpEarthquake(level);
+      if(!attack)return;
+      for(let hit=0;hit<attack.hits;hit++)game.schedule(attack.interval*hit,()=>{
+        if(alive(game))warn(enemy.x,enemy.y,attack.radius,warning,"dust",()=>strike(attack.rate/100,"neutral","magic",{area:true,ignoreMdef:true,weaponBasis:true}));
       });
     }else if(key==="WZ_METEOR"){
       const spell=mvpWeatherSpell(key,level);
@@ -895,7 +896,7 @@ function survivorOriginalMvpBrain(enemy){
       warn(attack.selfArea?enemy.x:x,attack.selfArea?enemy.y:y,attack.radius,warning,attack.element==="fire"?"fire":attack.element==="water"?"peach":"dust",()=>{
         const outer=attack.innerRadius!==undefined&&Math.hypot(game.player.x-x,game.player.y-y)>attack.innerRadius;
         const rate=outer?attack.outerRate:attack.rate;
-        strike(1,attack.element,attack.kind,{hits:attack.hits,area:!!attack.selfArea||attack.innerRadius!==undefined,damageForRoll:raw=>Math.trunc(raw*rate/100)});
+        strike(1,attack.element,attack.kind,{hits:attack.hits,area:!!attack.selfArea||attack.innerRadius!==undefined,damageForRoll:raw=>Math.trunc(Math.trunc(raw*rate/100)/(attack.splitTotal?attack.hits:1))});
       });
     }else{
       const bolt=mvpBoltSkill(key,level);
