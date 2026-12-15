@@ -3679,7 +3679,7 @@ function survivorSetSkillCastTime(weapon, skill){
     const statFactor=renewalVariableCastFactor(stats);
     const haste=Math.max(0,(stats.castHaste??0)+(weapon.mod(game).cast??0)+(game.buffValue?.("castHaste")??0));
     const song=skill.magic?1-Math.max(0,1-(stats.ext?.songCast??0))*Math.max(0,1-(stats.ext?.priestCast??0)):0;
-    const reduced=survivorWizardVariableCast(game,weapon.id,variable)*statFactor*(1-song)/(1+haste);
+    const reduced=survivorWizardVariableCast(game,weapon.id,variable)*statFactor*(1-song)/(1+haste)*(stats.ext?.renewalLoadout?.raceUtility?.variableCastRate??1);
     return (Math.max(0,Math.trunc(reduced))+Math.max(0,fixed))/1000;
   };
   weapon.castOffset=0;
