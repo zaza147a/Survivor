@@ -1323,7 +1323,14 @@ function survivorNpcBasePrice(id,direction,fallback){
     source += """
 function survivorTradePrice(characterId,price,direction){
   const character=Tn().find(row=>row.id===characterId);
-  return character&&Number.isSafeInteger(price)&&price>=0?merchantNpcPrice(character,price,direction):price;
+  if(!character||!Number.isSafeInteger(price)||price<0)return price;
+  // Temporary equipment grants must never be written to permanent job progress.
+  const rows=zo(character).flatMap(({inst})=>[survivorOriginalEquipment[inst.itemId],...(inst.cards??[]).map(id=>survivorOriginalCards[id])]);
+  const grants=renewalCollectEquipmentSkills(rows).granted;
+  const rank=direction==="buy"?(grants.MC_DISCOUNT??0):(grants.MC_OVERCHARGE??0);
+  const temporary=merchantNpcPrice({job:"merchant",roSkills:{discount:rank,overcharge:rank}},price,direction);
+  const learned=merchantNpcPrice(character,price,direction);
+  return direction==="buy"?Math.min(temporary,learned):Math.max(temporary,learned);
 }
 """
     shop_start = source.index("function KU(a,e)")
