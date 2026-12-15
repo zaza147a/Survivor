@@ -37,6 +37,36 @@ assert.equal(pandasBasicHand({...base,hand:"left",critical:true,hardDef:400,soft
 assert.equal(pandasBasicHand({...base,hand:"left",element:.5,atkRate:20}).damage,200);
 assert.equal(pandasBasicHand({...base,hand:"left",hardDef:400,softDef:999}).damage,1);
 
+// TWRO PDF pp. 17–24. Replay the published staged attacker values and
+// then settle with the shared physical defense and post-defense formula.
+// These fixtures deliberately leave the live skill dispatch out of scope.
+const stagedRear=(atk,...multipliers)=>multipliers.reduce(twRate,atk);
+const standardDefense={hardDef:120,softDef:75};
+const cannonDefense={softDef:195}; // Hard 120 + soft 75 are flat subtraction in these examples.
+
+// 1. Cart Cannon: ammo and mastery are added before the skill factor;
+// equipment skill damage and ranged damage both occur after flat defense.
+const cartCannonRear=stagedRear(886,1.25,1.04)+Math.floor(886*.09);
+const cartCannon=twPhysical({weaponAtk:cartCannonRear,statusAtk:222,masteryAtk:99,ammoAtk:250,
+ skillRatio:29.89,...cannonDefense,skillEquipRate:50,skillBuffRate:45});
+assert.equal(cartCannon.beforeDefense,60467,"PDF case 1 before defense");
+assert.equal(cartCannon.damage,131091,"PDF case 1 measured damage");
+
+// 2. Axe Boomerang: the published 1137% factor uses the staged 1515 ATK.
+const boomerangRear=stagedRear(481,1.1,1.06)+Math.floor(481*.09);
+const boomerang=twPhysical({weaponAtk:boomerangRear,statusAtk:243,masteryAtk:104,
+ rangeRate:27,skillRatio:11.37,...standardDefense,skillEquipRate:130});
+assert.equal(boomerang.total,1515,"PDF case 2 total ATK");
+assert.equal(boomerang.damage,31215,"PDF case 2 measured damage");
+
+// 3. Critical normal attack: the article puts an additional ×2 before
+// defense and the innate critical factor after defense.
+const criticalRear=stagedRear(938,1.03,1.3,1.14)+Math.floor(938*.11);
+const critical=twPhysical({weaponAtk:criticalRear,statusAtk:230,masteryAtk:103,
+ critical:true,criticalRate:74,skillRatio:2,...standardDefense});
+assert.equal(critical.beforeDefense,7294,"PDF case 3 before defense");
+assert.equal(critical.damage,7985,"PDF case 3 measured damage");
+
 // TWRO 2020 case 4: screenshots give post-size weapon ATK 146/132/108.
 // Ice Pick's +60 and zero DEF are already resolved inputs here.
 const case4={statusAtk:225,equipAtk:259,size:15,enemyClass:3,atkRate:11,element:1.5,weaponExtraRate:.25,rearSkillRate:4,ignoreDefense:true};
@@ -44,6 +74,35 @@ assert.equal(twBasicHand({...case4,weaponAtk:146,critical:true,criticalRate:76})
 assert.equal(twBasicHand({...case4,weaponAtk:132,hand:"left",critical:true,criticalRate:76,handMastery:.8}).damage,2026);
 assert.equal(twBasicHand({...case4,weaponAtk:108,hand:"left",handMastery:.8}).damage,1897);
 assert.equal(twBasicHand({...case4,weaponAtk:146,critical:true,criticalRate:76,weaponExtraRate:.2}).damage,8877);
+
+// 5. Power Swing (揮斧重擊): mastery and equipment skill damage apply at different stages.
+const powerSwingRear=stagedRear(1030,1.03,1.3,1.11)+Math.floor(1030*.09);
+const powerSwing=twPhysical({weaponAtk:powerSwingRear,statusAtk:259,masteryAtk:103,
+ skillRatio:18.67,...standardDefense,skillEquipRate:290});
+assert.equal(powerSwing.total,2242,"PDF case 5 total ATK");
+assert.equal(powerSwing.damage,129047,"PDF case 5 measured damage");
+
+// 6. Cart Cannon weapon rolls: screenshots only show an observed subset
+// of the author’s calculated interval.
+const cannonRoll=atk=>twPhysical({weaponAtk:stagedRear(atk,1.43,1.55)+Math.floor(atk*.3),
+ statusAtk:404,masteryAtk:80,ammoAtk:250,skillRatio:12.1875,...cannonDefense,
+ skillEquipRate:130,skillBuffRate:76}).damage;
+const cannonMin=cannonRoll(1473),cannonMax=cannonRoll(1795);
+assert.deepEqual([cannonMin,cannonMax],[238138,278097],"PDF case 6 calculated interval");
+assert.ok(cannonMin<=246271&&261460<=cannonMax,"PDF case 6 observed interval");
+
+// 7–8. Sharp Shooting: original bow/arrow ATK and ranged rate in case 7,
+// versus fully blocked rear ATK and 50% hard DEF penetration in case 8.
+const sharpRatio=13.11;
+const sharp=twPhysical({weaponAtk:twRate(160,1.74)+35,ammoAtk:45,statusAtk:175,
+ rangeRate:50,skillRatio:sharpRatio,critical:true,...standardDefense});
+assert.equal(sharp.beforeDefense,13922,"PDF case 7 before defense");
+assert.equal(sharp.damage,15337,"PDF case 7 measured damage");
+const resistedSharp=twPhysical({statusAtk:0,masteryAtk:stagedRear(181*2,1.93,.9),weaponAtk:300,resistSize:100,
+ critical:true,skillRatio:sharpRatio,hardDef:440,softDef:154,
+ ignoreHardDefRate:50});
+assert.equal(resistedSharp.rear,0,"PDF case 8 rear ATK blocked");
+assert.equal(resistedSharp.damage,7641,"PDF case 8 measured damage");
 
 // TWRO PDF pp. 25–26, cases 9/10: retain measured amplification placement
 // pending reconciliation with the conflicting general formula on p. 11.

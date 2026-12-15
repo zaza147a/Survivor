@@ -101,7 +101,7 @@ def main():
                             "sourceIdentity": 0 if source_audit["matchedRanks"] == len(catalog) else 1,
                             "sourceReview": 1 if source_audit["pendingDifferenceCount"] else 0}
         report["skippedStages"] = ["fullSkillEngine", "fullExpeditionEngine"]
-        args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         return int(any(result != 0 for result in report["stages"].values()))
     coverage = formula_coverage(report["skills"], catalog, regression)
     report["formulaCoverage"] = coverage
