@@ -212,6 +212,9 @@ patch_once('if(!o.ok)throw new Rt(o.status,i);return i}',
 source+='\nexport const preservedRules={items:Ae,monsters:Xe,stages:pt,story:We,prices:hb,weaponPrice:Ml,drops:qi,cardDrops:dg,cardIds:Object.keys(Zt),petDrops:$n,qualities:Ue,gearCap:Fl(1)};export const preservationFunctions={refine:D_.toString(),refineOre:pb.toString(),dropRate:ry.toString(),quality:BE.toString(),affixes:Sh.toString()};\n'
 # Use the shipped character panel tree renderer for the game.
 shared=(ROOT/'reference/shared.js').read_text('utf8')
+# Keep all Traditional Chinese ship labels consistent with the guide.
+assert shared.count("失事輪")==6
+shared=shared.replace("失事輪","沉船")
 # The legacy roll reduces a finite nonzero pierce count to one. Keep the roll
 # for untouched rows and add its chance component to explicitly edited counts.
 pierce_roll='a8(s.pierce?Math.round(s.pierce(n)):0,this.pierceChance(a,r))'
