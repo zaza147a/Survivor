@@ -88,3 +88,8 @@ for (const [key,element] of [["MG_FIREBOLT","fire"],["MG_COLDBOLT","water"],["MG
 }
 assert.equal(mvpBoltSkill("WZ_METEOR",10),null);
 assert.match(generator,/const bolt=mvpBoltSkill\(key,level\)/);
+
+// Both elemental monster weapon attacks use the same level-scaled ratio.
+for (const [key,element] of [["NPC_GROUNDATTACK","earth"],["NPC_WATERATTACK","water"]]) {
+  for (let level=1;level<=10;level++) assert.deepEqual(mvpDirectWeaponSkill(key,level),{range:7,rate:100*level,element});
+}
