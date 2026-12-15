@@ -44,13 +44,13 @@ const stagedRear=(atk,...multipliers)=>multipliers.reduce(twRate,atk);
 const standardDefense={hardDef:120,softDef:75};
 const cannonDefense={softDef:195}; // Hard 120 + soft 75 are flat subtraction in these examples.
 
-// 1. Cart Cannon: ammo and mastery are added before the skill factor;
+// 1. Arm Cannon: ammo and mastery are added before the skill factor;
 // equipment skill damage and ranged damage both occur after flat defense.
-const cartCannonRear=stagedRear(886,1.25,1.04)+Math.floor(886*.09);
-const cartCannon=twPhysical({weaponAtk:cartCannonRear,statusAtk:222,masteryAtk:99,ammoAtk:250,
+const armCannonRear=stagedRear(886,1.25,1.04)+Math.floor(886*.09);
+const armCannon=twPhysical({weaponAtk:armCannonRear,statusAtk:222,masteryAtk:99,ammoAtk:250,
  skillRatio:29.89,...cannonDefense,skillEquipRate:50,skillBuffRate:45});
-assert.equal(cartCannon.beforeDefense,60467,"PDF case 1 before defense");
-assert.equal(cartCannon.damage,131091,"PDF case 1 measured damage");
+assert.equal(armCannon.beforeDefense,60467,"PDF case 1 before defense");
+assert.equal(armCannon.damage,131091,"PDF case 1 measured damage");
 
 // 2. Axe Boomerang: the published 1137% factor uses the staged 1515 ATK.
 const boomerangRear=stagedRear(481,1.1,1.06)+Math.floor(481*.09);
