@@ -121,22 +121,26 @@ for (const [def,immune] of [[{id:"lunatic"},false],[{id:"drake"},true],[{boss:tr
    assert.equal(enemy[status+"Until"],expected.chance>0?10+expected.duration:0);
  }
 }
-// Compare the same real weapon record with and without its MaxHP bonus.
+// Original 1232 is not in the released native registry. Exercise the
+// generic stat path using a mapped weapon and the original HP command.
 {
- const c=q.survivorPreviewCharacter("assassin");
+ const c=q.survivorPreviewCharacter("swordsman");
  c.level=99;
- const inst={uid:"audit-hp-weapon",itemId:1232,cards:[],owner:c.id,refine:0};
+ const found=Object.entries(q.Ae).find(([id,item])=>item.slot==="weapon"&&q.Ao(c,item)&&q.survivorOriginalEquipment[id]?.Type==="Weapon");
+ assert.ok(found,"mapped HP test weapon");
+ const id=Number(found[0]),inst={uid:"audit-hp-weapon",itemId:id,cards:[],owner:c.id,refine:0};
  c.inventory=[inst];c.equipped={weapon:inst.uid};
- assert.ok(q.Ae[1232],"HP weapon exists in built registry");
- const row=q.survivorOriginalEquipment[1232],script=row.Script;
+ const row=q.survivorOriginalEquipment[id],script=row.Script;
+ const original=q.survivorOriginalEquipment[1232];
+ assert.ok(original.Script.includes("bonus bMaxHPrate,20;"));
  try{
-  row.Script=script.replace(/bonus bMaxHPrate,20;/,"");
+  row.Script="";
   const plain=q.K5(c);
-  row.Script=script;
+  row.Script="bonus bMaxHPrate,20;";
   const boosted=q.K5(c);
   assert.ok(plain.maxHp>0);
-  assert.equal(Math.round(boosted.maxHpPct*100)-Math.round(plain.maxHpPct*100),20);
   assert.ok(boosted.maxHp>plain.maxHp,"equipped weapon increases actual max HP");
+  assert.ok(Math.abs(boosted.maxHp/plain.maxHp-1.2)<.02,"20% HP bonus on unchanged weapon");
  }finally{row.Script=script;}
 }
 // Verify original card effects in the built client, not merely the catalog.
