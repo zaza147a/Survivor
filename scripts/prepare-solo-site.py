@@ -121,7 +121,7 @@ function survivorApplyOriginalCard(stats,id,refine){
 """
     source = replace_once(source, 'for(const k of v.cards){const M=k?Zt[k]:void 0;if(M)for(const E of M.bonuses)o.push($=>E.apply($,1))}',
                           'for(const k of v.cards){if(k)o.push(stats=>{survivorApplyOriginalCard(stats,k,v.refine??0);if(Number(k)===4524&&["swordsman","knight","crusader"].includes(a.promotion??a.job))stats.str+=Math.floor(Math.max(0,v.refine??0)/3)})}')
-    source = 'import {twPhysical,twMagic,twWeaponAtk,twWeaponMatk,twStatusMatk} from "./survivor-taiwan-renewal.mjs";\n' + source
+    source = 'import {twPhysical,twMagic,twWeaponAtk,twWeaponMatk,twStatusMatk,pandasBasicHand} from "./survivor-taiwan-renewal.mjs";\n' + source
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
     source = 'import {renewalJobBaseHp} from "./survivor-renewal-stats.mjs";\nconst survivorHpGrowth=' + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-hp.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ';\n' + source
     source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
@@ -298,7 +298,7 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
   const equipAtk=(ctx.equipAtk??0)+(stats.ext.renewalConditional?.baseAtk??0);
   const inputs={statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:neutral/100,element:attr/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),atkRate:damageRates.atkRate??0,rangeRate:ranged?damageRates.rangedDamage??0:damageRates.meleeDamage??0,criticalRate:damageRates.criticalDamage??0,critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreDefense:survivorFusionWeaponHit(game,hit)};
-  const result=twPhysical(inputs);
+  const result=ctx.dualWield?pandasBasicHand(inputs):twPhysical(inputs);
   if(!result)return null;
   let settled=result.damage;
   if(ctx.dualWield){
@@ -310,9 +310,9 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
     const leftAttr=renewalAttributeRate(survivorAttributeTable,leftElement,target.Element,target.ElementLevel);
     if(leftSize===null||leftAttr===null||leftAttr<0)return null;
     const leftOver=leftGear.overrefine>0?1+Math.floor(ge()*leftGear.overrefine):0;
-    const leftWeapon=twWeaponAtk({base:leftGear.itemAtk,primary:stats.str,level:leftGear.weaponLevel,refineAtk:leftGear.refineAtk,overrefineAtk:leftOver,size:stats.ext.renewalIgnoreSize||ctx.cardSpecial?.noSizeFix?1:leftSize/100,roll:ge(),maximize:!!stats.ext.renewalMaximize,critical:false});
+    const leftWeapon=twWeaponAtk({base:leftGear.itemAtk,primary:stats.str,level:leftGear.weaponLevel,refineAtk:leftGear.refineAtk,overrefineAtk:leftOver,size:stats.ext.renewalIgnoreSize||ctx.cardSpecial?.noSizeFix?1:leftSize/100,roll:ge(),maximize:!!stats.ext.renewalMaximize,critical:accuracy.critical});
     if(!leftWeapon)return null;
-    const left=twPhysical({...inputs,hand:"left",weaponAtk:leftWeapon.damage,element:leftAttr/100,critical:false});
+    const left=pandasBasicHand({...inputs,hand:"left",weaponAtk:leftWeapon.damage,element:leftAttr/100});
     if(!left)return null;
     const hands=survivorDualHandDamage(result.damage,left.damage,stats.ext.renewalRightMastery,stats.ext.renewalLeftMastery);
     settled=hands.right+hands.left;
