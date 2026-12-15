@@ -129,9 +129,14 @@ export const expeditionQA = {
         return orc ? this.rows.find(row => row.key === "NPC_EARTHQUAKE") : storm;
       }
       if (orc) {
-        if(this.auditAgi||now-this.auditUsedAt<5)return null;
-        this.auditAgi=true;
-        return this.rows.find(row=>row.key==="AL_INCAGI");
+        const phase=now-this.auditUsedAt;
+        for (const [key,at] of [["AL_INCAGI",5],["AL_HEAL",10],["NPC_POWERUP",14]]) {
+          if(phase<at||this[key])continue;
+          this[key]=true;
+          selectedCasts.push({key,time:now});
+          return this.rows.find(row=>row.key===key);
+        }
+        return null;
       }
       if (!this.auditPillar && now-this.auditUsedAt>=6) {
         this.auditPillar=true;
@@ -153,12 +158,16 @@ export const expeditionQA = {
     const orc=W.spawnBoss("orc_lord",W.player.x+55,W.player.y);
     const amon=W.spawnBoss("amon_ra",W.player.x-150,W.player.y);
     if (!orc || !amon) throw new Error("MVP spawn failed");
+    orc.hp=orc.maxHp-15000;
     const since=W.time;
     window.readMvpEffects = () => ({calls, selectedCasts, drains, since, elapsed:W.time-since,
       map:W.stageId, orc:{x:orc.x,y:orc.y,dead:orc.dead}, amon:{x:amon.x,y:amon.y,dead:amon.dead},
       attackDelay:{orc:survivorMvpAttackInterval(W,orc),amon:survivorMvpAttackInterval(W,amon)},
       speed:{orc:survivorMonsterMoveSpeed(orc,W.time),amon:survivorMonsterMoveSpeed(amon,W.time)},
-      agi:{bonus:orc.survivorMvpAgiBonus,remaining:orc.survivorMvpAgiUntil-W.time}});
+      agi:{bonus:orc.survivorMvpAgiBonus,remaining:orc.survivorMvpAgiUntil-W.time},
+      orcHp:orc.hp, powerRemaining:orc.survivorMvpPowerUntil-W.time,
+      orcNormalDamage:survivorIncomingBaseDamage(W,orc,orc.def.damage,()=>.5),
+      orcHit:survivorEffectiveMonsterStats(W,orc,survivorMonsterCatalog[1190]).hit});
   },
   collectLegacyGoblinMask() {
     W.collect({kind: "loot", ref: 5090, quality: 5, src: "goblin_leader"});
@@ -240,6 +249,10 @@ export const expeditionQA = {
     assert.ok(result.agi.remaining>210&&result.agi.remaining<=240);
     assert.equal(result.speed.orc,initial.speed.orc/.75);
     assert.equal(result.speed.amon,0);
+    assert.equal(result.orcHp-initial.orcHp,9999);
+    assert.ok(result.powerRemaining>0&&result.powerRemaining<=25);
+    assert.equal(result.orcNormalDamage,initial.orcNormalDamage*3);
+    assert.equal(result.orcHit,initial.orcHit*2);
     assert.deepEqual(errors, []);
     await page.screenshot({path: `${evidence}/mvp.png`});
     for(const [id,spacing] of [["orc_lord",.3],["amon_ra",.45]]){

@@ -400,19 +400,25 @@ function survivorAttachRecovery(game){
     if(weapon.id==="chain_combo"||weapon.id==="combo_finish")survivorMonkComboAdvance(game,weapon.id);
   };
 }
-function survivorIncomingBaseDamage(game,enemy,nativeDamage){
-  if(!game.stats.ext?.renewalDerived?.complete||!enemy||game.endless||enemy.trap)return nativeDamage;
+function survivorMvpWeaponPower(game,enemy){
+  return enemy.survivorMvpPowerUntil>game.time?3:1;
+}
+function survivorIncomingBaseDamage(game,enemy,nativeDamage,roll=ge){
+  if(!enemy||game.endless||enemy.trap)return nativeDamage;
+  const power=survivorMvpWeaponPower(game,enemy);
+  if(!game.stats.ext?.renewalDerived?.complete)return nativeDamage*power;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
-  if(!monster)return nativeDamage;
+  if(!monster)return nativeDamage*power;
   const original=survivorEffectiveMonsterStats(game,enemy,monster);
   if(game.script?.survivorSourcePlan){
-    const raw=renewalMonsterAttackRoll(original,"weapon",ge());
-    if(raw!==null)return Math.max(1,Math.round(raw*game.mobDmg*(enemy.survivorGrowth??1)*(enemy.survivorMvpPowerUntil>game.time?3:1)));
+    const raw=renewalMonsterAttackRoll(original,"weapon",roll());
+    if(raw!==null)return Math.max(1,Math.round(raw*game.mobDmg*(enemy.survivorGrowth??1)*power));
   }
   if(survivorExpeditionMonster(game,enemy)?.Modes?.Mvp){
     nativeDamage=enemy.def.damage*game.mobDmg;
   }
-  return renewalScaledMonsterNormalAttack(original,enemy.def.damage,nativeDamage,ge())??nativeDamage;
+  const scaled=renewalScaledMonsterNormalAttack(original,enemy.def.damage,nativeDamage,roll())??nativeDamage;
+  return scaled*power;
 }
 function survivorCardSpiritSpheres(game){
   return (game.survivorCardSpiritSpheres??[]).filter(until=>until>game.time);
@@ -835,7 +841,7 @@ function survivorOriginalMvpBrain(enemy){
       const damage=damageForRoll?damageForRoll(raw):raw*ratio;
       const ranged=drain&&Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)>3*32;
       for(let hit=0;hit<hits&&alive(game);hit++){
-        game.hurtPlayer(damage*game.mobDmg*(weapon&&enemy.survivorMvpPowerUntil>game.time?3:1),enemy,false,element,false,ranged,area,
+        game.hurtPlayer(damage*game.mobDmg*(weapon?survivorMvpWeaponPower(game,enemy):1),enemy,false,element,false,ranged,area,
           kind==="magic"?(area?"magic":"singleMagic"):"weapon",ignoreMdef,
           drain?amount=>{enemy.hp=Math.min(enemy.maxHp,enemy.hp+amount);}:undefined);
       }

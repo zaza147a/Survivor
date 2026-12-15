@@ -1519,3 +1519,8 @@
 
 - 正式單人遠征的 MVP 普攻使用原始 `AttackDelay`，在近身與遠距入口皆採秒數，不混用 `AttackMotion` 或素材動畫時長。固定 Pandas `db/re/mob_db.yml` 核對獸人酋長 1248ms、古埃及王 854ms，與現有怪物資料一致。普通怪物沿用現有間隔。
 - 獸人酋長加速術按等級計算 AGI（2 + 等級）與持續時間（40 + 20 × 等級 秒），沿用移動延遲 ×0.75，維持怪物原始普攻間隔。瀏覽器案例加入 Lv10、AGI +12、240 秒、移動速度及普攻間隔驗證，[MVP Chromium CI 49445517842](https://github.com/zaza147a/Survivor/actions/runs/49445517842) 通過，驗證加速術前後兩隻首領的原始普攻間隔，古埃及王仍維持固定站位。本機 1,990 項回歸、正式建置及 [GitHub 核心 CI 49445517828](https://github.com/zaza147a/Survivor/actions/runs/49445517828) 皆通過。未部署。
+
+### 2026-12-15 獸人酋長爆氣與治癒術
+
+- 固定 Pandas `skill.cpp`、`battle.cpp`、`status.cpp` 與 `db/re/skill_db.yml` 確認爆氣 Lv5 持續 25 秒，物理 ATK +200%、HIT +100%。修正既有地圖的普攻路徑漏吃爆氣；固定資料怪物池與物理技能也共用同一倍率，魔法維持原判定。治癒術 Lv11 依 `conf/battle/skill.conf` 回復 9999，受 MaxHP 上限。
+- 本機 1,990 項回歸及正式建置核心通過。MVP Chromium 增加獸人酋長實際施放治癒術與爆氣，核對回血差值與爆氣前後的同骰傷害及 HIT。遠端 CI 待確認。未部署。
