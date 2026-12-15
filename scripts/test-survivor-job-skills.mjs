@@ -48,7 +48,7 @@ const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 310);
+  assert.equal(Object.keys(renewal).length, 309);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form === 'dancer' ? 'bard' : form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -830,26 +830,18 @@ test("manual relocation follows facing and respects walkability and active casti
  assert.equal(player.y,100);
 });
 
-test('Manual Estimation only works when learned and active, skips unverified or hidden targets',()=>{
- const unknown={def:{id:'unknown'},x:10,y:0};
- const hidden={def:{id:'poring'},hiddenUntil:10,x:20,y:0};
- const blocked={def:{id:'poring'},x:30,y:0};
- const target={def:{id:'poring'},hp:42,maxHp:55,x:40,y:0};
- const output=[];
- const game={state:'playing',time:1,player:{x:0,y:0},loadout:{survivorEstimation:false},priorityEnemies:()=>[unknown,hidden,blocked,target],walk:{lineClear:(x,y,tx)=>tx!==30},survivorShowMonsterInfo:info=>output.push(info)};
- assert.equal(abilities.survivorRenewalAllowed('ro_wz_estimation'),true);
- assert.equal(abilities.survivorAttackCard('ro_wz_estimation'),false);
- assert.equal(abilities.survivorAutomaticSupport('ro_wz_estimation'),false);
- assert.equal(registry.ro_wz_estimation.create().aim(game),null);
- assert.equal(abilities.survivorManualEstimation(game),false);
- game.loadout.survivorEstimation=true;
- assert.equal(abilities.survivorManualEstimation(game),true);
- assert.equal(output.length,1);
- assert.equal(output[0].hp,42);
- assert.equal(output[0].attributeRates.Wind,175);
- assert.equal(Object.keys(output[0].attributeRates).length,9);
- game.state='over';
- assert.equal(abilities.survivorManualEstimation(game),false);
+test('怪物情報已停用，舊存檔亦不可手動施放',()=>{
+ const id="ro_wz_estimation";
+ assert.equal(abilities.survivorRenewalAllowed(id),false);
+ assert.equal(abilities.survivorAttackCard(id),false);
+ assert.equal(abilities.survivorAutomaticSupport(id),false);
+ assert.ok(survivorSkillCatalog.removed.includes(id));
+ for(const job of ["wizard","sage"]){
+  assert.ok(!survivorSkillTree.jobs[job].skills.some(row=>row.id===id));
+  assert.ok(!abilities.survivorCatalogJobPool(job).includes(id));
+  assert.equal(abilities.survivorEstimationLearned({job,roSkills:{[id]:1}}),false);
+ }
+ assert.equal(abilities.survivorManualEstimation({state:"playing",loadout:{survivorEstimation:true}}),false);
 });
 
 test('Ice Wall damage restores only destroyed cells and old timers cannot damage replacement walls',()=>{
@@ -4279,8 +4271,8 @@ test("Steal and Gank use support and passive registration rather than attack car
  for(const id of ["steal","ro_rg_snatcher"]){assert.ok(abilities.survivorRenewalAllowed(id));assert.ok(!abilities.survivorAttackCard(id));}
 });
 
-test("all 310 Renewal entries classified; utility skills never create combat weapons",()=>{
- assert.equal(Object.keys(renewal).length,310);
+test("all 309 Renewal entries classified; utility skills never create combat weapons",()=>{
+ assert.equal(Object.keys(renewal).length,309);
  assert.equal(Object.values(renewal).filter(skill=>skill.kind==="review").length,0);
  for(const id of ["discount","overcharge","ore_discovery","ro_rg_plagiarism"]){
   assert.equal(abilities.survivorRenewalAllowed(id),false,id);
