@@ -1,5 +1,5 @@
 import {renewalRankedSkillHitChance,renewalVariableCastFactor,renewalTargetDefensePenetration,renewalTargetIgnoresPhysicalDefense} from "./survivor-renewal-stats.mjs";
-import {renewalCanonicalElement,renewalAffinityMultiplier,renewalApplyDefenseRates,renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalCollectEquipmentSkills,renewalPlayerStatusBlocks,survivorBladeStopEnemyLocked,renewalBaseStats as baseForCardTest} from './survivor-renewal-stats.mjs';
+import {renewalEffectiveMonsterStats,renewalCanonicalElement,renewalAffinityMultiplier,renewalApplyDefenseRates,renewalPlayerDerivedStats,renewalCollectCardFlatBonuses,renewalCollectEquipmentSkills,renewalPlayerStatusBlocks,survivorBladeStopEnemyLocked,renewalBaseStats as baseForCardTest} from './survivor-renewal-stats.mjs';
 import './native-host.mjs';
 import {availableJobs} from './survivor-ro-skill-tree.mjs';
 import {inheritedSkills, learnJobSkill, plagiarismRank, selectPlagiarism} from './survivor-ro-job-progress.mjs';
@@ -22,7 +22,7 @@ const playedSounds = [];
 const scope = {
   Wt, za, It, we: registry, ao, VE, survivorSkillCatalog, survivorWeaponAttackKeys,
   survivorSkillTree, inheritedSkills, plagiarismRank, renewalCollectEquipmentSkills, zo: () => [],
-  renewalCanonicalElement,renewalMonsterRecord,renewalAttributeRate,renewalAffinityMultiplier,renewalPlayerStatusBlocks,survivorBladeStopEnemyLocked,renewalVariableCastFactor,
+  renewalEffectiveMonsterStats,renewalCanonicalElement,renewalMonsterRecord,renewalAttributeRate,renewalAffinityMultiplier,renewalPlayerStatusBlocks,survivorBladeStopEnemyLocked,renewalVariableCastFactor,
   survivorMonsterCatalog:read('./survivor-renewal-monsters.json').monsters,
   survivorMonsterMapping:read('./survivor-renewal-monster-map.json').mapping,
   survivorAttributeTable:read('./survivor-renewal-attributes.json').table,
