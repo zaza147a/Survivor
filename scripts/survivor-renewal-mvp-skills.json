@@ -215,7 +215,7 @@
         "skillId": 17,
         "key": "MG_FIREBALL",
         "state": "chase",
-        "level": 43,
+        "level": 44,
         "rate": 2000,
         "castMs": 0,
         "delayMs": 5000,
@@ -1325,7 +1325,7 @@
         "skillId": 17,
         "key": "MG_FIREBALL",
         "state": "chase",
-        "level": 43,
+        "level": 44,
         "rate": 4000,
         "castMs": 0,
         "delayMs": 0,
@@ -1348,7 +1348,7 @@
         "skillId": 17,
         "key": "MG_FIREBALL",
         "state": "chase",
-        "level": 43,
+        "level": 44,
         "rate": 10000,
         "castMs": 0,
         "delayMs": 0,
@@ -4516,6 +4516,18 @@
       "repository": "PandasWS/Pandas",
       "commit": "292be125d3ad516dc20f4e183a3ab80a0fb918d5",
       "path": "db/re/mob_skill_db.txt"
+    }
+  },
+  "overrides": {
+    "pandasFixedFireball": {
+      "sourceCommit": "292be125d3ad516dc20f4e183a3ab80a0fb918d5",
+      "source": "db/re/mob_skill_db.txt",
+      "monsters": [
+        1086,
+        1115
+      ],
+      "key": "MG_FIREBALL",
+      "level": 44
     }
   }
 }
