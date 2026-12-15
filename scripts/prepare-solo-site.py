@@ -1141,7 +1141,7 @@ function survivorOriginalMvpBrain(enemy){
         # All implemented combat maps are selectable; gear score is advisory only.
         ('return{needMvp:i,mvpOk:r,gsOk:l,jobOk:c,unlocked:r&&l&&c,cleared:Xm(n,s.mvp.id),storyOk:u,closed:h}', 'return{needMvp:null,mvpOk:true,gsOk:true,jobOk:true,unlocked:true,cleared:Xm(n,s.mvp.id),storyOk:true,closed:false}'),
         ('this.jobCap=t.jobCap??1/0,this.jobMult=(t.jobExp??1)*Math.max(1,t.count??1)**-.5', 'this.jobCap=Infinity,this.jobMult=1'),
-        ('async function et(a,e,t,s=!1){', 'async function et(a,e,t,s=!1){if(survivorSolo)throw new Error("Solo mode: online services are unavailable");'),
+        ('async function et(a,e,t,s=!1){', 'async function et(a,e,t,s=!1){if(survivorSolo)throw new Error("單人模式無法使用線上服務");'),
         ('HB(),at.enabled=!0,', 'at.enabled=!1,'),
         ('Gt=ZK(),ec||$d().then(_V);', 'Gt=ZK();'),
         ('bV(),ec||G4(),', 'Eo({lang:"zh-TW"}),bV(),survivorMount(),'),
@@ -1371,7 +1371,7 @@ function survivorRenderSkillTree(character,save){
   for(const target of [...firstJobs,...Object.keys(secondParents)]){
     const option=document.createElement("option");option.value=target;
     const unlocked=canSwitchJob(target,progress);
-    option.textContent=La(_e(target),character.look.gender)+(unlocked?"":"（需前置 Job50）");
+    option.textContent=La(_e(target),character.look.gender)+(unlocked?"":"（需前置職業等級 50）");
     option.disabled=!unlocked;selector.append(option);
   }
   selector.value=job;selector.style.flex="1";selector.style.minHeight="40px";
