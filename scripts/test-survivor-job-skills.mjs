@@ -1643,6 +1643,15 @@ test("left and right hand mastery coefficients remain independent",()=>{
  }
  const both=abilities.survivorDualHandDamage(1000,1000,5,5);
  assert.equal(both.right+both.left,1800);
+ const odd=abilities.survivorDualHandDamage(101,101,0,0);
+ assert.equal(odd.right,50);
+ assert.equal(odd.left,30);
+ const minimum=abilities.survivorDualHandDamage(1,1,0,0);
+ assert.equal(minimum.right,1);
+ assert.equal(minimum.left,1);
+ const miss=abilities.survivorDualHandDamage(0,0,5,5);
+ assert.equal(miss.right,0);
+ assert.equal(miss.left,0);
  for(const id of ["ro_as_right","ro_as_left"]){
   assert.equal(registry[id].kind,"passive");
   assert.equal(abilities.survivorAttackCard(id),false);
