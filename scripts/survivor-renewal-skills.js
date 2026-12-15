@@ -339,11 +339,11 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_bs_adrenaline2") return "需要鐵匠靈魂，10秒內縮短適用近戰武器與法杖的共用攻擊後延遲，不與速度激發疊加。";
   if (id === "ro_bs_adrenaline") return "使用斧頭或鈍器時縮短普攻與物理、魔法攻擊技能的共用攻擊後延遲，不改變技能獨立冷卻或詠唱。";
   if (id === "ro_bs_overthrust") return "暫時增加物理普攻倍率 " + (5*rank) + " 個百分點；技能傷害及武器破壞尚未接入。";
-  if (id === "weapon_perfection") return "短時間內無視武器體型懲罰（目前僅原版單武器普攻）。";
-  if (id === "ro_bs_maximize") return "短時間內武器ATK浮動取最大值（目前僅原版單武器普攻，暫不消耗SP）。";
+  if (id === "weapon_perfection") return "短時間內無視武器體型懲罰（適用已接入原版武器結算的普攻及物理技能）。";
+  if (id === "ro_bs_maximize") return "短時間內武器ATK浮動取最大值（適用已接入原版武器結算的普攻及物理技能，不消耗SP）。";
   if (id === "ro_bs_hammerfall") return "指定地面5×5格，1秒後以 "+survivorRenewalValue(skill.stunChance,rank)+"％基礎機率暈眩敵人4.5秒，不造成傷害。";
   if (id === "ro_wz_quagmire") return "指定地面形成泥沼，持續 "+survivorRenewalValue(skill.duration,rank)/1000+" 秒，最多3區；怪物移速降低，原版AGI/DEX降低 "+10*rank+" 點。";
-  if (id === "ro_wz_estimation") return "手動查詢附近怪物的原版能力、屬性及目前HP，不造成傷害。";
+  if (id === "ro_wz_estimation") return "此技能已移除。";
   if (id === "sight") return "維持10秒火狩狀態，偵測周圍隱匿敵人，供火之獵殺消耗。";
   if (id === "ro_wz_sightrasher") return "消耗火狩狀態，造成 "+survivorRenewalValue(skill.ratio,rank)+"％火屬性魔法傷害並擊退5格。";
   if (id === "lord_of_vermilion") return "指定地面造成總倍率 "+survivorRenewalValue(skill.ratio,rank)+"％風屬性魔法傷害，顯示20段，基礎黑暗機率 "+survivorRenewalValue(skill.blindChance,rank)+"％，持續18秒。";
