@@ -1566,3 +1566,6 @@
 
 ### 2026-12-15 魔力增幅範圍核對
 - 查核目前 survivor-job-skills.json、survivor-renewal-skill-db.json、survivor-ro-skill-tree.json、survivor-renewal-skills.js，未找到 HW_MAGICPOWER 或魔力增幅相關 ID／名稱。現行開放技能範圍暫不新增此技能；保留 twMagic 的參考參數與實測公式，日後開放相關技能再查持續及消耗規則。此項不阻擋現有技能驗收。接續物理乘區、破防及其他台服實測回歸。未部署。
+
+### 2026-12-15 怪物一般普攻抗性正式接線
+- e3f5cbd 物理抗性公式 CI 49478604686、ccbf04c 怪物專用抗性公式 CI 49484570269 均成功。此次將已映射怪物的普通攻擊在既有擲骰與難度倍率之後拆出前後 ATK，套用 twMonsterPhysicalResistance；跳過舊 affinity，保留原防具屬性、遠近距抗性、技能減傷與 DEF。未映射／陷阱／endless／不完整角色仍使用原路徑。MVP 特殊技能及暴擊路徑暫未接線。前後段以比例分配既有取整後傷害（避免無抗性時總傷害變動）；尚待建置後回歸與 CI，不宣稱實測通過。不合併、不部署。
