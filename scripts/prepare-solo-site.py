@@ -212,7 +212,8 @@ function survivorRenewalLoadout(character){
   const shield=equipped.find(entry=>entry.slot==="shield");
   const offhand=dualWield?survivorWeaponRecords.get(Number(shield.inst.itemId))?.SubType:null;
   const offhandWeapon=dualWield?{itemId:Number(shield.inst.itemId),quality:shield.inst.quality??0,refine:shield.inst.refine??0}:null;
-  return {level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,damageRates,affinityRates,statusRates,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand,offhandWeapon};
+  const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
+  return {level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,damageRates,affinityRates,statusRates,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand,offhandWeapon,offhandElement};
 }
 function survivorBasicAccuracy(game,enemy,damage,hit,roll=ge){
   if(damage<=0||!hit.src||hit.src!==game.basicAttack||hit.src!==game.weaponBasic||hit.final||hit.part||hit.survivorFireExtra)return null;
@@ -276,7 +277,7 @@ function survivorWeaponDamageRatio(game,enemy,critical,source){
 // Keep special skills and incomplete equipment on the existing path until audited.
 function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   const ctx=game.stats.ext?.renewalLoadout,stats=game.stats;
-  if(!accuracy||!ctx?.complete||ctx.dualWield||!ctx.mainWeapon||ctx.mainWeapon.refine>=16)return null;
+  if(!accuracy||!ctx?.complete||!ctx.mainWeapon||ctx.mainWeapon.refine>=16||ctx.dualWield&&(!ctx.offhandWeapon||ctx.offhandWeapon.refine>=16))return null;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   const item=survivorWeaponRecords.get(ctx.mainWeapon.itemId);
   const gear=renewalEquippedWeaponStats(item,ctx.mainWeapon);
@@ -296,11 +297,29 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   const group=(key,value)=>{const row=rates[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
   const equipAtk=(ctx.equipAtk??0)+(stats.ext.renewalConditional?.baseAtk??0);
-  const result=twPhysical({statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:neutral/100,element:attr/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),atkRate:damageRates.atkRate??0,rangeRate:ranged?damageRates.rangedDamage??0:damageRates.meleeDamage??0,criticalRate:damageRates.criticalDamage??0,critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreDefense:survivorFusionWeaponHit(game,hit)});
+  const inputs={statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:neutral/100,element:attr/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),atkRate:damageRates.atkRate??0,rangeRate:ranged?damageRates.rangedDamage??0:damageRates.meleeDamage??0,criticalRate:damageRates.criticalDamage??0,critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreDefense:survivorFusionWeaponHit(game,hit)};
+  const result=twPhysical(inputs);
   if(!result)return null;
+  let settled=result.damage;
+  if(ctx.dualWield){
+    const leftItem=survivorWeaponRecords.get(ctx.offhandWeapon.itemId);
+    const leftGear=renewalEquippedWeaponStats(leftItem,ctx.offhandWeapon);
+    if(!leftGear)return null;
+    const leftSize=renewalWeaponSizeRate(leftItem.SubType,monster.Size);
+    const leftElement=renewalCanonicalElement(game.survivorMildWind??(hit.element&&element!==renewalCanonicalElement(ctx.attackElement??"Neutral")?hit.element:ctx.offhandElement??"Neutral"));
+    const leftAttr=renewalAttributeRate(survivorAttributeTable,leftElement,target.Element,target.ElementLevel);
+    if(leftSize===null||leftAttr===null||leftAttr<0)return null;
+    const leftOver=leftGear.overrefine>0?1+Math.floor(ge()*leftGear.overrefine):0;
+    const leftWeapon=twWeaponAtk({base:leftGear.itemAtk,primary:stats.str,level:leftGear.weaponLevel,refineAtk:leftGear.refineAtk,overrefineAtk:leftOver,size:stats.ext.renewalIgnoreSize||ctx.cardSpecial?.noSizeFix?1:leftSize/100,roll:ge(),maximize:!!stats.ext.renewalMaximize,critical:false});
+    if(!leftWeapon)return null;
+    const left=twPhysical({...inputs,hand:"left",weaponAtk:leftWeapon.damage,element:leftAttr/100,critical:false});
+    if(!left)return null;
+    const hands=survivorDualHandDamage(result.damage,left.damage,stats.ext.renewalRightMastery,stats.ext.renewalLeftMastery);
+    settled=hands.right+hands.left;
+  }
   const activeWeapon=game.weapons?.find(weapon=>weapon.id===game.basicAttack);
   const upgradeRate=1+(activeWeapon?.mod(game).dmg??0);
-  return result.damage*accuracy.profile.multiplier*upgradeRate*survivorTaiwanRunDamageMultiplier(game,enemy,hit);
+  return settled*accuracy.profile.multiplier*upgradeRate*survivorTaiwanRunDamageMultiplier(game,enemy,hit);
 }
 function survivorTaiwanRunDamageMultiplier(game,enemy,hit){
   const definitionRate=coffeeEffects(game,hit.src)?.damage??1;
