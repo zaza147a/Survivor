@@ -88,8 +88,17 @@ const fixedMvpAttacks = Object.freeze({
   "NPC_GUIDEDATTACK:5": {kind:"weapon",element:"neutral",rate:100,hits:1,range:7,radius:40,ignoreFlee:true},
   "NPC_PULSESTRIKE:5": {kind:"weapon",element:"neutral",rate:500,hits:1,range:7,radius:224,selfArea:true},
   "NPC_HELLJUDGEMENT:10": {kind:"weapon",element:"neutral",rate:1000,hits:1,range:14,radius:448,selfArea:true},
+  "NPC_COMBOATTACK:2": {kind:"weapon",element:"neutral",rate:150,hits:3,range:7,radius:40,splitTotal:true},
   "NPC_WATERATTACK:5": {kind:"weapon",element:"water",rate:500,hits:1,range:7,radius:40},
 });
 export function fixedMvpAttack(key, level) {
   return fixedMvpAttacks[key+":"+level] ?? null;
+}
+
+// Fixed source ranks: Earthquake uses the legacy physical base in pinned Pandas.
+// The source explicitly notes that the Renewal-specific variant is unimplemented.
+export function fixedMvpEarthquake(level) {
+  if(level===2)return {rate:500,radius:7*32,hits:3,interval:.3};
+  if(level===5)return {rate:1000,radius:13*32,hits:3,interval:.3};
+  return null;
 }
