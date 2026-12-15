@@ -909,3 +909,12 @@ test("equipment sleep silence and poison share landed attack and immunity gates"
  const boss={hp:100,def:{boss:true}};proc(game,boss,hit,10,()=>0);assert.equal(boss.survivorSleepUntil,undefined);
  assert.equal(calls.length,2);
 });
+
+import {renewalGearMovementRate} from "./survivor-renewal-stats.mjs";
+test("gear movement bonus is collected without duplicating card effects",()=>{
+ const item=id=>Object.values(items.items).find(row=>row.Id===id);
+ assert.equal(renewalGearMovementRate([item(1363)]),25);
+ assert.equal(renewalGearMovementRate([item(4131)]),0);
+ assert.equal(renewalGearMovementRate([item(1363),item(4131)]),25);
+ assert.equal(renewalGearMovementRate([]),0);
+});
