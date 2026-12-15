@@ -50,3 +50,12 @@ export function mvpDirectWeaponSkill(key, level) {
   if(key==="NPC_BLOODDRAIN")return {range:7,rate:100*level,element:"dark"};
   return null;
 }
+
+
+// All three Renewal bolts deal 100% MATK per hit, with one hit per skill level.
+// Keep monster skill levels independent of the player's learning cap.
+export function mvpBoltSkill(key, level) {
+  const element = {MG_FIREBOLT:"fire",MG_COLDBOLT:"water",MG_LIGHTNINGBOLT:"wind"}[key];
+  if (!element || !Number.isInteger(level) || level < 1) return null;
+  return {range:9,rate:100,hits:level,element};
+}
