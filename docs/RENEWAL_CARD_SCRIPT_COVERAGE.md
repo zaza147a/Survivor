@@ -1,6 +1,6 @@
 # 掉落卡片腳本覆蓋清單
 
-依 `scripts/survivor-renewal-drop-items.json` 的卡片分類列出 114 張，保留完整腳本（含條件、`bonus`、`bonus2–5`、`skill` 與自詠），供後續按指令批次核對。來源資料包含候選區域，實際可取得仍取決於怪物池、卡片註冊及圖卡。標為「待核對」表示已盤點腳本，仍需追蹤解析、裝備及實戰路徑。
+依 `scripts/survivor-renewal-drop-items.json` 的卡片分類列出 115 張，保留完整腳本（含條件、`bonus`、`bonus2–5`、`skill` 與自詠），供比對來源。維護範圍以已開放遠征的實際怪物池與首領為準。來源資料包含候選區域，實際可取得仍取決於怪物池、卡片註冊及圖卡。標為「待核對」表示已盤點腳本，仍需追蹤解析、裝備及實戰路徑。
 
 依既定規則刻意停用 SP 相關效果與瞬間移動。受擊硬直不使用，霸體延後。卡片自身的反射效果保留，須各自核對。
 
@@ -68,6 +68,7 @@
 | 4094 | Archer Skeleton Card | 待核對 | `bonus bLongAtkRate,10;` |
 | 4095 | Marse Card | 待核對 | `bonus2 bSubEle,Ele_Water,30;`<br>`bonus bFlee,5;` |
 | 4098 | Dokebi Card | 待核對 | `bonus bDefEle,Ele_Wind;`<br>`bonus bDef,1;` |
+| 4091 | Kobold Card | 已接入開放遠征掉落 | `bonus bStr,1;`<br>`bonus bCritical,4;` |
 | 4100 | Sohee Card | 待核對 | `bonus bMaxSPrate,15;`<br>`bonus bSPrecovRate,3;` |
 | 4102 | Whisper Card | 待核對 | `bonus bFlee,20;`<br>`bonus2 bSubEle,Ele_Ghost,-50;` |
 | 4103 | Horong Card | 待核對 | `skill "MG_SIGHT",1;` |

@@ -1086,7 +1086,8 @@ test('Survivor affixes use unique six-stat keys and quality-specific counts',()=
 test('Original card parser preserves distinct effect types and unsupported conditions',()=>{
  const records=Object.values(read('./survivor-renewal-drop-items.json').items).filter(x=>x.Type==='Card');
  const card=id=>renewalCardEffects(records.find(x=>x.Id===id));
- assert.equal(records.length,114);
+ assert.equal(records.length,115);
+ assert.deepEqual(card(4091).effects,{str:1,critical:4});
  assert.equal(card(4001).effects.luk,2);
  assert.equal(card(4001).effects.perfectFlee,1);
  assert.equal(card(4035).indexed.damageRace.DemiHuman,20);
@@ -1648,6 +1649,7 @@ test("left and right hand mastery coefficients remain independent",()=>{
  }
  const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
  assert.match(generator,/survivorDualHandDamage\(rr\.damage\+total-old,lr\.damage/);
+ assert.match(generator,/renewalEquippedWeaponRoll\(left,context\.offhandWeapon,game\.stats,monster\.Size,\{\.\.\.options,critical:false\},ge\)/);
 });
 
 test("Sonic Acceleration affects Sonic Blow damage only",()=>{

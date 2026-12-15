@@ -256,7 +256,7 @@ function survivorWeaponDamageRatio(game,enemy,critical,source){
     if(!rg||!lg)return 1;
     const options={critical,maximize:game.stats.ext.renewalMaximize===true,ignoreSize:game.stats.ext.renewalIgnoreSize===true||game.stats.ext.renewalLoadout?.cardSpecial?.noSizeFix===true};
     const rr=renewalEquippedWeaponRoll(right,context.mainWeapon,game.stats,monster.Size,options,ge);
-    const lr=renewalEquippedWeaponRoll(left,context.offhandWeapon,game.stats,monster.Size,options,ge);
+    const lr=renewalEquippedWeaponRoll(left,context.offhandWeapon,game.stats,monster.Size,{...options,critical:false},ge);
     if(!rr||!lr)return 1;
     const old=rg.itemAtk+rg.refineAtk+lg.itemAtk+lg.refineAtk;
     const total=game.stats.atk;
@@ -526,6 +526,12 @@ function survivorMonsterExperience(game,enemy){
   game.charExp.kill(original?.Level??enemy.def.level,(original?.BaseExp??enemy.def.exp)*multiplier,
     original ? original.JobExp*multiplier : undefined);
 }
+function survivorOpenMapCardId(nativeId){
+  const id=dg[nativeId];
+  if(id===95092||id===95093)return 4091;
+  if(nativeId==="tarou_bite"||nativeId==="tarou_plague"||nativeId==="tarou_burrow")return 4028;
+  return id;
+}
 function survivorDropMonsterLoot(game,enemy,monster,quality,rng=ge){
   const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng});
   const mimicCount=game.stats?.ext?.renewalLoadout?.cardSpecial?.mimicCount??0;
@@ -635,6 +641,7 @@ function survivorRefreshRenewalStats(stats){
     # Keep chests, meat and gems on the run's normal reward path.
     source = replace_once(source, 'const c=i*(this.coop&&!e.elite&&!e.def.boss?',
                           'const renewalLoot=survivorExpeditionMonster(this,e);const c=i*(this.coop&&!e.elite&&!e.def.boss?')
+    source = replace_once(source, 'const o=dg[e.def.id],i=Dr(this.difficulty)', 'const o=this.script?.survivorExpeditionVersion===1?survivorOpenMapCardId(e.def.id):dg[e.def.id],i=Dr(this.difficulty)')
     source = replace_once(source, '),u=l||e.def.boss&&this.difficulty.easy===1?0:', '),u=l||renewalLoot||e.def.boss&&this.difficulty.easy===1?0:')
     source = replace_once(source, 'f=!!e.def.boss;for(const k of l?[]:qi[e.def.id]??[])',
                           'f=!!e.def.boss;if(renewalLoot&&!l)survivorDropMonsterLoot(this,e,renewalLoot,Math.min(4,BE(m,this.difficulty.easy===1,this.t3n,this.t3Loot)));for(const k of l||renewalLoot?[]:qi[e.def.id]??[])')

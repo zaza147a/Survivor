@@ -55,7 +55,7 @@ const impactEntry = "function coffeePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase};';
+source += '\nexport const survivorAudit={survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -324,6 +324,45 @@ function verifyStartingCombatAndMonsterStats() {
   assert.deepEqual(crampExtra(true,[.0299,.9999]),[500,2]);
 
   const manifest=json("manifest.json");
+  const mapping=JSON.parse(readFileSync(new URL("./survivor-renewal-monster-map.json",import.meta.url),"utf8")).mapping;
+  const items=JSON.parse(readFileSync(new URL("./survivor-renewal-drop-items.json",import.meta.url),"utf8")).items;
+  const openEnemies=new Set();
+  for(const [region,base] of Object.entries(q.pt)){
+    if(!q.supportsTimedSoloExpedition(base))continue;
+    const expedition=q.survivorExpeditionBase(base,region);
+    for(const wave of expedition.waves)for(const id of wave.pool)openEnemies.add(id);
+    for(const boss of expedition.bosses)openEnemies.add(boss.id);
+    for(const map of q.survivorReadyMaps(region)){
+      for(const row of map.monsters)openEnemies.add(row.id);
+      for(const id of [...map.bosses,...map.mvps])openEnemies.add(id);
+    }
+  }
+  const openCards=new Set(), fallbackCards=new Set(), missing=[], withoutMapping=[];
+  for(const nativeId of openEnemies){
+    const original=catalog[mapping[nativeId]];
+    let cardIds, available;
+    if(original){
+      cardIds=(original.Drops??[]).map(drop=>items[drop.Item]).filter(item=>item?.category==="card").map(card=>card.Id);
+      pickups.length=0;
+      q.survivorDropMonsterLoot({dropPickup:(...drop)=>pickups.push(drop)},
+        {x:0,y:0,def:{id:nativeId}},original,0,()=>0);
+      available=new Set(pickups.filter(drop=>drop[0]==="card").map(drop=>drop[4]));
+    }else{
+      const cardId=q.survivorOpenMapCardId(nativeId);
+      cardIds=cardId?[cardId]:[];
+      available=new Set(cardIds.filter(id=>q.Zt[id]));
+      if(!cardIds.length)withoutMapping.push(nativeId);
+      for(const id of cardIds)fallbackCards.add(id);
+    }
+    for(const id of cardIds){
+      openCards.add(id);
+      const art=manifest.cards[id]?.image;
+      if(!available.has(id)||!art||!existsSync(new URL(art,prefix)))missing.push(nativeId+":"+id);
+    }
+  }
+  console.log("Open expedition cards:",openCards.size,"from",openEnemies.size,"enemies; legacy drop table:",fallbackCards.size,
+    "unmapped without a native card:",withoutMapping.join(",")||"none");
+  assert.deepEqual(missing,[], "Missing card drops or images in open expeditions");
   const bossCards=JSON.parse(readFileSync(new URL("./survivor-open-region-boss-cards.json",import.meta.url),"utf8")).rows;
   for(const {id,nativeId,cards} of bossCards){
     pickups.length=0;

@@ -3,6 +3,21 @@
   "sourceLicense": "GPL-3.0-or-later (rAthena)",
   "unresolved": [],
   "items": {
+    "Kobold_Card": {
+      "Id": 4091,
+      "AegisName": "Kobold_Card",
+      "source": "item_db_etc.yml",
+      "Name": "Kobold Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "Script": "bonus bStr,1;\nbonus bCritical,4;",
+      "npcSell": 10,
+      "category": "card"
+    },
     "Cotton_Shirt": {
       "Id": 2301,
       "AegisName": "Cotton_Shirt",
