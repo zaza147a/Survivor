@@ -1578,6 +1578,19 @@ function survivorCollectDirectReward(game,kind,value,ref,quality,src){
     ):
         source = replace_once(source, old, localized)
 
+    # The built-in guide uses the same terminology as the live panels.
+    for old, localized in (
+        ('需要 <b>基本 Lv ${o}</b>', '需要 <b>基本等級 ${o}</b>'),
+        ('<b>🧍 Base Lv</b>', '<b>🧍 基本等級</b>'),
+        ('<b>🎓 Job Lv</b>', '<b>🎓 職業等級</b>'),
+        ('升級速度是基本 Lv', '升級速度是基本等級'),
+        ('xLabel:"Base Lv"', 'xLabel:"基本等級"'),
+        ('Wa(["Lv","EXP"],a,"wk-compact")', 'Wa(["等級","經驗值"],a,"wk-compact")'),
+        ('t.name,`Job Lv ${pt[t.id].jobCap}`', 't.name,`職業等級 ${pt[t.id].jobCap}`'),
+        ('i.push(`Job Lv ${e.jobLvMin}`)', 'i.push(`職業等級 ${e.jobLvMin}`)'),
+    ):
+        source = replace_once(source, old, localized)
+
     # Carry unspent run Zeny through the existing guarded settlement paths.
     source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:a.zeny,killsBy:Object.fromEntries(a.killsBy??[])')
     source = replace_once(source, 'baseExp:W.charExp.base,jobExp:W.charExp.job,killsBy:Object.fromEntries(W.killsBy)', 'baseExp:W.charExp.base,jobExp:W.charExp.job,zeny:W.zeny,killsBy:Object.fromEntries(W.killsBy)')
