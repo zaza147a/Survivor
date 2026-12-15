@@ -676,7 +676,7 @@ test('Estimation exposes verified original monster information without changing 
  const weapon={id:'ro_wz_estimation'},skill=renewal.ro_wz_estimation;
  const cast=()=>abilities.survivorEstimationCast(game,weapon,skill,target);
  assert.equal(cast(),true);
- assert.equal(output.pop().attributeRates.Wind,150);
+ assert.equal(output.pop().attributeRates.Wind,175);
  game.survivorMonsterInfo=()=>({Id:1002,Name:'Poring',Level:1,Size:'Medium',Defense:2,MagicDefense:5,Race:'Plant',Element:'Water',ElementLevel:1});
  game.survivorAttributeRate=element=>element==='Wind'?175:element==='Water'?-25:undefined;
  assert.equal(cast(),true);
@@ -845,7 +845,7 @@ test('Manual Estimation only works when learned and active, skips unverified or 
  assert.equal(abilities.survivorManualEstimation(game),true);
  assert.equal(output.length,1);
  assert.equal(output[0].hp,42);
- assert.equal(output[0].attributeRates.Wind,150);
+ assert.equal(output[0].attributeRates.Wind,175);
  assert.equal(Object.keys(output[0].attributeRates).length,9);
  game.state='over';
  assert.equal(abilities.survivorManualEstimation(game),false);
@@ -2975,7 +2975,8 @@ test("Lex Aeterna doubles one landed classified hit per enemy, not fixed, zero o
   game.time=12;
   assert.equal(damage(game,{survivorLexUntil:12},50,{survivorAttackKind:"magic"}),50);
   const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
-  assert.match(generator,/h\?0:Math.max\(1,Math.round\(survivorLexDamage\(this,e,survivorTaiwanBasicDamage\(/);
+  assert.match(generator,/if\(!h&&\(survivorTaiwanDamage===0\|\|/);
+  assert.match(generator,/survivorLexDamage\(this,e,survivorTaiwanDamage\?\?/);
 });
 
 

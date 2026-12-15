@@ -3274,7 +3274,7 @@ function survivorInvestigate(game,weapon,target,rank){
   const locked=survivorBladeStopActive(game)&&game.survivorBladeStop.enemy===target;
   const damage=Math.round(Math.max(0,game.stats.atk)*rank*Math.max(0,rate??100)/100*(1+(mod.dmg??0))*(locked?1.5:1));
   if(locked)survivorBladeStopRelease(game);
-  if(damage>0)game.damageEnemy(target,damage,{...mod.hit,src:weapon.id,part:"技能",element:"neutral",survivorSwitchedElement:true,survivorAttackKind:"weapon"});
+  if(damage>0)game.damageEnemy(target,damage,{...mod.hit,src:weapon.id,part:"技能",element:"neutral",survivorSwitchedElement:true,survivorIgnoreElement:true,survivorAttackKind:"weapon"});
   if(game.fxRoom?.())coffeePlayImpact(game,target,"str_dkhit");
   return true;
 }

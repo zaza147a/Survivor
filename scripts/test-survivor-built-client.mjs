@@ -323,6 +323,19 @@ assert.equal(q.yg(shieldPreview).shield,true);
   assert.equal(q.survivorSrophoProc(game,enemy,leftOnly,100,()=>0),false);
   assert.equal(q.survivorGreatestGeneralProc(game,leftOnly,100,()=>0),false);
   assert.equal(q.survivorEquipmentAutocast(game,enemy,leftOnly,100),undefined);
+  // Undead 1 absorbs poison but is weak to holy. A negative right-hand
+  // property cannot force the left hand onto the native fallback lane.
+  const undead={def:{id:"zombie"},x:0,y:0};
+  ctx.attackElement="Poison";
+  ctx.offhandElement="Holy";
+  ctx.equipAtk=150;
+  const mixedHit={...hit,element:"poison"};
+  const oneHand=(rightLanded,leftLanded)=>q.survivorTaiwanBasicDamage(game,undead,mixedHit,{
+    critical:false,profile:{multiplier:1},rightLanded,leftLanded,
+  });
+  const absorbed=oneHand(true,false),holy=oneHand(false,true);
+  assert.ok(Number.isFinite(absorbed)&&holy>absorbed,JSON.stringify({absorbed,holy}));
+  assert.equal(oneHand(true,true),absorbed+holy);
 }
 
 // Actual generated normal incoming path: preserve the old total without resistance,
@@ -414,6 +427,10 @@ assert.equal(q.yg(shieldPreview).shield,true);
   const waterWithField=damage(water);
   delete stats.ext.renewalField;
   assert.equal(damage(water),waterWithField);
+  const undead={def:{id:"osiris"},x:0,y:0};
+  assert.equal(q.survivorTaiwanMagicDamage(game,undead,{...fire,element:"poison",survivorTaiwanRatio:10}),0);
+  assert.ok(q.survivorTaiwanMagicDamage(game,undead,{...fire,element:"poison",survivorTaiwanRatio:10,survivorIgnoreElement:true})>0);
+  assert.equal(q.survivorTaiwanMagicDamage(game,{def:{id:"ghostring"},x:0,y:0},{...fire,element:"neutral"}),0);
   const boss={def:{id:"eddga",boss:"mvp"},x:0,y:0};
   const raidDamage=(target)=>q.survivorTaiwanMagicDamage(game,target,water);
   for(const [target,ratio] of [[enemy,1.3],[boss,1.15]]){
@@ -608,6 +625,16 @@ function verifyStartingCombatAndMonsterStats() {
         }
       }
       const {x, y} = game.player;
+      if(job==="swordsman"){
+        const target=game.spawnBoss("osiris",x+110,y);
+        const hp=target.hp;
+        target.survivorLexUntil=game.time+10;
+        const blocked={src:"firebolt",element:"poison",survivorAttackKind:"magic"};
+        game.damageEnemy(target,1000,blocked);
+        game.damageEnemy(target,1000,{...blocked,survivorTaiwanRatio:10});
+        assert.equal(target.hp,hp,"negative affinity is zero in both generated magic lanes");
+        assert.equal(target.survivorLexUntil,game.time+10,"zero damage does not consume Lex");
+      }
       const primary = game.spawnEnemy("lunatic", game.mobHp, false, {x:x+44,y});
       const secondary = game.spawnEnemy("lunatic", game.mobHp, false, {x:x+60,y});
       assert.equal(primary.survivorWalkSpeed, 32000/catalog[1063].WalkSpeed);
