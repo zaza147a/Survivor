@@ -557,7 +557,7 @@ export function renewalEquipmentFlatBonuses(item){
  const commands=item.Script.split(";").map(c=>c.trim()).filter(Boolean);
  const safe=/^(?:bonus[2-5]?\s+b\w+(?:\s*,[^;{}]+)?|skill\s+"[A-Z0-9_]+"\s*,\s*\d+|\.@r\s*=\s*getrefine\(\))$/;
  if(commands.some(c=>!safe.test(c)))return {effects,unsupported:commands};
- const keys={bStr:"str",bAgi:"agi",bVit:"vit",bInt:"int",bDex:"dex",bLuk:"luk",bMaxHP:"maxHp",bMaxSP:"maxSp",bBaseAtk:"baseAtk",bMatk:"matk",bDef:"def",bMdef:"mdef",bHit:"hit",bFlee:"flee",bFlee2:"perfectFlee",bCritical:"critical"};
+ const keys={bStr:"str",bAgi:"agi",bVit:"vit",bInt:"int",bDex:"dex",bLuk:"luk",bMaxHP:"maxHp",bMaxHPrate:"maxHpRate",bMaxSP:"maxSp",bBaseAtk:"baseAtk",bMatk:"matk",bDef:"def",bMdef:"mdef",bHit:"hit",bFlee:"flee",bFlee2:"perfectFlee",bCritical:"critical"};
  for(const c of commands){
   const m=/^bonus\s+(b\w+)\s*,\s*(-?\d+)$/.exec(c);
   if(m&&Object.hasOwn(keys,m[1])){const key=keys[m[1]],n=Number(m[2]);if(Number.isSafeInteger(n))effects[key]=(effects[key]??0)+n;else unsupported.push(c);}
