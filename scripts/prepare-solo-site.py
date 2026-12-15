@@ -411,13 +411,13 @@ function survivorIncomingBaseDamage(game,enemy,nativeDamage,roll=ge){
   if(!monster)return nativeDamage*power;
   const original=survivorEffectiveMonsterStats(game,enemy,monster);
   if(game.script?.survivorSourcePlan){
-    const raw=renewalMonsterAttackRoll(original,"weapon",roll());
+    const raw=renewalMonsterAttackRoll(original,"weapon",enemy.survivorMvpMaximize?1-Number.EPSILON:roll());
     if(raw!==null)return Math.max(1,Math.round(raw*game.mobDmg*(enemy.survivorGrowth??1)*power));
   }
   if(survivorExpeditionMonster(game,enemy)?.Modes?.Mvp){
     nativeDamage=enemy.def.damage*game.mobDmg;
   }
-  const scaled=renewalScaledMonsterNormalAttack(original,enemy.def.damage,nativeDamage,roll())??nativeDamage;
+  const scaled=renewalScaledMonsterNormalAttack(original,enemy.def.damage,nativeDamage,enemy.survivorMvpMaximize?1-Number.EPSILON:roll())??nativeDamage;
   return scaled*power;
 }
 function survivorCardSpiritSpheres(game){
@@ -570,7 +570,7 @@ function survivorDropMonsterLoot(game,enemy,monster,quality,rng=ge){
 }
 function survivorMvpAttackInterval(game,enemy){
   const original=survivorExpeditionMonster(game,enemy);
-  return original?.Modes?.Mvp&&original.AttackDelay>0?original.AttackDelay/1000:null;
+  return original?.Modes?.Mvp&&original.AttackDelay>0?original.AttackDelay/1000*(enemy.survivorMvpQuickenUntil>game.time?.3:1):null;
 }
 function survivorMonsterMoveSpeed(enemy,time){
   if(survivorMonsterMapping[enemy.def.id]===1511)return 0;
@@ -787,11 +787,11 @@ function survivorMvpEffectiveDefender(game,enemy,monster){
 }
 function survivorOriginalMvpBrain(enemy){
   const id=survivorMonsterMapping[enemy.def.id];
-  if(id!==1190&&id!==1511&&id!==2202&&id!==1086&&id!==1115&&id!==1112)return null;
+  if(id!==1190&&id!==1511&&id!==2202&&id!==1086&&id!==1115&&id!==1112&&id!==1087)return null;
   const names={
     MG_FIREBOLT:"火箭術",MG_COLDBOLT:"冰箭術",MG_LIGHTNINGBOLT:"雷擊術",CR_SHIELDCHARGE:"盾擊",NPC_GROUNDATTACK:"地屬性攻擊",NPC_WATERATTACK:"水屬性攻擊",
     MC_MAMMONITE:"金錢攻擊",SM_MAGNUM:"怒爆",SM_BASH:"狂擊",MG_FIREBALL:"火球術",MG_FROSTDIVER:"冰凍術",
-    NPC_BLEEDING:"出血攻擊",AM_DEMONSTRATION:"火煙瓶投擲",WZ_WATERBALL:"水球術",BS_MAXIMIZE:"武器值最大化",
+    LK_SPIRALPIERCE:"螺旋擊刺",MG_THUNDERSTORM:"雷爆術",KN_TWOHANDQUICKEN:"雙手劍攻擊速度增加",NPC_BLEEDING:"出血攻擊",AM_DEMONSTRATION:"火煙瓶投擲",WZ_WATERBALL:"水球術",BS_MAXIMIZE:"武器值最大化",
     NPC_GUIDEDATTACK:"導引攻擊",NPC_COMBOATTACK:"連續攻擊",NPC_PULSESTRIKE:"脈震衝擊",NPC_HELLJUDGEMENT:"地獄審判",
     WZ_FIREPILLAR:"火柱攻擊",WZ_METEOR:"隕石術",NPC_EARTHQUAKE:"地震連繫",
     AL_HEAL:"治癒術",AL_INCAGI:"加速術",NPC_AGIUP:"敏捷提升",NPC_POWERUP:"爆氣",NPC_BLOODDRAIN:"吸血攻擊",WZ_STORMGUST:"暴風雪",
@@ -836,6 +836,7 @@ function survivorOriginalMvpBrain(enemy){
         }
         if(key==="NPC_AGIUP")enemy.survivorMvpNpcAgiUntil=game.time+(level===10?100:50);
         if(key==="BS_MAXIMIZE")enemy.survivorMvpMaximize=true;
+        if(key==="KN_TWOHANDQUICKEN")enemy.survivorMvpQuickenUntil=game.time+300;
         if(key==="NPC_POWERUP")enemy.survivorMvpPowerUntil=game.time+5*level;
       });
       return;
@@ -849,7 +850,7 @@ function survivorOriginalMvpBrain(enemy){
       const raw=renewalMonsterAttackRoll(stats,weaponBasis?"weapon":kind,weapon&&enemy.survivorMvpMaximize?1-Number.EPSILON:ge());
       if(raw===null)return;
       const damage=damageForRoll?damageForRoll(raw):raw*ratio;
-      const ranged=weapon&&Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)>3*32;
+      const ranged=weapon&&(fixedMvpAttack(key,level)?.forceRanged||Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)>3*32);
       for(let hit=0;hit<hits&&alive(game);hit++){
         game.hurtPlayer(damage*game.mobDmg*(weapon?survivorMvpWeaponPower(game,enemy):1),enemy,false,element,false,ranged,area,
           kind==="magic"?(area?"magic":"singleMagic"):"weapon",ignoreMdef,
@@ -913,7 +914,7 @@ function survivorOriginalMvpBrain(enemy){
       warn(attack.selfArea?enemy.x:x,attack.selfArea?enemy.y:y,attack.radius,warning,attack.element==="fire"?"fire":attack.element==="water"?"peach":"dust",()=>{
         const outer=attack.innerRadius!==undefined&&Math.hypot(game.player.x-x,game.player.y-y)>attack.innerRadius;
         const rate=outer?attack.outerRate:attack.rate;
-        const hit=()=>strike(1,attack.element,attack.kind,{hits:attack.hitInterval?1:attack.hits,area:!!attack.selfArea||attack.innerRadius!==undefined,damageForRoll:raw=>Math.trunc(Math.trunc(raw*rate/100)/(attack.splitTotal?attack.hits:1))});
+        const hit=()=>strike(1,attack.element,attack.kind,{hits:attack.hitInterval?1:attack.hits,area:!!attack.area||!!attack.selfArea||attack.innerRadius!==undefined,damageForRoll:raw=>Math.trunc(Math.trunc(raw*rate/100)/(attack.splitTotal?attack.hits:1))});
         if(attack.hitInterval){for(let i=0;i<attack.hits;i++)game.schedule(i*attack.hitInterval,()=>{if(alive(game))hit();});}
         else hit();
       });
