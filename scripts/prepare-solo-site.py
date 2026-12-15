@@ -874,7 +874,7 @@ const survivorPrimaryStatHelp={
     source = replace_once(source, "let q=C?0:p.def.speed", "let q=C||p.survivorAnkleUntil>this.time?0:survivorMonsterMoveSpeed(p,this.time)")
     source = replace_once(source, "n=e.stopped(this.time)?0:e.def.speed", "n=e.stopped(this.time)||e.survivorAnkleUntil>this.time?0:survivorMonsterMoveSpeed(e,this.time)")
     source = replace_once(source, 'e.hp-=y;const p=s.combo',
-                          'renewalWeaponKillHeal(this,e,s,y);e.hp-=y;if(y>0){survivorRecordMvpHit(this,e,s);e.survivorSleepUntil=0;survivorClearStone(this,e);}const p=s.combo')
+                          'renewalWeaponKillHeal(this,e,s,y,s.survivorWeaponRange??(survivorAccuracy&&we[s.src]?.tags?.includes("melee")?"melee":undefined));e.hp-=y;if(y>0){survivorRecordMvpHit(this,e,s);e.survivorSleepUntil=0;survivorClearStone(this,e);}const p=s.combo')
     source = replace_once(source, 's||((t.freeze||t.freezeChance)',
                           'survivorEnemyStatusImmune(e)||((t.freeze||t.freezeChance)')
     source = replace_once(source, 'applyStatus(e,t){', 'applyStatus(e,t){t=survivorNativeStatusResistance(this,e,t);')

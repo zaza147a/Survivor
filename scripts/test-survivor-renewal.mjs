@@ -763,17 +763,20 @@ test("Hunting Spear extra Meat uses original Brute-only rate and junk conversion
 });
 
 import {renewalWeaponKillHeal} from "./survivor-renewal-stats.mjs";
-test("Spectral Spear lethal physical attack heals once and caps at max HP",()=>{
+test("Spectral Spear lethal melee physical attack heals once and caps at max HP",()=>{
  const game={hp:20,stats:{maxHp:100,ext:{renewalLoadout:{equipmentIds:[1477]}}}},enemy={hp:10};
- assert.equal(renewalWeaponKillHeal(game,enemy,{survivorAttackKind:"magic"},10),0);
- assert.equal(renewalWeaponKillHeal(game,enemy,{survivorAttackKind:"weapon"},9),0);
- assert.equal(renewalWeaponKillHeal(game,enemy,{survivorAttackKind:"weapon"},10),50);
+ assert.equal(renewalWeaponKillHeal(game,enemy,{survivorAttackKind:"magic",survivorWeaponRange:"melee"},10),0);
+ assert.equal(renewalWeaponKillHeal(game,enemy,{survivorAttackKind:"weapon",survivorWeaponRange:"melee"},9),0);
+ assert.equal(renewalWeaponKillHeal(game,enemy,{survivorAttackKind:"weapon",survivorWeaponRange:"melee"},10),50);
  assert.equal(game.hp,70);
- assert.equal(renewalWeaponKillHeal(game,enemy,{survivorAttackKind:"weapon"},10),0);
- assert.equal(renewalWeaponKillHeal(game,{hp:1},{survivorCritical:false},1),30);
+ assert.equal(renewalWeaponKillHeal(game,{hp:10},{survivorAttackKind:"weapon",survivorWeaponRange:"ranged"},10),0);
+ assert.equal(renewalWeaponKillHeal(game,{hp:10},{survivorAttackKind:"weapon"},10),0);
+ assert.equal(renewalWeaponKillHeal(game,{hp:10},{final:true,survivorAttackKind:"weapon",survivorWeaponRange:"melee"},10),0);
+ assert.equal(renewalWeaponKillHeal(game,enemy,{survivorAttackKind:"weapon",survivorWeaponRange:"melee"},10),0);
+ assert.equal(renewalWeaponKillHeal(game,{hp:1},{survivorCritical:false},1,"melee"),30);
  assert.equal(game.hp,100);
  game.stats.ext.renewalLoadout.equipmentIds=[];game.hp=20;
- assert.equal(renewalWeaponKillHeal(game,{hp:1},{survivorCritical:false},1),0);
+ assert.equal(renewalWeaponKillHeal(game,{hp:1},{survivorCritical:false},1,"melee"),0);
 });
 
 import {renewalWeaponSelfStatus} from "./survivor-renewal-stats.mjs";
