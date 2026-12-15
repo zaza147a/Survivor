@@ -234,7 +234,7 @@ function survivorRenewalLoadout(character){
   const rightDefenseIgnore=dualWield?renewalCollectDefensePenetration(equipped.filter(entry=>entry!==shield).flatMap(itemEffects),{fullIgnoreOnly:true}):defensePenetration;
   const leftDefenseIgnore=dualWield?renewalCollectDefensePenetration(itemEffects(shield),{fullIgnoreOnly:true}):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
-  return {level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
+  return {level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
 }
 function survivorBasicAccuracy(game,enemy,damage,hit,roll=ge){
   if(damage<=0||!hit.src||hit.src!==game.basicAttack||hit.src!==game.weaponBasic||hit.final||hit.part||hit.survivorFireExtra)return null;
@@ -857,7 +857,7 @@ const survivorPrimaryStatHelp={
     source = replace_once(source, 'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0))',
                           'f&&(i*=n.critMult+this.buffValue("trueSight")+(s.critDmg??0)+(s.survivorCritical===true?(n.ext?.renewalLoadout?.damageRates?.criticalDamage??0)/100:0)+(n.ext?.songCritDamage??0))')
     source = replace_once(source, 'let y=h?0:Math.max(1,Math.round(survivorDamageAfterDefense(this,e,t*i,s)));',
-                          'const survivorTaiwanDamage=h?null:survivorTaiwanBasicDamage(this,e,s,survivorAccuracy)??survivorTaiwanMagicDamage(this,e,s);if(!h&&(survivorTaiwanDamage===0||survivorTaiwanDamage===null&&frontElementRate===null&&survivorElementRate!==null&&survivorElementRate<=0))return;if(frontElementRate!==null)s.survivorWeaponCritical=f;let survivorSettled=h?0:o?t:survivorTaiwanDamage??survivorDamageAfterDefense(this,e,t*i*(s.survivorCritical!==undefined&&we[s.src]?.tags?.includes("ranged")?Math.max(0,1+(n.ext?.renewalLoadout?.damageRates?.rangedDamage??0)/100):1),s);if(!h&&!s.final)survivorSettled*=renewalEquipmentSkillDamageRate((n.ext?.renewalLoadout?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),survivorRenewal[s.src]?.key);if(!h&&frontElementRate!==null&&survivorSettled===0)return;if(!h&&!s.final&&renewalCanonicalElement(s.element)==="Fire")delete e.survivorCrystalUntil;let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));')
+                          'const survivorTaiwanDamage=h?null:survivorTaiwanBasicDamage(this,e,s,survivorAccuracy)??survivorTaiwanMagicDamage(this,e,s);if(!h&&(survivorTaiwanDamage===0||survivorTaiwanDamage===null&&frontElementRate===null&&survivorElementRate!==null&&survivorElementRate<=0))return;if(frontElementRate!==null)s.survivorWeaponCritical=f;let survivorSettled=h?0:o?t:survivorTaiwanDamage??survivorDamageAfterDefense(this,e,t*i*(s.survivorCritical!==undefined&&we[s.src]?.tags?.includes("ranged")?Math.max(0,1+(n.ext?.renewalLoadout?.damageRates?.rangedDamage??0)/100):1),s);if(!h&&!s.final)survivorSettled*=renewalEquipmentSkillDamageRate([...(n.ext?.renewalLoadout?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),...(n.ext?.renewalLoadout?.cardIds??[]).map(id=>survivorOriginalCards[id])],survivorRenewal[s.src]?.key);if(!h&&frontElementRate!==null&&survivorSettled===0)return;if(!h&&!s.final&&renewalCanonicalElement(s.element)==="Fire")delete e.survivorCrystalUntil;let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));')
     source = replace_once(source,
                           'p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1',
                           'Math.min(p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1,survivorSuitonAt(this,p)?2/3:1,survivorEsEffectActive(this,p,\"ro_sl_swoo\")?.25:1)')
@@ -1889,7 +1889,7 @@ for (const [id, node] of Object.entries(Js)) {
                  "bFlee": "迴避", "bFlee2": "完全迴避", "bCritical": "暴擊"}
     card_rates = {"bMaxHPrate": "最大 HP", "bHPrecovRate": "自然 HP 回復量",
                   "bLongAtkRate": "遠距離物理傷害", "bCritAtkRate": "暴擊傷害",
-                  "bSpeedRate": "移動速度"}
+                  "bSpeedRate": "移動速度", "bAtkRate": "物理攻擊力"}
     elements = {"Neutral": "無", "Water": "水", "Earth": "地", "Fire": "火",
                 "Wind": "風", "Poison": "毒", "Holy": "聖", "Dark": "暗",
                 "Ghost": "念", "Undead": "不死"}
@@ -2004,6 +2004,20 @@ for (const [id, node] of Object.entries(Js)) {
             if match:
                 label = {"Goblin": "哥布靈", "Orc": "獸人"}[match.group(1)]
                 description.append(f"對{label}系列怪物的物理傷害 {int(match.group(2)):+d}%")
+                continue
+            critical_race = re.fullmatch(r"bonus2\s+bCriticalAddRace\s*,\s*RC_(\w+)\s*,\s*(-?\d+)", command)
+            if critical_race and critical_race[1] in races:
+                description.append(f"攻擊{races[critical_race[1]]}種族時，暴擊 {int(critical_race[2]):+d}")
+                continue
+            if re.fullmatch(r"bonus2\s+bSubRace\s*,\s*RC_Player_\w+\s*,\s*-?\d+", command):
+                continue
+            skill = re.fullmatch(r'bonus2\s+bSkillAtk\s*,\s*"(AC_DOUBLE|AC_SHOWER)"\s*,\s*(-?\d+)', command)
+            if skill:
+                label = {"AC_DOUBLE": "二連矢", "AC_SHOWER": "箭雨"}[skill[1]]
+                description.append(f"{label}傷害 {int(skill[2]):+d}%")
+                continue
+            if re.fullmatch(r"bonus2\s+bAddRace2\s*,\s*RC2_Kobold\s*,\s*30", command):
+                description.append("原版對犬妖系列的物理傷害 +30%。犬妖系列判定待接入。")
                 continue
             if command == "bonus bNoSizeFix":
                 description.append("無視武器體型修正")

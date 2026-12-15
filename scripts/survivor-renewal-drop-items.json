@@ -3,6 +3,271 @@
   "sourceLicense": "GPL-3.0-or-later (rAthena)",
   "unresolved": [],
   "items": {
+    "Picky_Card": {
+      "Id": 4008,
+      "AegisName": "Picky_Card",
+      "Name": "Picky Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bStr,1;\nbonus bBaseAtk,10;\n",
+      "source": "item_db_etc.yml",
+      "category": "card",
+      "npcSell": 10
+    },
+    "Condor_Card": {
+      "Id": 4015,
+      "AegisName": "Condor_Card",
+      "Name": "Condor Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bFlee,10;\n",
+      "source": "item_db_etc.yml",
+      "category": "card",
+      "npcSell": 10
+    },
+    "Desert_Wolf_Babe_Card": {
+      "Id": 4023,
+      "AegisName": "Desert_Wolf_Babe_Card",
+      "Name": "Baby Desert Wolf Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bInt,1;\n",
+      "source": "item_db_etc.yml",
+      "category": "card",
+      "npcSell": 10
+    },
+    "Wolf_Card": {
+      "Id": 4029,
+      "AegisName": "Wolf_Card",
+      "Name": "Wolf Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bBaseAtk,15;\nbonus bCritical,1;\n",
+      "source": "item_db_etc.yml",
+      "category": "card",
+      "npcSell": 10
+    },
+    "Argos_Card": {
+      "Id": 4075,
+      "AegisName": "Argos_Card",
+      "Name": "Argos Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bResEff,Eff_Stone,2000;\nbonus bDef,1;\n",
+      "source": "item_db_etc.yml",
+      "category": "card",
+      "npcSell": 10
+    },
+    "Argiope_Card": {
+      "Id": 4114,
+      "AegisName": "Argiope_Card",
+      "Name": "Argiope Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bDefEle,Ele_Poison;\nbonus bDef,1;\n",
+      "source": "item_db_etc.yml",
+      "category": "card",
+      "npcSell": 10
+    },
+    "Dragon_Tail_Card": {
+      "Id": 4178,
+      "AegisName": "Dragon_Tail_Card",
+      "Name": "Dragon Tail Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bAgi,1;\nbonus bFlee,10;\nbonus2 bSkillAtk,\"AC_DOUBLE\",5;\nbonus2 bSkillAtk,\"AC_SHOWER\",5;\n",
+      "source": "item_db_etc.yml",
+      "category": "card",
+      "npcSell": 10
+    },
+    "Dragon_Fly_Card": {
+      "Id": 4179,
+      "AegisName": "Dragon_Fly_Card",
+      "Name": "Dragon Fly Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bAgi,1;\n",
+      "source": "item_db_etc.yml",
+      "category": "card",
+      "npcSell": 10
+    },
+    "Vagabond_Wolf_Card": {
+      "Id": 4183,
+      "AegisName": "Vagabond_Wolf_Card",
+      "Name": "Vagabond Wolf Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bStr,1;\n",
+      "source": "item_db_etc.yml",
+      "category": "card",
+      "npcSell": 10
+    },
+    "Kobold_Leader_Card": {
+      "Id": 4291,
+      "AegisName": "Kobold_Leader_Card",
+      "Name": "Kobold Leader Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bAddRace2,RC2_Kobold,30;\n",
+      "source": "item_db_etc.yml",
+      "category": "card",
+      "npcSell": 10
+    },
+    "Kobold_Archer_Card": {
+      "Id": 4292,
+      "AegisName": "Kobold_Archer_Card",
+      "Name": "Kobold Archer Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bCritAtkRate,10;\nbonus2 bCriticalAddRace,RC_Plant,7;\n",
+      "source": "item_db_etc.yml",
+      "category": "card",
+      "npcSell": 10
+    },
+    "Penomena_Card": {
+      "Id": 4314,
+      "AegisName": "Penomena_Card",
+      "Name": "Penomena Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bSubRace,RC_Formless,30;\n",
+      "source": "item_db_etc.yml",
+      "category": "card",
+      "npcSell": 10
+    },
+    "Hyegun_Card": {
+      "Id": 4328,
+      "AegisName": "Hyegun_Card",
+      "Name": "Yao Jun Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bFlee,15;\nbonus bCritical,1;\n",
+      "source": "item_db_etc.yml",
+      "category": "card",
+      "npcSell": 10
+    },
+    "Goblin_King_Card": {
+      "Id": 300297,
+      "AegisName": "Goblin_King_Card",
+      "Name": "Goblin King Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bAtkRate,10;\nbonus2 bAddRace,RC_Brute,35;\nbonus2 bSubRace,RC_Brute,-10;\nbonus2 bSubRace,RC_Player_Doram,-10;\n",
+      "source": "item_db_etc.yml",
+      "category": "card",
+      "npcSell": 0
+    },
     "Kobold_Card": {
       "Id": 4091,
       "AegisName": "Kobold_Card",

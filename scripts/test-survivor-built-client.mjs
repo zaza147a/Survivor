@@ -778,7 +778,12 @@ function verifyStartingCombatAndMonsterStats() {
     }
     for(const id of cardIds){
       openCards.add(id);
-      const art=manifest.cards[id]?.image;
+      const entry = manifest.cards[id];
+      assert.match(entry?.name ?? "", /\p{Script=Han}/u, `Missing TWRO name for open card ${id}`);
+      assert.ok(entry?.description?.some(line => /\p{Script=Han}/u.test(line)) ||
+        entry?.description?.every(line => /^(?:MDEF|DEF|ATK|MATK|HP|SP) [+-]\d+%?。?$/.test(line)),
+        `Missing TWRO description for open card ${id}`);
+      const art=entry?.image;
       if(!available.has(id)||!art||!existsSync(new URL(art,prefix)))missing.push(nativeId+":"+id);
     }
   }
