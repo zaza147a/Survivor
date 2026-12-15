@@ -8,17 +8,6 @@ const survivorRenewalElements = {
   Neutral: "無", Water: "水", Earth: "地", Fire: "火", Wind: "風",
   Poison: "毒", Holy: "聖", Dark: "暗", Ghost: "念", Undead: "不死", Weapon: "武器",
 };
-// Ordinary ATK skills whose weapon range is independent of targeting radius.
-const survivorOrdinaryWeaponRange = Object.freeze({
-  bash: "melee",
-  pierce: "melee",
-  magnum: "melee",
-  mammonite: "melee",
-  cart_revolution: "melee",
-  double_strafe: "ranged",
-  arrow_shower: "ranged",
-  spear_boomerang: "ranged",
-});
 const survivorRenewalClients = {
   sonic_blow: {weapons:["카타르"]},
   grimtooth: {weapons:["카타르"]},
@@ -3458,6 +3447,11 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const signedHits = survivorRenewalValue(skill.hits, rank, 1);
   const hits = Math.max(1, Math.abs(signedHits));
   const piercingShot = weapon.id === "ro_gs_piercingshot";
+  const weaponAttack = !skill.magic && survivorWeaponAttackKeys.has(skill.key);
+  // Preserve the thrown spear's existing ranged treatment, and the pinned
+  // melee exception for Shadow Slash whose cast range follows Shadow Jump.
+  const range = Math.abs(survivorRenewalValue(skill.range,rank,0));
+  const rangedWeapon = skill.key==="KN_SPEARBOOMERANG" || skill.key!=="NJ_KIRIKAGE" && range>=4;
   const base = Math.max(1, skill.magic ? game.stats.matk : piercingShot ? (game.stats.atkRanged ?? game.stats.atk) : game.stats.atk);
   const targets = () => raidTargets ?? (skill.behavior === "spearStab" ? survivorSpearTargets(game, target)
     : radius > 0 ? game.enemiesInRadius(x, y, radius) : target ? [target] : []);
@@ -3503,12 +3497,11 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     for (const enemy of enemies) {
       const distance = Math.hypot(enemy.x - x, enemy.y - y);
       let multiplier = ratio / (signedHits < 0 ? hits : 1);
-      const range=Math.abs(survivorRenewalValue(skill.range,rank,0));
-      const shortWeapon=!skill.magic&&range<4&&skill.key!=="KN_BRANDISHSPEAR";
-      const hit = {src: weapon.id, element: attackElement, survivorShortWeapon:shortWeapon, part: weapon.survivorHindsightProc ? "自動念咒" : weapon.survivorEquipmentProcRank ? "裝備自動詠唱" : "技能", fromX: x, fromY: y, ...(weapon.survivorEquipmentProcRank?{survivorEquipmentProc:true,survivorAttackKind:skill.magic?"magic":"weapon"}:{}), ...(skill.magic===true?{survivorAttackKind:"magic"}:{})};
-      if (!skill.magic && Object.hasOwn(survivorOrdinaryWeaponRange,weapon.id)) {
+      const hit = {src: weapon.id, element: attackElement, survivorShortWeapon:weaponAttack&&!rangedWeapon, part: weapon.survivorHindsightProc ? "自動念咒" : weapon.survivorEquipmentProcRank ? "裝備自動詠唱" : "技能", fromX: x, fromY: y, ...(weapon.survivorEquipmentProcRank?{survivorEquipmentProc:true}:{})};
+      if (skill.magic) hit.survivorAttackKind="magic";
+      if (weaponAttack) {
         hit.survivorAttackKind="weapon";
-        hit.survivorWeaponRange=survivorOrdinaryWeaponRange[weapon.id];
+        hit.survivorWeaponRange=rangedWeapon?"ranged":"melee";
       }
       if (weapon.id === "double_strafe") hit.sound = "hit_arrow";
       if (weapon.id === "acid_terror") {

@@ -15,11 +15,12 @@ import {
 const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url)));
 const survivorSkillCatalog = read('./survivor-job-skills.json');
 const survivorSkillTree = read('./survivor-ro-skill-tree.json');
+const survivorWeaponAttackKeys = new Set(read("./survivor-renewal-skill-db.json").weaponAttackKeys);
 const manifest = read('../client/assets/manifest.json');
 const registry = {...we};
 const playedSounds = [];
 const scope = {
-  Wt, za, It, we: registry, ao, VE, survivorSkillCatalog,
+  Wt, za, It, we: registry, ao, VE, survivorSkillCatalog, survivorWeaponAttackKeys,
   survivorSkillTree, inheritedSkills, plagiarismRank, renewalCollectEquipmentSkills, zo: () => [],
   renewalMonsterRecord,renewalAttributeRate,renewalAffinityMultiplier,renewalPlayerStatusBlocks,survivorBladeStopEnemyLocked,renewalVariableCastFactor,
   survivorMonsterCatalog:read('./survivor-renewal-monsters.json').monsters,
@@ -2735,23 +2736,48 @@ test("Beast Bane is an original passive and grants four mastery damage per rank 
   assert.equal(abilities.survivorBeastBaneBonus(null,10),0);
 });
 
-test("ordinary Renewal skills emit weapon classification and their attack range", () => {
-  const enemy={x:48,y:0,hp:100,def:{size:"medium"}};
-  const cases={bash:"melee",pierce:"melee",magnum:"melee",mammonite:"melee",cart_revolution:"melee",
-    double_strafe:"ranged",arrow_shower:"ranged",spear_boomerang:"ranged"};
-  for(const [id,range] of Object.entries(cases)){
-    const hits=[];
-    const game={time:0,player:{x:0,y:0},stats:{atk:100},skillLevel:()=>0,fxRoom:()=>false,
-      enemiesInRadius:()=>[enemy],schedule:(_delay,callback)=>callback(),
-      damageEnemy:(_enemy,_damage,hit)=>hits.push(hit)};
-    const weapon={id,rank:1,element:"neutral",mod:()=>({dmg:0,hit:{}})};
-    assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal[id],{e:enemy}),true,id);
-    assert.ok(hits.length>0,id);
-    for(const hit of hits){
-      assert.equal(hit.survivorAttackKind,"weapon",id);
-      assert.equal(hit.survivorWeaponRange,range,id);
+test("ordinary weapon routing covers the shared attack handler at every learned rank", () => {
+  // These source Weapon skills already have dedicated handlers or traps.
+  const separate = new Set([
+    "grimtooth","ro_as_splasher","ro_gs_bullseye","desperado","ground_drift",
+    "ro_ht_freezingtrap","beast_strafing","brandish_spear","ro_mo_balkyoung",
+    "ro_mo_investigate","ro_nj_kasumikiri","ro_nj_tatamigaeshi","ro_sg_moon_warm",
+    "ro_sg_star_warm","warmth_sun","counter_kick","heel_drop","ro_tk_jumpkick",
+    "tornado_kick","roundhouse","sonic_blow","holy_cross",
+  ]);
+  const sourceWeapons = Object.entries(renewal).filter(([,skill])=>survivorWeaponAttackKeys.has(skill.key));
+  assert.equal(sourceWeapons.length,57);
+  const expectedRanges = {
+    bash:"melee",pierce:"melee",magnum:"melee",mammonite:"melee",cart_revolution:"melee",
+    double_strafe:"ranged",arrow_shower:"ranged",spear_boomerang:"ranged",ro_nj_kirikage:"melee",
+  };
+  for(const [id,skill] of sourceWeapons){
+    if(separate.has(id))continue;
+    for(let rank=1;rank<=skill.rank;rank++){
+      const enemy={x:30,y:0,hp:100,maxHp:100,def:{size:"medium"}};
+      const hits=[];
+      const game={time:0,player:{x:0,y:0},stats:{atk:100,atkRanged:100},loadout:{shield:true},
+        skillLevel:()=>0,fxRoom:()=>false,priorityEnemies:()=>[enemy],enemiesInRadius:()=>[enemy],
+        schedule:(_delay,callback)=>callback(),damageEnemy:(_enemy,_damage,hit)=>hits.push(hit)};
+      const weapon={id,rank,element:"neutral",survivorExtraTarget:true,mod:()=>({dmg:0,hit:{}})};
+      assert.equal(abilities.survivorRenewalAttack(game,weapon,skill,{e:enemy}),true,`${id} Lv.${rank}`);
+      assert.ok(hits.length>0,`${id} Lv.${rank}`);
+      for(const hit of hits){
+        assert.equal(hit.survivorAttackKind,"weapon",id);
+        assert.ok(["melee","ranged"].includes(hit.survivorWeaponRange),id);
+        assert.equal(hit.survivorShortWeapon,hit.survivorWeaponRange==="melee",id);
+        if(expectedRanges[id])assert.equal(hit.survivorWeaponRange,expectedRanges[id],id);
+        if(id==="ro_gs_piercingshot")assert.equal(hit.ignoreDefense,true);
+      }
     }
   }
+  const enemy={x:30,y:0,def:{}};
+  const [stone]=cast("throw_stone",1,{enemies:[enemy]});
+  assert.equal(stone.effect.final,true);
+  assert.equal(stone.effect.survivorWeaponRange,undefined);
+  const [magic]=cast("firebolt",1,{enemies:[enemy]});
+  assert.equal(magic.effect.survivorAttackKind,"magic");
+  assert.equal(magic.effect.survivorWeaponRange,undefined);
 });
 
 test("solo damage pipeline applies race bonuses and mastery only in classified lanes", () => {

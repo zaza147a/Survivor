@@ -453,6 +453,7 @@ assert.equal(q.yg(shieldPreview).shield,true);
   assert.equal(q.survivorTaiwanMagicDamage(game,undead,{...fire,element:"poison",survivorTaiwanRatio:10}),0);
   assert.ok(q.survivorTaiwanMagicDamage(game,undead,{...fire,element:"poison",survivorTaiwanRatio:10,survivorIgnoreElement:true})>0);
   assert.equal(q.survivorTaiwanMagicDamage(game,{def:{id:"ghostring"},x:0,y:0},{...fire,element:"neutral"}),0);
+  assert.equal(q.survivorTaiwanMagicDamage(game,{def:{id:"lunatic"},x:0,y:0},{...fire,element:"ghost"}),0);
   const boss={def:{id:"eddga",boss:"mvp"},x:0,y:0};
   const raidDamage=(target)=>q.survivorTaiwanMagicDamage(game,target,water);
   for(const [target,ratio] of [[enemy,1.3],[boss,1.15]]){
@@ -1084,8 +1085,12 @@ function verifyAttack(game, skill, id, rank, extended = false) {
   };
   // Tatami Lv.1 has a true 32-unit radius; keep one valid target inside it.
   const offsets = id === "ro_nj_tatamigaeshi" ? [[24, 0], [48, 16], [90, -15]] : [[35, 0], [64, 10], [90, -15]];
+  const element = Array.isArray(skill.element) ? skill.element[rank-1] : skill.element;
+  // Ghost hits cannot damage neutral level 3 Lunatic. Abracadabra can roll
+  // a Ghost spell, so give its random spell pool the same valid target.
   const monster = id === "ro_pr_turnundead" ? "zombie"
-    : id === "beast_strafing" || id === "ro_gs_bullseye" ? "smokie" : "lunatic";
+    : id === "beast_strafing" || id === "ro_gs_bullseye" ? "smokie"
+    : element === "Ghost" || id === "abracadabra" ? "poring" : "lunatic";
   const enemies = offsets.map(([x, y]) => game.spawnEnemy(monster, 1, false,
     {x: game.player.x + x, y: game.player.y + y}));
   prepareAttack(game, skill, id, enemies[0]);

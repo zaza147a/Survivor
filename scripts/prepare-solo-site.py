@@ -64,6 +64,9 @@ function survivorChooseWaveMonster(game,pool){
         + ";\n"
         "const survivorSolo = true;\n"
         'const survivorStarterBases={"1101":{"atk":25,"matk":0,"slots":3},"1201":{"atk":17,"matk":0,"slots":3},"1301":{"atk":38,"matk":0,"slots":3},"1501":{"atk":23,"matk":0,"slots":3},"1601":{"atk":15,"matk":30,"slots":3},"1701":{"atk":15,"matk":0,"slots":3},"13101":{"atk":30,"matk":0,"slots":2}};\n'
+        "const survivorWeaponAttackKeys = new Set("
+        + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-skill-db.json").read_text(encoding="utf-8"))["weaponAttackKeys"])
+        + ");\n"
         "const survivorSkillCatalog = "
         + (ROOT / "scripts" / "survivor-job-skills.json").read_text(encoding="utf-8").strip()
         + ";\nconst survivorLegacySkillNames = "
