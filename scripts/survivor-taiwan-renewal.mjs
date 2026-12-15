@@ -30,6 +30,25 @@ export function twPhysical({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAt
 // Pandas battle.cpp: damage_parts, weapon_attack, attack_left_right_hands.
  // Ordinary player weapon lane, no extra left-hand 75% coefficient.
  // With shipped left_cardfix_to_right: yes, ordinary affinity rates merge into the right hand.
+// TWRO case 4: staged rear attack and independent percentage-ATK branch.
+// weaponAtk already includes size/refine; weaponExtraRate is the effective
+// additional weapon property (e.g. EDP 25% or Magnum Break 20%).
+export function twBasicHand({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAtk=0,hand="right",statusElement=1,element=1,race=0,size=0,targetElement=0,enemyClass=0,atkRate=0,rangeRate=0,criticalRate=0,critical=false,hardDef=0,softDef=0,ignoreDefense=false,weaponExtraRate=0,rearSkillRate=1,handMastery=1}){
+ const values=[statusAtk,weaponAtk,equipAtk,masteryAtk,strongAtk,statusElement,element,race,size,targetElement,enemyClass,atkRate,rangeRate,criticalRate,hardDef,softDef,weaponExtraRate,rearSkillRate,handMastery];
+ if(!values.every(Number.isFinite)||!["right","left"].includes(hand)||element<0||statusElement<0||hardDef<0)return null;
+ const crit=critical&&hand==="right",left=hand==="left"?.75:1;
+ const base=twRate(weaponAtk,1+weaponExtraRate)+equipAtk;
+ let rear=base;
+ for(const rate of [1+race/100,1+size/100,rearSkillRate,1+targetElement/100,1+enemyClass/100,element])rear=twRate(rear,rate);
+ // Case 4 truncates the left rear correction even though ordinary reductions use twRate.
+ rear=floor(rear*left);
+ const percent=floor(base*atkRate/100*element*left);
+ const front=twRate(statusAtk*(hand==="right"?2:1),statusElement)+masteryAtk+strongAtk+percent;
+ let total=twRate(front+rear,1+rangeRate/100);
+ const afterDefense=ignoreDefense?total:floor(total*(4000+hardDef)/(4000+10*hardDef))-softDef;
+ const afterCritical=crit?twRate(twRate(afterDefense,1+criticalRate/100),1.4):afterDefense;
+ return {base,front,rear,total,afterDefense,damage:Math.max(0,floor(afterCritical*handMastery))};
+}
 export function pandasBasicHand({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,hand="right",statusElement=1,element=1,race=0,size=0,targetElement=0,enemyClass=0,atkRate=0,rangeRate=0,criticalRate=0,critical=false,hardDef=0,softDef=0,ignoreDefense=false}){
  const values=[statusAtk,weaponAtk,equipAtk,masteryAtk,statusElement,element,race,size,targetElement,enemyClass,atkRate,rangeRate,criticalRate,hardDef,softDef];
  if(!values.every(Number.isFinite)||!["right","left"].includes(hand)||element<0||statusElement<0||hardDef<0)return null;
