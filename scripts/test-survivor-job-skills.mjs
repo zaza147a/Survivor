@@ -4585,11 +4585,14 @@ test("all 310 Renewal entries classified; utility skills never create combat wea
    test(`Flying Kick normal and tumble matrix Lv.${rank}`,()=>{
      for(const tumble of [false,true]){
        const target={x:64,y:0,def:{}},hits=[];
-       const game={time:1,player:{x:0,y:0},stats:{atk:100},charExp:{level:100},
-         survivorTumbleUntil:tumble?2:0,damageEnemy:(_enemy,amount)=>hits.push(amount)};
+       const game={time:1,player:{x:0,y:0},stats:{atk:100,ext:{renewalFrontAtk:{melee:40},renewalLoadout:{complete:true}}},charExp:{level:100},
+         survivorTumbleUntil:tumble?2:0,damageEnemy:(_enemy,amount,hit)=>hits.push({amount,hit})};
        const weapon={id:"ro_tk_jumpkick",element:"neutral",reach:()=>160,mod:()=>({dmg:0})};
        assert.equal(abilities.survivorRenewalAttack(game,{...weapon,rank},renewal.ro_tk_jumpkick,{e:target}),true);
-       assert.deepEqual(hits,[tumble?400:30+10*rank]);
+       assert.deepEqual(hits.map(h=>h.amount),[tumble?400:30+10*rank]);
+       assert.equal(hits[0].hit.survivorWeaponRange,"melee");
+       assert.equal(hits[0].hit.survivorWeaponFrontShare,.4);
+       assert.equal(hits[0].hit.survivorWeaponBaseAtk,100);
        assert.equal(game.player.x,40);
        assert.equal(game.survivorTumbleUntil,0);
      }
