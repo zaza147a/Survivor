@@ -1928,6 +1928,12 @@ for (const [id, node] of Object.entries(Js)) {
         "4047": ("幽靈波利卡片", ["防禦屬性變為念屬性 Lv.1。", "自然 HP 回復量 -25%。", "插槽：鎧甲"]),
         "4174": ("惡魔波利卡片", ["受到無屬性傷害 -50%。", "受到其他九種屬性傷害 +50%。", "插槽：披肩"]),
     }
+    # Divine Pride twRO item pages 4135, 4236, 4248; descriptions reflect implemented Survivor effects.
+    card_descriptions.update({
+        "4135": ("獸人酋長卡片", ["受到近距離普通物理攻擊時，反射該次傷害的 30%。", "插槽：鎧甲"]),
+        "4236": ("古埃及王卡片", ["六維能力各 +1。", "受到物理傷害時，有 3% 機率自動施放霸邪之陣 Lv.10；智力達 99 時提高至 10%。", "插槽：鞋子"]),
+        "4248": ("狂暴木乃伊卡片", ["受到物理傷害時，有 3% 機率觸發天使之光 Lv.5。", "原版木乃伊卡片套裝效果未實裝。", "插槽：盾牌"]),
+    })
     for card_id, (name, description) in card_descriptions.items():
         card = asset_catalog.get("cards", {}).get(card_id)
         if card is not None:
