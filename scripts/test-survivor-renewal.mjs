@@ -641,7 +641,7 @@ test("Bongun modifies Bash knockback and only Munak's incoming weapon multiplier
  assert.equal(multiplier(game(2),{Id:1026}),3);
  assert.equal(multiplier(game(2),{Id:1025}),1);
  assert.equal(multiplier(game(2),null),1);
- assert.match(generator,/if\(survivorNormal\|\|survivorRanged\|\|survivorAttackKind==="weapon"\)e\*=survivorBongunIncomingWeaponMultiplier/);
+ assert.match(generator,/if\(survivorNormal\|\|survivorRanged&&survivorAttackKind!=="misc"\|\|survivorAttackKind==="weapon"\)e\*=survivorBongunIncomingWeaponMultiplier/);
  assert.match(skills,/skill\.behavior==="bash"\?\(game\.stats\.ext\?\.renewalLoadout\?\.cardSpecial\?\.bongunCount/);
  assert.match(skills,/const knock = survivorRenewalValue\(skill\.knock, rank\) \+ 5\*bongunCount;/);
 });
