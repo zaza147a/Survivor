@@ -43,3 +43,11 @@ assert.equal(twBasicHand({...case4,weaponAtk:146,critical:true,criticalRate:76})
 assert.equal(twBasicHand({...case4,weaponAtk:132,hand:"left",critical:true,criticalRate:76,handMastery:.8}).damage,2026);
 assert.equal(twBasicHand({...case4,weaponAtk:108,hand:"left",handMastery:.8}).damage,1897);
 assert.equal(twBasicHand({...case4,weaponAtk:146,critical:true,criticalRate:76,weaponExtraRate:.2}).damage,8877);
+
+// TWRO PDF pp. 25–26, cases 9/10: retain measured amplification placement
+// pending reconciliation with the conflicting general formula on p. 11.
+const case9={statusMatk:277,weaponMatk:224,otherMatk:307,amplificationLevel:10,matkRate:32,targetElementRate:20,hardMdef:120,softMdef:37,skillBonus:45};
+assert.equal(twMagic(case9).damage,1181);
+assert.equal(twMagic({...case9,resistSize:65,resistElement:80,resistRace:10,hardMdef:7,softMdef:42}).damage,84);
+assert.equal(twMagic({statusMatk:100,weaponMatk:100,sizeRate:20}).damage,240);
+assert.equal(twMagic({statusMatk:100,weaponMatk:100,sizeRate:20,resistSize:100}).damage,0);
