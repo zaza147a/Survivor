@@ -787,10 +787,10 @@ function survivorMvpEffectiveDefender(game,enemy,monster){
 }
 function survivorOriginalMvpBrain(enemy){
   const id=survivorMonsterMapping[enemy.def.id];
-  if(id!==1190&&id!==1511&&id!==2202)return null;
+  if(id!==1190&&id!==1511&&id!==2202&&id!==1086)return null;
   const names={
     MG_FIREBOLT:"火箭術",MG_COLDBOLT:"冰箭術",MG_LIGHTNINGBOLT:"雷擊術",CR_SHIELDCHARGE:"盾擊",NPC_GROUNDATTACK:"地屬性攻擊",NPC_WATERATTACK:"水屬性攻擊",
-    MC_MAMMONITE:"金錢攻擊",SM_BASH:"狂擊",MG_FIREBALL:"火球術",MG_FROSTDIVER:"冰凍術",
+    MC_MAMMONITE:"金錢攻擊",SM_MAGNUM:"怒爆",SM_BASH:"狂擊",MG_FIREBALL:"火球術",MG_FROSTDIVER:"冰凍術",
     NPC_GUIDEDATTACK:"導引攻擊",NPC_COMBOATTACK:"連續攻擊",NPC_PULSESTRIKE:"脈震衝擊",NPC_HELLJUDGEMENT:"地獄審判",
     WZ_FIREPILLAR:"火柱攻擊",WZ_METEOR:"隕石術",NPC_EARTHQUAKE:"地震連繫",
     AL_HEAL:"治癒術",AL_INCAGI:"加速術",NPC_AGIUP:"敏捷提升",NPC_POWERUP:"爆氣",NPC_BLOODDRAIN:"吸血攻擊",WZ_STORMGUST:"暴風雪",
