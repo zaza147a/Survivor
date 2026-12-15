@@ -843,3 +843,21 @@ test("equipment fixed cast reduction applies to the actual skill cast function o
  configure(weapon,{cast:1000,fixed:1000});
  assert.equal(weapon.finalCastTime(game),2);
 });
+
+test("equipment healing power applies to actual Heal branch and not undead damage",()=>{
+ const skills=readFileSync(new URL("./survivor-renewal-skills.js",import.meta.url),"utf8");
+ const start=skills.indexOf('case "heal": {'),end=skills.indexOf('case "provoke":',start);
+ assert.ok(start>=0&&end>start);
+ const run=new Function("game","target","rank","weapon","switch (\"heal\") {"+skills.slice(start,end)+"}");
+ const healed=[],damaged=[];
+ const game={hp:50,charExp:{level:50},stats:{int:50,matk:100,maxHp:1000,ext:{renewalLoadout:{castHeal:{healRate:1.15}}}},healPlayer:n=>healed.push(n),damageEnemy:(_target,n)=>damaged.push(n)};
+ run(game,null,5,{id:"heal"});
+ assert.deepEqual(healed,[459]);
+ run(game,{def:{undead:true}},5,{id:"heal"});
+ assert.deepEqual(damaged,[200]);
+ delete game.stats.ext.renewalLoadout.castHeal;
+ run(game,null,5,{id:"heal"});
+ assert.deepEqual(healed,[459,400]);
+ game.hp=1000;assert.equal(run(game,null,5,{id:"heal"}),false);
+ assert.equal(healed.length,2);
+});
