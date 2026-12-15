@@ -51,3 +51,19 @@ assert.equal(twMagic(case9).damage,1181);
 assert.equal(twMagic({...case9,resistSize:65,resistElement:80,resistRace:10,hardMdef:7,softMdef:42}).damage,84);
 assert.equal(twMagic({statusMatk:100,weaponMatk:100,sizeRate:20}).damage,240);
 assert.equal(twMagic({statusMatk:100,weaponMatk:100,sizeRate:20,resistSize:100}).damage,0);
+
+// TWRO PDF pp. 2–3: rear and whole-attack resistance groups must not
+// reduce the same front/status ATK twice; cannon ammo is added after rear resistance.
+const physicalGroups={statusAtk:50,weaponAtk:200,equipAtk:50};
+assert.equal(twPhysical({...physicalGroups,resistSize:40}).damage,250);
+assert.equal(twPhysical({...physicalGroups,resistClass:40}).damage,250);
+assert.equal(twPhysical({...physicalGroups,resistAttackElement:40}).damage,250);
+assert.equal(twPhysical({...physicalGroups,resistTargetElement:40}).damage,250);
+assert.equal(twPhysical({...physicalGroups,resistRace:40}).damage,210);
+assert.equal(twPhysical({...physicalGroups,resistRange:40}).damage,210);
+assert.equal(twPhysical({...physicalGroups,resistSize:40,resistRace:40}).damage,150);
+assert.equal(twPhysical({...physicalGroups,resistSize:40,ammoAtk:100}).damage,350);
+assert.equal(twPhysical({...physicalGroups,resistSize:40,atkRate:20,race:20}).damage,310);
+assert.equal(twPhysical({...physicalGroups,resistCritical:40}).damage,350);
+assert.equal(twPhysical({...physicalGroups,critical:true,resistCritical:40}).damage,294);
+assert.equal(twPhysical({...physicalGroups,rearSkillRate:4}).damage,1100);
