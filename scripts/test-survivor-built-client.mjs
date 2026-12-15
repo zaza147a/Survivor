@@ -812,10 +812,14 @@ function verifyStartingCombatAndMonsterStats() {
   assert.ok(!q.Ae[1102].starter);
   for (const [id, iconId, enemy, slots, level] of [
     [1211, 1210, "goblin_1", 3, 12],
+    [1371, 1370, "orc_lord", 1, 80],
     [1520, 1519, "marine_sphere", 3, 14],
     [1605, 1604, "goblin_5", 3, 12],
+    [1705, 1704, "goblin_archer", 4, 4],
     [2315, 2314, "skel_soldier", 1, 1],
     [2317, 2316, "merman", 1, 40],
+    [2621, 2601, "orc_lord", 1, 90],
+    [2624, 2604, "ancient_mummy", 1, 90],
   ]) {
     assert.ok(equipmentSources.get(id)?.has(enemy), `Missing ${enemy} drop source for ${id}`);
     assert.ok(!missingEquipment.some(row => row.id === id), `Missing drop or icon for ${id}`);

@@ -20,10 +20,14 @@ STARTER_STATS = {1101: (25, 0, 3), 1201: (17, 0, 3), 1301: (38, 0, 3),
 OPEN_GEAR_VARIANTS = {
     "Sword_": (1101, "weapon", "검", ("novice", "swordsman", "merchant", "thief")),
     "Dirk_": (1210, "weapon", "단검", ("novice", "swordsman", "merchant", "thief", "archer", "mage", "ninja", "soul_linker")),
+    "Doom_Slayer_": (1370, "weapon", "양손도끼", ("swordsman", "merchant")),
     "Chain_": (1519, "weapon", "클럽", ("swordsman", "merchant", "acolyte")),
     "Wand_": (1604, "weapon", "롯드", ("novice", "mage", "acolyte", "soul_linker")),
+    "Composite_Bow_": (1704, "weapon", "활", ("archer", "thief")),
     "Chain_Mail_": (2314, "armor", None, ("swordsman", "merchant", "thief")),
     "Plate_Armor_": (2316, "armor", None, ("swordsman",)),
+    "Ring_": (2601, "acc", None, ()),
+    "Glove_": (2604, "acc", None, ()),
 }
 
 
@@ -1695,11 +1699,13 @@ function survivorCreditRunZeny(character,result){
         registrations.append(
             f'te({row["Id"]},"acc",{row.get("Slots", 0)},{json.dumps(base, separators=(",", ":"))});'
         )
+    job_tree = json.loads((ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8"))["jobs"]
+    non_novice_jobs = sorted(set(job_tree) - {"novice", "high_novice", "super_novice"})
     for aegis, (_, slot, weapon_type, jobs) in OPEN_GEAR_VARIANTS.items():
         row = equipment[aegis]
         base = {"atk": row.get("Attack", 0), "matk": row.get("MagicAttack", 0),
                 "def": row.get("Defense", 0), "elv": row.get("EquipLevelMin", 1)}
-        restrictions = {"jobs": jobs}
+        restrictions = {"jobs": jobs or non_novice_jobs}
         if weapon_type:
             base["wlv"] = row["WeaponLevel"]
             restrictions["wtype"] = weapon_type
@@ -2064,6 +2070,7 @@ for (const [id, node] of Object.entries(Js)) {
         1189: ["力量達 95 時，ATK +20。"],
         1371: ["力量達 95 時，ATK +340。"],
         1387: ["力量達 95 時，命中 +10。"],
+        1371: ["攻速修正 -40%。", "力量達 95 時，ATK +340，命中時基礎 30% 機率使目標暈眩。"],
         1484: ["每精煉 2 級，DEF +1。"],
         1690: ["每精煉 3 級，MATK +10。"],
         1694: ["每精煉 3 級，靈巧 +2。"],
