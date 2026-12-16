@@ -165,7 +165,28 @@ export function readSoloSettings(storage) {
   }
 }
 
-export function soloMovement(game, mode) {
+// Track one visible shooter through a crowd. Avoid scanning the full area every frame.
+const hunting = new WeakMap();
+function shooter(game, isRanged) {
+  const {player, time} = game;
+  const visible = e => !game.walk?.lineClear || game.walk.lineClear(player.x,player.y,e.x,e.y);
+  const alive = e => !e.dead && !e.removed && !(e.hiddenUntil > time) && !(e.hp <= 0);
+  const distance = e => Math.hypot(e.x-player.x,e.y-player.y);
+  const state = hunting.get(game);
+  if (state?.target && alive(state.target) && distance(state.target) <= 560 && visible(state.target))
+    return state.target;
+  if (state && !state.target && time < state.next) return null;
+  let target = null, best = 512;
+  for (const e of game.enemiesInRadius(player.x,player.y,best)) {
+    if (!alive(e) || !isRanged(e)) continue;
+    const d = distance(e);
+    if (d < best && visible(e)) { target = e; best = d; }
+  }
+  hunting.set(game,{target,next:time+0.2});
+  return target;
+}
+
+export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projectile = false) {
   if (mode === "off" || mode === "still") return ZERO;
   const {player} = game;
   const center = game.bounds;
@@ -175,7 +196,13 @@ export function soloMovement(game, mode) {
   };
   const orbit = {x: Math.cos(game.time * 0.95), y: Math.sin(game.time * 0.95)};
   let desired = orbit;
-  if (mode === "smart") {
+  const target = mode === "smart" && shooter(game,isRanged);
+  if (target) {
+    const dx = target.x-player.x, dy = target.y-player.y;
+    // Stay inside even the fist's 70px reach. Projectile users can fire from farther away.
+    if (Math.hypot(dx,dy) <= (projectile ? 200 : 55)) return ZERO;
+    desired = normalized(dx,dy);
+  } else if (mode === "smart") {
     const enemies = game.enemiesInRadius(player.x, player.y, 150);
     let danger = ZERO, closest = 105;
     for (const enemy of enemies) {
