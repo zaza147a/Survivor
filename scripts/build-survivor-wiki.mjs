@@ -92,7 +92,21 @@ for(const [kick,[stance,rate]] of Object.entries(q.survivorKickStances)){
   const note="局外學習「"+skills[stance].name+"」和「"+skills[kick].name+"」，保持準備技能啟用。局內升級選到「"+skills[kick].name+"」技能卡後，普攻造成傷害時有 "+Math.round(rate*100)+"% 基礎機率觸發連攜。";
   skills[kick].note=skills[stance].note=note;
 }
-const data={maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
+const updates=JSON.parse(readFileSync(new URL('./survivor-updates.json',import.meta.url),'utf8'));
+let last='9999-12-31';
+assert(Object.keys(updates).length);
+for(const [key,entry] of Object.entries(updates)){
+  assert(/^[a-z][a-z0-9-]*$/.test(key)&&entry.name&&/^\d{4}-\d{2}-\d{2}$/.test(entry.date)&&entry.date<=last,key);
+  assert(Object.keys(entry.sections).length && Object.values(entry.sections).every(lines=>
+    Array.isArray(lines)&&lines.length&&lines.every(line=>typeof line==='string'&&line.trim())),key);
+  last=entry.date;
+}
+const latest=Object.values(updates)[0];
+const news=JSON.parse(src.split('const g3=')[1].split(',hV=g3,pV=g3')[0]);
+assert.equal(news,["## "+latest.date+" — "+latest.name,...Object.entries(latest.sections).flatMap(
+  ([title,lines])=>["### "+title,...lines.map(line=>"- "+line)])].join("\n"),"Latest game news must match Wiki");
+assert(readFileSync(resolve(root,"index.html"),"utf8").includes('href="./wiki.html#updates"'));
+const data={updates,maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
   base:Array.from({length:98},(_,i)=>baseCost(i+1)),
   penalties:Array.from({length:401},(_,i)=>expPercent(201,1+i))};
 for(const [type,rows] of Object.entries(data))console.log(type,Object.keys(rows).length);

@@ -2371,15 +2371,14 @@ function survivorCreditRunZeny(character,result){
     # Show only updates for the solo game in the existing News panel.
     start = source.index("const g3=`# Changelog")
     end = source.index('`,y3="survivor-solo.news-seen"', start)
-    notes = {
-        "g3": ["Elige un mapa al iniciar la expedición.", "El daño de Fantasma contra Neutral de nivel 3 es del 50 %.", "Exporta tu partida antes de cambiar de navegador."],
-        "hV": ["Choose a source map when starting an expedition.", "Ghost attacks deal 50% damage to Neutral level 3 targets.", "Export your save before switching browsers."],
-        "pV": ["與遠征隊長交談，選擇出發後可指定來源地圖，查看魔物與首領等級。", "念屬性攻擊對無屬性 Lv.3 造成 50% 傷害，聖靈召喚可命中瘋兔。", "進度儲存在目前的瀏覽器。更換裝置前，請先匯出存檔。"],
-    }
-    source = source[:start] + "const " + ",".join(
-        key + "=" + json.dumps("## Survivor\n- " + "\n- ".join(lines), ensure_ascii=False)
-        for key, lines in notes.items()
-    ) + source[end+1:]
+    updates = json.loads((ROOT / "scripts/survivor-updates.json").read_text(encoding="utf-8"))
+    latest = next(iter(updates.values()))
+    lines = ["## " + latest["date"] + " — " + latest["name"]]
+    for heading, changes in latest["sections"].items():
+        lines.append("### " + heading)
+        lines.extend("- " + change for change in changes)
+    # v3 hashes g3 for the unread marker. All three paths must read the same release.
+    source = source[:start] + "const g3=" + json.dumps("\n".join(lines), ensure_ascii=False) + ",hV=g3,pV=g3" + source[end+1:]
     # Both the splash and the librarian use the standalone current guide.
     start = source.index('function i3(){o3();const a=am("wk-nav")')
     end = source.index('const hc=a=>', start)
@@ -2696,6 +2695,9 @@ for (const [id, node] of Object.entries(Js)) {
     html = html[:start] + html[end:]
     html = replace_once(html, '<button class="sp-news-btn" id="wiki-btn" type="button">Wiki</button>',
                         '<a class="sp-news-btn sp-dl-btn" id="wiki-btn" href="./wiki.html" target="_blank" rel="noopener">Wiki</a>')
+    html = html.replace('>Novedades<', '>最新消息<')
+    html = replace_once(html, '<button class="ro-btn primary" id="news-close">',
+                        '<a class="ro-btn" href="./wiki.html#updates" target="_blank" rel="noopener">查看歷次更新</a><button class="ro-btn primary" id="news-close">')
     html = replace_once(html, '>Talentos</a>', '>技能配點</a>')
     html = html.replace('<html lang="en"', '<html lang="zh-Hant"')
     html = re.sub(r'<!-- arriba a la derecha \(splash\.ts\):.*?-->', '', html, count=1, flags=re.S)
