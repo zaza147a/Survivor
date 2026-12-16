@@ -7,7 +7,7 @@
     background:#13253aaf; color:#1c3454; font:14px/1.45 system-ui,sans-serif;
   }
   .survivor-preview-window {
-    width:min(780px, 100%); max-height:calc(100dvh - 24px);
+    width:min(780px, 100%); min-width:0; box-sizing:border-box; overflow:auto; max-height:calc(100dvh - 24px);
     display:flex; flex-direction:column; gap:13px; padding:18px;
     background:#f3f7ff; border:1px solid #97b1d5; border-radius:12px;
     box-shadow:0 12px 36px #0a1b3b8c;
@@ -17,18 +17,18 @@
   }
   .survivor-preview-header h2 { font-size:22px; margin:0 0 3px; }
   .survivor-preview-header p { margin:0; color:#456184; }
-  .survivor-preview-fields label { display:flex; gap:7px; align-items:center; }
+  .survivor-preview-fields label { display:flex; min-width:0; max-width:100%; gap:7px; align-items:center; }
   .survivor-preview-fields input, .survivor-preview-fields select, #survivor-preview-speed {
     padding:6px 8px; font:inherit; border:1px solid #95afd3; color:#213a5d;
     border-radius:5px; background:white; min-width:0;
   }
   #survivor-preview-skills {
-    display:grid; grid-template-columns:repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    display:grid; grid-auto-rows:max-content; align-content:start; grid-template-columns:repeat(auto-fit, minmax(min(280px, 100%), 1fr));
     gap:6px; padding:1px 4px 1px 1px; min-height:90px; overflow:auto;
   }
   .survivor-preview-card {
     display:grid; grid-template-columns:26px minmax(0,1fr) auto; gap:8px; align-items:start;
-    min-height:55px; padding:8px; text-align:left; border:1px solid #bacbe3;
+    height:auto; min-height:55px; white-space:normal; padding:8px; text-align:left; border:1px solid #bacbe3;
     color:#203a5d; background:#fff; border-radius:7px; font:inherit; cursor:pointer;
   }
   .survivor-preview-card[aria-pressed="true"] { background:#d8e7ff; border-color:#4878bc; }
@@ -42,6 +42,14 @@
     position:fixed; z-index:11; top:12px; left:12px; max-width:calc(100vw - 24px);
     padding:9px; border:1px solid #8aa5ce; border-radius:8px; background:#edf4ff; color:#1d3559;
     display:grid; gap:6px; font:600 13px/1.35 system-ui,sans-serif;
+  }
+  @media (max-width:540px), (max-height:500px) {
+    .survivor-preview-window { padding:10px; gap:8px; }
+    .survivor-preview-header h2 { font-size:18px; text-wrap:balance; }
+    .survivor-preview-header > div { flex:1 1 160px; }
+    .survivor-preview-fields label { white-space:nowrap; }
+    .survivor-preview-fields input { width:150px; }
+    .survivor-preview-card { gap:5px; padding:6px; }
   }
   .survivor-preview-actions { display:flex; align-items:center; flex-wrap:wrap; gap:5px; }
 </style>

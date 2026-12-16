@@ -151,6 +151,38 @@ try{
  evidence.assigned=assigned;
  // Preserve the assigned skills even if Chromium times out before the first result.
  writeFileSync(out+'/report.json',JSON.stringify(evidence,null,2));
+ if(shard===0){
+   const original=page.viewportSize();
+   evidence.catalogLayout=[];
+   try{
+     for(const [width,height] of [[1280,900],[390,844],[844,390],[320,568]]){
+       await page.setViewportSize({width,height});
+       const result=await job.evaluate(select=>{
+         const panel=document.querySelector('.survivor-preview-window');
+         const ids=new Set(),overflow=new Set();
+         for(const option of select.options){
+           if(!option.value)continue;
+           select.value=option.value;
+           select.dispatchEvent(new Event("change"));
+           for(const card of document.querySelectorAll('.survivor-preview-card')){
+             const id=card.dataset.skill;
+             ids.add(id);
+             if(card.scrollHeight>card.clientHeight+1||card.scrollWidth>card.clientWidth+1||
+                card.querySelector('span').getBoundingClientRect().bottom>card.getBoundingClientRect().bottom+1)overflow.add(id);
+           }
+         }
+         return {count:ids.size,overflow:[...overflow],horizontal:panel.scrollWidth-panel.clientWidth};
+       });
+       evidence.catalogLayout.push({width,height,...result});
+       assert.equal(result.count,expected.length);
+       assert.deepEqual(result.overflow,[],"Skill text overflow at "+width+"x"+height);
+       assert.ok(result.horizontal<=1,"Panel overflow at "+width+"x"+height);
+     }
+     console.log("SKILL_LAYOUT",JSON.stringify(evidence.catalogLayout));
+   }finally{
+     await page.setViewportSize(original);
+   }
+ }
  await capture('skill-catalog');
  for(const id of assigned){
    activeSkill=id;phase='selection';loadedAssets=new Set();
