@@ -1887,7 +1887,6 @@ function survivorTradePrice(characterId,price,direction){
       root.classList.toggle("bag-sale",bag);
       root.querySelector(".ro-title").textContent=bag?"背包 · 批次販售":"礦石商人";
       const qualityName=index=>index===1?"優良（罕見）":Ue[index].name;
-      const oreUse={1010:"武器與防具　+1 至 +4",1011:"武器與防具　+5 至 +7",984:"武器　+8 至 +20",985:"防具　+8 至 +20"};
     ''')
     shop = replace_once(shop, 'const k=v.inventory.filter(A=>Ae[A.itemId]&&(!e||!A.owner||A.owner===e)),M=Object.entries(v.cards)',
                         'const k=v.inventory.filter(A=>Ae[A.itemId]&&(!e||!A.owner||A.owner===e)),M=bag?[]:Object.entries(v.cards)')
@@ -1930,7 +1929,7 @@ function survivorTradePrice(characterId,price,direction){
         }
         m(v);
       }''')
-    shop = replace_once(shop, '${d(mb[k])}', '${oreUse[k]} · 單價 ${fs(M)} Zeny')
+    shop = replace_once(shop, '${d(mb[k])}', '${mb[k]} · 單價 ${fs(M)} Zeny')
     shop = replace_once(shop, '${$(1)}${$(10)}', '${$(1)}${$(10)}${$(100)}')
     shop = replace_once(shop, 'll(),ve("shop")', 'll(),ve("shop"),a?.()')
     shop = replace_once(shop, 'y("sell"),gt("shop")', 'y(bag?"sell":"buy"),gt("shop")')
@@ -2161,10 +2160,30 @@ function survivorAutoSellLoot(character,result){
 
     # Keep native inventory selection and closing handlers, replace the smith transaction.
     source = 'import {survivorSmithQuote,runSmithBatch} from "./survivor-renewal-stats.mjs";\n' + source
+    # Ore belongs to the item, never to its current or target refine rank.
+    source = replace_section(source, 'function pb(a,e){', 'function ic(a)', """
+function survivorSmithLevel(def){
+  const row=survivorOriginalEquipment[def.id];
+  return def.slot==="weapon"?(row?.WeaponLevel??def.base?.wlv??1):(row?.ArmorLevel??1);
+}
+function pb(def){
+  if(!def)return null;
+  if(def.slot!=="weapon")return Ut.elunium;
+  const level=survivorSmithLevel(def);
+  return level===1?Ut.phracon:level===2?Ut.emveretarcon:Ut.oridecon;
+}
+""")
+    source = replace_section(source, 'const mb={[Ut.phracon]:', '[Ut.enrichedOridecon]:', """
+const mb={[Ut.phracon]:"武器等級 1 專用",[Ut.emveretarcon]:"武器等級 2 專用",
+  [Ut.oridecon]:"武器等級 3 以上專用",[Ut.elunium]:"防具專用（含盾牌、頭飾、披肩、鞋子）",
+""")
+    source = replace_once(source, 'C_(t,e.refine??0)', 'C_(Ae[e.itemId],e.refine??0)')
+    source = replace_once(source, 'hb[pb(a,s)]', '(hb[pb(a)]??0)')
+    source = replace_section(source, 'e=r=>r<=4?"Phracon":', ',t=[.04,.04,.04,.04,.06', 'e=()=>"依武器等級或防具類別選用金屬"')
     source = replace_once(source, 'zs=10,I5=', 'zs=20,I5=')
     source = replace_once(source, 'Math.min(10,h.refine)', 'Math.min(zs,h.refine)')
     source = replace_once(source, 'Array.from({length:zs},(r,l)=>{s+=t[l]', 'Array.from({length:t.length},(r,l)=>{s+=t[l]')
-    source = source.replace("用礦石將裝備精煉到 +10。小心：+5 起可能會損毀。","可精煉至 +20。裝備達 +4 後可加料保護，失敗不爆不降。").replace("de +8 a +10","de +8 a +20")
+    source = source.replace("用礦石將裝備精煉到 +10。小心：+5 起可能會損毀。","可精煉至 +20。裝備達 +4 後可加料保護，失敗不爆不降。")
     smith_start = source.index("function WU(a,e)")
     smith_end = source.index("const Dt=a=>",smith_start)
     smith = source[smith_start:smith_end]

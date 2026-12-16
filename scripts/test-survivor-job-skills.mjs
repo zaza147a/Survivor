@@ -1080,19 +1080,19 @@ test("R smith rates, protected costs, failure and hard batch caps",()=>{
  assert.equal(survivorSmithQuote("Weapon",4,19,true).percent,5);
  assert.equal(survivorSmithQuote("Weapon",1,19,true).percent,15);
  assert.equal(survivorSmithQuote("Armor",1,4,true).percent,60);
- const batch=(opts={})=>runSmithBatch({current:4,target:20,limit:100,materials:{low:1000,high:2000},
-  quote:r=>survivorSmithQuote("Weapon",4,r,true),ore:n=>n<=7?"low":"high",rng:()=>.99,...opts});
- assert.deepEqual(batch(),{refine:4,tries:100,wins:0,spent:{low:200},destroyed:false,reason:"limit"});
+ const batch=(opts={})=>runSmithBatch({current:4,target:20,limit:100,materials:{1011:1000,984:2000},
+  quote:r=>survivorSmithQuote("Weapon",4,r,true),ore:984,rng:()=>.99,...opts});
+ assert.deepEqual(batch(),{refine:4,tries:100,wins:0,spent:{984:200},destroyed:false,reason:"limit"});
  assert.equal(batch({limit:101}),null);assert.equal(batch({limit:0}),null);
  assert.equal(batch({target:21}),null);assert.equal(batch({limit:1.1}),null);
- const scarce={low:3,high:999};
- assert.equal(batch({materials:scarce}).tries,1);assert.deepEqual(scarce,{low:1,high:999});
- assert.deepEqual(batch({rng:()=>0}),{refine:20,tries:16,wins:16,spent:{low:9,high:143},destroyed:false,reason:"target"});
+ const scarce={984:3,1011:999};
+ assert.equal(batch({materials:scarce}).tries,1);assert.deepEqual(scarce,{984:1,1011:999});
+ assert.deepEqual(batch({rng:()=>0}),{refine:20,tries:16,wins:16,spent:{984:152},destroyed:false,reason:"target"});
  assert.equal(batch({target:9,rng:()=>0}).tries,5);
  const unguarded=r=>survivorSmithQuote("Weapon",4,r,false);
  assert.equal(batch({quote:unguarded}).destroyed,true);
  assert.equal(batch({current:10,limit:1,quote:unguarded}).refine,7);
- assert.equal(batch({current:19,materials:{high:16}}).tries,0);
+ assert.equal(batch({current:19,materials:{984:16}}).tries,0);
  assert.equal(batch({current:20}).tries,0);
 });
 

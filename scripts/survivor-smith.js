@@ -3,27 +3,26 @@ let protect=true,goal=20,limit=100;
 const offer=(item,rank,guard=protect)=>{
  const def=Ae[item.itemId],type=au(def);
  if(!type)return null;
- const row=survivorOriginalEquipment[item.itemId];
  return survivorSmithQuote(type==="weapon"?"Weapon":"Armor",
-   type==="weapon"?(row?.WeaponLevel??def.base?.wlv??1):(row?.ArmorLevel??1),
+   survivorSmithLevel(def),
    rank,guard,base=>oreRefineRate(t,base));
 };
 const f=()=>{
  const box=xo("smith-detail"),go=xo("smith-go"),item=r(s);
  go.disabled=true;go.textContent="精煉一次";
  if(!item){box.innerHTML=n||'<div class="empty-note">請選擇要精煉的裝備</div>';return}
- const current=item.refine??0,type=au(Ae[item.itemId]),stats=kn(item,current);
+ const current=item.refine??0,def=Ae[item.itemId],stats=kn(item,current);
  const next=current<20?kn(item,current+1):null;
  goal=Math.min(20,Math.max(current+1,goal));
  const ladder=Array.from({length:20},(_,i)=>{
    const q=offer(item,i);
    return '<span class="'+(i<current?'done':i===current?'next':'')+(q.percent<100?' risk':'')+'">+'+q.target+'<b>'+q.percent+'%</b></span>';
  }).join("");
- box.innerHTML='<div class="eq-item"><img class="big" src="'+Ee(item.itemId)+'"><div class="eq-info"><b style="color:'+l(item)+'">'+Ns(ea(item))+'</b>'+u(item)+
+ box.innerHTML='<div class="eq-item"><img class="big" src="'+Ee(item.itemId)+'"><div class="eq-info"><b style="color:'+l(item)+'">'+Ns(ea(item))+'</b>'+u(item)+'<div class="muted">'+(def.slot==="weapon"?"武器":"防具")+"等級 "+survivorSmithLevel(def)+" · 全程使用 "+Ns(kt(pb(def)))+"</div>"+
    '<div class="base-stats">'+['atk','matk','def'].filter(k=>stats[k]||next?.[k]).map(k=>k.toUpperCase()+' '+stats[k]+(next?' → '+next[k]:'')).join(' · ')+'</div></div></div>'+
    '<div class="ref-ladder">'+ladder+'</div>'+n;
  if(current>=20){box.insertAdjacentHTML("beforeend",'<div class="ref-safe">已達精煉上限 +20</div>');return}
- const q=offer(item,current),ore=pb(type,q.target),stock=Pt().materials[ore]??0;
+ const q=offer(item,current),ore=pb(def),stock=Pt().materials[ore]??0;
  const risk=q.percent===100?"本次必定成功":q.guarded?"失敗保留裝備、卡片與精煉等級":
    "失敗時有 "+Math.round(q.breaking*100)+"% 機率損毀，卡片與寶石一同消失"+(q.downgrade?"，未損毀則降低 "+q.downgrade+" 級":"");
  box.insertAdjacentHTML("beforeend",'<div class="ref-ore sel"><img src="'+Ee(ore)+'"><span class="cand-info"><b>'+Ns(kt(ore))+' × '+q.quantity+'</b><small>持有 '+stock+(stock<q.quantity?' · 材料不足':'')+'</small></span><span class="pct">'+q.percent+'%</span></div>'+
@@ -44,7 +43,7 @@ const f=()=>{
 };
 const g=()=>{if(i){m();f()}};
 function request(item,start,target,max){
- const guard=protect,uid=item.uid,kind=au(Ae[item.itemId]);
+ const guard=protect,uid=item.uid;
  const run=()=>{
   if(!i||s!==uid)return;
   t=st(a);
@@ -52,7 +51,7 @@ function request(item,start,target,max){
   if(!selected||!h().includes(selected)||selected.itemId!==item.itemId||(selected.refine??0)!==start)return g();
   const wallet=Pt();
   const result=runSmithBatch({current:start,target,limit:max,materials:wallet.materials,
-    quote:rank=>offer(selected,rank,guard),ore:rank=>pb(kind,rank)});
+    quote:rank=>offer(selected,rank,guard),ore:pb(Ae[selected.itemId])});
   if(!result)return;
   if(result.tries){
    if(result.destroyed){selected.cards=selected.cards.map(()=>null);J5(t,uid)}
