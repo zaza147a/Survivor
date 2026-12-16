@@ -900,7 +900,8 @@ function survivorAttachRecovery(game){
     return false;
   };
   game.survivorApplyStatus=(status,duration,rate=10000,source=null)=>status==="silence"&&game.stats.ext?.songLoki?false:renewalApplyPlayerStatus(game,status,duration,rate,ge,Number.isFinite(source)?source:source?survivorOriginalMonster(source)?.Level:null);
-  game.survivorCanAttack=weapon=>survivorBladeStopAllows(game,weapon.id)&&survivorSteelBodyAllows(game,weapon.id)&&survivorMonkComboReady(game,weapon.id)&&!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,id=>survivorAttackCard(id)||survivorAutomaticSupport(id));
+  game.survivorSupportChannel=survivorUsesSupportChannel;
+  game.survivorCanAttack=weapon=>(weapon.casting||!survivorAutoHealingIds.has(weapon.id)||survivorNeedsHealing(game))&&survivorBladeStopAllows(game,weapon.id)&&survivorSteelBodyAllows(game,weapon.id)&&survivorMonkComboReady(game,weapon.id)&&!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,id=>survivorAttackCard(id)||survivorAutomaticSupport(id));
   game.survivorCastTargeted=aim=>{
     const enemy=aim?.kind==="enemy"?aim.e:null;
     if(enemy&&survivorMvpRows[survivorMonsterMapping[enemy.def?.id]])enemy.survivorMvpCastTargetedAt=game.time;
@@ -911,6 +912,11 @@ function survivorAttachRecovery(game){
     if(game.loadout?.survivorCastRules?.[key]?.interval)(game.survivorLastCast??={})[key]=game.time;
     const delay=survivorSkillSharedDelay(game,weapon);
     survivorFusionCost(game,weapon);
+    if(survivorUsesSupportChannel(weapon.id)){
+      game.survivorSupportSpan=Math.max(survivorSupportInterval,delay);
+      game.survivorSupportReadyAt=game.time+game.survivorSupportSpan;
+      return;
+    }
     const interval=survivorActionInterval(game);
     const basic=weapon.id===game.basicAttack;
     if(renewalCommitAttackRecovery(game,interval,delay,basic))game.survivorRecoverySpan=Math.max(interval,delay);
@@ -1732,10 +1738,10 @@ function survivorOriginalMvpBrain(enemy){
          'this.passives=new Map((e.passives??[]).filter(([id])=>survivorRenewalAllowed(id))),'
          'this.passiveRank=new Map((e.passiveRank??[]).filter(([id])=>survivorRenewalAllowed(id)))'),
         ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);survivorRestoreMonkCombo(this,e.survivorMonkCombo);survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);survivorRestoreField(this,e.survivorActiveField);survivorRestoreAttackElements(this,e.survivorAttackElements);this.survivorHindsightChoice=e.survivorHindsightChoice;this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
-        ('this.time=e.time,this.level=e.level', 'this.time=e.time,this.survivorLastCast=Object.fromEntries(Object.entries(e.survivorLastCast??{}).filter(([,v])=>Number.isFinite(v)&&v>=0&&v<=this.time)),renewalRestoreAttackRecovery(this,e.survivorAttackReadyAt),this.level=e.level'),
+        ('this.time=e.time,this.level=e.level', 'this.time=e.time,this.survivorLastCast=Object.fromEntries(Object.entries(e.survivorLastCast??{}).filter(([,v])=>Number.isFinite(v)&&v>=0&&v<=this.time)),renewalRestoreAttackRecovery(this,e.survivorAttackReadyAt,e.survivorSupportReadyAt),this.level=e.level'),
         ('r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)', 'survivorApplyNativeSkillRank(this,r);r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)'),
         ('return{v:1,savedAt:Date.now(),stage:this.stageId',
-         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorMonkCombo?.until>this.time?{survivorMonkCombo:this.survivorMonkCombo}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
+         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorSupportReadyAt>this.time?{survivorSupportReadyAt:this.survivorSupportReadyAt}:{}),...(this.survivorMonkCombo?.until>this.time?{survivorMonkCombo:this.survivorMonkCombo}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
         ('(1-k.left/Math.max(.01,k.total)).toFixed(3)',
          '(Number.isFinite(k.left)?1-k.left/Math.max(.01,k.total):0).toFixed(3)'),
         ('M.querySelector(".bt").textContent=E?"":String(Math.ceil(k.left))',
@@ -2928,7 +2934,7 @@ for (const [id, node] of Object.entries(Js)) {
     </div><div id="solo-pace-list" popover>
       <button type="button" class="ro-btn small" popovertarget="solo-pace-list" popovertargetaction="hide">關閉</button>
       <strong>攻速與技能時間</strong>
-      <p>普攻間隔、共通延遲與獨立延遲同時計時，取最長者。技能冷卻縮減只縮短共通延遲，普攻冷卻縮減與寶箱加速合計每 5% 換算為 1% 攻速加成，上限 50%。時間以遊戲秒數計算。</p>
+      <p>攻擊取普攻間隔、共通延遲與獨立延遲中的最長時間。獨立輔助另計，彼此至少間隔 0.3 秒。技能冷卻縮減只縮短共通延遲，普攻冷卻縮減與寶箱加速合計每 5% 換算為 1% 攻速加成，上限 50%。時間以遊戲秒數計算。</p>
       <section></section></div></body>''')
     preview = (ROOT / "scripts" / "survivor-skill-preview.html").read_text(encoding="utf-8")
     html = replace_once(html, "</body>", preview + "\n</body>")

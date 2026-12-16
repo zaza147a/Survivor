@@ -317,7 +317,7 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
   const disabled=new Set(prefs.supportDisabled?.[key]??[]);
   const previous=prefs.supportPriorities?.[key]??[];
   const order=[...new Set([...previous,...Object.keys(ranks)])].filter(id=>Object.hasOwn(ranks,id));
-  help.textContent=order.length?Ju(character)+"｜勾選攜帶技能。"+survivorCastHelp:"目前沒有已學習且可自動施放的輔助技能。";
+  help.textContent=order.length?Ju(character)+"｜增益與治療不占攻擊次數，輔助間隔最短 0.3 秒。控制與減益仍與普攻共用。"+survivorCastHelp:"目前沒有已學習且可自動施放的輔助技能。";
   if(!order.length)return;
   panel.hidden=false;
   reset.hidden=false;
@@ -340,7 +340,7 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
     const src=re.icons.get(we[id].icon);
     if(src){const icon=document.createElement("img");icon.src=src;icon.alt="";name.append(icon);}
     name.append(we[id].name);
-    const description=document.createElement("small");description.className="solo-skill-description";description.textContent=survivorRenewalDescription(id,ranks[id]);name.append(description);
+    const description=document.createElement("small");description.className="solo-skill-description";description.textContent=(survivorUsesSupportChannel(id)?"【獨立輔助】":"")+survivorRenewalDescription(id,ranks[id]);name.append(description);
     const level=document.createElement("span");level.textContent="Lv."+ranks[id];
     const enabled=document.createElement("input");enabled.type="checkbox";enabled.checked=!disabled.has(id);enabled.setAttribute("aria-label","攜帶 "+we[id].name);
     enabled.onchange=()=>{
@@ -835,18 +835,21 @@ function survivorActionInterval(game){
 }
 function survivorReadyClock(game,weapon){
   const own = weapon.waiting ? 0 : Math.max(0,weapon.timer||0);
-  const shared = Math.max(0,(game.survivorAttackReadyAt??0)-game.time);
+  const support=survivorUsesSupportChannel(weapon.id);
+  const readyAt=support?game.survivorSupportReadyAt:game.survivorAttackReadyAt;
+  const span=support?game.survivorSupportSpan:game.survivorRecoverySpan;
+  const shared=Math.max(0,(readyAt??0)-game.time);
   const cast=weapon.casting;
   const key=weapon.id===game.basicAttack?"basic":weapon.id;
   const interval=game.loadout?.survivorCastRules?.[key]?.interval??0;
   const planned=Math.max(0,(game.survivorLastCast?.[key]??-Infinity)+interval-game.time);
   const left=Math.max(own,shared,cast?.left??0,planned);
-  const total=Math.max(planned>0?interval:0,own>0?weapon.cdTotal||own:0,shared>0?game.survivorRecoverySpan||shared:0,cast?.total??0);
+  const total=Math.max(planned>0?interval:0,own>0?weapon.cdTotal||own:0,shared>0?span||shared:0,cast?.total??0);
   return {left,fraction: left>1e-9?Math.max(.001,Math.min(1,left/total)):cast?1:0};
 }
 function survivorTimingRows(game,weapon){
   const format=seconds=>Number(seconds.toFixed(3))+" 秒";
-  const interval=survivorActionInterval(game);
+  const interval=survivorUsesSupportChannel(weapon.id)?survivorSupportInterval:survivorActionInterval(game);
   if(weapon.id===game.basicAttack){
     const rule=game.loadout?.survivorCastRules?.basic;
     const rows=[["ASPD",survivorEffectiveRunAspd(game)??"—"],["普攻間隔",format(interval)]];
@@ -863,7 +866,7 @@ function survivorTimingRows(game,weapon){
   const baseDelay=survivorRenewalValue(skill.delay,rank)/1000;
   const delay=survivorSkillSharedDelay(game,weapon);
   const independent=weapon.finalCooldown(game);
-  const rows=[["技能等級","Lv "+rank]];
+  const rows=[["技能等級","Lv "+rank],["施放類型",survivorUsesSupportChannel(weapon.id)?"獨立輔助（最短 0.3 秒）":"與普攻共用"]];
   if(cast>0||skill.cast||skill.fixed){
     const fixed=survivorRenewalValue(skill.fixed,rank)*(game.stats.ext?.renewalLoadout?.castHeal?.fixedCastRate??1)/1000;
     rows.push(["詠唱（變動＋固定）",format(Math.max(0,cast-fixed))+" ＋ "+format(fixed)]);

@@ -93,7 +93,7 @@ assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8').replaceAll('coffeeUseJob','svCoreUseJob');
 source += '\nexport const survivorAudit={survivorOccupiedHead,survivorHeadLabel,survivorDropPreview,kn,Rs,f7,survivorChooseChestCard,survivorChooseLevelCard,setChestUi:ui=>{survivorUi=ui},survivorTreeEffect,rollRenewalEquipmentQuality,survivorMonsterCatalog,survivorMonsterMapping,survivorMonsterRange,survivorMonsterInterval,La,_e,ao,survivorJobPool,survivorPreviewJobs,RenewalMvpScheduler,survivorMvpRows,survivorIncomingWeaponDefense,survivorElementGroups,renewalDefenseDamage,survivorSkillCanCrit,survivorWaveDef,survivorStageInfo,Ho,qw,Wn,pb,UU,survivorTradeQuote,survivorOriginalHitElement,survivorAttributeTable,survivorApplyMonsterSpawnStats,sourceMapFinalCandidates,survivorMapSheets,expMonster,expPercent,survivorMonsterExperience,Wi,Zr,xh,BI,XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,WU,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
-source += '\nObject.assign(survivorAudit,{Rw,Pt,survivorMvpCard});';
+source += '\nObject.assign(survivorAudit,{Rw,Pt,survivorMvpCard,survivorAttachRecovery,survivorSetRenewalBuff,survivorBuffBlocksRefresh});';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -338,6 +338,53 @@ const manifest=json('manifest.json');
 
 q.re.icons=new Map(Object.entries(manifest.icons));
 q.survivorRegisterSourceSkills();
+{
+  for(const id of ["hiding","cloaking"]){
+    assert.equal(q.we[id].kind,"utility");
+    assert.equal(q.we[id].create,undefined);
+    assert.equal(q.survivorCombatEffectAssets(new Set([id])).has("fx_smoke"),false);
+  }
+  const [basic,buff,heal,control]=["atk_bow","crazy_uproar","heal","provoke"].map(id=>({id,level:1,mod:()=>({})}));
+  const scheduled=[];
+  const game={time:1,hp:70,stats:{maxHp:100,ext:{renewalDerived:{equipmentAspd:160}}},
+    basicAttack:basic.id,weapons:[basic,buff,heal,control],loadout:{},addBuff(){},recomputeStats(){},
+    schedule(seconds,fn){scheduled.push(fn)}};
+  q.survivorAttachRecovery(game);
+  const healing=q.we.heal.create();
+  assert.equal(healing.aim(game),null);
+  assert.equal(game.survivorCanAttack(heal),false);
+  game.hp=69;
+  assert.equal(healing.aim(game).kind,"self");
+  buff.casting=true;
+  assert.equal(game.survivorCanAttack(heal),false);
+  assert.equal(game.survivorCanAttack(basic),true);
+  buff.casting=false;
+  control.casting=true;
+  assert.equal(game.survivorCanAttack(basic),false);
+  assert.equal(game.survivorCanAttack(buff),true);
+  control.casting=false;
+  buff.mod=()=>({cd:4}); // 1s shared delay reduced below the support floor.
+  game.survivorCommitAttack(buff);
+  assert.equal(game.survivorSupportReadyAt,1.3);
+  assert.equal(game.survivorCanAttack(basic),true);
+  game.survivorCommitAttack(basic);
+  assert.equal(game.survivorCanAttack(control),false);
+  assert.equal(game.survivorCanAttack(heal),false);
+  game.time=1.3;
+  assert.equal(game.survivorCanAttack(heal),true);
+  const attackReady=game.survivorAttackReadyAt;
+  game.survivorCommitAttack(heal);
+  assert.equal(game.survivorAttackReadyAt,attackReady);
+  game.time=2;
+  q.survivorSetRenewalBuff(game,buff.id,10,()=>{});
+  game.time=10.99;
+  assert.equal(q.survivorBuffBlocksRefresh(game,buff.id),true);
+  game.time=11;
+  assert.equal(q.survivorBuffBlocksRefresh(game,buff.id),false);
+  q.survivorSetRenewalBuff(game,buff.id,10,()=>{});
+  scheduled[0]();
+  assert.equal(q.survivorBuffBlocksRefresh(game,buff.id),true);
+}
 
  // Exercise card grants using their actual equipment categories.
 for (const [job,card,id,rank,field,category] of [
@@ -373,7 +420,7 @@ for (const [job,card,id,rank,field,category] of [
     inst.cards=[];
     const before=q.yg(c)[field]?.[id];
     inst.cards=[card];
-    assert.equal(q.yg(c)[field]?.[id],Math.max(rank,before??0),"equipped grant "+id);
+    assert.equal(q.yg(c)[field]?.[id],id==="hiding"?undefined:Math.max(rank,before??0),"equipped grant "+id);
     inst.cards=[];
     assert.equal(q.yg(c)[field]?.[id],before,"removed grant "+id);
     assert.equal(JSON.stringify(c.roSkills??{}),snapshot,"permanent ranks "+id);
@@ -2531,10 +2578,7 @@ function prepareAttack(game, skill, id, target) {
     game.survivorBeastComboUntil = 20;
   }
   if (id === "chain_combo" || id === "combo_finish") game.survivorMonkCombo = {next: id, until: 20};
-  if (id === "grimtooth" || id === "raid") {
-    game.survivorHideSkill = "hiding";
-    game.hiddenUntil = 20;
-  }
+  // Raid and Grimtooth must work without active stealth.
   if (id === "esma") game.survivorEsmaUntil = 20;
 }
 
@@ -3741,7 +3785,7 @@ const alternateEffectRoutes = {
   venom_dust:"persistent-ground-str", ro_as_splasher:"delayed-ground-str",
 };
 for(const row of assets) if(alternateEffectRoutes[row.id]) row.alternateEffectRoute=alternateEffectRoutes[row.id];
-for(const [id,key] of Object.entries({"concentration":"str_concentration","angelus":"str_angelus","blessing":"fx_blessing","decrease_agi":"str_dust","heal":"str_holyhit","increase_agi":"fx_blessing","potion_pitcher":"str_holyhit","cloaking":"fx_smoke","ro_bs_hammerfall":"fx_stun","ro_gs_glittering":"fx_coin","ro_gs_increasing":"fx_blessing","crazy_uproar":"str_loud","energy_coat":"str_energycoat","stone_curse":"str_stonecurse","ro_mo_bodyrelocation":"fx_smoke","endure":"str_guardstance","provoke":"str_provoke","hiding":"fx_smoke","ro_wz_icewall":"fx_freeze","ro_wz_quagmire":"str_dust"})){
+for(const [id,key] of Object.entries({"concentration":"str_concentration","angelus":"str_angelus","blessing":"fx_blessing","decrease_agi":"str_dust","heal":"str_holyhit","increase_agi":"fx_blessing","potion_pitcher":"str_holyhit","ro_bs_hammerfall":"fx_stun","ro_gs_glittering":"fx_coin","ro_gs_increasing":"fx_blessing","crazy_uproar":"str_loud","energy_coat":"str_energycoat","stone_curse":"str_stonecurse","ro_mo_bodyrelocation":"fx_smoke","endure":"str_guardstance","provoke":"str_provoke","ro_wz_icewall":"fx_freeze","ro_wz_quagmire":"str_dust"})){
   assert.ok(q.survivorCombatEffectAssets(new Set([id])).has(key),id+" support FX preload missing");
 }
 const flingEffect=assets.find(row=>row.id==="ro_gs_fling");

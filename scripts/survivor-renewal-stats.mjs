@@ -411,8 +411,9 @@ export function renewalCommitAttackRecovery(game,interval,skillDelay=0,basic=fal
  return true;
 }
 
-export function renewalRestoreAttackRecovery(game, readyAt){
+export function renewalRestoreAttackRecovery(game, readyAt, supportReadyAt){
  game.survivorAttackReadyAt=Number.isFinite(readyAt)&&readyAt>game.time?readyAt:0;
+ game.survivorSupportReadyAt=Number.isFinite(supportReadyAt)&&supportReadyAt>game.time?supportReadyAt:0;
 }
 
 export function renewalSaveWeaponCooldown(weapon){
@@ -446,7 +447,7 @@ export function renewalPriorityWeaponUpdate(game,dt,isAttack){
  };
  const rules=game.loadout?.survivorCastRules;
  const manualBasic=!!rules?.basic?.priority;
- const basicFirst=!manualBasic&&game.survivorSkillStreak>=2&&!weapons.some(w=>w.casting);
+ const basicFirst=!manualBasic&&game.survivorSkillStreak>=2&&!weapons.some(w=>w.casting&&!game.survivorSupportChannel?.(w.id));
  if(basicFirst)basic.forEach(update);
 
  const offset=attacks.length?(game.survivorAttackCursor??0)%attacks.length:0;
@@ -466,13 +467,18 @@ export function renewalPriorityWeaponUpdate(game,dt,isAttack){
  }
 }
 
-// A single attack cast owns the action channel until release or cancellation.
+// Casts only block other actions on the same channel.
 export function renewalCanUseAttackChannel(game,weapon,isAttack){
  const key=weapon.id===game.basicAttack?"basic":weapon.id;
  const interval=game.loadout?.survivorCastRules?.[key]?.interval;
  if(interval&&game.time+1e-9<(game.survivorLastCast?.[key]??-Infinity)+interval)return false;
+ const support=game.survivorSupportChannel;
+ if(support?.(weapon.id)){
+  return game.time+1e-9>=(game.survivorSupportReadyAt??0)&&
+    !game.weapons.some(w=>w!==weapon&&w.casting&&support(w.id));
+ }
  if(weapon.id!==game.basicAttack&&!isAttack(weapon.id))return true;
- return renewalAttackRecoveryReady(game)&&!game.weapons.some(w=>w!==weapon&&w.casting&&(w.id===game.basicAttack||isAttack(w.id)));
+ return renewalAttackRecoveryReady(game)&&!game.weapons.some(w=>w!==weapon&&w.casting&&!support?.(w.id)&&(w.id===game.basicAttack||isAttack(w.id)));
 }
 
 // Pinned status.cpp: percentage ASPD uses the remaining gap to 195 (min 2),

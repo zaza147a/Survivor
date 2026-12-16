@@ -45,7 +45,7 @@ const survivorNativeDescriptions = {
   meteor_storm: "在指定區域落下多顆火屬性隕石。",
   storm_gust: "在指定區域持續造成水屬性魔法傷害，並使敵人冰凍。",
   frost_nova: "在周圍施放冰凍波，造成水屬性傷害並有機率冰凍。",
-  sanctuary: "生成光耀之堂，回復友方並傷害不死魔物。",
+  sanctuary: "HP 低於 70% 時自動生成光耀之堂，回復友方並傷害不死魔物。",
   magnus_exorcismus: "以聖屬性魔法持續攻擊指定地面上的適用目標。",
   blitz_beat: "命令獵鷹攻擊目標及其周圍的敵人。",
   homunculus: "取得使用生命體相關技能的資格。",
@@ -69,7 +69,7 @@ const survivorNativeDescriptions = {
   venom_dust: "在地面撒毒，使範圍內的敵人中毒。",
 };
 const survivorRenewalDescriptions = {
-  heal: "依基礎等級、INT、技能等級和 MATK 恢復生命，也可攻擊不死屬性敵人。",
+  heal: "HP 低於 70% 時自動治療自己，回復量依基礎等級、INT、技能等級和 MATK 計算。",
   provoke: "暫時提高目標的攻擊力並降低防禦力。",
   decreaseAgi: "降低目標的敏捷與移動速度。",
   blessing: "進場常駐提高 STR、INT 和 DEX。",
@@ -92,7 +92,7 @@ const survivorRenewalDescriptions = {
   dodge: "每級提高 3 點迴避。",
   fatalBlow: "習得後，6 級以上的狂擊獲得暈眩機率。",
   coin: "擲硬幣，成功時獲得硬幣，最多持有 10 枚，不消耗 Zeny。",
-  hide: "藏匿身形，使一般敵人難以發現。",
+  hide: "僅作為技能樹前置，不會在戰鬥中自動施放。",
   teleport: "在目前地圖隨機傳送。返城選項適用於原版的地圖系統。",
   relocate: "移動到前方可通行的位置。",
 };
@@ -109,7 +109,7 @@ const survivorRenewalSpecialAttack = {
 };
 
 function survivorRenewalAllowed(id) {
-  return !!survivorRenewal[id] && !["review","tradeBonus","refineBonus","copySelection"].includes(survivorRenewal[id].kind);
+  return !!survivorRenewal[id] && !["review","tradeBonus","refineBonus","copySelection","hide"].includes(survivorRenewal[id].kind);
 }
 
 function survivorRenewalValue(value, rank, fallback = 0) {
@@ -123,6 +123,23 @@ const survivorNativeSupportIds = new Set([
   "call_homunculus", "summon_flora", "spear_quicken", "auto_counter",
   "safety_wall", "call_spirits", "fury", "sanctuary", "kaahi", "kaizel", "kaupe", "sprint",
 ]);
+const survivorSupportInterval=.3;
+// Hostile actions (including control and debuffs) retain attack recovery.
+const survivorIndependentKinds=new Set([
+  "heal","potionPitcher","detoxify","cure","statusRecovery","suffragium","selfSong",
+  "steelBody","starFusion","starComfort","coin","increasing","sight","ruwach","sightBlaster",
+  "ninjaSoul","mirrorImage","pneuma","autoGuard","shrink","defender","twohandQuicken",
+  "onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet",
+  "gatlingFever","weaponPerfection","maximizeWeapon","adrenaline","overthrust",
+  "enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod",
+  "endure","energyCoat","hindsight","poisonReact","loud","gloria","impositio","kyrie"
+]);
+const survivorIndependentNative=new Set(["spear_quicken","safety_wall","call_spirits","fury","sanctuary","kaahi","kaizel","kaupe","sprint"]);
+function survivorUsesSupportChannel(id){
+  return survivorIndependentNative.has(id)||survivorIndependentKinds.has(survivorRenewal[id]?.kind);
+}
+const survivorAutoHealingIds=new Set(["heal","potion_pitcher","sanctuary"]);
+function survivorNeedsHealing(game){return game.hp<game.stats.maxHp*.7;}
 function survivorAttackCard(id) {
   const skill = survivorRenewal[id];
   return !!skill && (skill.kind === "attack" || (skill.kind === "native" && survivorNativeAttackIds.has(id)));
@@ -251,6 +268,7 @@ function survivorCastMovementMultiplier(game) {
 function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if (!skill) return "本階段額外技能，暫停使用。";
+  if(skill.kind==="hide"||skill.kind==="heal")return survivorRenewalDescriptions[skill.kind];
   if(skill.kind==="tradeBonus"){const lv=Math.max(1,Math.min(10,Math.floor(rank)||1)),pct=lv===10?24:5+2*lv;return (id==="discount"?"NPC購買價格降低":"NPC販售收益增加")+pct+"％，習得後全職業共通，不占戰鬥欄位。";}
   if(skill.kind==="refineBonus")return "鍛造師精煉成功率乘以1.1，最高100％。";
   if(skill.kind==="copySelection")return "局外選擇一項原版允許抄襲的技能，等級不超過抄襲及原技能上限。";
@@ -308,7 +326,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_tf_detoxify") return "自身中毒時自動解除中毒，不消耗SP。";
   if (id === "back_stab") return "移動到敵人另一側並攻擊，造成 " + (300 + 40 * rank) + "％武器傷害，基礎暈眩率 " + (5 + 2 * rank) + "％，持續4.5秒。";
   if (id === "ro_am_learningpotion") return "藥水投擲回復倍率增加"+5*rank+"個百分點；強酸攻擊增加100個百分點傷害倍率。";
-  if (id === "potion_pitcher") return "自動對自己投擲藥水，回復HP；受VIT、知識藥水及鍊金術師靈魂影響，不消耗SP或道具。";
+  if (id === "potion_pitcher") return "HP 低於 70% 時自動投擲藥水治療自己。受 VIT、知識藥水及鍊金術師靈魂影響，不消耗 SP 或道具。";
   if (id === "acid_terror") return "造成 "+(200*rank)+"％無屬性物理傷害，習得知識藥水額外增加100個百分點，出血機率"+3*rank+"％，持續"+survivorRenewalValue(skill.duration2,rank)/1000+"秒。";
   if (id === "intimidate") return "對目標周圍造成 "+(100+30*rank)+"％武器屬性範圍傷害，不需隱匿、不傳送。";
   if (id === "raid") return "不需隱匿，攻擊周圍5×5格，造成 " + (50 + 150 * rank) + "％武器傷害，附帶暈眩與黑暗。10秒內目標承傷增加30％，Boss 增加15％。";
@@ -450,9 +468,15 @@ function survivorRenewalDescription(id, rank = 1) {
   ].filter(Boolean).join(" ");
 }
 
+// Timed stat buffs can refresh near expiry. Permanent effects and charge-based
+// protections keep their own replacement rules.
+function survivorBuffBlocksRefresh(game,id){
+  const entry=game.survivorRenewalBuffs?.get(id);
+  return !!entry && (entry.refreshAt??entry.until)>game.time;
+}
 function survivorSetRenewalBuff(game, id, seconds, apply) {
   game.survivorRenewalBuffs ??= new Map();
-  const entry = {until: game.time + seconds, apply};
+  const entry = {until: game.time + seconds, refreshAt:game.time+seconds*.9, apply};
   game.survivorRenewalBuffs.set(id, entry);
   game.addBuff("ro_" + id, 1, seconds, id);
   game.recomputeStats();
@@ -782,7 +806,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     }
     case "onehandQuicken":
       if (!survivorSpiritActive(game,"ro_sl_knight") || (game.stats.ext?.renewalLoadout?.weaponType !== "1hSword" && game.loadout?.weapon?.wtype !== "검")) return false;
-      if (game.survivorRenewalBuffs?.get(weapon.id)?.until > game.time) return false;
+      if (survivorBuffBlocksRefresh(game,weapon.id)) return false;
       buff(stats=>{stats.ext.renewalOnehandQuicken=1;});
       return true;
     case "advancedAdrenaline":
@@ -791,14 +815,14 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       return true;
     case "twohandQuicken":
       if (game.stats.ext?.renewalLoadout?.weaponType !== "2hSword" && game.loadout?.weapon?.wtype !== "양손검") return false;
-      if (game.survivorRenewalBuffs?.get(weapon.id)?.until > game.time) return false;
+      if (survivorBuffBlocksRefresh(game,weapon.id)) return false;
       buff(stats => {
         stats.ext.renewalTwohandQuicken = rank;
         stats.critChance += (2 + rank) / 100;
       });
       return true;
     case "defender":
-      if (!game.loadout?.shield || game.survivorRenewalBuffs?.get(weapon.id)?.until > game.time) return false;
+      if (!game.loadout?.shield || survivorBuffBlocksRefresh(game,weapon.id)) return false;
       buff(stats => { stats.ext.survivorDefenderRank = rank; });
       return true;
     case "pneuma": {
@@ -815,7 +839,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     case "gatlingFever": {
       const active = id => (game.survivorRenewalBuffs?.get(id)?.until ?? 0) > game.time;
       const coins = skill.coins ?? 0;
-      if ((game.survivorCoins ?? 0) < coins || active(weapon.id)) return false;
+      if ((game.survivorCoins ?? 0) < coins || survivorBuffBlocksRefresh(game,weapon.id)) return false;
       const weaponType = game.stats?.ext?.renewalLoadout?.weaponType;
       if (mode === "gatlingFever" && weaponType !== "Gatling" && game.loadout?.weapon?.wtype !== "개틀링건") return false;
       const opposite = mode === "adjustment" ? "madness_canceller" : mode === "madnessCancel" ? "ro_gs_adjustment" : null;
@@ -887,14 +911,14 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       target.survivorLexUntil = game.time + seconds;
       return true;
     case "impositio":
-      if (game.survivorRenewalBuffs?.get(weapon.id)?.until > game.time) return false;
+      if (survivorBuffBlocksRefresh(game,weapon.id)) return false;
       buff(stats => { stats.atk += 5 * rank; stats.matk += 5 * rank; });
       return true;
     case "kyrie": {
       return survivorApplyKyrieShield(game,weapon.id,rank,seconds);
     }
     case "gloria":
-      if (game.survivorRenewalBuffs?.get(weapon.id)?.until > game.time) return false;
+      if (survivorBuffBlocksRefresh(game,weapon.id)) return false;
       buff(stats => { stats.luk += 30; });
       return true;
     case "loud":
@@ -918,7 +942,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       return targets.length>0;
     }
     case "suffragium": {
-      if(game.survivorRenewalBuffs?.get(weapon.id)?.until>game.time)return false;
+      if(survivorBuffBlocksRefresh(game,weapon.id))return false;
       buff(stats=>{(stats.ext??={}).priestCast=.15*rank;});return true;
     }
     case "statusRecovery": {
@@ -1027,10 +1051,6 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     case "coin":
       if (ge() < .20 + .10 * rank) game.survivorCoins = Math.min(10, (game.survivorCoins ?? 0) + 1);
       break;
-    case "hide":
-      game.hidePlayer(seconds);
-      game.survivorHideSkill=weapon.id;
-      break;
     case "relocate":
       survivorMoveSkill(game, (target?.x ?? game.player.x + 120) - game.player.x,
         (target?.y ?? game.player.y) - game.player.y, 180);
@@ -1079,7 +1099,6 @@ function survivorRenewalTargets(game, weapon, skill) {
       !enemy.dead && !enemy.removed && !(enemy.hiddenUntil > game.time) &&
       survivorShadowLeapLanding(game, enemy, reach));
   }
-  if (mode === "heal") return game.priorityEnemies(8, reach).find(target => target.def.undead);
   if(mode==="hammerFall"){
     if(game.survivorHammerFallPending)return null;
     return game.priorityEnemies(10,reach).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.hypot(e.x-game.player.x,e.y-game.player.y)<=reach);
@@ -1304,7 +1323,7 @@ const survivorRenewalImpactFx = Object.freeze({
   ro_mg_fireball: "str_firehit", frost_diver: "str_freeze", lightning: "str_lightning", jupitel_thunder: "str_lightning",
 });
 const survivorSupportCastFx=Object.freeze({"blessing":"fx_blessing","angelus":"str_angelus","concentrate":"str_concentration","heal":"str_holyhit","increaseAgi":"fx_blessing","decreaseAgi":"str_dust","provoke":"str_provoke","hide":"fx_smoke","coin":"fx_coin","increasing":"fx_blessing","relocate":"fx_smoke"});
-const survivorSupportPreloadFx=Object.freeze({"concentration":"str_concentration","angelus":"str_angelus","blessing":"fx_blessing","decrease_agi":"str_dust","heal":"str_holyhit","increase_agi":"fx_blessing","potion_pitcher":"str_holyhit","cloaking":"fx_smoke","ro_bs_hammerfall":"fx_stun","ro_gs_glittering":"fx_coin","ro_gs_increasing":"fx_blessing","crazy_uproar":"str_loud","energy_coat":"str_energycoat","stone_curse":"str_stonecurse","ro_mo_bodyrelocation":"fx_smoke","endure":"str_guardstance","provoke":"str_provoke","hiding":"fx_smoke","ro_wz_icewall":"fx_freeze","ro_wz_quagmire":"str_dust"});
+const survivorSupportPreloadFx=Object.freeze({"concentration":"str_concentration","angelus":"str_angelus","blessing":"fx_blessing","decrease_agi":"str_dust","heal":"str_holyhit","increase_agi":"fx_blessing","potion_pitcher":"str_holyhit","ro_bs_hammerfall":"fx_stun","ro_gs_glittering":"fx_coin","ro_gs_increasing":"fx_blessing","crazy_uproar":"str_loud","energy_coat":"str_energycoat","stone_curse":"str_stonecurse","ro_mo_bodyrelocation":"fx_smoke","endure":"str_guardstance","provoke":"str_provoke","ro_wz_icewall":"fx_freeze","ro_wz_quagmire":"str_dust"});
 function survivorCombatEffectAssets(ids) {
   const assets = new Set([...ids].flatMap(id=>[survivorRenewalImpactFx[id],survivorSupportPreloadFx[id]]).filter(Boolean));
   // Shared physical and elemental impacts cover runtime weapon/element changes.
@@ -3186,7 +3205,7 @@ function survivorAdvancedAdrenalineReady(game){
   const c=game.stats.ext?.renewalLoadout;
   return survivorSpiritActive(game,"ro_sl_blacksmith")&&!!c?.mainWeapon&&c.complete&&!c.dualWield&&
     ["Fist","Dagger","1hSword","2hSword","1hSpear","2hSpear","1hAxe","2hAxe","Mace","2hMace","Staff","2hStaff","Knuckle","Musical","Whip","Book","Katar"].includes(c.weaponType)&&
-    !(game.survivorRenewalBuffs?.get("ro_bs_adrenaline2")?.until>game.time)&&
+    !survivorBuffBlocksRefresh(game,"ro_bs_adrenaline2")&&
     !(game.survivorRenewalBuffs?.get("ro_bs_adrenaline")?.until>game.time);
 }
 function survivorSpiritActive(game, id) {
@@ -3911,6 +3930,8 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if(skill.kind==="heal"||skill.kind==="potionPitcher")
+      return survivorNeedsHealing(game)?{kind:"self",r:0}:null;
     if ((id==="demonstration"||id==="venom_dust")&&game.survivorPoisonFireFields?.get(id)?.end>game.time)return null;
     if (id==="chain_combo"||id==="combo_finish"){
       if(!survivorMonkComboReady(game,id))return null;
@@ -3941,7 +3962,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "benedictio") return survivorEndowActive(game, id) ? null : {kind: "self", e: game.player};
     if (id === "ro_pr_kyrie") return survivorKyrieActive(game) ? null : {kind: "self", e: game.player};
     if (id === "ro_pr_gloria" || id === "impositio") {
-      return game.survivorRenewalBuffs?.get(id)?.until > game.time ? null : {kind: "self", e: game.player};
+      return survivorBuffBlocksRefresh(game,id) ? null : {kind: "self", e: game.player};
     }
     if (id === "ro_al_pneuma" && game.survivorPneuma?.end > game.time) return null;
     if (id === "auto_guard" && (!game.loadout?.shield || game.survivorAutoGuard?.end > game.time)) return null;
@@ -4014,9 +4035,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (target && skill.trap) return {kind:"ground",e:target,x:target.x,y:target.y,r:16};
     if (target) return {kind: "enemy", e: target, all: [target]};
     if (attack && skill.target !== "Self" || ["provoke", "decreaseAgi", "quagmire", "iceWall", "hammerFall", "suiton", "shadowLeap", "cracker", "hunterTrap", "lexAeterna", "enemyElement", "dispell", "spellbreaker", "stoneCurse", "esSupport", "lexDivina"].includes(skill.kind)) return null;
-    if (["heal","potionPitcher"].includes(skill.kind) && game.hp >= game.stats.maxHp) return null;
-    if (game.survivorRenewalBuffs?.get(id)?.until > game.time) return null;
-    if (skill.kind === "hide" && game.hiddenUntil > game.time) return null;
+    if (survivorBuffBlocksRefresh(game,id)) return null;
     return {kind: "self", r: 0};
   };
   weapon.fire = oneCast;
@@ -4043,7 +4062,7 @@ function survivorApplyRenewalDefinitions(registry) {
       name: skill.name, desc: level => survivorRenewalDescription(id, level), maxLevel: skill.rank,
       ...survivorRenewalClients[id],
     };
-    if (["tradeBonus","refineBonus","copySelection"].includes(skill.kind)) {
+    if (["tradeBonus","refineBonus","copySelection","hide"].includes(skill.kind)) {
       registry[id] = {...def, ...fields, kind:"utility", create:undefined, passive:undefined};
       continue;
     }
@@ -4135,7 +4154,7 @@ function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
   if (!skill || !survivorRenewalAllowed(id) || we[id]?.kind !== "weapon" || typeof we[id].create !== "function") return false;
   if (survivorNativeSupportIds.has(id)) return true;
-  return ["steal","mug","potionPitcher","bladeStop","steelBody","lexDivina","signumCrucis","suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind);
+  return ["steal","mug","potionPitcher","bladeStop","steelBody","lexDivina","signumCrucis","suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind);
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
   const ranks=survivorEquipmentGrantedRanks(character,weaponType,shield,survivorAutomaticSupport);
@@ -4180,7 +4199,7 @@ function survivorEquipLoadoutSupports(game){
     game.survivorSpirit={id,until:Infinity,carried:true};
     game.addBuff?.("ro_"+id,1,Infinity,id);
   }
-  const disabled=new Set(game.weapons.filter(w=>survivorAutomaticSupport(w.id)&&!Object.hasOwn(ranks,w.id)).map(w=>w.id));
+  const disabled=new Set(game.weapons.filter(w=>survivorRenewal[w.id]?.kind==="hide"||(survivorAutomaticSupport(w.id)&&!Object.hasOwn(ranks,w.id))).map(w=>w.id));
   if(disabled.size){game.weapons=game.weapons.filter(w=>!disabled.has(w.id));game.slots=game.slots.filter(id=>!disabled.has(id));}
   for(const [id,level] of Object.entries(ranks)){
     if(!survivorAutomaticSupport(id))continue;

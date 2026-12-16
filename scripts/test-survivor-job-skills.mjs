@@ -1310,10 +1310,11 @@ test("battle save preserves required attack recovery and independent cooldowns",
  assert.equal(renewalCommitAttackRecovery(original,.14,.5),true);
  const bash={timer:1.2,cdTotal:2,waiting:false};
  const saved=JSON.parse(JSON.stringify({
-  time:10.25, readyAt:original.survivorAttackReadyAt, ...renewalSaveWeaponCooldown(bash),
+  time:10.25, readyAt:original.survivorAttackReadyAt, supportReadyAt:10.8, ...renewalSaveWeaponCooldown(bash),
  }));
  const resumed={time:saved.time};
- renewalRestoreAttackRecovery(resumed,saved.readyAt);
+ renewalRestoreAttackRecovery(resumed,saved.readyAt,saved.supportReadyAt);
+ assert.equal(resumed.survivorSupportReadyAt,10.8);
  const weapon={timer:0,cdTotal:0,waiting:true};
  renewalRestoreWeaponCooldown(weapon,saved);
  assert.deepEqual(weapon,bash);
@@ -1324,6 +1325,7 @@ test("battle save preserves required attack recovery and independent cooldowns",
  assert.deepEqual(renewalSaveWeaponCooldown({...bash,waiting:true}),{});
  assert.deepEqual(renewalSaveWeaponCooldown({...bash,casting:{}}),{});
  renewalRestoreAttackRecovery(resumed,undefined);
+ assert.equal(resumed.survivorSupportReadyAt,0);
  assert.equal(renewalAttackRecoveryReady(resumed),true);
  renewalRestoreWeaponCooldown(weapon,{survivorCooldownLeft:3,survivorCooldownTotal:2});
  assert.deepEqual(weapon,bash);
@@ -1713,7 +1715,15 @@ test("Grimtooth without Hiding applies one hit per valid splash target",()=>{
  assert.equal(hits[2].hit.slow,undefined);
  game.time=5;
  assert.equal(abilities.survivorGrimtooth(game,weapon,renewal.grimtooth,target,5),true);
- assert.equal(abilities.survivorAutomaticSupport("hiding"),true);
+});
+
+test("Stealth prerequisites are unavailable as automatic skills",()=>{
+ for(const id of ["hiding","cloaking"])assert.equal(abilities.survivorAutomaticSupport(id),false);
+ const game={loadout:{survivorSupportRanks:{hiding:2,cloaking:2}},
+  slots:["hiding","raid","cloaking"],weapons:[{id:"hiding"},{id:"raid"},{id:"cloaking"}]};
+ abilities.survivorEquipLoadoutSupports(game);
+ assert.deepEqual(game.slots,["raid"]);
+ assert.deepEqual(game.weapons,[{id:"raid"}]);
 });
 
 test("Renewal Double Attack dagger proc and katar offhand are passive hit profiles",()=>{
