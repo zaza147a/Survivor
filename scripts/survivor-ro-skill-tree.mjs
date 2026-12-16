@@ -3,7 +3,25 @@ export function availableJobs(tree, job) {
   const row=tree.jobs[job];
   return row ? [...new Set([...row.inherits,job])] : [];
 }
+// Derived ranks do not consume points or persist across a lost prerequisite.
+export function effectiveSkillRanks(tree,job,paid){
+  const result={...paid}, extras=[];
+  for(const owner of availableJobs(tree,job))for(const row of tree.jobs[owner].skills){
+    if(row.automatic){delete result[row.key];extras.push(row)}
+  }
+  for(let pass=0;pass<extras.length;pass++){
+    let changed=false;
+    for(const row of extras){
+      if(!result[row.key]&&Object.entries(row.requires).every(([id,n])=>(result[id]??0)>=n)){
+        result[row.key]=row.max;changed=true;
+      }
+    }
+    if(!changed)break;
+  }
+  return result;
+}
 export function validateSkillAllocation(tree, job, allocation, levels, baseLevel=1) {
+  allocation=effectiveSkillRanks(tree,job,allocation);
   const errors=[], spent={};
   const jobs=availableJobs(tree,job);
   const owned={};
@@ -15,6 +33,7 @@ export function validateSkillAllocation(tree, job, allocation, levels, baseLevel
     if(value===0) continue;
     const row=owned[key];
     if(!row || !Number.isInteger(value) || value<1 || value>row.max) {errors.push({key,reason:"rank"});continue;}
+    if(row.automatic)continue;
     spent[row.job]=(spent[row.job]??0)+value;
     if(baseLevel<(row.baseLevel??0) || (levels[row.job]??1)<(row.jobLevel??0)) errors.push({key,reason:"level"});
     for(const [required,rank] of Object.entries(row.requires)) {
@@ -27,6 +46,7 @@ export function validateSkillAllocation(tree, job, allocation, levels, baseLevel
   return {valid:errors.length===0,errors,spent};
 }
 export function trySkillRank(tree,job,allocation,levels,key,rank,baseLevel=1) {
+  if(availableJobs(tree,job).some(id=>tree.jobs[id].skills.some(r=>r.key===key&&r.automatic)))return null;
   const next={...allocation,[key]:rank};
   if(rank===0) delete next[key];
   return validateSkillAllocation(tree,job,next,levels,baseLevel).valid ? next : null;
@@ -40,6 +60,7 @@ export function planSkillRank(tree,job,allocation,levels,key,rank,baseLevel=1) {
   for(const owner of availableJobs(tree,job)){
     for(const row of tree.jobs[owner].skills)if(!rows.has(row.key))rows.set(row.key,row);
   }
+  if(rows.get(key)?.automatic)return null;
   function ensure(id,needed){
     const row=rows.get(id);
     if(!row||visiting.has(id)||!Number.isInteger(needed)||needed>row.max||needed<1)return false;
@@ -49,7 +70,7 @@ export function planSkillRank(tree,job,allocation,levels,key,rank,baseLevel=1) {
       if(!ensure(dependency,minimum))return false;
     }
     visiting.delete(id);
-    next[id]=needed;
+    if(!row.automatic)next[id]=needed;
     return true;
   }
   return ensure(key,rank)&&validateSkillAllocation(tree,job,next,levels,baseLevel).valid?next:null;

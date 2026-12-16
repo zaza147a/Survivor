@@ -955,3 +955,16 @@ test("Auto learning is atomic, accounts for existing prerequisites and persists 
  assert.equal(Object.values(parent.roSkills).reduce((a,b)=>a+b),2);
  assert.deepEqual(switchJob(parent,"knight").roSkills,quick.roSkills);
 });
+
+test("tenfold equipment drops cap at 100% and preserve cards, materials and Zeny",()=>{
+ const items={gear:{Id:1,category:"equipment"},card:{Id:2,category:"card"},
+  ore:{Id:3,category:"material"},junk:{Id:4,category:"zeny",npcSell:5}};
+ const monster={Drops:Object.keys(items).map(Item=>({Item,Rate:100}))};
+ const roll=r=>rollRenewalDrops(monster,items,{rng:()=>r});
+ assert.deepEqual(roll(.0999),{zeny:0,equipment:[1],cards:[],materials:[],unresolved:[]});
+ assert.deepEqual(roll(.1).equipment,[]);
+ assert.deepEqual(roll(.0099).materials,[3]);
+ assert.deepEqual(roll(.002).cards,[]);
+ const mvp={Modes:{Mvp:true},MvpDrops:[{Item:"gear",Rate:1500}]};
+ assert.deepEqual(rollRenewalDrops(mvp,items,{mvpReward:true,rng:()=>.99999}).equipment,[1]);
+});

@@ -1887,7 +1887,7 @@ function survivorTradePrice(characterId,price,direction){
       root.classList.toggle("bag-sale",bag);
       root.querySelector(".ro-title").textContent=bag?"背包 · 批次販售":"礦石商人";
       const qualityName=index=>index===1?"優良（罕見）":Ue[index].name;
-      const oreUse={1010:"武器與防具　+1 至 +4",1011:"武器與防具　+5 至 +7",984:"武器　+8 至 +10",985:"防具　+8 至 +10"};
+      const oreUse={1010:"武器與防具　+1 至 +4",1011:"武器與防具　+5 至 +7",984:"武器　+8 至 +20",985:"防具　+8 至 +20"};
     ''')
     shop = replace_once(shop, 'const k=v.inventory.filter(A=>Ae[A.itemId]&&(!e||!A.owner||A.owner===e)),M=Object.entries(v.cards)',
                         'const k=v.inventory.filter(A=>Ae[A.itemId]&&(!e||!A.owner||A.owner===e)),M=bag?[]:Object.entries(v.cards)')
@@ -2067,7 +2067,9 @@ function survivorRenderSkillTree(character,save){
 
   Se("cp-reset").closest(".cp-reset-row").classList.add("hidden");
   Se("cp-spec-reset").classList.add("hidden");
-  const remaining=Math.max(0,character.jobLevel-1-Object.values(progress[job].skills??{}).reduce((sum,n)=>sum+n,0));
+  const learned=inheritedSkills(character,tree);
+  const usedPoints=(p,id)=>tree.jobs[id].skills.reduce((sum,row)=>sum+(row.automatic?0:p[id]?.skills?.[row.id]??0),0);
+  const remaining=Math.max(0,character.jobLevel-1-usedPoints(progress,job));
   Se("cp-points").textContent=remaining+" 技能點";
   Se("cp-points").classList.toggle("none",remaining===0);
   if(job==="rogue"&&(inheritedSkills(character).ro_rg_plagiarism??0)>0){
@@ -2083,7 +2085,7 @@ function survivorRenderSkillTree(character,save){
     label.append(select);root.append(label);
   }
   const hint=document.createElement("small");
-  hint.textContent="按「＋」會自動補齊前置技能，各職業分別扣點。點數不足時不會扣點。";
+  hint.textContent="額外技能滿足前置後自動學滿，不耗技能點。按「＋」可自動補齊一般技能的前置。";
   root.append(hint);
   const name=row=>survivorSkillCatalog.renewal[row.id]?.name??survivorSkillCatalog.ported[row.id]?.name??survivorLegacySkillNames[row.id]??row.key;
   const allRows=Object.values(tree.jobs).flatMap(entry=>entry.skills);
@@ -2091,7 +2093,7 @@ function survivorRenderSkillTree(character,save){
     const heading=document.createElement("h3");heading.textContent=La(_e(owner),character.look.gender)+(owner===job?"":"（繼承）");root.append(heading);
     const list=document.createElement("div");list.style.display="grid";list.style.gap="6px";root.append(list);
     for(const row of tree.jobs[owner].skills){
-      const rank=progress[owner]?.skills?.[row.id]??0;
+      const rank=row.automatic?(learned[row.id]??0):(progress[owner]?.skills?.[row.id]??0);
       const line=document.createElement("div");line.className="ore-row";line.dataset.skillKey=row.key;line.style.display="flex";line.style.alignItems="center";line.style.gap="8px";
       const label=document.createElement("span");label.style.flex="1";label.textContent=name(row)+"  Lv "+rank+"/"+row.max;
       label.style.minWidth="0";
@@ -2103,6 +2105,11 @@ function survivorRenderSkillTree(character,save){
       if(req.length){const small=document.createElement("small");small.style.display="block";small.textContent="前置："+req.join("、");label.append(small)}
       const icon=document.createElement("img");const src=re.icons.get(we[row.id]?.icon);if(src){icon.src=src;icon.alt="";icon.style.width="32px";icon.style.height="32px";icon.style.objectFit="contain";line.append(icon)}
       line.style.padding="8px";line.style.borderRadius="10px";line.append(label);
+      if(row.automatic){
+        const tag=document.createElement("small");tag.style.color=rank?"#12643e":"#715014";
+        tag.textContent=rank?"已自動學滿 · 免點":"前置達成後自動學習 · 免點";
+        line.append(tag);list.append(line);continue;
+      }
       for(const [delta,caption] of [[-1,"−"],[1,"+"]]){
         const button=document.createElement("button");button.className="ro-btn small";button.textContent=caption;
         const next=owner===job?learnJobSkill(tree,character,row.key,rank+delta,true):null;
@@ -2110,7 +2117,7 @@ function survivorRenderSkillTree(character,save){
         if(next&&delta>0&&req.length){
           const costs=[];
           for(const id of [...new Set([...current.inherits,job])]){
-            const sum=p=>Object.values(p[id]?.skills??{}).reduce((a,b)=>a+b,0);
+            const sum=p=>usedPoints(p,id);
             const used=sum(next.jobProgress)-sum(progress);
             if(used>0)costs.push(La(_e(id),character.look.gender)+" "+used+" 點");
           }
@@ -2152,21 +2159,23 @@ function survivorAutoSellLoot(character,result){
 """
 
 
-    # Ore Discovery is a refinement success multiplier, not a drop skill.
+    # Keep native inventory selection and closing handlers, replace the smith transaction.
+    source = 'import {survivorSmithQuote,runSmithBatch} from "./survivor-renewal-stats.mjs";\n' + source
+    source = replace_once(source, 'zs=10,I5=', 'zs=20,I5=')
+    source = replace_once(source, 'Math.min(10,h.refine)', 'Math.min(zs,h.refine)')
+    source = replace_once(source, 'Array.from({length:zs},(r,l)=>{s+=t[l]', 'Array.from({length:t.length},(r,l)=>{s+=t[l]')
+    source = source.replace("用礦石將裝備精煉到 +10。小心：+5 起可能會損毀。","可精煉至 +20。裝備達 +4 後可加料保護，失敗不爆不降。").replace("de +8 a +10","de +8 a +20")
     smith_start = source.index("function WU(a,e)")
-    smith_end = source.index("const Dt=a=>", smith_start)
+    smith_end = source.index("const Dt=a=>",smith_start)
     smith = source[smith_start:smith_end]
-    if smith.count("ic(") != 4:
-        raise ValueError("Unexpected smith rate references")
-    smith = smith.replace("ic(", "rate(")
-    smith = replace_once(smith, 'function WU(a,e){let t=st(a),', 'function WU(a,e){const rate=level=>survivorRefineRate(st(a),ic(level));let t=st(a),')
-    smith = replace_once(smith, 'D_(E)?', 'D_(E,rate((E.refine??0)+1))?')
-    source = source[:smith_start] + smith + source[smith_end:]
-    source += """
-function survivorRefineRate(character,base){
-  return oreRefineRate(character,base);
-}
-"""
+    left = smith.index(',f=()=>{const M=xo("smith-detail")')
+    right = smith.index('const b=()=>{i=!1,So===')
+    panel = (ROOT / "scripts/survivor-smith.js").read_text(encoding="utf-8")
+    chooser=replace_once(smith[:left], 's=null,n="",o=!1,i=!0', 's=null,n="",i=!0')
+    chooser=replace_once(chooser, 'j$.set(a,s),n="",o=!1,g()', 'j$.set(a,s),n="",protect=true,goal=20,g()')
+    source = source[:smith_start]+chooser+';\n'+panel+smith[right:]+source[smith_end:]
+    source = replace_section(source, 'function D_(a,rate){', 'const bw=', '')
+    source = replace_once(source,'refine:D_.toString()', 'refine:runSmithBatch.toString()')
 
     # Collect resolved drops at their source.
     source = replace_once(source, 'dropGem(e,t,s){if(this.pickups.length>J8)',
@@ -2612,6 +2621,14 @@ for (const [id, node] of Object.entries(Js)) {
         """<style>
         .sp-logo-name, .brand-name { text-transform:none; }
         .sp-logo-name span, body.sp-backdrop #charselect .brand-name span { font-family:Georgia,serif; }
+        .smith-plan{display:grid;gap:7px;background:#f2f6ff;border:1px solid #cad9f7;border-radius:10px;padding:10px;margin:8px 0}
+        .smith-plan label{display:flex;align-items:center;gap:4px;font-weight:700;color:#244986}
+        .smith-plan small{color:#485f89;line-height:1.5}
+        .smith-batch{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+        .smith-batch input,.smith-batch select{font:inherit;color:inherit;background:white;border:1px solid #a8bde9;border-radius:6px;padding:5px;width:66px}
+        #smith-protect{width:18px;height:18px;accent-color:#2359bf}
+        #smith-detail .ref-result{height:auto;white-space:normal}
+        #smith-detail .ref-ladder{grid-template-columns:repeat(auto-fit,minmax(39px,1fr))}
         #stg-detail .stg-bosses { flex-wrap:wrap }
         #stg-detail .stg-boss { width:122px }
         #stg-detail .stg-boss small { white-space:normal }

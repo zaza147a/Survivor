@@ -1,4 +1,4 @@
-import {availableJobs,trySkillRank,planSkillRank} from "./survivor-ro-skill-tree.mjs";
+import {effectiveSkillRanks,availableJobs,trySkillRank,planSkillRank} from "./survivor-ro-skill-tree.mjs";
 // Independent permanent job progress. Base experience remains on the character.
 export const firstJobs = Object.freeze(["swordsman","mage","archer","acolyte","thief","merchant","taekwon","ninja","gunslinger"]);
 export const secondParents = Object.freeze({knight:"swordsman",crusader:"swordsman",wizard:"mage",sage:"mage",hunter:"archer",bard:"archer",dancer:"archer",priest:"acolyte",monk:"acolyte",assassin:"thief",rogue:"thief",blacksmith:"merchant",alchemist:"merchant",star_gladiator:"taekwon",soul_linker:"taekwon"});
@@ -28,10 +28,17 @@ export function switchJob(character,target) {
   const next=progress[target]??initialJobProgress(target);
   return {...character,job:target,jobLevel:next.level,jobExp:next.exp,roSkills:structuredClone(next.skills),stats:structuredClone(next.stats??{str:1,agi:1,vit:1,int:1,dex:1,luk:1}),equipped:structuredClone(next.equipment??{}),jobProgress:{...progress,[target]:next},promotion:undefined,spec:undefined};
 }
-export function inheritedSkills(character) {
+export function inheritedSkills(character,tree) {
   const progress=saveCurrentJob(character);
   const parent=secondParents[character.job];
-  return {...(parent?progress[parent]?.skills:{}),...progress[character.job]?.skills};
+  const learned={...(parent?progress[parent]?.skills:{}),...progress[character.job]?.skills};
+  if(!tree)return learned;
+  const rows=availableJobs(tree,character.job).flatMap(id=>tree.jobs[id].skills);
+  const ranks=effectiveSkillRanks(tree,character.job,Object.fromEntries(rows.map(r=>[r.key,learned[r.id]??0])));
+  for(const row of rows)if(row.automatic){
+    if(ranks[row.key])learned[row.id]=ranks[row.key];else delete learned[row.id];
+  }
+  return learned;
 }
 
 // Learned merchant trade skills are character-wide, not equipped combat skills.
@@ -58,13 +65,13 @@ export function merchantNpcPrice(character,price,direction,grants={}) {
 /** Validate a permanent skill rank change using canonical tree keys, persist runtime IDs. */
 export function learnJobSkill(tree,character,key,rank,auto=false) {
   const job=character.job, row=tree.jobs[job]?.skills.find(skill=>skill.key===key);
-  if(!row||!Number.isInteger(rank)||rank<0||rank>row.max)return null;
+  if(!row||row.automatic||!Number.isInteger(rank)||rank<0||rank>row.max)return null;
   const progress=saveCurrentJob(character), allocation={}, levels={};
   for(const owner of availableJobs(tree,job)){
     levels[owner]=progress[owner]?.level??1;
     for(const skill of tree.jobs[owner].skills){
       const value=progress[owner]?.skills?.[skill.id]??0;
-      if(value)allocation[skill.key]=value;
+      if(value&&!skill.automatic)allocation[skill.key]=value;
     }
   }
   const next=(auto?planSkillRank:trySkillRank)(tree,job,allocation,levels,key,rank,character.level??1);

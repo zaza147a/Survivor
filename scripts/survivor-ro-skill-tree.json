@@ -56,19 +56,22 @@
           "key": "SM_MOVINGRECOVERY",
           "max": 1,
           "requires": {},
-          "id": "ro_sm_movingrecovery"
+          "id": "ro_sm_movingrecovery",
+          "automatic": true
         },
         {
           "key": "SM_FATALBLOW",
           "max": 1,
           "requires": {},
-          "id": "ro_sm_fatalblow"
+          "id": "ro_sm_fatalblow",
+          "automatic": true
         },
         {
           "key": "SM_AUTOBERSERK",
           "max": 1,
           "requires": {},
-          "id": "auto_berserk"
+          "id": "auto_berserk",
+          "automatic": true
         }
       ]
     },
@@ -165,7 +168,8 @@
           "key": "MG_ENERGYCOAT",
           "max": 1,
           "requires": {},
-          "id": "energy_coat"
+          "id": "energy_coat",
+          "automatic": true
         }
       ]
     },
@@ -212,7 +216,8 @@
           "key": "AC_CHARGEARROW",
           "max": 1,
           "requires": {},
-          "id": "arrow_repel"
+          "id": "arrow_repel",
+          "automatic": true
         }
       ]
     },
@@ -305,7 +310,8 @@
           "key": "AL_HOLYLIGHT",
           "max": 1,
           "requires": {},
-          "id": "holy_light"
+          "id": "holy_light",
+          "automatic": true
         }
       ]
     },
@@ -356,13 +362,15 @@
           "key": "TF_SPRINKLESAND",
           "max": 1,
           "requires": {},
-          "id": "sand_attack"
+          "id": "sand_attack",
+          "automatic": true
         },
         {
           "key": "TF_THROWSTONE",
           "max": 1,
           "requires": {},
-          "id": "throw_stone"
+          "id": "throw_stone",
+          "automatic": true
         }
       ]
     },
@@ -393,13 +401,15 @@
           "key": "MC_CARTREVOLUTION",
           "max": 1,
           "requires": {},
-          "id": "cart_revolution"
+          "id": "cart_revolution",
+          "automatic": true
         },
         {
           "key": "MC_LOUD",
           "max": 1,
           "requires": {},
-          "id": "crazy_uproar"
+          "id": "crazy_uproar",
+          "automatic": true
         }
       ]
     },
@@ -940,7 +950,8 @@
           "key": "KN_CHARGEATK",
           "max": 1,
           "requires": {},
-          "id": "charge_attack"
+          "id": "charge_attack",
+          "automatic": true
         },
         {
           "key": "KN_ONEHAND",
@@ -949,13 +960,15 @@
             "KN_TWOHANDQUICKEN": 10,
             "SL_KNIGHT": 1
           },
-          "id": "ro_kn_onehand"
+          "id": "ro_kn_onehand",
+          "automatic": true
         },
         {
           "key": "SL_KNIGHT",
           "max": 5,
           "requires": {},
-          "id": "ro_sl_knight"
+          "id": "ro_sl_knight",
+          "automatic": true
         }
       ]
     },
@@ -1093,13 +1106,15 @@
           "key": "CR_SHRINK",
           "max": 1,
           "requires": {},
-          "id": "ro_cr_shrink"
+          "id": "ro_cr_shrink",
+          "automatic": true
         },
         {
           "key": "SL_CRUSADER",
           "max": 5,
           "requires": {},
-          "id": "ro_sl_crusader"
+          "id": "ro_sl_crusader",
+          "automatic": true
         }
       ]
     },
@@ -1215,13 +1230,15 @@
           "key": "WZ_SIGHTBLASTER",
           "max": 1,
           "requires": {},
-          "id": "ro_wz_sightblaster"
+          "id": "ro_wz_sightblaster",
+          "automatic": true
         },
         {
           "key": "SL_WIZARD",
           "max": 5,
           "requires": {},
-          "id": "ro_sl_wizard"
+          "id": "ro_sl_wizard",
+          "automatic": true
         }
       ]
     },
@@ -1384,31 +1401,36 @@
           "key": "SA_ELEMENTWATER",
           "max": 1,
           "requires": {},
-          "id": "ro_sa_elementwater"
+          "id": "ro_sa_elementwater",
+          "automatic": true
         },
         {
           "key": "SA_ELEMENTGROUND",
           "max": 1,
           "requires": {},
-          "id": "ro_sa_elementground"
+          "id": "ro_sa_elementground",
+          "automatic": true
         },
         {
           "key": "SA_ELEMENTFIRE",
           "max": 1,
           "requires": {},
-          "id": "ro_sa_elementfire"
+          "id": "ro_sa_elementfire",
+          "automatic": true
         },
         {
           "key": "SA_ELEMENTWIND",
           "max": 1,
           "requires": {},
-          "id": "ro_sa_elementwind"
+          "id": "ro_sa_elementwind",
+          "automatic": true
         },
         {
           "key": "SL_SAGE",
           "max": 5,
           "requires": {},
-          "id": "ro_sl_sage"
+          "id": "ro_sl_sage",
+          "automatic": true
         }
       ]
     },
@@ -1540,7 +1562,8 @@
           "key": "HT_PHANTASMIC",
           "max": 1,
           "requires": {},
-          "id": "phantasmic_arrow"
+          "id": "phantasmic_arrow",
+          "automatic": true
         },
         {
           "key": "HT_POWER",
@@ -1549,13 +1572,15 @@
             "AC_DOUBLE": 10,
             "SL_HUNTER": 1
           },
-          "id": "beast_strafing"
+          "id": "beast_strafing",
+          "automatic": true
         },
         {
           "key": "SL_HUNTER",
           "max": 5,
           "requires": {},
-          "id": "ro_sl_hunter"
+          "id": "ro_sl_hunter",
+          "automatic": true
         }
       ]
     },
@@ -1678,7 +1703,8 @@
           "key": "SL_BARDDANCER",
           "max": 5,
           "requires": {},
-          "id": "ro_sl_barddancer"
+          "id": "ro_sl_barddancer",
+          "automatic": true
         }
       ]
     },
@@ -1785,7 +1811,8 @@
           "key": "SL_BARDDANCER",
           "max": 5,
           "requires": {},
-          "id": "ro_sl_barddancer"
+          "id": "ro_sl_barddancer",
+          "automatic": true
         }
       ]
     },
@@ -1909,7 +1936,8 @@
           "key": "SL_PRIEST",
           "max": 5,
           "requires": {},
-          "id": "ro_sl_priest"
+          "id": "ro_sl_priest",
+          "automatic": true
         }
       ]
     },
@@ -2039,13 +2067,15 @@
           "key": "MO_BALKYOUNG",
           "max": 1,
           "requires": {},
-          "id": "ro_mo_balkyoung"
+          "id": "ro_mo_balkyoung",
+          "automatic": true
         },
         {
           "key": "SL_MONK",
           "max": 5,
           "requires": {},
-          "id": "ro_sl_monk"
+          "id": "ro_sl_monk",
+          "automatic": true
         }
       ]
     },
@@ -2136,19 +2166,22 @@
           "key": "AS_SONICACCEL",
           "max": 1,
           "requires": {},
-          "id": "ro_as_sonicaccel"
+          "id": "ro_as_sonicaccel",
+          "automatic": true
         },
         {
           "key": "AS_VENOMKNIFE",
           "max": 1,
           "requires": {},
-          "id": "venom_knife"
+          "id": "venom_knife",
+          "automatic": true
         },
         {
           "key": "SL_ASSASIN",
           "max": 5,
           "requires": {},
-          "id": "ro_sl_assasin"
+          "id": "ro_sl_assasin",
+          "automatic": true
         }
       ]
     },
@@ -2247,7 +2280,8 @@
           "key": "SL_ROGUE",
           "max": 5,
           "requires": {},
-          "id": "ro_sl_rogue"
+          "id": "ro_sl_rogue",
+          "automatic": true
         }
       ]
     },
@@ -2331,13 +2365,15 @@
             "BS_ADRENALINE": 5,
             "SL_BLACKSMITH": 1
           },
-          "id": "ro_bs_adrenaline2"
+          "id": "ro_bs_adrenaline2",
+          "automatic": true
         },
         {
           "key": "SL_BLACKSMITH",
           "max": 5,
           "requires": {},
-          "id": "ro_sl_blacksmith"
+          "id": "ro_sl_blacksmith",
+          "automatic": true
         }
       ]
     },
@@ -2402,7 +2438,8 @@
           "key": "AM_BIOETHICS",
           "max": 1,
           "requires": {},
-          "id": "homunculus"
+          "id": "homunculus",
+          "automatic": true
         },
         {
           "key": "AM_CALLHOMUN",
@@ -2416,7 +2453,8 @@
           "key": "SL_ALCHEMIST",
           "max": 5,
           "requires": {},
-          "id": "ro_sl_alchemist"
+          "id": "ro_sl_alchemist",
+          "automatic": true
         }
       ]
     },
@@ -2566,7 +2604,8 @@
           "key": "SL_STAR",
           "max": 5,
           "requires": {},
-          "id": "ro_sl_star"
+          "id": "ro_sl_star",
+          "automatic": true
         }
       ]
     },
@@ -2636,7 +2675,8 @@
           "key": "SL_SOULLINKER",
           "max": 5,
           "requires": {},
-          "id": "ro_sl_soullinker"
+          "id": "ro_sl_soullinker",
+          "automatic": true
         }
       ]
     }
