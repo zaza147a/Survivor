@@ -13,12 +13,12 @@ const fixtures = new Map([
   ["payon_cave", {destination: "斐揚洞穴", sourceId: "pay_dun04", mvpId: "moonlight"}],
   ["geffen", {destination: "吉芬原野", sourceId: "gef_fild10", mvpId: "orc_lord"}],
   ["pyramid", {destination: "金字塔 B2", sourceId: "moc_pryd06", mvpId: "amon_ra"}],
-  ["goblin_camp", {destination: "哥布靈營地", sourceId: "gef_fild11", mvpId: "goblin_leader"}],
+  ["goblin_camp", {destination: "吉芬原野", sourceId: "gef_fild11", mvpId: "goblin_leader"}],
 ]);
 // All nine released map fixtures use the same entry and settlement checks.
 const scenario = process.env.SURVIVOR_QA_EXPEDITION ?? "prontera";
-const stage = scenario === "mvp" ? "prontera" : scenario;
-const fixture = fixtures.get(stage);
+const stage = scenario === "mvp" ? "prontera" : scenario === "goblin_camp" ? "geffen" : scenario;
+const fixture = fixtures.get(scenario === "goblin_camp" ? scenario : stage);
 assert.ok(fixture, `Unknown expedition fixture: ${stage}`);
 const {destination, sourceId, mvpId} = fixture;
 // Pre-release browser acceptance retains actual map names and settlement assertions.
@@ -404,7 +404,7 @@ export const expeditionQA = {
       assert.equal(Math.floor(finale[0].y / 32), 118);
     }
     await page.evaluate(() => window.expeditionQA.defeatBosses());
-    if (stage === "goblin_camp") {
+    if (scenario === "goblin_camp") {
       // Exercise the old Relic grade even when the optional mini-boss drop does not roll.
       assert.equal(await page.evaluate(() => window.expeditionQA.collectLegacyGoblinMask()), 4);
       await page.locator("#drop-reveal .dr-get").waitFor({state: "visible"});
@@ -423,7 +423,7 @@ export const expeditionQA = {
     assert.equal(report.settlement.saved, null);
     assert.deepEqual(report.settlement.defeated, report.entry.finalKind==="mvp"?[mvpId]:[]);
     assert.deepEqual(report.settlement.outcomes, [true]);
-    if (stage === "goblin_camp") {
+    if (scenario === "goblin_camp") {
       assert.ok(report.settlement.goblinMasks.some(item => item.quality === 4 && item.affixCount === 3));
     }
     assert.deepEqual(errors, []);

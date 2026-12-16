@@ -19,7 +19,7 @@ import {jobCap,baseCost,jobCost,expPercent} from './survivor-renewal-experience.
 const read=name=>readFileSync(resolve(root,name),'utf8');
 const manifest=JSON.parse(read('assets/manifest.json'));
 const {tree:{jobs}}=JSON.parse(read('talents.html').match(/id="catalog">(.+?)<\/script>/s)[1]);
-const regions={prontera:'普隆德拉原野',payon:'斐揚森林',geffen:'吉芬原野',sewer:'地下水道',byalan:'海底洞窟',payon_cave:'斐揚洞穴',sunken:'沉沒之船',goblin_camp:'哥布靈營地',pyramid:'金字塔'};
+const regions={prontera:'普隆德拉原野',payon:'斐揚森林',geffen:'吉芬原野',sewer:'地下水道',byalan:'海底洞窟',payon_cave:'斐揚洞穴',sunken:'沉沒之船',pyramid:'金字塔'};
 const maps={}, mobs={}, cards={}, gear={}, skills={}, classes={};
 const elements=q.survivorRenewalElements;
 const slots={weapon:'武器',shield:'盾牌',armor:'護甲',headgear:'頭飾',head_mid:'頭飾中段',head_top:'頭飾上段',head_low:'頭飾下段',garment:'披肩',shoes:'鞋子',accessory:'飾品',acc:'飾品'};

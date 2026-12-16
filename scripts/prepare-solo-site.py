@@ -128,11 +128,8 @@ def released_map_rows(release):
             if key == "moc_pryd06":
                 result.append(candidates[key])
                 continue
-            origin = region
-            if region == "goblin_camp":
-                origin = {"gef_fild11":"geffen", "prt_fild11":"prontera"}[key]
             rows = []
-            for spawn in regions[origin]["maps"][key]:
+            for spawn in regions[region]["maps"][key]:
                 mid = spawn["id"]
                 if mid not in release["monsters"]:
                     continue
@@ -1637,13 +1634,17 @@ function survivorNpcBasePrice(id,direction,fallback){
     # Apply learned trade ranks only to the character opening the NPC shop.
     source = 'import {merchantNpcPrice} from "./survivor-ro-job-progress.mjs";\n' + source
     source += """
-function survivorTradePrice(characterId,price,direction){
-  const character=Tn().find(row=>row.id===characterId);
-  if(!character||!Number.isSafeInteger(price)||price<0)return price;
+// Resolve the shared inventory once per shop session, including equipped cards.
+function survivorTradeQuote(characterId){
+  const character=st(characterId);
+  if(!character)return price=>price;
   // Temporary equipment grants must never be written to permanent job progress.
   const rows=zo(character).flatMap(({inst})=>[survivorOriginalEquipment[inst.itemId],...(inst.cards??[]).map(id=>survivorOriginalCards[id])]);
   const grants=renewalCollectEquipmentSkills(rows).granted;
-  return merchantNpcPrice(character,price,direction,grants);
+  return (price,direction)=>Number.isSafeInteger(price)&&price>=0?merchantNpcPrice(character,price,direction,grants):price;
+}
+function survivorTradePrice(characterId,price,direction){
+  return survivorTradeQuote(characterId)(price,direction);
 }
 """
     shop_start = source.index("function KU(a,e)")
@@ -1652,9 +1653,68 @@ function survivorTradePrice(characterId,price,direction){
     if shop.count("Kd(") != 5 or shop.count("Vd(") != 5:
         raise ValueError("Unexpected trade quote references")
     shop = shop.replace("Kd(", "tradeGear(").replace("Vd(", "tradeCard(")
-    shop = replace_once(shop, 'function KU(a,e){', 'function KU(a,e){const tradeGear=item=>survivorTradePrice(e,Kd(item),"sell"),tradeCard=id=>survivorTradePrice(e,Vd(id),"sell");')
+    shop = replace_once(shop, 'function KU(a,e){', 'function KU(a,e){let priceFor=survivorTradeQuote(e);const tradeGear=item=>priceFor(Kd(item),"sell"),tradeCard=id=>priceFor(Vd(id),"sell");')
     shop = replace_once(shop, 'const M=survivorNpcBasePrice(k,"buy",hb[k]),', 'const M=survivorTradePrice(e,survivorNpcBasePrice(k,"buy",hb[k]),"buy"),')
     shop = replace_once(shop, 'C=survivorNpcBasePrice(M,"buy",hb[M])*E', 'C=survivorTradePrice(e,survivorNpcBasePrice(M,"buy",hb[M]),"buy")*E')
+    # Reuse the vendor's real price, card return and shared wallet paths.
+    shop = replace_once(shop, 'function KU(a,e){', '''function KU(a,e,bag=false){
+      const root=Xt("shop");
+      root.classList.toggle("bag-sale",bag);
+      root.querySelector(".ro-title").textContent=bag?"背包 · 批次販售":"礦石商人";
+      const qualityName=index=>index===1?"優良（罕見）":Ue[index].name;
+      const oreUse={1010:"武器與防具　+1 至 +4",1011:"武器與防具　+5 至 +7",984:"武器　+8 至 +10",985:"防具　+8 至 +10"};
+    ''')
+    shop = replace_once(shop, 'const k=v.inventory.filter(A=>Ae[A.itemId]&&(!e||!A.owner||A.owner===e)),M=Object.entries(v.cards)',
+                        'const k=v.inventory.filter(A=>Ae[A.itemId]&&(!e||!A.owner||A.owner===e)),M=bag?[]:Object.entries(v.cards)')
+    shop = replace_once(shop, 'for(const A of k)E.set(A.uid,En(A));',
+                        '''for(const A of k){
+                          E.set(A.uid,En(A));
+                          if(!x.has(A.uid)&&!(tradeGear(A)>0))x.set(A.uid,"不可販售");
+                        }''')
+    shop = replace_once(shop, 'T$.map(A=>', 'T$.filter(A=>!bag||A.id!=="cards").map(A=>')
+    shop = replace_once(shop, 'Tier:</span>', '裝備階級</span>')
+    shop = replace_once(shop, '${d("Marcar por calidad:")}', '按品質勾選')
+    shop = replace_once(shop, '${A.name} <small>${j[_]}', '${qualityName(_)} <small>${j[_]}')
+    shop = replace_once(shop, '${d("Marcar todo")}', '${D&&R===D?"取消本頁":"全選符合裝備"}')
+    shop = replace_once(shop, '${d("Desmarcar todo")}', '全部清除')
+    shop = replace_once(shop, 'data-uid="${A.uid}"><img', 'data-uid="${A.uid}" aria-label="${Fn(ea(A))}" aria-pressed="${o.has(A.uid)}"><img')
+    shop = replace_once(shop, 'if(V)n=', 'if(V==="不可販售")n="此裝備無售價，不能販售。";else if(V)n=')
+    shop = replace_once(shop, 'const G=l();Xt("shop-total")', '''const G=l();
+      if(!n)Xt("shop-info").textContent="先選部位，再按品質或全選。切換部位會保留勾選，可跨部位出售。穿戴中、受保護及無售價的裝備不會賣出。";
+      Xt("shop-total")''')
+    shop = replace_once(shop, 'ga(d("Vendedor de minerales"),d(v===1?', '''const selected=Pt().inventory.filter(item=>o.has(item.uid));
+      const counts=new Map;
+      for(const item of selected){
+        const key=qualityName(item.quality??0)+" · "+d(T$.find(group=>group.slots?.includes(Ae[item.itemId].slot)).name);
+        counts.set(key,(counts.get(key)??0)+1);
+      }
+      const refined=selected.filter(item=>item.refine>0).length,slotted=selected.filter(item=>item.cards?.some(Boolean)).length;
+      const breakdown=[...counts].map(([key,num])=>Fn(key)+" × "+num).join("、");
+      const quote=r();
+      ga("確認販售",d(v===1?''')
+    shop = replace_once(shop, '+M+E,d("Vender"),()=>m(v)', '''+M+E+
+      (breakdown?"<p>"+breakdown+"</p>":"")+
+      (refined?"<p>含 "+refined+" 件精煉裝備。</p>":"")+
+      (slotted?"<p>"+slotted+" 件裝備上的卡片會退回卡冊。</p>":""),
+      "確認賣出",()=>{
+        priceFor=survivorTradeQuote(e);
+        const wallet=Pt(),worn=Zm();
+        const valid=wallet.inventory.filter(item=>o.has(item.uid)&&!item.safe&&!worn.has(item.uid)&&(!item.owner||item.owner===e)&&Ae[item.itemId]&&tradeGear(item)>0);
+        if(valid.length!==o.size||[...i].some(([key,num])=>!(wallet.cards[key]>=num))||quote!==r()||!Number.isSafeInteger(wallet.zeny+quote)){
+          o.clear();i.clear();n="背包已變更，請重新選取。";c();return;
+        }
+        m(v);
+      }''')
+    shop = replace_once(shop, '${d(mb[k])}', '${oreUse[k]} · 單價 ${fs(M)} Zeny')
+    shop = replace_once(shop, '${$(1)}${$(10)}', '${$(1)}${$(10)}${$(100)}')
+    shop = replace_once(shop, 'll(),ve("shop")', 'll(),ve("shop"),a?.()')
+    shop = replace_once(shop, 'y("sell"),gt("shop")', 'y(bag?"sell":"buy"),gt("shop")')
+    source = replace_once(source, 'Se("cp-kafra").innerHTML=Xc(Ho(),xe=>xe.toLocaleString(d("es-ES")));',
+                          '''Se("cp-kafra").textContent=Pt().zeny.toLocaleString()+" Zeny";
+                          Se("solo-sell").onclick=()=>KU(()=>{t=st(a);J()},a,true);''')
+    # Recompute offsets after editing the panel before the shop.
+    shop_start = source.index("function KU(a,e){")
+    shop_end = source.index("const Rl=a=>", shop_start)
     source = source[:shop_start] + shop + source[shop_end:]
     shutil.copyfile(ROOT / "scripts" / "survivor-ro-job-progress.mjs", bundle.parent / "survivor-ro-job-progress.mjs")
     shutil.copyfile(ROOT / "scripts" / "survivor-ro-skill-tree.mjs", bundle.parent / "survivor-ro-skill-tree.mjs")
@@ -1978,7 +2038,7 @@ function survivorCreditRunZeny(character,result){
                           'const ux=a=>a==="moc_pryd06"?"金字塔 B2":d(zL[a]??a)')
     # Unlock the existing Pyramid stage with the original B2 encounter pool.
     source = replace_once(source, 'const We=[{id:"prontera",',
-                          'pt.pyramid={map:"moc_pryd06",bgm:"payon_cave",start:[91,117],waves:[{from:0,to:600,pool:["mimic","vorit","arclouse","ancient_mummy"]}],runLength:600,bosses:[{t:600,id:"amon_ra"}],mood:"cave",mobDmg:1,gemExp:.42};const We=[{id:"prontera",')
+                          'delete pt.goblin_camp;delete pt.goblin_throne;pt.pyramid={map:"moc_pryd06",bgm:"payon_cave",start:[91,117],waves:pt.geffen.waves.map(({from,to,perSecond,maxAlive})=>({from:from*600/pt.geffen.runLength,to:to*600/pt.geffen.runLength,perSecond,maxAlive,pool:["mimic","vorit","arclouse","ancient_mummy"]})),runLength:600,bosses:[{t:600,id:"amon_ra"}],mood:"cave",mobDmg:1,gemExp:.42};const We=[{id:"prontera",')
     source = replace_once(source, '{id:"pyramid",name:"Pirámides de Morroc",place:"Desierto de Morroc",levels:"41–50",tier:3,monsters:["zombie","orc_skeleton"],minis:[{id:"ghostring"},{id:"deviling"}],mvp:{id:"osiris"},gsMin:1200}',
                           '{id:"pyramid",name:"金字塔 B2",place:"夢羅克",levels:"52–114",tier:3,gsMin:0,...sn("pyramid")}')
     # Project pages share an origin. Keep this site's browser saves separate.
@@ -2000,6 +2060,29 @@ function survivorCreditRunZeny(character,result){
     end = source.index('const hc=a=>', start)
     source = source[:start] + 'function i3(){window.open("./wiki.html","_blank","noopener")}' + source[end:]
     source = replace_once(source, 'e.onclick=()=>i3(),Eo({lang:"zh-TW"})', 'Eo({lang:"zh-TW"})')
+    # Keep old save keys readable, but retire duplicate routes and their achievements.
+    for left, right, replacement in [
+        ('{id:"goblin_camp",name:', '{id:"pyramid",name:', ''),
+        ('ce.addNpc("jeweler"', 'ce.addNpc("captain"', ''),
+        ('ce.addNpc("festival"', 'ce.addNpc("stylist"', ''),
+        (',!e.dev){const l=ce;ce.addNpc("postman"', 'ce.addNpc("tower"', '){}'),
+        ('{const l=ce;Ta(eV,aV,sV).then', 'document.getElementById("lobby-char").onclick', ''),
+        ('async function et(a,e,t,s=!1){', 'function QC(a)', 'async function et(){throw new Error("僅支援本機存檔")}'),
+        ('async function o$(a=5e3)', '}function Ac(', 'async function o$(){return null'),
+        ('async function $m(){', 'function R4(a)', 'async function $m(){}async function _4(){return $a}function I4(){window.addEventListener("ro-lang",XC)}'),
+        ('function coffeeRefresh(){', 'function coffeeLimit(stage)', 'function coffeeRefresh(){return Promise.resolve()}'),
+        ('async function sW(a){Gt.hide', 'function Rm(a)', 'async function sW(){}'),
+    ]:
+        start = source.index(left)
+        end = source.index(right, start)
+        source = source[:start] + replacement + source[end:]
+    for row in [',["goblin_camp","Campamento goblin",4],["goblin_throne","Trono goblin",5]', ',["goblin_camp","Campamento goblin"]']:
+        source = replace_once(source, row, '')
+    source = replace_once(source, 'function en(){return!!se&&!Mt()}function Uc(){return se&&!se.guest?se.token:void 0}', 'function en(){return false}function Uc(){}')
+    source = replace_once(source, 'const ec=Number(new URLSearchParams(location.search).get("demo"))||0;', 'const ec=0;')
+    for var in ('e','t'):
+        source = source.replace('try{'+var+'=new WebSocket(this.url)}catch{return this.retry()}', 'return;')
+    source = replace_once(source, 'new WebSocket(t.href)', 'null')
     bundle.write_text(source, encoding="utf-8")
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
@@ -2164,6 +2247,10 @@ for (const [id, node] of Object.entries(Js)) {
     shared.write_text(source, encoding="utf-8")
     entry = client / "index.html"
     html = entry.read_text(encoding="utf-8")
+    html = replace_once(html, '<span id="cp-kafra" class="kafra"></span>',
+                        '<span id="cp-kafra"></span> <button type="button" id="solo-sell" class="ro-btn small primary">批次販售</button>')
+    html = replace_once(html, 'data-shop="sell">Vender</button>', 'data-shop="sell">批次販售</button>')
+    html = replace_once(html, 'data-shop="buy">Comprar</button>', 'data-shop="buy">購買精煉金屬</button>')
     start = html.index('<!-- el Bibliotecario (wiki.ts)')
     end = html.index('<div id="smith"', start)
     html = html[:start] + html[end:]
@@ -2187,6 +2274,15 @@ for (const [id, node] of Object.entries(Js)) {
         """<style>
         .sp-logo-name, .brand-name { text-transform:none; }
         .sp-logo-name span, body.sp-backdrop #charselect .brand-name span { font-family:Georgia,serif; }
+        #shop { z-index:13 }
+        #shop .ro-body { overflow:auto }
+        #cp-tab-inv .inv-box > .box-title { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+        #shop .ore-buy { flex-wrap:wrap }
+        #solo-sell { margin-left:auto; padding:3px 10px }
+        #shop .shop-cell.picked { outline:2px solid #3262ce; outline-offset:-2px }
+        #shop.bag-sale [data-shop="buy"], #lobby-friends, #lobby-online, #party-frame,
+        #chat-toggle, #lobby-chat, #friends, #trade, #party-wait, #presets, #mailbox,
+        #festival, #jeweler, #sp-login, #sp-register, #account-popup,
         .sp-tabs, .sp-soon, #pb-register, #lobby-switch, #sp-legal-link, #sp-lang {
             display: none !important;
         }

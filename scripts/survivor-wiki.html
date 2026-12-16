@@ -51,7 +51,7 @@ const $=selector=>document.querySelector(selector),db=JSON.parse($('#data').text
 const labels={maps:'地圖',mobs:'魔物',cards:'卡片',gear:'裝備',classes:'職業',skills:'技能',affinity:'屬性相剋',guide:'遊戲指南'};
 const elements=Object.keys(db.table[1]),el=k=>db.elements[k];
 db.affinity=Object.fromEntries([1,2,3,4].map(n=>[n,{name:'防禦屬性 Lv.'+n}]));
-db.guide={start:{name:'出發與進場配置'},card:{name:'插卡與拆卡'},battle:{name:'戰鬥與技能強化'},save:{name:'保存進度'}};
+db.guide={start:{name:'出發與進場配置'},card:{name:'插卡與拆卡'},battle:{name:'戰鬥與技能強化'},trade:{name:'批次販售與精煉金屬'},save:{name:'保存進度'}};
 const query=$('#query'),filter=$('#filter'),results=$('#results'),page=$('article');
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const entries=Object.entries,fmt=v=>v.toLocaleString('zh-TW'),route=(t,id)=>'#'+t+'/'+id;
@@ -128,6 +128,7 @@ function guide(r){
  start:['找遠征隊長，選擇區域後按「出發」。指定來源地圖與終局首領，再按「進場配置」。','攻擊技能勾選後進入下次抽卡池，局內選到對應的技能卡後才能使用。準備技與自動輔助可在「輔助技能」勾選。','也可從「設定 → 自動選卡」調整每招的強化順位。優先看星標和指定的技能順位，接著比較各張卡在各自技能中的強化順位。數字越小越優先。'],
  card:['在普隆德拉打開「角色 → 裝備」，選擇已穿戴且有孔的裝備。','按「插卡」或空的 ◇，選孔位，再點選清單中相容的卡片。按「完成」離開。','要拆卡時，選已插卡的孔位並移除卡片。卡冊可以查看用途與持有數量。'],
  battle:['近戰普攻有 3 公尺濺射，近戰技能有 2 公尺濺射。遠程普攻額外彈射 3 隻，遠程技能額外彈射 2 隻。','單體法術命中後 0.35 秒觸發魔力回響，對 2.5 公尺內的其他敵人造成 50% 傷害。範圍加成可以放大原生範圍、濺射及回響，每滿 25% 多彈射 1 隻。','獨立延遲和共通延遲都結束後才能再次施放。單次吸血最多恢復最大 HP 的 5%。'],
+ trade:['在城內按 C，開啟背包的「批次販售」。先選部位，再按品質勾選或全選，確認總價後賣出。','已穿戴、受保護或無售價的裝備不會出售。裝備上的卡片會退回卡冊。','向礦石商人購買精煉材料。武器和防具升到 +1～+4 用一級金屬，+5～+7 用二級金屬。升到 +8～+10 時，武器用神之金屬，防具用鋁。'],
  save:['角色、裝備與進度儲存在目前的瀏覽器。','更換裝置或清除網站資料前，請先匯出存檔。匯入前也請先備份目前進度。']
  };
  return hero(r,'Survivor','單人版遊戲指南')+sections[id].map((s,n)=>title('0'+(n+1))+'<p>'+esc(s)+'</p>').join('');
