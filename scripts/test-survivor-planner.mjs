@@ -17,13 +17,12 @@ export async function testPlanner(browser,base){
     assert.equal(await selector.inputValue(),"knight");
     const row=key=>page.locator('article[data-key="'+key+'"]');
     const plus=key=>row(key).getByRole("button").last();
-    assert.ok(await plus("KN_TWOHANDQUICKEN").isDisabled());
-    await plus("SM_SWORD").tap();
+    await plus("KN_TWOHANDQUICKEN").tap();
+    assert.equal(await row("SM_TWOHAND").locator("output").textContent(),"1 / 10");
     await page.setViewportSize({width:844,height:390});
     assert.equal(await row("SM_SWORD").locator("output").textContent(),"1 / 10");
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    await plus("SM_TWOHAND").tap();
-    await plus("KN_TWOHANDQUICKEN").tap();
+
     await page.setViewportSize({width:390,height:844});
     assert.ok(await row("SM_TWOHAND").getByRole("button").first().isDisabled());
     assert.deepEqual(await page.locator("header output").allTextContents(),["剩餘 47 點","剩餘 48 點"]);
@@ -31,7 +30,10 @@ export async function testPlanner(browser,base){
     assert.equal(await page.locator("article").count(),1);
     await page.locator("#filter").fill("");
     await page.locator("#reset").tap();
-    assert.ok(await plus("KN_TWOHANDQUICKEN").isDisabled());
+    assert.equal(await row("SM_SWORD").locator("output").textContent(),"0 / 10");
+    await plus("SM_MAGNUM").tap();
+    assert.equal(await row("SM_BASH").locator("output").textContent(),"5 / 10");
+    assert.deepEqual(await page.locator("header output").allTextContents(),["剩餘 43 點","剩餘 49 點"]);
     const actual=await selector.evaluate(async select=>{
       const result={};
       for(const option of select.options){

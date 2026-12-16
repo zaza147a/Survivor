@@ -1,0 +1,237 @@
+{
+  "source": "rAthena db/re/item_db_etc.yml",
+  "sourceCommit": "1c3305835acb7387463b9e1395c2b58082bc8a1b",
+  "sourceLicense": "GPL-3.0-or-later",
+  "items": {
+    "Pecopeco_Egg_Card": {
+      "Id": 4007,
+      "AegisName": "Pecopeco_Egg_Card",
+      "Name": "Peco Peco Egg Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bAddRace,RC_Formless,20;\n"
+    },
+    "Orc_Skeleton_Card": {
+      "Id": 4085,
+      "AegisName": "Orc_Skeleton_Card",
+      "Name": "Orc Skeleton Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bAddEle,Ele_Holy,20;\n"
+    },
+    "Baphomet_Card": {
+      "Id": 4147,
+      "AegisName": "Baphomet_Card",
+      "Name": "Baphomet Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bHit,-10;\nbonus bSplashRange,1;\n"
+    },
+    "The_Paper_Card": {
+      "Id": 4172,
+      "AegisName": "The_Paper_Card",
+      "Name": "The Paper Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bCritAtkRate,20;\nbonus bSPDrainValue,-1;\n"
+    },
+    "Leaf_Cat_Card": {
+      "Id": 4195,
+      "AegisName": "Leaf_Cat_Card",
+      "Name": "Leaf Cat Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bSubEle,Ele_Water,10;\nbonus3 bAddMonsterDropItem,991,RC_Fish,100;\n"
+    },
+    "Wander_Man_Card": {
+      "Id": 4210,
+      "AegisName": "Wander_Man_Card",
+      "Name": "Wanderer Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "if (!isequipped(4172,4257,4230,4272))\n   bonus3 bAutoSpell,\"RG_INTIMIDATE\",1,20;\nif (BaseClass == Job_Thief)\n   bonus bFlee,20;\n"
+    },
+    "Live_Peach_Tree_Card": {
+      "Id": 4217,
+      "AegisName": "Live_Peach_Tree_Card",
+      "Name": "Enchanted Peach Tree Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus3 bAutoSpell,\"AL_HEAL\",1+9*(getskilllv(\"AL_HEAL\") == 10),20;\n"
+    },
+    "Stone_Shooter_Card": {
+      "Id": 4225,
+      "AegisName": "Stone_Shooter_Card",
+      "Name": "Stone Shooter Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bBaseAtk,10;\nbonus bHit,10;\n"
+    },
+    "Spring_Rabbit_Card": {
+      "Id": 4227,
+      "AegisName": "Spring_Rabbit_Card",
+      "Name": "Spring Rabbit Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bAddItemGroupHealRate,IG_Meat,50;\nbonus3 bAddMonsterDropItem,517,RC_Brute,200;\nbonus3 bAddMonsterDropItem,528,RC_Brute,200;\n"
+    },
+    "Iron_Fist_Card": {
+      "Id": 4239,
+      "AegisName": "Iron_Fist_Card",
+      "Name": "Iron Fist Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bSubRace,RC_Formless,-20;\nbonus2 bExpAddRace,RC_Formless,10;\n"
+    },
+    "Wooden_Golem_Card": {
+      "Id": 4259,
+      "AegisName": "Wooden_Golem_Card",
+      "Name": "Wooden Golem Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bDef,1;\nbonus bHPrecovRate,30;\n"
+    },
+    "Kapha_Card": {
+      "Id": 4287,
+      "AegisName": "Kapha_Card",
+      "Name": "Kapha Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "if (getrefine()<6)\n   bonus bMdef,8;\n"
+    },
+    "Dark_Snake_Lord_Card": {
+      "Id": 4330,
+      "AegisName": "Dark_Snake_Lord_Card",
+      "Name": "Evil Snake Lord Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bInt,3;\nbonus2 bResEff,Eff_Blind,10000;\nbonus2 bResEff,Eff_Curse,10000;\n"
+    },
+    "Bacsojin_Card": {
+      "Id": 4372,
+      "AegisName": "Bacsojin_Card",
+      "Name": "White Lady Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bHealPower,30;\nbonus bUseSPrate,15;\n"
+    }
+  }
+}

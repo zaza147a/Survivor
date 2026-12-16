@@ -1,4 +1,4 @@
-import {availableJobs,trySkillRank} from "./survivor-ro-skill-tree.mjs";
+import {availableJobs,trySkillRank,planSkillRank} from "./survivor-ro-skill-tree.mjs";
 // Independent permanent job progress. Base experience remains on the character.
 export const firstJobs = Object.freeze(["swordsman","mage","archer","acolyte","thief","merchant","taekwon","ninja","gunslinger"]);
 export const secondParents = Object.freeze({knight:"swordsman",crusader:"swordsman",wizard:"mage",sage:"mage",hunter:"archer",bard:"archer",dancer:"archer",priest:"acolyte",monk:"acolyte",assassin:"thief",rogue:"thief",blacksmith:"merchant",alchemist:"merchant",star_gladiator:"taekwon",soul_linker:"taekwon"});
@@ -56,7 +56,7 @@ export function merchantNpcPrice(character,price,direction,grants={}) {
 }
 
 /** Validate a permanent skill rank change using canonical tree keys, persist runtime IDs. */
-export function learnJobSkill(tree,character,key,rank) {
+export function learnJobSkill(tree,character,key,rank,auto=false) {
   const job=character.job, row=tree.jobs[job]?.skills.find(skill=>skill.key===key);
   if(!row||!Number.isInteger(rank)||rank<0||rank>row.max)return null;
   const progress=saveCurrentJob(character), allocation={}, levels={};
@@ -67,11 +67,19 @@ export function learnJobSkill(tree,character,key,rank) {
       if(value)allocation[skill.key]=value;
     }
   }
-  const next=trySkillRank(tree,job,allocation,levels,key,rank,character.level??1);
+  const next=(auto?planSkillRank:trySkillRank)(tree,job,allocation,levels,key,rank,character.level??1);
   if(!next)return null;
-  const skills={...progress[job].skills};
-  if(rank)skills[row.id]=rank;else delete skills[row.id];
-  return {...character,roSkills:skills,jobProgress:{...progress,[job]:{...progress[job],skills:structuredClone(skills)}}};
+  for(const owner of availableJobs(tree,job)){
+    const skills={...progress[owner]?.skills};
+    let changed=false;
+    for(const skill of tree.jobs[owner].skills){
+      if(next[skill.key]===allocation[skill.key])continue;
+      if(next[skill.key])skills[skill.id]=next[skill.key];else delete skills[skill.id];
+      changed=true;
+    }
+    if(changed)progress[owner]={...progress[owner],skills};
+  }
+  return {...character,roSkills:{...progress[job].skills},jobProgress:progress};
 }
 
 export const plagiarismKeys=Object.freeze(["SM_BASH","SM_MAGNUM","MG_NAPALMBEAT","MG_SOULSTRIKE","MG_COLDBOLT","MG_FROSTDIVER","MG_FIREBALL","MG_FIREWALL","MG_FIREBOLT","MG_LIGHTNINGBOLT","MG_THUNDERSTORM","AL_RUWACH","AL_HEAL","MC_MAMMONITE","AC_DOUBLE","AC_SHOWER","TF_POISON","ALL_RESURRECTION","KN_BOWLINGBASH","PR_ASPERSIO","PR_BENEDICTIO","PR_SANCTUARY","PR_TURNUNDEAD","PR_MAGNUS","WZ_FIREPILLAR","WZ_SIGHTRASHER","WZ_METEOR","WZ_JUPITEL","WZ_VERMILION","WZ_WATERBALL","WZ_FROSTNOVA","WZ_STORMGUST","WZ_EARTHSPIKE","WZ_HEAVENDRIVE","HT_LANDMINE","HT_FREEZINGTRAP","HT_BLASTMINE","HT_CLAYMORETRAP","AS_SPLASHER","AC_CHARGEARROW","TF_THROWSTONE","AL_HOLYLIGHT","RG_BACKSTAP","AM_DEMONSTRATION","AM_ACIDTERROR","CR_SHIELDCHARGE","CR_SHIELDBOOMERANG","CR_HOLYCROSS","CR_GRANDCROSS","MO_TRIPLEATTACK","MO_INVESTIGATE","MO_FINGEROFFENSIVE","MO_EXTREMITYFIST","MO_CHAINCOMBO","ITM_TOMAHAWK","TK_JUMPKICK","NJ_ZENYNAGE","NJ_TATAMIGAESHI","NJ_KASUMIKIRI","NJ_SHADOWJUMP","NJ_KIRIKAGE","NJ_UTSUSEMI","NJ_KOUENKA","NJ_KAENSIN","NJ_BAKUENRYU","NJ_HYOUSENSOU","NJ_HYOUSYOURAKU","NJ_HUUJIN","NJ_RAIGEKISAI","NJ_KAMAITACHI","KN_CHARGEATK","AS_VENOMKNIFE","WZ_SIGHTBLASTER","HT_PHANTASMIC","MO_KITRANSLATION","KO_MUCHANAGE"]);

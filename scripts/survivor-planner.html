@@ -36,7 +36,7 @@ small{display:block;color:#53688a}
 <main>
 <nav><a href="./">‹ 回到遊戲</a><a href="./?skills=demo">技能試玩 ›</a></nav>
 <h1>技能配點模擬器</h1>
-<p>以職業等級 50 試算，每職業可用 49 點。選二轉職業可一起規劃一轉前置。各職業路線分開試算，重新整理後清空，不會更動角色存檔。</p>
+<p>以職業等級 50 試算，每職業可用 49 點。按「＋」自動補齊前置，點數不足時不扣點。各職業路線分開試算，重新整理後清空，不會更動角色存檔。</p>
 <div class="controls">
 <label>職業 <select id="job"></select></label>
 <input type="search" id="filter" aria-label="搜尋技能" placeholder="搜尋技能名稱">
@@ -46,7 +46,7 @@ small{display:block;color:#53688a}
 </main>
 <script type="application/json" id="catalog">__CATALOG__</script>
 <script type="module">
-import {availableJobs,trySkillRank,validateSkillAllocation} from "./build/survivor-ro-skill-tree.mjs";
+import {availableJobs,planSkillRank,validateSkillAllocation} from "./build/survivor-ro-skill-tree.mjs";
 const {tree,names}=JSON.parse(document.getElementById("catalog").textContent);
 const job=document.getElementById("job"),filter=document.getElementById("filter"),root=document.getElementById("tree");
 const plans=new Map();
@@ -80,7 +80,11 @@ function render(){
       const needs=Object.entries(skill.requires).map(([key,n])=>names[key]+" "+n+" 級");
       label.append(element("strong",title),element("small",needs.length?"前置："+needs.join("、"):"無前置技能"));
       for(const [delta,caption] of [[-1,"減少"],[1,"增加"]]){
-        const next=trySkillRank(tree,id,plan,levels,skill.key,rank+delta);
+        const next=planSkillRank(tree,id,plan,levels,skill.key,rank+delta);
+        if(delta>0&&next){
+          const cost=Object.keys(next).reduce((sum,k)=>sum+next[k]-(plan[k]??0),0);
+          if(cost>1)label.append(element("small","含前置共需 "+cost+" 點"));
+        }
         const button=element("button",delta<0?"−":"+");
         button.setAttribute("aria-label",caption+title+"等級");
         button.disabled=!next||rank+delta<0;

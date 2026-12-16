@@ -171,6 +171,20 @@ function survivorChooseWaveMonster(game,pool){
     # Use exact original equipment IDs; unmapped items retain legacy behavior.
     equipment = json.loads((ROOT / "scripts" / "survivor-renewal-drop-items.json").read_text(encoding="utf-8"))["items"]
     source = 'import {attemptRenewalSteal,grantRenewalStealReward,rollRenewalDrops,renewalHuntingSpearDrop} from "./survivor-renewal-drops.mjs";\nconst survivorOriginalDropItems=' + json.dumps({key: {k: row[k] for k in ("Id", "category", "npcSell") if k in row} for key,row in equipment.items()}, ensure_ascii=False, separators=(",", ":")) + ";\n" + source
+    # Older saves can own cards outside the current drop pools. Keep the pools unchanged.
+    legacy_cards = json.loads((ROOT / "scripts" / "survivor-legacy-cards.json").read_text(encoding="utf-8"))["items"]
+    equipment.update(legacy_cards)
+    card_slots = {}
+    for row in equipment.values():
+        if row["Type"] != "Card":
+            continue
+        locations = {{"Right_Hand":"weapon", "Left_Hand":"shield", "Both_Accessory":"accessory",
+                      "Head_Top":"headgear", "Head_Mid":"headgear", "Head_Low":"headgear",
+                      "Armor":"armor", "Shoes":"shoes", "Garment":"garment"}[key]
+                     for key, enabled in row["Locations"].items() if enabled}
+        if len(locations) != 1:
+            raise ValueError(f"Ambiguous card location {row['Id']}")
+        card_slots[row["Id"]] = locations.pop()
     source = ('import {renewalWeaponCatalog,renewalEquippedWeaponStats,renewalQualityBase,renewalRefineBonus} from "./survivor-renewal-stats.mjs";\n'
               + 'const survivorOriginalEquipment=' + json.dumps({str(row["Id"]): row for row in equipment.values() if row["Type"] in ("Weapon", "Armor")}, ensure_ascii=False, separators=(",", ":"))
               + ';\nconst survivorWeaponRecords=renewalWeaponCatalog(survivorOriginalEquipment);\n' + source)
@@ -188,6 +202,8 @@ function survivorChooseWaveMonster(game,pool){
                           'if(survivorCleanEquipment(n,survivorWorn))s=!0;for(const uid of Object.values(n.equipped))survivorWorn.add(uid)')
     source = replace_once(source, 'for(const t of a.inventory){const s=ig(t.itemId,t.quality??0);',
                           'for(const t of a.inventory){if(t.cards==null){t.cards=[];e=!0}const s=ig(t.itemId,t.quality??0);')
+    source = replace_once(source,'const s=ig(t.itemId,t.quality??0);if(t.cards.length===s)continue;',
+        'const s=ig(t.itemId,t.quality??0),gear=Ae[t.itemId];if(gear)for(const [index,id] of t.cards.entries()){if(id&&survivorOriginalCards[id]&&Zt[id]&&Zt[id].compound!==LE(gear.slot)){a.cards[id]=(a.cards[id]??0)+1;t.cards[index]=null;e=true}}if(t.cards.length===s)continue;')
     source += """
 function survivorRestoreStarterBases(){
   for(const [id,row] of Object.entries(survivorStarterBases)){
@@ -328,7 +344,7 @@ function survivorRenewalLoadout(character){
       const learned=renewalEquipmentLearnedBonuses(row,survivorSkillTree.jobs[character.job]?inheritedSkills(character):{});
       for(const key of Object.keys(gearFlat))gearFlat[key]+=(flat[key]??0)+(learned[key]??0);
     }
-    for(const id of inst.cards??[]){if(!id)continue;const card=survivorOriginalCards[id];if(card){cards.push(card);if(card.Id===4240&&Number.isInteger(inst.refine??0)&&(inst.refine??0)>=0&&(inst.refine??0)<=5){hardDef+=2;hardMdef+=3;}if(card.Id===4159&&Number.isInteger(inst.refine)&&inst.refine>=9)gearFlat.flee+=20;}else complete=false;}
+    for(const id of inst.cards??[]){if(!id)continue;const card=survivorOriginalCards[id];if(card){cards.push(card);if(card.Id===4240&&Number.isInteger(inst.refine??0)&&(inst.refine??0)>=0&&(inst.refine??0)<=5){hardDef+=2;hardMdef+=3;}if(card.Id===4287&&(inst.refine??0)<=5)hardMdef+=8;if(card.Id===4210&&["thief","rogue","assassin"].includes(character.promotion??character.job))gearFlat.flee+=20;if(card.Id===4159&&Number.isInteger(inst.refine)&&inst.refine>=9)gearFlat.flee+=20;}else complete=false;}
   }
   for(const card of cards){const effects=renewalCardEffects(card)?.effects??{};equipAtk+=effects.baseAtk??0;otherMatk+=effects.matk??0;}
   const cardSpecial={srophoCount:0,greatestGeneral:false,bongunCount:0,cramp:false,marinCount:0,giantWhisperCount:0,osirisRevive:false,amonRaCount:0,mimicCount:0,ancientMummyCount:0,meleeReflect:0,magicReflect:0,magicImmunity:0,hpRecoveryRate:0,speedRate:0,noSizeFix:false,noWalkDelay:false};
@@ -359,6 +375,11 @@ function survivorRenewalLoadout(character){
   const castHeal=renewalEquipmentCastHeal(originalItems);
   const raceUtility=renewalEquipmentRaceUtility(originalItems);
   const equipmentSkills=renewalCollectEquipmentSkills(originalItems);
+  if(cards.some(card=>card.Id===4217)){
+    const level=survivorSkillTree.jobs[character.job]&&inheritedSkills(character).heal===10?10:1;
+    equipmentSkills.unsupported=equipmentSkills.unsupported.filter(id=>id!==4217);
+    for(const card of cards)if(card.Id===4217)equipmentSkills.autocasts.push({skill:"AL_HEAL",level,rate:20});
+  }
   bonuses.def+=hardDef+Math.floor((refine+50)/100);
   bonuses.mdef+=hardMdef;
   const weapon=equipped.find(entry=>entry.slot==="weapon");
@@ -648,7 +669,8 @@ function survivorAttachRecovery(game){
     if(weapon.id!==game.basicAttack&&!survivorAttackCard(weapon.id)&&!survivorAutomaticSupport(weapon.id))return;
     const delay=survivorSkillSharedDelay(game,weapon);
     survivorFusionCost(game,weapon);
-    renewalCommitAttackRecovery(game,survivorSharedAttackInterval(game)/(survivorSteelBodyActive(game)?.75:1),delay);
+    const interval=survivorActionInterval(game);
+    if(renewalCommitAttackRecovery(game,interval,delay))game.survivorRecoverySpan=Math.max(.14,interval,delay);
     if(weapon.id==="chain_combo"||weapon.id==="combo_finish")survivorMonkComboAdvance(game,weapon.id);
   };
 }
@@ -742,11 +764,15 @@ function survivorEquipmentAutocast(game,enemy,hit,damage){
   if(damage<=0||hit.survivorRightLanded===false||enemy.hp<=0||enemy.dead||enemy.removed||game.player.dead||hit.survivorEquipmentProc||hit.final||hit.part||hit.survivorCritical===undefined)return;
   const ctx=game.stats.ext?.renewalLoadout;
   if(!ctx?.complete)return;
-  const ids={MG_COLDBOLT:"coldbolt",MG_FIREBOLT:"firebolt",SM_BASH:"bash",WZ_JUPITEL:"jupitel_thunder"};
+  const ids={AL_HEAL:"heal",MG_COLDBOLT:"coldbolt",MG_FIREBOLT:"firebolt",SM_BASH:"bash",WZ_JUPITEL:"jupitel_thunder"};
   const rows=renewalRollEquipmentAutocasts(ctx.equipmentSkills?.autocasts,new Set(Object.keys(ids)),ge);
   for(const row of rows){
     const id=ids[row.skill],skill=survivorRenewal[id];
     if(!skill||row.level>skill.rank)continue;
+    if(id==="heal"){
+      game.schedule(.01,()=>{if(!game.player.dead&&game.state!=="over")survivorRenewalSupport(game,{id,survivorCastRank:row.level},skill,null)});
+      continue;
+    }
     const weapon={id,survivorEquipmentProcRank:row.level,element:ctx.attackElement?.toLowerCase()??"neutral",mod:()=>({dmg:0,hit:{}})};
     // Schedule outside the current damage stack; never enter the active cast gate.
     game.schedule(.01,()=>{if(!game.player.dead&&!enemy.dead&&!enemy.removed&&enemy.hp>0&&game.state!=="over")survivorRenewalAttack(game,weapon,skill,{e:enemy});});
@@ -1002,6 +1028,28 @@ const survivorPrimaryStatHelp={
       ["素質 DEF",data.softDef],["素質 MDEF",data.softMdef],["CRI",data.criticalTenths/10],["完全迴避",data.perfectFleeTenths/10]];
     e.innerHTML=`<div class="wk-out-group">${rows.map(([label,value])=>`<div class="wk-out-row"><span>${label}</span><b>${value}</b></div>`).join("")}</div>
     ''' + source[end:]
+    # Card descriptions come from the audited asset catalog, including socket previews.
+    source += """
+function survivorCardLines(id){
+  const lines=survivorOriginalCards[id]?re.manifest?.cards?.[id]?.description:["舊版活動卡片，無對應的 RO 效果。"];
+  return (lines?.length?lines:["目前沒有可顯示的卡片效果"]).map(line=>({text:()=>Tc(line)}));
+}
+"""
+    for before, after in [
+        ('R7(t.bonuses)', 'R7(survivorCardLines(a))'),
+        ('g(de.bonuses)', 'g(survivorCardLines(oe))'),
+        ('wn(n.bonuses)', 'wn(survivorCardLines(s))'),
+        ('wn(Zt[Ce].bonuses)', 'wn(survivorCardLines(Ce))'),
+        ('wn(Zt[o].bonuses)', 'wn(survivorCardLines(o))'),
+        ('((X=Zt[P])==null?void 0:X.bonuses)??[]','survivorCardLines(P)'),
+        ('of((n=Zt[o])==null?void 0:n.bonuses)??[]','of survivorCardLines(o)'),
+        ('((G=Zt[s.id])==null?void 0:G.bonuses)??[]','survivorCardLines(s.id)'),
+    ]:
+        source = replace_once(source,before,after)
+    # Each hit has its own cap, independent of other hits within the same second.
+    source = replace_once(source,'stealLife(e){this.time>=this.lifestealReset&&(this.lifestealReset=this.time+1,this.lifestealLeft=this.stats.maxHp*b7);const t=Math.min(this.lifestealLeft,e);this.lifestealLeft-=t,this.trickleHeal(t)}',
+                          'stealLife(e){if(e>0)this.trickleHeal(Math.min(e,this.stats.maxHp*.05))}')
+    source = replace_once(source,'Z8={high:10,mid:4,low:0}', 'Z8={high:10,mid:4,low:2}')
     # Score only the same original card effects applied by the character stat path.
     source = replace_once(source, 'function Wl(a,e){const t=typeof a=="number"?Zt[a]:a;return t?Wu(t.bonuses.reduce((s,n)=>s+gg(n,e),0)):0}',
                           'function Wl(a,e){const id=typeof a==="number"||typeof a==="string"?a:a?.id;if(id==null)return 0;return Wu(X_({apply:stats=>survivorApplyOriginalCard(stats,id)},e))}')
@@ -1551,6 +1599,35 @@ function survivorTradePrice(characterId,price,direction){
     source = source[:armory_start] + armory + source[armory_end:]
 
 
+    # The original tooltip compares independent cooldown with a different legacy timer.
+    start=source.index('const y=r.finalCooldown(a),p=1-y/')
+    end=source.index('const x=c.count+',start)
+    source=source[:start]+'m.push(...survivorTimingRows(a,r));'+source[end:]
+    source=replace_once(source,'for(const k of this.cdEls){const M=(x=e.loadout)!=null&&x.missingWeapon?1:k.w.cdFraction();',
+        'survivorRefreshTiming(e);for(const k of this.cdEls){const clock=survivorReadyClock(e,k.w),M=(x=e.loadout)!=null&&x.missingWeapon?1:clock.fraction;')
+    source=replace_once(source,'const E=k.w.timer;k.txt.textContent=M>0&&E>=.95?String(Math.ceil(E)):""', 'const E=clock.left;k.txt.textContent=M>0&&E>0?(E<1?(Math.ceil(E*10)/10).toFixed(1):String(Math.ceil(E))):""')
+    # Use the native per-rank cost, caps, save and refresh path for both input modes.
+    source = replace_once(source,'let Ug=new Map;const zh=(I=0)=>{', 'let survivorBatch=1,Ug=new Map;const zh=(I=0)=>{')
+    source = replace_once(source,'const Z=Se("cp-prim");Z.innerHTML=da.map', '''const Z=Se("cp-prim");
+    const steps=Se("cp-batch");
+    steps.value=String(survivorBatch);
+    steps.onchange=()=>{survivorBatch=Number(steps.value);zh()};
+    Z.innerHTML=da.map''')
+    source = replace_once(source,'Ye=Pe<ul?lw(Pe):0;return`<div class="prim-row"', '''batch=survivorStatBatch(t,de,survivorBatch),Ye=batch.cost;return`<div class="prim-row"''')
+    source = replace_once(source,'data-d="-1" ${Pe>el?"":"disabled"}>−</button>', 'data-d="-${batch.down}" ${batch.down?"":"disabled"}>−${survivorBatch>1&&batch.down?batch.down:""}</button>')
+    source = replace_once(source,'data-d="1" ${bu(t.level,t.stats,de)?"":"disabled"}>+</button>', 'data-d="${batch.up}" ${batch.up?"":"disabled"}>+${survivorBatch>1&&batch.up?batch.up:""}</button>')
+    source = replace_once(source,'${Ye?`${d("coste")} ${Ye}`:d("máx.")}', '${Ye?Ye+" 點":Pe>=ul?"已滿":"不足"}')
+    source = replace_once(source,'Fh(le,Ge*10)', 'Fh(le,Math.sign(Ge)*10)')
+    source += """
+function survivorStatBatch(character,key,count){
+  const stats={...character.stats},start=stats[key];
+  let cost=0;
+  while(stats[key]-start<count&&bu(character.level,stats,key)){
+    cost+=lw(stats[key]);stats[key]++;
+  }
+  return {up:stats[key]-start,down:Math.min(count,start-el),cost};
+}
+"""
     # Render the canonical Renewal skill list in the existing character panel.
     source = 'import {learnJobSkill,saveCurrentJob,inheritedSkills,switchJob,canSwitchJob,firstJobs,secondParents,plagiarismRank,selectPlagiarism,oreRefineRate} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
     source = replace_once(source, 'Uh=()=>{const I=Se("cp-trees"),P=', 'Uh=()=>{if(survivorSolo&&survivorSkillTree.jobs[t.job]){survivorRenderSkillTree(t,next=>{const changed=t.job!==next.job;Object.assign(t,next);n();if(changed){coffeeUseJob(t.job);ve("charpanel");e.onBack();return}Ja()});return}const I=Se("cp-trees"),P=')
@@ -1558,17 +1635,40 @@ function survivorTradePrice(characterId,price,direction){
 function survivorRenderSkillTree(character,save){
   const root=Se("cp-trees"), tree=survivorSkillTree, job=character.job, current=tree.jobs[job], progress=saveCurrentJob(character);
   root.replaceChildren();root.style.display="flex";root.style.flexDirection="column";root.style.alignItems="stretch";root.style.gap="10px";
-  const jobs=document.createElement("div");jobs.style.display="flex";jobs.style.flexWrap="wrap";jobs.style.gap="8px";jobs.style.alignItems="center";
+  const jobs=document.createElement("div");jobs.className="ro-jobs";
+  const jobName=id=>La(_e(id),character.look.gender);
   const selector=document.createElement("select");selector.className="ro-btn";selector.setAttribute("aria-label","自由轉職");
-  for(const target of [...firstJobs,...Object.keys(secondParents)]){
-    const option=document.createElement("option");option.value=target;
-    const unlocked=canSwitchJob(target,progress);
-    option.textContent=La(_e(target),character.look.gender)+(unlocked?"":"（需前置職業等級 50）");
-    option.disabled=!unlocked;selector.append(option);
+  const change=document.createElement("button");change.className="ro-btn";change.textContent="轉職";
+  const detail=document.createElement("div");detail.className="ro-job-path";detail.setAttribute("aria-live","polite");
+  const level=id=>progress[id]?.level??0;
+  const routes=id=>Object.keys(secondParents).filter(target=>secondParents[target]===id);
+  const portrait=document.createElement("img");portrait.alt="";portrait.width=40;portrait.height=40;
+  const update=()=>{
+    const target=selector.value,parent=secondParents[target],base=parent??target;
+    const unlocked=canSwitchJob(target,progress),children=routes(base);
+    change.disabled=target===job||!unlocked;
+    change.textContent=target===job?"目前職業":unlocked?"轉職":"未解鎖";
+    const icon=re.icons.get("job_"+target);
+    portrait.hidden=!icon;if(icon)portrait.src=icon;
+    const label=document.createElement("strong"),hint=document.createElement("span");
+    label.textContent=children.length?jobName(base)+"  →  "+children.map(jobName).join(" ／ "):jobName(base)+" · 獨立職業";
+    hint.textContent=children.length?"二轉條件　"+jobName(base)+" Job Lv.50　·　"+(level(base)>=50?"已達成":level(base)?"目前 Lv."+level(base)+"，還差 "+(50-level(base))+" 級":"尚未就職"):"無前置職業限制";
+    detail.replaceChildren(label,hint);
+    if(children.length){
+      const meter=document.createElement("progress");meter.max=50;meter.value=level(base);meter.setAttribute("aria-label",jobName(base)+" 職業等級");
+      detail.append(meter);
+    }
+  };
+  for(const base of firstJobs){
+    const group=document.createElement("optgroup");group.label=jobName(base)+"系";
+    for(const target of [base,...routes(base)]){
+      const option=document.createElement("option");option.value=target;
+      option.textContent=jobName(target)+(target===job?"（目前）":!canSwitchJob(target,progress)?"　需 "+jobName(base)+" Lv.50":level(target)?"　Lv."+level(target):"");
+      group.append(option);
+    }
+    selector.append(group);
   }
-  selector.value=job;selector.style.flex="1";selector.style.minHeight="40px";
-  const change=document.createElement("button");change.className="ro-btn";change.textContent="轉職";change.disabled=true;
-  selector.onchange=()=>{change.disabled=selector.value===job||!canSwitchJob(selector.value,progress)};
+  selector.value=job;selector.onchange=update;update();
   change.onclick=()=>{
     const target=selector.value;if(target===job)return;
     const next=switchJob(character,target);if(!next)return;
@@ -1579,13 +1679,7 @@ function survivorRenderSkillTree(character,save){
     if(!progress[target]?.equipment)rC(next);
     save(next);
   };
-  change.style.minHeight="40px";
-  const jobIcon=re.icons.get("job_"+job);
-  if(jobIcon){
-    const portrait=document.createElement("img");portrait.src=jobIcon;portrait.alt="";
-    portrait.width=40;portrait.height=40;portrait.style.objectFit="contain";jobs.append(portrait);
-  }
-  jobs.append(selector,change);root.append(jobs);
+  jobs.append(portrait,selector,change,detail);root.append(jobs);
   const supportSection=document.createElement("details");supportSection.open=true;
   const supportTitle=document.createElement("summary");supportTitle.textContent="輔助技能攜帶設定";supportTitle.style.fontWeight="bold";supportSection.append(supportTitle);
   const supportHelp=document.createElement("p"),supportPanel=document.createElement("div"),supportList=document.createElement("ol"),supportReset=document.createElement("button");
@@ -1611,6 +1705,9 @@ function survivorRenderSkillTree(character,save){
     select.onchange=()=>{const next=selectPlagiarism(character,select.value||null,survivorSkillCatalog.renewal);if(next)save(next)};
     label.append(select);root.append(label);
   }
+  const hint=document.createElement("small");
+  hint.textContent="按「＋」會自動補齊前置技能，各職業分別扣點。點數不足時不會扣點。";
+  root.append(hint);
   const name=row=>survivorSkillCatalog.renewal[row.id]?.name??survivorSkillCatalog.ported[row.id]?.name??survivorLegacySkillNames[row.id]??row.key;
   const allRows=Object.values(tree.jobs).flatMap(entry=>entry.skills);
   for(const owner of [...new Set([...current.inherits,job])]){
@@ -1618,7 +1715,7 @@ function survivorRenderSkillTree(character,save){
     const list=document.createElement("div");list.style.display="grid";list.style.gap="6px";root.append(list);
     for(const row of tree.jobs[owner].skills){
       const rank=progress[owner]?.skills?.[row.id]??0;
-      const line=document.createElement("div");line.className="ore-row";line.style.display="flex";line.style.alignItems="center";line.style.gap="8px";
+      const line=document.createElement("div");line.className="ore-row";line.dataset.skillKey=row.key;line.style.display="flex";line.style.alignItems="center";line.style.gap="8px";
       const label=document.createElement("span");label.style.flex="1";label.textContent=name(row)+"  Lv "+rank+"/"+row.max;
       const req=Object.entries(row.requires).map(([key,lv])=>name(allRows.find(r=>r.key===key)??{key})+" Lv"+lv);
       if(req.length){const small=document.createElement("small");small.style.display="block";small.textContent="前置："+req.join("、");label.append(small)}
@@ -1626,7 +1723,18 @@ function survivorRenderSkillTree(character,save){
       line.style.padding="8px";line.style.borderRadius="10px";line.append(label);
       for(const [delta,caption] of [[-1,"−"],[1,"+"]]){
         const button=document.createElement("button");button.className="ro-btn small";button.textContent=caption;
-        const next=owner===job?learnJobSkill(tree,character,row.key,rank+delta):null;
+        const next=owner===job?learnJobSkill(tree,character,row.key,rank+delta,true):null;
+        button.setAttribute("aria-label",(delta>0?"增加":"減少")+name(row)+"等級");
+        if(next&&delta>0&&req.length){
+          const costs=[];
+          for(const id of [...new Set([...current.inherits,job])]){
+            const sum=p=>Object.values(p[id]?.skills??{}).reduce((a,b)=>a+b,0);
+            const used=sum(next.jobProgress)-sum(progress);
+            if(used>0)costs.push(La(_e(id),character.look.gender)+" "+used+" 點");
+          }
+          const note=document.createElement("small");note.style.display="block";
+          note.textContent="本次消耗："+costs.join("、");label.append(note);
+        }
         button.disabled=!next;button.onclick=()=>{if(next)save(next)};line.append(button);
       }
       list.append(line);
@@ -1750,7 +1858,7 @@ const z9={id:"progress",name:()=>"等級與技能",sub:()=>"基本等級、職�
 render:()=>ra("角色成長","基本等級共用，各職業分開記錄技能點。","成長",{tone:"wk-tone-green"})
   +Le("基本等級與職業等級",Oe("轉職會保留基本等級。每個職業各自累積職業經驗，地圖不限制職業等級。每提升一級職業等級就多一個技能點。"))
   +Le("基本等級經驗",(()=>{const a=[1,5,10,15,20,30,40,50,70,98].map(t=>[String(t),Zr(t).toLocaleString(qs())]);return """ + chart + """})())
-  +Le("轉職與前置技能",Oe("一轉職業等級達 50 後，可在角色面板切換對應二轉職業。二轉會繼承一轉技能，調整一轉配點時請切回原職業。")
+  +Le("轉職與前置技能",Oe("一轉職業等級達 50 後，可在角色面板切換對應二轉職業。二轉會繼承一轉技能，升級時自動補齊前置，點數分職業扣除。手動調整一轉配點時請切回原職業。")
   +'<a class="ro-btn wk-link" href="talents.html" target="_blank" rel="noopener">技能配點模擬器</a>')
   +Le("局內強化",Oe("在角色面板學習技能，出發前選擇攜帶項目。戰鬥中選卡取得的強化只在當局生效。"))}
 """ + source[end:]
@@ -1758,6 +1866,12 @@ render:()=>ra("角色成長","基本等級共用，各職業分開記錄技能�
     # Carry unspent run Zeny through the existing guarded settlement paths.
     source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:a.zeny,killsBy:Object.fromEntries(a.killsBy??[])')
     source = replace_once(source, 'baseExp:W.charExp.base,jobExp:W.charExp.job,killsBy:Object.fromEntries(W.killsBy)', 'baseExp:W.charExp.base,jobExp:W.charExp.job,zeny:W.zeny,killsBy:Object.fromEntries(W.killsBy)')
+    # Settlement uses saved character progress, distinct from the temporary run level.
+    source = replace_once(source,'u=t?`${d("EXP base")}:', 'u=t?`<small>擊殺經驗已結算，本局等級不保留。高於怪物等級時經驗遞減，最低 1%。</small><br>${d("EXP base")}:')
+    source = replace_once(source,'基本等級 <b>${s.level}</b><br>', '基本等級 <b>${s.level}</b> · ${s.level>=kh?"已滿級":s.exp+" / "+Zr(s.level)}<br>')
+    source = replace_once(source,'職業等級 <b>${vg(s)}</b><br>', '職業等級 <b>${vg(s)}</b> · ${s.jobLevel>=Wi(s.job)?"已滿級":s.jobExp+" / "+xh(s.jobLevel)}<br>')
+    source = replace_once(source,'talentPoints:Math.max(0,hk(a.jobLevel)-hk(r))','talentPoints:Math.max(0,a.jobLevel-r)')
+    source = replace_once(source,'${d(t.talentPoints>1?"+{n} puntos de talento":"+{n} punto de talento",{n:t.talentPoints})}','+${t.talentPoints} 技能點')
     source = replace_once(source, 'return io(a),hB(e.stage),e.skipped||', 'return io(a),survivorCreditRunZeny(a,e),hB(e.stage),e.skipped||')
     source += """
 function survivorCreditRunZeny(character,result){
@@ -1825,8 +1939,7 @@ function survivorCreditRunZeny(character,result){
         definitions.append(definition)
     marker = 'Q({id:"osiris",name:"Osiris",'
     source = replace_once(source, marker, "".join("Q(" + json.dumps(row, ensure_ascii=False, separators=(",", ":")) + ");" for row in definitions) + marker)
-    # Correct socket type and register missing boss cards before derived pools.
-    source = replace_once(source, "de(4197,\"mastering\",\"accessory\",1,", "de(4197,\"mastering\",\"garment\",1,")
+    # Register missing boss cards before derived pools.
     source = replace_once(source, "de(4144,\"osiris\",\"accessory\",3,[CP(1)]);", "de(4144,\"osiris\",\"accessory\",3,[]);de(4135,\"orc_lord\",\"armor\",3,[]);de(4236,\"amon_ra\",\"shoes\",3,[]);de(4205,\"mimic\",\"accessory\",1,[]);de(4107,\"vorit\",\"shoes\",1,[]);de(4240,\"arclouse\",\"shield\",1,[]);de(4248,\"ancient_mummy\",\"shield\",1,[]);")
     source = replace_once(source, "stopped(e){return this.freezeUntil>e||this.stunUntil>e}",
                           "stopped(e){return this.freezeUntil>e||this.stunUntil>e||this.survivorSleepUntil>e||this.survivorNoActionUntil>e||survivorBladeStopEnemyLocked(this,e)}")
@@ -1887,7 +2000,7 @@ function survivorCreditRunZeny(character,result){
     accessories = [row for name, row in equipment.items() if name in accessory_ids]
     if len(accessories) != len(accessory_ids):
         raise ValueError("Missing original data for an open Pyramid accessory")
-    registrations = []
+    registrations = [f'if(Df[{key}])Df[{key}].compound="{slot}";' for key, slot in card_slots.items()]
     for row in accessories:
         if (row["Type"] != "Armor" or row["Locations"] != {"Both_Accessory": True}
                 or any(row.get(key) for key in ("Jobs", "Classes", "Gender", "Script"))):
@@ -1972,6 +2085,10 @@ for (const [id, node] of Object.entries(Js)) {
         .sp-tabs, .sp-soon, #pb-register, #lobby-switch, #sp-legal-link, #sp-lang {
             display: none !important;
         }
+        .cp-batch { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:6px 0; }
+        #cp-prim .prim-row { grid-template-columns:32px minmax(34px,1fr) 40px 40px 52px; gap:3px; }
+        #cp-prim .prim-btn { width:40px; min-height:30px; padding:0; font-size:14px; }
+        #cp-prim .prim-cost { text-align:right; }
         #minimap:has(#solo-battle-options:not([hidden])) { overflow:visible; }
         #minimap:has(#solo-battle-options:not([hidden])) canvas { border-radius:0 0 8px 8px; }
         #solo-battle-options {
@@ -1987,6 +2104,17 @@ for (const [id, node] of Object.entries(Js)) {
             display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:4px;
             white-space:nowrap;
         }
+        .ro-jobs { display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px;border-radius:10px;border:1px solid #b5c9ec;background:linear-gradient(#fff,#edf4ff);color:#254685 }
+        .ro-jobs img { object-fit:contain }
+        .ro-jobs select { grid-column:2;width:100%;min-width:0;text-overflow:ellipsis }
+        .ro-jobs .ro-btn { min-height:40px }
+        .ro-job-path { grid-column:1/-1;display:grid;gap:5px;font-size:12px;line-height:1.5 }
+        .ro-job-path strong { color:#173873;font-size:14px }
+        .ro-job-path progress { width:100%;height:7px;accent-color:#3e75c8 }
+        #solo-pace { width:100%; padding:4px 0; font:inherit; border-radius:5px; border:1px solid #95b1d5; background:#fff; color:#194f85; cursor:pointer; }
+        #solo-pace-list { box-sizing:border-box; width:min(360px,92vw); max-height:78dvh; overflow:auto; padding:16px; border:1px solid #90add6; border-radius:12px; background:#f7faff; color:#203b63; font:14px/1.55 system-ui,sans-serif; pointer-events:auto; }
+        #solo-pace-list section { white-space:pre-line; font-variant-numeric:tabular-nums; }
+        #solo-pace-list button { float:right; }
         #solo-battle-options select {
             width:100%; min-width:0; height:27px; padding:0 2px;
             border:1px solid #a5b7d8; border-radius:5px; font:inherit;
@@ -1995,7 +2123,7 @@ for (const [id, node] of Object.entries(Js)) {
         #hud:has(#solo-battle-options:not([hidden])) #speed-btn { display:none; }
         @media (max-width:720px),(max-height:500px) {
             #hud:has(#solo-battle-options:not([hidden])) #timer-box {
-                top:calc(var(--col-t) + var(--col-w) + 115px);
+                top:calc(var(--col-t) + var(--col-w) + 145px);
             }
         }
         #solo-options-pane { color:var(--ro-text); }
@@ -2026,6 +2154,7 @@ for (const [id, node] of Object.entries(Js)) {
         </style></head>""",
     )
     html = replace_once(html, '      </div>\n      <div id="skillbar"></div>', """        <div id="solo-battle-options" hidden aria-label="單人戰鬥設定">
+          <button id="solo-pace" type="button" popovertarget="solo-pace-list">ASPD ▾</button>
           <label>倍速 <select id="solo-speed"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label>
           <button id="solo-estimation" class="ro-btn small" type="button" hidden>怪物情報</button>
           <button id="solo-relocation" class="ro-btn small" type="button" hidden>弓身彈影</button>
@@ -2065,6 +2194,14 @@ for (const [id, node] of Object.entries(Js)) {
     html = replace_once(html, '<div id="go-stats"></div>', """<div id="go-stats"></div>
           <label id="solo-retry-option" hidden><input id="solo-stop-retry" type="checkbox">自動再戰</label>
           <small id="solo-retry-status" role="status"></small>""")
+    html = replace_once(html, '<div id="cp-prim"></div>', '''<label class="cp-batch">每次調整
+      <select id="cp-batch" class="ro-btn small"><option value="1">1 級</option><option value="5">5 級</option><option value="10">10 級</option><option value="99">最大</option></select></label><div id="cp-prim"></div>''')
+    html = replace_once(html, '<span class="muted desktop-only">+: subir · Clic derecho en +: subir 10 · −: bajar</span><span class="muted touch-only">+: subir · −: bajar</span>', '<span class="muted">依可用點數調整，右欄顯示本次消耗。</span>')
+    html = replace_once(html,"</body>",'''<div id="solo-pace-list" popover>
+      <button type="button" class="ro-btn small" popovertarget="solo-pace-list" popovertargetaction="hide">關閉</button>
+      <strong>攻速與技能時間</strong>
+      <p>普攻間隔、共通延遲與獨立延遲同時計時，取最長者。技能冷卻縮減只縮短共通延遲，普攻強化則提升 ASPD。時間以遊戲秒數計算。</p>
+      <section></section></div></body>''')
     preview = (ROOT / "scripts" / "survivor-skill-preview.html").read_text(encoding="utf-8")
     html = replace_once(html, "</body>", preview + "\n</body>")
     button = '<button class="ro-btn survivor-preview-entry" id="survivor-preview-entry" type="button">一二轉技能試玩</button>'
@@ -2357,6 +2494,26 @@ for (const [id, node] of Object.entries(Js)) {
         if lines:
             entry["description"] = [line for line in entry.get("description", [])
                                     if line != "其他效果依目前已實裝的戰鬥規則生效。"] + lines
+    card_descriptions.update({
+        "4007": ("大嘴鳥蛋卡片", ["對無形種族物理傷害 +20%"]),
+        "4085": ("邪骸獸人卡片", ["對聖屬性物理傷害 +20%"]),
+        "4147": ("巴風特卡片", ["命中 -10", "原版普攻濺射 1 格。本作使用內建擴散，不重複觸發。"]),
+        "4172": ("紙妖卡片", ["暴擊傷害 +20%", "本作不使用 SP。"]),
+        "4195": ("群葉貓卡片", ["受到水屬性傷害 -10%", "原版擊倒魚貝種族的水靈礦掉落未實裝。"]),
+        "4210": ("邪骸浪人卡片", ["盜賊系迴避 +20", "原版自動施放脅持未實裝。"]),
+        "4217": ("猴桃木卡片", ["普攻命中且目標存活時，有 2% 機率對自己施放治癒術 Lv.1。已學滿治癒術時改為 Lv.10。"]),
+        "4225": ("石砲火樹卡片", ["ATK +10", "命中 +10"]),
+        "4227": ("彈簧兔卡片", ["原版肉類回復量 +50% 及動物種族肉類掉落未實裝。"]),
+        "4239": ("鐵蠍卡片", ["受到無形種族傷害 +20%", "擊倒無形種族怪物時，基本與職業經驗值 +10%"]),
+        "4259": ("機木人卡片", ["DEF +1", "自然 HP 回復量 +30%"]),
+        "4287": ("釣魚河童卡片", ["披肩精煉 +5 以下時，MDEF +8"]),
+        "4330": ("墨蛇君卡片", ["智力 +3", "黑暗抗性 +100%", "詛咒抗性 +100%"]),
+        "4372": ("白素貞卡片", ["治癒術回復量 +30%", "本作不使用 SP。"]),
+        "4010": ("樹精卡片", ["原版最大 SP +80。本作不使用 SP。"]),
+        "4100": ("鬼女卡片", ["原版最大 SP +15%、SP 回復量 +3%。本作不使用 SP。"]),
+        "4061": ("卡那多斯卡片", ["DEF +1", "原版防止鎧甲損壞。本作沒有戰鬥破甲損壞機制。"]),
+        "4077": ("劍魚卡片", ["變動詠唱時間 +25%", "原版可防止受傷中斷詠唱。本作一般受擊不會中斷詠唱。"]),
+    })
     for card_id, (name, description) in card_descriptions.items():
         card = asset_catalog.get("cards", {}).get(card_id)
         if card is not None:
@@ -2407,6 +2564,8 @@ def version_browser_modules(client: Path):
         raise ValueError("Unexpected Survivor module entry")
     shutil.copytree(build, client / directory)
     entry.write_text(html.replace("./build/", f"./{directory}/"), encoding="utf-8")
+    planner = client / "talents.html"
+    planner.write_text(planner.read_text(encoding="utf-8").replace("./build/", f"./{directory}/"), encoding="utf-8")
 
 
 def main():

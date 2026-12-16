@@ -477,6 +477,7 @@ function survivorSettle(game, characterId, abandoned) {
 }
 
 function survivorScheduleRetry() {
+  document.getElementById("solo-pace-list")?.hidePopover?.();
   clearTimeout(survivorRetryTimer);
   survivorRetryTimer = 0;
   const message = document.getElementById("solo-retry-status");
@@ -602,4 +603,57 @@ function survivorShowMonsterInfo(game,info){
 }
 function survivorCloseMonsterInfo(){
   if(typeof document!=="undefined")document.getElementById("survivor-monster-info")?.remove();
+}
+
+// HUD and tooltip use the same clocks as the attack channel, in game seconds.
+function survivorActionInterval(game){
+  return survivorSharedAttackInterval(game)/(survivorSteelBodyActive(game)?.75:1);
+}
+function survivorReadyClock(game,weapon){
+  const own = weapon.waiting ? 0 : Math.max(0,weapon.timer||0);
+  const shared = Math.max(0,(game.survivorAttackReadyAt??0)-game.time);
+  const cast=weapon.casting;
+  const left=Math.max(own,shared,cast?.left??0);
+  const total=Math.max(own>0?weapon.cdTotal||own:0,shared>0?game.survivorRecoverySpan||shared:0,cast?.total??0);
+  return {left,fraction: left>1e-9?Math.max(.001,Math.min(1,left/total)):cast?1:0};
+}
+function survivorTimingRows(game,weapon){
+  const format=seconds=>Number(seconds.toFixed(3))+" 秒";
+  const interval=survivorActionInterval(game);
+  if(weapon.id===game.basicAttack)return [["ASPD",survivorEffectiveRunAspd(game)??"—"],["普攻間隔",format(interval)]];
+  const skill=survivorRenewal[weapon.id];
+  if(!skill)return [["獨立延遲",format(weapon.finalCooldown(game))]];
+  const rank=survivorBaseSkillRank(game,weapon);
+  const cast=weapon.finalCastTime?.(game)??0;
+  const baseDelay=survivorRenewalValue(skill.delay,rank)/1000;
+  const delay=survivorSkillSharedDelay(game,weapon);
+  const independent=weapon.finalCooldown(game);
+  const rows=[["技能等級","Lv "+rank]];
+  if(cast>0||skill.cast||skill.fixed){
+    const fixed=survivorRenewalValue(skill.fixed,rank)*(game.stats.ext?.renewalLoadout?.castHeal?.fixedCastRate??1)/1000;
+    rows.push(["詠唱（變動＋固定）",format(Math.max(0,cast-fixed))+" ＋ "+format(fixed)]);
+  }
+  rows.push(["獨立延遲",independent>0?format(independent):"無"],
+    ["共通延遲",Math.abs(baseDelay-delay)>.0005?format(baseDelay)+" → "+format(delay):format(delay)],
+    ["施放後最快再用",format(Math.max(interval,delay,independent))]);
+  return rows;
+}
+function survivorRefreshTiming(game){
+  if(game!==W||!survivorNormalRun(game)||game.time<(game.survivorNextTiming??0))return;
+  game.survivorNextTiming=game.time+.2;
+  const button=document.getElementById("solo-pace");
+  if(!button)return;
+  const text="ASPD "+(survivorEffectiveRunAspd(game)??"—")+" ▾";
+  if(button.textContent!==text)button.textContent=text;
+  const panel=document.getElementById("solo-pace-list");
+  if(!panel?.matches(":popover-open"))return;
+  const lines=["普攻間隔 "+Number(survivorActionInterval(game).toFixed(3))+" 秒"];
+  for(const weapon of game.weapons){
+    const skill=survivorRenewal[weapon.id];
+    if(!skill||weapon.id===game.basicAttack)continue;
+    lines.push("",skill.name+"  Lv "+survivorBaseSkillRank(game,weapon));
+    for(const [label,value] of survivorTimingRows(game,weapon).slice(1))lines.push(label+"  "+value);
+  }
+  const box=panel.querySelector("section"),body=lines.join("\n");
+  if(box.textContent!==body)box.textContent=body;
 }

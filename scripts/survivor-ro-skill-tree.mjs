@@ -31,3 +31,26 @@ export function trySkillRank(tree,job,allocation,levels,key,rank,baseLevel=1) {
   if(rank===0) delete next[key];
   return validateSkillAllocation(tree,job,next,levels,baseLevel).valid ? next : null;
 }
+
+// Build a single transaction. Multiple paths can require the same skill at
+// different ranks. Refunds stay strict and never silently undo other skills.
+export function planSkillRank(tree,job,allocation,levels,key,rank,baseLevel=1) {
+  if(rank<=(allocation[key]??0))return trySkillRank(tree,job,allocation,levels,key,rank,baseLevel);
+  const rows=new Map(),next={...allocation},visiting=new Set();
+  for(const owner of availableJobs(tree,job)){
+    for(const row of tree.jobs[owner].skills)if(!rows.has(row.key))rows.set(row.key,row);
+  }
+  function ensure(id,needed){
+    const row=rows.get(id);
+    if(!row||visiting.has(id)||!Number.isInteger(needed)||needed>row.max||needed<1)return false;
+    if((next[id]??0)>=needed)return true;
+    visiting.add(id);
+    for(const [dependency,minimum] of Object.entries(row.requires)){
+      if(!ensure(dependency,minimum))return false;
+    }
+    visiting.delete(id);
+    next[id]=needed;
+    return true;
+  }
+  return ensure(key,rank)&&validateSkillAllocation(tree,job,next,levels,baseLevel).valid?next:null;
+}

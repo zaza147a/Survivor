@@ -57,7 +57,7 @@ const impactEntry = "function coffeePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,D_,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
+source += '\nexport const survivorAudit={XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,D_,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -1012,7 +1012,25 @@ function verifyStartingCombatAndMonsterStats() {
     }
     for(const id of openGear)compareEffect(id);
     const noSlot=[];
-    for(const card of openCards){
+    const catalogCards=Object.keys(manifest.cards).map(Number);
+    const slots={Right_Hand:"weapon",Left_Hand:"shield",Both_Accessory:"accessory",Head_Low:"headgear",Head_Mid:"headgear",Head_Top:"headgear",Armor:"armor",Garment:"garment",Shoes:"shoes"};
+    assert.ok(catalogCards.length>=116);
+    for(const card of catalogCards){
+      const entry=manifest.cards[card],record=q.survivorOriginalCards[card];
+      assert.ok(record?.Script&&existsSync(new URL(entry.image,prefix)),"Missing script or art "+card);
+      assert.match(entry.name,/卡片$/);
+      assert.ok(entry.description.length&&!entry.description.some(line=>/其他效果依|Compound on|Weight:/.test(line)));
+      assert.deepEqual(q.survivorCardLines(card).map(line=>line.text(1)),entry.description);
+      for(const key of Object.keys(record.Locations))assert.equal(q.Zt[card].compound,slots[key],"Slot "+card);
+      const wrong=gear(openGear.find(i=>q.ig(i,2)&&q.LE(q.Ae[i].slot)!==q.Zt[card].compound));
+      wrong.cards[0]=card;
+      const legacy={inventory:[wrong],cards:{[card]:2}};
+      assert.equal(q.XI(legacy),true);
+      assert.equal(q.XI(legacy),false);
+      assert.equal(legacy.cards[card],3);
+      assert.equal(wrong.cards[0],null);
+      assert.ok(q.vb(legacy,wrong.uid,0,card));
+      assert.equal(legacy.cards[card],3);
       const id=openGear.find(i=>q.ig(i,2)&&q.LE(q.Ae[i].slot)===q.Zt[card].compound);
       if(!id){noSlot.push(card);continue}
       compareEffect(id,card);
@@ -1024,10 +1042,15 @@ function verifyStartingCombatAndMonsterStats() {
       assert.equal(wearer.cards[card],1);
       assert.equal(item.cards[0],null);
     }
+    console.log("CARD_AUDIT",catalogCards.length,"slot, description, art, socket and save migration");
+    assert.deepEqual(manifest.cards[4008].description,["力量 +1","ATK +10"]);
+    const picky={str:1,atk:0,maxHp:100};
+    q.survivorApplyOriginalCard(picky,4008,0);
+    assert.deepEqual(picky,{str:2,atk:10,maxHp:100});
     assert.deepEqual(noSlot,[],"Missing compatible socket");
     // STR thresholds, ASPD and Back Stab are outside this static snapshot.
     // SP bonuses and gear destruction are excluded under Survivor rules.
-    assert.deepEqual(unchanged.sort((a,b)=>a-b),[1189,1234,1371,2246,2250,4010,4100,13046]);
+    assert.deepEqual(unchanged.sort((a,b)=>a-b),[1189,1234,1371,2246,2250,4010,4100,4227,13046]);
     console.log("Script snapshots:",scripts,"with observable changes:",scripts-unchanged.length);
     const sword=c.inventory.find(i=>i.itemId===1102);
     c.cards={4002:1,4005:1};
@@ -1194,6 +1217,81 @@ function verifyStartingCombatAndMonsterStats() {
   }
   assert.ok(q.survivorExpeditionBase(q.pt.geffen,"geffen").bosses.some(boss=>boss.id==="orc_lord"));
   assert.ok(!q.pt.geffen.bosses.some(boss=>boss.id==="orc_lord"));
+  // Prontera: compare original element settlement with actual automatic selection.
+  {
+    const c=q.survivorPreviewCharacter("mage");c.stats.int=60;
+    const game=new q.Is(app,q.Oc(c),{},q.yg(c),events,"prontera");
+    try{
+      const {x,y}=game.player, weapon=q.we.soul_strike.create();
+      weapon.survivorCastRank=1;
+      game.walk.lineClear=()=>true;
+      const spawn=id=>game.spawnEnemy(id,1,false,{x:x+80,y});
+      const immune=spawn("lunatic"),second=spawn("eclipse"),target=spawn("poring");
+      for(const enemy of [immune,second,target])enemy.hp=enemy.maxHp=100000;
+      game.priorityEnemies=()=>[immune,second];
+      assert.equal(weapon.aim(game),null,"No cast when only Ghost-immune targets are nearby");
+      game.priorityEnemies=()=>[immune,second,target];
+      assert.equal(weapon.aim(game).e,target);
+      const queue=[];
+      game.schedule=(time,run)=>queue.push({time,run});
+      for(const travel of [0,100]){
+        const before=target.hp;
+        target.x=x+80;
+        assert.equal(weapon.fire(game,{kind:"enemy",e:immune,all:[immune]}),true);
+        target.x+=travel;
+        assert.equal(queue[0].time,.25);
+        for(const task of queue.splice(0))task.run();
+        assert.ok(target.hp<before,"Soul Strike follows a moving Poring");
+        assert.equal(immune.hp,100000);
+      }
+      const mod=weapon.mod.bind(weapon);
+      weapon.mod=g=>({...mod(g),cd:.3});
+      const rows=new Map(q.survivorTimingRows(game,weapon));
+      assert.equal(rows.get("獨立延遲"),"無");
+      assert.equal(rows.get("共通延遲"),"1.4 秒 → 1.077 秒");
+      game.time=10;
+      game.survivorAttackReadyAt=11.4;game.survivorRecoverySpan=1.4;
+      weapon.waiting=false;weapon.timer=0;weapon.cdTotal=0;
+      assert.ok(q.survivorReadyClock(game,weapon).fraction>.99);
+      game.time=10.7;
+      assert.ok(Math.abs(q.survivorReadyClock(game,weapon).fraction-.5)<1e-8);
+      weapon.timer=2;weapon.cdTotal=3;
+      assert.equal(q.survivorReadyClock(game,weapon).left,2);
+      game.time=11.4;weapon.timer=0;
+      assert.equal(q.survivorReadyClock(game,weapon).fraction,0);
+      game.stats.maxHp=1000;game.hp=100;
+      for(const [amount,hp] of [[1000,150],[500,200],[7,207],[0,207]]){
+        game.stealLife(amount);assert.equal(game.hp,hp);
+      }
+      game.hp=993;game.stealLife(200);assert.equal(game.hp,1000);
+      for(const level of [1,10]){
+        const ctx=game.stats.ext.renewalLoadout;
+        ctx.complete=true;
+        ctx.equipmentSkills={autocasts:[{skill:"AL_HEAL",level,rate:1000}]};
+        game.hp=1;game.stats.maxHp=100000;
+        const power=Math.floor(((game.charExp?.level??1)+game.stats.int)/5)*3*level+game.stats.matk;
+        queue.length=0;
+        q.survivorEquipmentAutocast(game,target,{survivorCritical:false},100);
+        assert.equal(queue.length,1);
+        queue[0].run();
+        assert.equal(game.hp,1+power);
+      }
+      console.log("SOUL_TIMING_OK");
+    }finally{game.destroy()}
+  }
+  {
+    const c={level:99,stats:{str:1,agi:1,vit:1,int:1,dex:1,luk:1}};
+    assert.deepEqual(q.survivorStatBatch(c,"str",10),{up:10,down:0,cost:q.Fk(11)});
+    assert.equal(q.survivorStatBatch(c,"str",99).up,98);
+    c.stats.str=99;
+    assert.deepEqual(q.survivorStatBatch(c,"str",99),{up:0,down:98,cost:0});
+    c.level=1;c.stats.str=1;
+    const batch=q.survivorStatBatch(c,"str",99);
+    assert.ok(batch.up>0&&batch.up<98);
+    assert.equal(batch.cost,q.Fk(1+batch.up));
+    assert.equal(c.stats.str,1);
+  }
+
   // Actual scheduled equipment casts on a built combat instance, without learned skills.
   for(const [key,id,rank] of [["MG_COLDBOLT","coldbolt",3],["MG_FIREBOLT","firebolt",3],["SM_BASH","bash",3],["WZ_JUPITEL","jupitel_thunder",3]]){
     const c=q.survivorPreviewCharacter("swordsman");

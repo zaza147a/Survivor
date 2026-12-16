@@ -100,7 +100,7 @@ const survivorRenewalSpecialAttack = {
   bash: "對單一敵人造成物理傷害。習得攻擊弱點時，狂擊達 6 級才可觸發暈眩。",
   magnum: "以自身為中心造成火屬性傷害。近圈倍率較高，施放後短暫附加火屬性傷害。",
   pierce: "小型敵人命中 1 次，中型 2 次，大型 3 次。",
-  souls: "以念屬性連續攻擊，對不死目標有額外傷害。",
+  souls: "以念屬性追蹤目標，對不死目標有額外傷害。自動略過念屬性傷害無效的敵人（如無屬性 Lv.3、4 的瘋兔與藍瘋兔）。",
   fireball: "在目標周圍爆炸，外圈受到的傷害為內圈的四分之三。",
   freezeDiver: "以水屬性魔法攻擊，有機率冰凍目標。",
   mammonite: "對單一目標造成物理傷害，不消耗 Zeny。",
@@ -1066,9 +1066,16 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
   return true;
 }
 
+function survivorSoulTarget(game,enemy){
+  if(!enemy||enemy.dead||enemy.removed||enemy.hiddenUntil>game.time)return false;
+  const rate=typeof survivorOriginalHitElement==="function"
+    ?survivorOriginalHitElement(game,enemy,{element:"ghost",survivorAttackKind:"magic"}):null;
+  return rate===null||rate>0;
+}
 function survivorRenewalTargets(game, weapon, skill) {
   const mode = skill.kind;
   const reach = weapon.reach(game);
+  if(weapon.id==="soul_strike")return game.priorityEnemies(Infinity,reach).find(e=>survivorSoulTarget(game,e));
   if (weapon.id === "beast_strafing") return survivorBeastStrafingReady(game) ? game.priorityEnemies(10,reach).find(e=>survivorBeastStrafingTarget(game,weapon,e)) : null;
   if(Object.hasOwn(survivorKickStances,weapon.id))return survivorKickTarget(game,weapon);
   if (weapon.id==="ro_pr_turnundead")return game.priorityEnemies(10,reach).find(e=>survivorTurnUndeadTarget(game,e));
@@ -3835,12 +3842,13 @@ function survivorRenewalWeapon(id, skill, create) {
   const oneCast = (game, aim) => {
     let resolved = aim ?? weapon.aim(game);
     if(resolved?.kind==="enemy"&&(resolved.e?.dead||resolved.e?.removed||resolved.e?.hiddenUntil>game.time))resolved=weapon.aim(game);
+    if(id==="soul_strike"&&resolved&&!survivorSoulTarget(game,resolved.e))resolved=weapon.aim(game);
     if (!resolved) return false;
     weapon.shot = resolved;
     if(!attack)return survivorRenewalSupport(game,weapon,skill,resolved);
     const count=multi?survivorExtraTargetCount(weapon,game):0;
     const primary=resolved.e;
-    const extra=count&&primary&&game.priorityEnemies? [...new Set(game.priorityEnemies(id==="beast_strafing"?Infinity:count+1,weapon.reach(game)))].filter(e=>e!==primary&&!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.hypot(e.x-game.player.x,e.y-game.player.y)<=weapon.reach(game)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y))&&(id!=="beast_strafing"||survivorBeastStrafingTarget(game,weapon,e))).slice(0,count):[];
+    const extra=count&&primary&&game.priorityEnemies? [...new Set(game.priorityEnemies(id==="beast_strafing"||id==="soul_strike"?Infinity:count+1,weapon.reach(game)))].filter(e=>e!==primary&&(id!=="soul_strike"||survivorSoulTarget(game,e))&&!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.hypot(e.x-game.player.x,e.y-game.player.y)<=weapon.reach(game)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y))&&(id!=="beast_strafing"||survivorBeastStrafingTarget(game,weapon,e))).slice(0,count):[];
     if(id==="ro_wz_waterball")return survivorWaterBallCast(game,weapon,skill,primary,survivorBaseSkillRank(game,weapon),extra);
     if(id==="ro_nj_issen")return survivorFinalStrike(game,weapon,primary,survivorBaseSkillRank(game,weapon),extra);
     const kickRatio=id==="ro_tk_jumpkick"?survivorJumpKickRatio(game,survivorBaseSkillRank(game,weapon)):undefined;

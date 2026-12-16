@@ -933,3 +933,24 @@ test("weapon maximum HP rate is separate from flat HP and SP",()=>{
  const source=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
  assert.ok(source.includes("stats.maxHpPct+=(flat.maxHpRate??0)/100"));
 });
+
+test("Auto learning is atomic, accounts for existing prerequisites and persists across jobs",()=>{
+ const tree=load("./survivor-ro-skill-tree.json");
+ const initial={job:"swordsman",level:50,jobLevel:11,roSkills:{}};
+ const learn=(c,key,n)=>learnJobSkill(tree,c,key,n,true);
+ const magnum=learn(initial,"SM_MAGNUM",1);
+ assert.deepEqual(magnum.roSkills,{bash:5,magnum:1});
+ assert.deepEqual(initial.roSkills,{});
+ assert.equal(learn({...initial,jobLevel:6},"SM_MAGNUM",1),null);
+ assert.equal(learn(magnum,"SM_BASH",4),null);
+ assert.deepEqual(learn(magnum,"SM_MAGNUM",0).roSkills,{bash:5});
+ assert.deepEqual(learn({...initial,roSkills:{bash:8}},"SM_MAGNUM",1).roSkills,{bash:8,magnum:1});
+ const knight=switchJob({...initial,jobLevel:50},"knight");
+ assert.equal(learn(knight,"KN_TWOHANDQUICKEN",1),null);
+ const quick=learn({...knight,jobLevel:2},"KN_TWOHANDQUICKEN",1);
+ assert.equal(quick.roSkills.ro_kn_twohandquicken,1);
+ const parent=switchJob(JSON.parse(JSON.stringify(quick)),"swordsman");
+ assert.equal(parent.roSkills.two_hand,1);
+ assert.equal(Object.values(parent.roSkills).reduce((a,b)=>a+b),2);
+ assert.deepEqual(switchJob(parent,"knight").roSkills,quick.roSkills);
+});
