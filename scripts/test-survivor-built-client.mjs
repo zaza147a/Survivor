@@ -1016,6 +1016,26 @@ function verifyStartingCombatAndMonsterStats() {
     console.log("Checked equipment level requirements including starter weapons:",checked);
   }
   {
+    for(const def of Object.values(q.Ae)){
+      const original=q.survivorOriginalEquipment[def.id];
+      // 22847 is a retired story reward with no Renewal equipment record.
+      const slots=original?original.Slots??0:def.id===22847?0:manifest.items[def.id].slots;
+      if(manifest.items[def.id])assert.equal(manifest.items[def.id].slots,slots,"displayed slots "+def.id);
+      assert.equal(def.cardSlots,slots,"R slots "+def.id);
+      for(let quality=0;quality<=5;quality++)
+        assert.equal(q.ig(def.id,quality),slots,"R slots "+def.id+" quality "+quality);
+    }
+    const legacyGear={inventory:[
+      {itemId:2302,quality:4,cards:[4008,4008]},
+      {itemId:2302,quality:4,cards:[null,4008]},
+      {itemId:1256,quality:4,cards:[4005,null,4005,null]},
+      {itemId:1102,quality:0,cards:[]}
+    ],cards:{4008:2}};
+    assert.equal(q.XI(legacyGear),true);
+    assert.deepEqual(legacyGear.inventory.map(item=>item.cards),[[4008],[4008],[],[null,null,null,null]]);
+    assert.deepEqual(legacyGear.cards,{4008:3,4005:2});
+    assert.equal(q.XI(legacyGear),false);
+    console.log("RENEWAL_SOCKETS_OK",Object.keys(q.Ae).length,"items x 6 qualities");
     const gear=(id,uid=String(id))=>({itemId:id,uid,quality:2,refine:0,cards:Array(q.ig(id,2)).fill(null)});
     const c=q.survivorPreviewCharacter("swordsman");
     c.level=65;c.equipped={};c.cards={};
@@ -1160,7 +1180,7 @@ function verifyStartingCombatAndMonsterStats() {
       }
       const loaded=q.js()[0];
       assert.deepEqual(loaded.equipped,{});
-      assert.deepEqual(loaded.inventory.find(i=>i.uid==="legacy").cards,[]);
+      assert.deepEqual(loaded.inventory.find(i=>i.uid==="legacy").cards,[null,null,null,null]);
       assert.equal(loaded.inventory.find(i=>i.uid==="1102").cards[0],card);
       assert.ok(loaded.inventory.some(i=>i.uid==="1363"));
       assert.deepEqual(JSON.parse(data.get(q.Cw))[0].equipped,{});

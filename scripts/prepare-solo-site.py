@@ -2498,6 +2498,17 @@ let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));
             f'{json.dumps(base)},{json.dumps(restrictions, ensure_ascii=False)});'
         )
     extra_items = register_ragx_items(ragx_items or ROOT / "assets" / "ragx-items", client, equipment, registrations)
+    # Socket capacity belongs to the Renewal item ID, independent of rarity.
+    # Include items outside the current loot pools for returning inventories.
+    # Manifest slot counts for legacy-only IDs match the pinned db/re/item_db_equip.yml.
+    items = json.loads((client / "assets" / "manifest.json").read_text(encoding="utf-8"))["items"]
+    slots = {key: entry.get("slots", 0) for key, entry in items.items()}
+    slots.update({str(row["Id"]): row.get("Slots", 0) for row in equipment.values()
+                  if row["Type"] in ("Weapon", "Armor")})
+    registrations.append('const survivorSlotCounts=' + json.dumps(slots, separators=(",", ":"))
+                         + ';for(const [id,item] of Object.entries(Lo))item.cardSlots=survivorSlotCounts[id]??0;')
+    source = replace_section(source, 'const NO=[0,1,2,3,4,4],GO=', 'function ae(t,e,a,o,s={})',
+                             'function WX(t){return Lo[t]?.cardSlots??0}')
     source = replace_once(source, registry_snapshot, "\n".join([*registrations, registry_snapshot]))
 
     # Browser-only shared gear generation; retain native stat bonus factories.
@@ -2766,6 +2777,7 @@ for (const [id, node] of Object.entries(Js)) {
         entry = asset_catalog.get("items", {}).get(str(item_id))
         if not isinstance(entry, dict):
             continue
+        entry["slots"] = row.get("Slots", 0)
         if row["Type"] == "Weapon":
             description = [f'基礎物理攻擊力：{row.get("Attack", 0)}',
                            f'基礎魔法攻擊力：{row.get("MagicAttack", 0)}',
