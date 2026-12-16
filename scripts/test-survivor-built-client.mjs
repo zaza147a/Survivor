@@ -1874,7 +1874,7 @@ function verifyRunPaceAndEnemySwings(){
  }
  console.log("MONSTER_SWINGS",ids.size,passive,failed);
  assert.deepEqual(failed,[]);
- assert.deepEqual(passive.sort(),["marine_sphere","pupa","thief_bug_egg"]);
+ assert.deepEqual(passive.sort(),["marine_sphere","peco_egg","pupa","thief_bug_egg"]);
  for(const aspd of [170,190,193])for(const bonus of [0,.5]){
    const game=make(),basic=game.weapons.find(w=>w.id===game.basicAttack);
    const enemy=game.spawnEnemy("lunatic",game.mobHp,false,{x:game.player.x+25,y:game.player.y});
@@ -1896,6 +1896,33 @@ function verifyRunPaceAndEnemySwings(){
  }
 }
 verifyRunPaceAndEnemySwings();
+{
+ const name=q.pt.geffen.map,old=q.re.maps.get(name);
+ q.re.maps.set(name,loadExpeditionMap(name));
+ const c=q.survivorPreviewCharacter("swordsman");
+ for(let run=0;run<16;run++){
+  const game=new q.Is(app,q.Oc(c),{},{...q.yg(c),survivorExpeditionVersion:1,survivorExpedition:{sourceId:"gef_fild11",finalId:"goblin_leader"}},events,"geffen");
+  game.spawnHold=true;game.nextBoss=game.script.bosses.length-1;game.time=600;
+  game.walk.updateFlow(game.player.x,game.player.y);
+  if(run)[game.player.x,game.player.y]=game.walk.nearestReachable(game.player.x+640*Math.cos(run*.4),game.player.y+640*Math.sin(run*.4),18);
+  game.walk.updateFlow(game.player.x,game.player.y);game.spawn(0);
+  const boss=game.bosses[0];
+  const range=()=>Math.round(Math.hypot(game.player.x-boss.x,game.player.y-boss.y));
+  const start=range(),hurt=game.hurtPlayer.bind(game);
+  let attacks=0,landed=0;
+  game.hp=1e7;
+  game.hurtPlayer=(...args)=>{const hp=game.hp;hurt(...args);if(args[1]===boss&&args[4]){attacks++;if(game.hp<hp)landed++}};
+  for(let i=0;i<600;i++){
+    game.time+=1/30;game.rebuildGrid();game.updateEnemies(1/30,1000/30);
+  }
+  assert.equal(boss.def.id,"goblin_leader");
+  assert.ok(start>q.survivorMonsterRange(boss)&&range()<=q.survivorMonsterRange(boss));
+  assert.ok(attacks>=2&&landed>0&&game.hp<1e7,"Geffen goblin leader must approach, swing and deal damage");
+  console.log("GOBLIN",start,range(),attacks,landed,1e7-game.hp);
+  game.destroy();
+ }
+ if(old)q.re.maps.set(name,old);else q.re.maps.delete(name);
+}
 verifyChestPool();
 
 function verifyDirectExpeditionRewards() {

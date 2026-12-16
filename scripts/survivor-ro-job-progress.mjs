@@ -1,4 +1,4 @@
-import {effectiveSkillRanks,availableJobs,trySkillRank,planSkillRank} from "./survivor-ro-skill-tree.mjs";
+import {validateSkillAllocation,effectiveSkillRanks,availableJobs,trySkillRank,planSkillRank} from "./survivor-ro-skill-tree.mjs";
 // Independent permanent job progress. Base experience remains on the character.
 export const firstJobs = Object.freeze(["swordsman","mage","archer","acolyte","thief","merchant","taekwon","ninja","gunslinger"]);
 export const secondParents = Object.freeze({knight:"swordsman",crusader:"swordsman",wizard:"mage",sage:"mage",hunter:"archer",bard:"archer",dancer:"archer",priest:"acolyte",monk:"acolyte",assassin:"thief",rogue:"thief",blacksmith:"merchant",alchemist:"merchant",star_gladiator:"taekwon",soul_linker:"taekwon"});
@@ -102,6 +102,17 @@ export function learnJobSkill(tree,character,key,rank,auto=false) {
   }
   const next=(auto?planSkillRank:trySkillRank)(tree,job,allocation,levels,key,rank,character.level??1);
   if(!next)return null;
+  // A high first-job refund must keep its saved second-job prerequisites valid.
+  if(advancedActive(character)&&job!==character.rebirthJob&&rank<(allocation[key]??0)){
+    const target=character.rebirthJob,child=progress[target];
+    if(child){
+      const combined={...next};
+      for(const skill of tree.jobs[target].skills){
+        if(child.skills?.[skill.id])combined[skill.key]=child.skills[skill.id];
+      }
+      if(!validateSkillAllocation(tree,target,combined,{...levels,[target]:child.level},character.level).valid)return null;
+    }
+  }
   for(const owner of availableJobs(tree,job)){
     const skills={...progress[owner]?.skills};
     let changed=false;

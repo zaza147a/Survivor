@@ -42,10 +42,10 @@ function survivorRebirthNpc(id){
 // The ordinary and high jobs share their base sprite and equipment restrictions.
 // Separate trees prevent normal jobs from purchasing advanced skills.
 function survivorHighTree(c){
-  const base=survivorSkillTree,extra=survivorHighData.jobs[c.job];
+  const base=survivorSkillTree,route=c.rebirthJob,extra=survivorHighData.jobs[route];
   if(!advancedActive(c)||!extra)return base;
-  const row=base.jobs[c.job];
-  return {...base,jobs:{...base.jobs,[c.job]:{...row,skills:[...row.skills,...extra]}}};
+  const row=base.jobs[route];
+  return {...base,jobs:{...base.jobs,[route]:{...row,skills:[...row.skills,...extra]}}};
 }
 const survivorHighRatios={
   LK_SPIRALPIERCE:r=>150+50*r,LK_HEADCRUSH:r=>100+40*r,LK_JOINTBEAT:r=>50+10*r,
@@ -88,7 +88,7 @@ function survivorRegisterHigh(){
     if(ratio&&!skill.magic&&key!=="SN_FALCONASSAULT")survivorWeaponAttackKeys.add(key);
     const icon=key.toLowerCase();
     we[id]={...we.bash,id,name,icon:re.icons.has(icon)?icon:we.bash.icon,rank:max,maxLevel:max,
-      weapons:restrictions[key],needsShield:key==="PA_SHIELDCHAIN",tags:[skill.range>=4?"ranged":"melee",skill.area?"aoe":"single",skill.magic?"magic":"physical"]};
+      weapons:restrictions[key],needsShield:key==="PA_SHIELDCHAIN",tags:[survivorRenewalValue(skill.range,1)>=4?"ranged":"melee",skill.area?"aoe":"single",skill.magic?"magic":"physical"]};
   }
 }
 function survivorHighSupport(game,weapon,skill,rank,aim){

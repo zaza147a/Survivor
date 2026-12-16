@@ -2192,7 +2192,7 @@ function survivorRenderSkillTree(character,save){
           for(const id of [...new Set([...current.inherits,job])]){
             const sum=p=>usedPoints(p,id);
             const used=sum(saveCurrentJob(next))-sum(progress);
-            if(used>0)costs.push(La(_e(id),character.look.gender)+" "+used+" 點");
+            if(used>0)costs.push(jobName(id)+" "+used+" 點");
           }
           const note=document.createElement("small");note.style.display="block";
           note.textContent="本次消耗："+costs.join("、");label.append(note);

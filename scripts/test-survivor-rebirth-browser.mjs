@@ -1,0 +1,126 @@
+// Run against a prepared solo site. Isolate the roster in a fresh Chromium context.
+import {createRequire} from "node:module";
+import {readFileSync,existsSync} from "node:fs";
+import {resolve} from "node:path";
+import assert from "node:assert/strict";
+const {chromium}=createRequire(import.meta.url)("playwright");
+const root=resolve(process.argv[2]);
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+try{
+ const p=await browser.newPage({locale:"zh-TW"});
+ const errors=[];
+ p.on("pageerror",e=>{errors.push(e.message);console.error(e.message)});
+ await p.route("**/*",async route=>{
+   const u=new URL(route.request().url()),path=resolve(root,"."+u.pathname);
+   if(u.hostname!=="localhost"||!path.startsWith(root+"/")||!existsSync(path))return route.abort();
+   if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
+   const src=readFileSync(path,"utf8"),start=src.lastIndexOf("LV().catch("),end=src.indexOf(";export{",start);
+   assert.ok(start>0&&end>start);
+   const adapters=readFileSync(new URL("native-simulation-api.js",import.meta.url),"utf8").replaceAll("coffeeUseJob","svCoreUseJob");
+   const client=(src.slice(0,start)+"Promise.resolve()"+src.slice(end))
+     .replace('new UE(this.map,document.getElementById("stage"))','new NativeWorld(this.map)')
+     .replace('new _T(this.map),this.mapEffects=new yN(this.map)','new NativeWorld(this.map),this.mapEffects=new NativeWorld(this.map)')
+     .replace('this.player=new fc(t,s)','this.player=new NativeAvatar(t,s)');
+   await route.fulfill({contentType:"text/javascript",body:client+"\n"+adapters+"\n;await ("+setup.toString()+")();"});
+ });
+ async function setup(){
+   Eo({lang:"zh-TW"});survivorMount();
+   const json=async path=>(await fetch("assets/"+path)).json();
+   re.manifest=await json("manifest.json");re.icons=new Map(Object.entries(re.manifest.icons));survivorRegisterSourceSkills();
+   const m=await json("maps/endless/map.json");
+   const mask=new Uint8Array(await (await fetch("assets/maps/endless/"+m.collision.file)).arrayBuffer());
+   re.maps.set(pt.prontera.map,{...m,walk:{...m.collision,mask},warps:[],fires:[],lights:[],name:"endless",ambient:null});
+   const dirs=Array.from({length:8},()=>Array(128).fill(Mn.EMPTY));
+   const sheet={loaded:true,textures:[Mn.EMPTY],frames:[],action:()=>({delay:100,dirs,sounds:{}})};
+   re.sheet=re.sheetInfo=()=>sheet;re.loadSheets=async()=>{};Is.prototype.setStageMood=()=>{};
+   const id="test-high",read=()=>st(id);
+   window.qa={
+     start(job){
+       const c={...survivorPreviewCharacter(job),id,level:99,jobLevel:50,starterGiven:true,record:{runs:0,totalKills:0,bestTime:0,bestLevel:0,bestKills:0}};
+       sd([c]);Yo({inventory:c.inventory,cards:{},materials:{},zeny:123});
+       survivorRebirthNpc(id);
+       return survivorFreeStats(read());
+     },
+     savedSkill(key){
+       const c=read(),tree=survivorHighTree(c);
+       const row=tree.jobs[c.rebirthJob].skills.find(s=>s.key===key);
+       return c.roSkills[row.id]??0;
+     },
+     info(){const c=read();return [c.job,c.advanced,c.level,c.jobLevel,Wi(c),survivorFreeStats(c),c.rebirths]},
+     tree(){const active=read();survivorRenderSkillTree(active,next=>io(Object.assign(active,next)))},
+     level(to){
+       const c=read(),xp=new Iw(c);
+       let amount=0;for(let i=c.jobLevel;i<to;i++)amount+=xh(i,c);
+       xp.kill(99,0,amount);
+       Rw(c,{jobExp:xp.job,baseExp:0,level:1,time:1,kills:1,stage:"prontera",loot:[],cards:[],skipped:true});
+       return [xp.jobLevel,read().jobLevel];
+     },
+     battle(){
+       const c=read(),tree=survivorHighTree(c),result=[];
+       for(const {id,key,max} of survivorHighData.jobs[c.job]){
+         const learned=learnJobSkill(tree,structuredClone(c),key,max,true);
+         if(!learned||!survivorEquipPreviewWeapons(learned,[id]))throw Error(key+" setup");
+         const load=yg(learned),kind=survivorRenewal[id].kind;
+         if(kind==="highUtility"){result.push([key,learned.roSkills[id]===max]);continue}
+         const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
+         const game=new Is(app,Oc(learned),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
+         game.spawnHold=true;game.god=true;game.expNext=1e12;
+         game.walk.walkable=game.walk.lineClear=()=>true;
+         const e=game.spawnEnemy("lunatic",game.mobHp,false,{x:game.player.x+26,y:game.player.y});
+         e.hp=e.maxHp=1e8;
+         if(kind==="attack"&&!game.weapons.some(w=>w.id===id))game.addWeapon(id,false);
+         const damage=game.damageEnemy.bind(game);
+         let hit=false,ok=false;
+         game.damageEnemy=(target,value,meta)=>{const hp=target.hp;damage(target,value,meta);if(meta?.src===id&&hp>target.hp)hit=true};
+         for(let i=0;i<600;i++){
+           e.x=game.player.x+26;e.y=game.player.y;game.tick(1/30);
+           if(hit||game.survivorRenewalBuffs?.has(id)||key==="PA_SACRIFICE"&&game.highSacrifice||key==="ST_FULLSTRIP"&&e.weak||key==="ASC_KATAR"&&game.stats.ext.highKatar>1)ok=true;
+         }
+         result.push([key,ok,ok?null:[game.basicAttack,game.weapons.map(w=>w.id).join(","),load.weapon?.wtype,game.state,game.time,game.survivorAttackReadyAt,e.dead]]);game.destroy();
+       }
+       return result;
+     }
+   };
+ }
+ const open=async()=>{await p.goto("http://localhost/index.html");await p.waitForFunction(()=>!!window.qa)};
+ const click=async label=>p.getByText(label,{exact:true}).last().evaluate(el=>el.click());
+ const select=async value=>{
+   await p.evaluate(()=>qa.tree());
+   await p.locator(".ro-jobs select").evaluate((el,v)=>{el.value=v;el.onchange()},value);
+   return p.locator(".ro-jobs button").evaluate(el=>{const enabled=!el.disabled;el.click();return enabled});
+ };
+ const all=[];
+ for(const [job,base,title] of [["knight","swordsman","騎士領主"],["crusader","swordsman","聖殿十字軍"],["hunter","archer","神射手"],["rogue","thief","神行太保"],["assassin","thief","十字刺客"]]){
+   await open();
+   const points=await p.evaluate(b=>qa.start(b),base);
+   await click(title);await click("確認轉生");
+   const info=()=>p.evaluate(()=>qa.info());
+   assert.deepEqual(await info(),[base,true,99,1,50,points+100,1]);
+   assert.deepEqual(await p.evaluate(()=>qa.level(49)),[49,49]);
+   assert.equal(await select("high:"+job),false);
+   assert.deepEqual(await p.evaluate(()=>qa.level(50)),[50,50]);
+   assert.equal(await select("high:"+job),true);
+   assert.deepEqual(await info(),[job,true,99,1,70,points+100,1]);
+   assert.deepEqual(await p.evaluate(()=>qa.level(70)),[70,70]);
+   await open();await p.evaluate(()=>qa.tree());
+   assert.ok((await p.locator("#cp-trees").innerText()).includes(title));
+   const batch=await p.evaluate(()=>qa.battle());all.push(...batch);console.log(job,batch);
+   const key=batch[0][0];
+   const button=p.locator('[data-skill-key="'+key+'"] button').last();
+   assert.ok(await button.isEnabled());
+   await button.evaluate(el=>el.click());
+   await open();
+   assert.equal(await p.evaluate(key=>qa.savedSkill(key),key),1);
+   if(job==="knight"){
+     assert.equal(await select("high:swordsman"),true);
+     await p.evaluate(()=>qa.tree());
+     assert.ok(await p.locator('[data-skill-key="SM_MAGNUM"] button').first().isDisabled());
+   }
+   assert.equal(await select(base),true);
+   assert.deepEqual(await info(),[base,false,99,50,50,points,1]);
+   assert.equal(await select("high:"+job),true);
+   assert.deepEqual(await info(),[job,true,99,70,70,points+100,1]);
+   assert.equal(await p.evaluate(key=>qa.savedSkill(key),key),1);
+ }
+ assert.deepEqual(errors,[]);assert.equal(all.length,25);assert.deepEqual(all.filter(([,ok])=>!ok),[]);
+}finally{await browser.close()}
