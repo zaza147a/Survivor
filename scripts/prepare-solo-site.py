@@ -1172,8 +1172,8 @@ function survivorStatusRows(stats,game=null){
   const rows=[["MaxHP",Math.round(stats.maxHp)]];
   if(game?.basicAttack){
     const scale=survivorAreaScale(game,game.basicAttack);
-    if(survivorProjectileBasics.has(game.basicAttack))rows.push(["普攻彈射（隻）",survivorBounceCount(scale,true)]);
-    else rows.push(["普攻濺射（公尺）",Math.round(300*scale)/100]);
+    const kind=survivorProjectileBasics.has(game.basicAttack)?"ranged":"splash";
+    rows.push(["普攻濺射（公尺）",Math.round(100*survivorSpreadMeters(kind,true,scale))/100]);
   }
   const spheres=game?survivorCardSpiritSpheres(game).length:0;
   if(spheres)rows.push(["氣彈",spheres]);
@@ -2351,7 +2351,7 @@ function survivorCreditRunZeny(character,result){
 
     source = replace_once(source, 't.beforeTick(),this.step(e)}finally{',
                           't.beforeTick(),this.step(e);survivorFlushSpread(this)}finally{')
-    source += '\nimport {e3 as survivorSpreadRing,a9 as SurvivorArcGraphic} from "./soul_linker-JI7_ZzFw.js";'
+    source += '\nimport {e3 as survivorSpreadRing} from "./soul_linker-JI7_ZzFw.js";'
     for script in ("survivor-solo-runtime.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-card-controls.mjs")

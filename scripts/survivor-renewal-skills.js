@@ -135,8 +135,9 @@ function survivorAreaScale(game, source) {
   const local = game.skillMod && weapon?.mod ? weapon.mod(game).area ?? 0 : 0;
   return Math.max(0, global * (1 + local));
 }
-function survivorBounceCount(scale, basic) {
-  return (basic ? 3 : 2) + Math.max(0, Math.floor((scale - 1) * 4 + 1e-8));
+function survivorSpreadMeters(kind, basic, scale) {
+  if (kind === "echo") return 2.5 * scale;
+  return (basic ? 3 : 2) * (kind === "ranged" ? .7 : 1) * scale;
 }
 const survivorProjectileBasics = new Set(["atk_bow","atk_gun","atk_shuriken","atk_instrument","atk_rod","atk_infused"]);
 const survivorRangedSkills = new Set(["finger_offensive","shield_boomerang","spear_boomerang","blitz_beat","beast_strafing","desperado","ground_drift"]);
@@ -145,7 +146,7 @@ function survivorSpreadKind(game, hit) {
   const id = hit.src;
   if (!id || hit.survivorSecondary || hit.coffeeExtra || hit.coffeeUtility || hit.survivorFireExtra) return;
   if (id === game.basicAttack && id.startsWith("atk_") && !hit.part && !hit.final)
-    return survivorProjectileBasics.has(id) ? "bounce" : "splash";
+    return survivorProjectileBasics.has(id) ? "ranged" : "splash";
   if (!survivorAttackCard(id) || (hit.part && !["技能","自動念咒","裝備自動詠唱"].includes(hit.part))) return;
   const skill = survivorRenewal[id];
   if (skill.magic || hit.survivorAttackKind === "magic" || id === "magnus_exorcismus") {
@@ -154,9 +155,9 @@ function survivorSpreadKind(game, hit) {
   }
   if (skill.trap || ["demonstration","venom_dust","ro_am_spheremine"].includes(id)) return;
   if (survivorContactSkills.has(id)) return "splash";
-  if (survivorRangedSkills.has(id) || skill.key?.startsWith("GS_")) return "bounce";
-  if (hit.survivorWeaponRange) return hit.survivorWeaponRange === "ranged" ? "bounce" : "splash";
-  return Math.abs(survivorRenewalValue(skill.range,1)) >= 4 ? "bounce" : "splash";
+  if (survivorRangedSkills.has(id) || skill.key?.startsWith("GS_")) return "ranged";
+  if (hit.survivorWeaponRange) return hit.survivorWeaponRange === "ranged" ? "ranged" : "splash";
+  return Math.abs(survivorRenewalValue(skill.range,1)) >= 4 ? "ranged" : "splash";
 }
 
 // Collect landed hits until the end of this simulation step. This lets an AoE
@@ -184,59 +185,30 @@ function survivorFlushSpread(game) {
   }
 }
 function survivorResolveSpread(game,src,{kind,scale,basic,origins}) {
-  const bounce = kind === "bounce", echo = kind === "echo";
-  const radius = 32 * (bounce ? 4 : (echo ? 2.5 : basic ? 3 : 2) * scale);
+  const echo = kind === "echo", ranged = kind === "ranged";
+  const radius = 32 * survivorSpreadMeters(kind,basic,scale);
   const used = new Set(origins.keys());
   let effects = 0;
   const canDraw = () => effects < 6 && game.fxRoom?.() && game.screenPos && game.groundSprite;
-  const part = bounce ? "彈射" : echo ? "魔力回響" : "濺射";
+  const part = echo ? "魔力回響" : "濺射";
   function eligible(e, p) {
     return !used.has(e) && !e.dead && !e.removed && !(e.hp <= 0) && !(e.hiddenUntil > game.time) &&
       (e.x-p.x)**2+(e.y-p.y)**2 <= radius**2 &&
       (!game.walk?.lineClear || game.walk.lineClear(p.x,p.y,e.x,e.y));
   }
-  function apply(e, p, origin) {
-    used.add(e);
-    // A bounce changes position, never the attack source. Aggregate only after
-    // applying each hit to this victim, then apply the echo coefficient once.
-    const total=origin.attacks.reduce((sum,attack)=>sum+survivorTargetDamage(game,e,attack).damage,0);
-    if(!(total>0))return;
-    const amount=Math.max(1,Math.round(total*(echo?.5:1)));
-    if (bounce && canDraw()) {
-      effects++;
-      const view = new SurvivorArcGraphic(), x=p.x, y=p.y, tx=e.x, ty=e.y;
-      let elapsed=0;
-      game.addFx({view,update(ms){
-        elapsed+=ms;
-        const a=game.screenPos(x,y,20), b=game.screenPos(tx,ty,20);
-        view.clear().moveTo(a.x,a.y).lineTo(b.x,b.y).stroke({width:2,color:0x92eaff,alpha:Math.max(0,1-elapsed/160)});
-        return elapsed>=160;
-      }});
-    }
-    game.damageEnemy(e,amount,{src,part,final:true,survivorSecondary:true,fromX:p.x,fromY:p.y});
-  }
-  let hops = survivorBounceCount(scale,basic);
   for (const origin of origins.values()) {
-    if (bounce) {
-      let p=origin;
-      while(hops>0){
-        let next, best=Infinity;
-        for(const e of game.enemiesInRadius(p.x,p.y,radius)){
-          const dist=(e.x-p.x)**2+(e.y-p.y)**2;
-          if(dist<best && eligible(e,p)){next=e;best=dist;}
-        }
-        if(!next)break;
-        hops--;
-        apply(next,p,origin);
-        p=next;
-      }
-    } else {
-      if (canDraw()) {
-        effects++;
-        survivorSpreadRing(game,origin,radius,echo?0xc896ff:0xffc45a,echo?380:240);
-      }
-      for(const e of game.enemiesInRadius(origin.x,origin.y,radius))
-        if(eligible(e,origin))apply(e,origin,origin);
+    if (canDraw()) {
+      effects++;
+      survivorSpreadRing(game,origin,radius,echo?0xc896ff:ranged?0x92eaff:0xffc45a,echo?380:240);
+    }
+    for (const e of game.enemiesInRadius(origin.x,origin.y,radius)) {
+      if (!eligible(e,origin)) continue;
+      used.add(e);
+      // Resolve each hit against this target before scaling the combined damage.
+      const total=origin.attacks.reduce((sum,attack)=>sum+survivorTargetDamage(game,e,attack).damage,0);
+      if (!(total>0)) continue;
+      const amount=Math.max(1,Math.round(total*(ranged ? .4 : .5)));
+      game.damageEnemy(e,amount,{src,part,final:true,survivorSecondary:true,fromX:origin.x,fromY:origin.y});
     }
   }
 }

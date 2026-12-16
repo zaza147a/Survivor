@@ -118,20 +118,21 @@ try {
   };
   for(const [id,r] of [["atk_sword",96],["bash",64],["magnum",64],["brandish_spear",64]]){
     const t=test(id,[0,r,r+1]);t.land();t.flush();
-    assert.deepEqual(t.hits,[[1,100,"濺射"]],id);
+    assert.deepEqual(t.hits,[[1,50,"濺射"]],id);
   }
   const melee=test("bash",[0,80,81],0,.25);melee.land();melee.flush();
-  assert.deepEqual(melee.hits,[[1,100,"濺射"]]);
+  assert.deepEqual(melee.hits,[[1,50,"濺射"]]);
   const area=test("magnum",[0,10,20,30]);area.land();area.land(1);area.enemies[3].hiddenUntil=5;area.flush();
-  assert.deepEqual(area.hits,[[2,100,"濺射"]],"do not multiply overlapping splashes or hit direct targets");
-  for(const [id,n] of [["atk_bow",3],["atk_gun",3],["double_strafe",2],["arrow_shower",2],["spear_boomerang",2]]){
-    for(const [bonus,extra] of [[0,0],[.249,0],[.25,1],[.5,2],[1,4]]){
-      const t=test(id,[0,120,240,360,480,600,720,840,960],bonus);t.land();t.flush();
-      assert.deepEqual(t.hits,Array.from({length:n+extra},(_,i)=>[i+1,100,"彈射"]),id);
+  assert.deepEqual(area.hits,[[2,50,"濺射"]],"do not multiply overlapping splashes or hit direct targets");
+  for(const [id,r] of [["atk_bow",67.2],["atk_gun",67.2],["double_strafe",44.8],["arrow_shower",44.8],["spear_boomerang",44.8]]){
+    for(const bonus of [0,.249,.25,.5,1]){
+      const radius=r*(1+bonus);
+      const t=test(id,[0,10,20,30,radius-.01,radius+.01],bonus);t.land();t.flush();
+      assert.deepEqual(t.hits,[1,2,3,4].map(i=>[i,40,"濺射"]),id);
     }
   }
-  const shower=test("arrow_shower",[0,10,15,20,30,40]);shower.land();shower.land(1);shower.flush();
-  assert.deepEqual(shower.hits,[[2,100,"彈射"],[3,100,"彈射"]],"one bounce budget per pulse");
+  const shower=test("arrow_shower",[0,10,15,20,50,60]);shower.land();shower.land(1);shower.flush();
+  assert.deepEqual(shower.hits,[[2,40,"濺射"],[3,40,"濺射"],[4,40,"濺射"]],"overlap hits once and cannot chain");
   const blocked=test("atk_bow",[0,129,10,50,20]);blocked.enemies[2].dead=true;blocked.enemies[3].removed=true;
   blocked.game.walk={lineClear:()=>false};blocked.land();blocked.flush();assert.deepEqual(blocked.hits,[]);
   const bolt=test("firebolt",[0,99,101,75],.25);bolt.land();bolt.flush();
@@ -1734,7 +1735,7 @@ function verifyStartingCombatAndMonsterStats() {
         assert.equal(info.src,game.weaponBasic);
         const aimRoll=q.survivorBasicAccuracy(game,shot.enemy,shot.amount,info,()=>.5);
         assert.ok(aimRoll?.landed,job+" projectile must use physical accuracy");
-        assert.equal(q.survivorBasicAccuracy(game,shot.enemy,shot.amount,{...info,part:"彈射"},()=>.5),null);
+        assert.equal(q.survivorBasicAccuracy(game,shot.enemy,shot.amount,{...info,part:"濺射"},()=>.5),null);
         const ctx=game.stats.ext.renewalLoadout;
         assert.equal(game.stats.ext.renewalFrontAtk.ranged,2*Math.floor(ctx.level/4+game.stats.dex+game.stats.str/5+game.stats.luk/3));
         const rates=ctx.damageRates;
@@ -1749,8 +1750,11 @@ function verifyStartingCombatAndMonsterStats() {
           assert.ok(plain>0 && output(50)>plain,job+" ranged bonus must affect a real basic shot");
         } finally {ctx.damageRates=rates;game.stats.ext.renewalMaximize=priorMax;}
         q.survivorFlushSpread(game);
-        assert.equal(hits.filter(hit=>hit.hit.part==="彈射").length,3);
-        assert.equal(new Set(hits.map(hit=>hit.enemy)).size,4);
+        const nearby=hits.filter(hit=>hit.hit.part==="濺射");
+        assert.equal(nearby.length,3);
+        for(const enemy of [secondary,rear,mvp]){
+          assert.equal(nearby.find(hit=>hit.enemy===enemy)?.amount,Math.max(1,Math.round(shot.amount*.4)),job);
+        }
         game.clearCombatFx();
         hits.length=0;
         weapon.applyUpgrade(targetCard);
@@ -1763,7 +1767,7 @@ function verifyStartingCombatAndMonsterStats() {
         assert.equal(weapon.fire(game,aim),true);
         q.survivorFlushSpread(game);
         const splash=hits.find(hit=>hit.enemy===secondary&&hit.hit.part==="濺射");
-        assert.equal(splash.amount,Math.round(hits.find(hit=>hit.enemy===primary).amount));
+        assert.equal(splash.amount,Math.round(hits.find(hit=>hit.enemy===primary).amount*.5));
         assert.ok(hits.some(hit=>hit.enemy===extra&&hit.hit.part==="濺射"));
         hits.length=0;
         weapon.applyUpgrade(targetCard);
