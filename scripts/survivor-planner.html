@@ -36,7 +36,7 @@ small{display:block;color:#53688a}
 <main>
 <nav><a href="./">‹ 回到遊戲</a><a href="./?skills=demo">技能試玩 ›</a></nav>
 <h1>技能配點模擬器</h1>
-<p>以職業等級 50 試算，每職業可用 49 點。按「＋」自動補齊前置，點數不足時不扣點。各職業路線分開試算，重新整理後清空，不會更動角色存檔。</p>
+<p>以職業滿級試算，忍者與神槍手可用 69 點，其他職業可用 49 點。按「＋」自動補齊前置，點數不足時不扣點。各職業路線分開試算，重新整理後清空，不會更動角色存檔。</p>
 <div class="controls">
 <label>職業 <select id="job"></select></label>
 <input type="search" id="filter" aria-label="搜尋技能" placeholder="搜尋技能名稱">
@@ -46,6 +46,7 @@ small{display:block;color:#53688a}
 </main>
 <script type="application/json" id="catalog">__CATALOG__</script>
 <script type="module">
+import {jobCap} from "./build/survivor-renewal-experience.mjs";
 import {availableJobs,planSkillRank,validateSkillAllocation} from "./build/survivor-ro-skill-tree.mjs";
 const {tree,names}=JSON.parse(document.getElementById("catalog").textContent);
 const job=document.getElementById("job"),filter=document.getElementById("filter"),root=document.getElementById("tree");
@@ -58,14 +59,14 @@ function element(tag,text){
 }
 function render(){
   const id=job.value,owners=availableJobs(tree,id),plan=plans.get(id)??{};
-  const levels=Object.fromEntries(owners.map(owner=>[owner,50]));
+  const levels=Object.fromEntries(owners.map(owner=>[owner,jobCap(owner)]));
   const {spent}=validateSkillAllocation(tree,id,plan,levels);
   const query=filter.value.trim().toLowerCase();
   root.replaceChildren();
   for(const owner of owners){
     const row=tree.jobs[owner],header=element("header"),grid=element("div");
     grid.className="grid";
-    header.append(element("h2",row.name+(owner===id?"":"（繼承）")),element("output","剩餘 "+(49-(spent[owner]??0))+" 點"));
+    header.append(element("h2",row.name+(owner===id?"":"（繼承）")),element("output","剩餘 "+(levels[owner]-1-(spent[owner]??0))+" 點"));
     root.append(header,grid);
     for(const skill of row.skills){
       const title=names[skill.key],rank=plan[skill.key]??0;

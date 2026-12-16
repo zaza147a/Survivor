@@ -34,7 +34,7 @@ Object.assign(old.ds,localStorage);
 Object.assign(next.ds,localStorage);
 const roster=[["swordsman","劍士測試","bash"],["mage","法師測試","firebolt"]];
 for(const [slot,[job,name,skill]] of roster.entries()){
-  const c={...old.OI(job,false),id:"upgrade-"+slot,slot,job,name,level:70,exp:12,jobLevel:50,jobExp:0,
+  const c={...old.OI(job,false),id:"upgrade-"+slot,slot,job,name,level:70,exp:8378220,jobLevel:50,jobExp:0,
     look:{gender:"m",hair:1,hairColor:0,cloth:0},record:old.II(),roSkills:{[skill]:5}};
   old.io(c);
 }
@@ -66,6 +66,11 @@ const expected=state(old);
 assert.equal(expected.characters.length,2);
 assert.equal(expected.cards[card],1);
 assert.equal(expected.inventory.find(i=>i.uid===item.uid).cards[0],card);
+// About half of level 70 in v5 becomes half of 103722 in Renewal.
+for(const c of expected.characters){
+  assert.equal(c.exp,8378220);
+  c.exp=51861;
+}
 const backup=exportSoloSave(localStorage);
 assert.deepEqual(state(next),expected);
 entries.clear();

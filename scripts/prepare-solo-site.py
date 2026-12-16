@@ -848,10 +848,12 @@ function survivorApplyMonsterSpawnStats(game,enemy){
   if(original.WalkSpeed>0)enemy.survivorWalkSpeed=32000/original.WalkSpeed;
 }
 function survivorMonsterExperience(game,enemy){
-  const original=survivorExpeditionMonster(game,enemy);
+  const original=expMonster(enemy.def.id,survivorMonsterCatalog,survivorMonsterMapping);
   const multiplier=(enemy.elite?5:1)*survivorCelestialExp(game,enemy)*Math.max(0,1+(game.stats?.ext?.renewalLoadout?.raceUtility?.exp?.[original?.Race]??0)/100);
-  game.charExp.kill(original?.Level??enemy.def.level,(original?.BaseExp??enemy.def.exp)*multiplier,
-    original ? original.JobExp*multiplier : undefined);
+  // Only custom enemies outside the official expedition pools need native fallback.
+  const base=original?.BaseExp??enemy.def.exp;
+  const job=original?.JobExp??enemy.def.jobExp??base*NL;
+  game.charExp.kill(original?.Level??enemy.def.level,base*multiplier,job*multiplier,original?.MvpExp??0);
 }
 function survivorOpenMapCardId(nativeId){
   const id=dg[nativeId];
@@ -1098,18 +1100,31 @@ function survivorCardLines(id){
     if source.count('this.charExp.kill(e.def.level,e.def.exp*(e.elite?5:1))') != 2:
         raise ValueError("Expected two kill experience paths")
     source = source.replace('this.charExp.kill(e.def.level,e.def.exp*(e.elite?5:1))', 'survivorMonsterExperience(this,e)')
-    # Snapshots store the run total, not the character's starting Job progress.
-    # Rebuild from the same baseline even when reloading an earlier checkpoint.
-    source = replace_once(source, 'this.jobExp=e.jobExp??0,this.jobMax=',
-                          'this.jobExp=e.jobExp??0,this.startJobLevel=this.jobLevel,this.startJobExp=this.jobExp,this.jobMax=')
+    # Keep version 1-5 conversions on their original curves. Version 6 preserves
+    # progress within each level, including inactive jobs in shared saves.
+    module = "survivor-renewal-experience.mjs"
+    shutil.copyfile(ROOT / "scripts" / module, bundle.parent / module)
+    source = 'import {baseCost as Zr,jobCost as xh,jobCap as Wi,advance as Qu,CharacterExperience as Iw,expPercent,expMonster,migrateExperience} from "./survivor-renewal-experience.mjs";\n' + source
+    source = replace_once(source,'ck as Zr','ck as oldBaseCost')
+    source = replace_once(source,'cn as xh','cn as oldJobCost')
+    source = replace_once(source,'function Wi(a){return Oa[_e(a).rank??1]}','')
+    source = replace_once(source,'Math.max(2,s))*Zr(e.level)','Math.max(2,s))*oldBaseCost(e.level)')
+    source = replace_once(source,'Qu(1,0,n,xh,Wi(e.job))','Qu(1,0,n,oldJobCost,Wi(e.job))')
+    source = replace_once(source,'e.levelRules=5}return','e.levelRules=5}migrateExperience(e,oldBaseCost,oldJobCost);return')
+    source = replace_once(source,'starterGiven:e,levelRules:5','starterGiven:e,levelRules:6')
+    source = replace_once(source,'a=Pt(),e=Tn().map(BI),t=new Set','a=Pt(),savedRoster=Tn(),e=savedRoster.map(BI),t=new Set')
+    source = replace_once(source,'let s=VI(e);for(const n of e)', 'let s=VI(e)||savedRoster.some(row=>(row.levelRules??1)<6);for(const n of e)')
+    begin = source.index('function Qu(a,e,t,s,n){')
+    end = source.index('function Rw(a,e){',begin)
+    source = source[:begin]+source[end:]
+    source = replace_once(source,'Qu(a.jobLevel,a.jobExp,i,xh,Wi(a.job))','Qu(a.jobLevel,a.jobExp,i,level=>xh(level,a.job),Wi(a.job))')
+    source = replace_once(source,'ae=xh(t.jobLevel)','ae=xh(t.jobLevel,t.job)')
+    source = replace_once(source,'c(s.jobExp,xh(s.jobLevel),','c(s.jobExp,xh(s.jobLevel,s.job),')
     source = replace_once(source, 'Object.assign(this.charExp,e.charExp),this.runLoot=',
-                          'Object.assign(this.charExp,e.charExp),this.charExp instanceof Iw&&this.charExp.restoreJob(),this.runLoot=')
-    source = replace_once(source, 'addJob(e){[this.jobLevel,this.jobExp]=',
-                          'restoreJob(){this.jobLevel=this.startJobLevel;this.jobExp=this.startJobExp;this.addJob(this.job)}addJob(e){[this.jobLevel,this.jobExp]=')
-    source = replace_once(source, 'kill(e,t){const s=t*this.baseMult*eb(this.level,e);',
-                          'kill(e,t,jobExp){const factor=this.baseMult*eb(this.level,e),s=t*factor;')
-    source = replace_once(source, 'o=s*NL*this.jobMult*(n<0?1:tR**(n+1))',
-                          'o=(jobExp===undefined?s*NL:jobExp*factor)*this.jobMult*(n<0?1:tR**(n+1))')
+                          'Object.assign(this.charExp,e.charExp),this.charExp instanceof Iw&&this.charExp.restoreProgress(),this.runLoot=')
+    begin = source.index('exp:{max:8,label:S("Niveles por encima')
+    end = source.index('}},u=()=>{const m=c[l]',begin)
+    source = source[:begin]+"""exp:{max:31,label:"高於怪物的基本等級",draw:m=>qr({series:[{fn:f=>expPercent(Math.round(f)+10,10),color:Ls.violet,label:"獲得經驗"}],xMax:31,yMax:100,yFmt:f=>Re(f,0)+"%",marker:m,xLabel:"高出等級"}),read:m=>`高出 ${m} 級 → <b>${expPercent(m+10,10)}%</b>`,note:Oe("基本與職業經驗共用等級差倍率。高出怪物 5 級內仍有 100%，高出 31 級以上為 10%。挑戰高於自己 10 級的怪物可得 140%，高 16 級以上為 40%。")""" + source[end:]
     source = replace_once(source, 'Math.ceil(e.def.exp/12)', 'Math.ceil(e.def.exp*survivorCelestialExp(this,e)/12)')
     if source.count('M=e.def.exp*e.gemMult*k') != 2:
         raise ValueError("Expected live and sample gem experience paths")
@@ -1376,7 +1391,6 @@ function survivorOriginalMvpBrain(enemy){
         ('const b=((R=zg(e))==null?void 0:R.gsMin)??0,v=st(a.id);',
          'const freeSolo=survivorSolo&&!t&&supportsTimedSoloExpedition(pt[e]),b=freeSolo?0:((R=zg(e))==null?void 0:R.gsMin)??0,v=st(a.id);'),
         ('<small class="diff-note diff-gs" data-out="gs">', '<small class="diff-note diff-gs" data-out="gs"${freeSolo?" hidden":""}>'),
-        ('this.jobCap=t.jobCap??1/0,this.jobMult=(t.jobExp??1)*Math.max(1,t.count??1)**-.5', 'this.jobCap=Infinity,this.jobMult=1'),
         ('async function et(a,e,t,s=!1){', 'async function et(a,e,t,s=!1){if(survivorSolo)throw new Error("單人模式無法使用線上服務");'),
         ('HB(),at.enabled=!0,', 'at.enabled=!1,'),
         ('Gt=ZK(),ec||$d().then(_V);', 'Gt=ZK();'),
@@ -1856,7 +1870,7 @@ function survivorCollectDirectReward(game,kind,value,ref,quality,src){
     source = source[:begin] + """
 const z9={id:"progress",name:()=>"等級與技能",sub:()=>"基本等級、職業等級與技能配點",face:()=>or("🌳"),
 render:()=>ra("角色成長","基本等級共用，各職業分開記錄技能點。","成長",{tone:"wk-tone-green"})
-  +Le("基本等級與職業等級",Oe("轉職會保留基本等級。每個職業各自累積職業經驗，地圖不限制職業等級。每提升一級職業等級就多一個技能點。"))
+  +Le("基本等級與職業等級",Oe("轉職會保留基本等級。每個職業各自累積職業經驗，地圖不限制職業等級。忍者與神槍手職業等級上限為 70，其餘職業為 50。每提升一級職業等級就多一個技能點。"))
   +Le("基本等級經驗",(()=>{const a=[1,5,10,15,20,30,40,50,70,98].map(t=>[String(t),Zr(t).toLocaleString(qs())]);return """ + chart + """})())
   +Le("轉職與前置技能",Oe("一轉職業等級達 50 後，可在角色面板切換對應二轉職業。二轉會繼承一轉技能，升級時自動補齊前置，點數分職業扣除。手動調整一轉配點時請切回原職業。")
   +'<a class="ro-btn wk-link" href="talents.html" target="_blank" rel="noopener">技能配點模擬器</a>')
@@ -1867,9 +1881,9 @@ render:()=>ra("角色成長","基本等級共用，各職業分開記錄技能�
     source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:a.zeny,killsBy:Object.fromEntries(a.killsBy??[])')
     source = replace_once(source, 'baseExp:W.charExp.base,jobExp:W.charExp.job,killsBy:Object.fromEntries(W.killsBy)', 'baseExp:W.charExp.base,jobExp:W.charExp.job,zeny:W.zeny,killsBy:Object.fromEntries(W.killsBy)')
     # Settlement uses saved character progress, distinct from the temporary run level.
-    source = replace_once(source,'u=t?`${d("EXP base")}:', 'u=t?`<small>擊殺經驗已結算，本局等級不保留。高於怪物等級時經驗遞減，最低 1%。</small><br>${d("EXP base")}:')
+    source = replace_once(source,'u=t?`${d("EXP base")}:', 'u=t?`<small>擊殺經驗已結算，本局等級不保留。依擊殺時的基本等級與怪物等級差計算經驗。</small><br>${d("EXP base")}:')
     source = replace_once(source,'基本等級 <b>${s.level}</b><br>', '基本等級 <b>${s.level}</b> · ${s.level>=kh?"已滿級":s.exp+" / "+Zr(s.level)}<br>')
-    source = replace_once(source,'職業等級 <b>${vg(s)}</b><br>', '職業等級 <b>${vg(s)}</b> · ${s.jobLevel>=Wi(s.job)?"已滿級":s.jobExp+" / "+xh(s.jobLevel)}<br>')
+    source = replace_once(source,'職業等級 <b>${vg(s)}</b><br>', '職業等級 <b>${vg(s)}</b> · ${s.jobLevel>=Wi(s.job)?"已滿級":s.jobExp+" / "+xh(s.jobLevel,s.job)}<br>')
     source = replace_once(source,'talentPoints:Math.max(0,hk(a.jobLevel)-hk(r))','talentPoints:Math.max(0,a.jobLevel-r)')
     source = replace_once(source,'${d(t.talentPoints>1?"+{n} puntos de talento":"+{n} punto de talento",{n:t.talentPoints})}','+${t.talentPoints} 技能點')
     source = replace_once(source, 'return io(a),hB(e.stage),e.skipped||', 'return io(a),survivorCreditRunZeny(a,e),hB(e.stage),e.skipped||')

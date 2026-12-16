@@ -42,6 +42,7 @@ export async function testPlanner(browser,base){
           location.hash=option.value;
           await changed;
         }
+        if(["ninja","gunslinger"].includes(option.value)&&document.querySelector("header output").textContent!=="剩餘 69 點")throw new Error("Extended job point budget "+option.value);
         const cards=[...document.querySelectorAll("article")];
         await Promise.all(cards.map(async card=>{
           const image=card.querySelector("img");
