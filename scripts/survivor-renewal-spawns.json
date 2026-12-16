@@ -2222,6 +2222,275 @@
           }
         ]
       }
+    },
+    "pyramid": {
+      "source": "npc/re/mobs/dungeons/moc_pryd.txt",
+      "maps": {
+        "moc_pryd01": [
+          {
+            "id": 1005,
+            "name": "Familiar",
+            "spawnType": "monster",
+            "count": 72,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1031,
+            "name": "Poporing",
+            "spawnType": "monster",
+            "count": 28,
+            "respawnMinMs": 5000
+          }
+        ],
+        "moc_pryd02": [
+          {
+            "id": 1041,
+            "name": "Mummy",
+            "spawnType": "monster",
+            "count": 31,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1028,
+            "name": "Soldier Skeleton",
+            "spawnType": "monster",
+            "count": 31,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1016,
+            "name": "Archer Skeleton",
+            "spawnType": "monster",
+            "count": 31,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1111,
+            "name": "Drainliar",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1031,
+            "name": "Poporing",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1029,
+            "name": "Isis",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 5000
+          }
+        ],
+        "moc_pryd03": [
+          {
+            "id": 1041,
+            "name": "Mummy",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1032,
+            "name": "Verit",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1146,
+            "name": "Matyr",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1111,
+            "name": "Drainliar",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1191,
+            "name": "Mimic",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 5000
+          }
+        ],
+        "moc_pryd04": [
+          {
+            "id": 1029,
+            "name": "Isis",
+            "spawnType": "monster",
+            "count": 62,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1041,
+            "name": "Mummy",
+            "spawnType": "monster",
+            "count": 31,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1146,
+            "name": "Matyr",
+            "spawnType": "monster",
+            "count": 24,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1191,
+            "name": "Mimic",
+            "spawnType": "monster",
+            "count": 18,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1297,
+            "name": "Ancient Mummy",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1038,
+            "name": "Osiris",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 3600000,
+            "respawnVarianceMs": 600000
+          }
+        ],
+        "moc_pryd05": [
+          {
+            "id": 1149,
+            "name": "Minorous",
+            "spawnType": "monster",
+            "count": 78,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1032,
+            "name": "Verit",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1041,
+            "name": "Mummy",
+            "spawnType": "monster",
+            "count": 13,
+            "respawnMinMs": 5000
+          }
+        ],
+        "moc_pryd06": [
+          {
+            "id": 1191,
+            "name": "Mimic",
+            "spawnType": "monster",
+            "count": 35,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1032,
+            "name": "Verit",
+            "spawnType": "monster",
+            "count": 35,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1194,
+            "name": "Arclouze",
+            "spawnType": "monster",
+            "count": 23,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1297,
+            "name": "Ancient Mummy",
+            "spawnType": "monster",
+            "count": 23,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1511,
+            "name": "Amon Ra",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 3600000,
+            "respawnVarianceMs": 600000
+          }
+        ],
+        "moc_prydn1": [
+          {
+            "id": 2353,
+            "name": "Nightmare Minorous",
+            "spawnType": "monster",
+            "count": 78,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 2354,
+            "name": "Nightmare Mummy",
+            "spawnType": "monster",
+            "count": 13,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 2355,
+            "name": "Nightmare Verit",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000
+          }
+        ],
+        "moc_prydn2": [
+          {
+            "id": 2356,
+            "name": "Nightmare Mimic",
+            "spawnType": "monster",
+            "count": 35,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 2355,
+            "name": "Nightmare Verit",
+            "spawnType": "monster",
+            "count": 35,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 2358,
+            "name": "Nightmare Arclouze",
+            "spawnType": "monster",
+            "count": 23,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 2360,
+            "name": "Nightmare Ancient Mummy",
+            "spawnType": "monster",
+            "count": 23,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 2362,
+            "name": "Nightmare Amon Ra",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 3600000,
+            "respawnVarianceMs": 600000
+          }
+        ]
+      }
     }
   }
 }

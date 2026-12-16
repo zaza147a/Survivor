@@ -9668,6 +9668,930 @@
           "StealProtected": true
         }
       ]
+    },
+    "1041": {
+      "Id": 1041,
+      "Level": 55,
+      "Hp": 1899,
+      "Sp": 1,
+      "BaseExp": 512,
+      "JobExp": 390,
+      "MvpExp": 0,
+      "Attack": 126,
+      "Attack2": 21,
+      "Defense": 95,
+      "MagicDefense": 3,
+      "Str": 54,
+      "Agi": 4,
+      "Vit": 14,
+      "Int": 0,
+      "Dex": 68,
+      "Luk": 0,
+      "Size": "Medium",
+      "Race": "Undead",
+      "Element": "Undead",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Rotten_Bandage",
+          "Rate": 4500
+        },
+        {
+          "Item": "Oridecon_Stone",
+          "Rate": 50
+        },
+        {
+          "Item": "Mementos",
+          "Rate": 275
+        },
+        {
+          "Item": "Glove",
+          "Rate": 1
+        },
+        {
+          "Item": "Silver_Ring",
+          "Rate": 5
+        },
+        {
+          "Item": "Panacea",
+          "Rate": 125
+        },
+        {
+          "Item": "Yellow_Herb",
+          "Rate": 425
+        },
+        {
+          "Item": "Mummy_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "MUMMY",
+      "Name": "Mummy",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 300,
+      "AttackDelay": 1772,
+      "AttackMotion": 72,
+      "ClientAttackMotion": 288,
+      "DamageMotion": 384,
+      "Ai": 4
+    },
+    "1029": {
+      "Id": 1029,
+      "Level": 59,
+      "Hp": 2252,
+      "Sp": 1,
+      "BaseExp": 510,
+      "JobExp": 457,
+      "MvpExp": 0,
+      "Attack": 146,
+      "Attack2": 37,
+      "Defense": 83,
+      "MagicDefense": 5,
+      "Str": 58,
+      "Agi": 43,
+      "Vit": 22,
+      "Int": 5,
+      "Dex": 43,
+      "Luk": 15,
+      "Size": "Large",
+      "Race": "Demon",
+      "Element": "Dark",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Scales_Shell",
+          "Rate": 2668
+        },
+        {
+          "Item": "Circlet_",
+          "Rate": 3
+        },
+        {
+          "Item": "Necklace",
+          "Rate": 1
+        },
+        {
+          "Item": "Crystal_Jewel___",
+          "Rate": 75
+        },
+        {
+          "Item": "Crystal_Jewel__",
+          "Rate": 10
+        },
+        {
+          "Item": "Shining_Scales",
+          "Rate": 500
+        },
+        {
+          "Item": "Crystal_Jewel_",
+          "Rate": 3
+        },
+        {
+          "Item": "Isis_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {
+        "Detector": true
+      },
+      "RaceGroups": {},
+      "AegisName": "ISIS",
+      "Name": "Isis",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 200,
+      "AttackDelay": 1384,
+      "AttackMotion": 768,
+      "ClientAttackMotion": 480,
+      "DamageMotion": 336,
+      "Ai": 19
+    },
+    "1146": {
+      "Id": 1146,
+      "Level": 58,
+      "Hp": 2002,
+      "Sp": 1,
+      "BaseExp": 499,
+      "JobExp": 446,
+      "MvpExp": 0,
+      "Attack": 127,
+      "Attack2": 26,
+      "Defense": 63,
+      "MagicDefense": 5,
+      "Str": 48,
+      "Agi": 20,
+      "Vit": 21,
+      "Int": 17,
+      "Dex": 47,
+      "Luk": 10,
+      "Size": "Medium",
+      "Race": "Brute",
+      "Element": "Dark",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Matyr's_Flea_Guard",
+          "Rate": 5
+        },
+        {
+          "Item": "Monster's_Feed",
+          "Rate": 2500
+        },
+        {
+          "Item": "Animal's_Skin",
+          "Rate": 2750
+        },
+        {
+          "Item": "Elunium_Stone",
+          "Rate": 50
+        },
+        {
+          "Item": "Grape",
+          "Rate": 100
+        },
+        {
+          "Item": "Matyr_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "MATYR",
+      "Name": "Matyr",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 432,
+      "AttackMotion": 432,
+      "ClientAttackMotion": 144,
+      "DamageMotion": 360,
+      "Ai": 19
+    },
+    "1149": {
+      "Id": 1149,
+      "Level": 58,
+      "Hp": 1729,
+      "Sp": 1,
+      "BaseExp": 499,
+      "JobExp": 446,
+      "MvpExp": 0,
+      "Attack": 155,
+      "Attack2": 36,
+      "Defense": 100,
+      "MagicDefense": 10,
+      "Str": 65,
+      "Agi": 42,
+      "Vit": 36,
+      "Int": 43,
+      "Dex": 61,
+      "Luk": 25,
+      "Size": "Large",
+      "Race": "Brute",
+      "Element": "Fire",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Nose_Ring",
+          "Rate": 2668
+        },
+        {
+          "Item": "Oridecon_Stone",
+          "Rate": 98
+        },
+        {
+          "Item": "Two_Handed_Axe_",
+          "Rate": 1
+        },
+        {
+          "Item": "Hammer_Of_Blacksmith",
+          "Rate": 5
+        },
+        {
+          "Item": "Beef_Head_Meat",
+          "Rate": 50
+        },
+        {
+          "Item": "Axe",
+          "Rate": 100
+        },
+        {
+          "Item": "Lemon",
+          "Rate": 150
+        },
+        {
+          "Item": "Minorous_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "MINOROUS",
+      "Name": "Minorous",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 200,
+      "AttackDelay": 1360,
+      "AttackMotion": 960,
+      "ClientAttackMotion": 576,
+      "DamageMotion": 432,
+      "Ai": 19
+    },
+    "2353": {
+      "Id": 2353,
+      "Level": 121,
+      "Hp": 27346,
+      "Sp": 1,
+      "BaseExp": 3047,
+      "JobExp": 2924,
+      "MvpExp": 0,
+      "Attack": 995,
+      "Attack2": 154,
+      "Defense": 131,
+      "MagicDefense": 41,
+      "Str": 71,
+      "Agi": 47,
+      "Vit": 51,
+      "Int": 51,
+      "Dex": 81,
+      "Luk": 30,
+      "Size": "Large",
+      "Race": "Brute",
+      "Element": "Fire",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Nose_Ring",
+          "Rate": 5000
+        },
+        {
+          "Item": "Oridecon_Stone",
+          "Rate": 200
+        },
+        {
+          "Item": "Two_Handed_Axe_",
+          "Rate": 2
+        },
+        {
+          "Item": "Hammer_Of_Blacksmith",
+          "Rate": 10
+        },
+        {
+          "Item": "Beef_Head_Meat",
+          "Rate": 100
+        },
+        {
+          "Item": "Scarlet_Twohand_Axe",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Lemon",
+          "Rate": 300
+        },
+        {
+          "Item": "Grave_Minorous_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "N_MINOROUS",
+      "Name": "Minorous (Nightmare)",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 200,
+      "AttackDelay": 1360,
+      "AttackMotion": 960,
+      "ClientAttackMotion": 864,
+      "DamageMotion": 432,
+      "Ai": 21
+    },
+    "2356": {
+      "Id": 2356,
+      "Level": 137,
+      "Hp": 63101,
+      "Sp": 1,
+      "BaseExp": 3201,
+      "JobExp": 3568,
+      "MvpExp": 0,
+      "Attack": 1345,
+      "Attack2": 413,
+      "Defense": 210,
+      "MagicDefense": 40,
+      "Str": 71,
+      "Agi": 180,
+      "Vit": 35,
+      "Int": 21,
+      "Dex": 61,
+      "Luk": 0,
+      "Size": "Medium",
+      "Race": "Formless",
+      "Element": "Neutral",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 6
+        },
+        {
+          "Item": "Old_Blue_Box",
+          "Rate": 50
+        },
+        {
+          "Item": "Booby_Trap",
+          "Rate": 1200
+        },
+        {
+          "Item": "Light_Granule",
+          "Rate": 1000
+        },
+        {
+          "Item": "Rosary_",
+          "Rate": 2
+        },
+        {
+          "Item": "Elunium_Stone",
+          "Rate": 270
+        },
+        {
+          "Item": "Grave_Mimic_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "N_MIMIC",
+      "Name": "Mimic (Nightmare)",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 100,
+      "AttackDelay": 972,
+      "AttackMotion": 500,
+      "ClientAttackMotion": 576,
+      "DamageMotion": 288,
+      "Ai": 21
+    },
+    "2358": {
+      "Id": 2358,
+      "Level": 134,
+      "Hp": 48013,
+      "Sp": 1,
+      "BaseExp": 2506,
+      "JobExp": 3039,
+      "MvpExp": 0,
+      "Attack": 1104,
+      "Attack2": 341,
+      "Defense": 101,
+      "MagicDefense": 45,
+      "Str": 65,
+      "Agi": 85,
+      "Vit": 51,
+      "Int": 45,
+      "Dex": 251,
+      "Luk": 31,
+      "Size": "Medium",
+      "Race": "Insect",
+      "Element": "Earth",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Round_Shell",
+          "Index": 0,
+          "Rate": 3500
+        },
+        {
+          "Item": "Sticky_Mucus",
+          "Index": 1,
+          "Rate": 3000
+        },
+        {
+          "Item": "Solid_Shell",
+          "Index": 2,
+          "Rate": 800
+        },
+        {
+          "Item": "Zargon",
+          "Index": 3,
+          "Rate": 500
+        },
+        {
+          "Item": "Red_Gemstone",
+          "Index": 4,
+          "Rate": 300
+        },
+        {
+          "Item": "Great_Nature",
+          "Index": 5,
+          "Rate": 20
+        },
+        {
+          "Item": "Zargon",
+          "Index": 6,
+          "Rate": 2500
+        },
+        {
+          "Item": "Grave_Arclouse_Card",
+          "Index": 7,
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {
+        "Detector": true
+      },
+      "RaceGroups": {},
+      "AegisName": "N_ARCLOUSE",
+      "Name": "Arclouze (Nightmare)",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 100,
+      "AttackDelay": 960,
+      "AttackMotion": 500,
+      "ClientAttackMotion": 768,
+      "DamageMotion": 480,
+      "Ai": 21
+    },
+    "2362": {
+      "Id": 2362,
+      "Level": 145,
+      "Hp": 2515784,
+      "Sp": 1,
+      "BaseExp": 1626487,
+      "JobExp": 1432295,
+      "MvpExp": 813243,
+      "Attack": 4106,
+      "Attack2": 3201,
+      "Defense": 367,
+      "MagicDefense": 301,
+      "Str": 86,
+      "Agi": 89,
+      "Vit": 120,
+      "Int": 131,
+      "Dex": 101,
+      "Luk": 92,
+      "Size": "Large",
+      "Race": "Demihuman",
+      "Element": "Earth",
+      "ElementLevel": 3,
+      "DamageTaken": 10,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Spinx_Helm",
+          "Rate": 150
+        },
+        {
+          "Item": "Safety_Ring",
+          "Rate": 50
+        },
+        {
+          "Item": "Rojerta_Piece",
+          "Rate": 7000
+        },
+        {
+          "Item": "Old_Card_Album",
+          "Rate": 400
+        },
+        {
+          "Item": "Tablet",
+          "Rate": 10
+        },
+        {
+          "Item": "Yggdrasilberry",
+          "Rate": 3000
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 50
+        },
+        {
+          "Item": "Grave_Amon_Ra_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Bs_Making_S",
+          "Rate": 5000
+        },
+        {
+          "Item": "Seed_Of_Yggdrasil",
+          "Rate": 3500
+        },
+        {
+          "Item": "Crystal_Jewel__",
+          "Rate": 5500
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "N_AMON_RA",
+      "Name": "Amon Ra (Nightmare)",
+      "AttackRange": 3,
+      "SkillRange": 14,
+      "ChaseRange": 12,
+      "WalkSpeed": 170,
+      "AttackDelay": 854,
+      "AttackMotion": 2016,
+      "ClientAttackMotion": 1140,
+      "DamageMotion": 480,
+      "Ai": 10
+    },
+    "1768": {
+      "Id": 1768,
+      "Level": 139,
+      "Hp": 3005000,
+      "Sp": 1,
+      "BaseExp": 1404000,
+      "JobExp": 990000,
+      "MvpExp": 702000,
+      "Attack": 6592,
+      "Attack2": 2785,
+      "Defense": 479,
+      "MagicDefense": 262,
+      "Str": 191,
+      "Agi": 223,
+      "Vit": 187,
+      "Int": 155,
+      "Dex": 362,
+      "Luk": 163,
+      "Size": "Large",
+      "Race": "Formless",
+      "Element": "Ghost",
+      "ElementLevel": 3,
+      "DamageTaken": 10,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Will_Of_Darkness_",
+          "Rate": 3500
+        },
+        {
+          "Item": "Blade_Lost_In_Darkness",
+          "Rate": 2000
+        },
+        {
+          "Item": "Old_Hilt",
+          "Rate": 1000
+        },
+        {
+          "Item": "Old_Card_Album",
+          "Rate": 2500
+        },
+        {
+          "Item": "Celestial_Robe",
+          "Rate": 500
+        },
+        {
+          "Item": "Hurricane_Fury",
+          "Rate": 50
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 50
+        },
+        {
+          "Item": "Gloom_Under_Night_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Old_Violet_Box",
+          "Index": 0,
+          "Rate": 5000
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Index": 1,
+          "Rate": 5000
+        },
+        {
+          "Item": "Bs_Making_S",
+          "Index": 2,
+          "Rate": 5000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {
+        "Rachel_Sanctuary": true
+      },
+      "AegisName": "GLOOMUNDERNIGHT",
+      "Name": "Gloom Under Night",
+      "AttackRange": 3,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 200,
+      "AttackDelay": 1344,
+      "AttackMotion": 2880,
+      "ClientAttackMotion": 288,
+      "DamageMotion": 576,
+      "Ai": 21
+    },
+    "2354": {
+      "Id": 2354,
+      "Level": 117,
+      "Hp": 26177,
+      "Sp": 1,
+      "BaseExp": 2841,
+      "JobExp": 2346,
+      "MvpExp": 0,
+      "Attack": 812,
+      "Attack2": 192,
+      "Defense": 110,
+      "MagicDefense": 21,
+      "Str": 61,
+      "Agi": 5,
+      "Vit": 21,
+      "Int": 0,
+      "Dex": 72,
+      "Luk": 0,
+      "Size": "Medium",
+      "Race": "Undead",
+      "Element": "Undead",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Rotten_Bandage",
+          "Rate": 9000
+        },
+        {
+          "Item": "Oridecon_Stone",
+          "Rate": 100
+        },
+        {
+          "Item": "Mementos",
+          "Rate": 500
+        },
+        {
+          "Item": "Glove",
+          "Rate": 2
+        },
+        {
+          "Item": "Silver_Ring",
+          "Rate": 10
+        },
+        {
+          "Item": "Panacea",
+          "Rate": 250
+        },
+        {
+          "Item": "Yellow_Herb",
+          "Rate": 1000
+        },
+        {
+          "Item": "Grave_Mummy_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "N_MUMMY",
+      "Name": "Mummy (Nightmare)",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 300,
+      "AttackDelay": 1772,
+      "AttackMotion": 72,
+      "ClientAttackMotion": 576,
+      "DamageMotion": 384,
+      "Ai": 21
+    },
+    "2355": {
+      "Id": 2355,
+      "Level": 115,
+      "Hp": 20150,
+      "Sp": 1,
+      "BaseExp": 2470,
+      "JobExp": 2038,
+      "MvpExp": 0,
+      "Attack": 766,
+      "Attack2": 142,
+      "Defense": 82,
+      "MagicDefense": 20,
+      "Str": 57,
+      "Agi": 7,
+      "Vit": 31,
+      "Int": 15,
+      "Dex": 7,
+      "Luk": 7,
+      "Size": "Medium",
+      "Race": "Undead",
+      "Element": "Undead",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Immortal_Heart",
+          "Rate": 9000
+        },
+        {
+          "Item": "Zargon",
+          "Rate": 700
+        },
+        {
+          "Item": "Rotten_Bandage",
+          "Rate": 1100
+        },
+        {
+          "Item": "White_Herb",
+          "Rate": 600
+        },
+        {
+          "Item": "Skul_Ring",
+          "Rate": 2
+        },
+        {
+          "Item": "Flower_Ring",
+          "Rate": 200
+        },
+        {
+          "Item": "Armlet_Of_Obedience",
+          "Rate": 20
+        },
+        {
+          "Item": "Grave_Verit_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "N_VERIT",
+      "Name": "Verit (Nightmare)",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 250,
+      "AttackDelay": 2468,
+      "AttackMotion": 768,
+      "ClientAttackMotion": 576,
+      "DamageMotion": 480,
+      "Ai": 21
+    },
+    "2360": {
+      "Id": 2360,
+      "Level": 141,
+      "Hp": 90157,
+      "Sp": 1,
+      "BaseExp": 4712,
+      "JobExp": 5281,
+      "MvpExp": 0,
+      "Attack": 1841,
+      "Attack2": 347,
+      "Defense": 142,
+      "MagicDefense": 51,
+      "Str": 126,
+      "Agi": 75,
+      "Vit": 61,
+      "Int": 85,
+      "Dex": 187,
+      "Luk": 24,
+      "Size": "Medium",
+      "Race": "Undead",
+      "Element": "Undead",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Rotten_Bandage",
+          "Rate": 4500
+        },
+        {
+          "Item": "Mementos",
+          "Rate": 1800
+        },
+        {
+          "Item": "Glove_",
+          "Rate": 2
+        },
+        {
+          "Item": "Silver_Ring",
+          "Rate": 150
+        },
+        {
+          "Item": "Runstone_Ancient",
+          "Rate": 10
+        },
+        {
+          "Item": "Oridecon_Stone",
+          "Rate": 150
+        },
+        {
+          "Item": "Elunium_Stone",
+          "Rate": 100
+        },
+        {
+          "Item": "Grave_A_Mummy_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "N_ANCIENT_MUMMY",
+      "Name": "Ancient Mummy (Nightmare",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 175,
+      "AttackDelay": 1772,
+      "AttackMotion": 120,
+      "ClientAttackMotion": 576,
+      "DamageMotion": 384,
+      "Ai": 21
     }
   }
 }

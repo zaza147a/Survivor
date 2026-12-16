@@ -532,6 +532,17 @@ function survivorScheduleRetry() {
 }
 
 // Captain, map picker and combat all use the same verified source-map pool.
+// CentralLaboratory.txt, three summons restricted to audited MVPs in each pool.
+const survivorLabPools=[
+  ["orc_hero","orc_lord","eddga","golden_thief_bug","osiris","moonlight"],
+  ["drake"],
+  ["gloomundernight"]
+];
+function survivorLabRoute({route}){
+  if(!Array.isArray(route)||route.length!==survivorLabPools.length||
+     !survivorLabPools.every((pool,i)=>pool.includes(route[i])))throw new Error("Invalid laboratory route");
+  return route;
+}
 function survivorStageInfo(stage){
   const maps=survivorReadyMaps(stage);
   const finals=maps.flatMap(map=>sourceMapFinalCandidates(map).map(row=>({...row,map:map.name})));
@@ -563,6 +574,7 @@ function survivorStageDetail(stage,state){
     <span class="stg-banner-state ${state.cls}">${state.text}</span>
     <span class="stg-banner-mvp">${icon(info.face,2)}</span>
     <div class="stg-banner-text"><b>${jo(stage.name)}</b><small>${jo(stage.place)}</small></div></div>
+    ${stage.id==="pyramid"?'<div class="stg-sec"><div class="box-title">自動副本 · 中央實驗室</div>出發後選「中央實驗室」。隨機 MVP → 海盜之王 → 幽暗夢魘，擊殺後自動推進。</div>':""}
     <div class="stg-sec"><div class="box-title">終局首領 · 10 分鐘</div>
     <div class="stg-bosses">${bosses}</div>
     <small>按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。</small></div>
@@ -592,7 +604,14 @@ function survivorAddExpeditionOptions(stageId) {
     const mvps=source.mvps.map(id=>d(Xe[id].name)).join("、");
     maps.append(new Option(source.name+"（Lv."+range+"）"+(mvps?" · MVP "+mvps:""),source.id));
   }
+  if(stageId==="pyramid")maps.append(new Option("副本 · 中央實驗室（三輪自動挑戰）","1@lab"));
   const update=()=>{
+    boss.disabled=maps.value==="1@lab";
+    if(boss.disabled){
+      boss.replaceChildren(new Option("第三輪 · 幽暗夢魘","gloomundernight"));
+      preview.textContent="自動召喚，擊殺後進入下一輪。"+survivorLabPools.map(pool=>pool.map(id=>d(Xe[id].name)).join("／")).join(" → ");
+      return;
+    }
     const source=sources.find(row=>row.id===maps.value);
     boss.replaceChildren();
     const finals=sourceMapFinalCandidates(source);

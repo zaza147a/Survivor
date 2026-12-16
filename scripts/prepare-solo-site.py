@@ -117,7 +117,7 @@ def released_map_rows(release):
         return json.loads((ROOT / "scripts" / f"survivor-{key}.json").read_text(encoding="utf-8"))
 
     candidates = {row["id"]: row for row in data("region-monster-candidates")["maps"]}
-    names = {"pay_dun00": "斐揚洞穴 1F", "gef_fild09": "吉芬原野 09"}
+    names = {"moc_pryd01": "金字塔 1F", "moc_prydn1": "夢魘金字塔 B1", "moc_prydn2": "夢魘金字塔 B2", "pay_dun00": "斐揚洞穴 1F", "gef_fild09": "吉芬原野 09"}
     regions = data("renewal-spawns")["regions"]
     catalog = data("renewal-monsters")["monsters"]
     native = {value: key for key, value in data("renewal-monster-map")["mapping"].items()}
@@ -172,6 +172,7 @@ function survivorReadyMaps(region){
   });
 }
 function survivorMapSheets(region,options){
+  if(region==="pyramid"&&options?.sourceId==="1@lab")return survivorLabRoute(options).map(id=>Xe[id].sprite??id);
   if(!options?.sourceId)return [];
   const source=survivorReadyMaps(region).find(map=>map.id===options.sourceId);
   if(!source)throw new Error("Unknown expedition source");
@@ -188,7 +189,7 @@ function survivorFinalDef(game,id){
 // Never fall back to the ordinary off-screen mob spawner for an MVP.
 function survivorMvpSpot(game,id){
   const final=game.script.survivorSourcePlan?.final;
-  const mvp=final?final.id===id&&final.kind==="mvp":game.script.survivorExpeditionVersion===1&&Xe[id]?.boss==="mvp";
+  const mvp=game.script.survivorLab?Xe[id]?.boss==="mvp":final?final.id===id&&final.kind==="mvp":game.script.survivorExpeditionVersion===1&&Xe[id]?.boss==="mvp";
   if(!mvp)return;
   const {x,y}=game.player;
   game.walk?.updateFlow(x,y);
@@ -221,12 +222,21 @@ function survivorExpeditionBase(base,region){
   return {...base,bosses:[{id:"orc_lord",t:600},...base.bosses]};
 }
 function survivorNewExpedition(region,options){
+  if(region==="pyramid"&&options?.sourceId==="1@lab"&&!options.route)
+    return {sourceId:"1@lab",route:survivorLabPools.map(pool=>pool[Math.floor(Math.random()*pool.length)])};
   if(options?.sourceId)return options;
   const source=survivorReadyMaps(region)[0];
   if(source)return {sourceId:source.id,finalId:sourceMapFinalCandidates(source)[0].id};
 }
 function survivorAdaptExpedition(base,region,options){
   if(options?.sourceId){
+    if(region==="pyramid"&&options.sourceId==="1@lab"){
+      const route=survivorLabRoute(options);
+      return {...base,runLength:600,waves:[],gate:undefined,rare:undefined,bossHp:undefined,mvpAt:undefined,
+        bosses:route.map(id=>({id,t:1})),survivorLab:true,survivorExpeditionVersion:1,
+        survivorExpedition:{sourceId:"1@lab",route},
+        survivorSourcePlan:{sourceId:"1@lab",monsters:[],final:{id:route.at(-1),kind:"mvp"}}};
+    }
     return adaptSourceMapExpedition(base,region,survivorReadyMaps(region),options);
   }
   return createTimedSoloExpedition(survivorExpeditionBase(base,region),id=>Xe[id]?.boss==="mvp",options);
@@ -2091,7 +2101,7 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, 'const We=[{id:"prontera",',
                           'delete pt.goblin_camp;delete pt.goblin_throne;pt.pyramid={map:"moc_pryd06",bgm:"payon_cave",start:[91,117],waves:pt.geffen.waves.map(({from,to,perSecond,maxAlive})=>({from:from*600/pt.geffen.runLength,to:to*600/pt.geffen.runLength,perSecond,maxAlive,pool:["mimic","vorit","arclouse","ancient_mummy"]})),runLength:600,bosses:[{t:600,id:"amon_ra"}],mood:"cave",mobDmg:1,gemExp:.42};const We=[{id:"prontera",')
     source = replace_once(source, '{id:"pyramid",name:"Pirámides de Morroc",place:"Desierto de Morroc",levels:"41–50",tier:3,monsters:["zombie","orc_skeleton"],minis:[{id:"ghostring"},{id:"deviling"}],mvp:{id:"osiris"},gsMin:1200}',
-                          '{id:"pyramid",name:"金字塔 B2",place:"夢羅克",levels:"52–114",tier:3,gsMin:0,...sn("pyramid")}')
+                          '{id:"pyramid",name:"金字塔",place:"夢羅克",levels:"24–145",tier:3,gsMin:0,...sn("pyramid")}')
     # Project pages share an origin. Keep this site's browser saves separate.
     source = source.replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
     # Show only updates for the solo game in the existing News panel.
@@ -2151,6 +2161,11 @@ function survivorCreditRunZeny(character,result){
         source = source[:start] + replacement + source[end:]
     source = replace_once(source, 'd("Nv {n}",{n:p.levels})', 'd("Nv {n}",{n:info.levels})')
     source = replace_once(source, '<small>MVP ${jo(uu(p.mvp.id))}</small>', '<small>${jo(info.label)}</small>')
+    # Laboratory rounds wait for the previous kill, never for a wall-clock wave.
+    source = replace_once(source, 'if(t&&!s&&this.time-this.hostLag>=t.t)',
+                          'if(t&&!s&&this.time-this.hostLag>=t.t&&(!this.script.survivorLab||!this.enemies.some(m=>m.def.boss&&!m.dead)))')
+    source = replace_once(source, 'if(this.closeAt>=0||this.script.survivorExpeditionVersion===1&&',
+                          'if(this.script.survivorLab||this.closeAt>=0||this.script.survivorExpeditionVersion===1&&')
     source = replace_once(source, 'const h=t,m=Xe[h.id],f=m.group?', 'const h=t,m=survivorFinalDef(this,h.id),f=m.group?')
     source = replace_once(source, 'cleared:Xm(n,s.mvp.id),storyOk:true', 'cleared:(a.stagesCleared??[]).includes(s.id),storyOk:true')
     source = replace_once(source, 's&&(!s.story||e.win)&&((l=e.mvps)!=null&&l.includes(s.bosses[s.bosses.length-1].id))', 's&&e.win&&supportsTimedSoloExpedition(s)')
@@ -2190,8 +2205,14 @@ function survivorCreditRunZeny(character,result){
     # Original stats are sourced from the existing Renewal catalog. Radius/scale
     # are provisional Coffee world geometry; no other boss's skills are inherited.
     monsters = json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"]
+    priority = json.loads((ROOT / "scripts" / "survivor-priority-sources.json").read_text(encoding="utf-8"))
     definitions = []
+    card_defs = []
+    for entry in priority:
+        tier = 3 if monsters[str(entry["mob"])]["Modes"].get("Mvp") else 1
+        card_defs.append('de(%d,"%s","%s",%d,[]);' % (entry["card"], entry["id"], entry["slot"], tier))
     for native_id, original_id, name, is_mvp in (
+        *((e["id"], str(e["mob"]), e["name"], monsters[str(e["mob"])]["Modes"].get("Mvp")) for e in priority),
         ("orc_lord", "1190", "獸人酋長", True), ("amon_ra", "1511", "古埃及王", True),
         ("mimic", "1191", "邪惡箱", False), ("vorit", "1032", "木乃伊犬", False),
         ("arclouse", "1194", "卷甲蟲", False), ("ancient_mummy", "1297", "狂暴木乃伊", False),
@@ -2207,7 +2228,7 @@ function survivorCreditRunZeny(character,result){
     marker = 'Q({id:"osiris",name:"Osiris",'
     source = replace_once(source, marker, "".join("Q(" + json.dumps(row, ensure_ascii=False, separators=(",", ":")) + ");" for row in definitions) + marker)
     # Register missing boss cards before derived pools.
-    source = replace_once(source, "de(4144,\"osiris\",\"accessory\",3,[CP(1)]);", "de(4144,\"osiris\",\"accessory\",3,[]);de(4135,\"orc_lord\",\"armor\",3,[]);de(4236,\"amon_ra\",\"shoes\",3,[]);de(4205,\"mimic\",\"accessory\",1,[]);de(4107,\"vorit\",\"shoes\",1,[]);de(4240,\"arclouse\",\"shield\",1,[]);de(4248,\"ancient_mummy\",\"shield\",1,[]);")
+    source = replace_once(source, "de(4144,\"osiris\",\"accessory\",3,[CP(1)]);", "".join(card_defs) + "de(4144,\"osiris\",\"accessory\",3,[]);de(4135,\"orc_lord\",\"armor\",3,[]);de(4236,\"amon_ra\",\"shoes\",3,[]);de(4205,\"mimic\",\"accessory\",1,[]);de(4107,\"vorit\",\"shoes\",1,[]);de(4240,\"arclouse\",\"shield\",1,[]);de(4248,\"ancient_mummy\",\"shield\",1,[]);")
     source = replace_once(source, "stopped(e){return this.freezeUntil>e||this.stunUntil>e}",
                           "stopped(e){return this.freezeUntil>e||this.stunUntil>e||this.survivorSleepUntil>e||this.survivorNoActionUntil>e||survivorBladeStopEnemyLocked(this,e)}")
     source = replace_once(source, 'ae(13160,"weapon",0,[X(.16),wP(1)],{jobs:["gunslinger"],rare:!0,wtype:"샷건"});',
@@ -2523,6 +2544,10 @@ for (const [id, node] of Object.entries(Js)) {
 
     assets = client / "assets" / "manifest.json"
     asset_catalog = json.loads(assets.read_text(encoding="utf-8"))
+    for entry in priority:
+        native, card = entry["id"], str(entry["card"])
+        asset_catalog["sprites"][native] = f"sprites/{native}.json"
+        asset_catalog["cards"][card] = {"name": entry["name"] + "卡片", "image": f"cards/{card}.png", "description": []}
     asset_catalog["items"].update(extra_items)
     for aegis, (icon_source_id, *_restrictions) in OPEN_GEAR_VARIANTS.items():
         row = equipment[aegis]
@@ -2670,12 +2695,15 @@ for (const [id, node] of Object.entries(Js)) {
             if match and match.group(1) in elements:
                 description.append(f"防禦屬性變為{elements[match.group(1)]}屬性 Lv.1")
                 continue
-            match = re.fullmatch(r"bonus2\s+(bAddEle|bSubEle|bAddRace|bSubRace)\s*,\s*(Ele|RC)_(\w+)\s*,\s*(-?\d+)", command)
+            match = re.fullmatch(r"bonus2\s+(bAddEle|bSubEle|bAddRace|bSubRace|bMagicAddRace|bMagicAddEle)\s*,\s*(Ele|RC)_(\w+)\s*,\s*(-?\d+)", command)
             if match:
                 key, domain, target, value = match.groups()
                 labels = elements if domain == "Ele" else races
                 if target in labels:
                     label = labels[target] + ("屬性" if domain == "Ele" else "種族")
+                    if key.startswith("bMagic"):
+                        description.append(f"對{label}魔法傷害 {int(value):+d}%")
+                        continue
                     description.append(f"對{label}物理傷害 {int(value):+d}%" if key.startswith("bAdd") else f"受到{label}傷害 {-int(value):+d}%")
                     continue
             match = re.fullmatch(r"bonus2\s+(bAddEff|bResEff)\s*,\s*Eff_(\w+)\s*,\s*(-?\d+)", command)
@@ -2753,6 +2781,7 @@ for (const [id, node] of Object.entries(Js)) {
     # Survivor card descriptions follow implemented custom rules, not Coffee's original text.
     # Keep original Coffee images and do not create entries for missing assets.
     card_descriptions = {
+        "4126": ("米洛斯卡片", ["對大型魔物物理傷害 +15%", "ATK +5"]),
         "4144": ("俄塞里斯卡片", ["當局受到致死傷害時自動復活一次，HP 恢復至 100%。", "多張不增加復活次數；與既有復活額度共用。", "插槽：飾品"]),
         "4128": ("黃金蟲卡片", ["免疫魔法傷害。", "本遊戲不使用 SP 消耗。", "插槽：盾牌"]),
         "4123": ("虎王卡片", ["最大 HP -25%。", "霸體效果暫不實裝。", "插槽：鞋子"]),

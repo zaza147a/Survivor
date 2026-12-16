@@ -9,7 +9,7 @@ const src=readFileSync(file,'utf8'), start=src.lastIndexOf('LV().catch('), end=s
 assert(start>0&&end>start);
 const tmp=file+'.wiki-'+process.pid+'.mjs';
 writeFileSync(tmp,src.slice(0,start)+'Promise.resolve()'+src.slice(end)+
-  '\nexport const wiki={Xe,Ae,Zt,d,pt,Eo,survivorReadyMaps,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
+  '\nexport const wiki={survivorLabPools,Xe,Ae,Zt,d,pt,Eo,survivorReadyMaps,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
 let q;
 try{q=(await import(pathToFileURL(tmp))).wiki}finally{unlinkSync(tmp)}
 q.Eo({lang:'zh-TW'});
@@ -55,6 +55,12 @@ for(const region of new Set(q.survivorRegionCandidates.map(m=>m.region))){
     for(const row of [...m.monsters,...finals])monster(row.id);
   }
 }
+for(const [index,pool] of q.survivorLabPools.entries()){
+  const levels=pool.map(id=>q.survivorMonsterCatalog[q.survivorMonsterMapping[id]].Level);
+  maps["lab-"+index]={scene:q.pt.pyramid.map,region:"副本 · 金字塔入口",code:"1@lab",name:"中央實驗室 第"+(index+1)+"輪",
+    range:[Math.min(...levels),Math.max(...levels)],normal:[],finals:pool.map(id=>({id,kind:"mvp"}))};
+  pool.forEach(id=>monster(id));
+}
 for(const [id,job] of Object.entries(jobs)){
   classes[id]={name:job.name,parent:secondParents[id],skills:job.skills.map(s=>s.id),costs:Array.from({length:jobCap(id)-1},(_,n)=>jobCost(n+1,id))};
   for(const row of job.skills){
@@ -83,7 +89,7 @@ for(const [key,r] of Object.entries({...mobs,...cards,...gear,...skills})){
   if(r.image)assert(existsSync(resolve(root,r.image)),r.image);
 }
 for(const map of Object.values(maps)){
-  assert(map.normal.length && map.finals.length,map.name);
+  assert((map.code==="1@lab" || map.normal.length) && map.finals.length,map.name);
   assert(existsSync(resolve(root,'assets/maps/'+map.scene+'/minimap.png')),map.scene);
 }
 for(const skill of Object.values(skills)){

@@ -12,7 +12,7 @@ const fixtures = new Map([
   ["payon", {destination: "斐揚森林", sourceId: "pay_fild10", mvpId: "eddga"}],
   ["payon_cave", {destination: "斐揚洞穴", sourceId: "pay_dun04", mvpId: "moonlight"}],
   ["geffen", {destination: "吉芬原野", sourceId: "gef_fild10", mvpId: "orc_lord"}],
-  ["pyramid", {destination: "金字塔 B2", sourceId: "moc_pryd06", mvpId: "amon_ra"}],
+  ["pyramid", {destination: "金字塔", sourceId: "moc_pryd06", mvpId: "amon_ra"}],
   ["goblin_camp", {destination: "吉芬原野", sourceId: "gef_fild11", mvpId: "goblin_leader"}],
 ]);
 // All nine released map fixtures use the same entry and settlement checks.

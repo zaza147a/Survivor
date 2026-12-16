@@ -1912,3 +1912,45 @@
 - 出發只列具名地圖。舊進度允許續戰，重新開始會使用具名地圖。首頁 Wiki 和城內圖書館員開啟 wiki.html。建置時以 Node 和隔離宿主讀取正式引擎、技能配點目錄、屬性表與掉落規則，依可選普通魔物和終局首領建立索引。共用技能前置依職業分列。
 - 出發畫面「進場配置」直達自動選卡。攻擊攜帶決定下次抽卡池，輔助攜帶決定進場啟用。職業下每個技能及普攻以 skillRules[job][id].aspects 保存獨立順位，星標與指定技能順位優先。舊 aspectPriorities 只作未自訂技能的預設。
 - 跆拳四組踢技驗收使用已配點角色、正式升級卡與普攻，未直接設定連攜。插卡操作收錄於 Wiki 的遊戲指南。
+
+## 需求卡與 MVP 地圖、中央實驗室（開發分支）
+
+沿用 FIRST_BATCH_CARD_LIST.md 的能力、抗性及傷害優先順序。一般來源共 57 張，金字塔維持 B2 預設，補 1F 至 4F、B1、夢魘 B1 與 B2，另開吉芬原野 06。各區沿用代表場景，不混用其他樓層的怪物權重。另有中央實驗室三輪，Wiki 分輪列出。
+
+- [生成表](https://github.com/rathena/rathena/blob/1c3305835acb7387463b9e1395c2b58082bc8a1b/npc/re/mobs/dungeons/moc_pryd.txt) 與同版本 Renewal 怪物及物品資料決定生成、數值及效果。下表連結為 Divine Pride 卡片與掉落魔物查核。圖檔來自 ro-survivors 的 RAGX 轉換，新登錄對照見 scripts/survivor-priority-sources.json。
+- [中央實驗室原腳本](https://github.com/rathena/rathena/blob/1c3305835acb7387463b9e1395c2b58082bc8a1b/npc/re/instances/CentralLaboratory.txt#L489-L764) 保留三段召喚，限各輪已開放的 MVP，首輪六選一，二、三輪各一。金字塔出發後選中央實驗室。省略組隊、開關及過場，進場鎖定路線，每輪擊殺後自動召喚下一隻，死亡照常結算。使用現有 MVP 戰鬥規則，未重製原副本場景及各王專屬技能。
+- 小怪卡沿用 0.2%，MVP 卡 0.05%。原始裝備紀錄需通過現有裝備與圖檔檢查才開放。未列入白名單的怪物不加入出怪池。
+
+| 卡片 | 魔物 | 本次可取得的來源 |
+|---|---|---|
+| [蝸牛卡片](https://www.divine-pride.net/database/item/4032?lang=zh-tw) | [蝸牛](https://www.divine-pride.net/database/monster/1094?lang=zh-tw) | 普隆德拉原野 00、普隆德拉原野 04、吉芬原野 01 |
+| [溜溜猴卡片](https://www.divine-pride.net/database/item/4051?lang=zh-tw) | [溜溜猴](https://www.divine-pride.net/database/monster/1057?lang=zh-tw) | 普隆德拉原野 03 |
+| [鍬形蟲卡片](https://www.divine-pride.net/database/item/4045?lang=zh-tw) | [鍬形蟲](https://www.divine-pride.net/database/monster/1128?lang=zh-tw) | 普隆德拉原野 03、普隆德拉原野 10、斐揚原野 09、吉芬原野 02 |
+| [巧克猴卡片](https://www.divine-pride.net/database/item/4285?lang=zh-tw) | [巧克猴](https://www.divine-pride.net/database/monster/1214?lang=zh-tw) | 普隆德拉原野 03 |
+| [刺蝟蟲卡片](https://www.divine-pride.net/database/item/4063?lang=zh-tw) | [刺蝟蟲](https://www.divine-pride.net/database/monster/1103?lang=zh-tw) | 斐揚原野 07 |
+| [野豬卡片](https://www.divine-pride.net/database/item/4078?lang=zh-tw) | [野豬](https://www.divine-pride.net/database/monster/1166?lang=zh-tw) | 斐揚原野 10 |
+| [畢帝特地龍卡片](https://www.divine-pride.net/database/item/4118?lang=zh-tw) | [小龍](https://www.divine-pride.net/database/monster/1155?lang=zh-tw) | 吉芬原野 06 |
+| [螳螂卡片](https://www.divine-pride.net/database/item/4079?lang=zh-tw) | [螳螂](https://www.divine-pride.net/database/monster/1139?lang=zh-tw) | 吉芬原野 06、吉芬原野 08 |
+| [畢帝特飛龍卡片](https://www.divine-pride.net/database/item/4120?lang=zh-tw) | [小龍](https://www.divine-pride.net/database/monster/1156?lang=zh-tw) | 吉芬原野 08 |
+| [賽杜拉卡片](https://www.divine-pride.net/database/item/4521?lang=zh-tw) | [賽杜拉](https://www.divine-pride.net/database/monster/2204?lang=zh-tw) | 普通海底洞穴 6F |
+| [白幽靈卡片](https://www.divine-pride.net/database/item/4102?lang=zh-tw) | [白幽靈](https://www.divine-pride.net/database/monster/1179?lang=zh-tw) | 沉沒之船 2F |
+| [傀儡娃娃卡片](https://www.divine-pride.net/database/item/4113?lang=zh-tw) | [傀儡娃娃](https://www.divine-pride.net/database/monster/1143?lang=zh-tw) | 沉沒之船 2F |
+| [木乃伊卡片](https://www.divine-pride.net/database/item/4106?lang=zh-tw) | [木乃伊](https://www.divine-pride.net/database/monster/1041?lang=zh-tw) | 金字塔 2F、金字塔 3F、金字塔 4F、金字塔 B1 |
+| [蛇女伊絲卡片](https://www.divine-pride.net/database/item/4116?lang=zh-tw) | [蛇女伊絲](https://www.divine-pride.net/database/monster/1029?lang=zh-tw) | 金字塔 2F、金字塔 4F |
+| [黑狐卡片](https://www.divine-pride.net/database/item/4097?lang=zh-tw) | [黑狐](https://www.divine-pride.net/database/monster/1146?lang=zh-tw) | 金字塔 3F、金字塔 4F |
+| [米洛斯卡片](https://www.divine-pride.net/database/item/4126?lang=zh-tw) | [米洛斯](https://www.divine-pride.net/database/monster/1149?lang=zh-tw) | 金字塔 B1 |
+| [滅絕米洛斯卡片](https://www.divine-pride.net/database/item/4655?lang=zh-tw) | [滅絕米洛斯](https://www.divine-pride.net/database/monster/2353?lang=zh-tw) | 夢魘金字塔 B1 |
+| [滅絕邪惡箱卡片](https://www.divine-pride.net/database/item/4654?lang=zh-tw) | [滅絕邪惡箱](https://www.divine-pride.net/database/monster/2356?lang=zh-tw) | 夢魘金字塔 B2 |
+| [滅絕捲甲蟲卡片](https://www.divine-pride.net/database/item/4653?lang=zh-tw) | [滅絕捲甲蟲](https://www.divine-pride.net/database/monster/2358?lang=zh-tw) | 夢魘金字塔 B2 |
+| [滅絕古埃及王卡片](https://www.divine-pride.net/database/item/4652?lang=zh-tw) | [滅絕古埃及王](https://www.divine-pride.net/database/monster/2362?lang=zh-tw) | 夢魘金字塔 B2 |
+| [瑪勒盜蟲卡片](https://www.divine-pride.net/database/item/4050?lang=zh-tw) | [瑪勒盜蟲](https://www.divine-pride.net/database/monster/1054?lang=zh-tw) | 地下水道 3F、地下水道 4F |
+| [虎王卡片](https://www.divine-pride.net/database/item/4123?lang=zh-tw) | [虎王](https://www.divine-pride.net/database/monster/1115?lang=zh-tw) | 斐揚原野 10、中央實驗室 第1輪 |
+| [獸人英雄卡片](https://www.divine-pride.net/database/item/4143?lang=zh-tw) | [獸人英雄](https://www.divine-pride.net/database/monster/1087?lang=zh-tw) | 吉芬原野 03、中央實驗室 第1輪 |
+| [獸人酋長卡片](https://www.divine-pride.net/database/item/4135?lang=zh-tw) | [獸人酋長](https://www.divine-pride.net/database/monster/1190?lang=zh-tw) | 吉芬原野 10、中央實驗室 第1輪 |
+| [魔鬼大烏賊卡片](https://www.divine-pride.net/database/item/4525?lang=zh-tw) | [魔鬼大烏賊](https://www.divine-pride.net/database/monster/2202?lang=zh-tw) | 普通海底洞穴 6F |
+| [月夜貓卡片](https://www.divine-pride.net/database/item/4131?lang=zh-tw) | [月夜貓](https://www.divine-pride.net/database/monster/1150?lang=zh-tw) | 斐揚洞穴 5F、中央實驗室 第1輪 |
+| [海盜之王卡片](https://www.divine-pride.net/database/item/4137?lang=zh-tw) | [海盜之王](https://www.divine-pride.net/database/monster/1112?lang=zh-tw) | 沉沒之船 2F、中央實驗室 第2輪 |
+| [黃金蟲卡片](https://www.divine-pride.net/database/item/4128?lang=zh-tw) | [黃金蟲](https://www.divine-pride.net/database/monster/1086?lang=zh-tw) | 地下水道 4F、中央實驗室 第1輪 |
+| [俄塞里斯卡片](https://www.divine-pride.net/database/item/4144?lang=zh-tw) | [俄塞里斯](https://www.divine-pride.net/database/monster/1038?lang=zh-tw) | 金字塔 4F、中央實驗室 第1輪 |
+| [古埃及王卡片](https://www.divine-pride.net/database/item/4236?lang=zh-tw) | [古埃及王](https://www.divine-pride.net/database/monster/1511?lang=zh-tw) | 金字塔 B2 |
+| [幽暗夢魘卡片](https://www.divine-pride.net/database/item/4408?lang=zh-tw) | [幽暗夢魘](https://www.divine-pride.net/database/monster/1768?lang=zh-tw) | 中央實驗室 第3輪 |

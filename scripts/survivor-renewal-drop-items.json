@@ -9416,6 +9416,509 @@
       "source": "item_db_usable.yml",
       "category": "zeny",
       "npcSell": 1
+    },
+    "Mummy_Card": {
+      "Id": 4106,
+      "AegisName": "Mummy_Card",
+      "Name": "Mummy Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "bonus bHit,20;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Isis_Card": {
+      "Id": 4116,
+      "AegisName": "Isis_Card",
+      "Name": "Isis Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Script": "bonus2 bSubEle,Ele_Dark,30;\nbonus bFlee,5;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Matyr_Card": {
+      "Id": 4097,
+      "AegisName": "Matyr_Card",
+      "Name": "Matyr Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Script": "bonus bMaxHPrate,10;\nbonus bAgi,1;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Minorous_Card": {
+      "Id": 4126,
+      "AegisName": "Minorous_Card",
+      "Name": "Minorous Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "bonus2 bAddSize,Size_Large,15;\nbonus bBaseAtk,5;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Grave_Minorous_Card": {
+      "Id": 4655,
+      "AegisName": "Grave_Minorous_Card",
+      "Name": "Nightmare Minorous Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "bonus2 bAddRace,RC_Brute,10;\nbonus2 bAddRace,RC_Undead,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Grave_Mimic_Card": {
+      "Id": 4654,
+      "AegisName": "Grave_Mimic_Card",
+      "Name": "Nightmare Mimic Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "bonus2 bMagicAddRace,RC_Brute,5;\nbonus2 bMagicAddRace,RC_Undead,5;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Grave_Arclouse_Card": {
+      "Id": 4653,
+      "AegisName": "Grave_Arclouse_Card",
+      "Name": "Nightmare Arclouse Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Script": "bonus2 bSubRace,RC_Brute,20;\nbonus2 bSubRace,RC_Undead,20;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Grave_Amon_Ra_Card": {
+      "Id": 4652,
+      "AegisName": "Grave_Amon_Ra_Card",
+      "Name": "Nightmare Amon Ra Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "bonus2 bMagicAddRace,RC_Demon,50;\nbonus2 bMagicAddRace,RC_Undead,50;\nbonus2 bMagicAddEle,Ele_Dark,50;\nbonus2 bMagicAddEle,Ele_Undead,50;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Gloom_Under_Night_Card": {
+      "Id": 4408,
+      "AegisName": "Gloom_Under_Night_Card",
+      "Name": "Gloom Under Night Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Script": "bonus2 bAddEle,Ele_Holy,40;\nbonus2 bAddEle,Ele_Dark,40;\nbonus2 bAddRace,RC_Angel,40;\nbonus2 bAddRace,RC_Demon,40;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Crystal_Jewel_": {
+      "Id": 731,
+      "AegisName": "Crystal_Jewel_",
+      "Name": "2carat Diamond",
+      "Type": "Etc",
+      "Buy": 25000,
+      "Weight": 100,
+      "source": "item_db_etc.yml",
+      "npcSell": 12500,
+      "category": "zeny"
+    },
+    "Crystal_Jewel___": {
+      "Id": 733,
+      "AegisName": "Crystal_Jewel___",
+      "Name": "Cracked Diamond",
+      "Type": "Etc",
+      "Buy": 10,
+      "Weight": 100,
+      "source": "item_db_etc.yml",
+      "npcSell": 5,
+      "category": "zeny"
+    },
+    "Scales_Shell": {
+      "Id": 936,
+      "AegisName": "Scales_Shell",
+      "Name": "Scale Shell",
+      "Type": "Etc",
+      "Buy": 466,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 233,
+      "category": "zeny"
+    },
+    "Nose_Ring": {
+      "Id": 941,
+      "AegisName": "Nose_Ring",
+      "Name": "Nose Ring",
+      "Type": "Etc",
+      "Buy": 568,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 284,
+      "category": "zeny"
+    },
+    "Grave_Mummy_Card": {
+      "Id": 4656,
+      "AegisName": "Grave_Mummy_Card",
+      "Name": "Nightmare Mummy Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Script": "/* Unofficial chance */\nbonus3 bAutoSpellWhenHit,\"NPC_WIDESLEEP\",2,30;",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Grave_A_Mummy_Card": {
+      "Id": 4657,
+      "AegisName": "Grave_A_Mummy_Card",
+      "Name": "Nightmare Ancient Mummy Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Script": "bonus2 bSubEle,Ele_Neutral,15;\nbonus2 bMagicAtkEle,Ele_Fire,getrefine()*3;",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Grave_Verit_Card": {
+      "Id": 4658,
+      "AegisName": "Grave_Verit_Card",
+      "Name": "Nightmare Verit Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Script": "bonus bMatkRate,5;\nif (getrefine()>6) {\n   bonus bMatkRate,3;\n}\nif (getrefine()>8) {\n   bonus bMatkRate,2;\n}",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Beef_Head_Meat": {
+      "Id": 6254,
+      "AegisName": "Beef_Head_Meat",
+      "Name": "Beef Head",
+      "Type": "Etc",
+      "Buy": 100,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 50,
+      "category": "zeny"
+    },
+    "Old_Hilt": {
+      "Id": 7022,
+      "AegisName": "Old_Hilt",
+      "Name": "Old Hilt",
+      "Type": "Etc",
+      "Buy": 150,
+      "Weight": 30,
+      "source": "item_db_etc.yml",
+      "npcSell": 75,
+      "category": "zeny"
+    },
+    "Will_Of_Darkness_": {
+      "Id": 7566,
+      "AegisName": "Will_Of_Darkness_",
+      "Name": "Will of Red Darkness",
+      "Type": "Etc",
+      "Buy": 1530,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 765,
+      "category": "zeny"
+    },
+    "Axe": {
+      "Id": 1301,
+      "AegisName": "Axe",
+      "Name": "Axe",
+      "Type": "Weapon",
+      "SubType": "1hAxe",
+      "Buy": 500,
+      "Weight": 800,
+      "Attack": 38,
+      "Range": 1,
+      "Slots": 3,
+      "Jobs": {
+        "Alchemist": true,
+        "Assassin": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Novice": true,
+        "SuperNovice": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 1,
+      "EquipLevelMin": 3,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 250,
+      "category": "equipment"
+    },
+    "Two_Handed_Axe_": {
+      "Id": 1361,
+      "AegisName": "Two_Handed_Axe_",
+      "Name": "Two-Handed Axe",
+      "Type": "Weapon",
+      "SubType": "2hAxe",
+      "Buy": 55000,
+      "Weight": 2500,
+      "Attack": 185,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 3,
+      "EquipLevelMin": 30,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 27500,
+      "category": "equipment"
+    },
+    "Hurricane_Fury": {
+      "Id": 1377,
+      "AegisName": "Hurricane_Fury",
+      "Name": "Hurricane's Fury",
+      "Type": "Weapon",
+      "SubType": "2hAxe",
+      "Buy": 20,
+      "Weight": 3500,
+      "Attack": 332,
+      "Range": 1,
+      "Slots": 1,
+      "Jobs": {
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Swordman": true
+      },
+      "Classes": {
+        "Upper": true,
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 80,
+      "Refineable": true,
+      "Script": ".@r = getrefine();\nbonus2 bSubSize,Size_Medium,10+.@r;\nbonus bAspdRate,.@r;\nbonus3 bAutoSpell,\"NPC_PULSESTRIKE\",5,20;",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Circlet_": {
+      "Id": 2233,
+      "AegisName": "Circlet_",
+      "Name": "Circlet",
+      "Type": "Armor",
+      "Buy": 7500,
+      "Weight": 300,
+      "Defense": 6,
+      "Slots": 1,
+      "Jobs": {
+        "Acolyte": true,
+        "Mage": true,
+        "Monk": true,
+        "Priest": true,
+        "Sage": true,
+        "SoulLinker": true,
+        "Wizard": true
+      },
+      "Locations": {
+        "Head_Top": true
+      },
+      "ArmorLevel": 1,
+      "Refineable": true,
+      "View": 18,
+      "Script": "bonus bMdef,3;",
+      "source": "item_db_equip.yml",
+      "npcSell": 3750,
+      "category": "equipment"
+    },
+    "Celestial_Robe": {
+      "Id": 2513,
+      "AegisName": "Celestial_Robe",
+      "Name": "Heavenly Maiden Robe",
+      "Type": "Armor",
+      "Buy": 20,
+      "Weight": 500,
+      "Defense": 18,
+      "Slots": 1,
+      "Jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "Locations": {
+        "Garment": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 80,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Necklace": {
+      "Id": 2603,
+      "AegisName": "Necklace",
+      "Name": "Necklace",
+      "Type": "Armor",
+      "Buy": 30000,
+      "Weight": 100,
+      "Jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 20,
+      "Script": "bonus bVit,2;",
+      "source": "item_db_equip.yml",
+      "npcSell": 15000,
+      "category": "equipment"
+    },
+    "Glove": {
+      "Id": 2604,
+      "AegisName": "Glove",
+      "Name": "Glove",
+      "Type": "Armor",
+      "Buy": 30000,
+      "Weight": 100,
+      "Jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 20,
+      "Script": "bonus bDex,2;",
+      "source": "item_db_equip.yml",
+      "npcSell": 15000,
+      "category": "equipment"
+    },
+    "Matyr's_Flea_Guard": {
+      "Id": 2618,
+      "AegisName": "Matyr's_Flea_Guard",
+      "Name": "Matyr's Leash",
+      "Type": "Armor",
+      "Buy": 2,
+      "Weight": 100,
+      "Defense": 1,
+      "Jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 35,
+      "Script": "bonus bAgi,1;",
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment"
+    },
+    "Scarlet_Twohand_Axe": {
+      "Id": 28106,
+      "AegisName": "Scarlet_Twohand_Axe",
+      "Name": "Crimson Two-Handed Axe",
+      "Type": "Weapon",
+      "SubType": "2hAxe",
+      "Buy": 20,
+      "Weight": 2000,
+      "Attack": 200,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 3,
+      "EquipLevelMin": 70,
+      "Refineable": true,
+      "Script": ".@r = getrefine();\nbonus bBaseAtk,(((BaseLevel-70)/10)*5)+(.@r<=15?pow(.@r,2):225);\nbonus bUnbreakableWeapon;",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
     }
   }
 }
