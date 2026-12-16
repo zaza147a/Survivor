@@ -4,6 +4,9 @@ import {readFileSync} from "node:fs";
 export async function testPlanner(browser,base){
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,locale:"zh-TW"});
   const errors=[];
+  page.on("requestfailed",request=>{
+    if(request.resourceType()==="image")console.warn("PLANNER_IMAGE_REQUEST",request.url(),request.failure()?.errorText);
+  });
   page.on("pageerror",error=>errors.push(error.message));
   page.on("response",response=>{if(response.status()>=400)errors.push(response.url())});
   const {jobs}=JSON.parse(readFileSync(new URL("survivor-ro-skill-tree.json",import.meta.url)));
