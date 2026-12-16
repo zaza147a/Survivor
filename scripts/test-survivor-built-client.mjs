@@ -1665,25 +1665,27 @@ function verifyStartingCombatAndMonsterStats() {
       try {
         const base=rows.get("ASPD");
         game.stats.haste=originalHaste+.5;
-        const chestAspd=Math.min(193,base+Math.trunc(Math.max(195-base,2)*10/100));
+        const display=(a,m)=>Number((200-(200-a)/m).toFixed(2));
+        const chestAspd=display(base,1.1);
         assert.equal(q.survivorEffectiveRunAspd(game),chestAspd,"chest haste must become percentage ASPD");
         game.stats.haste=originalHaste;
         weapon.mod=g=>({...originalMod(g),cd:.2});
-        const expected=Math.min(193,base+Math.trunc(Math.max(195-base,2)*.04));
+        const expected=display(base,1.04);
         assert.equal(q.survivorEffectiveRunAspd(game),expected);
-        assert.equal(weapon.finalCooldown(game),(200-expected)/50);
+        assert.equal(weapon.finalCooldown(game),(200-base)/50/1.04);
         assert.equal(new Map(q.survivorStatusRows(game.stats,game)).get("ASPD"),expected);
         const derived=game.stats.ext.renewalDerived;
         const saved=derived.equipmentAspd;
         try {
-          for(const [outside,at100,capped] of [[150,159,172],[175,179,185],[190,191,192],[193,193,193]]){
+          for(const outside of [150,170,175,190,192,193]){
             derived.equipmentAspd=outside;
-            for(const [card,chest,want] of [[0,0,outside],[.6,.4,at100],[1,0,at100],[0,1,at100],[1.5,1,capped],[10,0,capped]]){
+            for(const [card,chest,mult] of [[0,0,1],[.6,.4,1.2],[1,0,1.2],[0,1,1.2],[1.5,1,1.5],[10,0,1.5]]){
+              const want=display(outside,mult);
               game.stats.haste=chest;
               weapon.mod=g=>({...originalMod(g),cd:card});
               assert.equal(q.survivorEffectiveRunAspd(game),want);
-              assert.equal(weapon.finalCooldown(game),(200-want)/50);
-              assert.equal(q.survivorAllowsPaceCard(game,weapon),want<capped);
+              assert.equal(weapon.finalCooldown(game),(200-outside)/50/mult);
+              assert.equal(q.survivorAllowsPaceCard(game,weapon),mult<1.5);
               assert.equal(new Map(q.survivorTimingRows(game,weapon)).get("ASPD"),want);
             }
           }
@@ -1846,6 +1848,54 @@ for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
 }
 assert.equal(highIds.length,25);
 console.log("REBIRTH_OK",highIds.length);
+function verifyRunPaceAndEnemySwings(){
+ const make=()=>{
+   const c=q.survivorPreviewCharacter("swordsman");c.level=99;
+   const game=new q.Is(app,q.Oc(c),{},{...q.yg(c),survivorExpeditionVersion:1,survivorExpedition:{sourceId:"prt_fild08",finalId:"poring"}},events,"prontera");
+   game.spawnHold=true;game.god=true;game.expNext=1e12;
+   game.walk.lineClear=game.walk.walkable=()=>true;
+   return game;
+ };
+ const ids=new Set(Object.keys(q.pt).flatMap(stage=>q.supportsTimedSoloExpedition(q.pt[stage])?q.survivorReadyMaps(stage).flatMap(m=>[...m.monsters.map(r=>r.id),...m.mvps,...q.sourceMapFinalCandidates(m).map(r=>r.id)]):[]));
+ const passive=[],failed=[];
+ for(const id of ids){
+   const game=make(),m=q.survivorMonsterCatalog[q.survivorMonsterMapping[id]];
+   const e=game.spawnEnemy(id,game.mobHp,false,{x:game.player.x+25,y:game.player.y});
+   const distance=m?.AttackRange>3?110:25;
+   let count=0;
+   game.hurtPlayer=(amount,enemy,_,element,normal)=>{if(enemy===e&&normal&&amount>0)count++};
+   for(let i=0;i<450&&count<2&&!e.dead&&!e.removed;i++){
+     e.x=game.player.x+distance;e.y=game.player.y;game.time+=1/30;
+     game.rebuildGrid();game.updateEnemies(1/30,1000/30);
+   }
+   if(m?.Ai===6&&!count)passive.push(id);
+   else if(count<2)failed.push([id,count,e.damage,e.attackCd,m?.Ai,e.state,e.dead]);
+   game.destroy();
+ }
+ console.log("MONSTER_SWINGS",ids.size,passive,failed);
+ assert.deepEqual(failed,[]);
+ assert.deepEqual(passive.sort(),["marine_sphere","pupa","thief_bug_egg"]);
+ for(const aspd of [170,190,193])for(const bonus of [0,.5]){
+   const game=make(),basic=game.weapons.find(w=>w.id===game.basicAttack);
+   const enemy=game.spawnEnemy("lunatic",game.mobHp,false,{x:game.player.x+25,y:game.player.y});
+   enemy.hp=enemy.maxHp=1e9;
+   let count=0;
+   const commit=game.survivorCommitAttack;
+   game.survivorCommitAttack=w=>{if(w===basic)count++;commit(w)};
+   basic.timer=0;
+   for(let i=0;i<900;i++){
+     enemy.x=game.player.x+25;enemy.y=game.player.y;
+     game.stats.ext.renewalDerived.equipmentAspd=aspd;
+     game.stats.haste=bonus*5;
+     game.tick(1/30);
+   }
+   const expected=30*50/(200-aspd)*(1+bonus);
+   console.log("BASIC_SWINGS",aspd,bonus,count,expected);
+   assert.ok(Math.abs(count-expected)<=1,"30s basic attack count");
+   game.destroy();
+ }
+}
+verifyRunPaceAndEnemySwings();
 verifyChestPool();
 
 function verifyDirectExpeditionRewards() {

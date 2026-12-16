@@ -876,15 +876,17 @@ function survivorApplyBasicAdrenaline(game,weapon){
   if(!weapon||weapon.survivorAdrenalineWrapped)return;
   // Report the same interval as the shared gate; the two timers run concurrently.
   weapon.finalCooldown=function(g){return survivorSharedAttackInterval(g);};
+  const start=weapon.startCooldown;
+  weapon.startCooldown=function(g){
+    start.call(this,g);
+    // Keep the personal timer aligned with the shared gate after a fractional frame.
+    this.timer=Math.max(0,this.timer-(g.survivorBasicCarry??0)-1e-9);
+  };
   weapon.survivorAdrenalineWrapped=true;
 }
 function survivorEffectiveRunAspd(game){
-  const base=game.stats.ext?.renewalDerived?.equipmentAspd;
-  if(!Number.isFinite(base)){
-    const job=game.stats.ext?.renewalLoadout?.job??game.classDef?.id;
-    return renewalBaseAspd(survivorAspdTable,job,"Fist",game.stats);
-  }
-  return renewalEquipmentAspd(base,0,survivorRunAspdRate(game)+(game.stats.ext?.renewalSingleActionRate??0));
+  const seconds=survivorSharedAttackInterval(game);
+  return Number.isFinite(seconds)?Number((200-seconds*50).toFixed(2)):null;
 }
 const survivorRunAspdCap=50;
 function survivorRunAspdRate(game){
@@ -894,9 +896,14 @@ function survivorRunAspdRate(game){
   return Math.min(survivorRunAspdCap,Math.round(Math.max(0,haste)*20*1e8)/1e8);
 }
 function survivorSharedAttackInterval(game){
-  const aspd=survivorEffectiveRunAspd(game);
-  const rate=game.stats.ext?.renewalAdrenaline??0;
-  return renewalCapBasicInterval(renewalAspdInterval(aspd),rate)??Infinity;
+  let base=game.stats.ext?.renewalDerived?.equipmentAspd;
+  if(!Number.isFinite(base)){
+    const job=game.stats.ext?.renewalLoadout?.job??game.classDef?.id;
+    base=renewalBaseAspd(survivorAspdTable,job,"Fist",game.stats);
+  }
+  const aspd=renewalEquipmentAspd(base,0,game.stats.ext?.renewalSingleActionRate??0);
+  const seconds=renewalCapBasicInterval(renewalAspdInterval(aspd),game.stats.ext?.renewalAdrenaline??0);
+  return seconds===null?Infinity:seconds/(1+survivorRunAspdRate(game)/100);
 }
 function survivorAttachRecovery(game){
   game.survivorRankedSkillLands=(enemy,rank)=>{
@@ -922,7 +929,8 @@ function survivorAttachRecovery(game){
     const delay=survivorSkillSharedDelay(game,weapon);
     survivorFusionCost(game,weapon);
     const interval=survivorActionInterval(game);
-    if(renewalCommitAttackRecovery(game,interval,delay))game.survivorRecoverySpan=Math.max(.14,interval,delay);
+    const basic=weapon.id===game.basicAttack;
+    if(renewalCommitAttackRecovery(game,interval,delay,basic))game.survivorRecoverySpan=Math.max(interval,delay);
     if(weapon.id==="chain_combo"||weapon.id==="combo_finish")survivorMonkComboAdvance(game,weapon.id);
   };
 }
