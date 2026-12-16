@@ -1617,7 +1617,6 @@ function survivorOriginalMvpBrain(enemy){
       }
     """)
     source = replace_once(source, '${d("Comprar")} · ${Wn}</button>', '${d("Comprar")} · ${Wn} Zeny</button>')
-    source = replace_once(source, '${d("Resetear mejoras")} <b>${Al}</b> ${d("PK")}', '${d("Resetear mejoras")} <b>${Al}</b> Zeny')
     trade_start = source.index("function KU(a,e)")
     trade_end = source.index("const xo=a=>", trade_start)
     trade = source[trade_start:trade_end]
@@ -2080,8 +2079,11 @@ function survivorCreditRunZeny(character,result){
         ('{id:"goblin_camp",name:', '{id:"pyramid",name:', ''),
         ('ce.addNpc("jeweler"', 'ce.addNpc("captain"', ''),
         ('ce.addNpc("festival"', 'ce.addNpc("stylist"', ''),
-        (',!e.dev){const l=ce;ce.addNpc("postman"', 'ce.addNpc("tower"', '){}'),
-        ('{const l=ce;Ta(eV,aV,sV).then', 'document.getElementById("lobby-char").onclick', ''),
+        (',!e.dev){const l=ce;ce.addNpc("postman"', 'document.getElementById("lobby-char").onclick', '){}'),
+        ('function m9(a,e){if(!st(a))return;', 'const wr=a=>document.getElementById(a)', ''),
+        ('const P0=new Set;function y9(a)', 'function t3(){Po', ''),
+        ('["Bronze Sentry","Se desbloquea en la Endless Tower', '["Shadow","Se desbloquea al superar Shadow', ''),
+        ('const o=Dg.find(r=>r.name===(n==null?void 0:n.name));return o?', 'd(((i=Av.find', 'return '),
         ('async function et(a,e,t,s=!1){', 'function QC(a)', 'async function et(){throw new Error("僅支援本機存檔")}'),
         ('async function o$(a=5e3)', '}function Ac(', 'async function o$(){return null'),
         ('async function $m(){', 'function R4(a)', 'async function $m(){}async function _4(){return $a}function I4(){window.addEventListener("ro-lang",XC)}'),
@@ -2091,6 +2093,15 @@ function survivorCreditRunZeny(character,result){
         start = source.index(left)
         end = source.index(right, start)
         source = source[:start] + replacement + source[end:]
+    # The demo still uses the arena scenery. Retire the tower route, not its
+    # shared map or previously earned cosmetics and character records.
+    source = replace_once(source, 'gt("stylist"),y9(()=>Po&&g())', 'gt("stylist")')
+    source = replace_once(source, '$h().filter(o=>!o.creation&&!t.includes(o.row))',
+                          '$h().filter(o=>!o.creation&&!t.includes(o.row)&&(e.cloth===o.row||e3(o.name)||!["Blood Savage","Bronze Sentry","Black Guard"].includes(o.name)))')
+    source = replace_once(source, 'function Ah(a){try{const e=ds.getItem(xa(Sw+a)),t=e?JSON.parse(e):null;return',
+                          'function Ah(a){try{const e=ds.getItem(xa(Sw+a)),t=e?JSON.parse(e):null;if(t?.stage==="endless")return null;return')
+    source = replace_once(source, 'async function Zi(...a){if(!X0)', 'async function Zi(...a){if(a[3]==="endless")return;if(!X0)')
+    source = source.replace(',"#towerkeeper"', '').replace('towerkeeper:{nav:"#tk-nav",detail:"#tk-detail"},', '')
     for row in [',["goblin_camp","Campamento goblin",4],["goblin_throne","Trono goblin",5]', ',["goblin_camp","Campamento goblin"]']:
         source = replace_once(source, row, '')
     source = replace_once(source, 'function en(){return!!se&&!Mt()}function Uc(){return se&&!se.guest?se.token:void 0}', 'function en(){return false}function Uc(){}')
@@ -2266,6 +2277,9 @@ for (const [id, node] of Object.entries(Js)) {
                         '<span id="cp-kafra"></span> <button type="button" id="solo-sell" class="ro-btn small primary">批次販售</button>')
     html = replace_once(html, 'data-shop="sell">Vender</button>', 'data-shop="sell">批次販售</button>')
     html = replace_once(html, 'data-shop="buy">Comprar</button>', 'data-shop="buy">購買精煉金屬</button>')
+    start = html.index('<!-- el Guardián de la Endless Tower')
+    end = html.index('<div id="petkeeper"', start)
+    html = html[:start] + html[end:]
     start = html.index('<!-- el Bibliotecario (wiki.ts)')
     end = html.index('<div id="smith"', start)
     html = html[:start] + html[end:]
@@ -2787,7 +2801,7 @@ def brand_public_client(client: Path):
         # Rewrite both translation keys and their values across the import graph.
         text = re.sub(r"Puntos Kafra|Kafra Points|Pontos Kafra|卡普拉點數|カプラポイント", "Zeny", text)
         text = text.replace("{n} PK", "{n} Zeny").replace("{n} KP", "{n} Zeny").replace("{kafra}", "{zeny}")
-        text = text.replace("廣場上的卡普拉販售", "廣場上的礦石商人販售")
+        text = text.replace("廣場上的卡普拉販售", "廣場上的礦石商人販售").replace("可賺取Zeny", "可賺取 Zeny")
         return (text.replace("Coffee 1.0", "Survivor").replace("Coffee", "Survivor")
                 .replace("coffee-", "survivor-").replace("coffee", "svCore"))
 
