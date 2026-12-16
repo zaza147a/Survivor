@@ -9919,6 +9919,1306 @@
       "source": "item_db_equip.yml",
       "npcSell": 10,
       "category": "equipment"
+    },
+    "Yellow_Gemstone": {
+      "Id": 715,
+      "AegisName": "Yellow_Gemstone",
+      "Name": "Yellow Gemstone",
+      "Type": "Etc",
+      "Buy": 450,
+      "Weight": 1,
+      "source": "item_db_etc.yml",
+      "npcSell": 225,
+      "category": "zeny"
+    },
+    "White_Platter": {
+      "Id": 736,
+      "AegisName": "White_Platter",
+      "Name": "China",
+      "Type": "Etc",
+      "Buy": 750,
+      "Weight": 300,
+      "source": "item_db_etc.yml",
+      "npcSell": 375,
+      "category": "zeny"
+    },
+    "Baphomet_Doll": {
+      "Id": 750,
+      "AegisName": "Baphomet_Doll",
+      "Name": "Baphomet Doll",
+      "Type": "Etc",
+      "Buy": 18000,
+      "Weight": 100,
+      "source": "item_db_etc.yml",
+      "npcSell": 9000,
+      "category": "zeny"
+    },
+    "Feather_Of_Birds": {
+      "Id": 916,
+      "AegisName": "Feather_Of_Birds",
+      "Name": "Feather of Birds",
+      "Type": "Etc",
+      "Buy": 10,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 5,
+      "category": "zeny"
+    },
+    "Talon": {
+      "Id": 917,
+      "AegisName": "Talon",
+      "Name": "Talon",
+      "Type": "Etc",
+      "Buy": 20,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "zeny"
+    },
+    "Claw_Of_Wolves": {
+      "Id": 920,
+      "AegisName": "Claw_Of_Wolves",
+      "Name": "Wolf Claw",
+      "Type": "Etc",
+      "Buy": 58,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 29,
+      "category": "zeny"
+    },
+    "Orcish_Cuspid": {
+      "Id": 922,
+      "AegisName": "Orcish_Cuspid",
+      "Name": "Orc's Fang",
+      "Type": "Etc",
+      "Buy": 220,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 110,
+      "category": "zeny"
+    },
+    "Evil_Horn": {
+      "Id": 923,
+      "AegisName": "Evil_Horn",
+      "Name": "Evil Horn",
+      "Type": "Etc",
+      "Buy": 1200,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 600,
+      "category": "zeny"
+    },
+    "Spiderweb": {
+      "Id": 1025,
+      "AegisName": "Spiderweb",
+      "Name": "Cobweb",
+      "Type": "Etc",
+      "Buy": 184,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 92,
+      "category": "zeny"
+    },
+    "Short_Leg": {
+      "Id": 1042,
+      "AegisName": "Short_Leg",
+      "Name": "Bug Leg",
+      "Type": "Etc",
+      "Buy": 430,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 215,
+      "category": "zeny"
+    },
+    "Pecopeco_Egg_Card": {
+      "Id": 4007,
+      "AegisName": "Pecopeco_Egg_Card",
+      "Name": "Peco Peco Egg Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "bonus2 bAddRace,RC_Formless,20;",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Orc_Skeleton_Card": {
+      "Id": 4085,
+      "AegisName": "Orc_Skeleton_Card",
+      "Name": "Orc Skeleton Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "bonus2 bAddEle,Ele_Holy,20;",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Doppelganger_Card": {
+      "Id": 4142,
+      "AegisName": "Doppelganger_Card",
+      "Name": "Doppelganger Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "bonus bAspdRate,10;",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Baphomet_Card": {
+      "Id": 4147,
+      "AegisName": "Baphomet_Card",
+      "Name": "Baphomet Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "bonus bHit,-10;\nbonus bSplashRange,1;",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Civil_Servant_Card": {
+      "Id": 4202,
+      "AegisName": "Civil_Servant_Card",
+      "Name": "Mao Guai Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Script": "bonus2 bAddEle,Ele_Ghost,20;",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Wicked_Nymph_Card": {
+      "Id": 4258,
+      "AegisName": "Wicked_Nymph_Card",
+      "Name": "Evil Nymph Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Script": "bonus bInt,1;\nbonus bMaxSP,50;",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Dancing_Dragon_Card": {
+      "Id": 4272,
+      "AegisName": "Dancing_Dragon_Card",
+      "Name": "Zhu Po Long Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "Script": "bonus bAgi,1;\nbonus bCritical,3;",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Dark_Snake_Lord_Card": {
+      "Id": 4330,
+      "AegisName": "Dark_Snake_Lord_Card",
+      "Name": "Evil Snake Lord Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Script": "bonus bInt,3;\nbonus2 bResEff,Eff_Blind,10000;\nbonus2 bResEff,Eff_Curse,10000;",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Bacsojin_Card": {
+      "Id": 4372,
+      "AegisName": "Bacsojin_Card",
+      "Name": "White Lady Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Script": "bonus bHealPower,30;\nbonus bUseSPrate,15;",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Yarn": {
+      "Id": 7038,
+      "AegisName": "Yarn",
+      "Name": "Yarn",
+      "Type": "Etc",
+      "Buy": 100,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 50,
+      "category": "zeny"
+    },
+    "Limpid_Celestial_Robe": {
+      "Id": 7165,
+      "AegisName": "Limpid_Celestial_Robe",
+      "Name": "Transparent Celestial Robe",
+      "Type": "Etc",
+      "Buy": 650,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 325,
+      "category": "zeny"
+    },
+    "Soft_Silk_Cloth": {
+      "Id": 7166,
+      "AegisName": "Soft_Silk_Cloth",
+      "Name": "Soft Silk",
+      "Type": "Etc",
+      "Buy": 1200,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 600,
+      "category": "zeny"
+    },
+    "Taegeuk_Plate": {
+      "Id": 7169,
+      "AegisName": "Taegeuk_Plate",
+      "Name": "Ba Gua",
+      "Type": "Etc",
+      "Buy": 2800,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 1400,
+      "category": "zeny"
+    },
+    "Pill": {
+      "Id": 7226,
+      "AegisName": "Pill",
+      "Name": "Pellet",
+      "Type": "Etc",
+      "Buy": 2,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 1,
+      "category": "zeny"
+    },
+    "Fan": {
+      "Id": 7262,
+      "AegisName": "Fan",
+      "Name": "Folding Fan of Cat Ghost",
+      "Type": "Etc",
+      "Buy": 466,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 233,
+      "category": "zeny"
+    },
+    "Cat_Eyed_Stone": {
+      "Id": 7263,
+      "AegisName": "Cat_Eyed_Stone",
+      "Name": "Cat's Eye",
+      "Type": "Etc",
+      "Buy": 954,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 477,
+      "category": "zeny"
+    },
+    "Dragon_Horn": {
+      "Id": 7265,
+      "AegisName": "Dragon_Horn",
+      "Name": "Dragon Horn",
+      "Type": "Etc",
+      "Buy": 544,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 272,
+      "category": "zeny"
+    },
+    "Dragon_Fang": {
+      "Id": 7266,
+      "AegisName": "Dragon_Fang",
+      "Name": "Denture from Dragon Mask",
+      "Type": "Etc",
+      "Buy": 436,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 218,
+      "category": "zeny"
+    },
+    "Little_Blacky_Ghost": {
+      "Id": 7268,
+      "AegisName": "Little_Blacky_Ghost",
+      "Name": "Little Ghost Doll",
+      "Type": "Etc",
+      "Buy": 1210,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 605,
+      "category": "zeny"
+    },
+    "Munak_Doll": {
+      "Id": 7277,
+      "AegisName": "Munak_Doll",
+      "Name": "Munak Doll",
+      "Type": "Etc",
+      "Buy": 8900,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 4450,
+      "category": "zeny"
+    },
+    "White_Snake_Tear": {
+      "Id": 25622,
+      "AegisName": "White_Snake_Tear",
+      "Name": "White Snake's Tear",
+      "Type": "Etc",
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Star_Dust_Blade": {
+      "Id": 1148,
+      "AegisName": "Star_Dust_Blade",
+      "Name": "Star Dust Blade",
+      "Type": "Weapon",
+      "SubType": "1hSword",
+      "Buy": 20,
+      "Weight": 1000,
+      "Attack": 140,
+      "Range": 1,
+      "Slots": 1,
+      "Jobs": {
+        "Novice": true,
+        "SuperNovice": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 45,
+      "Refineable": true,
+      "Script": "bonus2 bAddEff,Eff_Stun,500;\nbonus bUnbreakableWeapon;",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Broad_Sword_": {
+      "Id": 1162,
+      "AegisName": "Broad_Sword_",
+      "Name": "Broad Sword",
+      "Type": "Weapon",
+      "SubType": "2hSword",
+      "Buy": 65000,
+      "Weight": 2000,
+      "Attack": 140,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 3,
+      "EquipLevelMin": 33,
+      "Refineable": true,
+      "Script": "bonus bDef,5;\nbonus bUnbreakableWeapon;",
+      "source": "item_db_equip.yml",
+      "npcSell": 32500,
+      "category": "equipment"
+    },
+    "Zweihander": {
+      "Id": 1168,
+      "AegisName": "Zweihander",
+      "Name": "Zweihander",
+      "Type": "Weapon",
+      "SubType": "2hSword",
+      "Buy": 20,
+      "Weight": 2200,
+      "Attack": 200,
+      "Range": 1,
+      "Jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 48,
+      "Refineable": true,
+      "Script": "bonus bUnbreakableWeapon;",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Buster_": {
+      "Id": 1358,
+      "AegisName": "Buster_",
+      "Name": "Buster",
+      "Type": "Weapon",
+      "SubType": "2hAxe",
+      "Buy": 34000,
+      "Weight": 2200,
+      "Attack": 155,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 3,
+      "EquipLevelMin": 30,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 17000,
+      "category": "equipment"
+    },
+    "Lance_": {
+      "Id": 1411,
+      "AegisName": "Lance_",
+      "Name": "Lance",
+      "Type": "Weapon",
+      "SubType": "2hSpear",
+      "Buy": 60000,
+      "Weight": 2500,
+      "Attack": 185,
+      "Range": 3,
+      "Jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 3,
+      "EquipLevelMin": 33,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 30000,
+      "category": "equipment"
+    },
+    "Crescent_Scythe": {
+      "Id": 1466,
+      "AegisName": "Crescent_Scythe",
+      "Name": "Crescent Scythe",
+      "Type": "Weapon",
+      "SubType": "2hSpear",
+      "Buy": 20,
+      "Weight": 2500,
+      "Attack": 180,
+      "Range": 3,
+      "Jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 48,
+      "Refineable": true,
+      "Script": "bonus bCritical,30;\nbonus bHit,10;",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Hell_Fire": {
+      "Id": 1471,
+      "AegisName": "Hell_Fire",
+      "Name": "Hellfire",
+      "Type": "Weapon",
+      "SubType": "2hSpear",
+      "Buy": 20,
+      "Weight": 3500,
+      "Attack": 200,
+      "Range": 3,
+      "Jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 48,
+      "Refineable": true,
+      "Script": "bonus bAtkEle,Ele_Fire;\nbonus3 bAutoSpell,\"MG_FIREBALL\",5,100;\nbonus bStr,3;",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Gae_Bolg": {
+      "Id": 1474,
+      "AegisName": "Gae_Bolg",
+      "Name": "Gae Bolg",
+      "Type": "Weapon",
+      "SubType": "2hSpear",
+      "Buy": 20,
+      "Weight": 2000,
+      "Attack": 160,
+      "Range": 3,
+      "Jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 60,
+      "Refineable": true,
+      "Script": "bonus bIgnoreDefRace,RC_Dragon;\nbonus2 bAddClass,Class_Boss,10;",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Crescent_Scythe_": {
+      "Id": 1476,
+      "AegisName": "Crescent_Scythe_",
+      "Name": "Crescent Scythe",
+      "Type": "Weapon",
+      "SubType": "2hSpear",
+      "Buy": 20,
+      "Weight": 2500,
+      "Attack": 180,
+      "Range": 3,
+      "Slots": 1,
+      "Jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 48,
+      "Refineable": true,
+      "Script": "bonus bCritical,30;\nbonus bHit,10;",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Bow_": {
+      "Id": 1702,
+      "AegisName": "Bow_",
+      "Name": "Bow",
+      "Type": "Weapon",
+      "SubType": "Bow",
+      "Buy": 1000,
+      "Weight": 500,
+      "Attack": 15,
+      "Range": 5,
+      "Slots": 4,
+      "Jobs": {
+        "Archer": true,
+        "BardDancer": true,
+        "Hunter": true,
+        "Rogue": true,
+        "Thief": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 1,
+      "EquipLevelMin": 4,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 500,
+      "category": "equipment"
+    },
+    "Oriental_Lute": {
+      "Id": 1918,
+      "AegisName": "Oriental_Lute",
+      "Name": "Oriental Lute",
+      "Type": "Weapon",
+      "SubType": "Musical",
+      "Buy": 20,
+      "Weight": 1200,
+      "Attack": 150,
+      "Range": 1,
+      "Jobs": {
+        "BardDancer": true
+      },
+      "Gender": "Male",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 65,
+      "Refineable": true,
+      "Script": "bonus2 bSkillAtk,\"CG_ARROWVULCAN\",10;\nbonus2 bSkillAtk,\"BA_MUSICALSTRIKE\",10;",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Scarlet_Viollin": {
+      "Id": 1939,
+      "AegisName": "Scarlet_Viollin",
+      "Name": "Crimson Violin",
+      "Type": "Weapon",
+      "SubType": "Musical",
+      "Buy": 20,
+      "Weight": 800,
+      "Attack": 80,
+      "Range": 2,
+      "Slots": 2,
+      "Jobs": {
+        "BardDancer": true
+      },
+      "Gender": "Male",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 3,
+      "EquipLevelMin": 70,
+      "Refineable": true,
+      "Script": ".@r = getrefine();\nbonus bBaseAtk,(((BaseLevel-70)/10)*5)+(.@r<=15?pow(.@r,2):225);",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Scarlet_Wire": {
+      "Id": 1995,
+      "AegisName": "Scarlet_Wire",
+      "Name": "Crimson Whip",
+      "Type": "Weapon",
+      "SubType": "Whip",
+      "Buy": 20,
+      "Weight": 800,
+      "Attack": 80,
+      "Range": 2,
+      "Slots": 2,
+      "Jobs": {
+        "BardDancer": true
+      },
+      "Gender": "Female",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 3,
+      "EquipLevelMin": 70,
+      "Refineable": true,
+      "Script": ".@r = getrefine();\nbonus bBaseAtk,(((BaseLevel-70)/10)*5)+(.@r<=15?pow(.@r,2):225);",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Tiara": {
+      "Id": 2234,
+      "AegisName": "Tiara",
+      "Name": "Tiara",
+      "Type": "Armor",
+      "Buy": 20,
+      "Weight": 400,
+      "Defense": 7,
+      "Jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "Locations": {
+        "Head_Top": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 45,
+      "Refineable": true,
+      "View": 19,
+      "Script": "bonus bInt,2;",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Sweet_Gents": {
+      "Id": 2245,
+      "AegisName": "Sweet_Gents",
+      "Name": "Sweet Gent",
+      "Type": "Armor",
+      "Buy": 15000,
+      "Weight": 400,
+      "Defense": 5,
+      "Jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "Locations": {
+        "Head_Top": true
+      },
+      "ArmorLevel": 1,
+      "Refineable": true,
+      "View": 29,
+      "source": "item_db_equip.yml",
+      "npcSell": 7500,
+      "category": "equipment"
+    },
+    "Western_Grace": {
+      "Id": 2248,
+      "AegisName": "Western_Grace",
+      "Name": "Western Grace",
+      "Type": "Armor",
+      "Buy": 15000,
+      "Weight": 400,
+      "Defense": 5,
+      "Jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "Locations": {
+        "Head_Top": true
+      },
+      "ArmorLevel": 1,
+      "Refineable": true,
+      "View": 32,
+      "source": "item_db_equip.yml",
+      "npcSell": 7500,
+      "category": "equipment"
+    },
+    "Magestic_Goat": {
+      "Id": 2256,
+      "AegisName": "Magestic_Goat",
+      "Name": "Majestic Goat",
+      "Type": "Armor",
+      "Buy": 20,
+      "Weight": 800,
+      "Defense": 9,
+      "Jobs": {
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "StarGladiator": true,
+        "Swordman": true,
+        "Taekwon": true
+      },
+      "Locations": {
+        "Head_Top": true
+      },
+      "ArmorLevel": 1,
+      "Refineable": true,
+      "View": 41,
+      "Script": "bonus bStr,1;",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Sharp_Gear": {
+      "Id": 2258,
+      "AegisName": "Sharp_Gear",
+      "Name": "Spiky Band",
+      "Type": "Armor",
+      "Buy": 20,
+      "Weight": 1000,
+      "Defense": 12,
+      "Jobs": {
+        "Acolyte": true,
+        "Alchemist": true,
+        "Assassin": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Monk": true,
+        "Priest": true,
+        "Rogue": true,
+        "StarGladiator": true,
+        "Swordman": true,
+        "Taekwon": true,
+        "Thief": true
+      },
+      "Locations": {
+        "Head_Top": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 50,
+      "Refineable": true,
+      "View": 43,
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Cotton_Shirt_": {
+      "Id": 2302,
+      "AegisName": "Cotton_Shirt_",
+      "Name": "Cotton Shirt",
+      "Type": "Armor",
+      "Buy": 10,
+      "Weight": 100,
+      "Defense": 10,
+      "Slots": 1,
+      "Locations": {
+        "Armor": true
+      },
+      "ArmorLevel": 1,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 5,
+      "category": "equipment"
+    },
+    "Adventurere's_Suit_": {
+      "Id": 2306,
+      "AegisName": "Adventurere's_Suit_",
+      "Name": "Adventurer's Suit",
+      "Type": "Armor",
+      "Buy": 1000,
+      "Weight": 300,
+      "Defense": 20,
+      "Slots": 1,
+      "Locations": {
+        "Armor": true
+      },
+      "ArmorLevel": 1,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 500,
+      "category": "equipment"
+    },
+    "Mantle_": {
+      "Id": 2308,
+      "AegisName": "Mantle_",
+      "Name": "Mantle",
+      "Type": "Armor",
+      "Buy": 10000,
+      "Weight": 600,
+      "Defense": 37,
+      "Slots": 1,
+      "Jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "Locations": {
+        "Armor": true
+      },
+      "ArmorLevel": 1,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 5000,
+      "category": "equipment"
+    },
+    "Boots_": {
+      "Id": 2406,
+      "AegisName": "Boots_",
+      "Name": "Boots",
+      "Type": "Armor",
+      "Buy": 18000,
+      "Weight": 600,
+      "Defense": 16,
+      "Slots": 1,
+      "Jobs": {
+        "Alchemist": true,
+        "Archer": true,
+        "Assassin": true,
+        "BardDancer": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Gunslinger": true,
+        "Hunter": true,
+        "Knight": true,
+        "Merchant": true,
+        "Rebellion": true,
+        "Rogue": true,
+        "StarGladiator": true,
+        "Swordman": true,
+        "Taekwon": true,
+        "Thief": true
+      },
+      "Locations": {
+        "Shoes": true
+      },
+      "ArmorLevel": 1,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 9000,
+      "category": "equipment"
+    },
+    "Angel's_Warmth": {
+      "Id": 2521,
+      "AegisName": "Angel's_Warmth",
+      "Name": "Angelic Cardigan",
+      "Type": "Armor",
+      "Buy": 10000,
+      "Weight": 400,
+      "Defense": 6,
+      "Slots": 1,
+      "Jobs": {
+        "Novice": true,
+        "SuperNovice": true
+      },
+      "Locations": {
+        "Garment": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 20,
+      "Refineable": true,
+      "Script": "bonus bHPrecovRate,5;",
+      "source": "item_db_equip.yml",
+      "npcSell": 5000,
+      "category": "equipment"
+    },
+    "Clip": {
+      "Id": 2607,
+      "AegisName": "Clip",
+      "Name": "Clip",
+      "Type": "Armor",
+      "Buy": 30000,
+      "Weight": 100,
+      "Slots": 1,
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "ArmorLevel": 1,
+      "Script": "bonus bMaxSP,10;",
+      "source": "item_db_equip.yml",
+      "npcSell": 15000,
+      "category": "equipment"
+    },
+    "Red_Silk_Seal": {
+      "Id": 2700,
+      "AegisName": "Red_Silk_Seal",
+      "Name": "Red Silk Seal",
+      "Type": "Armor",
+      "Buy": 20,
+      "Weight": 100,
+      "Jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "Classes": {
+        "Upper": true,
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 60,
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Magestic_Goat_": {
+      "Id": 5160,
+      "AegisName": "Magestic_Goat_",
+      "Name": "Majestic Goat",
+      "Type": "Armor",
+      "Buy": 20,
+      "Weight": 800,
+      "Defense": 9,
+      "Slots": 1,
+      "Jobs": {
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "StarGladiator": true,
+        "Swordman": true,
+        "Taekwon": true
+      },
+      "Locations": {
+        "Head_Top": true
+      },
+      "ArmorLevel": 1,
+      "Refineable": true,
+      "View": 41,
+      "Script": "bonus bStr,1;",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Hyegun_Hat": {
+      "Id": 5367,
+      "AegisName": "Hyegun_Hat",
+      "Name": "Hyegun Hat",
+      "Type": "Armor",
+      "Buy": 20,
+      "Weight": 100,
+      "Defense": 5,
+      "Slots": 1,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 10,
+      "View": 375,
+      "Script": "bonus bMdef,3;\nbonus2 bSubRace,RC_Demon,10;",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Bark_Shorts": {
+      "Id": 10017,
+      "AegisName": "Bark_Shorts",
+      "Name": "Bark Shorts",
+      "Type": "Petarmor",
+      "Buy": 20,
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "zeny"
+    },
+    "Sword_Of_Grave_Keeper": {
+      "Id": 10020,
+      "AegisName": "Sword_Of_Grave_Keeper",
+      "Name": "Grave Keeper's Sword",
+      "Type": "Petarmor",
+      "Buy": 20,
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "zeny"
+    },
+    "Asura_": {
+      "Id": 13011,
+      "AegisName": "Asura_",
+      "Name": "Asura",
+      "Type": "Weapon",
+      "SubType": "Dagger",
+      "Buy": 3000,
+      "Weight": 600,
+      "Attack": 50,
+      "MagicAttack": 50,
+      "Range": 1,
+      "Slots": 3,
+      "Jobs": {
+        "KagerouOboro": true,
+        "Ninja": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 1,
+      "EquipLevelMin": 12,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1500,
+      "category": "equipment"
+    },
+    "Claire_Suits": {
+      "Id": 15013,
+      "AegisName": "Claire_Suits",
+      "Name": "Claire Suits",
+      "Type": "Armor",
+      "Buy": 28000,
+      "Weight": 2800,
+      "Defense": 58,
+      "Slots": 1,
+      "Jobs": {
+        "Swordman": true,
+        "Mage": true,
+        "Archer": true,
+        "Acolyte": true,
+        "Merchant": true,
+        "Thief": true,
+        "Crusader": true,
+        "Knight": true,
+        "Wizard": true,
+        "Sage": true,
+        "Hunter": true,
+        "BardDancer": true,
+        "Priest": true,
+        "Monk": true,
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Assassin": true,
+        "Rogue": true
+      },
+      "Classes": {
+        "Upper": true,
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Armor": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 22,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 14000,
+      "category": "equipment"
+    },
+    "Blue_Potion": {
+      "Id": 505,
+      "AegisName": "Blue_Potion",
+      "Name": "Blue Potion",
+      "Type": "Healing",
+      "Buy": 5000,
+      "Weight": 150,
+      "Script": "itemheal 0,rand(40,60);",
+      "source": "item_db_usable.yml",
+      "npcSell": 2500,
+      "category": "zeny"
+    },
+    "Grape_Juice": {
+      "Id": 533,
+      "AegisName": "Grape_Juice",
+      "Name": "Grape Juice",
+      "Type": "Healing",
+      "Buy": 250,
+      "Weight": 40,
+      "Script": "itemheal 0,rand(15,25);",
+      "source": "item_db_usable.yml",
+      "npcSell": 125,
+      "category": "zeny"
+    },
+    "Orange": {
+      "Id": 582,
+      "AegisName": "Orange",
+      "Name": "Orange",
+      "Type": "Healing",
+      "Buy": 300,
+      "Weight": 20,
+      "Script": "itemheal rand(10,20),rand(10,20);",
+      "source": "item_db_usable.yml",
+      "npcSell": 150,
+      "category": "zeny"
+    },
+    "Lusty_Iron": {
+      "Id": 625,
+      "AegisName": "Lusty_Iron",
+      "Name": "Rusty Iron",
+      "Type": "Usable",
+      "Buy": 100,
+      "Weight": 50,
+      "NoUse": {
+        "Sitting": true
+      },
+      "Script": "pet;",
+      "source": "item_db_usable.yml",
+      "npcSell": 50,
+      "category": "zeny"
+    },
+    "Monster_Juice": {
+      "Id": 626,
+      "AegisName": "Monster_Juice",
+      "Name": "Monster Juice",
+      "Type": "Usable",
+      "Buy": 1500,
+      "Weight": 50,
+      "NoUse": {
+        "Sitting": true
+      },
+      "Script": "pet;",
+      "source": "item_db_usable.yml",
+      "npcSell": 750,
+      "category": "zeny"
+    },
+    "Sway_Apron": {
+      "Id": 661,
+      "AegisName": "Sway_Apron",
+      "Name": "Soft Apron",
+      "Type": "Usable",
+      "Buy": 20000,
+      "Weight": 50,
+      "NoUse": {
+        "Sitting": true
+      },
+      "Script": "pet;",
+      "source": "item_db_usable.yml",
+      "npcSell": 10000,
+      "category": "zeny"
+    },
+    "Wind_Scroll_1_5": {
+      "Id": 693,
+      "AegisName": "Wind_Scroll_1_5",
+      "Name": "Level 5 Lightening Bolt",
+      "Type": "DelayConsume",
+      "Buy": 2000,
+      "Weight": 10,
+      "NoUse": {
+        "Sitting": true
+      },
+      "Script": "itemskill \"MG_LIGHTNINGBOLT\",5;",
+      "source": "item_db_usable.yml",
+      "npcSell": 1000,
+      "category": "zeny"
+    },
+    "Holy_Scroll_1_5": {
+      "Id": 12002,
+      "AegisName": "Holy_Scroll_1_5",
+      "Name": "Level 5 Heal",
+      "Type": "DelayConsume",
+      "Buy": 2000,
+      "Weight": 10,
+      "NoUse": {
+        "Sitting": true
+      },
+      "Script": "itemskill \"AL_HEAL\",5;",
+      "source": "item_db_usable.yml",
+      "npcSell": 1000,
+      "category": "zeny"
+    },
+    "Arrow_Container": {
+      "Id": 12004,
+      "AegisName": "Arrow_Container",
+      "Name": "Quiver",
+      "Type": "Usable",
+      "Buy": 2,
+      "Sell": 0,
+      "Weight": 250,
+      "Script": "getitem 1750,500;",
+      "source": "item_db_usable.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Tantanmen": {
+      "Id": 12395,
+      "AegisName": "Tantanmen",
+      "Name": "Tantan Noodle",
+      "Type": "Usable",
+      "Buy": 20,
+      "Weight": 50,
+      "Script": "pet;",
+      "source": "item_db_usable.yml",
+      "npcSell": 10,
+      "category": "zeny"
     }
   }
 }

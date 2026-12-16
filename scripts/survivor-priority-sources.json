@@ -131,5 +131,33 @@
     "name": "幽暗夢魘",
     "card": 4408,
     "slot": "armor"
+  },
+  {
+    "id": "wicked_nymph",
+    "mob": 1416,
+    "name": "妖仙女",
+    "card": 4258,
+    "slot": "headgear"
+  },
+  {
+    "id": "civil_servant",
+    "mob": 1513,
+    "name": "狐仙",
+    "card": 4202,
+    "slot": "weapon"
+  },
+  {
+    "id": "dancing_dragon",
+    "mob": 1514,
+    "name": "舞獅",
+    "card": 4272,
+    "slot": "accessory"
+  },
+  {
+    "id": "doppelganger",
+    "mob": 1046,
+    "name": "死靈",
+    "card": 4142,
+    "slot": "weapon"
   }
 ]

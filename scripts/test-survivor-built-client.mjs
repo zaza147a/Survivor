@@ -1100,7 +1100,7 @@ function verifyStartingCombatAndMonsterStats() {
     assert.deepEqual(noSlot,[],"Missing compatible socket");
     // STR thresholds, ASPD and Back Stab are outside this static snapshot.
     // SP bonuses and gear destruction are excluded under Survivor rules.
-    assert.deepEqual(unchanged.sort((a,b)=>a-b),[1124,1189,1234,1371,2246,2250,4010,4100,4227,13046]);
+    assert.deepEqual(unchanged.sort((a,b)=>a-b),[1124,1189,1234,1371,2246,2250,2607,4010,4100,4227,13046]);
     console.log("Script snapshots:",scripts,"with observable changes:",scripts-unchanged.length);
     const sword=c.inventory.find(i=>i.itemId===1102);
     c.cards={4002:1,4005:1};
@@ -1225,13 +1225,12 @@ function verifyStartingCombatAndMonsterStats() {
       assert.ok(!existsSync(new URL("items/"+id+".png",prefix)));
       assert.ok(!existsSync(new URL("items/"+id+"_art.png",prefix)));
     }
-    // Original drop records also include gear without approved art in these pools.
-    // Never register them as usable equipment until the images are available.
-    for(const gap of missingEquipment.filter(row=>[1116,1205,1232,1255,1285,1361,1366,1387,1455,2147,2233,2267,2294,2310,2407,2618,5141,16040,28106].includes(row.id))){
-      assert.equal(gap.drops,false);
-      assert.equal(gap.hasImage,gap.id===2310);
+    // Some original records have an icon but no playable equipment definition.
+    for(const gap of missingEquipment){
+      assert.equal(gap.drops,false,gap.id);
+      assert.equal(gap.hasImage,[2310,5367].includes(gap.id),gap.id);
     }
-    assert.deepEqual(missingEquipment.map(row=>row.id),[1116,1205,1232,1255,1285,1361,1366,1387,1422,1455,1484,1690,1694,2147,2233,2267,2294,2310,2407,2618,5125,5141,13035,16000,16040,21001,28106]);
+    assert.deepEqual(missingEquipment.map(row=>row.id),[1116, 1148, 1162, 1168, 1205, 1232, 1255, 1285, 1358, 1361, 1366, 1387, 1411, 1422, 1455, 1471, 1474, 1476, 1484, 1690, 1694, 1918, 1939, 1995, 2147, 2233, 2258, 2267, 2294, 2310, 2407, 2521, 2618, 5125, 5141, 5160, 5367, 13035, 15013, 16000, 16040, 21001, 28106]);
   }
   assert.ok(equipmentSources.get(1102)?.has("lunatic"));
   assert.ok(!missingEquipment.some(row => row.id === 1102), "Missing Sword drop or icon");
@@ -1761,7 +1760,7 @@ function verifyExpeditionFinales() {
   assert.doesNotMatch(readFileSync(new URL("index.html",output),"utf8"),/id="(?:story|stg-story|stg-skip)"/);
   assert.ok(q.We.every(stage=>!stage.story&&!stage.storyOnly));
   assert.ok(!source.includes('qe(d("Continuará...")')&&source.includes("survivorSettle(r,i,e)"));
-  const mvpMaps={pay_fild10:"eddga",gef_fild03:"orc_hero",gef_fild10:"orc_lord",prt_sewb4:"golden_thief_bug",iz_dun05:"kraken",pay_dun04:"moonlight",treasure02:"drake",moc_pryd06:"amon_ra",moc_pryd04:"osiris",moc_prydn2:"n_amon_ra"};
+  const mvpMaps={pay_fild10:"eddga",gef_fild03:"orc_hero",gef_fild10:"orc_lord",prt_sewb4:"golden_thief_bug",iz_dun05:"kraken",pay_dun04:"moonlight",treasure02:"drake",moc_pryd06:"amon_ra",moc_pryd04:"osiris",moc_prydn2:"n_amon_ra",prt_maze03:"baphomet",gef_dun02:"doppelganger",lou_dun03:"bacsojin",gon_dun03:"dark_snake_lord"};
   const seenMvps={};
   for(const id of ["goblin_camp","goblin_throne","prt_castle","sunken_story"]){
     assert.equal(q.pt[id],undefined);
@@ -1794,9 +1793,24 @@ function verifyExpeditionFinales() {
     }
     if(stage==="pyramid"){
       q.re.maps.set(mapName, loadExpeditionMap(mapName));
+      const labHero={...q.OI("merchant",true),job:"merchant",level:99,jobLevel:50,roSkills:{mammonite:10}};
+      const labLoadout=q.yg(labHero);
+      for(const enabled of [true,false]){
+        const expedition={sourceId:"1@lab",route:["baphomet","bacsojin","dark_snake_lord"]};
+        const testGame=new q.Is(app,q.Oc(labHero),{},{...labLoadout,
+          survivorAttackRanks:enabled?labLoadout.survivorAttackRanks:{},
+          survivorExpeditionVersion:1,survivorExpedition:expedition},events,stage);
+        try{
+          assert.equal(testGame.weapons.some(w=>w.id==="mammonite"),enabled);
+          testGame.time=2;
+          testGame.spawn(0);
+          const first=testGame.bosses[0];
+          assert.ok(Math.hypot(first.x-testGame.player.x,first.y-testGame.player.y)<=70);
+        }finally{testGame.destroy()}
+      }
       assert.throws(()=>q.survivorLabRoute({route:["osiris","osiris","osiris"]}));
-      for(const first of q.survivorLabPools[0]){
-        const options={sourceId:"1@lab",route:[first,"drake","gloomundernight"]};
+      for(const first of q.survivorLabPools[0])for(const second of q.survivorLabPools[1])for(const third of q.survivorLabPools[2]){
+        const options={sourceId:"1@lab",route:[first,second,third]};
         const create=()=>new q.Is(app,q.Oc(character),{},{...q.yg(character),survivorExpeditionVersion:1,survivorExpedition:options},events,stage);
         let game=create();
         try{

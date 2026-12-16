@@ -1954,3 +1954,37 @@
 | [俄塞里斯卡片](https://www.divine-pride.net/database/item/4144?lang=zh-tw) | [俄塞里斯](https://www.divine-pride.net/database/monster/1038?lang=zh-tw) | 金字塔 4F、中央實驗室 第1輪 |
 | [古埃及王卡片](https://www.divine-pride.net/database/item/4236?lang=zh-tw) | [古埃及王](https://www.divine-pride.net/database/monster/1511?lang=zh-tw) | 金字塔 B2 |
 | [幽暗夢魘卡片](https://www.divine-pride.net/database/item/4408?lang=zh-tw) | [幽暗夢魘](https://www.divine-pride.net/database/monster/1768?lang=zh-tw) | 中央實驗室 第3輪 |
+
+## 第二批地圖與中央實驗室擴充（開發分支）
+
+一般來源 75 張。普隆德拉入口新增迷藏森林，吉芬入口新增吉芬地下城與獸人地下洞窟，斐揚洞穴入口新增龍城與崑崙，金字塔入口新增夢羅克原野。沿用各入口代表場景。survivor-renewal-spawns.json 的 mapSources 指向本批固定版生成表，只收錄已開放魔物。夢羅克原野 01、02 目前僅有大嘴鳥蛋符合條件，待有移動魔物再開放。
+
+中央實驗室沿用原腳本各輪的 MVP 子集，現有 8 × 2 × 2 種路線。第一輪新增巴風特、死靈，第二輪新增白素貞，第三輪新增墨蛇君。進場依已學且啟用的攻擊技能、武器、放逐、優先順序與欄位上限自動裝入，不需先升級。一般地圖仍採原本的選卡流程。
+
+| 卡片 | 魔物 | 來源 |
+|---|---|---|
+| [大嘴鳥蛋卡片](https://www.divine-pride.net/database/item/4007?lang=zh-tw) | 大嘴鳥蛋 | 夢羅克原野 07、夢羅克原野 12 |
+| [小雞卡片](https://www.divine-pride.net/database/item/4008?lang=zh-tw) | 小雞 | 夢羅克原野 07、夢羅克原野 12 |
+| [禿鷹卡片](https://www.divine-pride.net/database/item/4015?lang=zh-tw) | 禿鷹 | 夢羅克原野 11、夢羅克原野 12、夢羅克原野 18 |
+| [沙漠幼狼卡片](https://www.divine-pride.net/database/item/4023?lang=zh-tw) | 沙漠幼狼 | 夢羅克原野 11、夢羅克原野 18 |
+| [狼卡片](https://www.divine-pride.net/database/item/4029?lang=zh-tw) | 狼 | 迷藏森林 1F、夢羅克原野 03、夢羅克原野 13 |
+| [艾斯蜘蛛卡片](https://www.divine-pride.net/database/item/4075?lang=zh-tw) | 毒蜘蛛 | 迷藏森林 1F、夢羅克原野 03、夢羅克原野 13 |
+| [邪骸獸人卡片](https://www.divine-pride.net/database/item/4085?lang=zh-tw) | 邪骸獸人 | 獸人地下洞窟 1F、獸人地下洞窟 2F |
+| [死靈卡片](https://www.divine-pride.net/database/item/4142?lang=zh-tw) | 死靈 | 吉芬地下城 B3、中央實驗室 第1輪 |
+| [巴風特卡片](https://www.divine-pride.net/database/item/4147?lang=zh-tw) | 巴風特 | 迷藏森林 3F、中央實驗室 第1輪 |
+| [龍蠅卡片](https://www.divine-pride.net/database/item/4179?lang=zh-tw) | 龍蠅 | 夢羅克原野 18 |
+| [流浪之狼卡片](https://www.divine-pride.net/database/item/4183?lang=zh-tw) | 流浪之狼 | 迷藏森林 1F |
+| [狐仙卡片](https://www.divine-pride.net/database/item/4202?lang=zh-tw) | 狐仙 | 龍城地下城 3F |
+| [妖仙女卡片](https://www.divine-pride.net/database/item/4258?lang=zh-tw) | 妖仙女 | 崑崙地下城 3F |
+| [舞獅卡片](https://www.divine-pride.net/database/item/4272?lang=zh-tw) | 舞獅 | 龍城地下城 2F、龍城地下城 3F |
+| [妖君卡片](https://www.divine-pride.net/database/item/4328?lang=zh-tw) | 妖君 | 龍城地下城 2F、龍城地下城 3F |
+| [墨蛇君卡片](https://www.divine-pride.net/database/item/4330?lang=zh-tw) | 蛇王 | 崑崙地下城 3F、中央實驗室 第3輪 |
+| [白素貞卡片](https://www.divine-pride.net/database/item/4372?lang=zh-tw) | 白素貞 | 龍城地下城 3F、中央實驗室 第2輪 |
+
+### 商人傷害追查（未改職業平衡）
+
+正式建置引擎，普隆德拉原野 08。Base 99、Job 50、STR 80、AGI 60、DEX 60、VIT 20、INT 與 LUK 1，血斧 1363 無精煉無插卡，ATK 424。固定瘋兔位置並提高測試目標血量，觀測 30 秒。紀錄以下傷害進入 damageEnemy 前的值，實際扣血另計防禦、浮動與暴擊。
+
+- survivorRenewalAttack 已取 stats.atk，再乘武器的 1 + mod.dmg。共享模組 MJ 仍以 xr(ATK,階段) 計算 powerMelee。這次一轉倍率為 1 + 0.045 × (424 / 15.46)²，約 34.8474。普攻走不同的次方縮放。
+- 金錢攻擊 Lv.10 取 424 × 6 × 34.8474，四捨五入 88,652。手推車攻擊 Lv.1 固定滿載 250%，為 36,938。劍士狂擊 Lv.10 是 400% 並套用舊版 dmgScale 1.5，同樣為 88,652。
+- 五隻重疊目標，金錢攻擊 31 次主擊、124 次濺射，手推車 31 次施放、155 次直接命中且無額外濺射。沒有對同一目標重複結算。後續若改為純 Renewal 公式，應一起檢查普攻、各職技能、舊版技能係數、局內升級與 MVP 通關時間。

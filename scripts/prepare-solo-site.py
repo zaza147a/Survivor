@@ -118,7 +118,9 @@ def released_map_rows(release):
 
     candidates = {row["id"]: row for row in data("region-monster-candidates")["maps"]}
     names = {"moc_pryd01": "金字塔 1F", "moc_prydn1": "夢魘金字塔 B1", "moc_prydn2": "夢魘金字塔 B2", "pay_dun00": "斐揚洞穴 1F", "gef_fild09": "吉芬原野 09"}
-    regions = data("renewal-spawns")["regions"]
+    spawns = data("renewal-spawns")
+    regions = spawns["regions"]
+    names.update({key: entry["name"] for key, entry in spawns["mapSources"].items()})
     catalog = data("renewal-monsters")["monsters"]
     native = {value: key for key, value in data("renewal-monster-map")["mapping"].items()}
     items = data("renewal-drop-items")["items"]
@@ -194,7 +196,9 @@ function survivorMvpSpot(game,id){
   const {x,y}=game.player;
   game.walk?.updateFlow(x,y);
   let nearby,reachable;
-  for(const distance of [224,192,160,128,96]){
+  // No approach input is required in the automated boss room.
+  const distances=game.script.survivorLab?[64,60,56,96,128]:[224,192,160,128,96];
+  for(const distance of distances){
     for(let i=0;i<16;i++){
       const angle=Math.PI*(1+i/8),dx=distance*Math.cos(angle),dy=distance*Math.sin(angle);
       const spot={x:x+dx,y:y+dy};
@@ -1537,7 +1541,7 @@ function survivorOriginalMvpBrain(enemy){
         ('configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);return w}', 'configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);if(survivorAttackCard(w.id)||survivorAutomaticSupport(w.id))w.survivorBaseRank=survivorBaseSkillRank(this,w);survivorApplyNativeSkillRank(this,w);survivorWrapPaceCards(w);return w}'),
         ('for(const O of n.starts){if(we[O.skill]?.coffeeKind==="deity")continue;',
          'for(const O of n.starts){if(!survivorRenewalAllowed(O.skill)||we[O.skill]?.coffeeKind==="deity")continue;if(we[O.skill]?.kind==="passive"){survivorEquipPassive(this,O.skill,O.level);continue;}if(survivorAutomaticSupport(O.skill)||O.skill==="ro_wz_estimation")continue;'),
-        ('for(const O of ns.start)O(this);xy(this);', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);this.recomputeStats();this.hp=this.stats.maxHp;for(const O of ns.start)O(this);xy(this);'),
+        ('for(const O of ns.start)O(this);xy(this);', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);survivorLabAttacks(this);this.recomputeStats();this.hp=this.stats.maxHp;for(const O of ns.start)O(this);xy(this);'),
         ('grantSkills(e){for(const t of e){const s=we[t];',
          'grantSkills(e){for(const t of e){if(!survivorRenewalAllowed(t))continue;const s=we[t];'),
         ('const r=we[i.id];if(!(r!=null&&r.create))continue;',
@@ -2206,6 +2210,11 @@ function survivorCreditRunZeny(character,result){
     # are provisional Coffee world geometry; no other boss's skills are inherited.
     monsters = json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"]
     priority = json.loads((ROOT / "scripts" / "survivor-priority-sources.json").read_text(encoding="utf-8"))
+    # Renewal Yao Jun is a normal monster. Only a selected final becomes elite.
+    source = replace_once(source, 'Q({id:"hyegun",name:"Hyegun",level:29,hp:15e4,speed:105,damage:58,exp:700,radius:26,boss:"mini",undead:!0,scale:1.35});',
+                          '')
+    # Replace the former mini-boss definition before registering the normal spawn.
+    source = replace_once(source, 'Q({id:"dancing_dragon",name:"Dancing Dragon",level:27,hp:15e4,speed:125,damage:48,exp:500,radius:60,boss:"mini",scale:2.7});', '')
     definitions = []
     card_defs = []
     for entry in priority:
@@ -2213,6 +2222,7 @@ function survivorCreditRunZeny(character,result){
         card_defs.append('de(%d,"%s","%s",%d,[]);' % (entry["card"], entry["id"], entry["slot"], tier))
     for native_id, original_id, name, is_mvp in (
         *((e["id"], str(e["mob"]), e["name"], monsters[str(e["mob"])]["Modes"].get("Mvp")) for e in priority),
+        ("hyegun", "1512", "妖君", False),
         ("orc_lord", "1190", "獸人酋長", True), ("amon_ra", "1511", "古埃及王", True),
         ("mimic", "1191", "邪惡箱", False), ("vorit", "1032", "木乃伊犬", False),
         ("arclouse", "1194", "卷甲蟲", False), ("ancient_mummy", "1297", "狂暴木乃伊", False),
@@ -2222,6 +2232,8 @@ function survivorCreditRunZeny(character,result){
                       "hp": row["Hp"], "speed": 32000 / row["WalkSpeed"],
                       "damage": row["Attack"], "exp": row["BaseExp"],
                       "radius": 41 if is_mvp else 20, "scale": 1.5 if is_mvp else 1}
+        if native_id == "hyegun":
+            definition["undead"] = True
         if is_mvp:
             definition["boss"] = "mvp"
         definitions.append(definition)
@@ -2598,7 +2610,7 @@ for (const [id, node] of Object.entries(Js)) {
                  "bDex": "靈巧", "bLuk": "幸運", "bMaxHP": "最大 HP", "bBaseAtk": "ATK",
                  "bMatk": "MATK", "bDef": "DEF", "bMdef": "MDEF", "bHit": "命中",
                  "bFlee": "迴避", "bFlee2": "完全迴避", "bCritical": "暴擊"}
-    card_rates = {"bMaxHPrate": "最大 HP", "bHPrecovRate": "自然 HP 回復量",
+    card_rates = {"bAspdRate": "攻擊速度（ASPD 速率）", "bMaxHPrate": "最大 HP", "bHPrecovRate": "自然 HP 回復量",
                   "bLongAtkRate": "遠距離物理傷害", "bCritAtkRate": "暴擊傷害",
                   "bSpeedRate": "移動速度", "bAtkRate": "物理攻擊力",
                   "bVariableCastrate": "變動詠唱時間"}

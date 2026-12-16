@@ -534,10 +534,23 @@ function survivorScheduleRetry() {
 // Captain, map picker and combat all use the same verified source-map pool.
 // CentralLaboratory.txt, three summons restricted to audited MVPs in each pool.
 const survivorLabPools=[
-  ["orc_hero","orc_lord","eddga","golden_thief_bug","osiris","moonlight"],
-  ["drake"],
-  ["gloomundernight"]
+  ["orc_hero","orc_lord","eddga","golden_thief_bug","osiris","moonlight","baphomet","doppelganger"],
+  ["drake","bacsojin"],
+  ["gloomundernight","dark_snake_lord"]
 ];
+function survivorLabAttacks(game){
+  if(!game.script?.survivorLab)return;
+  // There are no mob waves to earn the first skill. Use the normal eligibility
+  // checks (loadout, equipment, bans and free slots) without rolling upgrades.
+  const order=survivorNormalRun(game)?soloPriority(survivorUi.preferences,game.classDef.id):[];
+  const priority=id=>{const i=order.indexOf(id);return i<0?Infinity:i};
+  const choices=game.freshChoices().filter(card=>game.loadout.survivorAttackRanks?.[card.id]>0);
+  choices.sort((a,b)=>priority(a.id)-priority(b.id));
+  for(const {id} of choices){
+    if(game.slots.length>=game.maxSkills)break;
+    game.addWeapon(id);
+  }
+}
 function survivorLabRoute({route}){
   if(!Array.isArray(route)||route.length!==survivorLabPools.length||
      !survivorLabPools.every((pool,i)=>pool.includes(route[i])))throw new Error("Invalid laboratory route");
@@ -553,7 +566,8 @@ function survivorStageInfo(stage){
   const monsters=[...new Set(maps.flatMap(map=>map.monsters.map(row=>row.id)))];
   const label=mvps.length?"MVP "+mvps.map(row=>d(Xe[row.id].name)).join("、"):
     maps.length+" 張地圖 · "+(named.length?"首領與菁英":"菁英");
-  return {face:(mvps[0]??named[0]??finals[0])?.id,label,named,monsters,levels};
+  const routes={prontera:"迷藏森林",geffen:"吉芬、獸人地下城",payon_cave:"龍城、崑崙地下城",pyramid:"夢羅克原野、中央實驗室"};
+  return {routes:routes[stage],face:(mvps[0]??named[0]??finals[0])?.id,label,named,monsters,levels};
 }
 function survivorStageDetail(stage,state){
   const info=survivorStageInfo(stage.id);
@@ -574,7 +588,8 @@ function survivorStageDetail(stage,state){
     <span class="stg-banner-state ${state.cls}">${state.text}</span>
     <span class="stg-banner-mvp">${icon(info.face,2)}</span>
     <div class="stg-banner-text"><b>${jo(stage.name)}</b><small>${jo(stage.place)}</small></div></div>
-    ${stage.id==="pyramid"?'<div class="stg-sec"><div class="box-title">自動副本 · 中央實驗室</div>出發後選「中央實驗室」。隨機 MVP → 海盜之王 → 幽暗夢魘，擊殺後自動推進。</div>':""}
+    ${info.routes?`<div class="stg-sec"><div class="box-title">延伸地圖</div>${jo(info.routes)} · 出發後選擇</div>`:""}
+    ${stage.id==="pyramid"?'<div class="stg-sec"><div class="box-title">自動副本 · 中央實驗室</div>出發後選「中央實驗室」。每輪隨機召喚一隻 MVP，擊殺後自動推進，連勝三輪通關。</div>':""}
     <div class="stg-sec"><div class="box-title">終局首領 · 10 分鐘</div>
     <div class="stg-bosses">${bosses}</div>
     <small>按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。</small></div>
@@ -608,8 +623,8 @@ function survivorAddExpeditionOptions(stageId) {
   const update=()=>{
     boss.disabled=maps.value==="1@lab";
     if(boss.disabled){
-      boss.replaceChildren(new Option("第三輪 · 幽暗夢魘","gloomundernight"));
-      preview.textContent="自動召喚，擊殺後進入下一輪。"+survivorLabPools.map(pool=>pool.map(id=>d(Xe[id].name)).join("／")).join(" → ");
+      boss.replaceChildren(new Option("第三輪 · 隨機 MVP",""));
+      preview.textContent="依進場配置與優先順序帶入攻擊技能。每輪隨機召喚一隻，擊殺後自動推進。"+survivorLabPools.map(pool=>pool.map(id=>d(Xe[id].name)).join("／")).join(" → ");
       return;
     }
     const source=sources.find(row=>row.id===maps.value);
