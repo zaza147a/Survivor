@@ -290,12 +290,12 @@ import {canRebirth, rebirth, switchJob, firstJobs, secondParents} from "./surviv
 test("rebirth tests current Job and Base independently for every playable job",()=>{
   for (const job of [...firstJobs,...Object.keys(secondParents)]) {
     const c={job,level:99,jobLevel:50};
-    const supported=["knight","crusader","rogue","assassin","hunter","thief","archer","swordsman"].includes(job);
+    const supported=["knight","crusader","rogue","assassin","hunter","thief","archer","swordsman","star_gladiator"].includes(job);
     assert.equal(canRebirth(c),supported);
     assert.equal(canRebirth({...c,jobLevel:60}),supported);
     assert.equal(canRebirth({...c,level:98}),false);
     assert.equal(canRebirth({...c,jobLevel:49,jobProgress:{mage:{level:50}}}),false);
-    assert.equal(canRebirth({...c,rebirths:1}),false);
+    assert.equal(canRebirth({...c,rebirths:1}),supported);
   }
 });
 
@@ -341,3 +341,52 @@ test("rebirth retains regular jobs and never shares their ranks, points or equip
   assert.equal(normal.plagiarismSkill,"bash");
   assert.equal(switchJob(normal,"rogue",true).plagiarismSkill,"soul_strike");
 }
+
+import {availableRebirths,routeRecords,progressionJob} from "./survivor-ro-job-progress.mjs";
+test("all five independent high routes and Star Emperor coexist, in either order",()=>{
+ const routes=["knight","crusader","hunter","assassin","rogue"];
+ for(const order of [[...routes,"star_emperor"],["star_emperor",...routes.reverse()]]){
+   const jobs=["swordsman","thief","archer","taekwon","star_gladiator",...routes];
+   const jobProgress=Object.fromEntries(jobs.map(job=>[job,{level:50,skills:{},stats:{str:10},equipment:{}}]));
+   let c={job:"swordsman",level:99,jobLevel:50,stats:{str:10},jobProgress};
+   let count=0;
+   for(const target of order){
+     const emperor=target==="star_emperor",base=emperor?"star_gladiator":secondParents[target];
+     c=switchJob(c,emperor?base:target);
+     assert.deepEqual(availableRebirths(c),[target]);
+     c=rebirth(c,target);
+     assert.equal(c.jobLevel,1);
+     assert.equal(canRebirth(c),false);
+     if(!emperor){
+       count++;
+       c.stats.str=10+count;
+       c.jobLevel=50;
+       c=switchJob(c,target,true);
+     }else{
+       assert.equal(jobCost(1,c),12800);
+       assert.equal(c.stats.str,10);
+     }
+     assert.equal(c.rebirths??0,count);
+     assert.equal(jobCap(c),70);
+     c.jobLevel=65;c.jobExp=321;c.roSkills={[target]:2};
+     c.equipped={weapon:target};
+     c=JSON.parse(JSON.stringify(c));
+     assert.equal(rebirth(switchJob(c,emperor?base:target),target),null);
+   }
+   assert.equal(Object.keys(routeRecords(c)).length,5);
+   for(const [i,target] of order.filter(x=>x!=="star_emperor").entries()){
+     c=switchJob(c,secondParents[target],true,target);
+     assert.equal(c.stats.str,11+i);
+     assert.deepEqual(availableRebirths(switchJob(c,secondParents[target])),[]);
+     c=switchJob(c,target,true,target);
+     assert.equal(c.jobLevel,65);
+     assert.equal(c.jobExp,321);
+     assert.deepEqual(c.roSkills,{[target]:2});
+     assert.equal(c.equipped.weapon,target);
+     c=switchJob(c,"star_emperor");
+     assert.equal(progressionJob(c),"star_emperor");
+     assert.deepEqual(c.roSkills,{star_emperor:2});
+     assert.equal(c.rebirths,5);
+   }
+ }
+});

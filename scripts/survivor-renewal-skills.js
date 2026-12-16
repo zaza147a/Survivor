@@ -276,7 +276,7 @@ function survivorCastMovementMultiplier(game) {
 
 function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
-  if(skill?.advanced)return "轉生 · 單人版　"+survivorHighText[skill.key](rank)+(skill.ratio?"　基礎倍率 "+survivorRenewalValue(skill.ratio,rank)+"%":"");
+  if(skill?.advanced)return (skill.key.startsWith("SJ_")?"拳皇 · 單人版　":"轉生 · 單人版　")+survivorHighText[skill.key](rank)+(skill.ratio?"　基礎倍率 "+survivorRenewalValue(skill.ratio,rank)+"%":"");
   if (!skill) return "本階段額外技能，暫停使用。";
   if(skill.kind==="tradeBonus"){const lv=Math.max(1,Math.min(10,Math.floor(rank)||1)),pct=lv===10?24:5+2*lv;return (id==="discount"?"NPC購買價格降低":"NPC販售收益增加")+pct+"％，習得後全職業共通，不占戰鬥欄位。";}
   if(skill.kind==="refineBonus")return "鍛造師精煉成功率乘以1.1，最高100％。";
@@ -3550,6 +3550,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   if(weapon.id==="ro_tk_jumpkick")return survivorJumpKick(game,weapon,target,rank);
   if(Object.hasOwn(survivorKickStances,weapon.id))return survivorKickAttack(game,weapon,skill,target,rank);
   const centered = skill.target === "Self";
+  if(skill.key?.startsWith("SJ_")&&!survivorEmperorReady(game,skill.key))return false;
   if (!target && !centered) return false;
   if (["ninjaIceMeteor", "ninjaLightning", "ninjaWindLine"].includes(skill.behavior)) {
     return survivorNinjaAreaAttack(game, weapon, skill, target, rank);
@@ -3620,7 +3621,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const targets = () => raidTargets ?? (skill.behavior === "spearStab" ? survivorSpearTargets(game, target)
     : radius > 0 ? game.enemiesInRadius(x, y, radius) : target ? [target] : []);
   if (!targets().length && !field) return false;
-  let maxRepeats = hits;
+  let maxRepeats = skill.key==="SJ_BOOKOFCREATINGSTAR"?survivorRenewalValue(skill.duration,rank)/500:hits;
   if (skill.behavior === "pierce") {
     const size = survivorOriginalMonster(target)?.Size ?? target.def.size;
     const normalized = String(size).toLowerCase();
@@ -3667,6 +3668,11 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       if (weaponAttack) {
         hit.survivorAttackKind="weapon";
         hit.survivorWeaponRange=rangedWeapon?"ranged":"melee";
+      }
+      if(skill.key?.startsWith("SJ_")){
+        multiplier*=survivorEmperorStrike(game,skill.key,rank,hit,index);
+        if(skill.key==="SJ_PROMINENCEKICK"&&index===1)multiplier=1;
+        if(skill.key==="SJ_NOVAEXPLOSING")multiplier+=game.stats.maxHp/((6-rank)*base);
       }
       if(skill.key==="ASC_BREAKER")multiplier+=(game.stats.str+game.stats.int)/100;
       if(skill.key==="LK_SPIRALPIERCE"||skill.key==="SN_SHARPSHOOTING")multiplier*=(game.charExp?.level??99)/100;
@@ -3812,6 +3818,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     if (at <= 0) strike(i);
     else game.schedule(at, () => strike(i));
   }
+  if(skill.key?.startsWith("SJ_"))survivorEmperorFinish(game,skill.key);
   if (weapon.id === "double_strafe" && !weapon.survivorEquipmentProcRank && survivorSpiritActive(game,"ro_sl_hunter")) game.survivorBeastComboUntil=game.time+2;
   if (skill.behavior === "magnum") {
     game.survivorFireEnd = game.time + survivorRenewalValue(skill.duration2, rank, 10000) / 1000;
@@ -3915,6 +3922,7 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if(skill.key?.startsWith("SJ_")&&!survivorEmperorReady(game,skill.key))return null;
     if(skill.key==="PA_SACRIFICE"&&game.highSacrifice?.left>0)return null;
     if(skill.key==="ST_FULLSTRIP"){
       const e=game.priorityEnemies(10,weapon.reach(game)).find(e=>!e.dead&&!e.removed&&!survivorEnemyStatusImmune(e)&&!(e.weakUntil>game.time));
@@ -4088,11 +4096,11 @@ function survivorCombatCopyRank(character, id) {
 function survivorLearnedRanks(character,weaponType,shield,accept){
   const ranks={};
   if(!survivorSkillTree.jobs[character.job])return ranks;
-  const learned=inheritedSkills(character,character.advanced?survivorHighTree(character):survivorSkillTree);
+  const learned=inheritedSkills(character,character.advanced||character.emperor?survivorHighTree(character):survivorSkillTree);
   const copied=character.plagiarismSkill,rank=survivorCombatCopyRank(character,copied);
   if(rank)learned[copied]=rank;
   for(const [id,points] of Object.entries(learned)){
-    if(survivorRenewal[id]?.advanced&&(!advancedActive(character)||!survivorHighData.jobs[character.job]?.some(row=>row.id===id)))continue;
+    if(survivorRenewal[id]?.advanced&&(!(advancedActive(character)||character.emperor)||!survivorHighData.jobs[progressionJob(character)]?.some(row=>row.id===id)))continue;
     if(!Number.isInteger(points)||points<=0||!survivorRenewalAllowed(id)||!accept(id)||!we[id])continue;
     if(we[id].weapons&&!we[id].weapons.includes(weaponType??""))continue;
     if(we[id].needsShield&&!shield)continue;
@@ -4159,7 +4167,7 @@ function survivorConfiguredSupportRanks(character, weaponType, shield) {
   return ranks;
 }
 function survivorSupportPreferenceKey(character){
-  return character?.id&&character?.job?character.id+"-"+(character.advanced?"high-":"")+character.job:null;
+  return character?.id&&character?.job?character.id+"-"+(character.advanced?"high-"+character.rebirthJob+"-":"")+(character.emperor?"star_emperor":character.job):null;
 }
 function survivorSupportSelection(character,ranks){
   const key=survivorSupportPreferenceKey(character);

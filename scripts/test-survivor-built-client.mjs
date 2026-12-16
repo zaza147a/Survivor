@@ -92,7 +92,7 @@ const impactEntry = "function svCorePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8').replaceAll('coffeeUseJob','svCoreUseJob');
-source += '\nexport const survivorAudit={survivorHighTree,survivorHighData,survivorFreeStats,survivorOccupiedHead,survivorHeadLabel,survivorDropPreview,kn,Rs,f7,survivorChooseChestCard,survivorChooseLevelCard,setChestUi:ui=>{survivorUi=ui},survivorTreeEffect,rollRenewalEquipmentQuality,survivorMonsterCatalog,survivorMonsterMapping,survivorMonsterRange,survivorMonsterInterval,La,_e,ao,survivorJobPool,survivorPreviewJobs,RenewalMvpScheduler,survivorMvpRows,survivorIncomingWeaponDefense,survivorElementGroups,renewalDefenseDamage,survivorSkillCanCrit,survivorLabPools,survivorLabRoute,survivorWaveDef,survivorStageInfo,Ho,qw,Wn,pb,UU,survivorTradeQuote,survivorOriginalHitElement,survivorAttributeTable,survivorApplyMonsterSpawnStats,sourceMapFinalCandidates,survivorMapSheets,expMonster,expPercent,survivorMonsterExperience,Wi,Zr,xh,BI,XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,WU,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
+source += '\nexport const survivorAudit={survivorFallingStar,survivorHighTree,survivorHighData,survivorFreeStats,survivorOccupiedHead,survivorHeadLabel,survivorDropPreview,kn,Rs,f7,survivorChooseChestCard,survivorChooseLevelCard,setChestUi:ui=>{survivorUi=ui},survivorTreeEffect,rollRenewalEquipmentQuality,survivorMonsterCatalog,survivorMonsterMapping,survivorMonsterRange,survivorMonsterInterval,La,_e,ao,survivorJobPool,survivorPreviewJobs,RenewalMvpScheduler,survivorMvpRows,survivorIncomingWeaponDefense,survivorElementGroups,renewalDefenseDamage,survivorSkillCanCrit,survivorLabPools,survivorLabRoute,survivorWaveDef,survivorStageInfo,Ho,qw,Wn,pb,UU,survivorTradeQuote,survivorOriginalHitElement,survivorAttributeTable,survivorApplyMonsterSpawnStats,sourceMapFinalCandidates,survivorMapSheets,expMonster,expPercent,survivorMonsterExperience,Wi,Zr,xh,BI,XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,WU,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -1814,11 +1814,13 @@ for(const [job,id,rank,expected] of [["merchant","mammonite",10,2544],["merchant
 verifyStartingCombatAndMonsterStats();
 const highIds=[];
 for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
-  const c={...q.survivorPreviewCharacter(secondParents[job]),level:99,jobLevel:50};
+  const emperor=job==="star_emperor";
+  const c={...q.survivorPreviewCharacter(emperor?"star_gladiator":secondParents[job]),level:99,jobLevel:50};
+  if(emperor)c.jobProgress={taekwon:{level:50,skills:{}}};
   const first=rebirth(c,job);
-  assert.equal(q.survivorFreeStats(first),q.survivorFreeStats(c)+100);
+  assert.equal(q.survivorFreeStats(first),q.survivorFreeStats(c)+(emperor?0:100));
   first.jobLevel=50;
-  const high={...switchJob(first,job,true),jobLevel:70};
+  const high={...(emperor?first:switchJob(first,job,true)),jobLevel:70};
   for(const {id,key,max} of rows){
     const learned=learnJobSkill(q.survivorHighTree(high),high,key,max,true);
     assert.ok(learned,key);
@@ -1839,14 +1841,40 @@ for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
     target.hp=target.maxHp=1e6;
     game.rebuildGrid();game.walk.lineClear=()=>true;game.walk.walkable=()=>true;
     const w=q.we[id].create();w.survivorBaseRank=max;
+    if(emperor&&!key.endsWith("STANCE")){
+      game.sjStance="universe";
+      if(["SJ_SOLARBURST","SJ_FULLMOONKICK"].includes(key)){
+        assert.equal(w.fire(game,{kind:"enemy",e:target,all:[target]}),false);
+        game.sjSunUntil=game.sjMoonUntil=game.time+1;
+      }
+    }
     const fired=w.fire(game,{kind:"enemy",e:target,all:[target]});
     assert.notEqual(fired,false,key);
     if(skill.kind==="attack")assert.ok(target.hp<1e6,key+" damage");
     else assert.ok(game.survivorRenewalBuffs?.has(id)||game.highSacrifice||target.weak,key+" status");
+    if(key==="SJ_FLASHKICK")assert.equal(target.sjStarUntil,game.time+10);
+    if(key==="SJ_FALLINGSTAR"){
+      assert.equal(game.stats.ext.sjFalling,10);
+      const before=target.hp,hit={src:game.basicAttack};
+      q.survivorFallingStar(game,target,hit,10,()=>0);
+      assert.equal(target.hp,before,"no unmarked proc");
+      target.sjStarUntil=game.time+10;
+      q.survivorFallingStar(game,target,hit,10,()=>0);
+      assert.ok(target.hp<before,"marked proc must damage the enemy");
+    }
+    if(key==="SJ_SOLARBURST"||key==="SJ_FULLMOONKICK")assert.equal(w.fire(game,{kind:"enemy",e:target}),false);
+    if(key==="SJ_GRAVITYCONTROL")assert.ok(target.survivorAnkleUntil>game.time);
+    if(key==="SJ_BOOKOFDIMENSION"){
+      const nova=q.we.ro_sj_novaexplosing.create();
+      assert.ok(nova.fire(game,{kind:"enemy",e:target}));
+      assert.equal(game.sjDimensionUntil,0);
+      assert.ok(!game.sjLockUntil);
+    }
+    if(key==="SJ_NOVAEXPLOSING")assert.equal(game.sjLockUntil,game.time+2);
     game.destroy();
   }
 }
-assert.equal(highIds.length,25);
+assert.equal(highIds.length,45);
 console.log("REBIRTH_OK",highIds.length);
 function verifyRunPaceAndEnemySwings(){
  const make=()=>{

@@ -927,7 +927,7 @@ function survivorAttachRecovery(game){
     if(weapon.id!==game.basicAttack&&!survivorAttackCard(weapon.id)&&!survivorAutomaticSupport(weapon.id))return;
     const key=weapon.id===game.basicAttack?"basic":weapon.id;
     if(game.loadout?.survivorCastRules?.[key]?.interval)(game.survivorLastCast??={})[key]=game.time;
-    const delay=survivorSkillSharedDelay(game,weapon);
+    const delay=Math.max(survivorSkillSharedDelay(game,weapon),(game.sjLockUntil??0)-game.time);
     survivorFusionCost(game,weapon);
     const interval=survivorActionInterval(game);
     const basic=weapon.id===game.basicAttack;
@@ -1234,7 +1234,7 @@ function survivorRefreshRenewalStats(stats){
     stats.ext.renewalDerived.criticalTenths+=(2+quicken)*10;
   }
   stats.ext.renewalDerived.flee+=(stats.ext.renewalMonkFlee??0)+(stats.ext.renewalField?.id==="ro_sa_violentgale"?3*stats.ext.renewalField.rank:0);
-  const skillAgiRate=survivorMountedAspdRate(context.mounted,stats.ext.renewalCavalierMastery,quicken||stats.ext.renewalOnehandQuicken)+survivorBookAspdRate(context,stats.ext.renewalAdvancedBook)+(stats.ext.renewalStarComfort??0)+(stats.ext.renewalStarDevilRate??0)+(stats.ext.songAspd??0)+(stats.ext.renewalMusicLesson??0);
+  const skillAgiRate=survivorMountedAspdRate(context.mounted,stats.ext.renewalCavalierMastery,quicken||stats.ext.renewalOnehandQuicken)+survivorBookAspdRate(context,stats.ext.renewalAdvancedBook)+(stats.ext.sjSpeed??0)+(stats.ext.renewalStarComfort??0)+(stats.ext.renewalStarDevilRate??0)+(stats.ext.songAspd??0)+(stats.ext.renewalMusicLesson??0);
   const baseAspd=renewalBaseAspd(survivorAspdTable,context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand,skillAgiRate});
   if(stats.ext.survivorAdjustment){
     stats.ext.renewalDerived.hit-=30;
@@ -1393,7 +1393,7 @@ function survivorCardLines(id){
     source = replace_once(source, 'applyStatus(e,t){', 'applyStatus(e,t){t=survivorNativeStatusResistance(this,e,t);')
     # Separate equipment status rolls from the native skill status rolls.
     source = replace_once(source, 'if(this.applyStatus(e,s),n.stunChance',
-                          'if(!s.survivorSecondary&&this.applyStatus(e,s),y>0&&e.hp>0&&!survivorEnemyStatusImmune(e)&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(renewalEffectiveWeaponStatusRates(n.ext?.renewalLoadout?.statusRates?.attack,(n.ext?.renewalLoadout?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),n),ge)),(y>0&&e.hp>0&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorEquipmentExtendedStatus(this,e,s,y,ge),survivorSrophoProc(this,e,s,y),survivorGreatestGeneralProc(this,s,y),renewalWeaponSelfStatus(this,s,y,ge),survivorEquipmentAutocast(this,e,s,y),(s.survivorRightLanded!==false&&survivorHindsightProc(this,e,s,y,ge)),(s.survivorRightLanded!==false&&survivorGankProc(this,e,s,y,ge)),survivorBlitzBeatProc(this,e,s,y,ge),survivorKickProc(this,e,s,y,ge),survivorSongHit(this,e,s,y,ge),(y>0&&survivorFusionWeaponHit(this,s)&&(this.survivorFusionPending=s.src)),n.stunChance')
+                          'if(!s.survivorSecondary&&this.applyStatus(e,s),y>0&&e.hp>0&&!survivorEnemyStatusImmune(e)&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(renewalEffectiveWeaponStatusRates(n.ext?.renewalLoadout?.statusRates?.attack,(n.ext?.renewalLoadout?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),n),ge)),(y>0&&e.hp>0&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorEquipmentExtendedStatus(this,e,s,y,ge),survivorSrophoProc(this,e,s,y),survivorGreatestGeneralProc(this,s,y),renewalWeaponSelfStatus(this,s,y,ge),survivorEquipmentAutocast(this,e,s,y),(s.survivorRightLanded!==false&&survivorHindsightProc(this,e,s,y,ge)),(s.survivorRightLanded!==false&&survivorGankProc(this,e,s,y,ge)),survivorBlitzBeatProc(this,e,s,y,ge),survivorFallingStar(this,e,s,y,ge),survivorKickProc(this,e,s,y,ge),survivorSongHit(this,e,s,y,ge),(y>0&&survivorFusionWeaponHit(this,s)&&(this.survivorFusionPending=s.src)),n.stunChance')
     for chance in ("stunChance", "petrifyChance"):
         source = replace_once(source, f'n.{chance}>0&&!e.def.boss',
                               f'n.{chance}>0&&!survivorEnemyStatusImmune(e)')
@@ -1651,7 +1651,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false,survivorArea=false,survivorAttackKind,survivorIgnoreMdef=false,survivorOnDamage,survivorAffinityApplied=false){if(e>0&&survivorMagicRodBlocks(this,survivorAttackKind))return;if(!s&&(survivorAttackKind==="magic"||survivorAttackKind==="singleMagic")){e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.cardSpecial?.magicImmunity??0)/100);if(e<=0)return;}const survivorIncomingSplit={element,applied:survivorAffinityApplied===true};if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e,ge,survivorIncomingSplit);e*=survivorFieldAreaMultiplier(this.stats,survivorArea);e*=survivorEnergyCoatMultiplier(this,s,survivorNormal||survivorRanged,survivorAttackKind);e=survivorSteelBodyDamage(this,e);')
     source = replace_once(source, 't&&t.weakUntil>this.time&&(e*=1-t.weak)', 'if(survivorBladeStopBlock(this,t,!s&&survivorNormal&&!survivorRanged))return;if(survivorTatamiGuard(this,s,survivorRanged)||survivorPneumaGuard(this,s,survivorRanged))return;if(!s&&(survivorNormal||survivorRanged)&&survivorPoisonReactBlock(this,t,element))return;t&&t.weakUntil>this.time&&(e*=1-t.weak)')
     source = replace_once(source, 'let l=r();for(const g of ns.hurt)',
-                          'if(!s&&survivorNormal&&this.stats.ext?.highParry&&ge()<this.stats.ext.highParry)return;if(!s&&survivorNormal&&!survivorRanged&&t&&!t.dead&&this.highReject>0&&ge()<(this.stats.ext?.highRejectRate??0)){this.highReject--;e=Math.ceil(e/2);this.damageEnemy(t,e,{src:"ro_st_rejectsword",part:"反擊",final:true})}if(survivorTumbleBlock(this,!s&&survivorRanged,ge)||survivorAutoGuardBlock(this,t,!s&&(survivorNormal||survivorRanged),ge)||survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;let l=r();for(const g of ns.hurt)')
+                          'if(!s&&survivorNormal&&this.sjBlocks>0){this.sjBlocks--;return}if(!s&&survivorNormal&&this.stats.ext?.highParry&&ge()<this.stats.ext.highParry)return;if(!s&&survivorNormal&&!survivorRanged&&t&&!t.dead&&this.highReject>0&&ge()<(this.stats.ext?.highRejectRate??0)){this.highReject--;e=Math.ceil(e/2);this.damageEnemy(t,e,{src:"ro_st_rejectsword",part:"反擊",final:true})}if(survivorTumbleBlock(this,!s&&survivorRanged,ge)||survivorAutoGuardBlock(this,t,!s&&(survivorNormal||survivorRanged),ge)||survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;let l=r();for(const g of ns.hurt)')
     source = replace_once(source, 'return s?Math.round(e):Math.max(1,Math.round((e-this.stats.armor',
                           'if(!s&&(survivorAttackKind==="singleMagic"||survivorAttackKind==="magic")){if(survivorIgnoreMdef)return Math.round(e*(1-y));const d=survivorPlayerDefense(this);const hardMdef=(d?.hardMdef??0)+(this.survivorEndure?.until>this.time?this.survivorEndure.rank:0);return Math.round((renewalDefenseDamage(e,{hardMdef,softMdef:d?.softMdef??0},"magic")??e)*(1-y));}return s?Math.round(e):Math.max(1,Math.round((e-this.stats.armor')
     # Osiris uses the native, persisted once-per-run revive counter.
@@ -2061,19 +2061,25 @@ function survivorStatBatch(character,key,count){
 }
 """
     # Render the canonical Renewal skill list in the existing character panel.
-    source = 'import {advancedNames,advancedActive,canRebirth,rebirthRoutes,rebirth,learnJobSkill,saveCurrentJob,inheritedSkills,switchJob,canSwitchJob,firstJobs,secondParents,plagiarismRank,selectPlagiarism,oreRefineRate} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
-    source = replace_once(source, 'Uh=()=>{const I=Se("cp-trees"),P=', 'Uh=()=>{if(survivorSolo&&survivorSkillTree.jobs[t.job]){survivorRenderSkillTree(t,next=>{const changed=t.job!==next.job||!!t.advanced!==!!next.advanced;Object.assign(t,next);n();if(changed){coffeeUseJob(t.job);ve("charpanel");e.onBack();return}Ja()});return}const I=Se("cp-trees"),P=')
+    source = 'import {progressionJob,availableRebirths,routeRecords,advancedNames,advancedActive,canRebirth,rebirth,learnJobSkill,saveCurrentJob,inheritedSkills,switchJob,canSwitchJob,firstJobs,secondParents,plagiarismRank,selectPlagiarism,oreRefineRate} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
+    source = replace_once(source, 'Uh=()=>{const I=Se("cp-trees"),P=', 'Uh=()=>{if(survivorSolo&&survivorSkillTree.jobs[t.job]){survivorRenderSkillTree(t,next=>{const changed=t.job!==next.job||!!t.advanced!==!!next.advanced||t.emperor!==next.emperor||t.rebirthJob!==next.rebirthJob;Object.assign(t,next);n();if(changed){coffeeUseJob(t.job);ve("charpanel");e.onBack();return}Ja()});return}const I=Se("cp-trees"),P=')
     source += """
 function survivorTreeEffect(id,rank){
   return (rank>0?"":"Lv.1 預覽　")+survivorRenewalDescription(id,Math.max(1,rank));
 }
 function survivorRenderSkillTree(character,save){
-  const root=Se("cp-trees"), tree=survivorHighTree(character), job=character.job, current=tree.jobs[job], progress=saveCurrentJob(character);
+  const root=Se("cp-trees"), tree=survivorHighTree(character), job=progressionJob(character), current=tree.jobs[job], progress=saveCurrentJob(character);
   root.replaceChildren();root.style.display="flex";root.style.flexDirection="column";root.style.alignItems="stretch";root.style.gap="10px";
   const jobs=document.createElement("div");jobs.className="ro-jobs";
-  const normal=character.advanced?character.jobProgress:progress;
-  const high=character.advanced?progress:character.highProgress;
-  const normalName=id=>La(_e(id),character.look.gender);
+  const normal=character.advanced?(character.jobProgress??{}):progress;
+  const records=routeRecords(character);
+  const valueFor=(id,route)=>route?(route===character.rebirthJob?"high:":"high:"+route+":")+id:id;
+  const selection=()=>{
+    const parts=selector.value.split(":"),advanced=parts[0]==="high",target=parts.at(-1);
+    const route=advanced?(parts.length===3?parts[1]:character.rebirthJob):null;
+    return {advanced,target,route,p:advanced?records[route]:normal};
+  };
+  const normalName=id=>id==="star_emperor"?"拳皇":La(_e(id),character.look.gender);
   const jobName=id=>character.advanced?advancedNames[id]:normalName(id);
   const active=(character.advanced?"high:":"")+job;
   const selector=document.createElement("select");selector.className="ro-btn";selector.setAttribute("aria-label","自由轉職");
@@ -2082,10 +2088,17 @@ function survivorRenderSkillTree(character,save){
   const routes=id=>Object.keys(secondParents).filter(target=>secondParents[target]===id);
   const portrait=document.createElement("img");portrait.alt="";portrait.width=40;portrait.height=40;
   const update=()=>{
-    const advanced=selector.value.startsWith("high:"),target=selector.value.replace("high:","");
-    const base=secondParents[target]??target,p=advanced?high:normal;
+    const {advanced,target,route,p}=selection();
+    if(target==="star_emperor"){
+      change.disabled=active===target||!normal.star_emperor;
+      change.textContent=active===target?"目前職業":normal.star_emperor?"轉職":"未解鎖";
+      portrait.hidden=true;
+      detail.textContent="跆拳少年 → 拳聖 → 拳皇　拳聖 Base 99、Job 50 後找轉生使者直接進階，保留轉生資格，不加 100 點。";
+      return;
+    }
+    const base=secondParents[target]??target;
     const name=advanced?id=>advancedNames[id]:normalName;
-    const children=advanced?[character.rebirthJob]:routes(base);
+    const children=advanced?[route]:routes(base);
     const unlocked=canSwitchJob(target,p),lv=p[base]?.level??0;
     change.disabled=selector.value===active||!unlocked;
     change.textContent=selector.value===active?"目前職業":unlocked?"轉職":"未解鎖";
@@ -2093,36 +2106,36 @@ function survivorRenderSkillTree(character,save){
     portrait.hidden=!icon;if(icon)portrait.src=icon;
     const label=document.createElement("strong"),hint=document.createElement("span");
     label.textContent=[name(base),children.map(name).join(" ／ ")].filter(Boolean).join(" → ");
-    hint.textContent=(advanced?"轉生限定 · 素質點 +100　":"")+(children.length?"二轉條件　"+name(base)+" Job Lv.50　·　"+(lv>=50?"已達成":"目前 Lv."+lv+"，還差 "+(50-lv)+" 級"):"無前置職業限制");
+    hint.textContent=(advanced?"轉生職業 · 素質點 +100　":"")+(children.length?"二轉條件　"+name(base)+" Job Lv.50　·　"+(lv>=50?"已達成":"目前 Lv."+lv+"，還差 "+(50-lv)+" 級"):"無前置職業限制");
     detail.replaceChildren(label,hint);
     if(children.length){
       const meter=document.createElement("progress");meter.max=50;meter.value=lv;meter.setAttribute("aria-label",name(base)+" 職業等級");
       detail.append(meter);
     }
   };
-  const groupFor=(base,targets,advanced)=>{
-    const p=advanced?high:normal,name=advanced?id=>advancedNames[id]:normalName;
-    const group=document.createElement("optgroup");group.label=advanced?"轉生職業 · 素質點 +100":name(base)+"系";
+  const groupFor=(base,targets,advanced,route)=>{
+    const p=advanced?records[route]:normal,name=advanced?id=>advancedNames[id]:normalName;
+    const group=document.createElement("optgroup");group.label=advanced?advancedNames[route]+"路線 · 素質點 +100":name(base)+"系";
     for(const target of targets){
-      const option=document.createElement("option");option.value=(advanced?"high:":"")+target;
-      option.textContent=name(target)+(option.value===active?"（目前）":!canSwitchJob(target,p)?"　需 "+name(base)+" Lv.50":p[target]?.level?"　Lv."+p[target].level:"");
+      const option=document.createElement("option");option.value=valueFor(target,route);
+      option.textContent=name(target)+(advanced&&target===base?"（"+name(route)+"）":"")+(option.value===active?"（目前）":target==="star_emperor"&&!normal.star_emperor?"　需拳聖 Base 99、Job 50":!canSwitchJob(target,p)?"　需 "+name(base)+" Lv.50":p[target]?.level?"　Lv."+p[target].level:"");
       group.append(option);
     }
     selector.append(group);
   };
-  if(character.rebirths===1&&secondParents[character.rebirthJob]){
-    const base=secondParents[character.rebirthJob];
-    groupFor(base,[base,character.rebirthJob],true);
+  for(const route of Object.keys(records)){
+    const base=secondParents[route];
+    groupFor(base,[base,route],true,route);
   }
-  for(const base of firstJobs)groupFor(base,[base,...routes(base)],false);
+  for(const base of firstJobs)groupFor(base,[base,...routes(base),...(base==="taekwon"?["star_emperor"]:[])],false);
   selector.value=active;selector.onchange=update;update();
   change.onclick=()=>{
     if(selector.value===active)return;
-    const advanced=selector.value.startsWith("high:"),target=selector.value.replace("high:","");
-    const next=switchJob(character,target,advanced);if(!next)return;
+    const {advanced,target,route,p}=selection();
+    const next=switchJob(character,target,advanced,route);if(!next)return;
     next.talents={};
     survivorCleanEquipment(next);
-    if(!(advanced?high:normal)[target]?.equipment)rC(next);
+    if(!p[target]?.equipment)rC(next);
     save(next);
   };
   jobs.append(portrait,selector,change,detail);root.append(jobs);
@@ -2152,6 +2165,10 @@ function survivorRenderSkillTree(character,save){
     select.value=character.plagiarismSkill??"";if(select.selectedIndex<0)select.value="";
     select.onchange=()=>{const next=selectPlagiarism(character,select.value||null,survivorSkillCatalog.renewal);if(next)save(next)};
     label.append(select);root.append(label);
+  }
+  if(job==="star_emperor"){
+    const info=document.createElement("strong");info.textContent="拳皇 · Job "+character.jobLevel+" / 70　繼承跆拳少年與拳聖技能，不加轉生素質點。請在輔助技能勾選所需姿態，優先使用宇宙姿態，否則依輔助順位擇一。";
+    root.append(info);
   }
   if(advancedActive(character)){
     const banner=document.createElement("strong");banner.textContent=advancedNames[job]+" · Job "+character.jobLevel+" / "+Wi(character)+" · 額外素質點 +100";
@@ -2443,7 +2460,7 @@ function survivorCreditRunZeny(character,result){
         end = source.index(right, start)
         source = source[:start] + replacement + source[end:]
     source = replace_once(source,'ce.addNpc("captain"', 'ce.addNpc("rebirth","npc_bishop","轉生使者","與轉生使者交談",560,496,3,()=>survivorRebirthNpc(a)),ce.setNpcAlert("rebirth",canRebirth(e)),ce.addNpc("captain"')
-    source = replace_once(source,'function Ju(a){return La(FI(a),a.look.gender)}','function Ju(a){return advancedActive(a)?advancedNames[a.job]:La(FI(a),a.look.gender)}')
+    source = replace_once(source,'function Ju(a){return La(FI(a),a.look.gender)}','function Ju(a){return a.emperor?"拳皇":advancedActive(a)?advancedNames[a.job]:La(FI(a),a.look.gender)}')
     source = replace_once(source,'_r(e.level,e.stats)<0','survivorFreeStats(e)<0')
     source = source.replace('_r(t.level,t.stats)','survivorFreeStats(t)').replace('_r(t.level,zi())','survivorFreeStats(t,zi())')
     source = replace_once(source,'bu(t.level,t.stats,I)','survivorCanRaise(t,t.stats,I)')
@@ -2453,6 +2470,7 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source,'level=>xh(level,a.job)','level=>xh(level,a)')
     source += "\nconst survivorHighData="+(ROOT / "scripts/survivor-rebirth-skills.json").read_text(encoding="utf-8")+";\n"
     source += (ROOT / "scripts/survivor-rebirth.js").read_text(encoding="utf-8")
+    source += (ROOT / "scripts/survivor-emperor.js").read_text(encoding="utf-8")
     # No campaign routes, skip rewards, or campaign save prompts in solo mode.
     source = replace_once(source, 'delete pt.goblin_camp;', 'delete pt.sunken_story;delete pt.prt_castle;delete pt.goblin_camp;')
     for token in ['story:"sunken_story",', '["sunken_story","Historia del Barco hundido",2],',

@@ -9,18 +9,20 @@ function survivorRebirthNpc(id){
   const c=st(id);
   if(!c)return;
   const title="轉生使者",close={label:"離開"};
-  const paths=rebirthRoutes(c.job);
-  const route=target=>advancedNames[secondParents[target]]+" → "+advancedNames[target];
+  const paths=availableRebirths(c),emperor=c.job==="star_gladiator";
+  const route=target=>target==="star_emperor"?"拳聖 → 拳皇":advancedNames[secondParents[target]]+" → "+advancedNames[target];
   const panel='<div class="rebirth-progress">'+[["Base",c.level,99],["Job",c.jobLevel,50]].map(([name,value,needed])=>
     '<div><b>'+name+' '+value+' / '+needed+'</b><progress max="'+needed+'" value="'+value+'"></progress></div>').join("")+'</div>';
-  const status=panel+'<p>目前職業　'+Ju(c)+'　·　轉生次數 '+(c.rebirths??0)+' / 1</p>';
-  if(c.rebirths)return qe(title,status+'<p>已完成轉生。可在角色技能樹選擇「轉生職業」。</p><b>'+route(c.rebirthJob)+'</b>',[close]);
-  if(!paths.length)return qe(title,status+'<p>這個職業尚未開放轉生。請切換到達標的劍士、盜賊、弓箭手，或騎士、十字軍、刺客、流氓、獵人。你的轉生機會會保留。</p>',[close]);
-  const info='<p>保留 Base、普通職業進度與背包。進階一轉從 Job 1 開始，Job 50 可選進階二轉，最高 Job 70。</p><p>轉生職業額外獲得 100 點素質點。每位角色限選一條路線，無需 Zeny 或道具。</p>';
-  if(!canRebirth(c))return qe(title,status+'<p>達到 Base 99 和目前職業 Job 50 即可轉生。</p>'+paths.map(route).join('<br>')+info,[close]);
-  const confirm=target=>qe(title,status+'<h3>'+route(target)+'</h3>'+info+'<p>確定轉生後將無法更換路線。</p>',[
+  const unlocked=Object.keys(routeRecords(c)).map(id=>advancedNames[id]);
+  if(c.jobProgress?.star_emperor)unlocked.push("拳皇");
+  const status=panel+'<p>目前職業　'+Ju(c)+'</p><p>已開放　'+(unlocked.join("、")||"尚無")+'</p>';
+  if(!paths.length)return qe(title,status+'<p>目前沒有可新增的路線。可在角色技能樹切換已開放職業，或切換至其他達標的普通職業。各路線可分別進階。</p><p>開放劍士、盜賊、弓箭手及其騎士、十字軍、刺客、流氓、獵人路線。拳聖可直接進階拳皇。</p>',[close]);
+  const info=emperor?'<p>拳皇從 Job 1 開始，最高 Job 70。保留 Base、素質與拳聖技能，不消耗轉生資格，不額外增加素質點。</p>':
+    '<p>保留 Base、普通職業進度與背包。進階一轉從 Job 1 開始，Job 50 可選進階二轉，最高 Job 70。</p><p>每條路線可各轉生一次，進度分開。使用轉生職業時增加 100 點素質點，不疊加。</p>';
+  if(!canRebirth(c))return qe(title,status+'<p>達到 Base 99 和目前職業 Job 50 即可進階。</p>'+paths.map(route).join('<br>')+info,[close]);
+  const confirm=target=>qe(title,status+'<h3>'+route(target)+'</h3>'+info+'<p>可從技能樹切換已開放的職業。</p>',[
     {label:"返回",run:()=>survivorRebirthNpc(id)},
-    {label:"確認轉生",primary:true,run:()=>{
+    {label:emperor?"確認進階":"確認轉生",primary:true,run:()=>{
       const fresh=st(id);
       if(!fresh||fresh.job!==c.job)return survivorRebirthNpc(id);
       const next=rebirth(fresh,target);
@@ -29,20 +31,23 @@ function survivorRebirthNpc(id){
       // Only the roster changes. Never rewrite the shared wallet from an old dialog.
       io(next);
       const saved=st(id);
-      if(!advancedActive(saved)||saved.rebirthJob!==target)return qe(title,"儲存失敗，請檢查瀏覽器儲存空間。",[close]);
+      if(emperor?!saved?.emperor:!advancedActive(saved)||saved.rebirthJob!==target)return qe(title,"儲存失敗，請檢查瀏覽器儲存空間。",[close]);
       coffeeUseJob(saved.job);
       ce?.setNpcAlert("rebirth",false);
       void tc(id);
+      if(emperor)return qe("進階完成","拳皇 · Job 1　已繼承跆拳少年與拳聖技能。",[close]);
       qe("轉生完成","<h3>"+Ju(saved)+" · Job 1</h3><p>保留 Base "+saved.level+"，可額外分配 100 點素質點。Job 50 後到角色技能樹轉為"+advancedNames[target]+"。</p>",[close]);
     }}
   ]);
-  qe(title,status+info+"<p>請選擇轉生路線</p>",[close,...paths.map(target=>({label:advancedNames[target],primary:true,run:()=>confirm(target)}))]);
+  qe(title,status+info+"<p>請選擇進階路線</p>",[close,...paths.map(target=>({label:emperor?"拳皇":advancedNames[target],primary:true,run:()=>confirm(target)}))]);
 }
 
 // The ordinary and high jobs share their base sprite and equipment restrictions.
 // Separate trees prevent normal jobs from purchasing advanced skills.
 function survivorHighTree(c){
   const base=survivorSkillTree,route=c.rebirthJob,extra=survivorHighData.jobs[route];
+  if(c.emperor||(!c.advanced&&c.jobProgress?.star_emperor))
+    return {...base,jobs:{...base.jobs,star_emperor:{inherits:["taekwon","star_gladiator"],skills:survivorHighData.jobs.star_emperor}}};
   if(!advancedActive(c)||!extra)return base;
   const row=base.jobs[route];
   return {...base,jobs:{...base.jobs,[route]:{...row,skills:[...row.skills,...extra]}}};
@@ -82,9 +87,11 @@ function survivorRegisterHigh(){
   const restrictions={LK_PARRYING:["양손검"],LK_SPIRALPIERCE:["검","양손검","창","양손창"],LK_JOINTBEAT:["창","양손창"],SN_SHARPSHOOTING:["활"],ASC_KATAR:["카타르"]};
   for(const row of Object.values(survivorHighData.jobs).flat()){
     const {id,key,name,max}=row,ratio=survivorHighRatios[key];
-    const kind=ratio?"attack":key==="ASC_KATAR"?"highKatar":["ASC_CDP","ST_PRESERVE"].includes(key)?"highUtility":"highSupport";
+    const kind=ratio?"attack":key==="ASC_KATAR"?"highKatar":["ASC_CDP","ST_PRESERVE","SJ_DOCUMENT","SJ_PURIFY"].includes(key)?"highUtility":"highSupport";
     const skill=survivorRenewal[id]={...row,advanced:true,kind,rank:max,magic:key==="PA_PRESSURE",
       ratio:ratio&&Array.from({length:max},(_,i)=>ratio(i+1)),hits:["LK_SPIRALPIERCE","PA_SHIELDCHAIN"].includes(key)?5:1};
+    if(key==="SJ_BOOKOFCREATINGSTAR"){skill.area=2;skill.interval=500}
+    if(key==="SJ_PROMINENCEKICK")skill.hits=2;
     if(ratio&&!skill.magic&&key!=="SN_FALCONASSAULT")survivorWeaponAttackKeys.add(key);
     const icon=key.toLowerCase();
     we[id]={...we.bash,id,name,icon:re.icons.has(icon)?icon:we.bash.icon,rank:max,maxLevel:max,
@@ -93,6 +100,7 @@ function survivorRegisterHigh(){
 }
 function survivorHighSupport(game,weapon,skill,rank,aim){
   const key=skill.key;
+  if(key.startsWith("SJ_"))return survivorEmperorSupport(game,weapon,skill,rank);
   if(key==="ST_FULLSTRIP"){
     const e=aim?.e;
     if(!e||e.dead||survivorEnemyStatusImmune(e))return false;
