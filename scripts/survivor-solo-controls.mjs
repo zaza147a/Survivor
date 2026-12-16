@@ -319,6 +319,7 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
   const select = id => document.getElementById(id);
   let preferences = readSoloSettings(storage);
   const speed = select("solo-speed"), mode = select("solo-movement");
+  const quick = select("solo-card-toggle");
   const cards = select("solo-auto-cards"), retry = select("solo-auto-retry");
   const stop = select("solo-stop-retry"), status = select("solo-save-status");
   function update(record) {
@@ -326,6 +327,8 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
     speed.value = String(preferences.speed);
     mode.value = preferences.mode;
     cards.checked = preferences.autoCards;
+    quick.setAttribute("aria-pressed",String(preferences.autoCards));
+    quick.textContent = preferences.autoCards ? "暫停自動選卡" : "開啟自動選卡";
     retry.checked = preferences.retry;
     stop.checked = preferences.retry;
     if(select("solo-auto-sell"))select("solo-auto-sell").value=String(preferences.autoSellQuality);
@@ -334,7 +337,9 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
   const sell=select("solo-auto-sell");if(sell)sell.onchange=()=>update({autoSellQuality:Number(sell.value)});
   speed.onchange = () => { update({speed: Number(speed.value)}); onSpeed(preferences.speed); };
   mode.onchange = () => update({mode: mode.value});
-  cards.onchange = () => { update({autoCards: cards.checked}); onCards(preferences.autoCards); };
+  function setCards(enabled) { update({autoCards:enabled}); onCards(enabled); }
+  cards.onchange = () => setCards(cards.checked);
+  quick.onclick = () => setCards(!preferences.autoCards);
   retry.onchange = () => { update({retry: retry.checked}); onRetry(); };
   stop.onchange = () => { update({retry: stop.checked}); onRetry(); };
   update({});
