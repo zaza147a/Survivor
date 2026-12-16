@@ -1247,7 +1247,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'i.boss&&this.bossBrains.set(u,this.bossBrain(u)),this.enemies.push(u)',
                           'survivorApplyMonsterSpawnStats(this,u),i.boss&&this.bossBrains.set(u,this.bossBrain(u)),this.enemies.push(u)')
     # Ordinary upgrade chests use the same rate in live and local reward simulation.
-    source = replace_once(source, 'f7=.0025,g7=', 'f7=.005,g7=')
+    source = replace_once(source, 'f7=.0025,g7=', 'f7=.01,g7=')
     # Recheck an open hand after settings change. A banked chest with no
     # remaining choices should refund its prepaid Zeny like an empty live chest.
     source = replace_once(source,'chooseChest(e){if(e||(this.zeny+=this.openingCost)',

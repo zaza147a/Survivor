@@ -1935,7 +1935,7 @@ function loadExpeditionMap(mapName) {
 }
 
 function verifyChestPool(){
-  assert.equal(q.f7,.005);
+  assert.equal(q.f7,.01);
   const c=q.survivorPreviewCharacter("swordsman");
   const game=new q.Is(app,q.Oc(c),{},q.yg(c),events,"prontera");
   const all=Object.fromEntries(Object.keys(q.Rs).map(id=>[id,{banned:true,cap:null}]));
