@@ -1217,7 +1217,14 @@ function verifyStartingCombatAndMonsterStats() {
       data.set(q.Cw,JSON.stringify([{...loaded,inventory:undefined,cards:undefined}]));
       const quote=q.survivorTradeQuote(loaded.id);
       assert.equal(quote(50,"sell"),50);
-      const recipes=["weapon","armor"].flatMap(type=>Array.from({length:10},(_,i)=>q.pb(type,i+1)));
+      const recipes=[];
+      for(const def of Object.values(q.Ae)){
+        const row=q.survivorOriginalEquipment[def.id];
+        if(!row||!q.au(def))continue;
+        const expected=row.Type==="Armor"?985:row.WeaponLevel===1?1010:row.WeaponLevel===2?1011:984;
+        assert.equal(q.pb(def),expected,"Wrong refining ore for "+def.id);
+        recipes.push(expected);
+      }
       assert.deepEqual(new Set(q.UU),new Set(recipes));
       assert.deepEqual(q.UU,[1010,1011,984,985]);
       const back=switchJob(switchJob(loaded,"mage"),"swordsman");

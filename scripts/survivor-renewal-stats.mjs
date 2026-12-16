@@ -277,15 +277,16 @@ export function survivorSmithQuote(group,level,current,protect,boost=rate=>rate)
 export function runSmithBatch({current,target,limit,materials,quote,ore,rng=Math.random}){
  if(!Number.isInteger(current)||current<0||current>20||!Number.isInteger(target)||target>20||target<current||
     !Number.isInteger(limit)||limit<1||limit>100)return null;
+ if(!Number.isSafeInteger(ore)||ore<=0)return null;
  const out={refine:current,tries:0,wins:0,spent:{},destroyed:false,reason:"limit"};
  while(out.refine<target&&out.tries<limit){
   const q=quote(out.refine);
   if(!q){out.reason="invalid";break}
-  const id=ore(q.target), stock=materials[id]??0;
+  const stock=materials[ore]??0;
   if(!Number.isSafeInteger(stock)||stock<q.quantity){out.reason="stock";break}
-  materials[id]=stock-q.quantity;
-  if(!materials[id])delete materials[id];
-  out.spent[id]=(out.spent[id]??0)+q.quantity;
+  materials[ore]=stock-q.quantity;
+  if(!materials[ore])delete materials[ore];
+  out.spent[ore]=(out.spent[ore]??0)+q.quantity;
   out.tries++;
   if(q.percent===100||rng()<q.percent/100){out.refine++;out.wins++;continue}
   if(q.breaking>0&&rng()<q.breaking){out.destroyed=true;out.reason="broken";break}
