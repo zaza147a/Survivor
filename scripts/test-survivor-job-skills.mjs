@@ -50,7 +50,7 @@ test('all Taiwan skill names exist and unavailable skills stay out of every norm
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
   assert.equal(Object.keys(renewal).length, 309);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
-    const job = form === 'dancer' ? 'bard' : form;
+    const job = form;
     const gender = form === 'dancer' ? 'f' : 'm';
     const catalog = abilities.survivorCatalogJobPool(job, gender);
     const pool = abilities.survivorEligibleSkills({

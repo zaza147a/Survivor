@@ -5,13 +5,12 @@ const survivorSkillFx = {
   dark: "str_devil", ghost: "str_bubble1", undead: "str_devil",
 };
 
-function survivorJobForm(job, gender) {
-  return job === "bard" && gender === "f" ? "dancer" : job;
+function survivorJobFamily(job) {
+  const row=survivorSkillTree.jobs[job];
+  return row?[...row.inherits,job]:[];
 }
-
-function survivorSourceJobPool(job, gender) {
-  const form = survivorJobForm(job, gender);
-  return [...new Set(ao(job).flatMap(id => survivorSkillCatalog.byJob[id === job ? form : id] ?? []))];
+function survivorSourceJobPool(job) {
+  return [...new Set(survivorJobFamily(job).flatMap(id => survivorSkillCatalog.byJob[id] ?? []))];
 }
 
 function survivorJobPool(job, gender) {
@@ -20,7 +19,7 @@ function survivorJobPool(job, gender) {
 
 function survivorCatalogJobPool(job, gender) {
   const source = survivorSourceJobPool(job, gender);
-  const family = ao(job);
+  const family = survivorJobFamily(job);
   const native = VE(job, []).map(row => row.id);
   const talents = Object.values(It).filter(node => family.includes(node.job))
     .flatMap(node => [node.learn, node.start?.skill]);
@@ -69,7 +68,7 @@ const survivorPreviewTargets = {
 };
 
 function survivorPreviewCharacter(form, skills = []) {
-  const id = form === "dancer" ? "bard" : form;
+  const id = form;
   const c = {...OI(id, true), id: "skill-preview", name: "技能試玩", job: id, slot: 0,
     look: {gender: form === "dancer" ? "f" : "m", hair: 1, hairColor: 0, cloth: 0}};
   // Level 1 lacks the HP for Ki Explosion. At 1 MATK the two ninja spells
@@ -126,7 +125,6 @@ function survivorMountSkillPreview() {
   for (const entry of survivorPreviewJobs) {
     const group = entry.rank === 2 ? second : base;
     group.append(new Option(La(entry, "m"), entry.id));
-    if (entry.id === "bard") group.append(new Option(La(entry, "f"), "dancer"));
   }
   job.append(base, second);
   function updateSelection() {

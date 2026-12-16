@@ -387,6 +387,10 @@ function survivorChooseWaveMonster(game,pool){
     # The skill sandbox uses only job/gender eligibility. Real gear also requires Base level.
     source = replace_once(source, 'function Ao(a,e){var t;return(!e.jobs',
                           'function survivorJobCanEquip(a,e){var t;return(!e.jobs')
+    source = replace_once(source, '(!e.gender||e.gender===a.look.gender)',
+                          '(!e.gender||e.gender===(a.job==="bard"&&e.wtype==="악기"?"m":a.job==="dancer"&&e.wtype==="채찍"?"f":a.look.gender))')
+    source = replace_once(source, 'n.id==="bard"&&e==="f"?"dancer":n.id', 'n.id')
+    source = replace_once(source, 'O.id==="bard"&&t.gender==="f"?"dancer":O.id', 'O.id')
     for item in ("X", "Ae[P.itemId]"):
         source = replace_once(source, 'Ao(t,' + item + ')?"":`<div class="error">${d("Tu job no puede usar este objeto.")}',
                               'Ao(t,' + item + ')?"":`<div class="error">${survivorEquipReason(t,' + item + ')}')
@@ -1094,12 +1098,20 @@ function survivorDropMonsterLoot(game,enemy,monster,quality,rng=ge){
     if(Zt[id])game.dropPickup("card",enemy.x-14,enemy.y+4,0,id,Gn);
   }
 }
+function survivorMonsterRange(enemy){
+  const range=survivorOriginalMonster(enemy)?.AttackRange;
+  return range>0?enemy.def.radius+32*range:0;
+}
+function survivorMonsterInterval(game,enemy){
+  const delay=survivorOriginalMonster(enemy)?.AttackDelay;
+  return delay>0?delay/1000*(enemy.survivorMvpQuickenUntil>game.time?.3:1):Infinity;
+}
 function survivorMvpAttackInterval(game,enemy){
   const original=survivorExpeditionMonster(game,enemy);
-  return original?.Modes?.Mvp&&original.AttackDelay>0?original.AttackDelay/1000*(enemy.survivorMvpQuickenUntil>game.time?.3:1):null;
+  return original?.Modes?.Mvp?survivorMonsterInterval(game,enemy):null;
 }
 function survivorMonsterMoveSpeed(enemy,time){
-  if(survivorMonsterMapping[enemy.def.id]===1511)return 0;
+  if([1511,2362].includes(survivorMonsterMapping[enemy.def.id]))return 0;
   return (enemy.survivorWalkSpeed??enemy.def.speed)*(enemy.survivorCurseUntil>time?.25:1)/(enemy.survivorMvpNpcAgiUntil>time?.5:enemy.survivorMvpAgiUntil>time?.75:1);
 }
 function survivorStatusRows(stats,game=null){
@@ -1355,7 +1367,7 @@ function survivorMvpEffectiveDefender(game,enemy,monster){
 }
 function survivorOriginalMvpBrain(enemy){
   const id=survivorMonsterMapping[enemy.def.id];
-  if(![1190,1511,2202,1086,1115,1112,1087,1150].includes(id))return null;
+  if(!survivorMvpRows[id])return null;
   const names={
     MG_FIREBOLT:"火箭術",MG_COLDBOLT:"冰箭術",MG_LIGHTNINGBOLT:"雷擊術",CR_SHIELDCHARGE:"盾擊",NPC_GROUNDATTACK:"地屬性攻擊",NPC_WATERATTACK:"水屬性攻擊",
     MC_MAMMONITE:"金錢攻擊",SM_MAGNUM:"怒爆",SM_BASH:"狂擊",MG_FIREBALL:"火球術",MG_FROSTDIVER:"冰凍術",
@@ -1366,17 +1378,25 @@ function survivorOriginalMvpBrain(enemy){
   };
   const scheduler=new RenewalMvpScheduler(survivorMvpRows[id]??[],new Set(Object.keys(names)));
   const pillars=[];
+  const heal=enemy.survivorHeal??={casts:0,readyAt:0,pendingAt:0};
   const alive=game=>!enemy.dead&&!enemy.removed&&!game.player.dead&&game.state!=="over";
-  return {update(game){
+  return {renewalId:id,update(game){
     if(!alive(game))return;
+    // Use simulation timestamps so saving during the warning neither cancels
+    // the heal nor grants a fourth cast. The timer belongs to this spawn.
+    if(heal.pendingAt>0){
+      if(game.time<heal.pendingAt)return;
+      heal.pendingAt=0;
+      enemy.hp=Math.min(enemy.maxHp,enemy.hp+9999);
+    }
     const target=game.bossTarget(enemy);
     const pos=target?.pos();
     const distance=pos?Math.hypot(pos.x-enemy.x,pos.y-enemy.y):Infinity;
     const melee=distance<=enemy.def.radius+32;
-    const state=melee?"attack":id===1511||distance>9*32?"idle":"chase";
+    const state=melee?"attack":id===1511||id===2362||distance>9*32?"idle":"chase";
     const row=scheduler.choose(game.time,{
       blocked:enemy.busyUntil>game.time||enemy.castLockUntil>game.time||enemy.stopped(game.time),
-      hasTarget:!!target,state,hpRate:enemy.hp/enemy.maxHp,
+      hasTarget:!!target,state,hpRate:enemy.hp/enemy.maxHp,heal,
       inRange:r=>r.target==="self"||r.key==="NPC_EARTHQUAKE"||r.key==="WZ_FIREPILLAR"||
         distance<=(fixedMvpAttack(r.key,r.level)?.range??mvpDirectWeaponSkill(r.key,r.level)?.range??mvpBoltSkill(r.key,r.level)?.range??(r.key.startsWith("MG_")||r.key.startsWith("WZ_")?9:0))*32,
       reactive:r=>{
@@ -1391,13 +1411,18 @@ function survivorOriginalMvpBrain(enemy){
     if(!row)return;
     const {key,level}=row;
     const warning=Math.max(1000,row.castMs);
+    if(key==="AL_HEAL"){
+      if(heal.casts>=3||game.time<heal.readyAt)return;
+      heal.casts++;
+      heal.readyAt=game.time+row.delayMs/1000;
+      heal.pendingAt=game.time+warning/1000;
+    }
     qf(game,enemy,names[key]);
     enemy.busyUntil=game.time+warning/1000+.2;
+    if(key==="AL_HEAL")return;
     if(row.target==="self"&&key!=="NPC_EARTHQUAKE"&&!fixedMvpAttack(key,level)?.selfArea){
       game.schedule(warning/1000,()=>{
         if(!alive(game))return;
-        // Pandas conf/battle/skill.conf caps monster Heal at 9999 from Lv11.
-        if(key==="AL_HEAL")enemy.hp=Math.min(enemy.maxHp,enemy.hp+9999);
         if(key==="AL_INCAGI"){
           enemy.survivorMvpAgiUntil=game.time+40+20*level;
           enemy.survivorMvpAgiBonus=2+level;
@@ -1509,7 +1534,12 @@ function survivorOriginalMvpBrain(enemy){
   }};
 }
 """
-    source = replace_once(source, 'bossBrain(e){return this.t3Boss?', 'bossBrain(e){const original=survivorOriginalMvpBrain(e);if(original)return original;return this.t3Boss?')
+    source = replace_section(source, 'bossBrain(e){return this.t3Boss?', 'setDifficulty(e){',
+                             'bossBrain(e){return survivorOriginalMvpBrain(e)??{update(){}}}')
+    source = replace_once(source, 'id:r.def.id,hp:r.hp,maxHp:r.maxHp,x:r.x,y:r.y',
+                          'id:r.def.id,hp:r.hp,maxHp:r.maxHp,x:r.x,y:r.y,...(r.survivorHeal?.casts?{survivorHeal:{...r.survivorHeal}}:{})')
+    source = replace_once(source, 'l.maxHp=i.maxHp,l.hp=i.hp,this.enemies.push(l)',
+                          'l.maxHp=i.maxHp,l.hp=i.hp,i.survivorHeal&&(l.survivorHeal={...i.survivorHeal}),this.enemies.push(l)')
     shutil.copyfile(ROOT / "scripts" / "survivor-renewal-mvp-scheduler.mjs", bundle.parent / "survivor-renewal-mvp-scheduler.mjs")
     # Track each native warning independently; ordinary monster spell cancellation never affects bosses.
     source = replace_once(source, 'function ke(a,e,t,s,n,o){const i=ei(a,t)', 'function ke(a,e,t,s,n,o){const survivorCast={cancelled:false};(e.survivorPendingCasts??=new Set()).add(survivorCast);const i=ei(a,t)')
@@ -2292,6 +2322,19 @@ if(r&&!s.final)e.onGuardHit?.();
 if(!h&&!s.final&&renewalCanonicalElement(s.element)==="Fire")delete e.survivorCrystalUntil;
 let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));
 ''')
+    # Drop native boss actions, including Snake Lord seals and their HP refund.
+    source = replace_section(source, 'const Ec={eclipse:', ',Uy={bacsojin:', 'const Ec={}')
+    source = replace_section(source, 'function YO(a,e,t,s,n,o,i){', 'function F2(a)', '')
+    source = replace_section(source, 'const R=p.def.ranged,B=', 'z&&(q=0)',
+                             'const B=!!p.def.boss,R=survivorMonsterRange(p),z=!D&&!L&&!T&&M<R&&(!this.walk||M<=90||p.los);')
+    source = replace_section(source, 'p.def.damage>0&&!(p.def.boss&&((y=Ec[p.def.id])', '&&p.attackCd<=0',
+                             'p.damage>0&&z')
+    source = replace_once(source, 'p.attackCd=survivorMvpAttackInterval(this,p)??1.4;', 'p.attackCd=survivorMonsterInterval(this,p);')
+    source = replace_once(source, 'this.hurtPlayer(p.damage,p,false,undefined,true)', 'this.hurtPlayer(p.damage,p,false,undefined,true,survivorOriginalMonster(p)?.AttackRange>3)')
+    source = replace_section(source, 'if(R&&v&&M<R.range', 'p.updateView(t,this.time)}for(const p of i)this.hatch', '')
+    source = replace_once(source, 'if(e.def.damage>0&&!c.dead&&m<e.def.radius+16', 'if(e.damage>0&&!c.dead&&m<survivorMonsterRange(e)')
+    source = replace_once(source, 'e.face(u,h),e.attackCd=1.4;', 'e.face(u,h),e.attackCd=survivorMonsterInterval(this,e);')
+    source = replace_section(source, 'const f=e.def.ranged;if(f&&!c.dead', '}netSpawn(e,t,s,n,o,i,r)', '')
     source = renewal_only_combat(source)
     # Retire the embedded article and calculator that advertised the removed curve.
     source = replace_section(source, ',q9={id:"damage",', ';function _9()', '')
@@ -2303,6 +2346,12 @@ let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
     source = renewal_damage_engine(source)
+    # Both second jobs have independent skill trees and saves.
+    source = replace_once(source, 'name:"Bard",nameF:"Dancer",', 'name:"Bard",')
+    source = replace_once(source, 'for(const t of[...tm,...sc])Wn(t,',
+                          'sc.splice(sc.findIndex(job=>job.id==="bard")+1,0,{...sc.find(job=>job.id==="bard"),id:"dancer",name:"Dancer"});for(const t of[...tm,...sc])Wn(t,')
+    source = replace_once(source, 'const e=new Set(t.jobs);for(const a of sc)',
+                          'const e=new Set(t.jobs);if(e.has("bard")){if(t.wtype==="채찍")e.delete("bard");if(t.wtype!=="악기")e.add("dancer")}for(const a of sc)')
     # Verified Divine Pride twRO names; distinguish same-name Goblin variants by native ID.
     for native_id, old_name, twro_name in (
         ("coco", "Coco", "松鼠"),
