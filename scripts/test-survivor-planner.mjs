@@ -34,7 +34,20 @@ export async function testPlanner(browser,base){
           await changed;
         }
         const cards=[...document.querySelectorAll("article")];
-        await Promise.all(cards.map(c=>c.querySelector("img")?.decode()));
+        await Promise.all(cards.map(async card=>{
+          const image=card.querySelector("img");
+          if(!image)return;
+          if(!image.complete)await new Promise(resolve=>{
+            image.addEventListener("load",resolve,{once:true});
+            image.addEventListener("error",resolve,{once:true});
+          });
+          try{
+            await image.decode();
+            if(!image.naturalWidth||!image.naturalHeight)throw Error("Empty image");
+          }catch(error){
+            throw Error([option.value,card.dataset.key,image.src,error.message].join(" "));
+          }
+        }));
         result[option.value]={
           overflow:document.documentElement.scrollWidth>innerWidth,
           keys:cards.map(c=>c.dataset.key),

@@ -120,6 +120,11 @@ page.on('pageerror',e=>{
 });
 page.on('response',response=>{
  const asset=response.url();
+ if(new URL(asset).origin===new URL(url).origin&&new URL(asset).pathname.includes("/splash/")){
+   if(!asset.startsWith(url+"splash/")||response.status()>=400)
+     evidence.failedAssets.push({id:activeSkill,phase,url:asset,status:response.status()});
+   return;
+ }
  if(!asset.startsWith(url)||!/\/assets\//.test(asset)) return;
  const status=response.status();
  if(status>=400) evidence.failedAssets.push({id:activeSkill,phase,url:asset,status});

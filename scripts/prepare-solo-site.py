@@ -1722,6 +1722,10 @@ function survivorCollectDirectReward(game,kind,value,ref,quality,src){
     ):
         source = replace_once(source, old, localized)
 
+    # The splash canvas loads images relative to the document, including on Pages.
+    source = replace_once(source, 'const IK="/splash/geffen.jpg",RK="/splash/geffen-mask.svg"',
+                          'const IK="./splash/geffen.jpg",RK="./splash/geffen-mask.svg"')
+
     # Replace Coffee's obsolete per-map Job limits and specialization instructions.
     begin = source.index('const z9={id:"progress"')
     end = source.index(',H9={id:"gear"', begin)

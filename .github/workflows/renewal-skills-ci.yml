@@ -120,6 +120,7 @@ jobs:
       matrix:
         shard: ${{ fromJSON(needs.test.outputs.browser_matrix) }}
     env:
+      SURVIVOR_QA_URL: http://127.0.0.1:8765/Survivor/
       SURVIVOR_QA_SHARD: ${{ matrix.shard }}
       SURVIVOR_QA_SHARDS: ${{ needs.test.outputs.browser_shards }}
       SURVIVOR_QA_SKILL: ${{ needs.test.outputs.browser_skills }}
@@ -133,13 +134,13 @@ jobs:
           npm install --no-save --package-lock=false playwright@1.56.1
           npx playwright install --with-deps chromium
       - name: Build isolated preview
-        run: python3 scripts/prepare-solo-site.py --output /tmp/survivor-browser-site
+        run: python3 scripts/prepare-solo-site.py --output /tmp/survivor-browser-site/Survivor
       - name: Run actual Chromium acceptance
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/survivor-browser-site > /tmp/survivor-http.log 2>&1 &
           server=$!
           trap 'kill "$server" || true' EXIT
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          for i in $(seq 1 30); do curl -fsS "${SURVIVOR_QA_URL}" >/dev/null && break; sleep 1; done
           node scripts/test-survivor-browser.mjs
       - name: Save browser evidence
         if: always()
