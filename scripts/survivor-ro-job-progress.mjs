@@ -13,20 +13,43 @@ export function initialJobProgress(job) {
 }
 export function skillPoints(progress) {return Math.max(0,(progress?.level??1)-1);}
 export function saveCurrentJob(character) {
-  const old={...character.jobProgress};
+  const old={...(character.advanced?character.highProgress:character.jobProgress)};
   const parent=secondParents[character.job], legacy=character.localSecondJob;
   // Preserve earned parent progress for saves promoted by the original client.
-  if(parent&&!old[parent]&&legacy?.base===parent&&Number.isInteger(legacy.baseJobLevel)&&legacy.baseJobLevel>=50){
+  if(!character.advanced&&parent&&!old[parent]&&legacy?.base===parent&&Number.isInteger(legacy.baseJobLevel)&&legacy.baseJobLevel>=50){
     old[parent]={...initialJobProgress(parent),level:legacy.baseJobLevel,exp:legacy.baseJobExp??0};
   }
   const previous=old[character.job]??initialJobProgress(character.job);
   return {...old,[character.job]:{...previous,level:character.jobLevel??previous.level,exp:character.jobExp??0,skills:structuredClone(character.roSkills??previous.skills),stats:structuredClone(character.stats??previous.stats),equipment:structuredClone(character.equipped??previous.equipment)}};
 }
-export function switchJob(character,target) {
-  const progress=saveCurrentJob(character);
-  if(!canSwitchJob(target,progress)) return null;
-  const next=progress[target]??initialJobProgress(target);
-  return {...character,job:target,jobLevel:next.level,jobExp:next.exp,roSkills:structuredClone(next.skills),stats:structuredClone(next.stats??{str:1,agi:1,vit:1,int:1,dex:1,luk:1}),equipped:structuredClone(next.equipment??{}),jobProgress:{...progress,[target]:next},promotion:undefined,spec:undefined};
+export const advancedNames=Object.freeze({
+  swordsman:"進階劍士",thief:"進階盜賊",archer:"進階弓箭手",
+  knight:"騎士領主",crusader:"聖殿十字軍",assassin:"十字刺客",rogue:"神行太保",hunter:"神射手"
+});
+export function rebirthRoutes(job){
+  if(!Object.hasOwn(advancedNames,job))return [];
+  return secondParents[job]?[job]:Object.keys(advancedNames).filter(id=>secondParents[id]===job);
+}
+export function advancedActive(c){
+  return c?.rebirths===1 && c.advanced===true && Object.hasOwn(advancedNames,c.rebirthJob)
+    && !!secondParents[c.rebirthJob] && [c.rebirthJob,secondParents[c.rebirthJob]].includes(c.job);
+}
+export function switchJob(character,target,advanced=false) {
+  const saved={...character,[character.advanced?"highProgress":"jobProgress"]:saveCurrentJob(character)};
+  const key=advanced?"highProgress":"jobProgress";
+  const progress=saved[key]??{};
+  if(advanced&&!advancedActive({...saved,advanced,job:target}))return null;
+  if(!canSwitchJob(target,progress))return null;
+  const next=progress[target]??{...initialJobProgress(target),...(advanced?{level:1}:{})};
+  return {...saved,advanced,job:target,jobLevel:next.level,jobExp:next.exp,roSkills:structuredClone(next.skills),
+    stats:structuredClone(next.stats??{str:1,agi:1,vit:1,int:1,dex:1,luk:1}),equipped:structuredClone(next.equipment??{}),
+    [key]:{...progress,[target]:next},promotion:undefined,spec:undefined};
+}
+export function rebirth(character,target){
+  if(!canRebirth(character)||!rebirthRoutes(character.job).includes(target))return null;
+  const parent=secondParents[target];
+  const highProgress={[parent]:{...initialJobProgress(parent),level:1,stats:{...character.stats},equipment:{...character.equipped}}};
+  return switchJob({...character,rebirths:1,rebirthJob:target,highProgress,talents:{}},parent,true);
 }
 export function inheritedSkills(character,tree) {
   const progress=saveCurrentJob(character);
@@ -86,7 +109,7 @@ export function learnJobSkill(tree,character,key,rank,auto=false) {
     }
     if(changed)progress[owner]={...progress[owner],skills};
   }
-  return {...character,roSkills:{...progress[job].skills},jobProgress:progress};
+  return {...character,roSkills:{...progress[job].skills},[character.advanced?"highProgress":"jobProgress"]:progress};
 }
 
 export const plagiarismKeys=Object.freeze(["SM_BASH","SM_MAGNUM","MG_NAPALMBEAT","MG_SOULSTRIKE","MG_COLDBOLT","MG_FROSTDIVER","MG_FIREBALL","MG_FIREWALL","MG_FIREBOLT","MG_LIGHTNINGBOLT","MG_THUNDERSTORM","AL_RUWACH","AL_HEAL","MC_MAMMONITE","AC_DOUBLE","AC_SHOWER","TF_POISON","ALL_RESURRECTION","KN_BOWLINGBASH","PR_ASPERSIO","PR_BENEDICTIO","PR_SANCTUARY","PR_TURNUNDEAD","PR_MAGNUS","WZ_FIREPILLAR","WZ_SIGHTRASHER","WZ_METEOR","WZ_JUPITEL","WZ_VERMILION","WZ_WATERBALL","WZ_FROSTNOVA","WZ_STORMGUST","WZ_EARTHSPIKE","WZ_HEAVENDRIVE","HT_LANDMINE","HT_FREEZINGTRAP","HT_BLASTMINE","HT_CLAYMORETRAP","AS_SPLASHER","AC_CHARGEARROW","TF_THROWSTONE","AL_HOLYLIGHT","RG_BACKSTAP","AM_DEMONSTRATION","AM_ACIDTERROR","CR_SHIELDCHARGE","CR_SHIELDBOOMERANG","CR_HOLYCROSS","CR_GRANDCROSS","MO_TRIPLEATTACK","MO_INVESTIGATE","MO_FINGEROFFENSIVE","MO_EXTREMITYFIST","MO_CHAINCOMBO","ITM_TOMAHAWK","TK_JUMPKICK","NJ_ZENYNAGE","NJ_TATAMIGAESHI","NJ_KASUMIKIRI","NJ_SHADOWJUMP","NJ_KIRIKAGE","NJ_UTSUSEMI","NJ_KOUENKA","NJ_KAENSIN","NJ_BAKUENRYU","NJ_HYOUSENSOU","NJ_HYOUSYOURAKU","NJ_HUUJIN","NJ_RAIGEKISAI","NJ_KAMAITACHI","KN_CHARGEATK","AS_VENOMKNIFE","WZ_SIGHTBLASTER","HT_PHANTASMIC","MO_KITRANSLATION","KO_MUCHANAGE"]);
@@ -107,4 +130,12 @@ export function oreRefineRate(character,base){
  if(!Number.isFinite(base)||base<0)return 0;
  const bonus=character?.job==="blacksmith"&&(inheritedSkills(character).ore_discovery??0)>0;
  return Math.min(100,Math.round(base*(bonus?1.1:1)*1e8)/1e8);
+}
+
+// The limit belongs to the character, irrespective of the currently equipped job.
+export function canRebirth(character) {
+  return (character?.rebirths ?? 0) === 0
+    && Number.isInteger(character?.level) && character.level >= 99
+    && Number.isInteger(character.jobLevel) && character.jobLevel >= 50
+    && rebirthRoutes(character.job).length>0;
 }

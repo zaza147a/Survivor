@@ -1,7 +1,7 @@
 // rAthena Renewal 1c3305835acb7387463b9e1395c2b58082bc8a1b, GPL-3.0-or-later.
 // db/re/job_exp.yml (indexed by current level), level_penalty.yml and mob_db.yml.
 // The last entry is the capped level's placeholder and is never charged.
-import {secondParents} from "./survivor-ro-job-progress.mjs";
+import {advancedActive,secondParents} from "./survivor-ro-job-progress.mjs";
 
 const base = [0,
   548,894,1486,2173,3152,3732,4112,4441,4866,5337,
@@ -48,7 +48,15 @@ const extended = [0,
 const higher = [[16,40],[15,115],[14,120],[13,125],[12,130],[11,135],[10,140],[9,135],[8,130],[7,125],[6,120],[5,115],[4,110],[3,105]];
 const lower = [[-31,10],[-26,35],[-21,60],[-16,85],[-11,90],[-6,95]];
 
+const highFirst=[0, 100, 200, 350, 550, 800, 1100, 1450, 1850, 2300, 2800, 3350, 3950, 4600, 5300, 6050, 6850, 7700, 8600, 9550, 10550, 11600, 12700, 13850, 15050, 16300, 17600, 18950, 20350, 21800, 23300, 24850, 26450, 28100, 29800, 31550, 33350, 35200, 37100, 39050, 41050, 43100, 45200, 47350, 49550, 51800, 54100, 56450, 58850, 61300, 99999];
+const highSecond=[0, 1354, 1624, 1949, 2339, 2807, 3368, 4042, 4850, 5820, 6984, 8381, 10057, 12069, 14483, 17379, 20855, 25026, 30031, 36037, 43245, 51894, 55163, 58638, 62333, 66260, 70434, 74871, 79588, 84602, 89932, 95598, 101620, 108023, 114828, 122062, 129752, 137926, 146616, 155853, 165671, 176109, 187203, 198997, 211534, 224861, 239027, 254086, 270093, 287109, 305197, 324424, 344863, 366589, 389684, 414234, 440331, 468072, 497561, 528907, 562228, 597649, 635300, 675324, 717870, 763096, 811171, 862274, 916598, 974343, 999999];
 function jobTable(job){
+  if(typeof job==="object"&&job){
+    if(advancedActive(job))return secondParents[job.job]?highSecond:highFirst;
+    job=job.job;
+  }
+  if(job==="highFirst")return highFirst;
+  if(job==="highSecond")return highSecond;
   if(job==="star_gladiator")return star;
   if(job==="ninja"||job==="gunslinger")return extended;
   return Object.hasOwn(secondParents,job)?second:first;
@@ -154,7 +162,8 @@ export function advance(level,exp,gain,cost,cap){
 export class CharacterExperience {
   constructor(character){
     this.jobId=character.job;
-    this.jobMax=jobCap(this.jobId);
+    this.advanced=advancedActive(character);
+    this.jobMax=jobCap(character);
     this.startLevel=character.level;
     this.startExp=character.exp??0;
     this.startJobLevel=character.jobLevel??1;
@@ -165,7 +174,7 @@ export class CharacterExperience {
   restoreProgress(){
     [this.level,this.exp]=advance(this.startLevel,this.startExp,this.base,baseCost,99);
     [this.jobLevel,this.jobExp]=advance(this.startJobLevel,this.startJobExp,this.job,
-      level=>jobCost(level,this.jobId),this.jobMax);
+      level=>jobCost(level,this.advanced?(secondParents[this.jobId]?"highSecond":"highFirst"):this.jobId),this.jobMax);
   }
   kill(monsterLevel,baseReward,jobReward,mvpReward=0){
     const percent=expPercent(this.level,monsterLevel);
@@ -176,6 +185,6 @@ export class CharacterExperience {
     this.job+=jobGain;
     [this.level,this.exp]=advance(this.level,this.exp,baseGain,baseCost,99);
     [this.jobLevel,this.jobExp]=advance(this.jobLevel,this.jobExp,jobGain,
-      level=>jobCost(level,this.jobId),this.jobMax);
+      level=>jobCost(level,this.advanced?(secondParents[this.jobId]?"highSecond":"highFirst"):this.jobId),this.jobMax);
   }
 }

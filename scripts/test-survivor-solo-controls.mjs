@@ -284,3 +284,16 @@ test("a ranged player can stop earlier, ignoring dead, hidden and removed target
     delete target[prop];
   }
 });
+
+import {canRebirth, firstJobs, secondParents} from "./survivor-ro-job-progress.mjs";
+
+test("rebirth tests current Job and Base independently for every playable job",()=>{
+  for (const job of [...firstJobs,...Object.keys(secondParents)]) {
+    const c={job,level:99,jobLevel:50};
+    assert.ok(canRebirth(c));
+    assert.ok(canRebirth({...c,jobLevel:60}));
+    assert.equal(canRebirth({...c,level:98}),false);
+    assert.equal(canRebirth({...c,jobLevel:49,jobProgress:{mage:{level:50}}}),false);
+    assert.equal(canRebirth({...c,rebirths:1}),false);
+  }
+});
