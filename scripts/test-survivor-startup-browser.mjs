@@ -20,6 +20,9 @@ const server=createServer((req,res)=>{
     const count=(attempts.get(path)??0)+1;
     attempts.set(path,count);
     broken??=path;
+    // Evict only the pack under test. A warm force-cache hit otherwise
+    // bypasses the simulated 404 entirely on the second navigation.
+    if(path===broken)res.setHeader("Cache-Control","no-store");
     if(path===broken&&(permanent||count===1)){
       res.writeHead(permanent?404:503).end();return;
     }
