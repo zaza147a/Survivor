@@ -72,7 +72,7 @@ function summary(t,r){
  if(t==='mobs')return 'Lv.'+r.lv+' · '+elem(r);
  if(t==='skills')return 'Lv.'+r.max;
  if(t==='classes')return r.parent?db.classes[r.parent].name+' 50':'初始職業';
- return r.weaponType??r.slot??'';
+ return [r.weaponType??r.slot,r.gearLevel].filter(Boolean).join(' · ');
 }
 function tile(t,k,sub){
  const r=db[t][k];return '<a class="tile" href="'+route(t,k)+'">'+thumb(r)+'<span><b>'+esc(r.name)+'</b><small>'+esc(sub??summary(t,r))+'</small></span></a>';
@@ -103,7 +103,7 @@ function mobPage(r){
 }
 function itemPage(r){
  const sources=entries(db.mobs).flatMap(([k,m])=>m.drops.filter(d=>d.type===type&&String(d.key)===id).map(d=>tile('mobs',k,'Lv.'+m.lv+' · '+d.rate/100+'%')));
- return hero(r,labels[type]+' #'+id,r.slot+(r.weaponType?' · '+r.weaponType:'')+(type==='gear'?' · '+r.sockets+' 孔':''))+
+ return hero(r,labels[type]+' #'+id,r.slot+(r.weaponType?' · '+r.weaponType:'')+(type==='gear'?' · '+r.gearLevel+' · '+r.sockets+' 孔':''))+
  title('效果與條件')+r.desc.map(line=>'<p>'+esc(line)+'</p>').join('')+
  title('掉落來源')+grid(sources)+'<p class="line"><a href="#guide/card">如何插卡與拆卡 →</a></p>';
 }
@@ -165,7 +165,7 @@ const tabs=Object.keys(labels);
 const links=tabs.flatMap(t=>entries(db[t]).map(([k,r])=>{
  const group=r.region??r.slot??(t==='mobs'?el(r.element):t==='skills'?r.jobs.map(j=>db.classes[j].name):t==='classes'?(r.parent?'轉職職業':'初始職業'):'');
  const tags=Array.isArray(group)?group:[group];
- const haystack=[r.name,r.code,r.en,r.key,r.num,k,...tags,r.weaponType,r.race,...(r.desc??[])].join(' ').toLowerCase();
+ const haystack=[r.name,r.code,r.en,r.key,r.num,k,...tags,r.weaponType,r.gearLevel,r.race,...(r.desc??[])].join(' ').toLowerCase();
  return {t,k,r,tags,haystack};
 }));
 function list(){

@@ -18,7 +18,7 @@ const f=()=>{
    const q=offer(item,i);
    return '<span class="'+(i<current?'done':i===current?'next':'')+(q.percent<100?' risk':'')+'">+'+q.target+'<b>'+q.percent+'%</b></span>';
  }).join("");
- box.innerHTML='<div class="eq-item"><img class="big" src="'+Ee(item.itemId)+'"><div class="eq-info"><b style="color:'+l(item)+'">'+Ns(ea(item))+'</b>'+u(item)+'<div class="muted">'+(def.slot==="weapon"?"武器":"防具")+"等級 "+survivorSmithLevel(def)+" · 全程使用 "+Ns(kt(pb(def)))+"</div>"+
+ box.innerHTML='<div class="eq-item"><img class="big" src="'+Ee(item.itemId)+'"><div class="eq-info"><b style="color:'+l(item)+'">'+Ns(ea(item))+'</b>'+u(item)+'<div class="muted">'+survivorGearLabel(survivorGearCode(def))+" · 全程使用 "+Ns(kt(pb(def)))+"</div>"+
    '<div class="base-stats">'+['atk','matk','def'].filter(k=>stats[k]||next?.[k]).map(k=>k.toUpperCase()+' '+stats[k]+(next?' → '+next[k]:'')).join(' · ')+'</div></div></div>'+
    '<div class="ref-ladder">'+ladder+'</div>'+n;
  if(current>=20){box.insertAdjacentHTML("beforeend",'<div class="ref-safe">已達精煉上限 +20</div>');return}
