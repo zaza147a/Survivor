@@ -311,6 +311,8 @@ function survivorRenderSkillOptions(focusId) {
   const list = document.getElementById("solo-skill-list");
   const reset = document.getElementById("solo-skill-reset");
   const scrollTop = panel.scrollTop;
+  const bulk=document.getElementById("solo-chest-actions");
+  bulk.hidden=true;
   const kind = survivorCardKind;
   const chest = kind === "chest";
   const support = kind === "support";
@@ -319,6 +321,8 @@ function survivorRenderSkillOptions(focusId) {
   const label = support ? "輔助技能" : chest ? "寶箱物品" : "技能";
   const heading=panel.querySelector(".solo-skill-heading");
   if(heading){heading.children[0].textContent=support?"順序":"選卡";heading.classList.toggle("solo-support",support);heading.children[2].textContent=support?"技能等級":"等級上限";heading.children[3].textContent=support?"":"星標";heading.children[4].textContent=support?"":"放逐";}
+  panel.classList.toggle("solo-chest",chest);
+  if(chest)heading.children[4].textContent="狀態";
   document.getElementById("solo-card-name").textContent = label;
   for (const button of document.querySelectorAll("#solo-card-kind [data-solo-kind]")) {
     button.setAttribute("aria-pressed", String(button.dataset.soloKind === kind));
@@ -350,8 +354,25 @@ function survivorRenderSkillOptions(focusId) {
   const rules = soloRules(preferences, job, kind);
   const order = [...new Set([...previous, ...items.keys()])].filter(id => items.has(id));
   help.textContent = Ju(character) + "｜星標優先，其次看順位。"
-    + (chest ? "Lv 1 為新物品（+0），上限留空即不限。" : "勾選「攜帶」可加入下次進場的抽卡池。局內選到技能卡後才能施放。準備技請至「輔助技能」勾選。"+survivorCastHelp);
+    + (chest ? "先全部放逐，再點「已放逐」開啟想要的物品。等級上限 1 代表只拿一次（+0），留空不限。達標後不再抽到。" : "勾選「攜帶」可加入下次進場的抽卡池。局內選到技能卡後才能施放。準備技請至「輔助技能」勾選。"+survivorCastHelp);
   panel.hidden = false;
+  const showCount=()=>{
+    const current=soloRules(survivorUi.preferences,job,"chest");
+    const count=order.filter(id=>!current[id]?.banned).length;
+    bulk.querySelector("span").textContent=count?"已啟用 "+count+" / "+order.length:"尚未啟用物品";
+  };
+  if(chest){
+    bulk.hidden=false;
+    showCount();
+    for(const button of bulk.querySelectorAll("button")){
+      button.onclick=()=>{
+        const latest=survivorUi.preferences;
+        const updated=soloSetChestBans(soloRules(latest,job,"chest"),order,button.dataset.ban==="all");
+        survivorUi.update({chestRules:{...latest.chestRules,[job]:updated}});
+        survivorRenderSkillOptions();
+      };
+    }
+  }
   const hasCastRules=()=>!chest&&Object.keys(survivorCastRules(character)).some(survivorAttackCard);
   reset.hidden = !hasCastRules() && !previous.length && !Object.keys(rules).length && (chest||!preferences.aspectPriorities?.[job]?.length);
   reset.textContent = "重設本職業" + label + "設定";
@@ -435,7 +456,7 @@ function survivorRenderSkillOptions(focusId) {
     row.append(rank, label, cap);
     for (const [key, labelText, off, on] of [
       ["star", "星標", "☆", "★"],
-      ["banned", "放逐", "○", "×"],
+      ["banned", "放逐", chest?"已啟用":"○", chest?"已放逐":"×"],
     ]) {
       const button = document.createElement("button");
       button.type = "button";
@@ -451,6 +472,7 @@ function survivorRenderSkillOptions(focusId) {
         const enabled = button.getAttribute("aria-pressed") !== "true";
         changeRule({[key]: enabled});
         show(enabled);
+        if(chest&&key==="banned")showCount();
       };
       row.append(button);
     }
@@ -480,7 +502,7 @@ function survivorAutoDeity(game, skills) {
 function survivorChestBans(game) {
   if (!survivorNormalRun(game)) return game.banishedItems;
   const rules = soloRules(survivorUi.preferences, game.classDef.id, "chest");
-  return new Set([...game.banishedItems, ...Object.keys(rules).filter(id => rules[id].banned)]);
+  return soloChestBans(game.runItems.slots,rules,game.banishedItems);
 }
 
 function survivorChooseChestCard(game, hand) {

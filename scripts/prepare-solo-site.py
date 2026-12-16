@@ -341,7 +341,7 @@ function survivorChooseWaveMonster(game,pool){
 """
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
-        'import {bindSoloControls,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
+        'import {bindSoloControls,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
         'import {renewalMonsterRecord,renewalEffectiveMonsterStats,renewalAttributeRate} from "./survivor-renewal-stats.mjs";\n'
         "const survivorMonsterCatalog = "
         + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"], ensure_ascii=False, separators=(",", ":"))
@@ -1209,6 +1209,14 @@ function survivorRefreshRenewalStats(stats){
                           'i&&!survivorExpeditionMonster(this,o)?.Modes?.Mvp&&(o.maxHp=o.hp=Math.max(1,Math.round(o.maxHp*i/n.hp)))')
     source = replace_once(source, 'i.boss&&this.bossBrains.set(u,this.bossBrain(u)),this.enemies.push(u)',
                           'survivorApplyMonsterSpawnStats(this,u),i.boss&&this.bossBrains.set(u,this.bossBrain(u)),this.enemies.push(u)')
+    # Ordinary upgrade chests use the same rate in live and local reward simulation.
+    source = replace_once(source, 'f7=.0025,g7=', 'f7=.005,g7=')
+    # Recheck an open hand after settings change. A banked chest with no
+    # remaining choices should refund its prepaid Zeny like an empty live chest.
+    source = replace_once(source,'chooseChest(e){if(e||(this.zeny+=this.openingCost)',
+                          'chooseChest(e){if(e&&survivorNormalRun(this)&&survivorChestBans(this).has(e.item))e=null;if(e||(this.zeny+=this.openingCost)')
+    source = replace_once(source,'this.bankedChests.shift(),t=this.rollChest();if(!t.length){this.gainExp(30);',
+                          'this.bankedChests.shift(),t=this.rollChest();if(!t.length){this.zeny+=e;this.chestsOpened=Math.max(0,this.chestsOpened-1);this.gainExp(30);')
     # Keep chests, meat and gems on the run's normal reward path.
     source = replace_once(source, 'const c=i*(this.coop&&!e.elite&&!e.def.boss?',
                           'const renewalLoot=survivorExpeditionMonster(this,e);const c=i*(this.coop&&!e.elite&&!e.def.boss?')
@@ -2674,6 +2682,11 @@ for (const [id, node] of Object.entries(Js)) {
         #options:not(.hidden) { z-index:11000; }
         #solo-card-kind { display:flex; gap:4px; margin:10px 0 6px; }
         #solo-card-kind button[aria-pressed="true"] { background:#d7e4ff; color:#193d86; border-color:#587dc6; }
+        #solo-chest-actions:not([hidden]) {display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+        #solo-chest-actions span {margin-left:auto;color:#254582;font-size:12px}
+        #solo-skill-panel.solo-chest .solo-skill-grid {grid-template-columns:36px minmax(0,1fr) 54px 28px 56px}
+        #solo-skill-panel.solo-chest li button:last-child {color:#11664d;background:#e6f8ee;border-color:#91cdb0}
+        #solo-skill-panel.solo-chest li.solo-banished button:last-child {color:#784337;background:#fff1ee;border-color:#d7aaa0}
         #solo-skill-help { margin:0 0 8px; }
         #solo-skill-panel { max-height:min(40dvh,20rem); overflow:auto; }
         .solo-skill-grid {
@@ -2720,6 +2733,11 @@ for (const [id, node] of Object.entries(Js)) {
               <button class="ro-btn small" type="button" data-solo-kind="support" aria-pressed="false">輔助技能</button>
             </div>
             <p id="solo-skill-help" role="status"></p>
+            <div id="solo-chest-actions" hidden>
+              <button class="ro-btn small" type="button" data-ban="all">全部放逐</button>
+              <button class="ro-btn small" type="button" data-ban="none">全部解除</button>
+              <span role="status"></span>
+            </div>
             <div id="solo-skill-panel" hidden>
               <div class="solo-skill-grid solo-skill-heading" aria-hidden="true">
                 <span>順位</span><span id="solo-card-name">技能</span><span>等級上限</span><span>星標</span><span>放逐</span>

@@ -134,6 +134,23 @@ export function chooseSoloBuild(hand, {allows, pick, redraw, constrained}) {
   return refreshed.length ? pick(refreshed) : null;
 }
 
+// Keep per-item caps and stars when changing the whole job's chest pool.
+export function soloSetChestBans(rules,ids,banned){
+  const next={...rules};
+  for(const id of ids)next[id]={...rules[id],banned};
+  return next;
+}
+
+export function soloChestBans(slots,rules,runBans){
+  const excluded=new Set(runBans);
+  for(const [id,rule] of Object.entries(rules))if(rule.banned)excluded.add(id);
+  for(const {item,vals} of slots.values()){
+    const cap=rules[item]?.cap;
+    if(cap>0&&vals.length>=cap)excluded.add(item);
+  }
+  return excluded;
+}
+
 export function soloChestAllowed(slots, rules, banned, card) {
   const equipped = slots.get(card.slot);
   return (!equipped || equipped.item === card.item) && !banned.has(card.item)
