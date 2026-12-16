@@ -890,7 +890,7 @@ function survivorApplyMonsterSpawnStats(game,enemy){
   if(game.script?.survivorSourcePlan){
     const final=game.script.survivorSourcePlan.final;
     const isFinal=game.scriptSecs()>=600&&enemy.def.id===final.id;
-    enemy.survivorGrowth=isFinal?1:ordinaryMonsterGrowth(game.scriptSecs());
+    enemy.survivorGrowth=isFinal||original.Modes?.Mvp||enemy.def.boss==="mvp"?1:ordinaryMonsterGrowth(game.scriptSecs());
     const eliteScale=isFinal&&final.kind==="elite"?5:enemy.elite?5:1;
     enemy.maxHp=enemy.hp=Math.max(1,Math.round(original.Hp*game.mobHp*enemy.survivorGrowth*eliteScale));
     const raw=renewalMonsterAttackRoll(renewalEffectiveMonsterStats(original,game.time),"weapon",.5);
