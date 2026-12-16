@@ -128,6 +128,7 @@ function survivorMountSkillPreview() {
     group.append(new Option(La(entry, "m"), entry.id));
   }
   job.append(base, second);
+  survivorMountArtPreview();
   function updateSelection() {
     count.textContent = "已選 " + selected.size + "／" + survivorPreviewLimit + " 招";
     start.disabled = selected.size === 0 || !!survivorPreview;
@@ -194,9 +195,9 @@ function survivorMountSkillPreview() {
   if (new URLSearchParams(location.search).get("skills") === "demo") show();
 }
 
-async function survivorStartPreview(form, skills, reopen) {
+async function survivorStartPreview(form, skills, reopen, visual=null) {
   if (survivorPreview || W || ce) throw Error("Session already active");
-  if(!skills.length || skills.some(id=>!survivorRenewalAllowed(id))) throw new RangeError("請選擇可試玩的技能。");
+  if((!visual&&!skills.length) || skills.some(id=>!survivorRenewalAllowed(id))) throw new RangeError("請選擇可試玩的技能。");
   const c = survivorPreviewCharacter(form, skills);
   const targetId = skills.map(id => survivorPreviewTargets[id]).find(Boolean) ?? "poring";
   if (!survivorEquipPreviewWeapons(c,skills)) throw new RangeError("所選技能需要不同裝備，請分開試用。");
@@ -210,7 +211,8 @@ async function survivorStartPreview(form, skills, reopen) {
   if (skills.some(id => id === "brandish_spear" || id === "peco" || id === "ro_kn_cavaliermastery")) {
     c.roSkills = {...c.roSkills, peco: 1};
   }
-  const gear = Qs(c);
+  if(visual)c.look.gender=visual.sex;
+  const gear = visual?{}:Qs(c);
   const room = {speed: 1, rewardSettings: {}, game: null};
   survivorPreview = coffeeTraining = room;
   const dock = survivorPreviewElement("dock");
@@ -254,9 +256,11 @@ async function survivorStartPreview(form, skills, reopen) {
     // str() starts loading but returns data synchronously; await its actual texture promise.
     const poisonReact = skills.includes("ro_as_poisonreact");
     const skillAssets = [...survivorCombatEffectAssets(new Set(skills))];
+    if(visual?.fx)skillAssets.push(visual.fx);
+    await Promise.all(skillAssets.map(survivorPrepareArt));
     const impactStrs = skillAssets.filter(fx => re.strs.has(fx));
     const [sheets] = await Promise.all([
-      Ta(Cn(c), c.look, gear), re.loadMap("endless"),
+      Ta(visual?.body??Cn(c), c.look, gear), re.loadMap("endless"),
       re.loadSheets([...new Set([...eW(coffeeTrainingScript(targetId)), "fx_angelwing", "fx_angelfeather",
         ...skillAssets.filter(fx => re.sheets.has(fx))])]),
       Promise.all(impactStrs.map(async fx => {
@@ -325,6 +329,13 @@ async function survivorStartPreview(form, skills, reopen) {
     for(const kind of ["wind","converter","arrow"]){const selector=survivorPreviewElement("attack-element-"+kind);const change=selector.onchange;selector.onchange=()=>{change?.();if(survivorPreview===room&&basicWeapon)basicWeapon.timer=0;};}
     survivorPreviewElement("active").textContent = La(_e(c.job), c.look.gender) + " · " + skills.map(id => d(we[id].name)).join("、") +
       " · 目標：" + d(Xe[targetId].name);
+    if(visual)survivorPreviewElement("active").textContent=visual.label;
+    for(const control of dock.querySelectorAll("button,select")){
+      if(!control.id.endsWith("-back")&&control!==speed){
+        if(visual)control.hidden=true;
+        else if(["survivor-preview-hit","survivor-preview-level"].includes(control.id))control.hidden=false;
+      }
+    }
     speed.onchange = () => { room.speed = Number(speed.value); };
     const relocation=survivorPreviewElement("relocation");
     relocation.hidden=!loadout.survivorRelocation;
@@ -360,7 +371,15 @@ async function survivorStartPreview(form, skills, reopen) {
         if (!react?.boost || react.until <= game.time) basicWeapon.timer = 1e8;
       }
       game.advance(ticker.deltaMS * room.speed / 1000);
+      if(visual&&game.time>=(room.nextArt??0)){
+        survivorShowArt(game,visual);
+        room.nextArt=game.time+2.5;
+      }
       game.renderWorld();
+      if(visual){
+        telemetry.textContent=visual.fx?"特效展示 · 每 2.5 秒重播":"被動技能 · 外觀展示";
+        return;
+      }
       if ((room.nextUpdate ?? -1) > game.time) return;
       const measured = skills.includes("abracadabra") ? new Set([...skills, ...Object.keys(survivorHindsightRequirements)]) : skills;
       const damageBySkill = Object.fromEntries(Array.from(measured, id => {

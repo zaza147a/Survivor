@@ -2471,6 +2471,8 @@ function survivorCreditRunZeny(character,result){
     source += "\nconst survivorHighData="+(ROOT / "scripts/survivor-rebirth-skills.json").read_text(encoding="utf-8")+";\n"
     source += (ROOT / "scripts/survivor-rebirth.js").read_text(encoding="utf-8")
     source += (ROOT / "scripts/survivor-emperor.js").read_text(encoding="utf-8")
+    source += (ROOT / "scripts/survivor-advanced-art.js").read_text(encoding="utf-8")
+    source = replace_once(source, 'function Cn(a){const e=a.promotion??a.job;', 'function Cn(a){const body=survivorBody(a);if(body)return body;const e=a.promotion??a.job;')
     # No campaign routes, skip rewards, or campaign save prompts in solo mode.
     source = replace_once(source, 'delete pt.goblin_camp;', 'delete pt.sunken_story;delete pt.prt_castle;delete pt.goblin_camp;')
     for token in ['story:"sunken_story",', '["sunken_story","Historia del Barco hundido",2],',
@@ -2987,12 +2989,23 @@ for (const [id, node] of Object.entries(Js)) {
       <section></section></div></body>''')
     preview = (ROOT / "scripts" / "survivor-skill-preview.html").read_text(encoding="utf-8")
     html = replace_once(html, "</body>", preview + "\n</body>")
-    button = '<button class="ro-btn survivor-preview-entry" id="survivor-preview-entry" type="button">一二轉技能試玩</button>'
+    button = '<button class="ro-btn survivor-preview-entry" id="survivor-preview-entry" type="button">技能試玩與職業外觀</button>'
     html = re.sub(r'(<button [^>]*id="sp-play".*?</button>)', r'\1' + button, html, count=1)
     entry.write_text(html, encoding="utf-8")
 
     assets = client / "assets" / "manifest.json"
     asset_catalog = json.loads(assets.read_text(encoding="utf-8"))
+    advanced = json.loads((client / "assets/advanced/catalog.json").read_text(encoding="utf-8"))
+    asset_catalog["characters"]["bodies"].update(advanced["bodies"])
+    asset_catalog["icons"].update(advanced["icons"])
+    asset_catalog["advancedEffects"] = advanced["str"]
+    asset_catalog["advancedJobs"] = advanced["jobs"]
+    for category in ("weapons", "shields", "dual"):
+        overlay = asset_catalog["equipment"].get(category, {})
+        for body, basic in {"lord_knight":"knight", "sniper":"hunter", "paladin":"crusader",
+                            "assassin_cross":"assassin", "stalker":"rogue", "star_emperor":"star_gladiator"}.items():
+            if basic in overlay:
+                overlay.setdefault(body,overlay[basic])
     for entry in priority:
         native, card = entry["id"], str(entry["card"])
         asset_catalog["sprites"][native] = f"sprites/{native}.json"

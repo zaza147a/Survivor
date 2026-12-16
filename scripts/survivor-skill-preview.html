@@ -1,4 +1,9 @@
 <style>
+  #survivor-preview-art:not([hidden]) { display:grid;gap:12px;padding:14px;background:#eff5ff;border:1px solid #bbceef;border-radius:12px }
+  #survivor-preview-art label {display:flex;gap:10px;align-items:center;white-space:nowrap}
+  #survivor-preview-art select {flex:1;min-width:0;max-width:100%;padding:8px;border-radius:8px;border:1px solid #91afe2;background:white;color:#203d80}
+  #survivor-preview-art-icon {width:24px;height:24px;image-rendering:pixelated}
+  #survivor-preview-toggle-art {margin:8px 0}
   #splash[hidden], #survivor-preview-panel[hidden], #survivor-preview-dock[hidden] { display:none; }
   body:has(#survivor-preview-dock:not([hidden])) #sp-top { display:none; }
   .survivor-preview-entry { width:100%; margin-top:8px; }
@@ -57,11 +62,21 @@
   <div class="survivor-preview-window">
     <header class="survivor-preview-header">
       <div>
-        <h2 id="survivor-preview-title">Survivor 一二轉技能試玩</h2>
-        <p>自由搭配最多 3 招，在訓練木樁實測。試玩使用獨立角色。</p>
+        <h2 id="survivor-preview-title">Survivor 技能試玩</h2>
+        <p>一二轉可搭配最多 3 招。試玩與外觀展示均使用獨立角色。</p>
       </div>
       <button id="survivor-preview-close" class="ro-btn" type="button">關閉</button>
     </header>
+    <button class="ro-btn small" type="button" id="survivor-preview-toggle-art">進階外觀與特效</button>
+    <section id="survivor-preview-art" hidden>
+      <label>職業<select id="survivor-preview-body"></select></label>
+      <label>外觀<select id="survivor-preview-sex"><option value="m">男</option><option value="f">女</option></select></label>
+      <label>技能<img id="survivor-preview-art-icon" alt=""><select id="survivor-preview-visual"></select></label>
+      <label>動畫<select id="survivor-preview-part"></select></label>
+      <output id="survivor-preview-art-status"></output>
+      <button id="survivor-preview-play-art" class="ro-btn primary" type="button">進入展示場</button>
+    </section>
+    <div id="survivor-preview-regular">
     <div class="survivor-preview-fields">
       <label>職業 <select id="survivor-preview-job"></select></label>
       <label>找技能 <input id="survivor-preview-search" type="search" placeholder="名稱或技能 ID"></label>
@@ -72,7 +87,7 @@
       <output id="survivor-preview-count"></output>
       <button id="survivor-preview-start" class="ro-btn primary" type="button" disabled>進入試玩場</button>
     </footer>
-    <p id="survivor-preview-notice" role="status"></p>
+    <p id="survivor-preview-notice" role="status"></p></div>
   </div>
 </section>
 <section id="survivor-preview-dock" aria-label="試玩場控制" hidden>

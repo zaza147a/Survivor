@@ -1335,6 +1335,11 @@ const survivorSupportCastFx=Object.freeze({"blessing":"fx_blessing","angelus":"s
 const survivorSupportPreloadFx=Object.freeze({"concentration":"str_concentration","angelus":"str_angelus","blessing":"fx_blessing","decrease_agi":"str_dust","heal":"str_holyhit","increase_agi":"fx_blessing","potion_pitcher":"str_holyhit","cloaking":"fx_smoke","ro_bs_hammerfall":"fx_stun","ro_gs_glittering":"fx_coin","ro_gs_increasing":"fx_blessing","crazy_uproar":"str_loud","energy_coat":"str_energycoat","stone_curse":"str_stonecurse","ro_mo_bodyrelocation":"fx_smoke","endure":"str_guardstance","provoke":"str_provoke","hiding":"fx_smoke","ro_wz_icewall":"fx_freeze","ro_wz_quagmire":"str_dust"});
 function survivorCombatEffectAssets(ids) {
   const assets = new Set([...ids].flatMap(id=>[survivorRenewalImpactFx[id],survivorSupportPreloadFx[id]]).filter(Boolean));
+  for(const id of ids){
+    const key=id.startsWith("ro_sj_")?id.slice(3):"";
+    const fx=key&&re.manifest?.advancedJobs?.star_emperor?.skills[key]?.effects[0]?.id;
+    if(fx)assets.add(fx);
+  }
   // Shared physical and elemental impacts cover runtime weapon/element changes.
   if(ids.size)for(const fx of ["str_dkhit","str_firehit","str_waterhit","str_windhit1","str_holyhit","str_invenom","str_dust"])assets.add(fx);
   if(ids.has("ro_as_poisonreact"))assets.add(survivorRenewalImpactFx.envenom);
@@ -1353,11 +1358,34 @@ function survivorCombatEffectAssets(ids) {
   return assets;
 }
 
+// Load STR metadata once per requested effect. The engine owns texture loading,
+// caching and projection, just as for the original jobs.
+const survivorArtLoading=new Map();
+function survivorPrepareArt(id){
+  const file=re.manifest?.advancedEffects?.[id];
+  if(!file||re.strs.has(id))return Promise.resolve();
+  if(!survivorArtLoading.has(id)){
+    const load=async()=>{
+      const url="assets/"+file, dir=url.slice(0,url.lastIndexOf("/")+1);
+      const response=await fetch(url);
+      if(!response.ok)throw Error("特效載入失敗 "+id);
+      const {fps,layers}=await response.json();
+      re.strs.set(id,{
+        data:{fps,ready:false,layers:layers.map(l=>({keys:l.keys,frames:l.tex.length,tex:[]}))},
+        urls:layers.map(l=>l.tex.map(name=>dir+name)),loading:null
+      });
+    };
+    survivorArtLoading.set(id,load().finally(()=>survivorArtLoading.delete(id)));
+  }
+  return survivorArtLoading.get(id);
+}
+
 async function survivorPreloadCombatEffects(loadout){
   const assets = survivorCombatEffectAssets(new Set([
     ...Object.keys(loadout.survivorAttackRanks ?? {}),
     ...Object.keys(loadout.survivorSupportRanks ?? {}),
   ]));
+  await Promise.allSettled([...assets].map(survivorPrepareArt));
   const sheets = [...assets].filter(fx=>re.sheets.has(fx));
   const strLoads = [...assets].filter(fx=>re.strs.has(fx)).map(async fx=>{
     re.str(fx);
@@ -3818,7 +3846,11 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     if (at <= 0) strike(i);
     else game.schedule(at, () => strike(i));
   }
-  if(skill.key?.startsWith("SJ_"))survivorEmperorFinish(game,skill.key);
+  if(skill.key?.startsWith("SJ_")){
+    const fx=re.manifest?.advancedJobs?.star_emperor?.skills[skill.key.toLowerCase()]?.effects[0]?.id;
+    if(fx&&re.strs.get(fx)?.data.ready)coffeePlayImpact(game,skill.target==="Self"?game.player:target??game.player,fx);
+    survivorEmperorFinish(game,skill.key);
+  }
   if (weapon.id === "double_strafe" && !weapon.survivorEquipmentProcRank && survivorSpiritActive(game,"ro_sl_hunter")) game.survivorBeastComboUntil=game.time+2;
   if (skill.behavior === "magnum") {
     game.survivorFireEnd = game.time + survivorRenewalValue(skill.duration2, rank, 10000) / 1000;

@@ -1,4 +1,4 @@
-// Star Emperor uses the Star Gladiator body and weapon rules. The five
+// Star Emperor keeps the Star Gladiator weapon rules. The five
 // versus-only skills are explicitly adapted to solo monsters.
 // Source: rAthena 1c3305835acb7387463b9e1395c2b58082bc8a1b,
 // src/map/{skills/taekwon,status.cpp,battle.cpp}, db/re/{skill_tree,skill_db,job_exp}.yml.
@@ -99,6 +99,7 @@ function survivorFallingStar(game,enemy,hit,damage,random){
   const seen=new Set();
   for(const mark of game.enemies){
     if(mark.dead||mark.removed||!(mark.sjStarUntil>game.time))continue;
+    if(re.strs.get("str_sj_fallingstar_0")?.data.ready)coffeePlayImpact(game,mark,"str_sj_fallingstar_0");
     for(const e of game.enemiesInRadius(mark.x,mark.y,80*survivorAreaScale(game,"ro_sj_fallingstar"))){
       if(e.dead||e.removed||seen.has(e))continue;
       seen.add(e);
