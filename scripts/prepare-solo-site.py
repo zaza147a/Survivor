@@ -1,6 +1,7 @@
 """Build the browser-only Survivor site from the player client."""
 
 import argparse
+import base64
 import hashlib
 import json
 from pathlib import Path
@@ -2535,6 +2536,20 @@ let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));
     source = replace_once(source, 'return[a3,P9,q9,I9,', 'return[a3,P9,I9,')
     source = replace_once(source, 'hq as qn,hr as uq,hs as hq,ht as pq,', '')
     source = replace_section(source, 'function L9(a,e,t){return Math.pow(a/e,', 'const j9=', '')
+    source = replace_section(source, 'let o=Date.now();const i=window.setInterval(()=>{Date.now()-o<AV', 've("loading");survivorMountSkillPreview()', """
+let o=Date.now();
+const i=window.setInterval(()=>{
+  if(Date.now()-o>=AV)Gt.fail("載入時間較長，按此重試");
+},5000);
+try{
+  await re.load(u=>{o=Date.now();n.textContent="載入中… "+Math.round(u*100)+"%";Gt.progress(u)});
+}catch(error){
+  const reason=error.startupStatus===404?"素材版本已更新":error.startupStatus===0?"素材下載中斷":
+    error.startupStatus?"素材下載失敗（"+error.startupStatus+"）":"素材讀取失敗";
+  n.textContent=reason;Gt.fail(reason+"，按此重試");console.error(error);return;
+}finally{clearInterval(i)}
+""")
+    source = replace_once(source,'e.onclick=()=>void Rb(!0).then(N=>N||location.reload())','e.onclick=()=>{const url=new URL(location.href);url.searchParams.set("retry",Date.now());location.replace(url)}')
     bundle.write_text(source, encoding="utf-8")
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
@@ -3356,6 +3371,50 @@ def brand_public_client(client: Path):
             path.rename(target)
 
 
+def pack_startup(client: Path):
+    """Keep all startup data together with the exact manifest that references it."""
+    root = client / "assets"
+    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    paths = {"manifest.json", *manifest["icons"].values(), *manifest["str"].values(),
+             *manifest["fxTextures"].values(), *manifest["sprites"].values()}
+    paths.update(item["icon"] for item in manifest["items"].values())
+    for key, path in manifest["sprites"].items():
+        if key.startswith(("npc_", "chest_", "ui_")):
+            sprite = json.loads((root / path).read_text(encoding="utf-8"))
+            paths.add(str(Path(path).parent / sprite["image"]))
+
+    packs = []
+    def flush(entries):
+        payload = b"[" + b",".join(entries) + b"]"
+        name = "start-" + hashlib.sha256(payload).hexdigest()[:20] + ".json"
+        (root / name).write_bytes(payload)
+        packs.append(name)
+
+    entries, size = [], 0
+    for path in sorted(paths):
+        raw = (root / path).read_bytes()
+        if path.endswith(".json"):
+            value = json.loads(raw)
+        elif path.endswith(".png"):
+            value = "data:image/png;base64," + base64.b64encode(raw).decode("ascii")
+        else:
+            raise ValueError(f"Unknown startup format {path}")
+        entry = json.dumps([path, value], ensure_ascii=False, separators=(",", ":")).encode()
+        if entries and size + len(entry) > 512 * 1024:
+            flush(entries)
+            entries, size = [], 0
+        entries.append(entry)
+        size += len(entry) + 1
+    if entries:
+        flush(entries)
+    shared = client / "build" / "soul_linker-JI7_ZzFw.js"
+    loader = (ROOT / "scripts/survivor-startup.inc").read_text(encoding="utf-8")
+    loader = loader.replace("__SURVIVOR_PACKS__", json.dumps(packs))
+    source = replace_section(shared.read_text(encoding="utf-8"), "async load(e){const a=typeof px", "loadMap(e){let a=", "\n"+loader)
+    shared.write_text(source, encoding="utf-8")
+    print("Startup assets", len(paths), "packs", len(packs))
+
+
 def version_browser_modules(client: Path):
     # Pages may cache each module separately. Give the entire import graph
     # one new URL prefix, retaining build/ for cached HTML and native tests.
@@ -3389,6 +3448,7 @@ def main():
     prepare_client(output, args.ragx_items)
     brand_public_client(output)
     subprocess.run(["node", str(ROOT / "scripts/build-survivor-wiki.mjs"), str(output)], check=True)
+    pack_startup(output)
     version_browser_modules(output)
 
 
