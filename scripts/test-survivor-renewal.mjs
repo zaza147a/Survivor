@@ -308,6 +308,7 @@ test("original equipment element overrides and conflicts",()=>{
  assert.equal(renewalEquipmentElement([item(1972)],"attack"),"Wind");
  assert.equal(renewalEquipmentElement([],"attack"),"Neutral");
  assert.equal(renewalCanonicalElement("fire"),"Fire");
+ assert.equal(renewalCanonicalElement("shadow"),"Dark");
  assert.equal(renewalCanonicalElement("unknown"),null);
 });
 

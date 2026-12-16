@@ -161,7 +161,7 @@ function survivorSpreadKind(game, hit) {
 
 // Collect landed hits until the end of this simulation step. This lets an AoE
 // finish its direct hits before its outer splash can touch another target.
-function survivorQueueSpread(game, enemy, hit, damage) {
+function survivorQueueSpread(game, enemy, hit, damage, attack) {
   const kind = survivorSpreadKind(game, hit);
   if (!kind || !(damage > 0)) return;
   const groups = game.survivorSpreads ??= new Map();
@@ -171,8 +171,8 @@ function survivorQueueSpread(game, enemy, hit, damage) {
     groups.set(hit.src,group);
   }
   const previous = group.origins.get(enemy);
-  if (previous) previous.damage += damage;
-  else group.origins.set(enemy,{x:enemy.x,y:enemy.y,damage});
+  if (previous) previous.attacks.push(attack);
+  else group.origins.set(enemy,{x:enemy.x,y:enemy.y,attacks:[attack]});
 }
 function survivorFlushSpread(game) {
   const groups = game.survivorSpreads;
@@ -195,8 +195,13 @@ function survivorResolveSpread(game,src,{kind,scale,basic,origins}) {
       (e.x-p.x)**2+(e.y-p.y)**2 <= radius**2 &&
       (!game.walk?.lineClear || game.walk.lineClear(p.x,p.y,e.x,e.y));
   }
-  function apply(e, p, amount) {
+  function apply(e, p, origin) {
     used.add(e);
+    // A bounce changes position, never the attack source. Aggregate only after
+    // applying each hit to this victim, then apply the echo coefficient once.
+    const total=origin.attacks.reduce((sum,attack)=>sum+survivorTargetDamage(game,e,attack).damage,0);
+    if(!(total>0))return;
+    const amount=Math.max(1,Math.round(total*(echo?.5:1)));
     if (bounce && canDraw()) {
       effects++;
       const view = new SurvivorArcGraphic(), x=p.x, y=p.y, tx=e.x, ty=e.y;
@@ -222,7 +227,7 @@ function survivorResolveSpread(game,src,{kind,scale,basic,origins}) {
         }
         if(!next)break;
         hops--;
-        apply(next,p,origin.damage);
+        apply(next,p,origin);
         p=next;
       }
     } else {
@@ -230,9 +235,8 @@ function survivorResolveSpread(game,src,{kind,scale,basic,origins}) {
         effects++;
         survivorSpreadRing(game,origin,radius,echo?0xc896ff:0xffc45a,echo?380:240);
       }
-      const amount=echo?Math.max(1,Math.round(origin.damage*.5)):origin.damage;
       for(const e of game.enemiesInRadius(origin.x,origin.y,radius))
-        if(eligible(e,origin))apply(e,origin,amount);
+        if(eligible(e,origin))apply(e,origin,origin);
     }
   }
 }
@@ -3679,7 +3683,11 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       }
       if(skill.behavior==="sandAttack"){hit.blindChance=.2;hit.blind=skill.duration2/1000;}
       if (skill.behavior === "fireball" && distance > 48 * survivorAreaScale(game,weapon)) multiplier *= .75;
-      if (skill.behavior === "souls" && enemy.def.undead) multiplier += .05 * rank;
+      if (skill.behavior === "souls") {
+        hit.survivorSoulRatio=multiplier;
+        hit.survivorSoulBonus=.05*rank;
+        if(enemy.def.undead)multiplier+=hit.survivorSoulBonus;
+      }
       if (skill.behavior === "freezeDiver") {
         hit.freezeChance = Math.min(rank * 3 + 35, rank + 60) / 100;
         hit.freeze = survivorRenewalValue(skill.duration2, rank, 3000) / 1000;

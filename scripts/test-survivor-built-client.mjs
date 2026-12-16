@@ -38,6 +38,9 @@ const sharedEngine=readFileSync(new URL("build/soul_linker-JI7_ZzFw.js",output),
 assert.doesNotMatch(sharedEngine,/dmgScale|powerMelee\*=xr|const uU=15\.46/);
 const probe = new URL(`build/survivor-test-${process.pid}.mjs`, output);
 let source = readFileSync(main, 'utf8');
+for(const marker of ["r.power(a)","t.damageMult*=1+lg","ME(v.affixes,ed(","original??kn(","hitElementMult(","wS(s.element","independentDamageScale","svCoreIncomingMultiplier(","svCoreTargetMultiplier(","this.stats.poisonIntX","this.stats.powerMelee","Jr(this.stats.def)","this.stats.flee","survivorOriginalCooldown","this.spreadPoison("])
+  assert.ok(!source.includes(marker), "obsolete combat formula in built client "+marker);
+assert.doesNotMatch(sharedEngine,/t\/\(t\+vU\)|r=this\.rush\*this\.rushStep/);
 for(const file of ["index.html","wiki.html","build/main-B5fPZH1M.js","build/soul_linker-JI7_ZzFw.js"]){
   assert.doesNotMatch(readFileSync(new URL(file,output),"utf8"),/卡普拉點數|Kafra Points|Puntos Kafra|Pontos Kafra|カプラポイント|\{n\} [KP]{2}/);
 }
@@ -89,7 +92,7 @@ const impactEntry = "function svCorePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8').replaceAll('coffeeUseJob','svCoreUseJob');
-source += '\nexport const survivorAudit={survivorSkillCanCrit,survivorLabPools,survivorLabRoute,survivorWaveDef,survivorStageInfo,Ho,qw,Wn,pb,UU,survivorTradeQuote,survivorOriginalHitElement,survivorAttributeTable,survivorApplyMonsterSpawnStats,sourceMapFinalCandidates,survivorMapSheets,expMonster,expPercent,survivorMonsterExperience,Wi,Zr,xh,BI,XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,D_,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
+source += '\nexport const survivorAudit={kn,survivorIncomingWeaponDefense,survivorElementGroups,renewalDefenseDamage,survivorSkillCanCrit,survivorLabPools,survivorLabRoute,survivorWaveDef,survivorStageInfo,Ho,qw,Wn,pb,UU,survivorTradeQuote,survivorOriginalHitElement,survivorAttributeTable,survivorApplyMonsterSpawnStats,sourceMapFinalCandidates,survivorMapSheets,expMonster,expPercent,survivorMonsterExperience,Wi,Zr,xh,BI,XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,D_,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -110,7 +113,7 @@ try {
         hits.push([enemies.indexOf(e),amount,hit.part]);
         assert.equal(q.survivorSpreadKind(game,hit),undefined,"secondary recursion");
       }};
-    const land=(idx=0,amount=100)=>q.survivorQueueSpread(game,enemies[idx],{src:id},amount);
+    const land=(idx=0,amount=100)=>q.survivorQueueSpread(game,enemies[idx],{src:id},amount,{raw:amount,hit:{final:true}});
     return {game,enemies,hits,tasks,land,flush:()=>q.survivorFlushSpread(game)};
   };
   for(const [id,r] of [["atk_sword",96],["bash",64],["magnum",64],["brandish_spear",64]]){
@@ -147,6 +150,9 @@ q.js();
 for(const id of [1101,1201,1301,1501,1601,1701,13101]){
   assert.equal(q.ig(id,0),id===13101?2:3,"Returning player's starter slots "+id);
 }
+
+assert.deepEqual(q.kn({itemId:99999999,refine:15,quality:4,ilvl:99}),{atk:0,matk:0,def:0},
+  "unknown items must never synthesize combat stats from level, rarity or refine");
 
 // Verify the built engine's common status application, including an original MVP
 // with no native boss flag and an ordinary target that must still take the effects.
@@ -1296,6 +1302,74 @@ function verifyStartingCombatAndMonsterStats() {
   }
   assert.ok(q.survivorExpeditionBase(q.pt.geffen,"geffen").bosses.some(boss=>boss.id==="orc_lord"));
   assert.ok(!q.pt.geffen.bosses.some(boss=>boss.id==="orc_lord"));
+  // One impact, five different victims. Use fixed MATK to isolate each rate.
+  {
+    const c=q.survivorPreviewCharacter("mage");c.level=60;c.stats.int=80;
+    const game=new q.Is(app,q.Oc(c),{},q.yg(c),events,"prontera");
+    const saved=[];
+    try{
+      const {x,y}=game.player;
+      const targets=["poring","lunatic","eclipse","smokie","zombie","plankton"].map((id,i)=>{
+        const enemy=game.spawnEnemy(id,1,false,{x:x+40+i,y});
+        const record=q.survivorOriginalMonster(enemy);
+        saved.push([record,{...record}]);
+        Object.assign(record,{Element:"Neutral",ElementLevel:2,Level:4,Int:4,MagicDefense:0,Size:"Small"});
+        enemy.hp=enemy.maxHp=100000;
+        return enemy;
+      });
+      const [first,plain,weak,immune,large,armored]=targets;
+      const record=q.survivorOriginalMonster;
+      record(weak).Element="Earth";
+      record(immune).Element="Fire";
+      record(large).Size="Large";
+      record(armored).MagicDefense=100;
+      const ctx=game.stats.ext.renewalLoadout;
+      ctx.mainWeapon=null;
+      ctx.affinityRates={magicDamageSize:{large:50}};
+      game.walk.lineClear=()=>true;
+      game.enemiesInRadius=()=>targets;
+      const tasks=[];
+      game.schedule=(delay,run)=>tasks.push({delay,run});
+      const hit={src:"firebolt",part:"技能",element:"fire",survivorAttackKind:"magic",survivorTaiwanRatio:1};
+      const direct=targets.map(e=>q.survivorTaiwanMagicDamage(game,e,hit));
+      assert.ok(direct[1]>0&&direct[2]>direct[1]&&direct[3]===0&&direct[4]>direct[1]&&direct[5]<direct[1]);
+      assert.ok(q.survivorElementGroups("smokie").resist.includes("fire"));
+      assert.ok(q.survivorElementGroups("eclipse").weak.includes("fire"));
+      assert.deepEqual(q.survivorElementGroups("unmapped"),{weak:[],resist:[]});
+      first.survivorLexUntil=game.time+2;
+      game.damageEnemy(first,game.stats.matk,hit);
+      assert.equal(100000-first.hp,2*direct[0]);
+      q.survivorFlushSpread(game);
+      assert.equal(tasks.filter(t=>t.delay===.35).length,1);
+      tasks.find(t=>t.delay===.35).run();
+      assert.equal(100000-first.hp,2*direct[0],"echo excludes the original victim");
+      for(const [i,e] of targets.entries())if(i)
+        assert.equal(100000-e.hp,Math.round(direct[i]*.5),e.def.id+" settles independently before echo reduction");
+      assert.equal(game.survivorSpreads,null);
+      game.applyStatus(plain,{src:"envenom",poison:999999,power:99,poisonX:99});
+      assert.equal(plain.poisons.size,0,"legacy poison must not start a parallel timer");
+      assert.equal(q.survivorIncomingWeaponDefense(game,plain,500),q.renewalDefenseDamage(500,game.stats.ext.renewalDerived,"weapon"));
+      console.log("ECHO_TARGETS_OK",targets.map(e=>100000-e.hp));
+      // A physical secondary hit must use its own DEF and affinity too.
+      record(plain).Defense=0;
+      record(weak).Defense=0;
+      record(armored).Defense=500;
+      game.enemiesInRadius=()=>[first,plain,weak,immune,armored];
+      for(const src of ["bash","double_strafe"]){
+        const ranged=src==="double_strafe";
+        const descriptor={src,part:"技能",survivorAttackKind:"weapon",element:"fire",survivorWeaponRange:ranged?"ranged":"melee"};
+        for(const e of targets)e.hp=100000;
+        game.damageEnemy(first,500,descriptor);
+        q.survivorFlushSpread(game);
+        assert.ok(plain.hp<100000&&weak.hp<plain.hp,src+" weakness");
+        assert.equal(immune.hp,100000,src+" immunity");
+        if(!ranged)assert.ok(armored.hp>plain.hp&&armored.hp<100000,"splash respects DEF");
+      }
+    }finally{
+      for(const [record,data] of saved)Object.assign(record,data);
+      game.destroy();
+    }
+  }
   // Prontera: compare original element settlement with actual automatic selection.
   {
     const c=q.survivorPreviewCharacter("mage");c.stats.int=60;
@@ -1572,7 +1646,7 @@ function verifyStartingCombatAndMonsterStats() {
       const hits=[];
       game.damageEnemy=(enemy,amount,hit)=>{
         hits.push({enemy,amount,hit});enemy.hp-=amount;
-        q.survivorQueueSpread(game,enemy,hit,amount);
+        q.survivorQueueSpread(game,enemy,hit,amount,{raw:amount,hit:{final:true}});
       };
       const extra = game.spawnEnemy("lunatic",game.mobHp,false,{x:x+42,y:y+84});
       game.nearestEnemies=count=>[primary,extra].slice(0,count);
@@ -1599,7 +1673,7 @@ function verifyStartingCombatAndMonsterStats() {
         assert.equal(weapon.fire(game,aim),true);
         q.survivorFlushSpread(game);
         const splash=hits.find(hit=>hit.enemy===secondary&&hit.hit.part==="濺射");
-        assert.equal(splash.amount,hits.find(hit=>hit.enemy===primary).amount);
+        assert.equal(splash.amount,Math.round(hits.find(hit=>hit.enemy===primary).amount));
         assert.ok(hits.some(hit=>hit.enemy===extra&&hit.hit.part==="濺射"));
         hits.length=0;
         weapon.applyUpgrade(targetCard);

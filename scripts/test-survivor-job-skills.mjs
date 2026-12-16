@@ -1200,15 +1200,6 @@ test('equipped weapon roll selects primary stat and applies size only to weapon 
  assert.equal(renewalEquippedWeaponRoll(item,{quality:0,refine:0},stats,'unknown',{},()=>0),null);
 });
 
-import {renewalReplaceWeaponContribution} from './survivor-renewal-stats.mjs';
-test('weapon contribution replacement leaves nonweapon ATK unchanged',()=>{
- assert.equal(renewalReplaceWeaponContribution(200,100,50),.75);
- assert.equal(renewalReplaceWeaponContribution(200,100,150),1.25);
- assert.equal(renewalReplaceWeaponContribution(200,100,100),1);
- assert.equal(renewalReplaceWeaponContribution(0,0,0),null);
- assert.equal(renewalReplaceWeaponContribution(50,100,50),null);
-});
-
 test('blacksmith weapon buffs are support-only and expire without persisting weapon flags',()=>{
  for(const [id,key] of [['weapon_perfection','renewalIgnoreSize'],['ro_bs_maximize','renewalMaximize']]){
   assert.equal(abilities.survivorAutomaticSupport(id),true);
@@ -1274,17 +1265,6 @@ test('pinned job ASPD covers all supported jobs and original stat and equipment 
  assert.equal(renewalBaseAspd(table,'archer','Bow',stats,{skillAgiRate:10}),171);
  assert.equal(renewalBaseAspd(table,'mage','Bow',stats),null);
  assert.equal(renewalBaseAspd(table,'unknown','Fist',stats),null);
-});
-
-import {renewalReplaceBasicCooldown} from './survivor-renewal-stats.mjs';
-test('mapped basic cooldown replaces legacy AGI without losing other haste or difficulty',()=>{
- const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9);
- near(renewalReplaceBasicCooldown(1/1.5,1,.4,.5,.5),.4);
- near(renewalReplaceBasicCooldown(1/2,1,.4,1,.5),.4/1.5);
- near(renewalReplaceBasicCooldown(2/2,1,.4,1,.5),.8/1.5);
- near(renewalReplaceBasicCooldown(1/2,1,.4,1,.5,.3),.4/1.5/1.3);
- near(renewalReplaceBasicCooldown(.01,1,.14,1,.5),.14);
- assert.equal(renewalReplaceBasicCooldown(.5,0,.4,1,.5),null);
 });
 
 import {renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalRestoreAttackRecovery,renewalSaveWeaponCooldown,renewalRestoreWeaponCooldown} from './survivor-renewal-stats.mjs';
@@ -3091,7 +3071,7 @@ test("Lex Aeterna doubles one landed classified hit per enemy, not fixed, zero o
   game.time=12;
   assert.equal(damage(game,{survivorLexUntil:12},50,{survivorAttackKind:"magic"}),50);
   const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
-  assert.match(generator,/if\(!h&&\(survivorTaiwanDamage===0\|\|/);
+  assert.match(generator,/if\(!h&&!\(survivorSettled>0\)\)return/);
   assert.match(generator,/survivorLexDamage\(this,e,survivorSettled,s\)/);
 });
 

@@ -250,12 +250,6 @@ export function renewalEquippedWeaponRoll(item,instance,stats,size,{critical=fal
   const primaryStat=rangedTypes.has(item.SubType)?stats?.dex:stats?.str;
   return renewalWeaponAttackComponent({itemAtk:gear.itemAtk,statusWeaponAtk:gear.itemAtk+gear.refineAtk,weaponLevel:gear.weaponLevel,primaryStat,sizeRate,overrefine:gear.overrefine,critical,maximize,ignoreSize},random);
 }
-// Transitional ratio: replace only the original equipped weapon contribution
-// in the legacy attack total, leaving the remaining attack parts intact.
-export function renewalReplaceWeaponContribution(total,oldWeapon,newWeapon){
-  if(![total,oldWeapon,newWeapon].every(Number.isFinite)||total<=0||oldWeapon<0||newWeapon<0||oldWeapon>total)return null;
-  return Math.max(0,(total-oldWeapon+newWeapon)/total);
-}
 export function renewalArmorRefineDefense(pieces){
   let total=0;
   for(const piece of pieces){const row=renewalRefineBonus("Armor",piece.level,piece.refine);if(!row)return null;total+=row.bonusHundredths;}
@@ -374,14 +368,6 @@ export function renewalBaseAspd(table,job,weapon,stats,{shield=false,offhand=nul
  const agi=Math.max(0,Math.trunc(stats.agi)),dex=Math.max(0,Math.trunc(stats.dex));
  const base=196+.25*Math.sqrt(dex*dex/(rangedTypes.has(weapon)?7:5)+agi*agi*.5);
  return Math.trunc(base+skillAgiRate*agi/200)-Math.min(penalty,200);
-}
-
-// Replace native base cooldown and native AGI haste, retaining the remaining
-// effective cooldown modifiers (including run cards) as a transitional ratio.
-export function renewalReplaceBasicCooldown(nativeSeconds,nativeBase,baseInterval,totalHaste,agiHaste,rateBonus=0){
- if(![nativeSeconds,nativeBase,baseInterval,totalHaste,agiHaste,rateBonus].every(Number.isFinite)||nativeSeconds<=0||nativeBase<=0||baseInterval<=0||rateBonus<=-1)return null;
- const removeAgi=(1+Math.max(0,totalHaste))/(1+Math.max(0,totalHaste-agiHaste));
- return renewalCapBasicInterval(nativeSeconds/nativeBase*baseInterval*removeAgi,rateBonus);
 }
 
 export function survivorBladeStopEnemyLocked(enemy,time){
@@ -684,6 +670,7 @@ export function renewalEquipmentElement(items,kind){
 }
 export function renewalCanonicalElement(value){
  if(typeof value!=="string")return null;
+ if(value.toLowerCase()==="shadow")return "Dark";
  return ["Neutral","Water","Earth","Fire","Wind","Poison","Holy","Dark","Ghost","Undead"].find(x=>x.toLowerCase()===value.toLowerCase())??null;
 }
 
