@@ -2769,6 +2769,8 @@ for (const [id, node] of Object.entries(Js)) {
         #npc-text .solo-map-fields label { display:grid;grid-template-columns:5em minmax(0,1fr);align-items:center;gap:6px }
         #npc-text .solo-map-fields select { width:100%;min-width:0;min-height:32px;font-size:13px }
         #npc-text .solo-map-fields small { white-space:normal;line-height:1.5;overflow-wrap:anywhere }
+        #solo-card-toggle { width:100%; min-width:0; min-height:31px; padding:4px 0; cursor:pointer; font:inherit; border-radius:6px; border:1px solid #94abd2; color:#164578; background:white; touch-action:manipulation }
+        #solo-card-toggle[aria-pressed="true"] { background:#215ba2; border-color:#154580; color:white }
         #solo-pace { width:100%; padding:4px 0; font:inherit; border-radius:5px; border:1px solid #95b1d5; background:#fff; color:#194f85; cursor:pointer; }
         #solo-pace-list { box-sizing:border-box; width:min(360px,92vw); max-height:78dvh; overflow:auto; padding:16px; border:1px solid #90add6; border-radius:12px; background:#f7faff; color:#203b63; font:14px/1.55 system-ui,sans-serif; pointer-events:auto; }
         #solo-pace-list section { white-space:pre-line; font-variant-numeric:tabular-nums; }
@@ -2842,6 +2844,7 @@ for (const [id, node] of Object.entries(Js)) {
           <button id="solo-ro_ht_removetrap" class="ro-btn small" type="button" hidden>陷阱移除</button>
           <button id="solo-ro_ht_springtrap" class="ro-btn small" type="button" hidden>爆破陷阱</button>\n          <select id="solo-element-field" aria-label="切換元素領域" hidden></select>\n          <select id="solo-hindsight" aria-label="自動念咒魔法" hidden></select>\n          <select id="solo-attack-element-wind" aria-label="溫暖的風屬性" hidden></select>\n          <select id="solo-attack-element-converter" aria-label="肯貝特屬性" hidden></select>\n          <select id="solo-attack-element-arrow" aria-label="箭矢屬性" hidden></select>
           <label>掛機 <select id="solo-movement"><option value="off">關閉</option><option value="still">站樁</option><option value="smart">智慧</option><option value="circle">繞圈</option></select></label>
+          <button id="solo-card-toggle" type="button" aria-pressed="false" title="切換技能與寶箱自動選卡">開啟自動選卡</button>
         </div>
       </div>
       <div id="skillbar"></div>""")
