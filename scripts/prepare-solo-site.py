@@ -2348,6 +2348,9 @@ let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
     source = renewal_damage_engine(source)
+    # The manifest stores both body sets and equipment overlays under bard.
+    source = replace_once(source, 'function kP(t){return t.endsWith("_peco")',
+                          'function kP(t){if(t==="dancer")return "bard";return t.endsWith("_peco")')
     # Both second jobs have independent skill trees and saves.
     source = replace_once(source, 'name:"Bard",nameF:"Dancer",', 'name:"Bard",')
     source = replace_once(source, 'for(const t of[...tm,...sc])Wn(t,',

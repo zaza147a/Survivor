@@ -1314,10 +1314,15 @@ test('attack skill priority rotates equal skills and allows basic fallback',()=>
  const isAttack=id=>id==='first'||id==='second';
  renewalPriorityWeaponUpdate(game,.02,isAttack);assert.deepEqual(fired,['first']);assert.deepEqual(updates,['first','second','atk_basic']);
  game.time=.14;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.deepEqual(fired,['first','second']);
- first.ready=second.ready=false;game.time=.28;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.equal(fired.at(-1),'atk_basic');
- first.casting={};game.time=.42;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.equal(fired.length,3);
+ game.time=.28;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.equal(fired.at(-1),'atk_basic');
+ first.ready=second.ready=false;first.casting={};game.time=.42;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.equal(fired.length,3);
  assert.equal(game.survivorActiveCastPending,false);
  first.casting=null;game.time=.56;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.equal(fired.length,4);
+ // A target out of basic range must not stall ranged skills or lose the next basic turn.
+ game.survivorSkillStreak=2;basic.ready=false;first.ready=true;
+ game.time=.7;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.equal(fired.at(-1),'first');
+ basic.ready=true;game.time=.84;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.equal(fired.at(-1),'atk_basic');
+ assert.equal(updates.length,7*game.weapons.length);
 });
 
 import {renewalCanUseAttackChannel} from './survivor-renewal-stats.mjs';

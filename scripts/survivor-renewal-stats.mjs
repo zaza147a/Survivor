@@ -403,24 +403,31 @@ export function renewalRestoreWeaponCooldown(weapon,state){
  weapon.waiting=false;
 }
 
-// Update every weapon exactly once. Finished/in-progress attack casts first,
-// then active attack skills in rotating order, basic attacks last.
+// Give a ready basic first chance after two shared-channel skill releases.
+// A failed aim never consumes the turn. Existing casts retain ownership.
 export function renewalPriorityWeaponUpdate(game,dt,isAttack){
  const weapons=[...game.weapons], basic=[],attacks=[],other=[];
  for(const w of weapons){if(w.id===game.basicAttack)basic.push(w);else if(isAttack(w.id))attacks.push(w);else other.push(w);}
- for(const w of other)w.update(dt,game);
+ const update=w=>{
+  const before=game.survivorAttackReadyAt;
+  w.update(dt,game);
+  if(game.survivorAttackReadyAt===before)return;
+  game.survivorSkillStreak=w.id===game.basicAttack?0:Math.min(2,(game.survivorSkillStreak??0)+1);
+  const index=attacks.indexOf(w);
+  if(index>=0)game.survivorAttackCursor=(index+1)%attacks.length;
+ };
+ const basicFirst=game.survivorSkillStreak>=2&&!weapons.some(w=>w.casting);
+ if(basicFirst)basic.forEach(update);
+ other.forEach(update);
  const offset=attacks.length?(game.survivorAttackCursor??0)%attacks.length:0;
  const ordered=attacks.slice(offset).concat(attacks.slice(0,offset));
  const casting=ordered.filter(w=>w.casting), fresh=ordered.filter(w=>!w.casting);
- for(const w of [...casting,...fresh]){
-  const before=game.survivorAttackReadyAt;
-  w.update(dt,game);
-  if(game.survivorAttackReadyAt!==before)game.survivorAttackCursor=(attacks.indexOf(w)+1)%attacks.length;
+ casting.forEach(update);
+ fresh.forEach(update);
+ if(!basicFirst){
+  game.survivorActiveCastPending=attacks.some(w=>!!w.casting);
+  try{basic.forEach(update);}finally{game.survivorActiveCastPending=false;}
  }
- // Do not start a basic attack while an active attack spell is winding up.
- // Still tick existing basic echoes and timers through the native update gate.
- game.survivorActiveCastPending=attacks.some(w=>!!w.casting);
- try{for(const w of basic)w.update(dt,game);}finally{game.survivorActiveCastPending=false;}
 }
 
 // A single attack cast owns the action channel until release or cancellation.

@@ -1873,6 +1873,24 @@ function loadExpeditionMap(mapName) {
   };
 }
 
+function verifyBasicAttackRotation(){
+  for(const [job,skills] of [["swordsman",["bash"]],["mage",["soul_strike"]],["archer",["double_strafe"]],["merchant",["mammonite"]],["dancer",[]],["bard",[]]]){
+    const c=q.survivorPreviewCharacter(job,skills);c.level=99;
+    const load=q.yg(c);load.survivorAttackRanks=Object.fromEntries(skills.map(id=>[id,10]));load.learned=skills;
+    const game=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:"moc_pryd06",finalId:"amon_ra"}},events,"pyramid");
+    const boss=game.spawnBoss("amon_ra",game.player.x+40,game.player.y);
+    game.spawnHold=true;game.god=true;game.expNext=1e12;
+    for(const id of skills)if(!game.weapons.some(w=>w.id===id))game.addWeapon(id,false);
+    const counts={};const commit=game.survivorCommitAttack;
+    game.survivorCommitAttack=w=>{counts[w.id]=(counts[w.id]??0)+1;commit(w)};
+    for(let i=0;i<30*30;i++){boss.x=game.player.x+40;boss.y=game.player.y;boss.hp=boss.maxHp;game.tick(1/30)}
+    assert.ok(counts[game.basicAttack]>=5,job+" basic attack starved");
+    for(const skill of skills)assert.ok(counts[skill]>=5,job+" active skill starved");
+    console.log("AUTO_ATTACK_OK",job,counts);
+    game.destroy();
+  }
+}
+
 // Compare actual HP loss with a maximized Amon Ra roll and fixed skill hits.
 function verifyIncomingHp(){
   const c=q.survivorPreviewCharacter("mage");c.level=99;c.stats.int=80;
@@ -1956,7 +1974,7 @@ function verifyIncomingHp(){
 }
 
 function verifyMvpRecovery(game,boss,create){
-  if(boss.def.id==="amon_ra")verifyIncomingHp();
+  if(boss.def.id==="amon_ra"){verifyIncomingHp();verifyBasicAttackRotation();}
   const id=boss.def.id,delay=id==="amon_ra"?10:5;
   const choose=q.RenewalMvpScheduler.prototype.choose;
   let resumed;
