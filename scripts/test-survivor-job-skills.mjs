@@ -3,7 +3,7 @@ import {renewalEffectiveMonsterStats,renewalCanonicalElement,renewalAffinityMult
 import './native-host.mjs';
 import {availableJobs} from './survivor-ro-skill-tree.mjs';
 import {inheritedSkills, learnJobSkill, plagiarismRank, selectPlagiarism} from './survivor-ro-job-progress.mjs';
-import {renewalMonsterRecord,renewalAttributeRate,renewalBlacksmithModifiers,renewalWeaponAttackComponent,renewalResearchHitChance,renewalWeaponSizeRate,renewalWeaponCatalog,renewalRefineBonus,renewalQualityBase,renewalEquippedWeaponStats,renewalArmorRefineDefense,renewalRefineQuote,renewalRefineOutcome,renewalRollAffixes,renewalAffixStats,renewalCardEffects} from './survivor-renewal-stats.mjs';
+import {renewalMonsterRecord,renewalAttributeRate,renewalBlacksmithModifiers,renewalWeaponAttackComponent,renewalResearchHitChance,renewalWeaponSizeRate,renewalWeaponCatalog,renewalRefineBonus,renewalQualityBase,renewalEquippedWeaponStats,renewalArmorRefineDefense,renewalRefineQuote,survivorSmithQuote,runSmithBatch,renewalRollAffixes,renewalAffixStats,renewalCardEffects} from './survivor-renewal-stats.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
@@ -91,6 +91,7 @@ test("every Renewal skill is reachable from a job tree and has its configured ru
     const skills=character.jobProgress[row.owner].skills;
     if((skills[row.id]??0)>=rank)return;
     for(const [required,level] of Object.entries(row.requires))learn(required,level,new Set([...path,key]));
+    if(row.automatic)return;
     character=learnJobSkill(survivorSkillTree,{...character,job:row.owner,
      roSkills:character.jobProgress[row.owner].skills},key,rank);
     assert.ok(character,job+" "+key+" Lv"+rank);
@@ -102,7 +103,7 @@ test("every Renewal skill is reachable from a job tree and has its configured ru
    const saved=JSON.parse(JSON.stringify({...character,job,roSkills:character.jobProgress[job].skills}));
    const weapon=def.weapons?.[0]??"검",shield=!!def.needsShield;
    const rank=Math.min(target.max,skill.rank);
-   assert.equal(inheritedSkills(saved)[id],target.max,job+" "+id);
+   assert.equal(inheritedSkills(saved,survivorSkillTree)[id],target.max,job+" "+id);
    if(abilities.survivorAttackCard(id)){
     assert.equal(abilities.survivorConfiguredAttackRanks(saved,weapon,shield)[id],rank,id);
     assert.equal(def.create().id,id);
@@ -1063,18 +1064,52 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
  assert.equal(renewalArmorRefineDefense([{level:2,refine:2},{level:2,refine:2}]),5);
 });
 
-test('Survivor refinement uses original costs but protects equipment',()=>{
- const q=renewalRefineQuote('Weapon',1,7,'Normal');
- assert.equal(q.rate,.6);assert.equal(q.zeny,50);assert.equal(q.material,'Phracon');
- assert.equal(renewalRefineOutcome('Weapon',1,7,'Normal',.59).refine,8);
- const fail=renewalRefineOutcome('Weapon',1,7,'Normal',.6);
- assert.equal(fail.refine,6);assert.equal(fail.destroyed,false);
- assert.equal(renewalRefineOutcome('Armor',1,4,'Normal',.99).refine,4);
- assert.equal(renewalRefineOutcome('Armor',1,6,'HD',.99).refine,6);
- assert.equal(renewalRefineQuote('Weapon',1,20,'Normal'),null);
- assert.equal(renewalRefineOutcome('Weapon',1,7,'Normal',1),null);
+test("R smith rates, protected costs, failure and hard batch caps",()=>{
+ for(const [group,count] of [["Weapon",5],["Armor",2]])for(let level=1;level<=count;level++){
+  for(let current=0;current<20;current++){
+   const base=renewalRefineQuote(group,level,current);
+   const normal=survivorSmithQuote(group,level,current,false),safe=survivorSmithQuote(group,level,current,true);
+   assert.equal(normal.percent,Math.round(base.rate*10000)/100);
+   assert.equal(safe.percent,normal.percent);
+   assert.equal(safe.quantity,current>=4&&safe.percent<100?current-2:1);
+   assert.equal(normal.quantity,1);
+   assert.ok(renewalRefineBonus(group,level,current+1));
+  }
+  assert.equal(survivorSmithQuote(group,level,20,true),null);
+ }
+ assert.equal(survivorSmithQuote("Weapon",4,19,true).percent,5);
+ assert.equal(survivorSmithQuote("Weapon",1,19,true).percent,15);
+ assert.equal(survivorSmithQuote("Armor",1,4,true).percent,60);
+ const batch=(opts={})=>runSmithBatch({current:4,target:20,limit:100,materials:{low:1000,high:2000},
+  quote:r=>survivorSmithQuote("Weapon",4,r,true),ore:n=>n<=7?"low":"high",rng:()=>.99,...opts});
+ assert.deepEqual(batch(),{refine:4,tries:100,wins:0,spent:{low:200},destroyed:false,reason:"limit"});
+ assert.equal(batch({limit:101}),null);assert.equal(batch({limit:0}),null);
+ assert.equal(batch({target:21}),null);assert.equal(batch({limit:1.1}),null);
+ const scarce={low:3,high:999};
+ assert.equal(batch({materials:scarce}).tries,1);assert.deepEqual(scarce,{low:1,high:999});
+ assert.deepEqual(batch({rng:()=>0}),{refine:20,tries:16,wins:16,spent:{low:9,high:143},destroyed:false,reason:"target"});
+ assert.equal(batch({target:9,rng:()=>0}).tries,5);
+ const unguarded=r=>survivorSmithQuote("Weapon",4,r,false);
+ assert.equal(batch({quote:unguarded}).destroyed,true);
+ assert.equal(batch({current:10,limit:1,quote:unguarded}).refine,7);
+ assert.equal(batch({current:19,materials:{high:16}}).tries,0);
+ assert.equal(batch({current:20}).tries,0);
 });
 
+test("free class, quest and spirit skills use no points and recheck prerequisites",()=>{
+ const tree=survivorSkillTree;
+ const old={job:"swordsman",jobLevel:2,roSkills:{auto_berserk:1}};
+ assert.equal(inheritedSkills(old,tree).ro_sm_fatalblow,1);
+ assert.ok(learnJobSkill(tree,old,"SM_BASH",1));
+ assert.equal(learnJobSkill(tree,old,"SM_AUTOBERSERK",0),null);
+ const k={job:"knight",jobLevel:1,roSkills:{ro_sl_knight:2}};
+ assert.equal(inheritedSkills(k,tree).ro_sl_knight,5);
+ assert.equal(inheritedSkills(k,tree).ro_kn_onehand,undefined);
+ assert.equal(inheritedSkills({...k,roSkills:{ro_kn_twohandquicken:10}},tree).ro_kn_onehand,1);
+ assert.equal(inheritedSkills({...k,job:"mage",roSkills:{}},tree).ro_sl_knight,undefined);
+ assert.equal(inheritedSkills({job:"hunter",jobProgress:{archer:{skills:{double_strafe:10}}}},tree).beast_strafing,1);
+ assert.equal(inheritedSkills({job:"blacksmith",roSkills:{ro_bs_adrenaline:5}},tree).ro_bs_adrenaline2,1);
+});
 test('Survivor affixes use unique six-stat keys and quality-specific counts',()=>{
  const counts=[1,1,1,2,3],min=[1,1,2,3,4],max=[1,2,3,4,5];
  for(let q=0;q<5;q++){
@@ -1458,7 +1493,8 @@ test("Rogue can cast one copied cross-job attack at its saved rank",()=>{
  const copied=selectPlagiarism(rogue,"bash",renewal);
  const saved=JSON.parse(JSON.stringify(copied));
  const ranks=abilities.survivorConfiguredAttackRanks(saved,"단검",false);
- assert.deepEqual({...ranks},{bash:4});
+ const inherited={sand_attack:1,throw_stone:1};
+ assert.deepEqual({...ranks},{...inherited,bash:4});
  assert.ok(!abilities.survivorJobPool("rogue","m").includes("bash"));
  const weapon=registry.bash.create(),target={x:40,y:0,def:{}},hits=[];
  weapon.rank=1;
@@ -1468,11 +1504,11 @@ test("Rogue can cast one copied cross-job attack at its saved rank",()=>{
  assert.equal(weapon.fire(game),true);
  assert.deepEqual(hits,[[target,220]]);
  const archerCopy=selectPlagiarism(saved,"double_strafe",renewal);
- assert.deepEqual({...abilities.survivorConfiguredAttackRanks(archerCopy,"활",false)},{double_strafe:4});
- assert.deepEqual({...abilities.survivorConfiguredAttackRanks(archerCopy,"단검",false)},{});
+ assert.deepEqual({...abilities.survivorConfiguredAttackRanks(archerCopy,"활",false)},{...inherited,double_strafe:4});
+ assert.deepEqual({...abilities.survivorConfiguredAttackRanks(archerCopy,"단검",false)},inherited);
  assert.equal(abilities.survivorCombatCopyRank(rogue,"ore_discovery"),0);
  assert.equal(selectPlagiarism(rogue,"chain_combo",renewal),null);
- assert.deepEqual({...abilities.survivorConfiguredAttackRanks({...saved,plagiarismSkill:"chain_combo"},"단검",false)},{});
+ assert.deepEqual({...abilities.survivorConfiguredAttackRanks({...saved,plagiarismSkill:"chain_combo"},"단검",false)},inherited);
 });
 
 test("resumed level-up offers respect current skill eligibility and saved upgrade ranks",()=>{

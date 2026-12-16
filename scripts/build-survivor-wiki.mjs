@@ -13,7 +13,7 @@ writeFileSync(tmp,src.slice(0,start)+'Promise.resolve()'+src.slice(end)+
 let q;
 try{q=(await import(pathToFileURL(tmp))).wiki}finally{unlinkSync(tmp)}
 q.Eo({lang:'zh-TW'});
-import {cardDropRate} from './survivor-renewal-drops.mjs';
+import {cardDropRate,equipmentDropRate} from './survivor-renewal-drops.mjs';
 import {secondParents} from './survivor-ro-job-progress.mjs';
 import {jobCap,baseCost,jobCost,expPercent} from './survivor-renewal-experience.mjs';
 const read=name=>readFileSync(resolve(root,name),'utf8');
@@ -54,7 +54,7 @@ function monster(id){
       assert(weaponTypes[subtype], 'Missing Wiki weapon type for '+key+' / '+subtype);
       collection[key].weaponType=weaponTypes[subtype];
     }
-    row.drops.push({type,key,rate:card?cardDropRate(m):drop.Rate});
+    row.drops.push({type,key,rate:card?cardDropRate(m):equipmentDropRate(drop.Rate)});
   }
 }
 for(const region of new Set(q.survivorRegionCandidates.map(m=>m.region))){
@@ -76,7 +76,7 @@ for(const [id,job] of Object.entries(jobs)){
   classes[id]={name:job.name,parent:secondParents[id],skills:job.skills.map(s=>s.id),costs:Array.from({length:jobCap(id)-1},(_,n)=>jobCost(n+1,id))};
   for(const row of job.skills){
     const skill=q.survivorRenewal[row.id];
-    const record=skills[row.id]??={name:skill.name,key:row.key,image:row.icon,jobs:[],max:row.max,requires:{},
+    const record=skills[row.id]??={name:skill.name,key:row.key,automatic:row.automatic,image:row.icon,jobs:[],max:row.max,requires:{},
       descriptions:Array.from({length:row.max},(_,n)=>q.survivorRenewalDescription(row.id,n+1))};
     const tree=[...job.skills,...job.inherits.flatMap(parent=>jobs[parent].skills)];
     record.requires[id]=Object.entries(row.requires).map(([key,level])=>{

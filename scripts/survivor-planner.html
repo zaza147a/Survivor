@@ -47,7 +47,7 @@ small{display:block;color:#53688a}
 <script type="application/json" id="catalog">__CATALOG__</script>
 <script type="module">
 import {jobCap} from "./build/survivor-renewal-experience.mjs";
-import {availableJobs,planSkillRank,validateSkillAllocation} from "./build/survivor-ro-skill-tree.mjs";
+import {effectiveSkillRanks,availableJobs,planSkillRank,validateSkillAllocation} from "./build/survivor-ro-skill-tree.mjs";
 const {tree,names}=JSON.parse(document.getElementById("catalog").textContent);
 const job=document.getElementById("job"),filter=document.getElementById("filter"),root=document.getElementById("tree");
 const plans=new Map();
@@ -60,6 +60,7 @@ function element(tag,text){
 function render(){
   const id=job.value,owners=availableJobs(tree,id),plan=plans.get(id)??{};
   const levels=Object.fromEntries(owners.map(owner=>[owner,jobCap(owner)]));
+  const effective=effectiveSkillRanks(tree,id,plan);
   const {spent}=validateSkillAllocation(tree,id,plan,levels);
   const query=filter.value.trim().toLowerCase();
   root.replaceChildren();
@@ -69,7 +70,7 @@ function render(){
     header.append(element("h2",row.name+(owner===id?"":"（繼承）")),element("output","剩餘 "+(levels[owner]-1-(spent[owner]??0))+" 點"));
     root.append(header,grid);
     for(const skill of row.skills){
-      const title=names[skill.key],rank=plan[skill.key]??0;
+      const title=names[skill.key],rank=effective[skill.key]??0;
       if(!title.toLowerCase().includes(query))continue;
       const card=element("article"),label=element("div"),step=element("span");
       card.dataset.key=skill.key;
@@ -80,6 +81,10 @@ function render(){
       }
       const needs=Object.entries(skill.requires).map(([key,n])=>names[key]+" "+n+" 級");
       label.append(element("strong",title),element("small",needs.length?"前置："+needs.join("、"):"無前置技能"));
+      if(skill.automatic){
+        step.append(element("output",rank?"自動 Lv."+rank+" · 免點":"待解鎖 · 免點"));
+        card.append(label,step);grid.append(card);continue;
+      }
       for(const [delta,caption] of [[-1,"減少"],[1,"增加"]]){
         const next=planSkillRank(tree,id,plan,levels,skill.key,rank+delta);
         if(delta>0&&next){

@@ -4065,7 +4065,7 @@ function survivorCombatCopyRank(character, id) {
 function survivorLearnedRanks(character,weaponType,shield,accept){
   const ranks={};
   if(!survivorSkillTree.jobs[character.job])return ranks;
-  const learned=inheritedSkills(character);
+  const learned=inheritedSkills(character,survivorSkillTree);
   const copied=character.plagiarismSkill,rank=survivorCombatCopyRank(character,copied);
   if(rank)learned[copied]=rank;
   for(const [id,points] of Object.entries(learned)){
