@@ -1,6 +1,6 @@
 import './native-host.mjs';
 import assert from 'node:assert/strict';
-import {firstJobs} from './survivor-ro-job-progress.mjs';
+import {firstJobs,secondParents} from './survivor-ro-job-progress.mjs';
 import {validateSkillAllocation} from './survivor-ro-skill-tree.mjs';
 import {appendFileSync, existsSync, readFileSync, unlinkSync, writeFileSync} from 'node:fs';
 import {resolve, sep} from 'node:path';
@@ -55,7 +55,7 @@ const impactEntry = "function coffeePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
+source += '\nexport const survivorAudit={Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -852,6 +852,25 @@ function verifyStartingCombatAndMonsterStats() {
   console.log("Open expedition equipment:", equipmentSources.size,
     "with both a drop and image:", equipmentSources.size - missingEquipment.length);
   console.log("Open expedition equipment gaps:", JSON.stringify(missingEquipment));
+  {
+    const starters=new Set([1101,1201,1301,1501,1601,1701,13101]);
+    const forms=[...firstJobs,...Object.keys(secondParents)].map(form=>q.survivorPreviewCharacter(form));
+    let checked=0;
+    for(const id of new Set([...equipmentSources.keys(),...starters])){
+      if(missingEquipment.some(row=>row.id===id))continue;
+      const def=q.Ae[id], minimum=starters.has(id)?1:q.survivorOriginalEquipment[id].EquipLevelMin??1;
+      const wearer=forms.find(c=>q.Ao({...c,level:999},def));
+      assert.ok(wearer,"No eligible class for "+id);
+      assert.ok(q.Ao({...wearer,level:minimum},def),"Minimum level rejected for "+id);
+      if(minimum>1){
+        const low={...wearer,level:minimum-1};
+        assert.ok(!q.Ao(low,def),"Level bypass for "+id);
+        assert.equal(q.survivorEquipReason(low,def),"角色等級需達 "+minimum+" 級。");
+      }
+      checked++;
+    }
+    console.log("Checked equipment level requirements including starter weapons:",checked);
+  }
   { // Both bundled and freshly converted equipment must be usable.
     const expected=[1363,1523,1552,1916,1917,1967,2106,2146,2279,2313,2326,2347,5007,5011,5014,15012,28705];
     for(const id of expected){
@@ -864,7 +883,17 @@ function verifyStartingCombatAndMonsterStats() {
       assert.ok(q.Ao(character,def),"Expected eligible wearer for "+id);
       const item={uid:"qa-gear",itemId:id,quality:0,cards:[],owner:character.id,refine:0};
       character.inventory=[item];
-      character.equipped={[def.slot]:item.uid};
+      character.equipped={};
+      const minimum=original.EquipLevelMin??1;
+      if(minimum>1){
+        character.level=minimum-1;
+        q.X5(character,item.uid,def.slot);
+        assert.deepEqual(character.equipped,{},"Below required level for "+id);
+      }
+      character.level=minimum;
+      q.X5(character,item.uid,def.slot);
+      assert.equal(character.equipped[def.slot],item.uid,"Equip at required level "+id);
+      character.level=99;
       const equipped=q.K5(character).ext.renewalLoadout;
       assert.ok(equipped.complete);
       assert.deepEqual(equipped.equipmentIds,[id]);
@@ -898,7 +927,7 @@ function verifyStartingCombatAndMonsterStats() {
         assert.equal(png.readUInt32BE(20),height);
       }
     }
-    const allowed=(id,job,gender="m")=>q.Ao({job,look:{gender}},q.Ae[id]);
+    const allowed=(id,job,gender="m")=>q.Ao({job,level:99,look:{gender}},q.Ae[id]);
     for(const id of [1916,1917,1967]){
       assert.equal(allowed(id,"bard","m"),id!==1967);
       assert.equal(allowed(id,"bard","f"),id===1967);

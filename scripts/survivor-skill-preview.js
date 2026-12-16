@@ -84,7 +84,7 @@ function survivorEquipPreviewWeapons(character, skills) {
   const restrictions = skills.map(id=>we[id]?.weapons).filter(Boolean);
   const needsShield = skills.some(id=>we[id]?.needsShield);
   if (!restrictions.length && !needsShield) return true;
-  const accepts = item => !!item && Ao(character,item) &&
+  const accepts = item => !!item && survivorJobCanEquip(character,item) &&
     restrictions.every(types=>types.includes(item.wtype)) && (!needsShield || !Vo(item));
   const current = character.inventory.find(item=>item.uid===character.equipped.weapon);
   if (!accepts(current && Ae[current.itemId])) {
@@ -96,7 +96,7 @@ function survivorEquipPreviewWeapons(character, skills) {
     if (Vo(weapon)) delete character.equipped.shield;
   }
   if (needsShield && !Dc(character)) {
-    const shield = Object.values(Ae).find(item=>item.slot==="shield"&&Ao(character,item));
+    const shield = Object.values(Ae).find(item=>item.slot==="shield"&&survivorJobCanEquip(character,item));
     if (!shield) return false;
     const instance = Lh(shield.id,shield.cardSlots);
     character.inventory.push(instance);

@@ -174,6 +174,24 @@ function survivorChooseWaveMonster(game,pool){
     source = ('import {renewalWeaponCatalog,renewalEquippedWeaponStats,renewalQualityBase,renewalRefineBonus} from "./survivor-renewal-stats.mjs";\n'
               + 'const survivorOriginalEquipment=' + json.dumps({str(row["Id"]): row for row in equipment.values() if row["Type"] in ("Weapon", "Armor")}, ensure_ascii=False, separators=(",", ":"))
               + ';\nconst survivorWeaponRecords=renewalWeaponCatalog(survivorOriginalEquipment);\n' + source)
+    # The skill sandbox uses only job/gender eligibility. Real gear also requires Base level.
+    source = replace_once(source, 'function Ao(a,e){var t;return(!e.jobs',
+                          'function survivorJobCanEquip(a,e){var t;return(!e.jobs')
+    for item in ("X", "Ae[P.itemId]"):
+        source = replace_once(source, 'Ao(t,' + item + ')?"":`<div class="error">${d("Tu job no puede usar este objeto.")}',
+                              'Ao(t,' + item + ')?"":`<div class="error">${survivorEquipReason(t,' + item + ')}')
+    source += """
+function survivorEquipLevel(def){
+  return survivorWeaponRecords.get(def.id)?.EquipLevelMin??survivorOriginalEquipment[def.id]?.EquipLevelMin??1;
+}
+function Ao(character,def){
+  return survivorJobCanEquip(character,def)&&(character.level??1)>=survivorEquipLevel(def);
+}
+function survivorEquipReason(character,def){
+  if(!survivorJobCanEquip(character,def))return "目前職業或性別無法穿戴此裝備。";
+  return "角色等級需達 "+survivorEquipLevel(def)+" 級。";
+}
+"""
     source += """
 function survivorOriginalGearStats(item,refine){
   const id=Number(item.itemId),quality=item.quality??0;
