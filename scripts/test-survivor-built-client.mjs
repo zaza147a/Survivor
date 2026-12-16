@@ -57,7 +57,7 @@ const impactEntry = "function coffeePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={survivorApplyMonsterSpawnStats,sourceMapFinalCandidates,survivorMapSheets,expMonster,expPercent,survivorMonsterExperience,Wi,Zr,xh,BI,XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,D_,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
+source += '\nexport const survivorAudit={survivorOriginalHitElement,survivorAttributeTable,survivorApplyMonsterSpawnStats,sourceMapFinalCandidates,survivorMapSheets,expMonster,expPercent,survivorMonsterExperience,Wi,Zr,xh,BI,XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,D_,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -638,13 +638,13 @@ assert.equal(q.yg(shieldPreview).shield,true);
   assert.equal(q.survivorSrophoProc(game,enemy,leftOnly,100,()=>0),false);
   assert.equal(q.survivorGreatestGeneralProc(game,leftOnly,100,()=>0),false);
   assert.equal(q.survivorEquipmentAutocast(game,enemy,leftOnly,100),undefined);
-  // Undead 1 absorbs poison but is weak to holy. A negative right-hand
+  // Undead 1 blocks dark but is weak to holy. A resisted right-hand
   // property cannot force the left hand onto the native fallback lane.
   const undead={def:{id:"zombie"},x:0,y:0};
-  ctx.attackElement="Poison";
+  ctx.attackElement="Dark";
   ctx.offhandElement="Holy";
   ctx.equipAtk=150;
-  const mixedHit={...hit,element:"poison"};
+  const mixedHit={...hit,element:"dark"};
   const oneHand=(rightLanded,leftLanded)=>q.survivorTaiwanBasicDamage(game,undead,mixedHit,{
     critical:false,profile:{multiplier:1},rightLanded,leftLanded,
   });
@@ -773,7 +773,11 @@ for (const id of ["flaming_petals", "ro_nj_hyousensou"]) {
   assert.equal(q.survivorTaiwanMagicDamage(game,undead,{...fire,element:"poison",survivorTaiwanRatio:10}),0);
   assert.ok(q.survivorTaiwanMagicDamage(game,undead,{...fire,element:"poison",survivorTaiwanRatio:10,survivorIgnoreElement:true})>0);
   assert.equal(q.survivorTaiwanMagicDamage(game,{def:{id:"ghostring"},x:0,y:0},{...fire,element:"neutral"}),0);
-  assert.equal(q.survivorTaiwanMagicDamage(game,{def:{id:"lunatic"},x:0,y:0},{...fire,element:"ghost"}),0);
+  assert.ok(q.survivorTaiwanMagicDamage(game,{def:{id:"lunatic"},x:0,y:0},{...fire,element:"ghost"})>0);
+  for(const [level,rate] of [90,70,50,0].entries()){
+    assert.equal(q.survivorAttributeTable[level+1].Ghost.Neutral,rate);
+    assert.equal(q.survivorAttributeTable[level+1].Neutral.Ghost,rate);
+  }
   const boss={def:{id:"eddga",boss:"mvp"},x:0,y:0};
   const raidDamage=(target)=>q.survivorTaiwanMagicDamage(game,target,water);
   for(const [target,ratio] of [[enemy,1.3],[boss,1.15]]){
@@ -1248,24 +1252,32 @@ function verifyStartingCombatAndMonsterStats() {
       weapon.survivorCastRank=1;
       game.walk.lineClear=()=>true;
       const spawn=id=>game.spawnEnemy(id,1,false,{x:x+80,y});
-      const immune=spawn("lunatic"),second=spawn("eclipse"),target=spawn("poring");
-      for(const enemy of [immune,second,target])enemy.hp=enemy.maxHp=100000;
-      game.priorityEnemies=()=>[immune,second];
-      assert.equal(weapon.aim(game),null,"No cast when only Ghost-immune targets are nearby");
-      game.priorityEnemies=()=>[immune,second,target];
-      assert.equal(weapon.aim(game).e,target);
+      const immune=spawn("poring"),second=spawn("eclipse"),target=spawn("lunatic");
+      const record=q.survivorOriginalMonster(immune),original={...record};
       const queue=[];
-      game.schedule=(time,run)=>queue.push({time,run});
-      for(const travel of [0,100]){
-        const before=target.hp;
-        target.x=x+80;
-        assert.equal(weapon.fire(game,{kind:"enemy",e:immune,all:[immune]}),true);
-        target.x+=travel;
-        assert.equal(queue[0].time,.25);
-        for(const task of queue.splice(0))task.run();
-        assert.ok(target.hp<before,"Soul Strike follows a moving Poring");
-        assert.equal(immune.hp,100000);
-      }
+      Object.assign(record,{Element:"Neutral",ElementLevel:4});
+      try {
+        for(const enemy of [immune,second,target])enemy.hp=enemy.maxHp=100000;
+        game.priorityEnemies=()=>[immune];
+        assert.equal(weapon.aim(game),null,"Skip Neutral 4");
+        for(const enemy of [target,second]){
+          assert.equal(q.survivorOriginalHitElement(game,enemy,{element:"ghost",survivorAttackKind:"magic"}),50);
+          game.priorityEnemies=()=>[immune,enemy];
+          assert.equal(weapon.aim(game).e,enemy);
+        }
+        game.priorityEnemies=()=>[immune,target];
+        game.schedule=(time,run)=>queue.push({time,run});
+        for(const travel of [0,100]){
+          const before=target.hp;
+          target.x=x+80;
+          assert.equal(weapon.fire(game,{kind:"enemy",e:immune,all:[immune]}),true);
+          target.x+=travel;
+          assert.equal(queue[0].time,.25);
+          for(const task of queue.splice(0))task.run();
+          assert.ok(target.hp<before,"Soul Strike follows Lunatic");
+          assert.equal(immune.hp,100000);
+        }
+      } finally {Object.assign(record,original);}
       const mod=weapon.mod.bind(weapon);
       weapon.mod=g=>({...mod(g),cd:.3});
       const rows=new Map(q.survivorTimingRows(game,weapon));
@@ -1399,7 +1411,7 @@ function verifyStartingCombatAndMonsterStats() {
         const blocked={src:"firebolt",element:"poison",survivorAttackKind:"magic"};
         game.damageEnemy(target,1000,blocked);
         game.damageEnemy(target,1000,{...blocked,survivorTaiwanRatio:10});
-        assert.equal(target.hp,hp,"negative affinity is zero in both generated magic lanes");
+        assert.equal(target.hp,hp,"zero affinity blocks damage in both generated magic lanes");
         assert.equal(target.survivorLexUntil,game.time+10,"zero damage does not consume Lex");
         const physical={src:"bash",element:"poison",survivorAttackKind:"weapon",survivorWeaponRange:"melee",survivorWeaponFrontShare:.5};
         game.damageEnemy(target,1000,physical);
@@ -1973,12 +1985,9 @@ function verifyAttack(game, skill, id, rank, extended = false) {
   };
   // Tatami Lv.1 has a true 32-unit radius; keep one valid target inside it.
   const offsets = id === "ro_nj_tatamigaeshi" ? [[24, 0], [48, 16], [90, -15]] : [[35, 0], [64, 10], [90, -15]];
-  const element = Array.isArray(skill.element) ? skill.element[rank-1] : skill.element;
-  // Ghost hits cannot damage neutral level 3 Lunatic. Abracadabra can roll
-  // a Ghost spell, so give its random spell pool the same valid target.
   const monster = id === "ro_pr_turnundead" ? "zombie"
     : id === "beast_strafing" || id === "ro_gs_bullseye" ? "smokie"
-    : element === "Ghost" || id === "abracadabra" ? "poring" : "lunatic";
+    : "lunatic";
   const enemies = offsets.map(([x, y]) => game.spawnEnemy(monster, 1, false,
     {x: game.player.x + x, y: game.player.y + y}));
   prepareAttack(game, skill, id, enemies[0]);
