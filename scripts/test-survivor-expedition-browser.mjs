@@ -4,7 +4,6 @@ import {chromium} from "playwright";
 
 const url = new URL(process.env.SURVIVOR_QA_URL ?? "http://127.0.0.1:8765/");
 const evidence = process.env.SURVIVOR_QA_OUTPUT ?? "expedition-evidence";
-const bundle = new URL("build/main-B5fPZH1M.js", url).href;
 const fixtures = new Map([
   ["prontera", {destination: "普隆德拉原野", stageCount: 2, mvpId: "mastering"}],
   ["sewer", {destination: "普隆德拉地下水道", stageCount: 4, mvpId: "golden_thief_bug"}],
@@ -36,7 +35,9 @@ try {
   page.on("pageerror", error => errors.push(error.message));
   // Instrument only the browser fixture. Use the same combat code, clock,
   // entry screens, card handling and settlement as the built client.
-  await page.route(bundle, async route => {
+  let bundle;
+  await page.route(/\/build-[0-9a-f]{16}\/main-B5fPZH1M\.js$/, async route => {
+    bundle = route.request().url();
     const response = await route.fetch();
     let body = await response.text();
     if (scenario === "mvp") {
@@ -251,6 +252,7 @@ export const expeditionQA = {
 `});
   });
   await page.goto(url.href);
+  assert.ok(bundle?.startsWith(url.href), "Expected versioned client under the site URL");
   await page.locator("#sp-play").click();
   await page.getByRole("button", {name: "建立", exact: true}).click();
   await page.locator("#cc-name").fill("遠征驗收");

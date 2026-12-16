@@ -2392,6 +2392,24 @@ for (const [id, node] of Object.entries(Js)) {
     (client / ".nojekyll").touch()
 
 
+def version_browser_modules(client: Path):
+    # Pages may cache each module separately. Give the entire import graph
+    # one new URL prefix, retaining build/ for cached HTML and native tests.
+    build = client / "build"
+    digest = hashlib.sha256()
+    for path in sorted(build.rglob("*")):
+        if path.is_file():
+            digest.update(path.relative_to(build).as_posix().encode() + b"\0")
+            digest.update(hashlib.sha256(path.read_bytes()).digest())
+    directory = "build-" + digest.hexdigest()[:16]
+    entry = client / "index.html"
+    html = entry.read_text(encoding="utf-8")
+    if 'src="./build/main-B5fPZH1M.js"' not in html:
+        raise ValueError("Unexpected Survivor module entry")
+    shutil.copytree(build, client / directory)
+    entry.write_text(html.replace("./build/", f"./{directory}/"), encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
@@ -2403,6 +2421,7 @@ def main():
     subprocess.run([sys.executable, str(ROOT / "scripts" / "prepare-client.py")], check=True)
     shutil.copytree(ROOT / "client", output)
     prepare_client(output, args.ragx_items)
+    version_browser_modules(output)
 
 
 if __name__ == "__main__":

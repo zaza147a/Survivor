@@ -9,7 +9,14 @@ import {exportSoloSave,restoreSoloSave} from './survivor-solo-controls.mjs';
 import {switchJob} from './survivor-ro-job-progress.mjs';
 
 async function load(dir){
-  const file=resolve(dir,"build/main-B5fPZH1M.js");
+  const html=readFileSync(resolve(dir,"index.html"),"utf8");
+  const entry=html.match(/src="\.\/(build(?:-[0-9a-f]{16})?\/main-B5fPZH1M\.js)"/);
+  assert.ok(entry,"Missing browser entry");
+  if(dir===process.argv[3]){
+    assert.match(entry[1],/^build-/);
+    assert.ok(!html.includes("./build/"),"Mixed module preload paths");
+  }
+  const file=resolve(dir,entry[1]);
   const src=readFileSync(file,"utf8"),boot=src.lastIndexOf("LV().catch("),end=src.indexOf(";export{",boot);
   assert.ok(boot>0&&end>boot,"Unexpected client bootstrap");
   const probe=file+"."+process.pid+".mjs";
