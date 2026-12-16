@@ -39,7 +39,7 @@ try{
        const c={...survivorPreviewCharacter(job),id,level:99,jobLevel:50,starterGiven:true,record:{runs:0,totalKills:0,bestTime:0,bestLevel:0,bestKills:0}};
        if(job==="star_gladiator")c.jobProgress={taekwon:{level:50,skills:{}}};
        sd([c]);Yo({inventory:c.inventory,cards:{},materials:{},zeny:123});
-       survivorRebirthNpc(id);
+       survivorJobAngel(id);
        return survivorFreeStats(read());
      },
      savedSkill(key){
@@ -47,7 +47,8 @@ try{
        const row=tree.jobs[c.emperor?"star_emperor":c.rebirthJob].skills.find(s=>s.key===key);
        return c.roSkills[row.id]??0;
      },
-     npc(){survivorRebirthNpc(id)},
+     npc(){survivorJobAngel(id)},
+     equipped(){const c=read();return Object.values(c.equipped).filter(Boolean).every(uid=>c.inventory.some(item=>item.uid===uid))},
      info(){const c=read();return [progressionJob(c),c.advanced,c.level,c.jobLevel,Wi(c),survivorFreeStats(c),c.rebirths??0]},
      tree(){const active=read();survivorRenderSkillTree(active,next=>io(Object.assign(active,next)))},
      level(to){
@@ -87,23 +88,38 @@ try{
    };
  }
  const open=async()=>{await p.goto("http://localhost/index.html");await p.waitForFunction(()=>!!window.qa)};
- const click=async label=>p.getByText(label,{exact:true}).last().evaluate(el=>el.click());
+ const click=async label=>p.locator("#npc-options").getByText(label,{exact:true}).last().evaluate(el=>el.click());
  const select=async value=>{
    await p.evaluate(()=>qa.tree());
    await p.locator(".ro-jobs select").evaluate((el,v)=>{el.value=v;el.onchange()},value);
    return p.locator(".ro-jobs button").evaluate(el=>{const enabled=!el.disabled;el.click();return enabled});
  };
  const all=[];
+ await open();
+ await p.evaluate(()=>qa.start("swordsman"));
+ assert.equal(await p.locator("#npc-name").textContent(),"轉職天使");
+ await click("轉為騎士");await click("返回");
+ await click("轉為騎士");await click("確認轉職");
+ assert.deepEqual((await p.evaluate(()=>qa.info())).slice(0,5),["knight",false,99,1,50]);
+ assert.equal(await select("swordsman"),true);
+ assert.equal(await select("knight"),true);
  for(const [job,base,title] of [["knight","swordsman","騎士領主"],["crusader","swordsman","聖殿十字軍"],["hunter","archer","神射手"],["rogue","thief","神行太保"],["assassin","thief","十字刺客"]]){
    await open();
    const points=await p.evaluate(b=>qa.start(b),base);
-   await click(title);await click("確認轉生");
+   await click("轉生");await click(title);await click("確認轉生");
    const info=()=>p.evaluate(()=>qa.info());
    assert.deepEqual(await info(),[base,true,99,1,50,points+100,1]);
    assert.deepEqual(await p.evaluate(()=>qa.level(49)),[49,49]);
    assert.equal(await select("high:"+job),false);
+   await p.evaluate(()=>qa.npc());
+   assert.equal(await p.locator("#npc-options button").count(),1);
+   assert.match(await p.locator("#npc-text").innerText(),/還差 1 級/);
+   await click("離開");
    assert.deepEqual(await p.evaluate(()=>qa.level(50)),[50,50]);
-   assert.equal(await select("high:"+job),true);
+   assert.equal(await select("high:"+job),false);
+   await p.evaluate(()=>qa.npc());
+   await click("轉為"+title);await click("確認轉職");
+   assert.ok(await p.evaluate(()=>qa.equipped()),"Missing starter equipment for "+job);
    assert.deepEqual(await info(),[job,true,99,1,70,points+100,1]);
    assert.deepEqual(await p.evaluate(()=>qa.level(70)),[70,70]);
    await open();await p.evaluate(()=>qa.tree());
@@ -128,7 +144,7 @@ try{
    if(job==="knight"){
      assert.equal(await select(base),true);
      await p.evaluate(()=>qa.npc());
-     await click("聖殿十字軍");await click("確認轉生");
+     await click("轉生");await click("聖殿十字軍");await click("確認轉生");
      assert.deepEqual(await info(),[base,true,99,1,50,points+100,2]);
      await open();assert.equal(await select("high:knight:knight"),true);
      assert.deepEqual(await info(),[job,true,99,70,70,points+100,2]);
@@ -137,7 +153,7 @@ try{
  }
  await open();
  const points=await p.evaluate(()=>qa.start("star_gladiator"));
- await click("拳皇");await click("確認進階");
+ await click("進階拳皇");await click("拳皇");await click("確認進階");
  assert.deepEqual(await p.evaluate(()=>qa.info()),["star_emperor",false,99,1,70,points,0]);
  assert.deepEqual(await p.evaluate(()=>qa.level(70)),[70,70]);
  await open();await p.evaluate(()=>qa.tree());

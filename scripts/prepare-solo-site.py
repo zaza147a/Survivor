@@ -2093,20 +2093,22 @@ function survivorRenderSkillTree(character,save){
       change.disabled=active===target||!normal.star_emperor;
       change.textContent=active===target?"目前職業":normal.star_emperor?"轉職":"未解鎖";
       portrait.hidden=true;
-      detail.textContent="跆拳少年 → 拳聖 → 拳皇　拳聖 Base 99、Job 50 後找轉生使者直接進階，保留轉生資格，不加 100 點。";
+      detail.textContent="跆拳少年 → 拳聖 → 拳皇　拳聖 Base 99、Job 50 後找轉職天使直接進階，保留轉生資格，不加 100 點。";
       return;
     }
     const base=secondParents[target]??target;
     const name=advanced?id=>advancedNames[id]:normalName;
     const children=advanced?[route]:routes(base);
-    const unlocked=canSwitchJob(target,p),lv=p[base]?.level??0;
+    const firstPromotion=secondParents[target]&&!p[target];
+    const unlocked=!firstPromotion&&canSwitchJob(target,p),lv=p[base]?.level??0;
     change.disabled=selector.value===active||!unlocked;
-    change.textContent=selector.value===active?"目前職業":unlocked?"轉職":"未解鎖";
+    change.textContent=selector.value===active?"目前職業":unlocked?"切換":lv>=50?"找轉職天使":"未解鎖";
     const icon=re.icons.get("job_"+target);
     portrait.hidden=!icon;if(icon)portrait.src=icon;
     const label=document.createElement("strong"),hint=document.createElement("span");
     label.textContent=[name(base),children.map(name).join(" ／ ")].filter(Boolean).join(" → ");
     hint.textContent=(advanced?"轉生職業 · 素質點 +100　":"")+(children.length?"二轉條件　"+name(base)+" Job Lv.50　·　"+(lv>=50?"已達成":"目前 Lv."+lv+"，還差 "+(50-lv)+" 級"):"無前置職業限制");
+    if(firstPromotion)hint.textContent+="　請用對應一轉職業找轉職天使。";
     detail.replaceChildren(label,hint);
     if(children.length){
       const meter=document.createElement("progress");meter.max=50;meter.value=lv;meter.setAttribute("aria-label",name(base)+" 職業等級");
@@ -2132,6 +2134,7 @@ function survivorRenderSkillTree(character,save){
   change.onclick=()=>{
     if(selector.value===active)return;
     const {advanced,target,route,p}=selection();
+    if(secondParents[target]&&!p[target])return;
     const next=switchJob(character,target,advanced,route);if(!next)return;
     next.talents={};
     survivorCleanEquipment(next);
@@ -2379,7 +2382,7 @@ const z9={id:"progress",name:()=>"等級與技能",sub:()=>"基本等級、職�
 render:()=>ra("角色成長","基本等級共用，各職業分開記錄技能點。","成長",{tone:"wk-tone-green"})
   +Le("基本等級與職業等級",Oe("轉職會保留基本等級。每個職業各自累積職業經驗，地圖不限制職業等級。忍者與神槍手職業等級上限為 70，其餘職業為 50。每提升一級職業等級就多一個技能點。"))
   +Le("基本等級經驗",(()=>{const a=[1,5,10,15,20,30,40,50,70,98].map(t=>[String(t),Zr(t).toLocaleString(qs())]);return """ + chart + """})())
-  +Le("轉職與前置技能",Oe("一轉職業等級達 50 後，可在角色面板切換對應二轉職業。二轉會繼承一轉技能，升級時自動補齊前置，點數分職業扣除。手動調整一轉配點時請切回原職業。")
+  +Le("轉職與前置技能",Oe("一轉 Job 50 後找轉職天使辦理二轉。已解鎖職業可在角色面板切換。二轉會繼承一轉技能，升級時自動補齊前置，點數分職業扣除。手動調整一轉配點時請切回原職業。")
   +'<a class="ro-btn wk-link" href="talents.html" target="_blank" rel="noopener">技能配點模擬器</a>')
   +Le("局內強化",Oe("在角色面板學習技能，出發前選擇攜帶項目。戰鬥中選卡取得的強化只在當局生效。"))}
 """ + source[end:]
@@ -2459,7 +2462,7 @@ function survivorCreditRunZeny(character,result){
         start = source.index(left)
         end = source.index(right, start)
         source = source[:start] + replacement + source[end:]
-    source = replace_once(source,'ce.addNpc("captain"', 'ce.addNpc("rebirth","npc_bishop","轉生使者","與轉生使者交談",560,496,3,()=>survivorRebirthNpc(a)),ce.setNpcAlert("rebirth",canRebirth(e)),ce.addNpc("captain"')
+    source = replace_once(source,'ce.addNpc("captain"', 'ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,3,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
     source = replace_once(source,'function Ju(a){return La(FI(a),a.look.gender)}','function Ju(a){return a.emperor?"拳皇":advancedActive(a)?advancedNames[a.job]:La(FI(a),a.look.gender)}')
     source = replace_once(source,'_r(e.level,e.stats)<0','survivorFreeStats(e)<0')
     source = source.replace('_r(t.level,t.stats)','survivorFreeStats(t)').replace('_r(t.level,zi())','survivorFreeStats(t,zi())')
@@ -3000,6 +3003,7 @@ for (const [id, node] of Object.entries(Js)) {
     asset_catalog["icons"].update(advanced["icons"])
     asset_catalog["advancedEffects"] = advanced["str"]
     asset_catalog["advancedJobs"] = advanced["jobs"]
+    asset_catalog["sprites"]["npc_job_angel"] = asset_catalog["sprites"]["angeling"]
     for category in ("weapons", "shields", "dual"):
         overlay = asset_catalog["equipment"].get(category, {})
         for body, basic in {"lord_knight":"knight", "sniper":"hunter", "paladin":"crusader",

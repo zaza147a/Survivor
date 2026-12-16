@@ -5,10 +5,73 @@ function survivorFreeStats(c,stats=c.stats){
 function survivorCanRaise(c,stats,key){
   return stats[key]<ul && survivorFreeStats(c,stats)>=lw(stats[key]);
 }
+// Only promote the active first job. A high first job is bound to its own route.
+function survivorPromotionChoices(c){
+  if(!firstJobs.includes(c.job))return [];
+  return advancedActive(c)?[c.rebirthJob]:Object.keys(secondParents).filter(job=>secondParents[job]===c.job);
+}
+function survivorAngelReady(c){
+  if(canRebirth(c))return true;
+  const progress=saveCurrentJob(c);
+  return survivorPromotionChoices(c).some(job=>!progress[job]&&canSwitchJob(job,progress));
+}
+function survivorJobAngel(id){
+  const c=st(id);
+  if(!c)return;
+  const title="轉職天使",back={label:"返回",run:()=>survivorJobAngel(id)};
+  const targets=survivorPromotionChoices(c);
+  const progress=saveCurrentJob(c);
+  const name=target=>c.advanced?advancedNames[target]:La(_e(target),c.look.gender);
+  const status='<p>目前職業　<b>'+Ju(c)+'</b>　Base '+c.level+' ／ Job '+c.jobLevel+'</p>';
+  const promote=target=>{
+    const known=!!progress[target];
+    qe(title,status+'<h3>'+Ju(c)+' → '+name(target)+'</h3><p>保留 Base、背包與原職業進度。'+
+      (known?'恢復先前的 Job '+progress[target].level+' 與配點。':'從 Job 1 開始，繼承一轉技能。')+'</p>',
+      [back,{label:"確認轉職",primary:true,run:()=>{
+        const fresh=st(id);
+        if(!fresh||fresh.job!==c.job||!!fresh.advanced!==!!c.advanced||
+          fresh.rebirthJob!==c.rebirthJob||!survivorPromotionChoices(fresh).includes(target))return survivorJobAngel(id);
+        const latest=saveCurrentJob(fresh);
+        if(!!latest[target]!==known||!canSwitchJob(target,latest))return survivorJobAngel(id);
+        const next=switchJob(fresh,target,!!fresh.advanced,fresh.rebirthJob);
+        if(!next)return survivorJobAngel(id);
+        next.talents={};
+        survivorCleanEquipment(next);
+        if(!latest[target]?.equipment)rC(next);
+        // io tracks the inventory revision by roster object identity. Preserve it
+        // so the new starter weapon and the equipped UID are persisted together.
+        io(Object.assign(fresh,next));
+        const saved=st(id);
+        if(saved?.job!==target||!!saved.advanced!==!!next.advanced||saved.rebirthJob!==next.rebirthJob)
+          return qe(title,"儲存失敗，請檢查瀏覽器儲存空間。",[back]);
+        coffeeUseJob(saved.job);
+        ce?.setNpcAlert("rebirth",survivorAngelReady(saved));
+        void tc(id);
+        qe("轉職完成",Ju(saved)+" · Job "+saved.jobLevel,[{label:"離開"}]);
+      }}]);
+  };
+  const buttons=[{label:"離開"}];
+  const paths=availableRebirths(c);
+  let text=status;
+  if(targets.length){
+    text+='<p><b>'+(c.advanced?'進階二轉':'二轉')+'</b>　'+targets.map(name).join(' ／ ')+
+      '<br>目前職業 Job 50'+(c.jobLevel<50?'，還差 '+(50-c.jobLevel)+' 級。':'，已達成。')+'</p>';
+    for(const target of targets)if(canSwitchJob(target,progress))
+      buttons.push({label:(progress[target]?"切換為":"轉為")+name(target),primary:true,run:()=>promote(target)});
+  }
+  if(paths.length){
+    const label=c.job==="star_gladiator"?"進階拳皇":"轉生";
+    text+='<p><b>'+label+'</b>　Base 99、目前職業 Job 50'+(canRebirth(c)?'，已達成。':'。')+'</p>';
+    buttons.push({label,run:()=>survivorRebirthNpc(id)});
+  }else if(!targets.length){
+    text+='<p>目前職業沒有其他已開放的進階路線。可在角色技能樹切換職業。</p>';
+  }
+  qe(title,text,buttons);
+}
 function survivorRebirthNpc(id){
   const c=st(id);
   if(!c)return;
-  const title="轉生使者",close={label:"離開"};
+  const title="轉職天使",close={label:"返回",run:()=>survivorJobAngel(id)};
   const paths=availableRebirths(c),emperor=c.job==="star_gladiator";
   const route=target=>target==="star_emperor"?"拳聖 → 拳皇":advancedNames[secondParents[target]]+" → "+advancedNames[target];
   const panel='<div class="rebirth-progress">'+[["Base",c.level,99],["Job",c.jobLevel,50]].map(([name,value,needed])=>
@@ -16,7 +79,7 @@ function survivorRebirthNpc(id){
   const unlocked=Object.keys(routeRecords(c)).map(id=>advancedNames[id]);
   if(c.jobProgress?.star_emperor)unlocked.push("拳皇");
   const status=panel+'<p>目前職業　'+Ju(c)+'</p><p>已開放　'+(unlocked.join("、")||"尚無")+'</p>';
-  if(!paths.length)return qe(title,status+'<p>目前沒有可新增的路線。可在角色技能樹切換已開放職業，或切換至其他達標的普通職業。各路線可分別進階。</p><p>開放劍士、盜賊、弓箭手及其騎士、十字軍、刺客、流氓、獵人路線。拳聖可直接進階拳皇。</p>',[close]);
+  if(!paths.length)return survivorJobAngel(id);
   const info=emperor?'<p>拳皇從 Job 1 開始，最高 Job 70。保留 Base、素質與拳聖技能，不消耗轉生資格，不額外增加素質點。</p>':
     '<p>保留 Base、普通職業進度與背包。進階一轉從 Job 1 開始，Job 50 可選進階二轉，最高 Job 70。</p><p>每條路線可各轉生一次，進度分開。使用轉生職業時增加 100 點素質點，不疊加。</p>';
   if(!canRebirth(c))return qe(title,status+'<p>達到 Base 99 和目前職業 Job 50 即可進階。</p>'+paths.map(route).join('<br>')+info,[close]);
@@ -24,7 +87,7 @@ function survivorRebirthNpc(id){
     {label:"返回",run:()=>survivorRebirthNpc(id)},
     {label:emperor?"確認進階":"確認轉生",primary:true,run:()=>{
       const fresh=st(id);
-      if(!fresh||fresh.job!==c.job)return survivorRebirthNpc(id);
+      if(!fresh||fresh.job!==c.job||!!fresh.advanced!==!!c.advanced||!!fresh.emperor!==!!c.emperor)return survivorJobAngel(id);
       const next=rebirth(fresh,target);
       if(!next)return survivorRebirthNpc(id);
       survivorCleanEquipment(next);
@@ -33,10 +96,10 @@ function survivorRebirthNpc(id){
       const saved=st(id);
       if(emperor?!saved?.emperor:!advancedActive(saved)||saved.rebirthJob!==target)return qe(title,"儲存失敗，請檢查瀏覽器儲存空間。",[close]);
       coffeeUseJob(saved.job);
-      ce?.setNpcAlert("rebirth",false);
+      ce?.setNpcAlert("rebirth",survivorAngelReady(saved));
       void tc(id);
-      if(emperor)return qe("進階完成","拳皇 · Job 1　已繼承跆拳少年與拳聖技能。",[close]);
-      qe("轉生完成","<h3>"+Ju(saved)+" · Job 1</h3><p>保留 Base "+saved.level+"，可額外分配 100 點素質點。Job 50 後到角色技能樹轉為"+advancedNames[target]+"。</p>",[close]);
+      if(emperor)return qe("進階完成","拳皇 · Job 1　已繼承跆拳少年與拳聖技能。",[{label:"離開"}]);
+      qe("轉生完成","<h3>"+Ju(saved)+" · Job 1</h3><p>保留 Base "+saved.level+"，可額外分配 100 點素質點。Job 50 後找轉職天使轉為"+advancedNames[target]+"。</p>",[{label:"離開"}]);
     }}
   ]);
   qe(title,status+info+"<p>請選擇進階路線</p>",[close,...paths.map(target=>({label:emperor?"拳皇":advancedNames[target],primary:true,run:()=>confirm(target)}))]);
