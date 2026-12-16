@@ -79,16 +79,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, required=True, help="JSON report path")
     parser.add_argument("--scope", choices=["core", "full"], default="full")
+    parser.add_argument("--ragx-items", type=Path, help="Include privately converted equipment in the test build")
     args = parser.parse_args()
     os.environ["SURVIVOR_BUILT_SCOPE"] = args.scope
     with tempfile.TemporaryDirectory(prefix="survivor-acceptance-") as temporary:
         output = Path(temporary) / "site"
         evidence = Path(temporary) / "skills.json"
         regression = run(["node", "--test", *SUITES])
-        build = run([sys.executable, "scripts/prepare-solo-site.py", "--output", str(output)])
+        build_args = [sys.executable, "scripts/prepare-solo-site.py", "--output", str(output)]
+        if args.ragx_items:
+            build_args.extend(["--ragx-items", str(args.ragx_items.resolve())])
+        build = run(build_args)
         runtime = None
         if build == 0:
-            runtime = run(["node", "scripts/test-survivor-built-client.mjs", str(output), str(evidence)])
+            runtime = run(["node", "scripts/test-survivor-built-client.mjs", str(output), str(evidence),
+                           *(["--ragx-items"] if args.ragx_items else [])])
         report = json.loads(evidence.read_text(encoding="utf-8")) if evidence.exists() else {
             "summary": [], "pending": ["建置後的全技能引擎驗收未產出資料"], "skills": [],
         }

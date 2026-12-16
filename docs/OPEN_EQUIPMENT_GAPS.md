@@ -2,6 +2,26 @@
 
 本機完整驗收從 109 種敵人盤點 134 件裝備，108 件有掉落且有圖示。下表列出剩下的 26 件。沿用交接的兩件暫緩決定，其餘 24 件仍需確認圖示授權、裝備限制及效果。這份清單不會開啟掉落。
 
+一般建置從 109 種敵人盤點 134 件裝備，108 件同時具備掉落和圖示。下表列出一般建置尚未開放的 26 件。
+
+## RAGX 隔離驗收
+
+- 24 件已由原始 BMP 轉換，含圖示及詳細圖各 24 張。測試版新增 17 件，合計 125/134 件可掉落且具圖示。一般建置未使用這批圖檔。
+- 已轉圖、未註冊的 7 件為 1422、1484、13035、16000（職階限制）、1690、1694（召喚師系）和 5053（同時佔用頭上與頭下）。5125、21001 依原決議暫緩，未納入本批。
+- [舊專案原始檔](https://github.com/zaza147a/ro-survivors/tree/abd6b7a30ad6ced044c2ee0b5048b264acb31cd7/asset-library/raw)使用三卷 texture.part1.rar 至 texture.part3.rar。22 件資源鍵及 BMP 雜湊由 asset-library/native-item-icon-report.json 複核。1552、1967 依交接記錄中的 itemInfo 資源鍵定位。來源索引及 SHA-256 見 scripts/survivor-ragx-items.json。未沿用舊轉換器或生成圖。
+- 使用 Python 3.12、NumPy、Pillow、libarchive 的 RAR5 讀取功能，及 [RAGX 固定版本](https://github.com/joaopedrosgs/ragx/tree/74607e6158df5f6a388cdb14a1a4e03fdb5228b3)。下列指令以 raw 為分卷目錄，ragx 為該版本的 Git 工作目錄。輸出目錄須尚未建立。
+
+```sh
+python3 scripts/extract-ragx-item-sources.py raw /tmp/source-bmps
+python3 scripts/export-ragx-items.py /tmp/source-bmps ragx /tmp/converted
+python3 scripts/run-survivor-acceptance.py --ragx-items /tmp/converted --report /tmp/equipment-test.json
+python3 scripts/prepare-solo-site.py --ragx-items /tmp/converted --output /tmp/equipment-site
+```
+
+測試版只驗證來源、轉換、掉落、圖檔、登記數值和部分職業限制。特殊戰鬥效果仍需分項驗收。公開再散布權待確認，原始分卷和轉換圖不寫入儲存庫。
+
+## 一般建置尚未開放的裝備
+
 道具名稱取自 `scripts/survivor-twro-item-names.json`。職業條件取自 `scripts/survivor-renewal-drop-items.json` 的 Jobs 與 Classes，保留原始職業代碼方便核查。名稱連至 Divine Pride，核對時請選 twRO。列出連結不代表已逐件驗證。
 
 | 編號 | 台服名稱 | 怪物代碼 | 待核對事項 |

@@ -1,6 +1,7 @@
 """Build the browser-only Survivor site from Coffee's player client."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -37,7 +38,65 @@ def replace_once(text, old, new):
     return text.replace(old, new, 1)
 
 
-def prepare_client(client):
+# Optional private build. Unavailable classes and the two-slot Spinx Helm
+# remain outside the registry even when their textures were converted.
+RAGX_EQUIPMENT = {
+    1363, 1523, 1552, 1916, 1917, 1967, 2106, 2146, 2279, 2313, 2326, 2347,
+    5007, 5011, 5014, 15012, 28705,
+}
+
+
+def register_ragx_items(directory, client, equipment, registrations):
+    index = json.loads((ROOT / "scripts/survivor-ragx-items.json").read_text())
+    report = json.loads((directory / "report.json").read_text(encoding="utf-8"))
+    if report["ragx"] != index["ragx"]:
+        raise ValueError("Unexpected RAGX revision")
+    locations = {"Left_Hand": "shield", "Head_Top": "head_top", "Head_Mid": "head_mid",
+                 "Armor": "armor", "Both_Hand": "weapon", "Right_Hand": "weapon"}
+    weapons = {"2hAxe": "양손도끼", "Mace": "클럽", "Book": "책", "Musical": "악기",
+               "Whip": "채찍", "Dagger": "단검"}
+    jobs = {"Swordman": "swordsman", "StarGladiator": "star_gladiator",
+            "SoulLinker": "soul_linker", "BardDancer": "bard"}
+    items = {}
+    for row in equipment.values():
+        item_id = row["Id"]
+        if item_id not in RAGX_EQUIPMENT:
+            continue
+        if row.get("Classes") or len(row["Locations"]) != 1:
+            raise ValueError(f"Unsupported restrictions for {item_id}")
+        slot = locations[next(iter(row["Locations"]))]
+        base = {"atk": row.get("Attack", 0), "matk": row.get("MagicAttack", 0),
+                "def": row.get("Defense", 0), "elv": row.get("EquipLevelMin", 1)}
+        restrictions = {}
+        allowed = row.get("Jobs", {})
+        if allowed and not allowed.get("All"):
+            restrictions["jobs"] = [jobs.get(job, job.lower()) for job, enabled in allowed.items()
+                                    if enabled and job not in {"KagerouOboro", "Novice", "SuperNovice"}]
+        if slot == "weapon":
+            base["wlv"] = row["WeaponLevel"]
+            restrictions["wtype"] = weapons[row["SubType"]]
+            if row["SubType"] in {"Musical", "Whip"}:
+                restrictions["gender"] = "m" if row["SubType"] == "Musical" else "f"
+        entry = {"slots": row.get("Slots", 0)}
+        for field, suffix in (("icon", ""), ("art", "_art")):
+            name = f"{item_id}{suffix}.png"
+            data = (directory / name).read_bytes()
+            info = report["files"][name]
+            if (not data.startswith(b"\x89PNG\r\n\x1a\n")
+                    or hashlib.sha256(data).hexdigest() != info["sha256"]
+                    or info["sourceSha256"] != index["items"][str(item_id)]["item" if field == "icon" else "collection"]):
+                raise ValueError(f"Corrupt RAGX output {name}")
+            entry[field] = "items/" + name
+            (client / "assets" / entry[field]).write_bytes(data)
+        items[str(item_id)] = entry
+        registrations.append(f'te({item_id},"{slot}",{entry["slots"]},'
+                             f'{json.dumps(base)},{json.dumps(restrictions, ensure_ascii=False)});')
+    if set(map(int, items)) != RAGX_EQUIPMENT:
+        raise ValueError("Incomplete RAGX equipment definitions")
+    return items
+
+
+def prepare_client(client, ragx_items=None):
     bundle = client / "build" / "main-B5fPZH1M.js"
     source = bundle.read_text(encoding="utf-8")
     source = 'import {createTimedSoloExpedition,supportsTimedSoloExpedition,timedSoloMvpIds,readySourceMaps,sourceMapFinalCandidates,adaptSourceMapExpedition,pickSourceMonster,ordinaryMonsterGrowth} from "./survivor-expedition.mjs";\n' + source
@@ -1765,6 +1824,7 @@ function survivorCreditRunZeny(character,result){
             f'te({row["Id"]},{json.dumps(slot)},{row.get("Slots", 0)},'
             f'{json.dumps(base)},{json.dumps(restrictions, ensure_ascii=False)});'
         )
+    extra_items = register_ragx_items(ragx_items, client, equipment, registrations) if ragx_items else {}
     source = replace_once(source, registry_snapshot, "\n".join([*registrations, registry_snapshot]))
 
     # Browser-only shared gear generation; retain native stat bonus factories.
@@ -1933,6 +1993,7 @@ for (const [id, node] of Object.entries(Js)) {
 
     assets = client / "assets" / "manifest.json"
     asset_catalog = json.loads(assets.read_text(encoding="utf-8"))
+    asset_catalog["items"].update(extra_items)
     for aegis, (icon_source_id, *_restrictions) in OPEN_GEAR_VARIANTS.items():
         row = equipment[aegis]
         icon_source = asset_catalog["items"][str(icon_source_id)]
@@ -2212,12 +2273,14 @@ for (const [id, node] of Object.entries(Js)) {
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    output = parser.parse_args().output.resolve()
+    parser.add_argument("--ragx-items", type=Path, help="Private equipment conversion directory")
+    args = parser.parse_args()
+    output = args.output.resolve()
     if output.exists():
         parser.error("The deployment output directory must not already exist.")
     subprocess.run([sys.executable, str(ROOT / "scripts" / "prepare-client.py")], check=True)
     shutil.copytree(ROOT / "client", output)
-    prepare_client(output)
+    prepare_client(output, args.ragx_items)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,145 @@
+{
+  "repository": "zaza147a/ro-survivors",
+  "commit": "abd6b7a30ad6ced044c2ee0b5048b264acb31cd7",
+  "itemInfoBlob": "82c46dcae9dab75731d9a211f1392d09b1fd256c",
+  "volumes": [
+    {
+      "file": "texture.part1.rar",
+      "oid": "6272bc493d4599e87a45d06496ce42e502e6cc18357a63662f4a80f52843a77f",
+      "size": 524288000
+    },
+    {
+      "file": "texture.part2.rar",
+      "oid": "f6fd35ec24189dd0a2033dad0bd73a043e9af6fc17f4fa6cd2f9172a4f518471",
+      "size": 524288000
+    },
+    {
+      "file": "texture.part3.rar",
+      "oid": "a03d71dee3b04a2295026bfcea123c9d05a5b118965cc18b454bb047331a75fd",
+      "size": 157864034
+    }
+  ],
+  "ragx": "74607e6158df5f6a388cdb14a1a4e03fdb5228b3",
+  "items": {
+    "1363": {
+      "resourceHex": "baedb7afb5e5bed7bdba",
+      "item": "601dbc0875c510eae2f299606dbc41fd1cf6b93722e89f0f8d608d3b5cddd2c2",
+      "collection": "8057f5068cbe5a86c3964acd319bd5d2995628ef0b03d9359c0f42a5f64c4524"
+    },
+    "1422": {
+      "resourceHex": "c7e5c6c3bdbac7c7beee",
+      "item": "a9482045f8b3952e3d28b0403187c0db1ce868b23e24e1feedca5dfc569b3ae0",
+      "collection": "3909756234c7227d1e1994161e3419048d366ec50510c21a132adf7bc86c9539"
+    },
+    "1484": {
+      "resourceHex": "c4abb8a3b5b5",
+      "item": "e4a3685e86cb53c7692a3fb6333f82dc0e0cb5aae5108a510c8b796caf05b06b",
+      "collection": "f4db563d20172ddb1caf817f19f631fcb72f1dc43895f87782d0cddbf2db5257"
+    },
+    "1523": {
+      "resourceHex": "bdbac6c4c0ccc5a9",
+      "item": "cce227d87920fb0d8687a97b30656a1028e764581bdac2d04af5997847e66367",
+      "collection": "d9578be35b1264b9c6ed3b039bd1a329c1e410fd8344751817c1b75c897748ad"
+    },
+    "1552": {
+      "resourceHex": "c5b8baedb7bf",
+      "item": "32620e3888ede2acc3275491e16eb34724044b5d281d9b3dfe42e5950739932b",
+      "collection": "0fc4f3b5ce119b46be41ddfdcf96f216e8481e0243e85c12998ceaba1af68917"
+    },
+    "1690": {
+      "resourceHex": "c0e1c0dab8aebec9c0bab0adbec6c1f6c7ae",
+      "item": "102507fcef1955435fbd7efa85fe170b60cd4dc82e65f342703f28cdd3923aa5",
+      "collection": "022f566e4dd544dd831d732363a8d821bea77acbe2ad994f255ed55a8632ee57"
+    },
+    "1694": {
+      "resourceHex": "c4bfb4d9b6f5b0adbec6c1f6c7ae",
+      "item": "8f59621fa56068eddb16e9bae0350185a70e9e0bd8cb93921c760268b02ee37a",
+      "collection": "8e9ad699d87d7f08b04957af906f79c87749d5f279dd00893066b58da4030e2e"
+    },
+    "1916": {
+      "resourceHex": "b6a5c0c7b1e2c5b8",
+      "item": "33a5269e2ffa264df9756167e744d98765075442038ad839c5bd1d4e556b934f",
+      "collection": "212fc92735b7939c7926743a41b1b6a38c9e4b238716267285876fe538a9af11"
+    },
+    "1917": {
+      "resourceHex": "b9d9b6f7c0c7b1e2c5b8",
+      "item": "8c1bfdae5991346612090c58df3fc4605b353613bddc90c04390e1d7d414dd68",
+      "collection": "d3b0fffd62e42a8ab7b9e5644645fcf9a2cc48c952f007c8faa5f3cc4df2c2a6"
+    },
+    "1967": {
+      "resourceHex": "b6a5c0c7c3a4c2ef",
+      "item": "2eb297521e39797171175ae0ff8e306a8c4ea8fd8ea2dcef4934ae3b006ebd4e",
+      "collection": "c2ac61c7a7ff220ed5a17b300607f91e7dcd56a70ef2ddeb534a2b517cdb296f"
+    },
+    "2106": {
+      "resourceHex": "bdafb5e5",
+      "item": "47c83fa3dcde8e26de099097f11560cc59516f61c4b031ec4e4301643f90c14d",
+      "collection": "8303d3a7f8efa01eaa48ab323c5e97ec2805ee4d4f79d5c9ec5761c91e485c9a"
+    },
+    "2146": {
+      "resourceHex": "bdc7b9f6b0a1b5e5",
+      "item": "bdd2d6f4adb8d637ac2d6d5f42d6b92f8c8b42cf60aa0068f5a5fe1dac9c020c",
+      "collection": "5cc1abab66fbd0fcabcb6afc9ffcc713de3c55d361a06af0833c6162bd299dd7"
+    },
+    "2279": {
+      "resourceHex": "bdc9c1f6",
+      "item": "9c440995b2dfc0b85355f095f8260bb402beca2ddcaec65f7a4e4e2dc7be14d6",
+      "collection": "d80afeb7f9df74a54a6cdb72235ca8e73c1c1fe2355db0028e00d0bbd735eb6a"
+    },
+    "2313": {
+      "resourceHex": "bec6b8d3",
+      "item": "770646988dc9a5c6ebcb8000ad1bc2b0c011e3e65a35114fea7e607c806a9465",
+      "collection": "1513096cec244031b6ca2662171c210b40de282f500b85e0f72c6d6935e05931"
+    },
+    "2326": {
+      "resourceHex": "bcbcc0cec6aeb7cebaea",
+      "item": "e9e7e795edb8cef42fe3470e02acc1033f8ede7416acdfc6b65666dc1fc4d989",
+      "collection": "75e8fa0ce586baa15da5cce1e4a24885f25d358324686a30f73baf19d24b09d3"
+    },
+    "2347": {
+      "resourceHex": "b9b0c0c7b0a9bfca",
+      "item": "c8c6bb74d1fb8a2e4e7f49eefc3ac033ae0abe47567b21c51d8262676027acfc",
+      "collection": "91e8f2faef221aef42422a83aefeec9a837eaeb73f1cb1bd4797c9d005ff8472"
+    },
+    "5007": {
+      "resourceHex": "b7ceb5e5bcadc5acb8b4",
+      "item": "1cce24db6436fce237a12a707dd9280fcd145788b55b3f5eaa956ba907808a0b",
+      "collection": "fecdd16da8af8488b9cbcee919d27cd120b049be82de69193d9b96e3a17859cd"
+    },
+    "5011": {
+      "resourceHex": "bec8c5d7b3aa",
+      "item": "09b60ddcbc52e5e0fd1746d385a8382b9ca6be8ca8e50c65deb829123cfd9476",
+      "collection": "8ffe447e69555066ca1955e221fa13d6de73ab142ad798650788f7523ebf3def"
+    },
+    "5014": {
+      "resourceHex": "c7c9c7efb8a7",
+      "item": "98d92e009cee6ed0f4deaa7b619f12a3d3acf1f10b2bdc21c1fd8f0dda247807",
+      "collection": "962ae847c0f1c041694347bdea44d12f8e600817df91f0aa399e3d32d3f7e9e6"
+    },
+    "5053": {
+      "resourceHex": "bdbac7cec5a9bdbab8f0c0da",
+      "item": "e79462bc8645258a4fe05339770cdecfa2e121093146a34c931a114916f10ad2",
+      "collection": "3163b12bd2ab8c5a629bf0ff9dc937e71dbfc331226ee5c3fec60f1a07e17f95"
+    },
+    "13035": {
+      "resourceHex": "b8f0b7a1c6f8c7b3",
+      "item": "e18e59023619ebf3f17478d6136ec827f22669d4c202eb16e6ce1792323f6076",
+      "collection": "dc1348a83a48aac0d2c13fac9976e7d4920abe310711030b0997f8452ba48f65"
+    },
+    "15012": {
+      "resourceHex": "c7bbbfa3c5d7b7cebaea",
+      "item": "f05330fd8a1b0e0b6dd1807621bcb37f66656ff3a1788ca02e30e1104d423903",
+      "collection": "54012403361725e4ecc289e942eca233d55c08d96af84689682bc268dbb708a0"
+    },
+    "16000": {
+      "resourceHex": "bfa1b8a3b5a5",
+      "item": "6d24dd23e8f46c90b4376845f692d0ed7a0aecbf52ef9522653ef854216fc8fb",
+      "collection": "9d7a4f03a866cab0ebb1b3b551ad8cb085d06ff8071433fba9f7493a65ce2ddd"
+    },
+    "28705": {
+      "resourceHex": "c1f8c8abc0c7b4ebb0c5",
+      "item": "8a81aff66b383e10b0b4f2571f92cf7545c4b45b8f74a6e1e04417cdf967277a",
+      "collection": "25787ad73ad24b507d3d3865e09f574962f4dc32c7d410b8f498b414cc80ea1e"
+    }
+  }
+}

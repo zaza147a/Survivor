@@ -852,6 +852,32 @@ function verifyStartingCombatAndMonsterStats() {
   console.log("Open expedition equipment:", equipmentSources.size,
     "with both a drop and image:", equipmentSources.size - missingEquipment.length);
   console.log("Open expedition equipment gaps:", JSON.stringify(missingEquipment));
+  if(process.argv.includes("--ragx-items")){
+    const expected=[1363,1523,1552,1916,1917,1967,2106,2146,2279,2313,2326,2347,5007,5011,5014,15012,28705];
+    for(const id of expected){
+      assert.ok(equipmentSources.has(id)&&availableEquipment.has(id), "Missing original drop "+id);
+      const entry=manifest.items[id], def=q.Ae[id], original=q.survivorOriginalEquipment[id];
+      assert.equal(def.cardSlots,original.Slots??0);
+      assert.equal(def.base.elv,original.EquipLevelMin??1);
+      assert.equal(def.base.atk,original.Attack??0);
+      assert.equal(def.base.def,original.Defense??0);
+      assert.match(entry.name,/\p{Script=Han}/u);
+      for(const [path,suffix,width,height] of [[entry.icon,"",24,24],[entry.art,"_art",75,100]]){
+        assert.equal(path,"items/"+id+suffix+".png");
+        const png=readFileSync(new URL(path,prefix));
+        assert.equal(png.readUInt32BE(16),width);
+        assert.equal(png.readUInt32BE(20),height);
+      }
+    }
+    const allowed=(id,job,gender="m")=>q.Ao({job,look:{gender}},q.Ae[id]);
+    for(const id of [1916,1917,1967]){
+      assert.equal(allowed(id,"bard","m"),id!==1967);
+      assert.equal(allowed(id,"bard","f"),id===1967);
+    }
+    for(const job of ["priest","sage","star_gladiator"])assert.ok(allowed(1552,job));
+    assert.ok(!allowed(1552,"mage")&&!allowed(2106,"thief"));
+    assert.deepEqual(missingEquipment.map(row=>row.id),[1422,1484,1690,1694,5053,5125,13035,16000,21001]);
+  }
   assert.ok(equipmentSources.get(1102)?.has("lunatic"));
   assert.ok(!missingEquipment.some(row => row.id === 1102), "Missing Sword drop or icon");
   assert.equal(manifest.items[1102].icon, manifest.items[1101].icon);
