@@ -1128,6 +1128,10 @@ function survivorDropMonsterLoot(game,enemy,monster,rng=ge){
     if(Zt[id])game.dropPickup("card",enemy.x-14,enemy.y+4,0,id,Gn);
   }
 }
+function survivorRangedThreat(enemy){
+  const monster=survivorOriginalMonster(enemy);
+  return monster ? monster.Ai!==6 && monster.AttackRange>3 : !!enemy.def?.ranged;
+}
 function survivorMonsterRange(enemy){
   // rAthena mob.hpp MONSTER_TYPE_06 has no CanAttack flag, even with a nonzero range.
   const monster=survivorOriginalMonster(enemy);
@@ -1681,7 +1685,7 @@ function survivorOriginalMvpBrain(enemy){
         ('async function localJoinCity(city,character){', 'async function localJoinCity(city,character){if(survivorSolo)return;'),
         ("function coffeeRefresh(){", "function coffeeRefresh(){if(survivorSolo)return Promise.resolve();"),
         ('e.dev||(Dv=window.setInterval(', 'e.dev||survivorSolo||(Dv=window.setInterval('),
-        ('if(this.deterministic){const A=this.moveTicks++*2;', 'if(!n&&!h&&!f&&!this.movePath&&!this.deterministic&&survivorNormalRun(this)){const A=soloMovement(this,survivorUi.preferences.mode);c=A.x,u=A.y}if(this.deterministic){const A=this.moveTicks++*2;'),
+        ('if(this.deterministic){const A=this.moveTicks++*2;', 'if(!n&&!h&&!f&&!this.movePath&&!this.deterministic&&survivorNormalRun(this)){const A=soloMovement(this,survivorUi.preferences.mode,survivorRangedThreat,survivorProjectileBasics.has(this.basicAttack));c=A.x,u=A.y}if(this.deterministic){const A=this.moveTicks++*2;'),
         ('Math.min(this.stepAcc+e,Co.STEP*5)', 'Math.min(this.stepAcc+e,Co.STEP*30)'),
         # Simulation speed is independent of encounter difficulty and loot.
         ('function Dr(a){return DT(a)/(hh.includes(Number(a.pace))?Number(a.pace):1)}',
@@ -1975,6 +1979,17 @@ function survivorTradePrice(characterId,price,direction){
     source=replace_section(source,',p=!n&&xn(e)>=Oi;for(const B of Br)', ';qe(d(n?"Subidas"', ',C=""')
     source=replace_section(source,'const U=document.querySelector("#npc-text .diff-t3")','for(const B of document.querySelectorAll("#npc-text .diff [data-bank]"))','};')
     source=replace_once(source, """,document.querySelector('#npc-text [data-out="drop"]').textContent=`×${Qe(Dr(o),2)}`""", "")
+
+    # Normalize new games, saved preferences and restored sessions at the same boundary.
+    source=replace_once(source,'t.easy!==void 0&&(t.easy=t.easy===1?1:0)','delete t.easy')
+    source=replace_once(source,'...$N,easy:a.easy===1?1:0','...$N')
+    source=replace_once(source,'this.mobHp=this.difficulty.easy===1?this.difficulty.hp*_2:this.difficulty.hp,this.mobDmg=this.difficulty.easy===1?this.difficulty.damage*_2:this.difficulty.damage','this.mobHp=this.difficulty.hp,this.mobDmg=this.difficulty.damage')
+    source=replace_once(source,'xj(this.difficulty.easy!==1)','xj(true)')
+    source=replace_once(source,'l=n.easy===1?` · ${d("Modo fácil")}`:""','l=""')
+    source=replace_once(source,'o.easy=o.easy===1?1:0;','')
+    source=replace_once(source,'bank:o.bank,easy:o.easy,pace:o.pace','bank:o.bank,pace:o.pace')
+    source=replace_section(source,',y=`<div class="diff-bank"><span>${d("Modo")}',',C="";qe(d(n?"Subidas"',',y=g')
+    source=replace_section(source,'for(const B of document.querySelectorAll("#npc-text .diff [data-easy]"))','for(const B of document.querySelectorAll("#npc-text .diff [data-bank]"))','')
 
     # The original tooltip compares independent cooldown with a different legacy timer.
     start=source.index('const y=r.finalCooldown(a),p=1-y/')

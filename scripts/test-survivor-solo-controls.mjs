@@ -246,3 +246,41 @@ test("bulk chest bans preserve targets and stars and exclude completed upgrades"
  assert.equal(all.wand.banned,true);
  assert.equal(run.size,1);
 });
+
+test("smart farming closes on visible shooters, holds in range, then clears the next", () => {
+  const melee = {x:20,y:0}, first = {x:280,y:0,def:{ranged:true}};
+  const next = {x:440,y:0,def:{ranged:true}};
+  const blocked = {x:0,y:90,def:{ranged:true}};
+  const game = {
+    player:{x:0,y:0}, bounds:{x0:-600,y0:-600,x1:600,y1:600}, time:0,
+    pickups:[{x:-90,y:0}], enemiesInRadius:()=>[melee,blocked,next,first],
+    walk:{lineClear:(x,y,tx,ty)=>ty===0,resolve:(x,y,tx,ty)=>[tx,ty]}
+  };
+  for (const enemy of [first,next]) {
+    for (let tick=0;tick<50;tick++) {
+      const move=soloMovement(game,"smart");
+      if (!move.x) break;
+      assert.equal(move.x,1);
+      game.player.x+=10;
+      game.time+=0.05;
+    }
+    assert.ok(Math.abs(enemy.x-game.player.x)<=55);
+    assert.deepEqual(soloMovement(game,"smart"),{x:0,y:0});
+    enemy.dead=true;
+  }
+  assert.ok(soloMovement(game,"smart").x<0);
+});
+
+test("a ranged player can stop earlier, ignoring dead, hidden and removed targets",()=>{
+  const target={x:180,y:0,range:6};
+  const game={time:1,player:{x:0,y:0},bounds:{x0:-500,y0:-500,x1:500,y1:500},
+    pickups:[{x:-90,y:0}],enemiesInRadius:()=>[target]};
+  const run=()=>soloMovement(game,"smart",e=>e.range>3,true);
+  assert.deepEqual(run(),{x:0,y:0});
+  for(const prop of ["removed","hiddenUntil","dead"]){
+    game.time++;
+    target[prop]=10;
+    assert.equal(run().x,-1);
+    delete target[prop];
+  }
+});
