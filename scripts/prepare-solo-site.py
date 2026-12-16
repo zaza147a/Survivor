@@ -2132,7 +2132,8 @@ for (const [id, node] of Object.entries(Js)) {
             continue
         commands = [part.strip() for part in script.split(";") if part.strip()]
         if re.search(r"[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b", script):
-            entry["description"].append("原版另有條件式效果，依目前實裝功能計算。")
+            if row["Id"] not in (1189, 1371, 1648):
+                entry["description"].append("原版另有條件式效果，依目前實裝功能計算。")
             continue
         if any(not re.fullmatch(r'(?:bonus[2-5]?\s+b\w+(?:\s*,[^;{}]+)?|skill\s+"[A-Z0-9_]+"\s*,\s*\d+|\.@r\s*=\s*getrefine\(\))', cmd) for cmd in commands):
             continue
@@ -2257,6 +2258,15 @@ for (const [id, node] of Object.entries(Js)) {
         entry["description"] = description
     # Audited refinement and conditional bonuses supported by the runtime.
     gear_special = {
+        1131: ["普通攻擊命中時有 10% 機率自動詠唱冰箭術 Lv.3。",
+               "攻擊命中時，基礎 5% 機率使敵人冰凍，基礎 1% 機率使自己冰凍。"],
+        1133: ["普通攻擊命中時有 10% 機率自動詠唱火箭術 Lv.3。"],
+        1256: ["攻擊命中時，基礎 5% 機率使敵人冰凍。"],
+        1258: ["攻擊命中時，基礎 5% 機率使敵人沉默。"],
+        1477: ["近距離物理攻擊擊殺敵人時，回復 50 HP。", "攻擊命中時，基礎 10% 機率使自己混亂。"],
+        1558: ["對妖道的物理傷害 +150%。"],
+        1648: ["智力 +2，靈巧 +1。", "習得龍知識 Lv.5 時，額外獲得智力 +3。"],
+        13046: ["背刺傷害 +15%。", "背刺造成傷害時，有 10% 機率使敵人出血。"],
         1189: ["力量達 95 時，ATK +20。"],
         1363: ["移動速度 +25%。"],
         15012: ["固定詠唱時間 -3%，治癒術回復量 +5%。"],

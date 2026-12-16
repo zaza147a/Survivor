@@ -1,4 +1,5 @@
 import './native-host.mjs';
+import {isDeepStrictEqual} from "node:util";
 import assert from 'node:assert/strict';
 import {exportSoloSave,restoreSoloSave,autoSellRunLoot} from './survivor-solo-controls.mjs';
 import {firstJobs,secondParents,switchJob} from './survivor-ro-job-progress.mjs';
@@ -923,10 +924,48 @@ function verifyStartingCombatAndMonsterStats() {
         assert.equal(item.refine,0);
       }
     }
+    for(const [id,pattern] of [
+      [1131,/10%.*自動詠唱冰箭術.*5%.*敵人冰凍.*1%.*自己冰凍/],
+      [1133,/10%.*自動詠唱火箭術/],[1256,/5%.*敵人冰凍/],[1258,/5%.*敵人沉默/],
+      [1477,/近距離物理.*50 HP.*10%.*自己混亂/],[1558,/妖道.*150%/],
+      [1648,/智力 \+2.*靈巧 \+1.*龍知識 Lv\.5.*智力 \+3/],[13046,/背刺傷害 \+15%.*10%.*出血/]
+    ])assert.match(manifest.items[id].description.join(" "),pattern,"Missing effect "+id);
+    // Compare otherwise identical characters. Ignore item/card identifiers, which
+    // change even when the effect is disabled. Event-only scripts have separate tests.
+    const forms=[...firstJobs,...Object.keys(secondParents)].map(form=>q.survivorPreviewCharacter(form));
+    const snapshot=character=>{
+      const stats=q.K5(character);
+      const {equipmentIds,cardIds,mainWeapon,offhandWeapon,...loadout}=stats.ext.renewalLoadout;
+      return structuredClone({loadout,stats:["str","agi","vit","int","dex","luk","atk","def","flee","maxHp","critChance"].map(k=>stats[k])});
+    };
+    const unchanged=[];
+    let scripts=0;
+    function compareEffect(id,card){
+      const def=q.Ae[id],row=card?q.survivorOriginalCards[card]:q.survivorOriginalEquipment[id];
+      if(!row?.Script)return;
+      const character=structuredClone(forms.find(c=>q.Ao({...c,level:99},def)));
+      const item=gear(id);
+      character.level=99;character.equipped={};character.inventory=[item];
+      q.X5(character,item.uid,def.slot);
+      assert.ok(Object.values(character.equipped).includes(item.uid),"Equip effect fixture "+id);
+      let before;
+      if(card){
+        before=snapshot(character);
+        character.cards={[card]:1};
+        assert.equal(q.vb(character,item.uid,0,card),null);
+      }else{
+        const script=row.Script;
+        try{row.Script="";before=snapshot(character)}finally{row.Script=script}
+      }
+      scripts++;
+      if(isDeepStrictEqual(before,snapshot(character)))unchanged.push(card??id);
+    }
+    for(const id of openGear)compareEffect(id);
     const noSlot=[];
     for(const card of openCards){
       const id=openGear.find(i=>q.ig(i,2)&&q.LE(q.Ae[i].slot)===q.Zt[card].compound);
       if(!id){noSlot.push(card);continue}
+      compareEffect(id,card);
       const item=gear(id),wearer={inventory:[item],cards:{[card]:1}};
       assert.equal(q.vb(wearer,item.uid,0,card),null);
       assert.equal(item.cards[0],card);
@@ -936,6 +975,10 @@ function verifyStartingCombatAndMonsterStats() {
       assert.equal(item.cards[0],null);
     }
     assert.deepEqual(noSlot,[],"Missing compatible socket");
+    // STR thresholds, ASPD and Back Stab are outside this static snapshot.
+    // SP bonuses and gear destruction are excluded under Survivor rules.
+    assert.deepEqual(unchanged.sort((a,b)=>a-b),[1189,1234,1371,2246,2250,4010,4100,13046]);
+    console.log("Script snapshots:",scripts,"with observable changes:",scripts-unchanged.length);
     const sword=c.inventory.find(i=>i.itemId===1102);
     c.cards={4002:1,4005:1};
     const card=[...openCards].find(id=>q.Zt[id].compound===q.LE("weapon"));
