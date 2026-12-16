@@ -4,6 +4,7 @@ on:
     branches: [feature/renewal-skills]
     paths:
       - .github/workflows/ragx-equipment.yml
+      - assets/ragx-items/**
       - scripts/survivor-ragx-items.json
       - scripts/export-ragx-items.py
       - scripts/extract-ragx-item-sources.py
@@ -45,5 +46,20 @@ jobs:
         run: |
           python scripts/extract-ragx-item-sources.py /tmp/textures /tmp/source-bmps
           python scripts/export-ragx-items.py /tmp/source-bmps /tmp/ragx /tmp/converted
-      - name: Test the isolated build without publishing images
+      - name: Compare all bundled images against the original BMP conversion
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+
+          bundled = Path("assets/ragx-items")
+          fresh = Path("/tmp/converted")
+          files = {p.name for p in fresh.glob("*.png")}
+          assert len(files) == 48 and files == {p.name for p in bundled.glob("*.png")}
+          for name in sorted(files):
+              with Image.open(fresh / name) as a, Image.open(bundled / name) as b:
+                  assert a.size == b.size and a.convert("RGBA").tobytes() == b.convert("RGBA").tobytes(), name
+          print("Verified all 48 bundled images against fresh RAGX output")
+          PY
+      - name: Test the freshly converted build
         run: python scripts/run-survivor-acceptance.py --ragx-items /tmp/converted --report /tmp/equipment-test.json

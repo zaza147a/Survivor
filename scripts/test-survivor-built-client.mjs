@@ -852,11 +852,40 @@ function verifyStartingCombatAndMonsterStats() {
   console.log("Open expedition equipment:", equipmentSources.size,
     "with both a drop and image:", equipmentSources.size - missingEquipment.length);
   console.log("Open expedition equipment gaps:", JSON.stringify(missingEquipment));
-  if(process.argv.includes("--ragx-items")){
+  { // Both bundled and freshly converted equipment must be usable.
     const expected=[1363,1523,1552,1916,1917,1967,2106,2146,2279,2313,2326,2347,5007,5011,5014,15012,28705];
     for(const id of expected){
       assert.ok(equipmentSources.has(id)&&availableEquipment.has(id), "Missing original drop "+id);
       const entry=manifest.items[id], def=q.Ae[id], original=q.survivorOriginalEquipment[id];
+      const form=({1363:"merchant",1523:"priest",1552:"priest",1916:"bard",1917:"bard",
+        1967:"dancer",2326:"priest",28705:"thief"})[id]??"swordsman";
+      const character=q.survivorPreviewCharacter(form);
+      character.level=99;
+      assert.ok(q.Ao(character,def),"Expected eligible wearer for "+id);
+      const item={uid:"qa-gear",itemId:id,quality:0,cards:[],owner:character.id,refine:0};
+      character.inventory=[item];
+      character.equipped={[def.slot]:item.uid};
+      const equipped=q.K5(character).ext.renewalLoadout;
+      assert.ok(equipped.complete);
+      assert.deepEqual(equipped.equipmentIds,[id]);
+      const description=entry.description.join(" ");
+      if(id===1363){
+        assert.equal(equipped.cardSpecial.speedRate,25);
+        assert.match(description,/移動速度 \+25%/);
+      }
+      if(id===15012){
+        assert.deepEqual(equipped.castHeal,{fixedCastRate:.97,healRate:1.05});
+        assert.match(description,/固定詠唱時間 -3%.*回復量 \+5%/);
+      }
+      if(id===28705){
+        assert.equal(equipped.equipAtk,10);
+        item.refine=9;
+        const refined=q.K5(character).ext.renewalLoadout;
+        assert.deepEqual([refined.equipAtk,refined.otherMatk],[91,40]);
+        assert.match(description,/每提升 10 級.*ATK \+5.*精煉值的平方/);
+      }
+      if([1916,1917,1967].includes(id))assert.equal(equipped.attackElement,id===1917?"Wind":"Earth");
+      if(id===2347)assert.equal(equipped.defenseElement,"Water");
       assert.equal(def.cardSlots,original.Slots??0);
       assert.equal(def.base.elv,original.EquipLevelMin??1);
       assert.equal(def.base.atk,original.Attack??0);
@@ -876,6 +905,11 @@ function verifyStartingCombatAndMonsterStats() {
     }
     for(const job of ["priest","sage","star_gladiator"])assert.ok(allowed(1552,job));
     assert.ok(!allowed(1552,"mage")&&!allowed(2106,"thief"));
+    for(const id of [1422,1484,1690,1694,5053,13035,16000]){
+      assert.ok(!q.Ae[id] && !manifest.items[id], "Unsupported gear must remain unavailable "+id);
+      assert.ok(!existsSync(new URL("items/"+id+".png",prefix)));
+      assert.ok(!existsSync(new URL("items/"+id+"_art.png",prefix)));
+    }
     assert.deepEqual(missingEquipment.map(row=>row.id),[1422,1484,1690,1694,5053,5125,13035,16000,21001]);
   }
   assert.ok(equipmentSources.get(1102)?.has("lunatic"));

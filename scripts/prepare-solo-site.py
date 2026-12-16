@@ -38,7 +38,7 @@ def replace_once(text, old, new):
     return text.replace(old, new, 1)
 
 
-# Optional private build. Unavailable classes and the two-slot Spinx Helm
+# Unavailable classes and the two-slot Spinx Helm
 # remain outside the registry even when their textures were converted.
 RAGX_EQUIPMENT = {
     1363, 1523, 1552, 1916, 1917, 1967, 2106, 2146, 2279, 2313, 2326, 2347,
@@ -46,11 +46,32 @@ RAGX_EQUIPMENT = {
 }
 
 
-def register_ragx_items(directory, client, equipment, registrations):
+def verified_ragx_images(directory):
     index = json.loads((ROOT / "scripts/survivor-ragx-items.json").read_text())
     report = json.loads((directory / "report.json").read_text(encoding="utf-8"))
     if report["ragx"] != index["ragx"]:
         raise ValueError("Unexpected RAGX revision")
+    images = {}
+    for item_id, source in index["items"].items():
+        for field, suffix in (("item", ""), ("collection", "_art")):
+            name = f"{item_id}{suffix}.png"
+            data = (directory / name).read_bytes()
+            info = report["files"][name]
+            size = [int.from_bytes(data[i:i+4], "big") for i in (16, 20)]
+            expected = [24, 24] if field == "item" else [72 if item_id == "13035" else 75, 100]
+            if (not data.startswith(b"\x89PNG\r\n\x1a\n")
+                    or data[12:16] != b"IHDR" or size != expected or info["size"] != size
+                    or hashlib.sha256(data).hexdigest() != info["sha256"]
+                    or info["sourceSha256"] != source[field]):
+                raise ValueError(f"Corrupt RAGX output {name}")
+            images[name] = data
+    if set(images) != set(report["files"]):
+        raise ValueError("Unexpected entries in RAGX report")
+    return images
+
+
+def register_ragx_items(directory, client, equipment, registrations):
+    images = verified_ragx_images(directory)
     locations = {"Left_Hand": "shield", "Head_Top": "head_top", "Head_Mid": "head_mid",
                  "Armor": "armor", "Both_Hand": "weapon", "Right_Hand": "weapon"}
     weapons = {"2hAxe": "양손도끼", "Mace": "클럽", "Book": "책", "Musical": "악기",
@@ -80,14 +101,8 @@ def register_ragx_items(directory, client, equipment, registrations):
         entry = {"slots": row.get("Slots", 0)}
         for field, suffix in (("icon", ""), ("art", "_art")):
             name = f"{item_id}{suffix}.png"
-            data = (directory / name).read_bytes()
-            info = report["files"][name]
-            if (not data.startswith(b"\x89PNG\r\n\x1a\n")
-                    or hashlib.sha256(data).hexdigest() != info["sha256"]
-                    or info["sourceSha256"] != index["items"][str(item_id)]["item" if field == "icon" else "collection"]):
-                raise ValueError(f"Corrupt RAGX output {name}")
             entry[field] = "items/" + name
-            (client / "assets" / entry[field]).write_bytes(data)
+            (client / "assets" / entry[field]).write_bytes(images[name])
         items[str(item_id)] = entry
         registrations.append(f'te({item_id},"{slot}",{entry["slots"]},'
                              f'{json.dumps(base)},{json.dumps(restrictions, ensure_ascii=False)});')
@@ -1824,7 +1839,7 @@ function survivorCreditRunZeny(character,result){
             f'te({row["Id"]},{json.dumps(slot)},{row.get("Slots", 0)},'
             f'{json.dumps(base)},{json.dumps(restrictions, ensure_ascii=False)});'
         )
-    extra_items = register_ragx_items(ragx_items, client, equipment, registrations) if ragx_items else {}
+    extra_items = register_ragx_items(ragx_items or ROOT / "assets" / "ragx-items", client, equipment, registrations)
     source = replace_once(source, registry_snapshot, "\n".join([*registrations, registry_snapshot]))
 
     # Browser-only shared gear generation; retain native stat bonus factories.
@@ -2189,7 +2204,11 @@ for (const [id, node] of Object.entries(Js)) {
     # Audited refinement and conditional bonuses supported by the runtime.
     gear_special = {
         1189: ["力量達 95 時，ATK +20。"],
-        1371: ["力量達 95 時，ATK +340。"],
+        1363: ["移動速度 +25%。"],
+        15012: ["固定詠唱時間 -3%，治癒術回復量 +5%。"],
+        28705: ["基本等級從 70 級起，每提升 10 級，ATK +5。",
+                "精煉 +15 以內，ATK 增加精煉值的平方，MATK 增加該值的一半（無條件捨去）。",
+                "精煉 +16 以上，精煉額外加成固定為 ATK +225、MATK +225。"],
         1387: ["力量達 95 時，命中 +10。"],
         1371: ["攻速修正 -40%。", "力量達 95 時，ATK +340，命中時基礎 30% 機率使目標暈眩。"],
         1484: ["每精煉 2 級，DEF +1。"],
@@ -2273,7 +2292,7 @@ for (const [id, node] of Object.entries(Js)) {
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--ragx-items", type=Path, help="Private equipment conversion directory")
+    parser.add_argument("--ragx-items", type=Path, help="Override bundled assets to verify a fresh RAGX conversion")
     args = parser.parse_args()
     output = args.output.resolve()
     if output.exists():

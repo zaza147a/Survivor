@@ -1,0 +1,437 @@
+{
+  "ragx": "74607e6158df5f6a388cdb14a1a4e03fdb5228b3",
+  "files": {
+    "1363.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/喉矾靛咀胶.bmp",
+      "sourceSha256": "601dbc0875c510eae2f299606dbc41fd1cf6b93722e89f0f8d608d3b5cddd2c2",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "757415f5f3aa98ec3c027e6ffbc4343d349c7367a967accfeb17e18392ba8c03"
+    },
+    "1363_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/喉矾靛咀胶.bmp",
+      "sourceSha256": "8057f5068cbe5a86c3964acd319bd5d2995628ef0b03d9359c0f42a5f64c4524",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "933fb1d63748adba8de549dca5b122715b269f26f6715130e43cbba80b4bd91f"
+    },
+    "1422.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/清泼胶乔绢.bmp",
+      "sourceSha256": "a9482045f8b3952e3d28b0403187c0db1ce868b23e24e1feedca5dfc569b3ae0",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "9f5b23fdfcfd9f54edc554e4a09875291a4649a42af437d502c4e1465ff4c5e6"
+    },
+    "1422_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/清泼胶乔绢.bmp",
+      "sourceSha256": "3909756234c7227d1e1994161e3419048d366ec50510c21a132adf7bc86c9539",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "270572ee5ce21a6e303078981459eb1fe7055b72dcb997d0c513b53f523462e3"
+    },
+    "1484.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/墨福档.bmp",
+      "sourceSha256": "e4a3685e86cb53c7692a3fb6333f82dc0e0cb5aae5108a510c8b796caf05b06b",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "5d134694fcdb5a1e8390aba9317647b0782b60214139c680aaca8f91500009a6"
+    },
+    "1484_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/墨福档.bmp",
+      "sourceSha256": "f4db563d20172ddb1caf817f19f631fcb72f1dc43895f87782d0cddbf2db5257",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "307bf7bda8ad916d24ff5c0700e077cb0d9ea12ca2dbe355599621f358b595c1"
+    },
+    "1523.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/胶颇捞农.bmp",
+      "sourceSha256": "cce227d87920fb0d8687a97b30656a1028e764581bdac2d04af5997847e66367",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "95d87ed01e116fab57a78f9b64b93c073490d2f10571cea62371b408d005b07b"
+    },
+    "1523_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/胶颇捞农.bmp",
+      "sourceSha256": "d9578be35b1264b9c6ed3b039bd1a329c1e410fd8344751817c1b75c897748ad",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "7ffb1a70428f2c37da1d2a5dc7512e14f6442968bd48feb37cca7878a50b4417"
+    },
+    "1552.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/鸥喉房.bmp",
+      "sourceSha256": "32620e3888ede2acc3275491e16eb34724044b5d281d9b3dfe42e5950739932b",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "7b38285ba1897e2ecf6c26198d64f0d455c93822885755f8249ebbcfaf9a8e8f"
+    },
+    "1552_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/鸥喉房.bmp",
+      "sourceSha256": "0fc4f3b5ce119b46be41ddfdcf96f216e8481e0243e85c12998ceaba1af68917",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "085d9f03a1fb5ffc98c390360399554fee3a634f00ee3520d9dda57f61eb0242"
+    },
+    "1690.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/泪磊府旧篮碍酒瘤钱.bmp",
+      "sourceSha256": "102507fcef1955435fbd7efa85fe170b60cd4dc82e65f342703f28cdd3923aa5",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "1285cd8fc2ba3b9a710033d85bec9cfc59e66ebeab617cf8e72e75422ad6fffd"
+    },
+    "1690_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/泪磊府旧篮碍酒瘤钱.bmp",
+      "sourceSha256": "022f566e4dd544dd831d732363a8d821bea77acbe2ad994f255ed55a8632ee57",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "b72ab64abe4cb26c34172ddbe72a4c9542471d600fc0afcf452424c447e3402c"
+    },
+    "1694.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/目促鄂碍酒瘤钱.bmp",
+      "sourceSha256": "8f59621fa56068eddb16e9bae0350185a70e9e0bd8cb93921c760268b02ee37a",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "8284ded769242cdc52f73cd991f97e77de9c7d803f18edf61f96a600fe80d621"
+    },
+    "1694_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/目促鄂碍酒瘤钱.bmp",
+      "sourceSha256": "8e9ad699d87d7f08b04957af906f79c87749d5f279dd00893066b58da4030e2e",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "db57beb58a2d759dbd1b8c81850363a3a77005af32488e81d071eb3738418d65"
+    },
+    "1916.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/顶狼扁鸥.bmp",
+      "sourceSha256": "33a5269e2ffa264df9756167e744d98765075442038ad839c5bd1d4e556b934f",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "0f3d70e05e156c92da4386bd61649e70543f2b3e2ff648de03739ae6461dc791"
+    },
+    "1916_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/顶狼扁鸥.bmp",
+      "sourceSha256": "212fc92735b7939c7926743a41b1b6a38c9e4b238716267285876fe538a9af11",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "86cdb38d1c5de3aca54338b0a2f3126c4b78f9ac883a7a2b2f3dfd09cdcf3f75"
+    },
+    "1917.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/官恩狼扁鸥.bmp",
+      "sourceSha256": "8c1bfdae5991346612090c58df3fc4605b353613bddc90c04390e1d7d414dd68",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "ca492eb2e14485668e55569645b965f639524483011707dd6163d9bcbd5f3ded"
+    },
+    "1917_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/官恩狼扁鸥.bmp",
+      "sourceSha256": "d3b0fffd62e42a8ab7b9e5644645fcf9a2cc48c952f007c8faa5f3cc4df2c2a6",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "d98efd001875cfd40eba828774f500548b2016aaf455f0be3ae66b340ab53bf3"
+    },
+    "1967.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/顶狼盲嘛.bmp",
+      "sourceSha256": "2eb297521e39797171175ae0ff8e306a8c4ea8fd8ea2dcef4934ae3b006ebd4e",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "33bbb556eb8837e7e77adcaa0f1e30bf5c5f5295d3e6f014beb928722a8d20ff"
+    },
+    "1967_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/顶狼盲嘛.bmp",
+      "sourceSha256": "c2ac61c7a7ff220ed5a17b300607f91e7dcd56a70ef2ddeb534a2b517cdb296f",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "67d31da86f0e84334684cf7f20c9a37768bda17785776fbc570af7b45df88e5d"
+    },
+    "2106.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/蒋靛.bmp",
+      "sourceSha256": "47c83fa3dcde8e26de099097f11560cc59516f61c4b031ec4e4301643f90c14d",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "eaff04e2107a4e058d24dd7ed74755a04d536f256098d7ff843fc0726264f535"
+    },
+    "2106_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/蒋靛.bmp",
+      "sourceSha256": "8303d3a7f8efa01eaa48ab323c5e97ec2805ee4d4f79d5c9ec5761c91e485c9a",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "48db9d990ad9c60b9735552e74482e81a2c3f7230765cdb68fb4a70813929f43"
+    },
+    "2146.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/角滚啊靛.bmp",
+      "sourceSha256": "bdd2d6f4adb8d637ac2d6d5f42d6b92f8c8b42cf60aa0068f5a5fe1dac9c020c",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "185b1b3d006dca50dd64be9d231e9719fbde86a5063b454b6c101f971f799d52"
+    },
+    "2146_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/角滚啊靛.bmp",
+      "sourceSha256": "5cc1abab66fbd0fcabcb6afc9ffcc713de3c55d361a06af0833c6162bd299dd7",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "217031b9864dfdb9f2f937638ec16263414005d808d58a9168c5662b6f1b7846"
+    },
+    "2279.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/缴瘤.bmp",
+      "sourceSha256": "9c440995b2dfc0b85355f095f8260bb402beca2ddcaec65f7a4e4e2dc7be14d6",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "aa9bbb217b437c3039a2854a6082ecead87e80724965a0757dc90678aca1a798"
+    },
+    "2279_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/缴瘤.bmp",
+      "sourceSha256": "d80afeb7f9df74a54a6cdb72235ca8e73c1c1fe2355db0028e00d0bbd735eb6a",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "6b888924cfa8d6a1c45aaec781195436c2d09626baabd4483e7d2bf9f460d479"
+    },
+    "2313.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/酒赣.bmp",
+      "sourceSha256": "770646988dc9a5c6ebcb8000ad1bc2b0c011e3e65a35114fea7e607c806a9465",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "426bd5a34c839440d4e83663f5f4bbb965d5de9f08f8cd7b583cf39f1f8971a7"
+    },
+    "2313_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/酒赣.bmp",
+      "sourceSha256": "1513096cec244031b6ca2662171c210b40de282f500b85e0f72c6d6935e05931",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "9b059190f41c49acce85fcd72a928a3bff594e4e4598e2460d77ac84c6d74d03"
+    },
+    "2326.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/技牢飘肺宏.bmp",
+      "sourceSha256": "e9e7e795edb8cef42fe3470e02acc1033f8ede7416acdfc6b65666dc1fc4d989",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "faac0dfaf48efad6c694c05ab957b6d270038ba77e8b6bbd123405854b9b7e72"
+    },
+    "2326_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/技牢飘肺宏.bmp",
+      "sourceSha256": "75e8fa0ce586baa15da5cce1e4a24885f25d358324686a30f73baf19d24b09d3",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "480d030602e43351ef0ba97df37208020e5182eb9eaa2f6e4400447df4081245"
+    },
+    "2347.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/拱狼癌渴.bmp",
+      "sourceSha256": "c8c6bb74d1fb8a2e4e7f49eefc3ac033ae0abe47567b21c51d8262676027acfc",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "a84735ec7ec5d93bd7359c0b1e369701e25ea9777aa470cb2e9669638abcb0f1"
+    },
+    "2347_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/拱狼癌渴.bmp",
+      "sourceSha256": "91e8f2faef221aef42422a83aefeec9a837eaeb73f1cb1bd4797c9d005ff8472",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "c0616f50de3ce9eda9315f376c340e0df6acc181d8e144e45860c7b8bf7afe8b"
+    },
+    "5007.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/肺靛辑努复.bmp",
+      "sourceSha256": "1cce24db6436fce237a12a707dd9280fcd145788b55b3f5eaa956ba907808a0b",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "9bf276a699a8ddc790e81227b52969c0c8a672a10b557faca356f20746f073f6"
+    },
+    "5007_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/肺靛辑努复.bmp",
+      "sourceSha256": "fecdd16da8af8488b9cbcee919d27cd120b049be82de69193d9b96e3a17859cd",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "09fa892e73381082cbae568d6f735a705f0aa1f82cbaf5fb1a4a69756d8ac419"
+    },
+    "5011.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/救抛唱.bmp",
+      "sourceSha256": "09b60ddcbc52e5e0fd1746d385a8382b9ca6be8ca8e50c65deb829123cfd9476",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "a6fc488a001c7bb51f1c35409cac3f9d253e9f70d963f64744eace8d7c2a53a4"
+    },
+    "5011_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/救抛唱.bmp",
+      "sourceSha256": "8ffe447e69555066ca1955e221fa13d6de73ab142ad798650788f7523ebf3def",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "cd4cb26a8c5cb3ece9d813c8347eff64563e90feb30edf818d8e390620f7315b"
+    },
+    "5014.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/巧秋抚.bmp",
+      "sourceSha256": "98d92e009cee6ed0f4deaa7b619f12a3d3acf1f10b2bdc21c1fd8f0dda247807",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "afac56af27a1d3a1238c6b1b3a094b1979499495760421f2f4709f38eaab2c34"
+    },
+    "5014_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/巧秋抚.bmp",
+      "sourceSha256": "962ae847c0f1c041694347bdea44d12f8e600817df91f0aa399e3d32d3f7e9e6",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "4891c479128600b91fa212cdc9326cfc1420c34738c0fe9f5d7ab4328f637d89"
+    },
+    "5053.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/胶俏农胶葛磊.bmp",
+      "sourceSha256": "e79462bc8645258a4fe05339770cdecfa2e121093146a34c931a114916f10ad2",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "bb21904e556c0e04ac0646af6147c11e0863d3662d7295ef5d52974584b293fb"
+    },
+    "5053_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/胶俏农胶葛磊.bmp",
+      "sourceSha256": "3163b12bd2ab8c5a629bf0ff9dc937e71dbfc331226ee5c3fec60f1a07e17f95",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "915dd0ed587c1eba29d246ba2e582f7d95fbf559a6a209c52d0aba7a7b28bb47"
+    },
+    "13035.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/葛贰气浅.bmp",
+      "sourceSha256": "e18e59023619ebf3f17478d6136ec827f22669d4c202eb16e6ce1792323f6076",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "02104b81aa5d23c8b845489a63827a24c9ef3ef738b9389d8bc4ced28abdf757"
+    },
+    "13035_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/葛贰气浅.bmp",
+      "sourceSha256": "dc1348a83a48aac0d2c13fac9976e7d4920abe310711030b0997f8452ba48f65",
+      "size": [
+        72,
+        100
+      ],
+      "sha256": "28246eebbe206760377907d913aea76b8ecd15ee14c7d25bceb9bdef280da112"
+    },
+    "15012.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/腔浚抛肺宏.bmp",
+      "sourceSha256": "f05330fd8a1b0e0b6dd1807621bcb37f66656ff3a1788ca02e30e1104d423903",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "da5c091332aeafdbf3d5f0ef40cb33c181afc9465a088fca06ffbb76f44c48ce"
+    },
+    "15012_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/腔浚抛肺宏.bmp",
+      "sourceSha256": "54012403361725e4ecc289e942eca233d55c08d96af84689682bc268dbb708a0",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "109f1d3eef2c5048cd9a8a51dec809e1365c58d464736a38df19c91c75f822d7"
+    },
+    "16000.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/俊福单.bmp",
+      "sourceSha256": "6d24dd23e8f46c90b4376845f692d0ed7a0aecbf52ef9522653ef854216fc8fb",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "6f08c67b553963cf7591219455e63de4b244b3f60115a09537cabe30a8d8f161"
+    },
+    "16000_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/俊福单.bmp",
+      "sourceSha256": "9d7a4f03a866cab0ebb1b3b551ad8cb085d06ff8071433fba9f7493a65ce2ddd",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "24ec6f71ad13c2f554541a60c365bdf41e633b0bfbf6fba944825622b36971a8"
+    },
+    "28705.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/柳全狼措芭.bmp",
+      "sourceSha256": "8a81aff66b383e10b0b4f2571f92cf7545c4b45b8f74a6e1e04417cdf967277a",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "e4221549c617a5d2395c09495f9481e00dded327cb3da98cb249f10b1223cb8d"
+    },
+    "28705_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/柳全狼措芭.bmp",
+      "sourceSha256": "25787ad73ad24b507d3d3865e09f574962f4dc32c7d410b8f498b414cc80ea1e",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "73100722b4c803d46b323c4bad4bf230944f6d757575f305eb4db8fef8e2d369"
+    }
+  }
+}

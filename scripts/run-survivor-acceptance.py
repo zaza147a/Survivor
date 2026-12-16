@@ -79,7 +79,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, required=True, help="JSON report path")
     parser.add_argument("--scope", choices=["core", "full"], default="full")
-    parser.add_argument("--ragx-items", type=Path, help="Include privately converted equipment in the test build")
+    parser.add_argument("--ragx-items", type=Path, help="Verify a fresh RAGX conversion instead of bundled equipment")
     args = parser.parse_args()
     os.environ["SURVIVOR_BUILT_SCOPE"] = args.scope
     with tempfile.TemporaryDirectory(prefix="survivor-acceptance-") as temporary:
@@ -92,8 +92,7 @@ def main():
         build = run(build_args)
         runtime = None
         if build == 0:
-            runtime = run(["node", "scripts/test-survivor-built-client.mjs", str(output), str(evidence),
-                           *(["--ragx-items"] if args.ragx_items else [])])
+            runtime = run(["node", "scripts/test-survivor-built-client.mjs", str(output), str(evidence)])
         report = json.loads(evidence.read_text(encoding="utf-8")) if evidence.exists() else {
             "summary": [], "pending": ["建置後的全技能引擎驗收未產出資料"], "skills": [],
         }
