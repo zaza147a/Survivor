@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>技能配點模擬器 · Survivor</title>
+<link rel="icon" href="favicon.ico">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef3fa;color:#1c3557;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:16px}
+nav,.controls,article,.step,header{display:flex;align-items:center;gap:8px}
+nav,header{justify-content:space-between}
+nav{font-weight:700;color:#355788}
+a{color:#215ca1;text-underline-offset:3px}
+h1{font-size:clamp(23px,4vw,32px);margin:22px 0 4px}
+p{margin:0 0 16px;color:#415d80}
+.controls{flex-wrap:wrap;padding:12px;background:#d9e7fb;border-radius:12px}
+button,select,input{background:white;border:1px solid #a9bddb;border-radius:8px;color:#193f73;padding:7px 10px;font:inherit;min-height:42px}
+button{cursor:pointer;min-width:42px;font-weight:700}
+button:enabled:hover,button:focus-visible{background:#d9ebff}
+button:disabled{color:#99a8ba;background:#f1f4f8;cursor:default}
+input{flex:1;min-width:130px;width:100%}
+label{display:flex;align-items:center;gap:6px}
+h2{font-size:19px;margin:18px 0 12px}
+header output{font-weight:650;color:#225b94}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:8px}
+article{background:white;border:1px solid #cfdbec;border-radius:10px;padding:12px}
+article img{object-fit:contain;width:32px;height:32px;image-rendering:pixelated}
+article div{flex:1}
+small{display:block;color:#53688a}
+.step{white-space:nowrap;font-variant-numeric:tabular-nums}
+.step output{text-align:center;min-width:48px}
+[data-active]{border-color:#4f8ac3;background:#f8fcff}
+@media(max-width:470px){article{flex-wrap:wrap}article div{min-width:calc(100% - 44px)}.step{margin-left:auto}main{padding:12px}}
+</style>
+<main>
+<nav><a href="./">‹ 回到遊戲</a><a href="./?skills=demo">技能試玩 ›</a></nav>
+<h1>技能配點模擬器</h1>
+<p>以職業等級 50 試算，每職業可用 49 點。選二轉職業可一起規劃一轉前置。各職業路線分開試算，重新整理後清空，不會更動角色存檔。</p>
+<div class="controls">
+<label>職業 <select id="job"></select></label>
+<input type="search" id="filter" aria-label="搜尋技能" placeholder="搜尋技能名稱">
+<button id="reset">重設這條路線</button>
+</div>
+<section id="tree"></section>
+</main>
+<script type="application/json" id="catalog">__CATALOG__</script>
+<script type="module">
+import {availableJobs,trySkillRank,validateSkillAllocation} from "./build/survivor-ro-skill-tree.mjs";
+const {tree,names}=JSON.parse(document.getElementById("catalog").textContent);
+const job=document.getElementById("job"),filter=document.getElementById("filter"),root=document.getElementById("tree");
+const plans=new Map();
+for(const [id,row] of Object.entries(tree.jobs))job.add(new Option(row.name,id));
+function element(tag,text){
+  const node=document.createElement(tag);
+  if(text!==undefined)node.textContent=text;
+  return node;
+}
+function render(){
+  const id=job.value,owners=availableJobs(tree,id),plan=plans.get(id)??{};
+  const levels=Object.fromEntries(owners.map(owner=>[owner,50]));
+  const {spent}=validateSkillAllocation(tree,id,plan,levels);
+  const query=filter.value.trim().toLowerCase();
+  root.replaceChildren();
+  for(const owner of owners){
+    const row=tree.jobs[owner],header=element("header"),grid=element("div");
+    grid.className="grid";
+    header.append(element("h2",row.name+(owner===id?"":"（繼承）")),element("output","剩餘 "+(49-(spent[owner]??0))+" 點"));
+    root.append(header,grid);
+    for(const skill of row.skills){
+      const title=names[skill.key],rank=plan[skill.key]??0;
+      if(!title.toLowerCase().includes(query))continue;
+      const card=element("article"),label=element("div"),step=element("span");
+      card.dataset.key=skill.key;
+      if(rank)card.dataset.active="";
+      step.className="step";
+      if(skill.icon){
+        const icon=element("img");icon.src=skill.icon;icon.alt="";card.append(icon);
+      }
+      const needs=Object.entries(skill.requires).map(([key,n])=>names[key]+" "+n+" 級");
+      label.append(element("strong",title),element("small",needs.length?"前置："+needs.join("、"):"無前置技能"));
+      for(const [delta,caption] of [[-1,"減少"],[1,"增加"]]){
+        const next=trySkillRank(tree,id,plan,levels,skill.key,rank+delta);
+        const button=element("button",delta<0?"−":"+");
+        button.setAttribute("aria-label",caption+title+"等級");
+        button.disabled=!next||rank+delta<0;
+        button.onclick=()=>{
+          plans.set(id,next);
+          render();
+          const buttons=root.querySelector('[data-key="'+skill.key+'"] .step').querySelectorAll("button");
+          const index=delta>0?1:0;
+          (buttons[index].disabled?buttons[1-index]:buttons[index]).focus({preventScroll:true});
+        };
+        step.append(button);
+        if(delta<0)step.append(element("output",rank+" / "+skill.max));
+      }
+      card.append(label,step);grid.append(card);
+    }
+    if(!grid.children.length)grid.append(element("p","沒有符合的技能。"));
+  }
+}
+function route(){
+  const id=location.hash.slice(1);
+  job.value=Object.hasOwn(tree.jobs,id)?id:"swordsman";
+  filter.value="";render();
+}
+job.onchange=()=>{location.hash=job.value};
+filter.oninput=render;
+document.getElementById("reset").onclick=()=>{plans.delete(job.value);render()};
+window.addEventListener("hashchange",route);
+route();
+</script>
+</html>

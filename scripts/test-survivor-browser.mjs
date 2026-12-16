@@ -1,4 +1,5 @@
 // Actual Chromium smoke test for Renewal skill cards and preview sessions.
+import {testPlanner} from './test-survivor-planner.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {writeFileSync,mkdirSync,readFileSync} from 'node:fs';
@@ -125,6 +126,7 @@ page.on('response',response=>{
  else if(activeSkill&&(phase==='entry'||phase==='combat')) loadedAssets.add(new URL(asset).pathname);
 });
 try{
+ if(shard===0)await testPlanner(browser,url);
  await page.goto(url+'?skills=demo',{waitUntil:'domcontentloaded',timeout:90000});
  const panel=page.locator('#survivor-preview-panel'),job=page.locator('#survivor-preview-job');
  await panel.waitFor({state:'visible',timeout:120000});

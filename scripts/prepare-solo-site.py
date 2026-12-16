@@ -1716,15 +1716,25 @@ function survivorCollectDirectReward(game,kind,value,ref,quality,src){
     # The built-in guide uses the same terminology as the live panels.
     for old, localized in (
         ('需要 <b>基本 Lv ${o}</b>', '需要 <b>基本等級 ${o}</b>'),
-        ('<b>🧍 Base Lv</b>', '<b>🧍 基本等級</b>'),
-        ('<b>🎓 Job Lv</b>', '<b>🎓 職業等級</b>'),
-        ('升級速度是基本 Lv', '升級速度是基本等級'),
         ('xLabel:"Base Lv"', 'xLabel:"基本等級"'),
         ('Wa(["Lv","EXP"],a,"wk-compact")', 'Wa(["等級","經驗值"],a,"wk-compact")'),
-        ('t.name,`Job Lv ${pt[t.id].jobCap}`', 't.name,`職業等級 ${pt[t.id].jobCap}`'),
         ('i.push(`Job Lv ${e.jobLvMin}`)', 'i.push(`職業等級 ${e.jobLvMin}`)'),
     ):
         source = replace_once(source, old, localized)
+
+    # Replace Coffee's obsolete per-map Job limits and specialization instructions.
+    begin = source.index('const z9={id:"progress"')
+    end = source.index(',H9={id:"gear"', begin)
+    chart = source[source.index('`<div class="wk-two">${qr(', begin, end):source.index('</div>`+Sa(S("Los monst', begin, end) + len('</div>`')]
+    source = source[:begin] + """
+const z9={id:"progress",name:()=>"等級與技能",sub:()=>"基本等級、職業等級與技能配點",face:()=>or("🌳"),
+render:()=>ra("角色成長","基本等級共用，各職業分開記錄技能點。","成長",{tone:"wk-tone-green"})
+  +Le("基本等級與職業等級",Oe("轉職會保留基本等級。每個職業各自累積職業經驗，地圖不限制職業等級。每提升一級職業等級就多一個技能點。"))
+  +Le("基本等級經驗",(()=>{const a=[1,5,10,15,20,30,40,50,70,98].map(t=>[String(t),Zr(t).toLocaleString(qs())]);return """ + chart + """})())
+  +Le("轉職與前置技能",Oe("一轉職業等級達 50 後，可在角色面板切換對應二轉職業。二轉會繼承一轉技能，調整一轉配點時請切回原職業。")
+  +'<a class="ro-btn wk-link" href="talents.html" target="_blank" rel="noopener">技能配點模擬器</a>')
+  +Le("局內強化",Oe("在角色面板學習技能，出發前選擇攜帶項目。戰鬥中選卡取得的強化只在當局生效。"))}
+""" + source[end:]
 
     # Carry unspent run Zeny through the existing guarded settlement paths.
     source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:a.zeny,killsBy:Object.fromEntries(a.killsBy??[])')
@@ -1929,15 +1939,9 @@ for (const [id, node] of Object.entries(Js)) {
 }
 """
     shared.write_text(source, encoding="utf-8")
-    talents_bundle = client / "build" / "talents-C3qgea03.js"
-    talents_source = talents_bundle.read_text(encoding="utf-8")
-    talents_source = replace_once(talents_source, "n.filter(o=>v[o]).map(o=>",
-                                  "n.filter(o=>v[o]&&!survivorRemovedSkills.has(o)).map(o=>")
-    talents_bundle.write_text('import {survivorRemovedSkills} from "./soul_linker-JI7_ZzFw.js";\n'
-                              + talents_source, encoding="utf-8")
-
     entry = client / "index.html"
     html = entry.read_text(encoding="utf-8")
+    html = replace_once(html, '>Talentos</a>', '>技能配點</a>')
     html = html.replace('<html lang="en"', '<html lang="zh-Hant"')
     html = html.replace("<title>Coffee 1.0</title>", "<title>Survivor</title>")
     html = html.replace('<span>Coffee</span> <b>1.0</b>', '<span>Survivor</span>')
@@ -2345,6 +2349,27 @@ for (const [id, node] of Object.entries(Js)) {
         if card is not None:
             card.update(name=name, description=description)
     assets.write_text(json.dumps(asset_catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+    # Keep existing bookmarks, but use the same data and validator as the character panel.
+    jobs = {"swordsman": "劍士", "mage": "魔法師", "archer": "弓箭手", "acolyte": "服事",
+            "thief": "盜賊", "merchant": "商人", "taekwon": "跆拳少年", "ninja": "忍者",
+            "gunslinger": "神槍手", "knight": "騎士", "crusader": "十字軍", "wizard": "巫師",
+            "sage": "賢者", "hunter": "獵人", "bard": "吟遊詩人", "dancer": "舞孃",
+            "priest": "祭司", "monk": "武僧", "assassin": "刺客", "rogue": "流氓",
+            "blacksmith": "鐵匠", "alchemist": "鍊金術師", "star_gladiator": "拳聖", "soul_linker": "悟靈士"}
+    skills = json.loads((ROOT / "scripts/survivor-job-skills.json").read_text(encoding="utf-8"))["renewal"]
+    names = {}
+    for job, group in job_tree.items():
+        group["name"] = jobs[job]
+        for row in group["skills"]:
+            names[row["key"]] = skills[row["id"]]["name"]
+            key = row["key"].lower()
+            icon = asset_catalog["icons"].get("pr_safetywall" if key == "mg_safetywall" else key)
+            if icon and (client / "assets" / icon).is_file():
+                row["icon"] = "assets/" + icon
+    data = json.dumps({"tree": {"jobs": job_tree}, "names": names}, ensure_ascii=False, separators=(",", ":"))
+    planner = (ROOT / "scripts/survivor-planner.html").read_text(encoding="utf-8")
+    (client / "talents.html").write_text(replace_once(planner, "__CATALOG__", data.replace("<", r"\u003c")), encoding="utf-8")
 
     manifest = client / "app-manifest.json"
     metadata = json.loads(manifest.read_text(encoding="utf-8"))
