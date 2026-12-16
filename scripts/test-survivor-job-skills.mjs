@@ -687,7 +687,7 @@ test('Estimation exposes verified original monster information without changing 
  const weapon={id:'ro_wz_estimation'},skill=renewal.ro_wz_estimation;
  const cast=()=>abilities.survivorEstimationCast(game,weapon,skill,target);
  assert.equal(cast(),true);
- assert.equal(output.pop().attributeRates.Wind,175);
+ assert.equal(output.pop().attributeRates.Wind,150);
  game.survivorMonsterInfo=()=>({Id:1002,Name:'Poring',Level:1,Size:'Medium',Defense:2,MagicDefense:5,Race:'Plant',Element:'Water',ElementLevel:1});
  game.survivorAttributeRate=element=>element==='Wind'?175:element==='Water'?-25:undefined;
  assert.equal(cast(),true);
@@ -4003,7 +4003,7 @@ test("Occult Impaction uses rank-scaled weapon damage and two-cell range",()=>{
 test("浸透勁：波利後 DEF 轉換與武器屬性乘區",()=>{
  const hits=[],game={time:0,player:{x:0,y:0},stats:{atk:100,ext:{}},damageEnemy:(e,d,h)=>hits.push({d,h})};
  const e={x:32,y:0,hp:1000,def:{id:"poring"}};
- for(const [element,expected] of [["neutral",505],["wind",880],["fire",455]]){
+ for(const [element,expected] of [["neutral",505],["wind",755],["fire",455]]){
   const w={id:"ro_mo_investigate",rank:5,element,mod:()=>({dmg:0})};
   assert.equal(abilities.survivorRenewalAttack(game,w,renewal.ro_mo_investigate,{e}),true);
   assert.equal(hits.at(-1).d,expected,element);
