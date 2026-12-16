@@ -1597,15 +1597,30 @@ function survivorOriginalMvpBrain(enemy){
     for old, new in replacements:
         source = replace_once(source, old, new)
 
-    # Separate permanent Zeny wallet for NPC trade; keep unrelated Kafra systems.
-    source = replace_once(source, 'kafra:a.kafra??0,materials:', 'kafra:a.kafra??0,zeny:a.zeny??0,materials:')
-    source = replace_once(source, 'kafra:0,materials:{},unlocks:[]', 'kafra:0,zeny:0,materials:{},unlocks:[]')
+    # A single account wallet. Migrate the raw record in one write so reloading,
+    # switching characters and importing legacy saves cannot re-credit points.
+    source = replace_once(source, 'kafra:a.kafra??0,materials:', 'zeny:a.zeny??0,materials:')
+    source = replace_once(source, 'kafra:0,materials:{},unlocks:[]', 'zeny:0,materials:{},unlocks:[]')
+    start = source.index('function I7(a){')
+    end = source.index('function TA(a){', start)
+    source = source[:start] + 'function Xc(a,e,t=!1){return (t?"<b>"+e(a)+"</b>":e(a))+" Zeny"}' + source[end:]
+    source = re.sub(r"\.kafra\b", ".zeny", source)
+    source = source.replace("kafra:", "zeny:").replace("{kafra}", "{zeny}")
+    source = replace_once(source, 'function Pt(){var t;const a=Lw(xa(Ir));if(a){', """function Pt(){var t;const a=Lw(xa(Ir));if(a){
+      if(Object.hasOwn(a,"kafra")){
+        const current=a.zeny??0,points=a.kafra??0;
+        if(!Number.isSafeInteger(current)||current<0||!Number.isSafeInteger(points)||points<0||!Number.isSafeInteger(current+points))
+          throw new RangeError("存檔金額超出範圍");
+        a.zeny=current+points;
+        delete a.kafra;
+        jw(xa(Ir),a);
+      }
+    """)
+    source = replace_once(source, '${d("Comprar")} · ${Wn}</button>', '${d("Comprar")} · ${Wn} Zeny</button>')
+    source = replace_once(source, '${d("Resetear mejoras")} <b>${Al}</b> ${d("PK")}', '${d("Resetear mejoras")} <b>${Al}</b> Zeny')
     trade_start = source.index("function KU(a,e)")
     trade_end = source.index("const xo=a=>", trade_start)
     trade = source[trade_start:trade_end]
-    if len(re.findall(r"\.kafra\b", trade)) != 10:
-        raise ValueError("Unexpected NPC trade wallet references")
-    trade = re.sub(r"\.kafra\b", ".zeny", trade)
     if trade.count('Xc(v.zeny,fs)') != 2:
         raise ValueError("Unexpected ore shop balance references")
     trade = trade.replace('Xc(v.zeny,fs)', 'fs(v.zeny)+" Zeny"')
@@ -2769,6 +2784,10 @@ def brand_public_client(client: Path):
     # Apply one namespace to the complete static import graph, including the
     # generated engine, translations, selectors and lazy-loaded modules.
     def rename(text):
+        # Rewrite both translation keys and their values across the import graph.
+        text = re.sub(r"Puntos Kafra|Kafra Points|Pontos Kafra|卡普拉點數|カプラポイント", "Zeny", text)
+        text = text.replace("{n} PK", "{n} Zeny").replace("{n} KP", "{n} Zeny").replace("{kafra}", "{zeny}")
+        text = text.replace("廣場上的卡普拉販售", "廣場上的礦石商人販售")
         return (text.replace("Coffee 1.0", "Survivor").replace("Coffee", "Survivor")
                 .replace("coffee-", "survivor-").replace("coffee", "svCore"))
 
