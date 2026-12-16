@@ -4,6 +4,45 @@ let survivorRetryTarget = null;
 let survivorRetryTimer = 0;
 const survivorRetryTotals = new WeakMap();
 const survivorRunSales = new WeakMap();
+const survivorPityAwards = new WeakMap();
+
+function survivorMvpCard(nativeId){
+  const monster=survivorMonsterCatalog[survivorMonsterMapping[nativeId]];
+  const card=mvpCardId(monster,survivorOriginalDropItems);
+  if(card&&Zt[card])return {id:monster.Id,card};
+}
+
+function survivorSettleMvpCards(character,result){
+  if(character.dev||character.id==="dev"||result.skipped||!supportsTimedSoloExpedition(pt[result.stage]))return;
+  const defeated=new Set(result.mvps??[]);
+  for(const [id,count] of Object.entries(result.killsBy??{}))if(count>0)defeated.add(id);
+  const bosses=[...defeated].map(survivorMvpCard).filter(Boolean);
+  if(!bosses.length)return;
+  const {next,guaranteed}=settleMvpCards(Pt().mvpPity,bosses,result.cards);
+  if(guaranteed.length){
+    result.cards.push(...guaranteed);
+    survivorPityAwards.set(result.cards,guaranteed);
+  }
+  return next;
+}
+
+function survivorShowPity(box,nativeId,game){
+  const boss=survivorMvpCard(nativeId);
+  box.hidden=!boss;
+  box.replaceChildren();
+  if(!boss)return;
+  const n=mvpCardMisses(Pt().mvpPity,boss.id);
+  const label=document.createElement("label"),bar=document.createElement("progress");
+  label.textContent=jt(boss.card)+" 保底 · "+n+" / "+mvpCardLimit;
+  bar.max=mvpCardLimit;
+  bar.value=n;
+  bar.setAttribute("aria-label",label.textContent);
+  const hint=document.createElement("strong");
+  if(survivorPityAwards.get(game?.runCards)?.includes(boss.card))hint.textContent="本場保底獲得！進度已重置";
+  else if(game?.survivorLoot?.settled&&game.runCards.includes(boss.card))hint.textContent="本場已出卡，進度已重置";
+  else hint.textContent=n===mvpCardLimit-1?"下次擊敗必得卡片！":"再擊敗 "+(mvpCardLimit-n)+" 次必得，提前出卡即歸零";
+  box.append(label,bar,hint);
+}
 
 function survivorBindLootPanel(){
   const panel=document.getElementById("solo-loot"), list=panel.querySelector("section");
@@ -18,6 +57,8 @@ function survivorBindLootPanel(){
     summary.textContent=(settled?"已結算 "+totals.runs+" 場":"第 "+totals.runs+" 場進行中")+
       " · "+totals.zeny.toLocaleString()+" Zeny"+(totals.sales?"（含販售 "+totals.sales.toLocaleString()+"）":"");
     if(lastGame===game&&lastKey===key)return;
+    const options=game.script?.survivorExpedition;
+    survivorShowPity(document.getElementById("solo-loot-pity"),options?.finalId??options?.mvpId,game);
     lastKey=key;
     lastGame=game;
     const rows=[];
@@ -698,6 +739,10 @@ function survivorAddExpeditionOptions(stageId) {
   if(!sources.length)return;
   const fields=document.createElement("div"),maps=document.createElement("select"),boss=document.createElement("select");
   const preview=document.createElement("small");
+  const pity=document.createElement("div");
+  pity.className="solo-mvp-pity";
+  const refreshPity=()=>survivorShowPity(pity,boss.value);
+  boss.addEventListener("change",refreshPity);
   preview.setAttribute("aria-live","polite");
   fields.className="solo-map-fields";
   maps.id="solo-expedition-source";
@@ -722,10 +767,11 @@ function survivorAddExpeditionOptions(stageId) {
       boss.append(new Option(d(Xe[row.id].name)+" Lv."+level(row.id)+"（"+label+"）",row.id));
     }
     preview.textContent=source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");
+    refreshPity();
   };
   maps.addEventListener("change",update);
   update();
-  fields.append(field("來源地圖",maps),preview,field("終局首領",boss));
+  fields.append(field("來源地圖",maps),preview,field("終局首領",boss),pity);
   const configure=document.createElement("button");
   configure.type="button";configure.className="ro-btn small";configure.id="solo-loadout";
   configure.textContent="進場配置";

@@ -1512,6 +1512,43 @@ test("Rogue can cast one copied cross-job attack at its saved rank",()=>{
  assert.deepEqual({...abilities.survivorConfiguredAttackRanks({...saved,plagiarismSkill:"chain_combo"},"단검",false)},inherited);
 });
 
+test("Renewal cards exclude inherited volley, speed, duration and status rolls",()=>{
+  const checked=[];
+  for(const [id,skill] of Object.entries(renewal)){
+    if(!abilities.survivorAttackCard(id)||!registry[id]?.create)continue;
+    const weapon=registry[id].create(), aspects=weapon.upgradeAspects();
+    checked.push(id);
+    assert.ok(aspects.length>0,id);
+    assert.ok(aspects.every(key=>["dmg","area","targets","reach","cd"].includes(key)),id);
+    assert.equal(aspects.includes("targets"),abilities.survivorMultiTargetSkill(id,skill),id);
+    assert.equal(weapon.rollPart(0,undefined,false,Infinity,false,new Set(aspects)),null,id);
+    assert.equal(weapon.effects.length,0,id);
+    assert.ok(!weapon.dmgSpeed&&!weapon.dmgRider,id);
+  }
+  assert.ok(checked.length>=100);
+  assert.deepEqual([...registry.arrow_shower.create().upgradeAspects()].sort(),["area","dmg"]);
+  assert.ok(registry.blitz_beat.create().upgradeAspects().includes("cd"));
+});
+
+test("Arrow Shower restores useful upgrades without obsolete volleys or stale picks",()=>{
+  const w=registry.arrow_shower.create();
+  const dmg={aspect:"dmg",amount:.2,rarity:0}, count={aspect:"count",amount:3,rarity:0};
+  w.applyUpgrade({rarity:0,parts:[count,dmg]});
+  const saved=w.saveState(), restored=registry.arrow_shower.create();
+  restored.loadState(saved);
+  assert.equal(saved.up.count,3);
+  assert.equal(restored.rank,saved.rank);
+  assert.equal(restored.up.dmg,.2);
+  assert.equal(restored.up.count,0);
+  assert.deepEqual(Array.from(restored.history,p=>p.aspect),["dmg"]);
+  assert.equal(restored.upgradeSummary({count:3}).length,1);
+  const game={weapons:[restored],banished:new Set(),freshChoices:()=>[],rollChoices:()=>["reroll"]};
+  const offer=upgrade=>({id:w.id,rank:restored.rank+1,upgrade});
+  const resume=level=>Array.from(abilities.survivorRestoredLevelChoices(game,{level}));
+  assert.deepEqual(resume([offer(count),offer({parts:[count,dmg]})]),["reroll"]);
+  assert.deepEqual(resume([offer(count),offer(dmg)]),[offer(dmg)]);
+});
+
 test("resumed level-up offers respect current skill eligibility and saved upgrade ranks",()=>{
  const bash={id:"bash",rank:3,isNew:false,upgrade:{dmg:.1}};
  const double={id:"double_strafe",rank:1,isNew:true};

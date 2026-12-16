@@ -93,6 +93,7 @@ assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8').replaceAll('coffeeUseJob','svCoreUseJob');
 source += '\nexport const survivorAudit={survivorOccupiedHead,survivorHeadLabel,survivorDropPreview,kn,Rs,f7,survivorChooseChestCard,survivorChooseLevelCard,setChestUi:ui=>{survivorUi=ui},survivorTreeEffect,rollRenewalEquipmentQuality,survivorMonsterCatalog,survivorMonsterMapping,survivorMonsterRange,survivorMonsterInterval,La,_e,ao,survivorJobPool,survivorPreviewJobs,RenewalMvpScheduler,survivorMvpRows,survivorIncomingWeaponDefense,survivorElementGroups,renewalDefenseDamage,survivorSkillCanCrit,survivorWaveDef,survivorStageInfo,Ho,qw,Wn,pb,UU,survivorTradeQuote,survivorOriginalHitElement,survivorAttributeTable,survivorApplyMonsterSpawnStats,sourceMapFinalCandidates,survivorMapSheets,expMonster,expPercent,survivorMonsterExperience,Wi,Zr,xh,BI,XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,WU,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
+source += '\nObject.assign(survivorAudit,{Rw,Pt,survivorMvpCard});';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -1232,6 +1233,30 @@ function verifyStartingCombatAndMonsterStats() {
       assert.ok(q.survivorCleanEquipment(back));
       assert.deepEqual(back.equipped,{head_top:"5053",weapon:"1102"});
       assert.equal(q.survivorCleanEquipment(back),false);
+      const bug="golden_thief_bug";
+      assert.deepEqual(q.survivorMvpCard(bug),{id:1086,card:4128});
+      const settle=(mvps,cards=[])=>{
+        const player=q.js()[0];
+        player.dev=false;
+        player.record??={runs:0,totalKills:0,bestTime:0,bestLevel:1,bestKills:0,wins:0};
+        q.Rw(player,{stage:"prontera",time:600,kills:1,level:1,win:true,mvps,
+          killsBy:Object.fromEntries(mvps.map(id=>[id,1])),cards,loot:[],zeny:8,baseExp:0,jobExp:0});
+        return q.Pt();
+      };
+      data.set(q.Ir,JSON.stringify({...q.Pt(),cards:{},mvpPity:{1086:498,1115:9}}));
+      assert.equal(settle([]).mvpPity[1086],498);
+      assert.equal(settle([bug]).mvpPity[1086],499);
+      const beforePity=exportSoloSave(storage);
+      data.clear();
+      restoreSoloSave(storage,beforePity);
+      const awarded=[];
+      const wallet=settle([bug],awarded);
+      assert.deepEqual(awarded,[4128]);
+      assert.equal(wallet.cards[4128],1);
+      assert.deepEqual(wallet.mvpPity,{1086:0,1115:9});
+      assert.equal(settle([bug]).mvpPity[1086],1);
+      assert.equal(settle([bug],[4128]).mvpPity[1086],0);
+      assert.equal(q.Pt().cards[4128],2);
     }finally{Object.assign(q.ds,original);delete q.ds.length;delete q.ds.key}
     console.log("Verified dual-slot gear, refine eligibility, save transfer and card sockets:",openGear.length,openCards.size);
   }

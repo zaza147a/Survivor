@@ -213,8 +213,10 @@ function survivorResolveSpread(game,src,{kind,scale,basic,origins}) {
   }
 }
 function survivorLevelCard(game,id) { return !!id && (id === game.basicAttack || survivorAttackCard(id)); }
-function survivorAllowedUpgrade(upgrade){
-  return (upgrade.parts??[upgrade]).every(part=>part.aspect!=="pierce"&&part.effect!=="survivorSplash");
+function survivorAllowedUpgrade(upgrade,weapon){
+  const allowed=weapon?.survivorCardAspects;
+  return (upgrade.parts??[upgrade]).every(part=>part.aspect!=="pierce"&&part.effect!=="survivorSplash"&&
+    (!allowed||allowed.has(part.aspect)));
 }
 function survivorRestoredLevelChoices(game, hand) {
   const cards = Array.isArray(hand?.level) ? hand.level : [];
@@ -225,7 +227,7 @@ function survivorRestoredLevelChoices(game, hand) {
     if (!card || !survivorLevelCard(game,card.id) || game.banished.has(card.id) || survivorBanned(game, card.id)) return false;
     if (card.isNew) return card.rank === 1 && fresh.has(card.id);
     const weapon = game.weapons.find(weapon => weapon.id === card.id);
-    return !!weapon && !!card.upgrade && survivorAllowedUpgrade(card.upgrade) && card.rank === weapon.rank + 1 && !coffeeBlocksUpgrade(game, card.id);
+    return !!weapon && !!card.upgrade && survivorAllowedUpgrade(card.upgrade,weapon) && card.rank === weapon.rank + 1 && !coffeeBlocksUpgrade(game, card.id);
   });
   return valid.length ? valid : game.rollChoices();
 }
@@ -3804,6 +3806,47 @@ function survivorExtraTargetCount(weapon,game){
   const mod=weapon.mod(game);
   return Math.max(0,Math.floor((weapon.up?.targets??0)+(mod.targets??0)+(weapon.countUnit?.()==="objetivo"?(mod.count??0):0)));
 }
+// Renewal owns hit counts, timings, projectile speed and status effects.
+// The reused client classes still advertise cards for their original fire methods.
+function survivorConfigureAttackCards(weapon,skill,multi){
+  const id=weapon.id;
+  const allowed=new Set(weapon.upgradeAspects().filter(key=>key==="dmg"||key==="reach"));
+  // Match the 140 ms floor in survivorAllowsPaceCard even outside combat.
+  if([].concat(skill.delay??0).some(ms=>ms>140))allowed.add("cd");
+  if(["ro_gs_bullseye","ro_gs_cracker","ro_nj_issen","ro_bs_hammerfall","ro_pr_lexaeterna","stone_curse"].includes(id))
+    allowed.delete("reach");
+  if(multi)allowed.add("targets");
+  allowed.add("area");
+  // Some skills use an already configured Bash instance as their base.
+  if(!weapon.survivorCardAspects){
+    const load=weapon.loadState;
+    weapon.loadState=function(state){
+      load.call(this,state);
+      survivorCleanRestoredUpgrades(this);
+    };
+    const summary=weapon.upgradeSummary;
+    weapon.upgradeSummary=function(mod,...args){
+      const visible=Object.fromEntries(Object.entries(mod).filter(([key])=>this.survivorCardAspects.has(key)));
+      return summary.call(this,visible,...args);
+    };
+  }
+  weapon.survivorCardAspects=allowed;
+  weapon.upgradeAspects=()=>[...allowed];
+  weapon.areaFixed=()=>false;
+  weapon.effects=[];
+  weapon.dmgRider=null;
+  weapon.dmgSpeed=false;
+}
+
+function survivorCleanRestoredUpgrades(weapon){
+  const allowed=weapon.survivorCardAspects;
+  if(!allowed)return;
+  // Only change the restored instance. Keep its rank, cooldown and valid card parts.
+  for(const key of Object.keys(weapon.up))if(!allowed.has(key))weapon.up[key]=0;
+  weapon.effUp={};
+  weapon.history=weapon.history.filter(part=>allowed.has(part.aspect));
+}
+
 function survivorRenewalWeapon(id, skill, create) {
   const attack = skill.kind === "attack" || survivorRenewalNativeOverrides.has(id);
   // Concentration is now a passive and has no factory. Use the audited active shell.
@@ -3820,13 +3863,7 @@ function survivorRenewalWeapon(id, skill, create) {
   }
   if (id === "abracadabra" || id === "ro_tk_jumpkick" || id === "charge_attack") weapon.noRepeat = true;
   const multi=attack&&survivorMultiTargetSkill(id,skill);
-  if(multi){const original=weapon.upgradeAspects.bind(weapon);weapon.upgradeAspects=()=>[...new Set([...original().filter(a=>a!=="count"),"targets"])];}
-
-  if (attack) {
-    weapon.areaFixed = () => false;
-    const aspects = weapon.upgradeAspects.bind(weapon);
-    weapon.upgradeAspects = () => [...new Set([...aspects(), "area"])];
-  }
+  if(attack)survivorConfigureAttackCards(weapon,skill,multi);
   weapon.coffeeMaxLevel = skill.rank;
   survivorSetSkillCastTime(weapon,skill);
   // Native instant release(game) does not pass an aim. Resolve it here;

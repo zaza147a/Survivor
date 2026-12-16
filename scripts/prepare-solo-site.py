@@ -244,7 +244,7 @@ def released_map_rows(release):
 def prepare_client(client, ragx_items=None):
     bundle = client / "build" / "main-B5fPZH1M.js"
     source = bundle.read_text(encoding="utf-8")
-    source = 'import {createTimedSoloExpedition,supportsTimedSoloExpedition,timedSoloMvpIds,readySourceMaps,sourceMapFinalCandidates,adaptSourceMapExpedition,pickSourceMonster,ordinaryMonsterGrowth} from "./survivor-expedition.mjs";\n' + source
+    source = 'import {prepareExpeditionAssets,createTimedSoloExpedition,supportsTimedSoloExpedition,timedSoloMvpIds,readySourceMaps,sourceMapFinalCandidates,adaptSourceMapExpedition,pickSourceMonster,ordinaryMonsterGrowth} from "./survivor-expedition.mjs";\n' + source
     release = json.loads((ROOT / "scripts" / "survivor-region-release.json").read_text(encoding="utf-8"))
     source = "const survivorRegionCandidates=" + json.dumps(released_map_rows(release), ensure_ascii=False, separators=(",", ":")) + ";\n" + source
     source += """
@@ -354,7 +354,7 @@ function survivorChooseWaveMonster(game,pool){
     )
     # Use exact original equipment IDs; unmapped items retain legacy behavior.
     equipment = json.loads((ROOT / "scripts" / "survivor-renewal-drop-items.json").read_text(encoding="utf-8"))["items"]
-    source = 'import {attemptRenewalSteal,grantRenewalStealReward,rollRenewalEquipmentQuality,rollRenewalDrops,renewalHuntingSpearDrop} from "./survivor-renewal-drops.mjs";\nconst survivorOriginalDropItems=' + json.dumps({key: {k: row[k] for k in ("Id", "category", "npcSell") if k in row} for key,row in equipment.items()}, ensure_ascii=False, separators=(",", ":")) + ";\n" + source
+    source = 'import {attemptRenewalSteal,grantRenewalStealReward,rollRenewalEquipmentQuality,rollRenewalDrops,renewalHuntingSpearDrop,mvpCardLimit,mvpCardId,mvpCardMisses,settleMvpCards} from "./survivor-renewal-drops.mjs";\nconst survivorOriginalDropItems=' + json.dumps({key: {k: row[k] for k in ("Id", "category", "npcSell") if k in row} for key,row in equipment.items()}, ensure_ascii=False, separators=(",", ":")) + ";\n" + source
     # Older saves can own cards outside the current drop pools. Keep the pools unchanged.
     legacy_cards = json.loads((ROOT / "scripts" / "survivor-legacy-cards.json").read_text(encoding="utf-8"))["items"]
     equipment.update(legacy_cards)
@@ -1675,7 +1675,7 @@ function survivorOriginalMvpBrain(enemy){
         # Grant the existing starter weapon set once; preserve current job auto-equip.
         ('a.starterGiven=!0}function lC(a,e)', 'for(const id of [1101,1601,1701,1501,1201,1301,13101]){const def=Ae[id];if(def&&!a.inventory.some(item=>item.itemId===id&&item.owner===a.id))a.inventory.push({...Lh(id,def.cardSlots),owner:a.id})}a.starterGiven=!0}function lC(a,e)'),
         # Promotion is voluntary and unlocked by Job level, not a map clear.
-        ('function io(a){if((a.stagesCleared??[]).includes("prt_castle"))localActivateSecond(a);', 'function io(a){localActivateSecond(a);'),
+        ('function io(a){if((a.stagesCleared??[]).includes("prt_castle"))localActivateSecond(a);', 'function io(a,runPity){localActivateSecond(a);'),
         ('if(coffeeCastleLocked(s,a)){if(!ce)await os(a.id);return}', 'if(!survivorSolo&&coffeeCastleLocked(s,a)){if(!ce)await os(a.id);return}'),
         # New first-job characters start with ten unallocated skill points.
         ('return e&&rC(s),{level:1,exp:0,jobLevel:1,jobExp:0,talents:{}', 'return e&&rC(s),{level:1,exp:0,jobLevel:11,jobExp:0,talents:{}'),
@@ -1770,7 +1770,7 @@ function survivorOriginalMvpBrain(enemy){
          'return this.basicAttack&&Tj(this.basicAttack)&&e.push(this.basicAttack),coffeeDeities(this,e).filter(id=>!survivorBanned(this,id))'),
         ('s.length||s.push(X8),s.sort((i,r)=>Number(r.isNew)-Number(i.isNew))', 's.sort((i,r)=>Number(r.isNew)-Number(i.isNew))'),
         ('choose(e){if(this.hand=null,e.id==="potion")',
-         'choose(e){this.hand=null;if(e&&survivorLevelCard(this,e.id)&&(!e.upgrade||survivorAllowedUpgrade(e.upgrade))){if(e.id==="potion")'),
+         'choose(e){this.hand=null;if(e&&survivorLevelCard(this,e.id)&&(!e.upgrade||survivorAllowedUpgrade(e.upgrade,this.weapons.find(w=>w.id===e.id)))){if(e.id==="potion")'),
         ('coffeePassiveLearn(this,e.id);this.pendingLevelUps--',
          'coffeePassiveLearn(this,e.id);}this.pendingLevelUps--'),
         ('onLevelUp:T=>{const q=W;if(q.autoPick)',
@@ -2008,10 +2008,18 @@ function survivorTradePrice(characterId,price,direction){
     source=replace_section(source,',y=`<div class="diff-bank"><span>${d("Modo")}',',C="";qe(d(n?"Subidas"',',y=g')
     source=replace_section(source,'for(const B of document.querySelectorAll("#npc-text .diff [data-easy]"))','for(const B of document.querySelectorAll("#npc-text .diff [data-bank]"))','')
 
+    source=replace_once(source,'!ce&&!W&&re.releaseScene([Hf])','!ce&&!W&&prepareExpeditionAssets(re,Hf)')
+    source=replace_once(source,'W||(re.releaseScene([m.map,Hf]),re.parkMap(Hf))',
+                        'W||prepareExpeditionAssets(re,Hf,m.map,survivorExpedition?.sourceId)')
     # The original tooltip compares independent cooldown with a different legacy timer.
     start=source.index('const y=r.finalCooldown(a),p=1-y/')
     end=source.index('const x=c.count+',start)
     source=source[:start]+'m.push(...survivorTimingRows(a,r));'+source[end:]
+    # A Renewal attack may reuse a projectile class without firing its native volleys.
+    source=replace_once(source,'h=r.aspects(),m=[]','h=r.survivorCardAspects?r.upgradeAspects():r.aspects(),m=[]')
+    source=replace_once(source,'const x=c.count+', 'const x=r.survivorCardAspects?0:c.count+')
+    source=replace_once(source,'const T=r.up.targets+c.targets;',
+        'const T=r.survivorCardAspects?(h.includes("targets")?survivorExtraTargetCount(r,a):0):r.up.targets+c.targets;')
     source=replace_once(source,'for(const k of this.cdEls){const M=(x=e.loadout)!=null&&x.missingWeapon?1:k.w.cdFraction();',
         'survivorRefreshTiming(e);for(const k of this.cdEls){const clock=survivorReadyClock(e,k.w),M=(x=e.loadout)!=null&&x.missingWeapon?1:clock.fraction;')
     source=replace_once(source,'const E=k.w.timer;k.txt.textContent=M>0&&E>=.95?String(Math.ceil(E)):""', 'const E=clock.left;k.txt.textContent=M>0&&E>0?(E<1?(Math.ceil(E*10)/10).toFixed(1):String(Math.ceil(E))):""')
@@ -2177,6 +2185,14 @@ function survivorRenderSkillTree(character,save){
     source = replace_once(source, 'function coffeeEligible(g){return [...new Set([...survivorEligibleSkills(g),...Object.keys(g.loadout?.survivorAttackRanks??{})])].filter(survivorAttackCard)}', 'function coffeeEligible(g){return survivorSkillTree.jobs[g.classDef.id]?Object.keys(g.loadout?.survivorAttackRanks??{}).filter(survivorAttackCard):[...new Set([...survivorEligibleSkills(g),...Object.keys(g.loadout?.survivorAttackRanks??{})])].filter(survivorAttackCard)}')
 
 
+    # Keep the counter in the same account write as cards, including recovered runs.
+    source = replace_once(source, 'const s={inventory:a.inventory??[],cards:a.cards??{},zeny:',
+                          'const s={inventory:a.inventory??[],cards:a.cards??{},mvpPity:a.mvpPity??{},zeny:')
+    source = replace_once(source, 'Yo({...Pt(),inventory:a.inventory,cards:a.cards})',
+                          'Yo({...Pt(),inventory:a.inventory,cards:a.cards,...(runPity?{mvpPity:runPity}:{})})')
+    source = replace_once(source, 'for(const c of e.cards)a.cards[c]=',
+                          'const runPity=survivorSettleMvpCards(a,e);for(const c of e.cards)a.cards[c]=')
+
     # Sell only fresh eligible gear, never pre-existing inventory or cards.
     source = replace_once(source, 'for(const c of e.loot)a.inventory.push', 'for(const c of survivorAutoSellLoot(a,e))a.inventory.push')
     source += """
@@ -2338,7 +2354,7 @@ render:()=>ra("角色成長","基本等級共用，各職業分開記錄技能�
     source = replace_once(source,'職業等級 <b>${vg(s)}</b><br>', '職業等級 <b>${vg(s)}</b> · ${s.jobLevel>=Wi(s.job)?"已滿級":s.jobExp+" / "+xh(s.jobLevel,s.job)}<br>')
     source = replace_once(source,'talentPoints:Math.max(0,hk(a.jobLevel)-hk(r))','talentPoints:Math.max(0,a.jobLevel-r)')
     source = replace_once(source,'${d(t.talentPoints>1?"+{n} puntos de talento":"+{n} punto de talento",{n:t.talentPoints})}','+${t.talentPoints} 技能點')
-    source = replace_once(source, 'return io(a),hB(e.stage),e.skipped||', 'return io(a),survivorCreditRunZeny(a,e),hB(e.stage),e.skipped||')
+    source = replace_once(source, 'return io(a),hB(e.stage),e.skipped||', 'return io(a,runPity),survivorCreditRunZeny(a,e),hB(e.stage),e.skipped||')
     source += """
 function survivorCreditRunZeny(character,result){
   if(!survivorSolo||!character?.id||character.id==="dev"||character.dev||result.skipped)return 0;
@@ -2775,6 +2791,10 @@ for (const [id, node] of Object.entries(Js)) {
         #solo-pace[aria-expanded="false"]::after { content:" ▾" }
         #solo-pace, #solo-battle-options .solo-view { width:100%; padding:4px 0; font:inherit; border-radius:5px; border:1px solid #95b1d5; background:#fff; color:#194f85; cursor:pointer; }
         #solo-loot-result[hidden] {display:none}
+        .solo-mvp-pity { display:grid;gap:4px;padding:8px 10px;margin:6px 0;border-radius:7px;background:#e8efff;color:#203b63;font:600 12px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums }
+        .solo-mvp-pity[hidden] {display:none}
+        .solo-mvp-pity progress { width:100%;height:10px;accent-color:#4168c5 }
+        .solo-mvp-pity strong {color:#875000}
         #solo-loot header,#solo-loot article { display:flex;align-items:center;gap:9px }
         #solo-loot header { justify-content:space-between;font-size:17px }
         #solo-loot-summary { margin:10px 0;padding:8px 10px;border-radius:7px;background:#e2edff;font-weight:600 }
@@ -2903,7 +2923,7 @@ for (const [id, node] of Object.entries(Js)) {
     html = replace_once(html, '<span class="muted desktop-only">+: subir · Clic derecho en +: subir 10 · −: bajar</span><span class="muted touch-only">+: subir · −: bajar</span>', '<span class="muted">依可用點數調整，右欄顯示本次消耗。</span>')
     html = replace_once(html,"</body>",'''<div id="solo-loot" popover aria-label="累積戰利品">
       <header><strong>累積戰利品</strong><button type="button" class="ro-btn small" popovertarget="solo-loot" popovertargetaction="hide">關閉</button></header>
-      <div id="solo-loot-summary"></div><section></section>
+      <div id="solo-loot-summary"></div><div id="solo-loot-pity" class="solo-mvp-pity" hidden></div><section></section>
       <small>含本場已拾取物品。自動再戰接續累計，手動開局或重新載入會重算。</small>
     </div><div id="solo-pace-list" popover>
       <button type="button" class="ro-btn small" popovertarget="solo-pace-list" popovertargetaction="hide">關閉</button>

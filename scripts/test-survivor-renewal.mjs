@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {firstJobs,secondParents,initialJobProgress,skillPoints,canSwitchJob,switchJob,inheritedSkills} from "./survivor-ro-job-progress.mjs";
-import {createExpedition,stageAt,enemyMultiplier,createTimedSoloExpedition} from "./survivor-expedition.mjs";
-import {rollRenewalDrops} from "./survivor-renewal-drops.mjs";
+import {createExpedition,stageAt,enemyMultiplier,createTimedSoloExpedition,prepareExpeditionAssets} from "./survivor-expedition.mjs";
+import {rollRenewalDrops,mvpCardId,mvpCardMisses,settleMvpCards} from "./survivor-renewal-drops.mjs";
 const load=name=>JSON.parse(readFileSync(new URL(name,import.meta.url),"utf8"));
 const spawns=load("./survivor-renewal-spawns.json"), mobs=load("./survivor-renewal-monsters.json"), items=load("./survivor-renewal-drop-items.json");
 test("all nine initial jobs have ten unspent skill points",()=>{
@@ -92,6 +92,43 @@ test("all imported spawn and drop references resolve against pinned data",()=>{
  assert.equal(items.items.Destroyer.SubType,"Grenade");
  assert.equal(Object.values(mobs.monsters).filter(m=>m.Modes.Mvp===true).length,9);
 });
+test("MVP pity is independent, resets on natural drops and guarantees exactly one card at 500",()=>{
+ const bosses=Object.values(mobs.monsters).filter(m=>m.Modes.Mvp).map(m=>({id:m.Id,card:mvpCardId(m,items.items)}));
+ assert.equal(bosses.length,9);
+ assert.ok(bosses.every(b=>b.card));
+ assert.equal(mvpCardId(mobs.monsters[1002],items.items),undefined);
+ const bug=bosses.find(b=>b.id===1086);
+ assert.equal(bug.card,4128);
+ let progress={1115:42};
+ for(let i=1;i<500;i++){
+   const {next,guaranteed}=settleMvpCards(progress,[bug,bug],[4001]);
+   assert.deepEqual(guaranteed,[]);
+   assert.equal(next[1086],i);
+   progress=next;
+ }
+ assert.deepEqual(settleMvpCards(progress,[bug],[]),{next:{1086:0,1115:42},guaranteed:[4128]});
+ assert.deepEqual(settleMvpCards(progress,[bug],[4128]),{next:{1086:0,1115:42},guaranteed:[]});
+ assert.deepEqual(settleMvpCards({1086:81},[bug],[4128]),{next:{1086:0},guaranteed:[]});
+ assert.equal(mvpCardMisses(undefined,1086),0);
+ assert.equal(mvpCardMisses({1086:-1},1086),0);
+});
+
+test("retry and town reuse the last expedition, switching maps or losing a map reloads",()=>{
+ const releases=[];
+ const manager={maps:new Map(),releaseScene:keep=>releases.push(keep),parkMap(){}};
+ const enter=()=>prepareExpeditionAssets(manager,"town","sewer","prt_sewb4");
+ enter();
+ manager.maps.set("sewer",{});
+ enter();
+ prepareExpeditionAssets(manager,"town");
+ enter();
+ assert.deepEqual(releases,[["sewer","town"]]);
+ manager.maps.clear();
+ enter();
+ prepareExpeditionAssets(manager,"town","forest","pay_fild10");
+ assert.deepEqual(releases,[["sewer","town"],["sewer","town"],["forest","town"]]);
+});
+
 test("junk converts to Zeny and original gear remains physical",()=>{
  const drops=rollRenewalDrops(mobs.monsters[1002],items.items,{rng:()=>0});
  assert.ok(drops.zeny>0);assert.ok(drops.equipment.includes(1202));assert.ok(drops.cards.includes(4001));
@@ -102,8 +139,8 @@ test("ordinary and MVP card boundaries and duplicate suppression",()=>{
  assert.deepEqual(rollRenewalDrops(monster,catalog,{rng:()=>0.0019}).cards,[1]);
  assert.deepEqual(rollRenewalDrops(monster,catalog,{rng:()=>0.002}).cards,[]);
  monster.Modes={Mvp:true};
- assert.deepEqual(rollRenewalDrops(monster,catalog,{rng:()=>0.00049}).cards,[1]);
- assert.deepEqual(rollRenewalDrops(monster,catalog,{rng:()=>0.0005}).cards,[]);
+ assert.deepEqual(rollRenewalDrops(monster,catalog,{rng:()=>0.001499}).cards,[1]);
+ assert.deepEqual(rollRenewalDrops(monster,catalog,{rng:()=>0.0015}).cards,[]);
 });
 test("missing NPC sale price is reported rather than fabricated",()=>{
  const item={Id:1,AegisName:"missing",category:"zeny",npcSell:null};

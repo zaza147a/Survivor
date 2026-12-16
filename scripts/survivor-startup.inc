@@ -19,7 +19,7 @@ async load(progress){
       const controller=new AbortController();
       const timer=setTimeout(()=>controller.abort(),15000);
       try{
-        const response=await fetch(Ys+path,{signal:controller.signal,cache:attempt?"reload":"default"});
+        const response=await fetch(Ys+path,{signal:controller.signal,cache:attempt?"reload":"force-cache"});
         if(!response.ok)throw Object.assign(new Error("HTTP "+response.status),{status:response.status});
         const entries=await response.json();
         if(!Array.isArray(entries)||!entries.length)throw new Error("Invalid asset pack");
