@@ -41,7 +41,7 @@ h3:before{content:"◆";color:#b58130;font-size:12px;margin-right:7px}p+p{margin
 <header><div class="wrap"><img src="app-icons/app-ro-192.png" alt=""><h1>Survivor<small>冒險圖鑑</small></h1><a href="talents.html">技能配點</a><a href="./">回遊戲</a></div></header>
 <div class="wrap"><nav aria-label="圖鑑分類"></nav></div>
 <main>
-<aside><div class="filters"><input type="search" id="query" placeholder="搜尋全部圖鑑" aria-label="搜尋全部圖鑑"><select id="filter" aria-label="篩選分類"></select><small id="total" role="status"></small></div><div id="results"></div></aside>
+<aside><div class="filters"><input type="search" id="query" placeholder="搜尋全部圖鑑" aria-label="搜尋全部圖鑑"><select id="filter" aria-label="篩選分類"></select><select id="weapon-type" aria-label="武器類型" hidden><option value="">全部武器類型</option></select><small id="total" role="status"></small></div><div id="results"></div></aside>
 <article aria-live="polite"></article>
 </main>
 <script type="application/json" id="data">__DATA__</script>
@@ -53,6 +53,10 @@ const elements=Object.keys(db.table[1]),el=k=>db.elements[k];
 db.affinity=Object.fromEntries([1,2,3,4].map(n=>[n,{name:'防禦屬性 Lv.'+n}]));
 db.guide={start:{name:'出發與進場配置'},card:{name:'插卡與拆卡'},battle:{name:'戰鬥與技能強化'},trade:{name:'Zeny、批次販售與精煉金屬'},save:{name:'保存進度'}};
 const query=$('#query'),filter=$('#filter'),results=$('#results'),page=$('article');
+const weaponType=$('#weapon-type');
+for(const name of new Set(Object.values(db.gear).map(r=>r.weaponType).filter(Boolean))){
+ weaponType.add(new Option(name,name));
+}
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const entries=Object.entries,fmt=v=>v.toLocaleString('zh-TW'),route=(t,id)=>'#'+t+'/'+id;
 const range=m=>'Lv.'+[...new Set(m.range)].join('–'),elem=m=>el(m.element)+' '+m.rank;
@@ -68,7 +72,7 @@ function summary(t,r){
  if(t==='mobs')return 'Lv.'+r.lv+' · '+elem(r);
  if(t==='skills')return 'Lv.'+r.max;
  if(t==='classes')return r.parent?db.classes[r.parent].name+' 50':'初始職業';
- return r.slot??'';
+ return r.weaponType??r.slot??'';
 }
 function tile(t,k,sub){
  const r=db[t][k];return '<a class="tile" href="'+route(t,k)+'">'+thumb(r)+'<span><b>'+esc(r.name)+'</b><small>'+esc(sub??summary(t,r))+'</small></span></a>';
@@ -94,12 +98,12 @@ function mobPage(r){
  '<p class="muted">基礎值會受難度、出現時間與菁英加成影響。</p>'+
  '<div class="line"><label>角色 Base Lv. <input id="level" type="number" min="1" max="99" value="'+Math.min(99,r.lv)+'" style="width:80px"></label><b id="earned"></b></div>'+
  title('各屬性攻擊對此魔物的傷害')+values(elements.map(k=>{const n=db.table[r.rank][k][r.element];return [el(k),n+'%',rateClass(n)]}))+
- title('卡片與裝備掉落')+grid(r.drops.map(d=>tile(d.type,d.key,db[d.type][d.key].slot+' · '+d.rate/100+'%')))+
+ title('卡片與裝備掉落')+grid(r.drops.map(d=>tile(d.type,d.key,summary(d.type,db[d.type][d.key])+' · '+d.rate/100+'%')))+
  title('出沒地圖')+grid(where(id).map(([k,m])=>tile('maps',k,m.region+' · '+(m.normal.includes(id)?range(m):'終局首領'))));
 }
 function itemPage(r){
  const sources=entries(db.mobs).flatMap(([k,m])=>m.drops.filter(d=>d.type===type&&String(d.key)===id).map(d=>tile('mobs',k,'Lv.'+m.lv+' · '+d.rate/100+'%')));
- return hero(r,labels[type]+' #'+id,r.slot+(type==='gear'?' · '+r.sockets+' 孔':''))+
+ return hero(r,labels[type]+' #'+id,r.slot+(r.weaponType?' · '+r.weaponType:'')+(type==='gear'?' · '+r.sockets+' 孔':''))+
  title('效果與條件')+r.desc.map(line=>'<p>'+esc(line)+'</p>').join('')+
  title('掉落來源')+grid(sources)+'<p class="line"><a href="#guide/card">如何插卡與拆卡 →</a></p>';
 }
@@ -161,16 +165,27 @@ const tabs=Object.keys(labels);
 const links=tabs.flatMap(t=>entries(db[t]).map(([k,r])=>{
  const group=r.region??r.slot??(t==='mobs'?el(r.element):t==='skills'?r.jobs.map(j=>db.classes[j].name):t==='classes'?(r.parent?'轉職職業':'初始職業'):'');
  const tags=Array.isArray(group)?group:[group];
- const haystack=[r.name,r.code,r.en,r.key,r.num,k,...tags,r.race,...(r.desc??[])].join(' ').toLowerCase();
+ const haystack=[r.name,r.code,r.en,r.key,r.num,k,...tags,r.weaponType,r.race,...(r.desc??[])].join(' ').toLowerCase();
  return {t,k,r,tags,haystack};
 }));
 function list(){
  const q=query.value.trim().toLowerCase();
- const filtered=links.filter(l=>(q?l.haystack.includes(q):l.t===type)&&(!filter.value||l.tags.includes(filter.value)));
- results.innerHTML=filtered.map(({t,k,r})=>'<a href="'+route(t,k)+'" class="'+(t===type&&k===id?'active':'')+'"><b>'+esc(r.name)+'</b><small>'+esc(q?labels[t]:summary(t,r))+'</small></a>').join('');
+ const globalSearch=q&&!filter.value;
+ const filtered=links.filter(l=>(globalSearch||l.t===type)&&l.haystack.includes(q)
+   &&(!filter.value||l.tags.includes(filter.value))
+   &&(!weaponType.value||l.r.weaponType===weaponType.value));
+ results.innerHTML=filtered.map(({t,k,r})=>'<a href="'+route(t,k)+'" class="'+(t===type&&k===id?'active':'')+'"><b>'+esc(r.name)+'</b><small>'+esc(globalSearch?labels[t]:summary(t,r))+'</small></a>').join('');
  $('#total').textContent=filtered.length?(q?'搜尋結果':labels[type])+' · '+filtered.length+' 筆':'找不到資料，請更換關鍵字或篩選。';
  const current=results.querySelector('.active');
  results.scrollTop=current&&!q?current.offsetTop-results.offsetTop-55:0;
+}
+function syncFilters(){
+ const gear=type==='gear';
+ filter.hidden=filter.length<2||(!gear&&!!query.value);
+ weaponType.hidden=!gear||!!filter.value&&filter.value!=='武器';
+ if(weaponType.hidden)weaponType.value='';
+ query.placeholder=gear&&filter.value?'搜尋'+(weaponType.value||filter.value):'搜尋全部圖鑑';
+ query.setAttribute('aria-label',query.placeholder);
 }
 function draw(){
  let [t,k]=location.hash.slice(1).split('/');
@@ -185,21 +200,25 @@ function draw(){
    const options=[...new Set(links.filter(l=>l.t===type).flatMap(l=>l.tags).filter(Boolean))];
    filter.replaceChildren(new Option('全部'+labels[type],''));
    for(const name of options)filter.add(new Option(name,name));
-   filter.hidden=!options.length||!!query.value;
+   weaponType.value='';
    const active=$('nav .active');$('nav').scrollLeft=active.offsetLeft-$('nav').offsetLeft-30;
  }
  if(filter.value&&!links.find(l=>l.t===type&&l.k===id).tags.includes(filter.value))filter.value='';
+ if(weaponType.value!==r.weaponType)weaponType.value='';
+ syncFilters();
  list();
  page.innerHTML=({maps:mapPage,mobs:mobPage,cards:itemPage,gear:itemPage,classes:classPage,skills:skillPage,affinity:chart,guide})[type](r);
  controls(r);
 }
-query.oninput=()=>{filter.value='';filter.hidden=!!query.value||filter.length<2;list()};
-filter.onchange=list;
-$('nav').onclick=()=>{query.value='';query.oninput()};
+query.oninput=()=>{if(type!=='gear')filter.value='';syncFilters();list()};
+filter.onchange=()=>{weaponType.value='';syncFilters();list()};
+weaponType.onchange=()=>{filter.value='武器';syncFilters();list()};
+function resetFilters(){query.value=filter.value=weaponType.value='';syncFilters();list()}
+$('nav').onclick=resetFilters;
 document.addEventListener('click',event=>{
  const link=event.target.closest('a[href^="#"]');
  if(!link)return;
- if(link.closest('article')){query.value='';query.oninput()}
+ if(link.closest('article'))resetFilters();
  if(link.hash===location.hash)draw();
  if(link.closest('nav'))window.scrollTo(0,0);
  else requestAnimationFrame(()=>{if(page.getBoundingClientRect().top<0||window.innerWidth<=760)page.scrollIntoView({block:'start'})});
