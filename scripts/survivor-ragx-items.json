@@ -140,6 +140,41 @@
       "resourceHex": "c1f8c8abc0c7b4ebb0c5",
       "item": "8a81aff66b383e10b0b4f2571f92cf7545c4b45b8f74a6e1e04417cdf967277a",
       "collection": "25787ad73ad24b507d3d3865e09f574962f4dc32c7d410b8f498b414cc80ea1e"
+    },
+    "1205": {
+      "resourceHex": "c4bfc5cd",
+      "item": "32cfb3bf51ccdead62e4c439bea01323fb490a4eff59593b94cbac338798269f",
+      "collection": "73903e543f36996a3a8ac71cf4ca06cbe10c2716b134519260c1d272b9c282ee"
+    },
+    "1366": {
+      "resourceHex": "b6f3c0ccc6aebfa6bdc7b7d0",
+      "item": "208d08bce28a08b626a960358fb6129455debdcd9f3c3d96b634ec7a3eb942af",
+      "collection": "e0faac4127b002601bb2376711fcda12e9617bfddf59315f2c3370335f560aa3"
+    },
+    "1387": {
+      "resourceHex": "b1e2b0a3c6aebed7bdba",
+      "item": "b8e686e4f678ca86e342745226932b41712ba7f63077567131891a945ca7cfcf",
+      "collection": "9de16df4a4a515ad0f6d3481ec578ef62d2d3d4a4a4d9c9fe5c09b40e24e3f2e"
+    },
+    "2147": {
+      "resourceHex": "b6f3bfeeb5e5b9f6c5acb7af",
+      "item": "708762311b3f32bf66a7d7ebfc8b4e9c7e46270b18de5a8b3e9aa121338a1dca",
+      "collection": "0409f8a8b016b546e4a1de0291ab33ec66dc78e84f716c416d7b7c2bf1c0776b"
+    },
+    "2267": {
+      "resourceHex": "b4e3b9e8",
+      "item": "706a20ae474ffa5e6d73f7479cb7c77ff93f035c5c5c8e7702502d39cfab330d",
+      "collection": "31294bc55e0f971312ed217573620a6e9f42083c3559f242ea29a2536e9b58ab"
+    },
+    "5125": {
+      "resourceHex": "c3b5bbe7c0c7c0d4b8c2c3e3",
+      "item": "18a1747694a79c935a60d8e46cd85280907a672182f614f4309bd7403ba4083a",
+      "collection": "311220c4bd39ffde042d021c312b43cbb4494d26f41a7dedfe49fc8db6f7b6be"
+    },
+    "21001": {
+      "resourceHex": "c5a9b6f3bdbab3aabedf",
+      "item": "af44c91a8b8aadbfa7262eef2a2d10c188ef4617e12a97f16fc02e0039277159",
+      "collection": "711b3d1439c56178500d425d03d4a6b2e6681781cc2932154020775a549bc707"
     }
   }
 }

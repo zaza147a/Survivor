@@ -5097,3 +5097,26 @@ test("custom priority includes automatic support and falls through until it is r
  }
  assert.deepEqual(events,["heal","firebolt","atk_rod","heal"]);
 });
+
+test("configured basics share ASPD 193 priority and interval across weapon changes",()=>{
+ for(const speed of [1,2,3])for(const priority of [1,2,3]){
+  const casts=[],isAttack=id=>id==="bash";
+  const game={basicAttack:"atk_sword",time:0,survivorSkillStreak:2,survivorLastCast:{},
+   loadout:{survivorCastRules:{basic:{priority,interval:.7},bash:{priority:2,interval:.5}}}};
+  game.weapons=["atk_sword","bash"].map(id=>({id,update(dt,g){
+   if(!renewalCanUseAttackChannel(g,this,isAttack)||!renewalCommitAttackRecovery(g,.14))return;
+   const key=this.id===g.basicAttack?"basic":this.id;
+   casts.push([key,g.time]);g.survivorLastCast[key]=g.time;
+  }}));
+  for(let frame=0;frame<600;frame++){
+   if(frame===10)game.weapons[0].id=game.basicAttack="atk_bow";
+   game.time=frame*speed/60;renewalPriorityWeaponUpdate(game,speed/60,isAttack);
+  }
+  assert.equal(casts[0][0],priority===1?"basic":"bash");
+  for(const key of ["basic","bash"]){
+   const times=casts.filter(([id])=>id===key).map(([,t])=>t);
+   assert.ok(times.length>8);
+   for(let i=1;i<times.length;i++)assert.ok(times[i]-times[i-1]>=game.loadout.survivorCastRules[key].interval-1e-9);
+  }
+ }
+});

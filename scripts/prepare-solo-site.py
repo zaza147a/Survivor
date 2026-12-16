@@ -127,8 +127,9 @@ def renewal_damage_engine(source):
     return source
 
 
-# Keep equipment restricted to unavailable classes out of the registry.
+# Register drops independently of playable jobs.
 RAGX_EQUIPMENT = {
+    1205, 1366, 1387, 1422, 1484, 1690, 1694, 2147, 2267, 5125, 13035, 16000, 21001,
     1363, 1523, 1552, 1916, 1917, 1967, 2106, 2146, 2279, 2313, 2326, 2347,
     5007, 5011, 5014, 5053, 15012, 28705,
 }
@@ -160,9 +161,9 @@ def verified_ragx_images(directory):
 
 def register_ragx_items(directory, client, equipment, registrations):
     images = verified_ragx_images(directory)
-    locations = {"Left_Hand": "shield", "Head_Top": "head_top", "Head_Mid": "head_mid",
+    locations = {"Head_Low": "head_low", "Left_Hand": "shield", "Head_Top": "head_top", "Head_Mid": "head_mid",
                  "Armor": "armor", "Both_Hand": "weapon", "Right_Hand": "weapon"}
-    weapons = {"2hAxe": "양손도끼", "Mace": "클럽", "Book": "책", "Musical": "악기",
+    weapons = {"1hSpear":"창", "2hSpear":"양손창", "2hSword":"양손검", "Staff":"롯드", "2hAxe": "양손도끼", "Mace": "클럽", "Book": "책", "Musical": "악기",
                "Whip": "채찍", "Dagger": "단검"}
     jobs = {"Swordman": "swordsman", "StarGladiator": "star_gladiator",
             "SoulLinker": "soul_linker", "BardDancer": "bard"}
@@ -172,7 +173,7 @@ def register_ragx_items(directory, client, equipment, registrations):
         if item_id not in RAGX_EQUIPMENT:
             continue
         dual_head = item_id == 5053 and row["Locations"] == {"Head_Top": True, "Head_Low": True}
-        if row.get("Classes") or (len(row["Locations"]) != 1 and not dual_head):
+        if len(row["Locations"]) != 1 and not dual_head:
             raise ValueError(f"Unsupported restrictions for {item_id}")
         slot = "head_top" if dual_head else locations[next(iter(row["Locations"]))]
         base = {"atk": row.get("Attack", 0), "matk": row.get("MagicAttack", 0),
@@ -384,6 +385,14 @@ function survivorChooseWaveMonster(game,pool){
     source = ('import {renewalWeaponCatalog,renewalEquippedWeaponStats,renewalQualityBase,renewalRefineBonus} from "./survivor-renewal-stats.mjs";\n'
               + 'const survivorOriginalEquipment=' + json.dumps({str(row["Id"]): row for row in equipment.values() if row["Type"] in ("Weapon", "Armor")}, ensure_ascii=False, separators=(",", ":"))
               + ';\nconst survivorWeaponRecords=renewalWeaponCatalog(survivorOriginalEquipment);\n' + source)
+    source = replace_once(source, 's=Tt(a),n=(qi[a]??[]).slice().sort((h,m)=>m.rate-h.rate),o=dg[a]', 's=Tt(a),pool=survivorDropPreview(a),n=pool.equipment.map(id=>({id})),o=pool.cards[0]')
+    source = replace_once(source, 'function SG(a){const e=Xe[a],', 'function SG(a){const db=survivorMonsterCatalog[survivorMonsterMapping[a]],e=db?{...Xe[a],hp:db.Hp,level:db.Level,ranged:db.AttackRange>3,speed:db.WalkSpeed}:Xe[a],')
+    source = replace_once(source, 'r=jr[a],l=r?n8(r.element)', 'r=db?{race:db.Race.toLowerCase(),element:db.Element==="Dark"?"shadow":db.Element.toLowerCase(),size:db.Size.toLowerCase()}:jr[a],l=r?n8(r.element)')
+    source = replace_once(source, 'd(_u[r.element])}', 'd(_u[r.element])}${db?.ElementLevel??""}')
+    source = replace_once(source, '<b>${jo(uu(a))}</b>', '<b>${jo(a==="goblin_1"?"哥布靈（1122）":uu(a))}</b>')
+    for expr, var in (("ua.find(l=>l.gear===t.slot).name","t"),("ua.find(Ce=>Ce.gear===X.slot).name","X"),("ua.find(N=>N.gear===Ae[T.itemId].slot).name","Ae[T.itemId]")):
+        source = replace_once(source, expr, f'(survivorHeadLabel({var})||{expr})')
+    source = replace_once(source, '${P?ot(l(P)):"—"}', '${P?ot(l(P)):survivorOccupiedHead(t,I.id)}')
     # The skill sandbox uses only job/gender eligibility. Real gear also requires Base level.
     source = replace_once(source, 'function Ao(a,e){var t;return(!e.jobs',
                           'function survivorJobCanEquip(a,e){var t;return(!e.jobs')
@@ -413,10 +422,31 @@ function survivorRestoreStarterBases(){
     def.base={...def.base,atk:row.atk,matk:row.matk,def:0,wlv:1,elv:1};
   }
 }
-// A dual-slot hat has one inventory UID and contributes stats only through head_top.
+// A multi-slot headgear has one UID and contributes stats once.
+const survivorHeadParts={head_top:"Head_Top",head_mid:"Head_Mid",head_low:"Head_Low"};
+function survivorHeadPartsFor(def,slot){
+  const locations=survivorOriginalEquipment[def.id]?.Locations;
+  return Object.keys(survivorHeadParts).filter(k=>k===slot||locations?.[survivorHeadParts[k]]);
+}
+function survivorHeadLabel(def){
+  if(!survivorHeadParts[def.slot])return "";
+  const parts=survivorHeadPartsFor(def,def.slot);
+  return parts.length>1?"頭"+parts.map(k=>({head_top:"上",head_mid:"中",head_low:"下"})[k]).join(""):"";
+}
+function survivorOccupiedHead(character,slot){
+  if(survivorHeadParts[slot])for(const key of Object.keys(survivorHeadParts)){
+    const def=Y5(character,key);
+    if(def&&survivorHeadPartsFor(def,key).includes(slot))return survivorHeadLabel(def)+"占用";
+  }
+  return "—";
+}
 function survivorEquipHeadSlots(character,slot,def){
-  if(def.id===5053)delete character.equipped.head_low;
-  else if(slot==="head_low"&&Y5(character,"head_top")?.id===5053)delete character.equipped.head_top;
+  if(!survivorHeadParts[slot])return;
+  const wanted=survivorHeadPartsFor(def,slot);
+  for(const other of Object.keys(survivorHeadParts)){
+    const worn=Y5(character,other);
+    if(worn&&survivorHeadPartsFor(worn,other).some(k=>wanted.includes(k)))delete character.equipped[other];
+  }
 }
 function survivorCleanEquipment(character,occupied=nu(character)){
   const seen=new Set(),slots=character.equipped;
@@ -427,8 +457,13 @@ function survivorCleanEquipment(character,occupied=nu(character)){
       delete slots[slot];changed=true;
     }else seen.add(uid);
   }
-  if(slots.head_low&&Y5(character,"head_top")?.id===5053){
-    delete slots.head_low;changed=true;
+  const claimed=new Set();
+  for(const slot of Object.keys(survivorHeadParts)){
+    const def=Y5(character,slot);
+    if(!def)continue;
+    const parts=survivorHeadPartsFor(def,slot);
+    if(parts.some(k=>claimed.has(k))){delete slots[slot];changed=true;}
+    else for(const k of parts)claimed.add(k);
   }
   if(slots.shield&&slots.weapon&&Vo(Y5(character,"weapon"))){
     delete slots.shield;changed=true;
@@ -441,9 +476,16 @@ function survivorEquipLevel(def){
   return survivorWeaponRecords.get(def.id)?.EquipLevelMin??survivorOriginalEquipment[def.id]?.EquipLevelMin??1;
 }
 function Ao(character,def){
-  return survivorJobCanEquip(character,def)&&(character.level??1)>=survivorEquipLevel(def);
+  return !survivorUnavailableGear(def)&&survivorJobCanEquip(character,def)&&(character.level??1)>=survivorEquipLevel(def);
+}
+function survivorUnavailableGear(def){
+  const row=survivorOriginalEquipment[def.id];
+  if([1387,1422,1484,2147,13035,16000].includes(def.id))return "需進階職業（尚未開放）";
+  if(row?.Jobs?.Summoner)return "需召喚師（尚未開放）";
+  if(def.id===5125)return "需初學者系（尚未開放）";
 }
 function survivorEquipReason(character,def){
+  if(survivorUnavailableGear(def))return survivorUnavailableGear(def);
   if(!survivorJobCanEquip(character,def))return "目前職業或性別無法穿戴此裝備。";
   return "角色等級需達 "+survivorEquipLevel(def)+" 級。";
 }
@@ -863,7 +905,8 @@ function survivorAttachRecovery(game){
   };
   game.survivorCommitAttack=weapon=>{
     if(weapon.id!==game.basicAttack&&!survivorAttackCard(weapon.id)&&!survivorAutomaticSupport(weapon.id))return;
-    if(game.loadout?.survivorCastRules?.[weapon.id]?.interval)(game.survivorLastCast??={})[weapon.id]=game.time;
+    const key=weapon.id===game.basicAttack?"basic":weapon.id;
+    if(game.loadout?.survivorCastRules?.[key]?.interval)(game.survivorLastCast??={})[key]=game.time;
     const delay=survivorSkillSharedDelay(game,weapon);
     survivorFusionCost(game,weapon);
     const interval=survivorActionInterval(game);
@@ -1078,7 +1121,7 @@ function survivorOpenMapCardId(nativeId){
   return id;
 }
 function survivorDropMonsterLoot(game,enemy,monster,rng=ge){
-  const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng});
+  const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng,mvpReward:true});
   drops.zeny+=renewalHuntingSpearDrop(monster,survivorOriginalDropItems,game.stats?.ext?.renewalLoadout?.equipmentIds,rng);
   const mimicCount=game.stats?.ext?.renewalLoadout?.cardSpecial?.mimicCount??0;
   const box=survivorOriginalDropItems.Old_Blue_Box;
@@ -1196,6 +1239,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'survivorRefreshRenewalStats(t),Nm(t,i,o.id),this.secondJob=i>=2;')
     source = replace_once(source, 'const p=this.spawnEnemy(h.id,this.mobHp,!1,g)',
                           'const p=this.spawnEnemy(h.id,this.mobHp,!1,survivorMvpSpot(this,h.id)??g,!1,true)')
+    source = replace_once(source, 'p&&b&&(p.maxHp=p.hp=', 'p&&b&&!survivorExpeditionMonster(this,p)?.Modes?.Mvp&&(p.maxHp=p.hp=')
     source = replace_once(source, 'spawnEnemy(e,t,s=!0,n,o=!1){', 'spawnEnemy(e,t,s=!0,n,o=!1,finalSpawn=false){')
     source = replace_once(source, 'var m,f;const i=Xe[e];if(i.sprout', 'var m,f;const i=finalSpawn?survivorFinalDef(this,e):survivorWaveDef(this,e);if(i.sprout')
     source = replace_once(source, 'const u=new um(i,l.x,l.y,t,c);', 'const u=new um(i,l.x,l.y,t,c||!!i.survivorEliteFinal);')
@@ -2814,8 +2858,14 @@ for (const [id, node] of Object.entries(Js)) {
             description = [f'基礎物理防禦力：{row.get("Defense", 0)}',
                            f'防具等級：{row.get("ArmorLevel", 1)}']
         description.append(f'穿戴需求：角色等級 {row.get("EquipLevelMin", 1)} 級')
-        if item_id == 5053:
-            description.append("同時佔用頭上與頭下，換穿任一部位會卸下此帽。")
+        parts = "".join(part for key, part in [("Head_Top","上"),("Head_Mid","中"),("Head_Low","下")] if row.get("Locations",{}).get(key))
+        if len(parts)>1:
+            entry["headLabel"]="頭"+parts
+            description.insert(0,"頭"+parts+"（同時占用，換穿任一部位會自動卸下）")
+        if item_id in RAGX_EQUIPMENT and row.get("Classes",{}).get("Upper") and not row["Classes"].get("Normal"):
+            description.insert(0,"限進階職業，目前可收藏或出售。")
+        if item_id in (1690,1694,5125):
+            description.insert(0,("限初學者系" if item_id==5125 else "限召喚師")+"，目前可收藏或出售。")
         if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or any(
                 row.get("Locations", {}).get(key) for key in ("Head_Mid", "Head_Low", "Both_Accessory", "Right_Accessory", "Left_Accessory")):
             description.append("不可精煉。")

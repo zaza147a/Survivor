@@ -416,20 +416,22 @@ export function renewalPriorityWeaponUpdate(game,dt,isAttack){
   const index=attacks.indexOf(w);
   if(index>=0)game.survivorAttackCursor=(index+1)%attacks.length;
  };
- const basicFirst=game.survivorSkillStreak>=2&&!weapons.some(w=>w.casting);
+ const rules=game.loadout?.survivorCastRules;
+ const manualBasic=!!rules?.basic?.priority;
+ const basicFirst=!manualBasic&&game.survivorSkillStreak>=2&&!weapons.some(w=>w.casting);
  if(basicFirst)basic.forEach(update);
 
  const offset=attacks.length?(game.survivorAttackCursor??0)%attacks.length:0;
  const ordered=attacks.slice(offset).concat(attacks.slice(0,offset));
  const casting=ordered.filter(w=>w.casting), fresh=ordered.filter(w=>!w.casting);
- const rules=game.loadout?.survivorCastRules;
  const queue=[...other,...casting,...fresh];
+ if(manualBasic)queue.push(...basic);
  if(rules){
-  const priority=w=>w.casting?0:rules[w.id]?.priority||Infinity;
+  const priority=w=>w.casting?0:rules[w.id===game.basicAttack?"basic":w.id]?.priority||Infinity;
   queue.sort((a,b)=>priority(a)-priority(b));
  }
  queue.forEach(update);
- if(!basicFirst){
+ if(!basicFirst&&!manualBasic){
   game.survivorActiveCastPending=attacks.some(w=>!!w.casting);
   try{basic.forEach(update);}finally{game.survivorActiveCastPending=false;}
  }
@@ -437,11 +439,10 @@ export function renewalPriorityWeaponUpdate(game,dt,isAttack){
 
 // A single attack cast owns the action channel until release or cancellation.
 export function renewalCanUseAttackChannel(game,weapon,isAttack){
- if(weapon.id!==game.basicAttack){
-  const interval=game.loadout?.survivorCastRules?.[weapon.id]?.interval;
-  if(interval&&game.time+1e-9<(game.survivorLastCast?.[weapon.id]??-Infinity)+interval)return false;
-  if(!isAttack(weapon.id))return true;
- }
+ const key=weapon.id===game.basicAttack?"basic":weapon.id;
+ const interval=game.loadout?.survivorCastRules?.[key]?.interval;
+ if(interval&&game.time+1e-9<(game.survivorLastCast?.[key]??-Infinity)+interval)return false;
+ if(weapon.id!==game.basicAttack&&!isAttack(weapon.id))return true;
  return renewalAttackRecoveryReady(game)&&!game.weapons.some(w=>w!==weapon&&w.casting&&(w.id===game.basicAttack||isAttack(w.id)));
 }
 
