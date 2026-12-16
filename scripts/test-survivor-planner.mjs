@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 
 export async function testPlanner(browser,base){
-  const page=await browser.newPage({viewport:{width:390,height:844},locale:"zh-TW"});
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,locale:"zh-TW"});
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
   page.on("response",response=>{if(response.status()>=400)errors.push(response.url())});
@@ -15,15 +15,19 @@ export async function testPlanner(browser,base){
     const row=key=>page.locator('article[data-key="'+key+'"]');
     const plus=key=>row(key).getByRole("button").last();
     assert.ok(await plus("KN_TWOHANDQUICKEN").isDisabled());
-    await plus("SM_SWORD").click();
-    await plus("SM_TWOHAND").click();
-    await plus("KN_TWOHANDQUICKEN").click();
+    await plus("SM_SWORD").tap();
+    await page.setViewportSize({width:844,height:390});
+    assert.equal(await row("SM_SWORD").locator("output").textContent(),"1 / 10");
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await plus("SM_TWOHAND").tap();
+    await plus("KN_TWOHANDQUICKEN").tap();
+    await page.setViewportSize({width:390,height:844});
     assert.ok(await row("SM_TWOHAND").getByRole("button").first().isDisabled());
     assert.deepEqual(await page.locator("header output").allTextContents(),["剩餘 47 點","剩餘 48 點"]);
     await page.locator("#filter").fill("狂擊");
     assert.equal(await page.locator("article").count(),1);
     await page.locator("#filter").fill("");
-    await page.locator("#reset").click();
+    await page.locator("#reset").tap();
     assert.ok(await plus("KN_TWOHANDQUICKEN").isDisabled());
     const actual=await selector.evaluate(async select=>{
       const result={};
