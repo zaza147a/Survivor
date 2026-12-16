@@ -1728,6 +1728,24 @@ function verifyStartingCombatAndMonsterStats() {
         assert.equal(game.projectiles[0].pierce,0);
         game.updateProjectiles(.16,16);
         assert.equal(hits.length,1);
+        const shot=hits[0], info=shot.hit;
+        assert.equal(info.src,game.weaponBasic);
+        const aimRoll=q.survivorBasicAccuracy(game,shot.enemy,shot.amount,info,()=>.5);
+        assert.ok(aimRoll?.landed,job+" projectile must use physical accuracy");
+        assert.equal(q.survivorBasicAccuracy(game,shot.enemy,shot.amount,{...info,part:"彈射"},()=>.5),null);
+        const ctx=game.stats.ext.renewalLoadout;
+        assert.equal(game.stats.ext.renewalFrontAtk.ranged,2*Math.floor(ctx.level/4+game.stats.dex+game.stats.str/5+game.stats.luk/3));
+        const rates=ctx.damageRates;
+        const priorMax=game.stats.ext.renewalMaximize;
+        try {
+          game.stats.ext.renewalMaximize=true;
+          const output=bonus=>{
+            ctx.damageRates={...rates,rangedDamage:bonus};
+            return q.survivorTaiwanBasicDamage(game,shot.enemy,info,aimRoll);
+          };
+          const plain=output(0);
+          assert.ok(plain>0 && output(50)>plain,job+" ranged bonus must affect a real basic shot");
+        } finally {ctx.damageRates=rates;game.stats.ext.renewalMaximize=priorMax;}
         q.survivorFlushSpread(game);
         assert.equal(hits.filter(hit=>hit.hit.part==="彈射").length,3);
         assert.equal(new Set(hits.map(hit=>hit.enemy)).size,4);

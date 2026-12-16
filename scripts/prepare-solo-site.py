@@ -638,10 +638,15 @@ function survivorRenewalLoadout(character){
 function survivorSkillCanCrit(id){
   return ["GS_CHAINACTION","TF_DOUBLE","KN_AUTOCOUNTER","NJ_KIRIKAGE"].includes(survivorRenewal[id]?.key);
 }
+// Native bows, firearms and instruments use projectile, whips use ranged_strike.
+function survivorPhysicalRanged(id){
+  const tags=we[id]?.tags;
+  return !!(tags?.includes("ranged")||tags?.includes("ranged_strike")||
+    (tags?.includes("projectile")&&tags.includes("physical")));
+}
 function survivorBasicAccuracy(game,enemy,damage,hit,roll=ge){
   if(damage<=0||!hit.src||hit.src!==game.basicAttack||hit.src!==game.weaponBasic||hit.final||hit.part||hit.survivorFireExtra)return null;
-  // The firearm basic is tagged projectile by the native registry.
-  if(hit.src!=="atk_gun"&&!we[hit.src]?.tags?.some(tag=>tag==="melee"||tag==="ranged"))return null;
+  if(!survivorPhysicalRanged(hit.src)&&!we[hit.src]?.tags?.includes("melee"))return null;
   const derived=game.stats.ext?.renewalDerived;
   if(!derived?.complete)return null;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
@@ -701,7 +706,7 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   const neutral=hit.survivorIgnoreElement?100:renewalAttributeRate(survivorAttributeTable,statusElement,target.Element,target.ElementLevel);
   const sizeRate=item?renewalWeaponSizeRate(item.SubType,monster.Size):100;
   if(attr===null||neutral===null||sizeRate===null)return null;
-  const ranged=["Bow","Musical","Whip","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(item?.SubType);
+  const ranged=survivorPhysicalRanged(hit.src)||["Bow","Musical","Whip","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(item?.SubType);
   const weapon=gear?survivorTaiwanWeaponRoll(game,item,gear,sizeRate,accuracy.critical):{damage:0};
   if(!weapon)return null;
   const rates=(ctx.dualWield?ctx.rightAffinityRates:ctx.affinityRates)??{},damageRates=ctx.damageRates??{};
@@ -755,7 +760,7 @@ function survivorTargetDamage(game,enemy,{hit,raw,accuracy,critical}){
     if(!split)factor*=elementRate;
     if(!hit.coffeeExtra&&!hit.coffeeUtility)factor*=coffeeEffects(game,hit.src)?.damage??1;
     if(critical)factor*=stats.critMult+game.buffValue("trueSight")+(hit.critDmg??0)+(ctx?.damageRates?.criticalDamage??0)/100+(stats.ext?.songCritDamage??0);
-    if(accuracy&&we[hit.src]?.tags?.includes("ranged"))factor*=Math.max(0,1+(ctx?.damageRates?.rangedDamage??0)/100);
+    if(accuracy&&survivorPhysicalRanged(hit.src))factor*=Math.max(0,1+(ctx?.damageRates?.rangedDamage??0)/100);
     if(enemy.guardUntil>game.time)factor*=1-enemy.guard;
     if(enemy.markUntil>game.time)factor*=1+enemy.markSum(game.time);
     damage=survivorDamageAfterDefense(game,enemy,raw*factor*game.petrifiedMult(enemy),hit);
@@ -968,7 +973,7 @@ function survivorSrophoProc(game,enemy,hit,damage,rng=ge){
   if(!count||damage<=0||hit.survivorRightLanded===false||hit.final||hit.survivorEquipmentProc||enemy.hp<=0||
      survivorEnemyStatusImmune(enemy)||survivorCrystalized(enemy,game.time))return false;
   const shortBasic=hit.src===game.weaponBasic&&hit.survivorCritical!==undefined&&!hit.part&&
-    !we[hit.src]?.tags?.includes("ranged");
+    !survivorPhysicalRanged(hit.src);
   if(!shortBasic&&!hit.survivorShortWeapon)return false;
   if(rng()>=Math.min(1,.05*count))return false;
   // Pandas subtracts base VIT in tenths of a second. Monsters do not pay HP/SP.
@@ -1406,7 +1411,7 @@ function survivorRecordMvpHit(game,enemy,hit){
   const originalId={MG_FIREWALL:18,MG_THUNDERSTORM:21,AL_HEAL:28,PR_MAGNUS:79,WZ_METEOR:83,WZ_STORMGUST:89}[skill?.key];
   if(originalId)events.skills.set(originalId,game.time);
   if(skill?.target==="Ground")events.groundAt=game.time;
-  if(!skill?.magic&&we[hit.src]?.tags?.includes("ranged"))events.rangedAt=game.time;
+  if(!skill?.magic&&survivorPhysicalRanged(hit.src))events.rangedAt=game.time;
 }
 function survivorMvpEffectiveDefender(game,enemy,monster){
   const stats=survivorEffectiveMonsterStats(game,enemy,monster);
@@ -2736,8 +2741,11 @@ for (const [id, node] of Object.entries(Js)) {
         #npc-text .solo-map-fields label { display:grid;grid-template-columns:5em minmax(0,1fr);align-items:center;gap:6px }
         #npc-text .solo-map-fields select { width:100%;min-width:0;min-height:32px;font-size:13px }
         #npc-text .solo-map-fields small { white-space:normal;line-height:1.5;overflow-wrap:anywhere }
-        #solo-card-toggle { width:100%; min-width:0; min-height:31px; padding:4px 0; cursor:pointer; font:inherit; border-radius:6px; border:1px solid #94abd2; color:#164578; background:white; touch-action:manipulation }
-        #solo-card-toggle[aria-pressed="true"] { background:#215ba2; border-color:#154580; color:white }
+        #solo-battle-options { max-height:calc(100dvh - 100% - 66px); overflow-y:auto; overscroll-behavior:contain }
+        #solo-battle-options .solo-switch { display:flex; align-items:center; justify-content:space-between; width:100%; min-width:0; min-height:29px; padding:2px 3px; font:inherit; border:1px solid #b9cbea; border-radius:6px; color:#164578; background:white; cursor:pointer; touch-action:manipulation }
+        .solo-switch::after { content:""; width:29px; height:17px; flex:none; border-radius:10px; background:radial-gradient(circle at 9px 50%,white 6px,transparent 7px),#8092ab }
+        .solo-switch[aria-checked="true"]::after { background:radial-gradient(circle at 20px 50%,white 6px,transparent 7px),#315bbb }
+        #solo-battle-options .solo-sell-label { grid-template-columns:minmax(0,1fr); gap:3px; text-align:center; padding-top:2px; font-size:11px }
         #solo-pace { width:100%; padding:4px 0; font:inherit; border-radius:5px; border:1px solid #95b1d5; background:#fff; color:#194f85; cursor:pointer; }
         #solo-pace-list { box-sizing:border-box; width:min(360px,92vw); max-height:78dvh; overflow:auto; padding:16px; border:1px solid #90add6; border-radius:12px; background:#f7faff; color:#203b63; font:14px/1.55 system-ui,sans-serif; pointer-events:auto; }
         #solo-pace-list section { white-space:pre-line; font-variant-numeric:tabular-nums; }
@@ -2811,7 +2819,9 @@ for (const [id, node] of Object.entries(Js)) {
           <button id="solo-ro_ht_removetrap" class="ro-btn small" type="button" hidden>陷阱移除</button>
           <button id="solo-ro_ht_springtrap" class="ro-btn small" type="button" hidden>爆破陷阱</button>\n          <select id="solo-element-field" aria-label="切換元素領域" hidden></select>\n          <select id="solo-hindsight" aria-label="自動念咒魔法" hidden></select>\n          <select id="solo-attack-element-wind" aria-label="溫暖的風屬性" hidden></select>\n          <select id="solo-attack-element-converter" aria-label="肯貝特屬性" hidden></select>\n          <select id="solo-attack-element-arrow" aria-label="箭矢屬性" hidden></select>
           <label>掛機 <select id="solo-movement"><option value="off">關閉</option><option value="still">站樁</option><option value="smart">智慧</option><option value="circle">繞圈</option></select></label>
-          <button id="solo-card-toggle" type="button" aria-pressed="false" title="切換技能與寶箱自動選卡">開啟自動選卡</button>
+          <button class="solo-switch" id="solo-card-toggle" type="button" role="switch" aria-checked="false" aria-label="自動選卡（技能與寶箱）" title="自動選卡（技能與寶箱）">自動選卡</button>
+          <button class="solo-switch" id="solo-retry-toggle" type="button" role="switch" aria-checked="false">自動再戰</button>
+          <label class="solo-sell-label">自動販售新掉落裝備<select id="solo-battle-sell"></select></label>
         </div>
       </div>
       <div id="skillbar"></div>""")
