@@ -2046,3 +2046,11 @@
 城鎮沿用 rebirth 互動點，使用天使波利外觀。普通一轉及進階一轉 Job 50 後從這裡首次二轉，已解鎖職業仍可從技能樹切換。轉生和拳皇進階共用這個入口。後續開放三轉、四轉和天帝時也由 survivorJobAngel 提供選項。目前這些職業僅提供外觀與特效展示。
 
 轉職確認時重新讀取角色，並以讀取時的角色物件提交更新。io 以物件身分比對共享背包版本，直接提交新物件會遺失新配發的武器。可用 scripts/test-survivor-rebirth-browser.mjs 對建置目錄驗收。
+
+## 轉職天使與高階經驗測試（開發分支，尚未發行）
+
+- [仙境全書轉職指南](https://ro.ntome.com/guide.html) 的一般一轉 Job 40、進階一轉 Job 50、普通二轉 Base 99／Job 50 轉生、五條進階二轉 Base 99／Job 50 以上轉三轉、拳聖 Base 99／Job 50 升拳皇。提前三轉不補發其餘原職業技能點。詩人、舞孃新轉職依性別，既有存檔保留。
+- [台服四轉紀錄](https://ro.ginyuki.com/2021/11/14/post_3198.html) 的 Base 200／Job 70 用於五條已轉生路線。拳皇升天帝先沿用指定的 200／70，仍需台服直接來源。保留單機規則，轉職任務及收集物由天使代辦，轉生保留 Base，直接進階一轉，每路一次，使用該路線加 100 點。
+- [Base](https://ro.ntome.com/stat/exp/base.html)、[Job](https://ro.ntome.com/stat/exp/jobBasic.html)、[擴充 Job](https://ro.ntome.com/stat/exp/jobEx.html)、[等差](https://ro.ntome.com/stat/exp/diff.html)。索引為目前等級，台服資料表的目標等級要減一。230、243、265 升下一級依台服表。各階上限 99、200、275。低階職業暫停共用超等 Base 經驗。Job 各自獨立。
+- 存檔以 upperJob 記錄外觀及經驗曲線，priorJobLevel 鎖定繼承技能額度，原職業 ID 仍供裝備判斷。三轉、四轉、天帝專屬技能與特性尚未實裝，不能按完整職業發行。新地圖及副本暫停。
+- 建置後以 scripts/test-survivor-rebirth-browser.mjs 驗證天使、存檔重讀、六線升級與前職技能。瀏覽器注入測試經驗，替代渲染。原圖另跑 scripts/test-survivor-art-browser.mjs。實際練功時間未驗收。

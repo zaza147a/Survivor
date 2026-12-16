@@ -8,12 +8,13 @@ function survivorCanRaise(c,stats,key){
 // Only promote the active first job. A high first job is bound to its own route.
 function survivorPromotionChoices(c){
   if(!firstJobs.includes(c.job))return [];
-  return advancedActive(c)?[c.rebirthJob]:Object.keys(secondParents).filter(job=>secondParents[job]===c.job);
+  return advancedActive(c)?[c.rebirthJob]:Object.keys(secondParents).filter(job=>secondParents[job]===c.job&&
+    (c.jobProgress?.[job]||!(job==="bard"&&c.look.gender==="f"||job==="dancer"&&c.look.gender==="m")));
 }
 function survivorAngelReady(c){
-  if(canRebirth(c))return true;
+  if(canRebirth(c)||upperPromotion(c)?.ready)return true;
   const progress=saveCurrentJob(c);
-  return survivorPromotionChoices(c).some(job=>!progress[job]&&canSwitchJob(job,progress));
+  return survivorPromotionChoices(c).some(job=>!progress[job]&&canSwitchJob(job,progress,c.advanced,c.look.gender));
 }
 function survivorJobAngel(id){
   const c=st(id);
@@ -21,7 +22,7 @@ function survivorJobAngel(id){
   const title="轉職天使",back={label:"返回",run:()=>survivorJobAngel(id)};
   const targets=survivorPromotionChoices(c);
   const progress=saveCurrentJob(c);
-  const name=target=>c.advanced?advancedNames[target]:La(_e(target),c.look.gender);
+  const name=target=>upperNames[progress[target]?.upperJob]??(c.advanced?advancedNames[target]:La(_e(target),c.look.gender));
   const status='<p>目前職業　<b>'+Ju(c)+'</b>　Base '+c.level+' ／ Job '+c.jobLevel+'</p>';
   const promote=target=>{
     const known=!!progress[target];
@@ -32,7 +33,7 @@ function survivorJobAngel(id){
         if(!fresh||fresh.job!==c.job||!!fresh.advanced!==!!c.advanced||
           fresh.rebirthJob!==c.rebirthJob||!survivorPromotionChoices(fresh).includes(target))return survivorJobAngel(id);
         const latest=saveCurrentJob(fresh);
-        if(!!latest[target]!==known||!canSwitchJob(target,latest))return survivorJobAngel(id);
+        if(!!latest[target]!==known||!canSwitchJob(target,latest,fresh.advanced,fresh.look.gender))return survivorJobAngel(id);
         const next=switchJob(fresh,target,!!fresh.advanced,fresh.rebirthJob);
         if(!next)return survivorJobAngel(id);
         next.talents={};
@@ -53,17 +54,39 @@ function survivorJobAngel(id){
   const buttons=[{label:"離開"}];
   const paths=availableRebirths(c);
   let text=status;
+  const offer=upperPromotion(c);
+  if(offer){
+    const {base,job,target,ready}=offer;
+    text+='<p><b>'+upperNames[target]+'</b>　Base '+base+'、Job '+job+(ready?'，已達成。':'。')+'</p>';
+    if(ready)buttons.push({label:"轉為"+upperNames[target],primary:true,run:()=>qe(title,status+
+      '<p>轉為'+upperNames[target]+'後保留 Base 和原有技能，Job 從 1 開始。'+
+      (c.jobLevel<70?'提前轉職將少取得 '+(70-c.jobLevel)+' 點原職業技能點。':'')+
+      '開發測試中，新職業專屬技能尚未開放。</p>',[back,{label:"確認轉職",primary:true,run:()=>{
+        const fresh=st(id);
+        if(!fresh||fresh.jobLevel!==c.jobLevel)return survivorJobAngel(id);
+        const next=promoteUpper(fresh,target);
+        if(!next)return survivorJobAngel(id);
+        io(Object.assign(fresh,next));
+        const saved=st(id);
+        if(saved?.upperJob!==target)return qe(title,"儲存失敗，請檢查瀏覽器儲存空間。",[back]);
+        coffeeUseJob(saved.job);
+        ce?.setNpcAlert("rebirth",survivorAngelReady(saved));
+        void tc(id);
+        qe("轉職完成",Ju(saved)+" · Job 1",[{label:"離開"}]);
+      }}])});
+  }
   if(targets.length){
+    const need=c.advanced?50:40;
     text+='<p><b>'+(c.advanced?'進階二轉':'二轉')+'</b>　'+targets.map(name).join(' ／ ')+
-      '<br>目前職業 Job 50'+(c.jobLevel<50?'，還差 '+(50-c.jobLevel)+' 級。':'，已達成。')+'</p>';
-    for(const target of targets)if(canSwitchJob(target,progress))
+      '<br>目前職業 Job '+need+(c.jobLevel<need?'，還差 '+(need-c.jobLevel)+' 級。':'，已達成。')+'</p>';
+    for(const target of targets)if(canSwitchJob(target,progress,c.advanced,c.look.gender))
       buttons.push({label:(progress[target]?"切換為":"轉為")+name(target),primary:true,run:()=>promote(target)});
   }
   if(paths.length){
     const label=c.job==="star_gladiator"?"進階拳皇":"轉生";
     text+='<p><b>'+label+'</b>　Base 99、目前職業 Job 50'+(canRebirth(c)?'，已達成。':'。')+'</p>';
     buttons.push({label,run:()=>survivorRebirthNpc(id)});
-  }else if(!targets.length){
+  }else if(!targets.length&&!offer){
     text+='<p>目前職業沒有其他已開放的進階路線。可在角色技能樹切換職業。</p>';
   }
   qe(title,text,buttons);

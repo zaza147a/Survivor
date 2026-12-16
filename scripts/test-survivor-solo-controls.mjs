@@ -290,7 +290,7 @@ import {canRebirth, rebirth, switchJob, firstJobs, secondParents} from "./surviv
 test("rebirth tests current Job and Base independently for every playable job",()=>{
   for (const job of [...firstJobs,...Object.keys(secondParents)]) {
     const c={job,level:99,jobLevel:50};
-    const supported=["knight","crusader","rogue","assassin","hunter","thief","archer","swordsman","star_gladiator"].includes(job);
+    const supported=["knight","crusader","rogue","assassin","hunter","star_gladiator"].includes(job);
     assert.equal(canRebirth(c),supported);
     assert.equal(canRebirth({...c,jobLevel:60}),supported);
     assert.equal(canRebirth({...c,level:98}),false);
@@ -389,4 +389,53 @@ test("all five independent high routes and Star Emperor coexist, in either order
      assert.equal(c.rebirths,5);
    }
  }
+});
+
+import {upperRoutes,upperPromotion,promoteUpper} from "./survivor-ro-job-progress.mjs";
+import {baseCost,baseCap,expPercent} from "./survivor-renewal-experience.mjs";
+test("all six upper routes reject early changes and preserve prior ranks across switches",()=>{
+  for(const [job,[third,fourth]] of Object.entries(upperRoutes)){
+    const parent=secondParents[job],star=job==="star_gladiator";
+    const ordinary={job,level:99,jobLevel:50,jobProgress:{[parent]:{level:40,skills:{}}},roSkills:{},stats:{},equipped:{}};
+    assert.equal(upperPromotion(ordinary),null);
+    let c=rebirth(ordinary,star?third:job);
+    if(!star){
+      c=switchJob({...c,jobLevel:50},job,true);
+      assert.equal(promoteUpper({...c,jobLevel:49},third),null);
+      assert.equal(promoteUpper({...c,jobLevel:50,level:98},third),null);
+      assert.equal(promoteUpper({...c,jobLevel:70},fourth),null);
+      c=promoteUpper({...c,jobLevel:50,roSkills:{legacy:4}},third);
+      assert.equal(c.priorJobLevel,50);
+    }
+    assert.equal(baseCap(c),200);
+    assert.equal(jobCap(c),70);
+    assert.equal(jobCost(69,c),924220092);
+    assert.equal(promoteUpper({...c,level:199,jobLevel:70},fourth),null);
+    assert.equal(promoteUpper({...c,level:200,jobLevel:69},fourth),null);
+    c=promoteUpper({...c,level:200,jobLevel:70,jobExp:300},fourth);
+    assert.equal(c.jobLevel,1);
+    assert.equal(c.jobExp,0);
+    assert.equal(c.priorJobLevel,star?70:50);
+    assert.equal(upperPromotion(c),null);
+    assert.equal(baseCap(c),275);
+    assert.equal(jobCap(c),60);
+    assert.equal(jobCost(59,c),13194183036);
+    const parked=switchJob({...c,level:274,exp:430803653340,jobLevel:59,jobExp:13194183035},parent);
+    const low=new CharacterExperience(parked);
+    low.kill(274,1000,0);
+    assert.equal(low.exp,430803653340);
+    const restored=switchJob(JSON.parse(JSON.stringify(parked)),star?third:job,!star);
+    assert.equal(restored.upperJob,fourth);
+    if(!star)assert.equal(restored.roSkills.legacy,4);
+    const xp=new CharacterExperience(restored);
+    xp.kill(274,1,1);
+    xp.restoreProgress();
+    assert.deepEqual([xp.level,xp.exp,xp.jobLevel,xp.jobExp],[275,0,60,0]);
+  }
+});
+test("Taiwan experience boundaries and penalty at maximum level",()=>{
+  assert.equal(expPercent(275,1),10);
+  for(const [level,cost] of [[99,1272747],[199,651094164],[200,653047446],[230,2927566794],[243,16046447024],[265,353494822479],[274,430803653341]]){
+    assert.equal(baseCost(level,"sky_emperor"),cost);
+  }
 });

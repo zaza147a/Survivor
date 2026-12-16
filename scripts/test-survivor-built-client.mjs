@@ -381,7 +381,11 @@ for (const [job,card,id,rank,field,category] of [
 assert.deepEqual(q.survivorPreviewJobs.filter(j=>j.base==="archer").map(j=>j.id),["hunter","bard","dancer"]);
 for(const gender of ["m","f"]){
   for(const [id,skill,excluded] of [["bard","ro_ba_musicallesson","ro_dc_dancinglesson"],["dancer","ro_dc_dancinglesson","ro_ba_musicallesson"]]){
-    const c=switchJob({...q.OI("archer",true),job:"archer",look:{gender},jobLevel:50},id);
+    const source={...q.OI("archer",true),job:"archer",look:{gender},jobLevel:50};
+    const fresh=switchJob(source,id);
+    assert.equal(!!fresh,(id==="bard")===(gender==="m"));
+    const c=fresh??switchJob({...source,jobProgress:{[id]:{level:12,skills:{}}}},id);
+    if(!fresh)assert.equal(c.jobLevel,12);
     assert.equal(q._e(c.job).id,id);
     assert.deepEqual(q.ao(c.job),["archer",id]);
     assert.notEqual(q.La(q._e(id),gender),q.La(q._e("swordsman"),gender));
@@ -1815,8 +1819,8 @@ verifyStartingCombatAndMonsterStats();
 const highIds=[];
 for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
   const emperor=job==="star_emperor";
-  const c={...q.survivorPreviewCharacter(emperor?"star_gladiator":secondParents[job]),level:99,jobLevel:50};
-  if(emperor)c.jobProgress={taekwon:{level:50,skills:{}}};
+  const c={...q.survivorPreviewCharacter(emperor?"star_gladiator":job),level:99,jobLevel:50};
+  c.jobProgress={[secondParents[c.job]]:{level:50,skills:{}}};
   const first=rebirth(c,job);
   assert.equal(q.survivorFreeStats(first),q.survivorFreeStats(c)+(emperor?0:100));
   first.jobLevel=50;

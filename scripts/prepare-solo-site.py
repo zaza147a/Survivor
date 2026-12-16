@@ -1404,7 +1404,7 @@ function survivorCardLines(id){
     # progress within each level, including inactive jobs in shared saves.
     module = "survivor-renewal-experience.mjs"
     shutil.copyfile(ROOT / "scripts" / module, bundle.parent / module)
-    source = 'import {baseCost as Zr,jobCost as xh,jobCap as Wi,advance as Qu,CharacterExperience as Iw,expPercent,expMonster,migrateExperience} from "./survivor-renewal-experience.mjs";\n' + source
+    source = 'import {baseCap,baseCost as Zr,jobCost as xh,jobCap as Wi,advance as Qu,CharacterExperience as Iw,expPercent,expMonster,migrateExperience} from "./survivor-renewal-experience.mjs";\n' + source
     source = replace_once(source,'ck as Zr','ck as oldBaseCost')
     source = replace_once(source,'cn as xh','cn as oldJobCost')
     source = replace_once(source,'function Wi(a){return Oa[_e(a).rank??1]}','')
@@ -2061,7 +2061,7 @@ function survivorStatBatch(character,key,count){
 }
 """
     # Render the canonical Renewal skill list in the existing character panel.
-    source = 'import {progressionJob,availableRebirths,routeRecords,advancedNames,advancedActive,canRebirth,rebirth,learnJobSkill,saveCurrentJob,inheritedSkills,switchJob,canSwitchJob,firstJobs,secondParents,plagiarismRank,selectPlagiarism,oreRefineRate} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
+    source = 'import {upperPromotion,promoteUpper,upperNames,progressionJob,availableRebirths,routeRecords,advancedNames,advancedActive,canRebirth,rebirth,learnJobSkill,saveCurrentJob,inheritedSkills,switchJob,canSwitchJob,firstJobs,secondParents,plagiarismRank,selectPlagiarism,oreRefineRate} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
     source = replace_once(source, 'Uh=()=>{const I=Se("cp-trees"),P=', 'Uh=()=>{if(survivorSolo&&survivorSkillTree.jobs[t.job]){survivorRenderSkillTree(t,next=>{const changed=t.job!==next.job||!!t.advanced!==!!next.advanced||t.emperor!==next.emperor||t.rebirthJob!==next.rebirthJob;Object.assign(t,next);n();if(changed){coffeeUseJob(t.job);ve("charpanel");e.onBack();return}Ja()});return}const I=Se("cp-trees"),P=')
     source += """
 function survivorTreeEffect(id,rank){
@@ -2085,7 +2085,8 @@ function survivorRenderSkillTree(character,save){
   const selector=document.createElement("select");selector.className="ro-btn";selector.setAttribute("aria-label","自由轉職");
   const change=document.createElement("button");change.className="ro-btn";change.textContent="轉職";
   const detail=document.createElement("div");detail.className="ro-job-path";detail.setAttribute("aria-live","polite");
-  const routes=id=>Object.keys(secondParents).filter(target=>secondParents[target]===id);
+  const routes=id=>Object.keys(secondParents).filter(target=>secondParents[target]===id&&
+    (normal[target]||!(target==="bard"&&character.look.gender==="f"||target==="dancer"&&character.look.gender==="m")));
   const portrait=document.createElement("img");portrait.alt="";portrait.width=40;portrait.height=40;
   const update=()=>{
     const {advanced,target,route,p}=selection();
@@ -2093,25 +2094,26 @@ function survivorRenderSkillTree(character,save){
       change.disabled=active===target||!normal.star_emperor;
       change.textContent=active===target?"目前職業":normal.star_emperor?"轉職":"未解鎖";
       portrait.hidden=true;
-      detail.textContent="跆拳少年 → 拳聖 → 拳皇　拳聖 Base 99、Job 50 後找轉職天使直接進階，保留轉生資格，不加 100 點。";
+      detail.textContent="跆拳少年 → 拳聖 → 拳皇 → 天帝　拳聖 Base 99、Job 50 可進階拳皇。拳皇 Base 200、Job 70 可進階天帝。";
       return;
     }
     const base=secondParents[target]??target;
     const name=advanced?id=>advancedNames[id]:normalName;
     const children=advanced?[route]:routes(base);
     const firstPromotion=secondParents[target]&&!p[target];
-    const unlocked=!firstPromotion&&canSwitchJob(target,p),lv=p[base]?.level??0;
+    const need=advanced?50:40,unlocked=!firstPromotion&&canSwitchJob(target,p,advanced,character.look.gender),lv=p[base]?.level??0;
     change.disabled=selector.value===active||!unlocked;
-    change.textContent=selector.value===active?"目前職業":unlocked?"切換":lv>=50?"找轉職天使":"未解鎖";
+    change.textContent=selector.value===active?"目前職業":unlocked?"切換":lv>=need?"找轉職天使":"未解鎖";
     const icon=re.icons.get("job_"+target);
     portrait.hidden=!icon;if(icon)portrait.src=icon;
     const label=document.createElement("strong"),hint=document.createElement("span");
     label.textContent=[name(base),children.map(name).join(" ／ ")].filter(Boolean).join(" → ");
-    hint.textContent=(advanced?"轉生職業 · 素質點 +100　":"")+(children.length?"二轉條件　"+name(base)+" Job Lv.50　·　"+(lv>=50?"已達成":"目前 Lv."+lv+"，還差 "+(50-lv)+" 級"):"無前置職業限制");
+    hint.textContent=(advanced?"轉生職業 · 素質點 +100　":"")+(children.length?"二轉條件　"+name(base)+" Job Lv."+need+"　·　"+(lv>=need?"已達成":"目前 Lv."+lv+"，還差 "+(need-lv)+" 級"):"無前置職業限制");
+    if(advanced)hint.textContent+="　進階二轉 Base 99、Job 50 可辦理三轉。三轉 Base 200、Job 70 可辦理四轉。";
     if(firstPromotion)hint.textContent+="　請用對應一轉職業找轉職天使。";
     detail.replaceChildren(label,hint);
     if(children.length){
-      const meter=document.createElement("progress");meter.max=50;meter.value=lv;meter.setAttribute("aria-label",name(base)+" 職業等級");
+      const meter=document.createElement("progress");meter.max=need;meter.value=lv;meter.setAttribute("aria-label",name(base)+" 職業等級");
       detail.append(meter);
     }
   };
@@ -2120,7 +2122,7 @@ function survivorRenderSkillTree(character,save){
     const group=document.createElement("optgroup");group.label=advanced?advancedNames[route]+"路線 · 素質點 +100":name(base)+"系";
     for(const target of targets){
       const option=document.createElement("option");option.value=valueFor(target,route);
-      option.textContent=name(target)+(advanced&&target===base?"（"+name(route)+"）":"")+(option.value===active?"（目前）":target==="star_emperor"&&!normal.star_emperor?"　需拳聖 Base 99、Job 50":!canSwitchJob(target,p)?"　需 "+name(base)+" Lv.50":p[target]?.level?"　Lv."+p[target].level:"");
+      option.textContent=(upperNames[p[target]?.upperJob]??name(target))+(advanced&&target===base?"（"+name(route)+"）":"")+(option.value===active?"（目前）":target==="star_emperor"&&!normal.star_emperor?"　需拳聖 Base 99、Job 50":!canSwitchJob(target,p,advanced,character.look.gender)?"　需 "+name(base)+" Lv."+(advanced?50:40):p[target]?.level?"　Lv."+p[target].level:"");
       group.append(option);
     }
     selector.append(group);
@@ -2154,7 +2156,7 @@ function survivorRenderSkillTree(character,save){
   Se("cp-spec-reset").classList.add("hidden");
   const learned=inheritedSkills(character,tree);
   const usedPoints=(p,id)=>tree.jobs[id].skills.reduce((sum,row)=>sum+(row.automatic?0:p[id]?.skills?.[row.id]??0),0);
-  const remaining=Math.max(0,character.jobLevel-1-usedPoints(progress,job));
+  const remaining=Math.max(0,(character.priorJobLevel??character.jobLevel)-1-usedPoints(progress,job));
   Se("cp-points").textContent=remaining+" 技能點";
   Se("cp-points").classList.toggle("none",remaining===0);
   if(job==="rogue"&&(inheritedSkills(character).ro_rg_plagiarism??0)>0){
@@ -2170,11 +2172,11 @@ function survivorRenderSkillTree(character,save){
     label.append(select);root.append(label);
   }
   if(job==="star_emperor"){
-    const info=document.createElement("strong");info.textContent="拳皇 · Job "+character.jobLevel+" / 70　繼承跆拳少年與拳聖技能，不加轉生素質點。請在輔助技能勾選所需姿態，優先使用宇宙姿態，否則依輔助順位擇一。";
+    const info=document.createElement("strong");info.textContent=Ju(character)+" · Job "+character.jobLevel+" / "+Wi(character)+"　繼承跆拳少年與拳聖技能，不加轉生素質點。請在輔助技能勾選所需姿態，優先使用宇宙姿態，否則依輔助順位擇一。";
     root.append(info);
   }
   if(advancedActive(character)){
-    const banner=document.createElement("strong");banner.textContent=advancedNames[job]+" · Job "+character.jobLevel+" / "+Wi(character)+" · 額外素質點 +100";
+    const banner=document.createElement("strong");banner.textContent=Ju(character)+" · Job "+character.jobLevel+" / "+Wi(character)+" · 額外素質點 +100";
     root.append(banner);
   }
   const hint=document.createElement("small");
@@ -2382,7 +2384,7 @@ const z9={id:"progress",name:()=>"等級與技能",sub:()=>"基本等級、職�
 render:()=>ra("角色成長","基本等級共用，各職業分開記錄技能點。","成長",{tone:"wk-tone-green"})
   +Le("基本等級與職業等級",Oe("轉職會保留基本等級。每個職業各自累積職業經驗，地圖不限制職業等級。忍者與神槍手職業等級上限為 70，其餘職業為 50。每提升一級職業等級就多一個技能點。"))
   +Le("基本等級經驗",(()=>{const a=[1,5,10,15,20,30,40,50,70,98].map(t=>[String(t),Zr(t).toLocaleString(qs())]);return """ + chart + """})())
-  +Le("轉職與前置技能",Oe("一轉 Job 50 後找轉職天使辦理二轉。已解鎖職業可在角色面板切換。二轉會繼承一轉技能，升級時自動補齊前置，點數分職業扣除。手動調整一轉配點時請切回原職業。")
+  +Le("轉職與前置技能",Oe("一般一轉 Job 40、進階一轉 Job 50 後找轉職天使辦理二轉。已解鎖職業可在角色面板切換。二轉會繼承一轉技能，升級時自動補齊前置，點數分職業扣除。手動調整一轉配點時請切回原職業。")
   +'<a class="ro-btn wk-link" href="talents.html" target="_blank" rel="noopener">技能配點模擬器</a>')
   +Le("局內強化",Oe("在角色面板學習技能，出發前選擇攜帶項目。戰鬥中選卡取得的強化只在當局生效。"))}
 """ + source[end:]
@@ -2463,7 +2465,7 @@ function survivorCreditRunZeny(character,result){
         end = source.index(right, start)
         source = source[:start] + replacement + source[end:]
     source = replace_once(source,'ce.addNpc("captain"', 'ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,3,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
-    source = replace_once(source,'function Ju(a){return La(FI(a),a.look.gender)}','function Ju(a){return a.emperor?"拳皇":advancedActive(a)?advancedNames[a.job]:La(FI(a),a.look.gender)}')
+    source = replace_once(source,'function Ju(a){return La(FI(a),a.look.gender)}','function Ju(a){return a.upperJob?upperNames[a.upperJob]:a.emperor?"拳皇":advancedActive(a)?advancedNames[a.job]:La(FI(a),a.look.gender)}')
     source = replace_once(source,'_r(e.level,e.stats)<0','survivorFreeStats(e)<0')
     source = source.replace('_r(t.level,t.stats)','survivorFreeStats(t)').replace('_r(t.level,zi())','survivorFreeStats(t,zi())')
     source = replace_once(source,'bu(t.level,t.stats,I)','survivorCanRaise(t,t.stats,I)')
@@ -2471,6 +2473,9 @@ function survivorCreditRunZeny(character,result){
     for var in ("s","t","a"):
         source=source.replace(f'xh({var}.jobLevel,{var}.job)',f'xh({var}.jobLevel,{var})').replace(f'Wi({var}.job)',f'Wi({var})')
     source = replace_once(source,'level=>xh(level,a.job)','level=>xh(level,a)')
+    source = replace_once(source,'Qu(a.level,a.exp,n,Zr,kh)','Qu(a.level,a.exp,n,lv=>Zr(lv,a),baseCap(a))')
+    for var in ("s","t"):
+        source=source.replace(f'{var}.level>=kh',f'{var}.level>=baseCap({var})').replace(f'Zr({var}.level)',f'Zr({var}.level,{var})')
     source += "\nconst survivorHighData="+(ROOT / "scripts/survivor-rebirth-skills.json").read_text(encoding="utf-8")+";\n"
     source += (ROOT / "scripts/survivor-rebirth.js").read_text(encoding="utf-8")
     source += (ROOT / "scripts/survivor-emperor.js").read_text(encoding="utf-8")

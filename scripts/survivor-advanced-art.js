@@ -4,6 +4,7 @@ const survivorHighBodies = {
   assassin:"assassin_cross", rogue:"stalker"
 };
 function survivorBody(c){
+  if(c.upperJob)return c.upperJob;
   if(c.emperor)return "star_emperor";
   if(advancedActive(c))return survivorHighBodies[c.job];
 }

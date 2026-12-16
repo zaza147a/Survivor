@@ -2,17 +2,43 @@ import {validateSkillAllocation,effectiveSkillRanks,availableJobs,trySkillRank,p
 // Independent permanent job progress. Base experience remains on the character.
 export const firstJobs = Object.freeze(["swordsman","mage","archer","acolyte","thief","merchant","taekwon","ninja","gunslinger"]);
 export const secondParents = Object.freeze({knight:"swordsman",crusader:"swordsman",wizard:"mage",sage:"mage",hunter:"archer",bard:"archer",dancer:"archer",priest:"acolyte",monk:"acolyte",assassin:"thief",rogue:"thief",blacksmith:"merchant",alchemist:"merchant",star_gladiator:"taekwon",soul_linker:"taekwon"});
-export function canSwitchJob(job, progress={}) {
+export const upperRoutes={
+  knight:["rune_knight","dragon_knight"], crusader:["royal_guard","imperial_guard"],
+  hunter:["ranger","windhawk"], assassin:["guillotine_cross","shadow_cross"],
+  rogue:["shadow_chaser","abyss_chaser"], star_gladiator:["star_emperor","sky_emperor"]
+};
+export const upperNames={
+  rune_knight:"盧恩騎士",dragon_knight:"盧恩龍爵",royal_guard:"皇家禁衛隊",imperial_guard:"帝國聖衛軍",
+  ranger:"遊俠",windhawk:"風鷹狩獵者",guillotine_cross:"十字斬首者",shadow_cross:"十字影武",
+  shadow_chaser:"魅影追蹤者",abyss_chaser:"深淵追跡者",star_emperor:"拳皇",sky_emperor:"天帝"
+};
+export function upperPromotion(c){
+  const route=upperRoutes[c.job];
+  if(!route||!(c.emperor&&c.job==="star_gladiator"||advancedActive(c)&&c.job===c.rebirthJob))return null;
+  const current=c.upperJob??(c.emperor?"star_emperor":null);
+  if(current&&current!==route[0])return null;
+  const [base,job,target]=current?[200,70,route[1]]:[99,50,route[0]];
+  return {base,job,target,ready:c.level>=base&&c.jobLevel>=job};
+}
+export function promoteUpper(c,target){
+  const offer=upperPromotion(c);
+  if(!offer?.ready||offer.target!==target)return null;
+  const next={...c,upperJob:target,priorJobLevel:c.priorJobLevel??c.jobLevel,jobLevel:1,jobExp:0};
+  next[next.advanced?"highProgress":"jobProgress"]=saveCurrentJob(next);
+  return next;
+}
+export function canSwitchJob(job, progress={},advanced=false,gender) {
   if(job==="star_emperor")return !!progress.star_emperor;
   if(firstJobs.includes(job)) return true;
   const parent=secondParents[job];
-  return !!parent && (progress[parent]?.level??0)>=50;
+  if(!progress[job]&&(job==="bard"&&gender==="f"||job==="dancer"&&gender==="m"))return false;
+  return !!parent && (progress[parent]?.level??0)>=(advanced?50:40);
 }
 export function initialJobProgress(job) {
   if(!firstJobs.includes(job)&&!Object.hasOwn(secondParents,job)) throw new Error("Unknown job");
   return {level:firstJobs.includes(job)?11:1,exp:0,skills:{},stats:null,equipment:null};
 }
-export function skillPoints(progress) {return Math.max(0,(progress?.level??1)-1);}
+export function skillPoints(progress) {return Math.max(0,(progress?.priorJobLevel??progress?.level??1)-1);}
 // Keep the native job for appearance and equipment, but never share skill budgets.
 export function progressionJob(c){
   return c.emperor===true&&c.job==="star_gladiator"&&!c.advanced?"star_emperor":c.job;
@@ -22,12 +48,12 @@ export function saveCurrentJob(character) {
   const old={...(character.advanced?character.highProgress:character.jobProgress)};
   const parent=secondParents[character.job], legacy=character.localSecondJob;
   // Preserve earned parent progress for saves promoted by the original client.
-  if(!character.advanced&&parent&&!old[parent]&&legacy?.base===parent&&Number.isInteger(legacy.baseJobLevel)&&legacy.baseJobLevel>=50){
+  if(!character.advanced&&parent&&!old[parent]&&legacy?.base===parent&&Number.isInteger(legacy.baseJobLevel)&&legacy.baseJobLevel>=40){
     old[parent]={...initialJobProgress(parent),level:legacy.baseJobLevel,exp:legacy.baseJobExp??0};
   }
   const previous=old[id]??initialJobProgress(character.job);
   const copy=character.job==="rogue"?{plagiarismSkill:character.plagiarismSkill}: {};
-  return {...old,[id]:{...previous,...copy,level:character.jobLevel??previous.level,exp:character.jobExp??0,skills:structuredClone(character.roSkills??previous.skills),stats:structuredClone(character.stats??previous.stats),equipment:structuredClone(character.equipped??previous.equipment)}};
+  return {...old,[id]:{...previous,...copy,...(character.upperJob?{upperJob:character.upperJob,priorJobLevel:character.priorJobLevel}:{}),level:character.jobLevel??previous.level,exp:character.jobExp??0,skills:structuredClone(character.roSkills??previous.skills),stats:structuredClone(character.stats??previous.stats),equipment:structuredClone(character.equipped??previous.equipment)}};
 }
 export const advancedNames=Object.freeze({
   swordsman:"進階劍士",thief:"進階盜賊",archer:"進階弓箭手",
@@ -61,12 +87,12 @@ export function switchJob(character,target,advanced=false,route=character.rebirt
   }
   const key=advanced?"highProgress":"jobProgress";
   const progress=saved[key]??{};
-  if(!canSwitchJob(target,progress))return null;
+  if(!canSwitchJob(target,progress,advanced,character.look?.gender))return null;
   const next=progress[target]??{...initialJobProgress(target),...(advanced?{level:1}:{})};
   const emperor=target==="star_emperor";
   const protectedCopy=advanced&&next.skills?.ro_st_preserve>0;
   const plagiarismSkill=target==="rogue"?(protectedCopy||!advanced?next.plagiarismSkill:saved.jobProgress?.rogue?.plagiarismSkill):saved.plagiarismSkill;
-  return {...saved,advanced,emperor,plagiarismSkill,job:emperor?"star_gladiator":target,jobLevel:next.level,jobExp:next.exp,roSkills:structuredClone(next.skills),
+  return {...saved,advanced,emperor,upperJob:next.upperJob,priorJobLevel:next.priorJobLevel,plagiarismSkill,job:emperor?"star_gladiator":target,jobLevel:next.level,jobExp:next.exp,roSkills:structuredClone(next.skills),
     stats:structuredClone(next.stats??{str:1,agi:1,vit:1,int:1,dex:1,luk:1}),equipped:structuredClone(next.equipment??{}),
     [key]:{...progress,[target]:next},promotion:undefined,spec:undefined};
 }
@@ -123,7 +149,7 @@ export function learnJobSkill(tree,character,key,rank,auto=false) {
   if(!row||row.automatic||!Number.isInteger(rank)||rank<0||rank>row.max)return null;
   const progress=saveCurrentJob(character), allocation={}, levels={};
   for(const owner of availableJobs(tree,job)){
-    levels[owner]=progress[owner]?.level??1;
+    levels[owner]=progress[owner]?.priorJobLevel??progress[owner]?.level??1;
     for(const skill of tree.jobs[owner].skills){
       const value=progress[owner]?.skills?.[skill.id]??0;
       if(value&&!skill.automatic)allocation[skill.key]=value;
@@ -144,7 +170,7 @@ export function learnJobSkill(tree,character,key,rank,auto=false) {
       for(const skill of tree.jobs[target].skills){
         if(child.skills?.[skill.id])combined[skill.key]=child.skills[skill.id];
       }
-      if(!validateSkillAllocation(tree,target,combined,{...levels,[target]:child.level},character.level).valid)return null;
+      if(!validateSkillAllocation(tree,target,combined,{...levels,[target]:child.priorJobLevel??child.level},character.level).valid)return null;
     }
   }
   for(const owner of availableJobs(tree,job)){
@@ -181,7 +207,7 @@ export function oreRefineRate(character,base){
 }
 
 export function availableRebirths(c){
-  if(!c||c.advanced||c.emperor)return [];
+  if(!c||c.advanced||c.emperor||!secondParents[c.job])return [];
   if(c.job==="star_gladiator")return c.jobProgress?.star_emperor?[]:["star_emperor"];
   const records=routeRecords(c);
   return rebirthRoutes(c.job).filter(id=>!Object.hasOwn(records,id));

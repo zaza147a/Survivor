@@ -37,7 +37,7 @@ try{
    window.qa={
      start(job){
        const c={...survivorPreviewCharacter(job),id,level:99,jobLevel:50,starterGiven:true,record:{runs:0,totalKills:0,bestTime:0,bestLevel:0,bestKills:0}};
-       if(job==="star_gladiator")c.jobProgress={taekwon:{level:50,skills:{}}};
+       if(secondParents[job])c.jobProgress={[secondParents[job]]:{level:50,skills:{}}};
        sd([c]);Yo({inventory:c.inventory,cards:{},materials:{},zeny:123});
        survivorJobAngel(id);
        return survivorFreeStats(read());
@@ -51,6 +51,16 @@ try{
      equipped(){const c=read();return Object.values(c.equipped).filter(Boolean).every(uid=>c.inventory.some(item=>item.uid===uid))},
      info(){const c=read();return [progressionJob(c),c.advanced,c.level,c.jobLevel,Wi(c),survivorFreeStats(c),c.rebirths??0]},
      tree(){const active=read();survivorRenderSkillTree(active,next=>io(Object.assign(active,next)))},
+     upper(){const c=read();return [Ju(c),c.level,c.jobLevel,Wi(c),survivorBody(c)]},
+     grow(to){
+       const c=read(),xp=new Iw(c);
+       let base=0,job=0;
+       for(let i=c.level;i<to;i++)base+=Zr(i,c);
+       for(let i=c.jobLevel;i<Wi(c);i++)job+=xh(i,c);
+       xp.kill(c.level,base,job);
+       Rw(c,{jobExp:xp.job,baseExp:xp.base,level:1,time:1,kills:1,stage:"prontera",loot:[],cards:[],skipped:true});
+       return [xp.level,read().level,xp.jobLevel,read().jobLevel];
+     },
      level(to){
        const c=read(),xp=new Iw(c);
        let amount=0;for(let i=c.jobLevel;i<to;i++)amount+=xh(i,c);
@@ -94,6 +104,22 @@ try{
    await p.locator(".ro-jobs select").evaluate((el,v)=>{el.value=v;el.onchange()},value);
    return p.locator(".ro-jobs button").evaluate(el=>{const enabled=!el.disabled;el.click();return enabled});
  };
+ const finish=async (third,fourth,body)=>{
+   const promote=async name=>{
+     await p.evaluate(()=>qa.npc());await click("轉為"+name);await click("確認轉職");await open();
+   };
+   if(third){
+     await promote(third);
+     assert.deepEqual((await p.evaluate(()=>qa.upper())).slice(0,4),[third,99,1,70]);
+   }
+   assert.deepEqual(await p.evaluate(()=>qa.grow(200)),[200,200,70,70]);
+   await promote(fourth);
+   assert.deepEqual(await p.evaluate(()=>qa.upper()),[fourth,200,1,60,body]);
+   assert.deepEqual(await p.evaluate(()=>qa.grow(275)),[275,275,60,60]);
+   await open();
+   assert.deepEqual(await p.evaluate(()=>qa.upper()),[fourth,275,60,60,body]);
+   console.log(fourth,"275/60");
+ };
  const all=[];
  await open();
  await p.evaluate(()=>qa.start("swordsman"));
@@ -105,7 +131,7 @@ try{
  assert.equal(await select("knight"),true);
  for(const [job,base,title] of [["knight","swordsman","騎士領主"],["crusader","swordsman","聖殿十字軍"],["hunter","archer","神射手"],["rogue","thief","神行太保"],["assassin","thief","十字刺客"]]){
    await open();
-   const points=await p.evaluate(b=>qa.start(b),base);
+   const points=await p.evaluate(b=>qa.start(b),job);
    await click("轉生");await click(title);await click("確認轉生");
    const info=()=>p.evaluate(()=>qa.info());
    assert.deepEqual(await info(),[base,true,99,1,50,points+100,1]);
@@ -144,12 +170,19 @@ try{
    if(job==="knight"){
      assert.equal(await select(base),true);
      await p.evaluate(()=>qa.npc());
+     await click("轉為十字軍");await click("確認轉職");
+     await p.evaluate(()=>{qa.level(50);qa.npc()});
      await click("轉生");await click("聖殿十字軍");await click("確認轉生");
      assert.deepEqual(await info(),[base,true,99,1,50,points+100,2]);
      await open();assert.equal(await select("high:knight:knight"),true);
      assert.deepEqual(await info(),[job,true,99,70,70,points+100,2]);
      assert.equal(await p.evaluate(key=>qa.savedSkill(key),key),1);
    }
+   await finish(...{
+     knight:["盧恩騎士","盧恩龍爵","dragon_knight"],crusader:["皇家禁衛隊","帝國聖衛軍","imperial_guard"],
+     hunter:["遊俠","風鷹狩獵者","windhawk"],rogue:["魅影追蹤者","深淵追跡者","abyss_chaser"],
+     assassin:["十字斬首者","十字影武","shadow_cross"]
+   }[job]);
  }
  await open();
  const points=await p.evaluate(()=>qa.start("star_gladiator"));
@@ -164,5 +197,6 @@ try{
  assert.deepEqual(await p.evaluate(()=>qa.info()),["star_gladiator",false,99,50,50,points,0]);
  assert.equal(await select("star_emperor"),true);
  assert.deepEqual(await p.evaluate(()=>qa.info()),["star_emperor",false,99,70,70,points,0]);
+ await finish(null,"天帝","sky_emperor");
  assert.deepEqual(errors,[]);assert.equal(all.length,45);assert.deepEqual(all.filter(([,ok])=>!ok),[]);
 }finally{await browser.close()}
