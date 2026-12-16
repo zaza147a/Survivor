@@ -9,7 +9,7 @@ const src=readFileSync(file,'utf8'), start=src.lastIndexOf('LV().catch('), end=s
 assert(start>0&&end>start);
 const tmp=file+'.wiki-'+process.pid+'.mjs';
 writeFileSync(tmp,src.slice(0,start)+'Promise.resolve()'+src.slice(end)+
-  '\nexport const wiki={survivorLabPools,Xe,Ae,Zt,d,pt,Eo,survivorReadyMaps,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
+  '\nexport const wiki={survivorLabPools,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
 let q;
 try{q=(await import(pathToFileURL(tmp))).wiki}finally{unlinkSync(tmp)}
 q.Eo({lang:'zh-TW'});
@@ -24,6 +24,12 @@ const maps={}, mobs={}, cards={}, gear={}, skills={}, classes={};
 const elements=q.survivorRenewalElements;
 const slots={weapon:'武器',shield:'盾牌',armor:'護甲',headgear:'頭飾',head_mid:'頭飾中段',head_top:'頭飾上段',head_low:'頭飾下段',garment:'披肩',shoes:'鞋子',accessory:'飾品',acc:'飾品'};
 const races={Insect:'昆蟲',Demihuman:'人形',Formless:'無形',Brute:'動物',Demon:'惡魔',Angel:'天使',Undead:'不死',Plant:'植物',Dragon:'龍',Fish:'魚貝'};
+const weaponTypes={
+  Dagger:'短劍','1hSword':'單手劍','2hSword':'雙手劍',Katar:'拳刃',
+  '1hSpear':'單手矛','2hSpear':'雙手矛','1hAxe':'單手斧','2hAxe':'雙手斧',
+  Mace:'鈍器',Staff:'法杖',Bow:'弓',Book:'書籍',Musical:'樂器',Whip:'鞭子',
+  Revolver:'手槍',Gatling:'格林機槍',Grenade:'榴彈槍'
+};
 function monster(id){
   if(mobs[id])return;
   const def=q.Xe[id],m=q.survivorMonsterCatalog[q.survivorMonsterMapping[id]];
@@ -43,6 +49,11 @@ function monster(id){
     if(card&&row.drops.some(d=>d.type===type&&d.key===key))continue;
     const collection=card?cards:gear;
     collection[key]??={name:info.name,slot:info.headLabel??slots[entry.compound??entry.slot],image:'assets/'+(info.image??info.art??info.icon),desc:info.description??[],sockets:entry.cardSlots};
+    if(!card&&entry.slot==='weapon'){
+      const subtype=q.survivorOriginalEquipment[key]?.SubType;
+      assert(weaponTypes[subtype], 'Missing Wiki weapon type for '+key+' / '+subtype);
+      collection[key].weaponType=weaponTypes[subtype];
+    }
     row.drops.push({type,key,rate:card?cardDropRate(m):drop.Rate});
   }
 }
