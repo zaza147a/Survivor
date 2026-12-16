@@ -144,6 +144,8 @@ def released_map_rows(release):
                                  cardIds=cards, mvp=bool(monster["Modes"].get("Mvp")),
                                  **{"class": monster["Class"]}))
             name = names[key] if key in names else candidates[key]["name"]
+            if region == "byalan":
+                name = "普通" + name
             result.append(dict(region=region, id=key, name=name, monsters=rows))
     return result
 
@@ -159,7 +161,10 @@ function survivorReadyMaps(region){
   const candidates=survivorRegionCandidates.filter(map=>map.region===region).map(map=>({...map,
     monsters:map.monsters.map(row=>{
       const boss=Xe[row.nativeId]?.boss;
-      return boss?{...row,class:"Boss",mvp:row.mvp||boss==="mvp"}:row;
+      // iz_dun05 has 25 ordinary King Dramoh spawns despite Boss status immunity.
+      if(map.id==="iz_dun05"&&row.nativeId==="king_dramoh"&&row.spawnType==="monster")
+        return {...row,class:"Normal"};
+      return boss?{...row,class:"Boss"}:row;
     })}));
   return readySourceMaps(candidates,region,{
     monsterReady:row=>!!Xe[row.nativeId]&&!!survivorMonsterCatalog[row.id],
@@ -176,7 +181,40 @@ function survivorMapSheets(region,options){
 // so that normal enemies of the same species are still cleared at 600 s.
 function survivorFinalDef(game,id){
   const final=game.script.survivorSourcePlan?.final;
+  if(final?.kind==="boss"&&final.id===id)return {...Xe[id],boss:"mini"};
   return final?.kind==="elite"&&final.id===id?{...Xe[id],boss:"mini",survivorEliteFinal:true}:Xe[id];
+}
+// Use the same player-relative entrance for all solo expedition MVPs.
+// Never fall back to the ordinary off-screen mob spawner for an MVP.
+function survivorMvpSpot(game,id){
+  const final=game.script.survivorSourcePlan?.final;
+  const mvp=final?final.id===id&&final.kind==="mvp":game.script.survivorExpeditionVersion===1&&Xe[id]?.boss==="mvp";
+  if(!mvp)return;
+  const {x,y}=game.player;
+  game.walk?.updateFlow(x,y);
+  let nearby,reachable;
+  for(const distance of [224,192,160,128,96]){
+    for(let i=0;i<16;i++){
+      const angle=Math.PI*(1+i/8),dx=distance*Math.cos(angle),dy=distance*Math.sin(angle);
+      const spot={x:x+dx,y:y+dy};
+      if(!game.spawnable(spot.x,spot.y))continue;
+      reachable??=spot;
+      let clear=true;
+      for(let step=1;game.walk&&step<10;step++){
+        if(!game.walk.walkable(x+step*dx/10,y+step*dy/10)){clear=false;break}
+      }
+      if(!clear)continue;
+      nearby??=spot;
+      const point=game.world3d.project(spot.x,spot.y),screen=game.app.screen;
+      if(point.x>64&&point.x<screen.width-100&&point.y>120&&point.y<screen.height-100)return spot;
+    }
+  }
+  return nearby??reachable??{x,y};
+}
+function survivorWaveDef(game,id){
+  if(id==="king_dramoh"&&game.script.survivorSourcePlan?.sourceId==="iz_dun05")
+    return {...Xe[id],boss:undefined};
+  return Xe[id];
 }
 function survivorExpeditionBase(base,region){
   if(region!=="geffen"||!supportsTimedSoloExpedition(base)||base.bosses.some(boss=>boss.id==="orc_lord"))return base;
@@ -189,9 +227,7 @@ function survivorNewExpedition(region,options){
 }
 function survivorAdaptExpedition(base,region,options){
   if(options?.sourceId){
-    const expedition=adaptSourceMapExpedition(base,region,survivorReadyMaps(region),options);
-    return options.sourceId==="moc_pryd06"&&expedition.survivorSourcePlan?.final.id==="amon_ra"
-      ?{...expedition,mvpAt:[102,118]}:expedition;
+    return adaptSourceMapExpedition(base,region,survivorReadyMaps(region),options);
   }
   return createTimedSoloExpedition(survivorExpeditionBase(base,region),id=>Xe[id]?.boss==="mvp",options);
 }
@@ -1025,9 +1061,10 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'applyStats:v=>o.forEach(x=>x(v)),mods:e',
                           'applyStats:v=>{const context=survivorRenewalLoadout(a);const hp=renewalJobBaseHp(context.level,survivorHpGrowth[context.job]);if(hp!==null){v.maxHp=hp;context.baseHp=hp;}o.forEach(x=>x(v));v.ext.renewalLoadout=context;survivorRefreshRenewalStats(v)},mods:e')
     source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'survivorRefreshRenewalStats(t),Nm(t,i,o.id),this.secondJob=i>=2;')
-    source = replace_once(source, 'const p=this.spawnEnemy(h.id,this.mobHp,!1,g)', 'const p=this.spawnEnemy(h.id,this.mobHp,!1,g,!1,true)')
+    source = replace_once(source, 'const p=this.spawnEnemy(h.id,this.mobHp,!1,g)',
+                          'const p=this.spawnEnemy(h.id,this.mobHp,!1,survivorMvpSpot(this,h.id)??g,!1,true)')
     source = replace_once(source, 'spawnEnemy(e,t,s=!0,n,o=!1){', 'spawnEnemy(e,t,s=!0,n,o=!1,finalSpawn=false){')
-    source = replace_once(source, 'var m,f;const i=Xe[e];if(i.sprout', 'var m,f;const i=finalSpawn?survivorFinalDef(this,e):Xe[e];if(i.sprout')
+    source = replace_once(source, 'var m,f;const i=Xe[e];if(i.sprout', 'var m,f;const i=finalSpawn?survivorFinalDef(this,e):survivorWaveDef(this,e);if(i.sprout')
     source = replace_once(source, 'const u=new um(i,l.x,l.y,t,c);', 'const u=new um(i,l.x,l.y,t,c||!!i.survivorEliteFinal);')
     source = replace_once(source, 'for(const i of e.bosses){const r=Xe[i.id];', 'for(const i of e.bosses){const r=survivorFinalDef(this,i.id);')
     source = replace_once(source, 'const l=new um(r,i.x,i.y,1,!1);', 'const l=new um(r,i.x,i.y,1,!!r.survivorEliteFinal);')
@@ -2093,14 +2130,37 @@ function survivorCreditRunZeny(character,result){
         start = source.index(left)
         end = source.index(right, start)
         source = source[:start] + replacement + source[end:]
+    # No campaign routes, skip rewards, or campaign save prompts in solo mode.
+    source = replace_once(source, 'delete pt.goblin_camp;', 'delete pt.sunken_story;delete pt.prt_castle;delete pt.goblin_camp;')
+    for token in ['story:"sunken_story",', '["sunken_story","Historia del Barco hundido",2],',
+                  '["prt_castle","Castillo de Prontera",3],', 'va("stg-skip"),va("stg-story"),',
+                  '...y().length>1?[["←/→","Historia / Partir"]]:[],']:
+        source = replace_once(source, token, '')
+    for left,right,replacement in [
+        ('{id:"prt_castle",name:', '{id:"geffen",name:', ''),
+        ('function P3(a,e){', 'function Pc(a,e=!1)', ''),
+        ('function OV(a){', 'function FV(a){', 'function OV(a){const c=st(a);if(c){EG(c,id=>K1(c,id));ce?.setNpcAlert("captain",false)}}'),
+        (';C.classList.toggle("hidden",!!p.storyOnly)', '},u=()=>{ve("skill-tip"),r(),c()}', ';C.disabled=!p.map||!b.unlocked;C.textContent=d("Partir");C.classList.add("primary")'),
+        (',va("stg-skip").onclick=', ';const g=()=>document.querySelector("#stg-list .stg-card.sel")', ''),
+        ('const v=i(b),x=Tt(p.mvp.id);', 'return`<button class="stg-card', 'const v=i(b),info=survivorStageInfo(p.id),x=Tt(info.face);'),
+        ('const p=We[o],b=Ym(a,o,s),v=i(o),x=new URL', 'const C=va("stg-go");', 'const p=We[o],b=Ym(a,o,s),v=i(o);va("stg-detail").innerHTML=survivorStageDetail(p,v);'),
+    ]:
+        start = source.index(left)
+        end = source.index(right,start)
+        source = source[:start] + replacement + source[end:]
+    source = replace_once(source, 'd("Nv {n}",{n:p.levels})', 'd("Nv {n}",{n:info.levels})')
+    source = replace_once(source, '<small>MVP ${jo(uu(p.mvp.id))}</small>', '<small>${jo(info.label)}</small>')
+    source = replace_once(source, 'const h=t,m=Xe[h.id],f=m.group?', 'const h=t,m=survivorFinalDef(this,h.id),f=m.group?')
+    source = replace_once(source, 'cleared:Xm(n,s.mvp.id),storyOk:true', 'cleared:(a.stagesCleared??[]).includes(s.id),storyOk:true')
+    source = replace_once(source, 's&&(!s.story||e.win)&&((l=e.mvps)!=null&&l.includes(s.bosses[s.bosses.length-1].id))', 's&&e.win&&supportsTimedSoloExpedition(s)')
     # The demo still uses the arena scenery. Retire the tower route, not its
     # shared map or previously earned cosmetics and character records.
     source = replace_once(source, 'gt("stylist"),y9(()=>Po&&g())', 'gt("stylist")')
     source = replace_once(source, '$h().filter(o=>!o.creation&&!t.includes(o.row))',
                           '$h().filter(o=>!o.creation&&!t.includes(o.row)&&(e.cloth===o.row||e3(o.name)||!["Blood Savage","Bronze Sentry","Black Guard"].includes(o.name)))')
     source = replace_once(source, 'function Ah(a){try{const e=ds.getItem(xa(Sw+a)),t=e?JSON.parse(e):null;return',
-                          'function Ah(a){try{const e=ds.getItem(xa(Sw+a)),t=e?JSON.parse(e):null;if(t?.stage==="endless")return null;return')
-    source = replace_once(source, 'async function Zi(...a){if(!X0)', 'async function Zi(...a){if(a[3]==="endless")return;if(!X0)')
+                          'function Ah(a){try{const e=ds.getItem(xa(Sw+a)),t=e?JSON.parse(e):null;if(["endless","sunken_story","prt_castle"].includes(t?.stage))return null;return')
+    source = replace_once(source, 'async function Zi(...a){if(!X0)', 'async function Zi(...a){if(["endless","sunken_story","prt_castle"].includes(a[3]))return;if(!X0)')
     source = source.replace(',"#towerkeeper"', '').replace('towerkeeper:{nav:"#tk-nav",detail:"#tk-detail"},', '')
     for row in [',["goblin_camp","Campamento goblin",4],["goblin_throne","Trono goblin",5]', ',["goblin_camp","Campamento goblin"]']:
         source = replace_once(source, row, '')
@@ -2277,6 +2337,9 @@ for (const [id, node] of Object.entries(Js)) {
                         '<span id="cp-kafra"></span> <button type="button" id="solo-sell" class="ro-btn small primary">批次販售</button>')
     html = replace_once(html, 'data-shop="sell">Vender</button>', 'data-shop="sell">批次販售</button>')
     html = replace_once(html, 'data-shop="buy">Comprar</button>', 'data-shop="buy">購買精煉金屬</button>')
+    start = html.index('<div id="story"')
+    html = html[:start] + html[html.index('<div id="lobby-ui"',start):]
+    html = re.sub(r' *<button [^>]*id="stg-(?:story|skip)"[^>]*>[^<]*</button>', '', html)
     start = html.index('<!-- el Guardián de la Endless Tower')
     end = html.index('<div id="petkeeper"', start)
     html = html[:start] + html[end:]
@@ -2303,6 +2366,9 @@ for (const [id, node] of Object.entries(Js)) {
         """<style>
         .sp-logo-name, .brand-name { text-transform:none; }
         .sp-logo-name span, body.sp-backdrop #charselect .brand-name span { font-family:Georgia,serif; }
+        #stg-detail .stg-bosses { flex-wrap:wrap }
+        #stg-detail .stg-boss { width:122px }
+        #stg-detail .stg-boss small { white-space:normal }
         #shop { z-index:13 }
         #shop .ro-body { overflow:auto }
         #cp-tab-inv .inv-box > .box-title { display:flex; align-items:center; gap:8px; flex-wrap:wrap }

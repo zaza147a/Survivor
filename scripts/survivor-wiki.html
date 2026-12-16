@@ -85,7 +85,7 @@ function where(k){return entries(db.maps).filter(([,m])=>m.normal.includes(k)||m
 function mapPage(r){
  return hero(r,r.region+' · '+range(r),r.code+'　區域代表場景','<img class="scene" src="assets/maps/'+r.scene+'/minimap.png" alt="區域小地圖">')+
  title('普通魔物')+grid(r.normal.map(k=>tile('mobs',k)))+
- title('終局首領')+'<p class="muted">出發前選擇一隻，戰鬥滿 10 分鐘後登場。</p>'+grid(r.finals.map(f=>tile('mobs',f.id,kind[f.kind]+' · Lv.'+db.mobs[f.id].lv)))+
+ title('終局首領')+'<p class="muted">出發前選擇一隻，戰鬥滿 10 分鐘後登場。MVP 會在角色附近出現。</p>'+grid(r.finals.map(f=>tile('mobs',f.id,kind[f.kind]+' · Lv.'+db.mobs[f.id].lv)))+
  title('本圖卡片')+grid([...new Set([...r.normal,...r.finals.map(f=>f.id)].flatMap(k=>db.mobs[k].drops.filter(d=>d.type==='cards').map(d=>d.key)))].map(k=>tile('cards',k)));
 }
 function mobPage(r){

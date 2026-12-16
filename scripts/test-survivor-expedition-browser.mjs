@@ -8,8 +8,8 @@ const fixtures = new Map([
   ["prontera", {destination: "普隆德拉原野", sourceId: "prt_fild08", mvpId: "poring"}],
   ["sewer", {destination: "普隆德拉地下水道", sourceId: "prt_sewb4", mvpId: "golden_thief_bug"}],
   ["sunken", {destination: "沉船", sourceId: "treasure02", mvpId: "drake"}],
-  ["byalan", {destination: "柏伊亞嵐島", sourceId: "iz_dun04", mvpId: "deviace"}],
-  ["payon", {destination: "斐揚森林", sourceId: "pay_fild04", mvpId: "mastering"}],
+  ["byalan", {destination: "柏伊亞嵐島", sourceId: "iz_dun05", mvpId: "kraken"}],
+  ["payon", {destination: "斐揚森林", sourceId: "pay_fild10", mvpId: "eddga"}],
   ["payon_cave", {destination: "斐揚洞穴", sourceId: "pay_dun04", mvpId: "moonlight"}],
   ["geffen", {destination: "吉芬原野", sourceId: "gef_fild10", mvpId: "orc_lord"}],
   ["pyramid", {destination: "金字塔 B2", sourceId: "moc_pryd06", mvpId: "amon_ra"}],
@@ -70,7 +70,7 @@ export const expeditionQA = {
       options: W.script.survivorExpedition,
       saved: Ah(Ht.id)?.survivorExpedition ?? null,
       scene:pt[W.stageId].map,finalKind:W.script.survivorSourcePlan?.final.kind,activeFinals: W.bosses.filter(enemy => !enemy.dead)
-        .map(enemy => ({id: enemy.def.id, bornAt: enemy.bornAt, x: enemy.x, y: enemy.y})),
+        .map(enemy => ({id: enemy.def.id, bornAt: enemy.bornAt, x: enemy.x, y: enemy.y, distance: Math.hypot(enemy.x-W.player.x,enemy.y-W.player.y)})),
       defeated: [...W.mvpsKilled], outcomes: [...expeditionOutcomes],
       settlementErrors: [...expeditionSettlementErrors],
       goblinMasks: Ht.inventory.filter(item => item.itemId === 5090)
@@ -280,6 +280,9 @@ export const expeditionQA = {
     });
   }
   await destinationButton.click();
+  assert.equal(await page.locator("#stg-story,#stg-skip,#story").count(),0);
+  if(["eddga","kraken","amon_ra"].includes(mvpId))
+    assert.equal(await page.locator('#stg-detail .mvp[data-mob="'+mvpId+'"]').count(),1);
   await page.getByRole("button", {name: "出發", exact: true}).click();
   if (["geffen", "goblin_camp", "pyramid"].includes(stage)) {
     const options = page.locator("#npc-text .diff-t3 input[data-t3]");
@@ -399,10 +402,7 @@ export const expeditionQA = {
     assert.equal(finale.length, 1);
     assert.equal(finale[0].id, mvpId);
     assert.ok(finale[0].bornAt >= 600 && finale[0].bornAt < 600.1);
-    if (sourceId === "moc_pryd06") {
-      assert.equal(Math.floor(finale[0].x / 32), 102);
-      assert.equal(Math.floor(finale[0].y / 32), 118);
-    }
+    if(report.entry.finalKind==="mvp")assert.ok(finale[0].distance<320,JSON.stringify(finale));
     await page.evaluate(() => window.expeditionQA.defeatBosses());
     if (scenario === "goblin_camp") {
       // Exercise the old Relic grade even when the optional mini-boss drop does not roll.

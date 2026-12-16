@@ -531,6 +531,44 @@ function survivorScheduleRetry() {
   }, 3000);
 }
 
+// Captain, map picker and combat all use the same verified source-map pool.
+function survivorStageInfo(stage){
+  const maps=survivorReadyMaps(stage);
+  const finals=maps.flatMap(map=>sourceMapFinalCandidates(map).map(row=>({...row,map:map.name})));
+  const mvps=finals.filter(row=>row.kind==="mvp");
+  const named=[...mvps,...finals.filter(row=>row.kind==="boss")];
+  const ranks=maps.flatMap(map=>map.range).concat(named.map(row=>survivorMonsterCatalog[survivorMonsterMapping[row.id]].Level));
+  const levels=Math.min(...ranks)+"–"+Math.max(...ranks);
+  const monsters=[...new Set(maps.flatMap(map=>map.monsters.map(row=>row.id)))];
+  const label=mvps.length?"MVP "+mvps.map(row=>d(Xe[row.id].name)).join("、"):
+    maps.length+" 張地圖 · "+(named.length?"首領與菁英":"菁英");
+  return {face:(mvps[0]??named[0]??finals[0])?.id,label,named,monsters,levels};
+}
+function survivorStageDetail(stage,state){
+  const info=survivorStageInfo(stage.id);
+  const art=new URL("assets/stages/"+stage.id+".jpg",document.baseURI).href;
+  const icon=(id,size=1)=>{const img=Tt(id,size);return img?`<img src="${img}" alt="">`:""};
+  const loot=new Set;
+  for(const {id} of info.named){
+    const monster=survivorMonsterCatalog[survivorMonsterMapping[id]];
+    const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng:()=>0});
+    for(const item of drops.equipment)if(Ae[item])loot.add(`<span class="stg-loot" title="${jo(to(item,""))}"><img src="${Ee(item)}" alt=""></span>`);
+    for(const card of drops.cards)if(Zt[card])loot.add(`<span class="stg-loot card" title="${jo(jt(card))}"><img src="${Ca(card)}" alt=""></span>`);
+  }
+  const bosses=info.named.map(({id,kind,map})=>`<div class="stg-boss ${kind}" data-mob="${id}">
+    <span class="stg-boss-face">${icon(id)}</span><b>${jo(d(Xe[id].name))}</b>
+    <small>${kind==="mvp"?"MVP":"BOSS"} · ${jo(map)}</small></div>`).join("");
+  const mobs=info.monsters.map(id=>`<span class="stg-mob" data-mob="${id}">${icon(id)}</span>`).join("");
+  return `<div class="stg-banner" style="--art:url('${art}')">
+    <span class="stg-banner-state ${state.cls}">${state.text}</span>
+    <span class="stg-banner-mvp">${icon(info.face,2)}</span>
+    <div class="stg-banner-text"><b>${jo(stage.name)}</b><small>${jo(stage.place)}</small></div></div>
+    <div class="stg-sec"><div class="box-title">終局首領 · 10 分鐘</div>
+    <div class="stg-bosses">${bosses}</div>
+    <small>按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。</small></div>
+    <div class="stg-sec"><div class="box-title">區域魔物</div><div class="stg-mobs">${mobs}</div></div>
+    ${loot.size?`<div class="stg-sec"><div class="box-title">首領掉落</div><div class="stg-loots">${[...loot].join("")}</div></div>`:""}`;
+}
 function survivorAddExpeditionOptions(stageId) {
   const script = pt[stageId];
   const dialog = document.querySelector("#npc-text .diff");
@@ -551,7 +589,8 @@ function survivorAddExpeditionOptions(stageId) {
   const level=id=>survivorMonsterCatalog[survivorMonsterMapping[id]]?.Level??Xe[id].level;
   for(const source of sources){
     const range=[...new Set(source.range)].join("–");
-    maps.append(new Option(source.name+"（Lv."+range+"）",source.id));
+    const mvps=source.mvps.map(id=>d(Xe[id].name)).join("、");
+    maps.append(new Option(source.name+"（Lv."+range+"）"+(mvps?" · MVP "+mvps:""),source.id));
   }
   const update=()=>{
     const source=sources.find(row=>row.id===maps.value);

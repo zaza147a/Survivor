@@ -87,7 +87,7 @@ const impactEntry = "function svCorePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8').replaceAll('coffeeUseJob','svCoreUseJob');
-source += '\nexport const survivorAudit={Ho,qw,Wn,pb,UU,survivorTradeQuote,survivorOriginalHitElement,survivorAttributeTable,survivorApplyMonsterSpawnStats,sourceMapFinalCandidates,survivorMapSheets,expMonster,expPercent,survivorMonsterExperience,Wi,Zr,xh,BI,XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,D_,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
+source += '\nexport const survivorAudit={survivorWaveDef,survivorStageInfo,Ho,qw,Wn,pb,UU,survivorTradeQuote,survivorOriginalHitElement,survivorAttributeTable,survivorApplyMonsterSpawnStats,sourceMapFinalCandidates,survivorMapSheets,expMonster,expPercent,survivorMonsterExperience,Wi,Zr,xh,BI,XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,D_,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -1758,7 +1758,11 @@ function verifyExpeditionFinales() {
   assert.ok(!source.includes("new WebSocket(") && !source.includes("api/environment"));
   for(const id of ["jeweler","festival","postman","presets","tower"])
     assert.ok(!source.includes('ce.addNpc("'+id+'"'));
-  for(const id of ["goblin_camp","goblin_throne"]){
+  assert.doesNotMatch(readFileSync(new URL("index.html",output),"utf8"),/id="(?:story|stg-story|stg-skip)"/);
+  assert.ok(q.We.every(stage=>!stage.story&&!stage.storyOnly));
+  const mvpMaps={pay_fild10:"eddga",gef_fild03:"orc_hero",gef_fild10:"orc_lord",prt_sewb4:"golden_thief_bug",iz_dun05:"kraken",pay_dun04:"moonlight",treasure02:"drake",moc_pryd06:"amon_ra"};
+  const seenMvps={};
+  for(const id of ["goblin_camp","goblin_throne","prt_castle","sunken_story"]){
     assert.equal(q.pt[id],undefined);
     assert.ok(!q.We.some(row=>row.id===id));
   }
@@ -1775,10 +1779,17 @@ function verifyExpeditionFinales() {
     const released=JSON.parse(readFileSync(new URL("./survivor-region-release.json",import.meta.url))).regions[stage];
     assert.ok(released?.length);
     assert.deepEqual(sources.map(s=>s.id),released);
+    const overview=q.survivorStageInfo(stage);
+    assert.deepEqual(overview.named.filter(row=>row.kind==="mvp").map(row=>row.id),sources.flatMap(map=>map.mvps));
     for(const map of sources){
       const row=wiki.maps[stage+"-"+map.id];
       assert.deepEqual(row.normal,map.monsters.map(m=>m.id));
       assert.deepEqual(row.finals,q.sourceMapFinalCandidates(map));
+      for(const id of map.mvps){
+        assert.equal(q.Xe[id].boss,"mvp");
+        assert.equal(mvpMaps[map.id],id);
+        seenMvps[map.id]=id;
+      }
     }
     const cases = [1,2,3,4,...sources.flatMap(map=>q.sourceMapFinalCandidates(map).map(final=>({map,final})))];
     try {
@@ -1805,7 +1816,7 @@ function verifyExpeditionFinales() {
             assert.equal(game.script.map,original.map);
             assert.deepEqual(game.snapshot().survivorExpedition,options);
             for(const name of q.survivorMapSheets(stage,options))assert.ok(manifest.sprites[name],name);
-            assert.ok(map.monsters.every(row=>row.weight>0&&!q.Xe[row.id].boss));
+            assert.ok(map.monsters.every(row=>row.weight>0&&!q.survivorWaveDef(game,row.id).boss));
             if(map.id==="prt_fild08")assert.deepEqual(map.monsters.map(m=>[m.id,m.weight]),[["poring",87],["fabre",77],["pupa",20],["lunatic",67]]);
           }
           if(map){
@@ -1821,6 +1832,12 @@ function verifyExpeditionFinales() {
           game.nextBoss = game.script.bosses.length - 1;
           game.spawnHold = true;
           game.walk?.updateFlow(game.player.x,game.player.y);
+          if(map&&final.kind==="mvp"){
+            // Move well away from the starting point before the timer expires.
+            const offset=game.walk?.nearestReachable(game.player.x+480,game.player.y+360,18);
+            assert.ok(offset&&Math.hypot(offset[0]-game.player.x,offset[1]-game.player.y)>225,final.id+" test relocation");
+            [game.player.x,game.player.y]=offset;
+          }
           game.time = 599.99;
           game.spawn(0);
           assert.deepEqual(game.bosses, []);
@@ -1833,14 +1850,20 @@ function verifyExpeditionFinales() {
           if (map?.id==="moc_pryd06") {
             assert.deepEqual(game.script.survivorSourcePlan.monsters.map(({id, weight}) => [id, weight]),
               [["mimic", 35], ["vorit", 35], ["arclouse", 23], ["ancient_mummy", 23]]);
-            assert.equal(Math.floor(boss.x / 32), 102);
-            assert.equal(Math.floor(boss.y / 32), 118);
+            assert.equal(game.script.mvpAt,undefined);
           }
           assert.ok(game.mvpUntil > game.time);
           game.spawn(0);
           assert.equal(game.bosses.length, 1);
           if(map){
-            assert.ok(boss.def.boss);
+            assert.ok(boss.def.boss && boss.hp>0 && Number.isFinite(boss.x) && Number.isFinite(boss.y));
+            assert.equal(boss.def.boss==="mvp",final.kind==="mvp");
+            if(final.kind==="mvp"){
+              assert.ok(game.spawnable(boss.x,boss.y),final.id);
+              const distance=Math.hypot(boss.x-game.player.x,boss.y-game.player.y);
+              assert.ok(distance>=95&&distance<=225,final.id+" distance "+distance);
+              console.log("MVP proximity",map.id,final.id,Math.round(distance));
+            }
             if(final.kind==="elite"){
               assert.ok(boss.elite);
               assert.ok(!q.Xe[boss.def.id].boss);
@@ -1855,6 +1878,7 @@ function verifyExpeditionFinales() {
               assert.ok(resumed.bosses[0].def.boss);
               resumed.killEnemy(resumed.bosses[0]);
               assert.equal(resumed.bosses.length,0);
+              assert.equal(resumed.mvpsKilled.includes(final.id),final.kind==="mvp");
             }finally{resumed.destroy()}
           }
           result.boss = boss.def.id;
@@ -1877,6 +1901,8 @@ function verifyExpeditionFinales() {
       else q.re.maps.delete(mapName);
     }
   }
+  assert.deepEqual(seenMvps,mvpMaps);
+  console.log("Verified MVP sources",seenMvps);
   return outcomes;
 }
 
