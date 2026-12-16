@@ -1249,7 +1249,7 @@ function survivorCrimsonFireFormation(game, weapon, skill, rank) {
             enemy.x < cell.x - half || enemy.x >= cell.x + half || enemy.y < cell.y - half || enemy.y >= cell.y + half) continue;
         cell.charges--;
         game.damageEnemy(enemy, damage, {...hit, src: weapon.id, element: "fire", part: "技能",
-          survivorAttackKind: "magic", fromX: cell.x, fromY: cell.y});
+          ...survivorMagicComponents(skill.ratio/100,dmg), fromX: cell.x, fromY: cell.y});
         coffeePlayImpact(game, enemy, "str_firehit");
       }
     }
@@ -1285,9 +1285,10 @@ function survivorRenewalFirewall(game, weapon, skill, target) {
         if (enemy.dead || (recentlyHit.get(enemy) ?? -1) > game.time || !cell.charges) continue;
         recentlyHit.set(enemy, game.time + .10);
         const fire = enemy.def.element === "fire" || enemy.def.element === "Fire";
-        const hit = {src: weapon.id, element: "fire", part: "火焰之壁", fromX: cell.x, fromY: cell.y};
+        const {dmg} = weapon.mod(game);
+        const hit = {...survivorMagicComponents(.5,dmg),src: weapon.id, element: "fire", part: "火焰之壁", fromX: cell.x, fromY: cell.y};
         if (!fire && !enemy.def.undead) hit.knock = 64;
-        game.damageEnemy(enemy, Math.round(Math.max(1, game.stats.matk) * .5 * (1 + weapon.mod(game).dmg)), hit);
+        game.damageEnemy(enemy, Math.round(Math.max(1, game.stats.matk) * .5 * (1 + dmg)), hit);
         coffeePlayImpact(game, enemy, "str_firehit");
         cell.charges--;
       }
@@ -1440,7 +1441,7 @@ function survivorVermilionAttack(game, weapon, skill, target, rank) {
         Math.abs(enemy.x - x) > half || Math.abs(enemy.y - y) > half) continue;
     seen.add(enemy);
     survivorDisplaySplitHit(game, Math.abs(skill.hits), () => game.damageEnemy(enemy, Math.round(base * ratio * (1 + mod.dmg)), {
-      ...mod.hit, src: weapon.id, element: "wind", part: "技能",
+      ...mod.hit,...survivorMagicComponents(ratio,mod.dmg), src: weapon.id, element: "wind", part: "技能",
       fromX: x, fromY: y, blind: skill.duration2 / 1000,
       blindChance: survivorRenewalValue(skill.blindChance, rank) / 100,
     }));
@@ -1466,7 +1467,7 @@ function survivorStormGustAttack(game, weapon, skill, target, rank) {
       if (seen.has(enemy) || enemy.dead || enemy.removed || Math.abs(enemy.x-x)>half || Math.abs(enemy.y-y)>half) continue;
       seen.add(enemy);
       if (enemy.freezeUntil > game.time) continue;
-      game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,element:"water",part:"技能",fromX:x,fromY:y,
+      game.damageEnemy(enemy,damage,{...mod.hit,...survivorMagicComponents(survivorRenewalValue(skill.ratio,rank)/100,mod.dmg),src:weapon.id,element:"water",part:"技能",fromX:x,fromY:y,
         knock:skill.knock*32,freeze:skill.duration2/1000,freezeChance:survivorRenewalValue(skill.freezeChance,rank)/100});
       coffeePlayImpact(game,enemy,"str_freeze");
     }
@@ -1498,7 +1499,7 @@ function survivorMeteorStormAttack(game, weapon, skill, target, rank, rng = Math
         if(seen.has(enemy)||enemy.dead||enemy.removed||Math.abs(enemy.x-mx)>half||Math.abs(enemy.y-my)>half)continue;
         seen.add(enemy);
         survivorDisplaySplitHit(game,hits,()=>game.damageEnemy(enemy,damage*hits,{
-          ...mod.hit,src:weapon.id,element:"fire",part:"技能",fromX:mx,fromY:my,
+          ...mod.hit,...survivorMagicComponents(skill.ratio/100,mod.dmg,hits),src:weapon.id,element:"fire",part:"技能",fromX:mx,fromY:my,
           stun:skill.duration2/1000,stunChance:survivorRenewalValue(skill.stunChance,rank)/100
         }));
         coffeePlayImpact(game,enemy,"str_firehit");
@@ -1535,7 +1536,7 @@ function survivorFirePillarAttack(game, weapon, skill, target, rank) {
     if(game.fxRoom?.()) coffeePlayImpact(game,pillar,"fx_firepillar");
     for(const enemy of nearby(hitHalf)){
       survivorDisplaySplitHit(game,hits,()=>game.damageEnemy(enemy,damage,{
-        ...mod.hit,src:weapon.id,element:"fire",part:"技能",fromX:x,fromY:y,
+        ...mod.hit,...survivorMagicComponents(survivorRenewalValue(skill.ratio,rank)/100,mod.dmg),src:weapon.id,element:"fire",part:"技能",fromX:x,fromY:y,
         ignoreDefense:skill.ignoreDefense,
       }));
       coffeePlayImpact(game,enemy,"str_firehit");
@@ -1557,7 +1558,7 @@ function survivorEarthAttack(game, weapon, skill, target, rank) {
   for(const enemy of new Set(enemies)){
     if(enemy.dead||enemy.removed||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
     survivorDisplaySplitHit(game,hits,()=>game.damageEnemy(enemy,damage,{
-      ...mod.hit,src:weapon.id,element:"earth",part:"技能",fromX:x,fromY:y
+      ...mod.hit,...survivorMagicComponents(skill.ratio/100,mod.dmg,hits),src:weapon.id,element:"earth",part:"技能",fromX:x,fromY:y
     }));
     coffeePlayImpact(game,enemy,"fx_grounddrift");
   }
@@ -1577,7 +1578,7 @@ function survivorFrostNovaAttack(game, weapon, skill, rank) {
   }
   for(const enemy of new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))){
     if(enemy.dead||enemy.removed||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
-    game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,element:"water",part:"技能",fromX:x,fromY:y,
+    game.damageEnemy(enemy,damage,{...mod.hit,...survivorMagicComponents(survivorRenewalValue(skill.ratio,rank)/100,mod.dmg),src:weapon.id,element:"water",part:"技能",fromX:x,fromY:y,
       freeze:survivorRenewalValue(skill.duration2,rank)/1000,freezeChance});
     coffeePlayImpact(game,enemy,"str_freeze");
   }
@@ -1630,7 +1631,7 @@ function survivorSightCast(game, skill, revealWeapon = null) {
       if (revealWeapon && !(enemy.hiddenUntil > game.time)) {
         const mod = revealWeapon.mod(game);
         game.damageEnemy(enemy, Math.round(game.stats.matk * skill.ratio / 100 * (1 + mod.dmg)), {
-          ...mod.hit, src: id, part: "技能", element: "holy", survivorAttackKind: "magic", fromX: x, fromY: y,
+          ...mod.hit,...survivorMagicComponents(skill.ratio/100,mod.dmg), src: id, part: "技能", element: "holy", fromX: x, fromY: y,
         });
         coffeePlayImpact(game, enemy, "str_holyhit");
       }
@@ -2061,7 +2062,7 @@ function survivorSightRasherAttack(game, weapon, skill, rank) {
   const mod=weapon.mod(game);
   const damage=Math.round(Math.max(1,game.stats.matk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
   for(const enemy of enemies){
-    game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,element:"fire",part:"技能",fromX:x,fromY:y,knock:skill.knock*32});
+    game.damageEnemy(enemy,damage,{...mod.hit,...survivorMagicComponents(survivorRenewalValue(skill.ratio,rank)/100,mod.dmg),src:weapon.id,element:"fire",part:"技能",fromX:x,fromY:y,knock:skill.knock*32});
     coffeePlayImpact(game,enemy,"str_firehit");
   }
   return true;
@@ -2085,7 +2086,7 @@ function survivorSightBlasterCast(game, weapon, skill, rank) {
     const mod = weapon.mod(game);
     const damage = Math.round(Math.max(1,game.stats.matk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
     for (const enemy of targets) {
-      game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,element:"fire",part:"技能",fromX:x,fromY:y,knock:skill.knock*32});
+      game.damageEnemy(enemy,damage,{...mod.hit,...survivorMagicComponents(survivorRenewalValue(skill.ratio,rank)/100,mod.dmg),src:weapon.id,element:"fire",part:"技能",fromX:x,fromY:y,knock:skill.knock*32});
       coffeePlayImpact(game,enemy,"str_firehit");
     }
   }
@@ -2334,7 +2335,7 @@ function survivorWaterBallCast(game, weapon, skill, target, rank, extraTargets=[
     if(!active.length||game.hp===0){game.survivorWaterBallActive=null;return;}
     for(const enemy of active){
       if(game.walk?.lineClear&&!game.walk.lineClear(game.player.x,game.player.y,enemy.x,enemy.y))continue;
-      game.damageEnemy(enemy,damage,{...mod.hit,src:weapon.id,element:"water",part:"技能",survivorAttackKind:"magic",fromX:game.player.x,fromY:game.player.y});
+      game.damageEnemy(enemy,damage,{...mod.hit,...survivorMagicComponents(survivorRenewalValue(skill.ratio,rank)/100,mod.dmg),src:weapon.id,element:"water",part:"技能",fromX:game.player.x,fromY:game.player.y});
       coffeePlayImpact(game,enemy,"str_waterhit");
     }
     if(++index>=ballCount||active.every(enemy=>enemy.dead||enemy.removed)){game.survivorWaterBallActive=null;return;}
@@ -2604,8 +2605,8 @@ function survivorNinjaAreaAttack(game, weapon, skill, target, rank) {
   if (!targets.length) return false;
   const mod = weapon.mod(game);
   const damage = Math.round(Math.max(1, game.stats.matk) * survivorRenewalValue(skill.ratio, rank) / 100 * (1 + mod.dmg));
-  const hit = {...mod.hit, src: weapon.id, part: "技能", element: skill.element.toLowerCase(),
-    survivorAttackKind: "magic", fromX: x, fromY: y};
+  const hit = {...mod.hit,...survivorMagicComponents(survivorRenewalValue(skill.ratio,rank)/100,mod.dmg), src: weapon.id, part: "技能", element: skill.element.toLowerCase(),
+    fromX: x, fromY: y};
   if (skill.behavior === "ninjaIceMeteor") {
     hit.freezeChance = (10 + 10 * rank) / 100;
     hit.freeze = survivorRenewalValue(skill.duration2, rank) / 1000;
@@ -3229,10 +3230,10 @@ function survivorBeastStrafing(game, weapon, target) {
   }
   const mod=weapon.mod(game);
   const ratio=(50+8*Math.max(0,game.stats.str??0))/100;
-  const damage=Math.round(Math.max(1,game.stats.atk)*ratio*(1+mod.dmg));
+  const damage=Math.round(Math.max(1,game.stats.atkRanged??game.stats.atk)*ratio*(1+mod.dmg));
   survivorDisplaySplitHit(game,2,()=>game.damageEnemy(target,damage,{...mod.hit,src:"beast_strafing",
     part:"技能",element:survivorEndowedWeaponElement(game,weapon.element),survivorAttackKind:"weapon",
-    survivorWeaponRange:"ranged",...survivorWeaponSkillComponents(game,Math.max(1,game.stats.atk)),
+    survivorWeaponRange:"ranged",...survivorWeaponSkillComponents(game,Math.max(1,game.stats.atkRanged??game.stats.atk),true),
     fromX:game.player.x,fromY:game.player.y}));
   coffeePlayImpact(game,target,"str_dkhit");
   return true;
@@ -3260,6 +3261,7 @@ function survivorEsAttack(game,weapon,skill,target,rank){
     else if(rank>=7&&!survivorEsmaReady(game))game.survivorEsmaUntil=game.time+3;
   }
   const hits=weapon.id==="esma"?rank:1;
+  Object.assign(hit,survivorMagicComponents(ratio,mod.dmg,hits));
   survivorDisplaySplitHit(game,hits,()=>game.damageEnemy(target,Math.round(Math.max(1,game.stats.matk)*ratio*hits*(1+(mod.dmg??0))),hit));
   coffeePlayImpact(game,target,survivorSkillFx[element]??"str_dkhit");
   return true;
@@ -3385,7 +3387,7 @@ function survivorTurnUndead(game,weapon,enemy,rank,random=Math.random){
   const immune=enemy.def?.boss||enemy.def?.t3||original?.Modes?.StatusImmune||original?.Modes?.Mvp;
   const chance=survivorTurnUndeadChance(rank,game.charExp?.level??1,stats.int??0,stats.luk??0,enemy.hp,enemy.maxHp);
   if(!immune&&random()<chance)game.damageEnemy(enemy,enemy.hp,{src:weapon.id,element:"holy",final:true});
-  else game.damageEnemy(enemy,Math.max(0,stats.matk??0)*rank,{src:weapon.id,element:"holy",ignoreDefense:true,survivorAttackKind:"magic"});
+  else game.damageEnemy(enemy,Math.max(0,stats.matk??0)*rank,{src:weapon.id,element:"holy",ignoreDefense:true,...survivorMagicComponents(rank)});
   if(game.fxRoom?.())coffeePlayImpact(game,enemy,"str_holyhit");
   return true;
 }
@@ -3431,7 +3433,7 @@ function survivorMonkPriestAttack(game,weapon,skill,target,rank){
   const boost=1+(mod.dmg??0), spirit=survivorSpiritDamageMultiplier(game,id);
   const fist=game.stats.ext?.renewalLoadout?.weaponType==="Knuckle";
   const element=survivorEndowedWeaponElement(game,weapon.element);
-  const hit={...mod.hit,src:id,part:"技能",element,survivorAttackKind:"weapon",fromX:player.x,fromY:player.y};
+  const hit={...mod.hit,...(["chain_combo","combo_finish","finger_offensive"].includes(id)?survivorWeaponSkillComponents(game,atk):{}),src:id,part:"技能",element,survivorAttackKind:"weapon",fromX:player.x,fromY:player.y};
   const deal=(enemy,amount,count=1,flags={})=>{
     if(enemy.dead||enemy.removed||enemy.hiddenUntil>game.time)return;
     survivorDisplaySplitHit(game,count,()=>game.damageEnemy(enemy,Math.round(amount*boost),{...hit,...flags}));
@@ -3439,7 +3441,7 @@ function survivorMonkPriestAttack(game,weapon,skill,target,rank){
   };
   if(id==="chain_combo")deal(target,atk*(250+50*rank)/100*(fist?2:1)*spirit,fist?6:4);
   else if(id==="combo_finish")deal(target,atk*(450+230*rank+5*(game.stats.str??0))/100*spirit);
-  else if(id==="finger_offensive")deal(target,(game.stats.atkRanged??atk)*(900+300*rank)/100,5);
+  else if(id==="finger_offensive")deal(target,atk*(900+300*rank)/100,5);
   else if(id==="asura_strike")deal(target,atk*8+250+150*rank,1,{element:"neutral",ignoreDefense:true,ignoreFlee:true});
   else {
     const {x,y}=target, duration=survivorRenewalValue(skill.duration,rank)/1000;
@@ -3449,7 +3451,7 @@ function survivorMonkPriestAttack(game,weapon,skill,target,rank){
         const original=survivorOriginalMonster(enemy),race=String(original?.Race??enemy.def?.race??"").toLowerCase();
         const property=String(original?.Element??enemy.def?.element??"").toLowerCase();
         const bonus=enemy.def?.undead||race==="demon"||property==="dark"||property==="undead";
-        deal(enemy,matk*rank*(bonus?1.3:1),rank,{element:"holy",survivorAttackKind:"magic"});
+        deal(enemy,matk*rank*(bonus?1.3:1),rank,{element:"holy",...survivorMagicComponents(bonus?1.3:1,mod.dmg,rank)});
       }
     };
     pulse();
@@ -3496,6 +3498,10 @@ function survivorPoisonFireField(game,weapon,skill,target,rank){
   return true;
 }
 
+// Pass actual hits separately from visual splits so MDEF applies per hit.
+function survivorMagicComponents(ratio,damageBonus=0,hits=1){
+  return {survivorAttackKind:"magic",survivorTaiwanRatio:ratio,survivorRunDamageRate:1+damageBonus,survivorTaiwanHits:hits};
+}
 function survivorWeaponSkillComponents(game,base,ranged=false){
   const ext=game.stats.ext,front=ext?.renewalFrontAtk?.[ranged?"ranged":"melee"];
   const ctx=ext?.renewalLoadout;
@@ -3589,7 +3595,9 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   // melee exception for Shadow Slash whose cast range follows Shadow Jump.
   const range = Math.abs(survivorRenewalValue(skill.range,rank,0));
   const rangedWeapon = skill.key==="KN_SPEARBOOMERANG" || skill.key!=="NJ_KIRIKAGE" && range>=4;
-  const base = Math.max(1, skill.magic ? game.stats.matk : piercingShot ? (game.stats.atkRanged ?? game.stats.atk) : game.stats.atk);
+  // Weapon type determines status ATK independently of the skill's reach.
+  const dexWeapon = piercingShot || ["Bow","Musical","Whip","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(game.stats.ext?.renewalLoadout?.weaponType);
+  const base = Math.max(1, skill.magic ? game.stats.matk : dexWeapon ? (game.stats.atkRanged ?? game.stats.atk) : game.stats.atk);
   const targets = () => raidTargets ?? (skill.behavior === "spearStab" ? survivorSpearTargets(game, target)
     : radius > 0 ? game.enemiesInRadius(x, y, radius) : target ? [target] : []);
   if (!targets().length && !field) return false;
@@ -3702,11 +3710,8 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
         ? survivorGunslingerAttackBonus(game, enemy) : 0;
       // Carry the base ATK split that produced this hit. Extra-damage and
       // dual-wield cases keep their existing settlement until source-audited.
-      if(weaponAttack&&!extra&&!gunBonus)Object.assign(hit,survivorWeaponSkillComponents(game,base,piercingShot));
-      if(skill.magic===true&&!extra&&!gunBonus){
-        hit.survivorTaiwanRatio=multiplier;
-        hit.survivorRunDamageRate=1+(mod.dmg??0);
-      }
+      if(weaponAttack&&!extra&&!gunBonus)Object.assign(hit,survivorWeaponSkillComponents(game,base,dexWeapon));
+      if(skill.magic===true&&!extra&&!gunBonus)Object.assign(hit,survivorMagicComponents(multiplier,mod.dmg));
       game.damageEnemy(enemy, Math.round(((base + gunBonus) * multiplier+extra) * (1 + mod.dmg)), {...mod.hit, ...hit});
       if (raidTargets && !enemy.dead && !enemy.removed) enemy.survivorRaidUntil = game.time + 10;
       if(skill.behavior==="envenom")survivorEnvenomPoison(game,enemy,rank);

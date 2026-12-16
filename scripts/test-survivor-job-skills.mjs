@@ -434,6 +434,7 @@ test('Meteor Storm uses separate meteor count and per-meteor hits',()=>{
     assert.equal(abilities.survivorMeteorStormAttack(game,weapon,renewal.meteor_storm,target,rank,()=>.5),true);
     assert.equal(output.length,count);
     assert.equal(effects.length,count);
+    assert.ok(output.every(h=>h.hit.survivorTaiwanRatio===1.25&&h.hit.survivorTaiwanHits===hits));
     assert.ok(output.every(h=>h.enemy===target&&h.damage===125*hits&&h.hit.stun===4.5&&Math.abs(h.hit.stunChance-rank*.03)<1e-9));
     assert.ok(effects.every(fx=>fx.x===100&&fx.y===0));
     assert.deepEqual(delays,Array.from({length:count},(_,i)=>i+1));
@@ -1695,8 +1696,9 @@ test("left and right hand mastery coefficients remain independent",()=>{
   assert.equal(abilities.survivorAttackCard(id),false);
  }
  const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
- assert.match(generator,/survivorDualHandDamage\(rr\.damage\+total-old,lr\.damage/);
- assert.match(generator,/renewalEquippedWeaponRoll\(left,context\.offhandWeapon,game\.stats,monster\.Size,\{\.\.\.options,critical:false\},ge\)/);
+ assert.match(generator,/survivorDualHandDamage\(result\.damage,left\.damage/);
+ assert.match(generator,/twBasicHand\(\{\.\.\.inputs,hand:"left",critical:false/);
+ assert.doesNotMatch(generator,/survivorWeaponDamageRatio/);
 });
 
 test("Sonic Acceleration affects Sonic Blow damage only",()=>{
@@ -2813,10 +2815,12 @@ test("ordinary weapon routing covers the shared attack handler at every learned 
   };
   for(const [id,skill] of sourceWeapons){
     if(separate.has(id))continue;
+    const weaponType=["double_strafe","arrow_shower"].includes(id)?"Bow":skill.key.startsWith("GS_")?"Rifle":"Spear";
+    const dexWeapon=weaponType!=="Spear";
     for(let rank=1;rank<=skill.rank;rank++){
       const enemy={x:30,y:0,hp:100,maxHp:100,def:{size:"medium"}};
       const hits=[];
-      const game={time:0,player:{x:0,y:0},stats:{atk:100,atkRanged:100,ext:{renewalFrontAtk:{melee:40,ranged:60},renewalLoadout:{complete:true}}},loadout:{shield:true},
+      const game={time:0,player:{x:0,y:0},stats:{atk:100,atkRanged:120,ext:{renewalFrontAtk:{melee:40,ranged:60},renewalLoadout:{complete:true,weaponType}}},loadout:{shield:true},
         skillLevel:()=>0,fxRoom:()=>false,priorityEnemies:()=>[enemy],enemiesInRadius:()=>[enemy],
         schedule:(_delay,callback)=>callback(),damageEnemy:(_enemy,_damage,hit)=>hits.push(hit)};
       const weapon={id,rank,element:"neutral",survivorExtraTarget:true,mod:()=>({dmg:0,hit:{}})};
@@ -2830,8 +2834,8 @@ test("ordinary weapon routing covers the shared attack handler at every learned 
         if(expectedRanges[id])assert.equal(hit.survivorWeaponRange,expectedRanges[id],id);
         if(id==="envenom")assert.equal(hit.survivorWeaponFrontShare,undefined,"flat poison addition stays on its dedicated fallback");
         else {
-          assert.equal(hit.survivorWeaponFrontShare,id==="ro_gs_piercingshot"?.6:.4,id);
-          assert.equal(hit.survivorWeaponBaseAtk,100,id);
+          assert.equal(hit.survivorWeaponFrontShare,dexWeapon?.5:.4,id);
+          assert.equal(hit.survivorWeaponBaseAtk,dexWeapon?120:100,id);
         }
         if(id==="ro_gs_piercingshot")assert.equal(hit.ignoreDefense,true);
       }
@@ -3663,7 +3667,7 @@ test("Beast Strafing requires explicit Hunter Spirit and consumes Double Strafe 
  const hits=[],queue=[];
  const bow=registry.double_strafe.create();bow.mod=()=>({dmg:0,reach:0,hit:{}});
  const target={x:64,y:0,def:{id:"smokie"}},invalid={x:64,y:0,def:{id:"poring"}};
- const game={time:1,zeny:0,player:{x:0,y:0},stats:{atk:100,str:20,ext:{renewalFrontAtk:{melee:40,ranged:60},renewalLoadout:{complete:true}}},loadout:{weapon:{wtype:"활"}},schedule:(delay,run)=>queue.push(run),damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit}),fxRoom:()=>false};
+ const game={time:1,zeny:0,player:{x:0,y:0},stats:{atk:100,atkRanged:120,str:20,ext:{renewalFrontAtk:{melee:40,ranged:60},renewalLoadout:{complete:true,weaponType:"Bow"}}},loadout:{weapon:{wtype:"활"}},schedule:(delay,run)=>queue.push(run),damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit}),fxRoom:()=>false};
  const w={id:"beast_strafing",element:"neutral",reach:()=>288,mod:()=>({dmg:0,hit:{}})};
  assert.equal(abilities.survivorBeastStrafing(game,w,target),false);
  assert.equal(abilities.survivorGrantSpirit(game,"ro_sl_hunter",10),true);
@@ -3672,10 +3676,10 @@ test("Beast Strafing requires explicit Hunter Spirit and consumes Double Strafe 
  assert.equal(game.survivorBeastComboUntil,3);
  assert.equal(abilities.survivorBeastStrafing(game,w,invalid),false);
  assert.equal(abilities.survivorBeastStrafing(game,w,target),true);
- assert.equal(hits[0].damage,210);
+ assert.equal(hits[0].damage,252);
  assert.equal(hits[0].hit.survivorWeaponRange,"ranged");
- assert.equal(hits[0].hit.survivorWeaponFrontShare,.4);
- assert.equal(hits[0].hit.survivorWeaponBaseAtk,100);
+ assert.equal(hits[0].hit.survivorWeaponFrontShare,.5);
+ assert.equal(hits[0].hit.survivorWeaponBaseAtk,120);
  assert.equal(abilities.survivorBeastStrafing(game,w,target),false);
  game.time=11;assert.equal(abilities.survivorSpiritActive(game,"ro_sl_hunter"),false);
 });
