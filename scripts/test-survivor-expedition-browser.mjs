@@ -64,6 +64,7 @@ export const expeditionQA = {
   read() {
     if (!W || !Ht) return null;
     return {
+      speed: survivorUi.preferences.speed, autoCards: survivorUi.preferences.autoCards,
       stage: W.stageId, map: W.map.name, sourcePool: W.script.survivorSourcePlan?.monsters, duration: W.runLength(), time: W.time, state: W.state,
       options: W.script.survivorExpedition,
       saved: Ah(Ht.id)?.survivorExpedition ?? null,
@@ -377,6 +378,8 @@ export const expeditionQA = {
         return run && run.time >= second && (second < 600 || run.activeMvps.length > 0);
       }, second, {timeout: 360000});
       const observation = await read();
+      assert.equal(observation.speed,3);
+      assert.equal(observation.autoCards,true);
       report.checkpoints.push(observation);
       assert.deepEqual(observation.saved, report.entry.options);
       if (second < 600) assert.deepEqual(observation.activeMvps, []);
