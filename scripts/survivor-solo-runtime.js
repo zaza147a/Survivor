@@ -146,9 +146,12 @@ function survivorFreeCardActions(game) {
 
 function survivorChooseLevelCard(game, hand) {
   const rules = soloRules(survivorUi.preferences, game.classDef.id);
-  const constrained = Object.values(rules).some(rule => rule.banned || rule.cap !== null);
+  // A saved hand may predate the cap. Keep mixed upgrades with other useful parts.
+  const capped = card => card.id===game.basicAttack && card.upgrade
+    && (card.upgrade.parts??[card.upgrade]).every(part=>part.aspect==="cd")
+    && !survivorAllowsPaceCard(game,card);
   return chooseSoloBuild(hand, {
-    allows: card => survivorLevelCard(game,card.id) && !survivorBanned(game, card.id)
+    allows: card => !capped(card) && survivorLevelCard(game,card.id) && !survivorBanned(game, card.id)
       && soloAllowsSkill(rules, survivorPriorityId(card.id, game), card.rank),
     pick: cards => {
       const preferred=survivorPreferredSkill(game,cards,card=>card.id);
@@ -156,7 +159,7 @@ function survivorChooseLevelCard(game, hand) {
       return pickSkillUpgrade(cards,preferred,rules,order,card=>survivorPriorityId(card.id,game))??dE(game,cards);
     },
     redraw: allows => game.rollChoices(allows),
-    constrained: constrained || hand.some(card => !survivorLevelCard(game,card.id)),
+    constrained: true,
   });
 }
 
@@ -502,7 +505,12 @@ function survivorAutoDeity(game, skills) {
 function survivorChestBans(game) {
   if (!survivorNormalRun(game)) return game.banishedItems;
   const rules = soloRules(survivorUi.preferences, game.classDef.id, "chest");
-  return soloChestBans(game.runItems.slots,rules,game.banishedItems);
+  const bans=soloChestBans(game.runItems.slots,rules,game.banishedItems);
+  const basic=game.weapons?.find(w=>w.id===game.basicAttack);
+  if(basic && !survivorAllowsPaceCard(game,basic)){
+    for(const item of Object.values(Rs))if(item.curve==="haste")bans.add(item.id);
+  }
+  return bans;
 }
 
 function survivorChooseChestCard(game, hand) {
@@ -742,6 +750,7 @@ function survivorTimingRows(game,weapon){
   if(weapon.id===game.basicAttack){
     const rule=game.loadout?.survivorCastRules?.basic;
     const rows=[["ASPD",survivorEffectiveRunAspd(game)??"—"],["普攻間隔",format(interval)]];
+    rows.push(["局內攻速加成",Number(survivorRunAspdRate(game).toFixed(2))+"%（上限 "+survivorRunAspdCap+"%）"]);
     if(rule?.priority)rows.push(["施放優先",rule.priority]);
     if(rule?.interval)rows.push(["最短間隔",format(rule.interval)]);
     return rows;
