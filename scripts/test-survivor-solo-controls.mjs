@@ -1,7 +1,7 @@
 import "./test-survivor-job-skills.mjs";
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {chooseSoloBuild, exportSoloSave, parseSoloSave, pickSoloBuild, pickSoloPriority, pickSoloAspect, pickSkillUpgrade, readSoloSettings, restoreSoloSave, soloAllowsSkill, soloChestAllowed, soloMovement, soloPriority, soloRules} from "./survivor-solo-controls.mjs";
+import {chooseSoloBuild, exportSoloSave, parseSoloSave, pickSoloBuild, pickSoloPriority, pickSoloAspect, pickSkillUpgrade, readSoloSettings, restoreSoloSave, soloAllowsSkill, soloChestAllowed, soloSetChestBans, soloChestBans, soloMovement, soloPriority, soloRules} from "./survivor-solo-controls.mjs";
 
 function memoryStorage(entries = {}) {
   const values = new Map(Object.entries(entries));
@@ -23,7 +23,7 @@ test("supports 3× independently of farming, automatic cards and retries", () =>
   const storage = memoryStorage({
     "survivor-solo.automation.v1": JSON.stringify({speed: 3, mode: "smart", autoCards: false, retry: true}),
   });
-  assert.deepEqual(readSoloSettings(storage), {speed: 3, mode: "smart", autoCards: false, retry: true, priorities: {}, aspectPriorities: {}, skillRules: {}, chestPriorities: {}, chestRules: {}, autoSellQuality: -1, attackDisabled: {}, supportDisabled: {}, supportPriorities: {}});
+  assert.deepEqual(readSoloSettings(storage), {speed: 3, mode: "smart", autoCards: false, retry: true, priorities: {}, aspectPriorities: {}, castRules: {}, skillRules: {}, chestPriorities: {}, chestRules: {}, autoSellQuality: -1, attackDisabled: {}, supportDisabled: {}, supportPriorities: {}});
 });
 
 test("auto card priority stays per job and only ranks skills in the current hand", () => {
@@ -217,4 +217,32 @@ test("each skill and basic attack keeps its own upgrade order after reload",()=>
  assert.equal(pick(offers[0]),offers[1]);
  assert.equal(pick(offers[3]),offers[2]);
  assert.equal(pickSkillUpgrade(offers,offers[1],{},["area"],c=>c.id),offers[0]);
+});
+
+test("per-character cast intervals and priority are independent from card settings",()=>{
+ const key="survivor-solo.automation.v1";
+ const prefs=readSoloSettings(memoryStorage({[key]:JSON.stringify({castRules:{
+   "hero-mage":{firebolt:{priority:1,interval:4.5},coldbolt:{priority:2},bad:{priority:1.1,interval:-3}},
+   "other-mage":{firebolt:{interval:10}}}})}));
+ assert.deepEqual(prefs.castRules["hero-mage"],{firebolt:{priority:1,interval:4.5},coldbolt:{priority:2,interval:0}});
+ assert.equal(prefs.castRules["other-mage"].firebolt.interval,10);
+ assert.deepEqual(prefs.skillRules,{});
+});
+
+test("bulk chest bans preserve targets and stars and exclude completed upgrades",()=>{
+ const initial={wand:{cap:2,star:true},boots:{cap:1}};
+ const all=soloSetChestBans(initial,["boots","wand","belt"],true);
+ const slots=new Map(),run=new Set(["shield"]);
+ assert.deepEqual(soloChestBans(slots,all,run),new Set(["shield","boots","wand","belt"]));
+ const selected=soloSetChestBans(all,["wand","boots"],false);
+ assert.equal(selected.wand.star,true);
+ assert.equal(selected.wand.cap,2);
+ slots.set("feet",{item:"boots",vals:[1]});
+ slots.set("hand",{item:"wand",vals:[1]});
+ assert.deepEqual(soloChestBans(slots,selected,run),new Set(["shield","belt","boots"]));
+ slots.get("hand").vals.push(1);
+ assert.ok(soloChestBans(slots,selected,run).has("wand"));
+ assert.equal(initial.wand.banned,undefined);
+ assert.equal(all.wand.banned,true);
+ assert.equal(run.size,1);
 });

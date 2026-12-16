@@ -7,6 +7,9 @@ assert.deepEqual(sources[0].range,[2,5]);
 const base={map:"scene",runLength:300,waves:[{from:0,to:300,pool:["old"],maxAlive:100,perSecond:5}],bosses:[{id:"oldboss",t:300}]};
 const script=adaptSourceMapExpedition(base,"r",sources,{sourceId:"a",finalId:"c"});
 assert.equal(script.map,"scene");assert.deepEqual(script.waves[0].pool,["a","b"]);assert.deepEqual(script.bosses,[{id:"c",t:600}]);assert.equal(script.survivorSourcePlan.final.kind,"mvp");assert.equal(script.runLength,600);
-assert.equal(pickSourceMonster(sources[0].monsters,()=>0),"a");assert.equal(pickSourceMonster(sources[0].monsters,()=>.7),"b");assert.equal(ordinaryMonsterGrowth(0),.3);assert.equal(ordinaryMonsterGrowth(600),1);
+assert.equal(pickSourceMonster(sources[0].monsters,()=>0),"a");assert.equal(pickSourceMonster(sources[0].monsters,()=>.7),"b");
+for(const [seconds,scale] of [[-1,.5],[0,.5],[60,.57],[300,.85],[600,1.2],[900,1.2]])
+  assert.equal(ordinaryMonsterGrowth(seconds),scale);
+assert.throws(()=>ordinaryMonsterGrowth(NaN));
 assert.throws(()=>adaptSourceMapExpedition(base,"r",sources,{sourceId:"bad"}));
 console.log("source-map expedition tests passed");

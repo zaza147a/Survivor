@@ -86,7 +86,7 @@ test("all imported spawn and drop references resolve against pinned data",()=>{
  for(const m of Object.values(mobs.monsters))for(const d of [...m.Drops,...m.MvpDrops]){
   assert.ok(items.items[d.Item],d.Item);assert.ok(Number.isFinite(d.Rate));drops++;
  }
- assert.equal(drops,1021);
+ assert.equal(drops,1025);
  const importedItems=Object.values(items.items);
  assert.equal(new Set(importedItems.map(row=>row.Id)).size,importedItems.length);
  assert.equal(items.items.Destroyer.SubType,"Grenade");
@@ -115,7 +115,7 @@ import {eligibleMvpSkills,selectMvpSkill,recordMvpCast} from "./survivor-mvp-ai.
 test("all retained MVP skill IDs have original definitions and disabled skills cannot cast",()=>{
  const ai=load("./survivor-renewal-mvp-skills.json"), defs=load("./survivor-renewal-mvp-skill-definitions.json");
  const rows=Object.values(ai.monsters).flat(),active=rows.filter(r=>!r.policy.startsWith("disabled-"));
- assert.equal(rows.length,195);assert.equal(active.length,78);
+ assert.equal(Object.keys(ai.monsters).length,15);assert.equal(rows.length,346);assert.equal(active.length,121);
  assert.equal(new Set(active.map(r=>r.skillId)).size,31);
  for(const row of active)assert.ok(defs.definitions[row.skillId]);
  for(const row of rows.filter(r=>r.policy.startsWith("disabled-"))){
@@ -308,6 +308,7 @@ test("original equipment element overrides and conflicts",()=>{
  assert.equal(renewalEquipmentElement([item(1972)],"attack"),"Wind");
  assert.equal(renewalEquipmentElement([],"attack"),"Neutral");
  assert.equal(renewalCanonicalElement("fire"),"Fire");
+ assert.equal(renewalCanonicalElement("shadow"),"Dark");
  assert.equal(renewalCanonicalElement("unknown"),null);
 });
 

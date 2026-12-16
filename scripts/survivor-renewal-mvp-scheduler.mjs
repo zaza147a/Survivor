@@ -8,6 +8,8 @@ export class RenewalMvpScheduler {
     if (!Number.isFinite(now)||now<this.next||context.blocked||!context.hasTarget) return null;
     this.next=now+this.interval;
     const available=this.rows.filter(r=>{
+      // Filter before rolling so exhausted Heal cannot take another skill's turn.
+      if (r.key==="AL_HEAL"&&context.heal&&(context.heal.casts>=3||context.heal.readyAt>now)) return false;
       if ((this.ready.get(r.key)??0)>now||!context.inRange(r)) return false;
       if (r.state!==context.state&&r.state!=="any") return false;
       if (r.condition==="always") return true;
@@ -85,13 +87,15 @@ const fixedMvpAttacks = Object.freeze({
   "SM_MAGNUM:25": {kind:"weapon",element:"fire",rate:600,hits:1,range:4,radius:128,selfArea:true},
   "MC_MAMMONITE:22": {kind:"weapon",element:"neutral",rate:1200,hits:1,range:1,radius:40},
   "SM_BASH:10": {kind:"weapon",element:"neutral",rate:400,hits:1,range:1,radius:40},
-  "MG_FIREBALL:44": {kind:"magic",element:"fire",rate:1020,outerRate:765,hits:1,range:9,radius:64,innerRadius:32},
+  "MG_FIREBALL:43": {kind:"magic",element:"fire",rate:1000,outerRate:750,hits:1,range:9,radius:64,innerRadius:32},
   "MG_FROSTDIVER:40": {kind:"magic",element:"water",rate:500,hits:1,range:9,radius:32},
   "NPC_GUIDEDATTACK:5": {kind:"weapon",element:"neutral",rate:100,hits:1,range:7,radius:40,ignoreFlee:true},
   "NPC_PULSESTRIKE:5": {kind:"weapon",element:"neutral",rate:500,hits:1,range:7,radius:224,selfArea:true},
   "NPC_HELLJUDGEMENT:10": {kind:"weapon",element:"neutral",rate:1000,hits:1,range:14,radius:448,selfArea:true},
   "NPC_COMBOATTACK:2": {kind:"weapon",element:"neutral",rate:150,hits:3,range:7,radius:40,splitTotal:true},
   "NPC_BLEEDING:5": {kind:"weapon",element:"neutral",rate:100,hits:1,range:9,radius:40},
+  "WZ_WATERBALL:3": {kind:"magic",element:"water",rate:190,hits:9,range:9,radius:32,hitInterval:.15},
+  "WZ_WATERBALL:5": {kind:"magic",element:"water",rate:250,hits:25,range:9,radius:32,hitInterval:.15},
   "WZ_WATERBALL:10": {kind:"magic",element:"water",rate:400,hits:25,range:9,radius:32,hitInterval:.15},
   "AM_DEMONSTRATION:5": {kind:"weapon",element:"fire",rate:200,hits:1,range:9,radius:32,fieldDuration:60,fieldInterval:.5},
   "MG_THUNDERSTORM:20": {kind:"magic",element:"wind",rate:100,hits:20,range:9,radius:96,area:true},

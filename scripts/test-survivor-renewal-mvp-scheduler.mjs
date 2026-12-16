@@ -99,8 +99,8 @@ const ratioFixtures=[
   ["SM_BASH",10,false,400],
   ["SM_MAGNUM",25,false,600],
   ["SM_MAGNUM",25,true,350],
-  ["MG_FIREBALL",44,false,1020],
-  ["MG_FIREBALL",44,true,765],
+  ["MG_FIREBALL",43,false,1000],
+  ["MG_FIREBALL",43,true,750],
   ["MG_THUNDERSTORM",20,false,100],
   ["MG_FROSTDIVER",40,false,500],
 ];

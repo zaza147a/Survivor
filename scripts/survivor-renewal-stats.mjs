@@ -250,12 +250,6 @@ export function renewalEquippedWeaponRoll(item,instance,stats,size,{critical=fal
   const primaryStat=rangedTypes.has(item.SubType)?stats?.dex:stats?.str;
   return renewalWeaponAttackComponent({itemAtk:gear.itemAtk,statusWeaponAtk:gear.itemAtk+gear.refineAtk,weaponLevel:gear.weaponLevel,primaryStat,sizeRate,overrefine:gear.overrefine,critical,maximize,ignoreSize},random);
 }
-// Transitional ratio: replace only the original equipped weapon contribution
-// in the legacy attack total, leaving the remaining attack parts intact.
-export function renewalReplaceWeaponContribution(total,oldWeapon,newWeapon){
-  if(![total,oldWeapon,newWeapon].every(Number.isFinite)||total<=0||oldWeapon<0||newWeapon<0||oldWeapon>total)return null;
-  return Math.max(0,(total-oldWeapon+newWeapon)/total);
-}
 export function renewalArmorRefineDefense(pieces){
   let total=0;
   for(const piece of pieces){const row=renewalRefineBonus("Armor",piece.level,piece.refine);if(!row)return null;total+=row.bonusHundredths;}
@@ -376,14 +370,6 @@ export function renewalBaseAspd(table,job,weapon,stats,{shield=false,offhand=nul
  return Math.trunc(base+skillAgiRate*agi/200)-Math.min(penalty,200);
 }
 
-// Replace native base cooldown and native AGI haste, retaining the remaining
-// effective cooldown modifiers (including run cards) as a transitional ratio.
-export function renewalReplaceBasicCooldown(nativeSeconds,nativeBase,baseInterval,totalHaste,agiHaste,rateBonus=0){
- if(![nativeSeconds,nativeBase,baseInterval,totalHaste,agiHaste,rateBonus].every(Number.isFinite)||nativeSeconds<=0||nativeBase<=0||baseInterval<=0||rateBonus<=-1)return null;
- const removeAgi=(1+Math.max(0,totalHaste))/(1+Math.max(0,totalHaste-agiHaste));
- return renewalCapBasicInterval(nativeSeconds/nativeBase*baseInterval*removeAgi,rateBonus);
-}
-
 export function survivorBladeStopEnemyLocked(enemy,time){
   const lock=enemy.survivorBladeStopLock;
   return !!lock&&lock.until>time&&!lock.player.dead&&!enemy.dead&&!enemy.removed;
@@ -417,28 +403,45 @@ export function renewalRestoreWeaponCooldown(weapon,state){
  weapon.waiting=false;
 }
 
-// Update every weapon exactly once. Finished/in-progress attack casts first,
-// then active attack skills in rotating order, basic attacks last.
+// Give a ready basic first chance after two shared-channel skill releases.
+// A failed aim never consumes the turn. Existing casts retain ownership.
 export function renewalPriorityWeaponUpdate(game,dt,isAttack){
  const weapons=[...game.weapons], basic=[],attacks=[],other=[];
  for(const w of weapons){if(w.id===game.basicAttack)basic.push(w);else if(isAttack(w.id))attacks.push(w);else other.push(w);}
- for(const w of other)w.update(dt,game);
+ const update=w=>{
+  const before=game.survivorAttackReadyAt;
+  w.update(dt,game);
+  if(game.survivorAttackReadyAt===before)return;
+  game.survivorSkillStreak=w.id===game.basicAttack?0:Math.min(2,(game.survivorSkillStreak??0)+1);
+  const index=attacks.indexOf(w);
+  if(index>=0)game.survivorAttackCursor=(index+1)%attacks.length;
+ };
+ const rules=game.loadout?.survivorCastRules;
+ const manualBasic=!!rules?.basic?.priority;
+ const basicFirst=!manualBasic&&game.survivorSkillStreak>=2&&!weapons.some(w=>w.casting);
+ if(basicFirst)basic.forEach(update);
+
  const offset=attacks.length?(game.survivorAttackCursor??0)%attacks.length:0;
  const ordered=attacks.slice(offset).concat(attacks.slice(0,offset));
  const casting=ordered.filter(w=>w.casting), fresh=ordered.filter(w=>!w.casting);
- for(const w of [...casting,...fresh]){
-  const before=game.survivorAttackReadyAt;
-  w.update(dt,game);
-  if(game.survivorAttackReadyAt!==before)game.survivorAttackCursor=(attacks.indexOf(w)+1)%attacks.length;
+ const queue=[...other,...casting,...fresh];
+ if(manualBasic)queue.push(...basic);
+ if(rules){
+  const priority=w=>w.casting?0:rules[w.id===game.basicAttack?"basic":w.id]?.priority||Infinity;
+  queue.sort((a,b)=>priority(a)-priority(b));
  }
- // Do not start a basic attack while an active attack spell is winding up.
- // Still tick existing basic echoes and timers through the native update gate.
- game.survivorActiveCastPending=attacks.some(w=>!!w.casting);
- try{for(const w of basic)w.update(dt,game);}finally{game.survivorActiveCastPending=false;}
+ queue.forEach(update);
+ if(!basicFirst&&!manualBasic){
+  game.survivorActiveCastPending=attacks.some(w=>!!w.casting);
+  try{basic.forEach(update);}finally{game.survivorActiveCastPending=false;}
+ }
 }
 
 // A single attack cast owns the action channel until release or cancellation.
 export function renewalCanUseAttackChannel(game,weapon,isAttack){
+ const key=weapon.id===game.basicAttack?"basic":weapon.id;
+ const interval=game.loadout?.survivorCastRules?.[key]?.interval;
+ if(interval&&game.time+1e-9<(game.survivorLastCast?.[key]??-Infinity)+interval)return false;
  if(weapon.id!==game.basicAttack&&!isAttack(weapon.id))return true;
  return renewalAttackRecoveryReady(game)&&!game.weapons.some(w=>w!==weapon&&w.casting&&(w.id===game.basicAttack||isAttack(w.id)));
 }
@@ -684,6 +687,7 @@ export function renewalEquipmentElement(items,kind){
 }
 export function renewalCanonicalElement(value){
  if(typeof value!=="string")return null;
+ if(value.toLowerCase()==="shadow")return "Dark";
  return ["Neutral","Water","Earth","Fire","Wind","Poison","Holy","Dark","Ghost","Undead"].find(x=>x.toLowerCase()===value.toLowerCase())??null;
 }
 

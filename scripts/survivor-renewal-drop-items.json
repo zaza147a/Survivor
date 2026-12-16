@@ -9416,6 +9416,78 @@
       "source": "item_db_usable.yml",
       "category": "zeny",
       "npcSell": 1
+    },
+    "Bow": {
+      "Id": 1701,
+      "AegisName": "Bow",
+      "Name": "Bow",
+      "Type": "Weapon",
+      "SubType": "Bow",
+      "Buy": 1000,
+      "Weight": 500,
+      "Attack": 15,
+      "Range": 5,
+      "Slots": 3,
+      "Jobs": {
+        "Archer": true,
+        "BardDancer": true,
+        "Hunter": true,
+        "Rogue": true,
+        "Thief": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 1,
+      "EquipLevelMin": 4,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "category": "equipment",
+      "npcSell": 500
+    },
+    "Wooden_Mail_": {
+      "Id": 2329,
+      "AegisName": "Wooden_Mail_",
+      "Name": "Wooden Mail",
+      "Type": "Armor",
+      "Buy": 5500,
+      "Weight": 1000,
+      "Defense": 25,
+      "Slots": 1,
+      "Jobs": {
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Armor": true
+      },
+      "ArmorLevel": 1,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "category": "equipment",
+      "npcSell": 2750
+    },
+    "Bandana": {
+      "Id": 2211,
+      "AegisName": "Bandana",
+      "Name": "Bandana",
+      "Type": "Armor",
+      "Buy": 400,
+      "Weight": 100,
+      "Defense": 2,
+      "Locations": {
+        "Head_Top": true
+      },
+      "ArmorLevel": 1,
+      "Refineable": true,
+      "View": 6,
+      "source": "item_db_equip.yml",
+      "category": "equipment",
+      "npcSell": 200
     }
   }
 }

@@ -23,6 +23,7 @@ const scope = {
   Wt, za, It, we: registry, ao, VE, survivorSkillCatalog, survivorWeaponAttackKeys,
   survivorSkillTree, inheritedSkills, plagiarismRank, renewalCollectEquipmentSkills, zo: () => [],
   renewalEffectiveMonsterStats,renewalCanonicalElement,renewalMonsterRecord,renewalAttributeRate,renewalAffinityMultiplier,renewalPlayerStatusBlocks,survivorBladeStopEnemyLocked,renewalVariableCastFactor,
+  renewalMonsterAttackRoll,
   survivorMonsterCatalog:read('./survivor-renewal-monsters.json').monsters,
   survivorMonsterMapping:read('./survivor-renewal-monster-map.json').mapping,
   survivorAttributeTable:read('./survivor-renewal-attributes.json').table,
@@ -50,7 +51,7 @@ test('all Taiwan skill names exist and unavailable skills stay out of every norm
   assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
   assert.equal(Object.keys(renewal).length, 309);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
-    const job = form === 'dancer' ? 'bard' : form;
+    const job = form;
     const gender = form === 'dancer' ? 'f' : 'm';
     const catalog = abilities.survivorCatalogJobPool(job, gender);
     const pool = abilities.survivorEligibleSkills({
@@ -434,6 +435,7 @@ test('Meteor Storm uses separate meteor count and per-meteor hits',()=>{
     assert.equal(abilities.survivorMeteorStormAttack(game,weapon,renewal.meteor_storm,target,rank,()=>.5),true);
     assert.equal(output.length,count);
     assert.equal(effects.length,count);
+    assert.ok(output.every(h=>h.hit.survivorTaiwanRatio===1.25&&h.hit.survivorTaiwanHits===hits));
     assert.ok(output.every(h=>h.enemy===target&&h.damage===125*hits&&h.hit.stun===4.5&&Math.abs(h.hit.stunChance-rank*.03)<1e-9));
     assert.ok(effects.every(fx=>fx.x===100&&fx.y===0));
     assert.deepEqual(delays,Array.from({length:count},(_,i)=>i+1));
@@ -1199,15 +1201,6 @@ test('equipped weapon roll selects primary stat and applies size only to weapon 
  assert.equal(renewalEquippedWeaponRoll(item,{quality:0,refine:0},stats,'unknown',{},()=>0),null);
 });
 
-import {renewalReplaceWeaponContribution} from './survivor-renewal-stats.mjs';
-test('weapon contribution replacement leaves nonweapon ATK unchanged',()=>{
- assert.equal(renewalReplaceWeaponContribution(200,100,50),.75);
- assert.equal(renewalReplaceWeaponContribution(200,100,150),1.25);
- assert.equal(renewalReplaceWeaponContribution(200,100,100),1);
- assert.equal(renewalReplaceWeaponContribution(0,0,0),null);
- assert.equal(renewalReplaceWeaponContribution(50,100,50),null);
-});
-
 test('blacksmith weapon buffs are support-only and expire without persisting weapon flags',()=>{
  for(const [id,key] of [['weapon_perfection','renewalIgnoreSize'],['ro_bs_maximize','renewalMaximize']]){
   assert.equal(abilities.survivorAutomaticSupport(id),true);
@@ -1275,17 +1268,6 @@ test('pinned job ASPD covers all supported jobs and original stat and equipment 
  assert.equal(renewalBaseAspd(table,'unknown','Fist',stats),null);
 });
 
-import {renewalReplaceBasicCooldown} from './survivor-renewal-stats.mjs';
-test('mapped basic cooldown replaces legacy AGI without losing other haste or difficulty',()=>{
- const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9);
- near(renewalReplaceBasicCooldown(1/1.5,1,.4,.5,.5),.4);
- near(renewalReplaceBasicCooldown(1/2,1,.4,1,.5),.4/1.5);
- near(renewalReplaceBasicCooldown(2/2,1,.4,1,.5),.8/1.5);
- near(renewalReplaceBasicCooldown(1/2,1,.4,1,.5,.3),.4/1.5/1.3);
- near(renewalReplaceBasicCooldown(.01,1,.14,1,.5),.14);
- assert.equal(renewalReplaceBasicCooldown(.5,0,.4,1,.5),null);
-});
-
 import {renewalAttackRecoveryReady,renewalCommitAttackRecovery,renewalRestoreAttackRecovery,renewalSaveWeaponCooldown,renewalRestoreWeaponCooldown} from './survivor-renewal-stats.mjs';
 
 test("battle save preserves required attack recovery and independent cooldowns",()=>{
@@ -1332,10 +1314,15 @@ test('attack skill priority rotates equal skills and allows basic fallback',()=>
  const isAttack=id=>id==='first'||id==='second';
  renewalPriorityWeaponUpdate(game,.02,isAttack);assert.deepEqual(fired,['first']);assert.deepEqual(updates,['first','second','atk_basic']);
  game.time=.14;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.deepEqual(fired,['first','second']);
- first.ready=second.ready=false;game.time=.28;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.equal(fired.at(-1),'atk_basic');
- first.casting={};game.time=.42;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.equal(fired.length,3);
+ game.time=.28;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.equal(fired.at(-1),'atk_basic');
+ first.ready=second.ready=false;first.casting={};game.time=.42;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.equal(fired.length,3);
  assert.equal(game.survivorActiveCastPending,false);
  first.casting=null;game.time=.56;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.equal(fired.length,4);
+ // A target out of basic range must not stall ranged skills or lose the next basic turn.
+ game.survivorSkillStreak=2;basic.ready=false;first.ready=true;
+ game.time=.7;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.equal(fired.at(-1),'first');
+ basic.ready=true;game.time=.84;renewalPriorityWeaponUpdate(game,.02,isAttack);assert.equal(fired.at(-1),'atk_basic');
+ assert.equal(updates.length,7*game.weapons.length);
 });
 
 import {renewalCanUseAttackChannel} from './survivor-renewal-stats.mjs';
@@ -1695,8 +1682,9 @@ test("left and right hand mastery coefficients remain independent",()=>{
   assert.equal(abilities.survivorAttackCard(id),false);
  }
  const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
- assert.match(generator,/survivorDualHandDamage\(rr\.damage\+total-old,lr\.damage/);
- assert.match(generator,/renewalEquippedWeaponRoll\(left,context\.offhandWeapon,game\.stats,monster\.Size,\{\.\.\.options,critical:false\},ge\)/);
+ assert.match(generator,/survivorDualHandDamage\(result\.damage,left\.damage/);
+ assert.match(generator,/twBasicHand\(\{\.\.\.inputs,hand:"left",critical:false/);
+ assert.doesNotMatch(generator,/survivorWeaponDamageRatio/);
 });
 
 test("Sonic Acceleration affects Sonic Blow damage only",()=>{
@@ -2813,10 +2801,12 @@ test("ordinary weapon routing covers the shared attack handler at every learned 
   };
   for(const [id,skill] of sourceWeapons){
     if(separate.has(id))continue;
+    const weaponType=["double_strafe","arrow_shower"].includes(id)?"Bow":skill.key.startsWith("GS_")?"Rifle":"Spear";
+    const dexWeapon=weaponType!=="Spear";
     for(let rank=1;rank<=skill.rank;rank++){
       const enemy={x:30,y:0,hp:100,maxHp:100,def:{size:"medium"}};
       const hits=[];
-      const game={time:0,player:{x:0,y:0},stats:{atk:100,atkRanged:100,ext:{renewalFrontAtk:{melee:40,ranged:60},renewalLoadout:{complete:true}}},loadout:{shield:true},
+      const game={time:0,player:{x:0,y:0},stats:{atk:100,atkRanged:120,ext:{renewalFrontAtk:{melee:40,ranged:60},renewalLoadout:{complete:true,weaponType}}},loadout:{shield:true},
         skillLevel:()=>0,fxRoom:()=>false,priorityEnemies:()=>[enemy],enemiesInRadius:()=>[enemy],
         schedule:(_delay,callback)=>callback(),damageEnemy:(_enemy,_damage,hit)=>hits.push(hit)};
       const weapon={id,rank,element:"neutral",survivorExtraTarget:true,mod:()=>({dmg:0,hit:{}})};
@@ -2830,8 +2820,8 @@ test("ordinary weapon routing covers the shared attack handler at every learned 
         if(expectedRanges[id])assert.equal(hit.survivorWeaponRange,expectedRanges[id],id);
         if(id==="envenom")assert.equal(hit.survivorWeaponFrontShare,undefined,"flat poison addition stays on its dedicated fallback");
         else {
-          assert.equal(hit.survivorWeaponFrontShare,id==="ro_gs_piercingshot"?.6:.4,id);
-          assert.equal(hit.survivorWeaponBaseAtk,100,id);
+          assert.equal(hit.survivorWeaponFrontShare,dexWeapon?.5:.4,id);
+          assert.equal(hit.survivorWeaponBaseAtk,dexWeapon?120:100,id);
         }
         if(id==="ro_gs_piercingshot")assert.equal(hit.ignoreDefense,true);
       }
@@ -3087,7 +3077,7 @@ test("Lex Aeterna doubles one landed classified hit per enemy, not fixed, zero o
   game.time=12;
   assert.equal(damage(game,{survivorLexUntil:12},50,{survivorAttackKind:"magic"}),50);
   const generator=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
-  assert.match(generator,/if\(!h&&\(survivorTaiwanDamage===0\|\|/);
+  assert.match(generator,/if\(!h&&!\(survivorSettled>0\)\)return/);
   assert.match(generator,/survivorLexDamage\(this,e,survivorSettled,s\)/);
 });
 
@@ -3388,7 +3378,7 @@ test("Magic Rod reacts to a classified Elder Willow Fire Bolt and leaves other h
   assert.equal(abilities.survivorTryElderWillowBolt(game, enemy, 50, () => 0), true);
   game.time = 6.5;
   events[1].callback();
-  assert.deepEqual(hits, [{amount: 20, source: enemy, fixed: false, element: "fire", normal: false, ranged: false, area: false}]);
+  assert.deepEqual(hits, Array(3).fill({amount: 43, source: enemy, fixed: false, element: "fire", normal: false, ranged: false, area: false}));
 });
 
 test("Removed crafting and reflection leave valid prerequisites for combat skills", () => {
@@ -3663,7 +3653,7 @@ test("Beast Strafing requires explicit Hunter Spirit and consumes Double Strafe 
  const hits=[],queue=[];
  const bow=registry.double_strafe.create();bow.mod=()=>({dmg:0,reach:0,hit:{}});
  const target={x:64,y:0,def:{id:"smokie"}},invalid={x:64,y:0,def:{id:"poring"}};
- const game={time:1,zeny:0,player:{x:0,y:0},stats:{atk:100,str:20,ext:{renewalFrontAtk:{melee:40,ranged:60},renewalLoadout:{complete:true}}},loadout:{weapon:{wtype:"활"}},schedule:(delay,run)=>queue.push(run),damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit}),fxRoom:()=>false};
+ const game={time:1,zeny:0,player:{x:0,y:0},stats:{atk:100,atkRanged:120,str:20,ext:{renewalFrontAtk:{melee:40,ranged:60},renewalLoadout:{complete:true,weaponType:"Bow"}}},loadout:{weapon:{wtype:"활"}},schedule:(delay,run)=>queue.push(run),damageEnemy:(enemy,damage,hit)=>hits.push({enemy,damage,hit}),fxRoom:()=>false};
  const w={id:"beast_strafing",element:"neutral",reach:()=>288,mod:()=>({dmg:0,hit:{}})};
  assert.equal(abilities.survivorBeastStrafing(game,w,target),false);
  assert.equal(abilities.survivorGrantSpirit(game,"ro_sl_hunter",10),true);
@@ -3672,10 +3662,10 @@ test("Beast Strafing requires explicit Hunter Spirit and consumes Double Strafe 
  assert.equal(game.survivorBeastComboUntil,3);
  assert.equal(abilities.survivorBeastStrafing(game,w,invalid),false);
  assert.equal(abilities.survivorBeastStrafing(game,w,target),true);
- assert.equal(hits[0].damage,210);
+ assert.equal(hits[0].damage,252);
  assert.equal(hits[0].hit.survivorWeaponRange,"ranged");
- assert.equal(hits[0].hit.survivorWeaponFrontShare,.4);
- assert.equal(hits[0].hit.survivorWeaponBaseAtk,100);
+ assert.equal(hits[0].hit.survivorWeaponFrontShare,.5);
+ assert.equal(hits[0].hit.survivorWeaponBaseAtk,120);
  assert.equal(abilities.survivorBeastStrafing(game,w,target),false);
  game.time=11;assert.equal(abilities.survivorSpiritActive(game,"ro_sl_hunter"),false);
 });
@@ -5090,3 +5080,43 @@ test("Flying Kick rechecks extra targets from the landing point without moving t
   assert.equal(abilities.survivorLevelCard({basicAttack:"atk_basic"},"atk_basic"),true);
   assert.equal(abilities.survivorLevelCard({basicAttack:"atk_basic"},"heal"),false);
  });
+
+test("custom priority includes automatic support and falls through until it is ready",()=>{
+ const game={time:1,basicAttack:"atk_rod",loadout:{survivorCastRules:{heal:{priority:1,interval:3.5},firebolt:{priority:2}}}};
+ const active=()=>true,events=[];
+ game.weapons=["firebolt","heal","atk_rod"].map(id=>({id,update(dt,g){
+   if(!renewalCanUseAttackChannel(g,this,active))return;
+   if(renewalCommitAttackRecovery(g,.14)){
+     events.push(id);
+     (g.survivorLastCast??={})[id]=g.time;
+   }
+ }}));
+ for(const time of [1,1.1,1.2,1.4,4.5]){
+   game.time=time;
+   renewalPriorityWeaponUpdate(game,.02,active);
+ }
+ assert.deepEqual(events,["heal","firebolt","atk_rod","heal"]);
+});
+
+test("configured basics share ASPD 193 priority and interval across weapon changes",()=>{
+ for(const speed of [1,2,3])for(const priority of [1,2,3]){
+  const casts=[],isAttack=id=>id==="bash";
+  const game={basicAttack:"atk_sword",time:0,survivorSkillStreak:2,survivorLastCast:{},
+   loadout:{survivorCastRules:{basic:{priority,interval:.7},bash:{priority:2,interval:.5}}}};
+  game.weapons=["atk_sword","bash"].map(id=>({id,update(dt,g){
+   if(!renewalCanUseAttackChannel(g,this,isAttack)||!renewalCommitAttackRecovery(g,.14))return;
+   const key=this.id===g.basicAttack?"basic":this.id;
+   casts.push([key,g.time]);g.survivorLastCast[key]=g.time;
+  }}));
+  for(let frame=0;frame<600;frame++){
+   if(frame===10)game.weapons[0].id=game.basicAttack="atk_bow";
+   game.time=frame*speed/60;renewalPriorityWeaponUpdate(game,speed/60,isAttack);
+  }
+  assert.equal(casts[0][0],priority===1?"basic":"bash");
+  for(const key of ["basic","bash"]){
+   const times=casts.filter(([id])=>id===key).map(([,t])=>t);
+   assert.ok(times.length>8);
+   for(let i=1;i<times.length;i++)assert.ok(times[i]-times[i-1]>=game.loadout.survivorCastRules[key].interval-1e-9);
+  }
+ }
+});

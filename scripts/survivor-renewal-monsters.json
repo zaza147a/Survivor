@@ -804,6 +804,11 @@
           "Item": "Archer_Skeleton_Card",
           "Rate": 1,
           "StealProtected": true
+        },
+        {
+          "Item": "Bow",
+          "Rate": 150,
+          "Source": "https://www.divine-pride.net/database/monster/1016#twRO-2023"
         }
       ],
       "MvpDrops": [],
@@ -1478,6 +1483,11 @@
           "Item": "Elder_Wilow_Card",
           "Rate": 1,
           "StealProtected": true
+        },
+        {
+          "Item": "Wooden_Mail_",
+          "Rate": 30,
+          "Source": "https://www.divine-pride.net/database/monster/1033#twRO-2023"
         }
       ],
       "MvpDrops": [],
@@ -3067,6 +3077,11 @@
           "Item": "Pirate_Skel_Card",
           "Rate": 1,
           "StealProtected": true
+        },
+        {
+          "Item": "Bandana",
+          "Rate": 250,
+          "Source": "https://www.divine-pride.net/database/monster/1071#twRO-2023"
         }
       ],
       "MvpDrops": [],
@@ -4791,6 +4806,11 @@
           "Item": "Dokebi_Card",
           "Rate": 1,
           "StealProtected": true
+        },
+        {
+          "Item": "Club",
+          "Rate": 300,
+          "Source": "https://www.divine-pride.net/database/monster/1110#twRO-2023"
         }
       ],
       "MvpDrops": [],

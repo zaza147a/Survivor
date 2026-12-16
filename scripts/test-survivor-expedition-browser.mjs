@@ -284,16 +284,8 @@ export const expeditionQA = {
   if(["eddga","kraken","amon_ra"].includes(mvpId))
     assert.equal(await page.locator('#stg-detail .mvp[data-mob="'+mvpId+'"]').count(),1);
   await page.getByRole("button", {name: "出發", exact: true}).click();
-  if (["geffen", "goblin_camp", "pyramid"].includes(stage)) {
-    const options = page.locator("#npc-text .diff-t3 input[data-t3]");
-    await options.first().waitFor({state:"attached"});
-    assert.ok(await page.locator("#npc-text .diff-gs").isHidden());
-    for (const option of await options.all()) {
-      assert.ok(await option.isEnabled(), "Fresh characters may select difficulty modifiers");
-      await option.check();
-    }
-    for (const option of await options.all()) await option.uncheck();
-  }
+  await page.locator("#solo-expedition-source").waitFor({state:"visible"});
+  assert.equal(await page.locator("#npc-text .diff-t3,#npc-text [data-t3],#npc-text .diff-reward").count(),0);
   assert.equal(await page.locator("#solo-expedition-stages").count(),0);
   await page.locator("#solo-expedition-source").selectOption(sourceId);
   await page.locator("#solo-expedition-final").selectOption(mvpId);

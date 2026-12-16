@@ -32,8 +32,8 @@ function monster(id){
   const png=readFileSync(resolve(root,image));
   const row=mobs[id]={name:q.d(def.name),en:m.Name,num:m.Id,lv:m.Level,hp:m.Hp,base:m.BaseExp,job:m.JobExp,mvp:m.MvpExp,def:m.Defense,mdef:m.MagicDefense,
     element:m.Element,rank:m.ElementLevel,race:races[m.Race],size:{Small:'小型',Medium:'中型',Large:'大型'}[m.Size],image,frame:atlas.frames[0].slice(0,4),width:png.readUInt32BE(16),height:png.readUInt32BE(20),drops:[]};
-  const available=q.rollRenewalDrops(m,q.survivorOriginalDropItems,{rng:()=>0});
-  for(const drop of m.Drops){
+  const available=q.rollRenewalDrops(m,q.survivorOriginalDropItems,{rng:()=>0,mvpReward:true});
+  for(const drop of [...m.Drops,...(m.Modes?.Mvp?m.MvpDrops:[])]){
     const item=q.survivorOriginalDropItems[drop.Item];
     if(!item)continue;
     const key=item.Id,card=item.category==='card',type=card?'cards':'gear';
@@ -42,7 +42,7 @@ function monster(id){
     const info=(card?manifest.cards:manifest.items)[key];
     if(card&&row.drops.some(d=>d.type===type&&d.key===key))continue;
     const collection=card?cards:gear;
-    collection[key]??={name:info.name,slot:slots[entry.compound??entry.slot],image:'assets/'+(info.image??info.art??info.icon),desc:info.description??[],sockets:entry.cardSlots};
+    collection[key]??={name:info.name,slot:info.headLabel??slots[entry.compound??entry.slot],image:'assets/'+(info.image??info.art??info.icon),desc:info.description??[],sockets:entry.cardSlots};
     row.drops.push({type,key,rate:card?cardDropRate(m):drop.Rate});
   }
 }

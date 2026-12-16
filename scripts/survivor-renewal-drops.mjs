@@ -1,3 +1,16 @@
+// Relative weights of the five equipment grades, in tenths. Roll after
+// the drop succeeds, once per item regardless of enemy, map or item level.
+const equipmentWeights=[550,250,130,66,15];
+const totalWeight=equipmentWeights.reduce((sum,n)=>sum+n,0);
+export function rollRenewalEquipmentQuality(rng=Math.random){
+  let roll=rng()*totalWeight;
+  for(const [grade,weight] of equipmentWeights.entries()){
+    if(roll<weight)return grade;
+    roll-=weight;
+  }
+  return equipmentWeights.length-1;
+}
+
 // Resolve a monster's original drop rolls without creating junk inventory entries.
 // Rates are in units of 1/10000; custom card rates are applied once per monster.
 export const cardDropRate = monster => monster.Modes?.Mvp === true ? 5 : 20;

@@ -432,6 +432,132 @@
         100
       ],
       "sha256": "73100722b4c803d46b323c4bad4bf230944f6d757575f305eb4db8fef8e2d369"
+    },
+    "1205.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/目磐.bmp",
+      "sourceSha256": "32cfb3bf51ccdead62e4c439bea01323fb490a4eff59593b94cbac338798269f",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "cf18256b1747019039779bf14454b7f42c61758207469bf169af24eeb8be3389"
+    },
+    "1205_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/目磐.bmp",
+      "sourceSha256": "73903e543f36996a3a8ac71cf4ca06cbe10c2716b134519260c1d272b9c282ee",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "dd5031435e206fb9a738d04b9f708996b34a723f6604ebcaee8e508b3e8efc68"
+    },
+    "1366.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/扼捞飘喀角沸.bmp",
+      "sourceSha256": "208d08bce28a08b626a960358fb6129455debdcd9f3c3d96b634ec7a3eb942af",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "677954d86f6e811c9a87ec0f68d88c4d57631863f2dfd66c0cecef38a1f25387"
+    },
+    "1366_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/扼捞飘喀角沸.bmp",
+      "sourceSha256": "e0faac4127b002601bb2376711fcda12e9617bfddf59315f2c3370335f560aa3",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "d1219bc9062a0f7d6767ee26d2d134978bc684ab6976a35b72afcc29e272413b"
+    },
+    "1387.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/扁埃飘咀胶.bmp",
+      "sourceSha256": "b8e686e4f678ca86e342745226932b41712ba7f63077567131891a945ca7cfcf",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "ad4566b97a5e98283f7fc93c7c55ab3964db8f3a93c5761cc492d4bbaadfa2ff"
+    },
+    "1387_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/扁埃飘咀胶.bmp",
+      "sourceSha256": "9de16df4a4a515ad0f6d3481ec578ef62d2d3d4a4a4d9c9fe5c09b40e24e3f2e",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "65cca743e7f7d554f6d9deae390ac62db1bd86023e73060113ff240df8002d38"
+    },
+    "2147.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/扼款靛滚努矾.bmp",
+      "sourceSha256": "708762311b3f32bf66a7d7ebfc8b4e9c7e46270b18de5a8b3e9aa121338a1dca",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "ee4c5f686f238ab371b4130181e1acf2e64c27ad313656ce2a96570e9d623fe2"
+    },
+    "2147_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/扼款靛滚努矾.bmp",
+      "sourceSha256": "0409f8a8b016b546e4a1de0291ab33ec66dc78e84f716c416d7b7c2bf1c0776b",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "13bb0775d1914cb4adc7adcf66c0f16e81d8ae7fa4284a5f74e0fa1212457134"
+    },
+    "2267.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/淬硅.bmp",
+      "sourceSha256": "706a20ae474ffa5e6d73f7479cb7c77ff93f035c5c5c8e7702502d39cfab330d",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "a8d2d0abb73220e4ca143254fca7ae44bdb7a1e9cc848870ac7f7482bd1b8bee"
+    },
+    "2267_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/淬硅.bmp",
+      "sourceSha256": "31294bc55e0f971312ed217573620a6e9f42083c3559f242ea29a2536e9b58ab",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "d79674b4916c0f749cb41178baef5891076cc912d275622857b95eab26df2b75"
+    },
+    "5125.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/玫荤狼涝嘎勉.bmp",
+      "sourceSha256": "18a1747694a79c935a60d8e46cd85280907a672182f614f4309bd7403ba4083a",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "962bb4be899c80d01499c671e805b931fb66151b23fb3d5ed4bfd3c2892f9b3e"
+    },
+    "5125_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/玫荤狼涝嘎勉.bmp",
+      "sourceSha256": "311220c4bd39ffde042d021c312b43cbb4494d26f41a7dedfe49fc8db6f7b6be",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "d4a1a3329d736d422c7b942d31588676a29a6214e01027561225182bc7f1fd25"
+    },
+    "21001.png": {
+      "source": "texture/蜡历牢磐其捞胶/item/农扼胶唱具.bmp",
+      "sourceSha256": "af44c91a8b8aadbfa7262eef2a2d10c188ef4617e12a97f16fc02e0039277159",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "186e2abec9e59949fe4f75ccebc25a21a1cbef22330c456b1a90fe8b5397bc6d"
+    },
+    "21001_art.png": {
+      "source": "texture/蜡历牢磐其捞胶/collection/农扼胶唱具.bmp",
+      "sourceSha256": "711b3d1439c56178500d425d03d4a6b2e6681781cc2932154020775a549bc707",
+      "size": [
+        75,
+        100
+      ],
+      "sha256": "d4b6b38778a61f57fb9829a99f4c6ec25dfe43f5ee59e2479691ec6870ff7341"
     }
   }
 }
