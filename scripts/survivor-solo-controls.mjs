@@ -26,6 +26,23 @@ function normalizeSkillRules(value) {
   )]));
 }
 
+function normalizeCastRules(value) {
+  if (!record(value)) return {};
+  const result = {};
+  for (const [key, rules] of Object.entries(value)) {
+    if (!validId(key) || !record(rules) || key === "__proto__") continue;
+    const clean = {};
+    for (const [id, rule] of Object.entries(rules)) {
+      if (!validId(id) || !record(rule) || id === "__proto__") continue;
+      const priority = Number.isSafeInteger(rule.priority) && rule.priority > 0 ? rule.priority : 0;
+      const interval = Number.isFinite(rule.interval) && rule.interval > 0 ? rule.interval : 0;
+      if (priority || interval) clean[id] = {priority, interval};
+    }
+    if (Object.keys(clean).length) result[key] = clean;
+  }
+  return result;
+}
+
 function normalizePriorities(value) {
   return record(value) ? Object.fromEntries(
     Object.entries(value)
@@ -42,6 +59,7 @@ export function soloSettings(value = {}) {
     retry: value?.retry === true,
     priorities: normalizePriorities(value?.priorities),
     aspectPriorities: normalizePriorities(value?.aspectPriorities),
+    castRules: normalizeCastRules(value?.castRules),
     skillRules: normalizeSkillRules(value?.skillRules),
     chestPriorities: normalizePriorities(value?.chestPriorities),
     chestRules: normalizeSkillRules(value?.chestRules),

@@ -23,7 +23,7 @@ test("supports 3× independently of farming, automatic cards and retries", () =>
   const storage = memoryStorage({
     "survivor-solo.automation.v1": JSON.stringify({speed: 3, mode: "smart", autoCards: false, retry: true}),
   });
-  assert.deepEqual(readSoloSettings(storage), {speed: 3, mode: "smart", autoCards: false, retry: true, priorities: {}, aspectPriorities: {}, skillRules: {}, chestPriorities: {}, chestRules: {}, autoSellQuality: -1, attackDisabled: {}, supportDisabled: {}, supportPriorities: {}});
+  assert.deepEqual(readSoloSettings(storage), {speed: 3, mode: "smart", autoCards: false, retry: true, priorities: {}, aspectPriorities: {}, castRules: {}, skillRules: {}, chestPriorities: {}, chestRules: {}, autoSellQuality: -1, attackDisabled: {}, supportDisabled: {}, supportPriorities: {}});
 });
 
 test("auto card priority stays per job and only ranks skills in the current hand", () => {
@@ -217,4 +217,14 @@ test("each skill and basic attack keeps its own upgrade order after reload",()=>
  assert.equal(pick(offers[0]),offers[1]);
  assert.equal(pick(offers[3]),offers[2]);
  assert.equal(pickSkillUpgrade(offers,offers[1],{},["area"],c=>c.id),offers[0]);
+});
+
+test("per-character cast intervals and priority are independent from card settings",()=>{
+ const key="survivor-solo.automation.v1";
+ const prefs=readSoloSettings(memoryStorage({[key]:JSON.stringify({castRules:{
+   "hero-mage":{firebolt:{priority:1,interval:4.5},coldbolt:{priority:2},bad:{priority:1.1,interval:-3}},
+   "other-mage":{firebolt:{interval:10}}}})}));
+ assert.deepEqual(prefs.castRules["hero-mage"],{firebolt:{priority:1,interval:4.5},coldbolt:{priority:2,interval:0}});
+ assert.equal(prefs.castRules["other-mage"].firebolt.interval,10);
+ assert.deepEqual(prefs.skillRules,{});
 });

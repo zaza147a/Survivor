@@ -863,6 +863,7 @@ function survivorAttachRecovery(game){
   };
   game.survivorCommitAttack=weapon=>{
     if(weapon.id!==game.basicAttack&&!survivorAttackCard(weapon.id)&&!survivorAutomaticSupport(weapon.id))return;
+    if(game.loadout?.survivorCastRules?.[weapon.id]?.interval)(game.survivorLastCast??={})[weapon.id]=game.time;
     const delay=survivorSkillSharedDelay(game,weapon);
     survivorFusionCost(game,weapon);
     const interval=survivorActionInterval(game);
@@ -1657,7 +1658,7 @@ function survivorOriginalMvpBrain(enemy){
          'a.hidden=solo;As("solo-options-pane").hidden=!solo;As("opt-defaults").hidden=solo;'
          'if(solo){survivorRenderSkillOptions();return}if(ki==="sound")'),
         ('{id:"lang",label:"Idioma"},', ''),
-        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u)),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
+        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorCastRules:survivorCastRules(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u)),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
         ('addFx(e,t=!1){this.fx.push(e)', 'addFx(e,t=!1){if(!e)return;this.fx.push(e)'),
         ('configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);return w}', 'configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);if(survivorAttackCard(w.id)||survivorAutomaticSupport(w.id))w.survivorBaseRank=survivorBaseSkillRank(this,w);survivorApplyNativeSkillRank(this,w);survivorWrapPaceCards(w);return w}'),
         ('for(const O of n.starts){if(we[O.skill]?.coffeeKind==="deity")continue;',
@@ -1672,10 +1673,10 @@ function survivorOriginalMvpBrain(enemy){
          'this.passives=new Map((e.passives??[]).filter(([id])=>survivorRenewalAllowed(id))),'
          'this.passiveRank=new Map((e.passiveRank??[]).filter(([id])=>survivorRenewalAllowed(id)))'),
         ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);survivorRestoreMonkCombo(this,e.survivorMonkCombo);survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);survivorRestoreField(this,e.survivorActiveField);survivorRestoreAttackElements(this,e.survivorAttackElements);this.survivorHindsightChoice=e.survivorHindsightChoice;this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
-        ('this.time=e.time,this.level=e.level', 'this.time=e.time,renewalRestoreAttackRecovery(this,e.survivorAttackReadyAt),this.level=e.level'),
+        ('this.time=e.time,this.level=e.level', 'this.time=e.time,this.survivorLastCast=Object.fromEntries(Object.entries(e.survivorLastCast??{}).filter(([,v])=>Number.isFinite(v)&&v>=0&&v<=this.time)),renewalRestoreAttackRecovery(this,e.survivorAttackReadyAt),this.level=e.level'),
         ('r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)', 'survivorApplyNativeSkillRank(this,r);r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)'),
         ('return{v:1,savedAt:Date.now(),stage:this.stageId',
-         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition}:{}),...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorMonkCombo?.until>this.time?{survivorMonkCombo:this.survivorMonkCombo}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
+         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorMonkCombo?.until>this.time?{survivorMonkCombo:this.survivorMonkCombo}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
         ('(1-k.left/Math.max(.01,k.total)).toFixed(3)',
          '(Number.isFinite(k.left)?1-k.left/Math.max(.01,k.total):0).toFixed(3)'),
         ('M.querySelector(".bt").textContent=E?"":String(Math.ceil(k.left))',
@@ -1924,6 +1925,15 @@ function survivorTradePrice(characterId,price,direction){
     armory = replace_once(armory, 'c.zeny-=Ml', 'c.zeny-=price(l)')
     source = source[:armory_start] + armory + source[armory_end:]
 
+
+    # Strip tier-three challenge controls and discard their flags on new and resumed runs.
+    source=replace_section(source,'const Br=[{key:"bossUp"', 'const wN=.2,', 'const Br=[];')
+    source=replace_section(source,'function Cu(a){return(a.bossUp', 'function xN(a)', 'function Cu(){return 0}function kN(){return 0}')
+    source=replace_once(source,'function Sn(a,e=!1){const t={...a};','function Sn(a,e=!1){const t=xN(a);')
+    source=replace_once(source,'this.t3Loot=!this.endless&&xn(this.stageId)>=Oi','this.t3Loot=false')
+    source=replace_section(source,',p=!n&&xn(e)>=Oi;for(const B of Br)', ';qe(d(n?"Subidas"', ',C=""')
+    source=replace_section(source,'const U=document.querySelector("#npc-text .diff-t3")','for(const B of document.querySelectorAll("#npc-text .diff [data-bank]"))','};')
+    source=replace_once(source, """,document.querySelector('#npc-text [data-out="drop"]').textContent=`×${Qe(Dr(o),2)}`""", "")
 
     # The original tooltip compares independent cooldown with a different legacy timer.
     start=source.index('const y=r.finalCooldown(a),p=1-y/')
@@ -2630,6 +2640,9 @@ for (const [id, node] of Object.entries(Js)) {
         .solo-skill-grid .solo-carry input { width:16px;height:16px;margin:0;accent-color:#09815b }
         .solo-skill-grid.solo-support { grid-template-columns:3.2rem minmax(0,1fr) 4.5rem }
         .solo-support.solo-skill-heading span:empty {display:none}
+        .solo-cast-settings {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;padding:5px 8px;background:#edf4ff;border-radius:6px;color:#23457c}
+        .solo-cast-settings label {display:inline-flex;align-items:center;gap:5px;font-weight:600}
+        .solo-skill-grid .solo-cast-settings input {width:4.4rem;font-weight:400}
         .solo-aspects { grid-column:2/-1;color:#254582; }
         .solo-aspects summary {cursor:pointer;padding:6px 0;font-weight:bold}
         .solo-aspects small {display:block;font-size:12px;line-height:1.5;color:#435475;white-space:normal}

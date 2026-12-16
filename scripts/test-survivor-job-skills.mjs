@@ -5080,3 +5080,20 @@ test("Flying Kick rechecks extra targets from the landing point without moving t
   assert.equal(abilities.survivorLevelCard({basicAttack:"atk_basic"},"atk_basic"),true);
   assert.equal(abilities.survivorLevelCard({basicAttack:"atk_basic"},"heal"),false);
  });
+
+test("custom priority includes automatic support and falls through until it is ready",()=>{
+ const game={time:1,basicAttack:"atk_rod",loadout:{survivorCastRules:{heal:{priority:1,interval:3.5},firebolt:{priority:2}}}};
+ const active=()=>true,events=[];
+ game.weapons=["firebolt","heal","atk_rod"].map(id=>({id,update(dt,g){
+   if(!renewalCanUseAttackChannel(g,this,active))return;
+   if(renewalCommitAttackRecovery(g,.14)){
+     events.push(id);
+     (g.survivorLastCast??={})[id]=g.time;
+   }
+ }}));
+ for(const time of [1,1.1,1.2,1.4,4.5]){
+   game.time=time;
+   renewalPriorityWeaponUpdate(game,.02,active);
+ }
+ assert.deepEqual(events,["heal","firebolt","atk_rod","heal"]);
+});

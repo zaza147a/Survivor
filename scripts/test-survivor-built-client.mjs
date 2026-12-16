@@ -1873,6 +1873,45 @@ function loadExpeditionMap(mapName) {
   };
 }
 
+function verifyCastSettings(){
+  const c=q.survivorPreviewCharacter("swordsman");c.level=99;
+  const create=()=>new q.Is(app,q.Oc(c),{},{...q.yg(c),survivorAttackRanks:{bash:10,magnum:10},
+    survivorCastRules:{bash:{priority:2,interval:4.5},magnum:{priority:1,interval:8}},
+    survivorExpeditionVersion:1,survivorExpedition:{sourceId:"moc_pryd06",finalId:"amon_ra"}},events,"pyramid");
+  const game=create();
+  const boss=game.spawnBoss("amon_ra",game.player.x+40,game.player.y);
+  game.spawnHold=true;game.god=true;game.expNext=1e12;
+  for(const id of ["bash","magnum"])game.addWeapon(id,false);
+  const casts=[],commit=game.survivorCommitAttack;
+  game.survivorCommitAttack=w=>{casts.push([w.id,game.time]);commit(w)};
+  game.weapons.forEach(w=>w.timer=0);
+  for(let i=0;i<900;i++){
+    boss.x=game.player.x+40;boss.y=game.player.y;boss.hp=boss.maxHp;
+    game.tick(1/30);
+  }
+  assert.deepEqual(casts.slice(0,3).map(([id])=>id),["magnum","bash",game.basicAttack]);
+  for(const [id,rule] of Object.entries(game.loadout.survivorCastRules)){
+    const times=casts.filter(([key])=>key===id).map(([,t])=>t);
+    assert.ok(times.length>=3,id);
+    for(let i=1;i<times.length;i++)assert.ok(times[i]-times[i-1]>=rule.interval-1e-9,id);
+    const weapon=game.weapons.find(w=>w.id===id);
+    const rows=new Map(q.survivorTimingRows(game,weapon));
+    assert.equal(rows.get("施放優先"),rule.priority);
+    assert.ok(q.survivorReadyClock(game,weapon).left>=times.at(-1)+rule.interval-game.time);
+  }
+  const saved=JSON.parse(JSON.stringify(game.snapshot()));
+  assert.deepEqual(saved.survivorLastCast,game.survivorLastCast);
+  const resumed=create();
+  resumed.restore({...saved,difficulty:{...saved.difficulty,bossUp:1,revenge:1,totem:1,caster:1}});
+  assert.deepEqual(resumed.survivorLastCast,saved.survivorLastCast);
+  assert.equal(resumed.survivorCanAttack({id:"bash"}),false);
+  assert.equal(resumed.t3Loot,false);
+  assert.equal(resumed.t3n,0);
+  for(const flag of ["bossUp","revenge","totem","caster"])assert.equal(resumed.difficulty[flag],0);
+  console.log("CAST_RULES_AND_LEGACY_FLAGS_OK");
+  resumed.destroy();game.destroy();
+}
+
 function verifyBasicAttackRotation(){
   for(const [job,skills] of [["swordsman",["bash"]],["mage",["soul_strike"]],["archer",["double_strafe"]],["merchant",["mammonite"]],["dancer",[]],["bard",[]]]){
     const c=q.survivorPreviewCharacter(job,skills);c.level=99;
@@ -1974,7 +2013,7 @@ function verifyIncomingHp(){
 }
 
 function verifyMvpRecovery(game,boss,create){
-  if(boss.def.id==="amon_ra"){verifyIncomingHp();verifyBasicAttackRotation();}
+  if(boss.def.id==="amon_ra"){verifyIncomingHp();verifyBasicAttackRotation();verifyCastSettings();}
   const id=boss.def.id,delay=id==="amon_ra"?10:5;
   const choose=q.RenewalMvpScheduler.prototype.choose;
   let resumed;
