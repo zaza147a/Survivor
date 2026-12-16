@@ -1310,10 +1310,11 @@ test("battle save preserves required attack recovery and independent cooldowns",
  assert.equal(renewalCommitAttackRecovery(original,.14,.5),true);
  const bash={timer:1.2,cdTotal:2,waiting:false};
  const saved=JSON.parse(JSON.stringify({
-  time:10.25, readyAt:original.survivorAttackReadyAt, ...renewalSaveWeaponCooldown(bash),
+  time:10.25, readyAt:original.survivorAttackReadyAt, supportReadyAt:10.8, ...renewalSaveWeaponCooldown(bash),
  }));
  const resumed={time:saved.time};
- renewalRestoreAttackRecovery(resumed,saved.readyAt);
+ renewalRestoreAttackRecovery(resumed,saved.readyAt,saved.supportReadyAt);
+ assert.equal(resumed.survivorSupportReadyAt,10.8);
  const weapon={timer:0,cdTotal:0,waiting:true};
  renewalRestoreWeaponCooldown(weapon,saved);
  assert.deepEqual(weapon,bash);
@@ -1324,6 +1325,7 @@ test("battle save preserves required attack recovery and independent cooldowns",
  assert.deepEqual(renewalSaveWeaponCooldown({...bash,waiting:true}),{});
  assert.deepEqual(renewalSaveWeaponCooldown({...bash,casting:{}}),{});
  renewalRestoreAttackRecovery(resumed,undefined);
+ assert.equal(resumed.survivorSupportReadyAt,0);
  assert.equal(renewalAttackRecoveryReady(resumed),true);
  renewalRestoreWeaponCooldown(weapon,{survivorCooldownLeft:3,survivorCooldownTotal:2});
  assert.deepEqual(weapon,bash);
@@ -1512,6 +1514,43 @@ test("Rogue can cast one copied cross-job attack at its saved rank",()=>{
  assert.deepEqual({...abilities.survivorConfiguredAttackRanks({...saved,plagiarismSkill:"chain_combo"},"단검",false)},inherited);
 });
 
+test("Renewal cards exclude inherited volley, speed, duration and status rolls",()=>{
+  const checked=[];
+  for(const [id,skill] of Object.entries(renewal)){
+    if(!abilities.survivorAttackCard(id)||!registry[id]?.create)continue;
+    const weapon=registry[id].create(), aspects=weapon.upgradeAspects();
+    checked.push(id);
+    assert.ok(aspects.length>0,id);
+    assert.ok(aspects.every(key=>["dmg","area","targets","reach","cd"].includes(key)),id);
+    assert.equal(aspects.includes("targets"),abilities.survivorMultiTargetSkill(id,skill),id);
+    assert.equal(weapon.rollPart(0,undefined,false,Infinity,false,new Set(aspects)),null,id);
+    assert.equal(weapon.effects.length,0,id);
+    assert.ok(!weapon.dmgSpeed&&!weapon.dmgRider,id);
+  }
+  assert.ok(checked.length>=100);
+  assert.deepEqual([...registry.arrow_shower.create().upgradeAspects()].sort(),["area","dmg"]);
+  assert.ok(registry.blitz_beat.create().upgradeAspects().includes("cd"));
+});
+
+test("Arrow Shower restores useful upgrades without obsolete volleys or stale picks",()=>{
+  const w=registry.arrow_shower.create();
+  const dmg={aspect:"dmg",amount:.2,rarity:0}, count={aspect:"count",amount:3,rarity:0};
+  w.applyUpgrade({rarity:0,parts:[count,dmg]});
+  const saved=w.saveState(), restored=registry.arrow_shower.create();
+  restored.loadState(saved);
+  assert.equal(saved.up.count,3);
+  assert.equal(restored.rank,saved.rank);
+  assert.equal(restored.up.dmg,.2);
+  assert.equal(restored.up.count,0);
+  assert.deepEqual(Array.from(restored.history,p=>p.aspect),["dmg"]);
+  assert.equal(restored.upgradeSummary({count:3}).length,1);
+  const game={weapons:[restored],banished:new Set(),freshChoices:()=>[],rollChoices:()=>["reroll"]};
+  const offer=upgrade=>({id:w.id,rank:restored.rank+1,upgrade});
+  const resume=level=>Array.from(abilities.survivorRestoredLevelChoices(game,{level}));
+  assert.deepEqual(resume([offer(count),offer({parts:[count,dmg]})]),["reroll"]);
+  assert.deepEqual(resume([offer(count),offer(dmg)]),[offer(dmg)]);
+});
+
 test("resumed level-up offers respect current skill eligibility and saved upgrade ranks",()=>{
  const bash={id:"bash",rank:3,isNew:false,upgrade:{dmg:.1}};
  const double={id:"double_strafe",rank:1,isNew:true};
@@ -1676,7 +1715,15 @@ test("Grimtooth without Hiding applies one hit per valid splash target",()=>{
  assert.equal(hits[2].hit.slow,undefined);
  game.time=5;
  assert.equal(abilities.survivorGrimtooth(game,weapon,renewal.grimtooth,target,5),true);
- assert.equal(abilities.survivorAutomaticSupport("hiding"),true);
+});
+
+test("Stealth prerequisites are unavailable as automatic skills",()=>{
+ for(const id of ["hiding","cloaking"])assert.equal(abilities.survivorAutomaticSupport(id),false);
+ const game={loadout:{survivorSupportRanks:{hiding:2,cloaking:2}},
+  slots:["hiding","raid","cloaking"],weapons:[{id:"hiding"},{id:"raid"},{id:"cloaking"}]};
+ abilities.survivorEquipLoadoutSupports(game);
+ assert.deepEqual(game.slots,["raid"]);
+ assert.deepEqual(game.weapons,[{id:"raid"}]);
 });
 
 test("Renewal Double Attack dagger proc and katar offhand are passive hit profiles",()=>{

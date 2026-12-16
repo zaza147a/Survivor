@@ -2,6 +2,91 @@
 let survivorUi = null;
 let survivorRetryTarget = null;
 let survivorRetryTimer = 0;
+const survivorRetryTotals = new WeakMap();
+const survivorRunSales = new WeakMap();
+const survivorPityAwards = new WeakMap();
+
+function survivorMvpCard(nativeId){
+  const monster=survivorMonsterCatalog[survivorMonsterMapping[nativeId]];
+  const card=mvpCardId(monster,survivorOriginalDropItems);
+  if(card&&Zt[card])return {id:monster.Id,card};
+}
+
+function survivorSettleMvpCards(character,result){
+  if(character.dev||character.id==="dev"||result.skipped||!supportsTimedSoloExpedition(pt[result.stage]))return;
+  const defeated=new Set(result.mvps??[]);
+  for(const [id,count] of Object.entries(result.killsBy??{}))if(count>0)defeated.add(id);
+  const bosses=[...defeated].map(survivorMvpCard).filter(Boolean);
+  if(!bosses.length)return;
+  const {next,guaranteed}=settleMvpCards(Pt().mvpPity,bosses,result.cards);
+  if(guaranteed.length){
+    result.cards.push(...guaranteed);
+    survivorPityAwards.set(result.cards,guaranteed);
+  }
+  return next;
+}
+
+function survivorShowPity(box,nativeId,game){
+  const boss=survivorMvpCard(nativeId);
+  box.hidden=!boss;
+  box.replaceChildren();
+  if(!boss)return;
+  const n=mvpCardMisses(Pt().mvpPity,boss.id);
+  const label=document.createElement("label"),bar=document.createElement("progress");
+  label.textContent=jt(boss.card)+" 保底 · "+n+" / "+mvpCardLimit;
+  bar.max=mvpCardLimit;
+  bar.value=n;
+  bar.setAttribute("aria-label",label.textContent);
+  const hint=document.createElement("strong");
+  if(survivorPityAwards.get(game?.runCards)?.includes(boss.card))hint.textContent="本場保底獲得！進度已重置";
+  else if(game?.survivorLoot?.settled&&game.runCards.includes(boss.card))hint.textContent="本場已出卡，進度已重置";
+  else hint.textContent=n===mvpCardLimit-1?"下次擊敗必得卡片！":"再擊敗 "+(mvpCardLimit-n)+" 次必得，提前出卡即歸零";
+  box.append(label,bar,hint);
+}
+
+function survivorBindLootPanel(){
+  const panel=document.getElementById("solo-loot"), list=panel.querySelector("section");
+  const summary=document.getElementById("solo-loot-summary");
+  let timer, lastGame, lastKey;
+  function render(){
+    const game=W;
+    if(!game?.survivorLoot){panel.hidePopover();return;}
+    const {previous,settled}=game.survivorLoot;
+    const key=[!!settled,game.runLoot.length,game.runCards.length,game.runEggs.length].join(":");
+    const totals=settled??retryLootSnapshot(previous,game);
+    summary.textContent=(settled?"已結算 "+totals.runs+" 場":"第 "+totals.runs+" 場進行中")+
+      " · "+totals.zeny.toLocaleString()+" Zeny"+(totals.sales?"（含販售 "+totals.sales.toLocaleString()+"）":"");
+    if(lastGame===game&&lastKey===key)return;
+    const options=game.script?.survivorExpedition;
+    survivorShowPity(document.getElementById("solo-loot-pity"),options?.finalId??options?.mvpId,game);
+    lastKey=key;
+    lastGame=game;
+    const rows=[];
+    for(const {kind,id,quality,count,sold} of totals.items.values()){
+      const card=kind==="卡片";
+      const row=document.createElement("article"),icon=document.createElement("img");
+      icon.src=card?Ca(id):Ee(id);
+      icon.alt="";
+      const info=document.createElement("span"),detail=document.createElement("small");
+      info.textContent=card?jt(id):to(id,"");
+      detail.textContent=[kind,Ue[quality]?.name,sold?"已售 "+sold:""].filter(Boolean).join(" · ");
+      info.append(detail);
+      const qty=document.createElement("b");
+      qty.textContent="× "+count;
+      row.append(icon,info,qty);
+      rows.push(row);
+    }
+    list.replaceChildren(...(rows.length?rows:["尚未拾取物品"]));
+  }
+  panel.addEventListener("toggle",()=>{
+    clearInterval(timer);
+    lastGame=null;
+    if(panel.matches(":popover-open")){
+      render();
+      timer=setInterval(render,500);
+    }
+  });
+}
 let survivorCardKind = "skill";
 
 function survivorStarterJob(job) {
@@ -28,6 +113,7 @@ function survivorMount() {
     },
     onRetry: survivorScheduleRetry,
   });
+  survivorBindLootPanel();
   for (const button of document.querySelectorAll("#solo-card-kind [data-solo-kind]")) {
     button.onclick = () => {
       if (survivorCardKind === button.dataset.soloKind) return;
@@ -38,7 +124,8 @@ function survivorMount() {
   }
 }
 
-function survivorApplyBattleOptions(game) {
+function survivorApplyBattleOptions(game,previous) {
+  if(survivorNormalRun(game))game.survivorLoot={previous};
   survivorCloseMonsterInfo();
   const relocation=document.getElementById("solo-relocation");
   if(relocation){
@@ -230,7 +317,7 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
   const disabled=new Set(prefs.supportDisabled?.[key]??[]);
   const previous=prefs.supportPriorities?.[key]??[];
   const order=[...new Set([...previous,...Object.keys(ranks)])].filter(id=>Object.hasOwn(ranks,id));
-  help.textContent=order.length?Ju(character)+"｜勾選攜帶技能。"+survivorCastHelp:"目前沒有已學習且可自動施放的輔助技能。";
+  help.textContent=order.length?Ju(character)+"｜增益與治療不占攻擊次數，輔助間隔最短 0.3 秒。控制與減益仍與普攻共用。"+survivorCastHelp:"目前沒有已學習且可自動施放的輔助技能。";
   if(!order.length)return;
   panel.hidden=false;
   reset.hidden=false;
@@ -253,7 +340,7 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
     const src=re.icons.get(we[id].icon);
     if(src){const icon=document.createElement("img");icon.src=src;icon.alt="";name.append(icon);}
     name.append(we[id].name);
-    const description=document.createElement("small");description.className="solo-skill-description";description.textContent=survivorRenewalDescription(id,ranks[id]);name.append(description);
+    const description=document.createElement("small");description.className="solo-skill-description";description.textContent=(survivorUsesSupportChannel(id)?"【獨立輔助】":"")+survivorRenewalDescription(id,ranks[id]);name.append(description);
     const level=document.createElement("span");level.textContent="Lv."+ranks[id];
     const enabled=document.createElement("input");enabled.type="checkbox";enabled.checked=!disabled.has(id);enabled.setAttribute("aria-label","攜帶 "+we[id].name);
     enabled.onchange=()=>{
@@ -562,6 +649,12 @@ function survivorSettle(game, characterId, abandoned) {
   for(const id of ["ro_ht_removetrap","ro_ht_springtrap"]){const button=document.getElementById("solo-"+id);if(button){button.hidden=true;button.onclick=null;}}
   document.getElementById("solo-battle-options").hidden = true;
   const canRetry = !abandoned && survivorNormalRun(game) && characterId !== "dev";
+  const log=game.survivorLoot;
+  document.getElementById("solo-loot-result").hidden=!log||characterId==="dev";
+  if(log&&!log.settled){
+    log.settled=retryLootSnapshot(log.previous,game,survivorRunSales.get(game.runLoot));
+    log.previous=null;
+  }
   document.getElementById("solo-retry-option").hidden = !canRetry;
   if (survivorRetryTarget?.game !== game || !canRetry) {
     survivorRetryTarget = canRetry ? {game, characterId} : null;
@@ -590,7 +683,9 @@ function survivorScheduleRetry() {
     cl();
     ve("gameover");
     try {
-      await Zi(character, null, {...difficulty, survivorExpedition: target.game.script.survivorExpedition}, stageId);
+      const options={...difficulty,survivorExpedition:target.game.script.survivorExpedition};
+      survivorRetryTotals.set(options,target.game.survivorLoot?.settled);
+      await Zi(character,null,options,stageId);
     } catch (error) {
       console.error(error);
       ve("loading");
@@ -671,6 +766,10 @@ function survivorAddExpeditionOptions(stageId) {
   if(!sources.length)return;
   const fields=document.createElement("div"),maps=document.createElement("select"),boss=document.createElement("select");
   const preview=document.createElement("small");
+  const pity=document.createElement("div");
+  pity.className="solo-mvp-pity";
+  const refreshPity=()=>survivorShowPity(pity,boss.value);
+  boss.addEventListener("change",refreshPity);
   preview.setAttribute("aria-live","polite");
   fields.className="solo-map-fields";
   maps.id="solo-expedition-source";
@@ -702,10 +801,11 @@ function survivorAddExpeditionOptions(stageId) {
       boss.append(new Option(d(Xe[row.id].name)+" Lv."+level(row.id)+"（"+label+"）",row.id));
     }
     preview.textContent=source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");
+    refreshPity();
   };
   maps.addEventListener("change",update);
   update();
-  fields.append(field("來源地圖",maps),preview,field("終局首領",boss));
+  fields.append(field("來源地圖",maps),preview,field("終局首領",boss),pity);
   const configure=document.createElement("button");
   configure.type="button";configure.className="ro-btn small";configure.id="solo-loadout";
   configure.textContent="進場配置";
@@ -769,18 +869,21 @@ function survivorActionInterval(game){
 }
 function survivorReadyClock(game,weapon){
   const own = weapon.waiting ? 0 : Math.max(0,weapon.timer||0);
-  const shared = Math.max(0,(game.survivorAttackReadyAt??0)-game.time);
+  const support=survivorUsesSupportChannel(weapon.id);
+  const readyAt=support?game.survivorSupportReadyAt:game.survivorAttackReadyAt;
+  const span=support?game.survivorSupportSpan:game.survivorRecoverySpan;
+  const shared=Math.max(0,(readyAt??0)-game.time);
   const cast=weapon.casting;
   const key=weapon.id===game.basicAttack?"basic":weapon.id;
   const interval=game.loadout?.survivorCastRules?.[key]?.interval??0;
   const planned=Math.max(0,(game.survivorLastCast?.[key]??-Infinity)+interval-game.time);
   const left=Math.max(own,shared,cast?.left??0,planned);
-  const total=Math.max(planned>0?interval:0,own>0?weapon.cdTotal||own:0,shared>0?game.survivorRecoverySpan||shared:0,cast?.total??0);
+  const total=Math.max(planned>0?interval:0,own>0?weapon.cdTotal||own:0,shared>0?span||shared:0,cast?.total??0);
   return {left,fraction: left>1e-9?Math.max(.001,Math.min(1,left/total)):cast?1:0};
 }
 function survivorTimingRows(game,weapon){
   const format=seconds=>Number(seconds.toFixed(3))+" 秒";
-  const interval=survivorActionInterval(game);
+  const interval=survivorUsesSupportChannel(weapon.id)?survivorSupportInterval:survivorActionInterval(game);
   if(weapon.id===game.basicAttack){
     const rule=game.loadout?.survivorCastRules?.basic;
     const rows=[["ASPD",survivorEffectiveRunAspd(game)??"—"],["普攻間隔",format(interval)]];
@@ -797,7 +900,7 @@ function survivorTimingRows(game,weapon){
   const baseDelay=survivorRenewalValue(skill.delay,rank)/1000;
   const delay=survivorSkillSharedDelay(game,weapon);
   const independent=weapon.finalCooldown(game);
-  const rows=[["技能等級","Lv "+rank]];
+  const rows=[["技能等級","Lv "+rank],["施放類型",survivorUsesSupportChannel(weapon.id)?"獨立輔助（最短 0.3 秒）":"與普攻共用"]];
   if(cast>0||skill.cast||skill.fixed){
     const fixed=survivorRenewalValue(skill.fixed,rank)*(game.stats.ext?.renewalLoadout?.castHeal?.fixedCastRate??1)/1000;
     rows.push(["詠唱（變動＋固定）",format(Math.max(0,cast-fixed))+" ＋ "+format(fixed)]);
@@ -815,7 +918,7 @@ function survivorRefreshTiming(game){
   game.survivorNextTiming=game.time+.2;
   const button=document.getElementById("solo-pace");
   if(!button)return;
-  const text="ASPD "+(survivorEffectiveRunAspd(game)??"—")+" ▾";
+  const text="ASPD "+(survivorEffectiveRunAspd(game)??"—");
   if(button.textContent!==text)button.textContent=text;
   const panel=document.getElementById("solo-pace-list");
   if(!panel?.matches(":popover-open"))return;

@@ -31,6 +31,23 @@ export function enemyMultiplier(kind,difficulty,timeMultiplier=1){
   return (1+difficulty/100)*(kind==="mvp"?1:timeMultiplier);
 }
 
+// releaseScene also discards every monster sheet and STR animation, even when
+// its map is in the keep list. Retain one expedition through retries and town.
+const retainedExpedition=new WeakMap();
+export function prepareExpeditionAssets(manager,hub,map,sourceId){
+  const last=retainedExpedition.get(manager);
+  if(!map){
+    if(!last)manager.releaseScene([hub]);
+    return;
+  }
+  if(!last||last.map!==map||last.sourceId!==sourceId||!manager.maps.has(map)){
+    manager.releaseScene([map,hub]);
+    retainedExpedition.set(manager,{map,sourceId});
+  }
+  // The normal loadMap/loadSheets calls still fetch missing or failed assets.
+  manager.parkMap(hub);
+}
+
 export function supportsTimedSoloExpedition(base) {
   return !!base && !base.story && !base.arena && !base.season && !base.throne &&
     Number.isFinite(base.runLength) && base.runLength > 0 && !!base.waves?.length && !!base.bosses?.length;

@@ -246,7 +246,7 @@ def released_map_rows(release):
 def prepare_client(client, ragx_items=None):
     bundle = client / "build" / "main-B5fPZH1M.js"
     source = bundle.read_text(encoding="utf-8")
-    source = 'import {createTimedSoloExpedition,supportsTimedSoloExpedition,timedSoloMvpIds,readySourceMaps,sourceMapFinalCandidates,adaptSourceMapExpedition,pickSourceMonster,ordinaryMonsterGrowth} from "./survivor-expedition.mjs";\n' + source
+    source = 'import {prepareExpeditionAssets,createTimedSoloExpedition,supportsTimedSoloExpedition,timedSoloMvpIds,readySourceMaps,sourceMapFinalCandidates,adaptSourceMapExpedition,pickSourceMonster,ordinaryMonsterGrowth} from "./survivor-expedition.mjs";\n' + source
     release = json.loads((ROOT / "scripts" / "survivor-region-release.json").read_text(encoding="utf-8"))
     source = "const survivorRegionCandidates=" + json.dumps(released_map_rows(release), ensure_ascii=False, separators=(",", ":")) + ";\n" + source
     source += """
@@ -343,7 +343,7 @@ function survivorChooseWaveMonster(game,pool){
 """
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
-        'import {bindSoloControls,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
+        'import {bindSoloControls,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
         'import {renewalMonsterRecord,renewalEffectiveMonsterStats,renewalAttributeRate} from "./survivor-renewal-stats.mjs";\n'
         "const survivorMonsterCatalog = "
         + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"], ensure_ascii=False, separators=(",", ":"))
@@ -368,7 +368,7 @@ function survivorChooseWaveMonster(game,pool){
     )
     # Use exact original equipment IDs; unmapped items retain legacy behavior.
     equipment = json.loads((ROOT / "scripts" / "survivor-renewal-drop-items.json").read_text(encoding="utf-8"))["items"]
-    source = 'import {attemptRenewalSteal,grantRenewalStealReward,rollRenewalEquipmentQuality,rollRenewalDrops,renewalHuntingSpearDrop} from "./survivor-renewal-drops.mjs";\nconst survivorOriginalDropItems=' + json.dumps({key: {k: row[k] for k in ("Id", "category", "npcSell") if k in row} for key,row in equipment.items()}, ensure_ascii=False, separators=(",", ":")) + ";\n" + source
+    source = 'import {attemptRenewalSteal,grantRenewalStealReward,rollRenewalEquipmentQuality,rollRenewalDrops,renewalHuntingSpearDrop,mvpCardLimit,mvpCardId,mvpCardMisses,settleMvpCards} from "./survivor-renewal-drops.mjs";\nconst survivorOriginalDropItems=' + json.dumps({key: {k: row[k] for k in ("Id", "category", "npcSell") if k in row} for key,row in equipment.items()}, ensure_ascii=False, separators=(",", ":")) + ";\n" + source
     # Older saves can own cards outside the current drop pools. Keep the pools unchanged.
     legacy_cards = json.loads((ROOT / "scripts" / "survivor-legacy-cards.json").read_text(encoding="utf-8"))["items"]
     equipment.update(legacy_cards)
@@ -918,7 +918,8 @@ function survivorAttachRecovery(game){
     return false;
   };
   game.survivorApplyStatus=(status,duration,rate=10000,source=null)=>status==="silence"&&game.stats.ext?.songLoki?false:renewalApplyPlayerStatus(game,status,duration,rate,ge,Number.isFinite(source)?source:source?survivorOriginalMonster(source)?.Level:null);
-  game.survivorCanAttack=weapon=>survivorBladeStopAllows(game,weapon.id)&&survivorSteelBodyAllows(game,weapon.id)&&survivorMonkComboReady(game,weapon.id)&&!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,id=>survivorAttackCard(id)||survivorAutomaticSupport(id));
+  game.survivorSupportChannel=survivorUsesSupportChannel;
+  game.survivorCanAttack=weapon=>(weapon.casting||!survivorAutoHealingIds.has(weapon.id)||survivorNeedsHealing(game))&&survivorBladeStopAllows(game,weapon.id)&&survivorSteelBodyAllows(game,weapon.id)&&survivorMonkComboReady(game,weapon.id)&&!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,id=>survivorAttackCard(id)||survivorAutomaticSupport(id));
   game.survivorCastTargeted=aim=>{
     const enemy=aim?.kind==="enemy"?aim.e:null;
     if(enemy&&survivorMvpRows[survivorMonsterMapping[enemy.def?.id]])enemy.survivorMvpCastTargetedAt=game.time;
@@ -929,6 +930,11 @@ function survivorAttachRecovery(game){
     if(game.loadout?.survivorCastRules?.[key]?.interval)(game.survivorLastCast??={})[key]=game.time;
     const delay=Math.max(survivorSkillSharedDelay(game,weapon),(game.sjLockUntil??0)-game.time);
     survivorFusionCost(game,weapon);
+    if(survivorUsesSupportChannel(weapon.id)){
+      game.survivorSupportSpan=Math.max(survivorSupportInterval,delay);
+      game.survivorSupportReadyAt=game.time+game.survivorSupportSpan;
+      return;
+    }
     const interval=survivorActionInterval(game);
     const basic=weapon.id===game.basicAttack;
     if(renewalCommitAttackRecovery(game,interval,delay,basic))game.survivorRecoverySpan=Math.max(interval,delay);
@@ -1190,8 +1196,8 @@ function survivorStatusRows(stats,game=null){
   const rows=[["MaxHP",Math.round(stats.maxHp)]];
   if(game?.basicAttack){
     const scale=survivorAreaScale(game,game.basicAttack);
-    if(survivorProjectileBasics.has(game.basicAttack))rows.push(["普攻彈射（隻）",survivorBounceCount(scale,true)]);
-    else rows.push(["普攻濺射（公尺）",Math.round(300*scale)/100]);
+    const kind=survivorProjectileBasics.has(game.basicAttack)?"ranged":"splash";
+    rows.push(["普攻濺射（公尺）",Math.round(100*survivorSpreadMeters(kind,true,scale))/100]);
   }
   const spheres=game?survivorCardSpiritSpheres(game).length:0;
   if(spheres)rows.push(["氣彈",spheres]);
@@ -1255,7 +1261,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, '!this.script.story&&i!=="endless"&&this.script.waves.length>1',
                           '!this.script.story&&!this.script.survivorExpedition&&i!=="endless"&&this.script.waves.length>1')
     source = replace_once(source, 't=Sn(t,!n);if(e?.difficulty)',
-                          'const survivorExpedition=e?e.survivorExpedition:survivorNewExpedition(s,t?.survivorExpedition);t=Sn(t,!n);delete t.survivorExpedition;if(e?.difficulty)')
+                          'const retryTotals=survivorRetryTotals.get(t),survivorExpedition=e?e.survivorExpedition:survivorNewExpedition(s,t?.survivorExpedition);t=Sn(t,!n);delete t.survivorExpedition;if(e?.difficulty)')
     source = replace_once(source, 'B&&(Ws(),Zi(B,void 0,o,e))',
                           'if(B){const expedition=survivorReadExpeditionOptions();Ws(),Zi(B,void 0,{...o,survivorExpedition:expedition},e)}')
     source = replace_once(source, '}}]);for(const B of document.querySelectorAll("#npc-text .diff [data-speed]"))',
@@ -1698,7 +1704,7 @@ function survivorOriginalMvpBrain(enemy){
         # Grant the existing starter weapon set once; preserve current job auto-equip.
         ('a.starterGiven=!0}function lC(a,e)', 'for(const id of [1101,1601,1701,1501,1201,1301,13101]){const def=Ae[id];if(def&&!a.inventory.some(item=>item.itemId===id&&item.owner===a.id))a.inventory.push({...Lh(id,def.cardSlots),owner:a.id})}a.starterGiven=!0}function lC(a,e)'),
         # Promotion is voluntary and unlocked by Job level, not a map clear.
-        ('function io(a){if((a.stagesCleared??[]).includes("prt_castle"))localActivateSecond(a);', 'function io(a){localActivateSecond(a);'),
+        ('function io(a){if((a.stagesCleared??[]).includes("prt_castle"))localActivateSecond(a);', 'function io(a,runPity){localActivateSecond(a);'),
         ('if(coffeeCastleLocked(s,a)){if(!ce)await os(a.id);return}', 'if(!survivorSolo&&coffeeCastleLocked(s,a)){if(!ce)await os(a.id);return}'),
         # New first-job characters start with ten unallocated skill points.
         ('return e&&rC(s),{level:1,exp:0,jobLevel:1,jobExp:0,talents:{}', 'return e&&rC(s),{level:1,exp:0,jobLevel:11,jobExp:0,talents:{}'),
@@ -1755,10 +1761,10 @@ function survivorOriginalMvpBrain(enemy){
          'this.passives=new Map((e.passives??[]).filter(([id])=>survivorRenewalAllowed(id))),'
          'this.passiveRank=new Map((e.passiveRank??[]).filter(([id])=>survivorRenewalAllowed(id)))'),
         ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);survivorRestoreMonkCombo(this,e.survivorMonkCombo);survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);survivorRestoreField(this,e.survivorActiveField);survivorRestoreAttackElements(this,e.survivorAttackElements);this.survivorHindsightChoice=e.survivorHindsightChoice;this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
-        ('this.time=e.time,this.level=e.level', 'this.time=e.time,this.survivorLastCast=Object.fromEntries(Object.entries(e.survivorLastCast??{}).filter(([,v])=>Number.isFinite(v)&&v>=0&&v<=this.time)),renewalRestoreAttackRecovery(this,e.survivorAttackReadyAt),this.level=e.level'),
+        ('this.time=e.time,this.level=e.level', 'this.time=e.time,this.survivorLastCast=Object.fromEntries(Object.entries(e.survivorLastCast??{}).filter(([,v])=>Number.isFinite(v)&&v>=0&&v<=this.time)),renewalRestoreAttackRecovery(this,e.survivorAttackReadyAt,e.survivorSupportReadyAt),this.level=e.level'),
         ('r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)', 'survivorApplyNativeSkillRank(this,r);r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)'),
         ('return{v:1,savedAt:Date.now(),stage:this.stageId',
-         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorMonkCombo?.until>this.time?{survivorMonkCombo:this.survivorMonkCombo}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
+         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorSupportReadyAt>this.time?{survivorSupportReadyAt:this.survivorSupportReadyAt}:{}),...(this.survivorMonkCombo?.until>this.time?{survivorMonkCombo:this.survivorMonkCombo}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
         ('(1-k.left/Math.max(.01,k.total)).toFixed(3)',
          '(Number.isFinite(k.left)?1-k.left/Math.max(.01,k.total):0).toFixed(3)'),
         ('M.querySelector(".bt").textContent=E?"":String(Math.ceil(k.left))',
@@ -1793,7 +1799,7 @@ function survivorOriginalMvpBrain(enemy){
          'return this.basicAttack&&Tj(this.basicAttack)&&e.push(this.basicAttack),coffeeDeities(this,e).filter(id=>!survivorBanned(this,id))'),
         ('s.length||s.push(X8),s.sort((i,r)=>Number(r.isNew)-Number(i.isNew))', 's.sort((i,r)=>Number(r.isNew)-Number(i.isNew))'),
         ('choose(e){if(this.hand=null,e.id==="potion")',
-         'choose(e){this.hand=null;if(e&&survivorLevelCard(this,e.id)&&(!e.upgrade||survivorAllowedUpgrade(e.upgrade))){if(e.id==="potion")'),
+         'choose(e){this.hand=null;if(e&&survivorLevelCard(this,e.id)&&(!e.upgrade||survivorAllowedUpgrade(e.upgrade,this.weapons.find(w=>w.id===e.id)))){if(e.id==="potion")'),
         ('coffeePassiveLearn(this,e.id);this.pendingLevelUps--',
          'coffeePassiveLearn(this,e.id);}this.pendingLevelUps--'),
         ('onLevelUp:T=>{const q=W;if(q.autoPick)',
@@ -1823,7 +1829,7 @@ function survivorOriginalMvpBrain(enemy){
         ('const k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]])]);',
          'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&!n&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
         ('new Is(Es,Oc(a),M,yg(a),E,s)', 'new Is(Es,Oc(a),M,survivorCombatLoadout,E,s)'),
-        ('e&&W.restore(e),e&&W.serverDrops', 'e&&W.restore(e),survivorApplyBattleOptions(W),e&&W.serverDrops'),
+        ('e&&W.restore(e),e&&W.serverDrops', 'e&&W.restore(e),survivorApplyBattleOptions(W,retryTotals),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),
         ('if(j.autoChest){const B=N(T);', 'if(survivorAutoChest(j,T))return;if(j.autoChest){const B=N(T);'),
         ('R=()=>{j.autoChest=!0;const B=j.hand&&"chest"in j.hand?j.hand.chest:T,U=N(B);',
@@ -2031,10 +2037,18 @@ function survivorTradePrice(characterId,price,direction){
     source=replace_section(source,',y=`<div class="diff-bank"><span>${d("Modo")}',',C="";qe(d(n?"Subidas"',',y=g')
     source=replace_section(source,'for(const B of document.querySelectorAll("#npc-text .diff [data-easy]"))','for(const B of document.querySelectorAll("#npc-text .diff [data-bank]"))','')
 
+    source=replace_once(source,'!ce&&!W&&re.releaseScene([Hf])','!ce&&!W&&prepareExpeditionAssets(re,Hf)')
+    source=replace_once(source,'W||(re.releaseScene([m.map,Hf]),re.parkMap(Hf))',
+                        'W||prepareExpeditionAssets(re,Hf,m.map,survivorExpedition?.sourceId)')
     # The original tooltip compares independent cooldown with a different legacy timer.
     start=source.index('const y=r.finalCooldown(a),p=1-y/')
     end=source.index('const x=c.count+',start)
     source=source[:start]+'m.push(...survivorTimingRows(a,r));'+source[end:]
+    # A Renewal attack may reuse a projectile class without firing its native volleys.
+    source=replace_once(source,'h=r.aspects(),m=[]','h=r.survivorCardAspects?r.upgradeAspects():r.aspects(),m=[]')
+    source=replace_once(source,'const x=c.count+', 'const x=r.survivorCardAspects?0:c.count+')
+    source=replace_once(source,'const T=r.up.targets+c.targets;',
+        'const T=r.survivorCardAspects?(h.includes("targets")?survivorExtraTargetCount(r,a):0):r.up.targets+c.targets;')
     source=replace_once(source,'for(const k of this.cdEls){const M=(x=e.loadout)!=null&&x.missingWeapon?1:k.w.cdFraction();',
         'survivorRefreshTiming(e);for(const k of this.cdEls){const clock=survivorReadyClock(e,k.w),M=(x=e.loadout)!=null&&x.missingWeapon?1:clock.fraction;')
     source=replace_once(source,'const E=k.w.timer;k.txt.textContent=M>0&&E>=.95?String(Math.ceil(E)):""', 'const E=clock.left;k.txt.textContent=M>0&&E>0?(E<1?(Math.ceil(E*10)/10).toFixed(1):String(Math.ceil(E))):""')
@@ -2238,6 +2252,14 @@ function survivorRenderSkillTree(character,save){
     source = replace_once(source, 'function coffeeEligible(g){return [...new Set([...survivorEligibleSkills(g),...Object.keys(g.loadout?.survivorAttackRanks??{})])].filter(survivorAttackCard)}', 'function coffeeEligible(g){return survivorSkillTree.jobs[g.classDef.id]?Object.keys(g.loadout?.survivorAttackRanks??{}).filter(survivorAttackCard):[...new Set([...survivorEligibleSkills(g),...Object.keys(g.loadout?.survivorAttackRanks??{})])].filter(survivorAttackCard)}')
 
 
+    # Keep the counter in the same account write as cards, including recovered runs.
+    source = replace_once(source, 'const s={inventory:a.inventory??[],cards:a.cards??{},zeny:',
+                          'const s={inventory:a.inventory??[],cards:a.cards??{},mvpPity:a.mvpPity??{},zeny:')
+    source = replace_once(source, 'Yo({...Pt(),inventory:a.inventory,cards:a.cards})',
+                          'Yo({...Pt(),inventory:a.inventory,cards:a.cards,...(runPity?{mvpPity:runPity}:{})})')
+    source = replace_once(source, 'for(const c of e.cards)a.cards[c]=',
+                          'const runPity=survivorSettleMvpCards(a,e);for(const c of e.cards)a.cards[c]=')
+
     # Sell only fresh eligible gear, never pre-existing inventory or cards.
     source = replace_once(source, 'for(const c of e.loot)a.inventory.push', 'for(const c of survivorAutoSellLoot(a,e))a.inventory.push')
     source += """
@@ -2250,6 +2272,7 @@ function survivorAutoSellLoot(character,result){
     return Number.isSafeInteger(base)&&base>0?merchantNpcPrice(character,base,"sell"):null;
   },balance);
   result.zeny=(result.zeny??0)+sold.zeny;
+  survivorRunSales.set(result.loot,sold);
   return sold.kept;
 }
 """
@@ -2398,7 +2421,7 @@ render:()=>ra("角色成長","基本等級共用，各職業分開記錄技能�
     source = replace_once(source,'職業等級 <b>${vg(s)}</b><br>', '職業等級 <b>${vg(s)}</b> · ${s.jobLevel>=Wi(s.job)?"已滿級":s.jobExp+" / "+xh(s.jobLevel,s.job)}<br>')
     source = replace_once(source,'talentPoints:Math.max(0,hk(a.jobLevel)-hk(r))','talentPoints:Math.max(0,a.jobLevel-r)')
     source = replace_once(source,'${d(t.talentPoints>1?"+{n} puntos de talento":"+{n} punto de talento",{n:t.talentPoints})}','+${t.talentPoints} 技能點')
-    source = replace_once(source, 'return io(a),hB(e.stage),e.skipped||', 'return io(a),survivorCreditRunZeny(a,e),hB(e.stage),e.skipped||')
+    source = replace_once(source, 'return io(a),hB(e.stage),e.skipped||', 'return io(a,runPity),survivorCreditRunZeny(a,e),hB(e.stage),e.skipped||')
     source += """
 function survivorCreditRunZeny(character,result){
   if(!survivorSolo||!character?.id||character.id==="dev"||character.dev||result.skipped)return 0;
@@ -2412,7 +2435,7 @@ function survivorCreditRunZeny(character,result){
 
     source = replace_once(source, 't.beforeTick(),this.step(e)}finally{',
                           't.beforeTick(),this.step(e);survivorFlushSpread(this)}finally{')
-    source += '\nimport {e3 as survivorSpreadRing,a9 as SurvivorArcGraphic} from "./soul_linker-JI7_ZzFw.js";'
+    source += '\nimport {e3 as survivorSpreadRing} from "./soul_linker-JI7_ZzFw.js";'
     for script in ("survivor-solo-runtime.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-card-controls.mjs")
@@ -2874,8 +2897,24 @@ for (const [id, node] of Object.entries(Js)) {
         .solo-switch::after { content:""; width:29px; height:17px; flex:none; border-radius:10px; background:radial-gradient(circle at 9px 50%,white 6px,transparent 7px),#8092ab }
         .solo-switch[aria-checked="true"]::after { background:radial-gradient(circle at 20px 50%,white 6px,transparent 7px),#315bbb }
         #solo-battle-options .solo-sell-label { grid-template-columns:minmax(0,1fr); gap:3px; text-align:center; padding-top:2px; font-size:11px }
-        #solo-pace { width:100%; padding:4px 0; font:inherit; border-radius:5px; border:1px solid #95b1d5; background:#fff; color:#194f85; cursor:pointer; }
-        #solo-pace-list { box-sizing:border-box; width:min(360px,92vw); max-height:78dvh; overflow:auto; padding:16px; border:1px solid #90add6; border-radius:12px; background:#f7faff; color:#203b63; font:14px/1.55 system-ui,sans-serif; pointer-events:auto; }
+        #solo-battle-options #solo-pace[aria-expanded="false"] ~ * { display:none }
+        #solo-pace::after { content:" ▴" }
+        #solo-pace[aria-expanded="false"]::after { content:" ▾" }
+        #solo-pace, #solo-battle-options .solo-view { width:100%; padding:4px 0; font:inherit; border-radius:5px; border:1px solid #95b1d5; background:#fff; color:#194f85; cursor:pointer; }
+        #solo-loot-result[hidden] {display:none}
+        .solo-mvp-pity { display:grid;gap:4px;padding:8px 10px;margin:6px 0;border-radius:7px;background:#e8efff;color:#203b63;font:600 12px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums }
+        .solo-mvp-pity[hidden] {display:none}
+        .solo-mvp-pity progress { width:100%;height:10px;accent-color:#4168c5 }
+        .solo-mvp-pity strong {color:#875000}
+        #solo-loot header,#solo-loot article { display:flex;align-items:center;gap:9px }
+        #solo-loot header { justify-content:space-between;font-size:17px }
+        #solo-loot-summary { margin:10px 0;padding:8px 10px;border-radius:7px;background:#e2edff;font-weight:600 }
+        #solo-loot section { max-height:44dvh;overflow:auto;overscroll-behavior:contain;margin-bottom:10px }
+        #solo-loot article { padding:7px 2px;border-bottom:1px solid #d6e3f6 }
+        #solo-loot article span { flex:1;overflow-wrap:anywhere }
+        #solo-loot img { width:32px;height:32px;object-fit:contain }
+        #solo-loot small { display:block;color:#526680 }
+        #solo-loot, #solo-pace-list { box-sizing:border-box; width:min(360px,92vw); max-height:78dvh; overflow:auto; padding:16px; border:1px solid #90add6; border-radius:12px; background:#f7faff; color:#203b63; font:14px/1.55 system-ui,sans-serif; pointer-events:auto; }
         #solo-pace-list section { white-space:pre-line; font-variant-numeric:tabular-nums; }
         #solo-pace-list button { float:right; }
         #solo-battle-options select {
@@ -2940,7 +2979,8 @@ for (const [id, node] of Object.entries(Js)) {
         </style></head>""",
     )
     html = replace_once(html, '      </div>\n      <div id="skillbar"></div>', """        <div id="solo-battle-options" hidden aria-label="單人戰鬥設定">
-          <button id="solo-pace" type="button" popovertarget="solo-pace-list">ASPD ▾</button>
+          <button id="solo-pace" type="button" aria-expanded="true" title="收合或展開戰鬥設定">ASPD</button>
+          <button class="solo-view" type="button" popovertarget="solo-pace-list">攻速詳情</button>
           <label>倍速 <select id="solo-speed"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label>
           <button id="solo-estimation" class="ro-btn small" type="button" hidden>怪物情報</button>
           <button id="solo-relocation" class="ro-btn small" type="button" hidden>弓身彈影</button>
@@ -2949,6 +2989,7 @@ for (const [id, node] of Object.entries(Js)) {
           <label>掛機 <select id="solo-movement"><option value="off">關閉</option><option value="still">站樁</option><option value="smart">智慧</option><option value="circle">繞圈</option></select></label>
           <button class="solo-switch" id="solo-card-toggle" type="button" role="switch" aria-checked="false" aria-label="自動選卡（技能與寶箱）" title="自動選卡（技能與寶箱）">自動選卡</button>
           <button class="solo-switch" id="solo-retry-toggle" type="button" role="switch" aria-checked="false">自動再戰</button>
+          <button class="solo-view" type="button" popovertarget="solo-loot">累積戰利品</button>
           <label class="solo-sell-label">自動販售新掉落裝備<select id="solo-battle-sell"></select></label>
         </div>
       </div>
@@ -2985,15 +3026,20 @@ for (const [id, node] of Object.entries(Js)) {
             <span id="solo-save-status" role="status"></span>
           </div>""")
     html = replace_once(html, '<div id="go-stats"></div>', """<div id="go-stats"></div>
+          <button id="solo-loot-result" type="button" class="ro-btn small" popovertarget="solo-loot" hidden>累積戰利品</button>
           <label id="solo-retry-option" hidden><input id="solo-stop-retry" type="checkbox">自動再戰</label>
           <small id="solo-retry-status" role="status"></small>""")
     html = replace_once(html, '<div id="cp-prim"></div>', '''<label class="cp-batch">每次調整
       <select id="cp-batch" class="ro-btn small"><option value="1">1 級</option><option value="5">5 級</option><option value="10">10 級</option><option value="99">最大</option></select></label><div id="cp-prim"></div>''')
     html = replace_once(html, '<span class="muted desktop-only">+: subir · Clic derecho en +: subir 10 · −: bajar</span><span class="muted touch-only">+: subir · −: bajar</span>', '<span class="muted">依可用點數調整，右欄顯示本次消耗。</span>')
-    html = replace_once(html,"</body>",'''<div id="solo-pace-list" popover>
+    html = replace_once(html,"</body>",'''<div id="solo-loot" popover aria-label="累積戰利品">
+      <header><strong>累積戰利品</strong><button type="button" class="ro-btn small" popovertarget="solo-loot" popovertargetaction="hide">關閉</button></header>
+      <div id="solo-loot-summary"></div><div id="solo-loot-pity" class="solo-mvp-pity" hidden></div><section></section>
+      <small>含本場已拾取物品。自動再戰接續累計，手動開局或重新載入會重算。</small>
+    </div><div id="solo-pace-list" popover>
       <button type="button" class="ro-btn small" popovertarget="solo-pace-list" popovertargetaction="hide">關閉</button>
       <strong>攻速與技能時間</strong>
-      <p>普攻間隔、共通延遲與獨立延遲同時計時，取最長者。技能冷卻縮減只縮短共通延遲，普攻冷卻縮減與寶箱加速合計每 5% 換算為 1% 攻速加成，上限 50%。時間以遊戲秒數計算。</p>
+      <p>攻擊取普攻間隔、共通延遲與獨立延遲中的最長時間。獨立輔助另計，彼此至少間隔 0.3 秒。技能冷卻縮減只縮短共通延遲，普攻冷卻縮減與寶箱加速合計每 5% 換算為 1% 攻速加成，上限 50%。時間以遊戲秒數計算。</p>
       <section></section></div></body>''')
     preview = (ROOT / "scripts" / "survivor-skill-preview.html").read_text(encoding="utf-8")
     html = replace_once(html, "</body>", preview + "\n</body>")

@@ -21,7 +21,7 @@ async function load(dir){
   assert.ok(boot>0&&end>boot,"Unexpected client bootstrap");
   const probe=file+"."+process.pid+".mjs";
   writeFileSync(probe,src.slice(0,boot)+"Promise.resolve()"+src.slice(end)+
-    "\nexport const upgrade={clean:typeof survivorCleanEquipment==='function'?survivorCleanEquipment:null,ds,OI,II,js,st,io,Yo,Pt,X5,hI,D_,Lh,vb,Xu,ig,Ae,Ao,LE,Zt,Cw,Ir};",{flag:"wx"});
+    "\nexport const upgrade={clean:typeof survivorCleanEquipment==='function'?survivorCleanEquipment:null,ds,OI,II,js,st,io,Yo,Pt,X5,Lh,vb,Xu,ig,Ae,Ao,LE,Zt,legacyRefine:typeof D_==='function'?D_:null};",{flag:"wx"});
   try{return (await import(pathToFileURL(probe))).upgrade}finally{unlinkSync(probe)}
 }
 assert.equal(process.argv.length,4,"Usage: node scripts/test-survivor-upgrade.mjs old-site new-site");
@@ -52,7 +52,9 @@ a.cards[card]=3;
 const starter=a.inventory.find(i=>i.itemId===1101&&i.owner===a.id);
 assert.equal(old.vb(a,starter.uid,0,card),null);
 assert.equal(old.vb(a,item.uid,0,card),null);
-assert.equal(old.D_(item,100),true);
+// Current builds use the smith batch UI. Seed the same +1 save fixture there.
+if(old.legacyRefine)assert.equal(old.legacyRefine(item,100),true);
+else item.refine=1;
 old.X5(a,item.uid,"weapon");
 assert.equal(a.equipped.weapon,item.uid);
 old.io(a);
@@ -69,6 +71,7 @@ const expected=state(old);
 assert.equal(expected.characters.length,2);
 assert.equal(expected.cards[card],1);
 assert.equal(expected.inventory.find(i=>i.uid===item.uid).cards[0],card);
+assert.equal(expected.inventory.find(i=>i.uid===item.uid).refine,1);
 // About half of level 70 in v5 becomes half of 103722 in Renewal.
 for(const c of expected.characters){
   assert.equal(c.exp,startingExp);

@@ -93,6 +93,7 @@ assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8').replaceAll('coffeeUseJob','svCoreUseJob');
 source += '\nexport const survivorAudit={survivorFallingStar,survivorHighTree,survivorHighData,survivorFreeStats,survivorOccupiedHead,survivorHeadLabel,survivorDropPreview,kn,Rs,f7,survivorChooseChestCard,survivorChooseLevelCard,setChestUi:ui=>{survivorUi=ui},survivorTreeEffect,rollRenewalEquipmentQuality,survivorMonsterCatalog,survivorMonsterMapping,survivorMonsterRange,survivorMonsterInterval,La,_e,ao,survivorJobPool,survivorPreviewJobs,RenewalMvpScheduler,survivorMvpRows,survivorIncomingWeaponDefense,survivorElementGroups,renewalDefenseDamage,survivorSkillCanCrit,survivorLabPools,survivorLabRoute,survivorWaveDef,survivorStageInfo,Ho,qw,Wn,pb,UU,survivorTradeQuote,survivorOriginalHitElement,survivorAttributeTable,survivorApplyMonsterSpawnStats,sourceMapFinalCandidates,survivorMapSheets,expMonster,expPercent,survivorMonsterExperience,Wi,Zr,xh,BI,XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,WU,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
+source += '\nObject.assign(survivorAudit,{Rw,Pt,survivorMvpCard,survivorAttachRecovery,survivorSetRenewalBuff,survivorBuffBlocksRefresh});';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -118,20 +119,21 @@ try {
   };
   for(const [id,r] of [["atk_sword",96],["bash",64],["magnum",64],["brandish_spear",64]]){
     const t=test(id,[0,r,r+1]);t.land();t.flush();
-    assert.deepEqual(t.hits,[[1,100,"濺射"]],id);
+    assert.deepEqual(t.hits,[[1,50,"濺射"]],id);
   }
   const melee=test("bash",[0,80,81],0,.25);melee.land();melee.flush();
-  assert.deepEqual(melee.hits,[[1,100,"濺射"]]);
+  assert.deepEqual(melee.hits,[[1,50,"濺射"]]);
   const area=test("magnum",[0,10,20,30]);area.land();area.land(1);area.enemies[3].hiddenUntil=5;area.flush();
-  assert.deepEqual(area.hits,[[2,100,"濺射"]],"do not multiply overlapping splashes or hit direct targets");
-  for(const [id,n] of [["atk_bow",3],["atk_gun",3],["double_strafe",2],["arrow_shower",2],["spear_boomerang",2]]){
-    for(const [bonus,extra] of [[0,0],[.249,0],[.25,1],[.5,2],[1,4]]){
-      const t=test(id,[0,120,240,360,480,600,720,840,960],bonus);t.land();t.flush();
-      assert.deepEqual(t.hits,Array.from({length:n+extra},(_,i)=>[i+1,100,"彈射"]),id);
+  assert.deepEqual(area.hits,[[2,50,"濺射"]],"do not multiply overlapping splashes or hit direct targets");
+  for(const [id,r] of [["atk_bow",67.2],["atk_gun",67.2],["double_strafe",44.8],["arrow_shower",44.8],["spear_boomerang",44.8]]){
+    for(const bonus of [0,.249,.25,.5,1]){
+      const radius=r*(1+bonus);
+      const t=test(id,[0,10,20,30,radius-.01,radius+.01],bonus);t.land();t.flush();
+      assert.deepEqual(t.hits,[1,2,3,4].map(i=>[i,40,"濺射"]),id);
     }
   }
-  const shower=test("arrow_shower",[0,10,15,20,30,40]);shower.land();shower.land(1);shower.flush();
-  assert.deepEqual(shower.hits,[[2,100,"彈射"],[3,100,"彈射"]],"one bounce budget per pulse");
+  const shower=test("arrow_shower",[0,10,15,20,50,60]);shower.land();shower.land(1);shower.flush();
+  assert.deepEqual(shower.hits,[[2,40,"濺射"],[3,40,"濺射"],[4,40,"濺射"]],"overlap hits once and cannot chain");
   const blocked=test("atk_bow",[0,129,10,50,20]);blocked.enemies[2].dead=true;blocked.enemies[3].removed=true;
   blocked.game.walk={lineClear:()=>false};blocked.land();blocked.flush();assert.deepEqual(blocked.hits,[]);
   const bolt=test("firebolt",[0,99,101,75],.25);bolt.land();bolt.flush();
@@ -336,6 +338,53 @@ const manifest=json('manifest.json');
 
 q.re.icons=new Map(Object.entries(manifest.icons));
 q.survivorRegisterSourceSkills();
+{
+  for(const id of ["hiding","cloaking"]){
+    assert.equal(q.we[id].kind,"utility");
+    assert.equal(q.we[id].create,undefined);
+    assert.equal(q.survivorCombatEffectAssets(new Set([id])).has("fx_smoke"),false);
+  }
+  const [basic,buff,heal,control]=["atk_bow","crazy_uproar","heal","provoke"].map(id=>({id,level:1,mod:()=>({})}));
+  const scheduled=[];
+  const game={time:1,hp:70,stats:{maxHp:100,ext:{renewalDerived:{equipmentAspd:160}}},
+    basicAttack:basic.id,weapons:[basic,buff,heal,control],loadout:{},addBuff(){},recomputeStats(){},
+    schedule(seconds,fn){scheduled.push(fn)}};
+  q.survivorAttachRecovery(game);
+  const healing=q.we.heal.create();
+  assert.equal(healing.aim(game),null);
+  assert.equal(game.survivorCanAttack(heal),false);
+  game.hp=69;
+  assert.equal(healing.aim(game).kind,"self");
+  buff.casting=true;
+  assert.equal(game.survivorCanAttack(heal),false);
+  assert.equal(game.survivorCanAttack(basic),true);
+  buff.casting=false;
+  control.casting=true;
+  assert.equal(game.survivorCanAttack(basic),false);
+  assert.equal(game.survivorCanAttack(buff),true);
+  control.casting=false;
+  buff.mod=()=>({cd:4}); // 1s shared delay reduced below the support floor.
+  game.survivorCommitAttack(buff);
+  assert.equal(game.survivorSupportReadyAt,1.3);
+  assert.equal(game.survivorCanAttack(basic),true);
+  game.survivorCommitAttack(basic);
+  assert.equal(game.survivorCanAttack(control),false);
+  assert.equal(game.survivorCanAttack(heal),false);
+  game.time=1.3;
+  assert.equal(game.survivorCanAttack(heal),true);
+  const attackReady=game.survivorAttackReadyAt;
+  game.survivorCommitAttack(heal);
+  assert.equal(game.survivorAttackReadyAt,attackReady);
+  game.time=2;
+  q.survivorSetRenewalBuff(game,buff.id,10,()=>{});
+  game.time=10.99;
+  assert.equal(q.survivorBuffBlocksRefresh(game,buff.id),true);
+  game.time=11;
+  assert.equal(q.survivorBuffBlocksRefresh(game,buff.id),false);
+  q.survivorSetRenewalBuff(game,buff.id,10,()=>{});
+  scheduled[0]();
+  assert.equal(q.survivorBuffBlocksRefresh(game,buff.id),true);
+}
 
  // Exercise card grants using their actual equipment categories.
 for (const [job,card,id,rank,field,category] of [
@@ -371,7 +420,7 @@ for (const [job,card,id,rank,field,category] of [
     inst.cards=[];
     const before=q.yg(c)[field]?.[id];
     inst.cards=[card];
-    assert.equal(q.yg(c)[field]?.[id],Math.max(rank,before??0),"equipped grant "+id);
+    assert.equal(q.yg(c)[field]?.[id],id==="hiding"?undefined:Math.max(rank,before??0),"equipped grant "+id);
     inst.cards=[];
     assert.equal(q.yg(c)[field]?.[id],before,"removed grant "+id);
     assert.equal(JSON.stringify(c.roSkills??{}),snapshot,"permanent ranks "+id);
@@ -1235,6 +1284,30 @@ function verifyStartingCombatAndMonsterStats() {
       assert.ok(q.survivorCleanEquipment(back));
       assert.deepEqual(back.equipped,{head_top:"5053",weapon:"1102"});
       assert.equal(q.survivorCleanEquipment(back),false);
+      const bug="golden_thief_bug";
+      assert.deepEqual(q.survivorMvpCard(bug),{id:1086,card:4128});
+      const settle=(mvps,cards=[])=>{
+        const player=q.js()[0];
+        player.dev=false;
+        player.record??={runs:0,totalKills:0,bestTime:0,bestLevel:1,bestKills:0,wins:0};
+        q.Rw(player,{stage:"prontera",time:600,kills:1,level:1,win:true,mvps,
+          killsBy:Object.fromEntries(mvps.map(id=>[id,1])),cards,loot:[],zeny:8,baseExp:0,jobExp:0});
+        return q.Pt();
+      };
+      data.set(q.Ir,JSON.stringify({...q.Pt(),cards:{},mvpPity:{1086:498,1115:9}}));
+      assert.equal(settle([]).mvpPity[1086],498);
+      assert.equal(settle([bug]).mvpPity[1086],499);
+      const beforePity=exportSoloSave(storage);
+      data.clear();
+      restoreSoloSave(storage,beforePity);
+      const awarded=[];
+      const wallet=settle([bug],awarded);
+      assert.deepEqual(awarded,[4128]);
+      assert.equal(wallet.cards[4128],1);
+      assert.deepEqual(wallet.mvpPity,{1086:0,1115:9});
+      assert.equal(settle([bug]).mvpPity[1086],1);
+      assert.equal(settle([bug],[4128]).mvpPity[1086],0);
+      assert.equal(q.Pt().cards[4128],2);
     }finally{Object.assign(q.ds,original);delete q.ds.length;delete q.ds.key}
     console.log("Verified dual-slot gear, refine eligibility, save transfer and card sockets:",openGear.length,openCards.size);
   }
@@ -1739,7 +1812,7 @@ function verifyStartingCombatAndMonsterStats() {
         assert.equal(info.src,game.weaponBasic);
         const aimRoll=q.survivorBasicAccuracy(game,shot.enemy,shot.amount,info,()=>.5);
         assert.ok(aimRoll?.landed,job+" projectile must use physical accuracy");
-        assert.equal(q.survivorBasicAccuracy(game,shot.enemy,shot.amount,{...info,part:"彈射"},()=>.5),null);
+        assert.equal(q.survivorBasicAccuracy(game,shot.enemy,shot.amount,{...info,part:"濺射"},()=>.5),null);
         const ctx=game.stats.ext.renewalLoadout;
         assert.equal(game.stats.ext.renewalFrontAtk.ranged,2*Math.floor(ctx.level/4+game.stats.dex+game.stats.str/5+game.stats.luk/3));
         const rates=ctx.damageRates;
@@ -1754,8 +1827,11 @@ function verifyStartingCombatAndMonsterStats() {
           assert.ok(plain>0 && output(50)>plain,job+" ranged bonus must affect a real basic shot");
         } finally {ctx.damageRates=rates;game.stats.ext.renewalMaximize=priorMax;}
         q.survivorFlushSpread(game);
-        assert.equal(hits.filter(hit=>hit.hit.part==="彈射").length,3);
-        assert.equal(new Set(hits.map(hit=>hit.enemy)).size,4);
+        const nearby=hits.filter(hit=>hit.hit.part==="濺射");
+        assert.equal(nearby.length,3);
+        for(const enemy of [secondary,rear,mvp]){
+          assert.equal(nearby.find(hit=>hit.enemy===enemy)?.amount,Math.max(1,Math.round(shot.amount*.4)),job);
+        }
         game.clearCombatFx();
         hits.length=0;
         weapon.applyUpgrade(targetCard);
@@ -1768,7 +1844,7 @@ function verifyStartingCombatAndMonsterStats() {
         assert.equal(weapon.fire(game,aim),true);
         q.survivorFlushSpread(game);
         const splash=hits.find(hit=>hit.enemy===secondary&&hit.hit.part==="濺射");
-        assert.equal(splash.amount,Math.round(hits.find(hit=>hit.enemy===primary).amount));
+        assert.equal(splash.amount,Math.round(hits.find(hit=>hit.enemy===primary).amount*.5));
         assert.ok(hits.some(hit=>hit.enemy===extra&&hit.hit.part==="濺射"));
         hits.length=0;
         weapon.applyUpgrade(targetCard);
@@ -2646,10 +2722,7 @@ function prepareAttack(game, skill, id, target) {
     game.survivorBeastComboUntil = 20;
   }
   if (id === "chain_combo" || id === "combo_finish") game.survivorMonkCombo = {next: id, until: 20};
-  if (id === "grimtooth" || id === "raid") {
-    game.survivorHideSkill = "hiding";
-    game.hiddenUntil = 20;
-  }
+  // Raid and Grimtooth must work without active stealth.
   if (id === "esma") game.survivorEsmaUntil = 20;
 }
 
@@ -3856,7 +3929,7 @@ const alternateEffectRoutes = {
   venom_dust:"persistent-ground-str", ro_as_splasher:"delayed-ground-str",
 };
 for(const row of assets) if(alternateEffectRoutes[row.id]) row.alternateEffectRoute=alternateEffectRoutes[row.id];
-for(const [id,key] of Object.entries({"concentration":"str_concentration","angelus":"str_angelus","blessing":"fx_blessing","decrease_agi":"str_dust","heal":"str_holyhit","increase_agi":"fx_blessing","potion_pitcher":"str_holyhit","cloaking":"fx_smoke","ro_bs_hammerfall":"fx_stun","ro_gs_glittering":"fx_coin","ro_gs_increasing":"fx_blessing","crazy_uproar":"str_loud","energy_coat":"str_energycoat","stone_curse":"str_stonecurse","ro_mo_bodyrelocation":"fx_smoke","endure":"str_guardstance","provoke":"str_provoke","hiding":"fx_smoke","ro_wz_icewall":"fx_freeze","ro_wz_quagmire":"str_dust"})){
+for(const [id,key] of Object.entries({"concentration":"str_concentration","angelus":"str_angelus","blessing":"fx_blessing","decrease_agi":"str_dust","heal":"str_holyhit","increase_agi":"fx_blessing","potion_pitcher":"str_holyhit","ro_bs_hammerfall":"fx_stun","ro_gs_glittering":"fx_coin","ro_gs_increasing":"fx_blessing","crazy_uproar":"str_loud","energy_coat":"str_energycoat","stone_curse":"str_stonecurse","ro_mo_bodyrelocation":"fx_smoke","endure":"str_guardstance","provoke":"str_provoke","ro_wz_icewall":"fx_freeze","ro_wz_quagmire":"str_dust"})){
   assert.ok(q.survivorCombatEffectAssets(new Set([id])).has(key),id+" support FX preload missing");
 }
 const flingEffect=assets.find(row=>row.id==="ro_gs_fling");

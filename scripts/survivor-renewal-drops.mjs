@@ -13,7 +13,35 @@ export function rollRenewalEquipmentQuality(rng=Math.random){
 
 // Resolve a monster's original drop rolls without creating junk inventory entries.
 // Rates are in units of 1/10000; custom card rates are applied once per monster.
-export const cardDropRate = monster => monster.Modes?.Mvp === true ? 5 : 20;
+export const cardDropRate = monster => monster.Modes?.Mvp === true ? 15 : 20;
+export const mvpCardLimit=500;
+export function mvpCardId(monster,items){
+  if(monster?.Modes?.Mvp!==true)return;
+  for(const drop of [...(monster.Drops??[]),...(monster.MvpDrops??[])]){
+    const item=items[drop.Item];
+    if(item?.category==="card")return item.Id;
+  }
+}
+export function mvpCardMisses(progress,id){
+  const n=progress?.[id];
+  return Number.isSafeInteger(n)&&n>=0&&n<mvpCardLimit?n:0;
+}
+
+// Settle once per distinct MVP in the run. Natural drops already belong to cards.
+export function settleMvpCards(progress,bosses,cards){
+  const next={...progress},seen=new Set(),guaranteed=[];
+  for(const {id,card} of bosses){
+    if(!card||seen.has(id))continue;
+    seen.add(id);
+    const misses=mvpCardMisses(next,id)+1;
+    if(cards.includes(card))next[id]=0;
+    else if(misses===mvpCardLimit){
+      guaranteed.push(card);
+      next[id]=0;
+    }else next[id]=misses;
+  }
+  return {next,guaranteed};
+}
 export const equipmentDropRate=rate=>Math.min(10000,Math.max(0,rate??0)*10);
 export function rollRenewalDrops(monster,items,{rng=Math.random,mvpReward=false}={}){
   const out={zeny:0,equipment:[],cards:[],materials:[],unresolved:[]};
