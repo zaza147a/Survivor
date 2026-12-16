@@ -32,9 +32,12 @@ Object.defineProperty(localStorage,"length",{get:()=>entries.size});
 const old=await load(process.argv[2]),next=await load(process.argv[3]);
 Object.assign(old.ds,localStorage);
 Object.assign(next.ds,localStorage);
+const oldRules=old.OI("swordsman",false).levelRules;
+assert.ok([5,6].includes(oldRules),"Unknown save version");
+const startingExp=oldRules===5?8378220:51861;
 const roster=[["swordsman","劍士測試","bash"],["mage","法師測試","firebolt"]];
 for(const [slot,[job,name,skill]] of roster.entries()){
-  const c={...old.OI(job,false),id:"upgrade-"+slot,slot,job,name,level:70,exp:8378220,jobLevel:50,jobExp:0,
+  const c={...old.OI(job,false),id:"upgrade-"+slot,slot,job,name,level:70,exp:startingExp,jobLevel:50,jobExp:0,
     look:{gender:"m",hair:1,hairColor:0,cloth:0},record:old.II(),roSkills:{[skill]:5}};
   old.io(c);
 }
@@ -68,7 +71,7 @@ assert.equal(expected.cards[card],1);
 assert.equal(expected.inventory.find(i=>i.uid===item.uid).cards[0],card);
 // About half of level 70 in v5 becomes half of 103722 in Renewal.
 for(const c of expected.characters){
-  assert.equal(c.exp,8378220);
+  assert.equal(c.exp,startingExp);
   c.exp=51861;
 }
 const backup=exportSoloSave(localStorage);

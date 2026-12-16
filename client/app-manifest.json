@@ -1,8 +1,8 @@
 {
-  "name": "Coffee 1.0",
-  "short_name": "Coffee 1.0",
-  "description": "Sobrevive a las hordas de Rune-Midgard.",
-  "lang": "es",
+  "name": "Survivor",
+  "short_name": "Survivor",
+  "description": "在瀏覽器遊玩的單人倖存者遊戲。",
+  "lang": "zh-Hant",
   "id": "./",
   "start_url": "./",
   "scope": "./",

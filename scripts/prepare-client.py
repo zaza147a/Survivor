@@ -474,4 +474,4 @@ for line in retired:
         empty_candidates.add(parent)
 for folder in sorted(empty_candidates,key=lambda p:len(p.parts),reverse=True):
     with suppress(OSError):folder.rmdir()
-print('Prepared Coffee 1.0 game client and server rules')
+print('Prepared Survivor game client and server rules')

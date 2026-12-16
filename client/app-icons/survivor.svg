@@ -1,0 +1,17 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Survivor</title>
+  <defs>
+    <linearGradient id="sky" x2="0.38" y2="1">
+      <stop stop-color="#468fee"/><stop offset=".6" stop-color="#20469c"/><stop offset="1" stop-color="#101d52"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0.15" y2="1">
+      <stop stop-color="#fffdeb"/><stop offset=".38" stop-color="#ffe89b"/><stop offset=".7" stop-color="#f6a733"/><stop offset="1" stop-color="#ffdb74"/>
+    </linearGradient>
+    <path id="letter" d="M365 118 340 207 318 173Q290 151 243 161C202 170 198 195 240 208L299 227C410 265 355 403 236 411Q166 417 105 376L134 289 156 325Q200 354 252 338C285 327 287 304 251 292L185 269C88 234 138 110 254 96Q309 89 365 118Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H512V512H0Z"/>
+  <path fill="#7dcfff" opacity=".22" d="M0 330 512 84 512 130 0 355ZM0 392 512 150 512 161 0 404Z"/>
+  <use xlink:href="#letter" transform="translate(0 14)" stroke="#142257" stroke-linejoin="round" stroke-width="19" fill="#9f5121"/>
+  <use xlink:href="#letter" fill="url(#gold)" stroke="#fff3bb" stroke-width="5"/>
+  <path fill="#fffce8" d="m395 176 13 47 42 15-42 15-13 46-14-46-39-15 39-15Z"/>
+</svg>

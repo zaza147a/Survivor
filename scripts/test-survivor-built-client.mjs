@@ -9,6 +9,17 @@ import {resolve, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 const output = pathToFileURL(resolve(process.argv[2] ?? 'dist') + sep);
+const appManifest=JSON.parse(readFileSync(new URL("app-manifest.json",output),"utf8"));
+for(const name of [appManifest.name,appManifest.short_name])assert.equal(name,"Survivor");
+for(const file of ["index.html","credits.html","legal.html","talents.html"]){
+  const page=readFileSync(new URL(file,output),"utf8");
+  assert.match(page,/<title>[^<]*Survivor<\/title>/);
+  assert.doesNotMatch(page,/coffee|咖啡/i);
+  if(file==="index.html"){
+    for(const meta of ["apple-mobile-web-app-title","og:title","og:site_name"])
+      assert.ok(page.includes('"'+meta+'" content="Survivor"'),meta);
+  }
+}
 const main = new URL('build/main-B5fPZH1M.js', output);
 const probe = new URL(`build/survivor-test-${process.pid}.mjs`, output);
 let source = readFileSync(main, 'utf8');
@@ -53,10 +64,10 @@ for (const name of ["survivorAncientMummyOnHurt","survivorAmonRaOnHurt"]) {
   assert.ok(body.includes("ge()"),name);
   source=source.slice(0,start)+body.replaceAll("ge()","(game.auditCardRoll?.()??ge())")+source.slice(end);
 }
-const impactEntry = "function coffeePlayImpact(game,target,fx){";
+const impactEntry = "function svCorePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
-source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
+source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8').replaceAll('coffeeUseJob','svCoreUseJob');
 source += '\nexport const survivorAudit={survivorOriginalHitElement,survivorAttributeTable,survivorApplyMonsterSpawnStats,sourceMapFinalCandidates,survivorMapSheets,expMonster,expPercent,survivorMonsterExperience,Wi,Zr,xh,BI,XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,D_,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
@@ -3058,7 +3069,7 @@ const missingFxPreloads=assets.flatMap(({id,preloads})=>preloads.filter(key=>{
   return !path||!existsSync(new URL(path,prefix));
 }).map(key=>({id,key})));
 const attackImpactRoutes=assets.filter(row=>row.route==="attack"&&row.impactRequests.length>0);
-// These paths use native or persistent ground renderers rather than coffeePlayImpact.
+// These paths use native or persistent ground renderers rather than svCorePlayImpact.
 // A source mapping is not evidence of actual browser playback.
 const alternateEffectRoutes = {
   ro_ht_landmine:"native-trap-blast", ro_ht_blastmine:"native-trap-blast",

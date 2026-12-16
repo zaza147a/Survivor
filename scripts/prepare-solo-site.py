@@ -1,4 +1,4 @@
-"""Build the browser-only Survivor site from Coffee's player client."""
+"""Build the browser-only Survivor site from the player client."""
 
 import argparse
 import hashlib
@@ -1978,6 +1978,18 @@ function survivorCreditRunZeny(character,result){
                           '{id:"pyramid",name:"金字塔 B2",place:"夢羅克",levels:"52–114",tier:3,gsMin:0,...sn("pyramid")}')
     # Project pages share an origin. Keep this site's browser saves separate.
     source = source.replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
+    # Show only updates for the solo game in the existing News panel.
+    start = source.index("const g3=`# Changelog")
+    end = source.index('`,y3="survivor-solo.news-seen"', start)
+    notes = {
+        "g3": ["Elige un mapa al iniciar la expedición.", "El daño de Fantasma contra Neutral de nivel 3 es del 50 %.", "Exporta tu partida antes de cambiar de navegador."],
+        "hV": ["Choose a source map when starting an expedition.", "Ghost attacks deal 50% damage to Neutral level 3 targets.", "Export your save before switching browsers."],
+        "pV": ["與遠征隊長交談，選擇出發後可指定來源地圖，查看魔物與首領等級。", "念屬性攻擊對無屬性 Lv.3 造成 50% 傷害，聖靈召喚可命中瘋兔。", "進度儲存在目前的瀏覽器。更換裝置前，請先匯出存檔。"],
+    }
+    source = source[:start] + "const " + ",".join(
+        key + "=" + json.dumps("## Survivor\n- " + "\n- ".join(lines), ensure_ascii=False)
+        for key, lines in notes.items()
+    ) + source[end+1:]
     bundle.write_text(source, encoding="utf-8")
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
@@ -2144,8 +2156,9 @@ for (const [id, node] of Object.entries(Js)) {
     html = entry.read_text(encoding="utf-8")
     html = replace_once(html, '>Talentos</a>', '>技能配點</a>')
     html = html.replace('<html lang="en"', '<html lang="zh-Hant"')
-    html = html.replace("<title>Coffee 1.0</title>", "<title>Survivor</title>")
-    html = html.replace('<span>Coffee</span> <b>1.0</b>', '<span>Survivor</span>')
+    html = re.sub(r'<!-- arriba a la derecha \(splash\.ts\):.*?-->', '', html, count=1, flags=re.S)
+    html = html.replace('property="og:image:width" content="1200"', 'property="og:image:width" content="512"')
+    html = html.replace('property="og:image:height" content="630"', 'property="og:image:height" content="512"')
     html = html.replace('<span class="sp-tag">BETA</span>', '<span class="sp-tag">單人版</span>')
     html = html.replace("Geffen te espera", "開始遊戲")
     html = re.sub(
@@ -2157,6 +2170,8 @@ for (const [id, node] of Object.entries(Js)) {
     html = html.replace(
         "</head>",
         """<style>
+        .sp-logo-name, .brand-name { text-transform:none; }
+        .sp-logo-name span, body.sp-backdrop #charselect .brand-name span { font-family:Georgia,serif; }
         .sp-tabs, .sp-soon, #pb-register, #lobby-switch, #sp-legal-link, #sp-lang {
             display: none !important;
         }
@@ -2627,6 +2642,45 @@ for (const [id, node] of Object.entries(Js)) {
     (client / ".nojekyll").touch()
 
 
+def brand_public_client(client: Path):
+    # Apply one namespace to the complete static import graph, including the
+    # generated engine, translations, selectors and lazy-loaded modules.
+    def rename(text):
+        return (text.replace("Coffee 1.0", "Survivor").replace("Coffee", "Survivor")
+                .replace("coffee-", "survivor-").replace("coffee", "svCore"))
+
+    # The multiplayer account and trading terms do not describe Pages.
+    # Keep the multilingual ownership and rights notices verbatim.
+    legal = client / "legal.html"
+    text = legal.read_text(encoding="utf-8")
+    for lang, anchor, message in [
+        ("zh-TW", "ownership-zh", "Survivor 是單人瀏覽器遊戲。角色、裝備與進度儲存在目前的瀏覽器。清除網站資料或更換裝置前，請先匯出存檔。"),
+        ("en", "ownership", "Survivor is a single-player browser game. Characters, equipment and progress are stored in this browser. Export your save before clearing site data or changing devices."),
+        ("es", "propiedad", "Survivor es un juego individual. Los personajes, el equipo y el progreso se guardan en este navegador. Exporta tu partida antes de borrar los datos del sitio o cambiar de dispositivo."),
+    ]:
+        start = text.index(f'<article data-lang="{lang}">') + len(f'<article data-lang="{lang}">')
+        end = text.index(f'<h2 id="{anchor}">', start)
+        text = text[:start] + f'\n        <p class="lead">{message}</p>\n        ' + text[end:]
+    text = re.sub(r'<meta name="description"[^>]+>', '<meta name="description" content="Survivor 單人遊戲存檔與權利聲明" />', text)
+    legal.write_text(text, encoding="utf-8")
+
+    build = client / "build"
+    for path in [*client.glob("*.html"), client / "training.css", *build.iterdir()]:
+        if path.suffix not in {".html", ".css", ".mjs", ".js"}:
+            continue
+        source = path.read_text(encoding="utf-8")
+        branded = rename(source)
+        if re.search("coffee|咖啡", branded, re.I):
+            raise ValueError(f"Legacy branding in {path}")
+        if branded != source:
+            path.write_text(branded, encoding="utf-8")
+        if rename(path.name) != path.name:
+            target = path.with_name(rename(path.name))
+            if target.exists():
+                raise ValueError(f"Conflicting public module: {target}")
+            path.rename(target)
+
+
 def version_browser_modules(client: Path):
     # Pages may cache each module separately. Give the entire import graph
     # one new URL prefix, retaining build/ for cached HTML and native tests.
@@ -2658,6 +2712,7 @@ def main():
     subprocess.run([sys.executable, str(ROOT / "scripts" / "prepare-client.py")], check=True)
     shutil.copytree(ROOT / "client", output)
     prepare_client(output, args.ragx_items)
+    brand_public_client(output)
     version_browser_modules(output)
 
 
