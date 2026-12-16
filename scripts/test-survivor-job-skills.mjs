@@ -141,12 +141,12 @@ test("formal combat preloads the equipped skill sheets and STR effects",async()=
  }finally{Object.assign(re,prior)}
 });
 
-function cast(id, rank, {enemies, target = enemies[0], atk = 100, matk = 100, learned = false, delays = [], effects = null, ext = {}, rankedSkillLands, player = {x: 0, y: 0}, walk} = {}) {
+function cast(id, rank, {enemies, areaMult=1, target = enemies[0], atk = 100, matk = 100, learned = false, delays = [], effects = null, ext = {}, rankedSkillLands, player = {x: 0, y: 0}, walk} = {}) {
   const output = [];
   const game = {
     survivorRankedSkillLands: rankedSkillLands,
     fxRoom: () => effects !== null, addFx: fx => effects?.push(fx),
-    time: 0, zeny: 1000, player, walk, stats: {atk, matk, ext},
+    time: 0, zeny: 1000, player, walk, stats: {atk, matk, ext, areaMult},
     hidePlayer(seconds) { this.hiddenUntil = this.time + seconds; },
     charExp: {level: 50}, skillLevel: () => learned ? 1 : 0,
     enemiesInRadius: (x, y, radius) => enemies.filter(enemy => Math.hypot(enemy.x - x, enemy.y - y) <= radius),
@@ -277,6 +277,16 @@ test('configured permanent skills apply once at fixed rank without attack slots'
   assert.equal(stats.int,105);
 });
 
+
+test("Area scales existing spell footprint and its inner damage zone",()=>{
+  const enemies=[100,159,200,201].map(x=>({x,y:0,def:{size:0}}));
+  const normal=cast("ro_mg_fireball",10,{enemies});
+  const enlarged=cast("ro_mg_fireball",10,{enemies,areaMult:1.25});
+  assert.deepEqual(normal.map(h=>h.enemy.x),[100,159]);
+  assert.deepEqual(enlarged.map(h=>h.enemy.x),[100,159,200]);
+  assert.equal(enlarged[1].damage,normal[0].damage);
+  assert.equal(enlarged[2].damage,normal[1].damage);
+});
 
 test('fireball keeps its inner and outer damage ratio without rendering', () => {
   const target = {x: 100, y: 0, def: {size: 0}};

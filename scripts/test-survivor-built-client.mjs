@@ -57,13 +57,57 @@ const impactEntry = "function coffeePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,D_,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
+source += '\nexport const survivorAudit={survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,D_,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
   ({survivorAudit: q} = await import(probe));
 } finally {
   unlinkSync(probe);
+}
+
+// Secondary targets are selected from landed hits, once per skill and step.
+{
+  const test = (id, xs, area=0, local=0) => {
+    const enemies=xs.map(x=>({x,y:0,hp:500}));
+    const hits=[], tasks=[];
+    const game={time:1,basicAttack:id.startsWith("atk_")?id:"atk_sword",stats:{areaMult:1+area},
+      weapons:[{id,mod:()=>({area:local})}],skillMod(){},enemiesInRadius:()=>enemies,
+      schedule:(delay,fn)=>tasks.push({delay,fn}),
+      damageEnemy(e,amount,hit){
+        hits.push([enemies.indexOf(e),amount,hit.part]);
+        assert.equal(q.survivorSpreadKind(game,hit),undefined,"secondary recursion");
+      }};
+    const land=(idx=0,amount=100)=>q.survivorQueueSpread(game,enemies[idx],{src:id},amount);
+    return {game,enemies,hits,tasks,land,flush:()=>q.survivorFlushSpread(game)};
+  };
+  for(const [id,r] of [["atk_sword",96],["bash",64],["magnum",64],["brandish_spear",64]]){
+    const t=test(id,[0,r,r+1]);t.land();t.flush();
+    assert.deepEqual(t.hits,[[1,100,"濺射"]],id);
+  }
+  const melee=test("bash",[0,80,81],0,.25);melee.land();melee.flush();
+  assert.deepEqual(melee.hits,[[1,100,"濺射"]]);
+  const area=test("magnum",[0,10,20,30]);area.land();area.land(1);area.enemies[3].hiddenUntil=5;area.flush();
+  assert.deepEqual(area.hits,[[2,100,"濺射"]],"do not multiply overlapping splashes or hit direct targets");
+  for(const [id,n] of [["atk_bow",3],["atk_gun",3],["double_strafe",2],["arrow_shower",2],["spear_boomerang",2]]){
+    for(const [bonus,extra] of [[0,0],[.249,0],[.25,1],[.5,2],[1,4]]){
+      const t=test(id,[0,120,240,360,480,600,720,840,960],bonus);t.land();t.flush();
+      assert.deepEqual(t.hits,Array.from({length:n+extra},(_,i)=>[i+1,100,"彈射"]),id);
+    }
+  }
+  const shower=test("arrow_shower",[0,10,15,20,30,40]);shower.land();shower.land(1);shower.flush();
+  assert.deepEqual(shower.hits,[[2,100,"彈射"],[3,100,"彈射"]],"one bounce budget per pulse");
+  const blocked=test("atk_bow",[0,129,10,50,20]);blocked.enemies[2].dead=true;blocked.enemies[3].removed=true;
+  blocked.game.walk={lineClear:()=>false};blocked.land();blocked.flush();assert.deepEqual(blocked.hits,[]);
+  const bolt=test("firebolt",[0,99,101,75],.25);bolt.land();bolt.flush();
+  assert.equal(bolt.tasks.length,1);assert.equal(bolt.tasks[0].delay,.35);assert.equal(bolt.hits.length,0);
+  bolt.enemies[0].x=300;bolt.enemies[3].x=200;bolt.tasks[0].fn();
+  assert.deepEqual(bolt.hits,[[1,50,"魔力回響"]],"echo remains at impact and checks occupants at release");
+  for(const id of ["ro_mg_fireball","storm_gust","thunderstorm","napalm","heal"]){
+    const t=test(id,[0,20]);t.land();t.flush();assert.deepEqual([t.tasks,t.hits],[[],[]],id);
+  }
+  const miss=test("bash",[0,10]);miss.land(0,0);miss.flush();assert.deepEqual(miss.hits,[]);
+  console.log("SPREAD_OK melee, ranged, magic, thresholds, overlap, walls and hidden targets");
 }
 
 // Cold boot must restore starter definitions even if no new character is created.
@@ -1302,8 +1346,21 @@ function verifyStartingCombatAndMonsterStats() {
       assert.equal(targetCard?.aspect,"targets");
       assert.equal(targetCard?.amount,1);
       assert.ok(!q.we.rapid_shower.create().upgradeAspects().includes("pierce"));
+      assert.ok(weapon.upgradeAspects().includes("area"));
+      const onlyArea=new Set(weapon.upgradeAspects().filter(a=>a!=="area"));
+      const areaCard=weapon.rollPart(0,undefined,false,Infinity,false,onlyArea,game);
+      assert.equal(areaCard?.aspect,"area");
+      assert.ok(areaCard.amount>0);
+      const originalArea=weapon.up.area;
+      weapon.up.area=.25;
+      assert.ok(Math.abs(q.survivorAreaScale(game,weapon)-1.25)<1e-6,job+" area upgrade");
+      weapon.up.area=originalArea;
+      game.survivorSpreads=null;
       const hits=[];
-      game.damageEnemy=(enemy,amount,hit)=>{hits.push({enemy,amount,hit});enemy.hp-=amount;};
+      game.damageEnemy=(enemy,amount,hit)=>{
+        hits.push({enemy,amount,hit});enemy.hp-=amount;
+        q.survivorQueueSpread(game,enemy,hit,amount);
+      };
       const extra = game.spawnEnemy("lunatic",game.mobHp,false,{x:x+42,y:y+84});
       game.nearestEnemies=count=>[primary,extra].slice(0,count);
       if (job !== 'swordsman') {
@@ -1311,10 +1368,12 @@ function verifyStartingCombatAndMonsterStats() {
         const rear = game.spawnEnemy("lunatic",game.mobHp,false,{x:x+90,y});
         game.rebuildGrid();
         assert.equal(weapon.fire(game,aim),true);
-        assert.equal(game.projectiles[0].pierce,Infinity);
+        assert.equal(game.projectiles[0].pierce,0);
         game.updateProjectiles(.16,16);
-        for(const enemy of [primary,secondary,rear])assert.ok(hits.some(hit=>hit.enemy===enemy));
-        assert.ok(!hits.some(hit=>hit.enemy===extra));
+        assert.equal(hits.length,1);
+        q.survivorFlushSpread(game);
+        assert.equal(hits.filter(hit=>hit.hit.part==="彈射").length,3);
+        assert.equal(new Set(hits.map(hit=>hit.enemy)).size,4);
         game.clearCombatFx();
         hits.length=0;
         weapon.applyUpgrade(targetCard);
@@ -1325,9 +1384,10 @@ function verifyStartingCombatAndMonsterStats() {
       } else {
         game.enemiesInRadius=(px,py,r)=>[primary,secondary,extra].filter(enemy=>Math.hypot(enemy.x-px,enemy.y-py)<=r);
         assert.equal(weapon.fire(game,aim),true);
-        const splash=hits.find(hit=>hit.enemy===secondary&&hit.hit.part==="Salpicadura");
+        q.survivorFlushSpread(game);
+        const splash=hits.find(hit=>hit.enemy===secondary&&hit.hit.part==="濺射");
         assert.equal(splash.amount,hits.find(hit=>hit.enemy===primary).amount);
-        assert.ok(!hits.some(hit=>hit.enemy===extra));
+        assert.ok(hits.some(hit=>hit.enemy===extra&&hit.hit.part==="濺射"));
         hits.length=0;
         weapon.applyUpgrade(targetCard);
         assert.equal(weapon.fire(game,aim),true);
@@ -1754,7 +1814,11 @@ function verifyAttack(game, skill, id, rank, extended = false) {
       assert.ok(Number.isFinite(amount), id);
       const hpLoss = before - enemy.hp;
       assert.ok(Number.isFinite(hpLoss), "non-finite HP delta");
-      if (expectedFloats > 1 && hpLoss > 0) {
+      if (info.survivorSecondary) {
+        assert.equal(info.final,true);
+        assert.equal(hpLoss,amount,id+" secondary hit must settle exactly once");
+        assert.equal(floatingEvents.length,beforeFloats,id+" secondary damage must not repeat the primary split");
+      } else if (expectedFloats > 1 && hpLoss > 0) {
         assert.equal(floatingEvents.length - beforeFloats, 1, id + " split number groups per damage event");
         const group = floatingEvents.at(-1);
         const total = Math.round(hpLoss);

@@ -127,6 +127,115 @@ function survivorAttackCard(id) {
   const skill = survivorRenewal[id];
   return !!skill && (skill.kind === "attack" || (skill.kind === "native" && survivorNativeAttackIds.has(id)));
 }
+// One map cell = one metre. Keep the native area curve (including card soft caps).
+function survivorAreaScale(game, source) {
+  const global = game.stats?.areaMult ?? 1;
+  const weapon = source?.mod ? source : game.weapons?.find(w =>
+    typeof source === "string" ? w.id === source : source && survivorRenewal[w.id] === source);
+  const local = game.skillMod && weapon?.mod ? weapon.mod(game).area ?? 0 : 0;
+  return Math.max(0, global * (1 + local));
+}
+function survivorBounceCount(scale, basic) {
+  return (basic ? 3 : 2) + Math.max(0, Math.floor((scale - 1) * 4 + 1e-8));
+}
+const survivorProjectileBasics = new Set(["atk_bow","atk_gun","atk_shuriken","atk_instrument","atk_rod","atk_infused"]);
+const survivorRangedSkills = new Set(["finger_offensive","shield_boomerang","spear_boomerang","blitz_beat","beast_strafing","desperado","ground_drift"]);
+const survivorContactSkills = new Set(["ro_nj_issen","charge_attack","ro_tk_jumpkick","ro_kn_spearstab","ro_nj_kirikage"]);
+function survivorSpreadKind(game, hit) {
+  const id = hit.src;
+  if (!id || hit.survivorSecondary || hit.coffeeExtra || hit.coffeeUtility || hit.survivorFireExtra) return;
+  if (id === game.basicAttack && id.startsWith("atk_") && !hit.part && !hit.final)
+    return survivorProjectileBasics.has(id) ? "bounce" : "splash";
+  if (!survivorAttackCard(id) || (hit.part && !["技能","自動念咒","裝備自動詠唱"].includes(hit.part))) return;
+  const skill = survivorRenewal[id];
+  if (skill.magic || hit.survivorAttackKind === "magic" || id === "magnus_exorcismus") {
+    if (!hit.final && skill.target === "Attack" && !skill.area && !skill.field && !skill.trap) return "echo";
+    return;
+  }
+  if (skill.trap || ["demonstration","venom_dust","ro_am_spheremine"].includes(id)) return;
+  if (survivorContactSkills.has(id)) return "splash";
+  if (survivorRangedSkills.has(id) || skill.key?.startsWith("GS_")) return "bounce";
+  if (hit.survivorWeaponRange) return hit.survivorWeaponRange === "ranged" ? "bounce" : "splash";
+  return Math.abs(survivorRenewalValue(skill.range,1)) >= 4 ? "bounce" : "splash";
+}
+
+// Collect landed hits until the end of this simulation step. This lets an AoE
+// finish its direct hits before its outer splash can touch another target.
+function survivorQueueSpread(game, enemy, hit, damage) {
+  const kind = survivorSpreadKind(game, hit);
+  if (!kind || !(damage > 0)) return;
+  const groups = game.survivorSpreads ??= new Map();
+  let group = groups.get(hit.src);
+  if (!group) {
+    group = {kind, scale:survivorAreaScale(game,hit.src), basic:hit.src===game.basicAttack, origins:new Map()};
+    groups.set(hit.src,group);
+  }
+  const previous = group.origins.get(enemy);
+  if (previous) previous.damage += damage;
+  else group.origins.set(enemy,{x:enemy.x,y:enemy.y,damage});
+}
+function survivorFlushSpread(game) {
+  const groups = game.survivorSpreads;
+  if (!groups) return;
+  game.survivorSpreads = null;
+  for (const [src,group] of groups) {
+    if (group.kind === "echo") game.schedule(.35,()=>survivorResolveSpread(game,src,group));
+    else survivorResolveSpread(game,src,group);
+  }
+}
+function survivorResolveSpread(game,src,{kind,scale,basic,origins}) {
+  const bounce = kind === "bounce", echo = kind === "echo";
+  const radius = 32 * (bounce ? 4 : (echo ? 2.5 : basic ? 3 : 2) * scale);
+  const used = new Set(origins.keys());
+  let effects = 0;
+  const canDraw = () => effects < 6 && game.fxRoom?.() && game.screenPos && game.groundSprite;
+  const part = bounce ? "彈射" : echo ? "魔力回響" : "濺射";
+  function eligible(e, p) {
+    return !used.has(e) && !e.dead && !e.removed && !(e.hp <= 0) && !(e.hiddenUntil > game.time) &&
+      (e.x-p.x)**2+(e.y-p.y)**2 <= radius**2 &&
+      (!game.walk?.lineClear || game.walk.lineClear(p.x,p.y,e.x,e.y));
+  }
+  function apply(e, p, amount) {
+    used.add(e);
+    if (bounce && canDraw()) {
+      effects++;
+      const view = new SurvivorArcGraphic(), x=p.x, y=p.y, tx=e.x, ty=e.y;
+      let elapsed=0;
+      game.addFx({view,update(ms){
+        elapsed+=ms;
+        const a=game.screenPos(x,y,20), b=game.screenPos(tx,ty,20);
+        view.clear().moveTo(a.x,a.y).lineTo(b.x,b.y).stroke({width:2,color:0x92eaff,alpha:Math.max(0,1-elapsed/160)});
+        return elapsed>=160;
+      }});
+    }
+    game.damageEnemy(e,amount,{src,part,final:true,survivorSecondary:true,fromX:p.x,fromY:p.y});
+  }
+  let hops = survivorBounceCount(scale,basic);
+  for (const origin of origins.values()) {
+    if (bounce) {
+      let p=origin;
+      while(hops>0){
+        let next, best=Infinity;
+        for(const e of game.enemiesInRadius(p.x,p.y,radius)){
+          const dist=(e.x-p.x)**2+(e.y-p.y)**2;
+          if(dist<best && eligible(e,p)){next=e;best=dist;}
+        }
+        if(!next)break;
+        hops--;
+        apply(next,p,origin.damage);
+        p=next;
+      }
+    } else {
+      if (canDraw()) {
+        effects++;
+        survivorSpreadRing(game,origin,radius,echo?0xc896ff:0xffc45a,echo?380:240);
+      }
+      const amount=echo?Math.max(1,Math.round(origin.damage*.5)):origin.damage;
+      for(const e of game.enemiesInRadius(origin.x,origin.y,radius))
+        if(eligible(e,origin))apply(e,origin,amount);
+    }
+  }
+}
 function survivorLevelCard(game,id) { return !!id && (id === game.basicAttack || survivorAttackCard(id)); }
 function survivorAllowedUpgrade(upgrade){
   return (upgrade.parts??[upgrade]).every(part=>part.aspect!=="pierce"&&part.effect!=="survivorSplash");
@@ -717,7 +826,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     case "pneuma": {
       if (game.survivorPneuma?.end > game.time) return false;
       game.survivorPneuma = {
-        x: game.player.x, y: game.player.y, end: game.time + seconds, half: (skill.area + .5) * 32,
+        x: game.player.x, y: game.player.y, end: game.time + seconds, half: (skill.area + .5) * 32 * survivorAreaScale(game, skill),
       };
       game.addBuff?.("ro_pneuma", 1, seconds, weapon.id);
       return true;
@@ -1014,7 +1123,7 @@ function survivorRenewalTargets(game, weapon, skill) {
   if(mode==="quagmire"){
     const fields=(game.survivorQuagmires??[]).filter(f=>f.end>game.time);
     if(fields.length>=skill.activeInstance)return null;
-    const half=(skill.unitLayout+.5)*32;
+    const half=(skill.unitLayout+.5) * 32 * survivorAreaScale(game, skill);
     return game.priorityEnemies(10,reach).find(e=>!e.dead&&!e.removed&&!survivorEnemyStatusImmune(e)&&!fields.some(f=>Math.abs(e.x-f.x)<=half&&Math.abs(e.y-f.y)<=half)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y)));
   }
   if (weapon.id === "blitz_beat") {
@@ -1054,7 +1163,7 @@ function survivorSuitonCanPlace(game, point, reach) {
 function survivorSuitonCast(game, weapon, skill, point, rank) {
   if (!survivorSuitonCanPlace(game, point, weapon.reach(game))) return false;
   game.survivorNinjaField = {
-    kind: "suiton", x: point.x, y: point.y, half: (survivorRenewalValue(skill.area, rank) + .5) * 32,
+    kind: "suiton", x: point.x, y: point.y, half: (survivorRenewalValue(skill.area, rank) + .5) * 32 * survivorAreaScale(game, skill),
     agiPenalty: Math.max(0, 3 * Math.floor((rank + 1) / 3) - (rank > 4 ? 1 : 0)),
     end: game.time + survivorRenewalValue(skill.duration, rank) / 1000,
   };
@@ -1077,7 +1186,7 @@ function survivorSignumTarget(game,enemy){
   return original.Race==="Demon"||effective.Element==="Undead";
 }
 function survivorSignumTargets(game){
-  const {x,y}=game.player,range=survivorRenewal.signum_crucis.area*32;
+  const {x,y}=game.player,range=survivorRenewal.signum_crucis.area*32*survivorAreaScale(game,"signum_crucis");
   return game.enemiesInRadius(x,y,Math.SQRT2*range).filter(e=>Math.abs(e.x-x)<=range&&Math.abs(e.y-y)<=range&&survivorSignumTarget(game,e));
 }
 function survivorSignumDefense(enemy,stats){
@@ -1105,11 +1214,11 @@ function survivorEffectiveMonsterStats(game, enemy, original) {
 function survivorCrimsonFireFormation(game, weapon, skill, rank) {
   const {x, y} = game.player, bounds = game.bounds, walk = game.walk;
   const cells = [];
-  const charges = 4 + Math.ceil(rank / 2);
+  const charges = 4 + Math.ceil(rank / 2), cellSize = 32 * survivorAreaScale(game, weapon), half = cellSize / 2;
   for (let row = -2; row <= 2; row++) {
     for (let column = -2; column <= 2; column++) {
       if (row === 0 && column === 0) continue;
-      const cellX = x + column * 32, cellY = y + row * 32;
+      const cellX = x + column * cellSize, cellY = y + row * cellSize;
       if (bounds && (cellX < bounds.x0 || cellX > bounds.x1 || cellY < bounds.y0 || cellY > bounds.y1)) continue;
       if (walk && (!walk.walkable(cellX, cellY) || !walk.lineClear(x, y, cellX, cellY))) continue;
       cells.push({x: cellX, y: cellY, charges});
@@ -1126,11 +1235,11 @@ function survivorCrimsonFireFormation(game, weapon, skill, rank) {
     const damage = Math.round(Math.max(1, game.stats.matk) * skill.ratio / 100 * (1 + dmg));
     for (const cell of cells) {
       if (!cell.charges) continue;
-      const targets = new Set(game.enemiesInRadius(cell.x, cell.y, Math.SQRT2 * 16));
+      const targets = new Set(game.enemiesInRadius(cell.x, cell.y, Math.SQRT2 * half));
       for (const enemy of targets) {
         if (!cell.charges) break;
         if (enemy.dead || enemy.removed || enemy.hiddenUntil > game.time ||
-            enemy.x < cell.x - 16 || enemy.x >= cell.x + 16 || enemy.y < cell.y - 16 || enemy.y >= cell.y + 16) continue;
+            enemy.x < cell.x - half || enemy.x >= cell.x + half || enemy.y < cell.y - half || enemy.y >= cell.y + half) continue;
         cell.charges--;
         game.damageEnemy(enemy, damage, {...hit, src: weapon.id, element: "fire", part: "技能",
           survivorAttackKind: "magic", fromX: cell.x, fromY: cell.y});
@@ -1153,9 +1262,10 @@ function survivorRenewalFirewall(game, weapon, skill, target) {
   if (game.survivorFirewalls.length >= 3) return false;
   const wall = {end};
   game.survivorFirewalls.push(wall);
+  const scale = survivorAreaScale(game, weapon);
   const cells = [-1, 0, 1].map(offset => ({
-    x: target.x - 32 * offset * dy / length,
-    y: target.y + 32 * offset * dx / length,
+    x: target.x - 32 * scale * offset * dy / length,
+    y: target.y + 32 * scale * offset * dx / length,
     charges: rank + 4,
   }));
   const recentlyHit = new Map();
@@ -1164,7 +1274,7 @@ function survivorRenewalFirewall(game, weapon, skill, target) {
     if (game.time >= end || !cells.some(cell => cell.charges > 0)) return;
     for (const cell of cells) {
       if (!cell.charges) continue;
-      for (const enemy of game.enemiesInRadius(cell.x, cell.y, 19)) {
+      for (const enemy of game.enemiesInRadius(cell.x, cell.y, 19 * scale)) {
         if (enemy.dead || (recentlyHit.get(enemy) ?? -1) > game.time || !cell.charges) continue;
         recentlyHit.set(enemy, game.time + .10);
         const fire = enemy.def.element === "fire" || enemy.def.element === "Fire";
@@ -1186,10 +1296,11 @@ function survivorSpearTargets(game, target) {
   const dx = target.x - x, dy = target.y - y;
   const distance = Math.hypot(dx, dy) || 1;
   const nx = dx / distance, ny = dy / distance;
-  return [...new Set([target, ...game.enemiesInRadius(x, y, distance + 20).filter(enemy => {
+  const width = 20 * survivorAreaScale(game,"ro_kn_spearstab");
+  return [...new Set([target, ...game.enemiesInRadius(x, y, distance + width).filter(enemy => {
     const ex = enemy.x - x, ey = enemy.y - y;
     const ahead = ex * nx + ey * ny;
-    return ahead >= 0 && ahead <= distance && Math.abs(ex * ny - ey * nx) <= 20;
+    return ahead >= 0 && ahead <= distance && Math.abs(ex * ny - ey * nx) <= width;
   })])];
 }
 
@@ -1308,7 +1419,7 @@ function survivorDisplaySplitHit(game, count, apply) {
 function survivorVermilionAttack(game, weapon, skill, target, rank) {
   if (!target) return false;
   const {x, y} = target;
-  const half = (skill.unitLayout + skill.unitRange + .5) * 32;
+  const half = (skill.unitLayout + skill.unitRange + .5) * 32 * survivorAreaScale(game, skill);
   const mod = weapon.mod(game);
   const base = Math.max(1, game.stats.matk);
   const ratio = survivorRenewalValue(skill.ratio, rank) / 100;
@@ -1335,7 +1446,7 @@ function survivorVermilionAttack(game, weapon, skill, target, rank) {
 function survivorStormGustAttack(game, weapon, skill, target, rank) {
   if (!target) return false;
   const {x,y} = target;
-  const half = (skill.unitLayout + skill.unitRange + .5) * 32;
+  const half = (skill.unitLayout + skill.unitRange + .5) * 32 * survivorAreaScale(game, skill);
   const mod = weapon.mod(game);
   const damage = Math.round(Math.max(1,game.stats.matk) * survivorRenewalValue(skill.ratio,rank)/100 * (1+mod.dmg));
   const pulse = () => {
@@ -1364,12 +1475,12 @@ function survivorMeteorStormAttack(game, weapon, skill, target, rank, rng = Math
   const mod = weapon.mod(game);
   const count = Math.floor(survivorRenewalValue(skill.duration,rank)/skill.interval);
   const hits = survivorRenewalValue(skill.hits,rank);
-  const area = skill.area;
-  const half = (skill.unitRange+.5)*32;
+  const area = skill.area, spacing = 32 * survivorAreaScale(game, weapon);
+  const half = (skill.unitRange+.5) * 32 * survivorAreaScale(game, skill);
   const damage = Math.round(Math.max(1,game.stats.matk)*skill.ratio/100*(1+mod.dmg));
   for(let i=1;i<=count;i++){
-    const mx=x+(Math.floor(rng()*(2*area+1))-area)*32;
-    const my=y+(Math.floor(rng()*(2*area+1))-area)*32;
+    const mx=x+(Math.floor(rng()*(2*area+1))-area)*spacing;
+    const my=y+(Math.floor(rng()*(2*area+1))-area)*spacing;
     game.schedule(i*skill.interval/1000,()=>{
       if(game.fxRoom?.()){
         const effect=xt("str_meteor"+(1+(i-1)%4),mx,my,1,0);
@@ -1404,8 +1515,8 @@ function survivorFirePillarAttack(game, weapon, skill, target, rank) {
   const mod=weapon.mod(game);
   const damage=Math.round(Math.max(1,game.stats.matk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
   const hits=survivorRenewalValue(skill.hits,rank);
-  const triggerHalf=(skill.unitRange+.5)*32;
-  const hitHalf=(survivorRenewalValue(skill.area,rank)+.5)*32;
+  const triggerHalf=(skill.unitRange+.5) * 32 * survivorAreaScale(game, skill);
+  const hitHalf=(survivorRenewalValue(skill.area,rank)+.5) * 32 * survivorAreaScale(game, skill);
   function nearby(half){
     return [...new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))].filter(e=>!e.dead&&!e.removed&&Math.abs(e.x-x)<=half&&Math.abs(e.y-y)<=half);
   }
@@ -1434,7 +1545,7 @@ function survivorEarthAttack(game, weapon, skill, target, rank) {
   const mod=weapon.mod(game);
   const hits=survivorRenewalValue(skill.hits,rank);
   const damage=Math.round(Math.max(1,game.stats.matk)*skill.ratio/100*hits*(1+mod.dmg));
-  const half=((skill.unitLayout??0)+.5)*32;
+  const half=((skill.unitLayout??0)+.5) * 32 * survivorAreaScale(game, skill);
   const enemies=weapon.id==="earth_spike"?[target]:game.enemiesInRadius(x,y,Math.SQRT2*half);
   for(const enemy of new Set(enemies)){
     if(enemy.dead||enemy.removed||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
@@ -1449,7 +1560,7 @@ function survivorEarthAttack(game, weapon, skill, target, rank) {
 // Frost Nova uses the player's own position and original level, not the run upgrade rank.
 function survivorFrostNovaAttack(game, weapon, skill, rank) {
   const {x,y}=game.player;
-  const half=(skill.area+.5)*32;
+  const half=(skill.area+.5) * 32 * survivorAreaScale(game, skill);
   const mod=weapon.mod(game);
   const damage=Math.round(Math.max(1,game.stats.matk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
   const freezeChance=(rank*5+33)/100;
@@ -1499,7 +1610,7 @@ function survivorSightCast(game, skill, revealWeapon = null) {
   // Only explicit concealment may be revealed; hiddenUntil can also protect boss phases.
   const reveal = () => {
     if (game[field] !== end || game.time >= end || game.player.dead) return;
-    const {x,y} = game.player, half = (skill.area + .5) * 32;
+    const {x,y} = game.player, half = (skill.area + .5) * 32 * survivorAreaScale(game, skill);
     for (const enemy of game.enemies ?? []) {
       if (enemy.dead || enemy.removed || Math.abs(enemy.x-x) > half || Math.abs(enemy.y-y) > half ||
           !(enemy.survivorConcealedUntil > game.time)) continue;
@@ -1935,7 +2046,7 @@ function survivorFaithResistance(stats, element) {
 function survivorSightRasherAttack(game, weapon, skill, rank) {
   if (!survivorSightActive(game)) return false;
   const {x,y}=game.player;
-  const half=(skill.area+.5)*32;
+  const half=(skill.area+.5) * 32 * survivorAreaScale(game, skill);
   const enemies=[...new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))].filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-x)<=half&&Math.abs(e.y-y)<=half);
   if(!enemies.length)return false;
   game.survivorSightUntil=0;
@@ -1955,7 +2066,7 @@ function survivorSightBlasterCast(game, weapon, skill, rank) {
   if (game.survivorSightBlasterUntil > game.time) return false;
   const end = game.time + skill.duration / 1000;
   game.survivorSightBlasterUntil = end;
-  const half = (skill.area + .5) * 32;
+  const half = (skill.area + .5) * 32 * survivorAreaScale(game, skill);
   function pulse() {
     if (game.survivorSightBlasterUntil !== end) return;
     if (game.time >= end) { game.survivorSightBlasterUntil = 0; return; }
@@ -2033,7 +2144,7 @@ function survivorQuagmireCast(game, weapon, skill, target, rank) {
   game.survivorQuagmires=(game.survivorQuagmires??[]).filter(f=>f.end>now);
   if(game.survivorQuagmires.length>=skill.activeInstance)return false;
   const field={x,y,end:now+survivorRenewalValue(skill.duration,rank)/1000};
-  const half=(skill.unitLayout+.5)*32;
+  const half=(skill.unitLayout+.5) * 32 * survivorAreaScale(game, skill);
   game.survivorQuagmires.push(field);
   if (game.fxRoom?.()) {
     const effect = xt("str_dust", x, y, 1.4, 0, (field.end - now) * 1000);
@@ -2063,7 +2174,7 @@ function survivorQuagmireCast(game, weapon, skill, target, rank) {
 function survivorHammerFallCast(game,weapon,skill,target,rank){
   if(!target||!Number.isFinite(target.x)||!Number.isFinite(target.y)||typeof game.applyStatus!=="function"||game.survivorHammerFallPending)return false;
   if(game.player&&Math.hypot(target.x-game.player.x,target.y-game.player.y)>skill.range*32)return false;
-  const half=(skill.area+.5)*32;
+  const half=(skill.area+.5) * 32 * survivorAreaScale(game, skill);
   const targets=[...new Set(game.enemiesInRadius(target.x,target.y,Math.SQRT2*half))].filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-target.x)<=half&&Math.abs(e.y-target.y)<=half);
   if(!targets.length)return false;
   const chance=Math.min(20+10*rank,50+5*rank)/100;
@@ -2301,7 +2412,7 @@ function survivorEnvenomPoison(game,enemy,rank,random=Math.random,options={}){
 }
 function survivorGrimtooth(game,weapon,skill,target,rank){
   if(!target||target.dead||target.removed)return false;
-  const x=target.x,y=target.y,half=48,mod=weapon.mod(game);
+  const x=target.x,y=target.y,half=48*survivorAreaScale(game,weapon),mod=weapon.mod(game);
   const damage=Math.round(Math.max(1,game.stats.atk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
   for(const enemy of new Set([target,...game.enemiesInRadius(x,y,Math.SQRT2*half)])){
     if(enemy.dead||enemy.removed||Math.abs(enemy.x-x)>half||Math.abs(enemy.y-y)>half)continue;
@@ -2319,7 +2430,7 @@ function survivorVenomSplasher(game,weapon,skill,target,rank){
     if(target.survivorSplasher!==token)return;
     delete target.survivorSplasher;
     if(target.dead||target.removed||game.player.dead)return;
-    const x=target.x,y=target.y,half=48;
+    const x=target.x,y=target.y,half=48*survivorAreaScale(game,weapon);
     const mod=weapon.mod(game);
     const ratio=(survivorRenewalValue(skill.ratio,rank)+20*(game.skillLevel?.("ro_as_poisonreact")??0))/100;
     const damage=Math.round(Math.max(1,game.stats.atk)*ratio*(1+mod.dmg));
@@ -2424,7 +2535,7 @@ function survivorEndHiding(game) {
 }
 
 function survivorRaidTargets(game, skill) {
-  const {x, y} = game.player, half = (skill.area + .5) * 32;
+  const {x, y} = game.player, half = (skill.area + .5) * 32 * survivorAreaScale(game, skill);
   return [...new Set(game.enemiesInRadius(x, y, Math.SQRT2 * half))].filter(enemy =>
     !enemy.dead && !enemy.removed && !(enemy.hiddenUntil > game.time) &&
     Math.abs(enemy.x - x) <= half && Math.abs(enemy.y - y) <= half);
@@ -2458,7 +2569,7 @@ function survivorNinjaSpellTargets(game, skill, rank, target) {
     const distance = Math.hypot(dx, dy);
     if (!distance) return [target];
     const length = survivorRenewalValue(skill.range, rank) * 32;
-    const half = (skill.area + .5) * 32;
+    const half = (skill.area + .5) * 32 * survivorAreaScale(game, skill);
     const nx = dx / distance, ny = dy / distance;
     return [...new Set([target, ...game.enemiesInRadius(x, y, Math.hypot(length, half))])]
       .filter(enemy => {
@@ -2468,7 +2579,7 @@ function survivorNinjaSpellTargets(game, skill, rank, target) {
       });
   }
   const center = behavior === "ninjaIceMeteor" ? game.player : target;
-  const half = (survivorRenewalValue(skill.area, rank) + .5) * 32;
+  const half = (survivorRenewalValue(skill.area, rank) + .5) * 32 * survivorAreaScale(game, skill);
   return [...new Set(game.enemiesInRadius(center.x, center.y, Math.SQRT2 * half))].filter(enemy =>
     Math.abs(enemy.x - center.x) <= half && Math.abs(enemy.y - center.y) <= half);
 }
@@ -2514,7 +2625,7 @@ function survivorCureReady(game) {
 
 function survivorTatamiTargets(game, rank) {
   const {x, y} = game.player;
-  const radius = (rank >= 4 ? 3 : rank >= 2 ? 2 : 1) * 32;
+  const radius = (rank >= 4 ? 3 : rank >= 2 ? 2 : 1) * 32 * survivorAreaScale(game,"ro_nj_tatamigaeshi");
   const walk = game.walk;
   return [...new Set(game.enemiesInRadius(x, y, radius))].filter(enemy => {
     if (enemy.dead || enemy.removed || enemy.hiddenUntil > game.time) return false;
@@ -2558,7 +2669,7 @@ function survivorSphereMine(game,weapon,skill,target,rank){
   if(!target||target.dead||target.removed||target.hiddenUntil>game.time)return false;
   game.survivorSphereMines??=new Set();
   if(game.survivorSphereMines.size>=3)return false;
-  const mine={x:target.x,y:target.y},half=(skill.area+.5)*32;
+  const mine={x:target.x,y:target.y},half=(skill.area+.5) * 32 * survivorAreaScale(game, skill);
   const damage=Math.round((1831+200*rank)*(1+(weapon.mod(game).dmg??0)));
   game.survivorSphereMines.add(mine);
   game.schedule(3.5,()=>{
@@ -2696,9 +2807,10 @@ function survivorDesperado(game, weapon, skill, rank, random = Math.random) {
     survivorAttackKind: "weapon", survivorWeaponRange:"ranged", fromX: x, fromY: y};
   const pulse = () => {
     if (game.player.dead) return;
-    for (const enemy of new Set(game.enemiesInRadius(x, y, Math.SQRT2 * 112))) {
+    const cell=32*survivorAreaScale(game,weapon);
+    for (const enemy of new Set(game.enemiesInRadius(x, y, Math.SQRT2 * 3.5 * cell))) {
       if (enemy.dead || enemy.removed || enemy.hiddenUntil > game.time) continue;
-      const chance = survivorDesperadoChance(Math.floor((enemy.x - x + 16) / 32), Math.floor((enemy.y - y + 16) / 32));
+      const chance = survivorDesperadoChance(Math.floor((enemy.x-x)/cell+.5), Math.floor((enemy.y-y)/cell+.5));
       if (chance <= 0 || random() >= chance) continue;
       const bonus = survivorGunslingerAttackBonus(game, enemy);
       game.damageEnemy(enemy, Math.round((attack + bonus) * rate * (1 + mod.dmg)), {...hit,...(!bonus?survivorWeaponSkillComponents(game,attack,true):{})});
@@ -2715,7 +2827,7 @@ function survivorGroundDrift(game, weapon, skill, target, rank) {
   if (game.walk && (!game.walk.walkable(x, y) || !game.walk.lineClear(game.player.x, game.player.y, x, y))) return false;
   const armedElement = String(game.stats.ext?.renewalLoadout?.attackElement ?? weapon.element ?? "").toLowerCase();
   const element = ["wind", "dark", "poison", "water", "fire"].includes(armedElement) ? armedElement : "wind";
-  const half = (skill.area + .5) * 32;
+  const half = (skill.area + .5) * 32 * survivorAreaScale(game, skill);
   const end = game.time + survivorRenewalValue(skill.duration, rank) / 1000;
   const interval = skill.interval / 1000;
   const mod = weapon.mod(game), attack = Math.max(1, game.stats.atkRanged ?? game.stats.atk);
@@ -2776,10 +2888,10 @@ function survivorDefenderReduction(stats, ranged) {
 }
 
 function survivorGrandCrossTargets(game, x, y) {
-  const width = [4, 2, 1, 0, 0];
-  return [...new Set(game.enemiesInRadius(x, y, 160))].filter(enemy => {
+  const width = [4, 2, 1, 0, 0], cell = 32 * survivorAreaScale(game,"grand_cross");
+  return [...new Set(game.enemiesInRadius(x, y, 5 * cell))].filter(enemy => {
     if (enemy.dead || enemy.removed || enemy.hiddenUntil > game.time) return false;
-    const dx = Math.floor((enemy.x - x + 16) / 32), dy = Math.floor((enemy.y - y + 16) / 32);
+    const dx = Math.floor((enemy.x - x) / cell + .5), dy = Math.floor((enemy.y - y) / cell + .5);
     const half = width[Math.abs(dy)];
     return half !== undefined && Math.abs(dx) <= half &&
       (!game.walk?.lineClear || game.walk.lineClear(x, y, enemy.x, enemy.y));
@@ -2824,10 +2936,10 @@ function survivorBrandishTargets(game, target, skill) {
   const {x,y} = game.player;
   const angle = Math.round(Math.atan2(target.y-y,target.x-x) / (Math.PI/4)) * Math.PI/4;
   const dx = Math.round(Math.cos(angle)), dy = Math.round(Math.sin(angle));
-  const depth = skill.length - 1, width = skill.area;
-  return [...new Set(game.enemiesInRadius(x,y,Math.SQRT2*(depth+width+.5)*32))].filter(enemy => {
+  const depth = skill.length - 1, width = skill.area, cell = 32 * survivorAreaScale(game,skill);
+  return [...new Set(game.enemiesInRadius(x,y,Math.SQRT2*(depth+width+.5)*cell))].filter(enemy => {
     if (enemy.dead || enemy.removed || enemy.hiddenUntil > game.time) return false;
-    const ex = Math.floor((enemy.x-x+16)/32), ey = Math.floor((enemy.y-y+16)/32);
+    const ex = Math.floor((enemy.x-x)/cell+.5), ey = Math.floor((enemy.y-y)/cell+.5);
     if (!ex && !ey) return false;
     const ahead = ex*dx+ey*dy, side = Math.abs(ex*dy-ey*dx);
     const scale = Math.abs(dx)+Math.abs(dy);
@@ -2855,8 +2967,8 @@ function survivorBrandishAttack(game, weapon, skill, target, rank) {
   return true;
 }
 
-function survivorHunterTrapTargets(game,x,y,area) {
-  const half = (area + .5) * 32;
+function survivorHunterTrapTargets(game,x,y,area,scale=1) {
+  const half = (area + .5) * 32 * scale;
   return [...new Set(game.enemiesInRadius(x,y,Math.SQRT2*half))].filter(enemy =>
     !enemy.dead && !enemy.removed && !(enemy.hiddenUntil > game.time) &&
     Math.abs(enemy.x-x) < half && Math.abs(enemy.y-y) < half);
@@ -2899,7 +3011,7 @@ function survivorHunterMineDamage(stats, level, rank, roll) {
 function survivorHunterTrapImpact(game, weapon, skill, trap, trigger, rank) {
   const id = weapon.id, mode = skill.trap;
   const center = mode === "sandman" || mode === "freezing" ? trigger : trap;
-  const targets = skill.area ? survivorHunterTrapTargets(game,center.x,center.y,skill.area) : [trigger];
+  const targets = skill.area ? survivorHunterTrapTargets(game,center.x,center.y,skill.area,survivorAreaScale(game,weapon)) : [trigger];
   const seconds = survivorRenewalValue(skill.duration2,rank)/1000;
   const level = game.charExp?.level ?? game.stats.ext?.renewalLoadout?.level ?? 1;
   for (const enemy of targets) {
@@ -2951,7 +3063,7 @@ function survivorPlaceHunterTrap(game, weapon, skill, point, rank) {
   const pulse = () => {
     if (!game.survivorHunterTraps?.includes(trap) || trap.survivorDisarmed) return;
     const trigger = game.time < trap.end && !game.player.dead &&
-      survivorHunterTrapTargets(game,trap.x,trap.y,1).find(enemy => survivorHunterTrapTriggers(skill, enemy));
+      survivorHunterTrapTargets(game,trap.x,trap.y,1,survivorAreaScale(game,weapon)).find(enemy => survivorHunterTrapTriggers(skill, enemy));
     if (!trigger && game.time < trap.end && !game.player.dead) {
       game.schedule(Math.min(interval,trap.end-game.time),pulse);
       return;
@@ -3016,7 +3128,7 @@ function survivorFalconDetect(game, weapon, skill, point) {
   if (!survivorFalconAvailable(game) || !point || !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
       Math.hypot(point.x-game.player.x,point.y-game.player.y)>weapon.reach(game) ||
       (game.walk?.lineClear && !game.walk.lineClear(game.player.x,game.player.y,point.x,point.y))) return false;
-  const half = (skill.area+.5)*32;
+  const half = (skill.area+.5) * 32 * survivorAreaScale(game, skill);
   let revealed = false;
   for (const enemy of game.enemies ?? []) {
     if (enemy.dead || enemy.removed || enemy.def?.boss || enemy.def?.t3 ||
@@ -3058,7 +3170,7 @@ function survivorBlitzBeat(game, weapon, skill, target, rank, automatic = false)
   if (!survivorFalconAvailable(game) || !target || target.dead || target.removed ||
       target.hiddenUntil > game.time || !survivorSuitonCanPlace(game, target, automatic ? Infinity : weapon.reach(game))) return false;
   const {x, y} = target;
-  const half = (skill.area + .5) * 32;
+  const half = (skill.area + .5) * 32 * survivorAreaScale(game, skill);
   const count = survivorRenewalValue(skill.hits, rank);
   const {agi, dex, ext} = game.stats;
   const base = rank * 20 + (ext?.renewalSteelCrowDamage ?? 0) +
@@ -3200,7 +3312,7 @@ function survivorKickAttack(game,weapon,skill,target,rank){
   Object.assign(hit,{survivorWeaponRange:"melee",...(!extra?survivorWeaponSkillComponents(game,base):{})});
   const damage=Math.round((base*survivorRenewalValue(skill.ratio,rank)/100+extra)*(1+(mod.dmg??0)));
   const {x,y}=game.player;
-  const half=(survivorRenewalValue(skill.area,rank)+.5)*32;
+  const half=(survivorRenewalValue(skill.area,rank)+.5) * 32 * survivorAreaScale(game, skill);
   const enemies=weapon.id==="tornado_kick"
     ? game.enemiesInRadius(x,y,Math.SQRT2*half).filter(enemy=>
       !enemy.dead&&!enemy.removed&&!(enemy.hiddenUntil>game.time)&&
@@ -3213,7 +3325,7 @@ function survivorKickAttack(game,weapon,skill,target,rank){
     coffeePlayImpact(game,enemy,"str_dkhit");
   }
   if(weapon.id==="roundhouse"){
-    const half=(skill.area+.5)*32;
+    const half=(skill.area+.5) * 32 * survivorAreaScale(game, skill);
     for(const enemy of game.enemiesInRadius(target.x,target.y,Math.SQRT2*half)){
       if(enemy===target||enemy.dead||enemy.removed||survivorEnemyStatusImmune(enemy)||enemy.hiddenUntil>game.time||
         Math.abs(enemy.x-target.x)>half||Math.abs(enemy.y-target.y)>half)continue;
@@ -3224,16 +3336,16 @@ function survivorKickAttack(game,weapon,skill,target,rank){
   }
   return true;
 }
-function survivorWarmthTargets(game){
-  const {x,y}=game.player;
-  return game.enemiesInRadius(x,y,Math.SQRT2*48).filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-x)<=48&&Math.abs(e.y-y)<=48);
+function survivorWarmthTargets(game,id){
+  const {x,y}=game.player,half=48*survivorAreaScale(game,id);
+  return game.enemiesInRadius(x,y,Math.SQRT2*half).filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-x)<=half&&Math.abs(e.y-y)<=half);
 }
 function survivorWarmthReady(game,id){
   return !(game.survivorWarmth?.until>game.time)||game.survivorWarmth.id===id;
 }
 function survivorWarmthAttack(game,weapon,skill,rank){
   if(!survivorWarmthReady(game,weapon.id))return false;
-  const enemies=survivorWarmthTargets(game);
+  const enemies=survivorWarmthTargets(game,weapon.id);
   if(!enemies.length)return false;
   if(!(game.survivorWarmth?.until>game.time)){
     const duration=survivorRenewalValue(skill.duration,rank)/1000;
@@ -3294,8 +3406,9 @@ function survivorKiExplosion(game,weapon,target,random=Math.random){
   const before=target.hp;
   game.damageEnemy(target,Math.round(game.stats.atk*8*(1+(mod.dmg??0))),{...mod.hit,src:weapon.id,part:"技能",element:survivorEndowedWeaponElement(game,weapon.element),survivorAttackKind:"weapon",survivorWeaponRange:"melee",...survivorWeaponSkillComponents(game,game.stats.atk)});
   if(target.hp<before||target.dead){
-    for(const e of game.enemiesInRadius(target.x,target.y,Math.SQRT2*32)){
-      if(e===target||e.dead||e.removed||survivorEnemyStatusImmune(e)||Math.abs(e.x-target.x)>32||Math.abs(e.y-target.y)>32)continue;
+    const half=32*survivorAreaScale(game,weapon);
+    for(const e of game.enemiesInRadius(target.x,target.y,Math.SQRT2*half)){
+      if(e===target||e.dead||e.removed||survivorEnemyStatusImmune(e)||Math.abs(e.x-target.x)>half||Math.abs(e.y-target.y)>half)continue;
       game.applyStatus(e,{src:weapon.id,knock:160,fromX:game.player.x,fromY:game.player.y,...(random()<.7?{stun:4.5,stunChance:1}:{})});
     }
   }
@@ -3325,7 +3438,7 @@ function survivorMonkPriestAttack(game,weapon,skill,target,rank){
     const {x,y}=target, duration=survivorRenewalValue(skill.duration,rank)/1000;
     // Three-second pulses; learned rank controls hits per pulse.
     const pulse=()=>{
-      for(const enemy of new Set(game.enemiesInRadius(x,y,112))){
+      for(const enemy of new Set(game.enemiesInRadius(x,y,112*survivorAreaScale(game,weapon)))){
         const original=survivorOriginalMonster(enemy),race=String(original?.Race??enemy.def?.race??"").toLowerCase();
         const property=String(original?.Element??enemy.def?.element??"").toLowerCase();
         const bonus=enemy.def?.undead||race==="demon"||property==="dark"||property==="undead";
@@ -3343,7 +3456,7 @@ function survivorPoisonFireField(game,weapon,skill,target,rank){
   if(!target||!Number.isFinite(target.x)||!Number.isFinite(target.y))return false;
   const id=weapon.id, poison=id==="venom_dust", {x,y}=target;
   const end=game.time+survivorRenewalValue(skill.duration,rank)/1000;
-  const radius=poison?48:80, interval=1;
+  const radius=(poison?48:80)*survivorAreaScale(game,weapon), interval=1;
   const fields=game.survivorPoisonFireFields??=new Map();
   // One active field per skill, preventing repeated overlapping automatic casts.
   if(fields.get(id)?.end>game.time)return false;
@@ -3455,7 +3568,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const {x, y} = centered ? game.player : target;
   const area = survivorRenewalValue(skill.area, rank);
   const field = skill.field || skill.target === "Ground";
-  const radius = area ? (area + .5) * 32 : field ? 48 : 0;
+  const radius = (area ? (area + .5) * 32 : field ? 48 : 0) * survivorAreaScale(game, weapon);
   const mod = weapon.mod(game);
   const suitonBonus = skill.behavior === "ninjaIce" && survivorSuitonAt(game, game.player) ? .02 * rank : 0;
   const ratio = (survivorRenewalValue(skill.ratio, rank, 100) / 100 + suitonBonus)*survivorSpiritDamageMultiplier(game,weapon.id);
@@ -3534,7 +3647,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
             if (dealt > 0) survivorGunBleeding(battle, target, rank, skill.duration2 / 1000);
           }});
       }
-      if (skill.behavior === "magnum" && distance > 48) multiplier = 1 + .1 * rank;
+      if (skill.behavior === "magnum" && distance > 48 * survivorAreaScale(game,weapon)) multiplier = 1 + .1 * rank;
       if (weapon.id === "shield_charge") {
         Object.assign(hit, {stunChance: (15 + 5 * rank) / 100, stun: skill.duration2 / 1000,
           survivorAttackKind: "weapon"});
@@ -3550,7 +3663,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
           blindChance: chance, blind: skill.duration2 / 1000, survivorAttackKind: "weapon"});
       }
       if(skill.behavior==="sandAttack"){hit.blindChance=.2;hit.blind=skill.duration2/1000;}
-      if (skill.behavior === "fireball" && distance > 48) multiplier *= .75;
+      if (skill.behavior === "fireball" && distance > 48 * survivorAreaScale(game,weapon)) multiplier *= .75;
       if (skill.behavior === "souls" && enemy.def.undead) multiplier += .05 * rank;
       if (skill.behavior === "freezeDiver") {
         hit.freezeChance = Math.min(rank * 3 + 35, rank + 60) / 100;
@@ -3710,6 +3823,11 @@ function survivorRenewalWeapon(id, skill, create) {
   const multi=attack&&survivorMultiTargetSkill(id,skill);
   if(multi){const original=weapon.upgradeAspects.bind(weapon);weapon.upgradeAspects=()=>[...new Set([...original().filter(a=>a!=="count"),"targets"])];}
 
+  if (attack) {
+    weapon.areaFixed = () => false;
+    const aspects = weapon.upgradeAspects.bind(weapon);
+    weapon.upgradeAspects = () => [...new Set([...aspects(), "area"])];
+  }
   weapon.coffeeMaxLevel = skill.rank;
   survivorSetSkillCastTime(weapon,skill);
   // Native instant release(game) does not pass an aim. Resolve it here;
@@ -3764,7 +3882,7 @@ function survivorRenewalWeapon(id, skill, create) {
     }
     if (["selfSong","trapRemove","classSpirit","mildWind","kickStance","tumble","starComfort","starFusion"].includes(skill.kind)) return null;
     if (skill.kind === "falconDetect") { const point = survivorFalconDetectTarget(game, weapon, skill); return point ? {kind:"ground", e:point} : null; }
-    if(skill.behavior==="celestialWarmth")return survivorWarmthReady(game,id)&&survivorWarmthTargets(game).length?{kind:"self",e:game.player}:null;
+    if(skill.behavior==="celestialWarmth")return survivorWarmthReady(game,id)&&survivorWarmthTargets(game,id).length?{kind:"self",e:game.player}:null;
     if (id === "esma" && !survivorEsmaReady(game)) return null;
     if (id === "blitz_beat" && !survivorFalconAvailable(game)) return null;
     if (id === "ro_wz_waterball" && game.survivorWaterBallActive) return null;
@@ -3805,9 +3923,10 @@ function survivorRenewalWeapon(id, skill, create) {
     }
     if (id === "desperado") {
       const {x,y} = game.player;
-      return game.enemiesInRadius(x, y, Math.SQRT2 * 112).some(enemy =>
+      const half = 112 * survivorAreaScale(game,weapon);
+      return game.enemiesInRadius(x, y, Math.SQRT2 * half).some(enemy =>
         !enemy.dead && !enemy.removed && !(enemy.hiddenUntil > game.time) &&
-        Math.abs(enemy.x - x) < 112 && Math.abs(enemy.y - y) < 112) ? {kind: "self", r: 0} : null;
+        Math.abs(enemy.x - x) < half && Math.abs(enemy.y - y) < half) ? {kind: "self", r: 0} : null;
     }
     if (skill.coins && (game.survivorCoins ?? 0) < skill.coins) return null;
     const competing = id === "madness_canceller" ? "ro_gs_adjustment" : id === "ro_gs_adjustment" ? "madness_canceller" : null;
@@ -3833,7 +3952,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "ro_nj_kaensin") {
       const field = game.survivorNinjaField;
       if (field?.end > game.time && (field.kind === "suiton" || field.cells.some(cell => cell.charges))) return null;
-      return game.enemiesInRadius(game.player.x, game.player.y, Math.SQRT2 * 80)
+      return game.enemiesInRadius(game.player.x, game.player.y, Math.SQRT2 * 80 * survivorAreaScale(game,weapon))
         .some(enemy => !enemy.dead && !enemy.removed && !(enemy.hiddenUntil > game.time))
         ? {kind: "self", r: 0} : null;
     }
@@ -3848,7 +3967,11 @@ function survivorRenewalWeapon(id, skill, create) {
     if (id === "sight" && survivorSightActive(game)) return null;
     if (id === "ruwach" && game.survivorRuwachUntil > game.time) return null;
     if (id === "ro_wz_sightblaster" && game.survivorSightBlasterUntil > game.time) return null;
-    if (id === "ro_wz_sightrasher" && (!survivorSightActive(game) || !game.enemiesInRadius(game.player.x,game.player.y,Math.SQRT2*(skill.area+.5)*32).some(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-game.player.x)<=(skill.area+.5)*32&&Math.abs(e.y-game.player.y)<=(skill.area+.5)*32))) return null;
+    if (id === "ro_wz_sightrasher") {
+      const half=(skill.area+.5)*32*survivorAreaScale(game,weapon), {x,y}=game.player;
+      if (!survivorSightActive(game) || !game.enemiesInRadius(x,y,Math.SQRT2*half).some(e=>
+          !e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&Math.abs(e.x-x)<=half&&Math.abs(e.y-y)<=half)) return null;
+    }
     const target = survivorRenewalTargets(game, weapon, skill);
     if(["mug","steal"].includes(skill.kind)&&!target)return null;
     if (target && skill.trap) return {kind:"ground",e:target,x:target.x,y:target.y,r:16};

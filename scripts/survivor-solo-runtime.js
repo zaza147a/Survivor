@@ -237,6 +237,9 @@ function survivorRenderAspectPriority(job,visible){
   const saved=survivorUi.preferences.aspectPriorities?.[job]??[];
   const order=[...new Set([...saved,...soloUpgradeAspects])].filter(id=>soloUpgradeAspects.includes(id));
   const title=document.createElement("p");title.textContent="強化項目優先順序（同技能優先比較；未指定技能時比較全部）";pane.append(title);
+  const tip=document.createElement("p");
+  tip.textContent="近戰命中會濺射，普攻 3 公尺、技能 2 公尺。遠程普攻額外彈射 3 隻、技能 2 隻，每跳最遠 4 公尺。單體法術命中 0.35 秒後在原地回響，對 2.5 公尺內其他敵人造成 50% 傷害。範圍加成放大技能、濺射與回響，每滿 25% 多彈 1 隻。";
+  pane.append(tip);
   for(const [index,id] of order.entries()){
     const label=document.createElement("label");label.style.display="inline-flex";label.style.gap="4px";label.style.margin="4px";label.textContent=labels[id];
     const rank=document.createElement("input");rank.type="number";rank.min="1";rank.max=String(order.length);rank.value=String(index+1);rank.style.width="3.5em";rank.setAttribute("aria-label",labels[id]+" 強化順位");

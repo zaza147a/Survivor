@@ -866,6 +866,11 @@ function survivorMonsterMoveSpeed(enemy,time){
 function survivorStatusRows(stats,game=null){
   const data=stats.ext?.renewalDerived;
   const rows=[["MaxHP",Math.round(stats.maxHp)]];
+  if(game?.basicAttack){
+    const scale=survivorAreaScale(game,game.basicAttack);
+    if(survivorProjectileBasics.has(game.basicAttack))rows.push(["普攻彈射（隻）",survivorBounceCount(scale,true)]);
+    else rows.push(["普攻濺射（公尺）",Math.round(300*scale)/100]);
+  }
   const spheres=game?survivorCardSpiritSpheres(game).length:0;
   if(spheres)rows.push(["氣彈",spheres]);
   if(data){
@@ -1032,13 +1037,13 @@ const survivorPrimaryStatHelp={
     source = replace_once(source, "let q=C?0:p.def.speed", "let q=C||p.survivorAnkleUntil>this.time?0:survivorMonsterMoveSpeed(p,this.time)")
     source = replace_once(source, "n=e.stopped(this.time)?0:e.def.speed", "n=e.stopped(this.time)||e.survivorAnkleUntil>this.time?0:survivorMonsterMoveSpeed(e,this.time)")
     source = replace_once(source, 'e.hp-=y;const p=s.combo',
-                          'renewalWeaponKillHeal(this,e,s,y,s.survivorWeaponRange??(survivorAccuracy&&we[s.src]?.tags?.includes("melee")?"melee":undefined));e.hp-=y;if(y>0){survivorRecordMvpHit(this,e,s);e.survivorSleepUntil=0;survivorClearStone(this,e);}const p=s.combo')
+                          'renewalWeaponKillHeal(this,e,s,y,s.survivorWeaponRange??(survivorAccuracy&&we[s.src]?.tags?.includes("melee")?"melee":undefined));e.hp-=y;if(y>0){survivorQueueSpread(this,e,s,y);survivorRecordMvpHit(this,e,s);e.survivorSleepUntil=0;survivorClearStone(this,e);}const p=s.combo')
     source = replace_once(source, 's||((t.freeze||t.freezeChance)',
                           'survivorEnemyStatusImmune(e)||((t.freeze||t.freezeChance)')
     source = replace_once(source, 'applyStatus(e,t){', 'applyStatus(e,t){t=survivorNativeStatusResistance(this,e,t);')
     # Separate equipment status rolls from the native skill status rolls.
     source = replace_once(source, 'if(this.applyStatus(e,s),n.stunChance',
-                          'if(this.applyStatus(e,s),y>0&&e.hp>0&&!survivorEnemyStatusImmune(e)&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(renewalEffectiveWeaponStatusRates(n.ext?.renewalLoadout?.statusRates?.attack,(n.ext?.renewalLoadout?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),n),ge)),(y>0&&e.hp>0&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorEquipmentExtendedStatus(this,e,s,y,ge),survivorSrophoProc(this,e,s,y),survivorGreatestGeneralProc(this,s,y),renewalWeaponSelfStatus(this,s,y,ge),survivorEquipmentAutocast(this,e,s,y),(s.survivorRightLanded!==false&&survivorHindsightProc(this,e,s,y,ge)),(s.survivorRightLanded!==false&&survivorGankProc(this,e,s,y,ge)),survivorBlitzBeatProc(this,e,s,y,ge),survivorKickProc(this,e,s,y,ge),survivorSongHit(this,e,s,y,ge),(y>0&&survivorFusionWeaponHit(this,s)&&(this.survivorFusionPending=s.src)),n.stunChance')
+                          'if(!s.survivorSecondary&&this.applyStatus(e,s),y>0&&e.hp>0&&!survivorEnemyStatusImmune(e)&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(renewalEffectiveWeaponStatusRates(n.ext?.renewalLoadout?.statusRates?.attack,(n.ext?.renewalLoadout?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),n),ge)),(y>0&&e.hp>0&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorEquipmentExtendedStatus(this,e,s,y,ge),survivorSrophoProc(this,e,s,y),survivorGreatestGeneralProc(this,s,y),renewalWeaponSelfStatus(this,s,y,ge),survivorEquipmentAutocast(this,e,s,y),(s.survivorRightLanded!==false&&survivorHindsightProc(this,e,s,y,ge)),(s.survivorRightLanded!==false&&survivorGankProc(this,e,s,y,ge)),survivorBlitzBeatProc(this,e,s,y,ge),survivorKickProc(this,e,s,y,ge),survivorSongHit(this,e,s,y,ge),(y>0&&survivorFusionWeaponHit(this,s)&&(this.survivorFusionPending=s.src)),n.stunChance')
     for chance in ("stunChance", "petrifyChance"):
         source = replace_once(source, f'n.{chance}>0&&!e.def.boss',
                               f'n.{chance}>0&&!survivorEnemyStatusImmune(e)')
@@ -1765,6 +1770,9 @@ function survivorCreditRunZeny(character,result){
 }
 """
 
+    source = replace_once(source, 't.beforeTick(),this.step(e)}finally{',
+                          't.beforeTick(),this.step(e);survivorFlushSpread(this)}finally{')
+    source += '\nimport {e3 as survivorSpreadRing,a9 as SurvivorArcGraphic} from "./soul_linker-JI7_ZzFw.js";'
     for script in ("survivor-solo-runtime.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-card-controls.mjs")
@@ -1838,10 +1846,8 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, 't.critChance+=tU*t.luk,t.flee+=oU*t.luk,t.doubleChance+=sU*t.luk,', 't.flee+=oU*t.luk,')
     source = replace_once(source, 't.haste+=aU*t.agi,', 't.haste+=t.ext?.renewalLoadout?0:aU*t.agi,')
     source = replace_once(source, 't.regen+=xU*t.vit,', 't.regen+=t.ext?.renewalLoadout?renewalNaturalHpPerSecond(t)*Math.max(0,1+(t.ext.renewalLoadout.cardSpecial?.hpRecoveryRate??0)/100):xU*t.vit,')
-    # Ranged basics pierce every enemy along the projectile's normal path.
-    source = replace_once(source, 'pierce:(s.coffeePierce?.()==null?', 'pierce:(this.id===a.basicAttack?Infinity:s.coffeePierce?.()==null?')
-    source = replace_once(source, 'aimX:h,aimY:p,splash:u,life:Th.life',
-                          'aimX:h,aimY:p,pierce:this.id===a.basicAttack?Infinity:0,splash:u,life:Th.life')
+    # Basic projectiles stop on impact. Secondary hits are resolved by the combat step.
+    source = replace_once(source, 'pierce:(s.coffeePierce?.()==null?', 'pierce:(this.id===a.basicAttack?0:s.coffeePierce?.()==null?')
     source = replace_once(source, 'm=this.upgradeAspects().filter(g=>!(c&&g==="count")', 'm=this.upgradeAspects().filter(g=>g!=="pierce"&&!(c&&g==="count")')
     source = replace_once(source, 'piercesAll(){var a,o;return(((o=(a=this.cfg).pierce)',
                           'piercesAll(){var a,o;return On(this)||(((o=(a=this.cfg).pierce)')
@@ -1855,14 +1861,7 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, 'return this.cfg.cone?this.cfg.coneByReach?["dmg","cd","reach","count"]',
                           'if(On(this))return ["dmg","cd","reach","targets"];return this.cfg.cone?this.cfg.coneByReach?["dmg","cd","reach","count"]')
     source = replace_once(source, 'upgradeAspects(){const e=HU[this.type].aspects;return this.aspects().filter(a=>e.includes(a))}',
-                          'upgradeAspects(){const e=HU[this.type].aspects;return this.aspects().filter(a=>a!=="pierce"&&(e.includes(a)||On(this)&&a==="targets"))}')
-    # Full-damage splash applies on landed melee basics, excluding direct targets.
-    source = replace_once(source, 'function ZP(t,e,a,o,s={})', 'function ZP(t,e,a,o,s={},exclude)')
-    source = replace_once(source, 'r!==e&&t.damageEnemy(r,a,n)', 'r!==e&&!exclude?.has(r)&&t.damageEnemy(r,a,n)')
-    source = replace_once(source, 'g&&a.addFx(g),a.damageEnemy(v,h,{knock:40,fromX:d.x,fromY:d.y,...u})',
-                          'const hpBeforeSplash=v.hp;g&&a.addFx(g),a.damageEnemy(v,h,{knock:40,fromX:d.x,fromY:d.y,...u})')
-    source = replace_once(source, 'ZP(a,v,c*r.splash,Iu(a,r),u)}return!0}shootArrows',
-                          'ZP(a,v,c*r.splash,Iu(a,r),u);if(this.id===a.basicAttack&&v.hp<hpBeforeSplash)ZP(a,v,h,Hs*a.stats.areaMult*(1+r.area),u,m)}return!0}shootArrows')
+                          'upgradeAspects(){const e=HU[this.type].aspects;const aspects=this.aspects().filter(a=>a!=="pierce"&&(e.includes(a)||On(this)&&a==="targets"));if(On(this)&&!aspects.includes("area"))aspects.push("area");return aspects}')
     # Save independent cooldowns without serializing casts, targets or idle retry timers.
     source = replace_once(source, 'saveState(){return{id:this.id,level:this.level,rank:this.rank,',
                           'saveState(){return{id:this.id,level:this.level,rank:this.rank,...renewalSaveWeaponCooldown(this),')
