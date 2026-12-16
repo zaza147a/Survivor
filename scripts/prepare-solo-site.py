@@ -1906,11 +1906,15 @@ function survivorTradePrice(characterId,price,direction){
                         'const k=v.inventory.filter(A=>Ae[A.itemId]&&(!e||!A.owner||A.owner===e)),M=bag?[]:Object.entries(v.cards)')
     shop = replace_once(shop, 'for(const A of k)E.set(A.uid,En(A));',
                         '''for(const A of k){
-                          E.set(A.uid,En(A));
+                          E.set(A.uid,survivorGearCode(Ae[A.itemId]));
                           if(!x.has(A.uid)&&!(tradeGear(A)>0))x.set(A.uid,"不可販售");
                         }''')
     shop = replace_once(shop, 'T$.map(A=>', 'T$.filter(A=>!bag||A.id!=="cards").map(A=>')
-    shop = replace_once(shop, 'Tier:</span>', '裝備階級</span>')
+    # Cards have no weapon/armor level. Keep them separate even in the combined sale view.
+    shop = replace_once(shop, 'Tier:</span>', '裝備等級</span>')
+    shop = replace_once(shop, 'C(((_=Zt[A])==null?void 0:_.tier)??1)', 'C(20)')
+    shop = replace_once(shop, 'const _=((O=Zt[A])==null?void 0:O.tier)??1;', 'const _=20;')
+    shop = replace_once(shop, 'data-t="${A}">${A} <small>', 'data-t="${A}">${survivorGearLabel(A)} <small>')
     shop = replace_once(shop, '${d("Marcar por calidad:")}', '按品質勾選')
     shop = replace_once(shop, '${A.name} <small>${j[_]}', '${qualityName(_)} <small>${j[_]}')
     shop = replace_once(shop, '${d("Marcar todo")}', '${D&&R===D?"取消本頁":"全選符合裝備"}')
@@ -2180,6 +2184,15 @@ function survivorSmithLevel(def){
   const row=survivorOriginalEquipment[def.id];
   return def.slot==="weapon"?(row?.WeaponLevel??def.base?.wlv??1):(row?.ArmorLevel??1);
 }
+// UI filter keys only. Do not persist them as map tiers or use them for prices.
+function survivorGearCode(def){
+  if(!def)return 0;
+  return (def.slot==="weapon"?0:10)+Number(survivorSmithLevel(def));
+}
+function survivorGearLabel(code){
+  if(code===20)return "卡片";
+  return code?"一二三四五"[code%10-1]+(code<10?"級武器":"級防具"):"";
+}
 function pb(def){
   if(!def)return null;
   if(def.slot!=="weapon")return Ut.elunium;
@@ -2187,6 +2200,16 @@ function pb(def){
   return level===1?Ut.phracon:level===2?Ut.emveretarcon:Ut.oridecon;
 }
 """)
+    # Use the same equipment metadata as the smith, including for starter items.
+    source = replace_once(source, '${s.tier?` · Tier ${s.tier}`:""}', ' · ${survivorGearLabel(survivorGearCode(Ae[s.id]))}')
+    source = replace_once(source, '${t.starter?"":`Tier ${En(a)} · `}', '${survivorGearLabel(survivorGearCode(t))} · ')
+    source = replace_once(source, '((P=Ae[I.itemId])!=null&&P.starter?"":`Tier ${En(I)} · `)', '`${survivorGearLabel(survivorGearCode(Ae[I.itemId]))} · `')
+    source = replace_once(source, '{id:"tier",name:"Tier"}', '{id:"gearLevel",name:"裝備等級"}')
+    source = replace_once(source, 'zd==="tier"', 'zd==="gearLevel"')
+    source = replace_once(source, 'const At=En(xe);pe.set', 'const At=survivorGearCode(Ae[xe.itemId]);pe.set')
+    source = replace_once(source, 'ri=Ba=>pe.get(Ba.uid)??0', 'ri=Ba=>(pe.get(Ba.uid)??0)%10')
+    source = replace_once(source, '${d("Tier")}</span>', '裝備等級</span>')
+    source = replace_once(source, '>T${At} <small>', '>${survivorGearLabel(At)} <small>')
     source = replace_section(source, 'const mb={[Ut.phracon]:', '[Ut.enrichedOridecon]:', """
 const mb={[Ut.phracon]:"武器等級 1 專用",[Ut.emveretarcon]:"武器等級 2 專用",
   [Ut.oridecon]:"武器等級 3 以上專用",[Ut.elunium]:"防具專用（含盾牌、頭飾、披肩、鞋子）",

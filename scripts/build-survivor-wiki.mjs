@@ -9,7 +9,7 @@ const src=readFileSync(file,'utf8'), start=src.lastIndexOf('LV().catch('), end=s
 assert(start>0&&end>start);
 const tmp=file+'.wiki-'+process.pid+'.mjs';
 writeFileSync(tmp,src.slice(0,start)+'Promise.resolve()'+src.slice(end)+
-  '\nexport const wiki={survivorLabPools,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
+  '\nexport const wiki={survivorGearLabel,survivorGearCode,survivorLabPools,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
 let q;
 try{q=(await import(pathToFileURL(tmp))).wiki}finally{unlinkSync(tmp)}
 q.Eo({lang:'zh-TW'});
@@ -49,6 +49,7 @@ function monster(id){
     if(card&&row.drops.some(d=>d.type===type&&d.key===key))continue;
     const collection=card?cards:gear;
     collection[key]??={name:info.name,slot:info.headLabel??slots[entry.compound??entry.slot],image:'assets/'+(info.image??info.art??info.icon),desc:info.description??[],sockets:entry.cardSlots};
+    if(!card)collection[key].gearLevel=q.survivorGearLabel(q.survivorGearCode(entry));
     if(!card&&entry.slot==='weapon'){
       const subtype=q.survivorOriginalEquipment[key]?.SubType;
       assert(weaponTypes[subtype], 'Missing Wiki weapon type for '+key+' / '+subtype);
