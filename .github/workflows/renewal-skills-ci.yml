@@ -103,6 +103,17 @@ jobs:
           scope=core
           if [[ "$BROWSER_MODE" != none || "$MESSAGE" == *'[engine-all]'* ]]; then scope=full; fi
           python3 scripts/run-survivor-acceptance.py --scope "$scope" --report survivor-acceptance.json
+      - name: Verify upgrade from the published solo client
+        if: contains(github.event.head_commit.message, '[save-upgrade]')
+        run: |
+          set -euo pipefail
+          root=$(mktemp -d)
+          mkdir "$root/source" "$root/candidate"
+          git archive 172f494afb8178c1123a4bc74c1a31877e6f88ca client scripts admin reference | tar -x -C "$root/source"
+          python3 "$root/source/scripts/prepare-solo-site.py" --output "$root/previous"
+          git archive HEAD client scripts admin reference assets/ragx-items | tar -x -C "$root/candidate"
+          python3 "$root/candidate/scripts/prepare-solo-site.py" --output "$root/current"
+          node scripts/test-survivor-upgrade.mjs "$root/previous" "$root/current"
       - name: Save acceptance report
         if: always()
         uses: actions/upload-artifact@v4

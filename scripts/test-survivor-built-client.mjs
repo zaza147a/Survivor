@@ -66,6 +66,12 @@ try {
   unlinkSync(probe);
 }
 
+// Cold boot must restore starter definitions even if no new character is created.
+q.js();
+for(const id of [1101,1201,1301,1501,1601,1701,13101]){
+  assert.equal(q.ig(id,0),id===13101?2:3,"Returning player's starter slots "+id);
+}
+
 // Verify the built engine's common status application, including an original MVP
 // with no native boss flag and an ordinary target that must still take the effects.
 for (const [def, immune] of [[{id: "lunatic"}, false], [{id: "drake"}, true], [{t3: true}, true], [{boss: true}, true]]) {
@@ -1406,6 +1412,19 @@ function verifyExpeditionJobResume() {
   }
 }
 verifyExpeditionJobResume();
+
+// Optional soak mode repeats the 600-second save / restore / win sequence.
+// The standard full run still performs its own independent catalog and map checks.
+if(process.env.SURVIVOR_SOAK_RUNS){
+  const runs=Number(process.env.SURVIVOR_SOAK_RUNS);
+  assert.ok(Number.isSafeInteger(runs)&&runs>0&&runs<=100);
+  assert.equal(typeof global.gc,"function","Soak mode requires node --expose-gc");
+  for(let i=1;i<=runs;i++){
+    const result=verifySoloExpedition();
+    global.gc();
+    console.log("SOAK",i,result.wonAt,Math.round(process.memoryUsage().heapUsed/1024/1024*10)/10);
+  }
+}
 
 // Focused built-client regression: keep real loadout, card, combat and reward
 // assertions above; do not report unexecuted skill or expedition matrices as passed.

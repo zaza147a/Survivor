@@ -185,21 +185,29 @@ function survivorChooseWaveMonster(game,pool){
     source = replace_once(source, 'a.equipped[i]=e,i==="weapon"',
                           'survivorEquipHeadSlots(a,i,n),a.equipped[i]=e,i==="weapon"')
     source = replace_once(source, 'const i=n.inventory.find(r=>r.uid===n.equipped.weapon);n.equipped.shield&&Vo(i&&Ae[i.itemId])&&(delete n.equipped.shield,s=!0)',
-                          'if(survivorCleanEquipment(n))s=!0')
+                          'if(survivorCleanEquipment(n,survivorWorn))s=!0;for(const uid of Object.values(n.equipped))survivorWorn.add(uid)')
     source = replace_once(source, 'for(const t of a.inventory){const s=ig(t.itemId,t.quality??0);',
                           'for(const t of a.inventory){if(t.cards==null){t.cards=[];e=!0}const s=ig(t.itemId,t.quality??0);')
     source += """
+function survivorRestoreStarterBases(){
+  for(const [id,row] of Object.entries(survivorStarterBases)){
+    const def=Ae[id];
+    if(!def)continue;
+    def.cardSlots=row.slots;
+    def.base={...def.base,atk:row.atk,matk:row.matk,def:0,wlv:1,elv:1};
+  }
+}
 // A dual-slot hat has one inventory UID and contributes stats only through head_top.
 function survivorEquipHeadSlots(character,slot,def){
   if(def.id===5053)delete character.equipped.head_low;
   else if(slot==="head_low"&&Y5(character,"head_top")?.id===5053)delete character.equipped.head_top;
 }
-function survivorCleanEquipment(character){
+function survivorCleanEquipment(character,occupied=nu(character)){
   const seen=new Set(),slots=character.equipped;
   let changed=false;
   for(const [slot,uid] of Object.entries(slots)){
     const item=character.inventory.find(row=>row.uid===uid),def=item&&Ae[item.itemId];
-    if(!def||seen.has(uid)||!Lo(character,item)||!Ao(character,def)||!W5(character.job,def,slot)){
+    if(!def||occupied.has(uid)||seen.has(uid)||!Lo(character,item)||!Ao(character,def)||!W5(character.job,def,slot)){
       delete slots[slot];changed=true;
     }else seen.add(uid);
   }
@@ -1298,7 +1306,9 @@ function survivorOriginalMvpBrain(enemy){
     replacements = (
         # Restore original starter weapon base values without map-tier scaling.
         ('function B_(a){const rule=', 'function B_(a){const starter=survivorStarterBases[a.itemId];if(starter)return{atk:starter.atk,matk:starter.matk,def:0};const rule='),
-        ('function rC(a){const owned=', 'function rC(a){for(const [id,row] of Object.entries(survivorStarterBases)){const def=Ae[id];if(def){def.cardSlots=row.slots;def.base={...def.base,atk:row.atk,matk:row.matk,def:0,wlv:1,elv:1}}}const owned='),
+        # Returning players skip rC. Set the slot counts before XI reconciles cards on load.
+        ('function js(){const a=Pt(),', 'function js(){survivorRestoreStarterBases();const survivorWorn=new Set(),a=Pt(),'),
+        ('function rC(a){const owned=', 'function rC(a){survivorRestoreStarterBases();const owned='),
         # Grant the existing starter weapon set once; preserve current job auto-equip.
         ('a.starterGiven=!0}function lC(a,e)', 'for(const id of [1101,1601,1701,1501,1201,1301,13101]){const def=Ae[id];if(def&&!a.inventory.some(item=>item.itemId===id&&item.owner===a.id))a.inventory.push({...Lh(id,def.cardSlots),owner:a.id})}a.starterGiven=!0}function lC(a,e)'),
         # Promotion is voluntary and unlocked by Job level, not a map clear.
