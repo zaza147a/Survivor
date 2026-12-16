@@ -1,7 +1,7 @@
 import "./test-survivor-job-skills.mjs";
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {chooseSoloBuild, exportSoloSave, parseSoloSave, pickSoloBuild, pickSoloPriority, pickSoloAspect, readSoloSettings, restoreSoloSave, soloAllowsSkill, soloChestAllowed, soloMovement, soloPriority, soloRules} from "./survivor-solo-controls.mjs";
+import {chooseSoloBuild, exportSoloSave, parseSoloSave, pickSoloBuild, pickSoloPriority, pickSoloAspect, pickSkillUpgrade, readSoloSettings, restoreSoloSave, soloAllowsSkill, soloChestAllowed, soloMovement, soloPriority, soloRules} from "./survivor-solo-controls.mjs";
 
 function memoryStorage(entries = {}) {
   const values = new Map(Object.entries(entries));
@@ -201,4 +201,20 @@ test("reject ambiguous equipment and malformed card data before replacing a save
    assert.throws(()=>restoreSoloSave(storage,serialized),/背包或卡片/);
    assert.equal(storage.getItem(account),"{}");
  }
+});
+
+test("each skill and basic attack keeps its own upgrade order after reload",()=>{
+ const stored={skillRules:{thief:{envenom:{aspects:["dmg","area","bad","dmg"]},atk_dagger:{aspects:["area","dmg"]}}}};
+ const prefs=readSoloSettings(memoryStorage({"survivor-solo.automation.v1":JSON.stringify(stored)}));
+ const rules=prefs.skillRules.thief;
+ assert.deepEqual(rules.envenom.aspects,["dmg","area"]);
+ const offers=["envenom","atk_dagger"].flatMap(id=>["area","dmg"].map(aspect=>({id,upgrade:{aspect}})));
+ const pair=[offers[0],offers[2]];
+ assert.equal(pickSkillUpgrade(pair,undefined,rules,[],c=>c.id),offers[2]);
+ assert.equal(pickSkillUpgrade(pair,offers[0],rules,[],c=>c.id),offers[0]);
+ assert.equal(pickSkillUpgrade(pair,undefined,{},[],c=>c.id),undefined);
+ const pick=chosen=>pickSkillUpgrade(offers,chosen,rules,["area"],c=>c.id);
+ assert.equal(pick(offers[0]),offers[1]);
+ assert.equal(pick(offers[3]),offers[2]);
+ assert.equal(pickSkillUpgrade(offers,offers[1],{},["area"],c=>c.id),offers[0]);
 });

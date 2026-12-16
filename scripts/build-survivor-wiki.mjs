@@ -1,0 +1,96 @@
+// Read the final solo build with the same isolated host used by the upgrade tests.
+import './native-host.mjs';
+import {readFileSync,writeFileSync,unlinkSync,existsSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+const root=resolve(process.argv[2]), file=resolve(root,"build/main-B5fPZH1M.js");
+const src=readFileSync(file,'utf8'), start=src.lastIndexOf('LV().catch('), end=src.indexOf(';export{',start);
+assert(start>0&&end>start);
+const tmp=file+'.wiki-'+process.pid+'.mjs';
+writeFileSync(tmp,src.slice(0,start)+'Promise.resolve()'+src.slice(end)+
+  '\nexport const wiki={Xe,Ae,Zt,d,pt,Eo,survivorReadyMaps,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
+let q;
+try{q=(await import(pathToFileURL(tmp))).wiki}finally{unlinkSync(tmp)}
+q.Eo({lang:'zh-TW'});
+import {cardDropRate} from './survivor-renewal-drops.mjs';
+import {secondParents} from './survivor-ro-job-progress.mjs';
+import {jobCap,baseCost,jobCost,expPercent} from './survivor-renewal-experience.mjs';
+const read=name=>readFileSync(resolve(root,name),'utf8');
+const manifest=JSON.parse(read('assets/manifest.json'));
+const {tree:{jobs}}=JSON.parse(read('talents.html').match(/id="catalog">(.+?)<\/script>/s)[1]);
+const regions={prontera:'普隆德拉原野',payon:'斐揚森林',geffen:'吉芬原野',sewer:'地下水道',byalan:'海底洞窟',payon_cave:'斐揚洞穴',sunken:'沉沒之船',goblin_camp:'哥布靈營地',pyramid:'金字塔'};
+const maps={}, mobs={}, cards={}, gear={}, skills={}, classes={};
+const elements=q.survivorRenewalElements;
+const slots={weapon:'武器',shield:'盾牌',armor:'護甲',headgear:'頭飾',head_mid:'頭飾中段',head_top:'頭飾上段',head_low:'頭飾下段',garment:'披肩',shoes:'鞋子',accessory:'飾品',acc:'飾品'};
+const races={Insect:'昆蟲',Demihuman:'人形',Formless:'無形',Brute:'動物',Demon:'惡魔',Angel:'天使',Undead:'不死',Plant:'植物',Dragon:'龍',Fish:'魚貝'};
+function monster(id){
+  if(mobs[id])return;
+  const def=q.Xe[id],m=q.survivorMonsterCatalog[q.survivorMonsterMapping[id]];
+  const sprite=manifest.sprites[def.sprite??id],atlas=JSON.parse(read('assets/'+sprite));
+  const image='assets/'+sprite.slice(0,sprite.lastIndexOf('/')+1)+atlas.image;
+  const png=readFileSync(resolve(root,image));
+  const row=mobs[id]={name:q.d(def.name),en:m.Name,num:m.Id,lv:m.Level,hp:m.Hp,base:m.BaseExp,job:m.JobExp,mvp:m.MvpExp,def:m.Defense,mdef:m.MagicDefense,
+    element:m.Element,rank:m.ElementLevel,race:races[m.Race],size:{Small:'小型',Medium:'中型',Large:'大型'}[m.Size],image,frame:atlas.frames[0].slice(0,4),width:png.readUInt32BE(16),height:png.readUInt32BE(20),drops:[]};
+  const available=q.rollRenewalDrops(m,q.survivorOriginalDropItems,{rng:()=>0});
+  for(const drop of m.Drops){
+    const item=q.survivorOriginalDropItems[drop.Item];
+    if(!item)continue;
+    const key=item.Id,card=item.category==='card',type=card?'cards':'gear';
+    const entry=(card?q.Zt:q.Ae)[key];
+    if(!entry||!(card?available.cards:available.equipment).includes(key))continue;
+    const info=(card?manifest.cards:manifest.items)[key];
+    if(card&&row.drops.some(d=>d.type===type&&d.key===key))continue;
+    const collection=card?cards:gear;
+    collection[key]??={name:info.name,slot:slots[entry.compound??entry.slot],image:'assets/'+(info.image??info.art??info.icon),desc:info.description??[],sockets:entry.cardSlots};
+    row.drops.push({type,key,rate:card?cardDropRate(m):drop.Rate});
+  }
+}
+for(const region of new Set(q.survivorRegionCandidates.map(m=>m.region))){
+  assert(regions[region],region);
+  for(const m of q.survivorReadyMaps(region)){
+    const finals=q.sourceMapFinalCandidates(m);
+    const key=region+'-'+m.id;
+    maps[key]={scene:q.pt[region].map,region:regions[region],code:m.id,name:m.name,range:m.range,normal:m.monsters.map(r=>r.id),finals};
+    for(const row of [...m.monsters,...finals])monster(row.id);
+  }
+}
+for(const [id,job] of Object.entries(jobs)){
+  classes[id]={name:job.name,parent:secondParents[id],skills:job.skills.map(s=>s.id),costs:Array.from({length:jobCap(id)-1},(_,n)=>jobCost(n+1,id))};
+  for(const row of job.skills){
+    const skill=q.survivorRenewal[row.id];
+    const record=skills[row.id]??={name:skill.name,key:row.key,image:row.icon,jobs:[],max:row.max,requires:{},
+      descriptions:Array.from({length:row.max},(_,n)=>q.survivorRenewalDescription(row.id,n+1))};
+    const tree=[...job.skills,...job.inherits.flatMap(parent=>jobs[parent].skills)];
+    record.requires[id]=Object.entries(row.requires).map(([key,level])=>{
+      const dependency=tree.find(r=>r.key===key);
+      assert(dependency,key);
+      return [dependency.id,level];
+    });
+    record.jobs.push(id);
+  }
+}
+for(const [kick,[stance,rate]] of Object.entries(q.survivorKickStances)){
+  const note="局外學習「"+skills[stance].name+"」和「"+skills[kick].name+"」，保持準備技能啟用。局內升級選到「"+skills[kick].name+"」技能卡後，普攻造成傷害時有 "+Math.round(rate*100)+"% 基礎機率觸發連攜。";
+  skills[kick].note=skills[stance].note=note;
+}
+const data={maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
+  base:Array.from({length:98},(_,i)=>baseCost(i+1)),
+  penalties:Array.from({length:401},(_,i)=>expPercent(201,1+i))};
+for(const [type,rows] of Object.entries(data))console.log(type,Object.keys(rows).length);
+for(const [key,r] of Object.entries({...mobs,...cards,...gear,...skills})){
+  assert(r.name,key);
+  if(r.image)assert(existsSync(resolve(root,r.image)),r.image);
+}
+for(const map of Object.values(maps)){
+  assert(map.normal.length && map.finals.length,map.name);
+  assert(existsSync(resolve(root,'assets/maps/'+map.scene+'/minimap.png')),map.scene);
+}
+for(const skill of Object.values(skills)){
+  assert(skill.descriptions.every(line=>line&&!/undefined|NaN/.test(line)),skill.name);
+}
+for(const row of [...Object.values(cards),...Object.values(gear)])assert(row.slot,row.name);
+const template=readFileSync(new URL('./survivor-wiki.html',import.meta.url),'utf8');
+assert(template.includes('__DATA__'));
+writeFileSync(resolve(root,'wiki.html'),template.replace('__DATA__',()=>JSON.stringify(data).replaceAll('<','\\u003c')));
+process.exit(0);

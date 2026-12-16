@@ -185,6 +185,11 @@ function survivorExpeditionBase(base,region){
   if(region!=="geffen"||!supportsTimedSoloExpedition(base)||base.bosses.some(boss=>boss.id==="orc_lord"))return base;
   return {...base,bosses:[{id:"orc_lord",t:600},...base.bosses]};
 }
+function survivorNewExpedition(region,options){
+  if(options?.sourceId)return options;
+  const source=survivorReadyMaps(region)[0];
+  if(source)return {sourceId:source.id,finalId:sourceMapFinalCandidates(source)[0].id};
+}
 function survivorAdaptExpedition(base,region,options){
   if(options?.sourceId){
     const expedition=adaptSourceMapExpedition(base,region,survivorReadyMaps(region),options);
@@ -200,7 +205,7 @@ function survivorChooseWaveMonster(game,pool){
 """
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
-        'import {bindSoloControls,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloMovement,soloPriority,soloRules,pickSoloAspect,soloUpgradeAspects} from "./survivor-solo-card-controls.mjs";\n'
+        'import {bindSoloControls,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
         'import {renewalMonsterRecord,renewalEffectiveMonsterStats,renewalAttributeRate} from "./survivor-renewal-stats.mjs";\n'
         "const survivorMonsterCatalog = "
         + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"], ensure_ascii=False, separators=(",", ":"))
@@ -1011,7 +1016,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, '!this.script.story&&i!=="endless"&&this.script.waves.length>1',
                           '!this.script.story&&!this.script.survivorExpedition&&i!=="endless"&&this.script.waves.length>1')
     source = replace_once(source, 't=Sn(t,!n);if(e?.difficulty)',
-                          'const survivorExpedition=e?e.survivorExpedition:t?.survivorExpedition;t=Sn(t,!n);delete t.survivorExpedition;if(e?.difficulty)')
+                          'const survivorExpedition=e?e.survivorExpedition:survivorNewExpedition(s,t?.survivorExpedition);t=Sn(t,!n);delete t.survivorExpedition;if(e?.difficulty)')
     source = replace_once(source, 'B&&(Ws(),Zi(B,void 0,o,e))',
                           'if(B){const expedition=survivorReadExpeditionOptions();Ws(),Zi(B,void 0,{...o,survivorExpedition:expedition},e)}')
     source = replace_once(source, '}}]);for(const B of document.querySelectorAll("#npc-text .diff [data-speed]"))',
@@ -1990,6 +1995,11 @@ function survivorCreditRunZeny(character,result){
         key + "=" + json.dumps("## Survivor\n- " + "\n- ".join(lines), ensure_ascii=False)
         for key, lines in notes.items()
     ) + source[end+1:]
+    # Both the splash and the librarian use the standalone current guide.
+    start = source.index('function i3(){o3();const a=am("wk-nav")')
+    end = source.index('const hc=a=>', start)
+    source = source[:start] + 'function i3(){window.open("./wiki.html","_blank","noopener")}' + source[end:]
+    source = replace_once(source, 'e.onclick=()=>i3(),Eo({lang:"zh-TW"})', 'Eo({lang:"zh-TW"})')
     bundle.write_text(source, encoding="utf-8")
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
@@ -2154,6 +2164,11 @@ for (const [id, node] of Object.entries(Js)) {
     shared.write_text(source, encoding="utf-8")
     entry = client / "index.html"
     html = entry.read_text(encoding="utf-8")
+    start = html.index('<!-- el Bibliotecario (wiki.ts)')
+    end = html.index('<div id="smith"', start)
+    html = html[:start] + html[end:]
+    html = replace_once(html, '<button class="sp-news-btn" id="wiki-btn" type="button">Wiki</button>',
+                        '<a class="sp-news-btn sp-dl-btn" id="wiki-btn" href="./wiki.html" target="_blank" rel="noopener">Wiki</a>')
     html = replace_once(html, '>Talentos</a>', '>技能配點</a>')
     html = html.replace('<html lang="en"', '<html lang="zh-Hant"')
     html = re.sub(r'<!-- arriba a la derecha \(splash\.ts\):.*?-->', '', html, count=1, flags=re.S)
@@ -2221,6 +2236,19 @@ for (const [id, node] of Object.entries(Js)) {
             }
         }
         #solo-options-pane { color:var(--ro-text); }
+        .solo-skill-grid .solo-carry { display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;font-size:12px;font-weight:700;color:#59677e;padding:4px 7px;background:#edf0f5;border:1px solid #ccd4e1;border-radius:6px }
+        .solo-skill-grid .solo-carry:has(input:checked) { color:#075b43;background:#e2f7ef;border-color:#8bcdb6 }
+        .solo-skill-grid .solo-carry input { width:16px;height:16px;margin:0;accent-color:#09815b }
+        .solo-skill-grid.solo-support { grid-template-columns:3.2rem minmax(0,1fr) 4.5rem }
+        .solo-support.solo-skill-heading span:empty {display:none}
+        .solo-aspects { grid-column:2/-1;color:#254582; }
+        .solo-aspects summary {cursor:pointer;padding:6px 0;font-weight:bold}
+        .solo-aspects small {display:block;font-size:12px;line-height:1.5;color:#435475;white-space:normal}
+        .solo-aspects label {display:inline-flex;align-items:center;gap:4px;margin:4px 10px 4px 0}
+        .solo-aspects select {font:inherit;min-height:30px;color:#1c427d;border:1px solid #94b1dc;background:white;border-radius:5px}
+        @media(max-width:540px){#solo-skill-panel .solo-skill-grid:not(.solo-support){grid-template-columns:32px minmax(0,1fr) 44px 28px 28px;gap:2px}.solo-aspects{grid-column:1/-1}}
+        #solo-loadout { justify-self:end; min-height:30px; }
+        #options:not(.hidden) { z-index:11000; }
         #solo-card-kind { display:flex; gap:4px; margin:10px 0 6px; }
         #solo-card-kind button[aria-pressed="true"] { background:#d7e4ff; color:#193d86; border-color:#587dc6; }
         #solo-skill-help { margin:0 0 8px; }
@@ -2269,7 +2297,6 @@ for (const [id, node] of Object.entries(Js)) {
               <button class="ro-btn small" type="button" data-solo-kind="support" aria-pressed="false">輔助技能</button>
             </div>
             <p id="solo-skill-help" role="status"></p>
-            <div id="solo-aspect-priority" hidden></div>
             <div id="solo-skill-panel" hidden>
               <div class="solo-skill-grid solo-skill-heading" aria-hidden="true">
                 <span>順位</span><span id="solo-card-name">技能</span><span>等級上限</span><span>星標</span><span>放逐</span>
@@ -2713,6 +2740,7 @@ def main():
     shutil.copytree(ROOT / "client", output)
     prepare_client(output, args.ragx_items)
     brand_public_client(output)
+    subprocess.run(["node", str(ROOT / "scripts/build-survivor-wiki.mjs"), str(output)], check=True)
     version_browser_modules(output)
 
 

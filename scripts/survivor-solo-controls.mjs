@@ -20,8 +20,9 @@ function normalizeSkillRules(value) {
         cap: Number.isSafeInteger(rule.cap) && rule.cap > 0 ? rule.cap : null,
         star: rule.star === true,
         banned: rule.banned === true,
+        ...normalizeAspects(rule.aspects),
       },
-    ]).filter(([, rule]) => rule.cap !== null || rule.star || rule.banned),
+    ]).filter(([, rule]) => rule.cap !== null || rule.star || rule.banned || rule.aspects),
   )]));
 }
 
@@ -79,10 +80,32 @@ export function pickSoloBuild(offers, priority, rules, idOf) {
 
 // Upgrade preference breaks ties within the selected skill; other skill rules keep precedence.
 export const soloUpgradeAspects = Object.freeze(["dmg","count","targets","area","reach","cd","cast","duration","speed","new"]);
+function normalizeAspects(raw){
+  const aspects=Array.isArray(raw)?[...new Set(raw.filter(key=>soloUpgradeAspects.includes(key)))]:[];
+  return aspects.length?{aspects}:{};
+}
+
+function aspectRank(card,order){
+  const aspects=card.isNew?["new"]:(card.upgrade?.parts??[card.upgrade]).map(part=>part?.aspect);
+  const rank=order?.findIndex(key=>aspects.includes(key))??-1;
+  return rank<0?Infinity:rank;
+}
+
+// Each skill normally offers just one upgrade. Compare each card against its
+// own list, restricting candidates when stars or manual skill order won first.
+export function pickSkillUpgrade(cards,preferred,rules,legacy,idOf){
+  let best=preferred,rank=Infinity;
+  for(const card of cards){
+    const id=idOf(card);
+    if(preferred&&id!==idOf(preferred))continue;
+    const score=aspectRank(card,rules[id]?.aspects??legacy);
+    if(score<rank){rank=score;best=card}
+  }
+  return best;
+}
+
 export function pickSoloAspect(offers, order) {
-  const ranks = new Map((order ?? []).map((id,index)=>[id,index]));
-  const score = card => Math.min(Infinity,...(card.isNew ? ["new"] : (card.upgrade?.parts ?? [card.upgrade]).map(part=>part?.aspect)).map(id=>ranks.get(id)??Infinity));
-  return offers.reduce((best,card)=>!best||score(card)<score(best)?card:best,undefined);
+  return offers.reduce((best,card)=>!best||aspectRank(card,order)<aspectRank(best,order)?card:best,undefined);
 }
 
 export function chooseSoloBuild(hand, {allows, pick, redraw, constrained}) {

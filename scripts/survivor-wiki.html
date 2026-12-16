@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>冒險圖鑑 · Survivor</title>
+<link rel="icon" href="app-icons/favicon-ro-64.png">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#20334f;background:#f1f4f9;font:15px/1.6 system-ui,sans-serif}a{color:#245598;text-decoration:none}a:hover{text-decoration:underline}
+header{background:linear-gradient(90deg,#132750fa,#182e57cc 45%,#1e34623b),url(splash/geffen.jpg) 50% 43%/cover;color:white;border-bottom:3px solid #dfac5d}
+.wrap,main{max-width:1180px;margin:auto;padding:0 24px}header .wrap{padding-block:24px;display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+header img{width:52px;border-radius:14px;box-shadow:0 0 0 2px #efc775}h1{font:700 31px Georgia,serif;margin:0}h1 small{font:600 18px system-ui;color:#ffe5ac;margin-left:12px}
+header a{font-weight:600;color:white;background:#132747bd;border:1px solid #ffffff59;border-radius:9px;padding:7px 14px}header a:first-of-type{margin-left:auto}
+nav{display:flex;overflow-x:auto;gap:6px;padding:17px 0}nav a{white-space:nowrap;padding:8px 15px;font-weight:bold;color:#556581;border-radius:9px}nav a.active{color:white;background:#225799}
+main{display:grid;grid-template-columns:295px minmax(0,1fr);gap:20px;padding-bottom:35px;align-items:start}
+aside,article{background:white;border:1px solid #d7e0ec;border-radius:15px;box-shadow:0 6px 14px #22395a07;overflow:hidden}
+aside{position:sticky;top:12px}.filters{padding:14px;border-bottom:1px solid #dde6f0;display:grid;gap:9px}
+input,select{padding:9px;border:1px solid #bccbe0;border-radius:7px;background:white;color:#1e385a;font:inherit;max-width:100%;min-width:0}
+#results{overflow:auto;max-height:min(61vh,720px);overscroll-behavior:contain}
+#results a{padding:10px 15px;display:flex;align-items:center;gap:8px;color:inherit;border-bottom:1px solid #edf1f8;border-left:4px solid transparent}
+#results .active{background:#e9f2ff;border-left-color:#2d69b3;color:#194e90}
+#results b{font-size:14px}#results small{margin-left:auto;white-space:nowrap}small,.muted{font-size:13px;color:#61718a}
+article{padding:26px}h2,h3,p{margin:0}h2{font-size:27px;line-height:1.3;color:#132f55;margin:4px 0 8px}h3{font-size:17px;margin:22px 0 10px;border-bottom:1px solid #e4eaf1;padding-bottom:7px}
+h3:before{content:"◆";color:#b58130;font-size:12px;margin-right:7px}p+p{margin-top:8px}
+.hero{display:flex;align-items:center;gap:18px;border-radius:11px;padding:18px;background:linear-gradient(115deg,#eff5ff,#f4f8fb);overflow-wrap:anywhere}
+.hero>div{flex:1}.hero .thumb{width:94px;height:98px}.hero .scene{width:112px;height:112px;object-fit:cover;border-radius:9px;background:#e3e9d9}
+.thumb{width:44px;height:44px;flex:none;object-fit:contain;display:block}.tile img.thumb{width:36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:9px}
+.tile{padding:11px 13px;display:flex;gap:10px;align-items:center;border:1px solid #dce5f0;border-radius:10px;color:#1e3c63;background:#fff;min-width:0;overflow-wrap:anywhere}
+.tile:hover{border-color:#719acb;background:#f5f9ff;text-decoration:none}.tile:after{content:"›";margin-left:auto;color:#8ba3c0;font-size:18px}
+.tile small{display:block}.tag{display:inline-block;color:#225592;background:#e0ebfb;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px}
+.values{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:7px;margin:14px 0}.values div{padding:10px;text-align:center;border-radius:9px;background:#f5f7fb}.values b{display:block}
+.note{color:#6c5026;background:#fff8e8;padding:12px 16px;border-radius:8px;font-size:14px;margin-top:15px}
+.line{margin:10px 0;display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.scroll{overflow:auto}table{width:100%;border-spacing:3px;font-size:14px;text-align:center;white-space:nowrap}td,th{background:#f1f4f8;padding:9px 6px;border-radius:5px}th{color:#274b70;background:#e0eaf8}th:first-child{position:sticky;left:0}
+.up{color:#086748;background:#def5ea!important}.down{color:#993f33;background:#ffebe6!important}.zero{background:#5a6679!important;color:white}
+@media(max-width:760px){.wrap,main{padding-inline:12px}header .wrap{gap:8px;padding-block:14px}header img{width:37px}h1{font-size:23px}h1 small{font-size:15px;margin-left:8px}header a{font-size:13px;padding:5px 8px}header a:first-of-type{margin-left:0}header h1{flex:1}nav{padding:10px 0}nav a{padding:7px 10px}main{grid-template-columns:minmax(0,1fr);gap:12px}aside{position:static}.filters{grid-template-columns:minmax(0,1fr) auto;padding:10px;gap:6px}.filters small{grid-column:1/-1}#results{max-height:135px}#results a{padding:7px 10px}article{padding:14px}h2{font-size:22px}.hero{padding:12px;gap:10px}.hero .thumb,.hero .scene{width:70px;height:75px}.grid{grid-template-columns:1fr}input,select{font-size:16px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="app-icons/app-ro-192.png" alt=""><h1>Survivor<small>冒險圖鑑</small></h1><a href="talents.html">技能配點</a><a href="./">回遊戲</a></div></header>
+<div class="wrap"><nav aria-label="圖鑑分類"></nav></div>
+<main>
+<aside><div class="filters"><input type="search" id="query" placeholder="搜尋全部圖鑑" aria-label="搜尋全部圖鑑"><select id="filter" aria-label="篩選分類"></select><small id="total" role="status"></small></div><div id="results"></div></aside>
+<article aria-live="polite"></article>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+"use strict";
+const $=selector=>document.querySelector(selector),db=JSON.parse($('#data').textContent);
+const labels={maps:'地圖',mobs:'魔物',cards:'卡片',gear:'裝備',classes:'職業',skills:'技能',affinity:'屬性相剋',guide:'遊戲指南'};
+const elements=Object.keys(db.table[1]),el=k=>db.elements[k];
+db.affinity=Object.fromEntries([1,2,3,4].map(n=>[n,{name:'防禦屬性 Lv.'+n}]));
+db.guide={start:{name:'出發與進場配置'},card:{name:'插卡與拆卡'},battle:{name:'戰鬥與技能強化'},save:{name:'保存進度'}};
+const query=$('#query'),filter=$('#filter'),results=$('#results'),page=$('article');
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const entries=Object.entries,fmt=v=>v.toLocaleString('zh-TW'),route=(t,id)=>'#'+t+'/'+id;
+const range=m=>'Lv.'+[...new Set(m.range)].join('–'),elem=m=>el(m.element)+' '+m.rank;
+const kind={elite:'菁英',boss:'BOSS',mvp:'MVP'};
+let type,id;
+function thumb(r){
+ if(!r.image)return '';
+ if(!r.frame)return '<img class="thumb" src="'+esc(r.image)+'" alt="">';
+ return '<svg class="thumb" viewBox="'+r.frame.join(' ')+'" aria-hidden="true"><image href="'+esc(r.image)+'" width="'+r.width+'" height="'+r.height+'"/></svg>';
+}
+function summary(t,r){
+ if(t==='maps')return range(r);
+ if(t==='mobs')return 'Lv.'+r.lv+' · '+elem(r);
+ if(t==='skills')return 'Lv.'+r.max;
+ if(t==='classes')return r.parent?db.classes[r.parent].name+' 50':'初始職業';
+ return r.slot??'';
+}
+function tile(t,k,sub){
+ const r=db[t][k];return '<a class="tile" href="'+route(t,k)+'">'+thumb(r)+'<span><b>'+esc(r.name)+'</b><small>'+esc(sub??summary(t,r))+'</small></span></a>';
+}
+const grid=items=>'<div class="grid">'+items.join('')+'</div>';
+const title=text=>'<h3>'+esc(text)+'</h3>';
+const note=text=>'<p class="note">'+esc(text)+'</p>';
+const values=rows=>'<div class="values">'+rows.map(([name,value,cls])=>'<div class="'+(cls??'')+'"><small>'+esc(name)+'</small><b>'+esc(value)+'</b></div>').join('')+'</div>';
+const rateClass=n=>n===0?'zero':n<100?'down':n>100?'up':'';
+function hero(r,tag,sub,art=thumb(r)){
+ return '<div class="hero">'+art+'<div><span class="tag">'+esc(tag)+'</span><h2>'+esc(r.name)+'</h2><p>'+esc(sub)+'</p></div></div>';
+}
+function where(k){return entries(db.maps).filter(([,m])=>m.normal.includes(k)||m.finals.some(f=>f.id===k))}
+function mapPage(r){
+ return hero(r,r.region+' · '+range(r),r.code+'　區域代表場景','<img class="scene" src="assets/maps/'+r.scene+'/minimap.png" alt="區域小地圖">')+
+ title('普通魔物')+grid(r.normal.map(k=>tile('mobs',k)))+
+ title('終局首領')+'<p class="muted">出發前選擇一隻，戰鬥滿 10 分鐘後登場。</p>'+grid(r.finals.map(f=>tile('mobs',f.id,kind[f.kind]+' · Lv.'+db.mobs[f.id].lv)))+
+ title('本圖卡片')+grid([...new Set([...r.normal,...r.finals.map(f=>f.id)].flatMap(k=>db.mobs[k].drops.filter(d=>d.type==='cards').map(d=>d.key)))].map(k=>tile('cards',k)));
+}
+function mobPage(r){
+ return hero(r,'Lv.'+r.lv+' · '+r.en+' #'+r.num,r.size+' · '+r.race+' · '+elem(r))+
+ values([['基礎 HP',fmt(r.hp)],['DEF',r.def],['MDEF',r.mdef],['Base EXP',fmt(r.base)],['Job EXP',fmt(r.job)]])+
+ '<p class="muted">基礎值會受難度、出現時間與菁英加成影響。</p>'+
+ '<div class="line"><label>角色 Base Lv. <input id="level" type="number" min="1" max="99" value="'+Math.min(99,r.lv)+'" style="width:80px"></label><b id="earned"></b></div>'+
+ title('各屬性攻擊對此魔物的傷害')+values(elements.map(k=>{const n=db.table[r.rank][k][r.element];return [el(k),n+'%',rateClass(n)]}))+
+ title('卡片與裝備掉落')+grid(r.drops.map(d=>tile(d.type,d.key,db[d.type][d.key].slot+' · '+d.rate/100+'%')))+
+ title('出沒地圖')+grid(where(id).map(([k,m])=>tile('maps',k,m.region+' · '+(m.normal.includes(id)?range(m):'終局首領'))));
+}
+function itemPage(r){
+ const sources=entries(db.mobs).flatMap(([k,m])=>m.drops.filter(d=>d.type===type&&String(d.key)===id).map(d=>tile('mobs',k,'Lv.'+m.lv+' · '+d.rate/100+'%')));
+ return hero(r,labels[type]+' #'+id,r.slot+(type==='gear'?' · '+r.sockets+' 孔':''))+
+ title('效果與條件')+r.desc.map(line=>'<p>'+esc(line)+'</p>').join('')+
+ title('掉落來源')+grid(sources)+'<p class="line"><a href="#guide/card">如何插卡與拆卡 →</a></p>';
+}
+function classPage(r){
+ const next=entries(db.classes).filter(([,c])=>c.parent===id);
+ return hero(r,r.parent?'轉職職業':'初始職業',r.parent?'前置職業　'+db.classes[r.parent].name+' Job Lv.50':'創角時可選擇 · 起始 Job Lv.11')+
+ '<div class="line"><a href="talents.html#'+id+'">開啟技能配點模擬器 →</a></div>'+
+ (r.parent?grid([tile('classes',r.parent,'前置職業 · 保留所學技能')]):next.length?grid(next.map(([k])=>tile('classes',k,'Job Lv.50 可轉職'))):'')+
+ title('升級所需經驗')+'<div class="line"><label>Base <select id="baseLv"></select></label><label>Job <select id="jobLv"></select></label></div><p id="cost"></p>'+
+ title('本職技能')+grid(r.skills.map(k=>tile('skills',k)));
+}
+function skillPage(r){
+ return hero(r,'技能 · '+r.key,'最高等級 '+r.max)+
+ '<div class="line"><label>技能等級 <select id="skillLv"></select></label></div><p id="effect"></p>'+(r.note?note(r.note):'')+
+ r.jobs.map(k=>title(db.classes[k].name+' · 前置技能')+(r.requires[k].length?grid(r.requires[k].map(([skill,n])=>tile('skills',skill,'需 Lv.'+n))):'<p>沒有前置技能</p>')+
+ '<div class="line"><a href="#classes/'+k+'">查看職業</a><a href="talents.html#'+k+'">模擬配點 →</a></div>').join('');
+}
+function chart(r){
+ return hero(r,'屬性相剋','左側為攻擊屬性，上方為目標屬性。數值為傷害百分比。')+
+ '<div class="scroll"><table><tr><th>攻擊 ＼ 目標</th>'+elements.map(k=>'<th>'+el(k)+'</th>').join('')+'</tr>'+
+ elements.map(a=>'<tr><th>'+el(a)+'</th>'+elements.map(d=>{const n=db.table[id][a][d];return '<td class="'+rateClass(n)+'">'+n+'%</td>'}).join('')+'</tr>').join('')+'</table></div>'+
+ note('例如聖靈召喚是念屬性，對無屬性 Lv.'+id+' 目標的傷害倍率為 '+db.table[id].Ghost.Neutral+'%。');
+}
+function guide(r){
+ const sections={
+ start:['找遠征隊長，選擇區域後按「出發」。指定來源地圖與終局首領，再按「進場配置」。','攻擊技能勾選後進入下次抽卡池，局內選到對應的技能卡後才能使用。準備技與自動輔助可在「輔助技能」勾選。','也可從「設定 → 自動選卡」調整每招的強化順位。優先看星標和指定的技能順位，接著比較各張卡在各自技能中的強化順位。數字越小越優先。'],
+ card:['在普隆德拉打開「角色 → 裝備」，選擇已穿戴且有孔的裝備。','按「插卡」或空的 ◇，選孔位，再點選清單中相容的卡片。按「完成」離開。','要拆卡時，選已插卡的孔位並移除卡片。卡冊可以查看用途與持有數量。'],
+ battle:['近戰普攻有 3 公尺濺射，近戰技能有 2 公尺濺射。遠程普攻額外彈射 3 隻，遠程技能額外彈射 2 隻。','單體法術命中後 0.35 秒觸發魔力回響，對 2.5 公尺內的其他敵人造成 50% 傷害。範圍加成可以放大原生範圍、濺射及回響，每滿 25% 多彈射 1 隻。','獨立延遲和共通延遲都結束後才能再次施放。單次吸血最多恢復最大 HP 的 5%。'],
+ save:['角色、裝備與進度儲存在目前的瀏覽器。','更換裝置或清除網站資料前，請先匯出存檔。匯入前也請先備份目前進度。']
+ };
+ return hero(r,'Survivor','單人版遊戲指南')+sections[id].map((s,n)=>title('0'+(n+1))+'<p>'+esc(s)+'</p>').join('');
+}
+function levelSelect(key,count,initial,change){
+ const node=$(key);
+ for(let i=1;i<=count;i++)node.add(new Option('Lv.'+i,i,false,i===initial));
+ node.onchange=change;
+}
+function controls(r){
+ if(type==='skills'){
+   const show=()=>$('#effect').textContent=r.descriptions[$('#skillLv').value-1];
+   levelSelect('#skillLv',r.max,1,show);show();
+ }
+ if(type==='classes'){
+   const show=()=>$('#cost').textContent='升至下一級需要 Base '+fmt(db.base[$('#baseLv').value-1])+' EXP · Job '+fmt(r.costs[$('#jobLv').value-1])+' EXP';
+   levelSelect('#baseLv',db.base.length,1,show);levelSelect('#jobLv',r.costs.length,r.parent?1:11,show);show();
+ }
+ if(type==='mobs'){
+   const node=$('#level');
+   node.oninput=()=>{
+     if(!node.value||!node.validity.valid){$('#earned').textContent='請填 1～99 級';return}
+     const rate=db.penalties[200+r.lv-Number(node.value)];
+     const exp=n=>n>0?Math.max(1,Math.floor(n*rate/100)):0;
+     $('#earned').textContent=rate+'% · Base +'+fmt(exp(r.base)+r.mvp)+' · Job +'+fmt(exp(r.job))+'（未加成）';
+   };node.oninput();
+ }
+}
+const tabs=Object.keys(labels);
+const links=tabs.flatMap(t=>entries(db[t]).map(([k,r])=>{
+ const group=r.region??r.slot??(t==='mobs'?el(r.element):t==='skills'?r.jobs.map(j=>db.classes[j].name):t==='classes'?(r.parent?'轉職職業':'初始職業'):'');
+ const tags=Array.isArray(group)?group:[group];
+ const haystack=[r.name,r.code,r.en,r.key,r.num,k,...tags,r.race,...(r.desc??[])].join(' ').toLowerCase();
+ return {t,k,r,tags,haystack};
+}));
+function list(){
+ const q=query.value.trim().toLowerCase();
+ const filtered=links.filter(l=>(q?l.haystack.includes(q):l.t===type)&&(!filter.value||l.tags.includes(filter.value)));
+ results.innerHTML=filtered.map(({t,k,r})=>'<a href="'+route(t,k)+'" class="'+(t===type&&k===id?'active':'')+'"><b>'+esc(r.name)+'</b><small>'+esc(q?labels[t]:summary(t,r))+'</small></a>').join('');
+ $('#total').textContent=filtered.length?(q?'搜尋結果':labels[type])+' · '+filtered.length+' 筆':'找不到資料，請更換關鍵字或篩選。';
+ const current=results.querySelector('.active');
+ results.scrollTop=current&&!q?current.offsetTop-results.offsetTop-55:0;
+}
+function draw(){
+ let [t,k]=location.hash.slice(1).split('/');
+ if(!tabs.includes(t))t='maps';
+ if(!Object.hasOwn(db[t],k))k=Object.keys(db[t])[0];
+ const changed=type!==t;
+ type=t;id=k;
+ const r=db[type][id];
+ document.title=r.name+' · Survivor Wiki';
+ $('nav').innerHTML=entries(labels).map(([key,name])=>'<a class="'+(key===type?'active':'')+'" href="#'+key+'">'+name+'</a>').join('');
+ if(changed){
+   const options=[...new Set(links.filter(l=>l.t===type).flatMap(l=>l.tags).filter(Boolean))];
+   filter.replaceChildren(new Option('全部'+labels[type],''));
+   for(const name of options)filter.add(new Option(name,name));
+   filter.hidden=!options.length||!!query.value;
+   const active=$('nav .active');$('nav').scrollLeft=active.offsetLeft-$('nav').offsetLeft-30;
+ }
+ if(filter.value&&!links.find(l=>l.t===type&&l.k===id).tags.includes(filter.value))filter.value='';
+ list();
+ page.innerHTML=({maps:mapPage,mobs:mobPage,cards:itemPage,gear:itemPage,classes:classPage,skills:skillPage,affinity:chart,guide})[type](r);
+ controls(r);
+}
+query.oninput=()=>{filter.value='';filter.hidden=!!query.value||filter.length<2;list()};
+filter.onchange=list;
+$('nav').onclick=()=>{query.value='';query.oninput()};
+document.addEventListener('click',event=>{
+ const link=event.target.closest('a[href^="#"]');
+ if(!link)return;
+ if(link.closest('article')){query.value='';query.oninput()}
+ if(link.hash===location.hash)draw();
+ if(link.closest('nav'))window.scrollTo(0,0);
+ else requestAnimationFrame(()=>{if(page.getBoundingClientRect().top<0||window.innerWidth<=760)page.scrollIntoView({block:'start'})});
+});
+window.onhashchange=draw;
+draw();
+</script>
+</body>
+</html>

@@ -20,6 +20,19 @@ for(const file of ["index.html","credits.html","legal.html","talents.html"]){
       assert.ok(page.includes('"'+meta+'" content="Survivor"'),meta);
   }
 }
+const wikiPage=readFileSync(new URL("wiki.html",output),"utf8");
+const wiki=JSON.parse(wikiPage.match(/<script type="application\/json" id="data">(.+?)<\/script>/s)[1]);
+assert.match(readFileSync(new URL("index.html",output),"utf8"),/id="wiki-btn" href="\.\/wiki\.html"/);
+assert.doesNotMatch(wikiPage,/全區巡迴|coffee/i);
+assert.equal(wiki.table[wiki.mobs.lunatic.rank].Ghost[wiki.mobs.lunatic.element],50);
+assert.deepEqual(wiki.skills.magnum.requires.swordsman,[["bash",5]]);
+assert.notDeepEqual(wiki.skills.safety_wall.requires.mage,wiki.skills.safety_wall.requires.priest);
+for(const map of Object.values(wiki.maps)){
+  for(const id of [...map.normal,...map.finals.map(row=>row.id)]){
+    assert.ok(wiki.mobs[id],id);
+    for(const d of wiki.mobs[id].drops)assert.ok(wiki[d.type][d.key],d.key);
+  }
+}
 const main = new URL('build/main-B5fPZH1M.js', output);
 const probe = new URL(`build/survivor-test-${process.pid}.mjs`, output);
 let source = readFileSync(main, 'utf8');
@@ -1337,6 +1350,34 @@ function verifyStartingCombatAndMonsterStats() {
     assert.equal(c.stats.str,1);
   }
 
+  // Exercise the real level-up card, basic attacks and automatic kick chain.
+  for(const [kick,stance] of Object.entries({tornado_kick:"ro_tk_readystorm",heel_drop:"ro_tk_readydown",roundhouse:"ro_tk_readyturn",counter_kick:"ro_tk_readycounter"})){
+    const c=q.survivorPreviewCharacter("taekwon");
+    c.roSkills={[kick]:7,[stance]:1};c.jobLevel=50;c.level=60;
+    c.stats={str:60,agi:40,vit:10,int:1,dex:40,luk:1};
+    const load={...q.yg(c),survivorExpeditionVersion:1,survivorExpedition:{sourceId:"prt_fild08",finalId:"poring"}};
+    const game=new q.Is(app,q.Oc(c),{},load,events,"prontera");
+    try{
+      assert.ok(game.survivorKickStances.includes(stance));
+      const card=game.freshChoices().find(r=>r.id===kick);
+      assert.ok(card,kick);game.pendingLevelUps=1;game.choose(card);
+      game.spawnHold=true;game.god=true;game.expNext=1e12;
+      const target=game.spawnEnemy("poring",1,false,{x:game.player.x+24,y:game.player.y});
+      target.hp=target.maxHp=1e8;
+      const damage=game.damageEnemy.bind(game);
+      let landed=false;
+      game.damageEnemy=(enemy,amount,hit)=>{
+        const hp=enemy.hp,result=damage(enemy,amount,hit);
+        if(hit.src===kick&&hp>enemy.hp)landed=true;
+        return result;
+      };
+      for(let i=0;i<3600&&!landed;i++){
+        target.x=game.player.x+24;target.y=game.player.y;game.tick(1/30);
+      }
+      assert.ok(landed,kick+" did not trigger from basic attacks");
+    }finally{game.destroy()}
+  }
+
   // Actual scheduled equipment casts on a built combat instance, without learned skills.
   for(const [key,id,rank] of [["MG_COLDBOLT","coldbolt",3],["MG_FIREBOLT","firebolt",3],["SM_BASH","bash",3],["WZ_JUPITEL","jupitel_thunder",3]]){
     const c=q.survivorPreviewCharacter("swordsman");
@@ -1700,6 +1741,11 @@ function verifyExpeditionFinales() {
     const released=JSON.parse(readFileSync(new URL("./survivor-region-release.json",import.meta.url))).regions[stage];
     assert.ok(released?.length);
     assert.deepEqual(sources.map(s=>s.id),released);
+    for(const map of sources){
+      const row=wiki.maps[stage+"-"+map.id];
+      assert.deepEqual(row.normal,map.monsters.map(m=>m.id));
+      assert.deepEqual(row.finals,q.sourceMapFinalCandidates(map));
+    }
     const cases = [1,2,3,4,...sources.flatMap(map=>q.sourceMapFinalCandidates(map).map(final=>({map,final})))];
     try {
       q.re.maps.set(mapName, loadExpeditionMap(mapName));

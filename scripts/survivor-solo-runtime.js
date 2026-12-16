@@ -153,9 +153,7 @@ function survivorChooseLevelCard(game, hand) {
     pick: cards => {
       const preferred=survivorPreferredSkill(game,cards,card=>card.id);
       const order=survivorUi.preferences.aspectPriorities?.[game.classDef.id]??[];
-      if(!order.length)return preferred??dE(game,cards);
-      const candidates=preferred?cards.filter(card=>survivorPriorityId(card.id,game)===survivorPriorityId(preferred.id,game)):cards;
-      return pickSoloAspect(candidates,order)??preferred??dE(game,cards);
+      return pickSkillUpgrade(cards,preferred,rules,order,card=>survivorPriorityId(card.id,game))??dE(game,cards);
     },
     redraw: allows => game.rollChoices(allows),
     constrained: constrained || hand.some(card => !survivorLevelCard(game,card.id)),
@@ -224,30 +222,53 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
       if(enabled.checked)values.delete(id);else values.add(id);
       survivorUi.update({supportDisabled:{...survivorUi.preferences.supportDisabled,[key]:[...values]}});
     };
-    row.append(rank,name,level,enabled,document.createElement("span"));list.append(row);
+    name.insertBefore(survivorCarryLabel(enabled,true),description);
+    row.classList.add("solo-support");row.append(rank,name,level);list.append(row);
   }
 }
 
-function survivorRenderAspectPriority(job,visible){
-  const pane=document.getElementById("solo-aspect-priority");
-  if(!pane)return;
-  pane.hidden=!visible;pane.replaceChildren();
-  if(!visible)return;
-  const labels={dmg:"傷害",count:"數量",targets:"目標數",area:"範圍",reach:"射程",cd:"間隔／冷卻",cast:"詠唱",duration:"持續時間",speed:"速度",new:"新技能"};
-  const saved=survivorUi.preferences.aspectPriorities?.[job]??[];
-  const order=[...new Set([...saved,...soloUpgradeAspects])].filter(id=>soloUpgradeAspects.includes(id));
-  const title=document.createElement("p");title.textContent="強化項目優先順序（同技能優先比較；未指定技能時比較全部）";pane.append(title);
-  const tip=document.createElement("p");
-  tip.textContent="近戰命中會濺射，普攻 3 公尺、技能 2 公尺。遠程普攻額外彈射 3 隻、技能 2 隻，每跳最遠 4 公尺。單體法術命中 0.35 秒後在原地回響，對 2.5 公尺內其他敵人造成 50% 傷害。範圍加成放大技能、濺射與回響，每滿 25% 多彈 1 隻。";
-  pane.append(tip);
-  for(const [index,id] of order.entries()){
-    const label=document.createElement("label");label.style.display="inline-flex";label.style.gap="4px";label.style.margin="4px";label.textContent=labels[id];
-    const rank=document.createElement("input");rank.type="number";rank.min="1";rank.max=String(order.length);rank.value=String(index+1);rank.style.width="3.5em";rank.setAttribute("aria-label",labels[id]+" 強化順位");
-    rank.onchange=()=>{const position=Math.max(1,Math.min(order.length,Math.trunc(Number(rank.value))||index+1))-1;order.splice(index,1);order.splice(position,0,id);survivorUi.update({aspectPriorities:{...survivorUi.preferences.aspectPriorities,[job]:order}});survivorRenderAspectPriority(job,true);};
-    label.append(rank);pane.append(label);
-  }
-  const reset=document.createElement("button");reset.type="button";reset.className="ro-btn small";reset.textContent=saved.length?"取消強化順位":"啟用強化順位";reset.onclick=()=>{const next={...survivorUi.preferences.aspectPriorities};if(saved.length)delete next[job];else next[job]=order;survivorUi.update({aspectPriorities:next});survivorRenderAspectPriority(job,true);};pane.append(reset);
+function survivorCarryLabel(input,support){
+  const label=document.createElement("label"),status=document.createElement("span");
+  label.className="solo-carry";
+  const update=()=>status.textContent=input.checked?(support?"進場啟用":"已加入抽卡池"):"未攜帶";
+  input.addEventListener("change",update);
+  update();label.append(input,status);
+  return label;
 }
+function survivorAspectEditor(job,id,name,save){
+  const weapon=we[id]?.create?.();
+  const labels={dmg:"傷害",count:"數量",targets:"目標數",area:"範圍",reach:"射程",cd:"間隔／冷卻",cast:"詠唱",duration:"持續時間",speed:"速度"};
+  const available=[...new Set(weapon?.upgradeAspects?.()??[])].filter(a=>labels[a]);
+  if(available.length<2)return null;
+  const panel=document.createElement("details");
+  panel.className="solo-aspects";
+  const render=()=>{
+    const prefs=survivorUi.preferences,own=soloRules(prefs,job)[id]?.aspects;
+    const inherited=prefs.aspectPriorities?.[job]??[];
+    const order=[...new Set([...(own??inherited),...available])].filter(a=>available.includes(a));
+    const title=document.createElement("summary");
+    title.textContent="強化順位 · "+(own?"自訂":inherited.length?"沿用舊設定":"自動");
+    panel.replaceChildren(title);
+    const tip=document.createElement("small");
+    tip.textContent="自動選卡先看星標和指定技能順位，再比較各招的強化順位。1 最優先，調整後自動儲存。";panel.append(tip);
+    for(const [i,aspect] of order.entries()){
+      const label=document.createElement("label"),rank=document.createElement("select");
+      rank.setAttribute("aria-label",name+" "+labels[aspect]+" 強化順位");
+      order.forEach((_,n)=>rank.add(new Option(n+1,n,false,n===i)));
+      rank.onchange=()=>{
+        order.splice(i,1);order.splice(Number(rank.value),0,aspect);
+        save({aspects:order});render();
+      };
+      label.append(rank,labels[aspect]);panel.append(label);
+    }
+    const button=document.createElement("button");button.type="button";button.className="ro-btn small";
+    button.textContent=own?"恢復預設":"套用此順序";
+    button.onclick=()=>{save({aspects:own?null:order});render()};
+    panel.append(button);
+  };
+  render();return panel;
+}
+
 function survivorRenderSkillOptions(focusId) {
   const help = document.getElementById("solo-skill-help");
   const panel = document.getElementById("solo-skill-panel");
@@ -261,14 +282,13 @@ function survivorRenderSkillOptions(focusId) {
   const rulesKey = chest ? "chestRules" : "skillRules";
   const label = support ? "輔助技能" : chest ? "寶箱物品" : "技能";
   const heading=panel.querySelector(".solo-skill-heading");
-  if(heading){heading.children[2].textContent=support?"技能等級":"等級上限";heading.children[3].textContent=support?"攜帶":"星標";heading.children[4].textContent=support?"":"放逐";}
+  if(heading){heading.classList.toggle("solo-support",support);heading.children[2].textContent=support?"技能等級":"等級上限";heading.children[3].textContent=support?"":"星標";heading.children[4].textContent=support?"":"放逐";}
   document.getElementById("solo-card-name").textContent = label;
   for (const button of document.querySelectorAll("#solo-card-kind [data-solo-kind]")) {
     button.setAttribute("aria-pressed", String(button.dataset.soloKind === kind));
   }
   list.replaceChildren();
   panel.hidden = reset.hidden = true;
-  survivorRenderAspectPriority(null,false);
   const {character, game} = survivorSkillOptionsContext();
   if (!character) {
     help.textContent = "先選擇角色，即可設定該職業的" + label + "規則。";
@@ -276,7 +296,6 @@ function survivorRenderSkillOptions(focusId) {
   }
   if(support){survivorRenderSupportOptions(character,game,help,panel,list,reset);return;}
   const job = (game?.classDef ?? Oc(character)).id;
-  survivorRenderAspectPriority(job,!chest);
   const items = chest ? new Map(Object.values(Rs).map(item => [
     item.id, {name: d(item.name), icon: Li(item.slot, item.id)},
   ])) : coffeeReadJob(character.job, () => {
@@ -295,16 +314,18 @@ function survivorRenderSkillOptions(focusId) {
   const rules = soloRules(preferences, job, kind);
   const order = [...new Set([...previous, ...items.keys()])].filter(id => items.has(id));
   help.textContent = Ju(character) + "｜星標優先，其次看順位。"
-    + (chest ? "Lv 1 為新物品（+0），上限留空即不限。" : "等級上限留空即不限。");
+    + (chest ? "Lv 1 為新物品（+0），上限留空即不限。" : "勾選「攜帶」可加入下次進場的抽卡池。局內選到技能卡後才能施放。準備技請至「輔助技能」勾選。");
   panel.hidden = false;
-  reset.hidden = !previous.length && !Object.keys(rules).length;
+  reset.hidden = !previous.length && !Object.keys(rules).length && (chest||!preferences.aspectPriorities?.[job]?.length);
   reset.textContent = "重設本職業" + label + "設定";
   reset.onclick = () => {
     const priorities = {...survivorUi.preferences[priorityKey]};
     const rulesByJob = {...survivorUi.preferences[rulesKey]};
     delete priorities[job];
     delete rulesByJob[job];
-    survivorUi.update({[priorityKey]: priorities, [rulesKey]: rulesByJob});
+    const aspectPriorities={...survivorUi.preferences.aspectPriorities};
+    if(!chest)delete aspectPriorities[job];
+    survivorUi.update({[priorityKey]: priorities, [rulesKey]: rulesByJob,aspectPriorities});
     survivorRenderSkillOptions();
   };
 
@@ -350,7 +371,7 @@ function survivorRenderSkillOptions(focusId) {
         carry.checked=!(survivorUi.preferences.attackDisabled?.[key]??[]).includes(id);
         carry.setAttribute("aria-label","攜帶 "+skill.name);carry.title="下次進場攜帶";
         carry.onchange=()=>{const values=new Set(survivorUi.preferences.attackDisabled?.[key]??[]);if(carry.checked)values.delete(id);else values.add(id);survivorUi.update({attackDisabled:{...survivorUi.preferences.attackDisabled,[key]:[...values]}})};
-        label.append(carry);
+        label.insertBefore(survivorCarryLabel(carry,false),label.querySelector("small"));
       }
     }
 
@@ -359,7 +380,7 @@ function survivorRenderSkillOptions(focusId) {
       const updated = {...current, [id]: {...current[id], ...patch}};
       survivorUi.update({[rulesKey]: {...survivorUi.preferences[rulesKey], [job]: updated}});
       reset.hidden = !soloPriority(survivorUi.preferences, job, kind).length
-        && !Object.keys(soloRules(survivorUi.preferences, job, kind)).length;
+        && !Object.keys(soloRules(survivorUi.preferences, job, kind)).length && (chest||!survivorUi.preferences.aspectPriorities?.[job]?.length);
     }
 
     const cap = document.createElement("input");
@@ -395,6 +416,10 @@ function survivorRenderSkillOptions(focusId) {
         show(enabled);
       };
       row.append(button);
+    }
+    if(!chest){
+      const editor=survivorAspectEditor(job,id,skill.name,changeRule);
+      if(editor)row.append(editor);
     }
     list.append(row);
     if (id === focusId) rank.focus();
@@ -528,23 +553,29 @@ function survivorAddExpeditionOptions(stageId) {
     const range=[...new Set(source.range)].join("–");
     maps.append(new Option(source.name+"（Lv."+range+"）",source.id));
   }
-  const legacy=timedSoloMvpIds(survivorExpeditionBase(script,stageId),id=>Xe[id]?.boss==="mvp");
-  if(legacy.length&&stageId!=="pyramid")maps.append(new Option("全區巡迴（舊版）",""));
   const update=()=>{
     const source=sources.find(row=>row.id===maps.value);
     boss.replaceChildren();
-    const finals=source?sourceMapFinalCandidates(source):legacy.map(id=>({id,kind:"mvp"}));
+    const finals=sourceMapFinalCandidates(source);
     for(const row of finals){
       const label={mvp:"MVP",boss:"BOSS",elite:"菁英"}[row.kind];
       boss.append(new Option(d(Xe[row.id].name)+" Lv."+level(row.id)+"（"+label+"）",row.id));
     }
-    if(!source)boss.value=legacy.at(-1);
-    preview.textContent=source?source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、")
-      :"全區怪物依時間輪替，保留原有首領。";
+    preview.textContent=source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");
   };
   maps.addEventListener("change",update);
   update();
   fields.append(field("來源地圖",maps),preview,field("終局首領",boss));
+  const configure=document.createElement("button");
+  configure.type="button";configure.className="ro-btn small";configure.id="solo-loadout";
+  configure.textContent="進場配置";
+  configure.onclick=event=>{
+    event.stopPropagation();
+    survivorCardKind="skill";
+    ki="solo";
+    Df();
+  };
+  fields.append(configure);
   dialog.prepend(fields);
 }
 
@@ -552,7 +583,7 @@ function survivorReadExpeditionOptions(){
   const source=document.getElementById("solo-expedition-source");
   if(!source)return undefined;
   const finalId=document.getElementById("solo-expedition-final").value;
-  return source.value?{sourceId:source.value,finalId}:{stageCount:4,mvpId:finalId};
+  return {sourceId:source.value,finalId};
 }
 
 function survivorShowMonsterInfo(game,info){
