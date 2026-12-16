@@ -1839,7 +1839,14 @@ function survivorTryElderWillowBolt(game, enemy, distance, random) {
     pending.delete(cast);
     if (cast.cancelled || !survivorSageOrdinaryTarget(game, enemy) || game.player.dead) return;
     coffeePlayImpact(game, game.player, "str_firehit");
-    game.hurtPlayer(enemy.damage, enemy, false, "fire", false, false, false, "singleMagic");
+    const original=survivorOriginalMonster(enemy);
+    if(!original)return;
+    const stats=survivorEffectiveMonsterStats(game,enemy,original);
+    const matk=renewalMonsterAttackRoll(stats,"magic",random());
+    if(matk===null)return;
+    const damage=Math.max(1,Math.round(matk*(game.mobDmg??1)*(enemy.survivorGrowth??1)));
+    for(let i=0;i<3&&!game.player.dead;i++)
+      game.hurtPlayer(damage, enemy, false, "fire", false, false, false, "singleMagic");
   });
   return true;
 }

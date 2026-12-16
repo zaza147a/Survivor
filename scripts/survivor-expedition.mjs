@@ -86,7 +86,8 @@ export function createSourceMapExpedition(region,sourceId,{difficulty=0,finalId=
 // of difficulty. Final bosses are excluded from time scaling.
 export function ordinaryMonsterGrowth(seconds,start=.3){
   if(!Number.isFinite(seconds)||!Number.isFinite(start)||start<=0||start>1)throw new RangeError("invalid growth");
-  return start+(1-start)*Math.max(0,Math.min(1,seconds/EXPEDITION_SECONDS));
+  const progress=Math.max(0,Math.min(1,seconds/EXPEDITION_SECONDS));
+  return start*(1-progress)+progress;
 }
 
 // Verified spawn counts from pinned rAthena npc/re/mobs/fields/payon.txt.

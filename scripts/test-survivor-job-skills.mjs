@@ -23,6 +23,7 @@ const scope = {
   Wt, za, It, we: registry, ao, VE, survivorSkillCatalog, survivorWeaponAttackKeys,
   survivorSkillTree, inheritedSkills, plagiarismRank, renewalCollectEquipmentSkills, zo: () => [],
   renewalEffectiveMonsterStats,renewalCanonicalElement,renewalMonsterRecord,renewalAttributeRate,renewalAffinityMultiplier,renewalPlayerStatusBlocks,survivorBladeStopEnemyLocked,renewalVariableCastFactor,
+  renewalMonsterAttackRoll,
   survivorMonsterCatalog:read('./survivor-renewal-monsters.json').monsters,
   survivorMonsterMapping:read('./survivor-renewal-monster-map.json').mapping,
   survivorAttributeTable:read('./survivor-renewal-attributes.json').table,
@@ -3372,7 +3373,7 @@ test("Magic Rod reacts to a classified Elder Willow Fire Bolt and leaves other h
   assert.equal(abilities.survivorTryElderWillowBolt(game, enemy, 50, () => 0), true);
   game.time = 6.5;
   events[1].callback();
-  assert.deepEqual(hits, [{amount: 20, source: enemy, fixed: false, element: "fire", normal: false, ranged: false, area: false}]);
+  assert.deepEqual(hits, Array(3).fill({amount: 43, source: enemy, fixed: false, element: "fire", normal: false, ranged: false, area: false}));
 });
 
 test("Removed crafting and reflection leave valid prerequisites for combat skills", () => {
