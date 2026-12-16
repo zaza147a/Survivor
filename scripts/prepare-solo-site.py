@@ -875,11 +875,14 @@ function survivorEffectiveRunAspd(game){
     const job=game.stats.ext?.renewalLoadout?.job??game.classDef?.id;
     return renewalBaseAspd(survivorAspdTable,job,"Fist",game.stats);
   }
+  return renewalEquipmentAspd(base,0,survivorRunAspdRate(game)+(game.stats.ext?.renewalSingleActionRate??0));
+}
+const survivorRunAspdCap=50;
+function survivorRunAspdRate(game){
   const native=game.weapons.find(w=>w.id===game.basicAttack);
-  // Legacy chest haste is converted to percentage ASPD, not skill cooldown.
-  const cardRate=native?.mod(game)?.cd??0;
-  const chestRate=game.stats.haste??0;
-  return renewalEquipmentAspd(base,0,100*(cardRate+chestRate));
+  // Cards and chest haste are fractions. Convert 5% haste to 1% ASPD rate.
+  const haste=(native?.mod(game)?.cd??0)+(game.stats.haste??0);
+  return Math.min(survivorRunAspdCap,Math.round(Math.max(0,haste)*20*1e8)/1e8);
 }
 function survivorSharedAttackInterval(game){
   const aspd=survivorEffectiveRunAspd(game);
@@ -2880,7 +2883,7 @@ for (const [id, node] of Object.entries(Js)) {
     html = replace_once(html,"</body>",'''<div id="solo-pace-list" popover>
       <button type="button" class="ro-btn small" popovertarget="solo-pace-list" popovertargetaction="hide">關閉</button>
       <strong>攻速與技能時間</strong>
-      <p>普攻間隔、共通延遲與獨立延遲同時計時，取最長者。技能冷卻縮減只縮短共通延遲，普攻強化則提升 ASPD。時間以遊戲秒數計算。</p>
+      <p>普攻間隔、共通延遲與獨立延遲同時計時，取最長者。技能冷卻縮減只縮短共通延遲，普攻冷卻縮減與寶箱加速合計每 5% 換算為 1% 攻速加成，上限 50%。時間以遊戲秒數計算。</p>
       <section></section></div></body>''')
     preview = (ROOT / "scripts" / "survivor-skill-preview.html").read_text(encoding="utf-8")
     html = replace_once(html, "</body>", preview + "\n</body>")

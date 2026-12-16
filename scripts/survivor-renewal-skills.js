@@ -701,7 +701,7 @@ function survivorRenewalPassive(stats, rank, skill) {
   if (kind === "owl") stats.dex += rank;
   if (kind === "vulture" || kind === "snakeeye") stats.atkRange += 32 * rank;
   if (kind === "vulture") stats.ext.renewalVultureRank = rank;
-  if (kind === "singleaction") stats.haste += .01 * rank;
+  if (kind === "singleaction") stats.ext.renewalSingleActionRate = rank;
   if(kind==="spiritRecovery"){const lv=Math.min(5,survivorTenRank(rank));stats.regenStill+=(4*lv+Math.floor(stats.maxHp*lv/500))/10;}
   if(kind==="peacefulBreak")stats.regenStill+=(30*rank+stats.maxHp*.002*rank)/10;
   if(kind==="starAnger"||kind==="starBless"){const family=skill.key.split("_")[1].toLowerCase();const field=kind==="starAnger"?"renewalStarAnger":"renewalStarBless";stats.ext[field]={...stats.ext[field],[family]:rank};}
@@ -4214,7 +4214,12 @@ function survivorSkillSharedDelay(game,weapon){
 }
 function survivorAllowsPaceCard(game,weapon){
   if(!game)return true;
-  if(weapon.id===game.basicAttack)return (survivorEffectiveRunAspd(game)??0)<193;
+  if(weapon.id===game.basicAttack){
+    const base=game.stats.ext?.renewalDerived?.equipmentAspd;
+    if(!Number.isFinite(base))return false;
+    const ceiling=renewalEquipmentAspd(base,0,survivorRunAspdCap+(game.stats.ext?.renewalSingleActionRate??0));
+    return survivorEffectiveRunAspd(game)<ceiling;
+  }
   return !survivorRenewal[weapon.id]||survivorSkillSharedDelay(game,weapon)>.14+1e-9;
 }
 function survivorWrapPaceCards(weapon){
