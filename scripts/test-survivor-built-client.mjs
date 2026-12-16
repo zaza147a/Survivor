@@ -1,6 +1,7 @@
 import './native-host.mjs';
 import assert from 'node:assert/strict';
-import {firstJobs,secondParents} from './survivor-ro-job-progress.mjs';
+import {exportSoloSave,restoreSoloSave,autoSellRunLoot} from './survivor-solo-controls.mjs';
+import {firstJobs,secondParents,switchJob} from './survivor-ro-job-progress.mjs';
 import {validateSkillAllocation} from './survivor-ro-skill-tree.mjs';
 import {appendFileSync, existsSync, readFileSync, unlinkSync, writeFileSync} from 'node:fs';
 import {resolve, sep} from 'node:path';
@@ -55,7 +56,7 @@ const impactEntry = "function coffeePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
+source += '\nexport const survivorAudit={survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,D_,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -103,6 +104,27 @@ for (const [def,immune] of [[{id:"lunatic"},false],[{id:"drake"},true],[{boss:tr
  assert.equal(enemy.survivorPoisonEnd,game.time+effect.duration);
  assert.deepEqual(q.survivorMonsterStatus(game,{def:{id:"drake"}},"poison",1,18),{chance:0,duration:0});
  assert.deepEqual(q.survivorMonsterStatus(game,{def:{id:"unmapped_qa"}},"poison",.5,18),{chance:.5,duration:18});
+}
+// Curse changes only this monster and expires at the exact timer boundary.
+{
+ const enemy={def:{id:"lunatic",speed:80},x:0,y:0,hp:100};
+ const game={time:5,charExp:{level:1},stats:{ext:{renewalLoadout:{statusRates:{attack:{curse:10000}}}}}};
+ const record=q.survivorOriginalMonster(enemy),luck=record.Luk;
+ assert.ok(luck>0);
+ const effect=q.survivorMonsterStatus(game,enemy,"curse",1,10);
+ assert.ok(effect.chance>0&&effect.duration<=10);
+ let rolls=0;
+ for(let i=0;i<2;i++)q.survivorEquipmentExtendedStatus(game,enemy,{survivorCritical:false},1,()=>{rolls++;return 0});
+ assert.equal(rolls,1);
+ assert.equal(enemy.survivorCurseUntil,5+effect.duration);
+ for(const active of [true,false]){
+   if(!active)game.time=enemy.survivorCurseUntil;
+   assert.equal(q.survivorEffectiveMonsterStats(game,enemy,record).luk,active?0:luck);
+   assert.equal(q.survivorMonsterStatus(game,enemy,"curse",1,10).chance,active?0:effect.chance);
+   assert.equal(q.survivorMonsterMoveSpeed(enemy,game.time),active?20:80);
+   assert.equal(q.survivorIncomingBaseDamage(game,enemy,100),active?75:100);
+   assert.equal(record.Luk,luck);
+ }
 }
 // Native status adapter uses the actual mapped record and leaves the shared
 // descriptor intact. No source level means legacy behavior for isolated tests.
@@ -871,8 +893,85 @@ function verifyStartingCombatAndMonsterStats() {
     }
     console.log("Checked equipment level requirements including starter weapons:",checked);
   }
+  {
+    const gear=(id,uid=String(id))=>({itemId:id,uid,quality:2,refine:0,cards:Array(q.ig(id,2)).fill(null)});
+    const c=q.survivorPreviewCharacter("swordsman");
+    c.level=65;c.equipped={};c.cards={};
+    c.inventory=[5053,2262,5007,1102,1363].map(id=>gear(id));
+    const plain=q.K5(c).str;
+    q.X5(c,"2262");
+    assert.equal(c.equipped.head_low,"2262");
+    q.X5(c,"5053");
+    assert.deepEqual(c.equipped,{head_top:"5053"});
+    assert.equal(q.K5(c).str,plain+2);
+    assert.deepEqual(q.K5(c).ext.renewalLoadout.equipmentIds,[5053]);
+    q.X5(c,"2262");
+    assert.deepEqual(c.equipped,{head_low:"2262"});
+    q.X5(c,"5053");q.X5(c,"5007");
+    assert.deepEqual(c.equipped,{head_top:"5007"});
+    q.X5(c,"5053");q.hI(c,"head_top");
+    assert.deepEqual(c.equipped,{});
+    assert.equal(q.K5(c).str,plain);
+    const openGear=[...equipmentSources.keys()].filter(id=>availableEquipment.has(id));
+    for(const id of openGear){
+      const def=q.Ae[id],row=q.survivorOriginalEquipment[id],entry=manifest.items[id];
+      assert.match(entry.name,/\p{Script=Han}/u);
+      assert.equal(entry.description.includes("不可精煉。"),!q.au(def),"Refinement description "+id);
+      if(!row.Refineable){
+        const item=gear(id);
+        assert.equal(q.D_(item,100),false,"Refine blocked "+id);
+        assert.equal(item.refine,0);
+      }
+    }
+    const noSlot=[];
+    for(const card of openCards){
+      const id=openGear.find(i=>q.ig(i,2)&&q.LE(q.Ae[i].slot)===q.Zt[card].compound);
+      if(!id){noSlot.push(card);continue}
+      const item=gear(id),wearer={inventory:[item],cards:{[card]:1}};
+      assert.equal(q.vb(wearer,item.uid,0,card),null);
+      assert.equal(item.cards[0],card);
+      assert.ok(!wearer.cards[card]);
+      q.Xu(wearer,item.uid,0);
+      assert.equal(wearer.cards[card],1);
+      assert.equal(item.cards[0],null);
+    }
+    assert.deepEqual(noSlot,[],"Missing compatible socket");
+    const sword=c.inventory.find(i=>i.itemId===1102);
+    c.cards={4002:1,4005:1};
+    const card=[...openCards].find(id=>q.Zt[id].compound===q.LE("weapon"));
+    c.cards[card]=1;
+    assert.equal(q.vb(c,sword.uid,0,card),null);
+    const price=q.Kd(gear(5053));
+    assert.equal(price,10);
+    const carded={id:1102,quality:0,cards:sword.cards};
+    assert.deepEqual(autoSellRunLoot([{id:5053,quality:0},carded],0,()=>price),{kept:[carded],zeny:10,count:1});
+    c.inventory.push({uid:"legacy",itemId:1102,quality:0});
+    const old={...c,level:43,equipped:{weapon:"1363",head_top:"5053",armor:"sold"}};
+    const data=new Map([[q.Cw,JSON.stringify([old])],[q.Ir,JSON.stringify({inventory:c.inventory,cards:c.cards})]]);
+    const storage={get length(){return data.size},key:i=>[...data.keys()][i],getItem:k=>data.get(k)??null,
+      setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+    const backup=exportSoloSave(storage);
+    data.clear();
+    assert.equal(restoreSoloSave(storage,backup),1);
+    const original={...q.ds};
+    try{
+      Object.assign(q.ds,storage);
+      const loaded=q.js()[0];
+      assert.deepEqual(loaded.equipped,{});
+      assert.deepEqual(loaded.inventory.find(i=>i.uid==="legacy").cards,[]);
+      assert.equal(loaded.inventory.find(i=>i.uid==="1102").cards[0],card);
+      assert.ok(loaded.inventory.some(i=>i.uid==="1363"));
+      assert.deepEqual(JSON.parse(data.get(q.Cw))[0].equipped,{});
+      loaded.level=65;loaded.equipped={head_top:"5053",head_low:"2262",weapon:"1102"};
+      const back=switchJob(switchJob(loaded,"mage"),"swordsman");
+      assert.ok(q.survivorCleanEquipment(back));
+      assert.deepEqual(back.equipped,{head_top:"5053",weapon:"1102"});
+      assert.equal(q.survivorCleanEquipment(back),false);
+    }finally{Object.assign(q.ds,original);delete q.ds.length;delete q.ds.key}
+    console.log("Verified dual-slot gear, refine eligibility, save transfer and card sockets:",openGear.length,openCards.size);
+  }
   { // Both bundled and freshly converted equipment must be usable.
-    const expected=[1363,1523,1552,1916,1917,1967,2106,2146,2279,2313,2326,2347,5007,5011,5014,15012,28705];
+    const expected=[1363,1523,1552,1916,1917,1967,2106,2146,2279,2313,2326,2347,5007,5011,5014,5053,15012,28705];
     for(const id of expected){
       assert.ok(equipmentSources.has(id)&&availableEquipment.has(id), "Missing original drop "+id);
       const entry=manifest.items[id], def=q.Ae[id], original=q.survivorOriginalEquipment[id];
@@ -934,12 +1033,12 @@ function verifyStartingCombatAndMonsterStats() {
     }
     for(const job of ["priest","sage","star_gladiator"])assert.ok(allowed(1552,job));
     assert.ok(!allowed(1552,"mage")&&!allowed(2106,"thief"));
-    for(const id of [1422,1484,1690,1694,5053,13035,16000]){
+    for(const id of [1422,1484,1690,1694,13035,16000]){
       assert.ok(!q.Ae[id] && !manifest.items[id], "Unsupported gear must remain unavailable "+id);
       assert.ok(!existsSync(new URL("items/"+id+".png",prefix)));
       assert.ok(!existsSync(new URL("items/"+id+"_art.png",prefix)));
     }
-    assert.deepEqual(missingEquipment.map(row=>row.id),[1422,1484,1690,1694,5053,5125,13035,16000,21001]);
+    assert.deepEqual(missingEquipment.map(row=>row.id),[1422,1484,1690,1694,5125,13035,16000,21001]);
   }
   assert.ok(equipmentSources.get(1102)?.has("lunatic"));
   assert.ok(!missingEquipment.some(row => row.id === 1102), "Missing Sword drop or icon");

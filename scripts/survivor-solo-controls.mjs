@@ -197,7 +197,11 @@ export function parseSoloSave(text) {
   if (Object.hasOwn(values, ACCOUNT)) {
     const account = values[ACCOUNT];
     if (!record(account) || !Array.isArray(account.inventory) || !record(account.cards)
-        || account.inventory.some(item => !record(item) || typeof item.uid !== "string" || !Number.isInteger(item.itemId))) {
+        || account.inventory.some(item => !record(item) || typeof item.uid !== "string" || !item.uid
+          || !Number.isInteger(item.itemId) || (item.cards != null && (!Array.isArray(item.cards)
+            || item.cards.some(card => card != null && !Number.isSafeInteger(card)))))
+        || new Set(account.inventory.map(item => item.uid)).size !== account.inventory.length
+        || Object.values(account.cards).some(count => !Number.isSafeInteger(count) || count < 0)) {
       throw Error("背包或卡片資料不符");
     }
   }

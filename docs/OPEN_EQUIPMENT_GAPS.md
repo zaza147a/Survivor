@@ -1,11 +1,11 @@
 # 開放遠征裝備缺口
 
-一般建置從 109 種敵人盤點 134 件裝備，125 件同時具備掉落和圖示。下表列出尚未開放的 9 件。
+一般建置從 109 種敵人盤點 134 件裝備，126 件同時具備掉落和圖示。下表列出尚未開放的 8 件。
 
 ## RAGX 圖片與一般建置
 
-- 24 件已由原始 BMP 轉換，含圖示及詳細圖各 24 張。使用者已確認這批圖片可以使用。一般建置預設讀取 `assets/ragx-items/`，僅複製已開放的 17 件圖示與詳細圖到網站。分卷和 BMP 不隨網站發佈。
-- 已轉圖、未註冊的 7 件為 1422、1484、13035、16000（職階限制）、1690、1694（召喚師系）和 5053（同時佔用頭上與頭下）。5125、21001 依原決議暫緩，未納入本批。
+- 24 件已由原始 BMP 轉換，含圖示及詳細圖各 24 張。使用者已確認這批圖片可以使用。一般建置預設讀取 `assets/ragx-items/`，僅複製已開放的 18 件圖示與詳細圖到網站。分卷和 BMP 不隨網站發佈。
+- 已轉圖、未註冊的 6 件為 1422、1484、13035、16000（職階限制）和 1690、1694（召喚師系）。5125、21001 依原決議暫緩，未納入本批。
 - [舊專案原始檔](https://github.com/zaza147a/ro-survivors/tree/abd6b7a30ad6ced044c2ee0b5048b264acb31cd7/asset-library/raw)使用三卷 texture.part1.rar 至 texture.part3.rar。22 件資源鍵及 BMP 雜湊由 asset-library/native-item-icon-report.json 複核。1552、1967 依交接記錄中的 itemInfo 資源鍵定位。來源索引及 SHA-256 見 scripts/survivor-ragx-items.json。未沿用舊轉換器或生成圖。
 - 使用 Python 3.12、NumPy、Pillow、libarchive 的 RAR5 讀取功能，及 [RAGX 固定版本](https://github.com/joaopedrosgs/ragx/tree/74607e6158df5f6a388cdb14a1a4e03fdb5228b3)。下列指令以 raw 為分卷目錄，ragx 為該版本的 Git 工作目錄。輸出目錄須尚未建立。
 
@@ -18,7 +18,7 @@ python3 scripts/prepare-solo-site.py --ragx-items /tmp/converted --output /tmp/e
 
 一般建置直接執行 `python3 scripts/prepare-solo-site.py --output /tmp/solo-site`，無需另抓分卷。變更圖檔後，RAGX 驗收會從原始分卷轉換，再逐張比對像素。
 
-## 本批已開放的 17 件
+## 本批已開放的 18 件
 
 | 編號 | 台服名稱 | 怪物代碼 |
 |---|---|---|
@@ -37,8 +37,11 @@ python3 scripts/prepare-solo-site.py --ragx-items /tmp/converted --output /tmp/e
 | 5007 | [領導者頭箍](https://www.divine-pride.net/database/item/5007) | orc_lord |
 | 5011 | [天線頭飾](https://www.divine-pride.net/database/item/5011) | deviace |
 | 5014 | [劍士頭盔](https://www.divine-pride.net/database/item/5014) | obeaune |
+| 5053 | [人面獅身帽](https://www.divine-pride.net/database/item/5053) | amon_ra |
 | 15012 | [皎潔長袍](https://www.divine-pride.net/database/item/15012) | sohee |
 | 28705 | [緋紅色大駒短劍](https://www.divine-pride.net/database/item/28705) | skeleton_general |
+
+人面獅身帽需角色等級 65，限劍士、騎士及十字軍。穿戴時佔用頭上與頭下，力量 +2 只計算一次，無法精煉。
 
 ## 一般建置尚未開放的裝備
 
@@ -51,7 +54,6 @@ python3 scripts/prepare-solo-site.py --ragx-items /tmp/converted --output /tmp/e
 | 1484 | [樞機長槍](https://www.divine-pride.net/database/item/1484) | kraken | 職階限制 Upper、All_Third、Fourth，核對原始腳本 |
 | 1690 | [神秘狐尾草手杖](https://www.divine-pride.net/database/item/1690) | goblin_5 | 限召喚師系，目前無對應職業，核對原始腳本 |
 | 1694 | [狐尾草模型](https://www.divine-pride.net/database/item/1694) | goblin_5 | 限召喚師系，目前無對應職業，核對原始腳本 |
-| 5053 | [人面獅身帽](https://www.divine-pride.net/database/item/5053) | amon_ra | 需要同時佔用頭上和頭下 |
 | 5125 | [天使之吻](https://www.divine-pride.net/database/item/5125) | toad | 暫緩，初心者系尚未開放 |
 | 13035 | [沙漠風暴](https://www.divine-pride.net/database/item/13035) | skeleton_general | 職階限制 Upper、All_Third、Fourth |
 | 16000 | [智慧之錘](https://www.divine-pride.net/database/item/16000) | orc_lord | 職階限制 Upper、All_Third、Fourth，核對原始腳本 |

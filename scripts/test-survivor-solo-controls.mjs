@@ -191,3 +191,14 @@ test("auto sell is opt-in and preserves unidentified, modified, high quality and
  assert.equal(pickSoloAspect([damage,count],prefs.aspectPriorities.mage),count);
  assert.equal(pickSoloAspect([count,damage],["dmg","count"]),damage);
  });
+
+test("reject ambiguous equipment and malformed card data before replacing a save",()=>{
+ const item={uid:"sword",itemId:1102};
+ const storage=memoryStorage({[characters]:"[]",[account]:"{}"});
+ for(const invalid of [{inventory:[item,item],cards:{}},{inventory:[{...item,cards:"4001"}],cards:{}},
+   {inventory:[item],cards:{4001:-1}},{inventory:[{...item,cards:[{}]}],cards:{}}]){
+   const serialized=exportSoloSave(memoryStorage({[characters]:"[]",[account]:JSON.stringify(invalid)}));
+   assert.throws(()=>restoreSoloSave(storage,serialized),/背包或卡片/);
+   assert.equal(storage.getItem(account),"{}");
+ }
+});

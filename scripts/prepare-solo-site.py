@@ -38,11 +38,10 @@ def replace_once(text, old, new):
     return text.replace(old, new, 1)
 
 
-# Unavailable classes and the two-slot Spinx Helm
-# remain outside the registry even when their textures were converted.
+# Keep equipment restricted to unavailable classes out of the registry.
 RAGX_EQUIPMENT = {
     1363, 1523, 1552, 1916, 1917, 1967, 2106, 2146, 2279, 2313, 2326, 2347,
-    5007, 5011, 5014, 15012, 28705,
+    5007, 5011, 5014, 5053, 15012, 28705,
 }
 
 
@@ -83,9 +82,10 @@ def register_ragx_items(directory, client, equipment, registrations):
         item_id = row["Id"]
         if item_id not in RAGX_EQUIPMENT:
             continue
-        if row.get("Classes") or len(row["Locations"]) != 1:
+        dual_head = item_id == 5053 and row["Locations"] == {"Head_Top": True, "Head_Low": True}
+        if row.get("Classes") or (len(row["Locations"]) != 1 and not dual_head):
             raise ValueError(f"Unsupported restrictions for {item_id}")
-        slot = locations[next(iter(row["Locations"]))]
+        slot = "head_top" if dual_head else locations[next(iter(row["Locations"]))]
         base = {"atk": row.get("Attack", 0), "matk": row.get("MagicAttack", 0),
                 "def": row.get("Defense", 0), "elv": row.get("EquipLevelMin", 1)}
         restrictions = {}
@@ -180,6 +180,38 @@ function survivorChooseWaveMonster(game,pool){
     for item in ("X", "Ae[P.itemId]"):
         source = replace_once(source, 'Ao(t,' + item + ')?"":`<div class="error">${d("Tu job no puede usar este objeto.")}',
                               'Ao(t,' + item + ')?"":`<div class="error">${survivorEquipReason(t,' + item + ')}')
+    source = replace_once(source, 'function au(a){return R5(a)}',
+                          'function au(a){const row=survivorOriginalEquipment[a?.id];return row&&!row.Refineable?null:R5(a)}')
+    source = replace_once(source, 'a.equipped[i]=e,i==="weapon"',
+                          'survivorEquipHeadSlots(a,i,n),a.equipped[i]=e,i==="weapon"')
+    source = replace_once(source, 'const i=n.inventory.find(r=>r.uid===n.equipped.weapon);n.equipped.shield&&Vo(i&&Ae[i.itemId])&&(delete n.equipped.shield,s=!0)',
+                          'if(survivorCleanEquipment(n))s=!0')
+    source = replace_once(source, 'for(const t of a.inventory){const s=ig(t.itemId,t.quality??0);',
+                          'for(const t of a.inventory){if(t.cards==null){t.cards=[];e=!0}const s=ig(t.itemId,t.quality??0);')
+    source += """
+// A dual-slot hat has one inventory UID and contributes stats only through head_top.
+function survivorEquipHeadSlots(character,slot,def){
+  if(def.id===5053)delete character.equipped.head_low;
+  else if(slot==="head_low"&&Y5(character,"head_top")?.id===5053)delete character.equipped.head_top;
+}
+function survivorCleanEquipment(character){
+  const seen=new Set(),slots=character.equipped;
+  let changed=false;
+  for(const [slot,uid] of Object.entries(slots)){
+    const item=character.inventory.find(row=>row.uid===uid),def=item&&Ae[item.itemId];
+    if(!def||seen.has(uid)||!Lo(character,item)||!Ao(character,def)||!W5(character.job,def,slot)){
+      delete slots[slot];changed=true;
+    }else seen.add(uid);
+  }
+  if(slots.head_low&&Y5(character,"head_top")?.id===5053){
+    delete slots.head_low;changed=true;
+  }
+  if(slots.shield&&slots.weapon&&Vo(Y5(character,"weapon"))){
+    delete slots.shield;changed=true;
+  }
+  return changed;
+}
+"""
     source += """
 function survivorEquipLevel(def){
   return survivorWeaponRecords.get(def.id)?.EquipLevelMin??survivorOriginalEquipment[def.id]?.EquipLevelMin??1;
@@ -613,7 +645,7 @@ function survivorAttachRecovery(game){
   };
 }
 function survivorMvpWeaponPower(game,enemy){
-  return enemy.survivorMvpPowerUntil>game.time?3:1;
+  return (enemy.survivorMvpPowerUntil>game.time?3:1)*(enemy.survivorCurseUntil>game.time?.75:1);
 }
 function survivorIncomingPhysicalSplit(game,monster,original,raw,scaled,split){
     if(!split||!(raw>0)||!Number.isFinite(scaled)||scaled<0)return scaled;
@@ -644,7 +676,7 @@ function survivorIncomingPhysicalSplit(game,monster,original,raw,scaled,split){
   };
 function survivorIncomingBaseDamage(game,enemy,nativeDamage,roll=ge,split=null){
   if(!enemy||game.endless||enemy.trap)return nativeDamage;
-  const power=survivorMvpWeaponPower(game,enemy)*(enemy.survivorCurseUntil>game.time?.75:1);
+  const power=survivorMvpWeaponPower(game,enemy);
   if(!game.stats.ext?.renewalDerived?.complete)return nativeDamage*power;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   if(!monster)return nativeDamage*power;
@@ -1527,10 +1559,8 @@ function survivorRenderSkillTree(character,save){
     const next=switchJob(character,target);if(!next)return;
     next.talents={};
     // Inventory is shared; discard references to sold or incompatible equipment.
-    next.equipped=Object.fromEntries(Object.entries(next.equipped).filter(([slot,uid])=>{
-      const item=character.inventory.find(row=>row.uid===uid),def=item&&Ae[item.itemId];
-      return !!def&&Lo(next,item)&&Ao(next,def)&&W5(next,def,slot);
-    }));
+    next.equipped={...next.equipped};
+    survivorCleanEquipment(next);
     if(!progress[target]?.equipment)rC(next);
     save(next);
   };
@@ -2062,7 +2092,13 @@ for (const [id, node] of Object.entries(Js)) {
         else:
             description = [f'基礎物理防禦力：{row.get("Defense", 0)}',
                            f'防具等級：{row.get("ArmorLevel", 1)}']
-        description.append("實際能力依裝備品質、精煉、詞條及已實裝效果計算。")
+        description.append(f'穿戴需求：角色等級 {row.get("EquipLevelMin", 1)} 級')
+        if item_id == 5053:
+            description.append("同時佔用頭上與頭下，換穿任一部位會卸下此帽。")
+        if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or any(
+                row.get("Locations", {}).get(key) for key in ("Head_Mid", "Head_Low", "Both_Accessory", "Right_Accessory", "Left_Accessory")):
+            description.append("不可精煉。")
+        description.append("實際能力依裝備品質、詞條及已實裝效果計算。")
         entry["description"] = description
     # Translate audited unconditional card bonuses only. Never interpret a conditional
     # statement as an unconditional bonus or advertise removed SP effects.

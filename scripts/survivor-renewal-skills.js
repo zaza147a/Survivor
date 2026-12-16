@@ -1088,6 +1088,7 @@ function survivorEffectiveMonsterStats(game, enemy, original) {
   const agiPenalty = survivorSuitonAt(game, enemy)?.agiPenalty ?? 0;
   const agiBonus = enemy.survivorMvpAgiUntil > game.time ? (enemy.survivorMvpAgiBonus ?? 0) : 0;
   const stats = renewalEffectiveMonsterStats(original, game.time, enemy.survivorQuagmire, agiPenalty - agiBonus);
+  stats.luk = enemy.survivorCurseUntil > game.time ? 0 : original.Luk;
   if (enemy.survivorMvpPowerUntil > game.time) stats.hit *= 2;
   const fling = enemy.survivorFling;
   if (fling?.until > game.time) {
@@ -1996,12 +1997,12 @@ function survivorMonsterStatus(game,enemy,status,chance,duration){
   const original=survivorOriginalMonster(enemy),level=game.charExp?.level;
   if(!original||!Number.isFinite(level))return {chance,duration};
   const stats=survivorEffectiveMonsterStats(game,enemy,original);
-  const extensions={poison:2000,silence:2000,stun:500,freeze:3000,blind:2000,sleep:2000,stone:3000};
+  const extensions={poison:2000,silence:2000,stun:500,freeze:3000,blind:2000,sleep:2000,stone:3000,curse:2000,confusion:2000};
   // Survivor uses short custom durations; scale those directly with natural
   // resistance instead of importing the original fixed time extension twice.
   const natural=renewalNaturalStatus({status,rate:Math.round(chance*10000),
     durationMs:Math.round(duration*1000),sourceLevel:level,targetLevel:original.Level,
-    targetStats:{vit:original.Vit,int:original.Int,agi:stats.agi,mdef:stats.hardMdef,luk:original.Luk}});
+    targetStats:{vit:original.Vit,int:original.Int,agi:stats.agi,mdef:stats.hardMdef,luk:stats.luk}});
   if(!natural)return {chance,duration};
   return {chance:natural.chance,duration:Math.max(.001,(natural.durationMs-(extensions[status]??0))/1000)};
 }
