@@ -319,7 +319,9 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
   const select = id => document.getElementById(id);
   let preferences = readSoloSettings(storage);
   const speed = select("solo-speed"), mode = select("solo-movement");
-  const quick = select("solo-card-toggle");
+  const quick = select("solo-card-toggle"), quickRetry = select("solo-retry-toggle");
+  const sell = select("solo-auto-sell"), quickSell = select("solo-battle-sell");
+  quickSell.replaceChildren(...Array.from(sell.options, option => option.cloneNode(true)));
   const cards = select("solo-auto-cards"), retry = select("solo-auto-retry");
   const stop = select("solo-stop-retry"), status = select("solo-save-status");
   function update(record) {
@@ -327,21 +329,22 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
     speed.value = String(preferences.speed);
     mode.value = preferences.mode;
     cards.checked = preferences.autoCards;
-    quick.setAttribute("aria-pressed",String(preferences.autoCards));
-    quick.textContent = preferences.autoCards ? "暫停自動選卡" : "開啟自動選卡";
+    quick.setAttribute("aria-checked",String(preferences.autoCards));
+    quickRetry.setAttribute("aria-checked",String(preferences.retry));
     retry.checked = preferences.retry;
     stop.checked = preferences.retry;
-    if(select("solo-auto-sell"))select("solo-auto-sell").value=String(preferences.autoSellQuality);
+    quickSell.value = sell.value = String(preferences.autoSellQuality);
     try { storage.setItem(OPTIONS, JSON.stringify(preferences)); } catch {}
   }
-  const sell=select("solo-auto-sell");if(sell)sell.onchange=()=>update({autoSellQuality:Number(sell.value)});
+  for (const input of [quickSell,sell]) input.onchange=()=>update({autoSellQuality:Number(input.value)});
   speed.onchange = () => { update({speed: Number(speed.value)}); onSpeed(preferences.speed); };
   mode.onchange = () => update({mode: mode.value});
   function setCards(enabled) { update({autoCards:enabled}); onCards(enabled); }
   cards.onchange = () => setCards(cards.checked);
   quick.onclick = () => setCards(!preferences.autoCards);
-  retry.onchange = () => { update({retry: retry.checked}); onRetry(); };
-  stop.onchange = () => { update({retry: stop.checked}); onRetry(); };
+  function setRetry(enabled) { update({retry:enabled}); onRetry(); }
+  quickRetry.onclick = () => setRetry(!preferences.retry);
+  for (const input of [retry,stop]) input.onchange = () => setRetry(input.checked);
   update({});
   const file = select("solo-save-file");
   select("solo-export").onclick = () => {
