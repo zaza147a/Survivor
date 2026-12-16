@@ -750,6 +750,7 @@ function survivorTimingRows(game,weapon){
   if(weapon.id===game.basicAttack){
     const rule=game.loadout?.survivorCastRules?.basic;
     const rows=[["ASPD",survivorEffectiveRunAspd(game)??"—"],["普攻間隔",format(interval)]];
+    rows.push(["每秒攻擊次數",Number((1/interval).toFixed(2))]);
     rows.push(["局內攻速加成",Number(survivorRunAspdRate(game).toFixed(2))+"%（上限 "+survivorRunAspdCap+"%）"]);
     if(rule?.priority)rows.push(["施放優先",rule.priority]);
     if(rule?.interval)rows.push(["最短間隔",format(rule.interval)]);
@@ -788,7 +789,7 @@ function survivorRefreshTiming(game){
   for(const weapon of game.weapons){
     const skill=survivorRenewal[weapon.id];
     if(weapon.id===game.basicAttack){
-      for(const [label,value] of survivorTimingRows(game,weapon).slice(2))lines.push("普攻"+label+"  "+value);
+      for(const [label,value] of survivorTimingRows(game,weapon).slice(2))lines.push(label+"  "+value);
       continue;
     }
     if(!skill)continue;

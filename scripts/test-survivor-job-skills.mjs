@@ -1334,7 +1334,8 @@ test('shared attack recovery rejects simultaneous attacks and respects simulatio
  assert.equal(renewalCommitAttackRecovery(game,.2),false);
  game.time=.19;assert.equal(renewalAttackRecoveryReady(game),false);
  game.time=.2;assert.equal(renewalCommitAttackRecovery(game,.01),true);
- game.time=.339;assert.equal(renewalAttackRecoveryReady(game),false);
+ game.time=.293;assert.equal(renewalAttackRecoveryReady(game),false);
+ game.time=.294;assert.equal(renewalAttackRecoveryReady(game),true);
  game.time=.34;assert.equal(renewalCommitAttackRecovery(game,.14,.5),true);
  game.time=.839;assert.equal(renewalAttackRecoveryReady(game),false);
  game.time=.84;assert.equal(renewalAttackRecoveryReady(game),true);

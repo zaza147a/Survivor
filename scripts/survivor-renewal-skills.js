@@ -4217,8 +4217,7 @@ function survivorAllowsPaceCard(game,weapon){
   if(weapon.id===game.basicAttack){
     const base=game.stats.ext?.renewalDerived?.equipmentAspd;
     if(!Number.isFinite(base))return false;
-    const ceiling=renewalEquipmentAspd(base,0,survivorRunAspdCap+(game.stats.ext?.renewalSingleActionRate??0));
-    return survivorEffectiveRunAspd(game)<ceiling;
+    return survivorRunAspdRate(game)<survivorRunAspdCap;
   }
   return !survivorRenewal[weapon.id]||survivorSkillSharedDelay(game,weapon)>.14+1e-9;
 }

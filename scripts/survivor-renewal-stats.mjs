@@ -400,9 +400,14 @@ export function survivorBladeStopEnemyLocked(enemy,time){
 export function renewalAttackRecoveryReady(game){
  return Number.isFinite(game?.time)&&game.time+1e-9>=(game.survivorAttackReadyAt??0);
 }
-export function renewalCommitAttackRecovery(game,interval,skillDelay=0){
+export function renewalCommitAttackRecovery(game,interval,skillDelay=0,basic=false){
  if(!renewalAttackRecoveryReady(game)||!Number.isFinite(interval)||interval<=0||!Number.isFinite(skillDelay)||skillDelay<0)return false;
- game.survivorAttackReadyAt=game.time+Math.max(.14,interval,skillDelay);
+ // Only consecutive basic attacks carry sub-frame overshoot. Never bank idle time.
+ const late=game.time-game.survivorAttackReadyAt;
+ const span=Math.max(.14/1.5,interval,skillDelay);
+ game.survivorBasicCarry=basic&&game.survivorPreviousBasic&&late>0&&late<game.survivorWeaponStep&&late<span?late:0;
+ game.survivorPreviousBasic=basic;
+ game.survivorAttackReadyAt=game.time+span-game.survivorBasicCarry;
  return true;
 }
 
@@ -427,6 +432,7 @@ export function renewalRestoreWeaponCooldown(weapon,state){
 // Give a ready basic first chance after two shared-channel skill releases.
 // A failed aim never consumes the turn. Existing casts retain ownership.
 export function renewalPriorityWeaponUpdate(game,dt,isAttack){
+ game.survivorWeaponStep=dt;
  const weapons=[...game.weapons], basic=[],attacks=[],other=[];
  for(const w of weapons){if(w.id===game.basicAttack)basic.push(w);else if(isAttack(w.id))attacks.push(w);else other.push(w);}
  const update=w=>{
