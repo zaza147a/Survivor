@@ -366,7 +366,7 @@ function survivorChooseWaveMonster(game,pool){
     )
     # Use exact original equipment IDs; unmapped items retain legacy behavior.
     equipment = json.loads((ROOT / "scripts" / "survivor-renewal-drop-items.json").read_text(encoding="utf-8"))["items"]
-    source = 'import {attemptRenewalSteal,grantRenewalStealReward,rollRenewalDrops,renewalHuntingSpearDrop} from "./survivor-renewal-drops.mjs";\nconst survivorOriginalDropItems=' + json.dumps({key: {k: row[k] for k in ("Id", "category", "npcSell") if k in row} for key,row in equipment.items()}, ensure_ascii=False, separators=(",", ":")) + ";\n" + source
+    source = 'import {attemptRenewalSteal,grantRenewalStealReward,rollRenewalEquipmentQuality,rollRenewalDrops,renewalHuntingSpearDrop} from "./survivor-renewal-drops.mjs";\nconst survivorOriginalDropItems=' + json.dumps({key: {k: row[k] for k in ("Id", "category", "npcSell") if k in row} for key,row in equipment.items()}, ensure_ascii=False, separators=(",", ":")) + ";\n" + source
     # Older saves can own cards outside the current drop pools. Keep the pools unchanged.
     legacy_cards = json.loads((ROOT / "scripts" / "survivor-legacy-cards.json").read_text(encoding="utf-8"))["items"]
     equipment.update(legacy_cards)
@@ -1077,7 +1077,7 @@ function survivorOpenMapCardId(nativeId){
   if(nativeId==="tarou_bite"||nativeId==="tarou_plague"||nativeId==="tarou_burrow")return 4028;
   return id;
 }
-function survivorDropMonsterLoot(game,enemy,monster,quality,rng=ge){
+function survivorDropMonsterLoot(game,enemy,monster,rng=ge){
   const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng});
   drops.zeny+=renewalHuntingSpearDrop(monster,survivorOriginalDropItems,game.stats?.ext?.renewalLoadout?.equipmentIds,rng);
   const mimicCount=game.stats?.ext?.renewalLoadout?.cardSpecial?.mimicCount??0;
@@ -1093,7 +1093,7 @@ function survivorDropMonsterLoot(game,enemy,monster,quality,rng=ge){
   if(game.stats?.ext?.renewalLoadout?.cardSpecial?.cramp&&rng()<.03)drops.zeny+=1+Math.floor(rng()*500);
   if(drops.zeny>0)game.dropPickup("zeny",enemy.x,enemy.y,drops.zeny);
   for(const id of drops.equipment){
-    if(Ae[id])game.dropPickup("loot",enemy.x,enemy.y+10,0,id,quality,enemy.def.id);
+    if(Ae[id])game.dropPickup("loot",enemy.x,enemy.y+10,0,id,rollRenewalEquipmentQuality(rng),enemy.def.id);
   }
   for(const id of drops.cards){
     if(Zt[id])game.dropPickup("card",enemy.x-14,enemy.y+4,0,id,Gn);
@@ -1214,8 +1214,8 @@ function survivorRefreshRenewalStats(stats){
                           'const renewalLoot=survivorExpeditionMonster(this,e);const c=i*(this.coop&&!e.elite&&!e.def.boss?')
     source = replace_once(source, 'const o=dg[e.def.id],i=Dr(this.difficulty)', 'const o=this.script?.survivorExpeditionVersion===1?survivorOpenMapCardId(e.def.id):dg[e.def.id],i=Dr(this.difficulty)')
     source = replace_once(source, '),u=l||e.def.boss&&this.difficulty.easy===1?0:', '),u=l||renewalLoot||e.def.boss&&this.difficulty.easy===1?0:')
-    source = replace_once(source, 'f=!!e.def.boss;for(const k of l?[]:qi[e.def.id]??[])',
-                          'f=!!e.def.boss;if(renewalLoot&&!l)survivorDropMonsterLoot(this,e,renewalLoot,Math.min(4,BE(m,this.difficulty.easy===1,this.t3n,this.t3Loot)));for(const k of l||renewalLoot?[]:qi[e.def.id]??[])')
+    source = replace_once(source, 'const m=e.def.boss==="mvp"?Fr:e.def.boss==="mini"?iy:0,f=!!e.def.boss;for(const k of l?[]:qi[e.def.id]??[])',
+                          'const f=!!e.def.boss;if(renewalLoot&&!l)survivorDropMonsterLoot(this,e,renewalLoot);for(const k of l||renewalLoot?[]:qi[e.def.id]??[])')
     source = replace_once(source, 'this.dropPickup("zeny",e.x+20,e.y-10,Math.round(e.def.exp*.6)*this.partyZeny(e))',
                           '(!renewalLoot&&this.dropPickup("zeny",e.x+20,e.y-10,Math.round(e.def.exp*.6)*this.partyZeny(e)))')
     source = replace_once(source, 'this.dropPickup("zeny",e.x+16,e.y-8,(15+e.def.exp*3)*this.partyZeny(e))):(ge()<.22&&',
@@ -1601,7 +1601,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'case"loot":{const n=Math.max(0,e.quality),',
                           'case"loot":{const n=survivorSolo&&e.quality===5?4:Math.max(0,e.quality),')
     source = replace_once(source, 'const M=BE(m,this.difficulty.easy===1,this.t3n,this.t3Loot);',
-                          'const quality=BE(m,this.difficulty.easy===1,this.t3n,this.t3Loot),M=survivorSolo&&quality===5?4:quality;')
+                          'const M=rollRenewalEquipmentQuality(ge);')
     # Migrate old rolls when loading gear, including items with an existing tier.
     source = replace_once(source, 's.tier&&BL(s.affixes)', 's.tier&&survivorValidAffixes(s.affixes,s.quality??0)')
     source = 'import {renewalAffixStats as survivorValidateAffixes} from "./survivor-renewal-stats.mjs";\n' + source
@@ -1968,6 +1968,9 @@ function survivorStatBatch(character,key,count){
     source = 'import {learnJobSkill,saveCurrentJob,inheritedSkills,switchJob,canSwitchJob,firstJobs,secondParents,plagiarismRank,selectPlagiarism,oreRefineRate} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
     source = replace_once(source, 'Uh=()=>{const I=Se("cp-trees"),P=', 'Uh=()=>{if(survivorSolo&&survivorSkillTree.jobs[t.job]){survivorRenderSkillTree(t,next=>{const changed=t.job!==next.job;Object.assign(t,next);n();if(changed){coffeeUseJob(t.job);ve("charpanel");e.onBack();return}Ja()});return}const I=Se("cp-trees"),P=')
     source += """
+function survivorTreeEffect(id,rank){
+  return (rank>0?"":"Lv.1 預覽　")+survivorRenewalDescription(id,Math.max(1,rank));
+}
 function survivorRenderSkillTree(character,save){
   const root=Se("cp-trees"), tree=survivorSkillTree, job=character.job, current=tree.jobs[job], progress=saveCurrentJob(character);
   root.replaceChildren();root.style.display="flex";root.style.flexDirection="column";root.style.alignItems="stretch";root.style.gap="10px";
@@ -2053,6 +2056,11 @@ function survivorRenderSkillTree(character,save){
       const rank=progress[owner]?.skills?.[row.id]??0;
       const line=document.createElement("div");line.className="ore-row";line.dataset.skillKey=row.key;line.style.display="flex";line.style.alignItems="center";line.style.gap="8px";
       const label=document.createElement("span");label.style.flex="1";label.textContent=name(row)+"  Lv "+rank+"/"+row.max;
+      label.style.minWidth="0";
+      const effect=document.createElement("small");
+      effect.className="survivor-tree-effect";
+      effect.textContent=survivorTreeEffect(row.id,rank);
+      label.append(effect);
       const req=Object.entries(row.requires).map(([key,lv])=>name(allRows.find(r=>r.key===key)??{key})+" Lv"+lv);
       if(req.length){const small=document.createElement("small");small.style.display="block";small.textContent="前置："+req.join("、");label.append(small)}
       const icon=document.createElement("img");const src=re.icons.get(we[row.id]?.icon);if(src){icon.src=src;icon.alt="";icon.style.width="32px";icon.style.height="32px";icon.style.objectFit="contain";line.append(icon)}
@@ -2122,7 +2130,7 @@ function survivorRefineRate(character,base){
 }
 """
 
-    # Resolve drops at their source after the native quality, card and Zeny rules.
+    # Collect resolved drops at their source.
     source = replace_once(source, 'dropGem(e,t,s){if(this.pickups.length>J8)',
                           'dropGem(e,t,s){if(!survivorDirectRewards(this)&&this.pickups.length>J8)')
     source = replace_once(source, 'const h=new EP(e,t,s,n,c,u);h.ref=o,h.src=r,',
@@ -2651,6 +2659,8 @@ for (const [id, node] of Object.entries(Js)) {
         .solo-skill-grid .solo-carry input { width:16px;height:16px;margin:0;accent-color:#09815b }
         .solo-skill-grid.solo-support { grid-template-columns:3.2rem minmax(0,1fr) 4.5rem }
         .solo-support.solo-skill-heading span:empty {display:none}
+        #cp-trees .ore-row[data-skill-key] {height:auto;white-space:normal}
+        #cp-trees .survivor-tree-effect {display:block;margin:4px 0;color:#344d72;font-size:12px;font-weight:400;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
         .solo-cast-settings {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;padding:5px 8px;background:#edf4ff;border-radius:6px;color:#23457c}
         .solo-cast-settings label {display:inline-flex;align-items:center;gap:5px;font-weight:600}
         .solo-skill-grid .solo-cast-settings input {width:4.4rem;font-weight:400}

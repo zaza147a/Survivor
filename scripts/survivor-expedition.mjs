@@ -82,12 +82,11 @@ export function createSourceMapExpedition(region,sourceId,{difficulty=0,finalId=
   if(!final)throw new Error("Final enemy not eligible for source map");
   return {regionId:region.id,scene:region.scene,sourceId,difficulty,duration:EXPEDITION_SECONDS,monsters:monsters.map(row=>({...row})),final:{...final,at:EXPEDITION_SECONDS}};
 }
-// Proposed ordinary-enemy curve: original baseline at the end, independently
-// of difficulty. Final bosses are excluded from time scaling.
-export function ordinaryMonsterGrowth(seconds,start=.3){
-  if(!Number.isFinite(seconds)||!Number.isFinite(start)||start<=0||start>1)throw new RangeError("invalid growth");
-  const progress=Math.max(0,Math.min(1,seconds/EXPEDITION_SECONDS));
-  return start*(1-progress)+progress;
+// Newly spawned ordinary monsters start at Renewal stats and gain seven
+// percentage points per minute. Difficulty is a separate multiplier.
+export function ordinaryMonsterGrowth(seconds){
+  if(!Number.isFinite(seconds))throw new RangeError("invalid growth");
+  return (100+70*Math.max(0,Math.min(1,seconds/EXPEDITION_SECONDS)))/100;
 }
 
 // Verified spawn counts from pinned rAthena npc/re/mobs/fields/payon.txt.
