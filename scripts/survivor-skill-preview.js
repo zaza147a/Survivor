@@ -52,6 +52,7 @@ function survivorRegisterSourceSkills() {
     we[id] = {...template, id, name: skill.name, icon: re.icons.has(icon) ? icon : template.icon,
       coffeeKind: "normal", rank: skill.rank, maxLevel: skill.rank};
   }
+  if(typeof survivorRegisterHigh==="function")survivorRegisterHigh();
   survivorApplyRenewalDefinitions(we);
 }
 

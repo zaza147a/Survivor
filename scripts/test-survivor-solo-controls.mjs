@@ -285,15 +285,59 @@ test("a ranged player can stop earlier, ignoring dead, hidden and removed target
   }
 });
 
-import {canRebirth, firstJobs, secondParents} from "./survivor-ro-job-progress.mjs";
+import {canRebirth, rebirth, switchJob, firstJobs, secondParents} from "./survivor-ro-job-progress.mjs";
 
 test("rebirth tests current Job and Base independently for every playable job",()=>{
   for (const job of [...firstJobs,...Object.keys(secondParents)]) {
     const c={job,level:99,jobLevel:50};
-    assert.ok(canRebirth(c));
-    assert.ok(canRebirth({...c,jobLevel:60}));
+    const supported=["knight","crusader","rogue","assassin","hunter","thief","archer","swordsman"].includes(job);
+    assert.equal(canRebirth(c),supported);
+    assert.equal(canRebirth({...c,jobLevel:60}),supported);
     assert.equal(canRebirth({...c,level:98}),false);
     assert.equal(canRebirth({...c,jobLevel:49,jobProgress:{mage:{level:50}}}),false);
     assert.equal(canRebirth({...c,rebirths:1}),false);
   }
 });
+
+import {CharacterExperience,jobCap,jobCost} from "./survivor-renewal-experience.mjs";
+test("rebirth retains regular jobs and never shares their ranks, points or equipment changes",()=>{
+  for (const target of ["knight","crusader","rogue","assassin","hunter"]){
+    const base=secondParents[target],original={level:99,job:target,jobLevel:50,jobExp:0,stats:{str:51},roSkills:{old:8},equipped:{weapon:"a"},jobProgress:{[base]:{level:50,skills:{oldBase:1}},mage:{level:25,skills:{fire:3}}}};
+    const high=rebirth(original,target);
+    assert.ok(high?.advanced);
+    assert.equal(high.level,99);
+    assert.equal(high.job,base);
+    assert.equal(high.jobLevel,1);
+    assert.equal(jobCap(high),50);
+    assert.equal(jobCost(1,high),100);
+    assert.deepEqual(high.roSkills,{});
+    assert.equal(switchJob(high,target,true),null);
+    assert.equal(switchJob(high,"mage",true),null);
+    high.stats.str=65;
+    high.jobLevel=50;
+    const promoted=switchJob(high,target,true);
+    assert.equal(jobCap(promoted),70);
+    assert.equal(jobCost(1,promoted),1354);
+    const xp=new CharacterExperience(promoted);
+    xp.kill(99,0,1354);
+    assert.equal(xp.jobLevel,2);
+    promoted.jobLevel=70;
+    const ordinary=switchJob(JSON.parse(JSON.stringify(promoted)),target);
+    assert.equal(ordinary.stats.str,51);
+    assert.equal(ordinary.jobLevel,50);
+    assert.deepEqual(ordinary.roSkills,{old:8});
+    assert.equal(switchJob(ordinary,"mage").jobLevel,25);
+    assert.equal(rebirth(ordinary,target),null);
+    assert.equal(switchJob(ordinary,base,true).stats.str,65);
+    assert.equal(switchJob(ordinary,target,true).jobLevel,70);
+  }
+});
+
+{
+  const highRogue={job:"rogue",advanced:true,rebirthJob:"rogue",rebirths:1,jobLevel:50,
+    jobProgress:{thief:{level:50},rogue:{level:50,skills:{},plagiarismSkill:"bash"}},
+    highProgress:{thief:{level:50}},roSkills:{ro_st_preserve:1},plagiarismSkill:"soul_strike"};
+  const normal=switchJob(highRogue,"rogue");
+  assert.equal(normal.plagiarismSkill,"bash");
+  assert.equal(switchJob(normal,"rogue",true).plagiarismSkill,"soul_strike");
+}

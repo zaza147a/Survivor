@@ -109,7 +109,7 @@ const survivorRenewalSpecialAttack = {
 };
 
 function survivorRenewalAllowed(id) {
-  return !!survivorRenewal[id] && !["review","tradeBonus","refineBonus","copySelection"].includes(survivorRenewal[id].kind);
+  return !!survivorRenewal[id] && !["review","highUtility","tradeBonus","refineBonus","copySelection"].includes(survivorRenewal[id].kind);
 }
 
 function survivorRenewalValue(value, rank, fallback = 0) {
@@ -276,6 +276,7 @@ function survivorCastMovementMultiplier(game) {
 
 function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
+  if(skill?.advanced)return "轉生 · 單人版　"+survivorHighText[skill.key](rank)+(skill.ratio?"　基礎倍率 "+survivorRenewalValue(skill.ratio,rank)+"%":"");
   if (!skill) return "本階段額外技能，暫停使用。";
   if(skill.kind==="tradeBonus"){const lv=Math.max(1,Math.min(10,Math.floor(rank)||1)),pct=lv===10?24:5+2*lv;return (id==="discount"?"NPC購買價格降低":"NPC販售收益增加")+pct+"％，習得後全職業共通，不占戰鬥欄位。";}
   if(skill.kind==="refineBonus")return "鍛造師精煉成功率乘以1.1，最高100％。";
@@ -787,6 +788,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
   const seconds = survivorRenewalValue(skill.duration, rank, 8000) / 1000 || 8;
   const target = aim?.e;
   const buff = apply => survivorSetRenewalBuff(game, weapon.id, seconds, apply);
+  if(mode==="highSupport")return survivorHighSupport(game,weapon,skill,rank,aim);
   switch (mode) {
     case "steal": return survivorStealCast(game,target,rank);
     case "mug": return survivorMug(game,target,rank);
@@ -3535,6 +3537,12 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   if(weapon.id==="ro_mo_balkyoung")return survivorKiExplosion(game,weapon,target);
   if(weapon.id==="ro_mo_investigate")return survivorInvestigate(game,weapon,target,rank);
   if(weapon.id==="ro_pr_turnundead")return survivorTurnUndead(game,weapon,target,rank);
+  if(skill.key==="SN_FALCONASSAULT"){
+    if(!target||!survivorFalconAvailable(game))return false;
+    const base=100+(game.stats.ext.renewalSteelCrowDamage??0)+2*Math.floor(game.stats.agi/2)+2*Math.floor(game.stats.dex/10);
+    game.damageEnemy(target,Math.round(base*5*(1.5+.7*rank)*(1+weapon.mod(game).dmg)),{src:weapon.id,part:"獵鷹突擊",element:"neutral",fromX:game.player.x,fromY:game.player.y});
+    return true;
+  }
   if (weapon.id === "blitz_beat") return survivorBlitzBeat(game, weapon, skill, target, rank);
   if (weapon.id === "beast_strafing") return survivorBeastStrafing(game,weapon,target);
   if (["estin","estun","esma"].includes(weapon.id)) return survivorEsAttack(game,weapon,skill,target,rank);
@@ -3660,6 +3668,11 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
         hit.survivorAttackKind="weapon";
         hit.survivorWeaponRange=rangedWeapon?"ranged":"melee";
       }
+      if(skill.key==="ASC_BREAKER")multiplier+=(game.stats.str+game.stats.int)/100;
+      if(skill.key==="LK_SPIRALPIERCE"||skill.key==="SN_SHARPSHOOTING")multiplier*=(game.charExp?.level??99)/100;
+      if(skill.key==="LK_HEADCRUSH")survivorGunBleeding(game,enemy,rank,10,ge,weapon.id,.5);
+      if(skill.key==="LK_JOINTBEAT"&&!survivorEnemyStatusImmune(enemy)&&ge()<.05*rank)enemy.slowUntil=Math.max(enemy.slowUntil??0,game.time+5);
+      if(skill.key==="ASC_METEORASSAULT"){hit.stunChance=.05+.05*rank;hit.stun=3}
       if (weapon.id === "double_strafe") hit.sound = "hit_arrow";
       if (weapon.id === "acid_terror") {
         if(game.skillLevel?.("ro_am_learningpotion")>0)multiplier+=1;
@@ -3902,6 +3915,12 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if(skill.key==="PA_SACRIFICE"&&game.highSacrifice?.left>0)return null;
+    if(skill.key==="ST_FULLSTRIP"){
+      const e=game.priorityEnemies(10,weapon.reach(game)).find(e=>!e.dead&&!e.removed&&!survivorEnemyStatusImmune(e)&&!(e.weakUntil>game.time));
+      return e?{kind:"enemy",e}:null;
+    }
+    if(skill.kind==="highSupport")return game.survivorRenewalBuffs?.get(id)?.until>game.time?null:{kind:"self",r:0};
     if ((id==="demonstration"||id==="venom_dust")&&game.survivorPoisonFireFields?.get(id)?.end>game.time)return null;
     if (id==="chain_combo"||id==="combo_finish"){
       if(!survivorMonkComboReady(game,id))return null;
@@ -4034,7 +4053,11 @@ function survivorApplyRenewalDefinitions(registry) {
       name: skill.name, desc: level => survivorRenewalDescription(id, level), maxLevel: skill.rank,
       ...survivorRenewalClients[id],
     };
-    if (["tradeBonus","refineBonus","copySelection"].includes(skill.kind)) {
+    if(skill.kind==="highKatar"){
+      registry[id]={...def,...fields,kind:"passive",create:undefined,passive:(stats,power,rank)=>{stats.ext.highKatar=1.1+.02*(rank??power)}};
+      continue;
+    }
+    if (["highUtility","tradeBonus","refineBonus","copySelection"].includes(skill.kind)) {
       registry[id] = {...def, ...fields, kind:"utility", create:undefined, passive:undefined};
       continue;
     }
@@ -4048,7 +4071,7 @@ function survivorApplyRenewalDefinitions(registry) {
         passive: (stats, _power, rank) => survivorRenewalPassive(stats, rank ?? _power, skill)};
       continue;
     }
-    const oldCreate = survivorSkillCatalog.ported[id] || id === "sight" || id === "counter_kick" || def.kind !== "weapon" ? undefined : def.create;
+    const oldCreate = skill.advanced || survivorSkillCatalog.ported[id] || id === "sight" || id === "counter_kick" || def.kind !== "weapon" ? undefined : def.create;
     registry[id] = {...def, ...fields, kind: "weapon", passive: undefined,
       create: () => survivorRenewalWeapon(id, skill, oldCreate)};
   }
@@ -4065,10 +4088,11 @@ function survivorCombatCopyRank(character, id) {
 function survivorLearnedRanks(character,weaponType,shield,accept){
   const ranks={};
   if(!survivorSkillTree.jobs[character.job])return ranks;
-  const learned=inheritedSkills(character,survivorSkillTree);
+  const learned=inheritedSkills(character,character.advanced?survivorHighTree(character):survivorSkillTree);
   const copied=character.plagiarismSkill,rank=survivorCombatCopyRank(character,copied);
   if(rank)learned[copied]=rank;
   for(const [id,points] of Object.entries(learned)){
+    if(survivorRenewal[id]?.advanced&&(!advancedActive(character)||!survivorHighData.jobs[character.job]?.some(row=>row.id===id)))continue;
     if(!Number.isInteger(points)||points<=0||!survivorRenewalAllowed(id)||!accept(id)||!we[id])continue;
     if(we[id].weapons&&!we[id].weapons.includes(weaponType??""))continue;
     if(we[id].needsShield&&!shield)continue;
@@ -4125,7 +4149,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
   if (!skill || !survivorRenewalAllowed(id) || we[id]?.kind !== "weapon" || typeof we[id].create !== "function") return false;
-  if (survivorNativeSupportIds.has(id)) return true;
+  if (skill.kind==="highSupport"||survivorNativeSupportIds.has(id)) return true;
   return ["steal","mug","potionPitcher","bladeStop","steelBody","lexDivina","signumCrucis","suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","hide","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind);
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
@@ -4135,7 +4159,7 @@ function survivorConfiguredSupportRanks(character, weaponType, shield) {
   return ranks;
 }
 function survivorSupportPreferenceKey(character){
-  return character?.id&&character?.job?character.id+"-"+character.job:null;
+  return character?.id&&character?.job?character.id+"-"+(character.advanced?"high-":"")+character.job:null;
 }
 function survivorSupportSelection(character,ranks){
   const key=survivorSupportPreferenceKey(character);

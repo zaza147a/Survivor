@@ -20,7 +20,8 @@ export function saveCurrentJob(character) {
     old[parent]={...initialJobProgress(parent),level:legacy.baseJobLevel,exp:legacy.baseJobExp??0};
   }
   const previous=old[character.job]??initialJobProgress(character.job);
-  return {...old,[character.job]:{...previous,level:character.jobLevel??previous.level,exp:character.jobExp??0,skills:structuredClone(character.roSkills??previous.skills),stats:structuredClone(character.stats??previous.stats),equipment:structuredClone(character.equipped??previous.equipment)}};
+  const copy=character.job==="rogue"?{plagiarismSkill:character.plagiarismSkill}: {};
+  return {...old,[character.job]:{...previous,...copy,level:character.jobLevel??previous.level,exp:character.jobExp??0,skills:structuredClone(character.roSkills??previous.skills),stats:structuredClone(character.stats??previous.stats),equipment:structuredClone(character.equipped??previous.equipment)}};
 }
 export const advancedNames=Object.freeze({
   swordsman:"進階劍士",thief:"進階盜賊",archer:"進階弓箭手",
@@ -41,7 +42,9 @@ export function switchJob(character,target,advanced=false) {
   if(advanced&&!advancedActive({...saved,advanced,job:target}))return null;
   if(!canSwitchJob(target,progress))return null;
   const next=progress[target]??{...initialJobProgress(target),...(advanced?{level:1}:{})};
-  return {...saved,advanced,job:target,jobLevel:next.level,jobExp:next.exp,roSkills:structuredClone(next.skills),
+  const protectedCopy=advanced&&next.skills?.ro_st_preserve>0;
+  const plagiarismSkill=target==="rogue"?(protectedCopy||!advanced?next.plagiarismSkill:saved.jobProgress?.rogue?.plagiarismSkill):saved.plagiarismSkill;
+  return {...saved,advanced,plagiarismSkill,job:target,jobLevel:next.level,jobExp:next.exp,roSkills:structuredClone(next.skills),
     stats:structuredClone(next.stats??{str:1,agi:1,vit:1,int:1,dex:1,luk:1}),equipped:structuredClone(next.equipment??{}),
     [key]:{...progress,[target]:next},promotion:undefined,spec:undefined};
 }
