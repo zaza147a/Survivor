@@ -414,6 +414,7 @@ export const expeditionQA = {
     report.settlement = await read();
     assert.deepEqual(report.settlement.settlementErrors, []);
     await page.locator("#gameover").waitFor({state: "visible"});
+    assert.ok(await page.locator("#npc-dialog").isHidden(),"no campaign dialogue over settlement");
     const settlementText = await page.locator("#go-stats").innerText();
     assert.match(settlementText, /職業\s*劍士/u);
     assert.match(settlementText, /基本等級\s*\d+/u);

@@ -1760,6 +1760,7 @@ function verifyExpeditionFinales() {
     assert.ok(!source.includes('ce.addNpc("'+id+'"'));
   assert.doesNotMatch(readFileSync(new URL("index.html",output),"utf8"),/id="(?:story|stg-story|stg-skip)"/);
   assert.ok(q.We.every(stage=>!stage.story&&!stage.storyOnly));
+  assert.ok(!source.includes('qe(d("Continuará...")')&&source.includes("survivorSettle(r,i,e)"));
   const mvpMaps={pay_fild10:"eddga",gef_fild03:"orc_hero",gef_fild10:"orc_lord",prt_sewb4:"golden_thief_bug",iz_dun05:"kraken",pay_dun04:"moonlight",treasure02:"drake",moc_pryd06:"amon_ra"};
   const seenMvps={};
   for(const id of ["goblin_camp","goblin_throne","prt_castle","sunken_story"]){

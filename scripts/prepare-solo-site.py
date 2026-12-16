@@ -2138,6 +2138,7 @@ function survivorCreditRunZeny(character,result){
         source = replace_once(source, token, '')
     for left,right,replacement in [
         ('{id:"prt_castle",name:', '{id:"geffen",name:', ''),
+        (',m=We.findIndex(y=>y.id===r.stageId),f=a&&m>=0', '}async function sW(', ';h();survivorSettle(r,i,e)'),
         ('function P3(a,e){', 'function Pc(a,e=!1)', ''),
         ('function OV(a){', 'function FV(a){', 'function OV(a){const c=st(a);if(c){EG(c,id=>K1(c,id));ce?.setNpcAlert("captain",false)}}'),
         (';C.classList.toggle("hidden",!!p.storyOnly)', '},u=()=>{ve("skill-tip"),r(),c()}', ';C.disabled=!p.map||!b.unlocked;C.textContent=d("Partir");C.classList.add("primary")'),
