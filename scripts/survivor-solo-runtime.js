@@ -2,6 +2,50 @@
 let survivorUi = null;
 let survivorRetryTarget = null;
 let survivorRetryTimer = 0;
+const survivorRetryTotals = new WeakMap();
+const survivorRunSales = new WeakMap();
+
+function survivorBindLootPanel(){
+  const panel=document.getElementById("solo-loot"), list=panel.querySelector("section");
+  const summary=document.getElementById("solo-loot-summary");
+  let timer, lastGame, lastKey;
+  function render(){
+    const game=W;
+    if(!game?.survivorLoot){panel.hidePopover();return;}
+    const {previous,settled}=game.survivorLoot;
+    const key=[!!settled,game.runLoot.length,game.runCards.length,game.runEggs.length].join(":");
+    const totals=settled??retryLootSnapshot(previous,game);
+    summary.textContent=(settled?"已結算 "+totals.runs+" 場":"第 "+totals.runs+" 場進行中")+
+      " · "+totals.zeny.toLocaleString()+" Zeny"+(totals.sales?"（含販售 "+totals.sales.toLocaleString()+"）":"");
+    if(lastGame===game&&lastKey===key)return;
+    lastKey=key;
+    lastGame=game;
+    const rows=[];
+    for(const {kind,id,quality,count,sold} of totals.items.values()){
+      const card=kind==="卡片";
+      const row=document.createElement("article"),icon=document.createElement("img");
+      icon.src=card?Ca(id):Ee(id);
+      icon.alt="";
+      const info=document.createElement("span"),detail=document.createElement("small");
+      info.textContent=card?jt(id):to(id,"");
+      detail.textContent=[kind,Ue[quality]?.name,sold?"已售 "+sold:""].filter(Boolean).join(" · ");
+      info.append(detail);
+      const qty=document.createElement("b");
+      qty.textContent="× "+count;
+      row.append(icon,info,qty);
+      rows.push(row);
+    }
+    list.replaceChildren(...(rows.length?rows:["尚未拾取物品"]));
+  }
+  panel.addEventListener("toggle",()=>{
+    clearInterval(timer);
+    lastGame=null;
+    if(panel.matches(":popover-open")){
+      render();
+      timer=setInterval(render,500);
+    }
+  });
+}
 let survivorCardKind = "skill";
 
 function survivorStarterJob(job) {
@@ -28,6 +72,7 @@ function survivorMount() {
     },
     onRetry: survivorScheduleRetry,
   });
+  survivorBindLootPanel();
   for (const button of document.querySelectorAll("#solo-card-kind [data-solo-kind]")) {
     button.onclick = () => {
       if (survivorCardKind === button.dataset.soloKind) return;
@@ -38,7 +83,8 @@ function survivorMount() {
   }
 }
 
-function survivorApplyBattleOptions(game) {
+function survivorApplyBattleOptions(game,previous) {
+  if(survivorNormalRun(game))game.survivorLoot={previous};
   survivorCloseMonsterInfo();
   const relocation=document.getElementById("solo-relocation");
   if(relocation){
@@ -562,6 +608,12 @@ function survivorSettle(game, characterId, abandoned) {
   for(const id of ["ro_ht_removetrap","ro_ht_springtrap"]){const button=document.getElementById("solo-"+id);if(button){button.hidden=true;button.onclick=null;}}
   document.getElementById("solo-battle-options").hidden = true;
   const canRetry = !abandoned && survivorNormalRun(game) && characterId !== "dev";
+  const log=game.survivorLoot;
+  document.getElementById("solo-loot-result").hidden=!log||characterId==="dev";
+  if(log&&!log.settled){
+    log.settled=retryLootSnapshot(log.previous,game,survivorRunSales.get(game.runLoot));
+    log.previous=null;
+  }
   document.getElementById("solo-retry-option").hidden = !canRetry;
   if (survivorRetryTarget?.game !== game || !canRetry) {
     survivorRetryTarget = canRetry ? {game, characterId} : null;
@@ -590,7 +642,9 @@ function survivorScheduleRetry() {
     cl();
     ve("gameover");
     try {
-      await Zi(character, null, {...difficulty, survivorExpedition: target.game.script.survivorExpedition}, stageId);
+      const options={...difficulty,survivorExpedition:target.game.script.survivorExpedition};
+      survivorRetryTotals.set(options,target.game.survivorLoot?.settled);
+      await Zi(character,null,options,stageId);
     } catch (error) {
       console.error(error);
       ve("loading");
@@ -781,7 +835,7 @@ function survivorRefreshTiming(game){
   game.survivorNextTiming=game.time+.2;
   const button=document.getElementById("solo-pace");
   if(!button)return;
-  const text="ASPD "+(survivorEffectiveRunAspd(game)??"—")+" ▾";
+  const text="ASPD "+(survivorEffectiveRunAspd(game)??"—");
   if(button.textContent!==text)button.textContent=text;
   const panel=document.getElementById("solo-pace-list");
   if(!panel?.matches(":popover-open"))return;

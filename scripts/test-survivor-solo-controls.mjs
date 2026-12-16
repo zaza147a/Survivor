@@ -1,5 +1,6 @@
 import "./test-survivor-job-skills.mjs";
 import {test} from "node:test";
+import {bindSoloControls,retryLootSnapshot,autoSellRunLoot} from "./survivor-solo-controls.mjs";
 import assert from "node:assert/strict";
 import {chooseSoloBuild, exportSoloSave, parseSoloSave, pickSoloBuild, pickSoloPriority, pickSoloAspect, pickSkillUpgrade, readSoloSettings, restoreSoloSave, soloAllowsSkill, soloChestAllowed, soloSetChestBans, soloChestBans, soloMovement, soloPriority, soloRules} from "./survivor-solo-controls.mjs";
 
@@ -15,6 +16,39 @@ function memoryStorage(entries = {}) {
 }
 
 const characters = "survivor-solo.characters.v1";
+test("ASPD toggles the panel without changing retry, speed or farming", t=>{
+  const storage=memoryStorage(), nodes={};
+  const getElementById=id=>nodes[id]??={options:[],replaceChildren(){},setAttribute(k,v){this[k]=v;}};
+  const original=globalThis.document;
+  t.after(()=>{if(original)globalThis.document=original;else delete globalThis.document;});
+  globalThis.document={getElementById};
+  const ui=bindSoloControls({storage});
+  ui.update({speed:3,mode:"smart",retry:true});
+  const before=ui.preferences, button=nodes["solo-pace"];
+  assert.equal(button["aria-expanded"],"true");
+  button.onclick();
+  assert.equal(button["aria-expanded"],"false");
+  assert.deepEqual(readSoloSettings(storage),{...before,panelCollapsed:true});
+  button.onclick();
+  assert.equal(button["aria-expanded"],"true");
+  assert.deepEqual(readSoloSettings(storage),before);
+});
+
+test("live retry loot counts pickups once, separates grades and tracks sales",()=>{
+  const gear=quality=>({id:1101,quality,affixes:[]});
+  const game={runCards:[4001,4001],runEggs:[9001],runLoot:[gear(0),gear(2)],zeny:12};
+  const sale=autoSellRunLoot(game.runLoot,0,()=>10);
+  const first=retryLootSnapshot(null,game,sale);
+  assert.equal(first.sales,10);
+  const next={runCards:[4001],runLoot:[gear(0)],zeny:5};
+  const preview=retryLootSnapshot(first,next);
+  assert.deepEqual(retryLootSnapshot(first,next),preview);
+  assert.equal(preview.zeny,27);
+  assert.equal(preview.runs,2);
+  assert.deepEqual([...preview.items.values()].map(x=>[x.kind,x.count,x.sold]),
+    [["卡片",3,0],["寵物蛋",1,0],["裝備",2,1],["裝備",1,0]]);
+  assert.equal(retryLootSnapshot(null,next).zeny,5);
+});
 const account = "survivor-solo.account.v1";
 const run = "survivor-solo.run.v1.example";
 const character = {id: "example", name: "測試", job: "swordsman", look: {hair: 1}, equipped: {}, slot: 0};
@@ -175,7 +209,7 @@ test("attack carry preferences survive save export independently per character a
  assert.deepEqual(readSoloSettings(restored).attackDisabled,{"example-mage":["firebolt"],"example-merchant":["mammonite"],"other-mage":["coldbolt"]});
 });
 
-import {autoSellRunLoot} from "./survivor-solo-controls.mjs";
+
 test("auto sell is opt-in and preserves unidentified, modified, high quality and unknown-price drops",()=>{
  const plain={id:1,quality:0},blue={id:2,quality:2},hidden={id:1,quality:0,unid:true},refined={id:1,quality:0,refine:1},unknown={id:3,quality:0},carded={id:1,quality:0,cards:[4001]};
  const loot=[plain,blue,hidden,refined,unknown,carded],price=i=>i.id===1?124:null;

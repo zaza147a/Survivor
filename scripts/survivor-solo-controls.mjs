@@ -63,6 +63,7 @@ export function soloSettings(value = {}) {
     skillRules: normalizeSkillRules(value?.skillRules),
     chestPriorities: normalizePriorities(value?.chestPriorities),
     chestRules: normalizeSkillRules(value?.chestRules),
+    ...(value?.panelCollapsed===true?{panelCollapsed:true}:{}),
     autoSellQuality: Number.isInteger(value?.autoSellQuality)&&value.autoSellQuality>=0&&value.autoSellQuality<=3?value.autoSellQuality:-1,
     attackDisabled: normalizePriorities(value?.attackDisabled),
     supportDisabled: normalizePriorities(value?.supportDisabled),
@@ -324,8 +325,11 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
   quickSell.replaceChildren(...Array.from(sell.options, option => option.cloneNode(true)));
   const cards = select("solo-auto-cards"), retry = select("solo-auto-retry");
   const stop = select("solo-stop-retry"), status = select("solo-save-status");
+  const pace=select("solo-pace");
+  pace.onclick=()=>update({panelCollapsed:!preferences.panelCollapsed});
   function update(record) {
     preferences = soloSettings({...preferences, ...record});
+    pace.setAttribute("aria-expanded",String(!preferences.panelCollapsed));
     speed.value = String(preferences.speed);
     mode.value = preferences.mode;
     cards.checked = preferences.autoCards;
@@ -390,4 +394,21 @@ export function autoSellRunLoot(loot,limit,priceOf,balance=0){
     zeny+=price;count++;
   }
   return {kept,zeny,count};
+}
+
+// Each retry carries only grouped totals, never previous games or inventory objects.
+export function retryLootSnapshot(previous,game,sale) {
+  const items=new Map(previous?.items);
+  const kept=sale && new Set(sale.kept);
+  function add(kind,id,quality=null,sold=false){
+    const key=[kind,id,quality].join(":");
+    const row=items.get(key);
+    items.set(key,{kind,id,quality,count:(row?.count??0)+1,sold:(row?.sold??0)+Number(sold)});
+  }
+  for(const id of game.runCards??[])add("卡片",id);
+  for(const id of game.runEggs??[])add("寵物蛋",id);
+  for(const gear of game.runLoot??[])add("裝備",gear.id,gear.quality,!!kept&&!kept.has(gear));
+  const sales=sale?.zeny??0;
+  return {items,runs:(previous?.runs??0)+1,sales:(previous?.sales??0)+sales,
+    zeny:(previous?.zeny??0)+Math.floor(game.zeny??0)+sales};
 }
