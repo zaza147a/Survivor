@@ -5,25 +5,25 @@ import {chromium} from "playwright";
 const url = new URL(process.env.SURVIVOR_QA_URL ?? "http://127.0.0.1:8765/");
 const evidence = process.env.SURVIVOR_QA_OUTPUT ?? "expedition-evidence";
 const fixtures = new Map([
-  ["prontera", {destination: "普隆德拉原野", stageCount: 2, mvpId: "mastering"}],
-  ["sewer", {destination: "普隆德拉地下水道", stageCount: 4, mvpId: "golden_thief_bug"}],
-  ["sunken", {destination: "沉船", stageCount: 1, mvpId: "drake"}],
-  ["byalan", {destination: "柏伊亞嵐島", stageCount: 3, mvpId: "kraken"}],
-  ["payon", {destination: "斐揚森林", stageCount: 4, mvpId: "eddga"}],
-  ["payon_cave", {destination: "斐揚洞穴", stageCount: 2, mvpId: "moonlight"}],
-  ["geffen", {destination: "吉芬原野", stageCount: 1, mvpId: "kobold_leader"}],
+  ["prontera", {destination: "普隆德拉原野", sourceId: "prt_fild08", mvpId: "poring"}],
+  ["sewer", {destination: "普隆德拉地下水道", sourceId: "prt_sewb4", mvpId: "golden_thief_bug"}],
+  ["sunken", {destination: "沉船", sourceId: "treasure02", mvpId: "drake"}],
+  ["byalan", {destination: "柏伊亞嵐島", sourceId: "iz_dun04", mvpId: "deviace"}],
+  ["payon", {destination: "斐揚森林", sourceId: "pay_fild04", mvpId: "mastering"}],
+  ["payon_cave", {destination: "斐揚洞穴", sourceId: "pay_dun04", mvpId: "moonlight"}],
+  ["geffen", {destination: "吉芬原野", sourceId: "gef_fild10", mvpId: "orc_lord"}],
   ["pyramid", {destination: "金字塔 B2", sourceId: "moc_pryd06", mvpId: "amon_ra"}],
-  ["goblin_camp", {destination: "哥布靈營地", stageCount: 3, mvpId: "goblin_king"}],
+  ["goblin_camp", {destination: "哥布靈營地", sourceId: "gef_fild11", mvpId: "goblin_leader"}],
 ]);
 // All nine released map fixtures use the same entry and settlement checks.
 const scenario = process.env.SURVIVOR_QA_EXPEDITION ?? "prontera";
 const stage = scenario === "mvp" ? "prontera" : scenario;
 const fixture = fixtures.get(stage);
 assert.ok(fixture, `Unknown expedition fixture: ${stage}`);
-const {destination, stageCount, sourceId, mvpId} = fixture;
+const {destination, sourceId, mvpId} = fixture;
 // Pre-release browser acceptance retains actual map names and settlement assertions.
 const errors = [];
-const report = {scenario, stage, stageCount, mvpId, checkpoints: [], errors};
+const report = {scenario, stage, sourceId, mvpId, checkpoints: [], errors};
 let read;
 await mkdir(evidence, {recursive: true});
 const saveReport = () => writeFile(`${evidence}/report.json`, JSON.stringify(report, null, 2));
@@ -69,7 +69,7 @@ export const expeditionQA = {
       stage: W.stageId, map: W.map.name, sourcePool: W.script.survivorSourcePlan?.monsters, duration: W.runLength(), time: W.time, state: W.state,
       options: W.script.survivorExpedition,
       saved: Ah(Ht.id)?.survivorExpedition ?? null,
-      activeMvps: W.bosses.filter(enemy => !enemy.dead && enemy.def.boss === "mvp")
+      scene:pt[W.stageId].map,finalKind:W.script.survivorSourcePlan?.final.kind,activeFinals: W.bosses.filter(enemy => !enemy.dead)
         .map(enemy => ({id: enemy.def.id, bornAt: enemy.bornAt, x: enemy.x, y: enemy.y})),
       defeated: [...W.mvpsKilled], outcomes: [...expeditionOutcomes],
       settlementErrors: [...expeditionSettlementErrors],
@@ -79,6 +79,12 @@ export const expeditionQA = {
   },
   holdSurvival() {
     W.god = true;
+    // Hold the final enemy for the explicit defeatBosses action below. A low
+    // level elite may otherwise die before Playwright has seen its spawn.
+    const hit=W.damageEnemy.bind(W);
+    W.damageEnemy=(enemy,...args)=>{
+      if(!W.bosses.includes(enemy))return hit(enemy,...args);
+    };
     const onGameOver = W.events.onGameOver.bind(W.events);
     W.events.onGameOver = won => {
       expeditionOutcomes.push(won);
@@ -285,12 +291,11 @@ export const expeditionQA = {
     }
     for (const option of await options.all()) await option.uncheck();
   }
-  if (sourceId) {
-    await page.locator("#solo-expedition-source").selectOption(sourceId);
-    await page.locator("#solo-expedition-final").selectOption(mvpId);
-  } else {
-    await page.locator("#solo-expedition-stages").selectOption(String(stageCount));
-  }
+  assert.equal(await page.locator("#solo-expedition-stages").count(),0);
+  await page.locator("#solo-expedition-source").selectOption(sourceId);
+  await page.locator("#solo-expedition-final").selectOption(mvpId);
+  assert.match(await page.locator("#solo-expedition-final option:checked").innerText(),/Lv[.]\d+/);
+  assert.ok((await page.locator(".solo-map-fields small").textContent()).includes(sourceId));
   await page.getByRole("button", {name: "前往野外", exact: true}).click();
   await page.waitForFunction(stage => window.expeditionQA.read()?.stage === stage, stage);
   read = () => page.evaluate(() => window.expeditionQA.read());
@@ -365,9 +370,11 @@ export const expeditionQA = {
   } else {
     report.entry = await read();
     assert.equal(report.entry.duration, 600);
-    assert.deepEqual(report.entry.options, sourceId ? {sourceId, finalId: mvpId} : {stageCount, mvpId});
-    if (sourceId) {
-      assert.equal(report.entry.map, sourceId);
+    assert.deepEqual(report.entry.options, {sourceId, finalId: mvpId});
+    assert.equal(report.entry.map,report.entry.scene);
+    assert.ok(report.entry.sourcePool.length);
+    if(sourceId==="prt_fild08")assert.deepEqual(report.entry.sourcePool.map(m=>m.id),["poring","fabre","pupa","lunatic"]);
+    if (sourceId==="moc_pryd06") {
       assert.deepEqual(report.entry.sourcePool.map(({id, weight}) => [id, weight]),
         [["mimic", 35], ["vorit", 35], ["arclouse", 23], ["ancient_mummy", 23]]);
     }
@@ -377,18 +384,18 @@ export const expeditionQA = {
     for (const second of [120, 300, 480, 600]) {
       await page.waitForFunction(second => {
         const run = window.expeditionQA.read();
-        return run && run.time >= second && (second < 600 || run.activeMvps.length > 0);
+        return run && run.time >= second && (second < 600 || run.activeFinals.length > 0);
       }, second, {timeout: 360000});
       const observation = await read();
       assert.equal(observation.speed,3);
       assert.equal(observation.autoCards,true);
       report.checkpoints.push(observation);
       assert.deepEqual(observation.saved, report.entry.options);
-      if (second < 600) assert.deepEqual(observation.activeMvps, []);
+      if (second < 600) assert.deepEqual(observation.activeFinals, []);
       await saveReport();
       console.log("EXPEDITION_CHECKPOINT", second, observation.time);
     }
-    const finale = report.checkpoints.at(-1).activeMvps;
+    const finale = report.checkpoints.at(-1).activeFinals;
     assert.equal(finale.length, 1);
     assert.equal(finale[0].id, mvpId);
     assert.ok(finale[0].bornAt >= 600 && finale[0].bornAt < 600.1);
@@ -414,7 +421,7 @@ export const expeditionQA = {
     assert.doesNotMatch(settlementText, /\b(?:Base Lv|Job Lv|Job)\b/u);
     assert.equal(report.settlement.state, "over");
     assert.equal(report.settlement.saved, null);
-    assert.deepEqual(report.settlement.defeated, [mvpId]);
+    assert.deepEqual(report.settlement.defeated, report.entry.finalKind==="mvp"?[mvpId]:[]);
     assert.deepEqual(report.settlement.outcomes, [true]);
     if (stage === "goblin_camp") {
       assert.ok(report.settlement.goblinMasks.some(item => item.quality === 4 && item.affixCount === 3));

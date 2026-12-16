@@ -57,7 +57,7 @@ const impactEntry = "function coffeePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8');
-source += '\nexport const survivorAudit={expMonster,expPercent,survivorMonsterExperience,Wi,Zr,xh,BI,XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,D_,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
+source += '\nexport const survivorAudit={sourceMapFinalCandidates,survivorMapSheets,expMonster,expPercent,survivorMonsterExperience,Wi,Zr,xh,BI,XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,D_,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -1056,7 +1056,7 @@ function verifyStartingCombatAndMonsterStats() {
     assert.deepEqual(noSlot,[],"Missing compatible socket");
     // STR thresholds, ASPD and Back Stab are outside this static snapshot.
     // SP bonuses and gear destruction are excluded under Survivor rules.
-    assert.deepEqual(unchanged.sort((a,b)=>a-b),[1189,1234,1371,2246,2250,4010,4100,4227,13046]);
+    assert.deepEqual(unchanged.sort((a,b)=>a-b),[1124,1189,1234,1371,2246,2250,4010,4100,4227,13046]);
     console.log("Script snapshots:",scripts,"with observable changes:",scripts-unchanged.length);
     const sword=c.inventory.find(i=>i.itemId===1102);
     c.cards={4002:1,4005:1};
@@ -1160,7 +1160,13 @@ function verifyStartingCombatAndMonsterStats() {
       assert.ok(!existsSync(new URL("items/"+id+".png",prefix)));
       assert.ok(!existsSync(new URL("items/"+id+"_art.png",prefix)));
     }
-    assert.deepEqual(missingEquipment.map(row=>row.id),[1422,1484,1690,1694,5125,13035,16000,21001]);
+    // The additional named pools expose Chonchon and Orc drops with no assets.
+    // Never register them as usable equipment until the images are available.
+    for(const gap of missingEquipment.filter(row=>[1205,1366,1387,2147,2267].includes(row.id))){
+      assert.equal(gap.drops,false);
+      assert.equal(gap.hasImage,false);
+    }
+    assert.deepEqual(missingEquipment.map(row=>row.id),[1205,1366,1387,1422,1484,1690,1694,2147,2267,5125,13035,16000,21001]);
   }
   assert.ok(equipmentSources.get(1102)?.has("lunatic"));
   assert.ok(!missingEquipment.some(row => row.id === 1102), "Missing Sword drop or icon");
@@ -1657,23 +1663,38 @@ function verifyExpeditionFinales() {
       stage+" must be available to a fresh character with zero gear score");
     const mapName = original.map;
     const originalMap = q.re.maps.get(mapName);
-    const cases = stage === "pyramid" ? [1, 2, 3, 4, null] : [1, 2, 3, 4];
+    const sources=q.survivorReadyMaps(stage);
+    const released=JSON.parse(readFileSync(new URL("./survivor-region-release.json",import.meta.url))).regions[stage];
+    assert.ok(released?.length);
+    assert.deepEqual(sources.map(s=>s.id),released);
+    const cases = [1,2,3,4,...sources.flatMap(map=>q.sourceMapFinalCandidates(map).map(final=>({map,final})))];
     try {
       q.re.maps.set(mapName, loadExpeditionMap(mapName));
-      const expected = original.bosses.findLast(boss => q.Xe[boss.id]?.boss === "mvp") ?? original.bosses.at(-1);
-      for (const stageCount of cases) {
+      const legacy = original.bosses.findLast(boss => q.Xe[boss.id]?.boss === "mvp") ?? original.bosses.at(-1);
+      for (const entry of cases) {
+        const {map,final}=entry;
+        const expected=map?{id:final.id}:legacy;
+        const options=map?{sourceId:map.id,finalId:final.id}:{stageCount:entry};
         let game;
-        const result = {stage, stageCount};
+        const result = {stage,...options};
         try {
           game = new q.Is(app, q.Oc(character), {}, {
             ...q.yg(character), survivorExpeditionVersion: 1,
-            survivorExpedition: stageCount === null ? {sourceId: "moc_pryd06", finalId: "amon_ra"} : {stageCount},
+            survivorExpedition: options,
           }, events, stage);
           assert.equal(game.runLength(), 600);
           assert.ok(Math.abs(game.script.waves.at(-1).to - 600) < 1e-8);
           assert.ok(game.script.waves.every(wave => wave.pool.every(id => q.Xe[id] && q.Xe[id].boss !== "mvp")));
           assert.deepEqual(game.script.bosses.at(-1), {...expected, t: 600});
           assert.ok(game.script.bosses.slice(0, -1).every(boss => q.Xe[boss.id]?.boss !== "mvp"));
+          if(map){
+            assert.deepEqual(game.script.waves[0].pool,map.monsters.map(m=>m.id));
+            assert.equal(game.script.map,original.map);
+            assert.deepEqual(game.snapshot().survivorExpedition,options);
+            for(const name of q.survivorMapSheets(stage,options))assert.ok(manifest.sprites[name],name);
+            assert.ok(map.monsters.every(row=>row.weight>0&&!q.Xe[row.id].boss));
+            if(map.id==="prt_fild08")assert.deepEqual(map.monsters.map(m=>[m.id,m.weight]),[["poring",87],["fabre",77],["pupa",20],["lunatic",67]]);
+          }
           // The long Prontera case exercises all earlier waves. Here, start
           // at the final scheduler entry to verify each map's spawn boundary.
           game.nextBoss = game.script.bosses.length - 1;
@@ -1688,7 +1709,7 @@ function verifyExpeditionFinales() {
           const [boss] = game.bosses;
           assert.equal(boss.def.id, expected.id);
           assert.equal(boss.bornAt, 600);
-          if (stageCount === null) {
+          if (map?.id==="moc_pryd06") {
             assert.deepEqual(game.script.survivorSourcePlan.monsters.map(({id, weight}) => [id, weight]),
               [["mimic", 35], ["vorit", 35], ["arclouse", 23], ["ancient_mummy", 23]]);
             assert.equal(Math.floor(boss.x / 32), 102);
@@ -1697,11 +1718,29 @@ function verifyExpeditionFinales() {
           assert.ok(game.mvpUntil > game.time);
           game.spawn(0);
           assert.equal(game.bosses.length, 1);
+          if(map){
+            assert.ok(boss.def.boss);
+            if(final.kind==="elite"){
+              assert.ok(boss.elite);
+              assert.ok(!q.Xe[boss.def.id].boss);
+            }
+            const checkpoint=game.snapshot();
+            const resumed=new q.Is(app,q.Oc(character),{},{...q.yg(character),survivorExpeditionVersion:1,survivorExpedition:options},events,stage);
+            try{
+              resumed.restore(checkpoint);
+              assert.deepEqual(resumed.script.survivorExpedition,options);
+              assert.equal(resumed.bosses.length,1);
+              assert.equal(resumed.bosses[0].def.id,final.id);
+              assert.ok(resumed.bosses[0].def.boss);
+              resumed.killEnemy(resumed.bosses[0]);
+              assert.equal(resumed.bosses.length,0);
+            }finally{resumed.destroy()}
+          }
           result.boss = boss.def.id;
           result.bornAt = boss.bornAt;
         } catch (error) {
           result.error = error.message;
-          console.error(stage, stageCount, error);
+          console.error(stage, options, error);
         } finally {
           game?.destroy();
         }

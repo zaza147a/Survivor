@@ -511,61 +511,48 @@ function survivorAddExpeditionOptions(stageId) {
   const dialog = document.querySelector("#npc-text .diff");
   if (!dialog || !supportsTimedSoloExpedition(script)) return;
   const sources = survivorReadyMaps(stageId);
-  if (sources.length) {
-    const fields = document.createElement("div");
-    fields.className = "diff-bank";
-    const maps = document.createElement("select");
-    maps.id = "solo-expedition-source";
-    const boss = document.createElement("select");
-    boss.id = "solo-expedition-final";
-    for (const source of sources) maps.append(new Option(source.name + "（Lv." + source.range.join("–") + "）", source.id));
-    const update = () => {
-      const source = sources.find(row => row.id === maps.value);
-      boss.replaceChildren();
-      for (const row of sourceMapFinalCandidates(source)) {
-        const label = {mvp:"MVP",boss:"BOSS",elite:"菁英"}[row.kind];
-        boss.append(new Option(d(Xe[row.id].name) + "（" + label + "）", row.id));
-      }
-    };
-    maps.addEventListener("change", update);
-    update();
-    const mapLabel = document.createElement("label");
-    mapLabel.append("怪物來源地圖 ", maps);
-    const bossLabel = document.createElement("label");
-    bossLabel.append("終局首領 ", boss);
-    fields.append(mapLabel,bossLabel);
-    dialog.prepend(fields);
-    return;
+  if(!sources.length)return;
+  const fields=document.createElement("div"),maps=document.createElement("select"),boss=document.createElement("select");
+  const preview=document.createElement("small");
+  preview.setAttribute("aria-live","polite");
+  fields.className="solo-map-fields";
+  maps.id="solo-expedition-source";
+  boss.id="solo-expedition-final";
+  function field(label,select){
+    const wrapper=document.createElement("label");
+    wrapper.append(label,select);
+    return wrapper;
   }
-  const fields = document.createElement("div");
-  fields.className = "diff-bank";
-  const stages = document.createElement("select");
-  stages.id = "solo-expedition-stages";
-  for (const count of [1, 2, 3, 4]) stages.append(new Option(String(count), String(count)));
-  stages.value = "4";
-  const stageLabel = document.createElement("label");
-  stageLabel.append("階段數 ", stages);
-  fields.append(stageLabel);
-  const ids = timedSoloMvpIds(survivorExpeditionBase(script, stageId), id => Xe[id]?.boss === "mvp");
-  if (ids.length > 1) {
-    const boss = document.createElement("select");
-    boss.id = "solo-expedition-mvp";
-    for (const id of ids) boss.append(new Option(d(Xe[id].name), id));
-    boss.value = ids.at(-1);
-    const bossLabel = document.createElement("label");
-    bossLabel.append("終局 MVP ", boss);
-    fields.append(bossLabel);
+  const level=id=>survivorMonsterCatalog[survivorMonsterMapping[id]]?.Level??Xe[id].level;
+  for(const source of sources){
+    const range=[...new Set(source.range)].join("–");
+    maps.append(new Option(source.name+"（Lv."+range+"）",source.id));
   }
+  const legacy=timedSoloMvpIds(survivorExpeditionBase(script,stageId),id=>Xe[id]?.boss==="mvp");
+  if(legacy.length&&stageId!=="pyramid")maps.append(new Option("全區巡迴（舊版）",""));
+  const update=()=>{
+    const source=sources.find(row=>row.id===maps.value);
+    boss.replaceChildren();
+    const finals=source?sourceMapFinalCandidates(source):legacy.map(id=>({id,kind:"mvp"}));
+    for(const row of finals){
+      const label={mvp:"MVP",boss:"BOSS",elite:"菁英"}[row.kind];
+      boss.append(new Option(d(Xe[row.id].name)+" Lv."+level(row.id)+"（"+label+"）",row.id));
+    }
+    if(!source)boss.value=legacy.at(-1);
+    preview.textContent=source?source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、")
+      :"全區怪物依時間輪替，保留原有首領。";
+  };
+  maps.addEventListener("change",update);
+  update();
+  fields.append(field("來源地圖",maps),preview,field("終局首領",boss));
   dialog.prepend(fields);
 }
 
-function survivorReadExpeditionOptions() {
-  const source = document.getElementById("solo-expedition-source");
-  if (source) return {sourceId:source.value,finalId:document.getElementById("solo-expedition-final")?.value??null};
-  const stageCount = document.getElementById("solo-expedition-stages");
-  if (!stageCount) return undefined;
-  return {stageCount: Number(stageCount.value),
-    mvpId: document.getElementById("solo-expedition-mvp")?.value ?? null};
+function survivorReadExpeditionOptions(){
+  const source=document.getElementById("solo-expedition-source");
+  if(!source)return undefined;
+  const finalId=document.getElementById("solo-expedition-final").value;
+  return source.value?{sourceId:source.value,finalId}:{stageCount:4,mvpId:finalId};
 }
 
 function survivorShowMonsterInfo(game,info){

@@ -111,20 +111,75 @@ def register_ragx_items(directory, client, equipment, registrations):
     return items
 
 
+def released_map_rows(release):
+    """Join audited monsters/cards to exact source spawns, without mixing nearby maps."""
+    def data(key):
+        return json.loads((ROOT / "scripts" / f"survivor-{key}.json").read_text(encoding="utf-8"))
+
+    candidates = {row["id"]: row for row in data("region-monster-candidates")["maps"]}
+    names = {"pay_dun00": "斐揚洞穴 1F", "gef_fild09": "吉芬原野 09"}
+    regions = data("renewal-spawns")["regions"]
+    catalog = data("renewal-monsters")["monsters"]
+    native = {value: key for key, value in data("renewal-monster-map")["mapping"].items()}
+    items = data("renewal-drop-items")["items"]
+    result = []
+    for region, keys in release["regions"].items():
+        for key in keys:
+            if key == "moc_pryd06":
+                result.append(candidates[key])
+                continue
+            origin = region
+            if region == "goblin_camp":
+                origin = {"gef_fild11":"geffen", "prt_fild11":"prontera"}[key]
+            rows = []
+            for spawn in regions[origin]["maps"][key]:
+                mid = spawn["id"]
+                if mid not in release["monsters"]:
+                    continue
+                monster = catalog[str(mid)]
+                cards = [item["Id"] for drop in monster["Drops"]
+                         if (item := items.get(drop["Item"])) and item["Type"] == "Card"
+                         and item["Id"] in release["cards"]]
+                if not cards:
+                    raise ValueError(f"Missing released card for {key}/{mid}")
+                rows.append(dict(id=mid, nativeId=native[mid], weight=spawn["count"],
+                                 spawnType=spawn["spawnType"], level=monster["Level"],
+                                 cardIds=cards, mvp=bool(monster["Modes"].get("Mvp")),
+                                 **{"class": monster["Class"]}))
+            name = names[key] if key in names else candidates[key]["name"]
+            result.append(dict(region=region, id=key, name=name, monsters=rows))
+    return result
+
+
 def prepare_client(client, ragx_items=None):
     bundle = client / "build" / "main-B5fPZH1M.js"
     source = bundle.read_text(encoding="utf-8")
     source = 'import {createTimedSoloExpedition,supportsTimedSoloExpedition,timedSoloMvpIds,readySourceMaps,sourceMapFinalCandidates,adaptSourceMapExpedition,pickSourceMonster,ordinaryMonsterGrowth} from "./survivor-expedition.mjs";\n' + source
-    source = "const survivorRegionCandidates=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-region-monster-candidates.json").read_text(encoding="utf-8"))["maps"], ensure_ascii=False, separators=(",", ":")) + ";\n" + source
-    # Explicit release gates: do not enable unverified cards or monsters.
-    release_path = ROOT / "scripts" / "survivor-region-release.json"
-    release = json.loads(release_path.read_text(encoding="utf-8")) if release_path.exists() else {"cards": [], "monsters": []}
-    source = "const survivorRegionRelease=" + json.dumps(release, separators=(",", ":")) + ";\n" + source
+    release = json.loads((ROOT / "scripts" / "survivor-region-release.json").read_text(encoding="utf-8"))
+    source = "const survivorRegionCandidates=" + json.dumps(released_map_rows(release), ensure_ascii=False, separators=(",", ":")) + ";\n" + source
     source += """
 function survivorReadyMaps(region){
-  const cards=new Set(survivorRegionRelease.cards),monsters=new Set(survivorRegionRelease.monsters);
-  const candidates=survivorRegionCandidates.filter(map=>!survivorRegionRelease.maps||survivorRegionRelease.maps.includes(map.id));
-  return readySourceMaps(candidates,region,{monsterReady:row=>monsters.has(row.id)&&!!Xe[row.nativeId]&&!!survivorMonsterCatalog[row.id],cardReady:id=>cards.has(id)&&!!Zt[id]&&!!survivorOriginalCards[id]});
+  const candidates=survivorRegionCandidates.filter(map=>map.region===region).map(map=>({...map,
+    monsters:map.monsters.map(row=>{
+      const boss=Xe[row.nativeId]?.boss;
+      return boss?{...row,class:"Boss",mvp:row.mvp||boss==="mvp"}:row;
+    })}));
+  return readySourceMaps(candidates,region,{
+    monsterReady:row=>!!Xe[row.nativeId]&&!!survivorMonsterCatalog[row.id],
+    cardReady:id=>!!Zt[id]&&!!survivorOriginalCards[id]
+  });
+}
+function survivorMapSheets(region,options){
+  if(!options?.sourceId)return [];
+  const source=survivorReadyMaps(region).find(map=>map.id===options.sourceId);
+  if(!source)throw new Error("Unknown expedition source");
+  return [...new Set([...source.monsters.map(row=>row.id),options.finalId].filter(Boolean).map(id=>Xe[id].sprite??id))];
+}
+// Only the final instance becomes a boss. Keep the shared definition unchanged
+// so that normal enemies of the same species are still cleared at 600 s.
+function survivorFinalDef(game,id){
+  const final=game.script.survivorSourcePlan?.final;
+  return final?.kind==="elite"&&final.id===id?{...Xe[id],boss:"mini",survivorEliteFinal:true}:Xe[id];
 }
 function survivorExpeditionBase(base,region){
   if(region!=="geffen"||!supportsTimedSoloExpedition(base)||base.bosses.some(boss=>boss.id==="orc_lord"))return base;
@@ -968,6 +1023,12 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'applyStats:v=>o.forEach(x=>x(v)),mods:e',
                           'applyStats:v=>{const context=survivorRenewalLoadout(a);const hp=renewalJobBaseHp(context.level,survivorHpGrowth[context.job]);if(hp!==null){v.maxHp=hp;context.baseHp=hp;}o.forEach(x=>x(v));v.ext.renewalLoadout=context;survivorRefreshRenewalStats(v)},mods:e')
     source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'survivorRefreshRenewalStats(t),Nm(t,i,o.id),this.secondJob=i>=2;')
+    source = replace_once(source, 'const p=this.spawnEnemy(h.id,this.mobHp,!1,g)', 'const p=this.spawnEnemy(h.id,this.mobHp,!1,g,!1,true)')
+    source = replace_once(source, 'spawnEnemy(e,t,s=!0,n,o=!1){', 'spawnEnemy(e,t,s=!0,n,o=!1,finalSpawn=false){')
+    source = replace_once(source, 'var m,f;const i=Xe[e];if(i.sprout', 'var m,f;const i=finalSpawn?survivorFinalDef(this,e):Xe[e];if(i.sprout')
+    source = replace_once(source, 'const u=new um(i,l.x,l.y,t,c);', 'const u=new um(i,l.x,l.y,t,c||!!i.survivorEliteFinal);')
+    source = replace_once(source, 'for(const i of e.bosses){const r=Xe[i.id];', 'for(const i of e.bosses){const r=survivorFinalDef(this,i.id);')
+    source = replace_once(source, 'const l=new um(r,i.x,i.y,1,!1);', 'const l=new um(r,i.x,i.y,1,!!r.survivorEliteFinal);')
     source = replace_once(source, 'this.spawnEnemy(h[Math.floor(ge()*h.length)],o)', 'this.spawnEnemy(survivorChooseWaveMonster(this,h),o)')
     source = source.replace('this.spawnEnemy(e[Math.floor(ge()*e.length)],t,!1,{x:', 'this.spawnEnemy(survivorChooseWaveMonster(this,e),t,!1,{x:')
     # Source-map combat uses its explicit Renewal and Survivor modifiers rather than legacy boss tuning.
@@ -1503,7 +1564,7 @@ function survivorOriginalMvpBrain(enemy){
          'title:survivorNormalRun(a)?"依目前職業的技能設定自動選卡":'
          'd("Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano."),run:s'),
         ('const k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]])]);',
-         'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&!n&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
+         'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&!n&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
         ('new Is(Es,Oc(a),M,yg(a),E,s)', 'new Is(Es,Oc(a),M,survivorCombatLoadout,E,s)'),
         ('e&&W.restore(e),e&&W.serverDrops', 'e&&W.restore(e),survivorApplyBattleOptions(W),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),
@@ -2125,6 +2186,10 @@ for (const [id, node] of Object.entries(Js)) {
         .ro-job-path { grid-column:1/-1;display:grid;gap:5px;font-size:12px;line-height:1.5 }
         .ro-job-path strong { color:#173873;font-size:14px }
         .ro-job-path progress { width:100%;height:7px;accent-color:#3e75c8 }
+        #npc-text .solo-map-fields { display:grid;gap:6px;min-width:0;padding:8px;border:1px solid #aec6e7;border-radius:8px;background:#f1f6ff;color:#213c73 }
+        #npc-text .solo-map-fields label { display:grid;grid-template-columns:5em minmax(0,1fr);align-items:center;gap:6px }
+        #npc-text .solo-map-fields select { width:100%;min-width:0;min-height:32px;font-size:13px }
+        #npc-text .solo-map-fields small { white-space:normal;line-height:1.5;overflow-wrap:anywhere }
         #solo-pace { width:100%; padding:4px 0; font:inherit; border-radius:5px; border:1px solid #95b1d5; background:#fff; color:#194f85; cursor:pointer; }
         #solo-pace-list { box-sizing:border-box; width:min(360px,92vw); max-height:78dvh; overflow:auto; padding:16px; border:1px solid #90add6; border-radius:12px; background:#f7faff; color:#203b63; font:14px/1.55 system-ui,sans-serif; pointer-events:auto; }
         #solo-pace-list section { white-space:pre-line; font-variant-numeric:tabular-nums; }
