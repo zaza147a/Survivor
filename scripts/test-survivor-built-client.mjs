@@ -719,7 +719,7 @@ assert.equal(q.yg(shieldPreview).shield,true);
   const orc={def:q.Xe.orc_lord},normal={def:q.Xe.poring};
   q.survivorApplyMonsterSpawnStats(early,orc);
   q.survivorApplyMonsterSpawnStats(early,normal);
-  assert.equal(normal.survivorGrowth,1);
+  assert.equal(normal.survivorGrowth,.5);
   assert.equal(orc.survivorGrowth,1);
   const strike=()=>q.survivorIncomingBaseDamage(early,orc,orc.def.damage,()=>.5);
   const unbuffed=strike();
@@ -1999,7 +1999,7 @@ function verifyIncomingHp(){
       assert.equal(q.survivorMonsterRange(enemy),12+32*m.AttackRange,id);
       assert.equal(q.survivorMonsterInterval(game,enemy),m.AttackDelay/1000,id);
       const raw=m.Str+m.Level+Math.max(Math.floor(m.Attack*80/100),Math.floor(m.Attack*120/100)-1);
-      for(const [seconds,scale] of [[0,1],[300,1.35],[600,1.7]]){
+      for(const [seconds,scale] of [[0,.5],[300,.85],[600,1.2]]){
         q.survivorApplyMonsterSpawnStats({time:seconds,scriptSecs:()=>seconds,mobHp:1,mobDmg:1,
           script:{survivorExpeditionVersion:1,survivorSourcePlan:{final:{id:"amon_ra"}}}},enemy);
         assert.equal(enemy.maxHp,Math.round(m.Hp*scale),id+" HP at "+seconds);
