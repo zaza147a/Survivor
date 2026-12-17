@@ -725,7 +725,7 @@ function survivorRenewalLoadout(character){
   equipAtk+=prize.atk??0;
   otherMatk+=prize.matk??0;
   growth.hpRate*=1+(prize.hpRate??0)/100;
-  castHeal.fixedMs=prize.fixed??0;
+  if(prize.fixed)castHeal.fixedMs=prize.fixed;
   castHeal.fixedCastRate=Math.min(castHeal.fixedCastRate,1-(prize.fixedRate??0)/100);
   castHeal.healRate+=(prize.heal??0)/100;
   for(const {inst} of equipped)survivorTraitRefine(traits,survivorOriginalEquipment[inst.itemId],inst.refine);
@@ -1006,7 +1006,7 @@ function survivorTaiwanMagicDamage(game,enemy,hit){
   const item=ctx.mainWeapon?survivorWeaponRecords.get(ctx.mainWeapon.itemId):null;
   const gear=item?renewalEquippedWeaponStats(item,ctx.mainWeapon):null;
   if(ctx.mainWeapon&&!gear)return null;
-  const weapon=gear?twWeaponMatk({base:gear.itemMatk,level:gear.weaponLevel,refine:ctx.mainWeapon.refine,bow:item.SubType==="Bow",roll:ge(),overroll:ge()}):{damage:0};
+  const weapon=gear?twWeaponMatk({base:gear.itemMatk,level:gear.weaponLevel,refine:ctx.mainWeapon.refine,bow:item.SubType==="Bow",maximize:capsuleMaxMatk(game),roll:ge(),overroll:ge()}):{damage:0};
   if(!weapon)return null;
   const target=survivorEnemyElementOverride(game,enemy,monster)??monster;
   const element=renewalCanonicalElement(hit.element);
@@ -1266,14 +1266,13 @@ function survivorHunterFlyDrain(game,hit,damage,random=ge){
   if(random()<copies*.03+(book?.04:0))game.stealLife(Math.floor(damage*(15*copies+(book?4+Math.floor(rank/2):0))/100));
 }
 function survivorEquipmentAutocast(game,enemy,hit,damage){
-  if(damage<=0||hit.survivorRightLanded===false||enemy.hp<=0||enemy.dead||enemy.removed||game.player.dead||hit.survivorEquipmentProc||hit.final||hit.part||hit.survivorCritical===undefined)return;
+  if(damage<=0||hit.survivorRightLanded===false||enemy.hp<=0||enemy.dead||enemy.removed||game.player.dead||hit.survivorEquipmentProc||hit.survivorSecondary||hit.final)return;
   const ctx=game.stats.ext?.renewalLoadout;
   if(!ctx?.complete)return;
-  const ids={MG_THUNDERSTORM:"thunderstorm",WZ_HEAVENDRIVE:"heavens_drive",AS_SONICBLOW:"sonic_blow",PR_LEXAETERNA:"ro_pr_lexaeterna",PR_IMPOSITIO:"impositio",AL_HEAL:"heal",MG_COLDBOLT:"coldbolt",MG_FIREBOLT:"firebolt",SM_BASH:"bash",WZ_JUPITEL:"jupitel_thunder",SM_MAGNUM:"magnum",WZ_METEOR:"meteor_storm",MG_FIREBALL:"ro_mg_fireball",MG_FROSTDIVER:"frost_diver",WZ_STORMGUST:"storm_gust"};
-  const rows=renewalRollEquipmentAutocasts(ctx.equipmentSkills?.autocasts,new Set(Object.keys(ids)),ge);
-  if(ctx.capsuleAutoStorm&&hit.src===game.basicAttack&&ge()<.05){
-    rows.push({skill:"MG_THUNDERSTORM",level:5},{skill:"WZ_HEAVENDRIVE",level:5});
-  }
+  const ids={MG_LIGHTNINGBOLT:"lightning",MG_THUNDERSTORM:"thunderstorm",WZ_HEAVENDRIVE:"heavens_drive",AS_SONICBLOW:"sonic_blow",PR_LEXAETERNA:"ro_pr_lexaeterna",PR_IMPOSITIO:"impositio",AL_HEAL:"heal",MG_COLDBOLT:"coldbolt",MG_FIREBOLT:"firebolt",SM_BASH:"bash",WZ_JUPITEL:"jupitel_thunder",SM_MAGNUM:"magnum",WZ_METEOR:"meteor_storm",MG_FIREBALL:"ro_mg_fireball",MG_FROSTDIVER:"frost_diver",WZ_STORMGUST:"storm_gust"};
+  const rows=!hit.part&&hit.survivorCritical!==undefined
+    ?renewalRollEquipmentAutocasts(ctx.equipmentSkills?.autocasts,new Set(Object.keys(ids)),ge):[];
+  rows.push(...capsuleAutocasts(ctx,hit,game.basicAttack,ge));
   for(const row of rows){
     const id=ids[row.skill],skill=survivorRenewal[id];
     if(!skill||row.level>skill.rank)continue;
@@ -3794,6 +3793,7 @@ for (const [id, node] of Object.entries(Js)) {
         22202: [("巨神蟒蛇皮", (20717, 20718))],
         15367: [("闇●神官瑪嘉雷特卡片", (4363,)), ("阿斯特莉亞斗篷", (20905,))],
         460114: [("封印烏龜將軍卡片", (4494,)), ("不祥烏龜將軍卡片", (27119,))],
+        480154: [("紅魔鬼法杖-OS", (26151,))],
         480269: [("夜勝魔卡片", (4457,))],
         480270: [("夜勝魔卡片", (4457,))],
         480480: [("神秘影子冠冕", (18975,)), ("無限俄塞里斯卡片", (4647,))],

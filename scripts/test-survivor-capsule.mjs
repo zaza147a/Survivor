@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {twBasicHand} from "./survivor-taiwan-renewal.mjs";
+import {twWeaponMatk,twBasicHand} from "./survivor-taiwan-renewal.mjs";
 import {baseGear} from "./survivor-tw-gacha.mjs";
-import {capsuleProcStats,capsuleOnHit,capsuleExpire,capsulePrize,capsuleDraw,capsuleToggle,capsuleConsume,capsuleDropFactor,
+import {capsuleAutocasts,capsuleMaxMatk,capsuleProcStats,capsuleOnHit,capsuleExpire,capsulePrize,capsuleDraw,capsuleToggle,capsuleConsume,capsuleDropFactor,
   capsuleSlotAllowed,capsuleApplyBuffs,capsuleLifeTick,capsuleGearEffects} from "./survivor-capsule.mjs";
 import {rollRenewalDrops} from "./survivor-renewal-drops.mjs";
 
@@ -297,4 +297,37 @@ test("Dark Lord card gives the Hollow Shoes set bonus only when paired",()=>{
   assert.equal(boots.affinity.magicDamageClass.boss,30);
   assert.equal(combo({},[470095,12]).extra.matk,30);
   assert.equal(combo({},[470095,12,27363]).affinity.magicDamageClass,undefined);
+});
+
+test("star bolts and cape spells use separate rolls with no recursive proc",()=>{
+  const ctx={capsuleProcs:{star:true},capsuleAutoStorm:true};
+  const hit={src:"basic",survivorAttackKind:"weapon"};
+  const rolls=[.029,.03,0,.05,.049];
+  const list=capsuleAutocasts(ctx,hit,"basic",()=>rolls.shift());
+  assert.deepEqual(list,[{skill:"MG_FIREBOLT",level:3},{skill:"MG_LIGHTNINGBOLT",level:3},{skill:"WZ_HEAVENDRIVE",level:5}]);
+  assert.equal(capsuleAutocasts(ctx,{...hit,src:"bash",part:"技能"},"basic",()=>0).length,3);
+  for(const flags of [{survivorAttackKind:"magic"},{survivorSecondary:true},{survivorEquipmentProc:true},{final:true},{survivorRightLanded:false}]){
+    assert.deepEqual(capsuleAutocasts(ctx,{...hit,...flags},"basic",()=>0),[]);
+  }
+});
+test("Recognized Spell maximizes the weapon range for exactly 60 seconds",()=>{
+  const game={time:2,stats:{ext:{renewalLoadout:{capsuleProcs:{star:true}}}}};
+  const hit={survivorAttackKind:"magic"};
+  capsuleOnHit(game,hit,1,()=>.01);
+  assert.equal(capsuleMaxMatk(game),false);
+  capsuleOnHit(game,hit,1,()=>.009);
+  const result=twWeaponMatk({base:123,level:4,refine:10,maximize:capsuleMaxMatk(game),roll:0,overroll:0});
+  assert.equal(result.damage,result.hi+result.over);
+  game.time=62;
+  assert.equal(capsuleMaxMatk(game),false);
+});
+test("OS staff owns the refine threshold and cooldown, not the cloak",()=>{
+  assert.equal(combo({},[480154,13]).extra.cooldowns,undefined);
+  const below=combo({},[480154,13],[26151,11]);
+  assert.equal(below.extra.cooldowns,undefined);
+  assert.equal(below.extra.skills.WL_HELLINFERNO,70);
+  assert.equal(below.affinity.magicAttackElement.fire,19);
+  const pair=combo({},[480154,0],[26151,12]);
+  assert.equal(pair.extra.skills.WL_HELLINFERNO,60);
+  assert.deepEqual(pair.extra.cooldowns,{WL_HELLINFERNO:-1000,WL_CRIMSONROCK:-1000});
 });

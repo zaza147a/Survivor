@@ -493,7 +493,11 @@ export function capsuleGearEffects(character,equipped,traits){
     add(extra.cooldowns??={},"WL_HELLINFERNO",-2000);
     add(extra.cooldowns??={},"WL_CRIMSONROCK",-1000);
   }
-  if(ref(480154)>=12){
+  if(has(480154)&&has(26151)){
+    magic(10,"fire dark");
+    add(extra.skills??={},"WL_HELLINFERNO",20*floor(ref(26151)/4));
+  }
+  if(has(480154)&&ref(26151)>=12){
     add(extra.cooldowns??={},"WL_HELLINFERNO",-1000);
     add(extra.cooldowns??={},"WL_CRIMSONROCK",-1000);
   }
@@ -519,12 +523,33 @@ export function capsuleGearEffects(character,equipped,traits){
     group("damageRace",7*n("POW"));group("magicDamageRace",7*n("SPL"));
     atk(60*n("STA"),60*n("WIS"));pct(4*n("CON"));add(rates,"criticalDamage",7*n("CRT"));add(extra,"fixed",50*n("CRT"));
   }
-  const procs={hawkeye:ref(470098)>=11,beast:ref(470187)>=13,bishop:ref(470129)>=13,tiger:has(470187)&&card(4123),
+  const procs={star:has(32243),darkLord:has(470095)&&card(4168),hawkeye:ref(470098)>=11,beast:ref(470187)>=13,bishop:ref(470129)>=13,tiger:has(470187)&&card(4123),
     revenge:has(480269)&&card(4457),mind:has(480270)&&card(4457)};
   if(Object.values(procs).some(Boolean))extra.procs=procs;
   return {flat,rates,stats,special,extra,affinity};
 }
 
+// TW Star Force Ring and Changeable Magic Cape use separate bAutoSpell rolls.
+export function capsuleAutocasts(ctx,hit,basic,random){
+  const rows=[];
+  if(hit.survivorSecondary||hit.survivorEquipmentProc||hit.final||hit.survivorRightLanded===false)return rows;
+  const normal=basic&&hit.src===basic&&!hit.part;
+  if(hit.survivorAttackKind!=="weapon"&&!(normal&&!hit.survivorAttackKind))return rows;
+  if(ctx.capsuleProcs?.star){
+    for(const skill of ["MG_FIREBOLT","MG_COLDBOLT","MG_LIGHTNINGBOLT"]){
+      if(random()<.03)rows.push({skill,level:3});
+    }
+  }
+  if(normal&&ctx.capsuleAutoStorm){
+    for(const skill of ["MG_THUNDERSTORM","WZ_HEAVENDRIVE"]){
+      if(random()<.05)rows.push({skill,level:5});
+    }
+  }
+  return rows;
+}
+export function capsuleMaxMatk(game){
+  return !!game.stats?.ext?.renewalLoadout?.capsuleProcs?.star&&game.capsuleUntil?.recognized>game.time;
+}
 // Values in seconds. Each new proc refreshes its own deadline.
 export function capsuleOnHit(game,hit,damage,random){
   const fx=game.stats?.ext?.renewalLoadout?.capsuleProcs;
@@ -532,7 +557,10 @@ export function capsuleOnHit(game,hit,damage,random){
   const weapon=hit.survivorAttackKind==="weapon"||(!hit.survivorAttackKind&&hit.src===game.basicAttack&&!hit.part);
   const magic=hit.survivorAttackKind==="magic";
   let refresh=false;
-  for(const [key,ok,chance] of [["hawkeye",weapon,.03],["beast",weapon,.03],["bishop",magic,.03],["tiger",weapon,.03],["revenge",weapon,.02],["mind",magic,.02]]){
+  if(fx.star&&magic&&random()<.01){
+    (game.capsuleUntil??={}).recognized=game.time+60;
+  }
+  for(const [key,ok,chance] of [["darkLord",magic,.05],["hawkeye",weapon,.03],["beast",weapon,.03],["bishop",magic,.03],["tiger",weapon,.03],["revenge",weapon,.02],["mind",magic,.02]]){
     if(!fx[key]||!ok||random()>=chance)continue;
     (game.capsuleUntil??={})[key]=game.time+10;
     refresh=true;
@@ -554,6 +582,7 @@ export function capsuleProcStats(game,stats,traitFn){
   const active=k=>game.capsuleUntil[k]>game.time&&ctx.capsuleProcs?.[k];
   const traits={...ctx.traits},rates={...ctx.damageRates},affinity={...ctx.affinityRates};
   const values={...ctx.traitValues};
+  if(active("darkLord")){stats.int+=30;rates.matkRate+=20}
   if(active("hawkeye"))stats.dex+=200;
   if(active("beast")){values.POW+=10;rates.atkRate+=15}
   if(active("bishop")){values.SPL+=10;rates.matkRate+=15}

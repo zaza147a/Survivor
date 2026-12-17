@@ -96,7 +96,7 @@ export function twMagic({smatk=0,statusMatk,weaponMatk,otherMatk=0,amplification
 
 // Screenshot TF1/TF2 table. User confirmed Lv5 has no overrefine; +16
 // promotion ambiguity rather than substituting a different server's rules.
-export function twWeaponMatk({base,level,refine=0,bow=false,roll=0,overroll=0}){
+export function twWeaponMatk({base,level,maximize=false,refine=0,bow=false,roll=0,overroll=0}){
  if(![base,level,refine,roll,overroll].every(Number.isFinite)||base<0||!Number.isInteger(level)||level<1||level>5||!Number.isInteger(refine)||refine<0||refine>=16||roll<0||roll>=1||overroll<0||overroll>=1)return null;
  const tf1=[0,2,3,5,7,10][level],tf2=[0,3,5,8,14][level];
  const amount=bow?base:base+tf1*refine;
@@ -106,7 +106,7 @@ export function twWeaponMatk({base,level,refine=0,bow=false,roll=0,overroll=0}){
  const overmax=overcount?overcount*tf2:0;
  // Screenshot gives a single 1..TF2*overcount random interval.
  const over=overmax?1+floor(overroll*overmax):0;
- return {lo,hi,overmax,over,damage:lo+floor(roll*(hi-lo+1))+over};
+ return {lo,hi,overmax,over,damage:(maximize?hi:lo+floor(roll*(hi-lo+1)))+over};
 }
 
 // TWRO PDF pp. 2–4, 17. Monster front ATK is level + STR, not player status ATK ×2.

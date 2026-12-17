@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+export function verifyCapsuleGear(q){
+  // Independent checkpoints from TW item descriptions, not generated from the effects switch.
+  // Character level 250, six base stats at 120, refine +12 only on refinable slots.
+  const expected={
+    410254:"equipAtk=180 otherMatk=180",420236:"traits.patk=5 traits.smatk=5 affinityRates.resistRace.angel=3",
+    420199:"skillWeapons.cast=8 skillWeapons.delay=5 castHeal.fixedMs=100",19181:"skillWeapons.delay=5",
+    420194:"bonuses.flee=20 affinityRates.damageElement.all=16 affinityRates.damageElement.wind=6",
+    410215:"traitValues.POW=16 damageRates.meleeDamage=8",410213:"traitValues.CON=16 damageRates.rangedDamage=8",
+    410216:"traitValues.SPL=16 affinityRates.magicDamageRace.all=8",
+    450175:"equipAtk=80 otherMatk=80 damageRates.atkRate=8 defensePenetration.defRace.brute=30",
+    480076:"damageRates.criticalDamage=15 bonuses.critical=18 damageRates.rangedDamage=6 skillWeapons.delay=9",
+    22202:"equipAtk=50 otherMatk=60 bonuses.aspdFlat=1 castHeal.fixedMs=500 damageRates.criticalDamage=30",
+    490030:"jobBonus.str=1",490097:"jobBonus.luk=2",420106:"skillWeapons.delay=3",
+    450355:"otherMatk=250 traitValues.SPL=4 affinityRates.magicDamageSize.large=25",
+    450356:"equipAtk=250 traitValues.POW=4 affinityRates.damageSize.medium=25",
+    450537:"equipAtk=120 bonuses.critical=5 damageRates.criticalDamage=25 traitValues.CRT=4",
+    460132:"bonuses.aspdRate=5 skillWeapons.delay=5 damageRates.meleeDamage=8",
+    460077:"bonuses.aspdFlat=2 affinityRates.resistSize.all=6 damageRates.rangedDamage=7",
+    460114:"equipAtk=60 damageRates.atkRate=12 affinityRates.resistSize.all=8",
+    460030:"jobBonus.str=16 jobBonus.int=21 hpRate=1.2 affinityRates.resistElement.neutral=15",
+    480269:"equipAtk=60 affinityRates.damageRace.dragon=24 damageRates.meleeDamage=10",
+    480270:"otherMatk=60 affinityRates.magicDamageRace.demihuman=24 affinityRates.magicAttackElement.ghost=10",
+    480601:"affinityRates.magicAttackElement.undead=9 affinityRates.magicAttackElement.poison=9",
+    480175:"otherMatk=48 bonuses.aspdRate=10 affinityRates.magicAttackElement.all=8",
+    480276:"affinityRates.magicAttackElement.earth=9 affinityRates.magicDamageSize.all=10",
+    480306:"jobBonus.str=11 equipAtk=37 damageRates.atkRate=14 skillWeapons.cast=5",
+    480242:"affinityRates.magicAttackElement.wind=9 affinityRates.magicDamageSize.all=10",
+    480480:"damageRates.meleeDamage=12 damageRates.criticalDamage=12 bonuses.critical=18",
+    480070:"jobBonus.vit=3 affinityRates.resistClass.normal=9",480149:"damageRates.meleeDamage=16 damageRates.rangedDamage=16",
+    480452:"damageRates.rangedDamage=12 damageRates.criticalDamage=12 bonuses.critical=18",
+    480154:"affinityRates.magicAttackElement.dark=9 skillWeapons.delay=12",
+    480153:"bonuses.critical=8 bonuses.hit=12 bonuses.flee=12 damageRates.meleeDamage=6",
+    480088:"affinityRates.magicAttackElement.holy=9 affinityRates.magicAttackElement.neutral=9",
+    470291:"traitValues.POW=8 traitValues.SPL=8 traitValues.CON=8 castHeal.fixedMs=700",
+    470290:"defensePenetration.mdefRace.all=25 affinityRates.damageSize.all=16 castHeal.fixedMs=500",
+    470120:"jobBonus.str=12 hpRate=1.08 damageRates.atkRate=7 castHeal.fixedMs=500",
+    470098:"jobBonus.dex=18 damageRates.rangedDamage=7 skillWeapons.skills.WM_SEVERE_RAINSTORM=40",
+    470187:"equipAtk=60 affinityRates.damageRace.demon=16 damageRates.rangedDamage=10",
+    470127:"damageRates.atkRate=11 damageRates.rangedResistance=5 affinityRates.resistElement.water=10",
+    22167:"jobBonus.str=1 hpRate=1.07 bonuses.critical=7 bonuses.perfectFlee=1 castHeal.fixedMs=500",
+    15367:"hpRate=1",470129:"capsuleHp=1500 damageRates.matkRate=8 traits.smatk=4",
+    22222:"affinityRates.damageRace.demon=10 affinityRates.magicDamageRace.undead=10",
+    470095:"otherMatk=30 affinityRates.magicDamageRace.angel=16 castHeal.fixedMs=500",
+    32243:"skillWeapons.cast=20 bonuses.aspdFlat=1",420087:"castHeal.fixedMs=200",
+    19393:"skillWeapons.cast=5 affinityRates.magicAttackElement.fire=20",
+    490704:"damageRates.matkRate=10 affinityRates.magicAttackElement.all=10 skillWeapons.delay=5",
+    490804:"damageRates.meleeDamage=15 affinityRates.magicAttackElement.all=15 skillWeapons.delay=8",
+    490669:"damageRates.rangedDamage=15 skillWeapons.delay=5",491101:"damageRates.meleeDamage=10 damageRates.criticalDamage=15",
+    28502:"damageRates.criticalDamage=0",2202:"damageRates.criticalDamage=0",
+    400710:"traitValues.POW=5 traitValues.CON=5 bonuses.hit=48 damageRates.rangedDamage=28",
+    400401:"otherMatk=120 affinityRates.magicDamageElement.all=15 affinityRates.magicDamageRace.all=15"
+  };
+  const make=()=>{
+    const c=q.survivorPreviewCharacter("knight");
+    Object.assign(c,{level:250,stats:{str:120,agi:120,vit:120,int:120,dex:120,luk:120},equipped:{},inventory:[]});
+    return c;
+  };
+  function wear(c,itemId,refine,cards=[]){
+    const def=q.Ae[itemId],slot=q.ua.find(x=>x.gear===def.slot&&!c.equipped[x.id]&&q.capsuleSlotAllowed(def,x.id));
+    assert.ok(slot,String(itemId));
+    const uid="fixture-"+itemId;
+    c.inventory.push({uid,itemId,owner:c.id,refine,cards,quality:0});
+    c.equipped[slot.id]=uid;
+  }
+  assert.equal(q.baseGear.length,57);
+  assert.equal(Object.keys(expected).length,57);
+  let checked=0;
+  for(const {id,sockets} of q.baseGear){
+    const def=q.Ae[id];
+    assert.equal(def.cardSlots,sockets,String(id));
+    const c=make();
+    assert.equal(q.Ao(c,def),id!==22222,"knight restrictions "+id);
+    const canRefine=["shoes","head_top","garment","armor","shield"].includes(def.slot);
+    wear(c,id,canRefine?12:0,Array(sockets).fill(null));
+    const stats=q.K5(c),ctx=stats.ext.renewalLoadout;
+    assert.ok(ctx.complete&&ctx.equipmentIds.includes(id),String(id));
+    for(const item of expected[id].split(" ")){
+      const [key,value]=item.split("=");
+      const actual=key.split(".").reduce((o,k)=>o?.[k],ctx);
+      assert.equal(actual,Number(value),id+" "+key+" got "+actual);
+      checked++;
+    }
+    for(const rank of canRefine?[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]:[0]){
+      c.inventory[0].refine=rank;
+      const stats=q.K5(c);
+      for(const k of ["str","agi","vit","dex","luk","int","maxHp"])assert.ok(Number.isFinite(stats[k]),id+" "+rank+" "+k);
+    }
+  }
+  const scarf=make();
+  wear(scarf,28502,0);wear(scarf,2202,0);
+  assert.equal(q.K5(scarf).ext.renewalLoadout.damageRates.criticalDamage,30);
+  console.log("Built capsule checks",q.baseGear.length,checked);
+  const ids=Object.fromEntries(Object.entries(q.survivorRenewal).map(([id,row])=>[row.key,id]));
+  for(const skill of ["MG_FIREBOLT","MG_COLDBOLT","MG_LIGHTNINGBOLT","MG_THUNDERSTORM","WZ_HEAVENDRIVE"]){
+    assert.ok(q.survivorRenewal[ids[skill]]?.rank>=5,skill);
+  }
+  for(const [id,card,key,kind] of [[470098,0,"hawkeye","weapon"],[470187,0,"beast","weapon"],[470187,4123,"tiger","weapon"],[470129,0,"bishop","magic"],[470095,4168,"darkLord","magic"]]){
+    const c=make();
+    wear(c,id,13,card?[card]:[]);
+
+    const game={time:2,recomputeStats(){
+      this.stats=q.K5(c);q.capsuleProcStats(this,this.stats,q.traitBonuses);
+    }};
+    game.recomputeStats();
+    const value=()=>({hawkeye:game.stats.dex,beast:game.stats.ext.renewalLoadout.traits.atk,
+      tiger:game.stats.str,bishop:game.stats.ext.renewalLoadout.traits.matk,darkLord:game.stats.int}[key]);
+    const before=value();
+    q.capsuleOnHit(game,{survivorAttackKind:kind},1,()=>0);
+    assert.equal(value()-before,({hawkeye:200,beast:50,tiger:30,bishop:50,darkLord:30})[key],key);
+    game.time=12;q.capsuleExpire(game);
+    assert.equal(value(),before,key+" expired");
+  }
+}
