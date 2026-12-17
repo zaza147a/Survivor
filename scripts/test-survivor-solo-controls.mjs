@@ -34,6 +34,25 @@ test("ASPD toggles the panel without changing retry, speed or farming", t=>{
   assert.deepEqual(readSoloSettings(storage),before);
 });
 
+test("card and chest settings follow the promotion after reload",t=>{
+  const storage=memoryStorage(),original=globalThis.document,nodes={};
+  globalThis.document={getElementById:id=>nodes[id]??={options:[],replaceChildren(){},setAttribute(){}}};
+  t.after(()=>{if(original)globalThis.document=original;else delete globalThis.document});
+  let ui=bindSoloControls({storage});
+  ui.setJob("alchemist","alchemist");
+  ui.update({autoCards:true,priorities:{alchemist:["a"]},chestPriorities:{alchemist:["b"]}});
+  ui.setJob("genetic","alchemist");
+  assert.deepEqual(ui.preferences.priorities.genetic,["a"]);
+  assert.deepEqual(ui.preferences.chestPriorities.genetic,["b"]);
+  ui.update({autoCards:false,chestPriorities:{alchemist:["b"],genetic:["c"]}});
+  ui=bindSoloControls({storage});
+  ui.setJob("alchemist","alchemist");
+  assert.equal(ui.preferences.autoCards,true);
+  ui.setJob("genetic","alchemist");
+  assert.equal(ui.preferences.autoCards,false);
+  assert.deepEqual(ui.preferences.chestPriorities.genetic,["c"]);
+});
+
 test("remember expeditions, converters and retry after reload and import",()=>{
   const key="survivor-solo.automation.v1";
   const maps={sewer:{sourceId:"prt_sewb4",finalId:"golden_thief_bug"}};
@@ -360,7 +379,7 @@ import {canRebirth, rebirth, switchJob, firstJobs, secondParents} from "./surviv
 test("rebirth tests current Job and Base independently for every playable job",()=>{
   for (const job of [...firstJobs,...Object.keys(secondParents)]) {
     const c={job,level:99,jobLevel:50};
-    const supported=["knight","crusader","rogue","assassin","hunter","star_gladiator"].includes(job);
+    const supported=["knight","crusader","rogue","assassin","hunter","alchemist","star_gladiator"].includes(job);
     assert.equal(canRebirth(c),supported);
     assert.equal(canRebirth({...c,jobLevel:60}),supported);
     assert.equal(canRebirth({...c,level:98}),false);
@@ -371,7 +390,7 @@ test("rebirth tests current Job and Base independently for every playable job",(
 
 import {CharacterExperience,jobCap,jobCost} from "./survivor-renewal-experience.mjs";
 test("rebirth retains regular jobs and never shares their ranks, points or equipment changes",()=>{
-  for (const target of ["knight","crusader","rogue","assassin","hunter"]){
+  for (const target of ["knight","crusader","rogue","assassin","hunter","alchemist"]){
     const base=secondParents[target],original={level:99,job:target,jobLevel:50,jobExp:0,stats:{str:51},roSkills:{old:8},equipped:{weapon:"a"},jobProgress:{[base]:{level:50,skills:{oldBase:1}},mage:{level:25,skills:{fire:3}}}};
     const high=rebirth(original,target);
     assert.ok(high?.advanced);
@@ -546,10 +565,10 @@ test("traits respect the active route, Base budget, saved point caps and refunds
     const back=switchJob(JSON.parse(JSON.stringify(lower)),star?third:job,!star);
     assert.deepEqual(back.traits,c.traits);
     c.level=275;
-    for(const key of traitKeys.slice(0,3))c.traits=adjustTrait(c,key,100);
-    assert.deepEqual([c.traits.POW,c.traits.STA,c.traits.WIS],[100,100,91]);
+    for(const key of traitKeys.slice(0,3))c.traits=adjustTrait(c,key,110);
+    assert.deepEqual([c.traits.POW,c.traits.STA,c.traits.WIS],[110,110,71]);
     assert.equal(traitAllocation(c).free,0);
-    for(const POW of [-1,1.5,101,"100",Infinity]){
+    for(const POW of [-1,1.5,111,"100",Infinity]){
       assert.equal(traitBonuses({...c,traits:{POW}}).atk,0);
     }
     assert.equal(traitBonuses({...c,level:200,traits:{POW:8}}).atk,0);

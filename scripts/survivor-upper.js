@@ -2,6 +2,11 @@
 // Damage references: landgris ROCalculator skills.json. PvP, party, crafting,
 // mount and summon effects without native mechanics remain prerequisites.
 const upperAttack={
+ GN_CART_TORNADO:[0,200],GN_CARTCANNON:[0,250],GN_SPORE_EXPLOSION:[400,200],
+ BO_ACIDIFIED_ZONE_FIRE:[0,400,5],BO_ACIDIFIED_ZONE_GROUND:[0,400,5],
+ BO_ACIDIFIED_ZONE_WIND:[0,400,5],BO_ACIDIFIED_ZONE_WATER:[0,400,5],
+ BO_EXPLOSIVE_POWDER:[500,650,5],BO_MAYHEMIC_THORNS:[200,340,5],
+ BO_MYSTERY_POWDER:[1500,4000,5],BO_DUST_EXPLOSION:[500,620,5],
  RK_SONICWAVE:[550,200],RK_HUNDREDSPEAR:[600,200],RK_WINDCUTTER:[0,300],RK_IGNITIONBREAK:[0,450],
  RK_DRAGONBREATH:[0,100],RK_PHANTOMTHRUST:[0,50],RK_DRAGONBREATH_WATER:[0,100],
  LG_CANNONSPEAR:[0,120],LG_BANISHINGPOINT:[0,100],LG_SHIELDPRESS:[0,200],LG_PINPOINTATTACK:[0,100],
@@ -35,6 +40,13 @@ const upperAttack={
 // D 站繁中技能說明。三欄依序為小、中、大型。只儲存等級，條件在結算時判斷。
 const upperSizes={"DK_TWOHANDDEF": [[1, 2, 3], [2, 3, 5], [3, 5, 7], [4, 6, 9], [5, 8, 10], [6, 9, 12], [7, 11, 13], [8, 12, 15], [9, 14, 16], [10, 15, 18]], "ABC_DAGGER_AND_BOW_M": [[1, 2, 2], [2, 3, 4], [3, 5, 6], [4, 6, 8], [5, 8, 10], [6, 9, 12], [7, 11, 14], [8, 12, 16], [9, 14, 18], [10, 15, 20]], "ABC_MAGIC_SWORD_M": [[2, 2, 2], [3, 3, 3], [5, 5, 5], [6, 6, 6], [8, 8, 8], [9, 9, 9], [11, 11, 11], [12, 12, 12], [14, 14, 14], [15, 15, 15]]};
 const upperPrerequisites={
+ ...Object.fromEntries(["GN_TRAINING_SWORD","GN_CARTBOOST","GN_THORNS_TRAP","GN_BLOOD_SUCKER",
+  "GN_WALLOFTHORN","GN_CRAZYWEED","GN_DEMONIC_FIRE","GN_FIRE_EXPANSION","GN_HELLS_PLANT",
+  "GN_MANDRAGORA","GN_ILLUSIONDOPING","BO_BIONICS_M"].map(key=>[key,"尚未開放此技能的戰鬥效果"])),
+ ...Object.fromEntries(["GN_CHANGEMATERIAL","GN_MIX_COOKING","GN_S_PHARMACY","BO_BIONIC_PHARMACY"]
+   .map(key=>[key,"尚未開放製作系統"])),
+ BO_THE_WHOLE_PROTECTION:"未開放化學保護",BO_ADVANCE_PROTECTION:"未開放化學保護",
+ BO_WOODENWARRIOR:"未開放召喚",BO_WOODEN_FAIRY:"未開放召喚",BO_CREEPER:"未開放召喚",BO_HELLTREE:"未開放召喚",
  RK_DEATHBOUND:"未開放特殊反擊",LG_REFLECTDAMAGE:"未開放反射",CR_REFLECTSHIELD:"未開放反射",
  LG_FORCEOFVANGUARD:"未開放憤怒計數",LG_PRESTIGE:"防禦與魔法迴避公式待核對",LG_BANDING:"需要隊友",
  LG_PIETY:"尚未支援聖屬性鎧甲",LG_TRAMPLE:"沒有可踩除的敵方陷阱",
@@ -49,6 +61,7 @@ const upperPrerequisites={
  ...Object.fromEntries(["RG_STRIPHELM","RG_STRIPARMOR","RG_STRIPSHIELD","RG_STRIPWEAPON","GC_WEAPONCRUSH","SC_STRIPACCESSARY","ABC_STRIP_SHADOW"].map(k=>[k,"不開放卸除裝備"]))
 };
 const upperBuff={
+ GN_REMODELING_CART:{},BO_RESEARCHREPORT:{},
  RK_ENCHANTBLADE:{blade:1},RK_DRAGONTRAINING:{dragon:1},RK_RUNEMASTERY:{},LG_SHIELDSPELL:{shieldSpell:1},LG_EXEEDBREAK:{next:100},
  LG_INSPIRATION:{inspiration:1},LG_KINGS_GRACE:{grace:1},RA_FEARBREEZE:{breeze:1},RA_RANGERMAIN:{ranger:5},
  RA_TOOTHOFWUG:{fang:30},RA_RESEARCHTRAP:{int:1},RA_UNLIMIT:{ranged:50},
@@ -73,6 +86,8 @@ const upperLabels={advancedTrap:"風鷹陷阱增傷%",mastery:"天帝技能公�
  reproduceRank:"複製等級上限",shadowRank:"自動魅影唸咒等級",servant:"死侍武器等級",abyss:"深淵法球等級",
  root:"定身，魔物無 SP，技能等級",venom:"毒屬傷害增加%",shield:"裝備盾牌時 RES +",spear:"單手劍或長矛 HIT +",barrier:"防禦架式下防護罩耐久比例%"};
 function upperEffectText(k,r){
+ if(k==="GN_REMODELING_CART")return "滿載容量增至 "+(8000+500*r)+"，龍捲風每段另加 "+50*r+"% 攻擊倍率，並強化加農砲。未開放命中修正";
+ if(k==="BO_RESEARCHREPORT")return "強化強酸禁地、爆炸炸藥、混亂的荊棘與星塵炸裂";
  if(upperSizes[k])return ({DK_TWOHANDDEF:"雙手劍、雙手矛或雙手斧減傷",ABC_DAGGER_AND_BOW_M:"短劍或弓物理增傷",ABC_MAGIC_SWORD_M:"短劍或單手劍魔法增傷"})[k]+"（小／中／大）"+upperSizes[k][r-1].join("%／")+"%";
  const element=upperControl[k]?.element;
  if(element)return "將一般魔物轉為"+({Fire:"火",Earth:"地",Wind:"風",Water:"水"})[element]+"屬性";
@@ -129,7 +144,9 @@ function survivorUpperDescription(s,r){
  if(upperPrerequisites[k])return "僅作學習前置。"+upperPrerequisites[k]+"。";
  if(profile){
   const [fixed,step,scale]=profile;
-  if(k==="SC_FATALMENACE")parts.push("短劍每擊 "+120*r+"% × 2 ＝ "+240*r+"%，其他武器 "+120*r+"% × 1。每擊另加 AGI × 2，深淵匕首期間改為每擊 "+150*r+"% + AGI × 3，再依 Base 等級調整");
+  if(k==="GN_CART_TORNADO")parts.push("每擊 "+200*r+"% + 滿載重量 ÷（150 − 基本 STR，STR 最高計 120）+ 手推車改良等級 × 50%。滿載重量為 8000 + 改良等級 × 500");
+  else if(k==="GN_CARTCANNON")parts.push("基礎 "+250*r+"%，另受手推車改良、INT 與 Base 等級影響");
+  else if(k==="SC_FATALMENACE")parts.push("短劍每擊 "+120*r+"% × 2 ＝ "+240*r+"%，其他武器 "+120*r+"% × 1。每擊另加 AGI × 2，深淵匕首期間改為每擊 "+150*r+"% + AGI × 3，再依 Base 等級調整");
   else if(k==="RK_WINDCUTTER")parts.push("雙手劍每擊 "+250*r+"% × 2，矛為遠距 "+400*r+"% × 1，其他武器 "+300*r+"% × 1，依 Base 等級調整");
   else if(k==="RK_DRAGONBREATH"||k==="RK_DRAGONBREATH_WATER")parts.push("依目前 HP、技能等級、Base 等級與龍駕馭計算，尚無可消耗的 SP，SP 項為 0");
   else if(k==="SC_FEINTBOMB")parts.push("依技能等級、DEX、Job 等級與 Base 等級計算");
@@ -137,6 +154,10 @@ function survivorUpperDescription(s,r){
   else if(k==="LG_RAGEBURST")parts.push("3000% + 已損失 HP × 1%，依 Base 等級調整");
   else parts.push((s.magic?"魔法":"物理")+"攻擊，基礎 "+(fixed+r*step)+"%"+(scale?" + "+upperTrait(k,s)+" × "+scale:"")+(upperFixedLevel.has(k)?"":"，依 Base 等級調整"));
   const hits=survivorRenewalValue(s.hits,r,1);
+  if(k==="GN_CARTCANNON")parts.push("未開放砲彈屬性與改良命中修正");
+  if(k==="GN_SPORE_EXPLOSION")parts.push("未開放孢子附加狀態與召喚加成");
+  if(k.startsWith("BO_ACIDIFIED_ZONE_"))parts.push("僅計直接攻擊，未開放地面殘留效果");
+  if(k==="BO_MYSTERY_POWDER")parts.push("未開放粉末附加狀態");
   if(k!=="SHC_IMPACT_CRATER"&&Math.abs(hits)>1)parts.push(hits>0?hits+" 段獨立計傷，每段套用上述倍率":"總傷分 "+(-hits)+" 段顯示");
   if(s.area)parts.push("範圍 "+survivorRenewalValue(s.area,r)+" m");
  }else{
@@ -183,7 +204,7 @@ function upperDuration(s,r){
  const ms=survivorRenewalValue(s.duration,r);
  return ms>0?ms/1000:s.control?5:30;
 }
-function survivorUsesAP(g){return ["dragon_knight","imperial_guard","windhawk","shadow_cross","abyss_chaser","sky_emperor"].includes(g.stats.ext?.renewalLoadout?.upperJob)}
+function survivorUsesAP(g){return ["dragon_knight","imperial_guard","windhawk","shadow_cross","abyss_chaser","sky_emperor","biolo"].includes(g.stats.ext?.renewalLoadout?.upperJob)}
 function survivorAP(g){
  const n=g.charExp?.upperAP;
  return Number.isInteger(n)?Math.max(0,Math.min(200,n)):0;
@@ -416,7 +437,30 @@ function upperRatio(g,s,r,profile,race){
  // entries below use its own BLV/100 convention, including at Base 99.
  if(upperFixedLevel.has(k))return (value+(k==="RA_WUGBITE"&&r===5?100:0))/100;
  const renewal=(percent,divisor=100)=>(level>99?Math.floor(percent*level/divisor):percent)/100;
+ if(k.startsWith("BO_")){
+  if(upperActive(g,"BO_RESEARCHREPORT")){
+   if(k.startsWith("BO_ACIDIFIED_ZONE_")){
+    value+=Math.floor(value/2);
+    if(race==="Formless"||race==="Plant")value+=Math.floor(value/2);
+   }
+   if(k==="BO_EXPLOSIVE_POWDER")value+=100*r;
+   if(k==="BO_MAYHEMIC_THORNS")value+=200;
+   if(k==="BO_DUST_EXPLOSION")value+=50+210*r;
+  }
+  return renewal(value);
+ }
  switch(k){
+  case "GN_CART_TORNADO":{
+   // Solo assumes a full cart. status_calc_cart_weight and carttornado.cpp use
+   // tenths of a weight unit and the character's unmodified STR.
+   const cart=learned("GN_REMODELING_CART"),capacity=8000+500*cart;
+   return (value+Math.floor(capacity/(150-Math.min(ctx.baseStr,120)))+50*cart)/100;
+  }
+  case "GN_CARTCANNON":{
+   const cart=learned("GN_REMODELING_CART");
+   return renewal((250+20*cart)*r+Math.floor(2*stats.int/(6-cart)));
+  }
+  case "GN_SPORE_EXPLOSION":return renewal(value);
   case "RK_PHANTOMTHRUST":return renewal(value+10*learned("KN_SPEARMASTERY"),150);
   case "LG_PINPOINTATTACK":return renewal(value+5*stats.agi,120);
   case "LG_HESPERUSLIT":return renewal((upperActive(g,"LG_INSPIRATION")?450:300)*r+Math.floor(stats.vit/6));

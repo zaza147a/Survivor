@@ -68,6 +68,8 @@ export function soloSettings(value = {}) {
     speed: [1, 2, 3].includes(value?.speed) ? value.speed : 1,
     mode: MODES.includes(value?.mode) ? value.mode : "off",
     autoCards: value?.autoCards === true,
+    ...(record(value?.autoByJob)?{autoByJob:Object.fromEntries(Object.entries(value.autoByJob)
+      .filter(([key,v])=>validId(key)&&key!=="__proto__"&&typeof v==="boolean"))}:{}),
     retry: value?.retry === true,
     ...(record(value?.expeditions)?{expeditions:normalizeExpeditions(value.expeditions)}:{}),
     priorities: normalizePriorities(value?.priorities),
@@ -556,7 +558,24 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
   const stop = select("solo-stop-retry");
   const pace=select("solo-pace");
   pace.onclick=()=>update({panelCollapsed:!preferences.panelCollapsed});
+  let activeJob;
+  // The shared card/chest switch and both rule sets follow the current promotion.
+  function setJob(job,legacy){
+    if(!validId(job)||job===activeJob)return;
+    activeJob=job;
+    const saved=preferences.autoByJob??{default:preferences.autoCards};
+    const patch={autoCards:saved[job]??saved.default??false,autoByJob:saved};
+    if(!Object.hasOwn(saved,job)&&job!==legacy){
+      for(const key of ["priorities","aspectPriorities","skillRules","chestPriorities","chestRules"]){
+        const map=preferences[key];
+        if(!Object.hasOwn(map,job)&&Object.hasOwn(map,legacy))patch[key]={...map,[job]:map[legacy]};
+      }
+    }
+    update(patch);
+  }
   function update(record) {
+    if(activeJob&&typeof record.autoCards==="boolean")
+      record={...record,autoByJob:{...(record.autoByJob??preferences.autoByJob),[activeJob]:record.autoCards}};
     preferences = soloSettings({...preferences, ...record});
     pace.setAttribute("aria-expanded",String(!preferences.panelCollapsed));
     speed.value = String(preferences.speed);
@@ -579,7 +598,7 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
   quickRetry.onclick = () => setRetry(!preferences.retry);
   for (const input of [retry,stop]) input.onchange = () => setRetry(input.checked);
   update({});
-  return {get preferences() { return preferences; }, update};
+  return {get preferences() { return preferences; }, update, setJob};
 }
 
  // Only fresh, identified, unmodified drops are eligible. Unknown prices are kept.

@@ -157,7 +157,15 @@ function survivorRememberExpedition(id,patch){
   if(!survivorUi||!id||id==="dev")return;
   survivorUi.update({expeditions:{...survivorUi.preferences.expeditions,[id]:{...survivorExpeditionSettings(id),...patch}}});
 }
+function survivorSelectCardJob(character,legacy){
+  const job=character.upperJob??(character.emperor?"star_emperor":
+    character.advanced?"high_"+character.rebirthJob+"_"+character.job:legacy);
+  survivorUi.setJob(job,legacy);
+  return job;
+}
 function survivorApplyBattleOptions(game,previous,characterId,savedElements,retrySeconds) {
+  const character=st(characterId)??Ht;
+  if(character)game.survivorCardJob=survivorSelectCardJob(character,game.classDef.id);
   if(survivorNormalRun(game)){
     game.survivorLoot={previous};
     game.survivorSettingsId=characterId;
@@ -260,7 +268,7 @@ function survivorSkillOptionsIds(context) {
 
 function survivorPreferredSkill(game, offers, idOf) {
   const preferences = survivorUi.preferences;
-  const job = game.classDef.id;
+  const job = game.survivorCardJob??game.classDef.id;
   return pickSoloBuild(offers, soloPriority(preferences, job), soloRules(preferences, job),
     offer => survivorPriorityId(idOf(offer), game));
 }
@@ -269,7 +277,7 @@ function survivorBanned(game, id) {
   if (!survivorCardRun(game)) return false;
   const base = survivorPriorityId(id, game);
   return game.banished.has(id) || game.banished.has(base)
-    || !soloAllowsSkill(soloRules(survivorUi.preferences, game.classDef.id), base);
+    || !soloAllowsSkill(soloRules(survivorUi.preferences, game.survivorCardJob??game.classDef.id), base);
 }
 
 function survivorFreeCardActions(game) {
@@ -278,7 +286,7 @@ function survivorFreeCardActions(game) {
 }
 
 function survivorChooseLevelCard(game, hand) {
-  const rules = soloRules(survivorUi.preferences, game.classDef.id);
+  const rules = soloRules(survivorUi.preferences, game.survivorCardJob??game.classDef.id);
   // A saved hand may predate the cap. Keep mixed upgrades with other useful parts.
   const capped=card=>{
     const w=game.weapons?.find(row=>row.id===card.id);
@@ -289,7 +297,7 @@ function survivorChooseLevelCard(game, hand) {
       && soloAllowsSkill(rules, survivorPriorityId(card.id, game), card.rank),
     pick: cards => {
       const preferred=survivorPreferredSkill(game,cards,card=>card.id);
-      const order=survivorUi.preferences.aspectPriorities?.[game.classDef.id]??[];
+      const order=survivorUi.preferences.aspectPriorities?.[game.survivorCardJob??game.classDef.id]??[];
       return pickSkillUpgrade(cards,preferred,rules,order,card=>survivorPriorityId(card.id,game))??dE(game,cards);
     },
     redraw: allows => game.rollChoices(allows),
@@ -493,7 +501,7 @@ function survivorRenderSkillOptions(focusId) {
     return;
   }
   if(support){survivorRenderSupportOptions(character,game,help,panel,list,reset);return;}
-  const job = (game?.classDef ?? Oc(character)).id;
+  const job = survivorSelectCardJob(character,(game?.classDef ?? Oc(character)).id);
   const items = chest ? new Map(Object.values(Rs).map(item => [
     item.id, {name: d(item.name), icon: Li(item.slot, item.id)},
   ])) : coffeeReadJob(character.job, () => {
@@ -659,7 +667,7 @@ function survivorAutoDeity(game, skills) {
 
 function survivorChestBans(game) {
   if (!survivorCardRun(game)) return game.banishedItems;
-  const rules = soloRules(survivorUi.preferences, game.classDef.id, "chest");
+  const rules = soloRules(survivorUi.preferences, game.survivorCardJob??game.classDef.id, "chest");
   const bans=soloChestBans(game.runItems.slots,rules,game.banishedItems);
   for(const {item,vals} of game.runItems.slots.values()){
     const def=Rs[item];
@@ -687,7 +695,7 @@ function survivorChestBans(game) {
 
 function survivorChooseChestCard(game, hand) {
   const preferences = survivorUi.preferences;
-  const job = game.classDef.id;
+  const job = game.survivorCardJob??game.classDef.id;
   const rules = soloRules(preferences, job, "chest");
   const priority = soloPriority(preferences, job, "chest");
   const opts = game.chestOpts();

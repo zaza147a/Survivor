@@ -27,7 +27,7 @@ const buffs={SKE_MIDNIGHT_KICK:"SKE_ENCHANTING_SKY",
 };
 const races={DK_DRAGONIC_AURA:"Angel",SHC_FATAL_SHADOW_CROW:"Dragon",IG_JUDGEMENT_CROSS:"Plant",IG_GRAND_JUDGEMENT:"Insect",SKE_ALL_IN_THE_SKY:"Demon",ABC_ABYSS_STRIKE:"Angel"};
 function setup(key,ex){
- const ctx={level:237,traitValues:{POW:55,SPL:41,CON:37},traits:{patk:25},mainWeapon:{itemId:1},shieldGear:{weight:85,refine:11},
+ const ctx={level:237,baseStr:90,traitValues:{POW:55,SPL:41,CON:37},traits:{patk:25},mainWeapon:{itemId:1},shieldGear:{weight:85,refine:11},
   weaponType:key==="RK_WINDCUTTER"?"2hSword":key==="SC_FATALMENACE"?"Dagger":"Bow"};
  const passives=Object.fromEntries(Object.values(rows).map(s=>[s.id,s.max]));
  passives.ro_ht_steelcrow=10;
@@ -61,11 +61,35 @@ for(const [id,[n,values]] of Object.entries(expected)){
 console.log(total,"checks",failures.length,"failed",failures.filter(x=>x.r===1).map(x=>x.id));
 if(failures.length)console.log(failures.slice(0,3));
 assert.equal(failures.length,0);
+{
+ const g=setup("BO_RESEARCHREPORT",false);
+ g.survivorRenewalBuffs.set("ro_bo_researchreport",{until:2});
+ for(const [key,percent] of [["BO_EXPLOSIVE_POWDER",4525],["BO_MAYHEMIC_THORNS",2375],["BO_DUST_EXPLOSION",4975]]){
+   assert.equal(upperProfile(g,rows[key],5).ratio,Math.floor(percent*2.37+1e-8)/100,key);
+ }
+ for(const race of ["Plant","Formless","Demon"]){
+   const percent=race==="Demon"?3412:5118;
+   assert.equal(upperProfile(g,rows.BO_ACIDIFIED_ZONE_WATER,5,race).ratio,Math.floor(percent*237/100)/100,race);
+ }
+}
+// Full cart, actual learned rank, floor division and 120 base STR ceiling.
+for(const [baseStr,cart,percent] of [[1,1,307],[90,5,625],[120,5,800],[130,5,800]]){
+ const g=setup("GN_CART_TORNADO",false);
+ Object.assign(g.stats.ext.renewalLoadout,{baseStr,upperRanks:{ro_gn_remodeling_cart:cart}});
+ g.stats.str=200;
+ const profile=upperProfile(g,rows.GN_CART_TORNADO,1);
+ assert.equal(profile.hits,3);
+ assert.equal(profile.ratio,percent/100);
+}
 const references=new Set(Object.keys(expected).map(id=>id.split("(")[0]));
 // Other direct attacks use rAthena renewal at 1c3305835acb7387463b9e1395c2b58082bc8a1b.
 // Compute fixture percentages separately from the skill dispatcher and its tables.
 const floor=Math.floor,lv=(x,d=100)=>floor(x*237/d);
 const formulas={
+ GN_CART_TORNADO:r=>200*r+175+250,GN_CARTCANNON:r=>lv(350*r+152),GN_SPORE_EXPLOSION:r=>lv(400+200*r),
+ BO_EXPLOSIVE_POWDER:r=>lv(775+650*r),BO_MAYHEMIC_THORNS:r=>lv(475+340*r),
+ BO_MYSTERY_POWDER:r=>lv(1775+4000*r),BO_DUST_EXPLOSION:r=>lv(775+620*r),
+ ...Object.fromEntries(["FIRE","GROUND","WATER","WIND"].map(element=>["BO_ACIDIFIED_ZONE_"+element,r=>lv(400*r+275)])),
  RK_PHANTOMTHRUST:r=>lv(50*r+100,150),
  LG_PINPOINTATTACK:r=>lv(100*r+405,120),LG_RAGEBURST:()=>lv(3000+2346),
  LG_MOONSLASHER:r=>lv(120*r+400),LG_HESPERUSLIT:r=>lv(300*r+14),

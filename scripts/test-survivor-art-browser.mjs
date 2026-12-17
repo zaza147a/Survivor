@@ -3,7 +3,7 @@
 import {createRequire} from "node:module";
 import {readFileSync,statSync} from "node:fs";
 import {createServer} from "node:http";
-import {resolve,extname} from "node:path";
+import {sep,resolve,extname} from "node:path";
 import assert from "node:assert/strict";
 import {once} from "node:events";
 const {chromium}=createRequire(import.meta.url)("playwright");
@@ -12,7 +12,7 @@ const types={".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",
 const server=createServer((req,res)=>{
   const path=new URL(req.url,"http://localhost").pathname;
   const file=resolve(root,"."+(path==="/" ? "/index.html":path));
-  if(!file.startsWith(root+"/")||!statSync(file,{throwIfNoEntry:false})?.isFile()){
+  if(!file.startsWith(root+sep)||!statSync(file,{throwIfNoEntry:false})?.isFile()){
     res.writeHead(404).end();return;
   }
   res.setHeader("Content-Type",types[extname(file)]??"application/octet-stream");
@@ -49,7 +49,7 @@ try {
     }
     return [item("body").options.length,icons];
   });
-  assert.deepEqual(choices,[17,231]);
+  assert.deepEqual(choices,[20,269]);
   await el("body").selectOption("sky_emperor");
   await el("sex").selectOption("f");
   await el("visual").selectOption("ske_rising_sun");
@@ -113,8 +113,8 @@ try {
     return {bodies,poses,count,failed};
   });
   console.log(result);
-  assert.equal(result.bodies,34);
-  assert.equal(result.count,463);
+  assert.equal(result.bodies,40);
+  assert.equal(result.count,558);
   assert.deepEqual(result.failed,[]);
   assert.deepEqual(errors,[]);
 } finally {await browser.close();server.close()}

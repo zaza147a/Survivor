@@ -3,11 +3,13 @@ import {validateSkillAllocation,effectiveSkillRanks,availableJobs,trySkillRank,p
 export const firstJobs = Object.freeze(["swordsman","mage","archer","acolyte","thief","merchant","taekwon","ninja","gunslinger"]);
 export const secondParents = Object.freeze({knight:"swordsman",crusader:"swordsman",wizard:"mage",sage:"mage",hunter:"archer",bard:"archer",dancer:"archer",priest:"acolyte",monk:"acolyte",assassin:"thief",rogue:"thief",blacksmith:"merchant",alchemist:"merchant",star_gladiator:"taekwon",soul_linker:"taekwon"});
 export const upperRoutes={
+  alchemist:["genetic","biolo"],
   knight:["rune_knight","dragon_knight"], crusader:["royal_guard","imperial_guard"],
   hunter:["ranger","windhawk"], assassin:["guillotine_cross","shadow_cross"],
   rogue:["shadow_chaser","abyss_chaser"], star_gladiator:["star_emperor","sky_emperor"]
 };
 export const upperNames={
+  genetic:"基因學者",biolo:"生命締造者",
   rune_knight:"盧恩騎士",dragon_knight:"盧恩龍爵",royal_guard:"皇家禁衛隊",imperial_guard:"帝國聖衛軍",
   ranger:"遊俠",windhawk:"風鷹狩獵者",guillotine_cross:"十字斬首者",shadow_cross:"十字影武",
   shadow_chaser:"魅影追蹤者",abyss_chaser:"深淵追跡者",star_emperor:"拳皇",sky_emperor:"天帝"
@@ -56,6 +58,7 @@ export function saveCurrentJob(character) {
   return {...old,[id]:{...previous,...copy,...(character.upperJob?{upperJob:character.upperJob,traits:{...character.traits},priorJobLevel:character.priorJobLevel}:{}),level:character.jobLevel??previous.level,exp:character.jobExp??0,skills:structuredClone(character.roSkills??previous.skills),stats:structuredClone(character.stats??previous.stats),equipment:structuredClone(character.equipped??previous.equipment)}};
 }
 export const advancedNames=Object.freeze({
+  merchant:"進階商人",alchemist:"創造者",
   swordsman:"進階劍士",thief:"進階盜賊",archer:"進階弓箭手",
   knight:"騎士領主",crusader:"聖殿十字軍",assassin:"十字刺客",rogue:"神行太保",hunter:"神射手"
 });
@@ -218,9 +221,8 @@ export function canRebirth(c){
   return Number.isInteger(c?.level)&&c.level>=99&&Number.isInteger(c.jobLevel)&&c.jobLevel>=50&&availableRebirths(c).length>0;
 }
 
-// Base 200..275, indexed exactly as ROCalculator's TStatusPoint array.
-// https://landgris.github.io/ROCalculator/ (including the irregular 257..259 entries).
-const traitBudgets=[7,10,13,16,19,26,29,32,35,38,45,48,51,54,57,64,67,70,73,76,83,86,89,92,95,102,105,108,111,114,121,124,127,130,133,140,143,146,149,152,159,162,165,168,171,178,181,184,187,190,197,200,203,206,209,216,219,221,224,227,235,238,241,244,247,254,257,260,263,266,273,276,279,282,285,292];
+// rAthena 1c330583 db/re/statpoint.yml, Base 200..275 plus the job-change grant.
+const traitBudgets=[7,10,13,16,19,26,29,32,35,38,45,48,51,54,57,64,67,70,73,76,83,86,89,92,95,102,105,108,111,114,121,124,127,130,133,140,143,146,149,152,159,162,165,168,171,178,181,184,187,190,197,200,203,206,209,216,219,222,225,228,235,238,241,244,247,254,257,260,263,266,273,276,279,282,285,292];
 export const traitKeys=["POW","STA","WIS","SPL","CON","CRT"];
 export function traitAllocation(c){
   const route=upperRoutes[c.job];
@@ -229,17 +231,17 @@ export function traitAllocation(c){
   const values=Object.fromEntries(traitKeys.map(key=>[key,c.traits?.[key]??0]));
   const points=Object.values(values);
   const spent=points.reduce((sum,n)=>sum+(Number.isInteger(n)?n:0),0);
-  if(spent>budget||points.some(n=>!Number.isInteger(n)||n<0||n>100))
+  if(spent>budget||points.some(n=>!Number.isInteger(n)||n<0||n>110))
     return {budget,free:budget,values:Object.fromEntries(traitKeys.map(key=>[key,0]))};
   return {budget,free:budget-spent,values};
 }
 export function adjustTrait(c,key,delta){
   const {budget,values,free}=traitAllocation(c);
   if(!budget||!traitKeys.includes(key)||!Number.isInteger(delta))return null;
-  const value=Math.max(0,Math.min(100,values[key]+free,values[key]+delta));
+  const value=Math.max(0,Math.min(110,values[key]+free,values[key]+delta));
   return value===values[key]?null:{...values,[key]:value};
 }
-const highStatJobs={swordsman:"swordman_high",archer:"archer_high",thief:"thief_high",
+const highStatJobs={merchant:"merchant_high",alchemist:"creator",swordsman:"swordman_high",archer:"archer_high",thief:"thief_high",
   knight:"lord_knight",hunter:"sniper",assassin:"assassin_cross",rogue:"stalker",crusader:"paladin"};
 export function renewalJobGrowth(c,table){
   const high=advancedActive(c);

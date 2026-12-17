@@ -329,7 +329,7 @@ function survivorSkillDetails(id, rank = 1) {
     if(skill.kind==="highUtility")return "僅作學習前置。"+survivorHighPrerequisites[skill.key]+"。";
     const text=survivorHighText[skill.key](rank);
     if(!skill.ratio)return text;
-    const rate=survivorRenewalValue(skill.ratio,rank),n=skill.hits;
+    const rate=survivorRenewalValue(skill.ratio,rank),n=survivorRenewalValue(skill.hits,rank,1);
     const scaling=["LK_SPIRALPIERCE","SN_SHARPSHOOTING","PA_PRESSURE","ASC_BREAKER","ASC_METEORASSAULT","PA_SHIELDCHAIN","SJ_SOLARBURST","SJ_FULLMOONKICK"].includes(skill.key)?"，另乘 Base 等級 ÷ 100":"";
     if(skill.key==="SJ_PROMINENCEKICK")return text+"　首段 "+rate+"%，追加火屬性 100%";
     const summary=n>1?n+" 段 × "+rate+"% ＝ "+(n*rate)+"%":n<0?"總計 "+rate+"%（分 "+(-n)+" 段顯示）":rate+"%";
@@ -3778,6 +3778,11 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       }
       const shield=skill.key==="PA_SHIELDCHAIN"&&game.stats.ext?.renewalLoadout?.shieldGear;
       if(shield)multiplier+=(Math.floor(shield.weight)+4*shield.refine)/100;
+      if(skill.key==="CR_ACIDDEMONSTRATION"){
+        const vit=survivorOriginalMonster(enemy)?.Vit;
+        if(!Number.isFinite(vit))continue;
+        multiplier+=(game.stats.int+vit)/100;
+      }
       if(skill.key==="ASC_BREAKER")multiplier+=(game.stats.str+game.stats.int)/100;
       if(["LK_SPIRALPIERCE","SN_SHARPSHOOTING","PA_PRESSURE","ASC_BREAKER","ASC_METEORASSAULT","PA_SHIELDCHAIN"].includes(skill.key))multiplier*=(game.charExp?.level??99)/100;
       if(skill.key==="LK_HEADCRUSH")survivorGunBleeding(game,enemy,rank,10,ge,weapon.id,.5);
@@ -4525,7 +4530,7 @@ function survivorCappedAspect(game,w,key){
 }
 function survivorAspectCaps(game,id){
   if(!survivorCardRun(game))return;
-  return soloRules(survivorUi.preferences,game.classDef.id)[survivorPriorityId(id,game)]?.aspectCaps;
+  return soloRules(survivorUi.preferences,game.survivorCardJob??game.classDef.id)[survivorPriorityId(id,game)]?.aspectCaps;
 }
 function survivorWithinAspectCaps(game,card){
   if(!card.upgrade)return true;

@@ -54,6 +54,15 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      if(!cap)result.push([key,"permanent"]);continue;
    }
    if(kind==="upperPassive"){
+     if(key==="GN_REMODELING_CART"){
+       if(g.stats.ext.renewalLoadout.baseStr!==learned.stats.str)throw Error("cart base STR");
+       const tornado=upperProfile(g,survivorRenewal.ro_gn_cart_tornado,10);
+       if(tornado.ratio!==(2250+Math.floor(10500/(150-Math.min(120,learned.stats.str))))/100)throw Error("full cart");
+       const cannon=survivorRenewal.ro_gn_cartcannon;
+       const damage=250+20*max+Math.floor(2*g.stats.int/(6-max));
+       if(upperProfile(g,cannon,1).ratio!==Math.floor(damage*200/100)/100)throw Error("cart passive");
+       result.push([key,"passive"]);continue;
+     }
      const [field,n]=Object.entries(upperBuff[key])[0];
      if(!(g.stats.ext.upper?.[field]>=n*max))throw Error("passive "+field);
      result.push([key,"passive"]);continue;
