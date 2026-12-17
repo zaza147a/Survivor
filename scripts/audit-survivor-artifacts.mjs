@@ -117,6 +117,16 @@ export function auditArtifacts(q,app,events){
     game.recomputeStats();
     q.setChestUi({preferences:{chestRules:{},chestPriorities:{},skillRules:{},priorities:{}}});
     assert.deepEqual([...q.Rs.e_critdmg.range],[.06,.12]);
+    const checkFallback=(blocked,next)=>{
+      const job=game.classDef.id;
+      const prefs={autoCards:true,chestRules:{[job]:{[blocked]:{star:true}}},chestPriorities:{[job]:[blocked,next]},skillRules:{},priorities:{}};
+      q.setChestUi({preferences:prefs});
+      const hand=[blocked,next].map(item=>({item,slot:q.Rs[item].slot,quality:2,value:q.Rs[item].range[0]}));
+      assert.equal(q.survivorChooseChestCard(game,hand),hand[1],blocked+" must yield to "+next);
+      assert.ok(!game.rollChest().some(card=>card.item===blocked));
+      const fresh=q.survivorChooseChestCard(game,hand.slice(0,1));
+      assert.ok(fresh&&!game.chestOpts().banished.has(fresh.item),"redraw when only capped offers remain");
+    };
     use("p_dmg",Array(4).fill(.4));
     use("e_dmg",Array(5).fill(.2));
     use("b_dmg",[.3]);
@@ -127,6 +137,7 @@ export function auditArtifacts(q,app,events){
     assert.ok(Math.abs(game.damageMultiplier()-4)<1e-8);
     for(const id of ["p_dmg","e_dmg","b_dmg"])assert.ok(game.chestOpts().banished.has(id));
     assert.ok(!game.chestOpts().banished.has("g_binding"));
+    for(const id of ["p_dmg","e_dmg","b_dmg"])checkFallback(id,"g_binding");
     game.runItems.slots.clear();
     use("e_critdmg",Array(4).fill(.12));
     assert.equal(game.stats.ext.runCritical,48);
@@ -140,11 +151,14 @@ export function auditArtifacts(q,app,events){
     assert.equal(game.stats.ext.runCritical,220);
     assert.ok(Math.abs(game.stats.critMult-plain.critMult-2.2)<1e-8);
     assert.ok(game.chestOpts().banished.has("e_critdmg"));
+    checkFallback("e_critdmg","p_hp");
     game.runItems.slots.clear();
     use("e_surprise",[.2,.2,.2]);
     use("b_plenty",[.15,.15]);
     assert.equal(game.stats.ext.runDrop,.9);
     use("b_plenty",[.15,.15,.2]);
+    checkFallback("e_surprise","b_plenty");
+    checkFallback("p_discovery","b_plenty");
     assert.equal(game.stats.ext.runDrop,1);
     game.runItems.slots.clear();
     use("b_plenty",Array(12).fill(.15));
