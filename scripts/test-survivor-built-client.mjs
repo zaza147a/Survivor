@@ -93,7 +93,7 @@ assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8').replaceAll('coffeeUseJob','svCoreUseJob');
 source += '\nexport const survivorAudit={survivorOccupiedHead,survivorHeadLabel,survivorDropPreview,kn,Rs,f7,survivorChooseChestCard,survivorChooseLevelCard,setChestUi:ui=>{survivorUi=ui},survivorTreeEffect,rollRenewalEquipmentQuality,survivorMonsterCatalog,survivorMonsterMapping,survivorMonsterRange,survivorMonsterInterval,La,_e,ao,survivorJobPool,survivorPreviewJobs,RenewalMvpScheduler,survivorMvpRows,survivorIncomingWeaponDefense,survivorElementGroups,renewalDefenseDamage,survivorSkillCanCrit,survivorWaveDef,survivorStageInfo,Ho,qw,Wn,pb,UU,survivorTradeQuote,survivorOriginalHitElement,survivorAttributeTable,survivorApplyMonsterSpawnStats,sourceMapFinalCandidates,survivorMapSheets,expMonster,expPercent,survivorMonsterExperience,Wi,Zr,xh,BI,XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,WU,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
-source += '\nObject.assign(survivorAudit,{Rw,Pt,survivorMvpCard,survivorAttachRecovery,survivorSetRenewalBuff,survivorBuffBlocksRefresh});';
+source += '\nObject.assign(survivorAudit,{Am,gl,Ri,Rw,Pt,survivorMvpCard,survivorAttachRecovery,survivorSetRenewalBuff,survivorBuffBlocksRefresh});';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -338,6 +338,7 @@ const manifest=json('manifest.json');
 
 q.re.icons=new Map(Object.entries(manifest.icons));
 q.survivorRegisterSourceSkills();
+
 {
   for(const id of ["hiding","cloaking"]){
     assert.equal(q.we[id].kind,"utility");
@@ -904,6 +905,25 @@ const empty=q.Mn.EMPTY;
 const dirs=Array.from({length:8},()=>Array(128).fill(empty));
 const sheet={loaded:true,textures:[empty],frames:[],action:()=>({delay:100,dirs,sounds:{}})};
 q.re.sheet=()=>sheet;q.re.sheetInfo=q.re.sheet;q.re.loadSheets=async()=>{};q.re.manifest=manifest;
+// The same affix values must reach combat, equipment rows and hover details.
+for(const retired of ["bonus.text(ed(", "Refinado +{n}: ×{m}", "function ed(a){return 1+P_", ".04,.04,.04,.04,.06,.06,.06,.12,.12,.12", "wk-chance"])
+  assert.ok(!source.includes(retired),"obsolete refine UI: "+retired);
+{
+  const affixes=[{stat:"int",value:5},{stat:"agi",value:4},{stat:"str",value:4}];
+  const item={itemId:2303,quality:4,tier:1,cards:[],affixes};
+  for(const refine of [0,1,5,10,14,15,20]){
+    const gear={...item,refine},stats={int:0,agi:0,str:0};
+    for(const bonus of q.Ri(gear))bonus.apply(stats,1);
+    assert.deepEqual(stats,{int:5,agi:4,str:4});
+    const row=q.Am(gear),tip=q.gl(gear);
+    assert.ok(tip.includes(row));
+    assert.deepEqual([...row.matchAll(/\+(\d+)/g)].map(m=>Number(m[1])),[5,4,4],"affix values at +"+refine);
+    assert.ok(!tip.includes("×"));
+    if(refine)assert.ok(tip.includes("+"+refine+" "));
+    if(refine===14)assert.equal(q.kn(gear).def,49);
+  }
+}
+
 q.Is.prototype.setStageMood=()=>{};
 q.re.maps.set(q.pt.prontera.map,map);
 const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new q.be,canvas:document.createElement('canvas'),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};

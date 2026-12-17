@@ -2,7 +2,7 @@
 import {createRequire} from "node:module";
 import {readFileSync,statSync} from "node:fs";
 import {createServer} from "node:http";
-import {resolve,extname} from "node:path";
+import {resolve,extname,sep} from "node:path";
 import assert from "node:assert/strict";
 import {once} from "node:events";
 const {chromium}=createRequire(import.meta.url)("playwright");
@@ -13,13 +13,15 @@ let broken,permanent=false;
 const server=createServer((req,res)=>{
   const path=new URL(req.url,"http://localhost").pathname;
   const file=resolve(root,"."+(path==="/" ? "/index.html":path));
-  if(!file.startsWith(root+"/")||!statSync(file,{throwIfNoEntry:false})?.isFile()){
+  if(!file.startsWith(root+sep)||!statSync(file,{throwIfNoEntry:false})?.isFile()){
     res.writeHead(404).end();return;
   }
   if(path.startsWith("/assets/start-")){
     const count=(attempts.get(path)??0)+1;
     attempts.set(path,count);
     broken??=path;
+    // Keep the fault-injected pack uncached so the next load reaches the 404.
+    res.setHeader("Cache-Control",path===broken?"no-store":"public, max-age=3600");
     if(path===broken&&(permanent||count===1)){
       res.writeHead(permanent?404:503).end();return;
     }
@@ -48,6 +50,7 @@ try{
   await page.reload({waitUntil:"domcontentloaded"});
   await page.locator("#sp-play").filter({hasText:"素材版本已更新"}).waitFor();
   assert.equal(attempts.get(broken),3);
+  assert.equal(attempts.size,1,"healthy startup packs should be reused");
   permanent=false;
   await page.locator("#sp-play").click();
   await ready();

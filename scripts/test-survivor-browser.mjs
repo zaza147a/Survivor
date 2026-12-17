@@ -15,14 +15,13 @@ const comboPrerequisites={
  beast_strafing:['double_strafe','ro_sl_hunter'],
  chain_combo:['ro_mo_tripleattack'],
  combo_finish:['ro_mo_tripleattack','chain_combo'],
- grimtooth:['hiding'],raid:['hiding'],
  ro_nj_issen:['ninja_soul'],esma:['estun'],
  counter_kick:['ro_tk_readycounter'],heel_drop:['ro_tk_readydown'],
  tornado_kick:['ro_tk_readystorm'],roundhouse:['ro_tk_readyturn'],
  brandish_spear:['peco'],ro_wz_sightrasher:['sight'],
 };
 const damageCases=new Set(['ro_pr_turnundead','magnus_exorcismus','ro_gs_bullseye','asura_strike','meteor_storm',
- 'bash','magnum','arrow_repel','arrow_shower','holy_light','acid_terror','sonic_blow',
+ 'grimtooth','raid','bash','magnum','arrow_repel','arrow_shower','holy_light','acid_terror','sonic_blow',
  'venom_knife','ro_ba_musicalstrike','holy_cross','shield_boomerang','shield_charge',
  'ro_dc_throwarrow','desperado','ro_gs_dust','ro_gs_fullbuster','rapid_shower','spread_attack',
  'tracking','blitz_beat','phantasmic_arrow','bowling_bash','charge_attack','pierce','spear_boomerang',
@@ -142,10 +141,10 @@ try{
    await job.selectOption(entry.id);
    const cards=await page.locator('#survivor-preview-skills button[data-skill]').evaluateAll(xs=>xs.map(x=>({id:x.dataset.skill,name:x.querySelector('strong')?.textContent,enabled:!x.disabled,icon:x.querySelector('img')?.getAttribute('src')})));
    assert.ok(cards.length,'No cards: '+entry.id);
-   for(const card of cards){assert.ok(card.name?.trim(),card.id);assert.ok(card.enabled && catalog[card.id] && !['review','tradeBonus','refineBonus','copySelection'].includes(catalog[card.id].kind),'Unavailable skill visible: '+card.id);if(card.enabled&&!all.has(card.id))all.set(card.id,entry.id);}
+   for(const card of cards){assert.ok(card.name?.trim(),card.id);assert.ok(card.enabled && catalog[card.id] && !['review','tradeBonus','refineBonus','copySelection','hide'].includes(catalog[card.id].kind),'Unavailable skill visible: '+card.id);if(card.enabled&&!all.has(card.id))all.set(card.id,entry.id);}
    evidence.jobs.push({...entry,cards});
  }
- const expected=Object.entries(catalog).filter(([id,skill])=>!["tradeBonus","refineBonus","copySelection"].includes(skill.kind)).map(([id])=>id).sort();
+ const expected=Object.entries(catalog).filter(([id,skill])=>!["review","tradeBonus","refineBonus","copySelection","hide"].includes(skill.kind)).map(([id])=>id).sort();
  const missing=expected.filter(id=>!all.has(id));assert.deepEqual(missing,[],"Missing usable catalog skills");
  for(const id of [...damageCases,...Object.keys(requiredTargetStatuses),...Object.keys(requiredSounds),...Object.keys(comboPrerequisites)]) assert.ok(expected.includes(id),'Stale damage fixture: '+id);
  evidence.damageRequired=expected.filter(id=>damageCases.has(id)||comboPrerequisites[id]?.length);

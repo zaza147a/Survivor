@@ -62,6 +62,8 @@ def renewal_only_combat(source):
     source = replace_section(source, 'for(const{skill:k,dmg:M}of ME(v.affixes,ed(v.refine)))', 'for(const k of v.cards)', '')
     source = replace_once(source, 'if(y>0)coffeeImpact(this,e,t,s);for(const C of ns.hit)C(this,e,y,s);',
                           'if(y>0&&!s.survivorSecondary)coffeeImpact(this,e,t,s);')
+    # Ranged basic hits use the same area resolver as other Survivor splash hits.
+    source = replace_section(source, 'if(rule.bounces){', 'if(rule.pulses){', '')
     source = replace_section(source, 'const k=n.ext.critSplash??0;', 'if(e.flash=110,', '')
     # Run cards and explicit global buffs remain. Retire automatic +3% damage
     # per run level and the matching tooltip, including its old base damage.
@@ -69,7 +71,6 @@ def renewal_only_combat(source):
     source = replace_once(source, 'dg as lg,', '')
     source = replace_section(source, 'gain:d("Nv {n}: +{d}% de daño', ',subtitle:d(i<a.maxSkills',
                              'gain:"本局 Lv."+(a.level-a.pendingLevelUps+1)+" · 最大 HP +"+Qe(Qv*100,1)+"%"')
-    source = replace_once(source, '[S("Daño","Damage","傷害","Dano","ダメージ"),`+${it(lg)}`],', '')
     source = replace_section(source, 'm=[],f=((A=(O=r.cfg)', 'm.push(...survivorTimingRows(a,r));',
                              'm=[],g=(1+c.dmg)*a.damageMultiplier()*(coffeeEffects(a,e)?.damage??1);if(g!==1)m.push(["傷害加成",go(g-1)]);')
     source = replace_once(source, 'N>0&&m.push(["Crítico",', '(e===a.basicAttack||survivorSkillCanCrit(e))&&N>0&&m.push(["Crítico",')
@@ -82,13 +83,6 @@ def renewal_only_combat(source):
     source = replace_once(source, 'bL as Jr,', '')
     source = replace_once(source, 'hJ as wq,', '')
     source = replace_once(source, 'Jr(ax+1)-Jr(ax)', 'survivorDefReduction(ax+1)-survivorDefReduction(ax)')
-    source = replace_once(source, 'Jr(f)*100', 'survivorDefReduction(f)*100')
-    source = replace_once(source, 'it(Jr(m),1)', 'it(survivorDefReduction(m),1)')
-    source = replace_section(source, 'note:Do(`DEF / (DEF +', '},disc:{max:300',
-                             'note:Do("1 − (4000 + DEF) / (4000 + 10 × DEF)")')
-    source = replace_section(source, 'vs("wk-d-arm",S(', ',0,30,2)', 'vs("wk-d-arm","減算 DEF"')
-    source = replace_section(source, '(n("wk-d-hit")-n("wk-d-arm"))', ',i=o*(1-n("wk-d-flee")',
-                             'renewalDefenseDamage(n("wk-d-hit"),{softDef:n("wk-d-arm"),hardDef:n("wk-d-def")},"weapon")*(1-n("wk-d-red")/100)))')
     # Renewal poison and bleeding own their timers. Discard stale native DOT
     # payloads, including saved damage multipliers and the old burn proc.
     source = replace_section(source, 'if(p.hiddenUntil>this.time&&this.holdDots(p,e)', 'if(p.coffeeDummy)', '')
@@ -1317,16 +1311,6 @@ const survivorPrimaryStatHelp={
     source = replace_once(source, '{id:"double",group:"pace",name:"Doble casteo",per:a=>d("+{v} de probabilidad de doble casteo",{v:hs(.02*a)}),apply:(a,e)=>a.doubleChance+=.02*e},', '')
     source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'Nm(t,i,o.id),t.doubleChance=0,this.secondJob=i>=2;')
     source = replace_once(source, 'return Nm(e,s.rank??1,s.id),e.damageReduction', 'return Nm(e,s.rank??1,s.id),e.doubleChance=0,e.damageReduction')
-    start = source.index('const s=jv(),n=da.reduce')
-    end = source.index('<div class="wk-out-foot', start)
-    source = source[:start] + '''const n=da.reduce((total,stat)=>total+Fk(ys.stats[stat.id]),0);let o=1;
-    for(;o<99&&$o(o)<n;)o++;
-    const i=$o(o)>=n, data=renewalPlayerDerivedStats(o,ys.stats), ranged=renewalPlayerDerivedStats(o,ys.stats,"Bow");
-    const rows=[["近戰素質 ATK",data.statusAtk],["遠程素質 ATK",ranged.statusAtk],["武器 ATK",ys.eqAtk],
-      ["素質 MATK",data.statusMatk],["裝備 MATK",ys.eqMatk],["HIT",data.hit],["FLEE",data.flee],
-      ["素質 DEF",data.softDef],["素質 MDEF",data.softMdef],["CRI",data.criticalTenths/10],["完全迴避",data.perfectFleeTenths/10]];
-    e.innerHTML=`<div class="wk-out-group">${rows.map(([label,value])=>`<div class="wk-out-row"><span>${label}</span><b>${value}</b></div>`).join("")}</div>
-    ''' + source[end:]
     # Card descriptions come from the audited asset catalog, including socket previews.
     source += """
 function survivorCardLines(id){
@@ -1405,9 +1389,6 @@ function survivorCardLines(id){
     source = replace_once(source,'c(s.jobExp,xh(s.jobLevel),','c(s.jobExp,xh(s.jobLevel,s.job),')
     source = replace_once(source, 'Object.assign(this.charExp,e.charExp),this.runLoot=',
                           'Object.assign(this.charExp,e.charExp),this.charExp instanceof Iw&&this.charExp.restoreProgress(),this.runLoot=')
-    begin = source.index('exp:{max:8,label:S("Niveles por encima')
-    end = source.index('}},u=()=>{const m=c[l]',begin)
-    source = source[:begin]+"""exp:{max:31,label:"高於怪物的基本等級",draw:m=>qr({series:[{fn:f=>expPercent(Math.round(f)+10,10),color:Ls.violet,label:"獲得經驗"}],xMax:31,yMax:100,yFmt:f=>Re(f,0)+"%",marker:m,xLabel:"高出等級"}),read:m=>`高出 ${m} 級 → <b>${expPercent(m+10,10)}%</b>`,note:Oe("基本與職業經驗共用等級差倍率。高出怪物 5 級內仍有 100%，高出 31 級以上為 10%。挑戰高於自己 10 級的怪物可得 140%，高 16 級以上為 40%。")""" + source[end:]
     source = replace_once(source, 'Math.ceil(e.def.exp/12)', 'Math.ceil(e.def.exp*survivorCelestialExp(this,e)/12)')
     if source.count('M=e.def.exp*e.gemMult*k') != 2:
         raise ValueError("Expected live and sample gem experience paths")
@@ -1662,6 +1643,16 @@ function survivorOriginalMvpBrain(enemy){
 
     # Show the same bonuses on drop tooltips as in the equipped stat calculation.
     source = replace_once(source, '[...((O=Ae[s.id])==null?void 0:O.bonuses)??[],...ng(s.id,s.tier),...Vv(s.affixes)]', 'Vv(s.affixes)')
+    # Inventory and hover cards share Ri with combat. The title already includes +N.
+    source = replace_section(source, 'const e=wn(Ri({...a,affixes:[]}))', 'for(const s of a.cards)',
+                             'const e=[];for(const bonus of Ri(a))e.push(`<li class="bon-affix">✧ ${Tc(bonus.text(1))}</li>`);')
+    source = replace_once(source, ',o=[a.refine?d("Refinado +{n}: ×{m}",{n:a.refine,m:Qe(ed(a.refine),2)}):""].filter(Boolean)', '')
+    source = replace_once(source, '${o.length?`<div class="muted">${o.join(" · ")}</div>`:""}', '')
+    # Retire unused gear-score calculations and the old refine multiplier itself.
+    source = replace_section(source, 'function J_(a,e){const t=EL(e);', 'const Wu=', '')
+    source = replace_section(source, 'const Q_=3,Z_=.25;function eI(a)', 'function tI(a,e)', '')
+    source = replace_section(source, 'function ed(a){return 1+P_.slice(', 'function Ri(a)', '')
+    source = replace_once(source, 'P_=[.04,.04,.04,.04,.06,.06,.06,.12,.12,.12],', '')
     # Solo Renewal uses five equipment grades. Convert native Relic pickups before reveal and settlement.
     source = replace_once(source, 'case"loot":{const n=Math.max(0,e.quality),',
                           'case"loot":{const n=survivorSolo&&e.quality===5?4:Math.max(0,e.quality),')
@@ -2257,10 +2248,9 @@ const mb={[Ut.phracon]:"武器等級 1 專用",[Ut.emveretarcon]:"武器等級 2
 """)
     source = replace_once(source, 'C_(t,e.refine??0)', 'C_(Ae[e.itemId],e.refine??0)')
     source = replace_once(source, 'hb[pb(a,s)]', '(hb[pb(a)]??0)')
-    source = replace_section(source, 'e=r=>r<=4?"Phracon":', ',t=[.04,.04,.04,.04,.06', 'e=()=>"依武器等級或防具類別選用金屬"')
-    source = replace_once(source, 'zs=10,I5=', 'zs=20,I5=')
+    source = replace_section(source, 'zs=10,I5=', 'function R5(a)', 'zs=20;')
+    source = replace_section(source, 'function ic(a){return coffeeRules?.refine', 'const mb={[Ut.phracon]:', '')
     source = replace_once(source, 'Math.min(10,h.refine)', 'Math.min(zs,h.refine)')
-    source = replace_once(source, 'Array.from({length:zs},(r,l)=>{s+=t[l]', 'Array.from({length:t.length},(r,l)=>{s+=t[l]')
     source = source.replace("用礦石將裝備精煉到 +10。小心：+5 起可能會損毀。","可精煉至 +20。裝備達 +4 後可加料保護，失敗不爆不降。")
     smith_start = source.index("function WU(a,e)")
     smith_end = source.index("const Dt=a=>",smith_start)
@@ -2324,11 +2314,8 @@ function survivorCollectDirectReward(game,kind,value,ref,quality,src){
     ):
         source = replace_once(source, old, localized)
 
-    # The built-in guide uses the same terminology as the live panels.
     for old, localized in (
         ('需要 <b>基本 Lv ${o}</b>', '需要 <b>基本等級 ${o}</b>'),
-        ('xLabel:"Base Lv"', 'xLabel:"基本等級"'),
-        ('Wa(["Lv","EXP"],a,"wk-compact")', 'Wa(["等級","經驗值"],a,"wk-compact")'),
         ('i.push(`Job Lv ${e.jobLvMin}`)', 'i.push(`職業等級 ${e.jobLvMin}`)'),
     ):
         source = replace_once(source, old, localized)
@@ -2336,20 +2323,6 @@ function survivorCollectDirectReward(game,kind,value,ref,quality,src){
     # The splash canvas loads images relative to the document, including on Pages.
     source = replace_once(source, 'const IK="/splash/geffen.jpg",RK="/splash/geffen-mask.svg"',
                           'const IK="./splash/geffen.jpg",RK="./splash/geffen-mask.svg"')
-
-    # Replace Coffee's obsolete per-map Job limits and specialization instructions.
-    begin = source.index('const z9={id:"progress"')
-    end = source.index(',H9={id:"gear"', begin)
-    chart = source[source.index('`<div class="wk-two">${qr(', begin, end):source.index('</div>`+Sa(S("Los monst', begin, end) + len('</div>`')]
-    source = source[:begin] + """
-const z9={id:"progress",name:()=>"等級與技能",sub:()=>"基本等級、職業等級與技能配點",face:()=>or("🌳"),
-render:()=>ra("角色成長","基本等級共用，各職業分開記錄技能點。","成長",{tone:"wk-tone-green"})
-  +Le("基本等級與職業等級",Oe("轉職會保留基本等級。每個職業各自累積職業經驗，地圖不限制職業等級。忍者與神槍手職業等級上限為 70，其餘職業為 50。每提升一級職業等級就多一個技能點。"))
-  +Le("基本等級經驗",(()=>{const a=[1,5,10,15,20,30,40,50,70,98].map(t=>[String(t),Zr(t).toLocaleString(qs())]);return """ + chart + """})())
-  +Le("轉職與前置技能",Oe("一轉職業等級達 50 後，可在角色面板切換對應二轉職業。二轉會繼承一轉技能，升級時自動補齊前置，點數分職業扣除。手動調整一轉配點時請切回原職業。")
-  +'<a class="ro-btn wk-link" href="talents.html" target="_blank" rel="noopener">技能配點模擬器</a>')
-  +Le("局內強化",Oe("在角色面板學習技能，出發前選擇攜帶項目。戰鬥中選卡取得的強化只在當局生效。"))}
-""" + source[end:]
 
     # Carry unspent run Zeny through the existing guarded settlement paths.
     source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:a.zeny,killsBy:Object.fromEntries(a.killsBy??[])')
@@ -2403,9 +2376,15 @@ function survivorCreditRunZeny(character,result){
     # v3 hashes g3 for the unread marker. All three paths must read the same release.
     source = source[:start] + "const g3=" + json.dumps("\n".join(lines), ensure_ascii=False) + ",hV=g3,pV=g3" + source[end+1:]
     # Both the splash and the librarian use the standalone current guide.
-    start = source.index('function i3(){o3();const a=am("wk-nav")')
-    end = source.index('const hc=a=>', start)
-    source = source[:start] + 'function i3(){window.open("./wiki.html","_blank","noopener")}' + source[end:]
+    # Retire the disconnected in-bundle guide (including its +10 refine table).
+    # The language selector S is also used by the error dialog.
+    source = replace_once(source, 'const am=a=>document.getElementById(a),S=', 'const S=')
+    source = replace_once(source, 've("mailbox"),t3(),o3()', 've("mailbox"),t3()')
+    start = source.index(',qs=()=>Be.lang==="es"?"es-ES":')
+    end = source.index('const r3="ros-license-panel"', start)
+    source = source[:start] + ';function i3(){window.open("./wiki.html","_blank","noopener")}' + source[end:]
+    source = replace_section(source, 'const uN={towerkeeper:{nav:"#tk-nav",detail:"#tk-detail"},wiki:{nav:"#wk-nav"', 'function pN()', '')
+    source = replace_once(source, 'for(const[n,{nav:o,detail:i}]of Object.entries(uN))hN(n,o,i);', '')
     source = replace_once(source, 'e.onclick=()=>i3(),Eo({lang:"zh-TW"})', 'Eo({lang:"zh-TW"})')
     # Keep old save keys readable, but retire duplicate routes and their achievements.
     for left, right, replacement in [
@@ -2458,7 +2437,7 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, 'function Ah(a){try{const e=ds.getItem(xa(Sw+a)),t=e?JSON.parse(e):null;return',
                           'function Ah(a){try{const e=ds.getItem(xa(Sw+a)),t=e?JSON.parse(e):null;if(["endless","sunken_story","prt_castle"].includes(t?.stage))return null;return')
     source = replace_once(source, 'async function Zi(...a){if(!X0)', 'async function Zi(...a){if(["endless","sunken_story","prt_castle"].includes(a[3]))return;if(!X0)')
-    source = source.replace(',"#towerkeeper"', '').replace('towerkeeper:{nav:"#tk-nav",detail:"#tk-detail"},', '')
+    source = source.replace(',"#towerkeeper"', '')
     for row in [',["goblin_camp","Campamento goblin",4],["goblin_throne","Trono goblin",5]', ',["goblin_camp","Campamento goblin"]']:
         source = replace_once(source, row, '')
     source = replace_once(source, 'function en(){return!!se&&!Mt()}function Uc(){return se&&!se.guest?se.token:void 0}', 'function en(){return false}function Uc(){}')
@@ -2494,11 +2473,7 @@ let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));
     source = replace_once(source, 'e.face(u,h),e.attackCd=1.4;', 'e.face(u,h),e.attackCd=survivorMonsterInterval(this,e);')
     source = replace_section(source, 'const f=e.def.ranged;if(f&&!c.dead', '}netSpawn(e,t,s,n,o,i,r)', '')
     source = renewal_only_combat(source)
-    # Retire the embedded article and calculator that advertised the removed curve.
-    source = replace_section(source, ',q9={id:"damage",', ';function _9()', '')
-    source = replace_once(source, 'return[a3,P9,q9,I9,', 'return[a3,P9,I9,')
     source = replace_once(source, 'hq as qn,hr as uq,hs as hq,ht as pq,', '')
-    source = replace_section(source, 'function L9(a,e,t){return Math.pow(a/e,', 'const j9=', '')
     source = replace_section(source, 'let o=Date.now();const i=window.setInterval(()=>{Date.now()-o<AV', 've("loading");survivorMountSkillPreview()', """
 let o=Date.now();
 const i=window.setInterval(()=>{
@@ -2517,6 +2492,8 @@ try{
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
+    # The retired smith's multiplier and rank-based ore descriptions have no callers.
+    source = re.sub(r'"(?:Refinado \+\{n\}: ×\{m\}|Refina (?:cualquier pieza|armas|armaduras)[^"]*)":"[^"]*",', '', source)
     source = renewal_damage_engine(source)
     # The manifest stores both body sets and equipment overlays under bard.
     source = replace_once(source, 'function kP(t){return t.endsWith("_peco")',
