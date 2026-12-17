@@ -1935,7 +1935,7 @@
 - 發布前再次確認主站版本。若主站已有後續提交，先把後續修改整合到候選分支，再重做比對與測試。
 ## 轉職天使與高階經驗測試（候選版）
 
-- [仙境全書轉職指南](https://ro.ntome.com/guide.html) 的一般一轉 Job 40、進階一轉 Job 50、普通二轉 Base 99／Job 50 轉生、五條進階二轉 Base 99／Job 50 以上轉三轉、拳聖 Base 99／Job 50 升拳皇。提前三轉不補發其餘原職業技能點。詩人、舞孃新轉職依性別，既有存檔保留。
+- [仙境全書轉職指南](https://ro.ntome.com/guide.html) 的一般一轉 Job 40、進階一轉 Job 50、普通二轉 Base 99／Job 50 轉生、五條進階二轉依本作設定 Base 99／Job 70 轉三轉、拳聖 Base 99／Job 50 升拳皇。詩人、舞孃新轉職依性別，既有存檔保留。
 - [台服四轉紀錄](https://ro.ginyuki.com/2021/11/14/post_3198.html) 的 Base 200／Job 70 用於五條已轉生路線。拳皇升天帝先沿用指定的 200／70，仍需台服直接來源。保留單機規則，轉職任務及收集物由天使代辦，轉生保留 Base，直接進階一轉，每路一次，使用該路線加 100 點。
 - [Base](https://ro.ntome.com/stat/exp/base.html)、[Job](https://ro.ntome.com/stat/exp/jobBasic.html)、[擴充 Job](https://ro.ntome.com/stat/exp/jobEx.html)、[等差](https://ro.ntome.com/stat/exp/diff.html)。索引為目前等級，台服資料表的目標等級要減一。230、243、265 升下一級依台服表。各階上限 99、200、275。低階職業暫停共用超等 Base 經驗。Job 各自獨立。
 - 存檔以 upperJob 記錄外觀及經驗曲線，priorJobLevel 鎖定繼承技能額度，原職業 ID 仍供裝備判斷。技能與特性進度見下節。新地圖及副本暫停。

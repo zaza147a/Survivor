@@ -66,9 +66,24 @@ test("live retry loot counts pickups once, separates grades and tracks sales",()
   assert.deepEqual(retryLootSnapshot(first,next),preview);
   assert.equal(preview.zeny,27);
   assert.equal(preview.runs,2);
-  assert.deepEqual([...preview.items.values()].map(x=>[x.kind,x.count,x.sold]),
-    [["卡片",3,0],["寵物蛋",1,0],["裝備",2,1],["裝備",1,0]]);
+  assert.deepEqual([...preview.items.values()].map(x=>[x.kind,x.count]),
+    [["卡片",3],["寵物蛋",1],["裝備",1],["裝備",1]]);
   assert.equal(retryLootSnapshot(null,next).zeny,5);
+});
+test("retry loot retains protected copies, never re-adds sold copies or credits previews",()=>{
+  const kept={id:1101,quality:0,cards:[4001]},sold={id:1101,quality:0};
+  const run={runLoot:[sold,kept],zeny:10};
+  const plan=autoSellRunLoot(run.runLoot,0,()=>7);
+  const preview=retryLootSnapshot(null,run,{kept:plan.kept});
+  const first=retryLootSnapshot(null,run,plan);
+  assert.equal(preview.zeny,10);
+  assert.deepEqual([...first.items.values()],[{kind:"裝備",id:1101,quality:0,count:1}]);
+  assert.deepEqual(preview.items,first.items);
+  const allSold=retryLootSnapshot(null,{runLoot:[sold]},{kept:[],zeny:7});
+  assert.equal(allSold.items.size,0);
+  const second=retryLootSnapshot(first,{runLoot:[sold]},{kept:[],zeny:7});
+  assert.deepEqual(second.items,first.items);
+  assert.equal(second.zeny,24);
 });
 const account = "survivor-solo.account.v1";
 const run = "survivor-solo.run.v1.example";
@@ -456,11 +471,11 @@ test("all six upper routes reject early changes and preserve prior ranks across 
     let c=rebirth(ordinary,star?third:job);
     if(!star){
       c=switchJob({...c,jobLevel:50},job,true);
-      assert.equal(promoteUpper({...c,jobLevel:49},third),null);
-      assert.equal(promoteUpper({...c,jobLevel:50,level:98},third),null);
+      for(const jobLevel of [49,50,69]) assert.equal(promoteUpper({...c,jobLevel},third),null);
+      assert.equal(promoteUpper({...c,jobLevel:70,level:98},third),null);
       assert.equal(promoteUpper({...c,jobLevel:70},fourth),null);
-      c=promoteUpper({...c,jobLevel:50,roSkills:{legacy:4}},third);
-      assert.equal(c.priorJobLevel,50);
+      c=promoteUpper({...c,jobLevel:70,roSkills:{legacy:4}},third);
+      assert.equal(c.priorJobLevel,70);
     }
     assert.equal(baseCap(c),200);
     assert.equal(jobCap(c),70);
@@ -470,7 +485,7 @@ test("all six upper routes reject early changes and preserve prior ranks across 
     c=promoteUpper({...c,level:200,jobLevel:70,jobExp:300},fourth);
     assert.equal(c.jobLevel,1);
     assert.equal(c.jobExp,0);
-    assert.equal(c.priorJobLevel,star?70:50);
+    assert.equal(c.priorJobLevel,70);
     assert.equal(upperPromotion(c),null);
     assert.equal(baseCap(c),275);
     assert.equal(jobCap(c),60);

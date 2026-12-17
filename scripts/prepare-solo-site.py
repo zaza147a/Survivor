@@ -765,7 +765,7 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
   const equipAtk=(ctx.equipAtk??0)+(stats.ext.renewalConditional?.baseAtk??0);
   const fusion=survivorFusionWeaponHit(game,hit);
-  const inputs={patk:ctx.traits?.patk??0,crate:ctx.traits?.crate??0,statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:Math.max(0,neutral)/100,element:Math.max(0,attr)/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),rearSkillRate:renewalMonsterSpecificRates(rates,monster).reduce((a,b)=>a*b,1),atkRate:(damageRates.atkRate??0)-(game.survivorPlayerStatuses?.curse>game.time?25:0),rangeRate:ranged?damageRates.rangedDamage??0:damageRates.meleeDamage??0,criticalRate:damageRates.criticalDamage??0,critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreHardDefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"weapon"),ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.rightDefenseIgnore,monster)};
+  const inputs={patk:ctx.traits?.patk??0,crate:ctx.traits?.crate??0,statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:Math.max(0,neutral)/100,element:Math.max(0,attr)/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),rearSkillRate:renewalMonsterSpecificRates(rates,monster).reduce((a,b)=>a*b,1),atkRate:(damageRates.atkRate??0)-(game.survivorPlayerStatuses?.curse>game.time?25:0),rangeRate:ranged?damageRates.rangedDamage??0:damageRates.meleeDamage??0,criticalRate:(damageRates.criticalDamage??0)+(stats.ext.runCritical??0),critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreHardDefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"weapon"),ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.rightDefenseIgnore,monster)};
   const result=ctx.dualWield?twBasicHand(inputs):twPhysical(inputs);
   if(!result)return null;
   let settled=result.damage;
@@ -1200,7 +1200,7 @@ function survivorOpenMapCardId(nativeId){
   return id;
 }
 function survivorDropMonsterLoot(game,enemy,monster,rng=ge){
-  const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng,mvpReward:true});
+  const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng,mvpReward:true,dropBonus:game.stats?.ext?.runDrop});
   drops.zeny+=renewalHuntingSpearDrop(monster,survivorOriginalDropItems,game.stats?.ext?.renewalLoadout?.equipmentIds,rng);
   const special=game.stats?.ext?.renewalLoadout?.cardSpecial;
   if(special){
@@ -1284,6 +1284,11 @@ function survivorStatusRows(stats,game=null){
   const rows=[["MaxHP",Math.round(stats.maxHp)]];
   const traits=stats.ext?.renewalLoadout?.traits;
   if(traits&&Object.values(traits).some(Boolean))rows.push(["P.ATK",traits.patk],["S.MATK",traits.smatk],["RES",traits.res],["MRES",traits.mres],["H.Plus",traits.hplus],["C.Rate",traits.crate]);
+  if(game){
+    for(const [label,value] of [["護甲減傷",Math.min(.4,stats.ext?.runArmor??0)],["裝備與卡片掉寶加成",Math.min(1,stats.ext?.runDrop??0)],
+      ["雙重詠唱",stats.doubleChance],["變動詠唱速度",stats.castHaste],["局內暴擊傷害",(stats.ext?.runCritical??0)/100],
+      ["中毒傷害",stats.ext?.runPoison]])rows.push([label+"（%）",Math.round((value??0)*10000)/100]);
+  }
   if(game?.basicAttack){
     const scale=survivorAreaScale(game,game.basicAttack);
     const kind=survivorProjectileBasics.has(game.basicAttack)?"ranged":"splash";
@@ -1314,6 +1319,8 @@ function survivorRefreshRenewalStats(stats){
   const effectiveBonuses={...context.bonuses,hit:(context.bonuses.hit??0)+conditional.hit};
   stats.ext.renewalDerived={...renewalApplyDefenseRates(renewalPlayerDerivedStats(context.level,stats,context.weaponType,effectiveBonuses),context.damageRates??{}),complete:context.complete};
   stats.ext.renewalDerived.softDef+=stats.ext.renewalSunComfort??0;
+  stats.ext.renewalDerived.hit+=stats.ext.runHit??0;
+  stats.ext.renewalDerived.flee+=stats.ext.runFlee??0;
   stats.ext.renewalDerived.flee+=(stats.ext.renewalMoonComfort??0)+(stats.ext.songFlee??0);
   stats.ext.renewalDerived.perfectFleeTenths+=stats.ext.songPerfectFlee??0;
   stats.ext.renewalDerived.hit+=(stats.ext.songHit??0)+(stats.ext.highHit??0);
@@ -1436,11 +1443,16 @@ const survivorPrimaryStatHelp={
     source = source[:start] + 'survivorTraitPanel(t,values=>{t.traits=values;n();Ja()});const Je=survivorStatusRows(L());' + source[end:]
     source = replace_once(source, 'for(const[h,m,f]of HL){const g=h==="Perforación",y=m(e)+(g?r:0),p=m(t)+(g?r:0);Math.abs(y)<1e-6&&Math.abs(p)<1e-6&&!(g&&l)||(c(h,y,p,f),g&&this.basicPierce(e,r,c))}',
                           'const total=new Map(survivorStatusRows(t,this)),before=new Map(survivorStatusRows(e));for(const[label,value]of total){const base=before.get(label)??value;if(Number.isFinite(base)&&Number.isFinite(value))c(label,base,value,Number.isInteger(base)&&Number.isInteger(value)?"int":"dec")}')
-    source = replace_once(source, '(l.doubleChance+c.double)>0', 'c.double>0')
-    source = replace_once(source, 'Math.min(1,l.doubleChance+c.double)', 'Math.min(1,c.double)')
+    source = replace_once(source, '(l.doubleChance+c.double)>0', '((r.survivorRepeat?l.doubleChance:0)+(c.double??0))>0')
+    source = replace_once(source, 'Math.min(1,l.doubleChance+c.double)', 'Math.min(1,(r.survivorRepeat?l.doubleChance:0)+(c.double??0))')
     source = replace_once(source, '{id:"double",group:"pace",name:"Doble casteo",per:a=>d("+{v} de probabilidad de doble casteo",{v:hs(.02*a)}),apply:(a,e)=>a.doubleChance+=.02*e},', '')
-    source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'Nm(t,i,o.id),t.doubleChance=0,this.secondJob=i>=2;')
-    source = replace_once(source, 'return Nm(e,s.rank??1,s.id),e.damageReduction', 'return Nm(e,s.rank??1,s.id),e.doubleChance=0,e.damageReduction')
+    source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'Nm(t,i,o.id),t.doubleChance=Math.min(.5,t.ext.runDouble??0),t.ext.runArmor=Math.min(.4,t.ext.runArmor??0),t.ext.runDrop=Math.min(1,t.ext.runDrop??0),this.secondJob=i>=2;')
+    source = replace_once(source, 'return Nm(e,s.rank??1,s.id),e.damageReduction', 'return Nm(e,s.rank??1,s.id),e.doubleChance=Math.min(.5,e.ext.runDouble??0),e.ext.runArmor=Math.min(.4,e.ext.runArmor??0),e.ext.runDrop=Math.min(1,e.ext.runDrop??0),e.damageReduction')
+    source = replace_once(source, 'y=Math.min(Math.max(.75,g),this.stats.damageReduction+',
+                          'armor=Math.min(.4,this.stats.ext?.runArmor??0),y=1-(1-armor)*(1-Math.min(Math.max(.75,g),this.stats.damageReduction+')
+    source = replace_once(source, 'this.buffValue("soulWard")+g);return s?', 'this.buffValue("soulWard")+g));return s?')
+    source = replace_once(source, 'c.has("cast")&&(t=!0)', 'survivorVariableCastEligible(this,c)&&(t=!0)')
+    source = replace_once(source, 'this.dotSeen||i(Cr.dot),t||i(Cr.cast)', 'this.dotSeen||i(Cr.dot),t||i(Cr.cast),this.weapons.some(w=>w.survivorRepeat)||o.add("b_double")')
     # Card descriptions come from the audited asset catalog, including socket previews.
     source += """
 function survivorCardLines(id){
@@ -2246,7 +2258,7 @@ function survivorRenderSkillTree(character,save){
     const label=document.createElement("strong"),hint=document.createElement("span");
     label.textContent=[name(base),children.map(name).join(" ／ ")].filter(Boolean).join(" → ");
     hint.textContent=(advanced?"轉生職業 · 素質點 +100　":"")+(children.length?"二轉條件　"+name(base)+" Job Lv."+need+"　·　"+(lv>=need?"已達成":"目前 Lv."+lv+"，還差 "+(need-lv)+" 級"):"無前置職業限制");
-    if(advanced)hint.textContent+="　進階二轉 Base 99、Job 50 可辦理三轉。三轉 Base 200、Job 70 可辦理四轉。";
+    if(advanced)hint.textContent+="　進階二轉 Base 99、Job 70 可辦理三轉。三轉 Base 200、Job 70 可辦理四轉。";
     if(firstPromotion)hint.textContent+="　請用對應一轉職業找轉職天使。";
     detail.replaceChildren(label,hint);
     if(children.length){
@@ -2419,14 +2431,17 @@ function survivorRenderSkillTree(character,save){
     # Sell only fresh eligible gear, never pre-existing inventory or cards.
     source = replace_once(source, 'for(const c of e.loot)a.inventory.push', 'for(const c of survivorAutoSellLoot(a,e))a.inventory.push')
     source += """
-function survivorAutoSellLoot(character,result){
-  if(!survivorSolo||character.dev||character.id==="dev"||result.skipped)return result.loot;
+function survivorSalePlan(character,result){
+  if(!survivorSolo||!character||character.dev||character.id==="dev"||result.skipped)return {kept:result.loot,zeny:0,count:0};
   const limit=survivorUi?.preferences?.autoSellQuality??-1;
   const wallet=Pt(), balance=(wallet.zeny??0)+Math.max(0,Math.floor(result.zeny??0));
-  const sold=autoSellRunLoot(result.loot,limit,item=>{
+  return autoSellRunLoot(result.loot,limit,item=>{
     const base=survivorNpcPrices[item.id]?.sell;
     return Number.isSafeInteger(base)&&base>0?merchantNpcPrice(character,base,"sell"):null;
   },balance);
+}
+function survivorAutoSellLoot(character,result){
+  const sold=survivorSalePlan(character,result);
   result.zeny=(result.zeny??0)+sold.zeny;
   survivorRunSales.set(result.loot,sold);
   return sold.kept;
@@ -2831,6 +2846,10 @@ try{
     source = replace_once(source, '샷건:"atk_gun",수리검:"atk_shuriken"',
                           '샷건:"atk_gun",개틀링건:"atk_gun",그레네이드건:"atk_gun",수리검:"atk_shuriken"')
     source = 'import {renewalBaseStats,renewalNaturalHpPerSecond} from "./survivor-renewal-stats.mjs";\n' + source
+    run_items = (ROOT / "scripts/survivor-run-items.inc").read_text(encoding="utf-8")
+    source = replace_section(source, ',Et={dmg:{curve:"damageMult"', 'for(const t of Object.values(xs))Wn(t,["name"]);', ';\n'+run_items)
+    source = replace_once(source, 'const o=this.type!=="buff"&&this.type!=="orbit"&&!this.noRepeat,s=o&&!On(this)&&e.spendBuff("windWalk");return o&&(s||Ha()<e.stats.doubleChance+this.mod(e).double)',
+                          'const o=this.type!=="buff"&&this.type!=="orbit"&&!this.noRepeat,s=o&&!On(this)&&e.spendBuff("windWalk");return o&&(s||Ha()<Math.min(1,(this.survivorRepeat?e.stats.doubleChance:0)+(this.mod(e).double??0)))')
     source = replace_once(source, 'critMult:1.6,doubleChance:0', 'critMult:1.4,doubleChance:0')
     source = replace_once(source, 'function MJ(t,e=1,a=""){const o=P0(t.str),s=P0(t.dex);', 'function MJ(t){')
     source = replace_once(source, 't.atkRanged=t.atk+o+3*s,t.atk+=3*o,t.matk+=3*P0(t.int),t.doubleChance+=IP*t.dex,',

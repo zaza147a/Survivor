@@ -17,7 +17,7 @@ export function upperPromotion(c){
   if(!route||!(c.emperor&&c.job==="star_gladiator"||advancedActive(c)&&c.job===c.rebirthJob))return null;
   const current=c.upperJob??(c.emperor?"star_emperor":null);
   if(current&&current!==route[0])return null;
-  const [base,job,target]=current?[200,70,route[1]]:[99,50,route[0]];
+  const [base,job,target]=current?[200,70,route[1]]:[99,70,route[0]];
   return {base,job,target,ready:c.level>=base&&c.jobLevel>=job};
 }
 export function promoteUpper(c,target){

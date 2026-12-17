@@ -60,7 +60,6 @@ function survivorJobAngel(id){
     text+='<p><b>'+upperNames[target]+'</b>　Base '+base+'、Job '+job+(ready?'，已達成。':'。')+'</p>';
     if(ready)buttons.push({label:"轉為"+upperNames[target],primary:true,run:()=>qe(title,status+
       '<p>轉為'+upperNames[target]+'後保留 Base 和原有技能，Job 從 1 開始。'+
-      (c.jobLevel<70?'提前轉職將少取得 '+(70-c.jobLevel)+' 點原職業技能點。':'')+
       '新職業技能可於職業頁分配，各階分開計點。</p>',[back,{label:"確認轉職",primary:true,run:()=>{
         const fresh=st(id);
         if(!fresh||fresh.jobLevel!==c.jobLevel)return survivorJobAngel(id);

@@ -436,15 +436,14 @@ export function runZenyIncome(game){
 // Each retry carries only grouped totals, never previous games or inventory objects.
 export function retryLootSnapshot(previous,game,sale) {
   const items=new Map(previous?.items);
-  const kept=sale && new Set(sale.kept);
-  function add(kind,id,quality=null,sold=false){
+  function add(kind,id,quality=null){
     const key=[kind,id,quality].join(":");
     const row=items.get(key);
-    items.set(key,{kind,id,quality,count:(row?.count??0)+1,sold:(row?.sold??0)+Number(sold)});
+    items.set(key,{kind,id,quality,count:(row?.count??0)+1});
   }
   for(const id of game.runCards??[])add("卡片",id);
   for(const id of game.runEggs??[])add("寵物蛋",id);
-  for(const gear of game.runLoot??[])add("裝備",gear.id,gear.quality,!!kept&&!kept.has(gear));
+  for(const gear of sale?.kept??game.runLoot??[])add("裝備",gear.id,gear.quality);
   const sales=sale?.zeny??0;
   return {items,runs:(previous?.runs??0)+1,sales:(previous?.sales??0)+sales,
     zeny:(previous?.zeny??0)+runZenyIncome(game)+sales};
