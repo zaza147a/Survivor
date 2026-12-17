@@ -51,6 +51,14 @@ try{
          for(const k of ["str","agi","luk"])form.elements[k].value=5;
          form.onchange();form.requestSubmit();
          if(survivorUi.preferences.autoSellQuality!==4)throw Error("rule did not persist");
+       }else if(limit===5){
+         survivorUi.update({speed,autoSellQuality:-1});
+         document.querySelector("[data-sale-rule]").click();
+         document.querySelector("#sale-rule-dialog [name=sellAll]").click();
+         if(va("solo-auto-sell").value!=="5"||va("solo-battle-sell").value!=="5")throw Error("sell all controls");
+         const picker=va("solo-battle-sell");
+         for(const value of ["-1","5"]){picker.value=value;picker.dispatchEvent(new Event("change"))}
+         if(survivorUi.preferences.autoSellQuality!==5)throw Error("battle sell all");
        }else survivorUi.update({speed,autoSellQuality:limit});
        const finalId="golden_thief_bug";
        const row=We.flatMap(stage=>survivorReadyMaps(stage.id).map(map=>({stage,map}))).find(r=>r.map.mvps.includes(finalId));
@@ -94,6 +102,27 @@ try{
          saved.offline.start=Date.now()-800000;
          saved.offline.token=hC();
          Yo(saved);
+       }
+       if(limit===5&&(!result.sold||result.gear||!result.cards||Pt().inventory.length||!document.querySelector("#solo-offline").innerText.includes("裝備全賣")))throw Error("sell all retained loot");
+       if(limit===5){
+         const {id:boss,card}=survivorMvpCard(finalId);
+         const wallet=Pt(),prior=wallet.cards[card]??0;
+         wallet.mvpPity={[boss]:498,1115:47};
+         // Suppress random drops only for this boundary test. The template still
+         // records the MVP kill and uses the production offline settlement.
+         const template={...session.template,rolls:[]};
+         wallet.offline={template,start:Date.now()-400000,token:hC()};
+         Yo(wallet);
+         const claim=await survivorClaimOffline(wallet.offline.token,()=>{});
+         const after=Pt();
+         if(claim.count!==2||claim.cards!==1||after.cards[card]!==prior+1||after.mvpPity[boss]!==0||after.mvpPity[1115]!==47)throw Error("offline guarantee");
+         Rw(read(),survivorOfflineRun(template));
+         if(Pt().mvpPity[boss]!==1)throw Error("online counter did not resume");
+         const natural=survivorOfflineRun(template);
+         natural.cards.push(card);
+         Rw(read(),natural);
+         if(Pt().mvpPity[boss]!==0||Pt().cards[card]!==prior+2)throw Error("natural drop reset");
+         result.pityVerified=true;
        }
        if(result.remaining){
          const wallet=Pt();
@@ -448,7 +477,7 @@ try{
    console.log(fourth,"275/60",chosen);
  };
  if(process.argv.includes("--offline")){
-   for(const args of [[3999,1,4],[3999,2,4],[3999,3,4],[3999,3,3],[3999,3,-1]]){
+   for(const args of [[3999,1,4],[3999,2,4],[3999,3,4],[3999,3,3],[3999,3,5],[3999,3,-1]]){
      await open();
      const result=await p.evaluate(args=>qa.offline(...args),args);
      console.log("OFFLINE",...args,JSON.stringify(result));

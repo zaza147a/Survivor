@@ -2367,7 +2367,7 @@ function survivorTradePrice(characterId,price,direction){
           Yo(account);n="已賣出 1 枚代幣，獲得 100,000,000 Zeny。";c();
         }
       };
-      ruleButton.textContent=survivorUi?.preferences.autoSellQuality===4?"已隱藏保留裝備 · "+survivorRuleLabel(survivorUi.preferences.sellRule):"詞條保留設定";
+      ruleButton.textContent=survivorUi?.preferences.autoSellQuality===5?"新掉落裝備全賣 · 修改篩選":survivorUi?.preferences.autoSellQuality===4?"已隱藏保留裝備 · "+survivorRuleLabel(survivorUi.preferences.sellRule):"詞條保留設定";
       if(!n)Xt("shop-info").textContent="先選部位，再按品質或全選。切換部位會保留勾選，可跨部位出售。穿戴中、受保護及無售價的裝備不會賣出。";
       Xt("shop-total")''')
     shop = replace_once(shop, 'ga(d("Vendedor de minerales"),d(v===1?', '''const selected=Pt().inventory.filter(item=>o.has(item.uid));
@@ -3604,7 +3604,7 @@ for (const [id, node] of Object.entries(Js)) {
           <div id="solo-options-pane" hidden>
             <label class="opt-row opt-check"><b>自動選卡（技能與寶箱）</b><input type="checkbox" id="solo-auto-cards"><span class="opt-switch" aria-hidden="true"></span></label>
             <label class="opt-row opt-check"><b>自動再戰</b><input type="checkbox" id="solo-auto-retry"><span class="opt-switch" aria-hidden="true"></span></label>
-            <label class="opt-row"><b>自動販售新掉落裝備</b><select id="solo-auto-sell"><option value="-1">關閉</option><option value="0">白色</option><option value="1">白色及綠色</option><option value="2">藍色以下</option><option value="3">金色以下</option><option value="4">依詞條保留</option></select></label><button type="button" class="ro-btn small" data-sale-rule>詞條保留設定</button>
+            <label class="opt-row"><b>自動販售新掉落裝備</b><select id="solo-auto-sell"><option value="-1">關閉</option><option value="0">白色</option><option value="1">白色及綠色</option><option value="2">藍色以下</option><option value="3">金色以下</option><option value="4">依詞條保留</option><option value="5">裝備全賣</option></select></label><button type="button" class="ro-btn small" data-sale-rule>詞條保留設定</button>
             <div id="solo-card-kind" role="group" aria-label="選卡設定類別">
               <button class="ro-btn small" type="button" data-solo-kind="skill" aria-pressed="true">技能</button>
               <button class="ro-btn small" type="button" data-solo-kind="chest" aria-pressed="false">寶箱</button>

@@ -212,7 +212,7 @@ function survivorResumeOffline(){
   modal.querySelector("b").textContent=t.name+" · "+t.map+" · "+d(Xe[t.source.finalId].name);
   const elements={fire:"火",water:"水",wind:"風",earth:"地",holy:"聖",dark:"暗",ghost:"念",poison:"毒",neutral:"無"};
   const options=[["肯貝特",t.converter],["溫暖的風",t.wind],["箭矢",t.arrow]].filter(([,e])=>e).map(([name,e])=>name+" "+(elements[e]??e));
-  config.textContent=[t.speed+" 倍速","每場 "+Math.ceil(t.time/t.speed)+" 秒",...options,t.limit===4?survivorRuleLabel(t.rule):t.limit<0?"保留全部裝備":"自動販售 "+Ue[t.limit].name+"以下"].join(" · ");
+  config.textContent=[t.speed+" 倍速","每場 "+Math.ceil(t.time/t.speed)+" 秒",...options,t.limit===5?"裝備全賣":t.limit===4?survivorRuleLabel(t.rule):t.limit<0?"保留全部裝備":"自動販售 "+Ue[t.limit].name+"以下"].join(" · ");
   note.textContent=session.remaining?"上次未領取的完整場次。若空間不足，請先整理背包。":"可直接關閉遊戲，最多累積 24 小時。只結算完整場次，每場重新抽取掉落。";
   const tick=()=>{
     const {count,elapsed,progress}=survivorOfflineCount(session);
@@ -282,7 +282,7 @@ function survivorEditSaleRule(refresh){
   const prefs=survivorUi.preferences,rule=prefs.sellRule??{need:1,stats:{}};
   const dialog=document.createElement("dialog");
   dialog.id="sale-rule-dialog";
-  dialog.innerHTML='<form><b>依詞條保留裝備</b><label>至少符合<select name="need"><option value="1">1 條</option><option value="2">2 條</option><option value="3">3 條</option></select></label><div class="rule-stats"></div><output></output><small>只計算裝備隨機詞條，數值達標或更高即符合。啟用後取代品質篩選，戰鬥與離線自動賣出其餘所有品質，商店批次販售會隱藏保留裝備。</small><button class="ro-btn primary">啟用並套用</button><button class="ro-btn" type="button" name="off">關閉詞條與自動販售</button><button class="ro-btn" type="button" name="back">取消</button></form>';
+  dialog.innerHTML='<form><b>依詞條保留裝備</b><label>至少符合<select name="need"><option value="1">1 條</option><option value="2">2 條</option><option value="3">3 條</option></select></label><div class="rule-stats"></div><output></output><small>只計算裝備隨機詞條，數值達標或更高即符合。啟用後取代品質篩選，戰鬥與離線自動賣出其餘所有品質，商店批次販售會隱藏保留裝備。</small><button class="ro-btn primary">啟用並套用</button><button class="ro-btn" type="button" name="sellAll">裝備全賣（新掉落，含最高品質）</button><button class="ro-btn" type="button" name="off">關閉詞條與自動販售</button><button class="ro-btn" type="button" name="back">取消</button></form>';
   const form=dialog.querySelector("form"),fields=form.elements;
   fields.need.value=rule.need;
   for(const key of saleStats){
@@ -304,6 +304,7 @@ function survivorEditSaleRule(refresh){
   const save=patch=>{survivorUi.update(patch);dialog.close();refresh?.()};
   form.onsubmit=e=>{e.preventDefault();save({sellRule:read(),autoSellQuality:4})};
   fields.back.onclick=()=>dialog.close();
+  fields.sellAll.onclick=()=>save({autoSellQuality:5});
   fields.off.onclick=()=>save({autoSellQuality:-1});
   dialog.onclose=()=>dialog.remove();
   document.body.append(dialog);

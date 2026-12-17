@@ -725,3 +725,11 @@ test("token conservation, strict threshold, redemption survives inventory writes
   assert.equal(wallet.zeny,930000001);
   assert.equal(wallet.zenyTokens,6);
 });
+
+test("sell all ignores saved affix thresholds, still protects ineligible equipment",()=>{
+  const fresh=[0,1,2,3,4].map(quality=>({quality,affixes:[{stat:"str",value:5}]}));
+  const protectedItems=[{safe:true},{refine:1},{unid:true},{cards:[4001]},{jewels:[1]},{noPrice:true}].map(x=>({quality:4,...x}));
+  const plan=autoSellRunLoot([...fresh,...protectedItems],5,item=>item.noPrice?null:20,0,{need:1,stats:{str:5}});
+  assert.deepEqual(plan,{kept:protectedItems,zeny:100,count:5});
+  assert.equal(readSoloSettings(memoryStorage({"survivor-solo.automation.v1":JSON.stringify({autoSellQuality:5})})).autoSellQuality,5);
+});

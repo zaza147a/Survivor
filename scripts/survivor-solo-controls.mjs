@@ -78,7 +78,7 @@ export function soloSettings(value = {}) {
     chestRules: normalizeSkillRules(value?.chestRules),
     ...(value?.panelCollapsed===true?{panelCollapsed:true}:{}),
     ...(validSellRule(value?.sellRule)?{sellRule:value.sellRule}:{}),
-    autoSellQuality: value?.autoSellQuality===4&&validSellRule(value.sellRule)?4:Number.isInteger(value?.autoSellQuality)&&value.autoSellQuality>=0&&value.autoSellQuality<=3?value.autoSellQuality:-1,
+    autoSellQuality: value?.autoSellQuality===5?5:value?.autoSellQuality===4&&validSellRule(value.sellRule)?4:Number.isInteger(value?.autoSellQuality)&&value.autoSellQuality>=0&&value.autoSellQuality<=3?value.autoSellQuality:-1,
     attackDisabled: normalizePriorities(value?.attackDisabled),
     supportDisabled: normalizePriorities(value?.supportDisabled),
     supportPriorities: normalizePriorities(value?.supportPriorities),
@@ -601,11 +601,11 @@ export function keepByAffix(item,rule){
   return Object.keys(rule.stats).filter(k=>item.affixes.some(a=>a.stat===k&&a.value>=rule.stats[k])).length>=rule.need;
 }
 export function autoSellRunLoot(loot,limit,priceOf,balance=0,rule){
-  if(!Number.isInteger(limit)||limit<0||limit>4||limit===4&&!validSellRule(rule))return {kept:loot.slice(),zeny:0,count:0};
+  if(!Number.isInteger(limit)||limit<0||limit>5||limit===4&&!validSellRule(rule))return {kept:loot.slice(),zeny:0,count:0};
   const kept=[];let zeny=0,count=0;
   for(const item of loot){
     const quality=item?.quality;
-    const price=Number.isInteger(quality)&&quality>=0&&quality<=limit&&(limit!==4||!keepByAffix(item,rule))&&!item.safe&&!item.unid&&!item.refine&&!item.cards?.some(Boolean)&&!item.jewels?.some(Boolean)?priceOf(item):null;
+    const price=Number.isInteger(quality)&&quality>=0&&(limit===5||quality<=limit)&&(limit!==4||!keepByAffix(item,rule))&&!item.safe&&!item.unid&&!item.refine&&!item.cards?.some(Boolean)&&!item.jewels?.some(Boolean)?priceOf(item):null;
     if(!Number.isSafeInteger(price)||price<=0||!Number.isSafeInteger(balance+zeny+price)){kept.push(item);continue;}
     zeny+=price;count++;
   }
