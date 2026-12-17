@@ -43,7 +43,7 @@ const scope = {
 const abilities = runInNewContext(
   ['survivor-renewal-skills.js', 'survivor-skill-preview.js'].map(file =>
     readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-    + '\n({survivorUsesSupportChannel, survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorPreloadCombatEffects, survivorRenewalAttack, survivorSphereMine, survivorDoubleAttackProfile, survivorTripleAttackProfile,  survivorBladeStopActive, survivorBladeStopRelease, survivorBladeStopAllows, survivorBladeStopBlock, survivorBladeStopEnemyLocked, survivorSteelBodyActive, survivorSteelBodyDamage, survivorSteelBodyAllows, survivorKiExplosion, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorConfiguredAttackRanks, survivorConfiguredSupportRanks, survivorCombatCopyRank, survivorRestoredLevelChoices, survivorExtraTargetCount, survivorMultiTargetSkill, survivorLevelCard, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorApplyNativeSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorRidingLearned, survivorManualRelocation, survivorRelocationLearned, survivorDamageIceWall, survivorTryIceWallMelee, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorMug, survivorRenewalStats, survivorRenewalPassive, survivorPotionPitcherHeal, survivorTunnelMovement, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFieldDamageMultiplier, survivorFieldAreaMultiplier, survivorSelectField, survivorRestoreField, survivorHindsightOptions, survivorHindsightRoll, survivorHindsightProc, survivorBlitzBeatProc, survivorEnemyElementTarget, survivorApplyEnemyElement, survivorEnemyElementOverride, survivorDispell, survivorSpellbreaker, survivorStoneCurse, survivorClearStone, survivorEnergyCoatMultiplier, survivorEndureHit, survivorMagicRodBlocks, survivorTryElderWillowBolt, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage, survivorTrySmokieHide, survivorManualTrapRemoval, survivorGrantSpirit, survivorSpiritActive, survivorBeastStrafing, survivorSpiritDamageMultiplier, survivorSpiritDelayMultiplier, survivorAdvancedAdrenalineReady, survivorMonkSpiritDamage, survivorWizardVariableCast, survivorAlchemistSpiritDamage, survivorExpandedSpiritDamage, survivorEsRatio,  survivorEsSupport, survivorEsEffectActive, survivorEsDefense, survivorMildWindElement, survivorElementOptions, survivorSelectAttackElement, survivorRestoreAttackElements, survivorBasicElementOverride, survivorKickProc, survivorKickReady, survivorKickAttack, survivorTumbleBlock, survivorJumpKickRatio, survivorKihopMultiplier, survivorStarComfortStats, survivorWarmthAttack, survivorWarmthReady, survivorCelestialFamily, survivorCelestialAngerRate, survivorCelestialBlessRate, survivorFusionActive, survivorFusionWeaponHit, survivorFusionCost, survivorStarDevilRate, survivorStarFriendChance, survivorSelfSongStats, survivorProvidenceResistance, survivorSongResistance, survivorSongHit, survivorTurnUndead, survivorTurnUndeadChance, survivorSignumDefense, survivorLexDivina, survivorEnemySilenced});',
+    + '\n({survivorUsesSupportChannel, survivorRegisterSourceSkills, survivorJobPool, survivorCatalogJobPool, survivorEligibleSkills, survivorRenewalAllowed, survivorRenewalDescription, survivorPreloadCombatEffects, survivorRenewalAttack, survivorSphereMine, survivorDoubleAttackProfile, survivorTripleAttackProfile,  survivorBladeStopActive, survivorBladeStopRelease, survivorBladeStopAllows, survivorBladeStopBlock, survivorBladeStopEnemyLocked, survivorSteelBodyActive, survivorSteelBodyDamage, survivorSteelBodyAllows, survivorKiExplosion, survivorDualHandDamage, survivorGrimtooth, survivorVenomSplasher, survivorEnvenomPoison, survivorPoisonReactBlock, survivorPoisonReactCounter, survivorPoisonReactBoost, survivorRaidMultiplier, survivorSuitonAt, survivorMirrorImageBlock, survivorChainActionProc, survivorGunBleeding, survivorBullseyeMultiplier, survivorGunslingerAttackBonus, survivorDesperadoChance, survivorDesperado, survivorSightCast, survivorSightActive, survivorSightBlasterCast, survivorQuagmireCast, survivorIceWallCast, survivorWaterBallCast, survivorEstimationCast, survivorMeteorStormAttack, survivorDisplaySplitHit, survivorAttackCard, survivorEquipPassive, survivorEquipLoadoutPassives, survivorConfiguredPassives, survivorConfiguredAttackRanks, survivorConfiguredSupportRanks, survivorCombatCopyRank, survivorRestoredLevelChoices, survivorExtraTargetCount, survivorMultiTargetSkill, survivorLevelCard, survivorAutomaticSupport, survivorEquipLoadoutSupports, survivorBaseSkillRank, survivorApplyNativeSkillRank, survivorSupportSelection, survivorRenewalTargets, survivorManualEstimation, survivorEstimationLearned, survivorRidingLearned, survivorManualRelocation, survivorRelocationLearned, survivorDamageIceWall, survivorTryIceWallMelee, survivorIceWallTargetAllowed, survivorHitIceWall, survivorHammerFallCast, survivorRenewalSupport, survivorMug, survivorRenewalStats, survivorRenewalPassive, survivorPotionPitcherHeal, survivorTunnelMovement, survivorCastMovementMultiplier, survivorTatamiGuard, survivorPneumaGuard, survivorAcolyteMonsterBonus, survivorBeastBaneBonus, survivorWeaponMasteryBonus, survivorBookAspdRate, survivorDragonAffinity, survivorKyrieAbsorb, survivorKyrieActive, survivorLexDamage, survivorEndowedWeaponElement, survivorRestoreWeaponEndow, survivorRestoreArmorEndow, survivorFieldDamageMultiplier, survivorFieldAreaMultiplier, survivorSelectField, survivorRestoreField, survivorHindsightOptions, survivorHindsightRoll, survivorHindsightProc, survivorBlitzBeatProc, survivorEnemyElementTarget, survivorApplyEnemyElement, survivorEnemyElementOverride, survivorDispell, survivorSpellbreaker, survivorStoneCurse, survivorClearStone, survivorEnergyCoatMultiplier, survivorEndureHit, survivorMagicRodBlocks, survivorTryElderWillowBolt, survivorFaithResistance, survivorDefenderReduction, survivorMountedAspdRate, survivorAutoBerserkActive, survivorAutoGuardChance, survivorAutoGuardBlock, survivorHunterMineDamage, survivorTrySmokieHide, survivorManualTrapRemoval, survivorGrantSpirit, survivorSpiritActive, survivorBeastStrafing, survivorSpiritDamageMultiplier, survivorSpiritDelayMultiplier, survivorAdvancedAdrenalineReady, survivorEsRatio,  survivorEsSupport, survivorEsEffectActive, survivorEsDefense, survivorMildWindElement, survivorElementOptions, survivorSelectAttackElement, survivorRestoreAttackElements, survivorBasicElementOverride, survivorKickProc, survivorKickReady, survivorKickAttack, survivorTumbleBlock, survivorJumpKickRatio, survivorKihopMultiplier, survivorStarComfortStats, survivorWarmthAttack, survivorWarmthReady, survivorCelestialFamily, survivorCelestialAngerRate, survivorCelestialBlessRate, survivorFusionActive, survivorFusionWeaponHit, survivorFusionCost, survivorStarDevilRate, survivorSelfSongStats, survivorProvidenceResistance, survivorSongResistance, survivorSongHit, survivorTurnUndead, survivorTurnUndeadChance, survivorSignumDefense, survivorLexDivina, survivorEnemySilenced});',
   scope,
 );
 abilities.survivorRegisterSourceSkills();
@@ -2115,7 +2115,7 @@ test('Vanishing Slash lands one weapon hit, displays two numbers and enters Hidi
   weapon.mod = () => ({dmg: 0});
   const shown = [], landed = [];
   const game = {time: 1, player: {x: 0, y: 0}, stats: {atk: 101}, priorityEnemies: () => [enemy],
-    damageEnemy(_enemy, damage, hit) { landed.push([damage, hit]); this.addNumber(damage); },
+    damageEnemy(_enemy, damage, hit) { landed.push([damage, hit]); this.addNumber(damage); hit.afterHit(this,_enemy,damage); },
     addNumber: n => shown.push(n), schedule: (_delay, effect) => effect(),
     hidePlayer(seconds) { this.hiddenUntil = this.time + seconds; }};
   assert.equal(weapon.fire(game), true);
@@ -2124,11 +2124,11 @@ test('Vanishing Slash lands one weapon hit, displays two numbers and enters Hidi
   assert.equal(landed[0][1].element, 'fire');
   assert.deepEqual(shown, [152, 151]);
   assert.equal(game.survivorHideSkill, 'hiding');
-  assert.equal(game.hiddenUntil, 11);
+  assert.equal(game.hiddenUntil, 301);
   assert.equal(weapon.finalCooldown(game), .5);
-  game.hiddenUntil = 25;
+  game.hiddenUntil = 325;
   assert.equal(weapon.fire(game), true);
-  assert.equal(game.hiddenUntil, 25);
+  assert.equal(game.hiddenUntil, 325);
   enemy.dead = true;
   assert.equal(weapon.fire(game), false);
   assert.equal(landed.length, 2);
@@ -3060,11 +3060,11 @@ test("Dragonology adds flat INT and merges Dragon race rates without mutating eq
   assert.equal(incoming({stats},{record:{Race:"Brute"}},undefined),1);
 });
 
-test("Gloria automatically applies +30 LUK to self without stacking and expires at each adapted rank", () => {
+test("Gloria automatically applies +30 LUK to self without stacking and uses source durations outside the persistent loadout", () => {
   const id="ro_pr_gloria";
   assert.equal(abilities.survivorAutomaticSupport(id),true);
   assert.equal(abilities.survivorAttackCard(id),false);
-  for (const [rank,duration] of [[1,6],[5,10]]) {
+  for (const [rank,duration] of [[1,10],[5,30]]) {
     const queue=[],weapon=registry[id].create();
     weapon.survivorBaseRank=rank;
     const game={time:2,stats:{luk:8,haste:0,ext:{}},player:{x:0,y:0},enemiesInRadius:()=>[],
@@ -3100,8 +3100,8 @@ test("Impositio is an automatic nonstacking +5 per level to physical ATK and MAT
   assert.equal(game.stats.atk,40);
   assert.equal(game.stats.matk,55);
   assert.equal(weapon.aim(game),null);
-  assert.equal(queue[0].seconds,10);
-  game.time=11;
+  assert.equal(queue[0].seconds,120);
+  game.time=121;
   queue[0].callback();
   assert.equal(game.stats.atk,15);
   assert.equal(game.stats.matk,30);
@@ -3796,50 +3796,14 @@ test("Advanced Adrenaline requires Smith Spirit, an eligible weapon and no overl
 });
 
 
-test("Monk and Wizard carried spirits use isolated Survivor adaptation values",()=>{
- const game={time:600,survivorSpirit:{id:"ro_sl_monk",until:Infinity}};
- assert.equal(abilities.survivorMonkSpiritDamage(game,"chain_combo"),1.2);
- assert.equal(abilities.survivorMonkSpiritDamage(game,"combo_finish"),1.2);
- assert.equal(abilities.survivorMonkSpiritDamage(game,"asura_strike"),1);
- game.survivorSpirit.id="ro_sl_wizard";
- assert.equal(abilities.survivorWizardVariableCast(game,"firebolt",5),4);
- assert.equal(abilities.survivorWizardVariableCast(game,"bash",5),5);
- game.survivorSpirit=null;assert.equal(abilities.survivorWizardVariableCast(game,"firebolt",5),5);
-});
-
-test("Rogue carried spirit boosts only Back Stab and Raid",()=>{
- const game={time:601,survivorSpirit:{id:"ro_sl_rogue",until:Infinity}};
- for(const id of ["back_stab","raid"])assert.equal(abilities.survivorSpiritDamageMultiplier(game,id),1.2);
- assert.equal(abilities.survivorSpiritDamageMultiplier(game,"double_strafe"),1);
- assert.equal(abilities.survivorSpiritDelayMultiplier(game,"raid"),1);
- game.survivorSpirit=null;assert.equal(abilities.survivorSpiritDamageMultiplier(game,"raid"),1);
-});
-
-test("Bard and Dancer carried spirit isolates performance weapon attacks",()=>{
- const game={time:601,survivorSpirit:{id:"ro_sl_barddancer",until:Infinity}};
- for(const id of ["ro_ba_musicalstrike","ro_dc_throwarrow"])assert.equal(abilities.survivorSpiritDamageMultiplier(game,id),1.2);
- assert.equal(abilities.survivorSpiritDamageMultiplier(game,"double_strafe"),1);
- assert.equal(abilities.survivorSpiritDelayMultiplier(game,"ro_dc_throwarrow"),1);
- game.survivorSpirit=null;assert.equal(abilities.survivorSpiritDamageMultiplier(game,"ro_ba_musicalstrike"),1);
-});
-
-test("Alchemist carried spirit isolates native Demonstration damage",()=>{
- const game={time:601,survivorSpirit:{id:"ro_sl_alchemist",until:Infinity}};
- assert.equal(abilities.survivorAlchemistSpiritDamage(game,"demonstration"),1.2);
- for(const id of ["acid_terror","potion_pitcher","chain_combo",undefined])assert.equal(abilities.survivorAlchemistSpiritDamage(game,id),1);
- game.survivorSpirit=null;assert.equal(abilities.survivorAlchemistSpiritDamage(game,"demonstration"),1);
-});
-
-test("Expanded class spirits isolate basic and Es damage",()=>{
- const game={time:601,basicAttack:"fist",weaponBasic:"fist",survivorSpirit:{id:"ro_sl_star",until:Infinity}};
- assert.equal(abilities.survivorExpandedSpiritDamage(game,"fist"),1.2);
- assert.equal(abilities.survivorExpandedSpiritDamage(game,"bash"),1);
- game.survivorSpirit.id="ro_sl_soullinker";game.basicAttack="magic_basic";
- assert.equal(abilities.survivorExpandedSpiritDamage(game,"magic_basic"),1.3);
- assert.equal(abilities.survivorExpandedSpiritDamage(game,"esma"),1.3);
- assert.equal(abilities.survivorExpandedSpiritDamage(game,"fist"),1);
- assert.equal(abilities.survivorExpandedSpiritDamage(game,"firebolt"),1);
- game.survivorSpirit=null;assert.equal(abilities.survivorExpandedSpiritDamage(game,"esma"),1);
+test("unsupported party effects cannot be selected or grant substitute damage",()=>{
+ for(const id of ["ro_sl_monk","ro_sl_wizard","ro_sl_alchemist","ro_sl_rogue","ro_sl_soullinker","ro_sl_barddancer","peaceful_break","ro_sg_friend"]){
+  assert.equal(abilities.survivorRenewalAllowed(id),false,id);
+  assert.equal(abilities.survivorAutomaticSupport(id),false,id);
+  const game={time:601,survivorSpirit:{id,until:Infinity}};
+  for(const key of ["back_stab","raid","chain_combo","esma","demonstration","ro_dc_throwarrow","ro_ba_musicalstrike"])
+   assert.equal(abilities.survivorSpiritDamageMultiplier(game,key),1);
+ }
 });
 
 test("Es spells retain Renewal size ratios and direct casting",()=>{
@@ -3965,7 +3929,7 @@ test("Star fusion requires carried spirit and charges once per weapon action",()
  game.survivorFusionPending="fist";assert.equal(abilities.survivorFusionCost(game,{id:"fist"}),true);assert.equal(game.hp,80);assert.equal(abilities.survivorFusionCost(game,{id:"fist"}),false);
  game.hp=5;game.survivorFusionPending="fist";abilities.survivorFusionCost(game,{id:"fist"});assert.equal(game.hp,1);
  game.survivorSpirit=null;assert.equal(abilities.survivorFusionActive(game),false);
- assert.equal(abilities.survivorStarDevilRate(10,49),0);assert.equal(abilities.survivorStarDevilRate(10,50),11);assert.ok(Math.abs(abilities.survivorStarFriendChance(3)-.6)<1e-9);
+ assert.equal(abilities.survivorStarDevilRate(10,49),0);assert.equal(abilities.survivorStarDevilRate(10,50),11);
 });
 
 test("Carried songs apply only their own permanent stat bonuses",()=>{
@@ -4018,8 +3982,8 @@ test("Pinned skill timing reaches the shared attack delay and the support cast a
 test("Priest recovery and suffragium are support-only and recovery respects disabled actions",()=>{
  for(const id of ["ro_pr_suffragium","ro_pr_strecovery"]){assert.ok(abilities.survivorRenewalAllowed(id));assert.ok(abilities.survivorAutomaticSupport(id));assert.ok(!abilities.survivorAttackCard(id));}
  const game={time:1,player:{},survivorPlayerStatuses:{blind:10,curse:10,poison:10}};
- assert.equal(abilities.survivorRenewalSupport(game,{id:"ro_pr_strecovery",rank:1},renewal.ro_pr_strecovery),true);
- assert.deepEqual(game.survivorPlayerStatuses,{poison:10});
+ assert.equal(abilities.survivorRenewalSupport(game,{id:"ro_pr_strecovery",rank:1},renewal.ro_pr_strecovery),false);
+ assert.deepEqual(game.survivorPlayerStatuses,{blind:10,curse:10,poison:10});
  game.survivorPlayerStatuses={curse:10,stun:10};assert.equal(abilities.survivorRenewalSupport(game,{id:"ro_pr_strecovery",rank:1},renewal.ro_pr_strecovery),false);
 });
 
@@ -4663,8 +4627,11 @@ test("all 309 Renewal entries classified; utility skills never create combat wea
      const weapon={id:"ro_nj_kasumikiri",rank,element:"neutral",mod:()=>({dmg:0})};
      assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal.ro_nj_kasumikiri,{e:target}),true);
      assert.deepEqual(hits.map(h=>h.amount),[100+20*rank]);assert.equal(hits[0].hit.survivorWeaponRange,"melee");assert.equal(hits[0].hit.survivorWeaponFrontShare,.4);assert.equal(hits[0].hit.survivorWeaponBaseAtk,100);
+     hits[0].hit.afterHit(game,target,0);
+     assert.equal(game.hiddenUntil,undefined);
+     hits[0].hit.afterHit(game,target,hits[0].amount);
      assert.equal(game.survivorHideSkill,"hiding");
-     assert.equal(game.hiddenUntil,2+5+.5*rank);
+     assert.equal(game.hiddenUntil,2+30*rank);
    });
  }
  for(const [id,base,step] of [["tornado_kick",160,20],["heel_drop",160,20],["roundhouse",190,30],["counter_kick",190,30]]){

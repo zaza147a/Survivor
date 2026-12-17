@@ -145,39 +145,56 @@ const survivorHighRatios={
   PA_PRESSURE:r=>500+150*r,PA_SHIELDCHAIN:r=>200+200*r
 };
 const survivorHighText={
-  LK_AURABLADE:r=>"物理命中追加 "+20*r+" 點傷害。",
-  LK_PARRYING:r=>"雙手劍限定。以 "+(20+3*r)+"% 機率格擋普通物理攻擊。",
-  LK_CONCENTRATION:r=>"命中增加 "+10*r+"，物理傷害提高 "+5*r+"%，防禦降低 "+5*r+"%。",
+  LK_AURABLADE:r=>"物理命中追加 Base Lv × "+[0,4,5,6,8,10][r]+" 點傷害。",
+  LK_PARRYING:r=>"雙手劍限定。以 "+(20+3*r)+"% 機率格擋物理武器攻擊。",
+  LK_CONCENTRATION:r=>"命中增加 "+10*r+"，ATK 提高 "+(5+2*r)+"%，防禦降低 "+(5+2*r)+"%。霸體效果未開放。",
   LK_TENSIONRELAX:()=>"停止移動時提高自然回復。",
-  LK_BERSERK:()=>"狂怒狀態下提高物理傷害及攻速，防禦降至 0。",
+  LK_BERSERK:()=>"最大 HP +200%，物理普攻 +200%，提高攻速與移速，迴避減半，雙防歸零。每 10 秒消耗 5% 最大 HP。技能與道具封鎖、治療限制及結束後懲罰未開放。",
   LK_SPIRALPIERCE:()=>"使用劍或長矛連續攻擊五次。",LK_HEADCRUSH:()=>"攻擊敵人，有機率造成出血。",
   LK_JOINTBEAT:()=>"長矛限定。命中後有機率降低敵人移動速度。",
-  SN_SIGHT:r=>"全素質 +5，暴擊率增加 "+r+"%，物理傷害提高 "+2*r+"%。",
+  SN_SIGHT:r=>"全素質 +5，命中 +"+3*r+"%，暴擊率增加 "+r+"%，物理傷害提高 "+2*r+"%。",
   SN_WINDWALK:r=>"移速提升 "+2*r+"%，增加迴避。",
   SN_SHARPSHOOTING:()=>"弓限定。對目標附近造成可暴擊的遠程傷害。",
   SN_FALCONASSAULT:()=>"以獵鷹突擊為基礎，集中攻擊單一目標。",
   ASC_KATAR:r=>"裝備拳刃時，物理傷害提高 "+(10+2*r)+"%。",
   ASC_EDP:r=>"武器與裝備 ATK ×"+((250+30*r)/100)+"，武器另附 25% 毒屬性，與怒爆附加互斥。普攻有 "+(2+Math.ceil(r/2))+"% 機率造成劇毒。免耗毒藥瓶。",
-  ASC_CDP:()=>"單人模式自動備妥毒藥瓶，解鎖致命塗毒。",
   ASC_BREAKER:()=>"依 STR 與 INT 額外提高倍率，可暴擊。",
   ASC_METEORASSAULT:()=>"範圍攻擊周圍敵人，有機率使敵人暈眩。",
   PA_PRESSURE:()=>"以聖屬性魔法攻擊目標。",PA_SHIELDCHAIN:()=>"盾牌限定。連續五次盾擊，盾牌重量與精煉值會提高傷害。",
   PA_SACRIFICE:r=>"接下來五次普攻消耗最大 HP 的 9%，追加消耗量的 "+(90+10*r)+"% 傷害。HP 不足時不發動。",
-  PA_GOSPEL:r=>"單人聖音提升自身所有素質 "+r+"。",
-  ST_CHASEWALK:r=>"潛行提升移動速度，增加 STR "+(1<<(r-1))+"。",
-  ST_REJECTSWORD:r=>"以 "+15*r+"% 機率減半受到的近戰普攻傷害，反擊敵人，最多三次。",
-  ST_PRESERVE:()=>"單人模式保護目前選定的抄襲技能，切換職業後仍保留選擇。",
-  ST_FULLSTRIP:r=>"削弱附近一名普通敵人，使其攻擊降低 "+5*r+"%。"
+  ST_REJECTSWORD:r=>"以 "+15*r+"% 機率減半受到的魔物物理武器傷害，反擊敵人，最多三次。",
 };
+const survivorHighPrerequisites={
+ ASC_CDP:"製作毒藥瓶，目前免耗材料",
+ PA_GOSPEL:"聖音的隊友與敵方隨機效果尚未開放",
+ ST_CHASEWALK:"潛行與解除後的效果未開放",
+ ST_PRESERVE:"抄襲由技能樹選配，無覆寫機制",
+ ST_FULLSTRIP:"不開放卸除裝備",
+ SJ_DOCUMENT:"目前不需重置指定地圖與仇敵",
+ SJ_PURIFY:"目前沒有視野懲罰",
+ ...Object.fromEntries(["SJ_STAREMPEROR","SJ_GRAVITYCONTROL","SJ_NOVAEXPLOSING","SJ_BOOKOFDIMENSION","SJ_BOOKOFCREATINGSTAR"].map(k=>[k,"限攻城及 PvP，不能對魔物使用"]))
+};
+function survivorRejectSword(game,enemy,amount,weapon,roll=ge){
+ const id="ro_st_rejectsword";
+ if(!weapon||!(amount>0)||!enemy||enemy.dead||!(game.highReject>0)||
+    !(game.survivorRenewalBuffs?.get(id)?.until>game.time)||!(roll()<game.stats.ext.highRejectRate))return amount;
+ const half=Math.floor(amount/2);
+ if(--game.highReject===0){
+  game.survivorRenewalBuffs.delete(id);
+  game.buffs?.delete?.("ro_"+id);
+  game.recomputeStats();
+ }
+ game.damageEnemy(enemy,half,{src:id,part:"反擊",final:true});
+ return half;
+}
 function survivorRegisterHigh(){
   survivorRegisterUpper();
   const restrictions={LK_PARRYING:["양손검"],LK_SPIRALPIERCE:["검","양손검","창","양손창"],LK_JOINTBEAT:["창","양손창"],SN_SHARPSHOOTING:["활"],ASC_KATAR:["카타르"]};
   for(const row of Object.values(survivorHighData.jobs).flat()){
-    const {id,key,name,max}=row,ratio=survivorHighRatios[key];
-    const kind=ratio?"attack":key==="ASC_KATAR"?"highKatar":["ASC_CDP","ST_PRESERVE","SJ_DOCUMENT","SJ_PURIFY"].includes(key)?"highUtility":"highSupport";
-    const skill=survivorRenewal[id]={...row,advanced:true,control:key==="ST_FULLSTRIP",kind,rank:max,magic:key==="PA_PRESSURE",
+    const {id,key,name,max}=row,ratio=survivorHighPrerequisites[key]?null:survivorHighRatios[key];
+    const kind=ratio?"attack":key==="ASC_KATAR"?"highKatar":survivorHighPrerequisites[key]?"highUtility":"highSupport";
+    const skill=survivorRenewal[id]={...row,advanced:true,control:false,kind,rank:max,magic:key==="PA_PRESSURE",
       ratio:ratio&&Array.from({length:max},(_,i)=>ratio(i+1)),hits:({LK_SPIRALPIERCE:5,PA_SHIELDCHAIN:5,PA_PRESSURE:-3,SJ_SOLARBURST:-3})[key]??1};
-    if(key==="SJ_BOOKOFCREATINGSTAR"){skill.area=2;skill.interval=500}
     if(key==="SJ_PROMINENCEKICK")skill.hits=2;
     if(ratio&&!skill.magic&&key!=="SN_FALCONASSAULT")survivorWeaponAttackKeys.add(key);
     const icon=key.toLowerCase();
@@ -187,31 +204,35 @@ function survivorRegisterHigh(){
 }
 function survivorHighSupport(game,weapon,skill,rank,aim){
   const key=skill.key;
+  if(skill.kind==="highUtility")return false;
   if(key.startsWith("SJ_"))return survivorEmperorSupport(game,weapon,skill,rank);
-  if(key==="ST_FULLSTRIP"){
-    const e=aim?.e;
-    if(!e||e.dead||survivorEnemyStatusImmune(e))return false;
-    e.weak=Math.max(e.weakUntil>game.time?e.weak:0,.05*rank);
-    e.weakUntil=game.time+survivorRenewalValue(skill.duration,rank)/1000;
-    return true;
-  }
+
   if(key==="PA_SACRIFICE"){game.highSacrifice={left:5,rank};return true}
   if(key==="ST_REJECTSWORD")game.highReject=3;
   const duration=survivorRenewalValue(skill.duration,rank)/1000;
   survivorSetRenewalBuff(game,weapon.id,duration,s=>{
     const x=s.ext;
-    if(key==="LK_AURABLADE")x.highAura=20*rank;
+    if(key==="LK_AURABLADE")x.highAura=[0,4,5,6,8,10][rank];
     if(key==="LK_PARRYING")x.highParry=.2+.03*rank;
-    if(key==="LK_CONCENTRATION"){x.highHit=10*rank;x.highDefense=1-.05*rank;x.highPhysical=(x.highPhysical??1)*(1+.05*rank)}
+    if(key==="LK_CONCENTRATION"){x.highHit=10*rank;x.highDefense=1-(5+2*rank)/100;x.highAtkRate=5+2*rank}
     if(key==="LK_TENSIONRELAX")s.regenStill+=2*Math.max(1,s.regen);
-    if(key==="LK_BERSERK"){x.highPhysical=(x.highPhysical??1)*(2);x.highDefense=0;x.renewalBerserk=true}
+    if(key==="LK_BERSERK"){s.maxHp*=3;s.speedMult*=100/75;x.renewalBerserk=true}
     if(key==="SN_WINDWALK"){s.speedMult*=1+.02*rank;x.highFlee=Math.ceil(rank/2)}
-    if(key==="SN_SIGHT"){s.critChance+=.01*rank;x.highPhysical=(x.highPhysical??1)*(1+.02*rank)}
-    if(key==="SN_SIGHT"||key==="PA_GOSPEL")for(const stat of ["str","agi","vit","int","dex","luk"])s[stat]+=key==="SN_SIGHT"?5:rank;
+    if(key==="SN_SIGHT"){x.sight=rank;s.critChance+=.01*rank;x.highPhysical=(x.highPhysical??1)*(1+.02*rank)}
+    if(key==="SN_SIGHT")for(const stat of ["str","agi","vit","int","dex","luk"])s[stat]+=5;
     if(key==="ASC_EDP")x.edpRank=rank;
-    if(key==="ST_CHASEWALK"){s.str+=1<<(rank-1);s.speedMult*=1+.05*rank}
     if(key==="ST_REJECTSWORD")x.highRejectRate=.15*rank;
   });
+  if(key==="LK_BERSERK"){
+    game.hp=game.stats.maxHp;
+    const entry=game.survivorRenewalBuffs.get(weapon.id);
+    const drain=()=>{
+      if(game.survivorRenewalBuffs.get(weapon.id)!==entry||game.player.dead)return;
+      game.hp=Math.max(1,game.hp-Math.floor(game.stats.maxHp*.05));
+      game.schedule(10,drain);
+    };
+    game.schedule(10,drain);
+  }
   return true;
 }
 

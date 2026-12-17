@@ -1,16 +1,12 @@
-// Star Emperor keeps the Star Gladiator weapon rules. The five
-// versus-only skills are explicitly adapted to solo monsters.
+// Star Emperor keeps Star Gladiator weapons. Siege and PvP skills are prerequisites only.
 // Source: rAthena 1c3305835acb7387463b9e1395c2b58082bc8a1b,
 // src/map/{skills/taekwon,status.cpp,battle.cpp}, db/re/{skill_tree,skill_db,job_exp}.yml.
 Object.assign(survivorHighRatios,{
   SJ_PROMINENCEKICK:r=>150+50*r,SJ_SOLARBURST:r=>1000+220*r,
   SJ_NEWMOONKICK:r=>600+100*r+(r>3?100:0),SJ_FULLMOONKICK:r=>1100+100*r,
-  SJ_FLASHKICK:()=>100,SJ_STAREMPEROR:r=>800+200*r,SJ_NOVAEXPLOSING:r=>200+100*r,
-  SJ_GRAVITYCONTROL:()=>100,SJ_BOOKOFCREATINGSTAR:()=>100
+  SJ_FLASHKICK:()=>100,
 });
 Object.assign(survivorHighText,{
-  SJ_DOCUMENT:()=>"解鎖日月星姿態。單人模式不綁定地圖與仇敵，免手動重置。",
-  SJ_PURIFY:()=>"淨化惡魔的視野懲罰。單人模式原已取消視野限制，保留攻速效果。",
   SJ_SUNSTANCE:r=>"物理傷害 +"+(2+r)+"%。",
   SJ_LUNARSTANCE:r=>"最大 HP +"+(2+r)+"%。",
   SJ_STARSTANCE:r=>"技能攻速 +"+(4+2*r)+"。",
@@ -24,11 +20,6 @@ Object.assign(survivorHighText,{
   SJ_FULLMOONKICK:r=>"可直接施放，範圍攻擊並有 "+(15+5*r)+"% 機率致盲。",
   SJ_FLASHKICK:r=>"踢擊命中後標記目標 "+(3+r)+" 秒，供星星殞落追擊。",
   SJ_FALLINGSTAR:r=>"普攻命中有 "+survivorStarChance(r)+"% 機率對閃光腳標記的敵人降下流星，總傷分 6 段顯示。",
-  SJ_NOVAEXPLOSING:r=>"單人調整。對單一魔物追加自身最大 HP 的 1/"+(6-r)+" 傷害，次元之書可免除施放後的 2 秒封鎖。",
-  SJ_STAREMPEROR:()=>"單人調整。攻擊周圍魔物，消耗次元之書可抵擋兩次一般攻擊。",
-  SJ_GRAVITYCONTROL:()=>"單人調整。攻擊並定身一般魔物 5 秒，首領免疫定身。",
-  SJ_BOOKOFDIMENSION:()=>"單人調整。60 秒內強化下一次拳皇降臨或新星爆炸。",
-  SJ_BOOKOFCREATINGSTAR:r=>"單人調整。指定區域每 0.5 秒造成傷害，持續 "+(5+r)+" 秒。"
 });
 function survivorStarChance(r){return 9+r+(r>=7?1:0)}
 function survivorEmperorReady(game,key){
@@ -43,7 +34,6 @@ function survivorEmperorSupport(game,weapon,skill,rank){
   if(!survivorEmperorReady(game,key))return false;
   if(stance)game.sjStance=key.slice(3,-6).toLowerCase();
   const seconds=stance?Infinity:survivorRenewalValue(skill.duration,rank)/1000;
-  if(key==="SJ_BOOKOFDIMENSION")game.sjDimensionUntil=game.time+seconds;
   survivorSetRenewalBuff(game,weapon.id,seconds,s=>{
     if(key==="SJ_SUNSTANCE")s.ext.highPhysical=(s.ext.highPhysical??1)*(1+(2+rank)/100);
     if(key==="SJ_LUNARSTANCE")s.maxHp=Math.floor(s.maxHp*(1+(2+rank)/100));
@@ -62,21 +52,11 @@ function survivorEmperorStrike(game,key,rank,hit,index){
     hit.blindChance=.15+.05*rank;hit.blind=18;
     return level*(ext.SJ_LIGHTOFMOON??1);
   }
-  if(key==="SJ_FLASHKICK"||key==="SJ_GRAVITYCONTROL")hit.afterHit=(g,e,d)=>{
+  if(key==="SJ_FLASHKICK")hit.afterHit=(g,e,d)=>{
     if(!(d>0))return;
     if(key==="SJ_FLASHKICK")e.sjStarUntil=g.time+survivorRenewalValue(survivorRenewal.ro_sj_flashkick.duration,rank)/1000;
-    else if(!survivorEnemyStatusImmune(e))e.survivorAnkleUntil=Math.max(e.survivorAnkleUntil??0,g.time+5);
   };
   return 1;
-}
-function survivorEmperorFinish(game,key){
-  if(key!=="SJ_NOVAEXPLOSING"&&key!=="SJ_STAREMPEROR")return;
-  if(game.sjDimensionUntil>game.time){
-    game.sjDimensionUntil=0;
-    game.survivorRenewalBuffs.delete("ro_sj_bookofdimension");
-    game.buffs.delete("ro_ro_sj_bookofdimension");
-    if(key==="SJ_STAREMPEROR")game.sjBlocks=2;
-  }else if(key==="SJ_NOVAEXPLOSING")game.sjLockUntil=game.time+2;
 }
 function survivorFallingStar(game,enemy,hit,damage,random){
   const rank=game.stats.ext?.sjFalling;

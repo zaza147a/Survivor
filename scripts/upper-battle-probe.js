@@ -31,6 +31,10 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    if(key==="RK_RUNEMASTERY")learned.runeIds=[12731];
    if(["GC_POISONINGWEAPON","GC_VENOMPRESSURE","GC_POISONSMOKE"].includes(key)){learned.newPoisonId=12717;if(!survivorEquipPreviewWeapons(learned,["ro_gc_poisoningweapon"]))throw Error("poison weapon")}
    const load=yg(learned),skill=survivorRenewal[id],kind=skill.kind;
+   if(kind==="highUtility"){
+     if(survivorRenewalAllowed(id)||load.survivorSupportRanks?.[id]||load.survivorAttackRanks?.[id]||load.survivorPassiveRanks?.[id]||we[id].create||we[id].passive)throw Error("prerequisite in combat");
+     if(!cap)result.push([key,"prerequisite"]);continue;
+   }
    if(!!survivorSkillCanCrit(id)!==!!skill.critical)throw Error("critical");
    const store=kind==="attack"?load.survivorAttackRanks:kind==="upperPassive"?load.survivorPassiveRanks:load.survivorSupportRanks;
    if(key==="GC_CREATENEWPOISON"){if(store?.[id])throw Error("craft auto casts");result.push([key,"selection"]);continue}
@@ -57,6 +61,11 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    if(!g.weapons.some(w=>w.id===id))g.addWeapon(id,false);
    const w=g.weapons.find(w=>w.id===id);
    if(!w||survivorBaseSkillRank(g,w)!==max)throw Error("rank");
+   if(key==="IG_GUARDIAN_SHIELD"&&!upperActive(g,"IG_GUARD_STANCE")){
+     g.charExp.upperAP=200;
+     if(w.aim(g))throw Error("shield without stance");
+     survivorSetRenewalBuff(g,upperId("IG_GUARD_STANCE"),Infinity,()=>{});
+   }
    const cost=survivorRenewalValue(skill.cost,max),gain=survivorRenewalValue(skill.gain,max)+(/^WH_(SOLID|FLAME|DEEPBLIND|SWIFT)TRAP$/.test(key)&&load.survivorPassiveRanks.ro_wh_advanced_trap>=3?1:0);
    if(cost){
      g.charExp.upperAP=cost-1;

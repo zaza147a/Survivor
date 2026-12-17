@@ -4,7 +4,7 @@ import {upperSkillTree,upperRoutes,secondParents,learnJobSkill,switchJob} from '
 import {validateSkillAllocation} from './survivor-ro-skill-tree.mjs';
 const json=file=>JSON.parse(readFileSync(new URL(file,import.meta.url)));
 const base=json('survivor-ro-skill-tree.json'),high=json('survivor-rebirth-skills.json').jobs,rows=json('survivor-upper.json');
-let count=0;
+let count=0;const checked=new Set();
 for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
  const parent=secondParents[route],emperor=route==="star_gladiator",job=emperor?third:route;
  const tree=structuredClone(base);
@@ -17,9 +17,9 @@ for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
  assert.equal(unique.size,all.length);
  const early=upperSkillTree(tree,{...c,upperJob:emperor?undefined:third},rows);
  assert.ok(!early.jobs[job].skills.some(r=>r.tier===4));
- const set=all.filter(r=>r.tier>2);
+ const set=all.filter(r=>r.tier);
  for(const row of set){
-   count++;
+   checked.add(row.key);count++;
    const next=learnJobSkill(full,c,row.key,row.max,true);
    if(!next){console.error('unreachable',job,row.key,row.requires);process.exitCode=1;continue}
    assert.equal(next.roSkills[row.id],row.max);
@@ -36,5 +36,6 @@ for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
  const invalid=validateSkillAllocation(full,job,Object.fromEntries(fourthSkills.map(r=>[r.key,r.max])),{[fourth]:60},275);
  if(fourthSkills.reduce((n,r)=>n+r.max,0)>59)assert.ok(invalid.errors.some(e=>e.reason==="points"&&e.job===fourth));
 }
-assert.equal(count,186);
+assert.deepEqual(checked,new Set(Object.keys(rows)));
+assert.equal(count,184);
 console.log('Checked',count,'route-specific skill paths');
