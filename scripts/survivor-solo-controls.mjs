@@ -196,7 +196,6 @@ export function readSoloSettings(storage) {
   }
 }
 
-// Track one visible shooter through a crowd. Avoid scanning the full area every frame.
 // Traverse every crossed cell, including both neighbours at a diagonal corner.
 // Sampling at fixed distances can miss a thin slice of a blocked cell.
 export function soloGridClear(walk,size,x,y,tx,ty){
@@ -246,7 +245,7 @@ function shooter(game, isRanged) {
     return state.target;
   if (state && !state.target && time < state.next) return null;
   let target = null, best = 512;
-  for (const e of game.enemiesInRadius(player.x,player.y,best)) {
+  for (const e of game.enemiesInRadius(player.x,player.y,best,true)) {
     if (!alive(e) || !isRanged(e)) continue;
     const d = distance(e);
     if (d < best && visible(e)) { target = e; best = d; }
@@ -309,12 +308,93 @@ function bossEscape(game){
   return move;
 }
 
+// Reuse the map's pathfinder. Keep a route through bends even when the
+// first leg leads away from a monster. Only follow fully visible segments.
+const navigation=new WeakMap();
+function terrainMove(game,isRanged,roaming){
+  const {walk,player:p,time,bounds:b}=game;
+  if(!walk?.pathTo)return null;
+  let state=navigation.get(game);
+  if(!state||state.walk!==walk||time-state.at>2||time<state.at){
+    state={walk,x:p.x,y:p.y,at:time,next:0};
+    navigation.set(game,state);
+  }
+  const dist=q=>Math.hypot(q.x-p.x,q.y-p.y);
+  const inside=q=>q.x>=b.x0&&q.x<=b.x1&&q.y>=b.y0&&q.y<=b.y1;
+  const active=e=>!e.dead&&!e.removed&&!(e.hp<=0)&&!(e.hiddenUntil>time);
+  // Measure net movement over a window so short reversals also count as stuck.
+  const stalled=time-state.at>.9&&dist(state)<56;
+  if(time-state.at>.9){
+    Object.assign(state,{x:p.x,y:p.y,at:time});
+    if(stalled)state.route=null;
+  }
+  const follow=()=>{
+    const r=state.route;
+    if(!r||time>r.until)return null;
+    const e=r.enemy;
+    if(e&&(!roaming||!active(e)||visiblePoint(walk,p,e.x,e.y)||Math.hypot(e.x-r.x,e.y-r.y)>64))return null;
+    const path=r.path;
+    while(path.length>1&&visiblePoint(walk,p,path[1].x,path[1].y))path.shift();
+    const q=path[0];
+    if(!q||dist(q)<2||!visiblePoint(walk,p,q.x,q.y))return null;
+    const d=dist(q);
+    return {x:(q.x-p.x)/d,y:(q.y-p.y)/d,distance:d};
+  };
+  const move=follow();
+  if(move)return move;
+  state.route=null;
+  const plan=(q,enemy)=>{
+    if(!inside(q)||!walk.walkable(q.x,q.y))return null;
+    const path=walk.pathTo(p.x,p.y,q.x,q.y);
+    if(!path?.length||!path.every(inside))return null;
+    state.route={path,enemy,x:q.x,y:q.y,until:time+3};
+    return follow();
+  };
+  if(stalled){
+    // Prefer an open exit over sliding back and forth along either wall.
+    const exits=[];
+    for(let i=0;i<16;i++){
+      const dx=Math.cos(i*Math.PI/8),dy=Math.sin(i*Math.PI/8);
+      for(const d of [160,96,48]){
+        const q={x:p.x+dx*d,y:p.y+dy*d};
+        if(!inside(q)||!visiblePoint(walk,p,q.x,q.y))continue;
+        const space=[[32,0],[-32,0],[0,32],[0,-32]].filter(([x,y])=>
+          inside({x:q.x+x,y:q.y+y})&&visiblePoint(walk,q,q.x+x,q.y+y)).length;
+        exits.push({...q,score:d+space*40});
+        break;
+      }
+    }
+    for(const q of exits.sort((a,b)=>b.score-a.score)){
+      const escape=plan(q,null);
+      if(escape)return escape;
+    }
+  }
+  if(!roaming||time<state.next)return null;
+  state.next=time+.45;
+  const candidates=[];
+  for(const e of game.enemiesInRadius(p.x,p.y,512,true)){
+    if(!active(e))continue;
+    if(visiblePoint(walk,p,e.x,e.y))return null;
+    candidates.push(e);
+  }
+  candidates.sort((a,b)=>Number(isRanged(b))-Number(isRanged(a))||dist(a)-dist(b));
+  let attempts=0;
+  for(const e of candidates){
+    if(ignoredUntil.get(e)>time)continue;
+    if(++attempts>3)break;
+    const step=plan(e,e);
+    if(step)return step;
+    ignoredUntil.set(e,time+3);
+  }
+  return null;
+}
+
 export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projectile = false) {
   if (mode === "off" || mode === "still") return ZERO;
   const {player} = game;
   if(mode==="smart"){
     const escape=bossEscape(game);
-    if(escape){pursuing.delete(game);return escape;}
+    if(escape){navigation.delete(game);pursuing.delete(game);return escape;}
   }
   const center = game.bounds;
   const normalized = (x, y) => {
@@ -327,10 +407,10 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
   if (target) {
     const dx = target.x-player.x, dy = target.y-player.y;
     // Stay inside even the fist's 70px reach. Projectile users can fire from farther away.
-    if (Math.hypot(dx,dy) <= (projectile ? 200 : 55)) return ZERO;
+    if (Math.hypot(dx,dy) <= (projectile ? 200 : 55)) { navigation.delete(game); return ZERO; }
     desired = normalized(dx,dy);
   } else if (mode === "smart") {
-    const enemies = game.enemiesInRadius(player.x, player.y, 150);
+    const enemies = game.enemiesInRadius(player.x, player.y, 150,true);
     let danger = ZERO, closest = 105;
     for (const enemy of enemies) {
       if (enemy.dead || !visiblePoint(game.walk,player,enemy.x,enemy.y)) continue;
@@ -360,15 +440,25 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
     else if(chosen!==last?.pickup||lootDistance<=last.distance-6)pursuing.set(game,{pickup:chosen,distance:lootDistance,at:game.time});
     desired = closest < 105 && danger !== ZERO ? danger : loot !== ZERO ? loot : orbit;
   }
+  let look=24;
+  if(mode==="smart"){
+    if(game.survivorBossWarnings?.size)navigation.delete(game);
+    else {
+      const step=terrainMove(game,isRanged,desired===orbit);
+      if(step){desired=step;look=Math.min(24,step.distance);}
+    }
+  }
   for (const turn of [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2, Math.PI]) {
     const cos = Math.cos(turn), sin = Math.sin(turn);
     const x = desired.x * cos - desired.y * sin, y = desired.x * sin + desired.y * cos;
-    const tx = Math.max(center.x0, Math.min(center.x1, player.x + 24 * x));
-    const ty = Math.max(center.y0, Math.min(center.y1, player.y + 24 * y));
+    const tx = Math.max(center.x0, Math.min(center.x1, player.x + look * x));
+    const ty = Math.max(center.y0, Math.min(center.y1, player.y + look * y));
     const [px, py] = game.walk?.resolve(player.x, player.y, tx, ty) ?? [tx, ty];
     if(mode==="smart"&&game.survivorBossWarnings?.size&&[...game.survivorBossWarnings].some(z=>
       !z.cancelled&&!z.enemy.dead&&!z.enemy.removed&&bossWarningMargin(z,px,py)<16))continue;
-    if ((px - player.x) * x + (py - player.y) * y >= 12) return {x, y};
+    if(mode==="smart"&&game.walk?.impactClear&&(!visiblePoint(game.walk,player,px,py)||
+       Math.hypot(px-player.x-look*x,py-player.y-look*y)>1))continue;
+    if ((px - player.x) * x + (py - player.y) * y >= look/2) return {x, y};
   }
   return ZERO;
 }

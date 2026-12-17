@@ -1517,6 +1517,23 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'i.boss&&this.bossBrains.set(u,this.bossBrain(u)),this.enemies.push(u)',
                           'survivorApplyMonsterSpawnStats(this,u),i.boss&&this.bossBrains.set(u,this.bossBrain(u)),this.enemies.push(u)')
     source = replace_once(source, 'lineClear(e,t,s,n){', 'impactClear(x,y,tx,ty){return soloGridClear(this,ta,x,y,tx,ty)}lineClear(e,t,s,n){')
+    # Path smoothing must use the same exact corner test as smart combat.
+    source = replace_once(source, 'if(this.lineClear(e,t,s,n))return[{x:s,y:n}]', 'if(this.impactClear(e,t,s,n))return[{x:s,y:n}]')
+    source = replace_once(source, '!this.lineClear(b.x,b.y,g[x].x,g[x].y)', '!this.impactClear(b.x,b.y,g[x].x,g[x].y)')
+    # Keep the raw spatial query for monster AI and navigation. Screen attack
+    # candidates before ranking, then recheck delayed impacts against the map.
+    source = replace_once(source, 'enemiesInRadius(e,t,s){const n=[]',
+        'survivorCanHit(e){return !this.walk||survivorUi?.preferences?.mode!=="smart"||!survivorNormalRun(this)||survivorImpactClear(this,this.player.x,this.player.y,e.x,e.y)}enemiesInRadius(e,t,s,raw=false){const n=[]')
+    for old, new in [
+        ('<f*f&&n.push(m)}}return n}enemiesOnSegment', '<f*f&&(raw||this.survivorCanHit(m))&&n.push(m)}}return n}enemiesOnSegment'),
+        ('x*x+k*k<M*M&&c.push(b)', 'x*x+k*k<M*M&&this.survivorCanHit(b)&&c.push(b)'),
+        ('r<n&&o.push([r,i])','r<n&&this.survivorCanHit(i)&&o.push([r,i])'),
+        ('h>=o&&this.inView(u.x,u.y)&&i.push([h,u])','h>=o&&this.inView(u.x,u.y)&&this.survivorCanHit(u)&&i.push([h,u])'),
+    ]:
+        source = replace_once(source, old, new)
+    for arg in ('o','l','u'):
+        target = f'this.enemies.filter({arg}=>!{arg}.dead&&{arg}.hiddenUntil<=this.time&&this.inView({arg}.x,{arg}.y))'
+        source = replace_once(source, target, target[:-1]+f'&&this.survivorCanHit({arg}))')
     source = replace_once(source, 'if(!l&&this.walk&&!this.walk.reachable(t,s)){', 'if(e==="chest"&&this.walk){[t,s]=soloChestPoint(this,t,s)}else if(!l&&this.walk&&!this.walk.reachable(t,s)){')
     source = replace_once(source, 'onSkillCast(e){var s;', 'onSkillCast(e){var s;if(["heal","potion_pitcher","sanctuary"].includes(e.id)&&this.stats.ext?.renewalLoadout?.regionalProcs?.includes(2743)&&ge()<.10)this.angelicUntil=this.time+3;')
     source = replace_once(source, 'r.upgradeSummary(a.skillMod(e,!1))', 'survivorUpgradeSummary(a,r,a.skillMod(e,!1))')
@@ -1748,7 +1765,7 @@ function survivorOriginalMvpBrain(enemy){
         distance<=(fixedMvpAttack(r.key,r.level)?.range??mvpDirectWeaponSkill(r.key,r.level)?.range??mvpBoltSkill(r.key,r.level)?.range??(r.key.startsWith("MG_")||r.key.startsWith("WZ_")?9:0))*32,
       reactive:r=>{
         if(r.condition==="friendhpltmaxrate"){
-          friend=game.enemiesInRadius(enemy.x,enemy.y,r.extra.range*32).find(m=>m!==enemy&&!m.dead&&!m.removed&&!m.def.boss&&m.hp>0&&m.hp<m.maxHp*Number(r.conditionValue)/100&&(m.mobHeals??0)<3);
+          friend=game.enemiesInRadius(enemy.x,enemy.y,r.extra.range*32,true).find(m=>m!==enemy&&!m.dead&&!m.removed&&!m.def.boss&&m.hp>0&&m.hp<m.maxHp*Number(r.conditionValue)/100&&(m.mobHeals??0)<3);
           return !!friend;
         }
         const events=enemy.survivorMvpEvents;
@@ -2095,7 +2112,7 @@ function survivorOriginalMvpBrain(enemy){
          'if(!s){e*=survivorSongResistance(this.stats,element)*survivorProvidenceResistance(this.stats,element,renewalMonsterRecord(t,survivorMonsterCatalog,survivorMonsterMapping));'
          'e*=survivorSkinTemperMultiplier(this.stats,element,survivorNormal)*survivorFaithResistance(this.stats,element);if(t?.survivorProvoke?.until>this.time)e*=1+t.survivorProvoke.attack;if(survivorEsEffectActive(this,t,"ro_sl_ske"))e*=4;}'),
         ('damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;',
-         'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;s=survivorBasicElementOverride(this,s);if(!s.final&&!s.survivorSecondary&&s.src&&this.hiddenUntil>this.time)survivorEndHiding(this);const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical,survivorRightLanded:survivorAccuracy.rightLanded,element:survivorEndowedWeaponElement(this,s.element)};if(this.classDef.id==="gunslinger")t+=survivorGunslingerAttackBonus(this,e);t*=survivorAccuracy.profile.multiplier;t*=survivorPoisonReactBoost(this,e,ge);t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}t*=survivorKihopMultiplier(this,s);if(!s.final&&!s.survivorFireExtra&&!s.survivorEquipmentProc)t+=this.stats.ext?.songDissonance??0;t*=survivorFieldDamageMultiplier(this.stats,s.element,s.final);'),
+         'damageEnemy(e,t,s){var M,E,$;if(!this.survivorCanHit(e))return;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;s=survivorBasicElementOverride(this,s);if(!s.final&&!s.survivorSecondary&&s.src&&this.hiddenUntil>this.time)survivorEndHiding(this);const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical,survivorRightLanded:survivorAccuracy.rightLanded,element:survivorEndowedWeaponElement(this,s.element)};if(this.classDef.id==="gunslinger")t+=survivorGunslingerAttackBonus(this,e);t*=survivorAccuracy.profile.multiplier;t*=survivorPoisonReactBoost(this,e,ge);t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}t*=survivorKihopMultiplier(this,s);if(!s.final&&!s.survivorFireExtra&&!s.survivorEquipmentProc)t+=this.stats.ext?.songDissonance??0;t*=survivorFieldDamageMultiplier(this.stats,s.element,s.final);'),
         ('upgradeChoices(){const e=[];', 'upgradeChoices(hand=[]){const e=[];'),
         ('const s=t.rollUpgrade(this);s&&e.push', 'const s=survivorRollVariant(this,t,hand);s&&e.push'),
         ('this.banished.has(t.id)||coffeeBlocksUpgrade(this,t.id)',
