@@ -82,22 +82,22 @@ test("stage selection trims source waves and a chosen MVP waits for 600 seconds"
 test("all imported spawn and drop references resolve against pinned data",()=>{
  assert.equal(spawns.sourceCommit,mobs.sourceCommit);assert.equal(mobs.sourceCommit,items.sourceCommit);
  const rows=Object.values(spawns.regions).flatMap(r=>Object.values(r.maps).flat());
- assert.equal(rows.length,436);assert.equal(new Set(rows.map(x=>x.id)).size,174);
+ assert.equal(rows.length,1405);assert.equal(new Set(rows.map(x=>x.id)).size,563);
  for(const row of rows)assert.ok(mobs.monsters[row.id],String(row.id));
  let drops=0;
  for(const m of Object.values(mobs.monsters))for(const d of [...m.Drops,...m.MvpDrops]){
   assert.ok(items.items[d.Item],d.Item);assert.ok(Number.isFinite(d.Rate));drops++;
  }
- assert.equal(drops,1406);
+ assert.equal(drops,4298);
  const importedItems=Object.values(items.items);
  assert.equal(new Set(importedItems.map(row=>row.Id)).size,importedItems.length);
  assert.equal(items.items.Destroyer.SubType,"Grenade");
- assert.equal(Object.values(mobs.monsters).filter(m=>m.Modes.Mvp===true).length,15);
+ assert.equal(Object.values(mobs.monsters).filter(m=>m.Modes.Mvp===true).length,56);
 });
 test("MVP pity is independent, resets on natural drops and guarantees exactly one card at 500",()=>{
  const bosses=Object.values(mobs.monsters).filter(m=>m.Modes.Mvp).map(m=>({id:m.Id,card:mvpCardId(m,items.items)}));
- assert.equal(bosses.length,15);
- assert.ok(bosses.every(b=>b.card));
+ assert.equal(bosses.length,56);
+ assert.deepEqual(bosses.filter(b=>!b.card).map(b=>b.id),[1917,2441,2442]);
  assert.equal(mvpCardId(mobs.monsters[1002],items.items),undefined);
  const bug=bosses.find(b=>b.id===1086);
  assert.equal(bug.card,4128);
@@ -154,7 +154,7 @@ import {eligibleMvpSkills,selectMvpSkill,recordMvpCast} from "./survivor-mvp-ai.
 test("all retained MVP skill IDs have original definitions and disabled skills cannot cast",()=>{
  const ai=load("./survivor-renewal-mvp-skills.json"), defs=load("./survivor-renewal-mvp-skill-definitions.json");
  const rows=Object.values(ai.monsters).flat(),active=rows.filter(r=>!r.policy.startsWith("disabled-"));
- assert.equal(Object.keys(ai.monsters).length,15);assert.equal(rows.length,346);assert.equal(active.length,121);
+ assert.equal(Object.keys(ai.monsters).length,56);assert.equal(rows.length,1165);assert.equal(active.length,321);
  assert.equal(new Set(active.map(r=>r.skillId)).size,31);
  for(const row of active)assert.ok(defs.definitions[row.skillId]);
  for(const row of rows.filter(r=>r.policy.startsWith("disabled-"))){
@@ -216,7 +216,7 @@ test("Quagmire modifies derived monster HIT and FLEE only while active",()=>{
 
 test("native monster mapping resolves only explicit original records",()=>{
  const {mapping}=load("./survivor-renewal-monster-map.json");
- assert.equal(Object.keys(mapping).length,150);
+ assert.equal(Object.keys(mapping).length,544);
  for(const id of Object.values(mapping))assert.ok(mobs.monsters[id]);
  assert.equal(renewalMonsterRecord({def:{id:"poring"}},mobs.monsters,mapping).Id,1002);
  assert.equal(renewalMonsterRecord({def:{id:"hornet"}},mobs.monsters,mapping).Id,1004);

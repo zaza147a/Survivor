@@ -81,11 +81,13 @@ export function createTimedSoloExpedition(base, isMvp, options) {
 // Original map pools are independent of the rendered region. Only verified,
 // available monsters may enter a source map configuration.
 export function sourceMapFinalCandidates(source){
+  const named=[];
   for(const [kind,ids] of [["mvp",source?.mvps],["boss",source?.bosses],["elite",source?.monsters?.map(row=>row.id)]]){
     const pool=[...new Set((ids??[]).filter(id=>typeof id==="string"&&id.length))];
-    if(pool.length)return pool.map(id=>({id,kind}));
+    if(kind==="elite"&&named.length)break;
+    for(const id of pool)if(!named.some(row=>row.id===id))named.push({id,kind});
   }
-  return [];
+  return named;
 }
 export function createSourceMapExpedition(region,sourceId,{difficulty=0,finalId=null}={},random=Math.random){
   if(!Number.isFinite(difficulty)||difficulty<0||difficulty>500)throw new RangeError("invalid difficulty");
@@ -130,7 +132,7 @@ export function describeRenewalSourceMap(source,catalog,mapping,available=()=>tr
 export function readySourceMaps(candidates,region,{monsterReady,cardReady}={}){
   if(typeof monsterReady!=="function"||typeof cardReady!=="function")return [];
   return candidates.filter(map=>map.region===region).flatMap(map=>{
-    const rows=map.monsters.filter(row=>row.nativeId&&monsterReady(row)&&row.cardIds.some(cardReady));
+    const rows=map.monsters.filter(row=>row.nativeId&&monsterReady(row)&&(row.noCard||row.cardIds.some(cardReady)));
     const ordinary=rows.filter(row=>!row.mvp&&row.class!=="Boss"&&row.spawnType!=="boss_monster");
     if(!ordinary.length)return [];
     const bosses=rows.filter(row=>!ordinary.includes(row));

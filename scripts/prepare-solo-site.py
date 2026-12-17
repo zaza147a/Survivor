@@ -163,13 +163,13 @@ def register_ragx_items(directory, client, equipment, registrations):
             name = f"{id}{suffix}.png"
             data = (MAP_ART / name).read_bytes()
             size = [int.from_bytes(data[i:i+4],"big") for i in (16,20)]
-            expected = [24,24] if key=="item" else ([72,100] if id=="1629" else [72,96] if id=="5367" else [75,100])
-            if size != expected or hashlib.sha256(data).hexdigest()!=pair[key]["sha256"]:
+            valid_sizes = [[24,24]] if key=="item" else [[72,100],[72,96],[75,100]]
+            if size not in valid_sizes or size != pair[key]["size"] or hashlib.sha256(data).hexdigest()!=pair[key]["sha256"]:
                 raise ValueError(f"Invalid map item image {name}")
             images[name] = data
     locations = {"Garment":"garment","Shoes":"shoes","Both_Accessory":"acc","Head_Low": "head_low", "Left_Hand": "shield", "Head_Top": "head_top", "Head_Mid": "head_mid",
                  "Armor": "armor", "Both_Hand": "weapon", "Right_Hand": "weapon"}
-    weapons = {"Bow":"활", "Revolver":"권총", "Huuma":"수리검", "Knuckle":"너클", "2hStaff":"롯드", "Katar":"카타르","1hSword":"검","1hSpear":"창", "2hSpear":"양손창", "2hSword":"양손검", "Staff":"롯드", "2hAxe": "양손도끼", "Mace": "클럽", "Book": "책", "Musical": "악기",
+    weapons = {"1hAxe":"도끼","Gatling":"개틀링건","Grenade":"그레네이드건","Shotgun":"샷건","Rifle":"라이플","Bow":"활", "Revolver":"권총", "Huuma":"수리검", "Knuckle":"너클", "2hStaff":"롯드", "Katar":"카타르","1hSword":"검","1hSpear":"창", "2hSpear":"양손창", "2hSword":"양손검", "Staff":"롯드", "2hAxe": "양손도끼", "Mace": "클럽", "Book": "책", "Musical": "악기",
                "Whip": "채찍", "Dagger": "단검"}
     jobs = {"Swordman": "swordsman", "StarGladiator": "star_gladiator",
             "SoulLinker": "soul_linker", "BardDancer": "bard"}
@@ -178,10 +178,10 @@ def register_ragx_items(directory, client, equipment, registrations):
         item_id = row["Id"]
         if item_id not in RAGX_EQUIPMENT:
             continue
-        dual_head = "Head_Top" in row["Locations"] and set(row["Locations"]) <= {"Head_Top","Head_Mid","Head_Low"}
+        dual_head = len(row["Locations"]) > 1 and set(row["Locations"]) <= {"Head_Top","Head_Mid","Head_Low"}
         if len(row["Locations"]) != 1 and not dual_head:
             raise ValueError(f"Unsupported restrictions for {item_id}")
-        slot = "head_top" if dual_head else locations[next(iter(row["Locations"]))]
+        slot = ("head_top" if "Head_Top" in row["Locations"] else "head_mid") if dual_head else locations[next(iter(row["Locations"]))]
         base = {"atk": row.get("Attack", 0), "matk": row.get("MagicAttack", 0),
                 "def": row.get("Defense", 0), "elv": row.get("EquipLevelMin", 1)}
         restrictions = {}
@@ -235,12 +235,12 @@ def released_map_rows(release):
                 cards = [item["Id"] for drop in monster["Drops"]
                          if (item := items.get(drop["Item"])) and item["Type"] == "Card"
                          and item["Id"] in release["cards"]]
-                if not cards:
+                if not cards and any(items.get(drop["Item"],{}).get("Type")=="Card" for drop in monster["Drops"]):
                     raise ValueError(f"Missing released card for {key}/{mid}")
                 rows.append(dict(id=mid, nativeId=native[mid], weight=spawn["count"],
                                  spawnType=spawn["spawnType"], level=monster["Level"],
-                                 cardIds=cards, mvp=bool(monster["Modes"].get("Mvp")),
-                                 **{"class": monster["Class"]}))
+                                 cardIds=cards, noCard=not cards, mvp=bool(monster["Modes"].get("Mvp")),
+                                 **{"class": "Normal" if spawn.get("wave") else monster["Class"]}))
             name = names[key] if key in names else candidates[key]["name"]
             if region == "byalan":
                 name = "普通" + name
@@ -269,9 +269,13 @@ function survivorReadyMaps(region){
     cardReady:id=>!!Zt[id]&&!!survivorOriginalCards[id]
   });
 }
+function survivorSourceRegion(region,sourceId){
+  const owner=survivorRegionCandidates.find(x=>x.id===sourceId)?.region;
+  return survivorAreas[owner]?.parent===region?owner:region;
+}
 function survivorMapSheets(region,options){
   if(!options?.sourceId)return [];
-  const source=survivorReadyMaps(region).find(map=>map.id===options.sourceId);
+  const source=survivorReadyMaps(survivorSourceRegion(region,options.sourceId)).find(map=>map.id===options.sourceId);
   if(!source)throw new Error("Unknown expedition source");
   return [...new Set([...source.monsters.map(row=>row.id),options.finalId].filter(Boolean).map(id=>Xe[id].sprite??id))];
 }
@@ -284,11 +288,11 @@ function survivorFinalDef(game,id){
   return final?.kind==="elite"&&final.id===id?{...def,boss:"mini",survivorEliteFinal:true}:def;
 }
 // Stationary finals cannot follow the player back from an off-screen spawn.
-function survivorFinalSpot(game,id){
+function survivorFinalSpot(game,id,planned){
   const final=game.script.survivorSourcePlan?.final;
   const mvp=final?final.id===id&&final.kind==="mvp":game.script.survivorExpeditionVersion===1&&Xe[id]?.boss==="mvp";
   const stationary=final?.id===id&&[6,10].includes(survivorMonsterCatalog[survivorMonsterMapping[id]]?.Ai);
-  if(!mvp&&!stationary)return;
+  if(!mvp&&!stationary&&(!final||final.id!==id||planned&&game.spawnable(planned.x,planned.y)))return;
   const {x,y}=game.player;
   game.walk?.updateFlow(x,y);
   let nearby,reachable;
@@ -331,7 +335,10 @@ function survivorNewExpedition(region,options){
 }
 function survivorAdaptExpedition(base,region,options){
   if(options?.sourceId){
-    return adaptSourceMapExpedition(base,region,survivorReadyMaps(region),options);
+    const owner=survivorSourceRegion(region,options.sourceId);
+    const next=adaptSourceMapExpedition(base,owner,survivorReadyMaps(owner),options);
+    const map="terrain/"+options.sourceId;
+    return {...next,map,start:re.maps.get(map).start};
   }
   return createTimedSoloExpedition(survivorExpeditionBase(base,region),id=>Xe[id]?.boss==="mvp",options);
 }
@@ -377,7 +384,7 @@ function survivorChooseWaveMonster(game,pool){
     for row in equipment.values():
         if row["Type"] != "Card":
             continue
-        locations = {{"Right_Hand":"weapon", "Left_Hand":"shield", "Both_Accessory":"accessory",
+        locations = {{"Right_Hand":"weapon", "Left_Hand":"shield", "Both_Accessory":"accessory", "Left_Accessory":"accessory", "Right_Accessory":"accessory",
                       "Head_Top":"headgear", "Head_Mid":"headgear", "Head_Low":"headgear",
                       "Armor":"armor", "Shoes":"shoes", "Garment":"garment"}[key]
                      for key, enabled in row["Locations"].items() if enabled}
@@ -482,9 +489,11 @@ function Ao(character,def){
 }
 function survivorUnavailableGear(def,character){
   const row=survivorOriginalEquipment[def.id];
+  if(row?.Classes?.All_Third&&!row.Classes.Upper&&!row.Classes.Normal&&!character.upperJob&&!character.emperor)return "需三轉職業";
   if(row?.Classes?.Upper&&!row.Classes.Normal&&!advancedActive(character)&&!character.upperJob&&!character.emperor)return "需進階職業";
+  if(row?.Jobs?.BardDancer&&Object.keys(row.Jobs).length===1&&!["bard","dancer"].includes(character.job))return "限吟遊詩人或舞孃系";
   if(row?.Jobs?.Summoner)return "需召喚師（尚未開放）";
-  if([1148,2521,5119,5125].includes(def.id))return "需初學者系（尚未開放）";
+  if([1148,2521,5119,5125,500007].includes(def.id))return "需初學者系（尚未開放）";
 }
 function survivorEquipReason(character,def){
   if(survivorUnavailableGear(def,character))return survivorUnavailableGear(def,character);
@@ -604,7 +613,7 @@ function survivorRenewalLoadout(character){
   const cardSpecial={srophoCount:0,greatestGeneral:false,bongunCount:0,cramp:false,marinCount:0,giantWhisperCount:0,osirisRevive:false,amonRaCount:0,mimicCount:0,ancientMummyCount:0,meleeReflect:0,magicReflect:0,magicImmunity:0,hpRecoveryRate:0,speedRate:0,noSizeFix:false,noWalkDelay:false};
   for(const card of cards){
     const parsed=renewalCardEffects(card);
-    if([4170,4208,4224,4232,4262,4265,4282,4656].includes(card.Id))
+    if([4115,4170,4208,4224,4232,4262,4265,4282,4656].includes(card.Id))
       cardSpecial[card.Id]=(cardSpecial[card.Id]??0)+1;
     if(card.Id===4144)cardSpecial.osirisRevive=true;
     if(card.Id===4236)cardSpecial.amonRaCount++;
@@ -630,6 +639,19 @@ function survivorRenewalLoadout(character){
   for(const {inst} of equipped){
     const refine=inst.refine??0;
     for(const id of inst.cards??[]){
+      const addRate=(group,key,value)=>{
+        const rates=affinityRates[group]??={};
+        rates[key]=(rates[key]??0)+value;
+      };
+      if(id===27124)for(const race of ["brute","player_doram"])addRate("magicDamageRace",race,refine>=9?15:10);
+      if(id===27160)bonuses.flee+=2*refine;
+      if(id===27159)addRate("magicDamageRace","demon",refine>=9?15:10);
+      if(id===27121)for(const group of ["damageRace","magicDamageRace"])addRate(group,"fish",refine>=9?15:10);
+      if(id===300147){
+        addRate("resistElement","water",10);
+        if(refine>=9)addRate("magicDamageElement","water",10);
+      }
+      if(id===300149)addRate("magicAttackElement","wind",3*refine);
       if(id===4373)bonuses.critical+=Math.min(10,refine);
       if(id===4375){
         const amount=refine>=9?15:10;
@@ -1077,6 +1099,12 @@ function survivorGreatestGeneralProc(game,hit,damage,rng=ge){
   game.survivorCardSpiritSpheres=spheres;
   return true;
 }
+function survivorHunterFlyDrain(game,hit,damage,random=ge){
+  const copies=game.stats.ext?.renewalLoadout?.cardSpecial?.[4115]??0;
+  if(!copies||!(damage>0)||game.hp<=0||hit.final||hit.survivorSecondary||hit.survivorRightLanded===false)return;
+  if(hit.survivorAttackKind!=="weapon"&&!(hit.src===game.basicAttack&&!hit.part&&hit.survivorAttackKind==null))return;
+  if(random()<copies*.03)game.stealLife(Math.floor(damage*15*copies/100));
+}
 function survivorEquipmentAutocast(game,enemy,hit,damage){
   if(damage<=0||hit.survivorRightLanded===false||enemy.hp<=0||enemy.dead||enemy.removed||game.player.dead||hit.survivorEquipmentProc||hit.final||hit.part||hit.survivorCritical===undefined)return;
   const ctx=game.stats.ext?.renewalLoadout;
@@ -1395,7 +1423,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'n.applyStats(e),Q0(e)', 'n.applyStats(e,this.charExp),Q0(e)')
     source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'survivorRefreshRenewalStats(t),Nm(t,i,o.id),this.secondJob=i>=2;')
     source = replace_once(source, 'const p=this.spawnEnemy(h.id,this.mobHp,!1,g)',
-                          'const p=this.spawnEnemy(h.id,this.mobHp,!1,survivorFinalSpot(this,h.id)??g,!1,true)')
+                          'const p=this.spawnEnemy(h.id,this.mobHp,!1,survivorFinalSpot(this,h.id,g)??g,!1,true)')
     source = replace_once(source, 'p&&b&&(p.maxHp=p.hp=', 'p&&b&&!survivorExpeditionMonster(this,p)?.Modes?.Mvp&&(p.maxHp=p.hp=')
     source = replace_once(source, 'spawnEnemy(e,t,s=!0,n,o=!1){', 'spawnEnemy(e,t,s=!0,n,o=!1,finalSpawn=false){')
     source = replace_once(source, 'var m,f;const i=Xe[e];if(i.sprout', 'var m,f;const i=finalSpawn?survivorFinalDef(this,e):survivorWaveDef(this,e);if(i.sprout')
@@ -1518,7 +1546,7 @@ function survivorCardLines(id){
     source = replace_once(source, 'applyStatus(e,t){', 'applyStatus(e,t){t=survivorNativeStatusResistance(this,e,t);')
     # Separate equipment status rolls from the native skill status rolls.
     source = replace_once(source, 'if(this.applyStatus(e,s),n.stunChance',
-                          'if(!s.survivorSecondary&&this.applyStatus(e,s),y>0&&e.hp>0&&!survivorEnemyStatusImmune(e)&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(renewalEffectiveWeaponStatusRates(n.ext?.renewalLoadout?.statusRates?.attack,(n.ext?.renewalLoadout?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),n),ge)),(y>0&&e.hp>0&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorEquipmentExtendedStatus(this,e,s,y,ge),survivorSrophoProc(this,e,s,y),survivorGreatestGeneralProc(this,s,y),renewalWeaponSelfStatus(this,s,y,ge),survivorEquipmentAutocast(this,e,s,y),(s.survivorRightLanded!==false&&survivorHindsightProc(this,e,s,y,ge)),(s.survivorRightLanded!==false&&survivorGankProc(this,e,s,y,ge)),survivorBlitzBeatProc(this,e,s,y,ge),survivorFallingStar(this,e,s,y,ge),upperFollowUp(this,e,s,y),survivorKickProc(this,e,s,y,ge),survivorSongHit(this,e,s,y,ge),(y>0&&survivorFusionWeaponHit(this,s)&&(this.survivorFusionPending=s.src)),n.stunChance')
+                          'if(!s.survivorSecondary&&this.applyStatus(e,s),y>0&&e.hp>0&&!survivorEnemyStatusImmune(e)&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(renewalEffectiveWeaponStatusRates(n.ext?.renewalLoadout?.statusRates?.attack,(n.ext?.renewalLoadout?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),n),ge)),(y>0&&e.hp>0&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorEquipmentExtendedStatus(this,e,s,y,ge),survivorSrophoProc(this,e,s,y),survivorGreatestGeneralProc(this,s,y),renewalWeaponSelfStatus(this,s,y,ge),survivorHunterFlyDrain(this,s,y),survivorEquipmentAutocast(this,e,s,y),(s.survivorRightLanded!==false&&survivorHindsightProc(this,e,s,y,ge)),(s.survivorRightLanded!==false&&survivorGankProc(this,e,s,y,ge)),survivorBlitzBeatProc(this,e,s,y,ge),survivorFallingStar(this,e,s,y,ge),upperFollowUp(this,e,s,y),survivorKickProc(this,e,s,y,ge),survivorSongHit(this,e,s,y,ge),(y>0&&survivorFusionWeaponHit(this,s)&&(this.survivorFusionPending=s.src)),n.stunChance')
     for chance in ("stunChance", "petrifyChance"):
         source = replace_once(source, f'n.{chance}>0&&!e.def.boss',
                               f'n.{chance}>0&&!survivorEnemyStatusImmune(e)')
@@ -1554,6 +1582,9 @@ function survivorCardLines(id){
     # Only the native ordinary arrow sprite from a ranged monster is classified.
     source = replace_once(source, 'this.hurtPlayer(b,e),!0):p>o',
                           'this.hurtPlayer(b,e,false,undefined,false,u&&!!e.def.ranged?.arrow),!0):p>o')
+    # Maze rooms can be smaller than the normal off-screen horde ring.
+    source = replace_once(source, "for(const m of[0,90,180]){const f=n+m+ge()*40",
+                          "for(const m of(this.script.survivorSourcePlan?[0,90,180,640-n,480-n,320-n,224-n]:[0,90,180])){const f=n+m+ge()*40")
     # First executable original-data MVP attacks. Other rows remain gated.
     source = 'import {RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell,mvpDirectWeaponSkill,mvpBoltSkill,fixedMvpAttack,fixedMvpEarthquake} from "./survivor-renewal-mvp-scheduler.mjs";\n' + source
     # Keep source rows for audits, never ship excluded monster skills.
@@ -1976,7 +2007,7 @@ function survivorOriginalMvpBrain(enemy){
          'title:survivorNormalRun(a)?"依目前職業的技能設定自動選卡":'
          'd("Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano."),run:s'),
         ('const k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]])]);',
-         'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&!n&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
+         'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&!n&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map),re.loadSheets([...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
         ('new Is(Es,Oc(a),M,yg(a),E,s)', 'new Is(Es,Oc(a),M,survivorCombatLoadout,E,s)'),
         ('e&&W.restore(e),e&&W.serverDrops', 'e&&W.restore(e),survivorApplyBattleOptions(W,retryTotals,a.id,e?.survivorAttackElements,retrySeconds),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),
@@ -2190,7 +2221,7 @@ function survivorTradePrice(characterId,price,direction){
 
     source=replace_once(source,'!ce&&!W&&re.releaseScene([Hf])','!ce&&!W&&prepareExpeditionAssets(re,Hf)')
     source=replace_once(source,'W||(re.releaseScene([m.map,Hf]),re.parkMap(Hf))',
-                        'W||prepareExpeditionAssets(re,Hf,m.map,survivorExpedition?.sourceId)')
+                        'W||prepareExpeditionAssets(re,Hf,survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map,survivorExpedition?.sourceId)')
     source=replace_once(source,'healPlayer(e){const t=this.hp;', 'healPlayer(e){if(this.survivorRunes?.has(12728))e*=1.5;const t=this.hp;')
     source=replace_once(source,'d("quedan {n} s",{n:o})','Number.isFinite(o)?d("quedan {n} s",{n:o}):"整場有效"')
     source=replace_once(source,'l=t.text.split(" · ").map(c=>','l=survivorBuffDescription(a,t).split(" · ").map(c=>')
@@ -2643,7 +2674,11 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, 'const We=[{id:"prontera",',
                           'delete pt.goblin_camp;delete pt.goblin_throne;pt.pyramid={map:"moc_pryd06",bgm:"payon_cave",start:[91,117],waves:pt.geffen.waves.map(({from,to,perSecond,maxAlive})=>({from:from*600/pt.geffen.runLength,to:to*600/pt.geffen.runLength,perSecond,maxAlive,pool:["mimic","vorit","arclouse","ancient_mummy"]})),runLength:600,bosses:[{t:600,id:"amon_ra"}],mood:"cave",mobDmg:1,gemExp:.42};const We=[{id:"prontera",')
     source = replace_once(source, '{id:"pyramid",name:"Pirámides de Morroc",place:"Desierto de Morroc",levels:"41–50",tier:3,monsters:["zombie","orc_skeleton"],minis:[{id:"ghostring"},{id:"deviling"}],mvp:{id:"osiris"},gsMin:1200}',
-                          '{id:"pyramid",name:"金字塔 B2",place:"夢羅克",levels:"52–114",tier:3,gsMin:0,...sn("pyramid")}')
+                          '{id:"pyramid",name:"金字塔",place:"夢羅克",levels:"52–114",tier:3,gsMin:0,...sn("pyramid")}')
+    areas = json.loads((ROOT / "scripts/survivor-areas.json").read_text())
+    anchor = 'for(const a of We)Yv(a,["name","place"]);'
+    source = replace_once(source, anchor, anchor + 'const survivorAreas=' + json.dumps(areas, ensure_ascii=False) +
+                          ';for(const [id,{parent,name}] of Object.entries(survivorAreas)){pt[id]={...pt[parent]};We.push({id,name,place:name,levels:"",tier:1,gsMin:0,...sn(id)})}')
     # Project pages share an origin. Keep this site's browser saves separate.
     source = source.replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
     # Show only updates for the solo game in the existing News panel.
@@ -2849,7 +2884,7 @@ try{
     registered_cards = set()
     for entry in priority:
         tier = 3 if monsters[str(entry["mob"])]["Modes"].get("Mvp") else 1
-        if entry["card"] in registered_cards:
+        if entry["card"] is None or entry["card"] in registered_cards:
             continue
         registered_cards.add(entry["card"])
         card_defs.append('de(%d,"%s","%s",%d,[]);' % (entry["card"], entry["id"], entry["slot"], tier))
@@ -2986,6 +3021,7 @@ try{
             f'{json.dumps(base)},{json.dumps(restrictions, ensure_ascii=False)});'
         )
     extra_items = register_ragx_items(ragx_items or ROOT / "assets" / "ragx-items", client, equipment, registrations)
+    registrations.append('Lo[1377].jobs=["swordsman","merchant","knight","crusader","blacksmith","alchemist"];')
     # Socket capacity belongs to the Renewal item ID, independent of rarity.
     # Include items outside the current loot pools for returning inventories.
     # Manifest slot counts for legacy-only IDs match the pinned db/re/item_db_equip.yml.
@@ -3310,8 +3346,8 @@ for (const [id, node] of Object.entries(Js)) {
     added_cards = set()
     for entry in priority:
         native, card = entry["id"], str(entry["card"])
-        asset_catalog["sprites"][native] = f"sprites/{native}.json"
-        if card in added_cards:
+        asset_catalog["sprites"][native] = "sprites/" + entry.get("sprite", native) + ".json"
+        if entry["card"] is None or card in added_cards:
             continue  # Variants may drop the same card.
         added_cards.add(card)
         asset_catalog["cards"][card] = {"name": entry["name"] + "卡片", "image": f"cards/{card}.png", "description": []}
@@ -3361,7 +3397,7 @@ for (const [id, node] of Object.entries(Js)) {
             description.insert(0,"限符合職業條件的進階職業。")
         if item_id in (1148,1690,1694,2521,5119,5125):
             description.insert(0,("限初學者系" if item_id in (1148,2521,5119,5125) else "限召喚師")+"，目前可收藏或出售。")
-        if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or any(
+        if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or "Head_Top" not in row.get("Locations", {}) and any(
                 row.get("Locations", {}).get(key) for key in ("Head_Mid", "Head_Low", "Both_Accessory", "Right_Accessory", "Left_Accessory")):
             description.append("不可精煉。")
         description.append("實際能力依裝備品質、詞條及已實裝效果計算。")
@@ -3652,6 +3688,8 @@ for (const [id, node] of Object.entries(Js)) {
         "4061": ("卡那多斯卡片", ["DEF +1", "原版防止鎧甲損壞。本作沒有戰鬥破甲損壞機制。"]),
         "4077": ("劍魚卡片", ["變動詠唱時間 +25%", "原版可防止受傷中斷詠唱。本作一般受擊不會中斷詠唱。"]),
     })
+    for card_id, note in json.loads((ROOT / "scripts/survivor-map-card-notes.json").read_text()).items():
+        asset_catalog["cards"][card_id]["description"] = [note]
     for card_id, (name, description) in card_descriptions.items():
         card = asset_catalog.get("cards", {}).get(card_id)
         if card is not None:
@@ -3790,6 +3828,8 @@ def pack_startup(client: Path):
     body = source[start:end].replace("fetch(", "read(").replace("si(", "texture(")
     body = replace_once(body, "var o;", 'var o;const {read,texture}=e==="prontera_plaza"?await this.survivorPlaza():{read:fetch,texture:si};')
     source = source[:start] + method + body + source[end:]
+    terrain = (ROOT / "scripts/survivor-terrain.inc").read_text()
+    source = replace_once(source, 'async fetchMap(e){var o;', 'async fetchMap(e){if(e.startsWith("terrain/")){' + terrain + '}var o;')
     shared.write_text(source, encoding="utf-8")
     main = client / "build/main-B5fPZH1M.js"
     entry = main.read_text(encoding="utf-8")
@@ -3838,7 +3878,16 @@ def main():
     if output.exists():
         parser.error("The deployment output directory must not already exist.")
     subprocess.run([sys.executable, str(ROOT / "scripts" / "prepare-client.py")], check=True)
-    shutil.copytree(ROOT / "client", output)
+    # Package only playable terrain and map thumbnails for this release.
+    regions = json.loads((ROOT / "scripts/survivor-region-release.json").read_text())["regions"]
+    published = {code for codes in regions.values() for code in codes}
+    def skip_parked_maps(directory, names):
+        if Path(directory) == ROOT / "client/assets/terrain":
+            return [name for name in names if name not in published]
+        if Path(directory) == ROOT / "client/assets/atlas":
+            return [name for name in names if name.endswith(".png") and Path(name).stem not in published]
+        return []
+    shutil.copytree(ROOT / "client", output, ignore=skip_parked_maps)
     prepare_client(output, args.ragx_items)
     brand_public_client(output)
     subprocess.run(["node", str(ROOT / "scripts/build-survivor-wiki.mjs"), str(output)], check=True)

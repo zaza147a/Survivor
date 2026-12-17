@@ -37,6 +37,20 @@ try{
    re.sheet=re.sheetInfo=()=>sheet;re.loadSheets=async()=>{};Is.prototype.setStageMood=()=>{};
    const id="test-high",read=()=>st(id);
    window.qa={
+     mapDrops(){
+       const ids=Object.keys(survivorMonsterMapping).filter(id=>Xe[id]);
+       const root=document.createElement("div");
+       root.id="qa-map-drops";root.style.cssText="position:fixed;right:0;bottom:0;z-index:100000;display:flex;background:#fff";
+       const pool=document.createElement("div");pool.innerHTML=survivorDropIcons(ids);
+       const all=[...pool.children];
+       for(const b of all){
+         const tag=b.dataset.mapDrop,info=survivorDropInfo(+tag.slice(1),tag[0]==="c");
+         if(!info.name||!info.lines.length||info.lines.some(t=>t.includes("其他效果依")))throw Error("no effect text "+tag);
+       }
+       root.append(pool.querySelector(".stg-loot:not(.card)"),pool.querySelector(".card"));
+       document.body.append(root);
+       return all.length;
+     },
      allTips(){
        const c=survivorPreviewCharacter("rogue"),load=yg(c);
        const game=new Is({stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}},Oc(c),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
@@ -292,7 +306,24 @@ try{
    assert.equal(await p.evaluate(key=>qa.savedSkill(key),chosen),1);
    console.log(fourth,"275/60",chosen);
  };
- if(process.argv.includes("--hud")){
+ if(process.argv.includes("--map-drops")){
+   await open();
+   await p.addStyleTag({content:"#splash{display:none!important}"});
+   console.log("MAP_DROP_DETAILS",await p.evaluate(()=>qa.mapDrops()));
+   for(const size of [{width:1200,height:780},{width:390,height:730}]){
+     await p.setViewportSize(size);
+     for(const b of await p.locator("#qa-map-drops button").all()){
+       await b.hover({timeout:4000});
+       const tip=p.locator("#map-drop-tip");await tip.waitFor({state:"visible",timeout:1500});
+       assert.ok((await tip.innerText()).includes(await b.getAttribute("aria-label")));
+       const rect=await tip.boundingBox();
+       assert.ok(rect.x>=0&&rect.y>=0&&rect.x+rect.width<=size.width&&rect.y+rect.height<=size.height,JSON.stringify(rect));
+       await p.keyboard.press("Escape");assert.ok(await tip.isHidden());
+     }
+   }
+   assert.deepEqual(errors,[]);
+   console.log("MAP_DROP_HOVER_OK");
+ }else if(process.argv.includes("--hud")){
    await open();
    console.log("ALL_HOVER",await p.evaluate(()=>qa.allTips()));
    await p.evaluate(()=>qa.hud());

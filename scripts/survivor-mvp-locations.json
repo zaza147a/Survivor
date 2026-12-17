@@ -1,0 +1,111 @@
+{
+  "pay_fild10": [
+    "eddga"
+  ],
+  "gef_fild03": [
+    "orc_hero"
+  ],
+  "gef_fild10": [
+    "orc_lord"
+  ],
+  "prt_sewb4": [
+    "golden_thief_bug"
+  ],
+  "iz_dun05": [
+    "kraken"
+  ],
+  "pay_dun04": [
+    "moonlight"
+  ],
+  "treasure02": [
+    "drake"
+  ],
+  "moc_pryd06": [
+    "amon_ra"
+  ],
+  "moc_pryd04": [
+    "osiris"
+  ],
+  "prt_maze03": [
+    "baphomet"
+  ],
+  "gef_dun01": [
+    "dracula"
+  ],
+  "gef_dun02": [
+    "doppelganger"
+  ],
+  "gl_chyard": [
+    "dark_lord"
+  ],
+  "lou_dun03": [
+    "bacsojin"
+  ],
+  "gon_dun03": [
+    "dark_snake_lord"
+  ],
+  "ama_dun03": [
+    "incantation_samurai"
+  ],
+  "moc_prydn2": [
+    "n_amon_ra"
+  ],
+  "moc_fild17": [
+    "phreeoni"
+  ],
+  "in_sphinx5": [
+    "pharaoh"
+  ],
+  "ein_dun02": [
+    "rsx_0806"
+  ],
+  "bra_dun02": [
+    "boitata"
+  ],
+  "anthell02": [
+    "maya"
+  ],
+  "mjolnir_04": [
+    "mistress"
+  ],
+  "ayo_dun02": [
+    "lady_tanee"
+  ],
+  "xmas_dun02": [
+    "knight_of_windstorm"
+  ],
+  "dew_dun01": [
+    "leak"
+  ],
+  "gl_chyard_": [
+    "dark_lord"
+  ],
+  "mosk_dun03": [
+    "gopinich"
+  ],
+  "xmas_fild01": [
+    "garm"
+  ],
+  "gld_dun04": [
+    "dark_lord",
+    "doppelganger"
+  ],
+  "gld_dun02": [
+    "mistress",
+    "doppelganger"
+  ],
+  "gld_dun01": [
+    "eddga",
+    "moonlight"
+  ],
+  "gld_dun03": [
+    "baphomet",
+    "maya"
+  ],
+  "teg_dun01": [
+    "b_novice"
+  ],
+  "teg_dun02": [
+    "b_supernovice"
+  ]
+}

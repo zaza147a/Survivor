@@ -223,6 +223,7 @@ function survivorMobTurn(game,enemy,distance,inReach,random=ge){
   const rows=survivorMobRules[survivorMonsterMapping[enemy.def.id]];
   if(!rows)return false;
   enemy.mobCheck=now+1;
+  // Injured enemies can still meet angry low-HP triggers.
   const reached=enemy.hp<enemy.maxHp;
   const state=inReach?"attack":distance<=9*32?"chase":"idle";
   const alt=!reached?(inReach?"angry":"follow"):null;
@@ -231,7 +232,11 @@ function survivorMobTurn(game,enemy,distance,inReach,random=ge){
   for(const row of rows){
     const {key,condition,threshold}=row;
     const reacting=condition==="longrangeattacked"||condition==="casttargeted";
-    if(row.state!==state&&row.state!==alt&&!(row.state==="idle"&&(reacting||key==="NPC_SELFDESTRUCTION"||key==="PF_SPIDERWEB")))continue;
+    const idleTarget=row.state==="idle"&&!inReach&&["target","randomtarget"].includes(row.target);
+    const walking=row.state==="walk"&&!inReach&&row.target==="friend";
+    const lowHP=row.state==="angry"&&inReach&&condition==="myhpltmaxrate";
+    if(row.state!==state&&row.state!==alt&&!lowHP&&!walking&&!idleTarget&&
+       !(row.state==="idle"&&(reacting||key==="NPC_SELFDESTRUCTION"||key==="PF_SPIDERWEB")))continue;
     if(ready[key]>now||attempted.has(key))continue;
     if(key!=="NPC_PROVOCATION"&&row.kind!=="trap"&&row.target!=="self"&&row.target!=="friend"&&(distance>enemy.def.radius+32*row.range||game.walk&&!game.walk.lineClear(enemy.x,enemy.y,game.player.x,game.player.y)))continue;
     if(condition==="myhpltmaxrate"&&enemy.hp*100>=enemy.maxHp*Number(threshold))continue;
@@ -239,9 +244,10 @@ function survivorMobTurn(game,enemy,distance,inReach,random=ge){
     if(condition==="casttargeted"&&!(enemy.survivorMvpCastTargetedAt>=now-1))continue;
     if(condition==="mystatuson")continue; // Concealed Smokie handles this on entering hiding.
     let target=enemy;
-    if(condition==="friendhpltmaxrate"){
+    if(row.target==="friend"){
+      const friendLimit=condition==="friendhpltmaxrate"?Number(threshold):100;
       target=game.enemies.find(other=>other!==enemy&&!other.def.boss&&!other.dead&&!other.removed&&!(other.mobHeals>=3)&&
-        other.hp*100<other.maxHp*Number(threshold)&&Math.hypot(enemy.x-other.x,enemy.y-other.y)<=row.range*32);
+        other.hp*100<other.maxHp*friendLimit&&Math.hypot(enemy.x-other.x,enemy.y-other.y)<=row.range*32);
       if(!target)continue;
     }
     if((key==="AL_HEAL"||key==="AM_POTIONPITCHER")&&(target.mobHeals>=3||target.hp>=target.maxHp))continue;
@@ -268,9 +274,9 @@ function survivorMobTurn(game,enemy,distance,inReach,random=ge){
       enemy.setState("attack");
       survivorMobResolve(game,enemy,row,target,point,random);
       if(key==="TF_HIDING"){
-        const heal=rows.find(r=>r.key==="AL_HEAL"&&r.condition==="mystatuson");
-        if(heal&&!(ready.AL_HEAL>game.time)){
-          ready.AL_HEAL=game.time+heal.delay/1000;
+        const heal=rows.find(r=>["AL_HEAL","AM_POTIONPITCHER"].includes(r.key)&&r.condition==="mystatuson"&&r.threshold==="hiding");
+        if(heal&&!(ready[heal.key]>game.time)&&enemy.hp<enemy.maxHp&&!(enemy.mobHeals>=3)&&random()*10000<heal.rate){
+          ready[heal.key]=game.time+heal.delay/1000;
           survivorMobResolve(game,enemy,heal,enemy,point,random);
         }
       }

@@ -10,10 +10,9 @@ root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("checkout", type=Path)
 db = parser.parse_args().checkout / "db/re"
-with (root.parent / "docs/RENEWAL_200_MONSTERS.csv").open(encoding="utf-8-sig") as f:
-    ordinary = {row["ID"] for row in csv.DictReader(f) if not row["MVP 排程技能"]}
 catalog = json.loads((root / "survivor-renewal-monsters.json").read_text())
-skills = {s["Name"]: s for s in yaml.safe_load((db / "skill_db.yml").read_bytes())["Body"]}
+ordinary = {str(mid) for mid in json.loads((root / "survivor-region-release.json").read_text())["monsters"] if not catalog["monsters"][str(mid)]["Modes"].get("Mvp")}
+skills = {s["Name"]: s for s in yaml.load((db / "skill_db.yml").read_bytes(), Loader=yaml.CSafeLoader)["Body"]}
 # Every source rule must have a disposition. Do not substitute a basic attack
 # or a guessed spell for an unsupported effect.
 groups = {
@@ -54,7 +53,7 @@ with (db / "mob_skill_db.txt").open(errors="replace") as f:
         mid, name = row[0], row[1].split("@")[-1]
         rule = skills[name]
         assert rule["Id"] == int(row[3])
-        kind = types[name]
+        kind = types.get(name,"pending-original-effect")
         if row[2]=="loot":
             result["excluded"].setdefault(mid, []).append([name, "no-monster-looting"])
             continue

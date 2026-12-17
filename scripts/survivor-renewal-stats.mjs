@@ -600,6 +600,7 @@ export function renewalEquipmentLearnedBonuses(item,learned={}){
 export function renewalEquipmentFlatBonuses(item){
  const effects={},unsupported=[];
  if(!["Weapon","Armor"].includes(item?.Type)||typeof item.Script!=="string")return {effects,unsupported};
+ if(item.Id===1181&&item.Script.startsWith("bonus bFlee2,10;"))return {effects:{perfectFlee:10},unsupported:[item.Script.slice(16)]};
  if(renewalIsPinnedElectricEel(item))return {effects:{int:2,agi:2},unsupported:[item.Script]};
  if(item.Id===1648&&item.Type==="Weapon"&&item.Script.replace(/\s/g,"")==='bonusbInt,2;bonusbDex,1;if(getskilllv("SA_DRAGONOLOGY")==5){bonusbUseSPrate,-15;bonusbInt,3;}')return {effects:{int:2,dex:1},unsupported:[item.Script]};
  if(/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(item.Script))return {effects,unsupported:[item.Script]};
@@ -640,7 +641,7 @@ export function renewalApplyDefenseRates(stats,rates){
 // control flow is excluded; player-only race entries never match monsters.
 export function renewalCollectAffinityRates(items){
  const result={damageRace:{},damageSize:{},damageElement:{},resistRace:{},resistSize:{},resistElement:{},magicDamageRace:{},magicDamageSize:{},magicDamageElement:{},damageClass:{},magicDamageClass:{},resistClass:{}};
- const keys={bAddRace:["damageRace","RC"],bAddSize:["damageSize","Size"],bAddEle:["damageElement","Ele"],bSubRace:["resistRace","RC"],bSubSize:["resistSize","Size"],bSubEle:["resistElement","Ele"],bMagicAddRace:["magicDamageRace","RC"],bMagicAddSize:["magicDamageSize","Size"],bMagicAddEle:["magicDamageElement","Ele"],bAddClass:["damageClass","Class"],bMagicAddClass:["magicDamageClass","Class"],bSubClass:["resistClass","Class"]};
+ const keys={bMagicAtkEle:["magicAttackElement","Ele"],bAddRace:["damageRace","RC"],bAddSize:["damageSize","Size"],bAddEle:["damageElement","Ele"],bSubRace:["resistRace","RC"],bSubSize:["resistSize","Size"],bSubEle:["resistElement","Ele"],bMagicAddRace:["magicDamageRace","RC"],bMagicAddSize:["magicDamageSize","Size"],bMagicAddEle:["magicDamageElement","Ele"],bAddClass:["damageClass","Class"],bMagicAddClass:["magicDamageClass","Class"],bSubClass:["resistClass","Class"]};
  for(const item of items){
   if(!["Weapon","Armor","Card"].includes(item?.Type)||typeof item.Script!=="string")continue;
   if(/[{}]|\b(?:if|else|for|while|switch|goto|callsub|callfunc)\b/.test(item.Script))continue;
@@ -651,7 +652,7 @@ export function renewalCollectAffinityRates(items){
    if(special){const group=special[1]==="bAddRace2"?"damageRaceGroup":"damageMonsterId";const key=special[2].replace(/^RC2_/,"").toLowerCase();const values=result[group]??={};values[key]=(values[key]??0)+Number(special[3]);continue;}
    const m=/^bonus2\s+(b\w+)\s*,\s*(RC|Size|Ele|Class)_(\w+)\s*,\s*(-?\d+)$/.exec(c);
    if(!m||!Object.hasOwn(keys,m[1])||keys[m[1]][1]!==m[2]||!Number.isSafeInteger(Number(m[4])))continue;
-   const group=result[keys[m[1]][0]],key=m[3].replace(/_/g,"").toLowerCase();
+   const group=result[keys[m[1]][0]]??={},key=m[3].replace(/_/g,"").toLowerCase();
    group[key]=(group[key]??0)+Number(m[4]);
   }
  }

@@ -106,6 +106,7 @@ function survivorNormalRun(game) {
 }
 
 function survivorMount() {
+  survivorMountDropTips();
   document.addEventListener("visibilitychange",survivorClockVisibility);
   survivorUi = bindSoloControls({
     storage: localStorage,
@@ -888,16 +889,68 @@ function survivorStageInfo(stage){
     maps.length+" 張地圖 · "+(named.length?"首領與菁英":"菁英");
   return {face:(mvps[0]??named[0]??finals[0])?.id,label,named,monsters,levels};
 }
+function survivorDropInfo(id,card){
+  const item=(card?Zt:Ae)[id],info=(card?re.manifest.cards:re.manifest.items)[id];
+  const slots={weapon:"武器",shield:"盾牌",armor:"護甲",headgear:"頭飾",head_mid:"頭飾中段",head_top:"頭飾上段",head_low:"頭飾下段",garment:"披肩",shoes:"鞋子",accessory:"飾品",acc:"飾品"};
+  const slot=info?.headLabel??slots[item.compound??item.slot];
+  const name=info?.name||(card?jt(id):to(id,""));
+  const meta=card?["卡片",slot&&"插入"+slot]:[slot,survivorGearLabel(survivorGearCode(item)),(item.cardSlots??info?.slots??0)+" 孔"];
+  const lines=(info?.description??[]).map(line=>line.replace(/\^[a-f\d]{6}/gi,"").trim()).filter(Boolean);
+  return {name,meta:meta.filter(Boolean).join(" · "),lines};
+}
+function survivorDropIcons(ids){
+  const icons=new Map();
+  for(const id of ids){
+    const pool=survivorDropPreview(id);
+    for(const card of [false,true])for(const key of card?pool.cards:pool.equipment){
+      const tag=(card?"c":"e")+key;
+      if(icons.has(tag))continue;
+      const {name}=survivorDropInfo(key,card);
+      icons.set(tag,`<button type="button" class="stg-loot${card?" card":""}" data-map-drop="${tag}" aria-label="${jo(name)}" style="padding:0;cursor:help"><img src="${card?Ca(key):Ee(key)}" alt=""></button>`);
+    }
+  }
+  return [...icons.values()].join("");
+}
+function survivorMountDropTips(){
+  if(document.getElementById("map-drop-tip"))return;
+  const box=document.createElement("aside");
+  box.id="map-drop-tip";box.setAttribute("role","tooltip");box.hidden=true;
+  box.style.cssText="position:fixed;z-index:2147483647;pointer-events:none;width:min(320px,calc(100vw - 24px));box-sizing:border-box;background:#f8faff;color:#24365e;border:1px solid #7692d1;border-radius:12px;box-shadow:0 6px 24px #14254944;overflow:hidden;font-size:14px;line-height:1.55;overflow-wrap:anywhere";
+  document.body.append(box);
+  let active;
+  const close=()=>{active?.removeAttribute("aria-describedby");active=null;box.hidden=true};
+  const show=event=>{
+    const b=event.target.closest?.("[data-map-drop]");
+    if(!b){close();return}
+    close();active=b;b.setAttribute("aria-describedby",box.id);
+    const value=b.dataset.mapDrop;
+    const {name,meta,lines}=survivorDropInfo(Number(value.slice(1)),value[0]==="c");
+    const head=document.createElement("div"),body=document.createElement("div");
+    head.style.cssText="background:linear-gradient(#91afe7,#365799);color:white;padding:9px 14px;font-weight:bold;font-size:16px";
+    head.textContent=name;
+    body.style.cssText="padding:10px 14px;white-space:pre-line";
+    body.textContent=[meta,...lines].join("\n");
+    box.replaceChildren(head,body);box.hidden=false;
+    const v=Xi(),rect=b.getBoundingClientRect();
+    box.style.maxWidth=(innerWidth-20)/v+"px";
+    box.style.maxHeight=(innerHeight-20)/v+"px";
+    const {width,height}=box.getBoundingClientRect();
+    box.style.left=Math.max(8,Math.min(innerWidth-width-8,rect.left+(rect.width-width)/2))/v+"px";
+    box.style.top=Math.max(8,Math.min(innerHeight-height-8,rect.top>=height+10?rect.top-height-10:rect.bottom+10))/v+"px";
+  };
+  for(const type of ["pointerover","focusin","click"])document.addEventListener(type,show,true);
+  for(const type of ["pointerout","focusout"])document.addEventListener(type,e=>{
+    if(active?.contains(e.target)&&!active.contains(e.relatedTarget))close();
+  },true);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")close()},true);
+  document.addEventListener("scroll",close,true);
+  window.addEventListener("resize",close);
+}
 function survivorStageDetail(stage,state){
   const info=survivorStageInfo(stage.id);
-  const art=new URL("assets/stages/"+stage.id+".jpg",document.baseURI).href;
+  const art=new URL("assets/atlas/"+survivorReadyMaps(stage.id)[0].id+".png",document.baseURI).href;
   const icon=(id,size=1)=>{const img=Tt(id,size);return img?`<img src="${img}" alt="">`:""};
-  const loot=new Set;
-  for(const {id} of info.named){
-    const drops=survivorDropPreview(id);
-    for(const item of drops.equipment)if(Ae[item])loot.add(`<span class="stg-loot" title="${jo(to(item,""))}"><img src="${Ee(item)}" alt=""></span>`);
-    for(const card of drops.cards)if(Zt[card])loot.add(`<span class="stg-loot card" title="${jo(jt(card))}"><img src="${Ca(card)}" alt=""></span>`);
-  }
+  const loot=survivorDropIcons(info.named.map(row=>row.id));
   const bosses=info.named.map(({id,kind,map})=>`<div class="stg-boss ${kind}" data-mob="${id}">
     <span class="stg-boss-face">${icon(id)}</span><b>${jo(d(Xe[id].name))}</b>
     <small>${kind==="mvp"?"MVP":"BOSS"} · ${jo(map)}</small></div>`).join("");
@@ -910,7 +963,7 @@ function survivorStageDetail(stage,state){
     <div class="stg-bosses">${bosses}</div>
     <small>按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。</small></div>
     <div class="stg-sec"><div class="box-title">區域魔物</div><div class="stg-mobs">${mobs}</div></div>
-    ${loot.size?`<div class="stg-sec"><div class="box-title">首領掉落</div><div class="stg-loots">${[...loot].join("")}</div></div>`:""}`;
+    ${loot.length?`<div class="stg-sec"><div class="box-title">首領掉落</div><div class="stg-loots">${loot}</div></div>`:""}`;
 }
 function survivorAddExpeditionOptions(stageId,characterId) {
   const script = pt[stageId];
@@ -922,6 +975,12 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   const preview=document.createElement("small");
   const atlas=document.createElement("div"),mapImage=document.createElement("img");
   atlas.className="solo-atlas";
+  const dropRow=document.createElement("div");
+  dropRow.className="stg-loots";dropRow.style.maxWidth="100%";
+  const refreshDrops=()=>{
+    const source=sources.find(row=>row.id===maps.value);
+    dropRow.innerHTML=survivorDropIcons([...source.monsters.map(row=>row.id),boss.value].filter(Boolean));
+  };
   atlas.append(mapImage,preview);
   const pity=document.createElement("div");
   pity.className="solo-mvp-pity";
@@ -929,7 +988,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   const saved=survivorExpeditionSettings(characterId).maps?.[stageId];
   const remember=()=>survivorRememberExpedition(characterId,{stage:stageId,
     maps:{...survivorExpeditionSettings(characterId).maps,[stageId]:{sourceId:maps.value,finalId:boss.value}}});
-  boss.addEventListener("change",()=>{refreshPity();remember();});
+  boss.addEventListener("change",()=>{refreshPity();refreshDrops();remember();});
   preview.setAttribute("aria-live","polite");
   fields.className="solo-map-fields";
   maps.id="solo-expedition-source";
@@ -961,11 +1020,12 @@ function survivorAddExpeditionOptions(stageId,characterId) {
     mapImage.className=source.id.startsWith("moc_prydn")?"nightmare":"";
     preview.textContent=source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");
     refreshPity();
+    refreshDrops();
     remember();
   };
   maps.addEventListener("change",update);
   update();
-  fields.append(field("來源地圖",maps),atlas,field("終局首領",boss),pity);
+  fields.append(field("來源地圖",maps),atlas,field("終局首領",boss),pity,dropRow);
   const configure=document.createElement("button");
   configure.type="button";configure.className="ro-btn small";configure.id="solo-loadout";
   configure.textContent="進場配置";
