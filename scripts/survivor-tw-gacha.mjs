@@ -1,4 +1,4 @@
-// Staging catalog only. Missing armor grades stay null until verified.
+// Staging catalog only. Missing level requirements and armor grades stay null until verified.
 // LT IDs are references only, never eligible for the initial pool.
 export const baseGear = Object.freeze([
   Object.freeze({"id": 410254, "name": "古代夢羅克貴族首飾", "slot": "頭中", "sockets": 1, "level": 100, "defense": 0, "armorLevel": 1, "jobs": "全職業"}),
@@ -47,6 +47,17 @@ export const baseGear = Object.freeze([
   Object.freeze({"id": 470129, "name": "墮落的神吟魔靴", "slot": "靴子", "sockets": 1, "level": 200, "defense": 0, "armorLevel": 1, "jobs": "全職業"}),
   Object.freeze({"id": 22222, "name": "審判決議長靴", "slot": "靴子", "sockets": 1, "level": 100, "defense": 20, "armorLevel": null, "jobs": "3轉服事系列"}),
   Object.freeze({"id": 470095, "name": "滅世魔靴", "slot": "靴子", "sockets": 1, "level": 100, "defense": 0, "armorLevel": null, "jobs": "全職業"}),
+  Object.freeze({"id": 32243, "name": "魔力星環", "slot": "飾品", "sockets": 1, "level": 100, "defense": 0, "armorLevel": null, "jobs": "全職業"}),
+  Object.freeze({"id": 420087, "name": "魔力星陣", "slot": "頭下", "sockets": 0, "level": 100, "defense": 0, "armorLevel": null, "jobs": "全職業"}),
+  Object.freeze({"id": 19393, "name": "魔力之星", "slot": "頭中", "sockets": 0, "level": 1, "defense": 20, "armorLevel": null, "jobs": "全職業"}),
+  Object.freeze({"id": 490704, "name": "奇蹟屬性石", "slot": "飾品", "sockets": 1, "level": 130, "defense": 0, "armorLevel": 2, "jobs": "全職業"}),
+  Object.freeze({"id": 490804, "name": "霸肋門德深層能量戒指", "slot": "飾品", "sockets": 1, "level": 200, "defense": 20, "armorLevel": 2, "jobs": "全職業"}),
+  Object.freeze({"id": 490669, "name": "生物圈深淵戒指", "slot": "飾品", "sockets": 1, "level": 200, "defense": 0, "armorLevel": 2, "jobs": "全職業"}),
+  Object.freeze({"id": 491101, "name": "奇蹟鬥氣石", "slot": "飾品(右)", "sockets": 1, "level": 130, "defense": 0, "armorLevel": 1, "jobs": "全職業"}),
+  Object.freeze({"id": 28502, "name": "暴徒領巾", "slot": "頭下", "sockets": 0, "level": 100, "defense": 0, "armorLevel": null, "jobs": "全職業"}),
+  Object.freeze({"id": 2202, "name": "太陽眼鏡", "slot": "頭中", "sockets": 1, "level": null, "defense": 0, "armorLevel": null, "jobs": "全職業"}),
+  Object.freeze({"id": 400710, "name": "神仙蛇精冠", "slot": "頭上", "sockets": 1, "level": 130, "defense": 20, "armorLevel": 1, "jobs": "全職業"}),
+  Object.freeze({"id": 400401, "name": "天地樹的信仰", "slot": "頭上", "sockets": 1, "level": 130, "defense": 0, "armorLevel": 1, "jobs": "全職業"}),
 ]);
 
 export const futureLtIds = Object.freeze({
@@ -81,5 +92,18 @@ export const futureLtIds = Object.freeze({
   "470127": 470199,
   "22167": 470205,
   "15367": 450385,
-  "22222": 470182
+  "22222": 470182,
+  "32243": 490619,
+  "420087": 420301,
+  "19393": 410256,
+  "28502": 420425
 });
+
+// Each pair is independent. These are review references, not live bonuses.
+export const selectedPairs = Object.freeze([
+  Object.freeze([420199, 19181]), // 幽魅火球、指定的新浪潮墨鏡 [1]
+  Object.freeze([28502, 2202]),   // 暴徒領巾、指定的太陽眼鏡 [1]
+  Object.freeze([32243, 19393]),  // 魔力星環、魔力之星
+  Object.freeze([420087, 19393]), // 魔力星陣、魔力之星
+  Object.freeze([420087, 32243]), // 魔力星陣、魔力星環
+]);
