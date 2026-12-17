@@ -682,18 +682,63 @@ function survivorAutoChest(game, hand) {
 // long frames at 30 ticks). Yield between batches for card microtasks and input.
 const survivorRetrySeconds=new WeakMap();
 let survivorClock=null;
+// Chrome can batch hidden window timers to one callback per second, far too
+// slow for the bounded simulation loop. Keep battle state on the main thread.
+// Request one wake-up at a time so a frozen page cannot queue stale ticks.
+function survivorEndWake(clock){
+  if(!clock?.worker)return;
+  clock.worker.terminate();
+  clock.worker=null;
+}
+function survivorWake(clock,delay){
+  if(document.hidden&&!Be.autoPause&&!clock.failed&&typeof Worker==="function"){
+    try{
+      if(!clock.worker){
+        const url=URL.createObjectURL(new Blob([
+          "onmessage=e=>setTimeout(()=>postMessage(1),e.data)"
+        ],{type:"text/javascript"}));
+        let worker;
+        try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+        clock.worker=worker;
+        worker.onmessage=()=>{
+          if(clock===survivorClock&&worker===clock.worker)survivorPump(clock);
+        };
+        worker.onerror=()=>{
+          if(clock!==survivorClock||worker!==clock.worker)return;
+          survivorEndWake(clock);
+          clock.failed=true;
+          survivorPump(clock);
+        };
+      }
+      clock.worker.postMessage(delay);
+      // If the worker is suspended independently, fall back to the page timer.
+      clock.timer=setTimeout(()=>{
+        if(clock!==survivorClock)return;
+        survivorEndWake(clock);
+        survivorPump(clock);
+      },1500);
+      return;
+    }catch{
+      survivorEndWake(clock);
+      clock.failed=true;
+    }
+  }
+  clock.timer=setTimeout(()=>survivorPump(clock),delay);
+}
 function survivorStopClock(){
+  survivorEndWake(survivorClock);
   clearTimeout(survivorClock?.timer);
   survivorClock=null;
 }
 function survivorClockStart(game,seconds=0){
   survivorStopClock();
   const clock=survivorClock={game,seconds,last:performance.now(),timer:0,skip:false};
-  if(document.hidden||seconds>0)clock.timer=setTimeout(()=>survivorPump(clock),0);
+  if(document.hidden||seconds>0)survivorWake(clock,0);
 }
 function survivorClockVisibility(){
   const clock=survivorClock;
   if(!clock||clock.game!==W)return;
+  survivorEndWake(clock);
   if(document.hidden){
     clock.last=performance.now();
     if(Be.autoPause){
@@ -712,7 +757,7 @@ function survivorPump(clock){
   const now=performance.now(),elapsed=Math.max(0,(now-clock.last)/1000);
   clock.last=now;
   if(game.world3d?.loading||er){
-    clock.timer=setTimeout(()=>survivorPump(clock),100);
+    survivorWake(clock,100);
     return;
   }
   const active=()=>game.state==="playing";
@@ -733,7 +778,7 @@ function survivorPump(clock){
   }
   const behind=clock.seconds>=step&&active()&&!Be.autoPause;
   if(behind||document.hidden||automatic()&&clock.seconds>=step){
-    clock.timer=setTimeout(()=>survivorPump(clock),behind?0:100);
+    survivorWake(clock,behind?0:50);
   }else{
     clock.timer=0;
     clock.skip=true;

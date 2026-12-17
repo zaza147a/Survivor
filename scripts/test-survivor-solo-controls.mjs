@@ -576,5 +576,21 @@ test("hidden battles consume real steps once, respect pause, level choices and s
  game.state="playing";env.Be.autoPause=false;env.survivorUi.preferences.autoCards=true;
  stopAt=625;show(true);now+=2000;show(false);assert.equal(ticks,625);
  game.state="playing";drain();assert.equal(ticks,860);
- show(true);game.state="over";now+=10000;show(false);drain();assert.equal(ticks,860);
+ // Worker messages must advance battle before visibility changes. A late
+ // message from an old tab cycle cannot charge the same interval twice.
+ let worker;
+ env.Blob=Blob;env.URL=URL;
+ env.Worker=class{
+   constructor(){worker=this}
+   postMessage(delay){this.delay=delay}
+   terminate(){this.closed=true}
+ };
+ show(true);assert.equal(worker.delay,50);
+ now+=500;worker.onmessage();assert.equal(ticks,920);
+ const old=worker;
+ show(false);assert.ok(old.closed);old.onmessage();assert.equal(ticks,920);
+ show(true);worker.onerror();assert.ok(worker.closed);
+ now+=500;tasks.values().next().value();assert.equal(ticks,980);
+ show(false);drain();
+ show(true);game.state="over";now+=10000;show(false);drain();assert.equal(ticks,980);
 });
