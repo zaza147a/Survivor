@@ -475,7 +475,7 @@ test('Fire Pillar waits for an enemy, consumes once and respects active cap',()=
   game.time=.1;
   jobs[0].cb();jobs[0].cb();
   assert.equal(hits.length,2);
-  assert.ok(hits.every(h=>h.amount===240&&h.hit.ignoreDefense&&h.hit.element==='fire'));
+  assert.ok(hits.every(h=>h.amount===1680&&h.hit.survivorSkillMatk===600&&h.hit.ignoreDefense&&h.hit.element==='fire'));
   assert.equal(weapon.fire(game,{e:{x:600,y:0}}),true);
   game.time=31;
   jobs[1].cb();
@@ -3755,7 +3755,7 @@ test("Beast Strafing requires explicit Hunter Spirit and consumes Double Strafe 
  assert.equal(game.survivorBeastComboUntil,3);
  assert.equal(abilities.survivorBeastStrafing(game,w,invalid),false);
  assert.equal(abilities.survivorBeastStrafing(game,w,target),true);
- assert.equal(hits[0].damage,252);
+ assert.deepEqual(hits.map(h=>h.damage),[252,252]);
  assert.equal(hits[0].hit.survivorWeaponRange,"ranged");
  assert.equal(hits[0].hit.survivorWeaponFrontShare,.5);
  assert.equal(hits[0].hit.survivorWeaponBaseAtk,120);
@@ -4804,7 +4804,8 @@ test("all 309 Renewal entries classified; utility skills never create combat wea
      assert.equal(hits.length,0);
      game.time=.1;const pulse=queue.shift();pulse.cb();pulse.cb();
      assert.equal(hits.length,1);
-     assert.equal(hits[0].damage,40+20*rank);
+     assert.equal(hits[0].damage,(200+50*rank)*(40+20*rank)/100);
+     assert.equal(hits[0].hit.survivorSkillMatk,100+50*rank);
      assert.equal(hits[0].hit.ignoreDefense,true);
    });
  }

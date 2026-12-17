@@ -162,7 +162,7 @@ const survivorHighText={
   ASC_CDP:()=>"單人模式自動備妥毒藥瓶，解鎖致命塗毒。",
   ASC_BREAKER:()=>"依 STR 與 INT 額外提高倍率，可暴擊。",
   ASC_METEORASSAULT:()=>"範圍攻擊周圍敵人，有機率使敵人暈眩。",
-  PA_PRESSURE:()=>"以聖屬性魔法攻擊目標。",PA_SHIELDCHAIN:()=>"盾牌限定。連續五次盾擊。",
+  PA_PRESSURE:()=>"以聖屬性魔法攻擊目標。",PA_SHIELDCHAIN:()=>"盾牌限定。連續五次盾擊，盾牌重量與精煉值會提高傷害。",
   PA_SACRIFICE:r=>"接下來五次普攻消耗最大 HP 的 9%，追加消耗量的 "+(90+10*r)+"% 傷害。HP 不足時不發動。",
   PA_GOSPEL:r=>"單人聖音提升自身所有素質 "+r+"。",
   ST_CHASEWALK:r=>"潛行提升移動速度，增加 STR "+(1<<(r-1))+"。",

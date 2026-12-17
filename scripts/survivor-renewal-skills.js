@@ -310,7 +310,7 @@ function survivorRenewalDescription(id, rank = 1) {
     const text=(skill.key.startsWith("SJ_")?"拳皇 · 單人版　":"轉生 · 單人版　")+survivorHighText[skill.key](rank);
     if(!skill.ratio)return text;
     const rate=survivorRenewalValue(skill.ratio,rank),n=skill.hits;
-    const scaling=["LK_SPIRALPIERCE","SN_SHARPSHOOTING","PA_PRESSURE","SJ_SOLARBURST","SJ_FULLMOONKICK"].includes(skill.key)?"，另乘 Base 等級 ÷ 100":"";
+    const scaling=["LK_SPIRALPIERCE","SN_SHARPSHOOTING","PA_PRESSURE","ASC_BREAKER","ASC_METEORASSAULT","PA_SHIELDCHAIN","SJ_SOLARBURST","SJ_FULLMOONKICK"].includes(skill.key)?"，另乘 Base 等級 ÷ 100":"";
     if(skill.key==="SJ_PROMINENCEKICK")return text+"　首段 "+rate+"%，追加火屬性 100%";
     if(skill.key==="SJ_BOOKOFCREATINGSTAR")return text+"　每 0.5 秒 "+rate+"%";
     const summary=n>1?n+" 段 × "+rate+"% ＝ "+(n*rate)+"%":n<0?"總計 "+rate+"%（分 "+(-n)+" 段顯示）":rate+"%";
@@ -351,7 +351,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "estin") return "小型怪物受到110～170％MATK傷害，其他體型1％，擊退兩格；Lv7開啟3秒艾斯麻連攜。";
   if (id === "estun") return "105～135％MATK傷害，中型普通怪物有40～100％機率暈眩1.5秒；Lv7開啟3秒艾斯麻連攜。";
   if (id === "esma") return "需艾斯提或艾斯敦Lv7連攜，3秒內施放；每段倍率為40＋Base等級％，最多10段。";
-  if (id === "beast_strafing") return "獵人之魂有效時，二連矢後2秒內對動物、昆蟲及喵族施放，倍率50＋8×STR％，雙段顯示。";
+  if (id === "beast_strafing") return "獵人之魂有效時，二連矢後2秒內對動物、昆蟲及喵族施放，連射兩次，每段倍率為（50＋8×STR）％。";
   if (id === "detecting") return "命令獵鷹揭露指定區域7×7格內的普通隱匿怪物，不造成傷害。";
   if (id === "blitz_beat") return "命令獵鷹攻擊目標及周圍敵人，造成 " + rank + " 段傷害。每段受 AGI、DEX 與鋼製喙加成。";
   if (id === "ro_ht_steelcrow") return "每次獵鷹突擊命中增加 " + (6 * survivorTenRank(rank)) + " 點基礎傷害。";
@@ -502,7 +502,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_wz_sightrasher") return "消耗火狩狀態，造成 "+survivorRenewalValue(skill.ratio,rank)+"％火屬性魔法傷害並擊退5格。";
   if (id === "lord_of_vermilion") return "指定地面造成總倍率 "+survivorRenewalValue(skill.ratio,rank)+"％風屬性魔法傷害，顯示20段，基礎黑暗機率 "+survivorRenewalValue(skill.blindChance,rank)+"％，持續18秒。";
   if (id === "frost_nova") return "以自身為中心造成 "+survivorRenewalValue(skill.ratio,rank)+"％水屬性魔法傷害，基礎冰凍機率 "+(rank*5+33)+"％，冰凍 "+survivorRenewalValue(skill.duration2,rank)/1000+" 秒。";
-  if (id === "fire_pillar") return "設置火柱，敵人接近時引爆，總倍率 "+survivorRenewalValue(skill.ratio,rank)+"％，顯示 "+survivorRenewalValue(skill.hits,rank)+" 段，最多同時設置5個。";
+  if (id === "fire_pillar") return "設置火柱，敵人接近時引爆。MATK 加 "+(100+50*rank)+" 後乘 "+survivorRenewalValue(skill.ratio,rank)+"％，顯示 "+survivorRenewalValue(skill.hits,rank)+" 段，最多同時設置5個。";
   if (id === "meteor_storm") return "指定地面隨機落下 "+Math.floor(survivorRenewalValue(skill.duration,rank)/skill.interval)+" 顆隕石，每顆 "+survivorRenewalValue(skill.hits,rank)+" 段，每段125％火屬性魔法傷害。";
   if (id === "storm_gust") return "指定地面持續4.5秒，每450毫秒造成 " + survivorRenewalValue(skill.ratio,rank) + "％ 水屬性魔法傷害，擊退2格，基礎冰凍機率 " + survivorRenewalValue(skill.freezeChance,rank) + "％。";
   if (skill.kind !== "attack") return survivorRenewalDescriptions[skill.kind] ?? survivorNativeDescriptions[id] ?? "依原版技能的專屬規則執行。";
@@ -510,10 +510,13 @@ function survivorRenewalDescription(id, rank = 1) {
   const kind = skill.magic ? "魔法" : "物理";
   const element = survivorRenewalElements[survivorRenewalValue(skill.element, rank, "Weapon")] ?? "武器";
   const ratio = survivorRenewalValue(skill.ratio, rank, 100);
-  const hits = Math.abs(survivorRenewalValue(skill.hits, rank, 1));
+  const hits = survivorRenewalValue(skill.hits, rank, 1);
+  const detail = id==="pierce"?"小、中、大型分別攻擊 1、2、3 次，每次 "+ratio+"％":
+    hits>1?hits+" 段 × "+ratio+"％ ＝ "+(ratio*hits)+"％":
+    hits<0?"總計 "+ratio+"％（分 "+(-hits)+" 段顯示）":ratio+"％";
   return [
     survivorRenewalSpecialAttack[skill.behavior],
-    target + "，" + element + "屬性" + kind + "倍率 " + ratio + "％" + (hits > 1 ? "，" + hits + " 段" : "") + "。",
+    target + "，" + element + "屬性" + kind + "倍率 " + detail + "。",
   ].filter(Boolean).join(" ");
 }
 
@@ -1614,7 +1617,8 @@ function survivorFirePillarAttack(game, weapon, skill, target, rank) {
   const pillar={x,y,end:now+skill.duration/1000,spent:false};
   game.survivorFirePillars.push(pillar);
   const mod=weapon.mod(game);
-  const damage=Math.round(Math.max(1,game.stats.matk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
+  const flat=100+50*rank;
+  const damage=Math.round((Math.max(1,game.stats.matk)+flat)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
   const hits=survivorRenewalValue(skill.hits,rank);
   const triggerHalf=(skill.unitRange+.5) * 32 * survivorAreaScale(game, skill);
   const hitHalf=(survivorRenewalValue(skill.area,rank)+.5) * 32 * survivorAreaScale(game, skill);
@@ -1630,7 +1634,7 @@ function survivorFirePillarAttack(game, weapon, skill, target, rank) {
     for(const enemy of nearby(hitHalf)){
       survivorDisplaySplitHit(game,hits,()=>game.damageEnemy(enemy,damage,{
         ...mod.hit,...survivorMagicComponents(survivorRenewalValue(skill.ratio,rank)/100,mod.dmg),src:weapon.id,element:"fire",part:"技能",fromX:x,fromY:y,
-        ignoreDefense:skill.ignoreDefense,
+        survivorSkillMatk:flat,ignoreDefense:skill.ignoreDefense,
       }));
       coffeePlayImpact(game,enemy,"str_firehit");
     }
@@ -3333,10 +3337,10 @@ function survivorBeastStrafing(game, weapon, target) {
   const mod=weapon.mod(game);
   const ratio=(50+8*Math.max(0,game.stats.str??0))/100;
   const damage=Math.round(Math.max(1,game.stats.atkRanged??game.stats.atk)*ratio*(1+mod.dmg));
-  survivorDisplaySplitHit(game,2,()=>game.damageEnemy(target,damage,{...mod.hit,src:"beast_strafing",
+  for(let i=0;i<2&&!target.dead&&!target.removed;i++)game.damageEnemy(target,damage,{...mod.hit,src:"beast_strafing",
     part:"技能",element:survivorEndowedWeaponElement(game,weapon.element),survivorAttackKind:"weapon",
     survivorWeaponRange:"ranged",...survivorWeaponSkillComponents(game,Math.max(1,game.stats.atkRanged??game.stats.atk),true),
-    fromX:game.player.x,fromY:game.player.y}));
+    fromX:game.player.x,fromY:game.player.y});
   coffeePlayImpact(game,target,"str_dkhit");
   return true;
 }
@@ -3763,8 +3767,10 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
         if(skill.key==="SJ_PROMINENCEKICK"&&index===1)multiplier=1;
         if(skill.key==="SJ_NOVAEXPLOSING")multiplier+=game.stats.maxHp/((6-rank)*base);
       }
+      const shield=skill.key==="PA_SHIELDCHAIN"&&game.stats.ext?.renewalLoadout?.shieldGear;
+      if(shield)multiplier+=(Math.floor(shield.weight)+4*shield.refine)/100;
       if(skill.key==="ASC_BREAKER")multiplier+=(game.stats.str+game.stats.int)/100;
-      if(["LK_SPIRALPIERCE","SN_SHARPSHOOTING","PA_PRESSURE"].includes(skill.key))multiplier*=(game.charExp?.level??99)/100;
+      if(["LK_SPIRALPIERCE","SN_SHARPSHOOTING","PA_PRESSURE","ASC_BREAKER","ASC_METEORASSAULT","PA_SHIELDCHAIN"].includes(skill.key))multiplier*=(game.charExp?.level??99)/100;
       if(skill.key==="LK_HEADCRUSH")survivorGunBleeding(game,enemy,rank,10,ge,weapon.id,.5);
       if(skill.key==="LK_JOINTBEAT"&&!survivorEnemyStatusImmune(enemy)&&ge()<.05*rank)enemy.slowUntil=Math.max(enemy.slowUntil??0,game.time+5);
       if(skill.key==="ASC_METEORASSAULT"){hit.stunChance=.05+.05*rank;hit.stun=3}
@@ -3826,14 +3832,15 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
         coffeePlayImpact(game,enemy,"str_dkhit");
         continue;
       }
-      const extra = skill.behavior === "envenom" ? 15 * rank
+      const extra = shield ? 100+Math.floor(ge()*Math.max(0,Math.floor(.7*shield.weight)+(rank+shield.refine)**2-99))
+        : skill.behavior === "envenom" ? 15 * rank
         : weapon.id === "shuriken" ? 3 * (game.skillLevel?.("dagger_throwing") ?? 0) : 0;
       if(skill.behavior==="envenom")hit.survivorAttackKind="weapon";
       const gunBonus = skill.key?.startsWith("GS_") && !skill.magic
         ? survivorGunslingerAttackBonus(game, enemy) : 0;
       // Carry the base ATK split that produced this hit. Extra-damage and
       // dual-wield cases keep their existing settlement until source-audited.
-      if(weaponAttack&&!extra&&!gunBonus)Object.assign(hit,survivorWeaponSkillComponents(game,base,dexWeapon));
+      if(weaponAttack&&(!extra||shield)&&!gunBonus)Object.assign(hit,survivorWeaponSkillComponents(game,base,dexWeapon));
       if(skill.magic===true&&!extra&&!gunBonus)Object.assign(hit,survivorMagicComponents(multiplier,mod.dmg));
       const settle=()=>game.damageEnemy(enemy, Math.round(((base + gunBonus) * multiplier+extra) * (1 + mod.dmg)), {...mod.hit, ...hit});
       if(signedHits<0)survivorDisplaySplitHit(game,hits,settle);

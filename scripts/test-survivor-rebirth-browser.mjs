@@ -241,6 +241,21 @@ try{
    assert.deepEqual(results.filter(row=>row[1]==="FAIL"),[]);
    assert.deepEqual(errors,[]);
    console.log("UPPER_BATTLE_OK",results.length);
+   if(process.argv.includes("--all-ranks")){
+     const rows=Object.values(JSON.parse(readFileSync(new URL("survivor-upper.json",import.meta.url),"utf8")));
+     const ranks=results.filter(row=>row[1]==="attack");
+     for(const [route,jobs] of Object.entries(upperRoutes)){
+       const batch=await p.evaluate(args=>window.upperProbe(...args),[route,...jobs,null,true]);
+       console.log("LOWER_RANKS",route,batch.length,JSON.stringify(batch.filter(row=>row[1]==="FAIL")));
+       ranks.push(...batch);
+     }
+     assert.deepEqual(ranks.filter(row=>row[1]==="FAIL"),[]);
+     for(const [key] of results.filter(row=>row[1]==="attack")){
+       const count=rows.find(row=>row.key===key).max;
+       assert.deepEqual(ranks.filter(row=>row[0]===key).map(row=>row[7]).sort((a,b)=>a-b),Array.from({length:count},(_,i)=>i+1),key);
+     }
+     console.log("ALL_UPPER_ATTACK_RANKS_OK",ranks.length);
+   }
    await p.goto("http://localhost/wiki.html#classes/sky_emperor");
    assert.match(await p.locator("article").innerText(),/天羅萬象/);
    await p.locator('article a[href="#skills/ro_ske_all_in_the_sky"]').first().click();

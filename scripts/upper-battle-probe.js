@@ -1,5 +1,5 @@
 // Appended to the isolated Chromium test bundle, never to the deployment.
-window.upperProbe=(route,third,fourth,boss)=>{
+window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
  const emperor=route==="star_gladiator",parent=secondParents[route],job=emperor?third:route;
  function make(tier){
    const progress={[parent]:{level:50,skills:{}},[route]:{level:50,skills:{}}};
@@ -9,7 +9,10 @@ window.upperProbe=(route,third,fourth,boss)=>{
  }
  const rows=survivorHighTree(make(4)).jobs[job].skills.filter(r=>r.tier);
  const result=[];
- for(const {key,id,max,tier} of rows)for(const cap of (survivorRenewal[id].gain?[false,true]:[false])){
+ for(const {key,id,max:limit,tier} of rows)
+ for(let max=lowerRanks?1:limit;max<=(lowerRanks?limit-1:limit);max++)
+ for(const cap of (!lowerRanks&&survivorRenewal[id].gain?[false,true]:[false])){
+  if(lowerRanks&&survivorRenewal[id].kind!=="attack")continue;
   if(boss&&(cap||survivorRenewal[id].kind!=="attack"))continue;
   let g;
   try{
@@ -92,7 +95,7 @@ window.upperProbe=(route,third,fourth,boss)=>{
      }
      continue;
    }
-   if(!boss&&key==="WH_CRESCIVE_BOLT"){
+   if(!boss&&!lowerRanks&&key==="WH_CRESCIVE_BOLT"){
      const finisher=upperId("WH_HAWKBOOMERANG");
      const paired=learnJobSkill(tree,learned,"WH_HAWKBOOMERANG",1,true);
      if(!paired)throw Error("AP pair prerequisites");
@@ -116,8 +119,8 @@ window.upperProbe=(route,third,fourth,boss)=>{
      if(!spent)throw Error("no automatic AP spend "+casts+" "+survivorAP(g));
    }
    if(key!=="WH_CRESCIVE_BOLT"&&gain&&survivorAP(g)<gain)throw Error("cold gain "+survivorAP(g)+"/"+gain);
-   result.push([key,kind,casts,hit,cost,gain,damage]);
-  }catch(err){result.push([key,"FAIL",String(err),err.stack?.split("\n")[1]])}
+   result.push([key,kind,casts,hit,cost,gain,damage,max]);
+  }catch(err){result.push([key,"FAIL",max,String(err),err.stack?.split("\n")[1]])}
   finally{g?.destroy()}
  }
  return result;

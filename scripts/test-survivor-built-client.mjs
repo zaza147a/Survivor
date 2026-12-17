@@ -2037,7 +2037,7 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  game.destroy();
  }}}
 console.log("ADVANCED_SUPPORT_PACE_OK");
-const highIds=[];
+const highIds=[];let highCasts=0;
 for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
   const emperor=job==="star_emperor";
   const c={...q.survivorPreviewCharacter(emperor?"star_gladiator":job),level:99,jobLevel:50};
@@ -2061,12 +2061,13 @@ for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
       assert.equal(q.we[id].kind,skill.kind==="highUtility"?"utility":"passive");
       continue;
     }
+    for(let r=skill.kind==="attack"?1:max;r<=max;r++){
     const game=new q.Is(app,q.Oc(learned),{},load,events,"prontera");
     game.charExp=new q.Iw(learned,{count:1});game.recomputeStats();
     const target=game.spawnEnemy("lunatic",game.mobHp,false,{x:game.player.x+26,y:game.player.y});
     target.hp=target.maxHp=1e6;
     game.rebuildGrid();game.walk.lineClear=()=>true;game.walk.walkable=()=>true;
-    const w=q.we[id].create();w.survivorBaseRank=max;
+    const w=q.we[id].create();w.survivorBaseRank=max;w.survivorCastRank=r;
     if(emperor&&!key.endsWith("STANCE")){
       game.sjStance="universe";
       if(["SJ_SOLARBURST","SJ_FULLMOONKICK"].includes(key)){
@@ -2075,27 +2076,45 @@ for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
       }
     }
     const trace=[],delayed=[];
-    if(["LK_SPIRALPIERCE","PA_SHIELDCHAIN","SJ_SOLARBURST","PA_PRESSURE"].includes(key)){
+    if(skill.kind==="attack"){
       const original=game.damageEnemy.bind(game);
       game.damageEnemy=(e,n,h)=>{const before=e.hp;original(e,n,h);if(h.src===id)trace.push([n,before-e.hp])};
       game.schedule=(_,go)=>delayed.push(go);
     }
     const fired=w.fire(game,{kind:"enemy",e:target,all:[target]});
     for(const go of delayed){assert.ok(delayed.length<100);go()}
-    if(["LK_SPIRALPIERCE","PA_SHIELDCHAIN","SJ_SOLARBURST","PA_PRESSURE"].includes(key)){
-      if(key==="LK_SPIRALPIERCE"){
-        assert.equal(game.charExp.level,99);
-        assert.equal(skill.ratio[max-1],400);
-        assert.ok(trace.every(([raw])=>raw===Math.round(game.stats.atk*4*.99)));
+    if(skill.kind==="attack"){
+      highCasts++;
+      const count=key==="SJ_BOOKOFCREATINGSTAR"?skill.duration[r-1]/500:
+        key==="SJ_PROMINENCEKICK"?2:["LK_SPIRALPIERCE","PA_SHIELDCHAIN"].includes(key)?5:1;
+      const label=key+" Lv."+r;
+      assert.equal(trace.length,count,label);
+      const {atk,atkRanged,matk,str,int,maxHp,dex,agi,ext}=game.stats;
+      const shield=ext?.renewalLoadout?.shieldGear;
+      const raw={
+        LK_SPIRALPIERCE:atk*(150+50*r)*.0099,LK_HEADCRUSH:atk*(1+.4*r),LK_JOINTBEAT:atk*(.5+.1*r),
+        SN_SHARPSHOOTING:(atkRanged??atk)*(300+300*r)*.0099,
+        SN_FALCONASSAULT:(100+(ext.renewalSteelCrowDamage??0)+2*Math.floor(agi/2)+2*Math.floor(dex/10))*5*(1.5+.7*r),
+        PA_PRESSURE:matk*(500+150*r)*.0099,
+        PA_SHIELDCHAIN:atk*(200+200*r+Math.floor(shield?.weight??0)+4*(shield?.refine??0))*.0099,
+        ASC_BREAKER:atk*(150*r+str+int)*.0099,ASC_METEORASSAULT:atk*(200+120*r)*.0099,
+        SJ_PROMINENCEKICK:atk*(1.5+.5*r),SJ_SOLARBURST:atk*(1000+220*r)*.0099,
+        SJ_NEWMOONKICK:atk*(6+r+Number(r>3)),SJ_FULLMOONKICK:atk*(1100+100*r)*.0099,
+        SJ_FLASHKICK:atk,SJ_STAREMPEROR:atk*(8+2*r),SJ_NOVAEXPLOSING:atk*(2+r)+maxHp/(6-r),
+        SJ_GRAVITYCONTROL:atk,SJ_BOOKOFCREATINGSTAR:atk
+      }[key];
+      for(const [i,[amount,hp]] of trace.entries()){
+        const want=i&&key==="SJ_PROMINENCEKICK"?atk:raw;
+        const bonus=key==="PA_SHIELDCHAIN"&&shield;
+        const min=bonus?100:0,limit=bonus?Math.max(100,Math.floor(.7*shield.weight)+(r+shield.refine)**2):0;
+        assert.ok(amount>=want+min-.500001&&amount<=want+limit+.500001,label+" raw "+amount+" expected "+want+" plus "+min+".."+limit);
+        assert.ok(hp>0,label);
       }
-      console.log("ADVANCED_HITS",key,trace);
-      assert.equal(trace.length,["LK_SPIRALPIERCE","PA_SHIELDCHAIN"].includes(key)?5:1,key);
-      assert.ok(trace.every(([,hp])=>hp>0),key);
     }
     assert.notEqual(fired,false,key);
     if(skill.kind==="attack")assert.ok(target.hp<1e6,key+" damage");
     else assert.ok(game.survivorRenewalBuffs?.has(id)||game.highSacrifice||target.weak,key+" status");
-    if(key==="SJ_FLASHKICK")assert.equal(target.sjStarUntil,game.time+10);
+    if(key==="SJ_FLASHKICK")assert.equal(target.sjStarUntil,game.time+skill.duration[r-1]/1000);
     if(key==="SJ_FALLINGSTAR"){
       assert.equal(game.stats.ext.sjFalling,10);
       const before=target.hp,hit={src:game.basicAttack};
@@ -2115,10 +2134,11 @@ for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
     }
     if(key==="SJ_NOVAEXPLOSING")assert.equal(game.sjLockUntil,game.time+2);
     game.destroy();
+    }
   }
 }
 assert.equal(highIds.length,45);
-console.log("REBIRTH_OK",highIds.length);
+console.log("REBIRTH_OK",highIds.length,"ATTACK_RANKS",highCasts);
 function verifyCopiedMagic(){
  for(const upperJob of ["shadow_chaser","abyss_chaser"]){
   let c={...q.survivorPreviewCharacter("rogue"),level:200,jobLevel:60,upperJob,priorJobLevel:70,advanced:true,
@@ -3394,7 +3414,7 @@ const floatingExpectations = {
   ro_nj_kasumikiri: () => 2,
   brandish_spear: () => 3,
   blitz_beat: rank => rank,
-  beast_strafing: () => 2,
+  rapid_shower:()=>5,huuma:r=>3+Math.floor((r-1)/2),ro_nj_kirikage:()=>3,ro_nj_bakuenryu:()=>3,
   esma: rank => rank,
   magnus_exorcismus: rank => rank,
   holy_cross: () => 2,
@@ -3471,7 +3491,7 @@ function verifyAttack(game, skill, id, rank, extended = false) {
         assert.equal(group.parts.reduce((sum, part) => sum + part, 0), total, id + " floating part sum");
       }
       damage += hpLoss;
-      hits.push({target: enemies.indexOf(enemy), source: info.src, requestedDamage: amount, hpLoss, time: game.time});
+      hits.push({target: enemies.indexOf(enemy), secondary:!!info.survivorSecondary, source: info.src, requestedDamage: amount, hpLoss, time: game.time});
     }
     return result;
   };
@@ -3566,6 +3586,23 @@ function verifyAttack(game, skill, id, rank, extended = false) {
   }
   observation.observedImpactRequests = [...observedImpactRequests].sort();
   observation.statusTransitions = statusTransitions;
+  // Count primary settlements only. A split number, bounce or splash is
+  // not a second weapon hit. Keep the original single-cast fixture stationary.
+  const direct=hits.filter(h=>!h.secondary&&h.source===id);
+  const count=Math.max(...enemies.map((_,i)=>direct.filter(h=>h.target===i).length));
+  const fixed={
+    double_strafe:2,beast_strafing:2,bowling_bash:2,ro_ba_musicalstrike:2,ro_dc_throwarrow:2,
+    triple_action:3,kunai:3,grand_cross:3,pierce:1,
+    soul_strike:Math.ceil(rank/2),firebolt:rank,coldbolt:rank,lightning:rank,thunderstorm:rank,
+    flaming_petals:rank,lightning_strike:1+Math.floor(rank/2),ro_nj_hyousensou:rank+2,
+    jupitel_thunder:rank+2,fire_wall:4+rank,ro_nj_kaensin:4+Math.ceil(rank/2),
+    magnus_exorcismus:Math.ceil((3+rank)/3),ro_wz_waterball:[1,9,9,25,25][rank-1],
+    demonstration:35+5*rank,venom_dust:0,abracadabra:0
+  };
+  const randomMax={storm_gust:10,desperado:10,meteor_storm:2+Math.floor(rank/2)}[id];
+  if(randomMax)assert.ok(count>=1&&count<=randomMax,id+" pulse count "+count);
+  else assert.equal(count,fixed[id]??1,id+" primary events Lv."+rank);
+  observation.primaryEvents=count;
   observation.observedUntil = game.time;
   observation.fullObservedHitSummary = enemies.map((_,target)=>{
     const targetHits=hits.filter(hit=>hit.target===target);
@@ -4404,7 +4441,7 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
           g=undefined;
           g=new q.Is(app,q.Oc(c),{},adjusted,events,"prontera");
           g.restore(saved);
-          const observation=verifyAttack(g,skill,id,learnedRank);
+          const observation=verifyAttack(g,skill,id,learnedRank,true);
           result.ranks.push({rank:learnedRank,status:"passed",observation});
           attackRanks++;
         } catch(error) {
@@ -4577,7 +4614,7 @@ const summary=[
   `異常參數正式建置比對 ${statusPayloadCoverage.filter(row=>row.complete).length}／${statusPayloadCoverage.length} 招，${statusPayloadCoverage.reduce((sum,row)=>sum+row.passed,0)} 個等級案例`,
   `多段浮字比對 ${floatingNumberCoverage.filter(row=>row.complete).length}／${floatingNumberCoverage.length} 招，${floatingNumberCoverage.reduce((sum,row)=>sum+row.passed,0)} 個等級案例`,
   `條件式浮字比對 ${conditionalFloatingCoverage.reduce((sum,row)=>sum+row.cases,0)} 個案例`,
-  `最高等級延遲傷害與異常觀測完成 ${continued}／${attackCount} 招`,
+  `全等級延遲傷害與異常觀測完成 ${continued}／${attackRanks} 項`,
   `特效清冊 ${assets.length-missingFxRows.length}／${assets.length} 招，${assets.filter(row=>row.candidates.length).length} 招有清冊或程式的素材對應`,
   `共用特效預載 ${assets.filter(row=>row.preloads.length).length} 招，命中特效呼叫觀測 ${attackImpactRoutes.length} 招，其他已知程式路徑 ${Object.keys(alternateEffectRoutes).length} 招，尚無路徑證據 ${attackEffectRouteGaps.length} 招`,
   `輔助技能觸發 ${supportActivated}／${supportCount} 招`,
@@ -4587,10 +4624,10 @@ const summary=[
 ];
 const pending=[
   "條件式被動已測觸發條件及前置，瀏覽器視聽表現仍需獨立驗收",
-  "最高等級另記錄首次有效命中後的延遲傷害與異常；仍需比對完整段數、機率、時間及獨立公式",
+  "已記錄各級延遲傷害與異常，隨機事件的長期分布仍待比對",
   "正式瀏覽器的動畫、音效、試玩操作與完整遠征",
 ];
-const automatedPassed=finaleCases.length>0&&finaleFailures===0&&!expedition.error&&failed===0&&incompleteRanks.length===0&&traceFailures.length===0&&statusPayloadCoverage.every(row=>row.complete)&&floatingNumberCoverage.every(row=>row.complete)&&continued===attackCount&&!missingFxRows.length&&!missingFxFiles.length&&!missingFxPreloads.length&&!unsupportedEffects.length;
+const automatedPassed=finaleCases.length>0&&finaleFailures===0&&!expedition.error&&failed===0&&incompleteRanks.length===0&&traceFailures.length===0&&statusPayloadCoverage.every(row=>row.complete)&&floatingNumberCoverage.every(row=>row.complete)&&continued===attackRanks&&!missingFxRows.length&&!missingFxFiles.length&&!missingFxPreloads.length&&!unsupportedEffects.length;
 console.log(summary.join("\n"));
 for (const id of unsupportedEffects) console.error("Missing support effect assertion", id);
 for (const id of missingFxRows) console.error("Missing effect inventory entry",id);

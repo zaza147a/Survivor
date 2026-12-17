@@ -449,7 +449,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    if(!chain&&index>=Math.max(hits,1))continue;
    const amount=breath?breathDamage:base*ratio;
    const components=s.magic?survivorMagicComponents(ratio,mod.dmg??0):{survivorWeaponRange:ranged?"ranged":"melee",...survivorWeaponSkillComponents(g,base,bow)};
-   survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0)))),{...hit,...components}));
+   survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components}));
    if(trapBonus&&!e.dead)g.damageEnemy(e,trapBonus,{src:s.id,part:"陷阱",final:true,survivorSecondary:true});
    if(e.dead)continue;
    if(k==="GC_DARKCROW"||k==="SHC_FATAL_SHADOW_CROW")e.upperCrow=g.time+5;
