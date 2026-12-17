@@ -2509,9 +2509,10 @@ function survivorEnvenomPoison(game,enemy,rank,random=Math.random,options={}){
   const end=startedAt+duration;
   let tickNumber=1;
   enemy.survivorPoisonEnd=end;
+  game.dotSeen=true;
   const tick=()=>{
     if(enemy.dead||enemy.removed||enemy.survivorPoisonEnd!==end)return;
-    const damage=2+Math.floor(enemy.maxHp/200);
+    const damage=Math.floor((2+Math.floor(enemy.maxHp/200))*(1+(game.stats?.ext?.runPoison??0)));
     if(enemy.hp>Math.max(enemy.maxHp/4,damage)){
       game.logDamage?.(options.source??"envenom","中毒",damage,enemy.hp);
       enemy.hp-=damage;
@@ -3995,6 +3996,21 @@ function survivorCleanRestoredUpgrades(weapon){
   weapon.history=weapon.history.filter(part=>allowed.has(part.aspect));
 }
 
+// A chest may arrive before the first skill card. Use the enabled loadout
+// as well as skills already acquired, without changing slot ownership.
+function survivorConfiguredVariableCast(game){
+  for(const ranks of [game.loadout?.survivorAttackRanks,game.loadout?.survivorSupportRanks]){
+    for(const [id,rank] of Object.entries(ranks??{})){
+      const skill=survivorRenewal[id];
+      if(rank>0&&skill&&survivorRenewalValue(skill.cast,rank)>0)return true;
+    }
+  }
+  return false;
+}
+function survivorVariableCastEligible(game,weapon){
+  const skill=survivorRenewal[weapon.id];
+  return !!skill&&survivorRenewalValue(skill.cast,survivorBaseSkillRank(game,weapon))>0;
+}
 function survivorRenewalWeapon(id, skill, create) {
   const attack = skill.kind === "attack" || survivorRenewalNativeOverrides.has(id);
   // Concentration is now a passive and has no factory. Use the audited active shell.
@@ -4021,8 +4037,8 @@ function survivorRenewalWeapon(id, skill, create) {
     if(resolved?.kind==="enemy"&&(resolved.e?.dead||resolved.e?.removed||resolved.e?.hiddenUntil>game.time))resolved=weapon.aim(game);
     if(id==="soul_strike"&&resolved&&!survivorSoulTarget(game,resolved.e))resolved=weapon.aim(game);
     if (!resolved) return false;
-    if(skill.upper)return survivorUpperCast(game,weapon,skill,resolved);
     weapon.shot = resolved;
+    if(skill.upper)return survivorUpperCast(game,weapon,skill,resolved);
     if(!attack)return survivorRenewalSupport(game,weapon,skill,resolved);
     const count=multi?survivorExtraTargetCount(weapon,game):0;
     const primary=resolved.e;

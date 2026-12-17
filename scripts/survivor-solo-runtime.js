@@ -641,6 +641,14 @@ function survivorChestBans(game) {
   if (!survivorNormalRun(game)) return game.banishedItems;
   const rules = soloRules(survivorUi.preferences, game.classDef.id, "chest");
   const bans=soloChestBans(game.runItems.slots,rules,game.banishedItems);
+  for(const {item,vals} of game.runItems.slots.values()){
+    const def=Rs[item];
+    if(def?.capped?.(so.total(def,vals)))bans.add(item);
+  }
+  const ext=game.stats?.ext;
+  if(ext?.runArmor>=.4)for(const id of ["p_armor","e_armor"])bans.add(id);
+  if(ext?.runDrop>=1)for(const id of ["p_discovery","e_surprise"])bans.add(id);
+
   const basic=game.weapons?.find(w=>w.id===game.basicAttack);
   if(basic && !survivorAllowsPaceCard(game,basic)){
     for(const item of Object.values(Rs))if(item.curve==="haste")bans.add(item.id);

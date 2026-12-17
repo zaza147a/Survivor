@@ -37,6 +37,20 @@ try{
    re.sheet=re.sheetInfo=()=>sheet;re.loadSheets=async()=>{};Is.prototype.setStageMood=()=>{};
    const id="test-high",read=()=>st(id);
    window.qa={
+     castChest(id){
+       const c=survivorPreviewCharacter("mage"),load=yg(c);
+       load.survivorAttackRanks={firebolt:5};
+       const game=new Is({stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}},Oc(c),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
+       game.banishedItems=new Set(Object.keys(Rs).filter(key=>key!==id));
+       const cards=game.rollChest();
+       if(cards.length!==1||cards[0].item!==id)throw Error("Missing "+id);
+       game.openingCost=0;
+       _b(game,cards,0,card=>{
+         game.chooseChest(card);
+         window.chestPicked=game.runItems.slots.get(card.slot)?.item;
+         game.destroy();
+       },false,()=>{});
+     },
      pace(enabled){
        const c={...survivorPreviewCharacter("hunter"),level:200,jobLevel:1,advanced:true,rebirths:1,rebirthJob:"hunter",upperJob:"windhawk"};
        c.stats.agi=125;
@@ -223,6 +237,15 @@ try{
    console.log(fourth,"275/60",chosen);
  };
  if(upper){
+   for(const [id,name] of [["p_cast","詠唱藥水"],["e_cast","詠唱靈藥"],["b_cast","詠唱祝福"]]){
+     await open();
+     await p.evaluate(id=>qa.castChest(id),id);
+     await p.addStyleTag({content:"#splash{display:none!important}#picker *{animation:none!important;transition:none!important}"});
+     await p.waitForTimeout(600); // Single-card picker ignores clicks during the first 500 ms.
+     await p.locator("#picker").getByRole("button",{name:new RegExp(name)}).first().click({timeout:4000});
+     await p.waitForFunction(id=>window.chestPicked===id,id,{timeout:3000});
+     console.log("CAST_PICK_OK",name);
+   }
    await open();await p.waitForFunction(()=>!!window.upperProbe);
    for(const enabled of [false,true]){
      const result=await p.evaluate(on=>qa.pace(on),enabled);

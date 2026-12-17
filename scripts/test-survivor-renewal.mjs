@@ -1014,3 +1014,17 @@ test("tenfold equipment drops cap at 100% and preserve cards, materials and Zeny
  const mvp={Modes:{Mvp:true},MvpDrops:[{Item:"gear",Rate:1500}]};
  assert.deepEqual(rollRenewalDrops(mvp,items,{mvpReward:true,rng:()=>.99999}).equipment,[1]);
 });
+test("drop bonus scales equipment and unique cards, respecting the cap and leaving Zeny alone",()=>{
+ const source={Drops:[{Item:"gear",Rate:10},{Item:"card",Rate:1},{Item:"card",Rate:1},{Item:"junk",Rate:100}]};
+ const items={gear:{Id:1,category:"equipment"},card:{Id:2,category:"card"},junk:{Id:3,category:"zeny",npcSell:99}};
+ const roll=(bonus,r)=>rollRenewalDrops(source,items,{dropBonus:bonus,rng:()=>r});
+ assert.deepEqual(roll(.5,.01499).equipment,[1]);
+ assert.deepEqual(roll(.5,.015).equipment,[]);
+ assert.equal(roll(1,.012).zeny,0);
+ assert.deepEqual(roll(1,.00399).cards,[2]);
+ assert.deepEqual(roll(9,.004).cards,[]);
+ assert.deepEqual(roll(NaN,.002).cards,[]);
+ source.Modes={Mvp:true};
+ assert.deepEqual(roll(1,.00299).cards,[2]);
+ assert.deepEqual(roll(1,.003).cards,[]);
+});

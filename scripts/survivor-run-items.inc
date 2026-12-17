@@ -1,0 +1,73 @@
+// An artifact roll is stored as 10..20 points. Sum before rounding so the
+// tooltip and the applied bonus agree, including runs from earlier versions.
+{
+  const add=(target,key,n)=>target[key]=(target[key]??0)+n;
+  const extra=(s,k,v)=>add(s.ext,k,v);
+  const effects={
+    dmg:["獨立增傷 %",(s,v)=>extra(s,"artifactDamage",v/100)],
+    crit:["暴擊率 %",(s,v)=>s.critChance+=v/100],
+    critical:["暴擊傷害 %",(s,v)=>{s.critMult+=v/100;extra(s,"runCritical",v)}],
+    str:["STR",(s,v)=>s.str+=v],int:["INT",(s,v)=>s.int+=v],dex:["DEX",(s,v)=>s.dex+=v],
+    cast:["變動詠唱速度 %",(s,v)=>s.castHaste+=v/100],
+    hit:["HIT",(s,v)=>extra(s,"runHit",v)],
+    flee:["FLEE",(s,v)=>extra(s,"runFlee",v)],
+    armor:["護甲減傷 %",(s,v)=>extra(s,"runArmor",v/100)],
+    hp:["最大 HP %",(s,v)=>s.maxHp*=1+v/100],
+    regen:["每 5 秒回復 HP",(s,v)=>s.regen5+=v],
+    speed:["移動速度 %",(s,v)=>s.speedMult+=v/100],
+    zeny:["Zeny %",(s,v)=>s.zenyMult+=v/100],
+    drop:["掉寶率 %",(s,v)=>extra(s,"runDrop",v/100)],
+    exp:["局內經驗 %",(s,v)=>s.expMult+=v/100],
+    area:["範圍 %",(s,v)=>s.areaMult+=v/100],
+    dodge:["閃避後 4 秒傷害 %",(s,v)=>extra(s,"dodgeDmg",v/100)],
+    poison:["中毒傷害 %",(s,v)=>extra(s,"runPoison",v/100)]
+  };
+  function register(id,name,icon,parts,late=false){
+    // Each entry lists the bonus per 150 points and the maximum.
+    const values=points=>parts.map(([key,amount,limit])=>[key,Math.min(limit,Math.round(points*amount/150)),limit]);
+    xs[id]={id,name,icon,slot:"deity",range:[10,20],unit:true,late,
+      apply:(stats,points)=>{for(const [key,n] of values(points))effects[key][1](stats,n)},
+      text:points=>values(points).map(([key,n,max])=>{
+        const label=effects[key][0],unit=label.endsWith(" %")?"%":"";
+        return label.replace(" %","")+" +"+n+unit+"（上限 "+max+unit+"）";
+      }).join(" · "),
+      capped:points=>values(points).every(([,n,max])=>n>=max)
+    };
+  }
+  register("g_avarice","貪婪神器",2630,[["zeny",60,100],["drop",40,100]]);
+  register("g_war","戰爭神器",1530,[["dmg",115,230],["crit",4,6]]);
+  register("g_executioner","處刑神器",1413,[["dmg",100,200],["crit",10,15],["critical",14,20]]);
+  register("g_might","力量神器",2629,[["dmg",100,200],["str",15,30],["hit",10,20]]);
+  register("g_thought","思想神器",6599,[["dmg",100,200],["int",10,20],["cast",10,15]]);
+  register("g_memory","記憶神器",6600,[["dmg",110,220],["dex",15,30],["hit",30,60]]);
+  register("g_bulwark","堡壘神器",2357,[["armor",20,40],["hp",30,50]],true);
+  register("g_wind","疾風神器",2410,[["speed",35,60],["flee",30,60]]);
+  register("g_life","生命神器",2353,[["regen",50,100],["hp",50,80]],true);
+  register("g_wisdom","智慧神器",7019,[["exp",40,80],["drop",25,50]]);
+  register("g_binding","束縛神器",7058,[["area",35,60],["dmg",100,200]]);
+  register("g_trickery","詭計神器",1262,[["flee",20,40],["dodge",150,300]]);
+  register("g_torment","折磨神器",2678,[["poison",125,250],["dmg",100,200]]);
+  // Keep slot IDs, quality ranges and saved roll units stable.
+  function change(id,name,parts){
+    const values=n=>parts.map(([key,scale,cap])=>[key,Math.min(cap,Math.round(n*scale*100)/100),cap]);
+    Object.assign(xs[id],{name,
+      apply:(s,n)=>{for(const [key,v] of values(n))effects[key][1](s,v)},
+      text:n=>values(n).map(([key,v,cap])=>{
+        const label=effects[key][0],unit=label.endsWith(" %")?"%":"";
+        return label.replace(" %","")+" +"+v+unit+"（上限 "+cap+unit+"）";
+      }).join(" · "),
+      capped:n=>values(n).every(([,v,cap])=>v>=cap)
+    });
+  }
+  change("p_armor","護甲藥水",[["armor",1,40]]);
+  change("e_armor","護甲靈藥",[["armor",100,40]]);
+  change("e_dodge","迴避靈藥",[["flee",100,60]]);
+  change("p_discovery","掉寶藥水",[["drop",100,100]]);
+  change("e_surprise","掉寶靈藥",[["drop",100,100]]);
+  change("b_plenty","豐收祝福",[["drop",100,100],["zeny",100,100]]);
+  change("p_cast","詠唱藥水",[["cast",100,100]]);
+  change("e_cast","詠唱靈藥",[["cast",100,100]]);
+  change("b_cast","詠唱祝福",[["cast",100,100]]);
+  change("e_dot","中毒靈藥",[["poison",100,150]]);
+  change("e_critdmg","暴擊傷害靈藥",[["critical",100,100]]);
+}
