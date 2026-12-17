@@ -102,14 +102,15 @@ def convert(ar,resources):
             row[kind]=hashlib.sha256(data).hexdigest()
         for sex,s in [('m','남'),('f','여')]:
             p='data/sprite/악세사리/'+s+'/'+s+'_'+key
-            if p+'.act' not in ar:continue
+            if p+'.act' not in ar or p+'.spr' not in ar:continue
             stem='acc_'+k+'_'+sex
             out.update(head(ar,p,stem))
             row[sex]='capsule/'+stem+'.json'
         if k+'.png' not in out:
-            icon=interim(k)
-            out[k+'.png']=png(icon)
-            out[k+'_art.png']=png(icon.resize((72,72),Image.Resampling.NEAREST))
+            out[k+'.png']=png(interim(k))
+        if k+'_art.png' not in out:
+            with Image.open(io.BytesIO(out[k+'.png'])) as icon:
+                out[k+'_art.png']=png(icon.resize((72,72),Image.Resampling.NEAREST))
     return out,report
 # Draw distinct interim inventory emblems for missing TW resources.
 def interim(key):
@@ -170,8 +171,88 @@ def interim(key):
         jewel(12,12,5)
     return im
 
+def supplement(dest, source):
+    """Merge decoded scanner assets without rebuilding or replacing unrelated art."""
+    import zipfile
+    catalog = dest / "catalog.json"
+    report = json.loads(catalog.read_text(encoding="utf-8"))
+    targets = {}
+    for k, row in report.items():
+        if not k.isdecimal():
+            raise ValueError("Invalid catalog id")
+        key = row["resource"].lower()
+        for field, suffix in (("item", ""), ("collection", "_art")):
+            if field not in row:
+                targets[k+suffix+".bmp"] = f"data/texture/유저인터페이스/{field}/{key}.bmp"
+        if k in {"420199", "410213", "410216"}:
+            for sex, prefix in (("m","남"), ("f","여")):
+                if sex not in row:
+                    for ext in (".act",".spr"):
+                        targets[k+"_"+sex+ext] = f"data/sprite/악세사리/{prefix}/{prefix}_{key}{ext}"
+    aliases = {path:name for name,path in targets.items()}
+    raw = {}
+    total = 0
+    with zipfile.ZipFile(source) as bundle:
+        for entry in bundle.infolist():
+            path = entry.filename.replace(chr(92), "/").lower()
+            name = aliases.get(path, path)
+            if name not in targets:
+                continue
+            total += entry.file_size
+            if name in raw or entry.file_size > 8*1024**2 or total > 64*1024**2:
+                raise ValueError("Duplicate or oversized asset: "+name)
+            data = bundle.read(entry)
+            magic = {".act":b"AC", ".spr":b"SP", ".bmp":b"BM"}[name[-4:]]
+            if not data.startswith(magic):
+                raise ValueError("Expected decoded file: "+name)
+            raw[name] = data
+    if not raw:
+        raise ValueError("No new decoded BMP or SPR/ACT files. Packed blocks cannot be imported.")
+    out = {}
+    for k, row in report.items():
+        for field, suffix in (("item",""), ("collection","_art")):
+            name = k+suffix+".bmp"
+            if name not in raw:
+                continue
+            data = raw[name]
+            with Image.open(io.BytesIO(data)) as im:
+                if im.format != "BMP" or max(im.size) > 2048:
+                    raise ValueError(name)
+            content = convert_texture(data, targets[name]).png
+            with Image.open(io.BytesIO(content)) as im:
+                if not im.convert("RGBA").getbbox():
+                    raise ValueError("Empty image: "+name)
+            out[k+suffix+".png"] = content
+            row[field] = hashlib.sha256(data).hexdigest()
+        for sex in ("m","f"):
+            stem = k+"_"+sex
+            pair = [stem+ext for ext in (".act",".spr")]
+            if not any(name in raw for name in pair):
+                continue
+            if not all(name in raw for name in pair):
+                raise ValueError("Incomplete SPR/ACT pair: "+stem)
+            atlas = "acc_"+stem
+            out.update(head(BundleReader(raw),stem,atlas))
+            row[sex] = "capsule/"+atlas+".json"
+    # All parsing and validation precedes any writes.
+    for name, content in out.items():
+        (dest/name).write_bytes(content)
+    catalog.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n", encoding="utf-8")
+    print(f"Imported {len(raw)} files, {len(targets)-len(raw)} pending")
+
+
+class BundleReader:
+    def __init__(self, entries):
+        self.read = entries.__getitem__
+
+
 if __name__=="__main__":
     import sys
+    if sys.argv[1:2] == ["--supplement"]:
+        if len(sys.argv) != 4:
+            sys.exit("Usage: --supplement decoded.zip output-directory")
+        supplement(Path(sys.argv[3]), sys.argv[2])
+        sys.exit()
     dest=Path(sys.argv[2])
     dest.mkdir(exist_ok=True,parents=True)
     with GrfArchive(sys.argv[1]) as archive:

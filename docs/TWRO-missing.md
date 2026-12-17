@@ -62,3 +62,9 @@ ro-assets-v1 的 gd2.grf（1,146,228,919 bytes，GRF 0x200）索引中有 138,84
 遊戲先保留暫代圖示。待取得相容的讀取方式，再驗證 BMP、SPR、ACT 內容與穿戴位置。不要把原始 GRF 或未解析的資料塊直接放進遊戲。
 
 [本機掃描工具](../tools/RO-gacha-scan.html) 可用 Chrome 或 Edge 開啟。第二版分開計算可用檔、已保留的封裝資料與缺檔。匯出前請確認 ZIP 是否包含封裝資料，僅與有權使用這些素材的人分享。
+
+## 分批匯入
+
+以 RAGX 和 Pillow 的轉換環境執行 `python scripts/export-survivor-capsule.py --supplement decoded.zip client/assets/capsule`，可分批補入已解壓的原始素材。ZIP 使用掃描工具的檔名（如 `420199.bmp`、`420199_art.bmp`、`420199_m.spr`、`420199_m.act`）或從 data/ 開始的原始路徑。小圖與大圖可分開，每個性別的 SPR 和 ACT 須成對提供。站台會在男女外觀都齊全後登錄頭飾。
+
+匯入前會核對檔案格式，忽略已登錄的項目。只有報告或 packed 資料夾的 ZIP 無法補圖。請保存原始補件 ZIP，重新從 data.grf 全量建置後需再次套用。以 `python scripts/test-capsule-supplement.py` 執行回歸測試。
