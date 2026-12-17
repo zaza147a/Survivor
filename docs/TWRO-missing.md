@@ -1,4 +1,4 @@
-# 台服轉蛋缺少的原始素材
+# 台服轉蛋待轉換素材
 
 依 ro-assets-v1 的 data.grf 查核。物品小圖和說明大圖分別位於 `data/texture/유저인터페이스/item/` 與 `data/texture/유저인터페이스/collection/`。兩個目錄使用同名 BMP。
 
@@ -55,4 +55,10 @@
 
 魔力星陣、魔力之星的台服 ClassNum 為 0，不要求穿戴檔。
 
-下載 [本機掃描工具](../tools/RO-gacha-scan.html) 的原始 HTML 後，用 Chrome 或 Edge 開啟並選取 gd1.grf、gd2.grf。匯出的 ZIP 只包含命中的素材和報告。
+## gd2.grf 讀取狀態
+
+ro-assets-v1 的 gd2.grf（1,146,228,919 bytes，GRF 0x200）索引中有 138,846 筆記錄。清單的 76 份 BMP 和 12 份 SPR、ACT 全部命中。以 RAGX 74607e6158df5f6a388cdb14a1a4e03fdb5228b3 讀取時，88 筆皆遇到 zlib incorrect header check。gd1.grf 讀索引時也遇到此錯誤。原因尚未確定。
+
+遊戲先保留暫代圖示。待取得相容的讀取方式，再驗證 BMP、SPR、ACT 內容與穿戴位置。不要把原始 GRF 或未解析的資料塊直接放進遊戲。
+
+[本機掃描工具](../tools/RO-gacha-scan.html) 可用 Chrome 或 Edge 開啟。第二版分開計算可用檔、已保留的封裝資料與缺檔。匯出前請確認 ZIP 是否包含封裝資料，僅與有權使用這些素材的人分享。

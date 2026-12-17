@@ -2,9 +2,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
 <title>RO 轉蛋素材檢查</title>
 <style>body{font:17px/1.7 system-ui;background:#eef4ff;color:#162a4b;max-width:800px;margin:6vh auto;padding:22px}main{background:white;padding:26px;border-radius:18px}h1{margin:0}pre{white-space:pre-wrap;word-break:break-all;font-size:14px}button,a{display:inline-block;background:#274f9f;color:white;padding:9px 18px;border:0;border-radius:9px;font:inherit}a:not([href]){display:none}input{max-width:100%}</style>
-<main><h1>RO 轉蛋素材檢查</h1><p>選取 gd1.grf 和 gd2.grf，可同時選取。工具只在這台電腦讀取檔案，沒有上傳功能，不會變更遊戲檔案。</p>
-<input type="file" multiple accept=".grf"><button>掃描缺檔</button><p>只收錄清單中缺少的圖示與三件頭飾的穿戴檔。重複時優先採用檔名編號較高的版本。無法解壓的項目會列在報告中。</p>
-<a download="RO-gacha-missing.zip">下載缺檔與報告 ZIP</a><pre></pre></main>
+<main><h1>RO 轉蛋素材檢查</h1><p>優先選取 gd2.grf。工具只在這台電腦讀取檔案，沒有上傳功能，不會變更遊戲檔案。</p>
+<input type="file" multiple accept=".grf"><button>掃描缺檔</button><p>只收錄清單中缺少的圖示與三件頭飾的穿戴檔。重複時優先採用檔名編號較高的版本。無法解壓時會保留指定項目的封裝資料，供格式核對。封裝資料不能直接當作圖檔使用。</p>
+<a download="RO-gacha-scan-v2.zip">下載缺檔與報告 ZIP</a><pre></pre></main>
 <script>
 const targets={"data/texture/유저인터페이스/item/ghost_fire_tw.bmp": "420199.bmp", "data/texture/유저인터페이스/collection/ghost_fire_tw.bmp": "420199_art.bmp", "data/texture/유저인터페이스/item/ear_of_bloody.bmp": "410213.bmp", "data/texture/유저인터페이스/collection/ear_of_bloody.bmp": "410213_art.bmp", "data/texture/유저인터페이스/item/ear_of_abyss.bmp": "410216.bmp", "data/texture/유저인터페이스/collection/ear_of_abyss.bmp": "410216_art.bmp", "data/texture/유저인터페이스/item/ring_of_nature.bmp": "490097.bmp", "data/texture/유저인터페이스/collection/ring_of_nature.bmp": "490097_art.bmp", "data/texture/유저인터페이스/item/twinhead_dragon_mail_j.bmp": "450355.bmp", "data/texture/유저인터페이스/collection/twinhead_dragon_mail_j.bmp": "450355_art.bmp", "data/texture/유저인터페이스/item/abbys_l_h_armor.bmp": "450356.bmp", "data/texture/유저인터페이스/collection/abbys_l_h_armor.bmp": "450356_art.bmp", "data/texture/유저인터페이스/item/chrome_plate_armor.bmp": "450537.bmp", "data/texture/유저인터페이스/collection/chrome_plate_armor.bmp": "450537_art.bmp", "data/texture/유저인터페이스/item/haurvatat.bmp": "460132.bmp", "data/texture/유저인터페이스/collection/haurvatat.bmp": "460132_art.bmp", "data/texture/유저인터페이스/item/black_mithril_guard.bmp": "460077.bmp", "data/texture/유저인터페이스/collection/black_mithril_guard.bmp": "460077_art.bmp", "data/texture/유저인터페이스/item/hard_t_shell.bmp": "460114.bmp", "data/texture/유저인터페이스/collection/hard_t_shell.bmp": "460114_art.bmp", "data/texture/유저인터페이스/item/fake_alloy_pot.bmp": "460030.bmp", "data/texture/유저인터페이스/collection/fake_alloy_pot.bmp": "460030_art.bmp", "data/texture/유저인터페이스/item/day_of_the_dead.bmp": "480269.bmp", "data/texture/유저인터페이스/collection/day_of_the_dead.bmp": "480269_art.bmp", "data/texture/유저인터페이스/item/n_spirit_cape_tw.bmp": "480270.bmp", "data/texture/유저인터페이스/collection/n_spirit_cape_tw.bmp": "480270_art.bmp", "data/texture/유저인터페이스/item/changeable_magic_cape.bmp": "480175.bmp", "data/texture/유저인터페이스/collection/changeable_magic_cape.bmp": "480175_art.bmp", "data/texture/유저인터페이스/item/pisces_manteau_j.bmp": "480276.bmp", "data/texture/유저인터페이스/collection/pisces_manteau_j.bmp": "480276_art.bmp", "data/texture/유저인터페이스/item/dual_sw_cape.bmp": "480306.bmp", "data/texture/유저인터페이스/collection/dual_sw_cape.bmp": "480306_art.bmp", "data/texture/유저인터페이스/item/md_set2_hood.bmp": "480242.bmp", "data/texture/유저인터페이스/collection/md_set2_hood.bmp": "480242_art.bmp", "data/texture/유저인터페이스/item/집행자의망토.bmp": "480480.bmp", "data/texture/유저인터페이스/collection/집행자의망토.bmp": "480480_art.bmp", "data/texture/유저인터페이스/item/phoenix_muffler.bmp": "480149.bmp", "data/texture/유저인터페이스/collection/phoenix_muffler.bmp": "480149_art.bmp", "data/texture/유저인터페이스/item/tristan_cape.bmp": "480452.bmp", "data/texture/유저인터페이스/collection/tristan_cape.bmp": "480452_art.bmp", "data/texture/유저인터페이스/item/devil_flame_manteau_tw.bmp": "480154.bmp", "data/texture/유저인터페이스/collection/devil_flame_manteau_tw.bmp": "480154_art.bmp", "data/texture/유저인터페이스/item/s_g_manteau_tw.bmp": "480153.bmp", "data/texture/유저인터페이스/collection/s_g_manteau_tw.bmp": "480153_art.bmp", "data/texture/유저인터페이스/item/성스러운케이프.bmp": "480088.bmp", "data/texture/유저인터페이스/collection/성스러운케이프.bmp": "480088_art.bmp", "data/texture/유저인터페이스/item/daybreak_stargazer.bmp": "470291.bmp", "data/texture/유저인터페이스/collection/daybreak_stargazer.bmp": "470291_art.bmp", "data/texture/유저인터페이스/item/sniping_shoes_j.bmp": "470290.bmp", "data/texture/유저인터페이스/collection/sniping_shoes_j.bmp": "470290_art.bmp", "data/texture/유저인터페이스/item/엑셀리온레그.bmp": "470120.bmp", "data/texture/유저인터페이스/collection/엑셀리온레그.bmp": "470120_art.bmp", "data/texture/유저인터페이스/item/scaraba_high_heels.bmp": "470098.bmp", "data/texture/유저인터페이스/collection/scaraba_high_heels.bmp": "470098_art.bmp", "data/texture/유저인터페이스/item/leo_shoes_j.bmp": "470187.bmp", "data/texture/유저인터페이스/collection/leo_shoes_j.bmp": "470187_art.bmp", "data/texture/유저인터페이스/item/shoes_of_judex.bmp": "470127.bmp", "data/texture/유저인터페이스/collection/shoes_of_judex.bmp": "470127_art.bmp", "data/texture/유저인터페이스/item/징벌의슈즈.bmp": "22222.bmp", "data/texture/유저인터페이스/collection/징벌의슈즈.bmp": "22222_art.bmp", "data/texture/유저인터페이스/item/hollow_shoes.bmp": "470095.bmp", "data/texture/유저인터페이스/collection/hollow_shoes.bmp": "470095_art.bmp", "data/texture/유저인터페이스/item/star_force_ring_tw.bmp": "32243.bmp", "data/texture/유저인터페이스/collection/star_force_ring_tw.bmp": "32243_art.bmp", "data/texture/유저인터페이스/item/마력의별.bmp": "19393.bmp", "data/texture/유저인터페이스/collection/마력의별.bmp": "19393_art.bmp", "data/texture/유저인터페이스/item/miracle_stone.bmp": "490704.bmp", "data/texture/유저인터페이스/collection/miracle_stone.bmp": "490704_art.bmp", "data/texture/유저인터페이스/item/bar_abbys_e_ring.bmp": "490804.bmp", "data/texture/유저인터페이스/collection/bar_abbys_e_ring.bmp": "490804_art.bmp", "data/texture/유저인터페이스/item/ring_of_storm.bmp": "490669.bmp", "data/texture/유저인터페이스/collection/ring_of_storm.bmp": "490669_art.bmp", "data/texture/유저인터페이스/item/dimension_l_stone.bmp": "491101.bmp", "data/texture/유저인터페이스/collection/dimension_l_stone.bmp": "491101_art.bmp", "data/texture/유저인터페이스/item/ymir_heart_p_tw.bmp": "1001256.bmp", "data/texture/유저인터페이스/collection/ymir_heart_p_tw.bmp": "1001256_art.bmp", "data/sprite/악세사리/남/남_ghost_fire_tw.act": "420199_m.act", "data/sprite/악세사리/남/남_ghost_fire_tw.spr": "420199_m.spr", "data/sprite/악세사리/여/여_ghost_fire_tw.act": "420199_f.act", "data/sprite/악세사리/여/여_ghost_fire_tw.spr": "420199_f.spr", "data/sprite/악세사리/남/남_ear_of_bloody.act": "410213_m.act", "data/sprite/악세사리/남/남_ear_of_bloody.spr": "410213_m.spr", "data/sprite/악세사리/여/여_ear_of_bloody.act": "410213_f.act", "data/sprite/악세사리/여/여_ear_of_bloody.spr": "410213_f.spr", "data/sprite/악세사리/남/남_ear_of_abyss.act": "410216_m.act", "data/sprite/악세사리/남/남_ear_of_abyss.spr": "410216_m.spr", "data/sprite/악세사리/여/여_ear_of_abyss.act": "410216_f.act", "data/sprite/악세사리/여/여_ear_of_abyss.spr": "410216_f.spr"};
 const utf=new TextEncoder(),decode=new TextDecoder("euc-kr");
@@ -19,7 +19,7 @@ async function inflate(data,size){
  if(p!==size)throw Error("解壓長度不符");
  return output;
 }
-async function scan(f,found,log){
+async function scan(f,found,log,packed,metadata){
  const h=await bytes(f,0,46),d=view(h),major=d.getUint32(42,true)>>>8;
  if(![2,3].includes(major))throw Error("不支援的 GRF 版本");
  const wide=major===3&&h[35]+h[36]+h[37]===0;
@@ -36,12 +36,28 @@ async function scan(f,found,log){
   const p=e+1;i=p+(wide?21:17);
   if(!Object.hasOwn(targets,path)||!(table[p+12]&1))continue;
   count++;
+  const id=targets[path],start=46+offset(a,p+13),n=a.getUint32(p,true),stored=a.getUint32(p+4,true),size=a.getUint32(p+8,true);
+  const flags=table[p+12],length=stored||n;
+  if(!n||!size||length<n||length>8388608||size>8388608||!Number.isSafeInteger(start)||start+length>f.size){
+    log.push(f.name+" × "+id+" 無效長度或位置");continue;
+  }
+  const data=await bytes(f,start,length);
   try{
-   const start=46+offset(a,p+13),n=a.getUint32(p,true),size=a.getUint32(p+8,true);
-   if(n>8388608||size>8388608||table[p+12]&6)throw Error("需要另行讀取");
-   const data=await inflate(await bytes(f,start,n),size);
-   found.set(targets[path],data);log.push(f.name+" ✓ "+targets[path]);
-  }catch(err){log.push(f.name+" × "+path+" "+err.message)}
+   if(flags&6)throw Error("需相容讀取器");
+   const signature={bmp:"BM",spr:"SP",act:"AC"}[id.split(".").pop()];
+   const valid=b=>b.length===size&&String.fromCharCode(b[0],b[1])===signature;
+   const payload=data.subarray(0,n);
+   const file=valid(payload)?payload:await inflate(payload,size);
+   if(!valid(file))throw Error("非預期檔案格式");
+   found.set(id,file);packed.delete(id);metadata.delete(id);
+   log.push(f.name+" ✓ "+id);
+  }catch(err){
+   if(!found.has(id)){
+    packed.set(id,data);
+    metadata.set(id,{archive:f.name,major,path,start,n,stored,size,flags});
+   }
+   log.push(f.name+" × "+id+" "+err.message);
+  }
  }
  log.push(f.name+" 命中 "+count+" 個檔案");
 }
@@ -64,10 +80,14 @@ document.querySelector("button").onclick=async function(){
  if(!files.length){report.textContent="請選取 GRF 檔";return}
  this.disabled=true;if(download.href)URL.revokeObjectURL(download.href);download.removeAttribute("href");
  try{
-  const found=new Map(),log=[];
-  for(const file of files){report.textContent="掃描中 "+file.name;try{await scan(file,found,log)}catch(e){log.push(file.name+" "+e.message)}}
-  const missing=Object.values(targets).filter(n=>!found.has(n));
-  report.textContent=["取得 "+found.size+" / "+Object.keys(targets).length,...log,"仍缺少",...missing].join("\n");
+  const found=new Map(),packed=new Map(),metadata=new Map(),log=[];
+  for(const file of files){report.textContent="掃描中 "+file.name;try{await scan(file,found,log,packed,metadata)}catch(e){log.push(file.name+" "+e.message)}}
+  const missing=Object.values(targets).filter(n=>!found.has(n)&&!packed.has(n));
+  report.textContent=["可用圖檔 "+found.size+" · 保留封裝資料 "+packed.size+" · 未取得 "+missing.length,...log,"未取得",...missing].join("\n");
+  if(packed.size){
+   for(const [id,data] of packed)found.set("packed/"+id+".bin",data);
+   found.set("packed/index.json",utf.encode(JSON.stringify(Object.fromEntries(metadata),null,2)));
+  }
   found.set("report.txt",utf.encode(report.textContent));download.href=URL.createObjectURL(zip(found));
  }finally{this.disabled=false}
 };
