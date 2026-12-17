@@ -632,6 +632,7 @@ function survivorRenewalStats(game, stats) {
   for (const row of game.survivorRenewalBuffs?.values() ?? []) {
     if (row.until > game.time) row.apply(stats);
   }
+  if(game.survivorPlayerStatuses?.curse>game.time)stats.luk=0;
 }
 
 function survivorDualHandDamage(right,left,rightRank,leftRank){
@@ -1974,6 +1975,7 @@ function survivorApplyEnemyElement(game,enemy,id){
 function survivorEnemyElementOverride(game,enemy,original){
   if (enemy && survivorStoneActive(game, enemy)) return {Element: "Earth", ElementLevel: 1};
   const change=enemy?.survivorElementChange;
+  if(enemy?.mobElement?.until>game.time&&!(change?.until>game.time))return {Element:enemy.mobElement.element,ElementLevel:enemy.mobElement.level};
   return change?.until>game.time&&!survivorEnemyStatusImmune(enemy)?{Element:change.element,ElementLevel:1}:original;
 }
 function survivorAbracadabraOptions(game, rank) {

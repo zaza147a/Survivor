@@ -31,10 +31,11 @@ groups = {
     "trap": "HT_FREEZINGTRAP HT_SKIDTRAP",
     "support": "AM_POTIONPITCHER AL_HEAL AL_INCAGI BS_MAXIMIZE BS_ADRENALINE NPC_AGIUP AS_CLOAKING TF_HIDING NPC_INVISIBLE",
     "presentation": "NPC_EMOTION NPC_EMOTION_ON SA_REVERSEORCISH NPC_HALLUCINATION",
-    "map-changing": "AL_TELEPORT MO_BODYRELOCATION NPC_METAMORPHOSIS NPC_SUMMONSLAVE NPC_SUICIDE",
-    "defense": "CR_AUTOGUARD CR_REFLECTSHIELD NPC_KEEPING NPC_BARRIER AL_PNEUMA MG_SAFETYWALL NPC_DEFENDER",
-    "unimplemented": """MG_SIGHT NPC_ATTRICHANGE
-    NPC_PROVOCATION NPC_RANDOMMOVE NPC_SPEEDUP RG_STRIPWEAPON SA_DISPELL SM_ENDURE SM_PROVOKE""",
+    "map-changing": "AL_TELEPORT MO_BODYRELOCATION NPC_METAMORPHOSIS NPC_SUICIDE",
+    "behavior": "MG_SIGHT NPC_ATTRICHANGE NPC_PROVOCATION SM_PROVOKE",
+    "excluded-by-request": """RG_STRIPWEAPON SA_DISPELL NPC_SUMMONSLAVE CR_REFLECTSHIELD SM_ENDURE
+    CR_AUTOGUARD NPC_KEEPING NPC_BARRIER AL_PNEUMA MG_SAFETYWALL NPC_DEFENDER""",
+    "unavailable-trigger": "NPC_RANDOMMOVE NPC_SPEEDUP",
 }
 types = {name: group for group, names in groups.items() for name in names.split()}
 result = dict(sourceCommit=catalog["sourceCommit"], license=catalog["sourceLicense"], monsters={}, excluded={})
@@ -57,7 +58,7 @@ with (db / "mob_skill_db.txt").open(errors="replace") as f:
         if row[2]=="loot":
             result["excluded"].setdefault(mid, []).append([name, "no-monster-looting"])
             continue
-        if kind not in ("weapon", "magic", "control", "support", "misc", "trap") or row[10] in ("alchemist","skillused") or not int(row[5]):
+        if kind not in ("weapon", "magic", "control", "support", "misc", "trap", "behavior") or row[10] in ("alchemist","skillused") or not int(row[5]):
             result["excluded"].setdefault(mid, []).append([name, kind if kind not in ("misc","support") else "unavailable-trigger"])
             continue
         level = int(row[4])

@@ -2263,7 +2263,26 @@ function verifyOrdinaryActions(){
     }
     console.log("ORDINARY_ACTIONS",checked,keys.size,failures.slice(0,10));
     assert.deepEqual(failures,[]);
-    assert.equal(checked,332);
+    assert.equal(checked,347);
+    const rules=Object.values(q.survivorMobRules).flat();
+    assert.equal([...rules,...Object.values(q.survivorMvpRows).flat()].some(r=>["PR_KYRIE","RG_STRIPWEAPON","SA_DISPELL","NPC_SUMMONSLAVE","CR_REFLECTSHIELD","SM_ENDURE","CR_AUTOGUARD","NPC_KEEPING","NPC_BARRIER","AL_PNEUMA","MG_SAFETYWALL","NPC_DEFENDER"].includes(r.key)),false);
+    const probe=Object.create(game);
+    probe.player={x:0,y:0};probe.walk=null;probe.enemies=[];
+    const mob={x:0,y:0,hp:500,def:{id:byId.get("1180")}};
+    const use=(key,e=mob,random=()=>0)=>q.survivorMobResolve(probe,e,rules.find(r=>r.key===key),e,probe.player,random);
+    use("NPC_ATTRICHANGE",mob,()=>.99);
+    const original=q.survivorMonsterCatalog[1180];
+    assert.deepEqual(q.survivorEnemyElementOverride(probe,mob,original),{Element:"Undead",ElementLevel:4});
+    probe.hiddenUntil=20;use("MG_SIGHT");assert.equal(probe.hiddenUntil,probe.time);
+    use("SM_PROVOKE");assert.equal(probe.mobProvokeUntil,40);
+    probe.time=2000;
+    assert.equal(q.survivorEnemyElementOverride(probe,mob,original),original);
+    const luk=game.stats.luk;
+    game.survivorPlayerStatuses={curse:game.time+2};q.survivorTickAilments(game);
+    assert.equal(game.stats.luk,0);
+    delete game.survivorPlayerStatuses.curse;q.survivorTickAilments(game);
+    assert.equal(game.stats.luk,luk);
+
     const stats={hit:203,flee:202,softDef:23};
     const status={time:1,player:{},hp:1000,stats:{maxHp:1000},survivorPlayerStatuses:{blind:12,poison:12,bleeding:12}};
     assert.deepEqual(q.survivorAilmentStats(status,stats),{hit:153,flee:152,softDef:17});

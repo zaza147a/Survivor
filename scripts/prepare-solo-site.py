@@ -759,7 +759,7 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
   const equipAtk=(ctx.equipAtk??0)+(stats.ext.renewalConditional?.baseAtk??0);
   const fusion=survivorFusionWeaponHit(game,hit);
-  const inputs={patk:ctx.traits?.patk??0,crate:ctx.traits?.crate??0,statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:Math.max(0,neutral)/100,element:Math.max(0,attr)/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),rearSkillRate:renewalMonsterSpecificRates(rates,monster).reduce((a,b)=>a*b,1),atkRate:damageRates.atkRate??0,rangeRate:ranged?damageRates.rangedDamage??0:damageRates.meleeDamage??0,criticalRate:damageRates.criticalDamage??0,critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreHardDefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"weapon"),ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.rightDefenseIgnore,monster)};
+  const inputs={patk:ctx.traits?.patk??0,crate:ctx.traits?.crate??0,statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:Math.max(0,neutral)/100,element:Math.max(0,attr)/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),rearSkillRate:renewalMonsterSpecificRates(rates,monster).reduce((a,b)=>a*b,1),atkRate:(damageRates.atkRate??0)-(game.survivorPlayerStatuses?.curse>game.time?25:0),rangeRate:ranged?damageRates.rangedDamage??0:damageRates.meleeDamage??0,criticalRate:damageRates.criticalDamage??0,critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreHardDefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"weapon"),ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.rightDefenseIgnore,monster)};
   const result=ctx.dualWield?twBasicHand(inputs):twPhysical(inputs);
   if(!result)return null;
   let settled=result.damage;
@@ -809,6 +809,7 @@ function survivorTargetDamage(game,enemy,{hit,raw,accuracy,critical}){
     else if(accuracy||hit.survivorAttackKind==="weapon")factor*=1+(traits?.patk??0)/100;
     if(critical)factor*=stats.critMult+(traits?.crate??0)/100+game.buffValue("trueSight")+(hit.critDmg??0)+(ctx?.damageRates?.criticalDamage??0)/100+(stats.ext?.songCritDamage??0);
     if(accuracy&&survivorPhysicalRanged(hit.src))factor*=Math.max(0,1+(ctx?.damageRates?.rangedDamage??0)/100);
+    if(game.survivorPlayerStatuses?.curse>game.time&&(accuracy||hit.survivorAttackKind==="weapon"))factor*=.75;
     if(enemy.guardUntil>game.time)factor*=1-enemy.guard;
     if(enemy.markUntil>game.time)factor*=1+enemy.markSum(game.time);
     damage=survivorDamageAfterDefense(game,enemy,raw*factor*game.petrifiedMult(enemy),hit);
@@ -1140,9 +1141,10 @@ function survivorIncomingWeaponDefense(game,enemy,damage){
   const derived=survivorAilmentStats(game,survivorPlayerDefense(game));
   const rank=game.stats.ext?.renewalDivineProtection;
   const extra=rank?survivorAcolyteMonsterBonus(survivorOriginalMonster(enemy),rank,game.stats.ext.renewalLoadout?.level,true):0;
-  const softDef=derived.softDef+extra;
+  // NPC level 10 Provoke removes soft DEF and grants no attack bonus.
+  const softDef=game.mobProvokeUntil>game.time?0:derived.softDef+extra;
   const berserk=survivorAutoBerserkActive(game);
-  return renewalDefenseDamage(damage,extra||berserk?{...derived,softDef:berserk?softDef-Math.trunc(.55*softDef):softDef}:derived,"weapon")??damage;
+  return renewalDefenseDamage(damage,extra||berserk||game.mobProvokeUntil>game.time?{...derived,softDef:berserk?softDef-Math.trunc(.55*softDef):softDef}:derived,"weapon")??damage;
 }
 function survivorIncomingNormal(game,enemy){
   const derived=survivorAilmentStats(game,game.stats.ext?.renewalDerived);
@@ -1504,7 +1506,12 @@ function survivorCardLines(id){
                           'this.hurtPlayer(b,e,false,undefined,false,u&&!!e.def.ranged?.arrow),!0):p>o')
     # First executable original-data MVP attacks. Other rows remain gated.
     source = 'import {RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell,mvpDirectWeaponSkill,mvpBoltSkill,fixedMvpAttack,fixedMvpEarthquake} from "./survivor-renewal-mvp-scheduler.mjs";\n' + source
-    source = "const survivorMvpRows=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-mvp-skills.json").read_text(encoding="utf-8"))["monsters"], separators=(",", ":")) + ";\n" + source
+    # Keep source rows for audits, never ship excluded monster skills.
+    blocked_mob_skills = set("RG_STRIPWEAPON SA_DISPELL NPC_SUMMONSLAVE CR_REFLECTSHIELD SM_ENDURE CR_AUTOGUARD NPC_KEEPING NPC_BARRIER AL_PNEUMA MG_SAFETYWALL NPC_DEFENDER PR_KYRIE".split())
+    mvp_rows = json.loads((ROOT / "scripts" / "survivor-renewal-mvp-skills.json").read_text(encoding="utf-8"))["monsters"]
+    for mid, rows in mvp_rows.items():
+        mvp_rows[mid] = [r for r in rows if r["key"] not in blocked_mob_skills]
+    source = "const survivorMvpRows=" + json.dumps(mvp_rows, separators=(",", ":")) + ";\n" + source
     source += """
 function survivorRecordMvpHit(game,enemy,hit){
   if(!enemy.def.boss&&game.script?.survivorSourcePlan){
@@ -1714,8 +1721,11 @@ function survivorOriginalMvpBrain(enemy){
                           'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0,undefined,false,false,true)')
     source = replace_once(source, '<s&&this.hurtPlayer(o)', '<s&&this.hurtPlayer(o,undefined,false,undefined,false,false,true)')
     source = replace_once(source, 'updateEnemies(e,t){var c,u,h,m,f,g,y;', 'updateEnemies(e,t){survivorTickAilments(this);var c,u,h,m,f,g,y;')
+    source = replace_once(source, 'for(const p of this.enemies){if(p.dead){p.updateView', 'for(const p of this.enemies){if(!p.dead&&p.mobSight>this.time)survivorMobReveal(this,p);if(p.dead){p.updateView')
     # The ordinary AI gets one eligibility check before the basic attack commits.
     ordinary = json.loads((ROOT / "scripts/survivor-ordinary-skills.json").read_text())["monsters"]
+    if any(r["key"] in blocked_mob_skills for rows in ordinary.values() for r in rows):
+        raise ValueError("Excluded ordinary monster skill detected")
     source += "\nconst survivorMobRules=" + json.dumps(ordinary, separators=(",", ":")) + ";\n"
     source += (ROOT / "scripts/survivor-ordinary.js").read_text()
     # Only known normal melee contacts are classified; boss spells and fixed hits stay native.

@@ -1,6 +1,7 @@
 // rAthena db/re eligibility and Pandas 292be125 battle.cpp / skill.cpp.
 // Only the selected source-map pool uses this AI. MVPs have a separate scheduler.
 const survivorMobLabels={
+  SM_PROVOKE:"挑釁",NPC_PROVOCATION:"解除鎖定",MG_SIGHT:"火狩",NPC_ATTRICHANGE:"屬性變更",
   AM_POTIONPITCHER:"投擲藥水",HT_SKIDTRAP:"滑動陷阱",HT_FREEZINGTRAP:"霜凍陷阱",
   AC_DOUBLE:"二連矢",AS_SONICBLOW:"音速投擲",CR_SHIELDCHARGE:"盾擊",KN_PIERCE:"連刺攻擊",KN_SPEARSTAB:"長矛刺擊",
   MC_MAMMONITE:"金錢攻擊",NPC_BLEEDING:"出血攻擊",NPC_BLINDATTACK:"黑暗攻擊",NPC_BLOODDRAIN:"吸血攻擊",
@@ -135,6 +136,20 @@ function survivorMobResolve(game,enemy,row,target,point,random){
   const alive=()=>!enemy.dead&&!enemy.removed&&!game.player.dead&&game.state!=="over";
   const inside=(x,y,r)=>Math.hypot(game.player.x-x,game.player.y-y)<=r;
   switch(key){
+    case "NPC_ATTRICHANGE":{
+      const elements=["Neutral","Water","Earth","Fire","Wind","Poison","Holy","Dark","Ghost","Undead"];
+      enemy.mobElement={element:elements[Math.floor(random()*10)],level:1+Math.floor(random()*4),until:now+duration/1000};
+      return;
+    }
+    case "SM_PROVOKE":{
+      const chance=70+3*level+survivorOriginalMonster(enemy).Level-game.charExp.level;
+      if(random()*100<chance)game.mobProvokeUntil=now+duration/1000;
+      return;
+    }
+    case "NPC_PROVOCATION":
+      // The NPC variant releases the monster's target. Solo AI reacquires on the next update.
+      enemy.losAt=0;enemy.los=false;enemy.setState("move");return;
+    case "MG_SIGHT":enemy.mobSight=now+duration/1000;survivorMobReveal(game,enemy);return;
     case "HT_SKIDTRAP":case "HT_FREEZINGTRAP":return survivorMobTrap(game,enemy,row,random);
     case "AM_POTIONPITCHER":case "AL_HEAL":{
       if(!target||target.dead||target.removed||target.def.boss||target.hp<=0||target.mobHeals>=3)return;
@@ -217,7 +232,7 @@ function survivorMobTurn(game,enemy,distance,inReach,random=ge){
     const reacting=condition==="longrangeattacked"||condition==="casttargeted";
     if(row.state!==state&&row.state!==alt&&!(row.state==="idle"&&(reacting||key==="NPC_SELFDESTRUCTION"||key==="PF_SPIDERWEB")))continue;
     if(ready[key]>now||attempted.has(key))continue;
-    if(row.kind!=="trap"&&row.target!=="self"&&row.target!=="friend"&&(distance>enemy.def.radius+32*row.range||game.walk&&!game.walk.lineClear(enemy.x,enemy.y,game.player.x,game.player.y)))continue;
+    if(key!=="NPC_PROVOCATION"&&row.kind!=="trap"&&row.target!=="self"&&row.target!=="friend"&&(distance>enemy.def.radius+32*row.range||game.walk&&!game.walk.lineClear(enemy.x,enemy.y,game.player.x,game.player.y)))continue;
     if(condition==="myhpltmaxrate"&&enemy.hp*100>=enemy.maxHp*Number(threshold))continue;
     if(condition==="longrangeattacked"&&!(enemy.mobRangedAt>=now-1))continue;
     if(condition==="casttargeted"&&!(enemy.survivorMvpCastTargetedAt>=now-1))continue;
@@ -282,6 +297,11 @@ function survivorAilmentStats(game,base){
 }
 function survivorTickAilments(game,random=ge){
   const timers=game.survivorPlayerStatuses;
+  const cursed=timers?.curse>game.time;
+  if(cursed!==!!game.mobCurseActive){
+    game.mobCurseActive=cursed;
+    game.recomputeStats();
+  }
   if(!timers||game.player.dead||game.state==="over")return;
   for(const status of ["poison","bleeding"]){
     const end=timers[status],interval=status==="poison"?1:10;
@@ -294,5 +314,12 @@ function survivorTickAilments(game,random=ge){
       const damage=2+Math.trunc(game.stats.maxHp*3/200);
       if(game.hp>Math.max(Math.trunc(game.stats.maxHp/4),damage)&&!game.god)game.hp-=damage;
     }else game.hurtPlayer(200+Math.floor(random()*600),undefined,true);
+  }
+}
+
+function survivorMobReveal(game,enemy){
+  if(game.hiddenUntil>game.time&&Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)<=96){
+    game.hiddenUntil=game.time;
+    game.survivorHideSkill=null;
   }
 }

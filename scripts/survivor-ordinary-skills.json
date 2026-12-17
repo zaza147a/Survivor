@@ -306,9 +306,45 @@
         "hits": 1,
         "duration": 0,
         "duration2": 0
+      },
+      {
+        "key": "NPC_PROVOCATION",
+        "kind": "behavior",
+        "state": "chase",
+        "level": 1,
+        "rate": 200,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
       }
     ],
     "1014": [
+      {
+        "key": "NPC_PROVOCATION",
+        "kind": "behavior",
+        "state": "chase",
+        "level": 1,
+        "rate": 200,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
       {
         "key": "NPC_SLEEPATTACK",
         "kind": "weapon",
@@ -836,6 +872,24 @@
         "hits": 1,
         "duration": 0,
         "duration2": 18000
+      },
+      {
+        "key": "NPC_PROVOCATION",
+        "kind": "behavior",
+        "state": "chase",
+        "level": 1,
+        "rate": 200,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
       }
     ],
     "1033": [
@@ -1140,6 +1194,24 @@
         "duration2": 0
       },
       {
+        "key": "NPC_PROVOCATION",
+        "kind": "behavior",
+        "state": "chase",
+        "level": 1,
+        "rate": 200,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
         "key": "TF_HIDING",
         "kind": "support",
         "state": "attack",
@@ -1193,6 +1265,42 @@
         "element": "Earth",
         "hits": 1,
         "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_PROVOCATION",
+        "kind": "behavior",
+        "state": "chase",
+        "level": 1,
+        "rate": 200,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "SM_PROVOKE",
+        "kind": "behavior",
+        "state": "chase",
+        "level": 10,
+        "rate": 500,
+        "cast": 600,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 30000,
         "duration2": 0
       },
       {
@@ -3124,6 +3232,24 @@
     ],
     "1129": [
       {
+        "key": "MG_SIGHT",
+        "kind": "behavior",
+        "state": "chase",
+        "level": 1,
+        "rate": 2000,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "self",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Fire",
+        "hits": 1,
+        "duration": 10000,
+        "duration2": 0
+      },
+      {
         "key": "NPC_COMBOATTACK",
         "kind": "weapon",
         "state": "attack",
@@ -3653,6 +3779,24 @@
     ],
     "1158": [
       {
+        "key": "NPC_PROVOCATION",
+        "kind": "behavior",
+        "state": "chase",
+        "level": 1,
+        "rate": 200,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
         "key": "NPC_WATERATTACK",
         "kind": "weapon",
         "state": "attack",
@@ -3883,6 +4027,24 @@
     ],
     "1180": [
       {
+        "key": "NPC_ATTRICHANGE",
+        "kind": "behavior",
+        "state": "attack",
+        "level": 1,
+        "rate": 500,
+        "cast": 2000,
+        "delay": 5000,
+        "cancel": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "threshold": "30",
+        "range": 0,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 1800000,
+        "duration2": 0
+      },
+      {
         "key": "NPC_RANDOMATTACK",
         "kind": "weapon",
         "state": "attack",
@@ -4071,6 +4233,24 @@
         "element": "Fire",
         "hits": 1,
         "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "SM_PROVOKE",
+        "kind": "behavior",
+        "state": "chase",
+        "level": 10,
+        "rate": 500,
+        "cast": 600,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 30000,
         "duration2": 0
       },
       {
@@ -4894,6 +5074,42 @@
         "duration2": 4500
       },
       {
+        "key": "SM_PROVOKE",
+        "kind": "behavior",
+        "state": "attack",
+        "level": 10,
+        "rate": 2000,
+        "cast": 600,
+        "delay": 30000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 30000,
+        "duration2": 0
+      },
+      {
+        "key": "SM_PROVOKE",
+        "kind": "behavior",
+        "state": "chase",
+        "level": 10,
+        "rate": 2000,
+        "cast": 600,
+        "delay": 30000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 30000,
+        "duration2": 0
+      },
+      {
         "key": "WZ_EARTHSPIKE",
         "kind": "magic",
         "state": "attack",
@@ -4982,6 +5198,42 @@
         "hits": 1,
         "duration": 0,
         "duration2": 4500
+      },
+      {
+        "key": "SM_PROVOKE",
+        "kind": "behavior",
+        "state": "angry",
+        "level": 10,
+        "rate": 2000,
+        "cast": 600,
+        "delay": 30000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 30000,
+        "duration2": 0
+      },
+      {
+        "key": "SM_PROVOKE",
+        "kind": "behavior",
+        "state": "follow",
+        "level": 10,
+        "rate": 2000,
+        "cast": 600,
+        "delay": 30000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 30000,
+        "duration2": 0
       },
       {
         "key": "WZ_EARTHSPIKE",
@@ -5988,6 +6240,24 @@
         "hits": 1,
         "duration": 0,
         "duration2": 18000
+      },
+      {
+        "key": "NPC_PROVOCATION",
+        "kind": "behavior",
+        "state": "chase",
+        "level": 1,
+        "rate": 200,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
       }
     ],
     "2356": [
@@ -6260,20 +6530,10 @@
         "presentation"
       ]
     ],
-    "1013": [
-      [
-        "NPC_PROVOCATION",
-        "unimplemented"
-      ]
-    ],
     "1014": [
       [
         "NPC_EMOTION",
         "presentation"
-      ],
-      [
-        "NPC_PROVOCATION",
-        "unimplemented"
       ]
     ],
     "1018": [
@@ -6352,10 +6612,6 @@
       [
         "NPC_EMOTION",
         "no-monster-looting"
-      ],
-      [
-        "NPC_PROVOCATION",
-        "unimplemented"
       ]
     ],
     "1033": [
@@ -6458,24 +6714,12 @@
       [
         "NPC_EMOTION",
         "no-monster-looting"
-      ],
-      [
-        "NPC_PROVOCATION",
-        "unimplemented"
       ]
     ],
     "1057": [
       [
         "NPC_EMOTION",
         "no-monster-looting"
-      ],
-      [
-        "NPC_PROVOCATION",
-        "unimplemented"
-      ],
-      [
-        "SM_PROVOKE",
-        "unimplemented"
       ]
     ],
     "1060": [
@@ -6489,7 +6733,7 @@
       ],
       [
         "SM_ENDURE",
-        "unimplemented"
+        "excluded-by-request"
       ]
     ],
     "1065": [
@@ -6501,25 +6745,25 @@
     "1066": [
       [
         "CR_AUTOGUARD",
-        "defense"
+        "excluded-by-request"
       ],
       [
         "CR_AUTOGUARD",
-        "defense"
+        "excluded-by-request"
       ]
     ],
     "1067": [
       [
         "NPC_KEEPING",
-        "defense"
+        "excluded-by-request"
       ],
       [
         "CR_AUTOGUARD",
-        "defense"
+        "excluded-by-request"
       ],
       [
         "CR_AUTOGUARD",
-        "defense"
+        "excluded-by-request"
       ]
     ],
     "1070": [
@@ -6555,15 +6799,15 @@
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ]
     ],
     "1089": [
@@ -6573,11 +6817,11 @@
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ]
     ],
     "1090": [
@@ -6587,15 +6831,15 @@
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ]
     ],
     "1091": [
@@ -6605,15 +6849,15 @@
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ]
     ],
     "1092": [
@@ -6627,15 +6871,15 @@
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ]
     ],
     "1093": [
@@ -6645,11 +6889,11 @@
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ]
     ],
     "1094": [
@@ -6659,7 +6903,7 @@
       ],
       [
         "NPC_KEEPING",
-        "defense"
+        "excluded-by-request"
       ]
     ],
     "1096": [
@@ -6669,7 +6913,7 @@
       ],
       [
         "MG_SAFETYWALL",
-        "defense"
+        "excluded-by-request"
       ],
       [
         "NPC_EMOTION",
@@ -6677,15 +6921,15 @@
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "SA_REVERSEORCISH",
@@ -6765,15 +7009,15 @@
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ]
     ],
     "1122": [
@@ -6852,10 +7096,6 @@
         "map-changing"
       ],
       [
-        "MG_SIGHT",
-        "unimplemented"
-      ],
-      [
         "NPC_HALLUCINATION",
         "presentation"
       ]
@@ -6879,7 +7119,7 @@
     "1142": [
       [
         "NPC_RANDOMMOVE",
-        "unimplemented"
+        "unavailable-trigger"
       ],
       [
         "NPC_SELFDESTRUCTION",
@@ -6891,7 +7131,7 @@
       ],
       [
         "NPC_SPEEDUP",
-        "unimplemented"
+        "unavailable-trigger"
       ]
     ],
     "1144": [
@@ -6970,12 +7210,6 @@
         "presentation"
       ]
     ],
-    "1158": [
-      [
-        "NPC_PROVOCATION",
-        "unimplemented"
-      ]
-    ],
     "1166": [
       [
         "NPC_EMOTION",
@@ -7022,10 +7256,6 @@
         "map-changing"
       ],
       [
-        "NPC_ATTRICHANGE",
-        "unimplemented"
-      ],
-      [
         "NPC_EMOTION",
         "presentation"
       ],
@@ -7041,11 +7271,11 @@
       ],
       [
         "CR_AUTOGUARD",
-        "defense"
+        "excluded-by-request"
       ],
       [
         "CR_AUTOGUARD",
-        "defense"
+        "excluded-by-request"
       ]
     ],
     "1194": [
@@ -7077,15 +7307,11 @@
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
-      ],
-      [
-        "SM_PROVOKE",
-        "unimplemented"
+        "excluded-by-request"
       ]
     ],
     "1258": [
@@ -7097,7 +7323,7 @@
     "1260": [
       [
         "CR_REFLECTSHIELD",
-        "defense"
+        "excluded-by-request"
       ]
     ],
     "1264": [
@@ -7127,7 +7353,7 @@
       ],
       [
         "SA_DISPELL",
-        "unimplemented"
+        "excluded-by-request"
       ],
       [
         "NPC_EMOTION",
@@ -7139,7 +7365,7 @@
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ]
     ],
     "1297": [
@@ -7155,11 +7381,11 @@
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ]
     ],
     "1302": [
@@ -7196,22 +7422,6 @@
       [
         "NPC_EMOTION",
         "presentation"
-      ],
-      [
-        "SM_PROVOKE",
-        "unimplemented"
-      ],
-      [
-        "SM_PROVOKE",
-        "unimplemented"
-      ],
-      [
-        "SM_PROVOKE",
-        "unimplemented"
-      ],
-      [
-        "SM_PROVOKE",
-        "unimplemented"
       ]
     ],
     "1412": [
@@ -7223,13 +7433,13 @@
     "1413": [
       [
         "NPC_BARRIER",
-        "defense"
+        "excluded-by-request"
       ]
     ],
     "1416": [
       [
         "SA_DISPELL",
-        "unimplemented"
+        "excluded-by-request"
       ]
     ],
     "1512": [
@@ -7263,39 +7473,39 @@
     "1582": [
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ]
     ],
     "1613": [
       [
         "CR_REFLECTSHIELD",
-        "defense"
+        "excluded-by-request"
       ],
       [
         "CR_AUTOGUARD",
-        "defense"
+        "excluded-by-request"
       ],
       [
         "CR_AUTOGUARD",
-        "defense"
+        "excluded-by-request"
       ],
       [
         "RG_STRIPWEAPON",
-        "unimplemented"
+        "excluded-by-request"
       ]
     ],
     "1619": [
       [
         "AL_PNEUMA",
-        "defense"
+        "excluded-by-request"
       ],
       [
         "NPC_KEEPING",
-        "defense"
+        "excluded-by-request"
       ]
     ],
     "1686": [
@@ -7309,25 +7519,25 @@
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ],
       [
         "NPC_SUMMONSLAVE",
-        "map-changing"
+        "excluded-by-request"
       ]
     ],
     "2198": [
       [
         "SM_ENDURE",
-        "unimplemented"
+        "excluded-by-request"
       ],
       [
         "NPC_DEFENDER",
-        "defense"
+        "excluded-by-request"
       ]
     ],
     "2353": [
@@ -7362,10 +7572,6 @@
       [
         "NPC_EMOTION",
         "no-monster-looting"
-      ],
-      [
-        "NPC_PROVOCATION",
-        "unimplemented"
       ]
     ],
     "2356": [
@@ -7375,11 +7581,11 @@
       ],
       [
         "CR_AUTOGUARD",
-        "defense"
+        "excluded-by-request"
       ],
       [
         "CR_AUTOGUARD",
-        "defense"
+        "excluded-by-request"
       ]
     ],
     "2358": [
