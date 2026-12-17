@@ -901,6 +901,8 @@ function survivorTimingRows(game,weapon){
   const delay=survivorSkillSharedDelay(game,weapon);
   const independent=weapon.finalCooldown(game);
   const rows=[["技能等級","Lv "+rank],["施放類型",survivorUsesSupportChannel(weapon.id)?"獨立輔助（最短 0.3 秒）":"與普攻共用"]];
+  if(skill.cost)rows.push(["AP 消耗",survivorRenewalValue(skill.cost,rank)]);
+  if(skill.gain)rows.push(["AP 回復","+"+survivorRenewalValue(skill.gain,rank)]);
   if(cast>0||skill.cast||skill.fixed){
     const fixed=survivorRenewalValue(skill.fixed,rank)*(game.stats.ext?.renewalLoadout?.castHeal?.fixedCastRate??1)/1000;
     rows.push(["詠唱（變動＋固定）",format(Math.max(0,cast-fixed))+" ＋ "+format(fixed)]);
@@ -918,7 +920,7 @@ function survivorRefreshTiming(game){
   game.survivorNextTiming=game.time+.2;
   const button=document.getElementById("solo-pace");
   if(!button)return;
-  const text="ASPD "+(survivorEffectiveRunAspd(game)??"—");
+  const text="ASPD "+(survivorEffectiveRunAspd(game)??"—")+(survivorUsesAP(game)?"　AP "+survivorAP(game)+" / 200":"");
   if(button.textContent!==text)button.textContent=text;
   const panel=document.getElementById("solo-pace-list");
   if(!panel?.matches(":popover-open"))return;

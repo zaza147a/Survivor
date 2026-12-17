@@ -3886,7 +3886,15 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
   finally{g?.destroy();}
  }
 }
-assert.deepEqual([...results.keys(),...highIds].sort(),Object.keys(q.survivorRenewal).sort());
+const upperCatalog=JSON.parse(readFileSync(new URL("./survivor-upper.json",import.meta.url)));
+const upperIds=Object.values(upperCatalog).map(r=>r.id);
+assert.equal(new Set(upperIds).size,191);
+for(const {id,key,max} of Object.values(upperCatalog)){
+  assert.equal(q.survivorRenewal[id]?.key,key);
+  assert.equal(q.survivorRenewal[id].rank,max);
+  assert.ok(q.we[id]?.create||q.we[id]?.passive,id);
+}
+assert.deepEqual([...results.keys(),...highIds,...upperIds].sort(),Object.keys(q.survivorRenewal).sort());
 for(const [stage,errors] of [["configuration",failures],["attack",attackFailures],["support",supportFailures]]){
   for(const [job,id,message] of errors){
     const skill=results.get(id);

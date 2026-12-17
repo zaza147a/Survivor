@@ -1,0 +1,119 @@
+// Appended to the isolated Chromium test bundle, never to the deployment.
+window.upperProbe=(route,third,fourth)=>{
+ const emperor=route==="star_gladiator",parent=secondParents[route],job=emperor?third:route;
+ function make(tier){
+   const progress={[parent]:{level:50,skills:{}},[route]:{level:50,skills:{}}};
+   return {...survivorPreviewCharacter(route),job:route,emperor,advanced:!emperor,level:tier===4?275:200,
+     rebirthJob:emperor?undefined:route,rebirths:emperor?0:1,upperJob:tier===4?fourth:emperor?undefined:third,
+     jobLevel:tier===4?60:70,priorJobLevel:70,[emperor?"jobProgress":"highProgress"]:progress};
+ }
+ const rows=survivorHighTree(make(4)).jobs[job].skills.filter(r=>r.tier);
+ const result=[];
+ for(const {key,id,max,tier} of rows)for(const cap of (survivorRenewal[id].gain?[false,true]:[false])){
+  let g;
+  try{
+   const c=make(tier),tree=survivorHighTree(c);
+   const learned=learnJobSkill(tree,c,key,max,true);
+   if(!learned)throw Error("prerequisites");
+   if(!survivorEquipPreviewWeapons(learned,[id]))throw Error("equipment");
+   if(key==="SC_REPRODUCE"){
+     learned.reproduceSkill="ro_rk_sonicwave";
+     const saved=switchJob(switchJob(learned,parent,true),route,true);
+     if(saved.reproduceSkill!==learned.reproduceSkill||survivorReproduceRank(saved,saved.reproduceSkill)!==10||
+        survivorReproduceRank(saved,"ro_dk_servantweapon"))throw Error("reproduce eligibility/save");
+     if(!survivorLearnedRanks(saved,null,false,survivorAttackCard)[saved.reproduceSkill])throw Error("missing copy");
+     delete learned.reproduceSkill;
+   }
+   const load=yg(learned),skill=survivorRenewal[id],kind=skill.kind;
+   if(!!survivorSkillCanCrit(id)!==!!skill.critical)throw Error("critical");
+   const store=kind==="attack"?load.survivorAttackRanks:kind==="upperPassive"?load.survivorPassiveRanks:load.survivorSupportRanks;
+   if(store?.[id]!==max)throw Error("loadout "+store?.[id]);
+   const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
+   g=new Is(app,Oc(learned),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
+   g.charExp=new Iw(learned);g.spawnHold=true;g.god=true;g.expNext=1e12;
+   g.walk.walkable=g.walk.lineClear=()=>true;
+   const e=g.spawnEnemy("lunatic",g.mobHp,false,{x:g.player.x+26,y:g.player.y});
+   e.hp=e.maxHp=1e9;
+   if(kind==="upperPassive"){
+     const [field,n]=Object.entries(upperBuff[key])[0];
+     if(!(g.stats.ext.upper?.[field]>=n*max))throw Error("passive "+field);
+     result.push([key,"passive"]);continue;
+   }
+   const chain=upperChains.find(a=>a.includes(key));
+   const openers=chain?chain.slice(0,chain.indexOf(key)):["GC_CROSSRIPPERSLASHER","SHC_IMPACT_CRATER"].includes(key)?["GC_ROLLINGCUTTER"]:[];
+   for(const name of [...openers,key])if(!g.weapons.some(w=>w.id===upperId(name)))g.addWeapon(upperId(name),false);
+   const w=g.weapons.find(w=>w.id===id);
+   if(!w||survivorBaseSkillRank(g,w)!==max)throw Error("rank");
+   const cost=survivorRenewalValue(skill.cost,max),gain=survivorRenewalValue(skill.gain,max);
+   if(cost){
+     g.charExp.upperAP=cost-1;
+     if(w.aim(g)||w.fire(g,{kind:"enemy",e})||survivorAP(g)!==cost-1)throw Error("insufficient AP");
+     g.charExp.upperAP=cost;
+   }
+   if(gain){
+     if(!survivorUsesAP(g))throw Error("AP hidden");
+     g.charExp.upperAP=cap?199:0;
+     const second=g.spawnEnemy("lunatic",g.mobHp,false,{x:e.x+3,y:e.y});
+     second.hp=second.maxHp=1e9;
+   }
+   const original=g.damageEnemy.bind(g);
+   let hit=0,casts=0;
+   g.damageEnemy=(enemy,value,meta)=>{const hp=enemy.hp;original(enemy,value,meta);if(meta?.src===id&&enemy.hp<hp)hit++};
+   const fire=w.fire;
+   w.fire=function(...args){
+     // Inject just before the selected cast so earlier summons, combo
+     // openers and independent support casts retain their own AP behavior.
+     if(cap)g.charExp.upperAP=199;
+     const before=survivorAP(g),ok=fire.apply(this,args);
+     if(ok){
+       casts++;
+       if(cap&&(survivorAP(g)!==200||g.snapshot().charExp.upperAP!==200))throw Error("AP cap/save");
+     }
+     if(survivorAP(g)!==(ok?Math.min(200,before-cost+gain):before))throw Error("AP accounting");
+     return ok;
+   };
+   let done=false;
+   for(let i=0;i<900&&!done;i++){
+     e.x=g.player.x+26;e.y=g.player.y;g.tick(1/30);
+     done=casts>0&&(kind==="attack"?hit>0:skill.control?!!e.upperEffects?.[key]:upperActive(g,key));
+   }
+   if(!done)throw Error("no effect "+casts+" "+hit+" "+g.time+" "+g.state+" "+survivorAP(g));
+   if(cap){
+
+     if(key==="WH_CRESCIVE_BOLT"){
+       const snapshot=JSON.parse(JSON.stringify(g.snapshot()));
+       g.charExp.upperAP=0;g.restore(snapshot);
+       if(survivorAP(g)!==200)throw Error("restore AP");
+     }
+     continue;
+   }
+   if(key==="WH_CRESCIVE_BOLT"){
+     const finisher=upperId("WH_HAWKBOOMERANG");
+     const paired=learnJobSkill(tree,learned,"WH_HAWKBOOMERANG",1,true);
+     if(!paired)throw Error("AP pair prerequisites");
+     const rank=yg(paired).survivorAttackRanks[finisher];
+     if(!rank)throw Error("missing finisher");
+     g.loadout.survivorAttackRanks[finisher]=rank;
+     g.addWeapon(finisher,false);
+     const spend=g.weapons.find(v=>v.id===finisher),cast=spend.fire;
+     let spent=false;
+     spend.fire=function(...args){
+       const before=survivorAP(g),ok=cast.apply(this,args);
+       if(ok){
+         if(before<12||survivorAP(g)!==before-12||casts<6)throw Error("AP cycle accounting");
+         spent=true;
+       }
+       return ok;
+     };
+     for(let i=0;i<2700&&!spent;i++){
+       e.x=g.player.x+26;e.y=g.player.y;g.tick(1/30);
+     }
+     if(!spent)throw Error("no automatic AP spend "+casts+" "+survivorAP(g));
+   }
+   if(key!=="WH_CRESCIVE_BOLT"&&gain&&survivorAP(g)<gain)throw Error("cold gain "+survivorAP(g)+"/"+gain);
+   result.push([key,kind,casts,hit,cost,gain]);
+  }catch(err){result.push([key,"FAIL",String(err),err.stack?.split("\n")[1]])}
+  finally{g?.destroy()}
+ }
+ return result;
+};

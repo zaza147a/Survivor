@@ -52,7 +52,7 @@ export function saveCurrentJob(character) {
     old[parent]={...initialJobProgress(parent),level:legacy.baseJobLevel,exp:legacy.baseJobExp??0};
   }
   const previous=old[id]??initialJobProgress(character.job);
-  const copy=character.job==="rogue"?{plagiarismSkill:character.plagiarismSkill}: {};
+  const copy=character.job==="rogue"?{plagiarismSkill:character.plagiarismSkill,reproduceSkill:character.reproduceSkill}: {};
   return {...old,[id]:{...previous,...copy,...(character.upperJob?{upperJob:character.upperJob,traits:{...character.traits},priorJobLevel:character.priorJobLevel}:{}),level:character.jobLevel??previous.level,exp:character.jobExp??0,skills:structuredClone(character.roSkills??previous.skills),stats:structuredClone(character.stats??previous.stats),equipment:structuredClone(character.equipped??previous.equipment)}};
 }
 export const advancedNames=Object.freeze({
@@ -92,7 +92,7 @@ export function switchJob(character,target,advanced=false,route=character.rebirt
   const emperor=target==="star_emperor";
   const protectedCopy=advanced&&next.skills?.ro_st_preserve>0;
   const plagiarismSkill=target==="rogue"?(protectedCopy||!advanced?next.plagiarismSkill:saved.jobProgress?.rogue?.plagiarismSkill):saved.plagiarismSkill;
-  return {...saved,advanced,emperor,upperJob:next.upperJob,traits:{...next.traits},priorJobLevel:next.priorJobLevel,plagiarismSkill,job:emperor?"star_gladiator":target,jobLevel:next.level,jobExp:next.exp,roSkills:structuredClone(next.skills),
+  return {...saved,advanced,emperor,upperJob:next.upperJob,traits:{...next.traits},priorJobLevel:next.priorJobLevel,plagiarismSkill,reproduceSkill:target==="rogue"&&advanced?next.reproduceSkill:undefined,job:emperor?"star_gladiator":target,jobLevel:next.level,jobExp:next.exp,roSkills:structuredClone(next.skills),
     stats:structuredClone(next.stats??{str:1,agi:1,vit:1,int:1,dex:1,luk:1}),equipped:structuredClone(next.equipment??{}),
     [key]:{...progress,[target]:next},promotion:undefined,spec:undefined};
 }
@@ -149,6 +149,7 @@ export function learnJobSkill(tree,character,key,rank,auto=false) {
   if(!row||row.automatic||!Number.isInteger(rank)||rank<0||rank>row.max)return null;
   const progress=saveCurrentJob(character), allocation={}, levels={};
   for(const owner of availableJobs(tree,job)){
+    tierLevels(progress[owner],levels);
     levels[owner]=progress[owner]?.priorJobLevel??progress[owner]?.level??1;
     for(const skill of tree.jobs[owner].skills){
       const value=progress[owner]?.skills?.[skill.id]??0;
@@ -162,6 +163,7 @@ export function learnJobSkill(tree,character,key,rank,auto=false) {
   if(descendant&&job!==descendant&&rank<(allocation[key]??0)){
     const target=descendant,child=progress[target];
     if(child){
+      tierLevels(child,levels);
       const combined={...next};
       if(target==="star_emperor"&&job==="taekwon"){
         levels.star_gladiator=progress.star_gladiator.level;
@@ -243,4 +245,26 @@ export function traitBonuses(c){
   return {atk:5*POW,matk:5*SPL,accuracy:2*CON,patk:Math.floor(POW/3)+focus,
     smatk:Math.floor(SPL/3)+focus,res:STA+5*Math.floor(STA/3),mres:WIS+5*Math.floor(WIS/3),
     hplus:CRT,crate:Math.floor(CRT/3)};
+}
+
+// Keep equipment/native IDs unchanged. Each tier spends its own earned points.
+export function upperSkillTree(base,c,rows){
+  const route=c.emperor?"star_gladiator":c.rebirthJob;
+  const owner=c.emperor?"star_emperor":route;
+  if(!base.jobs[owner]||!(c.emperor||advancedActive(c)))return base;
+  const [third,fourth]=upperRoutes[route];
+  const selected=c.upperJob??saveCurrentJob(c)[owner]?.upperJob;
+  const allowed=new Set([route]);
+  if(selected===third||selected===fourth)allowed.add(third);
+  if(selected===fourth)allowed.add(fourth);
+  const extra=Object.values(rows).filter(r=>r.key==="ALL_FULL_THROTTLE"?allowed.has(third)&&!c.emperor:allowed.has(r.owner))
+    .map(r=>r.key==="ALL_FULL_THROTTLE"?{...r,owner:third}:r);
+  const skills=[...base.jobs[owner].skills,...extra];
+  return {...base,jobs:{...base.jobs,[owner]:{...base.jobs[owner],skills}}};
+}
+export function tierLevels(row,levels){
+  if(!row?.upperJob)return;
+  levels[row.upperJob]=row.level;
+  const pair=Object.values(upperRoutes).find(pair=>pair[1]===row.upperJob);
+  if(pair&&pair[0]!=="star_emperor")levels[pair[0]]=70;
 }

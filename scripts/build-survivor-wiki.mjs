@@ -9,12 +9,12 @@ const src=readFileSync(file,'utf8'), start=src.lastIndexOf('LV().catch('), end=s
 assert(start>0&&end>start);
 const tmp=file+'.wiki-'+process.pid+'.mjs';
 writeFileSync(tmp,src.slice(0,start)+'Promise.resolve()'+src.slice(end)+
-  '\nexport const wiki={survivorGearLabel,survivorGearCode,survivorLabPools,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
+  '\nexport const wiki={survivorUpperData,survivorHighData,survivorRegisterHigh,re,survivorGearLabel,survivorGearCode,survivorLabPools,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
 let q;
 try{q=(await import(pathToFileURL(tmp))).wiki}finally{unlinkSync(tmp)}
 q.Eo({lang:'zh-TW'});
 import {cardDropRate,equipmentDropRate} from './survivor-renewal-drops.mjs';
-import {secondParents} from './survivor-ro-job-progress.mjs';
+import {upperRoutes,upperNames,advancedNames,secondParents} from './survivor-ro-job-progress.mjs';
 import {jobCap,baseCost,jobCost,expPercent} from './survivor-renewal-experience.mjs';
 const read=name=>readFileSync(resolve(root,name),'utf8');
 const manifest=JSON.parse(read('assets/manifest.json'));
@@ -73,11 +73,25 @@ for(const [index,pool] of q.survivorLabPools.entries()){
     range:[Math.min(...levels),Math.max(...levels)],normal:[],finals:pool.map(id=>({id,kind:"mvp"}))};
   pool.forEach(id=>monster(id));
 }
+q.re.icons=new Map(Object.entries(manifest.icons));
+q.survivorRegisterHigh();
+const upperRows=Object.values(q.survivorUpperData);
+for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
+ const parent=secondParents[route],star=route==="star_gladiator",second=star?route:"high_"+route;
+ if(!star)jobs[second]={name:advancedNames[route],inherits:[parent,route],parent:route,
+   gate:"Base 99／Job 50 轉生，再練進階一轉 Job 50",curve:"highSecond",
+   skills:[...q.survivorHighData.jobs[route],...upperRows.filter(r=>r.owner===route)]};
+ jobs[third]={name:upperNames[third],parent:second,gate:"Base 99／Job 50",curve:"star_emperor",
+   inherits:[parent,route,...(star?[]:[second])],
+   skills:star?q.survivorHighData.jobs.star_emperor:upperRows.filter(r=>r.owner===third||r.key==="ALL_FULL_THROTTLE")};
+ jobs[fourth]={name:upperNames[fourth],parent:third,gate:"Base 200／Job 70",curve:"sky_emperor",
+   inherits:[...jobs[third].inherits,third],skills:upperRows.filter(r=>r.owner===fourth)};
+}
 for(const [id,job] of Object.entries(jobs)){
-  classes[id]={name:job.name,parent:secondParents[id],skills:job.skills.map(s=>s.id),costs:Array.from({length:jobCap(id)-1},(_,n)=>jobCost(n+1,id))};
+  classes[id]={name:job.name,parent:job.parent??secondParents[id],gate:job.gate,curve:job.curve,skills:job.skills.map(s=>s.id),costs:Array.from({length:jobCap(job.curve??id)-1},(_,n)=>jobCost(n+1,job.curve??id))};
   for(const row of job.skills){
     const skill=q.survivorRenewal[row.id];
-    const record=skills[row.id]??={name:skill.name,key:row.key,automatic:row.automatic,image:row.icon,jobs:[],max:row.max,requires:{},
+    const record=skills[row.id]??={name:skill.name,key:row.key,automatic:row.automatic,image:row.icon??(manifest.icons[row.key.toLowerCase()]?"assets/"+manifest.icons[row.key.toLowerCase()]:undefined),jobs:[],max:row.max,requires:{},
       descriptions:Array.from({length:row.max},(_,n)=>q.survivorRenewalDescription(row.id,n+1))};
     const tree=[...job.skills,...job.inherits.flatMap(parent=>jobs[parent].skills)];
     record.requires[id]=Object.entries(row.requires).map(([key,level])=>{

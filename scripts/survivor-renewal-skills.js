@@ -136,7 +136,7 @@ const survivorIndependentKinds=new Set([
 ]);
 const survivorIndependentNative=new Set(["spear_quicken","safety_wall","call_spirits","fury","sanctuary","kaahi","kaizel","kaupe","sprint"]);
 function survivorUsesSupportChannel(id){
-  return survivorIndependentNative.has(id)||survivorIndependentKinds.has(survivorRenewal[id]?.kind);
+  return survivorRenewal[id]?.upper&&survivorRenewal[id].kind==="highSupport"&&!survivorRenewal[id].control||survivorIndependentNative.has(id)||survivorIndependentKinds.has(survivorRenewal[id]?.kind);
 }
 const survivorAutoHealingIds=new Set(["heal","potion_pitcher","sanctuary"]);
 function survivorNeedsHealing(game){return game.hp<game.stats.maxHp*.7;}
@@ -267,6 +267,7 @@ function survivorCastMovementMultiplier(game) {
 
 function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
+  if(skill?.upper)return survivorUpperDescription(skill,rank);
   if(skill?.advanced)return (skill.key.startsWith("SJ_")?"拳皇 · 單人版　":"轉生 · 單人版　")+survivorHighText[skill.key](rank)+(skill.ratio?"　基礎倍率 "+survivorRenewalValue(skill.ratio,rank)+"%":"");
   if (!skill) return "本階段額外技能，暫停使用。";
   if(skill.kind==="hide"||skill.kind==="heal")return survivorRenewalDescriptions[skill.kind];
@@ -1330,6 +1331,8 @@ function survivorCombatEffectAssets(ids) {
   const assets = new Set([...ids].flatMap(id=>[survivorRenewalImpactFx[id],survivorSupportPreloadFx[id]]).filter(Boolean));
   for(const id of ids){
     const key=id.startsWith("ro_sj_")?id.slice(3):"";
+    const upper=survivorRenewal[id];
+    if(upper?.upper){const art=survivorUpperArt(upper);if(art)assets.add(art)}
     const fx=key&&re.manifest?.advancedJobs?.star_emperor?.skills[key]?.effects[0]?.id;
     if(fx)assets.add(fx);
   }
@@ -3944,6 +3947,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if(resolved?.kind==="enemy"&&(resolved.e?.dead||resolved.e?.removed||resolved.e?.hiddenUntil>game.time))resolved=weapon.aim(game);
     if(id==="soul_strike"&&resolved&&!survivorSoulTarget(game,resolved.e))resolved=weapon.aim(game);
     if (!resolved) return false;
+    if(skill.upper)return survivorUpperCast(game,weapon,skill,resolved);
     weapon.shot = resolved;
     if(!attack)return survivorRenewalSupport(game,weapon,skill,resolved);
     const count=multi?survivorExtraTargetCount(weapon,game):0;
@@ -3982,6 +3986,7 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if(skill.upper)return survivorUpperAim(game,weapon,skill);
     if(skill.key?.startsWith("SJ_")&&!survivorEmperorReady(game,skill.key))return null;
     if(skill.key==="PA_SACRIFICE"&&game.highSacrifice?.left>0)return null;
     if(skill.key==="ST_FULLSTRIP"){
@@ -4121,6 +4126,10 @@ function survivorApplyRenewalDefinitions(registry) {
       name: skill.name, desc: level => survivorRenewalDescription(id, level), maxLevel: skill.rank,
       ...survivorRenewalClients[id],
     };
+    if(skill.kind==="upperPassive"){
+      registry[id]={...def,...fields,kind:"passive",create:undefined,passive:(stats,power,rank)=>survivorUpperApply(stats,skill,rank??power)};
+      continue;
+    }
     if(skill.kind==="highKatar"){
       registry[id]={...def,...fields,kind:"passive",create:undefined,passive:(stats,power,rank)=>{stats.ext.highKatar=1.1+.02*(rank??power)}};
       continue;
@@ -4139,12 +4148,17 @@ function survivorApplyRenewalDefinitions(registry) {
         passive: (stats, _power, rank) => survivorRenewalPassive(stats, rank ?? _power, skill)};
       continue;
     }
-    const oldCreate = skill.advanced || survivorSkillCatalog.ported[id] || id === "sight" || id === "counter_kick" || def.kind !== "weapon" ? undefined : def.create;
+    const oldCreate = skill.upper || skill.advanced || survivorSkillCatalog.ported[id] || id === "sight" || id === "counter_kick" || def.kind !== "weapon" ? undefined : def.create;
     registry[id] = {...def, ...fields, kind: "weapon", passive: undefined,
       create: () => survivorRenewalWeapon(id, skill, oldCreate)};
   }
 }
 
+function survivorReproduceRank(c,id){
+ const skill=survivorRenewal[id];
+ if(!skill?.reproduce||skill.kind!=="attack"||c.job!=="rogue"||!advancedActive(c)||!upperRoutes.rogue.includes(c.upperJob))return 0;
+ return Math.min(skill.rank,c.roSkills?.ro_sc_reproduce??0);
+}
 function survivorCombatCopyRank(character, id) {
   const def = we[id];
   if (!def || !survivorRenewalAllowed(id)) return 0;
@@ -4156,10 +4170,14 @@ function survivorCombatCopyRank(character, id) {
 function survivorLearnedRanks(character,weaponType,shield,accept){
   const ranks={};
   if(!survivorSkillTree.jobs[character.job])return ranks;
-  const learned=inheritedSkills(character,character.advanced||character.emperor?survivorHighTree(character):survivorSkillTree);
+  const activeTree=character.advanced||character.emperor?survivorHighTree(character):survivorSkillTree;
+  const learned=inheritedSkills(character,activeTree);
   const copied=character.plagiarismSkill,rank=survivorCombatCopyRank(character,copied);
   if(rank)learned[copied]=rank;
+  const second=character.reproduceSkill,secondRank=survivorReproduceRank(character,second);
+  if(secondRank)learned[second]=secondRank;
   for(const [id,points] of Object.entries(learned)){
+    if(survivorRenewal[id]?.upper&&!(id===second&&secondRank)&&!activeTree.jobs[progressionJob(character)]?.skills.some(row=>row.id===id))continue;
     if(survivorRenewal[id]?.advanced&&(!(advancedActive(character)||character.emperor)||!survivorHighData.jobs[progressionJob(character)]?.some(row=>row.id===id)))continue;
     if(!Number.isInteger(points)||points<=0||!survivorRenewalAllowed(id)||!accept(id)||!we[id])continue;
     if(we[id].weapons&&!we[id].weapons.includes(weaponType??""))continue;

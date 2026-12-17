@@ -1,4 +1,5 @@
 // Run against a prepared solo site. Isolate the roster in a fresh Chromium context.
+import {upperRoutes} from "./survivor-ro-job-progress.mjs";
 import {createRequire} from "node:module";
 import {readFileSync,existsSync} from "node:fs";
 import {resolve} from "node:path";
@@ -7,6 +8,7 @@ const {chromium}=createRequire(import.meta.url)("playwright");
 const root=resolve(process.argv[2]);
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 try{
+ const upper=process.argv.includes("--upper");
  const p=await browser.newPage({locale:"zh-TW"});
  const errors=[];
  p.on("pageerror",e=>{errors.push(e.message);console.error(e.message)});
@@ -21,7 +23,7 @@ try{
      .replace('new UE(this.map,document.getElementById("stage"))','new NativeWorld(this.map)')
      .replace('new _T(this.map),this.mapEffects=new yN(this.map)','new NativeWorld(this.map),this.mapEffects=new NativeWorld(this.map)')
      .replace('this.player=new fc(t,s)','this.player=new NativeAvatar(t,s)');
-   await route.fulfill({contentType:"text/javascript",body:client+"\n"+adapters+"\n;await ("+setup.toString()+")();"});
+   await route.fulfill({contentType:"text/javascript",body:client+"\n"+adapters+"\n;await ("+setup.toString()+")();"+(upper?readFileSync(new URL("upper-battle-probe.js",import.meta.url),"utf8"):"")});
  });
  async function setup(){
    Eo({lang:"zh-TW"});survivorMount();
@@ -41,6 +43,9 @@ try{
        sd([c]);Yo({inventory:c.inventory,cards:{},materials:{},zeny:123});
        survivorJobAngel(id);
        return survivorFreeStats(read());
+     },
+     fourthKeys(){
+       return Object.values(survivorUpperData).filter(s=>s.tier===4&&s.owner===read().upperJob).map(s=>s.key);
      },
      savedSkill(key){
        const c=read(),tree=survivorHighTree(c);
@@ -123,8 +128,47 @@ try{
    assert.deepEqual(await p.evaluate(()=>qa.grow(275)),[275,275,60,60]);
    await open();
    assert.deepEqual(await p.evaluate(()=>qa.upper()),[fourth,275,60,60,body]);
-   console.log(fourth,"275/60");
+   await p.evaluate(()=>qa.tree());
+   const keys=await p.evaluate(()=>qa.fourthKeys());
+   const chosen=await p.evaluate(keys=>{
+     for(const key of keys){
+       const button=Array.from(document.querySelectorAll('#cp-trees [data-skill-key="'+key+'"] button')).at(-1);
+       if(button&&!button.disabled){button.click();return key}
+     }
+   },keys);
+   assert.ok(chosen,"no learnable skill for "+fourth);
+   await open();
+   assert.equal(await p.evaluate(key=>qa.savedSkill(key),chosen),1);
+   console.log(fourth,"275/60",chosen);
  };
+ if(upper){
+   await open();await p.waitForFunction(()=>!!window.upperProbe);
+   const results=[];
+   for(const [route,jobs] of Object.entries(upperRoutes)){
+     const batch=await p.evaluate(args=>window.upperProbe(...args),[route,...jobs]);
+     const failures=batch.filter(row=>row[1]==="FAIL");
+     console.log(route,batch.length,"failed",failures.length,JSON.stringify(failures));results.push(...batch);
+   }
+   assert.equal(results.length,195);
+   assert.deepEqual(results.filter(row=>row[1]==="FAIL"),[]);
+   assert.deepEqual(errors,[]);
+   console.log("UPPER_BATTLE_OK",results.length);
+   await p.goto("http://localhost/wiki.html#classes/sky_emperor");
+   assert.match(await p.locator("article").innerText(),/天羅萬象/);
+   await p.locator('article a[href="#skills/ro_ske_all_in_the_sky"]').first().click();
+   await p.waitForSelector("#effect");
+   assert.match(await p.locator("#effect").innerText(),/70 AP/);
+   const rows=Object.values(JSON.parse(readFileSync(new URL("survivor-upper.json",import.meta.url),"utf8")));
+   const failed=await p.evaluate(rows=>rows.filter(row=>{
+     const skill=db.skills[row.id];
+     return !skill||skill.descriptions.length!==row.max||!skill.image||
+       skill.descriptions.some(text=>!text||/undefined|NaN/.test(text))||
+       !skill.jobs.every(job=>skill.requires[job].length===Object.keys(row.requires).length);
+   }).map(row=>row.key),rows);
+   assert.deepEqual(failed,[]);
+   assert.deepEqual(errors,[]);
+   console.log("UPPER_WIKI_OK",rows.length);
+ }else{
  const all=[];
  // Exercise the real character panel before running the promotion matrix.
  await open();
@@ -226,4 +270,5 @@ try{
  assert.deepEqual(await p.evaluate(()=>qa.info()),["star_emperor",false,99,70,70,points,0]);
  await finish(null,"天帝","sky_emperor");
  assert.deepEqual(errors,[]);assert.equal(all.length,45);assert.deepEqual(all.filter(([,ok])=>!ok),[]);
+ }
 }finally{await browser.close()}

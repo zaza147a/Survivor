@@ -61,7 +61,7 @@ function survivorJobAngel(id){
     if(ready)buttons.push({label:"轉為"+upperNames[target],primary:true,run:()=>qe(title,status+
       '<p>轉為'+upperNames[target]+'後保留 Base 和原有技能，Job 從 1 開始。'+
       (c.jobLevel<70?'提前轉職將少取得 '+(70-c.jobLevel)+' 點原職業技能點。':'')+
-      '開發測試中，新職業專屬技能尚未開放。</p>',[back,{label:"確認轉職",primary:true,run:()=>{
+      '新職業技能可於職業頁分配，各階分開計點。</p>',[back,{label:"確認轉職",primary:true,run:()=>{
         const fresh=st(id);
         if(!fresh||fresh.jobLevel!==c.jobLevel)return survivorJobAngel(id);
         const next=promoteUpper(fresh,target);
@@ -130,7 +130,8 @@ function survivorRebirthNpc(id){
 
 // The ordinary and high jobs share their base sprite and equipment restrictions.
 // Separate trees prevent normal jobs from purchasing advanced skills.
-function survivorHighTree(c){
+function survivorHighTree(c){return upperSkillTree(survivorPreviousTree(c),c,survivorUpperData)}
+function survivorPreviousTree(c){
   const base=survivorSkillTree,route=c.rebirthJob,extra=survivorHighData.jobs[route];
   if(c.emperor||(!c.advanced&&c.jobProgress?.star_emperor))
     return {...base,jobs:{...base.jobs,star_emperor:{inherits:["taekwon","star_gladiator"],skills:survivorHighData.jobs.star_emperor}}};
@@ -170,6 +171,7 @@ const survivorHighText={
   ST_FULLSTRIP:r=>"削弱附近一名普通敵人，使其攻擊降低 "+5*r+"%。"
 };
 function survivorRegisterHigh(){
+  survivorRegisterUpper();
   const restrictions={LK_PARRYING:["양손검"],LK_SPIRALPIERCE:["검","양손검","창","양손창"],LK_JOINTBEAT:["창","양손창"],SN_SHARPSHOOTING:["활"],ASC_KATAR:["카타르"]};
   for(const row of Object.values(survivorHighData.jobs).flat()){
     const {id,key,name,max}=row,ratio=survivorHighRatios[key];

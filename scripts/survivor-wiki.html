@@ -86,7 +86,7 @@ function summary(t,r){
  if(t==='maps')return range(r);
  if(t==='mobs')return 'Lv.'+r.lv+' · '+elem(r);
  if(t==='skills')return 'Lv.'+r.max;
- if(t==='classes')return r.parent?db.classes[r.parent].name+' 40':'初始職業';
+ if(t==='classes')return r.parent?db.classes[r.parent].name+' '+(r.gate||'Job 40'):'初始職業';
  return [r.weaponType??r.slot,r.gearLevel].filter(Boolean).join(' · ');
 }
 function tile(t,k,sub){
@@ -125,9 +125,9 @@ function itemPage(r){
 }
 function classPage(r){
  const next=entries(db.classes).filter(([,c])=>c.parent===id);
- return hero(r,r.parent?'轉職職業':'初始職業',r.parent?'前置職業　'+db.classes[r.parent].name+' Job Lv.40':'創角時可選擇 · 起始 Job Lv.11')+
- '<div class="line"><a href="talents.html#'+id+'">開啟技能配點模擬器 →</a></div>'+
- (r.parent?grid([tile('classes',r.parent,'前置職業 · 保留所學技能')]):next.length?grid(next.map(([k])=>tile('classes',k,'Job Lv.40 可轉職'))):'')+
+ return hero(r,r.parent?'轉職職業':'初始職業',r.parent?'前置職業　'+db.classes[r.parent].name+' '+(r.gate||'Job Lv.40'):'創角時可選擇 · 起始 Job Lv.11')+
+ (r.gate?note('請在角色職業頁配點，轉職由城鎮的轉職天使辦理。'):'<div class="line"><a href="talents.html#'+id+'">開啟技能配點模擬器 →</a></div>')+
+ (r.parent?grid([tile('classes',r.parent,'前置職業')]):'')+(next.length?grid(next.map(([k,j])=>tile('classes',k,j.gate||'Job Lv.40 可轉職'))):'')+
  title('升級所需經驗')+'<div class="line"><label>職階 <select id="curve"><option value="">本職</option><option value="highFirst">進階一轉</option><option value="highSecond">進階二轉</option><option value="star_emperor">三轉／拳皇</option><option value="sky_emperor">四轉／天帝</option></select></label><label>Base <select id="baseLv"></select></label><label>Job <select id="jobLv"></select></label></div><p id="cost"></p>'+
  title('本職技能')+grid(r.skills.map(k=>tile('skills',k)));
 }
@@ -135,7 +135,7 @@ function skillPage(r){
  return hero(r,'技能 · '+r.key,'最高等級 '+r.max+(r.automatic?' · 達成前置自動學滿，免技能點':''))+
  '<div class="line"><label>技能等級 <select id="skillLv"></select></label></div><p id="effect"></p>'+(r.note?note(r.note):'')+
  r.jobs.map(k=>title(db.classes[k].name+' · 前置技能')+(r.requires[k].length?grid(r.requires[k].map(([skill,n])=>tile('skills',skill,'需 Lv.'+n))):'<p>沒有前置技能</p>')+
- '<div class="line"><a href="#classes/'+k+'">查看職業</a><a href="talents.html#'+k+'">模擬配點 →</a></div>').join('');
+ '<div class="line"><a href="#classes/'+k+'">查看職業</a>'+(db.classes[k].gate?'':'<a href="talents.html#'+k+'">模擬配點 →</a>')+'</div>').join('');
 }
 function chart(r){
  return hero(r,'屬性相剋','左側為攻擊屬性，上方為目標屬性。數值為傷害百分比。')+
@@ -164,9 +164,9 @@ function controls(r){
    levelSelect('#skillLv',r.max,1,show);show();
  }
  if(type==='classes'){
-   const curve=$('#curve');
+   const curve=$('#curve');curve.value=r.curve||'';
    curve.onchange=()=>{
-     const key=curve.value,costs=db.curves[key]||r.costs;
+     const key=curve.value||r.curve,costs=db.curves[key]||r.costs;
      const show=()=>$('#cost').textContent='升至下一級需要 Base '+fmt(db.base[$('#baseLv').value-1])+' EXP · Job '+fmt(costs[$('#jobLv').value-1])+' EXP';
      const start=key==='sky_emperor'?200:key==='star_emperor'?99:1;
      const cap=start===200?275:start===99?200:99;
