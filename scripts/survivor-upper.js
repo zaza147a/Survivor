@@ -87,7 +87,7 @@ const upperLabels={advancedTrap:"風鷹陷阱增傷%",mastery:"天帝技能公�
  root:"定身，魔物無 SP，技能等級",venom:"毒屬傷害增加%",shield:"裝備盾牌時 RES +",spear:"單手劍或長矛 HIT +",barrier:"防禦架式下防護罩耐久比例%"};
 function upperEffectText(k,r){
  if(k==="GN_REMODELING_CART")return "滿載容量增至 "+(8000+500*r)+"，龍捲風每段另加 "+50*r+"% 攻擊倍率，並強化加農砲。未開放命中修正";
- if(k==="BO_RESEARCHREPORT")return "強化強酸禁地、爆炸炸藥、混亂的荊棘與星塵炸裂";
+ if(k==="BO_RESEARCHREPORT")return "強化強酸禁地、爆炸炸藥、混亂的荊棘與星塵炸裂。爆炸炸藥從 3 段增至 5 段，混亂的荊棘從 3 段增至 4 段";
  if(upperSizes[k])return ({DK_TWOHANDDEF:"雙手劍、雙手矛或雙手斧減傷",ABC_DAGGER_AND_BOW_M:"短劍或弓物理增傷",ABC_MAGIC_SWORD_M:"短劍或單手劍魔法增傷"})[k]+"（小／中／大）"+upperSizes[k][r-1].join("%／")+"%";
  const element=upperControl[k]?.element;
  if(element)return "將一般魔物轉為"+({Fire:"火",Earth:"地",Wind:"風",Water:"水"})[element]+"屬性";
@@ -154,6 +154,8 @@ function survivorUpperDescription(s,r){
   else if(k==="LG_RAGEBURST")parts.push("3000% + 已損失 HP × 1%，依 Base 等級調整");
   else parts.push((s.magic?"魔法":"物理")+"攻擊，基礎 "+(fixed+r*step)+"%"+(scale?" + "+upperTrait(k,s)+" × "+scale:"")+(upperFixedLevel.has(k)?"":"，依 Base 等級調整"));
   const hits=survivorRenewalValue(s.hits,r,1);
+  if(k==="BO_EXPLOSIVE_POWDER")parts.push("研究報告期間改為 5 段，每段倍率另加 "+100*r+"%");
+  if(k==="BO_MAYHEMIC_THORNS")parts.push("研究報告期間改為 4 段，每段倍率另加 200%");
   if(k==="GN_CARTCANNON")parts.push("未開放砲彈屬性與改良命中修正");
   if(k==="GN_SPORE_EXPLOSION")parts.push("未開放孢子附加狀態與召喚加成");
   if(k.startsWith("BO_ACIDIFIED_ZONE_"))parts.push("僅計直接攻擊，未開放地面殘留效果");
@@ -392,6 +394,8 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
  const plant=race==="Plant"||race==="Insect",human=race==="DemiHuman",angel=race==="Angel";
  let hits=survivorRenewalValue(s.hits,r,1),profile=upperAttack[k],ranged=s.ranged;
  switch(k){
+  case "BO_EXPLOSIVE_POWDER":if(upperActive(g,"BO_RESEARCHREPORT"))hits=5;break;
+  case "BO_MAYHEMIC_THORNS":if(upperActive(g,"BO_RESEARCHREPORT"))hits=4;break;
   case "RK_WINDCUTTER":hits=wp==="2hSword"?2:1;ranged=wp?.includes("Spear");break;
   case "RK_HUNDREDSPEAR":if(aura)profile=[700,350];break;
   case "DK_DRAGONIC_AURA":if(human||angel)profile=[0,3800,10];break;

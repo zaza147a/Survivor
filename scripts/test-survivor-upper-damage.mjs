@@ -160,6 +160,24 @@ assert.equal(upperProfile(sparse,rows.WH_HAWKBOOMERANG,1,"Fish").ratio,lv(floor(
 // Exercise the dispatcher, not just its ratio helper. Isolate the primary
 // target and keep secondary trap damage separate from the weapon strike.
 helpers.survivorSetRenewalBuff=()=>{};
+// Verify actual damage events on both targets, including the exact expiry tick.
+for(const [key,enhanced] of [["BO_EXPLOSIVE_POWDER",5],["BO_MAYHEMIC_THORNS",4]]){
+ const s=rows[key],g=setup(key,false),targets=[{x:10,y:0},{x:20,y:0}];
+ g.stats.atk=100;
+ g.player={x:0,y:0};
+ for(const time of [1,2,152]){
+  g.time=time;
+  if(time===2)g.survivorRenewalBuffs.set("ro_bo_researchreport",{until:152});
+  for(let r=1;r<=s.max;r++){
+   const events=targets.map(()=>[]);
+   g.damageEnemy=(e,n)=>events[targets.indexOf(e)].push(n);
+   upperStrike(g,{mod:()=>({})},s,r,targets,targets[0],128,targets[0]);
+   const active=time===2,powder=key==="BO_EXPLOSIVE_POWDER";
+   const damage=lv(powder?775+650*r+(active?100*r:0):475+340*r+(active?200:0));
+   for(const hits of events)assert.deepEqual(hits,Array(active?enhanced:3).fill(damage),key+" rank "+r+" time "+time);
+  }
+ }
+}
 let split=1,casts=0;
 helpers.survivorDisplaySplitHit=(_,parts,apply)=>{
  const prior=split;
