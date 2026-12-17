@@ -1503,7 +1503,7 @@ function survivorRefreshRenewalStats(stats){
     # Recheck an open hand after settings change. A banked chest with no
     # remaining choices should refund its prepaid Zeny like an empty live chest.
     source = replace_once(source,'chooseChest(e){if(e||(this.zeny+=this.openingCost)',
-                          'chooseChest(e){if(e&&survivorNormalRun(this)&&survivorChestBans(this).has(e.item))e=null;if(e||(this.zeny+=this.openingCost)')
+                          'chooseChest(e){if(e&&survivorCardRun(this)&&survivorChestBans(this).has(e.item))e=null;if(e||(this.zeny+=this.openingCost)')
     source = replace_once(source,'this.bankedChests.shift(),t=this.rollChest();if(!t.length){this.gainExp(30);',
                           'this.bankedChests.shift(),t=this.rollChest();if(!t.length){this.zeny+=e;this.chestsOpened=Math.max(0,this.chestsOpened-1);this.gainExp(30);')
     # Keep chests, meat and gems on the run's normal reward path.
@@ -2043,28 +2043,28 @@ function survivorOriginalMvpBrain(enemy){
         ('coffeePassiveLearn(this,e.id);this.pendingLevelUps--',
          'coffeePassiveLearn(this,e.id);}this.pendingLevelUps--'),
         ('onLevelUp:T=>{const q=W;if(q.autoPick)',
-         'onLevelUp:T=>{const q=W;if(!T.length){queueMicrotask(()=>{if(W===q&&q.state===\"levelup\"&&q.pendingLevelUps>0){q.choose(null);if(q.state!==\"levelup\")Ts()}});return}if(q.autoPick&&survivorNormalRun(q)){survivorAutoLevel(q,T);return}if(q.autoPick)'),
+         'onLevelUp:T=>{const q=W;if(!T.length){queueMicrotask(()=>{if(W===q&&q.state===\"levelup\"&&q.pendingLevelUps>0){q.choose(null);if(q.state!==\"levelup\")Ts()}});return}if(q.autoPick&&survivorCardRun(q)){survivorAutoLevel(q,T);return}if(q.autoPick)'),
         ('()=>{q.autoPick=!0,rf(),ve("skill-tip");',
-         '()=>{q.autoPick=!0;if(survivorNormalRun(q)){survivorUi.update({autoCards:true});'
+         '()=>{q.autoPick=!0;if(survivorCardRun(q)){survivorUi.update({autoCards:true});'
          'survivorAutoLevel(q,q.hand?.level??T);return}rf(),ve("skill-tip");'),
         ('rerollDeck(e=[]){return this.perksLeft.reroll<=0?null:(this.perksLeft.reroll--,',
-         'rerollDeck(e=[]){const free=survivorNormalRun(this);return !free&&this.perksLeft.reroll<=0?null:(free||this.perksLeft.reroll--,'),
+         'rerollDeck(e=[]){const free=survivorCardRun(this);return !free&&this.perksLeft.reroll<=0?null:(free||this.perksLeft.reroll--,'),
         ('if(this.perksLeft.reroll_card<=0||!this.canRerollCard(e))',
-         'if(!survivorNormalRun(this)&&this.perksLeft.reroll_card<=0||!this.canRerollCard(e))'),
+         'if(!survivorCardRun(this)&&this.perksLeft.reroll_card<=0||!this.canRerollCard(e))'),
         ('return n&&this.perksLeft.reroll_card--,n}banishCard',
-         'return n&&!survivorNormalRun(this)&&this.perksLeft.reroll_card--,n}banishCard'),
+         'return n&&!survivorCardRun(this)&&this.perksLeft.reroll_card--,n}banishCard'),
         ('if(this.perksLeft.banish<=0||e.id==="potion")return null;this.perksLeft.banish--,',
-         'const free=survivorNormalRun(this);if(!free&&this.perksLeft.banish<=0||e.id==="potion")return null;free||this.perksLeft.banish--,'),
+         'const free=survivorCardRun(this);if(!free&&this.perksLeft.banish<=0||e.id==="potion")return null;free||this.perksLeft.banish--,'),
         ('if(this.perksLeft.banish_up<=0||!this.canBanishUpgrade(e)||e.noBanUp)',
-         'if(!survivorNormalRun(this)&&this.perksLeft.banish_up<=0||!this.canBanishUpgrade(e)||e.noBanUp)'),
+         'if(!survivorCardRun(this)&&this.perksLeft.banish_up<=0||!this.canBanishUpgrade(e)||e.noBanUp)'),
         ('return i?(this.perksLeft.banish_up--,',
-         'return i?(survivorNormalRun(this)||this.perksLeft.banish_up--,'),
+         'return i?(survivorCardRun(this)||this.perksLeft.banish_up--,'),
         ('o=a.perksLeft,i=c=>(a.perksMax[c]??0)>0,r=i("reroll")',
          'o=survivorFreeCardActions(a),i=c=>(a.perksMax[c]??0)>0||o[c]===Infinity,r=i("reroll")'),
         ('${a.left!==void 0?`<small>${a.left}</small>`:""}',
          '${a.left!==void 0?`<small>${a.left===Infinity?"∞":a.left}</small>`:""}'),
         ('title:d("Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano."),run:s',
-         'title:survivorNormalRun(a)?"依目前職業的技能設定自動選卡":'
+         'title:survivorCardRun(a)?"依目前職業的技能設定自動選卡":'
          'd("Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano."),run:s'),
         ('const k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]])]);',
          'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&(!n||typeof survivorParty!=="undefined"&&survivorParty?.active())&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map),re.loadSheets([...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
@@ -2074,22 +2074,22 @@ function survivorOriginalMvpBrain(enemy){
         ('if(j.autoChest){const B=N(T);', 'if(survivorAutoChest(j,T))return;if(j.autoChest){const B=N(T);'),
         ('R=()=>{j.autoChest=!0;const B=j.hand&&"chest"in j.hand?j.hand.chest:T,U=N(B);',
          'R=()=>{const B=j.hand&&"chest"in j.hand?j.hand.chest:T;'
-         'if(survivorNormalRun(j)){survivorUi.update({autoCards:true});j.autoPick=!0;survivorAutoChest(j,B);return}'
+         'if(survivorCardRun(j)){survivorUi.update({autoCards:true});j.autoPick=!0;survivorAutoChest(j,B);return}'
          'j.autoChest=!0;const U=N(B);'),
         ('return{banished:this.banishedItems,focused:this.focusedItems,useless:this.uselessItems()}',
          'return{banished:survivorChestBans(this),focused:this.focusedItems,useless:this.uselessItems()}'),
         ('rerollChest(e=[]){return this.perksLeft.reroll<=0?null:(this.perksLeft.reroll--,',
-         'rerollChest(e=[]){const free=survivorNormalRun(this);return !free&&this.perksLeft.reroll<=0?null:(free||this.perksLeft.reroll--,'),
+         'rerollChest(e=[]){const free=survivorCardRun(this);return !free&&this.perksLeft.reroll<=0?null:(free||this.perksLeft.reroll--,'),
         ('if(this.perksLeft.reroll_card<=0||!this.canRerollChestCard(e))',
-         'if(!survivorNormalRun(this)&&this.perksLeft.reroll_card<=0||!this.canRerollChestCard(e))'),
+         'if(!survivorCardRun(this)&&this.perksLeft.reroll_card<=0||!this.canRerollChestCard(e))'),
         ('return n&&this.perksLeft.reroll_card--,n}banishChestCard',
-         'return n&&!survivorNormalRun(this)&&this.perksLeft.reroll_card--,n}banishChestCard'),
+         'return n&&!survivorCardRun(this)&&this.perksLeft.reroll_card--,n}banishChestCard'),
         ('banishChestCard(e,t){return this.perksLeft.banish<=0?null:(this.perksLeft.banish--,',
-         'banishChestCard(e,t){const free=survivorNormalRun(this);return !free&&this.perksLeft.banish<=0?null:(free||this.perksLeft.banish--,'),
+         'banishChestCard(e,t){const free=survivorCardRun(this);return !free&&this.perksLeft.banish<=0?null:(free||this.perksLeft.banish--,'),
         ('i=a.perksLeft,r=u=>(a.perksMax[u]??0)>0,l=r("reroll")',
          'i=survivorFreeCardActions(a),r=u=>(a.perksMax[u]??0)>0||i[u]===Infinity,l=r("reroll")'),
         ('title:d("Elige este y todos los siguientes cofres al azar, sin parar la partida. Las habilidades siguen a mano."),run:n',
-         'title:survivorNormalRun(a)?"依目前職業的設定自動選技能與寶箱卡":'
+         'title:survivorCardRun(a)?"依目前職業的設定自動選技能與寶箱卡":'
          'd("Elige este y todos los siguientes cofres al azar, sin parar la partida. Las habilidades siguen a mano."),run:n'),
         ('WL(e.upgrade,o,n.countUnit(),n.speedKey(),n.durNote)',
          'survivorAspectPreview(a,n,e.upgrade)'),
@@ -3205,7 +3205,7 @@ for (const [id, node] of Object.entries(Js)) {
     html = re.sub(r'<!-- arriba a la derecha \(splash\.ts\):.*?-->', '', html, count=1, flags=re.S)
     html = html.replace('property="og:image:width" content="1200"', 'property="og:image:width" content="512"')
     html = html.replace('property="og:image:height" content="630"', 'property="og:image:height" content="512"')
-    html = html.replace('<span class="sp-tag">BETA</span>', '<span class="sp-tag">單人版</span>')
+    html = html.replace('<span class="sp-tag">BETA</span>', '<span class="sp-tag">主城連線</span>' if cloud_url else '<span class="sp-tag">單人版</span>')
     html = html.replace("Geffen te espera", "開始遊戲")
     html = re.sub(
         r'<div class="sp-feat">[^\n]+</div>\s*<div class="sp-feat">[^\n]+</div>\s*<div class="sp-feat">[^\n]+</div>',
@@ -3284,7 +3284,8 @@ for (const [id, node] of Object.entries(Js)) {
         .solo-switch::after { content:""; width:29px; height:17px; flex:none; border-radius:10px; background:radial-gradient(circle at 9px 50%,white 6px,transparent 7px),#8092ab }
         .solo-switch[aria-checked="true"]::after { background:radial-gradient(circle at 20px 50%,white 6px,transparent 7px),#315bbb }
         #solo-battle-options .solo-sell-label { grid-template-columns:minmax(0,1fr); gap:3px; text-align:center; padding-top:2px; font-size:11px }
-        #solo-battle-options #solo-pace[aria-expanded="false"] ~ * { display:none }
+        #solo-battle-options.party-cards > :not(#solo-card-toggle) { display:none!important }
+        #solo-battle-options:not(.party-cards) #solo-pace[aria-expanded="false"] ~ * { display:none }
         #solo-pace::after { content:" ▴" }
         #solo-pace[aria-expanded="false"]::after { content:" ▾" }
         #solo-pace, #solo-battle-options .solo-view { width:100%; padding:4px 0; font:inherit; border-radius:5px; border:1px solid #95b1d5; background:#fff; color:#194f85; cursor:pointer; }
@@ -3366,7 +3367,7 @@ for (const [id, node] of Object.entries(Js)) {
         #solo-skill-reset { margin-top:8px; }
         </style></head>""",
     )
-    html = replace_once(html, '      </div>\n      <div id="skillbar"></div>', """        <div id="solo-battle-options" hidden aria-label="單人戰鬥設定">
+    html = replace_once(html, '      </div>\n      <div id="skillbar"></div>', """        <div id="solo-battle-options" hidden aria-label="戰鬥設定">
           <button id="solo-pace" type="button" aria-expanded="true" title="收合或展開戰鬥設定">ASPD</button>
           <button class="solo-view" type="button" popovertarget="solo-pace-list">攻速詳情</button>
           <label>倍速 <select id="solo-speed"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label>

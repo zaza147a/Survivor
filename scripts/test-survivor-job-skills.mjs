@@ -31,7 +31,7 @@ const scope = {
   re: {icons: new Map(Object.entries(manifest.icons))},
   coffeePlayImpact() {},
   H: {play: sound => playedSounds.push(sound)},
-  survivorNormalRun: () => false,
+  survivorCardRun: () => false,
   survivorBanned: (game, id) => game.blocked?.has(id) ?? false,
   coffeeBlocksUpgrade: (game, id) => game.upgradeBlocked?.has(id) ?? false,
   dt:64,

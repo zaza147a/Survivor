@@ -55,6 +55,9 @@ export function cloudClient({url,key},sessionStorage,request=fetch){
   }
   return {
     token,
+    async direct(recipient,message){
+      return call("/rest/v1/rpc/survivor_direct",{method:"POST",token:await token(),body:{recipient,message}});
+    },
     async trade(action,ticket,deal){
       return call("/rest/v1/rpc/survivor_trade",{method:"POST",token:await token(),body:{action,ticket,deal}});
     },
@@ -98,7 +101,7 @@ export function saveIdentity(payload){
 }
 
 export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSoloSave}){
-  let remote,linked=false,busy=false;
+  let remote,linked=false,busy=false,generation=0;
   const snapshot=text=>{
     const parsed=parseSoloSave(text);
     const payload=JSON.parse(text);
@@ -115,12 +118,14 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
     get busy(){return busy},
     get remote(){return remote},
     local,
-    pause(){linked=false;remote=undefined},
+    pause(){generation++;linked=false;remote=undefined},
     compare(){
       return exclusive(async()=>{
         linked=false;
         remote=undefined;
+        const started=generation;
         const row=await client.read();
+        if(started!==generation)throw new CloudConflict();
         if(row&&(!Number.isSafeInteger(row.revision)||row.revision<1))throw new CloudConflict();
         const saved=row?snapshot(JSON.stringify(row.payload)):null;
         if(saved&&!saved.count)throw Error("雲端存檔沒有角色，已停止同步。");
@@ -136,7 +141,9 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
         if(!next.count)throw Error("本機沒有角色，已停止上傳以保留雲端進度。");
         if(next.identity===remote?.identity){linked=true;return false}
         try{
+          const started=generation;
           const row=await client.write(next.payload,remote?.revision??0);
+          if(started!==generation)throw new CloudConflict();
           remote={...next,revision:row.revision,date:row.updated_at};
           linked=true;
           return true;
@@ -183,7 +190,8 @@ export function mountCloud(config,saveApi,inBattle){
   const dialog=document.getElementById("save-cloud"),form=el("auth"),status=el("status");
   const client=cloudClient(config,sessionStorage);
   const sync=cloudSync(client,localStorage,saveApi);
-  let loading=false,otherTab=false;
+  let loading=false,otherTab=false,recheckTimer;
+  const tabWarning="另一個分頁或遊戲視窗已修改存檔。請只保留要繼續玩的視窗，再按「重新比對」。";
   const summary=slot=>{
     const characters=JSON.parse(slot.payload.data["survivor-solo.characters.v1"]);
     const names=characters.slice(0,3).map(c=>c.name+" Lv."+(c.level??1)).join("、");
@@ -223,13 +231,14 @@ export function mountCloud(config,saveApi,inBattle){
     try{await fn()}catch(err){
       tell(err instanceof TypeError||err.name==="TimeoutError"?"無法連線，已保留本機進度。請稍後重試。":err.message,true);
     }finally{
-      if(otherTab){sync.pause();tell("其他分頁已修改遊戲資料。請關閉其他分頁，再重新比對。",true)}
+      if(otherTab){sync.pause();tell(tabWarning,true)}
       loading=false;
       render();
       schedule.resume();
     }
   }
   async function compare(){
+    clearTimeout(recheckTimer);
     otherTab=false;
     tell("正在讀取雲端存檔…");
     const row=await sync.compare();
@@ -238,7 +247,7 @@ export function mountCloud(config,saveApi,inBattle){
   function open(){
     render();
     dialog.showModal();
-    if(client.account&&!loading&&!sync.linked&&sync.remote!==undefined)task(compare);
+    if(client.account&&!loading&&!sync.linked&&!inBattle())task(compare);
     if(inBattle())tell("請先回到城鎮再上傳或讀取。");
   }
   el("open").onclick=el("settings").onclick=open;
@@ -283,6 +292,7 @@ export function mountCloud(config,saveApi,inBattle){
       }
     }else if(!confirm("尚未完成同步，登出後只會保留本機進度。確定登出嗎？"))return;
     schedule.cancel();
+    clearTimeout(recheckTimer);
     otherTab=false;
     sync.pause();
     form.reset();
@@ -320,14 +330,31 @@ export function mountCloud(config,saveApi,inBattle){
     if(dialog.open&&!loading)render();
     schedule.changed();
   });
+  // Give the other window's five-second backup time to finish. This only
+  // reads the cloud slot. A difference must never start an upload or restore.
+  function recheck(){
+    if(!otherTab||!client.account||inBattle())return;
+    if(loading||sync.busy){recheckTimer=setTimeout(recheck,500);return}
+    task(compare);
+  }
   window.addEventListener("storage",event=>{
-    if(client.account&&(!event.key||event.key.startsWith("survivor-solo."))){
-      otherTab=true;
-      schedule.cancel();
-      sync.pause();
-      tell("其他分頁已修改進度。請重新比對。",true);
-      render();
+    if(!client.account||event.storageArea!==localStorage||
+       (event.key!==null&&!saveApi.isSoloSaveKey(localStorage,event.key)))return;
+    // A restore removes and rewrites multiple keys before events are delivered.
+    if(sync.linked&&!sync.busy){
+      try{if(sync.local().identity===sync.remote.identity)return}catch{}
     }
+    otherTab=true;
+    schedule.cancel();
+    sync.pause();
+    tell(tabWarning,true);
+    render();
+    clearTimeout(recheckTimer);
+    recheckTimer=setTimeout(recheck,6500);
+  });
+  window.addEventListener("survivor-town-ready",recheck);
+  window.addEventListener("online",()=>{
+    if(client.account&&!loading&&!sync.busy&&!sync.linked&&!inBattle())task(compare);
   });
   for(const event of ["online","survivor-town-ready","survivor-settled"])
     window.addEventListener(event,schedule.now);
@@ -335,5 +362,6 @@ export function mountCloud(config,saveApi,inBattle){
   setInterval(schedule.now,60000);
   render();
   if(client.account)task(compare);
-  return {client,sync,render,ready:()=>!!client.account&&sync.linked&&!loading&&!otherTab};
+  return {client,sync,render,open,checking:()=>otherTab||loading||sync.busy,
+    ready:()=>!!client.account&&sync.linked&&!loading&&!otherTab&&!sync.busy};
 }

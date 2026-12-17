@@ -576,7 +576,7 @@ test("hidden battles consume real steps once, respect pause, level choices and s
    if(++ticks===stopAt)this.state="levelup";
  }};
  const env={W:game,document:{hidden:false},Be:{autoPause:false},er:false,qc:2,Is:{STEP:1/60},
-   performance:{now:()=>now},survivorNormalRun:()=>true,survivorUi:{preferences:{autoCards:false}},
+   performance:{now:()=>now},survivorNormalRun:()=>true,survivorCardRun:()=>true,survivorUi:{preferences:{autoCards:false}},
    _c:()=>game.state="paused",NV(){},setTimeout(fn){tasks.set(++next,fn);return next},clearTimeout(id){tasks.delete(id)}};
  runInNewContext(clock,env);
  const show=hidden=>{env.document.hidden=hidden;env.survivorClockVisibility()};
@@ -631,4 +631,23 @@ test("wall corners block impacts, chests stay on this side and smart movement ab
   assert.notEqual(soloMovement(game,"smart").y,1);
   game.time=7;
   assert.equal(soloMovement(game,"smart").y,1);
+});
+
+test("party cards use personal exclusions and unlimited actions without solo speed or retry",async()=>{
+  const {readFileSync}=await import("node:fs");
+  const {runInNewContext}=await import("node:vm");
+  const source=readFileSync(new URL("./survivor-solo-runtime.js",import.meta.url),"utf8");
+  const section=(a,b)=>source.slice(source.indexOf("function "+a+"("),source.indexOf("function "+b+"("));
+  const preferences={skillRules:{mage:{fire:{banned:true}}},chestRules:{mage:{p_cd:{banned:true}}}};
+  const env={survivorUi:{preferences},soloRules,soloAllowsSkill,soloChestBans,survivorPriorityId:id=>id,
+    coffeeTrainingId:"training",pt:{arena:{arena:true}}};
+  runInNewContext(section("survivorNormalRun","survivorMount")+section("survivorBanned","survivorChooseLevelCard")+
+    section("survivorChestBans","survivorChooseChestCard"),env);
+  const game={stageId:"prontera",coop:{},classDef:{id:"mage"},banished:new Set(),banishedItems:new Set(),
+    runItems:{slots:new Map()},perksLeft:{reroll:0}};
+  assert.equal(env.survivorNormalRun(game),false);
+  assert.equal(env.survivorBanned(game,"fire"),true);
+  assert.equal(env.survivorChestBans(game).has("p_cd"),true);
+  for(const key of ["reroll","reroll_card","banish","banish_up"])assert.equal(env.survivorFreeCardActions(game)[key],Infinity);
+  for(const stageId of ["training","arena"])assert.equal(env.survivorFreeCardActions({...game,stageId}).reroll,0);
 });

@@ -13,30 +13,26 @@ body.in-lobby #sv-room-open{display:block}
 #sr-note{color:#184994;font-weight:600}
 #sr-peer-offer{border-top:1px solid #cbdbf5;padding:10px 0}
 </style>
-<button type="button" class="ro-btn" id="sv-room-open">好友連線</button>
-<dialog id="sv-room" aria-label="好友連線">
-<strong>普隆德拉 · 好友連線</strong>
+<button type="button" class="ro-btn" id="sv-room-open">主城玩家</button>
+<dialog id="sv-room" aria-label="主城玩家與隊伍">
+<strong>普隆德拉 · 玩家與隊伍</strong>
 <button type="button" class="ro-btn small" style="float:right" id="sr-close">關閉</button>
 <p role="status" id="sr-note"></p>
-<section id="sr-connect">
-<label>房間碼<input id="sr-code" maxlength="32" autocomplete="off" placeholder="貼上隊長分享的房間碼"></label>
-<button class="ro-btn primary" id="sr-create">建立房間</button>
-<button class="ro-btn" id="sr-join">加入房間</button>
-<small>先連結雲端存檔。房間碼只分享給信任的朋友。使用本機舊存檔可能造成重複物品。</small>
+<button type="button" class="ro-btn small" id="sr-cloud">檢查雲端存檔</button>
+<section id="sr-contact" hidden>
+<label>主城玩家<select id="sr-target"></select></label>
+<button class="ro-btn primary" id="sr-invite">邀請組隊</button>
+<button class="ro-btn" id="sr-request">邀請交易</button>
+<small>選取主城玩家即可邀請組隊。交易請先走近對方，不必同隊。</small>
 </section>
 <section id="sr-members" hidden>
+<strong>我的隊伍</strong>
 <p id="sr-list"></p>
-<button class="ro-btn" id="sr-copy">複製房間碼</button>
-<button class="ro-btn" id="sr-leave">離開房間</button>
+<button class="ro-btn" id="sr-leave">離開隊伍</button>
 <label>隊伍副本<select id="sr-map"></select></label>
 <button class="ro-btn" id="sr-ready">準備</button>
 <button class="ro-btn primary" id="sr-start">出發</button>
 <small>全員準備後由隊長出發。請保持分頁開啟。</small>
-</section>
-<section id="sr-contact" hidden>
-<label>面對面交易<select id="sr-target"></select></label>
-<button class="ro-btn" id="sr-request">邀請交易</button>
-<small>靠近主城中的隊友後即可邀請。</small>
 </section>
 <section id="sr-swap" hidden>
 <strong id="sr-title"></strong>

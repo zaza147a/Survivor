@@ -1,8 +1,10 @@
-// Only a random invitation code is shared. Auth tokens stay on the socket join.
+// City movement, account inboxes and combat use separate private channels.
+export const PLAZA="00000000000000000000000000000001";
 export function connectRoom(config,token,code,onData,onState){
-  if(!/^[a-f0-9]{32}$/.test(code))throw Error("房間碼格式錯誤");
-  const topic="realtime:survivor:"+code;
-  let ws,seq=0,closed=false,online=false,heartbeat,retry,watchdog;
+  const inbox=/^inbox:[a-f0-9-]{36}$/.test(code);
+  if(!inbox&&!/^[a-f0-9]{32}$/.test(code))throw Error("無效的連線識別碼");
+  const topic=inbox?"realtime:survivor-"+code:"realtime:survivor:"+code;
+  let ws,seq=0,closed=false,online=false,heartbeat,retry,watchdog,lastPacket;
   const push=(event,payload,target=topic)=>{
     if(ws?.readyState!==1)return false;
     ws.send(JSON.stringify({topic:target,event,payload,ref:String(++seq)}));
@@ -17,14 +19,19 @@ export function connectRoom(config,token,code,onData,onState){
       watchdog=setTimeout(()=>ws.close(),12000);
       ws.onopen=()=>push("phx_join",{access_token,config:{private:true,broadcast:{ack:false,self:false},presence:{enabled:false},postgres_changes:[]}});
       ws.onmessage=e=>{
+        if(closed)return;
         let msg;
         try{msg=JSON.parse(e.data)}catch{return}
+        lastPacket=Date.now();
         if(msg.topic!==topic)return;
         if(msg.event==="phx_error"||msg.event==="phx_close"||msg.payload?.status==="error"){ws.close();return}
         if(msg.event==="phx_reply"&&!online&&msg.payload.status==="ok"){
           clearTimeout(watchdog);
           online=true;
-          heartbeat=setInterval(()=>push("heartbeat",{},"phoenix"),20000);
+          heartbeat=setInterval(()=>{
+            if(Date.now()-lastPacket>35000)ws.close();
+            else push("heartbeat",{},"phoenix");
+          },10000);
           onState(true);
         }
         if(online&&msg.event==="broadcast"&&msg.payload?.event==="play")onData(msg.payload.payload);
@@ -33,7 +40,7 @@ export function connectRoom(config,token,code,onData,onState){
         online=false;
         clearInterval(heartbeat);
         clearTimeout(watchdog);
-        if(!closed){onState(false);retry=setTimeout(join,3500)}
+        if(!closed){onState(false);retry=setTimeout(join,1500)}
       };
     }catch{if(!closed){onState(false);retry=setTimeout(join,5000)}}
   }
@@ -43,7 +50,7 @@ export function connectRoom(config,token,code,onData,onState){
   },240000);
   return {
     send(payload){return online&&push("broadcast",{type:"broadcast",event:"play",payload})},
-    close(){closed=true;online=false;clearInterval(refresh);clearTimeout(retry);ws?.close()}
+    close(){clearTimeout(watchdog);closed=true;online=false;clearInterval(refresh);clearTimeout(retry);ws?.close()}
   };
 }
 
@@ -60,4 +67,9 @@ export function dealTerms(a,b){
     throw Error("交易內容無效");
   if(!a.item&&!b.item&&!a.zeny&&!b.zeny)throw Error("請放入裝備或 Zeny");
   return [a,b].sort((x,y)=>x.user<y.user?-1:1);
+}
+
+export function matchesRoster(roster,members){
+  return Array.isArray(members)&&members.length===roster.size&&
+    new Set(members.map(p=>p?.mid)).size===roster.size&&members.every(p=>roster.has(p?.mid));
 }

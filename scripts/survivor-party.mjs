@@ -1,4 +1,4 @@
-import {connectRoom,near,tradable,dealTerms,accountKey} from "./survivor-room.mjs";
+import {PLAZA,matchesRoster,connectRoom,near,tradable,dealTerms,accountKey} from "./survivor-room.mjs";
 
 export function mountParty(config,cloud,game){
   const {client,sync}=cloud;
@@ -6,145 +6,203 @@ export function mountParty(config,cloud,game){
   const dialog=document.getElementById("sv-room"),open=document.getElementById("sv-room-open");
   const note=text=>el("note").textContent=text;
   const peers=new Map(), me=crypto.getRandomValues(new Uint32Array(1))[0]||1;
-  let room,code,host,online=false,ready=false,city,hero,swap,link,trip,stage="prontera",lastMove="",lastHello=0;
-  const self=()=>city&&hero?{mid:me,id:me,name:hero.name,user:client.account?.id,look:game.look(hero),
-    ...position(),ready,leader:host===me,stage,free:!swap}:null;
+  let room,inbox,user,host,online=false,ready=false,city,hero,swap,link,trip,stage="prontera",lastMove="",lastHello=0;
+  let pending,launching=false,outbox=Promise.resolve();
+  const roster=new Set(),invites=new Map();
+  const self=()=>city&&hero?{mid:me,id:me,name:hero.name,user,look:game.look(hero),
+    ...position(),ready,captain:host,stage,free:!swap&&!launching}:null;
   function position(){
     const p=city.player;
     return {x:Math.round(p.x),y:Math.round(p.y),f:game.facing(p)};
   }
-  const send=(type,body={})=>room?.send({...body,type,from:me});
+  function send(type,body={}){
+    const message={...body,type,from:me};
+    if(["hello","move","leave"].includes(type))return room?.send(message);
+    const recipient=peers.get(body.to)?.user;
+    if(!recipient)return false;
+    const sender=user;
+    return outbox=outbox.then(async()=>{
+      if(client.account?.id!==sender)return false;
+      await client.direct(recipient,message);
+      return true;
+    }).catch(()=>{note("訊息未送達，請稍後重試。");return false});
+  }
   function hello(reply=false){
     if(!online||!city)return;
     lastHello=Date.now();
     send("hello",{player:self(),reply});
   }
+  function resetTeam(){
+    host=pending=null;ready=false;roster.clear();invites.clear();
+  }
+  function updateTeam(){
+    ready=false;
+    if(roster.size<2)resetTeam();
+    else for(const to of roster)if(to!==me)send("team",{to,ids:[...roster],stage});
+    hello();render();
+  }
   function forget(id){
-    peers.delete(id);
+    peers.delete(id);invites.delete(id);
     if(city){city.others.get(id)?.destroy();city.others.delete(id)}
-    if(swap?.peer.mid===id)cancel("隊友已離開");
-    if(host===id){host=null;ready=false;note("隊長已離開，請重新建立房間。")}
+    if(swap?.peer.mid===id)cancel("對方已離開");
+    if(host===id){resetTeam();note("隊長已離開。");hello()}
+    else if(host===me&&roster.delete(id))updateTeam();
     render();
   }
+  const team=()=>[...roster].map(id=>id===me?self():peers.get(id));
+  const canStart=()=>online&&host===me&&roster.size>1&&team().every(p=>p?.captain===me&&p.free&&p.ready&&p.stage===stage);
   function render(){
-    const active=!!room,leader=me===host;
-    open.textContent=active?(online?"好友 · "+(peers.size+1)+" 人":"重新連線中"):"好友連線";
-    el("connect").hidden=active||!!swap;
-    el("members").hidden=el("contact").hidden=!active||!!swap;
-    if(!active||swap||!city)return;
-    const all=[self(),...peers.values()];
-    el("list").textContent=all.map(p=>(host===p.mid?"隊長 ":"")+p.name+(p.mid===me?"（你）":"")+(p.ready?" ✓":"")).join("\n");
-    el("map").disabled=!leader;
+    const leader=me===host;
+    open.textContent=room?(online?"主城 · "+(peers.size+1)+" 人":"主城連線中"):"主城玩家";
+    el("cloud").hidden=!!swap;
+    el("members").hidden=!host||!!swap;
+    el("contact").hidden=!online||!!swap;
+    if(!online||swap||!city)return;
+    el("list").textContent=team().map(p=>p?(host===p.mid?"隊長 ":"")+p.name+(p.mid===me?"（你）":"")+(p.ready?" ✓":""):"連線中").join("\n");
+    el("map").disabled=!leader||launching;
     el("map").value=stage;
     el("ready").textContent=ready?"取消準備":"準備";
-    el("ready").disabled=!online||!host;
+    el("leave").disabled=el("ready").disabled=!host||launching;
     el("start").hidden=!leader;
-    el("start").disabled=!online||all.length<2||!all.every(p=>p.ready&&p.free&&p.stage===stage);
+    el("start").disabled=!canStart();
     const target=el("target"),previous=target.value;
-    const options=[...peers.values()].filter(p=>near(position(),p)&&p.free);
+    const options=[...peers.values()];
     const signature=JSON.stringify(options.map(p=>[p.name,p.mid]));
     if(target.dataset.list!==signature){
       target.dataset.list=signature;
       target.replaceChildren(...options.map(p=>new Option(p.name,String(p.mid))));
       if(options.some(p=>String(p.mid)===previous))target.value=previous;
     }
-    el("request").disabled=!options.length||!online;
+    const p=peers.get(Number(target.value));
+    el("request").disabled=ready||!p?.free||p.ready||!near(position(),p)||!!request;
+    el("invite").disabled=ready||!!pending||!!host&&!leader||!p?.free||!!p.captain||invites.has(p.mid);
   }
   function leave(){
     if(swap)cancel("交易已取消");
-    send("leave");room?.close();room=null;online=ready=false;
-    host=null;city?.clearOthers();peers.clear();render();
+    send("leave",{depart:!!trip});room?.close();inbox?.close();room=inbox=user=request=null;
+    online=launching=false;resetTeam();city?.clearOthers();peers.clear();render();
   }
-  function enter(leader){
-    if(!cloud.ready())return note("請先登入並同步雲端存檔，再回主城連線。");
-    code=leader?crypto.randomUUID().replaceAll("-",""):el("code").value.trim().toLowerCase();
-    if(!/^[a-f0-9]{32}$/.test(code))return note("請輸入完整的 32 碼房間碼。");
-    host=leader?me:null;
-    note("正在連接私人房間…");
-    room=connectRoom(config,client.token,code,receive,connected=>{
-      online=connected;
+  function enter(){
+    if(room||!city||!client.account)return;
+    user=client.account.id;
+    let publicUp=false,privateUp=false;
+    function state(){
+      online=publicUp&&privateUp;
       if(!online){
-        ready=false;city?.clearOthers();peers.clear();
+        resetTeam();city?.clearOthers();peers.clear();
         if(swap)cancel("已斷線，請重新確認");
       }
-      note(connected?"已連線，請只分享給信任的朋友。":"連線中斷，正在重試…");
-      hello();if(link&&connected)send("battleJoin",{trip:trip.id});
-      render();
-    });
+      note(online?"點選角色或從名單選取玩家。":"主城連線中…");
+      hello();render();
+    }
+    room=connectRoom(config,client.token,PLAZA,receive,v=>{publicUp=v;state()});
+    inbox=connectRoom(config,client.token,"inbox:"+user,data=>{
+      const m=data?.message;
+      if(online&&city&&m?.to===me&&data.sender&&peers.get(m.from)?.user===data.sender)receivePrivate(m);
+    },v=>{privateUp=v;state()});
     render();
   }
   open.onclick=()=>{
     if(!city)return;
-    if(!room)note("建立房間或輸入朋友的房間碼。");
+    enter();
+    if(!room)note("請登入雲端帳號，即可加入共用主城。");
     if(!el("map").options.length)for(const [id,name] of game.stages())el("map").add(new Option(name,id));
     render();dialog.showModal();
   };
-  el("create").onclick=()=>enter(true);
-  el("join").onclick=()=>enter(false);
-  el("copy").onclick=async()=>{
-    try{await navigator.clipboard.writeText(code);note("房間碼已複製。")}catch{note(code)}
+  el("target").onchange=render;
+  el("cloud").onclick=()=>{if(!swap){dialog.close();cloud.open()}};
+  el("invite").onclick=()=>{
+    const to=Number(el("target").value),ticket=crypto.randomUUID();
+    invites.set(to,{ticket,until:Date.now()+30000});
+    send("invite",{to,ticket});note("已送出組隊邀請。");render();
   };
-  el("leave").onclick=()=>{leave();note("已離開房間。")};
+  el("leave").onclick=()=>{
+    if(host===me){for(const to of roster)if(to!==me)send("disband",{to})}
+    else send("drop",{to:host});
+    resetTeam();hello();render();note("已離開隊伍。");
+  };
   el("close").onclick=()=>swap?cancel("已取消交易"):dialog.close();
   dialog.oncancel=e=>{if(swap){e.preventDefault();cancel("已取消交易")}};
   el("map").onchange=()=>{
-    stage=el("map").value;ready=false;
-    for(const p of peers.values())p.ready=false;
-    hello();render();
+    stage=el("map").value;
+    updateTeam();
   };
   el("ready").onclick=()=>{
     if(!ready&&(!cloud.ready()||!game.allowed(hero,stage)))return note("請先完成同步、結束續戰並確認關卡條件。");
     ready=!ready;hello();render();
   };
-  el("start").onclick=()=>{
-    if(host!==me||!ready||swap||!peers.size||![...peers.values()].every(p=>p.free&&p.ready&&p.stage===stage))return;
-    const members=[self(),...peers.values()].map(({mid,name,look})=>({mid,name,look}));
+  el("start").onclick=async()=>{
+    if(!cloud.ready())return note("請先確認雲端同步狀態。");
+    if(!canStart())return;
+    const members=team().map(({mid,name,look})=>({mid,name,look}));
     const id=crypto.randomUUID();
-    if(send("start",{id,stage,members}))start(id,members);
+    launching=true;render();
+    const sent=await Promise.all(members.slice(1).map(p=>send("start",{to:p.mid,id,stage,members})));
+    launching=false;
+    if(sent.every(Boolean)&&host===me)start(id,members);
+    else note("副本通知失敗，請重新組隊。");
+    render();
   };
   function start(id,members){
-    if(!ready||!city||swap||!members.some(m=>m.mid===me)||!game.allowed(hero,stage))return;
+    if(!ready||!city||swap||!sync.linked||!game.allowed(hero,stage)||!matchesRoster(roster,members))return;
     trip={id,members,host};
     ready=false;dialog.close();
     game.start(hero,stage,members);
   }
   function receive(m){
-    if(!m||!Number.isSafeInteger(m.from)||m.from===me||m.to&&m.to!==me)return;
-    const id=m.from;
-    if(m.trip&&m.trip===trip?.id&&link&&trip.members.some(p=>p.mid===id)){
-      link.receive(m);return;
-    }
-    if(!city)return;
-    const p=peers.get(id);
+    if(!online||!city||!Number.isSafeInteger(m?.from)||m.from===me)return;
+    const id=m.from,p=peers.get(id);
     if(m.type==="hello"){
       const q=m.player;
-      if(q?.mid!==id||q.id!==id||!q.look||!q.user||q.user===client.account?.id||typeof q.name!=="string"||!Number.isFinite(q.x)||!Number.isFinite(q.y))return;
+      if(q?.mid!==id||q.id!==id||!q.look||typeof q.user!=="string"||q.user===user||p&&p.user!==q.user||typeof q.name!=="string"||!Number.isFinite(q.x)||!Number.isFinite(q.y))return;
       q.name=q.name.replace(/[<>&"']/g,"").slice(0,24);
-      if(q.leader&&(!host||host===id)){
-        host=id;
-        if(stage!==q.stage){ready=false;stage=q.stage}
-      }
       peers.set(id,{...q,last:Date.now()});
       if(!p)city.addOther(q);
       else if(JSON.stringify(q.look)!==JSON.stringify(p.look))city.others.get(id)?.setLook(q.look);
       city.others.get(id)?.push(q.x,q.y,q.f);
-      if(!m.reply)hello(true);
+      if(!p&&!m.reply)hello(true);
       render();return;
     }
     if(!p)return;
-    if(m.type==="leave")return forget(id);
+    if(m.type==="leave"){
+      if(m.depart)setTimeout(()=>{if(peers.get(id)===p)forget(id)},2500);
+      else forget(id);
+    }
     if(m.type==="move"&&Number.isFinite(m.x)&&Number.isFinite(m.y)){
       Object.assign(p,{x:m.x,y:m.y,last:Date.now()});
       city.others.get(id)?.push(m.x,m.y,m.f);
       render();
     }
-    if(m.type==="start"&&host===id&&stage===m.stage&&Array.isArray(m.members))start(m.id,m.members);
-    if(m.type==="ask"&&!swap&&!ready&&near(position(),p)){
+  }
+  function receivePrivate(m){
+    const id=m.from,p=peers.get(id);
+    if(m.type==="invite"){
+      const ok=!host&&!pending&&!swap&&!ready&&confirm(p.name+" 邀請你組隊，是否接受？");
+      if(ok){pending={id,until:Date.now()+30000};invites.clear();open.click()}
+      send("reply",{to:id,ticket:m.ticket,ok});render();
+    }
+    if(m.type==="reply"){
+      const offer=invites.get(id);
+      if(!offer||offer.ticket!==m.ticket||Date.now()>offer.until)return;
+      invites.delete(id);
+      if(!m.ok||host&&host!==me||pending||launching||swap||ready){note("組隊邀請未成立。");render();return}
+      host=me;roster.add(me);roster.add(id);updateTeam();note(p.name+" 已加入隊伍。");
+    }
+    if(m.type==="team"&&(host===id||pending?.id===id)&&Array.isArray(m.ids)&&m.ids.includes(me)&&m.ids[0]===id){
+      pending=null;host=id;ready=false;stage=m.stage;
+      roster.clear();for(const mid of m.ids)roster.add(mid);
+      hello();render();note("請確認關卡並按準備。");
+    }
+    if(m.type==="drop"&&host===me&&roster.delete(id))updateTeam();
+    if(m.type==="disband"&&host===id){resetTeam();hello();render();note("隊伍已解散。")}
+    if(m.type==="start"&&host===id&&stage===m.stage&&/^[a-f0-9-]{36}$/.test(m.id))start(m.id,m.members);
+    if(m.type==="ask"){
+      if(swap||ready||!cloud.ready()||!near(position(),p))return send("decline",{to:id});
       if(!confirm(p.name+" 想和你交易，是否接受？"))return send("decline",{to:id});
       begin(p,m.ticket);
     }
     if(request?.id===id&&(m.type==="decline"||m.type==="cancel"&&m.ticket===request.ticket)){
-      request=null;note("對方未接受交易，請確認距離與同步狀態。");
+      request=null;render();note("對方未接受交易，請確認距離與同步狀態。");
     }
     if(m.type==="accept"&&!swap&&request?.ticket===m.ticket&&request.id===id&&Date.now()<request.until)begin(p,m.ticket,true);
     if(!swap||swap.peer.mid!==id||m.ticket!==swap.ticket)return;
@@ -160,10 +218,11 @@ export function mountParty(config,cloud,game){
   let request;
   el("request").onclick=()=>{
     const id=Number(el("target").value),p=peers.get(id);
+    if(!cloud.ready())return note("請先完成雲端同步。");
     if(ready)return note("請先取消副本準備。");
     if(!near(position(),p)||!p.free)return;
     request={id,ticket:crypto.randomUUID(),until:Date.now()+30000};
-    send("ask",{to:id,ticket:request.ticket});note("等待 "+p.name+" 接受邀請…");
+    render();send("ask",{to:id,ticket:request.ticket});note("等待 "+p.name+" 接受邀請…");
   };
   const describe=i=>i?game.item(i)+" · 精煉 +"+(i.refine??0)+" · 品質 "+(i.quality??0)+
     "\n卡槽 "+(i.cards?.join(" / ")||"無")+" · 詞條 "+JSON.stringify(i.affixes??[]):"無裝備";
@@ -277,13 +336,16 @@ export function mountParty(config,cloud,game){
     swap=null;el("swap").hidden=true;note(reason);render();hello();
   }
   setInterval(()=>{
-    if(!room)return;
-    if(!client.account||!sync.linked&&!swap&&!link&&!sync.busy)return leave();
+    if(room&&user!==client.account?.id)leave();
+    if(!room)return enter();
+    if(!sync.linked&&ready){ready=false;hello();render()}
     if(!online||!city)return;
     const now=Date.now(),pos=position(),key=JSON.stringify(pos);
-    if(request&&now>=request.until){request=null;note("交易邀請已逾時。")}
+    for(const [id,v] of invites)if(now>v.until){invites.delete(id);note("組隊邀請已逾時。");render()}
+    if(pending&&now>pending.until){pending=null;note("組隊邀請已逾時。");render()}
+    if(request&&now>=request.until){request=null;render();note("交易邀請已逾時。")}
     if(key!==lastMove){lastMove=key;send("move",pos);render()}
-    if(now-lastHello>10000)hello();
+    if(now-lastHello>8000)hello();
     for(const [id,p] of peers)if(now-p.last>26000)forget(id);
     if(swap){
       if(now>swap.until||!near(pos,peers.get(swap.peer.mid))||now-(peers.get(swap.peer.mid)?.last??0)>12000)cancel("離開交易距離或等待逾時。");
@@ -295,33 +357,52 @@ export function mountParty(config,cloud,game){
     select(id){
       const p=peers.get(id);
       if(!city||!p)return false;
-      open.click();
-      if(!near(position(),p))note("請先走近 "+p.name+" 再邀請交易。");
-      else if(!p.free)note("對方正在交易中。");
-      else{el("target").value=String(id);note("已選取 "+p.name+"，按「邀請交易」開始。")}
+      open.click();el("target").value=String(id);render();
+      note("已選取 "+p.name+(near(position(),p)?"，可邀請組隊或交易。":"，可邀請組隊。交易請先走近對方。"));
       return true;
     },
     active:()=>!!trip,
-    town(c,h){city=c;hero=h;ready=false;peers.clear();lastMove="";hello();render()},
-    exit(){if(swap)cancel("離開主城");if(!trip)send("leave");city=hero=null;peers.clear();dialog.close()},
+    town(c,h){city=c;hero=h;ready=false;peers.clear();lastMove="";enter();hello();render()},
+    exit(){leave();city=hero=null;dialog.close()},
     battle(on){
       if(!trip)throw Error("隊伍已解散");
       const members=trip.members.filter(m=>m.mid!==me);
       const seen=new Map(),queue=[];
-      const transmit=(type,data={})=>send(type,{trip:trip.id,...data});
-      const flush=()=>{if(queue.length)transmit("frames",{frames:queue.splice(0)})};
+      let connected=false,lastSend=0;
+      const socket=connectRoom(config,client.token,trip.id.replaceAll("-",""),m=>{
+        if(m?.trip===trip?.id&&(!m.to||m.to===me)&&members.some(p=>p.mid===m.from))link?.receive(m);
+      },ok=>{
+        connected=ok;
+        on.status(ok?"online":"offline");
+        if(ok){
+          for(const id of seen.keys())seen.set(id,Date.now());
+          transmit("battleJoin");
+        }
+      });
+      const transmit=(type,data={})=>{
+        lastSend=Date.now();
+        return socket.send({type,from:me,trip:trip.id,...data});
+      };
+      function flush(){
+        while(connected&&queue.length){
+          if(!transmit("frames",{frames:queue.slice(0,16)}))break;
+          queue.splice(0,16);
+        }
+      }
       const timer=setInterval(()=>{
+        if(!connected)return;
         flush();
-        for(const [id,last] of seen)if(Date.now()-last>12000){
+        if(Date.now()-lastSend>3000)transmit("pulse");
+        for(const [id,last] of seen)if(Date.now()-last>45000){
           seen.delete(id);on.leave(id);
         }
       },100);
       link={
-        send(d){queue.push(d);return true},
+        send(d){if(queue.length>=200)queue.shift();queue.push(d);return true},
         say(text){return transmit("chat",{text})},
         receive(m){
           if(m.type==="battleExit"){seen.delete(m.from);on.leave(m.from);return}
-          if(!seen.has(m.from)){
+          if(!seen.has(m.from)||m.type==="battleJoin"){
             on.join(members.find(p=>p.mid===m.from));
           }
           seen.set(m.from,Date.now());
@@ -331,10 +412,10 @@ export function mountParty(config,cloud,game){
         },
         close(){
           if(link!==this)return;
-          clearInterval(timer);flush();transmit("battleExit");link=trip=null;
+          clearInterval(timer);flush();transmit("battleExit");socket.close();link=trip=null;
         }
       };
-      on.welcome(me,trip.host,[]);on.status("online");transmit("battleJoin");
+      on.welcome(me,trip.host,[]);
       return link;
     }
   };

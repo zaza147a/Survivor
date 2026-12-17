@@ -313,16 +313,19 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
   return ZERO;
 }
 
-function saveKeys(storage) {
-  const ownCharacters = new Set();
+export function isSoloSaveKey(storage,key) {
+  if (!SAVES.test(key)) return false;
+  if (!key.startsWith("ro-survivors.")) return true;
+  const id = key.split(".").at(-1);
   try {
-    for (const character of JSON.parse(storage.getItem(CHARACTERS) ?? "[]")) {
-      if (character?.id) ownCharacters.add(character.id);
-    }
+    return JSON.parse(storage.getItem(CHARACTERS) ?? "[]").some(character => character?.id === id);
   } catch {}
+  return false;
+}
+
+function saveKeys(storage) {
   return Array.from({length: storage.length}, (_, i) => storage.key(i))
-    .filter(key => key && SAVES.test(key) &&
-      (!key.startsWith("ro-survivors.") || ownCharacters.has(key.split(".").at(-1))));
+    .filter(key => key && isSoloSaveKey(storage,key));
 }
 
 export function exportSoloSave(storage) {

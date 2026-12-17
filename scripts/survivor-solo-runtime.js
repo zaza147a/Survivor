@@ -114,7 +114,11 @@ function survivorStarterJob(job) {
 }
 
 function survivorNormalRun(game) {
-  return !!survivorUi && !!game && !game.story && !game.endless && !game.coop
+  return survivorCardRun(game) && !game.coop;
+}
+
+function survivorCardRun(game) {
+  return !!survivorUi && !!game && !game.story && !game.endless
     && !game.replayMoves && game.stageId !== coffeeTrainingId && !pt[game.stageId]?.arena;
 }
 
@@ -127,7 +131,7 @@ function survivorMount() {
       if (survivorNormalRun(W) && W.state !== "over") oW(speed);
     },
     onCards(enabled) {
-      if (!survivorNormalRun(W) || W.state === "over") return;
+      if (!survivorCardRun(W) || W.state === "over") return;
       W.autoPick = enabled;
       if (!enabled || W.state !== "levelup") return;
       if (W.hand?.level?.length) survivorAutoLevel(W, W.hand.level);
@@ -175,11 +179,12 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
   survivorBindFieldSelector(game);
   survivorBindHindsightSelector(game);
   const normal = survivorNormalRun(game);
-  document.getElementById("solo-battle-options").hidden = !normal;
+  const panel = document.getElementById("solo-battle-options");
+  panel.hidden = !survivorCardRun(game);
+  panel.classList.toggle("party-cards", !!game.coop);
+  if (!panel.hidden) game.autoPick = survivorUi.preferences.autoCards;
   if (!normal) return;
-  const {speed, autoCards} = survivorUi.preferences;
-  oW(speed);
-  game.autoPick = autoCards;
+  oW(survivorUi.preferences.speed);
   survivorClockStart(game,retrySeconds);
 }
 
@@ -261,14 +266,14 @@ function survivorPreferredSkill(game, offers, idOf) {
 }
 
 function survivorBanned(game, id) {
-  if (!survivorNormalRun(game)) return false;
+  if (!survivorCardRun(game)) return false;
   const base = survivorPriorityId(id, game);
   return game.banished.has(id) || game.banished.has(base)
     || !soloAllowsSkill(soloRules(survivorUi.preferences, game.classDef.id), base);
 }
 
 function survivorFreeCardActions(game) {
-  if (!survivorNormalRun(game)) return game.perksLeft;
+  if (!survivorCardRun(game)) return game.perksLeft;
   return {...game.perksLeft, reroll: Infinity, reroll_card: Infinity, banish: Infinity, banish_up: Infinity};
 }
 
@@ -641,7 +646,7 @@ function survivorRenderSkillOptions(focusId) {
 }
 
 function survivorAutoDeity(game, skills) {
-  if (!survivorNormalRun(game) || !survivorUi.preferences.autoCards || !skills.length) return false;
+  if (!survivorCardRun(game) || !survivorUi.preferences.autoCards || !skills.length) return false;
   const skill = survivorPreferredSkill(game, skills, id => id)
     ?? skills.find(key => game.focused.has(key)) ?? skills[0];
   queueMicrotask(() => {
@@ -653,7 +658,7 @@ function survivorAutoDeity(game, skills) {
 }
 
 function survivorChestBans(game) {
-  if (!survivorNormalRun(game)) return game.banishedItems;
+  if (!survivorCardRun(game)) return game.banishedItems;
   const rules = soloRules(survivorUi.preferences, game.classDef.id, "chest");
   const bans=soloChestBans(game.runItems.slots,rules,game.banishedItems);
   for(const {item,vals} of game.runItems.slots.values()){
@@ -698,7 +703,7 @@ function survivorChooseChestCard(game, hand) {
 }
 
 function survivorAutoChest(game, hand) {
-  if (!survivorNormalRun(game) || !survivorUi.preferences.autoCards) return false;
+  if (!survivorCardRun(game) || !survivorUi.preferences.autoCards) return false;
   queueMicrotask(() => {
     if (W !== game || game.state !== "levelup" || !survivorUi.preferences.autoCards) return;
     if (game.hand?.chest) {
@@ -832,7 +837,7 @@ function survivorForeground(game,elapsed){
 }
 
 function survivorAdvance(game, elapsed) {
-  if (survivorNormalRun(game) && survivorUi.preferences.autoCards && game.banking &&
+  if (survivorCardRun(game) && survivorUi.preferences.autoCards && game.banking &&
       game.state === "playing" && game.bankCount > 0) game.pressBank();
   game.advance(elapsed);
 }

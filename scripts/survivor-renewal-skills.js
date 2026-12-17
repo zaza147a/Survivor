@@ -4524,7 +4524,7 @@ function survivorCappedAspect(game,w,key){
   return false;
 }
 function survivorAspectCaps(game,id){
-  if(!survivorNormalRun(game))return;
+  if(!survivorCardRun(game))return;
   return soloRules(survivorUi.preferences,game.classDef.id)[survivorPriorityId(id,game)]?.aspectCaps;
 }
 function survivorWithinAspectCaps(game,card){

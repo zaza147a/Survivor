@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as saves from "./survivor-solo-controls.mjs";
 import {backupSchedule,cloudClient,cloudSync,CloudConflict} from "./survivor-cloud.mjs";
-import {dealTerms,near,tradable} from "./survivor-room.mjs";
+import {matchesRoster,dealTerms,near,tradable} from "./survivor-room.mjs";
 
 test("trade requires proximity and excludes gear worn by any character, bound and protected items",()=>{
   const origin={x:0,y:0};
@@ -63,6 +63,15 @@ test("save bursts wait five seconds from the last edit, immediate and queued tri
 
 const characters="survivor-solo.characters.v1";
 const account="survivor-solo.account.v1";
+test("cross-tab protection matches portable save keys and ignores browser UI state",()=>{
+  const local=storage("甲");
+  for(const key of [characters,account,"survivor-solo.automation.v1","survivor-solo.run.v1.hero",
+    "ro-survivors.stages-seen.v1.hero","survivor-solo.pets.v1","survivor-solo.achievements.v1"])
+    assert.equal(saves.isSoloSaveKey(local,key),true,key);
+  for(const key of ["survivor-solo.visit","survivor-solo.news-seen","survivor-solo.dps-open",
+    "survivor-solo.blackbox","ro-survivors.stages-seen.v1.unrelated","survivor-cloud.session.other"])
+    assert.equal(saves.isSoloSaveKey(local,key),false,key);
+});
 function storage(name){
   const map=new Map();
   if(name){
@@ -131,6 +140,27 @@ test("bad data, offline writes and empty characters never replace progress",asyn
   assert.throws(()=>a.restore());
   assert.match(one.getItem(characters),/乙/);
 });
+test("another window invalidates pending cloud reads and writes even if they finish later",async()=>{
+  const db=server(),local=storage("甲"),sync=cloudSync(db,local,saves);
+  await sync.compare();
+  await sync.upload();
+  const read=sync.compare();
+  sync.pause();
+  await assert.rejects(read,CloudConflict);
+  assert.equal(sync.remote,undefined);
+  await sync.compare();
+  local.setItem(characters,storage("乙").getItem(characters));
+  const write=sync.upload(true);
+  sync.pause();
+  local.setItem(characters,storage("丙").getItem(characters));
+  await assert.rejects(write,CloudConflict);
+  assert.equal(sync.remote,undefined);
+  assert.equal(sync.linked,false);
+  await sync.compare();
+  assert.equal(await sync.upload(true),false);
+  assert.match(db.row.payload.data[characters],/乙/);
+  assert.match(local.getItem(characters),/丙/);
+});
 test("quota error rolls back the original save",async()=>{
   const db=server(),one=storage("甲"),two=storage("乙");
   const a=cloudSync(db,one,saves),b=cloudSync(db,two,saves);
@@ -169,4 +199,11 @@ test("username signup, session refresh, stale PATCH, credential exclusion and lo
   await client.logout();
   assert.equal(cloudClient(config,store).account,null);
   assert.throws(()=>cloudClient({...config,key:"sb_secret_example"},store));
+});
+
+test("party launch requires exactly the accepted players",()=>{
+  const roster=new Set([1,2]);
+  const list=(...ids)=>ids.map(mid=>({mid}));
+  assert.ok(matchesRoster(roster,list(1,2)));
+  for(const party of [list(1),list(1,1),list(1,3),list(1,2,3),null])assert.ok(!matchesRoster(roster,party));
 });
