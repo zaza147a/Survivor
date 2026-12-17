@@ -2070,3 +2070,10 @@
 - 單人版將團隊、製作、坐騎、召喚、對人控制等效果改為自身強化、追擊或控場。繁殖可另帶一招，暗詠採魔法追擊。部分倍率、狀態時長與作用範圍為遊戲內設定，尚未逐級比對台服實測傷害。無專屬 STR 的招式沿用共用效果。
 - 執行 node scripts/test-survivor-upper.mjs 檢查六線技能樹、補點與退點。建置後以 node scripts/test-survivor-rebirth-browser.mjs SITE --upper 驗證 195 個案例，另以不帶 --upper 的版本檢查天使、特性、前職技能與四轉配點存讀。SITE 指向 prepare-solo-site.py 的輸出。使用 Chromium 與真實遊戲 tick、替代渲染及高血量瘋兔，直接提供測試等級、武器與技能卡。消耗招分別注入差 1 AP 及剛好足夠的 AP。風鷹另驗證從零開始以漸進狙擊累積到獵鷹狙擊。圖檔渲染另用 test-survivor-art-browser.mjs。
 - 發行前仍需排除擱置地圖、副本，並評估高等練功落差。未更動主站經驗表。
+
+## 進階技能倍率與 MVP 驗收（開發分支）
+
+- [ROCalculator](https://landgris.github.io/ROCalculator/) 四轉服 skills.json 的 61 個技能 ID，含強化與條件式共 92 組。scripts/survivor-upper-reference.json 記錄測試角色各技能等級的預期值。測試固定 Base 237、Job 47、POW 55、SPL 41、CON 37，其他參數及來源 SHA-256 見 scripts/test-survivor-upper-damage.mjs。數值以防禦前倍率為主，龍之氣息另驗 HP、SP 與 P.ATK 計算。技能上限按本專案，超過計算機列出的等級時沿用同一公式。計算機沒有明列的 34 招另按 [rAthena Renewal](https://github.com/rathena/rathena/tree/1c3305835acb7387463b9e1395c2b58082bc8a1b/src/map/skills) 技能實作、src/config/const.hpp、src/map/battle.cpp 核對。兩種來源重疊時優先使用計算機，例如漸進狙擊 CON × 10。
+- 95 招直接攻擊包含計算機 58 招、rAthena 34 招、水龍息沿用火龍息算法、雷管及毒霧兩招單人版直接傷害。另三個計算機項目為強化衝擊、死侍武器、萬丈深淵。單機沒消耗型 SP 池，實際 SP 項為零。憤怒突擊採無怒氣球分支，午夜強化依天氣地神狀態觸發。團隊條件、觸發時間與持續追擊仍採單人規則。這些預期值不含配裝後的最終傷害、怪物防禦或隨機武器浮動。
+- node scripts/test-survivor-upper-damage.mjs 驗證計算機 670 筆與 rAthena 168 筆，另測不同精熟等級、混合種族、主要與次要目標、實際命中及顯示段數。已加入 run-survivor-acceptance.py。
+- node scripts/test-survivor-rebirth-browser.mjs SITE --upper --bosses 先跑 195 例與 Wiki，再用 14 隻 MVP 各跑 95 招直接攻擊。MVP 測試以高血量、近距離、角色無敵的隔離環境檢查技能是否成功命中或屬性免疫。黃金蟲 1086 火 2、月夜貓 1150 火 3 對火屬性法術為 0%，核對終結深淵攻擊及深淵之焰。未測整場擊殺時間。

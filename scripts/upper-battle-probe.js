@@ -1,5 +1,5 @@
 // Appended to the isolated Chromium test bundle, never to the deployment.
-window.upperProbe=(route,third,fourth)=>{
+window.upperProbe=(route,third,fourth,boss)=>{
  const emperor=route==="star_gladiator",parent=secondParents[route],job=emperor?third:route;
  function make(tier){
    const progress={[parent]:{level:50,skills:{}},[route]:{level:50,skills:{}}};
@@ -10,6 +10,7 @@ window.upperProbe=(route,third,fourth)=>{
  const rows=survivorHighTree(make(4)).jobs[job].skills.filter(r=>r.tier);
  const result=[];
  for(const {key,id,max,tier} of rows)for(const cap of (survivorRenewal[id].gain?[false,true]:[false])){
+  if(boss&&(cap||survivorRenewal[id].kind!=="attack"))continue;
   let g;
   try{
    const c=make(tier),tree=survivorHighTree(c);
@@ -32,7 +33,7 @@ window.upperProbe=(route,third,fourth)=>{
    g=new Is(app,Oc(learned),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
    g.charExp=new Iw(learned);g.spawnHold=true;g.god=true;g.expNext=1e12;
    g.walk.walkable=g.walk.lineClear=()=>true;
-   const e=g.spawnEnemy("lunatic",g.mobHp,false,{x:g.player.x+26,y:g.player.y});
+   const e=boss?g.spawnBoss(boss,g.player.x+26,g.player.y):g.spawnEnemy("lunatic",g.mobHp,false,{x:g.player.x+26,y:g.player.y});
    e.hp=e.maxHp=1e9;
    if(kind==="upperPassive"){
      const [field,n]=Object.entries(upperBuff[key])[0];
@@ -53,12 +54,14 @@ window.upperProbe=(route,third,fourth)=>{
    if(gain){
      if(!survivorUsesAP(g))throw Error("AP hidden");
      g.charExp.upperAP=cap?199:0;
+     if(!boss){
      const second=g.spawnEnemy("lunatic",g.mobHp,false,{x:e.x+3,y:e.y});
      second.hp=second.maxHp=1e9;
+     }
    }
    const original=g.damageEnemy.bind(g);
-   let hit=0,casts=0;
-   g.damageEnemy=(enemy,value,meta)=>{const hp=enemy.hp;original(enemy,value,meta);if(meta?.src===id&&enemy.hp<hp)hit++};
+   let hit=0,casts=0,damage=0,attempts=0;
+   g.damageEnemy=(enemy,value,meta)=>{if(meta?.src===id)attempts++;const hp=enemy.hp;original(enemy,value,meta);if(meta?.src===id&&enemy.hp<hp){hit++;damage+=hp-enemy.hp}};
    const fire=w.fire;
    w.fire=function(...args){
      // Inject just before the selected cast so earlier summons, combo
@@ -75,7 +78,9 @@ window.upperProbe=(route,third,fourth)=>{
    let done=false;
    for(let i=0;i<900&&!done;i++){
      e.x=g.player.x+26;e.y=g.player.y;g.tick(1/30);
-     done=casts>0&&(kind==="attack"?hit>0:skill.control?!!e.upperEffects?.[key]:upperActive(g,key));
+     const immune=boss&&survivorOriginalHitElement(g,e,{src:id,element:skill.element?.toLowerCase(),survivorAttackKind:skill.magic?"magic":"weapon"})===0&&skill.element&&skill.element!=="Weapon";
+     if(immune&&skill.magic&&hit)throw Error("element immunity");
+     done=casts>0&&(kind==="attack"?hit>0||immune&&attempts>0:skill.control?!!e.upperEffects?.[key]:upperActive(g,key));
    }
    if(!done)throw Error("no effect "+casts+" "+hit+" "+g.time+" "+g.state+" "+survivorAP(g));
    if(cap){
@@ -87,7 +92,7 @@ window.upperProbe=(route,third,fourth)=>{
      }
      continue;
    }
-   if(key==="WH_CRESCIVE_BOLT"){
+   if(!boss&&key==="WH_CRESCIVE_BOLT"){
      const finisher=upperId("WH_HAWKBOOMERANG");
      const paired=learnJobSkill(tree,learned,"WH_HAWKBOOMERANG",1,true);
      if(!paired)throw Error("AP pair prerequisites");
@@ -111,7 +116,7 @@ window.upperProbe=(route,third,fourth)=>{
      if(!spent)throw Error("no automatic AP spend "+casts+" "+survivorAP(g));
    }
    if(key!=="WH_CRESCIVE_BOLT"&&gain&&survivorAP(g)<gain)throw Error("cold gain "+survivorAP(g)+"/"+gain);
-   result.push([key,kind,casts,hit,cost,gain]);
+   result.push([key,kind,casts,hit,cost,gain,damage]);
   }catch(err){result.push([key,"FAIL",String(err),err.stack?.split("\n")[1]])}
   finally{g?.destroy()}
  }

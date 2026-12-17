@@ -168,6 +168,29 @@ try{
    assert.deepEqual(failed,[]);
    assert.deepEqual(errors,[]);
    console.log("UPPER_WIKI_OK",rows.length);
+   if(process.argv.includes("--bosses")){
+     await open();await p.waitForFunction(()=>!!window.upperProbe);
+     const attacks=results.filter(row=>row[1]==="attack").length;
+     assert.equal(attacks,95);
+     const catalog=JSON.parse(readFileSync(new URL("survivor-renewal-monsters.json",import.meta.url))).monsters;
+     const {table}=JSON.parse(readFileSync(new URL("survivor-renewal-attributes.json",import.meta.url)));
+     const fireTargets={golden_thief_bug:1086,moonlight:1150};
+     for(const boss of ["orc_hero","eddga","golden_thief_bug","orc_lord","kraken","moonlight","drake","amon_ra","osiris","n_amon_ra","baphomet","doppelganger","bacsojin","dark_snake_lord"]){
+       const runs=[];
+       for(const [route,jobs] of Object.entries(upperRoutes)){
+         runs.push(...await p.evaluate(args=>window.upperProbe(...args),[route,...jobs,boss]));
+       }
+       const failed=runs.filter(row=>row[1]==="FAIL");
+       console.log(boss,runs.length,"fail",JSON.stringify(failed),"zero",runs.filter(row=>row[6]===0).map(row=>row[0]));
+       assert.equal(runs.length,attacks);
+       if(failed.length)process.exitCode=1;
+       const monster=catalog[fireTargets[boss]];
+       if(monster)assert.equal(table[monster.ElementLevel].Fire[monster.Element],0);
+       assert.deepEqual(runs.filter(row=>row[6]===0).map(row=>row[0]).sort(),
+         monster?["ABC_ABYSS_FLAME","ABC_ABYSS_STRIKE"]:[],boss);
+     }
+     assert.deepEqual(errors,[]);
+   }
  }else{
  const all=[];
  // Exercise the real character panel before running the promotion matrix.
