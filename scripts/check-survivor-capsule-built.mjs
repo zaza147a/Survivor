@@ -90,6 +90,29 @@ export function verifyCapsuleGear(q){
   const scarf=make();
   wear(scarf,28502,0);wear(scarf,2202,0);
   assert.equal(q.K5(scarf).ext.renewalLoadout.damageRates.criticalDamage,30);
+  {
+    const caster=make();
+    wear(caster,32243,0);wear(caster,480175,11);
+    const stats=q.K5(caster);
+    const enemy={def:{id:"poring"},x:30,y:0,hp:100000};
+    const queue=[],hits=[];
+    const game={time:1,stats,player:{x:0,y:0},basicAttack:"atk_sword",loadout:{},fxRoom:()=>false,
+      skillLevel:()=>0,damageMultiplier:()=>1,enemies:[enemy],enemiesInRadius:()=>[enemy],
+      damageEnemy:(e,n,h)=>{
+        assert.ok(n>0);
+        assert.equal(h.survivorEquipmentProc,true,h.src);
+        hits.push(h.src);
+        q.survivorEquipmentAutocast(game,e,h,n,()=>0);
+      },schedule:(t,f)=>queue.push(f)};
+    q.survivorEquipmentAutocast(game,enemy,{src:game.basicAttack,survivorCritical:false},10,()=>0);
+    assert.equal(queue.length,5);
+    for(let i=0;i<100&&queue.length;i++)queue.shift()();
+    assert.equal(queue.length,0);
+    // Heaven's Drive combines five visual hits in one damage event.
+    for(const [id,count] of Object.entries({firebolt:3,coldbolt:3,lightning:3,thunderstorm:5,heavens_drive:1})){
+      assert.equal(hits.filter(x=>x===id).length,count,id);
+    }
+  }
   console.log("Built capsule checks",q.baseGear.length,checked);
   const ids=Object.fromEntries(Object.entries(q.survivorRenewal).map(([id,row])=>[row.key,id]));
   for(const skill of ["MG_FIREBOLT","MG_COLDBOLT","MG_LIGHTNINGBOLT","MG_THUNDERSTORM","WZ_HEAVENDRIVE"]){

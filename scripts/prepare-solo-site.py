@@ -1265,14 +1265,14 @@ function survivorHunterFlyDrain(game,hit,damage,random=ge){
   const book=rank!==undefined;
   if(random()<copies*.03+(book?.04:0))game.stealLife(Math.floor(damage*(15*copies+(book?4+Math.floor(rank/2):0))/100));
 }
-function survivorEquipmentAutocast(game,enemy,hit,damage){
+function survivorEquipmentAutocast(game,enemy,hit,damage,random=ge){
   if(damage<=0||hit.survivorRightLanded===false||enemy.hp<=0||enemy.dead||enemy.removed||game.player.dead||hit.survivorEquipmentProc||hit.survivorSecondary||hit.final)return;
   const ctx=game.stats.ext?.renewalLoadout;
   if(!ctx?.complete)return;
   const ids={MG_LIGHTNINGBOLT:"lightning",MG_THUNDERSTORM:"thunderstorm",WZ_HEAVENDRIVE:"heavens_drive",AS_SONICBLOW:"sonic_blow",PR_LEXAETERNA:"ro_pr_lexaeterna",PR_IMPOSITIO:"impositio",AL_HEAL:"heal",MG_COLDBOLT:"coldbolt",MG_FIREBOLT:"firebolt",SM_BASH:"bash",WZ_JUPITEL:"jupitel_thunder",SM_MAGNUM:"magnum",WZ_METEOR:"meteor_storm",MG_FIREBALL:"ro_mg_fireball",MG_FROSTDIVER:"frost_diver",WZ_STORMGUST:"storm_gust"};
-  const rows=!hit.part&&hit.survivorCritical!==undefined
-    ?renewalRollEquipmentAutocasts(ctx.equipmentSkills?.autocasts,new Set(Object.keys(ids)),ge):[];
-  rows.push(...capsuleAutocasts(ctx,hit,game.basicAttack,ge));
+  const rows=hit.part||hit.survivorCritical===undefined
+    ?[]:renewalRollEquipmentAutocasts(ctx.equipmentSkills?.autocasts,new Set(Object.keys(ids)),random);
+  rows.push(...capsuleAutocasts(ctx,hit,game.basicAttack,random));
   for(const row of rows){
     const id=ids[row.skill],skill=survivorRenewal[id];
     if(!skill||row.level>skill.rank)continue;
@@ -1284,7 +1284,7 @@ function survivorEquipmentAutocast(game,enemy,hit,damage){
       game.schedule(.01,()=>{if(!game.player.dead&&game.state!=="over")survivorRenewalSupport(game,{id,survivorCastRank:row.level},skill,null)});
       continue;
     }
-    const weapon={id,survivorEquipmentProcRank:row.level,element:ctx.attackElement?.toLowerCase()??"neutral",mod:()=>({dmg:0,hit:{}})};
+    const weapon={id,survivorEquipmentProcRank:row.level,element:ctx.attackElement?.toLowerCase()??"neutral",mod:()=>({dmg:0,hit:{survivorEquipmentProc:true}})};
     // Schedule outside the current damage stack; never enter the active cast gate.
     game.schedule(.01,()=>{if(!game.player.dead&&!enemy.dead&&!enemy.removed&&enemy.hp>0&&game.state!=="over")survivorRenewalAttack(game,weapon,skill,{e:enemy});});
   }
