@@ -1443,6 +1443,9 @@ const survivorPrimaryStatHelp={
     source = source[:start] + 'survivorTraitPanel(t,values=>{t.traits=values;n();Ja()});const Je=survivorStatusRows(L());' + source[end:]
     source = replace_once(source, 'for(const[h,m,f]of HL){const g=h==="Perforación",y=m(e)+(g?r:0),p=m(t)+(g?r:0);Math.abs(y)<1e-6&&Math.abs(p)<1e-6&&!(g&&l)||(c(h,y,p,f),g&&this.basicPierce(e,r,c))}',
                           'const total=new Map(survivorStatusRows(t,this)),before=new Map(survivorStatusRows(e));for(const[label,value]of total){const base=before.get(label)??value;if(Number.isFinite(base)&&Number.isFinite(value))c(label,base,value,Number.isInteger(base)&&Number.isInteger(value)?"int":"dec")}')
+    # Apply after additive chest and skill damage so the artifact retains its value.
+    source = replace_once(source, 'damageMultiplier(){let e=this.stats.damageMult*',
+                          'damageMultiplier(){let e=(1+(this.stats.ext?.artifactDamage??0))*this.stats.damageMult*')
     source = replace_section(source, ',(l.doubleChance+c.double)>0', ';const D=a.runItems.skillDeity()', '')
     source = replace_once(source, 'proj:"b_double"', 'proj:"b_cast"')
     source = replace_once(source, '{id:"double",group:"pace",name:"Doble casteo",per:a=>d("+{v} de probabilidad de doble casteo",{v:hs(.02*a)}),apply:(a,e)=>a.doubleChance+=.02*e},', '')

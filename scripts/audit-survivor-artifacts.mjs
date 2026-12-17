@@ -26,6 +26,7 @@ export function auditArtifacts(q,app,events){
     const average=s=>s.ordinary*(1-s.critChance)+s.critical*s.critChance;
     const artifacts=Object.values(q.Rs).filter(item=>item.slot==="deity");
     assert.equal(artifacts.length,13);
+    const offensive=new Set(["g_war","g_executioner","g_might","g_thought","g_memory","g_binding","g_torment","g_trickery"]);
     for(const count of [1,10,20,50]){
       for(const item of artifacts){
         const vals=Array(count).fill(15);
@@ -50,17 +51,26 @@ export function auditArtifacts(q,app,events){
         const result=row.active??stats;
         row.basicGain=average(result)/average(baseline)-1;
         row.magicGain=result.magic/baseline.magic-1;
-        assert.ok(row.basicGain<=.30&&row.magicGain<=.30,item.id);
+        if(offensive.has(item.id)){
+          assert.ok(row.basicGain<=3.01&&row.magicGain<=3.01,item.id);
+          if(count>=20){
+            assert.ok(row.basicGain>=2-1e-9&&row.magicGain>=2-1e-9,item.id);
+            assert.ok(item.capped(count*15),item.id);
+          }
+        }
         rows.push(row);
       }
     }
     const at=(id,count=10)=>rows.find(r=>r.item===id&&r.count===count);
     assert.ok(at("g_executioner").stats.critical>baseline.critical);
     assert.equal(at("g_wind").stats.flee,baseline.flee+30);
-    assert.equal(at("g_trickery",50).active.multiplier,1.28);
-    assert.equal(at("g_binding",50).stats.multiplier,1.12);
-    assert.equal(at("g_war",50).stats.multiplier,1.18);
+    assert.equal(at("g_trickery",50).active.multiplier,4);
+    assert.equal(at("g_binding",50).stats.multiplier,3);
+    assert.equal(at("g_war",50).stats.multiplier,3.3);
 
+    assert.equal(at("g_torment",20).stats.poison,2.5);
+    assert.equal(at("g_trickery",20).stats.multiplier,1);
+    assert.equal(at("g_binding",10).stats.multiplier,2);
     assert.equal(at("g_bulwark",50).stats.armor,.4);
     const use=(id,vals)=>{
       const item=q.Rs[id];
@@ -84,6 +94,16 @@ export function auditArtifacts(q,app,events){
       items.push({id:item.id,text,diff});
     }
     assert.deepEqual(items.filter(r=>!r.diff.length),[]);
+    game.runItems.slots.clear();
+    game.recomputeStats();
+    use("p_dmg",[.4]);
+    game.stats.ext.renewalMaximize=true;
+    const withPotion=sample();
+    use("g_binding",Array(20).fill(15));
+    game.stats.ext.renewalMaximize=true;
+    const combined=sample();
+    assert.ok(Math.abs(combined.magic/withPotion.magic-3)<1e-9);
+    assert.ok(Math.abs(combined.ordinary/withPotion.ordinary-3)<1e-9);
     game.runItems.slots.clear();
     game.recomputeStats();
     const ids=["p_cast","e_cast","b_cast"];
