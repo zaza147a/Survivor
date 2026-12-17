@@ -1874,10 +1874,10 @@ function survivorClearStone(game, enemy) {
   enemy.survivorStone = null;
 }
 
-function survivorStoneCurse(game, enemy, skill, rank, random) {
+function survivorStoneCurse(game, enemy, skill, rank, random, chance=(20+4*rank)/100) {
   if (!survivorStoneCurseTarget(game, enemy)) return false;
   const baseDelay = skill.duration / 1000;
-  const outcome=survivorMonsterStatus(game,enemy,"stone",(20+4*rank)/100,baseDelay);
+  const outcome=survivorMonsterStatus(game,enemy,"stone",chance,baseDelay);
   if(random()>=outcome.chance)return true;
   const stone = enemy.survivorStone = {until: 0};
   const delay = outcome.duration;
@@ -3951,7 +3951,7 @@ function survivorSetSkillCastTime(weapon, skill){
     const statFactor=renewalVariableCastFactor(stats);
     const haste=Math.max(0,(stats.castHaste??0)+(weapon.mod(game).cast??0)+(game.buffValue?.("castHaste")??0));
     const song=skill.magic?1-Math.max(0,1-(stats.ext?.songCast??0))*Math.max(0,1-(stats.ext?.priestCast??0)):0;
-    const reduced=variable*statFactor*(1-song)/(1+haste)*(stats.ext?.renewalLoadout?.raceUtility?.variableCastRate??1);
+    const reduced=variable*statFactor*(1-song)/(1+haste)*Math.max(0,(stats.ext?.renewalLoadout?.raceUtility?.variableCastRate??1)-(stats.ext?.renewalLoadout?.cardSpecial?.cast?.[skill.key]??0)-(stats.ext?.cardCast??0));
     return (Math.max(0,Math.trunc(reduced))+Math.max(0,fixed))/1000;
   };
   weapon.castOffset=0;

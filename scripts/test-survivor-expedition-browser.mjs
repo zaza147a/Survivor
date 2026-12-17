@@ -37,7 +37,7 @@ try {
   // Instrument only the browser fixture. Use the same combat code, clock,
   // entry screens, card handling and settlement as the built client.
   let bundle;
-  await page.route(/\/build-[0-9a-f]{16}\/main-B5fPZH1M\.js$/, async route => {
+  await page.route(/\/build(-[0-9a-f]{16})?\/main-B5fPZH1M\.js$/, async route => {
     bundle = route.request().url();
     const response = await route.fetch();
     let body = await response.text();
@@ -114,9 +114,61 @@ export const expeditionQA = {
     survivorUi.update({autoCards: true});
     W.autoPick = true;
   },
+  async previewMvp(key,id,mid){
+    await re.loadSheets([id]);
+    survivorUi.update({mode:"still",autoCards:true});
+    W.autoPick=W.spawnHold=true;
+    W.weapons=[];
+    const {x,y}=W.player;
+    const row=survivorMvpRows[mid].find(r=>r.key===key&&!r.policy.startsWith("disabled"));
+    const boss=W.spawnBoss(id,x-64,y);
+    boss.x=x-64;boss.y=y;
+    const choose=RenewalMvpScheduler.prototype.choose,tick=W.tick,update=W.updateFxList;
+    const boxes=[],original=W.zoneDecal;
+    W.zoneDecal=function(shape,...args){
+      const view=original.call(this,shape,...args);
+      boxes.push({shape,view});return view;
+    };
+    try{
+      RenewalMvpScheduler.prototype.choose=()=>row;
+      survivorOriginalMvpBrain(boss).update(W);
+      W.updateFxList(1550);
+    }finally{
+      W.zoneDecal=original;RenewalMvpScheduler.prototype.choose=choose;
+    }
+    W.tick=()=>{};
+    const zones=[...W.survivorBossWarnings].filter(z=>z.enemy===boss);
+    const geometry=zones.map((z,i)=>{
+      const {shape,view:v}=boxes[i],b=z.box;
+      return {shape,actual:[v.x,v.y,v.w,v.h],expected:[z.x,z.y,b.x1-b.x0,b.y1-b.y0],alpha:v.alpha};
+    });
+    window.finishZoneQA=()=>{
+      const hurt=W.hurtPlayer,apply=W.survivorApplyStatus;
+      const effects=[],hits=[];
+      const saved=[W.hp,W.god,W.stats.maxHp];
+      W.god=false;W.stats.maxHp=W.hp=1e8;
+      W.hurtPlayer=function(n,src,...a){if(src===boss)hits.push(n);return hurt.call(this,n,src,...a)};
+      W.survivorApplyStatus=(...a)=>{effects.push(a[0]);return apply(...a)};
+      try{
+        update.call(W,1449);
+        const early=hits.length;
+        update.call(W,1);
+        return {early,hits,effects,displacement:Math.hypot(W.player.x-x,W.player.y-y),loss:1e8-W.hp};
+      }finally{
+        W.tick=tick;W.hurtPlayer=hurt;W.survivorApplyStatus=apply;
+        [W.hp,W.god,W.stats.maxHp]=saved;
+        boss.hp=0;boss.removed=true;
+        for(const c of boss.survivorPendingCasts??[])c.cancelled=true;
+        update.call(W,400);
+      }
+    };
+    return geometry;
+  },
   async startMvpEffects() {
     await re.loadSheets(["orc_lord", "amon_ra"]);
     W.god = true;
+    survivorUi.update({mode:"still",autoCards:true});
+    W.autoPick=true;
     W.weapons = [];
     W.spawnHold = true;
     const calls = [], selectedCasts = [], drains = [], directHits = [];
@@ -174,14 +226,14 @@ export const expeditionQA = {
           selectedCasts.push({key,time:now});
           return this.rows.find(row=>row.key===key);
         }
-        for (const [label,key,at] of [["earth","NPC_GROUNDATTACK",23],["shield-dodge","CR_SHIELDCHARGE",27],["shield-hit","CR_SHIELDCHARGE",30]]) {
+        for (const [label,key,at] of [["earth","NPC_GROUNDATTACK",23],["shield-dodge","CR_SHIELDCHARGE",27],["shield-hit","CR_SHIELDCHARGE",31]]) {
           if(phase<at||this[label])continue;
           this[label]=true;
           selectedCasts.push({key,label,time:now});
           if(label==="shield-dodge"){
             const x=W.player.x;
             W.schedule(.25,()=>{W.player.x=x+96;});
-            W.schedule(1.25,()=>{W.player.x=x;});
+            W.schedule(3.1,()=>{W.player.x=x;});
           }
           return this.rows.find(row=>row.key===key);
         }
@@ -208,6 +260,12 @@ export const expeditionQA = {
     const amon=W.spawnBoss("amon_ra",W.player.x-150,W.player.y);
     if (!orc || !amon) throw new Error("MVP spawn failed");
     orc.hp=orc.maxHp-15000;
+    // Headless software rendering can run far slower than simulation time.
+    window.advanceMvpQA = seconds=>{
+      const end=W.time+seconds;
+      for(let i=0;i<Math.ceil(seconds*30)+3&&W.time<end;i++)W.tick(1/30);
+      if(W.time<end-.01)throw Error("MVP clock stopped: "+W.state+" "+W.time);
+    };
     const since=W.time;
     window.readMvpEffects = () => ({calls, selectedCasts, drains, directHits, since, elapsed:W.time-since,
       map:W.stageId, orc:{x:orc.x,y:orc.y,dead:orc.dead}, amon:{x:amon.x,y:amon.y,dead:amon.dead},
@@ -245,11 +303,7 @@ export const expeditionQA = {
           const brain=survivorOriginalMvpBrain(boss);
           if(!brain)throw new Error("Missing MVP brain "+id);
           brain.update(W);
-          const until=W.time+Math.max(1,row.castMs/1000)+5;
-          await new Promise(resolve=>{
-            const check=()=>W.time>=until?resolve():requestAnimationFrame(check);
-            check();
-          });
+          window.advanceMvpQA(8);
           output.push({id,key,selected,hits,firstHit});
         }finally{
           boss.hp=0;
@@ -338,10 +392,26 @@ export const expeditionQA = {
     assert.equal(end.state,"paused");
     assert.equal(end.time,paused);
     assert.deepEqual(errors,[]);
+  }else if (scenario==="mvp"&&process.env.SURVIVOR_QA_ZONES){
+    report.zones=[];
+    for(const entry of [["WZ_HEAVENDRIVE","phreeoni",1159],["NPC_FIREBREATH","detale",1719],["CR_GRANDCROSS","fallingbishop",1871]]){
+      const geometry=await page.evaluate(a=>window.expeditionQA.previewMvp(...a),entry);
+      await page.screenshot({path:evidence+"/"+entry[0]+".png",timeout:90000});
+      const outcome=await page.evaluate(()=>window.finishZoneQA());
+      report.zones.push({entry,geometry,outcome});
+      console.log(entry[0],JSON.stringify({geometry,outcome}));
+      assert.ok(geometry.length);
+      for(const g of geometry){
+        assert.equal(g.shape,"rect");assert.deepEqual(g.actual,g.expected);assert.ok(g.alpha>0);
+      }
+      assert.equal(outcome.early,0);assert.ok(outcome.hits.length>0);
+      assert.deepEqual(outcome.effects,[]);assert.equal(outcome.displacement,0);
+      assert.deepEqual(errors,[]);
+    }
   }else if (scenario === "mvp") {
     await page.evaluate(() => window.expeditionQA.startMvpEffects());
     const initial = await page.evaluate(() => window.readMvpEffects());
-    await page.waitForFunction(() => window.readMvpEffects().elapsed >= 34, undefined, {timeout:270000});
+    await page.evaluate(()=>window.advanceMvpQA(35));
     const result=await page.evaluate(() => window.readMvpEffects());
     report.mvpEffects=result;
     assert.equal(result.calls.filter(hit=>hit.id==="orc_lord").length,3);
@@ -377,10 +447,10 @@ export const expeditionQA = {
     for(const [label,hit] of [["earth",earth],["shield-hit",shield]]){
       const cast=result.selectedCasts.find(row=>row.label===label);
       const elapsed=hit.time-cast.time;
-      assert.ok(Math.abs(elapsed-1)<=.05, label+" warning duration: "+elapsed);
+      assert.ok(Math.abs(elapsed-3)<=.05, label+" warning duration: "+elapsed);
     }
     assert.ok(result.selectedCasts.some(row=>row.label==="shield-dodge"));
-    assert.ok(result.calls.every(hit=>hit.time-initial.since>=1));
+    assert.ok(result.calls.every(hit=>hit.time-initial.since>=2.95));
     assert.deepEqual(result.amon, initial.amon);
     assert.deepEqual(result.attackDelay,{orc:1.248,amon:.854});
     assert.deepEqual(result.attackDelay,initial.attackDelay);
@@ -399,7 +469,7 @@ export const expeditionQA = {
     for(const entry of report.remainingMvpBrains){
       assert.equal(entry.selected,1,entry.id);
       assert.ok(entry.hits>0,JSON.stringify(entry));
-      assert.ok(entry.firstHit>=.95,JSON.stringify(entry));
+      assert.ok(entry.firstHit>=2.95,JSON.stringify(entry));
     }
     assert.deepEqual(errors, []);
     for(const [id,spacing] of [["orc_lord",.3],["amon_ra",.45]]){

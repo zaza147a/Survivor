@@ -1,0 +1,68 @@
+import {readFileSync} from "node:fs";
+import assert from "node:assert/strict";
+import test from "node:test";
+import {renewalCardEffects,renewalCollectDamageRates,renewalEquipmentSkillDamageRate,renewalCollectAffinityRates,renewalWeaponKillHeal,renewalWeaponStatusHit} from "./survivor-renewal-stats.mjs";
+const read=name=>readFileSync(new URL(name,import.meta.url),"utf8");
+const items=Object.fromEntries(["survivor-renewal-drop-items.json","survivor-legacy-cards.json"].flatMap(name=>Object.values(JSON.parse(read(name)).items)).map(v=>[v.Id,v]));
+const effects=new Function("survivorOriginalEquipment","survivorSkillTree","inheritedSkills","survivorEnemyStatusImmune","renewalWeaponStatusHit",read("survivor-card-effects.js")+
+  ";return {resolve:survivorResolveCard,configure:survivorConfigureCardEffects,tick:survivorCardTick,hurt:survivorCardOnHurt,hit:survivorCardOnHit}")(items,{jobs:{mage:{}}},c=>c.learned??{},e=>e.boss,renewalWeaponStatusHit);
+function resolve(id,refine=0,c={},itemId=700008,other=[]){
+  const inst={itemId,refine,cards:[id,...other]};
+  return effects.resolve(items[id],c,inst,[{inst,slot:"weapon"}]);
+}
+function flat(...args){return renewalCardEffects(resolve(...args)).effects}
+function setup(ids,refine,c={}){
+  const cardSpecial={},skills={delay:0};
+  effects.configure(ids.map(i=>resolve(i,refine,c)),cardSpecial,skills,c);
+  return {time:10,hp:100,player:{},skills,stats:{maxHp:500,ext:{renewalLoadout:{cardSpecial}}}};
+}
+test("Refine and class boundaries use the original item script without mutating it",()=>{
+  assert.deepEqual(flat(4150,5),{def:2,mdef:5});
+  assert.deepEqual(flat(4150,6),{});
+  assert.deepEqual(flat(4160,8),{str:2});
+  assert.deepEqual(flat(4160,9),{str:2,maxHpRate:10});
+  assert.deepEqual(flat(4402,0,{job:"wizard"}),{int:2});
+  assert.deepEqual(flat(4402,0,{job:"rogue"}),{str:2,maxHpRate:5});
+  assert.equal(flat(4466,14).aspdFlat,2);
+  assert.equal(flat(4466,14,{},600008).aspdFlat,undefined);
+  assert.equal(flat(27176,0,{stats:{str:119}}).baseAtk,33);
+  assert.equal(flat(27176,0,{stats:{str:120}}).baseAtk,76);
+  assert.deepEqual(flat(27114,9,{level:160},700008,[27115]),{maxHpRate:16,vit:3,def:100});
+  assert.deepEqual(flat(27114,9,{level:159}),{maxHpRate:13,def:50});
+  assert.equal(renewalCollectDamageRates([resolve(4513,9,{job:"assassin"})]).criticalDamage,6);
+  assert.equal(renewalCollectAffinityRates([resolve(27348,9)]).magicDamageElement.neutral,15);
+  assert.equal(renewalEquipmentSkillDamageRate([resolve(4319,8)],"SM_BASH"),1);
+  assert.equal(renewalEquipmentSkillDamageRate([resolve(4319,9)],"SM_BASH"),1.1);
+  assert.equal(renewalEquipmentSkillDamageRate([resolve(4684,10)],"GC_CROSSIMPACT"),1.6);
+  assert.equal(renewalEquipmentSkillDamageRate([resolve(27363,0,{},700008,[4168])],"WZ_METEOR"),1.15);
+  assert.match(items[4160].Script,/getrefine/);
+});
+test("Skill-specific casting, after-cast delay, HP regeneration and physical kills",()=>{
+  const g=setup([4416,4433,27026,4403,27147,27148,4352,4435,27015],7);
+  assert.equal(g.skills.delay,33);
+  assert.deepEqual(g.stats.ext.renewalLoadout.cardSpecial.cast,{MG_COLDBOLT:.25,MG_FIREBOLT:.25,MG_FIREBALL:.5});
+  effects.tick(g);effects.tick(g);assert.equal(g.hp,150);
+  const enemy={hp:1},hit={survivorAttackKind:"weapon"};
+  assert.equal(renewalWeaponKillHeal(g,enemy,hit,2,"ranged"),0);
+  assert.equal(renewalWeaponKillHeal(g,enemy,hit,2,"melee"),90);
+  assert.equal(renewalWeaponKillHeal(g,enemy,hit,2,"melee"),0);
+});
+test("React only on allowed damage and preserve boss immunity",()=>{
+  const g=setup([4194,4191],0,{stats:{dex:77}}),events=[];
+  g.applyStatus=(_,hit)=>events.push(hit);
+  g.schedule=()=>events.push("heal");
+  const hurt=(enemy,roll,kind="weapon")=>effects.hurt(g,enemy,10,false,true,false,kind,()=>roll);
+  hurt({},.09);hurt({boss:true},.08);hurt({},0,"magic");assert.deepEqual(events,[]);
+  hurt({},.089);assert.equal(events[0].stunChance,1);
+  hurt({},.049);assert.equal(events[1],"heal");
+});
+test("Every reviewed card resolves at low and high investment without non-finite values",()=>{
+  for(const id of Object.keys(JSON.parse(read("survivor-card-review.json")))){
+    for(const r of [0,5,7,9,10,12,14,20]){
+      const row=resolve(+id,r,{job:"mage",jobLevel:70,level:200,stats:{int:120}});
+      assert.equal(row.Id,+id);
+      assert.doesNotMatch(row.Script,/NaN|undefined|Infinity/);
+      assert.ok(Object.values(renewalCardEffects(row).effects).every(Number.isFinite));
+    }
+  }
+});

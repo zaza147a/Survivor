@@ -255,9 +255,67 @@ function shooter(game, isRanged) {
   return target;
 }
 
+export function bossWarningMargin(z,x,y){
+  if(!z.box)return Math.hypot(x-z.x,y-z.y)-z.r;
+  const b=z.box,dx=Math.max(b.x0-x,x-b.x1),dy=Math.max(b.y0-y,y-b.y1);
+  return dx>0&&dy>0?Math.hypot(dx,dy):Math.max(dx,dy);
+}
+// Follow the shortest walkable route out of the union of live warnings.
+// Cache only the first waypoint briefly. Replan when casts change or a wall blocks it.
+const escapeSteps=new WeakMap();
+function bossEscape(game){
+  const warnings=game.survivorBossWarnings;
+  if(!warnings?.size)return null;
+  const p=game.player,b=game.bounds,walk=game.walk;
+  const zones=[...warnings].filter(z=>!z.cancelled&&!z.enemy.dead&&!z.enemy.removed);
+  const margin=(x,y)=>{
+    let best=Infinity;
+    for(const z of zones)best=Math.min(best,bossWarningMargin(z,x,y));
+    return best;
+  };
+  const initial=margin(p.x,p.y);
+  if(initial>=16)return null;
+  const clear=(a,x,y)=>{
+    if(x<b.x0||x>b.x1||y<b.y0||y>b.y1||!visiblePoint(walk,a,x,y))return false;
+    const end=walk?.resolve?.(a.x,a.y,x,y);
+    return !end||Math.hypot(end[0]-x,end[1]-y)<1;
+  };
+  const last=escapeSteps.get(game);
+  if(last&&last.until>game.time&&last.zones.length===zones.length&&last.zones.every((z,i)=>z===zones[i])&&
+     Math.hypot(last.x-p.x,last.y-p.y)>5&&clear(p,last.x,last.y))return last.move;
+
+  const queue=[{x:p.x,y:p.y,i:0,j:0}],seen=new Set([0]);
+  let best=initial,exit=null;
+  const step=24;
+  for(let k=0;k<queue.length&&k<1800;k++){
+    const a=queue[k];
+    for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+      const i=a.i+di,j=a.j+dj,key=i*4096+j;
+      if(seen.has(key))continue;
+      const x=p.x+i*step,y=p.y+j*step;
+      if(!clear(a,x,y))continue;
+      seen.add(key);
+      const next={x,y,i,j,first:a.first??{x,y}};
+      queue.push(next);
+      const gap=margin(x,y);
+      if(gap>best){best=gap;exit=next.first}
+    }
+    if(best>=24)break;
+  }
+  if(!exit)return ZERO;
+  const dx=exit.x-p.x,dy=exit.y-p.y,d=Math.hypot(dx,dy);
+  const move={x:dx/d,y:dy/d};
+  escapeSteps.set(game,{...exit,move,zones,until:game.time+.12});
+  return move;
+}
+
 export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projectile = false) {
   if (mode === "off" || mode === "still") return ZERO;
   const {player} = game;
+  if(mode==="smart"){
+    const escape=bossEscape(game);
+    if(escape){pursuing.delete(game);return escape;}
+  }
   const center = game.bounds;
   const normalized = (x, y) => {
     const length = Math.hypot(x, y);
@@ -308,6 +366,8 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
     const tx = Math.max(center.x0, Math.min(center.x1, player.x + 24 * x));
     const ty = Math.max(center.y0, Math.min(center.y1, player.y + 24 * y));
     const [px, py] = game.walk?.resolve(player.x, player.y, tx, ty) ?? [tx, ty];
+    if(mode==="smart"&&game.survivorBossWarnings?.size&&[...game.survivorBossWarnings].some(z=>
+      !z.cancelled&&!z.enemy.dead&&!z.enemy.removed&&bossWarningMargin(z,px,py)<16))continue;
     if ((px - player.x) * x + (py - player.y) * y >= 12) return {x, y};
   }
   return ZERO;

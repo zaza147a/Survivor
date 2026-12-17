@@ -503,8 +503,19 @@ test("all six upper routes reject early changes and preserve prior ranks across 
     assert.deepEqual([xp.level,xp.exp,xp.jobLevel,xp.jobExp],[275,0,60,0]);
   }
 });
-test("Taiwan experience boundaries and penalty at maximum level",()=>{
-  assert.equal(expPercent(275,1),10);
+test("Base and Job keep only the level bonus, including at both level extremes",()=>{
+  for(let player=1;player<=275;player++)for(let mob=1;mob<=275;mob++){
+    const d=mob-player;
+    const expected=d>=3&&d<=15?140-5*Math.abs(d-10):100;
+    assert.equal(expPercent(player,mob),expected);
+  }
+  for(const [level,mob,percent] of [[200,50,100],[1,275,100],[90,100,140]]){
+    const run=new CharacterExperience({level,job:"wizard",jobLevel:1});
+    run.kill(mob,100,200,77,5);
+    assert.deepEqual([run.base,run.job],[(percent+77)*5,percent*10]);
+  }
+});
+test("Taiwan experience boundaries",()=>{
   for(const [level,cost] of [[99,1272747],[199,651094164],[200,653047446],[230,2927566794],[243,16046447024],[265,353494822479],[274,430803653341]]){
     assert.equal(baseCost(level,"sky_emperor"),cost);
   }
@@ -650,4 +661,23 @@ test("party cards use personal exclusions and unlimited actions without solo spe
   assert.equal(env.survivorChestBans(game).has("p_cd"),true);
   for(const key of ["reroll","reroll_card","banish","banish_up"])assert.equal(env.survivorFreeCardActions(game)[key],Infinity);
   for(const stageId of ["training","arena"])assert.equal(env.survivorFreeCardActions({...game,stageId}).reroll,0);
+});
+
+test("smart movement exits overlapping boss circles around walls before pursuing loot or shooters",()=>{
+  const player={x:0,y:0},enemy={x:10,y:0,def:{ranged:true}};
+  const walls=(x,y)=>Math.abs(x)>36&&y<74;
+  const game={player,time:0,bounds:{x0:-340,x1:340,y0:-70,y1:340},
+    enemiesInRadius:()=>[enemy],pickups:[{x:0,y:-16}],
+    walk:{resolve:(x,y,tx,ty)=>walls(tx,ty)?[x,y]:[tx,ty]},
+    survivorBossWarnings:new Set([{enemy,x:-48,y:0,r:112},{enemy,x:60,y:0,r:128}])};
+  assert.deepEqual(soloMovement(game,"still"),{x:0,y:0});
+  assert.deepEqual(soloMovement(game,"off"),{x:0,y:0});
+  for(let i=0;i<90;i++){
+    const v=soloMovement(game,"smart");
+    player.x+=v.x*6;player.y+=v.y*6;game.time+=1/30;
+    assert.ok(!walls(player.x,player.y));
+    if(i>45)for(const z of game.survivorBossWarnings)assert.ok(Math.hypot(player.x-z.x,player.y-z.y)>z.r);
+  }
+  game.survivorBossWarnings.clear();
+  assert.ok(soloMovement(game,"smart").y<0);
 });

@@ -61,7 +61,7 @@ for (const [id, rows] of Object.entries(catalog.monsters)) {
   assert.deepEqual(scheduler.rows, rows.filter(row => !row.policy.startsWith("disabled")), id + ": disabled rows excluded");
   for (const row of rows) {
     const isolated = new RenewalMvpScheduler([row], keys);
-    const context = {...ctx, state: row.state, hpRate: 0, reactive: () => true};
+    const context = {...ctx, state: row.state, hpRate: 0, playerAttacked:true, reactive: () => true};
     const selected = isolated.choose(0, context, zero);
     if (row.policy.startsWith("disabled")) {
       assert.equal(selected, null, id + ": " + row.key + " disabled");
@@ -75,7 +75,7 @@ for (const [id, rows] of Object.entries(catalog.monsters)) {
       assert.equal(outOfRange.choose(0, {...context, inRange: () => false}, zero), null);
       if (!["always", "myhpltmaxrate"].includes(row.condition)) {
         const noEvent = new RenewalMvpScheduler([row], keys);
-        assert.equal(noEvent.choose(0, {...context, reactive: () => false}, zero), null);
+        assert.equal(noEvent.choose(0, {...context, playerAttacked:false, reactive: () => false}, zero), null);
       }
     }
   }
@@ -124,3 +124,82 @@ assert.equal(coveredKeys.size,expectedByKey.size);
 assert.equal(mvpAttackRatio("UNKNOWN",1),null);
 assert.equal(mvpAttackRatio("SM_BASH",0),null);
 assert.equal(mvpAttackRatio("SM_BASH",1.5),null);
+
+import {fixedMvpAttack,fixedMvpEarthquake} from "./survivor-renewal-mvp-scheduler.mjs";
+assert.deepEqual(fixedMvpEarthquake(10),{rate:1800,radius:416,hits:3,interval:.3});
+for(const lv of [1,2,10]){
+ const attack=fixedMvpAttack("NPC_COMBOATTACK",lv);
+ assert.ok(attack.splitTotal);
+ assert.equal(attack.rate,100+25*lv);
+ assert.equal(attack.hits,lv+1);
+}
+for(const lv of [2,5]){
+ const attack=fixedMvpAttack("LK_SPIRALPIERCE",lv);
+ assert.equal(attack.rate,150+50*lv);
+ assert.equal(attack.hits,5);
+}
+let soloRows=0;
+for(const row of Object.values(catalog.monsters).flat()){
+ if(row.condition!=="attackpcge"||row.policy.startsWith("disabled"))continue;
+ const scheduler=new RenewalMvpScheduler([row],new Set([row.key]));
+ assert.equal(scheduler.choose(0,ctx,zero),null);
+ const engaged={...ctx,playerAttacked:true,warningSeconds:3};
+ assert.equal(scheduler.choose(1,engaged,()=>row.rate/10000),null);
+ assert.equal(scheduler.choose(2,engaged,zero),row);
+ assert.equal(scheduler.ready.get(row.key),2+row.delayMs/1000);
+ soloRows++;
+}
+assert.equal(soloRows,9);
+
+import {mvpBands,mvpLevelRatio} from "./survivor-renewal-mvp-scheduler.mjs";
+for(const key of ["LK_SPIRALPIERCE","ASC_METEORASSAULT","ASC_BREAKER"]){
+  assert.equal(mvpLevelRatio(key,401,99),401);
+  assert.equal(mvpLevelRatio(key,401,100),401);
+  assert.equal(mvpLevelRatio(key,401,176),705);
+}
+assert.equal(mvpLevelRatio("AS_SONICBLOW",1200,176),1200);
+for(const key of ["NPC_GRANDDARKNESS","CR_GRANDCROSS"]){
+  let cells=0;
+  for(let x=-5;x<=5;x++)for(let y=-5;y<=5;y++){
+    const hits=mvpBands(key).filter(([dy,w,h])=>Math.abs(x)<w/2&&Math.abs(y-dy)<h/2).length;
+    assert.ok(hits<=1);
+    cells+=hits;
+  }
+  assert.equal(cells,29);
+}
+for(const [dx,dy,count] of [[1,0,3],[0,1,3],[1,1,5],[1,-1,5],[-1,1,5],[-1,-1,5]]){
+ const bands=mvpBands("MG_FIREWALL",0,dx,dy);
+ assert.equal(bands.reduce((sum,[,w,h])=>sum+w*h,0),count);
+}
+assert.equal(fixedMvpAttack("WZ_WATERBALL",10).hits,81);
+assert.equal(JSON.parse(readFileSync(new URL("./survivor-mvp-extra.json",import.meta.url))).profiles.WZ_JUPITEL[28].hits,30);
+import {mvpHitBonus} from "./survivor-renewal-mvp-scheduler.mjs";
+assert.equal(mvpHitBonus("SM_MAGNUM",7),70);
+assert.equal(fixedMvpAttack("SM_MAGNUM",7).radius,64);
+assert.equal(mvpHitBonus("NPC_ICEBREATH2",5),100);
+assert.equal(mvpHitBonus("NPC_STUNATTACK",5),20);
+assert.equal(mvpLevelRatio("LK_SPIRALPIERCE",250,141),352);
+const extra=JSON.parse(readFileSync(new URL("./survivor-mvp-extra.json",import.meta.url)));
+assert.ok(extra.statusOnly.includes("NPC_DRAGONFEAR"));
+for(const key of extra.statusOnly)assert.ok(!extra.profiles[key]);
+for(const [key,ranks] of Object.entries(extra.profiles))for(const p of Object.values(ranks)){
+  assert.equal(p.status,undefined);
+  if(!p.length)continue;
+  for(const dx of [-1,0,1])for(const dy of [-1,0,1]){
+    if(!dx&&!dy)continue;
+    const bands=mvpBands(key,p.area,dx,dy,p.length,(x,y)=>x!==2);
+    for(let x=-20;x<=20;x++)for(let y=-20;y<=20;y++){
+      const count=bands.filter(([cy,w,h,cx])=>Math.abs(y-cy)<h/2&&Math.abs(x-cx)<w/2).length;
+      const u=dx*x+dy*y,v=Math.abs(dy*x-dx*y),factor=dx*dx+dy*dy;
+      assert.equal(count,Number(x!==2&&u>=0&&u<=(p.length-1)*factor&&v<=p.area*factor),key+" "+[dx,dy,x,y]);
+    }
+  }
+}
+assert.deepEqual(fixedMvpEarthquake(2),{rate:500,radius:224,hits:3,interval:.3});
+assert.deepEqual(fixedMvpEarthquake(5),{rate:1000,radius:416,hits:3,interval:.3});
+for(const lv of [0,11,2.5])assert.equal(fixedMvpEarthquake(lv),null);
+assert.deepEqual(mvpBands("NPC_EVILLAND",5),[[0,13,13]]);
+assert.deepEqual(mvpBands("NPC_HELLJUDGEMENT",14),[[0,29,29]]);
+assert.equal(mvpBands("MG_FIREBOLT",0),null);
+assert.equal(fixedMvpAttack("MG_THUNDERSTORM",9).radius,64);
+assert.equal(fixedMvpAttack("MG_FIREBALL",43).radius,96);

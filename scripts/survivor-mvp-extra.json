@@ -1,0 +1,915 @@
+{
+ "sourceCommit": "1c3305835acb7387463b9e1395c2b58082bc8a1b",
+ "profiles": {
+  "NPC_ARMORBRAKE": {
+   "10": {
+    "name": "破甲攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 2,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_SHIELDBRAKE": {
+   "10": {
+    "name": "破盾攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 2,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "ASC_METEORASSAULT": {
+   "10": {
+    "name": "黑暗瞬間",
+    "kind": "weapon",
+    "self": true,
+    "range": 0,
+    "area": 2,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_CURSEATTACK": {
+   "5": {
+    "name": "詛咒攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_DARKBREATH": {
+   "5": {
+    "name": "黑暗吐息",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 1,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_POISONATTACK": {
+   "5": {
+    "name": "毒屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Poison",
+    "duration": 0,
+    "length": 0
+   },
+   "3": {
+    "name": "毒屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Poison",
+    "duration": 0,
+    "length": 0
+   },
+   "1": {
+    "name": "毒屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Poison",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_DARKTHUNDER": {
+   "10": {
+    "name": "暗黑雷鳴術",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 12,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_DARKSTRIKE": {
+   "10": {
+    "name": "暗黑聖靈召喚",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 5,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
+   },
+   "5": {
+    "name": "暗黑聖靈召喚",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 3,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "KN_BRANDISHSPEAR": {
+   "10": {
+    "name": "揮矛重擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 2,
+    "area": 2,
+    "hits": -3,
+    "element": "Weapon",
+    "duration": 1000,
+    "length": 5
+   }
+  },
+  "WZ_VERMILION": {
+   "21": {
+    "name": "怒雷強擊",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 8,
+    "hits": -20,
+    "element": "Wind",
+    "duration": 1000,
+    "length": 0
+   }
+  },
+  "NPC_CRITICALSLASH": {
+   "1": {
+    "name": "暴擊斬",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_FIREATTACK": {
+   "10": {
+    "name": "火屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 0,
+    "length": 0
+   },
+   "5": {
+    "name": "火屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 0,
+    "length": 0
+   },
+   "7": {
+    "name": "火屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_TELEKINESISATTACK": {
+   "10": {
+    "name": "念屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Ghost",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "KN_PIERCE": {
+   "10": {
+    "name": "連刺攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 2,
+    "area": 0,
+    "hits": 3,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_FIREBREATH": {
+   "10": {
+    "name": "火焰吐息",
+    "kind": "weapon",
+    "self": false,
+    "range": 6,
+    "area": 3,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 0,
+    "length": 14
+   },
+   "5": {
+    "name": "火焰吐息",
+    "kind": "weapon",
+    "self": false,
+    "range": 6,
+    "area": 3,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 0,
+    "length": 14
+   },
+   "3": {
+    "name": "火焰吐息",
+    "kind": "weapon",
+    "self": false,
+    "range": 6,
+    "area": 3,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 0,
+    "length": 14
+   }
+  },
+  "WZ_SIGHTRASHER": {
+   "10": {
+    "name": "火之獵殺",
+    "kind": "magic",
+    "self": true,
+    "range": 0,
+    "area": 7,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 500,
+    "length": 0
+   }
+  },
+  "MG_FIREWALL": {
+   "10": {
+    "name": "火焰之壁",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 14000,
+    "length": 0
+   },
+   "8": {
+    "name": "火焰之壁",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 12000,
+    "length": 0
+   },
+   "1": {
+    "name": "火焰之壁",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 5000,
+    "length": 0
+   }
+  },
+  "NPC_HELMBRAKE": {
+   "10": {
+    "name": "破盔攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 2,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   },
+   "9": {
+    "name": "破盔攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 2,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_SILENCEATTACK": {
+   "5": {
+    "name": "沉默攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "WZ_JUPITEL": {
+   "28": {
+    "name": "雷鳴術",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 30,
+    "element": "Wind",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_WINDATTACK": {
+   "5": {
+    "name": "風屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Wind",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "AC_CHARGEARROW": {
+   "1": {
+    "name": "衝鋒箭",
+    "kind": "weapon",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_ENERGYDRAIN": {
+   "1": {
+    "name": "能量吸收",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 1,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_PETRIFYATTACK": {
+   "5": {
+    "name": "石化攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 100,
+    "length": 0
+   },
+   "2": {
+    "name": "石化攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 100,
+    "length": 0
+   }
+  },
+  "WZ_HEAVENDRIVE": {
+   "5": {
+    "name": "崩裂術",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 2,
+    "hits": 5,
+    "element": "Earth",
+    "duration": 100,
+    "length": 0
+   }
+  },
+  "NPC_CRITICALWOUND": {
+   "3": {
+    "name": "致命傷口",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   },
+   "2": {
+    "name": "致命傷口",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   },
+   "4": {
+    "name": "致命傷口",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "AS_GRIMTOOTH": {
+   "5": {
+    "name": "無影之牙",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 1,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_CHANGEUNDEAD": {
+   "1": {
+    "name": "不死屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 2,
+    "area": 0,
+    "hits": 1,
+    "element": "Undead",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "AS_SONICBLOW": {
+   "10": {
+    "name": "音速投擲",
+    "kind": "weapon",
+    "self": false,
+    "range": 1,
+    "area": 0,
+    "hits": -8,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   },
+   "1": {
+    "name": "音速投擲",
+    "kind": "weapon",
+    "self": false,
+    "range": 1,
+    "area": 0,
+    "hits": -8,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "ASC_BREAKER": {
+   "10": {
+    "name": "心靈震波",
+    "kind": "weapon",
+    "self": false,
+    "range": 4,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "RG_INTIMIDATE": {
+   "10": {
+    "name": "脅持",
+    "kind": "weapon",
+    "self": false,
+    "range": 1,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "AM_POTIONPITCHER": {
+   "4": {
+    "name": "藥水投擲",
+    "kind": "",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_STUNATTACK": {
+   "5": {
+    "name": "暈眩攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_MENTALBREAKER": {
+   "5": {
+    "name": "精神破壞",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Ghost",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_CHANGEWATER": {
+   "1": {
+    "name": "水屬性轉換",
+    "kind": "magic",
+    "self": true,
+    "range": 0,
+    "area": 0,
+    "hits": 1,
+    "element": "Water",
+    "duration": 1800000,
+    "length": 0
+   }
+  },
+  "NPC_CHANGEWIND": {
+   "1": {
+    "name": "風屬性轉換",
+    "kind": "magic",
+    "self": true,
+    "range": 0,
+    "area": 0,
+    "hits": 1,
+    "element": "Wind",
+    "duration": 1800000,
+    "length": 0
+   }
+  },
+  "NPC_COMET": {
+   "5": {
+    "name": "彗星術",
+    "kind": "magic",
+    "self": false,
+    "range": 11,
+    "area": 9,
+    "hits": -20,
+    "element": "Neutral",
+    "duration": 100,
+    "length": 0
+   }
+  },
+  "NPC_HOLYATTACK": {
+   "10": {
+    "name": "聖屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Holy",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "CR_HOLYCROSS": {
+   "10": {
+    "name": "聖十字攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 2,
+    "area": 0,
+    "hits": -2,
+    "element": "Holy",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_DARKNESSATTACK": {
+   "3": {
+    "name": "暗屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
+   },
+   "10": {
+    "name": "暗屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_DARKCROSS": {
+   "10": {
+    "name": "黑暗十字攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 2,
+    "area": 0,
+    "hits": -2,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_GRANDDARKNESS": {
+   "10": {
+    "name": "暗十字審判",
+    "kind": "magic",
+    "self": true,
+    "range": 0,
+    "area": 4,
+    "hits": 1,
+    "element": "Dark",
+    "duration": 950,
+    "length": 0
+   }
+  },
+  "CR_GRANDCROSS": {
+   "10": {
+    "name": "聖十字審判",
+    "kind": "magic",
+    "self": true,
+    "range": 9,
+    "area": 4,
+    "hits": 1,
+    "element": "Holy",
+    "duration": 950,
+    "length": 0
+   }
+  },
+  "NPC_VAMPIRE_GIFT": {
+   "2": {
+    "name": "吸血之觸",
+    "kind": "weapon",
+    "self": true,
+    "range": 0,
+    "area": 7,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   },
+   "9": {
+    "name": "吸血之觸",
+    "kind": "weapon",
+    "self": true,
+    "range": 0,
+    "area": 13,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   },
+   "5": {
+    "name": "吸血之觸",
+    "kind": "weapon",
+    "self": true,
+    "range": 0,
+    "area": 13,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_EVILLAND": {
+   "10": {
+    "name": "邪惡領域",
+    "kind": "magic",
+    "self": false,
+    "range": 7,
+    "area": 13,
+    "hits": 1,
+    "element": "Dark",
+    "duration": 12900,
+    "length": 0
+   },
+   "7": {
+    "name": "邪惡領域",
+    "kind": "magic",
+    "self": false,
+    "range": 7,
+    "area": 5,
+    "hits": 1,
+    "element": "Dark",
+    "duration": 9900,
+    "length": 0
+   }
+  },
+  "NPC_DARKNESSBREATH": {
+   "3": {
+    "name": "暗屬性吐息",
+    "kind": "weapon",
+    "self": false,
+    "range": 6,
+    "area": 3,
+    "hits": 1,
+    "element": "Dark",
+    "duration": 0,
+    "length": 14
+   }
+  },
+  "NPC_POISON": {
+   "5": {
+    "name": "毒攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_WIDESIGHT": {
+   "1": {
+    "name": "廣域火狩",
+    "kind": "magic",
+    "self": true,
+    "range": 0,
+    "area": 5,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 10000,
+    "length": 0
+   }
+  },
+  "NPC_ACIDBREATH": {
+   "6": {
+    "name": "酸性吐息",
+    "kind": "weapon",
+    "self": false,
+    "range": 6,
+    "area": 3,
+    "hits": 1,
+    "element": "Poison",
+    "duration": 0,
+    "length": 14
+   },
+   "5": {
+    "name": "酸性吐息",
+    "kind": "weapon",
+    "self": false,
+    "range": 6,
+    "area": 3,
+    "hits": 1,
+    "element": "Poison",
+    "duration": 0,
+    "length": 14
+   }
+  },
+  "NPC_ICEBREATH2": {
+   "5": {
+    "name": "冰凍吐息",
+    "kind": "weapon",
+    "self": false,
+    "range": 6,
+    "area": 4,
+    "hits": 1,
+    "element": "Water",
+    "duration": 0,
+    "length": 14
+   }
+  },
+  "WZ_FROSTNOVA": {
+   "7": {
+    "name": "霜凍之術",
+    "kind": "magic",
+    "self": true,
+    "range": 0,
+    "area": 3,
+    "hits": 1,
+    "element": "Water",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_HELLJUDGEMENT2": {
+   "5": {
+    "name": "地獄審判",
+    "kind": "weapon",
+    "self": true,
+    "range": 0,
+    "area": 14,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   }
+  }
+ },
+ "statusOnly": [
+  "AL_DECAGI",
+  "AS_VENOMDUST",
+  "BS_HAMMERFALL",
+  "MG_STONECURSE",
+  "NPC_DARKBLESSING",
+  "NPC_DRAGONFEAR",
+  "NPC_LICK",
+  "NPC_SLOWCAST",
+  "NPC_STOP",
+  "NPC_WIDEBLEEDING",
+  "NPC_WIDECONFUSE",
+  "NPC_WIDECURSE",
+  "NPC_WIDEFREEZE",
+  "NPC_WIDEFREEZE2",
+  "NPC_WIDESILENCE",
+  "NPC_WIDESILENCE2",
+  "NPC_WIDESLEEP",
+  "NPC_WIDESTONE",
+  "NPC_WIDESTUN",
+  "PR_LEXAETERNA",
+  "PR_LEXDIVINA",
+  "SM_PROVOKE",
+  "WZ_QUAGMIRE"
+ ]
+}

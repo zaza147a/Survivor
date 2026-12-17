@@ -1,0 +1,207 @@
+// Resolve the original conditional commands once per host. Never mutate the shared item database.
+function survivorResolveCard(card,c,host,equipped){
+  if(!card||!c)return card;
+  const r=host.refine??0,level=c.level??1,j=c.promotion??c.job;
+  const family=({knight:"swordsman",crusader:"swordsman",assassin:"thief",rogue:"thief",monk:"acolyte",priest:"acolyte",wizard:"mage",sage:"mage",alchemist:"merchant",blacksmith:"merchant",bard:"archer",dancer:"archer",hunter:"archer"})[j]??j;
+  const stat=k=>c.stats?.[k]??0,div=(k,d)=>Math.floor(stat(k)/d);
+  const right=()=> (equipped??zo(c)).find(x=>x.slot==="weapon")?.inst;
+  const type=h=>survivorOriginalEquipment[h?.itemId]?.SubType;
+  const tiers=n=>Number(n>=10)+Number(n>=14);
+  const skill=(key,n)=>'bonus2 bSkillAtk,"'+key+'",'+n+';';
+  const magic=(key,n)=>'bonus2 bMagicAtkEle,Ele_'+key+','+n+';';
+  const flat=(key,n)=>'bonus b'+key+','+n+';';
+  // Set bonuses belong to one copy, even when the same card fills several slots.
+  let combo="";
+  if([4153,4161,4191,4246,27112,27114,27172,27173,27174,27175,27363].includes(card.Id)){
+    const gear=equipped??zo(c);
+    const has=(...ids)=>ids.every(key=>gear.some(({inst})=>inst.cards?.includes(key)));
+    if(gear.find(({inst})=>inst.cards?.includes(card.Id))?.inst===host){
+      switch(card.Id){
+        case 4153:if(has(4247,4273))combo='bonus2 bAddEle,Ele_Water,30;';break;
+        case 4161:if(has(4031))combo='bonus bDef,3;bonus bVit,3;';break;
+        case 4191:if(has(4208,4258,4309,4325,4327))combo='bonus bMaxHP,500;bonus bDef,5;bonus bMdef,5;'+['MG_FIREBOLT','MG_COLDBOLT','MG_LIGHTNINGBOLT'].map(k=>skill(k,10)).join('')+(family==='mage'?'bonus bVariableCastrate,-15;bonus bMatkRate,3;':'');break;
+        case 4246:if(has(4311,4220,4319,4331))combo='bonus bStr,10;bonus bMaxHPrate,20;bonus bHPrecovRate,50;';break;
+        case 27112:if(has(27111))combo='bonus2 bSubSize,Size_Medium,20;';break;
+        case 27114:if(has(27115))combo=flat('MaxHPrate',Math.floor(r/3));break;
+        case 27172:if(has(27170))combo='bonus2 bAddSize,Size_Small,15;bonus2 bMagicAddSize,Size_Small,15;';break;
+        case 27173:if(has(27170))combo=skill('GS_SPREADATTACK',50);break;
+        case 27174:if(has(27171))combo=skill('GS_RAPIDSHOWER',50);break;
+        case 27175:if(has(27172))combo='bonus2 bAddSize,Size_Small,10;bonus2 bMagicAddSize,Size_Small,10;';break;
+        case 27363:if(has(4168))combo=magic('Fire',15)+skill('WZ_METEOR',15);break;
+      }
+    }
+  }
+  const result=Script=>({...card,Script:Script+combo});
+  const id=card.Id;
+  switch(id){
+    case 4150:return result(r<6?'bonus bDef,2;bonus bMdef,5;':'');
+    case 4160:return result('bonus bStr,2;'+(r>=9?'bonus bMaxHPrate,10;':''));
+    case 4185:return result(family==='acolyte'?'bonus bInt,2;bonus bMdef,1;':'bonus bInt,1;');
+    case 4226:return result('bonus bDef,2;'+(r>=9?'bonus bMdef,5;':''));
+    case 4242:return result('bonus bVit,2;'+(r>=9?'bonus bMaxHP,800;':''));
+    case 4257:return result('bonus bAgi,1;'+(family==='thief'?'bonus bFlee2,5;':''));
+    case 4264:return result('bonus3 bAutoSpell,"WZ_JUPITEL",'+(survivorSkillTree.jobs[c.job]&&inheritedSkills(c).jupitel_thunder===10?10:3)+',20;');
+    case 4319:return result('bonus bMaxHP,300;'+(r>=9?skill("SM_BASH",10):''));
+    case 4331:return result('bonus bCritical,3;'+(family==='swordsman'?'bonus bFlee2,3;':''));
+    case 4338:return result(flat('Vit',div('dex',18)));
+    case 4346:return result(flat('Str',div('int',18)));
+    case 4358:return result(flat('Str',r-6));
+    case 4366:return result(flat('VariableCastrate',-r)+(r>=9?'bonus bMatkRate,2;':''));
+    case 4369:return result(flat('Luk',div('agi',18)));
+    case 4370:return result(flat('Vit',r-5));
+    case 4387:return result(flat('Agi',div('luk',18)));
+    case 4392:return result(flat('Dex',div('vit',18)));
+    case 4402:return result(['swordsman','merchant','thief'].includes(family)?'bonus bStr,2;bonus bMaxHPrate,5;':['mage','archer','acolyte'].includes(family)?'bonus bInt,2;':'');
+    case 4405:return result(flat('MagicDamageReturn',2*Math.min(10,r))+(family==='mage'?'bonus bMdef,3;':''));
+    case 4409:return result('bonus bMatkRate,5;bonus bDef,-10;');
+    case 4410:return result('bonus bBaseAtk,15;'+(family==='swordsman'?'bonus bMaxHP,500;':''));
+    case 4411:case 4412:case 4413:case 4417:case 4425:case 27014:return result(card.Script.split('autobonus')[0]);
+    case 4426:return result(j==='rogue'?'bonus bMatkRate,10;bonus2 bAddClass,Class_All,10;':'');
+    case 4430:return result(['BaseAtk','Critical','Hit'].map(k=>flat(k,Math.floor((c.jobLevel??1)/10))).join(''));
+    case 4438:return result(family==='mage'?'bonus bMaxHP,-100;'+['MG_NAPALMBEAT','MG_SOULSTRIKE','HW_NAPALMVULCAN'].map(k=>skill(k,20)).join(''):'');
+    case 4440:return result(['Staff','2hStaff'].includes(type(right()))?'bonus bInt,1;bonus2 bIgnoreMdefClassRate,Class_Normal,2;bonus2 bIgnoreMdefClassRate,Class_Boss,2;':'');
+    case 4465:case 4466:return result((id===4465?'bonus bBaseAtk,10;':'bonus bLongAtkRate,3;')+(type(right())===(id===4465?'2hSword':'Bow')?flat('Aspd',tiers(r)):''));
+    case 4467:return result('bonus bStr,2;'+(family==='merchant'?skill('MC_CARTREVOLUTION',50):''));
+    case 4506:return result(flat('Dex',2+(family==='archer'?Math.floor(r/3):0)));
+    case 4513:return result(flat('CritAtkRate',2+(family==='thief'?Math.floor(r/2):0)));
+    case 4517:return result(flat('Int',2+(family==='mage'?Math.floor(r/3):0)));
+    case 4574:return result(['1hSword','2hSword'].includes(type(right()))?'bonus bBaseAtk,100;':'');
+    case 4586:case 4597:case 27309:case 27310:return result('bonus bMatk,10;'+magic(({4586:'Wind',4597:'Water',27309:'Holy',27310:'Neutral'})[id],r>=9?10:5));
+    case 4588:return result(flat('BaseAtk',Math.floor(stat('str')/2)));
+    case 4589:return result(flat('MaxHP',20*stat('vit')));
+    case 4593:return result(flat('LongAtkRate',div('dex',10)));
+    case 4594:return result(flat('CritAtkRate',2*div('luk',10)));
+    case 4595:return result(flat('AspdRate',2*div('agi',10)));
+    case 4596:return result(flat('Matk',5*div('int',10)));
+    case 4684:case 4685:case 4686:return result(skill(['GC_CROSSIMPACT','AB_ADORAMUS','WL_CRIMSONROCK'][id-4684],20+(r>=10?20:0)+(survivorOriginalEquipment[host.itemId]?.WeaponLevel===4?20:0)));
+    case 27015:return result('bonus bHPrecovRate,25;'+flat('HPGainValue',r>=7?40:30));
+    case 27017:return result('bonus2 bSubRace,RC_Formless,'+(r>=7?15:10)+';');
+    case 27082:return result('bonus bCritAtkRate,10;'+flat('Critical',r>=10?15:5));
+    case 27084:return result('bonus bMatk,10;'+(r>=10?'bonus bMatkRate,2;':''));
+    case 27112:return result(flat('Def',5*(1+r)));
+    case 27114:return result(flat('MaxHPrate',10+Math.floor(r/3))+(level>=160?'bonus bVit,3;bonus bDef,100;':'bonus bDef,50;'));
+    case 27117:return result(['Whip','Musical','Book','2hSword','2hSpear'].includes(type(host))?'bonus bCritical,5;'+flat('BaseAtk',3*r)+flat('CritAtkRate',10+r):'bonus bCritAtkRate,10;');
+    case 27118:return result('bonus bMaxHPrate,10;bonus bStr,2;'+['RK_HUNDREDSPEAR','LG_OVERBRAND'].map(k=>skill(k,(level>=160?10:0)+(r>=9?10:0))).join(''));
+    case 27147:return result(flat('Hit',level>=90?15:5));
+    case 27148:return result(flat('Flee',level>=90?20:10));
+    case 27149:return result(['Revolver','Rifle','Grenade','GrenadeLauncher'].includes(type(host))?flat('LongAtkRate',5+r+(r>=10?5:0)):'');
+    case 27150:return result('bonus bMaxHP,1000;'+(r>=12?'bonus bMaxHPrate,15;':''));
+    case 4607:return result(["BaseAtk","Matk"].map(k=>flat(k,5+(type(right())==="Book"?20*tiers(r):0))).join(""));
+    case 27172:return result(['BaseAtk','Matk'].map(k=>flat(k,5+(type(host)==='Dagger'?20*tiers(r):0))).join(''));
+    case 27173:case 27174:return result(skill(id===27173?'GS_SPREADATTACK':'GS_RAPIDSHOWER',10+20*tiers(r)));
+    case 27176:case 27177:{
+      const k=id===27176?'str':'int';
+      return result(flat(id===27176?'BaseAtk':'Matk',3*div(k,10)+(stat(k)>=120?40:0))+flat('AspdRate',div(k,10)));
+    }
+    case 27179:return result('bonus bNoCastCancel;'+flat('MaxHPrate',r>=10?-6:-12));
+    case 27306:case 27307:return result(type(host)===(id===27306?'Revolver':'Gatling')?'bonus bHit,20;'+flat('LongAtkRate',5+r)+(r>=10?skill(id===27306?'RL_FIREDANCE':'RL_R_TRIP',15):''):'');
+    case 27308:return result(flat('HealPower',r>=11?10:r>=9?5:2));
+    case 27348:return result('bonus2 bMagicAddEle,Ele_Neutral,'+(r>=9?15:r>=7?8:3)+';');
+    case 300118:return result(card.Script+skill("SJ_FALLINGSTAR",10));
+    case 300122:case 300123:return result('bonus2 bSubEle,Ele_Neutral,15;'+magic(id===300122?'Holy':'Neutral',3*r));
+    case 300215:return result(['Earth','Fire'].map(k=>magic(k,5+Math.floor(r/2))).join(''));
+    case 300219:return result(['Staff','2hStaff'].includes(type(right()))?magic('Dark',10+10*tiers(right().refine??0)):'');
+    case 300230:case 300233:return result('bonus2 bSubRace,RC_Insect,20;'+flat('MaxHPrate',r));
+    default:return combo?result(card.Script):card;
+  }
+}
+
+function survivorConfigureCardEffects(cards,s,skills,c){
+  const has=id=>cards.some(row=>row.Id===id);
+  const add=(key,value)=>s[key]=(s[key]??0)+value;
+  for(const {Id:id,Script:script} of cards){
+    if(id===27017&&script.includes("Formless,15"))add("scrap",1);
+    if([4154,4177,4188,4195,4206,4227,4271,4376,4389].includes(id))add(id,1);
+    if(id===4403)skills.delay+=30;
+    if(id===4421)add("longCrit",.15);
+    if(id===4263)s.noRegen=true;
+    if(id===4352||id===4263)add("tickHp",id===4352?50:-666);
+    if(id===4435||id===27015)add("killHp",Number(script.match(/bHPGainValue,\s*(\d+)/)?.[1]??0));
+    if([4411,4412,4413,4417,4425,27014,4436,4390,4511].includes(id))add(id,1);
+    for(const [,key,n] of (script??'').matchAll(/bonus2\s+bVariableCastrate,\s*"(\w+)",\s*(-?\d+)/g)){
+      s.cast??={};s.cast[key]=(s.cast[key]??0)-Number(n)/100;
+    }
+    for(const [,key,num] of (script??'').matchAll(/bAddEffWhenHit,\s*Eff_(\w+),\s*(\d+)/g)){
+      const stat=({4181:"vit",4194:"dex",4315:"int"})[id];
+      const rate=Number(num)+(stat&&c.stats?.[stat]>=77?600:0);
+      (s.reactions??=[]).push([key.toLowerCase(),rate,[4333,4383,4404].includes(id),id]);
+    }
+    const proc=({4161:["ro_pr_gloria",1,50],4168:["meteor_storm",5,100],4191:["heal",3,50],4244:["sight",1,200],4349:["ro_al_pneuma",1,50],4234:["concentration",1,30],4280:["blessing",2,30],4313:["ro_wz_quagmire",1,50],4364:["ro_pr_lexdivina",5,150],4420:["heal",1,100]})[id];
+    if(proc){
+      proc.push(id);
+      const max=({4234:10,4280:10,4313:5})[id];
+      if(max&&survivorSkillTree.jobs[c.job]&&inheritedSkills(c)[proc[0]]===max)proc[1]=max;
+      (s.hurtSkills??=[]).push(proc);
+      if(id===4420)s.hurtSkills.push(["increase_agi",1,100,id]);
+    }
+  }
+  if(has(27147)&&has(27148))skills.delay+=3;
+}
+
+function survivorCardTick(game){
+  const special=game.stats?.ext?.renewalLoadout?.cardSpecial;
+  if(!special||game.hp<=0)return;
+  if(special.tickHp&&game.time>=(game.cardHpNext??10)){
+    game.cardHpNext=(game.cardHpNext??10)+10;
+    game.hp=Math.max(1,Math.min(game.stats.maxHp,game.hp+special.tickHp));
+  }
+}
+function survivorCardOnHurt(game,enemy,damage,fixed,normal,ranged,kind,random=ge){
+  const s=game.stats?.ext?.renewalLoadout?.cardSpecial;
+  if(!s||fixed||!enemy||!(damage>0)||!(game.hp>0))return;
+  const magic=kind==="magic"||kind==="singleMagic";
+  if(!magic&&!normal&&!ranged&&kind!=="weapon")return;
+  if(s[4413]&&random()<.003*s[4413])survivorSetRenewalBuff(game,"card4413",10,t=>t.ext.cardDodge=30);
+  if(s[4417]&&random()<.003*s[4417])survivorSetRenewalBuff(game,"card4417",10,t=>t.ext.cardDefense=10);
+  if((magic||normal)&&s[27014]&&random()<.02*s[27014]){
+    const token=game.cardRegenToken={};
+    for(let n=1;n<=5;n++)game.schedule(n,()=>{if(game.cardRegenToken===token&&game.hp>0)game.hp=Math.min(game.stats.maxHp,game.hp+1000)});
+  }
+  for(const [id,rank,rate,card] of s.hurtSkills??[]){
+    if(card===4420&&ranged||magic!==(id==="ro_pr_lexdivina")||random()>=rate/1000)continue;
+    game.schedule(.01,()=>{
+      if(game.player.dead||game.state==="over"||game.survivorPermanentSkills?.has(id))return;
+      const skill=survivorRenewal[id];
+      if(!skill)return;
+      const weapon={id,survivorCastRank:rank,survivorEquipmentProcRank:rank,reach:()=>9*32,mod:()=>({dmg:0,hit:{}})};
+      if(id==="meteor_storm"){
+        if(!enemy.dead&&!enemy.removed)survivorRenewalAttack(game,weapon,skill,{e:enemy});
+      }else survivorRenewalSupport(game,weapon,skill,{e:enemy});
+    });
+  }
+  if(magic||!s.reactions)return;
+  for(const [status,rate,self,id] of s.reactions){
+    if(ranged&&[4170,4439].includes(id))continue;
+    if(self)renewalApplyPlayerStatus(game,status,status==="bleeding"?120:status==="poison"?18:10,rate,random);
+    if(enemy.dead||enemy.removed||survivorEnemyStatusImmune(enemy))continue;
+    if(["freeze","stun","blind"].includes(status)){
+      const hit=renewalWeaponStatusHit({[status]:rate},random);
+      if(hit[status])game.applyStatus(enemy,hit);
+    }else if(status==="stone")survivorStoneCurse(game,enemy,survivorRenewal.stone_curse,1,random,rate/10000);
+    else if(status==="bleeding")survivorGunBleeding(game,enemy,1,120,random,"card_bleed",rate/10000);
+    else if(status==="poison")survivorEnvenomPoison(game,enemy,1,random,{chance:rate/10000,duration:18,source:"equipment_poison"});
+    else if(["sleep","silence","curse"].includes(status)){
+      const result=survivorMonsterStatus(game,enemy,status,rate/10000,10);
+      const field="survivor"+status[0].toUpperCase()+status.slice(1)+"Until";
+      if(random()<result.chance)enemy[field]=Math.max(enemy[field]??0,game.time+result.duration);
+    }
+  }
+}
+function survivorCardOnHit(game,enemy,hit,damage,random=ge){
+  const s=game.stats?.ext?.renewalLoadout?.cardSpecial;
+  if(!s||!(damage>0)||hit.final||hit.survivorSecondary||hit.survivorRightLanded===false||hit.survivorEquipmentProc)return;
+  if(hit.survivorAttackKind==="magic"){
+    if(s[4412]&&random()<.05*s[4412])survivorSetRenewalBuff(game,"card4412",5,t=>{t.ext.cardCast=.5;t.ext.cardFlee=30});
+    if(s[4511]&&!survivorEnemyStatusImmune(enemy)){
+      const result=survivorMonsterStatus(game,enemy,"silence",Math.min(1,.1*s[4511]),10);
+      if(random()<result.chance)enemy.survivorSilenceUntil=Math.max(enemy.survivorSilenceUntil??0,game.time+result.duration);
+    }
+    return;
+  }
+  const basic=hit.src===game.basicAttack&&!hit.part;
+  if(!basic&&hit.survivorAttackKind!=="weapon")return;
+  if(s[4436]&&(hit.survivorWeaponRange==="melee"||hit.survivorShortWeapon||basic&&!survivorPhysicalRanged(hit.src)))renewalApplyPlayerStatus(game,"bleeding",120,10*s[4436],random);
+  if(s[4390])survivorGunBleeding(game,enemy,1,120,random,"card_bleed",.05*s[4390]);
+  if(basic&&s[4411]&&random()<.005*s[4411])survivorSetRenewalBuff(game,"card4411",5,t=>{t.ext.cardCrit=100;t.critChance+=1});
+  if(s[4425]&&random()<.005*s[4425])survivorSetRenewalBuff(game,"card4425",10,t=>t.ext.cardAspd=100);
+}

@@ -11,7 +11,16 @@ export class RenewalMvpScheduler {
       // Filter before rolling so exhausted Heal cannot take another skill's turn.
       if (r.key==="AL_HEAL"&&context.heal&&(context.heal.casts>=3||context.heal.readyAt>now)) return false;
       if ((this.ready.get(r.key)??0)>now||!context.inRange(r)) return false;
-      if (r.state!==context.state&&r.state!=="any") return false;
+      // A mobile boss only idles beyond nine cells, outside its spell range.
+      // Permit its always-on idle projectile while approaching the player.
+      const approach=context.state==="chase"&&r.state==="idle"&&r.condition==="always"&&
+        (r.key==="MG_FIREBALL"||r.key==="WZ_METEOR");
+      // A chase cast with no range outside the normal attack radius
+      // can only start at contact. Preserve the original roll and event.
+      const contact=r.extra&&r.state==="chase"&&context.state==="attack"&&context.contactOnly?.(r);
+      const counter=r.key==="ASC_BREAKER"&&r.state==="idle"&&r.condition==="longrangeattacked"&&context.state==="chase";
+      if (!contact&&!counter&&!approach&&r.state!==context.state&&r.state!=="any") return false;
+      if (r.condition==="attackpcge") return Number(r.conditionValue)===2&&context.playerAttacked===true;
       if (r.condition==="always") return true;
       if (r.condition==="myhpltmaxrate") return context.hpRate<Number(r.conditionValue)/100;
       // Reactive conditions need real events; never treat them as always.
@@ -24,7 +33,7 @@ export class RenewalMvpScheduler {
     if(!eligible.length)return null;
     const row=eligible[Math.min(eligible.length-1,Math.floor(rng()*eligible.length))];
     this.ready.set(row.key,now+row.delayMs/1000);
-    this.next=now+Math.max(this.gcd,row.castMs/1000);
+    this.next=now+Math.max(this.gcd,context.warningSeconds??row.castMs/1000);
     return row;
   }
 }
@@ -85,38 +94,121 @@ export function mvpAttackRatio(key, level, {outer=false}={}) {
 const fixedMvpAttacks = Object.freeze({
   // Pandas skill_castend_damage_id passes flag 1 for monsters, without player distance.
   "SM_MAGNUM:25": {kind:"weapon",element:"fire",rate:600,hits:1,range:4,radius:128,selfArea:true},
-  "SM_MAGNUM:7": {kind:"weapon",element:"fire",rate:240,hits:1,range:4,radius:128,selfArea:true},
+  "SM_MAGNUM:7": {kind:"weapon",element:"fire",rate:240,hits:1,range:2,radius:64,selfArea:true},
   "MG_FIREBALL:5": {kind:"magic",element:"fire",rate:240,outerRate:180,hits:1,range:9,radius:64,innerRadius:32},
   "MG_FIREBALL:9": {kind:"magic",element:"fire",rate:320,outerRate:240,hits:1,range:9,radius:64,innerRadius:32},
-  "MG_THUNDERSTORM:9": {kind:"magic",element:"wind",rate:100,hits:9,range:9,radius:96,area:true},
+  "MG_THUNDERSTORM:9": {kind:"magic",element:"wind",rate:100,hits:9,range:9,radius:64,area:true},
   "MC_MAMMONITE:22": {kind:"weapon",element:"neutral",rate:1200,hits:1,range:1,radius:40},
   "SM_BASH:10": {kind:"weapon",element:"neutral",rate:400,hits:1,range:1,radius:40},
-  "MG_FIREBALL:43": {kind:"magic",element:"fire",rate:1000,outerRate:750,hits:1,range:9,radius:64,innerRadius:32},
+  "MG_FIREBALL:43": {kind:"magic",element:"fire",rate:1000,outerRate:750,hits:1,range:9,radius:96,innerRadius:64},
   "MG_FROSTDIVER:40": {kind:"magic",element:"water",rate:500,hits:1,range:9,radius:32},
-  "NPC_GUIDEDATTACK:5": {kind:"weapon",element:"neutral",rate:100,hits:1,range:7,radius:40,ignoreFlee:true},
+
   "NPC_PULSESTRIKE:5": {kind:"weapon",element:"neutral",rate:500,hits:1,range:7,radius:224,selfArea:true},
   // Pinned hellsjudgement.cpp adds 100% per level after the first.
   "NPC_HELLJUDGEMENT:4": {kind:"weapon",element:"neutral",rate:400,hits:1,range:14,radius:448,selfArea:true},
   "NPC_HELLJUDGEMENT:5": {kind:"weapon",element:"neutral",rate:500,hits:1,range:14,radius:448,selfArea:true},
   "NPC_HELLJUDGEMENT:10": {kind:"weapon",element:"neutral",rate:1000,hits:1,range:14,radius:448,selfArea:true},
-  "NPC_COMBOATTACK:2": {kind:"weapon",element:"neutral",rate:150,hits:3,range:7,radius:40,splitTotal:true},
-  "NPC_BLEEDING:5": {kind:"weapon",element:"neutral",rate:100,hits:1,range:9,radius:40},
+
+
   "WZ_WATERBALL:3": {kind:"magic",element:"water",rate:190,hits:9,range:9,radius:32,hitInterval:.15},
   "WZ_WATERBALL:5": {kind:"magic",element:"water",rate:250,hits:25,range:9,radius:32,hitInterval:.15},
-  "WZ_WATERBALL:10": {kind:"magic",element:"water",rate:400,hits:25,range:9,radius:32,hitInterval:.15},
+  "WZ_WATERBALL:10": {kind:"magic",element:"water",rate:400,hits:81,range:9,radius:32,hitInterval:.15},
   "AM_DEMONSTRATION:5": {kind:"weapon",element:"fire",rate:200,hits:1,range:9,radius:32,fieldDuration:60,fieldInterval:.5},
   "MG_THUNDERSTORM:20": {kind:"magic",element:"wind",rate:100,hits:20,range:9,radius:96,area:true},
-  "LK_SPIRALPIERCE:5": {kind:"weapon",element:"neutral",rate:200,hits:5,range:4,radius:40,forceRanged:true},
+
   "NPC_WATERATTACK:5": {kind:"weapon",element:"water",rate:500,hits:1,range:7,radius:40},
 });
 export function fixedMvpAttack(key, level) {
+  if(!Number.isInteger(level)||level<1)return null;
+  const physical={kind:"weapon",element:"neutral",rate:100,hits:1,range:7,radius:40};
+  // Negative hit counts split the total. Positive counts repeat the full ratio.
+  if(key==="NPC_COMBOATTACK"&&level<=10)return {...physical,rate:100+25*level,hits:level+1,splitTotal:true};
+  if(key==="NPC_GUIDEDATTACK"&&level<=10)return {...physical,ignoreFlee:true};
+  if(key==="NPC_BLEEDING"&&level<=5)return {...physical,range:9};
+  if(key==="LK_SPIRALPIERCE"&&level<=5)return {...physical,rate:150+50*level,hits:5,range:4,forceRanged:true};
   return fixedMvpAttacks[key+":"+level] ?? null;
 }
 
-// Fixed source ranks: Earthquake uses the legacy physical base in pinned Pandas.
-// The source explicitly notes that the Renewal-specific variant is unimplemented.
-export function fixedMvpEarthquake(level) {
-  if(level===2)return {rate:500,radius:7*32,hits:3,interval:.3};
-  if(level===5)return {rate:1000,radius:13*32,hits:3,interval:.3};
-  return null;
+// PandasWS/Pandas db/re/skill_db.yml 653, skill.cpp UNT_EARTHQUAKE,
+// battle.cpp blob 9f4147ec93e880305af61f11fee5136a3fe77e80.
+// db/re/mob_skill_db.txt activates 653. This is not a verified 750 implementation.
+export function fixedMvpEarthquake(level){
+  if(!Number.isInteger(level)||level<1||level>10)return null;
+  const cells=[5,7,9,11,13][(level-1)%5];
+  const rate=200+100*level+100*Math.floor(level/2)+(level>4?100:0);
+  return {rate,radius:cells*32,hits:Math.floor(910/300),interval:.3};
+}
+
+// Pandas const.hpp RE_LVL_DMOD(100), only at the battle.cpp call sites.
+export function mvpLevelRatio(key,base,level){
+  if(!["LK_SPIRALPIERCE","ASC_BREAKER","ASC_METEORASSAULT"].includes(key))return base;
+  if(!Number.isFinite(level)||level<1)throw new RangeError("Missing MVP level");
+  return level>99?Math.trunc(base*level/100):base;
+}
+
+// Half-open rectangles, in cells relative to the locked impact point.
+// skill.cpp skill_unit_layout: one cell can belong to only one band per pulse.
+// Pandas map_calc_dir_xy / map_foreachindir. Lock the direction once,
+// merge consecutive visible cells into non-overlapping warning rectangles.
+function mvpDirection(dx,dy){
+  const x=Math.abs(dx),y=Math.abs(dy);
+  if(dx>=0?x>=3*y:x>3*y)return [Math.sign(dx)||1,0];
+  if(dx>=0?y>3*x:y>=3*x)return [0,Math.sign(dy)];
+  return [Math.sign(dx),Math.sign(dy)];
+}
+export function mvpBands(key,area,dx=0,dy=0,length=0,clear){
+  if(length>0){
+    const [sx,sy]=mvpDirection(dx,dy);
+    const bands=[],last=length-1;
+    const x0=Math.min(0,sx*last)-Math.abs(sy)*area,x1=Math.max(0,sx*last)+Math.abs(sy)*area;
+    const y0=Math.min(0,sy*last)-Math.abs(sx)*area,y1=Math.max(0,sy*last)+Math.abs(sx)*area;
+    for(let y=y0;y<=y1;y++){
+      let start=null;
+      for(let x=x0;x<=x1+1;x++){
+        const along=x*sx+y*sy,across=Math.abs(x*sy-y*sx);
+        const inside=x<=x1&&along>=0&&along<=(sx&&sy?2:1)*last&&across<=(sx&&sy?2:1)*area;
+        if(inside&&(!clear||clear(x,y))){
+          if(start===null)start=x;
+        }else if(start!==null){
+          const width=x-start,middle=(start+x-1)/2;
+          const prev=bands.at(-1);
+          if(prev&&prev[1]===width&&prev[3]===middle&&prev[0]+(prev[2]+1)/2===y){
+            prev[0]+=.5;prev[2]++;
+          }else bands.push([y,width,1,middle]);
+          start=null;
+        }
+      }
+    }
+    return bands;
+  }
+  switch(key){
+    case "MG_FIREWALL":{
+      // Direction indices in skill.cpp firewall_unit_pos. Fourth coordinate is x offset.
+      const [sx,sy]=mvpDirection(dx,dy);
+      if(!sy)return [[0,1,3]];
+      if(!sx)return [[0,3,1]];
+      const side=Math.sign(dx*dy);
+      return [[0,2,1,-side/2],[-1,2,1,side/2],[1,1,1,-side]];
+    }
+    case "NPC_GRANDDARKNESS":case "CR_GRANDCROSS":
+      return [[0,9,1],[-1,5,1],[1,5,1],[-2,3,1],[2,3,1],[-3.5,1,2],[3.5,1,2]];
+    case "NPC_EVILLAND": // 3x3 unit layout, each cell affects its square range
+      return [[0,2*area+3,2*area+3]];
+    // Pandas core.hpp has CIRCULAR_AREA disabled. Cell range includes both edges.
+    default:return area>0?[[0,2*area+1,2*area+1]]:null;
+  }
+}
+
+// Pinned Pandas battle.cpp weapon hit adjustments (before the hit chance cap).
+export function mvpHitBonus(key,n){
+  switch(key){
+    case "SM_BASH":case "KN_PIERCE":return 5*n;
+    case "SM_MAGNUM":return 10*n;
+    case "NPC_FIREBREATH":case "NPC_ICEBREATH2":case "NPC_ACIDBREATH":case "NPC_DARKNESSBREATH":return 100;
+    case "NPC_FIREATTACK":case "NPC_WATERATTACK":case "NPC_WINDATTACK":case "NPC_GROUNDATTACK":
+    case "NPC_POISONATTACK":case "NPC_HOLYATTACK":case "NPC_DARKNESSATTACK":case "NPC_TELEKINESISATTACK":
+    case "NPC_POISON":case "NPC_SILENCEATTACK":case "NPC_STUNATTACK":case "NPC_PETRIFYATTACK":
+    case "NPC_BLEEDING":case "NPC_CURSEATTACK":case "NPC_CHANGEUNDEAD":return 20;
+    default:return 0;
+  }
 }

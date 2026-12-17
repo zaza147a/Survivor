@@ -4,7 +4,7 @@ import {upperRoutes as paceRoutes} from "./survivor-ro-job-progress.mjs";
 import './native-host.mjs';
 import {isDeepStrictEqual} from "node:util";
 import assert from 'node:assert/strict';
-import {exportSoloSave,restoreSoloSave,autoSellRunLoot} from './survivor-solo-controls.mjs';
+import {bossWarningMargin,exportSoloSave,restoreSoloSave,autoSellRunLoot} from './survivor-solo-controls.mjs';
 import {rebirth,learnJobSkill,firstJobs,secondParents,switchJob} from './survivor-ro-job-progress.mjs';
 import {validateSkillAllocation} from './survivor-ro-skill-tree.mjs';
 import {appendFileSync, existsSync, readFileSync, unlinkSync, writeFileSync} from 'node:fs';
@@ -108,6 +108,14 @@ for (const name of ["survivorAncientMummyOnHurt","survivorAmonRaOnHurt"]) {
   assert.ok(body.includes("ge()"),name);
   source=source.slice(0,start)+body.replaceAll("ge()","(game.auditCardRoll?.()??ge())")+source.slice(end);
 }
+if(process.env.SURVIVOR_MVP_AUDIT){
+  // Deterministic rolls only for the boss impact tests.
+  for(const [start,end] of [["function survivorMvpExtra(","function survivorRecordMvpHit("],["const strike=(ratio,element,kind,","const warn=(x,y,radius,ms,"]]){
+    const a=source.indexOf(start),b=source.indexOf(end,a);
+    assert.ok(a>=0&&b>a);
+    source=source.slice(0,a)+source.slice(a,b).replaceAll("ge()","0.001")+source.slice(b);
+  }
+}
 const shadowCall="survivorShadowProc(g,e,h,damage);";
 assert.ok(source.includes(shadowCall));
 source=source.replace(shadowCall,"survivorShadowProc(g,e,h,damage,g.auditShadowRoll);");
@@ -118,7 +126,7 @@ const impactEntry = "function svCorePlayImpact(game,target,fx){";
 assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8').replaceAll('coffeeUseJob','svCoreUseJob');
-source += '\nexport const survivorAudit={survivorHunterFlyDrain,renewalEquipmentSkillDamageRate,survivorRejectSword,survivorRenewalAllowed,survivorRenewalDescription,upperStrike,o4,a4,survivorHitNumber,survivorShadowKeys,survivorShadowOptions,survivorShadowProc,survivorReproduceRank,survivorAilmentStats,survivorTickAilments,survivorRecordMvpHit,survivorMobRules,survivorMobTurn,survivorMobResolve,survivorMobLabels,survivorUsesSupportChannel,survivorFallingStar,survivorHighTree,survivorHighData,survivorFreeStats,survivorOccupiedHead,survivorHeadLabel,survivorDropPreview,kn,Rs,f7,survivorChooseChestCard,survivorChooseLevelCard,setChestUi:ui=>{survivorUi=ui},survivorTreeEffect,rollRenewalEquipmentQuality,survivorMonsterCatalog,survivorMonsterMapping,survivorMonsterRange,survivorMonsterInterval,La,_e,ao,survivorJobPool,survivorPreviewJobs,RenewalMvpScheduler,survivorMvpRows,survivorIncomingWeaponDefense,survivorElementGroups,renewalDefenseDamage,survivorSkillCanCrit,survivorWaveDef,survivorStageInfo,Ho,qw,Wn,pb,UU,survivorTradeQuote,survivorOriginalHitElement,survivorAttributeTable,survivorApplyMonsterSpawnStats,sourceMapFinalCandidates,survivorMapSheets,expMonster,expPercent,survivorMonsterExperience,Wi,Zr,xh,BI,XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,WU,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorDelayRate,survivorRunAspdRate,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
+source += '\nexport const survivorAudit={soloMovement,survivorRecordMvpHit,survivorHunterFlyDrain,renewalEquipmentSkillDamageRate,survivorRejectSword,survivorRenewalAllowed,survivorRenewalDescription,upperStrike,o4,a4,survivorHitNumber,survivorShadowKeys,survivorShadowOptions,survivorShadowProc,survivorReproduceRank,survivorAilmentStats,survivorTickAilments,survivorRecordMvpHit,survivorMobRules,survivorMobTurn,survivorMobResolve,survivorMobLabels,survivorUsesSupportChannel,survivorFallingStar,survivorHighTree,survivorHighData,survivorFreeStats,survivorOccupiedHead,survivorHeadLabel,survivorDropPreview,kn,Rs,f7,survivorChooseChestCard,survivorChooseLevelCard,setChestUi:ui=>{survivorUi=ui},survivorTreeEffect,rollRenewalEquipmentQuality,survivorMonsterCatalog,survivorMonsterMapping,survivorMonsterRange,survivorMonsterInterval,La,_e,ao,survivorJobPool,survivorPreviewJobs,RenewalMvpScheduler,survivorMvpRows,survivorIncomingWeaponDefense,survivorElementGroups,renewalDefenseDamage,survivorSkillCanCrit,survivorWaveDef,survivorStageInfo,Ho,qw,Wn,pb,UU,survivorTradeQuote,survivorOriginalHitElement,survivorAttributeTable,survivorApplyMonsterSpawnStats,sourceMapFinalCandidates,survivorMapSheets,expMonster,expPercent,survivorMonsterExperience,Wi,Zr,xh,BI,XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,WU,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorDelayRate,survivorRunAspdRate,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
 source += '\nObject.assign(survivorAudit,{survivorCapsuleCount,survivorCapsuleBadge,Rs,so,CP,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorVariableCastEligible,Am,gl,Ri,runZenyIncome,Rw,Pt,survivorMvpCard,survivorAttachRecovery,survivorSetRenewalBuff,survivorBuffBlocksRefresh});';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
@@ -441,6 +449,10 @@ q.survivorRegisterSourceSkills();
 
  // Exercise card grants using their actual equipment categories.
 for (const [job,card,id,rank,field,category] of [
+  ["swordsman",27120,"ro_pr_strecovery",1,"survivorSupportRanks","accessory"],
+  ["swordsman",4569,"call_spirits",2,"survivorSupportRanks","garment"],
+  ["swordsman",4568,"abracadabra",1,"survivorAttackRanks","garment"],
+  ["swordsman",4424,"throw_stone",1,"survivorAttackRanks","accessory"],
   ["swordsman",4033,"ro_tf_detoxify",1,"survivorSupportRanks","accessory"],
   ["swordsman",4044,"hiding",1,"survivorSupportRanks","accessory"],
   ["swordsman",4525,"hiding",1,"survivorSupportRanks","garment"],
@@ -1101,11 +1113,13 @@ function verifyStartingCombatAndMonsterStats() {
       dropPickup:(...args)=>result.push(args)}, {x:0,y:0,def:{id:"poring"}},{Race,Drops:[],MvpDrops:[]},()=>roll);
     return result.find(row=>row[0]==="zeny")?.[3]??0;
   };
-  for(const [card,race] of [[4224,"Brute"],[4262,"Plant"],[4265,"Angel"]]){
+  for(const [card,race] of [[4224,"Brute"],[4262,"Plant"],[4265,"Angel"],[4177,"Plant"],[4188,"Brute"],[4195,"Fish"],[4271,"Insect"]]){
     assert.equal(mapCardDrop(card,race,.0099),500);
     assert.equal(mapCardDrop(card,race,.01),0);
     assert.equal(mapCardDrop(card,"Dragon",0),0);
   }
+  assert.equal(mapCardDrop(4206,"Brute",.0029),500);
+  assert.equal(mapCardDrop(4206,"Brute",.003),0);
   assert.equal(mapCardDrop(4232,"Plant",0),9+20+60);
   assert.ok(mapCardDrop(4282,"Plant",0)>0);
   const marinExtra=(count,rolls)=>{
@@ -1337,7 +1351,7 @@ function verifyStartingCombatAndMonsterStats() {
       forms.push({...q.survivorPreviewCharacter(job),advanced:job!=="star_gladiator",emperor:job==="star_gladiator",rebirthJob:job,rebirths:1,upperJob});
     const snapshot=character=>{
       const stats=q.K5(character);
-      const {equipmentIds,cardIds,mainWeapon,offhandWeapon,...loadout}=stats.ext.renewalLoadout;
+      const {equipmentIds,cardIds,resolvedCards,mainWeapon,offhandWeapon,...loadout}=stats.ext.renewalLoadout;
       return structuredClone({loadout,stats:["str","agi","vit","int","dex","luk","atk","def","flee","maxHp","critChance"].map(k=>stats[k])});
     };
     const regionalNotes=JSON.parse(readFileSync(new URL("./survivor-regional-gear.json",import.meta.url)));
@@ -1384,7 +1398,20 @@ function verifyStartingCombatAndMonsterStats() {
     }
     for(const id of openGear)if(forms.some(c=>q.Ao({...c,level:275},q.Ae[id])))compareEffect(id);
     const noSlot=[];
+    const review=JSON.parse(readFileSync(new URL("./survivor-card-review.json",import.meta.url)));
     const catalogCards=Object.keys(manifest.cards).map(Number);
+    const collection=new Set([4010,4100,4134,4148,4165,4167,4180,4274,4584,27162,27350,27352]);
+    assert.deepEqual(new Set(Object.keys(review).filter(id=>review[id].collection).map(Number)),collection);
+    const cheapWeapons=[600008,700008].map(id=>({id,quality:0}));
+    for(const {id} of cheapWeapons){
+      assert.equal(q.survivorOriginalEquipment[id].npcSell,1);
+      assert.equal(q.Kd(gear(id)),1);
+    }
+    const withCard={id:700008,quality:0,cards:[4153]};
+    assert.deepEqual(autoSellRunLoot([...cheapWeapons,withCard],0,item=>q.Kd(gear(item.id))),{kept:[withCard],zeny:2,count:2});
+    assert.ok(!source.includes('addNpc("chronicle"'));
+    assert.ok(!source.includes('setNpcAlert("chronicle"'));
+    assert.equal(q.survivorOriginalEquipment[1455].npcSell,10000);
     const slots={Left_Accessory:"accessory",Right_Accessory:"accessory",Right_Hand:"weapon",Left_Hand:"shield",Both_Accessory:"accessory",Head_Low:"headgear",Head_Mid:"headgear",Head_Top:"headgear",Armor:"armor",Garment:"garment",Shoes:"shoes"};
     assert.ok(catalogCards.length>=116);
     for(const card of catalogCards){
@@ -1405,8 +1432,21 @@ function verifyStartingCombatAndMonsterStats() {
       assert.equal(legacy.cards[card],3);
       const id=openGear.find(i=>forms.some(c=>q.Ao({...c,level:99},q.Ae[i]))&&q.ig(i,2)&&q.LE(q.Ae[i].slot)===q.Zt[card].compound);
       if(!id){noSlot.push(card);continue}
-      compareEffect(id,card);
+      assert.doesNotMatch(entry.description.join(" "),/(?<!A)SP(?!D)|未全數實裝/i,String(card));
       const item=gear(id),wearer={inventory:[item],cards:{[card]:1}};
+      if(collection.has(card)){
+        assert.deepEqual(entry.description,["目前無可用效果"]);
+        assert.ok(q.vb(wearer,item.uid,0,card));
+        assert.equal(wearer.cards[card],1);
+        assert.equal(item.cards[0],null);
+        item.cards[0]=card;
+        assert.ok(q.XI(wearer));
+        assert.equal(wearer.cards[card],2);
+        assert.equal(item.cards[0],null);
+        assert.equal(q.XI(wearer),false);
+        continue;
+      }
+      compareEffect(id,card);
       assert.equal(q.vb(wearer,item.uid,0,card),null);
       assert.equal(item.cards[0],card);
       assert.ok(!wearer.cards[card]);
@@ -1441,11 +1481,11 @@ function verifyStartingCombatAndMonsterStats() {
     const deferredCards=unchanged.filter(id=>notes[id]?.startsWith("原版效果（未全數實裝）"));
     for(const id of deferredCards){
       assert.ok(q.survivorOriginalCards[id]?.Script,id);
-      assert.ok(manifest.cards[id].description.includes(notes[id]),id);
+      assert.equal(manifest.cards[id].description[0],review[id].text,id);
     }
     console.log("DEFERRED_CARDS",deferredCards.filter(id=>wiki.cards[id]));
     const excluded=new Set([...deferredCards,...conditional]);
-    assert.deepEqual(unchanged.filter(id=>!excluded.has(id)).sort((a,b)=>a-b),[1124,1168,1189,1230,1234,1285,1371,1387,1484,1630,1737,1918,2246,2250,2252,2607,4010,4100,4132,4134,4148,4180,4189,4206,4216,4227,4295,4324,4338,5093,13017,13046,13047,15042,16001,27160,27162]);
+    assert.deepEqual(unchanged.filter(id=>!excluded.has(id)).sort((a,b)=>a-b),[1124,1168,1189,1230,1234,1285,1371,1387,1484,1630,1737,1918,2246,2250,2252,2607,4132,4338,5093,13017,13046,13047,15042,16001,27160]);
     console.log("Script snapshots:",scripts,"with observable changes:",scripts-unchanged.length);
     const sword=c.inventory.find(i=>i.itemId===1102);
     c.cards={4002:1,4005:1};
@@ -2427,6 +2467,45 @@ function verifyCopiedMagic(){
  console.log("COPY_MAGIC_OK both slots and both tiers");
 }
 verifyCopiedMagic();
+function verifyMvpTerrain(locations){
+ const c=q.survivorPreviewCharacter("swordsman");
+ const tested=new Set();
+ for(const [stage,def] of Object.entries(q.pt)){
+   if(!q.supportsTimedSoloExpedition(def))continue;
+   for(const {id} of q.survivorReadyMaps(stage)){
+     if(tested.has(id)||!locations[id])continue;
+     const options={sourceId:id,finalId:locations[id][0]};
+     const game=new q.Is(app,q.Oc(c),{},{...q.yg(c),survivorExpeditionVersion:1,survivorExpedition:options},events,stage);
+     try{
+       const {walk,bounds}=game;
+       const enemy={};
+       const player={x:game.player.x,y:game.player.y};
+       // Approach the nearest obstruction on a cardinal ray from the map spawn.
+       wall: for(let d=6;d<1600;d+=6){
+         for(const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){
+           if(walk.impactClear(player.x,player.y,player.x+d*dx,player.y+d*dy))continue;
+           [player.x,player.y]=walk.resolve(player.x,player.y,player.x+dx*Math.max(0,d-24),player.y+dy*Math.max(0,d-24));
+           break wall;
+         }
+       }
+       const {x,y}=player;
+       const zones=new Set([{enemy,x:x-48,y,r:112},{enemy,x:x+48,y,r:112},
+         {enemy,box:{x0:x-80,y0:y-80,x1:x+80,y1:y+80}}]);
+       const field={player,time:0,bounds,walk,survivorBossWarnings:zones,pickups:[{x,y}],enemiesInRadius:()=>[]};
+       for(let frame=0;frame<90;frame++){
+         const v=q.soloMovement(field,"smart");
+         const [tx,ty]=walk.resolve(player.x,player.y,player.x+6*v.x,player.y+6*v.y);
+         assert.ok(walk.walkable(tx,ty),id+" crossed wall");
+         player.x=tx;player.y=ty;field.time+=1/30;
+       }
+       assert.ok([...zones].every(z=>bossWarningMargin(z,player.x,player.y)>0),id+" failed wall dodge "+[x,y,player.x,player.y]);
+       tested.add(id);
+     }finally{game.destroy()}
+   }
+ }
+ assert.equal(tested.size,Object.keys(locations).length);
+ console.log("MVP_TERRAIN_OK",tested.size);
+}
 function verifyRunPaceAndEnemySwings(){
  const make=()=>{
    const c=q.survivorPreviewCharacter("swordsman");c.level=99;
@@ -2436,6 +2515,126 @@ function verifyRunPaceAndEnemySwings(){
    return game;
  };
  const ids=new Set(Object.keys(q.pt).flatMap(stage=>q.supportsTimedSoloExpedition(q.pt[stage])?q.survivorReadyMaps(stage).flatMap(m=>[...m.monsters.map(r=>r.id),...m.mvps,...q.sourceMapFinalCandidates(m).map(r=>r.id)]):[]));
+ if(process.env.SURVIVOR_MVP_AUDIT){
+ const locations=JSON.parse(readFileSync(new URL("./survivor-mvp-locations.json",import.meta.url)));
+ const report=[],choose=q.RenewalMvpScheduler.prototype.choose;
+ const blocked=JSON.parse(readFileSync(new URL("./survivor-mvp-extra.json",import.meta.url))).statusOnly;
+ for(const rows of Object.values(q.survivorMvpRows))assert.ok(!rows.some(r=>blocked.includes(r.key)));
+ for(const id of new Set(Object.values(locations).flat())){
+   const mid=q.survivorMonsterMapping[id],rows=q.survivorMvpRows[mid];
+   for(const r of rows.filter(r=>!r.policy.startsWith("disabled"))){
+     for(const stationary of [false,true]){
+     const game=make(),queue=[],hits=[];
+     let selected=false,stateOK=false,rangeOK=false;
+     try{
+       q.survivorMvpRows[mid]=[r];
+       const e=game.spawnEnemy(id,game.mobHp,false,{x:game.player.x+24,y:game.player.y});
+       const brain=game.bossBrains.get(e);
+       // Boss potion targets a living, wounded non-boss ally.
+       const ally=r.key==="AM_POTIONPITCHER"?game.spawnEnemy("poring",game.mobHp,false,{x:e.x,y:e.y}):null;
+       if(ally){ally.hp=1;game.enemiesInRadius=()=>[e,ally]}
+       game.time=10;e.hp=.01*e.maxHp;e.busyUntil=e.castLockUntil=0;
+       e.survivorMvpCastTargetedAt=10;e.survivorMvpEvents={skills:new Map([[Number(r.conditionValue),10]]),groundAt:10,rangedAt:10};
+       if(r.condition==="attackpcge"||r.condition==="skillused"&&Number(r.conditionValue)===5){
+         e.survivorMvpEvents=undefined;
+         q.survivorRecordMvpHit(game,e,{src:"bash"});
+       }
+       game.schedule=(dt,go)=>queue.push({dt,go});
+       game.hurtPlayer=(n,...args)=>{assert.ok(Number.isFinite(n)&&n>0,r.key+" damage "+n);hits.push(n);args[8]?.(n)};
+       game.survivorApplyStatus=()=>assert.fail(r.key+" applied a status");
+       q.RenewalMvpScheduler.prototype.choose=function(now,ctx){
+         this.next=0;
+         if(r.state===ctx.state){stateOK=true;if(ctx.inRange(r))rangeOK=true}
+         const row=choose.call(this,now,ctx,()=>0);
+         if(row)selected=true;
+         return row;
+       };
+       const reach=q.survivorMonsterRange(e);
+       for(const dx of [1,24,reach+1,289,350]){
+         e.x=game.player.x+dx;e.y=game.player.y;
+         brain.update(game);if(selected)break;
+       }
+       let status=!selected?(!stateOK?'state':!rangeOK?'range':'condition'):'cast';
+       if(selected){
+         if(r.key==="AL_HEAL"){
+           const hp=e.hp;game.time+=3;brain.update(game);
+           status=e.hp>hp?'heal':'no-heal';
+         }else{
+           const quake=r.key==="NPC_EARTHQUAKE";
+           const origin=[e.x,e.y];
+           if(quake)assert.deepEqual(queue.map(t=>t.dt),[0,.3,.6]);
+           for(const task of queue.splice(0)){
+             task.go();
+             if(quake)e.x+=40;
+           }
+           if(e.survivorPendingCasts?.size){
+             const wait=3000;
+             const warnings=game.survivorBossWarnings;
+             assert.ok(warnings?.size,id+" "+r.key);
+             if(quake){
+               assert.equal(warnings.size,3);
+               for(const z of warnings)assert.deepEqual([z.x,z.y],origin);
+             }
+             assert.ok([...warnings].every(z=>z.until===game.time+3));
+             if(stationary){
+               const z=[...warnings][0],warningsAtStart=[...warnings].filter(w=>bossWarningMargin(w,z.x,z.y)<=0).length;
+               game.player.x=z.x;game.player.y=z.y;
+               if(r.key==="NPC_EARTHQUAKE"||r.key==="WZ_STORMGUST"||r.key==="NPC_HELLJUDGEMENT"){
+                 assert.ok(z.box,r.key+" square");
+                 // Corner of the last cell, outside the previous circular footprint.
+                 game.player.x=z.box.x1-1;
+                 game.player.y=z.box.y1-1;
+               }
+               const start=[game.player.x,game.player.y];
+               game.hp=10000;
+               game.updateFxList(wait-1);
+               assert.equal(hits.length,0);
+               game.updateFxList(1);
+               assert.deepEqual([game.player.x,game.player.y],start,r.key+" displaced player");
+               assert.equal(game.hp,10000,r.key+" changed HP outside normal damage");
+               for(const field of ["mobWoundUntil","mobUndeadUntil","mobSlowUntil","mobLexUntil","mobRootUntil","mobSlowCastUntil","mobProvokeUntil"])
+                 assert.ok(!(game[field]>game.time),r.key+" "+field);
+               if(r.key==="WZ_FIREPILLAR"){
+                 assert.equal(hits.length,0);
+                 for(const task of queue.splice(0))task.go();
+                 assert.equal(warnings.size,1);
+                 game.updateFxList(2999);
+                 assert.equal(hits.length,0);
+                 game.updateFxList(1);
+               }
+               assert.ok(hits.length,id+" "+r.key+" missing damage");
+               if(quake)assert.equal(hits.length,3);
+               if(r.extra&&hits.length)assert.equal(hits.length,(r.key==="KN_PIERCE"?2:Math.max(1,r.extra.hits))*warningsAtStart,r.key);
+               continue;
+             }
+             // Exercise the real smart movement against the rendered footprints on open ground.
+             const field={player:game.player,time:game.time,survivorBossWarnings:warnings,
+               bounds:{x0:-1e6,y0:-1e6,x1:1e6,y1:1e6},pickups:[],enemiesInRadius:()=>[]};
+             for(let frame=0;frame<90;frame++){
+               const move=q.soloMovement(field,"smart");
+               field.player.x+=move.x*7;field.player.y+=move.y*7;field.time+=1/30;
+             }
+             for(const z of warnings)assert.ok(bossWarningMargin(z,game.player.x,game.player.y)>0,id+" "+r.key+" movement");
+             game.updateFxList(wait-1);
+             assert.equal(hits.length,0);
+             assert.ok(e.survivorPendingCasts.size);
+             game.updateFxList(1);assert.equal(warnings.size,0);
+             assert.equal(hits.length,0);
+             status='dodge';
+           }else if(e.mobsightWideUntil>game.time||(e.mobElement&&e.mobElement.element===r.extra?.element)||ally?.hp>1)status='buff';else status=Object.keys(e).some(k=>/^survivorMvp(Agi|NpcAgi|Power|Maximize|Quicken)/.test(k)&&e[k])?'buff':'no-warning';
+         }
+       }
+       if(!stationary)report.push({id,mid,maps:Object.keys(locations).filter(m=>locations[m].includes(id)),key:r.key,level:r.level,state:r.state,condition:r.condition,value:r.conditionValue,status});
+     }finally{q.survivorMvpRows[mid]=rows;q.RenewalMvpScheduler.prototype.choose=choose;game.destroy()}
+     }
+   }
+ }
+ writeFileSync(process.env.SURVIVOR_MVP_AUDIT,JSON.stringify(report));
+ assert.ok(report.every(r=>['dodge','heal','buff'].includes(r.status)),JSON.stringify(report.filter(r=>!['dodge','heal','buff'].includes(r.status))));
+ verifyMvpTerrain(locations);
+ console.log('MVP_ROWS',report.length,new Set(report.map(r=>r.id)).size,Object.fromEntries(Object.entries(Object.groupBy(report,r=>r.status)).map(([key,a])=>[key,a.length])));
+ process.exit(0);
+ }
  if(process.env.SURVIVOR_AUDIT_ROWS){
    const skills=Object.entries(q.survivorRenewal).map(([id,{key,name,rank,kind,hits=1,upper,advanced}])=>
      ({id,key,name,rank,kind,hits,tier:upper?"upper":advanced?"high":"base"}));
@@ -2458,14 +2657,14 @@ function verifyRunPaceAndEnemySwings(){
    duel.schedule=(dt,go)=>queue.push({dt,go});
    duel.hurtPlayer=(_n,_e,_self,element,normal)=>{assert.equal(element,"water");assert.equal(normal,false);hits++};
    duel.bossBrains.get(enemy).update(duel);
-   assert.equal(queue.length,24);
+   assert.equal(queue.length,80);
    assert.equal(enemy.survivorPendingCasts.size,1);
-   duel.updateFxList(999);assert.equal(hits,0);
+   duel.updateFxList(2999);assert.equal(hits,0);
    duel.updateFxList(1);assert.equal(hits,1);
    duel.player.y+=33;
    for(const {go} of queue){
      go();assert.equal(enemy.survivorPendingCasts.size,1);
-     duel.updateFxList(1000);
+     duel.updateFxList(3000);
    }
    assert.equal(hits,1);
    console.log("DRAKE_WATERBALL_OK",hits,queue.length);
@@ -2853,17 +3052,18 @@ verifyDirectExpeditionRewards();
     run.kill(2,1e8,1e8);
     assert.deepEqual([run.level,run.jobLevel,run.exp,run.jobExp],[99,cap,0,0]);
   }
-  for(const [diff,percent] of [[-80,10],[-31,10],[-30,35],[-21,60],[-16,85],[-11,90],[-10,95],[-6,95],[-5,100],[0,100],[2,100],[3,105],[10,140],[15,115],[16,40],[70,40]]){
-    assert.equal(q.expPercent(50,50+diff),percent);
+  for(const [diff,percent] of [[-80,100],[-31,100],[-6,100],[0,100],[2,100],[3,105],[10,140],[15,115],[16,100],[70,100]]){
+    assert.equal(q.expPercent(90,90+diff),percent);
+    assert.equal(wiki.levelExpRates[275+diff],percent);
     const run=new q.Iw({level:90,job:"wizard"});
     run.kill(90+diff,100,200,77);
     assert.deepEqual([run.base,run.job],[percent+77,percent*2]);
   }
   const run=new q.Iw({level:11,job:"mage",jobLevel:11});
   q.survivorMonsterExperience({charExp:run,stats:{ext:{}}},{def:q.Xe.poring});
-  assert.deepEqual([run.base,run.job],[710,190]);
+  assert.deepEqual([run.base,run.job],[750,200]);
   q.survivorMonsterExperience({charExp:run,stats:{ext:{}}},{def:q.Xe.poring,elite:true});
-  assert.deepEqual([run.base,run.job],[710+3560,190+950]);
+  assert.deepEqual([run.base,run.job],[750+3750,200+1000]);
   const c={...q.survivorPreviewCharacter("mage"),levelRules:5,level:70,exp:8378220,jobLevel:11,jobExp:200,jobProgress:{wizard:{level:11,exp:200,skills:{}}}};
   const migrated=q.BI(c);
   assert.deepEqual([migrated.levelRules,migrated.exp,migrated.jobExp,migrated.jobProgress.wizard.exp],[6,51861,1337,15711]);
@@ -3215,12 +3415,14 @@ function verifyMvpRecovery(game,boss,create){
     resumed.restore(checkpoint);
     const e=resumed.bosses[0];
     update(resumed,e,601);
+    assert.equal(e.hp,start,id+" full warning");
+    update(resumed,e,603);
     assert.equal(e.hp,start+9999,id+" restore mid-cast");
-    update(resumed,e,602);
+    update(resumed,e,604);
     assert.equal(e.survivorHeal.casts,1,id+" restored cooldown");
     for(let i=1;i<=8;i++){
       update(resumed,e,600+i*delay);
-      update(resumed,e,601+i*delay);
+      update(resumed,e,603+i*delay);
     }
     assert.equal(e.survivorHeal.casts,3,id);
     assert.equal(e.hp,start+29997,id+" maximum direct healing");

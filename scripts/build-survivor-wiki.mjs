@@ -126,7 +126,7 @@ const data={expeditionExpRate,updates,maps,mobs,cards,gear,classes,skills,table:
   base:Array.from({length:274},(_,i)=>baseCost(i+1,"dragon_knight")),
   curves:Object.fromEntries(["highFirst","highSecond","star_emperor","sky_emperor"].map(id=>[id,
     Array.from({length:jobCap(id)-1},(_,i)=>jobCost(i+1,id))])),
-  penalties:Array.from({length:551},(_,i)=>expPercent(276,1+i))};
+  levelExpRates:Array.from({length:551},(_,i)=>expPercent(276,1+i))};
 for(const [type,rows] of Object.entries(data))console.log(type,Object.keys(rows).length);
 for(const [key,r] of Object.entries({...mobs,...cards,...gear,...skills})){
   assert(r.name,key);

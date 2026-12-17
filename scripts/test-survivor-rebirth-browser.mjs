@@ -20,6 +20,7 @@ try{
    assert.ok(start>0&&end>start);
    const adapters=readFileSync(new URL("native-simulation-api.js",import.meta.url),"utf8").replaceAll("coffeeUseJob","svCoreUseJob");
    const client=(src.slice(0,start)+"Promise.resolve()"+src.slice(end))
+     .replace('!renewalWeaponHitResult(accuracy,defender,{roll:ge()}))return;',process.argv.includes("--dodge")?'!renewalWeaponHitResult(accuracy,defender,{roll:0}))return;':'!renewalWeaponHitResult(accuracy,defender,{roll:ge()}))return;')
      .replace('new UE(this.map,document.getElementById("stage"))','new NativeWorld(this.map)')
      .replace('new _T(this.map),this.mapEffects=new yN(this.map)','new NativeWorld(this.map),this.mapEffects=new NativeWorld(this.map)')
      .replace('this.player=new fc(t,s)','this.player=new NativeAvatar(t,s)');
@@ -119,11 +120,60 @@ try{
          game.destroy();
        },false,()=>{});
      },
+     boundary(id,mid,key,dx,dy){
+       const c=survivorPreviewCharacter("swordsman");
+       const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
+       const game=new Is(app,Oc(c),{},yg(c),new Proxy({},{get:()=>()=>{}}),"prontera");
+       const choose=RenewalMvpScheduler.prototype.choose;
+       try{
+         const {x,y}=game.player;
+         const boss=game.spawnEnemy(id,game.mobHp,false,{x:x-64,y});
+         boss.x=x-64;boss.y=y;
+         game.time=10;game.hp=game.stats.maxHp=1e8;game.god=false;
+         game.walk.lineClear=()=>true;
+         const row=survivorMvpRows[mid].find(r=>r.key===key&&!r.policy.startsWith("disabled"));
+         RenewalMvpScheduler.prototype.choose=()=>row;
+         const hurt=game.hurtPlayer.bind(game);
+         let hits=0;
+         game.hurtPlayer=(n,mob,...args)=>{if(mob===boss)hits++;return hurt(n,mob,...args)};
+         game.survivorApplyStatus=()=>{throw Error("Unexpected status "+key)};
+         game.bossBrains.get(boss).update(game);
+         game.player.x=x+dx;game.player.y=y+dy;
+         game.updateFxList(2999);
+         if(hits)throw Error("Early impact "+key);
+         game.updateFxList(1);
+         return {hits,loss:1e8-game.hp,moved:Math.hypot(game.player.x-x-dx,game.player.y-y-dy)};
+       }finally{RenewalMvpScheduler.prototype.choose=choose;game.destroy()}
+     },
+     dodge(mode){
+       const c=survivorPreviewCharacter("swordsman");
+       const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
+       const rows=survivorMvpRows[1112];
+       const water=rows.find(r=>r.key==="WZ_WATERBALL"&&r.state==="chase");
+       survivorMvpRows[1112]=[{...water,rate:10000}];
+       survivorUi.update({mode});
+       const game=new Is(app,Oc(c),{},yg(c),new Proxy({},{get:()=>()=>{}}),"prontera");
+       try{
+         game.spawnHold=game.god=true;game.expNext=1e12;
+         game.weapons=[];
+         const {x,y}=game.player;
+         const enemy=game.spawnEnemy("drake",game.mobHp,false,{x:x+280,y});
+         const hits=[];
+         game.hurtPlayer=(_n,_mob,_self,element,normal)=>{if(!normal&&element==="water")hits.push(game.time)};
+         game.bossBrains.get(enemy).update(game);
+         const count=game.survivorBossWarnings?.size;
+         for(let i=0;i<105;i++)game.tick(1/30);
+         return {count,hits,moved:Math.hypot(x-game.player.x,y-game.player.y)};
+       }finally{survivorMvpRows[1112]=rows;game.destroy()}
+     },
      pace(enabled){
        const c={...survivorPreviewCharacter("hunter"),level:200,jobLevel:1,advanced:true,rebirths:1,rebirthJob:"hunter",upperJob:"windhawk"};
        c.stats.agi=125;
        const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
        const load=yg(c);
+       // Compare basic attacks alone with the same setup plus two persistent buffs.
+       // Quest attacks otherwise enter at rank one and use the attack channel.
+       load.survivorAttackRanks={};
        load.survivorSupportRanks=enabled?{ro_sn_sight:10,ro_sn_windwalk:10}:{};
        const game=new Is(app,Oc(c),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
        game.spawnHold=game.god=true;game.expNext=1e12;
@@ -369,6 +419,30 @@ try{
    }
    assert.deepEqual(errors,[]);
    console.log("MAP_DROP_HOVER_OK");
+ }else if(process.argv.includes("--dodge")){
+   await open();
+   const edgeCases=[
+     ["phreeoni",1159,"WZ_HEAVENDRIVE",[[79,79,5],[80,79,0],[-80,-80,5],[-81,-80,0]]],
+     ["fallingbishop",1871,"CR_GRANDCROSS",[[0,0,1],[0,64,0],[79,0,1],[80,0,0],[-64,-144,1],[-64,144,0]]],
+     ["incantation_samurai",1492,"KN_BRANDISHSPEAR",[[79,79,1],[80,0,0],[-81,0,0],[0,-81,0]]],
+     ["detale",1719,"NPC_FIREBREATH",[[367,111,1],[368,0,0],[-81,0,0],[0,-113,0]]]
+   ];
+   for(const [id,mid,key,points] of edgeCases)for(const [x,y,count] of points){
+     const out=await p.evaluate(args=>qa.boundary(...args),[id,mid,key,x,y]);
+     console.log("MVP_BOUNDARY",key,x,y,out);
+     assert.equal(out.hits,count);
+     assert.equal(out.loss>0,count>0);
+     assert.equal(out.moved,0);
+   }
+
+   for(const mode of ["still","smart"]){
+     const result=await p.evaluate(mode=>qa.dodge(mode),mode);
+     console.log("DRAKE_DODGE",mode,result);
+     assert.equal(result.count,1);
+     if(mode==="smart")assert.ok(result.moved>32&&!result.hits.length);
+     else assert.ok(result.moved<1&&Math.abs(result.hits[0]-3)<.04);
+   }
+   assert.deepEqual(errors,[]);
  }else if(process.argv.includes("--hud")){
    await open();
    console.log("UPGRADE_SETTINGS_OK",await p.evaluate(()=>qa.upgrades()));

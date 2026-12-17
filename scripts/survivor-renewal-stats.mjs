@@ -979,9 +979,11 @@ export function renewalAmonRaKyrieRate(int,count=1){
 export function renewalWeaponKillHeal(game,enemy,hit,damage,range=hit?.survivorWeaponRange){
  if(!game||!enemy||enemy.dead||enemy.removed||enemy.survivorWeaponKillHealed||!(enemy.hp>0)||!(damage>=enemy.hp)||!(game.hp>0)||game.player?.dead)return 0;
  if(range!=="melee"||hit?.final||!(hit?.survivorAttackKind==="weapon"||hit?.survivorAttackKind==null&&hit?.survivorCritical!==undefined))return 0;
- if(!game.stats?.ext?.renewalLoadout?.equipmentIds?.includes(1477)||!Number.isFinite(game.stats.maxHp))return 0;
+ const ctx=game.stats?.ext?.renewalLoadout;
+ const gain=(ctx?.equipmentIds?.includes(1477)?50:0)+(ctx?.cardSpecial?.killHp??0);
+ if(!gain||!Number.isFinite(game.stats.maxHp))return 0;
  enemy.survivorWeaponKillHealed=true;
- const amount=Math.max(0,Math.min(50,game.stats.maxHp-game.hp));
+ const amount=Math.max(0,Math.min(gain,game.stats.maxHp-game.hp));
  game.hp+=amount;return amount;
 }
 

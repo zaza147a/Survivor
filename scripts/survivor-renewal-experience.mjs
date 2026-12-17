@@ -45,8 +45,8 @@ const extended = [0,
   81200,84100,89300,95500,100900,107800,114900,120700,128600,150500,
   176900,196100,219600,234200,247900,266400,281300,296600,308000,999999,
 ];
-const higher = [[16,40],[15,115],[14,120],[13,125],[12,130],[11,135],[10,140],[9,135],[8,130],[7,125],[6,120],[5,115],[4,110],[3,105]];
-const lower = [[-31,10],[-26,35],[-21,60],[-16,85],[-11,90],[-6,95]];
+// Only the Renewal bonus window survives. All other level gaps pay full EXP.
+const bonusPercent = [105,110,115,120,125,130,135,140,135,130,125,120,115];
 
 const highFirst=[0, 100, 200, 350, 550, 800, 1100, 1450, 1850, 2300, 2800, 3350, 3950, 4600, 5300, 6050, 6850, 7700, 8600, 9550, 10550, 11600, 12700, 13850, 15050, 16300, 17600, 18950, 20350, 21800, 23300, 24850, 26450, 28100, 29800, 31550, 33350, 35200, 37100, 39050, 41050, 43100, 45200, 47350, 49550, 51800, 54100, 56450, 58850, 61300, 99999];
 const highSecond=[0, 1354, 1624, 1949, 2339, 2807, 3368, 4042, 4850, 5820, 6984, 8381, 10057, 12069, 14483, 17379, 20855, 25026, 30031, 36037, 43245, 51894, 55163, 58638, 62333, 66260, 70434, 74871, 79588, 84602, 89932, 95598, 101620, 108023, 114828, 122062, 129752, 137926, 146616, 155853, 165671, 176109, 187203, 198997, 211534, 224861, 239027, 254086, 270093, 287109, 305197, 324424, 344863, 366589, 389684, 414234, 440331, 468072, 497561, 528907, 562228, 597649, 635300, 675324, 717870, 763096, 811171, 862274, 916598, 974343, 999999];
@@ -124,11 +124,7 @@ export const jobCost = (level,job)=>jobTable(job)[level];
 export const jobCap = job=>jobTable(job).length-1;
 
 export function expPercent(player,monster){
-  const diff=monster-player;
-  for(const [limit,rate] of diff>0?higher:lower){
-    if(diff>0?diff>=limit:diff<=limit)return rate;
-  }
-  return 100;
+  return bonusPercent[monster-player-3] ?? 100;
 }
 
 export function expGain(raw,percent){
@@ -240,7 +236,7 @@ export class CharacterExperience {
   }
   kill(monsterLevel,baseReward,jobReward,mvpReward=0,rate=1){
     const percent=expPercent(this.level,monsterLevel);
-    // MVP EXP is a separate Base reward with no level penalty in this ruleset.
+    // MVP EXP is a separate Base reward outside the level bonus.
     const baseGain=(expGain(baseReward,percent)+mvpReward)*rate;
     const jobGain=expGain(jobReward,percent)*rate;
     this.base+=baseGain;
