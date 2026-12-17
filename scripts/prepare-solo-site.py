@@ -631,7 +631,7 @@ function survivorRenewalLoadout(character){
   const leftDefenseIgnore=dualWield?renewalCollectDefensePenetration(itemEffects(shield),{fullIgnoreOnly:true}):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
   const upperRanks=character.upperJob?inheritedSkills(character,survivorHighTree(character)):undefined;
-  return {traits,upperRanks,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob,traitValues:traitAllocation(character).values,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
+  return {traits,upperRanks,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:traitAllocation(character).values,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
 }
 // db/re/skill_db.yml DamageFlags.Critical, restricted to available skill keys.
 // Basic double/chain attacks use the shared accuracy roll instead.
@@ -887,7 +887,8 @@ function survivorRunAspdRate(game){
 function survivorSharedAttackInterval(game){
   let base=game.stats.ext?.renewalDerived?.equipmentAspd;
   if(!Number.isFinite(base)){
-    const job=game.stats.ext?.renewalLoadout?.job??game.classDef?.id;
+    const loadout=game.stats.ext?.renewalLoadout;
+    const job=loadout?.upperJob??loadout?.job??game.classDef?.id;
     base=renewalBaseAspd(survivorAspdTable,job,"Fist",game.stats);
   }
   const aspd=renewalEquipmentAspd(base,0,game.stats.ext?.renewalSingleActionRate??0);
@@ -1232,7 +1233,7 @@ function survivorRefreshRenewalStats(stats){
   }
   stats.ext.renewalDerived.flee+=(stats.ext.renewalMonkFlee??0)+(stats.ext.renewalField?.id==="ro_sa_violentgale"?3*stats.ext.renewalField.rank:0);
   const skillAgiRate=survivorMountedAspdRate(context.mounted,stats.ext.renewalCavalierMastery,quicken||stats.ext.renewalOnehandQuicken)+survivorBookAspdRate(context,stats.ext.renewalAdvancedBook)+(stats.ext.sjSpeed??0)+(stats.ext.renewalStarComfort??0)+(stats.ext.renewalStarDevilRate??0)+(stats.ext.songAspd??0)+(stats.ext.renewalMusicLesson??0);
-  const baseAspd=renewalBaseAspd(survivorAspdTable,context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand,skillAgiRate});
+  const baseAspd=renewalBaseAspd(survivorAspdTable,context.upperJob??context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand,skillAgiRate});
   if(stats.ext.survivorAdjustment){
     stats.ext.renewalDerived.hit-=30;
     stats.ext.renewalDerived.flee+=30;

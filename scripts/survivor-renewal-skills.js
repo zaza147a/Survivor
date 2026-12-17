@@ -136,7 +136,9 @@ const survivorIndependentKinds=new Set([
 ]);
 const survivorIndependentNative=new Set(["spear_quicken","safety_wall","call_spirits","fury","sanctuary","kaahi","kaizel","kaupe","sprint"]);
 function survivorUsesSupportChannel(id){
-  return survivorRenewal[id]?.upper&&survivorRenewal[id].kind==="highSupport"&&!survivorRenewal[id].control||survivorIndependentNative.has(id)||survivorIndependentKinds.has(survivorRenewal[id]?.kind);
+  const skill=survivorRenewal[id];
+  if(skill?.kind==="highSupport")return !skill.control;
+  return survivorIndependentNative.has(id)||survivorIndependentKinds.has(skill?.kind);
 }
 const survivorAutoHealingIds=new Set(["heal","potion_pitcher","sanctuary"]);
 function survivorNeedsHealing(game){return game.hp<game.stats.maxHp*.7;}
@@ -555,7 +557,7 @@ function survivorFusionCost(game,weapon){
   if(pending!==weapon.id||game.player?.dead)return false;
   game.hp=Math.max(1,game.hp-Math.max(1,Math.floor(game.stats.maxHp*.02)));return true;
 }
-function survivorStarDevilRate(rank,jobLevel){return jobLevel>=50&&rank>0?1+Math.min(10,rank):0;}
+function survivorStarDevilRate(rank,jobLevel,job){return (jobLevel>=50||job==="star_emperor"||job==="sky_emperor")&&rank>0?1+Math.min(10,rank):0;}
 function survivorStarFriendChance(rank){return rank>0?.2*(1+(.5+.5*Math.min(3,rank))):.2;}
 const survivorSelfSongs=Object.freeze(["ro_ba_whistle","ro_ba_assassincross","ro_ba_poembragi","ro_ba_appleidun","ro_dc_humming","ro_dc_fortunekiss","ro_bd_richmankim","drum_battlefield","siegfried","ro_bd_ringnibelungen","dissonance","lullaby","ro_bd_eternalchaos","lokis_veil","ro_dc_dontforgetme","ro_cr_providence"]);
 function survivorSongDescription(id,rank){
@@ -616,7 +618,7 @@ function survivorProvidenceResistance(stats,element,monster){
 }
 function survivorSongResistance(stats,element){return ["fire","water","wind","earth"].includes(String(element??"").toLowerCase())?1-(stats.ext?.songElementResist??0):1;}
 function survivorStarComfortStats(game,stats){
-  if(stats.ext?.renewalStarDevil)stats.ext.renewalStarDevilRate=survivorStarDevilRate(stats.ext.renewalStarDevil,game.charExp?.jobLevel??0);
+  if(stats.ext?.renewalStarDevil)stats.ext.renewalStarDevilRate=survivorStarDevilRate(stats.ext.renewalStarDevil,game.charExp?.jobLevel??0,stats.ext.renewalLoadout?.upperJob);
   if(survivorFusionActive(game))stats.speedMult=(stats.speedMult??1)*4/3;
   const ranks=game.survivorStarComfort??{};
   const total=Math.max(0,(game.charExp?.level??stats.ext?.renewalLoadout?.level??1)+(stats.dex??0)+(stats.luk??0));
