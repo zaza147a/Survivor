@@ -57,7 +57,22 @@ try {
     await route.fulfill({response, body: body + `
 const expeditionOutcomes = [];
 const expeditionSettlementErrors = [];
+let beforeMachine;
 export const expeditionQA = {
+  openMachine(seed=false) {
+    if(!ce.npcs.some(n=>n.id==="capsule"))throw Error("Missing capsule NPC");
+    if(seed){
+      beforeMachine=structuredClone(Pt());
+      Yo({...beforeMachine,mvpCapsules:1,capsuleState:{misses:149,bag:{drop:1,gum:2}}});
+    }
+    capsuleTown();
+  },
+  machineState(){
+    const w=Pt();
+    return {left:w.mvpCapsules,misses:w.capsuleState?.misses,target:w.capsuleState?.target,
+      ready:w.capsuleState?.ready,items:w.inventory.slice(beforeMachine.inventory.length)};
+  },
+  resetMachine(){Yo(beforeMachine)},
   visibility(hidden,autoPause=false,gap=0) {
     W.god=true;
     Be.autoPause=autoPause;
@@ -348,8 +363,41 @@ export const expeditionQA = {
   }
   await page.evaluate(async bundle => {
     window.expeditionQA = (await import(bundle)).expeditionQA;
-    window.expeditionQA.walkToCaptain();
   }, bundle);
+  if(scenario==="prontera"){
+    // Only the disposable browser profile receives this near-pity fixture.
+    await page.evaluate(()=>window.expeditionQA.openMachine(true));
+    const panel=page.locator("#mvp-machine");
+    const select=panel.locator("select");
+    assert.equal(await select.locator("optgroup option").count(),57);
+    await select.selectOption("420199");
+    await select.selectOption("410254");
+    await panel.locator("[data-detail] img").evaluate(img=>img.decode());
+    assert.equal(await panel.locator("progress").evaluate(el=>el.value),149);
+    await panel.locator("[data-actions] button").first().click();
+    const after=await page.evaluate(()=>window.expeditionQA.machineState());
+    assert.equal(after.left,0,JSON.stringify(after));
+    assert.equal(after.misses,0);
+    assert.equal(after.items.length,1);
+    assert.equal(after.items[0].itemId,410254);
+    assert.equal(after.items[0].cards.length,1);
+    assert.equal(after.items[0].safe,true);
+    assert.ok(await panel.locator("[data-actions] button").first().isDisabled());
+    await panel.locator("[data-bag] button").nth(1).click();
+    await panel.locator("[data-bag] button").nth(2).click();
+    await panel.locator("[data-close]").click();
+    await panel.waitFor({state:"detached"});
+    await page.evaluate(()=>window.expeditionQA.openMachine());
+    assert.equal(await select.inputValue(),"410254");
+    const ready=await page.evaluate(()=>window.expeditionQA.machineState().ready);
+    assert.equal(ready.drop,false);assert.equal(ready.gum,true);
+    await panel.locator("[data-close]").click();
+    await panel.waitFor({state:"detached"});
+    await page.evaluate(()=>window.expeditionQA.resetMachine());
+    report.capsule={prizes:57,guaranteed:410254,exclusive:true};
+    console.log("CAPSULE_MACHINE_OK");
+  }
+  await page.evaluate(()=>window.expeditionQA.walkToCaptain());
   const destinationButton = page.getByRole("button", {name: new RegExp(destination)});
   const talkButton = page.getByRole("button", {name: "與隊長交談 空格", exact: true});
   // Movement can open the destination dialog automatically on arrival.
