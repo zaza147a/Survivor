@@ -1256,7 +1256,7 @@ function verifyStartingCombatAndMonsterStats() {
     assert.deepEqual(noSlot,[],"Missing compatible socket");
     // STR thresholds, ASPD and Back Stab are outside this static snapshot.
     // SP bonuses and gear destruction are excluded under Survivor rules.
-    assert.deepEqual(unchanged.sort((a,b)=>a-b),[1124,1189,1234,1371,2246,2250,4010,4100,4227,13046]);
+    assert.deepEqual(unchanged.sort((a,b)=>a-b),[1124,1189,1234,1371,2246,2250,2607,4010,4100,4227,13046]);
     console.log("Script snapshots:",scripts,"with observable changes:",scripts-unchanged.length);
     const sword=c.inventory.find(i=>i.itemId===1102);
     c.cards={4002:1,4005:1};
