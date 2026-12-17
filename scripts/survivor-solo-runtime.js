@@ -648,7 +648,8 @@ function survivorChestBans(game) {
   }
   const ext=game.stats?.ext;
   if(ext?.runArmor>=.4)for(const id of ["p_armor","e_armor"])bans.add(id);
-  if(ext?.runCritical>=200)bans.add("e_critdmg");
+  if(ext?.chestDamage>=300)for(const id of ["p_dmg","e_dmg","b_dmg"])bans.add(id);
+  if(ext?.chestCritical>=200)bans.add("e_critdmg");
   if(ext?.runDrop>=1)for(const id of ["p_discovery","e_surprise"])bans.add(id);
 
   const basic=game.weapons?.find(w=>w.id===game.basicAttack);

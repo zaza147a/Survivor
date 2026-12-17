@@ -18,7 +18,7 @@ export function auditArtifacts(q,app,events){
         magic:q.survivorTaiwanMagicDamage(game,target,{src:"firebolt",survivorAttackKind:"magic",survivorTaiwanRatio:1,element:"Fire"}),
         critChance:s.critChance,critMult:s.critMult,area:s.areaMult,hp:s.maxHp,
         flee:s.ext.renewalDerived.flee,def:s.ext.renewalDerived.hardDef,
-        zeny:s.zenyMult,exp:s.expMult,drop:s.ext.runDrop??0,armor:s.ext.runArmor??0,cast:s.castHaste,poison:s.ext.runPoison??0
+        zeny:s.zenyMult,exp:s.expMult,drop:(s.ext.runDrop??0)+(s.ext.artifactDrop??0),armor:s.ext.runArmor??0,cast:s.castHaste,poison:s.ext.runPoison??0
       };
     }
     game.stats.ext.renewalMaximize=true;
@@ -101,7 +101,9 @@ export function auditArtifacts(q,app,events){
     use("g_binding",Array(20).fill(15));
     assert.equal(game.damageMultiplier(),4.5);
     use("e_dmg",Array(15).fill(.2));
-    assert.ok(Math.abs(game.damageMultiplier()-11)<1e-8,"+300% elixir becomes +266.67% before the artifact multiplier");
+    assert.equal(game.damageMultiplier(),12,"+300% shared damage and +200% independent artifact");
+    use("p_dmg",[.4]);
+    assert.equal(game.damageMultiplier(),12);
     game.runItems.slots.clear();
     use("p_dmg",[.4]);
     game.stats.ext.renewalMaximize=true;
@@ -115,13 +117,28 @@ export function auditArtifacts(q,app,events){
     game.recomputeStats();
     q.setChestUi({preferences:{chestRules:{},chestPriorities:{},skillRules:{},priorities:{}}});
     assert.deepEqual([...q.Rs.e_critdmg.range],[.06,.12]);
+    use("p_dmg",Array(4).fill(.4));
+    use("e_dmg",Array(5).fill(.2));
+    use("b_dmg",[.3]);
+    assert.equal(game.stats.ext.chestDamage,290);
+    assert.ok(!game.chestOpts().banished.has("e_dmg"));
+    use("b_dmg",[.3,.3]);
+    assert.equal(game.stats.ext.chestDamage,300);
+    assert.ok(Math.abs(game.damageMultiplier()-4)<1e-8);
+    for(const id of ["p_dmg","e_dmg","b_dmg"])assert.ok(game.chestOpts().banished.has(id));
+    assert.ok(!game.chestOpts().banished.has("g_binding"));
+    game.runItems.slots.clear();
     use("e_critdmg",Array(4).fill(.12));
     assert.equal(game.stats.ext.runCritical,48);
     assert.ok(!game.chestOpts().banished.has("e_critdmg"));
     use("g_executioner",Array(20).fill(15));
     use("e_critdmg",Array(15).fill(.12));
     assert.equal(game.stats.ext.runCritical,200);
-    assert.ok(Math.abs(game.stats.critMult-plain.critMult-2)<1e-8);
+    assert.ok(!game.chestOpts().banished.has("e_critdmg"));
+    use("e_critdmg",Array(18).fill(.12));
+    assert.equal(game.stats.ext.chestCritical,200);
+    assert.equal(game.stats.ext.runCritical,220);
+    assert.ok(Math.abs(game.stats.critMult-plain.critMult-2.2)<1e-8);
     assert.ok(game.chestOpts().banished.has("e_critdmg"));
     game.runItems.slots.clear();
     use("e_surprise",[.2,.2,.2]);
@@ -131,6 +148,8 @@ export function auditArtifacts(q,app,events){
     assert.equal(game.stats.ext.runDrop,1);
     game.runItems.slots.clear();
     use("b_plenty",Array(12).fill(.15));
+    use("g_avarice",Array(10).fill(15));
+    assert.equal(sample().drop,1.4);
     use("g_avarice",Array(20).fill(15));
     assert.equal(game.stats.ext.runDrop,1);
     const previous=game.stats.zenyMult;

@@ -1239,7 +1239,7 @@ function survivorOpenMapCardId(nativeId){
   return id;
 }
 function survivorDropMonsterLoot(game,enemy,monster,rng=ge){
-  const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng,mvpReward:true,dropBonus:game.stats?.ext?.runDrop});
+  const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng,mvpReward:true,dropBonus:game.stats?.ext?.runDrop,artifactDrop:game.stats?.ext?.artifactDrop});
   drops.zeny+=renewalHuntingSpearDrop(monster,survivorOriginalDropItems,game.stats?.ext?.renewalLoadout?.equipmentIds,rng);
   const special=game.stats?.ext?.renewalLoadout?.cardSpecial;
   if(special){
@@ -1324,7 +1324,9 @@ function survivorStatusRows(stats,game=null){
   const traits=stats.ext?.renewalLoadout?.traits;
   if(traits&&Object.values(traits).some(Boolean))rows.push(["P.ATK",traits.patk],["S.MATK",traits.smatk],["RES",traits.res],["MRES",traits.mres],["H.Plus",traits.hplus],["C.Rate",traits.crate]);
   if(game){
-    for(const [label,value] of [["護甲減傷",Math.min(.4,stats.ext?.runArmor??0)],["裝備與卡片掉寶加成",Math.min(1,stats.ext?.runDrop??0)],
+    for(const [label,value] of [["護甲減傷",Math.min(.4,stats.ext?.runArmor??0)],["裝備與卡片掉寶加成",(stats.ext?.runDrop??0)+(stats.ext?.artifactDrop??0)],
+      ["一般物品傷害",(stats.ext?.chestDamage??0)/100],["神器獨立增傷",stats.ext?.artifactDamage],
+      ["一般物品暴擊傷害",(stats.ext?.chestCritical??0)/100],["一般物品掉寶",stats.ext?.runDrop],["神器掉寶",stats.ext?.artifactDrop],
       ["變動詠唱速度",stats.castHaste],["局內暴擊傷害",(stats.ext?.runCritical??0)/100],
       ["中毒傷害",stats.ext?.runPoison]])rows.push([label+"（%）",Math.round((value??0)*10000)/100]);
   }

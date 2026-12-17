@@ -1023,6 +1023,12 @@ test("drop bonus scales equipment and unique cards, respecting the cap and leavi
  assert.equal(roll(1,.012).zeny,0);
  assert.deepEqual(roll(1,.00399).cards,[2]);
  assert.deepEqual(roll(9,.004).cards,[]);
+ const stacked=r=>rollRenewalDrops(source,items,{dropBonus:1.5,artifactDrop:.4,rng:()=>r});
+ assert.deepEqual(stacked(.023999).equipment,[1]);
+ assert.deepEqual(stacked(.024).equipment,[]);
+ assert.deepEqual(stacked(.004799).cards,[2]);
+ assert.deepEqual(stacked(.0048).cards,[]);
+ assert.equal(stacked(.01).zeny,0);
  assert.deepEqual(roll(NaN,.002).cards,[]);
  source.Modes={Mvp:true};
  assert.deepEqual(roll(1,.00299).cards,[2]);

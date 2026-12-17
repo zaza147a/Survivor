@@ -585,7 +585,7 @@ function survivorUpperCast(g,w,s,aim){
    survivorSetRenewalBuff(g,s.id,Infinity,stats=>{
     stats.ext.newPoison=poison;
     if(poison===12717)stats.speedMult*=1.5;
-    if(poison===12722)stats.ext.runCritical=Math.min(200,(stats.ext.runCritical??0)+15);
+    if(poison===12722)stats.ext.runCritical=(stats.ext.runCritical??0)+15;
     if(poison===12720)stats.regen+=stats.maxHp*.01;
    });
   }else survivorSetRenewalBuff(g,s.id,upperDuration(s,r),stats=>survivorUpperApply(stats,s,r));

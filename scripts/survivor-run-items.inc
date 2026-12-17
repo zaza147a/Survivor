@@ -3,10 +3,22 @@
 {
   const add=(target,key,n)=>target[key]=(target[key]??0)+n;
   const extra=(s,k,v)=>add(s.ext,k,v);
+  // Store ordinary chest totals in percentage points. Artifacts have their own rolls.
+  function grant(s,key,value,limit){
+    const before=s.ext[key]??0;
+    const after=Math.min(limit,Math.round((before+value)*100)/100);
+    s.ext[key]=after;
+    return after-before;
+  }
   const effects={
+    ordinary:["傷害 %",(s,v)=>s.damageMult+=grant(s,"chestDamage",v,300)/100],
     dmg:["獨立增傷 %",(s,v)=>extra(s,"artifactDamage",v/100)],
     crit:["暴擊率 %",(s,v)=>s.critChance+=v/100],
-    critical:["暴擊傷害 %",(s,v)=>{const n=Math.min(v,Math.max(0,200-(s.ext.runCritical??0)));s.critMult+=n/100;extra(s,"runCritical",n)}],
+    critical:["暴擊傷害 %",(s,v,artifact)=>{
+      const n=artifact?v:grant(s,"chestCritical",v,200);
+      s.critMult+=n/100;
+      extra(s,"runCritical",n);
+    }],
     str:["STR",(s,v)=>s.str+=v],int:["INT",(s,v)=>s.int+=v],dex:["DEX",(s,v)=>s.dex+=v],
     cast:["變動詠唱速度 %",(s,v)=>s.castHaste+=v/100],
     hit:["HIT",(s,v)=>extra(s,"runHit",v)],
@@ -16,7 +28,7 @@
     regen:["每 5 秒回復 HP",(s,v)=>s.regen5+=v],
     speed:["移動速度 %",(s,v)=>s.speedMult+=v/100],
     zeny:["Zeny %",(s,v)=>s.zenyMult+=v/100],
-    drop:["掉寶率 %",(s,v)=>s.ext.runDrop=Math.min(1,Math.round(((s.ext.runDrop??0)*100+v)*100)/10000)],
+    drop:["掉寶率 %",(s,v,artifact)=>artifact?extra(s,"artifactDrop",v/100):s.ext.runDrop=Math.min(1,Math.round(((s.ext.runDrop??0)*100+v)*100)/10000)],
     exp:["局內經驗 %",(s,v)=>s.expMult+=v/100],
     area:["範圍 %",(s,v)=>s.areaMult+=v/100],
     dodge:["閃避後 4 秒傷害 %",(s,v)=>extra(s,"dodgeDmg",v/100)],
@@ -26,7 +38,7 @@
     // Each entry lists the bonus per 150 points and the maximum.
     const values=points=>parts.map(([key,amount,limit])=>[key,Math.min(limit,Math.round(points*amount/150)),limit]);
     xs[id]={id,name,icon,slot:"deity",range:[10,20],unit:true,late,
-      apply:(stats,points)=>{for(const [key,n] of values(points))effects[key][1](stats,n)},
+      apply:(stats,points)=>{for(const [key,n] of values(points))effects[key][1](stats,n,true)},
       text:points=>values(points).map(([key,n,max])=>{
         const label=effects[key][0],unit=label.endsWith(" %")?"%":"";
         return label.replace(" %","")+" +"+n+unit+(Number.isFinite(max)?"（上限 "+max+unit+"）":"");
@@ -54,10 +66,14 @@
       apply:(s,n)=>{for(const [key,v] of values(n))effects[key][1](s,v)},
       text:n=>values(n).map(([key,v,cap])=>{
         const label=effects[key][0],unit=label.endsWith(" %")?"%":"";
-        return label.replace(" %","")+" +"+v+unit+(Number.isFinite(cap)?"（上限 "+cap+unit+"）":"");
+        return label.replace(" %","")+" +"+v+unit+(Number.isFinite(cap)?(["ordinary","critical","drop"].includes(key)?"（一般物品共用上限 ":"（上限 ")+cap+unit+"）":"");
       }).join(" · "),
       capped:n=>values(n).every(([,v,cap])=>v>=cap)
     });
+  }
+  for(const [id,name] of [["p_dmg","傷害藥水"],["e_dmg","傷害靈藥"],["b_dmg","傷害祝福"]]){
+    change(id,name,[["ordinary",100,300]]);
+    delete xs[id].curve;
   }
   change("p_armor","護甲藥水",[["armor",1,40]]);
   change("e_armor","護甲靈藥",[["armor",100,40]]);
