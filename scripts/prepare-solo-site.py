@@ -2790,6 +2790,9 @@ try{
 }finally{clearInterval(i)}
 """)
     source = replace_once(source,'e.onclick=()=>void Rb(!0).then(N=>N||location.reload())','e.onclick=()=>{const url=new URL(location.href);url.searchParams.set("retry",Date.now());location.replace(url)}')
+    # Account statistics read all characters, including older partial saves.
+    source = replace_once(source, 'function BI(a){a={...a};',
+                          'function BI(a){a={...a,record:{bestTime:0,bestLevel:0,bestKills:0,totalKills:0,runs:0,wins:0,...a.record}};')
     bundle.write_text(source, encoding="utf-8")
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
@@ -3766,9 +3769,42 @@ def pack_startup(client: Path):
     loader = (ROOT / "scripts/survivor-startup.inc").read_text(encoding="utf-8")
     loader = loader.replace("__SURVIVOR_PACKS__", json.dumps(packs))
     source = replace_section(shared.read_text(encoding="utf-8"), "async load(e){const a=typeof px", "loadMap(e){let a=", "\n"+loader)
+    plaza = root / "maps/prontera_plaza"
+    payload = bytearray()
+    index = {}
+    for file in sorted(plaza.rglob("*")):
+        if file.suffix not in {".json", ".png", ".jpg", ".bin"} or file.name == "minimap.png":
+            continue
+        offset = len(payload)
+        payload.extend(file.read_bytes())
+        index[file.relative_to(plaza).as_posix()] = [offset, len(payload)]
+    pack = "plaza-" + hashlib.sha256(payload).hexdigest()[:20] + ".bin"
+    (root / pack).write_bytes(payload)
+    method = (ROOT / "scripts/survivor-town-pack.inc").read_text(encoding="utf-8")
+    method = method.replace("__PLAZA_FILE__", pack).replace("__PLAZA_SIZE__", str(len(payload))).replace("__PLAZA_INDEX__", json.dumps(index))
+    start = source.index("async fetchMap(e){var o;")
+    end = source.index("sheet(e){const a=this.sheets.get(e)", start)
+    body = source[start:end].replace("fetch(", "read(").replace("si(", "texture(")
+    body = replace_once(body, "var o;", 'var o;const {read,texture}=e==="prontera_plaza"?await this.survivorPlaza():{read:fetch,texture:si};')
+    source = source[:start] + method + body + source[end:]
     terrain = (ROOT / "scripts/survivor-terrain.inc").read_text()
     source = replace_once(source, 'async fetchMap(e){var o;', 'async fetchMap(e){if(e.startsWith("terrain/")){' + terrain + '}var o;')
     shared.write_text(source, encoding="utf-8")
+    main = client / "build/main-B5fPZH1M.js"
+    entry = main.read_text(encoding="utf-8")
+    guard = (ROOT / "scripts/survivor-town.inc").read_text(encoding="utf-8")
+    entry = replace_once(entry, "async function os(a){", guard + "async function survivorEnterTown(a,attempt){")
+    entry = replace_once(entry, '!ce&&await PR(a))return;', '!ce&&await PR(a)||attempt!==survivorTownAttempt)return;')
+    entry = replace_once(entry, 'const s=Zn(e),[n,o]=await Promise.all([re.loadMap(Hf),Ta(Cn(e),e.look,Qs(e)),re.loadSheets(s?[Wo(oo(s))]:[])]);',
+        'const s=Zn(e),pending=new Set(["地圖","角色","寵物"]),track=(key,p)=>p.then(value=>{pending.delete(key);if(attempt===survivorTownAttempt&&pending.size)t.textContent="正在載入普隆德拉："+[...pending].join("、");return value},err=>{attempt.phase=key;throw err});'
+        'const [n,o]=await Promise.all([track("地圖",re.loadMap(Hf)),track("角色",Ta(Cn(e),e.look,Qs(e))),track("寵物",re.loadSheets(s?[Wo(oo(s))]:[]))]);'
+        'if(attempt!==survivorTownAttempt)return;attempt.phase="主城場景";t.textContent="正在準備普隆德拉場景…";')
+    entry = replace_once(entry, 'const i=ce=new mU(n,Oc(e),o,e.name,Es);', 'const i=attempt.city=ce=new mU(n,Oc(e),o,e.name,Es);')
+    entry = replace_once(entry, 'const r=ce.world3d.whenReady();if(r.then(()=>ce===i&&ve("loading")),e.dev||r.then(()=>ce===i&&localJoinCity(i,e)),',
+        'await i.world3d.whenReady();if(attempt!==survivorTownAttempt||ce!==i)return;await (e.dev||localJoinCity(i,e));if(attempt!==survivorTownAttempt||ce!==i)return;if(')
+    entry = replace_once(entry, 'document.getElementById("lobby-switch").onclick=()=>{Ws(),jc()}}async function tc(a)',
+        'document.getElementById("lobby-switch").onclick=()=>{Ws(),jc()};ve("loading")}async function tc(a)')
+    main.write_text(entry, encoding="utf-8")
     print("Startup assets", len(paths), "packs", len(packs))
 
 
