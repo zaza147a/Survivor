@@ -3164,10 +3164,10 @@ function observeNativeSupport(game, enemy, weapon, id, check, damage) {
       check(game.buffValue("speed") > 0, "sprint-applies-movement-speed");
       return;
     case "spear_quicken":
-      check(game.buffValue("haste") > 0 && game.buffValue("crit") >= .04, "spear-quicken-haste-and-critical-rate");
+      check(game.stats.ext.renewalSpearQuicken>0 && !game.buffValue("haste"), "renewal-spear-quicken");
       return;
     case "fury":
-      check(game.buffValue("haste") >= 10 && game.buffValue("crit") >= .1, "fury-haste-and-critical-rate");
+      check(game.stats.ext.renewalFury>0 && !game.buffValue("haste"), "renewal-fury-no-haste");
       return;
     case "auto_counter":
       check(damage() > 0, "auto-counter-damages-attacker");
@@ -3517,8 +3517,8 @@ function observeSupport(game, weapon, id) {
         weaponPerfection: () => check(game.stats.ext.renewalIgnoreSize === true, "weapon-perfection-applied"),
         maximizeWeapon: () => check(game.stats.ext.renewalMaximize === true, "maximize-weapon-applied"),
         overthrust: () => check(game.stats.ext.renewalOverthrust === 5 * rank, "overthrust-bonus"),
-        adrenaline: () => check(game.stats.ext.renewalAdrenaline === .3, "adrenaline-bonus"),
-        advancedAdrenaline: () => check(game.stats.ext.renewalAdrenaline === .3, "advanced-adrenaline-bonus"),
+        adrenaline: () => check(game.stats.ext.renewalAdrenaline === rank, "adrenaline-bonus"),
+        advancedAdrenaline: () => check(game.stats.ext.renewalAdvancedAdrenaline === true, "advanced-adrenaline-bonus"),
         lexAeterna: () => check(future(enemy.survivorLexUntil), "lex-target-mark"),
         signumCrucis: () => check(enemy.survivorSignumDef === 10+4*rank, "signum-defense-penalty"),
         provoke: () => check(future(enemy.survivorProvoke?.until) && Math.abs(enemy.survivorProvoke.attack-(.02+.03*rank))<1e-9, "provoke-attack-and-window"),

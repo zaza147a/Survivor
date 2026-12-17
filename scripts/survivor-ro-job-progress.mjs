@@ -239,8 +239,22 @@ export function adjustTrait(c,key,delta){
   const value=Math.max(0,Math.min(100,values[key]+free,values[key]+delta));
   return value===values[key]?null:{...values,[key]:value};
 }
-export function traitBonuses(c){
-  const {POW,STA,WIS,SPL,CON,CRT}=traitAllocation(c).values;
+const highStatJobs={swordsman:"swordman_high",archer:"archer_high",thief:"thief_high",
+  knight:"lord_knight",hunter:"sniper",assassin:"assassin_cross",rogue:"stalker",crusader:"paladin"};
+export function renewalJobGrowth(c,table){
+  const high=advancedActive(c);
+  const job=c.upperJob??(high?highStatJobs[c.job]:c.emperor?"star_emperor":c.promotion??c.job);
+  const row=table[job],bonus={};
+  for(const [level,changes] of Object.entries(row?.bonus??{})){
+    if(+level>(c.jobLevel??1))continue;
+    for(const [key,value] of Object.entries(changes))bonus[key]=(bonus[key]??0)+value;
+  }
+  const traits=traitAllocation(c).values;
+  for(const key of traitKeys)traits[key]+=bonus[key.toLowerCase()]??0;
+  return {job,row,bonus,traits,hpRate:high?1.25:1};
+}
+export function traitBonuses(c,values=traitAllocation(c).values){
+  const {POW,STA,WIS,SPL,CON,CRT}=values;
   const focus=Math.floor(CON/5);
   return {atk:5*POW,matk:5*SPL,accuracy:2*CON,patk:Math.floor(POW/3)+focus,
     smatk:Math.floor(SPL/3)+focus,res:STA+5*Math.floor(STA/3),mres:WIS+5*Math.floor(WIS/3),

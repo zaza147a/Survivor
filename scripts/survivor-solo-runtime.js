@@ -1004,7 +1004,7 @@ function survivorCloseMonsterInfo(){
 
 // HUD and tooltip use the same clocks as the attack channel, in game seconds.
 function survivorActionInterval(game){
-  return survivorSharedAttackInterval(game)/(survivorSteelBodyActive(game)?.75:1);
+  return survivorSharedAttackInterval(game);
 }
 function survivorReadyClock(game,weapon){
   const own = weapon.waiting ? 0 : Math.max(0,weapon.timer||0);

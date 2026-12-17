@@ -23,6 +23,8 @@ export function renewalBaseStats(level,stats,weaponType=""){
 // Fixed Renewal job growth, before VIT, equipment and temporary run bonuses.
 export function renewalJobBaseHp(level, job) {
   if (!Number.isInteger(level) || level<1 || !job) return null;
+  const exact=job.hp?.[level-job.start];
+  if(exact>0)return exact;
   let hp=35+Math.floor(level*job.increase/100);
   for(let current=2;current<=level;current++)hp+=Math.floor(job.factor*current/100+.5);
   return hp;
@@ -154,7 +156,7 @@ export function renewalBlacksmithModifiers(ranks={},weaponType=""){
     str:hilt,masteryAtk:hilt*4,cartRevolutionMasteryAtk:0,
     weaponAtk:research*2,hitRateBonusPercent:research*2,
     neutralResistance:temper,fireResistance:temper*5,
-    adrenaline:adrenaline&&adrenalineAllowed?{aspdRatePermille:300,durationMs:Math.round(adrenaline*30000*durationFactor)}:null,
+    adrenaline:adrenaline&&adrenalineAllowed?{skillAgiRate:7,durationMs:Math.round(adrenaline*30000*durationFactor)}:null,
     weaponPerfection:perfection?{ignoreSizeFix:true,durationMs:Math.round(perfection*10000*durationFactor)}:null,
     overthrust:overthrust?{skillRatioPoints:overthrust*5,durationMs:Math.round(overthrust*20000*durationFactor)}:null,
     maximize:maximize?{useMaximumWeaponRoll:true,originalSpIntervalMs:maximize*1000}:null
@@ -374,11 +376,6 @@ export function renewalAspdInterval(aspd){
  if(!Number.isFinite(aspd))return null;
  return (200-Math.max(0,Math.min(193,aspd)))/50;
 }
-export function renewalCapBasicInterval(seconds,rateBonus=0){
- if(!Number.isFinite(seconds)||seconds<=0||!Number.isFinite(rateBonus)||rateBonus<=-1)return null;
- return Math.max(renewalAspdInterval(193),seconds/(1+rateBonus));
-}
-
 // Base stage from pinned status_base_amotion_pc. Later flat and percentage
 // modifiers are separate; do not substitute a guessed value for missing jobs.
 export function renewalBaseAspd(table,job,weapon,stats,{shield=false,offhand=null,skillAgiRate=0}={}){

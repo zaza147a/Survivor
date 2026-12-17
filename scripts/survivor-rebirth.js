@@ -205,7 +205,7 @@ function survivorHighSupport(game,weapon,skill,rank,aim){
     if(key==="LK_PARRYING")x.highParry=.2+.03*rank;
     if(key==="LK_CONCENTRATION"){x.highHit=10*rank;x.highDefense=1-.05*rank;x.highPhysical=(x.highPhysical??1)*(1+.05*rank)}
     if(key==="LK_TENSIONRELAX")s.regenStill+=2*Math.max(1,s.regen);
-    if(key==="LK_BERSERK"){x.highPhysical=(x.highPhysical??1)*(2);x.highDefense=0;x.renewalAdrenaline=Math.max(x.renewalAdrenaline??0,.3)}
+    if(key==="LK_BERSERK"){x.highPhysical=(x.highPhysical??1)*(2);x.highDefense=0;x.renewalBerserk=true}
     if(key==="SN_WINDWALK"){s.speedMult*=1+.02*rank;x.highFlee=Math.ceil(rank/2)}
     if(key==="SN_SIGHT"){s.critChance+=.01*rank;x.highPhysical=(x.highPhysical??1)*(1+.02*rank)}
     if(key==="SN_SIGHT"||key==="PA_GOSPEL")for(const stat of ["str","agi","vit","int","dex","luk"])s[stat]+=key==="SN_SIGHT"?5:rank;
@@ -218,6 +218,7 @@ function survivorHighSupport(game,weapon,skill,rank,aim){
 
 function survivorTraitPanel(c,save){
   const {budget,free,values}=traitAllocation(c);
+  const total=renewalJobGrowth(c,survivorHpGrowth).traits;
   const prev=document.getElementById("cp-traits");
   if(!budget){prev?.remove();return}
   const panel=prev??document.createElement("section");
@@ -234,7 +235,7 @@ function survivorTraitPanel(c,save){
     const row=document.createElement("div");
     row.style.cssText="padding:8px;border:1px solid #c5d5f5;border-radius:10px;background:#f7f9ff";
     const name=document.createElement("strong");
-    name.textContent=key+"　"+values[key]+" / 100";
+    name.textContent=key+"　"+values[key]+" / 100　含職業 "+total[key];
     const note=document.createElement("small");
     note.style.cssText="display:block;color:#475e8c;margin:4px 0";
     note.textContent=labels[key];

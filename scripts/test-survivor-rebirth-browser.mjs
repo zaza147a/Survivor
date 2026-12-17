@@ -37,6 +37,33 @@ try{
    re.sheet=re.sheetInfo=()=>sheet;re.loadSheets=async()=>{};Is.prototype.setStageMood=()=>{};
    const id="test-high",read=()=>st(id);
    window.qa={
+     pace(enabled){
+       const c={...survivorPreviewCharacter("hunter"),level:200,jobLevel:1,advanced:true,rebirths:1,rebirthJob:"hunter",upperJob:"windhawk"};
+       c.stats.agi=125;
+       const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
+       const load=yg(c);
+       load.survivorSupportRanks=enabled?{ro_sn_sight:10,ro_sn_windwalk:10}:{};
+       const game=new Is(app,Oc(c),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
+       game.spawnHold=game.god=true;game.expNext=1e12;
+       game.walk.walkable=game.walk.lineClear=()=>true;
+       const enemy=game.spawnEnemy("lunatic",game.mobHp,false,{x:game.player.x+25,y:game.player.y});
+       enemy.hp=enemy.maxHp=1e9;
+       const times=[],buffs=[],commit=game.survivorCommitAttack;
+       game.survivorCommitAttack=w=>{
+         commit(w);
+         if(w.id===game.basicAttack)times.push(game.time);
+         else buffs.push(w.id);
+       };
+       game.weapons.forEach(w=>w.timer=0);
+       for(let frame=0;frame<900;frame++){
+         enemy.x=game.player.x+25;enemy.y=game.player.y;
+         game.tick(1/30);
+       }
+       const interval=survivorSharedAttackInterval(game);
+       const result={interval,first:times[0],count:times.length,buffs,maxGap:Math.max(...times.slice(1).map((t,i)=>t-times[i]))};
+       game.destroy();
+       return result;
+     },
      upgrades(){
        const job="thief",id="atk_dagger",rules={};
        let count=0,options=0;
@@ -109,7 +136,7 @@ try{
      panel(){LG(id,{})},
      traits(){
        const c=read(),load=survivorRenewalLoadout(c);
-       return [traitAllocation(c).free,load.traits,load.castHeal.healRate];
+       return [traitAllocation(c).free,load.traits,load.castHeal.healRate,load.traitValues];
      },
      npc(){survivorJobAngel(id)},
      equipped(){const c=read();return Object.values(c.equipped).filter(Boolean).every(uid=>c.inventory.some(item=>item.uid===uid))},
@@ -197,6 +224,13 @@ try{
  };
  if(upper){
    await open();await p.waitForFunction(()=>!!window.upperProbe);
+   for(const enabled of [false,true]){
+     const result=await p.evaluate(on=>qa.pace(on),enabled);
+     console.log("WINDHAWK_PACE",enabled,JSON.stringify(result));
+     assert.ok(result.first<.05&&result.maxGap<=result.interval+.034);
+     assert.ok(Math.abs(result.count-30/result.interval)<=1);
+     assert.deepEqual(result.buffs.sort(),enabled?["ro_sn_sight","ro_sn_windwalk"]:[]);
+   }
    const results=[];
    for(const [route,jobs] of Object.entries(upperRoutes)){
      const batch=await p.evaluate(args=>window.upperProbe(...args),[route,...jobs]);
@@ -265,9 +299,11 @@ try{
  assert.equal(free,0);assert.equal(bonuses.atk,30);assert.equal(bonuses.patk,2);assert.equal(bonuses.accuracy,2);
  await p.evaluate(()=>{qa.grow(275);qa.panel()});
  for(const key of ["SPL","STA","WIS","CRT"])await traitClick(key+" +10");
- const [left,stats,heal]=await p.evaluate(()=>qa.traits());
- assert.equal(left,245);assert.equal(stats.matk,50);assert.equal(stats.smatk,3);
- assert.equal(stats.res,25);assert.equal(stats.mres,25);assert.equal(stats.crate,3);assert.equal(heal,1.1);
+ const [left,stats,heal,totals]=await p.evaluate(()=>qa.traits());
+ // Sky Emperor Job 60 contributes POW 12, STA 14, WIS 3, CON 8, CRT 7.
+ assert.deepEqual(totals,{POW:18,STA:24,WIS:13,SPL:10,CON:9,CRT:17});
+ assert.equal(left,245);assert.equal(stats.matk,50);assert.equal(stats.smatk,4);
+ assert.equal(stats.res,64);assert.equal(stats.mres,33);assert.equal(stats.crate,5);assert.equal(heal,1.17);
  console.log("TRAIT_PANEL_OK");
 
  await open();

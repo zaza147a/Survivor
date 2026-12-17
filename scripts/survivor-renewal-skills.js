@@ -39,7 +39,7 @@ const survivorRenewalClients = {
 };
 const survivorNativeDescriptions = {
   auto_guard: "暫時取得物理攻擊格擋機率。",
-  spear_quicken: "使用長矛時提高攻擊速度。",
+  spear_quicken: "長矛加速術依敏捷增加攻速，每級增加 3 暴擊與 2 迴避。",
   auto_counter: "擺出反擊姿勢，受到近身攻擊時反擊。",
   fire_pillar: "設置會對靠近敵人發動的火柱。",
   meteor_storm: "在指定區域落下多顆火屬性隕石。",
@@ -54,7 +54,7 @@ const survivorNativeDescriptions = {
   demonstration: "在指定地面投擲火煙瓶，持續造成傷害。",
   potion_pitcher: "投擲藥水回復生命。",
   call_spirits: "聚集氣彈。",
-  fury: "消耗氣彈進入爆氣狀態，提升暴擊率。",
+  fury: "爆氣提升暴擊 7.5＋2.5 × 技能等級，持續 180 秒。",
   asura_strike: "對單一目標造成無屬性重擊，無視防禦與迴避。傷害依 ATK 與技能等級計算，SP 消耗為 0。",
   combo_finish: "接續連環全身掌使用猛龍誇強。",
   chain_combo: "接續三段掌發動連環全身掌。",
@@ -436,7 +436,7 @@ function survivorRenewalDescription(id, rank = 1) {
   if(skill.kind==="suffragium")return "自身可變詠唱縮短"+(15*rank)+"％，持續10秒，不影響固定詠唱。";
   if(skill.kind==="statusRecovery")return "自身可行動時解除黑暗、混亂及詛咒（單人適配）。";
   if(skill.kind==="selfSong")return "自身常駐BUFF："+survivorSongDescription(id,rank);
-  if(skill.kind==="starDevil")return "Job達50後增加1＋技能等級點技能攻速。";
+  if(skill.kind==="starDevil")return "拳聖 Job 50 或進階拳皇後增加 1＋技能等級點技能攻速。";
   if(skill.kind==="starFriend")return "單人適配：還擊準備觸發率提高至"+(30+10*rank)+"％。";
   if(skill.kind==="starKnowledge")return "融合前置技能；目前無負重系統，不提供額外戰鬥數值。";
   if(skill.kind==="starFusion")return "攜帶拳聖靈魂時整場生效，武器攻擊必中、無視物防，移速提高；每次成功武器攻擊行動消耗2％最大HP，最低保留1HP。";
@@ -481,8 +481,8 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_bs_weaponresearch") return "原版武器攻擊 +" + (2*rank) + "，命中率相對提高 " + (2*rank) + "％（目前原版物理普攻）。";
   if (id === "ro_bs_skintemper") return "無屬性抗性 +" + rank + "％，火屬性抗性 +" + (5*rank) + "％。";
   if (id === "ro_kn_onehand") return "需要騎士靈魂與單手劍，10秒內提高攻速，不增加雙手劍專屬命中或暴擊。";
-  if (id === "ro_bs_adrenaline2") return "需要鐵匠靈魂，10秒內縮短適用近戰武器與法杖的共用攻擊後延遲，不與速度激發疊加。";
-  if (id === "ro_bs_adrenaline") return "使用斧頭或鈍器時縮短普攻與物理、魔法攻擊技能的共用攻擊後延遲，不改變技能獨立冷卻或詠唱。";
+  if (id === "ro_bs_adrenaline2") return "需要鐵匠靈魂，10 秒內依敏捷增加適用近戰武器與法杖的攻速，不與速度激發疊加。";
+  if (id === "ro_bs_adrenaline") return "使用斧頭或鈍器時依敏捷增加攻速，命中增加 5＋3 × 技能等級。";
   if (id === "ro_bs_overthrust") return "暫時增加物理普攻倍率 " + (5*rank) + " 個百分點；技能傷害及武器破壞尚未接入。";
   if (id === "weapon_perfection") return "短時間內無視武器體型懲罰（適用已接入原版武器結算的普攻及物理技能）。";
   if (id === "ro_bs_maximize") return "短時間內武器ATK浮動取最大值（適用已接入原版武器結算的普攻及物理技能，不消耗SP）。";
@@ -739,7 +739,7 @@ function survivorRenewalPassive(stats, rank, skill) {
   if (kind === "owl") stats.dex += rank;
   if (kind === "vulture" || kind === "snakeeye") stats.atkRange += 32 * rank;
   if (kind === "vulture") stats.ext.renewalVultureRank = rank;
-  if (kind === "singleaction") stats.ext.renewalSingleActionRate = rank;
+  if (kind === "singleaction") stats.ext.renewalSingleAction = rank;
   if(kind==="spiritRecovery"){const lv=Math.min(5,survivorTenRank(rank));stats.regenStill+=(4*lv+Math.floor(stats.maxHp*lv/500))/10;}
   if(kind==="peacefulBreak")stats.regenStill+=(30*rank+stats.maxHp*.002*rank)/10;
   if(kind==="starAnger"||kind==="starBless"){const family=skill.key.split("_")[1].toLowerCase();const field=kind==="starAnger"?"renewalStarAnger":"renewalStarBless";stats.ext[field]={...stats.ext[field],[family]:rank};}
@@ -831,6 +831,14 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
   const seconds = survivorRenewalValue(skill.duration, rank, 8000) / 1000 || 8;
   const target = aim?.e;
   const buff = apply => survivorSetRenewalBuff(game, weapon.id, seconds, apply);
+  if(weapon.id==="spear_quicken"||weapon.id==="fury"){
+    if(survivorBuffBlocksRefresh(game,weapon.id))return false;
+    if(weapon.id==="spear_quicken"){
+      if(!["1hSpear","2hSpear"].includes(game.stats.ext?.renewalLoadout?.weaponType))return false;
+      buff(stats=>{stats.ext.renewalSpearQuicken=rank;stats.critChance+=.03*rank;});
+    }else buff(stats=>{stats.ext.renewalFury=rank;stats.critChance+=(75+25*rank)/1000;});
+    return true;
+  }
   if(mode==="highSupport")return survivorHighSupport(game,weapon,skill,rank,aim);
   switch (mode) {
     case "steal": return survivorStealCast(game,target,rank);
@@ -858,7 +866,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       return true;
     case "advancedAdrenaline":
       if (!survivorAdvancedAdrenalineReady(game)) return false;
-      buff(stats=>{stats.ext.renewalAdrenaline=Math.max(stats.ext.renewalAdrenaline??0,.3);});
+      buff(stats=>{stats.ext.renewalAdvancedAdrenaline=true;});
       return true;
     case "twohandQuicken":
       if (game.stats.ext?.renewalLoadout?.weaponType !== "2hSword" && game.loadout?.weapon?.wtype !== "양손검") return false;
@@ -943,7 +951,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       if(!context?.mainWeapon||!context.complete||context.dualWield)return false;
       if(mode==="adrenaline"&&(!["1hAxe","2hAxe","Mace"].includes(context.weaponType)||game.survivorRenewalBuffs?.get("ro_bs_adrenaline2")?.until>game.time))return false;
       const key=mode==="adrenaline"?"renewalAdrenaline":"renewalOverthrust";
-      survivorSetRenewalBuff(game,weapon.id,seconds,stats=>{stats.ext[key]=mode==="adrenaline"?.3:rank*5;});
+      survivorSetRenewalBuff(game,weapon.id,seconds,stats=>{stats.ext[key]=mode==="adrenaline"?rank:rank*5;});
       return true;
     }
     case "weaponPerfection":
@@ -979,7 +987,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     }
     case "steelBody": {
       if(survivorSteelBodyActive(game))return false;
-      buff(stats=>{stats.speedMult*=.5;});
+      buff(stats=>{stats.speedMult*=.5;stats.ext.renewalSteelBody=true;});
       return true;
     }
     case "lexDivina": return survivorLexDivina(game,target,rank);
@@ -3017,8 +3025,8 @@ function survivorGrandCross(game, weapon, skill, rank) {
   return true;
 }
 
-function survivorMountedAspdRate(mounted, mastery, quicken) {
-  return (quicken > 0 ? 7 : 0) - (mounted ? 50 - 10 * Math.max(0, Math.min(5, mastery ?? 0)) : 0);
+function survivorMountedAspdRate(mounted, mastery) {
+  return mounted ? 10 * Math.max(0, Math.min(5, mastery ?? 0)) - 50 : 0;
 }
 
 function survivorBrandishTargets(game, target, skill) {
@@ -4161,9 +4169,14 @@ function survivorApplyRenewalDefinitions(registry) {
   for (const [id, skill] of Object.entries(survivorRenewal)) {
     const def = registry[id];
     if (!def) continue;
+    if(id==="spear_quicken"||id==="fury"){
+      registry[id]={...def,name:skill.name,desc:level=>survivorRenewalDescription(id,level),
+        ...(id==="spear_quicken"?{weapons:["창","양손창"]}:{}),
+        create:()=>survivorRenewalWeapon(id,skill)};
+      continue;
+    }
     if (skill.kind === "native" && !survivorRenewalNativeOverrides.has(id)) {
-      registry[id] = {...def, name: skill.name, desc: level => survivorRenewalDescription(id, level),
-        ...(id === "spear_quicken" ? {weapons: ["창", "양손창"]} : {})};
+      registry[id] = {...def, name: skill.name, desc: level => survivorRenewalDescription(id, level)};
       continue;
     }
     const fields = {
@@ -4364,7 +4377,7 @@ function survivorSkillSharedDelay(game,weapon){
   if(!skill)return 0;
   const base=Math.max(0,survivorRenewalValue(skill.delay,survivorBaseSkillRank(game,weapon)))/1000;
   const cardRate=Math.max(0,weapon.mod(game).cd??0);
-  return base*survivorSpiritDelayMultiplier(game,weapon.id)*Math.max(0,1-(game.stats.ext?.songDelay??0))/(1+cardRate)/(1+Math.max(0,game.stats.ext?.renewalAdrenaline??0));
+  return base*survivorSpiritDelayMultiplier(game,weapon.id)*Math.max(0,1-(game.stats.ext?.songDelay??0))/(1+cardRate);
 }
 function survivorAllowsPaceCard(game,weapon){
   if(!game)return true;
