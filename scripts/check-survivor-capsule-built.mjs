@@ -114,6 +114,34 @@ export function verifyCapsuleGear(q){
     }
   }
   console.log("Built capsule checks",q.baseGear.length,checked);
+  return ()=>{
+    for(const [id,want] of [[28502,{ro_sa_spellbreaker:2}],[460114,{decrease_agi:5,ro_wz_quagmire:1}],[480149,{call_spirits:5,fury:5}]]){
+      const character=make();
+      wear(character,id,0);
+      const grants=()=>q.survivorEquipmentGrantedRanks(character,null,true,q.survivorAutomaticSupport);
+      if(id===480149){
+        assert.deepEqual(grants(),{call_spirits:5});
+        wear(character,490030,0,[4430]);
+      }
+      assert.deepEqual(grants(),want);
+      if(id!==28502){
+        const fury=id===480149,skillId=fury?"fury":"decrease_agi";
+        const g={time:0,player:{x:0,y:0},loadout:{survivorSupportRanks:grants()},
+          addBuff(){},applyStatus(){},fxRoom:()=>false,schedule(){},
+          recomputeStats(){this.stats=q.K5(character);q.survivorRenewalStats(this,this.stats)}};
+        g.recomputeStats();
+        const ctx=()=>g.stats.ext.renewalLoadout;
+        const value=()=>fury?ctx().equipAtk:ctx().damageRates.rangedResistance;
+        const before=value();
+        assert.equal(q.survivorRenewalSupport(g,{id:skillId},q.survivorRenewal[skillId],{e:{x:10,y:0}}),true);
+        assert.equal(value()-before,fury?150:10);
+        g.time=fury?10:15;q.capsuleExpire(g);
+        assert.equal(value(),before);
+      }
+      character.equipped={};
+      assert.deepEqual(grants(),{});
+    }
+  };
   const ids=Object.fromEntries(Object.entries(q.survivorRenewal).map(([id,row])=>[row.key,id]));
   for(const skill of ["MG_FIREBOLT","MG_COLDBOLT","MG_LIGHTNINGBOLT","MG_THUNDERSTORM","WZ_HEAVENDRIVE"]){
     assert.ok(q.survivorRenewal[ids[skill]]?.rank>=5,skill);

@@ -538,7 +538,10 @@ export function capsuleGearEffects(character,equipped,traits){
   if(has(400710))perfectHit+=(ref(400710)>=11?15:0)+(card(4330)?40:0);
   if(has(491101)&&card(300473,300474))perfectHit+=15;
   if(perfectHit)extra.perfectHit=Math.min(100,perfectHit);
-  const procs={star:has(32243),darkLord:has(470095)&&card(4168),hawkeye:ref(470098)>=11,beast:ref(470187)>=13,bishop:ref(470129)>=13,tiger:has(470187)&&card(4123),
+  const ifrit=has(480149)&&card(4430);
+  if(ifrit)add(extra.cooldowns??={},"MO_EXPLOSIONSPIRITS",20000);
+  if(has(460114))add(extra.cooldowns??={},"AL_DECAGI",15000);
+  const procs={ifrit,slowShield:has(460114),star:has(32243),darkLord:has(470095)&&card(4168),hawkeye:ref(470098)>=11,beast:ref(470187)>=13,bishop:ref(470129)>=13,tiger:has(470187)&&card(4123),
     revenge:has(480269)&&card(4457),mind:has(480270)&&card(4457)};
   if(Object.values(procs).some(Boolean))extra.procs=procs;
   return {flat,rates,stats,special,extra,affinity};
@@ -582,6 +585,11 @@ export function capsuleOnHit(game,hit,damage,random){
   }
   if(refresh)game.recomputeStats();
 }
+export function capsuleCastBuff(game,key){
+  if(!game.stats.ext?.renewalLoadout?.capsuleProcs?.[key])return;
+  (game.capsuleUntil??={})[key]=game.time+(key==="ifrit"?10:15);
+  game.recomputeStats();
+}
 export function capsuleExpire(game){
   if(!game.capsuleUntil)return;
   let refresh=false;
@@ -597,6 +605,10 @@ export function capsuleProcStats(game,stats,traitFn){
   const active=k=>game.capsuleUntil[k]>game.time&&ctx.capsuleProcs?.[k];
   const traits={...ctx.traits},rates={...ctx.damageRates},affinity={...ctx.affinityRates};
   const values={...ctx.traitValues};
+  if(active("slowShield")){
+    rates.meleeResistance=(rates.meleeResistance??0)+10;
+    rates.rangedResistance=(rates.rangedResistance??0)+10;
+  }
   if(active("darkLord")){stats.int+=30;rates.matkRate+=20}
   if(active("hawkeye"))stats.dex+=200;
   if(active("beast")){values.POW+=10;rates.atkRate+=15}
@@ -611,7 +623,7 @@ export function capsuleProcStats(game,stats,traitFn){
   const old=traitFn(null,ctx.traitValues);
   for(const [k,n] of Object.entries(traitFn(null,values)))traits[k]+=n-old[k];
   // TWRO dual wield reads both hand aliases, including during temporary buffs.
-  stats.ext.renewalLoadout={...ctx,traits,traitValues:values,damageRates:rates,
+  stats.ext.renewalLoadout={...ctx,traits,traitValues:values,damageRates:rates,equipAtk:(ctx.equipAtk??0)+(active("ifrit")?150:0),
     affinityRates:affinity,rightAffinityRates:affinity,leftAffinityRates:ctx.dualWield?affinity:null};
 }
 

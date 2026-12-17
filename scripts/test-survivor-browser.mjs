@@ -144,7 +144,12 @@ try{
    for(const card of cards){assert.ok(card.name?.trim(),card.id);assert.ok(card.enabled && catalog[card.id] && !['review','tradeBonus','refineBonus','copySelection','hide'].includes(catalog[card.id].kind),'Unavailable skill visible: '+card.id);if(card.enabled&&!all.has(card.id))all.set(card.id,entry.id);}
    evidence.jobs.push({...entry,cards});
  }
- const expected=Object.entries(catalog).filter(([id,skill])=>!["review","tradeBonus","refineBonus","copySelection","hide"].includes(skill.kind)).map(([id])=>id).sort();
+ const prerequisiteOnly=new Set(["peaceful_break","ro_sg_friend","ro_sl_alchemist","ro_sl_barddancer","ro_sl_monk","ro_sl_rogue","ro_sl_soullinker","ro_sl_wizard"]);
+ for(const id of prerequisiteOnly){
+   assert.ok(catalog[id],"Missing prerequisite "+id);
+   assert.ok(!all.has(id),"Prerequisite should not be castable "+id);
+ }
+ const expected=Object.entries(catalog).filter(([id,skill])=>!prerequisiteOnly.has(id)&&!["review","tradeBonus","refineBonus","copySelection","hide"].includes(skill.kind)).map(([id])=>id).sort();
  const missing=expected.filter(id=>!all.has(id));assert.deepEqual(missing,[],"Missing usable catalog skills");
  for(const id of [...damageCases,...Object.keys(requiredTargetStatuses),...Object.keys(requiredSounds),...Object.keys(comboPrerequisites)]) assert.ok(expected.includes(id),'Stale damage fixture: '+id);
  evidence.damageRequired=expected.filter(id=>damageCases.has(id)||comboPrerequisites[id]?.length);

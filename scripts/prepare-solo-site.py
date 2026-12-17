@@ -406,6 +406,13 @@ function survivorChooseWaveMonster(game,pool){
             ArmorLevel=item["armorLevel"] or 1, EquipLevelMin=item["level"] or 1,
             Locations={loc: True}, Weight=weight, MagicDefense=mdef,
             Refineable=loc in ("Head_Top","Garment","Left_Hand","Shoes","Armor"))
+    # Only register skills with a native cast path. Leave learned ranks untouched.
+    for key, script in {
+        "28502": 'skill "SA_SPELLBREAKER",2;',
+        "460114": 'skill "AL_DECAGI",5; skill "WZ_QUAGMIRE",1;',
+        "480149": 'skill "MO_CALLSPIRITS",5;',
+    }.items():
+        equipment["TW_Capsule_" + key]["Script"] = script
     for item in equipment.values():
         if item.get("Type") == "Weapon" and not item.get("npcSell") and item.get("Sell") is None:
             item["npcSell"] = 1
@@ -3188,6 +3195,12 @@ try{
     for actor in ("stats","game.stats"):
         expr = "survivorRenewalValue(skill.fixed,rank)*("+actor+".ext?.renewalLoadout?.castHeal?.fixedCastRate??1)"
         source = replace_once(source, expr, "Math.max(0,survivorRenewalValue(skill.fixed,rank)-("+actor+".ext?.renewalLoadout?.castHeal?.fixedMs??0))*("+actor+".ext?.renewalLoadout?.castHeal?.fixedCastRate??1)")
+    source = replace_once(source, 'const grants=renewalCollectEquipmentSkills(rows).granted;\n  const ranks={};',
+                          'const grants=renewalCollectEquipmentSkills(rows).granted;\n  if(rows.some(r=>r?.Id===480149)&&rows.some(r=>r?.Id===4430))grants.MO_EXPLOSIONSPIRITS=Math.max(5,grants.MO_EXPLOSIONSPIRITS??0);\n  const ranks={};')
+    source = replace_once(source, 'game.applyStatus(target, {slow: seconds, src: weapon.id});\n      break;\n    case "blessing":',
+                          'game.applyStatus(target, {slow: seconds, src: weapon.id});capsuleCastBuff(game,"slowShield");\n      break;\n    case "blessing":')
+    source = replace_once(source, 'stats.ext.renewalFury=rank;stats.critChance+=(75+25*rank)/1000;});',
+                          'stats.ext.renewalFury=rank;stats.critChance+=(75+25*rank)/1000;});if(weapon.id==="fury")capsuleCastBuff(game,"ifrit");')
     source = replace_once(source, "function survivorRenewalStats(game, stats) {", "function survivorRenewalStats(game, stats) { capsuleApplyBuffs(game,stats);capsuleProcStats(game,stats,traitBonuses);")
     source += "\nconst baseGear=" + json.dumps(prizes,ensure_ascii=False) + ";\n"
     source += "const capsuleNotes=" + json.dumps({k:v[0] for k,v in capsule_info.items()},ensure_ascii=False) + ";\n"
