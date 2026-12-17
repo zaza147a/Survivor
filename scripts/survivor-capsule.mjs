@@ -281,7 +281,9 @@ export function capsuleGearEffects(character,equipped,traits){
           if(l>=100)merge(flat,{critical:l>=120?7:5,perfectFlee:l>=120?1:0});
         }break;
       case 15367:
-        if(cards.includes(4141))hp(3*Math.min(x,7));break;
+        if(cards.includes(4141))hp(3*Math.min(x,7));
+        if(cards.includes(4363)&&r>=10)hp((Math.min(r,14)-5)**2);
+        break;
       case 470129:add(extra,"hp",1500);pct(0,2*y);add(special,"smatk",y);magic(at(7,10),"holy ghost dark");fixed(at(9,500));group("magicDamageElement",at(11,10));break;
       case 22222:
         group("damageRace",10,"demihuman demon undead");group("magicDamageRace",10,"demihuman demon undead");break;
@@ -332,6 +334,40 @@ export function capsuleGearEffects(character,equipped,traits){
   const ignore=(rate,race="all")=>{
     for(const type of ["defRace","mdefRace"])add(pen[type]??={},race,rate);
   };
+  if(boots&&(has(20717)||has(20718)))add(extra,"hpRate",15);
+  if(has(15367)&&has(22167)&&has(20905)){
+    all(3);add(extra,"hpRate",15);group("resistSize",5,"medium");
+  }
+  if(has(460030)&&["genetic","biolo"].includes(character.upperJob)){
+    const ranks=character.capsuleRanks??{};
+    const cart=3*((ranks.ro_gn_remodeling_cart??0)+(ranks.ro_gn_cartboost??0));
+    merge(extra.skills??={},{
+      CR_ACIDDEMONSTRATION:cart,GN_HELLS_PLANT:cart,
+      GN_CARTCANNON:3*(ranks.ro_gn_cart_tornado??0)
+    });
+    if(has(470120)){
+      const total=ref(460030)+ref(470120);
+      group("damageSize",3*floor(total/4));
+      phys(5*floor(total/6));
+      if(total>=23)add(extra,"hpRate",-15);
+    }
+  }
+  if(has(480149)&&card(4430)){
+    group("damageRace",30,"demihuman");group("damageRace",40,"demon angel");
+    group("resistElement",50,"fire");group("resistElement",-30,"water");
+  }
+  if(has(460114)){
+    if(card(4494)){add(traits,"POW",4);group("damageClass",20)}
+    if(card(27119))group("resistRace",30);
+  }
+  if(has(490669)){
+    if([450274,450279,450281,450282,450283,450285].some(has)){
+      add(pen.defClass??={},"all",50);group("damageClass",30);
+    }
+    if(has(450280)||has(450284)){
+      add(pen.mdefClass??={},"all",50);group("magicDamageClass",30);
+    }
+  }
   if(has(450175))for(const k of ["brute","demon"])ignore((ref(450175)>=9?30:0)+(boots&&ref(450175)+ref(22202)>=22?20:0),k);
   if(cloak&&boots)add(flat,"mdef",5);
   if(has(420106)&&cloak&&boots&&has(450175)&&set+ref(22202)>=39)ignore(100);
@@ -399,7 +435,7 @@ export function capsuleGearEffects(character,equipped,traits){
   if(has(450356)&&card(4386)){add(special,"patk",15);group("damageClass",30)}
   if(has(450537)&&card(4342,4332)){
     const boss=card(4342);
-    add(rates,"criticalDamage",boss?35:30);group("damageClass",boss?25:18);pen.defClass={all:boss?50:20};
+    add(rates,"criticalDamage",boss?35:30);group("damageClass",boss?25:18);add(pen.defClass??={},"all",boss?50:20);
   }
   if(has(480269)&&card(4457)){add(special,"patk",10);group("damageClass",20,"boss")}
   if(has(480270)&&card(4457)){add(special,"smatk",10);group("magicDamageClass",20,"boss")}
@@ -410,7 +446,7 @@ export function capsuleGearEffects(character,equipped,traits){
   if(has(490704)){
     if(card(4577,27125,27262,27161,300294)){add(traits,"SPL",5);group("magicDamageClass",15)}
     if(card(4576,27362,27381,300145,300382)){
-      add(traits,"SPL",10);group("magicDamageClass",30);group("resistElement",30);pen.mdefClass={...pen.mdefClass,all:30};
+      add(traits,"SPL",10);group("magicDamageClass",30);group("resistElement",30);add(pen.mdefClass??={},"all",30);
       if(character.capsuleGarment2)group("magicDamageElement",20);
     }
   }
@@ -459,6 +495,7 @@ export function capsuleGearEffects(character,equipped,traits){
     add(extra.cooldowns??={},"WL_CRIMSONROCK",-1000);
   }
   if(has(480480)&&has(18975)){
+    if(ref(18975)>=13)merge(extra.cooldowns??={},{RK_IGNITIONBREAK:-500,GC_DARKCROW:30000});
     add(extra.skills??={},"SC_FATALMENACE",30*floor(ref(18975)/3));
     add(extra.skills??={},"RK_IGNITIONBREAK",20*floor(ref(18975)/3));
   }
@@ -488,7 +525,7 @@ export function capsuleGearEffects(character,equipped,traits){
 // Values in seconds. Each new proc refreshes its own deadline.
 export function capsuleOnHit(game,hit,damage,random){
   const fx=game.stats?.ext?.renewalLoadout?.capsuleProcs;
-  if(!fx||damage<=0||hit.survivorSecondary||hit.final||hit.survivorRightLanded===false)return;
+  if(!fx||damage<=0||hit.survivorSecondary||hit.survivorEquipmentProc||hit.final||hit.survivorRightLanded===false)return;
   const weapon=hit.survivorAttackKind==="weapon"||(!hit.survivorAttackKind&&hit.src===game.basicAttack&&!hit.part);
   const magic=hit.survivorAttackKind==="magic";
   let refresh=false;
@@ -525,7 +562,9 @@ export function capsuleProcStats(game,stats,traitFn){
   }
   const old=traitFn(null,ctx.traitValues);
   for(const [k,n] of Object.entries(traitFn(null,values)))traits[k]+=n-old[k];
-  stats.ext.renewalLoadout={...ctx,traits,traitValues:values,damageRates:rates,affinityRates:affinity};
+  // TWRO dual wield reads both hand aliases, including during temporary buffs.
+  stats.ext.renewalLoadout={...ctx,traits,traitValues:values,damageRates:rates,
+    affinityRates:affinity,rightAffinityRates:affinity,leftAffinityRates:ctx.dualWield?affinity:null};
 }
 
 // The wallet writer also updates the shared inventory index. Verify persistence

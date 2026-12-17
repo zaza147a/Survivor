@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {twBasicHand} from "./survivor-taiwan-renewal.mjs";
 import {baseGear} from "./survivor-tw-gacha.mjs";
 import {capsuleProcStats,capsuleOnHit,capsuleExpire,capsulePrize,capsuleDraw,capsuleToggle,capsuleConsume,capsuleDropFactor,
   capsuleSlotAllowed,capsuleApplyBuffs,capsuleLifeTick,capsuleGearEffects} from "./survivor-capsule.mjs";
@@ -196,5 +197,76 @@ test("equipment procs respect attack type, exact odds, duration and stat deltas"
     game.time=15;
     capsuleExpire(game);
     assert.deepEqual(game.capsuleUntil,{});
+  }
+});
+
+const combo=(character,...pieces)=>capsuleGearEffects(character,pieces.map(([itemId,refine=0,...cards])=>({inst:{itemId,refine,cards}})),{});
+test("aluminum shield scales with learned cart ranks, job and combined refines",()=>{
+  const ranks={ro_gn_cartboost:4,ro_gn_remodeling_cart:5,ro_gn_cart_tornado:8};
+  for(const upperJob of ["genetic","biolo"]){
+    const c={upperJob,capsuleRanks:ranks};
+    const shield=combo(c,[460030,11]);
+    assert.deepEqual(shield.extra.skills,{CR_ACIDDEMONSTRATION:27,GN_HELLS_PLANT:27,GN_CARTCANNON:24});
+    assert.equal(shield.affinity.damageSize,undefined);
+    for(const [refine,size,range,hp] of [[11,15,15,24],[12,15,15,11],[13,18,20,11]]){
+      const pair=combo(c,[460030,11],[470120,refine]);
+      assert.equal(pair.affinity.damageSize.all,size);
+      assert.equal(pair.rates.rangedDamage,range);
+      assert.equal(pair.rates.meleeDamage,range);
+      assert.equal(pair.extra.hpRate,hp);
+    }
+  }
+  const other=combo({upperJob:"royal_guard",capsuleRanks:ranks},[460030,11],[470120,12]);
+  assert.equal(other.extra.skills,undefined);
+  assert.equal(other.extra.hpRate,26);
+  assert.equal(other.affinity.damageSize,undefined);
+});
+test("armor and card thresholds, unengraved and engraved rune set branches",()=>{
+  for(const [rank,hp] of [[9,undefined],[10,25],[14,81],[20,81]]){
+    assert.equal(combo({},[15367,rank,4363]).extra.hpRate,hp);
+    assert.equal(combo({},[15367,rank,4141]).extra.hpRate,3*Math.min(7,Math.floor(rank/2)));
+  }
+  assert.equal(combo({},[15367,14],[1,0,4364]).extra.hpRate,undefined);
+  const suit=combo({},[15367],[22167],[20905]);
+  assert.equal(suit.stats.str,4);
+  assert.equal(suit.extra.hpRate,15);
+  assert.equal(suit.affinity.resistSize.medium,5);
+  for(const id of [20717,20718])assert.equal(combo({},[22202],[id]).extra.hpRate,15);
+  for(const id of [450274,450279,450280,450281,450282,450283,450284,450285]){
+    const magic=[450280,450284].includes(id);
+    const row=combo({},[490669],[id]);
+    assert.deepEqual(row.extra.pen,{[magic?"mdefClass":"defClass"]:{all:50}});
+    assert.equal(row.affinity[magic?"magicDamageClass":"damageClass"].all,30);
+  }
+  assert.deepEqual(combo({},[490669],[450275]).extra.pen,{});
+});
+test("Ifrit vulnerabilities, turtle variants, and shadow headgear cooldown penalty",()=>{
+  const mantle=combo({},[480149],[1,0,4430]);
+  assert.deepEqual(mantle.affinity.damageRace,{angel:40,demon:40,demihuman:30});
+  assert.deepEqual(mantle.affinity.resistElement,{fire:50,water:-30});
+  assert.equal(combo({},[460114],[1,0,4494]).affinity.damageClass.all,20);
+  assert.equal(combo({},[460114],[1,0,4305]).affinity.damageClass.all,30);
+  assert.equal(combo({},[460114],[1,0,27119]).affinity.resistRace.all,30);
+  assert.equal(combo({},[480480],[18975,12]).extra.cooldowns,undefined);
+  assert.deepEqual(combo({},[480480],[18975,13]).extra.cooldowns,{RK_IGNITIONBREAK:-500,GC_DARKCROW:30000});
+});
+test("revenge shares the refreshed boss modifier across both hands without mutating the base",()=>{
+  const fx=combo({},[480269],[1,0,4457]);
+  const base={dualWield:true,capsuleProcs:fx.extra.procs,affinityRates:fx.affinity,
+    rightAffinityRates:fx.affinity,leftAffinityRates:fx.affinity};
+  const g={stats:{ext:{renewalLoadout:base}},time:1,recomputeStats(){}};
+  capsuleOnHit(g,{survivorAttackKind:"weapon",survivorEquipmentProc:true},100,()=>0);
+  assert.equal(g.capsuleUntil,undefined);
+  capsuleOnHit(g,{survivorAttackKind:"weapon"},100,()=>0);
+  capsuleProcStats(g,g.stats,()=>({}));
+  const damage=(ctx,hand)=>twBasicHand({hand,statusAtk:0,weaponAtk:100,
+    enemyClass:ctx[hand+"AffinityRates"].damageClass.boss}).damage;
+  for(const [hand,before,after] of [["right",120,140],["left",90,105]]){
+    assert.equal(damage(base,hand),before);
+    assert.equal(damage(g.stats.ext.renewalLoadout,hand),after);
+  }
+  for(const field of ["affinityRates","rightAffinityRates","leftAffinityRates"]){
+    assert.equal(g.stats.ext.renewalLoadout[field].damageClass.boss,40);
+    assert.equal(base[field].damageClass.boss,20);
   }
 });

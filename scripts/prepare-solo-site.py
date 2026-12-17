@@ -714,7 +714,7 @@ function survivorRenewalLoadout(character){
   const castHeal=renewalEquipmentCastHeal(originalItems);
   const growth=renewalJobGrowth(character,survivorHpGrowth);
   const upperRanks=character.upperJob?inheritedSkills(character,survivorHighTree(character)):undefined;
-  const prizeFx=capsuleGearEffects({...character,capsuleShadow:upperRanks?.ro_sc_autoshadowspell,capsuleGarment2:equipped.some(({slot,inst})=>slot==="garment"&&survivorOriginalEquipment[inst.itemId]?.ArmorLevel===2)},equipped,growth.traits);
+  const prizeFx=capsuleGearEffects({...character,capsuleRanks:upperRanks,capsuleShadow:upperRanks?.ro_sc_autoshadowspell,capsuleGarment2:equipped.some(({slot,inst})=>slot==="garment"&&survivorOriginalEquipment[inst.itemId]?.ArmorLevel===2)},equipped,growth.traits);
   const traits=traitBonuses(character,growth.traits);
   capsuleMerge(traits,prizeFx.special);
   capsuleMerge(growth.bonus,prizeFx.stats);
@@ -3788,6 +3788,18 @@ for (const [id, node] of Object.entries(Js)) {
     # Do not advertise original script effects that the Survivor engine may not implement.
     starter_stats = STARTER_STATS
     regional_notes = json.loads((ROOT / "scripts/survivor-regional-gear.json").read_text())
+    # Track prerequisites independently from the test fixtures for unavailable sets.
+    capsule_catalog_ids = {row["Id"] for row in equipment.values()}
+    capsule_partners = {
+        22202: [("巨神蟒蛇皮", (20717, 20718))],
+        15367: [("闇●神官瑪嘉雷特卡片", (4363,)), ("阿斯特莉亞斗篷", (20905,))],
+        460114: [("封印烏龜將軍卡片", (4494,)), ("不祥烏龜將軍卡片", (27119,))],
+        480269: [("夜勝魔卡片", (4457,))],
+        480270: [("夜勝魔卡片", (4457,))],
+        480480: [("神秘影子冠冕", (18975,)), ("無限俄塞里斯卡片", (4647,))],
+        490669: [("物理系符文防具", (450274, 450279, 450281, 450282, 450283, 450285)),
+                 ("靈魂淨化符文外袍及烙印版", (450280, 450284))],
+    }
     gear_rows = {row["Id"]: row for row in equipment.values() if row["Type"] in ("Weapon", "Armor")}
     for item_id, (atk, matk, slots) in starter_stats.items():
         gear_rows[item_id] = {**gear_rows.get(item_id, {}), "Id": item_id, "Type": "Weapon", "Attack": atk,
@@ -3820,6 +3832,10 @@ for (const [id, node] of Object.entries(Js)) {
             if "item" not in capsule_art[str(item_id)]:
                 description.append("台服原圖待補，目前使用暫代圖示。")
             description.append(capsule_info[str(item_id)][0])
+            missing = [name for name, ids in capsule_partners.get(item_id, ())
+                       if capsule_catalog_ids.isdisjoint(ids)]
+            if missing:
+                description.append("尚未收錄搭配物，對應套裝效果暫無法啟用。" + "、".join(missing))
             description.append("轉蛋普通版 · 部分套裝、技能與觸發效果尚未開放。")
         if str(item_id) in regional_notes:
             description.append(regional_notes[str(item_id)])
