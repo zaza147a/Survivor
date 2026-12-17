@@ -282,12 +282,12 @@ function survivorFinalDef(game,id){
   if(final?.kind==="boss"&&final.id===id)return {...Xe[id],boss:"mini"};
   return final?.kind==="elite"&&final.id===id?{...Xe[id],boss:"mini",survivorEliteFinal:true}:Xe[id];
 }
-// Use the same player-relative entrance for all solo expedition MVPs.
-// Never fall back to the ordinary off-screen mob spawner for an MVP.
-function survivorMvpSpot(game,id){
+// Stationary finals cannot follow the player back from an off-screen spawn.
+function survivorFinalSpot(game,id){
   const final=game.script.survivorSourcePlan?.final;
   const mvp=final?final.id===id&&final.kind==="mvp":game.script.survivorExpeditionVersion===1&&Xe[id]?.boss==="mvp";
-  if(!mvp)return;
+  const stationary=final?.id===id&&[6,10].includes(survivorMonsterCatalog[survivorMonsterMapping[id]]?.Ai);
+  if(!mvp&&!stationary)return;
   const {x,y}=game.player;
   game.walk?.updateFlow(x,y);
   let nearby,reachable;
@@ -1351,7 +1351,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'n.applyStats(e),Q0(e)', 'n.applyStats(e,this.charExp),Q0(e)')
     source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'survivorRefreshRenewalStats(t),Nm(t,i,o.id),this.secondJob=i>=2;')
     source = replace_once(source, 'const p=this.spawnEnemy(h.id,this.mobHp,!1,g)',
-                          'const p=this.spawnEnemy(h.id,this.mobHp,!1,survivorMvpSpot(this,h.id)??g,!1,true)')
+                          'const p=this.spawnEnemy(h.id,this.mobHp,!1,survivorFinalSpot(this,h.id)??g,!1,true)')
     source = replace_once(source, 'p&&b&&(p.maxHp=p.hp=', 'p&&b&&!survivorExpeditionMonster(this,p)?.Modes?.Mvp&&(p.maxHp=p.hp=')
     source = replace_once(source, 'spawnEnemy(e,t,s=!0,n,o=!1){', 'spawnEnemy(e,t,s=!0,n,o=!1,finalSpawn=false){')
     source = replace_once(source, 'var m,f;const i=Xe[e];if(i.sprout', 'var m,f;const i=finalSpawn?survivorFinalDef(this,e):survivorWaveDef(this,e);if(i.sprout')
@@ -1694,7 +1694,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'id:r.def.id,hp:r.hp,maxHp:r.maxHp,x:r.x,y:r.y',
                           'id:r.def.id,hp:r.hp,maxHp:r.maxHp,x:r.x,y:r.y,...(r.survivorHeal?.casts?{survivorHeal:{...r.survivorHeal}}:{})')
     source = replace_once(source, 'l.maxHp=i.maxHp,l.hp=i.hp,this.enemies.push(l)',
-                          'l.maxHp=i.maxHp,l.hp=i.hp,i.survivorHeal&&(l.survivorHeal={...i.survivorHeal}),this.enemies.push(l)')
+                          'this.script.survivorSourcePlan&&survivorApplyMonsterSpawnStats(this,l),l.maxHp=i.maxHp,l.hp=i.hp,i.survivorHeal&&(l.survivorHeal={...i.survivorHeal}),this.enemies.push(l)')
     shutil.copyfile(ROOT / "scripts" / "survivor-renewal-mvp-scheduler.mjs", bundle.parent / "survivor-renewal-mvp-scheduler.mjs")
     # Track each native warning independently; ordinary monster spell cancellation never affects bosses.
     source = replace_once(source, 'function ke(a,e,t,s,n,o){const i=ei(a,t)', 'function ke(a,e,t,s,n,o){const survivorCast={cancelled:false};(e.survivorPendingCasts??=new Set()).add(survivorCast);const i=ei(a,t)')

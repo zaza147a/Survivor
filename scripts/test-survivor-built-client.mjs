@@ -1047,6 +1047,7 @@ function verifyStartingCombatAndMonsterStats() {
   const manifest=json("manifest.json");
   const mapping=JSON.parse(readFileSync(new URL("./survivor-renewal-monster-map.json",import.meta.url),"utf8")).mapping;
   const items=JSON.parse(readFileSync(new URL("./survivor-renewal-drop-items.json",import.meta.url),"utf8")).items;
+  assert.equal(q.survivorMonsterCatalog[1041].Int,1);
   const openEnemies=new Set();
   for(const [region,base] of Object.entries(q.pt)){
     if(!q.supportsTimedSoloExpedition(base))continue;
@@ -2583,7 +2584,65 @@ function verifyMvpRecovery(game,boss,create){
   }
 }
 
+// Accelerate the spawn clock independently of combat. Retire sampled enemies
+// to keep the population cap from suppressing the next scheduled event.
+function verifySourceSchedule(game,map){
+  const ids=new Set(map.monsters.map(m=>m.id));
+  const seen=new Set(), waves={hordes:0,elites:0,ordinary:0};
+  const check=enemy=>{
+    const id=enemy.def.id,tag=map.id+"/"+id+" @"+game.time;
+    assert.ok(ids.has(id)&&!enemy.def.boss,tag);
+    assert.ok(Number.isFinite(enemy.x)&&Number.isFinite(enemy.y),tag);
+    const mob=q.survivorOriginalMonster(enemy);
+    const growth=(50+70*(game.time/600))/100;
+    assert.equal(enemy.hp,Math.max(1,Math.round(mob.Hp*game.mobHp*growth*(enemy.elite?5:1))),tag);
+    const atk=mob.Level+mob.Str+Math.floor((Math.floor(mob.Attack*.8)+Math.floor(mob.Attack*1.2))/2);
+    assert.equal(enemy.damage,Math.max(1,Math.round(atk*game.mobDmg*growth)),tag);
+    assert.equal(q.survivorMonsterMoveSpeed(enemy,game.time),[6,10].includes(mob.Ai)?0:32000/mob.WalkSpeed,tag);
+    seen.add(id);
+  };
+  const retire=()=>{
+    for(const enemy of game.enemies)game.entityLayer.removeChild(enemy.view);
+    game.enemies.length=0;
+  };
+  let announcements=0;
+  game.events=Object.assign(Object.create(events),{onAnnounce:()=>announcements++});
+  const firstHorde=game.nextHordeAt,firstElite=game.nextEliteAt;
+  assert.ok(firstHorde>0&&firstHorde<600&&firstElite>0&&firstElite<600,map.id);
+  for(let t=0;t<600;t++){
+    game.time=t;
+    const due=game.nextHordeAt<=t;
+    const before=game.nextEliteAt,previous=announcements;
+    game.spawn(1);
+    assert.equal(game.bosses.length,0,map.id);
+    if(due){
+      assert.ok(game.nextHordeAt>t,map.id);
+      assert.ok(announcements>previous&&game.enemies.length>0,map.id+" missing horde at "+t);
+      waves.hordes++;
+    }
+    if(game.nextEliteAt>before){
+      assert.ok(game.enemies.some(e=>e.elite),map.id);
+      waves.elites++;
+    }
+    for(const enemy of game.enemies)check(enemy);
+    waves.ordinary+=game.enemies.length;
+    retire();
+  }
+  assert.ok(waves.ordinary&&waves.elites&&waves.hordes, map.id+JSON.stringify(waves));
+  waves.natural=seen.size;
+  // A low-weight species need not roll in one run. Exercise its spawn path too.
+  for(const id of ids)if(!seen.has(id)){
+    const enemy=game.spawnEnemy(id,game.mobHp,false,{x:game.player.x,y:game.player.y});
+    assert.ok(enemy,map.id+"/"+id);
+    check(enemy);
+  }
+  retire();
+  waves.species=seen.size;
+  return waves;
+}
+
 function verifyExpeditionFinales() {
+  const testedMaps=new Set();
   const outcomes = [];
   const character = q.OI("mage", true);
   assert.ok(!source.includes("new WebSocket(") && !source.includes("api/environment"));
@@ -2677,6 +2736,10 @@ function verifyExpeditionFinales() {
             for(let step=0;step<360 && !game.enemies.length;step++)game.spawn(1/60);
             assert.ok(game.enemies.some(enemy=>map.monsters.some(row=>row.id===enemy.def.id)),map.id+" no natural spawn");
           }
+          if(map&&!testedMaps.has(map.id)){
+            testedMaps.add(map.id);
+            result.schedule=verifySourceSchedule(game,map);
+          }
           // The long Prontera case exercises all earlier waves. Here, start
           // at the final scheduler entry to verify each map's spawn boundary.
           game.nextBoss = game.script.bosses.length - 1;
@@ -2721,6 +2784,10 @@ function verifyExpeditionFinales() {
               assert.ok(boss.elite);
               assert.ok(!q.Xe[boss.def.id].boss);
             }
+            assert.ok(game.spawnable(boss.x,boss.y),map.id+" unreachable final");
+            if(q.survivorMonsterMoveSpeed(boss,game.time)===0)
+              assert.ok(Math.hypot(boss.x-game.player.x,boss.y-game.player.y)<=225,map.id+" stationary final");
+            boss.hp=Math.max(1,Math.floor(boss.hp*.7));
             const checkpoint=game.snapshot();
             const resumed=new q.Is(app,q.Oc(character),{},{...q.yg(character),survivorExpeditionVersion:1,survivorExpedition:options},events,stage);
             try{
@@ -2729,9 +2796,22 @@ function verifyExpeditionFinales() {
               assert.equal(resumed.bosses.length,1);
               assert.equal(resumed.bosses[0].def.id,final.id);
               assert.ok(resumed.bosses[0].def.boss);
+              const restored=resumed.bosses[0];
+              for(const key of ["hp","maxHp","damage","survivorWalkSpeed","survivorGrowth"])
+                assert.equal(restored[key],boss[key],map.id+"/"+final.id+" restore "+key);
+              const wins=[];
+              resumed.events=Object.assign(Object.create(events),{onGameOver:won=>wins.push(won)});
+              resumed.god=true;
               resumed.killEnemy(resumed.bosses[0]);
               assert.equal(resumed.bosses.length,0);
               assert.equal(resumed.mvpsKilled.includes(final.id),final.kind==="mvp");
+              resumed.tick(1/30);
+              assert.ok(resumed.closeAt>resumed.time,map.id+" missing loot phase");
+              assert.deepEqual(wins,[]);
+              resumed.time=resumed.closeAt;
+              resumed.tick(1/30);
+              assert.deepEqual(wins,[true],map.id);
+              result.won=true;
             }finally{resumed.destroy()}
             if(["amon_ra","orc_lord"].includes(final.id))verifyMvpRecovery(game,boss,()=>new q.Is(app,q.Oc(character),{},{...q.yg(character),survivorExpeditionVersion:1,survivorExpedition:options},events,stage));
           }
@@ -2761,6 +2841,14 @@ function verifyExpeditionFinales() {
   return outcomes;
 }
 
+if(process.env.SURVIVOR_BUILT_SCOPE==="maps"){
+  const results=verifyExpeditionFinales().filter(row=>row.sourceId);
+  if(process.argv[3])writeFileSync(process.argv[3],JSON.stringify(results,null,2));
+  assert.equal(results.filter(r=>r.schedule).length,Object.keys(wiki.maps).length);
+  assert.ok(results.every(r=>r.won&&!r.error));
+  console.log("MAPS_OK",results.length);
+  process.exit(0);
+}
 function verifySoloExpedition() {
   const stage = "prontera";
   const mapName = q.pt[stage].map;
