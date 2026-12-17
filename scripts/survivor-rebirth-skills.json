@@ -1,0 +1,760 @@
+{
+  "source": "rAthena db/re/skill_tree.yml, skill_db.yml @ 1c3305835acb7387463b9e1395c2b58082bc8a1b (GPL-3.0-or-later)",
+  "jobs": {
+    "knight": [
+      {
+        "key": "LK_AURABLADE",
+        "id": "ro_lk_aurablade",
+        "name": "靈氣劍",
+        "max": 5,
+        "requires": {
+          "SM_MAGNUM": 5,
+          "SM_TWOHAND": 5
+        },
+        "duration": [
+          40000,
+          60000,
+          80000,
+          100000,
+          120000
+        ],
+        "target": "Self"
+      },
+      {
+        "key": "LK_PARRYING",
+        "id": "ro_lk_parrying",
+        "name": "雙劍格擋",
+        "max": 10,
+        "requires": {
+          "SM_TWOHAND": 10,
+          "SM_PROVOKE": 5,
+          "KN_TWOHANDQUICKEN": 3
+        },
+        "duration": [
+          15000,
+          20000,
+          25000,
+          30000,
+          35000,
+          40000,
+          45000,
+          50000,
+          55000,
+          60000
+        ],
+        "target": "Self"
+      },
+      {
+        "key": "LK_CONCENTRATION",
+        "id": "ro_lk_concentration",
+        "name": "集中攻擊",
+        "max": 5,
+        "requires": {
+          "SM_RECOVERY": 5,
+          "KN_SPEARMASTERY": 5,
+          "KN_RIDING": 1
+        },
+        "duration": [
+          25000,
+          30000,
+          35000,
+          40000,
+          60000
+        ],
+        "target": "Self"
+      },
+      {
+        "key": "LK_TENSIONRELAX",
+        "id": "ro_lk_tensionrelax",
+        "name": "極速回復",
+        "max": 1,
+        "requires": {
+          "SM_RECOVERY": 10,
+          "SM_PROVOKE": 5,
+          "SM_ENDURE": 3
+        },
+        "duration": 180000,
+        "target": "Self"
+      },
+      {
+        "key": "LK_BERSERK",
+        "id": "ro_lk_berserk",
+        "name": "狂怒之槍",
+        "max": 1,
+        "requires": {},
+        "jobLevel": 50,
+        "duration": 300000,
+        "target": "Self"
+      },
+      {
+        "key": "LK_SPIRALPIERCE",
+        "id": "ro_lk_spiralpierce",
+        "name": "螺旋擊刺",
+        "max": 5,
+        "requires": {
+          "KN_SPEARMASTERY": 5,
+          "KN_PIERCE": 5,
+          "KN_SPEARSTAB": 5,
+          "KN_RIDING": 1
+        },
+        "cast": [
+          50,
+          100,
+          150,
+          200,
+          250
+        ],
+        "fixed": 300,
+        "delay": 1000,
+        "range": 4,
+        "element": "Weapon",
+        "target": "Attack"
+      },
+      {
+        "key": "LK_HEADCRUSH",
+        "id": "ro_lk_headcrush",
+        "name": "巧打",
+        "max": 5,
+        "requires": {
+          "KN_SPEARMASTERY": 9,
+          "KN_RIDING": 1
+        },
+        "delay": 500,
+        "range": 4,
+        "element": "Weapon",
+        "target": "Attack"
+      },
+      {
+        "key": "LK_JOINTBEAT",
+        "id": "ro_lk_jointbeat",
+        "name": "要害攻擊",
+        "max": 10,
+        "requires": {
+          "KN_CAVALIERMASTERY": 3,
+          "LK_HEADCRUSH": 3
+        },
+        "delay": [
+          800,
+          800,
+          800,
+          800,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000
+        ],
+        "range": 4,
+        "element": "Weapon",
+        "target": "Attack"
+      }
+    ],
+    "hunter": [
+      {
+        "key": "SN_SIGHT",
+        "id": "ro_sn_sight",
+        "name": "狙殺瞄準",
+        "max": 10,
+        "requires": {
+          "AC_OWL": 10,
+          "AC_VULTURE": 10,
+          "AC_CONCENTRATION": 10,
+          "HT_FALCON": 1
+        },
+        "duration": 30000,
+        "target": "Self"
+      },
+      {
+        "key": "SN_FALCONASSAULT",
+        "id": "ro_sn_falconassault",
+        "name": "獵鷹突擊",
+        "max": 5,
+        "requires": {
+          "HT_STEELCROW": 3,
+          "AC_VULTURE": 5,
+          "HT_BLITZBEAT": 5,
+          "HT_FALCON": 1
+        },
+        "cast": 500,
+        "fixed": 500,
+        "delay": 500,
+        "range": 9,
+        "target": "Attack"
+      },
+      {
+        "key": "SN_SHARPSHOOTING",
+        "id": "ro_sn_sharpshooting",
+        "name": "銳利射擊",
+        "max": 5,
+        "requires": {
+          "AC_CONCENTRATION": 10,
+          "AC_DOUBLE": 5
+        },
+        "cast": 500,
+        "fixed": 500,
+        "delay": 500,
+        "cd": 150,
+        "range": 11,
+        "area": 2,
+        "element": "Weapon",
+        "target": "Attack"
+      },
+      {
+        "key": "SN_WINDWALK",
+        "id": "ro_sn_windwalk",
+        "name": "風之步",
+        "max": 10,
+        "requires": {
+          "AC_CONCENTRATION": 9
+        },
+        "cast": [
+          1500,
+          1800,
+          2100,
+          2400,
+          2700,
+          3000,
+          3300,
+          3600,
+          3900,
+          4200
+        ],
+        "fixed": [
+          500,
+          600,
+          700,
+          800,
+          900,
+          1000,
+          1100,
+          1200,
+          1300,
+          1400
+        ],
+        "delay": 2000,
+        "duration": [
+          130000,
+          160000,
+          190000,
+          220000,
+          250000,
+          280000,
+          310000,
+          340000,
+          370000,
+          400000
+        ],
+        "area": -1,
+        "target": "Self"
+      }
+    ],
+    "assassin": [
+      {
+        "key": "ASC_KATAR",
+        "id": "ro_asc_katar",
+        "name": "進階拳刃修練",
+        "max": 5,
+        "requires": {
+          "TF_DOUBLE": 5,
+          "AS_KATAR": 7
+        }
+      },
+      {
+        "key": "ASC_EDP",
+        "id": "ro_asc_edp",
+        "name": "致命塗毒",
+        "max": 5,
+        "requires": {
+          "ASC_CDP": 1
+        },
+        "cd": 2000,
+        "duration": [
+          40000,
+          60000,
+          80000,
+          100000,
+          120000
+        ],
+        "element": "Poison",
+        "target": "Self"
+      },
+      {
+        "key": "ASC_BREAKER",
+        "id": "ro_asc_breaker",
+        "name": "心靈震波",
+        "max": 10,
+        "requires": {
+          "TF_DOUBLE": 5,
+          "AS_CLOAKING": 3,
+          "AS_ENCHANTPOISON": 6,
+          "TF_POISON": 5
+        },
+        "cast": 250,
+        "fixed": 250,
+        "delay": 1000,
+        "cd": 250,
+        "range": 4,
+        "element": "Weapon",
+        "target": "Attack"
+      },
+      {
+        "key": "ASC_METEORASSAULT",
+        "id": "ro_asc_meteorassault",
+        "name": "黑暗瞬間",
+        "max": 10,
+        "requires": {
+          "AS_RIGHT": 3,
+          "AS_KATAR": 5,
+          "AS_SONICBLOW": 5,
+          "ASC_BREAKER": 1
+        },
+        "cast": 250,
+        "fixed": 250,
+        "cd": 500,
+        "area": 2,
+        "element": "Weapon",
+        "target": "Self"
+      },
+      {
+        "key": "ASC_CDP",
+        "id": "ro_asc_cdp",
+        "name": "製作毒藥",
+        "max": 1,
+        "requires": {
+          "TF_POISON": 10,
+          "TF_DETOXIFY": 1,
+          "AS_ENCHANTPOISON": 5
+        },
+        "delay": 5000,
+        "target": "Self"
+      }
+    ],
+    "crusader": [
+      {
+        "key": "PA_PRESSURE",
+        "id": "ro_pa_pressure",
+        "name": "神之威壓",
+        "max": 5,
+        "requires": {
+          "SM_ENDURE": 5,
+          "CR_TRUST": 5,
+          "CR_SHIELDCHARGE": 2
+        },
+        "cast": 1000,
+        "fixed": 400,
+        "delay": 1000,
+        "range": 9,
+        "element": "Holy",
+        "target": "Attack"
+      },
+      {
+        "key": "PA_SACRIFICE",
+        "id": "ro_pa_sacrifice",
+        "name": "捨命攻擊",
+        "max": 5,
+        "requires": {
+          "SM_ENDURE": 1
+        },
+        "target": "Self"
+      },
+      {
+        "key": "PA_GOSPEL",
+        "id": "ro_pa_gospel",
+        "name": "聖音",
+        "max": 10,
+        "requires": {
+          "CR_TRUST": 8,
+          "AL_DP": 3,
+          "AL_DEMONBANE": 5
+        },
+        "duration": 60000,
+        "target": "Self"
+      },
+      {
+        "key": "PA_SHIELDCHAIN",
+        "id": "ro_pa_shieldchain",
+        "name": "連續盾擊",
+        "max": 5,
+        "requires": {
+          "CR_SHIELDBOOMERANG": 5
+        },
+        "cast": 800,
+        "fixed": 200,
+        "delay": 1000,
+        "range": [
+          7,
+          7,
+          9,
+          9,
+          11
+        ],
+        "element": "Weapon",
+        "target": "Attack"
+      }
+    ],
+    "rogue": [
+      {
+        "key": "ST_CHASEWALK",
+        "id": "ro_st_chasewalk",
+        "name": "暗影追蹤",
+        "max": 5,
+        "requires": {
+          "TF_HIDING": 5,
+          "RG_TUNNELDRIVE": 3
+        },
+        "cast": 500,
+        "fixed": 500,
+        "duration": 10000,
+        "target": "Self"
+      },
+      {
+        "key": "ST_REJECTSWORD",
+        "id": "ro_st_rejectsword",
+        "name": "反擊本能",
+        "max": 5,
+        "requires": {},
+        "duration": 300000,
+        "target": "Self"
+      },
+      {
+        "key": "ST_PRESERVE",
+        "id": "ro_st_preserve",
+        "name": "自由保護",
+        "max": 1,
+        "requires": {
+          "RG_PLAGIARISM": 10
+        },
+        "fixed": 1000,
+        "duration": 600000,
+        "target": "Self"
+      },
+      {
+        "key": "ST_FULLSTRIP",
+        "id": "ro_st_fullstrip",
+        "name": "全部卸除",
+        "max": 5,
+        "requires": {},
+        "delay": 1000,
+        "duration": [
+          75000,
+          90000,
+          105000,
+          120000,
+          135000
+        ],
+        "range": 1,
+        "target": "Attack"
+      }
+    ],
+    "star_emperor": [
+      {
+        "key": "SJ_LIGHTOFMOON",
+        "id": "ro_sj_lightofmoon",
+        "name": "月亮之光",
+        "max": 5,
+        "requires": {
+          "SJ_FULLMOONKICK": 3
+        },
+        "duration": [
+          20000,
+          30000,
+          40000,
+          50000,
+          60000
+        ],
+        "target": "Self"
+      },
+      {
+        "key": "SJ_LUNARSTANCE",
+        "id": "ro_sj_lunarstance",
+        "name": "月亮姿態",
+        "max": 3,
+        "requires": {
+          "SJ_DOCUMENT": 1
+        },
+        "target": "Self"
+      },
+      {
+        "key": "SJ_FULLMOONKICK",
+        "id": "ro_sj_fullmoonkick",
+        "name": "滿月腳",
+        "max": 10,
+        "requires": {
+          "SJ_NEWMOONKICK": 7
+        },
+        "cd": 1000,
+        "duration": 18000,
+        "area": 3,
+        "element": "Weapon",
+        "target": "Self"
+      },
+      {
+        "key": "SJ_LIGHTOFSTAR",
+        "id": "ro_sj_lightofstar",
+        "name": "星星之光",
+        "max": 5,
+        "requires": {
+          "SJ_FALLINGSTAR": 3
+        },
+        "duration": [
+          20000,
+          30000,
+          40000,
+          50000,
+          60000
+        ],
+        "target": "Self"
+      },
+      {
+        "key": "SJ_STARSTANCE",
+        "id": "ro_sj_starstance",
+        "name": "星星姿態",
+        "max": 3,
+        "requires": {
+          "SJ_DOCUMENT": 1
+        },
+        "target": "Self"
+      },
+      {
+        "key": "SJ_NEWMOONKICK",
+        "id": "ro_sj_newmoonkick",
+        "name": "朔月腳",
+        "max": 7,
+        "requires": {
+          "SJ_LUNARSTANCE": 1
+        },
+        "cast": 1000,
+        "fixed": 1000,
+        "cd": 1000,
+        "duration": 15000,
+        "area": 3,
+        "element": "Weapon",
+        "target": "Self"
+      },
+      {
+        "key": "SJ_FLASHKICK",
+        "id": "ro_sj_flashkick",
+        "name": "閃光腳",
+        "max": 7,
+        "requires": {
+          "SJ_STARSTANCE": 1
+        },
+        "duration": [
+          4000,
+          5000,
+          6000,
+          7000,
+          8000,
+          9000,
+          10000
+        ],
+        "range": 1,
+        "element": "Weapon",
+        "target": "Attack"
+      },
+      {
+        "key": "SJ_STAREMPEROR",
+        "id": "ro_sj_staremperor",
+        "name": "拳皇降臨",
+        "max": 5,
+        "requires": {
+          "SJ_NOVAEXPLOSING": 5,
+          "SJ_UNIVERSESTANCE": 3
+        },
+        "fixed": 1000,
+        "delay": 1000,
+        "cd": 10000,
+        "duration": 5000,
+        "area": 3,
+        "element": "Weapon",
+        "target": "Self"
+      },
+      {
+        "key": "SJ_NOVAEXPLOSING",
+        "id": "ro_sj_novaexplosing",
+        "name": "新星爆炸",
+        "max": 5,
+        "requires": {
+          "SJ_UNIVERSESTANCE": 1
+        },
+        "cast": 5000,
+        "fixed": 1000,
+        "delay": 1000,
+        "cd": 20000,
+        "duration": 2000,
+        "range": 3,
+        "target": "Attack"
+      },
+      {
+        "key": "SJ_UNIVERSESTANCE",
+        "id": "ro_sj_universestance",
+        "name": "宇宙姿態",
+        "max": 3,
+        "requires": {
+          "SJ_LUNARSTANCE": 3,
+          "SJ_STARSTANCE": 3,
+          "SJ_SUNSTANCE": 3
+        },
+        "target": "Self"
+      },
+      {
+        "key": "SJ_FALLINGSTAR",
+        "id": "ro_sj_fallingstar",
+        "name": "星星殞落",
+        "max": 10,
+        "requires": {
+          "SJ_FLASHKICK": 7
+        },
+        "cast": 1000,
+        "fixed": 2000,
+        "duration": [
+          120000,
+          140000,
+          160000,
+          180000,
+          200000,
+          220000,
+          240000,
+          260000,
+          280000,
+          300000
+        ],
+        "target": "Self"
+      },
+      {
+        "key": "SJ_GRAVITYCONTROL",
+        "id": "ro_sj_gravitycontrol",
+        "name": "重力控制",
+        "max": 1,
+        "requires": {
+          "SJ_UNIVERSESTANCE": 1
+        },
+        "cast": 2000,
+        "delay": 500,
+        "cd": 20000,
+        "duration": 5000,
+        "range": 9,
+        "target": "Attack"
+      },
+      {
+        "key": "SJ_BOOKOFDIMENSION",
+        "id": "ro_sj_bookofdimension",
+        "name": "次元之書",
+        "max": 5,
+        "requires": {
+          "SJ_STAREMPEROR": 3,
+          "SJ_DOCUMENT": 3
+        },
+        "cd": [
+          150000,
+          120000,
+          90000,
+          60000,
+          30000
+        ],
+        "duration": 60000,
+        "target": "Self"
+      },
+      {
+        "key": "SJ_BOOKOFCREATINGSTAR",
+        "id": "ro_sj_bookofcreatingstar",
+        "name": "創星之書",
+        "max": 5,
+        "requires": {
+          "SJ_STAREMPEROR": 3,
+          "SJ_DOCUMENT": 3
+        },
+        "cast": 2000,
+        "fixed": 1000,
+        "delay": 500,
+        "cd": 15000,
+        "duration": [
+          6000,
+          7000,
+          8000,
+          9000,
+          10000
+        ],
+        "range": 7,
+        "element": "Weapon",
+        "target": "Ground"
+      },
+      {
+        "key": "SJ_DOCUMENT",
+        "id": "ro_sj_document",
+        "name": "太陽月亮星星的紀錄",
+        "max": 3,
+        "requires": {
+          "SG_FEEL": 3,
+          "SG_HATE": 3
+        },
+        "cd": 60000,
+        "target": "Self"
+      },
+      {
+        "key": "SJ_PURIFY",
+        "id": "ro_sj_purify",
+        "name": "太陽月亮星星的淨化",
+        "max": 1,
+        "requires": {
+          "SG_DEVIL": 10
+        }
+      },
+      {
+        "key": "SJ_LIGHTOFSUN",
+        "id": "ro_sj_lightofsun",
+        "name": "太陽之光",
+        "max": 5,
+        "requires": {
+          "SJ_SOLARBURST": 3
+        },
+        "duration": [
+          20000,
+          30000,
+          40000,
+          50000,
+          60000
+        ],
+        "target": "Self"
+      },
+      {
+        "key": "SJ_SUNSTANCE",
+        "id": "ro_sj_sunstance",
+        "name": "太陽姿態",
+        "max": 3,
+        "requires": {
+          "SJ_DOCUMENT": 1
+        },
+        "target": "Self"
+      },
+      {
+        "key": "SJ_SOLARBURST",
+        "id": "ro_sj_solarburst",
+        "name": "太陽爆炸",
+        "max": 10,
+        "requires": {
+          "SJ_PROMINENCEKICK": 7
+        },
+        "delay": 500,
+        "area": 3,
+        "element": "Weapon",
+        "target": "Self"
+      },
+      {
+        "key": "SJ_PROMINENCEKICK",
+        "id": "ro_sj_prominencekick",
+        "name": "紅焰腳",
+        "max": 7,
+        "requires": {
+          "SJ_SUNSTANCE": 1
+        },
+        "delay": 1000,
+        "range": 1,
+        "area": 1,
+        "element": "Weapon",
+        "target": "Attack"
+      }
+    ]
+  }
+}

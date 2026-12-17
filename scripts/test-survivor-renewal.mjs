@@ -13,7 +13,9 @@ test("all nine initial jobs have ten unspent skill points",()=>{
 test("all second jobs require their own first job at level 50",()=>{
  assert.equal(Object.keys(secondParents).length,15);
  for(const [job,parent] of Object.entries(secondParents)){
-  assert.equal(canSwitchJob(job,{[parent]:{level:49}}),false);
+  assert.equal(canSwitchJob(job,{[parent]:{level:39}}),false);
+  assert.equal(canSwitchJob(job,{[parent]:{level:40}}),true);
+  assert.equal(canSwitchJob(job,{[parent]:{level:49}},true),false);
   assert.equal(canSwitchJob(job,{[parent]:{level:50}}),true);
   assert.equal(canSwitchJob(job,{[firstJobs.find(x=>x!==parent)]:{level:50}}),false);
   assert.equal(initialJobProgress(job).level,1);

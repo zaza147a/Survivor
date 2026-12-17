@@ -1,0 +1,167 @@
+"""Adapt RAGX output from ro-assets-v1 to native Survivor layered sheets and STR.
+Offline only. See docs/ADVANCED_ART.md for inputs. Requires RAGX, Pillow, numpy, PyYAML.
+"""
+import csv
+import hashlib
+import math
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import yaml
+from PIL import Image
+from ragx.commands.sprites_cmd import pack_sheet
+
+source, dest = map(Path, sys.argv[1:])
+dest.mkdir(parents=True, exist_ok=True)
+actions = 'idle walk sit pickup ready attack hurt freeze dead freeze2 attack2 attack3 cast'.split()
+bodies = dict(zip(
+    'lord_knight paladin sniper stalker assassin_cross star_emperor rune_knight royal_guard ranger guillotine_cross shadow_chaser'.split(),
+    '로드나이트 팔라딘 스나이퍼 스토커 어쌔신크로스 성제 룬나이트 가드 레인져 길로틴크로스 쉐도우체이서'.split(), strict=True))
+fourth = 'dragon_knight imperial_guard windhawk shadow_cross abyss_chaser sky_emperor'.split()
+bodies.update({k:k for k in fourth})
+jobs = 'Rune_Knight Royal_Guard Ranger Guillotine_Cross Shadow_Chaser Star_Emperor Dragon_Knight Imperial_Guard Windhawk Shadow_Cross Abyss_Chaser Sky_Emperor'.split()
+labels = '盧恩騎士 皇家禁衛隊 遊俠 十字斬首者 魅影追蹤者 拳皇 龍爵 帝國聖衛軍 風鷹狩獵者 十字影武 深淵追跡者 天帝'.split()
+catalog = dict(bodies={}, icons={}, str={}, jobs={})
+
+
+def save(name, data):
+    (dest / name).write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False))
+
+
+def body(job, sex, suffix):
+    path = source / 'test/인간족/몸통' / suffix / (bodies[job]+'_'+suffix)
+    data = json.loads(path.with_suffix('.json').read_text())
+    image = Image.open(path.with_suffix('.png')).convert('RGBA')
+    indices = Image.open(path.with_suffix('.idx.png'))
+    palette = np.zeros((1, 256, 4), dtype=np.uint8)
+    palette[0, np.asarray(indices)] = np.asarray(image)
+    assert len(data['actions']) == 104 and indices.size == image.size
+    # Native frames encode origin, not per-pose transforms. Bake mirrored and
+    # rotated poses once, keeping the red channel as the source palette index.
+    cache, pixels, origins, animation = {}, [], [], {}
+    for i, name in enumerate(actions):
+        group = data['actions'][8*i:8*i+8]
+        dirs = []
+        for entry in group:
+            frames = []
+            for frame in entry['frames']:
+                layer, = frame['layers']
+                x, y, index, flip = layer[:4]
+                key = tuple(layer)
+                if key not in cache:
+                    assert 0 <= index < data['indexed_count']
+                    left, top, w, h = data['frames'][index]
+                    pose = indices.crop((left, top, left+w, top+h))
+                    if flip:
+                        pose = pose.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+                    if len(layer)>4:
+                        assert layer[4:10] == [255,255,255,255,1,1]
+                        pose = pose.rotate(-layer[10], expand=True)
+                    red = np.asarray(pose)
+                    rgba = np.zeros((*red.shape,4), dtype=np.uint8)
+                    rgba[:,:,0] = red
+                    rgba[:,:,3] = (red != 0)*255
+                    cache[key] = len(pixels)
+                    pixels.append(rgba)
+                    origins.append([pose.width//2-x, pose.height//2-y])
+                frames.append([cache[key], *(frame['anchor'] or [0,0])])
+            assert frames
+            dirs.append(frames)
+        animation[name] = dict(delay=round(group[0]['delay']*25), dirs=dirs)
+    sheet, rects = pack_sheet(pixels)
+    base = job+'_'+sex
+    Image.fromarray(sheet).save(dest/(base+'.png'))
+    Image.fromarray(palette).save(dest/(base+'.pal.png'))
+    save(base+'.json', dict(image=base+'.png', palette=base+'.pal.png', palettes=1,
+         frames=[r+o for r,o in zip(rects,origins,strict=True)], actions=animation))
+    catalog['bodies'].setdefault(job,{})[sex] = dict(json='advanced/'+base+'.json', palettes=1)
+
+
+for job in bodies:
+    body(job, 'm', '남')
+    body(job, 'f', '여')
+
+
+def rows(name):
+    return yaml.load((source/name).read_text(), Loader=yaml.CSafeLoader)['Body']
+
+
+tree = {row['Job']:row.get('Tree',[]) for row in rows('skill_tree.yml')}
+db = {row['Name']:row for row in rows('skill_db.yml')}
+names = dict(csv.reader((source/'skillnamemap.csv').read_text(encoding='utf-8-sig').splitlines()))
+# Additional TW names in the calculator's skills.json and supportskills.json.
+names.update({
+    "DK_DRAGONIC_PIERCE":"神龍貫刺", "IG_IMPERIAL_PRESSURE":"霸權震域",
+    "WH_WILD_WALK":"狂野疾行", "ABC_ABYSS_FLAME":"深淵之焰",
+    "SKE_SKY_SUN":"天氣神陽", "SKE_SKY_MOON":"天氣神月", "SKE_STAR_LIGHT_KICK":"天星地行",
+})
+paths = sorted(p for p in (source/'test').rglob('*.json')
+               if p.relative_to(source/'test').parts[0] not in ('.ragx-cache','인간족')
+               and not p.name.startswith('min_'))
+aliases = {'dk_dragonic_aura':'dragonnic_ora', 'wh_hawkboomerang':'hawkvumerang',
+           'abc_abyss_slayer':'4abc_abyss_slayer', 'sj_fallingstar':'falling_star',
+           'sj_newmoonkick':'newmoon_kick', 'sj_prominencekick':'prominence_kick'}
+
+
+def matching(key):
+    suffix = key.split('_',1)[1].replace('_','')
+    for path in paths:
+        parts = path.relative_to(source/'test').parts
+        folder = parts[1] if parts[0] in fourth else parts[0]
+        if folder in (aliases.get(key), key) or folder.removeprefix('new_').replace('_','') == suffix:
+            yield path
+
+
+def effect(path):
+    data = json.loads(path.read_text())
+    atlas = Image.open(path.with_suffix('.png')).convert('RGBA')
+    if not data['max_key'] or not atlas.getbbox():
+        return None
+    textures = []
+    for x,y,w,h in data['textures']:
+        image = atlas.crop((x,y,x+w,y+h))
+        name = hashlib.sha256(str(image.size).encode()+image.tobytes()).hexdigest()[:24]+'.png'
+        textures.append(name)
+        if not (dest/'effects'/name).exists():
+            image.save(dest/'effects'/name)
+    layers = []
+    for layer in data['layers']:
+        keys = [dict(f=k[0],t=k[1],pos=k[2:4],xy=k[4:12],af=k[12],ani=k[13],
+                     d=k[14] if math.isfinite(k[14]) else 0,a=k[15],c=k[16:20],add=k[20]!=0) for k in layer['keys']]
+        if keys and layer['tex']:
+            layers.append(dict(tex=[textures[i] for i in layer['tex']],keys=keys))
+    if not layers:
+        return None
+    return dict(fps=data['fps'],maxKey=data['max_key'],layers=layers)
+
+
+(dest/'effects').mkdir(exist_ok=True)
+for job,label in zip(jobs,labels,strict=True):
+    skills = {}
+    for row in tree[job]:
+        code = row['Name']
+        key = code.lower()
+        info = db[code]
+        icon = (source/'out'/(key+'.png')).read_bytes()
+        (dest/(key+'.png')).write_bytes(icon)
+        catalog['icons'][key] = 'advanced/'+key+'.png'
+        passive = info.get('TargetType','Passive') == 'Passive'
+        effects = []
+        def priority(p):
+            return ('bottom' in p.stem or 'cast' in p.stem or 'end' in p.stem,
+                    len(p.stem),str(p))
+        for path in sorted(matching(key), key=priority):
+            data = effect(path)
+            if not data:
+                continue
+            fx = 'str_'+key+'_'+str(len(effects))
+            save('effects/'+fx+'.json',data)
+            catalog['str'][fx] = 'advanced/effects/'+fx+'.json'
+            effects.append(dict(id=fx,source=str(path.relative_to(source/'test').with_suffix('.str'))))
+        skills[key] = dict(name=names.get(code,info['Description']),passive=passive,
+                           target=info.get('TargetType','Passive'),effects=effects)
+    print(job,len(skills),sum(bool(s['effects']) for s in skills.values()))
+    catalog['jobs'][job.lower()] = dict(label=label,skills=skills)
+save('catalog.json',catalog)

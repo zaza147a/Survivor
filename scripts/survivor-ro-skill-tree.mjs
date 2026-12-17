@@ -34,7 +34,8 @@ export function validateSkillAllocation(tree, job, allocation, levels, baseLevel
     const row=owned[key];
     if(!row || !Number.isInteger(value) || value<1 || value>row.max) {errors.push({key,reason:"rank"});continue;}
     if(row.automatic)continue;
-    spent[row.job]=(spent[row.job]??0)+value;
+    const pool=row.tier>2?row.owner:row.job;
+    spent[pool]=(spent[pool]??0)+value;
     if(baseLevel<(row.baseLevel??0) || (levels[row.job]??1)<(row.jobLevel??0)) errors.push({key,reason:"level"});
     for(const [required,rank] of Object.entries(row.requires)) {
       if((allocation[required]??0)<rank) errors.push({key,required,rank,reason:"prerequisite"});

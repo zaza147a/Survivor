@@ -23,8 +23,8 @@ export function twWeaponAtk({base,primary,level,refineAtk=0,overrefineAtk=0,extr
  const rolled=critical||maximize?hi:lo+Math.min(hi-lo,floor(roll*(hi-lo+1)));
  return {lo,hi,rolled,damage:twSize(rolled+refineAtk+(bow||level===5?0:overrefineAtk)+extra,size)+arrowAtk};
 }
-export function twPhysical({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAtk=0,hand="right",statusElement=1,element=1,race=0,size=0,targetElement=0,enemyClass=0,atkRate=0,rearSkillRate=1,resistSize=0,resistClass=0,resistAttackElement=0,resistTargetElement=0,resistRace=0,resistRange=0,resistCritical=0,ammoAtk=0,rangeRate=0,criticalRate=0,critical=false,skillRatio=1,hardDef=0,softDef=0,ignoreHardDefRate=0,skillEquipRate=0,skillBuffRate=0,handMastery=1,constant=0,ignoreDefense=false}){
- const values=[statusAtk,weaponAtk,equipAtk,masteryAtk,strongAtk,statusElement,element,race,size,targetElement,enemyClass,atkRate,rearSkillRate,resistSize,resistClass,resistAttackElement,resistTargetElement,resistRace,resistRange,resistCritical,ammoAtk,rangeRate,criticalRate,skillRatio,hardDef,softDef,ignoreHardDefRate,skillEquipRate,skillBuffRate,handMastery,constant];
+export function twPhysical({patk=0,crate=0,statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAtk=0,hand="right",statusElement=1,element=1,race=0,size=0,targetElement=0,enemyClass=0,atkRate=0,rearSkillRate=1,resistSize=0,resistClass=0,resistAttackElement=0,resistTargetElement=0,resistRace=0,resistRange=0,resistCritical=0,ammoAtk=0,rangeRate=0,criticalRate=0,critical=false,skillRatio=1,hardDef=0,softDef=0,ignoreHardDefRate=0,skillEquipRate=0,skillBuffRate=0,handMastery=1,constant=0,ignoreDefense=false}){
+ const values=[patk,crate,statusAtk,weaponAtk,equipAtk,masteryAtk,strongAtk,statusElement,element,race,size,targetElement,enemyClass,atkRate,rearSkillRate,resistSize,resistClass,resistAttackElement,resistTargetElement,resistRace,resistRange,resistCritical,ammoAtk,rangeRate,criticalRate,skillRatio,hardDef,softDef,ignoreHardDefRate,skillEquipRate,skillBuffRate,handMastery,constant];
  if(!values.every(Number.isFinite)||!["right","left"].includes(hand)||element<0||statusElement<0||hardDef<0)return null;
  const crit=critical&&hand==="right";
  const front=twRate(statusAtk*(hand==="right"?2:1),statusElement)+masteryAtk+strongAtk;
@@ -34,11 +34,11 @@ export function twPhysical({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAt
  const rearResist=(1-resistSize/100)*(1-resistClass/100)*(1-resistAttackElement/100)*(1-resistTargetElement/100);
  const rear=twRate(twRate(twRate(base,cardRate)+floor(base*atkRate/100),rearResist)+ammoAtk,element*(hand==="left"?.75:1));
  const total=twRate(front+rear,(1+rangeRate/100)*(1+(crit?criticalRate:0)/100)*(1-resistRace/100)*(1-resistRange/100)*(1-(crit?resistCritical:0)/100));
- const beforeDefense=floor(total*skillRatio);
+ const beforeDefense=floor(floor(total*(100+patk)/100)*skillRatio);
  const effectiveHard=twEffectiveHardPhysicalDefense(hardDef,ignoreHardDefRate);
  const afterDefense=ignoreDefense?beforeDefense:floor(beforeDefense*(4000+effectiveHard)/(4000+10*effectiveHard))-softDef;
  const afterSkill=twRate(twRate(afterDefense,1+skillEquipRate/100),1+skillBuffRate/100)+constant;
- return {front,rear,total,beforeDefense,afterDefense,damage:Math.max(0,floor(afterSkill*handMastery*(crit?1.4:1)))};
+ return {front,rear,total,beforeDefense,afterDefense,damage:Math.max(0,floor(afterSkill*handMastery*(crit?1.4+crate/100:1)))};
 }
 // Pandas battle.cpp: damage_parts, weapon_attack, attack_left_right_hands.
  // Ordinary player weapon lane, no extra left-hand 75% coefficient.
@@ -46,8 +46,8 @@ export function twPhysical({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAt
 // TWRO case 4: staged rear attack and independent percentage-ATK branch.
 // weaponAtk already includes size/refine; weaponExtraRate is the effective
 // additional weapon property (e.g. EDP 25% or Magnum Break 20%).
-export function twBasicHand({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAtk=0,hand="right",statusElement=1,element=1,race=0,size=0,targetElement=0,enemyClass=0,atkRate=0,rangeRate=0,criticalRate=0,critical=false,hardDef=0,softDef=0,ignoreHardDefRate=0,ignoreDefense=false,weaponExtraRate=0,rearSkillRate=1,handMastery=1}){
- const values=[statusAtk,weaponAtk,equipAtk,masteryAtk,strongAtk,statusElement,element,race,size,targetElement,enemyClass,atkRate,rangeRate,criticalRate,hardDef,softDef,ignoreHardDefRate,weaponExtraRate,rearSkillRate,handMastery];
+export function twBasicHand({patk=0,crate=0,statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAtk=0,hand="right",statusElement=1,element=1,race=0,size=0,targetElement=0,enemyClass=0,atkRate=0,rangeRate=0,criticalRate=0,critical=false,hardDef=0,softDef=0,ignoreHardDefRate=0,ignoreDefense=false,weaponExtraRate=0,rearSkillRate=1,handMastery=1}){
+ const values=[patk,crate,statusAtk,weaponAtk,equipAtk,masteryAtk,strongAtk,statusElement,element,race,size,targetElement,enemyClass,atkRate,rangeRate,criticalRate,hardDef,softDef,ignoreHardDefRate,weaponExtraRate,rearSkillRate,handMastery];
  if(!values.every(Number.isFinite)||!["right","left"].includes(hand)||element<0||statusElement<0||hardDef<0)return null;
  const crit=critical&&hand==="right",left=hand==="left"?.75:1;
  const base=twRate(weaponAtk,1+weaponExtraRate)+equipAtk;
@@ -57,10 +57,10 @@ export function twBasicHand({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongA
  rear=floor(rear*left);
  const percent=floor(base*atkRate/100*element*left);
  const front=twRate(statusAtk*(hand==="right"?2:1),statusElement)+masteryAtk+strongAtk+percent;
- let total=twRate(front+rear,1+rangeRate/100);
+ let total=floor(twRate(front+rear,1+rangeRate/100)*(100+patk)/100);
  const effectiveHard=twEffectiveHardPhysicalDefense(hardDef,ignoreHardDefRate);
  const afterDefense=ignoreDefense?total:floor(total*(4000+effectiveHard)/(4000+10*effectiveHard))-softDef;
- const afterCritical=crit?twRate(twRate(afterDefense,1+criticalRate/100),1.4):afterDefense;
+ const afterCritical=crit?twRate(twRate(afterDefense,1+criticalRate/100),1.4+crate/100):afterDefense;
  return {base,front,rear,total,afterDefense,damage:Math.max(0,floor(afterCritical*handMastery))};
 }
 export function pandasBasicHand({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,hand="right",statusElement=1,element=1,race=0,size=0,targetElement=0,enemyClass=0,atkRate=0,rangeRate=0,criticalRate=0,critical=false,hardDef=0,softDef=0,ignoreDefense=false}){
@@ -80,14 +80,15 @@ export function pandasBasicHand({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,han
  const damage=total>0?Math.max(1,afterDefense):0;
  return {front,rear,total,afterDefense,damage:critical?floor(damage*1.4):damage};
 }
-export function twMagic({statusMatk,weaponMatk,otherMatk=0,amplificationLevel=0,matkRate=0,raceRate=0,sizeRate=0,targetElementRate=0,attackElementRate=0,resistElement=0,resistRace=0,resistClass=0,resistSize=0,skillRatio=1,hardMdef=0,softMdef=0,ignoreHardMdefRate=0,element=1,skillBonus=0,split=1,hits=1}){
- const values=[statusMatk,weaponMatk,otherMatk,amplificationLevel,matkRate,raceRate,sizeRate,targetElementRate,attackElementRate,resistElement,resistRace,resistClass,resistSize,skillRatio,hardMdef,softMdef,ignoreHardMdefRate,element,skillBonus,split,hits];
+export function twMagic({smatk=0,statusMatk,weaponMatk,otherMatk=0,amplificationLevel=0,matkRate=0,raceRate=0,sizeRate=0,targetElementRate=0,attackElementRate=0,resistElement=0,resistRace=0,resistClass=0,resistSize=0,skillRatio=1,hardMdef=0,softMdef=0,ignoreHardMdefRate=0,element=1,skillBonus=0,split=1,hits=1}){
+ const values=[smatk,statusMatk,weaponMatk,otherMatk,amplificationLevel,matkRate,raceRate,sizeRate,targetElementRate,attackElementRate,resistElement,resistRace,resistClass,resistSize,skillRatio,hardMdef,softMdef,ignoreHardMdefRate,element,skillBonus,split,hits];
  if(!values.every(Number.isFinite)||hardMdef<0||element<0||!Number.isInteger(split)||split<1||!Number.isInteger(hits)||hits<1)return null;
  const base=floor((statusMatk+weaponMatk)*(1+.05*amplificationLevel))+otherMatk;
  // TWRO PDF pp. 11–12, 25–26: case 10 rounds each resistance stage upward.
  let effective=base;
  for(const rate of [1+matkRate/100,1+attackElementRate/100,1+targetElementRate/100,1+raceRate/100,1+sizeRate/100,1-resistSize/100,1-resistElement/100,1-resistRace/100,1-resistClass/100])effective=twRate(effective,rate);
  const effectiveHard=twEffectiveHardDefense(hardMdef,ignoreHardMdefRate);
+ if(smatk)effective+=floor(effective*smatk/100);
  const afterDefense=floor(effective*skillRatio*(1000+effectiveHard)/(1000+10*effectiveHard)-softMdef);
  const single=Math.max(0,floor(afterDefense*element*(1+skillBonus/100)/split)*split);
  return {base,effective,afterDefense,single,damage:single*hits};

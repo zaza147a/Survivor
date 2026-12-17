@@ -339,3 +339,196 @@ test("a ranged player can stop earlier, ignoring dead, hidden and removed target
     delete target[prop];
   }
 });
+
+import {canRebirth, rebirth, switchJob, firstJobs, secondParents} from "./survivor-ro-job-progress.mjs";
+
+test("rebirth tests current Job and Base independently for every playable job",()=>{
+  for (const job of [...firstJobs,...Object.keys(secondParents)]) {
+    const c={job,level:99,jobLevel:50};
+    const supported=["knight","crusader","rogue","assassin","hunter","star_gladiator"].includes(job);
+    assert.equal(canRebirth(c),supported);
+    assert.equal(canRebirth({...c,jobLevel:60}),supported);
+    assert.equal(canRebirth({...c,level:98}),false);
+    assert.equal(canRebirth({...c,jobLevel:49,jobProgress:{mage:{level:50}}}),false);
+    assert.equal(canRebirth({...c,rebirths:1}),supported);
+  }
+});
+
+import {CharacterExperience,jobCap,jobCost} from "./survivor-renewal-experience.mjs";
+test("rebirth retains regular jobs and never shares their ranks, points or equipment changes",()=>{
+  for (const target of ["knight","crusader","rogue","assassin","hunter"]){
+    const base=secondParents[target],original={level:99,job:target,jobLevel:50,jobExp:0,stats:{str:51},roSkills:{old:8},equipped:{weapon:"a"},jobProgress:{[base]:{level:50,skills:{oldBase:1}},mage:{level:25,skills:{fire:3}}}};
+    const high=rebirth(original,target);
+    assert.ok(high?.advanced);
+    assert.equal(high.level,99);
+    assert.equal(high.job,base);
+    assert.equal(high.jobLevel,1);
+    assert.equal(jobCap(high),50);
+    assert.equal(jobCost(1,high),100);
+    assert.deepEqual(high.roSkills,{});
+    assert.equal(switchJob(high,target,true),null);
+    assert.equal(switchJob(high,"mage",true),null);
+    high.stats.str=65;
+    high.jobLevel=50;
+    const promoted=switchJob(high,target,true);
+    assert.equal(jobCap(promoted),70);
+    assert.equal(jobCost(1,promoted),1354);
+    const xp=new CharacterExperience(promoted);
+    xp.kill(99,0,1354);
+    assert.equal(xp.jobLevel,2);
+    promoted.jobLevel=70;
+    const ordinary=switchJob(JSON.parse(JSON.stringify(promoted)),target);
+    assert.equal(ordinary.stats.str,51);
+    assert.equal(ordinary.jobLevel,50);
+    assert.deepEqual(ordinary.roSkills,{old:8});
+    assert.equal(switchJob(ordinary,"mage").jobLevel,25);
+    assert.equal(rebirth(ordinary,target),null);
+    assert.equal(switchJob(ordinary,base,true).stats.str,65);
+    assert.equal(switchJob(ordinary,target,true).jobLevel,70);
+  }
+});
+
+{
+  const highRogue={job:"rogue",advanced:true,rebirthJob:"rogue",rebirths:1,jobLevel:50,
+    jobProgress:{thief:{level:50},rogue:{level:50,skills:{},plagiarismSkill:"bash"}},
+    highProgress:{thief:{level:50}},roSkills:{ro_st_preserve:1},plagiarismSkill:"soul_strike"};
+  const normal=switchJob(highRogue,"rogue");
+  assert.equal(normal.plagiarismSkill,"bash");
+  assert.equal(switchJob(normal,"rogue",true).plagiarismSkill,"soul_strike");
+}
+
+import {availableRebirths,routeRecords,progressionJob} from "./survivor-ro-job-progress.mjs";
+test("all five independent high routes and Star Emperor coexist, in either order",()=>{
+ const routes=["knight","crusader","hunter","assassin","rogue"];
+ for(const order of [[...routes,"star_emperor"],["star_emperor",...routes.reverse()]]){
+   const jobs=["swordsman","thief","archer","taekwon","star_gladiator",...routes];
+   const jobProgress=Object.fromEntries(jobs.map(job=>[job,{level:50,skills:{},stats:{str:10},equipment:{}}]));
+   let c={job:"swordsman",level:99,jobLevel:50,stats:{str:10},jobProgress};
+   let count=0;
+   for(const target of order){
+     const emperor=target==="star_emperor",base=emperor?"star_gladiator":secondParents[target];
+     c=switchJob(c,emperor?base:target);
+     assert.deepEqual(availableRebirths(c),[target]);
+     c=rebirth(c,target);
+     assert.equal(c.jobLevel,1);
+     assert.equal(canRebirth(c),false);
+     if(!emperor){
+       count++;
+       c.stats.str=10+count;
+       c.jobLevel=50;
+       c=switchJob(c,target,true);
+     }else{
+       assert.equal(jobCost(1,c),12800);
+       assert.equal(c.stats.str,10);
+     }
+     assert.equal(c.rebirths??0,count);
+     assert.equal(jobCap(c),70);
+     c.jobLevel=65;c.jobExp=321;c.roSkills={[target]:2};
+     c.equipped={weapon:target};
+     c=JSON.parse(JSON.stringify(c));
+     assert.equal(rebirth(switchJob(c,emperor?base:target),target),null);
+   }
+   assert.equal(Object.keys(routeRecords(c)).length,5);
+   for(const [i,target] of order.filter(x=>x!=="star_emperor").entries()){
+     c=switchJob(c,secondParents[target],true,target);
+     assert.equal(c.stats.str,11+i);
+     assert.deepEqual(availableRebirths(switchJob(c,secondParents[target])),[]);
+     c=switchJob(c,target,true,target);
+     assert.equal(c.jobLevel,65);
+     assert.equal(c.jobExp,321);
+     assert.deepEqual(c.roSkills,{[target]:2});
+     assert.equal(c.equipped.weapon,target);
+     c=switchJob(c,"star_emperor");
+     assert.equal(progressionJob(c),"star_emperor");
+     assert.deepEqual(c.roSkills,{star_emperor:2});
+     assert.equal(c.rebirths,5);
+   }
+ }
+});
+
+import {upperRoutes,upperPromotion,promoteUpper} from "./survivor-ro-job-progress.mjs";
+import {baseCost,baseCap,expPercent} from "./survivor-renewal-experience.mjs";
+test("all six upper routes reject early changes and preserve prior ranks across switches",()=>{
+  for(const [job,[third,fourth]] of Object.entries(upperRoutes)){
+    const parent=secondParents[job],star=job==="star_gladiator";
+    const ordinary={job,level:99,jobLevel:50,jobProgress:{[parent]:{level:40,skills:{}}},roSkills:{},stats:{},equipped:{}};
+    assert.equal(upperPromotion(ordinary),null);
+    let c=rebirth(ordinary,star?third:job);
+    if(!star){
+      c=switchJob({...c,jobLevel:50},job,true);
+      assert.equal(promoteUpper({...c,jobLevel:49},third),null);
+      assert.equal(promoteUpper({...c,jobLevel:50,level:98},third),null);
+      assert.equal(promoteUpper({...c,jobLevel:70},fourth),null);
+      c=promoteUpper({...c,jobLevel:50,roSkills:{legacy:4}},third);
+      assert.equal(c.priorJobLevel,50);
+    }
+    assert.equal(baseCap(c),200);
+    assert.equal(jobCap(c),70);
+    assert.equal(jobCost(69,c),924220092);
+    assert.equal(promoteUpper({...c,level:199,jobLevel:70},fourth),null);
+    assert.equal(promoteUpper({...c,level:200,jobLevel:69},fourth),null);
+    c=promoteUpper({...c,level:200,jobLevel:70,jobExp:300},fourth);
+    assert.equal(c.jobLevel,1);
+    assert.equal(c.jobExp,0);
+    assert.equal(c.priorJobLevel,star?70:50);
+    assert.equal(upperPromotion(c),null);
+    assert.equal(baseCap(c),275);
+    assert.equal(jobCap(c),60);
+    assert.equal(jobCost(59,c),13194183036);
+    const parked=switchJob({...c,level:274,exp:430803653340,jobLevel:59,jobExp:13194183035},parent);
+    const low=new CharacterExperience(parked);
+    low.kill(274,1000,0);
+    assert.equal(low.exp,430803653340);
+    const restored=switchJob(JSON.parse(JSON.stringify(parked)),star?third:job,!star);
+    assert.equal(restored.upperJob,fourth);
+    if(!star)assert.equal(restored.roSkills.legacy,4);
+    const xp=new CharacterExperience(restored);
+    xp.kill(274,1,1);
+    xp.restoreProgress();
+    assert.deepEqual([xp.level,xp.exp,xp.jobLevel,xp.jobExp],[275,0,60,0]);
+  }
+});
+test("Taiwan experience boundaries and penalty at maximum level",()=>{
+  assert.equal(expPercent(275,1),10);
+  for(const [level,cost] of [[99,1272747],[199,651094164],[200,653047446],[230,2927566794],[243,16046447024],[265,353494822479],[274,430803653341]]){
+    assert.equal(baseCost(level,"sky_emperor"),cost);
+  }
+});
+
+import {traitKeys,traitAllocation,adjustTrait,traitBonuses} from "./survivor-ro-job-progress.mjs";
+import {traitResistanceDamage} from "./survivor-renewal-stats.mjs";
+test("traits respect the active route, Base budget, saved point caps and refunds",()=>{
+  for(const [job,[third,fourth]] of Object.entries(upperRoutes)){
+    const parent=secondParents[job],star=job==="star_gladiator";
+    const old={job,level:99,jobLevel:50,jobProgress:{[parent]:{level:50,skills:{}}}};
+    let c=rebirth(old,star?third:job);
+    if(!star)c=promoteUpper({...switchJob({...c,jobLevel:50},job,true),jobLevel:70},third);
+    c={...c,level:200,jobLevel:70};
+    assert.equal(adjustTrait(c,"POW",1),null);
+    c=promoteUpper(c,fourth);
+    assert.equal(traitAllocation(c).free,7);
+    c.traits=adjustTrait(c,"POW",10);
+    assert.equal(c.traits.POW,7);
+    assert.equal(adjustTrait(c,"STA",1),null);
+    c.traits=adjustTrait(c,"POW",-1);
+    c.traits=adjustTrait(c,"CRT",1);
+    assert.equal(traitBonuses(c).patk,2);
+    assert.equal(traitBonuses(c).hplus,1);
+    const lower=switchJob(c,parent);
+    assert.equal(traitAllocation(lower).budget,0);
+    assert.equal(traitBonuses(lower).atk,0);
+    const back=switchJob(JSON.parse(JSON.stringify(lower)),star?third:job,!star);
+    assert.deepEqual(back.traits,c.traits);
+    c.level=275;
+    for(const key of traitKeys.slice(0,3))c.traits=adjustTrait(c,key,100);
+    assert.deepEqual([c.traits.POW,c.traits.STA,c.traits.WIS],[100,100,91]);
+    assert.equal(traitAllocation(c).free,0);
+    for(const POW of [-1,1.5,101,"100",Infinity]){
+      assert.equal(traitBonuses({...c,traits:{POW}}).atk,0);
+    }
+    assert.equal(traitBonuses({...c,level:200,traits:{POW:8}}).atk,0);
+    assert.equal(adjustTrait(c,"STR",1),null);
+  }
+  assert.equal(traitResistanceDamage(1000,0),1000);
+  assert.equal(traitResistanceDamage(1000,100),840);
+});

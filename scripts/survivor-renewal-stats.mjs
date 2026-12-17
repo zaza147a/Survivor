@@ -7,12 +7,13 @@ const i=Math.trunc;
 const rangedTypes=new Set(["Bow","Musical","Whip","Revolver","Rifle","Gatling","Shotgun","Grenade"]);
 export function renewalBaseStats(level,stats,weaponType=""){
   const {str=1,agi=1,vit=1,int=1,dex=1,luk=1}=stats;
+  const traits=stats.ext?.renewalLoadout?.traits;
   const [primary,secondary]=rangedTypes.has(weaponType)?[dex,str]:[str,dex];
   return {
-    statusAtk:i((primary*10+i(secondary*10/5)+i(luk*10/3)+i(level*10/4))/10),
-    statusMatk:int+i(int/2)+i(dex/5)+i(luk/3)+i(level/4),
-    hit:175+level+dex+i(luk/3),
-    flee:100+level+agi+i(luk/5),
+    statusAtk:(traits?.atk??0)+i((primary*10+i(secondary*10/5)+i(luk*10/3)+i(level*10/4))/10),
+    statusMatk:(traits?.matk??0)+int+i(int/2)+i(dex/5)+i(luk/3)+i(level/4),
+    hit:(traits?.accuracy??0)+175+level+dex+i(luk/3),
+    flee:(traits?.accuracy??0)+100+level+agi+i(luk/5),
     softDef:i((level+vit)/2+agi/5),
     softMdef:i(int+level/4+(dex+vit)/5),
     criticalTenths:10+luk*3+i(level/10),
@@ -1041,4 +1042,9 @@ export function renewalGearMovementRate(items){
   }
  }
  return rate;
+}
+
+ // rAthena battle.cpp, resistance precedes hard DEF/MDEF.
+export function traitResistanceDamage(damage,resistance){
+  return resistance>0?damage-Math.trunc(damage*.8*resistance/(resistance+400)):damage;
 }

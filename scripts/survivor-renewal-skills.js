@@ -109,7 +109,7 @@ const survivorRenewalSpecialAttack = {
 };
 
 function survivorRenewalAllowed(id) {
-  return !!survivorRenewal[id] && !["review","tradeBonus","refineBonus","copySelection","hide"].includes(survivorRenewal[id].kind);
+  return !!survivorRenewal[id] && !["review","highUtility","tradeBonus","refineBonus","copySelection","hide"].includes(survivorRenewal[id].kind);
 }
 
 function survivorRenewalValue(value, rank, fallback = 0) {
@@ -136,7 +136,7 @@ const survivorIndependentKinds=new Set([
 ]);
 const survivorIndependentNative=new Set(["spear_quicken","safety_wall","call_spirits","fury","sanctuary","kaahi","kaizel","kaupe","sprint"]);
 function survivorUsesSupportChannel(id){
-  return survivorIndependentNative.has(id)||survivorIndependentKinds.has(survivorRenewal[id]?.kind);
+  return survivorRenewal[id]?.upper&&survivorRenewal[id].kind==="highSupport"&&!survivorRenewal[id].control||survivorIndependentNative.has(id)||survivorIndependentKinds.has(survivorRenewal[id]?.kind);
 }
 const survivorAutoHealingIds=new Set(["heal","potion_pitcher","sanctuary"]);
 function survivorNeedsHealing(game){return game.hp<game.stats.maxHp*.7;}
@@ -303,6 +303,8 @@ function survivorCastMovementMultiplier(game) {
 
 function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
+  if(skill?.upper)return survivorUpperDescription(skill,rank);
+  if(skill?.advanced)return (skill.key.startsWith("SJ_")?"拳皇 · 單人版　":"轉生 · 單人版　")+survivorHighText[skill.key](rank)+(skill.ratio?"　基礎倍率 "+survivorRenewalValue(skill.ratio,rank)+"%":"");
   if (!skill) return "本階段額外技能，暫停使用。";
   if(skill.kind==="hide"||skill.kind==="heal")return survivorRenewalDescriptions[skill.kind];
   if(skill.kind==="tradeBonus"){const lv=Math.max(1,Math.min(10,Math.floor(rank)||1)),pct=lv===10?24:5+2*lv;return (id==="discount"?"NPC購買價格降低":"NPC販售收益增加")+pct+"％，習得後全職業共通，不占戰鬥欄位。";}
@@ -827,6 +829,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
   const seconds = survivorRenewalValue(skill.duration, rank, 8000) / 1000 || 8;
   const target = aim?.e;
   const buff = apply => survivorSetRenewalBuff(game, weapon.id, seconds, apply);
+  if(mode==="highSupport")return survivorHighSupport(game,weapon,skill,rank,aim);
   switch (mode) {
     case "steal": return survivorStealCast(game,target,rank);
     case "mug": return survivorMug(game,target,rank);
@@ -1368,6 +1371,13 @@ const survivorSupportCastFx=Object.freeze({"blessing":"fx_blessing","angelus":"s
 const survivorSupportPreloadFx=Object.freeze({"concentration":"str_concentration","angelus":"str_angelus","blessing":"fx_blessing","decrease_agi":"str_dust","heal":"str_holyhit","increase_agi":"fx_blessing","potion_pitcher":"str_holyhit","ro_bs_hammerfall":"fx_stun","ro_gs_glittering":"fx_coin","ro_gs_increasing":"fx_blessing","crazy_uproar":"str_loud","energy_coat":"str_energycoat","stone_curse":"str_stonecurse","ro_mo_bodyrelocation":"fx_smoke","endure":"str_guardstance","provoke":"str_provoke","ro_wz_icewall":"fx_freeze","ro_wz_quagmire":"str_dust"});
 function survivorCombatEffectAssets(ids) {
   const assets = new Set([...ids].flatMap(id=>[survivorRenewalImpactFx[id],survivorSupportPreloadFx[id]]).filter(Boolean));
+  for(const id of ids){
+    const key=id.startsWith("ro_sj_")?id.slice(3):"";
+    const upper=survivorRenewal[id];
+    if(upper?.upper){const art=survivorUpperArt(upper);if(art)assets.add(art)}
+    const fx=key&&re.manifest?.advancedJobs?.star_emperor?.skills[key]?.effects[0]?.id;
+    if(fx)assets.add(fx);
+  }
   // Shared physical and elemental impacts cover runtime weapon/element changes.
   if(ids.size)for(const fx of ["str_dkhit","str_firehit","str_waterhit","str_windhit1","str_holyhit","str_invenom","str_dust"])assets.add(fx);
   if(ids.has("ro_as_poisonreact"))assets.add(survivorRenewalImpactFx.envenom);
@@ -1386,11 +1396,34 @@ function survivorCombatEffectAssets(ids) {
   return assets;
 }
 
+// Load STR metadata once per requested effect. The engine owns texture loading,
+// caching and projection, just as for the original jobs.
+const survivorArtLoading=new Map();
+function survivorPrepareArt(id){
+  const file=re.manifest?.advancedEffects?.[id];
+  if(!file||re.strs.has(id))return Promise.resolve();
+  if(!survivorArtLoading.has(id)){
+    const load=async()=>{
+      const url="assets/"+file, dir=url.slice(0,url.lastIndexOf("/")+1);
+      const response=await fetch(url);
+      if(!response.ok)throw Error("特效載入失敗 "+id);
+      const {fps,layers}=await response.json();
+      re.strs.set(id,{
+        data:{fps,ready:false,layers:layers.map(l=>({keys:l.keys,frames:l.tex.length,tex:[]}))},
+        urls:layers.map(l=>l.tex.map(name=>dir+name)),loading:null
+      });
+    };
+    survivorArtLoading.set(id,load().finally(()=>survivorArtLoading.delete(id)));
+  }
+  return survivorArtLoading.get(id);
+}
+
 async function survivorPreloadCombatEffects(loadout){
   const assets = survivorCombatEffectAssets(new Set([
     ...Object.keys(loadout.survivorAttackRanks ?? {}),
     ...Object.keys(loadout.survivorSupportRanks ?? {}),
   ]));
+  await Promise.allSettled([...assets].map(survivorPrepareArt));
   const sheets = [...assets].filter(fx=>re.sheets.has(fx));
   const strLoads = [...assets].filter(fx=>re.strs.has(fx)).map(async fx=>{
     re.str(fx);
@@ -3570,6 +3603,12 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   if(weapon.id==="ro_mo_balkyoung")return survivorKiExplosion(game,weapon,target);
   if(weapon.id==="ro_mo_investigate")return survivorInvestigate(game,weapon,target,rank);
   if(weapon.id==="ro_pr_turnundead")return survivorTurnUndead(game,weapon,target,rank);
+  if(skill.key==="SN_FALCONASSAULT"){
+    if(!target||!survivorFalconAvailable(game))return false;
+    const base=100+(game.stats.ext.renewalSteelCrowDamage??0)+2*Math.floor(game.stats.agi/2)+2*Math.floor(game.stats.dex/10);
+    game.damageEnemy(target,Math.round(base*5*(1.5+.7*rank)*(1+weapon.mod(game).dmg)),{src:weapon.id,part:"獵鷹突擊",element:"neutral",fromX:game.player.x,fromY:game.player.y});
+    return true;
+  }
   if (weapon.id === "blitz_beat") return survivorBlitzBeat(game, weapon, skill, target, rank);
   if (weapon.id === "beast_strafing") return survivorBeastStrafing(game,weapon,target);
   if (["estin","estun","esma"].includes(weapon.id)) return survivorEsAttack(game,weapon,skill,target,rank);
@@ -3577,6 +3616,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   if(weapon.id==="ro_tk_jumpkick")return survivorJumpKick(game,weapon,target,rank);
   if(Object.hasOwn(survivorKickStances,weapon.id))return survivorKickAttack(game,weapon,skill,target,rank);
   const centered = skill.target === "Self";
+  if(skill.key?.startsWith("SJ_")&&!survivorEmperorReady(game,skill.key))return false;
   if (!target && !centered) return false;
   if (["ninjaIceMeteor", "ninjaLightning", "ninjaWindLine"].includes(skill.behavior)) {
     return survivorNinjaAreaAttack(game, weapon, skill, target, rank);
@@ -3647,7 +3687,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const targets = () => raidTargets ?? (skill.behavior === "spearStab" ? survivorSpearTargets(game, target)
     : radius > 0 ? game.enemiesInRadius(x, y, radius) : target ? [target] : []);
   if (!targets().length && !field) return false;
-  let maxRepeats = hits;
+  let maxRepeats = skill.key==="SJ_BOOKOFCREATINGSTAR"?survivorRenewalValue(skill.duration,rank)/500:hits;
   if (skill.behavior === "pierce") {
     const size = survivorOriginalMonster(target)?.Size ?? target.def.size;
     const normalized = String(size).toLowerCase();
@@ -3695,6 +3735,16 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
         hit.survivorAttackKind="weapon";
         hit.survivorWeaponRange=rangedWeapon?"ranged":"melee";
       }
+      if(skill.key?.startsWith("SJ_")){
+        multiplier*=survivorEmperorStrike(game,skill.key,rank,hit,index);
+        if(skill.key==="SJ_PROMINENCEKICK"&&index===1)multiplier=1;
+        if(skill.key==="SJ_NOVAEXPLOSING")multiplier+=game.stats.maxHp/((6-rank)*base);
+      }
+      if(skill.key==="ASC_BREAKER")multiplier+=(game.stats.str+game.stats.int)/100;
+      if(skill.key==="LK_SPIRALPIERCE"||skill.key==="SN_SHARPSHOOTING")multiplier*=(game.charExp?.level??99)/100;
+      if(skill.key==="LK_HEADCRUSH")survivorGunBleeding(game,enemy,rank,10,ge,weapon.id,.5);
+      if(skill.key==="LK_JOINTBEAT"&&!survivorEnemyStatusImmune(enemy)&&ge()<.05*rank)enemy.slowUntil=Math.max(enemy.slowUntil??0,game.time+5);
+      if(skill.key==="ASC_METEORASSAULT"){hit.stunChance=.05+.05*rank;hit.stun=3}
       if (weapon.id === "double_strafe") hit.sound = "hit_arrow";
       if (weapon.id === "acid_terror") {
         if(game.skillLevel?.("ro_am_learningpotion")>0)multiplier+=1;
@@ -3834,6 +3884,11 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     if (at <= 0) strike(i);
     else game.schedule(at, () => strike(i));
   }
+  if(skill.key?.startsWith("SJ_")){
+    const fx=re.manifest?.advancedJobs?.star_emperor?.skills[skill.key.toLowerCase()]?.effects[0]?.id;
+    if(fx&&re.strs.get(fx)?.data.ready)coffeePlayImpact(game,skill.target==="Self"?game.player:target??game.player,fx);
+    survivorEmperorFinish(game,skill.key);
+  }
   if (weapon.id === "double_strafe" && !weapon.survivorEquipmentProcRank && survivorSpiritActive(game,"ro_sl_hunter")) game.survivorBeastComboUntil=game.time+2;
   if (skill.behavior === "magnum") {
     game.survivorFireEnd = game.time + survivorRenewalValue(skill.duration2, rank, 10000) / 1000;
@@ -3934,6 +3989,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if(resolved?.kind==="enemy"&&(resolved.e?.dead||resolved.e?.removed||resolved.e?.hiddenUntil>game.time))resolved=weapon.aim(game);
     if(id==="soul_strike"&&resolved&&!survivorSoulTarget(game,resolved.e))resolved=weapon.aim(game);
     if (!resolved) return false;
+    if(skill.upper)return survivorUpperCast(game,weapon,skill,resolved);
     weapon.shot = resolved;
     if(!attack)return survivorRenewalSupport(game,weapon,skill,resolved);
     const count=multi?survivorExtraTargetCount(weapon,game):0;
@@ -3972,6 +4028,14 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
+    if(skill.upper)return survivorUpperAim(game,weapon,skill);
+    if(skill.key?.startsWith("SJ_")&&!survivorEmperorReady(game,skill.key))return null;
+    if(skill.key==="PA_SACRIFICE"&&game.highSacrifice?.left>0)return null;
+    if(skill.key==="ST_FULLSTRIP"){
+      const e=game.priorityEnemies(10,weapon.reach(game)).find(e=>!e.dead&&!e.removed&&!survivorEnemyStatusImmune(e)&&!(e.weakUntil>game.time));
+      return e?{kind:"enemy",e}:null;
+    }
+    if(skill.kind==="highSupport")return game.survivorRenewalBuffs?.get(id)?.until>game.time?null:{kind:"self",r:0};
     if(skill.kind==="heal"||skill.kind==="potionPitcher")
       return survivorNeedsHealing(game)?{kind:"self",r:0}:null;
     if ((id==="demonstration"||id==="venom_dust")&&game.survivorPoisonFireFields?.get(id)?.end>game.time)return null;
@@ -4104,7 +4168,15 @@ function survivorApplyRenewalDefinitions(registry) {
       name: skill.name, desc: level => survivorRenewalDescription(id, level), maxLevel: skill.rank,
       ...survivorRenewalClients[id],
     };
-    if (["tradeBonus","refineBonus","copySelection","hide"].includes(skill.kind)) {
+    if(skill.kind==="upperPassive"){
+      registry[id]={...def,...fields,kind:"passive",create:undefined,passive:(stats,power,rank)=>survivorUpperApply(stats,skill,rank??power)};
+      continue;
+    }
+    if(skill.kind==="highKatar"){
+      registry[id]={...def,...fields,kind:"passive",create:undefined,passive:(stats,power,rank)=>{stats.ext.highKatar=1.1+.02*(rank??power)}};
+      continue;
+    }
+    if (["highUtility","tradeBonus","refineBonus","copySelection","hide"].includes(skill.kind)) {
       registry[id] = {...def, ...fields, kind:"utility", create:undefined, passive:undefined};
       continue;
     }
@@ -4118,12 +4190,17 @@ function survivorApplyRenewalDefinitions(registry) {
         passive: (stats, _power, rank) => survivorRenewalPassive(stats, rank ?? _power, skill)};
       continue;
     }
-    const oldCreate = survivorSkillCatalog.ported[id] || id === "sight" || id === "counter_kick" || def.kind !== "weapon" ? undefined : def.create;
+    const oldCreate = skill.upper || skill.advanced || survivorSkillCatalog.ported[id] || id === "sight" || id === "counter_kick" || def.kind !== "weapon" ? undefined : def.create;
     registry[id] = {...def, ...fields, kind: "weapon", passive: undefined,
       create: () => survivorRenewalWeapon(id, skill, oldCreate)};
   }
 }
 
+function survivorReproduceRank(c,id){
+ const skill=survivorRenewal[id];
+ if(!skill?.reproduce||skill.kind!=="attack"||c.job!=="rogue"||!advancedActive(c)||!upperRoutes.rogue.includes(c.upperJob))return 0;
+ return Math.min(skill.rank,c.roSkills?.ro_sc_reproduce??0);
+}
 function survivorCombatCopyRank(character, id) {
   const def = we[id];
   if (!def || !survivorRenewalAllowed(id)) return 0;
@@ -4135,10 +4212,15 @@ function survivorCombatCopyRank(character, id) {
 function survivorLearnedRanks(character,weaponType,shield,accept){
   const ranks={};
   if(!survivorSkillTree.jobs[character.job])return ranks;
-  const learned=inheritedSkills(character,survivorSkillTree);
+  const activeTree=character.advanced||character.emperor?survivorHighTree(character):survivorSkillTree;
+  const learned=inheritedSkills(character,activeTree);
   const copied=character.plagiarismSkill,rank=survivorCombatCopyRank(character,copied);
   if(rank)learned[copied]=rank;
+  const second=character.reproduceSkill,secondRank=survivorReproduceRank(character,second);
+  if(secondRank)learned[second]=secondRank;
   for(const [id,points] of Object.entries(learned)){
+    if(survivorRenewal[id]?.upper&&!(id===second&&secondRank)&&!activeTree.jobs[progressionJob(character)]?.skills.some(row=>row.id===id))continue;
+    if(survivorRenewal[id]?.advanced&&(!(advancedActive(character)||character.emperor)||!survivorHighData.jobs[progressionJob(character)]?.some(row=>row.id===id)))continue;
     if(!Number.isInteger(points)||points<=0||!survivorRenewalAllowed(id)||!accept(id)||!we[id])continue;
     if(we[id].weapons&&!we[id].weapons.includes(weaponType??""))continue;
     if(we[id].needsShield&&!shield)continue;
@@ -4195,7 +4277,7 @@ function survivorConfiguredAttackRanks(character, weaponType, shield) {
 function survivorAutomaticSupport(id) {
   const skill=survivorRenewal[id];
   if (!skill || !survivorRenewalAllowed(id) || we[id]?.kind !== "weapon" || typeof we[id].create !== "function") return false;
-  if (survivorNativeSupportIds.has(id)) return true;
+  if (skill.kind==="highSupport"||survivorNativeSupportIds.has(id)) return true;
   return ["steal","mug","potionPitcher","bladeStop","steelBody","lexDivina","signumCrucis","suffragium","statusRecovery","selfSong","starFusion","starComfort","tumble","kickStance","mildWind","esSupport","heal","provoke","decreaseAgi","coin","increasing","sight","ruwach","falconDetect","trapRemove","classSpirit","sightBlaster","quagmire","iceWall","suiton","shadowLeap","ninjaSoul","mirrorImage","cracker","pneuma","hunterTrap","autoGuard","shrink","defender","twohandQuicken","onehandQuicken","advancedAdrenaline","adjustment","madnessCancel","magicalBullet","gatlingFever","hammerFall","weaponPerfection","maximizeWeapon","adrenaline","overthrust","enchantPoison","aspersio","elementalEndow","armorEndow","elementField","magicRod","endure","energyCoat","hindsight","enemyElement","stoneCurse","dispell","spellbreaker","poisonReact","detoxify","cure","loud","gloria","impositio","kyrie","lexAeterna"].includes(skill.kind);
 }
 function survivorConfiguredSupportRanks(character, weaponType, shield) {
@@ -4205,7 +4287,7 @@ function survivorConfiguredSupportRanks(character, weaponType, shield) {
   return ranks;
 }
 function survivorSupportPreferenceKey(character){
-  return character?.id&&character?.job?character.id+"-"+character.job:null;
+  return character?.id&&character?.job?character.id+"-"+(character.advanced?"high-"+character.rebirthJob+"-":"")+(character.emperor?"star_emperor":character.job):null;
 }
 function survivorSupportSelection(character,ranks){
   const key=survivorSupportPreferenceKey(character);

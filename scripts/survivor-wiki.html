@@ -86,7 +86,7 @@ function summary(t,r){
  if(t==='maps')return range(r);
  if(t==='mobs')return 'Lv.'+r.lv+' · '+elem(r);
  if(t==='skills')return 'Lv.'+r.max;
- if(t==='classes')return r.parent?db.classes[r.parent].name+' 50':'初始職業';
+ if(t==='classes')return r.parent?db.classes[r.parent].name+' '+(r.gate||'Job 40'):'初始職業';
  return [r.weaponType??r.slot,r.gearLevel].filter(Boolean).join(' · ');
 }
 function tile(t,k,sub){
@@ -111,7 +111,7 @@ function mobPage(r){
  return hero(r,'Lv.'+r.lv+' · '+r.en+' #'+r.num,r.size+' · '+r.race+' · '+elem(r))+
  values([['基礎 HP',fmt(r.hp)],['DEF',r.def],['MDEF',r.mdef],['Base EXP',fmt(r.base)],['Job EXP',fmt(r.job)]])+
  '<p class="muted">基礎值會受難度、出現時間與菁英加成影響。</p>'+
- '<div class="line"><label>角色 Base Lv. <input id="level" type="number" min="1" max="99" value="'+Math.min(99,r.lv)+'" style="width:80px"></label><b id="earned"></b></div>'+
+ '<div class="line"><label>角色 Base Lv. <input id="level" type="number" min="1" max="275" value="'+Math.min(275,r.lv)+'" style="width:80px"></label><b id="earned"></b></div>'+
  title('各屬性攻擊對此魔物的傷害')+values(elements.map(k=>{const n=db.table[r.rank][k][r.element];return [el(k),n+'%',rateClass(n)]}))+
  title('卡片與裝備掉落')+grid(r.drops.map(d=>tile(d.type,d.key,summary(d.type,db[d.type][d.key])+' · '+d.rate/100+'%')))+
  title('出沒地圖')+grid(where(id).map(([k,m])=>tile('maps',k,m.region+' · '+(m.normal.includes(id)?range(m):'終局首領'))));
@@ -124,17 +124,17 @@ function itemPage(r){
 }
 function classPage(r){
  const next=entries(db.classes).filter(([,c])=>c.parent===id);
- return hero(r,r.parent?'轉職職業':'初始職業',r.parent?'前置職業　'+db.classes[r.parent].name+' Job Lv.50':'創角時可選擇 · 起始 Job Lv.11')+
- '<div class="line"><a href="talents.html#'+id+'">開啟技能配點模擬器 →</a></div>'+
- (r.parent?grid([tile('classes',r.parent,'前置職業 · 保留所學技能')]):next.length?grid(next.map(([k])=>tile('classes',k,'Job Lv.50 可轉職'))):'')+
- title('升級所需經驗')+'<div class="line"><label>Base <select id="baseLv"></select></label><label>Job <select id="jobLv"></select></label></div><p id="cost"></p>'+
+ return hero(r,r.parent?'轉職職業':'初始職業',r.parent?'前置職業　'+db.classes[r.parent].name+' '+(r.gate||'Job Lv.40'):'創角時可選擇 · 起始 Job Lv.11')+
+ (r.gate?note('請在角色職業頁配點，轉職由城鎮的轉職天使辦理。'):'<div class="line"><a href="talents.html#'+id+'">開啟技能配點模擬器 →</a></div>')+
+ (r.parent?grid([tile('classes',r.parent,'前置職業')]):'')+(next.length?grid(next.map(([k,j])=>tile('classes',k,j.gate||'Job Lv.40 可轉職'))):'')+
+ title('升級所需經驗')+'<div class="line"><label>職階 <select id="curve"><option value="">本職</option><option value="highFirst">進階一轉</option><option value="highSecond">進階二轉</option><option value="star_emperor">三轉／拳皇</option><option value="sky_emperor">四轉／天帝</option></select></label><label>Base <select id="baseLv"></select></label><label>Job <select id="jobLv"></select></label></div><p id="cost"></p>'+
  title('本職技能')+grid(r.skills.map(k=>tile('skills',k)));
 }
 function skillPage(r){
  return hero(r,'技能 · '+r.key,'最高等級 '+r.max+(r.automatic?' · 達成前置自動學滿，免技能點':''))+
  '<div class="line"><label>技能等級 <select id="skillLv"></select></label></div><p id="effect"></p>'+(r.note?note(r.note):'')+
  r.jobs.map(k=>title(db.classes[k].name+' · 前置技能')+(r.requires[k].length?grid(r.requires[k].map(([skill,n])=>tile('skills',skill,'需 Lv.'+n))):'<p>沒有前置技能</p>')+
- '<div class="line"><a href="#classes/'+k+'">查看職業</a><a href="talents.html#'+k+'">模擬配點 →</a></div>').join('');
+ '<div class="line"><a href="#classes/'+k+'">查看職業</a>'+(db.classes[k].gate?'':'<a href="talents.html#'+k+'">模擬配點 →</a>')+'</div>').join('');
 }
 function chart(r){
  return hero(r,'屬性相剋','左側為攻擊屬性，上方為目標屬性。數值為傷害百分比。')+
@@ -152,9 +152,9 @@ function guide(r){
  };
  return hero(r,'Survivor','單人版遊戲指南')+sections[id].map((s,n)=>title('0'+(n+1))+'<p>'+esc(s)+'</p>').join('');
 }
-function levelSelect(key,count,initial,change){
- const node=$(key);
- for(let i=1;i<=count;i++)node.add(new Option('Lv.'+i,i,false,i===initial));
+function levelSelect(key,count,initial,change,min=1){
+ const node=$(key);node.replaceChildren();
+ for(let i=min;i<=count;i++)node.add(new Option('Lv.'+i,i,false,i===initial));
  node.onchange=change;
 }
 function controls(r){
@@ -163,14 +163,21 @@ function controls(r){
    levelSelect('#skillLv',r.max,1,show);show();
  }
  if(type==='classes'){
-   const show=()=>$('#cost').textContent='升至下一級需要 Base '+fmt(db.base[$('#baseLv').value-1])+' EXP · Job '+fmt(r.costs[$('#jobLv').value-1])+' EXP';
-   levelSelect('#baseLv',db.base.length,1,show);levelSelect('#jobLv',r.costs.length,r.parent?1:11,show);show();
+   const curve=$('#curve');curve.value=r.curve||'';
+   curve.onchange=()=>{
+     const key=curve.value||r.curve,costs=db.curves[key]||r.costs;
+     const show=()=>$('#cost').textContent='升至下一級需要 Base '+fmt(db.base[$('#baseLv').value-1])+' EXP · Job '+fmt(costs[$('#jobLv').value-1])+' EXP';
+     const start=key==='sky_emperor'?200:key==='star_emperor'?99:1;
+     const cap=start===200?275:start===99?200:99;
+     levelSelect('#baseLv',cap-1,start,show,start);
+     levelSelect('#jobLv',costs.length,key||r.parent?1:11,show);show();
+   };curve.onchange();
  }
  if(type==='mobs'){
    const node=$('#level');
    node.oninput=()=>{
-     if(!node.value||!node.validity.valid){$('#earned').textContent='請填 1～99 級';return}
-     const rate=db.penalties[200+r.lv-Number(node.value)];
+     if(!node.value||!node.validity.valid){$('#earned').textContent='請填 1～275 級';return}
+     const rate=db.penalties[275+r.lv-Number(node.value)];
      const exp=n=>n>0?Math.max(1,Math.floor(n*rate/100)):0;
      $('#earned').textContent=rate+'% · Base +'+fmt(exp(r.base)+r.mvp)+' · Job +'+fmt(exp(r.job))+'（未加成）';
    };node.oninput();

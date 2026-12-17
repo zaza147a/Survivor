@@ -19,6 +19,8 @@ SUITES = [
     "scripts/test-survivor-taiwan-renewal.mjs",
     "scripts/test-survivor-renewal-mvp-scheduler.mjs",
     "scripts/test-survivor-job-skills.mjs",
+    "scripts/test-survivor-upper.mjs",
+    "scripts/test-survivor-upper-damage.mjs",
 ]
 
 

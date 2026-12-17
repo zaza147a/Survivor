@@ -1,0 +1,297 @@
+// Run against a prepared solo site. Isolate the roster in a fresh Chromium context.
+import {upperRoutes} from "./survivor-ro-job-progress.mjs";
+import {createRequire} from "node:module";
+import {readFileSync,existsSync} from "node:fs";
+import {resolve} from "node:path";
+import assert from "node:assert/strict";
+const {chromium}=createRequire(import.meta.url)("playwright");
+const root=resolve(process.argv[2]);
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+try{
+ const upper=process.argv.includes("--upper");
+ const p=await browser.newPage({locale:"zh-TW"});
+ const errors=[];
+ p.on("pageerror",e=>{errors.push(e.message);console.error(e.message)});
+ await p.route("**/*",async route=>{
+   const u=new URL(route.request().url()),path=resolve(root,"."+u.pathname);
+   if(u.hostname!=="localhost"||!path.startsWith(root+"/")||!existsSync(path))return route.abort();
+   if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
+   const src=readFileSync(path,"utf8"),start=src.lastIndexOf("LV().catch("),end=src.indexOf(";export{",start);
+   assert.ok(start>0&&end>start);
+   const adapters=readFileSync(new URL("native-simulation-api.js",import.meta.url),"utf8").replaceAll("coffeeUseJob","svCoreUseJob");
+   const client=(src.slice(0,start)+"Promise.resolve()"+src.slice(end))
+     .replace('new UE(this.map,document.getElementById("stage"))','new NativeWorld(this.map)')
+     .replace('new _T(this.map),this.mapEffects=new yN(this.map)','new NativeWorld(this.map),this.mapEffects=new NativeWorld(this.map)')
+     .replace('this.player=new fc(t,s)','this.player=new NativeAvatar(t,s)');
+   await route.fulfill({contentType:"text/javascript",body:client+"\n"+adapters+"\n;await ("+setup.toString()+")();"+(upper?readFileSync(new URL("upper-battle-probe.js",import.meta.url),"utf8"):"")});
+ });
+ async function setup(){
+   Eo({lang:"zh-TW"});survivorMount();
+   const json=async path=>(await fetch("assets/"+path)).json();
+   re.manifest=await json("manifest.json");re.icons=new Map(Object.entries(re.manifest.icons));survivorRegisterSourceSkills();
+   const m=await json("maps/endless/map.json");
+   const mask=new Uint8Array(await (await fetch("assets/maps/endless/"+m.collision.file)).arrayBuffer());
+   re.maps.set(pt.prontera.map,{...m,walk:{...m.collision,mask},warps:[],fires:[],lights:[],name:"endless",ambient:null});
+   const dirs=Array.from({length:8},()=>Array(128).fill(Mn.EMPTY));
+   const sheet={loaded:true,textures:[Mn.EMPTY],frames:[],action:()=>({delay:100,dirs,sounds:{}})};
+   re.sheet=re.sheetInfo=()=>sheet;re.loadSheets=async()=>{};Is.prototype.setStageMood=()=>{};
+   const id="test-high",read=()=>st(id);
+   window.qa={
+     start(job){
+       const c={...survivorPreviewCharacter(job),id,level:99,jobLevel:50,starterGiven:true,record:{runs:0,totalKills:0,bestTime:0,bestLevel:0,bestKills:0}};
+       if(secondParents[job])c.jobProgress={[secondParents[job]]:{level:50,skills:{}}};
+       sd([c]);Yo({inventory:c.inventory,cards:{},materials:{},zeny:123});
+       survivorJobAngel(id);
+       return survivorFreeStats(read());
+     },
+     fourthKeys(){
+       return Object.values(survivorUpperData).filter(s=>s.tier===4&&s.owner===read().upperJob).map(s=>s.key);
+     },
+     savedSkill(key){
+       const c=read(),tree=survivorHighTree(c);
+       const row=tree.jobs[c.emperor?"star_emperor":c.rebirthJob].skills.find(s=>s.key===key);
+       return c.roSkills[row.id]??0;
+     },
+     panel(){LG(id,{})},
+     traits(){
+       const c=read(),load=survivorRenewalLoadout(c);
+       return [traitAllocation(c).free,load.traits,load.castHeal.healRate];
+     },
+     npc(){survivorJobAngel(id)},
+     equipped(){const c=read();return Object.values(c.equipped).filter(Boolean).every(uid=>c.inventory.some(item=>item.uid===uid))},
+     info(){const c=read();return [progressionJob(c),c.advanced,c.level,c.jobLevel,Wi(c),survivorFreeStats(c),c.rebirths??0]},
+     tree(){const active=read();survivorRenderSkillTree(active,next=>io(Object.assign(active,next)))},
+     upper(){const c=read();return [Ju(c),c.level,c.jobLevel,Wi(c),survivorBody(c)]},
+     grow(to){
+       const c=read(),xp=new Iw(c);
+       let base=0,job=0;
+       for(let i=c.level;i<to;i++)base+=Zr(i,c);
+       for(let i=c.jobLevel;i<Wi(c);i++)job+=xh(i,c);
+       xp.kill(c.level,base,job);
+       Rw(c,{jobExp:xp.job,baseExp:xp.base,level:1,time:1,kills:1,stage:"prontera",loot:[],cards:[],skipped:true});
+       return [xp.level,read().level,xp.jobLevel,read().jobLevel];
+     },
+     level(to){
+       const c=read(),xp=new Iw(c);
+       let amount=0;for(let i=c.jobLevel;i<to;i++)amount+=xh(i,c);
+       xp.kill(99,0,amount);
+       Rw(c,{jobExp:xp.job,baseExp:0,level:1,time:1,kills:1,stage:"prontera",loot:[],cards:[],skipped:true});
+       return [xp.jobLevel,read().jobLevel];
+     },
+     battle(){
+       const c=read(),tree=survivorHighTree(c),result=[];
+       for(const {id,key,max} of survivorHighData.jobs[progressionJob(c)]){
+         const learned=learnJobSkill(tree,structuredClone(c),key,max,true);
+         if(!learned||!survivorEquipPreviewWeapons(learned,[id]))throw Error(key+" setup");
+         const load=yg(learned),kind=survivorRenewal[id].kind;
+         if(kind==="highUtility"){result.push([key,learned.roSkills[id]===max]);continue}
+         const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
+         const game=new Is(app,Oc(learned),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
+         game.spawnHold=true;game.god=true;game.expNext=1e12;
+         game.walk.walkable=game.walk.lineClear=()=>true;
+         const e=game.spawnEnemy("lunatic",game.mobHp,false,{x:game.player.x+26,y:game.player.y});
+         e.hp=e.maxHp=1e8;
+         if(kind==="attack"&&!game.weapons.some(w=>w.id===id))game.addWeapon(id,false);
+         const opener={SJ_SOLARBURST:"ro_sj_prominencekick",SJ_FULLMOONKICK:"ro_sj_newmoonkick",SJ_FALLINGSTAR:"ro_sj_flashkick"}[key];
+         if(opener&&!game.weapons.some(w=>w.id===opener))game.addWeapon(opener,false);
+         const damage=game.damageEnemy.bind(game);
+         let hit=false,ok=false;
+         game.damageEnemy=(target,value,meta)=>{const hp=target.hp;damage(target,value,meta);if(meta?.src===id&&hp>target.hp)hit=true};
+         for(let i=0;i<600;i++){
+           e.x=game.player.x+26;e.y=game.player.y;game.tick(1/30);
+           if(hit||game.survivorRenewalBuffs?.has(id)||key==="PA_SACRIFICE"&&game.highSacrifice||key==="ST_FULLSTRIP"&&e.weak||key==="ASC_KATAR"&&game.stats.ext.highKatar>1)ok=true;
+         }
+         result.push([key,ok,ok?null:[game.basicAttack,game.weapons.map(w=>w.id).join(","),load.weapon?.wtype,game.state,game.time,game.survivorAttackReadyAt,e.dead]]);game.destroy();
+       }
+       return result;
+     }
+   };
+ }
+ const open=async()=>{await p.goto("http://localhost/index.html");await p.waitForFunction(()=>!!window.qa)};
+ const click=async label=>p.locator("#npc-options").getByText(label,{exact:true}).last().evaluate(el=>el.click());
+ const select=async value=>{
+   await p.evaluate(()=>qa.tree());
+   await p.locator(".ro-jobs select").evaluate((el,v)=>{el.value=v;el.onchange()},value);
+   return p.locator(".ro-jobs button").evaluate(el=>{const enabled=!el.disabled;el.click();return enabled});
+ };
+ const finish=async (third,fourth,body)=>{
+   const promote=async name=>{
+     await p.evaluate(()=>qa.npc());await click("轉為"+name);await click("確認轉職");await open();
+   };
+   if(third){
+     await promote(third);
+     assert.deepEqual((await p.evaluate(()=>qa.upper())).slice(0,4),[third,99,1,70]);
+   }
+   assert.deepEqual(await p.evaluate(()=>qa.grow(200)),[200,200,70,70]);
+   await promote(fourth);
+   assert.deepEqual(await p.evaluate(()=>qa.upper()),[fourth,200,1,60,body]);
+   assert.deepEqual(await p.evaluate(()=>qa.grow(275)),[275,275,60,60]);
+   await open();
+   assert.deepEqual(await p.evaluate(()=>qa.upper()),[fourth,275,60,60,body]);
+   await p.evaluate(()=>qa.tree());
+   const keys=await p.evaluate(()=>qa.fourthKeys());
+   const chosen=await p.evaluate(keys=>{
+     for(const key of keys){
+       const button=Array.from(document.querySelectorAll('#cp-trees [data-skill-key="'+key+'"] button')).at(-1);
+       if(button&&!button.disabled){button.click();return key}
+     }
+   },keys);
+   assert.ok(chosen,"no learnable skill for "+fourth);
+   await open();
+   assert.equal(await p.evaluate(key=>qa.savedSkill(key),chosen),1);
+   console.log(fourth,"275/60",chosen);
+ };
+ if(upper){
+   await open();await p.waitForFunction(()=>!!window.upperProbe);
+   const results=[];
+   for(const [route,jobs] of Object.entries(upperRoutes)){
+     const batch=await p.evaluate(args=>window.upperProbe(...args),[route,...jobs]);
+     const failures=batch.filter(row=>row[1]==="FAIL");
+     console.log(route,batch.length,"failed",failures.length,JSON.stringify(failures));results.push(...batch);
+   }
+   assert.equal(results.length,195);
+   assert.deepEqual(results.filter(row=>row[1]==="FAIL"),[]);
+   assert.deepEqual(errors,[]);
+   console.log("UPPER_BATTLE_OK",results.length);
+   await p.goto("http://localhost/wiki.html#classes/sky_emperor");
+   assert.match(await p.locator("article").innerText(),/天羅萬象/);
+   await p.locator('article a[href="#skills/ro_ske_all_in_the_sky"]').first().click();
+   await p.waitForSelector("#effect");
+   assert.match(await p.locator("#effect").innerText(),/70 AP/);
+   const rows=Object.values(JSON.parse(readFileSync(new URL("survivor-upper.json",import.meta.url),"utf8")));
+   const failed=await p.evaluate(rows=>rows.filter(row=>{
+     const skill=db.skills[row.id];
+     return !skill||skill.descriptions.length!==row.max||!skill.image||
+       skill.descriptions.some(text=>!text||/undefined|NaN/.test(text))||
+       !skill.jobs.every(job=>skill.requires[job].length===Object.keys(row.requires).length);
+   }).map(row=>row.key),rows);
+   assert.deepEqual(failed,[]);
+   assert.deepEqual(errors,[]);
+   console.log("UPPER_WIKI_OK",rows.length);
+   if(process.argv.includes("--bosses")){
+     await open();await p.waitForFunction(()=>!!window.upperProbe);
+     const attacks=results.filter(row=>row[1]==="attack").length;
+     assert.equal(attacks,95);
+     const catalog=JSON.parse(readFileSync(new URL("survivor-renewal-monsters.json",import.meta.url))).monsters;
+     const {table}=JSON.parse(readFileSync(new URL("survivor-renewal-attributes.json",import.meta.url)));
+     const fireTargets={golden_thief_bug:1086,moonlight:1150};
+     for(const boss of ["orc_hero","eddga","golden_thief_bug","orc_lord","kraken","moonlight","drake","amon_ra"]){
+       const runs=[];
+       for(const [route,jobs] of Object.entries(upperRoutes)){
+         runs.push(...await p.evaluate(args=>window.upperProbe(...args),[route,...jobs,boss]));
+       }
+       const failed=runs.filter(row=>row[1]==="FAIL");
+       console.log(boss,runs.length,"fail",JSON.stringify(failed),"zero",runs.filter(row=>row[6]===0).map(row=>row[0]));
+       assert.equal(runs.length,attacks);
+       if(failed.length)process.exitCode=1;
+       const monster=catalog[fireTargets[boss]];
+       if(monster)assert.equal(table[monster.ElementLevel].Fire[monster.Element],0);
+       assert.deepEqual(runs.filter(row=>row[6]===0).map(row=>row[0]).sort(),
+         monster?["ABC_ABYSS_FLAME","ABC_ABYSS_STRIKE"]:[],boss);
+     }
+     assert.deepEqual(errors,[]);
+   }
+ }else{
+ const all=[];
+ // Exercise the real character panel before running the promotion matrix.
+ await open();
+ await p.evaluate(()=>qa.start("star_gladiator"));
+ await click("進階拳皇");await click("拳皇");await click("確認進階");
+ await p.evaluate(()=>{qa.grow(200);qa.npc()});
+ await click("轉為天帝");await click("確認轉職");await open();
+ await p.evaluate(()=>qa.panel());
+ const traitClick=label=>p.locator('#cp-traits button[aria-label="'+label+'"]').evaluate(el=>el.click());
+ await traitClick("POW 最大");
+ assert.equal((await p.evaluate(()=>qa.traits()))[0],0);
+ await traitClick("POW -1");
+ await traitClick("CON +1");
+ await open();
+ const [free,bonuses]=await p.evaluate(()=>qa.traits());
+ assert.equal(free,0);assert.equal(bonuses.atk,30);assert.equal(bonuses.patk,2);assert.equal(bonuses.accuracy,2);
+ await p.evaluate(()=>{qa.grow(275);qa.panel()});
+ for(const key of ["SPL","STA","WIS","CRT"])await traitClick(key+" +10");
+ const [left,stats,heal]=await p.evaluate(()=>qa.traits());
+ assert.equal(left,245);assert.equal(stats.matk,50);assert.equal(stats.smatk,3);
+ assert.equal(stats.res,25);assert.equal(stats.mres,25);assert.equal(stats.crate,3);assert.equal(heal,1.1);
+ console.log("TRAIT_PANEL_OK");
+
+ await open();
+ await p.evaluate(()=>qa.start("swordsman"));
+ assert.equal(await p.locator("#npc-name").textContent(),"轉職天使");
+ await click("轉為騎士");await click("返回");
+ await click("轉為騎士");await click("確認轉職");
+ assert.deepEqual((await p.evaluate(()=>qa.info())).slice(0,5),["knight",false,99,1,50]);
+ assert.equal(await select("swordsman"),true);
+ assert.equal(await select("knight"),true);
+ for(const [job,base,title] of [["knight","swordsman","騎士領主"],["crusader","swordsman","聖殿十字軍"],["hunter","archer","神射手"],["rogue","thief","神行太保"],["assassin","thief","十字刺客"]]){
+   await open();
+   const points=await p.evaluate(b=>qa.start(b),job);
+   await click("轉生");await click(title);await click("確認轉生");
+   const info=()=>p.evaluate(()=>qa.info());
+   assert.deepEqual(await info(),[base,true,99,1,50,points+100,1]);
+   assert.deepEqual(await p.evaluate(()=>qa.level(49)),[49,49]);
+   assert.equal(await select("high:"+job),false);
+   await p.evaluate(()=>qa.npc());
+   assert.equal(await p.locator("#npc-options button").count(),1);
+   assert.match(await p.locator("#npc-text").innerText(),/還差 1 級/);
+   await click("離開");
+   assert.deepEqual(await p.evaluate(()=>qa.level(50)),[50,50]);
+   assert.equal(await select("high:"+job),false);
+   await p.evaluate(()=>qa.npc());
+   await click("轉為"+title);await click("確認轉職");
+   assert.ok(await p.evaluate(()=>qa.equipped()),"Missing starter equipment for "+job);
+   assert.deepEqual(await info(),[job,true,99,1,70,points+100,1]);
+   assert.deepEqual(await p.evaluate(()=>qa.level(70)),[70,70]);
+   await open();await p.evaluate(()=>qa.tree());
+   assert.ok((await p.locator("#cp-trees").innerText()).includes(title));
+   const batch=await p.evaluate(()=>qa.battle());all.push(...batch);console.log(job,batch);
+   const key=batch[0][0];
+   const button=p.locator('[data-skill-key="'+key+'"] button').last();
+   assert.ok(await button.isEnabled());
+   await button.evaluate(el=>el.click());
+   await open();
+   assert.equal(await p.evaluate(key=>qa.savedSkill(key),key),1);
+   if(job==="knight"){
+     assert.equal(await select("high:swordsman"),true);
+     await p.evaluate(()=>qa.tree());
+     assert.ok(await p.locator('[data-skill-key="SM_MAGNUM"] button').first().isDisabled());
+   }
+   assert.equal(await select(base),true);
+   assert.deepEqual(await info(),[base,false,99,50,50,points,1]);
+   assert.equal(await select("high:"+job),true);
+   assert.deepEqual(await info(),[job,true,99,70,70,points+100,1]);
+   assert.equal(await p.evaluate(key=>qa.savedSkill(key),key),1);
+   if(job==="knight"){
+     assert.equal(await select(base),true);
+     await p.evaluate(()=>qa.npc());
+     await click("轉為十字軍");await click("確認轉職");
+     await p.evaluate(()=>{qa.level(50);qa.npc()});
+     await click("轉生");await click("聖殿十字軍");await click("確認轉生");
+     assert.deepEqual(await info(),[base,true,99,1,50,points+100,2]);
+     await open();assert.equal(await select("high:knight:knight"),true);
+     assert.deepEqual(await info(),[job,true,99,70,70,points+100,2]);
+     assert.equal(await p.evaluate(key=>qa.savedSkill(key),key),1);
+   }
+   await finish(...{
+     knight:["盧恩騎士","盧恩龍爵","dragon_knight"],crusader:["皇家禁衛隊","帝國聖衛軍","imperial_guard"],
+     hunter:["遊俠","風鷹狩獵者","windhawk"],rogue:["魅影追蹤者","深淵追跡者","abyss_chaser"],
+     assassin:["十字斬首者","十字影武","shadow_cross"]
+   }[job]);
+ }
+ await open();
+ const points=await p.evaluate(()=>qa.start("star_gladiator"));
+ await click("進階拳皇");await click("拳皇");await click("確認進階");
+ assert.deepEqual(await p.evaluate(()=>qa.info()),["star_emperor",false,99,1,70,points,0]);
+ assert.deepEqual(await p.evaluate(()=>qa.level(70)),[70,70]);
+ await open();await p.evaluate(()=>qa.tree());
+ const batch=await p.evaluate(()=>qa.battle());all.push(...batch);console.log("star_emperor",batch);
+ await p.locator('[data-skill-key="SJ_LIGHTOFMOON"] button').last().evaluate(el=>el.click());
+ await open();assert.equal(await p.evaluate(()=>qa.savedSkill("SJ_LIGHTOFMOON")),1);
+ assert.equal(await select("star_gladiator"),true);
+ assert.deepEqual(await p.evaluate(()=>qa.info()),["star_gladiator",false,99,50,50,points,0]);
+ assert.equal(await select("star_emperor"),true);
+ assert.deepEqual(await p.evaluate(()=>qa.info()),["star_emperor",false,99,70,70,points,0]);
+ await finish(null,"天帝","sky_emperor");
+ assert.deepEqual(errors,[]);assert.equal(all.length,45);assert.deepEqual(all.filter(([,ok])=>!ok),[]);
+ }
+}finally{await browser.close()}
