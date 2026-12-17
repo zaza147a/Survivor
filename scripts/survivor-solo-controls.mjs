@@ -197,10 +197,48 @@ export function readSoloSettings(storage) {
 }
 
 // Track one visible shooter through a crowd. Avoid scanning the full area every frame.
+// Traverse every crossed cell, including both neighbours at a diagonal corner.
+// Sampling at fixed distances can miss a thin slice of a blocked cell.
+export function soloGridClear(walk,size,x,y,tx,ty){
+  if(![x,y,tx,ty,size].every(Number.isFinite)||size<=0||!walk.walkable(x,y)||!walk.walkable(tx,ty))return false;
+  let col=Math.floor(x/size),row=Math.floor(y/size);
+  const endX=Math.floor(tx/size),endY=Math.floor(ty/size);
+  const sx=Math.sign(tx-x),sy=Math.sign(ty-y),dx=Math.abs(tx-x),dy=Math.abs(ty-y);
+  const open=(c,r)=>c>=0&&r>=0&&c<walk.w&&r<walk.h&&walk.mask[r*walk.w+c]===1;
+  while(col!==endX||row!==endY){
+    const a=col===endX?Infinity:Math.abs((col+(sx>0?1:0))*size-x)*dy;
+    const b=row===endY?Infinity:Math.abs((row+(sy>0?1:0))*size-y)*dx;
+    if(a<=b&&!open(col+sx,row))return false;
+    if(b<=a&&!open(col,row+sy))return false;
+    if(a<=b)col+=sx;
+    if(b<=a)row+=sy;
+    if(a===b&&!open(col,row))return false;
+  }
+  return true;
+}
+function visiblePoint(walk,p,x,y){
+  const clear=walk?.impactClear??walk?.lineClear;
+  return !clear||clear.call(walk,p.x,p.y,x,y);
+}
+export function soloChestPoint(game,x,y){
+  const {walk,player:p}=game;
+  if(!walk||!p||visiblePoint(walk,p,x,y))return [x,y];
+  // Keep the chest on the player's side of the first wall.
+  let lo=0,hi=1;
+  const dx=x-p.x,dy=y-p.y;
+  for(let i=0;i<12;i++){
+    const t=(lo+hi)/2;
+    if(visiblePoint(walk,p,p.x+dx*t,p.y+dy*t))lo=t;
+    else hi=t;
+  }
+  const t=Math.max(0,lo-12/Math.max(1,Math.hypot(dx,dy)));
+  return [p.x+dx*t,p.y+dy*t];
+}
+const pursuing=new WeakMap(),ignoredUntil=new WeakMap();
 const hunting = new WeakMap();
 function shooter(game, isRanged) {
   const {player, time} = game;
-  const visible = e => !game.walk?.lineClear || game.walk.lineClear(player.x,player.y,e.x,e.y);
+  const visible = e => visiblePoint(game.walk,player,e.x,e.y);
   const alive = e => !e.dead && !e.removed && !(e.hiddenUntil > time) && !(e.hp <= 0);
   const distance = e => Math.hypot(e.x-player.x,e.y-player.y);
   const state = hunting.get(game);
@@ -237,7 +275,7 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
     const enemies = game.enemiesInRadius(player.x, player.y, 150);
     let danger = ZERO, closest = 105;
     for (const enemy of enemies) {
-      if (enemy.dead) continue;
+      if (enemy.dead || !visiblePoint(game.walk,player,enemy.x,enemy.y)) continue;
       const dx = player.x - enemy.x, dy = player.y - enemy.y;
       const distance = Math.hypot(dx, dy);
       if (distance < closest) {
@@ -245,15 +283,23 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
         danger = normalized(dx, dy);
       }
     }
-    let loot = ZERO, lootDistance = 300;
+    let loot = ZERO, lootDistance = 300, chosen;
+    const last=pursuing.get(game);
     for (const pickup of game.pickups) {
       if (pickup.dead) continue;
       const distance = Math.hypot(pickup.x - player.x, pickup.y - player.y);
-      if (distance < lootDistance) {
+      if (distance < lootDistance && !(ignoredUntil.get(pickup)>game.time) && visiblePoint(game.walk,player,pickup.x,pickup.y)) {
+        if(game.walk&&last?.pickup===pickup&&game.time-last.at>=1.5&&distance>last.distance-6){
+          ignoredUntil.set(pickup,game.time+5);
+          continue;
+        }
+        chosen=pickup;
         lootDistance = distance;
         loot = normalized(pickup.x - player.x, pickup.y - player.y);
       }
     }
+    if(!chosen||closest<105)pursuing.delete(game);
+    else if(chosen!==last?.pickup||lootDistance<=last.distance-6)pursuing.set(game,{pickup:chosen,distance:lootDistance,at:game.time});
     desired = closest < 105 && danger !== ZERO ? danger : loot !== ZERO ? loot : orbit;
   }
   for (const turn of [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2, Math.PI]) {

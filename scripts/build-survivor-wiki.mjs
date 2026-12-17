@@ -9,13 +9,13 @@ const src=readFileSync(file,'utf8'), start=src.lastIndexOf('LV().catch('), end=s
 assert(start>0&&end>start);
 const tmp=file+'.wiki-'+process.pid+'.mjs';
 writeFileSync(tmp,src.slice(0,start)+'Promise.resolve()'+src.slice(end)+
-  '\nexport const wiki={survivorMobRules,survivorMobLabels,survivorUpperData,survivorHighData,survivorRegisterHigh,re,survivorGearLabel,survivorGearCode,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
+  '\nexport const wiki={survivorMobRules,survivorMobLabels,survivorUpperData,survivorHighData,survivorRegisterHigh,re,survivorGearLabel,survivorGearCode,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,survivorMapBand,survivorMapLevel,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
 let q;
 try{q=(await import(pathToFileURL(tmp))).wiki}finally{unlinkSync(tmp)}
 q.Eo({lang:'zh-TW'});
 import {cardDropRate,equipmentDropRate} from './survivor-renewal-drops.mjs';
 import {upperRoutes,upperNames,advancedNames,secondParents} from './survivor-ro-job-progress.mjs';
-import {jobCap,baseCost,jobCost,expPercent} from './survivor-renewal-experience.mjs';
+import {expeditionExpRate,jobCap,baseCost,jobCost,expPercent} from './survivor-renewal-experience.mjs';
 const read=name=>readFileSync(resolve(root,name),'utf8');
 const manifest=JSON.parse(read('assets/manifest.json'));
 const {tree:{jobs}}=JSON.parse(read('talents.html').match(/id="catalog">(.+?)<\/script>/s)[1]);
@@ -38,7 +38,7 @@ function monster(id){
   const sprite=manifest.sprites[def.sprite??id],atlas=JSON.parse(read('assets/'+sprite));
   const image='assets/'+sprite.slice(0,sprite.lastIndexOf('/')+1)+atlas.image;
   const png=readFileSync(resolve(root,image));
-  const row=mobs[id]={name:q.d(def.name),en:m.Name,num:m.Id,lv:m.Level,hp:m.Hp,base:m.BaseExp,job:m.JobExp,mvp:m.MvpExp,def:m.Defense,mdef:m.MagicDefense,
+  const row=mobs[id]={name:q.d(def.name),en:m.Name,num:m.Id,lv:m.Level,hp:m.Hp,base:m.BaseExp,job:m.JobExp,mvp:m.MvpExp,capsule:!!m.Modes?.Mvp,def:m.Defense,mdef:m.MagicDefense,
     element:m.Element,rank:m.ElementLevel,race:races[m.Race],size:{Small:'小型',Medium:'中型',Large:'大型'}[m.Size],image,frame:atlas.frames[0].slice(0,4),width:png.readUInt32BE(16),height:png.readUInt32BE(20),drops:[]};
   row.attackRange=m.Ai===6?0:m.AttackRange;
   row.attackDelay=m.AttackDelay;
@@ -70,7 +70,7 @@ for(const region of new Set(q.survivorRegionCandidates.map(m=>m.region))){
     const key=region+'-'+m.id;
     const atlas="assets/atlas/"+m.id+".png";
     assert(existsSync(resolve(root,atlas)),atlas);
-    maps[key]={atlas,region:regions[region],code:m.id,name:m.name,range:m.range,normal:m.monsters.map(r=>r.id),finals};
+    maps[key]={atlas,band:q.survivorMapBand(q.survivorMapLevel(m)),mainLevel:q.survivorMapLevel(m),region:regions[region],code:m.id,name:m.name,range:m.range,normal:m.monsters.map(r=>r.id),finals};
     for(const row of [...m.monsters,...finals])monster(row.id);
   }
 }
@@ -121,7 +121,7 @@ const news=JSON.parse(src.split('const g3=')[1].split(',hV=g3,pV=g3')[0]);
 assert.equal(news,["## "+latest.date+" — "+latest.name,...Object.entries(latest.sections).flatMap(
   ([title,lines])=>["### "+title,...lines.map(line=>"- "+line)])].join("\n"),"Latest game news must match Wiki");
 assert(readFileSync(resolve(root,"index.html"),"utf8").includes('href="./wiki.html#updates"'));
-const data={updates,maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
+const data={expeditionExpRate,updates,maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
   base:Array.from({length:274},(_,i)=>baseCost(i+1,"dragon_knight")),
   curves:Object.fromEntries(["highFirst","highSecond","star_emperor","sky_emperor"].map(id=>[id,
     Array.from({length:jobCap(id)-1},(_,i)=>jobCost(i+1,id))])),

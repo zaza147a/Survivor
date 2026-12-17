@@ -609,3 +609,26 @@ test("hidden battles consume real steps once, respect pause, level choices and s
  show(false);drain();
  show(true);game.state="over";now+=10000;show(false);drain();assert.equal(ticks,980);
 });
+
+import {soloGridClear,soloChestPoint} from "./survivor-solo-controls.mjs";
+test("wall corners block impacts, chests stay on this side and smart movement abandons stuck drops",()=>{
+  const walk={w:5,h:5,mask:new Uint8Array(25).fill(1),
+    walkable(x,y){return x>=0&&y>=0&&x<100&&y<100&&this.mask[Math.floor(y/20)*5+Math.floor(x/20)]===1},
+    impactClear(...args){return soloGridClear(this,20,...args)},
+    resolve:(x,y,a,b)=>[a,b]};
+  walk.mask[1]=0;
+  assert.equal(walk.impactClear(10,10,30,30),false);
+  assert.equal(walk.impactClear(30,30,10,10),false);
+  assert.equal(walk.impactClear(10,10,30,31),true);
+  assert.equal(walk.impactClear(10,10,30,29),false);
+  const game={player:{x:10,y:10},walk,time:0,enemiesInRadius:()=>[],bounds:{x0:0,y0:0,x1:100,y1:100},pickups:[{x:50,y:10},{x:10,y:80}]};
+  const [x,y]=soloChestPoint(game,50,10);
+  assert.ok(x<20&&walk.walkable(x,y));
+  assert.deepEqual(soloChestPoint(game,10,80),[10,80]);
+  assert.equal(soloMovement(game,"smart").y,1);
+  game.pickups.push({x:90,y:95});
+  game.time=1.6;
+  assert.notEqual(soloMovement(game,"smart").y,1);
+  game.time=7;
+  assert.equal(soloMovement(game,"smart").y,1);
+});

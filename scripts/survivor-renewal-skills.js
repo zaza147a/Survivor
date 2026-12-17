@@ -189,6 +189,10 @@ function survivorSpreadKind(game, hit) {
 
 // Collect landed hits until the end of this simulation step. This lets an AoE
 // finish its direct hits before its outer splash can touch another target.
+function survivorImpactClear(game,x,y,tx,ty){
+  const check=game.walk?.impactClear??game.walk?.lineClear;
+  return !check||check.call(game.walk,x,y,tx,ty);
+}
 function survivorQueueSpread(game, enemy, hit, damage, attack) {
   const kind = survivorSpreadKind(game, hit);
   if (!kind || !(damage > 0)) return;
@@ -200,7 +204,7 @@ function survivorQueueSpread(game, enemy, hit, damage, attack) {
   }
   const previous = group.origins.get(enemy);
   if (previous) previous.attacks.push(attack);
-  else group.origins.set(enemy,{x:enemy.x,y:enemy.y,attacks:[attack]});
+  else group.origins.set(enemy,{x:enemy.x,y:enemy.y,playerX:game.player?.x,playerY:game.player?.y,attacks:[attack]});
 }
 function survivorFlushSpread(game) {
   const groups = game.survivorSpreads;
@@ -221,7 +225,8 @@ function survivorResolveSpread(game,src,{kind,scale,basic,origins}) {
   function eligible(e, p) {
     return !used.has(e) && !e.dead && !e.removed && !(e.hp <= 0) && !(e.hiddenUntil > game.time) &&
       (e.x-p.x)**2+(e.y-p.y)**2 <= radius**2 &&
-      (!game.walk?.lineClear || game.walk.lineClear(p.x,p.y,e.x,e.y));
+      survivorImpactClear(game,p.x,p.y,e.x,e.y) &&
+      (p.playerX===undefined||survivorImpactClear(game,p.playerX,p.playerY,e.x,e.y));
   }
   for (const origin of origins.values()) {
     if (canDraw()) {
@@ -3566,6 +3571,7 @@ function survivorMonkPriestAttack(game,weapon,skill,target,rank){
 function survivorPoisonFireField(game,weapon,skill,target,rank){
   if(!target||!Number.isFinite(target.x)||!Number.isFinite(target.y))return false;
   const id=weapon.id, poison=id==="venom_dust", {x,y}=target;
+  if(!survivorImpactClear(game,game.player.x,game.player.y,x,y))return false;
   const end=game.time+survivorRenewalValue(skill.duration,rank)/1000;
   const radius=(poison?48:80)*survivorAreaScale(game,weapon), interval=1;
   const fields=game.survivorPoisonFireFields??=new Map();
@@ -3583,7 +3589,7 @@ function survivorPoisonFireField(game,weapon,skill,target,rank){
     if(game.time>=end-1e-8){fields.delete(key);return;}
     const mod=weapon.mod(game);
     for(const enemy of new Set(game.enemiesInRadius(x,y,radius))){
-      if(enemy.dead||enemy.removed||enemy.hiddenUntil>game.time||Math.hypot(enemy.x-x,enemy.y-y)>radius)continue;
+      if(enemy.dead||enemy.removed||enemy.hiddenUntil>game.time||Math.hypot(enemy.x-x,enemy.y-y)>radius||!survivorImpactClear(game,x,y,enemy.x,enemy.y))continue;
       if(poison){
         if(enemy.def?.t3)continue;
         survivorEnvenomPoison(game,enemy,rank,()=>0,{chance:1,duration:survivorRenewalValue(skill.duration2,rank)/1000,source:id});

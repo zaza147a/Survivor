@@ -12,18 +12,30 @@ function survivorMvpCard(nativeId){
   if(card&&Zt[card])return {id:monster.Id,card};
 }
 
+function survivorCapsuleBadge(){
+  return `<span class="solo-capsules" title="每擊敗一隻 MVP 必得 1 顆，所有角色共用。尚未開放抽取。" style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:12px;white-space:nowrap;font-weight:bold;background:#fff3cf;color:#744308">MVP 轉蛋 × ${(Pt().mvpCapsules??0).toLocaleString()}</span>`;
+}
+function survivorCapsuleCount(kills,mvps){
+  const counts=new Map(kills);
+  for(const id of mvps??[])if(!counts.has(id))counts.set(id,1);
+  let n=0;
+  for(const [id,count] of counts)if(Number.isSafeInteger(count)&&count>0&&survivorMonsterCatalog[survivorMonsterMapping[id]]?.Modes?.Mvp)n+=count;
+  return n;
+}
 function survivorSettleMvpCards(character,result){
   if(character.dev||character.id==="dev"||result.skipped||!supportsTimedSoloExpedition(pt[result.stage]))return;
   const defeated=new Set(result.mvps??[]);
   for(const [id,count] of Object.entries(result.killsBy??{}))if(count>0)defeated.add(id);
   const bosses=[...defeated].map(survivorMvpCard).filter(Boolean);
-  if(!bosses.length)return;
+  const capsules=survivorCapsuleCount(Object.entries(result.killsBy??{}),result.mvps);
+  const rewards=capsules?{mvpCapsules:(Pt().mvpCapsules??0)+capsules}:{};
+  if(!bosses.length)return rewards;
   const {next,guaranteed}=settleMvpCards(Pt().mvpPity,bosses,result.cards);
   if(guaranteed.length){
     result.cards.push(...guaranteed);
     survivorPityAwards.set(result.cards,guaranteed);
   }
-  return next;
+  return {...rewards,mvpPity:next};
 }
 
 function survivorShowPity(box,nativeId,game){
@@ -60,8 +72,9 @@ function survivorBindLootPanel(){
       game.survivorLoot.preview={kept:plan.kept};
     }
     const totals=settled??retryLootSnapshot(previous,game,game.survivorLoot.preview);
+    const capsules=totals.capsules??((previous?.capsules??0)+survivorCapsuleCount(game.killsBy,game.mvpsKilled));
     summary.textContent=(settled?"已結算 "+totals.runs+" 場":"第 "+totals.runs+" 場進行中")+
-      " · 累積局外收入 "+totals.zeny.toLocaleString()+" Zeny"+
+      (capsules?" · MVP 轉蛋 × "+capsules:"")+" · 累積局外收入 "+totals.zeny.toLocaleString()+" Zeny"+
       (settled?"":" · 本場取得 "+runZenyIncome(game).toLocaleString()+"（1:1，開箱不扣）");
     if(!changed)return;
     const options=game.script?.survivorExpedition;
@@ -834,6 +847,7 @@ function survivorSettle(game, characterId, abandoned) {
   document.getElementById("solo-loot-result").hidden=!log||characterId==="dev";
   if(log&&!log.settled){
     log.settled=retryLootSnapshot(log.previous,game,survivorRunSales.get(game.runLoot));
+    log.settled.capsules=(log.previous?.capsules??0)+survivorCapsuleCount(game.killsBy,game.mvpsKilled);
     delete log.preview;
     log.previous=null;
   }
@@ -879,8 +893,51 @@ function survivorScheduleRetry() {
 }
 
 // Captain, map picker and combat all use the same verified source-map pool.
-function survivorStageInfo(stage){
-  const maps=survivorReadyMaps(stage);
+// Median of ordinary spawn weights. One map belongs to one band, regardless of its boss.
+function survivorMapLevel(map){
+  const rows=map.monsters.map(({id,weight})=>({level:survivorMonsterCatalog[survivorMonsterMapping[id]].Level,weight})).sort((a,b)=>a.level-b.level);
+  let left=rows.reduce((n,r)=>n+r.weight,0)/2;
+  return rows.find(row=>(left-=row.weight)<=0).level;
+}
+function survivorMapBand(level){
+  const min=1+20*Math.floor((level-1)/20);
+  return "Lv."+min+"–"+(min+19);
+}
+let survivorDeparturePool;
+function survivorMapPicker(onChange){
+  survivorDeparturePool=null;
+  const all=We.map(stage=>stage.season?[]:survivorReadyMaps(stage.id));
+  const rows=all.flat();
+  const levels=new Map(rows.map(m=>[m,survivorMapLevel(m)]));
+  const select=va("stg-level");
+  select.replaceChildren();
+  const groups=new Map();
+  for(const mvp of [false,true]){
+    const group=document.createElement("optgroup");
+    group.label=mvp?"有 MVP 的地圖":"所有地圖";
+    const pool=rows.filter(m=>!mvp||m.mvps.length);
+    if(!pool.length)continue;
+    const bands=new Set(pool.map(m=>levels.get(m)).sort((a,b)=>a-b).map(survivorMapBand));
+    for(const band of ["",...bands]){
+      const key=(mvp?"mvp":"all")+band;
+      const matches=pool.filter(m=>!band||survivorMapBand(levels.get(m))===band);
+      const selected=new Set(matches);
+      groups.set(key,all.map(maps=>maps.filter(m=>selected.has(m))));
+      group.append(new Option((mvp?"MVP · ":"")+(band||"全部等級")+"（"+matches.length+" 張）",key));
+    }
+    select.append(group);
+  }
+  const picker={maps:all};
+  select.value="all";
+  select.onchange=()=>{
+    picker.maps=groups.get(select.value);
+    onChange(picker.maps);
+    va("stg-list").scrollTo(0,0);
+    va("stg-list").querySelector(".sel")?.scrollIntoView({block:"nearest",inline:"nearest"});
+  };
+  return picker;
+}
+function survivorStageInfo(stage,maps=survivorReadyMaps(stage)){
   const finals=maps.flatMap(map=>sourceMapFinalCandidates(map).map(row=>({...row,map:map.name})));
   const mvps=finals.filter(row=>row.kind==="mvp");
   const named=[...mvps,...finals.filter(row=>row.kind==="boss")];
@@ -948,9 +1005,9 @@ function survivorMountDropTips(){
   document.addEventListener("scroll",close,true);
   window.addEventListener("resize",close);
 }
-function survivorStageDetail(stage,state){
-  const info=survivorStageInfo(stage.id);
-  const art=new URL("assets/atlas/"+survivorReadyMaps(stage.id)[0].id+".png",document.baseURI).href;
+function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
+  const info=survivorStageInfo(stage.id,maps);
+  const art=new URL("assets/atlas/"+maps[0].id+".png",document.baseURI).href;
   const icon=(id,size=1)=>{const img=Tt(id,size);return img?`<img src="${img}" alt="">`:""};
   const loot=survivorDropIcons(info.named.map(row=>row.id));
   const bosses=info.named.map(({id,kind,map})=>`<div class="stg-boss ${kind}" data-mob="${id}">
@@ -960,7 +1017,7 @@ function survivorStageDetail(stage,state){
   return `<div class="stg-banner" style="--art:url('${art}')">
     <span class="stg-banner-state ${state.cls}">${state.text}</span>
     <span class="stg-banner-mvp">${icon(info.face,2)}</span>
-    <div class="stg-banner-text"><b>${jo(stage.name)}</b><small>${jo(stage.place)}</small></div></div>
+    <div class="stg-banner-text"><b>${jo(stage.name)}</b><small>${jo(stage.place)} · ${maps.length} 張地圖</small></div></div>
     <div class="stg-sec"><div class="box-title">終局首領 · 10 分鐘</div>
     <div class="stg-bosses">${bosses}</div>
     <small>按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。</small></div>
@@ -971,7 +1028,8 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   const script = pt[stageId];
   const dialog = document.querySelector("#npc-text .diff");
   if (!dialog || !supportsTimedSoloExpedition(script)) return;
-  const sources = survivorReadyMaps(stageId);
+  const sources = survivorDeparturePool?.stage===stageId?survivorDeparturePool.maps:survivorReadyMaps(stageId);
+  survivorDeparturePool=null;
   if(!sources.length)return;
   const fields=document.createElement("div"),maps=document.createElement("select"),boss=document.createElement("select");
   const preview=document.createElement("small");
@@ -981,7 +1039,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   dropRow.className="stg-loots";dropRow.style.maxWidth="100%";
   const refreshDrops=()=>{
     const source=sources.find(row=>row.id===maps.value);
-    dropRow.innerHTML=survivorDropIcons([...source.monsters.map(row=>row.id),boss.value].filter(Boolean));
+    dropRow.innerHTML=(source.mvps.includes(boss.value)?"<strong>MVP 轉蛋 × 1（必掉）</strong>":"")+survivorDropIcons([...source.monsters.map(row=>row.id),boss.value].filter(Boolean));
   };
   atlas.append(mapImage,preview);
   const pity=document.createElement("div");
@@ -1020,7 +1078,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
     mapImage.src="assets/atlas/"+source.id+".png";
     mapImage.alt=source.name+"地圖";
     mapImage.className=source.id.startsWith("moc_prydn")?"nightmare":"";
-    preview.textContent=source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");
+    preview.textContent="主力 Lv."+survivorMapLevel(source)+" · "+source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");
     refreshPity();
     refreshDrops();
     remember();

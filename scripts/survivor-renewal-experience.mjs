@@ -219,6 +219,7 @@ export function advance(level,exp,gain,cost,cap){
   return [level,level>=cap?0:exp];
 }
 
+export const expeditionExpRate=5;
 export class CharacterExperience {
   constructor(character){
     this.jobId=character.upperJob??(character.emperor?"star_emperor":character.job);
@@ -237,11 +238,11 @@ export class CharacterExperience {
     [this.jobLevel,this.jobExp]=advance(this.startJobLevel,this.startJobExp,this.job,
       level=>jobCost(level,this.advanced?(secondParents[this.jobId]?"highSecond":"highFirst"):this.jobId),this.jobMax);
   }
-  kill(monsterLevel,baseReward,jobReward,mvpReward=0){
+  kill(monsterLevel,baseReward,jobReward,mvpReward=0,rate=1){
     const percent=expPercent(this.level,monsterLevel);
     // MVP EXP is a separate Base reward with no level penalty in this ruleset.
-    const baseGain=expGain(baseReward,percent)+mvpReward;
-    const jobGain=expGain(jobReward,percent);
+    const baseGain=(expGain(baseReward,percent)+mvpReward)*rate;
+    const jobGain=expGain(jobReward,percent)*rate;
     this.base+=baseGain;
     this.job+=jobGain;
     [this.level,this.exp]=advance(this.level,this.exp,baseGain,lv=>this.advanced&&lv<99?highBase[lv]:baseCost(lv,this.jobId),this.baseMax);

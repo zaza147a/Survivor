@@ -349,7 +349,7 @@ function survivorChooseWaveMonster(game,pool){
 """
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
-        'import {soloBlockedAspects,bindSoloControls,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
+        'import {soloGridClear,soloChestPoint,soloBlockedAspects,bindSoloControls,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
         'import {renewalMonsterRecord,renewalEffectiveMonsterStats,renewalAttributeRate} from "./survivor-renewal-stats.mjs";\n'
         "const survivorMonsterCatalog = "
         + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"], ensure_ascii=False, separators=(",", ":"))
@@ -1229,7 +1229,7 @@ function survivorMonsterExperience(game,enemy){
   const base=original?.BaseExp??enemy.def.exp;
   const job=original?.JobExp??enemy.def.jobExp??base*NL;
   const {level,jobLevel}=game.charExp;
-  game.charExp.kill(original?.Level??enemy.def.level,base*multiplier,job*multiplier,original?.MvpExp??0);
+  game.charExp.kill(original?.Level??enemy.def.level,base*multiplier,job*multiplier,original?.MvpExp??0,expeditionExpRate);
   if(level!==game.charExp.level||jobLevel!==game.charExp.jobLevel)game.recomputeStats?.();
 }
 function survivorOpenMapCardId(nativeId){
@@ -1445,6 +1445,8 @@ function survivorRefreshRenewalStats(stats){
                           'i&&!survivorExpeditionMonster(this,o)?.Modes?.Mvp&&(o.maxHp=o.hp=Math.max(1,Math.round(o.maxHp*i/n.hp)))')
     source = replace_once(source, 'i.boss&&this.bossBrains.set(u,this.bossBrain(u)),this.enemies.push(u)',
                           'survivorApplyMonsterSpawnStats(this,u),i.boss&&this.bossBrains.set(u,this.bossBrain(u)),this.enemies.push(u)')
+    source = replace_once(source, 'lineClear(e,t,s,n){', 'impactClear(x,y,tx,ty){return soloGridClear(this,ta,x,y,tx,ty)}lineClear(e,t,s,n){')
+    source = replace_once(source, 'if(!l&&this.walk&&!this.walk.reachable(t,s)){', 'if(e==="chest"&&this.walk){[t,s]=soloChestPoint(this,t,s)}else if(!l&&this.walk&&!this.walk.reachable(t,s)){')
     # Ordinary upgrade chests use the same rate in live and local reward simulation.
     source = replace_once(source, 'f7=.0025,g7=', 'f7=.01,g7=')
     # Recheck an open hand after settings change. A banked chest with no
@@ -1564,7 +1566,7 @@ function survivorCardLines(id){
     # progress within each level, including inactive jobs in shared saves.
     module = "survivor-renewal-experience.mjs"
     shutil.copyfile(ROOT / "scripts" / module, bundle.parent / module)
-    source = 'import {baseCap,baseCost as Zr,jobCost as xh,jobCap as Wi,advance as Qu,CharacterExperience as Iw,expPercent,expMonster,migrateExperience} from "./survivor-renewal-experience.mjs";\n' + source
+    source = 'import {baseCap,baseCost as Zr,jobCost as xh,jobCap as Wi,advance as Qu,CharacterExperience as Iw,expeditionExpRate,expPercent,expMonster,migrateExperience} from "./survivor-renewal-experience.mjs";\n' + source
     source = replace_once(source,'ck as Zr','ck as oldBaseCost')
     source = replace_once(source,'cn as xh','cn as oldJobCost')
     source = replace_once(source,'function Wi(a){return Oa[_e(a).rank??1]}','')
@@ -2495,12 +2497,13 @@ function survivorRenderSkillTree(character,save){
 
     # Keep the counter in the same account write as cards, including recovered runs.
     source = replace_once(source, 'const s={inventory:a.inventory??[],cards:a.cards??{},zeny:',
-                          'const s={inventory:a.inventory??[],cards:a.cards??{},mvpPity:a.mvpPity??{},zeny:')
+                          'const s={inventory:a.inventory??[],cards:a.cards??{},mvpPity:a.mvpPity??{},mvpCapsules:a.mvpCapsules??0,zeny:')
     source = replace_once(source, 'Yo({...Pt(),inventory:a.inventory,cards:a.cards})',
-                          'Yo({...Pt(),inventory:a.inventory,cards:a.cards,...(runPity?{mvpPity:runPity}:{})})')
+                          'Yo({...Pt(),inventory:a.inventory,cards:a.cards,...runPity})')
     source = replace_once(source, 'for(const c of e.cards)a.cards[c]=',
                           'const runPity=survivorSettleMvpCards(a,e);for(const c of e.cards)a.cards[c]=')
 
+    source = replace_once(source, 'Se("cp-inv-filters").innerHTML=k0.map', 'Se("cp-inv-filters").innerHTML=survivorCapsuleBadge()+k0.map')
     # Sell only fresh eligible gear, never pre-existing inventory or cards.
     source = replace_once(source, 'for(const c of e.loot)a.inventory.push', 'for(const c of survivorAutoSellLoot(a,e))a.inventory.push')
     source += """
@@ -2763,8 +2766,8 @@ function survivorCreditRunZeny(character,result){
         ('function OV(a){', 'function FV(a){', 'function OV(a){const c=st(a);if(c){EG(c,id=>K1(c,id));ce?.setNpcAlert("captain",false)}}'),
         (';C.classList.toggle("hidden",!!p.storyOnly)', '},u=()=>{ve("skill-tip"),r(),c()}', ';C.disabled=!p.map||!b.unlocked;C.textContent=d("Partir");C.classList.add("primary")'),
         (',va("stg-skip").onclick=', ';const g=()=>document.querySelector("#stg-list .stg-card.sel")', ''),
-        ('const v=i(b),x=Tt(p.mvp.id);', 'return`<button class="stg-card', 'const v=i(b),info=survivorStageInfo(p.id),x=Tt(info.face);'),
-        ('const p=We[o],b=Ym(a,o,s),v=i(o),x=new URL', 'const C=va("stg-go");', 'const p=We[o],b=Ym(a,o,s),v=i(o);va("stg-detail").innerHTML=survivorStageDetail(p,v);'),
+        ('const v=i(b),x=Tt(p.mvp.id);', 'return`<button class="stg-card', 'if(!picker.maps[b].length)return"";const v=i(b),info=survivorStageInfo(p.id,picker.maps[b]),x=Tt(info.face);'),
+        ('const p=We[o],b=Ym(a,o,s),v=i(o),x=new URL', 'const C=va("stg-go");', 'const p=We[o],b=Ym(a,o,s),v=i(o);va("stg-detail").innerHTML=survivorStageDetail(p,v,picker.maps[o]);'),
     ]:
         start = source.index(left)
         end = source.index(right,start)
@@ -2774,6 +2777,8 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, 'const h=t,m=Xe[h.id],f=m.group?', 'const h=t,m=survivorFinalDef(this,h.id),f=m.group?')
     source = replace_once(source, 'cleared:Xm(n,s.mvp.id),storyOk:true', 'cleared:(a.stagesCleared??[]).includes(s.id),storyOk:true')
     source = replace_once(source, 's&&(!s.story||e.win)&&((l=e.mvps)!=null&&l.includes(s.bosses[s.bosses.length-1].id))', 's&&e.win&&supportsTimedSoloExpedition(s)')
+    source = replace_once(source, 'const available=Ff(a,s),last=', 'const picker=survivorMapPicker(groups=>{if(!groups[o]?.length)o=groups.findIndex((rows,index)=>rows.length&&Ym(a,index,s).unlocked);if(o<0)o=groups.findIndex(rows=>rows.length);u()});const available=Ff(a,s),last=')
+    source = replace_once(source, 've("stages"),e(We[o].id)', 'survivorDeparturePool={stage:We[o].id,maps:picker.maps[o]},ve("stages"),e(We[o].id)')
     # The demo still uses the arena scenery. Retire the tower route, not its
     # shared map or previously earned cosmetics and character records.
     source = replace_once(source, 'gt("stylist"),y9(()=>Po&&g())', 'gt("stylist")')
@@ -3089,6 +3094,7 @@ for (const [id, node] of Object.entries(Js)) {
     html = replace_once(html, 'data-shop="buy">Comprar</button>', 'data-shop="buy">購買精煉金屬</button>')
     start = html.index('<div id="story"')
     html = html[:start] + html[html.index('<div id="lobby-ui"',start):]
+    html = replace_once(html, '<div id="stg-list"', '<label class="stg-filter" title="依一般魔物的刷新數量加權，取等級中位數。MVP 僅篩選有 MVP 的地圖。">主力等級<select id="stg-level"></select></label><div id="stg-list"')
     html = re.sub(r' *<button [^>]*id="stg-(?:story|skip)"[^>]*>[^<]*</button>', '', html)
     start = html.index('<!-- el Guardián de la Endless Tower')
     end = html.index('<div id="petkeeper"', start)
@@ -3127,6 +3133,8 @@ for (const [id, node] of Object.entries(Js)) {
         #smith-protect{width:18px;height:18px;accent-color:#2359bf}
         #smith-detail .ref-result{height:auto;white-space:normal}
         #smith-detail .ref-ladder{grid-template-columns:repeat(auto-fit,minmax(39px,1fr))}
+        .stg-filter{display:flex;align-items:center;gap:8px;color:#294984;font-weight:bold;font-size:13px;white-space:nowrap}
+        #stg-level{flex:1;min-width:0;border-radius:8px;padding:5px 6px;color:#233f80;background:#fff;border:1px solid #a7bfe5;font:inherit}
         #stg-detail .stg-bosses { flex-wrap:wrap }
         #stg-detail .stg-boss { width:122px }
         #stg-detail .stg-boss small { white-space:normal }

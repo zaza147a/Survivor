@@ -37,6 +37,14 @@ try{
    re.sheet=re.sheetInfo=()=>sheet;re.loadSheets=async()=>{};Is.prototype.setStageMood=()=>{};
    const id="test-high",read=()=>st(id);
    window.qa={
+     captain(){
+       const c=survivorPreviewCharacter("swordsman");
+       c.id=id;c.level=99;
+       EG(c,stage=>{
+         document.querySelector("#npc-text").innerHTML='<div class="diff"></div>';
+         survivorAddExpeditionOptions(stage,id);
+       });
+     },
      mapDrops(){
        const ids=Object.keys(survivorMonsterMapping).filter(id=>Xe[id]);
        const root=document.createElement("div");
@@ -306,7 +314,38 @@ try{
    assert.equal(await p.evaluate(key=>qa.savedSkill(key),chosen),1);
    console.log(fourth,"275/60",chosen);
  };
- if(process.argv.includes("--map-drops")){
+ if(process.argv.includes("--map-levels")){
+   for(const size of [{width:1200,height:780},{width:390,height:730}]){
+     await p.setViewportSize(size);
+     await open();
+     await p.addStyleTag({content:"#splash{display:none!important}"});
+     await p.evaluate(()=>qa.captain());
+     const select=p.locator("#stg-level");
+     const options=await select.evaluate(e=>[...e.options].map(o=>[o.value,Number(o.text.match(/(\d+) 張/)[1])]));
+     assert.equal(options.filter(([k])=>k.startsWith("allLv")).reduce((sum,[,n])=>sum+n,0),options[0][1]);
+     for(const [key] of options){
+       await select.selectOption(key,{timeout:2500});
+       assert.equal(await p.locator("#stg-list .sel").count(),1);
+       if(key.startsWith("mvp"))assert.ok(await p.locator("#stg-detail .mvp").count());
+     }
+     const rect=await select.boundingBox();
+     assert.ok(rect&&rect.x>=0&&rect.x+rect.width<=size.width+1,JSON.stringify(rect));
+     await select.selectOption("allLv.1–20");
+     await p.locator("#stg-go").click({timeout:3000});
+     const level=await p.locator(".solo-atlas small").textContent({timeout:1500});
+     assert.ok(Number(level.match(/Lv[.](\d+)/)[1])<=20);
+     await p.goto("http://localhost/wiki.html#maps");
+     await p.locator("#filter").selectOption({label:"Lv.1–20"},{timeout:3000});
+     assert.equal(await p.locator("#results a").count(),options.find(([key])=>key==="allLv.1–20")[1]);
+     await p.locator("#filter").selectOption({label:"有 MVP"});
+     assert.equal(await p.locator("#results a").count(),options.find(([key])=>key==="mvp")[1]);
+     await p.goto("http://localhost/wiki.html#mobs/golden_thief_bug");
+     await p.waitForFunction(()=>document.querySelector("#earned")?.textContent.includes("已含遠征倍率"),null,{timeout:3000});
+     assert.match(await p.locator("article").innerText(),/MVP 轉蛋/);
+     console.log("MAP_LEVEL_OK",size.width,options);
+   }
+   assert.deepEqual(errors,[]);
+ }else if(process.argv.includes("--map-drops")){
    await open();
    await p.addStyleTag({content:"#splash{display:none!important}"});
    console.log("MAP_DROP_DETAILS",await p.evaluate(()=>qa.mapDrops()));
