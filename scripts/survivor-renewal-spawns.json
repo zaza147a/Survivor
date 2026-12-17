@@ -462,6 +462,265 @@
             "count": 50,
             "respawnMinMs": 5000
           }
+        ],
+        "prt_maze01": [
+          {
+            "id": 1002,
+            "name": "Poring",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1104,
+            "name": "Coco",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1103,
+            "name": "Caramel",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1128,
+            "name": "Horn",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1011,
+            "name": "Chonchon",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1013,
+            "name": "Wolf",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1025,
+            "name": "Boa",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1056,
+            "name": "Smokie",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1063,
+            "name": "Lunatic",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1007,
+            "name": "Fabre",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1166,
+            "name": "Savage",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1008,
+            "name": "Pupa",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1031,
+            "name": "Poporing",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1052,
+            "name": "Rocker",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1060,
+            "name": "Bigfoot",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1057,
+            "name": "Yoyo",
+            "spawnType": "monster",
+            "count": 4,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1166,
+            "name": "Savage",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1139,
+            "name": "Mantis",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1100,
+            "name": "Argos",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1214,
+            "name": "Choco",
+            "spawnType": "monster",
+            "count": 2,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1018,
+            "name": "Creamy",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 120000,
+            "respawnVarianceMs": 40000
+          },
+          {
+            "id": 1092,
+            "name": "Vagabond Wolf",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 3600000,
+            "respawnVarianceMs": 1800000
+          }
+        ],
+        "prt_maze02": [
+          {
+            "id": 1031,
+            "name": "Poporing",
+            "spawnType": "monster",
+            "count": 32,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1060,
+            "name": "Bigfoot",
+            "spawnType": "monster",
+            "count": 6,
+            "respawnMinMs": 5000
+          }
+        ],
+        "prt_maze03": [
+          {
+            "id": 1031,
+            "name": "Poporing",
+            "spawnType": "monster",
+            "count": 52,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1139,
+            "name": "Mantis",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 60000,
+            "respawnVarianceMs": 30000
+          },
+          {
+            "id": 1093,
+            "name": "Eclipse",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1920000,
+            "respawnVarianceMs": 150000
+          },
+          {
+            "id": 1090,
+            "name": "Mastering",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1920000,
+            "respawnVarianceMs": 150000
+          },
+          {
+            "id": 1092,
+            "name": "Vagabond Wolf",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1920000,
+            "respawnVarianceMs": 150000
+          },
+          {
+            "id": 1088,
+            "name": "Vocal",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1920000,
+            "respawnVarianceMs": 1500000
+          },
+          {
+            "id": 1120,
+            "name": "Ghostring",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 6800000,
+            "respawnVarianceMs": 3400000
+          },
+          {
+            "id": 1039,
+            "name": "Baphomet",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 7200000,
+            "respawnVarianceMs": 600000
+          }
         ]
       }
     },
@@ -1319,6 +1578,101 @@
             "count": 1,
             "respawnMinMs": 1800000
           }
+        ],
+        "gef_dun00": [
+          {
+            "id": 1077,
+            "name": "Poison Spore",
+            "spawnType": "monster",
+            "count": 25,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1031,
+            "name": "Poporing",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 5000
+          }
+        ],
+        "gef_dun01": [
+          {
+            "id": 1015,
+            "name": "Zombie",
+            "spawnType": "monster",
+            "count": 25,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1111,
+            "name": "Drainliar",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          }
+        ],
+        "gef_dun02": [
+          {
+            "id": 1143,
+            "name": "Marionette",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1179,
+            "name": "Whisper",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1046,
+            "name": "Doppelganger",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 7200000,
+            "respawnVarianceMs": 600000
+          }
+        ],
+        "orcsdun01": [
+          {
+            "id": 1005,
+            "name": "Familiar",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1152,
+            "name": "Orc Skeleton",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1111,
+            "name": "Drainliar",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 5000
+          }
+        ],
+        "orcsdun02": [
+          {
+            "id": 1152,
+            "name": "Orc Skeleton",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1111,
+            "name": "Drainliar",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          }
         ]
       }
     },
@@ -2134,6 +2488,93 @@
             "count": 1,
             "respawnMinMs": 3600000
           }
+        ],
+        "lou_dun01": [
+          {
+            "id": 1129,
+            "name": "Horong",
+            "spawnType": "monster",
+            "count": 17,
+            "respawnMinMs": 5000
+          }
+        ],
+        "lou_dun02": [
+          {
+            "id": 1512,
+            "name": "Yao Jun",
+            "spawnType": "monster",
+            "count": 56,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1026,
+            "name": "Munak",
+            "spawnType": "monster",
+            "count": 35,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1191,
+            "name": "Mimic",
+            "spawnType": "monster",
+            "count": 7,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1514,
+            "name": "Zhu Po Long",
+            "spawnType": "monster",
+            "count": 7,
+            "respawnMinMs": 5000
+          }
+        ],
+        "lou_dun03": [
+          {
+            "id": 1514,
+            "name": "Zhu Po Long",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1512,
+            "name": "Yao Jun",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1513,
+            "name": "Mao Guai",
+            "spawnType": "monster",
+            "count": 18,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1630,
+            "name": "White Lady",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 7000000,
+            "respawnVarianceMs": 600000
+          }
+        ],
+        "gon_dun03": [
+          {
+            "id": 1416,
+            "name": "Evil Nymph",
+            "spawnType": "monster",
+            "count": 67,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1418,
+            "name": "Evil Snake Lord",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 5650000,
+            "respawnVarianceMs": 600000
+          }
         ]
       }
     },
@@ -2222,6 +2663,507 @@
           }
         ]
       }
+    },
+    "pyramid": {
+      "source": "npc/re/mobs/dungeons/moc_pryd.txt",
+      "maps": {
+        "moc_pryd01": [
+          {
+            "id": 1005,
+            "name": "Familiar",
+            "spawnType": "monster",
+            "count": 72,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1031,
+            "name": "Poporing",
+            "spawnType": "monster",
+            "count": 28,
+            "respawnMinMs": 5000
+          }
+        ],
+        "moc_pryd02": [
+          {
+            "id": 1041,
+            "name": "Mummy",
+            "spawnType": "monster",
+            "count": 31,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1028,
+            "name": "Soldier Skeleton",
+            "spawnType": "monster",
+            "count": 31,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1016,
+            "name": "Archer Skeleton",
+            "spawnType": "monster",
+            "count": 31,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1111,
+            "name": "Drainliar",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1031,
+            "name": "Poporing",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1029,
+            "name": "Isis",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 5000
+          }
+        ],
+        "moc_pryd03": [
+          {
+            "id": 1041,
+            "name": "Mummy",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1032,
+            "name": "Verit",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1146,
+            "name": "Matyr",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1111,
+            "name": "Drainliar",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1191,
+            "name": "Mimic",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 5000
+          }
+        ],
+        "moc_pryd04": [
+          {
+            "id": 1029,
+            "name": "Isis",
+            "spawnType": "monster",
+            "count": 62,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1041,
+            "name": "Mummy",
+            "spawnType": "monster",
+            "count": 31,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1146,
+            "name": "Matyr",
+            "spawnType": "monster",
+            "count": 24,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1191,
+            "name": "Mimic",
+            "spawnType": "monster",
+            "count": 18,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1297,
+            "name": "Ancient Mummy",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1038,
+            "name": "Osiris",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 3600000,
+            "respawnVarianceMs": 600000
+          }
+        ],
+        "moc_pryd05": [
+          {
+            "id": 1149,
+            "name": "Minorous",
+            "spawnType": "monster",
+            "count": 78,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1032,
+            "name": "Verit",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1041,
+            "name": "Mummy",
+            "spawnType": "monster",
+            "count": 13,
+            "respawnMinMs": 5000
+          }
+        ],
+        "moc_pryd06": [
+          {
+            "id": 1191,
+            "name": "Mimic",
+            "spawnType": "monster",
+            "count": 35,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1032,
+            "name": "Verit",
+            "spawnType": "monster",
+            "count": 35,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1194,
+            "name": "Arclouze",
+            "spawnType": "monster",
+            "count": 23,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1297,
+            "name": "Ancient Mummy",
+            "spawnType": "monster",
+            "count": 23,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1511,
+            "name": "Amon Ra",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 3600000,
+            "respawnVarianceMs": 600000
+          }
+        ],
+        "moc_prydn1": [
+          {
+            "id": 2353,
+            "name": "Nightmare Minorous",
+            "spawnType": "monster",
+            "count": 78,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 2354,
+            "name": "Nightmare Mummy",
+            "spawnType": "monster",
+            "count": 13,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 2355,
+            "name": "Nightmare Verit",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000
+          }
+        ],
+        "moc_prydn2": [
+          {
+            "id": 2356,
+            "name": "Nightmare Mimic",
+            "spawnType": "monster",
+            "count": 35,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 2355,
+            "name": "Nightmare Verit",
+            "spawnType": "monster",
+            "count": 35,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 2358,
+            "name": "Nightmare Arclouze",
+            "spawnType": "monster",
+            "count": 23,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 2360,
+            "name": "Nightmare Ancient Mummy",
+            "spawnType": "monster",
+            "count": 23,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 2362,
+            "name": "Nightmare Amon Ra",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 3600000,
+            "respawnVarianceMs": 600000
+          }
+        ],
+        "moc_fild01": [
+          {
+            "id": 1047,
+            "name": "Peco Peco Egg",
+            "spawnType": "monster",
+            "count": 31,
+            "respawnMinMs": 5000
+          }
+        ],
+        "moc_fild02": [
+          {
+            "id": 1047,
+            "name": "Peco Peco Egg",
+            "spawnType": "monster",
+            "count": 11,
+            "respawnMinMs": 5000
+          }
+        ],
+        "moc_fild03": [
+          {
+            "id": 1013,
+            "name": "Wolf",
+            "spawnType": "monster",
+            "count": 164,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1100,
+            "name": "Argos",
+            "spawnType": "monster",
+            "count": 23,
+            "respawnMinMs": 5000
+          }
+        ],
+        "moc_fild07": [
+          {
+            "id": 1113,
+            "name": "Drops",
+            "spawnType": "monster",
+            "count": 214,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1011,
+            "name": "Chonchon",
+            "spawnType": "monster",
+            "count": 46,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1047,
+            "name": "Peco Peco Egg",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1049,
+            "name": "Picky",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 5000
+          }
+        ],
+        "moc_fild11": [
+          {
+            "id": 1107,
+            "name": "Baby Desert Wolf",
+            "spawnType": "monster",
+            "count": 137,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1009,
+            "name": "Condor",
+            "spawnType": "monster",
+            "count": 137,
+            "respawnMinMs": 5000
+          }
+        ],
+        "moc_fild12": [
+          {
+            "id": 1049,
+            "name": "Picky",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1047,
+            "name": "Peco Peco Egg",
+            "spawnType": "monster",
+            "count": 45,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1113,
+            "name": "Drops",
+            "spawnType": "monster",
+            "count": 39,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1009,
+            "name": "Condor",
+            "spawnType": "monster",
+            "count": 39,
+            "respawnMinMs": 5000
+          }
+        ],
+        "moc_fild13": [
+          {
+            "id": 1013,
+            "name": "Wolf",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1100,
+            "name": "Argos",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 5000
+          }
+        ],
+        "moc_fild18": [
+          {
+            "id": 1009,
+            "name": "Condor",
+            "spawnType": "monster",
+            "count": 34,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1107,
+            "name": "Baby Desert Wolf",
+            "spawnType": "monster",
+            "count": 34,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 1091,
+            "name": "Dragon Fly",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 3600000,
+            "respawnVarianceMs": 1800000
+          }
+        ]
+      }
+    }
+  },
+  "mapSources": {
+    "prt_maze01": {
+      "name": "迷藏森林 1F",
+      "source": "npc/re/mobs/dungeons/prt_maze.txt"
+    },
+    "prt_maze02": {
+      "name": "迷藏森林 2F",
+      "source": "npc/re/mobs/dungeons/prt_maze.txt"
+    },
+    "prt_maze03": {
+      "name": "迷藏森林 3F",
+      "source": "npc/re/mobs/dungeons/prt_maze.txt"
+    },
+    "gef_dun00": {
+      "name": "吉芬地下城 B1",
+      "source": "npc/re/mobs/dungeons/gef_dun.txt"
+    },
+    "gef_dun01": {
+      "name": "吉芬地下城 B2",
+      "source": "npc/re/mobs/dungeons/gef_dun.txt"
+    },
+    "gef_dun02": {
+      "name": "吉芬地下城 B3",
+      "source": "npc/re/mobs/dungeons/gef_dun.txt"
+    },
+    "orcsdun01": {
+      "name": "獸人地下洞窟 1F",
+      "source": "npc/re/mobs/dungeons/orcsdun.txt"
+    },
+    "orcsdun02": {
+      "name": "獸人地下洞窟 2F",
+      "source": "npc/re/mobs/dungeons/orcsdun.txt"
+    },
+    "moc_fild01": {
+      "name": "夢羅克原野 01",
+      "source": "npc/re/mobs/fields/morocc.txt"
+    },
+    "moc_fild02": {
+      "name": "夢羅克原野 02",
+      "source": "npc/re/mobs/fields/morocc.txt"
+    },
+    "moc_fild03": {
+      "name": "夢羅克原野 03",
+      "source": "npc/re/mobs/fields/morocc.txt"
+    },
+    "moc_fild07": {
+      "name": "夢羅克原野 07",
+      "source": "npc/re/mobs/fields/morocc.txt"
+    },
+    "moc_fild11": {
+      "name": "夢羅克原野 11",
+      "source": "npc/re/mobs/fields/morocc.txt"
+    },
+    "moc_fild12": {
+      "name": "夢羅克原野 12",
+      "source": "npc/re/mobs/fields/morocc.txt"
+    },
+    "moc_fild13": {
+      "name": "夢羅克原野 13",
+      "source": "npc/re/mobs/fields/morocc.txt"
+    },
+    "moc_fild18": {
+      "name": "夢羅克原野 18",
+      "source": "npc/re/mobs/fields/morocc.txt"
+    },
+    "lou_dun01": {
+      "name": "龍城地下城 1F",
+      "source": "npc/re/mobs/dungeons/lou_dun.txt"
+    },
+    "lou_dun02": {
+      "name": "龍城地下城 2F",
+      "source": "npc/re/mobs/dungeons/lou_dun.txt"
+    },
+    "lou_dun03": {
+      "name": "龍城地下城 3F",
+      "source": "npc/re/mobs/dungeons/lou_dun.txt"
+    },
+    "gon_dun03": {
+      "name": "崑崙地下城 3F",
+      "source": "npc/re/mobs/dungeons/gon_dun.txt"
     }
   }
 }

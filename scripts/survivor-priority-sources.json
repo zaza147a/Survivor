@@ -1,0 +1,163 @@
+[
+  {
+    "id": "ambernite",
+    "mob": 1094,
+    "name": "蝸牛",
+    "card": 4032,
+    "slot": "shield"
+  },
+  {
+    "id": "yoyo",
+    "mob": 1057,
+    "name": "溜溜猴",
+    "card": 4051,
+    "slot": "accessory"
+  },
+  {
+    "id": "horn",
+    "mob": 1128,
+    "name": "鍬形蟲",
+    "card": 4045,
+    "slot": "shield"
+  },
+  {
+    "id": "choco",
+    "mob": 1214,
+    "name": "巧克猴",
+    "card": 4285,
+    "slot": "garment"
+  },
+  {
+    "id": "caramel",
+    "mob": 1103,
+    "name": "刺蝟蟲",
+    "card": 4063,
+    "slot": "weapon"
+  },
+  {
+    "id": "savage",
+    "mob": 1166,
+    "name": "野豬",
+    "card": 4078,
+    "slot": "armor"
+  },
+  {
+    "id": "mantis",
+    "mob": 1139,
+    "name": "螳螂",
+    "card": 4079,
+    "slot": "accessory"
+  },
+  {
+    "id": "sedora",
+    "mob": 2204,
+    "name": "賽杜拉",
+    "card": 4521,
+    "slot": "weapon"
+  },
+  {
+    "id": "marionette",
+    "mob": 1143,
+    "name": "傀儡娃娃",
+    "card": 4113,
+    "slot": "garment"
+  },
+  {
+    "id": "mummy",
+    "mob": 1041,
+    "name": "木乃伊",
+    "card": 4106,
+    "slot": "weapon"
+  },
+  {
+    "id": "isis",
+    "mob": 1029,
+    "name": "蛇女伊絲",
+    "card": 4116,
+    "slot": "garment"
+  },
+  {
+    "id": "matyr",
+    "mob": 1146,
+    "name": "黑狐",
+    "card": 4097,
+    "slot": "shoes"
+  },
+  {
+    "id": "minorous",
+    "mob": 1149,
+    "name": "米洛斯",
+    "card": 4126,
+    "slot": "weapon"
+  },
+  {
+    "id": "n_minorous",
+    "mob": 2353,
+    "name": "滅絕米洛斯",
+    "card": 4655,
+    "slot": "weapon"
+  },
+  {
+    "id": "n_mimic",
+    "mob": 2356,
+    "name": "滅絕邪惡箱",
+    "card": 4654,
+    "slot": "weapon"
+  },
+  {
+    "id": "n_arclouse",
+    "mob": 2358,
+    "name": "滅絕捲甲蟲",
+    "card": 4653,
+    "slot": "shield"
+  },
+  {
+    "id": "n_amon_ra",
+    "mob": 2362,
+    "name": "滅絕古埃及王",
+    "card": 4652,
+    "slot": "armor"
+  },
+  {
+    "id": "thief_bug_male",
+    "mob": 1054,
+    "name": "瑪勒盜蟲",
+    "card": 4050,
+    "slot": "shoes"
+  },
+  {
+    "id": "gloomundernight",
+    "mob": 1768,
+    "name": "幽暗夢魘",
+    "card": 4408,
+    "slot": "armor"
+  },
+  {
+    "id": "wicked_nymph",
+    "mob": 1416,
+    "name": "妖仙女",
+    "card": 4258,
+    "slot": "headgear"
+  },
+  {
+    "id": "civil_servant",
+    "mob": 1513,
+    "name": "狐仙",
+    "card": 4202,
+    "slot": "weapon"
+  },
+  {
+    "id": "dancing_dragon",
+    "mob": 1514,
+    "name": "舞獅",
+    "card": 4272,
+    "slot": "accessory"
+  },
+  {
+    "id": "doppelganger",
+    "mob": 1046,
+    "name": "死靈",
+    "card": 4142,
+    "slot": "weapon"
+  }
+]
