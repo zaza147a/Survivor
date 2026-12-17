@@ -2,12 +2,6 @@
 // versus-only skills are explicitly adapted to solo monsters.
 // Source: rAthena 1c3305835acb7387463b9e1395c2b58082bc8a1b,
 // src/map/{skills/taekwon,status.cpp,battle.cpp}, db/re/{skill_tree,skill_db,job_exp}.yml.
-const survivorEmperorSchools={
-  sun:["SJ_LIGHTOFSUN","SJ_PROMINENCEKICK","SJ_SOLARBURST"],
-  lunar:["SJ_LIGHTOFMOON","SJ_NEWMOONKICK","SJ_FULLMOONKICK"],
-  star:["SJ_LIGHTOFSTAR","SJ_FLASHKICK","SJ_FALLINGSTAR"],
-  universe:["SJ_NOVAEXPLOSING","SJ_STAREMPEROR","SJ_BOOKOFDIMENSION","SJ_GRAVITYCONTROL","SJ_BOOKOFCREATINGSTAR"]
-};
 Object.assign(survivorHighRatios,{
   SJ_PROMINENCEKICK:r=>150+50*r,SJ_SOLARBURST:r=>1000+220*r,
   SJ_NEWMOONKICK:r=>600+100*r+(r>3?100:0),SJ_FULLMOONKICK:r=>1100+100*r,
@@ -17,17 +11,17 @@ Object.assign(survivorHighRatios,{
 Object.assign(survivorHighText,{
   SJ_DOCUMENT:()=>"解鎖日月星姿態。單人模式不綁定地圖與仇敵，免手動重置。",
   SJ_PURIFY:()=>"淨化惡魔的視野懲罰。單人模式原已取消視野限制，保留攻速效果。",
-  SJ_SUNSTANCE:r=>"物理傷害 +"+(2+r)+"%。可使用太陽系技能。",
-  SJ_LUNARSTANCE:r=>"最大 HP +"+(2+r)+"%。可使用月亮系技能。",
-  SJ_STARSTANCE:r=>"技能攻速 +"+(4+2*r)+"。可使用星星系技能。",
-  SJ_UNIVERSESTANCE:r=>"全素質 +"+(2+r)+"，日月星技能全開。優先使用宇宙姿態，其他姿態同時只啟用一種。",
+  SJ_SUNSTANCE:r=>"物理傷害 +"+(2+r)+"%。",
+  SJ_LUNARSTANCE:r=>"最大 HP +"+(2+r)+"%。",
+  SJ_STARSTANCE:r=>"技能攻速 +"+(4+2*r)+"。",
+  SJ_UNIVERSESTANCE:r=>"全素質 +"+(2+r)+"。優先使用宇宙姿態，其他姿態同時只啟用一種。",
   SJ_LIGHTOFSUN:r=>"太陽爆炸傷害 +"+5*r+"%。",
   SJ_LIGHTOFMOON:r=>"滿月腳傷害 +"+5*r+"%。",
   SJ_LIGHTOFSTAR:r=>"星星殞落傷害 +"+5*r+"%。",
-  SJ_PROMINENCEKICK:()=>"近身範圍攻擊，追加火屬性一擊。3 秒內可接太陽爆炸。",
-  SJ_SOLARBURST:()=>"紅焰腳後發動，以自身為中心向周圍爆發。",
-  SJ_NEWMOONKICK:()=>"範圍攻擊後進入朔月狀態，15 秒內可接滿月腳。",
-  SJ_FULLMOONKICK:r=>"消耗朔月狀態，範圍攻擊並有 "+(15+5*r)+"% 機率致盲。",
+  SJ_PROMINENCEKICK:()=>"近身範圍攻擊，追加火屬性一擊。",
+  SJ_SOLARBURST:()=>"可直接施放，以自身為中心向周圍爆發。",
+  SJ_NEWMOONKICK:()=>"近身範圍攻擊。",
+  SJ_FULLMOONKICK:r=>"可直接施放，範圍攻擊並有 "+(15+5*r)+"% 機率致盲。",
   SJ_FLASHKICK:r=>"踢擊命中後標記目標 "+(3+r)+" 秒，供星星殞落追擊。",
   SJ_FALLINGSTAR:r=>"普攻命中有 "+survivorStarChance(r)+"% 機率對閃光腳標記的敵人降下流星，總傷分 6 段顯示。",
   SJ_NOVAEXPLOSING:r=>"單人調整。對單一魔物追加自身最大 HP 的 1/"+(6-r)+" 傷害，次元之書可免除施放後的 2 秒封鎖。",
@@ -42,10 +36,6 @@ function survivorEmperorReady(game,key){
     if(game.sjStance)return false;
     return key==="SJ_UNIVERSESTANCE"||!game.loadout.survivorSupportRanks?.ro_sj_universestance;
   }
-  const school=Object.keys(survivorEmperorSchools).find(k=>survivorEmperorSchools[k].includes(key));
-  if(school&&game.sjStance!=="universe"&&game.sjStance!==school)return false;
-  if(key==="SJ_SOLARBURST")return game.sjSunUntil>game.time;
-  if(key==="SJ_FULLMOONKICK")return game.sjMoonUntil>game.time;
   return true;
 }
 function survivorEmperorSupport(game,weapon,skill,rank){
@@ -80,10 +70,6 @@ function survivorEmperorStrike(game,key,rank,hit,index){
   return 1;
 }
 function survivorEmperorFinish(game,key){
-  if(key==="SJ_PROMINENCEKICK")game.sjSunUntil=game.time+3;
-  if(key==="SJ_SOLARBURST")game.sjSunUntil=0;
-  if(key==="SJ_NEWMOONKICK")game.sjMoonUntil=game.time+15;
-  if(key==="SJ_FULLMOONKICK")game.sjMoonUntil=0;
   if(key!=="SJ_NOVAEXPLOSING"&&key!=="SJ_STAREMPEROR")return;
   if(game.sjDimensionUntil>game.time){
     game.sjDimensionUntil=0;

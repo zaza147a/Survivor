@@ -16,8 +16,8 @@ const helpers={
  survivorEndowedWeaponElement:()=> "neutral",
  survivorRenewalValue:(a,r,f=0)=>(Array.isArray(a)?a[r-1]:a)??f
 };
-const {upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,windhawkField,survivorUpperDescription}=runInNewContext(
- read("survivor-upper.js")+"\n;({upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,windhawkField,survivorUpperDescription})",helpers);
+const {upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,windhawkField,survivorUpperDescription}=runInNewContext(
+ read("survivor-upper.js")+"\n;({upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,windhawkField,survivorUpperDescription})",helpers);
 const buffs={SKE_MIDNIGHT_KICK:"SKE_ENCHANTING_SKY",
  RK_HUNDREDSPEAR:"DK_DRAGONIC_AURA",DK_DRAGONIC_BREATH:"DK_DRAGONIC_AURA",DK_DRAGONIC_PIERCE:"DK_DRAGONIC_AURA",
  SHC_SAVAGE_IMPACT:"SHC_SHADOW_EXCEED",SHC_ETERNAL_SLASH:"SHC_SHADOW_EXCEED",SHC_SHADOW_STAB:"GC_CLOAKINGEXCEED",SHC_CROSS_SLASH:"SHC_SHADOW_EXCEED",
@@ -96,7 +96,7 @@ for(const [key,formula] of Object.entries(formulas)){
  }
 }
 assert.deepEqual(Object.keys(upperAttack).filter(k=>!references.has(k)&&!formulas[k]).sort(),
- ["GC_POISONSMOKE","RA_DETONATOR","RK_DRAGONBREATH_WATER"]);
+ ["RA_DETONATOR","RK_DRAGONBREATH_WATER"]);
 console.log("Renewal",Object.keys(formulas).length,"skills",other,"ranks");
 // Use the actual strike dispatcher to catch visual splits becoming extra damage,
 // and to verify multiple targets do not inherit the primary target's bonus.
@@ -155,8 +155,8 @@ for(const key of Object.keys(upperAttack)){
   upperStrike(g,{mod:()=>({})},s,rank,[e],e,128,id.endsWith("(all)")?{}:e);
   const ref=expected[id],count=ref?(ref[0]==="SLV"?rank:+ref[0]):s.hits??1;
   const rate=key.startsWith("RK_DRAGONBREATH")?expected.RK_DRAGONBREATH[1][rank-1]/1.25:
-   ref?ref[1][rank-1]:formulas[key]?.(rank)??(key==="GC_POISONSMOKE"?80*rank*2.37:(100+150*rank)*2.37);
-  const pulses=["GC_POISONSMOKE","SHC_DANCING_KNIFE"].includes(key)?4:1;
+   ref?ref[1][rank-1]:formulas[key]?.(rank)??((100+150*rank)*2.37);
+  const pulses=["SHC_DANCING_KNIFE"].includes(key)?4:1;
   const wanted=Array.from({length:Math.max(count,1)*pulses},()=>[Math.round(rate),count<0?-count:1]);
   if(key==="ABC_CHAIN_REACTION_SHOT")wanted.push([Math.round(expected[key+"(2)"][1][rank-1]),1]);
   assert.deepEqual(events,wanted,id+" rank "+rank);
@@ -211,3 +211,35 @@ for(const k of ["WH_SOLIDTRAP","WH_FLAMETRAP","WH_DEEPBLINDTRAP","WH_SWIFTTRAP"]
   assert.equal(count,5+r+10);
  }
 }
+// The three hits share a cast, so none benefit from their own new wound.
+helpers.survivorRenewal={};
+helpers.survivorPhysicalRanged=id=>id==="bow";
+for(let r=1;r<=5;r++){
+ for(const boss of [false,true]){
+  const g=setup("GC_DARKCROW",false),e={x:5,y:0,hp:1e6,Class:boss?"Boss":"Normal"},hits=[];
+  Object.assign(g,{basicAttack:"dagger",player:{x:0,y:0},damageEnemy(t,n,h){
+   const damage=upperOutgoing(g,t,h,n);hits.push(damage);t.hp-=damage;
+  }});
+  Object.assign(g.stats,{atk:100,atkRanged:100});
+  const cast=key=>upperStrike(g,{mod:()=>({})},rows[key],r,[e],e,0,e);
+  cast("GC_DARKCROW");
+  assert.deepEqual(hits,[100*r,100*r,100*r]);
+  assert.equal(e.upperCrow.until,g.time+20);
+  const hit=(src,range,kind="weapon")=>upperOutgoing(g,e,{src,survivorWeaponRange:range,survivorAttackKind:kind},100);
+  const boosted=100+(boss?15:30)*r;
+  assert.equal(hit("dagger"),boosted);
+  assert.equal(hit("bash","melee"),boosted);
+  assert.equal(hit("fire","melee","magic"),100);
+  assert.equal(hit("bow","ranged"),100);
+  g.time+=20;assert.equal(hit("dagger"),100);
+  delete e.upperCrow;
+  g.damageEnemy=()=>{};cast("GC_DARKCROW");assert.equal(e.upperCrow,undefined);
+  g.damageEnemy=(t,n)=>{t.hp-=n};
+  cast("SHC_FATAL_SHADOW_CROW");assert.equal(e.upperCrow,undefined);
+  g.stats.ext.renewalLoadout.upperRanks={ro_gc_darkcrow:r};
+  cast("SHC_FATAL_SHADOW_CROW");
+  assert.equal(e.upperCrow.until,g.time+10);
+  assert.equal(hit("dagger"),boosted);
+ }
+}
+console.log("Dark Claw: all ranks, normal and boss, missed cast, damage channels and expiry");

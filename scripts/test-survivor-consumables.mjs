@@ -1,0 +1,54 @@
+import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
+import assert from "node:assert/strict";
+import {renewalApplyPlayerStatus} from "./survivor-renewal-stats.mjs";
+const api=runInNewContext(readFileSync(new URL("survivor-consumables.js",import.meta.url),"utf8")+
+ "\n;({survivorConsumableLoadout,survivorNewPoison,survivorPoisons,survivorPoisonCloud,survivorRuneTick,survivorRuneShield,survivorRuneBasic,survivorStartRunes})",{
+ ge:()=>0,survivorOriginalEquipment:{1:{Weight:1000,WeaponLevel:4,Attack:100}},
+ survivorEnemyStatusImmune:e=>!!e.boss,survivorOriginalMonster:()=>({Vit:10}),
+ survivorSetRenewalBuff:(g,id,t,apply)=>{assert.equal(t,Infinity);apply(g.stats)}
+});
+const c={upperJob:"rune_knight",jobLevel:70,runeIds:[12731,12731,12728,12730,12729,22540,12725,9876]};
+const items=api.survivorConsumableLoadout(c,{ro_rk_runemastery:10});
+assert.deepEqual([...items.runes],[12731,12728,12729,12725]);
+assert.deepEqual([...api.survivorConsumableLoadout(c,{ro_rk_runemastery:1}).runes],[12731]);
+assert.equal(api.survivorConsumableLoadout({...c,upperJob:null},{ro_rk_runemastery:10}).runes.length,0);
+const g={time:0,player:{},stats:{ext:{renewalLoadout:{mainWeapon:{itemId:1,refine:4}}},atk:100,str:10},loadout:{survivorConsumables:items}};
+api.survivorStartRunes(g);
+assert.equal(g.stats.str,40);assert.equal(g.stats.atk,240);assert.equal(g.stats.ext.runeSpeed,4);
+assert.equal(api.survivorRuneBasic(g,100,()=>.29),250);
+assert.equal(api.survivorRuneBasic(g,100,()=>.3),100);
+g.survivorRunes=new Set([12726,12727]);
+api.survivorRuneTick(g,()=>.7);
+assert.equal(api.survivorRuneShield(g,2000),0);
+assert.equal(api.survivorRuneShield(g,1000),0);
+assert.equal(api.survivorRuneShield(g,300),300);
+g.time=1;assert.equal(api.survivorRuneBasic(g,100),4200);
+assert.equal(api.survivorRuneBasic(g,100,()=>0),100);
+g.time=60;api.survivorRuneTick(g,()=>.1);assert.equal(g.runeState.shields,4);
+for(const [id,level] of api.survivorPoisons){
+ const skills={ro_gc_researchnewpoison:level,ro_gc_createnewpoison:1,ro_gc_poisoningweapon:5};
+ const pc={upperJob:"guillotine_cross",newPoisonId:id};
+ const load=api.survivorConsumableLoadout(pc,skills);
+ assert.equal(load.poison,id);
+ assert.ok(!api.survivorConsumableLoadout(pc,{...skills,ro_gc_researchnewpoison:level-1}).poison);
+ const e={maxHp:10000,hp:10000},jobs=[];
+ const game={loadout:{survivorConsumables:load},survivorPermanentSkills:new Set(["ro_gc_poisoningweapon"]),
+  schedule:(t,fn)=>jobs.push([t,fn]),damageEnemy:(target,n)=>target.hp-=n,enemiesInRadius:()=>[e],time:0};
+ assert.equal(api.survivorNewPoison(game,{boss:true},1,()=>0),false);
+ assert.equal(api.survivorNewPoison(game,e,.12,()=>.12),false);
+ assert.equal(api.survivorNewPoison(game,e,.12,()=>.119),true);
+ assert.equal(e.newPoison,id);
+ assert.equal(api.survivorNewPoison(game,e,1,()=>0),false);
+ if(id===12724)assert.equal(e.hp,8500);
+ if(id===12722)assert.equal(e.blindUntil,300);
+ const tick=({12718:110,12721:1,12722:100,12723:300})[id];
+ if(tick){jobs[0][1]();assert.equal(e.hp,10000-tick)}
+ jobs.find(([t])=>t===(id===12724?15:300))[1]();
+ assert.equal(e.newPoison,undefined);assert.equal(e.maxHp,10000);
+ jobs.length=0;api.survivorPoisonCloud(game,{x:0,y:0},5,1,()=>.19);
+ assert.equal(jobs.length,9);jobs[0][1]();assert.equal(e.newPoison,id);
+}
+for(const [poison,status] of [[12718,"blind"],[12718,"stun"],[12719,"curse"],[12719,"silence"]])
+ assert.equal(renewalApplyPlayerStatus({stats:{ext:{newPoison:poison}}},status,5),false);
+console.log("Rune slots, cooldowns, shield overflow and all 8 poison selections passed");

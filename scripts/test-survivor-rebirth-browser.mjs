@@ -120,7 +120,7 @@ try{
          game.tick(1/30);
        }
        const interval=survivorSharedAttackInterval(game);
-       const result={interval,first:times[0],count:times.length,buffs,maxGap:Math.max(...times.slice(1).map((t,i)=>t-times[i]))};
+       const result={interval,first:times[0],count:times.length,buffs,active:[...game.survivorPermanentSkills].filter(id=>game.survivorRenewalBuffs.get(id)?.until===Infinity),maxGap:Math.max(...times.slice(1).map((t,i)=>t-times[i]))};
        game.destroy();
        return result;
      },
@@ -342,7 +342,7 @@ try{
      console.log("WINDHAWK_PACE",enabled,JSON.stringify(result));
      assert.ok(result.first<.05&&result.maxGap<=result.interval+.034);
      assert.ok(Math.abs(result.count-30/result.interval)<=1);
-     assert.deepEqual(result.buffs.sort(),enabled?["ro_sn_sight","ro_sn_windwalk"]:[]);
+     assert.deepEqual(result.buffs,[]);assert.deepEqual(result.active.sort(),enabled?["ro_sn_sight","ro_sn_windwalk"]:[]);
    }
    const results=[];
    for(const [route,jobs] of Object.entries(upperRoutes)){
@@ -350,7 +350,7 @@ try{
      const failures=batch.filter(row=>row[1]==="FAIL");
      console.log(route,batch.length,"failed",failures.length,JSON.stringify(failures));results.push(...batch);
    }
-   assert.equal(results.length,195);
+   assert.equal(results.length,184);
    assert.deepEqual(results.filter(row=>row[1]==="FAIL"),[]);
    assert.deepEqual(errors,[]);
    console.log("UPPER_BATTLE_OK",results.length);

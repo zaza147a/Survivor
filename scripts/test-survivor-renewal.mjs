@@ -939,8 +939,8 @@ test("monster-specific rates feed both Taiwan basic attack hands",()=>{
  assert.deepEqual(renewalMonsterSpecificRates(rates,{Id:1122,RaceGroups:{Goblin:true}}),[1.3,1]);
  assert.deepEqual(renewalMonsterSpecificRates(rates,{Id:1188}),[1,2.5]);
  const source=readFileSync(new URL("./prepare-solo-site.py",import.meta.url),"utf8");
- assert.ok(source.includes("rearSkillRate:renewalMonsterSpecificRates(rates,monster)"));
- assert.ok(source.includes("rearSkillRate:renewalMonsterSpecificRates(leftRates,monster)"));
+ assert.ok(source.includes("rearSkillRate:edp.multiplier*renewalMonsterSpecificRates(rates,monster)"));
+ assert.ok(source.includes("rearSkillRate:edp.multiplier*renewalMonsterSpecificRates(leftRates,monster)"));
 });
 
 test("equipment sleep silence and poison share landed attack and immunity gates",()=>{

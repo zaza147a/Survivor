@@ -1043,6 +1043,11 @@ function survivorReadyClock(game,weapon){
 }
 function survivorBuffDescription(game,buff){
  const id=buff.skill,s=survivorRenewal[id],text=buff.text?.trim();
+ if(id==="ro_rk_runemastery"&&game.survivorRunes)return survivorRunes.filter(([key])=>game.survivorRunes.has(key)).map(([, ,name,body])=>name+"　"+body).join(" · ");
+ if(id==="ro_gc_poisoningweapon"&&game.loadout.survivorConsumables?.poison){
+  const row=survivorPoisons.find(([key])=>key===game.loadout.survivorConsumables.poison);
+  if(row)return row[2]+"　"+row[3]+" · "+survivorRenewalDescription(id,game.loadout.survivorSupportRanks[id]);
+ }
  if(text)return text;
  if(!s)return we[id]?.name??Rs[id]?.name??id;
  const w=game.weapons.find(v=>v.id===id);

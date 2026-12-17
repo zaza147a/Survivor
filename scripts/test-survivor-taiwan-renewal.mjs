@@ -1,6 +1,6 @@
 import {renewalCollectDefensePenetration,renewalTargetDefensePenetration,renewalTargetIgnoresPhysicalDefense,renewalDefenseDamage} from "./survivor-renewal-stats.mjs";
 import assert from "node:assert/strict";
-import {twRate,twSize,twStatusMatk,twWeaponAtk,twWeaponMatk,twPhysical,twMagic,pandasBasicHand,twBasicHand,twMonsterPhysicalResistance,twEffectiveHardDefense} from "./survivor-taiwan-renewal.mjs";
+import {twEdpModifiers,twRate,twSize,twStatusMatk,twWeaponAtk,twWeaponMatk,twPhysical,twMagic,pandasBasicHand,twBasicHand,twMonsterPhysicalResistance,twEffectiveHardDefense} from "./survivor-taiwan-renewal.mjs";
 // User reference screenshot numerical examples.
 assert.equal(twRate(999,1.25),1248);
 assert.equal(twRate(999,.6),600);
@@ -172,3 +172,18 @@ assert.equal(twMagic({statusMatk:100,weaponMatk:100,hardMdef:100,softMdef:20,ign
 }
 
 console.log("Taiwan Renewal formula reference fixtures passed");
+for(let rank=1;rank<=5;rank++){
+ const {multiplier,weaponExtraRate}=twEdpModifiers(rank,"dagger",false,1,1);
+ assert.equal(multiplier,(250+30*rank)/100);
+ assert.equal(weaponExtraRate,.25);
+ const input={statusAtk:100,masteryAtk:50,weaponAtk:80,equipAtk:100,rearSkillRate:multiplier,weaponExtraRate};
+ for(const calc of [twBasicHand,twPhysical]){
+  const got=calc(input);
+  assert.equal(got.front,250);
+  assert.equal(got.rear,200*multiplier);
+ }
+ for(const id of ["sand_attack","ro_as_splasher","ro_asc_meteorassault","grimtooth","venom_knife"])
+  assert.deepEqual(twEdpModifiers(rank,id,false,1,1),{multiplier:1,weaponExtraRate:0});
+}
+assert.equal(twEdpModifiers(5,"dagger",false,0,1).weaponExtraRate,0);
+assert.equal(twEdpModifiers(5,"dagger",true,1,1).weaponExtraRate,.2);

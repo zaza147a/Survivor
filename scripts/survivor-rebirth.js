@@ -157,7 +157,7 @@ const survivorHighText={
   SN_SHARPSHOOTING:()=>"弓限定。對目標附近造成可暴擊的遠程傷害。",
   SN_FALCONASSAULT:()=>"以獵鷹突擊為基礎，集中攻擊單一目標。",
   ASC_KATAR:r=>"裝備拳刃時，物理傷害提高 "+(10+2*r)+"%。",
-  ASC_EDP:r=>"單人模式免消耗毒藥瓶，物理傷害提升 "+(50+30*r)+"%。",
+  ASC_EDP:r=>"武器與裝備 ATK ×"+((250+30*r)/100)+"，武器另附 25% 毒屬性，與怒爆附加互斥。普攻有 "+(2+Math.ceil(r/2))+"% 機率造成劇毒。免耗毒藥瓶。",
   ASC_CDP:()=>"單人模式自動備妥毒藥瓶，解鎖致命塗毒。",
   ASC_BREAKER:()=>"依 STR 與 INT 額外提高倍率，可暴擊。",
   ASC_METEORASSAULT:()=>"範圍攻擊周圍敵人，有機率使敵人暈眩。",
@@ -208,7 +208,7 @@ function survivorHighSupport(game,weapon,skill,rank,aim){
     if(key==="SN_WINDWALK"){s.speedMult*=1+.02*rank;x.highFlee=Math.ceil(rank/2)}
     if(key==="SN_SIGHT"){s.critChance+=.01*rank;x.highPhysical=(x.highPhysical??1)*(1+.02*rank)}
     if(key==="SN_SIGHT"||key==="PA_GOSPEL")for(const stat of ["str","agi","vit","int","dex","luk"])s[stat]+=key==="SN_SIGHT"?5:rank;
-    if(key==="ASC_EDP")x.highPhysical=(x.highPhysical??1)*(1.5+.3*rank);
+    if(key==="ASC_EDP")x.edpRank=rank;
     if(key==="ST_CHASEWALK"){s.str+=1<<(rank-1);s.speedMult*=1+.05*rank}
     if(key==="ST_REJECTSWORD")x.highRejectRate=.15*rank;
   });

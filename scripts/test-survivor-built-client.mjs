@@ -2088,7 +2088,8 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  const times=actions.filter(a=>a[0]===game.basicAttack).map(a=>a[1]);
  const label=[job,upperJob,on].join("/");
  assert.ok(times[0]<.05,label);
- assert.ok(actions.length>times.length||!on,label);
+ assert.ok(actions.length>times.length||game.survivorPermanentSkills.size||!on,label);
+ for(const id of game.survivorPermanentSkills){assert.ok(!actions.some(a=>a[0]===id),id);assert.equal(game.survivorRenewalBuffs.get(id)?.until,Infinity,id);}
  assert.ok(times.length>8,label);
  for(let i=1;i<times.length;i++)assert.ok(Math.abs(times[i]-times[i-1]-intervals[i-1])<.05,label+" "+times);
  assert.ok(game.time-times.at(-1)<intervals.at(-1)+.05,label);
@@ -2126,13 +2127,6 @@ for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
     target.hp=target.maxHp=1e6;
     game.rebuildGrid();game.walk.lineClear=()=>true;game.walk.walkable=()=>true;
     const w=q.we[id].create();w.survivorBaseRank=max;w.survivorCastRank=r;
-    if(emperor&&!key.endsWith("STANCE")){
-      game.sjStance="universe";
-      if(["SJ_SOLARBURST","SJ_FULLMOONKICK"].includes(key)){
-        assert.equal(w.fire(game,{kind:"enemy",e:target,all:[target]}),false);
-        game.sjSunUntil=game.sjMoonUntil=game.time+1;
-      }
-    }
     const trace=[],delayed=[];
     if(skill.kind==="attack"){
       const original=game.damageEnemy.bind(game);
@@ -2182,7 +2176,7 @@ for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
       q.survivorFallingStar(game,target,hit,10,()=>0);
       assert.ok(target.hp<before,"marked proc must damage the enemy");
     }
-    if(key==="SJ_SOLARBURST"||key==="SJ_FULLMOONKICK")assert.equal(w.fire(game,{kind:"enemy",e:target}),false);
+    if(key==="SJ_SOLARBURST"||key==="SJ_FULLMOONKICK")assert.equal(w.fire(game,{kind:"enemy",e:target}),true);
     if(key==="SJ_GRAVITYCONTROL")assert.ok(target.survivorAnkleUntil>game.time);
     if(key==="SJ_BOOKOFDIMENSION"){
       const nova=q.we.ro_sj_novaexplosing.create();
@@ -2221,9 +2215,8 @@ function verifyCopiedMagic(){
     enemy.hp=enemy.maxHp=1e8;game.rebuildGrid();
     game.walk.lineClear=()=>true;game.fxRoom=()=>false;
     const hit={src:game.basicAttack,survivorCritical:false};
-    assert.equal(q.survivorShadowProc(game,enemy,hit,10,()=>0),false);
-    const buff=q.we.ro_sc_autoshadowspell.create();
-    assert.ok(buff.fire(game,{kind:"self",e:game.player}));
+    assert.equal(game.survivorRenewalBuffs.get("ro_sc_autoshadowspell").until,Infinity);
+    assert.ok(game.survivorPermanentSkills.has("ro_sc_autoshadowspell"));
     assert.equal(q.survivorShadowProc(game,enemy,hit,10,()=>.15),false);
     assert.equal(q.survivorShadowProc(game,enemy,{...hit,survivorSecondary:true},10,()=>0),false);
     const original=game.damageEnemy.bind(game),tasks=[],hits=[];
@@ -3381,21 +3374,8 @@ function verifySoloExpedition() {
 
 // Create the conditions that normally come from a prior stance, buff or action.
 function prepareAttack(game, skill, id, target) {
-  if (["tornado_kick", "heel_drop", "roundhouse", "counter_kick"].includes(id)) {
-    game.survivorKickCombo = {id, target, until: 20};
-  }
-  if (id === "ro_nj_issen") {
-    game.survivorRenewalBuffs = new Map([["ninja_soul", {until: 20, apply() {}}]]);
-  }
   if (skill.coins) game.survivorCoins = 10;
-  if (id === "ro_wz_sightrasher") game.survivorSightUntil = 20;
-  if (id === "beast_strafing") {
-    game.survivorSpirit = {id: "ro_sl_hunter", until: 20};
-    game.survivorBeastComboUntil = 20;
-  }
-  if (id === "chain_combo" || id === "combo_finish") game.survivorMonkCombo = {next: id, until: 20};
-  // Raid and Grimtooth must work without active stealth.
-  if (id === "esma") game.survivorEsmaUntil = 20;
+
 }
 
 const trackedEnemyTimers = [
@@ -3953,7 +3933,19 @@ function observeSupport(game, weapon, id) {
     weapon.onPlayerHit(game, enemy);
   }
   const start = {x: game.player.x, y: game.player.y};
+  const carried=game.survivorPermanentSkills.has(id);
+  const entry=carried&&game.survivorRenewalBuffs?.get(id);
+  if(carried){
+    assert.equal(game.survivorCanAttack(weapon),false,id);
+    assert.equal(weapon.aim(game),null,id);
+    if(entry){
+      assert.equal(entry.until,Infinity,id);
+      game.survivorRenewalBuffs.delete(id);
+      game.recomputeStats();
+    }
+  }
   const baseline = game.stats;
+  if(entry){game.survivorRenewalBuffs.set(id,entry);game.recomputeStats();}
   const initialStats = JSON.stringify(baseline);
   let observedHealing = 0;
   let soulHpCost;
@@ -4006,7 +3998,7 @@ function observeSupport(game, weapon, id) {
         assert.ok(condition, label);
         effectAssertions.push(label);
       };
-      const future = value => Number.isFinite(value) && value > game.time;
+      const future = value => carried?value===Infinity:Number.isFinite(value) && value > game.time;
       const stateChecks = {
         kickStance: () => {
           const kick = {
@@ -4553,7 +4545,9 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
 }
 const upperCatalog=JSON.parse(readFileSync(new URL("./survivor-upper.json",import.meta.url)));
 const upperIds=Object.values(upperCatalog).map(r=>r.id);
-assert.equal(new Set(upperIds).size,191);
+const deferred=Object.values(JSON.parse(readFileSync(new URL("./survivor-deferred.json",import.meta.url))));
+assert.equal(new Set([...upperIds,...deferred.map(r=>r.id)]).size,191);
+for(const r of deferred)assert.equal(q.survivorRenewal[r.id],undefined);
 for(const {id,key,max} of Object.values(upperCatalog)){
   assert.equal(q.survivorRenewal[id]?.key,key);
   assert.equal(q.survivorRenewal[id].rank,max);
