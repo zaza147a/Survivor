@@ -1228,7 +1228,7 @@ function survivorChestText(game,item,vals,value){
     for(const w of game.weapons??[]){
       if(w.id===game.basicAttack)rows.push("普攻速度 "+pct(Math.min(.5,survivorRunAspdRate(game)/100+n/5)));
       else if(survivorAttackCard(w.id)&&survivorRenewalValue(survivorRenewal[w.id]?.delay,survivorBaseSkillRank(game,w))>0)
-        rows.push(survivorRenewal[w.id].name+" 共通延遲 "+Number(survivorSkillSharedDelay(game,w,n/5).toFixed(3))+" 秒");
+        rows.push(survivorRenewal[w.id].name+" 共通延遲 "+Number(survivorSkillSharedDelay(game,w,2*n/5).toFixed(3))+" 秒");
     }
     if(rows.length)return rows;
   }

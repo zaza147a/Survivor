@@ -35,8 +35,12 @@
     poison:["中毒傷害 %",(s,v)=>extra(s,"runPoison",v/100)]
   };
   function register(id,name,icon,parts,late=false){
-    // Each entry lists the bonus per 150 points and the maximum.
-    const values=points=>parts.map(([key,amount,limit])=>[key,Math.min(limit,Math.round(points*amount/150)),limit]);
+    // 10..20 quality points average ~11.9 per pick at base quality weights.
+    const values=points=>parts.map(([key,limit])=>{
+      if(key==="zeny")return [key,Math.round(points*.4),Infinity];
+      const precision=["str","int","dex","hit","flee","regen"].includes(key)?1:100;
+      return [key,Math.min(limit,Math.round(points*limit/180*precision)/precision),limit];
+    });
     xs[id]={id,name,icon,slot:"deity",range:[10,20],unit:true,late,
       apply:(stats,points)=>{for(const [key,n] of values(points))effects[key][1](stats,n,true)},
       text:points=>values(points).map(([key,n,max])=>{
@@ -46,22 +50,27 @@
       capped:points=>values(points).every(([,n,max])=>n>=max)
     };
   }
-  register("g_avarice","貪婪神器",2630,[["zeny",60,Infinity],["drop",100,100]]);
-  register("g_war","戰爭神器",1530,[["dmg",115,230],["crit",4,6]]);
-  register("g_executioner","處刑神器",1413,[["dmg",100,200],["crit",10,15],["critical",14,20]]);
-  register("g_might","力量神器",2629,[["dmg",100,200],["str",15,30],["hit",10,20]]);
-  register("g_thought","思想神器",6599,[["dmg",100,200],["int",10,20],["cast",10,15]]);
-  register("g_memory","記憶神器",6600,[["dmg",110,220],["dex",15,30],["hit",30,60]]);
-  register("g_bulwark","堡壘神器",2357,[["armor",20,40],["hp",30,50]],true);
-  register("g_wind","疾風神器",2410,[["speed",35,60],["flee",30,60]]);
-  register("g_life","生命神器",2353,[["regen",50,100],["hp",50,80]],true);
-  register("g_wisdom","智慧神器",7019,[["exp",40,80],["drop",25,50]]);
-  register("g_binding","束縛神器",7058,[["area",35,60],["dmg",100,200]]);
-  register("g_trickery","詭計神器",1262,[["flee",20,40],["dodge",150,300]]);
-  register("g_torment","折磨神器",2678,[["poison",125,250],["dmg",100,200]]);
-  // Keep slot IDs, quality ranges and saved roll units stable.
+  register("g_avarice","貪婪神器",2630,[["zeny",Infinity],["drop",100]]);
+  register("g_war","戰爭神器",1530,[["dmg",230],["crit",6]]);
+  register("g_executioner","處刑神器",1413,[["dmg",200],["crit",15],["critical",20]]);
+  register("g_might","力量神器",2629,[["dmg",200],["str",30],["hit",20]]);
+  register("g_thought","思想神器",6599,[["dmg",200],["int",20],["cast",15]]);
+  register("g_memory","記憶神器",6600,[["dmg",220],["dex",30],["hit",60]]);
+  register("g_bulwark","堡壘神器",2357,[["armor",40],["hp",50]],true);
+  register("g_wind","疾風神器",2410,[["speed",60],["flee",60]]);
+  register("g_life","生命神器",2353,[["regen",100],["hp",80]],true);
+  register("g_wisdom","智慧神器",7019,[["exp",80],["drop",50]]);
+  register("g_binding","束縛神器",7058,[["area",60],["dmg",200]]);
+  register("g_trickery","詭計神器",1262,[["flee",40],["dodge",300]]);
+  register("g_torment","折磨神器",2678,[["poison",250],["dmg",200]]);
+  // Ww interpolates low..high at quality/4. Keep the original stored units.
+  function pace(item,limit){
+    item.range=[limit/18,limit/9];
+    item.unit=false;
+  }
   function change(id,name,parts){
     const values=n=>parts.map(([key,scale,cap])=>[key,Math.min(cap,Math.round(n*scale*100)/100),cap]);
+    pace(xs[id],parts[0][2]/parts[0][1]);
     Object.assign(xs[id],{name,
       apply:(s,n)=>{for(const [key,v] of values(n))effects[key][1](s,v)},
       text:n=>values(n).map(([key,v,cap])=>{
@@ -80,11 +89,31 @@
   change("e_dodge","迴避靈藥",[["flee",100,60]]);
   change("p_discovery","掉寶藥水",[["drop",100,100]]);
   change("e_surprise","掉寶靈藥",[["drop",100,100]]);
-  change("b_plenty","豐收祝福",[["drop",100,100],["zeny",100,Infinity]]);
+  change("b_plenty","豐收祝福",[["drop",100,100],["zeny",180,Infinity]]);
   change("p_cast","詠唱藥水",[["cast",100,100]]);
   change("e_cast","詠唱靈藥",[["cast",100,100]]);
   change("b_cast","詠唱祝福",[["cast",100,100]]);
   change("e_dot","中毒靈藥",[["poison",100,150]]);
   change("e_critdmg","暴擊傷害靈藥",[["critical",100,200]]);
-  xs.e_critdmg.range=[.06,.12];
+  // Keep the former average of fifteen rolls for previously unlimited items.
+  // Flat stats retain integer rolls. Zeny alone stays unlimited.
+  const limits={
+    p_regen:26,p_pickup:26,p_hp:1.8,e_hp:270,p_speed:1.8,b_wisdom:1.8,
+    e_crit:.26,b_regen:.26,b_lifesteal:.026,
+    p_area:3,e_area:3,b_area:3,p_reach:1.5,b_reach:1.5,p_cd:2.5,b_cd:2.5
+  };
+  for(const id of Object.keys(xs))if(id.startsWith("d_"))limits[id]=26;
+  for(const [id,limit] of Object.entries(limits)){
+    const item=xs[id],{apply,text}=item;
+    const speed=id==="p_cd"||id==="b_cd";
+    if(!item.unit)pace(item,limit);
+    const bounded=n=>Math.min(limit,n);
+    item.apply=(stats,n,...args)=>{
+      apply(stats,bounded(n),...args);
+      // One full chest track gives +50% attack speed and -100% shared delay.
+      if(speed)extra(stats,"chestHaste",bounded(n));
+    };
+    item.text=n=>text(bounded(n));
+    item.capped=n=>n>=limit-1e-9;
+  }
 }

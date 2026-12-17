@@ -4487,7 +4487,7 @@ function survivorIndependentCooldown(game,weapon){
 }
 function survivorDelayRate(game,weapon,delta=0){
   const ext=game.stats?.ext;
-  return Math.max(0,Math.min(1,(weapon.mod(game).cd??0)+(game.stats.haste??0)/5+delta+
+  return Math.max(0,Math.min(1,(weapon.mod(game).cd??0)+((game.stats.haste??0)+(ext?.chestHaste??0))/5+delta+
     (ext?.songDelay??0)+(ext?.renewalLoadout?.skillWeapons?.delay??0)/100+(ext?.newPoison===12723?.1:0)));
 }
 function survivorSkillSharedDelay(game,weapon,delta=0){

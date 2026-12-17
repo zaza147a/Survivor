@@ -63,20 +63,33 @@ export function auditArtifacts(q,app,events){
     }
     const at=(id,count=10)=>rows.find(r=>r.item===id&&r.count===count);
     assert.ok(at("g_executioner").stats.critical>baseline.critical);
-    assert.equal(at("g_wind").stats.flee,baseline.flee+30);
+    assert.equal(at("g_wind").stats.flee,baseline.flee+50);
     assert.equal(at("g_trickery",50).active.multiplier,4);
     assert.equal(at("g_binding",50).stats.multiplier,3);
     assert.equal(at("g_war",50).stats.multiplier,3.3);
 
     assert.equal(at("g_torment",20).stats.poison,2.5);
     assert.equal(at("g_trickery",20).stats.multiplier,1);
-    assert.equal(at("g_binding",10).stats.multiplier,2);
+    assert.equal(at("g_binding",10).stats.multiplier,1+166.67/100);
     assert.equal(at("g_bulwark",50).stats.armor,.4);
     const use=(id,vals)=>{
       const item=q.Rs[id];
       game.runItems.grant({slot:item.slot,item:id,vals,quality:2});
       game.recomputeStats();
     };
+    const strike=game.configureWeapon(q.we.magnum.create());
+    game.weapons.push(strike);
+    for(const id of ["p_cd","b_cd"]){
+      game.runItems.slots.clear();
+      use(id,[1.25]);
+      assert.equal(q.survivorRunAspdRate(game),25);
+      assert.equal(q.survivorDelayRate(game,strike),.5);
+      use(id,[1.25,1.25]);
+      assert.equal(q.survivorRunAspdRate(game),50);
+      assert.equal(q.survivorDelayRate(game,strike),1);
+      assert.equal(q.survivorAllowsPaceCard(game,strike),false);
+    }
+    game.weapons.pop();
     const snapshot=()=>{
       const s=game.stats;
       return {...s,...s.ext,...s.ext.renewalDerived};
@@ -94,6 +107,33 @@ export function auditArtifacts(q,app,events){
       items.push({id:item.id,text,diff});
     }
     assert.deepEqual(items.filter(r=>!r.diff.length),[]);
+    // Sample the five chest qualities at base discovery. Count the initial grant.
+    let seed=12345;
+    const draw=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    const averages=[];
+    assert.equal(items.length,50);
+    for(const item of Object.values(q.Rs)){
+      if(item.id==="p_greed")continue;
+      const mixed=["g_avarice","b_plenty"].includes(item.id);
+      const capped=n=>mixed?item.text(n).includes("掉寶率 +100%"):item.capped(n);
+      let total=0;
+      for(let run=0;run<500;run++){
+        let n=0,count=0;
+        while(!capped(n)&&count<40){
+          const r=draw()*101.1,quality=r<55?0:r<80?1:r<93?2:r<99.6?3:4;
+          const [lo,hi]=item.range,value=lo+(hi-lo)*quality/4;
+          n+=item.unit?Math.round(value):value;
+          count++;
+        }
+        total+=count;
+      }
+      const average=total/500;
+      assert.ok(average>=14&&average<=16.5,item.id+" "+average);
+      averages.push(average);
+      assert.equal(item.capped(10000),!mixed,item.id);
+      if(!mixed)assert.equal(item.text(10000),item.text(20000),item.id);
+    }
+    console.log("CHEST_PACE",averages.length,Math.min(...averages),Math.max(...averages));
     game.runItems.slots.clear();
     game.recomputeStats();
     use("e_dmg",Array(5).fill(.1));
@@ -116,7 +156,7 @@ export function auditArtifacts(q,app,events){
     game.runItems.slots.clear();
     game.recomputeStats();
     q.setChestUi({preferences:{chestRules:{},chestPriorities:{},skillRules:{},priorities:{}}});
-    assert.deepEqual([...q.Rs.e_critdmg.range],[.06,.12]);
+    assert.deepEqual([...q.Rs.e_critdmg.range],[2/18,2/9]);
     const checkFallback=(blocked,next)=>{
       const job=game.classDef.id;
       const prefs={autoCards:true,chestRules:{[job]:{[blocked]:{star:true}}},chestPriorities:{[job]:[blocked,next]},skillRules:{},priorities:{}};
@@ -162,14 +202,14 @@ export function auditArtifacts(q,app,events){
     assert.equal(game.stats.ext.runDrop,1);
     game.runItems.slots.clear();
     use("b_plenty",Array(12).fill(.15));
-    for(const [points,pct] of [[10,7],[15,10],[20,13]]){
+    for(const [points,pct] of [[10,5.56],[15,8.33],[20,11.11]]){
       use("g_avarice",[points]);
       assert.equal(game.stats.ext.artifactDrop,pct/100);
       assert.ok(q.Rs.g_avarice.text(points).includes("掉寶率 +"+pct+"%"));
     }
-    use("g_avarice",Array(4).fill(15));
+    use("g_avarice",Array(6).fill(12));
     assert.equal(sample().drop,1.4);
-    use("g_avarice",Array(10).fill(15));
+    use("g_avarice",Array(15).fill(12));
     assert.equal(sample().drop,2);
     use("g_avarice",Array(20).fill(15));
     assert.equal(sample().drop,2);
