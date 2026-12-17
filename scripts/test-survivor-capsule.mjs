@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {baseGear} from "./survivor-tw-gacha.mjs";
-import {capsuleOnHit,capsuleExpire,capsulePrize,capsuleDraw,capsuleToggle,capsuleConsume,capsuleDropFactor,
+import {capsuleProcStats,capsuleOnHit,capsuleExpire,capsulePrize,capsuleDraw,capsuleToggle,capsuleConsume,capsuleDropFactor,
   capsuleSlotAllowed,capsuleApplyBuffs,capsuleLifeTick,capsuleGearEffects} from "./survivor-capsule.mjs";
 import {rollRenewalDrops} from "./survivor-renewal-drops.mjs";
 
@@ -121,4 +121,80 @@ test("shadow spell level and cloak refinement are separate conditions",()=>{
   assert.equal(a.extra.autoStorm,true);
   assert.equal(b.extra.matk-a.extra.matk,150);
   assert.equal(b.extra.pen.mdefClass.all,15);
+});
+
+test("Ghost Fire reads the final trait totals regardless of slot order",()=>{
+  const run=ids=>{
+    const traits={POW:17,CON:17};
+    const fx=capsuleGearEffects({},ids.map(itemId=>({inst:{itemId,refine:3}})),traits);
+    return {fx,traits};
+  };
+  const ids=[420199,19181,450356];
+  const a=run(ids);
+  assert.deepEqual(a,run([...ids].reverse()));
+  assert.equal(a.fx.affinity.damageRace.all,7);
+  assert.equal(a.fx.rates.atkRate,6);
+  assert.equal(a.fx.rates.matkRate,4);
+  assert.equal(a.fx.extra.delay,10);
+  assert.equal(run([420199,450356]).fx.affinity.damageRace,undefined);
+});
+test("ear bonuses trigger at exactly 250 and scale every 15 and 30",()=>{
+  for(const [itemId,key,stat,trait] of [[410213,"rangedDamage","dex","CON"],[410216,null,"int","SPL"],[410215,"meleeDamage","str","POW"]]){
+    for(const n of [249,250,251]){
+      const traits={};
+      const stats={[stat]:n-125,[{dex:"luk",int:"agi",str:"vit"}[stat]]:125};
+      const fx=capsuleGearEffects({stats},[{inst:{itemId}}],traits);
+      assert.equal(traits[trait],16);
+      assert.equal(key?fx.rates[key]:fx.affinity.magicDamageRace.all,n===250?23:8);
+    }
+  }
+});
+test("sand cloak cooldowns scale by four refines only on eligible job lines",()=>{
+  for(const upperJob of ["royal_guard","imperial_guard","genetic","biolo","knight"]){
+    for(const refine of [3,4,7,8,11,12,16,20]){
+      const fx=capsuleGearEffects({upperJob},[{inst:{itemId:480153,refine}}],{});
+      const n=Math.floor(refine/4),royal=upperJob.endsWith("_guard");
+      assert.deepEqual(fx.extra.cooldowns,!n||upperJob==="knight"?undefined:royal?
+        {LG_RAYOFGENESIS:-500*n,LG_SHIELDPRESS:-300*n}:{GN_CART_TORNADO:-500*n});
+      assert.equal(fx.stats.str,refine>=12&&upperJob!=="knight"?10:undefined);
+    }
+  }
+});
+
+test("all prize refinements stay finite and do not change the source character",()=>{
+  const character=Object.freeze({stats:Object.freeze({str:125,agi:125,vit:125,int:125,dex:125,luk:125}),level:250});
+  for(const {id} of baseGear)for(let refine=0;refine<=20;refine++){
+    const traits={POW:18,SPL:18,CON:18,CRT:18,STA:18,WIS:18};
+    const result=capsuleGearEffects(character,[{inst:{itemId:id,refine}}],traits);
+    assert.doesNotMatch(JSON.stringify({result,traits}),/null/,String(id));
+  }
+});
+test("equipment procs respect attack type, exact odds, duration and stat deltas",()=>{
+  for(const [itemId,card,key,kind,chance] of [
+    [470187,0,"beast","weapon",.03],[470129,0,"bishop","magic",.03],
+    [470187,4123,"tiger","weapon",.03],[480269,4457,"revenge","weapon",.02],[480270,4457,"mind","magic",.02]
+  ]){
+    const fx=capsuleGearEffects({},[{inst:{itemId,refine:card?0:13}},{inst:{itemId:1,cards:[card]}}],{});
+    const ctx={capsuleProcs:fx.extra.procs,traitValues:{POW:0,SPL:0},traits:{},damageRates:{atkRate:0,matkRate:0},affinityRates:fx.affinity};
+    const game={time:5,stats:{str:10,ext:{renewalLoadout:ctx}},recomputeStats(){}};
+    const hit={survivorAttackKind:kind};
+    capsuleOnHit(game,{survivorAttackKind:kind==="weapon"?"magic":"weapon"},1,()=>0);
+    capsuleOnHit(game,hit,1,()=>chance);
+    assert.equal(game.capsuleUntil,undefined);
+    capsuleOnHit(game,hit,1,()=>chance-.00001);
+    assert.deepEqual(game.capsuleUntil,{[key]:15});
+    capsuleProcStats(game,game.stats,()=>({}));
+    const after=game.stats.ext.renewalLoadout;
+    if(key==="beast")assert.deepEqual([after.traitValues.POW,after.damageRates.atkRate],[10,15]);
+    if(key==="bishop")assert.deepEqual([after.traitValues.SPL,after.damageRates.matkRate],[10,15]);
+    if(key==="tiger")assert.deepEqual([game.stats.str,after.damageRates.atkRate],[40,20]);
+    if(key==="revenge")assert.equal(after.affinityRates.damageClass.boss,40);
+    if(key==="mind"){
+      assert.equal(after.affinityRates.magicDamageClass.boss,40);
+      for(const element of ["water","fire","ghost"])assert.equal(after.affinityRates.magicAttackElement[element],30);
+    }
+    game.time=15;
+    capsuleExpire(game);
+    assert.deepEqual(game.capsuleUntil,{});
+  }
 });

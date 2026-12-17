@@ -154,12 +154,7 @@ export function capsuleGearEffects(character,equipped,traits){
       case 420236:
         merge(special,{patk:5,smatk:5});group("damageRace",5,"demihuman angel");group("resistRace",3,"demihuman angel");break;
       case 420199:{
-        add(extra,"cast",8);delay(5);fixed(100);
-        if(has(19181)){
-          const n=k=>floor((traits[k]??0)/18);
-          group("damageRace",7*n("POW"));group("magicDamageRace",7*n("SPL"));
-          atk(60*n("STA"),60*n("WIS"));pct(4*n("CON"));crit(7*n("CRT"));fixed(50*n("CRT"));
-        }break;
+        add(extra,"cast",8);delay(5);fixed(100);break;
       }
       case 19181:delay(5);break;
       case 420194:{
@@ -373,9 +368,16 @@ export function capsuleGearEffects(character,equipped,traits){
     const armor=equipped.find(e=>e.slot==="armor");
     phys(4*floor((armor?.inst.refine??0)/(boss?2:3)));
   }
-  if(ref(480153)>=12&&["royal_guard","imperial_guard","genetic","biolo"].includes(character.upperJob)){
-    all(10);add(rates,"meleeDamage",15);
-    if(["royal_guard","imperial_guard"].includes(character.upperJob))magic(15,"holy");
+  const royal=["royal_guard","imperial_guard"].includes(character.upperJob);
+  if(has(480153)&&(royal||["genetic","biolo"].includes(character.upperJob))){
+    const steps=floor(ref(480153)/4);
+    if(steps)merge(extra.cooldowns??={},royal
+      ? {LG_RAYOFGENESIS:-500*steps,LG_SHIELDPRESS:-300*steps}
+      : {GN_CART_TORNADO:-500*steps});
+    if(ref(480153)>=12){
+      all(10);add(rates,"meleeDamage",15);
+      if(royal)magic(15,"holy");
+    }
   }
   if(ref(470129)>=12)merge(extra.skills??={},{WL_SOULEXPANSION:20,AG_SOUL_VC_STRIKE:20});
   if(has(410254)){
@@ -470,6 +472,12 @@ export function capsuleGearEffects(character,equipped,traits){
       atk(0,150);group("magicDamageElement",10);
       if(ref(480175)>=13)add(pen.mdefClass??={},"all",15);
     }
+  }
+  // Evaluate thresholds after all equipment and card trait bonuses.
+  if(has(420199)&&has(19181)){
+    const n=k=>floor((traits[k]??0)/18);
+    group("damageRace",7*n("POW"));group("magicDamageRace",7*n("SPL"));
+    atk(60*n("STA"),60*n("WIS"));pct(4*n("CON"));add(rates,"criticalDamage",7*n("CRT"));add(extra,"fixed",50*n("CRT"));
   }
   const procs={beast:ref(470187)>=13,bishop:ref(470129)>=13,tiger:has(470187)&&card(4123),
     revenge:has(480269)&&card(4457),mind:has(480270)&&card(4457)};
