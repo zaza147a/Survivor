@@ -155,6 +155,16 @@ try{
      npc(){survivorJobAngel(id)},
      equipped(){const c=read();return Object.values(c.equipped).filter(Boolean).every(uid=>c.inventory.some(item=>item.uid===uid))},
      info(){const c=read();return [progressionJob(c),c.advanced,c.level,c.jobLevel,Wi(c),survivorFreeStats(c),c.rebirths??0]},
+     copies(upper){
+       const c={...survivorPreviewCharacter("rogue"),id,level:99,jobLevel:50,starterGiven:true,roSkills:{ro_rg_plagiarism:10,intimidate:5},record:{runs:0,wins:0,totalKills:0}};
+       if(upper){
+         Object.assign(c,{advanced:true,rebirths:1,rebirthJob:"rogue",upperJob:"shadow_chaser",priorJobLevel:70});
+         Object.assign(c.roSkills,{ro_sc_reproduce:10,ro_sc_autoshadowspell:10});
+       }
+       sd([c]);Yo({inventory:c.inventory,cards:{},materials:{},zeny:123});
+       window.qa.tree();
+     },
+     copyData(){const c=read();return [c.plagiarismSkill,c.reproduceSkill,c.shadowSpellSkill]},
      tree(){const active=read();survivorRenderSkillTree(active,next=>io(Object.assign(active,next)))},
      upper(){const c=read();return [Ju(c),c.level,c.jobLevel,Wi(c),survivorBody(c)]},
      grow(to){
@@ -236,7 +246,28 @@ try{
    assert.equal(await p.evaluate(key=>qa.savedSkill(key),chosen),1);
    console.log(fourth,"275/60",chosen);
  };
- if(upper){
+ if(process.argv.includes("--copy")){
+   await open();
+   for(const advanced of [false,true]){
+     await p.evaluate(a=>qa.copies(a),advanced);
+     console.log("COPY_PANEL",await p.locator(".ro-copy-skills select").evaluateAll(nodes=>nodes.map(n=>[n.ariaLabel,n.options.length])));
+     const select=async (key,value)=>{
+       const selector=p.locator('[data-skill-key="'+key+'"] select');
+       await selector.selectOption(value,{timeout:2000,force:true});
+       await p.evaluate(()=>qa.tree());
+       assert.equal(await selector.inputValue(),value);
+     };
+     await select("RG_PLAGIARISM","firebolt");
+     if(advanced){
+       await select("SC_REPRODUCE","coldbolt");
+       await select("SC_AUTOSHADOWSPELL","firebolt");
+       assert.deepEqual(await p.evaluate(()=>qa.copyData()),["firebolt","coldbolt","firebolt"]);
+       assert.equal(await p.locator('[data-skill-key="SC_REPRODUCE"] option[value="firebolt"]').count(),0);
+     }
+   }
+   assert.deepEqual(errors,[]);
+   console.log("COPY_OK");
+ }else if(upper){
    for(const [id,name] of [["p_cast","詠唱藥水"],["e_cast","詠唱靈藥"],["b_cast","詠唱祝福"]]){
      await open();
      await p.evaluate(id=>qa.castChest(id),id);

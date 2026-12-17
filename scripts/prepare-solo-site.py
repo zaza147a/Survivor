@@ -2336,6 +2336,7 @@ function survivorRenderSkillTree(character,save){
   const budgets=[jobName(job)+" "+remaining,...Object.keys(pools).map(key=>upperNames[key]+" "+(pools[key]-1-current.skills.reduce((n,row)=>n+(row.owner===key?(progress[job]?.skills?.[row.id]??0):0),0)))];
   Se("cp-points").textContent="剩餘技能點　"+budgets.join(" ／ ");
   Se("cp-points").classList.toggle("none",remaining===0&&!character.upperJob);
+  const copyControls=new Map();
   if(character.job==="rogue"&&learned.ro_rg_plagiarism){
     const section=document.createElement("fieldset");
     section.className="ro-copy-skills";
@@ -2352,6 +2353,18 @@ function survivorRenderSkillTree(character,save){
       select.disabled=entries.length<2;
       select.onchange=()=>onChange(select.value||null);
       row.append(label,select);section.append(row);
+      const skillId={"抄襲":"ro_rg_plagiarism","繁殖":"ro_sc_reproduce","自動魅影唸咒":"ro_sc_autoshadowspell"}[label];
+      copyControls.set(skillId,()=>{
+        const inline=select.cloneNode(true);
+        inline.value=select.value;
+        inline.setAttribute("aria-label",label+"技能選擇");
+        inline.style.cssText="display:block;width:100%;max-width:360px;min-width:0;padding:7px;border:1px solid #799de8;border-radius:7px;background:#fff;color:#193a82;font-size:14px";
+        inline.onchange=()=>onChange(inline.value||null);
+        const field=document.createElement("label");
+        field.style.cssText="display:block;margin-top:6px;font-weight:bold;color:#2651ad";
+        field.append(label==="自動魅影唸咒"?"選擇普攻觸發法術":"選擇"+label+"技能",inline);
+        return field;
+      });
     };
     const copies=rankOf=>[["","不攜帶"],...Object.entries(survivorRenewal).flatMap(([id,s])=>{
       const rank=rankOf(character,id);
@@ -2370,7 +2383,7 @@ function survivorRenderSkillTree(character,save){
       hint.textContent=choices.length?"啟用輔助技能後，普攻命中有 "+(r===10?15:30-2*r)+"% 機率施放選定法術。可在上方選擇兩招不同法術再切換。":"請先在抄襲或繁殖選擇可觸發的法術，例如火箭術。";
       section.append(hint);
     }
-    root.append(section);
+    root.insertBefore(section,supportSection);
   }
   if(job==="star_emperor"){
     const info=document.createElement("strong");info.textContent=Ju(character)+" · Job "+character.jobLevel+" / "+Wi(character)+"　繼承跆拳少年與拳聖技能，不加轉生素質點。請在輔助技能勾選所需姿態，優先使用宇宙姿態，否則依輔助順位擇一。";
@@ -2406,6 +2419,7 @@ function survivorRenderSkillTree(character,save){
       const req=Object.entries(row.requires).map(([key,lv])=>name(allRows.find(r=>r.key===key)??{key})+" Lv"+lv);
       if(row.jobLevel)req.push("Job Lv."+row.jobLevel);
       if(req.length){const small=document.createElement("small");small.style.display="block";small.textContent="前置："+req.join("、");label.append(small)}
+      if(copyControls.has(row.id))label.append(copyControls.get(row.id)());
       const icon=document.createElement("img");const src=re.icons.get(we[row.id]?.icon);if(src){icon.src=src;icon.alt="";icon.style.width="32px";icon.style.height="32px";icon.style.objectFit="contain";line.append(icon)}
       line.style.padding="8px";line.style.borderRadius="10px";line.append(label);
       if(row.automatic){
