@@ -1098,12 +1098,14 @@ function verifyStartingCombatAndMonsterStats() {
   {
     const starters=new Set([1101,1201,1301,1501,1601,1701,13101]);
     const forms=[...firstJobs,...Object.keys(secondParents)].map(form=>q.survivorPreviewCharacter(form));
+    for(const job of Object.keys(paceRoutes).filter(j=>j!=="star_gladiator"))
+      forms.push({...q.survivorPreviewCharacter(job),advanced:true,rebirthJob:job,rebirths:1});
     let checked=0;
     for(const id of new Set([...equipmentSources.keys(),...starters])){
       if(missingEquipment.some(row=>row.id===id))continue;
       const def=q.Ae[id], minimum=starters.has(id)?1:q.survivorOriginalEquipment[id].EquipLevelMin??1;
       const wearer=forms.find(c=>q.Ao({...c,level:999},def));
-      if([1387,1422,1484,1690,1694,2147,5125,13035,16000].includes(id)){
+      if([1148,1648,1690,1694,1972,2521,5125].includes(id)){
         assert.equal(wearer,undefined,"unavailable job bypass "+id);continue;
       }
       assert.ok(wearer,"No eligible class for "+id);
@@ -1115,6 +1117,13 @@ function verifyStartingCombatAndMonsterStats() {
       }
       checked++;
     }
+    for(const [id,job] of [[1285,"assassin"],[1387,"knight"],[1422,"knight"],[1484,"knight"],[2147,"rogue"],[13035,"assassin"],[15013,"knight"],[16000,"knight"]]){
+      const c={...q.survivorPreviewCharacter(job),level:200,advanced:true,rebirthJob:job,rebirths:1};
+      assert.equal(q.Ao({...c,advanced:false},q.Ae[id]),false,"ordinary job bypass "+id);
+      assert.ok(q.Ao(c,q.Ae[id]),"advanced job blocked "+id);
+      assert.ok(q.Ao({...c,upperJob:paceRoutes[job][1]},q.Ae[id]),"fourth job blocked "+id);
+    }
+    assert.equal(q.survivorHeadLabel(q.Ae[5367]),"頭上中下");
     console.log("Checked equipment level requirements including starter weapons:",checked);
   }
   {
@@ -1189,6 +1198,8 @@ function verifyStartingCombatAndMonsterStats() {
     // Compare otherwise identical characters. Ignore item/card identifiers, which
     // change even when the effect is disabled. Event-only scripts have separate tests.
     const forms=[...firstJobs,...Object.keys(secondParents)].map(form=>q.survivorPreviewCharacter(form));
+    for(const job of Object.keys(paceRoutes).filter(j=>j!=="star_gladiator"))
+      forms.push({...q.survivorPreviewCharacter(job),advanced:true,rebirthJob:job,rebirths:1});
     const snapshot=character=>{
       const stats=q.K5(character);
       const {equipmentIds,cardIds,mainWeapon,offhandWeapon,...loadout}=stats.ext.renewalLoadout;
@@ -1216,7 +1227,7 @@ function verifyStartingCombatAndMonsterStats() {
       scripts++;
       if(isDeepStrictEqual(before,snapshot(character)))unchanged.push(card??id);
     }
-    for(const id of openGear)if(![1387,1422,1484,1690,1694,2147,5125,13035,16000].includes(id))compareEffect(id);
+    for(const id of openGear)if(![1148,1648,1690,1694,1972,2521,5125].includes(id))compareEffect(id);
     const noSlot=[];
     const catalogCards=Object.keys(manifest.cards).map(Number);
     const slots={Right_Hand:"weapon",Left_Hand:"shield",Both_Accessory:"accessory",Head_Low:"headgear",Head_Mid:"headgear",Head_Top:"headgear",Armor:"armor",Garment:"garment",Shoes:"shoes"};
@@ -1254,9 +1265,10 @@ function verifyStartingCombatAndMonsterStats() {
     q.survivorApplyOriginalCard(picky,4008,0);
     assert.deepEqual(picky,{str:2,atk:10,maxHp:100});
     assert.deepEqual(noSlot,[],"Missing compatible socket");
-    // STR thresholds, ASPD and Back Stab are outside this static snapshot.
+    // STR thresholds, ASPD, destruction immunity, learned Katar Mastery
+    // and skill-specific damage require separate checks beyond a static snapshot.
     // SP bonuses and gear destruction are excluded under Survivor rules.
-    assert.deepEqual(unchanged.sort((a,b)=>a-b),[1124,1189,1234,1371,2246,2250,2607,4010,4100,4227,13046]);
+    assert.deepEqual(unchanged.sort((a,b)=>a-b),[1124,1168,1189,1234,1285,1371,1387,1484,1918,2246,2250,2607,4010,4100,4227,13046]);
     console.log("Script snapshots:",scripts,"with observable changes:",scripts-unchanged.length);
     const sword=c.inventory.find(i=>i.itemId===1102);
     c.cards={4002:1,4005:1};
@@ -2076,7 +2088,7 @@ function verifyRunPaceAndEnemySwings(){
  }
  console.log("MONSTER_SWINGS",ids.size,passive,failed);
  assert.deepEqual(failed,[]);
- assert.deepEqual(passive.sort(),["marine_sphere","pupa","thief_bug_egg"]);
+ assert.deepEqual(passive.sort(),["marine_sphere","peco_egg","pupa","thief_bug_egg"]);
  for(const aspd of [170,190,193])for(const bonus of [0,.5]){
    const game=make(),basic=game.weapons.find(w=>w.id===game.basicAttack);
    const enemy=game.spawnEnemy("lunatic",game.mobHp,false,{x:game.player.x+25,y:game.player.y});
@@ -2464,7 +2476,7 @@ function verifyIncomingHp(){
   }finally{
     for(const id of fixtures)delete q.survivorMonsterMapping[id];
   }
-  assert.equal(melee+ranged+passive,118);
+  assert.equal(melee+ranged+passive,141);
   assert.ok(melee>0&&ranged>0);
   console.log("ORDINARY_HP_OK",{melee,ranged,passive});
   game.survivorEnergyCoatUntil=0;
@@ -2548,7 +2560,7 @@ function verifyExpeditionFinales() {
   assert.doesNotMatch(readFileSync(new URL("index.html",output),"utf8"),/id="(?:story|stg-story|stg-skip)"/);
   assert.ok(q.We.every(stage=>!stage.story&&!stage.storyOnly));
   assert.ok(!source.includes('qe(d("Continuará...")')&&source.includes("survivorSettle(r,i,e)"));
-  const mvpMaps={pay_fild10:"eddga",gef_fild03:"orc_hero",gef_fild10:"orc_lord",prt_sewb4:"golden_thief_bug",iz_dun05:"kraken",pay_dun04:"moonlight",treasure02:"drake",moc_pryd06:"amon_ra"};
+  const mvpMaps={pay_fild10:"eddga",gef_fild03:"orc_hero",gef_fild10:"orc_lord",prt_sewb4:"golden_thief_bug",iz_dun05:"kraken",pay_dun04:"moonlight",treasure02:"drake",moc_pryd06:"amon_ra",moc_pryd04:"osiris",moc_prydn2:"n_amon_ra",prt_maze03:"baphomet",gef_dun02:"doppelganger",lou_dun03:"bacsojin",gon_dun03:"dark_snake_lord"};
   const seenMvps={};
   const audited=new Set();
   function checkBrain(game,boss){

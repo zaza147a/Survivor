@@ -1,6 +1,6 @@
 # Lv.200 地圖開發驗收
 
-此分支尚未發布。75 張可選來源地圖沿用現有區域場景，怪物池取已接入的子集。正式發布前仍須補齊下表並通過完整建置測試。
+此分支尚未發布。75 張可選來源地圖沿用現有區域場景，怪物池取已接入的子集。實際可以選擇的地圖與魔物以建置產生的 Wiki 為準。
 
 ## 來源與排序
 
@@ -8,40 +8,42 @@
 
 依 FIRST_BATCH_CARD_LIST 排序的卡片來源優先，其次為其他 MVP、屬性／傷害／抗性／技能標籤，最後為其他怪物。沒有地圖的怪物需另查事件與副本腳本。
 
-## 裝備缺口
+## 裝備驗收
 
-建置測試保留零缺口要求。下表記錄擴充地圖的未接入掉落與圖示。
+新增 31 件裝備。每件使用原物品 ID，另有背包圖示與詳細插畫。用 RAGX 轉換玩家提供的 data.grf，來源路徑、來源雜湊與 PNG 雜湊均收錄在 `assets/ragx-map-items/report.json`。在可匯入 ragx 的環境下執行 `python3 scripts/export-survivor-map-gear.py /path/to/data.grf /path/to/new-directory` 可重現轉換。
 
-|物品 ID|怪物|已接入掉落|已有圖示|
+建置測試要求 203 件候選裝備都有掉落及圖示。這項檢查涵蓋掉落池與素材，不代表所有原作裝備的特殊腳本都已實作。初學者限定裝備仍僅供收藏、出售。妖君帽同時占用頭上、中、下三個部位。
+
+|物品 ID|裝備|來源怪物|部位|
 |---|---|---|---|
-|1116|thief_bug_male|無|無|
-|1148|vagabond_wolf|無|無|
-|1162|doppelganger|無|無|
-|1168|doppelganger|無|無|
-|1232|osiris|無|無|
-|1255|osiris|無|無|
-|1285|osiris|無|無|
-|1358|orc_skeleton|無|無|
-|1361|minorous、n_minorous|無|無|
-|1411|doppelganger|無|無|
-|1455|caramel|無|無|
-|1471|dark_snake_lord|無|無|
-|1474|dark_snake_lord|無|無|
-|1476|baphomet|無|無|
-|1918|wicked_nymph|無|無|
-|1939|wicked_nymph|無|無|
-|1995|wicked_nymph|無|無|
-|2233|isis|無|無|
-|2258|doppelganger|無|無|
-|2294|marionette|無|無|
-|2310|caramel|無|有|
-|2407|marionette|無|無|
-|2513|bacsojin|無|無|
-|2521|vagabond_wolf|無|無|
-|2618|matyr|無|無|
-|5141|marionette|無|無|
-|5160|baphomet|無|無|
-|5367|hyegun|無|有|
-|15013|hyegun|無|無|
-|16040|marionette、petite|無|無|
-|28106|n_minorous|無|無|
+|1116|武士刀|thief_bug_male|武器|
+|1148|星塵劍|vagabond_wolf|武器|
+|1162|雙手重劍|doppelganger|武器|
+|1168|巨大雙手劍|doppelganger|武器|
+|1232|妖短劍 泣神怨|osiris|武器|
+|1255|秘刃 闇嘯|osiris|武器|
+|1285|恰克蘭拳刃|osiris|武器|
+|1358|毀滅之斧|orc_skeleton|武器|
+|1361|雙手斧|minorous、n_minorous|武器|
+|1411|騎士長矛|doppelganger|武器|
+|1455|長槍|caramel|武器|
+|1471|火靈之矛|dark_snake_lord|武器|
+|1474|加野矛|dark_snake_lord|武器|
+|1476|死神之鐮|baphomet|武器|
+|1918|琵琶|wicked_nymph|武器|
+|1939|緋紅色小提琴|wicked_nymph|武器|
+|1995|緋紅色鋼鐵鞭子|wicked_nymph|武器|
+|2233|頭箍|isis|頭飾上段|
+|2258|尖角髮圈|doppelganger|頭飾上段|
+|2294|星星髮夾|marionette|頭飾上段|
+|2310|長大衣|caramel|護甲|
+|2407|玻璃鞋|marionette|鞋子|
+|2513|薄紗圍巾|bacsojin|披肩|
+|2521|天使之溫暖|vagabond_wolf|披肩|
+|2618|黑狐頸鏈|matyr|飾品|
+|5141|傀儡娃娃|marionette|頭飾上段|
+|5160|山羊頭盔|baphomet|頭飾上段|
+|5367|妖君帽|hyegun|頭上中下|
+|15013|克萊爾外套|hyegun|護甲|
+|16040|緋紅色鐵錘|marionette、petite|武器|
+|28106|緋紅色雙手斧|n_minorous|武器|

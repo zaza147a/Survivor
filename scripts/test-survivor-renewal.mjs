@@ -82,21 +82,21 @@ test("stage selection trims source waves and a chosen MVP waits for 600 seconds"
 test("all imported spawn and drop references resolve against pinned data",()=>{
  assert.equal(spawns.sourceCommit,mobs.sourceCommit);assert.equal(mobs.sourceCommit,items.sourceCommit);
  const rows=Object.values(spawns.regions).flatMap(r=>Object.values(r.maps).flat());
- assert.equal(rows.length,298);assert.equal(new Set(rows.map(x=>x.id)).size,122);
+ assert.equal(rows.length,407);assert.equal(new Set(rows.map(x=>x.id)).size,155);
  for(const row of rows)assert.ok(mobs.monsters[row.id],String(row.id));
  let drops=0;
  for(const m of Object.values(mobs.monsters))for(const d of [...m.Drops,...m.MvpDrops]){
   assert.ok(items.items[d.Item],d.Item);assert.ok(Number.isFinite(d.Rate));drops++;
  }
- assert.equal(drops,1025);
+ assert.equal(drops,1266);
  const importedItems=Object.values(items.items);
  assert.equal(new Set(importedItems.map(row=>row.Id)).size,importedItems.length);
  assert.equal(items.items.Destroyer.SubType,"Grenade");
- assert.equal(Object.values(mobs.monsters).filter(m=>m.Modes.Mvp===true).length,9);
+ assert.equal(Object.values(mobs.monsters).filter(m=>m.Modes.Mvp===true).length,15);
 });
 test("MVP pity is independent, resets on natural drops and guarantees exactly one card at 500",()=>{
  const bosses=Object.values(mobs.monsters).filter(m=>m.Modes.Mvp).map(m=>({id:m.Id,card:mvpCardId(m,items.items)}));
- assert.equal(bosses.length,9);
+ assert.equal(bosses.length,15);
  assert.ok(bosses.every(b=>b.card));
  assert.equal(mvpCardId(mobs.monsters[1002],items.items),undefined);
  const bug=bosses.find(b=>b.id===1086);
@@ -216,7 +216,7 @@ test("Quagmire modifies derived monster HIT and FLEE only while active",()=>{
 
 test("native monster mapping resolves only explicit original records",()=>{
  const {mapping}=load("./survivor-renewal-monster-map.json");
- assert.equal(Object.keys(mapping).length,88);
+ assert.equal(Object.keys(mapping).length,127);
  for(const id of Object.values(mapping))assert.ok(mobs.monsters[id]);
  assert.equal(renewalMonsterRecord({def:{id:"poring"}},mobs.monsters,mapping).Id,1002);
  assert.equal(renewalMonsterRecord({def:{id:"hornet"}},mobs.monsters,mapping).Id,1004);
@@ -225,7 +225,7 @@ test("native monster mapping resolves only explicit original records",()=>{
  assert.equal(renewalHitChance(100,200),.05);
  assert.equal(renewalHitChance(150,150),.05);
  assert.equal(renewalMonsterRecord({def:{id:"golden_thief_bug"}},mobs.monsters,mapping).Id,1086);
- assert.equal(renewalMonsterRecord({def:{id:"whisper"}},mobs.monsters,mapping),null);
+ assert.equal(renewalMonsterRecord({def:{id:"whisper"}},mobs.monsters,mapping).Id,1179);
  assert.equal(renewalHitChance(300,100),1);
  assert.equal(renewalHitChance(undefined,100),null);
 });
@@ -271,7 +271,7 @@ test("actual original refine bonuses from Cardo and foxtail weapons",()=>{
  assert.deepEqual(renewalEquipmentRefineBonuses(item(21001),9).effects,{});
  assert.ok(renewalEquipmentRefineBonuses(item(28705),9).unsupported.length);
  for(const [level,refine,atk,matk] of [[70,0,0,0],[99,9,91,40],[99,15,235,112],[99,16,235,225],[69,1,1,0],[60,0,-5,0]]){
-  assert.deepEqual(renewalEquipmentRefineBonuses(item(16040),refine,level).effects,{baseAtk:atk});
+  for(const id of [1939,1995,16040,28106])assert.deepEqual(renewalEquipmentRefineBonuses(item(id),refine,level).effects,{baseAtk:atk});
   assert.deepEqual(renewalEquipmentRefineBonuses(item(28705),refine,level).effects,{baseAtk:atk,matk});
  }
  assert.ok(renewalEquipmentRefineBonuses({...item(28705),Script:item(28705).Script+"bonus bHit,1;"},9,99).unsupported.length);
@@ -843,6 +843,8 @@ test("original unconditional equipment skill damage modifiers are skill-specific
  assert.equal(renewalEquipmentSkillDamageRate([item(13046),item(16000)],"SM_BASH"),1);
  assert.equal(renewalEquipmentSkillDamageRate([],"RG_BACKSTAP"),1);
  assert.equal(renewalEquipmentSkillDamageRate([item(1285)],"ASC_METEORASSAULT"),1);
+ assert.equal(renewalEquipmentSkillDamageRate([item(1285)],"ASC_METEORASSAULT",10),1.2);
+ assert.equal(renewalEquipmentSkillDamageRate([item(1918)],"BA_MUSICALSTRIKE"),1.1);
 });
 
 test("Krierg Back Stab applies bleeding only on landed damage with the weapon equipped",()=>{

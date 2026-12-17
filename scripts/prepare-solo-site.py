@@ -123,7 +123,9 @@ def renewal_damage_engine(source):
 
 
 # Register drops independently of playable jobs.
-RAGX_EQUIPMENT = {
+MAP_ART = ROOT / "assets/ragx-map-items"
+MAP_IMAGES = json.loads((MAP_ART / "report.json").read_text())
+RAGX_EQUIPMENT = set(map(int, MAP_IMAGES)) | {
     1205, 1366, 1387, 1422, 1484, 1690, 1694, 2147, 2267, 5125, 13035, 16000, 21001,
     1363, 1523, 1552, 1916, 1917, 1967, 2106, 2146, 2279, 2313, 2326, 2347,
     5007, 5011, 5014, 5053, 15012, 28705,
@@ -156,9 +158,18 @@ def verified_ragx_images(directory):
 
 def register_ragx_items(directory, client, equipment, registrations):
     images = verified_ragx_images(directory)
-    locations = {"Head_Low": "head_low", "Left_Hand": "shield", "Head_Top": "head_top", "Head_Mid": "head_mid",
+    for id, pair in MAP_IMAGES.items():
+        for key, suffix in (("item",""), ("collection","_art")):
+            name = f"{id}{suffix}.png"
+            data = (MAP_ART / name).read_bytes()
+            size = [int.from_bytes(data[i:i+4],"big") for i in (16,20)]
+            expected = [24,24] if key=="item" else ([72,96] if id=="5367" else [75,100])
+            if size != expected or hashlib.sha256(data).hexdigest()!=pair[key]["sha256"]:
+                raise ValueError(f"Invalid map item image {name}")
+            images[name] = data
+    locations = {"Garment":"garment","Shoes":"shoes","Both_Accessory":"acc","Head_Low": "head_low", "Left_Hand": "shield", "Head_Top": "head_top", "Head_Mid": "head_mid",
                  "Armor": "armor", "Both_Hand": "weapon", "Right_Hand": "weapon"}
-    weapons = {"1hSpear":"창", "2hSpear":"양손창", "2hSword":"양손검", "Staff":"롯드", "2hAxe": "양손도끼", "Mace": "클럽", "Book": "책", "Musical": "악기",
+    weapons = {"Katar":"카타르","1hSword":"검","1hSpear":"창", "2hSpear":"양손창", "2hSword":"양손검", "Staff":"롯드", "2hAxe": "양손도끼", "Mace": "클럽", "Book": "책", "Musical": "악기",
                "Whip": "채찍", "Dagger": "단검"}
     jobs = {"Swordman": "swordsman", "StarGladiator": "star_gladiator",
             "SoulLinker": "soul_linker", "BardDancer": "bard"}
@@ -167,7 +178,7 @@ def register_ragx_items(directory, client, equipment, registrations):
         item_id = row["Id"]
         if item_id not in RAGX_EQUIPMENT:
             continue
-        dual_head = item_id == 5053 and row["Locations"] == {"Head_Top": True, "Head_Low": True}
+        dual_head = "Head_Top" in row["Locations"] and set(row["Locations"]) <= {"Head_Top","Head_Mid","Head_Low"}
         if len(row["Locations"]) != 1 and not dual_head:
             raise ValueError(f"Unsupported restrictions for {item_id}")
         slot = "head_top" if dual_head else locations[next(iter(row["Locations"]))]
@@ -459,16 +470,16 @@ function survivorEquipLevel(def){
   return survivorWeaponRecords.get(def.id)?.EquipLevelMin??survivorOriginalEquipment[def.id]?.EquipLevelMin??1;
 }
 function Ao(character,def){
-  return !survivorUnavailableGear(def)&&survivorJobCanEquip(character,def)&&(character.level??1)>=survivorEquipLevel(def);
+  return !survivorUnavailableGear(def,character)&&survivorJobCanEquip(character,def)&&(character.level??1)>=survivorEquipLevel(def);
 }
-function survivorUnavailableGear(def){
+function survivorUnavailableGear(def,character){
   const row=survivorOriginalEquipment[def.id];
-  if([1387,1422,1484,2147,13035,16000].includes(def.id))return "需進階職業（尚未開放）";
+  if(row?.Classes?.Upper&&!row.Classes.Normal&&!advancedActive(character)&&!character.upperJob&&!character.emperor)return "需進階職業";
   if(row?.Jobs?.Summoner)return "需召喚師（尚未開放）";
-  if(def.id===5125)return "需初學者系（尚未開放）";
+  if([1148,2521,5125].includes(def.id))return "需初學者系（尚未開放）";
 }
 function survivorEquipReason(character,def){
-  if(survivorUnavailableGear(def))return survivorUnavailableGear(def);
+  if(survivorUnavailableGear(def,character))return survivorUnavailableGear(def,character);
   if(!survivorJobCanEquip(character,def))return "目前職業或性別無法穿戴此裝備。";
   return "角色等級需達 "+survivorEquipLevel(def)+" 級。";
 }
@@ -596,6 +607,13 @@ function survivorRenewalLoadout(character){
   cardSpecial.speedRate+=renewalGearMovementRate(originalItems);
   const damageRates=renewalCollectDamageRates(originalItems);
   const affinityRates=renewalCollectAffinityRates(originalItems);
+  const hurricane=equipped.find(({inst})=>Number(inst.itemId)===1377);
+  if(hurricane){
+    const rank=Math.max(0,Math.min(20,hurricane.inst.refine??0));
+    bonuses.aspdRate=(bonuses.aspdRate??0)+rank;
+    affinityRates.resistSize.medium=(affinityRates.resistSize.medium??0)+10+rank;
+  }
+  const katarMastery=equipmentIds.some(id=>Number(id)===1285)?inheritedSkills(character).ro_as_katar??0:0;
   const statusRates=renewalCollectStatusRates(originalItems);
   const castHeal=renewalEquipmentCastHeal(originalItems);
   const growth=renewalJobGrowth(character,survivorHpGrowth);
@@ -632,7 +650,7 @@ function survivorRenewalLoadout(character){
   const leftDefenseIgnore=dualWield?renewalCollectDefensePenetration(itemEffects(shield),{fullIgnoreOnly:true}):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
   const upperRanks=character.upperJob?inheritedSkills(character,survivorHighTree(character)):undefined;
-  return {traits,upperRanks,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
+  return {traits,upperRanks,katarMastery,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
 }
 // db/re/skill_db.yml DamageFlags.Critical, restricted to available skill keys.
 // Basic double/chain attacks use the shared accuracy roll instead.
@@ -769,7 +787,7 @@ function survivorTargetDamage(game,enemy,{hit,raw,accuracy,critical}){
     if(enemy.markUntil>game.time)factor*=1+enemy.markSum(game.time);
     damage=survivorDamageAfterDefense(game,enemy,raw*factor*game.petrifiedMult(enemy),hit);
   }
-  if(damage>0)damage*=renewalEquipmentSkillDamageRate([...(ctx?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),...(ctx?.cardIds??[]).map(id=>survivorOriginalCards[id])],survivorRenewal[hit.src]?.key);
+  if(damage>0)damage*=renewalEquipmentSkillDamageRate([...(ctx?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),...(ctx?.cardIds??[]).map(id=>survivorOriginalCards[id])],survivorRenewal[hit.src]?.key,ctx?.katarMastery);
   if(damage>0&&(accuracy||hit.survivorAttackKind==="weapon")){
     damage=damage*(stats.ext?.highPhysical??1)*(stats.ext?.highKatar??1)+(stats.ext?.highAura??0);
 
@@ -3163,10 +3181,10 @@ for (const [id, node] of Object.entries(Js)) {
         if len(parts)>1:
             entry["headLabel"]="頭"+parts
             description.insert(0,"頭"+parts+"（同時占用，換穿任一部位會自動卸下）")
-        if item_id in RAGX_EQUIPMENT and row.get("Classes",{}).get("Upper") and not row["Classes"].get("Normal"):
-            description.insert(0,"限進階職業，目前可收藏或出售。")
-        if item_id in (1690,1694,5125):
-            description.insert(0,("限初學者系" if item_id==5125 else "限召喚師")+"，目前可收藏或出售。")
+        if row.get("Classes",{}).get("Upper") and not row["Classes"].get("Normal"):
+            description.insert(0,"限符合職業條件的進階職業。")
+        if item_id in (1148,1690,1694,2521,5125):
+            description.insert(0,("限初學者系" if item_id in (1148,2521,5125) else "限召喚師")+"，目前可收藏或出售。")
         if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or any(
                 row.get("Locations", {}).get(key) for key in ("Head_Mid", "Head_Low", "Both_Accessory", "Right_Accessory", "Left_Accessory")):
             description.append("不可精煉。")
@@ -3333,6 +3351,10 @@ for (const [id, node] of Object.entries(Js)) {
         entry["description"] = description
     # Audited refinement and conditional bonuses supported by the runtime.
     gear_special = {
+        1285: ["拳刃修練 Lv.10 時，命中 +10、黑暗瞬間傷害 +20%。"],
+        1377: ["受到中型魔物傷害減少 10%，每精煉 1 級再減少 1%、攻速修正 +1%。"],
+        1918: ["樂器攻擊傷害 +10%。"],
+        **{id: ["基本等級 70 級起每 10 級 ATK +5，另增加精煉值的平方，最高 +225。"] for id in (1939,1995,16040,28106)},
         1131: ["普通攻擊命中時有 10% 機率自動詠唱冰箭術 Lv.3。",
                "攻擊命中時，基礎 5% 機率使敵人冰凍，基礎 1% 機率使自己冰凍。"],
         1133: ["普通攻擊命中時有 10% 機率自動詠唱火箭術 Lv.3。"],
