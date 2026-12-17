@@ -96,7 +96,7 @@ try{
        load.survivorSupportRanks={ro_st_rejectsword:5};
        const game=new Is({stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}},Oc(c),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
        game.stats.ext.renewalLoadout.weaponType="Dagger";
-       const w=we.ro_sc_fatalmenace.create();w.rank=59;
+       const w=game.weapons.find(w=>w.id==="ro_sc_fatalmenace");if(w?.rank!==1||!game.slots.includes(w.id))throw Error("Missing entry skill");w.rank=59;
        game.weapons=[w];
        game.highReject=2;
        game.addBuff("ro_ro_st_rejectsword",1,300,"ro_st_rejectsword");

@@ -1817,8 +1817,7 @@ function verifyStartingCombatAndMonsterStats() {
     const game=new q.Is(app,q.Oc(c),{},load,events,"prontera");
     try{
       assert.ok(game.survivorKickStances.includes(stance));
-      const card=game.freshChoices().find(r=>r.id===kick);
-      assert.ok(card,kick);game.pendingLevelUps=1;game.choose(card);
+      assert.equal(game.skillLevel(kick),1,kick);
       game.spawnHold=true;game.god=true;game.expNext=1e12;
       const target=game.spawnEnemy("poring",1,false,{x:game.player.x+24,y:game.player.y});
       target.hp=target.maxHp=1e8;
@@ -2086,10 +2085,7 @@ for(const [job,id,rank,expected] of [["merchant","mammonite",10,2544],["merchant
   // Isolate the attack ratio from the automatically learned STR / ATK buff.
   const game=new q.Is(app,q.Oc(c),{},{...load,survivorSupportRanks:{},survivorExpeditionVersion:1,
     survivorExpedition:{sourceId:"prt_fild08",finalId:"lunatic"}},events,"prontera");
-  const card=game.freshChoices().find(choice=>choice.id===id);
-  assert.ok(card,id);
-  game.pendingLevelUps=1;
-  game.choose(card);
+  assert.equal(game.skillLevel(id),1,id);
   assert.equal(game.stats.atk,424);
   assert.equal(q.survivorSkillCanCrit(id),false);
   const enemy=game.spawnEnemy("lunatic",1,false,{x:game.player.x+30,y:game.player.y});
@@ -2207,6 +2203,7 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  const c={...q.survivorPreviewCharacter(job),level:upperJob?200:99,jobLevel:1,rebirths:1,advanced:job!=="star_gladiator",rebirthJob:job,emperor:job==="star_gladiator",upperJob};
  c.stats.agi=77;
  const load=q.yg(c);
+ load.survivorAttackRanks={}; // Isolate the support channel from auto-equipped quest attacks.
  const ids=q.survivorHighData.jobs[c.emperor?"star_emperor":job].filter(r=>q.survivorAutomaticSupport(r.id)&&r.key!=="ST_FULLSTRIP");
  if(on)load.survivorSupportRanks=Object.fromEntries(ids.map(r=>[r.id,r.max]));
  const game=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:"prt_fild08",finalId:"poring"}},events,"prontera");
@@ -2757,6 +2754,32 @@ function verifyOrdinaryActions(){
 verifyOrdinaryActions();
 verifyRunPaceAndEnemySwings();
 verifyChestPool();
+function verifyEntrySkills(){
+ const c=q.survivorPreviewCharacter("mage");
+ const ids=["firebolt","coldbolt","lightning","ro_mg_fireball","bash","magnum"];
+ const load={...q.yg(c),survivorAttackRanks:Object.fromEntries(ids.map(id=>[id,5])),starts:[{skill:"envenom",level:3},{skill:"bash",level:5}]};
+ const create=()=>new q.Is(app,q.Oc(c),{},load,events,"prontera");
+ const first=create(),again=create();
+ try{
+   for(const game of [first,again]){
+     for(const id of ids)assert.equal(game.skillLevel(id),1,id);
+     assert.equal(game.skillLevel("envenom"),0);
+     assert.ok(game.maxSkills>=game.slots.length&&game.slots.length>=ids.length);
+     assert.deepEqual(game.freshChoices(),[]);
+   }
+   const w=first.weapons.find(w=>w.id==="bash");
+   w.applyUpgrade({aspect:"dmg",amount:.2,rarity:0});
+   again.restore(JSON.parse(JSON.stringify(first.snapshot())));
+   assert.equal(again.skillLevel("bash"),2);
+   for(const id of ids){
+     assert.equal(again.slots.filter(slot=>slot===id).length,1,id);
+     assert.equal(again.weapons.filter(w=>w.id===id).length,1,id);
+   }
+   console.log("ENTRY_SKILLS_OK",ids.length);
+ }finally{first.destroy();again.destroy();}
+}
+verifyEntrySkills();
+if(process.env.SURVIVOR_BUILT_SCOPE==="entry")process.exit(0);
 
 function verifyDirectExpeditionRewards() {
   const character=q.survivorPreviewCharacter("swordsman");
@@ -2976,7 +2999,7 @@ function verifySameSkillHand(){
   const prefs={skillRules:{[job]:rules},priorities:{[job]:[id]}};
   try{
     q.setChestUi({preferences:prefs});
-    game.addWeapon(id,false);
+    assert.equal(game.skillLevel(id),1);
     const weapon=game.weapons.find(w=>w.id===id);
     game.banished.add(game.basicAttack);
     for(const card of game.freshChoices())game.banished.add(card.id);
@@ -3030,7 +3053,7 @@ function verifyCastSettings(){
   const game=create();
   const boss=game.spawnBoss("amon_ra",game.player.x+40,game.player.y);
   game.spawnHold=true;game.god=true;game.expNext=1e12;
-  for(const id of ["bash","magnum"])game.addWeapon(id,false);
+  for(const id of ["bash","magnum"])assert.equal(game.skillLevel(id),1);
   const casts=[],commit=game.survivorCommitAttack;
   game.survivorCommitAttack=w=>{casts.push([w.id,game.time]);commit(w)};
   game.weapons.forEach(w=>w.timer=0);
@@ -4632,15 +4655,14 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
   let g;
   try{
    const loadout=q.yg(c);
+   if(id!=="hindsight")loadout.survivorAttackRanks=q.survivorAttackCard(id)?{[id]:loadout.survivorAttackRanks[id]}:{};
    g=new q.Is(app,q.Oc(c),{},loadout,events,"prontera");
    const rank=Math.min(target.max,skill.rank);
    result.expectedRankCount=rank;
    if(q.survivorAttackCard(id)){
     assert.equal(loadout.survivorAttackRanks[id],rank);
-    const card=g.freshChoices().find(card=>card.id===id);
-    assert.ok(card,'missing card');
-    g.pendingLevelUps=1;
-    g.choose(card);
+    assert.equal(g.weapons.filter(w=>w.id===id).length,1,id);
+    assert.ok(g.slots.includes(id)&&!g.freshChoices().some(card=>card.id===id),id);
     assert.equal(g.skillLevel(id),1);
     result.configuration="passed";
     attackCount++;

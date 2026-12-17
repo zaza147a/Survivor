@@ -1970,8 +1970,8 @@ function survivorOriginalMvpBrain(enemy){
         ('addFx(e,t=!1){this.fx.push(e)', 'addFx(e,t=!1){if(!e)return;this.fx.push(e)'),
         ('configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);return w}', 'configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);if(survivorAttackCard(w.id)||survivorAutomaticSupport(w.id))w.survivorBaseRank=survivorBaseSkillRank(this,w);survivorApplyNativeSkillRank(this,w);survivorWrapPaceCards(w);return w}'),
         ('for(const O of n.starts){if(we[O.skill]?.coffeeKind==="deity")continue;',
-         'for(const O of n.starts){if(!survivorRenewalAllowed(O.skill)||we[O.skill]?.coffeeKind==="deity")continue;if(we[O.skill]?.kind==="passive"){survivorEquipPassive(this,O.skill,O.level);continue;}if(survivorAutomaticSupport(O.skill)||O.skill==="ro_wz_estimation")continue;'),
-        ('for(const O of ns.start)O(this);xy(this);', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);this.recomputeStats();survivorStartBuffs(this);this.recomputeStats();this.hp=this.stats.maxHp;if(this.survivorRunes?.has(12733))this.hp-=Math.floor(this.hp/5);for(const O of ns.start)O(this);xy(this);'),
+         'for(const O of n.starts){if(!survivorRenewalAllowed(O.skill)||we[O.skill]?.coffeeKind==="deity")continue;if(we[O.skill]?.kind==="passive"){survivorEquipPassive(this,O.skill,O.level);continue;}if((n.survivorAttackRanks&&survivorAttackCard(O.skill))||survivorAutomaticSupport(O.skill)||O.skill==="ro_wz_estimation")continue;'),
+        ('for(const O of ns.start)O(this);xy(this);', 'survivorEquipLoadoutPassives(this);survivorEquipEntryAttacks(this);survivorEquipLoadoutSupports(this);this.recomputeStats();survivorStartBuffs(this);this.recomputeStats();this.hp=this.stats.maxHp;if(this.survivorRunes?.has(12733))this.hp-=Math.floor(this.hp/5);for(const O of ns.start)O(this);xy(this);'),
         ('grantSkills(e){for(const t of e){const s=we[t];',
          'grantSkills(e){for(const t of e){if(!survivorRenewalAllowed(t))continue;const s=we[t];'),
         ('const r=we[i.id];if(!(r!=null&&r.create))continue;',
@@ -1980,7 +1980,7 @@ function survivorOriginalMvpBrain(enemy){
          'this.slots=e.slots.filter(i=>we[i]&&survivorRenewalAllowed(i)),'
          'this.passives=new Map((e.passives??[]).filter(([id])=>survivorRenewalAllowed(id))),'
          'this.passiveRank=new Map((e.passiveRank??[]).filter(([id])=>survivorRenewalAllowed(id)))'),
-        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);this.recomputeStats();survivorStartBuffs(this);this.runeState=e.runeState;survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);survivorRestoreField(this,e.survivorActiveField);survivorRestoreAttackElements(this,e.survivorAttackElements);this.survivorHindsightChoice=e.survivorHindsightChoice;this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
+        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'survivorEquipLoadoutPassives(this);survivorEquipEntryAttacks(this);survivorEquipLoadoutSupports(this);this.recomputeStats();survivorStartBuffs(this);this.runeState=e.runeState;survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);survivorRestoreField(this,e.survivorActiveField);survivorRestoreAttackElements(this,e.survivorAttackElements);this.survivorHindsightChoice=e.survivorHindsightChoice;this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
         ('this.time=e.time,this.level=e.level', 'this.time=e.time,this.survivorLastCast=Object.fromEntries(Object.entries(e.survivorLastCast??{}).filter(([,v])=>Number.isFinite(v)&&v>=0&&v<=this.time)),renewalRestoreAttackRecovery(this,e.survivorAttackReadyAt,e.survivorSupportReadyAt),this.level=e.level'),
         ('r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)', 'survivorApplyNativeSkillRank(this,r);r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)'),
         ('return{v:1,savedAt:Date.now(),stage:this.stageId',
@@ -2530,6 +2530,7 @@ function survivorRenderSkillTree(character,save){
     # Remove native talent, job damage, weapon haste and reach modifiers entirely.
     source = replace_section(source, 'const l=i.reduce((v,x)=>v*(lI[x]??1),1);', 'const c=(y=zo(a).find', '')
     source = replace_section(source, 'for(const[v,x]of Object.entries(a.talents)){const k=It[v];', 'let survivorArmorRefineTotal=0;', '')
+    source = replace_once(source,'get maxSkills(){return GE(this.classDef.rank)}','get maxSkills(){return Math.max(GE(this.classDef.rank),this.slots?.length??0)}')
     source = replace_once(source, 'function coffeeEligible(g){return [...new Set([...survivorEligibleSkills(g),...Object.keys(g.loadout?.survivorAttackRanks??{})])].filter(survivorAttackCard)}', 'function coffeeEligible(g){return Object.keys(g.loadout?.survivorAttackRanks??{}).filter(survivorAttackCard)}')
 
 
@@ -3338,7 +3339,7 @@ for (const [id, node] of Object.entries(Js)) {
           <label class="solo-sell-label">自動販售新掉落裝備<select id="solo-battle-sell"></select></label>
         </div>
       </div>
-      <div id="skillbar"></div>""")
+      <div id="skillbar" style="max-width:94vw;overflow-x:auto"></div>""")
     html = replace_once(html, '<div id="opt-body"></div>', """<div id="opt-body"></div>
           <div id="solo-options-pane" hidden>
             <label class="opt-row opt-check"><b>自動選卡（技能與寶箱）</b><input type="checkbox" id="solo-auto-cards"><span class="opt-switch" aria-hidden="true"></span></label>

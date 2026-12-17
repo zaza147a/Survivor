@@ -4424,6 +4424,15 @@ function survivorStartBuffs(game){
   if(!(s.upper?survivorUpperCast(game,w,s,aim):survivorRenewalSupport(game,w,s,aim)))active.delete(w.id);
  }
 }
+// The learned rank drives the formula. A new weapon starts at run rank 1.
+// Restoring a run must keep existing rolls and must not duplicate weapons.
+function survivorEquipEntryAttacks(game){
+  for(const [id,level] of Object.entries(game.loadout.survivorAttackRanks??{})){
+    if(!(level>0)||!survivorAttackCard(id)||!survivorRenewalAllowed(id)||!we[id]?.create||id===game.basicAttack)continue;
+    if(!game.weapons.some(w=>w.id===id))game.addWeapon(id,false);
+    if(!game.slots.includes(id))game.slots.push(id);
+  }
+}
 function survivorEquipLoadoutSupports(game){
   const ranks={...game.loadout.survivorSupportRanks};
   if(!game.loadout.survivorSupportRanks)for(const row of game.loadout.starts??[]){

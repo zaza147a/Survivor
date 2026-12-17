@@ -398,7 +398,7 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
 function survivorCarryLabel(input,support){
   const label=document.createElement("label"),status=document.createElement("span");
   label.className="solo-carry";
-  const update=()=>status.textContent=input.checked?(support?"進場啟用":"已加入抽卡池"):"未攜帶";
+  const update=()=>status.textContent=input.checked?(support?"進場啟用":"進場 Lv.1"):"未攜帶";
   input.addEventListener("change",update);
   update();label.append(input,status);
   return label;
@@ -507,7 +507,7 @@ function survivorRenderSkillOptions(focusId) {
   const rules = soloRules(preferences, job, kind);
   const order = [...new Set([...previous, ...items.keys()])].filter(id => items.has(id));
   help.textContent = Ju(character) + "｜星標優先，其次看順位。"
-    + (chest ? "先全部放逐，再點「已放逐」開啟想要的物品。等級上限 1 代表只拿一次（+0），留空不限。達標後不再抽到。" : "勾選「攜帶」可加入下次進場的抽卡池。局內選到技能卡後才能施放。已學會的同一招可同時抽到三張強化卡。普攻優先留空時，每連放兩招會先嘗試普攻。設定後按數字排序，同順位技能先放。準備技請至「輔助技能」勾選。"+survivorCastHelp);
+    + (chest ? "先全部放逐，再點「已放逐」開啟想要的物品。等級上限 1 代表只拿一次（+0），留空不限。達標後不再抽到。" : "勾選「攜帶」後，符合裝備條件的主動技能進場即為局內 Lv.1，技能卡用於強化。已學會的同一招可同時抽到三張強化卡。普攻優先留空時，每連放兩招會先嘗試普攻。設定後按數字排序，同順位技能先放。準備技請至「輔助技能」勾選。"+survivorCastHelp);
   panel.hidden = false;
   const showCount=()=>{
     const current=soloRules(survivorUi.preferences,job,"chest");
