@@ -3648,7 +3648,7 @@ function verifyExpeditionFinales() {
     assert.ok(!source.includes('ce.addNpc("'+id+'"'));
   assert.doesNotMatch(readFileSync(new URL("index.html",output),"utf8"),/id="(?:story|stg-story|stg-skip)"/);
   assert.ok(q.We.every(stage=>!stage.story&&!stage.storyOnly));
-  assert.ok(!source.includes('qe(d("Continuará...")')&&source.includes("survivorSettle(r,i,e)"));
+  assert.ok(!source.includes('qe(d("Continuará...")')&&source.includes("survivorSettle(r,i,e,a)"));
   const mvpMaps=JSON.parse(readFileSync(new URL("./survivor-mvp-locations.json",import.meta.url)));
   const seenMvps={};
   const audited=new Set();

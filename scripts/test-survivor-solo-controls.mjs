@@ -663,7 +663,21 @@ test("party cards use personal exclusions and unlimited actions without solo spe
   for(const stageId of ["training","arena"])assert.equal(env.survivorFreeCardActions({...game,stageId}).reroll,0);
 });
 
-test("smart movement exits overlapping boss circles around walls before pursuing loot or shooters",()=>{
+test("hunt closes on melee enemies while survival retreats, with independent target locks",()=>{
+  const melee={x:80,y:0},blocked={x:0,y:65};
+  const game={player:{x:0,y:0},time:0,pickups:[{x:-80,y:0}],
+    bounds:{x0:-500,y0:-500,x1:500,y1:500},enemiesInRadius:()=>[blocked,melee],
+    walk:{lineClear:(x,y,tx,ty)=>ty===0,resolve:(x,y,tx,ty)=>[tx,ty]}};
+  assert.ok(soloMovement(game,"smart").x<0);
+  assert.equal(soloMovement(game,"hunt").x,1);
+  game.player.x=30;
+  assert.deepEqual(soloMovement(game,"hunt"),{x:0,y:0});
+  assert.ok(soloMovement(game,"smart").x<0);
+  melee.dead=true;
+  assert.ok(soloMovement(game,"hunt").x<0);
+});
+
+for(const mode of ["smart","hunt"])test(mode+" movement exits overlapping boss circles around walls before pursuing loot or shooters",()=>{
   const player={x:0,y:0},enemy={x:10,y:0,def:{ranged:true}};
   const walls=(x,y)=>Math.abs(x)>36&&y<74;
   const game={player,time:0,bounds:{x0:-340,x1:340,y0:-70,y1:340},
@@ -673,11 +687,41 @@ test("smart movement exits overlapping boss circles around walls before pursuing
   assert.deepEqual(soloMovement(game,"still"),{x:0,y:0});
   assert.deepEqual(soloMovement(game,"off"),{x:0,y:0});
   for(let i=0;i<90;i++){
-    const v=soloMovement(game,"smart");
+    const v=soloMovement(game,mode);
     player.x+=v.x*6;player.y+=v.y*6;game.time+=1/30;
     assert.ok(!walls(player.x,player.y));
     if(i>45)for(const z of game.survivorBossWarnings)assert.ok(Math.hypot(player.x-z.x,player.y-z.y)>z.r);
   }
   game.survivorBossWarnings.clear();
-  assert.ok(soloMovement(game,"smart").y<0);
+  assert.ok(soloMovement(game,mode).y<0);
+});
+
+test("affix sale matches distinct requested stats at or above the thresholds across qualities",()=>{
+  const gear=(...stats)=>({quality:4,affixes:stats.map(([stat,value])=>({stat,value}))});
+  const rule={stats:{str:5,agi:5,luk:5}};
+  const items=[gear(["str",6]),gear(["str",5],["agi",5]),gear(["str",5],["agi",5],["luk",5])];
+  const safe={...gear(["dex",2]),safe:true};
+  for(const need of [1,2,3]){
+    const result=autoSellRunLoot([...items,safe,gear(["str",4])],4,()=>1,0,{...rule,need});
+    assert.deepEqual(result.kept,[...items.slice(need-1),safe]);
+    assert.equal(result.count,need);
+  }
+  assert.equal(autoSellRunLoot(items,4,()=>1,0,{stats:{},need:1}).count,0);
+});
+
+import {bankSurplusZeny,redeemZenyToken} from "./survivor-solo-controls.mjs";
+test("token conservation, strict threshold, redemption survives inventory writes",()=>{
+  const wallet={zeny:1000000000};
+  assert.equal(bankSurplusZeny(wallet),0);
+  wallet.zeny++;
+  assert.equal(bankSurplusZeny(wallet),1);
+  assert.equal(wallet.zeny,900000001);
+  assert.ok(redeemZenyToken(wallet));
+  assert.equal(bankSurplusZeny(wallet),0);
+  assert.equal(wallet.zeny,1000000001);
+  assert.equal(redeemZenyToken(wallet),false);
+  wallet.zeny+=530000000;
+  assert.equal(bankSurplusZeny(wallet),6);
+  assert.equal(wallet.zeny,930000001);
+  assert.equal(wallet.zenyTokens,6);
 });

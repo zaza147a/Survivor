@@ -362,7 +362,7 @@ function survivorChooseWaveMonster(game,pool){
 """
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
-        'import {soloGridClear,soloChestPoint,soloBlockedAspects,bindSoloControls,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
+        'import {soloGridClear,soloChestPoint,soloBlockedAspects,bindSoloControls,bankSurplusZeny,redeemZenyToken,keepByAffix,saleStats,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
         'import {renewalMonsterRecord,renewalEffectiveMonsterStats,renewalAttributeRate} from "./survivor-renewal-stats.mjs";\n'
         "const survivorMonsterCatalog = "
         + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"], ensure_ascii=False, separators=(",", ":"))
@@ -1583,7 +1583,7 @@ function survivorRefreshRenewalStats(stats){
     # Keep the raw spatial query for monster AI and navigation. Screen attack
     # candidates before ranking, then recheck delayed impacts against the map.
     source = replace_once(source, 'enemiesInRadius(e,t,s){const n=[]',
-        'survivorCanHit(e){return !this.walk||survivorUi?.preferences?.mode!=="smart"||!survivorNormalRun(this)||survivorImpactClear(this,this.player.x,this.player.y,e.x,e.y)}enemiesInRadius(e,t,s,raw=false){const n=[]')
+        'survivorCanHit(e){return !this.walk||!["smart","hunt"].includes(survivorUi?.preferences?.mode)||!survivorNormalRun(this)||survivorImpactClear(this,this.player.x,this.player.y,e.x,e.y)}enemiesInRadius(e,t,s,raw=false){const n=[]')
     for old, new in [
         ('<f*f&&n.push(m)}}return n}enemiesOnSegment', '<f*f&&(raw||this.survivorCanHit(m))&&n.push(m)}}return n}enemiesOnSegment'),
         ('x*x+k*k<M*M&&c.push(b)', 'x*x+k*k<M*M&&this.survivorCanHit(b)&&c.push(b)'),
@@ -1612,7 +1612,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'const o=dg[e.def.id],i=Dr(this.difficulty)', 'const o=this.script?.survivorExpeditionVersion===1?survivorOpenMapCardId(e.def.id):dg[e.def.id],i=Dr(this.difficulty)')
     source = replace_once(source, '),u=l||e.def.boss&&this.difficulty.easy===1?0:', '),u=l||renewalLoot||e.def.boss&&this.difficulty.easy===1?0:')
     source = replace_once(source, 'const m=e.def.boss==="mvp"?Fr:e.def.boss==="mini"?iy:0,f=!!e.def.boss;for(const k of l?[]:qi[e.def.id]??[])',
-                          'const f=!!e.def.boss;if(renewalLoot&&!l)survivorDropMonsterLoot(this,e,renewalLoot);for(const k of l||renewalLoot?[]:qi[e.def.id]??[])')
+                          'const f=!!e.def.boss;if(renewalLoot&&!l){survivorRecordDrop(this,e.def.id);survivorDropMonsterLoot(this,e,renewalLoot)}for(const k of l||renewalLoot?[]:qi[e.def.id]??[])')
     source = replace_once(source, 'this.dropPickup("zeny",e.x+20,e.y-10,Math.round(e.def.exp*.6)*this.partyZeny(e))',
                           '(!renewalLoot&&this.dropPickup("zeny",e.x+20,e.y-10,Math.round(e.def.exp*.6)*this.partyZeny(e)))')
     source = replace_once(source, 'this.dropPickup("zeny",e.x+16,e.y-8,(15+e.def.exp*3)*this.partyZeny(e))):(ge()<.22&&',
@@ -2151,7 +2151,7 @@ function survivorOriginalMvpBrain(enemy){
         ('this.time=e.time,this.level=e.level', 'this.time=e.time,this.survivorLastCast=Object.fromEntries(Object.entries(e.survivorLastCast??{}).filter(([,v])=>Number.isFinite(v)&&v>=0&&v<=this.time)),renewalRestoreAttackRecovery(this,e.survivorAttackReadyAt,e.survivorSupportReadyAt),this.level=e.level'),
         ('r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)', 'survivorApplyNativeSkillRank(this,r);r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)'),
         ('return{v:1,savedAt:Date.now(),stage:this.stageId',
-         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorSupportReadyAt>this.time?{survivorSupportReadyAt:this.survivorSupportReadyAt}:{}),...(this.runeState?{runeState:{...this.runeState}}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
+         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition,survivorRolls:this.survivorRolls}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorSupportReadyAt>this.time?{survivorSupportReadyAt:this.survivorSupportReadyAt}:{}),...(this.runeState?{runeState:{...this.runeState}}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
         ('(1-k.left/Math.max(.01,k.total)).toFixed(3)',
          '(Number.isFinite(k.left)?1-k.left/Math.max(.01,k.total):0).toFixed(3)'),
         ('M.querySelector(".bt").textContent=E?"":String(Math.ceil(k.left))',
@@ -2223,7 +2223,7 @@ function survivorOriginalMvpBrain(enemy){
         ('const k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]])]);',
          'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&(!n||typeof survivorParty!=="undefined"&&survivorParty?.active())&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map),re.loadSheets([...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
         ('new Is(Es,Oc(a),M,yg(a),E,s)', 'new Is(Es,Oc(a),M,survivorCombatLoadout,E,s)'),
-        ('e&&W.restore(e),e&&W.serverDrops', 'e&&W.restore(e),survivorApplyBattleOptions(W,retryTotals,a.id,e?.survivorAttackElements,retrySeconds),e&&W.serverDrops'),
+        ('e&&W.restore(e),e&&W.serverDrops', 'e&&W.restore(e),W.survivorRolls=e?.survivorRolls,survivorApplyBattleOptions(W,retryTotals,a.id,e?.survivorAttackElements,retrySeconds),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),
         ('if(j.autoChest){const B=N(T);', 'if(survivorAutoChest(j,T))return;if(j.autoChest){const B=N(T);'),
         ('R=()=>{j.autoChest=!0;const B=j.hand&&"chest"in j.hand?j.hand.chest:T,U=N(B);',
@@ -2270,8 +2270,9 @@ function survivorOriginalMvpBrain(enemy){
           throw new RangeError("存檔金額超出範圍");
         a.zeny=current+points;
         delete a.kafra;
+        bankSurplusZeny(a);
         jw(xa(Ir),a);
-      }
+      }else if(bankSurplusZeny(a))jw(xa(Ir),a);
     """)
     source = replace_once(source, '${d("Comprar")} · ${Wn}</button>', '${d("Comprar")} · ${Wn} Zeny</button>')
     trade_start = source.index("function KU(a,e)")
@@ -2332,10 +2333,12 @@ function survivorTradePrice(characterId,price,direction){
       const root=Xt("shop");
       root.classList.toggle("bag-sale",bag);
       root.querySelector(".ro-title").textContent=bag?"背包 · 批次販售":"礦石商人";
+      const ruleButton=Xt("shop-rule");
+      ruleButton.onclick=()=>survivorEditSaleRule(()=>{o.clear();i.clear();c()});
       const qualityName=index=>index===1?"優良（罕見）":Ue[index].name;
     ''')
     shop = replace_once(shop, 'const k=v.inventory.filter(A=>Ae[A.itemId]&&(!e||!A.owner||A.owner===e)),M=Object.entries(v.cards)',
-                        'const k=v.inventory.filter(A=>Ae[A.itemId]&&(!e||!A.owner||A.owner===e)),M=bag?[]:Object.entries(v.cards)')
+                        'const k=v.inventory.filter(A=>Ae[A.itemId]&&(!e||!A.owner||A.owner===e)&&!survivorKeepGear(A)),M=bag?[]:Object.entries(v.cards)')
     shop = replace_once(shop, 'for(const A of k)E.set(A.uid,En(A));',
                         '''for(const A of k){
                           E.set(A.uid,survivorGearCode(Ae[A.itemId]));
@@ -2355,6 +2358,16 @@ function survivorTradePrice(characterId,price,direction){
     shop = replace_once(shop, 'return gl(_,F?', 'return gl(_,F==="不可販售"?"<div class=worn-note>此裝備無售價，不能販售。</div>":F?')
     shop = replace_once(shop, 'if(V)n=', 'if(V==="不可販售")n="此裝備無售價，不能販售。";else if(V)n=')
     shop = replace_once(shop, 'const G=l();Xt("shop-total")', '''const G=l();
+      const tokenButton=Xt("shop-token");
+      tokenButton.hidden=!v.zenyTokens;
+      tokenButton.textContent="一億 Zeny 代幣 × "+(v.zenyTokens??0).toLocaleString()+" · 賣出 1 枚";
+      tokenButton.onclick=()=>{
+        const account=Pt();
+        if(redeemZenyToken(account)){
+          Yo(account);n="已賣出 1 枚代幣，獲得 100,000,000 Zeny。";c();
+        }
+      };
+      ruleButton.textContent=survivorUi?.preferences.autoSellQuality===4?"已隱藏保留裝備 · "+survivorRuleLabel(survivorUi.preferences.sellRule):"詞條保留設定";
       if(!n)Xt("shop-info").textContent="先選部位，再按品質或全選。切換部位會保留勾選，可跨部位出售。穿戴中、受保護及無售價的裝備不會賣出。";
       Xt("shop-total")''')
     shop = replace_once(shop, 'ga(d("Vendedor de minerales"),d(v===1?', '''const selected=Pt().inventory.filter(item=>o.has(item.uid));
@@ -2374,7 +2387,7 @@ function survivorTradePrice(characterId,price,direction){
       "確認賣出",()=>{
         priceFor=survivorTradeQuote(e);
         const wallet=Pt(),worn=Zm();
-        const valid=wallet.inventory.filter(item=>o.has(item.uid)&&!item.safe&&!worn.has(item.uid)&&(!item.owner||item.owner===e)&&Ae[item.itemId]&&tradeGear(item)>0);
+        const valid=wallet.inventory.filter(item=>o.has(item.uid)&&!survivorKeepGear(item)&&!item.safe&&!worn.has(item.uid)&&(!item.owner||item.owner===e)&&Ae[item.itemId]&&tradeGear(item)>0);
         if(valid.length!==o.size||[...i].some(([key,num])=>!(wallet.cards[key]>=num))||quote!==r()||!Number.isSafeInteger(wallet.zeny+quote)){
           o.clear();i.clear();n="背包已變更，請重新選取。";c();return;
         }
@@ -2702,9 +2715,10 @@ function survivorRenderSkillTree(character,save){
     source = replace_once(source, 'function coffeeEligible(g){return [...new Set([...survivorEligibleSkills(g),...Object.keys(g.loadout?.survivorAttackRanks??{})])].filter(survivorAttackCard)}', 'function coffeeEligible(g){return Object.keys(g.loadout?.survivorAttackRanks??{}).filter(survivorAttackCard)}')
 
 
+    source = replace_once(source, 'function Yo(a){KI(a.inventory)', 'function Yo(a){bankSurplusZeny(a);KI(a.inventory)')
     # Keep the counter in the same account write as cards, including recovered runs.
     source = replace_once(source, 'const s={inventory:a.inventory??[],cards:a.cards??{},zeny:',
-                          'const s={inventory:a.inventory??[],cards:a.cards??{},mvpPity:a.mvpPity??{},mvpCapsules:a.mvpCapsules??0,zeny:')
+                          'const s={inventory:a.inventory??[],cards:a.cards??{},mvpPity:a.mvpPity??{},mvpCapsules:a.mvpCapsules??0,...(a.offline?{offline:a.offline}:{}),...(a.zenyTokens?{zenyTokens:a.zenyTokens}:{}),...(a.redeemedCash?{redeemedCash:a.redeemedCash}:{}),zeny:')
     source = replace_once(source, 'Yo({...Pt(),inventory:a.inventory,cards:a.cards})',
                           'Yo({...Pt(),inventory:a.inventory,cards:a.cards,...runPity})')
     source = replace_once(source, 'for(const c of e.cards)a.cards[c]=',
@@ -2714,17 +2728,17 @@ function survivorRenderSkillTree(character,save){
     # Sell only fresh eligible gear, never pre-existing inventory or cards.
     source = replace_once(source, 'for(const c of e.loot)a.inventory.push', 'for(const c of survivorAutoSellLoot(a,e))a.inventory.push')
     source += """
-function survivorSalePlan(character,result){
+function survivorSalePlan(character,result,draft){
   if(!survivorSolo||!character||character.dev||character.id==="dev"||result.skipped)return {kept:result.loot,zeny:0,count:0};
-  const limit=survivorUi?.preferences?.autoSellQuality??-1;
-  const wallet=Pt(), balance=(wallet.zeny??0)+Math.max(0,Math.floor(result.zeny??0));
+  const limit=draft?.limit??survivorUi?.preferences?.autoSellQuality??-1;
+  const wallet=draft?.wallet??Pt(), balance=(wallet.zeny??0)+Math.max(0,Math.floor(result.zeny??0));
   return autoSellRunLoot(result.loot,limit,item=>{
     const base=survivorNpcPrices[item.id]?.sell;
     return Number.isSafeInteger(base)&&base>0?merchantNpcPrice(character,base,"sell"):null;
-  },balance);
+  },balance,draft?.rule??survivorUi?.preferences?.sellRule);
 }
-function survivorAutoSellLoot(character,result){
-  const sold=survivorSalePlan(character,result);
+function survivorAutoSellLoot(character,result,draft){
+  const sold=survivorSalePlan(character,result,draft);
   result.zeny=(result.zeny??0)+sold.zeny;
   survivorRunSales.set(result.loot,sold);
   return sold.kept;
@@ -2878,7 +2892,7 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, 't.beforeTick(),this.step(e)}finally{',
                           't.beforeTick(),this.step(e);survivorFlushSpread(this)}finally{')
     source += '\nimport {e3 as survivorSpreadRing} from "./soul_linker-JI7_ZzFw.js";'
-    for script in ("survivor-solo-runtime.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
+    for script in ("survivor-solo-runtime.js", "survivor-offline.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     if cloud_url:
         source = replace_once(source, "  survivorBindLootPanel();", """
@@ -2923,8 +2937,8 @@ function survivorCreditRunZeny(character,result){
     window.dispatchEvent(new Event("survivor-save-changed"));
   }catch{}
 }''')
-        source = replace_once(source, 'function survivorSettle(game, characterId, abandoned) {',
-                              'function survivorSettle(game, characterId, abandoned) {if(!abandoned&&survivorNormalRun(game))queueMicrotask(()=>window.dispatchEvent(new Event("survivor-settled")));')
+        source = replace_once(source, 'function survivorSettle(game, characterId, abandoned, won) {',
+                              'function survivorSettle(game, characterId, abandoned, won) {if(!abandoned&&survivorNormalRun(game))queueMicrotask(()=>window.dispatchEvent(new Event("survivor-settled")));')
     shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-card-controls.mjs")
     shutil.copyfile(ROOT / "scripts" / "survivor-renewal-stats.mjs", bundle.parent / "survivor-renewal-stats.mjs")
     shutil.copyfile(ROOT / "scripts" / "survivor-taiwan-renewal.mjs", bundle.parent / "survivor-taiwan-renewal.mjs")
@@ -3015,7 +3029,7 @@ function survivorCreditRunZeny(character,result){
         source = replace_once(source, token, '')
     for left,right,replacement in [
         ('{id:"prt_castle",name:', '{id:"geffen",name:', ''),
-        (',m=We.findIndex(y=>y.id===r.stageId),f=a&&m>=0', '}async function sW(', ';h();survivorSettle(r,i,e)'),
+        (',m=We.findIndex(y=>y.id===r.stageId),f=a&&m>=0', '}async function sW(', ';h();survivorSettle(r,i,e,a)'),
         ('function P3(a,e){', 'function Pc(a,e=!1)', ''),
         ('function OV(a){', 'function FV(a){', 'function OV(a){const c=st(a);if(c){EG(c,id=>K1(c,id));ce?.setNpcAlert("captain",false)}}'),
         (';C.classList.toggle("hidden",!!p.storyOnly)', '},u=()=>{ve("skill-tip"),r(),c()}', ';C.disabled=!p.map||!b.unlocked;C.textContent=d("Partir");C.classList.add("primary")'),
@@ -3031,8 +3045,17 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, 'const h=t,m=Xe[h.id],f=m.group?', 'const h=t,m=survivorFinalDef(this,h.id),f=m.group?')
     source = replace_once(source, 'cleared:Xm(n,s.mvp.id),storyOk:true', 'cleared:(a.stagesCleared??[]).includes(s.id),storyOk:true')
     source = replace_once(source, 's&&(!s.story||e.win)&&((l=e.mvps)!=null&&l.includes(s.bosses[s.bosses.length-1].id))', 's&&e.win&&supportsTimedSoloExpedition(s)')
-    source = replace_once(source, 'const available=Ff(a,s),last=', 'const picker=survivorMapPicker(groups=>{if(!groups[o]?.length)o=groups.findIndex((rows,index)=>rows.length&&Ym(a,index,s).unlocked);if(o<0)o=groups.findIndex(rows=>rows.length);u()});const available=Ff(a,s),last=')
-    source = replace_once(source, 've("stages"),e(We[o].id)', 'survivorDeparturePool={stage:We[o].id,maps:picker.maps[o]},ve("stages"),e(We[o].id)')
+    source = replace_once(source, 'const available=Ff(a,s),last=', 'const picker=survivorMapPicker(a,(groups,detailOnly)=>{if(!groups[o]?.length)o=groups.findIndex((rows,index)=>rows.length&&Ym(a,index,s).unlocked);if(o<0)o=groups.findIndex(rows=>rows.length);if(detailOnly)c();else u()});const available=Ff(a,s),last=')
+    source = replace_once(source, 've("stages"),e(We[o].id)', 'survivorDeparturePool={stage:We[o].id,maps:picker.maps[o],finalId:picker.finalId},ve("stages"),e(We[o].id)')
+    # Reuse the live progression, gear creation and pity path in a detached batch.
+    source = replace_once(source, 'function Rw(a,e){', 'function Rw(a,e,draft){')
+    source = replace_once(source, 'YI(a);for(const c of survivorAutoSellLoot(a,e))',
+                          'draft||YI(a);for(const c of survivorAutoSellLoot(a,e,draft))')
+    source = replace_once(source, 'const runPity=survivorSettleMvpCards(a,e);',
+                          'const runPity=survivorSettleMvpCards(a,e,draft?.wallet);')
+    source = replace_once(source, 'return io(a,runPity),survivorCreditRunZeny(a,e)',
+                          'if(draft)return survivorCreditOffline(draft,e,runPity);return io(a,runPity),survivorCreditRunZeny(a,e)')
+    source = replace_once(source, 'function jc(){Mg()', 'function jc(){if(survivorResumeOffline())return;Mg()')
     # The demo still uses the arena scenery. Retire the tower route, not its
     # shared map or previously earned cosmetics and character records.
     source = replace_once(source, 'gt("stylist"),y9(()=>Po&&g())', 'gt("stylist")')
@@ -3040,7 +3063,7 @@ function survivorCreditRunZeny(character,result){
                           '$h().filter(o=>!o.creation&&!t.includes(o.row)&&(e.cloth===o.row||e3(o.name)||!["Blood Savage","Bronze Sentry","Black Guard"].includes(o.name)))')
     source = replace_once(source, 'function Ah(a){try{const e=ds.getItem(xa(Sw+a)),t=e?JSON.parse(e):null;return',
                           'function Ah(a){try{const e=ds.getItem(xa(Sw+a)),t=e?JSON.parse(e):null;if(["endless","sunken_story","prt_castle"].includes(t?.stage))return null;return')
-    source = replace_once(source, 'async function Zi(...a){if(!X0)', 'async function Zi(...a){if(["endless","sunken_story","prt_castle"].includes(a[3]))return;if(!X0)')
+    source = replace_once(source, 'async function Zi(...a){if(!X0)', 'async function Zi(...a){if(survivorResumeOffline())return;if(["endless","sunken_story","prt_castle"].includes(a[3]))return;if(!X0)')
     source = source.replace(',"#towerkeeper"', '')
     for row in [',["goblin_camp","Campamento goblin",4],["goblin_throne","Trono goblin",5]', ',["goblin_camp","Campamento goblin"]']:
         source = replace_once(source, row, '')
@@ -3354,11 +3377,12 @@ for (const [id, node] of Object.entries(Js)) {
     html = entry.read_text(encoding="utf-8")
     html = replace_once(html, '<span id="cp-kafra" class="kafra"></span>',
                         '<span id="cp-kafra"></span> <button type="button" id="solo-sell" class="ro-btn small primary">批次販售</button>')
+    html = replace_once(html, '<div id="shop-filters"', '<button id="shop-token" type="button" class="ro-btn small" hidden></button><button id="shop-rule" type="button" class="ro-btn small">詞條保留設定</button><div id="shop-filters"')
     html = replace_once(html, 'data-shop="sell">Vender</button>', 'data-shop="sell">批次販售</button>')
     html = replace_once(html, 'data-shop="buy">Comprar</button>', 'data-shop="buy">購買精煉金屬</button>')
     start = html.index('<div id="story"')
     html = html[:start] + html[html.index('<div id="lobby-ui"',start):]
-    html = replace_once(html, '<div id="stg-list"', '<label class="stg-filter" title="依一般魔物的刷新數量加權，取等級中位數。MVP 僅篩選有 MVP 的地圖。">主力等級<select id="stg-level"></select></label><div id="stg-list"')
+    html = replace_once(html, '<div id="stg-list"', '<label class="stg-filter" title="依一般魔物的刷新數量加權，取等級中位數。MVP 僅篩選有 MVP 的地圖。">主力等級<select id="stg-level"></select></label><button type="button" id="stg-offline" class="ro-btn small" hidden>沿用離線模板</button><input type="search" id="stg-search" placeholder="搜尋怪物或掉落物品" aria-label="搜尋怪物或掉落物品" autocomplete="off"><div id="stg-list"')
     html = re.sub(r' *<button [^>]*id="stg-(?:story|skip)"[^>]*>[^<]*</button>', '', html)
     start = html.index('<!-- el Guardián de la Endless Tower')
     end = html.index('<div id="petkeeper"', start)
@@ -3398,6 +3422,9 @@ for (const [id, node] of Object.entries(Js)) {
         #smith-detail .ref-result{height:auto;white-space:normal}
         #smith-detail .ref-ladder{grid-template-columns:repeat(auto-fit,minmax(39px,1fr))}
         .stg-filter{display:flex;align-items:center;gap:8px;color:#294984;font-weight:bold;font-size:13px;white-space:nowrap}
+        #stg-search{box-sizing:border-box;width:100%;flex:none;padding:7px 9px;font:inherit;font-size:14px;color:#233f80;background:white;border:1px solid #a7bfe5;border-radius:8px}
+        #stg-list .stg-match{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;flex:none;gap:4px;padding:10px;overflow-wrap:anywhere;white-space:normal}
+        #stg-list .stg-match small{color:#425981;font-size:13px}
         #stg-level{flex:1;min-width:0;border-radius:8px;padding:5px 6px;color:#233f80;background:#fff;border:1px solid #a7bfe5;font:inherit}
         #stg-detail .stg-bosses { flex-wrap:wrap }
         #stg-detail .stg-boss { width:122px }
@@ -3460,6 +3487,25 @@ for (const [id, node] of Object.entries(Js)) {
         #solo-pace::after { content:" ▴" }
         #solo-pace[aria-expanded="false"]::after { content:" ▾" }
         #solo-pace, #solo-battle-options .solo-view { width:100%; padding:4px 0; font:inherit; border-radius:5px; border:1px solid #95b1d5; background:#fff; color:#194f85; cursor:pointer; }
+        #sale-rule-dialog{width:min(380px,90vw);box-sizing:border-box;color:#25395e;background:#f7faff;border:1px solid #7895cc;border-radius:16px;font:inherit}
+        #sale-rule-dialog::backdrop{background:#0c193aaa}
+        #sale-rule-dialog form{display:grid;gap:12px}
+        #sale-rule-dialog .rule-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+        #sale-rule-dialog label{display:flex;align-items:center;justify-content:space-between;gap:4px}
+        #sale-rule-dialog select{font:inherit;background:#fff;color:#234b98;border:1px solid #a7bfe5;border-radius:6px;padding:5px}
+        #sale-rule-dialog small{line-height:1.6;color:#8a3b16}
+        #shop-token[hidden]{display:none}
+        #solo-offline .retained{max-height:30vh;overflow-y:auto;font-size:14px}
+        #solo-offline .retained div{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #d3def2}
+        #solo-offline .retained img{width:26px;height:26px;object-fit:contain}
+        #solo-offline-start[hidden],#stg-offline[hidden]{display:none}
+        #solo-offline{width:min(390px,88vw);box-sizing:border-box;padding:0;border:1px solid #7895cc;border-radius:16px;color:#25395e;background:#f7faff;box-shadow:0 12px 36px #10244255;font:inherit}
+        #solo-offline::backdrop{background:#0c193aaa}
+        #solo-offline h3{margin:0;padding:12px 18px;color:white;background:linear-gradient(#90ade4,#36579c)}
+        #solo-offline section{padding:16px;display:grid;gap:12px;line-height:1.6}
+        #solo-offline output{background:#e6efff;color:#234b98;border-radius:10px;padding:12px;font-weight:bold;white-space:pre-line}
+        #solo-offline progress{width:100%;accent-color:#3868c7}
+        #solo-offline small{white-space:pre-line}
         #solo-loot-result[hidden] {display:none}
         .solo-mvp-pity { display:grid;gap:4px;padding:8px 10px;margin:6px 0;border-radius:7px;background:#e8efff;color:#203b63;font:600 12px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums }
         .solo-mvp-pity[hidden] {display:none}
@@ -3546,11 +3592,11 @@ for (const [id, node] of Object.entries(Js)) {
           <button id="solo-relocation" class="ro-btn small" type="button" hidden>弓身彈影</button>
           <button id="solo-ro_ht_removetrap" class="ro-btn small" type="button" hidden>陷阱移除</button>
           <button id="solo-ro_ht_springtrap" class="ro-btn small" type="button" hidden>爆破陷阱</button>\n          <select id="solo-element-field" aria-label="切換元素領域" hidden></select>\n          <select id="solo-hindsight" aria-label="自動念咒魔法" hidden></select>\n          <select id="solo-attack-element-wind" aria-label="溫暖的風屬性" hidden></select>\n          <select id="solo-attack-element-converter" aria-label="肯貝特屬性" hidden></select>\n          <select id="solo-attack-element-arrow" aria-label="箭矢屬性" hidden></select>
-          <label>掛機 <select id="solo-movement"><option value="off">關閉</option><option value="still">站樁</option><option value="smart">智慧</option><option value="circle">繞圈</option></select></label>
+          <label>掛機 <select id="solo-movement"><option value="off">關閉</option><option value="still">站樁</option><option value="smart">智慧・生存優先</option><option value="hunt">智慧・主動獵怪</option><option value="circle">繞圈</option></select></label>
           <button class="solo-switch" id="solo-card-toggle" type="button" role="switch" aria-checked="false" aria-label="自動選卡（技能與寶箱）" title="自動選卡（技能與寶箱）">自動選卡</button>
           <button class="solo-switch" id="solo-retry-toggle" type="button" role="switch" aria-checked="false">自動再戰</button>
           <button class="solo-view" type="button" popovertarget="solo-loot">累積戰利品</button>
-          <label class="solo-sell-label">自動販售新掉落裝備<select id="solo-battle-sell"></select></label>
+          <label class="solo-sell-label">自動販售新掉落裝備<select id="solo-battle-sell"></select></label><button type="button" class="solo-view" data-sale-rule>詞條保留設定</button>
         </div>
       </div>
       <div id="skillbar" style="max-width:94vw;overflow-x:auto"></div>""")
@@ -3558,7 +3604,7 @@ for (const [id, node] of Object.entries(Js)) {
           <div id="solo-options-pane" hidden>
             <label class="opt-row opt-check"><b>自動選卡（技能與寶箱）</b><input type="checkbox" id="solo-auto-cards"><span class="opt-switch" aria-hidden="true"></span></label>
             <label class="opt-row opt-check"><b>自動再戰</b><input type="checkbox" id="solo-auto-retry"><span class="opt-switch" aria-hidden="true"></span></label>
-            <label class="opt-row"><b>自動販售新掉落裝備</b><select id="solo-auto-sell"><option value="-1">關閉</option><option value="0">白色</option><option value="1">白色及綠色</option><option value="2">藍色以下</option><option value="3">金色以下</option></select></label>
+            <label class="opt-row"><b>自動販售新掉落裝備</b><select id="solo-auto-sell"><option value="-1">關閉</option><option value="0">白色</option><option value="1">白色及綠色</option><option value="2">藍色以下</option><option value="3">金色以下</option><option value="4">依詞條保留</option></select></label><button type="button" class="ro-btn small" data-sale-rule>詞條保留設定</button>
             <div id="solo-card-kind" role="group" aria-label="選卡設定類別">
               <button class="ro-btn small" type="button" data-solo-kind="skill" aria-pressed="true">技能</button>
               <button class="ro-btn small" type="button" data-solo-kind="chest" aria-pressed="false">寶箱</button>
@@ -3579,6 +3625,7 @@ for (const [id, node] of Object.entries(Js)) {
             <button class="ro-btn small" id="solo-skill-reset" type="button" hidden>重設本職業設定</button>
           </div>""")
     html = replace_once(html, '<div id="go-stats"></div>', """<div id="go-stats"></div>
+          <button id="solo-offline-start" type="button" class="ro-btn small" hidden>設為離線模板並開始</button>
           <button id="solo-loot-result" type="button" class="ro-btn small" popovertarget="solo-loot" hidden>累積戰利品</button>
           <label id="solo-retry-option" hidden><input id="solo-stop-retry" type="checkbox">自動再戰</label>
           <small id="solo-retry-status" role="status"></small>""")

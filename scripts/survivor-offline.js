@@ -1,0 +1,311 @@
+// Each group describes kills under the same bonuses. Never store the winning rolls.
+function survivorRecordDrop(game,id){
+  if(game.coop||game.replayMoves||game.serverDrops)return;
+  const {runDrop=0,artifactDrop=0}=game.stats.ext??{};
+  const zenyMult=game.stats.zenyMult??1;
+  const groups=game.survivorRolls??=[];
+  let group=groups.at(-1);
+  if(!group||group.runDrop!==runDrop||group.artifactDrop!==artifactDrop||group.zenyMult!==zenyMult){
+    group={runDrop,artifactDrop,zenyMult,counts:{}};
+    groups.push(group);
+  }
+  group.counts[id]=(group.counts[id]??0)+1;
+}
+
+function survivorOfflineTemplate(g,id){
+  const c=st(id),source=g.script?.survivorExpedition;
+  if(!c||c.dev||!source||!g.survivorRolls?.length||!(g.time>=600)||g.serverDrops||g.coop||
+    (typeof survivorParty!=="undefined"&&survivorParty?.active()))return;
+  const map=survivorRegionCandidates.find(m=>m.id===source.sourceId);
+  if(!map)return;
+  const {equipmentIds,cardSpecial}=g.stats.ext?.renewalLoadout??{};
+  return {id,job:c.job,name:c.name,stage:g.stageId,map:map.name,source,
+    speed:survivorUi.preferences.speed,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality??-1,
+    converter:g.survivorConverterElement,wind:g.survivorMildWind,arrow:g.survivorArrowElement,
+    time:g.time,level:g.level,kills:g.kills,bossKills:g.bossKills,
+    killsBy:Object.fromEntries(g.killsBy),mvps:[...g.mvpsKilled],
+    baseExp:g.charExp.base,jobExp:g.charExp.job,rolls:g.survivorRolls,
+    equipmentIds,cardSpecial,t3Loot:g.t3Loot,classId:g.classDef.id};
+}
+
+function survivorOfferOffline(game,id,won){
+  const button=va("solo-offline-start");
+  const template=won?survivorOfflineTemplate(game,id):null;
+  button.hidden=!template;
+  button.onclick=template?()=>survivorStartOffline(template):null;
+}
+function survivorOfflineShortcut(c){
+  const button=va("stg-offline"),session=Pt().offline,t=session?.template;
+  button.hidden=!t||t.id!==c.id||t.job!==c.job;
+  button.onclick=button.hidden?null:()=>survivorStartOffline(t);
+  if(!button.hidden)button.textContent=session.remaining?"領取離線獎勵 · "+session.remaining+" 場":"離線掛機 · "+t.map+" ×"+t.speed;
+}
+
+function survivorOfflineCount(session,now=Date.now()){
+  const elapsed=Math.max(0,Math.min(86400000,now-session.start));
+  const {time,speed}=session.template;
+  if(!(time>=600&&Number.isFinite(time))||![1,2,3].includes(speed))throw Error("無效的離線模板");
+  const runs=elapsed*speed/(time*1000);
+  return session.remaining?{count:session.remaining,elapsed:86400000,progress:1}:{count:Math.floor(runs),elapsed,progress:runs%1};
+}
+function survivorOfflineSave(wallet){
+  // Normal writes are best effort. Never acknowledge a reward before verifying storage.
+  bankSurplusZeny(wallet);
+  const key=xa(Ir),raw=JSON.stringify(wallet);
+  ds.setItem(key,raw);
+  if(ds.getItem(key)!==raw)throw Error("存檔寫入失敗");
+  window.dispatchEvent(new Event("survivor-save-changed"));
+}
+function survivorOfflineLock(action){
+  return navigator.locks?navigator.locks.request("survivor-offline-"+xa(Ir),action):Promise.resolve().then(action);
+}
+async function survivorStartOffline(template){
+  clearTimeout(survivorRetryTimer);
+  survivorRetryTarget=null;
+  try{
+    await survivorOfflineLock(()=>{
+      const wallet=Pt();
+      if(!wallet.offline?.start){
+        const old=wallet.offline;
+        if(old?.remaining&&old.template.source.sourceId!==template.source.sourceId){alert("請先至地圖選單領取剩餘場次。");return}
+        if(old?.remaining&&(old.template.id!==template.id||old.template.job!==template.job)){
+          alert("請先使用 "+old.template.name+" 領取剩餘離線獎勵。");return;
+        }
+        const active=old?.remaining?old.template:template;
+        wallet.offline={template:{...active,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality},start:Date.now(),token:hC(),remaining:old?.remaining??0};
+        survivorOfflineSave(wallet);
+      }
+      survivorResumeOffline();
+    });
+  }catch(error){alert("無法啟動離線掛機，請確認存檔空間。");console.error(error)}
+}
+
+// Use the same drop, item grade, affix and collection functions as a live run.
+function survivorOfflineRun(t){
+  const stats={ext:{renewalLoadout:{equipmentIds:t.equipmentIds,cardSpecial:t.cardSpecial}}};
+  const g={stageId:t.stage,stats,classDef:{id:t.classId},t3Loot:t.t3Loot,gemTextures:{},
+    runLoot:[],runCards:[],zeny:0,dropPickup:Is.prototype.dropPickup,collect:Is.prototype.collect,
+    itemLevel:Is.prototype.itemLevel,itemTier:Is.prototype.itemTier};
+  for(const group of t.rolls){
+    stats.zenyMult=group.zenyMult;
+    stats.ext.runDrop=group.runDrop;
+    stats.ext.artifactDrop=group.artifactDrop;
+    for(const [id,n] of Object.entries(group.counts)){
+      const monster=survivorMonsterCatalog[survivorMonsterMapping[id]];
+      if(!monster||!Number.isSafeInteger(n)||n<0)throw Error("找不到模板魔物 "+id);
+      const enemy={def:{id},x:0,y:0};
+      for(let i=0;i<n;i++)survivorDropMonsterLoot(g,enemy,monster,Math.random);
+    }
+  }
+  return {stage:t.stage,win:true,time:t.time,kills:t.kills,bossKills:t.bossKills,level:t.level,
+    mvps:t.mvps,killsBy:t.killsBy,baseExp:t.baseExp,jobExp:t.jobExp,
+    loot:g.runLoot,cards:g.runCards,zeny:runZenyIncome(g)};
+}
+function survivorCreditOffline(draft,result,pity){
+  const {wallet,total}=draft;
+  const add=(id,card,quality)=>{
+    const key=(card?"c":"e")+id+"-"+quality;
+    const row=total.items[key]??={id,card,quality,count:0};
+    row.count++;
+  };
+  const sale=survivorRunSales.get(result.loot);
+  for(const item of sale.kept)add(item.id,false,item.quality);
+  for(const id of result.cards)add(id,true,0);
+  total.sold+=sale.count;
+  total.gear+=sale.kept.length;
+  total.cards+=result.cards.length;
+  total.zeny+=result.zeny;
+  total.capsules+=(pity?.mvpCapsules??wallet.mvpCapsules)-wallet.mvpCapsules;
+  wallet.zeny+=result.zeny;
+  if(!Number.isSafeInteger(wallet.zeny))throw Error("Zeny 超出存檔範圍");
+  total.tokens+=bankSurplusZeny(wallet);
+  Object.assign(wallet,pity);
+}
+
+// The account and character roster have separate keys. Commit rewards and the
+// pending progress together, then apply the absolute progress once after a crash.
+function survivorOfflineProgress(session){
+  const pending=session?.pending;
+  if(!pending)return;
+  const roster=Tn(),row=roster.find(c=>c.id===session.template.id);
+  if(!row||row.offlineReceipt===session.token)return;
+  if(row.job!==session.template.job)throw Error("請先切回模板職業");
+  Object.assign(row,pending,{offlineReceipt:session.token});
+  sd(roster);
+  if(Tn().find(c=>c.id===row.id)?.offlineReceipt!==session.token)throw Error("角色存檔空間不足");
+}
+async function survivorClaimOffline(token,report,now=Date.now()){
+  return survivorOfflineLock(async()=>{
+    const wallet=Pt(),session=wallet.offline;
+    if(!session?.start||session.token!==token)throw Error("此場次已結算，請重新整理");
+    const t=session.template,c=st(t.id);
+    if(!c||c.job!==t.job)throw Error("找不到原角色或模板職業");
+    const {count}=survivorOfflineCount(session,now);
+    const total={items:{},tokens:0,count,gear:0,sold:0,cards:0,zeny:0,capsules:0,base:0,job:0};
+    // A second tab or a cloud restore can change cards and gear without
+    // changing the number of items or the balance. Check both original saves.
+    const originalWallet=ds.getItem(xa(Ir)),originalRoster=ds.getItem(xa(Cw));
+    const draft={wallet,total,limit:t.limit,rule:t.rule};
+    // Leave room for roster writes, cloud metadata and the next town visit.
+    let free=4500000;
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);
+      free-=key.length+(localStorage.getItem(key)?.length??0);
+    }
+    c.inventory=wallet.inventory;c.cards=wallet.cards;
+    const before=performance.now();
+    let last=before;
+    if(free<=0&&count){
+      // Leave the active dialog even when there is no room for a single run.
+      return survivorDeferOffline(session,count);
+    }
+    for(let i=0;i<count;i++){
+      const begin=c.inventory.length;
+      Rw(c,survivorOfflineRun(t),draft);
+      free-=JSON.stringify(c.inventory.slice(begin)).length;
+      total.base+=Math.round(t.baseExp);
+      total.job+=c.promotion?0:Math.round(t.jobExp);
+      if(free<0){total.count=i+1;break}
+      if(performance.now()-last>=24){
+        report(i+1,count);
+        await new Promise(resolve=>setTimeout(resolve,0));
+        last=performance.now();
+      }
+    }
+    const rolled=performance.now();
+    if(ds.getItem(xa(Ir))!==originalWallet||ds.getItem(xa(Cw))!==originalRoster)
+      throw Error("結算期間存檔已變更，請重新整理後再領取。");
+    const {level,exp,jobLevel,jobExp,record}=c;
+    total.remaining=count-total.count;
+    wallet.offline={template:t,token,remaining:total.remaining,pending:{level,exp,jobLevel,jobExp,record}};
+    try{survivorOfflineSave(wallet)}
+    catch(error){
+      if(error.name!=="QuotaExceededError")throw error;
+      return survivorDeferOffline(session,count);
+    }
+    survivorOfflineProgress(wallet.offline);
+    return {...total,rollMs:rolled-before,saveMs:performance.now()-rolled};
+  });
+}
+
+function survivorDeferOffline(session,count){
+  const account=Pt();
+  if(account.offline?.token!==session.token||!account.offline.start)throw Error("此場次已結算");
+  account.offline={template:session.template,remaining:count};
+  survivorOfflineSave(account);
+  return {deferred:true,remaining:count};
+}
+
+function survivorResumeOffline(){
+  const session=Pt().offline;
+  if(!session?.start){
+    if(session?.pending)survivorOfflineProgress(session);
+    return false;
+  }
+  if(document.getElementById("solo-offline"))return true;
+  const t=session.template;
+  const modal=document.createElement("dialog");
+  modal.id="solo-offline";
+  modal.innerHTML='<h3>離線掛機中</h3><section><b></b><small></small><output></output><progress max="1"></progress><small></small><button type="button" class="ro-btn primary">停止並領取</button></section>';
+  const [config,note]=modal.querySelectorAll("small");
+  const output=modal.querySelector("output"),bar=modal.querySelector("progress"),btn=modal.querySelector("button");
+  modal.querySelector("b").textContent=t.name+" · "+t.map+" · "+d(Xe[t.source.finalId].name);
+  const elements={fire:"火",water:"水",wind:"風",earth:"地",holy:"聖",dark:"暗",ghost:"念",poison:"毒",neutral:"無"};
+  const options=[["肯貝特",t.converter],["溫暖的風",t.wind],["箭矢",t.arrow]].filter(([,e])=>e).map(([name,e])=>name+" "+(elements[e]??e));
+  config.textContent=[t.speed+" 倍速","每場 "+Math.ceil(t.time/t.speed)+" 秒",...options,t.limit===4?survivorRuleLabel(t.rule):t.limit<0?"保留全部裝備":"自動販售 "+Ue[t.limit].name+"以下"].join(" · ");
+  note.textContent=session.remaining?"上次未領取的完整場次。若空間不足，請先整理背包。":"可直接關閉遊戲，最多累積 24 小時。只結算完整場次，每場重新抽取掉落。";
+  const tick=()=>{
+    const {count,elapsed,progress}=survivorOfflineCount(session);
+    const clock=[3600,60,1].map((unit,i)=>String(Math.floor(elapsed/1000/unit)%(i?60:25)).padStart(2,"0")).join(":");
+    output.textContent=clock+" ／ 24:00:00　已完成 "+count+" 場";
+    bar.value=elapsed>=86400000?1:progress;
+    btn.textContent=session.remaining?"領取剩餘場次":count?"停止並領取 "+count+" 場":"停止掛機（未滿一場）";
+  };
+  tick();
+  const timer=setInterval(tick,1000);
+  modal.oncancel=e=>e.preventDefault();
+  btn.onclick=async()=>{
+    btn.disabled=true;
+    clearInterval(timer);
+    try{
+      const result=await survivorClaimOffline(session.token,(done,n)=>{
+        output.textContent="正在抽取掉落 "+done+" ／ "+n;
+        bar.value=done/n;
+      });
+      const returnToTown=()=>{
+        btn.textContent="返回主城";
+        btn.onclick=()=>{modal.close();modal.remove();ve("gameover");ve("stages");cl();os(t.id)};
+        window.dispatchEvent(new Event("survivor-settled"));
+      };
+      if(result.deferred){
+        modal.querySelector("h3").textContent="離線場次已保留";
+        output.textContent="尚未領取 "+result.remaining+" 場";
+        note.textContent="存檔空間不足。請整理背包後，從地圖選單領取保留的場次。";
+        return returnToTown();
+      }
+      modal.querySelector("h3").textContent="已領取 "+result.count+" 場";
+      output.textContent="Base EXP +"+result.base.toLocaleString()+"　Job EXP +"+result.job.toLocaleString()+"\nZeny +"+result.zeny.toLocaleString()+"　MVP 轉蛋 ×"+result.capsules;
+      note.textContent="保留裝備 "+result.gear+" 件 · 售出 "+result.sold+" 件 · 卡片 "+result.cards+" 張"+(result.remaining?"\n空間有限，剩餘 "+result.remaining+" 場已保存。整理背包後請至地圖選單領取。":"");
+      output.textContent+="\n其中轉成一億代幣 × "+result.tokens.toLocaleString()+" · 錢包 "+Pt().zeny.toLocaleString()+" Zeny";
+      const list=document.createElement("div");
+      list.className="retained";
+      for(const item of Object.values(result.items).sort((a,b)=>Number(b.card)-Number(a.card)||b.quality-a.quality||a.id-b.id)){
+        const row=document.createElement("div"),icon=document.createElement("img");
+        icon.src=item.card?Ca(item.id):Ee(item.id);
+        const label=item.card?"卡片":Ue[item.quality].name;
+        row.append(icon,label+" · "+survivorDropInfo(item.id,item.card).name+" × "+item.count.toLocaleString());
+        list.append(row);
+      }
+      btn.before(list);
+      bar.value=1;
+      returnToTown();
+    }catch(error){
+      console.error(error);
+      note.textContent=error.name==="QuotaExceededError"?"儲存空間不足，尚未領取。請先釋放空間再重試。":error.message;
+      btn.textContent="重試";
+    }finally{btn.disabled=false}
+  };
+  document.body.append(modal);
+  modal.showModal();
+  return true;
+}
+
+function survivorKeepGear(item){
+  const p=survivorUi?.preferences;
+  return p?.autoSellQuality===4&&keepByAffix(item,p.sellRule);
+}
+function survivorRuleLabel(rule){
+  return "至少 "+rule.need+" 條 · "+Object.entries(rule.stats).map(([k,v])=>k[0].toUpperCase()+"+"+v).join(" ");
+}
+function survivorEditSaleRule(refresh){
+  if(document.getElementById("sale-rule-dialog"))return;
+  const prefs=survivorUi.preferences,rule=prefs.sellRule??{need:1,stats:{}};
+  const dialog=document.createElement("dialog");
+  dialog.id="sale-rule-dialog";
+  dialog.innerHTML='<form><b>依詞條保留裝備</b><label>至少符合<select name="need"><option value="1">1 條</option><option value="2">2 條</option><option value="3">3 條</option></select></label><div class="rule-stats"></div><output></output><small>只計算裝備隨機詞條，數值達標或更高即符合。啟用後取代品質篩選，戰鬥與離線自動賣出其餘所有品質，商店批次販售會隱藏保留裝備。</small><button class="ro-btn primary">啟用並套用</button><button class="ro-btn" type="button" name="off">關閉詞條與自動販售</button><button class="ro-btn" type="button" name="back">取消</button></form>';
+  const form=dialog.querySelector("form"),fields=form.elements;
+  fields.need.value=rule.need;
+  for(const key of saleStats){
+    const label=document.createElement("label"),input=document.createElement("select");
+    input.name=key;
+    input.append(new Option("不限","0"));
+    for(let n=1;n<=5;n++)input.append(new Option("≥ +"+n,n));
+    input.value=rule.stats[key]??0;
+    label.append(key.toUpperCase(),input);
+    form.querySelector(".rule-stats").append(label);
+  }
+  const read=()=>({need:Number(fields.need.value),stats:Object.fromEntries(saleStats.filter(k=>+fields[k].value).map(k=>[k,+fields[k].value]))});
+  form.onchange=()=>{
+    const value=read(),ok=Object.keys(value.stats).length>=value.need;
+    form.querySelector("button").disabled=!ok;
+    form.querySelector("output").textContent=ok?survivorRuleLabel(value):"請至少指定 "+value.need+" 種能力";
+  };
+  form.onchange();
+  const save=patch=>{survivorUi.update(patch);dialog.close();refresh?.()};
+  form.onsubmit=e=>{e.preventDefault();save({sellRule:read(),autoSellQuality:4})};
+  fields.back.onclick=()=>dialog.close();
+  fields.off.onclick=()=>save({autoSellQuality:-1});
+  dialog.onclose=()=>dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+}

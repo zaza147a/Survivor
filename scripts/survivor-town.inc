@@ -1,6 +1,7 @@
 // Only the current attempt may install a city or dismiss its loading overlay.
 let survivorTownAttempt=null;
 async function os(id){
+  if(survivorResumeOffline())return;
   if(survivorTownAttempt)return;
   const attempt=survivorTownAttempt={phase:"主城資料"};
   const overlay=document.getElementById("loading"),label=overlay.querySelector(".loading-text");

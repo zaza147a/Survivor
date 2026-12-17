@@ -38,6 +38,82 @@ try{
    re.sheet=re.sheetInfo=()=>sheet;re.loadSheets=async()=>{};Is.prototype.setStageMood=()=>{};
    const id="test-high",read=()=>st(id);
    window.qa={
+     async offline(n,speed,limit){
+       const c={...survivorPreviewCharacter("swordsman"),id,name:"離線測試",level:10,jobLevel:5,starterGiven:true,record:{runs:0,wins:0,totalKills:0}};
+       const cash=limit===4?1000000000:0;
+       sd([c]);Yo({inventory:[],cards:{},materials:{},zeny:cash});
+       if(limit===4){
+         survivorUi.update({speed,autoSellQuality:-1});
+         const select=va("solo-battle-sell");
+         select.value="4";select.dispatchEvent(new Event("change"));
+         const form=document.querySelector("#sale-rule-dialog form");
+         form.elements.need.value=2;
+         for(const k of ["str","agi","luk"])form.elements[k].value=5;
+         form.onchange();form.requestSubmit();
+         if(survivorUi.preferences.autoSellQuality!==4)throw Error("rule did not persist");
+       }else survivorUi.update({speed,autoSellQuality:limit});
+       const finalId="golden_thief_bug";
+       const row=We.flatMap(stage=>survivorReadyMaps(stage.id).map(map=>({stage,map}))).find(r=>r.map.mvps.includes(finalId));
+       const {stage,map}=row;
+       const ids=map.monsters.map(m=>m.id);
+       const game={time:600,level:31,classDef:{id:"swordsman"},stageId:stage.id,
+         script:{survivorExpedition:{sourceId:map.id,finalId}},stats:{ext:{runDrop:0},zenyMult:1},
+         charExp:{base:15000,job:7500},survivorConverterElement:"fire",killsBy:new Map(),kills:n+1,bossKills:1,mvpsKilled:[finalId]};
+       for(let i=0;i<=n;i++){
+         const key=i===n?finalId:ids[i%ids.length];
+         if(i===Math.floor(n/2))game.stats.ext.runDrop=2;
+         game.killsBy.set(key,(game.killsBy.get(key)??0)+1);
+         survivorRecordDrop(game,key);
+       }
+       survivorOfferOffline(game,id,false);
+       if(!va("solo-offline-start").hidden)throw Error("loss eligible");
+       survivorOfferOffline(game,id,true);
+       va("solo-offline-start").click();
+       await new Promise(resolve=>setTimeout(resolve,100));
+       const session=Pt().offline;
+       if(!session||!document.querySelector("#solo-offline")?.innerText.includes("肯貝特 火"))throw Error("start");
+       if(survivorOfflineCount(session,session.start+600000/speed-1).count!==0)throw Error("partial");
+       const start=performance.now();
+       const result=await survivorClaimOffline(session.token,()=>{},session.start+90000000);
+       result.wallMs=performance.now()-start;
+       result.size=ds.getItem(xa(Ir)).length;
+       result.map=map.id;
+       if(Pt().mvpCapsules!==result.count||read().record.runs!==result.count||Pt().zeny+(Pt().zenyTokens??0)*1e8!==cash+result.zeny||read().level<=10)throw Error("reward mismatch "+JSON.stringify(result));
+       let blocked=false;
+       try{await survivorClaimOffline(session.token,()=>{})}catch{blocked=true}
+       if(!blocked||survivorResumeOffline())throw Error("duplicate");
+       if(limit===4){
+         const wallet=Pt();
+         if(!result.sold||!result.gear||wallet.inventory.some(item=>!survivorKeepGear(item)))throw Error("affix mismatch");
+         KU(null,id,true);
+         if(document.querySelector("#shop-items [data-uid]"))throw Error("shop retained gear");
+         if(!result.tokens||result.tokens!==wallet.zenyTokens||wallet.zeny>1e9)throw Error("token mismatch");
+         va("shop-token").click();
+         if(Pt().zeny!==wallet.zeny+1e8||(Pt().zenyTokens??0)!==wallet.zenyTokens-1)throw Error("redeem mismatch");
+         const saved=Pt();
+         saved.offline.start=Date.now()-800000;
+         saved.offline.token=hC();
+         Yo(saved);
+       }
+       if(result.remaining){
+         const wallet=Pt();
+         // Attempt another claim while full. No reward or time may be lost.
+         await survivorStartOffline(session.template);
+         const deferred=await survivorClaimOffline(Pt().offline.token,()=>{});
+         if(!deferred.deferred||Pt().offline.start||Pt().offline.remaining!==result.remaining||Pt().mvpCapsules!==result.count)throw Error("full storage retry");
+         const cleaned=Pt();cleaned.inventory=[];Yo(cleaned);
+         survivorUi.update({autoSellQuality:3});
+         await survivorStartOffline(session.template);
+         const second=await survivorClaimOffline(Pt().offline.token,()=>{});
+         if(second.count!==result.remaining||Pt().mvpCapsules!==432||read().record.runs!==432)throw Error("partial claim");
+         result.secondMs=second.rollMs+second.saveMs;
+       }
+       const items=Object.values(result.items);
+       if(items.reduce((sum,row)=>sum+row.count,0)!==result.cards+result.gear)throw Error("sold item leaked");
+       delete result.items;
+       return result;
+     },
+     resumeOffline(){return survivorResumeOffline()},
      captain(){
        const c=survivorPreviewCharacter("swordsman");
        c.id=id;c.level=99;
@@ -371,7 +447,24 @@ try{
    assert.equal(await p.evaluate(key=>qa.savedSkill(key),chosen),1);
    console.log(fourth,"275/60",chosen);
  };
- if(process.argv.includes("--map-levels")){
+ if(process.argv.includes("--offline")){
+   for(const args of [[3999,1,4],[3999,2,4],[3999,3,4],[3999,3,3],[3999,3,-1]]){
+     await open();
+     const result=await p.evaluate(args=>qa.offline(...args),args);
+     console.log("OFFLINE",...args,JSON.stringify(result));
+     assert.equal(result.count+result.remaining,144*args[1]);
+     if(args[2]===4){
+       await open();
+       await p.setViewportSize({width:390,height:730});
+       assert.ok(await p.evaluate(()=>qa.resumeOffline()));
+       await p.locator("#solo-offline button").click({timeout:3000});
+       await p.waitForFunction(()=>document.querySelector("#solo-offline h3").innerText.includes("已領取"),null,{timeout:5000});
+       assert.match(await p.locator("#solo-offline output").innerText(),/Base EXP.*Job EXP[\s\S]*Zeny[\s\S]*代幣/);
+       assert.ok(await p.locator("#solo-offline .retained div").count());
+     }
+   }
+   assert.deepEqual(errors,[]);
+ }else if(process.argv.includes("--map-levels")){
    for(const size of [{width:1200,height:780},{width:390,height:730}]){
      await p.setViewportSize(size);
      await open();
@@ -385,6 +478,37 @@ try{
        assert.equal(await p.locator("#stg-list .sel").count(),1);
        if(key.startsWith("mvp"))assert.ok(await p.locator("#stg-detail .mvp").count());
      }
+     await select.selectOption("all");
+     const search=p.locator("#stg-search"),results=p.locator("#stg-list .stg-match");
+     assert.ok(await p.locator("#solo-movement option[value=hunt]").count());
+     await search.fill("不存在的魔物ZZ");
+     assert.equal(await results.count(),0);
+     assert.ok(await p.locator("#stg-go").isDisabled());
+     await search.fill("  黃金蟲  ");
+     assert.ok(await results.count());
+     await search.fill("黃金蟲卡片");
+     assert.match(await results.first().innerText(),/掉落 黃金蟲卡片/);
+     const gear=await p.locator("#stg-detail [data-map-drop^=e]").first().getAttribute("aria-label",{timeout:2000});
+     const origin=await results.first().getAttribute("data-map");
+     await search.fill(gear);
+     assert.ok((await results.evaluateAll(rows=>rows.map(row=>row.dataset.map))).includes(origin));
+     await search.fill("mvp轉蛋");
+     assert.equal(await results.count(),options.find(([k])=>k==="mvp")[1]);
+     const last=results.last();
+     const mapId=await last.getAttribute("data-map");
+     await last.click({timeout:3000});
+     assert.equal(await p.locator("#stg-list .sel").getAttribute("data-map"),mapId);
+     const box=await search.boundingBox();
+     assert.ok(box&&box.x>=0&&box.x+box.width<=size.width+1,JSON.stringify(box));
+     await p.locator("#stg-go").click({timeout:3000});
+     assert.equal(await p.locator("#solo-expedition-source").inputValue({timeout:2000}),mapId);
+     assert.match(await p.locator("#solo-expedition-final option:checked").innerText(),/MVP/);
+     await p.evaluate(()=>qa.captain());
+     assert.equal(await search.inputValue(),"");
+     await search.fill("波利");
+     assert.ok(await results.count());
+     await search.fill("");
+     assert.equal(await results.count(),0);
      const rect=await select.boundingBox();
      assert.ok(rect&&rect.x>=0&&rect.x+rect.width<=size.width+1,JSON.stringify(rect));
      await select.selectOption("allLv.1–20");

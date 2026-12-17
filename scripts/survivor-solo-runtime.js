@@ -13,7 +13,8 @@ function survivorMvpCard(nativeId){
 }
 
 function survivorCapsuleBadge(){
-  return `<span class="solo-capsules" title="每擊敗一隻 MVP 必得 1 顆，所有角色共用。尚未開放抽取。" style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:12px;white-space:nowrap;font-weight:bold;background:#fff3cf;color:#744308">MVP 轉蛋 × ${(Pt().mvpCapsules??0).toLocaleString()}</span>`;
+  const tokens=Pt().zenyTokens??0;
+  return (tokens?`<span class="solo-capsules">一億 Zeny 代幣 × ${tokens.toLocaleString()}</span> `:"")+`<span class="solo-capsules" title="每擊敗一隻 MVP 必得 1 顆，所有角色共用。尚未開放抽取。" style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:12px;white-space:nowrap;font-weight:bold;background:#fff3cf;color:#744308">MVP 轉蛋 × ${(Pt().mvpCapsules??0).toLocaleString()}</span>`;
 }
 function survivorCapsuleCount(kills,mvps){
   const counts=new Map(kills);
@@ -22,15 +23,15 @@ function survivorCapsuleCount(kills,mvps){
   for(const [id,count] of counts)if(Number.isSafeInteger(count)&&count>0&&survivorMonsterCatalog[survivorMonsterMapping[id]]?.Modes?.Mvp)n+=count;
   return n;
 }
-function survivorSettleMvpCards(character,result){
+function survivorSettleMvpCards(character,result,wallet=Pt()){
   if(character.dev||character.id==="dev"||result.skipped||!supportsTimedSoloExpedition(pt[result.stage]))return;
   const defeated=new Set(result.mvps??[]);
   for(const [id,count] of Object.entries(result.killsBy??{}))if(count>0)defeated.add(id);
   const bosses=[...defeated].map(survivorMvpCard).filter(Boolean);
   const capsules=survivorCapsuleCount(Object.entries(result.killsBy??{}),result.mvps);
-  const rewards=capsules?{mvpCapsules:(Pt().mvpCapsules??0)+capsules}:{};
+  const rewards=capsules?{mvpCapsules:(wallet.mvpCapsules??0)+capsules}:{};
   if(!bosses.length)return rewards;
-  const {next,guaranteed}=settleMvpCards(Pt().mvpPity,bosses,result.cards);
+  const {next,guaranteed}=settleMvpCards(wallet.mvpPity,bosses,result.cards);
   if(guaranteed.length){
     result.cards.push(...guaranteed);
     survivorPityAwards.set(result.cards,guaranteed);
@@ -64,7 +65,7 @@ function survivorBindLootPanel(){
     const game=W;
     if(!game?.survivorLoot){panel.hidePopover();return;}
     const {previous,settled}=game.survivorLoot;
-    const key=[!!settled,survivorUi.preferences.autoSellQuality,game.runLoot.length,game.runCards.length,game.runEggs.length].join(":");
+    const key=[!!settled,survivorUi.preferences.autoSellQuality,JSON.stringify(survivorUi.preferences.sellRule),game.runLoot.length,game.runCards.length,game.runEggs.length].join(":");
     const changed=lastGame!==game||lastKey!==key;
     if(!settled&&changed){
       const plan=survivorSalePlan(st(game.survivorSettingsId),{loot:game.runLoot,zeny:runZenyIncome(game)});
@@ -124,6 +125,8 @@ function survivorCardRun(game) {
 
 function survivorMount() {
   survivorMountDropTips();
+  document.addEventListener("sale-rule",()=>survivorEditSaleRule());
+  document.querySelectorAll("[data-sale-rule]").forEach(b=>b.onclick=()=>survivorEditSaleRule());
   document.addEventListener("visibilitychange",survivorClockVisibility);
   survivorUi = bindSoloControls({
     storage: localStorage,
@@ -846,7 +849,7 @@ function survivorAdvance(game, elapsed) {
   game.advance(elapsed);
 }
 
-function survivorSettle(game, characterId, abandoned) {
+function survivorSettle(game, characterId, abandoned, won) {
   survivorCloseMonsterInfo();
   const relocation=document.getElementById("solo-relocation");
   if(relocation){relocation.hidden=true;relocation.onclick=null;}
@@ -856,6 +859,7 @@ function survivorSettle(game, characterId, abandoned) {
   const remaining=survivorClock?.game===game?survivorClock.seconds:0;
   survivorStopClock();
   const canRetry = !abandoned && survivorNormalRun(game) && characterId !== "dev";
+  survivorOfferOffline(game,characterId,canRetry&&won);
   const log=game.survivorLoot;
   document.getElementById("solo-loot-result").hidden=!log||characterId==="dev";
   if(log&&!log.settled){
@@ -916,8 +920,32 @@ function survivorMapBand(level){
   const min=1+20*Math.floor((level-1)/20);
   return "Lv."+min+"–"+(min+19);
 }
+function survivorSearchKey(text){
+  return text.normalize("NFKC").toLowerCase().replace(/\s+/g,"");
+}
+function survivorMapIndex(all){
+  const monsters=new Map();
+  function names(id){
+    if(!monsters.has(id)){
+      const pool=survivorDropPreview(id);
+      const names=[d(Xe[id].name),...pool.equipment.map(k=>survivorDropInfo(k,false).name),
+        ...pool.cards.map(k=>survivorDropInfo(k,true).name)];
+      monsters.set(id,names.map(name=>({name,key:survivorSearchKey(name)})));
+    }
+    return monsters.get(id);
+  }
+  return all.flatMap((maps,index)=>maps.map(map=>{
+    const finals=sourceMapFinalCandidates(map);
+    const ids=new Set([...map.monsters,...finals].map(row=>row.id));
+    return {map,index,sources:[...ids].map(id=>({
+      id,finalId:finals.find(row=>row.id===id)?.id,
+      names:map.mvps.includes(id)?[...names(id),{name:"MVP 轉蛋",key:"mvp轉蛋"}]:names(id)
+    }))};
+  }));
+}
 let survivorDeparturePool;
-function survivorMapPicker(onChange){
+function survivorMapPicker(character,onChange){
+  survivorOfflineShortcut(character);
   survivorDeparturePool=null;
   const all=We.map(stage=>stage.season?[]:survivorReadyMaps(stage.id));
   const rows=all.flat();
@@ -942,12 +970,68 @@ function survivorMapPicker(onChange){
   }
   const picker={maps:all};
   select.value="all";
-  select.onchange=()=>{
+  const input=va("stg-search"),list=va("stg-list"),detail=va("stg-detail");
+  input.value="";
+  let index;
+  const refresh=()=>{
+    picker.finalId=null;
     picker.maps=groups.get(select.value);
+    const query=survivorSearchKey(input.value);
+    if(query){
+      index??=survivorMapIndex(all);
+      const allowed=new Set(picker.maps.flat());
+      list.replaceChildren();
+      let selected;
+      const results=[];
+      for(const {map,index:stage,sources} of index){
+        if(!allowed.has(map))continue;
+        let found;
+        for(const source of sources){
+          for(const entry of source.names){
+            if(!entry.key.includes(query))continue;
+            const exact=entry.key===query;
+            if(!found||exact)found={source,entry,exact};
+            if(exact)break;
+          }
+          if(found?.exact)break;
+        }
+        if(!found)continue;
+        const {source,entry,exact}=found;
+        const button=document.createElement("button");
+        button.type="button";
+        button.className="stg-card stg-match";
+        button.dataset.map=map.id;
+        const title=document.createElement("b"),line=document.createElement("small");
+        title.textContent=map.name+" · Lv."+levels.get(map);
+        line.textContent=We[stage].name+" · "+source.names[0].name+(entry===source.names[0]?"":" 掉落 "+entry.name);
+        button.append(title,line);
+        button.onclick=()=>{
+          selected?.classList.remove("sel");
+          selected=button;
+          selected.classList.add("sel");
+          picker.maps=all.map((_,i)=>i===stage?[map]:[]);
+          picker.finalId=source.finalId;
+          onChange(picker.maps,true);
+          detail.scrollTop=0;
+        };
+        results.push({button,exact});
+      }
+      results.sort((a,b)=>Number(b.exact)-Number(a.exact));
+      list.append(...results.map(r=>r.button));
+      list.scrollTop=0;
+      if(results.length)results[0].button.onclick();
+      else{
+        va("stg-go").disabled=true;
+        detail.textContent="找不到符合的地圖，請換個關鍵字或調整主力等級。";
+      }
+      return;
+    }
     onChange(picker.maps);
     va("stg-list").scrollTo(0,0);
     va("stg-list").querySelector(".sel")?.scrollIntoView({block:"nearest",inline:"nearest"});
   };
+  select.onchange=refresh;
+  input.oninput=refresh;
   return picker;
 }
 function survivorStageInfo(stage,maps=survivorReadyMaps(stage)){
@@ -1041,6 +1125,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   const script = pt[stageId];
   const dialog = document.querySelector("#npc-text .diff");
   if (!dialog || !supportsTimedSoloExpedition(script)) return;
+  const searchFinal=survivorDeparturePool?.stage===stageId?survivorDeparturePool.finalId:null;
   const sources = survivorDeparturePool?.stage===stageId?survivorDeparturePool.maps:survivorReadyMaps(stageId);
   survivorDeparturePool=null;
   if(!sources.length)return;
@@ -1087,7 +1172,8 @@ function survivorAddExpeditionOptions(stageId,characterId) {
       boss.append(new Option(d(Xe[row.id].name)+" Lv."+level(row.id)+"（"+label+"）",row.id));
     }
     const selected=survivorExpeditionSettings(characterId).maps?.[stageId];
-    if(source.id===selected?.sourceId&&finals.some(row=>row.id===selected.finalId))boss.value=selected.finalId;
+    if(searchFinal&&finals.some(row=>row.id===searchFinal))boss.value=searchFinal;
+    else if(source.id===selected?.sourceId&&finals.some(row=>row.id===selected.finalId))boss.value=selected.finalId;
     mapImage.src="assets/atlas/"+source.id+".png";
     mapImage.alt=source.name+"地圖";
     mapImage.className=source.id.startsWith("moc_prydn")?"nightmare":"";

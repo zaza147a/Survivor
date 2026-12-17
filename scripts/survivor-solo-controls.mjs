@@ -3,7 +3,7 @@ const OPTIONS = PREFIX + "automation.v1";
 const CHARACTERS = PREFIX + "characters.v1";
 const ACCOUNT = PREFIX + "account.v1";
 const FORMAT = "survivor-solo-save";
-const MODES = ["off", "still", "smart", "circle"];
+const MODES = ["off", "still", "smart", "hunt", "circle"];
 const SAVES = /^(?:survivor-solo\.(?:characters\.v1|account\.v1|achievements\.v1|pets\.v1|cosmetics\.v1|profile\.v1|automation\.v1)|(?:survivor-solo\.run|ro-survivors\.stages-seen)\.v1\.[\w-]{1,80})$/;
 const SAVE_LIMIT = 10 * 1024 * 1024;
 const ZERO = Object.freeze({x: 0, y: 0});
@@ -77,7 +77,8 @@ export function soloSettings(value = {}) {
     chestPriorities: normalizePriorities(value?.chestPriorities),
     chestRules: normalizeSkillRules(value?.chestRules),
     ...(value?.panelCollapsed===true?{panelCollapsed:true}:{}),
-    autoSellQuality: Number.isInteger(value?.autoSellQuality)&&value.autoSellQuality>=0&&value.autoSellQuality<=3?value.autoSellQuality:-1,
+    ...(validSellRule(value?.sellRule)?{sellRule:value.sellRule}:{}),
+    autoSellQuality: value?.autoSellQuality===4&&validSellRule(value.sellRule)?4:Number.isInteger(value?.autoSellQuality)&&value.autoSellQuality>=0&&value.autoSellQuality<=3?value.autoSellQuality:-1,
     attackDisabled: normalizePriorities(value?.attackDisabled),
     supportDisabled: normalizePriorities(value?.supportDisabled),
     supportPriorities: normalizePriorities(value?.supportPriorities),
@@ -235,22 +236,23 @@ export function soloChestPoint(game,x,y){
 }
 const pursuing=new WeakMap(),ignoredUntil=new WeakMap();
 const hunting = new WeakMap();
-function shooter(game, isRanged) {
+function pursuitTarget(game, isRanged, hunt) {
   const {player, time} = game;
   const visible = e => visiblePoint(game.walk,player,e.x,e.y);
   const alive = e => !e.dead && !e.removed && !(e.hiddenUntil > time) && !(e.hp <= 0);
   const distance = e => Math.hypot(e.x-player.x,e.y-player.y);
-  const state = hunting.get(game);
+  const saved = hunting.get(game);
+  const state = saved?.hunt === hunt ? saved : null;
   if (state?.target && alive(state.target) && distance(state.target) <= 560 && visible(state.target))
     return state.target;
   if (state && !state.target && time < state.next) return null;
   let target = null, best = 512;
   for (const e of game.enemiesInRadius(player.x,player.y,best,true)) {
-    if (!alive(e) || !isRanged(e)) continue;
+    if (!alive(e) || (!hunt && !isRanged(e))) continue;
     const d = distance(e);
     if (d < best && visible(e)) { target = e; best = d; }
   }
-  hunting.set(game,{target,next:time+0.2});
+  hunting.set(game,{target,hunt,next:time+0.2});
   return target;
 }
 
@@ -392,7 +394,8 @@ function terrainMove(game,isRanged,roaming){
 export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projectile = false) {
   if (mode === "off" || mode === "still") return ZERO;
   const {player} = game;
-  if(mode==="smart"){
+  const hunt = mode === "hunt", smart = hunt || mode === "smart";
+  if(smart){
     const escape=bossEscape(game);
     if(escape){navigation.delete(game);pursuing.delete(game);return escape;}
   }
@@ -403,17 +406,17 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
   };
   const orbit = {x: Math.cos(game.time * 0.95), y: Math.sin(game.time * 0.95)};
   let desired = orbit;
-  const target = mode === "smart" && shooter(game,isRanged);
+  const target = smart && pursuitTarget(game,isRanged,hunt);
   if (target) {
     const dx = target.x-player.x, dy = target.y-player.y;
     // Stay inside even the fist's 70px reach. Projectile users can fire from farther away.
     if (Math.hypot(dx,dy) <= (projectile ? 200 : 55)) { navigation.delete(game); return ZERO; }
     desired = normalized(dx,dy);
-  } else if (mode === "smart") {
+  } else if (smart) {
     const enemies = game.enemiesInRadius(player.x, player.y, 150,true);
     let danger = ZERO, closest = 105;
     for (const enemy of enemies) {
-      if (enemy.dead || !visiblePoint(game.walk,player,enemy.x,enemy.y)) continue;
+      if (hunt || enemy.dead || !visiblePoint(game.walk,player,enemy.x,enemy.y)) continue;
       const dx = player.x - enemy.x, dy = player.y - enemy.y;
       const distance = Math.hypot(dx, dy);
       if (distance < closest) {
@@ -441,7 +444,7 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
     desired = closest < 105 && danger !== ZERO ? danger : loot !== ZERO ? loot : orbit;
   }
   let look=24;
-  if(mode==="smart"){
+  if(smart){
     if(game.survivorBossWarnings?.size)navigation.delete(game);
     else {
       const step=terrainMove(game,isRanged,desired===orbit);
@@ -454,9 +457,9 @@ export function soloMovement(game, mode, isRanged = e => !!e.def?.ranged, projec
     const tx = Math.max(center.x0, Math.min(center.x1, player.x + look * x));
     const ty = Math.max(center.y0, Math.min(center.y1, player.y + look * y));
     const [px, py] = game.walk?.resolve(player.x, player.y, tx, ty) ?? [tx, ty];
-    if(mode==="smart"&&game.survivorBossWarnings?.size&&[...game.survivorBossWarnings].some(z=>
+    if(smart&&game.survivorBossWarnings?.size&&[...game.survivorBossWarnings].some(z=>
       !z.cancelled&&!z.enemy.dead&&!z.enemy.removed&&bossWarningMargin(z,px,py)<16))continue;
-    if(mode==="smart"&&game.walk?.impactClear&&(!visiblePoint(game.walk,player,px,py)||
+    if(smart&&game.walk?.impactClear&&(!visiblePoint(game.walk,player,px,py)||
        Math.hypot(px-player.x-look*x,py-player.y-look*y)>1))continue;
     if ((px - player.x) * x + (py - player.y) * y >= look/2) return {x, y};
   }
@@ -569,7 +572,11 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
     quickSell.value = sell.value = String(preferences.autoSellQuality);
     try { storage.setItem(OPTIONS, JSON.stringify(preferences)); } catch {}
   }
-  for (const input of [quickSell,sell]) input.onchange=()=>update({autoSellQuality:Number(input.value)});
+  for (const input of [quickSell,sell]) input.onchange=()=>{
+    const value=Number(input.value);
+    if(value===4){input.value=String(preferences.autoSellQuality);input.dispatchEvent(new Event("sale-rule",{bubbles:true}));}
+    else update({autoSellQuality:value});
+  };
   speed.onchange = () => { update({speed: Number(speed.value)}); onSpeed(preferences.speed); };
   mode.onchange = () => update({mode: mode.value});
   function setCards(enabled) { update({autoCards:enabled}); onCards(enabled); }
@@ -583,12 +590,22 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
 }
 
  // Only fresh, identified, unmodified drops are eligible. Unknown prices are kept.
-export function autoSellRunLoot(loot,limit,priceOf,balance=0){
-  if(!Number.isInteger(limit)||limit<0||limit>3)return {kept:loot.slice(),zeny:0,count:0};
+export const saleStats=["str","agi","vit","int","dex","luk"];
+export function validSellRule(rule){
+  if(!rule||![1,2,3].includes(rule.need)||!record(rule.stats))return false;
+  const keys=Object.keys(rule.stats);
+  return keys.length>=rule.need&&keys.every(k=>saleStats.includes(k)&&Number.isInteger(rule.stats[k])&&rule.stats[k]>0&&rule.stats[k]<=5);
+}
+export function keepByAffix(item,rule){
+  if(!validSellRule(rule)||item.unid||!Array.isArray(item.affixes)||!item.affixes.length)return true;
+  return Object.keys(rule.stats).filter(k=>item.affixes.some(a=>a.stat===k&&a.value>=rule.stats[k])).length>=rule.need;
+}
+export function autoSellRunLoot(loot,limit,priceOf,balance=0,rule){
+  if(!Number.isInteger(limit)||limit<0||limit>4||limit===4&&!validSellRule(rule))return {kept:loot.slice(),zeny:0,count:0};
   const kept=[];let zeny=0,count=0;
   for(const item of loot){
     const quality=item?.quality;
-    const price=Number.isInteger(quality)&&quality>=0&&quality<=limit&&!item.unid&&!item.refine&&!item.cards?.some(Boolean)&&!item.jewels?.some(Boolean)?priceOf(item):null;
+    const price=Number.isInteger(quality)&&quality>=0&&quality<=limit&&(limit!==4||!keepByAffix(item,rule))&&!item.safe&&!item.unid&&!item.refine&&!item.cards?.some(Boolean)&&!item.jewels?.some(Boolean)?priceOf(item):null;
     if(!Number.isSafeInteger(price)||price<=0||!Number.isSafeInteger(balance+zeny+price)){kept.push(item);continue;}
     zeny+=price;count++;
   }
@@ -616,4 +633,26 @@ export function retryLootSnapshot(previous,game,sale) {
   const sales=sale?.zeny??0;
   return {items,runs:(previous?.runs??0)+1,sales:(previous?.sales??0)+sales,
     zeny:(previous?.zeny??0)+runZenyIncome(game)+sales};
+}
+
+// Keep redeemed cash spendable until the next actual income, even across reloads.
+const zenyTokenValue=100000000,zenyThreshold=1000000000;
+export function bankSurplusZeny(account){
+  const cash=account.zeny??0,tokens=account.zenyTokens??0;
+  if(!Number.isSafeInteger(cash)||cash<0||!Number.isSafeInteger(tokens)||tokens<0)throw RangeError("存檔金額超出範圍");
+  if(cash<=zenyThreshold){delete account.redeemedCash;return 0}
+  if(cash<=account.redeemedCash){account.redeemedCash=cash;return 0}
+  const count=Math.ceil((cash-zenyThreshold)/zenyTokenValue);
+  if(!Number.isSafeInteger(tokens+count))throw RangeError("代幣超出範圍");
+  delete account.redeemedCash;
+  account.zenyTokens=tokens+count;
+  account.zeny=cash-count*zenyTokenValue;
+  return count;
+}
+export function redeemZenyToken(account){
+  if(!Number.isSafeInteger(account.zenyTokens)||account.zenyTokens<1||!Number.isSafeInteger(account.zeny+zenyTokenValue))return false;
+  account.zenyTokens--;
+  account.zeny+=zenyTokenValue;
+  if(account.zeny>zenyThreshold)account.redeemedCash=account.zeny;
+  return true;
 }
