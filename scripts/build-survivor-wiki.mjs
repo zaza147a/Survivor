@@ -13,6 +13,7 @@ writeFileSync(tmp,src.slice(0,start)+'Promise.resolve()'+src.slice(end)+
 let q;
 try{q=(await import(pathToFileURL(tmp))).wiki}finally{unlinkSync(tmp)}
 q.Eo({lang:'zh-TW'});
+import {baseGear} from "./survivor-tw-gacha.mjs";
 import {cardDropRate,equipmentDropRate} from './survivor-renewal-drops.mjs';
 import {upperRoutes,upperNames,advancedNames,secondParents} from './survivor-ro-job-progress.mjs';
 import {expeditionExpRate,jobCap,baseCost,jobCost,expPercent} from './survivor-renewal-experience.mjs';
@@ -62,6 +63,14 @@ function monster(id){
     }
     row.drops.push({type,key,rate:card?cardDropRate(m):equipmentDropRate(drop.Rate)});
   }
+}
+// Capsule prizes have a separate source and must never create a monster drop.
+for(const {id,name,sockets} of baseGear){
+  const info=manifest.items[id],entry=q.Ae[id];
+  assert.ok(info&&entry&&info.description?.length,"Missing capsule record "+id);
+  assert.equal(entry.cardSlots,sockets);
+  gear[id]={name,slot:slots[entry.slot],sockets,gearLevel:q.survivorGearLabel(q.survivorGearCode(entry)),
+    desc:info.description,image:"assets/"+info.art,capsule:true};
 }
 for(const region of new Set(q.survivorRegionCandidates.map(m=>m.region))){
   assert(regions[region],region);
