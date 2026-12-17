@@ -1923,3 +1923,43 @@
 ## 2026-12-17 主站啟動載入修正
 
 從開發版 67ba307 單獨移入啟動素材分包、重試與 Chromium 測試，更新 Wiki 和首頁消息。主站 2433 個素材來源整理成 12 包，維持 49 張地圖及 84 種魔物。四組單元測試與建置核心驗收通過。以本機 Chromium 執行 scripts/test-survivor-startup-browser.mjs，確認單次 503 自動補抓、連續 404 提示、手動重試及重整保留測試儲存值。未合入轉生、新地圖或副本。
+
+## 高階職業發布候選版（未部署）
+
+候選分支 `release/upper-jobs-rc` 從主站 `50c3102` 建立。技能與外觀取自 `feature/renewal-skills` 的 `40940c4`，只帶入職業相關變更。主站原有的裝備詞綴、精煉、同技能多選、自動選卡偏好、Zeny 及角色遠征記憶保留。新地圖、實驗室與對應素材留在開發分支。請勿將整條開發分支合併至主站。
+
+用同一版建置工具分別準備主站和候選版目錄 LIVE、SITE（各版在自己的原始碼目錄執行 prepare-solo-site.py）。以下測試只操作本機副本。瀏覽器測試須安裝 Playwright，可用 CHROMIUM_PATH 指定瀏覽器。
+
+- `node scripts/test-survivor-release-scope.mjs LIVE SITE` 比對主站 49 張地圖、84 筆魔物、80 張卡片、142 件裝備、已發布的公告、屬性表、原有職業技能與素材。檢查 41 職 Wiki 的行動裝置版面、進階經驗查詢及原有 24 職配點模擬器。
+- `node scripts/test-survivor-upgrade.mjs LIVE SITE` 驗證轉移、匯入、重讀、已精煉裝備及共用物品。另跑 test-survivor-startup-browser.mjs、test-survivor-built-client.mjs 與下列職業測試。
+- 發布前再次確認主站版本。若主站已有後續提交，先把後續修改整合到候選分支，再重做比對與測試。
+## 轉職天使與高階經驗測試（候選版）
+
+- [仙境全書轉職指南](https://ro.ntome.com/guide.html) 的一般一轉 Job 40、進階一轉 Job 50、普通二轉 Base 99／Job 50 轉生、五條進階二轉 Base 99／Job 50 以上轉三轉、拳聖 Base 99／Job 50 升拳皇。提前三轉不補發其餘原職業技能點。詩人、舞孃新轉職依性別，既有存檔保留。
+- [台服四轉紀錄](https://ro.ginyuki.com/2021/11/14/post_3198.html) 的 Base 200／Job 70 用於五條已轉生路線。拳皇升天帝先沿用指定的 200／70，仍需台服直接來源。保留單機規則，轉職任務及收集物由天使代辦，轉生保留 Base，直接進階一轉，每路一次，使用該路線加 100 點。
+- [Base](https://ro.ntome.com/stat/exp/base.html)、[Job](https://ro.ntome.com/stat/exp/jobBasic.html)、[擴充 Job](https://ro.ntome.com/stat/exp/jobEx.html)、[等差](https://ro.ntome.com/stat/exp/diff.html)。索引為目前等級，台服資料表的目標等級要減一。230、243、265 升下一級依台服表。各階上限 99、200、275。低階職業暫停共用超等 Base 經驗。Job 各自獨立。
+- 存檔以 upperJob 記錄外觀及經驗曲線，priorJobLevel 鎖定繼承技能額度，原職業 ID 仍供裝備判斷。技能與特性進度見下節。新地圖及副本暫停。
+- 建置後以 scripts/test-survivor-rebirth-browser.mjs 驗證天使、存檔重讀、六線升級與前職技能。瀏覽器注入測試經驗，替代渲染。原圖另跑 scripts/test-survivor-art-browser.mjs。實際練功時間未驗收。
+
+## 四轉特性與高等練功核對（候選版）
+
+- [ROCalculator](https://landgris.github.io/ROCalculator/) 的 TStatusPoint 表用 Base 200 至 275 索引。257 至 259 為 221、224、227，保留原表。各路線只記六項已用點數，不儲存衍生加成。單項上限暫定 100，允許退點。從角色的狀態頁操作。
+- [仙境全書特性](https://ro.ntome.com/stat/attr.html) 與 ROCalculator 的 StatusATK、StatusMATK、PATK、SMATK、CRIDR 用於基本加成。RES 和 MRES 依 rAthena 1c3305835acb7387463b9e1395c2b58082bc8a1b 的 battle.cpp，在防禦前減去 floor(傷害 × 0.8 × 抗性 ÷ (抗性 + 400))。H.Plus 目前只接治癒術。特性狀態異常縮時、四轉職業加成和專屬技能仍待核對。
+- 以 Survivor 50c3102 的 49 張地圖篩選一般怪物，最高等為大腳龍蝦（2198），Lv.117，原始 Base 2583。Base 200 無加成時 10% 取整得 258，升 201 要 653,047,446，單刷一般大腳龍蝦需 2,531,192 隻。這是試算，沒有算入精英、MVP 或額外加成。未調整曲線。六線瀏覽器升級測試使用注入經驗，不能據此推定練功時間合理。
+- 三轉五職展示素材合計 100 招，四轉五職與天帝 86 招。展示場有動畫不代表已完成技能判定、技能樹或 AP 系統。發布前需保留主站已合入的輔助、戰利品與 MVP 保底規則，排除擱置地圖和副本。
+
+## 三轉、四轉、天帝技能與 AP（候選版）
+
+- 五條三轉路線合計 100 個職業技能項目，含各職共用的烈火戰車。五條四轉與天帝合計 86 個。去重後 182 招，另補 9 招二轉前置，共 191 筆。各階分開計算點數。轉四轉後保留三轉 Job 70 額度，前職以 priorJobLevel 保存轉職當時的額度。
+- scripts/survivor-upper.json 參考 [rAthena Renewal](https://github.com/rathena/rathena/tree/1c3305835acb7387463b9e1395c2b58082bc8a1b/db/re) 的 skill_tree.yml、skill_db.yml。前置名稱轉為 requires，GiveAp 與 Requires.ApCost 轉為 gain、cost。分級數值自 Lv.1 起排列。繁殖的外職三轉攻擊清單依 CopyFlags.Skill.Reproduce 篩選。技能名稱與圖示使用已轉換素材，部分段數、距離類別及倍率參考 [ROCalculator](https://landgris.github.io/ROCalculator/)。
+- scripts/survivor-upper.js 包含傷害、狀態、前後招和 AP 判定。單場 0 起算，上限 200，38 招回復、14 招消耗。預瞄及施放都驗證餘額，施放成功結算一次，局內快照保留 AP。天帝三組連招接續窗口 10 秒。普攻追擊禁止遞迴。
+- 單人版將團隊、製作、坐騎、召喚、對人控制等效果改為自身強化、追擊或控場。繁殖可另帶一招，暗詠採魔法追擊。部分倍率、狀態時長與作用範圍為遊戲內設定，尚未逐級比對台服實測傷害。無專屬 STR 的招式沿用共用效果。
+- 執行 node scripts/test-survivor-upper.mjs 檢查六線技能樹、補點與退點。建置後以 node scripts/test-survivor-rebirth-browser.mjs SITE --upper 驗證 195 個案例，另以不帶 --upper 的版本檢查天使、特性、前職技能與四轉配點存讀。SITE 指向 prepare-solo-site.py 的輸出。使用 Chromium 與真實遊戲 tick、替代渲染及高血量瘋兔，直接提供測試等級、武器與技能卡。消耗招分別注入差 1 AP 及剛好足夠的 AP。風鷹另驗證從零開始以漸進狙擊累積到獵鷹狙擊。圖檔渲染另用 test-survivor-art-browser.mjs。
+- 已排除擱置地圖和副本。高等練功試算見上節，未調整經驗倍率。
+
+## 進階技能倍率與 MVP 驗收（候選版）
+
+- [ROCalculator](https://landgris.github.io/ROCalculator/) 四轉服 skills.json 的 61 個技能 ID，含強化與條件式共 92 組。scripts/survivor-upper-reference.json 記錄測試角色各技能等級的預期值。測試固定 Base 237、Job 47、POW 55、SPL 41、CON 37，其他參數及來源 SHA-256 見 scripts/test-survivor-upper-damage.mjs。數值以防禦前倍率為主，龍之氣息另驗 HP、SP 與 P.ATK 計算。技能上限按本專案，超過計算機列出的等級時沿用同一公式。計算機沒有明列的 34 招另按 [rAthena Renewal](https://github.com/rathena/rathena/tree/1c3305835acb7387463b9e1395c2b58082bc8a1b/src/map/skills) 技能實作、src/config/const.hpp、src/map/battle.cpp 核對。兩種來源重疊時優先使用計算機，例如漸進狙擊 CON × 10。
+- 95 招直接攻擊包含計算機 58 招、rAthena 34 招、水龍息沿用火龍息算法、雷管及毒霧兩招單人版直接傷害。另三個計算機項目為強化衝擊、死侍武器、萬丈深淵。單機沒消耗型 SP 池，實際 SP 項為零。憤怒突擊採無怒氣球分支，午夜強化依天氣地神狀態觸發。團隊條件、觸發時間與持續追擊仍採單人規則。這些預期值不含配裝後的最終傷害、怪物防禦或隨機武器浮動。
+- node scripts/test-survivor-upper-damage.mjs 驗證計算機 670 筆與 rAthena 168 筆，另測不同精熟等級、混合種族、主要與次要目標、實際命中及顯示段數。已加入 run-survivor-acceptance.py。
+- node scripts/test-survivor-rebirth-browser.mjs SITE --upper --bosses 先跑 195 例與 Wiki，再用主站 8 隻 MVP 各跑 95 招直接攻擊。MVP 測試以高血量、近距離、角色無敵的隔離環境檢查技能是否成功命中或屬性免疫。黃金蟲 1086 火 2、月夜貓 1150 火 3 對火屬性法術為 0%，核對終結深淵攻擊及深淵之焰。未測整場擊殺時間。
