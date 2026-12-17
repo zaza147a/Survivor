@@ -25,7 +25,7 @@ const maps={}, mobs={}, cards={}, gear={}, skills={}, classes={};
 const elements=q.survivorRenewalElements;
 const slots={weapon:'武器',shield:'盾牌',armor:'護甲',headgear:'頭飾',head_mid:'頭飾中段',head_top:'頭飾上段',head_low:'頭飾下段',garment:'披肩',shoes:'鞋子',accessory:'飾品',acc:'飾品'};
 const races={Insect:'昆蟲',Demihuman:'人形',Formless:'無形',Brute:'動物',Demon:'惡魔',Angel:'天使',Undead:'不死',Plant:'植物',Dragon:'龍',Fish:'魚貝'};
-const weaponTypes={Rifle:"步槍",
+const weaponTypes={Shotgun:"霰彈槍",Rifle:"步槍",
   '2hStaff':'雙手杖',Knuckle:'拳套',Huuma:'風魔飛鏢',
   Dagger:'短劍','1hSword':'單手劍','2hSword':'雙手劍',Katar:'拳刃',
   '1hSpear':'單手矛','2hSpear':'雙手矛','1hAxe':'單手斧','2hAxe':'雙手斧',

@@ -820,6 +820,9 @@ export function renewalWeaponStatusHit(rates,random=Math.random){
 // Player status timers use simulation seconds, never wall-clock time.
 // Application is explicit; native generic slows are not guessed as Freeze.
 export function renewalApplyPlayerStatus(game,status,duration,baseRate=10000,random=Math.random,sourceLevel=null){
+ if(game.survivorRunes?.has(12725))return false;
+ const coating=game.stats?.ext?.newPoison;
+ if(coating===12718&&["blind","stun"].includes(status)||coating===12719&&["silence","curse"].includes(status))return false;
  if(!game||!Number.isFinite(game.time)||game.player?.dead||!Number.isFinite(duration)||duration<=0)return false;
  if(!["freeze","stun","silence","sleep","stone","blind","curse","poison","bleeding","confusion"].includes(status))return false;
  const resistance=(game.stats?.ext?.renewalLoadout?.statusRates?.resist?.[status]??0)+(["blind","stone","freeze","stun","curse","sleep","silence"].includes(status)?100*(game.stats?.ext?.songStatusResist??0):0);

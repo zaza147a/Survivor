@@ -163,7 +163,7 @@ function survivorMobResolve(game,enemy,row,target,point,random){
         const mob=survivorOriginalMonster(enemy),matk=renewalMonsterAttackRoll(survivorEffectiveMonsterStats(game,enemy,mob),"magic",random());
         heal=Math.floor((mob.Level+mob.Int)/5)*3*level+matk;
       }
-      target.hp=Math.min(target.maxHp,target.hp+heal);
+      target.hp=Math.min(target.maxHp,target.hp+(target.newPoison===12720?Math.floor(heal*.8):heal));
       target.mobHeals=(target.mobHeals??0)+1;
       return;
     }
@@ -213,6 +213,7 @@ function survivorMobResolve(game,enemy,row,target,point,random){
 // A successful cast reserves its wind-up. A failed roll leaves the swing ready.
 // Never let repeated skill checks suppress the next available basic attack.
 function survivorMobTurn(game,enemy,distance,inReach,random=ge){
+  if(enemy.newPoison===12719)return false;
   if(!game.script?.survivorSourcePlan){
     return survivorTryElderWillowBolt(game,enemy,distance,random)||survivorTrySmokieHide(game,enemy,distance,random);
   }

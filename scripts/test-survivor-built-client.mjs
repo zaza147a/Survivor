@@ -341,6 +341,13 @@ for (const [def,immune] of [[{id:"lunatic"},false],[{id:"drake"},true],[{boss:tr
   const damage = (id, hit) => q.survivorDamageAfterDefense(game, {def: {id}}, 100, hit);
   for (const id of ["kobold", "kobold_2", "kobold_3", "kobold_archer", "kobold_axe",
     "kobold_hammer", "kobold_mace", "kobold_leader", "kobold_runner"]) {
+    if(q.survivorMonsterMapping[id]){
+      // Mapped monsters now have their own DEF. Isolate the card multiplier.
+      assert.ok(q.survivorMonsterCatalog[q.survivorMonsterMapping[id]].RaceGroups.Kobold,id);
+      assert.equal(damage(id,{survivorAttackKind:"weapon",ignoreDefense:true}),130,id);
+      assert.equal(damage(id,{survivorAttackKind:"magic",ignoreDefense:true}),100,id);
+      continue;
+    }
     assert.equal(damage(id, {src: "atk_sword"}), 130, id);
     assert.equal(damage(id, {survivorAttackKind: "weapon"}), 130, id);
     assert.equal(damage(id, {survivorAttackKind: "magic"}), 100, id);
@@ -1151,13 +1158,16 @@ function verifyStartingCombatAndMonsterStats() {
     const forms=[...firstJobs,...Object.keys(secondParents)].map(form=>q.survivorPreviewCharacter(form));
     for(const job of Object.keys(paceRoutes).filter(j=>j!=="star_gladiator"))
       forms.push({...q.survivorPreviewCharacter(job),advanced:true,rebirthJob:job,rebirths:1});
-    forms.push({...q.survivorPreviewCharacter("hunter"),advanced:true,rebirthJob:"hunter",rebirths:1,upperJob:"ranger"});
+    for(const [job,tiers] of Object.entries(paceRoutes))for(const upperJob of tiers)
+      forms.push({...q.survivorPreviewCharacter(job),advanced:job!=="star_gladiator",emperor:job==="star_gladiator",rebirthJob:job,rebirths:1,upperJob});
     let checked=0;
     for(const id of new Set([...equipmentSources.keys(),...starters])){
       if(missingEquipment.some(row=>row.id===id))continue;
       const def=q.Ae[id], minimum=starters.has(id)?1:q.survivorOriginalEquipment[id].EquipLevelMin??1;
       const wearer=forms.find(c=>q.Ao({...c,level:999},def));
-      if([1147,1544,1825,1925,1148,1648,1690,1694,1972,2004,2005,2521,5119,5125].includes(id)){
+      const original=q.survivorOriginalEquipment[id]??{};
+      const locked=id===500007||original.Jobs?.Summoner&&Object.keys(original.Jobs).every(j=>["Summoner","Spirit_Handler"].includes(j))||original.Classes?.All_Third&&!original.Classes.Normal&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["All","Knight","Crusader","Rogue","Assassin","Hunter","StarGladiator"].includes(job));
+      if(locked||[1147,1544,1825,1925,1148,1648,1690,1694,1972,2004,2005,2521,5119,5125].includes(id)){
         assert.equal(wearer,undefined,"unavailable job bypass "+id);continue;
       }
       assert.ok(wearer,"No eligible class for "+id);
@@ -1233,7 +1243,7 @@ function verifyStartingCombatAndMonsterStats() {
     const openGear=[...equipmentSources.keys()].filter(id=>availableEquipment.has(id));
     for(const id of openGear){
       const def=q.Ae[id],row=q.survivorOriginalEquipment[id],entry=manifest.items[id];
-      assert.match(entry.name,/\p{Script=Han}/u);
+      if(id===13169)assert.equal(entry.name,"THUNDER-P");else assert.match(entry.name,/\p{Script=Han}/u);
       assert.equal(entry.description.includes("不可精煉。"),!q.au(def),"Refinement description "+id);
       if(!row.Refineable){
         const item=gear(id);
@@ -1252,7 +1262,8 @@ function verifyStartingCombatAndMonsterStats() {
     const forms=[...firstJobs,...Object.keys(secondParents)].map(form=>q.survivorPreviewCharacter(form));
     for(const job of Object.keys(paceRoutes).filter(j=>j!=="star_gladiator"))
       forms.push({...q.survivorPreviewCharacter(job),advanced:true,rebirthJob:job,rebirths:1});
-    forms.push({...q.survivorPreviewCharacter("hunter"),advanced:true,rebirthJob:"hunter",rebirths:1,upperJob:"ranger"});
+    for(const [job,tiers] of Object.entries(paceRoutes))for(const upperJob of tiers)
+      forms.push({...q.survivorPreviewCharacter(job),advanced:job!=="star_gladiator",emperor:job==="star_gladiator",rebirthJob:job,rebirths:1,upperJob});
     const snapshot=character=>{
       const stats=q.K5(character);
       const {equipmentIds,cardIds,mainWeapon,offhandWeapon,...loadout}=stats.ext.renewalLoadout;
@@ -1280,7 +1291,7 @@ function verifyStartingCombatAndMonsterStats() {
       scripts++;
       if(isDeepStrictEqual(before,snapshot(character)))unchanged.push(card??id);
     }
-    for(const id of openGear)if(![1147,1544,1825,1925,1148,1648,1690,1694,1972,2004,2005,2521,5119,5125].includes(id))compareEffect(id);
+    for(const id of openGear)if(forms.some(c=>q.Ao({...c,level:275},q.Ae[id])))compareEffect(id);
     const noSlot=[];
     const catalogCards=Object.keys(manifest.cards).map(Number);
     const slots={Left_Accessory:"accessory",Right_Accessory:"accessory",Right_Hand:"weapon",Left_Hand:"shield",Both_Accessory:"accessory",Head_Low:"headgear",Head_Mid:"headgear",Head_Top:"headgear",Armor:"armor",Garment:"garment",Shoes:"shoes"};
@@ -1459,7 +1470,7 @@ function verifyStartingCombatAndMonsterStats() {
       assert.equal(def.base.elv,original.EquipLevelMin??1);
       assert.equal(def.base.atk,original.Attack??0);
       assert.equal(def.base.def,original.Defense??0);
-      assert.match(entry.name,/\p{Script=Han}/u);
+      if(id===13169)assert.equal(entry.name,"THUNDER-P");else assert.match(entry.name,/\p{Script=Han}/u);
       for(const [path,suffix,width,height] of [[entry.icon,"",24,24],[entry.art,"_art",75,100]]){
         assert.equal(path,"items/"+id+suffix+".png");
         const png=readFileSync(new URL(path,prefix));
@@ -1990,6 +2001,14 @@ for(const [job,id,rank,expected] of [["merchant","mammonite",10,2544],["merchant
   assert.equal(raw,expected,id+" must apply only its Renewal ratio");
   game.destroy();
 }
+if(process.env.SURVIVOR_BUILT_SCOPE==="maps"){
+  const results=verifyExpeditionFinales().filter(row=>row.sourceId);
+  if(process.argv[3])writeFileSync(process.argv[3],JSON.stringify(results,null,2));
+  assert.equal(results.filter(r=>r.schedule).length,Object.keys(wiki.maps).length);
+  assert.ok(results.every(r=>r.won&&!r.error));
+  console.log("MAPS_OK",results.length);
+  process.exit(0);
+}
 verifyStartingCombatAndMonsterStats();
 // Keep weapon variance out of the comparison. Run the native derived-stat,
  // basic, magic and incoming physical paths against the same target.
@@ -2098,7 +2117,8 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  const times=actions.filter(a=>a[0]===game.basicAttack).map(a=>a[1]);
  const label=[job,upperJob,on].join("/");
  assert.ok(times[0]<.05,label);
- assert.ok(actions.length>times.length||!on,label);
+ assert.ok(actions.length>times.length||game.survivorPermanentSkills.size||!on,label);
+ for(const id of game.survivorPermanentSkills){assert.ok(!actions.some(a=>a[0]===id),id);assert.equal(game.survivorRenewalBuffs.get(id)?.until,Infinity,id);}
  assert.ok(times.length>8,label);
  for(let i=1;i<times.length;i++)assert.ok(Math.abs(times[i]-times[i-1]-intervals[i-1])<.05,label+" "+times);
  assert.ok(game.time-times.at(-1)<intervals.at(-1)+.05,label);
@@ -2136,13 +2156,6 @@ for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
     target.hp=target.maxHp=1e6;
     game.rebuildGrid();game.walk.lineClear=()=>true;game.walk.walkable=()=>true;
     const w=q.we[id].create();w.survivorBaseRank=max;w.survivorCastRank=r;
-    if(emperor&&!key.endsWith("STANCE")){
-      game.sjStance="universe";
-      if(["SJ_SOLARBURST","SJ_FULLMOONKICK"].includes(key)){
-        assert.equal(w.fire(game,{kind:"enemy",e:target,all:[target]}),false);
-        game.sjSunUntil=game.sjMoonUntil=game.time+1;
-      }
-    }
     const trace=[],delayed=[];
     if(skill.kind==="attack"){
       const original=game.damageEnemy.bind(game);
@@ -2192,7 +2205,7 @@ for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
       q.survivorFallingStar(game,target,hit,10,()=>0);
       assert.ok(target.hp<before,"marked proc must damage the enemy");
     }
-    if(key==="SJ_SOLARBURST"||key==="SJ_FULLMOONKICK")assert.equal(w.fire(game,{kind:"enemy",e:target}),false);
+    if(key==="SJ_SOLARBURST"||key==="SJ_FULLMOONKICK")assert.equal(w.fire(game,{kind:"enemy",e:target}),true);
     if(key==="SJ_GRAVITYCONTROL")assert.ok(target.survivorAnkleUntil>game.time);
     if(key==="SJ_BOOKOFDIMENSION"){
       const nova=q.we.ro_sj_novaexplosing.create();
@@ -2231,9 +2244,8 @@ function verifyCopiedMagic(){
     enemy.hp=enemy.maxHp=1e8;game.rebuildGrid();
     game.walk.lineClear=()=>true;game.fxRoom=()=>false;
     const hit={src:game.basicAttack,survivorCritical:false};
-    assert.equal(q.survivorShadowProc(game,enemy,hit,10,()=>0),false);
-    const buff=q.we.ro_sc_autoshadowspell.create();
-    assert.ok(buff.fire(game,{kind:"self",e:game.player}));
+    assert.equal(game.survivorRenewalBuffs.get("ro_sc_autoshadowspell").until,Infinity);
+    assert.ok(game.survivorPermanentSkills.has("ro_sc_autoshadowspell"));
     assert.equal(q.survivorShadowProc(game,enemy,hit,10,()=>.15),false);
     assert.equal(q.survivorShadowProc(game,enemy,{...hit,survivorSecondary:true},10,()=>0),false);
     const original=game.damageEnemy.bind(game),tasks=[],hits=[];
@@ -2367,7 +2379,7 @@ function verifyRunPaceAndEnemySwings(){
    else if(swings<2)failed.push([id,swings,e.damage,e.attackCd,m?.Ai,e.state,e.dead]);
    game.destroy();
  }
- assert.equal(warned.length,28,JSON.stringify(warned));
+ assert.equal(warned.length,55,JSON.stringify(warned));
  console.log("MVP_WARNINGS",warned);
  console.log("MONSTER_SWINGS",ids.size,passive,failed,legacy);
  assert.deepEqual(legacy,[]);
@@ -2512,7 +2524,7 @@ function verifyOrdinaryActions(){
     }
     console.log("ORDINARY_ACTIONS",checked,keys.size,failures.slice(0,10));
     assert.deepEqual(failures,[]);
-    assert.equal(checked,581);
+    assert.equal(checked,1605);
     const rules=Object.values(q.survivorMobRules).flat();
     assert.equal([...rules,...Object.values(q.survivorMvpRows).flat()].some(r=>["PR_KYRIE","RG_STRIPWEAPON","SA_DISPELL","NPC_SUMMONSLAVE","CR_REFLECTSHIELD","SM_ENDURE","CR_AUTOGUARD","NPC_KEEPING","NPC_BARRIER","AL_PNEUMA","MG_SAFETYWALL","NPC_DEFENDER"].includes(r.key)),false);
     const probe=Object.create(game);
@@ -2970,7 +2982,7 @@ function verifyIncomingHp(){
   }finally{
     for(const id of fixtures)delete q.survivorMonsterMapping[id];
   }
-  assert.equal(melee+ranged+passive,221);
+  assert.equal(melee+ranged+passive,507);
   assert.ok(melee>0&&ranged>0);
   console.log("ORDINARY_HP_OK",{melee,ranged,passive});
   game.survivorEnergyCoatUntil=0;
@@ -3112,7 +3124,7 @@ function verifyExpeditionFinales() {
   assert.doesNotMatch(readFileSync(new URL("index.html",output),"utf8"),/id="(?:story|stg-story|stg-skip)"/);
   assert.ok(q.We.every(stage=>!stage.story&&!stage.storyOnly));
   assert.ok(!source.includes('qe(d("Continuará...")')&&source.includes("survivorSettle(r,i,e)"));
-  const mvpMaps={"moc_fild17": "phreeoni", "bra_dun02": "boitata", "anthell02": "maya", "gef_dun01": "dracula", "mjolnir_04": "mistress", "ayo_dun02": "lady_tanee", "in_sphinx5": "pharaoh", "xmas_dun02": "knight_of_windstorm", "dew_dun01": "leak", "gl_chyard": "dark_lord", "gl_chyard_": "dark_lord", "mosk_dun03": "gopinich", "xmas_fild01": "garm", "ama_dun03": "incantation_samurai", "ein_dun02": "rsx_0806",pay_fild10:"eddga",gef_fild03:"orc_hero",gef_fild10:"orc_lord",prt_sewb4:"golden_thief_bug",iz_dun05:"kraken",pay_dun04:"moonlight",treasure02:"drake",moc_pryd06:"amon_ra",moc_pryd04:"osiris",moc_prydn2:"n_amon_ra",prt_maze03:"baphomet",gef_dun02:"doppelganger",lou_dun03:"bacsojin",gon_dun03:"dark_snake_lord"};
+  const mvpMaps=JSON.parse(readFileSync(new URL("./survivor-mvp-locations.json",import.meta.url)));
   const seenMvps={};
   const audited=new Set();
   function checkBrain(game,boss){
@@ -3151,14 +3163,14 @@ function verifyExpeditionFinales() {
         if(actual)assert.equal(actual.weight,count,map.id+"/"+mid);
         else assert.ok([...map.bosses,...map.mvps].some(id=>q.survivorMonsterMapping[id]===Number(mid)),map.id+"/"+mid);
         const mob=Object.values(wiki.mobs).find(m=>m.num===Number(mid));
-        if(Number(mid)!==2481)assert.ok(mob.drops.some(drop=>drop.type==="cards"&&drop.rate>0),mid);
+        assert.equal(mob.drops.some(drop=>drop.type==="cards"&&drop.rate>0),![1078, 1079, 1080, 1081, 1082, 1083, 1084, 1085, 1185, 2481, 1289, 1738, 1789, 1917, 1918, 1919, 1920, 2281, 2282, 2283, 2284, 2285, 2286, 2314, 2404, 2405, 2415, 2416, 2417, 2421, 2422, 2423, 2441, 2442, 2477, 2478, 2479, 3026, 3153, 3154, 3155, 3156, 3795, 20630, 20637].includes(Number(mid)),mid);
       }
       assert.deepEqual(row.normal,map.monsters.map(m=>m.id));
       assert.deepEqual(row.finals,q.sourceMapFinalCandidates(map));
       for(const id of map.mvps){
         assert.equal(q.Xe[id].boss,"mvp");
-        assert.equal(mvpMaps[map.id],id);
-        seenMvps[map.id]=id;
+        assert.ok(mvpMaps[map.id].includes(id));
+        (seenMvps[map.id]??=[]).push(id);
       }
     }
     const cases = [...(areas[stage]?[]:[1,2,3,4]),...sources.flatMap(map=>q.sourceMapFinalCandidates(map).map(final=>({map,final})))];
@@ -3297,19 +3309,11 @@ function verifyExpeditionFinales() {
     }
   }
   assert.deepEqual(seenMvps,mvpMaps);
-  assert.deepEqual(audited,new Set(Object.values(mvpMaps).map(id=>q.survivorMonsterMapping[id])));
+  assert.deepEqual(audited,new Set(Object.values(mvpMaps).flat().map(id=>q.survivorMonsterMapping[id])));
   console.log("Verified MVP sources",seenMvps);
   return outcomes;
 }
 
-if(process.env.SURVIVOR_BUILT_SCOPE==="maps"){
-  const results=verifyExpeditionFinales().filter(row=>row.sourceId);
-  if(process.argv[3])writeFileSync(process.argv[3],JSON.stringify(results,null,2));
-  assert.equal(results.filter(r=>r.schedule).length,Object.keys(wiki.maps).length);
-  assert.ok(results.every(r=>r.won&&!r.error));
-  console.log("MAPS_OK",results.length);
-  process.exit(0);
-}
 function verifySoloExpedition() {
   const stage = "prontera";
   const mapName = q.pt[stage].map;
@@ -3391,21 +3395,8 @@ function verifySoloExpedition() {
 
 // Create the conditions that normally come from a prior stance, buff or action.
 function prepareAttack(game, skill, id, target) {
-  if (["tornado_kick", "heel_drop", "roundhouse", "counter_kick"].includes(id)) {
-    game.survivorKickCombo = {id, target, until: 20};
-  }
-  if (id === "ro_nj_issen") {
-    game.survivorRenewalBuffs = new Map([["ninja_soul", {until: 20, apply() {}}]]);
-  }
   if (skill.coins) game.survivorCoins = 10;
-  if (id === "ro_wz_sightrasher") game.survivorSightUntil = 20;
-  if (id === "beast_strafing") {
-    game.survivorSpirit = {id: "ro_sl_hunter", until: 20};
-    game.survivorBeastComboUntil = 20;
-  }
-  if (id === "chain_combo" || id === "combo_finish") game.survivorMonkCombo = {next: id, until: 20};
-  // Raid and Grimtooth must work without active stealth.
-  if (id === "esma") game.survivorEsmaUntil = 20;
+
 }
 
 const trackedEnemyTimers = [
@@ -3963,7 +3954,19 @@ function observeSupport(game, weapon, id) {
     weapon.onPlayerHit(game, enemy);
   }
   const start = {x: game.player.x, y: game.player.y};
+  const carried=game.survivorPermanentSkills.has(id);
+  const entry=carried&&game.survivorRenewalBuffs?.get(id);
+  if(carried){
+    assert.equal(game.survivorCanAttack(weapon),false,id);
+    assert.equal(weapon.aim(game),null,id);
+    if(entry){
+      assert.equal(entry.until,Infinity,id);
+      game.survivorRenewalBuffs.delete(id);
+      game.recomputeStats();
+    }
+  }
   const baseline = game.stats;
+  if(entry){game.survivorRenewalBuffs.set(id,entry);game.recomputeStats();}
   const initialStats = JSON.stringify(baseline);
   let observedHealing = 0;
   let soulHpCost;
@@ -4016,7 +4019,7 @@ function observeSupport(game, weapon, id) {
         assert.ok(condition, label);
         effectAssertions.push(label);
       };
-      const future = value => Number.isFinite(value) && value > game.time;
+      const future = value => carried?value===Infinity:Number.isFinite(value) && value > game.time;
       const stateChecks = {
         kickStance: () => {
           const kick = {
@@ -4563,7 +4566,9 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
 }
 const upperCatalog=JSON.parse(readFileSync(new URL("./survivor-upper.json",import.meta.url)));
 const upperIds=Object.values(upperCatalog).map(r=>r.id);
-assert.equal(new Set(upperIds).size,191);
+const deferred=Object.values(JSON.parse(readFileSync(new URL("./survivor-deferred.json",import.meta.url))));
+assert.equal(new Set([...upperIds,...deferred.map(r=>r.id)]).size,191);
+for(const r of deferred)assert.equal(q.survivorRenewal[r.id],undefined);
 for(const {id,key,max} of Object.values(upperCatalog)){
   assert.equal(q.survivorRenewal[id]?.key,key);
   assert.equal(q.survivorRenewal[id].rank,max);

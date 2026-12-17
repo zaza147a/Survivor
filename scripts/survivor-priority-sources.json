@@ -859,5 +859,2246 @@
     "name": "幽怨的守墓人",
     "sprite": "wraith_dead",
     "card": null
+  },
+  {
+    "id": "pecopeco",
+    "mob": 1019,
+    "name": "大嘴鳥",
+    "card": 4031,
+    "slot": "armor"
+  },
+  {
+    "id": "anacondaq",
+    "mob": 1030,
+    "name": "毒蛇",
+    "card": 4062,
+    "slot": "weapon"
+  },
+  {
+    "id": "thara_frog",
+    "mob": 1034,
+    "name": "達拉蛙",
+    "card": 4058,
+    "slot": "shield"
+  },
+  {
+    "id": "hunter_fly",
+    "mob": 1035,
+    "name": "赤蒼蠅",
+    "card": 4115,
+    "slot": "weapon"
+  },
+  {
+    "id": "ghoul",
+    "mob": 1036,
+    "name": "綠腐屍",
+    "card": 4110,
+    "slot": "headgear"
+  },
+  {
+    "id": "golem",
+    "mob": 1040,
+    "name": "巨石怪",
+    "card": 4072,
+    "slot": "weapon"
+  },
+  {
+    "id": "muka",
+    "mob": 1055,
+    "name": "摩卡",
+    "card": 4036,
+    "slot": "accessory"
+  },
+  {
+    "id": "metaller",
+    "mob": 1058,
+    "name": "重金屬蝗蟲",
+    "card": 4057,
+    "slot": "weapon"
+  },
+  {
+    "id": "megalodon",
+    "mob": 1064,
+    "name": "邪骸食人魚",
+    "card": 4067,
+    "slot": "shield"
+  },
+  {
+    "id": "kaho",
+    "mob": 1072,
+    "name": "卡浩",
+    "card": 4065,
+    "slot": "weapon"
+  },
+  {
+    "id": "crab",
+    "mob": 1073,
+    "name": "卡拉蟹",
+    "card": 4153,
+    "slot": "weapon"
+  },
+  {
+    "id": "shellfish",
+    "mob": 1074,
+    "name": "貝殼魔靈",
+    "card": 4273,
+    "slot": "weapon"
+  },
+  {
+    "id": "argiope",
+    "mob": 1099,
+    "name": "艾吉歐蜈蚣",
+    "card": 4114,
+    "slot": "armor"
+  },
+  {
+    "id": "dustiness",
+    "mob": 1114,
+    "name": "獵蠅",
+    "card": 4056,
+    "slot": "garment"
+  },
+  {
+    "id": "kobold_1",
+    "mob": 1133,
+    "name": "大斧犬妖",
+    "card": 4091,
+    "slot": "accessory"
+  },
+  {
+    "id": "kobold_2",
+    "mob": 1134,
+    "name": "鎯頭犬妖",
+    "card": 4091,
+    "slot": "accessory"
+  },
+  {
+    "id": "magnolia",
+    "mob": 1138,
+    "name": "魔鍋蛋",
+    "card": 4076,
+    "slot": "weapon"
+  },
+  {
+    "id": "whisper_",
+    "mob": 1185,
+    "name": "白幽靈",
+    "card": null,
+    "sprite": "whisper"
+  },
+  {
+    "id": "whisper_boss",
+    "mob": 1186,
+    "name": "巨大白幽靈",
+    "card": 4303,
+    "slot": "garment"
+  },
+  {
+    "id": "orc_archer",
+    "mob": 1189,
+    "name": "獸人弓箭手",
+    "card": 4256,
+    "slot": "accessory"
+  },
+  {
+    "id": "wraith",
+    "mob": 1192,
+    "name": "惡靈",
+    "card": 4190,
+    "slot": "accessory"
+  },
+  {
+    "id": "alarm",
+    "mob": 1193,
+    "name": "鐘怪",
+    "card": 4244,
+    "slot": "shoes"
+  },
+  {
+    "id": "rideword",
+    "mob": 1195,
+    "name": "飛行魔書",
+    "card": 4185,
+    "slot": "headgear"
+  },
+  {
+    "id": "zombie_prisoner",
+    "mob": 1197,
+    "name": "腐屍戰俘",
+    "card": 4275,
+    "slot": "shoes"
+  },
+  {
+    "id": "punk",
+    "mob": 1199,
+    "name": "朽魔",
+    "card": 4313,
+    "slot": "garment"
+  },
+  {
+    "id": "rybio",
+    "mob": 1201,
+    "name": "瑞比歐",
+    "card": 4194,
+    "slot": "armor"
+  },
+  {
+    "id": "anolian",
+    "mob": 1206,
+    "name": "虎蜥人",
+    "card": 4234,
+    "slot": "armor"
+  },
+  {
+    "id": "sting",
+    "mob": 1207,
+    "name": "史汀",
+    "card": 4226,
+    "slot": "shield"
+  },
+  {
+    "id": "brilight",
+    "mob": 1211,
+    "name": "伊特瓢蟲",
+    "card": 4213,
+    "slot": "armor"
+  },
+  {
+    "id": "penomena",
+    "mob": 1216,
+    "name": "梅納海葵",
+    "card": 4314,
+    "slot": "shield"
+  },
+  {
+    "id": "knight_of_abyss",
+    "mob": 1219,
+    "name": "深淵騎士",
+    "card": 4140,
+    "slot": "weapon"
+  },
+  {
+    "id": "gargoyle",
+    "mob": 1253,
+    "name": "蝙蝠弓箭手",
+    "card": 4149,
+    "slot": "accessory"
+  },
+  {
+    "id": "raggler",
+    "mob": 1254,
+    "name": "奈吉鳥",
+    "card": 4186,
+    "slot": "shoes"
+  },
+  {
+    "id": "neraid",
+    "mob": 1255,
+    "name": "奈利蟲",
+    "card": 4167,
+    "slot": "weapon"
+  },
+  {
+    "id": "pest",
+    "mob": 1256,
+    "name": "單眼蟲",
+    "card": 4315,
+    "slot": "armor"
+  },
+  {
+    "id": "wild_rose",
+    "mob": 1261,
+    "name": "狂暴野貓",
+    "card": 4257,
+    "slot": "shoes"
+  },
+  {
+    "id": "wind_ghost",
+    "mob": 1263,
+    "name": "風魔巫師",
+    "card": 4264,
+    "slot": "accessory"
+  },
+  {
+    "id": "aster",
+    "mob": 1266,
+    "name": "海星",
+    "card": 4247,
+    "slot": "weapon"
+  },
+  {
+    "id": "bloody_knight",
+    "mob": 1268,
+    "name": "血腥騎士",
+    "card": 4320,
+    "slot": "weapon"
+  },
+  {
+    "id": "alligator",
+    "mob": 1271,
+    "name": "鱷魚人",
+    "card": 4252,
+    "slot": "accessory"
+  },
+  {
+    "id": "alice",
+    "mob": 1275,
+    "name": "愛麗絲女僕",
+    "card": 4253,
+    "slot": "shield"
+  },
+  {
+    "id": "raydric_archer",
+    "mob": 1276,
+    "name": "幽靈弓箭手",
+    "card": 4187,
+    "slot": "accessory"
+  },
+  {
+    "id": "stalactic_golem",
+    "mob": 1278,
+    "name": "鐘乳巨石怪",
+    "card": 4223,
+    "slot": "headgear"
+  },
+  {
+    "id": "kobold_archer",
+    "mob": 1282,
+    "name": "犬妖弓箭手",
+    "card": 4292,
+    "slot": "weapon"
+  },
+  {
+    "id": "maya_puple",
+    "mob": 1289,
+    "name": "狂暴蟻后",
+    "card": null
+  },
+  {
+    "id": "mini_demon",
+    "mob": 1292,
+    "name": "狂暴小惡魔",
+    "card": 4204,
+    "slot": "shoes"
+  },
+  {
+    "id": "cremy_fear",
+    "mob": 1293,
+    "name": "狂暴克瑞米",
+    "card": 4298,
+    "slot": "armor"
+  },
+  {
+    "id": "killer_mantis",
+    "mob": 1294,
+    "name": "狂暴螳螂",
+    "card": 4301,
+    "slot": "armor"
+  },
+  {
+    "id": "zombie_master",
+    "mob": 1298,
+    "name": "腐屍首領",
+    "card": 4274,
+    "slot": "weapon"
+  },
+  {
+    "id": "am_mut",
+    "mob": 1301,
+    "name": "狂暴小土人",
+    "card": 4245,
+    "slot": "shoes"
+  },
+  {
+    "id": "giant_honet",
+    "mob": 1303,
+    "name": "狂暴蜂兵",
+    "card": 4271,
+    "slot": "headgear"
+  },
+  {
+    "id": "leib_olmai",
+    "mob": 1306,
+    "name": "狂暴大腳熊",
+    "card": 4188,
+    "slot": "headgear"
+  },
+  {
+    "id": "gajomart",
+    "mob": 1309,
+    "name": "狂暴鬼火",
+    "card": 4151,
+    "slot": "shoes"
+  },
+  {
+    "id": "majoruros",
+    "mob": 1310,
+    "name": "狂暴米洛斯",
+    "card": 4201,
+    "slot": "armor"
+  },
+  {
+    "id": "turtle_general",
+    "mob": 1312,
+    "name": "烏龜將軍",
+    "card": 4305,
+    "slot": "weapon"
+  },
+  {
+    "id": "permeter",
+    "mob": 1314,
+    "name": "果樹龜",
+    "card": 4311,
+    "slot": "headgear"
+  },
+  {
+    "id": "assulter",
+    "mob": 1315,
+    "name": "風靈龜",
+    "card": 4246,
+    "slot": "weapon"
+  },
+  {
+    "id": "solider",
+    "mob": 1316,
+    "name": "岩石龜",
+    "card": 4220,
+    "slot": "armor"
+  },
+  {
+    "id": "heater",
+    "mob": 1318,
+    "name": "火焰龜",
+    "card": 4331,
+    "slot": "accessory"
+  },
+  {
+    "id": "freezer",
+    "mob": 1319,
+    "name": "水靈龜",
+    "card": 4319,
+    "slot": "shoes"
+  },
+  {
+    "id": "dragon_tail",
+    "mob": 1321,
+    "name": "刺尾蜻蜓",
+    "card": 4178,
+    "slot": "garment"
+  },
+  {
+    "id": "spring_rabbit",
+    "mob": 1322,
+    "name": "彈簧兔",
+    "card": 4227,
+    "slot": "accessory"
+  },
+  {
+    "id": "apocalips",
+    "mob": 1365,
+    "name": "阿修羅機械戰士",
+    "card": 4242,
+    "slot": "armor"
+  },
+  {
+    "id": "blazzer",
+    "mob": 1367,
+    "name": "火焰妖",
+    "card": 4215,
+    "slot": "accessory"
+  },
+  {
+    "id": "geographer",
+    "mob": 1368,
+    "name": "邪惡向日葵",
+    "card": 4280,
+    "slot": "armor"
+  },
+  {
+    "id": "grand_peco",
+    "mob": 1369,
+    "name": "七彩大嘴鳥",
+    "card": 4161,
+    "slot": "headgear"
+  },
+  {
+    "id": "succubus",
+    "mob": 1370,
+    "name": "惡魔女僕",
+    "card": 4218,
+    "slot": "armor"
+  },
+  {
+    "id": "goat",
+    "mob": 1372,
+    "name": "魔羌",
+    "card": 4150,
+    "slot": "armor"
+  },
+  {
+    "id": "harpy",
+    "mob": 1376,
+    "name": "鳥人哈比",
+    "card": 4325,
+    "slot": "garment"
+  },
+  {
+    "id": "elder",
+    "mob": 1377,
+    "name": "邪靈魔導士",
+    "card": 4251,
+    "slot": "weapon"
+  },
+  {
+    "id": "demon_pungus",
+    "mob": 1378,
+    "name": "天邪鬼",
+    "card": 4173,
+    "slot": "armor"
+  },
+  {
+    "id": "nightmare_terror",
+    "mob": 1379,
+    "name": "七彩夢魘",
+    "card": 4166,
+    "slot": "armor"
+  },
+  {
+    "id": "grizzly",
+    "mob": 1381,
+    "name": "暴燄野熊",
+    "card": 4162,
+    "slot": "armor"
+  },
+  {
+    "id": "explosion",
+    "mob": 1383,
+    "name": "爆炎蝙蝠",
+    "card": 4267,
+    "slot": "shoes"
+  },
+  {
+    "id": "sleeper",
+    "mob": 1386,
+    "name": "沙妖",
+    "card": 4228,
+    "slot": "accessory"
+  },
+  {
+    "id": "gig",
+    "mob": 1387,
+    "name": "沙漠毒蠍",
+    "card": 4165,
+    "slot": "weapon"
+  },
+  {
+    "id": "shinobi",
+    "mob": 1401,
+    "name": "火忍西怒畢",
+    "card": 4230,
+    "slot": "accessory"
+  },
+  {
+    "id": "antique_firelock",
+    "mob": 1403,
+    "name": "武士火槍兵",
+    "card": 4160,
+    "slot": "shoes"
+  },
+  {
+    "id": "blood_butterfly",
+    "mob": 1408,
+    "name": "血蝴蝶",
+    "card": 4327,
+    "slot": "accessory"
+  },
+  {
+    "id": "rice_cake_boy",
+    "mob": 1409,
+    "name": "元宵童子",
+    "card": 4154,
+    "slot": "accessory"
+  },
+  {
+    "id": "live_peach_tree",
+    "mob": 1410,
+    "name": "猴桃木",
+    "card": 4217,
+    "slot": "shield"
+  },
+  {
+    "id": "baby_leopard",
+    "mob": 1415,
+    "name": "小花豹",
+    "card": 4233,
+    "slot": "armor"
+  },
+  {
+    "id": "zipper_bear",
+    "mob": 1417,
+    "name": "拉鏈熊",
+    "card": 4281,
+    "slot": "weapon"
+  },
+  {
+    "id": "dryad",
+    "mob": 1493,
+    "name": "森林妖姬",
+    "card": 4177,
+    "slot": "headgear"
+  },
+  {
+    "id": "stone_shooter",
+    "mob": 1495,
+    "name": "石炮火樹",
+    "card": 4225,
+    "slot": "weapon"
+  },
+  {
+    "id": "wootan_shooter",
+    "mob": 1498,
+    "name": "伍坦彈弓手",
+    "card": 4260,
+    "slot": "headgear"
+  },
+  {
+    "id": "wootan_fighter",
+    "mob": 1499,
+    "name": "伍坦戰士",
+    "card": 4261,
+    "slot": "headgear"
+  },
+  {
+    "id": "parasite",
+    "mob": 1500,
+    "name": "苗娃佩瑞絲",
+    "card": 4309,
+    "slot": "shield"
+  },
+  {
+    "id": "dullahan",
+    "mob": 1504,
+    "name": "無顱武士",
+    "card": 4176,
+    "slot": "weapon"
+  },
+  {
+    "id": "loli_ruri",
+    "mob": 1505,
+    "name": "銀月魔女",
+    "card": 4191,
+    "slot": "armor"
+  },
+  {
+    "id": "disguise",
+    "mob": 1506,
+    "name": "假面鬼",
+    "card": 4181,
+    "slot": "armor"
+  },
+  {
+    "id": "bloody_murderer",
+    "mob": 1507,
+    "name": "嗜血怪人",
+    "card": 4214,
+    "slot": "weapon"
+  },
+  {
+    "id": "quve",
+    "mob": 1508,
+    "name": "萬聖魔",
+    "card": 4294,
+    "slot": "accessory"
+  },
+  {
+    "id": "lude",
+    "mob": 1509,
+    "name": "南瓜魂",
+    "card": 4193,
+    "slot": "accessory"
+  },
+  {
+    "id": "tao_gunka",
+    "mob": 1583,
+    "name": "塔奧群卡",
+    "card": 4302,
+    "slot": "armor"
+  },
+  {
+    "id": "pitman",
+    "mob": 1616,
+    "name": "礦工魔",
+    "card": 4335,
+    "slot": "weapon"
+  },
+  {
+    "id": "noxious",
+    "mob": 1620,
+    "name": "廢氣魔",
+    "card": 4334,
+    "slot": "garment"
+  },
+  {
+    "id": "venomous",
+    "mob": 1621,
+    "name": "毒液魔",
+    "card": 4333,
+    "slot": "armor"
+  },
+  {
+    "id": "anopheles",
+    "mob": 1627,
+    "name": "瘧蚊",
+    "card": 4344,
+    "slot": "accessory"
+  },
+  {
+    "id": "beholder",
+    "mob": 1633,
+    "name": "惡魔之眼",
+    "card": 4356,
+    "slot": "accessory"
+  },
+  {
+    "id": "seyren",
+    "mob": 1634,
+    "name": "闇●騎士領主",
+    "card": 4358,
+    "slot": "headgear"
+  },
+  {
+    "id": "magaleta",
+    "mob": 1637,
+    "name": "闇●神官",
+    "card": 4364,
+    "slot": "headgear"
+  },
+  {
+    "id": "katrinn",
+    "mob": 1639,
+    "name": "闇●超魔導師",
+    "card": 4366,
+    "slot": "headgear"
+  },
+  {
+    "id": "ygnizem",
+    "mob": 1652,
+    "name": "闇●劍士",
+    "card": 4346,
+    "slot": "armor"
+  },
+  {
+    "id": "whikebain",
+    "mob": 1653,
+    "name": "闇●盜賊",
+    "card": 4348,
+    "slot": "accessory"
+  },
+  {
+    "id": "erend",
+    "mob": 1655,
+    "name": "闇●服事",
+    "card": 4349,
+    "slot": "accessory"
+  },
+  {
+    "id": "b_ygnizem",
+    "mob": 1658,
+    "name": "闇●劍士 賽尼亞",
+    "card": 4352,
+    "sprite": "ygnizem",
+    "slot": "shoes"
+  },
+  {
+    "id": "archdam",
+    "mob": 1668,
+    "name": "阿克坦",
+    "card": 4371,
+    "slot": "armor"
+  },
+  {
+    "id": "dimik_1",
+    "mob": 1670,
+    "name": "暴風迪靡克",
+    "card": 4370,
+    "slot": "armor"
+  },
+  {
+    "id": "dimik_2",
+    "mob": 1671,
+    "name": "冰凍迪靡克",
+    "card": 4370,
+    "slot": "armor"
+  },
+  {
+    "id": "dimik_3",
+    "mob": 1672,
+    "name": "崩裂迪靡克",
+    "card": 4370,
+    "slot": "armor"
+  },
+  {
+    "id": "venatu_1",
+    "mob": 1676,
+    "name": "褐凡娜圖",
+    "card": 4369,
+    "slot": "armor"
+  },
+  {
+    "id": "venatu_2",
+    "mob": 1677,
+    "name": "綠凡娜圖",
+    "card": 4369,
+    "slot": "armor"
+  },
+  {
+    "id": "hill_wind_1",
+    "mob": 1680,
+    "name": "希爾隊長",
+    "card": 4345,
+    "slot": "weapon"
+  },
+  {
+    "id": "apocalips_h",
+    "mob": 1685,
+    "name": "貝思波",
+    "card": 4374,
+    "slot": "headgear"
+  },
+  {
+    "id": "green_iguana",
+    "mob": 1687,
+    "name": "綠變色龍",
+    "card": 4377,
+    "slot": "accessory"
+  },
+  {
+    "id": "breeze",
+    "mob": 1692,
+    "name": "微風",
+    "card": 4390,
+    "slot": "weapon"
+  },
+  {
+    "id": "plasma_y",
+    "mob": 1693,
+    "name": "黃色等離子體",
+    "card": 4389,
+    "slot": "accessory"
+  },
+  {
+    "id": "plasma_r",
+    "mob": 1694,
+    "name": "紅色等離子體",
+    "card": 4389,
+    "slot": "accessory"
+  },
+  {
+    "id": "deathword",
+    "mob": 1698,
+    "name": "死亡魔書",
+    "card": 4388,
+    "slot": "weapon"
+  },
+  {
+    "id": "ancient_mimic",
+    "mob": 1699,
+    "name": "狂暴邪惡箱",
+    "card": 4387,
+    "slot": "armor"
+  },
+  {
+    "id": "observation",
+    "mob": 1700,
+    "name": "監視者",
+    "card": 4392,
+    "slot": "armor"
+  },
+  {
+    "id": "ferus",
+    "mob": 1714,
+    "name": "紅貝勒斯",
+    "card": 4380,
+    "slot": "weapon"
+  },
+  {
+    "id": "novus",
+    "mob": 1715,
+    "name": "諾博斯",
+    "card": 4383,
+    "slot": "armor"
+  },
+  {
+    "id": "novus_",
+    "mob": 1718,
+    "name": "黃諾博斯",
+    "card": 4382,
+    "slot": "armor"
+  },
+  {
+    "id": "detale",
+    "mob": 1719,
+    "name": "迪塔勒泰晤勒斯",
+    "card": 4386,
+    "slot": "armor"
+  },
+  {
+    "id": "kiel_",
+    "mob": 1734,
+    "name": "基爾-D-01",
+    "card": 4403,
+    "slot": "headgear"
+  },
+  {
+    "id": "alicel",
+    "mob": 1735,
+    "name": "愛麗瑟",
+    "card": 4401,
+    "slot": "armor"
+  },
+  {
+    "id": "aliot",
+    "mob": 1736,
+    "name": "愛麗俄",
+    "card": 4402,
+    "slot": "garment"
+  },
+  {
+    "id": "aliza",
+    "mob": 1737,
+    "name": "愛麗哲",
+    "card": 4400,
+    "slot": "armor"
+  },
+  {
+    "id": "constant",
+    "mob": 1738,
+    "name": "恒量魔",
+    "card": null
+  },
+  {
+    "id": "randgris",
+    "mob": 1751,
+    "name": "蘭特克力斯",
+    "card": 4407,
+    "slot": "weapon"
+  },
+  {
+    "id": "skogul",
+    "mob": 1752,
+    "name": "皮影魔",
+    "card": 4404,
+    "slot": "armor"
+  },
+  {
+    "id": "frus",
+    "mob": 1753,
+    "name": "彩妝皮影魔",
+    "card": 4405,
+    "slot": "armor"
+  },
+  {
+    "id": "agav",
+    "mob": 1769,
+    "name": "阿加波",
+    "card": 4409,
+    "slot": "armor"
+  },
+  {
+    "id": "echio",
+    "mob": 1770,
+    "name": "艾基奧",
+    "card": 4410,
+    "slot": "armor"
+  },
+  {
+    "id": "vanberk",
+    "mob": 1771,
+    "name": "凡貝爾克",
+    "card": 4411,
+    "slot": "headgear"
+  },
+  {
+    "id": "isilla",
+    "mob": 1772,
+    "name": "依斯拉",
+    "card": 4412,
+    "slot": "headgear"
+  },
+  {
+    "id": "hodremlin",
+    "mob": 1773,
+    "name": "邪惡妖精",
+    "card": 4413,
+    "slot": "shield"
+  },
+  {
+    "id": "seeker",
+    "mob": 1774,
+    "name": "搜索者",
+    "card": 4414,
+    "slot": "shield"
+  },
+  {
+    "id": "siroma",
+    "mob": 1776,
+    "name": "小雪怪",
+    "card": 4416,
+    "slot": "accessory"
+  },
+  {
+    "id": "ice_titan",
+    "mob": 1777,
+    "name": "寒冰巨人",
+    "card": 4417,
+    "slot": "shoes"
+  },
+  {
+    "id": "gazeti",
+    "mob": 1778,
+    "name": "寒冰雕像",
+    "card": 4418,
+    "slot": "accessory"
+  },
+  {
+    "id": "muscipular",
+    "mob": 1780,
+    "name": "邪惡噬人花",
+    "card": 4420,
+    "slot": "shield"
+  },
+  {
+    "id": "drosera",
+    "mob": 1781,
+    "name": "茅膏菜",
+    "card": 4421,
+    "slot": "weapon"
+  },
+  {
+    "id": "roween",
+    "mob": 1782,
+    "name": "鼬",
+    "card": 4422,
+    "slot": "garment"
+  },
+  {
+    "id": "galion",
+    "mob": 1783,
+    "name": "瘋狂鬣狗",
+    "card": 4423,
+    "slot": "accessory"
+  },
+  {
+    "id": "stapo",
+    "mob": 1784,
+    "name": "石頭波利",
+    "card": 4424,
+    "slot": "accessory"
+  },
+  {
+    "id": "atroce",
+    "mob": 1785,
+    "name": "阿特羅斯",
+    "card": 4425,
+    "sprite": "atros",
+    "slot": "weapon"
+  },
+  {
+    "id": "iceicle",
+    "mob": 1789,
+    "name": "冰錐",
+    "card": null
+  },
+  {
+    "id": "fanat",
+    "mob": 1797,
+    "name": "法恩特",
+    "card": 4465,
+    "slot": "weapon"
+  },
+  {
+    "id": "salamander",
+    "mob": 1831,
+    "name": "熔岩蜥蜴",
+    "card": 4429,
+    "slot": "garment"
+  },
+  {
+    "id": "ifrit",
+    "mob": 1832,
+    "name": "伊夫利特",
+    "card": 4430,
+    "slot": "accessory"
+  },
+  {
+    "id": "kasa",
+    "mob": 1833,
+    "name": "不死鳥",
+    "card": 4431,
+    "slot": "garment"
+  },
+  {
+    "id": "magmaring",
+    "mob": 1836,
+    "name": "熔岩波利",
+    "card": 4432,
+    "slot": "garment"
+  },
+  {
+    "id": "imp",
+    "mob": 1837,
+    "name": "熔岩魔",
+    "card": 4433,
+    "slot": "accessory"
+  },
+  {
+    "id": "byorgue",
+    "mob": 1839,
+    "name": "狂徒",
+    "card": 4426,
+    "slot": "armor"
+  },
+  {
+    "id": "zombie_slaughter",
+    "mob": 1864,
+    "name": "殭屍屠戮者",
+    "card": 4435,
+    "slot": "shoes"
+  },
+  {
+    "id": "ragged_zombie",
+    "mob": 1865,
+    "name": "變異殭屍",
+    "card": 4436,
+    "slot": "accessory"
+  },
+  {
+    "id": "banshee",
+    "mob": 1867,
+    "name": "女妖",
+    "card": 4438,
+    "slot": "headgear"
+  },
+  {
+    "id": "flame_skull",
+    "mob": 1869,
+    "name": "火焰顱骨",
+    "card": 4439,
+    "slot": "shield"
+  },
+  {
+    "id": "necromancer",
+    "mob": 1870,
+    "name": "亡靈巫師",
+    "card": 4440,
+    "slot": "weapon"
+  },
+  {
+    "id": "fallingbishop",
+    "mob": 1871,
+    "name": "墮落的大神官",
+    "card": 4441,
+    "slot": "shoes"
+  },
+  {
+    "id": "morocc_",
+    "mob": 1917,
+    "name": "受傷的夢羅克",
+    "card": null,
+    "sprite": "morocc"
+  },
+  {
+    "id": "morocc_1",
+    "mob": 1918,
+    "name": "夢羅克分身",
+    "card": null
+  },
+  {
+    "id": "morocc_2",
+    "mob": 1919,
+    "name": "夢羅克分身",
+    "card": null
+  },
+  {
+    "id": "morocc_3",
+    "mob": 1920,
+    "name": "夢羅克分身",
+    "card": null
+  },
+  {
+    "id": "banshee_master",
+    "mob": 1974,
+    "name": "女妖首領",
+    "card": 4450,
+    "slot": "armor"
+  },
+  {
+    "id": "beholder_master",
+    "mob": 1975,
+    "name": "大眼怪首領",
+    "card": 4466,
+    "slot": "weapon"
+  },
+  {
+    "id": "cobalt_mineral",
+    "mob": 1976,
+    "name": "鈷礦石魔",
+    "card": 4475,
+    "slot": "weapon"
+  },
+  {
+    "id": "heavy_metaling",
+    "mob": 1977,
+    "name": "礦石波利",
+    "card": 4467,
+    "slot": "shoes"
+  },
+  {
+    "id": "zakudam",
+    "mob": 1979,
+    "name": "扎庫坦",
+    "card": 4474,
+    "slot": "weapon"
+  },
+  {
+    "id": "cornus",
+    "mob": 1992,
+    "name": "飛馬",
+    "card": 4448,
+    "slot": "shield"
+  },
+  {
+    "id": "naga",
+    "mob": 1993,
+    "name": "納迦",
+    "card": 4469,
+    "slot": "weapon"
+  },
+  {
+    "id": "luciola_vespa",
+    "mob": 1994,
+    "name": "毒黃蜂",
+    "card": 4445,
+    "slot": "shield"
+  },
+  {
+    "id": "pinguicula",
+    "mob": 1995,
+    "name": "捕蟲堇",
+    "card": 4476,
+    "slot": "weapon"
+  },
+  {
+    "id": "centipede_larva",
+    "mob": 1999,
+    "name": "變異蜈蚣幼蟲",
+    "card": 4452,
+    "slot": "weapon"
+  },
+  {
+    "id": "pinguicula_d",
+    "mob": 2015,
+    "name": "黑暗捕蟲堇",
+    "card": 4468,
+    "slot": "headgear"
+  },
+  {
+    "id": "bradium_golem",
+    "mob": 2024,
+    "name": "石錘巨人",
+    "card": 4472,
+    "slot": "weapon"
+  },
+  {
+    "id": "headless_mule",
+    "mob": 2071,
+    "name": "無頭騾",
+    "card": 27125,
+    "slot": "accessory"
+  },
+  {
+    "id": "jaguar",
+    "mob": 2072,
+    "name": "美洲虎",
+    "card": 27124,
+    "slot": "headgear"
+  },
+  {
+    "id": "horn_scaraba",
+    "mob": 2083,
+    "name": "獨角甲蟲",
+    "card": 4505,
+    "slot": "accessory"
+  },
+  {
+    "id": "horn_scaraba2",
+    "mob": 2084,
+    "name": "雙角甲蟲",
+    "card": 4505,
+    "slot": "accessory"
+  },
+  {
+    "id": "antler_scaraba",
+    "mob": 2085,
+    "name": "鹿角甲蟲",
+    "card": 4505,
+    "slot": "accessory"
+  },
+  {
+    "id": "rake_scaraba",
+    "mob": 2086,
+    "name": "尖角甲蟲",
+    "card": 4505,
+    "slot": "accessory"
+  },
+  {
+    "id": "queen_scaraba",
+    "mob": 2087,
+    "name": "女王甲蟲",
+    "card": 4507,
+    "slot": "weapon"
+  },
+  {
+    "id": "dolomedes",
+    "mob": 2092,
+    "name": "狡蛛",
+    "card": 4506,
+    "slot": "headgear"
+  },
+  {
+    "id": "angra_mantis",
+    "mob": 2133,
+    "name": "安格拉螳螂",
+    "card": 4513,
+    "slot": "headgear"
+  },
+  {
+    "id": "little_fatum",
+    "mob": 2136,
+    "name": "命運精靈",
+    "card": 4511,
+    "slot": "weapon"
+  },
+  {
+    "id": "miming",
+    "mob": 2137,
+    "name": "米米怪",
+    "card": 4510,
+    "slot": "weapon"
+  },
+  {
+    "id": "alnoldi",
+    "mob": 2151,
+    "name": "泰坦魔芋花",
+    "card": 4515,
+    "slot": "shield"
+  },
+  {
+    "id": "cendrawasih",
+    "mob": 2153,
+    "name": "天堂鳥",
+    "card": 4517,
+    "slot": "headgear"
+  },
+  {
+    "id": "banaspaty",
+    "mob": 2154,
+    "name": "巴拿斯帕堤",
+    "card": 4518,
+    "slot": "weapon"
+  },
+  {
+    "id": "butoijo",
+    "mob": 2155,
+    "name": "布托異竺",
+    "card": 4519,
+    "slot": "weapon"
+  },
+  {
+    "id": "randel",
+    "mob": 2221,
+    "name": "闇●聖殿十字軍",
+    "card": 4572,
+    "slot": "garment"
+  },
+  {
+    "id": "celia",
+    "mob": 2223,
+    "name": "闇●智者",
+    "card": 4568,
+    "slot": "garment"
+  },
+  {
+    "id": "chen",
+    "mob": 2224,
+    "name": "闇●武術宗師",
+    "card": 4569,
+    "slot": "garment"
+  },
+  {
+    "id": "pyuriel",
+    "mob": 2249,
+    "name": "憤怒的淘汰者傅立葉",
+    "card": 4578,
+    "slot": "weapon"
+  },
+  {
+    "id": "gioia",
+    "mob": 2251,
+    "name": "喬伊亞",
+    "card": 4576,
+    "slot": "garment"
+  },
+  {
+    "id": "daehyon",
+    "mob": 2253,
+    "name": "將軍大賢",
+    "card": 4574,
+    "slot": "weapon"
+  },
+  {
+    "id": "kades",
+    "mob": 2255,
+    "name": "亡靈的守護者卡德斯",
+    "card": 4580,
+    "slot": "garment"
+  },
+  {
+    "id": "gld_dark_shadow",
+    "mob": 2281,
+    "name": "深淵魔影",
+    "card": null,
+    "sprite": "dark_shadow"
+  },
+  {
+    "id": "gld_dark_frame",
+    "mob": 2282,
+    "name": "深淵魔鏡",
+    "card": null,
+    "sprite": "dark_frame"
+  },
+  {
+    "id": "gld_dark_priest",
+    "mob": 2283,
+    "name": "深淵神父",
+    "card": null,
+    "sprite": "dark_priest"
+  },
+  {
+    "id": "gld_kobold_1",
+    "mob": 2284,
+    "name": "深淵犬妖",
+    "card": null,
+    "sprite": "kobold_1"
+  },
+  {
+    "id": "gld_kobold_2",
+    "mob": 2285,
+    "name": "深淵犬妖",
+    "card": null,
+    "sprite": "kobold_2"
+  },
+  {
+    "id": "gld_kobold_3",
+    "mob": 2286,
+    "name": "深淵犬妖",
+    "card": null,
+    "sprite": "kobold_3"
+  },
+  {
+    "id": "engkanto",
+    "mob": 2310,
+    "name": "森精靈",
+    "card": 4583,
+    "slot": "headgear"
+  },
+  {
+    "id": "manananggal",
+    "mob": 2311,
+    "name": "半身女妖",
+    "card": 4584,
+    "slot": "weapon"
+  },
+  {
+    "id": "tikbalang",
+    "mob": 2313,
+    "name": "馬人",
+    "card": 4586,
+    "slot": "headgear"
+  },
+  {
+    "id": "tiyanak",
+    "mob": 2314,
+    "name": "惡嬰",
+    "card": null
+  },
+  {
+    "id": "wakwak",
+    "mob": 2315,
+    "name": "瓦可瓦可",
+    "card": 4588,
+    "slot": "garment"
+  },
+  {
+    "id": "jejeling",
+    "mob": 2316,
+    "name": "嚼波利",
+    "card": 4589,
+    "slot": "garment"
+  },
+  {
+    "id": "menblatt",
+    "mob": 2363,
+    "name": "彩蝶精靈",
+    "card": 4593,
+    "slot": "garment"
+  },
+  {
+    "id": "petal",
+    "mob": 2364,
+    "name": "花叢松鼠",
+    "card": 4594,
+    "slot": "garment"
+  },
+  {
+    "id": "cenere",
+    "mob": 2365,
+    "name": "灰燼之影",
+    "card": 4595,
+    "slot": "garment"
+  },
+  {
+    "id": "antique_book",
+    "mob": 2366,
+    "name": "損毀的古書",
+    "card": 4596,
+    "slot": "garment"
+  },
+  {
+    "id": "lichtern_b",
+    "mob": 2367,
+    "name": "藍色發光體",
+    "card": 4597,
+    "slot": "headgear"
+  },
+  {
+    "id": "faithful_manager",
+    "mob": 2371,
+    "name": "忠誠的管理者",
+    "card": 4607,
+    "slot": "weapon"
+  },
+  {
+    "id": "dead_plankton",
+    "mob": 2404,
+    "name": "變異幽浮水母",
+    "card": null
+  },
+  {
+    "id": "weak_skeleton",
+    "mob": 2405,
+    "name": "石斧海盜骷髏",
+    "card": null
+  },
+  {
+    "id": "l_seyren",
+    "mob": 2415,
+    "name": "闇●騎士",
+    "card": null
+  },
+  {
+    "id": "l_eremes",
+    "mob": 2416,
+    "name": "闇●刺客",
+    "card": null
+  },
+  {
+    "id": "l_harword",
+    "mob": 2417,
+    "name": "闇●鐵匠",
+    "card": null
+  },
+  {
+    "id": "l_ygnizem",
+    "mob": 2421,
+    "name": "闇●十字軍",
+    "card": null
+  },
+  {
+    "id": "l_whikebain",
+    "mob": 2422,
+    "name": "闇●流氓",
+    "card": null
+  },
+  {
+    "id": "l_armaia",
+    "mob": 2423,
+    "name": "闇●煉金術師",
+    "card": null
+  },
+  {
+    "id": "b_novice",
+    "mob": 2441,
+    "name": "小屁孩",
+    "card": null
+  },
+  {
+    "id": "b_supernovice",
+    "mob": 2442,
+    "name": "孩子王",
+    "card": null
+  },
+  {
+    "id": "ng_wander_man",
+    "mob": 2477,
+    "name": "彷徨的人",
+    "card": null,
+    "sprite": "wander_man"
+  },
+  {
+    "id": "ng_rideword",
+    "mob": 2478,
+    "name": "受詛咒的書",
+    "card": null,
+    "sprite": "rideword"
+  },
+  {
+    "id": "ng_mimic",
+    "mob": 2479,
+    "name": "受詛咒的箱子",
+    "card": null,
+    "sprite": "mimic"
+  },
+  {
+    "id": "ng_baphomet",
+    "mob": 2483,
+    "name": "惡夢之巴風特",
+    "card": 4147,
+    "sprite": "baphomet",
+    "slot": "weapon"
+  },
+  {
+    "id": "time_keeper",
+    "mob": 2918,
+    "name": "時間守護者",
+    "card": 4630,
+    "slot": "shoes"
+  },
+  {
+    "id": "fire_condor",
+    "mob": 3020,
+    "name": "火焰禿鷹",
+    "card": 27026,
+    "slot": "accessory"
+  },
+  {
+    "id": "firepit",
+    "mob": 3026,
+    "name": "火坑",
+    "card": null
+  },
+  {
+    "id": "timeholder",
+    "mob": 3074,
+    "name": "時間管理人",
+    "card": 4625,
+    "slot": "weapon"
+  },
+  {
+    "id": "excavator_robot",
+    "mob": 3153,
+    "name": "挖掘機器人",
+    "card": null
+  },
+  {
+    "id": "recon_robot",
+    "mob": 3154,
+    "name": "巡邏機器人",
+    "card": null
+  },
+  {
+    "id": "repair_robot",
+    "mob": 3155,
+    "name": "修繕機器人",
+    "card": null
+  },
+  {
+    "id": "exploration_rover",
+    "mob": 3156,
+    "name": "勘查機器人",
+    "card": null
+  },
+  {
+    "id": "v_eremes",
+    "mob": 3208,
+    "name": "闇●十字斬首者",
+    "card": 4684,
+    "slot": "weapon"
+  },
+  {
+    "id": "v_magaleta",
+    "mob": 3209,
+    "name": "闇●大主教",
+    "card": 4685,
+    "slot": "weapon"
+  },
+  {
+    "id": "v_katrinn",
+    "mob": 3210,
+    "name": "闇●咒術士",
+    "card": 4686,
+    "slot": "weapon"
+  },
+  {
+    "id": "cenere_g",
+    "mob": 3247,
+    "name": "綠惡靈之霧",
+    "card": 27014,
+    "slot": "shoes"
+  },
+  {
+    "id": "repair_robot_t",
+    "mob": 3248,
+    "name": "修復機器人",
+    "card": 27015,
+    "slot": "headgear"
+  },
+  {
+    "id": "exploration_rover_t",
+    "mob": 3249,
+    "name": "探索機器人",
+    "card": 27016,
+    "slot": "weapon"
+  },
+  {
+    "id": "scr_mt_robots",
+    "mob": 3250,
+    "name": "廢鐵機器人",
+    "card": 27017,
+    "slot": "garment"
+  },
+  {
+    "id": "ep16_2_human_kimera",
+    "mob": 3631,
+    "name": "人類型凱美拉",
+    "card": 27147,
+    "slot": "accessory"
+  },
+  {
+    "id": "ep16_2_matter_kimera",
+    "mob": 3632,
+    "name": "物質型凱美拉",
+    "card": 27148,
+    "slot": "accessory"
+  },
+  {
+    "id": "ep16_2_venom_kimera",
+    "mob": 3633,
+    "name": "劇毒凱美拉",
+    "card": 27150,
+    "slot": "shoes"
+  },
+  {
+    "id": "cowraiders1",
+    "mob": 3736,
+    "name": "草寇",
+    "card": 27170,
+    "slot": "accessory"
+  },
+  {
+    "id": "cowraiders2",
+    "mob": 3737,
+    "name": "草寇",
+    "card": 27171,
+    "slot": "accessory"
+  },
+  {
+    "id": "cowraiders3",
+    "mob": 3738,
+    "name": "草寇",
+    "card": 27172,
+    "slot": "weapon"
+  },
+  {
+    "id": "coyote",
+    "mob": 3739,
+    "name": "郊狼",
+    "card": 27179,
+    "slot": "shoes"
+  },
+  {
+    "id": "e_cowraiders1",
+    "mob": 3747,
+    "name": "菁英草寇",
+    "card": 27173,
+    "slot": "weapon"
+  },
+  {
+    "id": "e_cowraiders2",
+    "mob": 3748,
+    "name": "菁英草寇",
+    "card": 27174,
+    "slot": "weapon"
+  },
+  {
+    "id": "e_cowraiders3",
+    "mob": 3749,
+    "name": "菁英草寇",
+    "card": 27175,
+    "slot": "weapon"
+  },
+  {
+    "id": "ill_drainliar",
+    "mob": 3750,
+    "name": "幻影紅蝙蝠",
+    "card": 27102,
+    "slot": "headgear"
+  },
+  {
+    "id": "ill_zombie_c",
+    "mob": 3751,
+    "name": "活死人",
+    "card": 27103,
+    "slot": "armor"
+  },
+  {
+    "id": "ill_zombie",
+    "mob": 3752,
+    "name": "活死人",
+    "card": 27103,
+    "slot": "armor"
+  },
+  {
+    "id": "ill_nine_tail",
+    "mob": 3759,
+    "name": "憤怒的九尾狐",
+    "card": 27082,
+    "slot": "armor"
+  },
+  {
+    "id": "ill_sohee",
+    "mob": 3762,
+    "name": "憤恨的鬼女",
+    "card": 27084,
+    "slot": "armor"
+  },
+  {
+    "id": "rr_arclouse",
+    "mob": 3787,
+    "name": "沼澤捲甲蟲",
+    "card": 27177,
+    "sprite": "arclouse",
+    "slot": "garment"
+  },
+  {
+    "id": "rr_cramp",
+    "mob": 3788,
+    "name": "溝鼠",
+    "card": 27176,
+    "sprite": "cramp",
+    "slot": "garment"
+  },
+  {
+    "id": "ill_snowier",
+    "mob": 3793,
+    "name": "憤怒雪獸",
+    "card": 27111,
+    "slot": "accessory"
+  },
+  {
+    "id": "ill_ice_titan",
+    "mob": 3794,
+    "name": "憤怒冰巨人",
+    "card": 27112,
+    "slot": "armor"
+  },
+  {
+    "id": "ill_iceicle",
+    "mob": 3795,
+    "name": "堅硬冰柱",
+    "card": null
+  },
+  {
+    "id": "ill_assulter",
+    "mob": 3799,
+    "name": "不祥風靈龜",
+    "card": 27117,
+    "slot": "weapon"
+  },
+  {
+    "id": "ill_permeter",
+    "mob": 3800,
+    "name": "不祥果樹龜",
+    "card": 27115,
+    "slot": "headgear"
+  },
+  {
+    "id": "ill_freezer",
+    "mob": 3801,
+    "name": "不祥水靈龜",
+    "card": 27118,
+    "slot": "shoes"
+  },
+  {
+    "id": "ill_solider",
+    "mob": 3802,
+    "name": "不祥岩石龜",
+    "card": 27114,
+    "slot": "armor"
+  },
+  {
+    "id": "ep17_1_bellare1",
+    "mob": 20355,
+    "name": "邪心獵人貝拉雷",
+    "card": 27306,
+    "sprite": "bellare",
+    "slot": "weapon"
+  },
+  {
+    "id": "ep17_1_bellare2",
+    "mob": 20356,
+    "name": "夢魘邪心獵人貝拉雷",
+    "card": 27307,
+    "sprite": "bellare2",
+    "slot": "weapon"
+  },
+  {
+    "id": "ep17_1_sanare1",
+    "mob": 20357,
+    "name": "邪心獵人薩納雷",
+    "card": 27308,
+    "sprite": "sanare",
+    "slot": "weapon"
+  },
+  {
+    "id": "ep17_1_sanare2",
+    "mob": 20358,
+    "name": "夢魘邪心獵人薩納雷",
+    "card": 27309,
+    "sprite": "sanare2",
+    "slot": "headgear"
+  },
+  {
+    "id": "ep17_1_plaga1",
+    "mob": 20359,
+    "name": "普拉加",
+    "card": 27310,
+    "sprite": "plaga",
+    "slot": "headgear"
+  },
+  {
+    "id": "ep17_1_dolor1",
+    "mob": 20361,
+    "name": "朵洛爾",
+    "card": 27312,
+    "sprite": "dolor",
+    "slot": "accessory"
+  },
+  {
+    "id": "ep17_1_venenum1",
+    "mob": 20363,
+    "name": "貝納姆",
+    "card": 27314,
+    "sprite": "venenum",
+    "slot": "garment"
+  },
+  {
+    "id": "ep17_1_twin_caput1",
+    "mob": 20365,
+    "name": "雙頭卡夫特",
+    "card": 27316,
+    "sprite": "caput",
+    "slot": "armor"
+  },
+  {
+    "id": "nightmare_terror_h",
+    "mob": 20373,
+    "name": "堅硬七彩夢魘",
+    "card": 27352,
+    "sprite": "nightmare_terror_mj",
+    "slot": "shoes"
+  },
+  {
+    "id": "deleter2_h",
+    "mob": 20375,
+    "name": "堅硬七彩地龍",
+    "card": 27350,
+    "sprite": "deleter2_mj",
+    "slot": "headgear"
+  },
+  {
+    "id": "lava_golem_h",
+    "mob": 20378,
+    "name": "堅硬熔岩巨石",
+    "card": 27348,
+    "sprite": "lava_golem_mj",
+    "slot": "weapon"
+  },
+  {
+    "id": "ep17_1_r4885_bestia",
+    "mob": 20381,
+    "name": "R48-85-貝斯帝亞",
+    "card": 27319,
+    "slot": "armor"
+  },
+  {
+    "id": "muspellskoll_h",
+    "mob": 20419,
+    "name": "堅硬穆希貝斯寇",
+    "card": 27346,
+    "sprite": "muspellskoll_mj",
+    "slot": "shield"
+  },
+  {
+    "id": "brinaranea_h",
+    "mob": 20421,
+    "name": "汙染蜘蛛女王",
+    "card": 27362,
+    "sprite": "brinaranea_mj",
+    "slot": "garment"
+  },
+  {
+    "id": "dark_lord_h",
+    "mob": 20422,
+    "name": "汙染黑暗之王",
+    "card": 27363,
+    "sprite": "dark_lord_mj",
+    "slot": "accessory"
+  },
+  {
+    "id": "jungoliant",
+    "mob": 20601,
+    "name": "珠寶溫古力安特",
+    "card": 300007,
+    "sprite": "jungoliantd1_mj",
+    "slot": "armor"
+  },
+  {
+    "id": "ep17_2_beta_basic_ng",
+    "mob": 20630,
+    "name": "故障的β",
+    "card": null,
+    "sprite": "beta_basic_ng"
+  },
+  {
+    "id": "ep17_2_beta_cleaner_a",
+    "mob": 20633,
+    "name": "故障的搓澡師",
+    "card": 300101,
+    "sprite": "beta_cleaner_a",
+    "slot": "accessory"
+  },
+  {
+    "id": "ep17_2_beta_cleaner_b",
+    "mob": 20634,
+    "name": "故障的搓澡師",
+    "card": 300101,
+    "sprite": "beta_cleaner_b",
+    "slot": "accessory"
+  },
+  {
+    "id": "ep17_2_beta_itemkeeper",
+    "mob": 20637,
+    "name": "故障的倉管",
+    "card": null,
+    "sprite": "beta_itemkeeper"
+  },
+  {
+    "id": "ep17_2_beta_guards_ng",
+    "mob": 20639,
+    "name": "故障的警衛型α",
+    "card": 300076,
+    "sprite": "beta_guards_ng",
+    "slot": "accessory"
+  },
+  {
+    "id": "ep17_2_omega_cleaner_ng",
+    "mob": 20641,
+    "name": "故障的掃地機器人Ω",
+    "card": 300077,
+    "sprite": "omega_cleaner",
+    "slot": "accessory"
+  },
+  {
+    "id": "ep17_2_phen",
+    "mob": 20643,
+    "name": "熱池劍魚",
+    "card": 300118,
+    "slot": "accessory"
+  },
+  {
+    "id": "ep17_2_pitaya_boss",
+    "mob": 20648,
+    "name": "大王喵喵",
+    "card": 300107,
+    "sprite": "pitaya_boss",
+    "slot": "accessory"
+  },
+  {
+    "id": "ep17_2_pitaya_y",
+    "mob": 20650,
+    "name": "黃肉食人火龍果",
+    "card": 300122,
+    "sprite": "pitaya_y",
+    "slot": "garment"
+  },
+  {
+    "id": "ep17_2_pitaya_v",
+    "mob": 20652,
+    "name": "紫肉食人火龍果",
+    "card": 300123,
+    "sprite": "pitaya_v",
+    "slot": "garment"
+  },
+  {
+    "id": "ep17_2_pitaya_g",
+    "mob": 20653,
+    "name": "綠肉食人火龍果",
+    "card": 300125,
+    "sprite": "pitaya_g",
+    "slot": "accessory"
+  },
+  {
+    "id": "ep17_2_heart_hunter",
+    "mob": 20680,
+    "name": "邪心獵人偵察兵",
+    "card": 27149,
+    "sprite": "heart_hunter_n",
+    "slot": "weapon"
+  },
+  {
+    "id": "ep17_2_heart_hunter_h",
+    "mob": 20682,
+    "name": " 邪心獵人偵察兵",
+    "card": 27149,
+    "sprite": "heart_hunter_n",
+    "slot": "weapon"
+  },
+  {
+    "id": "ep17_2_bookworm",
+    "mob": 20683,
+    "name": "書蟲",
+    "card": 300104,
+    "sprite": "bookworm",
+    "slot": "accessory"
+  },
+  {
+    "id": "ep17_2_roaming_splbook",
+    "mob": 20684,
+    "name": "流浪魔法書",
+    "card": 300105,
+    "sprite": "roaming_splbook",
+    "slot": "accessory"
+  },
+  {
+    "id": "ep17_2_venenum3",
+    "mob": 20685,
+    "name": "下水道貝納姆",
+    "card": 300108,
+    "sprite": "venenum",
+    "slot": "accessory"
+  },
+  {
+    "id": "ep17_2_cramp",
+    "mob": 20686,
+    "name": "下水道藍鼠",
+    "card": 300109,
+    "slot": "accessory"
+  },
+  {
+    "id": "ep17_2_bellare3",
+    "mob": 20688,
+    "name": "菁英貝拉雷",
+    "card": 300111,
+    "sprite": "bellare",
+    "slot": "accessory"
+  },
+  {
+    "id": "ep17_2_dolor3",
+    "mob": 20689,
+    "name": "魔癮朵洛爾",
+    "card": 300112,
+    "sprite": "dolor",
+    "slot": "accessory"
+  },
+  {
+    "id": "ep17_2_sanare3",
+    "mob": 20692,
+    "name": "魔癮薩納雷",
+    "card": 300115,
+    "sprite": "sanare",
+    "slot": "accessory"
+  },
+  {
+    "id": "ep17_2_plasma_r",
+    "mob": 20693,
+    "name": "強大魔力",
+    "card": 300116,
+    "sprite": "plasma_r",
+    "slot": "accessory"
+  },
+  {
+    "id": "ep17_2_plasma_r2",
+    "mob": 20694,
+    "name": "尖銳魔力",
+    "card": 300117,
+    "sprite": "plasma_r",
+    "slot": "accessory"
+  },
+  {
+    "id": "ep18_spark",
+    "mob": 21297,
+    "name": "幽靈火花",
+    "card": 300213,
+    "slot": "garment"
+  },
+  {
+    "id": "ep18_volcaring",
+    "mob": 21299,
+    "name": "熔岩波利",
+    "card": 300215,
+    "slot": "shoes"
+  },
+  {
+    "id": "ep18_ashhopper",
+    "mob": 21302,
+    "name": "灰燼蝗蟲",
+    "card": 300218,
+    "slot": "accessory"
+  },
+  {
+    "id": "ep18_ashring",
+    "mob": 21303,
+    "name": "灰燼波利",
+    "card": 300219,
+    "slot": "weapon"
+  },
+  {
+    "id": "ep18_grey_goat",
+    "mob": 21323,
+    "name": "鐵灰魔羌",
+    "card": 4150,
+    "slot": "armor"
+  },
+  {
+    "id": "ill_andre",
+    "mob": 21386,
+    "name": "勤奮的白蟻",
+    "card": 300230,
+    "slot": "shield"
+  },
+  {
+    "id": "ill_soldier_andr",
+    "mob": 21387,
+    "name": "勤奮的士兵白蟻",
+    "card": 300231,
+    "slot": "weapon"
+  },
+  {
+    "id": "ill_deniro",
+    "mob": 21389,
+    "name": "勤奮的兵蟻",
+    "card": 300233,
+    "slot": "shield"
   }
 ]

@@ -1,0 +1,243 @@
+{
+  "SC_ENERVATION": {
+    "key": "SC_ENERVATION",
+    "id": "ro_sc_enervation",
+    "name": "面具:無力",
+    "max": 3,
+    "requires": {
+      "SC_BODYPAINT": 1
+    },
+    "owner": "shadow_chaser",
+    "tier": 3,
+    "range": 3,
+    "cast": 2000,
+    "cd": 2000,
+    "delay": 1000,
+    "duration": [
+      10000,
+      15000,
+      20000
+    ],
+    "hits": 1,
+    "target": "Attack"
+  },
+  "SC_GROOMY": {
+    "key": "SC_GROOMY",
+    "id": "ro_sc_groomy",
+    "name": "面具:憂鬱",
+    "max": 3,
+    "requires": {
+      "SC_BODYPAINT": 1
+    },
+    "owner": "shadow_chaser",
+    "tier": 3,
+    "range": 3,
+    "cast": 2000,
+    "cd": 2000,
+    "delay": 1000,
+    "duration": [
+      10000,
+      15000,
+      20000
+    ],
+    "hits": 1,
+    "target": "Attack"
+  },
+  "SC_IGNORANCE": {
+    "key": "SC_IGNORANCE",
+    "id": "ro_sc_ignorance",
+    "name": "面具:無知",
+    "max": 3,
+    "requires": {
+      "SC_BODYPAINT": 1
+    },
+    "owner": "shadow_chaser",
+    "tier": 3,
+    "range": 3,
+    "cast": 2000,
+    "cd": 2000,
+    "delay": 1000,
+    "duration": [
+      10000,
+      15000,
+      20000
+    ],
+    "hits": 1,
+    "target": "Attack"
+  },
+  "SC_LAZINESS": {
+    "key": "SC_LAZINESS",
+    "id": "ro_sc_laziness",
+    "name": "面具:懶散",
+    "max": 3,
+    "requires": {
+      "SC_ENERVATION": 1,
+      "SC_GROOMY": 1,
+      "SC_IGNORANCE": 1
+    },
+    "owner": "shadow_chaser",
+    "tier": 3,
+    "range": 3,
+    "cast": 2000,
+    "cd": 2000,
+    "delay": 1000,
+    "duration": [
+      10000,
+      15000,
+      20000
+    ],
+    "hits": 1,
+    "target": "Attack"
+  },
+  "SC_UNLUCKY": {
+    "key": "SC_UNLUCKY",
+    "id": "ro_sc_unlucky",
+    "name": "面具:不幸",
+    "max": 3,
+    "requires": {
+      "SC_LAZINESS": 1,
+      "SC_WEAKNESS": 1
+    },
+    "owner": "shadow_chaser",
+    "tier": 3,
+    "range": 3,
+    "cast": 2000,
+    "cd": 2000,
+    "delay": 1000,
+    "duration": [
+      10000,
+      15000,
+      20000
+    ],
+    "hits": 1,
+    "target": "Attack"
+  },
+  "SC_WEAKNESS": {
+    "key": "SC_WEAKNESS",
+    "id": "ro_sc_weakness",
+    "name": "面具:衰弱",
+    "max": 3,
+    "requires": {
+      "SC_ENERVATION": 1,
+      "SC_GROOMY": 1,
+      "SC_IGNORANCE": 1
+    },
+    "owner": "shadow_chaser",
+    "tier": 3,
+    "range": 3,
+    "cast": 2000,
+    "cd": 2000,
+    "delay": 1000,
+    "duration": [
+      10000,
+      15000,
+      20000
+    ],
+    "hits": 1,
+    "target": "Attack"
+  },
+  "SC_BODYPAINT": {
+    "key": "SC_BODYPAINT",
+    "id": "ro_sc_bodypaint",
+    "name": "人體彩繪",
+    "max": 5,
+    "requires": {},
+    "owner": "shadow_chaser",
+    "tier": 3,
+    "area": 2,
+    "cd": 2000,
+    "delay": 1000,
+    "duration": [
+      5000,
+      7000,
+      9000,
+      11000,
+      13000
+    ],
+    "hits": 1,
+    "target": "Self"
+  },
+  "SC_DEADLYINFECT": {
+    "key": "SC_DEADLYINFECT",
+    "id": "ro_sc_deadlyinfect",
+    "name": "致命感染",
+    "max": 5,
+    "requires": {
+      "SC_AUTOSHADOWSPELL": 5,
+      "SC_SHADOWFORM": 3
+    },
+    "owner": "shadow_chaser",
+    "tier": 3,
+    "cd": 2000,
+    "delay": 1000,
+    "duration": [
+      10000,
+      15000,
+      20000,
+      25000,
+      30000
+    ],
+    "hits": 1,
+    "target": "Self"
+  },
+  "SC_INVISIBILITY": {
+    "key": "SC_INVISIBILITY",
+    "id": "ro_sc_invisibility",
+    "name": "透明術",
+    "max": 5,
+    "requires": {
+      "SC_AUTOSHADOWSPELL": 7,
+      "SC_DEADLYINFECT": 5,
+      "SC_UNLUCKY": 3
+    },
+    "owner": "shadow_chaser",
+    "tier": 3,
+    "cast": 1000,
+    "cd": [
+      20000,
+      30000,
+      40000,
+      50000,
+      60000
+    ],
+    "delay": 1000,
+    "hits": 1,
+    "target": "Self"
+  },
+  "SC_SHADOWFORM": {
+    "key": "SC_SHADOWFORM",
+    "id": "ro_sc_shadowform",
+    "name": "魅影形態",
+    "max": 5,
+    "requires": {
+      "RG_TUNNELDRIVE": 3
+    },
+    "owner": "shadow_chaser",
+    "tier": 3,
+    "range": 5,
+    "delay": 1000,
+    "duration": [
+      30000,
+      40000,
+      50000,
+      60000,
+      70000
+    ],
+    "hits": 1,
+    "target": "Attack"
+  },
+  "GC_ANTIDOTE": {
+    "key": "GC_ANTIDOTE",
+    "id": "ro_gc_antidote",
+    "name": "解毒劑",
+    "max": 1,
+    "requires": {
+      "GC_RESEARCHNEWPOISON": 5
+    },
+    "owner": "guillotine_cross",
+    "tier": 3,
+    "range": 5,
+    "hits": 1,
+    "target": "Support"
+  }
+}

@@ -163,13 +163,13 @@ def register_ragx_items(directory, client, equipment, registrations):
             name = f"{id}{suffix}.png"
             data = (MAP_ART / name).read_bytes()
             size = [int.from_bytes(data[i:i+4],"big") for i in (16,20)]
-            expected = [24,24] if key=="item" else ([72,100] if id in ("1629","1572","1573","1630","1737","2727") else [72,96] if id=="5367" else [75,100])
-            if size != expected or hashlib.sha256(data).hexdigest()!=pair[key]["sha256"]:
+            valid_sizes = [[24,24]] if key=="item" else [[72,100],[72,96],[75,100]]
+            if size not in valid_sizes or size != pair[key]["size"] or hashlib.sha256(data).hexdigest()!=pair[key]["sha256"]:
                 raise ValueError(f"Invalid map item image {name}")
             images[name] = data
     locations = {"Garment":"garment","Shoes":"shoes","Both_Accessory":"acc","Head_Low": "head_low", "Left_Hand": "shield", "Head_Top": "head_top", "Head_Mid": "head_mid",
                  "Armor": "armor", "Both_Hand": "weapon", "Right_Hand": "weapon"}
-    weapons = {"Rifle":"라이플","Bow":"활", "Revolver":"권총", "Huuma":"수리검", "Knuckle":"너클", "2hStaff":"롯드", "Katar":"카타르","1hSword":"검","1hSpear":"창", "2hSpear":"양손창", "2hSword":"양손검", "Staff":"롯드", "2hAxe": "양손도끼", "Mace": "클럽", "Book": "책", "Musical": "악기",
+    weapons = {"1hAxe":"도끼","Gatling":"개틀링건","Grenade":"그레네이드건","Shotgun":"샷건","Rifle":"라이플","Bow":"활", "Revolver":"권총", "Huuma":"수리검", "Knuckle":"너클", "2hStaff":"롯드", "Katar":"카타르","1hSword":"검","1hSpear":"창", "2hSpear":"양손창", "2hSword":"양손검", "Staff":"롯드", "2hAxe": "양손도끼", "Mace": "클럽", "Book": "책", "Musical": "악기",
                "Whip": "채찍", "Dagger": "단검"}
     jobs = {"Swordman": "swordsman", "StarGladiator": "star_gladiator",
             "SoulLinker": "soul_linker", "BardDancer": "bard"}
@@ -235,12 +235,12 @@ def released_map_rows(release):
                 cards = [item["Id"] for drop in monster["Drops"]
                          if (item := items.get(drop["Item"])) and item["Type"] == "Card"
                          and item["Id"] in release["cards"]]
-                if not cards and mid != 2481:
+                if not cards and any(items.get(drop["Item"],{}).get("Type")=="Card" for drop in monster["Drops"]):
                     raise ValueError(f"Missing released card for {key}/{mid}")
                 rows.append(dict(id=mid, nativeId=native[mid], weight=spawn["count"],
                                  spawnType=spawn["spawnType"], level=monster["Level"],
-                                 cardIds=cards, noCard=mid == 2481, mvp=bool(monster["Modes"].get("Mvp")),
-                                 **{"class": monster["Class"]}))
+                                 cardIds=cards, noCard=not cards, mvp=bool(monster["Modes"].get("Mvp")),
+                                 **{"class": "Normal" if spawn.get("wave") else monster["Class"]}))
             name = names[key] if key in names else candidates[key]["name"]
             if region == "byalan":
                 name = "普通" + name
@@ -491,8 +491,9 @@ function survivorUnavailableGear(def,character){
   const row=survivorOriginalEquipment[def.id];
   if(row?.Classes?.All_Third&&!row.Classes.Upper&&!row.Classes.Normal&&!character.upperJob&&!character.emperor)return "需三轉職業";
   if(row?.Classes?.Upper&&!row.Classes.Normal&&!advancedActive(character)&&!character.upperJob&&!character.emperor)return "需進階職業";
+  if(row?.Jobs?.BardDancer&&Object.keys(row.Jobs).length===1&&!["bard","dancer"].includes(character.job))return "限吟遊詩人或舞孃系";
   if(row?.Jobs?.Summoner)return "需召喚師（尚未開放）";
-  if([1148,2521,5119,5125].includes(def.id))return "需初學者系（尚未開放）";
+  if([1148,2521,5119,5125,500007].includes(def.id))return "需初學者系（尚未開放）";
 }
 function survivorEquipReason(character,def){
   if(survivorUnavailableGear(def,character))return survivorUnavailableGear(def,character);
@@ -546,7 +547,7 @@ function survivorApplyOriginalCard(stats,id,refine){
 """
     source = replace_once(source, 'for(const k of v.cards){const M=k?Zt[k]:void 0;if(M)for(const E of M.bonuses)o.push($=>E.apply($,1))}',
                           'for(const k of v.cards){if(k)o.push(stats=>{survivorApplyOriginalCard(stats,k,v.refine??0);if(Number(k)===4524&&["swordsman","knight","crusader"].includes(a.promotion??a.job))stats.str+=Math.floor(Math.max(0,v.refine??0)/3)})}')
-    source = 'import {twRate,twPhysical,twMagic,twWeaponAtk,twWeaponMatk,twStatusMatk,twBasicHand,twMonsterPhysicalResistance} from "./survivor-taiwan-renewal.mjs";\n' + source
+    source = 'import {twEdpModifiers,twRate,twPhysical,twMagic,twWeaponAtk,twWeaponMatk,twStatusMatk,twBasicHand,twMonsterPhysicalResistance} from "./survivor-taiwan-renewal.mjs";\n' + source
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
     source = 'import {traitResistanceDamage,renewalJobBaseHp} from "./survivor-renewal-stats.mjs";\nconst survivorHpGrowth=' + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-hp.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ';\n' + source
     source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
@@ -759,7 +760,7 @@ function survivorTaiwanSkillWeaponDelta(game,monster,hit){
   const sizeRate=renewalWeaponSizeRate(item.SubType,monster.Size);
   if(sizeRate===null||equippedAtk>rearAtk+1e-9)return 0;
   const weapon=survivorTaiwanWeaponRoll(game,item,gear,sizeRate,hit.survivorWeaponCritical===true);
-  return weapon?weapon.damage-equippedAtk:0;
+  return weapon?twRate(weapon.damage,1+(hit.survivorWeaponExtraRate??0))-equippedAtk:0;
 }
 // Fists use only status and equipment ATK. Use the pinned refine table at all
 // supported levels without inferring an additional weapon tier at +16.
@@ -785,7 +786,9 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
   const equipAtk=(ctx.equipAtk??0)+(stats.ext.renewalConditional?.baseAtk??0);
   const fusion=survivorFusionWeaponHit(game,hit);
-  const inputs={patk:ctx.traits?.patk??0,crate:ctx.traits?.crate??0,statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:Math.max(0,neutral)/100,element:Math.max(0,attr)/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),rearSkillRate:renewalMonsterSpecificRates(rates,monster).reduce((a,b)=>a*b,1),atkRate:(damageRates.atkRate??0)-(game.survivorPlayerStatuses?.curse>game.time?25:0),rangeRate:ranged?damageRates.rangedDamage??0:damageRates.meleeDamage??0,criticalRate:(damageRates.criticalDamage??0)+(stats.ext.runCritical??0),critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreHardDefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"weapon"),ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.rightDefenseIgnore,monster)};
+  const extraRate=property=>hit.survivorIgnoreElement?1:Math.max(0,renewalAttributeRate(survivorAttributeTable,property,target.Element,target.ElementLevel))/100;
+  const edp=twEdpModifiers(stats.ext.edpRank,hit.src,game.survivorFireEnd>game.time,extraRate("Poison"),extraRate("Fire"));
+  const inputs={weaponExtraRate:edp.weaponExtraRate,patk:ctx.traits?.patk??0,crate:ctx.traits?.crate??0,statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:Math.max(0,neutral)/100,element:Math.max(0,attr)/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size)+(stats.ext.runePower??0),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),rearSkillRate:edp.multiplier*renewalMonsterSpecificRates(rates,monster).reduce((a,b)=>a*b,1),atkRate:(damageRates.atkRate??0)-(game.survivorPlayerStatuses?.curse>game.time?25:0),rangeRate:(ranged?damageRates.rangedDamage??0:damageRates.meleeDamage??0)+(stats.ext.runePower??0),criticalRate:(stats.ext.runePower??0)+(damageRates.criticalDamage??0)+(stats.ext.runCritical??0),critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreHardDefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"weapon"),ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.rightDefenseIgnore,monster)};
   const result=ctx.dualWield?twBasicHand(inputs):twPhysical(inputs);
   if(!result)return null;
   let settled=result.damage;
@@ -801,14 +804,14 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
     const leftWeapon=twWeaponAtk({base:leftGear.itemAtk,primary:stats.str,level:leftGear.weaponLevel,refineAtk:leftGear.refineAtk,overrefineAtk:leftOver,size:stats.ext.renewalIgnoreSize||ctx.cardSpecial?.noSizeFix?1:leftSize/100,roll:ge(),maximize:!!stats.ext.renewalMaximize,critical:false});
     if(!leftWeapon)return null;
     const leftRates=ctx.leftAffinityRates??{};
-    const left=twBasicHand({...inputs,hand:"left",critical:false,ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.leftDefenseIgnore,monster),weaponAtk:leftWeapon.damage,element:Math.max(0,leftAttr)/100,race:group("damageRace",monster.Race,leftRates),size:group("damageSize",monster.Size,leftRates),targetElement:group("damageElement",target.Element,leftRates),enemyClass:group("damageClass",monster.Class,leftRates),rearSkillRate:renewalMonsterSpecificRates(leftRates,monster).reduce((a,b)=>a*b,1)});
+    const left=twBasicHand({...inputs,hand:"left",critical:false,ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.leftDefenseIgnore,monster),weaponAtk:leftWeapon.damage,element:Math.max(0,leftAttr)/100,race:group("damageRace",monster.Race,leftRates),size:group("damageSize",monster.Size,leftRates),targetElement:group("damageElement",target.Element,leftRates),enemyClass:group("damageClass",monster.Class,leftRates),rearSkillRate:edp.multiplier*renewalMonsterSpecificRates(leftRates,monster).reduce((a,b)=>a*b,1)});
     if(!left)return null;
     const hands=survivorDualHandDamage(result.damage,left.damage,stats.ext.renewalRightMastery,stats.ext.renewalLeftMastery);
     settled=(accuracy.rightLanded===false?0:hands.right*accuracy.profile.multiplier)+(accuracy.leftLanded===false?0:hands.left);
   }
   const activeWeapon=game.weapons?.find(weapon=>weapon.id===game.basicAttack);
   const upgradeRate=1+(activeWeapon?.mod(game).dmg??0);
-  return settled*(ctx.dualWield?1:accuracy.profile.multiplier)*upgradeRate*survivorTaiwanRunDamageMultiplier(game,enemy,hit);
+  return settled*(stats.ext.newPoison===12722?1.15:1)*(ctx.dualWield?1:accuracy.profile.multiplier)*upgradeRate*survivorTaiwanRunDamageMultiplier(game,enemy,hit);
 }
 // Target-dependent rates are evaluated at impact, even for a delayed echo.
 // This function never spawns attacks, spends buffs or triggers on-hit effects.
@@ -833,7 +836,11 @@ function survivorTargetDamage(game,enemy,{hit,raw,accuracy,critical}){
     const traits=ctx?.traits;
     if(hit.survivorAttackKind==="magic")factor*=1+(traits?.smatk??0)/100;
     else if(accuracy||hit.survivorAttackKind==="weapon")factor*=1+(traits?.patk??0)/100;
-    if(critical)factor*=stats.critMult+(traits?.crate??0)/100+game.buffValue("trueSight")+(hit.critDmg??0)+(ctx?.damageRates?.criticalDamage??0)/100+(stats.ext?.songCritDamage??0);
+    if(split&&stats.ext.runePower)factor*=1+stats.ext.runePower/100;
+    if(critical){
+      const bonus=(split?(stats.ext.runePower??0)/100:0)+stats.critMult-1.4+game.buffValue("trueSight")+(hit.critDmg??0)+(ctx?.damageRates?.criticalDamage??0)/100+(stats.ext?.songCritDamage??0);
+      factor*=1.4+(traits?.crate??0)/100+bonus*(hit.src==="ro_shc_fatal_shadow_crow"?.5:1);
+    }
     if(accuracy&&survivorPhysicalRanged(hit.src))factor*=Math.max(0,1+(ctx?.damageRates?.rangedDamage??0)/100);
     if(game.survivorPlayerStatuses?.curse>game.time&&(accuracy||hit.survivorAttackKind==="weapon"))factor*=.75;
     if(enemy.guardUntil>game.time)factor*=1-enemy.guard;
@@ -908,8 +915,12 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
     // Mastery and the two elemental parts are combined before skill scaling.
     const base=hit.survivorWeaponBaseAtk;
     const front=base*hit.survivorWeaponFrontShare;
+    const rateFor=el=>hit.survivorIgnoreElement?1:Math.max(0,renewalAttributeRate(survivorAttributeTable,el,affinityTarget.Element,affinityTarget.ElementLevel))/100;
+    const edp=twEdpModifiers(game.stats.ext.edpRank,hit.src,game.survivorFireEnd>game.time,rateFor("Poison"),rateFor("Fire"));
+    hit={...hit,survivorWeaponExtraRate:edp.weaponExtraRate};
     const rear=base-front-(hit.survivorSkillOffhandAtk??0)+survivorTaiwanSkillWeaponDelta(game,monster,hit);
-    const cardAtk=survivorDragonAffinity(existingRates,affinityTarget,rank,{kind,weaponAtk:rear});
+    const runeRates=game.stats.ext.runePower?{...existingRates,damageSize:{...existingRates?.damageSize,all:(existingRates?.damageSize?.all??0)+game.stats.ext.runePower}}:existingRates;
+    const cardAtk=twRate(survivorDragonAffinity(runeRates,affinityTarget,rank,{kind,weaponAtk:rear}),edp.multiplier);
     const percentAtk=Math.floor(rear*(ctx?.damageRates?.atkRate??0)/100);
     const frontAtk=hit.survivorWeaponFrontRate===1?front:twRate(front,hit.survivorWeaponFrontRate);
     const rearAtk=hit.survivorWeaponRearRate===1?cardAtk+percentAtk:twRate(cardAtk+percentAtk,hit.survivorWeaponRearRate);
@@ -979,7 +990,7 @@ function survivorAttachRecovery(game){
   };
   game.survivorApplyStatus=(status,duration,rate=10000,source=null)=>status==="silence"&&game.stats.ext?.songLoki?false:renewalApplyPlayerStatus(game,status,duration,rate,ge,Number.isFinite(source)?source:source?survivorOriginalMonster(source)?.Level:null);
   game.survivorSupportChannel=survivorUsesSupportChannel;
-  game.survivorCanAttack=weapon=>(weapon.casting||!survivorAutoHealingIds.has(weapon.id)||survivorNeedsHealing(game))&&survivorBladeStopAllows(game,weapon.id)&&survivorSteelBodyAllows(game,weapon.id)&&survivorMonkComboReady(game,weapon.id)&&!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,id=>survivorAttackCard(id)||survivorAutomaticSupport(id));
+  game.survivorCanAttack=weapon=>!game.survivorPermanentSkills?.has(weapon.id)&&(weapon.casting||!survivorAutoHealingIds.has(weapon.id)||survivorNeedsHealing(game))&&survivorBladeStopAllows(game,weapon.id)&&survivorSteelBodyAllows(game,weapon.id)&&!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,id=>survivorAttackCard(id)||survivorAutomaticSupport(id));
   game.survivorCastTargeted=aim=>{
     const enemy=aim?.kind==="enemy"?aim.e:null;
     if(enemy)enemy.survivorMvpCastTargetedAt=game.time;
@@ -998,7 +1009,6 @@ function survivorAttachRecovery(game){
     const interval=survivorActionInterval(game);
     const basic=weapon.id===game.basicAttack;
     if(renewalCommitAttackRecovery(game,interval,delay,basic))game.survivorRecoverySpan=Math.max(interval,delay);
-    if(weapon.id==="chain_combo"||weapon.id==="combo_finish")survivorMonkComboAdvance(game,weapon.id);
   };
 }
 function survivorMvpWeaponPower(game,enemy){
@@ -1289,7 +1299,7 @@ function survivorMonsterSwing(game,enemy){
 }
 function survivorMonsterInterval(game,enemy){
   const delay=survivorOriginalMonster(enemy)?.AttackDelay;
-  return delay>0?delay/1000*(enemy.survivorMvpQuickenUntil>game.time?.3:enemy.mobAdrenaline>game.time?.7:1):Infinity;
+  return delay>0?delay/1000*(enemy.newPoison===12717?1.1:1)*(enemy.survivorMvpQuickenUntil>game.time?.3:enemy.mobAdrenaline>game.time?.7:1):Infinity;
 }
 function survivorMvpAttackInterval(game,enemy){
   const original=survivorExpeditionMonster(game,enemy);
@@ -1297,7 +1307,7 @@ function survivorMvpAttackInterval(game,enemy){
 }
 function survivorMonsterMoveSpeed(enemy,time){
   if([6,10].includes(survivorOriginalMonster(enemy)?.Ai))return 0;
-  return (enemy.survivorWalkSpeed??enemy.def.speed)*(enemy.survivorCurseUntil>time?.25:1)/(enemy.survivorMvpNpcAgiUntil>time?.5:enemy.survivorMvpAgiUntil>time?.75:1);
+  return (enemy.survivorWalkSpeed??enemy.def.speed)*(enemy.newPoison===12717?.75:1)*(enemy.survivorCurseUntil>time?.25:1)/(enemy.survivorMvpNpcAgiUntil>time?.5:enemy.survivorMvpAgiUntil>time?.75:1);
 }
 function survivorStatusRows(stats,game=null){
   const data=stats.ext?.renewalDerived;
@@ -1331,13 +1341,14 @@ function survivorStatusRows(stats,game=null){
 function survivorRefreshRenewalStats(stats){
   const context=stats.ext?.renewalLoadout;
   if(!context||!Number.isInteger(context.level)||context.level<1)return;
-  const conditional={baseAtk:0,hit:0};
+  const conditional={baseAtk:stats.ext.runeAtk??0,hit:0};
   for(const id of context.equipmentIds??[]){const effects=renewalConditionalEquipmentBonuses(survivorOriginalEquipment[id],stats);conditional.baseAtk+=effects.baseAtk??0;conditional.hit+=effects.hit??0;}
   const whisper=context.cardSpecial?.giantWhisperCount??0;
   if(stats.str>=80)conditional.baseAtk+=20*whisper;
   stats.ext.renewalConditional=conditional;
   const effectiveBonuses={...context.bonuses,hit:(context.bonuses.hit??0)+conditional.hit};
   stats.ext.renewalDerived={...renewalApplyDefenseRates(renewalPlayerDerivedStats(context.level,stats,context.weaponType,effectiveBonuses),context.damageRates??{}),complete:context.complete};
+  if(stats.ext.runeDef){stats.ext.renewalDerived.hardDef+=stats.ext.runeDef;stats.ext.renewalDerived.hardMdef+=stats.ext.runeDef;}
   stats.ext.renewalDerived.softDef+=stats.ext.renewalSunComfort??0;
   stats.ext.renewalDerived.hit+=stats.ext.runHit??0;
   stats.ext.renewalDerived.flee+=stats.ext.runFlee??0;
@@ -1377,7 +1388,7 @@ function survivorRefreshRenewalStats(stats){
   stats.ext.renewalDerived.baseAspd=baseAspd;
   const gearAspd=renewalEquipmentAspdBonuses((context.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),stats);
   const defenderPenalty=stats.ext.survivorDefenderRank?25-5*stats.ext.survivorDefenderRank:0;
-  const equipmentAspd=baseAspd===null?null:renewalEquipmentAspd(baseAspd,context.bonuses.aspdFlat+gearAspd.aspdFlat,context.bonuses.aspdRate+gearAspd.aspdRate+2*gatling-defenderPenalty-(ext.renewalSteelBody?25:0));
+  const equipmentAspd=baseAspd===null?null:renewalEquipmentAspd(baseAspd,context.bonuses.aspdFlat+gearAspd.aspdFlat+(ext.runeSpeed??0),context.bonuses.aspdRate+gearAspd.aspdRate+2*gatling-defenderPenalty-(ext.renewalSteelBody?25:0));
   stats.ext.renewalDerived.equipmentAspd=equipmentAspd;
   stats.ext.renewalDerived.baseAttackInterval=equipmentAspd===null?null:renewalAspdInterval(equipmentAspd);
 }
@@ -1777,7 +1788,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0)',
                           'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0,undefined,false,false,true)')
     source = replace_once(source, '<s&&this.hurtPlayer(o)', '<s&&this.hurtPlayer(o,undefined,false,undefined,false,false,true)')
-    source = replace_once(source, 'updateEnemies(e,t){var c,u,h,m,f,g,y;', 'updateEnemies(e,t){survivorTickAilments(this);var c,u,h,m,f,g,y;')
+    source = replace_once(source, 'updateEnemies(e,t){var c,u,h,m,f,g,y;', 'updateEnemies(e,t){survivorTickAilments(this);if(this.survivorRunes)survivorRuneTick(this);var c,u,h,m,f,g,y;')
     source = replace_once(source, 'for(const p of this.enemies){if(p.dead){p.updateView', 'for(const p of this.enemies){if(!p.dead&&p.mobSight>this.time)survivorMobReveal(this,p);if(p.dead){p.updateView')
     # The ordinary AI gets one eligibility check before the basic attack commits.
     ordinary = json.loads((ROOT / "scripts/survivor-ordinary-skills.json").read_text())["monsters"]
@@ -1795,7 +1806,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'hurtPlayer(e,t,s=!1,element){', 'hurtPlayer(e,t,s=!1,element,survivorNormal=false,survivorRanged=false,survivorArea=false,survivorAttackKind,survivorIgnoreMdef=false,survivorOnDamage,survivorAffinityApplied=false){if(e>0&&survivorMagicRodBlocks(this,survivorAttackKind))return;if(!s&&(survivorAttackKind==="magic"||survivorAttackKind==="singleMagic")){e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.cardSpecial?.magicImmunity??0)/100);if(e<=0)return;}const survivorIncomingSplit={element,applied:survivorAffinityApplied===true};if(!s&&survivorNormal)e=survivorIncomingBaseDamage(this,t,e,ge,survivorIncomingSplit);e*=survivorFieldAreaMultiplier(this.stats,survivorArea);e*=survivorEnergyCoatMultiplier(this,s,survivorNormal||survivorRanged,survivorAttackKind);e=survivorSteelBodyDamage(this,e);')
     source = replace_once(source, 't&&t.weakUntil>this.time&&(e*=1-t.weak)', 'if(survivorBladeStopBlock(this,t,!s&&survivorNormal&&!survivorRanged))return;if(survivorTatamiGuard(this,s,survivorRanged)||survivorPneumaGuard(this,s,survivorRanged))return;if(!s&&(survivorNormal||survivorRanged)&&survivorPoisonReactBlock(this,t,element))return;t&&t.weakUntil>this.time&&(e*=1-t.weak)')
     source = replace_once(source, 'let l=r();for(const g of ns.hurt)',
-                          'if(!s&&survivorNormal&&this.sjBlocks>0){this.sjBlocks--;return}if(!s&&survivorNormal&&this.stats.ext?.highParry&&ge()<this.stats.ext.highParry)return;if(!s&&survivorNormal&&!survivorRanged&&t&&!t.dead&&this.highReject>0&&ge()<(this.stats.ext?.highRejectRate??0)){this.highReject--;e=Math.ceil(e/2);this.damageEnemy(t,e,{src:"ro_st_rejectsword",part:"反擊",final:true})}if(survivorTumbleBlock(this,!s&&survivorRanged,ge)||survivorAutoGuardBlock(this,t,!s&&(survivorNormal||survivorRanged),ge)||survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;if(!s){e=upperIncoming(this,t,e,survivorAttackKind==="magic"||survivorAttackKind==="singleMagic",survivorNormal);if(e<=0)return}let l=r();for(const g of ns.hurt)')
+                          'if(!s&&survivorNormal&&this.sjBlocks>0){this.sjBlocks--;return}if(!s&&survivorNormal&&this.stats.ext?.highParry&&ge()<this.stats.ext.highParry)return;if(!s&&survivorNormal&&!survivorRanged&&t&&!t.dead&&this.highReject>0&&ge()<(this.stats.ext?.highRejectRate??0)){this.highReject--;e=Math.ceil(e/2);this.damageEnemy(t,e,{src:"ro_st_rejectsword",part:"反擊",final:true})}if(survivorTumbleBlock(this,!s&&survivorRanged,ge)||survivorAutoGuardBlock(this,t,!s&&(survivorNormal||survivorRanged),ge)||survivorMirrorImageBlock(this,!s&&(survivorNormal||survivorRanged)))return;if(!s){e=upperIncoming(this,t,e,survivorAttackKind==="magic"||survivorAttackKind==="singleMagic",survivorNormal,survivorRanged);if(this.runeState)e=survivorRuneShield(this,e);if(e<=0)return}let l=r();for(const g of ns.hurt)')
     source = replace_once(source, 'return s?Math.round(e):Math.max(1,Math.round((e-this.stats.armor',
                           'if(!s&&(survivorAttackKind==="singleMagic"||survivorAttackKind==="magic")){const resisted=traitResistanceDamage(e,this.stats.ext?.renewalLoadout?.traits?.mres);if(survivorIgnoreMdef)return Math.round(resisted*(1-y));const d=survivorPlayerDefense(this);const hardMdef=(d?.hardMdef??0)+(this.survivorEndure?.until>this.time?this.survivorEndure.rank:0);return Math.round((renewalDefenseDamage(resisted,{hardMdef,softMdef:d?.softMdef??0},"magic")??e)*(1-y));}return s?Math.round(e):Math.max(1,Math.round((e-this.stats.armor')
     # Osiris uses the native, persisted once-per-run revive counter.
@@ -1898,12 +1909,12 @@ function survivorOriginalMvpBrain(enemy){
          'a.hidden=solo;As("solo-options-pane").hidden=!solo;As("opt-defaults").hidden=solo;'
          'if(solo){survivorRenderSkillOptions();return}if(ki==="sound")'),
         ('{id:"lang",label:"Idioma"},', ''),
-        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorShadowSpell:survivorShadowChoice(a),survivorCastRules:survivorCastRules(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u)),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
+        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorConsumables:survivorConsumableLoadout(a),survivorShadowSpell:survivorShadowChoice(a),survivorCastRules:survivorCastRules(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u)),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
         ('addFx(e,t=!1){this.fx.push(e)', 'addFx(e,t=!1){if(!e)return;this.fx.push(e)'),
         ('configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);return w}', 'configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);if(survivorAttackCard(w.id)||survivorAutomaticSupport(w.id))w.survivorBaseRank=survivorBaseSkillRank(this,w);survivorApplyNativeSkillRank(this,w);survivorWrapPaceCards(w);return w}'),
         ('for(const O of n.starts){if(we[O.skill]?.coffeeKind==="deity")continue;',
          'for(const O of n.starts){if(!survivorRenewalAllowed(O.skill)||we[O.skill]?.coffeeKind==="deity")continue;if(we[O.skill]?.kind==="passive"){survivorEquipPassive(this,O.skill,O.level);continue;}if(survivorAutomaticSupport(O.skill)||O.skill==="ro_wz_estimation")continue;'),
-        ('for(const O of ns.start)O(this);xy(this);', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);this.recomputeStats();this.hp=this.stats.maxHp;for(const O of ns.start)O(this);xy(this);'),
+        ('for(const O of ns.start)O(this);xy(this);', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);this.recomputeStats();survivorStartBuffs(this);this.recomputeStats();this.hp=this.stats.maxHp;if(this.survivorRunes?.has(12733))this.hp-=Math.floor(this.hp/5);for(const O of ns.start)O(this);xy(this);'),
         ('grantSkills(e){for(const t of e){const s=we[t];',
          'grantSkills(e){for(const t of e){if(!survivorRenewalAllowed(t))continue;const s=we[t];'),
         ('const r=we[i.id];if(!(r!=null&&r.create))continue;',
@@ -1912,11 +1923,11 @@ function survivorOriginalMvpBrain(enemy){
          'this.slots=e.slots.filter(i=>we[i]&&survivorRenewalAllowed(i)),'
          'this.passives=new Map((e.passives??[]).filter(([id])=>survivorRenewalAllowed(id))),'
          'this.passiveRank=new Map((e.passiveRank??[]).filter(([id])=>survivorRenewalAllowed(id)))'),
-        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);survivorRestoreMonkCombo(this,e.survivorMonkCombo);survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);survivorRestoreField(this,e.survivorActiveField);survivorRestoreAttackElements(this,e.survivorAttackElements);this.survivorHindsightChoice=e.survivorHindsightChoice;this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
+        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'survivorEquipLoadoutPassives(this);survivorEquipLoadoutSupports(this);this.recomputeStats();survivorStartBuffs(this);this.runeState=e.runeState;survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);survivorRestoreField(this,e.survivorActiveField);survivorRestoreAttackElements(this,e.survivorAttackElements);this.survivorHindsightChoice=e.survivorHindsightChoice;this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
         ('this.time=e.time,this.level=e.level', 'this.time=e.time,this.survivorLastCast=Object.fromEntries(Object.entries(e.survivorLastCast??{}).filter(([,v])=>Number.isFinite(v)&&v>=0&&v<=this.time)),renewalRestoreAttackRecovery(this,e.survivorAttackReadyAt,e.survivorSupportReadyAt),this.level=e.level'),
         ('r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)', 'survivorApplyNativeSkillRank(this,r);r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)'),
         ('return{v:1,savedAt:Date.now(),stage:this.stageId',
-         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorSupportReadyAt>this.time?{survivorSupportReadyAt:this.survivorSupportReadyAt}:{}),...(this.survivorMonkCombo?.until>this.time?{survivorMonkCombo:this.survivorMonkCombo}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
+         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorSupportReadyAt>this.time?{survivorSupportReadyAt:this.survivorSupportReadyAt}:{}),...(this.runeState?{runeState:{...this.runeState}}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
         ('(1-k.left/Math.max(.01,k.total)).toFixed(3)',
          '(Number.isFinite(k.left)?1-k.left/Math.max(.01,k.total):0).toFixed(3)'),
         ('M.querySelector(".bt").textContent=E?"":String(Math.ceil(k.left))',
@@ -1937,7 +1948,7 @@ function survivorOriginalMvpBrain(enemy){
          'if(!s){e*=survivorSongResistance(this.stats,element)*survivorProvidenceResistance(this.stats,element,renewalMonsterRecord(t,survivorMonsterCatalog,survivorMonsterMapping));'
          'e*=survivorSkinTemperMultiplier(this.stats,element,survivorNormal)*survivorFaithResistance(this.stats,element);if(t?.survivorProvoke?.until>this.time)e*=1+t.survivorProvoke.attack;if(survivorEsEffectActive(this,t,"ro_sl_ske"))e*=4;}'),
         ('damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;',
-         'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;s=survivorBasicElementOverride(this,s);if(!s.final)t*=survivorMonkSpiritDamage(this,s.src)*survivorAlchemistSpiritDamage(this,s.src)*survivorExpandedSpiritDamage(this,s.src);const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical,survivorRightLanded:survivorAccuracy.rightLanded,element:survivorEndowedWeaponElement(this,s.element)};if(survivorAccuracy.triple)survivorMonkComboAdvance(this,"ro_mo_tripleattack");if(this.classDef.id==="gunslinger")t+=survivorGunslingerAttackBonus(this,e);t*=survivorAccuracy.profile.multiplier;t*=survivorPoisonReactBoost(this,e,ge);t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}t*=survivorKihopMultiplier(this,s);if(!s.final&&!s.survivorFireExtra&&!s.survivorEquipmentProc)t+=this.stats.ext?.songDissonance??0;t*=survivorFieldDamageMultiplier(this.stats,s.element,s.final);survivorMagnumHit(this,e,t,s);'),
+         'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;s=survivorBasicElementOverride(this,s);if(!s.final)t*=survivorMonkSpiritDamage(this,s.src)*survivorAlchemistSpiritDamage(this,s.src)*survivorExpandedSpiritDamage(this,s.src);const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical,survivorRightLanded:survivorAccuracy.rightLanded,element:survivorEndowedWeaponElement(this,s.element)};if(this.classDef.id==="gunslinger")t+=survivorGunslingerAttackBonus(this,e);t*=survivorAccuracy.profile.multiplier;t*=survivorPoisonReactBoost(this,e,ge);t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}t*=survivorKihopMultiplier(this,s);if(!s.final&&!s.survivorFireExtra&&!s.survivorEquipmentProc)t+=this.stats.ext?.songDissonance??0;t*=survivorFieldDamageMultiplier(this.stats,s.element,s.final);'),
         ('upgradeChoices(){const e=[];', 'upgradeChoices(hand=[]){const e=[];'),
         ('const s=t.rollUpgrade(this);s&&e.push', 'const s=survivorRollVariant(this,t,hand);s&&e.push'),
         ('this.banished.has(t.id)||coffeeBlocksUpgrade(this,t.id)',
@@ -2201,6 +2212,8 @@ function survivorTradePrice(characterId,price,direction){
     source=replace_once(source,'!ce&&!W&&re.releaseScene([Hf])','!ce&&!W&&prepareExpeditionAssets(re,Hf)')
     source=replace_once(source,'W||(re.releaseScene([m.map,Hf]),re.parkMap(Hf))',
                         'W||prepareExpeditionAssets(re,Hf,survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map,survivorExpedition?.sourceId)')
+    source=replace_once(source,'healPlayer(e){const t=this.hp;', 'healPlayer(e){if(this.survivorRunes?.has(12728))e*=1.5;const t=this.hp;')
+    source=replace_once(source,'d("quedan {n} s",{n:o})','Number.isFinite(o)?d("quedan {n} s",{n:o}):"整場有效"')
     source=replace_once(source,'l=t.text.split(" · ").map(c=>','l=survivorBuffDescription(a,t).split(" · ").map(c=>')
     source=replace_once(source,'function o4(a,e){','function o4(a,e){if(survivorRenewal[e]&&e!==a.basicAttack)return survivorBattleSkillTip(a,e);')
     # The original tooltip compares independent cooldown with a different legacy timer.
@@ -2332,6 +2345,7 @@ function survivorRenderSkillTree(character,save){
   Se("cp-reset").closest(".cp-reset-row").classList.add("hidden");
   Se("cp-spec-reset").classList.add("hidden");
   const learned=inheritedSkills(character,tree);
+  survivorConsumablePanel(root,character,learned,save);
   const usedPoints=(p,id,tier=2)=>tree.jobs[id].skills.filter(row=>(row.tier??2)===tier).reduce((sum,row)=>sum+(row.automatic?0:p[id]?.skills?.[row.id]??0),0);
   const remaining=Math.max(0,(character.priorJobLevel??character.jobLevel)-1-usedPoints(progress,job));
   const pools={};tierLevels(progress[job],pools);
@@ -2711,6 +2725,7 @@ function survivorCreditRunZeny(character,result){
     for var in ("s","t"):
         source=source.replace(f'{var}.level>=kh',f'{var}.level>=baseCap({var})').replace(f'Zr({var}.level)',f'Zr({var}.level,{var})')
     source += "\nconst survivorUpperData="+(ROOT / "scripts/survivor-upper.json").read_text(encoding="utf-8")+";\n"
+    source += (ROOT / "scripts/survivor-consumables.js").read_text(encoding="utf-8")+"\n"
     source += (ROOT / "scripts/survivor-upper.js").read_text(encoding="utf-8")
     source += "\nconst survivorHighData="+(ROOT / "scripts/survivor-rebirth-skills.json").read_text(encoding="utf-8")+";\n"
     source = replace_once(source,'charExp:{base:i.base,job:i.job,level:i.level,exp:i.exp}', 'charExp:{base:i.base,job:i.job,level:i.level,exp:i.exp,upperAP:i.upperAP??0}')

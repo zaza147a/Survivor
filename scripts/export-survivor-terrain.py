@@ -48,6 +48,9 @@ def convert(code, grf, files):
     atlas = Image.new('RGB', (side*edge, side*edge))
     for i, name in enumerate(terrain.textures):
         path = 'data/texture/'+name
+        # Some beach maps reference the absent first frame of the water animation.
+        if path.lower().endswith('해변물바닥01.bmp'):
+            path = 'data/texture/필드바닥/해변물바닥02.bmp'
         tex = convert_texture(read(path), path)
         tile = Image.open(io.BytesIO(tex.png)).convert('RGB').resize((edge,edge),Image.Resampling.LANCZOS)
         atlas.paste(tile, (i%side*edge, i//side*edge))
@@ -85,7 +88,15 @@ def convert(code, grf, files):
     preview = assets/'atlas'/(code+'.png')
     if not preview.exists():
         path='data/texture/유저인터페이스/map/'+code+'.bmp'
-        preview.write_bytes(convert_texture(read(path),path).png)
+        if path in files:
+            preview.write_bytes(convert_texture(read(path),path).png)
+        else:
+            # Use this map's own relief and walk mask when the GRF has no minimap.
+            z = altitude.mean(axis=2)
+            shade = np.clip(170 - (z - z[mask].mean())*.6 + 2*np.gradient(z)[0], 80, 230)
+            pixels = np.where(mask[:,:,None], shade[:,:,None]*[1,.91,.68], [32,47,71])
+            pixels[mask & ~ndimage.binary_erosion(mask)] = [248,238,201]
+            Image.fromarray(pixels.astype('uint8')).save(preview)
     info = dict(width=w,height=h,start=[int(sx),int(sy)],tiles=int(mask.sum()),zoom=terrain.zoom)
     (dest/'scene.json').write_text(json.dumps(info)+'\n')
     print(code,info,flush=True)

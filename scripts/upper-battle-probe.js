@@ -28,9 +28,12 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      if(!survivorLearnedRanks(saved,null,false,survivorAttackCard)[saved.reproduceSkill])throw Error("missing copy");
      delete learned.reproduceSkill;
    }
+   if(key==="RK_RUNEMASTERY")learned.runeIds=[12731];
+   if(["GC_POISONINGWEAPON","GC_VENOMPRESSURE","GC_POISONSMOKE"].includes(key)){learned.newPoisonId=12717;if(!survivorEquipPreviewWeapons(learned,["ro_gc_poisoningweapon"]))throw Error("poison weapon")}
    const load=yg(learned),skill=survivorRenewal[id],kind=skill.kind;
    if(!!survivorSkillCanCrit(id)!==!!skill.critical)throw Error("critical");
    const store=kind==="attack"?load.survivorAttackRanks:kind==="upperPassive"?load.survivorPassiveRanks:load.survivorSupportRanks;
+   if(key==="GC_CREATENEWPOISON"){if(store?.[id])throw Error("craft auto casts");result.push([key,"selection"]);continue}
    if(store?.[id]!==max)throw Error("loadout "+store?.[id]);
    const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
    g=new Is(app,Oc(learned),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
@@ -38,14 +41,20 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    g.walk.walkable=g.walk.lineClear=()=>true;
    const e=boss?g.spawnBoss(boss,g.player.x+26,g.player.y):g.spawnEnemy("lunatic",g.mobHp,false,{x:g.player.x+26,y:g.player.y});
    e.hp=e.maxHp=1e9;
+   if(key==="RK_RUNEMASTERY"||key==="GC_RESEARCHNEWPOISON"){
+     if(key==="RK_RUNEMASTERY"?!g.survivorRunes?.has(12731):load.survivorConsumables.research!==max)throw Error("item rank");
+     result.push([key,"selection"]);continue;
+   }
+   if(g.survivorPermanentSkills.has(id)){
+     if(!upperActive(g,key)||g.survivorRenewalBuffs.get(id).until!==Infinity||g.survivorCanAttack(g.weapons.find(w=>w.id===id)))throw Error("persistent");
+     if(!cap)result.push([key,"permanent"]);continue;
+   }
    if(kind==="upperPassive"){
      const [field,n]=Object.entries(upperBuff[key])[0];
      if(!(g.stats.ext.upper?.[field]>=n*max))throw Error("passive "+field);
      result.push([key,"passive"]);continue;
    }
-   const chain=upperChains.find(a=>a.includes(key));
-   const openers=chain?chain.slice(0,chain.indexOf(key)):["GC_CROSSRIPPERSLASHER","SHC_IMPACT_CRATER"].includes(key)?["GC_ROLLINGCUTTER"]:[];
-   for(const name of [...openers,key])if(!g.weapons.some(w=>w.id===upperId(name)))g.addWeapon(upperId(name),false);
+   if(!g.weapons.some(w=>w.id===id))g.addWeapon(id,false);
    const w=g.weapons.find(w=>w.id===id);
    if(!w||survivorBaseSkillRank(g,w)!==max)throw Error("rank");
    const cost=survivorRenewalValue(skill.cost,max),gain=survivorRenewalValue(skill.gain,max)+(/^WH_(SOLID|FLAME|DEEPBLIND|SWIFT)TRAP$/.test(key)&&load.survivorPassiveRanks.ro_wh_advanced_trap>=3?1:0);
@@ -61,6 +70,11 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      const second=g.spawnEnemy("lunatic",g.mobHp,false,{x:e.x+3,y:e.y});
      second.hp=second.maxHp=1e9;
      }
+   }
+   if(key==="GC_POISONSMOKE"){
+     const jobs=[];g.schedule=(delay,fn)=>jobs.push([delay,fn]);g.rebuildGrid();
+     if(!w.fire(g,{kind:"enemy",e})||!jobs.some(([t])=>t===8+max*2))throw Error("poison cloud");
+     result.push([key,"cloud"]);continue;
    }
    const original=g.damageEnemy.bind(g);
    let hit=0,casts=0,damage=0,attempts=0;
@@ -84,6 +98,10 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      const immune=boss&&survivorOriginalHitElement(g,e,{src:id,element:skill.element?.toLowerCase(),survivorAttackKind:skill.magic?"magic":"weapon"})===0&&skill.element&&skill.element!=="Weapon";
      if(immune&&skill.magic&&hit)throw Error("element immunity");
      done=casts>0&&(kind==="attack"?hit>0||immune&&attempts>0:skill.control?!!e.upperEffects?.[key]:upperActive(g,key));
+   }
+   if(key==="GC_DARKCROW"&&done){
+     for(let i=0;i<12&&!e.upperCrow;i++)g.tick(1/30);
+     if(e.upperCrow?.rank!==max||Math.abs(e.upperCrow.until-g.time-20)>.04)throw Error("wound "+JSON.stringify(e.upperCrow)+" hits "+hit);
    }
    if(!done)throw Error("no effect "+casts+" "+hit+" "+g.time+" "+g.state+" "+survivorAP(g));
    if(cap){

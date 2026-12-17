@@ -23,12 +23,12 @@ export function twWeaponAtk({base,primary,level,refineAtk=0,overrefineAtk=0,extr
  const rolled=critical||maximize?hi:lo+Math.min(hi-lo,floor(roll*(hi-lo+1)));
  return {lo,hi,rolled,damage:twSize(rolled+refineAtk+(bow||level===5?0:overrefineAtk)+extra,size)+arrowAtk};
 }
-export function twPhysical({patk=0,crate=0,statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAtk=0,hand="right",statusElement=1,element=1,race=0,size=0,targetElement=0,enemyClass=0,atkRate=0,rearSkillRate=1,resistSize=0,resistClass=0,resistAttackElement=0,resistTargetElement=0,resistRace=0,resistRange=0,resistCritical=0,ammoAtk=0,rangeRate=0,criticalRate=0,critical=false,skillRatio=1,hardDef=0,softDef=0,ignoreHardDefRate=0,skillEquipRate=0,skillBuffRate=0,handMastery=1,constant=0,ignoreDefense=false}){
- const values=[patk,crate,statusAtk,weaponAtk,equipAtk,masteryAtk,strongAtk,statusElement,element,race,size,targetElement,enemyClass,atkRate,rearSkillRate,resistSize,resistClass,resistAttackElement,resistTargetElement,resistRace,resistRange,resistCritical,ammoAtk,rangeRate,criticalRate,skillRatio,hardDef,softDef,ignoreHardDefRate,skillEquipRate,skillBuffRate,handMastery,constant];
+export function twPhysical({weaponExtraRate=0,patk=0,crate=0,statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAtk=0,hand="right",statusElement=1,element=1,race=0,size=0,targetElement=0,enemyClass=0,atkRate=0,rearSkillRate=1,resistSize=0,resistClass=0,resistAttackElement=0,resistTargetElement=0,resistRace=0,resistRange=0,resistCritical=0,ammoAtk=0,rangeRate=0,criticalRate=0,critical=false,skillRatio=1,hardDef=0,softDef=0,ignoreHardDefRate=0,skillEquipRate=0,skillBuffRate=0,handMastery=1,constant=0,ignoreDefense=false}){
+ const values=[weaponExtraRate,patk,crate,statusAtk,weaponAtk,equipAtk,masteryAtk,strongAtk,statusElement,element,race,size,targetElement,enemyClass,atkRate,rearSkillRate,resistSize,resistClass,resistAttackElement,resistTargetElement,resistRace,resistRange,resistCritical,ammoAtk,rangeRate,criticalRate,skillRatio,hardDef,softDef,ignoreHardDefRate,skillEquipRate,skillBuffRate,handMastery,constant];
  if(!values.every(Number.isFinite)||!["right","left"].includes(hand)||element<0||statusElement<0||hardDef<0)return null;
  const crit=critical&&hand==="right";
  const front=twRate(statusAtk*(hand==="right"?2:1),statusElement)+masteryAtk+strongAtk;
- const base=weaponAtk+equipAtk;
+ const base=twRate(weaponAtk,1+weaponExtraRate)+equipAtk;
  const cardRate=(1+race/100)*(1+size/100)*rearSkillRate*(1+targetElement/100)*(1+enemyClass/100);
  // TWRO PDF p.2–3: rear-only resistance precedes ammo and elemental affinity.
  const rearResist=(1-resistSize/100)*(1-resistClass/100)*(1-resistAttackElement/100)*(1-resistTargetElement/100);
@@ -123,4 +123,12 @@ export function twMonsterPhysicalResistance({frontAtk,rearAtk,resistRace=0,resis
  rear=twRate(rear,rearElement);
  const total=twRate(front+rear,(critical?reduction(resistCritical):reduction(resistRace))*(ranged?reduction(resistRange):1));
  return {front,rear,total};
+}
+
+// TW case 4. Each hand rolls independently. Only the rear card branch
+// receives EDP's multiplier, never status ATK or the parallel ATK% term.
+export function twEdpModifiers(rank,source,fire,poisonRate,fireRate){
+ const active=rank>0&&!["ro_tf_sprinklesand","sand_attack","ro_as_splasher","ro_asc_meteorassault","grimtooth","venom_knife"].includes(source);
+ return {multiplier:active?(250+30*rank)/100:1,
+   weaponExtraRate:fire?.2*fireRate:active?.25*poisonRate:0};
 }
