@@ -1063,3 +1063,24 @@ test("Renewal skill weapons follow pinned refine thresholds 0 through 20",()=>{
  assert.deepEqual(at(510009,21).skills,{});
  assert.deepEqual(at(1101,15).skills,{});
 });
+
+import {regionalGear} from "./survivor-renewal-stats.mjs";
+test("regional effects respect refine thresholds and reject changed source scripts",()=>{
+ const byId=new Map(Object.values(items.items).map(row=>[row.Id,row]));
+ const notes=load("./survivor-regional-gear.json");
+ assert.equal(Object.keys(notes).length,47);
+ const c={job:"knight",level:99,stats:{agi:100}};
+ for(const id of Object.keys(notes).map(Number)){
+   const row=byId.get(id);
+   assert.ok(row,id);
+   assert.deepEqual(regionalGear({...row,Script:"unknown"},12,c),{});
+   for(let r=0;r<=20;r++){
+     const bonus=regionalGear(row,r,c);
+     if(id===1191)assert.equal(bonus.aspdFlat,Math.floor(r/2));
+     if(id===15378)assert.equal(bonus.def,r>=9?150:r>=7?100:0);
+     if(id===15379)assert.equal(bonus.criticalDamage,r>=9?10:0);
+     if(id===15089)assert.equal(bonus.delay,r>=7?5:3);
+     if(id===15046)assert.equal(bonus.maxHpRate,r>=9?25:0);
+   }
+ }
+});

@@ -162,9 +162,17 @@ export function auditArtifacts(q,app,events){
     assert.equal(game.stats.ext.runDrop,1);
     game.runItems.slots.clear();
     use("b_plenty",Array(12).fill(.15));
-    use("g_avarice",Array(10).fill(15));
+    for(const [points,pct] of [[10,7],[15,10],[20,13]]){
+      use("g_avarice",[points]);
+      assert.equal(game.stats.ext.artifactDrop,pct/100);
+      assert.ok(q.Rs.g_avarice.text(points).includes("掉寶率 +"+pct+"%"));
+    }
+    use("g_avarice",Array(4).fill(15));
     assert.equal(sample().drop,1.4);
+    use("g_avarice",Array(10).fill(15));
+    assert.equal(sample().drop,2);
     use("g_avarice",Array(20).fill(15));
+    assert.equal(sample().drop,2);
     assert.equal(game.stats.ext.runDrop,1);
     const previous=game.stats.zenyMult;
     for(const id of ["p_discovery","e_surprise"])assert.ok(game.chestOpts().banished.has(id));

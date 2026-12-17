@@ -154,7 +154,7 @@ function survivorAttackCard(id) {
   const skill = survivorRenewal[id];
   return !!skill && (skill.kind === "attack" || (skill.kind === "native" && survivorNativeAttackIds.has(id)));
 }
-// One map cell = one metre. Keep the native area curve (including card soft caps).
+// One map cell = one metre. Apply the combined area limit before converting to metres.
 function survivorAreaScale(game, source) {
   const global = game.stats?.areaMult ?? 1;
   const weapon = source?.mod ? source : game.weapons?.find(w =>
@@ -1072,7 +1072,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     case "heal": {
       const power = Math.floor(((game.charExp?.level ?? 1) + game.stats.int) / 5) * 3 * rank + game.stats.matk;
       if (target?.def.undead) game.damageEnemy(target, power / 2, {src: weapon.id, element: "holy"});
-      else if (game.hp < game.stats.maxHp) game.healPlayer(Math.floor(power*Math.round(100*(game.stats.ext?.renewalLoadout?.castHeal?.healRate??1))/100));
+      else if (game.hp < game.stats.maxHp) game.healPlayer(Math.floor(power*Math.round(100*(game.stats.ext?.renewalLoadout?.castHeal?.healRate??1)+(game.angelicUntil>game.time?20:0))/100));
       else return false;
       break;
     }
@@ -3967,8 +3967,8 @@ function survivorExtraTargetCount(weapon,game){
 function survivorConfigureAttackCards(weapon,skill,multi){
   const id=weapon.id;
   const allowed=new Set(weapon.upgradeAspects().filter(key=>key==="dmg"||key==="reach"));
-  // Match the 140 ms floor in survivorAllowsPaceCard even outside combat.
-  if([].concat(skill.delay??0).some(ms=>ms>140))allowed.add("cd");
+  // Action recovery is separate from removable after-cast delay.
+  if([].concat(skill.delay??0).some(ms=>ms>0))allowed.add("cd");
   if(["ro_gs_bullseye","ro_gs_cracker","ro_nj_issen","ro_bs_hammerfall","ro_pr_lexaeterna","stone_curse"].includes(id))
     allowed.delete("reach");
   if(multi)allowed.add("targets");
@@ -4068,19 +4068,19 @@ function survivorRenewalWeapon(id, skill, create) {
     const range = survivorRenewalValue(skill.range, survivorBaseSkillRank(game, weapon));
     if (id === "ground_drift" || id === "ro_gs_piercingshot") {
       const snakeEye = game.skillLevel?.("snake_eye") ?? 0;
-      return (Math.abs(range) + snakeEye) * 32 * (1 + (weapon.mod(game).reach ?? 0));
+      return (Math.abs(range) + snakeEye) * 32 * (game.stats.reachMult??1) * (1 + (weapon.mod(game).reach ?? 0));
     }
     if (id === "ro_gs_bullseye" || id === "ro_gs_cracker") {
       return Math.abs(range) * 32;
     }
     if (id === "ro_nj_issen") return Math.abs(range)*32;
     if (id === "brandish_spear" || Object.hasOwn(survivorKickStances,id)) {
-      return Math.abs(range)*32*(1+(weapon.mod(game).reach??0));
+      return Math.abs(range)*32*(game.stats.reachMult??1)*(1+(weapon.mod(game).reach??0));
     }
     if (id === "blitz_beat") return (range + (game.stats.ext?.renewalVultureRank ?? 0)) * 32;
     if (id === "beast_strafing") return (Math.abs(range)+(game.stats.ext?.renewalVultureRank??0))*32;
     if(id==="ro_bs_hammerfall" || id==="ro_pr_lexaeterna" || id==="stone_curse")return range*32;
-    return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (1 + (weapon.mod(game).reach ?? 0));
+    return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (game.stats.reachMult??1) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
     if(game.survivorPermanentSkills?.has(id))return null;
@@ -4485,21 +4485,34 @@ function survivorIndependentCooldown(game,weapon){
   const skill=survivorRenewal[weapon.id];
   return Math.max(0,survivorRenewalValue(skill?.cd,survivorBaseSkillRank(game,weapon))+(game.stats?.ext?.renewalLoadout?.skillWeapons?.cooldowns?.[skill?.key]??0))/1000;
 }
-function survivorSkillSharedDelay(game,weapon){
+function survivorDelayRate(game,weapon,delta=0){
+  const ext=game.stats?.ext;
+  return Math.max(0,Math.min(1,(weapon.mod(game).cd??0)+(game.stats.haste??0)/5+delta+
+    (ext?.songDelay??0)+(ext?.renewalLoadout?.skillWeapons?.delay??0)/100+(ext?.newPoison===12723?.1:0)));
+}
+function survivorSkillSharedDelay(game,weapon,delta=0){
   const skill=survivorRenewal[weapon.id];
   if(!skill)return 0;
   const base=Math.max(0,survivorRenewalValue(skill.delay,survivorBaseSkillRank(game,weapon)))/1000;
-  const cardRate=Math.max(0,weapon.mod(game).cd??0);
-  return base*survivorSpiritDelayMultiplier(game,weapon.id)*Math.max(0,1-(game.stats.ext?.songDelay??0)-(game.stats.ext?.renewalLoadout?.skillWeapons?.delay??0)/100-(game.stats.ext?.newPoison===12723?.1:0))/(1+cardRate);
+  return base*survivorSpiritDelayMultiplier(game,weapon.id)*(1-survivorDelayRate(game,weapon,delta));
 }
 function survivorAllowsPaceCard(game,weapon){
   if(!game)return true;
   if(weapon.id===game.basicAttack){
     const base=game.stats.ext?.renewalDerived?.equipmentAspd;
-    if(!Number.isFinite(base))return false;
-    return survivorRunAspdRate(game)<survivorRunAspdCap;
+    return Number.isFinite(base)&&survivorRunAspdRate(game)<survivorRunAspdCap;
   }
-  return !survivorRenewal[weapon.id]||survivorSkillSharedDelay(game,weapon)>.14+1e-9;
+  return !!survivorRenewal[weapon.id]&&survivorSkillSharedDelay(game,weapon)>1e-9;
+}
+function survivorRunAspect(game,w,key){
+  const stats=game.stats,up=game.sharedUpgrades?.(w)?.up??w.up??{};
+  if(key==="area")return (stats.areaRun??0)+(game.skillMod?.(w.id)?.areaRun??0)+(up.area??0);
+  return (stats.reachMult??1)-1-(stats.reachBase??0)+(up.reach??0);
+}
+function survivorCappedAspect(game,w,key){
+  if(key==="cd")return !survivorAllowsPaceCard(game,w);
+  if(key==="area"||key==="reach")return survivorRunAspect(game,w,key)>=(key==="area"?3:1.5)-1e-9;
+  return false;
 }
 function survivorAspectCaps(game,id){
   if(!survivorNormalRun(game))return;
@@ -4530,8 +4543,8 @@ function survivorWrapPaceCards(weapon){
       const blocked=soloBlockedAspects(caps,history,args[1]?[args[1]]:[]);
       args[5]=new Set([...(args[5]??[]),...blocked]);
     }
-    if(args[6]&&!survivorAllowsPaceCard(args[6],this)){
-      args[5]=new Set([...(args[5]??[]),"cd"]);
+    if(game)for(const key of ["cd","area","reach"]){
+      if(survivorCappedAspect(game,this,key))args[5]=new Set([...(args[5]??[]),key]);
     }
     return original.apply(this,args);
   };

@@ -1334,14 +1334,34 @@ function verifyStartingCombatAndMonsterStats() {
       const {equipmentIds,cardIds,mainWeapon,offhandWeapon,...loadout}=stats.ext.renewalLoadout;
       return structuredClone({loadout,stats:["str","agi","vit","int","dex","luk","atk","def","flee","maxHp","critChance"].map(k=>stats[k])});
     };
+    const regionalNotes=JSON.parse(readFileSync(new URL("./survivor-regional-gear.json",import.meta.url)));
+    assert.equal(Object.keys(regionalNotes).length,47);
+    for(const [id,note] of Object.entries(regionalNotes)){
+      assert.ok(manifest.items[id].description.includes(note),id);
+      assert.ok(wiki.gear[id].desc.includes(note),id);
+    }
     const unchanged=[];
     let scripts=0;
     function compareEffect(id,card){
       const def=q.Ae[id],row=card?q.survivorOriginalCards[card]:q.survivorOriginalEquipment[id];
       if(!row?.Script)return;
-      const character=structuredClone(forms.find(c=>q.Ao({...c,level:275},def)));
+      const regional=!card&&Object.hasOwn(regionalNotes,id);
+      const character=structuredClone(forms.find(c=>q.Ao({...c,level:275},def)&&(!regional||![2421,2524].includes(id)||["wizard","hunter","priest","mage","archer","acolyte"].includes(c.job))));
       const item=gear(id);
+      if(regional){
+        item.refine=def.refineable===false?0:12;
+        Object.assign(character.stats,{str:100,agi:100,dex:100});
+      }
       character.level=275;character.equipped={};character.inventory=[item];
+      function probe(){
+        const snap=snapshot(character);
+        if(regional){
+          const current=q.K5(character);
+          snap.derived=current.ext.renewalDerived;
+          snap.conditional=current.ext.renewalConditional;
+        }
+        return snap;
+      }
       q.X5(character,item.uid,def.slot);
       assert.ok(Object.values(character.equipped).includes(item.uid),"Equip effect fixture "+id);
       let before;
@@ -1351,10 +1371,10 @@ function verifyStartingCombatAndMonsterStats() {
         assert.equal(q.vb(character,item.uid,0,card),null);
       }else{
         const script=row.Script;
-        try{row.Script="";before=snapshot(character)}finally{row.Script=script}
+        try{row.Script="";before=probe()}finally{row.Script=script}
       }
       scripts++;
-      if(isDeepStrictEqual(before,snapshot(character)))unchanged.push(card??id);
+      if(isDeepStrictEqual(before,probe()))unchanged.push(card??id);
     }
     for(const id of openGear)if(forms.some(c=>q.Ao({...c,level:275},q.Ae[id])))compareEffect(id);
     const noSlot=[];
@@ -1405,6 +1425,11 @@ function verifyStartingCombatAndMonsterStats() {
     for(const [item,key,rate] of [[q.survivorOriginalEquipment[1822],"MO_CHAINCOMBO",1.15],[q.survivorOriginalEquipment[1822],"MO_COMBOFINISH",1.2],[q.survivorOriginalCards[4335],"WZ_EARTHSPIKE",1.05]]){
       assert.equal(q.renewalEquipmentSkillDamageRate([item],key),rate);
       assert.equal(q.renewalEquipmentSkillDamageRate([item],"SM_BASH"),1);
+    }
+    for(const id of [1396,1734,13161,13313]){
+      assert.match(regionalNotes[id],/^特殊效果未開放/);
+      assert.ok(unchanged.includes(id));
+      conditional.add(id);
     }
     const notes=JSON.parse(readFileSync(new URL("./survivor-map-card-notes.json",import.meta.url)));
     const deferredCards=unchanged.filter(id=>notes[id]?.startsWith("原版效果（未全數實裝）"));
@@ -1739,7 +1764,7 @@ function verifyStartingCombatAndMonsterStats() {
       weapon.mod=g=>({...mod(g),cd:.3});
       const rows=new Map(q.survivorTimingRows(game,weapon));
       assert.equal(rows.get("獨立延遲"),"無");
-      assert.equal(rows.get("共通延遲"),"1.4 秒 → 1.077 秒");
+      assert.equal(rows.get("共通延遲"),"1.4 秒 → 0.98 秒");
       game.time=10;
       game.survivorAttackReadyAt=11.4;game.survivorRecoverySpan=1.4;
       weapon.waiting=false;weapon.timer=0;weapon.cdTotal=0;
@@ -2903,6 +2928,17 @@ function verifyChestPool(){
       assert.equal(q.survivorChooseChestCard(game,[{item,slot:q.Rs[item].slot}]),null);
       assert.equal(game.banishedItems.has(item),false);
     }
+    const skill=game.configureWeapon(q.we.magnum.create());
+    game.weapons.push(skill);
+    assert.ok(q.survivorAllowsPaceCard(game,skill));
+    assert.ok(game.rollChest().some(c=>hasteIds.includes(c.item)));
+    assert.equal(q.survivorChooseLevelCard(game,[cd,dmg]),dmg);
+    const independent=skill.finalCooldown(game);
+    skill.up.cd=.5;
+    assert.equal(q.survivorAllowsPaceCard(game,skill),false);
+    assert.deepEqual(game.rollChest(),[]);
+    assert.equal(skill.finalCooldown(game),independent);
+    game.weapons.pop();
     game.stats.haste=oldHaste;
     assert.ok(game.rollChest().length);
     for(const id of hasteIds)all[id]={banned:true,cap:null};
@@ -3712,7 +3748,15 @@ function verifyAttack(game, skill, id, rank, extended = false) {
     sampleStatus();
   };
   sampleStatus();
-  for (let frame = 0; frame < 450 && !affected(); frame++) tick();
+  // Reproducible hit rolls for the ten independent Desperado pulses.
+  const originalRandom=Math.random;
+  let seed=12345;
+  try {
+    if(id==="desperado")Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    for (let frame = 0; frame < 450 && !affected(); frame++) tick();
+  } finally {
+    Math.random=originalRandom;
+  }
   assert.ok(affected(), "no damage or poison under the activation conditions");
   const observation = {fixture: monster, observation: "until-first-effective-tick", damage, hits: [...hits],
     targets: enemies.map(enemy => ({hpLoss: 1e7 - enemy.hp, poisonCount: enemy.poisons.size, renewalPoisonUntil: enemy.survivorPoisonEnd ?? 0})),

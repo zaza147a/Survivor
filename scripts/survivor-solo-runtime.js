@@ -275,9 +275,10 @@ function survivorFreeCardActions(game) {
 function survivorChooseLevelCard(game, hand) {
   const rules = soloRules(survivorUi.preferences, game.classDef.id);
   // A saved hand may predate the cap. Keep mixed upgrades with other useful parts.
-  const capped = card => card.id===game.basicAttack && card.upgrade
-    && (card.upgrade.parts??[card.upgrade]).every(part=>part.aspect==="cd")
-    && !survivorAllowsPaceCard(game,card);
+  const capped=card=>{
+    const w=game.weapons?.find(row=>row.id===card.id);
+    return w&&card.upgrade&&(card.upgrade.parts??[card.upgrade]).every(part=>survivorCappedAspect(game,w,part.aspect));
+  };
   return chooseSoloBuild(hand, {
     allows: card => !capped(card) && survivorWithinAspectCaps(game,card) && survivorLevelCard(game,card.id) && !survivorBanned(game, card.id)
       && soloAllowsSkill(rules, survivorPriorityId(card.id, game), card.rank),
@@ -406,7 +407,7 @@ function survivorAspectEditor(job,id,name,save){
   const weapon=we[id]?.create?.();
   const basic=id.startsWith("atk_"),ranged=survivorProjectileBasics.has(id);
   const labels={dmg:"傷害",count:"數量",targets:"目標數",area:basic?(ranged?"範圍（彈射）":"範圍（濺射）"):"範圍",
-    reach:basic?"近戰攻擊範圍（距離）":"射程",cd:basic?"攻擊速度加成":"冷卻縮減（共通延遲）",cast:"詠唱",duration:"持續時間",speed:"速度"};
+    reach:basic?"近戰攻擊範圍（距離）":"射程",cd:basic?"攻擊速度加成":"共通延遲減免",cast:"詠唱",duration:"持續時間",speed:"速度"};
   const available=[...new Set(weapon?.upgradeAspects?.()??[])].filter(a=>labels[a]);
   if(!available.length)return null;
   const panel=document.createElement("details");
@@ -665,9 +666,12 @@ function survivorChestBans(game) {
   if(ext?.chestCritical>=200)bans.add("e_critdmg");
   if(ext?.runDrop>=1)for(const id of ["p_discovery","e_surprise"])bans.add(id);
 
-  const basic=game.weapons?.find(w=>w.id===game.basicAttack);
-  if(basic && !survivorAllowsPaceCard(game,basic)){
-    for(const item of Object.values(Rs))if(item.curve==="haste")bans.add(item.id);
+  const active=(game.weapons??[]).filter(w=>w.id===game.basicAttack||
+    (survivorAttackCard(w.id)&&!game.survivorPermanentSkills?.has(w.id)));
+  if(active.length){
+    for(const [key,ids] of [["cd",["p_cd","b_cd"]],["area",["p_area","e_area","b_area"]],["reach",["p_reach","b_reach"]]]){
+      if(active.every(w=>survivorCappedAspect(game,w,key)))for(const id of ids)bans.add(id);
+    }
   }
   return bans;
 }
@@ -1175,6 +1179,68 @@ function survivorBuffDescription(game,buff){
  const left=s.key==="ST_REJECTSWORD"?" · 反擊剩餘 "+(game.highReject??0)+" 次":"";
  return survivorRenewalDescription(id,rank)+left;
 }
+function survivorAspectPreview(g,w,upgrade){
+  const parts=new Map();
+  for(const p of upgrade.parts??[upgrade]){
+    const key=p.effect??p.aspect;
+    parts.set(key,{...p,amount:p.amount+(parts.get(key)?.amount??0)});
+  }
+  return [...parts.values()].map(p=>{
+    const key=p.aspect;
+    const pct=x=>"+"+Number((x*100).toFixed(2))+"%";
+    if(key==="cd"&&w.id!==g.basicAttack){
+      const rate=survivorDelayRate(g,w),seconds=x=>Number(survivorSkillSharedDelay(g,w,x).toFixed(3))+" 秒";
+      return pct(rate)+" → "+pct(Math.min(1,rate+p.amount))+" 共通延遲減免（"+seconds(0)+" → "+seconds(p.amount)+"）";
+    }
+    if(key==="reach"||key==="area"){
+      const cap=key==="reach"?1.5:3,base=Math.min(cap,survivorRunAspect(g,w,key));
+      return pct(base)+" → "+pct(Math.min(cap,base+p.amount))+(key==="reach"?" 攻擊距離":" 範圍");
+    }
+    return WL(p,k=>[w.up[k],0],w.countUnit(),w.speedKey(),w.durNote,w.id===g.basicAttack?survivorRunAspdRate(g):null);
+  }).join(" · ");
+}
+function survivorUpgradeSummary(game,w,mods){
+  return (w?.upgradeSummary?.(mods)??[]).map(row=>{
+    const key=row.aspect,pct=x=>"+"+Number((100*x).toFixed(2))+"%";
+    if(key==="cd")return {...row,text:w.id===game.basicAttack?
+      pct(survivorRunAspdRate(game)/100)+" 攻擊速度加成":pct(survivorDelayRate(game,w))+" 共通延遲減免"};
+    if(key==="area"||key==="reach")return {...row,text:pct(Math.min(key==="area"?3:1.5,survivorRunAspect(game,w,key)))+(key==="area"?" 範圍":" 攻擊距離")};
+    return row;
+  });
+}
+function survivorChestText(game,item,vals,value){
+  const id=item.id,stats=game.stats;
+  const pct=x=>"+"+Number((100*x).toFixed(2))+"%";
+  const n=value??0;
+  const result=so.itemText(item,vals,value).split(" · ");
+  const shared={
+    p_dmg:["傷害",stats.ext?.chestDamage,300],e_dmg:["傷害",stats.ext?.chestDamage,300],b_dmg:["傷害",stats.ext?.chestDamage,300],
+    e_critdmg:["暴擊傷害",stats.ext?.chestCritical,200],p_discovery:["掉寶率",100*(stats.ext?.runDrop??0),100],
+    e_surprise:["掉寶率",100*(stats.ext?.runDrop??0),100],b_plenty:["掉寶率",100*(stats.ext?.runDrop??0),100]
+  }[id];
+  if(shared){
+    const [label,current,cap]=shared;
+    const rate=Math.min(cap,(current??0)+n*100)/100;
+    result[0]=label+" "+pct(rate)+"（共用上限 "+cap+"%）";
+  }
+  if(["p_cd","b_cd"].includes(id)){
+    const rows=[];
+    for(const w of game.weapons??[]){
+      if(w.id===game.basicAttack)rows.push("普攻速度 "+pct(Math.min(.5,survivorRunAspdRate(game)/100+n/5)));
+      else if(survivorAttackCard(w.id)&&survivorRenewalValue(survivorRenewal[w.id]?.delay,survivorBaseSkillRank(game,w))>0)
+        rows.push(survivorRenewal[w.id].name+" 共通延遲 "+Number(survivorSkillSharedDelay(game,w,n/5).toFixed(3))+" 秒");
+    }
+    if(rows.length)return rows;
+  }
+  if(/^[peb]_(area|reach)$/.test(id)){
+    const area=id.endsWith("area"),key=area?"area":"reach";
+    const rows=(game.weapons??[]).filter(w=>w.id===game.basicAttack||survivorAttackCard(w.id))
+      .map(w=>(w.id===game.basicAttack?"普攻":survivorRenewal[w.id]?.name??w.id)+(area?" 範圍 ":" 攻擊距離 ")+pct(Math.min(area?3:1.5,survivorRunAspect(game,w,key)+n)));
+    if(rows.length)return rows;
+    return [(area?"範圍 ":"攻擊距離 ")+pct(Math.min(area?3:1.5,(area?stats.areaRun??0:(stats.reachMult??1)-1-(stats.reachBase??0))+n))];
+  }
+  return result;
+}
 function survivorBattleSkillTip(game,id){
   const s=survivorRenewal[id],w=game.weapons.find(v=>v.id===id);
   const rank=w?survivorBaseSkillRank(game,w):Math.min(s.rank,Math.max(1,game.loadout?.survivorPassiveRanks?.[id]??game.passiveRank?.get(id)??1));
@@ -1197,7 +1263,7 @@ function survivorBattleSkillTip(game,id){
     if(boost!==1)rows.push(["傷害加成",go(boost-1)]);
     if(survivorSkillCanCrit(id))rows.push(["暴擊",go(game.stats.critChance+(mod.hit?.critBonus??0))]);
   }
-  const upgrades=w?.upgradeSummary?.(game.skillMod(id,false))??[];
+  const upgrades=survivorUpgradeSummary(game,w,game.skillMod(id,false));
   return '<div class="st-head">'+(icon?'<img src="'+icon+'">':'')+'<div><b>'+s.name+'</b><small>技能 Lv.'+rank+' · 局內 Lv.'+game.skillLevel(id)+'</small></div></div>'+
    '<div class="st-desc">'+desc+'</div><div class="st-rows">'+rows.map(([k,v])=>'<span>'+k+'</span><b>'+v+'</b>').join("")+'</div>'+
    (w&&survivorSpreadKind(game,{src:id})==="echo"?'<div class="st-note">魔力回響 · 0.35 秒後對周圍其他敵人造成 50% 傷害</div>':'')+
@@ -1223,6 +1289,7 @@ function survivorTimingRows(game,weapon){
   const delay=survivorSkillSharedDelay(game,weapon);
   const independent=weapon.finalCooldown(game);
   const rows=[["技能等級","Lv "+rank],["施放類型",survivorUsesSupportChannel(weapon.id)?"獨立輔助（最短 0.3 秒）":"與普攻共用"]];
+  if(baseDelay>0)rows.push(["共通延遲減免",Number((100*survivorDelayRate(game,weapon)).toFixed(2))+"%"]);
   if(skill.cost)rows.push(["AP 消耗",survivorRenewalValue(skill.cost,rank)]);
   if(skill.gain)rows.push(["AP 回復","+"+(survivorRenewalValue(skill.gain,rank)+(windhawkFields.has(skill.key)&&windhawkMastery(game)>=3?1:0))]);
   if(cast>0||skill.cast||skill.fixed){

@@ -46,7 +46,7 @@
       capped:points=>values(points).every(([,n,max])=>n>=max)
     };
   }
-  register("g_avarice","貪婪神器",2630,[["zeny",60,Infinity],["drop",40,100]]);
+  register("g_avarice","貪婪神器",2630,[["zeny",60,Infinity],["drop",100,100]]);
   register("g_war","戰爭神器",1530,[["dmg",115,230],["crit",4,6]]);
   register("g_executioner","處刑神器",1413,[["dmg",100,200],["crit",10,15],["critical",14,20]]);
   register("g_might","力量神器",2629,[["dmg",100,200],["str",15,30],["hit",10,20]]);

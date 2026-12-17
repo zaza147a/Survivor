@@ -805,7 +805,7 @@ export function renewalEffectiveWeaponStatusRates(rates,items,stats){
  const result={...rates};
  if(!(stats?.str>=95))return result;
  for(const item of items??[]){
-  if(item?.Id===1371&&item.Type==="Weapon"&&item.Script?.replace(/\s/g,"")==="bonusbAspdRate,-40;bonusbUseSPrate,100;if(readparam(bStr)>=95){bonusbBaseAtk,340;bonus2bAddEff,Eff_Stun,3000;bonusbBreakArmorRate,500;}")result.stun=(result.stun??0)+3000;
+  if((item?.Id===1371||item?.Id===1370)&&item.Type==="Weapon"&&item.Script?.replace(/\s/g,"")==="bonusbAspdRate,-40;bonusbUseSPrate,100;if(readparam(bStr)>=95){bonusbBaseAtk,340;bonus2bAddEff,Eff_Stun,3000;bonusbBreakArmorRate,500;}")result.stun=(result.stun??0)+3000;
  }
  return result;
 }
@@ -905,8 +905,8 @@ export function renewalConditionalEquipmentBonuses(item,stats){
   rest=rest.slice(c[0].length).trim();
  }
  for(const c of pending){
-  const m=/^bonus\s+(bBaseAtk|bHit)\s*,\s*(-?\d+)$/.exec(c);
-  if(m){const key=m[1]==="bBaseAtk"?"baseAtk":"hit";effects[key]=(effects[key]??0)+Number(m[2]);}
+  const m=/^bonus\s+(bBaseAtk|bHit|bFlee|bCritical)\s*,\s*(-?\d+)$/.exec(c);
+  if(m){const key={bBaseAtk:"baseAtk",bHit:"hit",bFlee:"flee",bCritical:"critical"}[m[1]];effects[key]=(effects[key]??0)+Number(m[2]);}
  }
  return effects;
 }
@@ -1106,4 +1106,108 @@ export function renewalGearMovementRate(items){
  // rAthena battle.cpp, resistance precedes hard DEF/MDEF.
 export function traitResistanceDamage(damage,resistance){
   return resistance>0?damage-Math.trunc(damage*.8*resistance/(resistance+400)):damage;
+}
+
+const regionalScripts={
+ "1175": "bonusbCritical,10;if(readparam(bStr)>=80)bonusbBreakArmorRate,500;",
+ "1191": "bonusbAspd,(getrefine()/2);",
+ "1370": "bonusbAspdRate,-40;bonusbUseSPrate,100;if(readparam(bStr)>=95){bonusbBaseAtk,340;bonus2bAddEff,Eff_Stun,3000;bonusbBreakArmorRate,500;}",
+ "1396": "bonusbUnbreakableWeapon;bonus2bAddRace,RC_Player_Human,40;bonus2bAddRace,RC_Player_Doram,40;bonus2bIgnoreDefRaceRate,RC_Player_Human,30;bonus2bIgnoreDefRaceRate,RC_Player_Doram,30;.@r=getrefine();if(.@r>=6){bonus2bSkillAtk,\"NC_AXEBOOMERANG\",80;bonus2bSkillAtk,\"NC_POWERSWING\",80;}if(.@r>=9){bonus2bAddRace,RC_Player_Human,60;bonus2bAddRace,RC_Player_Doram,60;}",
+ "1436": "bonus2bAddRace,RC_Player_Human,60;bonus2bAddRace,RC_Player_Doram,60;.@r=getrefine();if(.@r>=6){bonus2bSkillAtk,\"RK_HUNDREDSPEAR\",80;bonus2bSkillAtk,\"LG_PINPOINTATTACK\",80;}if(.@r>=9){bonus2bAddRace,RC_Player_Human,30;bonus2bAddRace,RC_Player_Doram,30;}",
+ "1586": "bonusbHealPower,5+BaseLevel/10;if(getrefine()>=6){bonus2bSkillCooldown,\"AB_LAUDAAGNUS\",-3000;bonus2bSkillCooldown,\"AB_LAUDARAMUS\",-3000;bonus2bSkillCooldown,\"AB_CLEARANCE\",-10000;bonus2bSkillUseSP,\"AB_LAUDAAGNUS\",-60;bonus2bSkillUseSP,\"AB_LAUDARAMUS\",-60;bonus2bSkillUseSP,\"AB_CLEARANCE\",-60;}",
+ "1587": ".@r=getrefine();bonus2bAddRace,RC_Player_Human,80+.@r;bonus2bAddRace,RC_Player_Doram,80+.@r;bonus2bIgnoreDefRaceRate,RC_Player_Human,30;bonus2bIgnoreDefRaceRate,RC_Player_Doram,30;if(.@r>8){autobonus\"{bonusbBaseAtk,200;}\",30,3000,BF_WEAPON,\"{specialeffect2EF_BASH3D;}\";}",
+ "1734": "bonus2bAddMonsterDropItem,1753,200;",
+ "1814": "bonusbAspdRate,12;",
+ "2049": ".@r=getrefine();bonusbInt,7;bonusbMatkRate,.@r/2;bonusbUnbreakableWeapon;if(.@r>=9).@val=15;elseif(.@r>=7).@val=5;if(.@r>=11)bonus2bSubSize,Size_All,20;if(.@r>=13)bonusbDelayrate,-15;bonus2bMagicAtkEle,Ele_Fire,.@val;bonus2bMagicAtkEle,Ele_Earth,.@val;bonus2bMagicAtkEle,Ele_Water,.@val;bonus2bMagicAtkEle,Ele_Holy,.@val;",
+ "2134": ".@r=getrefine();bonusbMdef,3;if(.@r<11){autobonus2\"{bonusbShortWeaponDamageReturn,(\"+.@r+\"*3);}\",10,5000,BF_WEAPON,\"{specialeffect2EF_GUARD;}\";}else{autobonus2\"{bonusbShortWeaponDamageReturn,30;}\",10,1000*(5+(.@r-10)/2),BF_WEAPON,\"{specialeffect2EF_GUARD;}\";}",
+ "2357": "bonusbAllStats,1;bonusbUnbreakableArmor;if(BaseClass==Job_Mage||BaseClass==Job_Archer||BaseClass==Job_Acolyte)bonus2bResEff,Eff_Silence,5000;elseif(BaseClass==Job_Swordman||BaseClass==Job_Merchant||BaseClass==Job_Thief)bonus2bResEff,Eff_Stun,5000;",
+ "2386": "bonusbMaxHP,(BaseLevel*7);bonusbMaxSP,(BaseLevel/2);autobonus2\"{bonusbNoMagicDamage,100;}\",10,2000,BF_MAGIC,\"{specialeffect2EF_ENERGYCOAT;}\";if(BaseClass==Job_Mage||BaseClass==Job_Archer||BaseClass==Job_Acolyte)bonusbMdef,5;elseif(BaseClass==Job_Swordman||BaseClass==Job_Merchant||BaseClass==Job_Thief)bonusbDef,3;",
+ "2389": "bonusbMdef,2;autobonus\"{bonusbBaseAtk,20;}\",5,10000,BF_WEAPON,\"{specialeffect2EF_ENHANCE;}\";",
+ "2421": "bonusbUnbreakableShoes;if(BaseClass==Job_Mage||BaseClass==Job_Archer||BaseClass==Job_Acolyte)bonusbMaxHP,(BaseLevel*5);elseif(BaseClass==Job_Swordman||BaseClass==Job_Merchant||BaseClass==Job_Thief)bonusbMaxSP,(JobLevel*2);",
+ "2425": "bonusbAgi,(getrefine()>=9?3:1);",
+ "2433": "bonusbMaxHP,(BaseLevel*10);",
+ "2524": "bonusbUnbreakableGarment;.@r=getrefine();if(BaseClass==Job_Mage||BaseClass==Job_Archer||BaseClass==Job_Acolyte)bonusbFlee2,5+(min(.@r,10)*2);elseif(BaseClass==Job_Swordman||BaseClass==Job_Merchant||BaseClass==Job_Thief)bonusbShortWeaponDamageReturn,5+(min(.@r,10)*2);",
+ "2620": "if(readparam(bStr)>=90){bonusbHit,10;bonusbFlee,10;}if(readparam(bAgi)>=90){bonusbBaseAtk,10;bonusbCritical,10;}",
+ "2703": "bonusbDelayrate,-5;bonusbUseSPrate,5;",
+ "2743": "bonusbInt,2;bonusbDex,1;bonusbMdef,2;autobonus3\"{bonusbHealPower,20;}\",100,3000,\"AL_HEAL\",\"{specialeffect2EF_HEAL3;}\";autobonus3\"{bonusbHealPower,20;}\",100,3000,\"AM_POTIONPITCHER\",\"{specialeffect2EF_HEAL3;}\";autobonus3\"{bonusbHealPower,20;}\",100,3000,\"PR_SANCTUARY\",\"{specialeffect2EF_HEAL3;}\";",
+ "5808": ".@r=getrefine();bonus2bResEff,Eff_Stone,2000+(.@r*200);bonus2bResEff,Eff_Freeze,2000+(.@r*200);bonus2bResEff,Eff_Stun,2000+(.@r*200);",
+ "13061": ".@r=getrefine();bonus2bSkillAtk,\"SC_FATALMENACE\",30;if(.@r>=6){bonus2bSkillAtk,\"SC_FATALMENACE\",(.@r-5)*2;bonusbMatk,((.@r-5)*3);}",
+ "13107": "bonusbHit,readparam(bAgi)/10;bonusbAspdRate,readparam(bAgi)/14;",
+ "13146": ".@r=getrefine();bonusbAspdRate,10;bonusbLongAtkRate,(.@r/2)*5+(.@r>11?5:0);if(.@r>6){bonusbAspdRate,5;}if(.@r>8){bonus2bSkillAtk,\"RL_FIREDANCE\",25;}",
+ "13161": "bonusbBreakArmorRate,200;",
+ "13313": "bonus2bSkillAtk,\"KO_HUUMARANKA\",20;",
+ "13332": ".@r=getrefine();.@bonus=20;if(.@r>=7){bonusbLongAtkRate,10;}if(.@r>=9){.@bonus+=20;}bonus2bSkillAtk,\"KO_HUUMARANKA\",.@bonus;",
+ "13421": "autobonus\"{bonus2bSkillAtk,\\\"KN_BOWLINGBASH\\\",20;bonus2bSkillAtk,\\\"SM_BASH\\\",20;}\",5,15000,BF_WEAPON,\"{specialeffect2EF_ENHANCE;}\";",
+ "15046": "bonusbMdef,5;bonus2bSubRace,RC_Player_Doram,2;bonus2bSubRace,RC_Player_Human,2;.@r=getrefine();if(.@r>5){bonusbHealPower2,12;bonusbAddItemHealRate,12;}if(.@r>8){bonusbMaxHPrate,25;}",
+ "15089": ".@r=getrefine();bonusbAspdRate,3+((.@r>=7)?2:0);bonusbDelayrate,-3-((.@r>=7)?2:0);bonusbVariableCastrate,-3-((.@r>=7)?2:0);",
+ "15378": ".@r=getrefine();bonusbBaseAtk,100;if(.@r>=7)bonusbDef,100;if(.@r>=9)bonusbDef,50;",
+ "15379": ".@r=getrefine();bonusbBaseAtk,100;if(.@r>=7)bonusbBaseAtk,50;if(.@r>=9)bonusbCritAtkRate,10;",
+ "15380": ".@r=getrefine();bonusbMatk,100;if(.@r>=7)bonusbMatk,50;if(.@r>=9)bonusbMatk,25;",
+ "18145": ".@r=getrefine();.@bonus=5*(readparam(bDex)/20);if(.@r>=7){.@bonus+=10;}if(.@r>=9){bonus2bSkillAtk,\"AC_DOUBLE\",50;}bonus2bWeaponDamageRate,W_BOW,.@bonus;",
+ "18752": ".@r=getrefine();bonus2bHPLossRate,.@r,5000;bonus2bHPDrainRate,40,4+(.@r/2);bonus2bSPDrainRate,10,1+(.@r/3);",
+ "20935": "bonusbHit,10;.@r=getrefine();if(.@r>=7)bonusbHit,5;if(.@r>=9)bonusbHit,5;if(.@r>=11)bonusbDelayrate,-3;",
+ "20936": "bonusbCritical,5;.@r=getrefine();if(.@r>=7)bonusbCritical,5;if(.@r>=9)bonusbCritAtkRate,5;if(.@r>=11)bonusbAtkRate,3;",
+ "22199": ".@r=getrefine();bonusbAtkRate,2;if(.@r>=7)bonusbBaseAtk,25;if(.@r>=9)bonusbBaseAtk,15;",
+ "28240": ".@r=getrefine();bonusbAspdRate,10+(.@r>6?5:0);bonusbLongAtkRate,(.@r/2)*5+(.@r>11?5:0);if(.@r>8){bonusbCritAtkRate,15;}",
+ "28241": ".@r=getrefine();bonusbDex,2;bonusbAtkRate,2;bonusbLongAtkRate,(.@r/2)*5+(.@r>11?5:0);if(.@r>6){bonus2bSkillAtk,\"RL_R_TRIP\",20;}if(.@r>8){bonus2bSkillUseSPrate,\"RL_R_TRIP\",5;}",
+ "28242": ".@r=getrefine();bonusbSplashRange,1;bonusbMaxSPrate,2;bonusbLongAtkRate,(.@r/2)*5+(.@r>8?5:0);if(.@r>6){bonus2bSkillAtk,\"RL_BANISHING_BUSTER\",20;}if(.@r>11){bonus2bSkillUseSPrate,\"RL_BANISHING_BUSTER\",15;}",
+ "28243": ".@r=getrefine();bonusbDex,2;bonusbAtkRate,2;bonusbLongAtkRate,(.@r/2)*5;if(.@r>6){bonusbAspdRate,5;}if(.@r>8){bonus2bSkillAtk,\"RL_D_TAIL\",15+(.@r>11?15:0);}",
+ "28721": ".@r=getrefine();bonus2bSkillAtk,\"KO_BAKURETSU\",getskilllv(\"NJ_TOBIDOUGU\");if(.@r>=9){bonusbLongAtkRate,5;}elseif(.@r>=7){bonusbLongAtkRate,2;}",
+ "810000": ".@r=getrefine();bonus2bSkillAtk,\"RL_HAMMER_OF_GOD\",10;bonusbAspdRate,3*(.@r/3);bonusbBaseAtk,6*(.@r/3);if(.@r>=7){bonus2bSkillAtk,\"RL_HAMMER_OF_GOD\",15;}if(.@r>=9){bonus2bSkillCooldown,\"RL_HAMMER_OF_GOD\",-3000;}if(.@r>=11){autobonus3\"{bonus2bSkillAtk,\\\"RL_HAMMER_OF_GOD\\\",25;}\",1000,10000,\"RL_C_MARKER\";bonus2bSkillCooldown,\"RL_HAMMER_OF_GOD\",-4000;}",
+ "820000": ".@r=getrefine();bonusbSplashRange,1;bonus2bSkillAtk,\"RL_SLUGSHOT\",10;bonusbAspdRate,3*(.@r/3);bonusbBaseAtk,6*(.@r/3);if(.@r>=7){bonus2bSkillAtk,\"RL_S_STORM\",10;bonus2bSkillAtk,\"RL_SLUGSHOT\",15;}if(.@r>=9){bonus2bSkillCooldown,\"RL_S_STORM\",-1000;bonus2bSkillCooldown,\"RL_SLUGSHOT\",-2000;}if(.@r>=11){autobonus3\"{bonus2bSkillAtk,\\\"RL_S_STORM\\\",25;}\",1000,10000,\"RL_SLUGSHOT\";bonus2bSkillAtk,\"RL_SLUGSHOT\",25;}",
+ "830001": ".@r=getrefine();bonus2bSkillAtk,\"RL_FIRE_RAIN\",10;bonusbAspdRate,3*(.@r/3);bonusbBaseAtk,6*(.@r/3);if(.@r>=7){bonus2bSkillAtk,\"RL_R_TRIP\",10;bonus2bSkillAtk,\"RL_FIRE_RAIN\",15;}if(.@r>=9){bonus2bSkillCooldown,\"RL_FIRE_RAIN\",-2000;}if(.@r>=11){autobonus3\"{bonus2bSkillAtk,\\\"RL_R_TRIP\\\",15;}\",1000,10000,\"RL_FIRE_RAIN\";bonus2bSkillAtk,\"RL_FIRE_RAIN\",25;}"
+};
+// Regional equipment uses the exact db/re scripts pinned at build time.
+// Do not treat conditional or temporary bonuses as permanent item stats.
+export function regionalGear(row,r,c){
+ if(!Number.isInteger(r)||r<0||r>20||!row?.Script||regionalScripts[row.Id]!==row.Script.replace(/\s/g,""))return {};
+ const id=row.Id,level=c.level??1,agi=c.stats?.agi??0;
+ const job=c.job,magic=["mage","wizard","sage","acolyte","monk","priest","archer","hunter","bard","dancer"].includes(job);
+ const physical=["thief","rogue","assassin","swordsman","knight","crusader","merchant","blacksmith","alchemist"].includes(job);
+ const seven=r>=7,nine=r>=9,eleven=r>=11;
+ switch(id){
+ case 1175:return {critical:10};
+ case 1191:return {aspdFlat:Math.floor(r/2)};
+ case 1436:return r>=6?{skills:{RK_HUNDREDSPEAR:80,LG_PINPOINTATTACK:80}}:{};
+ case 1586:return {heal:5+Math.floor(level/10)};
+ case 1587:return nine?{proc:id}:{};
+ case 2049:return {int:7,matkRate:Math.floor(r/2),elements:nine?15:seven?5:0,size:eleven?20:0,delay:r>=13?15:0};
+ case 2134:return {mdef:3};
+ case 2357:return {str:1,agi:1,vit:1,int:1,dex:1,luk:1,resist:magic?{silence:5000}:physical?{stun:5000}:{}};
+ case 2386:return {maxHp:level*7,mdef:magic?5:0,def:physical?3:0,proc:id};
+ case 2389:return {mdef:2,proc:id};
+ case 2421:return magic?{maxHp:level*5}:{};
+ case 2425:return {agi:nine?3:1};
+ case 2433:return {maxHp:level*10};
+ case 2524:return magic?{perfectFlee:5+Math.min(10,r)*2}:{};
+ case 2703:return {delay:5};
+ case 2743:return {int:2,dex:1,mdef:2,proc:id};
+ case 5808:{
+   const amount=2000+r*200;
+   return {resist:{stone:amount,freeze:amount,stun:amount}};
+ }
+ case 13061:return {matk:Math.max(0,r-5)*3,skills:{SC_FATALMENACE:30+Math.max(0,r-5)*2}};
+ case 13107:return {hit:Math.floor(agi/10),aspdRate:Math.floor(agi/14)};
+ case 13332:return {rangedDamage:seven?10:0};
+ case 13421:return {proc:id};
+ case 15046:return {mdef:5,maxHpRate:nine?25:0};
+ case 15089:return {aspdRate:seven?5:3,delay:seven?5:3,cast:seven?5:3};
+ case 15378:return {baseAtk:100,def:nine?150:seven?100:0};
+ case 15379:return {baseAtk:seven?150:100,criticalDamage:nine?10:0};
+ case 15380:return {matk:nine?175:seven?150:100};
+ case 18145:return nine?{skills:{AC_DOUBLE:50}}:{};
+ case 18752:return {book:r};
+ case 20935:return {hit:nine?20:seven?15:10,delay:eleven?3:0};
+ case 20936:return {critical:seven?10:5,criticalDamage:nine?5:0,atkRate:eleven?3:0};
+ case 22199:return {atkRate:2,baseAtk:nine?40:seven?25:0};
+ case 13146:case 28240:case 28241:case 28242:case 28243:{
+   const dex=id===28241||id===28243;
+   const high=id===13146||id===28240;
+   return {dex:dex?2:0,atkRate:dex?2:0,aspdRate:high?(seven?15:10):id===28243&&seven?5:0,
+     criticalDamage:id===28240&&nine?15:0,rangedDamage:5*Math.floor(r/2)+(id===28243?0:r>=(id===28242?9:12)?5:0)};
+ }
+ case 28721:return {rangedDamage:nine?5:seven?2:0};
+ case 810000:case 820000:case 830001:return {aspdRate:3*Math.floor(r/3),baseAtk:6*Math.floor(r/3)};
+ default:return {};
+ }
 }

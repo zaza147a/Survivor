@@ -1530,7 +1530,7 @@ test("Renewal cards exclude inherited volley, speed, duration and status rolls",
     assert.ok(!weapon.dmgSpeed&&!weapon.dmgRider,id);
   }
   assert.ok(checked.length>=100);
-  assert.deepEqual([...registry.arrow_shower.create().upgradeAspects()].sort(),["area","dmg"]);
+  assert.deepEqual([...registry.arrow_shower.create().upgradeAspects()].sort(),["area","cd","dmg"]);
   assert.ok(registry.blitz_beat.create().upgradeAspects().includes("cd"));
 });
 

@@ -188,11 +188,18 @@ try{
        game.stats.haste=.5;
        const preview=(weapon,amount)=>c4(game,{id:weapon.id,upgrade:{aspect:"cd",amount}});
        const basic=preview(dagger,.1),delay=preview(skill,.1);
-       if(basic!=="+10% → +12% 攻擊速度加成"||!delay.includes("冷卻縮減"))throw Error(basic+" / "+delay);
+       if(basic!=="+10% → +12% 攻擊速度加成"||!delay.includes("共通延遲減免"))throw Error(basic+" / "+delay);
        game.stats.haste=2.45;
        if(preview(dagger,.1)!=="+49% → +50% 攻擊速度加成")throw Error("Incorrect cap");
        dagger.applyUpgrade({aspect:"cd",amount:.1,rarity:0});
        if(!dagger.upgradeSummary({}).some(x=>x.text==="+2% 攻擊速度加成"))throw Error("Missing summary");
+       const summary=()=>survivorUpgradeSummary(game,dagger,{}).map(x=>x.text);
+       if(!summary().includes("+50% 攻擊速度加成"))throw Error(summary());
+       game.stats.areaRun=2.95;game.stats.reachMult=2.45;
+       for(const [aspect,text] of [["area","+300% 範圍"],["reach","+150% 攻擊距離"]]){
+         dagger.applyUpgrade({aspect,amount:.1,rarity:0});
+         if(!summary().includes(text)||!survivorCappedAspect(game,dagger,aspect)||survivorCappedAspect(game,skill,aspect))throw Error(summary());
+       }
        for(const key of ["p_cd","b_cd"]){
          const item=Rs[key];
          if(!d(item.name).startsWith("攻速")||item.text(.1)!=="+2% 攻擊速度加成")throw Error(d(item.name)+item.text(.1));
@@ -364,6 +371,7 @@ try{
    console.log("MAP_DROP_HOVER_OK");
  }else if(process.argv.includes("--hud")){
    await open();
+   console.log("UPGRADE_SETTINGS_OK",await p.evaluate(()=>qa.upgrades()));
    console.log("ALL_HOVER",await p.evaluate(()=>qa.allTips()));
    await p.evaluate(()=>qa.hud());
    for(const [selector,expected] of [["#skillbar [data-skill]",/1200% × 2/],["#buffs [data-buff]",/反擊剩餘 2 次/]]){
