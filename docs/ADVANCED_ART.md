@@ -26,3 +26,15 @@ CHROMIUM_PATH=/usr/bin/chromium node scripts/test-survivor-rebirth-browser.mjs /
 ```
 
 瀏覽器測試載入 17 個職業、231 個技能選項、34 套身體和 463 段動畫。每段均經遊戲播放器推進至出現可見圖層。這項檢查無法判定每一幀的美術位置、武器對齊、幀序或戰鬥倍率是否符合原版。
+
+## 基因學者路線
+
+本次使用本機提供的 data.grf。沿用上述 RAGX 與資料版本，準備乾淨的 INPUT_DIR 和既有 client/assets/advanced 的暫存副本 OUTPUT_DIR，使用 UTF-8 環境執行。
+
+```sh
+python -X utf8 scripts/convert-survivor-advanced.py INPUT_DIR OUTPUT_DIR --genetic --grf /path/to/data.grf
+```
+
+新增創造者、基因學者及生命締造者各兩套身體，38 個圖示、20 招共 95 段 STR。展示場合計 20 個職業、269 個技能選項、40 套身體、558 段動畫。被動與僅作前置的技能在展示場可以檢視，是否可用於戰鬥以技能樹為準。
+
+職業成長、技能前置與點數依 rAthena 1c3305835acb7387463b9e1395c2b58082bc8a1b 版本的 db/re、conf/battle/player.conf、src/map/pc.cpp 與 src/map/skills/merchant。技能倍率與段數以 [三、四轉技能核對表](UPPER_SKILL_AUDIT.md) 列出的計算機版本為準。手推車採用改良 Lv.5 預設，龍捲風以滿載與總 STR 計算。創造者強酸火煙瓶投擲以（200 × 技能等級 + 2 × INT + 10 × 目標 VIT）× Base 等級 ÷ 100 計算百分比，總傷分 10 段顯示。未開放製作、裝備破壞、合成召喚等效果，沒有額外補償加成。

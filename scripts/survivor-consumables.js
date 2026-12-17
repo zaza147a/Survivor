@@ -88,7 +88,7 @@ function survivorItemHit(g,e,h,damage){
  if(h.src===g.basicAttack&&g.survivorRunes?.has(22540)&&ge()<.15)survivorStormBlast(g);
 }
 function survivorStormBlast(g){
- const base=g.stats.atk,ratio=(g.loadout.survivorConsumables.mastery+Math.floor(g.stats.str/6))*Math.max(1,(g.stats.ext.renewalLoadout.level??1)/100);
+ const base=g.stats.atk,ratio=(10+Math.floor(g.stats.str*10/57))*upperLevel(g)/100;
  for(const target of g.enemiesInRadius(g.player.x,g.player.y,112)){
   if(target.dead||target.removed||target.hiddenUntil>g.time)continue;
   g.damageEnemy(target,base*ratio,{src:"ro_rk_runemastery",part:"風暴衝擊",survivorSecondary:true,survivorAttackKind:"weapon",survivorWeaponRange:"melee",survivorCritical:ge()<survivorCriticalChance(g,target,{},null,"rune"),...survivorWeaponSkillComponents(g,base)});

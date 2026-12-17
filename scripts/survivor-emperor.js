@@ -14,7 +14,7 @@ Object.assign(survivorHighText,{
   SJ_LIGHTOFSUN:r=>"太陽爆炸傷害 +"+5*r+"%。",
   SJ_LIGHTOFMOON:r=>"滿月腳傷害 +"+5*r+"%。",
   SJ_LIGHTOFSTAR:r=>"星星殞落傷害 +"+5*r+"%。",
-  SJ_PROMINENCEKICK:()=>"近身範圍攻擊，追加火屬性一擊。",
+  SJ_PROMINENCEKICK:()=>"近身範圍攻擊，依 RO 計算機計為單次傷害。",
   SJ_SOLARBURST:()=>"可直接施放，以自身為中心向周圍爆發。",
   SJ_NEWMOONKICK:()=>"近身範圍攻擊。",
   SJ_FULLMOONKICK:r=>"可直接施放，範圍攻擊並有 "+(15+5*r)+"% 機率致盲。",
@@ -44,9 +44,8 @@ function survivorEmperorSupport(game,weapon,skill,rank){
   });
   return true;
 }
-function survivorEmperorStrike(game,key,rank,hit,index){
+function survivorEmperorStrike(game,key,rank,hit){
   const ext=game.stats.ext,level=(game.charExp?.level??99)/100;
-  if(key==="SJ_PROMINENCEKICK"&&index===1)hit.element="fire";
   if(key==="SJ_SOLARBURST")return level*(ext.SJ_LIGHTOFSUN??1);
   if(key==="SJ_FULLMOONKICK"){
     hit.blindChance=.15+.05*rank;hit.blind=18;

@@ -782,7 +782,7 @@ function survivorCriticalChance(game,enemy,hit,monster=null,mode="skill"){
   const arrow=basic&&survivorPhysicalRanged(hit.src)?ctx?.cardSpecial?.longCrit??0:0;
   const blessing=basic&&stats.ext?.blessCrit&&game.buffValue("blessing")>0?stats.ext.blessCrit:0;
   let cri=survivorCriticalBase(stats)+race+100*(game.buffValue("crit")+(hit.critBonus??0)+arrow+blessing);
-  if(survivorHalfCritical.has(key))cri/=2;
+  if(survivorHalfCritical.has(key)||key==="LG_CANNONSPEAR"&&survivorGrandJudgement(game))cri/=2;
   if(key==="SN_SHARPSHOOTING")cri+=50;
   if(enemy){
     if(!(enemy.survivorCurseUntil>game.time))cri-=(target?.Luk??0)/5;
@@ -2469,6 +2469,9 @@ function survivorTradePrice(characterId,price,direction){
     # Use the native per-rank cost, caps, save and refresh path for both input modes.
     source = replace_once(source,'let Ug=new Map;const zh=(I=0)=>{', 'let survivorBatch=1,Ug=new Map;const zh=(I=0)=>{')
     source = replace_once(source,'const Z=Se("cp-prim");Z.innerHTML=da.map', '''const Z=Se("cp-prim");
+    const warning=Se("cp-budget-warning"),over=survivorFreeStats(t);
+    warning.hidden=over>=0&&da.every(({id})=>t.stats[id]<=survivorStatCap(t));
+    warning.textContent=warning.hidden?"":(over<0?"超額 "+(-over)+" 點":"超過目前職業上限 "+survivorStatCap(t))+"。已保留配點，暫停加點。可減點或免費重配。";
     const steps=Se("cp-batch");
     steps.value=String(survivorBatch);
     steps.onchange=()=>{survivorBatch=Number(steps.value);zh()};
@@ -2476,7 +2479,7 @@ function survivorTradePrice(characterId,price,direction){
     source = replace_once(source,'Ye=Pe<ul?lw(Pe):0;return`<div class="prim-row"', '''batch=survivorStatBatch(t,de,survivorBatch),Ye=batch.cost;return`<div class="prim-row"''')
     source = replace_once(source,'data-d="-1" ${Pe>el?"":"disabled"}>−</button>', 'data-d="-${batch.down}" ${batch.down?"":"disabled"}>−${survivorBatch>1&&batch.down?batch.down:""}</button>')
     source = replace_once(source,'data-d="1" ${bu(t.level,t.stats,de)?"":"disabled"}>+</button>', 'data-d="${batch.up}" ${batch.up?"":"disabled"}>+${survivorBatch>1&&batch.up?batch.up:""}</button>')
-    source = replace_once(source,'${Ye?`${d("coste")} ${Ye}`:d("máx.")}', '${Ye?Ye+" 點":Pe>=ul?"已滿":"不足"}')
+    source = replace_once(source,'${Ye?`${d("coste")} ${Ye}`:d("máx.")}', '${Ye?Ye+" 點":Pe>=survivorStatCap(t)?"已滿":"不足"}')
     source = replace_once(source,'Fh(le,Ge*10)', 'Fh(le,Math.sign(Ge)*10)')
     source += """
 function survivorStatBatch(character,key,count){
@@ -2536,7 +2539,7 @@ function survivorRenderSkillTree(character,save){
     portrait.hidden=!icon;if(icon)portrait.src=icon;
     const label=document.createElement("strong"),hint=document.createElement("span");
     label.textContent=[name(base),children.map(name).join(" ／ ")].filter(Boolean).join(" → ");
-    hint.textContent=(advanced?"轉生職業 · 素質點 +100　":"")+(children.length?"二轉條件　"+name(base)+" Job Lv."+need+"　·　"+(lv>=need?"已達成":"目前 Lv."+lv+"，還差 "+(need-lv)+" 級"):"無前置職業限制");
+    hint.textContent=(advanced?"轉生職業 · 素質點 +52　":"")+(children.length?"二轉條件　"+name(base)+" Job Lv."+need+"　·　"+(lv>=need?"已達成":"目前 Lv."+lv+"，還差 "+(need-lv)+" 級"):"無前置職業限制");
     if(advanced)hint.textContent+="　進階二轉 Base 99、Job 70 可辦理三轉。三轉 Base 200、Job 70 可辦理四轉。";
     if(firstPromotion)hint.textContent+="　請用對應一轉職業找轉職天使。";
     detail.replaceChildren(label,hint);
@@ -2547,7 +2550,7 @@ function survivorRenderSkillTree(character,save){
   };
   const groupFor=(base,targets,advanced,route)=>{
     const p=advanced?records[route]:normal,name=advanced?id=>advancedNames[id]:normalName;
-    const group=document.createElement("optgroup");group.label=advanced?advancedNames[route]+"路線 · 素質點 +100":name(base)+"系";
+    const group=document.createElement("optgroup");group.label=advanced?advancedNames[route]+"路線 · 素質點 +52":name(base)+"系";
     for(const target of targets){
       const option=document.createElement("option");option.value=valueFor(target,route);
       option.textContent=(upperNames[p[target]?.upperJob]??name(target))+(advanced&&target===base?"（"+name(route)+"）":"")+(option.value===active?"（目前）":target==="star_emperor"&&!normal.star_emperor?"　需拳聖 Base 99、Job 50":!canSwitchJob(target,p,advanced,character.look.gender)?"　需 "+name(base)+" Lv."+(advanced?50:40):p[target]?.level?"　Lv."+p[target].level:"");
@@ -2644,7 +2647,7 @@ function survivorRenderSkillTree(character,save){
     root.append(info);
   }
   if(advancedActive(character)){
-    const banner=document.createElement("strong");banner.textContent=Ju(character)+" · Job "+character.jobLevel+" / "+Wi(character)+" · 額外素質點 +100";
+    const banner=document.createElement("strong");banner.textContent=Ju(character)+" · Job "+character.jobLevel+" / "+Wi(character)+" · 額外素質點 +52";
     root.append(banner);
   }
   const hint=document.createElement("small");
@@ -2652,15 +2655,25 @@ function survivorRenderSkillTree(character,save){
   root.append(hint);
   const name=row=>row.name??survivorSkillCatalog.renewal[row.id]?.name??survivorSkillCatalog.ported[row.id]?.name??survivorLegacySkillNames[row.id]??row.key;
   const allRows=Object.values(tree.jobs).flatMap(entry=>entry.skills);
+  const collapsed=root.survivorCollapsed??=new Set();
+  function section(key,title){
+    const block=document.createElement("details"),heading=document.createElement("summary");
+    block.dataset.skillGroup=key;
+    heading.textContent=title;
+    heading.style.cssText="cursor:pointer;font-weight:bold;padding:8px 0";
+    block.open=!collapsed.has(key);
+    block.ontoggle=()=>{if(block.isConnected)block.open?collapsed.delete(key):collapsed.add(key)};
+    const list=document.createElement("div");list.style.display="grid";list.style.gap="6px";
+    block.append(heading,list);root.append(block);
+    return list;
+  }
   for(const owner of [...new Set([...current.inherits,job])]){
-    const heading=document.createElement("h3");heading.textContent=jobName(owner)+(owner===job?"":"（繼承）");root.append(heading);
-    const list=document.createElement("div");list.style.display="grid";list.style.gap="6px";root.append(list);
+    let list=section(owner,jobName(owner)+(owner===job?"":"（繼承）"));
     let group=2;
     for(const row of [...tree.jobs[owner].skills].sort((a,b)=>(a.tier??2)-(b.tier??2))){
       if(row.tier>group){
         group=row.tier;
-        const h=document.createElement("h3");h.textContent=upperNames[row.owner]+" · Job "+pools[row.owner]+(group===4?"　AP 上限 200":"");
-        list.append(h);
+        list=section(row.owner,upperNames[row.owner]+" · Job "+pools[row.owner]+(group===4?"　AP 上限 200":""));
       }
       const rank=row.automatic?(learned[row.id]??0):(progress[owner]?.skills?.[row.id]??0);
       const line=document.createElement("div");line.className="ore-row";line.dataset.skillKey=row.key;line.style.display="flex";line.style.alignItems="center";line.style.gap="8px";
@@ -3002,7 +3015,11 @@ function survivorCreditRunZeny(character,result){
         source = source[:start] + replacement + source[end:]
     source = replace_once(source,'ce.addNpc("captain"', 'ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,0,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
     source = replace_once(source,'function Ju(a){return La(FI(a),a.look.gender)}','function Ju(a){return a.upperJob?upperNames[a.upperJob]:a.emperor?"拳皇":advancedActive(a)?advancedNames[a.job]:La(FI(a),a.look.gender)}')
-    source = replace_once(source,'_r(e.level,e.stats)<0','survivorFreeStats(e)<0')
+    # Preserve legacy allocations even when the corrected budget is smaller.
+    source = replace_once(source,',_r(e.level,e.stats)<0&&(e.stats=zi())','')
+    source = replace_once(source,'Math.min(ul,s)','Math.min(130,s)')
+    source = replace_once(source,'Math.min(ul,t.stats[h])','Math.min(130,t.stats[h])')
+    source = replace_once(source,'s[m.id]<=ul)&&_r(a.level,s)>=0','s[m.id]<=survivorStatCap(a))&&survivorFreeStats(a,s)>=0')
     source = source.replace('_r(t.level,t.stats)','survivorFreeStats(t)').replace('_r(t.level,zi())','survivorFreeStats(t,zi())')
     source = replace_once(source,'bu(t.level,t.stats,I)','survivorCanRaise(t,t.stats,I)')
     source = replace_once(source,'bu(character.level,stats,key)','survivorCanRaise(character,stats,key)')
@@ -3127,6 +3144,10 @@ try{
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
+    # Renewal statpoint.yml, Base 1–200. Transcendent bonus is applied per active route.
+    budget = (ROOT / "scripts" / "survivor-stat-points.json").read_text(encoding="utf-8").strip()
+    source = replace_once(source,'function NP(t){return Math.floor((t-1)/10)+2}', 'function NP(t){return t<100?Math.floor((t-1)/10)+2:16+4*Math.floor((t-100)/5)}')
+    source = replace_once(source,'function dU(t){let e=iU;for(let a=1;a<t;a++)e+=Math.floor(a/5)+3;return e}', 'const survivorStatPoints='+budget+';function dU(t){return survivorStatPoints[Math.min(200,t)]}')
     # The retired smith's multiplier and rank-based ore descriptions have no callers.
     source = re.sub(r'"(?:Refinado \+\{n\}: ×\{m\}|Refina (?:cualquier pieza|armas|armaduras)[^"]*)":"[^"]*",', '', source)
     source = renewal_damage_engine(source)
@@ -3629,8 +3650,8 @@ for (const [id, node] of Object.entries(Js)) {
           <button id="solo-loot-result" type="button" class="ro-btn small" popovertarget="solo-loot" hidden>累積戰利品</button>
           <label id="solo-retry-option" hidden><input id="solo-stop-retry" type="checkbox">自動再戰</label>
           <small id="solo-retry-status" role="status"></small>""")
-    html = replace_once(html, '<div id="cp-prim"></div>', '''<label class="cp-batch">每次調整
-      <select id="cp-batch" class="ro-btn small"><option value="1">1 級</option><option value="5">5 級</option><option value="10">10 級</option><option value="99">最大</option></select></label><div id="cp-prim"></div>''')
+    html = replace_once(html, '<div id="cp-prim"></div>', '''<strong id="cp-budget-warning" role="status"></strong><label class="cp-batch">每次調整
+      <select id="cp-batch" class="ro-btn small"><option value="1">1 級</option><option value="5">5 級</option><option value="10">10 級</option><option value="130">最大</option></select></label><div id="cp-prim"></div>''')
     html = replace_once(html, '<span class="muted desktop-only">+: subir · Clic derecho en +: subir 10 · −: bajar</span><span class="muted touch-only">+: subir · −: bajar</span>', '<span class="muted">依可用點數調整，右欄顯示本次消耗。</span>')
     html = replace_once(html,"</body>",'''<div id="solo-loot" popover aria-label="累積戰利品">
       <header><strong>累積戰利品</strong><button type="button" class="ro-btn small" popovertarget="solo-loot" popovertargetaction="hide">關閉</button></header>

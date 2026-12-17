@@ -16,8 +16,8 @@ const helpers={
  survivorEndowedWeaponElement:()=> "neutral",
  survivorRenewalValue:(a,r,f=0)=>(Array.isArray(a)?a[r-1]:a)??f
 };
-const {upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,windhawkField,survivorUpperDescription}=runInNewContext(
- read("survivor-upper.js")+"\n;({upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,windhawkField,survivorUpperDescription})",helpers);
+const {upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
+ read("survivor-upper.js")+"\n;({upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
 const buffs={SKE_MIDNIGHT_KICK:"SKE_ENCHANTING_SKY",
  RK_HUNDREDSPEAR:"DK_DRAGONIC_AURA",DK_DRAGONIC_BREATH:"DK_DRAGONIC_AURA",DK_DRAGONIC_PIERCE:"DK_DRAGONIC_AURA",
  SHC_SAVAGE_IMPACT:"SHC_SHADOW_EXCEED",SHC_ETERNAL_SLASH:"SHC_SHADOW_EXCEED",SHC_SHADOW_STAB:"GC_CLOAKINGEXCEED",SHC_CROSS_SLASH:"SHC_SHADOW_EXCEED",
@@ -61,11 +61,38 @@ for(const [id,[n,values]] of Object.entries(expected)){
 console.log(total,"checks",failures.length,"failed",failures.filter(x=>x.r===1).map(x=>x.id));
 if(failures.length)console.log(failures.slice(0,3));
 assert.equal(failures.length,0);
+{
+ const g=setup("BO_RESEARCHREPORT",false);
+ g.survivorRenewalBuffs.set("ro_bo_researchreport",{until:2});
+ for(const [key,percent] of [["BO_EXPLOSIVE_POWDER",4800],["BO_MAYHEMIC_THORNS",2400],["BO_DUST_EXPLOSION",4505]]){
+   assert.equal(upperProfile(g,rows[key],5).ratio,percent*237/10000,key);
+ }
+ for(const race of ["Plant","Formless","Demon"])for(const element of ["WATER","WIND","FIRE","GROUND"]){
+   const percent=race==="Demon"?3495:3742.5;
+   assert.equal(upperProfile(g,rows["BO_ACIDIFIED_ZONE_"+element],5,race).ratio,percent*237/100/100,race);
+ }
+}
+for(const [str,percent] of [[1,2320],[90,2425],[120,2600],[130,2600]]){
+ const g=setup("GN_CART_TORNADO",false);
+ g.stats.str=str;
+ const profile=upperProfile(g,rows.GN_CART_TORNADO,1);
+ assert.equal(profile.hits,-3);
+ assert.equal(profile.ratio,percent/100);
+}
+for(const [key,n] of Object.entries({GN_CRAZYWEED:-2,GN_HELLS_PLANT:1,GN_SPORE_EXPLOSION:-2,BO_MYSTERY_POWDER:1,GN_CARTCANNON:1,BO_DUST_EXPLOSION:5})){
+ assert.equal(upperProfile(setup(key,false),rows[key],1).hits,n,key);
+}
 const references=new Set(Object.keys(expected).map(id=>id.split("(")[0]));
 // Other direct attacks use rAthena renewal at 1c3305835acb7387463b9e1395c2b58082bc8a1b.
 // Compute fixture percentages separately from the skill dispatcher and its tables.
 const floor=Math.floor,lv=(x,d=100)=>floor(x*237/d);
 const formulas={
+ // ROCalculator presets at STR 109, INT 76, POW 55 and Base 237.
+ GN_CRAZYWEED:r=>(700+100*r)*2.37,GN_HELLS_PLANT:r=>(100*r+380)*2.37,
+ GN_CART_TORNADO:()=>2506,GN_CARTCANNON:r=>(350*r+152)*2.37,GN_SPORE_EXPLOSION:r=>(476+200*r)*2.37,
+ BO_EXPLOSIVE_POWDER:r=>(885+650*r)*2.37,BO_MAYHEMIC_THORNS:r=>(585+300*r)*2.37,
+ BO_MYSTERY_POWDER:r=>(1555+4000*r)*2.37,BO_DUST_EXPLOSION:r=>(505+600*r)*2.37,
+ ...Object.fromEntries(["FIRE","GROUND","WATER","WIND"].map(element=>["BO_ACIDIFIED_ZONE_"+element,r=>(400*r+330)*2.37])),
  RK_PHANTOMTHRUST:r=>lv(50*r+100,150),
  LG_PINPOINTATTACK:r=>lv(100*r+405,120),LG_RAGEBURST:()=>lv(3000+2346),
  LG_MOONSLASHER:r=>lv(120*r+400),LG_HESPERUSLIT:r=>lv(300*r+14),
@@ -133,9 +160,53 @@ sparse.time=3;
 check("WH_CRESCIVE_BOLT",5,500+1300*5+370);
 assert.equal(upperProfile(sparse,rows.WH_HAWKBOOMERANG,1,"Fish").ratio,lv(floor(970*1.3*1.5))/100);
 
+// No inventory or consumables. Resolve the whole field on a simulated clock.
+for(const key of ["GN_CRAZYWEED","GN_HELLS_PLANT"]){
+ const s=rows[key],plant=key==="GN_HELLS_PLANT";
+ for(let r=1;r<=s.max;r++){
+  const g=setup(key,false),queue=[],events=[];
+  g.player={x:0,y:0};g.stats.atk=100;
+  g.schedule=(delay,fn)=>queue.push([g.time+delay,fn]);
+  g.enemiesInRadius=(x,y,radius)=>{assert.equal(radius,64);return [{x,y}]};
+  g.damageEnemy=(e,n,hit)=>events.push([e.x,e.y,g.time,n,hit.stunChance]);
+  assert.ok(survivorUpperReady(g,s,r));
+  geneticField(g,{mod:()=>({})},s,r,{x:120,y:80},64);
+  if(plant)assert.equal(survivorUpperReady(g,s,r),false);
+  while(queue.length){
+   const [time,fn]=queue.shift();g.time=time;g.player.x++;fn();
+   assert.ok(events.length<=541);
+  }
+  assert.equal(events.length,plant?Math.floor(s.duration[r-1]/333):3+Math.floor(r/2));
+  events.forEach(([x,y,time,n,stun],i)=>{
+   assert.equal(x,plant?i+1:56);assert.equal(y,plant?0:16);
+   assert.ok(Math.abs(time-1-(plant?.333*(i+1):.15*i))<1e-7);
+   assert.equal(n,Math.round(((plant?380:700)+100*r)*237/100));
+   if(plant)assert.equal(stun,(20+10*r)/100);
+  });
+  if(plant){g.time=1+s.duration[r-1]/1000;assert.ok(survivorUpperReady(g,s,r))}
+ }
+}
 // Exercise the dispatcher, not just its ratio helper. Isolate the primary
 // target and keep secondary trap damage separate from the weapon strike.
 helpers.survivorSetRenewalBuff=()=>{};
+// Verify actual damage events on both targets, including the exact expiry tick.
+for(const [key,enhanced] of [["BO_EXPLOSIVE_POWDER",5],["BO_MAYHEMIC_THORNS",4]]){
+ const s=rows[key],g=setup(key,false),targets=[{x:10,y:0},{x:20,y:0}];
+ g.stats.atk=100;
+ g.player={x:0,y:0};
+ for(const time of [1,2,152]){
+  g.time=time;
+  if(time===2)g.survivorRenewalBuffs.set("ro_bo_researchreport",{until:152});
+  for(let r=1;r<=s.max;r++){
+   const events=targets.map(()=>[]);
+   g.damageEnemy=(e,n)=>events[targets.indexOf(e)].push(n);
+   upperStrike(g,{mod:()=>({})},s,r,targets,targets[0],128,targets[0]);
+   const active=time===2,powder=key==="BO_EXPLOSIVE_POWDER";
+   const damage=Math.round((powder?(active?1050+750*r:885+650*r):(active?900+300*r:585+300*r))*237/100);
+   for(const hits of events)assert.deepEqual(hits,Array(active?enhanced:3).fill(damage),key+" rank "+r+" time "+time);
+  }
+ }
+}
 let split=1,casts=0;
 helpers.survivorDisplaySplitHit=(_,parts,apply)=>{
  const prior=split;

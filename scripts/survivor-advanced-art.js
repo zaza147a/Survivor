@@ -1,7 +1,7 @@
 // Visual keys must never become equipment, job-progress or save identifiers.
 const survivorHighBodies = {
   knight:"lord_knight", crusader:"paladin", hunter:"sniper",
-  assassin:"assassin_cross", rogue:"stalker"
+  assassin:"assassin_cross", rogue:"stalker", alchemist:"creator"
 };
 function survivorBody(c){
   if(c.upperJob)return c.upperJob;
@@ -32,8 +32,8 @@ function survivorMountArtPreview(){
   const skill=get("visual"), part=get("part"), launch=get("play-art");
   const status=get("art-status");
   for(const [label,ids] of [["進階二轉",Object.values(survivorHighBodies)],
-    ["三轉與拳皇",["rune_knight","royal_guard","ranger","guillotine_cross","shadow_chaser","star_emperor"]],
-    ["四轉與天帝",["dragon_knight","imperial_guard","windhawk","shadow_cross","abyss_chaser","sky_emperor"]]]){
+    ["三轉與拳皇",["rune_knight","royal_guard","ranger","guillotine_cross","shadow_chaser","genetic","star_emperor"]],
+    ["四轉與天帝",["dragon_knight","imperial_guard","windhawk","shadow_cross","abyss_chaser","biolo","sky_emperor"]]]){
     const section=document.createElement("optgroup");
     section.label=label;
     for(const id of ids)section.append(new Option(jobs[id].label,id));

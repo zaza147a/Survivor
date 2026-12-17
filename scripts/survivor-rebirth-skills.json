@@ -755,6 +755,111 @@
         "element": "Weapon",
         "target": "Attack"
       }
+    ],
+    "alchemist": [
+      {
+        "key": "AM_CP_HELM",
+        "name": "化學頭盔保護",
+        "id": "ro_am_cp_helm",
+        "max": 5,
+        "requires": {
+          "AM_PHARMACY": 2
+        }
+      },
+      {
+        "key": "AM_CP_ARMOR",
+        "name": "化學鎧甲保護",
+        "id": "ro_am_cp_armor",
+        "max": 5,
+        "requires": {
+          "AM_CP_SHIELD": 3
+        }
+      },
+      {
+        "key": "AM_CP_SHIELD",
+        "name": "化學盾牌保護",
+        "id": "ro_am_cp_shield",
+        "max": 5,
+        "requires": {
+          "AM_CP_HELM": 3
+        }
+      },
+      {
+        "key": "AM_CP_WEAPON",
+        "name": "化學武器保護",
+        "id": "ro_am_cp_weapon",
+        "max": 5,
+        "requires": {
+          "AM_CP_ARMOR": 3
+        }
+      },
+      {
+        "key": "AM_PHARMACY",
+        "name": "配藥",
+        "id": "ro_am_pharmacy",
+        "max": 10,
+        "requires": {
+          "AM_LEARNINGPOTION": 5
+        }
+      },
+      {
+        "key": "CR_SLIMPITCHER",
+        "id": "ro_cr_slimpitcher",
+        "name": "纖細藥水投擲",
+        "max": 10,
+        "requires": {
+          "AM_POTIONPITCHER": 5
+        },
+        "range": 3,
+        "area": 3,
+        "cast": 1000,
+        "fixed": 1000,
+        "delay": 1000,
+        "hits": 1,
+        "target": "Ground"
+      },
+      {
+        "key": "CR_FULLPROTECTION",
+        "id": "ro_cr_fullprotection",
+        "name": "所有化學武器保護",
+        "max": 5,
+        "requires": {
+          "AM_CP_WEAPON": 5,
+          "AM_CP_SHIELD": 5,
+          "AM_CP_ARMOR": 5,
+          "AM_CP_HELM": 5
+        },
+        "range": 1,
+        "fixed": 1000,
+        "delay": 500,
+        "duration": [
+          120000,
+          240000,
+          360000,
+          480000,
+          600000
+        ],
+        "hits": 1,
+        "target": "Support"
+      },
+      {
+        "key": "CR_ACIDDEMONSTRATION",
+        "id": "ro_cr_aciddemonstration",
+        "name": "強酸火煙瓶投擲",
+        "max": 10,
+        "requires": {
+          "AM_DEMONSTRATION": 5,
+          "AM_ACIDTERROR": 5
+        },
+        "range": 9,
+        "fixed": 1000,
+        "cd": 150,
+        "delay": 1000,
+        "hits": -10,
+        "target": "Attack",
+        "element": "Weapon",
+        "ranged": true
+      }
     ]
   }
 }

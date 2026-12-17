@@ -325,7 +325,7 @@ function survivorCriticalText(id,rank){
  const s=survivorRenewal[id],key=s?.key;
  if(!s)return "";
  if(survivorPrerequisiteOnly[id]||s.kind==="highUtility")return "不判定暴擊";
- if(key==="RK_RUNEMASTERY")return "風暴衝擊可暴擊，額外暴傷加成減半";
+ if(key==="RK_RUNEMASTERY")return "風暴衝擊倍率為（10 + STR ÷ 5.7 向下取整）× Base 等級%，可暴擊，額外暴傷加成減半";
  if(key==="RA_FEARBREEZE")return "連射沿用普攻傷害，普攻可暴擊，追加箭不另判定";
  if(key==="LG_EXEEDBREAK"||key==="TF_DOUBLE"||key==="GS_CHAINACTION")return "依普攻判定，可暴擊，額外暴傷加成全額生效";
  if(key==="MO_TRIPLEATTACK")return "六合拳不可暴擊";
@@ -338,6 +338,7 @@ function survivorCriticalText(id,rank){
  const condition={SHC_IMPACT_CRATER:"僅裝備拳刃時",WH_GALESTORM:"僅憤怒暴風期間",
    SKE_NOON_BLAST:"僅正午或天氣地神期間",SKE_SUNSET_BLAST:"僅日落或天氣地神期間"}[key];
  const terms=[(condition??"")+"可暴擊"];
+ if(key==="LG_CANNONSPEAR")terms.push("末日審判期間暴擊率減半");
  if(survivorHalfCritical.has(key))terms.push("暴擊率減半");
  if(key==="SN_SHARPSHOOTING")terms.push("暴擊率 +50 個百分點");
  if(key==="NJ_KIRIKAGE")terms.push("固定暴擊率 "+(25+5*rank)+"%");
@@ -359,9 +360,8 @@ function survivorSkillDetails(id, rank = 1) {
     if(skill.kind==="highUtility")return "僅作學習前置。"+survivorHighPrerequisites[skill.key]+"。";
     const text=survivorHighText[skill.key](rank);
     if(!skill.ratio)return text;
-    const rate=survivorRenewalValue(skill.ratio,rank),n=skill.hits;
+    const rate=survivorRenewalValue(skill.ratio,rank),n=survivorRenewalValue(skill.hits,rank,1);
     const scaling=["LK_SPIRALPIERCE","SN_SHARPSHOOTING","PA_PRESSURE","ASC_BREAKER","ASC_METEORASSAULT","PA_SHIELDCHAIN","SJ_SOLARBURST","SJ_FULLMOONKICK"].includes(skill.key)?"，另乘 Base 等級 ÷ 100":"";
-    if(skill.key==="SJ_PROMINENCEKICK")return text+"　首段 "+rate+"%，追加火屬性 100%";
     const summary=n>1?n+" 段 × "+rate+"% ＝ "+(n*rate)+"%":n<0?"總計 "+rate+"%（分 "+(-n)+" 段顯示）":rate+"%";
     return text+"　基礎倍率 "+summary+scaling;
   }
@@ -3804,11 +3804,15 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
         hit.survivorWeaponRange=rangedWeapon?"ranged":"melee";
       }
       if(skill.key?.startsWith("SJ_")){
-        multiplier*=survivorEmperorStrike(game,skill.key,rank,hit,index);
-        if(skill.key==="SJ_PROMINENCEKICK"&&index===1)multiplier=1;
+        multiplier*=survivorEmperorStrike(game,skill.key,rank,hit);
       }
       const shield=skill.key==="PA_SHIELDCHAIN"&&game.stats.ext?.renewalLoadout?.shieldGear;
       if(shield)multiplier+=(Math.floor(shield.weight)+4*shield.refine)/100;
+      if(skill.key==="CR_ACIDDEMONSTRATION"){
+        const vit=survivorOriginalMonster(enemy)?.Vit;
+        if(!Number.isFinite(vit))continue;
+        multiplier=(multiplier+(2*game.stats.int+10*vit)/100)*upperLevel(game)/100;
+      }
       if(skill.key==="NJ_KIRIKAGE")hit.survivorCritRank=rank;
       if(skill.key==="ASC_BREAKER")multiplier+=(game.stats.str+game.stats.int)/100;
       if(["LK_SPIRALPIERCE","SN_SHARPSHOOTING","PA_PRESSURE","ASC_BREAKER","ASC_METEORASSAULT","PA_SHIELDCHAIN"].includes(skill.key))multiplier*=(game.charExp?.level??99)/100;
@@ -4557,7 +4561,7 @@ function survivorCappedAspect(game,w,key){
 }
 function survivorAspectCaps(game,id){
   if(!survivorCardRun(game))return;
-  return soloRules(survivorUi.preferences,game.classDef.id)[survivorPriorityId(id,game)]?.aspectCaps;
+  return soloRules(survivorUi.preferences,game.survivorCardJob??game.classDef.id)[survivorPriorityId(id,game)]?.aspectCaps;
 }
 function survivorWithinAspectCaps(game,card){
   if(!card.upgrade)return true;

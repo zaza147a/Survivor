@@ -319,6 +319,26 @@
       "Fist": 40,
       "Book": 45,
       "Shield": 3
+    },
+    "genetic": {
+      "Fist": 40,
+      "Dagger": 50,
+      "1hSword": 44,
+      "1hAxe": 48,
+      "2hAxe": 51,
+      "Mace": 44,
+      "2hMace": 48,
+      "Shield": 4
+    },
+    "biolo": {
+      "Fist": 40,
+      "Dagger": 50,
+      "1hSword": 44,
+      "1hAxe": 48,
+      "2hAxe": 51,
+      "Mace": 44,
+      "2hMace": 48,
+      "Shield": 4
     }
   }
 }

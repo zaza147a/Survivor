@@ -1,9 +1,11 @@
 // These helpers run inside the solo bundle, with the same save and equipment checks as job changes.
 function survivorFreeStats(c,stats=c.stats){
-  return _r(c.level,stats)+(advancedActive(c)?100:0);
+  return _r(c.level,stats)+(advancedActive(c)?52:0);
 }
+function survivorStatCap(c){return c.upperJob||c.emperor?130:99}
 function survivorCanRaise(c,stats,key){
-  return stats[key]<ul && survivorFreeStats(c,stats)>=lw(stats[key]);
+  const cap=survivorStatCap(c);
+  return stats[key]<cap && da.every(({id})=>stats[id]<=cap) && survivorFreeStats(c,stats)>=lw(stats[key]);
 }
 // Only promote the active first job. A high first job is bound to its own route.
 function survivorPromotionChoices(c){
@@ -103,7 +105,7 @@ function survivorRebirthNpc(id){
   const status=panel+'<p>目前職業　'+Ju(c)+'</p><p>已開放　'+(unlocked.join("、")||"尚無")+'</p>';
   if(!paths.length)return survivorJobAngel(id);
   const info=emperor?'<p>拳皇從 Job 1 開始，最高 Job 70。保留 Base、素質與拳聖技能，不消耗轉生資格，不額外增加素質點。</p>':
-    '<p>保留 Base、普通職業進度與背包。進階一轉從 Job 1 開始，Job 50 可選進階二轉，最高 Job 70。</p><p>每條路線可各轉生一次，進度分開。使用轉生職業時增加 100 點素質點，不疊加。</p>';
+    '<p>保留 Base、普通職業進度與背包。進階一轉從 Job 1 開始，Job 50 可選進階二轉，最高 Job 70。</p><p>每條路線可各轉生一次，進度分開。使用轉生職業時增加 52 點素質點，不疊加。</p>';
   if(!canRebirth(c))return qe(title,status+'<p>達到 Base 99 和目前職業 Job 50 即可進階。</p>'+paths.map(route).join('<br>')+info,[close]);
   const confirm=target=>qe(title,status+'<h3>'+route(target)+'</h3>'+info+'<p>可從技能樹切換已開放的職業。</p>',[
     {label:"返回",run:()=>survivorRebirthNpc(id)},
@@ -121,7 +123,7 @@ function survivorRebirthNpc(id){
       ce?.setNpcAlert("rebirth",survivorAngelReady(saved));
       void tc(id);
       if(emperor)return qe("進階完成","拳皇 · Job 1　已繼承跆拳少年與拳聖技能。",[{label:"離開"}]);
-      qe("轉生完成","<h3>"+Ju(saved)+" · Job 1</h3><p>保留 Base "+saved.level+"，可額外分配 100 點素質點。Job 50 後找轉職天使轉為"+advancedNames[target]+"。</p>",[{label:"離開"}]);
+      qe("轉生完成","<h3>"+Ju(saved)+" · Job 1</h3><p>保留 Base "+saved.level+"，可額外分配 52 點素質點。Job 50 後找轉職天使轉為"+advancedNames[target]+"。</p>",[{label:"離開"}]);
     }}
   ]);
   qe(title,status+info+"<p>請選擇進階路線</p>",[close,...paths.map(target=>({label:emperor?"拳皇":advancedNames[target],primary:true,run:()=>confirm(target)}))]);
@@ -139,12 +141,14 @@ function survivorPreviousTree(c){
   return {...base,jobs:{...base.jobs,[route]:{...row,skills:[...row.skills,...extra]}}};
 }
 const survivorHighRatios={
+  CR_ACIDDEMONSTRATION:r=>200*r,
   LK_SPIRALPIERCE:r=>150+50*r,LK_HEADCRUSH:r=>100+40*r,LK_JOINTBEAT:r=>50+10*r,
   SN_SHARPSHOOTING:r=>300+300*r,SN_FALCONASSAULT:r=>150+70*r,
   ASC_BREAKER:r=>150*r,ASC_METEORASSAULT:r=>200+120*r,
   PA_PRESSURE:r=>500+150*r,PA_SHIELDCHAIN:r=>200+200*r
 };
 const survivorHighText={
+  CR_ACIDDEMONSTRATION:r=>"倍率另加 INT × 2 與目標 VIT × 10，再乘 Base 等級 ÷ 100。未開放瓶子消耗與裝備破壞。",
   LK_AURABLADE:r=>"物理命中追加 Base Lv × "+[0,4,5,6,8,10][r]+" 點傷害。",
   LK_PARRYING:r=>"雙手劍限定。以 "+(20+3*r)+"% 機率格擋物理武器攻擊。",
   LK_CONCENTRATION:r=>"命中增加 "+10*r+"，ATK 提高 "+(5+2*r)+"%，防禦降低 "+(5+2*r)+"%。霸體效果未開放。",
@@ -165,6 +169,9 @@ const survivorHighText={
   ST_REJECTSWORD:r=>"以 "+15*r+"% 機率減半受到的魔物物理武器傷害，反擊敵人，最多三次。",
 };
 const survivorHighPrerequisites={
+  CR_SLIMPITCHER:"未開放纖細藥水投擲",CR_FULLPROTECTION:"未開放裝備破壞與化學保護",
+  AM_PHARMACY:"未開放製藥",AM_CP_WEAPON:"未開放武器保護",AM_CP_SHIELD:"未開放盾牌保護",
+  AM_CP_ARMOR:"未開放鎧甲保護",AM_CP_HELM:"未開放頭盔保護",
  ASC_CDP:"製作毒藥瓶，目前免耗材料",
  PA_GOSPEL:"聖音的隊友與敵方隨機效果尚未開放",
  ST_CHASEWALK:"潛行與解除後的效果未開放",
@@ -194,8 +201,7 @@ function survivorRegisterHigh(){
     const {id,key,name,max}=row,ratio=survivorHighPrerequisites[key]?null:survivorHighRatios[key];
     const kind=ratio?"attack":key==="ASC_KATAR"?"highKatar":survivorHighPrerequisites[key]?"highUtility":"highSupport";
     const skill=survivorRenewal[id]={...row,advanced:true,control:false,kind,rank:max,magic:key==="PA_PRESSURE",
-      ratio:ratio&&Array.from({length:max},(_,i)=>ratio(i+1)),hits:({LK_SPIRALPIERCE:5,PA_SHIELDCHAIN:5,PA_PRESSURE:-3,SJ_SOLARBURST:-3})[key]??1};
-    if(key==="SJ_PROMINENCEKICK")skill.hits=2;
+      ratio:ratio&&Array.from({length:max},(_,i)=>ratio(i+1)),hits:({LK_SPIRALPIERCE:5,PA_SHIELDCHAIN:5,PA_PRESSURE:-3,SJ_SOLARBURST:-3})[key]??row.hits??1};
     if(ratio&&!skill.magic&&key!=="SN_FALCONASSAULT")survivorWeaponAttackKeys.add(key);
     const icon=key.toLowerCase();
     we[id]={...we.bash,id,name,icon:re.icons.has(icon)?icon:we.bash.icon,rank:max,maxLevel:max,
@@ -255,15 +261,15 @@ function survivorTraitPanel(c,save){
     const row=document.createElement("div");
     row.style.cssText="padding:8px;border:1px solid #c5d5f5;border-radius:10px;background:#f7f9ff";
     const name=document.createElement("strong");
-    name.textContent=key+"　"+values[key]+" / 100　含職業 "+total[key];
+    name.textContent=key+"　"+values[key]+" / 110　含職業 "+total[key];
     const note=document.createElement("small");
     note.style.cssText="display:block;color:#475e8c;margin:4px 0";
     note.textContent=labels[key];
     row.append(name,note);
-    for(const delta of [-10,-1,1,10,100]){
+    for(const delta of [-10,-1,1,10,110]){
       const button=document.createElement("button");
       button.type="button";button.className="ro-btn small";button.style.cssText="padding:4px 7px;min-width:0;margin-right:3px";
-      button.textContent=delta===100?"最大":delta>0?"+"+delta:String(delta);
+      button.textContent=delta===110?"最大":delta>0?"+"+delta:String(delta);
       button.setAttribute("aria-label",key+" "+button.textContent);
       button.disabled=!adjustTrait(c,key,delta);
       button.onclick=()=>{const next=adjustTrait(c,key,delta);if(next)save(next)};

@@ -85,6 +85,12 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      if(!w.fire(g,{kind:"enemy",e})||!jobs.some(([t])=>t===8+max*2))throw Error("poison cloud");
      result.push([key,"cloud"]);continue;
    }
+   if(key==="GN_CRAZYWEED"||key==="GN_HELLS_PLANT")g.loadout.survivorConsumables={};
+   // Cover all possible weed impacts with stationary targets.
+   if(key==="GN_CRAZYWEED")for(const dx of [-32,32])for(const dy of [-32,32]){
+     const mob=g.spawnEnemy("lunatic",g.mobHp,false,{x:g.player.x+26+dx,y:g.player.y+dy});
+     mob.hp=mob.maxHp=1e9;mob.speed=0;
+   }
    const original=g.damageEnemy.bind(g);
    let hit=0,casts=0,damage=0,attempts=0;
    g.damageEnemy=(enemy,value,meta)=>{if(meta?.src===id)attempts++;const hp=enemy.hp;original(enemy,value,meta);if(meta?.src===id&&enemy.hp<hp){hit++;damage+=hp-enemy.hp}};
