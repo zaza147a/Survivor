@@ -12,6 +12,16 @@
 
 執行 `SURVIVOR_BUILT_SCOPE=maps node scripts/test-survivor-built-client.mjs <建置目錄> <結果檔>` 可重跑地圖檢查。一般完整驗收也會執行這組測試。
 
+## 普通魔物技能與戰鬥抽測
+
+執行 `python3 scripts/import-ordinary-skills.py /path/to/rathena` 讀取下方指定版本的 `db/re`。倍率參考 PandasWS/Pandas 的 `292be125d3ad516dc20f4e183a3ab80a0fb918d5` 中的 battle.cpp、skill.cpp。單人版每秒檢查施法，同一招每輪只擲一次，施法失敗保留當次普攻。施法後保留普攻空檔。普通怪每隻至多接受三次治癒術，禁止替首領補血。隱匿最多五秒，脅持只造成傷害，出血攻擊只結算直接傷害。地面魔法以遊戲內範圍與分段判定。
+
+建置驗收以指定條件與亂數逐筆觸發 125 種普通魔物的 325 條規則，涵蓋 64 種技能。另以實際更新迴圈驗證波利水屬性攻擊後能普攻，檢查治癒次數及首領排除。這些測試不逐招核對正服傷害。Wiki 只顯示已接入的規則。其餘 249 筆逐項列於 `scripts/survivor-ordinary-skills.json` 的 excluded，包含表情與演出、變身召喚與傳送、防禦及反射、無對應行為的觸發條件，以及未接入的陷阱、卸裝等 29 筆。MVP 仍走獨立排程。
+
+[終局抽測紀錄](RENEWAL_200_BATTLES.csv)為開發期間樣本。使用建置版遊戲引擎與 275 級風鷹，模擬角色裝備 +20 弓並使用漸進狙擊及毀滅風暴。每張地圖取第一個終局，預先抽取傷害強化後跳至 599.95 秒，讓角色自行攻擊。83 場中 73 勝、10 敗，全部進入結算。另將敗場開啟測試免傷，沿用角色攻擊，10 場都能擊殺。免傷場只用於排查無敵或回血循環。兩場完整流程從零秒開始，不預抽強化，普隆德拉原野與 gl_church 均勝利。抽卡、走位與傷害有亂數，結果不代表一般玩家勝率。
+
+重跑指令為 `SURVIVOR_BUILT_SCOPE=clear node scripts/test-survivor-built-client.mjs <建置目錄> <結果檔>`。可加 `MAP_FILTER` 正規表示式篩選地圖、`FULL_RUN=1` 從開場測試、`CHECK_DAMAGE=1` 開啟測試免傷。一般場檢查有勝敗結算，免傷場必須獲勝。
+
 ## 來源與排序
 
 以 rAthena `1c3305835acb7387463b9e1395c2b58082bc8a1b` 的 `db/re` 與 `npc/re/mobs` 為來源。安裝 PyYAML 後執行 `python3 scripts/scan-survivor-200.py /path/to/rathena docs/RENEWAL_200.csv`。清冊收錄含變體與召喚物的 2,546 筆資料，其中 1,285 筆有常駐生成地圖。技能欄為資料庫技能名稱，實作狀態需另行驗收。

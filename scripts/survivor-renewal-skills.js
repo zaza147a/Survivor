@@ -1936,6 +1936,7 @@ function survivorLexDivinaTarget(game,enemy){
   if(!survivorSageOrdinaryTarget(game,enemy)||enemy.survivorSilencePending||survivorEnemySilenced(game,enemy))return false;
   const original=survivorOriginalMonster(enemy);
   if(original?.Modes?.StatusImmune||original?.Modes?.Mvp)return false;
+  if(game.script?.survivorSourcePlan)return !!survivorMobRules[original?.Id]?.length;
   return ["elder_willow","smokie"].includes(enemy.def?.id);
 }
 function survivorLexDivina(game,enemy,rank){

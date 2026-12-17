@@ -1,0 +1,71 @@
+"""Build solo AI rules from the same pinned rAthena checkout as the maps."""
+import argparse
+import csv
+import json
+from pathlib import Path
+
+import yaml
+
+root = Path(__file__).resolve().parent
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("checkout", type=Path)
+db = parser.parse_args().checkout / "db/re"
+with (root.parent / "docs/RENEWAL_200_MONSTERS.csv").open(encoding="utf-8-sig") as f:
+    ordinary = {row["ID"] for row in csv.DictReader(f) if not row["MVP 排程技能"]}
+catalog = json.loads((root / "survivor-renewal-monsters.json").read_text())
+skills = {s["Name"]: s for s in yaml.safe_load((db / "skill_db.yml").read_bytes())["Body"]}
+# Every source rule must have a disposition. Do not substitute a basic attack
+# or a guessed spell for an unsupported effect.
+groups = {
+    "weapon": """AC_DOUBLE AS_SONICBLOW CR_SHIELDCHARGE KN_PIERCE KN_SPEARSTAB MC_MAMMONITE
+    NPC_BLEEDING NPC_BLINDATTACK NPC_BLOODDRAIN NPC_COMBOATTACK NPC_CRITICALSLASH NPC_CURSEATTACK
+    NPC_DARKNESSATTACK NPC_FIREATTACK NPC_GROUNDATTACK NPC_GUIDEDATTACK NPC_HOLYATTACK
+    NPC_PETRIFYATTACK NPC_PIERCINGATT NPC_POISON NPC_POISONATTACK NPC_RANDOMATTACK
+    NPC_RANGEATTACK NPC_SILENCEATTACK NPC_SLEEPATTACK NPC_STUNATTACK NPC_TELEKINESISATTACK
+    NPC_UNDEADATTACK NPC_WATERATTACK NPC_WINDATTACK SM_BASH TF_POISON TF_SPRINKLESAND RG_INTIMIDATE""",
+    "magic": """MG_FIREBOLT MG_FROSTDIVER MG_LIGHTNINGBOLT MG_SOULSTRIKE NPC_DARKBREATH
+    NPC_DARKSTRIKE NPC_DARKTHUNDER NPC_ENERGYDRAIN NPC_MAGICALATTACK WZ_EARTHSPIKE
+    WZ_HEAVENDRIVE WZ_METEOR WZ_WATERBALL MG_FIREWALL""",
+    "misc": "TF_THROWSTONE NPC_SELFDESTRUCTION NPC_SMOKING",
+    "control": "BS_HAMMERFALL PR_LEXDIVINA NPC_LICK PF_SPIDERWEB NPC_STOP AL_DECAGI",
+    "support": "AL_HEAL AL_INCAGI BS_MAXIMIZE BS_ADRENALINE NPC_AGIUP AS_CLOAKING TF_HIDING NPC_INVISIBLE",
+    "presentation": "NPC_EMOTION NPC_EMOTION_ON SA_REVERSEORCISH NPC_HALLUCINATION",
+    "map-changing": "AL_TELEPORT MO_BODYRELOCATION NPC_METAMORPHOSIS NPC_SUMMONSLAVE NPC_SUICIDE",
+    "defense": "CR_AUTOGUARD CR_REFLECTSHIELD NPC_KEEPING NPC_BARRIER AL_PNEUMA MG_SAFETYWALL NPC_DEFENDER",
+    "unimplemented": """AM_POTIONPITCHER HT_FREEZINGTRAP HT_SKIDTRAP MG_SIGHT NPC_ATTRICHANGE
+    NPC_PROVOCATION NPC_RANDOMMOVE NPC_SPEEDUP RG_STRIPWEAPON SA_DISPELL SM_ENDURE SM_PROVOKE""",
+}
+types = {name: group for group, names in groups.items() for name in names.split()}
+result = dict(sourceCommit=catalog["sourceCommit"], license=catalog["sourceLicense"], monsters={}, excluded={})
+
+
+def value(raw, level, key, default):
+    if isinstance(raw, list):
+        return next((x[key] for x in raw if x["Level"] == level), default)
+    return raw if raw is not None else default
+
+
+with (db / "mob_skill_db.txt").open(errors="replace") as f:
+    for row in csv.reader(f):
+        if not row or row[0] not in ordinary:
+            continue
+        mid, name = row[0], row[1].split("@")[-1]
+        rule = skills[name]
+        assert rule["Id"] == int(row[3])
+        kind = types[name]
+        if row[2]=="loot":
+            result["excluded"].setdefault(mid, []).append([name, "no-monster-looting"])
+            continue
+        if kind not in ("weapon", "magic", "control", "support", "misc") or row[10] in ("alchemist","skillused") or not int(row[5]):
+            result["excluded"].setdefault(mid, []).append([name, kind if kind not in ("misc","support") else "unavailable-trigger"])
+            continue
+        level = int(row[4])
+        reach = value(rule.get("Range"), level, "Size", 0)
+        entry = dict(key=name, kind=kind, state=row[2], level=level, rate=int(row[5]), cast=int(row[6]),
+                     delay=int(row[7]), cancel=row[8]=="yes", target=row[9], condition=row[10], threshold=row[11],
+                     range=abs(reach), element=rule.get("Element","Neutral"),
+                     hits=value(rule.get("HitCount"),level,"Count",1),
+                     duration=value(rule.get("Duration1"),level,"Time",0),
+                     duration2=value(rule.get("Duration2"),level,"Time",0))
+        result["monsters"].setdefault(mid, []).append(entry)
+(root / "survivor-ordinary-skills.json").write_text(json.dumps(result,indent=2,ensure_ascii=False)+"\n")

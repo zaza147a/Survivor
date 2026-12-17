@@ -955,7 +955,7 @@ function survivorAttachRecovery(game){
   game.survivorCanAttack=weapon=>(weapon.casting||!survivorAutoHealingIds.has(weapon.id)||survivorNeedsHealing(game))&&survivorBladeStopAllows(game,weapon.id)&&survivorSteelBodyAllows(game,weapon.id)&&survivorMonkComboReady(game,weapon.id)&&!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,id=>survivorAttackCard(id)||survivorAutomaticSupport(id));
   game.survivorCastTargeted=aim=>{
     const enemy=aim?.kind==="enemy"?aim.e:null;
-    if(enemy&&survivorMvpRows[survivorMonsterMapping[enemy.def?.id]])enemy.survivorMvpCastTargetedAt=game.time;
+    if(enemy)enemy.survivorMvpCastTargetedAt=game.time;
   };
   game.survivorCommitAttack=weapon=>{
     if(weapon.id!==game.basicAttack&&!survivorAttackCard(weapon.id)&&!survivorAutomaticSupport(weapon.id))return;
@@ -1245,7 +1245,7 @@ function survivorMonsterRange(enemy){
 }
 function survivorMonsterInterval(game,enemy){
   const delay=survivorOriginalMonster(enemy)?.AttackDelay;
-  return delay>0?delay/1000*(enemy.survivorMvpQuickenUntil>game.time?.3:1):Infinity;
+  return delay>0?delay/1000*(enemy.survivorMvpQuickenUntil>game.time?.3:enemy.mobAdrenaline>game.time?.7:1):Infinity;
 }
 function survivorMvpAttackInterval(game,enemy){
   const original=survivorExpeditionMonster(game,enemy);
@@ -1451,7 +1451,7 @@ function survivorCardLines(id){
                           'e.slowUntil>this.time?.5:1',
                           'Math.min(e.slowUntil>this.time?.5:1,survivorSuitonAt(this,e)?2/3:1,survivorEsEffectActive(this,e,\"ro_sl_swoo\")?.25:1)')
     source = replace_once(source, 'const g=this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))',
-                          'const g=(renewalPlayerStatusBlocks(this,"move")||survivorBladeStopActive(this)||this.stats.ext?.survivorMadnessCancel||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*survivorTunnelMovement(this)*survivorCastMovementMultiplier(this)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))*(1+Math.max(0,this.stats.ext?.renewalLoadout?.cardSpecial?.speedRate??0)/100)')
+                          'const g=(this.mobSlowUntil>this.time?.75:1)*(this.mobRootUntil>this.time||renewalPlayerStatusBlocks(this,"move")||survivorBladeStopActive(this)||this.stats.ext?.survivorMadnessCancel||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*survivorTunnelMovement(this)*survivorCastMovementMultiplier(this)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))*(1+Math.max(0,this.stats.ext?.renewalLoadout?.cardSpecial?.speedRate??0)/100)')
     source = replace_once(source, 's.castLockUntil>e.time||s.stopped(e.time)||!n', 's.castLockUntil>e.time||s.stopped(e.time)||survivorCrystalized(s,e.time)||!n')
     source = replace_once(source, 'm<e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)', 'm<e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)&&!survivorCrystalized(e,this.time)')
     source = replace_once(source, 'm>=e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)', 'm>=e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)&&!survivorCrystalized(e,this.time)')
@@ -1507,6 +1507,7 @@ function survivorCardLines(id){
     source = "const survivorMvpRows=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-mvp-skills.json").read_text(encoding="utf-8"))["monsters"], separators=(",", ":")) + ";\n" + source
     source += """
 function survivorRecordMvpHit(game,enemy,hit){
+  if(!enemy.def.boss&&game.script?.survivorSourcePlan&&survivorPhysicalRanged(hit.src))enemy.mobRangedAt=game.time;
   if(enemy.hp<=0||!survivorMvpRows[survivorMonsterMapping[enemy.def.id]])return;
   const skill=survivorRenewal[hit.src];
   const events=enemy.survivorMvpEvents??={skills:new Map()};
@@ -1709,8 +1710,10 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0)',
                           'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0,undefined,false,false,true)')
     source = replace_once(source, '<s&&this.hurtPlayer(o)', '<s&&this.hurtPlayer(o,undefined,false,undefined,false,false,true)')
-    # Ordinary Elder Willow's audited Fire Bolt provides an explicitly single-target magic lane.
-    source = replace_once(source, 'if(R&&v&&M<R.range', 'if(v&&!C&&!L&&!T&&!D&&p.attackCd<=0)survivorTryElderWillowBolt(this,p,M,ge);if(v&&!C&&!L&&!T&&!D&&p.attackCd<=0)survivorTrySmokieHide(this,p,M,ge);if(R&&v&&M<R.range')
+    # The ordinary AI gets one eligibility check before the basic attack commits.
+    ordinary = json.loads((ROOT / "scripts/survivor-ordinary-skills.json").read_text())["monsters"]
+    source += "\nconst survivorMobRules=" + json.dumps(ordinary, separators=(",", ":")) + ";\n"
+    source += (ROOT / "scripts/survivor-ordinary.js").read_text()
     # Only known normal melee contacts are classified; boss spells and fixed hits stay native.
     source = replace_once(source, 'if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);',
                           'if(!s){if(!survivorIncomingSplit.applied)e*=survivorIncomingAffinity(this,t,element);if(survivorNormal||survivorRanged&&survivorAttackKind!=="misc"||survivorAttackKind==="weapon")e*=survivorBongunIncomingWeaponMultiplier(this,t);if(survivorRanged&&this.stats.ext?.survivorAdjustment)e*=.8;e*=survivorDefenderReduction(this.stats,survivorRanged);if(survivorRanged)e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.rangedResistance??0)/100);else if(survivorNormal||survivorAttackKind==="weapon")e*=Math.max(0,1-(this.stats.ext?.renewalLoadout?.damageRates?.meleeResistance??0)/100);if(e<=0)return;}if(!s)e*=coffeeIncomingMultiplier(this.stats,t?.def?.id,element);')
@@ -2674,7 +2677,7 @@ let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));
     source = replace_section(source, 'const R=p.def.ranged,B=', 'z&&(q=0)',
                              'const B=!!p.def.boss,R=survivorMonsterRange(p),z=!D&&!L&&!T&&M<R&&(!this.walk||M<=90||p.los);')
     source = replace_section(source, 'p.def.damage>0&&!(p.def.boss&&((y=Ec[p.def.id])', '&&p.attackCd<=0',
-                             'p.damage>0&&z')
+                             '!(v&&!C&&!L&&!T&&!D&&p.attackCd<=0&&survivorMobTurn(this,p,M,z))&&p.damage>0&&z')
     source = replace_once(source, 'p.attackCd=survivorMvpAttackInterval(this,p)??1.4;', 'p.attackCd=survivorMonsterInterval(this,p);')
     source = replace_once(source, 'this.hurtPlayer(p.damage,p,false,undefined,true)', 'this.hurtPlayer(p.damage,p,false,undefined,true,survivorOriginalMonster(p)?.AttackRange>3)')
     source = replace_section(source, 'if(R&&v&&M<R.range', 'p.updateView(t,this.time)}for(const p of i)this.hatch', '')

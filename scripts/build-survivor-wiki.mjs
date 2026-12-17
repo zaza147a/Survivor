@@ -9,7 +9,7 @@ const src=readFileSync(file,'utf8'), start=src.lastIndexOf('LV().catch('), end=s
 assert(start>0&&end>start);
 const tmp=file+'.wiki-'+process.pid+'.mjs';
 writeFileSync(tmp,src.slice(0,start)+'Promise.resolve()'+src.slice(end)+
-  '\nexport const wiki={survivorUpperData,survivorHighData,survivorRegisterHigh,re,survivorGearLabel,survivorGearCode,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
+  '\nexport const wiki={survivorMobRules,survivorMobLabels,survivorUpperData,survivorHighData,survivorRegisterHigh,re,survivorGearLabel,survivorGearCode,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
 let q;
 try{q=(await import(pathToFileURL(tmp))).wiki}finally{unlinkSync(tmp)}
 q.Eo({lang:'zh-TW'});
@@ -39,6 +39,7 @@ function monster(id){
   const png=readFileSync(resolve(root,image));
   const row=mobs[id]={name:q.d(def.name),en:m.Name,num:m.Id,lv:m.Level,hp:m.Hp,base:m.BaseExp,job:m.JobExp,mvp:m.MvpExp,def:m.Defense,mdef:m.MagicDefense,
     element:m.Element,rank:m.ElementLevel,race:races[m.Race],size:{Small:'小型',Medium:'中型',Large:'大型'}[m.Size],image,frame:atlas.frames[0].slice(0,4),width:png.readUInt32BE(16),height:png.readUInt32BE(20),drops:[]};
+  row.actions=[...new Set((q.survivorMobRules[m.Id]??[]).map(r=>q.survivorMobLabels[r.key]+" Lv."+r.level))];
   const available=q.rollRenewalDrops(m,q.survivorOriginalDropItems,{rng:()=>0,mvpReward:true});
   for(const drop of [...m.Drops,...(m.Modes?.Mvp?m.MvpDrops:[])]){
     const item=q.survivorOriginalDropItems[drop.Item];
