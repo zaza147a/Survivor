@@ -2928,7 +2928,8 @@ test("solo damage pipeline applies race bonuses and mastery only in classified l
   assert.ok(pipeline);
   const spheres = generator.match(/function survivorCardSpiritSpheres\(game\)\{[\s\S]+?\n\}/u)?.[0];
   assert.ok(spheres);
-  const damage = runInNewContext(spheres + "\n" + pipeline + "\nsurvivorDamageAfterDefense", {
+  const ordinary = readFileSync(new URL("./survivor-ordinary.js", import.meta.url),"utf8");
+  const damage = runInNewContext(ordinary + "\n" + spheres + "\n" + pipeline + "\nsurvivorDamageAfterDefense", {
     renewalMonsterRecord:enemy=>enemy.record, survivorMonsterCatalog:{}, survivorMonsterMapping:{},
     survivorEffectiveMonsterStats:()=>({}), survivorDragonAffinity:abilities.survivorDragonAffinity,
     survivorEnemyElementOverride:abilities.survivorEnemyElementOverride,

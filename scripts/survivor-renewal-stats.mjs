@@ -821,7 +821,7 @@ export function renewalWeaponStatusHit(rates,random=Math.random){
 // Application is explicit; native generic slows are not guessed as Freeze.
 export function renewalApplyPlayerStatus(game,status,duration,baseRate=10000,random=Math.random,sourceLevel=null){
  if(!game||!Number.isFinite(game.time)||game.player?.dead||!Number.isFinite(duration)||duration<=0)return false;
- if(!["freeze","stun","silence","sleep","stone","blind","curse","poison","confusion"].includes(status))return false;
+ if(!["freeze","stun","silence","sleep","stone","blind","curse","poison","bleeding","confusion"].includes(status))return false;
  const resistance=(game.stats?.ext?.renewalLoadout?.statusRates?.resist?.[status]??0)+(["blind","stone","freeze","stun","curse","sleep","silence"].includes(status)?100*(game.stats?.ext?.songStatusResist??0):0);
  let chance=renewalStatusChance(baseRate,resistance);
  const targetLevel=game.charExp?.level??game.stats?.ext?.renewalLoadout?.level;
@@ -834,7 +834,7 @@ export function renewalApplyPlayerStatus(game,status,duration,baseRate=10000,ran
      itemResist:[ext.renewalLoadout?.statusRates?.resist?.[status]??0],songResist:100*(ext.songStatusResist??0)});
    if(outcome){
      chance=outcome.chance;
-     const fixed={poison:2000,stun:500,silence:2000,sleep:2000,stone:3000,freeze:3000,curse:2000,blind:2000,confusion:2000};
+     const fixed={bleeding:12000,poison:2000,stun:500,silence:2000,sleep:2000,stone:3000,freeze:3000,curse:2000,blind:2000,confusion:2000};
      duration=Math.max(.001,(outcome.durationMs-(fixed[status]??0))/1000);
    }
  }

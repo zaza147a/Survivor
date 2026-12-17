@@ -28,11 +28,12 @@ groups = {
     WZ_HEAVENDRIVE WZ_METEOR WZ_WATERBALL MG_FIREWALL""",
     "misc": "TF_THROWSTONE NPC_SELFDESTRUCTION NPC_SMOKING",
     "control": "BS_HAMMERFALL PR_LEXDIVINA NPC_LICK PF_SPIDERWEB NPC_STOP AL_DECAGI",
-    "support": "AL_HEAL AL_INCAGI BS_MAXIMIZE BS_ADRENALINE NPC_AGIUP AS_CLOAKING TF_HIDING NPC_INVISIBLE",
+    "trap": "HT_FREEZINGTRAP HT_SKIDTRAP",
+    "support": "AM_POTIONPITCHER AL_HEAL AL_INCAGI BS_MAXIMIZE BS_ADRENALINE NPC_AGIUP AS_CLOAKING TF_HIDING NPC_INVISIBLE",
     "presentation": "NPC_EMOTION NPC_EMOTION_ON SA_REVERSEORCISH NPC_HALLUCINATION",
     "map-changing": "AL_TELEPORT MO_BODYRELOCATION NPC_METAMORPHOSIS NPC_SUMMONSLAVE NPC_SUICIDE",
     "defense": "CR_AUTOGUARD CR_REFLECTSHIELD NPC_KEEPING NPC_BARRIER AL_PNEUMA MG_SAFETYWALL NPC_DEFENDER",
-    "unimplemented": """AM_POTIONPITCHER HT_FREEZINGTRAP HT_SKIDTRAP MG_SIGHT NPC_ATTRICHANGE
+    "unimplemented": """MG_SIGHT NPC_ATTRICHANGE
     NPC_PROVOCATION NPC_RANDOMMOVE NPC_SPEEDUP RG_STRIPWEAPON SA_DISPELL SM_ENDURE SM_PROVOKE""",
 }
 types = {name: group for group, names in groups.items() for name in names.split()}
@@ -56,7 +57,7 @@ with (db / "mob_skill_db.txt").open(errors="replace") as f:
         if row[2]=="loot":
             result["excluded"].setdefault(mid, []).append([name, "no-monster-looting"])
             continue
-        if kind not in ("weapon", "magic", "control", "support", "misc") or row[10] in ("alchemist","skillused") or not int(row[5]):
+        if kind not in ("weapon", "magic", "control", "support", "misc", "trap") or row[10] in ("alchemist","skillused") or not int(row[5]):
             result["excluded"].setdefault(mid, []).append([name, kind if kind not in ("misc","support") else "unavailable-trigger"])
             continue
         level = int(row[4])
@@ -67,5 +68,7 @@ with (db / "mob_skill_db.txt").open(errors="replace") as f:
                      hits=value(rule.get("HitCount"),level,"Count",1),
                      duration=value(rule.get("Duration1"),level,"Time",0),
                      duration2=value(rule.get("Duration2"),level,"Time",0))
+        if kind == "trap":
+            entry["knockback"] = value(rule.get("Knockback"), level, "Amount", 0)
         result["monsters"].setdefault(mid, []).append(entry)
 (root / "survivor-ordinary-skills.json").write_text(json.dumps(result,indent=2,ensure_ascii=False)+"\n")

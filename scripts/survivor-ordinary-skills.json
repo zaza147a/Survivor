@@ -1160,6 +1160,24 @@
     ],
     "1057": [
       {
+        "key": "AM_POTIONPITCHER",
+        "kind": "support",
+        "state": "idle",
+        "level": 1,
+        "rate": 500,
+        "cast": 1500,
+        "delay": 5000,
+        "cancel": true,
+        "target": "self",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
         "key": "NPC_GROUNDATTACK",
         "kind": "weapon",
         "state": "attack",
@@ -3240,6 +3258,25 @@
     ],
     "1143": [
       {
+        "key": "HT_FREEZINGTRAP",
+        "kind": "trap",
+        "state": "idle",
+        "level": 5,
+        "rate": 500,
+        "cast": 0,
+        "delay": 300000,
+        "cancel": true,
+        "target": "around2",
+        "condition": "always",
+        "threshold": "0",
+        "range": 3,
+        "element": "Water",
+        "hits": 1,
+        "duration": 30000,
+        "duration2": 15000,
+        "knockback": 0
+      },
+      {
         "key": "MG_FIREWALL",
         "kind": "magic",
         "state": "chase",
@@ -3981,6 +4018,43 @@
       }
     ],
     "1214": [
+      {
+        "key": "AM_POTIONPITCHER",
+        "kind": "support",
+        "state": "idle",
+        "level": 1,
+        "rate": 500,
+        "cast": 1500,
+        "delay": 5000,
+        "cancel": true,
+        "target": "self",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "HT_SKIDTRAP",
+        "kind": "trap",
+        "state": "idle",
+        "level": 5,
+        "rate": 500,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "around2",
+        "condition": "always",
+        "threshold": "0",
+        "range": 3,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 60000,
+        "duration2": 3000,
+        "knockback": 10
+      },
       {
         "key": "NPC_FIREATTACK",
         "kind": "weapon",
@@ -5260,6 +5334,60 @@
         "hits": 5,
         "duration": 0,
         "duration2": 0
+      },
+      {
+        "key": "AM_POTIONPITCHER",
+        "kind": "support",
+        "state": "idle",
+        "level": 4,
+        "rate": 10000,
+        "cast": 500,
+        "delay": 5000,
+        "cancel": true,
+        "target": "friend",
+        "condition": "friendhpltmaxrate",
+        "threshold": "60",
+        "range": 9,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "AM_POTIONPITCHER",
+        "kind": "support",
+        "state": "attack",
+        "level": 4,
+        "rate": 10000,
+        "cast": 500,
+        "delay": 10000,
+        "cancel": true,
+        "target": "self",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "AM_POTIONPITCHER",
+        "kind": "support",
+        "state": "idle",
+        "level": 4,
+        "rate": 10000,
+        "cast": 500,
+        "delay": 10000,
+        "cancel": true,
+        "target": "self",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
       }
     ],
     "1517": [
@@ -6338,10 +6466,6 @@
     ],
     "1057": [
       [
-        "AM_POTIONPITCHER",
-        "unimplemented"
-      ],
-      [
         "NPC_EMOTION",
         "no-monster-looting"
       ],
@@ -6770,12 +6894,6 @@
         "unimplemented"
       ]
     ],
-    "1143": [
-      [
-        "HT_FREEZINGTRAP",
-        "unimplemented"
-      ]
-    ],
     "1144": [
       [
         "NPC_EMOTION",
@@ -6946,16 +7064,8 @@
     ],
     "1214": [
       [
-        "AM_POTIONPITCHER",
-        "unimplemented"
-      ],
-      [
         "AL_TELEPORT",
         "map-changing"
-      ],
-      [
-        "HT_SKIDTRAP",
-        "unimplemented"
       ],
       [
         "NPC_EMOTION",
@@ -7126,20 +7236,6 @@
       [
         "MO_BODYRELOCATION",
         "map-changing"
-      ]
-    ],
-    "1513": [
-      [
-        "AM_POTIONPITCHER",
-        "unimplemented"
-      ],
-      [
-        "AM_POTIONPITCHER",
-        "unimplemented"
-      ],
-      [
-        "AM_POTIONPITCHER",
-        "unimplemented"
       ]
     ],
     "1514": [

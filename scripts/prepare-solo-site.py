@@ -692,7 +692,7 @@ function survivorPhysicalRanged(id){
 function survivorBasicAccuracy(game,enemy,damage,hit,roll=ge){
   if(damage<=0||!hit.src||hit.src!==game.basicAttack||hit.src!==game.weaponBasic||hit.final||hit.part||hit.survivorFireExtra)return null;
   if(!survivorPhysicalRanged(hit.src)&&!we[hit.src]?.tags?.includes("melee"))return null;
-  const derived=game.stats.ext?.renewalDerived;
+  const derived=survivorAilmentStats(game,game.stats.ext?.renewalDerived);
   if(!derived?.complete)return null;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   if(!monster)return null;
@@ -852,7 +852,7 @@ const survivorNativeKobolds=new Set(["kobold","kobold_2","kobold_3","kobold_arch
   "kobold_axe","kobold_hammer","kobold_mace","kobold_leader","kobold_runner"]);
 function survivorDamageAfterDefense(game,enemy,damage,hit){
   if(damage<=0||hit.final||hit.survivorFireExtra)return damage;
-  const derived=game.stats.ext?.renewalDerived;
+  const derived=survivorAilmentStats(game,game.stats.ext?.renewalDerived);
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   if(!monster){
     const physical=hit.survivorAttackKind==="weapon"||
@@ -941,7 +941,7 @@ function survivorSharedAttackInterval(game){
 }
 function survivorAttachRecovery(game){
   game.survivorRankedSkillLands=(enemy,rank)=>{
-    const attacker=game.stats.ext?.renewalDerived;
+    const attacker=survivorAilmentStats(game,game.stats.ext?.renewalDerived);
     const monster=survivorOriginalMonster(enemy);
     if(!Number.isFinite(attacker?.hit)||!monster)return true;
     const defender=survivorMvpEffectiveDefender(game,enemy,monster);
@@ -1137,7 +1137,7 @@ function survivorPlayerDefense(game){
 }
 function survivorIncomingWeaponDefense(game,enemy,damage){
   damage=traitResistanceDamage(damage,game.stats.ext?.renewalLoadout?.traits?.res);
-  const derived=survivorPlayerDefense(game);
+  const derived=survivorAilmentStats(game,survivorPlayerDefense(game));
   const rank=game.stats.ext?.renewalDivineProtection;
   const extra=rank?survivorAcolyteMonsterBonus(survivorOriginalMonster(enemy),rank,game.stats.ext.renewalLoadout?.level,true):0;
   const softDef=derived.softDef+extra;
@@ -1145,7 +1145,7 @@ function survivorIncomingWeaponDefense(game,enemy,damage){
   return renewalDefenseDamage(damage,extra||berserk?{...derived,softDef:berserk?softDef-Math.trunc(.55*softDef):softDef}:derived,"weapon")??damage;
 }
 function survivorIncomingNormal(game,enemy){
-  const derived=game.stats.ext?.renewalDerived;
+  const derived=survivorAilmentStats(game,game.stats.ext?.renewalDerived);
   if(!derived?.complete||!enemy)return null;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   if(!monster)return null;
@@ -1451,7 +1451,7 @@ function survivorCardLines(id){
                           'e.slowUntil>this.time?.5:1',
                           'Math.min(e.slowUntil>this.time?.5:1,survivorSuitonAt(this,e)?2/3:1,survivorEsEffectActive(this,e,\"ro_sl_swoo\")?.25:1)')
     source = replace_once(source, 'const g=this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))',
-                          'const g=(this.mobSlowUntil>this.time?.75:1)*(this.mobRootUntil>this.time||renewalPlayerStatusBlocks(this,"move")||survivorBladeStopActive(this)||this.stats.ext?.survivorMadnessCancel||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*survivorTunnelMovement(this)*survivorCastMovementMultiplier(this)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))*(1+Math.max(0,this.stats.ext?.renewalLoadout?.cardSpecial?.speedRate??0)/100)')
+                          'const g=(this.survivorPlayerStatuses?.curse>this.time?.25:this.mobSlowUntil>this.time?.75:1)*(this.mobRootUntil>this.time||renewalPlayerStatusBlocks(this,"move")||survivorBladeStopActive(this)||this.stats.ext?.survivorMadnessCancel||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*survivorTunnelMovement(this)*survivorCastMovementMultiplier(this)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))*(1+Math.max(0,this.stats.ext?.renewalLoadout?.cardSpecial?.speedRate??0)/100)')
     source = replace_once(source, 's.castLockUntil>e.time||s.stopped(e.time)||!n', 's.castLockUntil>e.time||s.stopped(e.time)||survivorCrystalized(s,e.time)||!n')
     source = replace_once(source, 'm<e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)', 'm<e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)&&!survivorCrystalized(e,this.time)')
     source = replace_once(source, 'm>=e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)', 'm>=e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)&&!survivorCrystalized(e,this.time)')
@@ -1507,7 +1507,10 @@ function survivorCardLines(id){
     source = "const survivorMvpRows=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-mvp-skills.json").read_text(encoding="utf-8"))["monsters"], separators=(",", ":")) + ";\n" + source
     source += """
 function survivorRecordMvpHit(game,enemy,hit){
-  if(!enemy.def.boss&&game.script?.survivorSourcePlan&&survivorPhysicalRanged(hit.src))enemy.mobRangedAt=game.time;
+  if(!enemy.def.boss&&game.script?.survivorSourcePlan){
+    if(enemy.survivorPendingCasts?.size)survivorMobInterrupt(enemy);
+    if(survivorPhysicalRanged(hit.src))enemy.mobRangedAt=game.time;
+  }
   if(enemy.hp<=0||!survivorMvpRows[survivorMonsterMapping[enemy.def.id]])return;
   const skill=survivorRenewal[hit.src];
   const events=enemy.survivorMvpEvents??={skills:new Map()};
@@ -1710,6 +1713,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0)',
                           'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0,undefined,false,false,true)')
     source = replace_once(source, '<s&&this.hurtPlayer(o)', '<s&&this.hurtPlayer(o,undefined,false,undefined,false,false,true)')
+    source = replace_once(source, 'updateEnemies(e,t){var c,u,h,m,f,g,y;', 'updateEnemies(e,t){survivorTickAilments(this);var c,u,h,m,f,g,y;')
     # The ordinary AI gets one eligibility check before the basic attack commits.
     ordinary = json.loads((ROOT / "scripts/survivor-ordinary-skills.json").read_text())["monsters"]
     source += "\nconst survivorMobRules=" + json.dumps(ordinary, separators=(",", ":")) + ";\n"

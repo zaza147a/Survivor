@@ -1,6 +1,7 @@
 // rAthena db/re eligibility and Pandas 292be125 battle.cpp / skill.cpp.
 // Only the selected source-map pool uses this AI. MVPs have a separate scheduler.
 const survivorMobLabels={
+  AM_POTIONPITCHER:"投擲藥水",HT_SKIDTRAP:"滑動陷阱",HT_FREEZINGTRAP:"霜凍陷阱",
   AC_DOUBLE:"二連矢",AS_SONICBLOW:"音速投擲",CR_SHIELDCHARGE:"盾擊",KN_PIERCE:"連刺攻擊",KN_SPEARSTAB:"長矛刺擊",
   MC_MAMMONITE:"金錢攻擊",NPC_BLEEDING:"出血攻擊",NPC_BLINDATTACK:"黑暗攻擊",NPC_BLOODDRAIN:"吸血攻擊",
   NPC_COMBOATTACK:"連續攻擊",NPC_CRITICALSLASH:"暴擊斬",NPC_CURSEATTACK:"詛咒攻擊",NPC_DARKNESSATTACK:"暗屬性攻擊",
@@ -41,23 +42,24 @@ function survivorMobRate(key,n,wounded){
   }
 }
 const survivorMobAilment={
-  NPC_BLINDATTACK:"blind",NPC_CURSEATTACK:"curse",NPC_PETRIFYATTACK:"stone",NPC_POISON:"poison",NPC_SLEEPATTACK:"sleep",
+  NPC_BLEEDING:"bleeding",HT_FREEZINGTRAP:"freeze",NPC_BLINDATTACK:"blind",NPC_CURSEATTACK:"curse",NPC_PETRIFYATTACK:"stone",NPC_POISON:"poison",NPC_SLEEPATTACK:"sleep",
   NPC_SILENCEATTACK:"silence",NPC_STUNATTACK:"stun",NPC_LICK:"stun",TF_POISON:"poison",PR_LEXDIVINA:"silence",
   CR_SHIELDCHARGE:"stun",BS_HAMMERFALL:"stun",AS_SONICBLOW:"stun",MG_FROSTDIVER:"freeze"
 };
 function survivorMobStatus(game,enemy,row){
   const {key,level:n,duration2}=row,status=survivorMobAilment[key];
   if(!status)return;
-  const chance=({AS_SONICBLOW:10+2*n,TF_POISON:10+4*n,CR_SHIELDCHARGE:15+5*n,MG_FROSTDIVER:Math.min(35+3*n,60+n),
+  const chance=({HT_FREEZINGTRAP:100,AS_SONICBLOW:10+2*n,TF_POISON:10+4*n,CR_SHIELDCHARGE:15+5*n,MG_FROSTDIVER:Math.min(35+3*n,60+n),
     BS_HAMMERFALL:Math.min(20+10*n,50+5*n),PR_LEXDIVINA:100})[key]??20*n;
   game.survivorApplyStatus(status,duration2/1000,chance*100,enemy);
 }
 function survivorMobStrike(game,enemy,row,random,area=false){
-  const {key,level:n,kind}=row;
+  const {key,level:n}=row;
+  const kind=key==="HT_FREEZINGTRAP"?"weapon":row.kind;
   const mob=survivorOriginalMonster(enemy),stats=survivorEffectiveMonsterStats(game,enemy,mob);
-  const weapon=kind==="weapon",defender=game.stats.ext?.renewalDerived;
+  const weapon=kind==="weapon",defender=survivorAilmentStats(game,game.stats.ext?.renewalDerived);
   const bonus=survivorMobElementHits.has(key)?20:key==="SM_BASH"?5*n:key==="KN_PIERCE"?5*n:0;
-  if(weapon&&defender?.complete&&!["NPC_GUIDEDATTACK","NPC_CRITICALSLASH","NPC_BLOODDRAIN"].includes(key)&&
+  if(weapon&&key!=="HT_FREEZINGTRAP"&&defender?.complete&&!["NPC_GUIDEDATTACK","NPC_CRITICALSLASH","NPC_BLOODDRAIN"].includes(key)&&
     !renewalWeaponHitResult({...stats,hit:stats.hit+Math.trunc((stats.hit-defender.flee)*bonus/100)},defender,{roll:random()}))return;
   const element=row.element==="Random"?["neutral","water","earth","fire","wind","poison","holy","dark","ghost","undead"][Math.floor(random()*10)]:
     row.element==="Weapon"?"neutral":row.element.toLowerCase();
@@ -86,15 +88,66 @@ function survivorMobStrike(game,enemy,row,random,area=false){
   for(let i=0;i<hits&&!game.player.dead;i++)
     game.hurtPlayer(incoming,enemy,false,element,false,ranged,area,kind==="magic"?(area?"magic":"singleMagic"):kind,false,onDamage,split.applied);
 }
+// Owner coordinates are fixed when a trap is laid. Use the hunter trap
+// registry so Remove Trap and Spring Trap can disarm it before a pulse.
+function survivorMobTrap(game,enemy,row,random){
+  const ox=enemy.x,oy=enemy.y;
+  const x=ox+32*(Math.floor(random()*5)-2),y=oy+32*(Math.floor(random()*5)-2);
+  if(game.walk&&(!game.walk.walkable(x,y)||!game.walk.lineClear(ox,oy,x,y)))return;
+  const traps=game.survivorHunterTraps??=[];
+  if(traps.some(t=>t.end>game.time&&Math.hypot(t.x-x,t.y-y)<16))return;
+  const trap={x,y,end:game.time+row.duration/1000,hostile:true};
+  traps.push(trap);
+  const pulse=()=>{
+    const list=game.survivorHunterTraps,index=list?.indexOf(trap)??-1;
+    if(index<0)return;
+    const p=game.player;
+    const active=!trap.survivorDisarmed&&!p.dead&&!enemy.dead&&!enemy.removed&&
+      !game.bossArena&&game.state!=="over"&&game.time<trap.end;
+    if(active&&(Math.max(Math.abs(x-p.x),Math.abs(y-p.y))>48||
+       game.walk&&!game.walk.lineClear(x,y,p.x,p.y))){
+      game.schedule(.1,pulse);
+      return;
+    }
+    list.splice(index,1);
+    if(!active)return;
+    if(row.key==="HT_FREEZINGTRAP"){
+      survivorMobStrike(game,enemy,row,random,true);
+    }else{
+      const angle=Math.atan2(p.y-oy,p.x-ox);
+      for(let i=0;i<row.knockback;i++){
+        const nx=p.x+32*Math.cos(angle),ny=p.y+32*Math.sin(angle),b=game.bounds;
+        if(b&&(nx<b.x0||nx>b.x1||ny<b.y0||ny>b.y1))break;
+        if(game.walk&&(!game.walk.walkable(nx,ny)||!game.walk.lineClear(p.x,p.y,nx,ny)))break;
+        p.x=nx;p.y=ny;
+      }
+    }
+  };
+  game.schedule(.1,pulse);
+}
+function survivorMobInterrupt(enemy){
+  for(const cast of enemy.survivorPendingCasts??[]){
+    if(cast.mobInterruptible)cast.cancelled=true;
+  }
+}
 function survivorMobResolve(game,enemy,row,target,point,random){
   const {key,level,duration}=row,now=game.time;
   const alive=()=>!enemy.dead&&!enemy.removed&&!game.player.dead&&game.state!=="over";
   const inside=(x,y,r)=>Math.hypot(game.player.x-x,game.player.y-y)<=r;
   switch(key){
-    case "AL_HEAL":{
+    case "HT_SKIDTRAP":case "HT_FREEZINGTRAP":return survivorMobTrap(game,enemy,row,random);
+    case "AM_POTIONPITCHER":case "AL_HEAL":{
       if(!target||target.dead||target.removed||target.def.boss||target.hp<=0||target.mobHeals>=3)return;
-      const mob=survivorOriginalMonster(enemy),matk=renewalMonsterAttackRoll(survivorEffectiveMonsterStats(game,enemy,mob),"magic",random());
-      const heal=Math.floor((mob.Level+mob.Int)/5)*3*level+matk;
+      let heal;
+      if(key==="AM_POTIONPITCHER"){
+        const vit=survivorOriginalMonster(target)?.Vit;
+        if(!Number.isFinite(vit))return;
+        const base=[0,45,105,175,325][level]+Math.floor(random()*(20*level+1));
+        heal=Math.trunc(Math.trunc(base*(150+10*level)/100)*(100+2*vit)/100);
+      }else{
+        const mob=survivorOriginalMonster(enemy),matk=renewalMonsterAttackRoll(survivorEffectiveMonsterStats(game,enemy,mob),"magic",random());
+        heal=Math.floor((mob.Level+mob.Int)/5)*3*level+matk;
+      }
       target.hp=Math.min(target.maxHp,target.hp+heal);
       target.mobHeals=(target.mobHeals??0)+1;
       return;
@@ -164,7 +217,7 @@ function survivorMobTurn(game,enemy,distance,inReach,random=ge){
     const reacting=condition==="longrangeattacked"||condition==="casttargeted";
     if(row.state!==state&&row.state!==alt&&!(row.state==="idle"&&(reacting||key==="NPC_SELFDESTRUCTION"||key==="PF_SPIDERWEB")))continue;
     if(ready[key]>now||attempted.has(key))continue;
-    if(row.target!=="self"&&row.target!=="friend"&&(distance>enemy.def.radius+32*row.range||game.walk&&!game.walk.lineClear(enemy.x,enemy.y,game.player.x,game.player.y)))continue;
+    if(row.kind!=="trap"&&row.target!=="self"&&row.target!=="friend"&&(distance>enemy.def.radius+32*row.range||game.walk&&!game.walk.lineClear(enemy.x,enemy.y,game.player.x,game.player.y)))continue;
     if(condition==="myhpltmaxrate"&&enemy.hp*100>=enemy.maxHp*Number(threshold))continue;
     if(condition==="longrangeattacked"&&!(enemy.mobRangedAt>=now-1))continue;
     if(condition==="casttargeted"&&!(enemy.survivorMvpCastTargetedAt>=now-1))continue;
@@ -175,7 +228,7 @@ function survivorMobTurn(game,enemy,distance,inReach,random=ge){
         other.hp*100<other.maxHp*Number(threshold)&&Math.hypot(enemy.x-other.x,enemy.y-other.y)<=row.range*32);
       if(!target)continue;
     }
-    if(key==="AL_HEAL"&&target.mobHeals>=3)continue;
+    if((key==="AL_HEAL"||key==="AM_POTIONPITCHER")&&(target.mobHeals>=3||target.hp>=target.maxHp))continue;
     attempted.add(key);
     if(random()*10000>=row.rate)continue;
     const delay=row.cast/1000;
@@ -184,7 +237,7 @@ function survivorMobTurn(game,enemy,distance,inReach,random=ge){
     enemy.busyUntil=now+delay;
     enemy.attackCd=delay;
     const point={x:game.player.x,y:game.player.y};
-    const cast={at:now+delay,enemy,cancelled:false};
+    const cast={at:now+delay,enemy,cancelled:false,mobInterruptible:row.cancel};
     const magic=row.kind==="magic"&&!["MG_FIREWALL","WZ_HEAVENDRIVE","WZ_METEOR"].includes(key);
     if(delay>0){
       if(row.cancel)(enemy.survivorPendingCasts??=new Set()).add(cast);
@@ -211,4 +264,35 @@ function survivorMobTurn(game,enemy,distance,inReach,random=ge){
     return true;
   }
   return false;
+}
+
+// Read through a copy so curing the status restores the exact original stats.
+function survivorAilmentStats(game,base){
+  const timers=game.survivorPlayerStatuses;
+  if(!base||!timers)return base;
+  const blind=timers.blind>game.time,poison=timers.poison>game.time;
+  if(!blind&&!poison)return base;
+  const effective={...base};
+  if(blind){
+    effective.hit-=Math.trunc(base.hit/4);
+    effective.flee-=Math.trunc(base.flee/4);
+  }
+  if(poison)effective.softDef=Math.trunc(base.softDef*.75);
+  return effective;
+}
+function survivorTickAilments(game,random=ge){
+  const timers=game.survivorPlayerStatuses;
+  if(!timers||game.player.dead||game.state==="over")return;
+  for(const status of ["poison","bleeding"]){
+    const end=timers[status],interval=status==="poison"?1:10;
+    const prop=status==="poison"?"mobPoisonTick":"mobBleedTick";
+    if(!end||end<game.time){game[prop]=0;continue}
+    if(!game[prop])game[prop]=game.time+interval;
+    if(game.time<game[prop])continue;
+    game[prop]+=interval;
+    if(status==="poison"){
+      const damage=2+Math.trunc(game.stats.maxHp*3/200);
+      if(game.hp>Math.max(Math.trunc(game.stats.maxHp/4),damage)&&!game.god)game.hp-=damage;
+    }else game.hurtPlayer(200+Math.floor(random()*600),undefined,true);
+  }
 }
