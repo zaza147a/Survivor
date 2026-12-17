@@ -185,7 +185,7 @@ export function backupSchedule(run,busy,clock=globalThis){
   };
 }
 
-export function mountCloud(config,saveApi,inBattle){
+export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
   const el=id=>document.getElementById("cloud-"+id);
   const dialog=document.getElementById("save-cloud"),form=el("auth"),status=el("status");
   const client=cloudClient(config,sessionStorage);
@@ -200,8 +200,13 @@ export function mountCloud(config,saveApi,inBattle){
   function labelButtons(label){
     for(const button of [el("open"),el("settings")])button.textContent="雲端存檔 · "+label;
   }
+  let signedIn;
   function render(){
     const user=client.account;
+    if(signedIn!==!!user){
+      signedIn=!!user;
+      onIdentity(signedIn);
+    }
     form.hidden=!!user;
     el("account").hidden=!user;
     el("who").textContent=user?"帳號 · "+user.username:"";

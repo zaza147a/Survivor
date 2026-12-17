@@ -261,7 +261,7 @@ def prepare_client(client, ragx_items=None):
         for name in ("survivor-room.mjs", "survivor-party.mjs"):
             shutil.copyfile(ROOT / "scripts" / name, bundle.parent / name)
         source = ('import {mountCloud} from "./survivor-cloud.mjs";\n'
-                  'import {mountParty} from "./survivor-party.mjs";let survivorParty;\n'
+                  'import {mountParty} from "./survivor-party.mjs";let survivorParty,survivorCloud;\n'
                   'import * as survivorSaveApi from "./survivor-solo-card-controls.mjs";\n'
                   'const survivorCloudConfig=' + json.dumps(dict(url=cloud_url, key=cloud_key)) + ';\n' + source)
     source = 'import {prepareExpeditionAssets,createTimedSoloExpedition,supportsTimedSoloExpedition,timedSoloMvpIds,readySourceMaps,sourceMapFinalCandidates,adaptSourceMapExpedition,pickSourceMonster,ordinaryMonsterGrowth} from "./survivor-expedition.mjs";\n' + source
@@ -2728,7 +2728,13 @@ function survivorCreditRunZeny(character,result){
     if cloud_url:
         source = replace_once(source, "  survivorBindLootPanel();", """
   survivorBindLootPanel();
-  const cloud=mountCloud(survivorCloudConfig,survivorSaveApi,()=>!!W&&W.state!=="over");
+  const cloud=survivorCloud=mountCloud(survivorCloudConfig,survivorSaveApi,()=>!!W&&W.state!=="over",signedIn=>{
+    const label=document.querySelector(".lobby-name.self");
+    if(!label)return;
+    if(!signedIn)return f$(label);
+    label.classList.remove("guest");
+    delete label.dataset.guest;
+  });
   survivorParty=mountParty(survivorCloudConfig,cloud,{
     look:Yf,facing:p=>Ev(p.facingX,p.facingY,p.sitting),
     stages:()=>We.filter(s=>!s.story&&!s.arena&&!s.season&&supportsTimedSoloExpedition(pt[s.id])).map(s=>[s.id,Th(s.id)]),
@@ -2737,6 +2743,7 @@ function survivorCreditRunZeny(character,result){
     item:i=>re.manifest.items[i.itemId]?.name??"#"+i.itemId
   });
 """)
+        source = replace_once(source,'ws()||f$(this.nameLabel)','survivorCloud?.client.account||f$(this.nameLabel)')
         source = replace_once(source,'async function localJoinCity(city,character){if(survivorSolo)return;',
                               'async function localJoinCity(city,character){if(survivorSolo)return survivorParty?.town(city,character);')
         source = replace_once(source,'function Ws(){ce&&','function Ws(){if(ce)survivorParty?.exit();ce&&')
