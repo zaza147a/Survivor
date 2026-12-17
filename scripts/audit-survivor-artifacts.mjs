@@ -13,14 +13,17 @@ export function auditArtifacts(q,app,events){
       const s=game.stats;
       return {
         multiplier:game.damageMultiplier(),
+        ordinary:q.survivorTaiwanBasicDamage(game,target,{src:game.basicAttack},{critical:false,profile:{multiplier:1}}),
         critical:q.survivorTaiwanBasicDamage(game,target,{src:game.basicAttack},{critical:true,profile:{multiplier:1}}),
         magic:q.survivorTaiwanMagicDamage(game,target,{src:"firebolt",survivorAttackKind:"magic",survivorTaiwanRatio:1,element:"Fire"}),
         critChance:s.critChance,critMult:s.critMult,area:s.areaMult,hp:s.maxHp,
         flee:s.ext.renewalDerived.flee,def:s.ext.renewalDerived.hardDef,
-        double:s.doubleChance,zeny:s.zenyMult,exp:s.expMult,drop:s.ext.runDrop??0,armor:s.ext.runArmor??0,cast:s.castHaste,poison:s.ext.runPoison??0
+        zeny:s.zenyMult,exp:s.expMult,drop:s.ext.runDrop??0,armor:s.ext.runArmor??0,cast:s.castHaste,poison:s.ext.runPoison??0
       };
     }
+    game.stats.ext.renewalMaximize=true;
     const baseline=sample(),rows=[];
+    const average=s=>s.ordinary*(1-s.critChance)+s.critical*s.critChance;
     const artifacts=Object.values(q.Rs).filter(item=>item.slot==="deity");
     assert.equal(artifacts.length,13);
     for(const count of [1,10,20,50]){
@@ -28,6 +31,7 @@ export function auditArtifacts(q,app,events){
         const vals=Array(count).fill(15);
         game.runItems.grant({slot:item.slot,item:item.id,vals,quality:2});
         game.recomputeStats();
+        game.stats.ext.renewalMaximize=true;
         const stats=sample();
         assert.ok(stats.magic>0&&stats.critical>0,item.id);
         const row={item:item.id,count,text:q.so.itemText(item,vals),stats};
@@ -43,16 +47,20 @@ export function auditArtifacts(q,app,events){
           game.time+=.2;
           assert.equal(sample().multiplier,stats.multiplier);
         }
+        const result=row.active??stats;
+        row.basicGain=average(result)/average(baseline)-1;
+        row.magicGain=result.magic/baseline.magic-1;
+        assert.ok(row.basicGain<=.30&&row.magicGain<=.30,item.id);
         rows.push(row);
       }
     }
     const at=(id,count=10)=>rows.find(r=>r.item===id&&r.count===count);
     assert.ok(at("g_executioner").stats.critical>baseline.critical);
     assert.equal(at("g_wind").stats.flee,baseline.flee+30);
-    assert.equal(at("g_trickery",50).active.multiplier,1.6);
-    assert.equal(at("g_binding",50).stats.multiplier,1.3);
-    assert.equal(at("g_war",50).stats.multiplier,1.6);
-    assert.equal(at("g_might").stats.double,.2);
+    assert.equal(at("g_trickery",50).active.multiplier,1.28);
+    assert.equal(at("g_binding",50).stats.multiplier,1.12);
+    assert.equal(at("g_war",50).stats.multiplier,1.18);
+
     assert.equal(at("g_bulwark",50).stats.armor,.4);
     const use=(id,vals)=>{
       const item=q.Rs[id];
@@ -78,35 +86,42 @@ export function auditArtifacts(q,app,events){
     assert.deepEqual(items.filter(r=>!r.diff.length),[]);
     game.runItems.slots.clear();
     game.recomputeStats();
+    const ids=["p_cast","e_cast","b_cast"];
+    const rules=Object.fromEntries(Object.keys(q.Rs).map(id=>[id,ids.includes(id)?{cap:2}:{banned:true}]));
+    q.setChestUi({preferences:{chestRules:{[game.classDef.id]:rules},chestPriorities:{},skillRules:{},priorities:{}}});
+    assert.deepEqual(game.rollChest(),[]);
+    game.loadout.survivorAttackRanks={firebolt:5};
+    const first=game.rollChest();
+    console.log("CAST_BEFORE_SKILL",first.map(card=>card.item));
+    assert.deepEqual(first.map(card=>card.item).sort(),ids.slice().sort());
     const bolt=game.configureWeapon(q.we.firebolt.create());
     game.weapons.push(bolt);
-    const cast=bolt.finalCastTime(game);
-    assert.ok(cast>0&&bolt.survivorRepeat&&!bolt.noRepeat);
-    for(const id of ["p_cast","e_cast","b_cast"]){
-      assert.ok(!game.uselessItems().has(id),id);
-      game.runItems.slots.clear();
-      use(id,[.1]);
-      assert.ok(bolt.finalCastTime(game)<cast,id);
+    game.openingCost=0;
+    for(const id of ids){
+      const hand=game.rollChest();
+      const card=hand.find(c=>c.item===id);
+      assert.ok(card,id);
+      assert.equal(q.survivorChooseChestCard(game,[card]),card);
+      const before=bolt.finalCastTime(game);
+      game.chooseChest(card);
+      assert.ok(bolt.finalCastTime(game)<before,id);
+      const next=game.rollChest().find(c=>c.slot===card.slot);
+      assert.equal(next.item,id);
+      assert.equal(next.refine,1);
+      game.chooseChest(next);
+      assert.ok(!game.rollChest().some(c=>c.slot===card.slot));
     }
     game.runItems.slots.clear();
-    use("b_double",[.05]);
-    assert.equal(game.stats.doubleChance,.05);
-    use("g_might",Array(20).fill(20));
-    use("b_double",Array(10).fill(.05));
-    assert.equal(game.stats.doubleChance,.5);
-    // Guarantee the roll only for this release so the test is deterministic.
-    game.stats.doubleChance=1;
-    let casts=0;
-    target.hp=target.maxHp=1e6;
-    const original=bolt.fire.bind(bolt);
-    bolt.fire=(...args)=>{const result=original(...args);if(result)casts++;return result};
-    assert.ok(bolt.release(game,{kind:"enemy",e:target}));
-    assert.ok(bolt.echo,"No skill repeat scheduled");
-    bolt.fireEcho(game);
-    assert.equal(casts,2);
-    assert.equal(bolt.echo,null);
-    assert.ok(!game.weapons.find(w=>w.id===game.basicAttack)?.survivorRepeat);
+    for(const id of ["p_hp","e_hp","b_dmg"])use(id,[.1]);
+    assert.deepEqual(game.rollChest(),[],"occupied slots cannot switch items");
+    q.setChestUi(null);
     game.runItems.slots.clear();
+    game.recomputeStats();
+    assert.ok(!q.Rs.b_double);
+    target.hp=target.maxHp=1e6;
+    game.stats.doubleChance=1;
+    assert.ok(bolt.release(game,{kind:"enemy",e:target}));
+    assert.ok(!bolt.echo);
     game.recomputeStats();
     function incoming(kind){
       game.hp=game.stats.maxHp;
@@ -124,5 +139,5 @@ export function auditArtifacts(q,app,events){
       assert.ok(base>0&&Math.abs(base*.6-taken)<=1,kind);
     }
     return {baseline,rows,items};
-  }finally{game.destroy()}
+  }finally{q.setChestUi(null);game.destroy()}
 }

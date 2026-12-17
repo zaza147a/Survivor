@@ -3996,6 +3996,17 @@ function survivorCleanRestoredUpgrades(weapon){
   weapon.history=weapon.history.filter(part=>allowed.has(part.aspect));
 }
 
+// A chest may arrive before the first skill card. Use the enabled loadout
+// as well as skills already acquired, without changing slot ownership.
+function survivorConfiguredVariableCast(game){
+  for(const ranks of [game.loadout?.survivorAttackRanks,game.loadout?.survivorSupportRanks]){
+    for(const [id,rank] of Object.entries(ranks??{})){
+      const skill=survivorRenewal[id];
+      if(rank>0&&skill&&survivorRenewalValue(skill.cast,rank)>0)return true;
+    }
+  }
+  return false;
+}
 function survivorVariableCastEligible(game,weapon){
   const skill=survivorRenewal[weapon.id];
   return !!skill&&survivorRenewalValue(skill.cast,survivorBaseSkillRank(game,weapon))>0;
@@ -4015,9 +4026,6 @@ function survivorRenewalWeapon(id, skill, create) {
     };
   }
   if (id === "abracadabra" || id === "ro_tk_jumpkick" || id === "charge_attack") weapon.noRepeat = true;
-  // The native echo fires directly, so it cannot charge AP or consumables twice.
-  weapon.survivorRepeat=attack&&weapon.type!=="buff"&&weapon.type!=="orbit"&&!weapon.noRepeat&&!skill.control&&!skill.cost&&!skill.gain&&!skill.coins&&
-    !skill.trap&&!skill.field&&!["ro_nj_issen","ro_mo_balkyoung","asura_strike","finger_offensive","chain_combo","combo_finish"].includes(id);
   const multi=attack&&survivorMultiTargetSkill(id,skill);
   if(attack)survivorConfigureAttackCards(weapon,skill,multi);
   weapon.coffeeMaxLevel = skill.rank;

@@ -1286,7 +1286,7 @@ function survivorStatusRows(stats,game=null){
   if(traits&&Object.values(traits).some(Boolean))rows.push(["P.ATK",traits.patk],["S.MATK",traits.smatk],["RES",traits.res],["MRES",traits.mres],["H.Plus",traits.hplus],["C.Rate",traits.crate]);
   if(game){
     for(const [label,value] of [["護甲減傷",Math.min(.4,stats.ext?.runArmor??0)],["裝備與卡片掉寶加成",Math.min(1,stats.ext?.runDrop??0)],
-      ["雙重詠唱",stats.doubleChance],["變動詠唱速度",stats.castHaste],["局內暴擊傷害",(stats.ext?.runCritical??0)/100],
+      ["變動詠唱速度",stats.castHaste],["局內暴擊傷害",(stats.ext?.runCritical??0)/100],
       ["中毒傷害",stats.ext?.runPoison]])rows.push([label+"（%）",Math.round((value??0)*10000)/100]);
   }
   if(game?.basicAttack){
@@ -1443,16 +1443,16 @@ const survivorPrimaryStatHelp={
     source = source[:start] + 'survivorTraitPanel(t,values=>{t.traits=values;n();Ja()});const Je=survivorStatusRows(L());' + source[end:]
     source = replace_once(source, 'for(const[h,m,f]of HL){const g=h==="Perforación",y=m(e)+(g?r:0),p=m(t)+(g?r:0);Math.abs(y)<1e-6&&Math.abs(p)<1e-6&&!(g&&l)||(c(h,y,p,f),g&&this.basicPierce(e,r,c))}',
                           'const total=new Map(survivorStatusRows(t,this)),before=new Map(survivorStatusRows(e));for(const[label,value]of total){const base=before.get(label)??value;if(Number.isFinite(base)&&Number.isFinite(value))c(label,base,value,Number.isInteger(base)&&Number.isInteger(value)?"int":"dec")}')
-    source = replace_once(source, '(l.doubleChance+c.double)>0', '((r.survivorRepeat?l.doubleChance:0)+(c.double??0))>0')
-    source = replace_once(source, 'Math.min(1,l.doubleChance+c.double)', 'Math.min(1,(r.survivorRepeat?l.doubleChance:0)+(c.double??0))')
+    source = replace_section(source, ',(l.doubleChance+c.double)>0', ';const D=a.runItems.skillDeity()', '')
+    source = replace_once(source, 'proj:"b_double"', 'proj:"b_cast"')
     source = replace_once(source, '{id:"double",group:"pace",name:"Doble casteo",per:a=>d("+{v} de probabilidad de doble casteo",{v:hs(.02*a)}),apply:(a,e)=>a.doubleChance+=.02*e},', '')
-    source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'Nm(t,i,o.id),t.doubleChance=Math.min(.5,t.ext.runDouble??0),t.ext.runArmor=Math.min(.4,t.ext.runArmor??0),t.ext.runDrop=Math.min(1,t.ext.runDrop??0),this.secondJob=i>=2;')
-    source = replace_once(source, 'return Nm(e,s.rank??1,s.id),e.damageReduction', 'return Nm(e,s.rank??1,s.id),e.doubleChance=Math.min(.5,e.ext.runDouble??0),e.ext.runArmor=Math.min(.4,e.ext.runArmor??0),e.ext.runDrop=Math.min(1,e.ext.runDrop??0),e.damageReduction')
+    source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'Nm(t,i,o.id),t.ext.runArmor=Math.min(.4,t.ext.runArmor??0),t.ext.runDrop=Math.min(1,t.ext.runDrop??0),this.secondJob=i>=2;')
+    source = replace_once(source, 'return Nm(e,s.rank??1,s.id),e.damageReduction', 'return Nm(e,s.rank??1,s.id),e.ext.runArmor=Math.min(.4,e.ext.runArmor??0),e.ext.runDrop=Math.min(1,e.ext.runDrop??0),e.damageReduction')
     source = replace_once(source, 'y=Math.min(Math.max(.75,g),this.stats.damageReduction+',
                           'armor=Math.min(.4,this.stats.ext?.runArmor??0),y=1-(1-armor)*(1-Math.min(Math.max(.75,g),this.stats.damageReduction+')
     source = replace_once(source, 'this.buffValue("soulWard")+g);return s?', 'this.buffValue("soulWard")+g));return s?')
+    source = replace_once(source, 'this.dotSeen||i(Cr.dot),t||i(Cr.cast)', 'this.dotSeen||i(Cr.dot),t||survivorConfiguredVariableCast(this)||i(Cr.cast)')
     source = replace_once(source, 'c.has("cast")&&(t=!0)', 'survivorVariableCastEligible(this,c)&&(t=!0)')
-    source = replace_once(source, 'this.dotSeen||i(Cr.dot),t||i(Cr.cast)', 'this.dotSeen||i(Cr.dot),t||i(Cr.cast),this.weapons.some(w=>w.survivorRepeat)||o.add("b_double")')
     # Card descriptions come from the audited asset catalog, including socket previews.
     source += """
 function survivorCardLines(id){
@@ -2848,8 +2848,13 @@ try{
     source = 'import {renewalBaseStats,renewalNaturalHpPerSecond} from "./survivor-renewal-stats.mjs";\n' + source
     run_items = (ROOT / "scripts/survivor-run-items.inc").read_text(encoding="utf-8")
     source = replace_section(source, ',Et={dmg:{curve:"damageMult"', 'for(const t of Object.values(xs))Wn(t,["name"]);', ';\n'+run_items)
-    source = replace_once(source, 'const o=this.type!=="buff"&&this.type!=="orbit"&&!this.noRepeat,s=o&&!On(this)&&e.spendBuff("windWalk");return o&&(s||Ha()<e.stats.doubleChance+this.mod(e).double)',
-                          'const o=this.type!=="buff"&&this.type!=="orbit"&&!this.noRepeat,s=o&&!On(this)&&e.spendBuff("windWalk");return o&&(s||Ha()<Math.min(1,(this.survivorRepeat?e.stats.doubleChance:0)+(this.mod(e).double??0)))')
+    source = replace_section(source, 'mt({id:"b_double"', 'mt({id:"b_plenty"', '')
+    source = replace_section(source, 'const o=this.type!=="buff"&&this.type!=="orbit"&&!this.noRepeat,s=o&&!On(this)&&e.spendBuff("windWalk");', 'e.onSkillCast(this),e.stats.fireMirror', 'return ')
+    source = replace_once(source, 'this.echo&&(this.echo.left-=e)<=0&&this.fireEcho(a),', '')
+    source = replace_section(source, 'fireEcho(e){const a=this.echo.aim;', 'echoAim(e,a){', '')
+    source = replace_once(source, 'clearScene(e){this.echo=null,', 'clearScene(e){')
+    source = replace_once(source, 'const XU=.2;', '')
+    source = replace_once(source, '["Doble casteo",t=>t.doubleChance,"pct"],', '')
     source = replace_once(source, 'critMult:1.6,doubleChance:0', 'critMult:1.4,doubleChance:0')
     source = replace_once(source, 'function MJ(t,e=1,a=""){const o=P0(t.str),s=P0(t.dex);', 'function MJ(t){')
     source = replace_once(source, 't.atkRanged=t.atk+o+3*s,t.atk+=3*o,t.matk+=3*P0(t.int),t.doubleChance+=IP*t.dex,',

@@ -8,7 +8,6 @@
     crit:["暴擊率 %",(s,v)=>s.critChance+=v/100],
     critical:["暴擊傷害 %",(s,v)=>{s.critMult+=v/100;extra(s,"runCritical",v)}],
     str:["STR",(s,v)=>s.str+=v],int:["INT",(s,v)=>s.int+=v],dex:["DEX",(s,v)=>s.dex+=v],
-    double:["雙重詠唱 %",(s,v)=>extra(s,"runDouble",v/100)],
     cast:["變動詠唱速度 %",(s,v)=>s.castHaste+=v/100],
     hit:["HIT",(s,v)=>extra(s,"runHit",v)],
     flee:["FLEE",(s,v)=>extra(s,"runFlee",v)],
@@ -36,18 +35,18 @@
     };
   }
   register("g_avarice","貪婪神器",2630,[["zeny",60,100],["drop",40,100]]);
-  register("g_war","戰爭神器",1530,[["dmg",40,60],["crit",10,20]]);
-  register("g_executioner","處刑神器",1413,[["crit",15,30],["critical",40,60]]);
-  register("g_might","力量神器",2629,[["str",15,30],["double",20,35]]);
-  register("g_thought","思想神器",6599,[["int",15,30],["cast",40,80]]);
+  register("g_war","戰爭神器",1530,[["dmg",12,18],["crit",4,6]]);
+  register("g_executioner","處刑神器",1413,[["crit",10,15],["critical",14,20]]);
+  register("g_might","力量神器",2629,[["str",15,30],["hit",10,20]]);
+  register("g_thought","思想神器",6599,[["int",10,20],["cast",10,15]]);
   register("g_memory","記憶神器",6600,[["dex",15,30],["hit",30,60]]);
   register("g_bulwark","堡壘神器",2357,[["armor",20,40],["hp",30,50]],true);
   register("g_wind","疾風神器",2410,[["speed",35,60],["flee",30,60]]);
   register("g_life","生命神器",2353,[["regen",50,100],["hp",50,80]],true);
   register("g_wisdom","智慧神器",7019,[["exp",40,80],["drop",25,50]]);
-  register("g_binding","束縛神器",7058,[["area",35,60],["dmg",20,30]]);
-  register("g_trickery","詭計神器",1262,[["flee",20,40],["dodge",45,60]]);
-  register("g_torment","折磨神器",2678,[["poison",75,150],["dmg",25,40]]);
+  register("g_binding","束縛神器",7058,[["area",35,60],["dmg",8,12]]);
+  register("g_trickery","詭計神器",1262,[["flee",20,40],["dodge",18,28]]);
+  register("g_torment","折磨神器",2678,[["poison",16,25],["dmg",8,12]]);
   // Keep slot IDs, quality ranges and saved roll units stable.
   function change(id,name,parts){
     const values=n=>parts.map(([key,scale,cap])=>[key,Math.min(cap,Math.round(n*scale*100)/100),cap]);
@@ -69,7 +68,6 @@
   change("p_cast","詠唱藥水",[["cast",100,100]]);
   change("e_cast","詠唱靈藥",[["cast",100,100]]);
   change("b_cast","詠唱祝福",[["cast",100,100]]);
-  change("b_double","雙重詠唱祝福",[["double",100,50]]);
   change("e_dot","中毒靈藥",[["poison",100,150]]);
   change("e_critdmg","暴擊傷害靈藥",[["critical",100,100]]);
 }

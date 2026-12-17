@@ -648,7 +648,7 @@ function survivorChestBans(game) {
   const ext=game.stats?.ext;
   if(ext?.runArmor>=.4)for(const id of ["p_armor","e_armor"])bans.add(id);
   if(ext?.runDrop>=1)for(const id of ["p_discovery","e_surprise"])bans.add(id);
-  if(game.stats?.doubleChance>=.5)bans.add("b_double");
+
   const basic=game.weapons?.find(w=>w.id===game.basicAttack);
   if(basic && !survivorAllowsPaceCard(game,basic)){
     for(const item of Object.values(Rs))if(item.curve==="haste")bans.add(item.id);
