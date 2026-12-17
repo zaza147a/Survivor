@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {twWeaponMatk,twBasicHand} from "./survivor-taiwan-renewal.mjs";
 import {baseGear} from "./survivor-tw-gacha.mjs";
-import {capsuleAutocasts,capsuleMaxMatk,capsuleProcStats,capsuleOnHit,capsuleExpire,capsulePrize,capsuleDraw,capsuleToggle,capsuleConsume,capsuleDropFactor,
+import {capsulePerfectHit,capsuleAutocasts,capsuleMaxMatk,capsuleProcStats,capsuleOnHit,capsuleExpire,capsulePrize,capsuleDraw,capsuleToggle,capsuleConsume,capsuleDropFactor,
   capsuleSlotAllowed,capsuleApplyBuffs,capsuleLifeTick,capsuleGearEffects} from "./survivor-capsule.mjs";
 import {rollRenewalDrops} from "./survivor-renewal-drops.mjs";
 
@@ -330,4 +330,26 @@ test("OS staff owns the refine threshold and cooldown, not the cloak",()=>{
   const pair=combo({},[480154,0],[26151,12]);
   assert.equal(pair.extra.skills.WL_HELLINFERNO,60);
   assert.deepEqual(pair.extra.cooldowns,{WL_HELLINFERNO:-1000,WL_CRIMSONROCK:-1000});
+});
+
+test("perfect hit follows class, refine and card thresholds and never rolls unequipped",()=>{
+  assert.equal(combo({},[480149,6]).extra.perfectHit,undefined);
+  assert.equal(combo({},[480149,7]).extra.perfectHit,8);
+  assert.equal(combo({},[480149,11]).extra.perfectHit,23);
+  assert.equal(combo({upperJob:"genetic"},[480153,12]).extra.perfectHit,40);
+  assert.equal(combo({upperJob:"biolo"},[480153,11]).extra.perfectHit,36);
+  assert.equal(combo({},[400710,11,4330]).extra.perfectHit,55);
+  assert.equal(combo({upperJob:"imperial_guard"},[480153,20],[400710,11,4330],[450537]).extra.perfectHit,100);
+  assert.equal(capsulePerfectHit({stats:{}},()=>assert.fail()),false);
+  const g={stats:{ext:{renewalLoadout:{capsulePerfectHit:40}}}};
+  assert.equal(capsulePerfectHit(g,()=>.399),true);
+  assert.equal(capsulePerfectHit(g,()=>.4),false);
+});
+test("battle medicine is applied once to maximum HP and both hands",()=>{
+  const ctx={dualWield:true,damageRates:{},affinityRates:{damageClass:{all:10}}};
+  const stats={maxHp:1000,ext:{renewalLoadout:ctx}};
+  for(let i=0;i<2;i++)capsuleApplyBuffs({capsuleBuffs:{power:true}},stats);
+  assert.equal(stats.maxHp,970);
+  for(const key of ["rightAffinityRates","leftAffinityRates"])assert.equal(stats.ext.renewalLoadout[key].damageClass.all,15);
+  assert.equal(ctx.affinityRates.damageClass.all,10);
 });

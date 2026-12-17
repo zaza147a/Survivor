@@ -102,14 +102,19 @@ export function capsuleSlotAllowed(def,slot){
   return true;
 }
 
+export function capsulePerfectHit(game,roll){
+  const chance=game.stats.ext?.renewalLoadout?.capsulePerfectHit??0;
+  return chance>0&&roll()<chance/100;
+}
 export function capsuleApplyBuffs(game,stats){
   if(!game.capsuleBuffs?.power)return;
-  stats.maxHp*=0.97;
   const ctx=stats.ext?.renewalLoadout;
   if(!ctx||ctx.capsulePower)return;
+  stats.maxHp*=0.97;
+  const affinity={...ctx.affinityRates,damageClass:{...ctx.affinityRates.damageClass,all:(ctx.affinityRates.damageClass.all??0)+5}};
   stats.ext.renewalLoadout={...ctx,capsulePower:true,
     damageRates:{...ctx.damageRates,matkRate:(ctx.damageRates.matkRate??0)+5},
-    affinityRates:{...ctx.affinityRates,damageClass:{...ctx.affinityRates.damageClass,all:(ctx.affinityRates.damageClass.all??0)+5}}};
+    affinityRates:affinity,rightAffinityRates:affinity,leftAffinityRates:ctx.dualWield?affinity:null};
 }
 export function capsuleLifeTick(game){
   if(!game.capsuleBuffs?.life)return;
@@ -523,6 +528,16 @@ export function capsuleGearEffects(character,equipped,traits){
     group("damageRace",7*n("POW"));group("magicDamageRace",7*n("SPL"));
     atk(60*n("STA"),60*n("WIS"));pct(4*n("CON"));add(rates,"criticalDamage",7*n("CRT"));add(extra,"fixed",50*n("CRT"));
   }
+  // bPerfectHitAddRate bypasses the accuracy check without changing critical chance.
+  let perfectHit=has(450537)?5:0;
+  if(has(480149))perfectHit+=(ref(480149)>=7?8:0)+(ref(480149)>=11?15:0);
+  if(has(480153)){
+    perfectHit+=3;
+    if(royal||["genetic","biolo"].includes(character.upperJob))perfectHit+=25+4*floor(ref(480153)/4);
+  }
+  if(has(400710))perfectHit+=(ref(400710)>=11?15:0)+(card(4330)?40:0);
+  if(has(491101)&&card(300473,300474))perfectHit+=15;
+  if(perfectHit)extra.perfectHit=Math.min(100,perfectHit);
   const procs={star:has(32243),darkLord:has(470095)&&card(4168),hawkeye:ref(470098)>=11,beast:ref(470187)>=13,bishop:ref(470129)>=13,tiger:has(470187)&&card(4123),
     revenge:has(480269)&&card(4457),mind:has(480270)&&card(4457)};
   if(Object.values(procs).some(Boolean))extra.procs=procs;

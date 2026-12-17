@@ -790,7 +790,7 @@ function survivorRenewalLoadout(character){
   const leftDefenseIgnore=dualWield?renewalCollectDefensePenetration(itemEffects(shield),{fullIgnoreOnly:true}):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
 
-  return {capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
+  return {capsulePerfectHit:prize.perfectHit??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
 }
 // db/re/skill_db.yml DamageFlags.Critical, restricted to available skill keys.
 // Basic double/chain attacks use the shared accuracy roll instead.
@@ -861,12 +861,12 @@ function survivorBasicAccuracy(game,enemy,damage,hit,roll=ge){
   const chain=!triple&&survivorChainActionProc(game.skillLevel("chain_action"),weaponType,roll());
   const profile=triple??(chain?{multiplier:2,hits:2,hitBonus:0}:survivorDoubleAttackProfile(game.stats.ext.renewalDoubleAttack,weaponType,roll()));
   const attacker={...derived,hit:derived.hit+profile.hitBonus};
-  const landed=survivorFusionActive(game)?true:research>0?(critical||roll()<renewalResearchHitChance(attacker.hit,defender.flee,research)):renewalWeaponHitResult(attacker,defender,{critical,roll:roll()});
+  const landed=survivorFusionActive(game)||(!critical&&capsulePerfectHit(game,roll))?true:research>0?(critical||roll()<renewalResearchHitChance(attacker.hit,defender.flee,research)):renewalWeaponHitResult(attacker,defender,{critical,roll:roll()});
   const ctx=game.stats.ext?.renewalLoadout;
   // Separate rolls only for dual weapons supported by the TWRO lane.
   const dual=!!(ctx?.complete&&ctx.dualWield&&ctx.mainWeapon&&ctx.offhandWeapon);
   if(!dual)return {critical,landed,profile,chain,triple:!!triple};
-  const leftLanded=survivorFusionActive(game)?true:research>0?roll()<renewalResearchHitChance(derived.hit,defender.flee,research):renewalWeaponHitResult(derived,defender,{critical:false,roll:roll()});
+  const leftLanded=survivorFusionActive(game)||capsulePerfectHit(game,roll)?true:research>0?roll()<renewalResearchHitChance(derived.hit,defender.flee,research):renewalWeaponHitResult(derived,defender,{critical:false,roll:roll()});
   return {critical,landed:landed||leftLanded,rightLanded:landed,leftLanded,profile,chain,triple:!!triple};
 }
 // Record the original weapon component separately; do not multiply native
@@ -1128,7 +1128,7 @@ function survivorAttachRecovery(game){
     if(!Number.isFinite(attacker?.hit)||!monster)return true;
     const defender=survivorMvpEffectiveDefender(game,enemy,monster);
     const chance=renewalRankedSkillHitChance(attacker.hit,defender.flee,rank);
-    if(chance===null||ge()<chance)return true;
+    if(chance===null||capsulePerfectHit(game,ge)||ge()<chance)return true;
     if(game.fxRoom?.())game.addFx(hd(ze("fx_miss",enemy.x,enemy.y-50,{add:!1,ms:600}),50));
     return false;
   };

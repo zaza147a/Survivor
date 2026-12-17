@@ -14,7 +14,7 @@ export function verifyCapsuleGear(q){
     490030:"jobBonus.str=1",490097:"jobBonus.luk=2",420106:"skillWeapons.delay=3",
     450355:"otherMatk=250 traitValues.SPL=4 affinityRates.magicDamageSize.large=25",
     450356:"equipAtk=250 traitValues.POW=4 affinityRates.damageSize.medium=25",
-    450537:"equipAtk=120 bonuses.critical=5 damageRates.criticalDamage=25 traitValues.CRT=4",
+    450537:"capsulePerfectHit=5 equipAtk=120 bonuses.critical=5 damageRates.criticalDamage=25 traitValues.CRT=4",
     460132:"bonuses.aspdRate=5 skillWeapons.delay=5 damageRates.meleeDamage=8",
     460077:"bonuses.aspdFlat=2 affinityRates.resistSize.all=6 damageRates.rangedDamage=7",
     460114:"equipAtk=60 damageRates.atkRate=12 affinityRates.resistSize.all=8",
@@ -27,10 +27,10 @@ export function verifyCapsuleGear(q){
     480306:"jobBonus.str=11 equipAtk=37 damageRates.atkRate=14 skillWeapons.cast=5",
     480242:"affinityRates.magicAttackElement.wind=9 affinityRates.magicDamageSize.all=10",
     480480:"damageRates.meleeDamage=12 damageRates.criticalDamage=12 bonuses.critical=18",
-    480070:"jobBonus.vit=3 affinityRates.resistClass.normal=9",480149:"damageRates.meleeDamage=16 damageRates.rangedDamage=16",
+    480070:"jobBonus.vit=3 affinityRates.resistClass.normal=9",480149:"capsulePerfectHit=23 damageRates.meleeDamage=16 damageRates.rangedDamage=16",
     480452:"damageRates.rangedDamage=12 damageRates.criticalDamage=12 bonuses.critical=18",
     480154:"affinityRates.magicAttackElement.dark=9 skillWeapons.delay=12",
-    480153:"bonuses.critical=8 bonuses.hit=12 bonuses.flee=12 damageRates.meleeDamage=6",
+    480153:"capsulePerfectHit=3 bonuses.critical=8 bonuses.hit=12 bonuses.flee=12 damageRates.meleeDamage=6",
     480088:"affinityRates.magicAttackElement.holy=9 affinityRates.magicAttackElement.neutral=9",
     470291:"traitValues.POW=8 traitValues.SPL=8 traitValues.CON=8 castHeal.fixedMs=700",
     470290:"defensePenetration.mdefRace.all=25 affinityRates.damageSize.all=16 castHeal.fixedMs=500",
@@ -48,7 +48,7 @@ export function verifyCapsuleGear(q){
     490804:"damageRates.meleeDamage=15 affinityRates.magicAttackElement.all=15 skillWeapons.delay=8",
     490669:"damageRates.rangedDamage=15 skillWeapons.delay=5",491101:"damageRates.meleeDamage=10 damageRates.criticalDamage=15",
     28502:"damageRates.criticalDamage=0",2202:"damageRates.criticalDamage=0",
-    400710:"traitValues.POW=5 traitValues.CON=5 bonuses.hit=48 damageRates.rangedDamage=28",
+    400710:"capsulePerfectHit=15 traitValues.POW=5 traitValues.CON=5 bonuses.hit=48 damageRates.rangedDamage=28",
     400401:"otherMatk=120 affinityRates.magicDamageElement.all=15 affinityRates.magicDamageRace.all=15"
   };
   const make=()=>{
