@@ -473,3 +473,41 @@ test("Taiwan experience boundaries and penalty at maximum level",()=>{
     assert.equal(baseCost(level,"sky_emperor"),cost);
   }
 });
+
+import {traitKeys,traitAllocation,adjustTrait,traitBonuses} from "./survivor-ro-job-progress.mjs";
+import {traitResistanceDamage} from "./survivor-renewal-stats.mjs";
+test("traits respect the active route, Base budget, saved point caps and refunds",()=>{
+  for(const [job,[third,fourth]] of Object.entries(upperRoutes)){
+    const parent=secondParents[job],star=job==="star_gladiator";
+    const old={job,level:99,jobLevel:50,jobProgress:{[parent]:{level:50,skills:{}}}};
+    let c=rebirth(old,star?third:job);
+    if(!star)c=promoteUpper({...switchJob({...c,jobLevel:50},job,true),jobLevel:70},third);
+    c={...c,level:200,jobLevel:70};
+    assert.equal(adjustTrait(c,"POW",1),null);
+    c=promoteUpper(c,fourth);
+    assert.equal(traitAllocation(c).free,7);
+    c.traits=adjustTrait(c,"POW",10);
+    assert.equal(c.traits.POW,7);
+    assert.equal(adjustTrait(c,"STA",1),null);
+    c.traits=adjustTrait(c,"POW",-1);
+    c.traits=adjustTrait(c,"CRT",1);
+    assert.equal(traitBonuses(c).patk,2);
+    assert.equal(traitBonuses(c).hplus,1);
+    const lower=switchJob(c,parent);
+    assert.equal(traitAllocation(lower).budget,0);
+    assert.equal(traitBonuses(lower).atk,0);
+    const back=switchJob(JSON.parse(JSON.stringify(lower)),star?third:job,!star);
+    assert.deepEqual(back.traits,c.traits);
+    c.level=275;
+    for(const key of traitKeys.slice(0,3))c.traits=adjustTrait(c,key,100);
+    assert.deepEqual([c.traits.POW,c.traits.STA,c.traits.WIS],[100,100,91]);
+    assert.equal(traitAllocation(c).free,0);
+    for(const POW of [-1,1.5,101,"100",Infinity]){
+      assert.equal(traitBonuses({...c,traits:{POW}}).atk,0);
+    }
+    assert.equal(traitBonuses({...c,level:200,traits:{POW:8}}).atk,0);
+    assert.equal(adjustTrait(c,"STR",1),null);
+  }
+  assert.equal(traitResistanceDamage(1000,0),1000);
+  assert.equal(traitResistanceDamage(1000,100),840);
+});

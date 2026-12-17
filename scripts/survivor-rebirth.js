@@ -213,3 +213,41 @@ function survivorHighSupport(game,weapon,skill,rank,aim){
   });
   return true;
 }
+
+function survivorTraitPanel(c,save){
+  const {budget,free,values}=traitAllocation(c);
+  const prev=document.getElementById("cp-traits");
+  if(!budget){prev?.remove();return}
+  const panel=prev??document.createElement("section");
+  panel.id="cp-traits";
+  panel.className="status-box";
+  panel.style.margin="10px 0";
+  const title=document.createElement("div");
+  title.className="box-title";
+  title.textContent=Ju(c)+" · 特性素質　剩餘 "+free+" / "+budget;
+  const grid=document.createElement("div");
+  grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px;margin:8px 0";
+  const labels={POW:"威力 · ATK、P.ATK",STA:"體力 · RES",WIS:"智慧 · MRES",SPL:"咒語 · MATK、S.MATK",CON:"集中 · HIT、FLEE、雙攻",CRT:"創意 · H.Plus、C.Rate"};
+  for(const key of traitKeys){
+    const row=document.createElement("div");
+    row.style.cssText="padding:8px;border:1px solid #c5d5f5;border-radius:10px;background:#f7f9ff";
+    const name=document.createElement("strong");
+    name.textContent=key+"　"+values[key]+" / 100";
+    const note=document.createElement("small");
+    note.style.cssText="display:block;color:#475e8c;margin:4px 0";
+    note.textContent=labels[key];
+    row.append(name,note);
+    for(const delta of [-10,-1,1,10,100]){
+      const button=document.createElement("button");
+      button.type="button";button.className="ro-btn small";button.style.cssText="padding:4px 7px;min-width:0;margin-right:3px";
+      button.textContent=delta===100?"最大":delta>0?"+"+delta:String(delta);
+      button.setAttribute("aria-label",key+" "+button.textContent);
+      button.disabled=!adjustTrait(c,key,delta);
+      button.onclick=()=>{const next=adjustTrait(c,key,delta);if(next)save(next)};
+      row.append(button);
+    }
+    grid.append(row);
+  }
+  panel.replaceChildren(title,grid);
+  if(!prev)Se("cp-stats").before(panel);
+}

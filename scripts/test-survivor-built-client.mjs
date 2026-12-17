@@ -1892,6 +1892,31 @@ for(const [job,id,rank,expected] of [["merchant","mammonite",10,2544],["merchant
   game.destroy();
 }
 verifyStartingCombatAndMonsterStats();
+// Keep weapon variance out of the comparison. Run the native derived-stat,
+ // basic, magic and incoming physical paths against the same target.
+{
+  const c={...q.survivorPreviewCharacter("star_gladiator"),level:275,emperor:true,upperJob:"sky_emperor",jobLevel:60,priorJobLevel:70};
+  const target={def:{id:"poring"},x:0,y:0};
+  function probe(traits){
+    const stats=q.K5({...c,traits});
+    stats.ext.renewalLoadout.mainWeapon=null;
+    const game={stats,time:0,damageMultiplier:()=>1};
+    const basic=critical=>q.survivorTaiwanBasicDamage(game,target,{}, {critical,profile:{multiplier:1}});
+    const magic=q.survivorTaiwanMagicDamage(game,target,{src:"firebolt",element:"fire",survivorAttackKind:"magic",survivorTaiwanRatio:1});
+    return {...stats.ext.renewalDerived,basic:basic(false),crit:basic(true),magic,
+      taken:q.survivorIncomingWeaponDefense(game,target,10000)};
+  }
+  const base=probe({}),pow=probe({POW:30}),spl=probe({SPL:30}),con=probe({CON:25}),crt=probe({CRT:30}),sta=probe({STA:30});
+  assert.equal(pow.statusAtk-base.statusAtk,150);
+  assert.equal(spl.statusMatk-base.statusMatk,150);
+  assert.equal(con.hit-base.hit,50);assert.equal(con.flee-base.flee,50);
+  assert.ok(base.basic>0&&pow.basic>base.basic&&con.basic>base.basic);
+  assert.ok(base.magic>0&&spl.magic>base.magic&&con.magic>base.magic);
+  assert.equal(pow.magic,base.magic);assert.equal(spl.basic,base.basic);
+  assert.equal(crt.basic,base.basic);assert.ok(crt.crit>base.crit);
+  assert.ok(sta.taken<base.taken);
+  console.log("TRAIT_COMBAT_OK",base.basic,pow.basic,base.magic,spl.magic,base.taken,sta.taken);
+}
 const highIds=[];
 for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
   const emperor=job==="star_emperor";

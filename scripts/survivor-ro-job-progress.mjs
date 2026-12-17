@@ -53,7 +53,7 @@ export function saveCurrentJob(character) {
   }
   const previous=old[id]??initialJobProgress(character.job);
   const copy=character.job==="rogue"?{plagiarismSkill:character.plagiarismSkill}: {};
-  return {...old,[id]:{...previous,...copy,...(character.upperJob?{upperJob:character.upperJob,priorJobLevel:character.priorJobLevel}:{}),level:character.jobLevel??previous.level,exp:character.jobExp??0,skills:structuredClone(character.roSkills??previous.skills),stats:structuredClone(character.stats??previous.stats),equipment:structuredClone(character.equipped??previous.equipment)}};
+  return {...old,[id]:{...previous,...copy,...(character.upperJob?{upperJob:character.upperJob,traits:{...character.traits},priorJobLevel:character.priorJobLevel}:{}),level:character.jobLevel??previous.level,exp:character.jobExp??0,skills:structuredClone(character.roSkills??previous.skills),stats:structuredClone(character.stats??previous.stats),equipment:structuredClone(character.equipped??previous.equipment)}};
 }
 export const advancedNames=Object.freeze({
   swordsman:"進階劍士",thief:"進階盜賊",archer:"進階弓箭手",
@@ -92,7 +92,7 @@ export function switchJob(character,target,advanced=false,route=character.rebirt
   const emperor=target==="star_emperor";
   const protectedCopy=advanced&&next.skills?.ro_st_preserve>0;
   const plagiarismSkill=target==="rogue"?(protectedCopy||!advanced?next.plagiarismSkill:saved.jobProgress?.rogue?.plagiarismSkill):saved.plagiarismSkill;
-  return {...saved,advanced,emperor,upperJob:next.upperJob,priorJobLevel:next.priorJobLevel,plagiarismSkill,job:emperor?"star_gladiator":target,jobLevel:next.level,jobExp:next.exp,roSkills:structuredClone(next.skills),
+  return {...saved,advanced,emperor,upperJob:next.upperJob,traits:{...next.traits},priorJobLevel:next.priorJobLevel,plagiarismSkill,job:emperor?"star_gladiator":target,jobLevel:next.level,jobExp:next.exp,roSkills:structuredClone(next.skills),
     stats:structuredClone(next.stats??{str:1,agi:1,vit:1,int:1,dex:1,luk:1}),equipped:structuredClone(next.equipment??{}),
     [key]:{...progress,[target]:next},promotion:undefined,spec:undefined};
 }
@@ -214,4 +214,33 @@ export function availableRebirths(c){
 }
 export function canRebirth(c){
   return Number.isInteger(c?.level)&&c.level>=99&&Number.isInteger(c.jobLevel)&&c.jobLevel>=50&&availableRebirths(c).length>0;
+}
+
+// Base 200..275, indexed exactly as ROCalculator's TStatusPoint array.
+// https://landgris.github.io/ROCalculator/ (including the irregular 257..259 entries).
+const traitBudgets=[7,10,13,16,19,26,29,32,35,38,45,48,51,54,57,64,67,70,73,76,83,86,89,92,95,102,105,108,111,114,121,124,127,130,133,140,143,146,149,152,159,162,165,168,171,178,181,184,187,190,197,200,203,206,209,216,219,221,224,227,235,238,241,244,247,254,257,260,263,266,273,276,279,282,285,292];
+export const traitKeys=["POW","STA","WIS","SPL","CON","CRT"];
+export function traitAllocation(c){
+  const route=upperRoutes[c.job];
+  const unlocked=route&&route[1]===c.upperJob&&(c.job==="star_gladiator"?c.emperor:advancedActive(c));
+  const budget=unlocked?traitBudgets[c.level-200]??0:0;
+  const values=Object.fromEntries(traitKeys.map(key=>[key,c.traits?.[key]??0]));
+  const points=Object.values(values);
+  const spent=points.reduce((sum,n)=>sum+(Number.isInteger(n)?n:0),0);
+  if(spent>budget||points.some(n=>!Number.isInteger(n)||n<0||n>100))
+    return {budget,free:budget,values:Object.fromEntries(traitKeys.map(key=>[key,0]))};
+  return {budget,free:budget-spent,values};
+}
+export function adjustTrait(c,key,delta){
+  const {budget,values,free}=traitAllocation(c);
+  if(!budget||!traitKeys.includes(key)||!Number.isInteger(delta))return null;
+  const value=Math.max(0,Math.min(100,values[key]+free,values[key]+delta));
+  return value===values[key]?null:{...values,[key]:value};
+}
+export function traitBonuses(c){
+  const {POW,STA,WIS,SPL,CON,CRT}=traitAllocation(c).values;
+  const focus=Math.floor(CON/5);
+  return {atk:5*POW,matk:5*SPL,accuracy:2*CON,patk:Math.floor(POW/3)+focus,
+    smatk:Math.floor(SPL/3)+focus,res:STA+5*Math.floor(STA/3),mres:WIS+5*Math.floor(WIS/3),
+    hplus:CRT,crate:Math.floor(CRT/3)};
 }

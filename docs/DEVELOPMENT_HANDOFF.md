@@ -2054,3 +2054,10 @@
 - [Base](https://ro.ntome.com/stat/exp/base.html)、[Job](https://ro.ntome.com/stat/exp/jobBasic.html)、[擴充 Job](https://ro.ntome.com/stat/exp/jobEx.html)、[等差](https://ro.ntome.com/stat/exp/diff.html)。索引為目前等級，台服資料表的目標等級要減一。230、243、265 升下一級依台服表。各階上限 99、200、275。低階職業暫停共用超等 Base 經驗。Job 各自獨立。
 - 存檔以 upperJob 記錄外觀及經驗曲線，priorJobLevel 鎖定繼承技能額度，原職業 ID 仍供裝備判斷。三轉、四轉、天帝專屬技能與特性尚未實裝，不能按完整職業發行。新地圖及副本暫停。
 - 建置後以 scripts/test-survivor-rebirth-browser.mjs 驗證天使、存檔重讀、六線升級與前職技能。瀏覽器注入測試經驗，替代渲染。原圖另跑 scripts/test-survivor-art-browser.mjs。實際練功時間未驗收。
+
+## 四轉特性與高等練功核對（開發分支）
+
+- [ROCalculator](https://landgris.github.io/ROCalculator/) 的 TStatusPoint 表用 Base 200 至 275 索引。257 至 259 為 221、224、227，保留原表。各路線只記六項已用點數，不儲存衍生加成。單項上限暫定 100，允許退點。從角色的狀態頁操作。
+- [仙境全書特性](https://ro.ntome.com/stat/attr.html) 與 ROCalculator 的 StatusATK、StatusMATK、PATK、SMATK、CRIDR 用於基本加成。RES 和 MRES 依 rAthena 1c3305835acb7387463b9e1395c2b58082bc8a1b 的 battle.cpp，在防禦前減去 floor(傷害 × 0.8 × 抗性 ÷ (抗性 + 400))。H.Plus 目前只接治癒術。特性狀態異常縮時、四轉職業加成和專屬技能仍待核對。
+- 以 Survivor 14c3fed 的 49 張地圖篩選一般怪物，最高等為大腳龍蝦（2198），Lv.117，原始 Base 2583。Base 200 無加成時 10% 取整得 258，升 201 要 653,047,446，單刷一般大腳龍蝦需 2,531,192 隻。這是試算，沒有算入精英、MVP 或額外加成。未調整曲線。六線瀏覽器升級測試使用注入經驗，不能據此推定練功時間合理。
+- 三轉五職展示素材合計 100 招，四轉五職與天帝 86 招。展示場有動畫不代表已完成技能判定、技能樹或 AP 系統。發布前需保留主站已合入的輔助、戰利品與 MVP 保底規則，排除擱置地圖和副本。

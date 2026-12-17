@@ -47,6 +47,11 @@ try{
        const row=tree.jobs[c.emperor?"star_emperor":c.rebirthJob].skills.find(s=>s.key===key);
        return c.roSkills[row.id]??0;
      },
+     panel(){LG(id,{})},
+     traits(){
+       const c=read(),load=survivorRenewalLoadout(c);
+       return [traitAllocation(c).free,load.traits,load.castHeal.healRate];
+     },
      npc(){survivorJobAngel(id)},
      equipped(){const c=read();return Object.values(c.equipped).filter(Boolean).every(uid=>c.inventory.some(item=>item.uid===uid))},
      info(){const c=read();return [progressionJob(c),c.advanced,c.level,c.jobLevel,Wi(c),survivorFreeStats(c),c.rebirths??0]},
@@ -121,6 +126,28 @@ try{
    console.log(fourth,"275/60");
  };
  const all=[];
+ // Exercise the real character panel before running the promotion matrix.
+ await open();
+ await p.evaluate(()=>qa.start("star_gladiator"));
+ await click("進階拳皇");await click("拳皇");await click("確認進階");
+ await p.evaluate(()=>{qa.grow(200);qa.npc()});
+ await click("轉為天帝");await click("確認轉職");await open();
+ await p.evaluate(()=>qa.panel());
+ const traitClick=label=>p.locator('#cp-traits button[aria-label="'+label+'"]').evaluate(el=>el.click());
+ await traitClick("POW 最大");
+ assert.equal((await p.evaluate(()=>qa.traits()))[0],0);
+ await traitClick("POW -1");
+ await traitClick("CON +1");
+ await open();
+ const [free,bonuses]=await p.evaluate(()=>qa.traits());
+ assert.equal(free,0);assert.equal(bonuses.atk,30);assert.equal(bonuses.patk,2);assert.equal(bonuses.accuracy,2);
+ await p.evaluate(()=>{qa.grow(275);qa.panel()});
+ for(const key of ["SPL","STA","WIS","CRT"])await traitClick(key+" +10");
+ const [left,stats,heal]=await p.evaluate(()=>qa.traits());
+ assert.equal(left,245);assert.equal(stats.matk,50);assert.equal(stats.smatk,3);
+ assert.equal(stats.res,25);assert.equal(stats.mres,25);assert.equal(stats.crate,3);assert.equal(heal,1.1);
+ console.log("TRAIT_PANEL_OK");
+
  await open();
  await p.evaluate(()=>qa.start("swordsman"));
  assert.equal(await p.locator("#npc-name").textContent(),"轉職天使");
