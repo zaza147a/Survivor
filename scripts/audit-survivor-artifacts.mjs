@@ -115,11 +115,11 @@ export function auditArtifacts(q,app,events){
     for(const item of Object.values(q.Rs)){
       if(item.id==="p_greed")continue;
       const mixed=["g_avarice","b_plenty"].includes(item.id);
-      const capped=n=>mixed?item.text(n).includes("掉寶率 +100%"):item.capped(n);
+      const capped=n=>mixed?item.text(n).includes("掉寶率 +200%"):item.capped(n);
       let total=0;
       for(let run=0;run<500;run++){
         let n=0,count=0;
-        while(!capped(n)&&count<40){
+        while(!capped(n)&&count<80){
           const r=draw()*101.1,quality=r<55?0:r<80?1:r<93?2:r<99.6?3:4;
           const [lo,hi]=item.range,value=lo+(hi-lo)*quality/4;
           n+=item.unit?Math.round(value):value;
@@ -128,7 +128,10 @@ export function auditArtifacts(q,app,events){
         total+=count;
       }
       const average=total/500;
-      assert.ok(average>=14&&average<=16.5,item.id+" "+average);
+      if(mixed||["p_discovery","e_surprise","g_wisdom"].includes(item.id)){
+        assert.ok(average>=29&&average<=32,item.id+" "+average);
+        console.log("SHARED_DROP_PACE",item.id,average);
+      }else assert.ok(average>=14&&average<=16.5,item.id+" "+average);
       averages.push(average);
       assert.equal(item.capped(10000),!mixed,item.id);
       if(!mixed)assert.equal(item.text(10000),item.text(20000),item.id);
@@ -197,16 +200,54 @@ export function auditArtifacts(q,app,events){
     use("b_plenty",[.15,.15]);
     assert.equal(game.stats.ext.runDrop,.9);
     use("b_plenty",[.15,.15,.2]);
+    assert.equal(game.stats.ext.dropPoints,110);
+    assert.ok(!game.chestOpts().banished.has("e_surprise"));
+    use("e_surprise",Array(5).fill(.2));
+    assert.equal(game.stats.ext.runDrop,1.5);
+    assert.ok(!game.chestOpts().banished.has("e_surprise"));
+    use("g_wisdom",Array(15).fill(12));
+    assert.equal(game.stats.ext.dropPoints,200);
+    assert.ok(game.chestOpts().banished.has("g_wisdom"));
     checkFallback("e_surprise","b_plenty");
     checkFallback("p_discovery","b_plenty");
-    assert.equal(game.stats.ext.runDrop,1);
+    for(const [id,v] of [["g_avarice",12],["g_wisdom",12],["b_plenty",1/15],["p_discovery",1/15],["e_surprise",1/15]]){
+      game.runItems.slots.clear();
+      use(id,Array(29).fill(v));
+      assert.equal(game.stats.ext.dropPoints,193.33);
+      use(id,Array(30).fill(v));
+      assert.equal(game.stats.ext.dropPoints,200);
+      assert.ok(game.chestOpts().banished.has("e_surprise"));
+    }
     game.runItems.slots.clear();
-    use("b_plenty",Array(12).fill(.15));
+    use("p_discovery",Array(12).fill(.1));
+    use("e_surprise",Array(7).fill(.1));
+    assert.equal(game.stats.ext.dropPoints,190);
+    assert.equal(q.survivorChestText(game,q.Rs.e_surprise,Array(7).fill(.1),.05)[0],"掉寶率 +195%（共用上限 200%）");
+    use("g_wisdom",[18]);
+    assert.equal(game.stats.ext.dropPoints,200);
+    assert.ok(!game.chestOpts().banished.has("g_wisdom"));
+    game.runItems.slots.clear();
+    use("g_wisdom",Array(15).fill(12));
+    assert.equal(game.stats.ext.dropPoints,100);
+    const wisdomExp=game.stats.expMult;
+    assert.ok(Math.abs(wisdomExp-plain.expMult-.8)<1e-8);
+    assert.ok(!game.chestOpts().banished.has("g_wisdom"));
+    assert.ok(q.survivorChestText(game,q.Rs.g_wisdom,Array(15).fill(12),12).some(line=>line.includes("掉寶率 +106.67%")));
+    use("g_wisdom",Array(30).fill(12));
+    assert.equal(game.stats.expMult,wisdomExp);
+    assert.ok(game.chestOpts().banished.has("g_wisdom"));
+    assert.equal(game.stats.ext.dropPoints,200);
+    game.runItems.slots.clear();
+    use("b_plenty",Array(10).fill(.1));
     for(const [points,pct] of [[10,5.56],[15,8.33],[20,11.11]]){
       use("g_avarice",[points]);
-      assert.equal(game.stats.ext.artifactDrop,pct/100);
+      assert.equal(Math.round(game.stats.ext.artifactDrop*10000),Math.round(pct*100));
       assert.ok(q.Rs.g_avarice.text(points).includes("掉寶率 +"+pct+"%"));
     }
+    use("b_plenty",Array(14).fill(.1));
+    use("g_avarice",Array(9).fill(12));
+    assert.equal(game.stats.ext.dropPoints,200);
+    use("b_plenty",Array(10).fill(.1));
     use("g_avarice",Array(6).fill(12));
     assert.equal(sample().drop,1.4);
     use("g_avarice",Array(15).fill(12));
@@ -224,7 +265,9 @@ export function auditArtifacts(q,app,events){
       assert.ok(card,id);
       assert.equal(q.survivorChooseChestCard(game,[card]),card);
       game.chooseChest(card);
-      assert.equal(game.stats.ext.runDrop,1);
+      assert.equal(game.stats.ext.dropPoints,200);
+      assert.equal(sample().drop,2);
+      assert.ok(q.survivorChestText(game,q.Rs[id],game.runItems.slots.get(q.Rs[id].slot).vals,0).some(line=>line.includes("掉寶率 +200%")));
     }
     assert.ok(game.stats.zenyMult>previous);
     game.runItems.slots.clear();

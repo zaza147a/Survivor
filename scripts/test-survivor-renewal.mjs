@@ -1022,12 +1022,19 @@ test("drop bonus scales equipment and unique cards, respecting the cap and leavi
  assert.deepEqual(roll(.5,.015).equipment,[]);
  assert.equal(roll(1,.012).zeny,0);
  assert.deepEqual(roll(1,.00399).cards,[2]);
- assert.deepEqual(roll(9,.004).cards,[]);
+ assert.deepEqual(roll(9,.00599).cards,[2]);
+ assert.deepEqual(roll(9,.006).cards,[]);
+ for(const [dropBonus,artifactDrop] of [[2,0],[0,2],[1.5,.5],[.6,1.8]]){
+   const capped=r=>rollRenewalDrops(source,items,{dropBonus,artifactDrop,rng:()=>r});
+   assert.deepEqual(capped(.02999).equipment,[1]);
+   assert.deepEqual(capped(.03).equipment,[]);
+   assert.deepEqual(capped(.006).cards,[]);
+ }
  const stacked=r=>rollRenewalDrops(source,items,{dropBonus:1.5,artifactDrop:.4,rng:()=>r});
- assert.deepEqual(stacked(.023999).equipment,[1]);
- assert.deepEqual(stacked(.024).equipment,[]);
- assert.deepEqual(stacked(.004799).cards,[2]);
- assert.deepEqual(stacked(.0048).cards,[]);
+ assert.deepEqual(stacked(.028999).equipment,[1]);
+ assert.deepEqual(stacked(.029).equipment,[]);
+ assert.deepEqual(stacked(.005799).cards,[2]);
+ assert.deepEqual(stacked(.0058).cards,[]);
  assert.equal(stacked(.01).zeny,0);
  assert.deepEqual(roll(NaN,.002).cards,[]);
  source.Modes={Mvp:true};

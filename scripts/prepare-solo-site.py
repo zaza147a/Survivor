@@ -1394,7 +1394,7 @@ function survivorStatusRows(stats,game=null){
   const traits=stats.ext?.renewalLoadout?.traits;
   if(traits&&Object.values(traits).some(Boolean))rows.push(["P.ATK",traits.patk],["S.MATK",traits.smatk],["RES",traits.res],["MRES",traits.mres],["H.Plus",traits.hplus],["C.Rate",traits.crate]);
   if(game){
-    for(const [label,value] of [["護甲減傷",Math.min(.4,stats.ext?.runArmor??0)],["裝備與卡片掉寶加成",(stats.ext?.runDrop??0)+(stats.ext?.artifactDrop??0)],
+    for(const [label,value] of [["護甲減傷",Math.min(.4,stats.ext?.runArmor??0)],["裝備與卡片掉寶加成",(stats.ext?.dropPoints??0)/100],
       ["一般物品傷害",(stats.ext?.chestDamage??0)/100],["神器獨立增傷",stats.ext?.artifactDamage],
       ["一般物品暴擊傷害",(stats.ext?.chestCritical??0)/100],["一般物品掉寶",stats.ext?.runDrop],["神器掉寶",stats.ext?.artifactDrop],
       ["變動詠唱速度",stats.castHaste],["局內暴擊傷害",(stats.ext?.runCritical??0)/100],
@@ -1573,8 +1573,8 @@ const survivorPrimaryStatHelp={
     source = replace_section(source, ',(l.doubleChance+c.double)>0', ';const D=a.runItems.skillDeity()', '')
     source = replace_once(source, 'proj:"b_double"', 'proj:"b_cast"')
     source = replace_once(source, '{id:"double",group:"pace",name:"Doble casteo",per:a=>d("+{v} de probabilidad de doble casteo",{v:hs(.02*a)}),apply:(a,e)=>a.doubleChance+=.02*e},', '')
-    source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'Nm(t,i,o.id),t.ext.runArmor=Math.min(.4,t.ext.runArmor??0),t.ext.runDrop=Math.min(1,t.ext.runDrop??0),this.secondJob=i>=2;')
-    source = replace_once(source, 'return Nm(e,s.rank??1,s.id),e.damageReduction', 'return Nm(e,s.rank??1,s.id),e.ext.runArmor=Math.min(.4,e.ext.runArmor??0),e.ext.runDrop=Math.min(1,e.ext.runDrop??0),e.damageReduction')
+    source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'Nm(t,i,o.id),t.ext.runArmor=Math.min(.4,t.ext.runArmor??0),this.secondJob=i>=2;')
+    source = replace_once(source, 'return Nm(e,s.rank??1,s.id),e.damageReduction', 'return Nm(e,s.rank??1,s.id),e.ext.runArmor=Math.min(.4,e.ext.runArmor??0),e.damageReduction')
     source = replace_once(source, 'y=Math.min(Math.max(.75,g),this.stats.damageReduction+',
                           'armor=Math.min(.4,this.stats.ext?.runArmor??0),y=1-(1-armor)*(1-Math.min(Math.max(.75,g),this.stats.damageReduction+')
     source = replace_once(source, 'this.buffValue("soulWard")+g);return s?', 'this.buffValue("soulWard")+g));return s?')

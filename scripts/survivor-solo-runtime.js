@@ -669,7 +669,11 @@ function survivorChestBans(game) {
   if(ext?.runArmor>=.4)for(const id of ["p_armor","e_armor"])bans.add(id);
   if(ext?.chestDamage>=300)for(const id of ["p_dmg","e_dmg","b_dmg"])bans.add(id);
   if(ext?.chestCritical>=200)bans.add("e_critdmg");
-  if(ext?.runDrop>=1)for(const id of ["p_discovery","e_surprise"])bans.add(id);
+  if(ext?.dropPoints>=200){
+    for(const id of ["p_discovery","e_surprise"])bans.add(id);
+    const deity=game.runItems.slots.get("deity");
+    if(deity?.item==="g_wisdom"&&so.total(Rs.g_wisdom,deity.vals)>=180)bans.add("g_wisdom");
+  }
 
   const active=(game.weapons??[]).filter(w=>w.id===game.basicAttack||
     (survivorAttackCard(w.id)&&!game.survivorPermanentSkills?.has(w.id)));
@@ -1220,9 +1224,15 @@ function survivorChestText(game,item,vals,value){
   const result=so.itemText(item,vals,value).split(" · ");
   const shared={
     p_dmg:["傷害",stats.ext?.chestDamage,300],e_dmg:["傷害",stats.ext?.chestDamage,300],b_dmg:["傷害",stats.ext?.chestDamage,300],
-    e_critdmg:["暴擊傷害",stats.ext?.chestCritical,200],p_discovery:["掉寶率",100*(stats.ext?.runDrop??0),100],
-    e_surprise:["掉寶率",100*(stats.ext?.runDrop??0),100],b_plenty:["掉寶率",100*(stats.ext?.runDrop??0),100]
+    e_critdmg:["暴擊傷害",stats.ext?.chestCritical,200]
   }[id];
+  if(["p_discovery","e_surprise","b_plenty","g_avarice","g_wisdom"].includes(id)){
+    const artifact=item.slot==="deity";
+    const before=so.total(item,vals);
+    const gain=item.dropPoints(before+n)-item.dropPoints(before);
+    const total=Math.min(200,(stats.ext?.dropPoints??0)+gain);
+    result[artifact?1:0]="掉寶率 "+pct(total/100)+"（共用上限 200%）";
+  }
   if(shared){
     const [label,current,cap]=shared;
     const rate=Math.min(cap,(current??0)+n*100)/100;

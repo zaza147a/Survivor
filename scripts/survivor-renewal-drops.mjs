@@ -57,9 +57,9 @@ export function rollRenewalDrops(monster,items,{rng=Math.random,mvpReward=false,
       rate=cardDropRate(monster);
     }
     if(item.category==="equipment"||item.category==="card"){
-      const bonus=Number.isFinite(dropBonus)?Math.max(0,Math.min(1,dropBonus)):0;
-      const artifact=Number.isFinite(artifactDrop)?Math.max(0,Math.min(1,artifactDrop)):0;
-      rate=Math.min(10000,rate*(1+bonus+artifact));
+      const bonus=Number.isFinite(dropBonus)?Math.max(0,dropBonus):0;
+      const artifact=Number.isFinite(artifactDrop)?Math.max(0,artifactDrop):0;
+      rate=Math.min(10000,rate*(1+Math.min(2,Math.round((bonus+artifact)*10000)/10000)));
     }
     if(rng()>=rate/10000)continue;
     if(item.category==="zeny"){
