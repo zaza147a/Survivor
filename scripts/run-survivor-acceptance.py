@@ -13,6 +13,8 @@ from survivor_skill_source_audit import compare_skill_source
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITES = [
+    "scripts/test-survivor-capsule.mjs",
+    "scripts/test-survivor-tw-gacha.mjs",
     "scripts/test-survivor-browser-summary.mjs",
     "scripts/test-survivor-solo-controls.mjs",
     "scripts/test-survivor-renewal.mjs",
