@@ -1,4 +1,6 @@
-// City movement, account inboxes and combat use separate private channels.
+// City rosters, account inboxes and combat use separate private channels.
+// 10 idle clients * 10 sent/received events * 12 broadcasts per hour.
+export const townRefreshMs=5*60*1000;
 export const PLAZA="00000000000000000000000000000001";
 export function connectRoom(config,token,code,onData,onState){
   const inbox=/^inbox:[a-f0-9-]{36}$/.test(code);
@@ -54,7 +56,7 @@ export function connectRoom(config,token,code,onData,onState){
   };
 }
 
-export const near=(a,b)=>!!a&&!!b&&Math.hypot(a.x-b.x,a.y-b.y)<=150;
+export const sameTown=(peers,peer)=>!!peer?.user&&peers.get(peer.mid)?.user===peer.user;
 export const accountKey="survivor-solo.account.v1";
 export function tradable(payload){
   const data=payload.data;

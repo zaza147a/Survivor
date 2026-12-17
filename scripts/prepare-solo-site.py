@@ -2736,11 +2736,20 @@ function survivorCreditRunZeny(character,result){
     delete label.dataset.guest;
   });
   survivorParty=mountParty(survivorCloudConfig,cloud,{
-    look:Yf,facing:p=>Ev(p.facingX,p.facingY,p.sitting),
+    look:Yf,
     stages:()=>We.filter(s=>!s.story&&!s.arena&&!s.season&&supportsTimedSoloExpedition(pt[s.id])).map(s=>[s.id,Th(s.id)]),
     allowed:(c,id)=>!!st(c.id)&&!Ah(c.id)&&!!pt[id]&&supportsTimedSoloExpedition(pt[id])&&!L3(c.id,{stage:id,diff:An}),
     start:(c,id,members)=>{const active=st(c.id);Ws();Zi(active,undefined,Sn(An),id,members)},
-    item:i=>re.manifest.items[i.itemId]?.name??"#"+i.itemId
+    item:i=>[ea(i),Ue[i.quality??0]?.name].filter(Boolean).join(" · "),
+    details(i){
+      const def=Ae[i.itemId],stats=kn(i);
+      return {
+        type:[survivorGearLabel(survivorGearCode(def)),survivorHeadLabel(def)||ua.find(x=>x.gear===def.slot)?.name],
+        stats:[stats.atk&&"ATK +"+stats.atk,stats.matk&&"MATK +"+stats.matk,stats.def&&"DEF "+Qe(stats.def,1)],
+        bonuses:Ri(i).map(b=>b.text(1)),
+        slots:i.cards.map(id=>id?jt(id):"空槽")
+      };
+    }
   });
 """)
         source = replace_once(source,'ws()||f$(this.nameLabel)','survivorCloud?.client.account||f$(this.nameLabel)')

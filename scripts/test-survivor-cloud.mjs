@@ -2,13 +2,23 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as saves from "./survivor-solo-controls.mjs";
 import {backupSchedule,cloudClient,cloudSync,CloudConflict} from "./survivor-cloud.mjs";
-import {matchesRoster,dealTerms,near,tradable} from "./survivor-room.mjs";
+import {townRefreshMs,matchesRoster,dealTerms,sameTown,tradable} from "./survivor-room.mjs";
 
-test("trade requires proximity and excludes gear worn by any character, bound and protected items",()=>{
-  const origin={x:0,y:0};
-  assert.equal(near(origin,{x:90,y:120}),true);
-  assert.equal(near(origin,{x:90,y:121}),false);
-  assert.equal(near(origin,null),false);
+test("ten idle town clients stay under one million periodic broadcast events in 31 days",()=>{
+  const events=10*10*31*24*3600000/townRefreshMs;
+  assert.equal(events,892800);
+});
+
+test("town trade requires the same online player, independent of coordinates",()=>{
+  const peer={mid:5,user:"other"};
+  const peers=new Map([[5,{...peer}]]);
+  assert.ok(sameTown(peers,peer));
+  assert.ok(!sameTown(peers,{...peer,user:"different"}));
+  peers.delete(5);
+  assert.ok(!sameTown(peers,peer));
+});
+
+test("trade excludes gear worn by any character, bound and protected items",()=>{
   const payload=JSON.parse(saves.exportSoloSave(storage("A")));
   payload.data[characters]=JSON.stringify([{equipped:{}},{equipped:{weapon:"worn"}}]);
   payload.data[account]=JSON.stringify({inventory:[{uid:"worn"},{uid:"safe",safe:true},
