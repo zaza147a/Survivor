@@ -1,5 +1,8 @@
 import {PLAZA,townRefreshMs,matchesRoster,connectRoom,sameTown,tradable,dealTerms,accountKey} from "./survivor-room.mjs";
 
+// Keep co-op dormant until both the client and inbox policy are enabled.
+const allowParties=false;
+
 export function mountParty(config,cloud,game){
   const {client,sync}=cloud;
   const el=id=>document.getElementById("sr-"+id);
@@ -51,7 +54,8 @@ export function mountParty(config,cloud,game){
     const leader=me===host;
     open.textContent=room?(online?"主城 · "+(peers.size+1)+" 人":"主城連線中"):"主城玩家";
     el("cloud").hidden=!!swap;
-    el("members").hidden=!host||!!swap;
+    el("invite").hidden=!allowParties;
+    el("members").hidden=!allowParties||!host||!!swap;
     el("contact").hidden=!online||!!swap;
     if(!online||swap||!city)return;
     el("list").textContent=team().map(p=>p?(host===p.mid?"隊長 ":"")+p.name+(p.mid===me?"（你）":"")+(p.ready?" ✓":""):"連線中").join("\n");
@@ -71,7 +75,7 @@ export function mountParty(config,cloud,game){
     }
     const p=peers.get(Number(target.value));
     el("request").disabled=ready||!p?.free||p.ready||!!request;
-    el("invite").disabled=ready||!!pending||!!host&&!leader||!p?.free||!!p.captain||invites.has(p.mid);
+    el("invite").disabled=!allowParties||ready||!!pending||!!host&&!leader||!p?.free||!!p.captain||invites.has(p.mid);
   }
   function leave(){
     if(swap)cancel("交易已取消");
@@ -88,7 +92,7 @@ export function mountParty(config,cloud,game){
         resetTeam();city?.clearOthers();peers.clear();
         if(swap)cancel("已斷線，請重新確認");
       }
-      note(online?"點選角色或從名單邀請交易、組隊。角色位置僅供展示。":"主城連線中…");
+      note(online?"點選角色或從名單邀請交易。角色位置僅供展示。":"主城連線中…");
       hello();render();
     }
     room=connectRoom(config,client.token,PLAZA,receive,v=>{publicUp=v;state()});
@@ -102,44 +106,49 @@ export function mountParty(config,cloud,game){
     if(!city)return;
     enter();
     if(!room)note("請登入雲端帳號，即可加入共用主城。");
-    if(!el("map").options.length)for(const [id,name] of game.stages())el("map").add(new Option(name,id));
+    if(allowParties&&!el("map").options.length)for(const [id,name] of game.stages())el("map").add(new Option(name,id));
     render();dialog.showModal();
   };
   el("target").onchange=render;
   el("cloud").onclick=()=>{if(!swap){dialog.close();cloud.open()}};
-  el("invite").onclick=()=>{
-    const to=Number(el("target").value),ticket=crypto.randomUUID();
-    invites.set(to,{ticket,until:Date.now()+30000});
-    send("invite",{to,ticket});note("已送出組隊邀請。");render();
-  };
-  el("leave").onclick=()=>{
-    if(host===me){for(const to of roster)if(to!==me)send("disband",{to})}
-    else send("drop",{to:host});
-    resetTeam();hello();render();note("已離開隊伍。");
-  };
+  if(allowParties){
+    el("invite").onclick=()=>{
+      const to=Number(el("target").value),ticket=crypto.randomUUID();
+      invites.set(to,{ticket,until:Date.now()+30000});
+      send("invite",{to,ticket});note("已送出組隊邀請。");render();
+    };
+    el("leave").onclick=()=>{
+      if(host===me){for(const to of roster)if(to!==me)send("disband",{to})}
+      else send("drop",{to:host});
+      resetTeam();hello();render();note("已離開隊伍。");
+    };
+  }
   el("close").onclick=()=>swap?cancel("已取消交易"):dialog.close();
   dialog.oncancel=e=>{if(swap){e.preventDefault();cancel("已取消交易")}};
-  el("map").onchange=()=>{
-    stage=el("map").value;
-    updateTeam();
-  };
-  el("ready").onclick=()=>{
-    if(!ready&&(!cloud.ready()||!game.allowed(hero,stage)))return note("請先完成同步、結束續戰並確認關卡條件。");
-    ready=!ready;hello();render();
-  };
-  el("start").onclick=async()=>{
-    if(!cloud.ready())return note("請先確認雲端同步狀態。");
-    if(!canStart())return;
-    const members=team().map(({mid,name,look})=>({mid,name,look}));
-    const id=crypto.randomUUID();
-    launching=true;render();
-    const sent=await Promise.all(members.slice(1).map(p=>send("start",{to:p.mid,id,stage,members})));
-    launching=false;
-    if(sent.every(Boolean)&&host===me)start(id,members);
-    else note("副本通知失敗，請重新組隊。");
-    render();
-  };
+  if(allowParties){
+    el("map").onchange=()=>{
+      stage=el("map").value;
+      updateTeam();
+    };
+    el("ready").onclick=()=>{
+      if(!ready&&(!cloud.ready()||!game.allowed(hero,stage)))return note("請先完成同步、結束續戰並確認關卡條件。");
+      ready=!ready;hello();render();
+    };
+    el("start").onclick=async()=>{
+      if(!cloud.ready())return note("請先確認雲端同步狀態。");
+      if(!canStart())return;
+      const members=team().map(({mid,name,look})=>({mid,name,look}));
+      const id=crypto.randomUUID();
+      launching=true;render();
+      const sent=await Promise.all(members.slice(1).map(p=>send("start",{to:p.mid,id,stage,members})));
+      launching=false;
+      if(sent.every(Boolean)&&host===me)start(id,members);
+      else note("副本通知失敗，請重新組隊。");
+      render();
+    };
+  }
   function start(id,members){
+    if(!allowParties)return;
     if(!ready||!city||swap||!sync.linked||!game.allowed(hero,stage)||!matchesRoster(roster,members))return;
     trip={id,members,host};
     ready=false;dialog.close();
@@ -172,6 +181,7 @@ export function mountParty(config,cloud,game){
     }
   }
   function receivePrivate(m){
+    if(!allowParties&&!["ask","accept","cancel","decline","offer","poll"].includes(m.type))return;
     const id=m.from,p=peers.get(id);
     if(m.type==="invite"){
       const ok=!host&&!pending&&!swap&&!ready&&confirm(p.name+" 邀請你組隊，是否接受？");
@@ -362,14 +372,14 @@ export function mountParty(config,cloud,game){
       const p=peers.get(id);
       if(!city||!p)return false;
       open.click();el("target").value=String(id);render();
-      note("已選取 "+p.name+"，可邀請組隊或交易。");
+      note("已選取 "+p.name+"，可邀請交易。");
       return true;
     },
-    active:()=>!!trip,
+    active:()=>allowParties&&!!trip,
     town(c,h){city=c;hero=h;ready=false;peers.clear();enter();hello();render()},
     exit(){leave();city=hero=null;dialog.close()},
     battle(on){
-      if(!trip)throw Error("隊伍已解散");
+      if(!allowParties||!trip)throw Error("隊伍已解散");
       const members=trip.members.filter(m=>m.mid!==me);
       const seen=new Map(),queue=[];
       let connected=false,lastSend=0;

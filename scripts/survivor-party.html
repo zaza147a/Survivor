@@ -14,16 +14,16 @@ body.in-lobby #sv-room-open{display:block}
 #sr-peer-offer{border-top:1px solid #cbdbf5;padding:10px 0}
 </style>
 <button type="button" class="ro-btn" id="sv-room-open">主城玩家</button>
-<dialog id="sv-room" aria-label="主城玩家與隊伍">
-<strong>普隆德拉 · 玩家與隊伍</strong>
+<dialog id="sv-room" aria-label="主城玩家與交易">
+<strong>普隆德拉 · 玩家與交易</strong>
 <button type="button" class="ro-btn small" style="float:right" id="sr-close">關閉</button>
 <p role="status" id="sr-note"></p>
 <button type="button" class="ro-btn small" id="sr-cloud">檢查雲端存檔</button>
 <section id="sr-contact" hidden>
 <label>主城玩家<select id="sr-target"></select></label>
-<button class="ro-btn primary" id="sr-invite">邀請組隊</button>
-<button class="ro-btn" id="sr-request">邀請交易</button>
-<small>同城即可邀請組隊或交易。交易不必同隊。</small>
+<button class="ro-btn primary" id="sr-invite" hidden disabled>邀請組隊</button>
+<button class="ro-btn primary" id="sr-request">邀請交易</button>
+<small>同城即可交易，不受距離限制。雙方確認內容後，還需各按一次「交易確認」。</small>
 </section>
 <section id="sr-members" hidden>
 <strong>我的隊伍</strong>
