@@ -16,7 +16,7 @@ export function renewalBaseStats(level,stats,weaponType=""){
     flee:(traits?.accuracy??0)+100+level+agi+i(luk/5),
     softDef:i((level+vit)/2+agi/5),
     softMdef:i(int+level/4+(dex+vit)/5),
-    criticalTenths:10+luk*3+i(level/10),
+    criticalTenths:10+luk*3+level/10,
     perfectFleeTenths:10+luk
   };
 }

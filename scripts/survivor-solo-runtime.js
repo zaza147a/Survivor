@@ -1276,7 +1276,7 @@ function survivorBattleSkillTip(game,id){
     }
     if(aspects.includes("targets")&&survivorExtraTargetCount(w,game)>0)rows.push(["目標數",1+survivorExtraTargetCount(w,game)]);
     if(boost!==1)rows.push(["傷害加成",go(boost-1)]);
-    if(survivorSkillCanCrit(id))rows.push(["暴擊",go(game.stats.critChance+(mod.hit?.critBonus??0))]);
+    if(survivorSkillCanCrit(id))rows.push(["暴擊率（未扣目標 LUK）",survivorCriticalEnabled(game,s.key)?go(survivorCriticalChance(game,null,{...mod.hit,src:id,survivorCritRank:rank})):"條件未滿足"]);
   }
   const upgrades=survivorUpgradeSummary(game,w,game.skillMod(id,false));
   return '<div class="st-head">'+(icon?'<img src="'+icon+'">':'')+'<div><b>'+s.name+'</b><small>技能 Lv.'+rank+' · 局內 Lv.'+game.skillLevel(id)+'</small></div></div>'+

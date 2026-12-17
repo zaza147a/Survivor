@@ -86,11 +86,11 @@ function upperEffectText(k,r){
  GC_WEAPONBLOCKING:"近距離武器攻擊格擋率 "+(10+2*r)+"%",
  GC_HALLUCINATIONWALK:"迴避 +"+50*r+"，魔法迴避 "+10*r+"%，未開放結束後懲罰",
  SHC_SHADOW_SENSE:"迴避 +"+10*r+"，短劍 CRI +"+(10+4*r)+"，拳刃 CRI +"+(5+2*r),
- SHC_SHADOW_EXCEED:"強化野蠻衝擊與永恆斬擊",SKE_ENCHANTING_SKY:"開啟天機合一，強化對應天帝技能",
+ SHC_SHADOW_EXCEED:"強化野蠻衝擊與永恆斬擊",SKE_ENCHANTING_SKY:"開啟天機合一，天晨一陽與天陽可暴擊",
  SKE_WAR_BOOK_MASTERY:"裝備書本時 P.ATK +"+(2+r)+"，HIT +"+3*r,
  WH_NATUREFRIENDLY:"強化風鷹技能倍率，未開放獨立獵鷹自動觸發",
  WH_WIND_SIGN:"遠距普攻命中標記目標有 "+[0,14,20,26,32,40][r]+"% 機率恢復 1 AP",
- WH_CALAMITYGALE:"獲得精英狙擊 Lv5，漸進狙擊與毀滅風暴對動物、魚貝增傷 50%",
+ WH_CALAMITYGALE:"獲得精英狙擊 Lv5，毀滅風暴可暴擊，漸進狙擊傷害 +20%，漸進狙擊與毀滅風暴對動物、魚貝增傷 50%",
  IG_HOLY_SHIELD:"盾牌限定，暗與不死屬性耐性、聖屬性魔法傷害 +"+(5+2*r)+"%",
  IG_ATTACK_STANCE:"DEF -"+40*r+"，P.ATK、S.MATK +"+3*r,
  IG_GUARD_STANCE:"DEF +"+(50+50*r)+"，ATK -"+50*r,
@@ -118,7 +118,7 @@ function survivorRegisterUpper(){
 const upperFixedLevel=new Set(["RA_WUGBITE","RA_CLUSTERBOMB","RA_FIRINGTRAP","RA_ICEBOUNDTRAP","RA_WUGDASH","RA_WUGSTRIKE","RA_SENSITIVEKEEN","GC_VENOMPRESSURE","GC_DARKILLUSION","GC_DARKCROW","GC_PHANTOMMENACE"]);
 function survivorUpperDescription(s,r){
  if(s.key==="GC_DARKCROW")return "近距離物理，每擊 "+(100*r)+"% × 3。命中後留下 20 秒傷口，後續近距離物理傷害對一般怪 ×"+((100+30*r)/100)+"、首領 ×"+((100+15*r)/100)+"。獨立冷卻 60 秒。未實裝反射解除。";
- if(s.key==="SHC_FATAL_SHADOW_CROW")return "近距離物理 "+(1300*r)+"%，人形與龍族 "+(1450*r)+"%，另依 Base Lv、POW 增加。可暴擊，暴傷加成減半。依已學致命爪痕等級留下 10 秒傷口。範圍 "+(2*s.area[r-1]+1)+" × "+(2*s.area[r-1]+1)+" 格，消耗 150 AP，獨立冷卻 60 秒。未實裝反射解除。";
+ if(s.key==="SHC_FATAL_SHADOW_CROW")return "近距離物理 "+(1300*r)+"%，人形與龍族 "+(1450*r)+"%，另依 Base Lv、POW 增加。依已學致命爪痕等級留下 10 秒傷口。範圍 "+(2*s.area[r-1]+1)+" × "+(2*s.area[r-1]+1)+" 格，消耗 150 AP，獨立冷卻 60 秒。未實裝反射解除。";
  if(s.key==="GC_POISONSMOKE")return "需選配新毒。5 × 5 格內每 2 秒有 20% 機率施加新毒，持續 "+(8+2*r)+" 秒。";
  if(s.key==="GC_VENOMPRESSURE")return "近距離物理傷害 1000%，有 "+(70+5*r)+"% 機率施加所選新毒。";
  if(s.key==="RK_RUNEMASTERY")return "技能樹最多選四種已解鎖的盧恩石，整場生效。";
@@ -164,6 +164,7 @@ function survivorUpperDescription(s,r){
  if(k==="IG_CROSS_RAIN"||k==="IG_IMPERIAL_PRESSURE")parts.push("矛與劍精熟增加倍率");
  if(k==="IG_SHIELD_SHOOTING")parts.push("盾牌精熟、盾重及精煉增加倍率");
  if(k==="WH_WILD_WALK")parts.push("熱愛自然與鋼製喙增加倍率");
+ if(k==="SKE_RISING_SUN")parts.push("每次施放依序進入日出、正午、日落，持續 "+upperDuration(s,r)+" 秒");
  if(k==="SKE_ALL_IN_THE_SKY")parts.push("對人形及惡魔攻擊 3 次");
  if(k==="ABC_ABYSS_FLAME")parts.push("主目標 5 次，周圍目標另計 3 次");
  if(k==="ABC_ABYSS_SQUARE")parts.push("近身 2 m 內攻擊 20 次");
@@ -213,7 +214,11 @@ function survivorUpperDerived(stats,ctx){
   smatk:(traits.smatk??0)+power,res:(traits.res??0)+(ctx.shieldGear?x.shield??0:0)}};
  d.hit+=3*book+(x.slayer?100+20*x.slayer:0)+12*(x.inspiration??0)+(["1hSword","1hSpear","2hSpear"].includes(w)?x.spear??0:0);
  d.hardDef+=(guard?50+50*guard:0)-40*attack;
- if(x.sense)d.criticalTenths+=10*(w==="Dagger"?10+4*x.sense:w==="Katar"?5+2*x.sense:0);
+ if(x.sense){
+  const sense=10*(w==="Dagger"?10+4*x.sense:w==="Katar"?5+2*x.sense:0);
+  d.criticalTenths+=sense;
+  ext.additionalCri=(ext.additionalCri??0)+sense;
+ }
  ext.upperMatk=40*(x.inspiration??0)+(x.shieldSpell===3?150:0);
  ext.renewalConditional.baseAtk+=ext.upperMatk-50*guard;
 }
@@ -293,6 +298,7 @@ function upperOutgoing(g,e,h,amount){
    if(x.sword&&["Dagger","1hSword"].includes(w))amount*=1+upperSizeRate("ABC_MAGIC_SWORD_M",x.sword,m)/100;
    if(x.holy&&h.element==="holy")amount*=1+(5+2*x.holy)/100;
   }
+  if(x.gale&&k==="WH_CRESCIVE_BOLT")amount*=1.2;
   if(x.gale&&["WH_GALESTORM","WH_CRESCIVE_BOLT"].includes(k)&&["Brute","Fish"].includes(m?.Race))amount*=1.5;
   if(h.src===g.basicAttack&&!h.part&&g.upperNext&&x.next)amount*=upperExceed(g,x.next/100);
  }
@@ -546,6 +552,10 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  for(let i=1;i<ticks;i++)g.schedule(i*(k==="ABC_ABYSS_SQUARE"?.15:s.target==="Ground"?.3:.09),()=>strike(i));
  if(["IG_GRAND_JUDGEMENT","LG_MOONSLASHER","ABC_ABYSS_DAGGER","ABC_HIT_AND_SLIDING"].includes(k))upperPush(g,k,1,upperDuration(s,r));
  if(k==="SHC_DANCING_KNIFE")for(let i=1;i<=3;i++)g.schedule(i,()=>strike());
+ if(k==="SKE_RISING_SUN"){
+  const phase=upperStacks(g,"sunPhase");
+  if(phase<3)upperPush(g,"sunPhase",phase+1,upperDuration(s,r));
+ }
  if(k==="GC_ROLLINGCUTTER")upperPush(g,"spin",Math.min(10,upperStacks(g,"spin")+1),5);
  if(k==="GC_CROSSRIPPERSLASHER"||k==="SHC_IMPACT_CRATER")upperPush(g,"spin",0,0);
  if(k==="WH_CRESCIVE_BOLT")upperPush(g,"bolt",Math.min(3,upperStacks(g,"bolt")+1),3);

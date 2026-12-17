@@ -154,11 +154,11 @@ const survivorHighText={
   LK_JOINTBEAT:()=>"長矛限定。命中後有機率降低敵人移動速度。",
   SN_SIGHT:r=>"全素質 +5，命中 +"+3*r+"%，暴擊率增加 "+r+"%，物理傷害提高 "+2*r+"%。",
   SN_WINDWALK:r=>"移速提升 "+2*r+"%，增加迴避。",
-  SN_SHARPSHOOTING:()=>"弓限定。對目標附近造成可暴擊的遠程傷害。",
+  SN_SHARPSHOOTING:()=>"弓限定。對目標附近造成遠距離物理傷害。",
   SN_FALCONASSAULT:()=>"以獵鷹突擊為基礎，集中攻擊單一目標。",
   ASC_KATAR:r=>"裝備拳刃時，物理傷害提高 "+(10+2*r)+"%。",
   ASC_EDP:r=>"武器與裝備 ATK ×"+((250+30*r)/100)+"，武器另附 25% 毒屬性，與怒爆附加互斥。普攻有 "+(2+Math.ceil(r/2))+"% 機率造成劇毒。免耗毒藥瓶。",
-  ASC_BREAKER:()=>"依 STR 與 INT 額外提高倍率，可暴擊。",
+  ASC_BREAKER:()=>"依 STR 與 INT 額外提高倍率。",
   ASC_METEORASSAULT:()=>"範圍攻擊周圍敵人，有機率使敵人暈眩。",
   PA_PRESSURE:()=>"以聖屬性魔法攻擊目標。",PA_SHIELDCHAIN:()=>"盾牌限定。連續五次盾擊，盾牌重量與精煉值會提高傷害。",
   PA_SACRIFICE:r=>"接下來五次普攻消耗最大 HP 的 9%，追加消耗量的 "+(90+10*r)+"% 傷害。HP 不足時不發動。",
@@ -250,7 +250,7 @@ function survivorTraitPanel(c,save){
   title.textContent=Ju(c)+" · 特性素質　剩餘 "+free+" / "+budget;
   const grid=document.createElement("div");
   grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px;margin:8px 0";
-  const labels={POW:"威力 · ATK、P.ATK",STA:"體力 · RES",WIS:"智慧 · MRES",SPL:"咒語 · MATK、S.MATK",CON:"集中 · HIT、FLEE、雙攻",CRT:"創意 · H.Plus、C.Rate"};
+  const labels={POW:"威力 · 每點 ATK +5，每 3 點 P.ATK +1",STA:"體力 · 每點 RES +1，每 3 點另加 5",WIS:"智慧 · 每點 MRES +1，每 3 點另加 5",SPL:"咒語 · 每點 MATK +5，每 3 點 S.MATK +1",CON:"集中 · 每點 HIT、FLEE +2，每 5 點 P.ATK、S.MATK 各 +1",CRT:"創意 · 每點 H.Plus +1，每 3 點 C.RATE +1"};
   for(const key of traitKeys){
     const row=document.createElement("div");
     row.style.cssText="padding:8px;border:1px solid #c5d5f5;border-radius:10px;background:#f7f9ff";

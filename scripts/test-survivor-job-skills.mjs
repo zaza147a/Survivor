@@ -2924,7 +2924,7 @@ test("ordinary weapon routing covers the shared attack handler at every learned 
 
 test("solo damage pipeline applies race bonuses and mastery only in classified lanes", () => {
   const generator = readFileSync(new URL("./prepare-solo-site.py", import.meta.url),"utf8");
-  const pipeline = generator.match(/function survivorDamageAfterDefense\(game,enemy,damage,hit\)\{[\s\S]+?\n\}/u)?.[0];
+  const pipeline = generator.match(/function survivorSkillRates[\s\S]+?function survivorDamageAfterDefense\(game,enemy,damage,hit\)\{[\s\S]+?\n\}/u)?.[0];
   assert.ok(pipeline);
   const spheres = generator.match(/function survivorCardSpiritSpheres\(game\)\{[\s\S]+?\n\}/u)?.[0];
   assert.ok(spheres);

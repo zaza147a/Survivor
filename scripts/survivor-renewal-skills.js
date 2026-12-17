@@ -86,7 +86,7 @@ const survivorRenewalDescriptions = {
   swordMastery: "使用單手劍或短劍時，每級增加 4 點攻擊力。",
   twohandMastery: "使用雙手劍時，每級增加 4 點攻擊力。",
   spearMastery: "使用長矛時提高攻擊力。",
-  maceMastery: "使用鈍器時，每級增加 3 點攻擊力。",
+  maceMastery: "使用鈍器時，每級增加 3 點攻擊力及 1 點 CRI。",
   axeMastery: "使用斧頭時提高攻擊力與命中。",
   katarMastery: "使用拳刃時，每級增加 3 點攻擊力。",
   dodge: "每級提高 3 點迴避。",
@@ -316,8 +316,38 @@ function survivorCastMovementMultiplier(game) {
   return rank > 0 ? 100 / (175 - 5 * rank) : .5;
 }
 
+const survivorHalfCritical=new Set(["ASC_BREAKER","GC_CROSSIMPACT","SHC_SAVAGE_IMPACT",
+  "SHC_ETERNAL_SLASH","SHC_CROSS_SLASH","SHC_IMPACT_CRATER","SHC_FATAL_SHADOW_CROW"]);
+function survivorSkillCanCrit(id){
+  return (survivorRenewal[id]?.upper&&survivorRenewal[id].critical===true)||["SN_SHARPSHOOTING","ASC_BREAKER","GS_CHAINACTION","TF_DOUBLE","KN_AUTOCOUNTER","NJ_KIRIKAGE"].includes(survivorRenewal[id]?.key);
+}
+function survivorCriticalText(id,rank){
+ const s=survivorRenewal[id],key=s?.key;
+ if(!s)return "";
+ if(survivorPrerequisiteOnly[id]||s.kind==="highUtility")return "不判定暴擊";
+ if(key==="RK_RUNEMASTERY")return "風暴衝擊可暴擊，額外暴傷加成減半";
+ if(key==="RA_FEARBREEZE")return "連射沿用普攻傷害，普攻可暴擊，追加箭不另判定";
+ if(key==="LG_EXEEDBREAK"||key==="TF_DOUBLE"||key==="GS_CHAINACTION")return "依普攻判定，可暴擊，額外暴傷加成全額生效";
+ if(key==="MO_TRIPLEATTACK")return "六合拳不可暴擊";
+ if(key==="DK_SERVANTWEAPON")return "追加攻擊可暴擊，額外暴傷加成減半";
+ if(key==="ABC_FROM_THE_ABYSS")return "追加攻擊不可暴擊";
+ if(key==="LG_PINPOINTATTACK"||key==="KN_AUTOCOUNTER")return "命中時必定暴擊，額外暴傷加成減半";
+ if(key==="WZ_SIGHTBLASTER"||key==="AL_RUWACH"||s.kind==="poisonReact")return "不可暴擊";
+ if(s.kind==="hindsight"||key==="SC_AUTOSHADOWSPELL")return "依觸發的技能判定暴擊";
+ if(!survivorSkillCanCrit(id))return survivorAttackCard(id)||s.ratio?"不可暴擊":"不單獨判定暴擊";
+ const condition={SHC_IMPACT_CRATER:"僅裝備拳刃時",WH_GALESTORM:"僅憤怒暴風期間",
+   SKE_NOON_BLAST:"僅正午或天氣地神期間",SKE_SUNSET_BLAST:"僅日落或天氣地神期間"}[key];
+ const terms=[(condition??"")+"可暴擊"];
+ if(survivorHalfCritical.has(key))terms.push("暴擊率減半");
+ if(key==="SN_SHARPSHOOTING")terms.push("暴擊率 +50 個百分點");
+ if(key==="NJ_KIRIKAGE")terms.push("固定暴擊率 "+(25+5*rank)+"%");
+ terms.push("額外暴傷加成減半");
+ return terms.join("，");
+}
 function survivorRenewalDescription(id,rank=1){
- const text=survivorSkillDetails(id,rank);
+ const details=survivorSkillDetails(id,rank);
+ const crit=survivorCriticalText(id,rank);
+ const text=crit?details+" · "+crit:details;
  return survivorPersistentBuff(id)?"進場後整場有效 · "+text.replace(/(?: · |，)?(?:持續|獨立冷卻|冷卻|共通延遲|固定詠唱) *[0-9.]+ *秒(?:（倖存者適配）)?/g,"").replace(/10 *秒內|短時間內|暫時/g,"").replace(/^，/,""):text;
 }
 function survivorSkillDetails(id, rank = 1) {
@@ -747,7 +777,8 @@ function survivorRenewalPassive(stats, rank, skill) {
   if(kind==="spiritRecovery"){const lv=Math.min(5,survivorTenRank(rank));stats.regenStill+=(4*lv+Math.floor(stats.maxHp*lv/500))/10;}
   if(kind==="starAnger"||kind==="starBless"){const family=skill.key.split("_")[1].toLowerCase();const field=kind==="starAnger"?"renewalStarAnger":"renewalStarBless";stats.ext[field]={...stats.ext[field],[family]:rank};}
   if(kind==="musicLesson")stats.ext.renewalMusicLesson=survivorTenRank(rank);
-  if(kind==="danceLesson"){stats.ext.renewalDanceLesson=survivorTenRank(rank);stats.critChance=(stats.critChance??0)+survivorTenRank(rank)/100;}
+  if(kind==="danceLesson")stats.ext.renewalDanceLesson=survivorTenRank(rank);
+  if(kind==="maceMastery")stats.ext.renewalMaceCrit=survivorTenRank(rank);
   if(kind==="starDevil")stats.ext.renewalStarDevil=rank;
   if(kind==="kihop")stats.ext.renewalKihop=rank;
   if (kind === "hpRecovery") stats.regenStill += (5 * rank + stats.maxHp * .002 * rank) / 10;
@@ -3778,6 +3809,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       }
       const shield=skill.key==="PA_SHIELDCHAIN"&&game.stats.ext?.renewalLoadout?.shieldGear;
       if(shield)multiplier+=(Math.floor(shield.weight)+4*shield.refine)/100;
+      if(skill.key==="NJ_KIRIKAGE")hit.survivorCritRank=rank;
       if(skill.key==="ASC_BREAKER")multiplier+=(game.stats.str+game.stats.int)/100;
       if(["LK_SPIRALPIERCE","SN_SHARPSHOOTING","PA_PRESSURE","ASC_BREAKER","ASC_METEORASSAULT","PA_SHIELDCHAIN"].includes(skill.key))multiplier*=(game.charExp?.level??99)/100;
       if(skill.key==="LK_HEADCRUSH")survivorGunBleeding(game,enemy,rank,10,ge,weapon.id,.5);

@@ -2,14 +2,14 @@
 const survivorRunes=[
  [12731,1,"突里薩茲","STR +30，近戰普攻有 30% 機率造成 2.5 倍傷害"],
  [12728,2,"伊札","HP 恢復量 ×1.5，受到近距離物理傷害減半"],
- [12732,3,"培爾多羅","附近有敵人時詠唱 2 秒，造成 7 × 7 格風暴衝擊，間隔 1 秒"],
+ [12732,3,"培爾多羅","附近有敵人時詠唱 2 秒，造成 7 × 7 格風暴衝擊，可暴擊，額外暴傷加成減半，間隔 1 秒"],
  [12733,4,"哈卡拉茲","進場消耗 20% HP，依 Job 與精熟增加 DEF、MDEF。未支援武器破壞與反制"],
  [12729,5,"艾伊瓦茲","依盧恩精熟增加 ATK 與攻速"],
  [12730,0,"烏魯茲","目前沒有 SP 消耗"],
  [12726,7,"萊德赫","詠唱 1 秒後強化下一次近戰普攻，30 秒冷卻。未支援武器損壞"],
  [12725,8,"那特席茲","免疫已支援的異常狀態，進場滿血，不重複回血"],
  [12727,9,"貝爾卡諾","2 至 4 面盾，各 1000 HP，擋下溢傷。用完且滿 60 秒再補充"],
- [22540,10,"力量根源","最大 HP、全體型物傷、暴傷及近遠物傷各 +30%，近戰普攻 15% 觸發風暴衝擊。無 MSP"]
+ [22540,10,"力量根源","最大 HP、全體型物傷、暴傷及近遠物傷各 +30%，近戰普攻 15% 觸發風暴衝擊，可暴擊，額外暴傷加成減半。無 MSP"]
 ];
 const survivorPoisons=[
  [12717,1,"麻痺","自身移速增加。敵方攻擊延遲 +10%，迴避 -10%，移速 -25%"],
@@ -91,7 +91,7 @@ function survivorStormBlast(g){
  const base=g.stats.atk,ratio=(g.loadout.survivorConsumables.mastery+Math.floor(g.stats.str/6))*Math.max(1,(g.stats.ext.renewalLoadout.level??1)/100);
  for(const target of g.enemiesInRadius(g.player.x,g.player.y,112)){
   if(target.dead||target.removed||target.hiddenUntil>g.time)continue;
-  g.damageEnemy(target,base*ratio,{src:"ro_rk_runemastery",part:"風暴衝擊",survivorSecondary:true,survivorAttackKind:"weapon",survivorWeaponRange:"melee",survivorCritical:ge()<g.stats.critChance+g.buffValue("crit"),...survivorWeaponSkillComponents(g,base)});
+  g.damageEnemy(target,base*ratio,{src:"ro_rk_runemastery",part:"風暴衝擊",survivorSecondary:true,survivorAttackKind:"weapon",survivorWeaponRange:"melee",survivorCritical:ge()<survivorCriticalChance(g,target,{},null,"rune"),...survivorWeaponSkillComponents(g,base)});
  }
 }
 // Persistent choices with consumable charges use the original reuse windows.
