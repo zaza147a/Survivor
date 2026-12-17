@@ -10406,7 +10406,7 @@
       "Str": 61,
       "Agi": 5,
       "Vit": 21,
-      "Int": 0,
+      "Int": 1,
       "Dex": 72,
       "Luk": 0,
       "Size": "Medium",
@@ -11920,6 +11920,1391 @@
       "AttackMotion": 480,
       "ClientAttackMotion": 192,
       "DamageMotion": 288,
+      "Ai": 21
+    },
+    "1102": {
+      "Id": 1102,
+      "Level": 86,
+      "Hp": 6040,
+      "Sp": 1,
+      "BaseExp": 1035,
+      "JobExp": 970,
+      "MvpExp": 0,
+      "Attack": 297,
+      "Attack2": 96,
+      "Defense": 61,
+      "MagicDefense": 89,
+      "Str": 66,
+      "Agi": 38,
+      "Vit": 40,
+      "Int": 77,
+      "Dex": 67,
+      "Luk": 50,
+      "Size": "Medium",
+      "Race": "Demihuman",
+      "Element": "Dark",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Sparkling_Dust",
+          "Rate": 100
+        },
+        {
+          "Item": "Starsand_Of_Witch",
+          "Rate": 2425
+        },
+        {
+          "Item": "Star_Sparkling",
+          "Rate": 2
+        },
+        {
+          "Item": "Scarlet_Rod",
+          "Rate": 50
+        },
+        {
+          "Item": "Star_Crumb",
+          "Rate": 15
+        },
+        {
+          "Item": "Old_Magic_Book",
+          "Rate": 8
+        },
+        {
+          "Item": "Old_Broom",
+          "Rate": 10
+        },
+        {
+          "Item": "Bathory_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {
+        "Clocktower": true
+      },
+      "AegisName": "BATHORY",
+      "Name": "Bathory",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 100,
+      "AttackDelay": 1504,
+      "AttackMotion": 840,
+      "ClientAttackMotion": 288,
+      "DamageMotion": 900,
+      "Ai": 21
+    },
+    "1117": {
+      "Id": 1117,
+      "Level": 80,
+      "Hp": 4720,
+      "Sp": 1,
+      "BaseExp": 955,
+      "JobExp": 766,
+      "MvpExp": 0,
+      "Attack": 309,
+      "Attack2": 68,
+      "Defense": 88,
+      "MagicDefense": 45,
+      "Str": 62,
+      "Agi": 32,
+      "Vit": 24,
+      "Int": 45,
+      "Dex": 85,
+      "Luk": 5,
+      "Size": "Large",
+      "Race": "Undead",
+      "Element": "Undead",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Biretta_",
+          "Rate": 5
+        },
+        {
+          "Item": "Bone_Wand",
+          "Rate": 1
+        },
+        {
+          "Item": "Ragamuffin_Cape",
+          "Rate": 1
+        },
+        {
+          "Item": "Elixir_Bandage",
+          "Rate": 5
+        },
+        {
+          "Item": "Cookbook07",
+          "Rate": 2
+        },
+        {
+          "Item": "White_Herb",
+          "Rate": 1000
+        },
+        {
+          "Item": "Evil_Druid_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "EVIL_DRUID",
+      "Name": "Evil Druid",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 300,
+      "AttackDelay": 2276,
+      "AttackMotion": 576,
+      "ClientAttackMotion": 168,
+      "DamageMotion": 336,
+      "Ai": 21
+    },
+    "1154": {
+      "Id": 1154,
+      "Level": 79,
+      "Hp": 3020,
+      "Sp": 1,
+      "BaseExp": 854,
+      "JobExp": 794,
+      "MvpExp": 0,
+      "Attack": 274,
+      "Attack2": 40,
+      "Defense": 93,
+      "MagicDefense": 35,
+      "Str": 76,
+      "Agi": 36,
+      "Vit": 33,
+      "Int": 20,
+      "Dex": 80,
+      "Luk": 5,
+      "Size": "Medium",
+      "Race": "Demihuman",
+      "Element": "Fire",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Vroken_Sword",
+          "Rate": 2183
+        },
+        {
+          "Item": "Honey_Jar",
+          "Rate": 1250
+        },
+        {
+          "Item": "Elunium_Stone",
+          "Rate": 10
+        },
+        {
+          "Item": "Scarlet_Saber",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Scarlet_Dagger",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Undershirt",
+          "Rate": 50
+        },
+        {
+          "Item": "Pasana_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "PASANA",
+      "Name": "Pasana",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 165,
+      "AttackDelay": 976,
+      "AttackMotion": 576,
+      "ClientAttackMotion": 288,
+      "DamageMotion": 288,
+      "Ai": 19
+    },
+    "1215": {
+      "Id": 1215,
+      "Level": 84,
+      "Hp": 4084,
+      "Sp": 1,
+      "BaseExp": 1002,
+      "JobExp": 937,
+      "MvpExp": 0,
+      "Attack": 313,
+      "Attack2": 41,
+      "Defense": 73,
+      "MagicDefense": 50,
+      "Str": 55,
+      "Agi": 37,
+      "Vit": 25,
+      "Int": 47,
+      "Dex": 84,
+      "Luk": 30,
+      "Size": "Medium",
+      "Race": "Plant",
+      "Element": "Wind",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Tough_Scalelike_Stem",
+          "Rate": 2668
+        },
+        {
+          "Item": "White_Herb",
+          "Rate": 900
+        },
+        {
+          "Item": "Jump_Rope",
+          "Rate": 5
+        },
+        {
+          "Item": "Oridecon_Stone",
+          "Rate": 58
+        },
+        {
+          "Item": "Great_Nature",
+          "Rate": 3
+        },
+        {
+          "Item": "Scarlet_Spear",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Seed_Of_Yggdrasil",
+          "Rate": 5
+        },
+        {
+          "Item": "Stem_Worm_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {
+        "Clocktower": true
+      },
+      "AegisName": "STEM_WORM",
+      "Name": "Stem Worm",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 300,
+      "AttackDelay": 1956,
+      "AttackMotion": 756,
+      "ClientAttackMotion": 288,
+      "DamageMotion": 528,
+      "Ai": 19
+    },
+    "1257": {
+      "Id": 1257,
+      "Level": 95,
+      "Hp": 8087,
+      "Sp": 1,
+      "BaseExp": 1292,
+      "JobExp": 1221,
+      "MvpExp": 0,
+      "Attack": 366,
+      "Attack2": 116,
+      "Defense": 76,
+      "MagicDefense": 31,
+      "Str": 77,
+      "Agi": 59,
+      "Vit": 58,
+      "Int": 65,
+      "Dex": 88,
+      "Luk": 50,
+      "Size": "Medium",
+      "Race": "Undead",
+      "Element": "Dark",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Steel",
+          "Rate": 150
+        },
+        {
+          "Item": "Brigan",
+          "Rate": 2668
+        },
+        {
+          "Item": "Cyfar",
+          "Rate": 1750
+        },
+        {
+          "Item": "Padded_Armor_",
+          "Rate": 3
+        },
+        {
+          "Item": "Plate_Armor",
+          "Rate": 1
+        },
+        {
+          "Item": "Prohibition_Red_Candle",
+          "Rate": 1
+        },
+        {
+          "Item": "Scarlet_Katar",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Injustice_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "INJUSTICE",
+      "Name": "Injustice",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 400,
+      "AttackDelay": 770,
+      "AttackMotion": 720,
+      "ClientAttackMotion": 540,
+      "DamageMotion": 336,
+      "Ai": 21
+    },
+    "1295": {
+      "Id": 1295,
+      "Level": 120,
+      "Hp": 25428,
+      "Sp": 1,
+      "BaseExp": 2652,
+      "JobExp": 2544,
+      "MvpExp": 0,
+      "Attack": 969,
+      "Attack2": 201,
+      "Defense": 88,
+      "MagicDefense": 25,
+      "Str": 72,
+      "Agi": 65,
+      "Vit": 55,
+      "Int": 102,
+      "Dex": 108,
+      "Luk": 72,
+      "Size": "Large",
+      "Race": "Demon",
+      "Element": "Neutral",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Tatters_Clothes",
+          "Rate": 1750
+        },
+        {
+          "Item": "Soft_Feather",
+          "Rate": 1250
+        },
+        {
+          "Item": "Scarlet_Bow",
+          "Rate": 50
+        },
+        {
+          "Item": "Staff_Of_Soul",
+          "Rate": 1
+        },
+        {
+          "Item": "Walking_Stick",
+          "Rate": 1
+        },
+        {
+          "Item": "Wind_Scroll_1_5",
+          "Rate": 50
+        },
+        {
+          "Item": "Magician_Hat",
+          "Rate": 3
+        },
+        {
+          "Item": "Owl_Baron_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "OWL_BARON",
+      "Name": "Owl Baron",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 175,
+      "AttackDelay": 1345,
+      "AttackMotion": 824,
+      "ClientAttackMotion": 2304,
+      "DamageMotion": 440,
+      "Ai": 21
+    },
+    "1302": {
+      "Id": 1302,
+      "Level": 96,
+      "Hp": 46255,
+      "Sp": 0,
+      "BaseExp": 4954,
+      "JobExp": 4549,
+      "MvpExp": 0,
+      "Attack": 1166,
+      "Attack2": 360,
+      "Defense": 145,
+      "MagicDefense": 30,
+      "Str": 82,
+      "Agi": 36,
+      "Vit": 55,
+      "Int": 100,
+      "Dex": 182,
+      "Luk": 88,
+      "Size": "Large",
+      "Race": "Demon",
+      "Element": "Undead",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Bone_Wand",
+          "Rate": 2
+        },
+        {
+          "Item": "Bone_Helm",
+          "Rate": 1
+        },
+        {
+          "Item": "Ragamuffin_Cape",
+          "Rate": 2
+        },
+        {
+          "Item": "Brigan",
+          "Rate": 2668
+        },
+        {
+          "Item": "Fruit_Of_Mastela",
+          "Rate": 60
+        },
+        {
+          "Item": "White_Herb",
+          "Rate": 775
+        },
+        {
+          "Item": "Scarlet_Twohand_Sword",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Dark_Illusion_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "DARK_ILLUSION",
+      "Name": "Dark Illusion",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 145,
+      "AttackDelay": 1024,
+      "AttackMotion": 768,
+      "ClientAttackMotion": 5280,
+      "DamageMotion": 480,
+      "Ai": 21
+    },
+    "1320": {
+      "Id": 1320,
+      "Level": 92,
+      "Hp": 7780,
+      "Sp": 1,
+      "BaseExp": 1238,
+      "JobExp": 1167,
+      "MvpExp": 0,
+      "Attack": 416,
+      "Attack2": 300,
+      "Defense": 80,
+      "MagicDefense": 45,
+      "Str": 54,
+      "Agi": 51,
+      "Vit": 45,
+      "Int": 88,
+      "Dex": 106,
+      "Luk": 50,
+      "Size": "Large",
+      "Race": "Demon",
+      "Element": "Neutral",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Tatters_Clothes",
+          "Rate": 2207
+        },
+        {
+          "Item": "Soft_Feather",
+          "Rate": 750
+        },
+        {
+          "Item": "Wind_Scroll_1_5",
+          "Rate": 50
+        },
+        {
+          "Item": "Crystal_Mirror",
+          "Rate": 1
+        },
+        {
+          "Item": "Scarlet_Lance",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Scarlet_Staff",
+          "Rate": 50
+        },
+        {
+          "Item": "Magician_Hat",
+          "Rate": 1
+        },
+        {
+          "Item": "Owl_Duke_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "OWL_DUKE",
+      "Name": "Owl Duke",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 195,
+      "AttackDelay": 1345,
+      "AttackMotion": 824,
+      "ClientAttackMotion": 768,
+      "DamageMotion": 440,
+      "Ai": 21
+    },
+    "1404": {
+      "Id": 1404,
+      "Level": 85,
+      "Hp": 5083,
+      "Sp": 1,
+      "BaseExp": 1018,
+      "JobExp": 953,
+      "MvpExp": 0,
+      "Attack": 289,
+      "Attack2": 66,
+      "Defense": 57,
+      "MagicDefense": 19,
+      "Str": 66,
+      "Agi": 30,
+      "Vit": 30,
+      "Int": 55,
+      "Dex": 88,
+      "Luk": 40,
+      "Size": "Medium",
+      "Race": "Demon",
+      "Element": "Dark",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Glossy_Hair",
+          "Rate": 2668
+        },
+        {
+          "Item": "Old_Japaness_Clothes",
+          "Rate": 1250
+        },
+        {
+          "Item": "White_Herb",
+          "Rate": 775
+        },
+        {
+          "Item": "Star_Crumb",
+          "Rate": 625
+        },
+        {
+          "Item": "High_end_Cooking_Kits",
+          "Rate": 5
+        },
+        {
+          "Item": "Hakujin",
+          "Rate": 3
+        },
+        {
+          "Item": "Scarlet_Viollin",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Miyabi_Ningyo_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {
+        "Detector": true
+      },
+      "RaceGroups": {},
+      "AegisName": "MIYABI_NINGYO",
+      "Name": "Miyabi Doll",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 250,
+      "AttackDelay": 1938,
+      "AttackMotion": 2112,
+      "ClientAttackMotion": 1920,
+      "DamageMotion": 768,
+      "Ai": 17
+    },
+    "1405": {
+      "Id": 1405,
+      "Level": 98,
+      "Hp": 10390,
+      "Sp": 1,
+      "BaseExp": 1416,
+      "JobExp": 1278,
+      "MvpExp": 0,
+      "Attack": 540,
+      "Attack2": 83,
+      "Defense": 134,
+      "MagicDefense": 46,
+      "Str": 99,
+      "Agi": 38,
+      "Vit": 40,
+      "Int": 30,
+      "Dex": 80,
+      "Luk": 60,
+      "Size": "Large",
+      "Race": "Demon",
+      "Element": "Earth",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Tengu's_Nose",
+          "Rate": 1750
+        },
+        {
+          "Item": "Broken_Wine_Vessel",
+          "Rate": 2750
+        },
+        {
+          "Item": "Scarlet_Huuma",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Fruit_Of_Mastela",
+          "Rate": 75
+        },
+        {
+          "Item": "Huuma_Giant_Wheel_",
+          "Rate": 3
+        },
+        {
+          "Item": "Imperial_Cooking_Kits",
+          "Rate": 10
+        },
+        {
+          "Item": "Earth_Scroll_1_5",
+          "Rate": 50
+        },
+        {
+          "Item": "Tengu_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {
+        "Detector": true
+      },
+      "RaceGroups": {},
+      "AegisName": "TENGU",
+      "Name": "Tengu",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 200,
+      "AttackDelay": 1439,
+      "AttackMotion": 1920,
+      "ClientAttackMotion": 624,
+      "DamageMotion": 672,
+      "Ai": 4
+    },
+    "1412": {
+      "Id": 1412,
+      "Level": 96,
+      "Hp": 9727,
+      "Sp": 1,
+      "BaseExp": 1311,
+      "JobExp": 1240,
+      "MvpExp": 0,
+      "Attack": 456,
+      "Attack2": 30,
+      "Defense": 66,
+      "MagicDefense": 46,
+      "Str": 63,
+      "Agi": 57,
+      "Vit": 45,
+      "Int": 60,
+      "Dex": 119,
+      "Luk": 45,
+      "Size": "Large",
+      "Race": "Formless",
+      "Element": "Neutral",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Cloud_Piece",
+          "Rate": 2328
+        },
+        {
+          "Item": "Cheese",
+          "Rate": 2800
+        },
+        {
+          "Item": "Popped_Rice",
+          "Rate": 2250
+        },
+        {
+          "Item": "Bun",
+          "Rate": 3400
+        },
+        {
+          "Item": "Guitar_",
+          "Rate": 1
+        },
+        {
+          "Item": "Elunium_Stone",
+          "Rate": 75
+        },
+        {
+          "Item": "Wind_Scroll_1_5",
+          "Rate": 50
+        },
+        {
+          "Item": "Evil_Cloud_Hermit_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "EVIL_CLOUD_HERMIT",
+      "Name": "Taoist Hermit",
+      "AttackRange": 10,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 190,
+      "AttackDelay": 480,
+      "AttackMotion": 840,
+      "ClientAttackMotion": 624,
+      "DamageMotion": 432,
+      "Ai": 5
+    },
+    "1413": {
+      "Id": 1413,
+      "Level": 90,
+      "Hp": 4381,
+      "Sp": 1,
+      "BaseExp": 1103,
+      "JobExp": 1038,
+      "MvpExp": 0,
+      "Attack": 325,
+      "Attack2": 71,
+      "Defense": 56,
+      "MagicDefense": 62,
+      "Str": 76,
+      "Agi": 51,
+      "Vit": 60,
+      "Int": 60,
+      "Dex": 91,
+      "Luk": 50,
+      "Size": "Small",
+      "Race": "Plant",
+      "Element": "Fire",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Leaflet_Of_Hinal",
+          "Rate": 1750
+        },
+        {
+          "Item": "Leaflet_Of_Aloe",
+          "Rate": 1750
+        },
+        {
+          "Item": "Root_Of_Maneater",
+          "Rate": 1900
+        },
+        {
+          "Item": "Blossom_Of_Maneater",
+          "Rate": 2400
+        },
+        {
+          "Item": "Mandragora_Flowerpot",
+          "Rate": 400
+        },
+        {
+          "Item": "Scarlet_Wire",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Strawberry",
+          "Rate": 500
+        },
+        {
+          "Item": "Wild_Ginseng_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "WILD_GINSENG",
+      "Name": "Hermit Plant",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 140,
+      "AttackDelay": 512,
+      "AttackMotion": 756,
+      "ClientAttackMotion": 540,
+      "DamageMotion": 360,
+      "Ai": 17
+    },
+    "1517": {
+      "Id": 1517,
+      "Level": 80,
+      "Hp": 3994,
+      "Sp": 1,
+      "BaseExp": 912,
+      "JobExp": 809,
+      "MvpExp": 0,
+      "Attack": 337,
+      "Attack2": 41,
+      "Defense": 110,
+      "MagicDefense": 37,
+      "Str": 61,
+      "Agi": 22,
+      "Vit": 33,
+      "Int": 35,
+      "Dex": 74,
+      "Luk": 20,
+      "Size": "Medium",
+      "Race": "Demon",
+      "Element": "Earth",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Tiger_Skin_Panties",
+          "Rate": 2250
+        },
+        {
+          "Item": "Little_Blacky_Ghost",
+          "Rate": 200
+        },
+        {
+          "Item": "Scarlet_Mace",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Spike",
+          "Rate": 1
+        },
+        {
+          "Item": "Li_Me_Mang_Ryang_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {
+        "Detector": true
+      },
+      "RaceGroups": {},
+      "AegisName": "LI_ME_MANG_RYANG",
+      "Name": "Jing Guai",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 165,
+      "AttackDelay": 1120,
+      "AttackMotion": 576,
+      "ClientAttackMotion": 336,
+      "DamageMotion": 420,
+      "Ai": 4
+    },
+    "1613": {
+      "Id": 1613,
+      "Level": 81,
+      "Hp": 3862,
+      "Sp": 1,
+      "BaseExp": 954,
+      "JobExp": 889,
+      "MvpExp": 0,
+      "Attack": 261,
+      "Attack2": 39,
+      "Defense": 69,
+      "MagicDefense": 28,
+      "Str": 58,
+      "Agi": 30,
+      "Vit": 49,
+      "Int": 17,
+      "Dex": 60,
+      "Luk": 5,
+      "Size": "Small",
+      "Race": "Formless",
+      "Element": "Neutral",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Tube",
+          "Rate": 2000
+        },
+        {
+          "Item": "Iron_Ore",
+          "Rate": 500
+        },
+        {
+          "Item": "Iron",
+          "Rate": 250
+        },
+        {
+          "Item": "Large_Jellopy",
+          "Rate": 500
+        },
+        {
+          "Item": "Screw",
+          "Rate": 100
+        },
+        {
+          "Item": "Scarlet_Revolver",
+          "Rate": 50
+        },
+        {
+          "Item": "Jubilee",
+          "Rate": 2500
+        },
+        {
+          "Item": "Metaling_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "METALING",
+      "Name": "Metaling",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 300,
+      "AttackDelay": 384,
+      "AttackMotion": 672,
+      "ClientAttackMotion": 288,
+      "DamageMotion": 480,
+      "Ai": 2
+    },
+    "1619": {
+      "Id": 1619,
+      "Level": 85,
+      "Hp": 4621,
+      "Sp": 1,
+      "BaseExp": 1068,
+      "JobExp": 953,
+      "MvpExp": 0,
+      "Attack": 353,
+      "Attack2": 53,
+      "Defense": 79,
+      "MagicDefense": 37,
+      "Str": 67,
+      "Agi": 48,
+      "Vit": 28,
+      "Int": 40,
+      "Dex": 74,
+      "Luk": 30,
+      "Size": "Small",
+      "Race": "Insect",
+      "Element": "Earth",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Jubilee",
+          "Rate": 2500
+        },
+        {
+          "Item": "Scarlet_Dagger",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Insect_Feeler",
+          "Rate": 500
+        },
+        {
+          "Item": "Single_Cell",
+          "Rate": 1500
+        },
+        {
+          "Item": "Dew_Laden_Moss",
+          "Rate": 1
+        },
+        {
+          "Item": "Fluorescent_Liquid",
+          "Rate": 15
+        },
+        {
+          "Item": "Porcellio_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {
+        "Detector": true
+      },
+      "RaceGroups": {},
+      "AegisName": "PORCELLIO",
+      "Name": "Porcellio",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 720,
+      "AttackMotion": 360,
+      "ClientAttackMotion": 120,
+      "DamageMotion": 360,
+      "Ai": 2
+    },
+    "1628": {
+      "Id": 1628,
+      "Level": 85,
+      "Hp": 4390,
+      "Sp": 1,
+      "BaseExp": 1068,
+      "JobExp": 953,
+      "MvpExp": 0,
+      "Attack": 337,
+      "Attack2": 49,
+      "Defense": 82,
+      "MagicDefense": 16,
+      "Str": 53,
+      "Agi": 65,
+      "Vit": 31,
+      "Int": 30,
+      "Dex": 58,
+      "Luk": 31,
+      "Size": "Small",
+      "Race": "Brute",
+      "Element": "Earth",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Moustache_Of_Mole",
+          "Rate": 2500
+        },
+        {
+          "Item": "Nail_Of_Mole",
+          "Rate": 2500
+        },
+        {
+          "Item": "Super_Novice_Hat_",
+          "Rate": 25
+        },
+        {
+          "Item": "Scarlet_Revolver",
+          "Rate": 50
+        },
+        {
+          "Item": "Mole_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "MOLE",
+      "Name": "Holden",
+      "AttackRange": 9,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 300,
+      "AttackDelay": 1400,
+      "AttackMotion": 960,
+      "ClientAttackMotion": 240,
+      "DamageMotion": 504,
+      "Ai": 3
+    },
+    "1631": {
+      "Id": 1631,
+      "Level": 82,
+      "Hp": 4154,
+      "Sp": 0,
+      "BaseExp": 970,
+      "JobExp": 905,
+      "MvpExp": 0,
+      "Attack": 297,
+      "Attack2": 63,
+      "Defense": 69,
+      "MagicDefense": 15,
+      "Str": 66,
+      "Agi": 79,
+      "Vit": 36,
+      "Int": 48,
+      "Dex": 79,
+      "Luk": 43,
+      "Size": "Medium",
+      "Race": "Demihuman",
+      "Element": "Wind",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Cyfar",
+          "Rate": 2100
+        },
+        {
+          "Item": "Stuffed_Doll",
+          "Rate": 50
+        },
+        {
+          "Item": "Scarlet_Knuckle",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Honey",
+          "Rate": 250
+        },
+        {
+          "Item": "Tantanmen",
+          "Rate": 5
+        },
+        {
+          "Item": "Hair_Protector",
+          "Rate": 25
+        },
+        {
+          "Item": "Chung_E_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "CHUNG_E_",
+      "Name": "Green Maiden",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 1728,
+      "AttackMotion": 816,
+      "ClientAttackMotion": 240,
+      "DamageMotion": 1188,
+      "Ai": 21
+    },
+    "2838": {
+      "Id": 2838,
+      "Level": 80,
+      "Hp": 23600,
+      "Sp": 1,
+      "BaseExp": 4775,
+      "JobExp": 11490,
+      "MvpExp": 0,
+      "Attack": 370,
+      "Attack2": 68,
+      "Defense": 88,
+      "MagicDefense": 45,
+      "Str": 62,
+      "Agi": 32,
+      "Vit": 24,
+      "Int": 45,
+      "Dex": 85,
+      "Luk": 5,
+      "Size": "Large",
+      "Race": "Undead",
+      "Element": "Undead",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Biretta_",
+          "Rate": 25
+        },
+        {
+          "Item": "Bone_Wand",
+          "Rate": 5
+        },
+        {
+          "Item": "Ragamuffin_Cape",
+          "Rate": 5
+        },
+        {
+          "Item": "Scarlet_Bible",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Cookbook07",
+          "Rate": 10
+        },
+        {
+          "Item": "White_Herb",
+          "Rate": 5000
+        },
+        {
+          "Item": "Evil_Druid_Card",
+          "Rate": 5,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "C5_EVIL_DRUID",
+      "Name": "Elusive Evil Druid",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 300,
+      "AttackDelay": 2276,
+      "AttackMotion": 576,
+      "ClientAttackMotion": 168,
+      "DamageMotion": 336,
+      "Ai": 21
+    },
+    "1260": {
+      "Id": 1260,
+      "Level": 76,
+      "Hp": 3653,
+      "Sp": 1,
+      "BaseExp": 809,
+      "JobExp": 749,
+      "MvpExp": 0,
+      "Attack": 228,
+      "Attack2": 30,
+      "Defense": 67,
+      "MagicDefense": 27,
+      "Str": 69,
+      "Agi": 37,
+      "Vit": 36,
+      "Int": 10,
+      "Dex": 64,
+      "Luk": 5,
+      "Size": "Medium",
+      "Race": "Demon",
+      "Element": "Dark",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Brigan",
+          "Rate": 2328
+        },
+        {
+          "Item": "Red_Frame",
+          "Rate": 500
+        },
+        {
+          "Item": "Manteau",
+          "Rate": 15
+        },
+        {
+          "Item": "Splendid_Mirror",
+          "Rate": 5
+        },
+        {
+          "Item": "Star_Crumb",
+          "Rate": 40
+        },
+        {
+          "Item": "Crystal_Mirror",
+          "Rate": 2
+        },
+        {
+          "Item": "Dark_Frame_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {
+        "Detector": true
+      },
+      "RaceGroups": {},
+      "AegisName": "DARK_FRAME",
+      "Name": "Dark Frame",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 200,
+      "AttackDelay": 920,
+      "AttackMotion": 720,
+      "ClientAttackMotion": 360,
+      "DamageMotion": 200,
       "Ai": 21
     }
   }

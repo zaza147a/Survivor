@@ -1,6 +1,6 @@
 # Lv.200 地圖開發驗收
 
-此分支尚未發布。75 張可選來源地圖沿用現有區域場景，怪物池取已接入的子集。實際可以選擇的地圖與魔物以建置產生的 Wiki 為準。
+此分支尚未發布。83 張可選來源地圖沿用現有區域場景，怪物池取已接入的子集。實際可以選擇的地圖與魔物以建置產生的 Wiki 為準。
 
 ## 來源與排序
 
@@ -8,11 +8,59 @@
 
 依 FIRST_BATCH_CARD_LIST 排序的卡片來源優先，其次為其他 MVP、屬性／傷害／抗性／技能標籤，最後為其他怪物。沒有地圖的怪物需另查事件與副本腳本。
 
+## 台服地圖與緋紅武器
+
+本批以 Divine Pride 的 twRO 2023 分布核對新增魔物及數量。普通怪的數量用於抽取權重，首領依遊戲的終局規則出現。保留 R 版數值與遊戲現行的裝備掉率倍率。地圖及物品來源 ID 記錄於 `scripts/survivor-divine-pride.json`。緋紅色聖言之書採台服掉落名單，只保留狡猾闇神官 #2838，移除一般闇神官 #1117 的該項掉落。兩種闇神官共用卡片 #4141。
+
+地圖選單及 Wiki 讀取 RAGX 由 `data/texture/유저인터페이스/map/{code}.bmp` 轉出的代表圖。夢魘金字塔 B1、B2 原圖與一般金字塔 5F、6F 相同，畫面用紫色區分。地圖圖像供辨識，實戰碰撞仍依所屬區域。驗收時執行 `node scripts/test-survivor-atlas-browser.mjs <建置目錄>`。
+
+|核對地圖|本批核對的魔物與分布數量|
+|---|---|
+|[吉芬原野 03](https://www.divine-pride.net/database/map/gef_fild03)|獸人嬰兒 × 20、獸人女戰士 × 130|
+|[吉芬原野 10](https://www.divine-pride.net/database/map/gef_fild10)|獸人嬰兒 × 20、獸人女戰士 × 40|
+|[龍城地下城 1F](https://www.divine-pride.net/database/map/lou_dun01)|黑蛇 × 10、豹皮怪 × 45|
+|[崑崙地下城 3F](https://www.divine-pride.net/database/map/gon_dun03)|人蔘精 × 20、惡雲仙人 × 30|
+|[夢魘金字塔 B1](https://www.divine-pride.net/database/map/moc_prydn1)|夢魘木乃伊犬 × 50、夢魘木乃伊 × 10|
+|[迷藏森林 3F](https://www.divine-pride.net/database/map/prt_maze03)|灰森靈 × 20|
+|[龍城地下城 3F](https://www.divine-pride.net/database/map/lou_dun03)|小青 × 10|
+|[古城大廳 1F](https://www.divine-pride.net/database/map/gl_cas01)|白幽靈 × 10、鴞裊首領 × 20、鴞裊男爵 × 6、鏡妖 × 20|
+|[鐘塔地下 4F](https://www.divine-pride.net/database/map/alde_dun04)|白幽靈 × 10、巫婆 × 50|
+|[艾音布羅克原野 07](https://www.divine-pride.net/database/map/ein_fild07)|金屬波利 × 90、三葉鐵甲蟲 × 30、摩爾 × 10|
+|[天津地下神社 3F](https://www.divine-pride.net/database/map/ama_dun03)|邪惡箱 × 5、米雅畢 × 1、天狗 × 55|
+|[史芬克斯地下城 4F](https://www.divine-pride.net/database/map/in_sphinx4)|邪惡箱 × 4、米洛斯 × 50、帕莎納 × 20|
+|[古城監獄 2F](https://www.divine-pride.net/database/map/gl_prison1)|藍鼠 × 5、邪惡使者 × 40|
+|[古城修道院](https://www.divine-pride.net/database/map/gl_church)|邪惡箱 × 9、狡猾闇神官 × 2、闇神官 × 60|
+|[古城墓地](https://www.divine-pride.net/database/map/gl_chyard)|邪惡箱 × 3、闇神官 × 10、迷幻之王 × 1|
+|[吉芬原野 06](https://www.divine-pride.net/database/map/gef_fild06)|黑蛇 × 30|
+|[夢魘金字塔 B2](https://www.divine-pride.net/database/map/moc_prydn2)|夢魘木乃伊犬 × 30|
+
+|緋紅武器|遊戲內掉落魔物|
+|---|---|
+|[緋紅色左輪手槍](https://www.divine-pride.net/database/item/13127)|金屬波利、摩爾|
+|[緋紅色風魔飛鏢](https://www.divine-pride.net/database/item/13327)|天狗|
+|[緋紅色騎兵之劍](https://www.divine-pride.net/database/item/13454)|帕莎納|
+|[緋紅色長矛](https://www.divine-pride.net/database/item/1443)|灰森靈|
+|[緋紅色騎士長矛](https://www.divine-pride.net/database/item/1498)|鴞裊首領|
+|[緋紅色鐵錘](https://www.divine-pride.net/database/item/16040)|小龍、傀儡娃娃、豹皮怪|
+|[緋紅色權仗](https://www.divine-pride.net/database/item/1680)|巫婆|
+|[緋紅色天弓](https://www.divine-pride.net/database/item/18130)|鴞裊男爵|
+|[緋紅色拳套](https://www.divine-pride.net/database/item/1839)|小青|
+|[緋紅色小提琴](https://www.divine-pride.net/database/item/1939)|妖仙女、米雅畢|
+|[緋紅色鋼鐵鞭子](https://www.divine-pride.net/database/item/1995)|妖仙女、人蔘精|
+|[緋紅色魔杖](https://www.divine-pride.net/database/item/2025)|鴞裊首領|
+|[緋紅色雙手巨劍](https://www.divine-pride.net/database/item/21015)|迷幻之王|
+|[緋紅色拳刃](https://www.divine-pride.net/database/item/28007)|邪惡使者|
+|[緋紅色雙手斧](https://www.divine-pride.net/database/item/28106)|滅絕米洛斯|
+|[緋紅色聖言之書](https://www.divine-pride.net/database/item/28604)|狡猾闇神官|
+|[緋紅色大駒短劍](https://www.divine-pride.net/database/item/28705)|三葉鐵甲蟲、帕莎納|
+
+鏡妖的石化和夢魘木乃伊的睡眠在本作以短暫停止行動表示。道具型卡片的額外掉落依既有規則換算為 Zeny。夢魘木乃伊的 3% 發動率依鎖定版本中標為非官方的數值。
+
 ## 裝備驗收
 
-新增 31 件裝備。每件使用原物品 ID，另有背包圖示與詳細插畫。用 RAGX 轉換玩家提供的 data.grf，來源路徑、來源雜湊與 PNG 雜湊均收錄在 `assets/ragx-map-items/report.json`。在可匯入 ragx 的環境下執行 `python3 scripts/export-survivor-map-gear.py /path/to/data.grf /path/to/new-directory` 可重現轉換。
+前批 31 件、本批 33 件裝備。每件使用原物品 ID，另有背包圖示與詳細插畫。用 RAGX 轉換玩家提供的 data.grf，來源路徑、來源雜湊與 PNG 雜湊均收錄在 `assets/ragx-map-items/report.json`。在可匯入 ragx 的環境下執行 `python3 scripts/export-survivor-map-gear.py /path/to/data.grf /path/to/new-directory` 可重現轉換。
 
-建置測試要求 203 件候選裝備都有掉落及圖示。這項檢查涵蓋掉落池與素材，不代表所有原作裝備的特殊腳本都已實作。初學者限定裝備仍僅供收藏、出售。妖君帽同時占用頭上、中、下三個部位。
+建置測試要求 236 件候選裝備都有掉落及圖示。這項檢查涵蓋掉落池與素材，不代表所有原作裝備的特殊腳本都已實作。初學者限定裝備仍僅供收藏、出售。妖君帽同時占用頭上、中、下三個部位。
 
 |物品 ID|裝備|來源怪物|部位|
 |---|---|---|---|

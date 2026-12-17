@@ -720,6 +720,13 @@
             "count": 1,
             "respawnMinMs": 7200000,
             "respawnVarianceMs": 600000
+          },
+          {
+            "id": 1215,
+            "name": "Stem Worm",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
           }
         ]
       }
@@ -1265,14 +1272,14 @@
             "id": 1273,
             "name": "Orc Lady",
             "spawnType": "monster",
-            "count": 160,
+            "count": 130,
             "respawnMinMs": 5000
           },
           {
             "id": 1686,
             "name": "Orc Baby",
             "spawnType": "monster",
-            "count": 24,
+            "count": 20,
             "respawnMinMs": 5000
           }
         ],
@@ -1362,7 +1369,7 @@
             "id": 1037,
             "name": "Side Winder",
             "spawnType": "monster",
-            "count": 36,
+            "count": 30,
             "respawnMinMs": 5000
           },
           {
@@ -1531,14 +1538,14 @@
             "id": 1273,
             "name": "Orc Lady",
             "spawnType": "monster",
-            "count": 55,
+            "count": 40,
             "respawnMinMs": 5000
           },
           {
             "id": 1686,
             "name": "Orc Baby",
             "spawnType": "monster",
-            "count": 27,
+            "count": 20,
             "respawnMinMs": 5000
           }
         ],
@@ -1672,6 +1679,121 @@
             "spawnType": "monster",
             "count": 20,
             "respawnMinMs": 5000
+          }
+        ],
+        "gl_cas01": [
+          {
+            "id": 1179,
+            "name": "Whisper",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1320,
+            "name": "Owl Duke",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1295,
+            "name": "Owl Baron",
+            "spawnType": "monster",
+            "count": 6,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1260,
+            "name": "Dark Frame",
+            "count": 20,
+            "spawnType": "monster",
+            "respawnMinMs": 0
+          }
+        ],
+        "ein_fild07": [
+          {
+            "id": 1613,
+            "name": "Metaling",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1619,
+            "name": "Porcellio",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1628,
+            "name": "Holden",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 0
+          }
+        ],
+        "gl_prison1": [
+          {
+            "id": 1209,
+            "name": "Cramp",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1257,
+            "name": "Injustice",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 0
+          }
+        ],
+        "gl_church": [
+          {
+            "id": 1191,
+            "name": "Mimic",
+            "spawnType": "monster",
+            "count": 9,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 2838,
+            "name": "Elusive Evil Druid",
+            "spawnType": "monster",
+            "count": 2,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1117,
+            "name": "Evil Druid",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 0
+          }
+        ],
+        "gl_chyard": [
+          {
+            "id": 1191,
+            "name": "Mimic",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1117,
+            "name": "Evil Druid",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1302,
+            "name": "Dark Illusion",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 0
           }
         ]
       }
@@ -1860,6 +1982,22 @@
             "spawnType": "monster",
             "count": 5,
             "respawnMinMs": 5000
+          }
+        ],
+        "alde_dun04": [
+          {
+            "id": 1179,
+            "name": "Whisper",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1102,
+            "name": "Bathory",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 0
           }
         ]
       }
@@ -2496,6 +2634,20 @@
             "spawnType": "monster",
             "count": 17,
             "respawnMinMs": 5000
+          },
+          {
+            "id": 1037,
+            "name": "Side Winder",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1517,
+            "name": "Jing Guai",
+            "spawnType": "monster",
+            "count": 45,
+            "respawnMinMs": 0
           }
         ],
         "lou_dun02": [
@@ -2557,6 +2709,13 @@
             "count": 1,
             "respawnMinMs": 7000000,
             "respawnVarianceMs": 600000
+          },
+          {
+            "id": 1631,
+            "name": "Green Maiden",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 0
           }
         ],
         "gon_dun03": [
@@ -2574,6 +2733,43 @@
             "count": 1,
             "respawnMinMs": 5650000,
             "respawnVarianceMs": 600000
+          },
+          {
+            "id": 1413,
+            "name": "Hermit Plant",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1412,
+            "name": "Taoist Hermit",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 0
+          }
+        ],
+        "ama_dun03": [
+          {
+            "id": 1191,
+            "name": "Mimic",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1404,
+            "name": "Miyabi Doll",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1405,
+            "name": "Tengu",
+            "spawnType": "monster",
+            "count": 55,
+            "respawnMinMs": 0
           }
         ]
       }
@@ -2882,14 +3078,14 @@
             "id": 2354,
             "name": "Nightmare Mummy",
             "spawnType": "monster",
-            "count": 13,
+            "count": 10,
             "respawnMinMs": 5000
           },
           {
             "id": 2355,
             "name": "Nightmare Verit",
             "spawnType": "monster",
-            "count": 65,
+            "count": 50,
             "respawnMinMs": 5000
           }
         ],
@@ -2905,7 +3101,7 @@
             "id": 2355,
             "name": "Nightmare Verit",
             "spawnType": "monster",
-            "count": 35,
+            "count": 30,
             "respawnMinMs": 5000
           },
           {
@@ -3080,6 +3276,29 @@
             "respawnMinMs": 3600000,
             "respawnVarianceMs": 1800000
           }
+        ],
+        "in_sphinx4": [
+          {
+            "id": 1191,
+            "name": "Mimic",
+            "spawnType": "monster",
+            "count": 4,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1149,
+            "name": "Minorous",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1154,
+            "name": "Pasana",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
+          }
         ]
       }
     }
@@ -3164,6 +3383,38 @@
     "gon_dun03": {
       "name": "崑崙地下城 3F",
       "source": "npc/re/mobs/dungeons/gon_dun.txt"
+    },
+    "gl_cas01": {
+      "name": "古城大廳 1F",
+      "source": "https://www.divine-pride.net/database/map/gl_cas01"
+    },
+    "gl_chyard": {
+      "name": "古城墓地",
+      "source": "https://www.divine-pride.net/database/map/gl_chyard"
+    },
+    "gl_church": {
+      "name": "古城修道院",
+      "source": "https://www.divine-pride.net/database/map/gl_church"
+    },
+    "gl_prison1": {
+      "name": "古城監獄 2F",
+      "source": "https://www.divine-pride.net/database/map/gl_prison1"
+    },
+    "alde_dun04": {
+      "name": "鐘塔地下 4F",
+      "source": "https://www.divine-pride.net/database/map/alde_dun04"
+    },
+    "ein_fild07": {
+      "name": "艾音布羅克原野 07",
+      "source": "https://www.divine-pride.net/database/map/ein_fild07"
+    },
+    "ama_dun03": {
+      "name": "天津地下神社 3F",
+      "source": "https://www.divine-pride.net/database/map/ama_dun03"
+    },
+    "in_sphinx4": {
+      "name": "史芬克斯地下城 4F",
+      "source": "https://www.divine-pride.net/database/map/in_sphinx4"
     }
   }
 }

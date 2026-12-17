@@ -618,5 +618,665 @@
         100
       ]
     }
+  },
+  "1443": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/진홍의스피어.bmp",
+      "sourceSha256": "2da4d9474991daf1244059d5f8b4dc51cd3186b924ab9135d58e2b2582a1acbb",
+      "sha256": "7d67c4ab3ad3328f63080f558e2cf221c1ec91458dc4b7797f344f7ffc125e4d",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/진홍의스피어.bmp",
+      "sourceSha256": "6d311602b758c2cf9a1e7313f3f53e5d00c374b8399418ddd4db9703e34d2301",
+      "sha256": "80094ddcaf102abb0feb2e9bc00bee42926f9798e8cc4fa0c5a8bb0acd299c3f",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "1472": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/스태프오브소울.bmp",
+      "sourceSha256": "1c9ba1853c5b9bef2234432100667c6f37af8946a573a888b8e31575c250dc1e",
+      "sha256": "4aceb7044e4d8826e0ee5dfce98d420cb65e8a115d9c6ec85671ad4709d06c78",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/스태프오브소울.bmp",
+      "sourceSha256": "412d7b0407a424c001d6c2f7461dc277723684fb7c95bd26bd199149d085568b",
+      "sha256": "79de2cafe5d8407c4912e988b556c2d4aaeef8870b0a140f1ce092ab34d6c82d",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "1498": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/진홍의랜스.bmp",
+      "sourceSha256": "83018a9cf53a9a7e430974456a61a7e92d4e57613c6322a9c69617c40b02a622",
+      "sha256": "a32f39948af3ebae81da87e6cea4521235d50fee2d13d52409c5d51d796a2cba",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/진홍의랜스.bmp",
+      "sourceSha256": "84a08a25ef8f0a9d7b20e8e596bcfe34ced464050f82d759456217fe5b8c17e1",
+      "sha256": "9cce3385ecdd431ec320e134be1e570ab9ca7ddb100356da3baa04dbc485be2f",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "1615": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/해골지팡이.bmp",
+      "sourceSha256": "2c6c9ccd6e2d9cba82f0ff77bdf386d8ef9a27cf7bc96d5473f3571ad62ff276",
+      "sha256": "f96f1644a413595bb350a0d9deac1c2d1c3df5df80c5d3b6eac2c119451f2161",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/해골지팡이.bmp",
+      "sourceSha256": "dad6c6fd25be648974a210fe93ac1a6878bde5c456abc2435a8db0fe5491ce3f",
+      "sha256": "f215071eb925cd584a5baef28ac08b1308eb4dbb7f6d576af70a10d82eea8c39",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "1629": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/신사의지팡이.bmp",
+      "sourceSha256": "ef67001d15143b564fbfbb1f1357e5233c9b9c6efe8612fd04b5ef58623400cd",
+      "sha256": "cf80ab51c7f5dce79e7cd47051ed066bdff024d4ac451a3b123d4563f172cded",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/신사의지팡이.bmp",
+      "sourceSha256": "bd1fb702c84e1ba41f6917425088d7af9414eb87a8e6269bb13c9e67dd090051",
+      "sha256": "c801110cbfdb9b73fc247a9d5e6b88c6475ab36716281dffa00fb60b137806a8",
+      "size": [
+        72,
+        100
+      ]
+    }
+  },
+  "1680": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/진홍의로드.bmp",
+      "sourceSha256": "1a710cfe4ae0631697b5338fa5d9335be5b83cac03dc3d4ad2c333df9c1bd410",
+      "sha256": "6eca4392cd4009a7862500011d38c5a836cfcc5aadacaf548bced755d957483f",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/진홍의로드.bmp",
+      "sourceSha256": "537c7e86ab6b34f96d5fdc6e384681d9089073160bf084d4ce3c31754bb5e28f",
+      "sha256": "6670d8132d31e524d33348302234a68747b5f3783e7f1c8c35ee908032a82d6d",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "1839": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/진홍의너클.bmp",
+      "sourceSha256": "dda95158e88be77b4a5b32deb138d7a0f1ea9c89e6018883d3d375b56d15b7cc",
+      "sha256": "fb516429ec4e16363f4dd96ab50df3a8013b6d1f9899cec875df0edb59db2b08",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/진홍의너클.bmp",
+      "sourceSha256": "50e1707191ee5fc8df15fef1d60c53f38c131bb872c7cd7e495afd6c67529b4d",
+      "sha256": "4b23b55db2ab3ce295c974c04b51c4ae8e88265b6879d282728d123017fa2e96",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "1908": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/기타.bmp",
+      "sourceSha256": "e9a21e8cedadb17abb0eb2d61d5d0f655373176ad0abc617322ea87a4d959ae0",
+      "sha256": "a2a4ac4fd07d2621a62c326bb701ab5c733bff24b7da3bfa48c074769774072c",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/기타.bmp",
+      "sourceSha256": "3906c7c8d67ff303bfcb2c160f116a427c483c6a333585ac0f551c45fd38db8f",
+      "sha256": "695c198bc46ed0a1fb55f3f8426049f689102d15cc25cd6786cbb088e8bced73",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "1968": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/줄넘기.bmp",
+      "sourceSha256": "cbce20854635e9ba9441df19a005e5633e8e5b253c35b77f2fc7d2091c952553",
+      "sha256": "33de5c73bcc6bba3fe1a3b482bc3e433a9af021994cd03fa6356a2dfe4e3de17",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/줄넘기.bmp",
+      "sourceSha256": "d7d88565af3d85fd7da39de0dca93fd90712d61e2f9324fd4330d3ed11f213bb",
+      "sha256": "66f6d46c89ff8b134f9cc07f72b53a3ee3c1477194288c42c3df1356bebcd468",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "2025": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/진홍의스태프.bmp",
+      "sourceSha256": "79b268858b711a566460babdcf172d157d94aee1dc58aaec9ff28324c94b7775",
+      "sha256": "1d2f13bb54d4e31b560f82007537c3477ecc1bce0e362bd5734454d7fbf8963f",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/진홍의스태프.bmp",
+      "sourceSha256": "1e262c945fef8a43bb3eda61e8a370ef2e67202270c17cf0e7cef10f0a29c797",
+      "sha256": "0c16d619713dfc21296b0348cc4102f3bc2a4343394a72b365f644f8a9729da3",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "2217": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/비레타.bmp",
+      "sourceSha256": "9475b643b0fbd3d353d6b99d658f118f967b5200bbcd5da9ef0408c1e5e42bfc",
+      "sha256": "335314b06452eb83008b5a98b72d3e4b9317b821507387f43a71db79d9f5f3f0",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/비레타.bmp",
+      "sourceSha256": "847dfca43d92baa7777ff5b7b053561c38839e4132c48e3e9f7957f89989f19c",
+      "sha256": "39507a78389e490b309c96bb6355d4215e98cd1eb6c5347d4e252dbfb36bd5b5",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "2252": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/위저드햇.bmp",
+      "sourceSha256": "b3d78e086d440c7ba47214fe55e8d5cc2a997cfe43c4aaa9f9b92b3cf38a9b23",
+      "sha256": "8387f16413dbf0685e3768e5ddbae46b87c453d4ae3b29570bd498e02d3b6d26",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/위저드햇.bmp",
+      "sourceSha256": "d9eb8298986c5623bf62d981a35614c0dd1e2ecddbed1f200848dd88c92f4ffc",
+      "sha256": "f662914f3546b9c61cabb73a1376a6bd053fac30dccf3af5e786be761297b6a9",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "2316": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/플레이트.bmp",
+      "sourceSha256": "2113508db3c26114d2afab7bc1e8af1d7633db9b99edcf6839d8bf0b01f5bd61",
+      "sha256": "436abd378685b52784ce082843b57405714c6f4a9ceccf5a37920add4c990a43",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/플레이트.bmp",
+      "sourceSha256": "ddcd3591731793faf09e1aae5bf3d1d36dbacfae0328a62a0fd3723b22dce53a",
+      "sha256": "87426edaacdc3a6ab609320f79cf3d72037276b0debf031e0d1fa979dde8a7a8",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "2508": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/누더기망토.bmp",
+      "sourceSha256": "7c0a8f46138ff39930b87184cdb3fa49b82d3f5923a4cc9e25c174293e2e2fb9",
+      "sha256": "0577cb49c828a02efb5f6fbc70e62f1555c2781e4d515277045415e668b47bc7",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/누더기망토.bmp",
+      "sourceSha256": "6b2a18ff1c0b4b2e3be48fb6e9647d696ede457d9e96523c33c898b1adbf16af",
+      "sha256": "97130a18cd68c9b21a0e84837ecd646a74674e43599a78e07276fcc1c88cdf1a",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "2522": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/런닝셔츠.bmp",
+      "sourceSha256": "e98f7b5af13b030265286a140a60973193747498e7c86b7c77ef9da63ba37d90",
+      "sha256": "1a99b477442306006ceeb61727763652353a6a75afc5ceb0f08242a0d8829265",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/런닝셔츠.bmp",
+      "sourceSha256": "fbf995939d04581e7004d3dc79c06020c31ff1c46025169fda9471819f6e339b",
+      "sha256": "c0d87d3aa52ae9225ce5b8957d55ffd60bac168e9830d3849f35229967ff8058",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "5017": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/본헬름.bmp",
+      "sourceSha256": "12303947c77e12a6d0b3e578d75a04bc9a9be196b75695fad05e2e25a21f86ee",
+      "sha256": "680b6f1af871f8d1de21547aeef8db4bc62ca17f9a8b2d12514f7aff6cdbc3f2",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/본헬름.bmp",
+      "sourceSha256": "d5d8e09afd4accceb7b6d863cb6c26e1dfb01da57d96afb3e0ff7f5dab9a8111",
+      "sha256": "198bfe26ad1ef7f2cdc4254544985b8884db89f34ce2bf5b643d3e4b4108c376",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "5042": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/머리포자기.bmp",
+      "sourceSha256": "66a00d0c5a9e4ab2d61ba880b657710df73ab2a641a0d74218810d7c0387e39a",
+      "sha256": "b50a425c9d5f3e61c1317f4d474bccc63fcde7ce298976189988eb43e8ffb2f4",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/머리포자기.bmp",
+      "sourceSha256": "f3f6431349e2dd74eb875284d4bb95737610ee7c383725825b8c2ab2f6c5d8f2",
+      "sha256": "c52753d8de26b64721d7bc632048d43ac44ab918f635e9fb072233a99a34747c",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "5045": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/마술사의모자.bmp",
+      "sourceSha256": "607b7a38dcc25b0755519cd9c2f9c8ca7885eaf63e0c40b95f56a0c44dea359e",
+      "sha256": "b286be8cffb975df978a8d21ec4c631ce0bcfcf001482a079e0f625f2be4bf25",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/마술사의모자.bmp",
+      "sourceSha256": "858128292a74de00cb7ece5c4ecc6bf8c707d918818ac3e64290f7349c36ca96",
+      "sha256": "c2a81359827a5e1fe8f6c3623923b9cc74f92118edce85166a1811907adb5447",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "5119": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/슈노모자.bmp",
+      "sourceSha256": "6efbf1f8dbee1ea3f1740614656051008c5a9986094246008f5ed4b5c9e797ce",
+      "sha256": "34dab368ba8b648167983c6a5d80ec44c613553937331afa46f66b5a28e893b4",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/슈노모자.bmp",
+      "sourceSha256": "36d4a117901e6cc72946b9affe9028169a18b2197af53390c3ca51527ffc5a8e",
+      "sha256": "04b72d16e49ecee51ca3119fbb97760207192371e2b281f6f82d01ed7ca45885",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "13014": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/하쿠진.bmp",
+      "sourceSha256": "4228d1ffd97ac9daefc69c89d294f43fc427773669e0fd5e9a36f2c0a59069c2",
+      "sha256": "9bcd548a2c399b0ad9d3929c6a99febc4768158242a25b0a5a5d71377814b023",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/하쿠진.bmp",
+      "sourceSha256": "6dd4888b1f13b0ea81b3077ba8e68c6f1ac5d1de468337f4e22e99ca87e2a4d4",
+      "sha256": "f82ec06d38babaa7125a9efc0f7c4e61b9de9c802aebd4e5de397c3fb45348ca",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "13127": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/진홍의리볼버.bmp",
+      "sourceSha256": "317c1f0884f9ac7216b12c9dab1a143d7fb1d9464daf5758406cd26077cc0d16",
+      "sha256": "6acbd264790b6eab9d6792ccd1aa15f0ec8f5cea22651794d6311b0514080eea",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/진홍의리볼버.bmp",
+      "sourceSha256": "8f1a043ff9d40a4b7bfbe2196e5db2d82dc494734d42dd91a21359ae2a9d2c21",
+      "sha256": "2186e212c434a4f5efdd7c7b28e7e67c1479031ae72019c20dba1d4ab570ae4b",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "13302": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/풍마_대차륜.bmp",
+      "sourceSha256": "a540083b74bee6eaeb47c885c50ad438f0a22f08c499f32bd2602a4a9926e7cf",
+      "sha256": "ef839c27da13a5fba4dcd85bc43a029b6fa4bbf8ad8594c7633e1173bf50a3a1",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/풍마_대차륜.bmp",
+      "sourceSha256": "09b669fafe2e7b4d556c20c096e138e1b44464d7a1ffa2074df4118271652509",
+      "sha256": "e3e1c51dac2c2db8b2c12a4f2ba768fdc03b3ab0234c91fb8527321c41a35b45",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "13327": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/진홍의풍마수리검.bmp",
+      "sourceSha256": "61ba4987daa3be77988cbbbb2c63c99ff3eab00e90134a06ae15c40c1a6aa3f2",
+      "sha256": "658c220febff202424cd5d16db2c2af228aae9fe66786e0375a03b94660f47a6",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/진홍의풍마수리검.bmp",
+      "sourceSha256": "955ca29c9d71332d2712a59ecd1bd3bf70bc3521f7860fe12d6c27df4c95bff5",
+      "sha256": "a7716212dd9d17fcf45fd8d6a148e207612711457b075d14e2f076efb252fa58",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "13454": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/진홍의세이버.bmp",
+      "sourceSha256": "b14f3b5d1bccd9f4495fe54fbddb84c5600ca25c85a95a76da9af883503a230b",
+      "sha256": "f587871a3d529d5b298ab616dc374a6c22f144249f773196eabc160826f646e3",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/진홍의세이버.bmp",
+      "sourceSha256": "2d0ccd2bdaa90b71e1d96531f19d2e64692f7fb9f9b427f3e9dd0a17ae0c4dc1",
+      "sha256": "0caae41fe92878c944ab99906bd14c85737ac8299b2d3164cf15298306c0f684",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "18130": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/진홍의보우.bmp",
+      "sourceSha256": "dd274eb297938841dcad2cbd799d8d50705f1a2ad5466f22d3b0a2bfbb4f53b9",
+      "sha256": "4d125e0152ef8b2dcb04e02146e12828b2fe94761b8c116dcb26b6aefdeeb51a",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/진홍의보우.bmp",
+      "sourceSha256": "8988e29fa956aa63a1407b1cc868136338efb0e0b9e25379b9b9bab0aa2ef0ea",
+      "sha256": "a8b367b4412910538e6a5c927cf8d99d1f53464930c45e1f558e41bdac884298",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "21015": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/진홍의투핸드소드.bmp",
+      "sourceSha256": "a8dfc38fb1a03c48f7503ea10339cc7cb16e35086759c9901a554e6b12c76d95",
+      "sha256": "968261323e42bdf65f96ed923c06aab4ddd83e97949967fac88280a459063a3a",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/진홍의투핸드소드.bmp",
+      "sourceSha256": "1d86098ccaba1ec4b4874eb82e2fbbb5978e61e7b8917eeb5fc0a63f275fc196",
+      "sha256": "eed6686b410c79ae31ff099aebe685595a6ce5d98bb2e67802b675c955441cfe",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "28007": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/진홍의카타르.bmp",
+      "sourceSha256": "b62b95ad952b74478deb010851ec4ec34a6b5b6c678523ad4e8b5b51dabc3e95",
+      "sha256": "aed9bac381249ee4fdd2815a3e15fcda32cb2e241d7d99c3288a9a167be738ba",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/진홍의카타르.bmp",
+      "sourceSha256": "2319695b71a373714db2dcca7e5047b29d6f510c9542ad692ac45c3e454f3b21",
+      "sha256": "7acf5ea1ec223f4ff0cb03d15a81d7a331cfe1a26f6bb591557d1cc0e5e0fda4",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "28604": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/진홍의바이블.bmp",
+      "sourceSha256": "c56a52d15474e75a40dc41c38faa6457bfbaf3d7352c82c1aa18d4dc15667a8f",
+      "sha256": "63ae99e48d895a30e3519c2cc14e637ccc7fac0632185a834c0cbdb96c1cfb60",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/진홍의바이블.bmp",
+      "sourceSha256": "e95665e8bcbae682e1db7346eeecf179baea7df0e8bdda52ea2fe4ada9651803",
+      "sha256": "0cbfe99c9dc7e2b2e7ab2733b516f38481fd398d32ac550260a3a61407d00085",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "1120": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/츠루기.bmp",
+      "sourceSha256": "4f24f629783fdb3ab427b02956ed2599c5bfb67ca37aadc0064cbb8ae791765b",
+      "sha256": "0432005220b8420acd9c143901dd5a5bf80d8661488e7e80b7438cd496e15a85",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/츠루기.bmp",
+      "sourceSha256": "8aee581932df2506ab06cc2364ae0f72d354487eba677a7d54a35446655cae9e",
+      "sha256": "a89e81314f6fb6216008de07ebf8ffee05a3c5503b5eb7871b6e162b03c6c7fa",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "2505": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/망토.bmp",
+      "sourceSha256": "7674f56699e780269baad65376ef315ae3c587291f4db4a625ce8b828e94def5",
+      "sha256": "ac4e5172cc4a4e888fe111b7a280b8792ff5fa0ab9237907124af283c9eb0e21",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/망토.bmp",
+      "sourceSha256": "a0645581a831eaf87cb51c691d0f6ad60c82057c5a495ed2a2fad8280c2461a9",
+      "sha256": "c486961ccd0f7f9cc8e846feb6f210c2ed9574d11efc17d3a5451a1d8008191b",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "2206": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/면사포.bmp",
+      "sourceSha256": "2ffc75870e1d3f9d9d44077e6fb3ae38ac7dccccd1cc293a6d27fd81e764954b",
+      "sha256": "598a54e853177b7f630ff30b44192a1d3a4306c039d5505a59d2032d6ad89ff0",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/면사포.bmp",
+      "sourceSha256": "e277dffc600634cea1080776fb901c9c68780799e2719661bbda48a68091e527",
+      "sha256": "736fd1a010b487c25a68f32005085dee73fc20a772431408072aee1ff4f14ef1",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "2338": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/웨딩드레스.bmp",
+      "sourceSha256": "4094f7260c9d729cd921745735ce2f7da29f4a9c2c813515c31495e3b963174e",
+      "sha256": "a96b1664b16da9e4b6c27705615231d13a32db6bfa31714fc11d2a3d0a473771",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/웨딩드레스.bmp",
+      "sourceSha256": "cd92527c8a0cd7d8d140eea7fc5edf0f1a9d0652f5365f3ed46a95a117979291",
+      "sha256": "ec0482cc91d58cf3d6c150e1c43ed4ca5a0efea3e693fab6922a7c91f6871268",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "2602": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/이어링.bmp",
+      "sourceSha256": "ffd6f94174bb8eeeb579dfcf7f12c7bc0a852e8788168dec8652fb23751b359b",
+      "sha256": "70626238ee6e894518230c7ab25af9ef7445e9346acfb7378adb97a200d13fe1",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/이어링.bmp",
+      "sourceSha256": "5939e5159ae49d87a9cdfc0a549476e338f1df8aaae8defa6bf23d8f524a950d",
+      "sha256": "1282d411d3e91023789e896d9e1be49fa052d6986660a6cf22aafc58d98db765",
+      "size": [
+        75,
+        100
+      ]
+    }
   }
 }

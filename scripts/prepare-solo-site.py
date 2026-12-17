@@ -163,13 +163,13 @@ def register_ragx_items(directory, client, equipment, registrations):
             name = f"{id}{suffix}.png"
             data = (MAP_ART / name).read_bytes()
             size = [int.from_bytes(data[i:i+4],"big") for i in (16,20)]
-            expected = [24,24] if key=="item" else ([72,96] if id=="5367" else [75,100])
+            expected = [24,24] if key=="item" else ([72,100] if id=="1629" else [72,96] if id=="5367" else [75,100])
             if size != expected or hashlib.sha256(data).hexdigest()!=pair[key]["sha256"]:
                 raise ValueError(f"Invalid map item image {name}")
             images[name] = data
     locations = {"Garment":"garment","Shoes":"shoes","Both_Accessory":"acc","Head_Low": "head_low", "Left_Hand": "shield", "Head_Top": "head_top", "Head_Mid": "head_mid",
                  "Armor": "armor", "Both_Hand": "weapon", "Right_Hand": "weapon"}
-    weapons = {"Katar":"카타르","1hSword":"검","1hSpear":"창", "2hSpear":"양손창", "2hSword":"양손검", "Staff":"롯드", "2hAxe": "양손도끼", "Mace": "클럽", "Book": "책", "Musical": "악기",
+    weapons = {"Bow":"활", "Revolver":"권총", "Huuma":"수리검", "Knuckle":"너클", "2hStaff":"롯드", "Katar":"카타르","1hSword":"검","1hSpear":"창", "2hSpear":"양손창", "2hSword":"양손검", "Staff":"롯드", "2hAxe": "양손도끼", "Mace": "클럽", "Book": "책", "Musical": "악기",
                "Whip": "채찍", "Dagger": "단검"}
     jobs = {"Swordman": "swordsman", "StarGladiator": "star_gladiator",
             "SoulLinker": "soul_linker", "BardDancer": "bard"}
@@ -360,7 +360,9 @@ function survivorChooseWaveMonster(game,pool){
         + ";\n" + source
     )
     # Use exact original equipment IDs; unmapped items retain legacy behavior.
-    equipment = json.loads((ROOT / "scripts" / "survivor-renewal-drop-items.json").read_text(encoding="utf-8"))["items"]
+    drop_data = json.loads((ROOT / "scripts" / "survivor-renewal-drop-items.json").read_text(encoding="utf-8"))
+    equipment = drop_data["items"]
+    source = "const survivorRecoveryGroup=" + json.dumps(drop_data["recoveryGroup"]) + ";\n" + source
     source = 'import {attemptRenewalSteal,grantRenewalStealReward,rollRenewalEquipmentQuality,rollRenewalDrops,renewalHuntingSpearDrop,mvpCardLimit,mvpCardId,mvpCardMisses,settleMvpCards} from "./survivor-renewal-drops.mjs";\nconst survivorOriginalDropItems=' + json.dumps({key: {k: row[k] for k in ("Id", "category", "npcSell") if k in row} for key,row in equipment.items()}, ensure_ascii=False, separators=(",", ":")) + ";\n" + source
     # Older saves can own cards outside the current drop pools. Keep the pools unchanged.
     legacy_cards = json.loads((ROOT / "scripts" / "survivor-legacy-cards.json").read_text(encoding="utf-8"))["items"]
@@ -476,7 +478,7 @@ function survivorUnavailableGear(def,character){
   const row=survivorOriginalEquipment[def.id];
   if(row?.Classes?.Upper&&!row.Classes.Normal&&!advancedActive(character)&&!character.upperJob&&!character.emperor)return "需進階職業";
   if(row?.Jobs?.Summoner)return "需召喚師（尚未開放）";
-  if([1148,2521,5125].includes(def.id))return "需初學者系（尚未開放）";
+  if([1148,2521,5119,5125].includes(def.id))return "需初學者系（尚未開放）";
 }
 function survivorEquipReason(character,def){
   if(survivorUnavailableGear(def,character))return survivorUnavailableGear(def,character);
@@ -515,6 +517,7 @@ function survivorOriginalGearStats(item,refine){
     source += """
 function survivorApplyOriginalCard(stats,id,refine){
   if(Number(id)===4240&&Number.isInteger(refine)&&refine>=0&&refine<=5){if(Number.isFinite(stats.def))stats.def+=2;}
+  if(Number(id)===4373)stats.luk+=(refine??0)-5;
   const card=survivorOriginalCards[id];
   const parsed=renewalCardEffects(card);
   if(!parsed)return;
@@ -552,6 +555,15 @@ function survivorAmonRaOnHurt(game,enemy,damage,fixed,normal,ranged,kind){
 function survivorApplyCardReflection(game,enemy,damage,fixed,normal,ranged,kind){
   if(fixed||!enemy||enemy.dead||enemy.removed||enemy.hp<=0)return;
   const type=kind==="magic"||kind==="singleMagic"?"magic":normal&&!ranged?"shortWeapon":null;
+  // Survivor represents immobilising card reactions through the enemy control timer.
+  const cards=game.stats.ext?.renewalLoadout?.cardSpecial;
+  if(damage>0&&normal&&!survivorEnemyStatusImmune(enemy)){
+    if(!ranged&&cards?.[4170]&&ge()<.06*cards[4170])enemy.stunUntil=Math.max(enemy.stunUntil??0,game.time+3);
+    if(cards?.[4656]&&ge()<.03*cards[4656]){
+      for(const target of game.priorityEnemies(32,5*32))
+        if(!survivorEnemyStatusImmune(target))target.stunUntil=Math.max(target.stunUntil??0,game.time+2);
+    }
+  }
   const amount=renewalCardReflection(damage,type,game.stats.ext?.renewalLoadout?.cardSpecial,ge);
   if(amount<=0)return;
   game.logDamage("card_reflect","卡片反射",amount,enemy.hp);
@@ -586,6 +598,8 @@ function survivorRenewalLoadout(character){
   const cardSpecial={srophoCount:0,greatestGeneral:false,bongunCount:0,cramp:false,marinCount:0,giantWhisperCount:0,osirisRevive:false,amonRaCount:0,mimicCount:0,ancientMummyCount:0,meleeReflect:0,magicReflect:0,magicImmunity:0,hpRecoveryRate:0,speedRate:0,noSizeFix:false,noWalkDelay:false};
   for(const card of cards){
     const parsed=renewalCardEffects(card);
+    if([4170,4208,4224,4232,4262,4265,4282,4656].includes(card.Id))
+      cardSpecial[card.Id]=(cardSpecial[card.Id]??0)+1;
     if(card.Id===4144)cardSpecial.osirisRevive=true;
     if(card.Id===4236)cardSpecial.amonRaCount++;
     if(card.Id===4205)cardSpecial.mimicCount++;
@@ -607,6 +621,18 @@ function survivorRenewalLoadout(character){
   cardSpecial.speedRate+=renewalGearMovementRate(originalItems);
   const damageRates=renewalCollectDamageRates(originalItems);
   const affinityRates=renewalCollectAffinityRates(originalItems);
+  for(const {inst} of equipped){
+    const refine=inst.refine??0;
+    for(const id of inst.cards??[]){
+      if(id===4373)bonuses.critical+=Math.min(10,refine);
+      if(id===4375){
+        const amount=refine>=9?15:10;
+        bonuses.flee+=amount;
+        affinityRates.resistElement.neutral=(affinityRates.resistElement.neutral??0)+amount;
+      }
+      if(id===4658)damageRates.matkRate+=refine>=9?10:refine>=7?8:5;
+    }
+  }
   const hurricane=equipped.find(({inst})=>Number(inst.itemId)===1377);
   if(hurricane){
     const rank=Math.max(0,Math.min(20,hurricane.inst.refine??0));
@@ -817,7 +843,7 @@ function survivorTaiwanMagicDamage(game,enemy,hit){
   const rates=ctx.affinityRates??{},damageRates=ctx.damageRates??{};
   const group=(key,value)=>{const row=rates[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
-  const result=twMagic({hits:hit.survivorTaiwanHits??1,statusMatk:twStatusMatk(ctx.level,stats)+(ctx.traits?.matk??0),smatk:ctx.traits?.smatk??0,weaponMatk:weapon.damage,otherMatk:ctx.otherMatk??0,matkRate:damageRates.matkRate??0,raceRate:group("magicDamageRace",monster.Race),sizeRate:group("magicDamageSize",monster.Size),targetElementRate:group("magicDamageElement",target.Element),attackElementRate:group("magicAttackElement",element),skillRatio:hit.survivorTaiwanRatio,hardMdef:hit.ignoreDefense?0:defender.hardMdef,softMdef:hit.ignoreDefense?0:defender.softMdef,ignoreHardMdefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"magic"),element:hit.survivorIgnoreElement?1:Math.max(0,attr+survivorCrystalElementBonus(game,enemy,"magic",element))/100});
+  const result=twMagic({hits:hit.survivorTaiwanHits??1,statusMatk:twStatusMatk(ctx.level,stats)+(ctx.traits?.matk??0),smatk:ctx.traits?.smatk??0,weaponMatk:weapon.damage,otherMatk:ctx.otherMatk??0,matkRate:damageRates.matkRate??0,raceRate:group("magicDamageRace",monster.Race),sizeRate:group("magicDamageSize",monster.Size),targetElementRate:group("magicDamageElement",target.Element),attackElementRate:group("magicAttackElement",element),skillRatio:hit.survivorTaiwanRatio*(hit.src==="frost_diver"?1+.05*(ctx.cardSpecial?.[4208]??0):1),hardMdef:hit.ignoreDefense?0:defender.hardMdef,softMdef:hit.ignoreDefense?0:defender.softMdef,ignoreHardMdefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"magic"),element:hit.survivorIgnoreElement?1:Math.max(0,attr+survivorCrystalElementBonus(game,enemy,"magic",element))/100});
   return result?result.damage*(hit.survivorRunDamageRate??1)*survivorTaiwanRunDamageMultiplier(game,enemy,hit):null;
 }
 // Native Geffen variants share the original Kobold group, including the
@@ -1038,12 +1064,20 @@ function survivorEquipmentAutocast(game,enemy,hit,damage){
   if(damage<=0||hit.survivorRightLanded===false||enemy.hp<=0||enemy.dead||enemy.removed||game.player.dead||hit.survivorEquipmentProc||hit.final||hit.part||hit.survivorCritical===undefined)return;
   const ctx=game.stats.ext?.renewalLoadout;
   if(!ctx?.complete)return;
-  const ids={AL_HEAL:"heal",MG_COLDBOLT:"coldbolt",MG_FIREBOLT:"firebolt",SM_BASH:"bash",WZ_JUPITEL:"jupitel_thunder"};
+  const ids={AS_SONICBLOW:"sonic_blow",PR_LEXAETERNA:"ro_pr_lexaeterna",PR_IMPOSITIO:"impositio",RG_STRIPWEAPON:"stripWeapon",AL_HEAL:"heal",MG_COLDBOLT:"coldbolt",MG_FIREBOLT:"firebolt",SM_BASH:"bash",WZ_JUPITEL:"jupitel_thunder"};
   const rows=renewalRollEquipmentAutocasts(ctx.equipmentSkills?.autocasts,new Set(Object.keys(ids)),ge);
   for(const row of rows){
     const id=ids[row.skill],skill=survivorRenewal[id];
+    if(id==="stripWeapon"){
+      upperDebuff(game,enemy,"RG_STRIPWEAPON",row.level,6);
+      continue;
+    }
     if(!skill||row.level>skill.rank)continue;
-    if(id==="heal"){
+    if(id==="ro_pr_lexaeterna"){
+      survivorRenewalSupport(game,{id,survivorCastRank:row.level,reach:()=>9*32},skill,{e:enemy});
+      continue;
+    }
+    if(id==="heal"||id==="impositio"){
       game.schedule(.01,()=>{if(!game.player.dead&&game.state!=="over")survivorRenewalSupport(game,{id,survivorCastRank:row.level},skill,null)});
       continue;
     }
@@ -1160,6 +1194,26 @@ function survivorOpenMapCardId(nativeId){
 function survivorDropMonsterLoot(game,enemy,monster,rng=ge){
   const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng,mvpReward:true});
   drops.zeny+=renewalHuntingSpearDrop(monster,survivorOriginalDropItems,game.stats?.ext?.renewalLoadout?.equipmentIds,rng);
+  const special=game.stats?.ext?.renewalLoadout?.cardSpecial;
+  if(special){
+    const extra=(id,item,rate)=>{
+      if(special[id]&&rng()<special[id]*rate/10000)drops.zeny+=survivorOriginalDropItems[item].npcSell;
+    };
+    if(monster.Race==="Brute")extra(4224,"Box_Of_Storm",100);
+    if(monster.Race==="Angel")extra(4265,"Box_Of_Sunlight",100);
+    if(monster.Race==="Plant"){
+      extra(4262,"Gloomy_Box",100);
+      extra(4232,"Red_Herb",300);
+      extra(4232,"Yellow_Herb",200);
+      extra(4232,"White_Herb",100);
+    }
+    if(special[4282]){
+      let roll=rng()*survivorRecoveryGroup.reduce((n,[,weight])=>n+weight,0);
+      for(const [name,weight] of survivorRecoveryGroup){
+        if((roll-=weight)<0){drops.zeny+=survivorOriginalDropItems[name].npcSell;break;}
+      }
+    }
+  }
   const mimicCount=game.stats?.ext?.renewalLoadout?.cardSpecial?.mimicCount??0;
   const box=survivorOriginalDropItems.Old_Blue_Box;
   // Original extra drop: 10/10000 per card. Existing junk conversion applies.
@@ -2690,8 +2744,12 @@ try{
     source = replace_once(source, 'Q({id:"dancing_dragon",name:"Dancing Dragon",level:27,hp:15e4,speed:125,damage:48,exp:500,radius:60,boss:"mini",scale:2.7});', '')
     definitions = []
     card_defs = []
+    registered_cards = set()
     for entry in priority:
         tier = 3 if monsters[str(entry["mob"])]["Modes"].get("Mvp") else 1
+        if entry["card"] in registered_cards:
+            continue
+        registered_cards.add(entry["card"])
         card_defs.append('de(%d,"%s","%s",%d,[]);' % (entry["card"], entry["id"], entry["slot"], tier))
     for native_id, original_id, name, is_mvp in (
         *((e["id"], str(e["mob"]), e["name"], monsters[str(e["mob"])]["Modes"].get("Mvp")) for e in priority),
@@ -2962,6 +3020,9 @@ for (const [id, node] of Object.entries(Js)) {
         #npc-text .solo-map-fields { display:grid;gap:6px;min-width:0;padding:8px;border:1px solid #aec6e7;border-radius:8px;background:#f1f6ff;color:#213c73 }
         #npc-text .solo-map-fields label { display:grid;grid-template-columns:5em minmax(0,1fr);align-items:center;gap:6px }
         #npc-text .solo-map-fields select { width:100%;min-width:0;min-height:32px;font-size:13px }
+        #npc-text .solo-map-fields .solo-atlas { display:grid;grid-template-columns:76px 1fr;align-items:center;gap:10px }
+        #npc-text .solo-atlas img { width:76px;height:76px;object-fit:contain;border-radius:7px;background:#273955 }
+        #npc-text .solo-atlas .nightmare { filter:sepia(1) hue-rotate(225deg) saturate(2);background:#612857;outline:2px solid #9657cb }
         #npc-text .solo-map-fields small { white-space:normal;line-height:1.5;overflow-wrap:anywhere }
         #solo-battle-options { max-height:calc(100dvh - 100% - 66px); overflow-y:auto; overscroll-behavior:contain }
         #solo-battle-options .solo-switch { display:flex; align-items:center; justify-content:space-between; width:100%; min-width:0; min-height:29px; padding:2px 3px; font:inherit; border:1px solid #b9cbea; border-radius:6px; color:#164578; background:white; cursor:pointer; touch-action:manipulation }
@@ -3135,9 +3196,13 @@ for (const [id, node] of Object.entries(Js)) {
                             "assassin_cross":"assassin", "stalker":"rogue", "star_emperor":"star_gladiator"}.items():
             if basic in overlay:
                 overlay.setdefault(body,overlay[basic])
+    added_cards = set()
     for entry in priority:
         native, card = entry["id"], str(entry["card"])
         asset_catalog["sprites"][native] = f"sprites/{native}.json"
+        if card in added_cards:
+            continue  # Variants may drop the same card.
+        added_cards.add(card)
         asset_catalog["cards"][card] = {"name": entry["name"] + "卡片", "image": f"cards/{card}.png", "description": []}
     asset_catalog["items"].update(extra_items)
     for aegis, (icon_source_id, *_restrictions) in OPEN_GEAR_VARIANTS.items():
@@ -3183,8 +3248,8 @@ for (const [id, node] of Object.entries(Js)) {
             description.insert(0,"頭"+parts+"（同時占用，換穿任一部位會自動卸下）")
         if row.get("Classes",{}).get("Upper") and not row["Classes"].get("Normal"):
             description.insert(0,"限符合職業條件的進階職業。")
-        if item_id in (1148,1690,1694,2521,5125):
-            description.insert(0,("限初學者系" if item_id in (1148,2521,5125) else "限召喚師")+"，目前可收藏或出售。")
+        if item_id in (1148,1690,1694,2521,5119,5125):
+            description.insert(0,("限初學者系" if item_id in (1148,2521,5119,5125) else "限召喚師")+"，目前可收藏或出售。")
         if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or any(
                 row.get("Locations", {}).get(key) for key in ("Head_Mid", "Head_Low", "Both_Accessory", "Right_Accessory", "Left_Accessory")):
             description.append("不可精煉。")
@@ -3354,7 +3419,7 @@ for (const [id, node] of Object.entries(Js)) {
         1285: ["拳刃修練 Lv.10 時，命中 +10、黑暗瞬間傷害 +20%。"],
         1377: ["受到中型魔物傷害減少 10%，每精煉 1 級再減少 1%、攻速修正 +1%。"],
         1918: ["樂器攻擊傷害 +10%。"],
-        **{id: ["基本等級 70 級起每 10 級 ATK +5，另增加精煉值的平方，最高 +225。"] for id in (1939,1995,16040,28106)},
+        **{id: ["基本等級 70 級起每 10 級 ATK +5，另增加精煉值的平方，最高 +225。"] for id in (1443,1498,1839,1939,1995,13127,13454,16040,18130,28007,28106)},
         1131: ["普通攻擊命中時有 10% 機率自動詠唱冰箭術 Lv.3。",
                "攻擊命中時，基礎 5% 機率使敵人冰凍，基礎 1% 機率使自己冰凍。"],
         1133: ["普通攻擊命中時有 10% 機率自動詠唱火箭術 Lv.3。"],
@@ -3367,6 +3432,7 @@ for (const [id, node] of Object.entries(Js)) {
         1189: ["力量達 95 時，ATK +20。"],
         1363: ["移動速度 +25%。"],
         15012: ["固定詠唱時間 -3%，治癒術回復量 +5%。"],
+        **{id: ["基本等級 70 級起每 10 級 MATK +5，另增加精煉值的平方，最高 +225。"] for id in (1680,2025)},
         28705: ["基本等級從 70 級起，每提升 10 級，ATK +5。",
                 "精煉 +15 以內，ATK 增加精煉值的平方，MATK 增加該值的一半（無條件捨去）。",
                 "精煉 +16 以上，精煉額外加成固定為 ATK +225、MATK +225。"],
@@ -3376,6 +3442,8 @@ for (const [id, node] of Object.entries(Js)) {
         1690: ["每精煉 3 級，MATK +10。"],
         1694: ["每精煉 3 級，靈巧 +2。"],
     }
+    for item_id in (13327,21015,28604):
+        gear_special[item_id] = gear_special[28705]
     for item_id, lines in gear_special.items():
         entry = asset_catalog.get("items", {}).get(str(item_id))
         if isinstance(entry, dict):
@@ -3439,6 +3507,21 @@ for (const [id, node] of Object.entries(Js)) {
             entry["description"] = [line for line in entry.get("description", [])
                                     if line != "其他效果依目前已實裝的戰鬥規則生效。"] + lines
     card_descriptions.update({
+        "4170": ("鏡妖卡片", ["受到近距離普攻傷害時，6% 機率使攻擊者停止行動 3 秒。"]),
+        "4224": ("灰森靈卡片", ["擊殺動物種族時，1% 機率掉落暴風箱子，折為 Zeny。"]),
+        "4265": ("豹皮怪卡片", ["擊殺天使種族時，1% 機率掉落陽光箱子，折為 Zeny。"]),
+        "4262": ("惡雲仙人卡片", ["擊殺植物種族時，1% 機率掉落憂鬱箱子，折為 Zeny。"]),
+        "4232": ("人蔘精卡片", ["擊殺植物種族時，額外掉落紅色藥草 3%、黃色藥草 2%、白色藥草 1%，折為 Zeny。本作不使用藥草回血。"]),
+        "4282": ("天狗卡片", ["擊殺魔物時，額外抽取一件恢復道具，折為 Zeny。"]),
+        "4373": ("小青卡片", ["幸運 -5，每精煉 1 級幸運 +1、暴擊 +1，暴擊最多 +10。"]),
+        "4375": ("獸人嬰兒卡片", ["無屬性抗性 +10%、迴避 +10。精煉 +9 起提升為 +15%、+15。"]),
+        "4208": ("米雅畢卡片", ["冰凍術傷害 +5%。本作不使用 SP。"]),
+        "4237": ("鴞裊首領卡片", ["物理普攻命中時，0.3% 機率自動施放神威祈福 Lv.3。"]),
+        "4238": ("鴞裊男爵卡片", ["物理普攻命中時，3% 機率自動施放天使之怒 Lv.1。"]),
+        "4268": ("邪惡使者卡片", ["物理普攻命中時，5% 機率自動施放音速投擲 Lv.1。"]),
+        "4341": ("金屬波利卡片", ["物理普攻命中時，5% 機率施放卸除武器 Lv.1，使敵人傷害降低 6%，持續 6 秒。"]),
+        "4656": ("夢魘木乃伊卡片", ["受到普攻傷害時，3% 機率讓附近 5 格魔物停止行動 2 秒。"]),
+        "4658": ("夢魘木乃伊犬卡片", ["MATK +5%，精煉 +7 起為 +8%，+9 起為 +10%。"]),
         "4007": ("大嘴鳥蛋卡片", ["對無形種族物理傷害 +20%"]),
         "4085": ("邪骸獸人卡片", ["對聖屬性物理傷害 +20%"]),
         "4147": ("巴風特卡片", ["命中 -10", "原版普攻濺射 1 格。本作使用內建擴散，不重複觸發。"]),

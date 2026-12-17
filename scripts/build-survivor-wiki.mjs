@@ -25,6 +25,7 @@ const elements=q.survivorRenewalElements;
 const slots={weapon:'武器',shield:'盾牌',armor:'護甲',headgear:'頭飾',head_mid:'頭飾中段',head_top:'頭飾上段',head_low:'頭飾下段',garment:'披肩',shoes:'鞋子',accessory:'飾品',acc:'飾品'};
 const races={Insect:'昆蟲',Demihuman:'人形',Formless:'無形',Brute:'動物',Demon:'惡魔',Angel:'天使',Undead:'不死',Plant:'植物',Dragon:'龍',Fish:'魚貝'};
 const weaponTypes={
+  '2hStaff':'雙手杖',Knuckle:'拳套',Huuma:'風魔飛鏢',
   Dagger:'短劍','1hSword':'單手劍','2hSword':'雙手劍',Katar:'拳刃',
   '1hSpear':'單手矛','2hSpear':'雙手矛','1hAxe':'單手斧','2hAxe':'雙手斧',
   Mace:'鈍器',Staff:'法杖',Bow:'弓',Book:'書籍',Musical:'樂器',Whip:'鞭子',
@@ -63,7 +64,9 @@ for(const region of new Set(q.survivorRegionCandidates.map(m=>m.region))){
   for(const m of q.survivorReadyMaps(region)){
     const finals=q.sourceMapFinalCandidates(m);
     const key=region+'-'+m.id;
-    maps[key]={scene:q.pt[region].map,region:regions[region],code:m.id,name:m.name,range:m.range,normal:m.monsters.map(r=>r.id),finals};
+    const atlas="assets/atlas/"+m.id+".png";
+    assert(existsSync(resolve(root,atlas)),atlas);
+    maps[key]={atlas,region:regions[region],code:m.id,name:m.name,range:m.range,normal:m.monsters.map(r=>r.id),finals};
     for(const row of [...m.monsters,...finals])monster(row.id);
   }
 }
@@ -126,7 +129,6 @@ for(const [key,r] of Object.entries({...mobs,...cards,...gear,...skills})){
 }
 for(const map of Object.values(maps)){
   assert(map.normal.length && map.finals.length,map.name);
-  assert(existsSync(resolve(root,'assets/maps/'+map.scene+'/minimap.png')),map.scene);
 }
 for(const skill of Object.values(skills)){
   assert(skill.descriptions.every(line=>line&&!/undefined|NaN/.test(line)),skill.name);

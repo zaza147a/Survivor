@@ -543,17 +543,30 @@ export function renewalRefineExpression(expression,refine){
 }
 // Only scripts consisting of independent bonus statements and an optional
 // canonical refine alias are eligible. Complex control flow stays unhandled.
+const crimsonScripts=new Map([
+ ...[1939, 1995, 13454, 16040, 18130, 28007].map(id=>[id,".@r=getrefine();bonusbBaseAtk,(((BaseLevel-70)/10)*5)+(.@r<=15?pow(.@r,2):225);"]),
+ ...[21015, 28604, 28705].map(id=>[id,".@r=getrefine();bonusbBaseAtk,(((BaseLevel-70)/10)*5)+(.@r<=15?pow(.@r,2):225);bonusbMatk,(.@r<=15?(pow(.@r,2)/2):225);"]),
+ ...[1839, 28106].map(id=>[id,".@r=getrefine();bonusbBaseAtk,(((BaseLevel-70)/10)*5)+(.@r<=15?pow(.@r,2):225);bonusbUnbreakableWeapon;"]),
+ ...[1443].map(id=>[id,".@r=getrefine();bonusbBaseAtk,(.@r<=15?pow(.@r,2):225);bonusbBaseAtk,((max(0,BaseLevel-70)/10)*5);"]),
+ ...[1498].map(id=>[id,".@r=getrefine();bonusbBaseAtk,(.@r<=15?pow(.@r,2):225);bonusbBaseAtk,(max(0,BaseLevel-70)/10)*5;"]),
+ ...[13127].map(id=>[id,".@r=getrefine();bonusbBaseAtk,(.@r<=15?pow(.@r,2):225);if(BaseLevel>70)bonusbBaseAtk,(((BaseLevel-70)/10)*5);"]),
+ ...[1680].map(id=>[id,".@r=getrefine();bonusbInt,4;bonusbMatk,(((BaseLevel-70)/10)*5)+(.@r<=15?pow(.@r,2):225);bonusbUnbreakableWeapon;"]),
+ ...[2025].map(id=>[id,".@r=getrefine();bonusbInt,5;bonusbMatk,(((BaseLevel-70)/10)*5)+(.@r<=15?pow(.@r,2):225);"]),
+ ...[13327].map(id=>[id,"bonusbUnbreakableWeapon;.@r=getrefine();bonusbBaseAtk,(.@r<=15?pow(.@r,2):225);bonusbMatk,(.@r<=15?(pow(.@r,2)/2):225);if(BaseLevel>70)bonusbBaseAtk,(((BaseLevel-70)/10)*5);"]),
+]);
+
 export function renewalEquipmentRefineBonuses(item,refine,baseLevel){
  const effects={},unsupported=[];
  if(!["Weapon","Armor"].includes(item?.Type)||typeof item.Script!=="string")return {effects,unsupported};
  // Exact pinned Crimson scripts; do not evaluate arbitrary script expressions.
- if(item.Type==="Weapon"&&[1939,1995,16040,28106,28705].includes(item.Id)&&Number.isSafeInteger(refine)&&refine>=0&&refine<=20&&Number.isSafeInteger(baseLevel)&&baseLevel>=1){
-  const expected=".@r=getrefine();bonusbBaseAtk,(((BaseLevel-70)/10)*5)+(.@r<=15?pow(.@r,2):225);"+(item.Id===28106?"bonusbUnbreakableWeapon;":item.Id===28705?"bonusbMatk,(.@r<=15?(pow(.@r,2)/2):225);":"");
-  if(item.Script.replace(/\s/g,"")===expected){
-   effects.baseAtk=Math.trunc((baseLevel-70)/10)*5+Math.min(refine,15)**2;
-   if(item.Id===28705)effects.matk=refine<=15?Math.trunc(refine**2/2):225;
-   return {effects,unsupported};
-  }
+ if(item.Type==="Weapon"&&crimsonScripts.get(item.Id)===item.Script.replace(/\s/g,"")&&
+    Number.isSafeInteger(refine)&&refine>=0&&refine<=20&&Number.isSafeInteger(baseLevel)&&baseLevel>=1){
+  const level=[1443,1498,13127,13327].includes(item.Id)?Math.max(70,baseLevel):baseLevel;
+  const bonus=Math.trunc((level-70)/10)*5+Math.min(refine,15)**2;
+  if([1680,2025].includes(item.Id))effects.matk=bonus;
+  else effects.baseAtk=bonus;
+  if([13327,21015,28604,28705].includes(item.Id))effects.matk=refine<=15?Math.trunc(refine**2/2):225;
+  return {effects,unsupported};
  }
  let alias=false;
  const commands=item.Script.split(";").map(c=>c.trim()).filter(Boolean);

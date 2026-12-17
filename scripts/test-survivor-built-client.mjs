@@ -28,11 +28,22 @@ assert.doesNotMatch(wikiPage,/全區巡迴|coffee/i);
 assert.equal(wiki.table[wiki.mobs.lunatic.rank].Ghost[wiki.mobs.lunatic.element],50);
 assert.deepEqual(wiki.skills.magnum.requires.swordsman,[["bash",5]]);
 assert.notDeepEqual(wiki.skills.safety_wall.requires.mage,wiki.skills.safety_wall.requires.priest);
+const divinePride=JSON.parse(readFileSync(new URL("./survivor-divine-pride.json",import.meta.url)));
+const reachable=new Set();
 for(const map of Object.values(wiki.maps)){
+  assert.ok(new Set(map.normal).size>=2,"Single-species map "+map.code);
+  assert.equal(map.atlas,"assets/atlas/"+map.code+".png");
   for(const id of [...map.normal,...map.finals.map(row=>row.id)]){
+    reachable.add(id);
     assert.ok(wiki.mobs[id],id);
     for(const d of wiki.mobs[id].drops)assert.ok(wiki[d.type][d.key],d.key);
   }
+}
+assert.equal(Object.keys(divinePride.crimson).length,17);
+for(const [id,allowed] of Object.entries(divinePride.crimson)){
+  const sources=[...reachable].map(key=>wiki.mobs[key]).filter(m=>m.drops.some(d=>d.type==="gear"&&d.key===Number(id)&&d.rate>0));
+  assert.ok(sources.length,"Unreachable Crimson weapon "+id);
+  for(const monster of sources)assert.ok(allowed.includes(monster.num),id+" on "+monster.num);
 }
 const main = new URL('build/main-B5fPZH1M.js', output);
 const sharedEngine=readFileSync(new URL("build/soul_linker-JI7_ZzFw.js",output),"utf8");
@@ -600,6 +611,14 @@ assert.equal(q.yg(shieldPreview).shield,true);
 
 // Positive and negative proc boundaries in the actual generated client.
 {
+  const autogame={time:1,player:{dead:false,x:0,y:0},stats:{ext:{renewalLoadout:{complete:true,equipmentSkills:{
+    autocasts:["AS_SONICBLOW","PR_IMPOSITIO","PR_LEXAETERNA","RG_STRIPWEAPON"].map(skill=>({skill,level:1,rate:1000}))
+  }}}},queue:[],schedule(delay,fn){this.queue.push(fn)}};
+  const target={hp:100,x:32,y:0,def:{id:"poring"}};
+  q.survivorEquipmentAutocast(autogame,target,{survivorCritical:false,survivorRightLanded:true},100);
+  assert.equal(autogame.queue.length,2);
+  assert.ok(target.survivorLexUntil>1);
+  assert.equal(target.weak,.06);
   const ctx={job:"swordsman",cardSpecial:{greatestGeneral:true,srophoCount:1}};
   const game={time:10,weaponBasic:"audit_basic",player:{dead:false},stats:{ext:{renewalLoadout:ctx}}};
   const hit={src:"audit_basic",survivorCritical:false,survivorRightLanded:true};
@@ -980,6 +999,19 @@ function verifyStartingCombatAndMonsterStats() {
   assert.equal(mimicExtra(1,0.001),0);
   assert.equal(mimicExtra(2,0.0019),5000);
   assert.equal(mimicExtra(2,0.002),0);
+  const mapCardDrop=(card,Race,roll)=>{
+    const result=[];
+    q.survivorDropMonsterLoot({stats:{ext:{renewalLoadout:{cardSpecial:{[card]:1}}}},
+      dropPickup:(...args)=>result.push(args)}, {x:0,y:0,def:{id:"poring"}},{Race,Drops:[],MvpDrops:[]},()=>roll);
+    return result.find(row=>row[0]==="zeny")?.[3]??0;
+  };
+  for(const [card,race] of [[4224,"Brute"],[4262,"Plant"],[4265,"Angel"]]){
+    assert.equal(mapCardDrop(card,race,.0099),500);
+    assert.equal(mapCardDrop(card,race,.01),0);
+    assert.equal(mapCardDrop(card,"Dragon",0),0);
+  }
+  assert.equal(mapCardDrop(4232,"Plant",0),9+20+60);
+  assert.ok(mapCardDrop(4282,"Plant",0)>0);
   const marinExtra=(count,rolls)=>{
     const result=[];
     let index=0;
@@ -1105,7 +1137,7 @@ function verifyStartingCombatAndMonsterStats() {
       if(missingEquipment.some(row=>row.id===id))continue;
       const def=q.Ae[id], minimum=starters.has(id)?1:q.survivorOriginalEquipment[id].EquipLevelMin??1;
       const wearer=forms.find(c=>q.Ao({...c,level:999},def));
-      if([1148,1648,1690,1694,1972,2521,5125].includes(id)){
+      if([1148,1648,1690,1694,1972,2521,5119,5125].includes(id)){
         assert.equal(wearer,undefined,"unavailable job bypass "+id);continue;
       }
       assert.ok(wearer,"No eligible class for "+id);
@@ -1227,7 +1259,7 @@ function verifyStartingCombatAndMonsterStats() {
       scripts++;
       if(isDeepStrictEqual(before,snapshot(character)))unchanged.push(card??id);
     }
-    for(const id of openGear)if(![1148,1648,1690,1694,1972,2521,5125].includes(id))compareEffect(id);
+    for(const id of openGear)if(![1148,1648,1690,1694,1972,2521,5119,5125].includes(id))compareEffect(id);
     const noSlot=[];
     const catalogCards=Object.keys(manifest.cards).map(Number);
     const slots={Right_Hand:"weapon",Left_Hand:"shield",Both_Accessory:"accessory",Head_Low:"headgear",Head_Mid:"headgear",Head_Top:"headgear",Armor:"armor",Garment:"garment",Shoes:"shoes"};
@@ -1268,7 +1300,7 @@ function verifyStartingCombatAndMonsterStats() {
     // STR thresholds, ASPD, destruction immunity, learned Katar Mastery
     // and skill-specific damage require separate checks beyond a static snapshot.
     // SP bonuses and gear destruction are excluded under Survivor rules.
-    assert.deepEqual(unchanged.sort((a,b)=>a-b),[1124,1168,1189,1234,1285,1371,1387,1484,1918,2246,2250,2607,4010,4100,4227,13046]);
+    assert.deepEqual(unchanged.sort((a,b)=>a-b),[1124,1168,1189,1234,1285,1371,1387,1484,1918,2246,2250,2252,2607,4010,4100,4227,13046]);
     console.log("Script snapshots:",scripts,"with observable changes:",scripts-unchanged.length);
     const sword=c.inventory.find(i=>i.itemId===1102);
     c.cards={4002:1,4005:1};
@@ -2476,7 +2508,7 @@ function verifyIncomingHp(){
   }finally{
     for(const id of fixtures)delete q.survivorMonsterMapping[id];
   }
-  assert.equal(melee+ranged+passive,141);
+  assert.equal(melee+ranged+passive,160);
   assert.ok(melee>0&&ranged>0);
   console.log("ORDINARY_HP_OK",{melee,ranged,passive});
   game.survivorEnergyCoatUntil=0;
@@ -2594,6 +2626,13 @@ function verifyExpeditionFinales() {
     assert.deepEqual(overview.named.filter(row=>row.kind==="mvp").map(row=>row.id),sources.flatMap(map=>map.mvps));
     for(const map of sources){
       const row=wiki.maps[stage+"-"+map.id];
+      for(const [mid,count] of Object.entries(divinePride.maps[map.id]??{})){
+        const actual=map.monsters.find(m=>q.survivorMonsterMapping[m.id]===Number(mid));
+        if(actual)assert.equal(actual.weight,count,map.id+"/"+mid);
+        else assert.ok(map.bosses.some(id=>q.survivorMonsterMapping[id]===Number(mid)),map.id+"/"+mid);
+        const mob=Object.values(wiki.mobs).find(m=>m.num===Number(mid));
+        assert.ok(mob.drops.some(drop=>drop.type==="cards"&&drop.rate>0),mid);
+      }
       assert.deepEqual(row.normal,map.monsters.map(m=>m.id));
       assert.deepEqual(row.finals,q.sourceMapFinalCandidates(map));
       for(const id of map.mvps){

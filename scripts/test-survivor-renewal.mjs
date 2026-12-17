@@ -82,13 +82,13 @@ test("stage selection trims source waves and a chosen MVP waits for 600 seconds"
 test("all imported spawn and drop references resolve against pinned data",()=>{
  assert.equal(spawns.sourceCommit,mobs.sourceCommit);assert.equal(mobs.sourceCommit,items.sourceCommit);
  const rows=Object.values(spawns.regions).flatMap(r=>Object.values(r.maps).flat());
- assert.equal(rows.length,407);assert.equal(new Set(rows.map(x=>x.id)).size,155);
+ assert.equal(rows.length,436);assert.equal(new Set(rows.map(x=>x.id)).size,174);
  for(const row of rows)assert.ok(mobs.monsters[row.id],String(row.id));
  let drops=0;
  for(const m of Object.values(mobs.monsters))for(const d of [...m.Drops,...m.MvpDrops]){
   assert.ok(items.items[d.Item],d.Item);assert.ok(Number.isFinite(d.Rate));drops++;
  }
- assert.equal(drops,1266);
+ assert.equal(drops,1406);
  const importedItems=Object.values(items.items);
  assert.equal(new Set(importedItems.map(row=>row.Id)).size,importedItems.length);
  assert.equal(items.items.Destroyer.SubType,"Grenade");
@@ -216,7 +216,7 @@ test("Quagmire modifies derived monster HIT and FLEE only while active",()=>{
 
 test("native monster mapping resolves only explicit original records",()=>{
  const {mapping}=load("./survivor-renewal-monster-map.json");
- assert.equal(Object.keys(mapping).length,127);
+ assert.equal(Object.keys(mapping).length,150);
  for(const id of Object.values(mapping))assert.ok(mobs.monsters[id]);
  assert.equal(renewalMonsterRecord({def:{id:"poring"}},mobs.monsters,mapping).Id,1002);
  assert.equal(renewalMonsterRecord({def:{id:"hornet"}},mobs.monsters,mapping).Id,1004);
@@ -271,8 +271,11 @@ test("actual original refine bonuses from Cardo and foxtail weapons",()=>{
  assert.deepEqual(renewalEquipmentRefineBonuses(item(21001),9).effects,{});
  assert.ok(renewalEquipmentRefineBonuses(item(28705),9).unsupported.length);
  for(const [level,refine,atk,matk] of [[70,0,0,0],[99,9,91,40],[99,15,235,112],[99,16,235,225],[69,1,1,0],[60,0,-5,0]]){
-  for(const id of [1939,1995,16040,28106])assert.deepEqual(renewalEquipmentRefineBonuses(item(id),refine,level).effects,{baseAtk:atk});
-  assert.deepEqual(renewalEquipmentRefineBonuses(item(28705),refine,level).effects,{baseAtk:atk,matk});
+  for(const id of [1839,1939,1995,13454,16040,18130,28007,28106])assert.deepEqual(renewalEquipmentRefineBonuses(item(id),refine,level).effects,{baseAtk:atk});
+  for(const id of [21015,28604,28705])assert.deepEqual(renewalEquipmentRefineBonuses(item(id),refine,level).effects,{baseAtk:atk,matk});
+  for(const id of [1680,2025])assert.deepEqual(renewalEquipmentRefineBonuses(item(id),refine,level).effects,{matk:atk});
+  for(const id of [1443,1498,13127,13327])assert.deepEqual(renewalEquipmentRefineBonuses(item(id),refine,level).effects,
+    {baseAtk:Math.max(0,atk),...(id===13327?{matk}:{})});
  }
  assert.ok(renewalEquipmentRefineBonuses({...item(28705),Script:item(28705).Script+"bonus bHit,1;"},9,99).unsupported.length);
 });

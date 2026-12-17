@@ -159,5 +159,173 @@
     "name": "死靈",
     "card": 4142,
     "slot": "weapon"
+  },
+  {
+    "id": "side_winder",
+    "mob": 1037,
+    "name": "黑蛇",
+    "card": 4117,
+    "slot": "weapon"
+  },
+  {
+    "id": "bathory",
+    "mob": 1102,
+    "name": "巫婆",
+    "card": 4119,
+    "slot": "armor"
+  },
+  {
+    "id": "evil_druid",
+    "mob": 1117,
+    "name": "闇神官",
+    "card": 4141,
+    "slot": "armor"
+  },
+  {
+    "id": "pasana",
+    "mob": 1154,
+    "name": "帕莎納",
+    "card": 4099,
+    "slot": "armor"
+  },
+  {
+    "id": "stem_worm",
+    "mob": 1215,
+    "name": "灰森靈",
+    "card": 4224,
+    "slot": "accessory"
+  },
+  {
+    "id": "injustice",
+    "mob": 1257,
+    "name": "邪惡使者",
+    "card": 4268,
+    "slot": "weapon"
+  },
+  {
+    "id": "owl_baron",
+    "mob": 1295,
+    "name": "鴞裊男爵",
+    "card": 4238,
+    "slot": "accessory"
+  },
+  {
+    "id": "dark_illusion",
+    "mob": 1302,
+    "name": "迷幻之王",
+    "card": 4169,
+    "slot": "headgear"
+  },
+  {
+    "id": "owl_duke",
+    "mob": 1320,
+    "name": "鴞裊首領",
+    "card": 4237,
+    "slot": "accessory"
+  },
+  {
+    "id": "miyabi_ningyo",
+    "mob": 1404,
+    "name": "米雅畢",
+    "card": 4208,
+    "slot": "shoes"
+  },
+  {
+    "id": "tengu",
+    "mob": 1405,
+    "name": "天狗",
+    "card": 4282,
+    "slot": "accessory"
+  },
+  {
+    "id": "evil_cloud_hermit",
+    "mob": 1412,
+    "name": "惡雲仙人",
+    "card": 4262,
+    "slot": "accessory"
+  },
+  {
+    "id": "wild_ginseng",
+    "mob": 1413,
+    "name": "人蔘精",
+    "card": 4232,
+    "slot": "accessory"
+  },
+  {
+    "id": "li_me_mang_ryang",
+    "mob": 1517,
+    "name": "豹皮怪",
+    "card": 4265,
+    "slot": "accessory"
+  },
+  {
+    "id": "metaling",
+    "mob": 1613,
+    "name": "金屬波利",
+    "card": 4341,
+    "slot": "weapon"
+  },
+  {
+    "id": "porcellio",
+    "mob": 1619,
+    "name": "三葉鐵甲蟲",
+    "card": 4337,
+    "slot": "armor"
+  },
+  {
+    "id": "mole",
+    "mob": 1628,
+    "name": "摩爾",
+    "card": 4343,
+    "slot": "headgear"
+  },
+  {
+    "id": "chung_e",
+    "mob": 1631,
+    "name": "小青",
+    "card": 4373,
+    "slot": "garment"
+  },
+  {
+    "id": "orc_baby",
+    "mob": 1686,
+    "name": "獸人嬰兒",
+    "card": 4375,
+    "slot": "garment"
+  },
+  {
+    "id": "n_mummy",
+    "mob": 2354,
+    "name": "夢魘木乃伊",
+    "card": 4656,
+    "slot": "shoes"
+  },
+  {
+    "id": "n_verit",
+    "mob": 2355,
+    "name": "夢魘木乃伊犬",
+    "card": 4658,
+    "slot": "shoes"
+  },
+  {
+    "id": "c5_evil_druid",
+    "mob": 2838,
+    "name": "狡猾闇神官",
+    "card": 4141,
+    "slot": "armor"
+  },
+  {
+    "id": "orc_lady",
+    "mob": 1273,
+    "name": "獸人女戰士",
+    "card": 4255,
+    "slot": "weapon"
+  },
+  {
+    "id": "dark_frame",
+    "mob": 1260,
+    "name": "鏡妖",
+    "card": 4170,
+    "slot": "armor"
   }
 ]

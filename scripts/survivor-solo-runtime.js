@@ -905,6 +905,9 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   if(!sources.length)return;
   const fields=document.createElement("div"),maps=document.createElement("select"),boss=document.createElement("select");
   const preview=document.createElement("small");
+  const atlas=document.createElement("div"),mapImage=document.createElement("img");
+  atlas.className="solo-atlas";
+  atlas.append(mapImage,preview);
   const pity=document.createElement("div");
   pity.className="solo-mvp-pity";
   const refreshPity=()=>survivorShowPity(pity,boss.value);
@@ -938,13 +941,16 @@ function survivorAddExpeditionOptions(stageId,characterId) {
     }
     const selected=survivorExpeditionSettings(characterId).maps?.[stageId];
     if(source.id===selected?.sourceId&&finals.some(row=>row.id===selected.finalId))boss.value=selected.finalId;
+    mapImage.src="assets/atlas/"+source.id+".png";
+    mapImage.alt=source.name+"地圖";
+    mapImage.className=source.id.startsWith("moc_prydn")?"nightmare":"";
     preview.textContent=source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");
     refreshPity();
     remember();
   };
   maps.addEventListener("change",update);
   update();
-  fields.append(field("來源地圖",maps),preview,field("終局首領",boss),pity);
+  fields.append(field("來源地圖",maps),atlas,field("終局首領",boss),pity);
   const configure=document.createElement("button");
   configure.type="button";configure.className="ro-btn small";configure.id="solo-loadout";
   configure.textContent="進場配置";
