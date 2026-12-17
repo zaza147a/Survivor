@@ -43,7 +43,7 @@ export function settleMvpCards(progress,bosses,cards){
   return {next,guaranteed};
 }
 export const equipmentDropRate=rate=>Math.min(10000,Math.max(0,rate??0)*10);
-export function rollRenewalDrops(monster,items,{rng=Math.random,mvpReward=false,dropBonus=0,artifactDrop=0}={}){
+export function rollRenewalDrops(monster,items,{rng=Math.random,mvpReward=false,dropBonus=0,artifactDrop=0,capsuleFactor=1}={}){
   const out={zeny:0,equipment:[],cards:[],materials:[],unresolved:[]};
   const mvp=monster.Modes?.Mvp===true;
   const seenCards=new Set();
@@ -59,7 +59,7 @@ export function rollRenewalDrops(monster,items,{rng=Math.random,mvpReward=false,
     if(item.category==="equipment"||item.category==="card"){
       const bonus=Number.isFinite(dropBonus)?Math.max(0,dropBonus):0;
       const artifact=Number.isFinite(artifactDrop)?Math.max(0,artifactDrop):0;
-      rate=Math.min(10000,rate*(1+Math.min(2,Math.round((bonus+artifact)*10000)/10000)));
+      rate=Math.min(10000,rate*capsuleFactor*(1+Math.min(2,Math.round((bonus+artifact)*10000)/10000)));
     }
     if(rng()>=rate/10000)continue;
     if(item.category==="zeny"){

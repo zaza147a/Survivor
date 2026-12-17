@@ -388,6 +388,24 @@ function survivorChooseWaveMonster(game,pool){
     # Use exact original equipment IDs; unmapped items retain legacy behavior.
     drop_data = json.loads((ROOT / "scripts" / "survivor-renewal-drop-items.json").read_text(encoding="utf-8"))
     equipment = drop_data["items"]
+    capsule_dir = ROOT / "scripts"
+    capsule_info = json.loads((capsule_dir / "survivor-capsule-info.json").read_text())
+    catalog = (capsule_dir / "survivor-tw-gacha.mjs").read_text()
+    prizes = [json.loads(row) for row in re.findall(r"^  Object.freeze\((\{.*?\})\),", catalog, re.M)]
+    if set(capsule_info) != {str(item["id"]) for item in prizes}:
+        raise ValueError("MVP prize roster and descriptions disagree")
+    locations = {"頭上":"Head_Top", "頭中":"Head_Mid", "頭下":"Head_Low", "披肩":"Garment",
+                 "盾牌":"Left_Hand", "靴子":"Shoes", "鎧甲":"Armor", "飾品":"Both_Accessory",
+                 "飾品(左)":"Left_Accessory", "飾品(右)":"Right_Accessory"}
+    for item in prizes:
+        key = str(item["id"])
+        loc = locations[item["slot"]]
+        note, weight, mdef = capsule_info[key]
+        equipment["TW_Capsule_" + key] = dict(Id=item["id"], Type="Armor", Name=item["name"],
+            AegisName="TW_Capsule_"+key, Slots=item["sockets"], Defense=item["defense"],
+            ArmorLevel=item["armorLevel"] or 1, EquipLevelMin=item["level"] or 1,
+            Locations={loc: True}, Weight=weight, MagicDefense=mdef,
+            Refineable=loc in ("Head_Top","Garment","Left_Hand","Shoes","Armor"))
     for item in equipment.values():
         if item.get("Type") == "Weapon" and not item.get("npcSell") and item.get("Sell") is None:
             item["npcSell"] = 1
@@ -505,6 +523,7 @@ function Ao(character,def){
   return !survivorUnavailableGear(def,character)&&survivorJobCanEquip(character,def)&&(character.level??1)>=survivorEquipLevel(def);
 }
 function survivorUnavailableGear(def,character){
+  if(def.id===22222&&(!character.upperJob||!["monk","priest"].includes(character.job)))return "限三轉以上服事系列";
   const row=survivorOriginalEquipment[def.id];
   if(row?.Classes?.All_Third&&!row.Classes.Upper&&!row.Classes.Normal&&!character.upperJob&&!character.emperor)return "需三轉職業";
   if(row?.Classes?.Upper&&!row.Classes.Normal&&!advancedActive(character)&&!character.upperJob&&!character.emperor)return "需進階職業";
@@ -694,12 +713,28 @@ function survivorRenewalLoadout(character){
   const statusRates=renewalCollectStatusRates(originalItems);
   const castHeal=renewalEquipmentCastHeal(originalItems);
   const growth=renewalJobGrowth(character,survivorHpGrowth);
+  const prizeFx=capsuleGearEffects({...character,capsuleGarment2:equipped.some(({slot,inst})=>slot==="garment"&&survivorOriginalEquipment[inst.itemId]?.ArmorLevel===2)},equipped,growth.traits);
   const traits=traitBonuses(character,growth.traits);
+  capsuleMerge(traits,prizeFx.special);
+  capsuleMerge(growth.bonus,prizeFx.stats);
+  capsuleMerge(bonuses,prizeFx.flat);
+  capsuleMerge(damageRates,prizeFx.rates);
+  for(const [k,values] of Object.entries(prizeFx.affinity))capsuleMerge(affinityRates[k]??={},values);
+  const prize=prizeFx.extra;
+  equipAtk+=prize.atk??0;
+  otherMatk+=prize.matk??0;
+  growth.hpRate*=1+(prize.hpRate??0)/100;
+  castHeal.fixedMs=prize.fixed??0;
+  castHeal.fixedCastRate=Math.min(castHeal.fixedCastRate,1-(prize.fixedRate??0)/100);
+  castHeal.healRate+=(prize.heal??0)/100;
   for(const {inst} of equipped)survivorTraitRefine(traits,survivorOriginalEquipment[inst.itemId],inst.refine);
 
   const raceUtility=renewalEquipmentRaceUtility(originalItems);
   const skillWeapons=renewalSkillWeaponBonuses(equipped,survivorOriginalEquipment);
   survivorConfigureCardEffects(cards,cardSpecial,skillWeapons,character);
+  skillWeapons.delay+=prize.delay??0;
+  skillWeapons.cast+=prize.cast??0;
+  capsuleMerge(skillWeapons.skills,prize.skills);
   const regionalProcs=[];
   for(const {inst} of equipped){
     const fx=regionalGear(survivorOriginalEquipment[inst.itemId],inst.refine??0,character);
@@ -746,12 +781,13 @@ function survivorRenewalLoadout(character){
   const rightAffinityRates=affinityRates;
   const leftAffinityRates=dualWield?affinityRates:null;
   const defensePenetration=renewalCollectDefensePenetration(originalItems);
+  for(const [k,values] of Object.entries(prize.pen))capsuleMerge(defensePenetration[k],values);
   const itemEffects=({inst})=>[survivorOriginalEquipment[inst.itemId],...(inst.cards??[]).map(id=>survivorOriginalCards[id])];
   const rightDefenseIgnore=dualWield?renewalCollectDefensePenetration(equipped.filter(entry=>entry!==shield).flatMap(itemEffects),{fullIgnoreOnly:true}):defensePenetration;
   const leftDefenseIgnore=dualWield?renewalCollectDefensePenetration(itemEffects(shield),{fullIgnoreOnly:true}):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
   const upperRanks=character.upperJob?inheritedSkills(character,survivorHighTree(character)):undefined;
-  return {resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
+  return {capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
 }
 // db/re/skill_db.yml DamageFlags.Critical, restricted to available skill keys.
 // Basic double/chain attacks use the shared accuracy roll instead.
@@ -1345,7 +1381,7 @@ function survivorMonsterExperience(game,enemy){
   const base=original?.BaseExp??enemy.def.exp;
   const job=original?.JobExp??enemy.def.jobExp??base*NL;
   const {level,jobLevel}=game.charExp;
-  game.charExp.kill(original?.Level??enemy.def.level,base*multiplier,job*multiplier,original?.MvpExp??0,expeditionExpRate);
+  game.charExp.kill(original?.Level??enemy.def.level,base*multiplier,job*multiplier,original?.MvpExp??0,expeditionExpRate*(game.capsuleBuffs?.exp?2:1));
   if(level!==game.charExp.level||jobLevel!==game.charExp.jobLevel)game.recomputeStats?.();
 }
 function survivorOpenMapCardId(nativeId){
@@ -1361,7 +1397,7 @@ const survivorSpecialDrops=[
   [4376,null,513,200],[4389,null,12120,50],["scrap",null,7317,10],["scrap",null,7319,3],["scrap",null,7095,3]
 ];
 function survivorDropMonsterLoot(game,enemy,monster,rng=ge){
-  const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng,mvpReward:true,dropBonus:game.stats?.ext?.runDrop,artifactDrop:game.stats?.ext?.artifactDrop});
+  const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng,mvpReward:true,dropBonus:game.stats?.ext?.runDrop,artifactDrop:game.stats?.ext?.artifactDrop,capsuleFactor:capsuleDropFactor(game.capsuleBuffs)});
   drops.zeny+=renewalHuntingSpearDrop(monster,survivorOriginalDropItems,game.stats?.ext?.renewalLoadout?.equipmentIds,rng);
   const special=game.stats?.ext?.renewalLoadout?.cardSpecial;
   if(special){
@@ -1556,7 +1592,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, ':this.time>=this.timeUp&&this.meteorRain(e)}}updateFxList',
                           ':this.time>=this.timeUp&&(!this.script.survivorExpeditionVersion||this.nextBoss>=this.script.bosses.length)&&this.meteorRain(e)}}updateFxList')
     source = replace_once(source, 'applyStats:v=>o.forEach(x=>x(v)),mods:e',
-                          'applyStats:(v,exp)=>{const context=survivorRenewalLoadout(exp?.jobId===(a.upperJob??progressionJob(a))?{...a,level:exp.level??a.level,jobLevel:exp.jobLevel??a.jobLevel}:a);const hp=renewalJobBaseHp(context.level,survivorHpGrowth[context.growthJob]);if(hp!==null){v.maxHp=context.baseHp=hp*context.hpRate;}for(const {id} of da)v[id]+=context.jobBonus[id]??0;o.forEach(x=>x(v));v.ext.renewalLoadout=context;survivorRefreshRenewalStats(v)},mods:e')
+                          'applyStats:(v,exp)=>{const context=survivorRenewalLoadout(exp?.jobId===(a.upperJob??progressionJob(a))?{...a,level:exp.level??a.level,jobLevel:exp.jobLevel??a.jobLevel}:a);const hp=renewalJobBaseHp(context.level,survivorHpGrowth[context.growthJob]);if(hp!==null){v.maxHp=context.baseHp=hp*context.hpRate+context.capsuleHp;}for(const {id} of da)v[id]+=context.jobBonus[id]??0;o.forEach(x=>x(v));v.ext.renewalLoadout=context;survivorRefreshRenewalStats(v)},mods:e')
     source = replace_once(source, 'c.applyStats(t),Q0(t)', 'c.applyStats(t,this.charExp),Q0(t)')
     source = replace_once(source, 'n.applyStats(e),Q0(e)', 'n.applyStats(e,this.charExp),Q0(e)')
     source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'survivorRefreshRenewalStats(t),Nm(t,i,o.id),this.secondJob=i>=2;')
@@ -2012,7 +2048,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0)',
                           'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0,undefined,false,false,true)')
     source = replace_once(source, '<s&&this.hurtPlayer(o)', '<s&&this.hurtPlayer(o,undefined,false,undefined,false,false,true)')
-    source = replace_once(source, 'updateEnemies(e,t){var c,u,h,m,f,g,y;', 'updateEnemies(e,t){survivorCardTick(this);survivorRegionalTick(this);survivorTickAilments(this);if(this.survivorRunes)survivorRuneTick(this);var c,u,h,m,f,g,y;')
+    source = replace_once(source, 'updateEnemies(e,t){var c,u,h,m,f,g,y;', 'updateEnemies(e,t){survivorCardTick(this);survivorRegionalTick(this);capsuleLifeTick(this);survivorTickAilments(this);if(this.survivorRunes)survivorRuneTick(this);var c,u,h,m,f,g,y;')
     source = replace_once(source, 'for(const p of this.enemies){if(p.dead){p.updateView', 'for(const p of this.enemies){if(!p.dead&&p.mobSight>this.time)survivorMobReveal(this,p);if(p.dead){p.updateView')
     # The ordinary AI gets one eligibility check before the basic attack commits.
     ordinary = json.loads((ROOT / "scripts/survivor-ordinary-skills.json").read_text())["monsters"]
@@ -2147,11 +2183,11 @@ function survivorOriginalMvpBrain(enemy){
          'this.slots=e.slots.filter(i=>we[i]&&survivorRenewalAllowed(i)),'
          'this.passives=new Map((e.passives??[]).filter(([id])=>survivorRenewalAllowed(id))),'
          'this.passiveRank=new Map((e.passiveRank??[]).filter(([id])=>survivorRenewalAllowed(id)))'),
-        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'survivorEquipLoadoutPassives(this);survivorEquipEntryAttacks(this);survivorEquipLoadoutSupports(this);this.recomputeStats();survivorStartBuffs(this);this.survivorBossWarnings?.clear();this.runeState=e.runeState;survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);survivorRestoreField(this,e.survivorActiveField);survivorRestoreAttackElements(this,e.survivorAttackElements);this.survivorHindsightChoice=e.survivorHindsightChoice;this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
+        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'this.capsuleBuffs=e.capsuleBuffs??{};this.capsuleLifeStep=e.capsuleLifeStep??0;survivorEquipLoadoutPassives(this);survivorEquipEntryAttacks(this);survivorEquipLoadoutSupports(this);this.recomputeStats();survivorStartBuffs(this);this.survivorBossWarnings?.clear();this.runeState=e.runeState;survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);survivorRestoreField(this,e.survivorActiveField);survivorRestoreAttackElements(this,e.survivorAttackElements);this.survivorHindsightChoice=e.survivorHindsightChoice;this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
         ('this.time=e.time,this.level=e.level', 'this.time=e.time,this.survivorLastCast=Object.fromEntries(Object.entries(e.survivorLastCast??{}).filter(([,v])=>Number.isFinite(v)&&v>=0&&v<=this.time)),renewalRestoreAttackRecovery(this,e.survivorAttackReadyAt,e.survivorSupportReadyAt),this.level=e.level'),
         ('r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)', 'survivorApplyNativeSkillRank(this,r);r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)'),
         ('return{v:1,savedAt:Date.now(),stage:this.stageId',
-         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition,survivorRolls:this.survivorRolls}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorSupportReadyAt>this.time?{survivorSupportReadyAt:this.survivorSupportReadyAt}:{}),...(this.runeState?{runeState:{...this.runeState}}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
+         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition,survivorRolls:this.survivorRolls,capsuleBuffs:this.capsuleBuffs,capsuleLifeStep:this.capsuleLifeStep}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorSupportReadyAt>this.time?{survivorSupportReadyAt:this.survivorSupportReadyAt}:{}),...(this.runeState?{runeState:{...this.runeState}}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
         ('(1-k.left/Math.max(.01,k.total)).toFixed(3)',
          '(Number.isFinite(k.left)?1-k.left/Math.max(.01,k.total):0).toFixed(3)'),
         ('M.querySelector(".bt").textContent=E?"":String(Math.ceil(k.left))',
@@ -2223,7 +2259,7 @@ function survivorOriginalMvpBrain(enemy){
         ('const k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]])]);',
          'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&(!n||typeof survivorParty!=="undefined"&&survivorParty?.active())&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map),re.loadSheets([...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
         ('new Is(Es,Oc(a),M,yg(a),E,s)', 'new Is(Es,Oc(a),M,survivorCombatLoadout,E,s)'),
-        ('e&&W.restore(e),e&&W.serverDrops', 'e&&W.restore(e),W.survivorRolls=e?.survivorRolls,survivorApplyBattleOptions(W,retryTotals,a.id,e?.survivorAttackElements,retrySeconds),e&&W.serverDrops'),
+        ('e&&W.restore(e),e&&W.serverDrops', 'e?W.restore(e):capsuleStart(W),W.survivorRolls=e?.survivorRolls,survivorApplyBattleOptions(W,retryTotals,a.id,e?.survivorAttackElements,retrySeconds),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),
         ('if(j.autoChest){const B=N(T);', 'if(survivorAutoChest(j,T))return;if(j.autoChest){const B=N(T);'),
         ('R=()=>{j.autoChest=!0;const B=j.hand&&"chest"in j.hand?j.hand.chest:T,U=N(B);',
@@ -2731,7 +2767,7 @@ function survivorRenderSkillTree(character,save){
     source = replace_once(source, 'function Yo(a){KI(a.inventory)', 'function Yo(a){bankSurplusZeny(a);KI(a.inventory)')
     # Keep the counter in the same account write as cards, including recovered runs.
     source = replace_once(source, 'const s={inventory:a.inventory??[],cards:a.cards??{},zeny:',
-                          'const s={inventory:a.inventory??[],cards:a.cards??{},mvpPity:a.mvpPity??{},mvpCapsules:a.mvpCapsules??0,...(a.offline?{offline:a.offline}:{}),...(a.zenyTokens?{zenyTokens:a.zenyTokens}:{}),...(a.redeemedCash?{redeemedCash:a.redeemedCash}:{}),zeny:')
+                          'const s={inventory:a.inventory??[],cards:a.cards??{},mvpPity:a.mvpPity??{},mvpCapsules:a.mvpCapsules??0,...(a.capsuleState?{capsuleState:a.capsuleState}:{}),...(a.offline?{offline:a.offline}:{}),...(a.zenyTokens?{zenyTokens:a.zenyTokens}:{}),...(a.redeemedCash?{redeemedCash:a.redeemedCash}:{}),zeny:')
     source = replace_once(source, 'Yo({...Pt(),inventory:a.inventory,cards:a.cards})',
                           'Yo({...Pt(),inventory:a.inventory,cards:a.cards,...runPity})')
     source = replace_once(source, 'for(const c of e.cards)a.cards[c]=',
@@ -3013,7 +3049,7 @@ function survivorCreditRunZeny(character,result){
         start = source.index(left)
         end = source.index(right, start)
         source = source[:start] + replacement + source[end:]
-    source = replace_once(source,'ce.addNpc("captain"', 'ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,0,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
+    source = replace_once(source,'ce.addNpc("captain"', 'ce.addNpc("capsule","npc_jeweler","MVP 轉蛋機","開啟轉蛋機",-153,384,6,()=>capsuleTown()),ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,0,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
     source = replace_once(source,'function Ju(a){return La(FI(a),a.look.gender)}','function Ju(a){return a.upperJob?upperNames[a.upperJob]:a.emperor?"拳皇":advancedActive(a)?advancedNames[a.job]:La(FI(a),a.look.gender)}')
     # Preserve legacy allocations even when the corrected budget is smaller.
     source = replace_once(source,',_r(e.level,e.stats)<0&&(e.stats=zi())','')
@@ -3140,6 +3176,17 @@ try{
     # Account statistics read all characters, including older partial saves.
     source = replace_once(source, 'function BI(a){a={...a};',
                           'function BI(a){a={...a,record:{bestTime:0,bestLevel:0,bestKills:0,totalKills:0,runs:0,wins:0,...a.record}};')
+    source = replace_once(source, "function W5(a,e,t){", "function W5(a,e,t){if(!capsuleSlotAllowed(e,t))return false;")
+    source = replace_once(source, "function uI(a,e){return ua.filter(t=>t.gear===a.slot", "function uI(a,e){return ua.filter(t=>capsuleSlotAllowed(a,t.id)&&t.gear===a.slot")
+    source = replace_once(source, "尚未開放抽取。", "在城鎮 MVP 轉蛋機選擇頭獎。")
+    source = replace_once(source, "baseExp:g.charExp.base,jobExp:g.charExp.job,", "baseExp:g.charExp.base/(g.capsuleBuffs?.exp?2:1),jobExp:g.charExp.job/(g.capsuleBuffs?.exp?2:1),")
+    for actor in ("stats","game.stats"):
+        expr = "survivorRenewalValue(skill.fixed,rank)*("+actor+".ext?.renewalLoadout?.castHeal?.fixedCastRate??1)"
+        source = replace_once(source, expr, "Math.max(0,survivorRenewalValue(skill.fixed,rank)-("+actor+".ext?.renewalLoadout?.castHeal?.fixedMs??0))*("+actor+".ext?.renewalLoadout?.castHeal?.fixedCastRate??1)")
+    source = replace_once(source, "function survivorRenewalStats(game, stats) {", "function survivorRenewalStats(game, stats) { capsuleApplyBuffs(game,stats);")
+    source += "\nconst baseGear=" + json.dumps(prizes,ensure_ascii=False) + ";\n"
+    source += "const capsuleNotes=" + json.dumps({k:v[0] for k,v in capsule_info.items()},ensure_ascii=False) + ";\n"
+    source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import {baseGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
     bundle.write_text(source, encoding="utf-8")
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
@@ -3341,6 +3388,12 @@ try{
             f'{json.dumps(base)},{json.dumps(restrictions, ensure_ascii=False)});'
         )
     extra_items = register_ragx_items(ragx_items or ROOT / "assets" / "ragx-items", client, equipment, registrations)
+    capsule_slots = {"頭上":"head_top","頭中":"head_mid","頭下":"head_low","披肩":"garment",
+                     "盾牌":"shield","靴子":"shoes","鎧甲":"armor"}
+    for item in prizes:
+        slot = capsule_slots.get(item["slot"], "acc")
+        base = {"atk":0, "matk":0, "def":item["defense"], "elv":item["level"] or 1}
+        registrations.append(f'te({item["id"]},"{slot}",{item["sockets"]},{json.dumps(base)});')
     registrations.append('Lo[1377].jobs=["swordsman","merchant","knight","crusader","blacksmith","alchemist"];')
     # Socket capacity belongs to the Renewal item ID, independent of rarity.
     # Include items outside the current loot pools for returning inventories.
@@ -3716,6 +3769,14 @@ for (const [id, node] of Object.entries(Js)) {
         for item_id, item in asset_catalog.get(category, {}).items():
             if item_id in twro_names and isinstance(item, dict):
                 item["name"] = twro_names[item_id]
+    # Use the existing local category artwork until individual art is available.
+    capsule_icons = {"頭上":2220, "頭中":2201, "頭下":2268, "披肩":2501,
+                     "盾牌":2101, "靴子":2401, "鎧甲":2301}
+    for prize in prizes:
+        key = str(prize["id"])
+        icon = asset_catalog["items"][str(capsule_icons.get(prize["slot"],2601))]
+        entry = asset_catalog["items"].setdefault(key, {k:icon[k] for k in ("icon","art") if k in icon})
+        entry.update(name=prize["name"], slots=prize["sockets"])
     # Equipment descriptions report base values only; dynamic bonuses belong to the equipped-stat UI.
     # Do not advertise original script effects that the Survivor engine may not implement.
     starter_stats = STARTER_STATS
@@ -3748,6 +3809,9 @@ for (const [id, node] of Object.entries(Js)) {
         if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or "Head_Top" not in row.get("Locations", {}) and any(
                 row.get("Locations", {}).get(key) for key in ("Head_Mid", "Head_Low", "Both_Accessory", "Right_Accessory", "Left_Accessory")):
             description.append("不可精煉。")
+        if str(item_id) in capsule_info:
+            description.append(capsule_info[str(item_id)][0])
+            description.append("轉蛋普通版 · 部分套裝、技能與觸發效果尚未開放。")
         if str(item_id) in regional_notes:
             description.append(regional_notes[str(item_id)])
         description.append("實際能力依裝備品質、詞條及已實裝效果計算。")

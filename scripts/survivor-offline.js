@@ -81,9 +81,9 @@ async function survivorStartOffline(template){
 }
 
 // Use the same drop, item grade, affix and collection functions as a live run.
-function survivorOfflineRun(t){
+function survivorOfflineRun(t,capsuleBuffs){
   const stats={ext:{renewalLoadout:{equipmentIds:t.equipmentIds,cardSpecial:t.cardSpecial}}};
-  const g={stageId:t.stage,stats,classDef:{id:t.classId},t3Loot:t.t3Loot,gemTextures:{},
+  const g={capsuleBuffs,stageId:t.stage,stats,classDef:{id:t.classId},t3Loot:t.t3Loot,gemTextures:{},
     runLoot:[],runCards:[],zeny:0,dropPickup:Is.prototype.dropPickup,collect:Is.prototype.collect,
     itemLevel:Is.prototype.itemLevel,itemTier:Is.prototype.itemTier};
   for(const group of t.rolls){
@@ -161,10 +161,13 @@ async function survivorClaimOffline(token,report,now=Date.now()){
     }
     for(let i=0;i<count;i++){
       const begin=c.inventory.length;
-      Rw(c,survivorOfflineRun(t),draft);
+      const {used,wallet:next}=capsuleConsume(wallet,true);
+      if(wallet.capsuleState)wallet.capsuleState=next.capsuleState;
+      const run=used.exp?{...t,baseExp:t.baseExp*2,jobExp:t.jobExp*2}:t;
+      Rw(c,survivorOfflineRun(run,used),draft);
       free-=JSON.stringify(c.inventory.slice(begin)).length;
-      total.base+=Math.round(t.baseExp);
-      total.job+=c.promotion?0:Math.round(t.jobExp);
+      total.base+=Math.round(run.baseExp);
+      total.job+=c.promotion?0:Math.round(run.jobExp);
       if(free<0){total.count=i+1;break}
       if(performance.now()-last>=24){
         report(i+1,count);
