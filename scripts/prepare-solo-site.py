@@ -4,6 +4,7 @@ import argparse
 import base64
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -251,6 +252,18 @@ def released_map_rows(release):
 def prepare_client(client, ragx_items=None):
     bundle = client / "build" / "main-B5fPZH1M.js"
     source = bundle.read_text(encoding="utf-8")
+    cloud_url = os.environ.get("SURVIVOR_SUPABASE_URL", "").rstrip("/")
+    cloud_key = os.environ.get("SURVIVOR_SUPABASE_PUBLISHABLE_KEY", "")
+    if cloud_url or cloud_key:
+        if not re.fullmatch(r"https://[a-z0-9]+\.supabase\.co", cloud_url) or not re.fullmatch(r"sb_publishable_[\w-]+", cloud_key):
+            raise ValueError("Expected a Supabase project URL and publishable key")
+        shutil.copyfile(ROOT / "scripts/survivor-cloud.mjs", bundle.parent / "survivor-cloud.mjs")
+        for name in ("survivor-room.mjs", "survivor-party.mjs"):
+            shutil.copyfile(ROOT / "scripts" / name, bundle.parent / name)
+        source = ('import {mountCloud} from "./survivor-cloud.mjs";\n'
+                  'import {mountParty} from "./survivor-party.mjs";let survivorParty;\n'
+                  'import * as survivorSaveApi from "./survivor-solo-card-controls.mjs";\n'
+                  'const survivorCloudConfig=' + json.dumps(dict(url=cloud_url, key=cloud_key)) + ';\n' + source)
     source = 'import {prepareExpeditionAssets,createTimedSoloExpedition,supportsTimedSoloExpedition,timedSoloMvpIds,readySourceMaps,sourceMapFinalCandidates,adaptSourceMapExpedition,pickSourceMonster,ordinaryMonsterGrowth} from "./survivor-expedition.mjs";\n' + source
     release = json.loads((ROOT / "scripts" / "survivor-region-release.json").read_text(encoding="utf-8"))
     source = "const survivorRegionCandidates=" + json.dumps(released_map_rows(release), ensure_ascii=False, separators=(",", ":")) + ";\n" + source
@@ -2054,7 +2067,7 @@ function survivorOriginalMvpBrain(enemy){
          'title:survivorNormalRun(a)?"依目前職業的技能設定自動選卡":'
          'd("Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano."),run:s'),
         ('const k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]])]);',
-         'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&!n&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map),re.loadSheets([...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
+         'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&(!n||typeof survivorParty!=="undefined"&&survivorParty?.active())&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map),re.loadSheets([...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
         ('new Is(Es,Oc(a),M,yg(a),E,s)', 'new Is(Es,Oc(a),M,survivorCombatLoadout,E,s)'),
         ('e&&W.restore(e),e&&W.serverDrops', 'e&&W.restore(e),survivorApplyBattleOptions(W,retryTotals,a.id,e?.survivorAttackElements,retrySeconds),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),
@@ -2712,6 +2725,35 @@ function survivorCreditRunZeny(character,result){
     source += '\nimport {e3 as survivorSpreadRing} from "./soul_linker-JI7_ZzFw.js";'
     for script in ("survivor-solo-runtime.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
+    if cloud_url:
+        source = replace_once(source, "  survivorBindLootPanel();", """
+  survivorBindLootPanel();
+  const cloud=mountCloud(survivorCloudConfig,survivorSaveApi,()=>!!W&&W.state!=="over");
+  survivorParty=mountParty(survivorCloudConfig,cloud,{
+    look:Yf,facing:p=>Ev(p.facingX,p.facingY,p.sitting),
+    stages:()=>We.filter(s=>!s.story&&!s.arena&&!s.season&&supportsTimedSoloExpedition(pt[s.id])).map(s=>[s.id,Th(s.id)]),
+    allowed:(c,id)=>!!st(c.id)&&!Ah(c.id)&&!!pt[id]&&supportsTimedSoloExpedition(pt[id])&&!L3(c.id,{stage:id,diff:An}),
+    start:(c,id,members)=>{const active=st(c.id);Ws();Zi(active,undefined,Sn(An),id,members)},
+    item:i=>re.manifest.items[i.itemId]?.name??"#"+i.itemId
+  });
+""")
+        source = replace_once(source,'async function localJoinCity(city,character){if(survivorSolo)return;',
+                              'async function localJoinCity(city,character){if(survivorSolo)return survivorParty?.town(city,character);')
+        source = replace_once(source,'function Ws(){ce&&','function Ws(){if(ce)survivorParty?.exit();ce&&')
+        source = replace_once(source,'this.link=new GG(DG(),()=>({name:o,look:s}),{','this.link=survivorParty.battle({')
+        source = replace_once(source,'openMenu(e,t,s){var f,g,y;this.closeMenu(),this.closeChannels();',
+                              'openMenu(e,t,s){if(survivorParty?.select(e.id))return;var f,g,y;this.closeMenu(),this.closeChannels();')
+        source = replace_once(source, 'function jw(a,e){try{ds.setItem(a,JSON.stringify(e))}catch{}}',
+                              '''function jw(a,e){
+  try{
+    const value=JSON.stringify(e);
+    if(ds.getItem(a)===value)return;
+    ds.setItem(a,value);
+    window.dispatchEvent(new Event("survivor-save-changed"));
+  }catch{}
+}''')
+        source = replace_once(source, 'function survivorSettle(game, characterId, abandoned) {',
+                              'function survivorSettle(game, characterId, abandoned) {if(!abandoned&&survivorNormalRun(game))queueMicrotask(()=>window.dispatchEvent(new Event("survivor-settled")));')
     shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-card-controls.mjs")
     shutil.copyfile(ROOT / "scripts" / "survivor-renewal-stats.mjs", bundle.parent / "survivor-renewal-stats.mjs")
     shutil.copyfile(ROOT / "scripts" / "survivor-taiwan-renewal.mjs", bundle.parent / "survivor-taiwan-renewal.mjs")
@@ -2734,6 +2776,8 @@ function survivorCreditRunZeny(character,result){
     start = source.index("const g3=`# Changelog")
     end = source.index('`,y3="survivor-solo.news-seen"', start)
     updates = json.loads((ROOT / "scripts/survivor-updates.json").read_text(encoding="utf-8"))
+    if not cloud_url:
+        updates.pop("cloud-save")
     latest = next(iter(updates.values()))
     lines = ["## " + latest["date"] + " — " + latest["name"]]
     for heading, changes in latest["sections"].items():
@@ -3320,8 +3364,6 @@ for (const [id, node] of Object.entries(Js)) {
         .solo-skill-grid button[aria-pressed="true"] { background:#d7e4ff; color:#193d86; border-color:#587dc6; }
         .solo-skill-grid .solo-star[aria-pressed="true"] { color:#6a4100; background:#fff0bf; }
         #solo-skill-reset { margin-top:8px; }
-        #solo-save-options { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; margin-top:.5rem; }
-        #solo-save-status { font-size:.85rem; }
         </style></head>""",
     )
     html = replace_once(html, '      </div>\n      <div id="skillbar"></div>', """        <div id="solo-battle-options" hidden aria-label="單人戰鬥設定">
@@ -3364,13 +3406,6 @@ for (const [id, node] of Object.entries(Js)) {
             </div>
             <button class="ro-btn small" id="solo-skill-reset" type="button" hidden>重設本職業設定</button>
           </div>""")
-    html = replace_once(html, '<div id="slot-info" class="info-panel"></div>', """<div id="slot-info" class="info-panel"></div>
-          <div id="solo-save-options">
-            <button id="solo-export" class="ro-btn" type="button">匯出角色存檔</button>
-            <button id="solo-import" class="ro-btn" type="button">匯入角色存檔</button>
-            <input id="solo-save-file" type="file" accept=".json,application/json" hidden>
-            <span id="solo-save-status" role="status"></span>
-          </div>""")
     html = replace_once(html, '<div id="go-stats"></div>', """<div id="go-stats"></div>
           <button id="solo-loot-result" type="button" class="ro-btn small" popovertarget="solo-loot" hidden>累積戰利品</button>
           <label id="solo-retry-option" hidden><input id="solo-stop-retry" type="checkbox">自動再戰</label>
@@ -3390,6 +3425,14 @@ for (const [id, node] of Object.entries(Js)) {
     preview = (ROOT / "scripts" / "survivor-skill-preview.html").read_text(encoding="utf-8")
     html = replace_once(html, "</body>", preview + "\n</body>")
     button = '<button class="ro-btn survivor-preview-entry" id="survivor-preview-entry" type="button">技能試玩與職業外觀</button>'
+    if cloud_url:
+        html = html.replace('#lobby-online, #party-frame,','#lobby-online,').replace('#trade, #party-wait,','#trade,')
+        button = '<button class="ro-btn" type="button" id="cloud-open">雲端存檔 · 登入／註冊</button>' + button
+        slot_info = '<div id="slot-info" class="info-panel"></div>'
+        html = replace_once(html, slot_info, slot_info + '<button class="ro-btn" type="button" id="cloud-settings">雲端存檔</button>')
+        html = replace_once(html, '角色、裝備和進度儲存在目前使用的瀏覽器。', '可直接在本機遊玩，或登入帳號備份進度。')
+        html = replace_once(html, "</body>", (ROOT / "scripts/survivor-cloud.html").read_text(encoding="utf-8") + "</body>")
+        html = replace_once(html, "</body>", (ROOT / "scripts/survivor-party.html").read_text(encoding="utf-8") + "</body>")
     html = re.sub(r'(<button [^>]*id="sp-play".*?</button>)', r'\1' + button, html, count=1)
     entry.write_text(html, encoding="utf-8")
 
@@ -3807,14 +3850,14 @@ def brand_public_client(client: Path):
     legal = client / "legal.html"
     text = legal.read_text(encoding="utf-8")
     for lang, anchor, message in [
-        ("zh-TW", "ownership-zh", "Survivor 是單人瀏覽器遊戲。角色、裝備與進度儲存在目前的瀏覽器。清除網站資料或更換裝置前，請先匯出存檔。"),
-        ("en", "ownership", "Survivor is a single-player browser game. Characters, equipment and progress are stored in this browser. Export your save before clearing site data or changing devices."),
-        ("es", "propiedad", "Survivor es un juego individual. Los personajes, el equipo y el progreso se guardan en este navegador. Exporta tu partida antes de borrar los datos del sitio o cambiar de dispositivo."),
+        ("zh-TW", "ownership-zh", "遊戲進度儲存在此瀏覽器。清除網站資料或更換裝置前，請確認雲端同步已完成。未同步的進度可能遺失。"),
+        ("en", "ownership", "Progress is saved in this browser. Check cloud sync before clearing site data or changing devices. Unsynced progress may be lost."),
+        ("es", "propiedad", "El progreso se guarda en este navegador. Comprueba la sincronización antes de borrar datos o cambiar de dispositivo."),
     ]:
         start = text.index(f'<article data-lang="{lang}">') + len(f'<article data-lang="{lang}">')
         end = text.index(f'<h2 id="{anchor}">', start)
         text = text[:start] + f'\n        <p class="lead">{message}</p>\n        ' + text[end:]
-    text = re.sub(r'<meta name="description"[^>]+>', '<meta name="description" content="Survivor 單人遊戲存檔與權利聲明" />', text)
+    text = re.sub(r'<meta name="description"[^>]+>', '<meta name="description" content="Survivor 存檔與權利聲明" />', text)
     legal.write_text(text, encoding="utf-8")
 
     build = client / "build"

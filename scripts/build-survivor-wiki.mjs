@@ -108,6 +108,7 @@ for(const [kick,[stance,rate]] of Object.entries(q.survivorKickStances)){
   skills[kick].note=skills[stance].note=note;
 }
 const updates=JSON.parse(readFileSync(new URL('./survivor-updates.json',import.meta.url),'utf8'));
+if(!process.env.SURVIVOR_SUPABASE_URL)delete updates['cloud-save'];
 let last='9999-12-31';
 assert(Object.keys(updates).length);
 for(const [key,entry] of Object.entries(updates)){

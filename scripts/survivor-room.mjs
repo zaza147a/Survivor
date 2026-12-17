@@ -1,0 +1,63 @@
+// Only a random invitation code is shared. Auth tokens stay on the socket join.
+export function connectRoom(config,token,code,onData,onState){
+  if(!/^[a-f0-9]{32}$/.test(code))throw Error("房間碼格式錯誤");
+  const topic="realtime:survivor:"+code;
+  let ws,seq=0,closed=false,online=false,heartbeat,retry,watchdog;
+  const push=(event,payload,target=topic)=>{
+    if(ws?.readyState!==1)return false;
+    ws.send(JSON.stringify({topic:target,event,payload,ref:String(++seq)}));
+    return true;
+  };
+  async function join(){
+    if(closed)return;
+    try{
+      const access_token=await token();
+      if(closed)return;
+      ws=new WebSocket(config.url.replace("https:","wss:")+"/realtime/v1/websocket?apikey="+config.key+"&vsn=1.0.0");
+      watchdog=setTimeout(()=>ws.close(),12000);
+      ws.onopen=()=>push("phx_join",{access_token,config:{private:true,broadcast:{ack:false,self:false},presence:{enabled:false},postgres_changes:[]}});
+      ws.onmessage=e=>{
+        let msg;
+        try{msg=JSON.parse(e.data)}catch{return}
+        if(msg.topic!==topic)return;
+        if(msg.event==="phx_error"||msg.event==="phx_close"||msg.payload?.status==="error"){ws.close();return}
+        if(msg.event==="phx_reply"&&!online&&msg.payload.status==="ok"){
+          clearTimeout(watchdog);
+          online=true;
+          heartbeat=setInterval(()=>push("heartbeat",{},"phoenix"),20000);
+          onState(true);
+        }
+        if(online&&msg.event==="broadcast"&&msg.payload?.event==="play")onData(msg.payload.payload);
+      };
+      ws.onclose=()=>{
+        online=false;
+        clearInterval(heartbeat);
+        clearTimeout(watchdog);
+        if(!closed){onState(false);retry=setTimeout(join,3500)}
+      };
+    }catch{if(!closed){onState(false);retry=setTimeout(join,5000)}}
+  }
+  join();
+  const refresh=setInterval(async()=>{
+    if(online)try{push("access_token",{access_token:await token()})}catch{ws.close()}
+  },240000);
+  return {
+    send(payload){return online&&push("broadcast",{type:"broadcast",event:"play",payload})},
+    close(){closed=true;online=false;clearInterval(refresh);clearTimeout(retry);ws?.close()}
+  };
+}
+
+export const near=(a,b)=>!!a&&!!b&&Math.hypot(a.x-b.x,a.y-b.y)<=150;
+export const accountKey="survivor-solo.account.v1";
+export function tradable(payload){
+  const data=payload.data;
+  const a=JSON.parse(data[accountKey]);
+  const equipped=new Set(JSON.parse(data["survivor-solo.characters.v1"]).flatMap(c=>Object.values(c.equipped)));
+  return a.inventory.filter(i=>!i.owner&&!i.safe&&!i.bound&&!equipped.has(i.uid));
+}
+export function dealTerms(a,b){
+  if(!a||!b||a.user===b.user||![a,b].every(o=>Number.isInteger(o.zeny)&&o.zeny>=0&&o.zeny<=1e9&&Number.isSafeInteger(o.rev)))
+    throw Error("交易內容無效");
+  if(!a.item&&!b.item&&!a.zeny&&!b.zeny)throw Error("請放入裝備或 Zeny");
+  return [a,b].sort((x,y)=>x.user<y.user?-1:1);
+}

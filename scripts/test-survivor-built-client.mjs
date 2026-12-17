@@ -12,6 +12,12 @@ import {resolve, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 const output = pathToFileURL(resolve(process.argv[2] ?? 'dist') + sep);
+for(const file of ["index.html","legal.html","wiki.html","build/survivor-solo-card-controls.mjs","build/survivor-cloud.mjs"]){
+  const path=new URL(file,output);
+  if(file.endsWith("cloud.mjs")&&!existsSync(path))continue;
+  assert.doesNotMatch(readFileSync(path,"utf8"),
+    /solo-(?:export|import|save-file|save-status)|survivor-save-.*?\.json|匯[出入](?:角色)?存檔|下載備份|Export your save|Exporta tu partida/i,file);
+}
 const appManifest=JSON.parse(readFileSync(new URL("app-manifest.json",output),"utf8"));
 for(const name of [appManifest.name,appManifest.short_name])assert.equal(name,"Survivor");
 for(const file of ["index.html","credits.html","legal.html","talents.html"]){

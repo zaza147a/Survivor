@@ -1,0 +1,53 @@
+<style>
+#sv-room-open{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:95}
+body.in-lobby #sv-room-open{display:block}
+#sv-room{color:#183459;background:#f3f7ff;border:1px solid #88a9e8;border-radius:16px;padding:16px;width:min(440px,90vw);max-height:85dvh;overflow:auto;box-sizing:border-box;font:15px/1.5 system-ui,sans-serif}
+#sv-room::backdrop{background:#09173699}
+#sv-room [hidden]{display:none!important}
+#sv-room section{margin:10px 0;padding:12px;background:white;border:1px solid #cbdbf5;border-radius:10px}
+#sv-room input,#sv-room select{font:inherit;padding:7px;border-radius:7px;border:1px solid #92afe7;background:white;color:inherit;width:100%;box-sizing:border-box}
+#sv-room button{margin:4px 2px}
+#sv-room button:disabled{opacity:.45}
+#sv-room p{white-space:pre-line;overflow-wrap:anywhere;margin:6px 0}
+#sv-room small{display:block;color:#536487}
+#sr-note{color:#184994;font-weight:600}
+#sr-peer-offer{border-top:1px solid #cbdbf5;padding:10px 0}
+</style>
+<button type="button" class="ro-btn" id="sv-room-open">好友連線</button>
+<dialog id="sv-room" aria-label="好友連線">
+<strong>普隆德拉 · 好友連線</strong>
+<button type="button" class="ro-btn small" style="float:right" id="sr-close">關閉</button>
+<p role="status" id="sr-note"></p>
+<section id="sr-connect">
+<label>房間碼<input id="sr-code" maxlength="32" autocomplete="off" placeholder="貼上隊長分享的房間碼"></label>
+<button class="ro-btn primary" id="sr-create">建立房間</button>
+<button class="ro-btn" id="sr-join">加入房間</button>
+<small>先連結雲端存檔。房間碼只分享給信任的朋友。使用本機舊存檔可能造成重複物品。</small>
+</section>
+<section id="sr-members" hidden>
+<p id="sr-list"></p>
+<button class="ro-btn" id="sr-copy">複製房間碼</button>
+<button class="ro-btn" id="sr-leave">離開房間</button>
+<label>隊伍副本<select id="sr-map"></select></label>
+<button class="ro-btn" id="sr-ready">準備</button>
+<button class="ro-btn primary" id="sr-start">出發</button>
+<small>全員準備後由隊長出發。請保持分頁開啟。</small>
+</section>
+<section id="sr-contact" hidden>
+<label>面對面交易<select id="sr-target"></select></label>
+<button class="ro-btn" id="sr-request">邀請交易</button>
+<small>靠近主城中的隊友後即可邀請。</small>
+</section>
+<section id="sr-swap" hidden>
+<strong id="sr-title"></strong>
+<label>我提供的裝備<select id="sr-gear"></select></label>
+<p id="sr-detail"></p>
+<label>我支付的 Zeny<input type="number" id="sr-zeny" min="0" max="1000000000" value="0"></label>
+<p id="sr-peer-offer"></p>
+<p id="sr-progress"></p>
+<button class="ro-btn" id="sr-lock">確認內容</button>
+<button class="ro-btn primary" id="sr-confirm" disabled>交易確認</button>
+<button class="ro-btn" id="sr-cancel">取消交易</button>
+<small>雙方都完成兩次確認才會成交。修改內容會解除雙方確認。成交後會讀取新存檔並重新載入。</small>
+</section>
+</dialog>

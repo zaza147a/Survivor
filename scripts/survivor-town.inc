@@ -13,6 +13,7 @@ async function os(id){
       timer=setTimeout(()=>reject(new Error("Town entry timed out")),55000);
     });
     await Promise.race([survivorEnterTown(id,attempt),deadline]);
+    if(attempt.city&&ce===attempt.city)window.dispatchEvent(new Event("survivor-town-ready"));
   }catch(error){
     console.error("Prontera",attempt.phase,error);
     if(attempt.city&&ce===attempt.city)Ws();

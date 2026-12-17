@@ -332,10 +332,10 @@ export function exportSoloSave(storage) {
 }
 
 export function parseSoloSave(text) {
-  if (typeof text !== "string" || text.length > SAVE_LIMIT) throw Error("存檔檔案過大");
+  if (typeof text !== "string" || text.length > SAVE_LIMIT) throw Error("存檔超過容量上限");
   const save = JSON.parse(text);
   if (save?.format !== FORMAT || save.version !== 1 || !record(save.data)) {
-    throw Error("請選擇由 Survivor 單人版匯出的 JSON 存檔");
+    throw Error("存檔格式或版本不相容");
   }
   const values = {};
   for (const [key, raw] of Object.entries(save.data)) {
@@ -400,7 +400,7 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
   const sell = select("solo-auto-sell"), quickSell = select("solo-battle-sell");
   quickSell.replaceChildren(...Array.from(sell.options, option => option.cloneNode(true)));
   const cards = select("solo-auto-cards"), retry = select("solo-auto-retry");
-  const stop = select("solo-stop-retry"), status = select("solo-save-status");
+  const stop = select("solo-stop-retry");
   const pace=select("solo-pace");
   pace.onclick=()=>update({panelCollapsed:!preferences.panelCollapsed});
   function update(record) {
@@ -426,36 +426,6 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
   quickRetry.onclick = () => setRetry(!preferences.retry);
   for (const input of [retry,stop]) input.onchange = () => setRetry(input.checked);
   update({});
-  const file = select("solo-save-file");
-  select("solo-export").onclick = () => {
-    try {
-      const url = URL.createObjectURL(new Blob([exportSoloSave(storage)], {type: "application/json"}));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "survivor-save-" + new Date().toISOString().slice(0, 10) + ".json";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      status.textContent = "角色存檔已匯出。";
-    } catch (error) {
-      status.textContent = "匯出失敗：" + error.message;
-    }
-  };
-  select("solo-import").onclick = () => file.click();
-  file.onchange = async () => {
-    const picked = file.files[0];
-    file.value = "";
-    if (!picked) return;
-    try {
-      if (picked.size > SAVE_LIMIT) throw Error("存檔檔案過大");
-      const text = await picked.text();
-      const {characterCount} = parseSoloSave(text);
-      if (!window.confirm("匯入 " + characterCount + " 名角色並取代此瀏覽器的 Survivor 存檔？請先匯出現有存檔以便復原。")) return;
-      restoreSoloSave(storage, text);
-      location.reload();
-    } catch (error) {
-      status.textContent = "匯入失敗：" + error.message;
-    }
-  };
   return {get preferences() { return preferences; }, update};
 }
 

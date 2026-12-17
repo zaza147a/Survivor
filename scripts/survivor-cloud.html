@@ -1,0 +1,54 @@
+<style>
+  #save-cloud {width:min(410px,92vw);max-height:88dvh;overflow:auto;border:1px solid #7394d7;
+    padding:0;border-radius:16px;color:#19305b;background:#f5f8ff;box-shadow:0 16px 60px #05163266;
+    font:15px/1.55 system-ui,sans-serif;text-align:left}
+  #save-cloud::backdrop{background:#07132e99}
+  #save-cloud [hidden]{display:none!important}
+  #save-cloud header,#save-cloud .cloud-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #save-cloud header{padding:12px 18px;background:#e3edff;border-bottom:1px solid #c3d4f7;font-size:18px}
+  #save-cloud .cloud-content{padding:16px 18px;overflow-wrap:anywhere}
+  #save-cloud .cloud-row{flex-wrap:wrap;margin-top:12px}
+  #save-cloud .cloud-row button{flex:auto}
+  #save-cloud label{display:block;font-weight:600;margin:0 0 10px}
+  #save-cloud input{box-sizing:border-box;width:100%;font:inherit;background:white;color:#162746;
+    padding:8px 10px;border:1px solid #92afe7;border-radius:8px;margin-top:3px}
+  #save-cloud p{margin:6px 0 12px}
+  #save-cloud .cloud-summary{border:1px solid #c5d7ff;background:white;border-radius:9px;
+    font-variant-numeric:tabular-nums;padding:10px 12px;white-space:pre-line}
+  #save-cloud small{display:block;color:#455a82;margin-top:12px}
+  #cloud-status{color:#1749a5;font-weight:600;margin-top:12px}
+  #cloud-status[data-error=true]{color:#9e2922}
+  #cloud-open{width:100%;margin-top:6px}
+</style>
+<dialog id="save-cloud" aria-labelledby="cloud-heading" lang="zh-Hant">
+  <header><strong id="cloud-heading">帳號與雲端存檔</strong>
+    <button class="ro-btn small" type="button" id="cloud-close">關閉</button></header>
+  <div class="cloud-content">
+    <form id="cloud-auth" method="dialog">
+      <p>登入後，可在其他裝置接續這份存檔。</p>
+      <label>遊戲帳號<input type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required pattern="[A-Za-z0-9_]{4,24}" maxlength="24" placeholder="4～24 碼英數字或底線"></label>
+      <label>密碼<input type="password" name="password" autocomplete="current-password" required minlength="8" maxlength="72" placeholder="至少 8 個字元"></label>
+      <label id="cloud-repeat" hidden>再次輸入密碼<input type="password" name="repeat" autocomplete="new-password" disabled maxlength="72"></label>
+      <div class="cloud-row">
+        <button class="ro-btn primary" id="cloud-login" type="submit">登入</button>
+        <button class="ro-btn" type="button" id="cloud-register">註冊帳號</button>
+      </div>
+      <small>帳號不分英文大小寫，建立後無法更名。帳號不綁信箱，忘記密碼無法透過信箱找回。請妥善保存密碼。</small>
+    </form>
+    <section id="cloud-account" hidden>
+      <strong id="cloud-who"></strong>
+      <p id="cloud-local" class="cloud-summary"></p>
+      <p id="cloud-remote" class="cloud-summary"></p>
+      <div class="cloud-row">
+        <button class="ro-btn primary" id="cloud-upload" type="button">上傳本機存檔</button>
+        <button class="ro-btn" id="cloud-restore" type="button">讀取雲端存檔</button>
+      </div>
+      <div class="cloud-row">
+        <button class="ro-btn small" id="cloud-refresh" type="button">重新比對</button>
+        <button class="ro-btn small" id="cloud-logout" type="button">登出</button>
+      </div>
+      <small>每個帳號保存全部角色。連結後，角色或背包變更 5 秒後自動備份，每分鐘、結算、回城及登出前也會檢查。登出後本機角色仍會保留。</small>
+    </section>
+    <div id="cloud-status" role="status" aria-live="polite"></div>
+  </div>
+</dialog>
