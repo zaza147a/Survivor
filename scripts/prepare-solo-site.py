@@ -713,7 +713,8 @@ function survivorRenewalLoadout(character){
   const statusRates=renewalCollectStatusRates(originalItems);
   const castHeal=renewalEquipmentCastHeal(originalItems);
   const growth=renewalJobGrowth(character,survivorHpGrowth);
-  const prizeFx=capsuleGearEffects({...character,capsuleGarment2:equipped.some(({slot,inst})=>slot==="garment"&&survivorOriginalEquipment[inst.itemId]?.ArmorLevel===2)},equipped,growth.traits);
+  const upperRanks=character.upperJob?inheritedSkills(character,survivorHighTree(character)):undefined;
+  const prizeFx=capsuleGearEffects({...character,capsuleShadow:upperRanks?.ro_sc_autoshadowspell,capsuleGarment2:equipped.some(({slot,inst})=>slot==="garment"&&survivorOriginalEquipment[inst.itemId]?.ArmorLevel===2)},equipped,growth.traits);
   const traits=traitBonuses(character,growth.traits);
   capsuleMerge(traits,prizeFx.special);
   capsuleMerge(growth.bonus,prizeFx.stats);
@@ -735,6 +736,8 @@ function survivorRenewalLoadout(character){
   skillWeapons.delay+=prize.delay??0;
   skillWeapons.cast+=prize.cast??0;
   capsuleMerge(skillWeapons.skills,prize.skills);
+  capsuleMerge(skillWeapons.cooldowns,prize.cooldowns);
+  if(prize.noSizeFix)cardSpecial.noSizeFix=true;
   const regionalProcs=[];
   for(const {inst} of equipped){
     const fx=regionalGear(survivorOriginalEquipment[inst.itemId],inst.refine??0,character);
@@ -786,8 +789,8 @@ function survivorRenewalLoadout(character){
   const rightDefenseIgnore=dualWield?renewalCollectDefensePenetration(equipped.filter(entry=>entry!==shield).flatMap(itemEffects),{fullIgnoreOnly:true}):defensePenetration;
   const leftDefenseIgnore=dualWield?renewalCollectDefensePenetration(itemEffects(shield),{fullIgnoreOnly:true}):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
-  const upperRanks=character.upperJob?inheritedSkills(character,survivorHighTree(character)):undefined;
-  return {capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
+
+  return {capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
 }
 // db/re/skill_db.yml DamageFlags.Critical, restricted to available skill keys.
 // Basic double/chain attacks use the shared accuracy roll instead.
@@ -1266,8 +1269,11 @@ function survivorEquipmentAutocast(game,enemy,hit,damage){
   if(damage<=0||hit.survivorRightLanded===false||enemy.hp<=0||enemy.dead||enemy.removed||game.player.dead||hit.survivorEquipmentProc||hit.final||hit.part||hit.survivorCritical===undefined)return;
   const ctx=game.stats.ext?.renewalLoadout;
   if(!ctx?.complete)return;
-  const ids={AS_SONICBLOW:"sonic_blow",PR_LEXAETERNA:"ro_pr_lexaeterna",PR_IMPOSITIO:"impositio",AL_HEAL:"heal",MG_COLDBOLT:"coldbolt",MG_FIREBOLT:"firebolt",SM_BASH:"bash",WZ_JUPITEL:"jupitel_thunder",SM_MAGNUM:"magnum",WZ_METEOR:"meteor_storm",MG_FIREBALL:"ro_mg_fireball",MG_FROSTDIVER:"frost_diver",WZ_STORMGUST:"storm_gust"};
+  const ids={MG_THUNDERSTORM:"thunderstorm",WZ_HEAVENDRIVE:"heavens_drive",AS_SONICBLOW:"sonic_blow",PR_LEXAETERNA:"ro_pr_lexaeterna",PR_IMPOSITIO:"impositio",AL_HEAL:"heal",MG_COLDBOLT:"coldbolt",MG_FIREBOLT:"firebolt",SM_BASH:"bash",WZ_JUPITEL:"jupitel_thunder",SM_MAGNUM:"magnum",WZ_METEOR:"meteor_storm",MG_FIREBALL:"ro_mg_fireball",MG_FROSTDIVER:"frost_diver",WZ_STORMGUST:"storm_gust"};
   const rows=renewalRollEquipmentAutocasts(ctx.equipmentSkills?.autocasts,new Set(Object.keys(ids)),ge);
+  if(ctx.capsuleAutoStorm&&hit.src===game.basicAttack&&ge()<.05){
+    rows.push({skill:"MG_THUNDERSTORM",level:5},{skill:"WZ_HEAVENDRIVE",level:5});
+  }
   for(const row of rows){
     const id=ids[row.skill],skill=survivorRenewal[id];
     if(!skill||row.level>skill.rank)continue;
@@ -1742,7 +1748,7 @@ function survivorCardLines(id){
     source = replace_once(source, 'applyStatus(e,t){', 'applyStatus(e,t){t=survivorNativeStatusResistance(this,e,t);')
     # Separate equipment status rolls from the native skill status rolls.
     source = replace_once(source, 'if(this.applyStatus(e,s),n.stunChance',
-                          'if(!s.survivorSecondary&&this.applyStatus(e,s),y>0&&e.hp>0&&!survivorEnemyStatusImmune(e)&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(renewalEffectiveWeaponStatusRates(n.ext?.renewalLoadout?.statusRates?.attack,(n.ext?.renewalLoadout?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),n),ge)),(y>0&&e.hp>0&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorCardOnHit(this,e,s,y,ge),survivorEquipmentExtendedStatus(this,e,s,y,ge),survivorSrophoProc(this,e,s,y),survivorGreatestGeneralProc(this,s,y),renewalWeaponSelfStatus(this,s,y,ge),survivorHunterFlyDrain(this,s,y),survivorRegionalHit(this,s,y),survivorEquipmentAutocast(this,e,s,y),(s.survivorRightLanded!==false&&survivorHindsightProc(this,e,s,y,ge)),(s.survivorRightLanded!==false&&survivorGankProc(this,e,s,y,ge)),survivorBlitzBeatProc(this,e,s,y,ge),survivorFallingStar(this,e,s,y,ge),upperFollowUp(this,e,s,y),survivorKickProc(this,e,s,y,ge),survivorSongHit(this,e,s,y,ge),(y>0&&survivorFusionWeaponHit(this,s)&&(this.survivorFusionPending=s.src)),n.stunChance')
+                          'if(!s.survivorSecondary&&this.applyStatus(e,s),y>0&&e.hp>0&&!survivorEnemyStatusImmune(e)&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(renewalEffectiveWeaponStatusRates(n.ext?.renewalLoadout?.statusRates?.attack,(n.ext?.renewalLoadout?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),n),ge)),(y>0&&e.hp>0&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorCardOnHit(this,e,s,y,ge),survivorEquipmentExtendedStatus(this,e,s,y,ge),survivorSrophoProc(this,e,s,y),survivorGreatestGeneralProc(this,s,y),renewalWeaponSelfStatus(this,s,y,ge),survivorHunterFlyDrain(this,s,y),survivorRegionalHit(this,s,y),capsuleOnHit(this,s,y,ge),survivorEquipmentAutocast(this,e,s,y),(s.survivorRightLanded!==false&&survivorHindsightProc(this,e,s,y,ge)),(s.survivorRightLanded!==false&&survivorGankProc(this,e,s,y,ge)),survivorBlitzBeatProc(this,e,s,y,ge),survivorFallingStar(this,e,s,y,ge),upperFollowUp(this,e,s,y),survivorKickProc(this,e,s,y,ge),survivorSongHit(this,e,s,y,ge),(y>0&&survivorFusionWeaponHit(this,s)&&(this.survivorFusionPending=s.src)),n.stunChance')
     for chance in ("stunChance", "petrifyChance"):
         source = replace_once(source, f'n.{chance}>0&&!e.def.boss',
                               f'n.{chance}>0&&!survivorEnemyStatusImmune(e)')
@@ -2048,7 +2054,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0)',
                           'this.hurtPlayer(this.stats.maxHp*(.15+t*.02),void 0,!0,undefined,false,false,true)')
     source = replace_once(source, '<s&&this.hurtPlayer(o)', '<s&&this.hurtPlayer(o,undefined,false,undefined,false,false,true)')
-    source = replace_once(source, 'updateEnemies(e,t){var c,u,h,m,f,g,y;', 'updateEnemies(e,t){survivorCardTick(this);survivorRegionalTick(this);capsuleLifeTick(this);survivorTickAilments(this);if(this.survivorRunes)survivorRuneTick(this);var c,u,h,m,f,g,y;')
+    source = replace_once(source, 'updateEnemies(e,t){var c,u,h,m,f,g,y;', 'updateEnemies(e,t){survivorCardTick(this);survivorRegionalTick(this);capsuleLifeTick(this);capsuleExpire(this);survivorTickAilments(this);if(this.survivorRunes)survivorRuneTick(this);var c,u,h,m,f,g,y;')
     source = replace_once(source, 'for(const p of this.enemies){if(p.dead){p.updateView', 'for(const p of this.enemies){if(!p.dead&&p.mobSight>this.time)survivorMobReveal(this,p);if(p.dead){p.updateView')
     # The ordinary AI gets one eligibility check before the basic attack commits.
     ordinary = json.loads((ROOT / "scripts/survivor-ordinary-skills.json").read_text())["monsters"]
@@ -2183,11 +2189,11 @@ function survivorOriginalMvpBrain(enemy){
          'this.slots=e.slots.filter(i=>we[i]&&survivorRenewalAllowed(i)),'
          'this.passives=new Map((e.passives??[]).filter(([id])=>survivorRenewalAllowed(id))),'
          'this.passiveRank=new Map((e.passiveRank??[]).filter(([id])=>survivorRenewalAllowed(id)))'),
-        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'this.capsuleBuffs=e.capsuleBuffs??{};this.capsuleLifeStep=e.capsuleLifeStep??0;survivorEquipLoadoutPassives(this);survivorEquipEntryAttacks(this);survivorEquipLoadoutSupports(this);this.recomputeStats();survivorStartBuffs(this);this.survivorBossWarnings?.clear();this.runeState=e.runeState;survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);survivorRestoreField(this,e.survivorActiveField);survivorRestoreAttackElements(this,e.survivorAttackElements);this.survivorHindsightChoice=e.survivorHindsightChoice;this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
+        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'this.capsuleUntil=e.capsuleUntil;this.capsuleBuffs=e.capsuleBuffs??{};this.capsuleLifeStep=e.capsuleLifeStep??0;survivorEquipLoadoutPassives(this);survivorEquipEntryAttacks(this);survivorEquipLoadoutSupports(this);this.recomputeStats();survivorStartBuffs(this);this.survivorBossWarnings?.clear();this.runeState=e.runeState;survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);survivorRestoreField(this,e.survivorActiveField);survivorRestoreAttackElements(this,e.survivorAttackElements);this.survivorHindsightChoice=e.survivorHindsightChoice;this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
         ('this.time=e.time,this.level=e.level', 'this.time=e.time,this.survivorLastCast=Object.fromEntries(Object.entries(e.survivorLastCast??{}).filter(([,v])=>Number.isFinite(v)&&v>=0&&v<=this.time)),renewalRestoreAttackRecovery(this,e.survivorAttackReadyAt,e.survivorSupportReadyAt),this.level=e.level'),
         ('r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)', 'survivorApplyNativeSkillRank(this,r);r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)'),
         ('return{v:1,savedAt:Date.now(),stage:this.stageId',
-         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition,survivorRolls:this.survivorRolls,capsuleBuffs:this.capsuleBuffs,capsuleLifeStep:this.capsuleLifeStep}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorSupportReadyAt>this.time?{survivorSupportReadyAt:this.survivorSupportReadyAt}:{}),...(this.runeState?{runeState:{...this.runeState}}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
+         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition,survivorRolls:this.survivorRolls,capsuleUntil:this.capsuleUntil,capsuleBuffs:this.capsuleBuffs,capsuleLifeStep:this.capsuleLifeStep}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorSupportReadyAt>this.time?{survivorSupportReadyAt:this.survivorSupportReadyAt}:{}),...(this.runeState?{runeState:{...this.runeState}}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
         ('(1-k.left/Math.max(.01,k.total)).toFixed(3)',
          '(Number.isFinite(k.left)?1-k.left/Math.max(.01,k.total):0).toFixed(3)'),
         ('M.querySelector(".bt").textContent=E?"":String(Math.ceil(k.left))',
@@ -3183,7 +3189,7 @@ try{
     for actor in ("stats","game.stats"):
         expr = "survivorRenewalValue(skill.fixed,rank)*("+actor+".ext?.renewalLoadout?.castHeal?.fixedCastRate??1)"
         source = replace_once(source, expr, "Math.max(0,survivorRenewalValue(skill.fixed,rank)-("+actor+".ext?.renewalLoadout?.castHeal?.fixedMs??0))*("+actor+".ext?.renewalLoadout?.castHeal?.fixedCastRate??1)")
-    source = replace_once(source, "function survivorRenewalStats(game, stats) {", "function survivorRenewalStats(game, stats) { capsuleApplyBuffs(game,stats);")
+    source = replace_once(source, "function survivorRenewalStats(game, stats) {", "function survivorRenewalStats(game, stats) { capsuleApplyBuffs(game,stats);capsuleProcStats(game,stats,traitBonuses);")
     source += "\nconst baseGear=" + json.dumps(prizes,ensure_ascii=False) + ";\n"
     source += "const capsuleNotes=" + json.dumps({k:v[0] for k,v in capsule_info.items()},ensure_ascii=False) + ";\n"
     source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import {baseGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
@@ -3769,14 +3775,15 @@ for (const [id, node] of Object.entries(Js)) {
         for item_id, item in asset_catalog.get(category, {}).items():
             if item_id in twro_names and isinstance(item, dict):
                 item["name"] = twro_names[item_id]
-    # Use the existing local category artwork until individual art is available.
-    capsule_icons = {"頭上":2220, "頭中":2201, "頭下":2268, "披肩":2501,
-                     "盾牌":2101, "靴子":2401, "鎧甲":2301}
+    capsule_art = json.loads((client / "assets/capsule/catalog.json").read_text())
     for prize in prizes:
         key = str(prize["id"])
-        icon = asset_catalog["items"][str(capsule_icons.get(prize["slot"],2601))]
-        entry = asset_catalog["items"].setdefault(key, {k:icon[k] for k in ("icon","art") if k in icon})
-        entry.update(name=prize["name"], slots=prize["sockets"])
+        art = capsule_art[key]
+        entry = asset_catalog["items"].setdefault(key, {})
+        entry.update(name=prize["name"], slots=prize["sockets"], icon=f"capsule/{key}.png",
+                     art=f"capsule/{key}_art.png")
+        if "m" in art and "f" in art:
+            asset_catalog["equipment"]["headgear"][key] = {sex:art[sex] for sex in ("m","f")}
     # Equipment descriptions report base values only; dynamic bonuses belong to the equipped-stat UI.
     # Do not advertise original script effects that the Survivor engine may not implement.
     starter_stats = STARTER_STATS
@@ -3810,6 +3817,8 @@ for (const [id, node] of Object.entries(Js)) {
                 row.get("Locations", {}).get(key) for key in ("Head_Mid", "Head_Low", "Both_Accessory", "Right_Accessory", "Left_Accessory")):
             description.append("不可精煉。")
         if str(item_id) in capsule_info:
+            if "item" not in capsule_art[str(item_id)]:
+                description.append("台服原圖待補，目前使用暫代圖示。")
             description.append(capsule_info[str(item_id)][0])
             description.append("轉蛋普通版 · 部分套裝、技能與觸發效果尚未開放。")
         if str(item_id) in regional_notes:

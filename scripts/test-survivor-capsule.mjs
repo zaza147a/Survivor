@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {baseGear} from "./survivor-tw-gacha.mjs";
-import {capsulePrize,capsuleDraw,capsuleToggle,capsuleConsume,capsuleDropFactor,
+import {capsuleOnHit,capsuleExpire,capsulePrize,capsuleDraw,capsuleToggle,capsuleConsume,capsuleDropFactor,
   capsuleSlotAllowed,capsuleApplyBuffs,capsuleLifeTick,capsuleGearEffects} from "./survivor-capsule.mjs";
 import {rollRenewalDrops} from "./survivor-renewal-drops.mjs";
 
@@ -13,7 +13,7 @@ test("every per-mille bucket and exact boundaries",()=>{
     const key=capsulePrize(i/1000);
     counts[key]=(counts[key]??0)+1;
   }
-  assert.deepEqual(counts,{"頭獎":5,1001256:5,23926:15,23436:50,gum:100,exp:150,drop:125,power:275,life:275});
+  assert.deepEqual(counts,{"頭獎":5,1001256:5,23926:15,23436:50,gum:100,exp:150,drop:125,clear:1,dawn:1,master:10,power:269,life:269});
 });
 test("all targets are selectable, socketed and protected",()=>{
   for(const item of baseGear){
@@ -82,4 +82,43 @@ test("slot, set, refinement and trait thresholds",()=>{
   assert.equal(fx(400710).rates.meleeDamage,28);
   assert.equal(fx(450355).extra.matk,200);
   assert.equal(fx(450356).extra.atk,200);
+});
+
+test("number balls accumulate without pity or consumption",()=>{
+  let w=wallet;
+  for(const [key,roll] of [["clear",.45],["dawn",.451],["master",.452]]){
+    w=capsuleDraw(w,400401,10,create,()=>roll).wallet;
+    assert.equal(w.capsuleState.bag[key],10);
+    assert.throws(()=>capsuleToggle(w,key));
+  }
+  assert.equal(w.capsuleState.misses,30);
+  assert.deepEqual(capsuleConsume(w).wallet.capsuleState.bag,{clear:10,dawn:10,master:10});
+});
+
+test("refined procs refresh, expire and never reapply on secondary hits",()=>{
+  const c=fx(470187,480149);
+  assert.equal(c.affinity.damageClass.boss,12);
+  assert.equal(c.extra.cooldowns.SR_LIONSHOWL,-8000);
+  const {extra}=capsuleGearEffects({},[{inst:{itemId:470187,refine:13}}],{});
+  let refresh=0;
+  const g={time:4,stats:{ext:{renewalLoadout:{capsuleProcs:extra.procs}}},recomputeStats(){refresh++}};
+  const hit={survivorAttackKind:"weapon"};
+  capsuleOnHit(g,{...hit,survivorSecondary:true},10,()=>0);
+  capsuleOnHit(g,hit,10,()=>.03);
+  assert.equal(refresh,0);
+  capsuleOnHit(g,hit,10,()=>.02);
+  assert.equal(g.capsuleUntil.beast,14);
+  g.time=8;capsuleOnHit(g,hit,10,()=>0);
+  assert.equal(g.capsuleUntil.beast,18);
+  g.time=18;capsuleExpire(g);
+  assert.equal(refresh,3);
+  assert.equal(g.capsuleUntil.beast,undefined);
+});
+test("shadow spell level and cloak refinement are separate conditions",()=>{
+  const worn=[{inst:{itemId:480175,refine:13}}];
+  const a=capsuleGearEffects({capsuleShadow:9},worn,{});
+  const b=capsuleGearEffects({capsuleShadow:10},worn,{});
+  assert.equal(a.extra.autoStorm,true);
+  assert.equal(b.extra.matk-a.extra.matk,150);
+  assert.equal(b.extra.pen.mdefClass.all,15);
 });

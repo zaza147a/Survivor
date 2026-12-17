@@ -4,13 +4,26 @@ export const capsuleSupplies = Object.freeze({
   exp:"提要經驗值倍增書", drop:"掉寶率倍增糖", gum:"超黏掉寶率倍增糖", power:"戰鬥藥", life:"小型生命水"
 });
 
+export const capsuleBalls=Object.freeze({
+  clear:["清澈","01","#009cad","#9ffff6"],
+  dawn:["黎明","02","#e86d2e","#ffe18c"],
+  master:["大師","03","#7646ce","#e3bcff"]
+});
+function capsuleBall(key){
+  const [name,number,dark,light]=capsuleBalls[key];
+  const badge=document.createElement("span");
+  badge.textContent=number;
+  badge.setAttribute("aria-label",name+"號碼球");
+  badge.style.cssText="display:inline-grid;place-items:center;width:35px;height:35px;border-radius:50%;margin:3px 6px 3px 0;font:bold 13px/1 system-ui;color:#202840;background:radial-gradient(circle at 26% 20%,#fff 2%,transparent 13%),radial-gradient(circle,#fff 42%,transparent 45%),radial-gradient(circle at 35% 25%,"+light+","+dark+" 62%,#182342);box-shadow:inset 0 -2px 3px #15294355,0 2px 3px #26448230";
+  return badge;
+}
 export const capsuleMaterials=Object.freeze({
   23436:"忽克連影子精煉鎚",23926:"忽克連高級影子精煉鎚",1001256:"伊美樂心臟能量碎片"
 });
 // Weights in tenths of one percent. Only the chosen prize has pity.
 export const capsuleTable=Object.freeze([
   ["頭獎",5],["1001256",5],["23926",15],["23436",50],["gum",100],
-  ["exp",150],["drop",125],["power",275],["life",275]
+  ["exp",150],["drop",125],["clear",1],["dawn",1],["master",10],["power",269],["life",269]
 ]);
 export function capsulePrize(roll){
   let limit=0;
@@ -409,7 +422,102 @@ export function capsuleGearEffects(character,equipped,traits){
       if(character.capsuleGarment2)group("damageElement",20);
     }
   }
+  if(has(470187)&&has(480149)){
+    group("damageClass",12,"boss");
+    add(extra.skills??={},"SR_LIONSHOWL",20*floor(ref(480149)/2));
+    add(extra.cooldowns??={},"SR_LIONSHOWL",ref(480149)>=12?-8000:-3000);
+  }
+  if(has(470187)&&card(4123)){
+    atk(50,0);group("damageClass",30,"boss");
+    add(extra.cooldowns??={},"SR_TIGERCANNON",-500);
+  }
+  if(has(480242)){
+    if(card(4568))magic(10+3*floor(ref(480242)/2),"wind");
+    if(card(4366)){magic(30,"ghost");group("magicDamageSize",15)}
+  }
+  if(has(480452)&&card(4145)){
+    group("damageClass",20,"boss");group("resistElement",50,"undead");group("resistElement",-30,"ghost");
+  }
+  if(has(480480)&&card(4647)){
+    extra.noSizeFix=true;group("resistElement",50,"dark");group("resistElement",-30,"fire");
+  }
+  if(has(470129)){
+    if(card(4435)){pct(0,5);group("magicDamageElement",5)}
+    if(card(4441)){
+      add(special,"smatk",10);group("magicDamageElement",10);
+      add(extra.skills??={},"AG_SOUL_VC_STRIKE",15);
+    }
+  }
+  if(has(470095)&&ref(470095)>=11){
+    add(extra.cooldowns??={},"WL_HELLINFERNO",-2000);
+    add(extra.cooldowns??={},"WL_CRIMSONROCK",-1000);
+  }
+  if(ref(480154)>=12){
+    add(extra.cooldowns??={},"WL_HELLINFERNO",-1000);
+    add(extra.cooldowns??={},"WL_CRIMSONROCK",-1000);
+  }
+  if(has(480480)&&has(18975)){
+    add(extra.skills??={},"SC_FATALMENACE",30*floor(ref(18975)/3));
+    add(extra.skills??={},"RK_IGNITIONBREAK",20*floor(ref(18975)/3));
+  }
+  if(has(480452)&&has(18983)){
+    for(const skill of ["LG_BANISHINGPOINT","LG_CANNONSPEAR"])add(extra.skills??={},skill,15*floor(ref(18983)/3));
+    add(extra.cooldowns??={},"LG_CANNONSPEAR",-700*floor(ref(18983)/13));
+  }
+  if(has(480175)){
+    extra.autoStorm=ref(480175)>=11;
+    if(character.capsuleShadow===10){
+      atk(0,150);group("magicDamageElement",10);
+      if(ref(480175)>=13)add(pen.mdefClass??={},"all",15);
+    }
+  }
+  const procs={beast:ref(470187)>=13,bishop:ref(470129)>=13,tiger:has(470187)&&card(4123),
+    revenge:has(480269)&&card(4457),mind:has(480270)&&card(4457)};
+  if(Object.values(procs).some(Boolean))extra.procs=procs;
   return {flat,rates,stats,special,extra,affinity};
+}
+
+// Values in seconds. Each new proc refreshes its own deadline.
+export function capsuleOnHit(game,hit,damage,random){
+  const fx=game.stats?.ext?.renewalLoadout?.capsuleProcs;
+  if(!fx||damage<=0||hit.survivorSecondary||hit.final||hit.survivorRightLanded===false)return;
+  const weapon=hit.survivorAttackKind==="weapon"||(!hit.survivorAttackKind&&hit.src===game.basicAttack&&!hit.part);
+  const magic=hit.survivorAttackKind==="magic";
+  let refresh=false;
+  for(const [key,ok,chance] of [["beast",weapon,.03],["bishop",magic,.03],["tiger",weapon,.03],["revenge",weapon,.02],["mind",magic,.02]]){
+    if(!fx[key]||!ok||random()>=chance)continue;
+    (game.capsuleUntil??={})[key]=game.time+10;
+    refresh=true;
+  }
+  if(refresh)game.recomputeStats();
+}
+export function capsuleExpire(game){
+  if(!game.capsuleUntil)return;
+  let refresh=false;
+  for(const [key,end] of Object.entries(game.capsuleUntil)){
+    if(end>game.time)continue;
+    delete game.capsuleUntil[key];refresh=true;
+  }
+  if(refresh)game.recomputeStats();
+}
+export function capsuleProcStats(game,stats,traitFn){
+  const ctx=stats.ext?.renewalLoadout;
+  if(!ctx||!game.capsuleUntil)return;
+  const active=k=>game.capsuleUntil[k]>game.time&&ctx.capsuleProcs?.[k];
+  const traits={...ctx.traits},rates={...ctx.damageRates},affinity={...ctx.affinityRates};
+  const values={...ctx.traitValues};
+  if(active("beast")){values.POW+=10;rates.atkRate+=15}
+  if(active("bishop")){values.SPL+=10;rates.matkRate+=15}
+  if(active("tiger")){stats.str+=30;rates.atkRate+=20}
+  if(active("revenge"))affinity.damageClass={...affinity.damageClass,boss:(affinity.damageClass.boss??0)+20};
+  if(active("mind")){
+    affinity.magicDamageClass={...affinity.magicDamageClass,boss:(affinity.magicDamageClass.boss??0)+20};
+    affinity.magicAttackElement={...affinity.magicAttackElement};
+    capsuleMerge(affinity.magicAttackElement,{fire:30,water:30,ghost:30});
+  }
+  const old=traitFn(null,ctx.traitValues);
+  for(const [k,n] of Object.entries(traitFn(null,values)))traits[k]+=n-old[k];
+  stats.ext.renewalLoadout={...ctx,traits,traitValues:values,damageRates:rates,affinityRates:affinity};
 }
 
 // The wallet writer also updates the shared inventory index. Verify persistence
@@ -431,7 +539,9 @@ function capsuleStart(game){
   if(used.power){game.recomputeStats();game.hp=Math.min(game.hp,game.stats.maxHp)}
 }
 function capsuleTown(){
-  if(document.getElementById("mvp-machine"))return;
+  const existing=document.getElementById("mvp-machine");
+  if(existing?.open)return;
+  existing?.remove();
   const panel=document.createElement("dialog");
   panel.id="mvp-machine";
   panel.style.cssText="width:min(500px,90vw);max-height:85dvh;overflow:auto;border:2px solid #94abdf;border-radius:18px;padding:20px;color:#263760;background:#f5f8ff;font:16px/1.6 system-ui";
@@ -450,7 +560,7 @@ function capsuleTown(){
   <div data-actions style="display:flex;justify-content:space-between"></div>
   <div role="status" style="color:#7c4600;font-weight:bold"></div>
   <hr><strong>補給袋 · 點選備用，再點取消</strong>
-  <div data-bag></div><small>勾選後每場單人遠征各消耗 1 件，直到取消或用完。掉寶道具二選一。離線每場另扣經驗書和掉寶糖。<hr>材料收藏 · 暫不開放使用，副獎無保底</small><div data-material></div>`;
+  <div data-bag></div><small>勾選後每場單人遠征各消耗 1 件，直到取消或用完。掉寶道具二選一。離線每場另扣經驗書和掉寶糖。<hr>材料收藏 · 暫不開放使用，副獎無保底</small><div data-material></div><hr><strong>號碼球收藏</strong><div data-balls></div>`;
   const el=q=>panel.querySelector(q), select=el("select"), status=el('[role=status]');
   const grouped=new Map();
   select.add(new Option("請選擇頭獎",""));
@@ -469,7 +579,7 @@ function capsuleTown(){
       capsuleSave(wallet);
       const totals={};
       for(const key of results)totals[key]=(totals[key]??0)+1;
-      return Object.entries(totals).map(([key,v])=>(capsuleSupplies[key]??capsuleMaterials[key]??key+" "+select.selectedOptions[0].textContent)+" × "+v).join("、");
+      return Object.entries(totals).map(([key,v])=>(capsuleSupplies[key]??capsuleMaterials[key]??capsuleBalls[key]?.[0]??key+" "+select.selectedOptions[0].textContent)+" × "+v).join("、");
     });
     el("[data-actions]").append(b);
     return [n,b];
@@ -482,13 +592,25 @@ function capsuleTown(){
     el("progress").value=state.misses??0;
     el("[data-detail]").textContent=item?item.slot+" · Lv."+(item.level??1)+" · "+item.jobs+" · "+capsuleNotes[item.id]:"";
     for(const [cost,b] of buttons)b.disabled=!item||cost>n;
-    el("[data-material]").innerText=Object.entries(capsuleMaterials).map(([id,n])=>n+" × "+(state.bag?.[id]??0)+" · "+capsuleOdds(id)).join("\n");
+    if(item)el("[data-detail]").prepend(capsuleIcon(item.id));
+    const materials=el("[data-material]");materials.replaceChildren();
+    for(const [id,n] of Object.entries(capsuleMaterials)){
+      const row=document.createElement("div");
+      row.append(capsuleIcon(id),n+" × "+(state.bag?.[id]??0)+" · "+capsuleOdds(id));materials.append(row);
+    }
+    const balls=el("[data-balls]");balls.replaceChildren();
+    for(const [key,[label]] of Object.entries(capsuleBalls)){
+      const row=document.createElement("div");
+      row.append(capsuleBall(key),label+" × "+(state.bag?.[key]??0)+" · "+capsuleOdds(key));
+      balls.append(row);
+    }
     const bag=el("[data-bag]");bag.replaceChildren();
     for(const [key,label] of Object.entries(capsuleSupplies)){
       const b=document.createElement("button"),qty=state.bag?.[key]??0;
       b.disabled=!qty;b.style.width="100%";
       b.setAttribute("aria-pressed",String(!!state.ready?.[key]));
       b.textContent=(state.ready?.[key]?"✓ ":"")+label+" × "+qty+" · "+capsuleOdds(key)+" · "+effects[key];
+      b.prepend(capsuleIcon(({exp:12411,drop:12210,gum:12412,power:12791,life:14534})[key]));
       b.onclick=()=>perform(()=>{capsuleSave(capsuleToggle(Pt(),key));return ""});
       bag.append(b);
     }
@@ -503,4 +625,11 @@ function capsuleTown(){
   panel.onclose=()=>panel.remove();
   panel.onkeydown=e=>e.stopPropagation();
   document.body.append(panel);refresh();panel.showModal();
+}
+
+function capsuleIcon(id){
+  const img=document.createElement("img");
+  img.alt="";img.width=24;img.height=24;img.style.cssText="vertical-align:middle;margin-right:5px;image-rendering:pixelated";
+  img.src="assets/capsule/"+id+".png";
+  return img;
 }
