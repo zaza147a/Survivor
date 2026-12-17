@@ -122,8 +122,7 @@ function aspectRank(card,order){
   return rank<0?Infinity:rank;
 }
 
-// Each skill normally offers just one upgrade. Compare each card against its
-// own list, restricting candidates when stars or manual skill order won first.
+// Compare every variant of the preferred skill before falling back to other skills.
 export function pickSkillUpgrade(cards,preferred,rules,legacy,idOf){
   let best=preferred,rank=Infinity;
   for(const card of cards){

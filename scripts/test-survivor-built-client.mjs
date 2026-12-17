@@ -2158,6 +2158,60 @@ function verifyChestPool(){
   }finally{q.setChestUi(null);game.destroy()}
 }
 
+function verifySameSkillHand(){
+  const c=q.survivorPreviewCharacter("swordsman");
+  const game=new q.Is(app,q.Oc(c),{},{...q.yg(c),survivorAttackRanks:{magnum:10}},events,"prontera");
+  const id="magnum",job=game.classDef.id;
+  const rules={[id]:{cap:null,aspects:["area","dmg"]}};
+  const prefs={skillRules:{[job]:rules},priorities:{[job]:[id]}};
+  try{
+    q.setChestUi({preferences:prefs});
+    game.addWeapon(id,false);
+    const weapon=game.weapons.find(w=>w.id===id);
+    game.banished.add(game.basicAttack);
+    for(const card of game.freshChoices())game.banished.add(card.id);
+    const rank=weapon.rank;
+    const check=hand=>{
+      assert.equal(hand.length,3);
+      assert.ok(hand.every(c=>c.id===id&&!c.isNew&&c.rank===rank+1));
+      assert.equal(new Set(hand.map(c=>c.upgrade.aspect)).size,3);
+    };
+    for(let i=0;i<50;i++)check(game.rollChoices());
+    const hand=game.rollChoices();
+    check(game.rerollDeck(hand));
+    const rerolled=game.rerollCard(hand[0],hand);
+    assert.ok(rerolled);
+    check([rerolled,...hand.slice(1)]);
+    assert.equal(game.upBanned.size,0,"drawing must not ban future cards");
+    assert.deepEqual(game.rollChoices(()=>false),[]);
+    assert.equal(weapon.rank,rank);
+    const parts=c=>c.upgrade.parts??[c.upgrade];
+    const priority=hand[2].upgrade.aspect;
+    rules[id].aspects=[priority];
+    const chosen=q.survivorChooseLevelCard(game,hand);
+    assert.ok(parts(chosen).some(p=>p.aspect===priority));
+    game.pendingLevelUps=1;
+    game.choose(chosen);
+    assert.equal(weapon.rank,rank+1);
+    const next=game.rollChoices();
+    const single={...next[0],rarity:0};
+    next[0]=single;
+    const blocked=single.upgrade.aspect;
+    const replacement=game.banishUpgrade(single,next);
+    assert.ok(replacement);
+    assert.ok(!parts(replacement).some(p=>p.aspect===blocked));
+    for(const option of game.rollChoices())assert.ok(!parts(option).some(p=>p.aspect===blocked));
+    next[0]=replacement;
+    game.banished.delete(game.basicAttack);
+    game.banishCard(next[0],next);
+    assert.equal(next.length,3);
+    assert.ok(next.every(card=>card.id!==id));
+    assert.equal(game.rollChoices(card=>card.id===game.basicAttack).length,3);
+    console.log("SAME_SKILL_HAND_OK",id,hand.map(c=>c.upgrade.aspect));
+  }finally{q.setChestUi(null);game.destroy()}
+}
+verifySameSkillHand();
+
 function verifyCastSettings(){
   const c=q.survivorPreviewCharacter("swordsman");c.level=99;
   const create=()=>new q.Is(app,q.Oc(c),{},{...q.yg(c),survivorAttackRanks:{bash:10,magnum:10},

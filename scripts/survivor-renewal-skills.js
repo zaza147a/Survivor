@@ -230,6 +230,42 @@ function survivorResolveSpread(game,src,{kind,scale,basic,origins}) {
   }
 }
 function survivorLevelCard(game,id) { return !!id && (id === game.basicAttack || survivorAttackCard(id)); }
+// A skill keeps its original draw weight regardless of how many aspects it has.
+// Exclude primaries only for this hand. Permanent bans still apply to every roll.
+function survivorRollVariant(game,weapon,hand,rarity){
+  const roll=blocked=>rarity===undefined?weapon.rollUpgrade(game,blocked):weapon.rollTower(rarity,game,blocked);
+  const used=hand.filter(card=>card.id===weapon.id&&card.upgrade).map(card=>V8(card.upgrade));
+  if(!used.length)return roll();
+  const blocked=new Set([...(game.upBanned.get(weapon.id)??[]),...used]);
+  return roll(blocked)??roll();
+}
+
+function survivorLevelChoices(game,accept=()=>true,keep=[]){
+  const hand=[...keep];
+  const allowed=card=>survivorLevelCard(game,card.id)&&accept(card);
+  const fresh=game.freshChoices().filter(card=>allowed(card)&&!hand.some(other=>other.id===card.id));
+  // Preserve the first unlock slot. An unlearned skill may only appear once.
+  if(!hand.length&&fresh.length){
+    const start=fresh.findIndex(card=>card.id===game.classDef.start);
+    hand.push(start>=0&&!game.slots.length?fresh.splice(start,1)[0]:game.takeChoice(fresh));
+  }
+  while(hand.length<3){
+    const pool=[...fresh,...game.upgradeChoices(hand).filter(allowed)];
+    if(!pool.length)break;
+    const distinct=pool.filter(card=>!hand.some(other=>other.id===card.id&&
+      (!card.upgrade||!other.upgrade||V8(card.upgrade)===V8(other.upgrade))));
+    const chosen=game.takeChoice(distinct.length?distinct:pool);
+    hand.push(chosen);
+    if(chosen.isNew)fresh.splice(fresh.indexOf(chosen),1);
+  }
+  return hand.sort((a,b)=>Number(b.isNew)-Number(a.isNew));
+}
+
+function survivorRefreshBannedCards(game,hand){
+  const keep=hand.filter(card=>!game.banished.has(card.id)&&
+    (!card.upgrade||!(card.upgrade.parts??[card.upgrade]).some(part=>game.upBanned.get(card.id)?.has(V8(part)))));
+  if(keep.length!==hand.length)hand.splice(0,hand.length,...survivorLevelChoices(game,undefined,keep));
+}
 function survivorAllowedUpgrade(upgrade,weapon){
   const allowed=weapon?.survivorCardAspects;
   return (upgrade.parts??[upgrade]).every(part=>part.aspect!=="pierce"&&part.effect!=="survivorSplash"&&

@@ -1662,6 +1662,10 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 's.tier&&BL(s.affixes)', 's.tier&&survivorValidAffixes(s.affixes,s.quality??0)')
     source = 'import {renewalAffixStats as survivorValidateAffixes} from "./survivor-renewal-stats.mjs";\n' + source
     source += '\nfunction survivorValidAffixes(affixes,quality){return survivorValidateAffixes(affixes,quality)!==null;}\n'
+    source = replace_section(source, 'rollChoices(){const e=this.upgradeChoices()', 'upgradeChoices(){const e=[];',
+                             'rollChoices(accept){return survivorLevelChoices(this,accept)}')
+    source = replace_section(source, 'const s=[...this.freshChoices(),...this.upgradeChoices()]', '}canBanishUpgrade(e)',
+                             'survivorRefreshBannedCards(this,t);return true')
     # Keep the client on its local guest save path and skip server-only actions.
     replacements = (
         # Restore original starter weapon base values without map-tier scaling.
@@ -1754,9 +1758,8 @@ function survivorOriginalMvpBrain(enemy){
          'e*=survivorSkinTemperMultiplier(this.stats,element,survivorNormal)*survivorFaithResistance(this.stats,element);if(t?.survivorProvoke?.until>this.time)e*=1+t.survivorProvoke.attack;if(survivorEsEffectActive(this,t,"ro_sl_ske"))e*=4;}'),
         ('damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;',
          'damageEnemy(e,t,s){var M,E,$;s=coffeePrimaryHit(this,s);if(e.dead||e.removed||e.hiddenUntil>this.time)return;s=survivorBasicElementOverride(this,s);if(!s.final)t*=survivorMonkSpiritDamage(this,s.src)*survivorAlchemistSpiritDamage(this,s.src)*survivorExpandedSpiritDamage(this,s.src);const survivorAccuracy=survivorBasicAccuracy(this,e,t,s);if(survivorAccuracy?.landed===false){if(this.fxRoom?.())this.addFx(hd(ze("fx_miss",e.x,e.y-50,{add:!1,ms:600}),50));return;}if(survivorAccuracy){s={...s,survivorCritical:survivorAccuracy.critical,survivorRightLanded:survivorAccuracy.rightLanded,element:survivorEndowedWeaponElement(this,s.element)};if(survivorAccuracy.triple)survivorMonkComboAdvance(this,"ro_mo_tripleattack");if(this.classDef.id==="gunslinger")t+=survivorGunslingerAttackBonus(this,e);t*=survivorAccuracy.profile.multiplier;t*=survivorPoisonReactBoost(this,e,ge);t*=1+(this.stats.ext?.renewalOverthrust??0)/100;}t*=survivorKihopMultiplier(this,s);if(!s.final&&!s.survivorFireExtra&&!s.survivorEquipmentProc)t+=this.stats.ext?.songDissonance??0;t*=survivorFieldDamageMultiplier(this.stats,s.element,s.final);survivorMagnumHit(this,e,t,s);'),
-        # Filter an automatic redraw before sampling, so an exhausted build never loops.
-        ('rollChoices(){const e=this.upgradeChoices(),t=this.freshChoices(),',
-         'rollChoices(accept=()=>true){const e=this.upgradeChoices().filter(card=>survivorLevelCard(this,card.id)&&accept(card)),t=this.freshChoices().filter(card=>survivorLevelCard(this,card.id)&&accept(card)),'),
+        ('upgradeChoices(){const e=[];', 'upgradeChoices(hand=[]){const e=[];'),
+        ('const s=t.rollUpgrade(this);s&&e.push', 'const s=survivorRollVariant(this,t,hand);s&&e.push'),
         ('this.banished.has(t.id)||coffeeBlocksUpgrade(this,t.id)',
          'this.banished.has(t.id)||survivorBanned(this,t.id)||coffeeBlocksUpgrade(this,t.id)'),
         ('this.banished.has(t)||coffeeBlocksUpgrade(this,t)',
@@ -1765,7 +1768,15 @@ function survivorOriginalMvpBrain(enemy){
          '!this.skillLevel(s)&&!this.banished.has(s)&&!survivorBanned(this,s)&&e.push'),
         ('return this.basicAttack&&Tj(this.basicAttack)&&e.push(this.basicAttack),coffeeDeities(this,e)',
          'return this.basicAttack&&Tj(this.basicAttack)&&e.push(this.basicAttack),coffeeDeities(this,e).filter(id=>!survivorBanned(this,id))'),
-        ('s.length||s.push(X8),s.sort((i,r)=>Number(r.isNew)-Number(i.isNew))', 's.sort((i,r)=>Number(r.isNew)-Number(i.isNew))'),
+        ('rerollCard(e){if(', 'rerollCard(e,hand=[]){if('),
+        ('const o=t.rollUpgrade(this);return o?', 'const o=survivorRollVariant(this,t,hand.filter(card=>card!==e));return o?'),
+        ('a.rerollCard(c);', 'a.rerollCard(c,e);'),
+        ('banishUpgrade(e){if(', 'banishUpgrade(e,hand=[]){if('),
+        ('const i=t.rollTower(e.rarity,this);', 'const i=survivorRollVariant(this,t,hand.filter(card=>card!==e),e.rarity);'),
+        ('const m=a.banishUpgrade(c);m&&(e[u]=m),n(e,m?[u]:[])',
+         'const m=a.banishUpgrade(c,e);if(m){e[u]=m;survivorRefreshBannedCards(a,e)}n(e,m?[u]:[])'),
+        ('const m=a.banishCard(c,e);m?e[u]=m:e.splice(u,1),e.length||',
+         'a.banishCard(c,e);const m=e[u];e.length||'),
         ('choose(e){if(this.hand=null,e.id==="potion")',
          'choose(e){this.hand=null;if(e&&survivorLevelCard(this,e.id)&&(!e.upgrade||survivorAllowedUpgrade(e.upgrade,this.weapons.find(w=>w.id===e.id)))){if(e.id==="potion")'),
         ('coffeePassiveLearn(this,e.id);this.pendingLevelUps--',
@@ -2501,6 +2512,13 @@ try{
     # The retired smith's multiplier and rank-based ore descriptions have no callers.
     source = re.sub(r'"(?:Refinado \+\{n\}: ×\{m\}|Refina (?:cualquier pieza|armas|armaduras)[^"]*)":"[^"]*",', '', source)
     source = renewal_damage_engine(source)
+    # A temporary exclusion set lets sibling cards offer different upgrades.
+    source = replace_once(source, 'rollUpgrade(e){const a=XP()', 'rollUpgrade(e,blocked){const a=XP()')
+    source = replace_once(source, 'n=e==null?void 0:e.upBanned.get(this.id);if(a<ml)',
+                          'n=blocked??e?.upBanned.get(this.id);if(a<ml)')
+    source = replace_once(source, 'rollTower(e,a){return this.withDmgSpeed(', 'rollTower(e,a,blocked){return this.withDmgSpeed(')
+    source = replace_once(source, 'qw.includes(this.id),a==null?void 0:a.upBanned.get(this.id),a))',
+                          'qw.includes(this.id),blocked??a?.upBanned.get(this.id),a))')
     # The manifest stores both body sets and equipment overlays under bard.
     source = replace_once(source, 'function kP(t){return t.endsWith("_peco")',
                           'function kP(t){if(t==="dancer")return "bard";return t.endsWith("_peco")')
