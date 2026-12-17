@@ -6,7 +6,7 @@
   const effects={
     dmg:["獨立增傷 %",(s,v)=>extra(s,"artifactDamage",v/100)],
     crit:["暴擊率 %",(s,v)=>s.critChance+=v/100],
-    critical:["暴擊傷害 %",(s,v)=>{s.critMult+=v/100;extra(s,"runCritical",v)}],
+    critical:["暴擊傷害 %",(s,v)=>{const n=Math.min(v,Math.max(0,200-(s.ext.runCritical??0)));s.critMult+=n/100;extra(s,"runCritical",n)}],
     str:["STR",(s,v)=>s.str+=v],int:["INT",(s,v)=>s.int+=v],dex:["DEX",(s,v)=>s.dex+=v],
     cast:["變動詠唱速度 %",(s,v)=>s.castHaste+=v/100],
     hit:["HIT",(s,v)=>extra(s,"runHit",v)],
@@ -16,7 +16,7 @@
     regen:["每 5 秒回復 HP",(s,v)=>s.regen5+=v],
     speed:["移動速度 %",(s,v)=>s.speedMult+=v/100],
     zeny:["Zeny %",(s,v)=>s.zenyMult+=v/100],
-    drop:["掉寶率 %",(s,v)=>extra(s,"runDrop",v/100)],
+    drop:["掉寶率 %",(s,v)=>s.ext.runDrop=Math.min(1,Math.round(((s.ext.runDrop??0)*100+v)*100)/10000)],
     exp:["局內經驗 %",(s,v)=>s.expMult+=v/100],
     area:["範圍 %",(s,v)=>s.areaMult+=v/100],
     dodge:["閃避後 4 秒傷害 %",(s,v)=>extra(s,"dodgeDmg",v/100)],
@@ -29,12 +29,12 @@
       apply:(stats,points)=>{for(const [key,n] of values(points))effects[key][1](stats,n)},
       text:points=>values(points).map(([key,n,max])=>{
         const label=effects[key][0],unit=label.endsWith(" %")?"%":"";
-        return label.replace(" %","")+" +"+n+unit+"（上限 "+max+unit+"）";
+        return label.replace(" %","")+" +"+n+unit+(Number.isFinite(max)?"（上限 "+max+unit+"）":"");
       }).join(" · "),
       capped:points=>values(points).every(([,n,max])=>n>=max)
     };
   }
-  register("g_avarice","貪婪神器",2630,[["zeny",60,100],["drop",40,100]]);
+  register("g_avarice","貪婪神器",2630,[["zeny",60,Infinity],["drop",40,100]]);
   register("g_war","戰爭神器",1530,[["dmg",115,230],["crit",4,6]]);
   register("g_executioner","處刑神器",1413,[["dmg",100,200],["crit",10,15],["critical",14,20]]);
   register("g_might","力量神器",2629,[["dmg",100,200],["str",15,30],["hit",10,20]]);
@@ -54,7 +54,7 @@
       apply:(s,n)=>{for(const [key,v] of values(n))effects[key][1](s,v)},
       text:n=>values(n).map(([key,v,cap])=>{
         const label=effects[key][0],unit=label.endsWith(" %")?"%":"";
-        return label.replace(" %","")+" +"+v+unit+"（上限 "+cap+unit+"）";
+        return label.replace(" %","")+" +"+v+unit+(Number.isFinite(cap)?"（上限 "+cap+unit+"）":"");
       }).join(" · "),
       capped:n=>values(n).every(([,v,cap])=>v>=cap)
     });
@@ -64,10 +64,11 @@
   change("e_dodge","迴避靈藥",[["flee",100,60]]);
   change("p_discovery","掉寶藥水",[["drop",100,100]]);
   change("e_surprise","掉寶靈藥",[["drop",100,100]]);
-  change("b_plenty","豐收祝福",[["drop",100,100],["zeny",100,100]]);
+  change("b_plenty","豐收祝福",[["drop",100,100],["zeny",100,Infinity]]);
   change("p_cast","詠唱藥水",[["cast",100,100]]);
   change("e_cast","詠唱靈藥",[["cast",100,100]]);
   change("b_cast","詠唱祝福",[["cast",100,100]]);
   change("e_dot","中毒靈藥",[["poison",100,150]]);
-  change("e_critdmg","暴擊傷害靈藥",[["critical",100,100]]);
+  change("e_critdmg","暴擊傷害靈藥",[["critical",100,200]]);
+  xs.e_critdmg.range=[.06,.12];
 }

@@ -51,7 +51,7 @@ const survivorNativeDescriptions = {
   homunculus: "取得使用生命體相關技能的資格。",
   call_homunculus: "召喚生命體協助戰鬥。",
   summon_flora: "召喚植物型魔物。",
-  demonstration: "在指定地面投擲火煙瓶，持續造成傷害。",
+  demonstration: "向目標位置投擲火煙瓶，每秒造成火屬性傷害。延遲結束即可再次投擲，每瓶獨立計時。",
   potion_pitcher: "投擲藥水回復生命。",
   call_spirits: "聚集氣彈。",
   fury: "爆氣提升暴擊 7.5＋2.5 × 技能等級，持續 180 秒。",
@@ -3569,17 +3569,18 @@ function survivorPoisonFireField(game,weapon,skill,target,rank){
   const end=game.time+survivorRenewalValue(skill.duration,rank)/1000;
   const radius=(poison?48:80)*survivorAreaScale(game,weapon), interval=1;
   const fields=game.survivorPoisonFireFields??=new Map();
-  // One active field per skill, preventing repeated overlapping automatic casts.
-  if(fields.get(id)?.end>game.time)return false;
-  const field={x,y,end};fields.set(id,field);
+  // Fire bottles share casting delays but not ground-field lifetimes.
+  const key=poison?id:Symbol(id);
+  if(poison&&fields.get(key)?.end>game.time)return false;
+  const field={x,y,end};fields.set(key,field);
   if(game.fxRoom?.()){
     const fx=xt(poison?"str_venomsplasher":"str_firewall1",x,y,1,0,(end-game.time)*1000);
     if(fx)game.addFx(fx);
   }
   let nextPulseAt=game.time;
   const pulse=()=>{
-    if(fields.get(id)!==field)return;
-    if(game.time>=end-1e-8){fields.delete(id);return;}
+    if(fields.get(key)!==field)return;
+    if(game.time>=end-1e-8){fields.delete(key);return;}
     const mod=weapon.mod(game);
     for(const enemy of new Set(game.enemiesInRadius(x,y,radius))){
       if(enemy.dead||enemy.removed||enemy.hiddenUntil>game.time||Math.hypot(enemy.x-x,enemy.y-y)>radius)continue;
@@ -4084,7 +4085,7 @@ function survivorRenewalWeapon(id, skill, create) {
     if(skill.kind==="highSupport")return game.survivorRenewalBuffs?.get(id)?.until>game.time?null:{kind:"self",r:0};
     if(skill.kind==="heal"||skill.kind==="potionPitcher")
       return survivorNeedsHealing(game)?{kind:"self",r:0}:null;
-    if ((id==="demonstration"||id==="venom_dust")&&game.survivorPoisonFireFields?.get(id)?.end>game.time)return null;
+    if (id==="venom_dust"&&game.survivorPoisonFireFields?.get(id)?.end>game.time)return null;
     if (id==="chain_combo"||id==="combo_finish"){
       const e=game.priorityEnemies(10,weapon.reach(game)).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time));
       return e?{kind:"enemy",e}:null;

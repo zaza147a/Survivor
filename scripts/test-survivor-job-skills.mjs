@@ -4971,8 +4971,11 @@ test("all 309 Renewal entries classified; utility skills never create combat wea
        const weapon={id,rank,element:"neutral",mod:()=>({dmg:0})};
        const duration=id==="demonstration"?35+5*rank:5*rank;
        assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal[id],{e:target}),true);
-       assert.equal(game.survivorPoisonFireFields.get(id).end,duration);
-       assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal[id],{e:target}),false);
+       assert.equal([...game.survivorPoisonFireFields.values()][0].end,duration);
+       game.time=1.5;
+       const fire=id==="demonstration";
+       assert.equal(abilities.survivorRenewalAttack(game,weapon,renewal[id],{e:fire?outside:target}),fire);
+       assert.equal(game.survivorPoisonFireFields.size,fire?2:1);
        if(id==="venom_dust"){assert.equal(target.survivorPoisonEnd,18);assert.equal(boss.survivorPoisonEnd,undefined);}
        let iterations=0;
        while(queue.length){
@@ -4982,8 +4985,9 @@ test("all 309 Renewal entries classified; utility skills never create combat wea
        assert.equal(game.survivorPoisonFireFields.size,0);
        assert.equal(outside.hp,1000);
        if(id==="demonstration"){
-         assert.equal(hits.length,2*duration);
-         assert.ok(hits.every(row=>row.damage===100+20*rank&&row.hit.element==="fire"&&row.enemy!==outside));
+         assert.equal(hits.length,3*duration);
+         for(const enemy of [target,boss,outside])assert.equal(hits.filter(h=>h.enemy===enemy).length,duration);
+         assert.ok(hits.every(row=>row.damage===100+20*rank&&row.hit.element==="fire"));
        }else{
          assert.equal(hits.length,0);
          assert.equal(target.hp,1000-7*18*Math.ceil(duration/18));

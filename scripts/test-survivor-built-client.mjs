@@ -987,6 +987,35 @@ for(const {code} of Object.values(wiki.maps)){
 const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new q.be,canvas:document.createElement('canvas'),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
 const events=new Proxy({},{get:()=>()=>{}});
 
+function verifyRepeatedBottles(){
+  for(const rank of [1,2,3,4,5]){
+    const c=q.survivorPreviewCharacter("alchemist",["demonstration"]);c.level=99;
+    const load=q.yg(c);load.survivorAttackRanks={demonstration:rank};load.learned=["demonstration"];
+    const game=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:"moc_pryd06",finalId:"amon_ra"}},events,"pyramid");
+    try{
+      const boss=game.spawnBoss("amon_ra",game.player.x+40,game.player.y);
+      game.spawnHold=true;game.god=true;game.expNext=1e12;
+      if(!game.weapons.some(w=>w.id==="demonstration"))game.addWeapon("demonstration",false);
+      const hits=[],deal=game.damageEnemy.bind(game);
+      game.damageEnemy=(e,n,h)=>{
+        const before=e.hp;
+        const result=deal(e,n,h);
+        if(e===boss&&h.src==="demonstration")hits.push([game.time,before-e.hp]);
+        return result;
+      };
+      for(let i=0;i<360;i++){
+        boss.x=game.player.x+40;boss.y=game.player.y;boss.hp=boss.maxHp;game.tick(1/30);
+      }
+      const fields=game.survivorPoisonFireFields;
+      assert.ok(fields?.size>=3,"repeated throws Lv."+rank+" fields "+fields?.size);
+      assert.ok(hits.some(([,damage])=>damage>0));
+      const expected=[...fields.values()].reduce((n,f)=>n+Math.floor(game.time-f.end+35+5*rank+1e-7)+1,0);
+      assert.ok(Math.abs(hits.length-expected)<=1,"one pulse per active field per second");
+      console.log("BOTTLES_OK",rank,fields.size,hits.length,Math.max(...hits.map(h=>h[1])));
+    }finally{game.destroy()}
+  }
+}
+verifyRepeatedBottles();
 const artifactReport=auditArtifacts(q,app,events);
 if(process.env.SURVIVOR_ARTIFACT_AUDIT)writeFileSync(process.env.SURVIVOR_ARTIFACT_AUDIT,JSON.stringify(artifactReport,null,2));
 if(process.env.SURVIVOR_BUILT_SCOPE==="artifacts")process.exit(0);
