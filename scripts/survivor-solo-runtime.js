@@ -1041,6 +1041,43 @@ function survivorReadyClock(game,weapon){
   const total=Math.max(planned>0?interval:0,own>0?weapon.cdTotal||own:0,shared>0?span||shared:0,cast?.total??0);
   return {left,fraction: left>1e-9?Math.max(.001,Math.min(1,left/total)):cast?1:0};
 }
+function survivorBuffDescription(game,buff){
+ const id=buff.skill,s=survivorRenewal[id],text=buff.text?.trim();
+ if(text)return text;
+ if(!s)return we[id]?.name??Rs[id]?.name??id;
+ const w=game.weapons.find(v=>v.id===id);
+ const rank=w?survivorBaseSkillRank(game,w):Math.min(s.rank,game.loadout?.survivorSupportRanks?.[id]??game.loadout?.survivorPassiveRanks?.[id]??game.loadout?.survivorAttackRanks?.[id]??1);
+ const left=s.key==="ST_REJECTSWORD"?" · 反擊剩餘 "+(game.highReject??0)+" 次":"";
+ return survivorRenewalDescription(id,rank)+left;
+}
+function survivorBattleSkillTip(game,id){
+  const s=survivorRenewal[id],w=game.weapons.find(v=>v.id===id);
+  const rank=w?survivorBaseSkillRank(game,w):Math.min(s.rank,Math.max(1,game.loadout?.survivorPassiveRanks?.[id]??game.passiveRank?.get(id)??1));
+  const desc=survivorRenewalDescription(id,rank);
+  const icon=nl(game,id);
+  const rows=w?survivorTimingRows(game,w):[];
+  const type=game.stats.ext?.renewalLoadout?.weaponType;
+  if(s.key==="SC_FATALMENACE"){
+    const empowered=upperStacks(game,"ABC_ABYSS_DAGGER")>0||upperActive(game,"ABC_ABYSS_DAGGER");
+    rows.unshift(["目前武器的基礎倍率",rank*(empowered?150:120)+"% × "+(type==="Dagger"?2:1)]);
+  }
+  if(w){
+    const mod=w.mod(game),boost=(1+mod.dmg)*game.damageMultiplier()*(coffeeEffects(game,id)?.damage??1);
+    const aspects=w.survivorCardAspects?w.upgradeAspects():w.aspects();
+    if(aspects.includes("area")){
+      const area=(1+mod.area)*game.stats.areaMult-1;
+      if(Math.abs(area)>.005)rows.push(["範圍",go(area)]);
+    }
+    if(aspects.includes("targets")&&survivorExtraTargetCount(w,game)>0)rows.push(["目標數",1+survivorExtraTargetCount(w,game)]);
+    if(boost!==1)rows.push(["傷害加成",go(boost-1)]);
+    if(survivorSkillCanCrit(id))rows.push(["暴擊",go(game.stats.critChance+(mod.hit?.critBonus??0))]);
+  }
+  const upgrades=w?.upgradeSummary?.(game.skillMod(id,false))??[];
+  return '<div class="st-head">'+(icon?'<img src="'+icon+'">':'')+'<div><b>'+s.name+'</b><small>技能 Lv.'+rank+' · 局內 Lv.'+game.skillLevel(id)+'</small></div></div>'+
+   '<div class="st-desc">'+desc+'</div><div class="st-rows">'+rows.map(([k,v])=>'<span>'+k+'</span><b>'+v+'</b>').join("")+'</div>'+
+   (w&&survivorSpreadKind(game,{src:id})==="echo"?'<div class="st-note">魔力回響 · 0.35 秒後對周圍其他敵人造成 50% 傷害</div>':'')+
+   (upgrades.length?'<div class="st-sub">強化</div><ul class="st-hist">'+upgrades.map(v=>'<li class="'+(v.rarity>=0?zr[v.rarity].cls:"from-talent")+'">'+v.text+'</li>').join("")+'</ul>':'');
+}
 function survivorTimingRows(game,weapon){
   const format=seconds=>Number(seconds.toFixed(3))+" 秒";
   const interval=survivorUsesSupportChannel(weapon.id)?survivorSupportInterval:survivorActionInterval(game);
@@ -1062,7 +1099,7 @@ function survivorTimingRows(game,weapon){
   const independent=weapon.finalCooldown(game);
   const rows=[["技能等級","Lv "+rank],["施放類型",survivorUsesSupportChannel(weapon.id)?"獨立輔助（最短 0.3 秒）":"與普攻共用"]];
   if(skill.cost)rows.push(["AP 消耗",survivorRenewalValue(skill.cost,rank)]);
-  if(skill.gain)rows.push(["AP 回復","+"+survivorRenewalValue(skill.gain,rank)]);
+  if(skill.gain)rows.push(["AP 回復","+"+(survivorRenewalValue(skill.gain,rank)+(windhawkFields.has(skill.key)&&windhawkMastery(game)>=3?1:0))]);
   if(cast>0||skill.cast||skill.fixed){
     const fixed=survivorRenewalValue(skill.fixed,rank)*(game.stats.ext?.renewalLoadout?.castHeal?.fixedCastRate??1)/1000;
     rows.push(["詠唱（變動＋固定）",format(Math.max(0,cast-fixed))+" ＋ "+format(fixed)]);

@@ -1482,7 +1482,7 @@ function survivorCardLines(id){
     source = replace_once(source, 'function Wl(a,e){const t=typeof a=="number"?Zt[a]:a;return t?Wu(t.bonuses.reduce((s,n)=>s+gg(n,e),0)):0}',
                           'function Wl(a,e){const id=typeof a==="number"||typeof a==="string"?a:a?.id;if(id==null)return 0;return Wu(X_({apply:stats=>survivorApplyOriginalCard(stats,id)},e))}')
     source = replace_once(source, 'const C=this.addNumber(y,e.x,e.y,g,r?13215050:f?16769126:u>1?gM:u<1?yM:s.numColor??16777215,f?1.8:1.6,f);',
-                          'const C=survivorDisplaySplitHit(this,survivorAccuracy?.profile.hits??1,()=>this.addNumber(y,e.x,e.y,g,r?13215050:f?16769126:u>1?gM:u<1?yM:s.numColor??16777215,f?1.8:1.6,f));')
+                          'const C=survivorDisplaySplitHit(this,survivorAccuracy?.profile.hits??1,()=>survivorHitNumber(this,e,s,y,g,r?13215050:f?16769126:u>1?gM:u<1?yM:s.numColor??16777215,f?1.8:1.6,f));')
     source = replace_once(source,
                           'p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1',
                           'Math.min(p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1,survivorSuitonAt(this,p)?2/3:1,survivorEsEffectActive(this,p,\"ro_sl_swoo\")?.25:1)')
@@ -2178,6 +2178,8 @@ function survivorTradePrice(characterId,price,direction){
     source=replace_once(source,'!ce&&!W&&re.releaseScene([Hf])','!ce&&!W&&prepareExpeditionAssets(re,Hf)')
     source=replace_once(source,'W||(re.releaseScene([m.map,Hf]),re.parkMap(Hf))',
                         'W||prepareExpeditionAssets(re,Hf,m.map,survivorExpedition?.sourceId)')
+    source=replace_once(source,'l=t.text.split(" · ").map(c=>','l=survivorBuffDescription(a,t).split(" · ").map(c=>')
+    source=replace_once(source,'function o4(a,e){','function o4(a,e){if(survivorRenewal[e]&&e!==a.basicAttack)return survivorBattleSkillTip(a,e);')
     # The original tooltip compares independent cooldown with a different legacy timer.
     start=source.index('const y=r.finalCooldown(a),p=1-y/')
     end=source.index('const x=c.count+',start)

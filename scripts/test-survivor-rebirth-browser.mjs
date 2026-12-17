@@ -37,6 +37,52 @@ try{
    re.sheet=re.sheetInfo=()=>sheet;re.loadSheets=async()=>{};Is.prototype.setStageMood=()=>{};
    const id="test-high",read=()=>st(id);
    window.qa={
+     allTips(){
+       const c=survivorPreviewCharacter("rogue"),load=yg(c);
+       const game=new Is({stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}},Oc(c),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
+       const tip=Te("skill-tip"),bar=Te("skillbar"),buffs=Te("buffs");
+       let ranks=0;
+       t4(game);
+       const hover=(node,name)=>{
+         tip.innerHTML="";
+         node.dispatchEvent(new MouseEvent("mouseover",{bubbles:true}));
+         if(!tip.textContent.includes(name)||tip.classList.contains("hidden")||/undefined|NaN|\[object Object\]/.test(tip.textContent))
+           throw Error(name+" invalid hover "+tip.textContent);
+       };
+       for(const [id,s] of Object.entries(survivorRenewal)){
+         const w=we[id].create?.();
+         game.weapons=w?[w]:[];
+         if(w)w.rank=59;
+         bar.innerHTML=_x(game,id);
+         buffs.innerHTML='<div data-buff="'+id+'"></div>';
+         game.buffs.clear();game.addBuff("ro_"+id,1,300,id);
+         for(let rank=1;rank<=s.rank;rank++){
+           game.loadout={...load,survivorAttackRanks:{[id]:rank},survivorSupportRanks:{[id]:rank},survivorPassiveRanks:{[id]:rank}};
+           hover(bar.firstChild,s.name);
+           if(!tip.querySelector(".st-desc")?.textContent.trim()||!tip.textContent.includes("技能 Lv."+rank+" ·"))throw Error(id+" rank "+rank);
+           hover(buffs.firstChild,s.name);
+           if(!tip.querySelector("li")?.textContent.trim())throw Error(id+" empty effect");
+           ranks++;
+         }
+       }
+       game.destroy();
+       return [Object.keys(survivorRenewal).length,ranks];
+     },
+     hud(){
+       const c=survivorPreviewCharacter("rogue"),load=yg(c);
+       load.survivorAttackRanks={ro_sc_fatalmenace:10};
+       load.survivorSupportRanks={ro_st_rejectsword:5};
+       const game=new Is({stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}},Oc(c),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
+       game.stats.ext.renewalLoadout.weaponType="Dagger";
+       const w=we.ro_sc_fatalmenace.create();w.rank=59;
+       game.weapons=[w];
+       game.highReject=2;
+       game.addBuff("ro_ro_st_rejectsword",1,300,"ro_st_rejectsword");
+       Te("hud").classList.remove("hidden");
+       Te("skillbar").innerHTML=_x(game,w.id);
+       Te("buffs").innerHTML='<div data-buff="ro_st_rejectsword">反擊本能</div>';
+       t4(game);
+     },
      castChest(id){
        const c=survivorPreviewCharacter("mage"),load=yg(c);
        load.survivorAttackRanks={firebolt:5};
@@ -246,7 +292,20 @@ try{
    assert.equal(await p.evaluate(key=>qa.savedSkill(key),chosen),1);
    console.log(fourth,"275/60",chosen);
  };
- if(process.argv.includes("--copy")){
+ if(process.argv.includes("--hud")){
+   await open();
+   console.log("ALL_HOVER",await p.evaluate(()=>qa.allTips()));
+   await p.evaluate(()=>qa.hud());
+   for(const [selector,expected] of [["#skillbar [data-skill]",/1200% × 2/],["#buffs [data-buff]",/反擊剩餘 2 次/]]){
+     await p.addStyleTag({content:"#splash{display:none!important}"});await p.locator(selector).hover({timeout:3000});
+     const tip=p.locator("#skill-tip");
+     assert.equal(await tip.isVisible(),true);
+     const text=await tip.innerText();
+     console.log("BATTLE_HOVER",text);
+     assert.match(text,expected);
+   }
+   assert.deepEqual(errors,[]);
+ }else if(process.argv.includes("--copy")){
    await open();
    for(const advanced of [false,true]){
      await p.evaluate(a=>qa.copies(a),advanced);

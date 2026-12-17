@@ -48,7 +48,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    for(const name of [...openers,key])if(!g.weapons.some(w=>w.id===upperId(name)))g.addWeapon(upperId(name),false);
    const w=g.weapons.find(w=>w.id===id);
    if(!w||survivorBaseSkillRank(g,w)!==max)throw Error("rank");
-   const cost=survivorRenewalValue(skill.cost,max),gain=survivorRenewalValue(skill.gain,max);
+   const cost=survivorRenewalValue(skill.cost,max),gain=survivorRenewalValue(skill.gain,max)+(/^WH_(SOLID|FLAME|DEEPBLIND|SWIFT)TRAP$/.test(key)&&load.survivorPassiveRanks.ro_wh_advanced_trap>=3?1:0);
    if(cost){
      g.charExp.upperAP=cost-1;
      if(w.aim(g)||w.fire(g,{kind:"enemy",e})||survivorAP(g)!==cost-1)throw Error("insufficient AP");

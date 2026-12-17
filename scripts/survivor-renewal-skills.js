@@ -373,13 +373,16 @@ function survivorRenewalDescription(id, rank = 1) {
   if (id === "ro_al_cure") return "自身可施法時，自動解除黑暗與混亂，不回復HP，也不解除中毒。";
   if (id === "ro_nj_tatamigaeshi") return "以自身為中心，半徑 " + (rank >= 4 ? 3 : rank >= 2 ? 2 : 1) + " 格範圍攻擊，造成 " + (200 + 20 * rank) + "％武器傷害並擊退4格，3秒內擋下已辨識的遠距物理普通攻擊。";
   if (id === "ro_tf_detoxify") return "自身中毒時自動解除中毒，不消耗SP。";
-  if (id === "back_stab") return "移動到敵人另一側並攻擊，造成 " + (300 + 40 * rank) + "％武器傷害，基礎暈眩率 " + (5 + 2 * rank) + "％，持續4.5秒。";
+  if(id==="fire_wall")return "每格最多攻擊 "+(2+rank)+" 次，每擊 MATK 50%，持續 "+(4+rank)+" 秒。";
+  if(id==="bowling_bash")return "每擊 "+(100+40*rank)+"%，通常 2 擊。雙手劍依範圍內敵人數增加至最多 4 擊。";
+  if(id==="rapid_shower")return "每擊 "+(500+50*rank)+"% × 5，逐擊計傷。";
+  if (id === "back_stab") return "移動到敵人另一側並攻擊，造成 " + (300 + 40 * rank) + "％武器傷害，短劍以此倍率攻擊 2 次，弓減半，基礎暈眩率 " + (5 + 2 * rank) + "％，持續4.5秒。";
   if (id === "ro_am_learningpotion") return "藥水投擲回復倍率增加"+5*rank+"個百分點；強酸攻擊增加100個百分點傷害倍率。";
   if (id === "potion_pitcher") return "HP 低於 70% 時自動投擲藥水治療自己。受 VIT、知識藥水及鍊金術師靈魂影響，不消耗 SP 或道具。";
   if (id === "acid_terror") return "造成 "+(200*rank)+"％無屬性物理傷害，習得知識藥水額外增加100個百分點，出血機率"+3*rank+"％，持續"+survivorRenewalValue(skill.duration2,rank)/1000+"秒。";
   if (id === "intimidate") return "對目標周圍造成 "+(100+30*rank)+"％武器屬性範圍傷害，不需隱匿、不傳送。";
   if (id === "raid") return "不需隱匿，攻擊周圍5×5格，造成 " + (50 + 150 * rank) + "％武器傷害，附帶暈眩與黑暗。10秒內目標承傷增加30％，Boss 增加15％。";
-  if (id === "holy_cross") return "造成 " + (100 + 35 * rank) + "％聖屬性物理傷害，雙手槍為 " + (100 + 70 * rank) + "％，顯示2段。基礎黑暗率 " + 3 * rank + "％，持續18秒。";
+  if (id === "holy_cross") return "造成 " + (100 + 35 * rank) + "％聖屬性物理傷害，雙手矛為 " + (200 + 70 * rank) + "％，顯示2段。基礎黑暗率 " + 3 * rank + "％，持續18秒。";
   if (skill.kind === "attack" && ["ninjaFire", "ninjaIce", "ninjaWind"].includes(skill.behavior)) {
     const hits = survivorRenewalValue(skill.hits, rank);
     return "對單一敵人造成 " + hits + " 段" + survivorRenewalElements[skill.element] + "屬性魔法傷害，每段 " + skill.ratio + "％。";
@@ -1338,7 +1341,7 @@ function survivorRenewalFirewall(game, weapon, skill, target) {
   const cells = [-1, 0, 1].map(offset => ({
     x: target.x - 32 * scale * offset * dy / length,
     y: target.y + 32 * scale * offset * dx / length,
-    charges: rank + 4,
+    charges: rank + 2,
   }));
   const recentlyHit = new Map();
   survivorFireCellEffects(game, cells, end, () => game.time < end);
@@ -1489,6 +1492,32 @@ function survivorThrowFx(game,target,profile) {
     return elapsed>=duration;
   }});
 }
+// Each cast owns its own WeakMap. Only the renderer sees the total, after
+// defense and rounding. Never mix targets, echoes, or simultaneous casts.
+function survivorHitNumber(game,enemy,hit,amount,lift,color,size,crit){
+  const group=hit.survivorNumbers;
+  if(!group||(hit.survivorSecondary&&!hit.survivorFollowNumbers)||!game.schedule)
+    return game.addNumber(amount,enemy.x,enemy.y,lift,color,size,crit);
+  let state=group.get(enemy);
+  if(!state)group.set(enemy,state={sum:0,n:0});
+  const index=state.n++;
+  state.sum+=amount;
+  const x=enemy.x,y=enemy.y;
+  const draw=()=>{
+    const digit=game.addNumber(amount,x,y,lift+18*(index%3),0xffffff,1.45,crit);
+    if(digit){digit.straight=true;digit.vx=0;digit.duration=530}
+    return digit;
+  };
+  const digit=index&&hit.survivorSimultaneous?game.schedule(.09,draw):draw();
+  if(index>0)game.schedule(hit.survivorNumberWait??.15,()=>{
+    if(state.n===index+1)survivorGoldNumber(game,state.sum,x,y,lift);
+  });
+  return digit;
+}
+function survivorGoldNumber(game,total,x,y,lift){
+  const gold=game.addNumber(total,x,y,lift+78,0xffd329,1.95,false);
+  if(gold){gold.straight=true;gold.vx=0;gold.duration=850}
+}
 // Split only the primary floating number, after actual damage modifiers.
 // Never split HP subtraction, status rolls, lifesteal or on-hit triggers.
 function survivorDisplaySplitHit(game, count, apply) {
@@ -1503,12 +1532,20 @@ function survivorDisplaySplitHit(game, count, apply) {
     const total = Math.round(amount);
     const quotient = Math.floor(total / count), remainder = total % count;
     const parts = Array.from({length: count}, (_, i) => quotient + (i < remainder ? 1 : 0)).filter(n => n > 0);
-    const first = original.call(this, parts[0], ...args);
+    const positioned=args.length>=3&&parts.length>1;
+    const drawPart=(n,i)=>{
+      if(!positioned)return original.call(game,n,...args);
+      const digit=original.call(game,n,args[0],args[1],args[2]+18*(i%3),0xffffff,1.45,i===0&&args[5]);
+      if(digit){digit.straight=true;digit.vx=0;digit.duration=490}
+      return digit;
+    };
+    const first = drawPart(parts[0],0);
     for (let i = 1; i < parts.length; i++) {
       const part = parts[i];
-      if (typeof game.schedule === "function") game.schedule(i * .045, () => original.call(game, part, ...args));
+      if (typeof game.schedule === "function") game.schedule(i * .09, () => drawPart(part,i));
       else original.call(game, part, ...args);
     }
+    if(positioned&&game.schedule)game.schedule((parts.length-1)*.09+.15,()=>survivorGoldNumber(game,total,...args));
     return first;
   };
   try { return apply(); }
@@ -2430,7 +2467,7 @@ function survivorWaterBallCast(game, weapon, skill, target, rank, extraTargets=[
   if (!target || target.dead || target.removed || game.survivorWaterBallActive) return false;
   const targets=[target,...extraTargets];
   const ballCount = survivorRenewalValue(skill.ballCount, rank);
-  const token={};game.survivorWaterBallActive=token;
+  const numbers=new WeakMap(),token={};game.survivorWaterBallActive=token;
   const mod=weapon.mod(game);
   const damage=Math.round(Math.max(1,game.stats.matk)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
   const castAt=game.time, interval=.15;
@@ -2441,7 +2478,7 @@ function survivorWaterBallCast(game, weapon, skill, target, rank, extraTargets=[
     if(!active.length||game.hp===0){game.survivorWaterBallActive=null;return;}
     for(const enemy of active){
       if(game.walk?.lineClear&&!game.walk.lineClear(game.player.x,game.player.y,enemy.x,enemy.y))continue;
-      game.damageEnemy(enemy,damage,{...mod.hit,...survivorMagicComponents(survivorRenewalValue(skill.ratio,rank)/100,mod.dmg),src:weapon.id,element:"water",part:"技能",fromX:game.player.x,fromY:game.player.y});
+      game.damageEnemy(enemy,damage,{...mod.hit,survivorNumbers:numbers,survivorNumberWait:.23,...survivorMagicComponents(survivorRenewalValue(skill.ratio,rank)/100,mod.dmg),src:weapon.id,element:"water",part:"技能",fromX:game.player.x,fromY:game.player.y});
       coffeePlayImpact(game,enemy,"str_waterhit");
     }
     if(++index>=ballCount||active.every(enemy=>enemy.dead||enemy.removed)){game.survivorWaterBallActive=null;return;}
@@ -2918,7 +2955,7 @@ function survivorDesperado(game, weapon, skill, rank, random = Math.random) {
   const mod = weapon.mod(game);
   const attack = Math.max(1, game.stats.atkRanged ?? game.stats.atk);
   const rate = survivorRenewalValue(skill.ratio, rank) / 100;
-  const hit = {...mod.hit, src: weapon.id, part: "技能", element: weapon.element,
+  const hit = {...mod.hit,survivorNumbers:new WeakMap(),survivorNumberWait:skill.duration/1000+.08,src: weapon.id, part: "技能", element: weapon.element,
     survivorAttackKind: "weapon", survivorWeaponRange:"ranged", fromX: x, fromY: y};
   const pulse = () => {
     if (game.player.dead) return;
@@ -3014,6 +3051,7 @@ function survivorGrandCrossTargets(game, x, y) {
 }
 
 function survivorGrandCross(game, weapon, skill, rank) {
+  const numbers=new WeakMap();
   const {x, y} = game.player;
   if (game.player.dead || !survivorGrandCrossTargets(game, x, y).length) return false;
   game.hp -= Math.floor(game.hp * .2);
@@ -3030,7 +3068,7 @@ function survivorGrandCross(game, weapon, skill, rank) {
         (defense?.hardMdef ?? 0) + (defense?.softMdef ?? 0);
       const blind = survivorAcolyteMonsterBonus(monster, 1, 1) > 0;
       game.damageEnemy(enemy, Math.max(1, Math.round(attack * rate * (1 + mod.dmg) - reduction)), {
-        ...mod.hit, src: weapon.id, part: "技能", element: "holy", ignoreDefense: true,
+        ...mod.hit, survivorNumbers:numbers,survivorNumberWait:skill.interval/1000+.08,src: weapon.id, part: "技能", element: "holy", ignoreDefense: true,
         survivorAttackKind: "magic", fromX: x, fromY: y,
         ...(blind ? {blindChance: 1, blind: skill.duration2 / 1000} : {}),
       });
@@ -3336,9 +3374,10 @@ function survivorBeastStrafing(game, weapon, target) {
     game.survivorBeastComboUntil=0;
   }
   const mod=weapon.mod(game);
+  const numbers=new WeakMap();
   const ratio=(50+8*Math.max(0,game.stats.str??0))/100;
   const damage=Math.round(Math.max(1,game.stats.atkRanged??game.stats.atk)*ratio*(1+mod.dmg));
-  for(let i=0;i<2&&!target.dead&&!target.removed;i++)game.damageEnemy(target,damage,{...mod.hit,src:"beast_strafing",
+  for(let i=0;i<2&&!target.dead&&!target.removed;i++)game.damageEnemy(target,damage,{...mod.hit,survivorNumbers:numbers,survivorSimultaneous:true,survivorNumberWait:.24,src:"beast_strafing",
     part:"技能",element:survivorEndowedWeaponElement(game,weapon.element),survivorAttackKind:"weapon",
     survivorWeaponRange:"ranged",...survivorWeaponSkillComponents(game,Math.max(1,game.stats.atkRanged??game.stats.atk),true),
     fromX:game.player.x,fromY:game.player.y});
@@ -3701,7 +3740,8 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const ratio = (survivorRenewalValue(skill.ratio, rank, 100) / 100 + suitonBonus)*survivorSpiritDamageMultiplier(game,weapon.id);
   const element = survivorRenewalValue(skill.element, rank, "Weapon");
   const attackElement = element === "Weapon" ? survivorEndowedWeaponElement(game, weapon.element) : String(element).toLowerCase();
-  const signedHits = survivorRenewalValue(skill.hits, rank, 1);
+  const equippedType=game.stats.ext?.renewalLoadout?.weaponType;
+  const signedHits = skill.key==="GS_RAPIDSHOWER"?5:survivorRenewalValue(skill.hits, rank, 1);
   const hits = Math.max(1, Math.abs(signedHits));
   const piercingShot = weapon.id === "ro_gs_piercingshot";
   const weaponAttack = !skill.magic && survivorWeaponAttackKeys.has(skill.key);
@@ -3716,6 +3756,11 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     : radius > 0 ? game.enemiesInRadius(x, y, radius) : target ? [target] : []);
   if (!targets().length && !field) return false;
   let maxRepeats = skill.key==="SJ_BOOKOFCREATINGSTAR"?survivorRenewalValue(skill.duration,rank)/500:signedHits<0?1:hits;
+  if(skill.key==="RG_BACKSTAP"&&equippedType==="Dagger")maxRepeats=2;
+  if(skill.key==="KN_BOWLINGBASH"&&equippedType==="2hSword"){
+    const count=targets().filter(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)).length;
+    maxRepeats=count>=4?4:count>=2?3:2;
+  }
   if (skill.behavior === "pierce") {
     const size = survivorOriginalMonster(target)?.Size ?? target.def.size;
     const normalized = String(size).toLowerCase();
@@ -3723,7 +3768,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   }
   if (weapon.id === "holy_cross") {
     const twoHandSpear = game.stats.ext?.renewalLoadout?.weaponType === "2hSpear";
-    const damage = base * (twoHandSpear ? 2 * ratio - 1 : ratio) * (1 + mod.dmg);
+    const damage = base * (twoHandSpear ? 2 * ratio : ratio) * (1 + mod.dmg);
     survivorDisplaySplitHit(game, hits, () => game.damageEnemy(target, Math.round(damage), {
       ...mod.hit, src: weapon.id, part: "技能", element: "holy", survivorAttackKind: "weapon",
       survivorWeaponRange:"melee", ...survivorWeaponSkillComponents(game,base),
@@ -3739,6 +3784,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     coffeePlayImpact(game,target,"str_dkhit");
     return true;
   }
+  const numbers=maxRepeats>1?new WeakMap():null;
   const checkRankedAccuracy = skill.behavior === "bash" || skill.behavior === "pierce";
   let castLanded;
   const strike = index => {
@@ -3757,7 +3803,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     for (const enemy of enemies) {
       const distance = Math.hypot(enemy.x - x, enemy.y - y);
       let multiplier = ratio;
-      const hit = {src: weapon.id, element: attackElement, survivorShortWeapon:weaponAttack&&!rangedWeapon, part: weapon.survivorShadowProc ? "自動魅影唸咒" : weapon.survivorHindsightProc ? "自動念咒" : weapon.survivorEquipmentProcRank ? "裝備自動詠唱" : "技能", fromX: x, fromY: y, ...(weapon.survivorEquipmentProcRank?{survivorEquipmentProc:true}:{})};
+      const hit = {survivorNumbers:numbers,survivorNumberWait:Math.max(.15,interval+.05),src: weapon.id, element: attackElement, survivorShortWeapon:weaponAttack&&!rangedWeapon, part: weapon.survivorShadowProc ? "自動魅影唸咒" : weapon.survivorHindsightProc ? "自動念咒" : weapon.survivorEquipmentProcRank ? "裝備自動詠唱" : "技能", fromX: x, fromY: y, ...(weapon.survivorEquipmentProcRank?{survivorEquipmentProc:true}:{})};
       if (skill.magic) hit.survivorAttackKind="magic";
       if (weaponAttack) {
         hit.survivorAttackKind="weapon";
@@ -3794,6 +3840,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
           survivorAttackKind: "weapon"});
       }
       if (weapon.id === "back_stab") {
+        if(equippedType==="Bow")multiplier*=.5;
         Object.assign(hit, {stunChance: (5 + 2 * rank) / 100, stun: skill.duration / 1000,
           survivorAttackKind: "weapon", fromX: game.player.x, fromY: game.player.y});
         if(game.stats.ext?.renewalLoadout?.equipmentIds?.includes(13046))hit.afterHit=(battle,victim,dealt)=>{if(dealt>0)survivorGunBleeding(battle,victim,rank,120,Math.random,"back_stab",.1);};

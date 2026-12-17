@@ -2014,7 +2014,7 @@ test("Holy Cross aggregates both hits and doubles only the spear skill bonus", (
   });
   assert.equal(base.length, 1);
   assert.equal(base[0].damage, 450);
-  assert.equal(spear[0].damage, 800);
+  assert.equal(spear[0].damage, 900);
   assert.equal(base[0].effect.element, "holy");
   assert.equal(base[0].effect.blindChance, .3);
   assert.equal(base[0].effect.blind, 18);
@@ -4502,7 +4502,7 @@ test("all 309 Renewal entries classified; utility skills never create combat wea
  for(const [id,max,count,amount] of [
    ["ro_gs_dust",10,l=>1,l=>100+50*l],
    ["ro_gs_fullbuster",10,l=>1,l=>300+100*l],
-   ["rapid_shower",10,l=>1,l=>500+50*l],
+   ["rapid_shower",10,l=>5,l=>500+50*l],
    ["spread_attack",10,l=>1,l=>100+30*l],
    ["tracking",10,l=>1,l=>200+100*l],
    ["bowling_bash",10,l=>2,l=>100+40*l],
@@ -4526,7 +4526,7 @@ test("all 309 Renewal entries classified; utility skills never create combat wea
  for(let rank=1;rank<=10;rank++){
    test(`Holy Cross weapon matrix Lv.${rank}`,()=>{
      const target={x:40,y:0,def:{}};
-     for(const [ext,damage] of [[{},100+35*rank],[{renewalLoadout:{weaponType:"2hSpear"}},100+70*rank]]){
+     for(const [ext,damage] of [[{},100+35*rank],[{renewalLoadout:{weaponType:"2hSpear"}},200+70*rank]]){
        const hits=cast("holy_cross",rank,{enemies:[target],ext});
        assert.equal(hits.length,1);
        assert.equal(hits[0].damage,damage);
@@ -4981,7 +4981,7 @@ test("all 309 Renewal entries classified; utility skills never create combat wea
      for(let i=0;i<rank+5;i++){
        const pulse=queue.shift();game.time+=pulse.delay;pulse.cb();
      }
-     assert.equal(hits.length,rank+4);
+     assert.equal(hits.length,rank+2);
      assert.ok(hits.every(row=>row.damage===50&&row.hit.knock===64&&row.hit.element==="fire"));
      assert.equal(game.survivorFirewalls[0].end,4+rank);
    });
@@ -5246,4 +5246,19 @@ test("job growth uses current tier, keeps trait points separate, and honors sign
  assert.equal(at3.bonus.dex,0);
  assert.equal(at3.traits.POW,8);
  assert.equal(sky.traits.POW,7);
+});
+
+test("Back Stab and Bowling Bash apply the twRO weapon and target conditions",()=>{
+ const walk={walkable:()=>true,lineClear:()=>true};
+ for(let rank=1;rank<=10;rank++){
+  for(const weaponType of ["Dagger","Bow","1hSword"]){
+   const hits=cast("back_stab",rank,{enemies:[{x:32,y:0,def:{}}],walk,ext:{renewalLoadout:{weaponType}}});
+   assert.deepEqual(hits.map(v=>v.damage),Array(weaponType==="Dagger"?2:1).fill((300+40*rank)/(weaponType==="Bow"?2:1)));
+  }
+  for(const count of [1,2,3,4,5]){
+   const enemies=Array.from({length:count},()=>({x:32,y:0,def:{}}));
+   const hits=cast("bowling_bash",rank,{enemies,walk,ext:{renewalLoadout:{weaponType:"2hSword"}}});
+   assert.equal(hits.length,count*(count>=4?4:count>=2?3:2));
+  }
+ }
 });
