@@ -205,6 +205,120 @@
       "Staff": 53,
       "2hStaff": 55,
       "Shield": 8
+    },
+    "rune_knight": {
+      "Fist": 40,
+      "Dagger": 50,
+      "1hSword": 52,
+      "2hSword": 55,
+      "1hSpear": 60,
+      "2hSpear": 58,
+      "1hAxe": 48,
+      "2hAxe": 52,
+      "Mace": 45,
+      "2hMace": 52,
+      "Shield": 5
+    },
+    "dragon_knight": {
+      "Fist": 40,
+      "Dagger": 50,
+      "1hSword": 52,
+      "2hSword": 55,
+      "1hSpear": 60,
+      "2hSpear": 58,
+      "1hAxe": 48,
+      "2hAxe": 52,
+      "Mace": 45,
+      "2hMace": 52,
+      "Shield": 5
+    },
+    "royal_guard": {
+      "Fist": 40,
+      "Dagger": 47,
+      "1hSword": 45,
+      "2hSword": 53,
+      "1hSpear": 50,
+      "2hSpear": 50,
+      "1hAxe": 48,
+      "2hAxe": 52,
+      "Mace": 44,
+      "2hMace": 50,
+      "Shield": 5
+    },
+    "imperial_guard": {
+      "Fist": 40,
+      "Dagger": 47,
+      "1hSword": 45,
+      "2hSword": 53,
+      "1hSpear": 50,
+      "2hSpear": 50,
+      "1hAxe": 48,
+      "2hAxe": 52,
+      "Mace": 44,
+      "2hMace": 50,
+      "Shield": 5
+    },
+    "ranger": {
+      "Fist": 40,
+      "Dagger": 50,
+      "Bow": 49,
+      "Shield": 8
+    },
+    "windhawk": {
+      "Fist": 40,
+      "Dagger": 50,
+      "Bow": 49,
+      "Shield": 8
+    },
+    "guillotine_cross": {
+      "Fist": 40,
+      "Dagger": 42,
+      "1hSword": 65,
+      "1hAxe": 80,
+      "Katar": 42,
+      "Rifle": 95,
+      "Gatling": 120,
+      "Shotgun": 90,
+      "Grenade": 100,
+      "Huuma": 110,
+      "Shield": 9
+    },
+    "shadow_cross": {
+      "Fist": 40,
+      "Dagger": 42,
+      "1hSword": 65,
+      "1hAxe": 80,
+      "Katar": 42,
+      "Rifle": 95,
+      "Gatling": 120,
+      "Shotgun": 90,
+      "Grenade": 100,
+      "Huuma": 110,
+      "Shield": 9
+    },
+    "shadow_chaser": {
+      "Fist": 40,
+      "Dagger": 43,
+      "1hSword": 47,
+      "Bow": 47,
+      "Shield": 4
+    },
+    "abyss_chaser": {
+      "Fist": 40,
+      "Dagger": 43,
+      "1hSword": 47,
+      "Bow": 47,
+      "Shield": 4
+    },
+    "star_emperor": {
+      "Fist": 40,
+      "Book": 45,
+      "Shield": 3
+    },
+    "sky_emperor": {
+      "Fist": 40,
+      "Book": 45,
+      "Shield": 3
     }
   }
 }
