@@ -4476,14 +4476,14 @@ function survivorApplyNativeCastTime(weapon){
 
 function survivorIndependentCooldown(game,weapon){
   const skill=survivorRenewal[weapon.id];
-  return Math.max(0,survivorRenewalValue(skill?.cd,survivorBaseSkillRank(game,weapon)))/1000;
+  return Math.max(0,survivorRenewalValue(skill?.cd,survivorBaseSkillRank(game,weapon))+(game.stats?.ext?.renewalLoadout?.skillWeapons?.cooldowns?.[skill?.key]??0))/1000;
 }
 function survivorSkillSharedDelay(game,weapon){
   const skill=survivorRenewal[weapon.id];
   if(!skill)return 0;
   const base=Math.max(0,survivorRenewalValue(skill.delay,survivorBaseSkillRank(game,weapon)))/1000;
   const cardRate=Math.max(0,weapon.mod(game).cd??0);
-  return base*survivorSpiritDelayMultiplier(game,weapon.id)*Math.max(0,1-(game.stats.ext?.songDelay??0)-(game.stats.ext?.newPoison===12723?.1:0))/(1+cardRate);
+  return base*survivorSpiritDelayMultiplier(game,weapon.id)*Math.max(0,1-(game.stats.ext?.songDelay??0)-(game.stats.ext?.renewalLoadout?.skillWeapons?.delay??0)/100-(game.stats.ext?.newPoison===12723?.1:0))/(1+cardRate);
 }
 function survivorAllowsPaceCard(game,weapon){
   if(!game)return true;

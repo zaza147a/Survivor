@@ -51,6 +51,46 @@
     "parent": "payon_cave",
     "name": "艾音貝赫礦山"
   },
+  "abyss": {
+    "parent": "payon_cave",
+    "name": "深淵古城"
+  },
+  "rudus": {
+    "parent": "payon_cave",
+    "name": "廢棄實驗場魯杜斯"
+  },
+  "clock_nm": {
+    "parent": "payon_cave",
+    "name": "夢魘鐘塔"
+  },
+  "prison": {
+    "parent": "payon_cave",
+    "name": "普隆德拉地下監獄"
+  },
+  "illusion_sea": {
+    "parent": "byalan",
+    "name": "幻影海底洞窟"
+  },
+  "grey": {
+    "parent": "payon",
+    "name": "灰狼森林"
+  },
+  "oz": {
+    "parent": "payon_cave",
+    "name": "奧茲迷宮"
+  },
+  "nyd": {
+    "parent": "payon_cave",
+    "name": "粗暴者的傷口"
+  },
+  "man": {
+    "parent": "payon",
+    "name": "魔怒克原野"
+  },
+  "dic": {
+    "parent": "payon",
+    "name": "卡米達山麓"
+  },
   "bra_dun": {
     "parent": "payon_cave",
     "name": "巴西瀑布洞穴"
@@ -119,6 +159,18 @@
     "parent": "payon_cave",
     "name": "夢魘沉沒之船"
   },
+  "un_bunker": {
+    "parent": "payon_cave",
+    "name": "地下避難所"
+  },
+  "harboro": {
+    "parent": "payon_cave",
+    "name": "洛克里奇地下水道"
+  },
+  "rockrdg": {
+    "parent": "payon_cave",
+    "name": "洛克里奇原野"
+  },
   "ra_fild": {
     "parent": "payon",
     "name": "拉赫原野"
@@ -139,6 +191,22 @@
     "parent": "payon",
     "name": "汶巴拉原野"
   },
+  "odin_tem": {
+    "parent": "payon_cave",
+    "name": "奧丁神殿"
+  },
+  "ve_fild": {
+    "parent": "payon",
+    "name": "菲音斯原野"
+  },
+  "moro_vol": {
+    "parent": "payon_cave",
+    "name": "夢羅克火山"
+  },
+  "pay_d03_i": {
+    "parent": "payon_cave",
+    "name": "幻影斐揚洞穴"
+  },
   "hu_fild": {
     "parent": "payon",
     "name": "田園都市原野"
@@ -146,6 +214,14 @@
   "gon_fild": {
     "parent": "payon",
     "name": "崑崙原野"
+  },
+  "gef_d01_i": {
+    "parent": "payon_cave",
+    "name": "幻影吉芬地下城"
+  },
+  "rockmi": {
+    "parent": "payon_cave",
+    "name": "洛克里奇礦山"
   },
   "beach_dun": {
     "parent": "payon_cave",
@@ -163,6 +239,22 @@
     "parent": "payon_cave",
     "name": "達納托斯之塔"
   },
+  "abyss_lake": {
+    "parent": "payon_cave",
+    "name": "深淵湖水"
+  },
+  "abbey": {
+    "parent": "payon_cave",
+    "name": "無名島修道院"
+  },
+  "nameless_n": {
+    "parent": "payon_cave",
+    "name": "無名島"
+  },
+  "mag_dun": {
+    "parent": "payon_cave",
+    "name": "諾可羅德火山"
+  },
   "dew_fild": {
     "parent": "payon",
     "name": "德瓦他原野"
@@ -171,8 +263,164 @@
     "parent": "payon_cave",
     "name": "公會地下城"
   },
+  "gld2_ald": {
+    "parent": "payon_cave",
+    "name": "艾爾帕蘭公會地下城深處"
+  },
+  "lhz_dun": {
+    "parent": "payon_cave",
+    "name": "生體試驗研究所"
+  },
+  "ice_dun": {
+    "parent": "payon_cave",
+    "name": "冰洞"
+  },
+  "gld2_gef": {
+    "parent": "payon_cave",
+    "name": "吉芬公會地下城深處"
+  },
+  "thor_v": {
+    "parent": "payon_cave",
+    "name": "托爾火山"
+  },
   "teg_dun": {
     "parent": "payon_cave",
     "name": "公會地下密穴"
+  },
+  "kh_dun": {
+    "parent": "payon_cave",
+    "name": "機械人形工廠"
+  },
+  "slabw": {
+    "parent": "payon_cave",
+    "name": "生體試驗研究所地下實驗室"
+  },
+  "nif_fild": {
+    "parent": "payon",
+    "name": "尼芙菲姆原野"
+  },
+  "niflheim": {
+    "parent": "payon_cave",
+    "name": "尼芙菲姆"
+  },
+  "ma_fild": {
+    "parent": "payon",
+    "name": "馬來港原野"
+  },
+  "verus": {
+    "parent": "payon_cave",
+    "name": "維里希安"
+  },
+  "gefenia": {
+    "parent": "payon_cave",
+    "name": "吉芬尼亞"
+  },
+  "spl_fild": {
+    "parent": "payon",
+    "name": "史波浪壯麗原野"
+  },
+  "ma_dun": {
+    "parent": "payon_cave",
+    "name": "馬來港醫院"
+  },
+  "arug_dun": {
+    "parent": "payon_cave",
+    "name": "阿盧納公會地下城"
+  },
+  "schg_dun": {
+    "parent": "payon_cave",
+    "name": "史瓦茲發德公會地下城"
+  },
+  "kh_kiehl": {
+    "parent": "payon_cave",
+    "name": "奇爾海姆學園"
+  },
+  "bif_fild": {
+    "parent": "payon",
+    "name": "比芙羅斯特原野"
+  },
+  "jupe_core": {
+    "parent": "payon_cave",
+    "name": "優沛擂斯核心"
+  },
+  "juperos": {
+    "parent": "payon_cave",
+    "name": "優沛擂斯"
+  },
+  "ra_san": {
+    "parent": "payon_cave",
+    "name": "拉赫神殿"
+  },
+  "sp_os": {
+    "parent": "payon_cave",
+    "name": "奧斯佔領區"
+  },
+  "dic_dun": {
+    "parent": "payon_cave",
+    "name": "甲蟲密穴"
+  },
+  "ice_d03_i": {
+    "parent": "payon_cave",
+    "name": "幻影冰洞"
+  },
+  "ba_lib": {
+    "parent": "payon_cave",
+    "name": "巴爾特研究所圖書館"
+  },
+  "ba_pw": {
+    "parent": "payon_cave",
+    "name": "巴爾特研究所動力區"
+  },
+  "ba_maison": {
+    "parent": "payon_cave",
+    "name": "巴爾特宅邸"
+  },
+  "gld2_prt": {
+    "parent": "payon_cave",
+    "name": "普隆德拉公會地下城深處"
+  },
+  "ba_bath": {
+    "parent": "payon_cave",
+    "name": "巴爾特研究所浴場"
+  },
+  "gld2_pay": {
+    "parent": "payon_cave",
+    "name": "斐揚公會地下城深處"
+  },
+  "ecl_fild": {
+    "parent": "payon",
+    "name": "艾可拉珠原野"
+  },
+  "ecl_tdun": {
+    "parent": "payon_cave",
+    "name": "艾可拉珠塔"
+  },
+  "tur_d04_i": {
+    "parent": "payon_cave",
+    "name": "幻影龜島深處"
+  },
+  "tur_d03_i": {
+    "parent": "payon_cave",
+    "name": "幻影龜島"
+  },
+  "ba_lost": {
+    "parent": "payon_cave",
+    "name": "巴爾特研究所庭園"
+  },
+  "ver_eju": {
+    "parent": "payon_cave",
+    "name": "維里希安地下遺跡"
+  },
+  "ant_d02_i": {
+    "parent": "payon_cave",
+    "name": "幻影螞蟻地獄"
+  },
+  "ba_2whs": {
+    "parent": "payon_cave",
+    "name": "巴爾特研究所倉庫"
+  },
+  "lhz_dun_n": {
+    "parent": "payon_cave",
+    "name": "戰死者之墓"
   }
 }

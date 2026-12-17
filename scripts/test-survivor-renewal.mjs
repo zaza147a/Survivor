@@ -1028,3 +1028,32 @@ test("drop bonus scales equipment and unique cards, respecting the cap and leavi
  assert.deepEqual(roll(1,.00299).cards,[2]);
  assert.deepEqual(roll(1,.003).cards,[]);
 });
+
+import {renewalSkillWeaponBonuses} from "./survivor-renewal-stats.mjs";
+test("Renewal skill weapons follow pinned refine thresholds 0 through 20",()=>{
+ const catalog=Object.fromEntries(Object.values(items.items).map(row=>[row.Id,row]));
+ const at=(itemId,refine)=>renewalSkillWeaponBonuses([{inst:{itemId,refine}}],catalog);
+ assert.deepEqual(renewalSkillWeaponBonuses([{inst:{itemId:510009,refine:11}}],{510009:{Script:""}}).skills,{});
+ for(let r=0;r<=20;r++){
+  const twin=at(1433,r);
+  assert.equal(twin.skills.LG_CANNONSPEAR,20+3*Math.floor(r/2));
+  assert.equal(twin.skills.LG_BANISHINGPOINT,twin.skills.LG_CANNONSPEAR);
+  assert.equal(at(1435,r).skills.LG_CANNONSPEAR,10+3*r);
+  const step=r<7?0:r<11?1:2;
+  const magic=at(510008,r);
+  assert.equal(magic.matk,Math.floor(r/3)*6);
+  assert.equal(magic.cast,r>=9?10:0);
+  for(const k of ["NJ_KOUENKA","NJ_HYOUSENSOU"])assert.equal(magic.skills[k],[10,20,30][step]);
+  for(const [id,key] of [[510009,"SC_FATALMENACE"],[540004,"SJ_NEWMOONKICK"],[600008,"RK_WINDCUTTER"],[700007,"RA_ARROWSTORM"],[700008,"SC_TRIANGLESHOT"]]){
+   const row=at(id,r);
+   assert.equal(row.skills[key],(id===700008?[10,25,45]:id===540004?[10,25,25]:[10,20,35])[step]);
+   assert.equal(row.skills.SJ_FULLMOONKICK,id===540004&&r>=11?25:undefined);
+   assert.equal(row.atk,12*Math.floor(r/3));
+   assert.equal(row.delay,r>=9&&[510009,600008,700008].includes(id)?10:0);
+   assert.equal(row.aspd,id===540004&&r>=9?10:0);
+   assert.equal(row.cooldowns.RA_ARROWSTORM,id===700007&&r>=9?-1000:undefined);
+  }
+ }
+ assert.deepEqual(at(510009,21).skills,{});
+ assert.deepEqual(at(1101,15).skills,{});
+});

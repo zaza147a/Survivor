@@ -53,11 +53,27 @@
   "moc_fild17": [
     "phreeoni"
   ],
+  "moc_fild22": [
+    "morocc_"
+  ],
   "in_sphinx5": [
     "pharaoh"
   ],
+  "ein_dun03": [
+    "jungoliant"
+  ],
   "ein_dun02": [
     "rsx_0806"
+  ],
+  "gl_cas01_": [
+    "brinaranea_h",
+    "dark_lord_h"
+  ],
+  "gl_cas02_": [
+    "ng_baphomet"
+  ],
+  "sp_rudus2": [
+    "ep17_1_r4885_bestia"
   ],
   "bra_dun02": [
     "boitata"
@@ -86,6 +102,39 @@
   "xmas_fild01": [
     "garm"
   ],
+  "c_tower3_": [
+    "timeholder"
+  ],
+  "ra_fild03": [
+    "atroce"
+  ],
+  "ra_fild04": [
+    "atroce"
+  ],
+  "odin_tem03": [
+    "randgris"
+  ],
+  "ve_fild01": [
+    "atroce"
+  ],
+  "ve_fild02": [
+    "atroce"
+  ],
+  "beach_dun": [
+    "tao_gunka"
+  ],
+  "tur_dun04": [
+    "turtle_general"
+  ],
+  "abyss_03": [
+    "detale"
+  ],
+  "abbey02": [
+    "fallingbishop"
+  ],
+  "mag_dun03": [
+    "muspellskoll_h"
+  ],
   "gld_dun04": [
     "dark_lord",
     "doppelganger"
@@ -102,10 +151,46 @@
     "baphomet",
     "maya"
   ],
+  "gld2_ald": [
+    "gioia"
+  ],
+  "lhz_dun02": [
+    "b_ygnizem"
+  ],
+  "gld2_gef": [
+    "kades"
+  ],
+  "thor_v03": [
+    "ifrit"
+  ],
   "teg_dun01": [
     "b_novice"
   ],
   "teg_dun02": [
     "b_supernovice"
+  ],
+  "kh_dun02": [
+    "kiel_"
+  ],
+  "slabw01": [
+    "ep16_2_venom_kimera"
+  ],
+  "jupe_core": [
+    "apocalips_h"
+  ],
+  "ra_san05": [
+    "gloomundernight"
+  ],
+  "dic_dun02": [
+    "queen_scaraba"
+  ],
+  "gld2_prt": [
+    "pyuriel"
+  ],
+  "gld2_pay": [
+    "daehyon"
+  ],
+  "ba_lost": [
+    "ep17_2_pitaya_boss"
   ]
 }

@@ -996,6 +996,50 @@ export function renewalWeaponSelfStatus(game,hit,damage,rng=Math.random){
 }
 
 // Supported, unconditional skill damage modifiers from original equipment scripts.
+// Explicit Renewal weapon effects from item_db_equip. No script evaluation.
+const pinnedSkillWeapons={
+  "1433": ".@r=getrefine();bonus2bSkillAtk,\"LG_CANNONSPEAR\",20+(.@r/2*3);bonus2bSkillAtk,\"LG_BANISHINGPOINT\",20+(.@r/2*3);",
+  "1435": "bonusbMaxSP,-100;bonus2bSkillAtk,\"LG_CANNONSPEAR\",10+(getrefine()*3);",
+  "700007": ".@r=getrefine();bonus2bSkillAtk,\"RA_ARROWSTORM\",10;bonusbBaseAtk,12*(.@r/3);if(.@r>=7){bonus2bSkillAtk,\"RA_ARROWSTORM\",10;}if(.@r>=9){bonus2bSkillCooldown,\"RA_ARROWSTORM\",-1000;}if(.@r>=11){bonus2bSkillAtk,\"RA_ARROWSTORM\",15;}",
+  "700008": ".@r=getrefine();bonus2bSkillAtk,\"SC_TRIANGLESHOT\",10;bonusbBaseAtk,12*(.@r/3);if(.@r>=7){bonus2bSkillAtk,\"SC_TRIANGLESHOT\",15;}if(.@r>=9){bonusbDelayrate,-10;}if(.@r>=11){bonus2bSkillAtk,\"SC_TRIANGLESHOT\",20;}",
+  "510009": ".@r=getrefine();bonus2bSkillAtk,\"SC_FATALMENACE\",10;bonusbBaseAtk,12*(.@r/3);if(.@r>=7){bonus2bSkillAtk,\"SC_FATALMENACE\",10;}if(.@r>=9){bonusbDelayrate,-10;}if(.@r>=11){bonus2bSkillAtk,\"SC_FATALMENACE\",15;}",
+  "600008": ".@r=getrefine();bonusbUnbreakableWeapon;bonus2bSkillAtk,\"RK_WINDCUTTER\",10;bonusbBaseAtk,12*(.@r/3);if(.@r>=7){bonus2bSkillAtk,\"RK_WINDCUTTER\",10;}if(.@r>=9){bonusbDelayrate,-10;}if(.@r>=11){bonus2bSkillAtk,\"RK_WINDCUTTER\",15;}",
+  "540004": ".@r=getrefine();bonusbUnbreakableWeapon;bonus2bSkillAtk,\"SJ_NEWMOONKICK\",10;bonusbBaseAtk,12*(.@r/3);if(.@r>=7){bonus2bSkillAtk,\"SJ_NEWMOONKICK\",15;}if(.@r>=9){bonusbAspdRate,10;}if(.@r>=11){bonus2bSkillAtk,\"SJ_FULLMOONKICK\",25;}",
+  "510008": ".@r=getrefine();bonus2bSkillAtk,\"NJ_KOUENKA\",10;bonus2bSkillAtk,\"NJ_HYOUSENSOU\",10;bonusbMatk,6*(.@r/3);if(.@r>=7){bonus2bSkillAtk,\"NJ_KOUENKA\",10;bonus2bSkillAtk,\"NJ_HYOUSENSOU\",10;}if(.@r>=9){bonusbVariableCastrate,-10;}if(.@r>=11){bonus2bSkillAtk,\"NJ_KOUENKA\",10;bonus2bSkillAtk,\"NJ_HYOUSENSOU\",10;}"
+};
+export function renewalSkillWeaponBonuses(equipped,catalog){
+ const out={skills:{},cooldowns:{},delay:0,cast:0,atk:0,matk:0,aspd:0};
+ const bonus=(key,n)=>{out.skills[key]=(out.skills[key]??0)+n};
+ for(const {inst} of equipped){
+  const id=Number(inst.itemId),r=inst.refine??0;
+  if(!Number.isInteger(r)||r<0||r>20)continue;
+  if(!pinnedSkillWeapons[id]||catalog[id]?.Script?.replace(/\s/g,"")!==pinnedSkillWeapons[id])continue;
+  if(id===1433){
+   for(const k of ["LG_CANNONSPEAR","LG_BANISHINGPOINT"])bonus(k,20+Math.floor(r/2)*3);
+  }else if(id===1435)bonus("LG_CANNONSPEAR",10+3*r);
+  else if(id===510008){
+   out.matk+=6*Math.floor(r/3);
+   for(const k of ["NJ_KOUENKA","NJ_HYOUSENSOU"])bonus(k,10+(r>=7?10:0)+(r>=11?10:0));
+   if(r>=9)out.cast+=10;
+  }else{
+   const key=({510009:"SC_FATALMENACE",540004:"SJ_NEWMOONKICK",600008:"RK_WINDCUTTER",700007:"RA_ARROWSTORM",700008:"SC_TRIANGLESHOT"})[id];
+   if(!key)continue;
+   out.atk+=12*Math.floor(r/3);
+   bonus(key,10);
+   if(r>=7)bonus(key,id===540004||id===700008?15:10);
+   if(r>=9){
+    if(id===540004)out.aspd+=10;
+    else if(id===700007)out.cooldowns[key]=-1000;
+    else out.delay+=10;
+   }
+   if(r>=11){
+    if(id===540004)bonus("SJ_FULLMOONKICK",25);
+    else bonus(key,id===700008?20:15);
+   }
+  }
+ }
+ return out;
+}
 export function renewalEquipmentSkillDamageRate(items,key,katarMastery=0){
  let rate=0;
  if(typeof key!=="string"||!key)return 1;
