@@ -114,6 +114,17 @@ export function verifyCapsuleGear(q){
     }
   }
   console.log("Built capsule checks",q.baseGear.length,checked);
+  const target={def:{id:"poring"},x:0,y:0};
+  const cast=(c,klass)=>{
+   const stats=q.K5(c),ctx=stats.ext.renewalLoadout;
+   if(klass)ctx.affinityRates.magicDamageClass=klass;
+   return q.survivorTaiwanMagicDamage({stats,time:0,damageMultiplier:()=>1},target,{src:"firebolt",element:"fire",survivorAttackKind:"magic",survivorTaiwanRatio:1});
+  };
+  const magic=make();wear(magic,420087,0);wear(magic,19393,0);
+  assert.equal(cast(magic),420);assert.equal(cast(magic,{normal:6}),420);
+  assert.equal(cast(magic,{boss:6}),396);assert.equal(cast(magic,{}),396);
+  const golden=make();wear(golden,460132,0,[4128]);
+  assert.equal(q.survivorIncomingAffinity({stats:q.K5(golden),time:0},target,"fire"),.85);
   return ()=>{
     for(const [id,want] of [[28502,{ro_sa_spellbreaker:2}],[460114,{decrease_agi:5,ro_wz_quagmire:1}],[480149,{call_spirits:5,fury:5}]]){
       const character=make();

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {twWeaponMatk,twBasicHand} from "./survivor-taiwan-renewal.mjs";
+import {twMagic,twMonsterPhysicalResistance,twWeaponMatk,twBasicHand} from "./survivor-taiwan-renewal.mjs";
 import {baseGear} from "./survivor-tw-gacha.mjs";
 import {capsulePerfectHit,capsuleAutocasts,capsuleMaxMatk,capsuleProcStats,capsuleOnHit,capsuleExpire,capsulePrize,capsuleDraw,capsuleToggle,capsuleConsume,capsuleDropFactor,
   capsuleSlotAllowed,capsuleApplyBuffs,capsuleLifeTick,capsuleGearEffects} from "./survivor-capsule.mjs";
@@ -352,4 +352,38 @@ test("battle medicine is applied once to maximum HP and both hands",()=>{
   assert.equal(stats.maxHp,970);
   for(const key of ["rightAffinityRates","leftAffinityRates"])assert.equal(stats.ext.renewalLoadout[key].damageClass.all,15);
   assert.equal(ctx.affinityRates.damageClass.all,10);
+});
+
+test("magic class rates apply before defense and are independent of target size",()=>{
+  const args={statusMatk:100,weaponMatk:100,otherMatk:0,sizeRate:10,skillRatio:2,softMdef:5};
+  assert.equal(twMagic(args).damage,435);
+  assert.equal(twMagic({...args,classRate:30}).damage,567);
+  assert.equal(twMagic({...args,classRate:NaN}),null);
+  const shield=combo({},[460132,0,4128]).affinity;
+  assert.equal(shield.damageElement.all,20);
+  assert.equal(shield.magicDamageElement.all,20);
+  assert.equal(twMonsterPhysicalResistance({frontAtk:100,rearAtk:200,resistTargetElement:shield.resistTargetElement.all}).total,270);
+});
+test("six mirror cloak cards use distinct traits and rate categories",()=>{
+  for(const [card,trait,kind,rate] of [
+    [4588,"STA","affinity.damageElement.all",15],[4589,"WIS","extra.hpRate",20],
+    [4594,"POW","rates.criticalDamage",20],[4593,"CRT","rates.rangedDamage",15],
+    [4595,"CON","flat.aspdRate",15],[4596,"SPL","affinity.magicDamageElement.all",15]
+  ]){
+    const traits={};
+    const fx=capsuleGearEffects({},[{inst:{itemId:480306,cards:[card]}}],traits);
+    assert.deepEqual(traits,{[trait]:4});
+    assert.equal(kind.split(".").reduce((o,k)=>o[k],fx),rate);
+  }
+});
+test("temporal sets use the right two-piece and three-piece totals",()=>{
+  for(const [armor,cloak,boots] of [[8,9,9],[9,9,9],[10,10,10],[11,11,11],[12,13,12],[13,13,13]]){
+    const fx=combo({},[450175,armor],[480076,cloak],[22202,boots],[420106]);
+    const pair=armor+cloak,total=pair+boots;
+    assert.equal(fx.extra.atk,160+(pair>=18?80:0));
+    assert.equal(fx.extra.delay,6+3*Math.floor(cloak/4)+(total>=27?5:0)+(total>=37?8:0));
+    assert.equal(fx.extra.pen.defRace.all??0,total>=39?100:0);
+    assert.equal(fx.extra.pen.mdefRace.brute??0,(armor>=9?30:0)+(armor+boots>=22?20:0));
+    assert.equal(fx.rates.criticalDamage,Math.floor(cloak/2)+3*Math.floor(cloak/4)+(pair>=22?8:0));
+  }
 });

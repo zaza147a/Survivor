@@ -1022,7 +1022,7 @@ function survivorTaiwanMagicDamage(game,enemy,hit){
   const rates=ctx.affinityRates??{},damageRates=ctx.damageRates??{};
   const group=(key,value)=>{const row=rates[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
-  const result=twMagic({hits:hit.survivorTaiwanHits??1,statusMatk:twStatusMatk(ctx.level,stats)+(ctx.traits?.matk??0),smatk:ctx.traits?.smatk??0,weaponMatk:weapon.damage,otherMatk:(ctx.otherMatk??0)+(stats.ext.upperMatk??0)+(stats.ext.impositio??0)+(hit.survivorSkillMatk??0),matkRate:damageRates.matkRate??0,raceRate:group("magicDamageRace",monster.Race),sizeRate:group("magicDamageSize",monster.Size),targetElementRate:group("magicDamageElement",target.Element),attackElementRate:group("magicAttackElement",element),skillRatio:hit.survivorTaiwanRatio*(hit.src==="frost_diver"?1+.05*(ctx.cardSpecial?.[4208]??0):1),hardMdef:hit.ignoreDefense?0:defender.hardMdef,softMdef:hit.ignoreDefense?0:defender.softMdef,ignoreHardMdefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"magic"),element:hit.survivorIgnoreElement?1:Math.max(0,attr+survivorCrystalElementBonus(game,enemy,"magic",element))/100});
+  const result=twMagic({hits:hit.survivorTaiwanHits??1,statusMatk:twStatusMatk(ctx.level,stats)+(ctx.traits?.matk??0),smatk:ctx.traits?.smatk??0,weaponMatk:weapon.damage,otherMatk:(ctx.otherMatk??0)+(stats.ext.upperMatk??0)+(stats.ext.impositio??0)+(hit.survivorSkillMatk??0),matkRate:damageRates.matkRate??0,raceRate:group("magicDamageRace",monster.Race),sizeRate:group("magicDamageSize",monster.Size),classRate:group("magicDamageClass",monster.Class),targetElementRate:group("magicDamageElement",target.Element),attackElementRate:group("magicAttackElement",element),skillRatio:hit.survivorTaiwanRatio*(hit.src==="frost_diver"?1+.05*(ctx.cardSpecial?.[4208]??0):1),hardMdef:hit.ignoreDefense?0:defender.hardMdef,softMdef:hit.ignoreDefense?0:defender.softMdef,ignoreHardMdefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"magic"),element:hit.survivorIgnoreElement?1:Math.max(0,attr+survivorCrystalElementBonus(game,enemy,"magic",element))/100});
   return result?result.damage*(hit.survivorRunDamageRate??1)*survivorTaiwanRunDamageMultiplier(game,enemy,hit):null;
 }
 // Native Geffen variants share the original Kobold group, including the
@@ -1178,7 +1178,7 @@ function survivorIncomingPhysicalSplit(game,monster,original,raw,scaled,split){
     const resistance={
       resistRace:group("Race",monster.Race)+(monster.Race==="Dragon"?4*rank:0),
       resistSize:group("Size",monster.Size),resistClass:group("Class",monster.Class),
-      resistAttackElement:group("Element",attackElement)};
+      resistAttackElement:group("Element",attackElement),resistTargetElement:group("TargetElement",monster.Element)};
     // Preserve fractional MVP scaling until the original defense stage when no
     // affinity modifier applies; only the TWRO resistance lane rounds early.
     if(Object.values(resistance).every(rate=>rate===0)){
@@ -1332,7 +1332,8 @@ function survivorIncomingAffinity(game,enemy,element){
   const rank=game.stats.ext?.renewalDragonology;
   if(!rates&&!rank)return survivorIncomingArmorAffinity(game,element);
   const attackElement=element==null?"Neutral":renewalCanonicalElement(element);
-  return survivorDragonAffinity(rates,monster,rank,{incoming:true,attackElement})*survivorIncomingArmorAffinity(game,element);
+  const fromElement=monster?.Element?rates?.resistTargetElement?.all??0:0;
+  return Math.max(0,1-fromElement/100)*survivorDragonAffinity(rates,monster,rank,{incoming:true,attackElement})*survivorIncomingArmorAffinity(game,element);
 }
 function survivorBongunIncomingWeaponMultiplier(game,enemy){
   const count=game.stats.ext?.renewalLoadout?.cardSpecial?.bongunCount??0;

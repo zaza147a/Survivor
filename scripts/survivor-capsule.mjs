@@ -426,7 +426,7 @@ export function capsuleGearEffects(character,equipped,traits){
       add(extra,"delay",delay);group("damageElement",n);group("magicDamageElement",n);
     }
   }
-  if(has(460132)&&card(4128)){group("damageElement",20);group("magicDamageElement",20)}
+  if(has(460132)&&card(4128)){group("resistTargetElement",15);group("damageElement",20);group("magicDamageElement",20)}
   if(has(460114)&&card(4305)){add(traits,"POW",7);group("damageClass",30)}
   if(has(460077))for(const [key,types] of [[4207,"medium large"],[4254,"small large"],[4250,"small medium"]]){
     if(card(key)){group("damageSize",20,types);group("magicDamageSize",20,types)}

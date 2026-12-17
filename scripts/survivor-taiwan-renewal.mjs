@@ -80,13 +80,13 @@ export function pandasBasicHand({statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,han
  const damage=total>0?Math.max(1,afterDefense):0;
  return {front,rear,total,afterDefense,damage:critical?floor(damage*1.4):damage};
 }
-export function twMagic({smatk=0,statusMatk,weaponMatk,otherMatk=0,amplificationLevel=0,matkRate=0,raceRate=0,sizeRate=0,targetElementRate=0,attackElementRate=0,resistElement=0,resistRace=0,resistClass=0,resistSize=0,skillRatio=1,hardMdef=0,softMdef=0,ignoreHardMdefRate=0,element=1,skillBonus=0,split=1,hits=1}){
- const values=[smatk,statusMatk,weaponMatk,otherMatk,amplificationLevel,matkRate,raceRate,sizeRate,targetElementRate,attackElementRate,resistElement,resistRace,resistClass,resistSize,skillRatio,hardMdef,softMdef,ignoreHardMdefRate,element,skillBonus,split,hits];
+export function twMagic({smatk=0,statusMatk,weaponMatk,otherMatk=0,amplificationLevel=0,matkRate=0,raceRate=0,sizeRate=0,classRate=0,targetElementRate=0,attackElementRate=0,resistElement=0,resistRace=0,resistClass=0,resistSize=0,skillRatio=1,hardMdef=0,softMdef=0,ignoreHardMdefRate=0,element=1,skillBonus=0,split=1,hits=1}){
+ const values=[smatk,statusMatk,weaponMatk,otherMatk,amplificationLevel,matkRate,raceRate,sizeRate,classRate,targetElementRate,attackElementRate,resistElement,resistRace,resistClass,resistSize,skillRatio,hardMdef,softMdef,ignoreHardMdefRate,element,skillBonus,split,hits];
  if(!values.every(Number.isFinite)||hardMdef<0||element<0||!Number.isInteger(split)||split<1||!Number.isInteger(hits)||hits<1)return null;
  const base=floor((statusMatk+weaponMatk)*(1+.05*amplificationLevel))+otherMatk;
  // TWRO PDF pp. 11–12, 25–26: case 10 rounds each resistance stage upward.
  let effective=base;
- for(const rate of [1+matkRate/100,1+attackElementRate/100,1+targetElementRate/100,1+raceRate/100,1+sizeRate/100,1-resistSize/100,1-resistElement/100,1-resistRace/100,1-resistClass/100])effective=twRate(effective,rate);
+ for(const rate of [1+matkRate/100,1+attackElementRate/100,1+targetElementRate/100,1+raceRate/100,1+sizeRate/100,1+classRate/100,1-resistSize/100,1-resistElement/100,1-resistRace/100,1-resistClass/100])effective=twRate(effective,rate);
  const effectiveHard=twEffectiveHardDefense(hardMdef,ignoreHardMdefRate);
  if(smatk)effective+=floor(effective*smatk/100);
  const afterDefense=floor(effective*skillRatio*(1000+effectiveHard)/(1000+10*effectiveHard)-softMdef);
