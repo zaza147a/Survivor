@@ -1,0 +1,162 @@
+{
+  "maze": {
+    "parent": "prontera",
+    "name": "迷藏森林"
+  },
+  "gef_tower": {
+    "parent": "geffen",
+    "name": "吉芬地下城"
+  },
+  "orc_dungeon": {
+    "parent": "geffen",
+    "name": "獸人地下洞窟"
+  },
+  "glast": {
+    "parent": "geffen",
+    "name": "克雷斯特漢姆古城"
+  },
+  "ein": {
+    "parent": "geffen",
+    "name": "艾音布羅克原野"
+  },
+  "clock": {
+    "parent": "sewer",
+    "name": "鐘塔地下城"
+  },
+  "dragon": {
+    "parent": "payon_cave",
+    "name": "龍之城地下城"
+  },
+  "gon": {
+    "parent": "payon_cave",
+    "name": "崑崙地下城"
+  },
+  "ama": {
+    "parent": "payon_cave",
+    "name": "天津地下神社"
+  },
+  "nightmare": {
+    "parent": "pyramid",
+    "name": "夢魘金字塔"
+  },
+  "morroc": {
+    "parent": "pyramid",
+    "name": "夢羅克沙漠"
+  },
+  "sphinx": {
+    "parent": "pyramid",
+    "name": "史芬克斯地下城"
+  },
+  "ein_mine": {
+    "parent": "payon_cave",
+    "name": "艾音貝赫礦山"
+  },
+  "abyss": {
+    "parent": "payon_cave",
+    "name": "深淵古城"
+  },
+  "rudus": {
+    "parent": "payon_cave",
+    "name": "廢棄實驗場魯杜斯"
+  },
+  "clock_nm": {
+    "parent": "payon_cave",
+    "name": "夢魘鐘塔"
+  },
+  "prison": {
+    "parent": "payon_cave",
+    "name": "普隆德拉地下監獄"
+  },
+  "illusion_sea": {
+    "parent": "byalan",
+    "name": "幻影海底洞窟"
+  },
+  "grey": {
+    "parent": "payon",
+    "name": "灰狼森林"
+  },
+  "oz": {
+    "parent": "payon_cave",
+    "name": "奧茲迷宮"
+  },
+  "nyd": {
+    "parent": "payon_cave",
+    "name": "粗暴者的傷口"
+  },
+  "man": {
+    "parent": "payon",
+    "name": "魔怒克原野"
+  },
+  "dic": {
+    "parent": "payon",
+    "name": "卡米達山麓"
+  },
+  "bra_dun": {
+    "parent": "payon_cave",
+    "name": "巴西瀑布洞穴"
+  },
+  "anthell": {
+    "parent": "payon_cave",
+    "name": "螞蟻地獄"
+  },
+  "mjolnir": {
+    "parent": "payon",
+    "name": "妙勒尼山脈"
+  },
+  "ayo_dun": {
+    "parent": "payon_cave",
+    "name": "阿優泰雅古代神殿"
+  },
+  "xmas_dun": {
+    "parent": "payon_cave",
+    "name": "玩具工廠"
+  },
+  "dew_dun": {
+    "parent": "payon_cave",
+    "name": "德瓦他洞穴"
+  },
+  "gl_chyard": {
+    "parent": "payon_cave",
+    "name": "夢魘古城墓地"
+  },
+  "mosk_dun": {
+    "parent": "payon_cave",
+    "name": "莫斯科比亞森林"
+  },
+  "xmas_fild": {
+    "parent": "payon",
+    "name": "薑餅城原野"
+  },
+  "ama_fild": {
+    "parent": "payon",
+    "name": "天津原野"
+  },
+  "ayo_fild": {
+    "parent": "payon",
+    "name": "阿優泰雅原野"
+  },
+  "c_tower": {
+    "parent": "payon_cave",
+    "name": "鐘塔"
+  },
+  "cmd_fild": {
+    "parent": "payon",
+    "name": "克魔島原野"
+  },
+  "lhz_fild": {
+    "parent": "payon",
+    "name": "里希塔樂鎮原野"
+  },
+  "mjo_dun": {
+    "parent": "payon_cave",
+    "name": "妙勒尼廢棄礦坑"
+  },
+  "mosk_fild": {
+    "parent": "payon",
+    "name": "莫斯科比亞原野"
+  },
+  "treasure_n": {
+    "parent": "payon_cave",
+    "name": "夢魘沉沒之船"
+  }
+}

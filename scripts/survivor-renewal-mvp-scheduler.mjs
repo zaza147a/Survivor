@@ -85,6 +85,10 @@ export function mvpAttackRatio(key, level, {outer=false}={}) {
 const fixedMvpAttacks = Object.freeze({
   // Pandas skill_castend_damage_id passes flag 1 for monsters, without player distance.
   "SM_MAGNUM:25": {kind:"weapon",element:"fire",rate:600,hits:1,range:4,radius:128,selfArea:true},
+  "SM_MAGNUM:7": {kind:"weapon",element:"fire",rate:240,hits:1,range:4,radius:128,selfArea:true},
+  "MG_FIREBALL:5": {kind:"magic",element:"fire",rate:240,outerRate:180,hits:1,range:9,radius:64,innerRadius:32},
+  "MG_FIREBALL:9": {kind:"magic",element:"fire",rate:320,outerRate:240,hits:1,range:9,radius:64,innerRadius:32},
+  "MG_THUNDERSTORM:9": {kind:"magic",element:"wind",rate:100,hits:9,range:9,radius:96,area:true},
   "MC_MAMMONITE:22": {kind:"weapon",element:"neutral",rate:1200,hits:1,range:1,radius:40},
   "SM_BASH:10": {kind:"weapon",element:"neutral",rate:400,hits:1,range:1,radius:40},
   "MG_FIREBALL:43": {kind:"magic",element:"fire",rate:1000,outerRate:750,hits:1,range:9,radius:64,innerRadius:32},

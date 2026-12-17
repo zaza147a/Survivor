@@ -238,9 +238,10 @@ function survivorMobTurn(game,enemy,distance,inReach,random=ge){
     if(condition==="casttargeted"&&!(enemy.survivorMvpCastTargetedAt>=now-1))continue;
     if(condition==="mystatuson")continue; // Concealed Smokie handles this on entering hiding.
     let target=enemy;
-    if(condition==="friendhpltmaxrate"){
+    if(row.target==="friend"){
+      const friendLimit=condition==="friendhpltmaxrate"?Number(threshold):100;
       target=game.enemies.find(other=>other!==enemy&&!other.def.boss&&!other.dead&&!other.removed&&!(other.mobHeals>=3)&&
-        other.hp*100<other.maxHp*Number(threshold)&&Math.hypot(enemy.x-other.x,enemy.y-other.y)<=row.range*32);
+        other.hp*100<other.maxHp*friendLimit&&Math.hypot(enemy.x-other.x,enemy.y-other.y)<=row.range*32);
       if(!target)continue;
     }
     if((key==="AL_HEAL"||key==="AM_POTIONPITCHER")&&(target.mobHeals>=3||target.hp>=target.maxHp))continue;

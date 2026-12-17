@@ -1031,7 +1031,7 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
  test('Renewal original weapon catalog and size overrides use exact IDs',()=>{
  const items=read('./survivor-renewal-drop-items.json').items;
  const weapons=renewalWeaponCatalog(items);
- assert.equal(weapons.size,125);
+ assert.equal(weapons.size,169);
  assert.equal(weapons.get(13158).SubType,"Gatling");
  assert.equal(weapons.get(13160).SubType,"Grenade");
  for(const id of [1101,1201,1301,1501,1601,1701,13101]){

@@ -11,10 +11,7 @@
       "prt_fild06",
       "prt_fild07",
       "prt_fild10",
-      "prt_fild11",
-      "prt_maze01",
-      "prt_maze02",
-      "prt_maze03"
+      "prt_fild11"
     ],
     "payon": [
       "pay_fild01",
@@ -39,24 +36,13 @@
       "gef_fild08",
       "gef_fild09",
       "gef_fild10",
-      "gef_fild11",
-      "gef_dun00",
-      "gef_dun01",
-      "gef_dun02",
-      "orcsdun01",
-      "orcsdun02",
-      "gl_cas01",
-      "gl_chyard",
-      "gl_church",
-      "gl_prison1",
-      "ein_fild07"
+      "gef_fild11"
     ],
     "sewer": [
       "prt_sewb1",
       "prt_sewb2",
       "prt_sewb3",
-      "prt_sewb4",
-      "alde_dun04"
+      "prt_sewb4"
     ],
     "byalan": [
       "iz_dun00",
@@ -71,12 +57,7 @@
       "pay_dun01",
       "pay_dun02",
       "pay_dun03",
-      "pay_dun04",
-      "lou_dun01",
-      "lou_dun02",
-      "lou_dun03",
-      "gon_dun03",
-      "ama_dun03"
+      "pay_dun04"
     ],
     "sunken": [
       "treasure01",
@@ -88,16 +69,182 @@
       "moc_pryd02",
       "moc_pryd03",
       "moc_pryd04",
-      "moc_pryd05",
+      "moc_pryd05"
+    ],
+    "maze": [
+      "prt_maze01",
+      "prt_maze02",
+      "prt_maze03"
+    ],
+    "gef_tower": [
+      "gef_dun00",
+      "gef_dun01",
+      "gef_dun02"
+    ],
+    "orc_dungeon": [
+      "orcsdun01",
+      "orcsdun02"
+    ],
+    "glast": [
+      "gl_cas01",
+      "gl_chyard",
+      "gl_church",
+      "gl_prison1",
+      "gl_cas02",
+      "gl_in01",
+      "gl_sew01"
+    ],
+    "ein": [
+      "ein_fild07",
+      "ein_fild06",
+      "ein_fild08",
+      "ein_fild09"
+    ],
+    "clock": [
+      "alde_dun04",
+      "alde_dun01",
+      "alde_dun03"
+    ],
+    "dragon": [
+      "lou_dun01",
+      "lou_dun02",
+      "lou_dun03"
+    ],
+    "gon": [
+      "gon_dun03"
+    ],
+    "ama": [
+      "ama_dun03",
+      "ama_dun02"
+    ],
+    "nightmare": [
       "moc_prydn1",
-      "moc_prydn2",
+      "moc_prydn2"
+    ],
+    "morroc": [
       "moc_fild03",
       "moc_fild07",
       "moc_fild11",
       "moc_fild12",
       "moc_fild13",
       "moc_fild18",
-      "in_sphinx4"
+      "moc_fild17",
+      "moc_fild16"
+    ],
+    "sphinx": [
+      "in_sphinx4",
+      "in_sphinx5",
+      "in_sphinx1",
+      "in_sphinx2",
+      "in_sphinx3"
+    ],
+    "ein_mine": [
+      "ein_dun03",
+      "ein_dun02",
+      "ein_dun01"
+    ],
+    "abyss": [
+      "gl_cas01_"
+    ],
+    "rudus": [
+      "sp_rudus3"
+    ],
+    "clock_nm": [
+      "c_tower2_"
+    ],
+    "prison": [
+      "prt_prison"
+    ],
+    "illusion_sea": [
+      "iz_d04_i",
+      "iz_d05_i"
+    ],
+    "grey": [
+      "gw_fild02"
+    ],
+    "oz": [
+      "oz_dun01"
+    ],
+    "nyd": [
+      "nyd_dun01"
+    ],
+    "man": [
+      "man_fild03"
+    ],
+    "dic": [
+      "dic_fild02"
+    ],
+    "bra_dun": [
+      "bra_dun02",
+      "bra_dun01"
+    ],
+    "anthell": [
+      "anthell02",
+      "anthell01"
+    ],
+    "mjolnir": [
+      "mjolnir_04",
+      "mjolnir_01",
+      "mjolnir_02",
+      "mjolnir_03",
+      "mjolnir_05",
+      "mjolnir_06",
+      "mjolnir_07",
+      "mjolnir_08",
+      "mjolnir_09",
+      "mjolnir_10",
+      "mjolnir_11"
+    ],
+    "ayo_dun": [
+      "ayo_dun02"
+    ],
+    "xmas_dun": [
+      "xmas_dun02",
+      "xmas_dun01"
+    ],
+    "dew_dun": [
+      "dew_dun01"
+    ],
+    "gl_chyard": [
+      "gl_chyard_"
+    ],
+    "mosk_dun": [
+      "mosk_dun03",
+      "mosk_dun01",
+      "mosk_dun02"
+    ],
+    "xmas_fild": [
+      "xmas_fild01"
+    ],
+    "ama_fild": [
+      "ama_fild01"
+    ],
+    "ayo_fild": [
+      "ayo_fild01",
+      "ayo_fild02"
+    ],
+    "c_tower": [
+      "c_tower4"
+    ],
+    "cmd_fild": [
+      "cmd_fild08",
+      "cmd_fild09"
+    ],
+    "lhz_fild": [
+      "lhz_fild01",
+      "lhz_fild02",
+      "lhz_fild03"
+    ],
+    "mjo_dun": [
+      "mjo_dun01",
+      "mjo_dun02",
+      "mjo_dun03"
+    ],
+    "mosk_fild": [
+      "mosk_fild02"
+    ],
+    "treasure_n": [
+      "treasure_n1"
     ]
   },
   "monsters": [
@@ -250,7 +397,83 @@
     2355,
     2838,
     1273,
-    1260
+    1260,
+    1986,
+    1987,
+    1989,
+    2013,
+    2016,
+    2916,
+    2919,
+    3442,
+    3443,
+    20364,
+    20366,
+    20368,
+    20369,
+    20592,
+    20593,
+    20594,
+    20595,
+    20596,
+    20597,
+    20602,
+    20802,
+    20804,
+    20806,
+    20807,
+    20809,
+    21295,
+    21296,
+    21304,
+    21307,
+    1059,
+    1095,
+    1098,
+    1105,
+    1119,
+    1121,
+    1127,
+    1147,
+    1157,
+    1159,
+    1160,
+    1165,
+    1176,
+    1242,
+    1243,
+    1246,
+    1248,
+    1249,
+    1251,
+    1252,
+    1265,
+    1272,
+    1291,
+    1305,
+    1311,
+    1380,
+    1389,
+    1492,
+    1515,
+    1584,
+    1587,
+    1614,
+    1615,
+    1617,
+    1622,
+    1623,
+    1688,
+    1882,
+    1883,
+    1884,
+    1885,
+    2068,
+    2069,
+    2070,
+    2152,
+    2156,
+    2481
   ],
   "cards": [
     4001,
@@ -397,6 +620,76 @@
     4656,
     4658,
     4255,
-    4170
+    4170,
+    4442,
+    4447,
+    4453,
+    4444,
+    4443,
+    4626,
+    4628,
+    4640,
+    4639,
+    27315,
+    27317,
+    27355,
+    27356,
+    300001,
+    300002,
+    300004,
+    300003,
+    300141,
+    300143,
+    300146,
+    300147,
+    300149,
+    300211,
+    300212,
+    300220,
+    300223,
+    4132,
+    4043,
+    4138,
+    4088,
+    4087,
+    4081,
+    4146,
+    4148,
+    4121,
+    4101,
+    4053,
+    4196,
+    4216,
+    4235,
+    4297,
+    4206,
+    4318,
+    4324,
+    4293,
+    4168,
+    4189,
+    4249,
+    4164,
+    4180,
+    4134,
+    4263,
+    4323,
+    4304,
+    4295,
+    4339,
+    4338,
+    4332,
+    4340,
+    4342,
+    4376,
+    27160,
+    27159,
+    27161,
+    27162,
+    27126,
+    27120,
+    27121,
+    4516,
+    4520
   ]
 }
