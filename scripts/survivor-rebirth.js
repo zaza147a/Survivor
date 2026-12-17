@@ -177,7 +177,7 @@ function survivorRegisterHigh(){
     const {id,key,name,max}=row,ratio=survivorHighRatios[key];
     const kind=ratio?"attack":key==="ASC_KATAR"?"highKatar":["ASC_CDP","ST_PRESERVE","SJ_DOCUMENT","SJ_PURIFY"].includes(key)?"highUtility":"highSupport";
     const skill=survivorRenewal[id]={...row,advanced:true,control:key==="ST_FULLSTRIP",kind,rank:max,magic:key==="PA_PRESSURE",
-      ratio:ratio&&Array.from({length:max},(_,i)=>ratio(i+1)),hits:["LK_SPIRALPIERCE","PA_SHIELDCHAIN"].includes(key)?5:1};
+      ratio:ratio&&Array.from({length:max},(_,i)=>ratio(i+1)),hits:({LK_SPIRALPIERCE:5,PA_SHIELDCHAIN:5,PA_PRESSURE:-3,SJ_SOLARBURST:-3})[key]??1};
     if(key==="SJ_BOOKOFCREATINGSTAR"){skill.area=2;skill.interval=500}
     if(key==="SJ_PROMINENCEKICK")skill.hits=2;
     if(ratio&&!skill.magic&&key!=="SN_FALCONASSAULT")survivorWeaponAttackKeys.add(key);

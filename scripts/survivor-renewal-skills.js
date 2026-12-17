@@ -306,7 +306,16 @@ function survivorCastMovementMultiplier(game) {
 function survivorRenewalDescription(id, rank = 1) {
   const skill = survivorRenewal[id];
   if(skill?.upper)return survivorUpperDescription(skill,rank);
-  if(skill?.advanced)return (skill.key.startsWith("SJ_")?"拳皇 · 單人版　":"轉生 · 單人版　")+survivorHighText[skill.key](rank)+(skill.ratio?"　基礎倍率 "+survivorRenewalValue(skill.ratio,rank)+"%":"");
+  if(skill?.advanced){
+    const text=(skill.key.startsWith("SJ_")?"拳皇 · 單人版　":"轉生 · 單人版　")+survivorHighText[skill.key](rank);
+    if(!skill.ratio)return text;
+    const rate=survivorRenewalValue(skill.ratio,rank),n=skill.hits;
+    const scaling=["LK_SPIRALPIERCE","SN_SHARPSHOOTING","PA_PRESSURE","SJ_SOLARBURST","SJ_FULLMOONKICK"].includes(skill.key)?"，另乘 Base 等級 ÷ 100":"";
+    if(skill.key==="SJ_PROMINENCEKICK")return text+"　首段 "+rate+"%，追加火屬性 100%";
+    if(skill.key==="SJ_BOOKOFCREATINGSTAR")return text+"　每 0.5 秒 "+rate+"%";
+    const summary=n>1?n+" 段 × "+rate+"% ＝ "+(n*rate)+"%":n<0?"總計 "+rate+"%（分 "+(-n)+" 段顯示）":rate+"%";
+    return text+"　基礎倍率 "+summary+scaling;
+  }
   if (!skill) return "本階段額外技能，暫停使用。";
   if(skill.kind==="hide"||skill.kind==="heal")return survivorRenewalDescriptions[skill.kind];
   if(skill.kind==="tradeBonus"){const lv=Math.max(1,Math.min(10,Math.floor(rank)||1)),pct=lv===10?24:5+2*lv;return (id==="discount"?"NPC購買價格降低":"NPC販售收益增加")+pct+"％，習得後全職業共通，不占戰鬥欄位。";}
@@ -1431,6 +1440,7 @@ function survivorPrepareArt(id){
 
 async function survivorPreloadCombatEffects(loadout){
   const assets = survivorCombatEffectAssets(new Set([
+    ...(loadout.survivorShadowSpell?[loadout.survivorShadowSpell.id]:[]),
     ...Object.keys(loadout.survivorAttackRanks ?? {}),
     ...Object.keys(loadout.survivorSupportRanks ?? {}),
   ]));
@@ -3700,7 +3710,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const targets = () => raidTargets ?? (skill.behavior === "spearStab" ? survivorSpearTargets(game, target)
     : radius > 0 ? game.enemiesInRadius(x, y, radius) : target ? [target] : []);
   if (!targets().length && !field) return false;
-  let maxRepeats = skill.key==="SJ_BOOKOFCREATINGSTAR"?survivorRenewalValue(skill.duration,rank)/500:hits;
+  let maxRepeats = skill.key==="SJ_BOOKOFCREATINGSTAR"?survivorRenewalValue(skill.duration,rank)/500:signedHits<0?1:hits;
   if (skill.behavior === "pierce") {
     const size = survivorOriginalMonster(target)?.Size ?? target.def.size;
     const normalized = String(size).toLowerCase();
@@ -3741,8 +3751,8 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     const enemies = targets().filter(enemy => !enemy.dead && !enemy.removed);
     for (const enemy of enemies) {
       const distance = Math.hypot(enemy.x - x, enemy.y - y);
-      let multiplier = ratio / (signedHits < 0 ? hits : 1);
-      const hit = {src: weapon.id, element: attackElement, survivorShortWeapon:weaponAttack&&!rangedWeapon, part: weapon.survivorHindsightProc ? "自動念咒" : weapon.survivorEquipmentProcRank ? "裝備自動詠唱" : "技能", fromX: x, fromY: y, ...(weapon.survivorEquipmentProcRank?{survivorEquipmentProc:true}:{})};
+      let multiplier = ratio;
+      const hit = {src: weapon.id, element: attackElement, survivorShortWeapon:weaponAttack&&!rangedWeapon, part: weapon.survivorShadowProc ? "自動魅影唸咒" : weapon.survivorHindsightProc ? "自動念咒" : weapon.survivorEquipmentProcRank ? "裝備自動詠唱" : "技能", fromX: x, fromY: y, ...(weapon.survivorEquipmentProcRank?{survivorEquipmentProc:true}:{})};
       if (skill.magic) hit.survivorAttackKind="magic";
       if (weaponAttack) {
         hit.survivorAttackKind="weapon";
@@ -3754,7 +3764,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
         if(skill.key==="SJ_NOVAEXPLOSING")multiplier+=game.stats.maxHp/((6-rank)*base);
       }
       if(skill.key==="ASC_BREAKER")multiplier+=(game.stats.str+game.stats.int)/100;
-      if(skill.key==="LK_SPIRALPIERCE"||skill.key==="SN_SHARPSHOOTING")multiplier*=(game.charExp?.level??99)/100;
+      if(["LK_SPIRALPIERCE","SN_SHARPSHOOTING","PA_PRESSURE"].includes(skill.key))multiplier*=(game.charExp?.level??99)/100;
       if(skill.key==="LK_HEADCRUSH")survivorGunBleeding(game,enemy,rank,10,ge,weapon.id,.5);
       if(skill.key==="LK_JOINTBEAT"&&!survivorEnemyStatusImmune(enemy)&&ge()<.05*rank)enemy.slowUntil=Math.max(enemy.slowUntil??0,game.time+5);
       if(skill.key==="ASC_METEORASSAULT"){hit.stunChance=.05+.05*rank;hit.stun=3}
@@ -3825,7 +3835,9 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       // dual-wield cases keep their existing settlement until source-audited.
       if(weaponAttack&&!extra&&!gunBonus)Object.assign(hit,survivorWeaponSkillComponents(game,base,dexWeapon));
       if(skill.magic===true&&!extra&&!gunBonus)Object.assign(hit,survivorMagicComponents(multiplier,mod.dmg));
-      game.damageEnemy(enemy, Math.round(((base + gunBonus) * multiplier+extra) * (1 + mod.dmg)), {...mod.hit, ...hit});
+      const settle=()=>game.damageEnemy(enemy, Math.round(((base + gunBonus) * multiplier+extra) * (1 + mod.dmg)), {...mod.hit, ...hit});
+      if(signedHits<0)survivorDisplaySplitHit(game,hits,settle);
+      else settle();
       if (raidTargets && !enemy.dead && !enemy.removed) enemy.survivorRaidUntil = game.time + 10;
       if(skill.behavior==="envenom")survivorEnvenomPoison(game,enemy,rank);
       if (skill.behavior === "venomKnife") {
@@ -4214,10 +4226,53 @@ function survivorApplyRenewalDefinitions(registry) {
   }
 }
 
-function survivorReproduceRank(c,id){
+// rAthena db/re IsAutoShadowSpell, restricted to registered copied spells.
+// Pandas 292be125 skill_select_menu and battle_weapon_attack exclude Holy Light and Magnus.
+const survivorShadowKeys=new Set("AL_HEAL MG_COLDBOLT MG_FIREBALL MG_FIREBOLT MG_FIREWALL MG_FROSTDIVER MG_LIGHTNINGBOLT MG_NAPALMBEAT MG_SOULSTRIKE MG_THUNDERSTORM WZ_EARTHSPIKE WZ_FIREPILLAR WZ_FROSTNOVA WZ_HEAVENDRIVE WZ_JUPITEL WZ_METEOR WZ_SIGHTRASHER WZ_STORMGUST WZ_VERMILION WZ_WATERBALL".split(" "));
+function survivorShadowOptions(c){
+ const level=c.roSkills?.ro_sc_autoshadowspell;
+ if(c.job!=="rogue"||!Number.isInteger(level)||level<1||level>10||!advancedActive(c)||!upperRoutes.rogue.includes(c.upperJob))return [];
+ const options=[];
+ for(const [slot,id,rank] of [["抄襲",c.plagiarismSkill,survivorCombatCopyRank(c,c.plagiarismSkill)],["繁殖",c.reproduceSkill,survivorReproduceRank(c,c.reproduceSkill)]]){
+   const skill=survivorRenewal[id];
+   if(rank&&survivorShadowKeys.has(skill.key)&&!options.some(o=>o.id===id))
+     options.push({slot,id,rank:Math.min(rank,Math.floor((level+5)/2))});
+ }
+ return options;
+}
+function survivorShadowChoice(c){
+ const choices=survivorShadowOptions(c);
+ return choices.find(row=>row.id===c.shadowSpellSkill)??choices[0]??null;
+}
+function survivorShadowProc(game,enemy,hit,damage,random=ge){
+ const choice=game.loadout?.survivorShadowSpell;
+ const rank=game.stats.ext?.upper?.shadowRank;
+ if(!choice||!rank||!upperActive(game,"SC_AUTOSHADOWSPELL")||hit.src!==game.basicAttack||
+    hit.survivorSecondary||hit.survivorEquipmentProc||hit.survivorFireExtra||hit.part||hit.final||
+    hit.survivorRightLanded===false||!(damage>0)||enemy.dead||enemy.removed||enemy.hp<=0||game.player.dead)return false;
+ if(random()*100>=(rank===10?15:30-2*rank))return false;
+ const {id}=choice;
  const skill=survivorRenewal[id];
- if(!skill?.reproduce||skill.kind!=="attack"||c.job!=="rogue"||!advancedActive(c)||!upperRoutes.rogue.includes(c.upperJob))return 0;
- return Math.min(skill.rank,c.roSkills?.ro_sc_reproduce??0);
+ if(!skill||!survivorShadowKeys.has(skill.key))return false;
+ const level=Math.min(choice.rank,skill.rank,Math.floor((rank+5)/2));
+ game.schedule(.01,()=>{
+   if(game.player.dead||enemy.dead||enemy.removed||enemy.hp<=0||game.state==="over")return;
+   const w=we[id].create();
+   w.survivorCastRank=level;
+   w.survivorShadowProc=true;
+   w.mod=()=>({dmg:0,hit:{}});
+   const target=skill.target==="Self"?game.player:enemy;
+   w.fire(game,{kind:skill.target==="Self"?"self":"enemy",e:target});
+ });
+ return true;
+}
+function survivorReproduceRank(c,id){
+ const skill=survivorRenewal[id],rank=c.roSkills?.ro_sc_reproduce;
+ if(!skill||c.job!=="rogue"||!Number.isInteger(rank)||rank<1||rank>10||!advancedActive(c)||!upperRoutes.rogue.includes(c.upperJob))return 0;
+ if(id===c.plagiarismSkill&&survivorCombatCopyRank(c,id))return 0;
+ if(skill.upper)return skill.reproduce&&skill.kind==="attack"?Math.min(skill.rank,rank):0;
+ // The supported first/second job catalog has identical db/re copy flags for both slots.
+ return survivorCombatCopyRank({...c,roSkills:{...c.roSkills,ro_rg_plagiarism:rank}},id);
 }
 function survivorCombatCopyRank(character, id) {
   const def = we[id];

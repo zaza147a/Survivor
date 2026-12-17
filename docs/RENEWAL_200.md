@@ -119,3 +119,19 @@
 |15013|克萊爾外套|hyegun|護甲|
 |16040|緋紅色鐵錘|marionette、petite|武器|
 |28106|緋紅色雙手斧|n_minorous|武器|
+
+## 普攻射程、預警與多段技能驗收
+
+用建置完成的遊戲執行下列命令。資料比對需要 PyYAML 和 rAthena 1c3305835acb7387463b9e1395c2b58082bc8a1b 的 db/re 目錄。
+
+```sh
+SURVIVOR_AUDIT_ROWS=/tmp/renewal-rows.json node scripts/test-survivor-built-client.mjs "$SITE"
+python3 scripts/audit-survivor-renewal.py /tmp/renewal-rows.json "$RATHENA/db/re"
+node --test scripts/test-survivor-upper-damage.mjs
+```
+
+- 147 種魔物比對 AttackRange、AttackDelay 及 Ai。143 種能連續普攻，另外 4 種為 Ai 6。射程從碰撞邊緣算起，每格 32 像素。海盜之王半徑 41，普攻 1 格，兩者中心距離上限 73 像素。
+- 14 隻 MVP 普攻固定落點，預警 500 毫秒後複查位置、射程、牆壁及存活狀態。技能預警至少 1 秒。水球術 10 級在 9 格啟動，實測首擊後離開原地 33 像素，餘下 24 波都能避開。
+- 比對 545 筆技能定義，涵蓋 309 筆基礎與交易技能、45 筆轉生與拳皇技能和 191 筆後續職業技能。18 筆三轉以上差異沿用 Landgris 計算機基準。另有神之威壓按總倍率分三段顯示，以及拳皇日系踢擊額外一段火屬性傷害。持續地面技、觸發技和條件追加傷害須依技能邏輯計算，不能單靠 HitCount 推算實戰次數。
+- 螺旋擊刺 5 級在 Base 99、ATK 148 下，五次原始傷害各 586。測試須初始化 charExp，避免模擬角色以 Base 1 施放。
+- 自動魅影唸咒覆蓋兩個職業階段及 20 個合資格法術。火箭術、冰箭術另驗證真實普攻觸發、施放等級及避免追擊遞迴。隕石落點隨機，不保證命中。需要火狩的法術仍會檢查火狩狀態。

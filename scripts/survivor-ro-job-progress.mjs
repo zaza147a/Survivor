@@ -52,7 +52,7 @@ export function saveCurrentJob(character) {
     old[parent]={...initialJobProgress(parent),level:legacy.baseJobLevel,exp:legacy.baseJobExp??0};
   }
   const previous=old[id]??initialJobProgress(character.job);
-  const copy=character.job==="rogue"?{plagiarismSkill:character.plagiarismSkill,reproduceSkill:character.reproduceSkill}: {};
+  const copy=character.job==="rogue"?{plagiarismSkill:character.plagiarismSkill,reproduceSkill:character.reproduceSkill,shadowSpellSkill:character.shadowSpellSkill}: {};
   return {...old,[id]:{...previous,...copy,...(character.upperJob?{upperJob:character.upperJob,traits:{...character.traits},priorJobLevel:character.priorJobLevel}:{}),level:character.jobLevel??previous.level,exp:character.jobExp??0,skills:structuredClone(character.roSkills??previous.skills),stats:structuredClone(character.stats??previous.stats),equipment:structuredClone(character.equipped??previous.equipment)}};
 }
 export const advancedNames=Object.freeze({
@@ -92,7 +92,7 @@ export function switchJob(character,target,advanced=false,route=character.rebirt
   const emperor=target==="star_emperor";
   const protectedCopy=advanced&&next.skills?.ro_st_preserve>0;
   const plagiarismSkill=target==="rogue"?(protectedCopy||!advanced?next.plagiarismSkill:saved.jobProgress?.rogue?.plagiarismSkill):saved.plagiarismSkill;
-  return {...saved,advanced,emperor,upperJob:next.upperJob,traits:{...next.traits},priorJobLevel:next.priorJobLevel,plagiarismSkill,reproduceSkill:target==="rogue"&&advanced?next.reproduceSkill:undefined,job:emperor?"star_gladiator":target,jobLevel:next.level,jobExp:next.exp,roSkills:structuredClone(next.skills),
+  return {...saved,advanced,emperor,upperJob:next.upperJob,traits:{...next.traits},priorJobLevel:next.priorJobLevel,plagiarismSkill,shadowSpellSkill:target==="rogue"&&advanced?next.shadowSpellSkill:undefined,reproduceSkill:target==="rogue"&&advanced?next.reproduceSkill:undefined,job:emperor?"star_gladiator":target,jobLevel:next.level,jobExp:next.exp,roSkills:structuredClone(next.skills),
     stats:structuredClone(next.stats??{str:1,agi:1,vit:1,int:1,dex:1,luk:1}),equipped:structuredClone(next.equipment??{}),
     [key]:{...progress,[target]:next},promotion:undefined,spec:undefined};
 }

@@ -44,7 +44,7 @@ const upperBuff={
  RA_TOOTHOFWUG:{fang:6},RA_CAMOUFLAGE:{flee:12,crit:2},RA_RESEARCHTRAP:{trap:5,int:1},RA_UNLIMIT:{ranged:50,def:-18},
  GC_RESEARCHNEWPOISON:{toxin:3},GC_CREATENEWPOISON:{toxin:10},GC_ANTIDOTE:{regen:3,guard:5},GC_POISONINGWEAPON:{poison:10},
  GC_WEAPONBLOCKING:{parry:4},GC_CLOAKINGEXCEED:{speed:5,flee:10},GC_HALLUCINATIONWALK:{flee:40,magicGuard:4},
- SC_REPRODUCE:{copy:6},SC_AUTOSHADOWSPELL:{spell:8},SC_INVISIBILITY:{crit:10,flee:10},SC_DEADLYINFECT:{poison:5},
+ SC_REPRODUCE:{reproduceRank:1},SC_AUTOSHADOWSPELL:{shadowRank:1},SC_INVISIBILITY:{crit:10,flee:10},SC_DEADLYINFECT:{poison:5},
  SC_MAELSTROM:{magicGuard:12},SC_BLOODYLUST:{physical:10,def:-5},SC_ESCAPE:{speed:6,flee:12},
  DK_SERVANTWEAPON:{servant:1},DK_CHARGINGPIERCE:{pierce:2},DK_TWOHANDDEF:{def:4},DK_VIGOR:{physical:6},
  IG_GUARD_STANCE:{def:10,guard:3},IG_GUARDIAN_SHIELD:{barrier:10},IG_REBOUND_SHIELD:{reflect:10,guard:2},
@@ -69,7 +69,7 @@ const upperControl={
 const upperLabels={advancedTrap:"風鷹陷阱倍率加成%",mastery:"天帝技能公式精熟等級",blade:"普攻追加魔法攻擊",reflect:"近戰反傷%",dragon:"龍息增傷%",hp:"生命%",str:"STR",dex:"DEX",int:"INT",all:"全素質",
  speed:"移速%",def:"防禦%",guard:"減傷%",physical:"物理增傷%",magicGuard:"魔法減傷%",magic:"魔法增傷%",next:"下次普攻增傷%",
  regen:"每秒回復",double:"普攻追擊機率%",flee:"迴避",crit:"暴擊率%",wolf:"狼追擊倍率%",fang:"狼增傷%",trap:"陷阱增傷%",ranged:"遠距增傷%",
- toxin:"毒系增傷%",poison:"普攻毒傷%",parry:"普攻格擋%",copy:"抄襲強化%",spell:"普攻追加魔法%",servant:"死侍武器",pierce:"刺擊增傷%",
+ toxin:"毒系增傷%",poison:"普攻毒傷%",parry:"普攻格擋%",reproduceRank:"複製等級上限",shadowRank:"自動魅影唸咒等級",servant:"死侍武器",pierce:"刺擊增傷%",
  barrier:"護盾生命%",hawkPower:"鷹增傷%",hawk:"鷹追擊倍率%",shadow:"暗影追擊%",abyss:"深淵法球",sky:"天體增傷%",
  fear:"恐懼",root:"定身",element:"轉換目標屬性",venom:"毒傷加深%",weak:"削弱傷害%",expose:"受到傷害增加%",slow:"緩速%",silence:"封鎖施法",repel:"擊退",mark:"死侍標記%",wind:"獵鷹標記%"};
 const upperChains=[
@@ -105,7 +105,7 @@ function survivorUpperDescription(s,r){
   else if(k==="LG_RAGEBURST")parts.push("3000% + 已損失 HP × 1%，依 Base 等級調整");
   else parts.push((s.magic?"魔法":"物理")+"攻擊，基礎 "+(fixed+r*step)+"%"+(scale?" + "+upperTrait(k,s)+" × "+scale:"")+(upperFixedLevel.has(k)?"":"，依 Base 等級調整"));
   const hits=survivorRenewalValue(s.hits,r,1);
-  if(k!=="SHC_IMPACT_CRATER"&&Math.abs(hits)>1)parts.push(hits>0?hits+" 次攻擊":"總傷分 "+(-hits)+" 段顯示");
+  if(k!=="SHC_IMPACT_CRATER"&&Math.abs(hits)>1)parts.push(hits>0?hits+" 段獨立計傷，每段套用上述倍率":"總傷分 "+(-hits)+" 段顯示");
   if(s.area)parts.push("範圍 "+survivorRenewalValue(s.area,r)+" m");
  }else{
   parts.push(...Object.entries(upperBuff[k]??upperControl[k]).map(([a,b])=>upperLabels[a]+" "+(typeof b==="string"?b:b*r)));
@@ -115,7 +115,8 @@ function survivorUpperDescription(s,r){
  if(k==="RA_CLUSTERBOMB"||k==="RA_FIRINGTRAP"||k==="RA_ICEBOUNDTRAP")parts.push("另加 DEX、INT、Base 等級及陷阱研究計算的傷害");
  if(upperTrapKeys.has(k))parts.push("設置於目標腳下，敵人靠近時觸發，可用雷管引爆");
  if(k==="RA_DETONATOR")parts.push("立即引爆範圍內的遊俠與風鷹攻擊陷阱");
- if(k==="SC_REPRODUCE")parts.push("可在技能樹另選一招可複製的外職三轉攻擊技能，仍需符合裝備限制");
+ if(k==="SC_AUTOSHADOWSPELL")parts.push("普攻命中 "+(r===10?15:30-2*r)+"% 機率施放選定複製法術，上限 Lv."+Math.floor((r+5)/2)+" 且不超過複製等級");
+ if(k==="SC_REPRODUCE")parts.push("在技能樹另選一招可繁殖的一至三轉技能，仍需符合裝備限制");
  const chain=upperChains.find(a=>a.includes(k));
  if(chain&&chain.indexOf(k)>0)parts.push("接續 "+survivorUpperData[chain[chain.indexOf(k)-1]].name);
  if(k==="GC_CROSSRIPPERSLASHER"||k==="SHC_IMPACT_CRATER")parts.push("需累積迴旋刀刃");
@@ -264,7 +265,7 @@ function upperFollowUp(g,e,h,damage){
  proc("RK_ENCHANTBLADE",x.blade,true);
  proc("RA_WUGMASTERY",x.wolf);
  proc("WH_HAWK_M",x.hawk);
- proc("SC_AUTOSHADOWSPELL",x.spell?x.spell+(x.copy??0):x.copy,true,"dark");
+ survivorShadowProc(g,e,h,damage);
  proc("GC_POISONINGWEAPON",x.poison,false,"poison");
  proc("SHC_ENCHANTING_SHADOW",x.shadow,false,"dark");
  if(x.double&&ge()<x.double/100)proc("RA_FEARBREEZE",100);

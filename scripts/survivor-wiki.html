@@ -109,7 +109,7 @@ function mapPage(r){
 }
 function mobPage(r){
  return hero(r,'Lv.'+r.lv+' · '+r.en+' #'+r.num,r.size+' · '+r.race+' · '+elem(r))+
- values([['基礎 HP',fmt(r.hp)],['DEF',r.def],['MDEF',r.mdef],['Base EXP',fmt(r.base)],['Job EXP',fmt(r.job)]])+
+ values([['基礎 HP',fmt(r.hp)],['普攻射程',r.attackRange?r.attackRange+' 公尺':'不普攻'],['普攻間隔',r.attackRange?r.attackDelay/1000+' 秒':'—'],['DEF',r.def],['MDEF',r.mdef],['Base EXP',fmt(r.base)],['Job EXP',fmt(r.job)]])+
  '<p class="muted">基礎值會受難度、出現時間與菁英加成影響。</p>'+
  '<div class="line"><label>角色 Base Lv. <input id="level" type="number" min="1" max="275" value="'+Math.min(275,r.lv)+'" style="width:80px"></label><b id="earned"></b></div>'+
  (r.actions.length?title('普通魔物技能')+note(r.actions.map(esc).join('、')):'')+

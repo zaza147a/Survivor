@@ -29,7 +29,7 @@ Object.assign(survivorHighText,{
   SJ_NEWMOONKICK:()=>"範圍攻擊後進入朔月狀態，15 秒內可接滿月腳。",
   SJ_FULLMOONKICK:r=>"消耗朔月狀態，範圍攻擊並有 "+(15+5*r)+"% 機率致盲。",
   SJ_FLASHKICK:r=>"踢擊命中後標記目標 "+(3+r)+" 秒，供星星殞落追擊。",
-  SJ_FALLINGSTAR:r=>"普攻命中有 "+survivorStarChance(r)+"% 機率對閃光腳標記的敵人降下流星。",
+  SJ_FALLINGSTAR:r=>"普攻命中有 "+survivorStarChance(r)+"% 機率對閃光腳標記的敵人降下流星，總傷分 6 段顯示。",
   SJ_NOVAEXPLOSING:r=>"單人調整。對單一魔物追加自身最大 HP 的 1/"+(6-r)+" 傷害，次元之書可免除施放後的 2 秒封鎖。",
   SJ_STAREMPEROR:()=>"單人調整。攻擊周圍魔物，消耗次元之書可抵擋兩次一般攻擊。",
   SJ_GRAVITYCONTROL:()=>"單人調整。攻擊並定身一般魔物 5 秒，首領免疫定身。",
@@ -103,7 +103,7 @@ function survivorFallingStar(game,enemy,hit,damage,random){
     for(const e of game.enemiesInRadius(mark.x,mark.y,80*survivorAreaScale(game,"ro_sj_fallingstar"))){
       if(e.dead||e.removed||seen.has(e))continue;
       seen.add(e);
-      game.damageEnemy(e,Math.round(amount),{src:"ro_sj_fallingstar",part:"星星殞落",element:"neutral",survivorAttackKind:"weapon",survivorWeaponRange:"melee",...survivorWeaponSkillComponents(game,base)});
+      survivorDisplaySplitHit(game,6,()=>game.damageEnemy(e,Math.round(amount),{src:"ro_sj_fallingstar",part:"星星殞落",element:"neutral",survivorAttackKind:"weapon",survivorWeaponRange:"melee",...survivorWeaponSkillComponents(game,base)}));
       coffeePlayImpact(game,e,"str_dkhit");
     }
   }

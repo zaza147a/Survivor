@@ -279,8 +279,9 @@ function survivorMapSheets(region,options){
 // so that normal enemies of the same species are still cleared at 600 s.
 function survivorFinalDef(game,id){
   const final=game.script.survivorSourcePlan?.final;
-  if(final?.kind==="boss"&&final.id===id)return {...Xe[id],boss:"mini"};
-  return final?.kind==="elite"&&final.id===id?{...Xe[id],boss:"mini",survivorEliteFinal:true}:Xe[id];
+  const def=survivorWaveDef(game,id);
+  if(final?.kind==="boss"&&final.id===id)return {...def,boss:"mini"};
+  return final?.kind==="elite"&&final.id===id?{...def,boss:"mini",survivorEliteFinal:true}:def;
 }
 // Stationary finals cannot follow the player back from an off-screen spawn.
 function survivorFinalSpot(game,id){
@@ -310,9 +311,14 @@ function survivorFinalSpot(game,id){
   return nearby??reachable??{x,y};
 }
 function survivorWaveDef(game,id){
-  if(id==="king_dramoh"&&game.script.survivorSourcePlan?.sourceId==="iz_dun05")
-    return {...Xe[id],boss:undefined};
-  return Xe[id];
+  const source=game.script.survivorSourcePlan,def=Xe[id];
+  if(!source||!def)return def;
+  // Keep sprite geometry, never run the old encounter AI in a source-map wave.
+  if(def.boss==="mvp"&&!survivorMonsterCatalog[survivorMonsterMapping[id]]?.Modes?.Mvp)return {...def,boss:undefined};
+  if(id==="king_dramoh"&&source.sourceId==="iz_dun05")return {...def,boss:undefined};
+  if(!def.hatch&&!def.fuse&&!def.sprout&&!def.flee&&!def.ranged&&!def.regen)return def;
+  const {hatch,fuse,sprout,flee,ranged,regen,...clean}=def;
+  return clean;
 }
 function survivorExpeditionBase(base,region){
   if(region!=="geffen"||!supportsTimedSoloExpedition(base)||base.bosses.some(boss=>boss.id==="orc_lord"))return base;
@@ -1008,14 +1014,14 @@ function survivorIncomingPhysicalSplit(game,monster,original,raw,scaled,split){
 function survivorIncomingBaseDamage(game,enemy,nativeDamage,roll=ge,split=null){
   if(!enemy||game.endless||enemy.trap)return nativeDamage;
   const power=survivorMvpWeaponPower(game,enemy);
-  if(!game.stats.ext?.renewalDerived?.complete)return nativeDamage*power;
+  if(!game.script?.survivorSourcePlan&&!game.stats.ext?.renewalDerived?.complete)return nativeDamage*power;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
-  if(!monster)return nativeDamage*power;
+  if(!monster)return game.script?.survivorSourcePlan?0:nativeDamage*power;
   const original=survivorEffectiveMonsterStats(game,enemy,monster);
   const settle=(raw,scaled)=>survivorIncomingPhysicalSplit(game,monster,original,raw,scaled,split);
   if(game.script?.survivorSourcePlan){
     const raw=renewalMonsterAttackRoll(original,"weapon",enemy.survivorMvpMaximize?1-Number.EPSILON:roll());
-    if(raw!==null)return settle(raw,Math.max(1,Math.round(raw*game.mobDmg*(enemy.survivorGrowth??1)*power)));
+    return raw===null?0:settle(raw,Math.max(1,Math.round(raw*game.mobDmg*(enemy.survivorGrowth??1)*power)));
   }
   if(survivorExpeditionMonster(game,enemy)?.Modes?.Mvp){
     nativeDamage=enemy.def.damage*game.mobDmg;
@@ -1244,6 +1250,22 @@ function survivorMonsterRange(enemy){
   const monster=survivorOriginalMonster(enemy);
   const range=monster?.Ai===6?0:monster?.AttackRange;
   return range>0?enemy.def.radius+32*range:0;
+}
+function survivorMonsterSwing(game,enemy){
+  const ranged=survivorOriginalMonster(enemy)?.AttackRange>3;
+  const hit=()=>game.hurtPlayer(enemy.damage,enemy,false,undefined,true,ranged);
+  if(!survivorOriginalMonster(enemy)?.Modes?.Mvp)return hit();
+  // Lock one spot per swing. The hit must still be legal at impact.
+  const {x,y}=game.player;
+  ke(game,enemy,{kind:"circle",x,y,r:32},500,()=>{
+    const p=game.player;
+    if(game.state==="over"||enemy.dead||enemy.removed||enemy.stopped(game.time)||
+       game.hiddenUntil>game.time||enemy.blindUntil>game.time||
+       Math.hypot(p.x-x,p.y-y)>32||
+       Math.hypot(p.x-enemy.x,p.y-enemy.y)>survivorMonsterRange(enemy)||
+       game.walk&&!game.walk.lineClear(enemy.x,enemy.y,p.x,p.y))return;
+    hit();
+  });
 }
 function survivorMonsterInterval(game,enemy){
   const delay=survivorOriginalMonster(enemy)?.AttackDelay;
@@ -1558,7 +1580,7 @@ function survivorOriginalMvpBrain(enemy){
     const target=game.bossTarget(enemy);
     const pos=target?.pos();
     const distance=pos?Math.hypot(pos.x-enemy.x,pos.y-enemy.y):Infinity;
-    const melee=distance<=enemy.def.radius+32;
+    const melee=distance<=survivorMonsterRange(enemy);
     const state=melee?"attack":id===1511||id===2362||distance>9*32?"idle":"chase";
     const row=scheduler.choose(game.time,{
       blocked:enemy.busyUntil>game.time||enemy.castLockUntil>game.time||enemy.stopped(game.time),
@@ -1627,7 +1649,7 @@ function survivorOriginalMvpBrain(enemy){
     };
     const warn=(x,y,radius,ms,effect,onHit,onEnd)=>{
       ke(game,enemy,{kind:"circle",x,y,r:radius},ms,
-        ()=>{if(alive(game))onHit();},
+        ()=>{if(alive(game)&&Math.hypot(game.player.x-x,game.player.y-y)<=radius)onHit();},
         ()=>{if(alive(game)){enemy.setState("attack");if(effect)Fe(game,effect,x,y,radius);onEnd?.();}});
     };
     if(!pos)return;
@@ -1672,22 +1694,19 @@ function survivorOriginalMvpBrain(enemy){
     }else if(fixedMvpAttack(key,level)){
       const attack=fixedMvpAttack(key,level);
       if(attack.fieldDuration){
-        warn(x,y,attack.radius,warning,"fire",()=>{},()=>{
-          for(let pulse=0;pulse<attack.fieldDuration/attack.fieldInterval;pulse++)game.schedule(pulse*attack.fieldInterval,()=>{
-            if(!alive(game))return;
-            Fe(game,"fire",x,y,attack.radius);
-            if(Math.hypot(game.player.x-x,game.player.y-y)<=attack.radius)strike(attack.rate/100,attack.element,attack.kind,{area:true});
-          });
+        for(let pulse=0;pulse<attack.fieldDuration/attack.fieldInterval;pulse++)game.schedule(pulse*attack.fieldInterval,()=>{
+          if(alive(game))warn(x,y,attack.radius,warning,"fire",()=>strike(attack.rate/100,attack.element,attack.kind,{area:true}));
         });
         return;
       }
-      warn(attack.selfArea?enemy.x:x,attack.selfArea?enemy.y:y,attack.radius,warning,attack.element==="fire"?"fire":attack.element==="water"?"peach":"dust",()=>{
+      const pulse=()=>warn(attack.selfArea?enemy.x:x,attack.selfArea?enemy.y:y,attack.radius,warning,attack.element==="fire"?"fire":attack.element==="water"?"peach":"dust",()=>{
         const outer=attack.innerRadius!==undefined&&Math.hypot(game.player.x-x,game.player.y-y)>attack.innerRadius;
         const rate=outer?attack.outerRate:attack.rate;
         const hit=()=>strike(1,attack.element,attack.kind,{hits:attack.hitInterval?1:attack.hits,area:!!attack.area||!!attack.selfArea||attack.innerRadius!==undefined,damageForRoll:raw=>Math.trunc(Math.trunc(raw*rate/100)/(attack.splitTotal?attack.hits:1))});
-        if(attack.hitInterval){for(let i=0;i<attack.hits;i++)game.schedule(i*attack.hitInterval,()=>{if(alive(game))hit();});}
-        else hit();
+        hit();
       });
+      pulse();
+      if(attack.hitInterval)for(let i=1;i<attack.hits;i++)game.schedule(i*attack.hitInterval,()=>{if(alive(game))pulse();});
     }else{
       const bolt=mvpBoltSkill(key,level);
       const magic=!!bolt;
@@ -1841,7 +1860,7 @@ function survivorOriginalMvpBrain(enemy){
          'a.hidden=solo;As("solo-options-pane").hidden=!solo;As("opt-defaults").hidden=solo;'
          'if(solo){survivorRenderSkillOptions();return}if(ki==="sound")'),
         ('{id:"lang",label:"Idioma"},', ''),
-        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorCastRules:survivorCastRules(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u)),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
+        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorShadowSpell:survivorShadowChoice(a),survivorCastRules:survivorCastRules(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u)),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
         ('addFx(e,t=!1){this.fx.push(e)', 'addFx(e,t=!1){if(!e)return;this.fx.push(e)'),
         ('configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);return w}', 'configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);if(survivorAttackCard(w.id)||survivorAutomaticSupport(w.id))w.survivorBaseRank=survivorBaseSkillRank(this,w);survivorApplyNativeSkillRank(this,w);survivorWrapPaceCards(w);return w}'),
         ('for(const O of n.starts){if(we[O.skill]?.coffeeKind==="deity")continue;',
@@ -2279,29 +2298,41 @@ function survivorRenderSkillTree(character,save){
   const budgets=[jobName(job)+" "+remaining,...Object.keys(pools).map(key=>upperNames[key]+" "+(pools[key]-1-current.skills.reduce((n,row)=>n+(row.owner===key?(progress[job]?.skills?.[row.id]??0):0),0)))];
   Se("cp-points").textContent="剩餘技能點　"+budgets.join(" ／ ");
   Se("cp-points").classList.toggle("none",remaining===0&&!character.upperJob);
-  if(job==="rogue"&&(inheritedSkills(character).ro_rg_plagiarism??0)>0){
-    const label=document.createElement("label");label.textContent="抄襲技能（擇一） ";
-    const select=document.createElement("select");const empty=document.createElement("option");empty.value="";empty.textContent="不攜帶";select.append(empty);
-    for(const [id,skill] of Object.entries(survivorSkillCatalog.renewal)){
-      const rank=survivorCombatCopyRank(character,id);
-      if(!rank)continue;
-      const option=document.createElement("option");option.value=id;option.textContent=skill.name+" Lv"+rank;select.append(option);
+  if(character.job==="rogue"&&learned.ro_rg_plagiarism){
+    const section=document.createElement("fieldset");
+    section.className="ro-copy-skills";
+    section.style.cssText="display:grid;gap:10px;padding:12px 16px;border:1px solid #a9bfe8;border-radius:12px;background:#f2f6ff;color:#263e76";
+    const title=document.createElement("legend");
+    title.textContent="技能複製與普攻觸發";title.style.fontWeight="bold";section.append(title);
+    const pick=(label,entries,value,onChange)=>{
+      const row=document.createElement("label"),select=document.createElement("select");
+      row.style.cssText="display:flex;flex-wrap:wrap;align-items:center;gap:8px";
+      select.style.cssText="flex:1;min-width:150px;padding:6px;border:1px solid #a9bfe8;border-radius:6px";
+      select.setAttribute("aria-label",label);
+      for(const [id,name] of entries)select.add(new Option(name,id));
+      select.value=value??"";if(select.selectedIndex<0)select.selectedIndex=0;
+      select.disabled=entries.length<2;
+      select.onchange=()=>onChange(select.value||null);
+      row.append(label,select);section.append(row);
+    };
+    const copies=rankOf=>[["","不攜帶"],...Object.entries(survivorRenewal).flatMap(([id,s])=>{
+      const rank=rankOf(character,id);
+      return rank?[[id,s.name+" Lv."+rank]]:[];
+    })];
+    pick("抄襲",copies(survivorCombatCopyRank),character.plagiarismSkill,id=>{
+      const next=selectPlagiarism(character,id,survivorRenewal);
+      if(next){if(id&&id===next.reproduceSkill)next.reproduceSkill=null;save(next)}
+    });
+    if(character.upperJob&&learned.ro_sc_reproduce)
+      pick("繁殖",copies(survivorReproduceRank),character.reproduceSkill,id=>save({...character,reproduceSkill:id}));
+    if(character.upperJob&&learned.ro_sc_autoshadowspell){
+      const choices=survivorShadowOptions(character),r=learned.ro_sc_autoshadowspell;
+      pick("自動魅影唸咒",choices.length?choices.map(o=>[o.id,o.slot+" · "+survivorRenewal[o.id].name+" Lv."+o.rank]):[["","尚無可觸發的法術"]],character.shadowSpellSkill,id=>save({...character,shadowSpellSkill:id}));
+      const hint=document.createElement("small");
+      hint.textContent=choices.length?"啟用輔助技能後，普攻命中有 "+(r===10?15:30-2*r)+"% 機率施放選定法術。可在上方選擇兩招不同法術再切換。":"請先在抄襲或繁殖選擇可觸發的法術，例如火箭術。";
+      section.append(hint);
     }
-    select.value=character.plagiarismSkill??"";if(select.selectedIndex<0)select.value="";
-    select.onchange=()=>{const next=selectPlagiarism(character,select.value||null,survivorSkillCatalog.renewal);if(next)save(next)};
-    label.append(select);root.append(label);
-  }
-  if(character.job==="rogue"&&character.upperJob&&character.roSkills?.ro_sc_reproduce){
-    const label=document.createElement("label"),select=document.createElement("select");
-    label.textContent="繁殖 · 三轉攻擊技能 ";
-    select.add(new Option("不攜帶",""));
-    for(const skill of Object.values(survivorUpperData)){
-      const rank=survivorReproduceRank(character,skill.id);
-      if(rank)select.add(new Option(skill.name+" Lv"+rank,skill.id));
-    }
-    select.value=character.reproduceSkill??"";
-    select.onchange=()=>save({...character,reproduceSkill:select.value||null});
-    label.append(select);root.append(label);
+    root.append(section);
   }
   if(job==="star_emperor"){
     const info=document.createElement("strong");info.textContent=Ju(character)+" · Job "+character.jobLevel+" / "+Wi(character)+"　繼承跆拳少年與拳聖技能，不加轉生素質點。請在輔助技能勾選所需姿態，優先使用宇宙姿態，否則依輔助順位擇一。";
@@ -2689,13 +2720,13 @@ let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));
     source = replace_section(source, 'const Ec={eclipse:', ',Uy={bacsojin:', 'const Ec={}')
     source = replace_section(source, 'function YO(a,e,t,s,n,o,i){', 'function F2(a)', '')
     source = replace_section(source, 'const R=p.def.ranged,B=', 'z&&(q=0)',
-                             'const B=!!p.def.boss,R=survivorMonsterRange(p),z=!D&&!L&&!T&&M<R&&(!this.walk||M<=90||p.los);')
+                             'const B=!!p.def.boss,R=survivorMonsterRange(p),z=!D&&!L&&!T&&M<=R&&(!this.walk||this.walk.lineClear(p.x,p.y,b.x,b.y));')
     source = replace_section(source, 'p.def.damage>0&&!(p.def.boss&&((y=Ec[p.def.id])', '&&p.attackCd<=0',
                              '!(v&&!C&&!L&&!T&&!D&&p.attackCd<=0&&survivorMobTurn(this,p,M,z))&&p.damage>0&&z')
     source = replace_once(source, 'p.attackCd=survivorMvpAttackInterval(this,p)??1.4;', 'p.attackCd=survivorMonsterInterval(this,p);')
-    source = replace_once(source, 'this.hurtPlayer(p.damage,p,false,undefined,true)', 'this.hurtPlayer(p.damage,p,false,undefined,true,survivorOriginalMonster(p)?.AttackRange>3)')
+    source = replace_once(source, 'this.hurtPlayer(p.damage,p,false,undefined,true)', 'survivorMonsterSwing(this,p)')
     source = replace_section(source, 'if(R&&v&&M<R.range', 'p.updateView(t,this.time)}for(const p of i)this.hatch', '')
-    source = replace_once(source, 'if(e.def.damage>0&&!c.dead&&m<e.def.radius+16', 'if(e.damage>0&&!c.dead&&m<survivorMonsterRange(e)')
+    source = replace_once(source, 'if(e.def.damage>0&&!c.dead&&m<e.def.radius+16', 'if(e.damage>0&&!c.dead&&m<=survivorMonsterRange(e)')
     source = replace_once(source, 'e.face(u,h),e.attackCd=1.4;', 'e.face(u,h),e.attackCd=survivorMonsterInterval(this,e);')
     source = replace_section(source, 'const f=e.def.ranged;if(f&&!c.dead', '}netSpawn(e,t,s,n,o,i,r)', '')
     source = renewal_only_combat(source)
