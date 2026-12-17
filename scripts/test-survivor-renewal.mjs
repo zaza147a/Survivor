@@ -856,7 +856,7 @@ test("Krierg Back Stab applies bleeding only on landed damage with the weapon eq
  const end=skills.indexOf("if (raidTargets)",start);
  assert.ok(start>=0&&end>start);
  const calls=[];
- const run=new Function("game","weapon","hit","rank","skill","survivorGunBleeding",skills.slice(start,end));
+ const run=new Function("game","weapon","hit","rank","skill","survivorGunBleeding","const equippedType=game.stats.ext.renewalLoadout.weaponType;let multiplier=1;"+skills.slice(start,end));
  const game={player:{x:0,y:0},stats:{ext:{renewalLoadout:{equipmentIds:[13046]}}}},hit={},victim={hp:100};
  run(game,{id:"back_stab"},hit,3,{duration:4500},(...args)=>calls.push(args));
  assert.equal(typeof hit.afterHit,"function");

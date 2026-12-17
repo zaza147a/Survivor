@@ -84,9 +84,9 @@ function survivorRegisterUpper(){
   if(!attack&&!control&&!upperBuff[key])throw Error("Missing upper skill "+key);
   const passive=!row.target&&!control;
   const kind=attack?"attack":passive?"upperPassive":"highSupport";
-  const ranged=row.ranged||row.weapons?.includes("활")||key.startsWith("WH_")||key.includes("TRAP");
+  const ranged=!windhawkFields.has(key)&&(row.ranged||row.weapons?.includes("활")||key.startsWith("WH_")||key.includes("TRAP"));
   const icon=key.toLowerCase();
-  const area=row.area??(row.target==="Ground"||row.target==="Self"&&attack?2:0);
+  const area=windhawkFields.has(key)?[1,1,2,2,3]:row.area??(row.target==="Ground"||row.target==="Self"&&attack?2:0);
   survivorRenewal[id]={...row,upper:true,rank:max,kind,area,ranged,control,
     ratio:attack?Array.from({length:max},(_,i)=>upperAttack[key][0]+upperAttack[key][1]*(i+1)):undefined};
   if(attack&&!row.magic)survivorWeaponAttackKeys.add(key);
@@ -99,7 +99,9 @@ function survivorUpperDescription(s,r){
  const k=s.key,profile=upperAttack[k],parts=["單人版"];
  if(profile){
   const [fixed,step,scale]=profile;
-  if(k==="RK_DRAGONBREATH"||k==="RK_DRAGONBREATH_WATER")parts.push("依目前 HP、技能等級、Base 等級與龍駕馭計算，單人版無 SP 池，SP 項為 0");
+  if(k==="SC_FATALMENACE")parts.push("短劍每擊 "+120*r+"% × 2 ＝ "+240*r+"%，其他武器 "+120*r+"% × 1。每擊另加 AGI × 2，深淵匕首期間改為每擊 "+150*r+"% + AGI × 3，再依 Base 等級調整");
+  else if(k==="RK_WINDCUTTER")parts.push("雙手劍每擊 "+250*r+"% × 2，矛為遠距 "+400*r+"% × 1，其他武器 "+300*r+"% × 1，依 Base 等級調整");
+  else if(k==="RK_DRAGONBREATH"||k==="RK_DRAGONBREATH_WATER")parts.push("依目前 HP、技能等級、Base 等級與龍駕馭計算，單人版無 SP 池，SP 項為 0");
   else if(k==="SC_FEINTBOMB")parts.push("依技能等級、DEX、Job 等級與 Base 等級計算");
   else if(k==="DK_DRAGONIC_BREATH")parts.push("受最大 HP、POW 及 Base 等級影響，天龍光環期間改用技能等級與最大 HP 計算");
   else if(k==="LG_RAGEBURST")parts.push("3000% + 已損失 HP × 1%，依 Base 等級調整");
@@ -111,9 +113,15 @@ function survivorUpperDescription(s,r){
   parts.push(...Object.entries(upperBuff[k]??upperControl[k]).map(([a,b])=>upperLabels[a]+" "+(typeof b==="string"?b:b*r)));
   if(s.kind!=="upperPassive")parts.push("持續 "+upperDuration(s,r)+" 秒");
  }
+ if(k==="SHC_SAVAGE_IMPACT")parts.push("偽裝強化中改為 5 次");
+ if(k==="SHC_ETERNAL_SLASH")parts.push("首次 1 擊，3 秒內連用每次增加 1 擊，最多 5 擊，每擊獨立計傷");
+ if(k==="ABC_FRENZY_SHOT")parts.push("每次施放有 "+5*r+"% 機率追加第 3 擊");
+ if(k==="ABC_CHASING_BREAK"||k==="ABC_CHASING_SHOT")parts.push("追擊中改為 "+(k==="ABC_CHASING_BREAK"?7:3)+" 次");
  if(k==="RA_WUGBITE"&&r===5)parts.push("滿級額外 +100%");
  if(k==="RA_CLUSTERBOMB"||k==="RA_FIRINGTRAP"||k==="RA_ICEBOUNDTRAP")parts.push("另加 DEX、INT、Base 等級及陷阱研究計算的傷害");
- if(upperTrapKeys.has(k))parts.push("設置於目標腳下，敵人靠近時觸發，可用雷管引爆");
+ if(k==="WH_ADVANCED_TRAP")parts.push("風鷹陷阱持續時間增加 "+r+" 秒"+(r>=3?"，施放另回復 1 AP":""));
+ if(windhawkFields.has(k))parts.push("每 0.5 秒攻擊範圍內敵人，基礎持續 "+upperDuration(s,r)+" 秒");
+ else if(upperTrapKeys.has(k))parts.push("設置於目標腳下，敵人靠近時觸發，可用雷管引爆");
  if(k==="RA_DETONATOR")parts.push("立即引爆範圍內的遊俠與風鷹攻擊陷阱");
  if(k==="SC_AUTOSHADOWSPELL")parts.push("普攻命中 "+(r===10?15:30-2*r)+"% 機率施放選定複製法術，上限 Lv."+Math.floor((r+5)/2)+" 且不超過複製等級");
  if(k==="SC_REPRODUCE")parts.push("在技能樹另選一招可繁殖的一至三轉技能，仍需符合裝備限制");
@@ -256,10 +264,10 @@ function upperFollowUp(g,e,h,damage){
  const x=g.stats.ext?.upper;
  if(!x||h.src!==g.basicAttack||h.part||h.final||h.survivorSecondary||!(damage>0)||e.dead)return;
  g.upperNext=false;
- const proc=(key,ratio,magic=false,element="neutral")=>{
+ const proc=(key,ratio,magic=false,element="neutral",numbers)=>{
   if(!(ratio>0)||e.dead)return;
   const value=Math.max(1,Math.round((magic?g.stats.matk:g.stats.atk)*ratio/100));
-  g.damageEnemy(e,value,{src:upperId(key),part:"技能追擊",element,survivorAttackKind:magic?"magic":"weapon",survivorSecondary:true,
+  g.damageEnemy(e,value,{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:!!numbers,element,survivorAttackKind:magic?"magic":"weapon",survivorSecondary:true,
     ...(key==="ABC_FROM_THE_ABYSS"?survivorMagicComponents(ratio/100):{})});
  };
  proc("RK_ENCHANTBLADE",x.blade,true);
@@ -280,7 +288,8 @@ function upperLevel(g){return g.charExp?.level??g.stats.ext.renewalLoadout?.leve
 function upperSummon(g,key,r,proc){
  const ctx=g.stats.ext.renewalLoadout,magic=key==="ABC_FROM_THE_ABYSS";
  const ratio=((magic?150+650*r:600+850*r)+5*(ctx.traitValues?.[magic?"SPL":"POW"]??0))*upperLevel(g)/100;
- const strike=()=>proc(key,ratio,magic,magic?"dark":survivorEndowedWeaponElement(g,"neutral"));
+ const numbers=new WeakMap();
+ const strike=()=>proc(key,ratio,magic,magic?"dark":survivorEndowedWeaponElement(g,"neutral"),numbers);
  strike();
  for(let i=1;i<survivorUpperData[key].hits;i++)g.schedule(.09*i,strike);
 }
@@ -318,8 +327,8 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
   case "IG_IMPERIAL_CROSS":if(grand)profile=[1750,1650,8];break;
   case "RA_ARROWSTORM":if(active("RA_FEARBREEZE"))profile=[1000,170];break;
   case "RA_AIMEDBOLT":if(active("RA_FEARBREEZE"))profile=[550,60];break;
-  case "SHC_SAVAGE_IMPACT":if(shadow)profile=[0,125,7];break;
-  case "SHC_ETERNAL_SLASH":if(shadow)profile=[0,420,3];break;
+  case "SHC_SAVAGE_IMPACT":if(active("GC_CLOAKINGEXCEED"))hits=5;if(shadow)profile=[0,125,7];break;
+  case "SHC_ETERNAL_SLASH":hits=1+upperStacks(g,"slash");if(shadow)profile=[0,420,3];break;
   case "SHC_SHADOW_STAB":if(active("GC_CLOAKINGEXCEED"))profile=[0,650,7];break;
   case "SHC_FATAL_SHADOW_CROW":if(human||race==="Dragon")profile=[0,1450,10];break;
   case "SHC_CROSS_SLASH":if(shadow)profile=[0,360,7];break;
@@ -397,7 +406,6 @@ function upperRatio(g,s,r,profile,race){
   case "IG_IMPERIAL_PRESSURE":value+=50*learned("IG_SPEAR_SWORD_M");break;
   case "WH_WILD_WALK":value+=30*(learned("WH_NATUREFRIENDLY")+learned("HT_STEELCROW"));break;
   case "WH_CRESCIVE_BOLT":value*=1+.2*upperStacks(g,"bolt");break;
-  case "SHC_ETERNAL_SLASH":value*=1+upperStacks(g,"slash");break;
   case "ABC_ABYSS_SQUARE":value+=40*r*learned("ABC_MAGIC_SWORD_M");break;
   case "ABC_ABYSS_FLAME":value+=(step===820?30:15)*r*learned("ABC_MAGIC_SWORD_M");break;
   case "SKE_NOON_BLAST":case "SKE_MIDNIGHT_KICK":case "SKE_STAR_LIGHT_KICK":value+=5*r*learned("SKE_SKY_MASTERY");break;
@@ -428,14 +436,17 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  if(k==="RA_ICEBOUNDTRAP")Object.assign(hit,{freezeChance:1,freeze:3});
  // Snapshot cast modifiers before consuming stacks. Race and distance are per target.
  const profiles=new Map(),normal=upperProfile(g,s,r);
+ if(k==="ABC_FRENZY_SHOT"&&ge()<r/20)normal.hits=3;
  const chain=k==="ABC_CHAIN_REACTION_SHOT"?upperProfile(g,s,r,"",false,true):null;
  let ticks=chain?2:normal.hits;
  for(const e of targets){
   const p=upperProfile(g,s,r,survivorOriginalMonster(e)?.Race,
    Math.hypot(e.x-hit.fromX,e.y-hit.fromY)<=64,false,e!==primary);
+  if(k==="ABC_FRENZY_SHOT")p.hits=normal.hits;
   profiles.set(e,p);ticks=Math.max(ticks,p.hits);
  }
  if(k==="ABC_ABYSS_SQUARE")ticks=20;
+ if(ticks>1){hit.survivorNumbers=new WeakMap();hit.survivorNumberWait=s.target==="Ground"?.36:.15}
  const breathDamage=breath?upperBreath(g,r):0,trapBonus=upperTrapBonus(g,k,r);
  const strike=(index=0)=>{
   const origin=k==="SHC_DANCING_KNIFE"?g.player:center;
@@ -467,7 +478,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  strike();
  for(let i=1;i<ticks;i++)g.schedule(i*(k==="ABC_ABYSS_SQUARE"?.15:s.target==="Ground"?.3:.09),()=>strike(i));
  if(["IG_GRAND_JUDGEMENT","LG_MOONSLASHER","ABC_ABYSS_DAGGER","ABC_HIT_AND_SLIDING"].includes(k))upperPush(g,k,1,upperDuration(s,r));
- if(k==="WH_FLAMETRAP"||k==="GC_POISONSMOKE"||k==="SHC_DANCING_KNIFE")for(let i=1;i<=3;i++)g.schedule(i,()=>strike());
+ if(k==="GC_POISONSMOKE"||k==="SHC_DANCING_KNIFE")for(let i=1;i<=3;i++)g.schedule(i,()=>strike());
  if(k==="GC_ROLLINGCUTTER")upperPush(g,"spin",Math.min(10,upperStacks(g,"spin")+1),5);
  if(k==="GC_CROSSRIPPERSLASHER"||k==="SHC_IMPACT_CRATER")upperPush(g,"spin",0,0);
  if(k==="WH_CRESCIVE_BOLT")upperPush(g,"bolt",Math.min(3,upperStacks(g,"bolt")+1),3);
@@ -475,7 +486,16 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  if(k==="DK_DRAGONIC_AURA")survivorSetRenewalBuff(g,s.id,upperDuration(s,r),st=>{st.ext.highPhysical=(st.ext.highPhysical??1)*(1+.03*r)});
  for(const chain of upperChains)if(chain.includes(k))upperPush(g,chain[0],(chain.indexOf(k)+1)%3,10);
 }
-const upperTrapKeys=new Set(["RA_CLUSTERBOMB","RA_FIRINGTRAP","RA_ICEBOUNDTRAP","WH_SOLIDTRAP","WH_FLAMETRAP","WH_SWIFTTRAP","WH_DEEPBLINDTRAP"]);
+const windhawkFields=new Set(["WH_SOLIDTRAP","WH_FLAMETRAP","WH_SWIFTTRAP","WH_DEEPBLINDTRAP"]);
+const upperTrapKeys=new Set(["RA_CLUSTERBOMB","RA_FIRINGTRAP","RA_ICEBOUNDTRAP"]);
+function windhawkMastery(g){
+ return g.stats.ext.renewalLoadout?.upperRanks?.ro_wh_advanced_trap??g.loadout.survivorPassiveRanks?.ro_wh_advanced_trap??0;
+}
+function windhawkField(g,s,r,release){
+ const pulses=2*(upperDuration(s,r)+windhawkMastery(g));
+ release();
+ for(let i=1;i<pulses;i++)g.schedule(i*.5,()=>{if(!g.player.dead)release()});
+}
 function survivorUpperCast(g,w,s,aim){
  const r=survivorBaseSkillRank(g,w),k=s.key;
  if(!survivorUpperReady(g,s,r))return false;
@@ -499,7 +519,8 @@ function survivorUpperCast(g,w,s,aim){
   }else{
    const point={x:focus.x,y:focus.y};
    const release=()=>upperStrike(g,w,s,r,live,point,radius,e);
-   if(upperTrapKeys.has(k)){
+   if(windhawkFields.has(k))windhawkField(g,s,r,release);
+   else if(upperTrapKeys.has(k)){
     const trap={...point,ownerX:g.player.x,ownerY:g.player.y,end:g.time+upperDuration(s,r)};
     const remove=()=>{g.survivorHunterTraps=g.survivorHunterTraps.filter(t=>t!==trap)};
     const pulse=(forced=false)=>{
@@ -522,7 +543,7 @@ function survivorUpperCast(g,w,s,aim){
   }
  }
  // Charge once per successful release, including multi-hit and multi-target casts.
- if(g.charExp&&(s.cost||s.gain))g.charExp.upperAP=Math.min(200,survivorAP(g)-survivorRenewalValue(s.cost,r)+survivorRenewalValue(s.gain,r));
+ if(g.charExp&&(s.cost||s.gain))g.charExp.upperAP=Math.min(200,survivorAP(g)-survivorRenewalValue(s.cost,r)+survivorRenewalValue(s.gain,r)+(windhawkFields.has(k)&&windhawkMastery(g)>=3?1:0));
  const fx=survivorUpperArt(s);
  if(fx&&re.strs.get(fx)?.data.ready)coffeePlayImpact(g,focus,fx);
  return true;

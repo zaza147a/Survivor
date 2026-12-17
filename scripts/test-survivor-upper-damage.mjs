@@ -9,14 +9,15 @@ const read=file=>readFileSync(new URL(file,import.meta.url),"utf8");
 const rows=JSON.parse(read("survivor-upper.json"));
 const expected=JSON.parse(read("survivor-upper-reference.json"));
 const helpers={
+ ge:()=>0, // force the three-hit calculator variant of Frenzy Shot
  survivorDisplaySplitHit:(_,n,apply)=>apply(),survivorWeaponSkillComponents:()=>({}),survivorMagicComponents:()=>({}),
  survivorOriginalMonster:e=>e,survivorEnemyStatusImmune:()=>true,
  survivorUpperData:rows,survivorOriginalEquipment:{1:{Weight:1200,WeaponLevel:4}},
  survivorEndowedWeaponElement:()=> "neutral",
  survivorRenewalValue:(a,r,f=0)=>(Array.isArray(a)?a[r-1]:a)??f
 };
-const {upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus}=runInNewContext(
- read("survivor-upper.js")+"\n;({upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus})",helpers);
+const {upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,windhawkField,survivorUpperDescription}=runInNewContext(
+ read("survivor-upper.js")+"\n;({upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,windhawkField,survivorUpperDescription})",helpers);
 const buffs={SKE_MIDNIGHT_KICK:"SKE_ENCHANTING_SKY",
  RK_HUNDREDSPEAR:"DK_DRAGONIC_AURA",DK_DRAGONIC_BREATH:"DK_DRAGONIC_AURA",DK_DRAGONIC_PIERCE:"DK_DRAGONIC_AURA",
  SHC_SAVAGE_IMPACT:"SHC_SHADOW_EXCEED",SHC_ETERNAL_SLASH:"SHC_SHADOW_EXCEED",SHC_SHADOW_STAB:"GC_CLOAKINGEXCEED",SHC_CROSS_SLASH:"SHC_SHADOW_EXCEED",
@@ -54,7 +55,7 @@ for(const [id,[n,values]] of Object.entries(expected)){
    value=p.ratio*100;hits=p.hits;
   }
   total++;
-  if(!(Math.abs(value-target)<1e-5)||hits!==(n==="SLV"?r:Number(n)))failures.push({id,r,value,target,hits,n});
+  if(!(Math.abs(value-target)<1e-5)||hits!==(key==="ABC_FRENZY_SHOT"?2:n==="SLV"?r:Number(n)))failures.push({id,r,value,target,hits,n});
  });
 }
 console.log(total,"checks",failures.length,"failed",failures.filter(x=>x.r===1).map(x=>x.id));
@@ -155,7 +156,7 @@ for(const key of Object.keys(upperAttack)){
   const ref=expected[id],count=ref?(ref[0]==="SLV"?rank:+ref[0]):s.hits??1;
   const rate=key.startsWith("RK_DRAGONBREATH")?expected.RK_DRAGONBREATH[1][rank-1]/1.25:
    ref?ref[1][rank-1]:formulas[key]?.(rank)??(key==="GC_POISONSMOKE"?80*rank*2.37:(100+150*rank)*2.37);
-  const pulses=["WH_FLAMETRAP","GC_POISONSMOKE","SHC_DANCING_KNIFE"].includes(key)?4:1;
+  const pulses=["GC_POISONSMOKE","SHC_DANCING_KNIFE"].includes(key)?4:1;
   const wanted=Array.from({length:Math.max(count,1)*pulses},()=>[Math.round(rate),count<0?-count:1]);
   if(key==="ABC_CHAIN_REACTION_SHOT")wanted.push([Math.round(expected[key+"(2)"][1][rank-1]),1]);
   assert.deepEqual(events,wanted,id+" rank "+rank);
@@ -164,3 +165,49 @@ for(const key of Object.keys(upperAttack)){
  }
 }
 console.log("Upper strike matrix",Object.keys(upperAttack).length,"attacks",casts,"rank and condition cases");
+
+// twRO descriptions specify full hits under weapon, buff and recast conditions.
+for(let r=1;r<=10;r++){
+ const k="SC_FATALMENACE",g=setup(k,false),ctx=g.stats.ext.renewalLoadout;
+ ctx.level=100;g.stats.agi=0;
+ const tip=survivorUpperDescription(rows[k],r);
+ assert.ok(tip.includes(120*r+"% × 2"));
+ for(const type of ["Dagger","1hSword","Bow"]){
+  ctx.weaponType=type;
+  const p=upperProfile(g,rows[k],r);
+  assert.equal(p.hits,type==="Dagger"?2:1);
+  assert.equal(p.ratio*100,r*120);
+ }
+ g.survivorRenewalBuffs.set("ro_gc_cloakingexceed",{until:10});
+ assert.equal(upperProfile(g,rows.SHC_SAVAGE_IMPACT,r).hits,5);
+ const frenzy=rows.ABC_FRENZY_SHOT,e={x:25,y:0};
+ for(const roll of [r/20-.001,r/20]){
+  helpers.ge=()=>roll;
+  let count=0;
+  Object.assign(g,{player:{x:0,y:0},damageEnemy:()=>count++});
+  g.stats.atk=100;
+  upperStrike(g,{mod:()=>({})},frenzy,r,[e],e,0,e);
+  assert.equal(count,roll<r/20?3:2);
+ }
+}
+{
+ const g=setup("SHC_ETERNAL_SLASH",false),e={x:10,y:0};
+ const amounts=[];
+ g.stats.atk=100;
+ Object.assign(g,{player:{x:0,y:0},damageEnemy:(_,v)=>amounts.push(v)});
+ for(const n of [1,2,3,4,5,5,1]){
+  if(amounts.length===20)g.time+=4;
+  const start=amounts.length;
+  upperStrike(g,{mod:()=>({})},rows.SHC_ETERNAL_SLASH,5,[e],e,0,e);
+  assert.equal(amounts.length-start,n);
+ }
+ assert.equal(new Set(amounts).size,1);
+}
+for(const k of ["WH_SOLIDTRAP","WH_FLAMETRAP","WH_DEEPBLINDTRAP","WH_SWIFTTRAP"]){
+ for(let r=1;r<=5;r++){
+  const g=setup(k,false);g.player={};
+  let count=0;
+  windhawkField(g,rows[k],r,()=>count++);
+  assert.equal(count,5+r+10);
+ }
+}
