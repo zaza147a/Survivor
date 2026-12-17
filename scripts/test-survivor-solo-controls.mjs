@@ -532,3 +532,49 @@ test("traits respect the active route, Base budget, saved point caps and refunds
   assert.equal(traitResistanceDamage(1000,0),1000);
   assert.equal(traitResistanceDamage(1000,100),840);
 });
+
+test("upgrade caps survive reload and count both parts of compound cards",async()=>{
+ const {soloBlockedAspects}=await import("./survivor-solo-controls.mjs");
+ const key="survivor-solo.automation.v1";
+ const prefs=readSoloSettings(memoryStorage({[key]:JSON.stringify({skillRules:{thief:{
+   atk_dagger:{aspectCaps:{area:2,reach:0,cd:1,dmg:-1,count:1.5,bad:3,new:0}},
+   envenom:{aspectCaps:{area:4}}
+ }}})}));
+ const caps=prefs.skillRules.thief.atk_dagger.aspectCaps;
+ assert.deepEqual(caps,{area:2,reach:0,cd:1});
+ const history=[{aspect:"area"},{aspect:"cd"}];
+ assert.deepEqual(soloBlockedAspects(caps,history),new Set(["reach","cd"]));
+ assert.deepEqual(soloBlockedAspects(caps,history,[{aspect:"area"}]),new Set(["area","reach","cd"]));
+ assert.equal(soloBlockedAspects(prefs.skillRules.thief.envenom.aspectCaps,history).size,0);
+});
+
+test("hidden battles consume real steps once, respect pause, level choices and settlement",async()=>{
+ const {readFileSync}=await import("node:fs");
+ const {runInNewContext}=await import("node:vm");
+ const source=readFileSync(new URL("./survivor-solo-runtime.js",import.meta.url),"utf8");
+ const clock=source.slice(source.indexOf("const survivorRetrySeconds="),source.indexOf("function survivorSettle("));
+ let now=0,next=0,ticks=0,stopAt=Infinity;
+ const tasks=new Map();
+ const game={state:"playing",advance(dt){
+   if(!dt)return;
+   assert.equal(dt,1/60);
+   if(++ticks===stopAt)this.state="levelup";
+ }};
+ const env={W:game,document:{hidden:false},Be:{autoPause:false},er:false,qc:2,Is:{STEP:1/60},
+   performance:{now:()=>now},survivorNormalRun:()=>true,survivorUi:{preferences:{autoCards:false}},
+   _c:()=>game.state="paused",NV(){},setTimeout(fn){tasks.set(++next,fn);return next},clearTimeout(id){tasks.delete(id)}};
+ runInNewContext(clock,env);
+ const show=hidden=>{env.document.hidden=hidden;env.survivorClockVisibility()};
+ const drain=()=>{for(let n=0;tasks.size&&n<100;n++)tasks.values().next().value();assert.equal(tasks.size,0)};
+ env.survivorClockStart(game);
+ show(true);now+=5000;env.survivorForeground(game,1);assert.equal(ticks,0);
+ show(false);drain();assert.equal(ticks,600);
+ env.survivorForeground(game,1);assert.equal(ticks,600);
+ stopAt=620;show(true);now+=3000;show(false);drain();assert.equal(ticks,620);
+ game.state="playing";env.Be.autoPause=true;
+ show(true);now+=5000;show(false);drain();assert.equal(game.state,"paused");assert.equal(ticks,620);
+ game.state="playing";env.Be.autoPause=false;env.survivorUi.preferences.autoCards=true;
+ stopAt=625;show(true);now+=2000;show(false);assert.equal(ticks,625);
+ game.state="playing";drain();assert.equal(ticks,860);
+ show(true);game.state="over";now+=10000;show(false);drain();assert.equal(ticks,860);
+});

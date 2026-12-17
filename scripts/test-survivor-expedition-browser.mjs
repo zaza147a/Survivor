@@ -18,7 +18,7 @@ const fixtures = new Map([
 ]);
 // All nine released map fixtures use the same entry and settlement checks.
 const scenario = process.env.SURVIVOR_QA_EXPEDITION ?? "prontera";
-const stage = scenario === "mvp" ? "prontera" : scenario === "goblin_camp" ? "geffen" : scenario;
+const stage = ["mvp","background"].includes(scenario) ? "prontera" : scenario === "goblin_camp" ? "geffen" : scenario;
 const fixture = fixtures.get(scenario === "goblin_camp" ? scenario : stage);
 assert.ok(fixture, `Unknown expedition fixture: ${stage}`);
 const {destination, sourceId, mvpId} = fixture;
@@ -31,9 +31,9 @@ const saveReport = () => writeFile(`${evidence}/report.json`, JSON.stringify(rep
 
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"]});
 try {
-  const page = await browser.newPage({viewport: {width: 960, height: 700}, locale: "zh-TW"});
+  const page = await browser.newPage({viewport: {width: 960, height: 700}, serviceWorkers:"block", locale: "zh-TW"});
   page.setDefaultTimeout(180000);
-  page.on("pageerror", error => errors.push(error.message));
+  page.on("pageerror", error => {errors.push(error.message);console.error(error.stack?.slice(0,500))});
   // Instrument only the browser fixture. Use the same combat code, clock,
   // entry screens, card handling and settlement as the built client.
   let bundle;
@@ -58,7 +58,22 @@ try {
 const expeditionOutcomes = [];
 const expeditionSettlementErrors = [];
 export const expeditionQA = {
+  visibility(hidden,autoPause=false,gap=0) {
+    W.god=true;
+    Be.autoPause=autoPause;
+    survivorUi.update({mode:"smart",speed:1,autoCards:true});
+    Object.defineProperty(document,"hidden",{configurable:true,value:hidden});
+    survivorClock.last-=gap*1000;
+    document.dispatchEvent(new Event("visibilitychange"));
+    return W.time;
+  },
+  walkToAngel() {
+    const npc=ce.npcs.find(n=>n.id==="rebirth");
+    ce.moveTo(npc.x,npc.y);
+  },
   walkToCaptain() {
+    if(!ce.npcs.find(n=>n.id==="rebirth")||re.manifest.sprites.npc_job_angel!=="sprites/npc_job_angel.json")
+      throw Error("Missing Valkyrie");
     const captain = ce?.npcs.find(npc => npc.id === "captain");
     if (!captain) throw new Error("Expedition captain was not loaded");
     ce.moveTo(captain.x, captain.y);
@@ -267,6 +282,16 @@ export const expeditionQA = {
   const start = page.getByRole("button", {name: "開始遊戲", exact: true});
   if (await start.isVisible()) await start.click();
   await page.getByText("遠征隊長", {exact: true}).waitFor();
+  if(scenario==="background"){
+    await page.evaluate(async url=>(await import(url)).expeditionQA.walkToAngel(),bundle);
+    const talk=page.getByRole("button",{name:/與轉職天使交談/});
+    const dialog=page.locator("#npc-name").filter({hasText:"轉職天使"});
+    await talk.or(dialog).filter({visible:true}).first().waitFor();
+    await page.screenshot({path:evidence+"/town.png",timeout:90000});
+    if(!await dialog.isVisible())await talk.click();
+    await dialog.waitFor();
+    await page.locator("#npc-options").getByText("離開",{exact:true}).click();
+  }
   await page.evaluate(async bundle => {
     window.expeditionQA = (await import(bundle)).expeditionQA;
     window.expeditionQA.walkToCaptain();
@@ -297,7 +322,23 @@ export const expeditionQA = {
   await page.getByRole("button", {name: "前往野外", exact: true}).click();
   await page.waitForFunction(stage => window.expeditionQA.read()?.stage === stage, stage);
   read = () => page.evaluate(() => window.expeditionQA.read());
-  if (scenario === "mvp") {
+  if(scenario==="background"){
+    await page.waitForFunction(()=>expeditionQA.read()?.time>.2);
+    const start=await page.evaluate(()=>expeditionQA.visibility(true));
+    await page.waitForTimeout(2200);
+    const hidden=await read();
+    assert.ok(hidden.time>start+1,"timer without RAF");
+    await page.evaluate(()=>expeditionQA.visibility(false,false,5));
+    await page.waitForFunction(t=>expeditionQA.read().time>=t+5,hidden.time);
+    const resumed=await read();
+    const paused=await page.evaluate(()=>expeditionQA.visibility(true,true));
+    await page.waitForTimeout(500);
+    const end=await read();
+    report.background={start,hidden:hidden.time,resumed:resumed.time,paused,state:end.state};
+    assert.equal(end.state,"paused");
+    assert.equal(end.time,paused);
+    assert.deepEqual(errors,[]);
+  }else if (scenario === "mvp") {
     await page.evaluate(() => window.expeditionQA.startMvpEffects());
     const initial = await page.evaluate(() => window.readMvpEffects());
     await page.waitForFunction(() => window.readMvpEffects().elapsed >= 34, undefined, {timeout:270000});

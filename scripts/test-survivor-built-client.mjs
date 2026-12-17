@@ -121,6 +121,18 @@ try {
     const t=test(id,[0,r,r+1]);t.land();t.flush();
     assert.deepEqual(t.hits,[[1,50,"濺射"]],id);
   }
+  for(const [id,r] of [["atk_dagger",96],["bash",64]]){
+    for(const [area,reach] of [[0,.24],[.12,0],[.5,.24]]){
+      const edge=r*(1+area);
+      const t=test(id,[0,edge,edge+.01]);
+      const weapon=q.we[id].create();
+      weapon.up.reach=reach;weapon.up.area=area;
+      Object.assign(t.game.stats,{areaRun:0,areaBase:0,ext:{}});
+      Object.assign(t.game,{weapons:[weapon],buffValue:()=>0,sharedUpgrades:w=>({up:w.up,rank:w.rank}),skillMod:()=>({reach:0,area:0,areaRun:0})});
+      t.land();t.flush();
+      assert.deepEqual(t.hits,[[1,50,"濺射"]],id+" area "+area+" reach "+reach);
+    }
+  }
   const melee=test("bash",[0,80,81],0,.25);melee.land();melee.flush();
   assert.deepEqual(melee.hits,[[1,50,"濺射"]]);
   const area=test("magnum",[0,10,20,30]);area.land();area.land(1);area.enemies[3].hiddenUntil=5;area.flush();

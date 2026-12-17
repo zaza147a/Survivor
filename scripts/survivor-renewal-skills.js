@@ -280,7 +280,7 @@ function survivorRestoredLevelChoices(game, hand) {
     if (!card || !survivorLevelCard(game,card.id) || game.banished.has(card.id) || survivorBanned(game, card.id)) return false;
     if (card.isNew) return card.rank === 1 && fresh.has(card.id);
     const weapon = game.weapons.find(weapon => weapon.id === card.id);
-    return !!weapon && !!card.upgrade && survivorAllowedUpgrade(card.upgrade,weapon) && card.rank === weapon.rank + 1 && !coffeeBlocksUpgrade(game, card.id);
+    return !!weapon && !!card.upgrade && survivorWithinAspectCaps(game,card) && survivorAllowedUpgrade(card.upgrade,weapon) && card.rank === weapon.rank + 1 && !coffeeBlocksUpgrade(game, card.id);
   });
   return valid.length ? valid : game.rollChoices();
 }
@@ -4373,12 +4373,35 @@ function survivorAllowsPaceCard(game,weapon){
   }
   return !survivorRenewal[weapon.id]||survivorSkillSharedDelay(game,weapon)>.14+1e-9;
 }
+function survivorAspectCaps(game,id){
+  if(!survivorNormalRun(game))return;
+  return soloRules(survivorUi.preferences,game.classDef.id)[survivorPriorityId(id,game)]?.aspectCaps;
+}
+function survivorWithinAspectCaps(game,card){
+  if(!card.upgrade)return true;
+  const caps=survivorAspectCaps(game,card.id);
+  if(!caps)return true;
+  const weapon=game.weapons.find(w=>w.id===card.id);
+  if(!weapon)return false;
+  const history=weapon.history,pending=[];
+  for(const part of card.upgrade.parts??[card.upgrade]){
+    if(soloBlockedAspects(caps,history,pending).has(part.aspect))return false;
+    pending.push(part);
+  }
+  return true;
+}
 function survivorWrapPaceCards(weapon){
   if(weapon.survivorPaceWrapped)return;
   weapon.survivorPaceWrapped=true;
   const original=weapon.rollPart;
   if(typeof original!=="function")return;
   weapon.rollPart=function(...args){
+    const game=args[6],caps=game&&survivorAspectCaps(game,this.id);
+    if(caps){
+      const history=this.history;
+      const blocked=soloBlockedAspects(caps,history,args[1]?[args[1]]:[]);
+      args[5]=new Set([...(args[5]??[]),...blocked]);
+    }
     if(args[6]&&!survivorAllowsPaceCard(args[6],this)){
       args[5]=new Set([...(args[5]??[]),"cd"]);
     }

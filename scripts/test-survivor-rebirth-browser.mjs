@@ -37,6 +37,60 @@ try{
    re.sheet=re.sheetInfo=()=>sheet;re.loadSheets=async()=>{};Is.prototype.setStageMood=()=>{};
    const id="test-high",read=()=>st(id);
    window.qa={
+     upgrades(){
+       const job="thief",id="atk_dagger",rules={};
+       let count=0,options=0;
+       const entries=Object.keys(we).filter(key=>key.startsWith("atk_")||survivorAttackCard(key));
+       for(const key of entries){
+         const w=we[key].create();
+         const aspects=w.upgradeAspects();
+         const editor=survivorAspectEditor(job,key,key,()=>{});
+         const fields=editor.querySelectorAll('input[type="number"]');
+         if(fields.length!==aspects.length||editor.querySelectorAll("select").length!==aspects.length)
+           throw Error("Missing upgrade settings: "+key);
+         count++;options+=fields.length;
+         rules[key]={aspectCaps:Object.fromEntries(aspects.map(a=>[a,0]))};
+       }
+       survivorUi.update({skillRules:{[job]:rules}});
+       const game={stageId:"prontera",classDef:{id:job},basicAttack:id,weaponBasic:id,
+         buffValue:()=>0,skillMod:()=>({cd:0,area:0,areaRun:0}),sharedUpgrades:w=>({up:w.up,rank:w.rank}),stats:{ext:{}},weapons:[]};
+       for(const key of entries){
+         const w=we[key].create();game.weapons=[w];
+         survivorWrapPaceCards(w);
+         if(w.rollPart(0,undefined,false,Infinity,false,new Set(),game))throw Error("All banned: "+key);
+       }
+       const w=we[id].create();survivorWrapPaceCards(w);game.weapons=[w];
+       const save=patch=>survivorUi.update({skillRules:{[job]:{[id]:{...soloRules(survivorUi.preferences,job)[id],...patch}}}});
+       const editor=survivorAspectEditor(job,id,"短劍",save);
+       const field=editor.querySelector('input[aria-label*="濺射"]');
+       field.value="2";field.onchange();
+       const roll=first=>w.rollPart(0,first,false,Infinity,false,new Set(),game);
+       if(roll()?.aspect!=="area")throw Error("Dagger pool");
+       w.applyUpgrade(roll());
+       const last=roll();
+       if(!last||roll(last)||survivorWithinAspectCaps(game,{id,upgrade:{parts:[last,last]}}))throw Error("Duplicate area");
+       w.applyUpgrade(last);
+       const copy=we[id].create();copy.loadState(w.saveState());game.weapons=[copy];survivorWrapPaceCards(copy);
+       if(roll()||copy.rollPart(0,undefined,false,Infinity,false,new Set(),game)||
+          survivorWithinAspectCaps(game,{id,upgrade:last}))throw Error("Cap lost on restore");
+       survivorUi.update({skillRules:{}});
+       const dagger=we[id].create(),skill=we.magnum.create();
+       game.weapons=[dagger,skill];game.skillDef=key=>we[key];
+       game.stats.haste=.5;
+       const preview=(weapon,amount)=>c4(game,{id:weapon.id,upgrade:{aspect:"cd",amount}});
+       const basic=preview(dagger,.1),delay=preview(skill,.1);
+       if(basic!=="+10% → +12% 攻擊速度加成"||!delay.includes("冷卻縮減"))throw Error(basic+" / "+delay);
+       game.stats.haste=2.45;
+       if(preview(dagger,.1)!=="+49% → +50% 攻擊速度加成")throw Error("Incorrect cap");
+       dagger.applyUpgrade({aspect:"cd",amount:.1,rarity:0});
+       if(!dagger.upgradeSummary({}).some(x=>x.text==="+2% 攻擊速度加成"))throw Error("Missing summary");
+       for(const key of ["p_cd","b_cd"]){
+         const item=Rs[key];
+         if(!d(item.name).startsWith("攻速")||item.text(.1)!=="+2% 攻擊速度加成")throw Error(d(item.name)+item.text(.1));
+       }
+       return {count,options,basic,delay};
+     },
+
      start(job){
        const c={...survivorPreviewCharacter(job),id,level:99,jobLevel:50,starterGiven:true,record:{runs:0,totalKills:0,bestTime:0,bestLevel:0,bestKills:0}};
        if(secondParents[job])c.jobProgress={[secondParents[job]]:{level:50,skills:{}}};
@@ -195,6 +249,7 @@ try{
  const all=[];
  // Exercise the real character panel before running the promotion matrix.
  await open();
+ console.log("UPGRADE_SETTINGS_OK",await p.evaluate(()=>qa.upgrades()));
  await p.evaluate(()=>qa.start("star_gladiator"));
  await click("進階拳皇");await click("拳皇");await click("確認進階");
  await p.evaluate(()=>{qa.grow(200);qa.npc()});

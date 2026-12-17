@@ -100,6 +100,7 @@ function survivorNormalRun(game) {
 }
 
 function survivorMount() {
+  document.addEventListener("visibilitychange",survivorClockVisibility);
   survivorUi = bindSoloControls({
     storage: localStorage,
     onSpeed(speed) {
@@ -132,7 +133,7 @@ function survivorRememberExpedition(id,patch){
   if(!survivorUi||!id||id==="dev")return;
   survivorUi.update({expeditions:{...survivorUi.preferences.expeditions,[id]:{...survivorExpeditionSettings(id),...patch}}});
 }
-function survivorApplyBattleOptions(game,previous,characterId,savedElements) {
+function survivorApplyBattleOptions(game,previous,characterId,savedElements,retrySeconds) {
   if(survivorNormalRun(game)){
     game.survivorLoot={previous};
     game.survivorSettingsId=characterId;
@@ -159,6 +160,7 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements) {
   const {speed, autoCards} = survivorUi.preferences;
   oW(speed);
   game.autoPick = autoCards;
+  survivorClockStart(game,retrySeconds);
 }
 
 function survivorBindHindsightSelector(game){
@@ -257,7 +259,7 @@ function survivorChooseLevelCard(game, hand) {
     && (card.upgrade.parts??[card.upgrade]).every(part=>part.aspect==="cd")
     && !survivorAllowsPaceCard(game,card);
   return chooseSoloBuild(hand, {
-    allows: card => !capped(card) && survivorLevelCard(game,card.id) && !survivorBanned(game, card.id)
+    allows: card => !capped(card) && survivorWithinAspectCaps(game,card) && survivorLevelCard(game,card.id) && !survivorBanned(game, card.id)
       && soloAllowsSkill(rules, survivorPriorityId(card.id, game), card.rank),
     pick: cards => {
       const preferred=survivorPreferredSkill(game,cards,card=>card.id);
@@ -382,9 +384,11 @@ function survivorCarryLabel(input,support){
 }
 function survivorAspectEditor(job,id,name,save){
   const weapon=we[id]?.create?.();
-  const labels={dmg:"傷害",count:"數量",targets:"目標數",area:"範圍",reach:"射程",cd:"間隔／冷卻",cast:"詠唱",duration:"持續時間",speed:"速度"};
+  const basic=id.startsWith("atk_"),ranged=survivorProjectileBasics.has(id);
+  const labels={dmg:"傷害",count:"數量",targets:"目標數",area:basic?(ranged?"範圍（彈射）":"範圍（濺射）"):"範圍",
+    reach:basic?"近戰攻擊範圍（距離）":"射程",cd:basic?"攻擊速度加成":"冷卻縮減（共通延遲）",cast:"詠唱",duration:"持續時間",speed:"速度"};
   const available=[...new Set(weapon?.upgradeAspects?.()??[])].filter(a=>labels[a]);
-  if(available.length<2)return null;
+  if(!available.length)return null;
   const panel=document.createElement("details");
   panel.className="solo-aspects";
   const render=()=>{
@@ -392,10 +396,11 @@ function survivorAspectEditor(job,id,name,save){
     const inherited=prefs.aspectPriorities?.[job]??[];
     const order=[...new Set([...(own??inherited),...available])].filter(a=>available.includes(a));
     const title=document.createElement("summary");
-    title.textContent="強化順位 · "+(own?"自訂":inherited.length?"沿用舊設定":"自動");
+    const caps=soloRules(prefs,job)[id]?.aspectCaps??{};
+    title.textContent="強化順位與上限 · "+(own||Object.keys(caps).length?"自訂":inherited.length?"沿用舊設定":"自動");
     panel.replaceChildren(title);
     const tip=document.createElement("small");
-    tip.textContent="自動選卡先看星標和指定技能順位，再比較各招的強化順位。1 最優先，調整後自動儲存。";panel.append(tip);
+    tip.textContent="順位 1 最優先。每項上限按本局取得次數計算，複合卡逐項計算。留空不限，0 放逐，達上限後不再出現。";panel.append(tip);
     for(const [i,aspect] of order.entries()){
       const label=document.createElement("label"),rank=document.createElement("select");
       rank.setAttribute("aria-label",name+" "+labels[aspect]+" 強化順位");
@@ -404,12 +409,30 @@ function survivorAspectEditor(job,id,name,save){
         order.splice(i,1);order.splice(Number(rank.value),0,aspect);
         save({aspects:order});render();
       };
-      label.append(rank,labels[aspect]);panel.append(label);
+      const limit=document.createElement("input");
+      limit.type="number";limit.min="0";limit.placeholder="不限";
+      limit.value=caps[aspect]??"";
+      limit.setAttribute("aria-label",name+" "+labels[aspect]+" 強化等級上限");
+      limit.onchange=()=>{
+        const next={...(soloRules(survivorUi.preferences,job)[id]?.aspectCaps??{})};
+        const n=limit.valueAsNumber;
+        if(limit.value==="")delete next[aspect];
+        else if(Number.isSafeInteger(n)&&n>=0)next[aspect]=n;
+        else {limit.value=next[aspect]??"";return;}
+        save({aspectCaps:next});render();
+      };
+      const status=document.createElement("span");
+      status.textContent=caps[aspect]===0?"放逐":"上限";
+      label.append(rank,labels[aspect],status,limit);panel.append(label);
     }
     const button=document.createElement("button");button.type="button";button.className="ro-btn small";
-    button.textContent=own?"恢復預設":"套用此順序";
+    button.textContent=own?"恢復預設順位":"套用此順序";
     button.onclick=()=>{save({aspects:own?null:order});render()};
     panel.append(button);
+    if(Object.keys(caps).length){
+      const clear=document.createElement("button");clear.type="button";clear.className="ro-btn small";
+      clear.textContent="清除此招上限";clear.onclick=()=>{save({aspectCaps:null});render()};panel.append(clear);
+    }
   };
   render();return panel;
 }
@@ -654,6 +677,81 @@ function survivorAutoChest(game, hand) {
   return true;
 }
 
+// Only one clock owns a solo run. Hidden tabs may stop both RAF and timers.
+// Accumulate wall time, then feed fixed steps to the real battle (advance caps
+// long frames at 30 ticks). Yield between batches for card microtasks and input.
+const survivorRetrySeconds=new WeakMap();
+let survivorClock=null;
+function survivorStopClock(){
+  clearTimeout(survivorClock?.timer);
+  survivorClock=null;
+}
+function survivorClockStart(game,seconds=0){
+  survivorStopClock();
+  const clock=survivorClock={game,seconds,last:performance.now(),timer:0,skip:false};
+  if(document.hidden||seconds>0)clock.timer=setTimeout(()=>survivorPump(clock),0);
+}
+function survivorClockVisibility(){
+  const clock=survivorClock;
+  if(!clock||clock.game!==W)return;
+  if(document.hidden){
+    clock.last=performance.now();
+    if(Be.autoPause){
+      if(W.state==="playing")_c();
+      return;
+    }
+  }
+  clock.skip=true;
+  survivorPump(clock);
+}
+function survivorPump(clock){
+  if(clock!==survivorClock)return;
+  clearTimeout(clock.timer);
+  const game=clock.game;
+  if(game!==W||game.state==="over")return survivorStopClock();
+  const now=performance.now(),elapsed=Math.max(0,(now-clock.last)/1000);
+  clock.last=now;
+  if(game.world3d?.loading||er){
+    clock.timer=setTimeout(()=>survivorPump(clock),100);
+    return;
+  }
+  const active=()=>game.state==="playing";
+  const automatic=()=>game.state==="levelup"&&survivorUi.preferences.autoCards;
+  if(Be.autoPause&&document.hidden&&active())_c();
+  if(!Be.autoPause&&(active()||automatic()))clock.seconds+=elapsed;
+  if(!active()&&!automatic())clock.seconds=0;
+  const step=Is.STEP/qc;
+  if(!Be.autoPause){
+    for(let i=0;clock.seconds+1e-10>=step&&active()&&i<120;i++){
+      clock.seconds=Math.max(0,clock.seconds-step);
+      survivorAdvance(game,Is.STEP);
+      if(clock!==survivorClock||game!==W||game.state==="over")return;
+      if(!active()&&!automatic())clock.seconds=0;
+      if(performance.now()-now>=10)break;
+    }
+    if(W===game)NV(game);
+  }
+  const behind=clock.seconds>=step&&active()&&!Be.autoPause;
+  if(behind||document.hidden||automatic()&&clock.seconds>=step){
+    clock.timer=setTimeout(()=>survivorPump(clock),behind?0:100);
+  }else{
+    clock.timer=0;
+    clock.skip=true;
+  }
+}
+function survivorForeground(game,elapsed){
+  const clock=survivorClock;
+  if(clock?.game===game){
+    if(document.hidden||clock.timer)return;
+    if(clock.skip){
+      clock.skip=false;
+      elapsed=clock.seconds*qc;
+      clock.seconds=0;
+    }
+  }
+  survivorAdvance(game,elapsed);
+}
+
 function survivorAdvance(game, elapsed) {
   if (survivorNormalRun(game) && survivorUi.preferences.autoCards && game.banking &&
       game.state === "playing" && game.bankCount > 0) game.pressBank();
@@ -667,6 +765,8 @@ function survivorSettle(game, characterId, abandoned) {
   const estimation=document.getElementById('solo-estimation');if(estimation){estimation.hidden=true;estimation.onclick=null;}
   for(const id of ["ro_ht_removetrap","ro_ht_springtrap"]){const button=document.getElementById("solo-"+id);if(button){button.hidden=true;button.onclick=null;}}
   document.getElementById("solo-battle-options").hidden = true;
+  const remaining=survivorClock?.game===game?survivorClock.seconds:0;
+  survivorStopClock();
   const canRetry = !abandoned && survivorNormalRun(game) && characterId !== "dev";
   const log=game.survivorLoot;
   document.getElementById("solo-loot-result").hidden=!log||characterId==="dev";
@@ -676,7 +776,7 @@ function survivorSettle(game, characterId, abandoned) {
   }
   document.getElementById("solo-retry-option").hidden = !canRetry;
   if (survivorRetryTarget?.game !== game || !canRetry) {
-    survivorRetryTarget = canRetry ? {game, characterId} : null;
+    survivorRetryTarget = canRetry ? {game, characterId,remaining} : null;
   }
   survivorScheduleRetry();
 }
@@ -689,7 +789,8 @@ function survivorScheduleRetry() {
   message.textContent = "";
   const target = survivorRetryTarget;
   if (!target || !survivorUi.preferences.retry || W !== target.game) return;
-  message.textContent = "結算完成，3 秒後自動再戰。";
+  const credit=target.remaining??0,delay=Math.max(0,3-credit),start=performance.now();
+  message.textContent = "結算完成，"+Math.ceil(delay)+" 秒後自動再戰。";
   survivorRetryTimer = setTimeout(async () => {
     if (W !== target.game || !survivorUi.preferences.retry || !gi("gameover")) return;
     survivorRetryTarget = null;
@@ -703,6 +804,7 @@ function survivorScheduleRetry() {
     ve("gameover");
     try {
       const options={...difficulty,survivorExpedition:target.game.script.survivorExpedition};
+      survivorRetrySeconds.set(options,Math.max(0,credit+(performance.now()-start)/1000-3));
       survivorRetryTotals.set(options,target.game.survivorLoot?.settled);
       await Zi(character,null,options,stageId);
     } catch (error) {
@@ -710,7 +812,7 @@ function survivorScheduleRetry() {
       ve("loading");
       await os(character.id);
     }
-  }, 3000);
+  }, delay*1000);
 }
 
 // Captain, map picker and combat all use the same verified source-map pool.

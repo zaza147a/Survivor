@@ -323,7 +323,7 @@ function survivorChooseWaveMonster(game,pool){
 """
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
-        'import {bindSoloControls,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
+        'import {soloBlockedAspects,bindSoloControls,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
         'import {renewalMonsterRecord,renewalEffectiveMonsterStats,renewalAttributeRate} from "./survivor-renewal-stats.mjs";\n'
         "const survivorMonsterCatalog = "
         + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"], ensure_ascii=False, separators=(",", ":"))
@@ -1250,7 +1250,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, '!this.script.story&&i!=="endless"&&this.script.waves.length>1',
                           '!this.script.story&&!this.script.survivorExpedition&&i!=="endless"&&this.script.waves.length>1')
     source = replace_once(source, 't=Sn(t,!n);if(e?.difficulty)',
-                          'const retryTotals=survivorRetryTotals.get(t),survivorExpedition=e?e.survivorExpedition:survivorNewExpedition(s,t?.survivorExpedition);t=Sn(t,!n);delete t.survivorExpedition;if(e?.difficulty)')
+                          'const retrySeconds=survivorRetrySeconds.get(t),retryTotals=survivorRetryTotals.get(t),survivorExpedition=e?e.survivorExpedition:survivorNewExpedition(s,t?.survivorExpedition);t=Sn(t,!n);delete t.survivorExpedition;if(e?.difficulty)')
     source = replace_once(source, 'B&&(Ws(),Zi(B,void 0,o,e))',
                           'if(B){const expedition=survivorReadExpeditionOptions();Ws(),Zi(B,void 0,{...o,survivorExpedition:expedition},e)}')
     source = replace_once(source, '}}]);for(const B of document.querySelectorAll("#npc-text .diff [data-speed]"))',
@@ -1796,7 +1796,7 @@ function survivorOriginalMvpBrain(enemy){
         ('const m=a.banishCard(c,e);m?e[u]=m:e.splice(u,1),e.length||',
          'a.banishCard(c,e);const m=e[u];e.length||'),
         ('choose(e){if(this.hand=null,e.id==="potion")',
-         'choose(e){this.hand=null;if(e&&survivorLevelCard(this,e.id)&&(!e.upgrade||survivorAllowedUpgrade(e.upgrade,this.weapons.find(w=>w.id===e.id)))){if(e.id==="potion")'),
+         'choose(e){this.hand=null;if(e&&survivorLevelCard(this,e.id)&&survivorWithinAspectCaps(this,e)&&(!e.upgrade||survivorAllowedUpgrade(e.upgrade,this.weapons.find(w=>w.id===e.id)))){if(e.id==="potion")'),
         ('coffeePassiveLearn(this,e.id);this.pendingLevelUps--',
          'coffeePassiveLearn(this,e.id);}this.pendingLevelUps--'),
         ('onLevelUp:T=>{const q=W;if(q.autoPick)',
@@ -1826,7 +1826,7 @@ function survivorOriginalMvpBrain(enemy){
         ('const k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]])]);',
          'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&!n&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
         ('new Is(Es,Oc(a),M,yg(a),E,s)', 'new Is(Es,Oc(a),M,survivorCombatLoadout,E,s)'),
-        ('e&&W.restore(e),e&&W.serverDrops', 'e&&W.restore(e),survivorApplyBattleOptions(W,retryTotals,a.id,e?.survivorAttackElements),e&&W.serverDrops'),
+        ('e&&W.restore(e),e&&W.serverDrops', 'e&&W.restore(e),survivorApplyBattleOptions(W,retryTotals,a.id,e?.survivorAttackElements,retrySeconds),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),
         ('if(j.autoChest){const B=N(T);', 'if(survivorAutoChest(j,T))return;if(j.autoChest){const B=N(T);'),
         ('R=()=>{j.autoChest=!0;const B=j.hand&&"chest"in j.hand?j.hand.chest:T,U=N(B);',
@@ -1848,9 +1848,11 @@ function survivorOriginalMvpBrain(enemy){
         ('title:d("Elige este y todos los siguientes cofres al azar, sin parar la partida. Las habilidades siguen a mano."),run:n',
          'title:survivorNormalRun(a)?"依目前職業的設定自動選技能與寶箱卡":'
          'd("Elige este y todos los siguientes cofres al azar, sin parar la partida. Las habilidades siguen a mano."),run:n'),
-        ('W.advance(u.deltaMS/1e3*(tr>0&&W.endless?lW(W):qc))', 'survivorAdvance(W,u.deltaMS/1e3*(tr>0&&W.endless?lW(W):qc))'),
+        ('WL(e.upgrade,o,n.countUnit(),n.speedKey(),n.durNote)',
+         'WL(e.upgrade,o,n.countUnit(),n.speedKey(),n.durNote,n.id===a.basicAttack?survivorRunAspdRate(a):null)'),
+        ('W.advance(u.deltaMS/1e3*(tr>0&&W.endless?lW(W):qc))', 'survivorForeground(W,u.deltaMS/1e3*(tr>0&&W.endless?lW(W):qc))'),
+        ('rl.hidden&&rl.frames++;try{Ko?', 'if(document.hidden&&survivorNormalRun(W))return;rl.hidden&&rl.frames++;try{Ko?'),
         ('h(),f&&qe(d("Continuará...")', 'h(),survivorSettle(r,i,e||f),f&&qe(d("Continuará...")'),
-        ('document.hidden&&Be.autoPause&&(W==null?', 'document.hidden&&Be.autoPause&&(!survivorNormalRun(W)||survivorUi.preferences.mode==="off")&&(W==null?'),
     )
     for old, new in replacements:
         source = replace_once(source, old, new)
@@ -2501,7 +2503,7 @@ function survivorCreditRunZeny(character,result){
         start = source.index(left)
         end = source.index(right, start)
         source = source[:start] + replacement + source[end:]
-    source = replace_once(source,'ce.addNpc("captain"', 'ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,3,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
+    source = replace_once(source,'ce.addNpc("captain"', 'ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,0,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
     source = replace_once(source,'function Ju(a){return La(FI(a),a.look.gender)}','function Ju(a){return a.upperJob?upperNames[a.upperJob]:a.emperor?"拳皇":advancedActive(a)?advancedNames[a.job]:La(FI(a),a.look.gender)}')
     source = replace_once(source,'_r(e.level,e.stats)<0','survivorFreeStats(e)<0')
     source = source.replace('_r(t.level,t.stats)','survivorFreeStats(t)').replace('_r(t.level,zi())','survivorFreeStats(t,zi())')
@@ -2686,11 +2688,31 @@ try{
     source = replace_once(source, 't.critChance+=tU*t.luk,t.flee+=oU*t.luk,t.doubleChance+=sU*t.luk,', '')
     # Basic projectiles stop on impact. Secondary hits are resolved by the combat step.
     source = replace_once(source, 'pierce:(s.coffeePierce?.()==null?', 'pierce:(this.id===a.basicAttack?0:s.coffeePierce?.()==null?')
+    # Display the effective contribution after the existing diminishing returns.
+    # Keep skill cooldown cards and serialized upgrade values unchanged.
+    source = replace_once(source, 'function FU(t,e,a,o="projSpeed",s=""){',
+                          'function survivorSpeedText(rate){return "+"+Number(Math.min(50,rate).toFixed(2))+"%"}'
+                          'function FU(t,e,a,o="projSpeed",s="",pace=null){')
+    source = replace_once(source, 'JP(t.parts).map(u=>FU(u,e,a,o,s))',
+                          'JP(t.parts).map(u=>FU(u,e,a,o,s,pace))')
+    source = replace_once(source, 'const[n,r]=e(t.aspect),i=r+Xb(t.aspect,n),',
+                          'const[n,r]=e(t.aspect);if(t.aspect==="cd"&&pace!=null){'
+                          'const next=pace+20*(Xb("cd",n+t.amount)-Xb("cd",n));'
+                          'return survivorSpeedText(pace)+" → "+survivorSpeedText(next)+" 攻擊速度加成"}'
+                          'const i=r+Xb(t.aspect,n),')
+    source = replace_once(source, 'c=zd({aspect:i,amount:d},this.countUnit()',
+                          'c=On(this)&&i==="cd"?survivorSpeedText(d*20)+" 攻擊速度加成":zd({aspect:i,amount:d},this.countUnit()')
+    source = replace_once(source, 'text:zd(a,this.countUnit(),this.speedKey(),this.durNote),rarity:e.rarity',
+                          'text:On(this)&&a.aspect==="cd"?survivorSpeedText(20*(Xb("cd",this.up.cd)-Xb("cd",this.up.cd-a.amount)))+" 攻擊速度加成":zd(a,this.countUnit(),this.speedKey(),this.durNote),rarity:e.rarity')
+    source = replace_once(source, '"Poción de enfriamiento":"冷卻藥水"', '"Poción de enfriamiento":"攻速藥水"')
+    source = replace_once(source, '"Bendición de enfriamiento":"冷卻祝福"', '"Bendición de enfriamiento":"攻速祝福"')
+    source = replace_once(source, 'text:n=>s(Yb(o,n))', 'text:n=>o==="haste"?survivorSpeedText(Yb(o,n)*20)+" 攻擊速度加成":s(Yb(o,n))')
     source = replace_once(source, 'm=this.upgradeAspects().filter(g=>!(c&&g==="count")', 'm=this.upgradeAspects().filter(g=>g!=="pierce"&&!(c&&g==="count")')
     source = replace_once(source, 'piercesAll(){var a,o;return(((o=(a=this.cfg).pierce)',
                           'piercesAll(){var a,o;return On(this)||(((o=(a=this.cfg).pierce)')
     source = replace_once(source, 'this.cfg.aim==="ring"?"area":this.piercesAll()?"pierce":',
                           'this.cfg.aim==="ring"?"area":!On(this)&&this.piercesAll()?"pierce":')
+    source = source.replace("切換分頁或 App 時暫停遊戲","開啟時切換分頁會暫停。關閉時一般關卡可背景戰鬥，返回後補算。請勿關閉分頁。")
     # Both basic attack classes read the persisted target card counter.
     source = replace_once(source, 'targets(a){return 1+this.up.targets+this.mod(a).targets}aim(a){const o=this.cfg.range??600;',
                           'targets(a){return 1+a.sharedUpgrades(this).up.targets+this.mod(a).targets}aim(a){const o=this.cfg.range??600;')
@@ -2946,6 +2968,9 @@ for (const [id, node] of Object.entries(Js)) {
         .solo-aspects summary {cursor:pointer;padding:6px 0;font-weight:bold}
         .solo-aspects small {display:block;font-size:12px;line-height:1.5;color:#435475;white-space:normal}
         .solo-aspects label {display:inline-flex;align-items:center;gap:4px;margin:4px 10px 4px 0}
+        #solo-skill-panel .solo-aspects label {display:flex;flex-wrap:wrap;max-width:360px}
+        #solo-skill-panel .solo-aspects label span {margin-left:auto}
+        #solo-skill-panel .solo-aspects input[type=number] {width:68px;min-height:30px}
         .solo-aspects select {font:inherit;min-height:30px;color:#1c427d;border:1px solid #94b1dc;background:white;border-radius:5px}
         @media(max-width:540px){#solo-skill-panel .solo-skill-grid:not(.solo-support){grid-template-columns:32px minmax(0,1fr) 44px 28px 28px;gap:2px}.solo-aspects{grid-column:1/-1}}
         #solo-loadout { justify-self:end; min-height:30px; }
@@ -3042,7 +3067,7 @@ for (const [id, node] of Object.entries(Js)) {
     </div><div id="solo-pace-list" popover>
       <button type="button" class="ro-btn small" popovertarget="solo-pace-list" popovertargetaction="hide">關閉</button>
       <strong>攻速與技能時間</strong>
-      <p>攻擊取普攻間隔、共通延遲與獨立延遲中的最長時間。獨立輔助另計，彼此至少間隔 0.3 秒。技能冷卻縮減只縮短共通延遲，普攻冷卻縮減與寶箱加速合計每 5% 換算為 1% 攻速加成，上限 50%。時間以遊戲秒數計算。</p>
+      <p>攻擊取普攻間隔、共通延遲與獨立延遲中的最長時間。獨立輔助另計，彼此至少間隔 0.3 秒。技能冷卻縮減只縮短共通延遲。普攻和寶箱的攻擊速度加成合計上限 50%。普攻強化卡顯示加成總值的變化，寶箱顯示該物品的加成。時間以遊戲秒數計算。</p>
       <section></section></div></body>''')
     preview = (ROOT / "scripts" / "survivor-skill-preview.html").read_text(encoding="utf-8")
     html = replace_once(html, "</body>", preview + "\n</body>")
@@ -3057,7 +3082,7 @@ for (const [id, node] of Object.entries(Js)) {
     asset_catalog["icons"].update(advanced["icons"])
     asset_catalog["advancedEffects"] = advanced["str"]
     asset_catalog["advancedJobs"] = advanced["jobs"]
-    asset_catalog["sprites"]["npc_job_angel"] = asset_catalog["sprites"]["angeling"]
+    asset_catalog["sprites"]["npc_job_angel"] = "sprites/npc_job_angel.json"
     for category in ("weapons", "shields", "dual"):
         overlay = asset_catalog["equipment"].get(category, {})
         for body, basic in {"lord_knight":"knight", "sniper":"hunter", "paladin":"crusader",
@@ -3462,6 +3487,9 @@ def pack_startup(client: Path):
     for key, path in manifest["sprites"].items():
         if key.startswith(("npc_", "chest_", "ui_")):
             sprite = json.loads((root / path).read_text(encoding="utf-8"))
+            for action in sprite["actions"].values():
+                if not isinstance(action.get("sounds"), dict):
+                    raise ValueError(f"Missing sprite sound mapping: {path}")
             paths.add(str(Path(path).parent / sprite["image"]))
 
     packs = []

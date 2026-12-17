@@ -21,8 +21,9 @@ function normalizeSkillRules(value) {
         star: rule.star === true,
         banned: rule.banned === true,
         ...normalizeAspects(rule.aspects),
+        ...normalizeAspectCaps(rule.aspectCaps),
       },
-    ]).filter(([, rule]) => rule.cap !== null || rule.star || rule.banned || rule.aspects),
+    ]).filter(([, rule]) => rule.cap !== null || rule.star || rule.banned || rule.aspects || rule.aspectCaps),
   )]));
 }
 
@@ -114,6 +115,24 @@ export const soloUpgradeAspects = Object.freeze(["dmg","count","targets","area",
 function normalizeAspects(raw){
   const aspects=Array.isArray(raw)?[...new Set(raw.filter(key=>soloUpgradeAspects.includes(key)))]:[];
   return aspects.length?{aspects}:{};
+}
+
+function normalizeAspectCaps(raw){
+  if(!record(raw))return {};
+  const caps=Object.entries(raw).filter(([key,n])=>key!=="new"&&soloUpgradeAspects.includes(key)&&Number.isSafeInteger(n)&&n>=0);
+  return caps.length?{aspectCaps:Object.fromEntries(caps)}:{};
+}
+
+// A compound card can spend two levels of the same aspect. The first part
+// counts against the limit while rolling its second part, before it is saved.
+export function soloBlockedAspects(caps,history=[],pending=[]){
+  const blocked=new Set();
+  if(!caps)return blocked;
+  const remaining={...caps};
+  for(const {aspect} of history)if(Object.hasOwn(remaining,aspect))remaining[aspect]--;
+  for(const {aspect} of pending)if(Object.hasOwn(remaining,aspect))remaining[aspect]--;
+  for(const [key,n] of Object.entries(remaining))if(n<=0)blocked.add(key);
+  return blocked;
 }
 
 function aspectRank(card,order){
