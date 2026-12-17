@@ -51,12 +51,24 @@ function normalizePriorities(value) {
   ) : {};
 }
 
+function normalizeExpeditions(value) {
+  if(!record(value))return {};
+  return Object.fromEntries(Object.entries(value).filter(([id,row])=>validId(id)&&record(row)).map(([id,row])=>{
+    const maps=Object.fromEntries(Object.entries(record(row.maps)?row.maps:{}).flatMap(([stage,plan])=>
+      validId(stage)&&validId(plan?.sourceId)&&validId(plan?.finalId)
+        ? [[stage,{sourceId:plan.sourceId,finalId:plan.finalId}]] : []));
+    return [id,{maps,stage:validId(row.stage)?row.stage:"",
+      converter:["fire","water","earth","wind"].includes(row.converter)?row.converter:""}];
+  }));
+}
+
 export function soloSettings(value = {}) {
   return {
     speed: [1, 2, 3].includes(value?.speed) ? value.speed : 1,
     mode: MODES.includes(value?.mode) ? value.mode : "off",
     autoCards: value?.autoCards === true,
     retry: value?.retry === true,
+    ...(record(value?.expeditions)?{expeditions:normalizeExpeditions(value.expeditions)}:{}),
     priorities: normalizePriorities(value?.priorities),
     aspectPriorities: normalizePriorities(value?.aspectPriorities),
     castRules: normalizeCastRules(value?.castRules),
@@ -396,6 +408,13 @@ export function autoSellRunLoot(loot,limit,priceOf,balance=0){
   return {kept,zeny,count};
 }
 
+// 1:1 settlement. For runs saved before gross earnings were tracked, only
+// the unspent balance can be recovered.
+export function runZenyIncome(game){
+  const amount=game.survivorEarnedZeny??game.zeny??0;
+  return Number.isFinite(amount)&&amount>=0&&Number.isSafeInteger(Math.floor(amount))?Math.floor(amount):0;
+}
+
 // Each retry carries only grouped totals, never previous games or inventory objects.
 export function retryLootSnapshot(previous,game,sale) {
   const items=new Map(previous?.items);
@@ -410,5 +429,5 @@ export function retryLootSnapshot(previous,game,sale) {
   for(const gear of game.runLoot??[])add("裝備",gear.id,gear.quality,!!kept&&!kept.has(gear));
   const sales=sale?.zeny??0;
   return {items,runs:(previous?.runs??0)+1,sales:(previous?.sales??0)+sales,
-    zeny:(previous?.zeny??0)+Math.floor(game.zeny??0)+sales};
+    zeny:(previous?.zeny??0)+runZenyIncome(game)+sales};
 }

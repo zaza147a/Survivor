@@ -93,7 +93,7 @@ assert.ok(source.includes(impactEntry));
 source = source.replace(impactEntry, impactEntry + "if(fx)game.auditImpactRequest?.(fx);");
 source += '\n' + readFileSync(new URL('native-simulation-api.js', import.meta.url), 'utf8').replaceAll('coffeeUseJob','svCoreUseJob');
 source += '\nexport const survivorAudit={survivorOccupiedHead,survivorHeadLabel,survivorDropPreview,kn,Rs,f7,survivorChooseChestCard,survivorChooseLevelCard,setChestUi:ui=>{survivorUi=ui},survivorTreeEffect,rollRenewalEquipmentQuality,survivorMonsterCatalog,survivorMonsterMapping,survivorMonsterRange,survivorMonsterInterval,La,_e,ao,survivorJobPool,survivorPreviewJobs,RenewalMvpScheduler,survivorMvpRows,survivorIncomingWeaponDefense,survivorElementGroups,renewalDefenseDamage,survivorSkillCanCrit,survivorWaveDef,survivorStageInfo,Ho,qw,Wn,pb,UU,survivorTradeQuote,survivorOriginalHitElement,survivorAttributeTable,survivorApplyMonsterSpawnStats,sourceMapFinalCandidates,survivorMapSheets,expMonster,expPercent,survivorMonsterExperience,Wi,Zr,xh,BI,XI,survivorCardLines,survivorTimingRows,survivorReadyClock,survivorStatBatch,Fk,survivorQueueSpread,survivorFlushSpread,survivorSpreadKind,survivorAreaScale,survivorMonsterMoveSpeed,survivorEffectiveMonsterStats,survivorOriginalMonster,survivorEquipmentExtendedStatus,ig,au,WU,js,vb,Xu,hI,ds,Cw,Ir,LE,Kd,survivorCleanEquipment,Iw,Ym,We,ua,survivorOriginalEquipment,survivorOriginalCards,survivorNativeStatusResistance,survivorMonsterStatus,survivorEnvenomPoison,survivorEnemyStatusImmune,survivorEnemyElementTarget,survivorEnemyElementOverride,survivorEsSupportTarget,survivorQuagmireCast,survivorFling,survivorAdvancedAdrenalineReady,survivorStoneCurse,survivorHindsightRoll,survivorSpiritActive,survivorRenewalSupport,survivorKickProc,survivorTumbleBlock,survivorJumpKickRatio,survivorPoisonReactCounter,survivorMug,survivorStealReward,survivorApplyField,survivorApplyWeaponEndow,survivorFieldDamageMultiplier,survivorFieldAreaMultiplier,survivorEndowedWeaponElement,survivorFusionActive,survivorSelectAttackElement,survivorSpiritDamageMultiplier,survivorExpandedSpiritDamage,survivorAlchemistSpiritDamage,survivorMonkSpiritDamage,survivorWizardVariableCast,survivorBeastBaneBonus,survivorBasicAccuracy,survivorGankProc,Is,yg,OI,Oc,we,re,be,Mn,pt,Xe,Ae,Ao,X5,survivorEquipReason,supportsTimedSoloExpedition,survivorSkillTree,survivorRenewal,survivorRegisterSourceSkills,survivorAttackCard,survivorAutomaticSupport,survivorRenewalImpactFx,survivorThrownFx,survivorCombatEffectAssets,survivorManualTrapRemoval,survivorPreviewCharacter,survivorEquipPreviewWeapons,rC,survivorRenewalLoadout,survivorStatusRows,survivorDropMonsterLoot,survivorApplyOriginalCard,survivorAncientMummyOnHurt,survivorAmonRaOnHurt,zA,K5,survivorSharedAttackInterval,survivorEffectiveRunAspd,survivorAllowsPaceCard,survivorExpeditionBase,survivorReadyMaps,survivorOpenMapCardId,Zt,survivorIncomingBaseDamage,survivorIncomingPhysicalSplit,survivorIncomingAffinity,survivorTaiwanBasicDamage,survivorTaiwanMagicDamage,survivorDamageAfterDefense,survivorMvpAttackInterval,survivorSrophoProc,survivorGreatestGeneralProc,survivorEquipmentAutocast};';
-source += '\nObject.assign(survivorAudit,{Am,gl,Ri,Rw,Pt,survivorMvpCard,survivorAttachRecovery,survivorSetRenewalBuff,survivorBuffBlocksRefresh});';
+source += '\nObject.assign(survivorAudit,{Am,gl,Ri,runZenyIncome,Rw,Pt,survivorMvpCard,survivorAttachRecovery,survivorSetRenewalBuff,survivorBuffBlocksRefresh});';
 writeFileSync(probe, source, {flag: 'wx'});
 let q;
 try {
@@ -1311,7 +1311,9 @@ function verifyStartingCombatAndMonsterStats() {
         return q.Pt();
       };
       data.set(q.Ir,JSON.stringify({...q.Pt(),cards:{},mvpPity:{1086:498,1115:9}}));
+      const startingZeny=q.Pt().zeny;
       assert.equal(settle([]).mvpPity[1086],498);
+      assert.equal(q.Pt().zeny,startingZeny+8,"settlement credits 1:1");
       assert.equal(settle([bug]).mvpPity[1086],499);
       const beforePity=exportSoloSave(storage);
       data.clear();
@@ -1970,6 +1972,9 @@ function verifyDirectExpeditionRewards() {
     const previousZeny=game.zeny;
     game.dropPickup("zeny",x+1000,y,20);
     assert.ok(game.zeny>previousZeny);
+    const earned=game.zeny;
+    game.zeny-=10;
+    assert.equal(q.runZenyIncome(game),earned);
     game.dropPickup("loot",x+1000,y,0,1101,0,"lunatic");
     game.dropPickup("card",x+1000,y,0,4001,0,"poring");
     game.dropPickup("egg",x+1000,y,0,9001,0);
@@ -1987,6 +1992,10 @@ function verifyDirectExpeditionRewards() {
     restored.restore(saved);
     assert.equal(restored.exp,game.exp);
     assert.equal(restored.zeny,game.zeny);
+    assert.equal(q.runZenyIncome(restored),earned);
+    restored.dropPickup("zeny",x,y,7);
+    assert.equal(restored.zeny-game.zeny,14);
+    assert.equal(q.runZenyIncome(restored),earned+14);
     assert.deepEqual(restored.runLoot,game.runLoot);
     assert.deepEqual(restored.runEggs,game.runEggs);
     assert.deepEqual(restored.runCards,[4001,4002]);
@@ -2140,7 +2149,9 @@ function verifyChestPool(){
     game.chooseChest(candidate);
     assert.equal(game.runItems.slots.get(candidate.slot).vals.length,2);
     game.bankedChests=[50];game.chestsOpened=3;game.zeny=100;game.expNext=1e6;
+    game.survivorEarnedZeny=150;
     game.nextBanked();
+    assert.equal(q.runZenyIncome(game),150);
     assert.equal(game.zeny,150);
     assert.equal(game.chestsOpened,2);
     console.log("CHEST_LIMIT_OK",Object.keys(all).length);

@@ -766,6 +766,12 @@ function survivorMugTarget(game,enemy){
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   return !!monster&&monster.Level>0&&!monster.Modes?.Mvp&&!monster.Modes?.StatusImmune;
 }
+function survivorEarnZeny(game,amount){
+  if(!Number.isFinite(amount)||amount<=0)return;
+  const balance=game.zeny??0;
+  game.survivorEarnedZeny=(game.survivorEarnedZeny??balance)+amount;
+  game.zeny=balance+amount;
+}
 function survivorMug(game,enemy,rank,rng=Math.random){
   if(!survivorMugTarget(game,enemy))return false;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
@@ -774,7 +780,7 @@ function survivorMug(game,enemy,rank,rng=Math.random){
   const rate=10*lv+Math.trunc((game.stats.dex??0)/2)+Math.trunc((game.stats.luk??0)/2)+2*(base-level);
   enemy.survivorMugAttempted=true;
   if(rng()*1000<rate){
-    game.zeny=(game.zeny??0)+8*level+Math.floor(rng()*(2*level+1))+Math.floor(lv*level/10);
+    survivorEarnZeny(game,8*level+Math.floor(rng()*(2*level+1))+Math.floor(lv*level/10));
     coffeePlayImpact(game,enemy,"str_dkhit");
   }
   return true;

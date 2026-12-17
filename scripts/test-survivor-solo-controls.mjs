@@ -34,6 +34,27 @@ test("ASPD toggles the panel without changing retry, speed or farming", t=>{
   assert.deepEqual(readSoloSettings(storage),before);
 });
 
+test("remember expeditions, converters and retry after reload and import",()=>{
+  const key="survivor-solo.automation.v1";
+  const maps={sewer:{sourceId:"prt_sewb4",finalId:"golden_thief_bug"}};
+  const expeditions={hero:{stage:"sewer",maps,converter:"fire"},other:{stage:"payon",maps:{},converter:""}};
+  const storage=memoryStorage({[characters]:"[]",[key]:JSON.stringify({expeditions,retry:true})});
+  const copy=memoryStorage();
+  restoreSoloSave(copy,exportSoloSave(storage));
+  for(const store of [storage,copy]){
+    assert.deepEqual(readSoloSettings(store).expeditions,expeditions);
+    assert.equal(readSoloSettings(store).retry,true);
+  }
+});
+
+test("chest spending does not lower 1:1 settlement or affect auto sales",()=>{
+  const game={zeny:25000,survivorEarnedZeny:30000};
+  const first=retryLootSnapshot(null,game,{kept:[],zeny:1200});
+  assert.equal(first.zeny,31200);
+  assert.equal(retryLootSnapshot(first,{zeny:0,survivorEarnedZeny:500}).zeny,31700);
+  assert.equal(retryLootSnapshot(null,{zeny:123}).zeny,123);
+});
+
 test("live retry loot counts pickups once, separates grades and tracks sales",()=>{
   const gear=quality=>({id:1101,quality,affixes:[]});
   const game={runCards:[4001,4001],runEggs:[9001],runLoot:[gear(0),gear(2)],zeny:12};

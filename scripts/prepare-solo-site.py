@@ -323,7 +323,7 @@ function survivorChooseWaveMonster(game,pool){
 """
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
-        'import {bindSoloControls,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
+        'import {bindSoloControls,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
         'import {renewalMonsterRecord,renewalEffectiveMonsterStats,renewalAttributeRate} from "./survivor-renewal-stats.mjs";\n'
         "const survivorMonsterCatalog = "
         + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"], ensure_ascii=False, separators=(",", ":"))
@@ -1236,7 +1236,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'B&&(Ws(),Zi(B,void 0,o,e))',
                           'if(B){const expedition=survivorReadExpeditionOptions();Ws(),Zi(B,void 0,{...o,survivorExpedition:expedition},e)}')
     source = replace_once(source, '}}]);for(const B of document.querySelectorAll("#npc-text .diff [data-speed]"))',
-                          '}}]);if(!t)survivorAddExpeditionOptions(e);for(const B of document.querySelectorAll("#npc-text .diff [data-speed]"))')
+                          '}}]);if(!t)survivorAddExpeditionOptions(e,a.id);for(const B of document.querySelectorAll("#npc-text .diff [data-speed]"))')
     source = replace_once(source, 'if(this.closeAt>=0)return;const n=this.script.waves',
                           'if(this.closeAt>=0||this.script.survivorExpeditionVersion===1&&this.scriptSecs()>=this.script.runLength)return;const n=this.script.waves')
     source = replace_once(source, ':this.time>=this.timeUp&&this.meteorRain(e)}}updateFxList',
@@ -1797,7 +1797,7 @@ function survivorOriginalMvpBrain(enemy){
         ('const k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]])]);',
          'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&!n&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
         ('new Is(Es,Oc(a),M,yg(a),E,s)', 'new Is(Es,Oc(a),M,survivorCombatLoadout,E,s)'),
-        ('e&&W.restore(e),e&&W.serverDrops', 'e&&W.restore(e),survivorApplyBattleOptions(W,retryTotals),e&&W.serverDrops'),
+        ('e&&W.restore(e),e&&W.serverDrops', 'e&&W.restore(e),survivorApplyBattleOptions(W,retryTotals,a.id,e?.survivorAttackElements),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),
         ('if(j.autoChest){const B=N(T);', 'if(survivorAutoChest(j,T))return;if(j.autoChest){const B=N(T);'),
         ('R=()=>{j.autoChest=!0;const B=j.hand&&"chest"in j.hand?j.hand.chest:T,U=N(B);',
@@ -2282,7 +2282,7 @@ function survivorCollectDirectReward(game,kind,value,ref,quality,src){
       game.gainExp(value);
       return true;
     case "zeny":
-      game.zeny+=value;
+      survivorEarnZeny(game,value);
       return true;
     case "loot":
     case "card":
@@ -2324,9 +2324,15 @@ function survivorCollectDirectReward(game,kind,value,ref,quality,src){
     source = replace_once(source, 'const IK="/splash/geffen.jpg",RK="/splash/geffen-mask.svg"',
                           'const IK="./splash/geffen.jpg",RK="./splash/geffen-mask.svg"')
 
-    # Carry unspent run Zeny through the existing guarded settlement paths.
-    source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:a.zeny,killsBy:Object.fromEntries(a.killsBy??[])')
-    source = replace_once(source, 'baseExp:W.charExp.base,jobExp:W.charExp.job,killsBy:Object.fromEntries(W.killsBy)', 'baseExp:W.charExp.base,jobExp:W.charExp.job,zeny:W.zeny,killsBy:Object.fromEntries(W.killsBy)')
+    # Record income at collection. Chest debits and refunds only move the spendable balance.
+    source = replace_once(source, 'case"zeny":this.zeny+=e.value,', 'case"zeny":survivorEarnZeny(this,e.value),')
+    source = replace_once(source, 'zeny:this.zeny+(n?this.openingCost:0),', 'zeny:this.zeny+(n?this.openingCost:0),survivorEarnedZeny:this.survivorEarnedZeny??this.zeny,')
+    source = replace_once(source, 'this.zeny=e.zeny,this.kills=', 'this.zeny=e.zeny,this.survivorEarnedZeny=e.survivorEarnedZeny??e.zeny,this.kills=')
+    source = replace_once(source, 'let o=Math.max(0,...Ff(a,s));', 'const available=Ff(a,s),last=We.findIndex(row=>row.id===survivorExpeditionSettings(a.id).stage);let o=available.includes(last)?last:Math.max(0,...available);')
+    source = replace_once(source, 'o=Number(p.dataset.i),u()', 'o=Number(p.dataset.i),survivorRememberExpedition(a.id,{stage:We[o].id}),u()')
+
+    source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:runZenyIncome(a),killsBy:Object.fromEntries(a.killsBy??[])')
+    source = replace_once(source, 'baseExp:W.charExp.base,jobExp:W.charExp.job,killsBy:Object.fromEntries(W.killsBy)', 'baseExp:W.charExp.base,jobExp:W.charExp.job,zeny:runZenyIncome(W),killsBy:Object.fromEntries(W.killsBy)')
     # Settlement uses saved character progress, distinct from the temporary run level.
     source = replace_once(source,'u=t?`${d("EXP base")}:', 'u=t?`<small>擊殺經驗已結算，本局等級不保留。依擊殺時的基本等級與怪物等級差計算經驗。</small><br>${d("EXP base")}:')
     source = replace_once(source,'基本等級 <b>${s.level}</b><br>', '基本等級 <b>${s.level}</b> · ${s.level>=kh?"已滿級":s.exp+" / "+Zr(s.level)}<br>')

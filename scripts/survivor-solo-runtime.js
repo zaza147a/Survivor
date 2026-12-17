@@ -55,7 +55,8 @@ function survivorBindLootPanel(){
     const key=[!!settled,game.runLoot.length,game.runCards.length,game.runEggs.length].join(":");
     const totals=settled??retryLootSnapshot(previous,game);
     summary.textContent=(settled?"已結算 "+totals.runs+" 場":"第 "+totals.runs+" 場進行中")+
-      " · "+totals.zeny.toLocaleString()+" Zeny"+(totals.sales?"（含販售 "+totals.sales.toLocaleString()+"）":"");
+      " · 累積局外收入 "+totals.zeny.toLocaleString()+" Zeny"+(totals.sales?"（含販售 "+totals.sales.toLocaleString()+"）":"")+
+      (settled?"":" · 本場取得 "+runZenyIncome(game).toLocaleString()+"（1:1，開箱不扣）");
     if(lastGame===game&&lastKey===key)return;
     const options=game.script?.survivorExpedition;
     survivorShowPity(document.getElementById("solo-loot-pity"),options?.finalId??options?.mvpId,game);
@@ -124,8 +125,22 @@ function survivorMount() {
   }
 }
 
-function survivorApplyBattleOptions(game,previous) {
-  if(survivorNormalRun(game))game.survivorLoot={previous};
+function survivorExpeditionSettings(id){
+  return survivorUi?.preferences?.expeditions?.[id]??{};
+}
+function survivorRememberExpedition(id,patch){
+  if(!survivorUi||!id||id==="dev")return;
+  survivorUi.update({expeditions:{...survivorUi.preferences.expeditions,[id]:{...survivorExpeditionSettings(id),...patch}}});
+}
+function survivorApplyBattleOptions(game,previous,characterId,savedElements) {
+  if(survivorNormalRun(game)){
+    game.survivorLoot={previous};
+    game.survivorSettingsId=characterId;
+    const saved=survivorExpeditionSettings(characterId);
+    const element=savedElements?.converter??saved.converter;
+    if(typeof element==="string"&&survivorSelectAttackElement(game,"converter",element)&&element!==saved.converter)
+      survivorRememberExpedition(characterId,{converter:element});
+  }
   survivorCloseMonsterInfo();
   const relocation=document.getElementById("solo-relocation");
   if(relocation){
@@ -172,7 +187,11 @@ function survivorBindAttackElementSelectors(game,prefix="solo-attack-element-",a
     if(kind==="arrow"&&!game[field]){const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="箭矢：原始屬性";placeholder.disabled=true;selector.append(placeholder);}
     for(const element of options){const option=document.createElement("option");option.value=element;option.textContent=label+"："+names[element];selector.append(option);}
     selector.value=game[field]??"";
-    selector.onchange=()=>{if(active()&&game.state!=="over")survivorSelectAttackElement(game,kind,selector.value);selector.value=game[field]??"";};
+    selector.onchange=()=>{
+      if(active()&&game.state!=="over"&&survivorSelectAttackElement(game,kind,selector.value)&&kind==="converter"&&game.survivorSettingsId)
+        survivorRememberExpedition(game.survivorSettingsId,{converter:selector.value});
+      selector.value=game[field]??"";
+    };
   }
 }
 function survivorBindFieldSelector(game){
@@ -731,7 +750,7 @@ function survivorStageDetail(stage,state){
     <div class="stg-sec"><div class="box-title">區域魔物</div><div class="stg-mobs">${mobs}</div></div>
     ${loot.size?`<div class="stg-sec"><div class="box-title">首領掉落</div><div class="stg-loots">${[...loot].join("")}</div></div>`:""}`;
 }
-function survivorAddExpeditionOptions(stageId) {
+function survivorAddExpeditionOptions(stageId,characterId) {
   const script = pt[stageId];
   const dialog = document.querySelector("#npc-text .diff");
   if (!dialog || !supportsTimedSoloExpedition(script)) return;
@@ -742,7 +761,10 @@ function survivorAddExpeditionOptions(stageId) {
   const pity=document.createElement("div");
   pity.className="solo-mvp-pity";
   const refreshPity=()=>survivorShowPity(pity,boss.value);
-  boss.addEventListener("change",refreshPity);
+  const saved=survivorExpeditionSettings(characterId).maps?.[stageId];
+  const remember=()=>survivorRememberExpedition(characterId,{stage:stageId,
+    maps:{...survivorExpeditionSettings(characterId).maps,[stageId]:{sourceId:maps.value,finalId:boss.value}}});
+  boss.addEventListener("change",()=>{refreshPity();remember();});
   preview.setAttribute("aria-live","polite");
   fields.className="solo-map-fields";
   maps.id="solo-expedition-source";
@@ -758,6 +780,7 @@ function survivorAddExpeditionOptions(stageId) {
     const mvps=source.mvps.map(id=>d(Xe[id].name)).join("、");
     maps.append(new Option(source.name+"（Lv."+range+"）"+(mvps?" · MVP "+mvps:""),source.id));
   }
+  if(sources.some(row=>row.id===saved?.sourceId))maps.value=saved.sourceId;
   const update=()=>{
     const source=sources.find(row=>row.id===maps.value);
     boss.replaceChildren();
@@ -766,8 +789,11 @@ function survivorAddExpeditionOptions(stageId) {
       const label={mvp:"MVP",boss:"BOSS",elite:"菁英"}[row.kind];
       boss.append(new Option(d(Xe[row.id].name)+" Lv."+level(row.id)+"（"+label+"）",row.id));
     }
+    const selected=survivorExpeditionSettings(characterId).maps?.[stageId];
+    if(source.id===selected?.sourceId&&finals.some(row=>row.id===selected.finalId))boss.value=selected.finalId;
     preview.textContent=source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");
     refreshPity();
+    remember();
   };
   maps.addEventListener("change",update);
   update();
