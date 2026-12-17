@@ -270,3 +270,31 @@ test("revenge shares the refreshed boss modifier across both hands without mutat
     assert.equal(base[field].damageClass.boss,20);
   }
 });
+
+test("Hawkeye grants 200 DEX for ten seconds from the latest physical proc",()=>{
+  const fx=combo({},[470098,11]);
+  assert.equal(combo({},[470098,10]).extra.procs,undefined);
+  const base={capsuleProcs:fx.extra.procs};
+  const game={time:1,recomputeStats(){
+    this.stats={dex:120,ext:{renewalLoadout:base}};
+    capsuleProcStats(this,this.stats,()=>({}));
+  }};
+  game.recomputeStats();
+  const hit={survivorAttackKind:"weapon"};
+  capsuleOnHit(game,{survivorAttackKind:"magic"},100,()=>0);
+  capsuleOnHit(game,hit,100,()=>.03);
+  assert.equal(game.stats.dex,120);
+  capsuleOnHit(game,hit,100,()=>.029);
+  assert.equal(game.stats.dex,320);
+  game.time=7;capsuleOnHit(game,hit,1,()=>0);
+  assert.equal(game.stats.dex,320);
+  game.time=16.99;capsuleExpire(game);assert.equal(game.stats.dex,320);
+  game.time=17;capsuleExpire(game);assert.equal(game.stats.dex,120);
+});
+test("Dark Lord card gives the Hollow Shoes set bonus only when paired",()=>{
+  const boots=combo({},[470095,12,4168]);
+  assert.equal(boots.extra.matk,80);
+  assert.equal(boots.affinity.magicDamageClass.boss,30);
+  assert.equal(combo({},[470095,12]).extra.matk,30);
+  assert.equal(combo({},[470095,12,27363]).affinity.magicDamageClass,undefined);
+});

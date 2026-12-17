@@ -480,7 +480,7 @@ export const expeditionQA = {
     report.entry = await read();
     assert.equal(report.entry.duration, 600);
     assert.deepEqual(report.entry.options, {sourceId, finalId: mvpId});
-    assert.equal(report.entry.map,report.entry.scene);
+    assert.equal(report.entry.map,"terrain/"+sourceId);
     assert.ok(report.entry.sourcePool.length);
     if(sourceId==="prt_fild08")assert.deepEqual(report.entry.sourcePool.map(m=>m.id),["poring","fabre","pupa","lunatic"]);
     if (sourceId==="moc_pryd06") {

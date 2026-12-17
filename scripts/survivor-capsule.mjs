@@ -486,6 +486,9 @@ export function capsuleGearEffects(character,equipped,traits){
       add(extra.skills??={},"AG_SOUL_VC_STRIKE",15);
     }
   }
+  if(has(470095)&&card(4168)){
+    atk(0,50);group("magicDamageClass",30,"boss");
+  }
   if(has(470095)&&ref(470095)>=11){
     add(extra.cooldowns??={},"WL_HELLINFERNO",-2000);
     add(extra.cooldowns??={},"WL_CRIMSONROCK",-1000);
@@ -516,7 +519,7 @@ export function capsuleGearEffects(character,equipped,traits){
     group("damageRace",7*n("POW"));group("magicDamageRace",7*n("SPL"));
     atk(60*n("STA"),60*n("WIS"));pct(4*n("CON"));add(rates,"criticalDamage",7*n("CRT"));add(extra,"fixed",50*n("CRT"));
   }
-  const procs={beast:ref(470187)>=13,bishop:ref(470129)>=13,tiger:has(470187)&&card(4123),
+  const procs={hawkeye:ref(470098)>=11,beast:ref(470187)>=13,bishop:ref(470129)>=13,tiger:has(470187)&&card(4123),
     revenge:has(480269)&&card(4457),mind:has(480270)&&card(4457)};
   if(Object.values(procs).some(Boolean))extra.procs=procs;
   return {flat,rates,stats,special,extra,affinity};
@@ -529,7 +532,7 @@ export function capsuleOnHit(game,hit,damage,random){
   const weapon=hit.survivorAttackKind==="weapon"||(!hit.survivorAttackKind&&hit.src===game.basicAttack&&!hit.part);
   const magic=hit.survivorAttackKind==="magic";
   let refresh=false;
-  for(const [key,ok,chance] of [["beast",weapon,.03],["bishop",magic,.03],["tiger",weapon,.03],["revenge",weapon,.02],["mind",magic,.02]]){
+  for(const [key,ok,chance] of [["hawkeye",weapon,.03],["beast",weapon,.03],["bishop",magic,.03],["tiger",weapon,.03],["revenge",weapon,.02],["mind",magic,.02]]){
     if(!fx[key]||!ok||random()>=chance)continue;
     (game.capsuleUntil??={})[key]=game.time+10;
     refresh=true;
@@ -551,6 +554,7 @@ export function capsuleProcStats(game,stats,traitFn){
   const active=k=>game.capsuleUntil[k]>game.time&&ctx.capsuleProcs?.[k];
   const traits={...ctx.traits},rates={...ctx.damageRates},affinity={...ctx.affinityRates};
   const values={...ctx.traitValues};
+  if(active("hawkeye"))stats.dex+=200;
   if(active("beast")){values.POW+=10;rates.atkRate+=15}
   if(active("bishop")){values.SPL+=10;rates.matkRate+=15}
   if(active("tiger")){stats.str+=30;rates.atkRate+=20}
