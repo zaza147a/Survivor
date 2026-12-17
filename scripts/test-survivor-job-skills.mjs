@@ -1005,7 +1005,7 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
  assert.equal(m.str,1);assert.equal(m.masteryAtk,4);assert.equal(m.cartRevolutionMasteryAtk,0);
  assert.equal(m.weaponAtk,20);assert.equal(m.hitRateBonusPercent,20);
  assert.equal(m.neutralResistance,5);assert.equal(m.fireResistance,25);
- assert.deepEqual(m.adrenaline,{aspdRatePermille:300,durationMs:165000});
+ assert.deepEqual(m.adrenaline,{skillAgiRate:7,durationMs:165000});
  assert.deepEqual(m.weaponPerfection,{ignoreSizeFix:true,durationMs:55000});
  assert.deepEqual(m.overthrust,{skillRatioPoints:25,durationMs:110000});
  assert.deepEqual(m.maximize,{useMaximumWeaponRoll:true,originalSpIntervalMs:5000});
@@ -1272,22 +1272,18 @@ test('blacksmith remaining combat skills retain weapon restrictions and independ
   assert.equal(abilities.survivorRenewalSupport(game,{id,rank:5,survivorBaseRank:5},renewal[id],{}),true);
  }
  const stats={ext:{}};abilities.survivorRenewalStats(game,stats);
- assert.equal(stats.ext.renewalAdrenaline,.3);assert.equal(stats.ext.renewalOverthrust,25);
+ assert.equal(stats.ext.renewalAdrenaline,5);assert.equal(stats.ext.renewalOverthrust,25);
  game.stats.ext.renewalLoadout.weaponType='Bow';
  assert.equal(abilities.survivorRenewalSupport(game,{id:'ro_bs_adrenaline',rank:5,survivorBaseRank:5},renewal.ro_bs_adrenaline,{}),false);
  abilities.survivorRenewalPassive(stats,5,renewal.ro_bs_skintemper);assert.equal(stats.ext.renewalSkinTemper,5);
  game.time=10;for(const [,fn] of timers)fn();const expired={ext:{}};abilities.survivorRenewalStats(game,expired);assert.equal(expired.ext.renewalAdrenaline,undefined);assert.equal(expired.ext.renewalOverthrust,undefined);
 });
 
-import {renewalAspdInterval,renewalCapBasicInterval} from './survivor-renewal-stats.mjs';
+import {renewalAspdInterval} from './survivor-renewal-stats.mjs';
 test('ASPD 193 caps basic attack interval independently of simulation speed',()=>{
  assert.equal(renewalAspdInterval(193),.14);
  assert.equal(renewalAspdInterval(200),.14);
  assert.equal(renewalAspdInterval(190),.2);
- assert.equal(renewalCapBasicInterval(.1,.3),.14);
- assert.equal(renewalCapBasicInterval(.26,.3),.2);
- assert.equal(renewalCapBasicInterval(.2,0),.2);
- assert.equal(renewalCapBasicInterval(0),null);
  assert.ok(Math.abs(3/renewalAspdInterval(193)-21.428571428571427)<1e-9);
 });
 
@@ -2631,10 +2627,10 @@ test("Grand Cross charges current HP once and hits the cross cells three times",
 test("Riding penalties diminish by Cavalier Mastery rank and Quicken requires a two-handed sword", () => {
   assert.equal(registry.peco.kind, "passive");
   assert.equal(registry.ro_kn_cavaliermastery.kind, "passive");
-  assert.equal(abilities.survivorMountedAspdRate(true, 0, 0), -50);
-  assert.equal(abilities.survivorMountedAspdRate(true, 3, 5), -13);
-  assert.equal(abilities.survivorMountedAspdRate(true, 5, 0), 0);
-  assert.equal(abilities.survivorMountedAspdRate(false, 0, 10), 7);
+  assert.equal(abilities.survivorMountedAspdRate(true, 0), -50);
+  assert.equal(abilities.survivorMountedAspdRate(true, 3), -20);
+  assert.equal(abilities.survivorMountedAspdRate(true, 5), 0);
+  assert.equal(abilities.survivorMountedAspdRate(false, 0), 0);
   const id = "ro_kn_twohandquicken";
   const game = {time: 0, stats: {ext: {renewalLoadout: {weaponType: "1hSword"}}}, addBuff() {}, recomputeStats() {}, schedule() {}};
   assert.equal(abilities.survivorRenewalSupport(game, {id,rank: 10}, renewal[id]), false);
@@ -3024,6 +3020,12 @@ test("Renewal stat refresh adds Monk's flat Flee and only accelerates equipped b
   stats.ext.renewalLoadout.weaponType="Staff";
   refresh(stats);
   assert.equal(stats.ext.renewalDerived.baseAspd,renewalBaseAspd(read("./survivor-renewal-aspd.json").jobs,"sage","Staff",stats));
+  const table=read("./survivor-renewal-aspd.json").jobs;
+  for(const [buff,rate] of [[{renewalBerserk:true},15],[{renewalAdrenaline:5},7],[{renewalAdvancedAdrenaline:true},6],[{renewalSpearQuicken:10},7],[{renewalTwohandQuicken:5,renewalBerserk:true},15]]){
+    const state={...stats,ext:{...buff,renewalLoadout:{level:200,job:"knight",upperJob:"dragon_knight",weaponType:"2hSpear",bonuses:{aspdFlat:0,aspdRate:0}}}};
+    refresh(state);
+    assert.equal(state.ext.renewalDerived.equipmentAspd,renewalBaseAspd(table,"dragon_knight","2hSpear",state,{skillAgiRate:rate}));
+  }
 });
 
 
@@ -5219,4 +5221,27 @@ test("buff channel depends on effect, never on job tier",()=>{
  }
  for(const job of ["star_emperor","sky_emperor"])
    assert.equal(abilities.survivorStarDevilRate(10,1,job),11);
+});
+
+import {renewalJobGrowth as growthAt} from "./survivor-ro-job-progress.mjs";
+import {renewalJobBaseHp as baseJobHp} from "./survivor-renewal-stats.mjs";
+test("job growth uses current tier, keeps trait points separate, and honors signed bonuses",()=>{
+ const table=read("./survivor-renewal-hp.json").jobs;
+ const hp={knight:[22875,25358],crusader:[21755,24464],hunter:[17685,20970],assassin:[20725,23694],rogue:[18695,23904],star_gladiator:[23636,26606]};
+ for(const [job,tiers] of Object.entries(aspdRoutes)){
+  const emperor=job==="star_gladiator";
+  const c={job,emperor,level:200,advanced:!emperor,rebirthJob:job,rebirths:1,jobLevel:1};
+  for(const [i,upperJob] of tiers.entries()){
+   const growth=growthAt({...c,upperJob},table);
+   assert.equal(baseJobHp(200,growth.row),hp[job][i]);
+   assert.equal(growth.hpRate,emperor?1:1.25);
+  }
+  if(!emperor)assert.notEqual(growthAt(c,table).job,job);
+ }
+ const sky={job:"star_gladiator",emperor:true,level:200,upperJob:"sky_emperor",traits:{POW:7}};
+ assert.equal(growthAt({...sky,jobLevel:1},table).bonus.dex,1);
+ const at3=growthAt({...sky,jobLevel:3},table);
+ assert.equal(at3.bonus.dex,0);
+ assert.equal(at3.traits.POW,8);
+ assert.equal(sky.traits.POW,7);
 });
