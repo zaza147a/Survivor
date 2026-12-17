@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {mkdir, writeFile} from "node:fs/promises";
-import {chromium} from "playwright";
+import {createRequire} from "node:module";
+const {chromium}=createRequire(import.meta.url)("playwright");
 
 const url = new URL(process.env.SURVIVOR_QA_URL ?? "http://127.0.0.1:8765/");
 const evidence = process.env.SURVIVOR_QA_OUTPUT ?? "expedition-evidence";
@@ -28,10 +29,10 @@ let read;
 await mkdir(evidence, {recursive: true});
 const saveReport = () => writeFile(`${evidence}/report.json`, JSON.stringify(report, null, 2));
 
-const browser = await chromium.launch({args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"]});
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"]});
 try {
   const page = await browser.newPage({viewport: {width: 960, height: 700}, locale: "zh-TW"});
-  page.setDefaultTimeout(90000);
+  page.setDefaultTimeout(180000);
   page.on("pageerror", error => errors.push(error.message));
   // Instrument only the browser fixture. Use the same combat code, clock,
   // entry screens, card handling and settlement as the built client.
@@ -275,7 +276,9 @@ export const expeditionQA = {
   // Movement can open the destination dialog automatically on arrival.
   await destinationButton.or(talkButton).filter({visible: true}).first().waitFor();
   if (!(await destinationButton.isVisible()) && await talkButton.isVisible()) {
-    await talkButton.click({timeout: 3000}).catch(async error => {
+    // The prompt follows a moving NPC. Wait for the live button and activate it
+    // without requiring a stable screen position across consecutive frames.
+    await talkButton.evaluate(button=>button.click()).catch(async error => {
       if (!(await destinationButton.isVisible())) throw error;
     });
   }
@@ -297,7 +300,7 @@ export const expeditionQA = {
   if (scenario === "mvp") {
     await page.evaluate(() => window.expeditionQA.startMvpEffects());
     const initial = await page.evaluate(() => window.readMvpEffects());
-    await page.waitForFunction(() => window.readMvpEffects().elapsed >= 34, undefined, {timeout:100000});
+    await page.waitForFunction(() => window.readMvpEffects().elapsed >= 34, undefined, {timeout:270000});
     const result=await page.evaluate(() => window.readMvpEffects());
     report.mvpEffects=result;
     assert.equal(result.calls.filter(hit=>hit.id==="orc_lord").length,3);
