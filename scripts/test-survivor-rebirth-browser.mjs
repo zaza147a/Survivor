@@ -776,7 +776,10 @@ try{
          if(opener&&!game.weapons.some(w=>w.id===opener))game.addWeapon(opener,false);
          const damage=game.damageEnemy.bind(game);
          let hit=false,ok=false;
-         game.damageEnemy=(target,value,meta)=>{const hp=target.hp;damage(target,value,meta);if(meta?.src===id&&hp>target.hp)hit=true};
+         game.damageEnemy=(target,value,meta)=>{const hp=target.hp;damage(target,value,meta);if(meta?.src===id&&hp>target.hp){
+           if(key==="HW_MAGICCRASHER"&&(meta.survivorAttackKind!=="weapon"||meta.survivorWeaponRange!=="ranged"||!(survivorCrasherMatk(game)>0)))throw Error("Crasher hit "+JSON.stringify(meta));
+           hit=true;
+         }};
          for(let i=0;i<600;i++){
            e.x=game.player.x+26;e.y=game.player.y;game.tick(1/30);
            if(hit||game.survivorRenewalBuffs?.has(id)||key==="PA_SACRIFICE"&&game.highSacrifice||key==="ST_FULLSTRIP"&&e.weak||key==="ASC_KATAR"&&game.stats.ext.highKatar>1)ok=true;

@@ -151,7 +151,7 @@ function survivorPreviousTree(c){
   return {...base,jobs:{...base.jobs,[route]:{...row,skills:[...row.skills,...extra]}}};
 }
 const survivorHighRatios={
- HW_GRAVITATION:r=>100*r,HW_NAPALMVULCAN:r=>70*r,
+ HW_MAGICCRASHER:()=>100,HW_GRAVITATION:r=>100*r,HW_NAPALMVULCAN:r=>70*r,
  CH_PALMSTRIKE:r=>200+100*r,CH_TIGERFIST:r=>500+150*r,CH_CHAINCRUSH:r=>200*r,
   CR_ACIDDEMONSTRATION:r=>200*r,
   LK_SPIRALPIERCE:r=>150+50*r,LK_HEADCRUSH:r=>100+40*r,LK_JOINTBEAT:r=>50+10*r,
@@ -160,7 +160,7 @@ const survivorHighRatios={
   PA_PRESSURE:r=>500+150*r,PA_SHIELDCHAIN:r=>200+200*r
 };
 const survivorHighText={
- HW_MAGICPOWER:r=>"MATK +"+5*r+"%。",HW_GRAVITATION:r=>"重力原野，無屬性魔法",HW_NAPALMVULCAN:r=>"念屬性魔法",
+ HW_MAGICCRASHER:()=>"遠距物理，將 MATK 加入武器攻擊，套用武器屬性與目標 DEF。",HW_MAGICPOWER:r=>"MATK +"+5*r+"%。",HW_GRAVITATION:r=>"重力原野，無屬性魔法",HW_NAPALMVULCAN:r=>"念屬性魔法",
  CH_PALMSTRIKE:()=>"另加 STR%，未開放擊退",CH_TIGERFIST:()=>"可直接施放，不消耗氣彈",
  CH_CHAINCRUSH:()=>"可直接施放，不消耗氣彈",
  PA_GOSPEL:r=>"持續 60 秒，十字範圍每 10 秒有 "+(50+5*r)+"% 機率對各敵人造成隨機傷害或負面效果。每 10 秒消耗 30 HP。單人場無隊友效果。",
@@ -185,7 +185,7 @@ const survivorHighText={
   ST_REJECTSWORD:r=>"以 "+15*r+"% 機率減半受到的魔物物理武器傷害，反擊敵人，最多三次。",
 };
 const survivorHighPrerequisites={
- MG_SRECOVERY:"未開放 SP 回復",WZ_ESTIMATION:"未開放魔物情報視窗",HW_SOULDRAIN:"未開放 SP 回復與上限",HW_MAGICCRASHER:"物魔混合傷害待驗證",HW_GANBANTEIN:"未開放清除地面魔法",
+ MG_SRECOVERY:"未開放 SP 回復",WZ_ESTIMATION:"未開放魔物情報視窗",HW_SOULDRAIN:"未開放 SP 回復與上限",HW_GANBANTEIN:"未開放清除地面魔法",
  AL_HOLYWATER:"未開放製作聖水",MO_ABSORBSPIRITS:"未開放吸取氣彈與 SP 回復",
  CH_SOULCOLLECT:"採滿氣彈計算，不消耗氣彈",
   CR_SLIMPITCHER:"未開放纖細藥水投擲",CR_FULLPROTECTION:"未開放裝備破壞與化學保護",

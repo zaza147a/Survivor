@@ -1719,7 +1719,9 @@ function survivorMvpAttackInterval(game,enemy){
 }
 function survivorMonsterMoveSpeed(enemy,time){
   if([6,10].includes(survivorOriginalMonster(enemy)?.Ai))return 0;
-  return (enemy.survivorWalkSpeed??enemy.def.speed)*(enemy.gospelSlow>time?.75:1)*(enemy.newPoison===12717?.75:1)*(enemy.survivorCurseUntil>time?.25:1)/(enemy.survivorMvpNpcAgiUntil>time?.5:enemy.survivorMvpAgiUntil>time?.75:1);
+  const marsh=enemy.upperEffects?.WL_MARSHOFABYSS;
+  const delay=marsh?.until>time?1+marsh.r/10:1;
+  return (enemy.survivorWalkSpeed??enemy.def.speed)/delay*(enemy.gospelSlow>time?.75:1)*(enemy.newPoison===12717?.75:1)*(enemy.survivorCurseUntil>time?.25:1)/(enemy.survivorMvpNpcAgiUntil>time?.5:enemy.survivorMvpAgiUntil>time?.75:1);
 }
 function survivorDetailRows(stats){
   const ext=stats.ext??{},ctx=ext.renewalLoadout??{},r=ctx.damageRates??{},a=ctx.affinityRates??{},pen=ctx.defensePenetration??{};

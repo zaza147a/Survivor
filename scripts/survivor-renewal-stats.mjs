@@ -67,11 +67,14 @@ export function renewalMonsterStats(m){
 
 // Calculate from immutable original monster data on demand. Expired effects
 // cannot leak into a later battle or change the shared catalog.
-export function renewalEffectiveMonsterStats(monster, time, quagmire=null, agiPenalty=0){
+export function renewalEffectiveMonsterStats(monster, time, quagmire=null, agiPenalty=0, marsh=null){
   const active=quagmire&&Number.isFinite(time)&&quagmire.until>time;
   const rank=active?Math.max(0,Math.min(5,Math.trunc(quagmire.rank)||0)):0;
-  const agi=Math.max(0,monster.Agi-10*rank-agiPenalty);
-  const dex=Math.max(0,monster.Dex-10*rank);
+  // Renewal status_calc_agi/dex applies Marsh after Quagmire's flat penalty.
+  const percent=marsh?.until>time?6*marsh.r:0;
+  const reduced=n=>Math.max(0,n-Math.trunc(n*percent/100));
+  const agi=reduced(monster.Agi-10*rank-agiPenalty);
+  const dex=reduced(monster.Dex-10*rank);
   const effective={...monster,Agi:agi,Dex:dex};
   return {...renewalMonsterStats(effective),agi,dex,quagmireRank:rank};
 }

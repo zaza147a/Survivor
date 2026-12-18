@@ -38,7 +38,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    const store=kind==="attack"?load.survivorAttackRanks:kind==="upperPassive"?load.survivorPassiveRanks:load.survivorSupportRanks;
    if(key==="GC_CREATENEWPOISON"){if(store?.[id])throw Error("craft auto casts");result.push([key,"selection"]);continue}
    // Long wizard prerequisite casts share the attack channel. Validate the
-   // full rotation at max rank except Tetra, which has four long prerequisite branches.
+   // full rotation at max rank, including Tetra and its four prerequisite branches.
    if(route==="wizard"&&kind==="attack"&&lowerRanks)load.survivorCastRules={[id]:{priority:1}};
    if(store?.[id]!==max)throw Error("loadout "+store?.[id]);
    const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
@@ -53,6 +53,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    }
    if("upperAP" in g.snapshot().charExp||"cost" in skill||"gain" in skill)throw Error("obsolete combat resource");
    if(["AG_CLIMAX","DK_VIGOR","IG_GUARDIAN_SHIELD","WH_CALAMITYGALE","SHC_SHADOW_EXCEED","ABC_ABYSS_SLAYER","SKE_ENCHANTING_SKY","BO_RESEARCHREPORT"].includes(key)&&!g.survivorPermanentSkills.has(id))throw Error("missing entry buff");
+   if(key==="WL_RECOGNIZEDSPELL"&&(!g.survivorPermanentSkills.has(id)||!capsuleMaxMatk(g)||!g.stats.ext.upper?.recognizedSpell))throw Error("recognized spell not applied");
    if(g.survivorPermanentSkills.has(id)){
      if(!upperActive(g,key)||g.survivorRenewalBuffs.get(id).until!==Infinity||g.survivorCanAttack(g.weapons.find(w=>w.id===id)))throw Error("persistent");
      result.push([key,"permanent"]);continue;
@@ -100,6 +101,12 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    if(key==="GC_DARKCROW"&&done){
      for(let i=0;i<12&&!e.upperCrow;i++)g.tick(1/30);
      if(e.upperCrow?.rank!==max||Math.abs(e.upperCrow.until-g.time-20)>.04)throw Error("wound "+JSON.stringify(e.upperCrow)+" hits "+hit);
+   }
+   if(key==="WL_MARSHOFABYSS"&&done){
+     const effect=e.upperEffects[key],end=effect.until;
+     const base={...e,upperEffects:{}},speed=survivorMonsterMoveSpeed(base,g.time);
+     if(effect.r!==max||Math.abs(survivorMonsterMoveSpeed(e,g.time)*(1+max/10)-speed)>.001||survivorMonsterMoveSpeed(e,end)!==speed)throw Error("marsh speed");
+     if(upperDebuff(g,{def:{boss:true}},key,max,30))throw Error("marsh affected boss");
    }
    if(!done)throw Error("no effect "+casts+" "+hit+" "+g.time+" "+g.state);
    if(!boss&&!lowerRanks&&key==="WH_CRESCIVE_BOLT"){

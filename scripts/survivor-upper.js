@@ -89,8 +89,6 @@ const upperPrerequisites={
  WL_STASIS:"未開放區域魔法封鎖",
 
  WL_SIENNAEXECRATE:"未開放石化",
- WL_RECOGNIZEDSPELL:"尚無浮動武器 MATK",
- WL_MARSHOFABYSS:"未開放深淵沼地",
  WL_WHITEIMPRISON:"未開放白色監獄",
  SR_CURSEDCIRCLE:"咒縛未開放",
  SR_ASSIMILATEPOWER:"滿氣彈，不消耗氣彈",SR_POWERVELOCITY:"未開放轉移氣彈",
@@ -120,7 +118,7 @@ const upperPrerequisites={
 };
 const upperCureStatuses=["stone","freeze","stun","poison","silence","blind","hallucination"];
 const upperBuff={
- AG_CLIMAX:{climax:1},WL_RADIUS:{radiusMastery:1},WL_TELEKINESIS_INTENSE:{telekinesis:1},AG_TWOHANDSTAFF:{staffMastery:1},
+ WL_RECOGNIZEDSPELL:{recognizedSpell:1},AG_CLIMAX:{climax:1},WL_RADIUS:{radiusMastery:1},WL_TELEKINESIS_INTENSE:{telekinesis:1},AG_TWOHANDSTAFF:{staffMastery:1},
  SR_CRESCENTELBOW:{elbow:1},SR_LIGHTNINGWALK:{lightningWalk:1},SR_GENTLETOUCH_CURE:{},
  IQ_POWERFUL_FAITH:{powerfulFaith:1},IQ_FIRM_FAITH:{firmFaith:1},IQ_SINCERE_FAITH:{sincereFaith:1},
  IQ_WILL_OF_FAITH:{willFaith:1},SR_RAISINGDRAGON:{raisingDragon:1},
@@ -141,6 +139,7 @@ const upperBuff={
  SKE_WAR_BOOK_MASTERY:{book:1},SKE_SKY_MASTERY:{mastery:1},SKE_ENCHANTING_SKY:{sky:1}
 };
 const upperControl={
+ WL_MARSHOFABYSS:{},
  GC_POISONSMOKE:{},RA_ELECTRICSHOCKER:{root:1},
  RA_MAGENTATRAP:{element:"Fire"},RA_COBALTTRAP:{element:"Water"},RA_MAIZETRAP:{element:"Earth"},RA_VERDURETRAP:{element:"Wind"},
  GC_VENOMIMPRESS:{venom:10}
@@ -213,6 +212,8 @@ function survivorRegisterUpper(){
 }
 const upperFixedLevel=new Set(["WL_TETRAVORTEX","RA_WUGBITE","RA_CLUSTERBOMB","RA_FIRINGTRAP","RA_ICEBOUNDTRAP","RA_WUGDASH","RA_WUGSTRIKE","RA_SENSITIVEKEEN","GC_VENOMPRESSURE","GC_DARKILLUSION","GC_DARKCROW","GC_PHANTOMMENACE"]);
 function survivorUpperDescription(s,r){
+ if(s.key==="WL_RECOGNIZEDSPELL")return "入場常駐。武器 MATK 浮動取最大值，過度精煉隨機加成另計，與同效果裝備不重複。";
+ if(s.key==="WL_MARSHOFABYSS")return "單體，AGI、DEX 各降低 "+6*r+"%，移動每格耗時增加 "+10*r+"%，持續 30 秒。首領與狀態免疫目標無效。";
  if(s.key==="GC_DARKCROW")return "近距離物理，每擊 "+(100*r)+"% × 3。命中後留下 20 秒傷口，後續近距離物理傷害對一般怪 ×"+((100+30*r)/100)+"、首領 ×"+((100+15*r)/100)+"。獨立冷卻 60 秒。未實裝反射解除。";
  if(s.key==="SHC_FATAL_SHADOW_CROW")return "近距離物理 "+(1300*r)+"%，人形與龍族 "+(1450*r)+"%，另依 Base Lv、POW 增加。依已學致命爪痕等級留下 10 秒傷口。範圍 "+(2*s.area[r-1]+1)+" × "+(2*s.area[r-1]+1)+" 格，獨立冷卻 60 秒。未實裝反射解除。";
  if(s.key==="GC_POISONSMOKE")return "需選配新毒。5 × 5 格內每 2 秒有 20% 機率施加新毒，持續 "+(8+2*r)+" 秒。";

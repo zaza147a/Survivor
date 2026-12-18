@@ -1058,7 +1058,7 @@ export function capsuleAutocasts(ctx,hit,basic,random){
 }
 export function capsuleMaxMatk(game){
   const fx=game.stats?.ext?.renewalLoadout?.capsuleProcs;
-  return !!fx?.ltMagic||!!(fx?.star||fx?.ltTrio)&&game.capsuleUntil?.recognized>game.time;
+  return !!game.stats?.ext?.upper?.recognizedSpell||!!fx?.ltMagic||!!(fx?.star||fx?.ltTrio)&&game.capsuleUntil?.recognized>game.time;
 }
 // Values in seconds. Each new proc refreshes its own deadline.
 export function capsuleOnHit(game,hit,damage,random){

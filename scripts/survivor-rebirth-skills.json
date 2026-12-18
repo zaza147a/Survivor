@@ -967,7 +967,7 @@
         "hits": 1,
         "target": "Attack",
         "element": "Weapon",
-        "magic": true
+        "magic": false
       },
       {
         "key": "HW_MAGICPOWER",

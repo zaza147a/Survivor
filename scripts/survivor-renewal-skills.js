@@ -1291,7 +1291,7 @@ function survivorSignumDefense(enemy,stats){
 function survivorEffectiveMonsterStats(game, enemy, original) {
   const agiPenalty = survivorSuitonAt(game, enemy)?.agiPenalty ?? 0;
   const agiBonus = enemy.survivorMvpAgiUntil > game.time ? (enemy.survivorMvpAgiBonus ?? 0) : 0;
-  const stats = renewalEffectiveMonsterStats(original, game.time, enemy.survivorQuagmire, agiPenalty - agiBonus);
+  const stats = renewalEffectiveMonsterStats(original, game.time, enemy.survivorQuagmire, agiPenalty - agiBonus, enemy.upperEffects?.WL_MARSHOFABYSS);
   if(enemy.newPoison===12717)stats.flee-=Math.floor(stats.flee*.1);
   stats.luk = enemy.survivorCurseUntil > game.time ? 0 : original.Luk;
   if (enemy.survivorMvpPowerUntil > game.time) stats.hit *= 2;
@@ -3661,6 +3661,17 @@ function survivorWeaponSkillComponents(game,base,ranged=false){
   if(!Number.isFinite(offhand)||offhand<0||offhand>base-front)return {};
   return {survivorWeaponFrontShare:front/base,survivorWeaponBaseAtk:base,...(ctx.dualWield?{survivorSkillOffhandAtk:offhand}:{})};
 }
+// Renewal battle.cpp HW_MAGICCRASHER adds a MATK roll before weapon
+// modifiers. Never send this component through the target magic pipeline.
+function survivorCrasherMatk(game){
+  const stats=game.stats,ctx=stats.ext?.renewalLoadout;
+  if(!ctx?.complete)return Math.max(0,stats.matk??0);
+  const equipped=ctx.mainWeapon;
+  const gear=equipped&&renewalEquippedWeaponStats(survivorWeaponRecords.get(equipped.itemId),equipped);
+  const roll=gear&&twWeaponMatk({base:gear.itemMatk,level:gear.weaponLevel,refineMatk:gear.refineMatk,overrefine:gear.overrefine,maximize:capsuleMaxMatk(game),roll:ge(),overroll:ge()});
+  const flat=twStatusMatk(ctx.level,stats)+(ctx.traits?.matk??0)+(roll?.damage??0)+(ctx.otherMatk??0)+(stats.ext.upperMatk??0)+(stats.ext.impositio??0);
+  return Math.max(0,Math.floor(flat*(100+(ctx.damageRates?.matkRate??0))/100));
+}
 function survivorRenewalAttack(game, weapon, skill, aim) {
   const rank = weapon.survivorEquipmentProcRank ?? survivorBaseSkillRank(game, weapon);
   const target = aim?.e;
@@ -3756,7 +3767,8 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
   const rangedWeapon = skill.key==="KN_SPEARBOOMERANG" || skill.key!=="NJ_KIRIKAGE" && range>=4;
   // Weapon type determines status ATK independently of the skill's reach.
   const dexWeapon = piercingShot || ["Bow","Musical","Whip","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(game.stats.ext?.renewalLoadout?.weaponType);
-  const base = Math.max(1, skill.magic ? game.stats.matk : dexWeapon ? (game.stats.atkRanged ?? game.stats.atk) : game.stats.atk);
+  const base = Math.max(1, skill.magic ? game.stats.matk : dexWeapon ? (game.stats.atkRanged ?? game.stats.atk) : game.stats.atk)
+    +(skill.key==="HW_MAGICCRASHER"?survivorCrasherMatk(game):0);
   const targets = () => raidTargets ?? (skill.behavior === "spearStab" ? survivorSpearTargets(game, target)
     : radius > 0 ? game.enemiesInRadius(x, y, radius) : target ? [target] : []);
   if (!targets().length && !field) return false;

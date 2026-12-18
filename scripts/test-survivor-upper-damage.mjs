@@ -588,3 +588,29 @@ for(const k of ["WL_TETRAVORTEX","AG_ROCK_DOWN"]){
    damageEnemy:()=>assert.fail(k+" crossed a wall")});
  upperStrike(g,{mod:()=>({})},s,s.max,[e],g.player,128,e);
 }
+{
+ const {renewalEffectiveMonsterStats}=await import("./survivor-renewal-stats.mjs");
+ const {twWeaponMatk,twStatusMatk}=await import("./survivor-taiwan-renewal.mjs");
+ const {capsuleMaxMatk}=await import("./survivor-capsule.mjs");
+ const body=read("survivor-renewal-skills.js").split("function survivorCrasherMatk(game){")[1].split("function survivorRenewalAttack(")[0];
+ const roll=runInNewContext("function survivorCrasherMatk(game){"+body+";survivorCrasherMatk",{
+  twWeaponMatk,twStatusMatk,capsuleMaxMatk,ge:()=>0,survivorWeaponRecords:new Map(),
+  renewalEquippedWeaponStats:()=>({itemMatk:180,refineMatk:20,weaponLevel:4,overrefine:0})
+ });
+ for(let r=1;r<=5;r++){
+  const monster={Agi:111,Dex:109,Level:70},marsh={r,until:30};
+  const next=renewalEffectiveMonsterStats(monster,29,{rank:1,until:30},0,marsh);
+  assert.equal(next.hit,220+99-Math.floor(99*6*r/100));
+  assert.equal(next.flee,170+101-Math.floor(101*6*r/100));
+  assert.equal(renewalEffectiveMonsterStats(monster,30,null,0,marsh).flee,281);
+  const g=setup("WL_RECOGNIZEDSPELL",false),ctx=g.stats.ext.renewalLoadout;
+  ctx.complete=true;
+  const status=twStatusMatk(ctx.level,g.stats);
+  assert.equal(roll(g),status+120);
+  survivorUpperApply(g.stats,rows.WL_RECOGNIZEDSPELL,r);
+  assert.equal(roll(g),status+280);
+  ctx.capsuleProcs={ltMagic:true};
+  assert.equal(roll(g),status+280);
+ }
+ console.log("WIZARD_THREE_OK");
+}
