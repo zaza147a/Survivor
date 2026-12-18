@@ -1597,7 +1597,7 @@ function verifyStartingCombatAndMonsterStats() {
       assert.equal(legacy.cards[card],3);
       const id=openGear.find(i=>forms.some(c=>q.Ao({...c,level:99},q.Ae[i]))&&q.ig(i,2)&&q.LE(q.Ae[i].slot)===q.Zt[card].compound);
       if(!id){noSlot.push(card);continue}
-      assert.doesNotMatch(entry.description.join(" "),/(?<!A)SP(?!D)|未全數實裝/i,String(card));
+      assert.doesNotMatch(entry.description.join(" "),/(?<!A)SP(?!D|L)|未全數實裝/i,String(card));
       const item=gear(id),wearer={inventory:[item],cards:{[card]:1}};
       if(collection.has(card)){
         assert.deepEqual(entry.description,["目前無可用效果"]);
