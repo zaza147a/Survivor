@@ -46,7 +46,7 @@ h3:before{content:"◆";color:#b58130;font-size:12px;margin-right:7px}p+p{margin
 <header><div class="wrap"><img src="app-icons/app-ro-192.png" alt=""><h1>Survivor<small>冒險圖鑑</small></h1><a href="talents.html">技能配點</a><a href="./">回遊戲</a></div></header>
 <div class="wrap"><nav aria-label="圖鑑分類"></nav><a class="bulletin" href="#updates"></a></div>
 <main>
-<aside><div class="filters"><input type="search" id="query" placeholder="搜尋全部圖鑑" aria-label="搜尋全部圖鑑"><select id="filter" aria-label="篩選分類"></select><select id="weapon-type" aria-label="武器類型" hidden><option value="">全部武器類型</option></select><small id="total" role="status"></small></div><div id="results"></div></aside>
+<aside><div class="filters"><input type="search" id="query" placeholder="搜尋全部圖鑑" aria-label="搜尋全部圖鑑"><select id="gear-source" aria-label="裝備來源" hidden><option value="">全部來源</option><option value="capsule">轉蛋裝備</option><option value="drop">魔物掉落</option></select><select id="filter" aria-label="篩選分類"></select><select id="weapon-type" aria-label="武器類型" hidden><option value="">全部武器類型</option></select><small id="total" role="status"></small></div><div id="results"></div></aside>
 <article aria-live="polite"></article>
 </main>
 <script type="application/json" id="data">__DATA__</script>
@@ -58,7 +58,7 @@ const elements=Object.keys(db.table[1]),el=k=>db.elements[k];
 db.affinity=Object.fromEntries([1,2,3,4].map(n=>[n,{name:'防禦屬性 Lv.'+n}]));
 db.guide={start:{name:'出發與進場配置'},card:{name:'插卡與拆卡'},battle:{name:'戰鬥與技能強化'},trade:{name:'Zeny、批次販售與精煉金屬'},save:{name:'保存進度'}};
 const query=$('#query'),filter=$('#filter'),results=$('#results'),page=$('article');
-const weaponType=$('#weapon-type');
+const gearSource=$('#gear-source'),weaponType=$('#weapon-type');
 for(const name of new Set(Object.values(db.gear).map(r=>r.weaponType).filter(Boolean))){
  weaponType.add(new Option(name,name));
 }
@@ -194,8 +194,9 @@ const links=tabs.flatMap(t=>entries(db[t]).map(([k,r])=>{
 }));
 function list(){
  const q=query.value.trim().toLowerCase();
- const globalSearch=q&&!filter.value;
+ const globalSearch=q&&!filter.value&&!gearSource.value;
  const filtered=links.filter(l=>(globalSearch||l.t===type)&&l.haystack.includes(q)
+   &&(!gearSource.value||l.t==='gear'&&!!l.r.capsule===(gearSource.value==='capsule'))
    &&(!filter.value||l.tags.includes(filter.value))
    &&(!weaponType.value||l.r.weaponType===weaponType.value));
  results.innerHTML=filtered.map(({t,k,r})=>'<a href="'+route(t,k)+'" class="'+(t===type&&k===id?'active':'')+'">'+(r.atlas?'<img loading="lazy" alt="" class="'+(r.code.startsWith('moc_prydn')?'nightmare':'')+'" src="'+esc(r.atlas)+'">':'')+'<b>'+esc(r.name)+'</b><small>'+esc(globalSearch?labels[t]:summary(t,r))+'</small></a>').join('');
@@ -205,10 +206,18 @@ function list(){
 }
 function syncFilters(){
  const gear=type==='gear';
+ gearSource.hidden=!gear;
+ if(!gear)gearSource.value='';
+ if(gear){
+   const slots=new Set(Object.values(db.gear).filter(row=>!gearSource.value||!!row.capsule===(gearSource.value==='capsule')).map(row=>row.slot));
+   for(const option of filter.options)option.hidden=option.disabled=!!option.value&&!slots.has(option.value);
+   if(!slots.has(filter.value))filter.value='';
+   filter.options[0].text='全部部位';
+ }
  filter.hidden=filter.length<2||(!gear&&!!query.value);
- weaponType.hidden=!gear||!!filter.value&&filter.value!=='武器';
+ weaponType.hidden=!gear||gearSource.value==='capsule'||!!filter.value&&filter.value!=='武器';
  if(weaponType.hidden)weaponType.value='';
- query.placeholder=gear&&filter.value?'搜尋'+(weaponType.value||filter.value):'搜尋全部圖鑑';
+ query.placeholder=gear&&(filter.value||gearSource.value)?'搜尋'+(gearSource.value==='capsule'?'轉蛋':'')+(weaponType.value||filter.value||'裝備'):'搜尋全部圖鑑';
  query.setAttribute('aria-label',query.placeholder);
 }
 function draw(){
@@ -230,6 +239,7 @@ function draw(){
    const active=$('nav .active');$('nav').scrollLeft=active.offsetLeft-$('nav').offsetLeft-30;
  }
  if(filter.value&&!links.find(l=>l.t===type&&l.k===id).tags.includes(filter.value))filter.value='';
+ if(gearSource.value&&!!r.capsule!==(gearSource.value==='capsule'))gearSource.value='';
  if(weaponType.value!==r.weaponType)weaponType.value='';
  syncFilters();
  list();
@@ -237,9 +247,10 @@ function draw(){
  controls(r);
 }
 query.oninput=()=>{if(type!=='gear')filter.value='';syncFilters();list()};
+gearSource.onchange=()=>{syncFilters();list()};
 filter.onchange=()=>{weaponType.value='';syncFilters();list()};
 weaponType.onchange=()=>{filter.value='武器';syncFilters();list()};
-function resetFilters(){query.value=filter.value=weaponType.value='';syncFilters();list()}
+function resetFilters(){gearSource.value=query.value=filter.value=weaponType.value='';syncFilters();list()}
 $('nav').onclick=resetFilters;
 document.addEventListener('click',event=>{
  const link=event.target.closest('a[href^="#"]');
