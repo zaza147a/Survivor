@@ -485,9 +485,6 @@ export function capsuleGearEffects(character,equipped,traits){
     if(card(4568))magic(10+3*floor(ref(480242)/2),"wind");
     if(card(4366)){magic(30,"ghost");group("magicDamageSize",15)}
   }
-  if(has(480452)&&card(4145)){
-    group("damageClass",20,"boss");group("resistElement",50,"undead");group("resistElement",-30,"ghost");
-  }
   if(has(480480)&&card(4647)){
     extra.noSizeFix=true;group("resistElement",50,"dark");group("resistElement",-30,"fire");
   }

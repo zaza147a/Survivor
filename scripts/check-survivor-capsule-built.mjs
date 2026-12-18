@@ -276,6 +276,8 @@ export function verifyCapsuleGear(q){
   assert.equal(bee.affinityRates.damageClass.all,20);
   assert.equal(bee.affinityRates.resistRace.undead,50);
   assert.equal(bee.affinityRates.resistElement.ghost,-30);
+  assert.equal(bee.affinityRates.damageClass.boss??0,0);
+  assert.equal(bee.affinityRates.resistElement.undead??0,0);
   for(const [r,hp] of [[9,1],[10,1.25],[14,1.81],[20,1.81]])assert.equal(combination([15367,r,4363]).hpRate,hp);
   const jenny=combination([490704,0,300294],[480601,0]);
   assert.equal(jenny.affinityRates.magicDamageRace.all,15);
