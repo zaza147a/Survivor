@@ -10078,5 +10078,65 @@
         100
       ]
     }
+  },
+  "22085": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\도람슈즈.bmp",
+      "sourceSha256": "6652aad0e29b2f27f8bb843b2e5116826247a928ee004d6152f59629ebefac04",
+      "sha256": "318471a2d728991b8ed6c973767df407972ffb9c75d01318f132ff6face021ed",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\도람슈즈.bmp",
+      "sourceSha256": "5d57c0816ae065d710a7fa335e6aab52dd4ad33aa9653480c2d54a7c5f7ef467",
+      "sha256": "6712d46fd98486cf318d2945d089b045df4a79fc540364a55790e9c0dacf1a89",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "20790": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\도람망토.bmp",
+      "sourceSha256": "bf92d628db51895838c1882cb221ce1eaa922beefb6ce61018801c57f95d16d6",
+      "sha256": "25c2316912c8d4be8698bc16cab726c967a4b741e7cf2944f0133de3faa5ce48",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\도람망토.bmp",
+      "sourceSha256": "17bb6598b0232a6e04ea1e6ab9746c022b841430ad3e88fa8abb7a4b4425efcf",
+      "sha256": "95b91a3719b4d711db243d3d59b218ff3d4425623d8105f069a3f3228524d03b",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "15156": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\도람옷.bmp",
+      "sourceSha256": "65ce12c9dc04443deea374e75faafc189e477a93c6f868d15ef92ff3f35e9362",
+      "sha256": "6ab1c721f82f5d250681b1c23abf9fb64029ed8d963d6da8751926c0e8da9dd5",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\도람옷.bmp",
+      "sourceSha256": "85ea2270d9b279372df5f410962ec21cd50ef862e25fd2766df728068d5a2e2f",
+      "sha256": "3a1d7dbbc24c105276ee70cea14e13d73e74443096347c21a75fe042f29e989a",
+      "size": [
+        75,
+        100
+      ]
+    }
   }
 }
