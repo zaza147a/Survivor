@@ -267,5 +267,20 @@
   },
   "1001256": {
     "resource": "Ymir_Heart_P_TW"
+  },
+  "400980": {
+    "resource": "frontier_r_crown",
+    "item": "e4fe76f7082c503c233b8d996add8e5a3c9938b5d675e3d9f7fb5e708973097a",
+    "collection": "2f3ba53bd0ef2de0a1a310bccadb971784f744c5faf32eefe530ec31fdaafe53",
+    "m": "capsule/acc_400980_m.json",
+    "f": "capsule/acc_400980_f.json"
+  },
+  "510192": {
+    "resource": "frontier_abc_dagger",
+    "item": "8fd01a43d81dc1b1f76465db2d2dbfdb688e4a60c90a3c1fec2ae01dbb0f1a37",
+    "collection": "7660272143d3317dea1bb5ffae9030eea4b41ed4dd863d5df21548366b7e9b19"
+  },
+  "420323": {
+    "resource": "CharmOfAnywhere"
   }
 }
