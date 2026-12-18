@@ -4623,6 +4623,7 @@ def main():
     prepare_client(output, args.ragx_items)
     brand_public_client(output)
     subprocess.run(["node", str(ROOT / "scripts/build-survivor-wiki.mjs"), str(output)], check=True)
+    subprocess.run(["node", str(ROOT / "scripts/prepare-skill-fx.mjs"), str(output / "assets")], check=True)
     pack_startup(output)
     version_browser_modules(output)
 
