@@ -121,6 +121,7 @@ function mobPage(r){
  ([21980,21996].includes(r.num)?note('首領技能待補。目前使用普攻，可取得王卡與 MVP 轉蛋。'):'')+
  (r.actions.length?title('普通魔物技能')+note(r.actions.map(esc).join('、')):'')+
  title('各屬性攻擊對此魔物的傷害')+values(elements.map(k=>{const n=db.table[r.rank][k][r.element];return [el(k),n+'%',rateClass(n)]}))+
+ (r.plans?title('礦山武器增幅設計圖')+note('合計 0.5%，每次隨機 1 張。'+r.plans.map(esc).join('、')):'')+
  title('卡片與裝備掉落')+grid(r.drops.map(d=>tile(d.type,d.key,summary(d.type,db[d.type][d.key])+' · '+d.rate/100+'%')))+
  title('出沒地圖')+grid(where(id).map(([k,m])=>tile('maps',k,m.region+' · '+(m.normal.includes(id)?range(m):'終局首領'))));
 }

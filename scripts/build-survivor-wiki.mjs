@@ -9,7 +9,7 @@ const src=readFileSync(file,'utf8'), start=src.lastIndexOf('LV().catch('), end=s
 assert(start>0&&end>start);
 const tmp=file+'.wiki-'+process.pid+'.mjs';
 writeFileSync(tmp,src.slice(0,start)+'Promise.resolve()'+src.slice(end)+
-  '\nexport const wiki={survivorAreas,survivorRaidReductionLabel,survivorMvpNames,survivorMvpRows,survivorMobRules,survivorMobLabels,survivorUpperData,survivorHighData,survivorRegisterHigh,re,survivorGearLabel,survivorGearCode,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,survivorMapBand,survivorMapLevel,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
+  '\nexport const wiki={survivorRaidMaterials,survivorMineWeapons,survivorAreas,survivorRaidReductionLabel,survivorMvpNames,survivorMvpRows,survivorMobRules,survivorMobLabels,survivorUpperData,survivorHighData,survivorRegisterHigh,re,survivorGearLabel,survivorGearCode,Xe,Ae,Zt,d,pt,Eo,survivorOriginalEquipment,survivorReadyMaps,survivorMapBand,survivorMapLevel,sourceMapFinalCandidates,survivorRegionCandidates,survivorMonsterMapping,survivorMonsterCatalog,survivorOriginalDropItems,survivorAttributeTable,survivorRenewalDescription,survivorRenewal,rollRenewalDrops,survivorRenewalElements,survivorKickStances};',{flag:'wx'});
 let q;
 try{q=(await import(pathToFileURL(tmp))).wiki}finally{unlinkSync(tmp)}
 q.Eo({lang:'zh-TW'});
@@ -58,6 +58,8 @@ function monster(id){
     row.provisionalStats=m.ProvisionalStats;
   }
   const available=q.rollRenewalDrops(m,q.survivorOriginalDropItems,{rng:()=>0,mvpReward:true});
+  for(const key of m.MineWeapons??[])row.drops.push({type:"gear",key,rate:50/m.MineWeapons.length});
+  if(m.MinePlans)row.plans=m.MinePlans.map(id=>q.survivorRaidMaterials[id]);
   for(const drop of [...m.Drops,...(m.Modes?.Mvp?m.MvpDrops:[])]){
     const item=q.survivorOriginalDropItems[drop.Item];
     if(!item)continue;
@@ -80,6 +82,10 @@ function monster(id){
 for(const id of [4480, 4494, 27210, 300200]){
   const info=manifest.cards[id];
   cards[id]={name:info.name,slot:slots[q.Zt[id].compound],image:"assets/"+info.image,desc:info.description,sealed:true};
+}
+for(const [id,w] of Object.entries(q.survivorMineWeapons)){
+  const info=manifest.items[id],entry=q.Ae[id];
+  gear[id]={name:w.name,slot:slots.weapon,sockets:entry.cardSlots,gearLevel:q.survivorGearLabel(q.survivorGearCode(entry)),desc:info.description,image:"assets/"+info.art,weaponType:weaponTypes[q.survivorOriginalEquipment[id].SubType],gradable:w.gradable};
 }
 // Capsule prizes have a separate source and must never create a monster drop.
 for(const {id,name,sockets,from,gradable} of [...baseGear,...ltGear]){

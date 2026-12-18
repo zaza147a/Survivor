@@ -10238,5 +10238,1265 @@
         100
       ]
     }
+  },
+  "1867": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\ein_1hknuck.bmp",
+      "sourceSha256": "d1671d813469d4e9b26ed1b56c9b320f24ec673fbeb6cddd88dcd4be3692883a",
+      "sha256": "73402130b45fc0387f185da4270547365b8b53e283adeb3e01b7590d1078bb44",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\ein_1hknuck.bmp",
+      "sourceSha256": "af5c29d8d431d42fbf6dbb36614a9f177ca90c65554ddcc8c0e3bd97afc04e6c",
+      "sha256": "78b164c2235c7fa3c68d8068c106f5c24173988f12abd8728c6d0e7c8750e2ef",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "2058": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\ein_bhstaff.bmp",
+      "sourceSha256": "799a7aa33ccc4043973a6d80204582b8f14a442fd54a222129c934a1b162ba6d",
+      "sha256": "a0efca1c0da461b2053205ccc186a130f8db98042b311ec63517b3a172af8e2f",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\ein_bhstaff.bmp",
+      "sourceSha256": "537c02429a5073276f7dfb37ef68da6160b55494cad977f4d216bec9c2c3b9a5",
+      "sha256": "c468fefd1d78d6a8bb38f11a96c6722990e720c07db8df6ea94c10f76e9edfcd",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "13346": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\ein_bhhuuma.bmp",
+      "sourceSha256": "24280e426dd431ea836ce4c0914d0328a637abd284f0b89752a7ee413dd312ec",
+      "sha256": "2be73469f9f80111b2cd38de20d3857ba57ab07a06b2207d2b44123f7a6f8934",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\ein_bhhuuma.bmp",
+      "sourceSha256": "601e2839735f439cae3195c0afe71c6e320d64ef9fe121df7fd4cdf80f5ed639",
+      "sha256": "ebaf6745d71d09819c834ffbef30be65c5d1ea5bf73cab125f560c59bf83cda4",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "16099": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\ein_1hhammer.bmp",
+      "sourceSha256": "3db3bd773851e8d73d2b69a259042deaf5e1a378d3d3b7a79a65e8b562bda0b3",
+      "sha256": "89a6852ecab83fdc049f245ca1f81f8196b4b4e611f390292dc7b54af1dd9a5d",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\ein_1hhammer.bmp",
+      "sourceSha256": "677d80c5d581e793a74a5969079f0965bf310599e57da021257a570f52db2277",
+      "sha256": "3435cc41a6c6ade7603a96efa9ffa4d63a17182cd5cd83524c8c4985e4830e67",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "18190": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\ein_bhbow.bmp",
+      "sourceSha256": "6fcc3c5207a696805fc42948728616827893d03c943a1a58929c6d6481ba56fa",
+      "sha256": "b2b0b494cbac7c645f74fb1322cd5396f2a54cee523c0615481d4439bf106fc7",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\ein_bhbow.bmp",
+      "sourceSha256": "70032263faa22cba5a49955e5a3ea09316e0527f65f4b4a9409e61760dbc843f",
+      "sha256": "59d076cdeb890b3dc70e71c5e23cff38526cbc2bb85301dcd94f22eb484530b2",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "21054": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\ein_bhsword.bmp",
+      "sourceSha256": "04fb6210e528a3c54c3c5ae109e409b4d45637ae10de21253459a3e601de7dda",
+      "sha256": "4c04cd0f107de0437ab22bd541795f1f41a4e9e2354dd4334d8bf7f2e0bbe3fa",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\ein_bhsword.bmp",
+      "sourceSha256": "b9d732ee29aab0be74815357021e9d672c67cd4ebf2df44383de3b7730600206",
+      "sha256": "2a5ca069bf8b315b83bbf8fc37c504dcf16f46cc6084aee9ff5f3f78f5fdf203",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "21063": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\solid_claymore.bmp",
+      "sourceSha256": "a12d289a3b21ea83332cf7d66242ecf2ff6d737d218dd06dfabad4d1cd7f7696",
+      "sha256": "9ea5ef1b52b6b790fc07ce9a7b82c0ed08ded2ac60298cc8bb1a449f3e90ca94",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\solid_claymore.bmp",
+      "sourceSha256": "4201481199dd1d21f93732bb6877e47ac10a2bdb49c2f05341d6da35f089436c",
+      "sha256": "1b954346af9d62faac0deefbd1a2bb11c0f20c3c8e2ccae875f1d3d77a1efa76",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "26162": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\ein_1hwand.bmp",
+      "sourceSha256": "b56caa3ea475cc289e1dc8f6f7429be05b4fe128acc14af4a9c4021997729e6f",
+      "sha256": "190849ccc591631c0607c3e1b015379eca3955fd379386ac952fa28ef64341bb",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\ein_1hwand.bmp",
+      "sourceSha256": "3f395d9dc4aab914fce10be73cf6069edadcb73a8cc903e3da0387837952de32",
+      "sha256": "1f7e7f3fe9390074e2d4c580be3e1faaec2d32562b615f5ed0684042c8b6900f",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "26215": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\ein_1hwhip.bmp",
+      "sourceSha256": "f3708997433fdf69c36a5ee51c02156346c9719378b3789062b736ea0a22e4ec",
+      "sha256": "743282ac1615c590504f84ad3c77bd40f596fa670c53b4ba2f02ea8a54e536fa",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\ein_1hwhip.bmp",
+      "sourceSha256": "19e4df58baae7889cd0fe6f0f528422ab6ba20b1a4842f4074878a333360da09",
+      "sha256": "10f68429c515bbc808593e4cf62390aa452a1a08019636a41918128b5d855ecd",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "28045": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\ein_bhkatar.bmp",
+      "sourceSha256": "c845189de5b5e74feb23598f7083bf3ab0e218402e82481062a35690b43340ec",
+      "sha256": "0247896dbf96805f3720a369c670b21899a1c2f3d835b1b7646458b5df891cc3",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\ein_bhkatar.bmp",
+      "sourceSha256": "dd200210917bd8dc54ca7548aeb2618a459012a37ca38cd987ccf99eea8fb783",
+      "sha256": "81bcc15ae151bfb35c3c1489cd04358de32bc40812468eb204472508e4de1163",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "28140": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\ein_bhaxe.bmp",
+      "sourceSha256": "8cfabe98cffa7fc9f97aa1a68b0c231d4adf5e9cadd4dd631ca4d79b616ed77e",
+      "sha256": "103e5d2d42ae8b270b2c0ad1bdef61e5b18216d150d355064c09161421f7f710",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\ein_bhaxe.bmp",
+      "sourceSha256": "918a032374f93b9ff6b7b0a515edf1e2bb70aadd2bb678b93c3eb378ddeb5fbf",
+      "sha256": "b8af6c0075d0cae27d0a1a16cc14b9ea96e00112e4d287a5f4948864f6478424",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "28635": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\ein_1hbook.bmp",
+      "sourceSha256": "908c0de47ab7f58468c043b8c77d060d1e4ee66134bbb10ccc3a166dddfe2f0b",
+      "sha256": "c6264a0da3ab3b7dc19f790a268cfe5d39dfa3f4e5404dc05367d2a5d1b1098b",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\ein_1hbook.bmp",
+      "sourceSha256": "abd8493b2d8a829f047ee9823d90b8257fc6bc427cb5d214ee2b1ff6aa6974a5",
+      "sha256": "728dea07a872e55d8f6b9c5de7364a904a0d82cacaa46c8b240705c5c2b9c25c",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "28771": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\ein_1hdagger.bmp",
+      "sourceSha256": "dab930981f5a5861bccb7028f644f8c00fbce67ecb2cf1af3bc534b07934ba3e",
+      "sha256": "15083078617482b9b3aafbd514767a58b146a360f27408e86765bc1de12c8d65",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\ein_1hdagger.bmp",
+      "sourceSha256": "cfcff17c90faef537bad3e033b0777b3c35fb957992cac49f2acb42cda53de07",
+      "sha256": "1736df52b6a61c184262f651ce36099826b9e1659b2e3aaa8c6198702c199312",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "28772": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\ein_1hmagger.bmp",
+      "sourceSha256": "d0483721787b83fc7b31d81b80ddf8237acb74ce30f8caceef5222a8e403f1fe",
+      "sha256": "7246340b3312bb9e5ddc631f9ac437e591ecee1e4fd90c9a5d2138665b79b482",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\ein_1hmagger.bmp",
+      "sourceSha256": "ab153396aa8974030ee3042ebd3a937ae18921d9dbb8676171c035ac26e05b59",
+      "sha256": "d41851ed0ecd85c89ceced5b5d421d8a513bc593dd9f8f6cd6028dc29694e212",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "32026": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\ein_1hspear.bmp",
+      "sourceSha256": "362e5c91a62a84d4af8b94bfa03d68b1cbde6a96870b2d0f3f30f6677d6f79ef",
+      "sha256": "24891e7761d26818bd7403121a4a18b278cc54fa3507773b2429769eb4e89c76",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\ein_1hspear.bmp",
+      "sourceSha256": "b005f11757ea5280fc27f3137aad0ad9c7a776a46bf13f3a81fd30410117b590",
+      "sha256": "58f8994a1e40db9147fd6db2e4abc4e3b56f66670d20f782419b604cd6f0c7f7",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "32110": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\ein_1hlute.bmp",
+      "sourceSha256": "049812fea0c2f491eb0d9858867c595bbb7189e5a3019515adce9e6acee868ae",
+      "sha256": "b27d25893b115cef320ab37024f1465983986e8f010527da7845849f63d0af97",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\ein_1hlute.bmp",
+      "sourceSha256": "98821514e64987abe4bb5ec7c65062a4652b116f3e4523061597832e01a5bddd",
+      "sha256": "835ff0f7b9d6062b6db590e13d7dfebeda1b51ad968919b7fa1e75d70f04c48b",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "32303": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\ein_1hgun.bmp",
+      "sourceSha256": "abc8b38cdb19588b13233e40e231ebb45024b107fdd75ab28f3f7d31b2337bdf",
+      "sha256": "a9d88cf669011e0ec47a4ca8258e58771965a201e32a5ef5bc838d28be4c2c3b",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\ein_1hgun.bmp",
+      "sourceSha256": "f4b3128e879209d42183b22095294c6b2cd3f4b2af8a7311eaf60f506e8f3403",
+      "sha256": "3992d7ba38b7eaa00b429486a26566f792f5ce4883d6dbf65769906837a863ac",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "32352": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\ein_1hsword.bmp",
+      "sourceSha256": "8d8fd03504f82d380da53c161acc1df89955e81a9281e8054a2061436b245a9b",
+      "sha256": "29b38dfa080ebb9c4c91d81c6d3f4f9f6433c165856fc18097ee6e1df30e8a00",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\ein_1hsword.bmp",
+      "sourceSha256": "85b6362f80ef5d1ce157d76055b06438aa0d8dbe8d0b9febae2074623649db9f",
+      "sha256": "6e56ecd2534de85c8f7a0ff79431062c872b1d77199fc17faba397c029c17576",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "500044": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\solid_edge.bmp",
+      "sourceSha256": "8371b1b32d953d90ae1de84697862ff3240f20a68654a0ccd3b7ee6214331a79",
+      "sha256": "5d02a1cf50baee509a9176287842aaf23255453c7721d2790813e6ac21140f2a",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\solid_edge.bmp",
+      "sourceSha256": "55400f155169067627c0cf340daf18d6bd5877858cbe6da23cc9441533044537",
+      "sha256": "a514ab0a6c5a28dc7fe859335ffe249e65998823d3f81f8aa8dfe6946f66d67d",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "500045": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\wicked_blade.bmp",
+      "sourceSha256": "082c87aeb8b55023007029c27e5bc3113a87548e78faecdbbce06f9c2e6c0a21",
+      "sha256": "f739e2381561f0ee8ec4a126812fd62a55b476084925b45b9e90840a9ec8bc58",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\wicked_blade.bmp",
+      "sourceSha256": "f384fcd58d39a4a2052393d203ffb4b2fd72d65e8b475a9fcaa26fa2226b1169",
+      "sha256": "23295bf705fca4cb17bcab89546078a042cb8e10ee027db30cdae728afcf5a62",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "500056": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_1hsword.bmp",
+      "sourceSha256": "492173c8e32d2b158d7f6c4670123eb26b6b779d6722d0c8705cbcbab352d6cd",
+      "sha256": "43ef62f8d9b800ed0d183e2a8debe83985256838089f488ce21a3a0fa57a8b20",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_1hsword.bmp",
+      "sourceSha256": "d5f8ae690e7195939a74b51a3ffa754e75ff33897a5434ea09429add2f08dc9e",
+      "sha256": "b9639a8dd0efdfdac878c376d00ac47e7725d588f13661bbac84d01f3043968a",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "510050": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\solid_dagger.bmp",
+      "sourceSha256": "b327c383cb46bd85b4334b16f510941bb8fc6c7b08846c57fa2c8e898cbe942f",
+      "sha256": "242a903b3b607ba3500866322061867a9c494798b2dfac1d275321a4429da944",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\solid_dagger.bmp",
+      "sourceSha256": "14ac4a8a4706bfa037b7135618a048fa91b4d41292ab4e76502cdb3e4166006c",
+      "sha256": "95865e20b3b1b0d19969355330748e78cb0e0e62143b99d04cc0d839c5de9f5c",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "510051": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\wicked_dagger.bmp",
+      "sourceSha256": "d0740982765af3a47491adc843a4c405ce548da5eb8a48ad44d4628e24ee8e5d",
+      "sha256": "950ccec6d704a11fb941ee381983fc39e39f3842df5ab5ffc7eea7015d2bf798",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\wicked_dagger.bmp",
+      "sourceSha256": "e643926124a350218dfabcbee528fbce3d52599a186c8a3b3a9f6911f088a117",
+      "sha256": "0b9a4204f6d04a54b760056c3777b147133966aad954b4314c0e31f285c357db",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "510052": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\wicked_edge.bmp",
+      "sourceSha256": "329b76586a7873fe45517ddccc7e2cafa0dfadf26b183cb1f851ccfcce8f2d22",
+      "sha256": "b5b3ea84165ed37c332d7de007cf1512216b5db7d4d8a97612dae56e9b50ce32",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\wicked_edge.bmp",
+      "sourceSha256": "b5baf9f7b7d3bf173b7ebc438b790405a90c3d4eb6c13d59a8b0ff2e7e7ff71d",
+      "sha256": "7950a3376786c743051f88bfabb391095eff2d6e2028f22fc76c5de5920f612c",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "510077": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_1hmagger.bmp",
+      "sourceSha256": "571b5d16d994bda8a112fb4163083e49f62ca5ca8a1d7a534b0c52916e9e0353",
+      "sha256": "db0bc91cd163981c74661c7c1e2bd5a16c262f0b4f8a73f5b64a47f89cc15666",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_1hmagger.bmp",
+      "sourceSha256": "ab6a2d78108714cb7260ea3ed37e1abfb5c96f59a40024a28730d4d29e860092",
+      "sha256": "cffb39bd530b1ba6140a6c8ca9428d8eae22cdf8df92e37d69e256bfe0b4e92a",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "510105": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_1hdagger.bmp",
+      "sourceSha256": "b83c0bcf9c44518005ed9c86bf15b789b0792bfd88af5a1877c211e079dd2e2f",
+      "sha256": "99577e50fb2fdd0ae79d3ecf480b2377a1d1fc7b54d75fa8ec42791f49590e75",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_1hdagger.bmp",
+      "sourceSha256": "bcbecf89503b15268358217b0ef8df2d951cd48dc9f8442e649b4813b49f70bf",
+      "sha256": "0d6273e0cfc5dd312b07d92ee4574354981eb83cb1dfd98c8f3ce38fde37ac8d",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "510106": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_1hdagger2.bmp",
+      "sourceSha256": "acaf9b72a208be3c24e2194ff7c616718298787a4e620d9b569148345b291e3b",
+      "sha256": "44cafef471dd93df0f9060ce4ab90e281f65dab1b07aa3e7aec341741eaca5f8",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_1hdagger2.bmp",
+      "sourceSha256": "b7bf3ff490a12e4907411a3492aee918ace816ce0fb6a1ba98d216bdcc62d581",
+      "sha256": "5f74be858ba08ed3a3be4fedc098be407230a598129ff18f592799f1d9d8ec3a",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "530023": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\solid_spear.bmp",
+      "sourceSha256": "19b23a4922dd21d87f6c5a3e84faa01e105fd4026ffd88fa2ca283bd84c24693",
+      "sha256": "5c4f714b3719c107c566bae0a936f007c25e623528f40757e11e0f4869a71229",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\solid_spear.bmp",
+      "sourceSha256": "1b9f70097fb6b0dd4ddbaadab9eee19da777ed25cb8563afcf1fc444f642daba",
+      "sha256": "d71a2f2c8967ec9fa03fe773d80a5d853ea5aa9f6ee9ee31b976152ddc8d0240",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "530035": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_1hspear.bmp",
+      "sourceSha256": "9d95e9e5c3b695db8354dc0f82e3cf499111e9461969036a0df016f257e05195",
+      "sha256": "32f083ccb4cdb0dbc871cff6bb6f515bb4e3c4a11b81b9177f7d206d7e6c1714",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_1hspear.bmp",
+      "sourceSha256": "688ae29839c3774cc5bdf5741d2920b26e5537285b4af21525af33f6e832349a",
+      "sha256": "7f01e98001b485cd7e664e625e90f9bd919c15ef1ffa368e34018e34f31c0d68",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "540041": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\solid_manual.bmp",
+      "sourceSha256": "a1ffdff2ace6caa312c13c746ab6b7c08f102160776f6c52b48bb77786be3ef5",
+      "sha256": "fb7c10558a67e8d7a7abdb25640573af9732280e610042734f99626b00dc55c5",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\solid_manual.bmp",
+      "sourceSha256": "488a42c03acd62a4a77d63c78bd5ed7b3100e780721dbe2a04421d3f34883037",
+      "sha256": "fe82316a8b4baf47e3a014a8857b8ab4aa6ecd715d6ffc8a860b10f113a8a65c",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "540042": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\wicked_book.bmp",
+      "sourceSha256": "6cfc948417656448923720fe1976be2806cae515976fc502c68927d8b897336f",
+      "sha256": "177db928531680918334c0c5dcbc1e03e72d90cbaa8058ae83a5a6f59f6b0992",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\wicked_book.bmp",
+      "sourceSha256": "3185dda6f5fdb4f8aefbdfc5cf1054ea37cb3ecf24076df7c88767630cf1d894",
+      "sha256": "13dae173ef9e9b3666af69dc99ec05efda875f12841f932049b4bde7db361f04",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "540058": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_1hbook.bmp",
+      "sourceSha256": "506262373c89e558a3253e0dc5d3fb98c9c3180f24fcea28c2a23b9c115ad896",
+      "sha256": "b7fb1c2df65e29bc124c800a9d71075af2224324fe317ccb2f88948f0e3f4f22",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_1hbook.bmp",
+      "sourceSha256": "061f7a44d2f1c0944ac3cacd564ef985626707a546ac1de38d5f09c3620ec19b",
+      "sha256": "87f54a0925b72f87e9a70854896aaddd77eddbe0c31ea6bd3bf20c5a30d82ab6",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "550006": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\ein_1h_foxtail.bmp",
+      "sourceSha256": "7dac15955e493aba5ab18adbeedb165218586b50af14b571f72e4342d8c65a59",
+      "sha256": "ef3d4e533074e325080465e0955a6698eea1419436e8cfad500581d15a61f723",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\ein_1h_foxtail.bmp",
+      "sourceSha256": "6d91e018049b90613ffe02a92290c0cabd7ae9e3307f9ff023f1193e75b3c63d",
+      "sha256": "b87a2502e9ac29ba20b8ac6b73970f0fc702b13c67cd54fd7013cdbeabb1442f",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "550054": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\solid_wand.bmp",
+      "sourceSha256": "3e57beb5111328d12f0cf206d13fb4bbff1d8f71e119d084cc0045e9d0230851",
+      "sha256": "dd63e3abb446d4108696c8cebbf9185236c0209a848ab564bacff7674ef3eac9",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\solid_wand.bmp",
+      "sourceSha256": "c708bec939fb9e1fc3b29f8a51aaa551abafbf1139df206d32e52e0419ce302d",
+      "sha256": "0292bae96a76265fb8c25f60ad2b838f561dd0c8ecb4213057d34017804dc260",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "550055": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\solid_rod.bmp",
+      "sourceSha256": "1aed90f8b28b96323dc0672f1c650ab89e04e4c4908a8282e38055b952062f71",
+      "sha256": "4f024864c1dd67c800c559c39053759e0677abf09291f105bfd3205408f40d6e",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\solid_rod.bmp",
+      "sourceSha256": "5f7c184fe7643c017ea8fae5cf2be9bc2fe6b97b8f38b63cc0e0c5de814db29f",
+      "sha256": "af6a45832d9073fbc2c42e537ed69f6de703456773e43dcbb46afdb0076c5b3d",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "550056": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\wicked_plant.bmp",
+      "sourceSha256": "7399b7e67bf2bccfaeb3acca0382517f344cc39047d2b162338beb230ba1203c",
+      "sha256": "f40e093e58fff6d24d040e9624e656aa056b3d0bebfc8c5e26a35e8e9288eb0d",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\wicked_plant.bmp",
+      "sourceSha256": "ea67ce1284612af4f9113e383d8f7552290031207da0ffe8f5187616dc64acbe",
+      "sha256": "8e0d5078a32f5faba033ac235764611b61a27619b7c51dac4a879a9c1d35fa1b",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "550091": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_1h_foxtail.bmp",
+      "sourceSha256": "945ce7b350cdf456a496201dde69469e36977922ede59a21d39dc8dd123e34b0",
+      "sha256": "a652e64df8b0bd59e5fbe0c6a60750774a8c4954bf672e107371d2413510dd9c",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_1h_foxtail.bmp",
+      "sourceSha256": "3222208e4f5b064f72d96b2f160253457ddcfd42cea91227f701fa771deb0095",
+      "sha256": "3e7029626266f9c7bc655a8692a33e6c8aa963e263bed194be796e345480d184",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "550092": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_1hwand.bmp",
+      "sourceSha256": "5ef1fea44f2194ce621074cc93086686a6b70fb5226537002d564eb0fa75d90c",
+      "sha256": "20965be762a77856fe7bad1b9b5abdde0bcc4fc646152bcad1f8d5567c4ad7d5",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_1hwand.bmp",
+      "sourceSha256": "eddeba20df88d8188011500aad842516f338547369aaa3d8a772bdb08faf5bd0",
+      "sha256": "5274e480d0aa3500b8a362d3fb65a9db6e3635588931b2f80a0eae0e34240317",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "560030": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\precision_fist.bmp",
+      "sourceSha256": "2270b38c42a2fa43e3a723bf48eee3ee8e7d7bc9b79ef73ce506cd80a9c4c91f",
+      "sha256": "5b16eb0d5febd59e55e2b681313b06ebea3a3b54b88eeb8f926dad4da23c7b7a",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\precision_fist.bmp",
+      "sourceSha256": "4298774f52ea2417aae8fa48ad4fe42c092e215a06d654ce8c64b4220f434e9d",
+      "sha256": "c1204febfd87a2631e58c859d89667467c242ee91b26023080445ca87a443d21",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "560038": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_1hknuck.bmp",
+      "sourceSha256": "e85adf0f9b1898adcf1db955ffaf574418433c8007e0d7b0879bc0c038c9aa67",
+      "sha256": "0df3ac04e13fee7b669c8794b284b2343cccac5a0b6f974cdc50dbf227c6ec46",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_1hknuck.bmp",
+      "sourceSha256": "116607826d900665dafdbd4a4331cbf6f535583780c9f296880afb525102748b",
+      "sha256": "5a3d52a467a05d57fd88af63aaeb9c6072fc873522090f5524c82ef393a8a527",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "570028": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\precision_lute.bmp",
+      "sourceSha256": "2d259f4c59ab1152a7c635db210da12d70d1abba2ecec5cb27004ee87148e476",
+      "sha256": "ca2aa1784a282576597c666c197d9cc2d8834dc69daf362254a90e79537afce7",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\precision_lute.bmp",
+      "sourceSha256": "eb73025382f10b5639357c9fa5e2c262a74b22f48550d012a6c7c19ce9b93ad2",
+      "sha256": "43fc50a879857d648fdb8a630e7e4c53e97809477ef6cfcb84587ba8ad305340",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "570033": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_1hlute.bmp",
+      "sourceSha256": "c3efdc1181aef87f7d491a0413e2271813e06efd0a5b3ae85eeb22526be7dcc7",
+      "sha256": "09398ba8e1635cc37ae3e51f60297709d476bb5eade7b7bf761769769ae2572b",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_1hlute.bmp",
+      "sourceSha256": "dcc7ff93cfc0eca1204a913fbc4e2dd02825ad2a074a9495e1a10381f88b650c",
+      "sha256": "82658b77dea2b1f37acf10b49c9086b0813aaf674bfd6f4c6f3f0d42c1657d96",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "580028": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\precision_whip.bmp",
+      "sourceSha256": "2c80e2148284198b0f72e7ab4658ec1ff4d83d4d3cecbee45de0a6cb13ca1e75",
+      "sha256": "31da0d711ffd02febf29669dbfe0a7d054e407c76deb1e03dd1e2144c8e9cc9b",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\precision_whip.bmp",
+      "sourceSha256": "ef27be228603c995785769f056f73bbdb3084f125ca4eb6f8a95ec17dd166f5d",
+      "sha256": "346f751f45245c7e600382eb70cd074957dfd9b59812ec3a2fa97235b0869648",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "580034": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_1hwhip.bmp",
+      "sourceSha256": "4266e67de062ecebc53c7e2ce660ba4fc051e3c6a08e0abdb8b625ed41a1c3ea",
+      "sha256": "9d2bbf553b1e04577f66cc3e57d17203b09dd1d89667e217f89cee41544744c7",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_1hwhip.bmp",
+      "sourceSha256": "2509f2de11e60309bb8403c3eee4ba83277e15ac0ef25f5111211d76363acc41",
+      "sha256": "a5196f758eff5bc2fb4f914ade09e1acc58ce96c5f5478031a8640129869bce2",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "590036": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\wicked_cross.bmp",
+      "sourceSha256": "c2a04f9933c5081d9595fee41cde0ada9653a1ac16944ecc2236055caca90808",
+      "sha256": "883dc7c54dff676917e21cd47e41eb3355cc1319fdac0a93a51766a47d696c72",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\wicked_cross.bmp",
+      "sourceSha256": "1af9e68110de2c6a2c8d26952280dc536b300e1c84a06f30965cae795d950abe",
+      "sha256": "cf73a2ed62598055c6a04dac3f7d60cfb61855e96280af9d16408b4785724824",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "590049": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_1hhammer.bmp",
+      "sourceSha256": "0ad98f50df3a57b6d7d895cc42d80580ccf67967c138306d3aa1174accb82e08",
+      "sha256": "80f6f08d39b2047d9083a214740a2273aa99792c2a9ecf346ece1825fad12cf2",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_1hhammer.bmp",
+      "sourceSha256": "14d1bd84f3529d2578229eb6c3061a366a5bb733f1c17a57e19c16bb0d0182af",
+      "sha256": "caa7eb80a092fa40e508b63e50567dc1d42c0311bb82627081ab4ba23994d1b0",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "600031": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_bhsword.bmp",
+      "sourceSha256": "ca873570059d88edf9df2d1221ab1f96be99bdbd4065edaf9f208da3ef6370eb",
+      "sha256": "62cb8ab779f03b6fa08207f6f7425f31e60d6e0e4505108b5b191c2b2bded735",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_bhsword.bmp",
+      "sourceSha256": "91d6656ebb401ea80435aa96c728efb3d9fee4648d68b3dd18cf171594b9d0c0",
+      "sha256": "7174a2553eba3788d3f6026b05c95ad382da689adc8036a0c08be1eaca446966",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "610035": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\wicked_katar.bmp",
+      "sourceSha256": "dc5f2ebcbd5d7d6184b5956631352e9a04a61ee7157023ab450c3f87eb37bb4b",
+      "sha256": "d183d8c2c7dd11528012e8463bf88e09eea737c27012202c9a509253b0a1af14",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\wicked_katar.bmp",
+      "sourceSha256": "9f1b07be37da3e8b358e2a5ac0702acbb156393c370b9f77d56e1c7bd91a3d5e",
+      "sha256": "3e0d70333769dc12465f64859ce442faa0308e70b6d462fe87d39cd1e1cbf127",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "610042": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_bhkatar.bmp",
+      "sourceSha256": "1b7b5f934f3f8490b674bb4beb371013477517df190b8c3a31a9b0978fef04dd",
+      "sha256": "06a95d9045851a608b2c7f64391c5f590cb035a07dbda3c128d05865be8be6fa",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_bhkatar.bmp",
+      "sourceSha256": "6a7b2728a05c3a8228540af8bf5b6bea7bf4d270cff51daacadf4c0b73c257a8",
+      "sha256": "47bb43ac1afcfbd46cf3405ea225b145fb358dab67275ed59f6ca00027948217",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "620016": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\wicked_axe.bmp",
+      "sourceSha256": "3ff3c1237563271dd4904b101fd53793009aff58b2489165e851dd25c8e466eb",
+      "sha256": "2485d8f63513f7ef00e115c5e87e4a9f5a19f1de1b5c0f21c369f75e40f7256a",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\wicked_axe.bmp",
+      "sourceSha256": "5f69d5d5a635178abcf716e6b818fbaed126da87b0cc44df6f91ab0dd1c6766b",
+      "sha256": "97b348c94da9a38843dd36a95b660efd9b1362b5c967fdc30c2b96958b89ddec",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "620020": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_bhaxe.bmp",
+      "sourceSha256": "ef04b0b912fad61071a032399a615df6feb2c0acb4a8bb025ea07867b7015699",
+      "sha256": "fa01fbe0393c579c6489196e8e2429b59e9160d51fe377e13ccb78b5982df85d",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_bhaxe.bmp",
+      "sourceSha256": "a0b2d943d76b92c60993c7c91ca67203170b511f6124c02a3eb21ce83bb5846d",
+      "sha256": "097542cdc7c2d4a7974ae868e54452a4bb603c120f14362fd9ad314f43dcea29",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "640031": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\solid_staff.bmp",
+      "sourceSha256": "fc7e9f1af2782cd67047fbc4090969dbaf972275a61ef982e431a6dee3d5b877",
+      "sha256": "dc5b10f120d83fc933d645c01d3a2d86b5e6e82f5cb7eb5b65219677ba9a9832",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\solid_staff.bmp",
+      "sourceSha256": "ad8921a19e237a613288744cc390d1fe3d853a83cef1895dfb693a8d7bda6a70",
+      "sha256": "356a7a182ea81714de4db0ac96512dccbec616e8842eeaed420b76dc059f5670",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "640035": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_bhstaff.bmp",
+      "sourceSha256": "b7977840185f495898337652c25e12bd56d3281c43358f91070840989f3ea5b1",
+      "sha256": "b3f00dad84483e0a81470edd6500a09eafb19b38f0f71998b9977674d34c86bf",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_bhstaff.bmp",
+      "sourceSha256": "d5ab20ecd854bf27bd25323389110bab057a391323f343c6e0b0f47cc6e491ca",
+      "sha256": "89bdc136d726911da890ecf105390a0f2feebe1ea7214500f83c1b7f723cdc8a",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "650019": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\precision_fuuma.bmp",
+      "sourceSha256": "fd8f0aa32a287c0794f2289a01f7021f03d363026e4c690f88ac86283d981313",
+      "sha256": "fa132f1e1a05074ba7601380b620523e7441423fcebcf3252682d6a23db2d718",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\precision_fuuma.bmp",
+      "sourceSha256": "1f93bb69bf9551d855268943a97de2a8a4b8ec58b83b462af8e40e7606398355",
+      "sha256": "c4af29109e5463e905eabbbab56e8a3dc2ca99bb9aa4c8ef4cf02af5f9f26d84",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "650029": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_bhhuuma.bmp",
+      "sourceSha256": "39328e89218276c547aa3f80c551833a24a3286577779c4b99234e30e4ae41b0",
+      "sha256": "72f65eab8a6cc398f9d88163ade319f55fab6bd5be37ba73eb9355c228c9f32d",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_bhhuuma.bmp",
+      "sourceSha256": "998dab92f9c76f4521f5486a78bdd2852a37ea663b97e893d0828f5ed205be91",
+      "sha256": "4bb39b36d778b026be358942627b3144f5afe88134ac1f023a1e07aea3c3d578",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "700050": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\precision_bow.bmp",
+      "sourceSha256": "9ebb6594c5e2203528caf7abe52ee69d6ae5529a993d13f2b8e1bcb3a9fd9ac1",
+      "sha256": "5b52d687005e3b68d258bdf7675efd8bc3fc6939177cb152608f685073c223ec",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\precision_bow.bmp",
+      "sourceSha256": "06e1b4e808f1d6b07a11c9adbeac66cdee73c56fe934fe276a8c10afd7166a4a",
+      "sha256": "6f16f1dddd5effc898222fd0e9ed498edfb0525ed3039d8af04bb9aa5967d6e4",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "700060": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_bhbow.bmp",
+      "sourceSha256": "2a5cfe8a600f687b859ad2fbde471753629bc8c9145793bd32c85f69af0dd709",
+      "sha256": "00f6d89f48c97fc42fdda39933c830cf16eb8be3b554f9f8aa885c3913a1a0e4",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_bhbow.bmp",
+      "sourceSha256": "347862ec669e2e358af7c0fbc549346a07b53e92895a9a3d593aee433f914584",
+      "sha256": "178dc23a920c7b73dee88aabde2e00cab3607e23fed608403236b736919ae2d4",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "800009": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\precision_pistol.bmp",
+      "sourceSha256": "c4dbed2f6213c389b65db20701074681a8e8691fee7cb4dfc4d0403badd76e95",
+      "sha256": "e30fb62e709ad4e4e39020f0bbf90827ca46d84c1fc2bf90dc6b9fa3e18cd179",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\precision_pistol.bmp",
+      "sourceSha256": "4b50ef13e9e8b30373f6e2c80a2c50ba2aacc7bd24f9d4bdfa51b91beb5715da",
+      "sha256": "383fed8ad7946faf7b95424101c2ce0af4412f6dd7a3f6adcce5133daf3d8bab",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "800016": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\f_ein_1hgun.bmp",
+      "sourceSha256": "de2280c86a0a5c9456030a20973827adda0513d8ac42dee4ce650712e990e0c3",
+      "sha256": "2e5959b0bcf3af91c884426b207620087b8daa9cd7ff179cb93ac55b8c6ae86f",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\f_ein_1hgun.bmp",
+      "sourceSha256": "ed88b2a44bb1b7aea104eb0cb80e60c9614d3ed96d0098640121b60d0af685d2",
+      "sha256": "303e8cc36cf614d07b18c6fbf996e6c4f337f1160e67769019c0af511f008432",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "810005": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\precision_rifle.bmp",
+      "sourceSha256": "cec1a31ecfae29aad88bd190bc979fd549a08d25677c62897b2a69655bc46c24",
+      "sha256": "463b7c85b5bca029c508bfcee7100efb206c55f2eeaee86b6822e744d0c74d5a",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\precision_rifle.bmp",
+      "sourceSha256": "6f24a554072f9ca4a5f215910d5a30ac61ffab690de851ac514af1480fce6c8a",
+      "sha256": "b6c42a7008011488d975c52ee0a63572c6d0eb1273d5ef6a51861b3325569581",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "820004": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\precision_shotgun.bmp",
+      "sourceSha256": "ce45c3d4df6264b2d3336876d1427e56dc086cbbe92be433c410bb24d012cdc9",
+      "sha256": "694495ee3fd61676d93e5b150781ea209ad86664faca0291b592a0ed00cfcde1",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\precision_shotgun.bmp",
+      "sourceSha256": "0a0caa3ced3ab814d6d85ec246d6192e7cef1a313284b9464d4b425be91c92da",
+      "sha256": "574e5230ee2a60101b7493c72b4ebbf5516cee7886f9bd4c8b1ac96de1f9bd0f",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "830008": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\precision_gatling.bmp",
+      "sourceSha256": "8ccf4242cbaf3c4089b727dcc33f8a170d68e3ef46294b99373f097ae41fee07",
+      "sha256": "89c610c13b0838e541d4b9225e4294282aafb644e6a062ff41bfdd31394d1a91",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\precision_gatling.bmp",
+      "sourceSha256": "e47aea69b52b39d77162359700f20f31044467d3cd54da76af6010c968d03cce",
+      "sha256": "3cfa37b48785ff2c6e8dd43e9da5d2c31633720fd27700ac245aa75f5d2247de",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "840004": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\precision_grenade.bmp",
+      "sourceSha256": "4b294984a6a0bc64d50bf3360fdb226880f3e695b811bedb071694c12aac6ec9",
+      "sha256": "bb3a5bed9b543123ffa2bdf9ffb0f9582892d78ad0409c4a16c8b48d8b5fa4ae",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\precision_grenade.bmp",
+      "sourceSha256": "97c5fc328c09d1fb52c2b8c88af07e0fe3a1ea00c003fe212ca678b0ec18081d",
+      "sha256": "bad0cdb822624098d70a4b6b66c9c7a7a9799df363334a255d39ecd3cc54b4f7",
+      "size": [
+        75,
+        100
+      ]
+    }
   }
 }

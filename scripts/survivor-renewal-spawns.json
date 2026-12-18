@@ -4469,21 +4469,21 @@
             "id": 20592,
             "name": "Poisonous",
             "spawnType": "monster",
-            "count": 30,
+            "count": 35,
             "respawnMinMs": 0
           },
           {
             "id": 20602,
             "name": "White Porcellio",
             "spawnType": "monster",
-            "count": 15,
+            "count": 22,
             "respawnMinMs": 0
           },
           {
             "id": 20593,
             "name": "Toxious",
             "spawnType": "monster",
-            "count": 30,
+            "count": 35,
             "respawnMinMs": 0
           },
           {
@@ -4519,6 +4519,27 @@
             "name": "Jewel Ungoliant",
             "spawnType": "boss_monster",
             "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20603,
+            "name": "深淵礦工魔",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20598,
+            "name": "珠寶蜘蛛",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20600,
+            "name": "寶石",
+            "spawnType": "monster",
+            "count": 3,
             "respawnMinMs": 0
           }
         ],
@@ -11507,6 +11528,27 @@
             "spawnType": "boss_monster",
             "count": 1,
             "respawnMinMs": 0
+          },
+          {
+            "id": 20176,
+            "name": "伊莉莎白",
+            "spawnType": "monster",
+            "count": 75,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20175,
+            "name": "超異小丑",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20178,
+            "name": "獸人將軍",
+            "spawnType": "monster",
+            "count": 75,
+            "respawnMinMs": 0
           }
         ]
       }
@@ -11688,6 +11730,20 @@
             "name": "Renire",
             "spawnType": "boss_monster",
             "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 21951,
+            "name": "拳套鍬形蟲",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 21953,
+            "name": "迪斯波",
+            "spawnType": "monster",
+            "count": 90,
             "respawnMinMs": 0
           }
         ]
@@ -13749,7 +13805,7 @@
       "source": "https://www.divine-pride.net/database/map/jor_root3"
     },
     "mjo_wst01": {
-      "name": "妙勒尼廢礦區",
+      "name": "妙勒尼地下洞窟",
       "source": "https://www.divine-pride.net/database/map/mjo_wst01"
     },
     "lasa_fild01": {

@@ -455,7 +455,7 @@ export const expeditionQA = {
     const tabs=page.locator("#smith-tabs"),go=page.locator("#smith-go");
     const item=page.locator('#smith-list [data-uid="'+ringUid+'"]');
     const tab=mode=>tabs.locator('[data-mode="'+mode+'"]');
-    assert.deepEqual(await tabs.locator("button").allTextContents(),["精煉","評級","LT 改造"]);
+    assert.deepEqual(await tabs.locator("button").allTextContents(),["精煉","評級","LT 改造","礦山"]);
     assert.equal(await tab("refine").getAttribute("aria-pressed"),"true");
     await tab("grade").click();assert.equal(await item.count(),0);
     await tab("lt").click();await item.click();

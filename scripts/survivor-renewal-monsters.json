@@ -14339,7 +14339,11 @@
       "AttackMotion": 1440,
       "ClientAttackMotion": 1056,
       "DamageMotion": 672,
-      "Ai": 4
+      "Ai": 4,
+      "MineWeapons": [
+        18190,
+        28771
+      ]
     },
     "20593": {
       "Id": 20593,
@@ -14413,7 +14417,11 @@
       "AttackMotion": 1440,
       "ClientAttackMotion": 1056,
       "DamageMotion": 672,
-      "Ai": 4
+      "Ai": 4,
+      "MineWeapons": [
+        21054,
+        32352
+      ]
     },
     "20594": {
       "Id": 20594,
@@ -14487,7 +14495,11 @@
       "AttackMotion": 480,
       "ClientAttackMotion": 300,
       "DamageMotion": 360,
-      "Ai": 4
+      "Ai": 4,
+      "MineWeapons": [
+        32303,
+        16099
+      ]
     },
     "20595": {
       "Id": 20595,
@@ -14561,7 +14573,11 @@
       "AttackMotion": 480,
       "ClientAttackMotion": 300,
       "DamageMotion": 360,
-      "Ai": 4
+      "Ai": 4,
+      "MineWeapons": [
+        32026,
+        28772
+      ]
     },
     "20596": {
       "Id": 20596,
@@ -14635,7 +14651,10 @@
       "AttackMotion": 480,
       "ClientAttackMotion": 300,
       "DamageMotion": 360,
-      "Ai": 4
+      "Ai": 4,
+      "MineWeapons": [
+        28045
+      ]
     },
     "20597": {
       "Id": 20597,
@@ -14709,7 +14728,11 @@
       "AttackMotion": 480,
       "ClientAttackMotion": 300,
       "DamageMotion": 360,
-      "Ai": 4
+      "Ai": 4,
+      "MineWeapons": [
+        32110,
+        28140
+      ]
     },
     "20602": {
       "Id": 20602,
@@ -14785,7 +14808,11 @@
       "AttackMotion": 360,
       "ClientAttackMotion": 120,
       "DamageMotion": 360,
-      "Ai": 2
+      "Ai": 2,
+      "MineWeapons": [
+        550006,
+        1867
+      ]
     },
     "20802": {
       "Id": 20802,
@@ -39687,7 +39714,10 @@
       "AttackMotion": 576,
       "ClientAttackMotion": 240,
       "DamageMotion": 420,
-      "Ai": 21
+      "Ai": 21,
+      "MineWeapons": [
+        28635
+      ]
     },
     "20630": {
       "Id": 20630,
@@ -42221,6 +42251,18 @@
           "Item": "Jeniffer_Card",
           "Rate": 1,
           "StealProtected": true
+        },
+        {
+          "Item": "Precision_Lute",
+          "Rate": 30
+        },
+        {
+          "Item": "Precision_Whip",
+          "Rate": 30
+        },
+        {
+          "Item": "Wicked_Plant",
+          "Rate": 30
         }
       ],
       "MvpDrops": [],
@@ -42274,6 +42316,26 @@
           "Item": "Sieglouse_Card",
           "Rate": 1,
           "StealProtected": true
+        },
+        {
+          "Item": "Precision_Grenade",
+          "Rate": 30
+        },
+        {
+          "Item": "Precision_Fist",
+          "Rate": 30
+        },
+        {
+          "Item": "Precision_Rifle",
+          "Rate": 30
+        },
+        {
+          "Item": "Precision_Gatling",
+          "Rate": 30
+        },
+        {
+          "Item": "Wicked_Blade",
+          "Rate": 30
         }
       ],
       "MvpDrops": [],
@@ -42561,6 +42623,27 @@
         17711,
         3885,
         6758
+      ],
+      "MinePlans": [
+        102018,
+        102019,
+        102020,
+        102021,
+        102022,
+        102023,
+        102024,
+        102025,
+        102026,
+        102027,
+        102028,
+        102029,
+        102030,
+        102031,
+        102032,
+        102033,
+        102034,
+        102035,
+        102126
       ]
     },
     "21954": {
@@ -42614,6 +42697,27 @@
         18193,
         3938,
         6863
+      ],
+      "MinePlans": [
+        102018,
+        102019,
+        102020,
+        102021,
+        102022,
+        102023,
+        102024,
+        102025,
+        102026,
+        102027,
+        102028,
+        102029,
+        102030,
+        102031,
+        102032,
+        102033,
+        102034,
+        102035,
+        102126
       ]
     },
     "21969": {
@@ -50609,6 +50713,26 @@
         {
           "Item": "Goblin_King_Card",
           "Rate": 1
+        },
+        {
+          "Item": "Precision_Pistol",
+          "Rate": 30
+        },
+        {
+          "Item": "Solid_Dagger",
+          "Rate": 30
+        },
+        {
+          "Item": "Solid_Edge",
+          "Rate": 30
+        },
+        {
+          "Item": "Wicked_Dagger",
+          "Rate": 30
+        },
+        {
+          "Item": "Wicked_Edge",
+          "Rate": 30
         }
       ],
       "MvpDrops": [
@@ -50737,6 +50861,27 @@
         25938,
         5377,
         9535
+      ],
+      "MinePlans": [
+        102018,
+        102019,
+        102020,
+        102021,
+        102022,
+        102023,
+        102024,
+        102025,
+        102026,
+        102027,
+        102028,
+        102029,
+        102030,
+        102031,
+        102032,
+        102033,
+        102034,
+        102035,
+        102126
       ]
     },
     "20616": {
@@ -52731,6 +52876,743 @@
       "RequiredCri": 156,
       "ProvisionalStats": 21950,
       "Source": "https://www.divine-pride.net/database/monster/22364"
+    },
+    "20176": {
+      "Id": 20176,
+      "Level": 254,
+      "Hp": 37709580,
+      "Sp": 1,
+      "BaseExp": 748788,
+      "JobExp": 523891,
+      "MvpExp": 0,
+      "Attack": 11074,
+      "Attack2": 5078,
+      "Defense": 277,
+      "MagicDefense": 291,
+      "Str": 131,
+      "Agi": 141,
+      "Vit": 147,
+      "Int": 199,
+      "Dex": 177,
+      "Luk": 199,
+      "Size": "Medium",
+      "Race": "Demon",
+      "Element": "Dark",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Zelunium_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Starsand_Of_Witch",
+          "Rate": 3500
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 25
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 25
+        },
+        {
+          "Item": "Cute_Broom",
+          "Rate": 2200
+        },
+        {
+          "Item": "Erzsebet_Card",
+          "Rate": 1
+        },
+        {
+          "Item": "Solid_Rod",
+          "Rate": 30
+        },
+        {
+          "Item": "Solid_Staff",
+          "Rate": 30
+        },
+        {
+          "Item": "Solid_Wand",
+          "Rate": 30
+        },
+        {
+          "Item": "Wicked_Cross",
+          "Rate": 30
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "ERZSEBET",
+      "Name": "Erzsebet",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 100,
+      "AttackDelay": 840,
+      "AttackMotion": 840,
+      "ClientAttackMotion": 840,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20176",
+      "DivineAttack": [
+        9244,
+        13673,
+        4007,
+        7054
+      ],
+      "PendingEquipment": [
+        {
+          "Item": "Witchs_White_Shirt",
+          "Rate": 3
+        }
+      ]
+    },
+    "20175": {
+      "Id": 20175,
+      "Level": 255,
+      "Hp": 39326510,
+      "Sp": 1,
+      "BaseExp": 755552,
+      "JobExp": 527566,
+      "MvpExp": 0,
+      "Attack": 14886,
+      "Attack2": 3788,
+      "Defense": 288,
+      "MagicDefense": 158,
+      "Str": 217,
+      "Agi": 255,
+      "Vit": 142,
+      "Int": 182,
+      "Dex": 233,
+      "Luk": 223,
+      "Size": "Large",
+      "Race": "Demon",
+      "Element": "Wind",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Zargon",
+          "Rate": 5000
+        },
+        {
+          "Item": "Old_Card_Album",
+          "Rate": 5
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 400
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 35
+        },
+        {
+          "Item": "Oridecon",
+          "Rate": 250
+        },
+        {
+          "Item": "Jokers_Wild",
+          "Rate": 2500
+        },
+        {
+          "Item": "Extra_Joker_Card",
+          "Rate": 1
+        },
+        {
+          "Item": "Precision_Bow",
+          "Rate": 30
+        },
+        {
+          "Item": "Precision_Fuuma",
+          "Rate": 30
+        },
+        {
+          "Item": "Solid_Manual",
+          "Rate": 30
+        },
+        {
+          "Item": "Wicked_Book",
+          "Rate": 30
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "EXTRA_JOKER",
+      "Name": "Extra Joker",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 100,
+      "AttackDelay": 433,
+      "AttackMotion": 433,
+      "ClientAttackMotion": 433,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20175",
+      "DivineAttack": [
+        12380,
+        18335,
+        3088,
+        5361
+      ],
+      "PendingEquipment": [
+        {
+          "Item": "WitchsBroomStick",
+          "Rate": 3
+        }
+      ]
+    },
+    "20178": {
+      "Id": 20178,
+      "Level": 255,
+      "Hp": 48805390,
+      "Sp": 1,
+      "BaseExp": 767150,
+      "JobExp": 533799,
+      "MvpExp": 0,
+      "Attack": 11892,
+      "Attack2": 3326,
+      "Defense": 528,
+      "MagicDefense": 231,
+      "Str": 140,
+      "Agi": 136,
+      "Vit": 191,
+      "Int": 165,
+      "Dex": 170,
+      "Luk": 157,
+      "Size": "Large",
+      "Race": "Demihuman",
+      "Element": "Dark",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Steel",
+          "Rate": 225
+        },
+        {
+          "Item": "Oridecon",
+          "Rate": 98
+        },
+        {
+          "Item": "Elunium",
+          "Rate": 133
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Zelunium_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 25
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 25
+        },
+        {
+          "Item": "General_Orc_Card",
+          "Rate": 1
+        },
+        {
+          "Item": "Precision_Shotgun",
+          "Rate": 30
+        },
+        {
+          "Item": "Solid_Claymore",
+          "Rate": 30
+        },
+        {
+          "Item": "Solid_Spear",
+          "Rate": 30
+        },
+        {
+          "Item": "Wicked_Axe",
+          "Rate": 30
+        },
+        {
+          "Item": "Wicked_Katar",
+          "Rate": 30
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "GENERAL_ORC",
+      "Name": "General Orc",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 862,
+      "AttackMotion": 862,
+      "ClientAttackMotion": 862,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20178",
+      "DivineAttack": [
+        9908,
+        14665,
+        2748,
+        4745
+      ]
+    },
+    "20603": {
+      "Id": 20603,
+      "Level": 190,
+      "Hp": 2428577,
+      "Sp": 1,
+      "BaseExp": 173470,
+      "JobExp": 121429,
+      "MvpExp": 0,
+      "Attack": 3824,
+      "Attack2": 570,
+      "Defense": 197,
+      "MagicDefense": 67,
+      "Str": 161,
+      "Agi": 129,
+      "Vit": 51,
+      "Int": 45,
+      "Dex": 177,
+      "Luk": 53,
+      "Size": "Large",
+      "Race": "Brute",
+      "Element": "Neutral",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Old_Pick",
+          "Rate": 1500
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Ein_RUSTHELM",
+          "Rate": 150
+        },
+        {
+          "Item": "Ein_ODIUM",
+          "Rate": 150
+        },
+        {
+          "Item": "Coal",
+          "Rate": 50
+        },
+        {
+          "Item": "Lantern",
+          "Rate": 500
+        },
+        {
+          "Item": "Headlamp",
+          "Rate": 40
+        },
+        {
+          "Item": "Abyss_Man_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "ABYSSMAN",
+      "Name": "Abyssman",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 180,
+      "AttackDelay": 960,
+      "AttackMotion": 336,
+      "ClientAttackMotion": 480,
+      "DamageMotion": 300,
+      "Ai": 4,
+      "MineWeapons": [
+        13346,
+        26215
+      ]
+    },
+    "20598": {
+      "Id": 20598,
+      "Level": 191,
+      "Hp": 2445656,
+      "Sp": 1,
+      "BaseExp": 174690,
+      "JobExp": 122283,
+      "MvpExp": 0,
+      "Attack": 3748,
+      "Attack2": 1108,
+      "Defense": 252,
+      "MagicDefense": 71,
+      "Str": 157,
+      "Agi": 144,
+      "Vit": 778,
+      "Int": 87,
+      "Dex": 166,
+      "Luk": 79,
+      "Size": "Medium",
+      "Race": "Insect",
+      "Element": "Neutral",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Long_Limb",
+          "Rate": 2250
+        },
+        {
+          "Item": "Jaws_Of_Ant",
+          "Rate": 1750
+        },
+        {
+          "Item": "Colorful_Shell",
+          "Rate": 500
+        },
+        {
+          "Item": "Olivine",
+          "Rate": 750
+        },
+        {
+          "Item": "Fluorescent_Liquid",
+          "Rate": 1250
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Ein_UNDIUM",
+          "Rate": 300
+        },
+        {
+          "Item": "Jeweliant_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {
+        "Detector": true
+      },
+      "RaceGroups": {},
+      "AegisName": "JEWELIANT",
+      "Name": "Jewelry Ant",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 250,
+      "AttackDelay": 360,
+      "AttackMotion": 360,
+      "ClientAttackMotion": 480,
+      "DamageMotion": 600,
+      "Ai": 21,
+      "MineWeapons": [
+        2058
+      ]
+    },
+    "20600": {
+      "Id": 20600,
+      "Level": 192,
+      "Hp": 100,
+      "Sp": 1,
+      "BaseExp": 0,
+      "JobExp": 0,
+      "MvpExp": 0,
+      "Attack": 1,
+      "Attack2": 1,
+      "Defense": 504,
+      "MagicDefense": 71,
+      "Str": 1,
+      "Agi": 1,
+      "Vit": 1,
+      "Int": 1,
+      "Dex": 1,
+      "Luk": 1,
+      "Size": "Large",
+      "Race": "Formless",
+      "Element": "Neutral",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Ein_DYNITE",
+          "Rate": 100
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Ein_REDIUM",
+          "Rate": 300
+        },
+        {
+          "Item": "Ein_RINDIUM",
+          "Rate": 300
+        },
+        {
+          "Item": "Ein_ODIUM",
+          "Rate": 300
+        },
+        {
+          "Item": "Ein_PURDIUM",
+          "Rate": 300
+        },
+        {
+          "Item": "Ein_WHIDIUM",
+          "Rate": 300
+        },
+        {
+          "Item": "Ein_UNDIUM",
+          "Rate": 250,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {
+        "IgnoreMagic": true,
+        "IgnoreMelee": true,
+        "IgnoreMisc": true,
+        "IgnoreRanged": true
+      },
+      "RaceGroups": {},
+      "AegisName": "JEWEL",
+      "Name": "Jewel",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 200,
+      "AttackDelay": 1008,
+      "AttackMotion": 1200,
+      "ClientAttackMotion": 1536,
+      "DamageMotion": 540,
+      "Ai": 21,
+      "MineWeapons": [
+        26162
+      ]
+    },
+    "21951": {
+      "Id": 21951,
+      "Level": 262,
+      "Hp": 46915251,
+      "Sp": 1,
+      "BaseExp": 999230,
+      "JobExp": 835156,
+      "MvpExp": 0,
+      "Attack": 16234,
+      "Attack2": 3364,
+      "Defense": 486,
+      "MagicDefense": 188,
+      "Str": 272,
+      "Agi": 229,
+      "Vit": 216,
+      "Int": 174,
+      "Dex": 235,
+      "Luk": 227,
+      "Size": "Medium",
+      "Race": "Insect",
+      "Element": "Earth",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Fresh_Pear",
+          "Rate": 2250
+        },
+        {
+          "Item": "Worm_Peelings",
+          "Rate": 250
+        },
+        {
+          "Item": "Solid_Peeling",
+          "Rate": 3250
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Zelunium_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 25
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 25
+        },
+        {
+          "Item": "Punch_Bug_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "PUNCH_BUG",
+      "Name": "Punch Bug",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 658,
+      "AttackMotion": 658,
+      "ClientAttackMotion": 658,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/21951",
+      "DivineAttack": [
+        13521,
+        20014,
+        2791,
+        4810
+      ],
+      "MinePlans": [
+        102018,
+        102019,
+        102020,
+        102021,
+        102022,
+        102023,
+        102024,
+        102025,
+        102026,
+        102027,
+        102028,
+        102029,
+        102030,
+        102031,
+        102032,
+        102033,
+        102034,
+        102035,
+        102126
+      ]
+    },
+    "21953": {
+      "Id": 21953,
+      "Level": 263,
+      "Hp": 44652659,
+      "Sp": 1,
+      "BaseExp": 1039283,
+      "JobExp": 872563,
+      "MvpExp": 0,
+      "Attack": 12948,
+      "Attack2": 5382,
+      "Defense": 284,
+      "MagicDefense": 300,
+      "Str": 135,
+      "Agi": 146,
+      "Vit": 152,
+      "Int": 205,
+      "Dex": 183,
+      "Luk": 205,
+      "Size": "Small",
+      "Race": "Brute",
+      "Element": "Holy",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Cool_Liquid",
+          "Rate": 2250
+        },
+        {
+          "Item": "Moustache_Of_Mole",
+          "Rate": 4500
+        },
+        {
+          "Item": "Nail_Of_Mole",
+          "Rate": 2500
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Zelunium_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 25
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 25
+        },
+        {
+          "Item": "Dispol_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "DISPOL",
+      "Name": "Dispol",
+      "AttackRange": 3,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 130,
+      "AttackDelay": 481,
+      "AttackMotion": 481,
+      "ClientAttackMotion": 481,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/21953",
+      "DivineAttack": [
+        10756,
+        15935,
+        4235,
+        7464
+      ],
+      "MinePlans": [
+        102018,
+        102019,
+        102020,
+        102021,
+        102022,
+        102023,
+        102024,
+        102025,
+        102026,
+        102027,
+        102028,
+        102029,
+        102030,
+        102031,
+        102032,
+        102033,
+        102034,
+        102035,
+        102126
+      ]
     }
   }
 }

@@ -40708,6 +40708,1959 @@
       "source": "item_db_etc.yml",
       "npcSell": 0,
       "category": "card"
+    },
+    "Cute_Broom": {
+      "Id": 25506,
+      "AegisName": "Cute_Broom",
+      "Name": "Cute Broom",
+      "Type": "Etc",
+      "Buy": 1288,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 644,
+      "category": "zeny"
+    },
+    "Erzsebet_Card": {
+      "Id": 300293,
+      "AegisName": "Erzsebet_Card",
+      "Name": "Erzsebet Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bSubEle,Ele_Neutral,15;\nbonus2 bMagicAtkEle,Ele_Poison,3*getrefine();\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Jokers_Wild": {
+      "Id": 25505,
+      "AegisName": "Jokers_Wild",
+      "Name": "Jokers Wild",
+      "Type": "Etc",
+      "Buy": 1300,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 650,
+      "category": "zeny"
+    },
+    "Extra_Joker_Card": {
+      "Id": 300292,
+      "AegisName": "Extra_Joker_Card",
+      "Name": "Extra Joker Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bMatkRate,5;\nif (.@r>=7)\n   bonus2 bMagicAddRace,RC_Demon,10;\nif (.@r>=9)\n   bonus2 bMagicAddRace,RC_Demon,7;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "General_Orc_Card": {
+      "Id": 300295,
+      "AegisName": "General_Orc_Card",
+      "Name": "Orc General Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bMatkRate,5;\nif (.@r>=7) {\n   bonus2 bMagicAddRace,RC_Brute,10;\n}\nif (.@r>=9) {\n   bonus2 bMagicAddRace,RC_Brute,7;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Ein_RUSTHELM": {
+      "Id": 25816,
+      "AegisName": "Ein_RUSTHELM",
+      "Name": "Broken Trap",
+      "Type": "Etc",
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Abyss_Man_Card": {
+      "Id": 300005,
+      "AegisName": "Abyss_Man_Card",
+      "Name": "Abyssman Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bMaxHPrate,10;\nbonus2 bSkillAtk,\"SO_EARTHGRAVE\",10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Olivine": {
+      "Id": 7289,
+      "AegisName": "Olivine",
+      "Name": "Peridot",
+      "Type": "Etc",
+      "Buy": 3000,
+      "Weight": 100,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 1500,
+      "category": "zeny"
+    },
+    "Jeweliant_Card": {
+      "Id": 300006,
+      "AegisName": "Jeweliant_Card",
+      "Name": "Jewelry Ant Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus5 bAutoSpell,\"SO_PSYCHIC_WAVE\",1,100,BF_SHORT,1;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Fresh_Pear": {
+      "Id": 1001088,
+      "AegisName": "Fresh_Pear",
+      "Name": "Fresh Pear",
+      "Type": "Etc",
+      "Buy": 1640,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 820,
+      "category": "zeny"
+    },
+    "Punch_Bug_Card": {
+      "Id": 300446,
+      "AegisName": "Punch_Bug_Card",
+      "Name": "Punch Bug Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bAtkRate,5;\nif (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_VIEW) == W_KNUCKLE) {\n   bonus bShortAtkRate,10+2*(.@r/3);\n   if (BaseLevel>=200) {\n      bonus bShortAtkRate,3*(.@r/3);\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Dispol_Card": {
+      "Id": 300448,
+      "AegisName": "Dispol_Card",
+      "Name": "Dispol Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bMagicAtkEle,Ele_Holy,35;\nbonus bUseSPrate,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Ein_1HKNUCK": {
+      "Id": 1867,
+      "AegisName": "Ein_1HKNUCK",
+      "Name": "Safety Knuckle",
+      "Type": "Weapon",
+      "SubType": "Knuckle",
+      "Weight": 1800,
+      "Attack": 210,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Monk": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\nbonus bAtkRate,10;\nbonus2 bSkillAtk,\"SR_KNUCKLEARROW\",10;\nif (.@r>=7) {\n   bonus bAspdRate,15;\n   bonus bBaseAtk,40;\n   if (.@r>=9) {\n      bonus2 bSkillAtk,\"SR_KNUCKLEARROW\",15;\n      autobonus \"{ bonus2 bAddSize,Size_All,15; }\",10,10000,BF_WEAPON;\n      if (.@r>=11) {\n         bonus bDelayrate,-20;\n      }\n   }\n}\n"
+    },
+    "Ein_BHSTAFF": {
+      "Id": 2058,
+      "AegisName": "Ein_BHSTAFF",
+      "Name": "Detecting Staff",
+      "Type": "Weapon",
+      "SubType": "2hStaff",
+      "Weight": 2000,
+      "Attack": 180,
+      "MagicAttack": 330,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Wizard": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\nbonus bUnbreakableWeapon;\nbonus bMatkRate,10;\nif (.@r >= 7) {\n   bonus bMatk,60;\n   bonus bVariableCastrate,-10;\n}\nif (.@r >= 9) {\n   bonus2 bMagicAtkEle,Ele_Fire,15;\n   autobonus \"{ bonus2 bMagicAddSize,Size_All,20; }\",10,10000,BF_MAGIC;\n}\nif (.@r >= 11) {\n   bonus bDelayrate,-20;\n}\n"
+    },
+    "Ein_BHHuuma": {
+      "Id": 13346,
+      "AegisName": "Ein_BHHuuma",
+      "Name": "Grinder Huuma Shuriken",
+      "Type": "Weapon",
+      "SubType": "Huuma",
+      "Weight": 1800,
+      "Attack": 280,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "KagerouOboro": true,
+        "Ninja": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\nbonus bAtkRate,15;\nbonus bUnbreakableWeapon;\nbonus2 bSkillAtk,\"KO_HUUMARANKA\",15;\nif (.@r>=7) {\n   bonus bVariableCastrate,-15;\n   bonus bBaseAtk,60;\n}\nif (.@r>=9) {\n   bonus2 bSkillAtk,\"KO_HUUMARANKA\",20;\n   autobonus \"{ bonus2 bAddSize,Size_All,20; }\",1,10000,BF_WEAPON;\n}\nif (.@r>=11) {\n   bonus bDelayrate,-20;\n   bonus2 bSkillCooldown,\"KO_HUUMARANKA\",-1000;\n}\n"
+    },
+    "Ein_1HHAMMER": {
+      "Id": 16099,
+      "AegisName": "Ein_1HHAMMER",
+      "Name": "Rubber Hammer",
+      "Type": "Weapon",
+      "SubType": "Mace",
+      "Weight": 1900,
+      "Attack": 160,
+      "MagicAttack": 180,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Priest": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\nbonus bUnbreakableWeapon;\nbonus bMatkRate,7;\nbonus bHealPower,15;\nbonus2 bSkillAtk,\"AB_ADORAMUS\",10;\nif (.@r>=7) {\n   bonus2 bMagicAtkEle,Ele_Holy,7;\n   bonus bVariableCastrate,-10;\n}\nif (.@r>=9) {\n   bonus2 bSkillAtk,\"AB_ADORAMUS\",15;\n   autobonus \"{ bonus2 bMagicAddSize,Size_All,15; }\",1,5000,BF_MAGIC;\n}\nif (.@r>=11) {\n   bonus bDelayrate,-20;\n}\n"
+    },
+    "Ein_BHBOW": {
+      "Id": 18190,
+      "AegisName": "Ein_BHBOW",
+      "Name": "Bolt Shooter",
+      "Type": "Weapon",
+      "SubType": "Bow",
+      "Weight": 1700,
+      "Attack": 210,
+      "Range": 5,
+      "Slots": 2,
+      "Jobs": {
+        "Hunter": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\nbonus bAtkRate,10;\nbonus2 bSkillAtk,\"RA_AIMEDBOLT\",10;\nif (.@r>=7) {\n   bonus bVariableCastrate,-10;\n   bonus bBaseAtk,60;\n}\nif (.@r>=9) {\n   bonus2 bSkillAtk,\"RA_AIMEDBOLT\",15;\n   autobonus \"{ bonus2 bAddSize,Size_All,20; }\",1,10000,BF_WEAPON;\n}\nif (.@r>=11) {\n   bonus bDelayrate,-20;\n}\n"
+    },
+    "Ein_BHSWORD": {
+      "Id": 21054,
+      "AegisName": "Ein_BHSWORD",
+      "Name": "Claw Sword",
+      "Type": "Weapon",
+      "SubType": "2hSword",
+      "Weight": 3500,
+      "Attack": 300,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Knight": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\nbonus bCritical,5;\nbonus bAtkRate,15;\nif (.@r>=7) {\n   bonus bCritAtkRate,25;\n   bonus bAspdRate,10;\n   if (.@r>=9) {\n      autobonus \"{ bonus2 bAddSize,Size_All,20; }\",1,5000,BF_WEAPON;\n      if (.@r>=11) {\n         bonus bDelayrate,-20;\n         bonus bCritical,7;\n      }\n   }\n}\n"
+    },
+    "Solid_Claymore": {
+      "Id": 21063,
+      "AegisName": "Solid_Claymore",
+      "Name": "Solid Claymore",
+      "Type": "Weapon",
+      "SubType": "2hSword",
+      "Weight": 2500,
+      "Attack": 280,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Knight": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus2 bSkillAtk,\"DK_STORMSLASH\",6*(.@r/2);\nbonus2 bSkillAtk,\"DK_HACKANDSLASHER\",5*(.@r/3);\nbonus bShortAtkRate,3*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bPow,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"DK_STORMSLASH\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,2;\n      }\n   }\n}\n"
+    },
+    "Ein_1HWAND": {
+      "Id": 26162,
+      "AegisName": "Ein_1HWAND",
+      "Name": "Welding Wand",
+      "Type": "Weapon",
+      "SubType": "Staff",
+      "Weight": 1200,
+      "Attack": 160,
+      "MagicAttack": 200,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Mage": true,
+        "Sage": true,
+        "SoulLinker": true,
+        "Wizard": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\nbonus bUnbreakableWeapon;\nbonus2 bMagicAtkEle,Ele_Neutral,7;\nbonus2 bMagicAtkEle,Ele_Fire,7;\nbonus2 bMagicAtkEle,Ele_Water,7;\nif (.@r>=7) {\n   bonus bVariableCastrate,-10;\n   bonus bMatk,40;\n}\nif (.@r>=9) {\n   bonus2 bMagicAtkEle,Ele_Neutral,8;\n   bonus2 bMagicAtkEle,Ele_Fire,8;\n   bonus2 bMagicAtkEle,Ele_Water,8;\n   autobonus \"{ bonus2 bMagicAddSize,Size_All,15; }\",1,10000,BF_MAGIC;\n}\nif (.@r>=11) {\n   bonus bDelayrate,-20;\n}\n"
+    },
+    "Ein_1HWHIP": {
+      "Id": 26215,
+      "AegisName": "Ein_1HWHIP",
+      "Name": "Safety Whip",
+      "Type": "Weapon",
+      "SubType": "Whip",
+      "Weight": 1400,
+      "Attack": 200,
+      "Range": 2,
+      "Slots": 2,
+      "Jobs": {
+        "BardDancer": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Gender": "Female",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\nbonus bLongAtkRate,10;\nbonus2 bSkillAtk,\"WM_SEVERE_RAINSTORM_MELEE\",10;\nif (.@r>=7) {\n   bonus bVariableCastrate,-10;\n   bonus bBaseAtk,40;\n}\nif (.@r>=9) {\n   bonus2 bSkillAtk,\"WM_SEVERE_RAINSTORM_MELEE\",15;\n   autobonus \"{ bonus2 bAddSize,Size_All,15; }\",1,10000,BF_WEAPON;\n}\nif (.@r>=11) {\n   bonus bDelayrate,-20;\n   bonus2 bSkillCooldown,\"WM_SEVERE_RAINSTORM\",-2000;\n}\n"
+    },
+    "Ein_BHKATAR": {
+      "Id": 28045,
+      "AegisName": "Ein_BHKATAR",
+      "Name": "Bolt Crusher",
+      "Type": "Weapon",
+      "SubType": "Katar",
+      "Weight": 2000,
+      "Attack": 300,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Assassin": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\nbonus bAtkRate,10;\nbonus2 bSkillAtk,\"GC_ROLLINGCUTTER\",10;\nif (.@r>=7) {\n   bonus bAspdRate,10;\n   bonus bBaseAtk,60;\n}\nif (.@r>=9) {\n   bonus2 bSkillAtk,\"GC_ROLLINGCUTTER\",15;\n   autobonus \"{ bonus2 bAddSize,Size_All,20; }\",1,10000,BF_WEAPON;\n}\nif (.@r>=11) {\n   bonus bDelayrate,-20;\n}\n"
+    },
+    "Ein_BHAXE": {
+      "Id": 28140,
+      "AegisName": "Ein_BHAXE",
+      "Name": "Saw Axe",
+      "Type": "Weapon",
+      "SubType": "2hAxe",
+      "Weight": 5000,
+      "Attack": 350,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Blacksmith": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\nbonus bAtkRate,10;\nbonus bUnbreakableWeapon;\nbonus2 bSkillAtk,\"NC_ARMSCANNON\",10;\nif (.@r>=7) {\n   bonus bVariableCastrate,-10;\n   bonus bBaseAtk,60;\n}\nif (.@r>=9) {\n   bonus bLongAtkRate,10;\n   autobonus \"{ bonus2 bAddSize,Size_All,15; }\",1,5000,BF_WEAPON;\n}\nif (.@r>=11) {\n   bonus bDelayrate,-20;\n}\n"
+    },
+    "Ein_1HBOOK": {
+      "Id": 28635,
+      "AegisName": "Ein_1HBOOK",
+      "Name": "Safety Manual",
+      "Type": "Weapon",
+      "SubType": "Book",
+      "Weight": 700,
+      "Attack": 200,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "StarGladiator": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\nbonus bCritical,3;\nbonus bAtkRate,10;\nif (.@r>=7) {\n   bonus bAspdRate,10;\n   bonus bBaseAtk,40;\n}\nif (.@r>=9) {\n   autobonus \"{ bonus2 bAddSize,Size_All,15; }\",1,10000,BF_WEAPON;\n   bonus bCritAtkRate,15;\n}\nif (.@r>=11) {\n   bonus bCritAtkRate,15;\n   bonus bDelayrate,-20;\n}\n"
+    },
+    "Ein_1HDAGGER": {
+      "Id": 28771,
+      "AegisName": "Ein_1HDAGGER",
+      "Name": "Metal Detector Mk47",
+      "Type": "Weapon",
+      "SubType": "Dagger",
+      "Weight": 1000,
+      "Attack": 200,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Assassin": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\nbonus bAtkRate,10;\nbonus2 bSkillAtk,\"GC_CROSSIMPACT\",10;\nif (.@r>=7) {\n   bonus bAspdRate,10;\n   bonus bBaseAtk,40;\n}\nif (.@r>=9) {\n   bonus2 bSkillAtk,\"GC_CROSSIMPACT\",15;\n   autobonus \"{ bonus2 bAddSize,Size_All,15; }\",1,10000,BF_WEAPON;\n}\nif (.@r>=11) {\n   bonus bDelayrate,-20;\n}\n"
+    },
+    "Ein_1HMAGGER": {
+      "Id": 28772,
+      "AegisName": "Ein_1HMAGGER",
+      "Name": "Jewel Detector Mk47",
+      "Type": "Weapon",
+      "SubType": "Dagger",
+      "Weight": 1000,
+      "Attack": 190,
+      "MagicAttack": 180,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Rogue": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\nbonus bMatkRate,10;\nbonus2 bMagicAtkEle,Ele_Neutral,7;\nbonus2 bMagicAtkEle,Ele_Fire,7;\nif (.@r>=7) {\n   bonus bAspdRate,10;\n   bonus bMatk,40;\n}\nif (.@r>=9) {\n   bonus2 bMagicAtkEle,Ele_Neutral,8;\n   bonus2 bMagicAtkEle,Ele_Fire,8;\n   autobonus \"{ bonus2 bMagicAddSize,Size_All,15; }\",1,10000,BF_WEAPON;\n}\nif (.@r>=11) {\n   bonus bDelayrate,-20;\n}\n"
+    },
+    "Ein_1HSPEAR": {
+      "Id": 32026,
+      "AegisName": "Ein_1HSPEAR",
+      "Name": "Blocking Spear",
+      "Type": "Weapon",
+      "SubType": "1hSpear",
+      "Weight": 3000,
+      "Attack": 210,
+      "Range": 3,
+      "Slots": 2,
+      "Jobs": {
+        "Crusader": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\nbonus bAtkRate,10;\nbonus2 bSkillAtk,\"LG_BANISHINGPOINT\",10;\nif (.@r>=7) {\n   bonus bAspdRate,10;\n   bonus bBaseAtk,40;\n}\nif (.@r>=9) {\n   bonus2 bSkillAtk,\"LG_BANISHINGPOINT\",15;\n   autobonus \"{ bonus2 bAddSize,Size_All,15; }\",1,10000,BF_WEAPON;\n}\nif (.@r>=11) {\n   bonus bDelayrate,-20;\n}\n"
+    },
+    "Ein_1HLUTE": {
+      "Id": 32110,
+      "AegisName": "Ein_1HLUTE",
+      "Name": "Safety Lute",
+      "Type": "Weapon",
+      "SubType": "Musical",
+      "Weight": 1400,
+      "Attack": 200,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "BardDancer": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Gender": "Male",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\nbonus bLongAtkRate,10;\nbonus2 bSkillAtk,\"WM_SEVERE_RAINSTORM_MELEE\",10;\nif (.@r>=7) {\n   bonus bVariableCastrate,-10;\n   bonus bBaseAtk,40;\n}\nif (.@r>=9) {\n   bonus2 bSkillAtk,\"WM_SEVERE_RAINSTORM_MELEE\",15;\n   autobonus \"{ bonus2 bAddSize,Size_All,15; }\",1,10000,BF_WEAPON;\n}\nif (.@r>=11) {\n   bonus bDelayrate,-20;\n   bonus2 bSkillCooldown,\"WM_SEVERE_RAINSTORM\",-2000;\n}\n"
+    },
+    "Ein_1HGUN": {
+      "Id": 32303,
+      "AegisName": "Ein_1HGUN",
+      "Name": "Bolt Revolver",
+      "Type": "Weapon",
+      "SubType": "Revolver",
+      "Weight": 1800,
+      "Attack": 200,
+      "Range": 7,
+      "Slots": 2,
+      "Jobs": {
+        "Gunslinger": true,
+        "Rebellion": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\nbonus bLongAtkRate,15;\nbonus2 bSkillAtk,\"RL_FIREDANCE\",15;\nif (.@r>=7) {\n   bonus bAspdRate,10;\n   bonus bBaseAtk,60;\n}\nif (.@r>=9) {\n   bonus2 bSkillAtk,\"RL_FIREDANCE\",20;\n   autobonus \"{ bonus2 bAddSize,Size_All,20; }\",1,10000,BF_WEAPON;\n}\nif (.@r>=11) {\n   bonus bDelayrate,-20;\n}\n"
+    },
+    "Ein_1HSWORD": {
+      "Id": 32352,
+      "AegisName": "Ein_1HSWORD",
+      "Name": "Safety Saber",
+      "Type": "Weapon",
+      "SubType": "1hSword",
+      "Weight": 2500,
+      "Attack": 200,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Alchemist": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\nbonus bAtkRate,10;\nbonus2 bSkillAtk,\"GN_CARTCANNON\",10;\nif (.@r>=7) {\n   bonus bVariableCastrate,-10;\n   bonus bBaseAtk,40;\n   if (.@r>=9) {\n      bonus bLongAtkRate,7;\n      bonus2 bSkillAtk,\"GN_CARTCANNON\",15;\n      if (.@r>=11) {\n         bonus bDelayrate,-20;\n      }\n   }\n}\n"
+    },
+    "Solid_Edge": {
+      "Id": 500044,
+      "AegisName": "Solid_Edge",
+      "Name": "Solid Edge",
+      "Type": "Weapon",
+      "SubType": "1hSword",
+      "Weight": 1100,
+      "Attack": 200,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "SuperNovice": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus2 bSkillAtk,\"HN_DOUBLEBOWLINGBASH\",6*(.@r/2);\nbonus2 bSkillAtk,\"HN_MEGA_SONIC_BLOW\",8*(.@r/3);\nbonus bShortAtkRate,4*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bPow,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"HN_DOUBLEBOWLINGBASH\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,2;\n      }\n   }\n}\n"
+    },
+    "Wicked_Blade": {
+      "Id": 500045,
+      "AegisName": "Wicked_Blade",
+      "Name": "Wicked Blade",
+      "Type": "Weapon",
+      "SubType": "1hSword",
+      "Weight": 1800,
+      "Attack": 230,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Alchemist": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus2 bSkillAtk,\"BO_ACIDIFIED_ZONE_WIND\",6*(.@r/2);\nbonus2 bSkillAtk,\"BO_ACIDIFIED_ZONE_FIRE\",6*(.@r/2);\nbonus2 bSkillAtk,\"GN_CART_TORNADO\",7*(.@r/3);\nbonus bAtkRate,5*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bPow,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"BO_ACIDIFIED_ZONE_WIND\",10;\n      bonus2 bSkillAtk,\"BO_ACIDIFIED_ZONE_FIRE\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,2;\n      }\n   }\n}\n"
+    },
+    "F_Ein_1HSWORD": {
+      "Id": 500056,
+      "AegisName": "F_Ein_1HSWORD",
+      "Name": "Flush Safety Saber",
+      "Type": "Weapon",
+      "SubType": "1hSword",
+      "Weight": 1250,
+      "Attack": 230,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Alchemist": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bAtkRate,10;\nbonus2 bSkillAtk,\"BO_MAYHEMIC_THORNS\",20;\nbonus2 bSkillAtk,\"GN_CARTCANNON\",20;\nif (.@r>=7) {\n   bonus bVariableCastrate,-10;\n   bonus bBaseAtk,70;\n   if (.@r>=9) {\n      bonus2 bAddSize,Size_All,15;\n      bonus2 bSkillAtk,\"BO_MAYHEMIC_THORNS\",10;\n      bonus2 bSkillAtk,\"GN_CARTCANNON\",15;\n      bonus2 bSkillUseSP,\"BO_MAYHEMIC_THORNS\",-25;\n      bonus2 bSkillUseSP,\"GN_CARTCANNON\",-25;\n      if (.@r>=11) {\n         bonus bDelayrate,-15;\n         bonus2 bSkillAtk,\"BO_MAYHEMIC_THORNS\",10;\n         bonus2 bSkillAtk,\"GN_CARTCANNON\",10;\n         bonus2 bSkillUseSP,\"BO_MAYHEMIC_THORNS\",-25;\n         bonus2 bSkillUseSP,\"GN_CARTCANNON\",-25;\n      }\n   }\n}\nif (.@g>=ENCHANTGRADE_D) {\n   bonus bPAtk,10;\n   if (.@g>=ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"BO_MAYHEMIC_THORNS\",10;\n      bonus2 bSkillAtk,\"GN_CARTCANNON\",10;\n      if (.@g>=ENCHANTGRADE_B) {\n         bonus2 bAddEle,Ele_All,10;\n         if (.@g>=ENCHANTGRADE_A) {\n            bonus2 bSkillAtk,\"BO_MAYHEMIC_THORNS\",10;\n            bonus2 bSkillAtk,\"GN_CARTCANNON\",10;\n         }\n      }\n   }\n}\n"
+    },
+    "Solid_Dagger": {
+      "Id": 510050,
+      "AegisName": "Solid_Dagger",
+      "Name": "Solid Dagger",
+      "Type": "Weapon",
+      "SubType": "Dagger",
+      "Weight": 1200,
+      "Attack": 180,
+      "MagicAttack": 200,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "KagerouOboro": true
+      },
+      "Classes": {
+        "Third": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\n.@g = getenchantgrade();\nbonus2 bSkillAtk,\"SS_SEKIENHOU\",5*(.@r/2);\nbonus2 bSkillAtk,\"SS_REIKETSUHOU\",5*(.@r/2);\nbonus2 bSkillAtk,\"SS_ANTENPOU\",7*(.@r/3);\nbonus2 bMagicAtkEle,Ele_All,3*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bSpl,1;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"SS_SEKIENHOU\",7;\n      bonus2 bSkillAtk,\"SS_REIKETSUHOU\",7;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bSMatk,1;\n      }\n   }\n}\n"
+    },
+    "Wicked_Dagger": {
+      "Id": 510051,
+      "AegisName": "Wicked_Dagger",
+      "Name": "Wicked Dagger",
+      "Type": "Weapon",
+      "SubType": "Dagger",
+      "Weight": 1400,
+      "Attack": 160,
+      "MagicAttack": 230,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Rogue": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus2 bSkillAtk,\"ABC_ABYSS_SQUARE\",7*(.@r/2);\nbonus2 bSkillAtk,\"ABC_FROM_THE_ABYSS_ATK\",10*(.@r/3);\nbonus2 bMagicAtkEle,Ele_All,3*(.@r/4);\nbonus bAspdRate,7*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bSpl,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"ABC_ABYSS_SQUARE\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bSMatk,2;\n      }\n   }\n}\n"
+    },
+    "Wicked_Edge": {
+      "Id": 510052,
+      "AegisName": "Wicked_Edge",
+      "Name": "Wicked Edge",
+      "Type": "Weapon",
+      "SubType": "Dagger",
+      "Weight": 1400,
+      "Attack": 200,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "KagerouOboro": true
+      },
+      "Classes": {
+        "Third": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus2 bSkillAtk,\"SS_KAGENOMAI\",5*(.@r/2);\nbonus2 bSkillAtk,\"SS_KAGEGISSEN\",7*(.@r/3);\nbonus bShortAtkRate,3*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bPow,1;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"SS_KAGENOMAI\",7;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,1;\n      }\n   }\n}\n"
+    },
+    "F_Ein_1HMAGGER": {
+      "Id": 510077,
+      "AegisName": "F_Ein_1HMAGGER",
+      "Name": "Flush Jewel Detector Mk47",
+      "Type": "Weapon",
+      "SubType": "Dagger",
+      "Weight": 1250,
+      "Attack": 200,
+      "MagicAttack": 200,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Rogue": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bMatkRate,10;\nbonus2 bMagicAtkEle,Ele_Neutral,20;\nbonus2 bMagicAtkEle,Ele_Fire,20;\nbonus2 bSkillAtk,\"ABC_ABYSS_SQUARE\",20;\nif (.@r>=7) {\n   bonus bAspdRate,10;\n   bonus bMatk,70;\n   if (.@r>=9) {\n      bonus2 bMagicAtkEle,Ele_Neutral,15;\n      bonus2 bMagicAtkEle,Ele_Fire,15;\n      bonus2 bSkillAtk,\"ABC_ABYSS_SQUARE\",10;\n      bonus2 bMagicAddSize,Size_All,15;\n      bonus2 bSkillUseSP,\"ABC_ABYSS_SQUARE\",-25;\n      if (.@r>=11) {\n         bonus2 bMagicAtkEle,Ele_Neutral,10;\n         bonus2 bMagicAtkEle,Ele_Fire,10;\n         bonus bDelayrate,-15;\n         bonus2 bSkillAtk,\"ABC_ABYSS_SQUARE\",10;\n         bonus2 bSkillUseSP,\"ABC_ABYSS_SQUARE\",-25;\n      }\n   }\n}\nif (.@g>=ENCHANTGRADE_D) {\n   bonus bSMatk,10;\n   if (.@g>=ENCHANTGRADE_C) {\n      bonus2 bMagicAtkEle,Ele_Neutral,10;\n      bonus2 bMagicAtkEle,Ele_Fire,10;\n      bonus2 bSkillAtk,\"ABC_ABYSS_SQUARE\",10;\n      if (.@g>=ENCHANTGRADE_B) {\n         bonus2 bMagicAddEle,Ele_All,10;\n         if (.@g>=ENCHANTGRADE_A) {\n            bonus2 bMagicAtkEle,Ele_Neutral,10;\n            bonus2 bMagicAtkEle,Ele_Fire,10;\n            bonus2 bSkillAtk,\"ABC_ABYSS_SQUARE\",10;\n         }\n      }\n   }\n}\n"
+    },
+    "F_Ein_1HDAGGER": {
+      "Id": 510105,
+      "AegisName": "F_Ein_1HDAGGER",
+      "Name": "Flush Metal Detector Mk47",
+      "Type": "Weapon",
+      "SubType": "Dagger",
+      "Weight": 1250,
+      "Attack": 200,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Assassin": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\nif (.@g>=ENCHANTGRADE_D) {\n   bonus bPAtk,10;\n   if (.@g>=ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"SHC_SHADOW_STAB\",10;\n      bonus2 bSkillAtk,\"GC_CROSSIMPACT\",10;\n      if (.@g>=ENCHANTGRADE_B) {\n         bonus2 bAddEle,Ele_All,10;\n         if (.@g>=ENCHANTGRADE_A) {\n            bonus2 bSkillAtk,\"SHC_SHADOW_STAB\",10;\n            bonus2 bSkillAtk,\"GC_CROSSIMPACT\",10;\n         }\n      }\n   }\n}\n"
+    },
+    "F_Ein_1HDAGGER2": {
+      "Id": 510106,
+      "AegisName": "F_Ein_1HDAGGER2",
+      "Name": "Flush Metal Detector Mk47-2",
+      "Type": "Weapon",
+      "SubType": "Dagger",
+      "Weight": 1250,
+      "Attack": 200,
+      "Range": 1,
+      "Jobs": {
+        "Assassin": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ""
+    },
+    "Solid_Spear": {
+      "Id": 530023,
+      "AegisName": "Solid_Spear",
+      "Name": "Solid Spear",
+      "Type": "Weapon",
+      "SubType": "1hSpear",
+      "Weight": 1600,
+      "Attack": 230,
+      "Range": 3,
+      "Slots": 2,
+      "Jobs": {
+        "Crusader": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus2 bSkillAtk,\"IG_SHIELD_SHOOTING\",6*(.@r/2);\nbonus2 bSkillAtk,\"PA_SHIELDCHAIN\",15*(.@r/3);\nbonus bLongAtkRate,3*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bPow,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"IG_SHIELD_SHOOTING\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,2;\n      }\n   }\n}\n"
+    },
+    "F_Ein_1HSPEAR": {
+      "Id": 530035,
+      "AegisName": "F_Ein_1HSPEAR",
+      "Name": "Flush Blocking Spear",
+      "Type": "Weapon",
+      "SubType": "1hSpear",
+      "Weight": 1250,
+      "Attack": 230,
+      "Range": 3,
+      "Slots": 2,
+      "Jobs": {
+        "Crusader": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bAtkRate,10;\nbonus2 bSkillAtk,\"IG_SHIELD_SHOOTING\",20;\nbonus2 bSkillAtk,\"LG_BANISHINGPOINT\",20;\nif (.@r>=7) {\n   bonus bAspdRate,10;\n   bonus bBaseAtk,70;\n   if (.@r>=9) {\n      bonus2 bAddSize,Size_All,15;\n      bonus2 bSkillAtk,\"IG_SHIELD_SHOOTING\",10;\n      bonus2 bSkillAtk,\"LG_BANISHINGPOINT\",15;\n      bonus2 bSkillUseSP,\"IG_SHIELD_SHOOTING\",-20;\n      bonus2 bSkillUseSP,\"LG_BANISHINGPOINT\",-20;\n      if (.@r>=11) {\n         bonus bDelayrate,-15;\n         bonus2 bSkillAtk,\"IG_SHIELD_SHOOTING\",10;\n         bonus2 bSkillAtk,\"LG_BANISHINGPOINT\",10;\n         bonus2 bSkillUseSP,\"IG_SHIELD_SHOOTING\",-20;\n         bonus2 bSkillUseSP,\"LG_BANISHINGPOINT\",-20;\n      }\n   }\n}\nif (.@g>=ENCHANTGRADE_D) {\n   bonus bPAtk,10;\n   if (.@g>=ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"IG_SHIELD_SHOOTING\",10;\n      bonus2 bSkillAtk,\"LG_BANISHINGPOINT\",10;\n      if (.@g>=ENCHANTGRADE_B) {\n         bonus2 bAddEle,Ele_All,10;\n         if (.@g>=ENCHANTGRADE_A) {\n            bonus2 bSkillAtk,\"IG_SHIELD_SHOOTING\",10;\n            bonus2 bSkillAtk,\"LG_BANISHINGPOINT\",10;\n         }\n      }\n   }\n}\n"
+    },
+    "Solid_Manual": {
+      "Id": 540041,
+      "AegisName": "Solid_Manual",
+      "Name": "Solid Manual",
+      "Type": "Weapon",
+      "SubType": "Book",
+      "Weight": 900,
+      "Attack": 180,
+      "MagicAttack": 240,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Sage": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bUnbreakableWeapon;\nbonus2 bSkillAtk,\"EM_CONFLAGRATION\",6*(.@r/2);\nbonus2 bSkillAtk,\"EM_LIGHTNING_LAND\",6*(.@r/2);\nbonus2 bSkillAtk,\"SO_PSYCHIC_WAVE\",15*(.@r/3);\nbonus2 bMagicAtkEle,Ele_All,4*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bSpl,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"EM_CONFLAGRATION\",10;\n      bonus2 bSkillAtk,\"EM_LIGHTNING_LAND\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bSMatk,2;\n      }\n   }\n}\n"
+    },
+    "Wicked_Book": {
+      "Id": 540042,
+      "AegisName": "Wicked_Book",
+      "Name": "Wicked Book",
+      "Type": "Weapon",
+      "SubType": "Book",
+      "Weight": 1500,
+      "Attack": 220,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "StarGladiator": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bUnbreakableWeapon;\nbonus2 bSkillAtk,\"SKE_NOON_BLAST\",6*(.@r/2);\nbonus2 bSkillAtk,\"SKE_RISING_SUN\",8*(.@r/3);\nbonus bShortAtkRate,4*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bPow,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"SKE_NOON_BLAST\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,2;\n      }\n   }\n}\n"
+    },
+    "F_Ein_1HBOOK": {
+      "Id": 540058,
+      "AegisName": "F_Ein_1HBOOK",
+      "Name": "Flush Safety Manual",
+      "Type": "Weapon",
+      "SubType": "Book",
+      "Weight": 700,
+      "Attack": 220,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "StarGladiator": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bCritical,5;\nbonus bAtkRate,10;\nbonus2 bSkillAtk,\"SKE_NOON_BLAST\",20;\nif (.@r>=7) {\n   bonus bAspdRate,10;\n   bonus bBaseAtk,70;\n   if (.@r>=9) {\n      bonus2 bAddSize,Size_All,15;\n      bonus bCritAtkRate,15;\n      bonus2 bSkillAtk,\"SKE_NOON_BLAST\",10;\n      bonus2 bSkillUseSP,\"SKE_NOON_BLAST\",-25;\n      if (.@r>=11) {\n         bonus bDelayrate,-15;\n         bonus bCritical,10;\n         bonus2 bSkillAtk,\"SKE_NOON_BLAST\",10;\n         bonus2 bSkillUseSP,\"SKE_NOON_BLAST\",-25;\n      }\n   }\n}\nif (.@g>=ENCHANTGRADE_D) {\n   bonus bPAtk,10;\n   if (.@g>=ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"SKE_NOON_BLAST\",10;\n      if (.@g>=ENCHANTGRADE_B) {\n         bonus2 bAddEle,Ele_All,10;\n         if (.@g>=ENCHANTGRADE_A) {\n            bonus2 bSkillAtk,\"SKE_NOON_BLAST\",10;\n         }\n      }\n   }\n}\n"
+    },
+    "Ein_1H_Foxtail": {
+      "Id": 550006,
+      "AegisName": "Ein_1H_Foxtail",
+      "Name": "Safety Foxtail",
+      "Type": "Weapon",
+      "SubType": "Staff",
+      "Weight": 1500,
+      "Attack": 300,
+      "MagicAttack": 350,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Summoner": true,
+        "Spirit_Handler": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@r = getrefine();\nbonus bUnbreakableWeapon;\nbonus bMatkRate,7;\nbonus bAtkRate,7;\nbonus2 bSkillAtk,\"SU_CN_METEOR\",15;\nbonus2 bSkillAtk,\"SU_PICKYPECK\",15;\nif (.@r>=7) {\n   bonus bAspdRate,10;\n   bonus bVariableCastrate,-10;\n}\nif (.@r>=9) {\n   bonus2 bSkillAtk,\"SU_CN_METEOR\",20;\n   bonus2 bSkillAtk,\"SU_PICKYPECK\",20;\n   autobonus \"{ bonus2 bAddSize,Size_All,10; bonus2 bMagicAddSize,Size_All,10; }\",1,10000,BF_MAGIC;\n}\nif (.@r>=11) {\n   bonus bDelayrate,-20;\n}\n"
+    },
+    "Solid_Wand": {
+      "Id": 550054,
+      "AegisName": "Solid_Wand",
+      "Name": "Solid Wand",
+      "Type": "Weapon",
+      "SubType": "Staff",
+      "Weight": 1400,
+      "Attack": 190,
+      "MagicAttack": 240,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "SoulLinker": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bUnbreakableWeapon;\nbonus2 bSkillAtk,\"SOA_TALISMAN_OF_FOUR_BEARING_GOD\",6*(.@r/2);\nbonus2 bSkillAtk,\"SOA_TALISMAN_OF_SOUL_STEALING\",8*(.@r/3);\nbonus2 bMagicAtkEle,Ele_All,4*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bSpl,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"SOA_TALISMAN_OF_FOUR_BEARING_GOD\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bSMatk,2;\n      }\n   }\n}\n"
+    },
+    "Solid_Rod": {
+      "Id": 550055,
+      "AegisName": "Solid_Rod",
+      "Name": "Solid Rod",
+      "Type": "Weapon",
+      "SubType": "Staff",
+      "Weight": 1000,
+      "Attack": 130,
+      "MagicAttack": 230,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "SuperNovice": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bUnbreakableWeapon;\nbonus2 bSkillAtk,\"HN_METEOR_STORM_BUSTER\",6*(.@r/2);\nbonus2 bSkillAtk,\"HN_JUPITEL_THUNDER_STORM\",6*(.@r/2);\nbonus2 bSkillAtk,\"HN_NAPALM_VULCAN_STRIKE\",10*(.@r/3);\nbonus2 bMagicAtkEle,Ele_All,4*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bSpl,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"HN_METEOR_STORM_BUSTER\",10;\n      bonus2 bSkillAtk,\"HN_JUPITEL_THUNDER_STORM\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bSMatk,2;\n      }\n   }\n}\n"
+    },
+    "Wicked_Plant": {
+      "Id": 550056,
+      "AegisName": "Wicked_Plant",
+      "Name": "Wicked Plant",
+      "Type": "Weapon",
+      "SubType": "Staff",
+      "Weight": 1800,
+      "Attack": 210,
+      "MagicAttack": 220,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Spirit_Handler": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bUnbreakableWeapon;\nbonus2 bSkillAtk,\"SH_HYUN_ROKS_BREEZE\",6*(.@r/2);\nbonus2 bSkillAtk,\"SH_HOWLING_OF_CHUL_HO\",6*(.@r/2);\nbonus2 bSkillAtk,\"SH_HOGOGONG_STRIKE\",7*(.@r/3);\nbonus2 bSkillAtk,\"SH_HYUN_ROK_CANNON\",7*(.@r/3);\nbonus2 bMagicAtkEle,Ele_All,4*(.@r/4);\nbonus bLongAtkRate,4*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bPow,1;\n   bonus bSpl,1;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"SH_HYUN_ROKS_BREEZE\",10;\n      bonus2 bSkillAtk,\"SH_HOWLING_OF_CHUL_HO\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,1;\n         bonus bSMatk,1;\n      }\n   }\n}\n"
+    },
+    "F_Ein_1H_Foxtail": {
+      "Id": 550091,
+      "AegisName": "F_Ein_1H_Foxtail",
+      "Name": "Flush Safety Foxtail",
+      "Type": "Weapon",
+      "SubType": "Staff",
+      "Weight": 1250,
+      "Attack": 320,
+      "MagicAttack": 370,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Spirit_Handler": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bUnbreakableWeapon;\nbonus bMatkRate,10;\nbonus bAtkRate,10;\nbonus2 bSkillAtk,\"SH_HYUN_ROKS_BREEZE\",20;\nbonus2 bSkillAtk,\"SH_HOGOGONG_STRIKE\",20;\nbonus2 bSkillAtk,\"SU_CN_METEOR\",20;\nbonus2 bSkillAtk,\"SU_PICKYPECK\",20;\nif (.@r>=7) {\n   bonus bAspdRate,10;\n   bonus bVariableCastrate,-10;\n   if (.@r>=9) {\n      bonus2 bAddSize,Size_All,15;\n      bonus2 bMagicAddSize,Size_All,15;\n      bonus2 bSkillAtk,\"SH_HYUN_ROKS_BREEZE\",10;\n      bonus2 bSkillAtk,\"SH_HOGOGONG_STRIKE\",10;\n      bonus2 bSkillAtk,\"SU_CN_METEOR\",20;\n      bonus2 bSkillAtk,\"SU_PICKYPECK\",20;\n      bonus2 bSkillUseSP,\"SH_HYUN_ROKS_BREEZE\",-25;\n      bonus2 bSkillUseSP,\"SH_HOGOGONG_STRIKE\",-25;\n      bonus2 bSkillUseSP,\"SU_CN_METEOR\",-25;\n      bonus2 bSkillUseSP,\"SU_PICKYPECK\",-25;\n      if (.@r>=11) {\n         bonus bDelayrate,-15;\n         bonus2 bSkillAtk,\"SH_HYUN_ROKS_BREEZE\",10;\n         bonus2 bSkillAtk,\"SH_HOGOGONG_STRIKE\",10;\n         bonus2 bSkillAtk,\"SU_CN_METEOR\",10;\n         bonus2 bSkillAtk,\"SU_PICKYPECK\",10;\n         bonus2 bSkillUseSP,\"SH_HYUN_ROKS_BREEZE\",-25;\n         bonus2 bSkillUseSP,\"SH_HOGOGONG_STRIKE\",-25;\n         bonus2 bSkillUseSP,\"SU_CN_METEOR\",-25;\n         bonus2 bSkillUseSP,\"SU_PICKYPECK\",-25;\n      }\n   }\n}\nif (.@g>=ENCHANTGRADE_D) {\n   bonus bPAtk,10;\n   bonus bSMatk,10;\n   if (.@g>=ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"SH_HYUN_ROKS_BREEZE\",10;\n      bonus2 bSkillAtk,\"SH_HOGOGONG_STRIKE\",10;\n      bonus2 bSkillAtk,\"SU_CN_METEOR\",10;\n      bonus2 bSkillAtk,\"SU_PICKYPECK\",10;\n      if (.@g>=ENCHANTGRADE_B) {\n         bonus2 bMagicAddEle,Ele_All,10;\n         bonus2 bAddEle,Ele_All,10;\n         if (.@g>=ENCHANTGRADE_A) {\n            bonus2 bSkillAtk,\"SH_HYUN_ROKS_BREEZE\",10;\n            bonus2 bSkillAtk,\"SH_HOGOGONG_STRIKE\",10;\n            bonus2 bSkillAtk,\"SU_CN_METEOR\",10;\n            bonus2 bSkillAtk,\"SU_PICKYPECK\",10;\n         }\n      }\n   }\n}\n"
+    },
+    "F_Ein_1HWAND": {
+      "Id": 550092,
+      "AegisName": "F_Ein_1HWAND",
+      "Name": "Flush Welding Wand",
+      "Type": "Weapon",
+      "SubType": "Staff",
+      "Weight": 1200,
+      "Attack": 160,
+      "MagicAttack": 220,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "SoulLinker": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bUnbreakableWeapon;\nbonus bMatkRate,10;\nbonus2 bMagicAtkEle,Ele_All,10;\nbonus2 bSkillAtk,\"SOA_EXORCISM_OF_MALICIOUS_SOUL\",20;\nif (.@r>=7) {\n   bonus bVariableCastrate,-10;\n   bonus bMatk,70;\n   if (.@r>=9) {\n      bonus2 bMagicAddSize,Size_All,15;\n      bonus2 bMagicAtkEle,Ele_All,15;\n      bonus2 bSkillAtk,\"SOA_EXORCISM_OF_MALICIOUS_SOUL\",10;\n      bonus2 bSkillUseSP,\"SOA_EXORCISM_OF_MALICIOUS_SOUL\",-25;\n      if (.@r>=11) {\n         bonus bDelayrate,-15;\n         bonus2 bSkillAtk,\"SOA_EXORCISM_OF_MALICIOUS_SOUL\",10;\n         bonus2 bSkillUseSP,\"SOA_EXORCISM_OF_MALICIOUS_SOUL\",-25;\n      }\n   }\n}\nif (.@g>=ENCHANTGRADE_D) {\n   bonus bSMatk,10;\n   if (.@g>=ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"SOA_EXORCISM_OF_MALICIOUS_SOUL\",10;\n      if (.@g>=ENCHANTGRADE_B) {\n         bonus2 bMagicAddEle,Ele_All,10;\n         if (.@g>=ENCHANTGRADE_A) {\n            bonus2 bSkillAtk,\"SOA_EXORCISM_OF_MALICIOUS_SOUL\",10;\n         }\n      }\n   }\n}\n"
+    },
+    "Precision_Fist": {
+      "Id": 560030,
+      "AegisName": "Precision_Fist",
+      "Name": "Precision Fist",
+      "Type": "Weapon",
+      "SubType": "Knuckle",
+      "Weight": 1400,
+      "Attack": 230,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Monk": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus2 bSkillAtk,\"IQ_SECOND_FAITH\",7*(.@r/2);\nbonus2 bSkillAtk,\"IQ_SECOND_JUDGEMENT\",7*(.@r/2);\nbonus2 bSkillAtk,\"IQ_THIRD_PUNISH\",8*(.@r/3);\nbonus2 bSkillAtk,\"IQ_THIRD_CONSECRATION\",8*(.@r/3);\nbonus bShortAtkRate,4*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bPow,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"IQ_SECOND_FAITH\",10;\n      bonus2 bSkillAtk,\"IQ_SECOND_JUDGEMENT\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,2;\n      }\n   }\n}\n"
+    },
+    "F_Ein_1HKNUCK": {
+      "Id": 560038,
+      "AegisName": "F_Ein_1HKNUCK",
+      "Name": "Flush Safety Knuckle",
+      "Type": "Weapon",
+      "SubType": "Knuckle",
+      "Weight": 1800,
+      "Attack": 240,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Monk": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bAtkRate,10;\nbonus2 bSkillAtk,\"IQ_EXPOSION_BLASTER\",20;\nbonus2 bSkillAtk,\"SR_KNUCKLEARROW\",20;\nif (.@r>=7) {\n   bonus bAspdRate,10;\n   bonus bBaseAtk,70;\n   if (.@r>=9) {\n      bonus2 bAddSize,Size_All,15;\n      bonus2 bSkillAtk,\"IQ_EXPOSION_BLASTER\",10;\n      bonus2 bSkillAtk,\"SR_KNUCKLEARROW\",15;\n      bonus2 bSkillUseSP,\"IQ_EXPOSION_BLASTER\",-25;\n      bonus2 bSkillUseSP,\"SR_KNUCKLEARROW\",-25;\n      if (.@r>=11) {\n         bonus bDelayrate,-15;\n         bonus2 bSkillAtk,\"IQ_EXPOSION_BLASTER\",10;\n         bonus2 bSkillAtk,\"SR_KNUCKLEARROW\",10;\n         bonus2 bSkillUseSP,\"IQ_EXPOSION_BLASTER\",-25;\n         bonus2 bSkillUseSP,\"SR_KNUCKLEARROW\",-25;\n      }\n   }\n}\nif (.@g>=ENCHANTGRADE_D) {\n   bonus bPAtk,10;\n   if (.@g>=ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"IQ_EXPOSION_BLASTER\",10;\n      bonus2 bSkillAtk,\"SR_KNUCKLEARROW\",10;\n      if (.@g>=ENCHANTGRADE_B) {\n         bonus2 bAddEle,Ele_All,10;\n         if (.@g>=ENCHANTGRADE_A) {\n            bonus2 bSkillAtk,\"IQ_EXPOSION_BLASTER\",10;\n            bonus2 bSkillAtk,\"SR_KNUCKLEARROW\",10;\n         }\n      }\n   }\n}\n"
+    },
+    "Precision_Lute": {
+      "Id": 570028,
+      "AegisName": "Precision_Lute",
+      "Name": "Precision Lute",
+      "Type": "Weapon",
+      "SubType": "Musical",
+      "Weight": 1400,
+      "Attack": 220,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "BardDancer": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Gender": "Male",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus2 bSkillAtk,\"TR_ROSEBLOSSOM\",7*(.@r/2);\nbonus2 bSkillAtk,\"TR_ROSEBLOSSOM_ATK\",7*(.@r/2);\nbonus2 bSkillAtk,\"TR_RHYTHMSHOOTING\",7*(.@r/2);\nbonus2 bSkillAtk,\"WM_SEVERE_RAINSTORM_MELEE\",10*(.@r/3);\nbonus bLongAtkRate,4*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bCon,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"TR_ROSEBLOSSOM\",10;\n      bonus2 bSkillAtk,\"TR_ROSEBLOSSOM_ATK\",10;\n      bonus2 bSkillAtk,\"TR_RHYTHMSHOOTING\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,2;\n      }\n   }\n}\n"
+    },
+    "F_Ein_1HLUTE": {
+      "Id": 570033,
+      "AegisName": "F_Ein_1HLUTE",
+      "Name": "Flush Safety Lute",
+      "Type": "Weapon",
+      "SubType": "Musical",
+      "Weight": 1400,
+      "Attack": 200,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "BardDancer": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Gender": "Male",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bLongAtkRate,10;\nbonus2 bSkillAtk,\"TR_ROSEBLOSSOM\",20;\nbonus2 bSkillAtk,\"TR_ROSEBLOSSOM_ATK\",20;\nbonus2 bSkillAtk,\"WM_SEVERE_RAINSTORM_MELEE\",20;\nif (.@r>=7) {\n   bonus bVariableCastrate,-10;\n   bonus bBaseAtk,70;\n   if (.@r>=9) {\n      bonus2 bAddSize,Size_All,15;\n      bonus2 bSkillAtk,\"TR_ROSEBLOSSOM\",10;\n      bonus2 bSkillAtk,\"TR_ROSEBLOSSOM_ATK\",10;\n      bonus2 bSkillAtk,\"WM_SEVERE_RAINSTORM_MELEE\",15;\n      bonus2 bSkillUseSP,\"TR_ROSEBLOSSOM\",-25;\n      bonus2 bSkillUseSP,\"WM_SEVERE_RAINSTORM\",-25;\n      if (.@r>=11) {\n         bonus bDelayrate,-15;\n         bonus2 bSkillCooldown,\"WM_SEVERE_RAINSTORM\",-2000;\n         bonus2 bSkillAtk,\"TR_ROSEBLOSSOM\",10;\n         bonus2 bSkillAtk,\"TR_ROSEBLOSSOM_ATK\",10;\n         bonus2 bSkillUseSP,\"TR_ROSEBLOSSOM\",-25;\n         bonus2 bSkillUseSP,\"WM_SEVERE_RAINSTORM\",-25;\n      }\n   }\n}\nif (.@g>=ENCHANTGRADE_D) {\n   bonus bPAtk,10;\n   if (.@g>=ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"TR_ROSEBLOSSOM\",10;\n      bonus2 bSkillAtk,\"TR_ROSEBLOSSOM_ATK\",10;\n      bonus2 bSkillAtk,\"WM_SEVERE_RAINSTORM_MELEE\",10;\n      if (.@g>=ENCHANTGRADE_B) {\n         bonus2 bAddEle,Ele_All,10;\n         if (.@g>=ENCHANTGRADE_A) {\n            bonus2 bSkillAtk,\"TR_ROSEBLOSSOM\",10;\n            bonus2 bSkillAtk,\"TR_ROSEBLOSSOM_ATK\",10;\n            bonus2 bSkillAtk,\"WM_SEVERE_RAINSTORM_MELEE\",10;\n         }\n      }\n   }\n}\n"
+    },
+    "Precision_Whip": {
+      "Id": 580028,
+      "AegisName": "Precision_Whip",
+      "Name": "Precision Whip",
+      "Type": "Weapon",
+      "SubType": "Whip",
+      "Weight": 1400,
+      "Attack": 220,
+      "Range": 2,
+      "Slots": 2,
+      "Jobs": {
+        "BardDancer": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Gender": "Female",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus2 bSkillAtk,\"TR_ROSEBLOSSOM\",7*(.@r/2);\nbonus2 bSkillAtk,\"TR_ROSEBLOSSOM_ATK\",7*(.@r/2);\nbonus2 bSkillAtk,\"TR_RHYTHMSHOOTING\",7*(.@r/2);\nbonus2 bSkillAtk,\"WM_SEVERE_RAINSTORM_MELEE\",10*(.@r/3);\nbonus bLongAtkRate,4*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bCon,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"TR_ROSEBLOSSOM\",10;\n      bonus2 bSkillAtk,\"TR_ROSEBLOSSOM_ATK\",10;\n      bonus2 bSkillAtk,\"TR_RHYTHMSHOOTING\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,2;\n      }\n   }\n}\n"
+    },
+    "F_Ein_1HWHIP": {
+      "Id": 580034,
+      "AegisName": "F_Ein_1HWHIP",
+      "Name": "Flush Safety Whip",
+      "Type": "Weapon",
+      "SubType": "Whip",
+      "Weight": 1400,
+      "Attack": 200,
+      "Range": 2,
+      "Slots": 2,
+      "Jobs": {
+        "BardDancer": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Gender": "Female",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bLongAtkRate,10;\nbonus2 bSkillAtk,\"TR_ROSEBLOSSOM\",20;\nbonus2 bSkillAtk,\"TR_ROSEBLOSSOM_ATK\",20;\nbonus2 bSkillAtk,\"WM_SEVERE_RAINSTORM_MELEE\",20;\nif (.@r>=7) {\n   bonus bVariableCastrate,-10;\n   bonus bBaseAtk,70;\n   if (.@r>=9) {\n      bonus2 bAddSize,Size_All,15;\n      bonus2 bSkillAtk,\"TR_ROSEBLOSSOM\",10;\n      bonus2 bSkillAtk,\"TR_ROSEBLOSSOM_ATK\",10;\n      bonus2 bSkillAtk,\"WM_SEVERE_RAINSTORM_MELEE\",15;\n      bonus2 bSkillUseSP,\"TR_ROSEBLOSSOM\",-25;\n      bonus2 bSkillUseSP,\"WM_SEVERE_RAINSTORM\",-25;\n      if (.@r>=11) {\n         bonus bDelayrate,-15;\n         bonus2 bSkillCooldown,\"WM_SEVERE_RAINSTORM\",-2000;\n         bonus2 bSkillAtk,\"TR_ROSEBLOSSOM\",10;\n         bonus2 bSkillAtk,\"TR_ROSEBLOSSOM_ATK\",10;\n         bonus2 bSkillUseSP,\"TR_ROSEBLOSSOM\",-25;\n         bonus2 bSkillUseSP,\"WM_SEVERE_RAINSTORM\",-25;\n      }\n   }\n}\nif (.@g>=ENCHANTGRADE_D) {\n   bonus bPAtk,10;\n   if (.@g>=ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"TR_ROSEBLOSSOM\",10;\n      bonus2 bSkillAtk,\"TR_ROSEBLOSSOM_ATK\",10;\n      bonus2 bSkillAtk,\"WM_SEVERE_RAINSTORM_MELEE\",10;\n      if (.@g>=ENCHANTGRADE_B) {\n         bonus2 bAddEle,Ele_All,10;\n         if (.@g>=ENCHANTGRADE_A) {\n            bonus2 bSkillAtk,\"TR_ROSEBLOSSOM\",10;\n            bonus2 bSkillAtk,\"TR_ROSEBLOSSOM_ATK\",10;\n            bonus2 bSkillAtk,\"WM_SEVERE_RAINSTORM_MELEE\",10;\n         }\n      }\n   }\n}\n"
+    },
+    "Wicked_Cross": {
+      "Id": 590036,
+      "AegisName": "Wicked_Cross",
+      "Name": "Wicked Cross",
+      "Type": "Weapon",
+      "SubType": "Mace",
+      "Weight": 1400,
+      "Attack": 150,
+      "MagicAttack": 230,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Priest": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bUnbreakableWeapon;\nbonus2 bSkillAtk,\"CD_FRAMEN\",7*(.@r/2);\nbonus bHealPower,6*(.@r/2);\nbonus2 bSkillAtk,\"CD_ARBITRIUM\",7*(.@r/3);\n/* bonus2 bSkillAtk,\"CD_ARBITRIUM_ATK\",7*(.@r/3); undefined on official? */\nbonus2 bMagicAtkEle,Ele_All,3*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bSpl,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"CD_FRAMEN\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bSMatk,2;\n      }\n   }\n}\n"
+    },
+    "F_Ein_1HHAMMER": {
+      "Id": 590049,
+      "AegisName": "F_Ein_1HHAMMER",
+      "Name": "Flush Rubber Hammer",
+      "Type": "Weapon",
+      "SubType": "Mace",
+      "Weight": 1900,
+      "Attack": 170,
+      "MagicAttack": 210,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Priest": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bUnbreakableWeapon;\nbonus bMatkRate,10;\nbonus bHealPower,15;\nbonus2 bSkillAtk,\"CD_ARBITRIUM\",20;\nbonus2 bSkillAtk,\"CD_ARBITRIUM_ATK\",20;\nbonus2 bSkillAtk,\"AB_ADORAMUS\",20;\nif (.@r>=7) {\n   bonus2 bMagicAtkEle,Ele_Holy,10;\n   bonus bVariableCastrate,-10;\n   if (.@r>=9) {\n      bonus2 bMagicAddSize,Size_All,15;\n      bonus2 bSkillAtk,\"CD_ARBITRIUM\",10;\n      bonus2 bSkillAtk,\"CD_ARBITRIUM_ATK\",10;\n      bonus2 bSkillAtk,\"AB_ADORAMUS\",15;\n      bonus2 bSkillUseSP,\"CD_ARBITRIUM\",-25;\n      bonus2 bSkillUseSP,\"AB_ADORAMUS\",-25;\n      if (.@r>=11) {\n         bonus bDelayrate,-15;\n         bonus2 bSkillAtk,\"CD_ARBITRIUM\",10;\n         bonus2 bSkillAtk,\"CD_ARBITRIUM_ATK\",10;\n         bonus2 bSkillAtk,\"AB_ADORAMUS\",10;\n         bonus2 bSkillUseSP,\"CD_ARBITRIUM\",-25;\n         bonus2 bSkillUseSP,\"AB_ADORAMUS\",-25;\n      }\n   }\n}\nif (.@g>=ENCHANTGRADE_D) {\n   bonus bSMatk,10;\n   if (.@g>=ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"CD_ARBITRIUM\",10;\n      bonus2 bSkillAtk,\"CD_ARBITRIUM_ATK\",10;\n      bonus2 bSkillAtk,\"AB_ADORAMUS\",10;\n      if (.@g>=ENCHANTGRADE_B) {\n         bonus2 bMagicAddEle,Ele_All,10;\n         if (.@g>=ENCHANTGRADE_A) {\n            bonus2 bSkillAtk,\"CD_ARBITRIUM\",10;\n            bonus2 bSkillAtk,\"CD_ARBITRIUM_ATK\",10;\n            bonus2 bSkillAtk,\"AB_ADORAMUS\",10;\n         }\n      }\n   }\n}\n"
+    },
+    "F_Ein_BHSWORD": {
+      "Id": 600031,
+      "AegisName": "F_Ein_BHSWORD",
+      "Name": "Flush Claw Sword",
+      "Type": "Weapon",
+      "SubType": "2hSword",
+      "Weight": 3500,
+      "Attack": 320,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Knight": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bCritical,10;\nbonus bAtkRate,15;\nbonus2 bSkillAtk,\"DK_STORMSLASH\",20;\nif (.@r>=7) {\n   bonus bCritAtkRate,25;\n   bonus bAspdRate,15;\n   if (.@r>=9) {\n      bonus2 bAddSize,Size_All,20;\n      bonus bCritAtkRate,15;\n      bonus2 bSkillAtk,\"DK_STORMSLASH\",10;\n      bonus2 bSkillUseSP,\"DK_STORMSLASH\",-15;\n      if (.@r>=11) {\n         bonus bDelayrate,-15;\n         bonus bCritical,10;\n         bonus2 bSkillAtk,\"DK_STORMSLASH\",10;\n         bonus2 bSkillUseSP,\"DK_STORMSLASH\",-15;\n      }\n   }\n}\nif (.@g>=ENCHANTGRADE_D) {\n   bonus bPAtk,10;\n   if (.@g>=ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"DK_STORMSLASH\",10;\n      if (.@g>=ENCHANTGRADE_B) {\n         bonus2 bAddEle,Ele_All,10;\n         if (.@g>=ENCHANTGRADE_A) {\n            bonus2 bSkillAtk,\"DK_STORMSLASH\",10;\n         }\n      }\n   }\n}\n"
+    },
+    "Wicked_Katar": {
+      "Id": 610035,
+      "AegisName": "Wicked_Katar",
+      "Name": "Wicked Katar",
+      "Type": "Weapon",
+      "SubType": "Katar",
+      "Weight": 1900,
+      "Attack": 280,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Assassin": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus2 bSkillAtk,\"SHC_IMPACT_CRATER\",6*(.@r/2);\nbonus2 bSkillAtk,\"SHC_SAVAGE_IMPACT\",7*(.@r/3);\nbonus bShortAtkRate,3*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bPow,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"SHC_IMPACT_CRATER\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,2;\n      }\n   }\n}\n"
+    },
+    "F_Ein_BHKATAR": {
+      "Id": 610042,
+      "AegisName": "F_Ein_BHKATAR",
+      "Name": "Flush Bolt Crusher",
+      "Type": "Weapon",
+      "SubType": "Katar",
+      "Weight": 2000,
+      "Attack": 340,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Assassin": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bAtkRate,15;\nbonus2 bSkillAtk,\"SHC_IMPACT_CRATER\",20;\nbonus2 bSkillAtk,\"GC_ROLLINGCUTTER\",20;\nif (.@r>=7) {\n   bonus bAspdRate,15;\n   bonus bBaseAtk,90;\n   if (.@r>=9) {\n      bonus2 bAddSize,Size_All,20;\n      bonus2 bSkillAtk,\"GC_ROLLINGCUTTER\",15;\n      bonus2 bSkillAtk,\"SHC_IMPACT_CRATER\",10;\n      bonus2 bSkillUseSP,\"GC_ROLLINGCUTTER\",-2;\n      bonus2 bSkillUseSP,\"SHC_IMPACT_CRATER\",-25;\n      if (.@r>=11) {\n         bonus bDelayrate,-15;\n         bonus2 bSkillAtk,\"SHC_IMPACT_CRATER\",10;\n         bonus2 bSkillAtk,\"GC_ROLLINGCUTTER\",10;\n         bonus2 bSkillUseSP,\"GC_ROLLINGCUTTER\",-2;\n         bonus2 bSkillUseSP,\"SHC_IMPACT_CRATER\",-25;\n      }\n   }\n}\nif (.@g>=ENCHANTGRADE_D) {\n   bonus bPAtk,10;\n   if (.@g>=ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"SHC_IMPACT_CRATER\",10;\n      bonus2 bSkillAtk,\"GC_ROLLINGCUTTER\",10;\n      if (.@g>=ENCHANTGRADE_B) {\n         bonus2 bAddEle,Ele_All,10;\n         if (.@g>=ENCHANTGRADE_A) {\n            bonus2 bSkillAtk,\"SHC_IMPACT_CRATER\",10;\n            bonus2 bSkillAtk,\"GC_ROLLINGCUTTER\",10;\n         }\n      }\n   }\n}\n"
+    },
+    "Wicked_Axe": {
+      "Id": 620016,
+      "AegisName": "Wicked_Axe",
+      "Name": "Wicked Axe",
+      "Type": "Weapon",
+      "SubType": "2hAxe",
+      "Weight": 3200,
+      "Attack": 300,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Blacksmith": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bUnbreakableWeapon;\nbonus2 bSkillAtk,\"MT_AXE_STOMP\",7*(.@r/2);\nbonus2 bSkillAtk,\"NC_AXETORNADO\",8*(.@r/3);\nbonus bShortAtkRate,3*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bPow,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"MT_AXE_STOMP\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,2;\n      }\n   }\n}\n"
+    },
+    "F_Ein_BHAXE": {
+      "Id": 620020,
+      "AegisName": "F_Ein_BHAXE",
+      "Name": "Flush Saw Axe",
+      "Type": "Weapon",
+      "SubType": "2hAxe",
+      "Weight": 5000,
+      "Attack": 370,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Blacksmith": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bAtkRate,15;\nbonus bUnbreakableWeapon;\nbonus2 bSkillAtk,\"MT_SPARK_BLASTER\",20;\nbonus2 bSkillAtk,\"NC_ARMSCANNON\",20;\nif (.@r>=7) {\n   bonus bAspdRate,15;\n   bonus bBaseAtk,90;\n   if (.@r>=9) {\n      bonus2 bAddSize,Size_All,20;\n      bonus bLongAtkRate,15;\n      bonus2 bSkillAtk,\"MT_SPARK_BLASTER\",10;\n      bonus2 bSkillUseSP,\"MT_SPARK_BLASTER\",-25;\n      bonus2 bSkillUseSP,\"NC_ARMSCANNON\",-25;\n      if (.@r>=11) {\n         bonus bDelayrate,-15;\n         bonus2 bSkillAtk,\"MT_SPARK_BLASTER\",10;\n         bonus2 bSkillAtk,\"NC_ARMSCANNON\",10;\n         bonus2 bSkillUseSP,\"MT_SPARK_BLASTER\",-25;\n         bonus2 bSkillUseSP,\"NC_ARMSCANNON\",-25;\n      }\n   }\n}\nif (.@g>=ENCHANTGRADE_D) {\n   bonus bPAtk,10;\n   if (.@g>=ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"MT_SPARK_BLASTER\",10;\n      bonus2 bSkillAtk,\"NC_ARMSCANNON\",10;\n      if (.@g>=ENCHANTGRADE_B) {\n         bonus2 bAddEle,Ele_All,10;\n         if (.@g>=ENCHANTGRADE_A) {\n            bonus2 bSkillAtk,\"MT_SPARK_BLASTER\",10;\n            bonus2 bSkillAtk,\"NC_ARMSCANNON\",10;\n         }\n      }\n   }\n}\n"
+    },
+    "Solid_Staff": {
+      "Id": 640031,
+      "AegisName": "Solid_Staff",
+      "Name": "Solid Staff",
+      "Type": "Weapon",
+      "SubType": "2hStaff",
+      "Weight": 2200,
+      "Attack": 150,
+      "MagicAttack": 290,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Wizard": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bUnbreakableWeapon;\nbonus2 bSkillAtk,\"AG_CRIMSON_ARROW\",6*(.@r/2);\nbonus2 bSkillAtk,\"AG_CRIMSON_ARROW_ATK\",6*(.@r/2);\nbonus2 bSkillAtk,\"AG_FROZEN_SLASH\",6*(.@r/2);\nbonus2 bSkillAtk,\"AG_CRYSTAL_IMPACT\",5*(.@r/3);\nbonus2 bSkillAtk,\"AG_CRYSTAL_IMPACT_ATK\",5*(.@r/3);\nbonus2 bMagicAtkEle,Ele_All,3*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bSpl,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"AG_CRIMSON_ARROW\",10;\n      bonus2 bSkillAtk,\"AG_CRIMSON_ARROW_ATK\",10;\n      bonus2 bSkillAtk,\"AG_FROZEN_SLASH\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bSMatk,2;\n      }\n   }\n}\n"
+    },
+    "F_Ein_BHSTAFF": {
+      "Id": 640035,
+      "AegisName": "F_Ein_BHSTAFF",
+      "Name": "Flush Detecting Staff",
+      "Type": "Weapon",
+      "SubType": "2hStaff",
+      "Weight": 1200,
+      "Attack": 180,
+      "MagicAttack": 350,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "Wizard": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bUnbreakableWeapon;\nbonus bMatkRate,10;\nbonus2 bSkillAtk,\"AG_DESTRUCTIVE_HURRICANE\",20;\nbonus2 bSkillAtk,\"AG_CRIMSON_ARROW\",20;\nbonus2 bSkillAtk,\"AG_CRIMSON_ARROW_ATK\",20;\nbonus2 bSkillAtk,\"AG_STORM_CANNON\",20;\nbonus2 bSkillAtk,\"AG_ALL_BLOOM\",20;\nbonus2 bSkillAtk,\"AG_ALL_BLOOM_ATK\",20;\nbonus2 bSkillAtk,\"AG_ALL_BLOOM_ATK2\",20;\nif (.@r>=7) {\n   bonus bVariableCastrate,-15;\n   bonus bMatk,90;\n   if (.@r>=9) {\n      bonus2 bMagicAtkEle,Ele_Fire,15;\n      bonus2 bMagicAtkEle,Ele_Wind,15;\n      bonus2 bMagicAddSize,Size_All,20;\n      bonus2 bSkillAtk,\"AG_DESTRUCTIVE_HURRICANE\",10;\n      bonus2 bSkillAtk,\"AG_CRIMSON_ARROW\",10;\n      bonus2 bSkillAtk,\"AG_CRIMSON_ARROW_ATK\",10;\n      bonus2 bSkillAtk,\"AG_STORM_CANNON\",10;\n      bonus2 bSkillAtk,\"AG_ALL_BLOOM\",10;\n      bonus2 bSkillAtk,\"AG_ALL_BLOOM_ATK\",10;\n      bonus2 bSkillAtk,\"AG_ALL_BLOOM_ATK2\",10;\n      bonus2 bSkillUseSP,\"AG_DESTRUCTIVE_HURRICANE\",-25;\n      bonus2 bSkillUseSP,\"AG_CRIMSON_ARROW\",-25;\n      bonus2 bSkillUseSP,\"AG_STORM_CANNON\",-25;\n      bonus2 bSkillUseSP,\"AG_ALL_BLOOM\",-25;\n      if (.@r>=11) {\n         bonus bDelayrate,-15;\n         bonus2 bSkillAtk,\"AG_DESTRUCTIVE_HURRICANE\",10;\n         bonus2 bSkillAtk,\"AG_CRIMSON_ARROW\",10;\n         bonus2 bSkillAtk,\"AG_CRIMSON_ARROW_ATK\",10;\n         bonus2 bSkillAtk,\"AG_STORM_CANNON\",10;\n         bonus2 bSkillAtk,\"AG_ALL_BLOOM\",10;\n         bonus2 bSkillAtk,\"AG_ALL_BLOOM_ATK\",10;\n         bonus2 bSkillAtk,\"AG_ALL_BLOOM_ATK2\",10;\n         bonus2 bSkillUseSP,\"AG_DESTRUCTIVE_HURRICANE\",-25;\n         bonus2 bSkillUseSP,\"AG_CRIMSON_ARROW\",-25;\n         bonus2 bSkillUseSP,\"AG_STORM_CANNON\",-25;\n         bonus2 bSkillUseSP,\"AG_ALL_BLOOM\",-25;\n      }\n   }\n}\nif (.@g>=ENCHANTGRADE_D) {\n   bonus bSMatk,10;\n   if (.@g>=ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"AG_DESTRUCTIVE_HURRICANE\",10;\n      bonus2 bSkillAtk,\"AG_CRIMSON_ARROW\",10;\n      bonus2 bSkillAtk,\"AG_CRIMSON_ARROW_ATK\",10;\n      bonus2 bSkillAtk,\"AG_STORM_CANNON\",10;\n      bonus2 bSkillAtk,\"AG_ALL_BLOOM\",10;\n      bonus2 bSkillAtk,\"AG_ALL_BLOOM_ATK\",10;\n      bonus2 bSkillAtk,\"AG_ALL_BLOOM_ATK2\",10;\n      if (.@g>=ENCHANTGRADE_B) {\n         bonus2 bMagicAddEle,Ele_All,10;\n         if (.@g>=ENCHANTGRADE_A) {\n            bonus2 bSkillAtk,\"AG_DESTRUCTIVE_HURRICANE\",10;\n            bonus2 bSkillAtk,\"AG_CRIMSON_ARROW\",10;\n            bonus2 bSkillAtk,\"AG_CRIMSON_ARROW_ATK\",10;\n            bonus2 bSkillAtk,\"AG_STORM_CANNON\",10;\n            bonus2 bSkillAtk,\"AG_ALL_BLOOM\",10;\n            bonus2 bSkillAtk,\"AG_ALL_BLOOM_ATK\",10;\n            bonus2 bSkillAtk,\"AG_ALL_BLOOM_ATK2\",10;\n         }\n      }\n   }\n}\n"
+    },
+    "Precision_Fuuma": {
+      "Id": 650019,
+      "AegisName": "Precision_Fuuma",
+      "Name": "Precision Slasher",
+      "Type": "Weapon",
+      "SubType": "Huuma",
+      "Weight": 2300,
+      "Attack": 360,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "KagerouOboro": true
+      },
+      "Classes": {
+        "Third": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": "bonus bUnbreakableWeapon;\n.@r = getrefine();\n.@g = getenchantgrade();\nbonus2 bSkillAtk,\"SS_FUUMASHOUAKU\",6*(.@r/2);\nbonus2 bSkillAtk,\"SS_FUUMAKOUCHIKU\",8*(.@r/3);\nbonus bLongAtkRate,4*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bPow,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"SS_FUUMASHOUAKU\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,2;\n      }\n   }\n}\n"
+    },
+    "F_Ein_BHHuuma": {
+      "Id": 650029,
+      "AegisName": "F_Ein_BHHuuma",
+      "Name": "Flush Grinder Huuma Shuriken",
+      "Type": "Weapon",
+      "SubType": "Huuma",
+      "Weight": 1800,
+      "Attack": 300,
+      "Range": 1,
+      "Slots": 2,
+      "Jobs": {
+        "KagerouOboro": true
+      },
+      "Classes": {
+        "Third": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bAtkRate,15;\nbonus bUnbreakableWeapon;\nbonus2 bSkillAtk,\"SS_FUUMAKOUCHIKU\",20;\nbonus2 bSkillAtk,\"KO_HUUMARANKA\",20;\nif (.@r>=7) {\n   bonus bVariableCastrate,-15;\n   bonus bBaseAtk,90;\n   if (.@r>=9) {\n      bonus2 bAddSize,Size_All,20;\n      bonus2 bSkillAtk,\"SS_FUUMAKOUCHIKU\",10;\n      bonus2 bSkillAtk,\"KO_HUUMARANKA\",20;\n      bonus2 bSkillUseSP,\"SS_FUUMAKOUCHIKU\",-25;\n      bonus2 bSkillUseSP,\"KO_HUUMARANKA\",-25;\n      if (.@r>=11) {\n         bonus bDelayrate,-15;\n         bonus2 bSkillCooldown,\"KO_HUUMARANKA\",-1000;\n         bonus2 bSkillAtk,\"SS_FUUMAKOUCHIKU\",10;\n         bonus2 bSkillUseSP,\"SS_FUUMAKOUCHIKU\",-25;\n         bonus2 bSkillUseSP,\"KO_HUUMARANKA\",-25;\n      }\n   }\n}\nif (.@g>=ENCHANTGRADE_D) {\n   bonus bPAtk,10;\n   if (.@g>=ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"SS_FUUMAKOUCHIKU\",10;\n      bonus2 bSkillAtk,\"KO_HUUMARANKA\",10;\n      if (.@g>=ENCHANTGRADE_B) {\n         bonus2 bAddEle,Ele_All,10;\n         if (.@g>=ENCHANTGRADE_A) {\n            bonus2 bSkillAtk,\"SS_FUUMAKOUCHIKU\",10;\n            bonus2 bSkillAtk,\"KO_HUUMARANKA\",10;\n         }\n      }\n   }\n}\n"
+    },
+    "Precision_Bow": {
+      "Id": 700050,
+      "AegisName": "Precision_Bow",
+      "Name": "Precision Bow",
+      "Type": "Weapon",
+      "SubType": "Bow",
+      "Weight": 1800,
+      "Attack": 230,
+      "Range": 5,
+      "Slots": 2,
+      "Jobs": {
+        "Hunter": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus2 bSkillAtk,\"WH_GALESTORM\",7*(.@r/2);\nbonus2 bSkillAtk,\"RA_ARROWSTORM\",10*(.@r/3);\nbonus bLongAtkRate,4*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bCon,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"WH_GALESTORM\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,2;\n      }\n   }\n}\n"
+    },
+    "F_Ein_BHBOW": {
+      "Id": 700060,
+      "AegisName": "F_Ein_BHBOW",
+      "Name": "Flush Bolt Shooter",
+      "Type": "Weapon",
+      "SubType": "Bow",
+      "Weight": 1700,
+      "Attack": 240,
+      "Range": 5,
+      "Slots": 2,
+      "Jobs": {
+        "Hunter": true
+      },
+      "Classes": {
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bAtkRate,15;\nbonus bUnbreakableWeapon;\nbonus2 bSkillAtk,\"WH_GALESTORM\",20;\nbonus2 bSkillAtk,\"RA_AIMEDBOLT\",20;\nif (.@r>=7) {\n   bonus bVariableCastrate,-15;\n   bonus bBaseAtk,90;\n   if (.@r>=9) {\n      bonus2 bAddSize,Size_All,20;\n      bonus2 bSkillAtk,\"WH_GALESTORM\",10;\n      bonus2 bSkillAtk,\"RA_AIMEDBOLT\",15;\n      bonus2 bSkillUseSP,\"WH_GALESTORM\",-20;\n      bonus2 bSkillUseSP,\"RA_AIMEDBOLT\",-20;\n      if (.@r>=11) {\n         bonus bDelayrate,-15;\n         bonus2 bSkillAtk,\"WH_GALESTORM\",10;\n         bonus2 bSkillAtk,\"RA_AIMEDBOLT\",10;\n         bonus2 bSkillUseSP,\"WH_GALESTORM\",-20;\n         bonus2 bSkillUseSP,\"RA_AIMEDBOLT\",-20;\n      }\n   }\n}\nif (.@g>=ENCHANTGRADE_D) {\n   bonus bPAtk,10;\n   if (.@g>=ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"WH_GALESTORM\",10;\n      bonus2 bSkillAtk,\"RA_AIMEDBOLT\",10;\n      if (.@g>=ENCHANTGRADE_B) {\n         bonus2 bAddEle,Ele_All,10;\n         if (.@g>=ENCHANTGRADE_A) {\n            bonus2 bSkillAtk,\"WH_GALESTORM\",10;\n            bonus2 bSkillAtk,\"RA_AIMEDBOLT\",10;\n         }\n      }\n   }\n}\n"
+    },
+    "Precision_Pistol": {
+      "Id": 800009,
+      "AegisName": "Precision_Pistol",
+      "Name": "Precision Pistol",
+      "Type": "Weapon",
+      "SubType": "Revolver",
+      "Weight": 1400,
+      "Attack": 250,
+      "Range": 7,
+      "Slots": 2,
+      "Jobs": {
+        "Rebellion": true
+      },
+      "Classes": {
+        "Third": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus2 bSkillAtk,\"NW_ONLY_ONE_BULLET\",7*(.@r/2);\nbonus2 bSkillAtk,\"RL_FIREDANCE\",10*(.@r/3);\nbonus bLongAtkRate,4*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bCon,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"NW_ONLY_ONE_BULLET\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,2;\n      }\n   }\n}\n"
+    },
+    "F_Ein_1HGUN": {
+      "Id": 800016,
+      "AegisName": "F_Ein_1HGUN",
+      "Name": "Flush Bolt Revolver",
+      "Type": "Weapon",
+      "SubType": "Revolver",
+      "Weight": 1800,
+      "Attack": 220,
+      "Range": 7,
+      "Slots": 2,
+      "Jobs": {
+        "Rebellion": true
+      },
+      "Classes": {
+        "Third": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 250,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bLongAtkRate,15;\nbonus2 bSkillAtk,\"NW_ONLY_ONE_BULLET\",20;\nbonus2 bSkillAtk,\"RL_FIREDANCE\",20;\nif (.@r>=7) {\n   bonus bAspdRate,15;\n   bonus bBaseAtk,90;\n   if (.@r>=9) {\n      bonus2 bAddSize,Size_All,20;\n      bonus2 bSkillAtk,\"NW_ONLY_ONE_BULLET\",10;\n      bonus2 bSkillAtk,\"RL_FIREDANCE\",20;\n      bonus2 bSkillUseSP,\"NW_ONLY_ONE_BULLET\",-20;\n      bonus2 bSkillUseSP,\"RL_FIREDANCE\",-20;\n      if (.@r>=11) {\n         bonus bDelayrate,-15;\n         bonus2 bSkillAtk,\"NW_ONLY_ONE_BULLET\",10;\n         bonus2 bSkillAtk,\"RL_FIREDANCE\",10;\n         bonus2 bSkillUseSP,\"NW_ONLY_ONE_BULLET\",-20;\n         bonus2 bSkillUseSP,\"RL_FIREDANCE\",-20;\n      }\n   }\n}\nif (.@g>=ENCHANTGRADE_D) {\n   bonus bPAtk,10;\n   if (.@g>=ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"NW_ONLY_ONE_BULLET\",10;\n      bonus2 bSkillAtk,\"RL_FIREDANCE\",10;\n      if (.@g>=ENCHANTGRADE_B) {\n         bonus2 bAddEle,Ele_All,10;\n         if (.@g>=ENCHANTGRADE_A) {\n            bonus2 bSkillAtk,\"NW_ONLY_ONE_BULLET\",10;\n            bonus2 bSkillAtk,\"RL_FIREDANCE\",10;\n         }\n      }\n   }\n}\n"
+    },
+    "Precision_Rifle": {
+      "Id": 810005,
+      "AegisName": "Precision_Rifle",
+      "Name": "Precision Piercer",
+      "Type": "Weapon",
+      "SubType": "Rifle",
+      "Weight": 1800,
+      "Attack": 300,
+      "Range": 9,
+      "Slots": 2,
+      "Jobs": {
+        "Rebellion": true
+      },
+      "Classes": {
+        "Third": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus2 bSkillAtk,\"NW_SPIRAL_SHOOTING\",7*(.@r/2);\nbonus2 bSkillAtk,\"RL_HAMMER_OF_GOD\",10*(.@r/3);\nbonus bLongAtkRate,4*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bCon,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"NW_SPIRAL_SHOOTING\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,2;\n      }\n   }\n}\n"
+    },
+    "Precision_Shotgun": {
+      "Id": 820004,
+      "AegisName": "Precision_Shotgun",
+      "Name": "Precision Shatter",
+      "Type": "Weapon",
+      "SubType": "Shotgun",
+      "Weight": 2200,
+      "Attack": 330,
+      "Range": 9,
+      "Slots": 2,
+      "Jobs": {
+        "Rebellion": true
+      },
+      "Classes": {
+        "Third": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bSplashRange,1;\nbonus2 bSkillAtk,\"NW_THE_VIGILANTE_AT_NIGHT\",7*(.@r/2);\nbonus2 bSkillAtk,\"RL_BANISHING_BUSTER\",10*(.@r/3);\nbonus bLongAtkRate,4*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bCon,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"NW_THE_VIGILANTE_AT_NIGHT\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,2;\n      }\n   }\n}\n"
+    },
+    "Precision_Gatling": {
+      "Id": 830008,
+      "AegisName": "Precision_Gatling",
+      "Name": "Precision Splatter",
+      "Type": "Weapon",
+      "SubType": "Gatling",
+      "Weight": 2600,
+      "Attack": 290,
+      "Range": 9,
+      "Slots": 2,
+      "Jobs": {
+        "Rebellion": true
+      },
+      "Classes": {
+        "Third": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus2 bSkillAtk,\"NW_MAGAZINE_FOR_ONE\",7*(.@r/2);\nbonus2 bSkillAtk,\"RL_R_TRIP\",10*(.@r/3);\nbonus bLongAtkRate,4*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bCon,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"NW_MAGAZINE_FOR_ONE\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,2;\n      }\n   }\n}\n"
+    },
+    "Precision_Grenade": {
+      "Id": 840004,
+      "AegisName": "Precision_Grenade",
+      "Name": "Precision Bomber",
+      "Type": "Weapon",
+      "SubType": "Grenade",
+      "Weight": 3300,
+      "Attack": 370,
+      "Range": 9,
+      "Slots": 2,
+      "Jobs": {
+        "Rebellion": true
+      },
+      "Classes": {
+        "Third": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 5,
+      "EquipLevelMin": 220,
+      "Refineable": true,
+      "Gradable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 1,
+      "category": "equipment",
+      "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus2 bSkillAtk,\"NW_WILD_FIRE\",7*(.@r/2);\nbonus2 bSkillAtk,\"RL_H_MINE\",10*(.@r/3);\nbonus bLongAtkRate,4*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bCon,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"NW_WILD_FIRE\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,2;\n      }\n   }\n}\n"
     }
   },
   "recoveryGroup": [

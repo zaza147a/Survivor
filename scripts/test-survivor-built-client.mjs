@@ -1396,6 +1396,17 @@ function verifyStartingCombatAndMonsterStats() {
       q.survivorDropMonsterLoot({dropPickup:(...drop)=>pickups.push(drop)},
         {x:0,y:0,def:{id:nativeId}},original,()=>0);
       available=new Set(pickups.filter(drop=>drop[0]==="card").map(drop=>drop[4]));
+      if(original.MineWeapons){
+        for(const [i,key] of original.MineWeapons.entries()){
+          let roll=0;
+          const rng=()=>[0,(i+.5)/original.MineWeapons.length][roll++]??.999999;
+          const picked=[];
+          q.survivorDropMonsterLoot({dropPickup:(...d)=>picked.push(d)},{x:0,y:0,def:{id:nativeId}},original,rng);
+          assert.deepEqual(picked.filter(d=>d[0]==="loot").map(d=>d[4]),[key]);
+          pickups.push(...picked);
+          equipmentSources.set(key,new Set([nativeId]));
+        }
+      }
       assert.deepEqual(new Set(q.survivorDropPreview(nativeId).equipment),new Set(pickups.filter(d=>d[0]==="loot").map(d=>d[4])),nativeId);
       for (const drop of [...original.Drops,...original.MvpDrops]) {
         const item = items[drop.Item];
@@ -1460,7 +1471,7 @@ function verifyStartingCombatAndMonsterStats() {
       const def=q.Ae[id], minimum=starters.has(id)?1:q.survivorOriginalEquipment[id].EquipLevelMin??1;
       const wearer=forms.find(c=>q.Ao({...c,level:999},def));
       const original=q.survivorOriginalEquipment[id]??{};
-      const locked=id===500007||original.Jobs?.Summoner&&Object.keys(original.Jobs).every(j=>["Summoner","Spirit_Handler"].includes(j))||original.Classes?.All_Third&&!original.Classes.Normal&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["All","Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","StarGladiator"].includes(job));
+      const locked=original.WeaponLevel===5&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","StarGladiator"].includes(job))||id===500007||original.Jobs?.Summoner&&Object.keys(original.Jobs).every(j=>["Summoner","Spirit_Handler"].includes(j))||original.Classes?.All_Third&&!original.Classes.Normal&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["All","Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","StarGladiator"].includes(job));
       if(locked||[1147,1925,1148,1648,1690,1694,1972,2004,2521,5119,5125].includes(id)){
         assert.equal(wearer,undefined,"unavailable job bypass "+id);continue;
       }
@@ -1669,7 +1680,7 @@ function verifyStartingCombatAndMonsterStats() {
     const noSlot=[];
     const review=JSON.parse(readFileSync(new URL("./survivor-card-review.json",import.meta.url)));
     const catalogCards=Object.keys(manifest.cards).map(Number);
-    const collection=new Set([4010,4100,4134,4165,4167,4180,4274,4584,27162,27350,27352,27104,27180,4359,4361,4641,4663,4667,4648,4647,4650,27025,4603,4534,4592,27151,27305,27182,300078,300099,4697,27020,300100,4636,27106,27327,31023,4610,31026]);
+    const collection=new Set([300006,4010,4100,4134,4165,4167,4180,4274,4584,27162,27350,27352,27104,27180,4359,4361,4641,4663,4667,4648,4647,4650,27025,4603,4534,4592,27151,27305,27182,300078,300099,4697,27020,300100,4636,27106,27327,31023,4610,31026]);
     assert.deepEqual(new Set(Object.keys(review).filter(id=>review[id].collection).map(Number)),collection);
     const cheapWeapons=[600008,700008].map(id=>({id,quality:0}));
     for(const {id} of cheapWeapons){
@@ -1733,7 +1744,8 @@ function verifyStartingCombatAndMonsterStats() {
       assert.doesNotMatch(entry.description.join(" "),/(?<!A)SP(?!D|L)|未全數實裝/i,String(card));
       const item=gear(id),wearer={inventory:[item],cards:{[card]:1}};
       if(collection.has(card)){
-        assert.deepEqual(entry.description,["目前無可用效果"]);
+        if(card===300006)assert.match(entry.description.join(" "),/超自然波.*尚未開放/);
+        else assert.deepEqual(entry.description,["目前無可用效果"]);
         assert.ok(q.vb(wearer,item.uid,0,card));
         assert.equal(wearer.cards[card],1);
         assert.equal(item.cards[0],null);
@@ -3918,7 +3930,7 @@ function verifyIncomingHp(){
   }finally{
     for(const id of fixtures)delete q.survivorMonsterMapping[id];
   }
-  assert.equal(melee+ranged+passive,593);
+  assert.equal(melee+ranged+passive,601);
   assert.ok(melee>0&&ranged>0);
   console.log("ORDINARY_HP_OK",{melee,ranged,passive});
   game.survivorEnergyCoatUntil=0;
@@ -4119,7 +4131,7 @@ function verifyExpeditionFinales() {
         if(actual)assert.equal(actual.weight,count,map.id+"/"+mid);
         else assert.ok([...map.bosses,...map.mvps].some(id=>q.survivorMonsterMapping[id]===Number(mid)),map.id+"/"+mid);
         const mob=Object.values(wiki.mobs).find(m=>m.num===Number(mid));
-        assert.equal(mob.drops.some(drop=>drop.type==="cards"&&drop.rate>0),![1078, 1079, 1080, 1081, 1082, 1083, 1084, 1085, 1185, 2481, 1289, 1738, 1789, 1917, 1918, 1919, 1920, 2281, 2282, 2283, 2284, 2285, 2286, 2287, 2314, 2404, 2405, 2415, 2416, 2417, 2421, 2422, 2423, 2441, 2442, 2477, 2478, 2479, 3026, 3153, 3154, 3155, 3156, 3795, 20630, 20637].includes(Number(mid)),mid);
+        assert.equal(mob.drops.some(drop=>drop.type==="cards"&&drop.rate>0),![1078, 1079, 1080, 1081, 1082, 1083, 1084, 1085, 1185, 2481, 1289, 1738, 1789, 1917, 1918, 1919, 1920, 2281, 2282, 2283, 2284, 2285, 2286, 2287, 2314, 2404, 2405, 2415, 2416, 2417, 2421, 2422, 2423, 2441, 2442, 2477, 2478, 2479, 3026, 3153, 3154, 3155, 3156, 3795, 20600, 20630, 20637].includes(Number(mid)),mid);
       }
       assert.deepEqual(row.normal,map.monsters.map(m=>m.id));
       assert.deepEqual(row.finals,q.sourceMapFinalCandidates(map));

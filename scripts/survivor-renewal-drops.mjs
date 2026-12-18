@@ -46,6 +46,15 @@ export const equipmentDropRate=rate=>Math.min(10000,Math.max(0,rate??0)*10);
 export function rollRenewalDrops(monster,items,{rng=Math.random,mvpReward=false,dropBonus=0,artifactDrop=0,capsuleFactor=1}={}){
   const out={zeny:0,equipment:[],cards:[],materials:[],unresolved:[]};
   const mvp=monster.Modes?.Mvp===true;
+  // One pool roll per defeat. Its rate is already the in-game rate.
+  const pool=monster.MineWeapons??monster.MinePlans;
+  if(pool?.length){
+    const bonus=Math.min(2,Math.max(0,dropBonus)+Math.max(0,artifactDrop));
+    if(rng()<.005*capsuleFactor*(1+bonus)){
+      const key=pool[Math.floor(rng()*pool.length)];
+      (monster.MineWeapons?out.equipment:out.materials).push(key);
+    }
+  }
   const seenCards=new Set();
   for(const drop of [...(monster.Drops??[]),...(mvpReward&&mvp?(monster.MvpDrops??[]):[])]){
     const item=items[drop.Item];

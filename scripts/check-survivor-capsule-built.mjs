@@ -113,6 +113,20 @@ export function verifyCapsuleGear(q){
     c.equipped={};
     assert.ok(!q.K5(c).ext.renewalLoadout.capsuleProcs?.votum);
   }
+  {
+    const c=q.survivorPreviewCharacter("rogue");
+    Object.assign(c,{level:265,upperJob:"abyss_chaser",advanced:true,rebirthJob:"rogue",rebirths:1,jobLevel:60,priorJobLevel:70,equipped:{},inventory:[]});
+    wear(c,510051,12,[null,null]);
+    c.inventory[0].equipmentGrade="B";
+    assert.ok(q.Ao(c,q.Ae[510051]));
+    assert.ok(!q.Ao({...c,upperJob:"shadow_chaser"},q.Ae[510051]));
+    const load=q.K5(c).ext.renewalLoadout;
+    assert.equal(load.skillWeapons.skills.ABC_ABYSS_SQUARE,52);
+    assert.equal(load.skillWeapons.skills.ABC_FROM_THE_ABYSS,40);
+    assert.equal(load.affinityRates.magicAttackElement.all,9);
+    assert.ok(load.bonuses.aspdRate>=21);
+    console.log("CLOCK_DAGGER_OK");
+  }
   assert.equal(q.baseGear.length,59);
   assert.equal(Object.keys(expected).length,59);
   assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),...ltGear.map(x=>x.id),400980,510192,420323].sort());

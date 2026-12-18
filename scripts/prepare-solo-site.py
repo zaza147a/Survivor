@@ -128,6 +128,7 @@ def renewal_damage_engine(source):
 
 
 # Register drops independently of playable jobs.
+MINE_WEAPONS = json.loads((ROOT / "scripts/survivor-mine-weapons.json").read_text())
 MAP_ART = ROOT / "assets/ragx-map-items"
 MAP_IMAGES = json.loads((MAP_ART / "report.json").read_text())
 JOB_LABELS = {"swordsman": "劍士", "mage": "魔法師", "archer": "弓箭手", "acolyte": "服事",
@@ -417,6 +418,8 @@ function survivorChooseWaveMonster(game,pool){
     source = replace_once(source,"cards:W.runCards,","cards:W.runCards,raidDrops:W.raidDrops,raidFinal:W.script?.survivorRaid?.bosses.at(-1),")
     source = replace_once(source,"cards:a.runCards,","cards:a.runCards,raidDrops:a.raidDrops,raidFinal:a.script?.survivorRaid?.bosses.at(-1),")
     source = replace_once(source,"this.runCards=[...e.runCards]","this.survivorRolls=e.survivorRolls,this.raidDrops=e.raidDrops?.slice(),this.runCards=[...e.runCards]")
+    raid["materials"].update({str(t["plan"]):t["material"] for t in MINE_WEAPONS.values() if "plan" in t})
+    source = "const survivorMineWeapons="+json.dumps(MINE_WEAPONS,ensure_ascii=False,separators=(",",":"))+";\n"+source
     source = "const survivorRaids=" + json.dumps(raid["routes"], ensure_ascii=False) + ",survivorRaidMaterials=" + json.dumps(raid["materials"], ensure_ascii=False) + ";\n" + source
     source = replace_once(source, 'if(t&&!s&&this.time-this.hostLag>=t.t){',
                           'if(t&&!s&&this.time-this.hostLag>=t.t&&(!this.script.survivorRaid||(!this.bosses.some(b=>!b.dead)&&(!this.nextBoss||this.mvpsKilled.includes(this.script.bosses[this.nextBoss-1].id))))){')
@@ -653,7 +656,9 @@ function survivorGearJobNames(def){
   if([400980,510192].includes(def.id))return ["深淵追跡者"];
   if(def.id===420323)return ["流氓系列"];
   const row=survivorOriginalEquipment[def.id];
-  if(row?.Jobs?.Summoner)return ["召喚師系（尚未開放）"];
+  if(row?.Jobs?.Spirit_Handler||row?.Jobs?.Summoner)return ["召喚師系（尚未開放）"];
+  if(row?.Jobs?.SuperNovice&&survivorMineWeapons[def.id])return ["超級初學者（尚未開放）"];
+  if(row?.Jobs?.KagerouOboro&&!row.Jobs.Ninja&&survivorMineWeapons[def.id])return ["忍者進階系（尚未開放）"];
   if([1148,2521,5119,5125,500007].includes(def.id))return ["初學者系（尚未開放）"];
   const special={rebellion:"反叛者（尚未開放）",novice:"初學者（尚未開放）",super_novice:"超級初學者（尚未開放）"};
   return [...new Set((def.jobs??[]).map(id=>special[id]??survivorJobLabels[id]??"未開放職業"))];
@@ -666,7 +671,11 @@ function survivorUnavailableGear(def,character){
   if(row?.Classes?.All_Third&&!row.Classes.Upper&&!row.Classes.Normal&&!character.upperJob&&!character.emperor)return "需三轉職業";
   if(row?.Classes?.Upper&&!row.Classes.Normal&&!advancedActive(character)&&!character.upperJob&&!character.emperor)return "需進階職業";
   if(row?.Jobs?.BardDancer&&Object.keys(row.Jobs).length===1&&!["bard","dancer"].includes(character.job))return "限吟遊詩人或舞孃系";
-  if(row?.Jobs?.Summoner)return "需召喚師系（尚未開放）";
+  if(row?.Jobs?.Summoner||row?.Jobs?.Spirit_Handler)return "需召喚師系（尚未開放）";
+  if(survivorMineWeapons[def.id]){
+    if(row.Jobs?.SuperNovice||row.Jobs?.KagerouOboro&&!row.Jobs?.Ninja||row.Jobs?.Rebellion&&!row.Jobs?.Gunslinger)return "需對應職業（尚未開放）";
+    if(row.WeaponLevel===5&&!Object.values(survivorUpperData).some(s=>s.tier===4&&s.owner===character.upperJob))return "需四轉職業";
+  }
   if([1148,2521,5119,5125,500007].includes(def.id))return "需初學者系（尚未開放）";
 }
 function survivorEquipReason(character,def){
@@ -1623,7 +1632,7 @@ const survivorSpecialDrops=[
 ];
 function survivorDropMonsterLoot(game,enemy,monster,rng=ge){
   const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng,mvpReward:true,dropBonus:game.stats?.ext?.runDrop,artifactDrop:game.stats?.ext?.artifactDrop,capsuleFactor:capsuleDropFactor(game.capsuleBuffs)});
-  if(drops.materials.length&&enemy.def.id.startsWith("raid_")){
+  if(drops.materials.length&&(monster.MinePlans||enemy.def.id.startsWith("raid_"))){
     for(const id of drops.materials)if(survivorRaidMaterials[id])(game.raidDrops??=[]).push(id);
   }
   drops.zeny+=renewalHuntingSpearDrop(monster,survivorOriginalDropItems,game.stats?.ext?.renewalLoadout?.equipmentIds,rng);
@@ -2472,7 +2481,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, '[...((O=Ae[s.id])==null?void 0:O.bonuses)??[],...ng(s.id,s.tier),...Vv(s.affixes)]', 'Vv(s.affixes)')
     # Inventory and hover cards share Ri with combat. The title already includes +N.
     source = replace_section(source, 'const e=wn(Ri({...a,affixes:[]}))', 'for(const s of a.cards)',
-                             'const e=[];if(capsuleNotes[a.itemId])e.push(survivorCapsuleDescription(a.itemId));if([400980,510192].includes(a.itemId)&&["A","B","C","D"].includes(a.equipmentGrade))e.push(frontierGradeText(a));else if(["A","B","C","D"].includes(a.equipmentGrade))e.push("<li>評級 "+a.equipmentGrade+"</li>");for(const bonus of Ri(a))e.push(`<li class="bon-affix">✧ ${Tc(bonus.text(1))}</li>`);')
+                             'const e=[];if(capsuleNotes[a.itemId]||survivorMineWeapons[a.itemId])e.push(survivorCapsuleDescription(a.itemId));if([400980,510192].includes(a.itemId)&&["A","B","C","D"].includes(a.equipmentGrade))e.push(frontierGradeText(a));else if(["A","B","C","D"].includes(a.equipmentGrade))e.push("<li>評級 "+a.equipmentGrade+"</li>");for(const bonus of Ri(a))e.push(`<li class="bon-affix">✧ ${Tc(bonus.text(1))}</li>`);')
     source = replace_once(source, ',o=[a.refine?d("Refinado +{n}: ×{m}",{n:a.refine,m:Qe(ed(a.refine),2)}):""].filter(Boolean)', '')
     source = replace_once(source, '${o.length?`<div class="muted">${o.join(" · ")}</div>`:""}', '')
     # Retire unused gear-score calculations and the old refine multiplier itself.
@@ -3881,7 +3890,7 @@ for (const [id, node] of Object.entries(Js)) {
     start = html.index('<!-- el Bibliotecario (wiki.ts)')
     end = html.index('<div id="smith"', start)
     html = html[:start] + html[end:]
-    html = replace_once(html, '<div class="ro-body smith-body">', '<div class="tabs" id="smith-tabs" role="group" aria-label="忽克連服務"><button class="tab-btn active" data-mode="refine">精煉</button><button class="tab-btn" data-mode="grade">評級</button><button class="tab-btn" data-mode="lt">LT 改造</button></div><div class="ro-body smith-body">')
+    html = replace_once(html, '<div class="ro-body smith-body">', '<div class="tabs" id="smith-tabs" role="group" aria-label="忽克連服務"><button class="tab-btn active" data-mode="refine">精煉</button><button class="tab-btn" data-mode="grade">評級</button><button class="tab-btn" data-mode="lt">LT 改造</button><button class="tab-btn" data-mode="mine">礦山</button></div><div class="ro-body smith-body">')
     html = replace_once(html, '<button class="sp-news-btn" id="wiki-btn" type="button">Wiki</button>',
                         '<a class="sp-news-btn sp-dl-btn" id="wiki-btn" href="./wiki.html" target="_blank" rel="noopener">Wiki</a>')
     html = html.replace('>Novedades<', '>最新消息<')
@@ -4299,6 +4308,8 @@ for (const [id, node] of Object.entries(Js)) {
             if missing:
                 description.append("尚未收錄搭配物，對應套裝效果暫無法啟用。" + "、".join(missing))
             description.append("特殊裝備，不分稀有度，不會自動販售。")
+        if str(item_id) in MINE_WEAPONS:
+            description.extend(MINE_WEAPONS[str(item_id)]["desc"].splitlines())
         if str(item_id) in regional_notes:
             description.append(regional_notes[str(item_id)])
         if str(item_id) not in capsule_info:

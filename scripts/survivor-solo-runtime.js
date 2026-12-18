@@ -969,7 +969,7 @@ function survivorMapIndex(all){
     if(!monsters.has(id)){
       const pool=survivorDropPreview(id);
       const names=[d(Xe[id].name),...pool.equipment.map(k=>survivorDropInfo(k,false).name),
-        ...pool.cards.map(k=>survivorDropInfo(k,true).name)];
+        ...pool.cards.map(k=>survivorDropInfo(k,true).name),...(pool.plans??[]).map(k=>survivorRaidMaterials[k])];
       monsters.set(id,names.map(name=>({name,key:survivorSearchKey(name)})));
     }
     return monsters.get(id);
@@ -1270,6 +1270,7 @@ function survivorDropIcons(ids){
   const icons=new Map();
   for(const id of ids){
     const pool=survivorDropPreview(id);
+    if(pool.plans)icons.set("plans",'<details><summary>增幅設計圖 · 合計 0.5%</summary>'+pool.plans.map(k=>jo(survivorRaidMaterials[k])).join("、")+'</details>');
     for(const card of [false,true])for(const key of card?pool.cards:pool.equipment){
       const tag=(card?"c":"e")+key;
       if(icons.has(tag))continue;
@@ -1660,5 +1661,5 @@ function survivorDropPreview(id){
   const monster=survivorMonsterCatalog[survivorMonsterMapping[id]];
   if(!monster)return {equipment:[],cards:[]};
   const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng:()=>0,mvpReward:true});
-  return {equipment:[...new Set(drops.equipment.filter(i=>Ae[i]))],cards:drops.cards.filter(i=>Zt[i])};
+  return {equipment:[...new Set([...drops.equipment,...(monster.MineWeapons??[])].filter(i=>Ae[i]))],cards:drops.cards.filter(i=>Zt[i]),plans:monster.MinePlans};
 }
