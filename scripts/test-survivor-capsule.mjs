@@ -563,7 +563,7 @@ test("independent shadow spells require learned rank 10 and landed physical hits
  assert.deepEqual(roll(11,9,0),[]);
  assert.deepEqual(roll(11,10,.05),[]);
  assert.deepEqual(roll(9,10,.049),["WL_HELLINFERNO","SO_DIAMONDDUST"]);
- assert.deepEqual(roll(11,10,0),["WL_HELLINFERNO","SO_DIAMONDDUST","WL_EARTHSTRAIN","WL_CHAINLIGHTNING"]);
+ assert.deepEqual(roll(11,10,0),["WL_HELLINFERNO","SO_DIAMONDDUST","SO_EARTHGRAVE","WL_CHAINLIGHTNING"]);
  for(const flags of [{survivorSecondary:true},{survivorEquipmentProc:true},{survivorRightLanded:false},{final:true},{survivorAttackKind:"magic"}])assert.deepEqual(roll(11,10,0,flags),[]);
 });
 test("wind ground boundary and independently expiring comet debuff",()=>{

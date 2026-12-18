@@ -547,7 +547,7 @@ export function verifyPrizeTriggers(q,app,events){
       }
       for(let i=0;i<110;i++){e.x=g.player.x+24;e.y=g.player.y;g.tick(1/30)}
       if(id===470095)assert.ok(e.capsuleMagicPoisonUntil>g.time);
-      const wanted={460030:["ro_cr_aciddemonstration","ro_gn_spore_explosion"],480175:["ro_wl_hellinferno","ro_so_diamonddust","ro_wl_earthstrain","ro_wl_chainlightning"],470095:["ro_wl_comet"],480070:["ro_pa_gospel"]};
+      const wanted={460030:["ro_cr_aciddemonstration","ro_gn_spore_explosion"],480175:["ro_wl_hellinferno","ro_so_diamonddust","ro_so_earthgrave","ro_wl_chainlightning"],470095:["ro_wl_comet"],480070:["ro_pa_gospel"]};
       for(const src of wanted[id]??[])assert.ok(saw.has(src),id+" missed "+src+" "+[...saw]);
       console.log("PRIZE_TRIGGER_OK",id,[...saw]);
     }finally{g.destroy()}

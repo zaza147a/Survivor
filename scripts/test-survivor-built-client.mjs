@@ -2775,7 +2775,8 @@ function verifyCopiedMagic(){
       game.time=0;enemy.x=game.player.x+26;enemy.y=game.player.y;game.rebuildGrid();
       const id=Object.keys(q.survivorRenewal).find(id=>q.survivorRenewal[id].key===key);
       assert.ok(id,key);
-      const option=q.survivorShadowOptions({...c,plagiarismSkill:id,reproduceSkill:null})[0];
+      const option=q.survivorShadowOptions(key==="WL_COMET"?{...c,plagiarismSkill:null,reproduceSkill:id}:{...c,plagiarismSkill:id,reproduceSkill:null})[0];
+      if(key==="WL_COMET"){assert.equal(option.rank,5);assert.equal(option.slot,"繁殖");assert.equal(q.survivorShadowOptions({...c,plagiarismSkill:id,reproduceSkill:null}).length,0)}
       assert.ok(option,key);
       hits.length=tasks.length=0;
       game.loadout.survivorShadowSpell=option;
@@ -5468,7 +5469,7 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
 const upperCatalog=JSON.parse(readFileSync(new URL("./survivor-upper.json",import.meta.url)));
 const upperIds=Object.values(upperCatalog).map(r=>r.id);
 const deferred=Object.values(JSON.parse(readFileSync(new URL("./survivor-deferred.json",import.meta.url))));
-assert.equal(new Set([...upperIds,...deferred.map(r=>r.id)]).size,267);
+assert.equal(new Set([...upperIds,...deferred.map(r=>r.id)]).size,268);
 for(const r of deferred)assert.equal(q.survivorRenewal[r.id],undefined);
 for(const {id,key,max} of Object.values(upperCatalog)){
   assert.equal(q.survivorRenewal[id]?.key,key);

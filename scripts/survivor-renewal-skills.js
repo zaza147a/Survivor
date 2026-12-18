@@ -1467,6 +1467,9 @@ async function survivorPreloadCombatEffects(loadout){
     ...Object.keys(loadout.survivorAttackRanks ?? {}),
     ...Object.keys(loadout.survivorSupportRanks ?? {}),
   ]));
+  if(loadout.survivorCapeFx)for(const id of ["str_thunderstorm","fx_grounddrift","str_wl_hellinferno_0","str_wl_hellinferno_1","str_wl_chainlightning_1","str_new_earthgrave","str_new_diamonddust"])assets.add(id);
+  if(loadout.survivorSupportRanks?.ro_abc_from_the_abyss)assets.add("str_abc_abyss_square_0");
+  if(assets.has("str_wl_comet_0"))assets.add("str_wl_comet_1");
   await Promise.allSettled([...assets].map(survivorPrepareArt));
   const sheets = [...assets].filter(fx=>re.sheets.has(fx));
   const strLoads = [...assets].filter(fx=>re.strs.has(fx)).map(async fx=>{
@@ -4304,7 +4307,7 @@ function survivorApplyRenewalDefinitions(registry) {
 
 // rAthena db/re IsAutoShadowSpell, restricted to registered copied spells.
 // Pandas 292be125 skill_select_menu and battle_weapon_attack exclude Holy Light and Magnus.
-const survivorShadowKeys=new Set("AL_HEAL MG_COLDBOLT MG_FIREBALL MG_FIREBOLT MG_FIREWALL MG_FROSTDIVER MG_LIGHTNINGBOLT MG_NAPALMBEAT MG_SOULSTRIKE MG_THUNDERSTORM WZ_EARTHSPIKE WZ_FIREPILLAR WZ_FROSTNOVA WZ_HEAVENDRIVE WZ_JUPITEL WZ_METEOR WZ_SIGHTRASHER WZ_STORMGUST WZ_VERMILION WZ_WATERBALL".split(" "));
+const survivorShadowKeys=new Set("WL_COMET AL_HEAL MG_COLDBOLT MG_FIREBALL MG_FIREBOLT MG_FIREWALL MG_FROSTDIVER MG_LIGHTNINGBOLT MG_NAPALMBEAT MG_SOULSTRIKE MG_THUNDERSTORM WZ_EARTHSPIKE WZ_FIREPILLAR WZ_FROSTNOVA WZ_HEAVENDRIVE WZ_JUPITEL WZ_METEOR WZ_SIGHTRASHER WZ_STORMGUST WZ_VERMILION WZ_WATERBALL".split(" "));
 function survivorShadowOptions(c){
  const level=c.roSkills?.ro_sc_autoshadowspell;
  if(c.job!=="rogue"||!Number.isInteger(level)||level<1||level>10||!advancedActive(c)||!upperRoutes.rogue.includes(c.upperJob))return [];

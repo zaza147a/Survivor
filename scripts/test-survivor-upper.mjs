@@ -40,6 +40,6 @@ for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
  const invalid=validateSkillAllocation(full,job,Object.fromEntries(fourthSkills.map(r=>[r.key,r.max])),{[fourth]:60},275);
  if(fourthSkills.reduce((n,r)=>n+r.max,0)>59)assert.ok(invalid.errors.some(e=>e.reason==="points"&&e.job===fourth));
 }
-assert.deepEqual(checked,new Set(Object.keys(rows)));
+assert.deepEqual(checked,new Set(Object.keys(rows).filter(k=>k!=="WL_COMET")));
 assert.equal(count,262);
 console.log('Checked',count,'route-specific skill paths');

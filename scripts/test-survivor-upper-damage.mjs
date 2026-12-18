@@ -101,6 +101,7 @@ const references=new Set(Object.keys(expected).map(id=>id.split("(")[0]));
 // Compute fixture percentages separately from the skill dispatcher and its tables.
 const floor=Math.floor,lv=(x,d=100)=>floor(x*237/d);
 const formulas={
+ WL_COMET:r=>(3000+600*r)*2.37,
  SR_DRAGONCOMBO:r=>lv(200+80*r),SR_SKYNETBLOW:r=>lv(200*r+13),SR_EARTHSHAKER:r=>lv(400*r)+218,
  SR_FALLENEMPIRE:r=>lv(100+300*r,150),SR_TIGERCANNON:r=>(23457*(10+2*r)+1028*(5+r))*2.37/400,
  SR_RAMPAGEBLASTER:r=>(1000+350*r)*2.37,SR_KNUCKLEARROW:r=>(500+100*r)*2.37,

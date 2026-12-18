@@ -2,6 +2,7 @@
 // Damage references: landgris ROCalculator skills.json. PvP, party, crafting,
 // mount and summon effects without native mechanics remain prerequisites.
 const upperAttack={
+ WL_COMET:[3000,600],
  SR_DRAGONCOMBO:[200,80],SR_SKYNETBLOW:[0,200],SR_EARTHSHAKER:[0,400],SR_FALLENEMPIRE:[100,300],
  SR_TIGERCANNON:[0,0],SR_RAMPAGEBLASTER:[1000,350],SR_KNUCKLEARROW:[500,100],SR_WINDMILL:[0,0],
  SR_GATEOFHELL:[0,500],SR_GENTLETOUCH_QUIET:[0,100],SR_HOWLINGOFLION:[0,500],SR_RIDEINLIGHTNING:[0,40],
@@ -188,6 +189,7 @@ function survivorUpperDescription(s,r){
   else if(k==="DK_DRAGONIC_BREATH")parts.push("遠距離物理，半無視防禦（後 DEF 改為直接扣除）。無光環各級同倍率，依最大 HP、POW 及 Base 等級計算；天龍光環期間另依技能等級提高倍率。未設定最大 SP 時該項按 0 計算");
   else if(k==="LG_RAGEBURST")parts.push("3000% + 已損失 HP × 1%，依 Base 等級調整");
   else parts.push((s.magic?"魔法":"物理")+"攻擊，基礎 "+(fixed+r*step)+"%"+(scale?" + "+upperTrait(k,s)+" × "+scale:"")+(upperFixedLevel.has(k)?"":"，依 Base 等級調整"));
+  if(k==="WL_COMET")parts.push("繁殖可選。命中後魔法中毒 20 秒，屬性傷害 +50%");
   if(k==="SR_TIGERCANNON")parts.push("另加 "+240*r+" + 目標等級 × 40");
   if(k==="SR_GATEOFHELL")parts.push("另加已損失 HP 與 Base 等級 × 10，無目前 SP 時 SP 項為 0");
   if(k==="SR_GENTLETOUCH_QUIET")parts.push("另加 DEX，未開放沉默");
@@ -251,6 +253,7 @@ function survivorUpperDescription(s,r){
  return parts.join(" · ");
 }
 function survivorUpperArt(s){
+ if(s.key==="WL_COMET")return "str_wl_comet_0";
  const key=s.key.toLowerCase(),art=re.manifest?.advancedJobs?.[s.owner]?.skills[key];
  return art?survivorVisualOptions(key,art)[0]?.id:null;
 }
@@ -663,6 +666,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    const components=s.magic?survivorMagicComponents(ratio,mod.dmg??0):{survivorWeaponRange:ranged?"ranged":"melee",...survivorWeaponSkillComponents(g,base,bow)};
    const hpBefore=e.hp;
    survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components}));
+   if(k==="WL_COMET"&&e.hp<hpBefore&&!e.dead)e.capsuleMagicPoisonUntil=g.time+20;
    if(trapBonus&&!e.dead)g.damageEnemy(e,trapBonus,{src:s.id,part:"陷阱",final:true,survivorSecondary:true});
    if(e.dead)continue;
    // Apply the wound after the cast's last strike. Its own hits cannot
@@ -811,5 +815,9 @@ function survivorUpperCast(g,w,s,aim){
  if(g.charExp&&!g.survivorPermanentSkills?.has(s.id)&&(s.cost||s.gain))g.charExp.upperAP=Math.min(200,survivorAP(g)-survivorRenewalValue(s.cost,r)+survivorRenewalValue(s.gain,r)+(windhawkFields.has(k)&&windhawkMastery(g)>=3?1:0));
  const fx=survivorUpperArt(s);
  if(fx&&re.strs.get(fx)?.data.ready)coffeePlayImpact(g,focus,fx);
+ if(k==="WL_COMET"&&re.strs.get("str_wl_comet_1")?.data.ready){
+  const center={x:focus.x,y:focus.y};
+  g.schedule(.5,()=>coffeePlayImpact(g,center,"str_wl_comet_1"));
+ }
  return true;
 }

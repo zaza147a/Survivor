@@ -1356,7 +1356,7 @@ function survivorEquipmentAutocast(game,enemy,hit,damage,random=ge){
     ?[]:renewalRollEquipmentAutocasts(ctx.equipmentSkills?.autocasts,new Set(Object.keys(ids)),random);
   rows.push(...capsuleAutocasts(ctx,hit,game.basicAttack,random));
   for(const row of rows){
-    if(row.skill.startsWith("WL_")||row.skill==="SO_DIAMONDDUST"){
+    if(row.skill.startsWith("WL_")||row.skill==="SO_DIAMONDDUST"||row.skill==="SO_EARTHGRAVE"){
       game.schedule(.01,()=>capsuleSpell(game,enemy,row.skill,random));
       continue;
     }
@@ -2402,7 +2402,7 @@ function survivorOriginalMvpBrain(enemy){
          'a.hidden=solo;As("solo-options-pane").hidden=!solo;As("opt-defaults").hidden=solo;'
          'if(solo){survivorRenderSkillOptions();return}if(ki==="sound")'),
         ('{id:"lang",label:"Idioma"},', ''),
-        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorConsumables:survivorConsumableLoadout(a),survivorShadowSpell:survivorShadowChoice(a),survivorCastRules:survivorCastRules(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u)),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
+        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorConsumables:survivorConsumableLoadout(a),survivorCapeFx:a.inventory?.some(i=>i.itemId===480175&&Object.values(a.equipped??{}).includes(i.uid)),survivorShadowSpell:survivorShadowChoice(a),survivorCastRules:survivorCastRules(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u)),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
         ('addFx(e,t=!1){this.fx.push(e)', 'addFx(e,t=!1){if(!e)return;this.fx.push(e)'),
         ('configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);return w}', 'configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);if(survivorAttackCard(w.id)||survivorAutomaticSupport(w.id))w.survivorBaseRank=survivorBaseSkillRank(this,w);survivorApplyNativeSkillRank(this,w);survivorWrapPaceCards(w);return w}'),
         ('for(const O of n.starts){if(we[O.skill]?.coffeeKind==="deity")continue;',

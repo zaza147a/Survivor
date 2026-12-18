@@ -570,7 +570,7 @@ export function capsuleAutocasts(ctx,hit,basic,random){
   const shadow=ctx.capsuleProcs?.shadow;
   if(shadow>=9){
     const keys=["WL_HELLINFERNO","SO_DIAMONDDUST"];
-    if(shadow>=11)keys.push("WL_EARTHSTRAIN","WL_CHAINLIGHTNING");
+    if(shadow>=11)keys.push("SO_EARTHGRAVE","WL_CHAINLIGHTNING");
     for(const skill of keys)if(random()<.05)rows.push({skill,level:3});
   }
   if(normal&&ctx.capsuleAutoStorm){
@@ -780,9 +780,13 @@ export function capsuleArea(g,point,cells){
 export function capsuleSpell(g,e,key,random=ge){
   const level=upperLevel(g);
   const alive=t=>!g.player.dead&&g.state!=="over"&&t&&!t.dead&&!t.removed&&t.hp>0;
+  const art={WL_HELLINFERNO:"str_wl_hellinferno_0",WL_CHAINLIGHTNING:"str_wl_chainlightning_1",SO_EARTHGRAVE:"str_new_earthgrave",SO_DIAMONDDUST:"str_new_diamonddust",WL_COMET:"str_wl_comet_0"};
   const hit=(t,element,ratio,n=1)=>{
     if(!alive(t))return;
-    if(g.fxRoom?.())coffeePlayImpact(g,t,survivorSkillFx[element]??"str_dkhit");
+    if(g.fxRoom?.()&&(t===e||key==="WL_CHAINLIGHTNING")){
+      const fx=element==="dark"?"str_wl_hellinferno_1":art[key];
+      coffeePlayImpact(g,t,re.strs.get(fx)?.data.ready?fx:survivorSkillFx[element]??"str_dkhit");
+    }
     const extra=g.stats.ext.renewalLoadout?.skillWeapons?.skills?.[key]??0;
     const factor=ratio*(1+extra/100);
     survivorDisplaySplitHit(g,n,()=>g.damageEnemy(t,Math.max(1,Math.round(g.stats.matk*factor)),{
@@ -813,21 +817,10 @@ export function capsuleSpell(g,e,key,random=ge){
         if(alive(t))t.capsuleMagicPoisonUntil=g.time+20;
       }
       break;
-    case "WL_EARTHSTRAIN":{
-      const p=g.player,dx=e.x-p.x,dy=e.y-p.y,horizontal=Math.abs(dx)>Math.abs(dy);
-      const sign=Math.sign(horizontal?dx:dy)||1;
-      const origin={x:p.x,y:p.y},struck=new Set();
-      for(let wave=1;wave<=7;wave++)g.schedule(.14*wave,()=>{
-        if(g.player.dead||g.state==="over")return;
-        for(const t of capsuleArea(g,origin,9)){
-          const ahead=sign*(horizontal?t.x-origin.x:t.y-origin.y);
-          if(struck.has(t)||Math.abs(ahead-wave*32)>=80)continue;
-          struck.add(t);
-          hit(t,"earth",28*level/100,8);
-        }
-      });
+    case "SO_EARTHGRAVE":
+      // TW calculator, Lv.3. One earth attack displayed as three parts.
+      for(const t of capsuleArea(g,e,3))hit(t,"earth",(1500+5*g.stats.int)*level/10000,3);
       break;
-    }
     case "WL_CHAINLIGHTNING":{
       const bounce=(target,i)=>{
         if(!alive(target))return;

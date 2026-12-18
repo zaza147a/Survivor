@@ -37,9 +37,10 @@ async function fight(tier){
  await re.loadMap("endless");
  await re.loadSheets([...new Set([boss,...eW(svCoreTrainingScript("poring")),"fx_angelwing","fx_angelfeather"])]);
  await survivorPreloadCombatEffects(load);
- const g=new Is(Es,Oc(c),sheets,load,new Proxy({},{get:()=>()=>{}}),svCoreTrainingId);
+ svCoreTraining={speed:1,rewardSettings:{},game:null};
+ const g=svCoreTraining.game=new Is(Es,Oc(c),sheets,load,new Proxy({},{get:()=>()=>{}}),svCoreTrainingId);
  try{
-  g.charExp=new Iw(c);g.spawnHold=g.god=true;g.expNext=1e12;
+  g.look={look:c.look,equip:Qs(c)};g.charExp=new Iw(c);g.spawnHold=g.god=true;g.expNext=1e12;
   g.perksLeft=g.perksMax={reroll:0,reroll_card:0,banish:0,banish_up:0,focus:0};
   const e=g.spawnBoss(boss,g.player.x+28,g.player.y);
   const hp=e.hp;e.hp=e.maxHp=1e10;g.rebuildGrid();
@@ -67,8 +68,8 @@ async function fight(tier){
    if(i%300===0)await new Promise(r=>requestAnimationFrame(r));
    if(attacks>=300)break;
   }
-  return {tier,hp,attacks,time:g.time,state:g.state,matk:g.stats.matk,proc:g.stats.ext.renewalLoadout.capsuleProcs?.shadow,weapons,counts,fx,trace};
- }finally{g.destroy()}
+  return {tier,cape:load.survivorCapeFx,hp,attacks,time:g.time,state:g.state,matk:g.stats.matk,proc:g.stats.ext.renewalLoadout.capsuleProcs?.shadow,weapons,counts,fx,trace};
+ }finally{g.destroy();svCoreTraining=null}
 }
 
 try{
