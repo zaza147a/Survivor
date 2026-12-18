@@ -138,8 +138,11 @@ export function capsuleLifeTick(game){
       game.capsuleVotumStep=step;
       if(game.hp<game.stats.maxHp&&!game.stats.ext.renewalBerserk){
         const heal=ctx.castHeal??{},base=Math.floor(((game.charExp?.level??ctx.level)+game.stats.int)/5)*30;
-        const amount=Math.floor(base*((heal.healRate??1)+.1+(heal.receivedHeal??0)/100))+game.stats.matk;
-        game.healPlayer(Math.floor(amount*(1+(ctx.traits?.hplus??0)/100)));
+        // castHeal.healRate already includes H.Plus for ordinary heals.
+        const hplus=1+(ctx.traits?.hplus??0)/100;
+        const rate=Math.round(100*(heal.healRate??1)/hplus)+10+(heal.receivedHeal??0);
+        const amount=Math.floor(base*rate/100)+game.stats.matk;
+        game.healPlayer(Math.floor(amount*(100+(ctx.traits?.hplus??0))/100));
       }
     }
   }

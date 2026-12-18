@@ -677,9 +677,64 @@ test("Votum and Argutus require the correct ring, grade and card",()=>{
   capsuleLifeTick(game);assert.equal(game.hp,1);
   game.time=2;capsuleLifeTick(game);capsuleLifeTick(game);assert.equal(game.hp,3671);
   for(const magic of [true,false])assert.equal(capsuleResistance(ctx,600,magic),450);
+  ctx.traits={hplus:20};ctx.castHeal.healRate=1.3*1.2;
+  game.time=4;capsuleLifeTick(game);assert.equal(game.hp,3671+4404);
+  game.hp=3671;game.time=6;
   ctx.capsuleProcs=build("B",[]).procs;
-  game.time=4;capsuleLifeTick(game);assert.equal(game.hp,3671);
+  capsuleLifeTick(game);assert.equal(game.hp,3671);
   assert.equal(capsuleResistance(ctx,600,true),600);
   assert.equal(build("A",[]).procs.votum,true);
   assert.equal(build("B",[4372]).procs.argutus,true);
+});
+
+// TW iteminfo_new.lua 440c8d5. Independent +13 A checkpoints, stats 120,
+// no trait points or set partners, non-refinable headgear/accessories at +0.
+test("every LT has a numerical TW checkpoint, including non-gradable accessories",()=>{
+  const checkpoints={
+    470183:"extra.atk=130 special.patk=7 extra.hpRate=25 rates.criticalDamage=35",
+    470182:"extra.skills.SR_RIDEINLIGHTNING=80 extra.fixed=500 special.smatk=2",
+    470199:"extra.fixed=1000 extra.delay=10 rates.rangedResistance=10",
+    470205:"extra.fixed=1000 extra.delay=7 flat.perfectFlee=5",
+    480312:"rates.atkRate=28 extra.delay=15 special.smatk=7",
+    410256:"affinity.magicAttackElement.wind=20 flat.aspdFlat=1",
+    490404:"rates.atkRate=7 rates.matkRate=7",
+    450299:"extra.atk=240 rates.atkRate=26 special.patk=6 affinity.damageRace.all=12",
+    420301:"extra.fixed=200 flat.aspdFlat=1",
+    480399:"affinity.magicAttackElement.dark=60 rates.matkRate=23",
+    460066:"stats.str=14 extra.hpRate=23 rates.criticalDamage=30",
+    480410:"special.patk=7 extra.perfectHit=5 extra.skills.GN_CART_TORNADO=100",
+    450357:"extra.matk=420 rates.matkRate=12 affinity.magicDamageSize.large=30",
+    450358:"extra.atk=510 rates.meleeDamage=20 affinity.damageSize.medium=30",
+    470269:"stats.dex=18 rates.rangedDamage=10 special.res=30",
+    480428:"affinity.magicAttackElement.holy=60 extra.delay=12",
+    420343:"affinity.damageElement.all=22 flat.flee=30",
+    480453:"rates.rangedDamage=30 flat.critical=30 special.crate=7",
+    480454:"rates.meleeDamage=42 extra.perfectHit=35",
+    460078:"flat.def=100 flat.mdef=20 extra.pen.defRace.all=70",
+    450385:"extra.hp=7800 stats.vit=48 affinity.physicalResistSize.all=13",
+    470283:"extra.fixed=700 extra.delay=8 extra.skills.NC_ARMSCANNON=60",
+    480481:"rates.meleeDamage=30 rates.criticalDamage=20",
+    480482:"affinity.magicAttackElement.wind=60 extra.pen.mdefClass.boss=10",
+    480471:"extra.atk=60 special.patk=5 affinity.damageClass.all=10",
+    490619:"extra.cast=25 extra.fixed=100 flat.aspdFlat=2",
+    420425:"rates.atkRate=8 rates.matkRate=8",
+    480522:"stats.agi=11 extra.atk=160 rates.matkRate=16",
+    480526:"affinity.magicAttackElement.water=60 affinity.magicDamageSize.all=15",
+    480554:"extra.matk=90 affinity.magicAttackElement.all=58 extra.pen.mdefClass.all=30",
+    480602:"affinity.magicAttackElement.poison=60 extra.skills.EM_VENOM_SWAMP=30",
+    460115:"affinity.damageClass.all=9 flat.mdef=20 extra.delay=8",
+    480650:"extra.atk=140 rates.rangedDamage=45 affinity.damageRace.dragon=24",
+    480651:"extra.matk=140 affinity.magicAttackElement.all=45 affinity.magicDamageRace.dragon=24",
+    490818:"special.smatk=12 extra.heal=30 extra.receivedHeal=30 stats.luk=12",
+    460133:"flat.def=30 flat.mdef=30 rates.rangedDamage=15",
+    450538:"extra.atk=330 rates.hitDamage=25 rates.criticalDamage=35"
+  };
+  const stats={str:120,agi:120,vit:120,int:120,dex:120,luk:120};
+  for(const {id,gradable,name} of ltGear){
+    const ctx=capsuleGearEffects({level:250,stats},[{inst:{itemId:id,refine:gradable?13:0,equipmentGrade:gradable?"A":""}}],{});
+    for(const token of checkpoints[id].split(" ")){
+      const [path,n]=token.split("=");
+      assert.equal(path.split(".").reduce((o,k)=>o?.[k],ctx),Number(n),name+" "+path);
+    }
+  }
 });
