@@ -11,7 +11,7 @@ try{
  const upper=process.argv.includes("--upper");
  const p=await browser.newPage({locale:"zh-TW"});
  const errors=[];
- p.on("pageerror",e=>{errors.push(e.message);console.error(e.message)});
+ p.on("pageerror",e=>{errors.push(e.message);console.error(e.stack)});
  const serve=async route=>{
    const u=new URL(route.request().url()),path=resolve(root,"."+u.pathname);
    if(u.hostname!=="localhost"||!path.startsWith(root+sep)||!existsSync(path))return route.abort();
@@ -28,7 +28,9 @@ try{
  };
  await p.route("**/*",serve);
  async function setup(){
-   Eo({lang:"zh-TW"});survivorMount();
+   Eo({lang:"zh-TW"});
+   // Prepare the fake map before mounting. A cloud restore may reload the
+   // document immediately and abort outstanding fixture fetches.
    const json=async path=>(await fetch("assets/"+path)).json();
    re.manifest=await json("manifest.json");re.icons=new Map(Object.entries(re.manifest.icons));survivorRegisterSourceSkills();
    const m=await json("maps/endless/map.json");
@@ -37,6 +39,7 @@ try{
    const dirs=Array.from({length:8},()=>Array(128).fill(Mn.EMPTY));
    const sheet={loaded:true,textures:[Mn.EMPTY],frames:[],action:()=>({delay:100,dirs,sounds:{}})};
    re.sheet=re.sheetInfo=()=>sheet;re.loadSheets=async()=>{};Is.prototype.setStageMood=()=>{};
+   survivorMount();
    const id="test-high",read=()=>st(id);
    window.qa={
      async offline(n,speed,limit,startOnly=false){
