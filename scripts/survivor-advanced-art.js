@@ -102,3 +102,39 @@ function survivorShowArt(game,visual){
     for(const [i,dx] of [-28,28,0].entries())game.schedule(i*.12,()=>play(x+dx,y,i===2?.9:.5));
   }else play(x,y,.8);
 }
+
+// Appearance only. Bard and dancer share a body key selected by character sex.
+function survivorCostumes(gender){
+  const normal=id=>[id,La(_e(id),gender)];
+  const upper=tier=>Object.values(upperRoutes).map(route=>[route[tier],upperNames[route[tier]]]);
+  return [
+    ["一轉與擴充",firstJobs.map(normal)],
+    ["二轉",Object.keys(secondParents).filter(id=>id!==(gender==="f"?"bard":"dancer")).map(normal)],
+    ["進階二轉",Object.entries(survivorHighBodies).map(([job,id])=>[id,advancedNames[job]])],
+    ["三轉與拳皇",upper(0)],["四轉與天帝",upper(1)]
+  ];
+}
+function survivorCostumeBody(a){
+  const id=a.look?.costume;
+  if(!id||typeof id!=="string")return;
+  const gender=a.look.gender;
+  if(survivorCostumes(gender).some(([,rows])=>rows.some(([key])=>key===id))&&ZE(id,gender))return id;
+}
+function survivorStylistSelect(look,onchange){
+  const anchor=ss("st-hair-prev").closest(".field");
+  document.getElementById("st-costume-field")?.remove();
+  const field=document.createElement("label"),select=document.createElement("select");
+  field.className="field";field.id="st-costume-field";
+  field.textContent="職業幻化（僅改變外觀）";
+  select.id="st-costume";select.className="ro-btn small";select.style.width="100%";
+  select.add(new Option("還原目前職業外觀",""));
+  for(const [name,rows] of survivorCostumes(look.gender)){
+    const opt=document.createElement("optgroup");opt.label=name;
+    for(const [id,label] of rows)if(ZE(id,look.gender))opt.append(new Option(label,id));
+    if(opt.children.length)select.append(opt);
+  }
+  field.append(select);anchor.before(field);
+  select.onchange=()=>onchange(select.value);
+  select.onkeydown=e=>e.stopPropagation();
+  return select;
+}
