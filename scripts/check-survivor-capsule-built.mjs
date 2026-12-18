@@ -225,7 +225,7 @@ export function verifyCapsuleGear(q){
     isolated.inventory[0].cards=[top];
     isolated.inventory[1].cards=[mid];
     const active=visibleStats().effects;
-    assert.equal(active.skillWeapons.delay,delay);
+    assert.equal(active.skillWeapons.delay-empty.effects.skillWeapons.delay,delay);
     assert.equal(active.affinityRates.damageElement.all,rate);
     assert.equal(active.affinityRates.magicDamageElement.all,rate);
     assert.equal(Boolean(active.cardSpecial.intravision),[top,mid].includes(4148));

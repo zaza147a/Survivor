@@ -4576,6 +4576,116 @@
         "duration2": 0
       }
     ],
+    "1140": [
+      {
+        "key": "MG_FIREBOLT",
+        "kind": "magic",
+        "state": "attack",
+        "level": 3,
+        "rate": 500,
+        "cast": 1500,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Fire",
+        "hits": 3,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "MG_FIREBOLT",
+        "kind": "magic",
+        "state": "chase",
+        "level": 3,
+        "rate": 500,
+        "cast": 1500,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Fire",
+        "hits": 3,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "MG_FIREWALL",
+        "kind": "magic",
+        "state": "chase",
+        "level": 5,
+        "rate": 500,
+        "cast": 500,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Fire",
+        "hits": 1,
+        "duration": 9000,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_BLINDATTACK",
+        "kind": "weapon",
+        "state": "chase",
+        "level": 3,
+        "rate": 2000,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 18000
+      },
+      {
+        "key": "NPC_FIREATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 1,
+        "rate": 2000,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Fire",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_MAGICALATTACK",
+        "kind": "magic",
+        "state": "attack",
+        "level": 1,
+        "rate": 500,
+        "cast": 1000,
+        "delay": 5000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 15000,
+        "duration2": 0
+      }
+    ],
     "1141": [
       {
         "key": "NPC_CRITICALSLASH",
@@ -30592,6 +30702,12 @@
       [
         "NPC_EMOTION",
         "presentation"
+      ]
+    ],
+    "1140": [
+      [
+        "AL_TELEPORT",
+        "map-changing"
       ]
     ],
     "1141": [
