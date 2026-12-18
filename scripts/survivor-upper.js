@@ -189,7 +189,11 @@ function survivorUpperDescription(s,r){
   if(k==="SR_SKYNETBLOW")parts.push("另加 AGI ÷ 6 無條件捨去");
   if(k==="SR_EARTHSHAKER")parts.push("等級調整後另加 STR × 2");
   if(k==="SR_FALLENEMPIRE")parts.push("Base 等級倍率除數為 150");
-  if(k.startsWith("IQ_"))parts.push("未套用章節、烙印與聖油的額外效果");
+  if(k==="IQ_OLEUM_SANCTUM")parts.push("命中後 "+(2+r)+" 秒，目標承受遠距離物理傷害 +"+3*r+"%");
+  if(k==="IQ_EXPOSION_BLASTER")parts.push("對沾有聖油的目標改為（"+(450+3550*r)+" + POW × 15）%，再依 Base 等級調整");
+  if(k==="IQ_MASSIVE_F_BLASTER")parts.push("對惡魔與動物種族每段改為（"+2300*r+" + POW × 30）%，再依 Base 等級調整。強化烈焰爆彈 "+upperDuration(s,r)+" 秒");
+  if(k==="IQ_BLAZING_FLAME_BLAST")parts.push("焰魔散彈期間改為（"+(3500+4200*r)+" + POW × 8）%，再依 Base 等級調整");
+  if(/^IQ_(FIRST|SECOND|THIRD)_/.test(k))parts.push("未套用章節與烙印的額外效果");
   if(k.startsWith("SR_")||k.startsWith("IQ_"))parts.push("滿氣彈計算，不消耗氣彈");
   if(["IQ_THIRD_FLAME_BOMB","SR_GATEOFHELL","SR_TIGERCANNON","RK_DRAGONBREATH","RK_DRAGONBREATH_WATER","LG_RAGEBURST","DK_DRAGONIC_BREATH"].includes(k))
    parts.push("傷害計算排除本局升級與寶箱增加的 HP");
@@ -377,6 +381,9 @@ function upperOutgoing(g,e,h,amount){
   const a=upperControl[key];
   if(a?.venom&&h.element==="poison")amount*=1+a.venom*data.r/100;
  }
+ if(e.upperOil?.until>g.time&&!h.final&&h.survivorAttackKind!=="magic"&&
+    (h.survivorWeaponRange==="ranged"||h.src===g.basicAttack&&!h.part&&survivorPhysicalRanged(h.src)))
+   amount+=Math.floor(amount*3*e.upperOil.rank/100);
  const wound=e.upperCrow;
  if(wound?.until>g.time&&!h.final&&h.survivorAttackKind!=="magic"&&
     (h.survivorWeaponRange==="melee"||h.src===g.basicAttack&&!h.part&&!survivorPhysicalRanged(h.src))){
@@ -448,6 +455,8 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
  const plant=race==="Plant"||race==="Insect",human=race==="DemiHuman",angel=race==="Angel";
  let hits=survivorRenewalValue(s.hits,r,1),profile=upperAttack[k],ranged=s.ranged;
  switch(k){
+  case "IQ_MASSIVE_F_BLASTER":if(race==="Brute"||race==="Demon")profile=[0,2300,30];break;
+  case "IQ_BLAZING_FLAME_BLAST":if(g.massiveFlameUntil>g.time)profile=[3500,4200,8];break;
   case "BO_EXPLOSIVE_POWDER":if(upperActive(g,"BO_RESEARCHREPORT")){hits=5;profile=[500,750,10]}break;
   case "BO_MAYHEMIC_THORNS":if(upperActive(g,"BO_RESEARCHREPORT")){hits=4;profile=[350,300,10]}break;
   case "BO_DUST_EXPLOSION":if(upperActive(g,"BO_RESEARCHREPORT"))profile=[450,800,1];break;
@@ -600,6 +609,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  for(const e of targets){
   const p=upperProfile(g,s,r,survivorOriginalMonster(e)?.Race,
    Math.hypot(e.x-hit.fromX,e.y-hit.fromY)<=64,false,e!==primary);
+  if(k==="IQ_EXPOSION_BLASTER"&&e.upperOil?.until>g.time)p.ratio=upperRatio(g,s,r,[450,3550,15]);
   if(k==="ABC_FRENZY_SHOT")p.hits=normal.hits;
   profiles.set(e,p);ticks=Math.max(ticks,p.hits);
  }
@@ -627,6 +637,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    if(e.dead)continue;
    // Apply the wound after the cast's last strike. Its own hits cannot
    // amplify one another, and misses alone never leave a wound.
+   if(k==="IQ_OLEUM_SANCTUM"&&e.hp<hpBefore)e.upperOil={rank:r,until:g.time+upperDuration(s,r)};
    if(wounded){
     if(e.hp<hpBefore)wounded.add(e);
     if(index===Math.max(hits,1)-1&&wounded.has(e))e.upperCrow={rank:crowRank,until:g.time+upperDuration(s,r)};
@@ -755,6 +766,7 @@ function survivorUpperCast(g,w,s,aim){
    }
   }
  }
+ if(k==="IQ_MASSIVE_F_BLASTER")g.massiveFlameUntil=g.time+upperDuration(s,r);
  // Charge once per successful release, including multi-hit and multi-target casts.
  if(g.charExp&&!g.survivorPermanentSkills?.has(s.id)&&(s.cost||s.gain))g.charExp.upperAP=Math.min(200,survivorAP(g)-survivorRenewalValue(s.cost,r)+survivorRenewalValue(s.gain,r)+(windhawkFields.has(k)&&windhawkMastery(g)>=3?1:0));
  const fx=survivorUpperArt(s);
