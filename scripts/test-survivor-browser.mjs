@@ -195,8 +195,6 @@ try{
    }
  }
  await capture('skill-catalog');
- // Use a smaller combat viewport on software WebGL after all layout assertions.
- await page.setViewportSize({width:768,height:540});
  for(const id of assigned){
    activeSkill=id;phase='selection';loadedAssets=new Set();
    try{
@@ -286,7 +284,6 @@ try{
      skillKind:catalog[id].kind,combatScreenshot:evidence.screenshots.some(shot=>shot.name===id)?id+'.png':null,
      visualQuality:'not-reviewed',damageAssertion:requiresDamage?'passed':'not-required',soundAssertion:requiredSound?'passed':'not-required'});
    }catch(error){
-     console.error("SKILL_METER",id,await page.locator("#survivor-preview-meter").evaluate(el=>({...el.dataset})).catch(()=>null));
      evidence.failures.push({id,phase,message:String(error)});console.error('SKILL_FAILURE',id,phase,String(error));
      phase='failure-screenshot';
      await capture('failed-'+id);

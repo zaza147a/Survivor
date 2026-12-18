@@ -72,9 +72,10 @@ function survivorPreviewCharacter(form, skills = []) {
   const id = form;
   const c = {...OI(id, true), id: "skill-preview", name: "技能試玩", job: id, slot: 0,
     look: {gender: form === "dancer" ? "f" : "m", hair: 1, hairColor: 0, cloth: 0}};
-  // Level 1 lacks the HP for Ki Explosion. At 1 MATK the two ninja spells
-  // also round down to zero against Poring after TWRO magic defense.
-  if (skills.some(id => ["ro_mo_balkyoung", "flaming_petals", "ro_nj_hyousensou"].includes(id))) {
+  // Level 1 lacks HP for Ki Explosion and can deal zero damage after
+  // TWRO magic defense. Raise just these trial characters, never saved jobs.
+  if (skills.some(id => ["ro_mo_balkyoung", "flaming_petals", "ro_nj_hyousensou",
+    "ro_nj_kaensin", "ro_nj_hyousyouraku", "esma", "magnus_exorcismus"].includes(id))) {
     c.level = Math.max(c.level, 30);
   }
   return c;
@@ -370,11 +371,7 @@ async function survivorStartPreview(form, skills, reopen, visual=null) {
         const react = game.survivorPoisonReact;
         if (!react?.boost || react.until <= game.time) basicWeapon.timer = 1e8;
       }
-      // Pixi caps deltaMS even on slow visible frames. Keep the fixed-step
-      // simulation running at the selected speed without banking hidden time.
-      if(document.hidden)return;
-      const seconds=Math.min(500,ticker.elapsedMS??ticker.deltaMS)/1000;
-      for(let i=0;i<room.speed;i++)game.advance(seconds);
+      game.advance(ticker.deltaMS * room.speed / 1000);
       if(visual&&game.time>=(room.nextArt??0)){
         survivorShowArt(game,visual);
         room.nextArt=game.time+2.5;
@@ -391,7 +388,6 @@ async function survivorStartPreview(form, skills, reopen, visual=null) {
         return [id, total];
       }));
       const damage = Object.values(damageBySkill).reduce((sum, amount) => sum + amount, 0);
-      telemetry.dataset.elapsed = String(game.time);
       telemetry.dataset.damageBySkill = JSON.stringify(damageBySkill);
       if (skills.includes("ro_ht_freezingtrap") || skills.includes("venom_dust")) {
         const targets = game.enemies.filter(enemy => enemy.coffeeDummy && !enemy.dead && !enemy.removed);

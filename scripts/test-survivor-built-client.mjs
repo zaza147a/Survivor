@@ -1018,6 +1018,19 @@ assert.equal(q.yg(shieldPreview).shield,true);
 // Taiwan magic reconstructs the base hit. Keep run upgrades and field multipliers once.
 // Run the training character through the actual TWRO magic path. The
 // general skill matrix uses a high-level character and misses zero hits.
+for (const [job,id,target,element,ratio] of [
+  ["ninja","ro_nj_kaensin","poring","fire",0.5],
+  ["ninja","ro_nj_hyousyouraku","poring","water",3.5],
+  ["soul_linker","esma","poring","neutral",0.7],
+  ["priest","magnus_exorcismus","zombie","holy",1.3],
+]) {
+  const c=q.survivorPreviewCharacter(job,[id]);
+  assert.equal(c.level,30,id);
+  assert.ok(q.survivorEquipPreviewWeapons(c,[id]));
+  const d=q.survivorTaiwanMagicDamage({stats:q.K5(c),time:0,damageMultiplier:()=>1},
+    {def:{id:target},x:0,y:0},{src:id,survivorAttackKind:"magic",survivorTaiwanRatio:ratio,element});
+  assert.ok(d>0,id+" must damage "+target+" in preview, got "+d);
+}
 for (const id of ["flaming_petals", "ro_nj_hyousensou"]) {
   const skill=q.survivorRenewal[id];
   const enemy={def:{id:"poring"},x:0,y:0};
