@@ -4110,5 +4110,61 @@
     "card": 300531,
     "slot": "shoes",
     "sprite": "raid_22364"
+  },
+  {
+    "id": "erzsebet",
+    "mob": 20176,
+    "name": "伊莉莎白",
+    "card": 300293,
+    "slot": "garment"
+  },
+  {
+    "id": "extra_joker",
+    "mob": 20175,
+    "name": "超異小丑",
+    "card": 300292,
+    "slot": "shoes"
+  },
+  {
+    "id": "general_orc",
+    "mob": 20178,
+    "name": "獸人將軍",
+    "card": 300295,
+    "slot": "shoes"
+  },
+  {
+    "id": "abyssman",
+    "mob": 20603,
+    "name": "深淵礦工魔",
+    "card": 300005,
+    "slot": "shoes"
+  },
+  {
+    "id": "jeweliant",
+    "mob": 20598,
+    "name": "珠寶蜘蛛",
+    "card": 300006,
+    "slot": "accessory"
+  },
+  {
+    "id": "jewel",
+    "mob": 20600,
+    "name": "寶石",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "punch_bug",
+    "mob": 21951,
+    "name": "拳套鍬形蟲",
+    "card": 300446,
+    "slot": "weapon"
+  },
+  {
+    "id": "dispol",
+    "mob": 21953,
+    "name": "迪斯波",
+    "card": 300448,
+    "slot": "accessory"
   }
 ]

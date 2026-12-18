@@ -193,6 +193,16 @@ export function capsuleGearEffects(character,equipped,traits){
   const power=n=>merge(special,{patk:n,smatk:n}),resist=n=>merge(special,{res:n,mres:n});
   const skill=(list,n)=>{if(n)for(const key of list.split(" "))add(extra.skills??={},key,n)};
   const cd=(list,n)=>{if(n)for(const key of list.split(" "))add(extra.cooldowns??={},key,n)};
+  const mineProcs=[];
+  if(has(510105)&&has(510106)){
+    const sum=ref(510105)+ref(510106);
+    pct(10,0);
+    skill("GC_CROSSIMPACT",20+(sum>=18?15:0)+(sum>=22?10:0));
+    skill("SHC_SHADOW_STAB",20+(sum>=18?10:0)+(sum>=22?10:0));
+    if(sum>=14){atk(70,0);add(flat,"aspdRate",10)}
+    if(sum>=18)group("damageSize",15);
+    if(sum>=22)add(extra,"delay",15);
+  }
   const sets=new Set(),once=id=>!sets.has(id)&&sets.add(id);
   if(has(490818)&&card(4372))pair("Element",30);
   for(const {inst:{itemId:id,refine:r=0,cards=[],equipmentGrade}} of equipped){
@@ -202,8 +212,48 @@ export function capsuleGearEffects(character,equipped,traits){
     const delay=n=>add(extra,"delay",n),hp=n=>add(extra,"hpRate",n),fixed=n=>add(extra,"fixed",n);
     const speed=n=>add(flat,"aspdRate",n),crit=n=>add(rates,"criticalDamage",n);
     // Each inserted card contributes its own effects. Pairs are evaluated once below.
+    const mine=typeof survivorMineWeapons==="undefined"?null:survivorMineWeapons[id];
+    if(mine){
+      if(mine.proc&&r>=9)mineProcs.push([id,...mine.proc]);
+      for(const [min,grade,kind,target,base,step] of mine.effects){
+        if(r<min||g<grade)continue;
+        const value=base*(step?floor(r/step):1);
+        switch(kind){
+          case "SkillAtk":skill(target,value);break;
+          case "SkillCooldown":cd(target,value);break;
+          case "BaseAtk":atk(value,0);break;
+          case "Matk":atk(0,value);break;
+          case "AtkRate":pct(value,0);break;
+          case "MatkRate":pct(0,value);break;
+          case "AspdRate":speed(value);break;
+          case "Delayrate":delay(-value);break;
+          case "VariableCastrate":add(extra,"cast",-value);break;
+          case "LongAtkRate":add(rates,"rangedDamage",value);break;
+          case "ShortAtkRate":add(rates,"meleeDamage",value);break;
+          case "MagicAtkEle":magic(value,target.slice(4).toLowerCase());break;
+          case "AddEle":group("damageElement",value);break;
+          case "MagicAddEle":group("magicDamageElement",value);break;
+          case "AddSize":group("damageSize",value);break;
+          case "MagicAddSize":group("magicDamageSize",value);break;
+          case "Critical":add(flat,"critical",value);break;
+          case "CritAtkRate":crit(value);break;
+          case "HealPower":add(extra,"heal",value);break;
+          case "PAtk":case "SMatk":add(special,kind.toLowerCase(),value);break;
+          case "Pow":case "Con":case "Spl":add(traits,kind.toUpperCase(),value);break;
+        }
+      }
+    }
     const fifth=typeof survivorOriginalEquipment!=="undefined"&&survivorOriginalEquipment[id]?.WeaponLevel===5;
     for(const cid of cards??[])switch(cid){
+      case 300292:case 300295:pct(0,5);group("magicDamageRace",at(7,10)+at(9,7),cid===300292?"demon":"brute");break;
+      case 300293:group("resistElement",15,"neutral");magic(3*r,"poison");break;
+      case 300446:pct(5,0);
+        if(typeof survivorOriginalEquipment!=="undefined"&&survivorOriginalEquipment[id]?.SubType==="Knuckle")
+          add(rates,"meleeDamage",10+2*y);
+        if(level>=200)add(rates,"meleeDamage",3*y);
+        break;
+      case 300448:magic(35,"holy");break;
+      case 300005:hp(10);skill("SO_EARTHGRAVE",10);break;
       case 300514:case 300516:pct(8,0);group("damageRace",at(7,12)+at(9,8),cid===300514?"dragon":"formless");break;
       case 300515:case 300517:merge(flat,{flee:30,critical:-15});add(rates,cid===300515?"meleeDamage":"rangedDamage",10+7*y);break;
       case 300518:pct(0,5);group("magicDamageRace",at(7,10)+at(9,7),"dragon");break;
@@ -941,6 +991,7 @@ export function capsuleGearEffects(character,equipped,traits){
   if(frontier)merge(extra.skills??={},{ABC_ABYSS_FLAME:35,ABC_ABYSS_SQUARE:35});
   const ranks=character.capsuleRanks??{};
   const procs={
+    mineProcs,
     charm:has(420323)?Math.max(2,ranks.ro_abc_from_the_abyss??0):0,
     frontierDagger:ref(510192)>=12&&ranks.ro_abc_from_the_abyss>=5,
     slayerBonus:frontier&&grade(510192)===4&&grade(400980)===4&&ref(510192)+ref(400980)>=24&&ranks.ro_abc_abyss_flame>=5?3*ref(510192):0,
@@ -1001,6 +1052,12 @@ export function capsuleOnHit(game,hit,damage,random){
   const weapon=hit.survivorAttackKind==="weapon"||(!hit.survivorAttackKind&&hit.src===game.basicAttack&&!hit.part);
   const magic=hit.survivorAttackKind==="magic";
   let refresh=false;
+  for(const [id,type,chance,seconds] of fx.mineProcs??[]){
+    if((type==="weapon"?weapon:magic)&&random()<chance){
+      (game.capsuleUntil??={})["mine"+id]=game.time+seconds;
+      refresh=true;
+    }
+  }
   if(fx.charm&&weapon&&!hit.survivorFireExtra&&random()<.10){
     const s=survivorRenewal.ro_abc_from_the_abyss;
     if(!upperActive(game,s.key)||!game.survivorPermanentSkills?.has(s.id)){
@@ -1047,6 +1104,12 @@ export function capsuleProcStats(game,stats,traitFn){
   const traits={...ctx.traits},rates={...ctx.damageRates},affinity={...ctx.affinityRates};
   const values={...ctx.traitValues};
   if(active("judgement")){rates.atkRate=(rates.atkRate??0)+25;rates.matkRate=(rates.matkRate??0)+25}
+  for(const [id,,,,physical,magic] of ctx.capsuleProcs?.mineProcs??[]){
+    if(!(game.capsuleUntil["mine"+id]>game.time))continue;
+    for(const [key,rate] of [["damageSize",physical],["magicDamageSize",magic]]){
+      if(rate)affinity[key]={...affinity[key],all:(affinity[key]?.all??0)+rate};
+    }
+  }
   if(active("prayer")){
     stats.int+=150;values.SPL=(values.SPL??0)+15;rates.matkRate=(rates.matkRate??0)+10;
   }
@@ -1107,25 +1170,42 @@ function survivorCapsuleDescription(id){
 }
 const capsuleGrades=["","D","C","B","A"];
 const capsuleCosts=[10000000,30000000,50000000,100000000];
-function capsulePlan(item){
+function mineRecipes(item){
+  return typeof survivorMineWeapons==="undefined"?[]:Object.values(survivorMineWeapons).filter(t=>t.fromId&&t.fromId===item.itemId);
+}
+function capsulePlan(item,design){
+  const recipes=mineRecipes(item);
+  if(recipes.length){
+    const target=design==null?recipes[0]:recipes.find(t=>t.plan===design);
+    return target?{target,design:target.plan,label:"改造為 "+target.name+" · "+target.material+" × 1"}:null;
+  }
+  if(design!=null)return null;
   const target=ltGear.find(g=>g.from===item.itemId);
   if(target)return {target,label:"改造為 "+target.name+" · "+target.slot+" · Lv."+target.level+" · 1 顆伊美樂心臟能量碎片"};
   const index=capsuleGrades.indexOf(item.equipmentGrade??"");
-  if(index<0||index===4||!([400980,510192,470290,470291].includes(item.itemId)||ltGear.some(g=>g.id===item.itemId&&g.gradable&&g.armorLevel===2)))return null;
+  if(index<0||index===4||!((typeof survivorMineWeapons!=="undefined"&&survivorMineWeapons[item.itemId]?.gradable)||[400980,510192,470290,470291].includes(item.itemId)||ltGear.some(g=>g.id===item.itemId&&g.gradable&&g.armorLevel===2)))return null;
   return {cost:capsuleCosts[index],grade:capsuleGrades[index+1],label:"升至 "+capsuleGrades[index+1]+" 階 · "+capsuleCosts[index].toLocaleString()+" Zeny"};
 }
-export function capsuleUpgrade(wallet,uid,worn){
+export function capsuleUpgrade(wallet,uid,worn,design){
   const matches=wallet.inventory.filter(x=>x.uid===uid);
   if(!uid||matches.length!==1||worn.has(uid))throw Error("請先卸下裝備並重新選擇");
-  const item=matches[0],plan=capsulePlan(item);
+  const item=matches[0],plan=capsulePlan(item,design);
   if(!plan)throw Error("這件裝備無法再提升");
   const updated={...item},next={...wallet,inventory:wallet.inventory.map(x=>x===item?updated:x)};
   if(plan.target){
+    if(plan.design){
+      if(design!==plan.design)throw Error("請選擇對應設計圖");
+      const stock=wallet.raidMaterials?.[design];
+      if(!Number.isSafeInteger(stock)||stock<1)throw Error("缺少對應設計圖");
+      if(!Array.isArray(item.cards)||item.cards.length>plan.target.sockets)throw Error("卡槽不相容");
+      next.raidMaterials={...wallet.raidMaterials,[design]:stock-1};
+    }else{
     const bag={...wallet.capsuleState?.bag};
     if(!Number.isSafeInteger(bag[1001256])||bag[1001256]<1)throw Error("伊美樂心臟能量碎片不足");
     if(!Array.isArray(item.cards)||item.cards.length>plan.target.sockets)throw Error("卡槽不相容");
     bag[1001256]--;
     next.capsuleState={...wallet.capsuleState,bag};
+    }
     updated.itemId=plan.target.id;
     updated.cards=Array.from({length:plan.target.sockets},(_,n)=>item.cards[n]??null);
   }else{

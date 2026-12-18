@@ -453,7 +453,8 @@
   },
   "mjo_wst01": {
     "parent": "payon_cave",
-    "name": "妙勒尼廢礦區"
+    "name": "妙勒尼地下洞窟",
+    "hard": true
   },
   "lasagna": {
     "parent": "payon",
