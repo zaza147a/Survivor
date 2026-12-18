@@ -49,6 +49,7 @@ async function capeProbe(){
    assert.ok(result.visible[fx]>0,fx);
   }
  }
+ p.on('console',m=>{if(m.type()==='error')console.log('PRACTICE_ERROR',m.text().slice(0,300))});
  await p.evaluate(()=>window.practice());
  const panel=p.locator("#dummy-settings");
  await panel.locator("[name=Element]").selectOption("Fire");

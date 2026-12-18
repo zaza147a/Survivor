@@ -7,7 +7,7 @@ function coffeeTrainingEntry(c){
  }
  b.hidden=false;b.style.setProperty("display","inline-flex","important");
  b.onclick=()=>{
-   if(ce?.inParty()||survivorParty?.active())return qe("傷害測試","請先離開隊伍，再進入單人測試區。",[{label:"確定"}]);
+   if(ce?.inParty()||(typeof survivorParty!=='undefined'&&survivorParty?.active()))return qe("傷害測試","請先離開隊伍，再進入單人測試區。",[{label:"確定"}]);
    survivorDummyDialog(c);
  };
 }
@@ -107,5 +107,5 @@ async function coffeeEnterTraining(c,target){
      if(details.open)room.parts.replaceChildren(...rows.sort((a,b)=>b[1]-a[1]).map(([name,n])=>coffeeElement("div",name+"　"+fmt(n))));
    };
    Es.ticker.add(room.tick);
- }catch(error){await exit();qe("無法進入傷害測試區",cW(error.message),[{label:"確定",primary:true}])}
+ }catch(error){console.error('Practice failed',error);await exit();qe("無法進入傷害測試區",cW(error.message),[{label:"確定",primary:true}])}
 }
