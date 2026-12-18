@@ -59,6 +59,94 @@ try{
   await ready();
   assert.deepEqual(errors,[]);
   console.log("Version retry and page reload passed");
+  if(await page.locator("#cloud-guest").count()){
+    const writes=[],reads=[];
+    let row=null;
+    await page.route("https://*.supabase.co/**",async route=>{
+      const req=route.request(),url=new URL(req.url());
+      const headers={"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"GET, PATCH, POST, OPTIONS"};
+      const reply=json=>route.fulfill({json,headers});
+      if(req.method()==="OPTIONS")return route.fulfill({status:204,headers});
+      if(url.pathname==="/auth/v1/token")return reply({user:{id:"qa",email:"tester@players.survivor.invalid"},access_token:"qa",refresh_token:"qa",expires_in:3600});
+      if(url.pathname!=="/rest/v1/survivor_saves")return route.abort();
+      if(req.method()==="GET"){
+        const full=url.searchParams.get("select").includes("payload");
+        reads.push(full);
+        return reply(row?[full?row:{...row,payload:undefined}]:[]);
+      }
+      const body=req.postDataJSON();
+      row={revision:body.revision??1,updated_at:new Date().toISOString(),payload:body.payload};
+      writes.push(row);
+      return reply([{...row,payload:undefined}]);
+    });
+    const play=page.locator("#sp-play");
+    await play.click();
+    await page.locator("#cloud-guest").click();
+    const create=page.getByRole("button",{name:"建立",exact:true});
+    await create.first().waitFor({timeout:8000});
+    assert.equal(reads.length+writes.length,0);
+    await page.reload();await ready();
+    await play.click();
+    await page.locator("#cloud-auth input[name=username]").fill("tester");
+    await page.locator("#cloud-auth input[name=password]").fill("test-only-login");
+    await page.locator("#cloud-login").click();
+    await create.first().click({timeout:8000});
+    await page.locator("#cc-name").fill("雲端驗收");
+    await page.locator("#cc-ok").click();
+    const chars="survivor-solo.characters.v1",bag="survivor-solo.account.v1";
+    async function uploaded(check){
+      for(let i=0;i<50;i++){if(check())return;await page.waitForTimeout(100)}
+      throw Error("Missing cloud upload "+await page.locator("#cloud-status").textContent());
+    }
+    await uploaded(()=>row?.payload.data[chars]?.includes("雲端驗收"));
+    const edit=async key=>page.evaluate(async key=>{
+      const main=document.querySelector('script[type="module"][src*="main-"]').src;
+      const {bu:store}=await import(new URL("soul_linker-JI7_ZzFw.js",main));
+      const value=JSON.parse(store.getItem(key)??'{"inventory":[],"cards":{}}');
+      if(Array.isArray(value)){
+        if(value[0].equipped.weapon==="qa-test")delete value[0].equipped.weapon;
+        else value[0].equipped.weapon="qa-test";
+      }
+      else value.cards["4001"]=2;
+      store.setItem(key,JSON.stringify(value));
+    },key);
+    await edit(chars);
+    await uploaded(()=>row.payload.data[chars].includes("qa-test"));
+    await edit(chars);
+    await uploaded(()=>!row.payload.data[chars].includes("qa-test"));
+    await edit(bag);
+    await uploaded(()=>row.payload.data[bag]?.includes("4001"));
+    // Write the rewards without a save event to exercise the independent settlement trigger.
+    const prior=writes.length;
+    for(const reward of [12345,23456]){
+      await page.evaluate(([key,zeny])=>{
+        localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)),zeny}));
+        window.dispatchEvent(new Event("survivor-settled"));
+      },[bag,reward]);
+      await uploaded(()=>JSON.parse(row.payload.data[bag]).zeny===reward);
+    }
+    await page.evaluate(()=>window.dispatchEvent(new Event("survivor-settled")));
+    await page.waitForTimeout(350);
+    const count=writes.length;
+    assert.equal(count,prior+2);
+    await page.reload();await ready();
+    await page.waitForFunction(()=>document.querySelector("#cloud-open").textContent.includes("已同步"));
+    assert.equal(reads.at(-1),false);
+    assert.equal(writes.length,count);
+    row=structuredClone(row);
+    row.revision++;row.updated_at=new Date().toISOString();
+    row.payload.data[chars]=row.payload.data[chars].replace("雲端驗收","新版進度");
+    await page.reload({waitUntil:"domcontentloaded"});
+    await page.waitForFunction(k=>localStorage.getItem(k)?.includes("新版進度"),chars,{timeout:12000}).catch(async error=>{
+      console.error("sync",reads,writes.length,errors,await page.locator("#cloud-status").textContent(),
+        await page.evaluate(k=>[localStorage.getItem(k)?.slice(0,90),localStorage.getItem("survivor-cloud.anchor.v1")],chars));
+      throw error;
+    });
+    await ready();
+    assert.equal(writes.length,count);
+    assert.deepEqual(errors,[]);
+    console.log("Guest, login, character, equipment, card, unchanged and newer save checks passed");
+  }
 }finally{
   await browser?.close();
   server.close();

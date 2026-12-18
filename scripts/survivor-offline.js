@@ -48,6 +48,9 @@ function survivorOfflineCount(session,now=Date.now()){
   const runs=elapsed*speed/(time*1000);
   return session.remaining?{count:session.remaining,elapsed:86400000,progress:1}:{count:Math.floor(runs),elapsed,progress:runs%1};
 }
+function survivorOfflineCloud(){
+  return typeof survivorCloud!=="undefined"&&survivorCloud?.client.account?survivorCloud:null;
+}
 function survivorOfflineSave(wallet){
   // Normal writes are best effort. Never acknowledge a reward before verifying storage.
   bankSurplusZeny(wallet);
@@ -124,18 +127,25 @@ function survivorCreditOffline(draft,result,pity){
 
 // The account and character roster have separate keys. Commit rewards and the
 // pending progress together, then apply the absolute progress once after a crash.
-function survivorOfflineProgress(session){
+function survivorOfflineRoster(session){
   const pending=session?.pending;
   if(!pending)return;
   const roster=Tn(),row=roster.find(c=>c.id===session.template.id);
   if(!row||row.offlineReceipt===session.token)return;
   if(row.job!==session.template.job)throw Error("請先切回模板職業");
   Object.assign(row,pending,{offlineReceipt:session.token});
+  return roster;
+}
+function survivorOfflineProgress(session){
+  const roster=survivorOfflineRoster(session);
+  if(!roster)return;
   sd(roster);
-  if(Tn().find(c=>c.id===row.id)?.offlineReceipt!==session.token)throw Error("角色存檔空間不足");
+  if(Tn().find(c=>c.id===session.template.id)?.offlineReceipt!==session.token)throw Error("角色存檔空間不足");
 }
 async function survivorClaimOffline(token,report,now=Date.now()){
   return survivorOfflineLock(async()=>{
+    const cloud=survivorOfflineCloud();
+    if(cloud)await cloud.flushOffline();
     const wallet=Pt(),session=wallet.offline;
     if(!session?.start||session.token!==token)throw Error("此場次已結算，請重新整理");
     const t=session.template,c=st(t.id);
@@ -178,6 +188,17 @@ async function survivorClaimOffline(token,report,now=Date.now()){
     const {level,exp,jobLevel,jobExp,record}=c;
     total.remaining=count-total.count;
     wallet.offline={template:t,token,remaining:total.remaining,pending:{level,exp,jobLevel,jobExp,record}};
+    if(cloud){
+      bankSurplusZeny(wallet);
+      const roster=survivorOfflineRoster(wallet.offline);
+      if(!roster||cloud!==survivorOfflineCloud())throw Error("掛機進度已變更，請重新登入。");
+      try{
+        await cloud.sync.settleOffline(token,wallet,roster);
+      }catch{
+        throw Error("無法確認雲端領取結果，可能已由其他裝置領取。請重新整理以讀取最新進度。");
+      }finally{cloud.render()}
+      return {...total,rollMs:rolled-before,saveMs:performance.now()-rolled};
+    }
     try{survivorOfflineSave(wallet)}
     catch(error){
       if(error.name!=="QuotaExceededError")throw error;
@@ -214,6 +235,27 @@ function survivorResumeOffline(){
   const options=[["肯貝特",t.converter],["溫暖的風",t.wind],["箭矢",t.arrow]].filter(([,e])=>e).map(([name,e])=>name+" "+(elements[e]??e));
   config.textContent=[t.speed+" 倍速","每場 "+Math.ceil(t.time/t.speed)+" 秒",...options,t.limit===5?"裝備全賣":t.limit===4?survivorRuleLabel(t.rule):t.limit<0?"保留全部裝備":"自動販售 "+Ue[t.limit].name+"以下"].join(" · ");
   note.textContent=session.remaining?"上次未領取的完整場次。若空間不足，請先整理背包。":"可直接關閉遊戲，最多累積 24 小時。只結算完整場次，每場重新抽取掉落。";
+  const cloud=survivorOfflineCloud();
+  const backup=document.createElement("small");
+  if(cloud){
+    note.textContent=note.textContent.replace("可直接關閉遊戲，","");
+    note.after(backup);
+    backup.textContent="正在確認掛機開始時間，請先不要關閉遊戲。";
+    cloud.flushOffline().then(()=>{
+      backup.textContent="雲端已同步 · 開始於 "+new Date(session.start).toLocaleString("zh-TW")+"。可關閉遊戲，在其他裝置登入領取。";
+    }).catch(()=>{
+      backup.textContent="尚未確認雲端備份，請勿切換裝置。";
+      const retry=document.createElement("button");
+      retry.className="ro-btn small";
+      retry.textContent="重試同步";
+      retry.onclick=async()=>{
+        retry.disabled=true;
+        try{await cloud.flushOffline();backup.textContent="雲端已同步，可在其他裝置領取。"}
+        catch{retry.disabled=false}
+      };
+      backup.append(retry);
+    });
+  }
   const tick=()=>{
     const {count,elapsed,progress}=survivorOfflineCount(session);
     const clock=[3600,60,1].map((unit,i)=>String(Math.floor(elapsed/1000/unit)%(i?60:25)).padStart(2,"0")).join(":");
@@ -232,6 +274,7 @@ function survivorResumeOffline(){
         output.textContent="正在抽取掉落 "+done+" ／ "+n;
         bar.value=done/n;
       });
+      if(cloud)backup.textContent=result.deferred?"待同步保留場次。":"領取結果已寫入雲端。";
       const returnToTown=()=>{
         btn.textContent="返回主城";
         btn.onclick=()=>{modal.close();modal.remove();ve("gameover");ve("stages");cl();os(t.id)};
@@ -261,6 +304,7 @@ function survivorResumeOffline(){
       returnToTown();
     }catch(error){
       console.error(error);
+      if(cloud)backup.textContent="請先確認雲端進度。";
       note.textContent=error.name==="QuotaExceededError"?"儲存空間不足，尚未領取。請先釋放空間再重試。":error.message;
       btn.textContent="重試";
     }finally{btn.disabled=false}

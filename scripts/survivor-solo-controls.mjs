@@ -589,7 +589,13 @@ export function bindSoloControls({storage, onSpeed, onCards, onRetry}) {
     retry.checked = preferences.retry;
     stop.checked = preferences.retry;
     quickSell.value = sell.value = String(preferences.autoSellQuality);
-    try { storage.setItem(OPTIONS, JSON.stringify(preferences)); } catch {}
+    if(!Object.keys(record).length)return;
+    try {
+      const value=JSON.stringify(preferences);
+      if(storage.getItem(OPTIONS)===value)return;
+      storage.setItem(OPTIONS,value);
+      if(typeof window!=="undefined")window.dispatchEvent(new CustomEvent("survivor-save-changed",{detail:OPTIONS}));
+    } catch {}
   }
   for (const input of [quickSell,sell]) input.onchange=()=>{
     const value=Number(input.value);

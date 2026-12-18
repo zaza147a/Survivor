@@ -2941,15 +2941,6 @@ function survivorCreditRunZeny(character,result){
         source = replace_once(source,'this.link=new GG(DG(),()=>({name:o,look:s}),{','this.link=survivorParty.battle({')
         source = replace_once(source,'openMenu(e,t,s){var f,g,y;this.closeMenu(),this.closeChannels();',
                               'openMenu(e,t,s){if(survivorParty?.select(e.id))return;var f,g,y;this.closeMenu(),this.closeChannels();')
-        source = replace_once(source, 'function jw(a,e){try{ds.setItem(a,JSON.stringify(e))}catch{}}',
-                              '''function jw(a,e){
-  try{
-    const value=JSON.stringify(e);
-    if(ds.getItem(a)===value)return;
-    ds.setItem(a,value);
-    window.dispatchEvent(new Event("survivor-save-changed"));
-  }catch{}
-}''')
         source = replace_once(source, 'function survivorSettle(game, characterId, abandoned, won) {',
                               'function survivorSettle(game, characterId, abandoned, won) {if(!abandoned&&survivorNormalRun(game))queueMicrotask(()=>window.dispatchEvent(new Event("survivor-settled")));')
     shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-card-controls.mjs")
@@ -3144,6 +3135,12 @@ try{
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
+    if cloud_url:
+        # All persistent game writes, including gear, cards, pets and run checkpoints.
+        source = replace_once(source, "if(a===null)return localStorage.setItem(t,e);",
+            'if(a===null){if(localStorage.getItem(t)===e)return;localStorage.setItem(t,e);window.dispatchEvent(new CustomEvent("survivor-save-changed",{detail:t}));return}')
+        source = replace_once(source, "if(e===null)return localStorage.removeItem(t);",
+            'if(e===null){if(localStorage.getItem(t)===null)return;localStorage.removeItem(t);window.dispatchEvent(new CustomEvent("survivor-save-changed",{detail:t}));return}')
     # Renewal statpoint.yml, Base 1–200. Transcendent bonus is applied per active route.
     budget = (ROOT / "scripts" / "survivor-stat-points.json").read_text(encoding="utf-8").strip()
     source = replace_once(source,'function NP(t){return Math.floor((t-1)/10)+2}', 'function NP(t){return t<100?Math.floor((t-1)/10)+2:16+4*Math.floor((t-100)/5)}')
