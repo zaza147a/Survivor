@@ -243,7 +243,7 @@ function survivorUpperDescription(s,r){
  if(k==="SKE_RISING_SUN")parts.push("每次施放依序進入日出、正午、日落，持續 "+upperDuration(s,r)+" 秒");
  if(k==="SKE_ALL_IN_THE_SKY")parts.push("對人形及惡魔攻擊 3 次");
  if(k==="ABC_ABYSS_FLAME")parts.push("主目標 5 次，周圍目標另計 3 次");
- if(k==="ABC_ABYSS_SQUARE")parts.push("近身 2 m 內攻擊 20 次");
+ if(k==="ABC_ABYSS_SQUARE")parts.push("無屬性，持續 3 秒，每 0.3 秒攻擊 1 次。自身在法陣內時每次攻擊 2 段，最多 20 段");
  if(k==="DK_SERVANTWEAPON"||k==="ABC_FROM_THE_ABYSS")parts.push("普攻觸發 "+s.hits+" 次追擊");
  if(s.cost)parts.push("消耗 "+survivorRenewalValue(s.cost,r)+" AP");
  if(s.gain&&s.kind!=="highSupport")parts.push("施放成功 +"+survivorRenewalValue(s.gain,r)+" AP");
@@ -439,7 +439,8 @@ function upperFollowUp(g,e,h,damage){
  const proc=(key,ratio,magic=false,element="neutral",numbers)=>{
   if(!(ratio>0)||e.dead)return;
   const value=Math.max(1,Math.round((magic?g.stats.matk:g.stats.atk)*ratio/100));
-  g.damageEnemy(e,value,{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:!!numbers,element,survivorAttackKind:magic?"magic":"weapon",survivorSecondary:true,
+  const targets=key==="ABC_FROM_THE_ABYSS"?new Set([e,...g.enemiesInRadius(e.x,e.y,144)]):[e];
+  for(const t of targets)if(!t.dead&&!t.removed&&(!g.walk?.lineClear||g.walk.lineClear(e.x,e.y,t.x,t.y)))g.damageEnemy(t,value,{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:!!numbers,element,survivorAttackKind:magic?"magic":"weapon",survivorSecondary:true,
     ...(key==="ABC_FROM_THE_ABYSS"?survivorMagicComponents(ratio/100):{})});
  };
  survivorShadowProc(g,e,h,damage);
@@ -456,6 +457,7 @@ function upperFollowUp(g,e,h,damage){
   g.upperSwordAt=g.time+3-.5*x.servant;upperSummon(g,"DK_SERVANTWEAPON",x.servant,proc);
  }
  if(x.abyss&&!(g.upperOrbAt>g.time)){
+  if(g.fxRoom?.())coffeePlayImpact(g,e,"str_abc_from_the_abyss_0");
   g.upperOrbAt=g.time+3.5-.5*x.abyss;upperSummon(g,"ABC_FROM_THE_ABYSS",x.abyss,proc);
  }
 }
@@ -464,7 +466,7 @@ function upperSummon(g,key,r,proc){
  const ctx=g.stats.ext.renewalLoadout,magic=key==="ABC_FROM_THE_ABYSS";
  const ratio=((magic?150+650*r:600+850*r)+5*(ctx.traitValues?.[magic?"SPL":"POW"]??0))*upperLevel(g)/100;
  const numbers=new WeakMap();
- const strike=()=>proc(key,ratio,magic,magic?"dark":survivorEndowedWeaponElement(g,"neutral"),numbers);
+ const strike=()=>proc(key,ratio,magic,magic?"neutral":survivorEndowedWeaponElement(g,"neutral"),numbers);
  strike();
  for(let i=1;i<survivorUpperData[key].hits;i++)g.schedule(.09*i,strike);
 }
@@ -646,7 +648,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
   if(k==="ABC_FRENZY_SHOT")p.hits=normal.hits;
   profiles.set(e,p);ticks=Math.max(ticks,p.hits);
  }
- if(k==="ABC_ABYSS_SQUARE")ticks=20;
+ if(k==="ABC_ABYSS_SQUARE")ticks=10;
  if(ticks>1){hit.survivorNumbers=new WeakMap();hit.survivorNumberWait=s.target==="Ground"?.36:.15}
  const breathDamage=breath?upperBreath(g,r):0,trapBonus=upperTrapBonus(g,k,r);
  const strike=(index=0)=>{
@@ -654,18 +656,20 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
   const current=radius&&(s.target==="Ground"||k==="SHC_DANCING_KNIFE")?g.enemiesInRadius(origin.x,origin.y,radius):targets;
   for(const e of current){
    if(e.dead||e.removed||e.hiddenUntil>g.time)continue;
-   if(!profiles.has(e)&&k==="ABC_ABYSS_SQUARE"){
-    profiles.set(e,{...normal,hits:Math.hypot(e.x-hit.fromX,e.y-hit.fromY)<=64?20:10});
-   }
+   if(k==="ABC_ABYSS_SQUARE"&&g.walk?.lineClear&&!g.walk.lineClear(center.x,center.y,e.x,e.y))continue;
    const {hits,ratio,ranged}=index===1&&chain?chain:profiles.get(e)??normal;
    if(!chain&&index>=Math.max(hits,1))continue;
+   const twice=k==="ABC_ABYSS_SQUARE"&&Math.max(Math.abs(g.player.x-center.x),Math.abs(g.player.y-center.y))<=radius;
    let amount=breath?breathDamage:base*ratio;
    // Renewal battle.cpp, direct casts. The game has no spendable SP pool.
    if(k==="SR_TIGERCANNON")amount+=240*r+40*(survivorOriginalMonster(e)?.Level??0);
    if(k==="SR_GATEOFHELL")amount+=survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)+10*upperLevel(g)+Math.floor((g.sp??0)*(1+Math.floor(r/5)));
    const components=s.magic?survivorMagicComponents(ratio,mod.dmg??0):{survivorWeaponRange:ranged?"ranged":"melee",...survivorWeaponSkillComponents(g,base,bow)};
    const hpBefore=e.hp;
-   survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components}));
+   const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components}));
+   apply();
+   if(twice&&!e.dead&&!e.removed)apply();
+   if(k==="ABC_ABYSS_SQUARE"&&index%3===0&&e===primary&&g.fxRoom?.())coffeePlayImpact(g,e,"str_abc_abyss_square_1");
    if(k==="WL_COMET"&&e.hp<hpBefore&&!e.dead)e.capsuleMagicPoisonUntil=g.time+20;
    if(trapBonus&&!e.dead)g.damageEnemy(e,trapBonus,{src:s.id,part:"陷阱",final:true,survivorSecondary:true});
    if(e.dead)continue;
@@ -689,7 +693,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
   }
  };
  strike();
- for(let i=1;i<ticks;i++)g.schedule(i*(k==="ABC_ABYSS_SQUARE"?.15:s.target==="Ground"?.3:.09),()=>strike(i));
+ for(let i=1;i<ticks;i++)g.schedule(i*(k==="ABC_ABYSS_SQUARE"?.3:s.target==="Ground"?.3:.09),()=>strike(i));
  if(["IG_GRAND_JUDGEMENT","LG_MOONSLASHER","ABC_ABYSS_DAGGER","ABC_HIT_AND_SLIDING"].includes(k))upperPush(g,k,1,upperDuration(s,r));
  if(k==="SHC_DANCING_KNIFE")for(let i=1;i<=3;i++)g.schedule(i,()=>strike());
  if(k==="SKE_RISING_SUN"){

@@ -178,7 +178,7 @@ function strike(key){
  return targets.map(e=>e.damage);
 }
 for(const [key,counts] of Object.entries({
- SKE_ALL_IN_THE_SKY:[1,3,3],ABC_ABYSS_SQUARE:[20,10,10],ABC_ABYSS_FLAME:[5,3,3],
+ SKE_ALL_IN_THE_SKY:[1,3,3],ABC_ABYSS_SQUARE:[20,20,20],ABC_ABYSS_FLAME:[5,3,3],
  RK_SONICWAVE:[1,1,1],DK_STORMSLASH:[5,5,5],ABC_CHAIN_REACTION_SHOT:[2,2,2]
 }))assert.deepEqual(strike(key).map(arr=>arr.length),counts,key);
 assert.deepEqual(strike("ABC_CHAIN_REACTION_SHOT")[0],[4250,13550].map(v=>Math.round((v+555)*2.37)));
@@ -274,7 +274,8 @@ for(const key of Object.keys(upperAttack)){
   Object.assign(g.stats,{atk:100,atkRanged:100,matk:100});
   Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],walk:{lineClear:()=>false},
    damageEnemy:(_,n,h)=>h.survivorSecondary?extra.push(n):events.push([n,split])});
-  upperStrike(g,{mod:()=>({})},s,rank,[e],e,128,id.endsWith("(all)")?{}:e);
+  if(key==="ABC_ABYSS_SQUARE")g.walk.lineClear=()=>true;
+  upperStrike(g,{mod:()=>({})},s,rank,[e],e,key==="ABC_ABYSS_SQUARE"?96:128,id.endsWith("(all)")?{}:e);
   const ref=expected[id],count=ref?(ref[0]==="SLV"?rank:+ref[0]):s.hits??1;
   const rate=key.startsWith("RK_DRAGONBREATH")?expected.RK_DRAGONBREATH[1][rank-1]/1.25:
    ref?ref[1][rank-1]:formulas[key]?.(rank)??((100+150*rank)*2.37);
@@ -282,6 +283,7 @@ for(const key of Object.keys(upperAttack)){
   const flat=key==="SR_TIGERCANNON"?240*rank+4120:key==="SR_GATEOFHELL"?2346+2370+802*(1+Math.floor(rank/5)):0;
   const wanted=Array.from({length:Math.max(count,1)*pulses},()=>[Math.round(rate+flat),count<0?-count:1]);
   if(key==="ABC_CHAIN_REACTION_SHOT")wanted.push([Math.round(expected[key+"(2)"][1][rank-1]),1]);
+
   assert.deepEqual(events,wanted,id+" rank "+rank);
   if(upperTrapBonus(g,key,rank))assert.deepEqual(extra,Array(events.length).fill(upperTrapBonus(g,key,rank)),id);
   casts++;

@@ -14,12 +14,12 @@ async function capeProbe(){
   const path=resolve(root,"."+new URL(route.request().url()).pathname);
   if(!path.startsWith(root+sep)||!existsSync(path))return route.abort();
   if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
-  const src=readFileSync(path,"utf8").replace("function xt(","function xt(...args){const o=capXT(...args);if(o)o.capeKey=args[0];return o}function capXT(").replace("function ze(","function ze(...args){const o=capZE(...args);if(o)o.capeKey=args[0];return o}function capZE(");
+  const src=readFileSync(path,"utf8").replace("if(anim)game.addFx(anim);return;", "if(anim){anim.capeKey=fx;game.addFx(anim)}return;").replaceAll("if (effect) game.addFx(effect);","if(effect){effect.capeKey='stormOrField';game.addFx(effect)}").replace('const effect = xt("str_thunderstorm", x, y, .7, 0);','const effect = xt("str_thunderstorm", x, y, .7, 0);if(effect){effect.capeKey="str_thunderstorm";game.addFx(effect);returnStormMark: {}}'.replace('game.addFx(effect);returnStormMark: {}','')).replaceAll("effect.capeKey='stormOrField'","effect.capeKey??='stormOrField'");
   await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";"});
  });
  await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
  await p.waitForSelector("#survivor-preview-panel",{timeout:90000});
- for(const tier of [3,4])console.log("CAPE_RESULT",JSON.stringify(await p.evaluate(t=>window.capeTest(t),tier)));
+ for(const tier of [3,4,5])console.log("CAPE_RESULT",JSON.stringify(await p.evaluate(t=>window.capeTest(t),tier)));
  await p.close()
 }
 async function fight(tier){
@@ -32,6 +32,7 @@ async function fight(tier){
   const slot=ua.find(x=>x.gear===Ae[itemId].slot&&!c.equipped[x.id]),uid="wear"+itemId;
   c.inventory.push({uid,itemId,owner:c.id,refine,cards:[],quality:0});c.equipped[slot.id]=uid;
  }
+ if(tier===5){c.reproduceSkill=c.shadowSpellSkill="ro_wl_comet";if(survivorReproduceRank(c,c.reproduceSkill)!==5)throw Error("copy")}
  const load=yg(c),boss="phreeoni";
  const sheets=await Ta(Cn(c),c.look,Qs(c));
  await re.loadMap("endless");
@@ -62,13 +63,28 @@ async function fight(tier){
    return obj
   };
   const weapons=g.weapons.map(w=>w.id);
-  for(let i=0;i<(tier===3?10000:1800);i++){
+  const visible={};
+  for(const w of g.weapons)if(w.id!==g.basicAttack&&w.id!=="ro_abc_abyss_square")w.timer=1e8;
+  const initial=g.addFx;
+  g.addFx=a=>{
+   const key=a.capeKey;
+   if(key&&a.update){
+    const update=a.update;
+    a.update=function(...args){
+     const res=update.apply(this,args),v=a.view;
+     if(v?.parent&&v.visible&&v.alpha>0&&v.width>0&&v.height>0)visible[key]=(visible[key]??0)+1;
+     return res
+    }
+   }
+   return initial(a)
+  };
+  for(let i=0;i<(tier===3?8000:2700);i++){
    e.x=g.player.x+28;e.y=g.player.y;e.nextAttack=1e9;
    g.tick(1/30);
    if(i%300===0)await new Promise(r=>requestAnimationFrame(r));
    if(attacks>=300)break;
   }
-  return {tier,cape:load.survivorCapeFx,hp,attacks,time:g.time,state:g.state,matk:g.stats.matk,proc:g.stats.ext.renewalLoadout.capsuleProcs?.shadow,weapons,counts,fx,trace};
+  return {tier,visible,choice:load.survivorShadowSpell,cape:load.survivorCapeFx,hp,attacks,time:g.time,state:g.state,matk:g.stats.matk,proc:g.stats.ext.renewalLoadout.capsuleProcs?.shadow,weapons,counts,fx,trace};
  }finally{g.destroy();svCoreTraining=null}
 }
 
