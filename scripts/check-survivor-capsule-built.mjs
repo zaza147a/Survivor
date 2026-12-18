@@ -188,6 +188,19 @@ export function verifyCapsuleGear(q){
     assert.equal(queue.length,0);
     q.survivorCardOnHurt(g,{},100,false,true,false,"weapon",()=>.00999);
     assert.equal(queue.length,1);
+    let balls=0;
+    g.fxRoom=()=>false;
+    g.damageEnemy=(enemy,n,h)=>{assert.equal(h.src,"ro_wz_waterball");assert.ok(n>0);balls++};
+    for(let i=0;i<20&&queue.length;i++)queue.shift()();
+    assert.equal(balls,9);
+  }
+  for(const [ids,pow,rate] of [[[4305],7,30],[[4494],4,20],[[4305,4494],11,50],[[4305,4494,4305,4494],11,50]]){
+    const c=make();wear(c,460114,0,[null]);wear(c,1102,0,[null,null,null,null]);
+    const before=q.K5(c).ext.renewalLoadout;
+    ids.forEach((id,i)=>c.inventory[1].cards[i]=id);
+    const after=q.K5(c).ext.renewalLoadout;
+    assert.equal(after.traitValues.POW-before.traitValues.POW,pow);
+    assert.equal(after.affinityRates.damageClass.all,rate);
   }
   console.log("SEALED_EFFECTS_OK");
   const isolated=make();

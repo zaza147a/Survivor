@@ -145,7 +145,7 @@ function sealedTown(){
   <div data-review hidden><section data-quote></section><button data-confirm>確認回收</button> <button data-cancel>取消</button></div>`;
   const el=q=>panel.querySelector(q),status=el("[role=status]");
   const allowed=ordinaryCardIds(survivorMonsterCatalog,survivorOriginalDropItems);
-  for(const id of allowed)if(!Zt[id]||Zt[id].tier===3)allowed.delete(id);
+  for(const id of allowed)if(!Zt[id]||survivorAlbumKind(id)!=='normal')allowed.delete(id);
   const name=id=>re.manifest?.cards?.[id]?.name??"卡片 #"+id;
   let rows=[],quote=null;
   function review(){
@@ -202,4 +202,55 @@ function sealedTown(){
     }catch(e){status.textContent=e.message}
   };
   document.body.append(panel);render();panel.showModal();
+}
+
+// Build the family lookup once for the album and the recycler. Class Boss
+// includes mini-bosses. Drop-source metadata takes priority over legacy tiers.
+let survivorAlbumKinds;
+function survivorAlbumKind(id){
+  if(!survivorAlbumKinds){
+    const ordinary=ordinaryCardIds(survivorMonsterCatalog,survivorOriginalDropItems);
+    const bosses=new Set();
+    for(const mob of Object.values(survivorMonsterCatalog)){
+      if(mob.Class!=="Boss"&&!mob.Modes?.Mvp&&!(mob.MvpExp>0))continue;
+      for(const drop of [...(mob.Drops??[]),...(mob.MvpDrops??[])]){
+        const item=survivorOriginalDropItems[drop.Item];
+        if(item?.category==="card")bosses.add(item.Id);
+      }
+    }
+    survivorAlbumKinds={ordinary,bosses};
+  }
+  if(sealedPool.some(p=>p.id===id))return "sealed";
+  if(survivorAlbumKinds.bosses.has(id)||Zt[id]?.tier===3)return "boss";
+  return "normal";
+}
+
+function survivorAlbumRows(cards,collection,kind,select){
+  const all=Object.entries(cards??{}).filter(([id,n])=>n>0&&Zt[id]).map(([id,n])=>({id:+id,n}));
+  for(const p of sealedPool)if(!p.active&&collection?.[p.id]>0)all.push({id:p.id,n:collection[p.id],locked:p});
+  const filters=Se("cp-card-filters");
+  let bar=Se("cp-card-kinds");
+  if(!bar){
+    bar=document.createElement("div");bar.id="cp-card-kinds";bar.className="inv-filters";
+    bar.setAttribute("aria-label","卡片分類");filters.before(bar);
+  }
+  const types=[["all","全部"],["boss","王卡"],["sealed","封印王卡"],["normal","普通卡片"]];
+  bar.replaceChildren(...types.map(([key,label])=>{
+    const b=document.createElement("button");
+    b.type="button";b.dataset.kind=key;
+    b.className="inv-chip"+(key===kind?" active":"");
+    b.setAttribute("aria-pressed",String(key===kind));
+    b.textContent=label+" "+all.filter(r=>key==="all"||survivorAlbumKind(r.id)===key).length;
+    b.onclick=()=>select(key);
+    return b;
+  }));
+  return all.filter(r=>kind==="all"||survivorAlbumKind(r.id)===kind);
+}
+
+function survivorAlbumLockedCell({locked:p,id,n},selected){
+  const name=ot(p.name);
+  return `<button type="button" class="item-cell card-cell${selected?" sel":""}" data-card="${id}" aria-label="${name} × ${n}" title="${name} · 效果尚未開放" style="background:linear-gradient(#795baf,#3b2e68);color:white;border:2px solid #ddc3fc;display:grid;place-items:center"><span style="font-size:12px;font-weight:bold">封印</span><span class="qty">${n}</span></button>`;
+}
+function survivorAlbumLockedDetail(row){
+  Se("cp-card-detail").innerHTML=`<div class="box-title">封印王卡</div><div class="eq-item"><div class="eq-info"><div class="eq-name"><b>${ot(row.locked.name)}</b></div><div>持有 ${row.n} 張</div><p class="muted">效果尚未開放，僅供收藏。無法插卡或回收。</p></div></div>`;
 }

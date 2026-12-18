@@ -65,6 +65,7 @@ export const expeditionQA = {
     sealedTown();
   },
   recycleState(){return Pt()},
+  seedAlbum(){Yo({...beforeMachine,cards:{4001:2,4148:1,4494:1},capsuleState:{sealedCollection:{4489:3}}})},
   openMachine(seed=false) {
     if(!ce.npcs.some(n=>n.id==="capsule"))throw Error("Missing capsule NPC");
     if(seed){
@@ -421,6 +422,20 @@ export const expeditionQA = {
     await recycler.locator("[data-close]").click();
     await recycler.waitFor({state:"detached"});
     console.log("SEALED_SHOP_OK");
+    await page.evaluate(()=>window.expeditionQA.seedAlbum());
+    await page.locator("#lobby-char").click();
+    await page.locator('button[data-tab="cards"]').click();
+    const album=page.locator("#cp-cards");
+    for(const [kind,ids] of [["all",[4001,4148,4489,4494]],["boss",[4148]],["normal",[4001]],["sealed",[4489,4494]]]){
+      await page.locator('#cp-card-kinds [data-kind="'+kind+'"]').click();
+      assert.deepEqual(await album.locator("[data-card]").evaluateAll(a=>a.map(n=>+n.dataset.card).sort((a,b)=>a-b)),ids);
+    }
+    await album.locator('[data-card="4489"]').click();
+    assert.match(await page.locator("#cp-card-detail").innerText(),/持有 3 張[\s\S]*效果尚未開放/);
+    await album.locator('[data-card="4494"]').click();
+    assert.match(await page.locator("#cp-card-detail").innerText(),/怒爆/);
+    await page.locator("#cp-back").click();
+    console.log("CARD_FAMILIES_OK");
     await page.evaluate(()=>window.expeditionQA.resetMachine());
     report.capsule={prizes:57,guaranteed:410254,exclusive:true};
     console.log("CAPSULE_MACHINE_OK");

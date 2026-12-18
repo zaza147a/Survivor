@@ -456,6 +456,13 @@ function survivorChooseWaveMonster(game,pool){
         source = replace_once(source, expr, f'(survivorHeadLabel({var})||{expr})')
     source = replace_once(source, '${P?ot(l(P)):"—"}', '${P?ot(l(P)):survivorOccupiedHead(t,I.id)}')
     source = "const survivorJobLabels=" + json.dumps(JOB_LABELS,ensure_ascii=False) + ";\n" + source
+    # Preserve slot filters and the original detail view for playable cards.
+    source = replace_once(source,'ht=rt("cards",()=>{const I=Object.entries(t.cards).map(([Pe,Je])=>({id:Number(Pe),n:Je})).filter(({id:Pe,n:Je})=>Je>0&&Zt[Pe]),P=(Pe,Je)=>!Pe.slot||Zt[Je].compound===Pe.slot',
+        'cardFamily={value:"all"},ht=rt("cards",()=>{const I=survivorAlbumRows(t.cards,Pt().capsuleState?.sealedCollection,cardFamily.value,k=>{cardFamily.value=k;e$="all";oe=null;ht()}),P=(Pe,Je)=>!Pe.slot||Zt[Je]?.compound===Pe.slot')
+    source = replace_once(source,'e$=Pe.dataset.f,ht()', 'e$=Pe.dataset.f,oe=null,ht()')
+    source = replace_once(source,'ae.innerHTML=Z.map(({id:Pe,n:Je})=>`<div class="item-cell card-cell',
+        'ae.innerHTML=Z.map(({id:Pe,n:Je,locked})=>locked?survivorAlbumLockedCell({id:Pe,n:Je,locked},oe===Pe):`<div class="item-cell card-cell')
+    source = replace_once(source,'const pe=Se("cp-card-detail"),de=oe!==null?', 'const lockedCard=I.find(row=>row.id===oe&&row.locked);if(lockedCard)return survivorAlbumLockedDetail(lockedCard);const pe=Se("cp-card-detail"),de=oe!==null?')
     # Both inventory and comparison must avoid the legacy first-job fallback.
     for gear, job in (("t","l"),("X","Ce")):
         source = replace_once(source, f"{gear}.jobs.map({job}=>_e({job}).name)", f"survivorGearJobNames({gear})")
