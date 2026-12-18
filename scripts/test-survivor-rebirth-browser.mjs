@@ -53,9 +53,47 @@ async function capeProbe(){
  assert.deepEqual(await p.evaluate(()=>window.checkDigits()),[4,'999','1K','12.3K','1M','2.3M','1000M','1B','1T','1Qa','1Qi']);
  const session=await p.context().newCDPSession(p);
  await session.send("Performance.enable");
+ await session.send("DOM.enable");
+ await p.evaluate(()=>{
+   window.traces=[];
+   const create=Document.prototype.createElement;
+   Document.prototype.createElement=function(...args){
+     const node=create.apply(this,args);
+     traces.push(new WeakRef(node));return node;
+   };
+ });
  async function profile(round){
    await session.send("HeapProfiler.collectGarbage");
    const metrics=Object.fromEntries((await session.send("Performance.getMetrics")).metrics.map(x=>[x.name,x.value]));
+   for(const expression of ["window","document","document.getElementById('stage')"]){
+     const {result}=await session.send("Runtime.evaluate",{expression});
+     const {listeners}=await session.send("DOMDebugger.getEventListeners",{objectId:result.objectId});
+     const by={};
+     for(const e of listeners){
+       const key=e.type+"@"+e.lineNumber+":"+e.columnNumber;
+       by[key]=(by[key]??0)+1;
+     }
+     await session.send("Runtime.releaseObject",{objectId:result.objectId});
+     for(const [k,v] of Object.entries(by))if(v>1)console.log("MULTI",round,expression,k,v);
+   }
+   const retained=await p.evaluate(()=>{
+     const counts={};
+     for(const ref of traces){
+       const node=ref.deref();
+       if(!node||node.isConnected)continue;
+       const k=node.tagName+"."+node.className+"#"+node.id;
+       counts[k]=(counts[k]??0)+1;
+     }
+     return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,16);
+   });
+   for(const row of retained)console.log("DETACHED",round,...row);
+   const {detachedNodes}=await session.send("DOM.getDetachedDomNodes");
+   const kinds={};
+   for(const node of detachedNodes){
+     const r=node.treeNode,k=r.nodeName+" "+(r.attributes??[]).slice(0,2).join(" ").slice(0,50)+" "+r.childNodeCount;
+     kinds[k]=(kinds[k]??0)+1;
+   }
+   for(const [k,v] of Object.entries(kinds).sort((a,b)=>b[1]-a[1]).slice(0,15))console.log("ORPHAN",round,k,v);
    const frames=await p.evaluate(async()=>{
      const ts=[];
      for(let i=0;i<16;i++)ts.push(await new Promise(resolve=>requestAnimationFrame(resolve)));
@@ -63,7 +101,7 @@ async function capeProbe(){
    });
    console.log("TOWN_PERF",round,JSON.stringify([metrics.Nodes,metrics.JSEventListeners,Math.round(metrics.JSHeapUsedSize/1048576),frames,metrics.Documents]));
  }
- for(let round=0;round<4;round++){
+ for(let round=0;round<2;round++){
  await p.evaluate(()=>window.practice());
  const panel=p.locator("#dummy-settings");
  await panel.locator("[name=Element]").selectOption("Fire");
