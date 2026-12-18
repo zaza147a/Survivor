@@ -2723,7 +2723,7 @@ console.log("REBIRTH_OK",highIds.length,"ATTACK_RANKS",highCasts);
  const failure=[...all,...lower].filter(row=>row[1]==="FAIL");
  assert.deepEqual(failure,[]);
  const fire=[...all,...lower].filter(row=>row[0]==="IQ_THIRD_FLAME_BOMB");
- assert.deepEqual(fire.map(row=>row[7]).sort(),[1,2,3,4,5]);
+ assert.deepEqual(fire.map(row=>row[5]).sort(),[1,2,3,4,5]);
  console.log("INQUISITOR_BATTLE_OK",all.length,lower.length);
 }
 function verifyCopiedMagic(){

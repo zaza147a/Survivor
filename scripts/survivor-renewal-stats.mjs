@@ -94,6 +94,7 @@ export function renewalScaledMonsterNormalAttack(stats,nativeBase,nativeCurrent,
   return raw===null?null:Math.max(nativeCurrent>0?1:0,Math.round(raw*nativeCurrent/nativeBase));
 }
 export function renewalMonsterRecord(enemy, catalog, mapping){
+  if(enemy?.survivorDummyRecord)return enemy.survivorDummyRecord;
   const id=enemy?.def?.id;
   if(typeof id!=="string"||!Object.hasOwn(mapping,id))return null;
   return catalog[String(mapping[id])]??null;

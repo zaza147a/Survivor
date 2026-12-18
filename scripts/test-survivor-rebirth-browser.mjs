@@ -17,7 +17,7 @@ async function capeProbe(){
   const src=readFileSync(path,"utf8")
    .replace("if(anim)game.addFx(anim);return;", "if(anim){anim.capeKey=fx;game.addFx(anim)}return;")
    .replace('const effect = xt("str_thunderstorm", x, y, .7, 0);','$&if(effect)effect.capeKey="str_thunderstorm";');
-  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";"});
+  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
  });
  await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
  await p.waitForSelector("#survivor-preview-panel",{timeout:90000});
@@ -49,6 +49,23 @@ async function capeProbe(){
    assert.ok(result.visible[fx]>0,fx);
   }
  }
+ await p.evaluate(()=>window.practice());
+ const panel=p.locator("#dummy-settings");
+ await panel.locator("[name=Element]").selectOption("Fire");
+ await panel.locator("[name=ElementLevel]").selectOption("3");
+ for(const [k,n] of [["Defense",100],["MagicDefense",50],["Res",300],["Mres",200]])await panel.locator("[name="+k+"]").fill(String(n));
+ await panel.locator("[type=submit]").click();
+ await p.waitForSelector("#dummy-hud",{timeout:30000});
+ await p.waitForFunction(()=>window.probeTarget()[4]>0,null,{timeout:12000});
+ const [n,hp,max,m]=await p.evaluate(()=>window.probeTarget());
+ assert.deepEqual([n,hp,m.Element,m.ElementLevel,m.Defense,m.MagicDefense,m.Res,m.Mres],[1,max,"Fire",3,100,50,300,200]);
+ await p.locator("#dummy-hud").getByText("設定木樁").click();
+ await panel.locator("[name=Res]").fill("0");
+ await panel.locator("[type=submit]").click();
+ assert.equal(await p.evaluate(()=>window.probeTarget()[3].Res),0);
+ await p.locator("#dummy-hud").getByText("重測").click();
+ await p.waitForFunction(()=>window.probeTarget()[4]>0,null,{timeout:12000});
+ console.log("DUMMY_OK",n,hp,max);
  await p.close()
 }
 async function fight(tier){
@@ -933,6 +950,7 @@ try{
    assert.doesNotMatch(await p.locator("#effect").innerText(),/\bAP\b/);
    const rows=Object.values(JSON.parse(readFileSync(new URL("survivor-upper.json",import.meta.url),"utf8")));
    const failed=await p.evaluate(rows=>rows.filter(row=>{
+     if(row.key==="WL_COMET"&&!db.skills[row.id])return false; // Copy-only spell, no Warlock skill tree.
      const skill=db.skills[row.id];
      return !skill||skill.descriptions.length!==row.max||!skill.image||
        skill.descriptions.some(text=>!text||/undefined|NaN|\bAP\b/.test(text))||
