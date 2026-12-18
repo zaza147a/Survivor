@@ -34,6 +34,8 @@ function survivorResolveCard(card,c,host,equipped){
   const result=Script=>({...card,Script:Script+combo});
   const id=card.Id;
   switch(id){
+    // Pharaoh has no standalone effect here. The equipment set reads its ID.
+    case 4148:return {...card,Script:""};
     case 4480:return {...card,sealedDelay:r>=15?20:15,Script:""};
     case 4494:return result('bonus bAtkRate,'+(r>=15?15:10)+';bonus3 bAutoSpell,"SM_MAGNUM",10,15;');
     case 27210:return result('bonus bDef,'+(r>=15?-40:-60)+';bonus bFlee,'+(r>=15?-40:-60)+';');

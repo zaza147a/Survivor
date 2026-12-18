@@ -2,7 +2,7 @@
 // 22875 is the bound duplicate of 4486. Do not weight Beelzebub twice.
 export const sealedCost=200;
 export const sealedPool=Object.freeze([
-  [4480,"齊爾-D-01"],[4481,"水晶龍"],[4482,"劍士伊格尼傑尼亞"],[4483,"德古拉男爵"],[4484,"蜂后"],
+  [4480,"齊爾-D-01"],[4481,"冰晶龍"],[4482,"劍士伊格尼傑尼亞"],[4483,"德古拉男爵"],[4484,"蜂后"],
   [4485,"幽暗夢魘"],[4486,"貝雷傑"],[4487,"伊夫利特"],[4488,"黑暗之王"],[4489,"法老王"],
   [4490,"月夜貓"],[4491,"闇●神射手迪文"],[4492,"獸人英雄"],[4493,"塔奧群卡"],[4494,"烏龜將軍"],
   [4495,"古埃及王"],[4496,"海盜之王"],[4497,"冰暴騎士"],[4498,"塔妮小姐"],[4499,"怨靈武士"],
@@ -90,6 +90,7 @@ function sealedTown(){
   <div data-review hidden><section data-quote></section><button data-confirm>確認回收</button> <button data-cancel>取消</button></div>`;
   const el=q=>panel.querySelector(q),status=el("[role=status]");
   const allowed=ordinaryCardIds(survivorMonsterCatalog,survivorOriginalDropItems);
+  for(const id of allowed)if(!Zt[id]||Zt[id].tier===3)allowed.delete(id);
   const name=id=>re.manifest?.cards?.[id]?.name??"卡片 #"+id;
   let rows=[],quote=null;
   function review(){
@@ -104,12 +105,12 @@ function sealedTown(){
     el("[data-draw]").disabled=!(state.shards>=sealedCost);
     el("[data-list]").replaceChildren(...sealedPool.map(p=>{
       const line=document.createElement("div");
-      line.textContent=p.name+" × "+((p.active?w.cards:state.sealedCollection)?.[p.id]??0)+" · "+(p.active?re.manifest.cards[p.id].description[0]:"效果尚未開放");
+      line.textContent=p.name+" #"+p.id+" × "+((p.active?w.cards:state.sealedCollection)?.[p.id]??0)+" · "+(p.active?re.manifest.cards[p.id].description[0]:"效果尚未開放");
       return line;
     }));
     const area=el("[data-cards]");area.replaceChildren();rows=[];
     for(const [id,n] of Object.entries(w.cards??{})){
-      if(!allowed.has(+id)||!Zt[id]||!Number.isSafeInteger(n)||n<=0)continue;
+      if(!allowed.has(+id)||!Number.isSafeInteger(n)||n<=0)continue;
       const input=document.createElement("input");
       input.type="number";input.min=0;input.max=n;input.value=n-1;input.required=true;input.oninput=review;
       const label=document.createElement("label");label.append(name(id)+" × "+n,input);

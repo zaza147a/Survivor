@@ -154,7 +154,40 @@ export function verifyCapsuleGear(q){
     assert.equal(sword.sealedThanatos,true);
     for(const key of ["def","flee"])assert.equal(sword.bonuses[key]-base.bonuses[key],refine===15?-40:-60,key);
   }
+  {
+    const c=make();wear(c,700008,15,[4494]);
+    const stats=q.K5(c);
+    const enemy={def:{id:"poring"},x:24,y:0,hp:100000,hiddenUntil:0};
+    const queue=[],hits=[];
+    const game={time:1,stats,player:{x:0,y:0},basicAttack:"atk_sword",loadout:{},fxRoom:()=>false,
+      skillLevel:()=>0,damageMultiplier:()=>1,enemies:[enemy],enemiesInRadius:()=>[enemy],
+      damageEnemy:(e,n,h)=>{assert.ok(n>0);hits.push(h.src);q.survivorEquipmentAutocast(game,e,h,n,()=>0)},
+      schedule:(t,f)=>queue.push(f)};
+    const hit={src:game.basicAttack,survivorCritical:false};
+    q.survivorEquipmentAutocast(game,enemy,hit,10,()=>.015);
+    assert.equal(queue.length,0);
+    q.survivorEquipmentAutocast(game,enemy,hit,10,()=>.01499);
+    assert.equal(queue.length,1);
+    for(let i=0;i<20&&queue.length;i++)queue.shift()();
+    assert.deepEqual(hits,["magnum"]);
+    assert.equal(game.survivorFireEnd,11);
+  }
   console.log("SEALED_EFFECTS_OK");
+  const isolated=make();
+  wear(isolated,400710,12,[null]);
+  function visibleStats(){
+    const stats=q.K5(isolated);
+    const {cardIds,resolvedCards,...effects}=stats.ext.renewalLoadout;
+    return {effects,hp:stats.maxHp,atk:stats.atk,matk:stats.matk,def:stats.def};
+  }
+  const empty=visibleStats();
+  isolated.inventory[0].cards=[4148];
+  assert.deepEqual(visibleStats(),empty,"Pharaoh by itself must not change stats");
+  wear(isolated,410254,0,[null]);
+  assert.equal(visibleStats().effects.cardSpecial.intravision,true);
+  assert.equal(visibleStats().effects.skillWeapons.delay,empty.effects.skillWeapons.delay+15);
+  delete isolated.equipped.head_mid;
+  assert.deepEqual(visibleStats(),empty,"taking off the set must remove all bonuses");
   const morroc=make();
   wear(morroc,410254,0,[4148]);
   const sight={stats:q.K5(morroc)},royal=sight.stats.ext.renewalLoadout;
