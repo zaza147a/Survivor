@@ -10178,5 +10178,65 @@
         100
       ]
     }
+  },
+  "2519": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\모리아네의망토.bmp",
+      "sourceSha256": "e8b8dba407b647c95f52b920fb738c67a4cbebbbd763422cbc8d52ce5508a719",
+      "sha256": "70b58d20d1a2fc19eb7639e57cfc4ddcf244ba319c1ab02f567e77472980a6d8",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\모리아네의망토.bmp",
+      "sourceSha256": "082ed934a63b506d952119cd23b7252b7358fb751e6d780b9b031b8ccb06342f",
+      "sha256": "3b2ae063d2665a1d57fd4b49c8c16f0a3d9956e88a58253c88feb35709ab5ebb",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "20947": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\cassock_manteau.bmp",
+      "sourceSha256": "784ddbb4c54822b9c41f022a61b53e1f450cf2df296e877c6209fdc51cdb03a2",
+      "sha256": "24b0f6389b759192e3b703b4cced00431347b194c01b637fc6cff6c631e01a4a",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\cassock_manteau.bmp",
+      "sourceSha256": "1b4b28bba939610fc0a771f76ce2388d3cabd10d14f59fdc4bce6b71f0d9a50a",
+      "sha256": "e575abafb7208c85c408340ed8084ac8ae8987a1b26350fdec1c0f49b80d3a2d",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "22209": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\cassock_boots.bmp",
+      "sourceSha256": "4d10cc840a29c5273bbf1a750105688feb5f2b4707f88915f8bc44e9478fb38b",
+      "sha256": "bddc8a95a44b929d60d5c85f128f496fa0650b6b7e915ebad8355700548aee5d",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\cassock_boots.bmp",
+      "sourceSha256": "e0364f022aaa13789407d5bbfcdb7fd0dc188d397bdce8ab740e80c265dca54f",
+      "sha256": "b4bfc658049f5fdffbd581fbc80b8bdf966a674e4433ca797bd467580d112d82",
+      "size": [
+        75,
+        100
+      ]
+    }
   }
 }
