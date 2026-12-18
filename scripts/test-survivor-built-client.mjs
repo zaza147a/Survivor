@@ -4017,6 +4017,11 @@ function verifySourceSchedule(game,map){
       :mob.Level+mob.Str+Math.floor((Math.floor(mob.Attack*.8)+Math.floor(mob.Attack*1.2))/2);
     assert.equal(enemy.damage,Math.max(1,Math.round(atk*game.mobDmg*growth)),tag);
     assert.equal(q.survivorMonsterMoveSpeed(enemy,game.time),[6,10].includes(mob.Ai)?0:32000/mob.WalkSpeed,tag);
+    if(areas[map.id]?.hard&&!seen.has(id)){
+      const hp=enemy.hp;
+      game.damageEnemy(enemy,10009,{src:game.basicAttack,element:"neutral",final:true});
+      assert.equal(hp-enemy.hp,1000,tag);
+    }
     seen.add(id);
   };
   const retire=()=>{
@@ -4259,9 +4264,6 @@ function verifyExpeditionFinales() {
                   assert.equal(q.survivorRaidDamage({def:{id}},raw,{script:{survivorExpedition:{sourceId:"prt_sewb4"}}}),raw);
                 }
               }
-              const mob=game.enemies[0],hp=mob.hp;
-              game.damageEnemy(mob,10009,{src:game.basicAttack,element:"neutral",final:true});
-              assert.equal(hp-mob.hp,1000,map.id);
             }
           }
           if(map&&!testedMaps.has(map.id)){
@@ -4289,12 +4291,6 @@ function verifyExpeditionFinales() {
           const [boss] = game.bosses;
           assert.equal(boss.def.id, expected.id);
           assert.equal(boss.bornAt, 600);
-          if(areas[map?.id]?.hard){
-            const hp=boss.hp;
-            game.damageEnemy(boss,10009,{src:"firebolt",element:"neutral",final:true});
-            assert.equal(hp-boss.hp,1000,map.id);
-            console.log("HARD_DAMAGE_OK",map.id,map.monsters.length,boss.def.id);
-          }
           if (map?.id==="moc_pryd06") {
             assert.deepEqual(game.script.survivorSourcePlan.monsters.map(({id, weight}) => [id, weight]),
               [["mimic", 35], ["vorit", 35], ["arclouse", 23], ["ancient_mummy", 23]]);
@@ -4321,6 +4317,12 @@ function verifyExpeditionFinales() {
             assert.ok(game.spawnable(boss.x,boss.y),map.id+" unreachable final");
             if(q.survivorMonsterMoveSpeed(boss,game.time)===0)
               assert.ok(Math.hypot(boss.x-game.player.x,boss.y-game.player.y)<=225,map.id+" stationary final");
+            if(areas[map?.id]?.hard){
+              const hp=boss.hp;
+              game.damageEnemy(boss,10009,{src:"firebolt",element:"neutral",final:true});
+              assert.equal(hp-boss.hp,1000,map.id);
+              console.log("HARD_DAMAGE_OK",map.id,map.monsters.length,boss.def.id);
+            }
             boss.hp=Math.max(1,Math.floor(boss.hp*.7));
             const checkpoint=game.snapshot();
             const resumed=new q.Is(app,q.Oc(character),{},{...q.yg(character),survivorExpeditionVersion:1,survivorExpedition:options},events,stage);
