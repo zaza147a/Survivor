@@ -2117,6 +2117,8 @@ function survivorOriginalMvpBrain(enemy){
       return;
     }
     const strike=(ratio,element,kind,{hits=1,area=false,ignoreMdef=false,drain=false,weaponBasis=false,damageForRoll=null,alwaysHit=false}={})=>{
+      // The player or caster may move behind cover during the warning.
+      if(!survivorImpactClear(game,enemy.x,enemy.y,game.player.x,game.player.y))return;
       const stats=survivorEffectiveMonsterStats(game,enemy,survivorMonsterCatalog[id]);
       const weapon=kind==="weapon";
       const defender=game.stats.ext?.renewalDerived;
@@ -3370,7 +3372,7 @@ let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));
     source = replace_section(source, 'const Ec={eclipse:', ',Uy={bacsojin:', 'const Ec={}')
     source = replace_section(source, 'function YO(a,e,t,s,n,o,i){', 'function F2(a)', '')
     source = replace_section(source, 'const R=p.def.ranged,B=', 'z&&(q=0)',
-                             'const B=!!p.def.boss,R=survivorMonsterRange(p),z=!D&&!L&&!T&&M<=R&&(!this.walk||this.walk.lineClear(p.x,p.y,b.x,b.y));')
+                             'const B=!!p.def.boss,R=survivorMonsterRange(p),z=!D&&!L&&!T&&M<=R&&survivorImpactClear(this,p.x,p.y,b.x,b.y);')
     source = replace_section(source, 'p.def.damage>0&&!(p.def.boss&&((y=Ec[p.def.id])', '&&p.attackCd<=0',
                              '!(v&&!C&&!L&&!T&&!D&&p.attackCd<=0&&survivorMobTurn(this,p,M,z))&&p.damage>0&&z')
     source = replace_once(source, 'p.attackCd=survivorMvpAttackInterval(this,p)??1.4;', 'p.attackCd=survivorMonsterInterval(this,p);')

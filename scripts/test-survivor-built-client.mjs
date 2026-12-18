@@ -1818,6 +1818,22 @@ function verifyStartingCombatAndMonsterStats() {
       assert.deepEqual(wallet.mvpPity,{1086:0,1115:9});
       assert.equal(settle([bug]).mvpPity[1086],1);
       assert.equal(settle([bug],[4128]).mvpPity[1086],0);
+      const bosses=new Set(Object.values(wiki.maps).flatMap(m=>m.finals.filter(r=>r.kind==="mvp").map(r=>r.id)));
+      const missing=[];
+      for(const id of bosses){
+        const info=q.survivorMvpCard(id),before=q.Pt();
+        data.set(q.Ir,JSON.stringify({...before,mvpPity:info?{[info.id]:498}:{}}));
+        const one=settle([id]);
+        assert.equal(one.mvpCapsules,(before.mvpCapsules??0)+1,id);
+        if(!info){missing.push(id);continue}
+        assert.equal(one.mvpPity[info.id],499,id);
+        const two=settle([id]);
+        assert.equal(two.mvpPity[info.id],0,id);
+        assert.equal(two.cards[info.card],(one.cards[info.card]??0)+1,id);
+        assert.equal(settle([id]).mvpPity[info.id],1,id);
+        assert.equal(settle([id],[info.card]).mvpPity[info.id],0,id);
+      }
+      console.log("PITY_OK",bosses.size,missing.length,JSON.stringify(missing));
       assert.equal(q.Pt().cards[4128],2);
     }finally{Object.assign(q.ds,original);delete q.ds.length;delete q.ds.key}
     console.log("Verified dual-slot gear, refine eligibility, save transfer and card sockets:",openGear.length,openCards.size);
@@ -2516,7 +2532,7 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  const game=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:"prt_fild08",finalId:"poring"}},events,"prontera");
  if(upperJob==="biolo"){game.charExp=new q.Iw(c);game.charExp.upperAP=100}
  game.spawnHold=true;game.god=true;game.expNext=1e12;
- game.walk.lineClear=game.walk.walkable=()=>true;
+ game.walk.impactClear=game.walk.lineClear=game.walk.walkable=()=>true;
  const enemy=game.spawnEnemy("lunatic",game.mobHp,false,{x:game.player.x+25,y:game.player.y});enemy.hp=enemy.maxHp=1e9;
  const actions=[],commit=game.survivorCommitAttack;const intervals=[];
  game.survivorCommitAttack=w=>{
@@ -2801,7 +2817,7 @@ function verifySmartTerrain(game){
  });
  console.log("SMART_TERRAIN_OK",size);
 }
-function verifyMvpTerrain(locations){
+function verifyMvpTerrain(locations,mode){
  const c=q.survivorPreviewCharacter("swordsman");
  const tested=new Set();
  for(const [stage,def] of Object.entries(q.pt)){
@@ -2827,7 +2843,7 @@ function verifyMvpTerrain(locations){
          {enemy,box:{x0:x-80,y0:y-80,x1:x+80,y1:y+80}}]);
        const field={player,time:0,bounds,walk,survivorBossWarnings:zones,pickups:[{x,y}],enemiesInRadius:()=>[]};
        for(let frame=0;frame<90;frame++){
-         const v=q.soloMovement(field,"smart");
+         const v=q.soloMovement(field,mode);
          const [tx,ty]=walk.resolve(player.x,player.y,player.x+6*v.x,player.y+6*v.y);
          assert.ok(walk.walkable(tx,ty),id+" crossed wall");
          player.x=tx;player.y=ty;field.time+=1/30;
@@ -2838,7 +2854,7 @@ function verifyMvpTerrain(locations){
    }
  }
  assert.equal(tested.size,Object.keys(locations).length);
- console.log("MVP_TERRAIN_OK",tested.size);
+ console.log("MVP_TERRAIN_OK",mode,tested.size);
 }
 function verifyRunPaceAndEnemySwings(){
  const make=()=>{
@@ -2859,7 +2875,7 @@ function verifyRunPaceAndEnemySwings(){
  for(const id of new Set(Object.values(locations).flat())){
    const mid=q.survivorMonsterMapping[id],rows=q.survivorMvpRows[mid];
    for(const r of rows.filter(r=>!r.policy.startsWith("disabled"))){
-     for(const stationary of [false,true]){
+     for(const stationary of [false,true,"wall"]){
      const game=make(),queue=[],hits=[];
      let selected=false,stateOK=false,rangeOK=false;
      try{
@@ -2922,6 +2938,7 @@ function verifyRunPaceAndEnemySwings(){
                  game.player.y=z.box.y1-1;
                }
                const start=[game.player.x,game.player.y];
+               if(stationary==="wall")game.walk.impactClear=()=>false;
                game.hp=10000;
                game.updateFxList(wait-1);
                assert.equal(hits.length,0);
@@ -2937,6 +2954,10 @@ function verifyRunPaceAndEnemySwings(){
                  game.updateFxList(2999);
                  assert.equal(hits.length,0);
                  game.updateFxList(1);
+               }
+               if(stationary==="wall"){
+                 assert.equal(hits.length,0,id+" "+r.key+" hit through cover");
+                 continue;
                }
                assert.ok(hits.length,id+" "+r.key+" missing damage");
                if(quake)assert.equal(hits.length,3);
@@ -2967,7 +2988,7 @@ function verifyRunPaceAndEnemySwings(){
  }
  writeFileSync(process.env.SURVIVOR_MVP_AUDIT,JSON.stringify(report));
  assert.ok(report.every(r=>['dodge','heal','buff'].includes(r.status)),JSON.stringify(report.filter(r=>!['dodge','heal','buff'].includes(r.status))));
- verifyMvpTerrain(locations);
+ for(const mode of ["hunt","smart"])verifyMvpTerrain(locations,mode);
  console.log('MVP_ROWS',report.length,new Set(report.map(r=>r.id)).size,Object.fromEntries(Object.entries(Object.groupBy(report,r=>r.status)).map(([key,a])=>[key,a.length])));
  process.exit(0);
  }
