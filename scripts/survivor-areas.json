@@ -525,10 +525,12 @@
   },
   "jor_tmple1": {
     "parent": "payon_cave",
-    "name": "耶爾圖斯神殿 1F"
+    "name": "耶爾圖斯神殿 1F",
+    "hard": true
   },
   "jor_tmple2": {
     "parent": "payon_cave",
-    "name": "耶爾圖斯神殿 2F"
+    "name": "耶爾圖斯神殿 2F",
+    "hard": true
   }
 }

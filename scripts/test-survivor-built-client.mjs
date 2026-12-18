@@ -4251,6 +4251,18 @@ function verifyExpeditionFinales() {
             game.walk?.updateFlow(game.player.x,game.player.y);
             for(let step=0;step<360 && !game.enemies.length;step++)game.spawn(1/60);
             assert.ok(game.enemies.some(enemy=>map.monsters.some(row=>row.id===enemy.def.id)),map.id+" no natural spawn");
+            if(areas[map.id]?.hard){
+              for(const {id} of map.monsters){
+                assert.match(wiki.mobs[id].raidReduction,/90%/);
+                for(const [raw,value] of [[0,0],[1,1],[99,9],[10009,1000]]){
+                  assert.equal(q.survivorRaidDamage({def:{id}},raw,game),value);
+                  assert.equal(q.survivorRaidDamage({def:{id}},raw,{script:{survivorExpedition:{sourceId:"prt_sewb4"}}}),raw);
+                }
+              }
+              const mob=game.enemies[0],hp=mob.hp;
+              game.damageEnemy(mob,10009,{src:game.basicAttack,element:"neutral",final:true});
+              assert.equal(hp-mob.hp,1000,map.id);
+            }
           }
           if(map&&!testedMaps.has(map.id)){
             testedMaps.add(map.id);
@@ -4277,6 +4289,12 @@ function verifyExpeditionFinales() {
           const [boss] = game.bosses;
           assert.equal(boss.def.id, expected.id);
           assert.equal(boss.bornAt, 600);
+          if(areas[map?.id]?.hard){
+            const hp=boss.hp;
+            game.damageEnemy(boss,10009,{src:"firebolt",element:"neutral",final:true});
+            assert.equal(hp-boss.hp,1000,map.id);
+            console.log("HARD_DAMAGE_OK",map.id,map.monsters.length,boss.def.id);
+          }
           if (map?.id==="moc_pryd06") {
             assert.deepEqual(game.script.survivorSourcePlan.monsters.map(({id, weight}) => [id, weight]),
               [["mimic", 35], ["vorit", 35], ["arclouse", 23], ["ancient_mummy", 23]]);

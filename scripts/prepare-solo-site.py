@@ -300,7 +300,9 @@ function survivorSourceRegion(region,sourceId){
 }
 // Pandas battle.cpp Green Aura: apply once per positive hit, after other
 // multipliers, before damage accounting. Never convert a miss into 1 damage.
-function survivorRaidDamage(enemy,amount){
+function survivorRaidDamage(enemy,amount,game){
+  if(amount>0&&survivorAreas[game?.script?.survivorExpedition?.sourceId]?.hard)
+    return Math.max(1,Math.floor(amount/10));
   const id=enemy?.def?.id;
   if(!(amount>0)||!id?.startsWith?.("raid_"))return amount;
   const rate=survivorMonsterCatalog[survivorMonsterMapping[id]]?.RaidDamageTaken;
@@ -757,7 +759,7 @@ function survivorApplyCardReflection(game,enemy,damage,fixed,normal,ranged,kind)
         if(!survivorEnemyStatusImmune(target))target.survivorSleepUntil=Math.max(target.survivorSleepUntil??0,game.time+2);
     }
   }
-  const amount=survivorRaidDamage(enemy,renewalCardReflection(damage,type,game.stats.ext?.renewalLoadout?.cardSpecial,ge));
+  const amount=survivorRaidDamage(enemy,renewalCardReflection(damage,type,game.stats.ext?.renewalLoadout?.cardSpecial,ge),game);
   if(amount<=0)return;
   game.logDamage("card_reflect","卡片反射",amount,enemy.hp);
   enemy.hp-=amount;
@@ -3299,7 +3301,7 @@ function survivorCollectDirectReward(game,kind,value,ref,quality,src){
     source = replace_once(source, 'case"zeny":this.zeny+=e.value,', 'case"zeny":survivorEarnZeny(this,e.value),')
     source = replace_once(source, 'zeny:this.zeny+(n?this.openingCost:0),', 'zeny:this.zeny+(n?this.openingCost:0),survivorEarnedZeny:this.survivorEarnedZeny??this.zeny,')
     source = replace_once(source, 'this.zeny=e.zeny,this.kills=', 'this.zeny=e.zeny,this.survivorEarnedZeny=e.survivorEarnedZeny??e.zeny,this.kills=')
-    source = replace_once(source, 'let o=Math.max(0,...Ff(a,s));', 'const available=Ff(a,s),last=We.findIndex(row=>row.id===survivorExpeditionSettings(a.id).stage);let o=available.includes(last)?last:Math.max(0,...available);')
+    source = replace_once(source, 'let o=Math.max(0,...Ff(a,s));', 'const available=Ff(a,s),last=We.findIndex(row=>row.id===survivorExpeditionSettings(a.id).stage);let o=available.includes(last)?last:Math.max(0,...available);if(!picker.maps[o]?.length)o=picker.maps.findIndex(rows=>rows.length);')
     source = replace_once(source, 'o=Number(p.dataset.i),u()', 'o=Number(p.dataset.i),survivorRememberExpedition(a.id,{stage:We[o].id}),u()')
 
     source = replace_once(source, 'baseExp:a.charExp.base,jobExp:a.charExp.job,killsBy:Object.fromEntries(a.killsBy??[])', 'baseExp:a.charExp.base,jobExp:a.charExp.job,zeny:runZenyIncome(a),killsBy:Object.fromEntries(a.killsBy??[])')
@@ -3428,7 +3430,7 @@ function survivorCreditRunZeny(character,result){
         start = source.index(left)
         end = source.index(right, start)
         source = source[:start] + replacement + source[end:]
-    source = replace_once(source,'ce.addNpc("captain"', 'survivorRegisterRaidGuide(ce,()=>st(a),K1),ce.addNpc("sealed","npc_minister","卡片回收員","回收卡片與抽取封印王卡",-362,720,5,()=>sealedTown()),ce.addNpc("capsule","npc_jeweler","MVP 轉蛋機","開啟轉蛋機",-153,384,6,()=>capsuleTown()),ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,0,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
+    source = replace_once(source,'ce.addNpc("captain"', 'survivorRegisterHardGuide(ce,()=>st(a),K1),survivorRegisterRaidGuide(ce,()=>st(a),K1),ce.addNpc("sealed","npc_minister","卡片回收員","回收卡片與抽取封印王卡",-362,720,5,()=>sealedTown()),ce.addNpc("capsule","npc_jeweler","MVP 轉蛋機","開啟轉蛋機",-153,384,6,()=>capsuleTown()),ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,0,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
     source = replace_once(source,'function Ju(a){return La(FI(a),a.look.gender)}','function Ju(a){return a.upperJob?upperNames[a.upperJob]:a.emperor?"拳皇":advancedActive(a)?advancedNames[a.job]:La(FI(a),a.look.gender)}')
     # Preserve legacy allocations even when the corrected budget is smaller.
     source = replace_once(source,',_r(e.level,e.stats)<0&&(e.stats=zi())','')
@@ -3531,7 +3533,7 @@ if(!h&&s.src===this.basicAttack&&sac?.left>0&&!s.survivorSecondary){
 }
 if(r&&!s.final)e.onGuardHit?.();
 if(!h&&!s.final&&renewalCanonicalElement(s.element)==="Fire")delete e.survivorCrystalUntil;
-let y=h?0:survivorRaidDamage(e,Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s))));
+let y=h?0:survivorRaidDamage(e,Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s))),this);
 ''')
     # Drop native boss actions, including Snake Lord seals and their HP refund.
     source = replace_section(source, 'const Ec={eclipse:', ',Uy={bacsojin:', 'const Ec={}')

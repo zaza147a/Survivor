@@ -396,14 +396,14 @@ try{
        return (await survivorClaimOffline(session.token,()=>{},session.start+86400000)).count;
      },
      raidBalance(){return [Pt().cards[4451]??0,Pt().cards[4648]??0]},
-     raidGuide(){
+     raidGuide(hard=false){
        const wallet=Pt();
        wallet.cards[4451]=5;wallet.cards[4648]=0;
        Yo(wallet);
        const c=survivorPreviewCharacter("swordsman");
        c.id=id;c.level=99;
        let guide;
-       survivorRegisterRaidGuide({addNpc(...args){guide=args}},()=>c,(character,stage)=>{
+       (hard?survivorRegisterHardGuide:survivorRegisterRaidGuide)({addNpc(...args){guide=args}},()=>c,(character,stage)=>{
          document.querySelector("#npc-text").innerHTML='<div class="diff"></div>';
          survivorAddExpeditionOptions(stage,character.id);
        });
@@ -872,6 +872,20 @@ try{
      assert.equal(await select.inputValue(),"all");
      assert.ok(await select.isVisible());
      console.log("RAID_MENU_OK",width);
+     await open();
+     await p.addStyleTag({content:"#splash{display:none!important}"});
+     assert.equal(await p.evaluate(()=>qa.raidGuide(true)),"高難地圖引導員");
+     assert.equal(await select.inputValue(),"hard");
+     assert.deepEqual(await results.evaluateAll(rows=>rows.map(r=>r.dataset.map).sort()),["jor_tmple1","jor_tmple2"]);
+     await search.fill("耶爾圖斯執行官");
+     assert.equal(await results.count(),1);
+     assert.match(await p.locator("#stg-detail").innerText(),/全怪物減傷 90%/);
+     await p.locator("#stg-go").click({timeout:3000});
+     assert.equal(await p.locator("#solo-expedition-source").inputValue({timeout:3000}),"jor_tmple2");
+     await p.evaluate(()=>qa.captain());
+     await search.fill("耶爾圖斯執行官");
+     assert.equal(await results.count(),0);
+     console.log("HARD_MENU_OK",width);
      await open();
    }
    assert.deepEqual(await p.evaluate(()=>qa.cleanupRun()),[null,0,null,1]);
