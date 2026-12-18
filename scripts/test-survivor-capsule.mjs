@@ -551,3 +551,38 @@ test("non-critical physical hits round HITAtkDP before range, P.ATK and DEF",()=
     assert.equal(lane({...args,hand:"left",weaponAtk:200}).damage,261);
   }
 });
+
+import {capsuleWindActive,capsuleWindBonus,capsuleMagicPoison} from "./survivor-capsule.mjs";
+test("independent shadow spells require learned rank 10 and landed physical hits",()=>{
+ const roll=(refine,capsuleShadow,value,change={})=>{
+   const c=capsuleGearEffects({capsuleShadow},[{inst:{itemId:480175,refine}}],{});
+   const hit={src:"bash",part:"技能",survivorAttackKind:"weapon",...change};
+   return capsuleAutocasts({capsuleProcs:c.extra.procs},hit,"attack",()=>value).map(r=>r.skill);
+ };
+ assert.deepEqual(roll(8,10,0),[]);
+ assert.deepEqual(roll(11,9,0),[]);
+ assert.deepEqual(roll(11,10,.05),[]);
+ assert.deepEqual(roll(9,10,.049),["WL_HELLINFERNO","SO_DIAMONDDUST"]);
+ assert.deepEqual(roll(11,10,0),["WL_HELLINFERNO","SO_DIAMONDDUST","WL_EARTHSTRAIN","WL_CHAINLIGHTNING"]);
+ for(const flags of [{survivorSecondary:true},{survivorEquipmentProc:true},{survivorRightLanded:false},{final:true},{survivorAttackKind:"magic"}])assert.deepEqual(roll(11,10,0,flags),[]);
+});
+test("wind ground boundary and independently expiring comet debuff",()=>{
+ const g={time:2,player:{x:111,y:-111},capsuleWind:{x:0,y:0,end:182}};
+ assert.equal(capsuleWindBonus(g,"Wind"),17);
+ assert.equal(capsuleWindBonus(g,"Water"),0);
+ g.player.x=112;assert.equal(capsuleWindActive(g),false);
+ g.player.x=0;g.time=182;assert.equal(capsuleWindActive(g),false);
+ const e={capsuleMagicPoisonUntil:202};
+ assert.equal(capsuleMagicPoison(g,e,{}),1.5);
+ assert.equal(capsuleMagicPoison(g,e,{survivorIgnoreElement:true}),1);
+ const input={statusMatk:100,weaponMatk:100,skillRatio:2,softMdef:5};
+ assert.equal(twMagic({...input,debuffRate:1.5}).damage,595);
+ g.time=202;assert.equal(capsuleMagicPoison(g,e,{}),1);
+});
+test("only the named hosts and required refines enable retaliation and gale",()=>{
+ const run=(upperJob,n,id,card)=>capsuleGearEffects({upperJob},[{inst:{itemId:id,refine:n,cards:[card]}},{inst:{itemId:470120,refine:11}}],{}).extra.procs??{};
+ assert.ok(run("genetic",12,460030).flask&&run("biolo",12,460030).flask);
+ assert.ok(!run("genetic",11,460030).flask&&!run("rune_knight",12,460030).flask);
+ assert.ok(run("",12,480242,4568).wind&&!run("",11,480242,4568).wind&&!run("",12,480242,4366).wind);
+ assert.ok(run("",0,470095,4168).darkLord&&!run("",15,470095,4488).darkLord);
+});

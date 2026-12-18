@@ -790,22 +790,37 @@ export function capsuleSpell(g,e,key,random=ge){
     case "WL_HELLINFERNO":
       for(const t of capsuleArea(g,e,1)){
         hit(t,"fire",12*level/100);
-        hit(t,"dark",18*level/100);
+        g.schedule(.3,()=>hit(t,"dark",18*level/100,3));
       }
       break;
     case "SO_DIAMONDDUST":
-      for(const t of capsuleArea(g,e,3))hit(t,"water",(1500+5*g.stats.int)*level/10000,5);
+      for(const t of capsuleArea(g,e,3)){
+        hit(t,"water",(1500+5*g.stats.int)*level/10000,5);
+        if(alive(t)&&!survivorEnemyStatusImmune(t)&&random()<.20){
+          const seconds=Math.max(.001,16-.1*(survivorOriginalMonster(t)?.Vit??0));
+          t.survivorCrystalUntil=Math.max(t.survivorCrystalUntil??0,g.time+seconds);
+        }
+      }
       break;
     case "WL_COMET":
-      for(const t of capsuleArea(g,e,6))hit(t,"neutral",36*level/100,10);
+      for(const t of capsuleArea(g,e,6)){
+        hit(t,"neutral",36*level/100,10);
+        if(alive(t))t.capsuleMagicPoisonUntil=g.time+20;
+      }
       break;
     case "WL_EARTHSTRAIN":{
       const p=g.player,dx=e.x-p.x,dy=e.y-p.y,horizontal=Math.abs(dx)>Math.abs(dy);
       const sign=Math.sign(horizontal?dx:dy)||1;
-      for(const t of capsuleArea(g,p,9)){
-        const ahead=sign*(horizontal?t.x-p.x:t.y-p.y),side=horizontal?t.y-p.y:t.x-p.x;
-        if(ahead>=0&&Math.abs(side)<7.5*32)hit(t,"earth",28*level/100,8);
-      }
+      const origin={x:p.x,y:p.y},struck=new Set();
+      for(let wave=1;wave<=7;wave++)g.schedule(.14*wave,()=>{
+        if(g.player.dead||g.state==="over")return;
+        for(const t of capsuleArea(g,origin,9)){
+          const ahead=sign*(horizontal?t.x-origin.x:t.y-origin.y);
+          if(struck.has(t)||Math.abs(ahead-wave*32)>=80)continue;
+          struck.add(t);
+          hit(t,"earth",28*level/100,8);
+        }
+      });
       break;
     }
     case "WL_CHAINLIGHTNING":{
@@ -848,6 +863,13 @@ export function capsuleWindActive(g){
   const field=g.capsuleWind;
   return !!(field&&g.time<field.end&&Math.max(Math.abs(g.player.x-field.x),Math.abs(g.player.y-field.y))<112);
 }
+// SC_MAGIC_POISON, independent of elemental affinity. Refresh, never stack.
+export function capsuleMagicPoison(g,e,h){
+  return !h.survivorIgnoreElement&&e.capsuleMagicPoisonUntil>g.time?1.5:1;
+}
+export function capsuleWindBonus(g,element){
+  return element==="Wind"&&capsuleWindActive(g)?17:0;
+}
 export function capsuleWindTick(g){
   if(!g.capsuleWind)return;
   const active=capsuleWindActive(g);
@@ -877,7 +899,7 @@ export function capsuleGospel(g,id,rank,random=ge){
       if(pick<2){
         const m=survivorOriginalMonster(e),d=m&&survivorEffectiveMonsterStats(g,e,m);
         const raw=pick?1500+Math.floor(random()*4000):3000+Math.floor(random()*5000);
-        const amount=pick||!d?raw:Math.max(1,Math.floor(raw*(4000+d.hardDef)/(4000+10*d.hardDef))-d.softDef);
+        const amount=pick||!d?raw:Math.max(0,raw-d.hardDef-d.softDef);
         g.damageEnemy(e,amount,{src:id,part:"聖音",final:true,survivorEquipmentProc:true});
       }else if(!survivorEnemyStatusImmune(e)){
         if(pick===2||pick===3){

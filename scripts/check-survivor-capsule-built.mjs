@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {learnJobSkill} from "./survivor-ro-job-progress.mjs";
 export function verifyCapsuleGear(q){
   // Independent checkpoints from TW item descriptions, not generated from the effects switch.
   // Character level 250, six base stats at 120, refine +12 only on refinable slots.
@@ -362,9 +363,17 @@ export function verifyPrizeCombat(q,app,events,map){
 
 export function verifyPrizeTriggers(q,app,events){
   for(const id of [460030,480175,470095,480242,480070]){
-    const c=q.survivorPreviewCharacter(id===460030?"alchemist":"knight");
+    let c=q.survivorPreviewCharacter(id===460030?"alchemist":id===480175?"rogue":"knight");
     Object.assign(c,{level:200,stats:{str:100,agi:80,vit:80,int:120,dex:120,luk:1},equipped:{},inventory:[]});
-    if(id===460030)Object.assign(c,{upperJob:"genetic",jobLevel:70,advanced:true,rebirthJob:"alchemist"});
+    if(id===460030||id===480175){
+      const shadow=id===480175;
+      Object.assign(c,{upperJob:shadow?"shadow_chaser":"genetic",priorJobLevel:70,jobLevel:70,advanced:true,rebirths:1,
+        rebirthJob:c.job,highProgress:{[shadow?"thief":"merchant"]:{level:50,skills:{}},[c.job]:{level:70,skills:{}}}});
+      for(const key of shadow?["SC_AUTOSHADOWSPELL"]:["GN_SPORE_EXPLOSION","CR_ACIDDEMONSTRATION"]){
+        c=learnJobSkill(q.survivorHighTree(c),c,key,10,true);
+        assert.ok(c,key);
+      }
+    }
     const wear=(itemId,refine,cards=[])=>{
       const def=q.Ae[itemId],slot=q.ua.find(x=>x.gear===def.slot&&!c.equipped[x.id]);
       const uid="effect-"+itemId;
@@ -392,8 +401,7 @@ export function verifyPrizeTriggers(q,app,events){
       };
       const weapon={src:"bash",part:"技能",survivorAttackKind:"weapon"};
       if(id===480175){
-        // The learned-rank switch is checked separately at ranks 9 and 10.
-        ctx.capsuleProcs={...ctx.capsuleProcs,shadow:12};
+        assert.equal(ctx.capsuleProcs.shadow,12);
         q.survivorEquipmentAutocast(g,e,weapon,10,()=>0);
       }else if(id===480242){
         const x=g.player.x;
@@ -414,10 +422,15 @@ export function verifyPrizeTriggers(q,app,events){
         q.capsuleGospel(g,"ro_pa_gospel",1,()=>.11);
         assert.equal(hp-e.hp,1940);
       }else{
-        if(id===460030)assert.equal(ctx.capsuleProcs.flask,true);
+        if(id===460030){
+          assert.equal(ctx.capsuleProcs.flask,true);
+          assert.equal(ctx.upperRanks.ro_gn_spore_explosion,10);
+          assert.equal(ctx.upperRanks.ro_cr_aciddemonstration,10);
+        }
         q.survivorCardOnHurt(g,e,10,false,true,false,"weapon",()=>0);
       }
       for(let i=0;i<110;i++){e.x=g.player.x+24;e.y=g.player.y;g.tick(1/30)}
+      if(id===470095)assert.ok(e.capsuleMagicPoisonUntil>g.time);
       const wanted={460030:["ro_cr_aciddemonstration","ro_gn_spore_explosion"],480175:["ro_wl_hellinferno","ro_so_diamonddust","ro_wl_earthstrain","ro_wl_chainlightning"],470095:["ro_wl_comet"],480070:["ro_pa_gospel"]};
       for(const src of wanted[id]??[])assert.ok(saw.has(src),id+" missed "+src+" "+[...saw]);
       console.log("PRIZE_TRIGGER_OK",id,[...saw]);
