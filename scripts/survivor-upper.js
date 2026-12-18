@@ -154,7 +154,7 @@ function survivorUpperDescription(s,r){
   else if(k==="RK_WINDCUTTER")parts.push("雙手劍每擊 "+250*r+"% × 2，矛為遠距 "+400*r+"% × 1，其他武器 "+300*r+"% × 1，依 Base 等級調整");
   else if(k==="RK_DRAGONBREATH"||k==="RK_DRAGONBREATH_WATER")parts.push("依目前 HP、技能等級、Base 等級與龍駕馭計算，尚無可消耗的 SP，SP 項為 0");
   else if(k==="SC_FEINTBOMB")parts.push("依技能等級、DEX、Job 等級與 Base 等級計算");
-  else if(k==="DK_DRAGONIC_BREATH")parts.push("受最大 HP、POW 及 Base 等級影響，天龍光環期間改用技能等級與最大 HP 計算");
+  else if(k==="DK_DRAGONIC_BREATH")parts.push("遠距離物理，半無視防禦（後 DEF 改為直接扣除）。無光環各級同倍率，依最大 HP、POW 及 Base 等級計算；天龍光環期間另依技能等級提高倍率。未設定最大 SP 時該項按 0 計算");
   else if(k==="LG_RAGEBURST")parts.push("3000% + 已損失 HP × 1%，依 Base 等級調整");
   else parts.push((s.magic?"魔法":"物理")+"攻擊，基礎 "+(fixed+r*step)+"%"+(scale?" + "+upperTrait(k,s)+" × "+scale:"")+(upperFixedLevel.has(k)?"":"，依 Base 等級調整"));
   const hits=survivorRenewalValue(s.hits,r,1);

@@ -37,6 +37,19 @@ function setup(key,ex){
   survivorRenewalBuffs:new Map(ex&&buffs[key]?[["ro_"+buffs[key].toLowerCase(),{until:9}]]:[]),
   upperStacks:{spin:{count:10,until:9},bolt:{count:ex?3:0,until:9}}};
 }
+// The TW calculator normal entry uses the Lv10 coefficient at all ranks.
+// The aura entry scales the HP and SP contributions by the learned rank.
+for(const aura of [false,true]){
+ const key="DK_DRAGONIC_BREATH",g=setup(key,aura);
+ g.stats.maxHp=40000;delete g.stats.maxSp;
+ Object.assign(g.stats.ext.renewalLoadout,{level:250,traitValues:{POW:100}});
+ for(let r=1;r<=10;r++){
+   const p=upperProfile(g,rows[key],r);
+   assert.equal(p.hits,-2);
+   assert.equal(p.ranged,true);
+   assert.equal(p.ratio*100,aura?2625+2625*r:23125);
+ }
+}
 const failures=[];
 let total=0;
 for(const [id,[n,values]] of Object.entries(expected)){

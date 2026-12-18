@@ -1137,12 +1137,16 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const penetration=renewalTargetDefensePenetration(ctx?.defensePenetration,monster,kind);
   // Renewal battle.cpp: pierced attacks skip both DEF stages and gain
   // effective hard DEF * skill ATK multiplier / 2. Fixed damage stays native.
+  // ROCalculator skills.json: both Dragonic Breath modes set transWeaponDEF.
+  const flatWeaponDef=kind==="weapon"&&survivorRenewal[hit.src]?.key==="DK_DRAGONIC_BREATH";
   if(ctx?.sealedThanatos&&sealedPierce(ctx,kind,survivorRenewal[hit.src]?.key)){
+    // WeaponOccult bypasses DEF but adds no ATK for transWeaponDEF.
+    if(flatWeaponDef)return beforeDefense+(hasBaseAtk?0:mastery);
     const ratio=hasBaseAtk?damage/hit.survivorWeaponBaseAtk:1;
     return beforeDefense+Math.floor(twEffectiveHardPhysicalDefense(defender.hardDef,penetration)*ratio/2)+(hasBaseAtk?0:mastery);
   }
   const ignoreDefense=hit.ignoreDefense===true||kind==="weapon"&&(renewalTargetIgnoresPhysicalDefense(ctx?.rightDefenseIgnore,monster)||survivorFusionWeaponHit(game,hit)||game.stats.ext?.songChaos&&!enemy.def?.boss&&!enemy.def?.t3);
-  return (renewalDefenseDamage(beforeDefense,defender,kind,{ignoreDefense,penetration})??beforeDefense)+(hasBaseAtk?0:mastery);
+  return (renewalDefenseDamage(beforeDefense,defender,kind,{ignoreDefense,penetration,flatWeaponDef})??beforeDefense)+(hasBaseAtk?0:mastery);
 }
 function survivorSkinTemperMultiplier(stats,element,normal){
   const rank=stats.ext?.renewalSkinTemper??0;

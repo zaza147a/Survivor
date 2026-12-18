@@ -1185,6 +1185,10 @@ import {renewalDefenseDamage} from './survivor-renewal-stats.mjs';
 test('Renewal ordinary defense applies hard ratio before soft subtraction',()=>{
  const target={hardDef:100,softDef:20,hardMdef:100,softMdef:10};
  assert.equal(renewalDefenseDamage(1000,target,'weapon'),800);
+ assert.equal(renewalDefenseDamage(1000,target,'weapon',{flatWeaponDef:true}),880);
+ assert.equal(renewalDefenseDamage(1000,target,'weapon',{flatWeaponDef:true,penetration:50}),930);
+ assert.equal(renewalDefenseDamage(1000,target,'weapon',{flatWeaponDef:true,ignoreDefense:true}),1000);
+ assert.equal(renewalDefenseDamage(1000,target,'magic',{flatWeaponDef:true}),540);
  assert.equal(renewalDefenseDamage(1000,target,'magic'),540);
  assert.equal(renewalDefenseDamage(1000,target,'magic',{ignoreDefense:true}),1000);
  assert.equal(renewalDefenseDamage(1,target,'weapon'),1);

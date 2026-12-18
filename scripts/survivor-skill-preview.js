@@ -387,6 +387,7 @@ async function survivorStartPreview(form, skills, reopen, visual=null) {
         return [id, total];
       }));
       const damage = Object.values(damageBySkill).reduce((sum, amount) => sum + amount, 0);
+      telemetry.dataset.elapsed = String(game.time);
       telemetry.dataset.damageBySkill = JSON.stringify(damageBySkill);
       if (skills.includes("ro_ht_freezingtrap") || skills.includes("venom_dust")) {
         const targets = game.enemies.filter(enemy => enemy.coffeeDummy && !enemy.dead && !enemy.removed);

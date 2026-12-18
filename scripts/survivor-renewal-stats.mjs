@@ -128,7 +128,7 @@ export function renewalNormalAttackAvoidance(attacker,defender,{luckyRoll,hitRol
   const landed=renewalWeaponHitResult(attacker,defender,{critical,roll:hitRoll});
   return landed===null?null:landed?"hit":"miss";
 }
-export function renewalDefenseDamage(damage,defender,kind,{ignoreDefense=false,penetration=0}={}){
+export function renewalDefenseDamage(damage,defender,kind,{ignoreDefense=false,penetration=0,flatWeaponDef=false}={}){
   if(!Number.isFinite(damage)||damage<0||!["weapon","magic"].includes(kind))return null;
   if(ignoreDefense)return Math.trunc(damage);
   const hard=kind==="weapon"?defender?.hardDef:defender?.hardMdef;
@@ -137,6 +137,7 @@ export function renewalDefenseDamage(damage,defender,kind,{ignoreDefense=false,p
   const effectiveHard=kind==="weapon"?twEffectiveHardPhysicalDefense:twEffectiveHardDefense;
   const defense=effectiveHard(Math.max(0,Math.trunc(hard)),penetration),scale=kind==="weapon"?4000:1000;
   if(defense===null)return null;
+  if(kind==="weapon"&&flatWeaponDef)return Math.max(damage>0?1:0,Math.trunc(damage)-defense-Math.trunc(soft));
   return Math.max(damage>0?1:0,Math.trunc(Math.trunc(damage)*(scale+defense)/(scale+10*defense))-Math.trunc(soft));
 }
 export function renewalAttributeRate(table, attack, defense, level){
