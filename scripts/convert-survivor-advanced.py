@@ -135,7 +135,7 @@ db = {row['Name']:row for row in rows('skill_db.yml')}
 names = dict(csv.reader((source/'skillnamemap.csv').read_text(encoding='utf-8-sig').splitlines()))
 # Additional TW names in the calculator's skills.json and supportskills.json.
 names.update({
-    "DK_DRAGONIC_PIERCE":"神龍貫刺", "IG_IMPERIAL_PRESSURE":"霸權震域",
+    "IQ_BLAZING_FLAME_BLAST":"烈焰爆彈", "DK_DRAGONIC_PIERCE":"神龍貫刺", "IG_IMPERIAL_PRESSURE":"霸權震域",
     "WH_WILD_WALK":"狂野疾行", "ABC_ABYSS_FLAME":"深淵之焰",
     "SKE_SKY_SUN":"天氣神陽", "SKE_SKY_MOON":"天氣神月", "SKE_STAR_LIGHT_KICK":"天星地行",
 })

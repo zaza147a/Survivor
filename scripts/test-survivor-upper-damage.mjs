@@ -17,8 +17,8 @@ const helpers={
  survivorEndowedWeaponElement:()=> "neutral",
  survivorRenewalValue:(a,r,f=0)=>(Array.isArray(a)?a[r-1]:a)??f
 };
-const {upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
- read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
+const {upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
+ read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
 const buffs={SKE_MIDNIGHT_KICK:"SKE_ENCHANTING_SKY",
  RK_HUNDREDSPEAR:"DK_DRAGONIC_AURA",DK_DRAGONIC_BREATH:"DK_DRAGONIC_AURA",DK_DRAGONIC_PIERCE:"DK_DRAGONIC_AURA",
  SHC_SAVAGE_IMPACT:"SHC_SHADOW_EXCEED",SHC_ETERNAL_SLASH:"SHC_SHADOW_EXCEED",SHC_SHADOW_STAB:"GC_CLOAKINGEXCEED",SHC_CROSS_SLASH:"SHC_SHADOW_EXCEED",
@@ -336,6 +336,42 @@ for(const k of ["WH_SOLIDTRAP","WH_FLAMETRAP","WH_DEEPBLINDTRAP","WH_SWIFTTRAP"]
 // The three hits share a cast, so none benefit from their own new wound.
 helpers.survivorRenewal={};
 helpers.survivorPhysicalRanged=id=>id==="bow";
+{
+ const g=setup("IQ_OLEUM_SANCTUM",false),e={x:32,y:0,hp:1e7},plain={...e};
+ Object.assign(g.stats,{atk:100,atkRanged:100});
+ Object.assign(g,{player:{x:0,y:0},damageEnemy(target,n){target.hp-=n}});
+ const cast=(key,targets)=>upperStrike(g,{mod:()=>({})},rows[key],5,targets,e,128,e);
+ cast("IQ_OLEUM_SANCTUM",[e]);
+ assert.equal(e.upperOil.until,8);
+ const before=e.hp;
+ cast("IQ_EXPOSION_BLASTER",[e,plain]);
+ assert.equal(before-e.hp,Math.round((450+3550*5+15*55)*2.37));
+ assert.equal(1e7-plain.hp,Math.round((450+2600*5+10*55)*2.37));
+ const damage=(range,kind="weapon")=>upperOutgoing(g,e,{src:"skill",survivorWeaponRange:range,survivorAttackKind:kind},100);
+ assert.equal(damage("ranged"),115);assert.equal(damage("melee"),100);assert.equal(damage("ranged","magic"),100);
+ g.time=8;assert.equal(damage("ranged"),100);
+ const massive=rows.IQ_MASSIVE_F_BLASTER;
+ for(const race of ["Demon","Brute","Angel"]){
+  const profile=upperProfile(g,massive,10,race);
+  assert.ok(Math.abs(profile.ratio-(race==="Angel"?22325:24650)*.0237)<1e-6);
+  assert.equal(profile.hits,3);
+ }
+ g.massiveFlameUntil=10;
+ const blast=()=>upperProfile(g,rows.IQ_BLAZING_FLAME_BLAST,5).ratio;
+ assert.ok(Math.abs(blast()-24940*.0237)<1e-6);
+ g.time=10;assert.ok(Math.abs(blast()-21275*.0237)<1e-6);
+ for(const key of ["IQ_FIRM_FAITH","IQ_POWERFUL_FAITH","SR_GENTLETOUCH_CHANGE","SR_GENTLETOUCH_REVITALIZE","SR_RAISINGDRAGON"]){
+  const stats={maxHp:20000,ext:{skillMaxHp:10000,renewalConditional:{baseAtk:0},renewalDerived:{hit:0,hardDef:0}}};
+  survivorUpperApply(stats,rows[key],5);
+  survivorUpperDerived(stats,{traits:{}});
+  const pct=key==="SR_RAISINGDRAGON"?5:["IQ_FIRM_FAITH","SR_GENTLETOUCH_REVITALIZE"].includes(key)?10:0;
+  assert.equal(stats.maxHp,20000+200*pct);
+  assert.equal(stats.ext.skillMaxHp,10000+100*pct);
+  assert.equal(stats.ext.renewalLoadout.traits.res,key==="IQ_FIRM_FAITH"?40:0);
+  assert.equal(stats.ext.renewalLoadout.traits.patk,key==="IQ_POWERFUL_FAITH"?15:0);
+  assert.equal(stats.ext.renewalConditional.baseAtk,key==="IQ_POWERFUL_FAITH"?30:key==="SR_GENTLETOUCH_CHANGE"?40:0);
+ }
+}
 for(let r=1;r<=5;r++){
  for(const boss of [false,true]){
   const g=setup("GC_DARKCROW",false),e={x:5,y:0,hp:1e6,Class:boss?"Boss":"Normal"},hits=[];
