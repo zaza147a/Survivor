@@ -385,7 +385,7 @@ for (const [def,immune] of [[{id:"lunatic"},false],[{id:"drake"},true],[{boss:tr
   assert.equal(damage("kobold_banner", {survivorAttackKind: "weapon"}), 100);
   assert.equal(damage("unmapped_monster", {src: "atk_sword"}), 100);
   game.stats.ext.renewalLoadout.affinityRates = renewalCollectAffinityRates([koboldCard, koboldCard]);
-  assert.equal(damage("kobold_leader", {survivorAttackKind: "weapon"}), 160);
+  assert.equal(damage("kobold_leader", {survivorAttackKind: "weapon",ignoreDefense:true}), 160);
 }
 const prefix=new URL('assets/',output);
 const json=name=>JSON.parse(readFileSync(new URL(name,prefix)));

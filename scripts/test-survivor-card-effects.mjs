@@ -78,3 +78,30 @@ test("Every reviewed card resolves at low and high investment without non-finite
     }
   }
 });
+test("Tomb MVP job, level and refine gates are independent for all thirteen cards",()=>{
+ for(let id=4671;id<=4683;id++){
+   const job=items[id].Script.match(/BaseJob == Job_(\w+)/)[1].toLowerCase();
+   for(const level of [174,175])for(const refine of [9,10]){
+     const expected=(level>=175?10:0)+(refine>=10?10:0);
+     const c={job,level};
+     assert.equal(flat(id,refine,c).str??0,expected);
+     assert.equal(resolve(id,refine,c).Script,resolve(id,refine,{...c,job:"novice",upperJob:"other"}).Script);
+     assert.notEqual(resolve(id,refine,{...c,upperJob:"active"}).Script,resolve(id,refine,c).Script);
+   }
+ }
+ assert.equal(renewalCollectAffinityRates([resolve(4674,0,{job:"assassin",upperJob:"guillotine_cross"})]).damageRace.all,15);
+ assert.equal(renewalCollectDamageRates([resolve(4678,0,{job:"wizard",upperJob:"warlock"})]).matkRate,15);
+});
+test("Field MVP stats and reactions use the host refine and base attributes",()=>{
+ assert.equal(flat(4662,0,{stats:{str:39}}).baseAtk,10);
+ assert.equal(flat(4662,0,{stats:{str:50}}).baseAtk??0,0);
+ assert.equal(flat(4563,0,{stats:{str:109}}).critical,20);
+ assert.equal(flat(4563,0,{stats:{str:110}}).critical,40);
+ assert.equal(renewalCollectAffinityRates([resolve(27113,10)]).magicAttackElement.water,50);
+ assert.equal(renewalCollectAffinityRates([resolve(27298,10)]).resistClass.boss,50);
+ assert.equal(renewalCollectAffinityRates([resolve(4509,9)]).resistRace.insect,15);
+ const g=setup([4367,4419,4565,4563,4562],0);
+ assert.equal(g.stats.ext.renewalLoadout.cardSpecial.hurtSkills.length,4);
+ effects.hit(g,{}, {survivorAttackKind:"weapon"},500,()=>0);
+ assert.equal(g.hp,200);
+});
