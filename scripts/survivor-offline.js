@@ -298,7 +298,7 @@ function survivorResumeOffline(){
       for(const item of Object.values(result.items).sort((a,b)=>Number(b.card)-Number(a.card)||b.quality-a.quality||a.id-b.id)){
         const row=document.createElement("div"),icon=document.createElement("img");
         icon.src=item.card?Ca(item.id):Ee(item.id);
-        const label=item.card?"卡片":Ue[item.quality].name;
+        const label=item.card?"卡片":isCapsuleEquipment(item.id)?"特殊":Ue[item.quality].name;
         row.append(icon,label+" · "+survivorDropInfo(item.id,item.card).name+" × "+item.count.toLocaleString());
         list.append(row);
       }
@@ -318,6 +318,7 @@ function survivorResumeOffline(){
 }
 
 function survivorKeepGear(item){
+  if(isCapsuleEquipment(item.itemId))return true;
   const p=survivorUi?.preferences;
   return p?.autoSellQuality===4&&keepByAffix(item,p.sellRule);
 }

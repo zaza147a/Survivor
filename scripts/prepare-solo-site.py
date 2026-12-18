@@ -369,7 +369,7 @@ function survivorChooseWaveMonster(game,pool){
 """
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
-        'import {soloGridClear,soloChestPoint,soloBlockedAspects,bindSoloControls,bankSurplusZeny,redeemZenyToken,keepByAffix,saleStats,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
+        'import {isCapsuleEquipment,soloGridClear,soloChestPoint,soloBlockedAspects,bindSoloControls,bankSurplusZeny,redeemZenyToken,keepByAffix,saleStats,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
         'import {renewalMonsterRecord,renewalEffectiveMonsterStats,renewalAttributeRate} from "./survivor-renewal-stats.mjs";\n'
         "const survivorMonsterCatalog = "
         + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"], ensure_ascii=False, separators=(",", ":"))
@@ -2175,7 +2175,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, '[...((O=Ae[s.id])==null?void 0:O.bonuses)??[],...ng(s.id,s.tier),...Vv(s.affixes)]', 'Vv(s.affixes)')
     # Inventory and hover cards share Ri with combat. The title already includes +N.
     source = replace_section(source, 'const e=wn(Ri({...a,affixes:[]}))', 'for(const s of a.cards)',
-                             'const e=[];for(const bonus of Ri(a))e.push(`<li class="bon-affix">✧ ${Tc(bonus.text(1))}</li>`);')
+                             'const e=[];if(isCapsuleEquipment(a.itemId))e.push(survivorCapsuleDescription(a.itemId));for(const bonus of Ri(a))e.push(`<li class="bon-affix">✧ ${Tc(bonus.text(1))}</li>`);')
     source = replace_once(source, ',o=[a.refine?d("Refinado +{n}: ×{m}",{n:a.refine,m:Qe(ed(a.refine),2)}):""].filter(Boolean)', '')
     source = replace_once(source, '${o.length?`<div class="muted">${o.join(" · ")}</div>`:""}', '')
     # Retire unused gear-score calculations and the old refine multiplier itself.
@@ -2188,6 +2188,9 @@ function survivorOriginalMvpBrain(enemy){
                           'case"loot":{const n=survivorSolo&&e.quality===5?4:Math.max(0,e.quality),')
     source = replace_once(source, 'const M=BE(m,this.difficulty.easy===1,this.t3n,this.t3Loot);',
                           'const M=rollRenewalEquipmentQuality(ge);')
+    # Older draws may have acquired a default quality through generic gear completion.
+    source = replace_once(source, 'const n=Ae[s.itemId];if(!n||n.starter||s.tier&&BL(s.affixes)',
+        'const n=Ae[s.itemId];if(isCapsuleEquipment(s.itemId)){if("quality" in s||"affixes" in s||s.unid){delete s.quality;delete s.affixes;delete s.unid;t=!0}continue}if(!n||n.starter||s.tier&&BL(s.affixes)')
     # Migrate old rolls when loading gear, including items with an existing tier.
     source = replace_once(source, 's.tier&&BL(s.affixes)', 's.tier&&survivorValidAffixes(s.affixes,s.quality??0)')
     source = 'import {renewalAffixStats as survivorValidateAffixes} from "./survivor-renewal-stats.mjs";\n' + source
@@ -2885,9 +2888,11 @@ function survivorSmithLevel(def){
 // UI filter keys only. Do not persist them as map tiers or use them for prices.
 function survivorGearCode(def){
   if(!def)return 0;
+  if(isCapsuleEquipment(def.id))return 21;
   return (def.slot==="weapon"?0:10)+Number(survivorSmithLevel(def));
 }
 function survivorGearLabel(code){
+  if(code===21)return "特殊";
   if(code===20)return "卡片";
   return code?"一二三四五"[code%10-1]+(code<10?"級武器":"級防具"):"";
 }
@@ -3037,7 +3042,7 @@ function survivorCreditRunZeny(character,result){
     stages:()=>We.filter(s=>!s.story&&!s.arena&&!s.season&&supportsTimedSoloExpedition(pt[s.id])).map(s=>[s.id,Th(s.id)]),
     allowed:(c,id)=>!!st(c.id)&&!Ah(c.id)&&!!pt[id]&&supportsTimedSoloExpedition(pt[id])&&!L3(c.id,{stage:id,diff:An}),
     start:(c,id,members)=>{const active=st(c.id);Ws();Zi(active,undefined,Sn(An),id,members)},
-    item:i=>[ea(i),Ue[i.quality??0]?.name].filter(Boolean).join(" · "),
+    item:i=>[ea(i),isCapsuleEquipment(i.itemId)?"特殊":Ue[i.quality??0]?.name].filter(Boolean).join(" · "),
     details(i){
       const def=Ae[i.itemId],stats=kn(i);
       return {
@@ -3058,6 +3063,7 @@ function survivorCreditRunZeny(character,result){
                               'openMenu(e,t,s){if(survivorParty?.select(e.id))return;var f,g,y;this.closeMenu(),this.closeChannels();')
         source = replace_once(source, 'function survivorSettle(game, characterId, abandoned, won) {',
                               'function survivorSettle(game, characterId, abandoned, won) {if(!abandoned&&survivorNormalRun(game))queueMicrotask(()=>window.dispatchEvent(new Event("survivor-settled")));')
+    shutil.copyfile(ROOT / "scripts" / "survivor-tw-gacha.mjs", bundle.parent / "survivor-tw-gacha.mjs")
     shutil.copyfile(ROOT / "scripts" / "survivor-solo-controls.mjs", bundle.parent / "survivor-solo-card-controls.mjs")
     shutil.copyfile(ROOT / "scripts" / "survivor-renewal-stats.mjs", bundle.parent / "survivor-renewal-stats.mjs")
     shutil.copyfile(ROOT / "scripts" / "survivor-taiwan-renewal.mjs", bundle.parent / "survivor-taiwan-renewal.mjs")
@@ -3929,10 +3935,11 @@ for (const [id, node] of Object.entries(Js)) {
                        if capsule_catalog_ids.isdisjoint(ids) and name not in capsule_info[str(item_id)][0]]
             if missing:
                 description.append("尚未收錄搭配物，對應套裝效果暫無法啟用。" + "、".join(missing))
-            description.append("轉蛋普通版")
+            description.append("特殊裝備，不分稀有度，不會自動販售。")
         if str(item_id) in regional_notes:
             description.append(regional_notes[str(item_id)])
-        description.append("實際能力依裝備品質、詞條及已實裝效果計算。")
+        if str(item_id) not in capsule_info:
+            description.append("實際能力依裝備品質、詞條及已實裝效果計算。")
         entry["description"] = description
     # Translate audited unconditional card bonuses only. Never interpret a conditional
     # statement as an unconditional bonus or advertise removed SP effects.

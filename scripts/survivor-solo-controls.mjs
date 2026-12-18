@@ -625,12 +625,16 @@ export function keepByAffix(item,rule){
   if(!validSellRule(rule)||item.unid||!Array.isArray(item.affixes)||!item.affixes.length)return true;
   return Object.keys(rule.stats).filter(k=>item.affixes.some(a=>a.stat===k&&a.value>=rule.stats[k])).length>=rule.need;
 }
+import {baseGear as capsuleCatalog} from "./survivor-tw-gacha.mjs";
+const capsuleGearIds=new Set(capsuleCatalog.map(g=>g.id));
+export function isCapsuleEquipment(id){return capsuleGearIds.has(Number(id))}
+
 export function autoSellRunLoot(loot,limit,priceOf,balance=0,rule){
   if(!Number.isInteger(limit)||limit<0||limit>5||limit===4&&!validSellRule(rule))return {kept:loot.slice(),zeny:0,count:0};
   const kept=[];let zeny=0,count=0;
   for(const item of loot){
     const quality=item?.quality;
-    const price=Number.isInteger(quality)&&quality>=0&&(limit===5||quality<=limit)&&(limit!==4||!keepByAffix(item,rule))&&!item.safe&&!item.unid&&!item.refine&&!item.cards?.some(Boolean)&&!item.jewels?.some(Boolean)?priceOf(item):null;
+    const price=!isCapsuleEquipment(item?.itemId??item?.id)&&Number.isInteger(quality)&&quality>=0&&(limit===5||quality<=limit)&&(limit!==4||!keepByAffix(item,rule))&&!item.safe&&!item.unid&&!item.refine&&!item.cards?.some(Boolean)&&!item.jewels?.some(Boolean)?priceOf(item):null;
     if(!Number.isSafeInteger(price)||price<=0||!Number.isSafeInteger(balance+zeny+price)){kept.push(item);continue;}
     zeny+=price;count++;
   }

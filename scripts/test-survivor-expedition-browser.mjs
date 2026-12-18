@@ -74,6 +74,10 @@ export const expeditionQA = {
     }
     capsuleTown();
   },
+  machineTips(){
+    const prize=Pt().inventory.find(item=>item.itemId===410254);
+    return [Am(prize),gl(prize),survivorKeepGear({...prize,safe:false})];
+  },
   machineState(){
     const w=Pt();
     return {left:w.mvpCapsules,misses:w.capsuleState?.misses,target:w.capsuleState?.target,
@@ -379,6 +383,7 @@ export const expeditionQA = {
     const select=panel.locator("select");
     assert.equal(await select.locator("optgroup option").count(),57);
     await select.selectOption("420199");
+    assert.match(await panel.locator("[data-detail]").innerText(),/特殊.*POW/);
     await select.selectOption("410254");
     await panel.locator("[data-detail] img").evaluate(img=>img.decode());
     assert.equal(await panel.locator("progress").evaluate(el=>el.value),149);
@@ -390,6 +395,11 @@ export const expeditionQA = {
     assert.equal(after.items[0].itemId,410254);
     assert.equal(after.items[0].cards.length,1);
     assert.equal(after.items[0].safe,true);
+    assert.equal(after.items[0].quality,undefined);
+    const [detail,tip,kept]=await page.evaluate(()=>window.expeditionQA.machineTips());
+    assert.match(detail,/馬爾杜克/);
+    assert.match(tip,/特殊[\s\S]*法老王/);
+    assert.equal(kept,true);
     assert.ok(await panel.locator("[data-actions] button").first().isDisabled());
     await panel.locator("[data-bag] button").nth(1).click();
     await panel.locator("[data-bag] button").nth(2).click();

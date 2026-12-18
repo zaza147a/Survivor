@@ -669,6 +669,10 @@ function capsuleStart(game){
 export function survivorVisibleDeadline(game,enemy){
   return !enemy.def?.boss&&!enemy.def?.t3&&game.stats?.ext?.renewalLoadout?.cardSpecial?.intravision?0:enemy.survivorConcealedUntil;
 }
+function survivorCapsuleDescription(id){
+  return (capsuleNotes[id]??"").split(/。|(?=〔)/).filter(Boolean).map(line=>
+    '<li class="bon-capsule" style="white-space:normal;overflow-wrap:anywhere;color:'+(line.startsWith("〔")?"#86613f":"#244785")+'">'+Tc(line)+'</li>').join("");
+}
 function capsuleTown(){
   const existing=document.getElementById("mvp-machine");
   if(existing?.open)return;
@@ -687,7 +691,7 @@ function capsuleTown(){
   <div data-count></div><progress max="150"></progress>
   <label>自選頭獎 · 每抽 ${capsuleOdds("頭獎")}，第 150 抽必得
   <select></select></label><div data-detail></div>
-  <small>每抽消耗 1 顆。換獎不清空保底，中獎即重置。裝備自動上鎖。</small>
+  <small>每抽消耗 1 顆。換獎不清空保底，中獎即重置。特殊裝備不分稀有度，自動上鎖且不會自動販售。</small>
   <div data-actions style="display:flex;justify-content:space-between"></div>
   <div role="status" style="color:#7c4600;font-weight:bold"></div>
   <hr><strong>補給袋 · 點選備用，再點取消</strong>
@@ -721,18 +725,18 @@ function capsuleTown(){
     const item=baseGear.find(r=>r.id===Number(select.value));
     el("[data-count]").textContent="持有 "+n+" 顆 · 距保底 "+(150-(state.misses??0))+" 抽";
     el("progress").value=state.misses??0;
-    el("[data-detail]").textContent=item?item.slot+" · Lv."+(item.level??1)+" · "+item.jobs+" · "+capsuleNotes[item.id]:"";
+    el("[data-detail]").textContent=item?"特殊 · "+item.slot+" · Lv."+(item.level??1)+" · "+item.jobs+" · "+capsuleNotes[item.id]:"";
     for(const [cost,b] of buttons)b.disabled=!item||cost>n;
     if(item)el("[data-detail]").prepend(capsuleIcon(item.id));
     const materials=el("[data-material]");materials.replaceChildren();
     for(const [id,n] of Object.entries(capsuleMaterials)){
       const row=document.createElement("div");
-      row.append(capsuleIcon(id),n+" × "+(state.bag?.[id]??0)+" · "+capsuleOdds(id));materials.append(row);
+      row.append(capsuleIcon(id),n+" × "+(state.bag?.[id]??0)+" · "+capsuleOdds(id)+(id==="1001256"?" · 改造材料，暫供收藏":" · 影子裝備精煉用，暫供收藏"));materials.append(row);
     }
     const balls=el("[data-balls]");balls.replaceChildren();
     for(const [key,[label]] of Object.entries(capsuleBalls)){
       const row=document.createElement("div");
-      row.append(capsuleBall(key),label+" × "+(state.bag?.[key]??0)+" · "+capsuleOdds(key));
+      row.append(capsuleBall(key),label+" × "+(state.bag?.[key]??0)+" · "+capsuleOdds(key)+" · 收藏用，無戰鬥效果");
       balls.append(row);
     }
     const bag=el("[data-bag]");bag.replaceChildren();
