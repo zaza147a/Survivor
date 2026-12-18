@@ -64,6 +64,39 @@ export function verifyCapsuleGear(q){
     c.inventory.push({uid,itemId,owner:c.id,refine,cards,quality:0});
     c.equipped[slot.id]=uid;
   }
+  {
+    function inspect(id,base){
+      const c=make();
+      for(const k of Object.keys(c.stats))c.stats[k]=1;
+      Object.assign(c.stats,base);
+      if(id)wear(c,id,id===22202?20:0);
+      const stats=q.K5(c),ctx=stats.ext.renewalLoadout;
+      const rows=new Map(q.survivorStatusRows(stats)),preview=new Map(q.zA(stats));
+      for(const [label,n] of [["近戰 ATK",stats.atk+ctx.equipAtk],["遠程 ATK",stats.atkRanged+ctx.equipAtk],["MATK",stats.matk+ctx.otherMatk]]){
+        assert.equal(rows.get(label),Math.round(n),id+" "+label);
+        assert.equal(preview.get(label),String(Math.round(n)));
+      }
+      const hit=q.survivorTaiwanBasicDamage({stats,time:0},{def:{id:"poring"}},{src:"atk_sword"},{critical:false,profile:{multiplier:1}});
+      return {ctx,hit};
+    }
+    const below=inspect(22202,{str:107}),at=inspect(22202,{str:108});
+    assert.equal(below.ctx.equipAtk,0);
+    assert.equal(at.ctx.equipAtk,50);
+    assert.equal(at.hit-below.hit,52);
+    for(const n of [107,108]){
+      const {ctx}=inspect(22202,{agi:n,vit:n,int:n,dex:n,luk:n});
+      assert.deepEqual([ctx.bonuses.aspdFlat,ctx.hpRate,ctx.otherMatk,ctx.castHeal.fixedMs??0,ctx.damageRates.rangedDamage,ctx.damageRates.criticalDamage],
+        n===108?[1,1.08,60,500,5,30]:[0,1,0,0,0,0]);
+    }
+    for(const [key,a,m] of [["str",5,0],["agi",3,0],["vit",2,2],["int",0,5],["dex",2,2],["luk",0,3]]){
+      for(const n of [7,8,108,112]){
+        const base={[key]:n},{ctx,hit}=inspect(410254,base),steps=Math.floor(n/8);
+        assert.equal(ctx.equipAtk,a*steps);
+        assert.equal(ctx.otherMatk,m*steps);
+        assert.equal(hit-inspect(0,base).hit,a*steps);
+      }
+    }
+  }
   assert.equal(q.baseGear.length,57);
   assert.equal(Object.keys(expected).length,57);
   assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),Array.from(q.baseGear,x=>x.id).sort());
@@ -82,6 +115,10 @@ export function verifyCapsuleGear(q){
     wear(c,id,canRefine?12:0,Array(sockets).fill(null));
     const stats=q.K5(c),ctx=stats.ext.renewalLoadout;
     assert.ok(ctx.complete&&ctx.equipmentIds.includes(id),String(id));
+    const panel=new Map(q.survivorStatusRows(stats));
+    for(const [label,value] of [["近戰 ATK",stats.atk+ctx.capsuleAtk],["遠程 ATK",stats.atkRanged+ctx.capsuleAtk],["MATK",stats.matk+ctx.capsuleMatk]]){
+      assert.equal(panel.get(label),Math.round(value),id+" "+label);
+    }
     for(const item of expected[id].split(" ")){
       const [key,value]=item.split("=");
       const actual=key.split(".").reduce((o,k)=>o?.[k],ctx);

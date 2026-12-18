@@ -838,7 +838,7 @@ function survivorRenewalLoadout(character){
   const leftDefenseIgnore=dualWield?renewalCollectDefensePenetration(itemEffects(shield),{fullIgnoreOnly:true}):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
 
-  return {sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.includes(27210)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.includes(27210)),capsulePerfectHit:prize.perfectHit??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
+  return {capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.includes(27210)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.includes(27210)),capsulePerfectHit:prize.perfectHit??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
 }
 // db/re/skill_db.yml DamageFlags.Critical, restricted to available skill keys.
 // Basic double/chain attacks use the shared accuracy roll instead.
@@ -1562,7 +1562,10 @@ function survivorMonsterMoveSpeed(enemy,time){
 }
 function survivorStatusRows(stats,game=null){
   const data=stats.ext?.renewalDerived;
-  const rows=[["MaxHP",Math.round(stats.maxHp)]];
+  // Other gear flats are already in stats. Capsule flats enter combat separately.
+  const {capsuleAtk=0,capsuleMatk=0}=stats.ext?.renewalLoadout??{};
+  const rows=[["MaxHP",Math.round(stats.maxHp)],["近戰 ATK",Math.round(stats.atk+capsuleAtk)],
+    ["遠程 ATK",Math.round(stats.atkRanged+capsuleAtk)],["MATK",Math.round(stats.matk+capsuleMatk)]];
   const traits=stats.ext?.renewalLoadout?.traits;
   if(traits&&Object.values(traits).some(Boolean))rows.push(["P.ATK",traits.patk],["S.MATK",traits.smatk],["RES",traits.res],["MRES",traits.mres],["H.Plus",traits.hplus],["C.RATE",traits.crate]);
   if(game){
@@ -1737,7 +1740,7 @@ function survivorRefreshRenewalStats(stats){
     end = source.index("function a$(a){", start)
     source = source[:start] + '''function zA(stats){
       const rows=survivorStatusRows(stats);
-      rows.splice(1,0,["自然回復",`${Qe(stats.regen,2)} HP/s`],["近戰 ATK",Math.round(stats.atk)],["遠程 ATK",Math.round(stats.atkRanged)],["MATK",Math.round(stats.matk)]);
+      rows.splice(1,0,["自然回復",`${Qe(stats.regen,2)} HP/s`]);
       rows.push(["素質變動詠唱縮減",`${Qe((1-renewalVariableCastFactor(stats))*100,1)}%`]);
       return rows.map(([label,value])=>[label,String(value)]);
     }''' + source[end:]
