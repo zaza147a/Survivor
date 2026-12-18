@@ -14,7 +14,7 @@ async function capeProbe(){
   const path=resolve(root,"."+new URL(route.request().url()).pathname);
   if(!path.startsWith(root+sep)||!existsSync(path))return route.abort();
   if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
-  const src=readFileSync(path,"utf8");
+  const src=readFileSync(path,"utf8").replace("function xt(","function xt(...args){const o=capXT(...args);if(o)o.capeKey=args[0];return o}function capXT(").replace("function ze(","function ze(...args){const o=capZE(...args);if(o)o.capeKey=args[0];return o}function capZE(");
   await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";"});
  });
  await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
@@ -35,9 +35,9 @@ async function fight(tier){
  const load=yg(c),boss="phreeoni";
  const sheets=await Ta(Cn(c),c.look,Qs(c));
  await re.loadMap("endless");
- await re.loadSheets([...new Set([...eW(coffeeTrainingScript(boss)),"fx_angelwing","fx_angelfeather"])]);
+ await re.loadSheets([...new Set([boss,...eW(svCoreTrainingScript("poring")),"fx_angelwing","fx_angelfeather"])]);
  await survivorPreloadCombatEffects(load);
- const g=new Is(Es,Oc(c),sheets,load,new Proxy({},{get:()=>()=>{}}),coffeeTrainingId);
+ const g=new Is(Es,Oc(c),sheets,load,new Proxy({},{get:()=>()=>{}}),svCoreTrainingId);
  try{
   g.charExp=new Iw(c);g.spawnHold=g.god=true;g.expNext=1e12;
   g.perksLeft=g.perksMax={reroll:0,reroll_card:0,banish:0,banish_up:0,focus:0};
