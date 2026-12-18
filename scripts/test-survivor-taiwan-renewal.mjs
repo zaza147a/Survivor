@@ -238,3 +238,13 @@ for(const [key,percent,attackElementRate,skillBonus,count,min,max] of abcReferen
 for(const [weaponAtk,critical,expected] of [[362,false,1395],[418,false,1501],[418,true,2131]]){
  assert.equal(twPhysical({statusAtk:206,weaponAtk,size:8,patk:74,crate:2,critical}).damage,expected);
 }
+
+// Landgris MagicAddicted (+50% ELEDDI), 400 RES/MRES and MDEF 100 with 15% penetration.
+for(const [weaponMatk,expected,defended] of [[285,3040594,1069959],[855,4584992,1613420]]){
+ const inputs={statusMatk:337,weaponMatk,otherMatk:502,matkRate:47,smatk:135,raceRate:15,sizeRate:30,targetElementRate:10,attackElementRate:78,skillRatio:91.55,skillBonus:95,debuffRate:1.5};
+ assert.equal(twMagic(inputs).damage,expected);
+ assert.equal(twMagic({...inputs,hardMdef:100,ignoreHardMdefRate:15,resist}).damage,defended);
+}
+for(const [weaponAtk,expected] of [[362,1734],[418,1893]]){
+ assert.equal(twPhysical({statusAtk:206,weaponAtk,size:8,patk:74,debuffRate:1.5}).damage,expected);
+}
