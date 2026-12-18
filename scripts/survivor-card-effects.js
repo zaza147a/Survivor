@@ -36,6 +36,7 @@ function survivorResolveCard(card,c,host,equipped){
   switch(id){
     // Pharaoh has no standalone effect here. The equipment set reads its ID.
     case 4148:return {...card,Script:""};
+    case 300200:return result(magic("Water",10+2*r+(r>=15?10:0)));
     case 4480:return {...card,sealedDelay:r>=15?20:15,Script:""};
     case 4494:return result('bonus bAtkRate,'+(r>=15?15:10)+';bonus3 bAutoSpell,"SM_MAGNUM",10,15;');
     case 27210:return result('bonus bDef,'+(r>=15?-40:-60)+';bonus bFlee,'+(r>=15?-40:-60)+';');
@@ -169,7 +170,7 @@ function survivorCardOnHurt(game,enemy,damage,fixed,normal,ranged,kind,random=ge
       const skill=survivorRenewal[id];
       if(!skill)return;
       const weapon={id,survivorCastRank:rank,survivorEquipmentProcRank:rank,reach:()=>9*32,mod:()=>({dmg:0,hit:{}})};
-      if(id==="meteor_storm"){
+      if(id==="meteor_storm"||id==="ro_wz_waterball"){
         if(!enemy.dead&&!enemy.removed)survivorRenewalAttack(game,weapon,skill,{e:enemy});
       }else survivorRenewalSupport(game,weapon,skill,{e:enemy});
     });

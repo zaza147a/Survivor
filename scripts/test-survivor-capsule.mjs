@@ -422,9 +422,10 @@ test("only loose normal monster cards recycle, preserving the wallet and rejecti
  assert.deepEqual(a.capsuleState,{misses:149,shards:200});
 });
 test("sealed pool draws cost 200, each equal interval permits duplicates and survives JSON",()=>{
- assert.equal(sealedCost,200);assert.equal(sealedPool.length,63);
- assert.equal(new Set(sealedPool.map(r=>r.id)).size,63);
- assert.deepEqual(sealedPool.filter(r=>r.active).map(r=>r.id),[4480,4494,27210]);
+ assert.equal(sealedCost,200);assert.equal(sealedPool.length,67);
+ assert.equal(new Set(sealedPool.map(r=>r.id)).size,67);
+ assert.equal(sealedPool.find(r=>r.id===300205).active,false);
+ assert.deepEqual(sealedPool.filter(r=>r.active).map(r=>r.id),[4480, 4494, 27210, 300200]);
  assert.throws(()=>drawSealed({capsuleState:{shards:199}}));
  for(const [i,row] of sealedPool.entries()){
    let w={cards:{},capsuleState:{shards:400,misses:149}};
@@ -449,4 +450,20 @@ test("sealed Thanatos pierces defense once including critical hits, excluding ma
  assert.equal(sealedPierce(ctx,"weapon","SM_BASH"),true);
  assert.equal(sealedPierce(ctx,"magic","MG_FIREBOLT"),false);
  assert.equal(sealedPierce(ctx,"weapon","PA_SHIELDCHAIN"),false);
+});
+test("only named pairs stack, once per distinct pair even with repeated cards",()=>{
+  for(const [cards,pow,rate] of [[[],0,0],[[4305],7,30],[[4494],4,20],[[4494,4494],4,20],[[4305,4305],7,30],[[4305,4494],11,50],[[4494,4305,4494,4305],11,50],[[300205],0,0]]){
+    const traits={};
+    const effect=capsuleGearEffects({},[{inst:{itemId:460114}},{inst:{itemId:1102,cards}}],traits);
+    assert.equal(traits.POW??0,pow);
+    assert.equal(effect.affinity.damageClass?.all??0,rate);
+  }
+  const rings=combo({},[490030],[490030],[22202]);
+  assert.equal(rings.extra.hpRate,15);
+  assert.equal(rings.stats.str,2);
+  assert.equal(combo({},[410254,0,4489]).extra.intravision,undefined);
+  assert.equal(combo({},[470095,0,4488]).extra.procs?.darkLord,undefined);
+  assert.equal(combo({},[2347,0,300200]).extra.waterBall,true);
+  assert.equal(combo({},[450175,0,300200]).extra.waterBall,undefined);
+  assert.equal(combo({},[2347],[450175,0,300200]).extra.waterBall,undefined);
 });

@@ -64,7 +64,7 @@ function monster(id){
     row.drops.push({type,key,rate:card?cardDropRate(m):equipmentDropRate(drop.Rate)});
   }
 }
-for(const id of [4480,4494,27210]){
+for(const id of [4480, 4494, 27210, 300200]){
   const info=manifest.cards[id];
   cards[id]={name:info.name,slot:slots[q.Zt[id].compound],image:"assets/"+info.image,desc:info.description,sealed:true};
 }

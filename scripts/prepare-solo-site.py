@@ -430,7 +430,8 @@ function survivorChooseWaveMonster(game,pool){
     legacy_cards = json.loads((ROOT / "scripts" / "survivor-legacy-cards.json").read_text(encoding="utf-8"))["items"]
     equipment.update(legacy_cards)
     # Sealed cards are obtained only at the recycler. Never add a monster drop.
-    sealed_cards = {'Sealed_Kiel_Card': {'Id': 4480, 'AegisName': 'Sealed_Kiel_Card', 'Name': 'Sealed Kiel Card', 'Type': 'Card', 'Buy': 20, 'Weight': 10, 'Locations': {'Head_Low': True, 'Head_Mid': True, 'Head_Top': True}, 'Flags': {'BuyingStore': True, 'DropEffect': 'CLIENT'}, 'Script': 'bonus bDelayrate,((getrefine()>14)?-20:-15);\n'}, 'Sealed_TurtleG_Card': {'Id': 4494, 'AegisName': 'Sealed_TurtleG_Card', 'Name': 'Sealed Turtle General Card', 'Type': 'Card', 'Buy': 20, 'Weight': 10, 'Locations': {'Right_Hand': True}, 'Flags': {'BuyingStore': True, 'DropEffect': 'CLIENT'}, 'Script': '.@rate = ((getrefine()>14)?15:10);\nbonus bAtkRate,.@rate;\nbonus3 bAutoSpell,"SM_MAGNUM",10,15;\n'}, 'SLD_Thanatos_Card': {'Id': 27210, 'AegisName': 'SLD_Thanatos_Card', 'Name': 'Sealed Memory of Thanatos Card', 'Type': 'Card', 'Weight': 10, 'Locations': {'Right_Hand': True}, 'Flags': {'DropEffect': 'CLIENT'}, 'Script': '.@r = getrefine();\nbonus bSPDrainValue,((.@r>=15)?-2:-3);\nbonus bDef,((.@r>=15)?-40:-60);\nbonus bFlee,((.@r>=15)?-40:-60);\nbonus bDefRatioAtkClass,Class_All;\n'}}
+    sealed_meta = json.loads((capsule_dir / "survivor-sealed-active.json").read_text())
+    sealed_cards = {row["record"]["AegisName"]:row["record"] for row in sealed_meta}
     equipment.update(sealed_cards)
     card_slots = {}
     for row in equipment.values():
@@ -768,6 +769,7 @@ function survivorRenewalLoadout(character){
   capsuleMerge(skillWeapons.cooldowns,prize.cooldowns);
   if(prize.noSizeFix)cardSpecial.noSizeFix=true;
   if(prize.intravision)cardSpecial.intravision=true;
+  if(prize.waterBall)(cardSpecial.hurtSkills??=[]).push(["ro_wz_waterball",3,10,300200]);
   const regionalProcs=[];
   for(const {inst} of equipped){
     const fx=regionalGear(survivorOriginalEquipment[inst.itemId],inst.refine??0,character);
@@ -3299,7 +3301,7 @@ try{
     # Replace the former mini-boss definition before registering the normal spawn.
     source = replace_once(source, 'Q({id:"dancing_dragon",name:"Dancing Dragon",level:27,hp:15e4,speed:125,damage:48,exp:500,radius:60,boss:"mini",scale:2.7});', '')
     definitions = []
-    card_defs = ['de(4480,"sealed_kiel","headgear",3,[]);','de(4494,"sealed_turtle","weapon",3,[]);','de(27210,"sealed_thanatos","weapon",3,[]);']
+    card_defs = ['de(%d,"sealed_%d","%s",3,[]);' % (r["record"]["Id"],r["record"]["Id"],r["slot"]) for r in sealed_meta]
     registered_cards = set()
     for entry in priority:
         tier = 3 if monsters[str(entry["mob"])]["Modes"].get("Mvp") else 1
@@ -3813,7 +3815,8 @@ for (const [id, node] of Object.entries(Js)) {
             continue  # Variants may drop the same card.
         added_cards.add(card)
         asset_catalog["cards"][card] = {"name": entry["name"] + "卡片", "image": f"cards/{card}.png", "description": []}
-    for sealed_id, label, base in [(4480,"封印齊爾-D-01卡片","4403"),(4494,"封印烏龜將軍卡片","4305"),(27210,"封印魔劍士 達納托斯的記憶卡片","4399")]:
+    for row in sealed_meta:
+        sealed_id,label,base=row["record"]["Id"],row["name"],str(row["base"])
         art = asset_catalog["cards"].get(base,asset_catalog["cards"]["4305"])["image"]
         asset_catalog["cards"][str(sealed_id)] = {"name":label, "image": art, "description":[]}
     asset_catalog["items"].update(extra_items)
@@ -3890,6 +3893,8 @@ for (const [id, node] of Object.entries(Js)) {
         if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or "Head_Top" not in row.get("Locations", {}) and any(
                 row.get("Locations", {}).get(key) for key in ("Head_Mid", "Head_Low", "Both_Accessory", "Right_Accessory", "Left_Accessory")):
             description.append("不可精煉。")
+        if item_id==2347:
+            description.append("搭配封印甦醒水晶龍卡片，受到物理攻擊時有 1% 機率自詠水球術 Lv.3。")
         if str(item_id) in capsule_info:
             if "item" not in capsule_art[str(item_id)]:
                 description.append("台服原圖待補，目前使用暫代圖示。")

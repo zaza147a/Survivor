@@ -192,7 +192,7 @@ export function capsuleGearEffects(character,equipped,traits){
         if(v>=108)hp(8);
         if(d>=108){fixed(500);add(rates,"rangedDamage",5)}
         if(l>=108)crit(30);break;
-      case 490030:all(1);if(boots)hp(15);break;
+      case 490030:all(1);break;
       case 490097:
         all(2);if(cloak)add(flat,"mdef",5);
         if(boots){
@@ -339,6 +339,9 @@ export function capsuleGearEffects(character,equipped,traits){
   const ignore=(rate,race="all")=>{
     for(const type of ["defRace","mdefRace"])add(pen[type]??={},race,rate);
   };
+  // Resolve named pairs once per loadout, independently of per-copy card stats.
+  if(boots&&has(490030))add(extra,"hpRate",15);
+  if(equipped.some(({inst})=>inst.itemId===2347&&inst.cards?.includes(300200)))extra.waterBall=true;
   if(boots&&(has(20717)||has(20718)))add(extra,"hpRate",15);
   if(has(15367)&&has(22167)&&has(20905)){
     all(3);add(extra,"hpRate",15);group("physicalResistSize",5,"medium");

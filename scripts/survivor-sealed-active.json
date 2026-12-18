@@ -1,0 +1,84 @@
+[
+  {
+    "name": "封印齊爾-D-01卡片",
+    "slot": "headgear",
+    "base": 4403,
+    "record": {
+      "Id": 4480,
+      "AegisName": "Sealed_Kiel_Card",
+      "Name": "Sealed Kiel Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bDelayrate,((getrefine()>14)?-20:-15);\n"
+    }
+  },
+  {
+    "name": "封印烏龜將軍卡片",
+    "slot": "weapon",
+    "base": 4305,
+    "record": {
+      "Id": 4494,
+      "AegisName": "Sealed_TurtleG_Card",
+      "Name": "Sealed Turtle General Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@rate = ((getrefine()>14)?15:10);\nbonus bAtkRate,.@rate;\nbonus3 bAutoSpell,\"SM_MAGNUM\",10,15;\n"
+    }
+  },
+  {
+    "name": "封印魔劍士 達納托斯的記憶卡片",
+    "slot": "weapon",
+    "base": 4399,
+    "record": {
+      "Id": 27210,
+      "AegisName": "SLD_Thanatos_Card",
+      "Name": "Sealed Memory of Thanatos Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bSPDrainValue,((.@r>=15)?-2:-3);\nbonus bDef,((.@r>=15)?-40:-60);\nbonus bFlee,((.@r>=15)?-40:-60);\nbonus bDefRatioAtkClass,Class_All;\n"
+    }
+  },
+  {
+    "name": "封印甦醒水晶龍卡片",
+    "slot": "armor",
+    "base": 4305,
+    "record": {
+      "Id": 300200,
+      "AegisName": "SLD_ILL_Ktullanux_Car",
+      "Name": "Sealed Awaken Ktullanux Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus2 bMagicAtkEle,Ele_Water,10+(.@r*2);\nif (.@r>=15)\n   bonus2 bMagicAtkEle,Ele_Water,10;\n"
+    }
+  }
+]

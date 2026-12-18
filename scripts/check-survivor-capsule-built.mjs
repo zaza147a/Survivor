@@ -172,6 +172,23 @@ export function verifyCapsuleGear(q){
     assert.deepEqual(hits,["magnum"]);
     assert.equal(game.survivorFireEnd,11);
   }
+  for(const {id,name,active} of q.sealedPool){
+    assert.equal(!!q.Zt[id],active,"sealed eligibility "+id);
+    if(active)assert.ok(q.survivorOriginalCards[id].Script,name);
+  }
+  for(const refine of [0,14,15,20]){
+    const c=make();wear(c,2347,refine,[300200]);
+    const stats=q.K5(c),ctx=stats.ext.renewalLoadout;
+    assert.equal(ctx.affinityRates.magicAttackElement.water,10+2*refine+(refine>=15?10:0));
+    assert.deepEqual(ctx.cardSpecial.hurtSkills,[["ro_wz_waterball",3,10,300200]]);
+    const queue=[];
+    const g={stats,hp:1000,time:0,player:{x:0,y:0},schedule:(t,fn)=>queue.push(fn)};
+    q.survivorCardOnHurt(g,{},100,false,false,false,"magic",()=>0);
+    q.survivorCardOnHurt(g,{},100,false,true,false,"weapon",()=>.01);
+    assert.equal(queue.length,0);
+    q.survivorCardOnHurt(g,{},100,false,true,false,"weapon",()=>.00999);
+    assert.equal(queue.length,1);
+  }
   console.log("SEALED_EFFECTS_OK");
   const isolated=make();
   wear(isolated,400710,12,[null]);
