@@ -18,7 +18,7 @@ NPC_CHANGEWATER:水屬性轉換 NPC_CHANGEWIND:風屬性轉換 NPC_COMET:彗星�
 NPC_CURSEATTACK:詛咒攻擊 NPC_DARKBLESSING:黑暗祝福 NPC_DARKBREATH:黑暗吐息 NPC_DARKCROSS:黑暗十字攻擊
 NPC_DARKNESSATTACK:暗屬性攻擊 NPC_DARKNESSBREATH:暗屬性吐息 NPC_DARKSTRIKE:暗黑聖靈召喚 NPC_DARKTHUNDER:暗黑雷鳴術
 NPC_DRAGONFEAR:龍之恐懼 NPC_ENERGYDRAIN:能量吸收 NPC_EVILLAND:邪惡領域 NPC_FIREATTACK:火屬性攻擊 NPC_FIREBREATH:火焰吐息
-NPC_GRANDDARKNESS:暗十字審判 NPC_HELLJUDGEMENT2:地獄審判 NPC_HOLYATTACK:聖屬性攻擊 NPC_ICEBREATH2:冰凍吐息
+NPC_GRANDDARKNESS:暗十字審判 NPC_HELLJUDGEMENT2:地獄審判 NPC_UNDEADATTACK:不死屬性攻擊 NPC_CLOUD_KILL:致命毒雲 NPC_PHANTOMTHRUST:幻影刺擊 NPC_HOLYATTACK:聖屬性攻擊 NPC_ICEBREATH2:冰凍吐息
 NPC_LICK:舔舐 NPC_PETRIFYATTACK:石化攻擊 NPC_POISON:毒攻擊 NPC_POISONATTACK:毒屬性攻擊 NPC_SILENCEATTACK:沉默攻擊
 NPC_SLOWCAST:緩慢詠唱 NPC_STOP:定身 NPC_STUNATTACK:暈眩攻擊 NPC_TELEKINESISATTACK:念屬性攻擊 NPC_VAMPIRE_GIFT:吸血之觸
 NPC_WIDEBLEEDING:廣域出血 NPC_WIDECONFUSE:廣域混亂 NPC_WIDECURSE:廣域詛咒 NPC_WIDEFREEZE:廣域冰凍 NPC_WIDEFREEZE2:廣域冰凍
@@ -95,7 +95,7 @@ for rows in catalog["monsters"].values():
         layout = v.get("Unit", {}).get("Layout", 0)
         if isinstance(layout, list):
             layout = layout[min(lv,len(layout))-1]["Size"]
-        if key == "NPC_EVILLAND":
+        if key in ("NPC_EVILLAND","NPC_CLOUD_KILL"):
             layout = v["Unit"]["Range"][lv-1]["Size"]
         if key == "WZ_VERMILION":
             layout += 1

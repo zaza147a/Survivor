@@ -62,6 +62,21 @@ function survivorResolveCard(card,c,host,equipped){
     }
     case 4669:case 4670:return result("bonus2 bMagicAddEle,Ele_"+(id===4669?"Wind":"Fire")+","+(r>=9?7:r>=7?5:3)+";");
     case 27335:return result(flat("Critical",div("agi",15)));
+    case 300151:return result(flat("LongAtkRate",25));
+    case 300014:return result(flat("AtkRate",-15)+flat("MaxHPrate",40));
+    case 300013:return result(flat("AtkRate",30)+flat("MaxHPrate",-15));
+    case 300377:return result(flat("AtkRate",5)+flat("MatkRate",5));
+    case 300450:return result(magic("Wind",3*r));
+    case 300249:return result("bonus2 bAddRace,RC_Formless,"+(level>=200?20:5)+";");
+    case 300244:case 300246:{
+      const bonus=r>=11?3:r>=9?1:0;
+      return result(flat("VariableCastrate",5-r)+(id===300244?flat("LongAtkRate",bonus):r>=9?flat("Mdef",8):""));
+    }
+    case 300442:{
+      const count=Math.floor(r/3);
+      return result(flat("MatkRate",5)+magic("All",(type(right())==="Staff"?10+2*count:0)+(level>=200?3*count:0)));
+    }
+    case 300443:return result(flat("AtkRate",5)+(r>=7?"bonus2 bAddEle,Ele_Earth,"+(r>=9?17:10)+";":""));
     case 300009:case 300010:{
       const weapon=right();
       return result(magic(id===300009?"Ghost":"Wind",10*(Number(["Staff","2hStaff"].includes(type(weapon)))+tiers(weapon?.refine??0))));
@@ -199,6 +214,10 @@ function survivorConfigureCardEffects(cards,s,skills,c){
 function survivorCardTick(game){
   const special=game.stats?.ext?.renewalLoadout?.cardSpecial;
   if(!special||game.hp<=0)return;
+  if(special.ingrid&&game.time>=(game.ingridNext??4)){
+    game.ingridNext=(game.ingridNext??4)+4;
+    game.hp=Math.max(1,game.hp-1000*special.ingrid);
+  }
   if(special.tickHp&&game.time>=(game.cardHpNext??10)){
     game.cardHpNext=(game.cardHpNext??10)+10;
     game.hp=Math.max(1,Math.min(game.stats.maxHp,game.hp+special.tickHp));

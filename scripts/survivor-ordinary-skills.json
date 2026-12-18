@@ -30457,6 +30457,547 @@
         "duration2": 0
       }
     ],
+    "20929": [
+      {
+        "key": "NPC_COMBOATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 2,
+        "rate": 1000,
+        "cast": 500,
+        "delay": 15000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": -3,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_DARKNESSATTACK",
+        "kind": "weapon",
+        "state": "chase",
+        "level": 3,
+        "rate": 5000,
+        "cast": 500,
+        "delay": 10000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Dark",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_DARKNESSATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 3,
+        "rate": 5000,
+        "cast": 500,
+        "delay": 10000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Dark",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_HELMBRAKE",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 5,
+        "rate": 3000,
+        "cast": 0,
+        "delay": 30000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 2,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0,
+        "area": 0
+      },
+      {
+        "key": "NPC_POWERUP",
+        "kind": "support",
+        "state": "attack",
+        "level": 3,
+        "rate": 5000,
+        "cast": 0,
+        "delay": 60000,
+        "cancel": true,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "threshold": "30",
+        "range": 0,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 15000,
+        "duration2": 0,
+        "area": 0
+      },
+      {
+        "key": "NPC_POWERUP",
+        "kind": "support",
+        "state": "chase",
+        "level": 3,
+        "rate": 5000,
+        "cast": 0,
+        "delay": 60000,
+        "cancel": true,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "threshold": "30",
+        "range": 0,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 15000,
+        "duration2": 0,
+        "area": 0
+      }
+    ],
+    "20933": [
+      {
+        "key": "NPC_BLINDATTACK",
+        "kind": "weapon",
+        "state": "chase",
+        "level": 3,
+        "rate": 3000,
+        "cast": 500,
+        "delay": 30000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 18000
+      },
+      {
+        "key": "NPC_POISONATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 5,
+        "rate": 1000,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Poison",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_CLOUD_KILL",
+        "kind": "magic",
+        "state": "attack",
+        "level": 3,
+        "rate": 2000,
+        "cast": 500,
+        "delay": 15000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Poison",
+        "hits": 1,
+        "duration": 12000,
+        "duration2": 0,
+        "area": 3
+      }
+    ],
+    "20936": [
+      {
+        "key": "NPC_COMBOATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 2,
+        "rate": 1000,
+        "cast": 700,
+        "delay": 5000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": -3,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_PIERCINGATT",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 5,
+        "rate": 500,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_GUIDEDATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 3,
+        "rate": 8000,
+        "cast": 500,
+        "delay": 600000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_COMBOATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 3,
+        "rate": 1000,
+        "cast": 500,
+        "delay": 15000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": -4,
+        "duration": 0,
+        "duration2": 0
+      }
+    ],
+    "20941": [
+      {
+        "key": "NPC_CURSEATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 3,
+        "rate": 1000,
+        "cast": 800,
+        "delay": 5000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Dark",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 28000
+      },
+      {
+        "key": "NPC_UNDEADATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 3,
+        "rate": 500,
+        "cast": 500,
+        "delay": 5000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Undead",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_CHEAL",
+        "kind": "support",
+        "state": "chase",
+        "level": 3,
+        "rate": 2500,
+        "cast": 500,
+        "delay": 5000,
+        "cancel": false,
+        "target": "self",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Holy",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0,
+        "area": 7
+      },
+      {
+        "key": "NPC_COMBOATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 5,
+        "rate": 1500,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": -6,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_GROUNDATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 5,
+        "rate": 2000,
+        "cast": 500,
+        "delay": 5000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Earth",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_STUNATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 5,
+        "rate": 2000,
+        "cast": 0,
+        "delay": 0,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 4500
+      }
+    ],
+    "20920": [
+      {
+        "key": "MG_FIREBOLT",
+        "kind": "magic",
+        "state": "chase",
+        "level": 7,
+        "rate": 10000,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Fire",
+        "hits": 7,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_FIREATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 4,
+        "rate": 1000,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Fire",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_CRITICALWOUND",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 4,
+        "rate": 500,
+        "cast": 500,
+        "delay": 5000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 30000,
+        "area": 0
+      },
+      {
+        "key": "MG_FIREWALL",
+        "kind": "magic",
+        "state": "attack",
+        "level": 5,
+        "rate": 1000,
+        "cast": 300,
+        "delay": 30000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Fire",
+        "hits": 1,
+        "duration": 9000,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_CRITICALSLASH",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "cast": 0,
+        "delay": 30000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      }
+    ],
+    "20921": [
+      {
+        "key": "NPC_WATERATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 3,
+        "rate": 3000,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Water",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "WZ_WATERBALL",
+        "kind": "magic",
+        "state": "attack",
+        "level": 3,
+        "rate": 500,
+        "cast": 500,
+        "delay": 10000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Water",
+        "hits": 1,
+        "duration": 10000,
+        "duration2": 0
+      },
+      {
+        "key": "WZ_STORMGUST",
+        "kind": "magic",
+        "state": "attack",
+        "level": 5,
+        "rate": 1500,
+        "cast": 500,
+        "delay": 30000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Water",
+        "hits": 1,
+        "duration": 4500,
+        "duration2": 27000,
+        "area": 5
+      },
+      {
+        "key": "NPC_GUIDEDATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 4,
+        "rate": 3000,
+        "cast": 0,
+        "delay": 30000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_CRITICALSLASH",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 1,
+        "rate": 500,
+        "cast": 300,
+        "delay": 30000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      }
+    ],
     "21386": [
       {
         "key": "NPC_COMBOATTACK",
@@ -32874,6 +33415,210 @@
         "duration": 0,
         "duration2": 108000,
         "area": 0
+      }
+    ],
+    "20616": [
+      {
+        "key": "NPC_PIERCINGATT",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 5,
+        "rate": 3000,
+        "cast": 500,
+        "delay": 60000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_ARMORBRAKE",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 10,
+        "rate": 2000,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 2,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0,
+        "area": 0
+      },
+      {
+        "key": "NPC_UNDEADATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 7,
+        "rate": 9000,
+        "cast": 0,
+        "delay": 4000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Undead",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_CURSEATTACK",
+        "kind": "weapon",
+        "state": "chase",
+        "level": 5,
+        "rate": 1500,
+        "cast": 0,
+        "delay": 60000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Dark",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 28000
+      },
+      {
+        "key": "NPC_PIERCINGATT",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 3,
+        "rate": 3000,
+        "cast": 500,
+        "delay": 60000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      }
+    ],
+    "20617": [
+      {
+        "key": "NPC_UNDEADATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 7,
+        "rate": 9000,
+        "cast": 0,
+        "delay": 4000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Undead",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_ARMORBRAKE",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 10,
+        "rate": 2000,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 2,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0,
+        "area": 0
+      },
+      {
+        "key": "NPC_UNDEADATTACK",
+        "kind": "weapon",
+        "state": "chase",
+        "level": 3,
+        "rate": 3000,
+        "cast": 0,
+        "delay": 4000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Undead",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_UNDEADATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 3,
+        "rate": 5000,
+        "cast": 0,
+        "delay": 4000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Undead",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_CURSEATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 3,
+        "rate": 500,
+        "cast": 800,
+        "delay": 5000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Dark",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 28000
+      },
+      {
+        "key": "NPC_PIERCINGATT",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 5,
+        "rate": 3000,
+        "cast": 500,
+        "delay": 60000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
       }
     ],
     "20177": [
@@ -39590,6 +40335,98 @@
         "pending-original-effect"
       ]
     ],
+    "20929": [
+      [
+        "NPC_EMOTION",
+        "presentation"
+      ],
+      [
+        "NPC_EMOTION",
+        "presentation"
+      ],
+      [
+        "LK_SPIRALPIERCE",
+        "pending-original-effect"
+      ],
+      [
+        "NPC_PULSESTRIKE",
+        "pending-original-effect"
+      ]
+    ],
+    "20933": [
+      [
+        "NPC_EMOTION",
+        "presentation"
+      ],
+      [
+        "NPC_EMOTION",
+        "presentation"
+      ],
+      [
+        "NPC_POISON_BUSTER",
+        "pending-original-effect"
+      ]
+    ],
+    "20936": [
+      [
+        "AS_GRIMTOOTH",
+        "pending-original-effect"
+      ],
+      [
+        "NPC_CHANGEWIND",
+        "pending-original-effect"
+      ],
+      [
+        "NPC_CHANGEFIRE",
+        "pending-original-effect"
+      ],
+      [
+        "NPC_CHANGEWATER",
+        "pending-original-effect"
+      ],
+      [
+        "NPC_CHANGEGROUND",
+        "pending-original-effect"
+      ]
+    ],
+    "20941": [
+      [
+        "AS_GRIMTOOTH",
+        "pending-original-effect"
+      ],
+      [
+        "NPC_WIDEBLEEDING2",
+        "pending-original-effect"
+      ],
+      [
+        "NPC_WIDEBLEEDING",
+        "pending-original-effect"
+      ]
+    ],
+    "20920": [
+      [
+        "WZ_FIREPILLAR",
+        "pending-original-effect"
+      ],
+      [
+        "AM_ACIDTERROR",
+        "pending-original-effect"
+      ]
+    ],
+    "20921": [
+      [
+        "AL_TELEPORT",
+        "map-changing"
+      ],
+      [
+        "WZ_FROSTNOVA",
+        "pending-original-effect"
+      ],
+      [
+        "WZ_FROSTNOVA",
+        "pending-original-effect"
+      ]
+    ],
     "21386": [
       [
         "AL_TELEPORT",
@@ -39911,6 +40748,62 @@
       ],
       [
         "WZ_QUAGMIRE",
+        "pending-original-effect"
+      ]
+    ],
+    "20616": [
+      [
+        "AL_TELEPORT",
+        "map-changing"
+      ],
+      [
+        "AM_ACIDTERROR",
+        "pending-original-effect"
+      ],
+      [
+        "NPC_WEAPONBRAKER",
+        "pending-original-effect"
+      ],
+      [
+        "MG_FIREBALL",
+        "pending-original-effect"
+      ],
+      [
+        "AL_TELEPORT",
+        "map-changing"
+      ],
+      [
+        "AL_TELEPORT",
+        "map-changing"
+      ],
+      [
+        "MG_FIREBALL",
+        "pending-original-effect"
+      ]
+    ],
+    "20617": [
+      [
+        "AL_TELEPORT",
+        "map-changing"
+      ],
+      [
+        "NPC_WEAPONBRAKER",
+        "pending-original-effect"
+      ],
+      [
+        "MG_FIREBALL",
+        "pending-original-effect"
+      ],
+      [
+        "AL_TELEPORT",
+        "map-changing"
+      ],
+      [
+        "AL_TELEPORT",
+        "map-changing"
+      ],
+      [
+        "MG_FIREBALL",
         "pending-original-effect"
       ]
     ]

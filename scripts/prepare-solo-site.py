@@ -808,6 +808,20 @@ function survivorRenewalLoadout(character){
   capsuleMerge(damageRates,prizeFx.rates);
   for(const [k,values] of Object.entries(prizeFx.affinity))capsuleMerge(affinityRates[k]??={},values);
   const prize=prizeFx.extra;
+  for(const {inst} of equipped)for(const id of inst.cards??[]){
+    const r=inst.refine??0;
+    if(id===300151)prize.perfectHit=(prize.perfectHit??0)+5;
+    if(id===300014)cardSpecial.ingrid=(cardSpecial.ingrid??0)+1;
+    if(id===300377){
+      traits.patk+=2*Math.floor(r/3);
+      traits.smatk+=2*Math.floor(r/3);
+      if(r>=11)prize.fixed=(prize.fixed??0)+500;
+    }
+    if(id===300246&&r>=9){
+      const rates=affinityRates.magicResistSize??={};
+      rates.small=(rates.small??0)+(r>=11?3:1);
+    }
+  }
   equipAtk+=prize.atk??0;
   otherMatk+=prize.matk??0;
   growth.hpRate*=1+(prize.hpRate??0)/100;
@@ -842,6 +856,12 @@ function survivorRenewalLoadout(character){
     for(const key of ["aspdFlat","aspdRate"])bonuses[key]+=fx[key]??0;
     for(const key of ["matkRate","atkRate","criticalDamage","rangedDamage"])damageRates[key]+=fx[key]??0;
     for(const [key,n] of Object.entries(fx.resist??{}))statusRates.resist[key]=(statusRates.resist[key]??0)+n;
+    if(fx.archbishop)for(const race of ["angel","demon"]){
+      const group=fx.archbishop==="cloak"?"magicDamageRace":"damageRace";
+      const rates=affinityRates[group]??={};
+      rates[race]=(rates[race]??0)+Math.floor((inst.refine??0)/2);
+      affinityRates.resistRace[race]=(affinityRates.resistRace[race]??0)+Math.floor((inst.refine??0)/3);
+    }
     if(fx.largeResist)affinityRates.resistSize.large=(affinityRates.resistSize.large??0)+fx.largeResist;
     if(fx.neutralResist)affinityRates.resistElement.neutral=(affinityRates.resistElement.neutral??0)+fx.neutralResist;
     if(fx.size)affinityRates.resistSize.all=(affinityRates.resistSize.all??0)+fx.size;
@@ -1461,7 +1481,7 @@ function survivorIncomingArmorAffinity(game,element){
 function survivorIncomingAffinity(game,enemy,element,physical=false){
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
   const baseRates=game.stats.ext?.renewalLoadout?.affinityRates;
-  const rates=physical?survivorPhysicalAffinityRates(baseRates):baseRates;
+  const rates=physical?survivorPhysicalAffinityRates(baseRates):baseRates?.magicResistSize?survivorPhysicalAffinityRates({...baseRates,physicalResistSize:baseRates.magicResistSize}):baseRates;
   const rank=game.stats.ext?.renewalDragonology;
   if(!rates&&!rank)return survivorIncomingArmorAffinity(game,element);
   const attackElement=element==null?"Neutral":renewalCanonicalElement(element);
@@ -1690,7 +1710,7 @@ function survivorDetailRows(stats){
   put(1,"護甲減傷",100*Math.min(.4,ext.runArmor??0));
   group(1,"攻擊屬性抗性",a.resistElement);group(1,"敵人屬性抗性",a.resistTargetElement);
   group(1,"種族抗性",a.resistRace);group(1,"階級抗性",a.resistClass);
-  group(1,"體型抗性",a.resistSize);group(1,"額外物理體型抗性",a.physicalResistSize);
+  group(1,"體型抗性",a.resistSize);group(1,"額外魔法體型抗性",a.magicResistSize);group(1,"額外物理體型抗性",a.physicalResistSize);
   put(2,"變動詠唱速度",100*(stats.castHaste??0));
   put(2,"卡片變動詠唱減免",100*(ext.cardCast??0));
   put(2,"魔法變動詠唱減免",100*(1-Math.max(0,1-(ext.songCast??0))*Math.max(0,1-(ext.priestCast??0))));

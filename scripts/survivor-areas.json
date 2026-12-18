@@ -502,5 +502,25 @@
   "gld_dun04_2": {
     "parent": "payon_cave",
     "name": "公會地下城 04 分區"
+  },
+  "abyss_04": {
+    "parent": "payon_cave",
+    "name": "深淵之湖地下洞穴 4F"
+  },
+  "sp_rudus4": {
+    "parent": "payon_cave",
+    "name": "廢棄實驗體遊棄場 4F"
+  },
+  "amicitia2": {
+    "parent": "payon_cave",
+    "name": "廢棄研究所阿米希提婭 2F"
+  },
+  "nif_dun02": {
+    "parent": "payon_cave",
+    "name": "尼芙菲姆密穴 2F"
+  },
+  "ra_pol01": {
+    "parent": "payon_cave",
+    "name": "扭曲的平原"
   }
 }

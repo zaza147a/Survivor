@@ -3842,5 +3842,159 @@
     "name": "犬妖弓箭手",
     "card": null,
     "slot": null
+  },
+  {
+    "id": "ill_kraken",
+    "mob": 20811,
+    "name": "深海魔鬼大烏賊",
+    "card": 300151,
+    "slot": "weapon"
+  },
+  {
+    "id": "ingrid",
+    "mob": 20611,
+    "name": "英格麗",
+    "card": 300014,
+    "slot": "armor"
+  },
+  {
+    "id": "reginleif",
+    "mob": 20610,
+    "name": "雷吉麗芙",
+    "card": 300013,
+    "slot": "armor"
+  },
+  {
+    "id": "ep18_burning_fang",
+    "mob": 21301,
+    "name": "火焰狼牙",
+    "card": 300217,
+    "slot": "shoes"
+  },
+  {
+    "id": "ep19_limacina_boss",
+    "mob": 21537,
+    "name": "終極青翅巨鳥",
+    "card": 300377,
+    "slot": "headgear"
+  },
+  {
+    "id": "goblin_king",
+    "mob": 20118,
+    "name": "國王哥布靈",
+    "card": 300297,
+    "slot": "shoes"
+  },
+  {
+    "id": "renire",
+    "mob": 21955,
+    "name": "雷涅爾",
+    "card": 300450,
+    "slot": "shoes"
+  },
+  {
+    "id": "bone_ferus",
+    "mob": 20616,
+    "name": "骷髏貝勒斯",
+    "card": 300019,
+    "slot": "accessory"
+  },
+  {
+    "id": "bone_acidus",
+    "mob": 20617,
+    "name": "骷髏俄希托斯",
+    "card": 300020,
+    "slot": "accessory"
+  },
+  {
+    "id": "bone_detale",
+    "mob": 20618,
+    "name": "骷髏迪塔勒泰晤勒斯",
+    "card": 300021,
+    "slot": "armor"
+  },
+  {
+    "id": "giant_caput",
+    "mob": 20929,
+    "name": "巨人卡夫特",
+    "card": 300249,
+    "slot": "accessory"
+  },
+  {
+    "id": "venedi",
+    "mob": 20933,
+    "name": "貝內迪",
+    "card": 300253,
+    "slot": "headgear"
+  },
+  {
+    "id": "r001_bestia",
+    "mob": 20934,
+    "name": "R001-Bestia",
+    "card": 300281,
+    "slot": "shoes"
+  },
+  {
+    "id": "chimera_lava",
+    "mob": 20920,
+    "name": "變異熔岩凱美拉",
+    "card": 300258,
+    "slot": "headgear"
+  },
+  {
+    "id": "chimera_fulgor",
+    "mob": 20921,
+    "name": "變異獨角光輝凱美拉",
+    "card": 300259,
+    "slot": "headgear"
+  },
+  {
+    "id": "chimera_theone",
+    "mob": 20928,
+    "name": "變異救世主凱美拉",
+    "card": 300262,
+    "slot": "shoes"
+  },
+  {
+    "id": "grote",
+    "mob": 20941,
+    "name": "格羅特",
+    "card": 300246,
+    "slot": "headgear"
+  },
+  {
+    "id": "disguiser",
+    "mob": 20936,
+    "name": "偽裝者",
+    "card": 300244,
+    "slot": "headgear"
+  },
+  {
+    "id": "death_witch",
+    "mob": 20943,
+    "name": "死亡女巫",
+    "card": 300248,
+    "slot": "shoes"
+  },
+  {
+    "id": "dedsera",
+    "mob": 21947,
+    "name": "死亡捕蟲草",
+    "card": 300442,
+    "slot": "weapon"
+  },
+  {
+    "id": "hardrock_titan",
+    "mob": 21948,
+    "name": "硬石巨人怪",
+    "card": 300443,
+    "slot": "shoes"
+  },
+  {
+    "id": "gaia_pol",
+    "mob": 21950,
+    "name": "蓋亞蜥蜴",
+    "card": 300445,
+    "slot": "armor"
   }
 ]

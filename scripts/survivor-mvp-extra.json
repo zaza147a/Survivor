@@ -276,6 +276,17 @@
     "element": "Fire",
     "duration": 0,
     "length": 0
+   },
+   "3": {
+    "name": "火屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 0,
+    "length": 0
    }
   },
   "NPC_TELEKINESISATTACK": {
@@ -470,6 +481,17 @@
     "element": "Wind",
     "duration": 0,
     "length": 0
+   },
+   "3": {
+    "name": "風屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Wind",
+    "duration": 0,
+    "length": 0
    }
   },
   "AC_CHARGEARROW": {
@@ -651,6 +673,17 @@
     "element": "Weapon",
     "duration": 0,
     "length": 0
+   },
+   "5": {
+    "name": "音速投擲",
+    "kind": "weapon",
+    "self": false,
+    "range": 1,
+    "area": 0,
+    "hits": -8,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
    }
   },
   "ASC_BREAKER": {
@@ -727,6 +760,17 @@
     "element": "Ghost",
     "duration": 0,
     "length": 0
+   },
+   "4": {
+    "name": "精神破壞",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Ghost",
+    "duration": 0,
+    "length": 0
    }
   },
   "NPC_CHANGEWATER": {
@@ -781,6 +825,17 @@
     "length": 0
    },
    "5": {
+    "name": "聖屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Holy",
+    "duration": 0,
+    "length": 0
+   },
+   "3": {
     "name": "聖屬性攻擊",
     "kind": "weapon",
     "self": false,
@@ -1164,6 +1219,19 @@
     "hits": 1,
     "element": "Neutral",
     "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_CLOUD_KILL": {
+   "5": {
+    "name": "致命毒雲",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 3,
+    "hits": 1,
+    "element": "Poison",
+    "duration": 16000,
     "length": 0
    }
   },
@@ -1618,6 +1686,17 @@
     "element": "Earth",
     "duration": 100,
     "length": 0
+   },
+   "2": {
+    "name": "大地扭曲",
+    "kind": "magic",
+    "self": false,
+    "range": 6,
+    "area": 7,
+    "hits": -7,
+    "element": "Earth",
+    "duration": 100,
+    "length": 0
    }
   },
   "WL_TETRAVORTEX": {
@@ -1729,6 +1808,32 @@
     "area": 5,
     "hits": 1,
     "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_PHANTOMTHRUST": {
+   "5": {
+    "name": "幻影刺擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 15,
+    "area": 0,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_UNDEADATTACK": {
+   "10": {
+    "name": "不死屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Undead",
     "duration": 0,
     "length": 0
    }

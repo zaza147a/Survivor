@@ -39515,6 +39515,909 @@
       "source": "item_db_equip.yml",
       "npcSell": 10,
       "category": "equipment"
+    },
+    "IL_Kraken_Leg": {
+      "Id": 7324,
+      "AegisName": "IL_Kraken_Leg",
+      "Name": "Deep Sea Kraken's Leg",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Morrigane's_Manteau": {
+      "Id": 2519,
+      "AegisName": "Morrigane's_Manteau",
+      "Name": "Morrigane's Manteau",
+      "Type": "Armor",
+      "Buy": 30000,
+      "Weight": 600,
+      "Defense": 9,
+      "Jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "Locations": {
+        "Garment": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 61,
+      "Refineable": true,
+      "Script": "bonus bLuk,2;\nbonus bFlee2,8;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 15000,
+      "category": "equipment"
+    },
+    "ILL_Kraken_Card": {
+      "Id": 300151,
+      "AegisName": "ILL_Kraken_Card",
+      "Name": "Abysmal Kraken Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bLongAtkRate,25;\nbonus bPerfectHitAddRate,5;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Cassock_Manteau": {
+      "Id": 20947,
+      "AegisName": "Cassock_Manteau",
+      "Name": "Clergy's Manteau",
+      "Type": "Armor",
+      "Weight": 450,
+      "Defense": 40,
+      "Slots": 1,
+      "Locations": {
+        "Garment": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "Script": ".@r = getrefine();\nbonus bMaxSPrate,5;\nbonus bMdef,10;\nbonus bVariableCastrate,-10;\nbonus2 bMagicAddRace,RC_Angel,(.@r/2);\nbonus2 bMagicAddRace,RC_Demon,(.@r/2);\nbonus2 bSubRace,RC_Angel,(.@r/3);\nbonus2 bSubRace,RC_Demon,(.@r/3);\nif (.@r>=7) {\n   bonus bVariableCastrate,-10;\n}\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 0,
+      "category": "equipment"
+    },
+    "Ingrid_Card": {
+      "Id": 300014,
+      "AegisName": "Ingrid_Card",
+      "Name": "Ingrid Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bUnbreakableArmor;\nbonus bAtkRate,-15;\nbonus bMaxHPrate,40;\nbonus2 bHPLossRate,1000,4000;\n",
+      "UnEquipScript": "heal -10000,0;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Cassock_Boots": {
+      "Id": 22209,
+      "AegisName": "Cassock_Boots",
+      "Name": "Clergy's Boots",
+      "Type": "Armor",
+      "Weight": 400,
+      "Defense": 35,
+      "Slots": 1,
+      "Locations": {
+        "Shoes": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 170,
+      "Refineable": true,
+      "Script": ".@r = getrefine();\nbonus bMaxHPrate,5;\nbonus bDef,30;\nbonus bAspdRate,10;\nbonus2 bAddRace,RC_Angel,(.@r/2);\nbonus2 bAddRace,RC_Demon,(.@r/2);\nbonus2 bSubRace,RC_Angel,(.@r/3);\nbonus2 bSubRace,RC_Demon,(.@r/3);\nif (.@r>=7) {\n   bonus bAspdRate,10;\n}\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 0,
+      "category": "equipment"
+    },
+    "Reginleif_Card": {
+      "Id": 300013,
+      "AegisName": "Reginleif_Card",
+      "Name": "Reginleif Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bUnbreakableArmor;\nbonus bAtkRate,30;\nbonus bMaxHPrate,-15;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "EP18_Burning_Fang_Card": {
+      "Id": 300217,
+      "AegisName": "EP18_Burning_Fang_Card",
+      "Name": "Burning Fang Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bSubEle,Ele_All,-15;\nbonus bShortAtkRate,20;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "EP19_Unknown_Cell": {
+      "Id": 1000823,
+      "AegisName": "EP19_Unknown_Cell",
+      "Name": "Monstrous Cell",
+      "Type": "Etc",
+      "Buy": 960,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 480,
+      "category": "zeny"
+    },
+    "EP19_Luminant": {
+      "Id": 1000833,
+      "AegisName": "EP19_Luminant",
+      "Name": "Mysterious Luminant",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "Type": "Etc",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "EP19_Transparency_Shell": {
+      "Id": 1000828,
+      "AegisName": "EP19_Transparency_Shell",
+      "Name": "Transparent Shell",
+      "Type": "Etc",
+      "Buy": 920,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 460,
+      "category": "zeny"
+    },
+    "Snow_F_Stone3": {
+      "Id": 1000814,
+      "AegisName": "Snow_F_Stone3",
+      "Name": "Brilliant Snow Flower Manastone",
+      "Type": "Etc",
+      "Weight": 1,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Snow_F_Stone2": {
+      "Id": 1000813,
+      "AegisName": "Snow_F_Stone2",
+      "Name": "Shining Snowflower Gem",
+      "Weight": 1,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "Type": "Etc",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Snow_F_Stone1": {
+      "Id": 1000812,
+      "AegisName": "Snow_F_Stone1",
+      "Name": "Snowflower Gem",
+      "Weight": 1,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "Type": "Etc",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Ultra_Limacina_Card": {
+      "Id": 300377,
+      "AegisName": "Ultra_Limacina_Card",
+      "Name": "Ultra Limacina Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bAtkRate,5;\nbonus bMatkRate,5;\n.@r = getrefine();\nbonus bPAtk,2*(.@r/3);\nbonus bSMatk,2*(.@r/3);\nif (.@r >= 11) {\n  bonus bFixedCast,-500;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Etel_Stone": {
+      "Id": 1000323,
+      "AegisName": "Etel_Stone",
+      "Name": "Etel Stone",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Green_Crystal_Fragment": {
+      "Id": 1001086,
+      "AegisName": "Green_Crystal_Fragment",
+      "Name": "Blue Crystal Shard",
+      "Type": "Etc",
+      "Buy": 1480,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 740,
+      "category": "zeny"
+    },
+    "Cool_Liquid": {
+      "Id": 1001085,
+      "AegisName": "Cool_Liquid",
+      "Name": "Cool Liquid",
+      "Type": "Etc",
+      "Buy": 1460,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 730,
+      "category": "zeny"
+    },
+    "Renire_Card": {
+      "Id": 300450,
+      "AegisName": "Renire_Card",
+      "Name": "Renire Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bUseSPrate,10;\nbonus2 bMagicAtkEle,Ele_Wind,3*getrefine();\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Mjo_Treasure": {
+      "Id": 1001203,
+      "AegisName": "Mjo_Treasure",
+      "Name": "Mjolnir's Treasure",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Drabone_S": {
+      "Id": 25766,
+      "AegisName": "Drabone_S",
+      "Name": "Small Dragon Bone",
+      "Type": "Etc",
+      "Weight": 100,
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Drabone_L": {
+      "Id": 25765,
+      "AegisName": "Drabone_L",
+      "Name": "Large Dragon Bone",
+      "Type": "Etc",
+      "Weight": 200,
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Dragenergy_Blue": {
+      "Id": 25760,
+      "AegisName": "Dragenergy_Blue",
+      "Name": "Blue Dragon Orb",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Dragenergy_Green": {
+      "Id": 25759,
+      "AegisName": "Dragenergy_Green",
+      "Name": "Green Dragon Orb",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Abyss_itembox": {
+      "Id": 23985,
+      "AegisName": "Abyss_itembox",
+      "Name": "Dragon Treasure",
+      "Type": "Usable",
+      "Weight": 100,
+      "Flags": {
+        "Container": true
+      },
+      "Trade": {
+        "NoDrop": true,
+        "NoTrade": true,
+        "NoCart": true,
+        "NoStorage": true,
+        "NoGuildStorage": true,
+        "NoMail": true,
+        "NoAuction": true
+      },
+      "Script": "getgroupitem(IG_ABYSS_ITEMBOX);\n",
+      "source": "item_db_usable.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Bone_Ferus_Card": {
+      "Id": 300019,
+      "AegisName": "Bone_Ferus_Card",
+      "Name": "Bone Ferus Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bAddRace,RC_Dragon,5;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Dragenergy_Red": {
+      "Id": 25761,
+      "AegisName": "Dragenergy_Red",
+      "Name": "Red Dragon Orb",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Dragenergy_Silver": {
+      "Id": 25764,
+      "AegisName": "Dragenergy_Silver",
+      "Name": "Silver Dragon Orb",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Bone_Acidus_Card": {
+      "Id": 300020,
+      "AegisName": "Bone_Acidus_Card",
+      "Name": "Bone Acidus Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bAddRace,RC_Brute,5;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Bone_Detale_Card": {
+      "Id": 300021,
+      "AegisName": "Bone_Detale_Card",
+      "Name": "Bone Detardeurus Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bAddRace,RC_Undead,40;\nbonus2 bAddRace,RC_Dragon,40;\nbonus2 bAddEle,Ele_Ghost,40;\nbonus2 bAddEle,Ele_Undead,40;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Abyss_Ddbox2": {
+      "Id": 100142,
+      "AegisName": "Abyss_Ddbox2",
+      "Name": "Stable Dragon's Power",
+      "Type": "DelayConsume",
+      "Weight": 10,
+      "Trade": {
+        "NoDrop": true,
+        "NoTrade": true,
+        "NoCart": true,
+        "NoStorage": true,
+        "NoGuildStorage": true,
+        "NoMail": true,
+        "NoAuction": true
+      },
+      "Script": "laphine_upgrade();\n",
+      "source": "item_db_usable.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Abyss_Ddbox": {
+      "Id": 23981,
+      "AegisName": "Abyss_Ddbox",
+      "Name": "Turbulence Dragon's Power",
+      "Type": "DelayConsume",
+      "Weight": 10,
+      "Script": "laphine_upgrade();\n",
+      "source": "item_db_usable.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Slicky_Fluid": {
+      "Id": 1001081,
+      "AegisName": "Slicky_Fluid",
+      "Name": "Slimy Fluid",
+      "Type": "Etc",
+      "Buy": 1560,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 780,
+      "category": "zeny"
+    },
+    "Giant_Caput_Card": {
+      "Id": 300249,
+      "AegisName": "Giant_Caput_Card",
+      "Name": "Giant Caput Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bAddRace,RC_Formless,5;\nif (BaseLevel>=200) {\n   bonus2 bAddRace,RC_Formless,15;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Congealed_Poison": {
+      "Id": 1001080,
+      "AegisName": "Congealed_Poison",
+      "Name": "Congealed Poison",
+      "Type": "Etc",
+      "Buy": 1600,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 800,
+      "category": "zeny"
+    },
+    "Venedi_Card": {
+      "Id": 300253,
+      "AegisName": "Venedi_Card",
+      "Name": "Venedi Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Top": true,
+        "Head_Mid": true,
+        "Head_Low": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bMatk,15;\nbonus2 bMagicAtkEle,Ele_Poison,7;\nbonus bUseSPrate,5;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "R001_Bestia_Card": {
+      "Id": 300281,
+      "AegisName": "R001_Bestia_Card",
+      "Name": "R001-Bestia Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bUseSPrate,50;\nbonus bMatkRate,10;\nbonus2 bMagicAddRace,RC_Fish,50;\nbonus2 bMagicAddRace,RC_Insect,50;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Blaze_Stone": {
+      "Id": 1001084,
+      "AegisName": "Blaze_Stone",
+      "Name": "Blaze Stone",
+      "Type": "Etc",
+      "Buy": 1480,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 740,
+      "category": "zeny"
+    },
+    "Lava_Eater_Card": {
+      "Id": 300258,
+      "AegisName": "Lava_Eater_Card",
+      "Name": "Lavaeter Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Top": true,
+        "Head_Mid": true,
+        "Head_Low": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bMatk,15;\nbonus2 bMagicAtkEle,Ele_Dark,7;\nbonus bUseSPrate,5;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Shining_Crystal": {
+      "Id": 1001087,
+      "AegisName": "Shining_Crystal",
+      "Name": "Bright Shining Crystal",
+      "Type": "Etc",
+      "Buy": 1600,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 800,
+      "category": "zeny"
+    },
+    "Fulgor_Card": {
+      "Id": 300259,
+      "AegisName": "Fulgor_Card",
+      "Name": "Fulgor Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Top": true,
+        "Head_Mid": true,
+        "Head_Low": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bMatk,15;\nbonus2 bMagicAtkEle,Ele_Earth,7;\nbonus bUseSPrate,5;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "The_One_Card": {
+      "Id": 300262,
+      "AegisName": "The_One_Card",
+      "Name": "The One Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bUseSPrate,50;\nbonus bMatkRate,10;\nbonus2 bMagicAddRace,RC_Undead,50;\nbonus2 bMagicAddRace,RC_Dragon,50;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Hanging_Doll": {
+      "Id": 7212,
+      "AegisName": "Hanging_Doll",
+      "Name": "Hung Doll",
+      "Type": "Etc",
+      "Buy": 1020,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 510,
+      "category": "zeny"
+    },
+    "Rotten_Rope": {
+      "Id": 7218,
+      "AegisName": "Rotten_Rope",
+      "Name": "Decomposed Rope",
+      "Type": "Etc",
+      "Buy": 390,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 195,
+      "category": "zeny"
+    },
+    "Tree_Knot": {
+      "Id": 7222,
+      "AegisName": "Tree_Knot",
+      "Name": "Wooden Gnarl",
+      "Type": "Etc",
+      "Buy": 468,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 234,
+      "category": "zeny"
+    },
+    "Whittling": {
+      "Id": 1001077,
+      "AegisName": "Whittling",
+      "Name": "Wood Block",
+      "Type": "Etc",
+      "Buy": 1600,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 800,
+      "category": "zeny"
+    },
+    "Grote_Card": {
+      "Id": 300246,
+      "AegisName": "Grote_Card",
+      "Name": "Grote Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Top": true,
+        "Head_Mid": true,
+        "Head_Low": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bVariableCastrate,5-.@r;\nif (.@r>=9) {\n   bonus2 bMagicSubSize,Size_Small,1;\n   bonus bMdef,8;\n   if (.@r>=11) {\n      bonus2 bMagicSubSize,Size_Small,2;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Heavy_Chain": {
+      "Id": 1001074,
+      "AegisName": "Heavy_Chain",
+      "Name": "Heavy Chain",
+      "Type": "Etc",
+      "Buy": 1480,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 740,
+      "category": "zeny"
+    },
+    "Disguiser_Card": {
+      "Id": 300244,
+      "AegisName": "Disguiser_Card",
+      "Name": "Disguiser Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Top": true,
+        "Head_Mid": true,
+        "Head_Low": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bVariableCastrate,5-.@r;\nif (.@r>=9) {\n   bonus bLongAtkRate,1;\n   if (.@r>=11) {\n      bonus bLongAtkRate,2;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Leaf_Of_Yggdrasil": {
+      "Id": 610,
+      "AegisName": "Leaf_Of_Yggdrasil",
+      "Name": "Yggdrasil Leaf",
+      "Type": "DelayConsume",
+      "Buy": 12000,
+      "Weight": 100,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "Script": "itemskill \"ALL_RESURRECTION\",1;\n",
+      "source": "item_db_usable.yml",
+      "npcSell": 6000,
+      "category": "zeny"
+    },
+    "Death_Witch_Card": {
+      "Id": 300248,
+      "AegisName": "Death_Witch_Card",
+      "Name": "Death Witch Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bUseSPrate,50;\nbonus bMatkRate,10;\nbonus2 bMagicAddRace,RC_Demon,50;\nbonus2 bMagicAddRace,RC_Formless,50;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Aromatic_Flower": {
+      "Id": 1001089,
+      "AegisName": "Aromatic_Flower",
+      "Name": "Aromatic Flower",
+      "Type": "Etc",
+      "Buy": 1680,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 840,
+      "category": "zeny"
+    },
+    "Dedsera_Card": {
+      "Id": 300442,
+      "AegisName": "Dedsera_Card",
+      "Name": "Deadsera Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bMatkRate,5;\nif (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_VIEW) == W_STAFF) {\n   bonus2 bMagicAtkEle,Ele_All,10+2*(.@r/3);\n}\nif (BaseLevel>=200) {\n   bonus2 bMagicAtkEle,Ele_All,3*(.@r/3);\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Evil_Minded_Ruby": {
+      "Id": 1001075,
+      "AegisName": "Evil_Minded_Ruby",
+      "Name": "Evil Minded Ruby",
+      "Type": "Etc",
+      "Buy": 1500,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 750,
+      "category": "zeny"
+    },
+    "Hardrock_Titan_Card": {
+      "Id": 300443,
+      "AegisName": "Hardrock_Titan_Card",
+      "Name": "Hardrock Titan Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bAtkRate,5;\nif (.@r>=7) {\n   bonus2 bAddEle,Ele_Earth,10;\n   if (.@r>=9) {\n      bonus2 bAddEle,Ele_Earth,7;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Evil_Black_Bid": {
+      "Id": 1001072,
+      "AegisName": "Evil_Black_Bid",
+      "Name": "Evil Orb",
+      "Type": "Etc",
+      "Buy": 1480,
+      "Weight": 10,
+      "source": "item_db_etc.yml",
+      "npcSell": 740,
+      "category": "zeny"
+    },
+    "Gaia_Pol_Card": {
+      "Id": 300445,
+      "AegisName": "Gaia_Pol_Card",
+      "Name": "Gaia Pol Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bAddRace,RC_Plant,40;\nbonus2 bAddRace,RC_DemiHuman,40;\nbonus2 bAddEle,Ele_Neutral,40;\nbonus2 bAddEle,Ele_Earth,40;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Crystal_Of_Pollution": {
+      "Id": 1001200,
+      "AegisName": "Crystal_Of_Pollution",
+      "Name": "Determination of contamination",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
     }
   },
   "recoveryGroup": [
