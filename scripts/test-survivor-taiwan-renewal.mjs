@@ -1,6 +1,14 @@
-import {renewalCollectDefensePenetration,renewalTargetDefensePenetration,renewalTargetIgnoresPhysicalDefense,renewalDefenseDamage} from "./survivor-renewal-stats.mjs";
+import {traitResistanceDamage,renewalCollectDefensePenetration,renewalTargetDefensePenetration,renewalTargetIgnoresPhysicalDefense,renewalDefenseDamage} from "./survivor-renewal-stats.mjs";
 import assert from "node:assert/strict";
 import {twEdpModifiers,twRate,twSize,twStatusMatk,twWeaponAtk,twWeaponMatk,twPhysical,twMagic,pandasBasicHand,twBasicHand,twMonsterPhysicalResistance,twEffectiveHardDefense} from "./survivor-taiwan-renewal.mjs";
+// Dummy RES/MRES 400 reduces 1000 to 600, before DEF or MDEF.
+for(const formula of [twPhysical,twBasicHand,twMagic]){
+ const input={statusAtk:0,weaponAtk:1000,statusMatk:0,weaponMatk:1000};
+ assert.equal(formula(input).damage,1000);
+ const resist=value=>traitResistanceDamage(value,400);
+ assert.equal(formula({...input,resist}).damage,600);
+ assert.equal(formula({...input,resist,hardDef:400,hardMdef:100}).damage,330);
+}
 // User reference screenshot numerical examples.
 assert.equal(twRate(999,1.25),1248);
 assert.equal(twRate(999,.6),600);

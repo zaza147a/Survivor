@@ -17,7 +17,7 @@ async function capeProbe(){
   const src=readFileSync(path,"utf8")
    .replace("if(anim)game.addFx(anim);return;", "if(anim){anim.capeKey=fx;game.addFx(anim)}return;")
    .replace('const effect = xt("str_thunderstorm", x, y, .7, 0);','$&if(effect)effect.capeKey="str_thunderstorm";');
-  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
+  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
  });
  await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
  await p.waitForSelector("#survivor-preview-panel",{timeout:90000});
@@ -59,6 +59,11 @@ async function capeProbe(){
  await panel.locator("[type=submit]").click();
  await p.waitForSelector("#dummy-hud",{timeout:30000});
  await p.waitForFunction(()=>window.probeTarget()[4]>0,null,{timeout:12000});
+ assert.deepEqual(await p.evaluate(()=>window.probePopup()),[3.2,5,false,true]);
+ await p.locator("#dummy-hud input").check();
+ await p.locator("#dummy-hud summary").click();
+ await p.waitForFunction(()=>document.querySelector("#dummy-hud details div").textContent.length>0);
+ await p.locator("#dummy-hud input").uncheck();
  const [n,hp,max,m]=await p.evaluate(()=>window.probeTarget());
  assert.deepEqual([n,hp,m.Element,m.ElementLevel,m.Defense,m.MagicDefense,m.Res,m.Mres],[1,max,"Fire",3,100,50,300,200]);
  await p.locator("#dummy-hud").getByText("設定木樁").click();
@@ -67,6 +72,8 @@ async function capeProbe(){
  assert.equal(await p.evaluate(()=>window.probeTarget()[3].Res),0);
  await p.locator("#dummy-hud").getByText("重測").click();
  await p.waitForFunction(()=>window.probeTarget()[4]>0,null,{timeout:12000});
+ await p.locator("#dummy-hud").getByText("離開").click();
+ await p.waitForSelector("#dummy-hud",{state:"detached"});
  console.log("DUMMY_OK",n,hp,max);
  await p.close()
 }

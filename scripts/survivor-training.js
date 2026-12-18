@@ -42,6 +42,26 @@ function survivorDummyDialog(c,room){
  };
  document.body.append(panel);panel.showModal();
 }
+let survivorPostTexture;
+function survivorAttachPost(enemy){
+ if(!survivorPostTexture){
+   const canvas=document.createElement("canvas");canvas.width=54;canvas.height=62;
+   const ctx=canvas.getContext("2d");
+   const bar=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+   bar(11,54,32,8,"#382334");bar(13,55,28,4,"#a7643c");
+   bar(19,2,16,56,"#39212a");bar(21,4,12,52,"#95542c");
+   bar(22,5,3,49,"#d89450");bar(30,5,2,50,"#643927");
+   bar(1,19,52,13,"#382334");bar(3,21,48,9,"#b57842");bar(3,21,48,2,"#f3c482");
+   for(const x of [6,45])bar(x,20,3,11,"#554354");
+   for(const [r,c] of [[20,"#412632"],[18,"#c58952"],[16,"#fff3ca"],[13,"#b62e33"],[9,"#fff3ca"],[5,"#be3139"],[2,"#ffcf57"]]){
+     ctx.beginPath();ctx.arc(27,24,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();
+   }
+   survivorPostTexture=re.sheet("fx_numbers").action("a0").dirs[0][0].constructor.from(canvas);
+ }
+ enemy.sprite.visible=false;
+ const post=new ja(survivorPostTexture);post.anchor.set(.5,1);
+ enemy.view.addChild(post);
+}
 function survivorDummyStart(room,target){
  room.game?.destroy();
  room.target=target;
@@ -57,6 +77,7 @@ function survivorDummyStart(room,target){
  if(!base)throw Error("無法讀取木樁資料");
  e.survivorDummyRecord={...base,...target,Id:0,Vit:0,Int:0,Agi:0,Luk:0,Level:1,BaseExp:0,JobExp:0,Drops:[],Race:"Formless",Size:"Medium"};
  e.def={...e.def,name:"無限木樁"};
+ survivorAttachPost(e);
  g.rebuildGrid();
  room.nextRead=0;
  room.info.textContent="木樁 ∞ · "+survivorDummyElements[target.Element]+" Lv."+target.ElementLevel+" · DEF "+target.Defense+" / MDEF "+target.MagicDefense+" · RES "+target.Res+" / MRES "+target.Mres;

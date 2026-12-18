@@ -37,7 +37,7 @@ export function twHitDamageRate(percent,physical,critical,key){
 function twHitBase(base,crit,hitDamage){
  return !crit&&hitDamage?twRate(base,1+hitDamage/100):base;
 }
-export function twPhysical({hitDamage=0,piercing=false,weaponExtraRate=0,patk=0,crate=0,statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAtk=0,hand="right",statusElement=1,element=1,race=0,size=0,targetElement=0,enemyClass=0,atkRate=0,rearSkillRate=1,resistSize=0,resistClass=0,resistAttackElement=0,resistTargetElement=0,resistRace=0,resistRange=0,resistCritical=0,ammoAtk=0,rangeRate=0,criticalRate=0,critical=false,skillRatio=1,hardDef=0,softDef=0,ignoreHardDefRate=0,skillEquipRate=0,skillBuffRate=0,handMastery=1,constant=0,ignoreDefense=false}){
+export function twPhysical({resist,hitDamage=0,piercing=false,weaponExtraRate=0,patk=0,crate=0,statusAtk,weaponAtk,equipAtk=0,masteryAtk=0,strongAtk=0,hand="right",statusElement=1,element=1,race=0,size=0,targetElement=0,enemyClass=0,atkRate=0,rearSkillRate=1,resistSize=0,resistClass=0,resistAttackElement=0,resistTargetElement=0,resistRace=0,resistRange=0,resistCritical=0,ammoAtk=0,rangeRate=0,criticalRate=0,critical=false,skillRatio=1,hardDef=0,softDef=0,ignoreHardDefRate=0,skillEquipRate=0,skillBuffRate=0,handMastery=1,constant=0,ignoreDefense=false}){
  const values=[hitDamage,weaponExtraRate,patk,crate,statusAtk,weaponAtk,equipAtk,masteryAtk,strongAtk,statusElement,element,race,size,targetElement,enemyClass,atkRate,rearSkillRate,resistSize,resistClass,resistAttackElement,resistTargetElement,resistRace,resistRange,resistCritical,ammoAtk,rangeRate,criticalRate,skillRatio,hardDef,softDef,ignoreHardDefRate,skillEquipRate,skillBuffRate,handMastery,constant];
  if(!values.every(Number.isFinite)||!["right","left"].includes(hand)||element<0||statusElement<0||hardDef<0)return null;
  const crit=critical&&hand==="right";
@@ -48,7 +48,8 @@ export function twPhysical({hitDamage=0,piercing=false,weaponExtraRate=0,patk=0,
  const rearResist=(1-resistSize/100)*(1-resistClass/100)*(1-resistAttackElement/100)*(1-resistTargetElement/100);
  const rear=twRate(twRate(twRate(base,cardRate)+floor(base*atkRate/100),rearResist)+ammoAtk,element*(hand==="left"?.75:1));
  const total=twRate(twHitBase(front+rear,crit,hitDamage),(1+rangeRate/100)*(1+(crit?criticalRate:0)/100)*(1-resistRace/100)*(1-resistRange/100)*(1-(crit?resistCritical:0)/100));
- const beforeDefense=floor(floor(total*(100+patk)/100)*skillRatio);
+ const scaled=floor(floor(total*(100+patk)/100)*skillRatio);
+ const beforeDefense=resist?resist(scaled):scaled;
  const effectiveHard=twEffectiveHardPhysicalDefense(hardDef,ignoreHardDefRate);
  const afterDefense=piercing?beforeDefense+floor(effectiveHard/2):ignoreDefense?beforeDefense:floor(beforeDefense*(4000+effectiveHard)/(4000+10*effectiveHard))-softDef;
  const afterSkill=twRate(twRate(afterDefense,1+skillEquipRate/100),1+skillBuffRate/100)+constant;
