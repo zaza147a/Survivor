@@ -401,6 +401,14 @@ function survivorChooseWaveMonster(game,pool){
     prizes = [json.loads(row) for row in re.findall(r"^  Object.freeze\((\{.*?\})\),", catalog, re.M)]
     if set(capsule_info) != {str(item["id"]) for item in prizes}:
         raise ValueError("MVP prize roster and descriptions disagree")
+    # Keep the prize preview, inventory and Wiki on the same per-item exclusions.
+    pending = json.loads((capsule_dir / "survivor-capsule-pending.json").read_text())
+    for key, reasons in pending.items():
+        if key not in capsule_info or not reasons:
+            raise ValueError(f"Invalid capsule review entry {key}")
+        for kind, detail in reasons.items():
+            label = kind if kind == "待核對" else kind + "未開放"
+            capsule_info[key][0] += f"。〔{label}〕{detail}"
     locations = {"頭上":"Head_Top", "頭中":"Head_Mid", "頭下":"Head_Low", "披肩":"Garment",
                  "盾牌":"Left_Hand", "靴子":"Shoes", "鎧甲":"Armor", "飾品":"Both_Accessory",
                  "飾品(左)":"Left_Accessory", "飾品(右)":"Right_Accessory"}
@@ -3907,10 +3915,10 @@ for (const [id, node] of Object.entries(Js)) {
                 description.append("台服原圖待補，目前使用暫代圖示。")
             description.append(capsule_info[str(item_id)][0])
             missing = [name for name, ids in capsule_partners.get(item_id, ())
-                       if capsule_catalog_ids.isdisjoint(ids)]
+                       if capsule_catalog_ids.isdisjoint(ids) and name not in capsule_info[str(item_id)][0]]
             if missing:
                 description.append("尚未收錄搭配物，對應套裝效果暫無法啟用。" + "、".join(missing))
-            description.append("轉蛋普通版 · 部分套裝、技能與觸發效果尚未開放。")
+            description.append("轉蛋普通版")
         if str(item_id) in regional_notes:
             description.append(regional_notes[str(item_id)])
         description.append("實際能力依裝備品質、詞條及已實裝效果計算。")

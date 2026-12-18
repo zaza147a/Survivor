@@ -467,3 +467,62 @@ test("only named pairs stack, once per distinct pair even with repeated cards",(
   assert.equal(combo({},[450175,0,300200]).extra.waterBall,undefined);
   assert.equal(combo({},[2347],[450175,0,300200]).extra.waterBall,undefined);
 });
+
+// An independent TW checkpoint on each refinable prize at every legal rank.
+// Test the pre-threshold side as well as the bonus (absent modifiers mean zero).
+test("all ordinary capsule refinements 0..20 match TW breakpoints",()=>{
+  const refinable=baseGear.filter(g=>["頭上","披肩","靴子","鎧甲","盾牌"].includes(g.slot));
+  const seen=new Set();
+  for(let rank=0;rank<=20;rank++){
+    const half=Math.floor(rank/2),third=Math.floor(rank/3),quarter=Math.floor(rank/4);
+    const check=(id,path,expected,cards=[])=>{
+      seen.add(id);
+      const fx=capsuleGearEffects({level:250,stats:{str:120}},[{inst:{itemId:id,refine:rank,cards}}],{});
+      const actual=path.split(".").reduce((row,k)=>row?.[k],fx)??0;
+      assert.equal(actual,expected,id+" +"+rank+" "+path);
+    };
+    check(450175,"extra.atk",rank<7?30:80);
+    check(480076,"rates.criticalDamage",half+quarter*3);
+    check(22202,"stats.luk",rank>=10?2:0);
+    for(const id of [450355,450356,450537])check(id,"extra.delay",rank>=13?15:0);
+    check(460132,"affinity.magicAttackElement.all",third*2+(rank>=13?5:0));
+    check(460077,"affinity.physicalResistSize.all",half);
+    check(460114,"flat.def",rank>=7?100:0);
+    check(460030,"stats.int",half+(rank>=11?15:rank>=9?5:0));
+    check(480269,"rates.rangedDamage",rank>=13?25:rank>=11?10:0);
+    check(480270,"affinity.magicAttackElement.ghost",rank>=13?25:rank>=11?10:0);
+    for(const id of [480601,480276,480242,480154,480088]){
+      check(id,"extra.pen.mdefClass.boss",rank>=13?10:0);
+      check(id,"rates.matkRate",rank>=(id===480088?9:7)?10:0);
+    }
+    check(480175,"affinity.magicAttackElement.all",third*2);
+    check(480306,"rates.matkRate",third+(rank>=11?10:rank>=9?3:0));
+    for(const id of [480480,480452])check(id,"flat.critical",rank>=11?18:rank>=7?8:0);
+    check(480070,"affinity.resistClass.normal",quarter*3);
+    check(480149,"extra.perfectHit",rank>=11?23:rank>=7?8:0);
+    check(480153,"flat.hit",third*3);
+    check(470291,"extra.fixed",rank>=11?700:0);
+    check(470290,"extra.pen.defRace.all",rank>=11?25:0);
+    check(470120,"affinity.damageElement.all",rank>=11?7:0);
+    check(470098,"stats.dex",3*half);
+    check(470187,"rates.meleeDamage",rank>=11?10:0);
+    check(470127,"extra.fixed",rank>=13?600:0);
+    check(22167,"extra.hpRate",rank>=10?7:0);
+    check(15367,"extra.hpRate",Math.min(21,3*half),[4141]);
+    check(470129,"special.smatk",third);
+    check(22222,"affinity.magicDamageRace.undead",10);
+    check(470095,"affinity.magicAttackElement.dark",rank>=7?10:0);
+    check(400710,"extra.perfectHit",rank>=11?15:0);
+    check(400401,"affinity.magicDamageRace.all",rank>=11?15:0);
+  }
+  assert.deepEqual(seen,new Set(refinable.map(g=>g.id)));
+});
+
+test("whistle requires 600 base stats and never rounds up at 599",()=>{
+  for(const luk of [99,100]){
+    const stats={str:100,agi:100,vit:100,int:100,dex:100,luk};
+    const fx=capsuleGearEffects({stats},[{inst:{itemId:420194}}],{});
+    assert.equal(fx.flat.flee,luk===100?20:10);
+    assert.equal(fx.affinity.damageElement.all,luk===100?15:5);
+  }
+});

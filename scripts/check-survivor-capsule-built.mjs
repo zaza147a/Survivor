@@ -65,6 +65,12 @@ export function verifyCapsuleGear(q){
   }
   assert.equal(q.baseGear.length,57);
   assert.equal(Object.keys(expected).length,57);
+  assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),Array.from(q.baseGear,x=>x.id).sort());
+  assert.match(q.capsuleNotes[460114],/封印烏龜將軍.*〔卡片未開放〕不祥烏龜將軍/);
+  assert.match(q.capsuleNotes[480242],/〔技能未開放〕.*風元素領域/);
+  assert.match(q.capsuleNotes[450537],/〔待核對〕命中物理傷害/);
+  assert.doesNotMatch(q.capsuleNotes[460030],/霸體/);
+  assert.doesNotMatch(q.capsuleNotes[420194],/未開放/);
   let checked=0;
   for(const {id,sockets} of q.baseGear){
     const def=q.Ae[id];
