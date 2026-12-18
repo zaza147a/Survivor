@@ -142,23 +142,28 @@ function mobPage(r){
 function itemEffects(lines){
  const blocks=[];
  for(const raw of lines){
-   let section='裝備效果';
-   for(const part of raw.split(/(?<=。)|[\r\n]+|(?=\[各階級追加能力\]|\[[ABCD]階級\]|〔[^〕]+未開放〕)/)){
+   let section='裝備效果',job='';
+   for(const part of raw.split(/(?<=[，,])\s+(?=(?:每精煉|精煉每|精煉\+|基本屬性[A-Z]{3}\d))|(?<=。)|[\r\n]+|(?=\[各階級追加能力\]|\[[ABCD]階級\]|〔[^〕]+未開放〕)/)){
      const text=part.trim();
      if(!text)continue;
      let tone='',label='',value=text;
-     const stat=text.match(/^(基礎[^：]{1,10}|穿戴需求|防具等級|武器等級|裝備限制)：(.+)$/);
+     const stat=text.match(/^(基礎[^：]{1,10}|穿戴需求|防具等級|武器等級|武器攻擊屬性|防禦屬性|裝備限制|插槽)：(.+)$/);
      const grade=text.match(/^\[([ABCD])階級\]\s*(.*)$/);
-     const condition=text.match(/^((?:精煉每|每精煉|精煉|基本屬性|搭配「|當.{1,20}精煉|\+\d)[^，。]{0,44})，\s*(.+)$/);
+     const profession=text.match(/^裝備者為「([^」]+)」(系列)?時[，,]\s*(.+)$/);
+     const condition=text.match(/^((?:精煉每|每精煉|精煉|基本屬性|搭配「|當.{1,20}精煉|\+\d)[^，,。]{0,44})[，,]\s*(.+)$/);
      if(stat){section='裝備資料';[,label,value]=stat}
      else if(text==='[各階級追加能力]'){section='評級加成';continue}
      else if(grade){section='評級加成';label=grade[1]+' 階';value=grade[2];tone='grade'}
-     else if(/^〔.*未開放〕/.test(text)){section='尚未開放';tone='pending'}
+     else if(profession){job=profession[1]+(profession[2]??'')+'限定';section=job;value=profession[3]}
+     else if(/^(〔[^〕]*未開放〕|未開放：)/.test(text)){section='尚未開放';tone='pending'}
      else if(/^(特殊裝備|實際能力|原版另有|改造來源|可用 .*改造)/.test(text)){section='說明';tone='remark'}
-     else if(/^(搭配|裝備組合|套裝)/.test(text))section='套裝效果';
-     else if(section!=='套裝效果'&&section!=='評級加成'&&/^(精煉|每精煉|\+\d)/.test(text))section='精煉加成';
-     else if(section==='說明')section='裝備效果';
-     if(condition&&!label)[,label,value]=condition;
+     else if(/^(搭配|裝備組合|套裝|與「.+同時裝備)/.test(text))section='套裝效果';
+     else if(section!=='套裝效果'&&section!=='評級加成'&&section!==job&&/^(精煉|每精煉|\+\d)/.test(text))section='精煉加成';
+     else if(section==='說明'||section==='尚未開放')section='裝備效果';
+     if(condition&&!label&&!profession){
+       [,label,value]=condition;
+       if(/^基本屬性/.test(label))label=label.replace(/^基本屬性([A-Z]{3})(\d+)/,'基本 $1 $2 ');
+     }
      const name=type==='cards'&&section==='裝備效果'?'卡片效果':section;
      if(blocks.at(-1)?.name!==name)blocks.push({name,rows:[]});
      const badge=label?'<b class="'+(tone==='grade'?'grade':'')+'">'+esc(label)+'</b>':'';

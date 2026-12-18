@@ -980,10 +980,21 @@ try{
      await p.setViewportSize({width,height});
      const body=p.locator("#cp-sock-body"),done=p.locator("#cp-sock-done");
      await body.waitFor({timeout:3500});
-     await body.evaluate(el=>el.scrollTop=0);
+     await body.evaluate((el,wide)=>{
+       if(wide)el.closest("#cp-sock").style.setProperty("--ui","1.22");
+       else el.closest("#cp-sock").style.removeProperty("--ui");
+       el.scrollTop=0;
+     },width===1161);
      const box=await body.boundingBox();
      await p.mouse.move(box.x+box.width*.5,box.y+box.height*.5);
-     await p.mouse.wheel(0,10000);
+     if(width===390){
+       const touch=await p.context().newCDPSession(p);
+       const swipe=(type,y)=>touch.send("Input.dispatchTouchEvent",{type,touchPoints:y?[{x:box.x+box.width*.5,y:box.y+y*box.height}]:[]});
+       await swipe("touchStart",.8);
+       for(const y of [.7,.55,.4,.25])await swipe("touchMove",y);
+       await swipe("touchEnd");
+       await touch.detach();
+     }else await p.mouse.wheel(0,10000);
      await p.waitForFunction(()=>document.querySelector("#cp-sock-body").scrollTop>0,null,{timeout:2500});
      const check=await body.evaluate(el=>{
        el.scrollTop=el.scrollHeight;
@@ -1005,6 +1016,12 @@ try{
      assert.match(await article.innerText(),/套裝效果/);
      assert.match(await article.innerText(),/精煉加成/);
      assert.ok(await article.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+     const checks=await p.evaluate(()=>{
+       const r=Object.values(db.gear).find(g=>g.name==="豔陽沙礫斗篷-LT");
+       const html=itemEffects(r.desc);
+       return [html.includes("皇家禁衛隊系列限定"),html.includes("基因學者系列限定"),document.querySelectorAll(".rule b").length>=10];
+     });
+     assert.ok(checks.every(Boolean));
      console.log("WIKI_GEAR_OK",width);
    }
    await p.setViewportSize({width:1280,height:720});

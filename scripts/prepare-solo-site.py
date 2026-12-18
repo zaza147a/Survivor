@@ -3911,6 +3911,7 @@ for (const [id, node] of Object.entries(Js)) {
         html,
         count=1,
     )
+    html = html.replace('id="cp-sock-body"', 'id="cp-sock-body" tabindex="0" aria-label="裝備與可插入的卡片"')
     html = html.replace(
         "</head>",
         """<style>
