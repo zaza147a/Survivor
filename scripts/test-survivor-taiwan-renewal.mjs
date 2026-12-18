@@ -1,14 +1,19 @@
-import {traitResistanceDamage,renewalCollectDefensePenetration,renewalTargetDefensePenetration,renewalTargetIgnoresPhysicalDefense,renewalDefenseDamage} from "./survivor-renewal-stats.mjs";
+import {dummySkillResistance,renewalCollectDefensePenetration,renewalTargetDefensePenetration,renewalTargetIgnoresPhysicalDefense,renewalDefenseDamage} from "./survivor-renewal-stats.mjs";
 import assert from "node:assert/strict";
 import {twEdpModifiers,twRate,twSize,twStatusMatk,twWeaponAtk,twWeaponMatk,twPhysical,twMagic,pandasBasicHand,twBasicHand,twMonsterPhysicalResistance,twEffectiveHardDefense} from "./survivor-taiwan-renewal.mjs";
-// Dummy RES/MRES 400 reduces 1000 to 600, before DEF or MDEF.
-for(const formula of [twPhysical,twBasicHand,twMagic]){
- const input={statusAtk:0,weaponAtk:1000,statusMatk:0,weaponMatk:1000};
+// Landgris live trace fixtures. Only skills see RES, after DEF.
+for(const formula of [twPhysical,twBasicHand]){
+ const input={statusAtk:0,weaponAtk:1000};
  assert.equal(formula(input).damage,1000);
- const resist=value=>traitResistanceDamage(value,400);
- assert.equal(formula({...input,resist}).damage,600);
- assert.equal(formula({...input,resist,hardDef:400,hardMdef:100}).damage,330);
+ assert.equal(formula({...input,hardDef:400}).damage,550);
 }
+assert.equal(dummySkillResistance(1000,400,"SM_BASH"),600);
+assert.equal(dummySkillResistance(1000,400,"RK_DRAGONBREATH"),1000);
+assert.equal(dummySkillResistance(1000,400,null,true),1000);
+assert.equal(dummySkillResistance(551,400,"SM_BASH"),330);
+const resist=value=>dummySkillResistance(value,400,"MG_FIREBOLT");
+assert.equal(twMagic({statusMatk:1000,weaponMatk:0,resist}).damage,600);
+assert.equal(twMagic({statusMatk:1002,weaponMatk:0,resist,hardMdef:100}).damage,330);
 // User reference screenshot numerical examples.
 assert.equal(twRate(999,1.25),1248);
 assert.equal(twRate(999,.6),600);
