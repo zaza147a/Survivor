@@ -48,11 +48,11 @@ const upperAttack={
 // D 站繁中技能說明。三欄依序為小、中、大型。只儲存等級，條件在結算時判斷。
 const upperSizes={"DK_TWOHANDDEF": [[1, 2, 3], [2, 3, 5], [3, 5, 7], [4, 6, 9], [5, 8, 10], [6, 9, 12], [7, 11, 13], [8, 12, 15], [9, 14, 16], [10, 15, 18]], "ABC_DAGGER_AND_BOW_M": [[1, 2, 2], [2, 3, 4], [3, 5, 6], [4, 6, 8], [5, 8, 10], [6, 9, 12], [7, 11, 14], [8, 12, 16], [9, 14, 18], [10, 15, 20]], "ABC_MAGIC_SWORD_M": [[2, 2, 2], [3, 3, 3], [5, 5, 5], [6, 6, 6], [8, 8, 8], [9, 9, 9], [11, 11, 11], [12, 12, 12], [14, 14, 14], [15, 15, 15]]};
 const upperPrerequisites={
- SR_CRESCENTELBOW:"反擊未開放",SR_CURSEDCIRCLE:"咒縛未開放",SR_LIGHTNINGWALK:"位移迴避未開放",
- SR_ASSIMILATEPOWER:"滿氣彈，不消耗氣彈",SR_POWERVELOCITY:"未開放轉移氣彈",SR_GENTLETOUCH_CURE:"未開放異常治療",
+ SR_CURSEDCIRCLE:"咒縛未開放",
+ SR_ASSIMILATEPOWER:"滿氣彈，不消耗氣彈",SR_POWERVELOCITY:"未開放轉移氣彈",
  SR_GENTLETOUCH_ENERGYGAIN:"已採滿氣彈",SR_FLASHCOMBO:"自動連續施放未開放",
- IQ_FIRST_FAITH_POWER:"章節狀態未開放，可直接施放各擊",IQ_JUDGE:"章節狀態未開放，可直接施放各擊",
- IQ_THIRD_EXOR_FLAME:"章節狀態未開放，可直接施放各擊",
+ IQ_FIRST_FAITH_POWER:"大纏崩墜免耗氣彈。已常駐免耗，無須施放章節或接技",IQ_JUDGE:"大纏崩墜與閃光連擊（未開放）免耗氣彈。已常駐免耗，無須施放章節或接技",
+ IQ_THIRD_EXOR_FLAME:"大纏崩墜、閃光連擊（未開放）與虎砲免耗氣彈。已常駐免耗，無須施放章節或接技",
  GN_REMODELING_CART:"推車傷害採計算機的改良 Lv.5 預設，實際學習等級用於解鎖技能",
  ...Object.fromEntries(["GN_TRAINING_SWORD","GN_CARTBOOST","GN_THORNS_TRAP","GN_BLOOD_SUCKER",
   "GN_WALLOFTHORN","GN_DEMONIC_FIRE","GN_FIRE_EXPANSION",
@@ -74,7 +74,9 @@ const upperPrerequisites={
  ALL_FULL_THROTTLE:"尚未支援反作用與 SP 消耗",
  ...Object.fromEntries(["RG_STRIPHELM","RG_STRIPARMOR","RG_STRIPSHIELD","RG_STRIPWEAPON","GC_WEAPONCRUSH","SC_STRIPACCESSARY","ABC_STRIP_SHADOW"].map(k=>[k,"不開放卸除裝備"]))
 };
+const upperCureStatuses=["stone","freeze","stun","poison","silence","blind","hallucination"];
 const upperBuff={
+ SR_CRESCENTELBOW:{elbow:1},SR_LIGHTNINGWALK:{lightningWalk:1},SR_GENTLETOUCH_CURE:{},
  IQ_POWERFUL_FAITH:{powerfulFaith:1},IQ_FIRM_FAITH:{firmFaith:1},IQ_SINCERE_FAITH:{sincereFaith:1},
  IQ_WILL_OF_FAITH:{willFaith:1},SR_RAISINGDRAGON:{raisingDragon:1},
  SR_GENTLETOUCH_CHANGE:{gtChange:1},SR_GENTLETOUCH_REVITALIZE:{gtVital:1},
@@ -108,6 +110,9 @@ function upperEffectText(k,r){
  const element=upperControl[k]?.element;
  if(element)return "將一般魔物轉為"+({Fire:"火",Earth:"地",Wind:"風",Water:"水"})[element]+"屬性";
  return ({
+ SR_CRESCENTELBOW:"受近距離物理攻擊時，觸發率 "+(50+5*r)+"% 加 Job Lv. 的一半。依敵人目前 HP、自身等級、ATK 與來襲傷害反擊一次，擊退 7 格，自身另受反擊傷害的 10%",
+ SR_LIGHTNINGWALK:"受遠距離非魔法攻擊時，觸發率 "+(40+5*r)+"% 加 Job Lv. 的一半。迴避一次並移到攻擊者身前，受地形限制",
+ SR_GENTLETOUCH_CURE:"恢復 "+120*r+" + 最大 HP 的 "+r+"%，依技能等級、DEX 與 Base Lv. 機率解除石化、冰凍、暈眩、中毒、沉默、黑暗與幻覺",
  IQ_POWERFUL_FAITH:"ATK +"+(5+5*r)+"，P.ATK +"+(5+2*r),
  IQ_FIRM_FAITH:"最大 HP +"+2*r+"%，RES +"+8*r,
  IQ_SINCERE_FAITH:"ASPD +"+Math.floor((1+r)/2)+"，必中率 +"+4*r+"%",
@@ -193,7 +198,7 @@ function survivorUpperDescription(s,r){
   if(k==="IQ_EXPOSION_BLASTER")parts.push("對沾有聖油的目標改為（"+(450+3550*r)+" + POW × 15）%，再依 Base 等級調整");
   if(k==="IQ_MASSIVE_F_BLASTER")parts.push("對惡魔與動物種族每段改為（"+2300*r+" + POW × 30）%，再依 Base 等級調整。強化烈焰爆彈 "+upperDuration(s,r)+" 秒");
   if(k==="IQ_BLAZING_FLAME_BLAST")parts.push("焰魔散彈期間改為（"+(3500+4200*r)+" + POW × 8）%，再依 Base 等級調整");
-  if(/^IQ_(FIRST|SECOND|THIRD)_/.test(k))parts.push("未套用章節與烙印的額外效果");
+  if(/^IQ_(FIRST|SECOND|THIRD)_/.test(k))parts.push("無須接技，未套用烙印的額外效果");
   if(k.startsWith("SR_")||k.startsWith("IQ_"))parts.push("滿氣彈計算，不消耗氣彈");
   if(["IQ_THIRD_FLAME_BOMB","SR_GATEOFHELL","SR_TIGERCANNON","RK_DRAGONBREATH","RK_DRAGONBREATH_WATER","LG_RAGEBURST","DK_DRAGONIC_BREATH"].includes(k))
    parts.push("傷害計算排除本局升級與寶箱增加的 HP");
@@ -210,7 +215,7 @@ function survivorUpperDescription(s,r){
   if(s.area)parts.push("範圍 "+survivorRenewalValue(s.area,r)+" m");
  }else{
   parts.push(upperEffectText(k,r));
-  if(s.kind!=="upperPassive"&&!upperControl[k]?.element)parts.push("持續 "+upperDuration(s,r)+" 秒");
+  if(s.kind!=="upperPassive"&&k!=="SR_GENTLETOUCH_CURE"&&!upperControl[k]?.element)parts.push("持續 "+upperDuration(s,r)+" 秒");
  }
  if(k==="SHC_SAVAGE_IMPACT")parts.push("偽裝未開放，無額外連擊");
  if(k==="SHC_ETERNAL_SLASH")parts.push("首次 1 擊，3 秒內連用每次增加 1 擊，最多 5 擊，每擊獨立計傷");
@@ -300,6 +305,8 @@ function upperActive(g,key){return g.survivorRenewalBuffs?.get(upperId(key))?.un
 function upperStacks(g,key){const v=g.upperStacks?.[key];return v?.until>g.time?v.count:0}
 function upperPush(g,key,count,seconds){(g.upperStacks??={})[key]={count,until:g.time+seconds}}
 function survivorUpperReady(g,s,r){
+ if((s.key==="SR_CRESCENTELBOW"||s.key==="SR_LIGHTNINGWALK")&&upperActive(g,s.key))return false;
+ if(s.key==="SR_GENTLETOUCH_CURE"&&g.hp>=g.stats.maxHp&&!upperCureStatuses.some(k=>g.survivorPlayerStatuses?.[k]>g.time))return false;
  if(s.key==="GN_HELLS_PLANT"&&g.hellPlantUntil>g.time)return false;
  if(s.key==="IG_GUARDIAN_SHIELD"&&!upperActive(g,"IG_GUARD_STANCE"))return false;
  if(s.kind==="highUtility"||s.key==="LG_SHIELDSPELL"&&r===2)return false;
@@ -336,6 +343,29 @@ function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
  if(!x)return damage;
  if(weapon&&!ranged&&x.blocking&&ge()<(10+2*x.blocking)/100)return 0;
  if(magic&&x.magicDodge&&ge()<x.magicDodge/100)return 0;
+ if(!magic&&damage>0&&enemy&&!enemy.dead&&!enemy.removed&&(ranged?x.lightningWalk:weapon&&x.elbow)){
+  const key=ranged?"SR_LIGHTNINGWALK":"SR_CRESCENTELBOW",id=upperId(key);
+  const r=ranged?x.lightningWalk:x.elbow;
+  if(upperActive(game,key)&&ge()*100<(ranged?40:50)+5*r+Math.floor((game.charExp?.jobLevel??1)/2)){
+   game.survivorRenewalBuffs.delete(id);
+   game.buffs?.delete("ro_"+id);
+   game.recomputeStats();
+   const p=game.player;
+   if(ranged){
+    const dx=p.x-enemy.x,dy=p.y-enemy.y,d=Math.hypot(dx,dy);
+    if(d>32){
+     const tx=enemy.x+dx*32/d,ty=enemy.y+dy*32/d,w=game.walk;
+     if(!w||w.walkable(tx,ty)&&w.lineClear(p.x,p.y,enemy.x,enemy.y)){p.x=tx;p.y=ty}
+    }
+    return 0;
+   }
+   const ratio=Math.min(5000,Math.floor(Math.floor(enemy.hp/100)*r*upperLevel(game)/125));
+   const counter=Math.floor(game.stats.atk*ratio/100)+Math.floor(damage*(10+2*r)/10);
+   if(!survivorEnemyStatusImmune(enemy))game.applyStatus?.(enemy,{src:id,knock:224,fromX:p.x,fromY:p.y});
+   game.damageEnemy(enemy,counter,{src:id,part:"反擊",final:true,survivorSecondary:true});
+   game.hp=Math.max(1,game.hp-Math.floor(counter/10));
+  }
+ }
  let raw=damage;
  const m=enemy&&survivorOriginalMonster(enemy);
  if(x.willFaith&&game.stats.ext.renewalLoadout?.weaponType==="Knuckle"&&["Undead","Demon"].includes(m?.Race))raw*=1-x.willFaith/100;
@@ -704,7 +734,17 @@ function survivorUpperCast(g,w,s,aim){
  const r=survivorBaseSkillRank(g,w),k=s.key;
  if(!survivorUpperReady(g,s,r))return false;
  let focus=g.player;
- if(upperBuff[k]){
+ if(k==="SR_GENTLETOUCH_CURE"){
+  g.healPlayer(120*r+Math.floor(g.stats.maxHp*r/100));
+  const states=g.survivorPlayerStatuses;
+  if(upperCureStatuses.some(a=>states?.[a]>g.time)){
+   const chance=5*r+Math.floor((g.stats.dex+upperLevel(g))/4)-1-Math.floor(ge()*10);
+   if(ge()*100<chance){
+    for(const a of upperCureStatuses)delete states[a];
+    g.recomputeStats();
+   }
+  }
+ }else if(upperBuff[k]){
   if(k==="IG_GUARDIAN_SHIELD")g.upperBarrier=Math.floor(Math.floor(g.stats.maxHp*.3)*.25*r)+15*(g.stats.ext.renewalLoadout?.traitValues?.STA??0);
   if(k==="LG_EXEEDBREAK")g.upperNext=true;
   const interval=k==="LG_KINGS_GRACE"?1:k==="LG_SHIELDSPELL"&&r===1?3:k==="LG_INSPIRATION"?5:0;

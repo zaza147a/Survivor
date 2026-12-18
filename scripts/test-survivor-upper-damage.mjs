@@ -17,8 +17,8 @@ const helpers={
  survivorEndowedWeaponElement:()=> "neutral",
  survivorRenewalValue:(a,r,f=0)=>(Array.isArray(a)?a[r-1]:a)??f
 };
-const {upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
- read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
+const {upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
+ read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
 const buffs={SKE_MIDNIGHT_KICK:"SKE_ENCHANTING_SKY",
  RK_HUNDREDSPEAR:"DK_DRAGONIC_AURA",DK_DRAGONIC_BREATH:"DK_DRAGONIC_AURA",DK_DRAGONIC_PIERCE:"DK_DRAGONIC_AURA",
  SHC_SAVAGE_IMPACT:"SHC_SHADOW_EXCEED",SHC_ETERNAL_SLASH:"SHC_SHADOW_EXCEED",SHC_SHADOW_STAB:"GC_CLOAKINGEXCEED",SHC_CROSS_SLASH:"SHC_SHADOW_EXCEED",
@@ -401,3 +401,31 @@ for(let r=1;r<=5;r++){
  }
 }
 console.log("Dark Claw: all ranks, normal and boss, missed cast, damage channels and expiry");
+
+helpers.ge=()=>0;
+helpers.survivorBuffBlocksRefresh=()=>false;
+for(let rank=1;rank<=5;rank++){
+ const g={time:1,player:{x:0,y:0},stats:{maxHp:10000,atk:300,dex:60,ext:{upper:{elbow:rank,lightningWalk:rank}}},charExp:{level:125,jobLevel:70},
+ hp:10000,survivorRenewalBuffs:new Map(),recomputeStats(){},damageEnemy(e,n){e.hp-=n},healPlayer(n){this.hp+=n}};
+ const e={x:160,y:0,hp:10000};
+ const hit=(range,magic=false)=>upperIncoming(g,e,100,magic,true,range,!magic,"neutral");
+ const arm=k=>g.survivorRenewalBuffs.set(rows[k].id,{until:10});
+ arm("SR_LIGHTNINGWALK");
+ assert.equal(hit(true,true),100);
+ assert.equal(hit(true),0);assert.equal(g.player.x,128);
+ assert.equal(hit(true),100);
+ g.player.x=0;g.walk={walkable:()=>true,lineClear:()=>false};arm("SR_LIGHTNINGWALK");
+ assert.equal(hit(true),0);assert.equal(g.player.x,0);
+ arm("SR_CRESCENTELBOW");
+ assert.equal(hit(true),100);assert.equal(hit(false),100);
+ assert.equal(e.hp,9900-320*rank);assert.equal(g.hp,9990-32*rank);
+ hit(false);assert.equal(e.hp,9900-320*rank);
+ const cure=rows.SR_GENTLETOUCH_CURE;
+ g.hp=10000;
+ assert.equal(survivorUpperReady(g,cure,rank),false);
+ g.survivorPlayerStatuses={poison:5,blind:6,curse:7};
+ assert.equal(survivorUpperReady(g,cure,rank),true);
+ g.hp=1;
+ assert.ok(survivorUpperCast(g,{rank},cure));
+ assert.equal(g.hp,1+220*rank);assert.deepEqual(g.survivorPlayerStatuses,{curse:7});
+}

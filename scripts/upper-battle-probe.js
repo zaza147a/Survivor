@@ -94,12 +94,15 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    const original=g.damageEnemy.bind(g);
    let hit=0,casts=0,damage=0,attempts=0;
    g.damageEnemy=(enemy,value,meta)=>{if(meta?.src===id)attempts++;const hp=enemy.hp;original(enemy,value,meta);if(meta?.src===id&&enemy.hp<hp){hit++;damage+=hp-enemy.hp}};
+   let healed=false;
+   if(key==="SR_GENTLETOUCH_CURE")g.hp=1;
    const fire=w.fire;
    w.fire=function(...args){
      // Inject just before the selected cast so earlier summons, combo
      // openers and independent support casts retain their own AP behavior.
      if(cap)g.charExp.upperAP=199;
-     const before=survivorAP(g),ok=fire.apply(this,args);
+     const hpBefore=g.hp,before=survivorAP(g),ok=fire.apply(this,args);
+     if(ok&&key==="SR_GENTLETOUCH_CURE")healed=g.hp>hpBefore;
      if(ok){
        casts++;
        if(cap&&(survivorAP(g)!==200||g.snapshot().charExp.upperAP!==200))throw Error("AP cap/save");
@@ -112,7 +115,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      e.x=g.player.x+26;e.y=g.player.y;g.tick(1/30);
      const immune=boss&&survivorOriginalHitElement(g,e,{src:id,element:skill.element?.toLowerCase(),survivorAttackKind:skill.magic?"magic":"weapon"})===0&&skill.element&&skill.element!=="Weapon";
      if(immune&&skill.magic&&hit)throw Error("element immunity");
-     done=casts>0&&(kind==="attack"?hit>0||immune&&attempts>0:skill.control?!!e.upperEffects?.[key]:upperActive(g,key));
+     done=casts>0&&(kind==="attack"?hit>0||immune&&attempts>0:key==="SR_GENTLETOUCH_CURE"?healed:skill.control?!!e.upperEffects?.[key]:upperActive(g,key));
    }
    if(key==="GC_DARKCROW"&&done){
      for(let i=0;i<12&&!e.upperCrow;i++)g.tick(1/30);
