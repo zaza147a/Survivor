@@ -3074,6 +3074,20 @@
             "spawnType": "monster",
             "count": 7,
             "respawnMinMs": 0
+          },
+          {
+            "id": 1203,
+            "name": "Mysteltainn",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 7200000
+          },
+          {
+            "id": 1204,
+            "name": "Ogretooth",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 7200000
           }
         ],
         "gl_in01": [
@@ -3286,6 +3300,13 @@
             "spawnType": "monster",
             "count": 6,
             "respawnMinMs": 0
+          },
+          {
+            "id": 1203,
+            "name": "Mysteltainn",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1800000
           }
         ],
         "gl_sew02": [
@@ -4652,6 +4673,13 @@
             "spawnType": "monster",
             "count": 19,
             "respawnMinMs": 0
+          },
+          {
+            "id": 1203,
+            "name": "Mysteltainn",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 7200000
           }
         ]
       }
@@ -9070,6 +9098,13 @@
             "spawnType": "monster",
             "count": 60,
             "respawnMinMs": 0
+          },
+          {
+            "id": 2252,
+            "name": "Elvira",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 1800000
           }
         ]
       }
@@ -9817,6 +9852,27 @@
             "spawnType": "monster",
             "count": 10,
             "respawnMinMs": 0
+          },
+          {
+            "id": 1203,
+            "name": "Mysteltainn",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 10800000
+          },
+          {
+            "id": 1204,
+            "name": "Ogretooth",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 18000000
+          },
+          {
+            "id": 1205,
+            "name": "Executioner",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 18000000
           }
         ],
         "gefenia02": [
@@ -9847,6 +9903,27 @@
             "spawnType": "monster",
             "count": 10,
             "respawnMinMs": 0
+          },
+          {
+            "id": 1203,
+            "name": "Mysteltainn",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 18000000
+          },
+          {
+            "id": 1204,
+            "name": "Ogretooth",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 10800000
+          },
+          {
+            "id": 1205,
+            "name": "Executioner",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 18000000
           }
         ],
         "gefenia03": [
@@ -9877,6 +9954,27 @@
             "spawnType": "monster",
             "count": 10,
             "respawnMinMs": 0
+          },
+          {
+            "id": 1203,
+            "name": "Mysteltainn",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 18000000
+          },
+          {
+            "id": 1204,
+            "name": "Ogretooth",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 18000000
+          },
+          {
+            "id": 1205,
+            "name": "Executioner",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 10800000
           }
         ],
         "gefenia04": [
@@ -9907,6 +10005,27 @@
             "spawnType": "monster",
             "count": 10,
             "respawnMinMs": 0
+          },
+          {
+            "id": 1203,
+            "name": "Mysteltainn",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 18000000
+          },
+          {
+            "id": 1204,
+            "name": "Ogretooth",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 18000000
+          },
+          {
+            "id": 1205,
+            "name": "Executioner",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 18000000
           }
         ]
       }

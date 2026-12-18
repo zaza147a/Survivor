@@ -5934,6 +5934,192 @@
         "duration2": 0
       }
     ],
+    "1203": [
+      {
+        "key": "BS_MAXIMIZE",
+        "kind": "support",
+        "state": "attack",
+        "level": 5,
+        "rate": 500,
+        "cast": 1000,
+        "delay": 5000,
+        "cancel": false,
+        "target": "self",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 5000,
+        "duration2": 0
+      },
+      {
+        "key": "BS_MAXIMIZE",
+        "kind": "support",
+        "state": "chase",
+        "level": 5,
+        "rate": 500,
+        "cast": 1000,
+        "delay": 5000,
+        "cancel": false,
+        "target": "self",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 5000,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_DARKNESSATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 3,
+        "rate": 500,
+        "cast": 500,
+        "delay": 5000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Dark",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_GUIDEDATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 1,
+        "rate": 500,
+        "cast": 1000,
+        "delay": 20000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      }
+    ],
+    "1204": [
+      {
+        "key": "AS_SONICBLOW",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 10,
+        "rate": 500,
+        "cast": 800,
+        "delay": 5000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 1,
+        "element": "Weapon",
+        "hits": -8,
+        "duration": 0,
+        "duration2": 4500
+      },
+      {
+        "key": "NPC_DARKNESSATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 3,
+        "rate": 500,
+        "cast": 500,
+        "delay": 5000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Dark",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_PIERCINGATT",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 3,
+        "rate": 500,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      }
+    ],
+    "1205": [
+      {
+        "key": "BS_MAXIMIZE",
+        "kind": "support",
+        "state": "attack",
+        "level": 5,
+        "rate": 500,
+        "cast": 1000,
+        "delay": 5000,
+        "cancel": false,
+        "target": "self",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 5000,
+        "duration2": 0
+      },
+      {
+        "key": "BS_MAXIMIZE",
+        "kind": "support",
+        "state": "chase",
+        "level": 5,
+        "rate": 500,
+        "cast": 1000,
+        "delay": 5000,
+        "cancel": false,
+        "target": "self",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 5000,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_DARKNESSATTACK",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 1,
+        "rate": 2000,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Dark",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      }
+    ],
     "1206": [
       {
         "key": "NPC_WATERATTACK",
@@ -20600,6 +20786,116 @@
         "duration2": 0
       }
     ],
+    "2252": [
+      {
+        "key": "WZ_JUPITEL",
+        "kind": "magic",
+        "state": "attack",
+        "level": 1,
+        "rate": 2000,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Wind",
+        "hits": 3,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "WZ_JUPITEL",
+        "kind": "magic",
+        "state": "chase",
+        "level": 1,
+        "rate": 2000,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Wind",
+        "hits": 3,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "WZ_JUPITEL",
+        "kind": "magic",
+        "state": "attack",
+        "level": 5,
+        "rate": 2000,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Wind",
+        "hits": 7,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "WZ_JUPITEL",
+        "kind": "magic",
+        "state": "chase",
+        "level": 5,
+        "rate": 1000,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Wind",
+        "hits": 7,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "KN_TWOHANDQUICKEN",
+        "kind": "support",
+        "state": "attack",
+        "level": 30,
+        "rate": 2000,
+        "cast": 0,
+        "delay": 300000,
+        "cancel": true,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "threshold": "40",
+        "range": 0,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      },
+      {
+        "key": "NPC_CRITICALSLASH",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 1,
+        "rate": 2000,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0
+      }
+    ],
     "2281": [
       {
         "key": "NPC_DARKSTRIKE",
@@ -29652,6 +29948,52 @@
         "presentation"
       ]
     ],
+    "1203": [
+      [
+        "NPC_SHIELDBRAKE",
+        "pending-original-effect"
+      ],
+      [
+        "CR_AUTOGUARD",
+        "excluded-by-request"
+      ],
+      [
+        "CR_AUTOGUARD",
+        "excluded-by-request"
+      ]
+    ],
+    "1204": [
+      [
+        "NPC_EMOTION",
+        "presentation"
+      ],
+      [
+        "NPC_HELMBRAKE",
+        "pending-original-effect"
+      ],
+      [
+        "CR_AUTOGUARD",
+        "excluded-by-request"
+      ],
+      [
+        "CR_AUTOGUARD",
+        "excluded-by-request"
+      ]
+    ],
+    "1205": [
+      [
+        "CR_AUTOGUARD",
+        "excluded-by-request"
+      ],
+      [
+        "CR_AUTOGUARD",
+        "excluded-by-request"
+      ],
+      [
+        "NPC_ARMORBRAKE",
+        "pending-original-effect"
+      ]
+    ],
     "1206": [
       [
         "NPC_EMOTION",
@@ -33127,6 +33469,20 @@
       ],
       [
         "MO_EXTREMITYFIST",
+        "pending-original-effect"
+      ]
+    ],
+    "2252": [
+      [
+        "AL_TELEPORT",
+        "map-changing"
+      ],
+      [
+        "SM_MAGNUM",
+        "requires-two-attackers"
+      ],
+      [
+        "NPC_WIDEBLEEDING",
         "pending-original-effect"
       ]
     ],

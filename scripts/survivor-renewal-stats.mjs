@@ -1140,6 +1140,7 @@ const regionalScripts={
  "13313": "bonus2bSkillAtk,\"KO_HUUMARANKA\",20;",
  "13332": ".@r=getrefine();.@bonus=20;if(.@r>=7){bonusbLongAtkRate,10;}if(.@r>=9){.@bonus+=20;}bonus2bSkillAtk,\"KO_HUUMARANKA\",.@bonus;",
  "13421": "autobonus\"{bonus2bSkillAtk,\\\"KN_BOWLINGBASH\\\",20;bonus2bSkillAtk,\\\"SM_BASH\\\",20;}\",5,15000,BF_WEAPON,\"{specialeffect2EF_ENHANCE;}\";",
+ "15048": "bonusbMdef,20;bonus2bSubRace,RC_Player_Doram,2;bonus2bSubRace,RC_Player_Human,2;.@r=getrefine();if(.@r>5){bonusbFlee,5;bonusbLongAtkDef,15;}if(.@r>8){bonusbMaxHP,1000;bonusbMaxSP,100;}",
  "15046": "bonusbMdef,5;bonus2bSubRace,RC_Player_Doram,2;bonus2bSubRace,RC_Player_Human,2;.@r=getrefine();if(.@r>5){bonusbHealPower2,12;bonusbAddItemHealRate,12;}if(.@r>8){bonusbMaxHPrate,25;}",
  "15089": ".@r=getrefine();bonusbAspdRate,3+((.@r>=7)?2:0);bonusbDelayrate,-3-((.@r>=7)?2:0);bonusbVariableCastrate,-3-((.@r>=7)?2:0);",
  "15378": ".@r=getrefine();bonusbBaseAtk,100;if(.@r>=7)bonusbDef,100;if(.@r>=9)bonusbDef,50;",
@@ -1192,6 +1193,7 @@ export function regionalGear(row,r,c){
  case 13107:return {hit:Math.floor(agi/10),aspdRate:Math.floor(agi/14)};
  case 13332:return {rangedDamage:seven?10:0};
  case 13421:return {proc:id};
+ case 15048:return {mdef:20,flee:r>=6?5:0,rangedResistance:r>=6?15:0,maxHp:nine?1000:0};
  case 15046:return {mdef:5,maxHpRate:nine?25:0};
  case 15089:return {aspdRate:seven?5:3,delay:seven?5:3,cast:seven?5:3};
  case 15378:return {baseAtk:100,def:nine?150:seven?100:0};

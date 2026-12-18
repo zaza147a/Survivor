@@ -35393,6 +35393,222 @@
       "source": "item_db_etc.yml",
       "npcSell": 10,
       "category": "card"
+    },
+    "Biotite": {
+      "Id": 7297,
+      "AegisName": "Biotite",
+      "Name": "Biotite",
+      "Type": "Etc",
+      "Buy": 3000,
+      "Weight": 100,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 1500,
+      "category": "zeny"
+    },
+    "Mysteltainn_Card": {
+      "Id": 4207,
+      "AegisName": "Mysteltainn_Card",
+      "Name": "Mysteltainn Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bSubSize,Size_Small,25;\nbonus bDef,1;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Muscovite": {
+      "Id": 7292,
+      "AegisName": "Muscovite",
+      "Name": "Muscovite",
+      "Type": "Etc",
+      "Buy": 3000,
+      "Weight": 100,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 1500,
+      "category": "zeny"
+    },
+    "Tirfing_Card": {
+      "Id": 4254,
+      "AegisName": "Tirfing_Card",
+      "Name": "Ogretooth Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bSubSize,Size_Medium,25;\nbonus bDef,1;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Phlogopite": {
+      "Id": 7290,
+      "AegisName": "Phlogopite",
+      "Name": "Phlogopite",
+      "Type": "Etc",
+      "Buy": 3000,
+      "Weight": 100,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 1500,
+      "category": "zeny"
+    },
+    "Lapier_": {
+      "Id": 1111,
+      "AegisName": "Lapier_",
+      "Name": "Rapier",
+      "Type": "Weapon",
+      "SubType": "1hSword",
+      "Buy": 10000,
+      "Weight": 500,
+      "Attack": 70,
+      "Range": 1,
+      "Slots": 3,
+      "Jobs": {
+        "Alchemist": true,
+        "Assassin": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Novice": true,
+        "Rogue": true,
+        "SuperNovice": true,
+        "Swordman": true,
+        "Thief": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 2,
+      "EquipLevelMin": 14,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 5000,
+      "category": "equipment"
+    },
+    "Scimiter_": {
+      "Id": 1114,
+      "AegisName": "Scimiter_",
+      "Name": "Scimitar",
+      "Type": "Weapon",
+      "SubType": "1hSword",
+      "Buy": 17000,
+      "Weight": 700,
+      "Attack": 85,
+      "Range": 1,
+      "Slots": 3,
+      "Jobs": {
+        "Alchemist": true,
+        "Assassin": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Novice": true,
+        "Rogue": true,
+        "SuperNovice": true,
+        "Swordman": true,
+        "Thief": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 2,
+      "EquipLevelMin": 14,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 8500,
+      "category": "equipment"
+    },
+    "Executioner_Card": {
+      "Id": 4250,
+      "AegisName": "Executioner_Card",
+      "Name": "Executioner Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bSubSize,Size_Large,25;\nbonus bDef,1;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Siege_Robe": {
+      "Id": 15048,
+      "AegisName": "Siege_Robe",
+      "Name": "Siege Robe",
+      "Type": "Armor",
+      "Weight": 500,
+      "Defense": 40,
+      "Slots": 1,
+      "Jobs": {
+        "Acolyte": true,
+        "Mage": true,
+        "Monk": true,
+        "Novice": true,
+        "Priest": true,
+        "Sage": true,
+        "SoulLinker": true,
+        "SuperNovice": true,
+        "Wizard": true
+      },
+      "Locations": {
+        "Armor": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 95,
+      "Refineable": true,
+      "Script": "bonus bMdef,20;\nbonus2 bSubRace,RC_Player_Doram,2;\nbonus2 bSubRace,RC_Player_Human,2;\n.@r = getrefine();\nif (.@r>5) {\n   bonus bFlee,5;\n   bonus bLongAtkDef,15;\n}\nif (.@r>8) {\n   bonus bMaxHP,1000;\n   bonus bMaxSP,100;\n}\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 0,
+      "category": "equipment"
+    },
+    "Elvira_Card": {
+      "Id": 4577,
+      "AegisName": "Elvira_Card",
+      "Name": "Elvira Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bMagicAtkEle,Ele_Wind,20;\nbonus2 bMagicAtkEle,Ele_Ghost,20;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
     }
   },
   "recoveryGroup": [

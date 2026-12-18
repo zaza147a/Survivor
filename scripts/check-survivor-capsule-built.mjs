@@ -210,6 +210,23 @@ export function verifyCapsuleGear(q){
     assert.equal(after.affinityRates.damageClass.all,rate);
   }
   console.log("SEALED_EFFECTS_OK");
+  for(const [id,size] of [[4207,"small"],[4254,"medium"],[4250,"large"]]){
+    const c=make();wear(c,460077,0,[id]);
+    const r=q.K5(c).ext.renewalLoadout.affinityRates;
+    assert.equal(r.resistSize[size],25);
+    for(const k of ["small","medium","large"]){
+      assert.equal(r.damageSize[k]??0,k===size?0:20);
+      assert.equal(r.magicDamageSize[k]??0,k===size?0:20);
+    }
+    assert.equal(q.survivorAlbumKind(id),"normal");
+  }
+  const stone=make();wear(stone,490704,0,[4577]);
+  const elvira=q.K5(stone).ext.renewalLoadout;
+  assert.equal(elvira.affinityRates.magicAttackElement.wind,20);
+  assert.equal(elvira.affinityRates.magicAttackElement.ghost,20);
+  assert.equal(elvira.affinityRates.magicDamageClass.all,15);
+  assert.equal(q.survivorAlbumKind(4577),"normal");
+  console.log("FOUR_CARD_SETS_OK");
   const isolated=make();
   wear(isolated,400710,12,[null]);
   function visibleStats(){

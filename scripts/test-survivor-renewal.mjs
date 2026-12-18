@@ -82,13 +82,13 @@ test("stage selection trims source waves and a chosen MVP waits for 600 seconds"
 test("all imported spawn and drop references resolve against pinned data",()=>{
  assert.equal(spawns.sourceCommit,mobs.sourceCommit);assert.equal(mobs.sourceCommit,items.sourceCommit);
  const rows=Object.values(spawns.regions).flatMap(r=>Object.values(r.maps).flat());
- assert.equal(rows.length,1406);assert.equal(new Set(rows.map(x=>x.id)).size,564);
+ assert.equal(rows.length,1423);assert.equal(new Set(rows.map(x=>x.id)).size,568);
  for(const row of rows)assert.ok(mobs.monsters[row.id],String(row.id));
  let drops=0;
  for(const m of Object.values(mobs.monsters))for(const d of [...m.Drops,...m.MvpDrops]){
   assert.ok(items.items[d.Item],d.Item);assert.ok(Number.isFinite(d.Rate));drops++;
  }
- assert.equal(drops,4306);
+ assert.equal(drops,4338);
  const importedItems=Object.values(items.items);
  assert.equal(new Set(importedItems.map(row=>row.Id)).size,importedItems.length);
  assert.equal(items.items.Destroyer.SubType,"Grenade");
@@ -216,7 +216,7 @@ test("Quagmire modifies derived monster HIT and FLEE only while active",()=>{
 
 test("native monster mapping resolves only explicit original records",()=>{
  const {mapping}=load("./survivor-renewal-monster-map.json");
- assert.equal(Object.keys(mapping).length,545);
+ assert.equal(Object.keys(mapping).length,549);
  for(const id of Object.values(mapping))assert.ok(mobs.monsters[id]);
  assert.equal(renewalMonsterRecord({def:{id:"poring"}},mobs.monsters,mapping).Id,1002);
  assert.equal(renewalMonsterRecord({def:{id:"hornet"}},mobs.monsters,mapping).Id,1004);
@@ -1075,7 +1075,7 @@ import {regionalGear} from "./survivor-renewal-stats.mjs";
 test("regional effects respect refine thresholds and reject changed source scripts",()=>{
  const byId=new Map(Object.values(items.items).map(row=>[row.Id,row]));
  const notes=load("./survivor-regional-gear.json");
- assert.equal(Object.keys(notes).length,47);
+ assert.equal(Object.keys(notes).length,48);
  const c={job:"knight",level:99,stats:{agi:100}};
  for(const id of Object.keys(notes).map(Number)){
    const row=byId.get(id);
@@ -1087,6 +1087,7 @@ test("regional effects respect refine thresholds and reject changed source scrip
      if(id===15378)assert.equal(bonus.def,r>=9?150:r>=7?100:0);
      if(id===15379)assert.equal(bonus.criticalDamage,r>=9?10:0);
      if(id===15089)assert.equal(bonus.delay,r>=7?5:3);
+     if(id===15048)assert.deepEqual(bonus,{mdef:20,flee:r>=6?5:0,rangedResistance:r>=6?15:0,maxHp:r>=9?1000:0});
      if(id===15046)assert.equal(bonus.maxHpRate,r>=9?25:0);
    }
  }

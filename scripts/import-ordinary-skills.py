@@ -54,6 +54,9 @@ with (db / "mob_skill_db.txt").open(errors="replace") as f:
         rule = skills[name]
         assert rule["Id"] == int(row[3])
         kind = types.get(name,"pending-original-effect")
+        if mid=="2252":
+            kind={"WZ_JUPITEL":"magic","KN_TWOHANDQUICKEN":"support",
+                  "SM_MAGNUM":"requires-two-attackers"}.get(name,kind)
         if row[2]=="loot":
             result["excluded"].setdefault(mid, []).append([name, "no-monster-looting"])
             continue

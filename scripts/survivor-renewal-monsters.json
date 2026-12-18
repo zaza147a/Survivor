@@ -41883,6 +41883,314 @@
       "ClientAttackMotion": 432,
       "DamageMotion": 504,
       "Ai": 19
+    },
+    "1203": {
+      "Id": 1203,
+      "Level": 130,
+      "Hp": 70000,
+      "Sp": 1,
+      "BaseExp": 5147,
+      "JobExp": 2742,
+      "MvpExp": 0,
+      "Attack": 1079,
+      "Attack2": 567,
+      "Defense": 73,
+      "MagicDefense": 61,
+      "Str": 102,
+      "Agi": 139,
+      "Vit": 62,
+      "Int": 65,
+      "Dex": 182,
+      "Luk": 65,
+      "Size": "Large",
+      "Race": "Formless",
+      "Element": "Dark",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Loki's_Whispers",
+          "Rate": 1
+        },
+        {
+          "Item": "Biotite",
+          "Rate": 750
+        },
+        {
+          "Item": "Scarlet_Dagger",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Scarlet_Saber",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Scarlet_Twohand_Sword",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Runstone_Mystic",
+          "Rate": 150
+        },
+        {
+          "Item": "Oridecon",
+          "Rate": 122
+        },
+        {
+          "Item": "Mysteltainn_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {
+        "Clocktower": true
+      },
+      "AegisName": "MYSTELTAINN",
+      "Name": "Mysteltainn",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 250,
+      "AttackDelay": 1152,
+      "AttackMotion": 500,
+      "ClientAttackMotion": 768,
+      "DamageMotion": 240,
+      "Ai": 21
+    },
+    "1204": {
+      "Id": 1204,
+      "Level": 114,
+      "Hp": 59000,
+      "Sp": 1,
+      "BaseExp": 3474,
+      "JobExp": 2754,
+      "MvpExp": 0,
+      "Attack": 948,
+      "Attack2": 411,
+      "Defense": 87,
+      "MagicDefense": 69,
+      "Str": 105,
+      "Agi": 105,
+      "Vit": 75,
+      "Int": 73,
+      "Dex": 151,
+      "Luk": 65,
+      "Size": "Medium",
+      "Race": "Formless",
+      "Element": "Dark",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Old_Hilt",
+          "Rate": 1
+        },
+        {
+          "Item": "Silver_Knife_Of_Chaste",
+          "Rate": 25
+        },
+        {
+          "Item": "Muscovite",
+          "Rate": 750
+        },
+        {
+          "Item": "Scarlet_Dagger",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Scarlet_Saber",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Steel",
+          "Rate": 60
+        },
+        {
+          "Item": "Oridecon",
+          "Rate": 95
+        },
+        {
+          "Item": "Tirfing_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {
+        "Clocktower": true
+      },
+      "AegisName": "TIRFING",
+      "Name": "Ogretooth",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 100,
+      "AttackDelay": 816,
+      "AttackMotion": 500,
+      "ClientAttackMotion": 576,
+      "DamageMotion": 240,
+      "Ai": 21
+    },
+    "1205": {
+      "Id": 1205,
+      "Level": 101,
+      "Hp": 40200,
+      "Sp": 1,
+      "BaseExp": 2916,
+      "JobExp": 2004,
+      "MvpExp": 0,
+      "Attack": 670,
+      "Attack2": 359,
+      "Defense": 97,
+      "MagicDefense": 188,
+      "Str": 99,
+      "Agi": 96,
+      "Vit": 77,
+      "Int": 78,
+      "Dex": 95,
+      "Luk": 60,
+      "Size": "Large",
+      "Race": "Formless",
+      "Element": "Dark",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Bloody_Edge",
+          "Rate": 3
+        },
+        {
+          "Item": "Phlogopite",
+          "Rate": 750
+        },
+        {
+          "Item": "Lapier_",
+          "Rate": 40
+        },
+        {
+          "Item": "Scimiter_",
+          "Rate": 30
+        },
+        {
+          "Item": "Scarlet_Saber",
+          "Rate": 50,
+          "RandomOptionGroup": "Group_5"
+        },
+        {
+          "Item": "Steel",
+          "Rate": 60
+        },
+        {
+          "Item": "Oridecon",
+          "Rate": 73
+        },
+        {
+          "Item": "Executioner_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {
+        "Clocktower": true
+      },
+      "AegisName": "EXECUTIONER",
+      "Name": "Executioner",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 200,
+      "AttackDelay": 768,
+      "AttackMotion": 500,
+      "ClientAttackMotion": 480,
+      "DamageMotion": 384,
+      "Ai": 21
+    },
+    "2252": {
+      "Id": 2252,
+      "Level": 138,
+      "Hp": 501765,
+      "Sp": 1,
+      "BaseExp": 17847,
+      "JobExp": 14925,
+      "MvpExp": 0,
+      "Attack": 699,
+      "Attack2": 2101,
+      "Defense": 171,
+      "MagicDefense": 68,
+      "Str": 189,
+      "Agi": 105,
+      "Vit": 92,
+      "Int": 85,
+      "Dex": 198,
+      "Luk": 72,
+      "Size": "Small",
+      "Race": "Formless",
+      "Element": "Wind",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "High_Weapon_Box",
+          "Rate": 5
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 3000
+        },
+        {
+          "Item": "Old_Card_Album",
+          "Rate": 50
+        },
+        {
+          "Item": "Sg_Weapon_Supply_Box",
+          "Rate": 50
+        },
+        {
+          "Item": "Sg_White_Potion_Box",
+          "Rate": 500
+        },
+        {
+          "Item": "Sg_Blue_Potion_Box",
+          "Rate": 500
+        },
+        {
+          "Item": "Siege_Robe",
+          "Rate": 500
+        },
+        {
+          "Item": "Elvira_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "ELVIRA",
+      "Name": "Elvira",
+      "AttackRange": 3,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 120,
+      "AttackDelay": 880,
+      "AttackMotion": 1224,
+      "ClientAttackMotion": 504,
+      "DamageMotion": 360,
+      "Ai": 21
     }
   }
 }

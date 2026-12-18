@@ -2,6 +2,7 @@
 // Only the selected source-map pool uses this AI. MVPs have a separate scheduler.
 const survivorMobLabels={
   SM_PROVOKE:"挑釁",NPC_PROVOCATION:"解除鎖定",MG_SIGHT:"火狩",NPC_ATTRICHANGE:"屬性變更",
+  WZ_JUPITEL:"雷鳴術（僅傷害）",KN_TWOHANDQUICKEN:"雙手劍攻擊速度增加",
   AM_POTIONPITCHER:"投擲藥水",HT_FREEZINGTRAP:"霜凍陷阱（僅傷害）",
   AC_DOUBLE:"二連矢",AS_SONICBLOW:"音速投擲（僅傷害）",CR_SHIELDCHARGE:"盾擊（僅傷害）",KN_PIERCE:"連刺攻擊",KN_SPEARSTAB:"長矛刺擊",
   MC_MAMMONITE:"金錢攻擊",NPC_BLEEDING:"出血攻擊",NPC_BLINDATTACK:"黑暗攻擊",NPC_BLOODDRAIN:"吸血攻擊",
@@ -157,6 +158,7 @@ function survivorMobResolve(game,enemy,row,target,point,random){
     case "AL_INCAGI":enemy.survivorMvpAgiUntil=now+duration/1000;enemy.survivorMvpAgiBonus=2+level;return;
     case "NPC_AGIUP":enemy.survivorMvpNpcAgiUntil=now+duration/1000;return;
     case "BS_MAXIMIZE":enemy.survivorMvpMaximize=true;return;
+    case "KN_TWOHANDQUICKEN":enemy.survivorMvpQuickenUntil=now+300;return;
     case "BS_ADRENALINE":enemy.mobAdrenaline=now+duration/1000;return;
     case "TF_HIDING":case "AS_CLOAKING":case "NPC_INVISIBLE":
       enemy.hiddenUntil=enemy.survivorConcealedUntil=now+Math.min(5,duration/1000);
@@ -217,7 +219,8 @@ function survivorMobTurn(game,enemy,distance,inReach,random=ge){
     const lowHP=row.state==="angry"&&inReach&&condition==="myhpltmaxrate";
     if(row.state!==state&&row.state!==alt&&!lowHP&&!walking&&!idleTarget&&
        !(row.state==="idle"&&(reacting||key==="NPC_SELFDESTRUCTION")))continue;
-    if(ready[key]>now||attempted.has(key))continue;
+    const rollKey=key==="WZ_JUPITEL"?key+row.level:key;
+    if(ready[key]>now||attempted.has(rollKey))continue;
     if(key!=="NPC_PROVOCATION"&&row.kind!=="trap"&&row.target!=="self"&&row.target!=="friend"&&(distance>enemy.def.radius+32*row.range||game.walk&&!game.walk.lineClear(enemy.x,enemy.y,game.player.x,game.player.y)))continue;
     if(condition==="myhpltmaxrate"&&enemy.hp*100>=enemy.maxHp*Number(threshold))continue;
     if(condition==="longrangeattacked"&&!(enemy.mobRangedAt>=now-1))continue;
@@ -231,7 +234,7 @@ function survivorMobTurn(game,enemy,distance,inReach,random=ge){
       if(!target)continue;
     }
     if((key==="AL_HEAL"||key==="AM_POTIONPITCHER")&&(target.mobHeals>=3||target.hp>=target.maxHp))continue;
-    attempted.add(key);
+    attempted.add(rollKey);
     if(random()*10000>=row.rate)continue;
     const delay=row.cast/1000;
     ready[key]=now+delay+row.delay/1000;

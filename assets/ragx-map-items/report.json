@@ -8998,5 +8998,65 @@
         100
       ]
     }
+  },
+  "1111": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/레이피어.bmp",
+      "sourceSha256": "c76ff1ce8242097ab4a2fab60bf01d575e77679410e95eef7d56862e2a9eab53",
+      "sha256": "c524984845b64143104e11157403db29e5c0cee5efc95af1f199ea6eb3731dbc",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/레이피어.bmp",
+      "sourceSha256": "eb51247f381fbe68c840c5b8cd4d042709101fe58ac61d67bb5ad963aba6dc92",
+      "sha256": "16bc0fa1e90b381ab0919207cca367b281ebe4ea4279117ae3fad4c6c83edaa9",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "1114": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/시미터.bmp",
+      "sourceSha256": "41bfce4fe6393aaa2beb6db02b09ebf9403ab7fbce069351127f21f1f81e528d",
+      "sha256": "023906d5c097121ae713f8e69608419e331184468d41308e687608995a10f606",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/시미터.bmp",
+      "sourceSha256": "aa52f1dac3ed623b22cdf7eb9e43f0af5d26730fd9dfb7fb3000a9abed9c3330",
+      "sha256": "1766d0677dcfec34db63835712615e182f124891b953ecdf65a39230174149af",
+      "size": [
+        75,
+        100
+      ]
+    }
+  },
+  "15048": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/오딘의축복.bmp",
+      "sourceSha256": "8cce9b575a4e350af23426f72aaf2ff4ba9bc6d2ce5ad52d7087e2f5c192011a",
+      "sha256": "6b9e982674707c8aea1115349b7932730cfcd9937d3d7e35f5bea852ffa09888",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/오딘의축복.bmp",
+      "sourceSha256": "9809da17b23e248a8142b3e7e9c9bbb628eee9bec17c615b4d9c3c5aa0490a26",
+      "sha256": "40477cf5c815cfc14a5f08d5cfbefeefd9865da02758fae5f28bdc68b9d96a40",
+      "size": [
+        75,
+        100
+      ]
+    }
   }
 }

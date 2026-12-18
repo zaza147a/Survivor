@@ -3107,5 +3107,33 @@
     "name": "馬爾杜克",
     "card": 4112,
     "slot": "headgear"
+  },
+  {
+    "id": "mysteltainn",
+    "mob": 1203,
+    "name": "弒神者",
+    "card": 4207,
+    "slot": "shield"
+  },
+  {
+    "id": "tirfing",
+    "mob": 1204,
+    "name": "獸牙怪",
+    "card": 4254,
+    "slot": "shield"
+  },
+  {
+    "id": "executioner",
+    "mob": 1205,
+    "name": "行刑者",
+    "card": 4250,
+    "slot": "shield"
+  },
+  {
+    "id": "elvira",
+    "mob": 2252,
+    "name": "埃維亞",
+    "card": 4577,
+    "slot": "accessory"
   }
 ]

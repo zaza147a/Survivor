@@ -789,6 +789,7 @@ function survivorRenewalLoadout(character){
   for(const {inst} of equipped){
     const fx=regionalGear(survivorOriginalEquipment[inst.itemId],inst.refine??0,character);
     if(fx.proc)regionalProcs.push(fx.proc);
+    if(fx.rangedResistance)damageRates.rangedResistance=(damageRates.rangedResistance??0)+fx.rangedResistance;
     if(fx.book!==undefined)cardSpecial.cursedBook=fx.book;
     for(const key of ["aspdFlat","aspdRate"])bonuses[key]+=fx[key]??0;
     for(const key of ["matkRate","atkRate","criticalDamage","rangedDamage"])damageRates[key]+=fx[key]??0;
