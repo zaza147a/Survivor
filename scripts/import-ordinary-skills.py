@@ -46,6 +46,15 @@ def value(raw, level, key, default):
     return raw if raw is not None else default
 
 
+# Supplemental field spells only apply to audited map records. Keep older
+# maps on their existing rotation until their trigger tables are reviewed.
+field_ids={2161,2162,2163,2164,3451,3490,3502,3503,3504,3507,20256,20257,20258,20259,20272,20274,20276,20525,20531,20532,20604,20605,20608}
+field_groups={
+    "weapon":"NPC_SPLASHATTACK NPC_BLEEDING2 NPC_ARMORBRAKE NPC_HELMBRAKE NPC_SHIELDBRAKE NPC_CRITICALWOUND CR_HOLYCROSS NPC_DARKCROSS SN_SHARPSHOOTING SM_MAGNUM NPC_HELLJUDGEMENT KN_BRANDISHSPEAR",
+    "magic":"MG_COLDBOLT MG_THUNDERSTORM WZ_STORMGUST WZ_VERMILION WZ_JUPITEL NPC_STORMGUST2 NPC_CLOUD_KILL NPC_EVILLAND",
+    "support":"NPC_POWERUP KN_TWOHANDQUICKEN NPC_CHEAL NPC_WIDESIGHT"
+}
+field={name:kind for kind,keys in field_groups.items() for name in keys.split()}
 with (db / "mob_skill_db.txt").open(errors="replace") as f:
     from itertools import chain
     supplemental = json.loads((root / "survivor-field-skill-source.json").read_text())["monsters"]
@@ -56,6 +65,11 @@ with (db / "mob_skill_db.txt").open(errors="replace") as f:
         rule = skills[name]
         assert rule["Id"] == int(row[3])
         kind = types.get(name,"pending-original-effect")
+        if int(mid) in field_ids and name in field:
+            kind=field[name]
+        if row[10]=="friendhpltmaxrate" and int(row[11] or 0)<=0:
+            result["excluded"].setdefault(mid, []).append([name,"missing-ally-hp-threshold"])
+            continue
         if mid=="2252":
             kind={"WZ_JUPITEL":"magic","KN_TWOHANDQUICKEN":"support",
                   "SM_MAGNUM":"requires-two-attackers"}.get(name,kind)
@@ -76,6 +90,25 @@ with (db / "mob_skill_db.txt").open(errors="replace") as f:
                      hits=value(rule.get("HitCount"),level,"Count",1),
                      duration=value(rule.get("Duration1"),level,"Time",0),
                      duration2=value(rule.get("Duration2"),level,"Time",0))
+        if name=="NPC_INVISIBLE":
+            entry["target"]="self"
+        if name in field and int(mid) in field_ids:
+            unit=rule.get("Unit",{})
+            layout=value(unit.get("Layout"),level,"Size",0)
+            size=value(unit.get("Range"),level,"Size",0)
+            entry["area"]=max(0,value(rule.get("SplashArea"),level,"Area",0),layout+size)
+            if name=="NPC_EVILLAND":
+                entry["area"]=size  # mvpBands adds the unit layout
+            if name=="MG_THUNDERSTORM":
+                entry.update(hits=level,area=3 if level>10 else 2)
+            if name=="MG_COLDBOLT":
+                entry.update(hits=level)
+            if name=="WZ_STORMGUST":
+                entry.update(area=5)
+            if name=="NPC_CHEAL":
+                entry["range"]=entry["area"]
+            if name=="KN_BRANDISHSPEAR":
+                entry["length"]=value(rule.get("ActiveInstance"),level,"Max",0)
         result["monsters"].setdefault(mid, []).append(entry)
 # Clock Tower field actions from the D-site monster pages (20177 and 20179).
 # The pinned mob_skill_db only declares their identities. Keep skill properties

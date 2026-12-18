@@ -280,4 +280,3 @@ function survivorCardOnHit(game,enemy,hit,damage,random=ge){
   if(basic&&s[4411]&&random()<.005*s[4411])survivorSetRenewalBuff(game,"card4411",5,t=>{t.ext.cardCrit=100;t.critChance+=1});
   if(s[4425]&&random()<.005*s[4425])survivorSetRenewalBuff(game,"card4425",10,t=>t.ext.cardAspd=100);
 }
-

@@ -1,6 +1,11 @@
 // rAthena db/re eligibility and Pandas 292be125 battle.cpp / skill.cpp.
 // Only the selected source-map pool uses this AI. MVPs have a separate scheduler.
 const survivorMobLabels={
+  NPC_CHEAL:"團體治癒術",NPC_POWERUP:"爆氣",NPC_WIDESIGHT:"廣域火狩",NPC_SPLASHATTACK:"範圍攻擊",NPC_BLEEDING2:"出血攻擊（僅傷害）",
+  NPC_ARMORBRAKE:"破甲攻擊（僅傷害）",NPC_HELMBRAKE:"破盔攻擊（僅傷害）",NPC_SHIELDBRAKE:"破盾攻擊（僅傷害）",
+  NPC_CRITICALWOUND:"致命傷口（僅傷害）",CR_HOLYCROSS:"聖十字攻擊",NPC_DARKCROSS:"暗十字攻擊",SN_SHARPSHOOTING:"銳利射擊",
+  SM_MAGNUM:"怒爆",NPC_HELLJUDGEMENT:"地獄審判",KN_BRANDISHSPEAR:"騎乘攻擊",MG_COLDBOLT:"冰箭術",MG_THUNDERSTORM:"雷爆術",
+  WZ_STORMGUST:"暴風雪",NPC_STORMGUST2:"暴風雪",WZ_VERMILION:"怒雷強擊",NPC_CLOUD_KILL:"劇毒雲",NPC_EVILLAND:"邪惡領域",
   SM_PROVOKE:"挑釁",NPC_PROVOCATION:"解除鎖定",MG_SIGHT:"火狩",NPC_ATTRICHANGE:"屬性變更",
   WZ_JUPITEL:"雷鳴術（僅傷害）",KN_TWOHANDQUICKEN:"雙手劍攻擊速度增加",
   AM_POTIONPITCHER:"投擲藥水",HT_FREEZINGTRAP:"霜凍陷阱（僅傷害）",
@@ -24,6 +29,14 @@ const survivorMobElementHits=new Set(["NPC_DARKNESSATTACK","NPC_FIREATTACK","NPC
 function survivorMobRate(key,n,wounded){
   if(survivorMobElementHits.has(key))return 100*n;
   switch(key){
+    case "CR_HOLYCROSS":case "NPC_DARKCROSS":return 100+35*n;
+    case "SM_MAGNUM":return 100+20*n;
+    case "SN_SHARPSHOOTING":return 200+50*n;
+    case "NPC_HELLJUDGEMENT":return 100*n;
+    case "WZ_STORMGUST":return 70+50*n;
+    case "NPC_STORMGUST2":return 100+200*n;
+    case "WZ_VERMILION":return 80+20*n;
+    case "NPC_CLOUD_KILL":return 50*n;
     case "NPC_PIERCINGATT":return 75;
     case "NPC_COMBOATTACK":return 100+25*n;
     case "SM_BASH":case "RG_INTIMIDATE":return 100+30*n;
@@ -57,21 +70,23 @@ function survivorMobStrike(game,enemy,row,random,area=false){
   const kind=key==="HT_FREEZINGTRAP"?"weapon":row.kind;
   const mob=survivorOriginalMonster(enemy),stats=survivorEffectiveMonsterStats(game,enemy,mob);
   const weapon=kind==="weapon",defender=survivorAilmentStats(game,game.stats.ext?.renewalDerived);
-  const bonus=survivorMobElementHits.has(key)?20:key==="SM_BASH"?5*n:key==="KN_PIERCE"?5*n:0;
+  const bonus=survivorMobElementHits.has(key)?20:key==="SM_BASH"?5*n:key==="KN_PIERCE"?5*n:mvpHitBonus(key,n);
   if(weapon&&key!=="HT_FREEZINGTRAP"&&defender?.complete&&!["NPC_GUIDEDATTACK","NPC_CRITICALSLASH","NPC_BLOODDRAIN"].includes(key)&&
     !renewalWeaponHitResult({...stats,hit:stats.hit+Math.trunc((stats.hit-defender.flee)*bonus/100)},defender,{roll:random()}))return;
   const element=row.element==="Random"?["neutral","water","earth","fire","wind","poison","holy","dark","ghost","undead"][Math.floor(random()*10)]:
     row.element==="Weapon"?"neutral":row.element.toLowerCase();
   const raw=kind==="misc"?null:renewalMonsterAttackRoll(stats,kind,weapon&&enemy.survivorMvpMaximize?1-Number.EPSILON:random());
   let damage;
-  if(key==="TF_THROWSTONE")damage=30;
+  if(key==="NPC_EVILLAND")damage=n>=7?666:100*n;
+  else if(key==="TF_THROWSTONE")damage=30;
   else if(key==="NPC_SMOKING")damage=3;
   else if(key==="NPC_SELFDESTRUCTION")damage=enemy.hp;
   else if(key==="NPC_DARKBREATH")damage=Math.trunc(game.hp*Math.trunc(100/(2*(6-n)))/100);
   else{
     if(raw===null)return;
-    const base=Math.trunc(raw*survivorMobRate(key,n,game.hp<game.stats.maxHp/2)/100)+(key==="TF_POISON"?15*n:0);
-    damage=Math.max(1,Math.round(base*game.mobDmg*enemy.survivorGrowth));
+    const ratio=key==="KN_BRANDISHSPEAR"?400+100*n+3*mob.Str:survivorMobRate(key,n,game.hp<game.stats.maxHp/2);
+    const base=Math.trunc(raw*ratio/100)+(key==="TF_POISON"?15*n:0);
+    damage=Math.max(1,Math.round(base*game.mobDmg*enemy.survivorGrowth*(weapon&&enemy.survivorMvpPowerUntil>game.time?3:1)));
   }
   const hits=key==="KN_PIERCE"?2:row.hits>0?row.hits:1;
   const ranged=weapon&&Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)>96;
@@ -124,6 +139,16 @@ function survivorMobResolve(game,enemy,row,target,point,random){
   const alive=()=>!enemy.dead&&!enemy.removed&&!game.player.dead&&game.state!=="over";
   const inside=(x,y,r)=>Math.hypot(game.player.x-x,game.player.y-y)<=r;
   switch(key){
+    case "NPC_POWERUP":enemy.survivorMvpPowerUntil=now+duration/1000;return;
+    case "NPC_WIDESIGHT":enemy.mobSight=enemy.mobsightWideUntil=now+duration/1000;survivorMobReveal(game,enemy);return;
+    case "NPC_CHEAL":{
+      for(const ally of game.enemies){
+        if(ally.dead||ally.removed||ally.hp>=ally.maxHp||Math.max(Math.abs(enemy.x-ally.x),Math.abs(enemy.y-ally.y))>row.area*32)continue;
+        const mob=survivorOriginalMonster(ally);
+        if(mob?.Race!=="Undead"&&mob?.Element!=="Undead")survivorMobResolve(game,enemy,{key:"AL_HEAL",level:10},ally,point,random);
+      }
+      return;
+    }
     case "NPC_ATTRICHANGE":{
       const elements=["Neutral","Water","Earth","Fire","Wind","Poison","Holy","Dark","Ghost","Undead"];
       enemy.mobElement={element:elements[Math.floor(random()*10)],level:1+Math.floor(random()*4),until:now+duration/1000};
@@ -158,7 +183,7 @@ function survivorMobResolve(game,enemy,row,target,point,random){
     case "AL_INCAGI":enemy.survivorMvpAgiUntil=now+duration/1000;enemy.survivorMvpAgiBonus=2+level;return;
     case "NPC_AGIUP":enemy.survivorMvpNpcAgiUntil=now+duration/1000;return;
     case "BS_MAXIMIZE":enemy.survivorMvpMaximize=true;return;
-    case "KN_TWOHANDQUICKEN":enemy.survivorMvpQuickenUntil=now+300;return;
+    case "KN_TWOHANDQUICKEN":enemy.survivorMvpQuickenUntil=now+(duration/1000||300);return;
     case "BS_ADRENALINE":enemy.mobAdrenaline=now+duration/1000;return;
     case "TF_HIDING":case "AS_CLOAKING":case "NPC_INVISIBLE":
       enemy.hiddenUntil=enemy.survivorConcealedUntil=now+Math.min(5,duration/1000);
@@ -188,7 +213,20 @@ function survivorMobResolve(game,enemy,row,target,point,random){
     case "NPC_SELFDESTRUCTION":
       if(inside(enemy.x,enemy.y,5*32))survivorMobStrike(game,enemy,row,random,true);
       enemy.setState("dead");return;
-    default:survivorMobStrike(game,enemy,row,random);
+    default:{
+      if(!row.area)return survivorMobStrike(game,enemy,row,random);
+      const {x,y}=row.target==="self"||row.length?enemy:point;
+      const bands=mvpBands(key,row.area,point.x-enemy.x,point.y-enemy.y,row.length);
+      const pulse=()=>{
+        if(!alive())return;
+        const dx=(game.player.x-x)/32,dy=(game.player.y-y)/32;
+        if(bands.some(([cy,w,h,cx=0])=>Math.abs(dx-cx)<=w/2&&Math.abs(dy-cy)<=h/2)&&
+           (!game.walk||game.walk.lineClear(x,y,game.player.x,game.player.y)))survivorMobStrike(game,enemy,row,random,true);
+      };
+      const interval=key==="NPC_CLOUD_KILL"?.5:key==="NPC_EVILLAND"?1:["WZ_STORMGUST","NPC_STORMGUST2"].includes(key)?.45:0;
+      pulse();
+      if(interval)for(let i=1;i*interval*1000<duration;i++)game.schedule(i*interval,pulse);
+    }
   }
 }
 
@@ -223,11 +261,13 @@ function survivorMobTurn(game,enemy,distance,inReach,random=ge){
     if(ready[key]>now||attempted.has(rollKey))continue;
     if(key!=="NPC_PROVOCATION"&&row.kind!=="trap"&&row.target!=="self"&&row.target!=="friend"&&(distance>enemy.def.radius+32*row.range||game.walk&&!game.walk.lineClear(enemy.x,enemy.y,game.player.x,game.player.y)))continue;
     if(condition==="myhpltmaxrate"&&enemy.hp*100>=enemy.maxHp*Number(threshold))continue;
+    if(condition==="groundattacked"&&!(enemy.mobGroundAt>=now-1))continue;
+    if(condition==="attackpcge"&&!enemy.mobAttacked)continue;
     if(condition==="longrangeattacked"&&!(enemy.mobRangedAt>=now-1))continue;
     if(condition==="casttargeted"&&!(enemy.survivorMvpCastTargetedAt>=now-1))continue;
     if(condition==="mystatuson")continue; // Concealed Smokie handles this on entering hiding.
     let target=enemy;
-    if(row.target==="friend"){
+    if(row.target==="friend"||condition==="friendhpltmaxrate"){
       const friendLimit=condition==="friendhpltmaxrate"?Number(threshold):100;
       target=game.enemies.find(other=>other!==enemy&&!other.def.boss&&!other.dead&&!other.removed&&!(other.mobHeals>=3)&&
         other.hp*100<other.maxHp*friendLimit&&Math.hypot(enemy.x-other.x,enemy.y-other.y)<=row.range*32);
@@ -309,7 +349,7 @@ function survivorTickAilments(game,random=ge){
 }
 
 function survivorMobReveal(game,enemy){
-  if(game.hiddenUntil>game.time&&Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)<=96){
+  if(game.hiddenUntil>game.time&&Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)<=(enemy.mobsightWideUntil>game.time?160:96)){
     game.hiddenUntil=game.time;
     game.survivorHideSkill=null;
   }

@@ -48075,6 +48075,75 @@
         "emotion": "",
         "chat": "",
         "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 199,
+        "key": "NPC_BLOODDRAIN",
+        "state": "attack",
+        "level": 1,
+        "rate": 5000,
+        "castMs": 500,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 350,
+        "key": "NPC_AGIUP",
+        "state": "idle",
+        "level": 4,
+        "rate": 1000,
+        "castMs": 0,
+        "delayMs": 10000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 350,
+        "key": "NPC_AGIUP",
+        "state": "idle",
+        "level": 4,
+        "rate": 500,
+        "castMs": 0,
+        "delayMs": 10000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
       }
     ],
     "2165": [
@@ -50619,5 +50688,9 @@
       "key": "MG_FIREBALL",
       "level": 44
     }
+  },
+  "supplemental": {
+    "3505": "https://www.divine-pride.net/database/monster/3505",
+    "20520": "https://www.divine-pride.net/database/monster/20520"
   }
 }

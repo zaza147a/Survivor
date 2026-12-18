@@ -1985,7 +1985,8 @@ function survivorCardLines(id){
     for mid, rows in mvp_rows.items():
         for r in rows:
             profile = extra["profiles"].get(r["key"], {}).get(str(r["level"]))
-            if profile and r["policy"].startswith("disabled") and r["condition"] != "rudeattacked":
+            if profile and r["policy"].startswith("disabled") and r["condition"] != "rudeattacked" and not (
+                    r["condition"] == "skillused" and not int(r["conditionValue"] or 0)):
                 r.update(policy="mvp-extra", extra=profile)
         mvp_rows[mid] = [r for r in rows if r["key"] not in blocked_mvp_skills]
     source = "const survivorMvpRows=" + json.dumps(mvp_rows, separators=(",", ":")) + ";\n" + source
@@ -1995,6 +1996,8 @@ function survivorRecordMvpHit(game,enemy,hit){
   if(!enemy.def.boss&&game.script?.survivorSourcePlan){
     if(enemy.survivorPendingCasts?.size)survivorMobInterrupt(enemy);
     if(survivorPhysicalRanged(hit.src))enemy.mobRangedAt=game.time;
+    if(survivorRenewal[hit.src]?.target==="Ground")enemy.mobGroundAt=game.time;
+    enemy.mobAttacked=true;
   }
   if(enemy.hp<=0||!survivorMvpRows[survivorMonsterMapping[enemy.def.id]])return;
   const skill=survivorRenewal[hit.src];
@@ -2102,7 +2105,7 @@ function survivorOriginalMvpBrain(enemy){
           enemy.survivorMvpAgiUntil=game.time+40+20*level;
           enemy.survivorMvpAgiBonus=2+level;
         }
-        if(key==="NPC_AGIUP")enemy.survivorMvpNpcAgiUntil=game.time+(level===10?100:50);
+        if(key==="NPC_AGIUP")enemy.survivorMvpNpcAgiUntil=game.time+10*level;
         if(key==="BS_MAXIMIZE")enemy.survivorMvpMaximize=true;
         if(key==="KN_TWOHANDQUICKEN")enemy.survivorMvpQuickenUntil=game.time+300;
         if(key==="NPC_POWERUP")enemy.survivorMvpPowerUntil=game.time+5*level;

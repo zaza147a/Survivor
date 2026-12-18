@@ -3141,7 +3141,7 @@ function verifyOrdinaryActions(){
         assert.ok(q.survivorMobLabels[key],key);
         const tasks=[],hits=[],statuses=[];
         const unit=()=>({def,x:game.player.x+20,y:game.player.y,hp:1,maxHp:100,survivorGrowth:1,
-          attackCd:0,stopped:()=>false,setState(){},mobRangedAt:10,survivorMvpCastTargetedAt:10});
+          attackCd:0,stopped:()=>false,setState(){},mobAttacked:true,mobGroundAt:10,mobRangedAt:10,survivorMvpCastTargetedAt:10});
         const e=unit(),friend=unit();
         const sim=Object.create(game);
         sim.enemies=[e,friend];
@@ -3153,6 +3153,13 @@ function verifyOrdinaryActions(){
         sim.schedule=(delay,go)=>tasks.push(go);
         sim.hurtPlayer=(amount,...args)=>{assert.ok(Number.isFinite(amount)&&amount>0,key);hits.push(amount);args[8]?.(amount)};
         sim.survivorApplyStatus=(...args)=>statuses.push(args);
+        if(condition==="groundattacked"||condition==="attackpcge"){
+          const cold=unit();
+          cold.mobGroundAt=undefined;cold.mobAttacked=false;
+          q.survivorMobRules[id]=[row];
+          try{assert.equal(q.survivorMobTurn(sim,cold,20,state==="attack",()=>0),false,key)}
+          finally{q.survivorMobRules[id]=rows}
+        }
         if(["angry","follow"].includes(state)&&condition!=="myhpltmaxrate")e.hp=100;
         const hiding=condition==="mystatuson";
         q.survivorMobRules[id]=hiding?[rows.find(r=>r.key==="TF_HIDING"),row]:[row];
@@ -3187,7 +3194,7 @@ function verifyOrdinaryActions(){
     }
     console.log("ORDINARY_ACTIONS",checked,keys.size,failures.slice(0,10));
     assert.deepEqual(failures,[]);
-    assert.equal(checked,1704);
+    assert.equal(checked,1774);
     const rules=Object.values(q.survivorMobRules).flat();
     assert.equal([...rules,...Object.values(q.survivorMvpRows).flat()].some(r=>["PR_KYRIE","RG_STRIPWEAPON","SA_DISPELL","NPC_SUMMONSLAVE","CR_REFLECTSHIELD","SM_ENDURE","CR_AUTOGUARD","NPC_KEEPING","NPC_BARRIER","AL_PNEUMA","MG_SAFETYWALL","NPC_DEFENDER"].includes(r.key)),false);
     const probe=Object.create(game);
@@ -3839,7 +3846,7 @@ function verifyExpeditionFinales() {
     assert.ok(original?.Modes?.Mvp,boss.def.id);
     assert.equal(game.bossBrains.get(boss).renewalId,original.Id,boss.def.id);
     const rows=q.survivorMvpRows[original.Id].filter(row=>!row.policy.startsWith("disabled"));
-    assert.equal(rows.length>0,![3505,21980,21996].includes(original.Id),boss.def.id);
+    assert.equal(rows.length>0,![21980,21996].includes(original.Id),boss.def.id);
     assert.ok(rows.every(r=>!["NPC_ALLHEAL","PR_SANCTUARY","PR_KYRIE","CR_AUTOGUARD","CR_REFLECTSHIELD"].includes(r.key)));
     assert.equal(rows.some(r=>r.key==="AL_HEAL"),[1190,1511,1649,1779,1874,2165,2238,3741,3758,20273,20277,20520,21395].includes(original.Id));
     audited.add(original.Id);
