@@ -125,6 +125,33 @@ try{
          Rw(read(),natural);
          if(Pt().mvpPity[boss]!==0||Pt().cards[card]!==prior+2)throw Error("natural drop reset");
          result.pityVerified=true;
+         // Use each map's actual boss id and a one-run receipt. Empty rolls
+         // deliberately isolate guaranteed cards from natural drops.
+         const visited=new Set();
+         let guarantees=0;
+         for(const area of We)for(const location of survivorReadyMaps(area.id)){
+           for(const key of location.mvps){
+             if(visited.has(key))continue;
+             visited.add(key);
+             const info=survivorMvpCard(key),w=Pt(),token=hC(),start=Date.now();
+             const capsules=w.mvpCapsules,prior=info?(w.cards[info.card]??0):0;
+             if(info)w.mvpPity[info.id]=499;
+             w.offline={start,token,template:{...template,stage:area.id,map:location.name,
+               source:{sourceId:location.id,finalId:key},kills:1,mvps:[key],killsBy:{[key]:1}}};
+             Yo(w);
+             const receipt=await survivorClaimOffline(token,()=>{},start+200000);
+             const saved=Pt();
+             if(receipt.count!==1||receipt.capsules!==1||saved.mvpCapsules!==capsules+1)
+               throw Error("offline capsule "+key);
+             if(info){
+               if(receipt.cards!==1||saved.cards[info.card]!==prior+1||saved.mvpPity[info.id]!==0)
+                 throw Error("offline pity "+key);
+               guarantees++;
+             }else if(receipt.cards)throw Error("unlisted card "+key);
+           }
+         }
+         result.bossCount=visited.size;
+         result.guarantees=guarantees;
        }
        if(result.remaining){
          const wallet=Pt();
@@ -561,6 +588,10 @@ try{
      const result=await p.evaluate(args=>qa.offline(...args),args);
      console.log("OFFLINE",...args,JSON.stringify(result));
      assert.equal(result.count+result.remaining,144*args[1]);
+     if(args[2]===5){
+       assert.equal(result.bossCount,100);
+       assert.equal(result.guarantees,97);
+     }
      if(args[2]===4){
        await open();
        await p.setViewportSize({width:390,height:730});
