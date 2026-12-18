@@ -2,10 +2,23 @@
 function survivorMvpExtra(game,enemy,row,pos,friend,warn,strike,alive,warning){
   const {key:k,level:n,extra:p}=row;
   const info={...row,...p};
+  if(["NPC_ATTRICHANGE","MG_SIGHT","BS_ADRENALINE","NPC_CHEAL"].includes(k)){
+    game.schedule(warning/1000,()=>{
+      if(!alive(game))return;
+      if(k!=="NPC_CHEAL")return survivorMobResolve(game,enemy,info,enemy,pos,ge);
+      const targets=new Set([enemy,...game.enemiesInRadius(enemy.x,enemy.y,p.area*32,true)]);
+      for(const target of targets){
+        const m=survivorOriginalMonster(target);
+        if(!m||m.Race==="Undead"||m.Element==="Undead"||target.hp>=target.maxHp)continue;
+        survivorMobResolve(game,enemy,{key:"AL_HEAL",level:10},target,pos,ge);
+      }
+    });
+    return;
+  }
   if(k==="NPC_WIDESIGHT"||k==="AM_POTIONPITCHER"||["NPC_CHANGEWATER","NPC_CHANGEWIND","NPC_CHANGEFIRE","NPC_CHANGEGROUND","NPC_CHANGEHOLY","NPC_CHANGETELEKINESIS"].includes(k)){
     game.schedule(warning/1000,()=>{
       if(!alive(game))return;
-      if(k==="AM_POTIONPITCHER")survivorMobResolve(game,enemy,info,friend,pos,ge);
+      if(k==="AM_POTIONPITCHER")survivorMobResolve(game,enemy,info,row.target==="self"?enemy:friend,pos,ge);
       else if(k==="NPC_WIDESIGHT")enemy.mobsightWideUntil=game.time+p.duration/1000;
       else enemy.mobElement={element:p.element,level:1,until:game.time+p.duration/1000};
     });
@@ -20,7 +33,7 @@ function survivorMvpExtra(game,enemy,row,pos,friend,warn,strike,alive,warning){
     if(k==="NPC_DARKBREATH"&&ge()>=.5)return;
     const mob=survivorOriginalMonster(enemy);
     const rates={
-      AC_DOUBLE:100+10*(n-1),AC_SHOWER:150+10*n,AM_ACIDTERROR:200*n,BA_MUSICALSTRIKE:110+40*n,DC_THROWARROW:110+40*n,
+      NPC_BLEEDING2:100,AC_DOUBLE:100+10*(n-1),AC_SHOWER:150+10*n,AM_ACIDTERROR:200*n,BA_MUSICALSTRIKE:110+40*n,DC_THROWARROW:110+40*n,
       CG_ARROWVULCAN:500+100*n,CR_ACIDDEMONSTRATION:Math.floor((200*n+mob.Int+(game.stats.ext?.renewalDerived?.vit??game.stats.vit??0))/2),
       CR_SHIELDBOOMERANG:80*n,HW_NAPALMVULCAN:70*n,KN_SPEARBOOMERANG:100+50*n,MG_SOULSTRIKE:100,
       MO_EXTREMITYFIST:Math.min(500000,800+10*mob.Sp),NPC_ARROWSTORM:n>4?2000:1000,NPC_DARKPIERCING:100,

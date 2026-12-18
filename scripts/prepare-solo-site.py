@@ -2000,7 +2000,7 @@ function survivorRecordMvpHit(game,enemy,hit){
   const skill=survivorRenewal[hit.src];
   const events=enemy.survivorMvpEvents??={skills:new Map()};
   events.attacked=true;
-  const originalId={SM_BASH:5,MG_FIREWALL:18,MG_THUNDERSTORM:21,AL_HEAL:28,PR_MAGNUS:79,WZ_METEOR:83,WZ_JUPITEL:84,CR_ACIDDEMONSTRATION:490,WZ_STORMGUST:89,MO_EXTREMITYFIST:271,RK_DRAGONBREATH:2008}[skill?.key];
+  const originalId={SM_BASH:5,MG_FIREWALL:18,MG_THUNDERSTORM:21,AL_HEAL:28,PR_MAGNUS:79,WZ_METEOR:83,WZ_JUPITEL:84,CR_ACIDDEMONSTRATION:490,WZ_STORMGUST:89,AS_GRIMTOOTH:137,MO_EXTREMITYFIST:271,RK_DRAGONBREATH:2008}[skill?.key];
   if(originalId)events.skills.set(originalId,game.time);
   if(skill?.target==="Ground")events.groundAt=game.time;
   if(!skill?.magic&&survivorPhysicalRanged(hit.src))events.rangedAt=game.time;
@@ -2010,9 +2010,7 @@ function survivorMvpEffectiveDefender(game,enemy,monster){
   if(enemy.survivorMvpNpcAgiUntil>game.time&&Number.isFinite(stats?.flee))return {...stats,flee:stats.flee*2};
   return stats;
 }
-function survivorOriginalMvpBrain(enemy){
-  const id=survivorMonsterMapping[enemy.def.id];
-  if(!survivorMvpRows[id])return null;
+function survivorMvpNames(id){
   const names={
     MG_FIREBOLT:"火箭術",MG_COLDBOLT:"冰箭術",MG_LIGHTNINGBOLT:"雷擊術",CR_SHIELDCHARGE:"盾擊",NPC_GROUNDATTACK:"地屬性攻擊",NPC_WATERATTACK:"水屬性攻擊",
     MC_MAMMONITE:"金錢攻擊",SM_MAGNUM:"怒爆",SM_BASH:"狂擊",MG_FIREBALL:"火球術",MG_FROSTDIVER:"冰凍術",
@@ -2022,6 +2020,12 @@ function survivorOriginalMvpBrain(enemy){
     AL_HEAL:"治癒術",AL_INCAGI:"加速術",NPC_AGIUP:"敏捷提升",NPC_POWERUP:"爆氣",NPC_BLOODDRAIN:"吸血攻擊",WZ_STORMGUST:"暴風雪",
   };
   for(const r of survivorMvpRows[id])if(r.extra)names[r.key]=r.extra.name;
+  return names;
+}
+function survivorOriginalMvpBrain(enemy){
+  const id=survivorMonsterMapping[enemy.def.id];
+  if(!survivorMvpRows[id])return null;
+  const names=survivorMvpNames(id);
   const scheduler=new RenewalMvpScheduler(survivorMvpRows[id]??[],new Set(Object.keys(names)));
   const pillars=[];
   const heal=enemy.survivorHeal??={casts:0,readyAt:0,pendingAt:0};
@@ -2044,13 +2048,13 @@ function survivorOriginalMvpBrain(enemy){
     const distance=pos?Math.hypot(pos.x-enemy.x,pos.y-enemy.y):Infinity;
     const melee=distance<=survivorMonsterRange(enemy);
     const state=melee?"attack":id===1511||id===2362||distance>9*32?"idle":"chase";
-    const ally=r=>game.enemiesInRadius(enemy.x,enemy.y,(r.extra?.range??9)*32,true).find(m=>
+    const ally=r=>game.enemiesInRadius(enemy.x,enemy.y,(r.extra?.range||r.extra?.area||9)*32,true).find(m=>
       m!==enemy&&!m.dead&&!m.removed&&!m.def.boss&&m.hp>0&&
       (r.key==="AL_INCAGI"?!(m.survivorMvpAgiUntil>game.time):m.hp<m.maxHp*(r.condition==="friendhpltmaxrate"?Number(r.conditionValue):100)/100&&(m.mobHeals??0)<3));
     const row=scheduler.choose(game.time,{
       blocked:enemy.busyUntil>game.time||enemy.castLockUntil>game.time||enemy.stopped(game.time),
       hasTarget:!!target,state,hpRate:enemy.hp/enemy.maxHp,heal,warningSeconds:3,playerAttacked:enemy.survivorMvpEvents?.attacked,
-      contactOnly:r=>r.extra.range*32+enemy.def.radius<=survivorMonsterRange(enemy),
+      contactOnly:r=>(r.extra?r.extra.range*32+enemy.def.radius:fixedMvpAttack(r.key,r.level).range*32)<=survivorMonsterRange(enemy),
       inRange:r=>r.target==="friend"?!!ally(r):r.extra?(r.extra.self||r.target==="friend"||distance<=r.extra.range*32+enemy.def.radius):r.target==="self"||r.key==="NPC_EARTHQUAKE"||r.key==="WZ_FIREPILLAR"||
         distance<=(fixedMvpAttack(r.key,r.level)?.range??mvpDirectWeaponSkill(r.key,r.level)?.range??mvpBoltSkill(r.key,r.level)?.range??(r.key.startsWith("MG_")||r.key.startsWith("WZ_")?9:0))*32,
       reactive:r=>{

@@ -140,7 +140,7 @@ function survivorMobResolve(game,enemy,row,target,point,random){
     case "MG_SIGHT":enemy.mobSight=now+duration/1000;survivorMobReveal(game,enemy);return;
     case "HT_FREEZINGTRAP":return survivorMobTrap(game,enemy,row,random);
     case "AM_POTIONPITCHER":case "AL_HEAL":{
-      if(!target||target.dead||target.removed||target.def.boss||target.hp<=0||target.mobHeals>=3)return;
+      if(!target||target.dead||target.removed||(target.def.boss&&target!==enemy)||target.hp<=0||target.mobHeals>=3)return;
       let heal;
       if(key==="AM_POTIONPITCHER"){
         const vit=survivorOriginalMonster(target)?.Vit;

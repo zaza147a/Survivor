@@ -1077,6 +1077,41 @@
     "length": 0
    }
   },
+  "NPC_BLEEDING2": {
+   "2": {
+    "name": "出血攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   },
+   "5": {
+    "name": "出血攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   },
+   "3": {
+    "name": "出血攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   }
+  },
   "NPC_RANDOMATTACK": {
    "8": {
     "name": "隨機屬性攻擊",
@@ -1139,6 +1174,19 @@
     "hits": 1,
     "element": "Poison",
     "duration": 0,
+    "length": 0
+   }
+  },
+  "BS_ADRENALINE": {
+   "10": {
+    "name": "速度激發",
+    "kind": "weapon",
+    "self": true,
+    "range": 0,
+    "area": 0,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 150000,
     "length": 0
    }
   },
@@ -1230,6 +1278,32 @@
     "hits": 5,
     "element": "Ghost",
     "duration": 0,
+    "length": 0
+   }
+  },
+  "MG_SIGHT": {
+   "1": {
+    "name": "火狩",
+    "kind": "magic",
+    "self": true,
+    "range": 0,
+    "area": 3,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 10000,
+    "length": 0
+   }
+  },
+  "NPC_ATTRICHANGE": {
+   "1": {
+    "name": "屬性變更",
+    "kind": "magic",
+    "self": true,
+    "range": 0,
+    "area": 0,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 1800000,
     "length": 0
    }
   },
@@ -1410,6 +1484,19 @@
     "hits": 1,
     "element": "Poison",
     "duration": 3000,
+    "length": 0
+   }
+  },
+  "NPC_CHEAL": {
+   "5": {
+    "name": "團體治癒術",
+    "kind": "magic",
+    "self": true,
+    "range": 0,
+    "area": 11,
+    "hits": 1,
+    "element": "Holy",
+    "duration": 0,
     "length": 0
    }
   },

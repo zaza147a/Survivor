@@ -14,11 +14,11 @@ export class RenewalMvpScheduler {
       // A mobile boss only idles beyond nine cells, outside its spell range.
       // Permit its always-on idle projectile while approaching the player.
       const approach=context.state==="chase"&&r.state==="idle"&&r.condition==="always"&&
-        (r.key==="MG_FIREBALL"||r.key==="WZ_METEOR");
+        ["MG_FIREBALL","WZ_METEOR","MG_FROSTDIVER","AS_GRIMTOOTH","HT_CLAYMORETRAP","WZ_STORMGUST"].includes(r.key);
       // A chase cast with no range outside the normal attack radius
       // can only start at contact. Preserve the original roll and event.
-      const contact=r.extra&&r.state==="chase"&&context.state==="attack"&&context.contactOnly?.(r);
-      const counter=r.key==="ASC_BREAKER"&&r.state==="idle"&&r.condition==="longrangeattacked"&&context.state==="chase";
+      const contact=(r.extra||r.key==="SM_BASH")&&r.state==="chase"&&context.state==="attack"&&context.contactOnly?.(r);
+      const counter=["ASC_BREAKER","MG_FROSTDIVER","WZ_METEOR"].includes(r.key)&&r.state==="idle"&&r.condition==="longrangeattacked"&&context.state==="chase";
       if (!contact&&!counter&&!approach&&r.state!==context.state&&r.state!=="any") return false;
       if (r.condition==="attackpcge") return Number(r.conditionValue)===2&&context.playerAttacked===true;
       if (r.condition==="always") return true;
@@ -107,6 +107,7 @@ const fixedMvpAttacks = Object.freeze({
   "NPC_PULSESTRIKE:5": {kind:"weapon",element:"neutral",rate:500,hits:1,range:7,radius:224,selfArea:true},
   "NPC_PULSESTRIKE:3": {kind:"weapon",element:"neutral",rate:300,hits:1,range:7,radius:224,selfArea:true},
   // Pinned hellsjudgement.cpp adds 100% per level after the first.
+  "NPC_HELLJUDGEMENT:2": {kind:"weapon",element:"neutral",rate:200,hits:1,range:14,radius:448,selfArea:true},
   "NPC_HELLJUDGEMENT:4": {kind:"weapon",element:"neutral",rate:400,hits:1,range:14,radius:448,selfArea:true},
   "NPC_HELLJUDGEMENT:5": {kind:"weapon",element:"neutral",rate:500,hits:1,range:14,radius:448,selfArea:true},
   "NPC_HELLJUDGEMENT:10": {kind:"weapon",element:"neutral",rate:1000,hits:1,range:14,radius:448,selfArea:true},
@@ -210,7 +211,7 @@ export function mvpHitBonus(key,n){
     case "NPC_FIREATTACK":case "NPC_WATERATTACK":case "NPC_WINDATTACK":case "NPC_GROUNDATTACK":
     case "NPC_POISONATTACK":case "NPC_HOLYATTACK":case "NPC_DARKNESSATTACK":case "NPC_TELEKINESISATTACK":
     case "NPC_POISON":case "NPC_SILENCEATTACK":case "NPC_STUNATTACK":case "NPC_PETRIFYATTACK":
-    case "NPC_BLEEDING":case "NPC_CURSEATTACK":case "NPC_CHANGEUNDEAD":return 20;
+    case "NPC_BLEEDING2":case "NPC_BLEEDING":case "NPC_CURSEATTACK":case "NPC_CHANGEUNDEAD":return 20;
     default:return 0;
   }
 }
