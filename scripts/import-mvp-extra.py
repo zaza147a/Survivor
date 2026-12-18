@@ -28,7 +28,7 @@ WZ_FROSTNOVA:霜凍之術 WZ_HEAVENDRIVE:崩裂術 WZ_JUPITEL:雷鳴術 WZ_QUAGM
 NPC_WIDESIGHT:廣域火狩 NPC_MENTALBREAKER:精神破壞 NPC_ARMORBRAKE:破甲攻擊 NPC_SHIELDBRAKE:破盾攻擊 NPC_HELMBRAKE:破盔攻擊
 """.split())
 names.update(dict(pair.split(":") for pair in """
-NPC_ATTRICHANGE:屬性變更 MG_SIGHT:火狩 BS_ADRENALINE:速度激發 NPC_BLEEDING2:出血攻擊 NPC_CHEAL:團體治癒術
+MO_BALKYOUNG:氣爆散 NPC_IGNITIONBREAK:致命爆裂 NPC_ATTRICHANGE:屬性變更 MG_SIGHT:火狩 BS_ADRENALINE:速度激發 NPC_BLEEDING2:出血攻擊 NPC_CHEAL:團體治癒術
 AC_DOUBLE:二連矢
 AC_SHOWER:箭雨
 AM_ACIDTERROR:強酸攻擊
@@ -101,6 +101,9 @@ for rows in catalog["monsters"].values():
             layout += 1
         if key in ("NPC_GRANDDARKNESS","CR_GRANDCROSS"):
             layout = 4
+        if key=="MO_BALKYOUNG":
+            # Secondary targets only receive knockback and stun, both disabled.
+            splash=0
         if key=="MG_SOULSTRIKE":
             hits=(lv+1)//2
         if key in ("NPC_PSYCHIC_WAVE","NPC_MAGMA_ERUPTION","HT_CLAYMORETRAP","NPC_STORMGUST2"):

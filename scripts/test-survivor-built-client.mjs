@@ -3863,7 +3863,7 @@ function verifyExpeditionFinales() {
     const rows=q.survivorMvpRows[original.Id].filter(row=>!row.policy.startsWith("disabled"));
     assert.equal(rows.length>0,![21980,21996].includes(original.Id),boss.def.id);
     assert.ok(rows.every(r=>!["NPC_ALLHEAL","PR_SANCTUARY","PR_KYRIE","CR_AUTOGUARD","CR_REFLECTSHIELD"].includes(r.key)));
-    assert.equal(rows.some(r=>r.key==="AL_HEAL"),[1190,1511,1649,1779,1874,2165,2238,3741,3758,20273,20277,20520,21395].includes(original.Id));
+    assert.equal(rows.some(r=>r.key==="AL_HEAL"),[1190,1511,1649,1779,1874,2165,2235,2238,3741,3758,20273,20277,20520,21395].includes(original.Id));
     audited.add(original.Id);
   }
   for(const id of ["goblin_camp","goblin_throne","prt_castle","sunken_story"]){

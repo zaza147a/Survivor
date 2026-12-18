@@ -12,10 +12,32 @@
     "element": "Weapon",
     "duration": 0,
     "length": 0
+   },
+   "1": {
+    "name": "破甲攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 2,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
    }
   },
   "NPC_SHIELDBRAKE": {
    "10": {
+    "name": "破盾攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 2,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   },
+   "5": {
     "name": "破盾攻擊",
     "kind": "weapon",
     "self": false,
@@ -378,6 +400,17 @@
     "length": 0
    },
    "9": {
+    "name": "破盔攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 2,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   },
+   "1": {
     "name": "破盔攻擊",
     "kind": "weapon",
     "self": false,
@@ -770,6 +803,17 @@
     "element": "Holy",
     "duration": 0,
     "length": 0
+   },
+   "5": {
+    "name": "聖十字攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 2,
+    "area": 0,
+    "hits": -2,
+    "element": "Holy",
+    "duration": 0,
+    "length": 0
    }
   },
   "NPC_DARKNESSATTACK": {
@@ -886,6 +930,17 @@
     "self": true,
     "range": 0,
     "area": 5,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   },
+   "10": {
+    "name": "吸血之觸",
+    "kind": "weapon",
+    "self": true,
+    "range": 0,
+    "area": 13,
     "hits": 1,
     "element": "Neutral",
     "duration": 0,
@@ -1112,6 +1167,19 @@
     "length": 0
    }
   },
+  "NPC_CHANGEFIRE": {
+   "1": {
+    "name": "火屬性轉換",
+    "kind": "magic",
+    "self": true,
+    "range": 0,
+    "area": 0,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 1800000,
+    "length": 0
+   }
+  },
   "NPC_RANDOMATTACK": {
    "8": {
     "name": "隨機屬性攻擊",
@@ -1148,19 +1216,6 @@
     "hits": 1,
     "element": "Weapon",
     "duration": 0,
-    "length": 0
-   }
-  },
-  "NPC_CHANGEFIRE": {
-   "1": {
-    "name": "火屬性轉換",
-    "kind": "magic",
-    "self": true,
-    "range": 0,
-    "area": 0,
-    "hits": 1,
-    "element": "Fire",
-    "duration": 1800000,
     "length": 0
    }
   },
@@ -1409,6 +1464,19 @@
     "length": 0
    }
   },
+  "MO_BALKYOUNG": {
+   "10": {
+    "name": "氣爆散",
+    "kind": "weapon",
+    "self": false,
+    "range": 1,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
   "RG_BACKSTAP": {
    "10": {
     "name": "背刺",
@@ -1586,6 +1654,19 @@
     "hits": 1,
     "element": "Fire",
     "duration": 10000,
+    "length": 0
+   }
+  },
+  "NPC_IGNITIONBREAK": {
+   "5": {
+    "name": "致命爆裂",
+    "kind": "weapon",
+    "self": true,
+    "range": 0,
+    "area": 5,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 0,
     "length": 0
    }
   },

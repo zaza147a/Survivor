@@ -32,7 +32,9 @@ function survivorMvpExtra(game,enemy,row,pos,friend,warn,strike,alive,warning){
     if(k==="NPC_MAGMA_ERUPTION"&&i>0)return strike(1,"fire","magic",{area:true,damageForRoll:()=>1000*n,ignoreMdef:true});
     if(k==="NPC_DARKBREATH"&&ge()>=.5)return;
     const mob=survivorOriginalMonster(enemy);
+    const cells=Math.floor((Math.max(Math.abs(game.player.x-x),Math.abs(game.player.y-y))+16)/32);
     const rates={
+      MO_BALKYOUNG:800,NPC_IGNITIONBREAK:500*n+(cells<2?500:cells<4?250:0),
       NPC_BLEEDING2:100,AC_DOUBLE:100+10*(n-1),AC_SHOWER:150+10*n,AM_ACIDTERROR:200*n,BA_MUSICALSTRIKE:110+40*n,DC_THROWARROW:110+40*n,
       CG_ARROWVULCAN:500+100*n,CR_ACIDDEMONSTRATION:Math.floor((200*n+mob.Int+(game.stats.ext?.renewalDerived?.vit??game.stats.vit??0))/2),
       CR_SHIELDBOOMERANG:80*n,HW_NAPALMVULCAN:70*n,KN_SPEARBOOMERANG:100+50*n,MG_SOULSTRIKE:100,

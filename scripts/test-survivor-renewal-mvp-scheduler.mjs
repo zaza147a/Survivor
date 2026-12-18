@@ -203,3 +203,21 @@ assert.deepEqual(mvpBands("NPC_HELLJUDGEMENT",14),[[0,29,29]]);
 assert.equal(mvpBands("MG_FIREBOLT",0),null);
 assert.equal(fixedMvpAttack("MG_THUNDERSTORM",9).radius,64);
 assert.equal(fixedMvpAttack("MG_FIREBALL",43).radius,96);
+
+// Exercise the actual cast, not just the coefficient table.
+{
+ const cast=new Function("survivorOriginalMonster","mvpLevelRatio","mvpBands",
+   readFileSync(new URL("./survivor-mvp-extra.js",import.meta.url),"utf8")+";return survivorMvpExtra")(
+   ()=>({Level:189}),mvpLevelRatio,mvpBands);
+ const key="NPC_IGNITIONBREAK",level=5;
+ const row={key,level,extra:extra.profiles[key][level]};
+ for(const [cells,mult] of [[0,30],[1,30],[2,27.5],[3,27.5],[4,25],[5,25]]){
+   const player={x:cells*32,y:0},hits=[];
+   cast({player,stats:{}},{x:0,y:0},row,player,null,(x,y,r,ms,fx,go,end,box)=>{
+     assert.equal(ms,3000);
+     assert.deepEqual(box,[0,11,11]);
+     go();
+   },(ratio,element,kind)=>hits.push([ratio,element,kind]),()=>true,3000);
+   assert.deepEqual(hits,[[mult,"fire","weapon"]]);
+ }
+}

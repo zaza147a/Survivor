@@ -6156,6 +6156,298 @@
           }
         ]
       }
+    },
+    "162": {
+      "Name": "NPC_CHANGEWATER",
+      "Description": "Water Attribute Change",
+      "MaxLevel": 1,
+      "Type": "Magic",
+      "TargetType": "Self",
+      "DamageFlags": {
+        "NoDamage": true
+      },
+      "Flags": {
+        "IsNpc": true
+      },
+      "HitCount": 1,
+      "Element": "Water",
+      "Duration1": 1800000,
+      "Status": "ElementalChange"
+    },
+    "673": {
+      "Name": "NPC_CRITICALWOUND",
+      "Description": "Critical Wounds",
+      "MaxLevel": 5,
+      "Type": "Weapon",
+      "TargetType": "Attack",
+      "Flags": {
+        "IsNpc": true
+      },
+      "Range": -7,
+      "Hit": "Single",
+      "HitCount": 1,
+      "Element": "Weapon",
+      "Duration2": 30000,
+      "Status": "CriticalWound"
+    },
+    "159": {
+      "Name": "NPC_MENTALBREAKER",
+      "Description": "Spirit Destruction",
+      "MaxLevel": 5,
+      "Type": "Weapon",
+      "TargetType": "Attack",
+      "Flags": {
+        "IsNpc": true
+      },
+      "Range": -7,
+      "Hit": "Single",
+      "HitCount": 1,
+      "Element": "Ghost"
+    },
+    "161": {
+      "Name": "NPC_ATTRICHANGE",
+      "Description": "Attribute Change",
+      "MaxLevel": 1,
+      "Type": "Magic",
+      "TargetType": "Self",
+      "DamageFlags": {
+        "NoDamage": true
+      },
+      "Flags": {
+        "IsNpc": true
+      },
+      "HitCount": 1,
+      "Duration1": 1800000,
+      "Status": "ElementalChange"
+    },
+    "1016": {
+      "Name": "MO_BALKYOUNG",
+      "Description": "Ki Explosion",
+      "MaxLevel": 1,
+      "Type": "Weapon",
+      "TargetType": "Attack",
+      "DamageFlags": {
+        "Splash": true
+      },
+      "Flags": {
+        "IsQuest": true
+      },
+      "Range": -1,
+      "Hit": "Single",
+      "HitCount": 1,
+      "Element": "Weapon",
+      "SplashArea": 1,
+      "Knockback": 5,
+      "AfterCastActDelay": 2000,
+      "Duration2": 4500,
+      "Requires": {
+        "HpCost": 200,
+        "SpCost": 40
+      },
+      "Status": "Stun"
+    },
+    "189": {
+      "Name": "NPC_HOLYATTACK",
+      "Description": "Holy Attribute Attack",
+      "MaxLevel": 10,
+      "Type": "Weapon",
+      "TargetType": "Attack",
+      "Flags": {
+        "IsNpc": true
+      },
+      "Range": -7,
+      "Hit": "Single",
+      "HitCount": 1,
+      "Element": "Holy"
+    },
+    "176": {
+      "Name": "NPC_POISON",
+      "Description": "Poison Attack",
+      "MaxLevel": 5,
+      "Type": "Weapon",
+      "TargetType": "Attack",
+      "Flags": {
+        "IsNpc": true
+      },
+      "Range": -7,
+      "Hit": "Single",
+      "HitCount": 1,
+      "Element": "Weapon",
+      "Duration2": 18000,
+      "Status": "Poison"
+    },
+    "345": {
+      "Name": "NPC_HELMBRAKE",
+      "Description": "Break helm",
+      "MaxLevel": 10,
+      "Type": "Weapon",
+      "TargetType": "Attack",
+      "Flags": {
+        "IsNpc": true
+      },
+      "Range": -2,
+      "Hit": "Single",
+      "HitCount": 1,
+      "Element": "Weapon"
+    },
+    "165": {
+      "Name": "NPC_CHANGEWIND",
+      "Description": "Wind Attribute Change",
+      "MaxLevel": 1,
+      "Type": "Magic",
+      "TargetType": "Self",
+      "DamageFlags": {
+        "NoDamage": true
+      },
+      "Flags": {
+        "IsNpc": true
+      },
+      "HitCount": 1,
+      "Element": "Wind",
+      "Duration1": 1800000,
+      "Status": "ElementalChange"
+    },
+    "679": {
+      "Name": "NPC_VAMPIRE_GIFT",
+      "Description": "Vampire Gift",
+      "MaxLevel": 10,
+      "Type": "Weapon",
+      "TargetType": "Self",
+      "DamageFlags": {
+        "Splash": true
+      },
+      "Flags": {
+        "IsNpc": true,
+        "ShowScale": true
+      },
+      "Hit": "Single",
+      "HitCount": 1,
+      "SplashArea": [
+        {
+          "Level": 1,
+          "Area": 5
+        },
+        {
+          "Level": 2,
+          "Area": 7
+        },
+        {
+          "Level": 3,
+          "Area": 9
+        },
+        {
+          "Level": 4,
+          "Area": 11
+        },
+        {
+          "Level": 5,
+          "Area": 13
+        },
+        {
+          "Level": 6,
+          "Area": 13
+        },
+        {
+          "Level": 7,
+          "Area": 13
+        },
+        {
+          "Level": 8,
+          "Area": 13
+        },
+        {
+          "Level": 9,
+          "Area": 13
+        },
+        {
+          "Level": 10,
+          "Area": 13
+        }
+      ]
+    },
+    "740": {
+      "Name": "NPC_IGNITIONBREAK",
+      "Description": "Ignition Break",
+      "MaxLevel": 5,
+      "Type": "Weapon",
+      "TargetType": "Self",
+      "DamageFlags": {
+        "Splash": true
+      },
+      "Flags": {
+        "IsNpc": true,
+        "ShowScale": true
+      },
+      "Hit": "Single",
+      "HitCount": 1,
+      "Element": "Fire",
+      "SplashArea": 5
+    },
+    "253": {
+      "Name": "CR_HOLYCROSS",
+      "Description": "Holy Cross",
+      "MaxLevel": 10,
+      "Type": "Weapon",
+      "TargetType": "Attack",
+      "Flags": {
+        "TargetTrap": true
+      },
+      "Range": -2,
+      "Hit": "Multi_Hit",
+      "HitCount": -2,
+      "Element": "Holy",
+      "CopyFlags": {
+        "Skill": {
+          "Plagiarism": true,
+          "Reproduce": true
+        }
+      },
+      "Duration2": 18000,
+      "Requires": {
+        "SpCost": [
+          {
+            "Level": 1,
+            "Amount": 11
+          },
+          {
+            "Level": 2,
+            "Amount": 12
+          },
+          {
+            "Level": 3,
+            "Amount": 13
+          },
+          {
+            "Level": 4,
+            "Amount": 14
+          },
+          {
+            "Level": 5,
+            "Amount": 15
+          },
+          {
+            "Level": 6,
+            "Amount": 16
+          },
+          {
+            "Level": 7,
+            "Amount": 17
+          },
+          {
+            "Level": 8,
+            "Amount": 18
+          },
+          {
+            "Level": 9,
+            "Amount": 19
+          },
+          {
+            "Level": 10,
+            "Amount": 20
+          }
+        ]
+      },
+      "Status": "Blind"
     }
   }
 }

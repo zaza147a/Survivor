@@ -29956,6 +29956,102 @@
         "emotion": "",
         "chat": "",
         "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 164,
+        "key": "NPC_CHANGEFIRE",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 60000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "50",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 162,
+        "key": "NPC_CHANGEWATER",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 60000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "20",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 673,
+        "key": "NPC_CRITICALWOUND",
+        "state": "attack",
+        "level": 2,
+        "rate": 500,
+        "castMs": 0,
+        "delayMs": 5000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 170,
+        "key": "NPC_CRITICALSLASH",
+        "state": "attack",
+        "level": 1,
+        "rate": 2000,
+        "castMs": 0,
+        "delayMs": 1000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
       }
     ],
     "1779": [
@@ -30556,6 +30652,30 @@
         "emotion": "",
         "chat": "",
         "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 673,
+        "key": "NPC_CRITICALWOUND",
+        "state": "attack",
+        "level": 3,
+        "rate": 4000,
+        "castMs": 0,
+        "delayMs": 50000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
       }
     ],
     "3758": [
@@ -37225,6 +37345,126 @@
         "emotion": "9",
         "chat": "",
         "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 28,
+        "key": "AL_HEAL",
+        "state": "attack",
+        "level": 7,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 1000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "10",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 164,
+        "key": "NPC_CHANGEFIRE",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 60000000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "70",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 167,
+        "key": "NPC_CHANGEHOLY",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 60000000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "40",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 169,
+        "key": "NPC_CHANGETELEKINESIS",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 60000000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "10",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 28,
+        "key": "AL_HEAL",
+        "state": "idle",
+        "level": 7,
+        "rate": 3000,
+        "castMs": 0,
+        "delayMs": 1500,
+        "cancelable": true,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "99",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect",
+        "source": "Divine Pride"
       }
     ],
     "2236": [
@@ -37894,6 +38134,126 @@
         "emotion": "",
         "chat": "",
         "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 350,
+        "key": "NPC_AGIUP",
+        "state": "attack",
+        "level": 5,
+        "rate": 2000,
+        "castMs": 0,
+        "delayMs": 100000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 350,
+        "key": "NPC_AGIUP",
+        "state": "attack",
+        "level": 5,
+        "rate": 2000,
+        "castMs": 0,
+        "delayMs": 25000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "30",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 164,
+        "key": "NPC_CHANGEFIRE",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 60000000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "70",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 167,
+        "key": "NPC_CHANGEHOLY",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 60000000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "40",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 169,
+        "key": "NPC_CHANGETELEKINESIS",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 60000000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "10",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
       }
     ],
     "2237": [
@@ -39000,6 +39360,126 @@
         "emotion": "",
         "chat": "",
         "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 159,
+        "key": "NPC_MENTALBREAKER",
+        "state": "attack",
+        "level": 5,
+        "rate": 2000,
+        "castMs": 0,
+        "delayMs": 5000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 159,
+        "key": "NPC_MENTALBREAKER",
+        "state": "chase",
+        "level": 5,
+        "rate": 2000,
+        "castMs": 0,
+        "delayMs": 5000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 161,
+        "key": "NPC_ATTRICHANGE",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 6000000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "70",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 167,
+        "key": "NPC_CHANGEHOLY",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 6000000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "40",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 169,
+        "key": "NPC_CHANGETELEKINESIS",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 6000000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "10",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
       }
     ],
     "2238": [
@@ -39669,6 +40149,222 @@
         "emotion": "",
         "chat": "",
         "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 1016,
+        "key": "MO_BALKYOUNG",
+        "state": "attack",
+        "level": 10,
+        "rate": 100,
+        "castMs": 0,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 349,
+        "key": "NPC_POWERUP",
+        "state": "attack",
+        "level": 1,
+        "rate": 2000,
+        "castMs": 0,
+        "delayMs": 100000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 349,
+        "key": "NPC_POWERUP",
+        "state": "attack",
+        "level": 1,
+        "rate": 2000,
+        "castMs": 0,
+        "delayMs": 25000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "30",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 350,
+        "key": "NPC_AGIUP",
+        "state": "attack",
+        "level": 5,
+        "rate": 2000,
+        "castMs": 0,
+        "delayMs": 100000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 350,
+        "key": "NPC_AGIUP",
+        "state": "attack",
+        "level": 5,
+        "rate": 2000,
+        "castMs": 0,
+        "delayMs": 25000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "30",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 189,
+        "key": "NPC_HOLYATTACK",
+        "state": "attack",
+        "level": 10,
+        "rate": 1000,
+        "castMs": 0,
+        "delayMs": 5000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 162,
+        "key": "NPC_CHANGEWATER",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 6000000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "70",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 167,
+        "key": "NPC_CHANGEHOLY",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 6000000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "40",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 169,
+        "key": "NPC_CHANGETELEKINESIS",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 6000000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "10",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
       }
     ],
     "2239": [
@@ -40430,6 +41126,174 @@
         "emotion": "",
         "chat": "",
         "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 176,
+        "key": "NPC_POISON",
+        "state": "attack",
+        "level": 5,
+        "rate": 1000,
+        "castMs": 0,
+        "delayMs": 10000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 345,
+        "key": "NPC_HELMBRAKE",
+        "state": "attack",
+        "level": 1,
+        "rate": 500,
+        "castMs": 0,
+        "delayMs": 2000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "90",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 346,
+        "key": "NPC_SHIELDBRAKE",
+        "state": "attack",
+        "level": 5,
+        "rate": 500,
+        "castMs": 0,
+        "delayMs": 20000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "70",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 344,
+        "key": "NPC_ARMORBRAKE",
+        "state": "attack",
+        "level": 1,
+        "rate": 500,
+        "castMs": 0,
+        "delayMs": 20000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "50",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 165,
+        "key": "NPC_CHANGEWIND",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 6000000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "70",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 167,
+        "key": "NPC_CHANGEHOLY",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 6000000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "40",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 169,
+        "key": "NPC_CHANGETELEKINESIS",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 6000000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "10",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
       }
     ],
     "2240": [
@@ -41076,6 +41940,78 @@
         "emotion": "",
         "chat": "",
         "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 162,
+        "key": "NPC_CHANGEWATER",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 6000000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "70",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 167,
+        "key": "NPC_CHANGEHOLY",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 6000000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "40",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 169,
+        "key": "NPC_CHANGETELEKINESIS",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 6000000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "10",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
       }
     ],
     "2241": [
@@ -41722,6 +42658,30 @@
         "emotion": "",
         "chat": "",
         "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 679,
+        "key": "NPC_VAMPIRE_GIFT",
+        "state": "attack",
+        "level": 10,
+        "rate": 10000,
+        "castMs": 1000,
+        "delayMs": 10000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "70",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
       }
     ],
     "3220": [
@@ -44724,6 +45684,30 @@
         "emotion": "",
         "chat": "",
         "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 740,
+        "key": "NPC_IGNITIONBREAK",
+        "state": "attack",
+        "level": 5,
+        "rate": 2000,
+        "castMs": 500,
+        "delayMs": 30000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
       }
     ],
     "3240": [
@@ -45209,6 +46193,54 @@
         "emotion": "",
         "chat": "",
         "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 59,
+        "key": "KN_SPEARBOOMERANG",
+        "state": "idle",
+        "level": 5,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 2000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
+      },
+      {
+        "skillId": 253,
+        "key": "CR_HOLYCROSS",
+        "state": "attack",
+        "level": 5,
+        "rate": 1000,
+        "castMs": 0,
+        "delayMs": 10000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
       }
     ],
     "3241": [
@@ -47565,6 +48597,30 @@
         "emotion": "",
         "chat": "",
         "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 85,
+        "key": "WZ_VERMILION",
+        "state": "attack",
+        "level": 10,
+        "rate": 1500,
+        "castMs": 1500,
+        "delayMs": 10000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented",
+        "source": "Divine Pride"
       }
     ],
     "3246": [
@@ -48027,6 +49083,30 @@
         "emotion": "",
         "chat": "",
         "policy": "disabled-survivor-status"
+      },
+      {
+        "skillId": 171,
+        "key": "NPC_COMBOATTACK",
+        "state": "attack",
+        "level": 10,
+        "rate": 800,
+        "castMs": 0,
+        "delayMs": 15000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect",
+        "source": "Divine Pride"
       }
     ],
     "3505": [
@@ -48721,6 +49801,30 @@
         "emotion": "",
         "chat": "",
         "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 661,
+        "key": "NPC_PULSESTRIKE",
+        "state": "attack",
+        "level": 2,
+        "rate": 2000,
+        "castMs": 0,
+        "delayMs": 30000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "20",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect",
+        "source": "Divine Pride"
       }
     ],
     "20260": [
@@ -50691,6 +51795,20 @@
   },
   "supplemental": {
     "3505": "https://www.divine-pride.net/database/monster/3505",
-    "20520": "https://www.divine-pride.net/database/monster/20520"
+    "20520": "https://www.divine-pride.net/database/monster/20520",
+    "1373": "https://www.divine-pride.net/database/monster/1373",
+    "1779": "https://www.divine-pride.net/database/monster/1779",
+    "2235": "https://www.divine-pride.net/database/monster/2235",
+    "2236": "https://www.divine-pride.net/database/monster/2236",
+    "2237": "https://www.divine-pride.net/database/monster/2237",
+    "2238": "https://www.divine-pride.net/database/monster/2238",
+    "2239": "https://www.divine-pride.net/database/monster/2239",
+    "2240": "https://www.divine-pride.net/database/monster/2240",
+    "2241": "https://www.divine-pride.net/database/monster/2241",
+    "3225": "https://www.divine-pride.net/database/monster/3225",
+    "3240": "https://www.divine-pride.net/database/monster/3240",
+    "3245": "https://www.divine-pride.net/database/monster/3245",
+    "3246": "https://www.divine-pride.net/database/monster/3246",
+    "2165": "https://www.divine-pride.net/database/monster/2165"
   }
 }

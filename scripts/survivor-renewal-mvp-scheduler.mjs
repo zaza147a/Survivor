@@ -105,6 +105,7 @@ const fixedMvpAttacks = Object.freeze({
   "MG_FROSTDIVER:40": {kind:"magic",element:"water",rate:500,hits:1,range:9,radius:32},
 
   "NPC_PULSESTRIKE:5": {kind:"weapon",element:"neutral",rate:500,hits:1,range:7,radius:224,selfArea:true},
+  "NPC_PULSESTRIKE:2": {kind:"weapon",element:"neutral",rate:200,hits:1,range:7,radius:224,selfArea:true},
   "NPC_PULSESTRIKE:3": {kind:"weapon",element:"neutral",rate:300,hits:1,range:7,radius:224,selfArea:true},
   // Pinned hellsjudgement.cpp adds 100% per level after the first.
   "NPC_HELLJUDGEMENT:2": {kind:"weapon",element:"neutral",rate:200,hits:1,range:14,radius:448,selfArea:true},
