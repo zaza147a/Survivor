@@ -45,7 +45,10 @@ const requiredSounds={
 };
 mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
-const page=await browser.newPage({viewport:{width:1280,height:900},locale:'zh-TW'});
+const mobilePerf=process.env.SURVIVOR_MOBILE_PERF==="1";
+const page=await browser.newPage({...(mobilePerf?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1280,height:900}}),locale:'zh-TW'});
+const cdp=mobilePerf?await page.context().newCDPSession(page):null;
+const heaps=[];
 // Software WebGL can delay even DOM reads while a large effect is rendering.
 page.setDefaultTimeout(90000);
 // Observe requests and Web Audio playback in Chromium without changing the preview.
@@ -219,6 +222,19 @@ try{
    const meterStarted=Date.now();
    await page.waitForFunction(()=>document.querySelector('#survivor-preview-meter')?.textContent.includes('HP'),{},{timeout:90000});
    const meterReadyMs=Date.now()-meterStarted;
+   if(mobilePerf){
+     const sample=await page.evaluate(()=>new Promise(resolve=>{
+       let count=0;const start=performance.now();
+       function draw(t){
+         count++;
+         if(t-start<5000)return requestAnimationFrame(draw);
+         resolve({frames:count,fps:Math.round(10000*count/(t-start))/10});
+       }
+       requestAnimationFrame(draw);
+     }));
+     console.log("MOBILE_RENDER",id,meterReadyMs,JSON.stringify(sample));
+     assert.ok(sample.frames>1&&!page.isClosed());
+   }
    assert.match(await page.locator('#survivor-preview-meter').textContent(), /^本局等級 \d+\s+傷害 [\d,]+\s+HP \d+$/u);
    phase='combat';
    if(focusedIds.length && ['attack','native','blessing','energyCoat','heal'].includes(catalog[id].kind)) {
@@ -270,6 +286,13 @@ try{
    await page.locator('#survivor-preview-back').click({timeout:90000});
    await panel.waitFor({state:'visible',timeout:90000});
    await dock.waitFor({state:'hidden',timeout:90000});
+   if(mobilePerf){
+     await cdp.send("HeapProfiler.collectGarbage");
+     const {usedSize}=await cdp.send("Runtime.getHeapUsage");
+     heaps.push(usedSize);
+     console.log("MOBILE_HEAP_AFTER_EXIT",id,Math.round(usedSize/1048576));
+     assert.ok(usedSize<heaps[0]+64*1048576,"retained JS heap grew by 64 MiB");
+   }
    const activeHandlers=await dock.evaluate(element=>
      [...element.querySelectorAll('button, select')]
        .filter(control=>control.onclick||control.onchange)

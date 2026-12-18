@@ -1818,6 +1818,7 @@ function verifyStartingCombatAndMonsterStats() {
       assert.deepEqual(wallet.mvpPity,{1086:0,1115:9});
       assert.equal(settle([bug]).mvpPity[1086],1);
       assert.equal(settle([bug],[4128]).mvpPity[1086],0);
+      assert.equal(q.Pt().cards[4128],2);
       const bosses=new Set(Object.values(wiki.maps).flatMap(m=>m.finals.filter(r=>r.kind==="mvp").map(r=>r.id)));
       const missing=[];
       for(const id of bosses){
@@ -1833,8 +1834,8 @@ function verifyStartingCombatAndMonsterStats() {
         assert.equal(settle([id]).mvpPity[info.id],1,id);
         assert.equal(settle([id],[info.card]).mvpPity[info.id],0,id);
       }
+      assert.deepEqual(missing.sort(),["b_novice","b_supernovice","morocc_"]);
       console.log("PITY_OK",bosses.size,missing.length,JSON.stringify(missing));
-      assert.equal(q.Pt().cards[4128],2);
     }finally{Object.assign(q.ds,original);delete q.ds.length;delete q.ds.key}
     console.log("Verified dual-slot gear, refine eligibility, save transfer and card sockets:",openGear.length,openCards.size);
   }
@@ -2532,7 +2533,7 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  const game=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:"prt_fild08",finalId:"poring"}},events,"prontera");
  if(upperJob==="biolo"){game.charExp=new q.Iw(c);game.charExp.upperAP=100}
  game.spawnHold=true;game.god=true;game.expNext=1e12;
- game.walk.impactClear=game.walk.lineClear=game.walk.walkable=()=>true;
+ game.walk.lineClear=game.walk.walkable=()=>true;
  const enemy=game.spawnEnemy("lunatic",game.mobHp,false,{x:game.player.x+25,y:game.player.y});enemy.hp=enemy.maxHp=1e9;
  const actions=[],commit=game.survivorCommitAttack;const intervals=[];
  game.survivorCommitAttack=w=>{
@@ -2861,7 +2862,7 @@ function verifyRunPaceAndEnemySwings(){
    const c=q.survivorPreviewCharacter("swordsman");c.level=99;
    const game=new q.Is(app,q.Oc(c),{},{...q.yg(c),survivorExpeditionVersion:1,survivorExpedition:{sourceId:"prt_fild08",finalId:"poring"}},events,"prontera");
    game.spawnHold=true;game.god=true;game.expNext=1e12;
-   game.walk.lineClear=game.walk.walkable=()=>true;
+   game.walk.impactClear=game.walk.lineClear=game.walk.walkable=()=>true;
    return game;
  };
  const ids=new Set(Object.keys(q.pt).flatMap(stage=>q.supportsTimedSoloExpedition(q.pt[stage])?q.survivorReadyMaps(stage).flatMap(m=>[...m.monsters.map(r=>r.id),...m.mvps,...q.sourceMapFinalCandidates(m).map(r=>r.id)]):[]));
@@ -3105,7 +3106,9 @@ function verifyRunPaceAndEnemySwings(){
  }
 }
 if(process.env.SURVIVOR_BUILT_SCOPE==="clear"){
-  q.setChestUi({preferences:{mode:"smart",autoCards:false,skillRules:{},chestRules:{},skillPriority:{},chestPriority:{}}});
+  const mode=process.env.SURVIVOR_AFK_MODE??"smart";
+  assert.ok(["smart","hunt"].includes(mode));
+  q.setChestUi({preferences:{mode,autoCards:false,skillRules:{},chestRules:{},skillPriority:{},chestPriority:{}}});
   const results=[];
   for(const map of Object.values(wiki.maps)){
     if(process.env.MAP_FILTER&&!new RegExp(process.env.MAP_FILTER).test(map.code))continue;
@@ -3120,7 +3123,7 @@ if(process.env.SURVIVOR_BUILT_SCOPE==="clear"){
     }
     c.inventory=[{itemId:18130,uid:"bow",quality:5,refine:20,cards:[4094,4126],owner:c.id}];
     c.equipped={weapon:"bow"};
-    const result={code:map.code,final:map.finals[0].id};
+    const result={mode,code:map.code,final:map.finals[0].id};
     const options={sourceId:map.code,finalId:result.final};
     let choose=null;
     const listener=Object.assign(Object.create(events),{
@@ -3152,9 +3155,26 @@ if(process.env.SURVIVOR_BUILT_SCOPE==="clear"){
         game.nextEliteAt=600;
       }
       const attack=game.survivorCommitAttack;result.count={};game.survivorCommitAttack=w=>{result.count[w.id]=(result.count[w.id]??0)+1;attack(w)};
+      let probe={x:game.player.x,y:game.player.y,kills:0,time:0},stalled=0,travel=0;
       for(let i=0;i<(game.god?48000:18000)&&result.won===undefined;i++){
         if(choose){const next=choose;choose=null;next();}
-        else {if(game.closeAt>=0)game.finishLoot();game.tick(.05)}
+        else {
+          if(game.closeAt>=0)game.finishLoot();
+          game.tick(.05);
+          if(process.env.SURVIVOR_AFK_MODE&&game.time-probe.time>=5){
+            const {x,y}=game.player;
+            assert.ok(game.walk.walkable(x,y),map.code+" outside terrain");
+            const distance=Math.hypot(x-probe.x,y-probe.y);
+            travel+=distance;
+            stalled=distance<5&&game.kills===probe.kills&&game.enemies.some(e=>!e.dead&&e.hp>0)?stalled+1:0;
+            assert.ok(stalled<6,map.code+" stuck with live enemies for 30s at "+[x,y]);
+            probe={x,y,kills:game.kills,time:game.time};
+          }
+        }
+      }
+      if(process.env.SURVIVOR_AFK_MODE){
+        console.log("AFK_RUN",mode,map.code,game.time,game.kills,Math.round(travel));
+        assert.ok(game.time>=600&&game.kills>0&&travel>100,map.code);
       }
       Object.assign(result,{time:game.time,state:game.state,hp:game.hp,kills:game.kills,boss:game.bosses[0]?.hp});
       console.log("CLEAR",JSON.stringify(result));
