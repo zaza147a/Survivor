@@ -26806,24 +26806,6 @@
     ],
     "20262": [
       {
-        "key": "AL_HEAL",
-        "kind": "support",
-        "state": "idle",
-        "level": 9,
-        "rate": 5000,
-        "cast": 0,
-        "delay": 1500,
-        "cancel": true,
-        "target": "friend",
-        "condition": "mystatuson",
-        "threshold": "0",
-        "range": 9,
-        "element": "Holy",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 0
-      },
-      {
         "key": "TF_HIDING",
         "kind": "support",
         "state": "chase",
@@ -37707,7 +37689,11 @@
       ],
       [
         "AS_GRIMTOOTH",
-        "pending-original-effect"
+        "unavailable-trigger"
+      ],
+      [
+        "AL_HEAL",
+        "unavailable-trigger"
       ],
       [
         "AL_TELEPORT",

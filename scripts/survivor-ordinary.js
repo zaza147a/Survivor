@@ -258,9 +258,10 @@ function survivorMobTurn(game,enemy,distance,inReach,random=ge){
       survivorMobResolve(game,enemy,row,target,point,random);
       if(key==="TF_HIDING"){
         const heal=rows.find(r=>["AL_HEAL","AM_POTIONPITCHER"].includes(r.key)&&r.condition==="mystatuson"&&r.threshold==="hiding");
-        if(heal&&!(ready[heal.key]>game.time)&&enemy.hp<enemy.maxHp&&!(enemy.mobHeals>=3)&&random()*10000<heal.rate){
+        const patient=heal?.target==="friend"?game.enemies.find(m=>m!==enemy&&!m.def.boss&&!m.dead&&!m.removed&&m.hp>0&&m.hp<m.maxHp&&!(m.mobHeals>=3)&&Math.hypot(m.x-enemy.x,m.y-enemy.y)<=heal.range*32):enemy;
+        if(heal&&patient&&!(ready[heal.key]>game.time)&&patient.hp<patient.maxHp&&!(patient.mobHeals>=3)&&random()*10000<heal.rate){
           ready[heal.key]=game.time+heal.delay/1000;
-          survivorMobResolve(game,enemy,heal,enemy,point,random);
+          survivorMobResolve(game,enemy,heal,patient,point,random);
         }
       }
     };

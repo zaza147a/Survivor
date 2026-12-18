@@ -2000,7 +2000,7 @@ function survivorRecordMvpHit(game,enemy,hit){
   const skill=survivorRenewal[hit.src];
   const events=enemy.survivorMvpEvents??={skills:new Map()};
   events.attacked=true;
-  const originalId={SM_BASH:5,MG_FIREWALL:18,MG_THUNDERSTORM:21,AL_HEAL:28,PR_MAGNUS:79,WZ_METEOR:83,WZ_JUPITEL:84,CR_ACIDDEMONSTRATION:490,WZ_STORMGUST:89}[skill?.key];
+  const originalId={SM_BASH:5,MG_FIREWALL:18,MG_THUNDERSTORM:21,AL_HEAL:28,PR_MAGNUS:79,WZ_METEOR:83,WZ_JUPITEL:84,CR_ACIDDEMONSTRATION:490,WZ_STORMGUST:89,MO_EXTREMITYFIST:271,RK_DRAGONBREATH:2008}[skill?.key];
   if(originalId)events.skills.set(originalId,game.time);
   if(skill?.target==="Ground")events.groundAt=game.time;
   if(!skill?.magic&&survivorPhysicalRanged(hit.src))events.rangedAt=game.time;
@@ -2044,17 +2044,18 @@ function survivorOriginalMvpBrain(enemy){
     const distance=pos?Math.hypot(pos.x-enemy.x,pos.y-enemy.y):Infinity;
     const melee=distance<=survivorMonsterRange(enemy);
     const state=melee?"attack":id===1511||id===2362||distance>9*32?"idle":"chase";
-    let friend;
+    const ally=r=>game.enemiesInRadius(enemy.x,enemy.y,(r.extra?.range??9)*32,true).find(m=>
+      m!==enemy&&!m.dead&&!m.removed&&!m.def.boss&&m.hp>0&&
+      (r.key==="AL_INCAGI"?!(m.survivorMvpAgiUntil>game.time):m.hp<m.maxHp*(r.condition==="friendhpltmaxrate"?Number(r.conditionValue):100)/100&&(m.mobHeals??0)<3));
     const row=scheduler.choose(game.time,{
       blocked:enemy.busyUntil>game.time||enemy.castLockUntil>game.time||enemy.stopped(game.time),
       hasTarget:!!target,state,hpRate:enemy.hp/enemy.maxHp,heal,warningSeconds:3,playerAttacked:enemy.survivorMvpEvents?.attacked,
       contactOnly:r=>r.extra.range*32+enemy.def.radius<=survivorMonsterRange(enemy),
-      inRange:r=>r.extra?(r.extra.self||r.target==="friend"||distance<=r.extra.range*32+enemy.def.radius):r.target==="self"||r.key==="NPC_EARTHQUAKE"||r.key==="WZ_FIREPILLAR"||
+      inRange:r=>r.target==="friend"?!!ally(r):r.extra?(r.extra.self||r.target==="friend"||distance<=r.extra.range*32+enemy.def.radius):r.target==="self"||r.key==="NPC_EARTHQUAKE"||r.key==="WZ_FIREPILLAR"||
         distance<=(fixedMvpAttack(r.key,r.level)?.range??mvpDirectWeaponSkill(r.key,r.level)?.range??mvpBoltSkill(r.key,r.level)?.range??(r.key.startsWith("MG_")||r.key.startsWith("WZ_")?9:0))*32,
       reactive:r=>{
         if(r.condition==="friendhpltmaxrate"){
-          friend=game.enemiesInRadius(enemy.x,enemy.y,r.extra.range*32,true).find(m=>m!==enemy&&!m.dead&&!m.removed&&!m.def.boss&&m.hp>0&&m.hp<m.maxHp*Number(r.conditionValue)/100&&(m.mobHeals??0)<3);
-          return !!friend;
+          return !!ally(r);
         }
         const events=enemy.survivorMvpEvents;
         const recent=time=>time>=game.time-1;
@@ -2067,6 +2068,20 @@ function survivorOriginalMvpBrain(enemy){
     if(!row)return;
     const {key,level}=row;
     const warning=3000;
+    const friend=row.target==="friend"?ally(row):null;
+    if(friend&&(key==="AL_HEAL"||key==="AL_INCAGI")){
+      qf(game,enemy,names[key]);
+      enemy.busyUntil=game.time+warning/1000+.2;
+      game.schedule(warning/1000,()=>{
+        if(!alive(game)||friend.dead||friend.removed||friend.hp<=0)return;
+        if(key==="AL_HEAL")survivorMobResolve(game,enemy,row,friend,pos,ge);
+        else {
+          friend.survivorMvpAgiUntil=game.time+40+20*level;
+          friend.survivorMvpAgiBonus=2+level;
+        }
+      });
+      return;
+    }
     if(key==="AL_HEAL"){
       if(heal.casts>=3||game.time<heal.readyAt)return;
       heal.casts++;
@@ -2111,7 +2126,7 @@ function survivorOriginalMvpBrain(enemy){
         const incoming=weapon&&defender?.complete&&!["NPC_CRITICALSLASH","LK_SPIRALPIERCE","NPC_BLOODDRAIN","NPC_EARTHQUAKE"].includes(key)
           ?survivorIncomingPhysicalSplit(game,survivorMonsterCatalog[id],stats,raw,scaled,split):scaled;
         game.hurtPlayer(incoming,enemy,false,element,false,ranged,area,
-          kind==="magic"?(area?"magic":"singleMagic"):["NPC_CRITICALSLASH","LK_SPIRALPIERCE"].includes(key)?"misc":"weapon",ignoreMdef,
+          kind==="magic"?(area?"magic":"singleMagic"):kind==="misc"?"misc":["NPC_CRITICALSLASH","LK_SPIRALPIERCE"].includes(key)?"misc":"weapon",ignoreMdef,
           drain?amount=>{enemy.hp=Math.min(enemy.maxHp,enemy.hp+amount);}:undefined,split.applied);
       }
     };

@@ -2828,7 +2828,7 @@ function verifyRunPaceAndEnemySwings(){
        const e=game.spawnEnemy(id,game.mobHp,false,{x:game.player.x+24,y:game.player.y});
        const brain=game.bossBrains.get(e);
        // Boss potion targets a living, wounded non-boss ally.
-       const ally=r.key==="AM_POTIONPITCHER"?game.spawnEnemy("poring",game.mobHp,false,{x:e.x,y:e.y}):null;
+       const ally=r.target==="friend"?game.spawnEnemy("poring",game.mobHp,false,{x:e.x,y:e.y}):null;
        if(ally){ally.hp=1;game.enemiesInRadius=()=>[e,ally]}
        game.time=10;e.hp=.01*e.maxHp;e.busyUntil=e.castLockUntil=0;
        e.survivorMvpCastTargetedAt=10;e.survivorMvpEvents={skills:new Map([[Number(r.conditionValue),10]]),groundAt:10,rangedAt:10};
@@ -2853,7 +2853,7 @@ function verifyRunPaceAndEnemySwings(){
        }
        let status=!selected?(!stateOK?'state':!rangeOK?'range':'condition'):'cast';
        if(selected){
-         if(r.key==="AL_HEAL"){
+         if(r.key==="AL_HEAL"&&!ally){
            const hp=e.hp;game.time+=3;brain.update(game);
            status=e.hp>hp?'heal':'no-heal';
          }else{
@@ -2918,7 +2918,7 @@ function verifyRunPaceAndEnemySwings(){
              game.updateFxList(1);assert.equal(warnings.size,0);
              assert.equal(hits.length,0);
              status='dodge';
-           }else if(e.mobsightWideUntil>game.time||(e.mobElement&&e.mobElement.element===r.extra?.element)||ally?.hp>1)status='buff';else status=Object.keys(e).some(k=>/^survivorMvp(Agi|NpcAgi|Power|Maximize|Quicken)/.test(k)&&e[k])?'buff':'no-warning';
+           }else if(e.mobsightWideUntil>game.time||(e.mobElement&&e.mobElement.element===r.extra?.element)||ally?.hp>1||ally?.survivorMvpAgiUntil>game.time)status='buff';else status=Object.keys(e).some(k=>/^survivorMvp(Agi|NpcAgi|Power|Maximize|Quicken)/.test(k)&&e[k])?'buff':'no-warning';
          }
        }
        if(!stationary)report.push({id,mid,maps:Object.keys(locations).filter(m=>locations[m].includes(id)),key:r.key,level:r.level,state:r.state,condition:r.condition,value:r.conditionValue,status});
@@ -3175,7 +3175,7 @@ function verifyOrdinaryActions(){
     }
     console.log("ORDINARY_ACTIONS",checked,keys.size,failures.slice(0,10));
     assert.deepEqual(failures,[]);
-    assert.equal(checked,1705);
+    assert.equal(checked,1704);
     const rules=Object.values(q.survivorMobRules).flat();
     assert.equal([...rules,...Object.values(q.survivorMvpRows).flat()].some(r=>["PR_KYRIE","RG_STRIPWEAPON","SA_DISPELL","NPC_SUMMONSLAVE","CR_REFLECTSHIELD","SM_ENDURE","CR_AUTOGUARD","NPC_KEEPING","NPC_BARRIER","AL_PNEUMA","MG_SAFETYWALL","NPC_DEFENDER"].includes(r.key)),false);
     const probe=Object.create(game);

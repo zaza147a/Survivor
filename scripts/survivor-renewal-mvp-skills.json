@@ -33256,7 +33256,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-missing-status"
       },
       {
         "skillId": 28,
@@ -50134,8 +50134,8 @@
         "policy": "disabled-unimplemented"
       },
       {
-        "skillId": 653,
-        "key": "NPC_EARTHQUAKE",
+        "skillId": 750,
+        "key": "TW_EARTHQUAKE_750",
         "state": "chase",
         "level": 5,
         "rate": 10000,
@@ -50154,11 +50154,11 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-unverified-id"
       },
       {
-        "skillId": 653,
-        "key": "NPC_EARTHQUAKE",
+        "skillId": 750,
+        "key": "TW_EARTHQUAKE_750",
         "state": "attack",
         "level": 5,
         "rate": 10000,
@@ -50177,7 +50177,7 @@
         ],
         "emotion": "",
         "chat": "",
-        "policy": "pending-original-effect"
+        "policy": "disabled-unverified-id"
       },
       {
         "skillId": 349,

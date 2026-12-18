@@ -9,7 +9,7 @@ export class RenewalMvpScheduler {
     this.next=now+this.interval;
     const available=this.rows.filter(r=>{
       // Filter before rolling so exhausted Heal cannot take another skill's turn.
-      if (r.key==="AL_HEAL"&&context.heal&&(context.heal.casts>=3||context.heal.readyAt>now)) return false;
+      if (r.key==="AL_HEAL"&&r.target!=="friend"&&context.heal&&(context.heal.casts>=3||context.heal.readyAt>now)) return false;
       if ((this.ready.get(r.key)??0)>now||!context.inRange(r)) return false;
       // A mobile boss only idles beyond nine cells, outside its spell range.
       // Permit its always-on idle projectile while approaching the player.
@@ -95,6 +95,7 @@ const fixedMvpAttacks = Object.freeze({
   // Pandas skill_castend_damage_id passes flag 1 for monsters, without player distance.
   "SM_MAGNUM:25": {kind:"weapon",element:"fire",rate:600,hits:1,range:4,radius:128,selfArea:true},
   "SM_MAGNUM:7": {kind:"weapon",element:"fire",rate:240,hits:1,range:2,radius:64,selfArea:true},
+  "SM_MAGNUM:9": {kind:"weapon",element:"fire",rate:280,hits:1,range:2,radius:64,selfArea:true},
   "MG_FIREBALL:5": {kind:"magic",element:"fire",rate:240,outerRate:180,hits:1,range:9,radius:64,innerRadius:32},
   "MG_FIREBALL:9": {kind:"magic",element:"fire",rate:320,outerRate:240,hits:1,range:9,radius:64,innerRadius:32},
   "MG_THUNDERSTORM:9": {kind:"magic",element:"wind",rate:100,hits:9,range:9,radius:64,area:true},
@@ -104,6 +105,7 @@ const fixedMvpAttacks = Object.freeze({
   "MG_FROSTDIVER:40": {kind:"magic",element:"water",rate:500,hits:1,range:9,radius:32},
 
   "NPC_PULSESTRIKE:5": {kind:"weapon",element:"neutral",rate:500,hits:1,range:7,radius:224,selfArea:true},
+  "NPC_PULSESTRIKE:3": {kind:"weapon",element:"neutral",rate:300,hits:1,range:7,radius:224,selfArea:true},
   // Pinned hellsjudgement.cpp adds 100% per level after the first.
   "NPC_HELLJUDGEMENT:4": {kind:"weapon",element:"neutral",rate:400,hits:1,range:14,radius:448,selfArea:true},
   "NPC_HELLJUDGEMENT:5": {kind:"weapon",element:"neutral",rate:500,hits:1,range:14,radius:448,selfArea:true},
@@ -141,9 +143,9 @@ export function fixedMvpEarthquake(level){
 
 // Pandas const.hpp RE_LVL_DMOD(100), only at the battle.cpp call sites.
 export function mvpLevelRatio(key,base,level){
-  if(!["LK_SPIRALPIERCE","ASC_BREAKER","ASC_METEORASSAULT"].includes(key))return base;
+  if(!["LK_SPIRALPIERCE","ASC_BREAKER","ASC_METEORASSAULT","CG_ARROWVULCAN","HW_NAPALMVULCAN","PA_PRESSURE","WL_EARTHSTRAIN","NPC_JACKFROST"].includes(key))return base;
   if(!Number.isFinite(level)||level<1)throw new RangeError("Missing MVP level");
-  return level>99?Math.trunc(base*level/100):base;
+  return level>99?Math.trunc(base*level/(key==="NPC_JACKFROST"?150:100)):base;
 }
 
 // Half-open rectangles, in cells relative to the locked impact point.

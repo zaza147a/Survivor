@@ -59,6 +59,9 @@ with (db / "mob_skill_db.txt").open(errors="replace") as f:
         if mid=="2252":
             kind={"WZ_JUPITEL":"magic","KN_TWOHANDQUICKEN":"support",
                   "SM_MAGNUM":"requires-two-attackers"}.get(name,kind)
+        if row[10]=="mystatuson" and row[11]!="hiding":
+            result["excluded"].setdefault(mid, []).append([name,"unavailable-trigger"])
+            continue
         if row[2]=="loot":
             result["excluded"].setdefault(mid, []).append([name, "no-monster-looting"])
             continue

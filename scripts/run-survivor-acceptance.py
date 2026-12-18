@@ -114,6 +114,8 @@ def main():
                 regression = 1
         runtime = None
         if build == 0:
+            if run(["env", "SURVIVOR_MVP_AUDIT="+str(evidence.with_name("mvp-audit.json")), "node", "scripts/test-survivor-built-client.mjs", str(output), str(evidence)]):
+                regression = 1
             runtime = run(["node", "scripts/test-survivor-built-client.mjs", str(output), str(evidence)])
         report = json.loads(evidence.read_text(encoding="utf-8")) if evidence.exists() else {
             "summary": [], "pending": ["建置後的全技能引擎驗收未產出資料"], "skills": [],

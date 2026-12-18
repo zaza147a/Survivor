@@ -27,6 +27,45 @@ NPC_WINDATTACK:風屬性攻擊 PR_LEXAETERNA:天使之怒 PR_LEXDIVINA:沉默之
 WZ_FROSTNOVA:霜凍之術 WZ_HEAVENDRIVE:崩裂術 WZ_JUPITEL:雷鳴術 WZ_QUAGMIRE:泥沼地 WZ_SIGHTRASHER:火之獵殺 WZ_VERMILION:怒雷強擊
 NPC_WIDESIGHT:廣域火狩 NPC_MENTALBREAKER:精神破壞 NPC_ARMORBRAKE:破甲攻擊 NPC_SHIELDBRAKE:破盾攻擊 NPC_HELMBRAKE:破盔攻擊
 """.split())
+names.update(dict(pair.split(":") for pair in """
+AC_DOUBLE:二連矢
+AC_SHOWER:箭雨
+AM_ACIDTERROR:強酸攻擊
+BA_MUSICALSTRIKE:樂器攻擊
+CG_ARROWVULCAN:奧義箭亂舞
+CR_ACIDDEMONSTRATION:強酸火煙瓶投擲
+CR_SHIELDBOOMERANG:迴旋盾擊
+DC_THROWARROW:纏箭投擲
+HT_CLAYMORETRAP:爆散陷阱
+HW_NAPALMVULCAN:念力連擊
+KN_SPEARBOOMERANG:投擲長矛
+MG_SOULSTRIKE:聖靈召喚
+MO_EXTREMITYFIST:阿修羅霸凰拳
+NPC_ARROWSTORM:箭雨風暴
+NPC_CHANGEFIRE:火屬性轉換
+NPC_CHANGEGROUND:地屬性轉換
+NPC_CHANGEHOLY:聖屬性轉換
+NPC_CHANGETELEKINESIS:念屬性轉換
+NPC_DARKPIERCING:黑暗穿刺
+NPC_DRAGONBREATH:龍之吐息
+NPC_FATALMENACE:致命威脅
+NPC_JACKFROST:凍僵
+NPC_MAGMA_ERUPTION:岩漿噴發
+NPC_PSYCHIC_WAVE:超自然波
+NPC_RANDOMATTACK:隨機屬性攻擊
+NPC_RAYOFGENESIS:創世之光
+NPC_SPLASHATTACK:範圍攻擊
+NPC_STORMGUST2:暴風雪
+NPC_VENOMFOG:毒霧
+PA_PRESSURE:神之威壓
+RG_BACKSTAP:背刺
+RG_RAID:潛擊
+SN_SHARPSHOOTING:銳利射擊
+TF_POISON:施毒
+WL_EARTHSTRAIN:大地扭曲
+WL_TETRAVORTEX:四屬性漩渦
+WZ_EARTHSPIKE:地震術
+""".split()))
 # These casts have no damage component. Don't let them reserve a turn.
 status_only = set("""
 AL_DECAGI BS_HAMMERFALL PR_LEXDIVINA SM_PROVOKE NPC_DARKBLESSING NPC_DRAGONFEAR
@@ -61,10 +100,17 @@ for rows in catalog["monsters"].values():
             layout += 1
         if key in ("NPC_GRANDDARKNESS","CR_GRANDCROSS"):
             layout = 4
+        if key=="MG_SOULSTRIKE":
+            hits=(lv+1)//2
+        if key in ("NPC_PSYCHIC_WAVE","NPC_MAGMA_ERUPTION","HT_CLAYMORETRAP","NPC_STORMGUST2"):
+            size=v["Unit"]["Range"]
+            layout+=size[lv-1]["Size"] if isinstance(size,list) else size
+        if key=="WL_EARTHSTRAIN":
+            layout=7
         reach = abs(value("Range", "Size"))
         profiles.setdefault(key,{})[lv] = dict(name=names[key], kind=v.get("Type","").lower(),
             self=v.get("TargetType")=="Self", range=reach, area=max(splash,layout,0),
-            hits=hits, element=v.get("Element","Neutral"),
+            hits=hits, element=value("Element","Element","Neutral"),
             duration=value("Duration1","Time"),
             length=value("ActiveInstance","Max") if key in ("KN_BRANDISHSPEAR","NPC_ACIDBREATH","NPC_DARKNESSBREATH","NPC_FIREBREATH","NPC_ICEBREATH2") else 0)
 assert profiles.keys()==names.keys()-status_only

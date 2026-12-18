@@ -1050,6 +1050,520 @@
     "duration": 0,
     "length": 0
    }
+  },
+  "NPC_CHANGEHOLY": {
+   "1": {
+    "name": "聖屬性轉換",
+    "kind": "magic",
+    "self": true,
+    "range": 0,
+    "area": 0,
+    "hits": 1,
+    "element": "Holy",
+    "duration": 1800000,
+    "length": 0
+   }
+  },
+  "NPC_CHANGETELEKINESIS": {
+   "1": {
+    "name": "念屬性轉換",
+    "kind": "magic",
+    "self": true,
+    "range": 0,
+    "area": 0,
+    "hits": 1,
+    "element": "Ghost",
+    "duration": 1800000,
+    "length": 0
+   }
+  },
+  "NPC_RANDOMATTACK": {
+   "8": {
+    "name": "隨機屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Random",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_JACKFROST": {
+   "5": {
+    "name": "凍僵",
+    "kind": "magic",
+    "self": true,
+    "range": 0,
+    "area": 9,
+    "hits": -5,
+    "element": "Water",
+    "duration": 30000,
+    "length": 0
+   }
+  },
+  "KN_SPEARBOOMERANG": {
+   "5": {
+    "name": "投擲長矛",
+    "kind": "weapon",
+    "self": false,
+    "range": 11,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_CHANGEFIRE": {
+   "1": {
+    "name": "火屬性轉換",
+    "kind": "magic",
+    "self": true,
+    "range": 0,
+    "area": 0,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 1800000,
+    "length": 0
+   }
+  },
+  "TF_POISON": {
+   "10": {
+    "name": "施毒",
+    "kind": "weapon",
+    "self": false,
+    "range": 2,
+    "area": 0,
+    "hits": 1,
+    "element": "Poison",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_SPLASHATTACK": {
+   "1": {
+    "name": "範圍攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 9,
+    "area": 3,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_CHANGEGROUND": {
+   "1": {
+    "name": "地屬性轉換",
+    "kind": "magic",
+    "self": true,
+    "range": 0,
+    "area": 0,
+    "hits": 1,
+    "element": "Earth",
+    "duration": 1800000,
+    "length": 0
+   }
+  },
+  "AC_DOUBLE": {
+   "10": {
+    "name": "二連矢",
+    "kind": "weapon",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 2,
+    "element": "Weapon",
+    "duration": 100,
+    "length": 0
+   }
+  },
+  "AC_SHOWER": {
+   "10": {
+    "name": "箭雨",
+    "kind": "weapon",
+    "self": false,
+    "range": 9,
+    "area": 2,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 100,
+    "length": 0
+   }
+  },
+  "HT_CLAYMORETRAP": {
+   "5": {
+    "name": "爆散陷阱",
+    "kind": "misc",
+    "self": false,
+    "range": 3,
+    "area": 2,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 100000,
+    "length": 0
+   }
+  },
+  "SN_SHARPSHOOTING": {
+   "5": {
+    "name": "銳利射擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 11,
+    "area": 2,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "HW_NAPALMVULCAN": {
+   "5": {
+    "name": "念力連擊",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 1,
+    "hits": 5,
+    "element": "Ghost",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "PA_PRESSURE": {
+   "5": {
+    "name": "神之威壓",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 3,
+    "element": "Holy",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "CR_SHIELDBOOMERANG": {
+   "5": {
+    "name": "迴旋盾擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 11,
+    "area": 0,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "CR_ACIDDEMONSTRATION": {
+   "10": {
+    "name": "強酸火煙瓶投擲",
+    "kind": "weapon",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 10,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   },
+   "5": {
+    "name": "強酸火煙瓶投擲",
+    "kind": "weapon",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 5,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "AM_ACIDTERROR": {
+   "5": {
+    "name": "強酸攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 13,
+    "length": 0
+   }
+  },
+  "MG_SOULSTRIKE": {
+   "20": {
+    "name": "聖靈召喚",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 10,
+    "element": "Ghost",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "WZ_EARTHSPIKE": {
+   "5": {
+    "name": "地震術",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 5,
+    "element": "Earth",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "MO_EXTREMITYFIST": {
+   "5": {
+    "name": "阿修羅霸凰拳",
+    "kind": "weapon",
+    "self": false,
+    "range": 2,
+    "area": 0,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 3000,
+    "length": 0
+   }
+  },
+  "RG_BACKSTAP": {
+   "10": {
+    "name": "背刺",
+    "kind": "weapon",
+    "self": false,
+    "range": 1,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 4500,
+    "length": 0
+   }
+  },
+  "RG_RAID": {
+   "5": {
+    "name": "潛擊",
+    "kind": "weapon",
+    "self": true,
+    "range": 0,
+    "area": 2,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 5000,
+    "length": 0
+   }
+  },
+  "CG_ARROWVULCAN": {
+   "10": {
+    "name": "奧義箭亂舞",
+    "kind": "weapon",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": -9,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "BA_MUSICALSTRIKE": {
+   "5": {
+    "name": "樂器攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 2,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "DC_THROWARROW": {
+   "5": {
+    "name": "纏箭投擲",
+    "kind": "weapon",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 2,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_VENOMFOG": {
+   "5": {
+    "name": "毒霧",
+    "kind": "magic",
+    "self": true,
+    "range": 0,
+    "area": 2,
+    "hits": 1,
+    "element": "Poison",
+    "duration": 3000,
+    "length": 0
+   }
+  },
+  "NPC_ARROWSTORM": {
+   "5": {
+    "name": "箭雨風暴",
+    "kind": "weapon",
+    "self": false,
+    "range": 9,
+    "area": 13,
+    "hits": -3,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_MAGMA_ERUPTION": {
+   "5": {
+    "name": "岩漿噴發",
+    "kind": "weapon",
+    "self": false,
+    "range": 1,
+    "area": 3,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 2500,
+    "length": 0
+   }
+  },
+  "NPC_STORMGUST2": {
+   "3": {
+    "name": "暴風雪",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 6,
+    "hits": 1,
+    "element": "Water",
+    "duration": 4500,
+    "length": 0
+   }
+  },
+  "WL_EARTHSTRAIN": {
+   "5": {
+    "name": "大地扭曲",
+    "kind": "magic",
+    "self": false,
+    "range": 6,
+    "area": 7,
+    "hits": -10,
+    "element": "Earth",
+    "duration": 100,
+    "length": 0
+   }
+  },
+  "WL_TETRAVORTEX": {
+   "5": {
+    "name": "四屬性漩渦",
+    "kind": "magic",
+    "self": false,
+    "range": 11,
+    "area": 0,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_DRAGONBREATH": {
+   "10": {
+    "name": "龍之吐息",
+    "kind": "weapon",
+    "self": false,
+    "range": 3,
+    "area": 4,
+    "hits": 1,
+    "element": "Water",
+    "duration": 10000,
+    "length": 0
+   },
+   "5": {
+    "name": "龍之吐息",
+    "kind": "weapon",
+    "self": false,
+    "range": 3,
+    "area": 4,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 10000,
+    "length": 0
+   }
+  },
+  "NPC_RAYOFGENESIS": {
+   "10": {
+    "name": "創世之光",
+    "kind": "magic",
+    "self": true,
+    "range": 1,
+    "area": 13,
+    "hits": -7,
+    "element": "Holy",
+    "duration": 10000,
+    "length": 0
+   }
+  },
+  "NPC_PSYCHIC_WAVE": {
+   "7": {
+    "name": "超自然波",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 5,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 3200,
+    "length": 0
+   },
+   "10": {
+    "name": "超自然波",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 5,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 3200,
+    "length": 0
+   }
+  },
+  "NPC_DARKPIERCING": {
+   "1": {
+    "name": "黑暗穿刺",
+    "kind": "weapon",
+    "self": false,
+    "range": 3,
+    "area": 2,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   }
+  },
+  "NPC_FATALMENACE": {
+   "5": {
+    "name": "致命威脅",
+    "kind": "weapon",
+    "self": false,
+    "range": 1,
+    "area": 5,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   }
   }
  },
  "statusOnly": [
