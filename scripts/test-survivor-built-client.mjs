@@ -3046,6 +3046,14 @@ function verifyOrdinaryActions(){
   game.fxRoom=()=>false;
   game.time=10;
   try{
+    const released=JSON.parse(readFileSync(new URL("./survivor-region-release.json",import.meta.url))).monsters;
+    for(const mid of released){
+      const def=q.Xe[byId.get(mid+"")];
+      assert.ok(def,"Missing monster "+mid);
+      for(const status of ["stun","freeze","stone","sleep","silence","curse","slow","root","confusion"])
+        assert.equal(game.survivorApplyStatus(status,10,10000,{def}),false,mid+" "+status);
+    }
+    console.log("MONSTER_CONTROL_GUARD",released.length);
     for(const [id,rows] of Object.entries(q.survivorMobRules)){
       const enemy=game.spawnEnemy(byId.get(id),game.mobHp,false,{x:game.player.x+20,y:game.player.y});
       const def={...enemy.def,boss:undefined};
@@ -3061,8 +3069,9 @@ function verifyOrdinaryActions(){
         const e=unit(),friend=unit();
         const sim=Object.create(game);
         sim.enemies=[e,friend];
+        sim.player=Object.create(game.player);
+        const origin=[sim.player.x,sim.player.y];
         if(kind==="trap"){
-          sim.player={x:game.player.x,y:game.player.y};
           sim.walk=null;sim.bounds=null;
         }
         sim.schedule=(delay,go)=>tasks.push(go);
@@ -3075,11 +3084,14 @@ function verifyOrdinaryActions(){
           const dist=state==="idle"&&!hiding&&["friend","self","around2"].includes(row.target)?320:20;
           const cast=q.survivorMobTurn(sim,e,dist,hiding?rows.find(r=>r.key==="TF_HIDING").state==="attack":["attack","angry"].includes(state),()=>(kind==="trap"&&e.mobReady[key]>sim.time||key==="WZ_METEOR"&&tasks.length) ? .5 : 0);
           for(const go of tasks){assert.ok(tasks.length<50,key);go()}
-          if(key==="HT_FREEZINGTRAP")assert.ok(hits.length&&statuses[0][0]==="freeze");
-          if(key==="HT_SKIDTRAP")assert.equal(sim.player.x,game.player.x-320);
-          if(!cast||(["magic","weapon","misc"].includes(kind)&&!hits.length)||
-              (["AL_HEAL","AM_POTIONPITCHER"].includes(key)&&(row.target==="friend"?friend:e).hp<=1)||
-              (kind==="control"&&!statuses.length&&!sim.mobRootUntil&&!sim.mobSlowUntil))
+          assert.deepEqual([sim.player.x,sim.player.y],origin,key);
+          assert.ok(!sim.mobRootUntil&&!sim.mobSlowUntil,key);
+          assert.ok(statuses.every(([name])=>["poison","bleeding","blind"].includes(name)),key);
+          assert.notEqual(kind,"control");
+          assert.notEqual(key,"HT_SKIDTRAP");
+          if(kind==="trap")assert.equal(key,"HT_FREEZINGTRAP");
+          if(!cast||(["magic","weapon","misc","trap"].includes(kind)&&!hits.length)||
+              (["AL_HEAL","AM_POTIONPITCHER"].includes(key)&&(row.target==="friend"?friend:e).hp<=1))
             failures.push([id,key,state,condition,cast,hits.length]);
           assert.equal(q.survivorMobTurn(sim,e,20,true,()=>0),false);
         }finally{q.survivorMobRules[id]=rows}
@@ -3092,7 +3104,7 @@ function verifyOrdinaryActions(){
     }
     console.log("ORDINARY_ACTIONS",checked,keys.size,failures.slice(0,10));
     assert.deepEqual(failures,[]);
-    assert.equal(checked,1611);
+    assert.equal(checked,1538);
     const rules=Object.values(q.survivorMobRules).flat();
     assert.equal([...rules,...Object.values(q.survivorMvpRows).flat()].some(r=>["PR_KYRIE","RG_STRIPWEAPON","SA_DISPELL","NPC_SUMMONSLAVE","CR_REFLECTSHIELD","SM_ENDURE","CR_AUTOGUARD","NPC_KEEPING","NPC_BARRIER","AL_PNEUMA","MG_SAFETYWALL","NPC_DEFENDER"].includes(r.key)),false);
     const probe=Object.create(game);

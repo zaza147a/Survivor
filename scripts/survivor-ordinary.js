@@ -2,21 +2,20 @@
 // Only the selected source-map pool uses this AI. MVPs have a separate scheduler.
 const survivorMobLabels={
   SM_PROVOKE:"挑釁",NPC_PROVOCATION:"解除鎖定",MG_SIGHT:"火狩",NPC_ATTRICHANGE:"屬性變更",
-  AM_POTIONPITCHER:"投擲藥水",HT_SKIDTRAP:"滑動陷阱",HT_FREEZINGTRAP:"霜凍陷阱",
-  AC_DOUBLE:"二連矢",AS_SONICBLOW:"音速投擲",CR_SHIELDCHARGE:"盾擊",KN_PIERCE:"連刺攻擊",KN_SPEARSTAB:"長矛刺擊",
+  AM_POTIONPITCHER:"投擲藥水",HT_FREEZINGTRAP:"霜凍陷阱（僅傷害）",
+  AC_DOUBLE:"二連矢",AS_SONICBLOW:"音速投擲（僅傷害）",CR_SHIELDCHARGE:"盾擊（僅傷害）",KN_PIERCE:"連刺攻擊",KN_SPEARSTAB:"長矛刺擊",
   MC_MAMMONITE:"金錢攻擊",NPC_BLEEDING:"出血攻擊",NPC_BLINDATTACK:"黑暗攻擊",NPC_BLOODDRAIN:"吸血攻擊",
-  NPC_COMBOATTACK:"連續攻擊",NPC_CRITICALSLASH:"暴擊斬",NPC_CURSEATTACK:"詛咒攻擊",NPC_DARKNESSATTACK:"暗屬性攻擊",
+  NPC_COMBOATTACK:"連續攻擊",NPC_CRITICALSLASH:"暴擊斬",NPC_CURSEATTACK:"詛咒攻擊（僅傷害）",NPC_DARKNESSATTACK:"暗屬性攻擊",
   NPC_FIREATTACK:"火屬性攻擊",NPC_GROUNDATTACK:"地屬性攻擊",NPC_GUIDEDATTACK:"導引攻擊",NPC_HOLYATTACK:"聖屬性攻擊",
-  NPC_PETRIFYATTACK:"石化攻擊",NPC_PIERCINGATT:"穿刺攻擊",NPC_POISON:"毒攻擊",NPC_POISONATTACK:"毒屬性攻擊",
-  NPC_RANDOMATTACK:"隨機屬性攻擊",NPC_RANGEATTACK:"遠距離攻擊",NPC_SILENCEATTACK:"沉默攻擊",NPC_SLEEPATTACK:"睡眠攻擊",
-  NPC_STUNATTACK:"暈眩攻擊",NPC_TELEKINESISATTACK:"念屬性攻擊",NPC_UNDEADATTACK:"不死屬性攻擊",
+  NPC_PETRIFYATTACK:"石化攻擊（僅傷害）",NPC_PIERCINGATT:"穿刺攻擊",NPC_POISON:"毒攻擊",NPC_POISONATTACK:"毒屬性攻擊",
+  NPC_RANDOMATTACK:"隨機屬性攻擊",NPC_RANGEATTACK:"遠距離攻擊",NPC_SILENCEATTACK:"沉默攻擊（僅傷害）",NPC_SLEEPATTACK:"睡眠攻擊（僅傷害）",
+  NPC_STUNATTACK:"暈眩攻擊（僅傷害）",NPC_TELEKINESISATTACK:"念屬性攻擊",NPC_UNDEADATTACK:"不死屬性攻擊",
   NPC_WATERATTACK:"水屬性攻擊",NPC_WINDATTACK:"風屬性攻擊",SM_BASH:"狂擊",TF_POISON:"施毒",TF_SPRINKLESAND:"噴砂",
-  RG_INTIMIDATE:"脅持攻擊",MG_FIREBOLT:"火箭術",MG_FROSTDIVER:"冰凍術",MG_LIGHTNINGBOLT:"雷擊術",MG_SOULSTRIKE:"聖靈召喚",
+  RG_INTIMIDATE:"脅持攻擊",MG_FIREBOLT:"火箭術",MG_FROSTDIVER:"冰凍術（僅傷害）",MG_LIGHTNINGBOLT:"雷擊術",MG_SOULSTRIKE:"聖靈召喚",
   NPC_DARKBREATH:"黑暗吐息",NPC_DARKSTRIKE:"暗靈召喚",NPC_DARKTHUNDER:"黑暗雷擊",NPC_ENERGYDRAIN:"能量吸收",
   NPC_MAGICALATTACK:"魔法攻擊",WZ_EARTHSPIKE:"地震術",WZ_HEAVENDRIVE:"崩裂術",WZ_METEOR:"隕石術",WZ_WATERBALL:"水球術",
   MG_FIREWALL:"火焰之壁",TF_THROWSTONE:"投擲石頭",NPC_SELFDESTRUCTION:"自爆",NPC_SMOKING:"噴煙",
-  BS_HAMMERFALL:"大地之擊",PR_LEXDIVINA:"沉默之術",NPC_LICK:"舔舐",PF_SPIDERWEB:"易燃之網",NPC_STOP:"定身",
-  AL_DECAGI:"緩速術",AL_HEAL:"治癒術",AL_INCAGI:"加速術",BS_MAXIMIZE:"武器值最大化",BS_ADRENALINE:"速度激發",
+  AL_HEAL:"治癒術",AL_INCAGI:"加速術",BS_MAXIMIZE:"武器值最大化",BS_ADRENALINE:"速度激發",
   NPC_AGIUP:"敏捷提升",AS_CLOAKING:"偽裝",TF_HIDING:"隱匿",NPC_INVISIBLE:"隱形"
 };
 const survivorMobElementHits=new Set(["NPC_DARKNESSATTACK","NPC_FIREATTACK","NPC_GROUNDATTACK","NPC_HOLYATTACK",
@@ -42,16 +41,14 @@ function survivorMobRate(key,n,wounded){
     default:return 100;
   }
 }
+// Only non-controlling ailments may accompany monster damage.
 const survivorMobAilment={
-  NPC_BLEEDING:"bleeding",HT_FREEZINGTRAP:"freeze",NPC_BLINDATTACK:"blind",NPC_CURSEATTACK:"curse",NPC_PETRIFYATTACK:"stone",NPC_POISON:"poison",NPC_SLEEPATTACK:"sleep",
-  NPC_SILENCEATTACK:"silence",NPC_STUNATTACK:"stun",NPC_LICK:"stun",TF_POISON:"poison",PR_LEXDIVINA:"silence",
-  CR_SHIELDCHARGE:"stun",BS_HAMMERFALL:"stun",AS_SONICBLOW:"stun",MG_FROSTDIVER:"freeze"
+  NPC_BLEEDING:"bleeding",NPC_BLINDATTACK:"blind",NPC_POISON:"poison",TF_POISON:"poison"
 };
 function survivorMobStatus(game,enemy,row){
   const {key,level:n,duration2}=row,status=survivorMobAilment[key];
   if(!status)return;
-  const chance=({HT_FREEZINGTRAP:100,AS_SONICBLOW:10+2*n,TF_POISON:10+4*n,CR_SHIELDCHARGE:15+5*n,MG_FROSTDIVER:Math.min(35+3*n,60+n),
-    BS_HAMMERFALL:Math.min(20+10*n,50+5*n),PR_LEXDIVINA:100})[key]??20*n;
+  const chance=key==="TF_POISON"?10+4*n:20*n;
   game.survivorApplyStatus(status,duration2/1000,chance*100,enemy);
 }
 function survivorMobStrike(game,enemy,row,random,area=false){
@@ -112,17 +109,7 @@ function survivorMobTrap(game,enemy,row,random){
     }
     list.splice(index,1);
     if(!active)return;
-    if(row.key==="HT_FREEZINGTRAP"){
-      survivorMobStrike(game,enemy,row,random,true);
-    }else{
-      const angle=Math.atan2(p.y-oy,p.x-ox);
-      for(let i=0;i<row.knockback;i++){
-        const nx=p.x+32*Math.cos(angle),ny=p.y+32*Math.sin(angle),b=game.bounds;
-        if(b&&(nx<b.x0||nx>b.x1||ny<b.y0||ny>b.y1))break;
-        if(game.walk&&(!game.walk.walkable(nx,ny)||!game.walk.lineClear(p.x,p.y,nx,ny)))break;
-        p.x=nx;p.y=ny;
-      }
-    }
+    survivorMobStrike(game,enemy,row,random,true);
   };
   game.schedule(.1,pulse);
 }
@@ -150,7 +137,7 @@ function survivorMobResolve(game,enemy,row,target,point,random){
       // The NPC variant releases the monster's target. Solo AI reacquires on the next update.
       enemy.losAt=0;enemy.los=false;enemy.setState("move");return;
     case "MG_SIGHT":enemy.mobSight=now+duration/1000;survivorMobReveal(game,enemy);return;
-    case "HT_SKIDTRAP":case "HT_FREEZINGTRAP":return survivorMobTrap(game,enemy,row,random);
+    case "HT_FREEZINGTRAP":return survivorMobTrap(game,enemy,row,random);
     case "AM_POTIONPITCHER":case "AL_HEAL":{
       if(!target||target.dead||target.removed||target.def.boss||target.hp<=0||target.mobHeals>=3)return;
       let heal;
@@ -174,13 +161,6 @@ function survivorMobResolve(game,enemy,row,target,point,random){
     case "TF_HIDING":case "AS_CLOAKING":case "NPC_INVISIBLE":
       enemy.hiddenUntil=enemy.survivorConcealedUntil=now+Math.min(5,duration/1000);
       enemy.survivorConcealOwnsHidden=true;return;
-    case "AL_DECAGI":game.mobSlowUntil=now+duration/1000;return;
-    case "NPC_STOP":case "PF_SPIDERWEB":
-      game.mobRootUntil=now+(key==="NPC_STOP"?duration:row.duration2)/1000;
-      if(key==="NPC_STOP")enemy.survivorAnkleUntil=game.mobRootUntil;
-      return;
-    case "BS_HAMMERFALL":if(inside(point.x,point.y,64))survivorMobStatus(game,enemy,row);return;
-    case "NPC_LICK":case "PR_LEXDIVINA":survivorMobStatus(game,enemy,row);return;
     case "WZ_METEOR":{
       const profile=mvpWeatherSpell(key,level);
       for(let i=0;i<profile.pulses;i++){
@@ -236,7 +216,7 @@ function survivorMobTurn(game,enemy,distance,inReach,random=ge){
     const walking=row.state==="walk"&&!inReach&&row.target==="friend";
     const lowHP=row.state==="angry"&&inReach&&condition==="myhpltmaxrate";
     if(row.state!==state&&row.state!==alt&&!lowHP&&!walking&&!idleTarget&&
-       !(row.state==="idle"&&(reacting||key==="NPC_SELFDESTRUCTION"||key==="PF_SPIDERWEB")))continue;
+       !(row.state==="idle"&&(reacting||key==="NPC_SELFDESTRUCTION")))continue;
     if(ready[key]>now||attempted.has(key))continue;
     if(key!=="NPC_PROVOCATION"&&row.kind!=="trap"&&row.target!=="self"&&row.target!=="friend"&&(distance>enemy.def.radius+32*row.range||game.walk&&!game.walk.lineClear(enemy.x,enemy.y,game.player.x,game.player.y)))continue;
     if(condition==="myhpltmaxrate"&&enemy.hp*100>=enemy.maxHp*Number(threshold))continue;

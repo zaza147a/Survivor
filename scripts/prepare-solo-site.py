@@ -1188,7 +1188,11 @@ function survivorAttachRecovery(game){
     if(game.fxRoom?.())game.addFx(hd(ze("fx_miss",enemy.x,enemy.y-50,{add:!1,ms:600}),50));
     return false;
   };
-  game.survivorApplyStatus=(status,duration,rate=10000,source=null)=>source?.def?.boss==="mvp"||status==="silence"&&game.stats.ext?.songLoki?false:renewalApplyPlayerStatus(game,status,duration,rate,ge,Number.isFinite(source)?source:source?survivorOriginalMonster(source)?.Level:null);
+  game.survivorApplyStatus=(status,duration,rate=10000,source=null)=>{
+    if(source?.def&&(source.def.boss==="mvp"||!["poison","bleeding","blind"].includes(status)))return false;
+    if(status==="silence"&&game.stats.ext?.songLoki)return false;
+    return renewalApplyPlayerStatus(game,status,duration,rate,ge,Number.isFinite(source)?source:source?survivorOriginalMonster(source)?.Level:null);
+  };
   game.survivorSupportChannel=survivorUsesSupportChannel;
   game.survivorCanAttack=weapon=>!game.survivorPermanentSkills?.has(weapon.id)&&(weapon.casting||!survivorAutoHealingIds.has(weapon.id)||survivorNeedsHealing(game))&&survivorBladeStopAllows(game,weapon.id)&&survivorSteelBodyAllows(game,weapon.id)&&!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,id=>survivorAttackCard(id)||survivorAutomaticSupport(id));
   game.survivorCastTargeted=aim=>{
@@ -1801,7 +1805,7 @@ function survivorCardLines(id){
                           'e.slowUntil>this.time?.5:1',
                           'Math.min(e.slowUntil>this.time?.5:1,survivorSuitonAt(this,e)?2/3:1,survivorEsEffectActive(this,e,\"ro_sl_swoo\")?.25:1)')
     source = replace_once(source, 'const g=this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))',
-                          'const g=(this.survivorPlayerStatuses?.curse>this.time?.25:this.mobSlowUntil>this.time?.75:1)*(this.mobRootUntil>this.time||renewalPlayerStatusBlocks(this,"move")||survivorBladeStopActive(this)||this.stats.ext?.survivorMadnessCancel||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*survivorTunnelMovement(this)*survivorCastMovementMultiplier(this)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))*(1+Math.max(0,this.stats.ext?.renewalLoadout?.cardSpecial?.speedRate??0)/100)')
+                          'const g=(this.survivorPlayerStatuses?.curse>this.time?.25:1)*(renewalPlayerStatusBlocks(this,"move")||survivorBladeStopActive(this)||this.stats.ext?.survivorMadnessCancel||this.survivorGrandCrossUntil>this.time?0:Math.min(this.stats.ext?.survivorGatlingFever ? .5 : 1,this.stats.ext?.survivorDefenderRank ? .75 : 1))*survivorTunnelMovement(this)*survivorCastMovementMultiplier(this)*this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))*(1+Math.max(0,this.stats.ext?.renewalLoadout?.cardSpecial?.speedRate??0)/100)')
     source = replace_once(source, 's.castLockUntil>e.time||s.stopped(e.time)||!n', 's.castLockUntil>e.time||s.stopped(e.time)||survivorCrystalized(s,e.time)||!n')
     source = replace_once(source, 'm<e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)', 'm<e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)&&!survivorCrystalized(e,this.time)')
     source = replace_once(source, 'm>=e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)', 'm>=e.def.radius+16&&e.attackCd<=0&&!e.stopped(this.time)&&!survivorCrystalized(e,this.time)')
@@ -2126,7 +2130,8 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, 'for(const p of this.enemies){if(p.dead){p.updateView', 'for(const p of this.enemies){if(!p.dead&&p.mobSight>this.time)survivorMobReveal(this,p);if(p.dead){p.updateView')
     # The ordinary AI gets one eligibility check before the basic attack commits.
     ordinary = json.loads((ROOT / "scripts/survivor-ordinary-skills.json").read_text())["monsters"]
-    if any(r["key"] in blocked_mob_skills for rows in ordinary.values() for r in rows):
+    if any(r["key"] in blocked_mob_skills or r["kind"] == "control" or r["key"] == "HT_SKIDTRAP"
+           for rows in ordinary.values() for r in rows):
         raise ValueError("Excluded ordinary monster skill detected")
     source += "\nconst survivorMobRules=" + json.dumps(ordinary, separators=(",", ":")) + ";\n"
     source += (ROOT / "scripts/survivor-ordinary.js").read_text()

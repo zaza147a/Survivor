@@ -26,8 +26,8 @@ groups = {
     NPC_DARKSTRIKE NPC_DARKTHUNDER NPC_ENERGYDRAIN NPC_MAGICALATTACK WZ_EARTHSPIKE
     WZ_HEAVENDRIVE WZ_METEOR WZ_WATERBALL MG_FIREWALL""",
     "misc": "TF_THROWSTONE NPC_SELFDESTRUCTION NPC_SMOKING",
-    "control": "BS_HAMMERFALL PR_LEXDIVINA NPC_LICK PF_SPIDERWEB NPC_STOP AL_DECAGI",
-    "trap": "HT_FREEZINGTRAP HT_SKIDTRAP",
+    "player-control-disabled": "BS_HAMMERFALL PR_LEXDIVINA NPC_LICK PF_SPIDERWEB NPC_STOP AL_DECAGI HT_SKIDTRAP",
+    "trap": "HT_FREEZINGTRAP",
     "support": "AM_POTIONPITCHER AL_HEAL AL_INCAGI BS_MAXIMIZE BS_ADRENALINE NPC_AGIUP AS_CLOAKING TF_HIDING NPC_INVISIBLE",
     "presentation": "NPC_EMOTION NPC_EMOTION_ON SA_REVERSEORCISH NPC_HALLUCINATION",
     "map-changing": "AL_TELEPORT MO_BODYRELOCATION NPC_METAMORPHOSIS NPC_SUICIDE",
@@ -57,7 +57,7 @@ with (db / "mob_skill_db.txt").open(errors="replace") as f:
         if row[2]=="loot":
             result["excluded"].setdefault(mid, []).append([name, "no-monster-looting"])
             continue
-        if kind not in ("weapon", "magic", "control", "support", "misc", "trap", "behavior") or row[10] in ("alchemist","skillused") or not int(row[5]):
+        if kind not in ("weapon", "magic", "support", "misc", "trap", "behavior") or row[10] in ("alchemist","skillused") or not int(row[5]):
             result["excluded"].setdefault(mid, []).append([name, kind if kind not in ("misc","support") else "unavailable-trigger"])
             continue
         level = int(row[4])
@@ -68,7 +68,5 @@ with (db / "mob_skill_db.txt").open(errors="replace") as f:
                      hits=value(rule.get("HitCount"),level,"Count",1),
                      duration=value(rule.get("Duration1"),level,"Time",0),
                      duration2=value(rule.get("Duration2"),level,"Time",0))
-        if kind == "trap":
-            entry["knockback"] = value(rule.get("Knockback"), level, "Amount", 0)
         result["monsters"].setdefault(mid, []).append(entry)
 (root / "survivor-ordinary-skills.json").write_text(json.dumps(result,indent=2,ensure_ascii=False)+"\n")

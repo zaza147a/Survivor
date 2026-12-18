@@ -1360,42 +1360,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 0
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "attack",
-        "level": 5,
-        "rate": 500,
-        "cast": 1000,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 50000
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "chase",
-        "level": 5,
-        "rate": 500,
-        "cast": 1000,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 50000
       }
     ],
     "1049": [
@@ -2690,26 +2654,6 @@
         "duration2": 0
       }
     ],
-    "1093": [
-      {
-        "key": "NPC_LICK",
-        "kind": "control",
-        "state": "attack",
-        "level": 3,
-        "rate": 500,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 1,
-        "element": "Weapon",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 4500
-      }
-    ],
     "1094": [
       {
         "key": "NPC_WATERATTACK",
@@ -3136,42 +3080,6 @@
         "duration2": 18000
       },
       {
-        "key": "PF_SPIDERWEB",
-        "kind": "control",
-        "state": "idle",
-        "level": 1,
-        "rate": 3000,
-        "cast": 0,
-        "delay": 10000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 16000,
-        "duration2": 8000
-      },
-      {
-        "key": "PF_SPIDERWEB",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 2000,
-        "cast": 0,
-        "delay": 10000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 16000,
-        "duration2": 8000
-      },
-      {
         "key": "NPC_POISONATTACK",
         "kind": "weapon",
         "state": "attack",
@@ -3243,24 +3151,6 @@
         "element": "Dark",
         "hits": 1,
         "duration": 0,
-        "duration2": 0
-      },
-      {
-        "key": "NPC_STOP",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 500,
-        "cast": 500,
-        "delay": 5000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 2,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 15000,
         "duration2": 0
       },
       {
@@ -4761,8 +4651,7 @@
         "element": "Water",
         "hits": 1,
         "duration": 30000,
-        "duration2": 15000,
-        "knockback": 0
+        "duration2": 15000
       },
       {
         "key": "MG_FIREWALL",
@@ -4878,24 +4767,6 @@
       }
     ],
     "1149": [
-      {
-        "key": "BS_HAMMERFALL",
-        "kind": "control",
-        "state": "attack",
-        "level": 3,
-        "rate": 500,
-        "cast": 1500,
-        "delay": 5000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 1,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 4500
-      },
       {
         "key": "NPC_FIREATTACK",
         "kind": "weapon",
@@ -5422,24 +5293,6 @@
       }
     ],
     "1170": [
-      {
-        "key": "NPC_STOP",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 500,
-        "cast": 0,
-        "delay": 30000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 2,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 15000,
-        "duration2": 0
-      },
       {
         "key": "NPC_WATERATTACK",
         "kind": "weapon",
@@ -6305,25 +6158,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 0
-      },
-      {
-        "key": "HT_SKIDTRAP",
-        "kind": "trap",
-        "state": "idle",
-        "level": 5,
-        "rate": 500,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "around2",
-        "condition": "always",
-        "threshold": "0",
-        "range": 3,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 60000,
-        "duration2": 3000,
-        "knockback": 10
       },
       {
         "key": "NPC_FIREATTACK",
@@ -7772,24 +7606,6 @@
     ],
     "1291": [
       {
-        "key": "AL_DECAGI",
-        "kind": "control",
-        "state": "chase",
-        "level": 9,
-        "rate": 500,
-        "cast": 1000,
-        "delay": 5000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 120000,
-        "duration2": 0
-      },
-      {
         "key": "NPC_CURSEATTACK",
         "kind": "weapon",
         "state": "attack",
@@ -8368,24 +8184,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 18000
-      },
-      {
-        "key": "NPC_STOP",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 500,
-        "cast": 500,
-        "delay": 5000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 2,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 15000,
-        "duration2": 0
       }
     ],
     "1306": [
@@ -8539,24 +8337,6 @@
       }
     ],
     "1310": [
-      {
-        "key": "BS_HAMMERFALL",
-        "kind": "control",
-        "state": "attack",
-        "level": 5,
-        "rate": 500,
-        "cast": 1500,
-        "delay": 5000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 1,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 4500
-      },
       {
         "key": "NPC_FIREATTACK",
         "kind": "weapon",
@@ -11308,24 +11088,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 0
-      },
-      {
-        "key": "NPC_STOP",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 500,
-        "cast": 0,
-        "delay": 30000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 2,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 15000,
-        "duration2": 0
       }
     ],
     "1417": [
@@ -11401,24 +11163,6 @@
         "element": "Holy",
         "hits": 1,
         "duration": 0,
-        "duration2": 0
-      },
-      {
-        "key": "NPC_STOP",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 500,
-        "cast": 0,
-        "delay": 30000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 2,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 15000,
         "duration2": 0
       },
       {
@@ -11700,42 +11444,6 @@
         "hits": 3,
         "duration": 0,
         "duration2": 0
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "chase",
-        "level": 10,
-        "rate": 500,
-        "cast": 1000,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 60000
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "attack",
-        "level": 10,
-        "rate": 500,
-        "cast": 1000,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 60000
       }
     ],
     "1506": [
@@ -12036,24 +11744,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 0
-      },
-      {
-        "key": "NPC_LICK",
-        "kind": "control",
-        "state": "attack",
-        "level": 3,
-        "rate": 2000,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 1,
-        "element": "Weapon",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 4500
       }
     ],
     "1517": [
@@ -12147,24 +11837,6 @@
         "element": "Dark",
         "hits": 1,
         "duration": 0,
-        "duration2": 0
-      },
-      {
-        "key": "AL_DECAGI",
-        "kind": "control",
-        "state": "chase",
-        "level": 1,
-        "rate": 2000,
-        "cast": 1000,
-        "delay": 5000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 40000,
         "duration2": 0
       }
     ],
@@ -13042,24 +12714,6 @@
         "duration2": 0
       },
       {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "chase",
-        "level": 1,
-        "rate": 2000,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 30000
-      },
-      {
         "key": "TF_POISON",
         "kind": "weapon",
         "state": "attack",
@@ -13262,114 +12916,6 @@
         "hits": 1,
         "duration": 240000,
         "duration2": 0
-      },
-      {
-        "key": "AL_DECAGI",
-        "kind": "control",
-        "state": "chase",
-        "level": 48,
-        "rate": 2000,
-        "cast": 0,
-        "delay": 10000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 0
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "attack",
-        "level": 10,
-        "rate": 2000,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 60000
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "chase",
-        "level": 10,
-        "rate": 2000,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 60000
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "idle",
-        "level": 10,
-        "rate": 10000,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "casttargeted",
-        "threshold": "",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 60000
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "attack",
-        "level": 10,
-        "rate": 5000,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "casttargeted",
-        "threshold": "",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 60000
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "chase",
-        "level": 10,
-        "rate": 5000,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "casttargeted",
-        "threshold": "",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 60000
       },
       {
         "key": "NPC_CRITICALSLASH",
@@ -14080,42 +13626,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 18000
-      },
-      {
-        "key": "AL_DECAGI",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 500,
-        "cast": 1000,
-        "delay": 5000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 40000,
-        "duration2": 0
-      },
-      {
-        "key": "AL_DECAGI",
-        "kind": "control",
-        "state": "chase",
-        "level": 1,
-        "rate": 2000,
-        "cast": 1000,
-        "delay": 20000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 40000,
-        "duration2": 0
       }
     ],
     "1668": [
@@ -15696,96 +15206,6 @@
         "duration2": 28000
       },
       {
-        "key": "AL_DECAGI",
-        "kind": "control",
-        "state": "chase",
-        "level": 48,
-        "rate": 2000,
-        "cast": 0,
-        "delay": 10000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 0
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 1000,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 30000
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "chase",
-        "level": 1,
-        "rate": 1000,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 30000
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 5000,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "casttargeted",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 30000
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "chase",
-        "level": 1,
-        "rate": 5000,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "casttargeted",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 30000
-      },
-      {
         "key": "AL_HEAL",
         "kind": "support",
         "state": "attack",
@@ -16168,78 +15588,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 28000
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 500,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 30000
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "chase",
-        "level": 1,
-        "rate": 500,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 30000
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 5000,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "casttargeted",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 30000
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "chase",
-        "level": 1,
-        "rate": 5000,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "casttargeted",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 30000
       },
       {
         "key": "AL_HEAL",
@@ -18270,24 +17618,6 @@
     ],
     "1986": [
       {
-        "key": "BS_HAMMERFALL",
-        "kind": "control",
-        "state": "attack",
-        "level": 3,
-        "rate": 500,
-        "cast": 1500,
-        "delay": 5000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 1,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 4500
-      },
-      {
         "key": "NPC_STUNATTACK",
         "kind": "weapon",
         "state": "attack",
@@ -18766,24 +18096,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 18000
-      },
-      {
-        "key": "NPC_STOP",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 500,
-        "cast": 500,
-        "delay": 5000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 2,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 15000,
-        "duration2": 0
       }
     ],
     "1999": [
@@ -19042,24 +18354,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 18000
-      },
-      {
-        "key": "NPC_STOP",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 500,
-        "cast": 500,
-        "delay": 5000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 2,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 15000,
-        "duration2": 0
       }
     ],
     "2016": [
@@ -19158,42 +18452,6 @@
         "duration2": 0
       },
       {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "attack",
-        "level": 5,
-        "rate": 500,
-        "cast": 1000,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 50000
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "chase",
-        "level": 5,
-        "rate": 500,
-        "cast": 1000,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 50000
-      },
-      {
         "key": "WZ_WATERBALL",
         "kind": "magic",
         "state": "attack",
@@ -19228,24 +18486,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 4500
-      },
-      {
-        "key": "NPC_STOP",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 500,
-        "cast": 0,
-        "delay": 30000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 2,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 15000,
-        "duration2": 0
       },
       {
         "key": "MG_FROSTDIVER",
@@ -19686,24 +18926,6 @@
         "hits": -3,
         "duration": 0,
         "duration2": 0
-      },
-      {
-        "key": "NPC_STOP",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 500,
-        "cast": 500,
-        "delay": 5000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 2,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 15000,
-        "duration2": 0
       }
     ],
     "2084": [
@@ -19778,24 +19000,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 4500
-      },
-      {
-        "key": "NPC_STOP",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 500,
-        "cast": 500,
-        "delay": 5000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 2,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 15000,
-        "duration2": 0
       }
     ],
     "2085": [
@@ -19888,45 +19092,9 @@
         "hits": 1,
         "duration": 0,
         "duration2": 108000
-      },
-      {
-        "key": "PF_SPIDERWEB",
-        "kind": "control",
-        "state": "chase",
-        "level": 1,
-        "rate": 300,
-        "cast": 0,
-        "delay": 10000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 16000,
-        "duration2": 8000
       }
     ],
     "2086": [
-      {
-        "key": "BS_HAMMERFALL",
-        "kind": "control",
-        "state": "attack",
-        "level": 5,
-        "rate": 500,
-        "cast": 1500,
-        "delay": 5000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 1,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 4500
-      },
       {
         "key": "NPC_GROUNDATTACK",
         "kind": "weapon",
@@ -19962,24 +19130,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 0
-      },
-      {
-        "key": "PF_SPIDERWEB",
-        "kind": "control",
-        "state": "chase",
-        "level": 1,
-        "rate": 300,
-        "cast": 0,
-        "delay": 10000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 16000,
-        "duration2": 8000
       }
     ],
     "2092": [
@@ -20000,42 +19150,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 18000
-      },
-      {
-        "key": "PF_SPIDERWEB",
-        "kind": "control",
-        "state": "idle",
-        "level": 1,
-        "rate": 3000,
-        "cast": 0,
-        "delay": 10000,
-        "cancel": true,
-        "target": "randomtarget",
-        "condition": "always",
-        "threshold": "0",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 16000,
-        "duration2": 8000
-      },
-      {
-        "key": "PF_SPIDERWEB",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 2000,
-        "cast": 0,
-        "delay": 10000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 16000,
-        "duration2": 8000
       },
       {
         "key": "NPC_POISONATTACK",
@@ -20794,24 +19908,6 @@
     ],
     "2198": [
       {
-        "key": "NPC_STOP",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 500,
-        "cast": 0,
-        "delay": 30000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 2,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 15000,
-        "duration2": 0
-      },
-      {
         "key": "NPC_STUNATTACK",
         "kind": "weapon",
         "state": "attack",
@@ -20978,24 +20074,6 @@
         "hits": 1,
         "duration": 10000,
         "duration2": 0
-      },
-      {
-        "key": "PF_SPIDERWEB",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 3000,
-        "cast": 0,
-        "delay": 10000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 16000,
-        "duration2": 8000
       },
       {
         "key": "MG_SOULSTRIKE",
@@ -21321,24 +20399,6 @@
         "element": "Neutral",
         "hits": 1,
         "duration": 240000,
-        "duration2": 0
-      },
-      {
-        "key": "AL_DECAGI",
-        "kind": "control",
-        "state": "chase",
-        "level": 48,
-        "rate": 2000,
-        "cast": 0,
-        "delay": 10000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
         "duration2": 0
       },
       {
@@ -21824,24 +20884,6 @@
     ],
     "2310": [
       {
-        "key": "AL_DECAGI",
-        "kind": "control",
-        "state": "chase",
-        "level": 5,
-        "rate": 2000,
-        "cast": 1000,
-        "delay": 5000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 80000,
-        "duration2": 0
-      },
-      {
         "key": "SM_PROVOKE",
         "kind": "behavior",
         "state": "chase",
@@ -21990,24 +21032,6 @@
     ],
     "2313": [
       {
-        "key": "AL_DECAGI",
-        "kind": "control",
-        "state": "chase",
-        "level": 48,
-        "rate": 5000,
-        "cast": 1000,
-        "delay": 5000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 0
-      },
-      {
         "key": "AL_INCAGI",
         "kind": "support",
         "state": "chase",
@@ -22114,24 +21138,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 0
-      },
-      {
-        "key": "NPC_LICK",
-        "kind": "control",
-        "state": "attack",
-        "level": 3,
-        "rate": 2000,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 1,
-        "element": "Weapon",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 4500
       },
       {
         "key": "SM_BASH",
@@ -22357,24 +21363,6 @@
       }
     ],
     "2353": [
-      {
-        "key": "BS_HAMMERFALL",
-        "kind": "control",
-        "state": "attack",
-        "level": 3,
-        "rate": 500,
-        "cast": 1500,
-        "delay": 5000,
-        "cancel": false,
-        "target": "self",
-        "condition": "always",
-        "threshold": "0",
-        "range": 1,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 4500
-      },
       {
         "key": "NPC_FIREATTACK",
         "kind": "weapon",
@@ -23246,42 +22234,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 0
-      },
-      {
-        "key": "BS_HAMMERFALL",
-        "kind": "control",
-        "state": "chase",
-        "level": 5,
-        "rate": 2000,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 1,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 4500
-      },
-      {
-        "key": "BS_HAMMERFALL",
-        "kind": "control",
-        "state": "attack",
-        "level": 5,
-        "rate": 2000,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 1,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 4500
       },
       {
         "key": "NPC_CRITICALSLASH",
@@ -24242,45 +23194,9 @@
         "hits": 1,
         "duration": 0,
         "duration2": 0
-      },
-      {
-        "key": "NPC_STOP",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 100,
-        "cast": 0,
-        "delay": 10000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "",
-        "range": 2,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 15000,
-        "duration2": 0
       }
     ],
     "3209": [
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "idle",
-        "level": 10,
-        "rate": 1000,
-        "cast": 0,
-        "delay": 10000,
-        "cancel": true,
-        "target": "target",
-        "condition": "casttargeted",
-        "threshold": "",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 60000
-      },
       {
         "key": "AL_HEAL",
         "kind": "support",
@@ -24298,42 +23214,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 0
-      },
-      {
-        "key": "AL_DECAGI",
-        "kind": "control",
-        "state": "chase",
-        "level": 48,
-        "rate": 200,
-        "cast": 0,
-        "delay": 10000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 0
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "chase",
-        "level": 10,
-        "rate": 500,
-        "cast": 0,
-        "delay": 10000,
-        "cancel": true,
-        "target": "target",
-        "condition": "casttargeted",
-        "threshold": "",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 60000
       },
       {
         "key": "AL_HEAL",
@@ -25376,24 +24256,6 @@
         "duration2": 108000
       },
       {
-        "key": "NPC_STOP",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 2000,
-        "cast": 0,
-        "delay": 35000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 2,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 15000,
-        "duration2": 0
-      },
-      {
         "key": "NPC_COMBOATTACK",
         "kind": "weapon",
         "state": "attack",
@@ -25598,24 +24460,6 @@
         "duration2": 0
       },
       {
-        "key": "NPC_STOP",
-        "kind": "control",
-        "state": "attack",
-        "level": 1,
-        "rate": 500,
-        "cast": 0,
-        "delay": 30000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 2,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 15000,
-        "duration2": 0
-      },
-      {
         "key": "NPC_WATERATTACK",
         "kind": "weapon",
         "state": "attack",
@@ -25706,24 +24550,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 4500
-      },
-      {
-        "key": "BS_HAMMERFALL",
-        "kind": "control",
-        "state": "attack",
-        "level": 4,
-        "rate": 1500,
-        "cast": 1000,
-        "delay": 4000,
-        "cancel": false,
-        "target": "target",
-        "condition": "myhpltmaxrate",
-        "threshold": "50",
-        "range": 1,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 4500
       }
     ],
     "3794": [
@@ -25798,24 +24624,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 0
-      },
-      {
-        "key": "BS_HAMMERFALL",
-        "kind": "control",
-        "state": "attack",
-        "level": 5,
-        "rate": 500,
-        "cast": 1500,
-        "delay": 5000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 1,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 4500
       }
     ],
     "3799": [
@@ -26244,42 +25052,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 0
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "chase",
-        "level": 10,
-        "rate": 500,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 60000
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "attack",
-        "level": 10,
-        "rate": 500,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 60000
       }
     ],
     "20358": [
@@ -26318,42 +25090,6 @@
         "hits": 1,
         "duration": 0,
         "duration2": 0
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "chase",
-        "level": 10,
-        "rate": 500,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 60000
-      },
-      {
-        "key": "PR_LEXDIVINA",
-        "kind": "control",
-        "state": "attack",
-        "level": 10,
-        "rate": 500,
-        "cast": 0,
-        "delay": 5000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 5,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 60000
       }
     ],
     "20359": [
@@ -27672,24 +26408,6 @@
         "hits": -4,
         "duration": 0,
         "duration2": 0
-      },
-      {
-        "key": "BS_HAMMERFALL",
-        "kind": "control",
-        "state": "attack",
-        "level": 5,
-        "rate": 2500,
-        "cast": 0,
-        "delay": 60000,
-        "cancel": true,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 1,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 4500
       }
     ],
     "20639": [
@@ -29166,42 +27884,6 @@
         "duration2": 0
       },
       {
-        "key": "AL_DECAGI",
-        "kind": "control",
-        "state": "attack",
-        "level": 48,
-        "rate": 500,
-        "cast": 1000,
-        "delay": 5000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 0,
-        "duration2": 0
-      },
-      {
-        "key": "AL_DECAGI",
-        "kind": "control",
-        "state": "chase",
-        "level": 1,
-        "rate": 2000,
-        "cast": 1000,
-        "delay": 20000,
-        "cancel": false,
-        "target": "target",
-        "condition": "always",
-        "threshold": "0",
-        "range": 9,
-        "element": "Neutral",
-        "hits": 1,
-        "duration": 40000,
-        "duration2": 0
-      },
-      {
         "key": "SM_BASH",
         "kind": "weapon",
         "state": "attack",
@@ -30108,6 +28790,14 @@
       [
         "NPC_EMOTION",
         "presentation"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
       ]
     ],
     "1047": [
@@ -30368,6 +29058,10 @@
         "map-changing"
       ],
       [
+        "NPC_LICK",
+        "player-control-disabled"
+      ],
+      [
         "NPC_SUMMONSLAVE",
         "excluded-by-request"
       ],
@@ -30474,10 +29168,24 @@
         "presentation"
       ]
     ],
+    "1100": [
+      [
+        "PF_SPIDERWEB",
+        "player-control-disabled"
+      ],
+      [
+        "PF_SPIDERWEB",
+        "player-control-disabled"
+      ]
+    ],
     "1102": [
       [
         "NPC_EMOTION",
         "presentation"
+      ],
+      [
+        "NPC_STOP",
+        "player-control-disabled"
       ]
     ],
     "1104": [
@@ -30760,6 +29468,10 @@
         "map-changing"
       ],
       [
+        "BS_HAMMERFALL",
+        "player-control-disabled"
+      ],
+      [
         "NPC_EMOTION",
         "presentation"
       ],
@@ -30832,6 +29544,10 @@
       [
         "NPC_EMOTION",
         "presentation"
+      ],
+      [
+        "NPC_STOP",
+        "player-control-disabled"
       ],
       [
         "NPC_SUICIDE",
@@ -30982,6 +29698,10 @@
       [
         "AL_TELEPORT",
         "map-changing"
+      ],
+      [
+        "HT_SKIDTRAP",
+        "player-control-disabled"
       ],
       [
         "NPC_EMOTION",
@@ -31330,6 +30050,10 @@
     ],
     "1291": [
       [
+        "AL_DECAGI",
+        "player-control-disabled"
+      ],
+      [
         "AL_TELEPORT",
         "map-changing"
       ],
@@ -31512,6 +30236,10 @@
         "pending-original-effect"
       ],
       [
+        "NPC_STOP",
+        "player-control-disabled"
+      ],
+      [
         "NPC_SUMMONSLAVE",
         "excluded-by-request"
       ]
@@ -31582,6 +30310,10 @@
       [
         "AL_TELEPORT",
         "map-changing"
+      ],
+      [
+        "BS_HAMMERFALL",
+        "player-control-disabled"
       ],
       [
         "NPC_EMOTION",
@@ -32010,11 +30742,19 @@
     ],
     "1416": [
       [
+        "NPC_STOP",
+        "player-control-disabled"
+      ],
+      [
         "SA_DISPELL",
         "excluded-by-request"
       ]
     ],
     "1493": [
+      [
+        "NPC_STOP",
+        "player-control-disabled"
+      ],
       [
         "NPC_HALLUCINATION",
         "presentation"
@@ -32050,6 +30790,14 @@
       [
         "NPC_SUMMONSLAVE",
         "excluded-by-request"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
       ],
       [
         "SA_REVERSEORCISH",
@@ -32122,6 +30870,12 @@
         "presentation"
       ]
     ],
+    "1515": [
+      [
+        "NPC_LICK",
+        "player-control-disabled"
+      ]
+    ],
     "1582": [
       [
         "NPC_SUMMONSLAVE",
@@ -32130,6 +30884,10 @@
       [
         "NPC_SUMMONSLAVE",
         "excluded-by-request"
+      ],
+      [
+        "AL_DECAGI",
+        "player-control-disabled"
       ]
     ],
     "1584": [
@@ -32244,6 +31002,12 @@
         "presentation"
       ]
     ],
+    "1631": [
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ]
+    ],
     "1633": [
       [
         "MG_NAPALMBEAT",
@@ -32326,6 +31090,10 @@
         "excluded-by-request"
       ],
       [
+        "AL_DECAGI",
+        "player-control-disabled"
+      ],
+      [
         "MG_SAFETYWALL",
         "excluded-by-request"
       ],
@@ -32336,6 +31104,26 @@
       [
         "AL_PNEUMA",
         "excluded-by-request"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
       ],
       [
         "PR_LEXAETERNA",
@@ -32492,6 +31280,14 @@
       [
         "AL_PNEUMA",
         "excluded-by-request"
+      ],
+      [
+        "AL_DECAGI",
+        "player-control-disabled"
+      ],
+      [
+        "AL_DECAGI",
+        "player-control-disabled"
       ],
       [
         "AL_TELEPORT",
@@ -32794,6 +31590,26 @@
       [
         "MG_SAFETYWALL",
         "excluded-by-request"
+      ],
+      [
+        "AL_DECAGI",
+        "player-control-disabled"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
       ]
     ],
     "1770": [
@@ -32828,6 +31644,22 @@
       [
         "MG_THUNDERSTORM",
         "pending-original-effect"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
       ]
     ],
     "1773": [
@@ -33538,6 +32370,10 @@
         "map-changing"
       ],
       [
+        "BS_HAMMERFALL",
+        "player-control-disabled"
+      ],
+      [
         "NPC_EMOTION",
         "presentation"
       ],
@@ -33682,6 +32518,10 @@
         "pending-original-effect"
       ],
       [
+        "NPC_STOP",
+        "player-control-disabled"
+      ],
+      [
         "NPC_EMOTION",
         "presentation"
       ],
@@ -33710,6 +32550,10 @@
       [
         "NPC_SPLASHATTACK",
         "pending-original-effect"
+      ],
+      [
+        "NPC_STOP",
+        "player-control-disabled"
       ],
       [
         "NPC_EMOTION",
@@ -33758,8 +32602,20 @@
     ],
     "2069": [
       [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ],
+      [
         "NPC_EMOTION",
         "presentation"
+      ],
+      [
+        "NPC_STOP",
+        "player-control-disabled"
       ]
     ],
     "2070": [
@@ -33796,6 +32652,10 @@
         "excluded-by-request"
       ],
       [
+        "NPC_STOP",
+        "player-control-disabled"
+      ],
+      [
         "NPC_EMOTION",
         "presentation"
       ],
@@ -33805,6 +32665,10 @@
       ]
     ],
     "2084": [
+      [
+        "NPC_STOP",
+        "player-control-disabled"
+      ],
       [
         "NPC_EMOTION",
         "presentation"
@@ -33830,6 +32694,10 @@
       [
         "NPC_STONESKIN",
         "pending-original-effect"
+      ],
+      [
+        "PF_SPIDERWEB",
+        "player-control-disabled"
       ]
     ],
     "2086": [
@@ -33838,12 +32706,20 @@
         "map-changing"
       ],
       [
+        "BS_HAMMERFALL",
+        "player-control-disabled"
+      ],
+      [
         "NPC_STONESKIN",
         "pending-original-effect"
       ],
       [
         "NPC_STONESKIN",
         "pending-original-effect"
+      ],
+      [
+        "PF_SPIDERWEB",
+        "player-control-disabled"
       ],
       [
         "NPC_EMOTION",
@@ -33855,6 +32731,14 @@
       ]
     ],
     "2092": [
+      [
+        "PF_SPIDERWEB",
+        "player-control-disabled"
+      ],
+      [
+        "PF_SPIDERWEB",
+        "player-control-disabled"
+      ],
       [
         "AS_VENOMDUST",
         "pending-original-effect"
@@ -34026,6 +32910,10 @@
       [
         "NPC_DEFENDER",
         "excluded-by-request"
+      ],
+      [
+        "NPC_STOP",
+        "player-control-disabled"
       ]
     ],
     "2221": [
@@ -34168,6 +33056,10 @@
         "pending-original-effect"
       ],
       [
+        "PF_SPIDERWEB",
+        "player-control-disabled"
+      ],
+      [
         "PF_SOULBURN",
         "pending-original-effect"
       ],
@@ -34224,6 +33116,10 @@
       [
         "AL_PNEUMA",
         "excluded-by-request"
+      ],
+      [
+        "AL_DECAGI",
+        "player-control-disabled"
       ],
       [
         "MO_BODYRELOCATION",
@@ -34306,6 +33202,12 @@
         "presentation"
       ]
     ],
+    "2310": [
+      [
+        "AL_DECAGI",
+        "player-control-disabled"
+      ]
+    ],
     "2311": [
       [
         "AL_TELEPORT",
@@ -34322,6 +33224,16 @@
       [
         "AL_TELEPORT",
         "map-changing"
+      ]
+    ],
+    "2313": [
+      [
+        "AL_DECAGI",
+        "player-control-disabled"
+      ],
+      [
+        "NPC_LICK",
+        "player-control-disabled"
       ]
     ],
     "2314": [
@@ -34366,6 +33278,10 @@
       [
         "AL_TELEPORT",
         "map-changing"
+      ],
+      [
+        "BS_HAMMERFALL",
+        "player-control-disabled"
       ],
       [
         "NPC_EMOTION",
@@ -34525,6 +33441,14 @@
       ]
     ],
     "2417": [
+      [
+        "BS_HAMMERFALL",
+        "player-control-disabled"
+      ],
+      [
+        "BS_HAMMERFALL",
+        "player-control-disabled"
+      ],
       [
         "NPC_ARMORBRAKE",
         "pending-original-effect"
@@ -34752,6 +33676,10 @@
       [
         "NPC_SUMMONSLAVE",
         "excluded-by-request"
+      ],
+      [
+        "NPC_STOP",
+        "player-control-disabled"
       ]
     ],
     "3209": [
@@ -34772,6 +33700,10 @@
         "excluded-by-request"
       ],
       [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ],
+      [
         "NPC_CHEAL",
         "pending-original-effect"
       ],
@@ -34784,8 +33716,16 @@
         "pending-original-effect"
       ],
       [
+        "AL_DECAGI",
+        "player-control-disabled"
+      ],
+      [
         "NPC_MAXPAIN",
         "pending-original-effect"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
       ],
       [
         "PR_LEXAETERNA",
@@ -34968,6 +33908,12 @@
         "map-changing"
       ]
     ],
+    "3751": [
+      [
+        "NPC_STOP",
+        "player-control-disabled"
+      ]
+    ],
     "3759": [
       [
         "AL_TELEPORT",
@@ -34992,6 +33938,10 @@
         "presentation"
       ],
       [
+        "NPC_STOP",
+        "player-control-disabled"
+      ],
+      [
         "NPC_SUICIDE",
         "map-changing"
       ]
@@ -35006,11 +33956,19 @@
         "excluded-by-request"
       ],
       [
+        "BS_HAMMERFALL",
+        "player-control-disabled"
+      ],
+      [
         "CR_AUTOGUARD",
         "excluded-by-request"
       ]
     ],
     "3794": [
+      [
+        "BS_HAMMERFALL",
+        "player-control-disabled"
+      ],
       [
         "NPC_MAGICMIRROR",
         "pending-original-effect"
@@ -35146,6 +34104,14 @@
         "pending-original-effect"
       ],
       [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ],
+      [
         "MG_NAPALMBEAT",
         "pending-original-effect"
       ],
@@ -35166,6 +34132,14 @@
       [
         "PR_LEXAETERNA",
         "pending-original-effect"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
+      ],
+      [
+        "PR_LEXDIVINA",
+        "player-control-disabled"
       ],
       [
         "MG_NAPALMBEAT",
@@ -35444,6 +34418,10 @@
       [
         "ASC_BREAKER",
         "pending-original-effect"
+      ],
+      [
+        "BS_HAMMERFALL",
+        "player-control-disabled"
       ],
       [
         "AL_TELEPORT",
@@ -35832,6 +34810,14 @@
       [
         "NPC_POWERUP",
         "pending-original-effect"
+      ],
+      [
+        "AL_DECAGI",
+        "player-control-disabled"
+      ],
+      [
+        "AL_DECAGI",
+        "player-control-disabled"
       ],
       [
         "NPC_CRITICALWOUND",
