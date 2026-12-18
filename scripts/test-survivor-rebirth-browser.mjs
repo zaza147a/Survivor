@@ -355,17 +355,16 @@ try{
            const killsBy=Object.fromEntries(route.bosses.map(k=>[k,1]));
            const before=w.mvpCapsules;
            for(const id of route.bosses){
-             const info=survivorMvpCard(id);
-             if(info)w.mvpPity[info.id]=498;
+             w.mvpPity[survivorMonsterMapping[id]]=499;
            }
            w.offline={start,token,template:{...template,time:720,speed:3,stage:area.id,map:route.name,
              source:{sourceId:route.sourceId,finalId:route.bosses.at(-1),raid:true},kills:route.bosses.length,mvps:route.bosses,killsBy}};
            Yo(w);
            const receipt=await survivorClaimOffline(token,()=>{},start+719999);
            const saved=Pt();
-           if(receipt.count!==2||saved.mvpCapsules!==before+2*route.bosses.length||
+           if(receipt.count!==2||saved.mvpCapsules!==before+2*Math.floor(route.bosses.length/3)||
              receipt.raidMaterials[route.material]!==2||saved.raidMaterials[route.material]!==prior+2||
-             receipt.cards!==route.bosses.filter(k=>survivorMvpCard(k)).length)throw Error("raid receipt "+route.name);
+             receipt.cards!==0||route.bosses.some(id=>saved.mvpPity[survivorMonsterMapping[id]]!==499))throw Error("raid receipt "+route.name);
          }
          result.raidsVerified=true;
          result.bossCount=visited.size;
@@ -395,6 +394,22 @@ try{
      async claimDay(){
        const session=Pt().offline;
        return (await survivorClaimOffline(session.token,()=>{},session.start+86400000)).count;
+     },
+     raidBalance(){return [Pt().cards[4451]??0,Pt().cards[4648]??0]},
+     raidGuide(){
+       const wallet=Pt();
+       wallet.cards[4451]=5;wallet.cards[4648]=0;
+       Yo(wallet);
+       const c=survivorPreviewCharacter("swordsman");
+       c.id=id;c.level=99;
+       let guide;
+       survivorRegisterRaidGuide({addNpc(...args){guide=args}},()=>c,(character,stage)=>{
+         document.querySelector("#npc-text").innerHTML='<div class="diff"></div>';
+         survivorAddExpeditionOptions(stage,character.id);
+       });
+       if(!re.manifest.sprites[guide[1]])throw Error("Missing raid guide");
+       guide.at(-1)();
+       return guide[2];
      },
      captain(){
        const c=survivorPreviewCharacter("swordsman");
@@ -828,10 +843,24 @@ try{
    for(const width of [1280,390]){
      await p.setViewportSize({width,height:844});
      await p.addStyleTag({content:"#splash{display:none!important}"});
-     await p.evaluate(()=>qa.captain());
+     assert.equal(await p.evaluate(()=>qa.raidGuide()),"副本引導員");
      const select=p.locator("#stg-level"),search=p.locator("#stg-search"),results=p.locator("#stg-list .stg-match");
-     await select.selectOption("raid");
+     assert.equal(await select.inputValue(),"raid");
+     assert.ok(await select.isHidden());
+     await p.locator("#stg-exchange").click({timeout:3000});
+     const dialog=p.locator("#raid-exchange");
+     await dialog.locator("section select").first().selectOption("5");
+     await dialog.locator("label>select").last().selectOption("4648");
+     await dialog.locator("[data-commit]").click();
+     assert.deepEqual(await p.evaluate(()=>qa.raidBalance()),[5,0]);
+     await dialog.locator("[data-commit]").click();
+     assert.deepEqual(await p.evaluate(()=>qa.raidBalance()),[0,1]);
+     await dialog.locator("button").first().click();
      assert.equal(await results.count(),5);
+     for(const [i,n] of [10,7,9,13,15].entries()){
+       await results.nth(i).click({timeout:3000});
+       assert.equal(await p.locator("#stg-detail .stg-boss.mvp").count(),n);
+     }
      await search.fill("參宿四靈魂");
      assert.equal(await results.count(),1);
      assert.equal(await p.locator("#stg-detail .stg-boss.mvp").count(),10);
@@ -839,6 +868,9 @@ try{
      assert.equal(await p.locator("#solo-expedition-source").getAttribute("data-raid",{timeout:3000}),"1");
      assert.equal(await p.locator("#solo-expedition-final").inputValue(),"raid_20994");
      assert.ok(await p.locator("#solo-expedition-final").isDisabled());
+     await p.evaluate(()=>qa.captain());
+     assert.equal(await select.inputValue(),"all");
+     assert.ok(await select.isVisible());
      console.log("RAID_MENU_OK",width);
      await open();
    }
@@ -901,6 +933,10 @@ try{
      assert.ok(await p.locator("#solo-movement option[value=hunt]").count());
      await select.selectOption("raid");
      assert.equal(await results.count(),5);
+     for(const [i,n] of [10,7,9,13,15].entries()){
+       await results.nth(i).click({timeout:3000});
+       assert.equal(await p.locator("#stg-detail .stg-boss.mvp").count(),n);
+     }
      await search.fill("參宿四靈魂");
      assert.equal(await results.count(),1);
      assert.equal(await p.locator("#stg-detail .stg-boss.mvp").count(),10);

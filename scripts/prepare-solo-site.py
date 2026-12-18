@@ -3424,7 +3424,7 @@ function survivorCreditRunZeny(character,result){
         start = source.index(left)
         end = source.index(right, start)
         source = source[:start] + replacement + source[end:]
-    source = replace_once(source,'ce.addNpc("captain"', 'ce.addNpc("sealed","npc_minister","卡片回收員","回收卡片與抽取封印王卡",-362,720,5,()=>sealedTown()),ce.addNpc("capsule","npc_jeweler","MVP 轉蛋機","開啟轉蛋機",-153,384,6,()=>capsuleTown()),ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,0,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
+    source = replace_once(source,'ce.addNpc("captain"', 'survivorRegisterRaidGuide(ce,()=>st(a),K1),ce.addNpc("sealed","npc_minister","卡片回收員","回收卡片與抽取封印王卡",-362,720,5,()=>sealedTown()),ce.addNpc("capsule","npc_jeweler","MVP 轉蛋機","開啟轉蛋機",-153,384,6,()=>capsuleTown()),ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,0,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
     source = replace_once(source,'function Ju(a){return La(FI(a),a.look.gender)}','function Ju(a){return a.upperJob?upperNames[a.upperJob]:a.emperor?"拳皇":advancedActive(a)?advancedNames[a.job]:La(FI(a),a.look.gender)}')
     # Preserve legacy allocations even when the corrected budget is smaller.
     source = replace_once(source,',_r(e.level,e.stats)<0&&(e.stats=zi())','')
@@ -3868,7 +3868,7 @@ for (const [id, node] of Object.entries(Js)) {
     html = replace_once(html, 'data-shop="buy">Comprar</button>', 'data-shop="buy">購買精煉金屬</button>')
     start = html.index('<div id="story"')
     html = html[:start] + html[html.index('<div id="lobby-ui"',start):]
-    html = replace_once(html, '<div id="stg-list"', '<label class="stg-filter" title="依一般魔物的刷新數量加權，取等級中位數。MVP 僅篩選有 MVP 的地圖。">主力等級<select id="stg-level"></select></label><button type="button" id="stg-offline" class="ro-btn small" hidden>沿用離線模板</button><input type="search" id="stg-search" placeholder="搜尋怪物或掉落物品" aria-label="搜尋怪物或掉落物品" autocomplete="off"><div id="stg-list"')
+    html = replace_once(html, '<div id="stg-list"', '<label class="stg-filter" title="依一般魔物的刷新數量加權，取等級中位數。MVP 僅篩選有 MVP 的地圖。">主力等級<select id="stg-level"></select></label><button type="button" id="stg-exchange" class="ro-btn small" hidden>王卡 5 換 1</button><button type="button" id="stg-offline" class="ro-btn small" hidden>沿用離線模板</button><input type="search" id="stg-search" placeholder="搜尋怪物或掉落物品" aria-label="搜尋怪物或掉落物品" autocomplete="off"><div id="stg-list"')
     html = re.sub(r' *<button [^>]*id="stg-(?:story|skip)"[^>]*>[^<]*</button>', '', html)
     start = html.index('<!-- el Guardián de la Endless Tower')
     end = html.index('<div id="petkeeper"', start)
@@ -4007,7 +4007,7 @@ for (const [id, node] of Object.entries(Js)) {
         #solo-offline .retained{max-height:30vh;overflow-y:auto;font-size:14px}
         #solo-offline .retained div{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #d3def2}
         #solo-offline .retained img{width:26px;height:26px;object-fit:contain}
-        #solo-offline-start[hidden],#stg-offline[hidden]{display:none}
+        #solo-offline-start[hidden],#stg-exchange[hidden],#stg-offline[hidden]{display:none}
         #solo-offline{width:min(390px,88vw);box-sizing:border-box;padding:0;border:1px solid #7895cc;border-radius:16px;color:#25395e;background:#f7faff;box-shadow:0 12px 36px #10244255;font:inherit}
         #solo-offline::backdrop{background:#0c193aaa}
         #solo-offline h3{margin:0;padding:12px 18px;color:white;background:linear-gradient(#90ade4,#36579c)}

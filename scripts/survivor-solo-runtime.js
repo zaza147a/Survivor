@@ -7,6 +7,7 @@ const survivorRunSales = new WeakMap();
 const survivorPityAwards = new WeakMap();
 
 function survivorMvpCard(nativeId){
+  if(nativeId?.startsWith?.("raid_"))return; // No raid pity, even on a natural drop.
   const monster=survivorMonsterCatalog[survivorMonsterMapping[nativeId]];
   const card=mvpCardId(monster,survivorOriginalDropItems);
   if(card&&Zt[card])return {id:monster.Id,card};
@@ -18,13 +19,14 @@ function survivorMaterialLabel(counts){
 function survivorCapsuleBadge(){
   const tokens=Pt().zenyTokens??0;
   const owned=survivorMaterialLabel(Pt().raidMaterials);
-  return (owned?'<span class="solo-capsules">'+jo(owned)+'</span> ':"")+(tokens?`<span class="solo-capsules">一億 Zeny 代幣 × ${tokens.toLocaleString()}</span> `:"")+`<span class="solo-capsules" title="每擊敗一隻 MVP 必得 1 顆，所有角色共用。尚未開放抽取。" style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:12px;white-space:nowrap;font-weight:bold;background:#fff3cf;color:#744308">MVP 轉蛋 × ${(Pt().mvpCapsules??0).toLocaleString()}</span>`;
+  return (owned?'<span class="solo-capsules">'+jo(owned)+'</span> ':"")+(tokens?`<span class="solo-capsules">一億 Zeny 代幣 × ${tokens.toLocaleString()}</span> `:"")+`<span class="solo-capsules" title="一般地圖每隻 MVP 1 顆，副本每場每擊敗 3 隻首領 1 顆。" style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:12px;white-space:nowrap;font-weight:bold;background:#fff3cf;color:#744308">MVP 轉蛋 × ${(Pt().mvpCapsules??0).toLocaleString()}</span>`;
 }
 function survivorCapsuleCount(kills,mvps){
   const counts=new Map(kills);
   for(const id of mvps??[])if(!counts.has(id))counts.set(id,1);
   let n=0;
-  for(const [id,count] of counts)if(Number.isSafeInteger(count)&&count>0&&survivorMonsterCatalog[survivorMonsterMapping[id]]?.Modes?.Mvp)n+=count;
+  for(const [id,count] of counts)if(Number.isSafeInteger(count)&&count>0&&!id.startsWith("raid_")&&survivorMonsterCatalog[survivorMonsterMapping[id]]?.Modes?.Mvp)n+=count;
+  for(const route of survivorRaids)n+=Math.floor(route.bosses.filter(id=>counts.get(id)>0).length/3);
   return n;
 }
 function survivorSettleMvpCards(character,result,wallet=Pt()){
@@ -980,7 +982,114 @@ function survivorMapIndex(all){
   }));
 }
 let survivorDeparturePool;
+function survivorRaidCardPool(route){
+  return [...new Set(route.bosses.flatMap(id=>survivorDropPreview(id).cards))];
+}
+
+// Only loose cards in the shared wallet are spendable. Check against the live
+// balance again at confirmation, since a preview is not a reservation.
+function survivorExchangeRaidCards(wallet,route,cost,target){
+  if(!survivorRaids.includes(route))throw Error("副本資料已變更");
+  const pool=survivorRaidCardPool(route);
+  if(!pool.includes(target))throw Error("請選擇本副本的王卡");
+  const cards={...wallet.cards};
+  let n=0;
+  for(const [id,count] of cost){
+    if(!pool.includes(id)||!Number.isSafeInteger(count)||count<1||count>5)throw Error("請確認王卡與數量");
+    if(!Number.isSafeInteger(cards[id])||cards[id]<count)throw Error("卡冊數量不足，請重新選擇");
+    cards[id]-=count;
+    if(!cards[id])delete cards[id];
+    n+=count;
+  }
+  if(n!==5)throw Error("請選滿 5 張王卡");
+  cards[target]=(cards[target]??0)+1;
+  if(!Number.isSafeInteger(cards[target]))throw Error("卡片數量超出上限");
+  return {...wallet,cards};
+}
+
+function survivorRaidExchangeDialog(route){
+  if(document.getElementById("raid-exchange"))return;
+  const dialog=document.createElement("dialog");
+  dialog.id="raid-exchange";
+  dialog.className="ro-window";
+  dialog.style.cssText="box-sizing:border-box;width:min(460px,94vw);max-height:90dvh;overflow:auto;padding:16px;border:2px solid #94afe5;border-radius:15px;color:#233e79;background:#f5f8ff;font:15px/1.5 system-ui";
+  dialog.innerHTML='<button type="button" class="ro-btn small" style="float:right">關閉</button><strong style="font-size:19px"></strong><p>選 5 張本副本王卡，可重複。只會扣除卡冊中的卡片。</p><section style="max-height:32dvh;overflow:auto"></section><p data-total></p><label>自選獎勵<select style="width:100%;padding:8px;font:inherit"></select></label><p data-effect></p><div role="status"></div><button type="button" class="ro-btn primary" style="margin-top:10px;width:100%" data-commit>預覽兌換</button>';
+  const el=s=>dialog.querySelector(s),target=el("select"),status=el("[role=status]"),submit=el("[data-commit]");
+  const pool=survivorRaidCardPool(route),cost=new Map(),wallet=Pt();
+  const name=id=>re.manifest.cards[id].name;
+  let review=false;
+  function refresh(){
+    review=false;
+    status.textContent="";
+    const n=[...cost.values()].reduce((a,b)=>a+b,0);
+    el("[data-total]").textContent="已選 "+n+" / 5 張";
+    submit.textContent="預覽兌換";
+    submit.disabled=n!==5||!target.value;
+    const id=Number(target.value);
+    el("[data-effect]").textContent=id?(survivorCollectionOnly.has(id)?"僅供收藏，目前無可用效果":re.manifest.cards[id].description.join(" ")):"";
+  }
+  el("strong").textContent=route.name+" · 王卡兌換";
+  el("button").onclick=()=>dialog.close();
+  target.append(new Option("請選擇王卡",""));
+  for(const id of pool){
+    target.append(new Option(name(id)+(survivorCollectionOnly.has(id)?"（收藏）":""),id));
+    const held=wallet.cards[id]??0;
+    if(!held)continue;
+    const row=document.createElement("label"),qty=document.createElement("select"),icon=document.createElement("img");
+    row.style.cssText="display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #dae3f7";
+    icon.src=Ca(id);icon.width=28;icon.alt="";
+    qty.style.cssText="margin-left:auto;font:inherit;padding:5px";
+    for(let i=0;i<=Math.min(5,held);i++)qty.append(new Option(i+" 張",i));
+    qty.onchange=()=>{if(+qty.value)cost.set(id,+qty.value);else cost.delete(id);refresh()};
+    row.append(icon,name(id)+" × "+held,qty);
+    el("section").append(row);
+  }
+  if(!el("section").childElementCount)el("section").textContent="卡冊中還沒有本副本的王卡。";
+  target.onchange=refresh;
+  submit.onclick=()=>{
+    try{
+      const id=Number(target.value);
+      const next=survivorExchangeRaidCards(Pt(),route,cost,id);
+      if(!review){
+        status.textContent="消耗 "+[...cost].map(([key,n])=>name(key)+" × "+n).join("、")+"，換取 "+name(id)+" × 1。";
+        review=true;
+        submit.textContent="確認兌換";
+        return;
+      }
+      Yo(next);
+      const actual=Pt();
+      if(pool.some(k=>actual.cards[k]!==next.cards[k]))throw Error("無法確認存檔，請重新檢查卡冊");
+      el("section").replaceChildren();
+      target.disabled=submit.disabled=true;
+      el("[data-total]").textContent="";
+      status.textContent="已取得 "+name(id)+" × 1";
+      submit.textContent="兌換完成";
+    }catch(error){refresh();status.textContent=error.message}
+  };
+  refresh();
+  dialog.onclose=()=>dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+function survivorRegisterRaidGuide(town,current,depart){
+  town.addNpc("raidGuide","npc_tower","副本引導員","挑戰副本連戰",-652,408,7,()=>{
+    const character=current();
+    if(!character)return;
+    EG(character,stage=>depart(character,stage));
+    const select=va("stg-level");
+    select.value="raid";
+    select.closest("label").style.display="none";
+    document.querySelector("#stages .ro-title").textContent="副本連戰";
+    if(!Pt().offline?.template?.source?.raid)va("stg-offline").hidden=true;
+    select.onchange();
+  });
+}
 function survivorMapPicker(character,onChange){
+  const title=document.querySelector("#stages .ro-title");
+  title.dataset.defaultTitle??=title.textContent;
+  title.textContent=title.dataset.defaultTitle;
+  va("stg-level").closest("label").style.display="";
   survivorOfflineShortcut(character);
   survivorDeparturePool=null;
   const all=We.map(stage=>stage.season?[]:survivorReadyMaps(stage.id));
@@ -1012,6 +1121,12 @@ function survivorMapPicker(character,onChange){
   let index;
   const refresh=()=>{
     picker.finalId=null;
+    picker.raid=null;
+    const exchange=va("stg-exchange");
+    exchange.hidden=true;
+    exchange.onclick=null;
+    input.placeholder=select.value==="raid"?"搜尋副本、首領或獎勵":"搜尋怪物或掉落物品";
+    input.setAttribute("aria-label",input.placeholder);
     if(select.value==="raid"){
       list.replaceChildren();
       const needle=survivorSearchKey(input.value);
@@ -1036,6 +1151,10 @@ function survivorMapPicker(character,onChange){
           selected.classList.add("sel");
           picker.maps=all.map((_,i)=>i===stage?[map]:[]);
           picker.finalId=raid.bosses.at(-1);
+          picker.raid=raid;
+          exchange.hidden=false;
+          exchange.textContent=raid.name+" · 王卡 5 換 1";
+          exchange.onclick=()=>survivorRaidExchangeDialog(raid);
           onChange(picker.maps,true);
           detail.scrollTop=0;
         };
@@ -1192,7 +1311,7 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
     <div class="stg-banner-text"><b>${jo(raid?.name??stage.name)}</b><small>${jo(stage.place)} · ${maps.length} 張地圖</small></div></div>
     <div class="stg-sec"><div class="box-title">終局首領 · 10 分鐘</div>
     <div class="stg-bosses">${bosses}</div>
-    <small>${raid?"依序擊敗全部首領，通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
+    <small>${raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
     <div class="stg-sec"><div class="box-title">區域魔物</div><div class="stg-mobs">${mobs}</div></div>
     ${loot.length?`<div class="stg-sec"><div class="box-title">首領掉落</div><div class="stg-loots">${loot}</div></div>`:""}`;
 }
@@ -1213,7 +1332,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   const refreshDrops=()=>{
     const source=sources.find(row=>row.id===maps.value);
     if(source.raid){
-      dropRow.innerHTML="<strong>每王必掉 MVP 轉蛋 × 1 · 通關 "+survivorRaidMaterials[source.raid.material]+" × 1</strong>"+survivorDropIcons([...source.monsters.map(r=>r.id),...source.mvps]);
+      dropRow.innerHTML="<strong>每 3 隻王獲得 1 顆轉蛋，王卡無保底 · 通關 "+survivorRaidMaterials[source.raid.material]+" × 1</strong>"+survivorDropIcons([...source.monsters.map(r=>r.id),...source.mvps]);
       return;
     }
     dropRow.innerHTML=(source.mvps.includes(boss.value)?"<strong>MVP 轉蛋 × 1（必掉）</strong>":"")+survivorDropIcons([...source.monsters.map(row=>row.id),boss.value].filter(Boolean));
