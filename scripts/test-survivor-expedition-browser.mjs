@@ -59,6 +59,12 @@ const expeditionOutcomes = [];
 const expeditionSettlementErrors = [];
 let beforeMachine;
 export const expeditionQA = {
+  stylist(){b9(js()[0].id,()=>{})},
+  async visual(){
+    const c=js()[0],s=K5(c);
+    await Ta(Cn(c),c.look,Qs(c));
+    return {id:c.id,job:Ju(c),atk:s.atk,matk:s.matk,body:Cn(c),hair:c.look.hair};
+  },
   openRecycler(seed=false){
     if(!ce.npcs.some(n=>n.id==="sealed"))throw Error("Missing sealed NPC");
     if(seed)Yo({...beforeMachine,cards:{4001:201,4148:3,4494:2},capsuleState:{misses:149}});
@@ -377,6 +383,28 @@ export const expeditionQA = {
     window.expeditionQA = (await import(bundle)).expeditionQA;
   }, bundle);
   if(scenario==="prontera"){
+    const visual=()=>page.evaluate(()=>window.expeditionQA.visual());
+    const initial=await visual();
+    await page.evaluate(()=>window.expeditionQA.stylist());
+    const style=page.locator("#st-costume"),hair=page.locator("#st-hair select");
+    assert.equal(await style.locator("option").count(),44);
+    assert.ok(await hair.locator("option").count()>=140);
+    await style.selectOption("sky_emperor");await hair.selectOption("1001");
+    await page.locator("#st-reset").click();
+    assert.equal(await style.inputValue(),"");
+    assert.deepEqual(await visual(),initial);
+    await style.selectOption("sky_emperor");await hair.selectOption("1001");
+    await page.locator("#st-ok").click();
+    assert.deepEqual(await visual(),{...initial,body:"sky_emperor",hair:1001});
+    await page.locator("#st-close").click();
+    await page.evaluate(()=>window.expeditionQA.stylist());
+    assert.equal(await style.inputValue(),"sky_emperor");
+    assert.equal(await hair.inputValue(),"1001");
+    await style.selectOption({value:""});await hair.selectOption(String(initial.hair));
+    await page.locator("#st-ok").click();
+    await page.locator("#st-close").click();
+    assert.deepEqual(await visual(),initial);
+    console.log("STYLIST_ROUNDTRIP_OK");
     // Only the disposable browser profile receives this near-pity fixture.
     await page.evaluate(()=>window.expeditionQA.openMachine(true));
     const panel=page.locator("#mvp-machine");
@@ -435,6 +463,18 @@ export const expeditionQA = {
     console.log("SEALED_SHOP_OK");
     await page.evaluate(()=>window.expeditionQA.seedAlbum());
     await page.locator("#lobby-char").click();
+    await page.locator('button[data-tab="stats"]:visible').click();
+    const details=page.locator("#cp-tab-stats .sv-detail");
+    await details.locator('[data-view="detail"]').click();
+    for(const k of ["1","2","0"]){
+      await details.locator('[data-view="'+k+'"]').click();
+      assert.equal(await details.locator('[aria-pressed="true"]').count(),2);
+      assert.ok(await details.locator(".sv-values").isVisible());
+      assert.ok(await details.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    }
+    await details.locator('[data-view="simple"]').click();
+    assert.equal(await details.locator(".sv-values").count(),0);
+    console.log("DETAIL_PANELS_OK");
     await page.locator('button[data-tab="cards"]').click();
     const album=page.locator("#cp-cards");
     for(const [kind,ids] of [["all",[4001,4148,4157,4489,4494]],["boss",[4148]],["normal",[4001,4157]],["sealed",[4489,4494]]]){
