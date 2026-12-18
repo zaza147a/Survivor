@@ -1053,7 +1053,7 @@ export function capsuleOnHit(game,hit,damage,random){
   const magic=hit.survivorAttackKind==="magic";
   let refresh=false;
   for(const [id,type,chance,seconds] of fx.mineProcs??[]){
-    if((type==="weapon"?weapon:magic)&&random()<chance){
+    if((type==="both"?weapon||magic:type==="weapon"?weapon:magic)&&random()<chance){
       (game.capsuleUntil??={})["mine"+id]=game.time+seconds;
       refresh=true;
     }

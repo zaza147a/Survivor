@@ -911,6 +911,9 @@ try{
    assert.ok(await confirmMine.isEnabled());
    await confirmMine.click({timeout:3000});
    await p.locator("#npc-options button").first().click({timeout:3000});
+   assert.deepEqual(await p.evaluate(()=>qa.mineResult()),[undefined,undefined,undefined,undefined,1,123]);
+   await confirmMine.click({timeout:3000});
+   await p.locator("#npc-options").getByText("確認礦山改造",{exact:true}).click({timeout:3000});
    assert.deepEqual(await p.evaluate(()=>qa.mineResult()),[14,true,0,1,0,123]);
    console.log("MINE_SMITH_OK");
    await open();

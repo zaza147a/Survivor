@@ -875,6 +875,38 @@ test("Clock and mine weapon progression, 19 dedicated blueprints and one pool ro
     const apply=(itemId,refine,equipmentGrade)=>capsuleGearEffects({},[{inst:{itemId,refine,equipmentGrade}}],{});
     for(const id of Object.keys(weapons).map(Number))for(const rank of ["","D","C","B","A"])for(let r=0;r<=20;r++)
       assert.doesNotMatch(JSON.stringify(apply(id,r,rank)),/null/,"finite modifiers "+id);
+    assert.equal(apply(32352,9).rates.rangedDamage,5);
+    for(const [key,v] of Object.entries(weapons)){
+      if(!v.proc)continue;
+      const id=Number(key),[kind,chance,seconds,physical,magic]=v.proc;
+      assert.equal(seconds,id===28140?5:10);
+      assert.equal(apply(id,8).extra.procs?.mineProcs,undefined);
+      for(const type of ["weapon","magic"]){
+        const capsuleProcs=apply(id,9).extra.procs;
+        const game={time:3,stats:{ext:{renewalLoadout:{capsuleProcs}}},recomputeStats(){}};
+        const hit={survivorAttackKind:type};
+        capsuleOnHit(game,hit,1,()=>chance);
+        assert.equal(game.capsuleUntil,undefined);
+        capsuleOnHit(game,hit,1,()=>0);
+        if(id!==550006&&kind!==type){assert.equal(game.capsuleUntil,undefined);continue}
+        assert.equal(game.capsuleUntil["mine"+id],3+seconds);
+        capsuleProcStats(game,game.stats,()=>({}));
+        const rates=game.stats.ext.renewalLoadout.affinityRates;
+        assert.deepEqual([rates.damageSize?.all??0,rates.magicDamageSize?.all??0],[physical,magic]);
+        game.time+=seconds;
+        capsuleExpire(game);
+        assert.deepEqual(game.capsuleUntil,{});
+      }
+    }
+    for(const sum of [13,14,17,18,21,22]){
+      const pair=capsuleGearEffects({},[{inst:{itemId:510105,refine:7}},{inst:{itemId:510106,refine:sum-7}}],{});
+      assert.equal(pair.rates.atkRate,10);
+      assert.equal(pair.flat.aspdRate??0,sum>=14?10:0);
+      assert.equal(pair.affinity.damageSize?.all??0,sum>=18?15:0);
+      assert.equal(pair.extra.delay??0,sum>=22?15:0);
+      assert.equal(pair.extra.skills.GC_CROSSIMPACT,sum>=22?45:sum>=18?35:20);
+      assert.equal(pair.extra.skills.SHC_SHADOW_STAB,sum>=22?40:sum>=18?30:20);
+    }
     const a=apply(510051,12,"B");
     assert.equal(a.extra.skills.ABC_ABYSS_SQUARE,52);
     assert.equal(a.extra.skills.ABC_FROM_THE_ABYSS,40);
