@@ -98,6 +98,20 @@ export function verifyCapsuleGear(q){
       }
     }
   }
+  {
+    const c=make();
+    wear(c,490818,12,[4372]);
+    c.inventory[0].equipmentGrade="A";
+    const load=q.K5(c).ext.renewalLoadout;
+    assert.equal(load.capsuleProcs.votum,true);
+    assert.equal(load.capsuleProcs.argutus,true);
+    assert.equal(load.castHeal.receivedHeal,30);
+    assert.equal(load.capsuleAtk,100);
+    assert.equal(load.affinityRates.damageElement.all,40);
+    assert.equal(load.traits.res>=24,true);
+    c.equipped={};
+    assert.ok(!q.K5(c).ext.renewalLoadout.capsuleProcs?.votum);
+  }
   assert.equal(q.baseGear.length,58);
   assert.equal(Object.keys(expected).length,58);
   assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),...ltGear.map(x=>x.id),400980,510192,420323].sort());
@@ -382,17 +396,17 @@ export function verifyCapsuleGear(q){
   const golden=make();wear(golden,460132,0,[4128]);
   assert.equal(q.survivorIncomingAffinity({stats:q.K5(golden),time:0},target,"fire"),.85);
   return ()=>{
-    for(const [id,want] of [[480070,{ro_pa_gospel:1}],[28502,{ro_sa_spellbreaker:2}],[460114,{decrease_agi:5,ro_wz_quagmire:1}],[480149,{call_spirits:5,fury:5}]]){
+    for(const [id,want] of [[460133,{ro_sa_magicrod:5}],[480471,{ro_pa_gospel:1}],[420425,{ro_sa_spellbreaker:2}],[460115,{decrease_agi:10,ro_wz_quagmire:3}],[480454,{call_spirits:5,fury:5}],[480070,{ro_pa_gospel:1}],[28502,{ro_sa_spellbreaker:2}],[460114,{decrease_agi:5,ro_wz_quagmire:1}],[480149,{call_spirits:5,fury:5}]]){
       const character=make();
       wear(character,id,0);
       const grants=()=>q.survivorEquipmentGrantedRanks(character,null,true,q.survivorAutomaticSupport);
-      if(id===480149){
+      if(id===480149||id===480454){
         assert.deepEqual(grants(),{call_spirits:5});
         wear(character,490030,0,[4430]);
       }
       assert.deepEqual(grants(),want);
-      if(id!==28502&&id!==480070){
-        const fury=id===480149,skillId=fury?"fury":"decrease_agi";
+      if([480149,480454,460114,460115].includes(id)){
+        const fury=id===480149||id===480454,skillId=fury?"fury":"decrease_agi";
         const g={time:0,player:{x:0,y:0},loadout:{survivorSupportRanks:grants()},
           addBuff(){},applyStatus(){},fxRoom:()=>false,schedule(){},
           recomputeStats(){this.stats=q.K5(character);q.survivorRenewalStats(this,this.stats)}};
@@ -401,7 +415,7 @@ export function verifyCapsuleGear(q){
         const value=()=>fury?ctx().equipAtk:ctx().damageRates.rangedResistance;
         const before=value();
         assert.equal(q.survivorRenewalSupport(g,{id:skillId},q.survivorRenewal[skillId],{e:{x:10,y:0}}),true);
-        assert.equal(value()-before,fury?150:10);
+        assert.equal(value()-before,({480149:150,480454:200,460114:10,460115:15})[id]);
         g.time=fury?10:15;q.capsuleExpire(g);
         assert.equal(value(),before);
       }

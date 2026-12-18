@@ -444,6 +444,7 @@ function survivorChooseWaveMonster(game,pool){
     # Only register skills with a native cast path. Leave learned ranks untouched.
     for key, script in {
         "420425": 'skill "SA_SPELLBREAKER",2;',
+        "460133": 'skill "SA_MAGICROD",5;',
         "460115": 'skill "AL_DECAGI",10; skill "WZ_QUAGMIRE",3;',
         "28502": 'skill "SA_SPELLBREAKER",2;',
         "460114": 'skill "AL_DECAGI",5; skill "WZ_QUAGMIRE",1;',
@@ -1112,7 +1113,7 @@ function survivorTaiwanMagicDamage(game,enemy,hit,skillRate=1){
   const rates=ctx.affinityRates??{},damageRates=ctx.damageRates??{};
   const group=(key,value)=>{const row=rates[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
-  const result=twMagic({resist:enemy.survivorDummyRecord?value=>dummySkillResistance(value,ctx.ltMind?Math.floor(monster.Mres*.8):monster.Mres,survivorRenewal[hit.src]?.key):undefined,debuffRate:capsuleMagicPoison(game,enemy,hit),hits:hit.survivorTaiwanHits??1,skillBonus:(skillRate-1)*100,split:hit.survivorMagicSplit??1,statusMatk:twStatusMatk(ctx.level,stats)+(ctx.traits?.matk??0),smatk:ctx.traits?.smatk??0,weaponMatk:weapon.damage,otherMatk:(ctx.otherMatk??0)+(stats.ext.upperMatk??0)+(stats.ext.impositio??0)+(hit.survivorSkillMatk??0),matkRate:damageRates.matkRate??0,raceRate:group("magicDamageRace",monster.Race),sizeRate:group("magicDamageSize",monster.Size),classRate:group("magicDamageClass",monster.Class),targetElementRate:group("magicDamageElement",target.Element),attackElementRate:group("magicAttackElement",element),skillRatio:Math.floor(hit.survivorTaiwanRatio*100+1e-8)/100*(hit.src==="frost_diver"?1+.05*(ctx.cardSpecial?.[4208]??0):1),hardMdef:hit.ignoreDefense?0:defender.hardMdef,softMdef:hit.ignoreDefense?0:defender.softMdef,ignoreHardMdefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"magic"),element:hit.survivorIgnoreElement?1:Math.max(0,attr+capsuleWindBonus(game,element)+survivorCrystalElementBonus(game,enemy,"magic",element))/100});
+  const result=twMagic({resist:enemy.survivorDummyRecord?value=>dummySkillResistance(value,capsuleResistance(ctx,monster.Mres,true),survivorRenewal[hit.src]?.key):undefined,debuffRate:capsuleMagicPoison(game,enemy,hit),hits:hit.survivorTaiwanHits??1,skillBonus:(skillRate-1)*100,split:hit.survivorMagicSplit??1,statusMatk:twStatusMatk(ctx.level,stats)+(ctx.traits?.matk??0),smatk:ctx.traits?.smatk??0,weaponMatk:weapon.damage,otherMatk:(ctx.otherMatk??0)+(stats.ext.upperMatk??0)+(stats.ext.impositio??0)+(hit.survivorSkillMatk??0),matkRate:damageRates.matkRate??0,raceRate:group("magicDamageRace",monster.Race),sizeRate:group("magicDamageSize",monster.Size),classRate:group("magicDamageClass",monster.Class),targetElementRate:group("magicDamageElement",target.Element),attackElementRate:group("magicAttackElement",element),skillRatio:Math.floor(hit.survivorTaiwanRatio*100+1e-8)/100*(hit.src==="frost_diver"?1+.05*(ctx.cardSpecial?.[4208]??0):1),hardMdef:hit.ignoreDefense?0:defender.hardMdef,softMdef:hit.ignoreDefense?0:defender.softMdef,ignoreHardMdefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"magic"),element:hit.survivorIgnoreElement?1:Math.max(0,attr+capsuleWindBonus(game,element)+survivorCrystalElementBonus(game,enemy,"magic",element))/100});
   return result?result.damage*(hit.survivorRunDamageRate??1)*survivorTaiwanRunDamageMultiplier(game,enemy,hit):null;
 }
 // Native Geffen variants share the original Kobold group, including the
@@ -1178,7 +1179,7 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const range=kind==="weapon"?hit.survivorWeaponRange:null;
   const rangeRate=range==="ranged"?ctx?.damageRates?.rangedDamage:range==="melee"?ctx?.damageRates?.meleeDamage:0;
   const scaled=(hasBaseAtk?prepared:survivorSkillRates(prepared,hit))*Math.max(0,1+(rangeRate??0)/100);
-  const afterDefense=value=>enemy.survivorDummyRecord?dummySkillResistance(value,kind==="magic"?(ctx?.ltMind?Math.floor(monster.Mres*.8):monster.Mres):kind==="weapon"?(ctx?.ltRevenge?Math.floor(monster.Res*.8):monster.Res):0,survivorRenewal[hit.src]?.key,hit.src===game.basicAttack&&!hit.part):value;
+  const afterDefense=value=>enemy.survivorDummyRecord?dummySkillResistance(value,kind==="magic"?capsuleResistance(ctx,monster.Mres,true):kind==="weapon"?capsuleResistance(ctx,monster.Res,false):0,survivorRenewal[hit.src]?.key,hit.src===game.basicAttack&&!hit.part):value;
   const penetration=renewalTargetDefensePenetration(ctx?.defensePenetration,monster,kind);
   // Renewal battle.cpp: pierced attacks skip both DEF stages and gain
   // effective hard DEF * skill ATK multiplier / 2. Fixed damage stays native.
@@ -1685,6 +1686,9 @@ function survivorDetailRows(stats){
   put(2,"固定詠唱減免（秒數）",cast.fixedMs/1000," 秒");put(2,"固定詠唱減免",100*(1-(cast.fixedCastRate??1)));
   put(2,"共通延遲減免（不含單招）",100*survivorDelayRate({stats},{mod:()=>({})}));
   put(2,"裝備 ASPD",bonus.aspdFlat,"");put(2,"裝備攻速加成",bonus.aspdRate);
+  put(0,"RES 穿透",(ctx.capsuleProcs?.argutus?25:0)+(ctx.ltRevenge?20:0));
+  put(0,"MRES 穿透",(ctx.capsuleProcs?.argutus?25:0)+(ctx.ltMind?20:0));
+  put(2,"受到治癒量加成",cast.receivedHeal);put(2,"治癒術恢復量",cast.healOnly);
   put(2,"治癒量加成",100*((cast.healRate??1)-1));
   put(2,"擊倒回復 HP",ctx.cardSpecial?.killHp,"");
   put(2,"一般物品掉寶",100*(ext.runDrop??0));put(2,"神器掉寶",100*(ext.artifactDrop??0));

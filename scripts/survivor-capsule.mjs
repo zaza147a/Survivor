@@ -124,7 +124,25 @@ export function capsuleApplyBuffs(game,stats){
     damageRates:{...ctx.damageRates,matkRate:(ctx.damageRates.matkRate??0)+5},
     affinityRates:affinity,rightAffinityRates:affinity,leftAffinityRates:ctx.dualWield?affinity:null};
 }
+// rAthena skill.cpp CD_MEDIALE_VOTUM, status.cpp SC_MEDIALE (2 s, +2%/rank).
+// Persistent equipment buffs come only from the active loadout.
+export function capsuleResistance(ctx,value,magic){
+  const pierce=(ctx?.capsuleProcs?.argutus?25:0)+(ctx?.[magic?"ltMind":"ltRevenge"]?20:0);
+  return pierce&&value>0?Math.floor(value*(100-pierce)/100):value;
+}
 export function capsuleLifeTick(game){
+  const ctx=game.stats?.ext?.renewalLoadout;
+  if(ctx?.capsuleProcs?.votum&&game.hp>0){
+    const step=Math.floor(game.time/2);
+    if(step>(game.capsuleVotumStep??0)){
+      game.capsuleVotumStep=step;
+      if(game.hp<game.stats.maxHp&&!game.stats.ext.renewalBerserk){
+        const heal=ctx.castHeal??{},base=Math.floor(((game.charExp?.level??ctx.level)+game.stats.int)/5)*30;
+        const amount=Math.floor(base*((heal.healRate??1)+.1+(heal.receivedHeal??0)/100))+game.stats.matk;
+        game.healPlayer(Math.floor(amount*(1+(ctx.traits?.hplus??0)/100)));
+      }
+    }
+  }
   if(!game.capsuleBuffs?.life)return;
   if(game.hp<=0){game.capsuleBuffs.life=false;return}
   const step=Math.floor(game.time/5);
@@ -435,6 +453,7 @@ export function capsuleGearEffects(character,equipped,traits){
         if(B)group(p+"Size",10);break;
       }
       case 460133:
+        cd("SA_MAGICROD",60000);
         merge(flat,{def:5*x,mdef:5*x});both(2*y+at(13,7));speed(at(7,15));delay(at(9,5));
         if(card(4128)){group("resistTargetElement",15);pair("Element",25)}
         if(C)merge(traits,{POW:5,SPL:5,CON:5});if(B)pair("Element",10);break;
@@ -868,6 +887,8 @@ export function capsuleGearEffects(character,equipped,traits){
     slayerBonus:frontier&&grade(510192)===4&&grade(400980)===4&&ref(510192)+ref(400980)>=24&&ranks.ro_abc_abyss_flame>=5?3*ref(510192):0,
     flask:has(460030)&&has(470120)&&ref(460030)+ref(470120)>=23&&["genetic","biolo"].includes(character.upperJob),
     wind:(ref(480242)>=12||ref(480482)>=12)&&card(4568),
+    argutus:has(490818)&&card(4372),votum:grade(490818)===4,platinum:grade(460133)===4,
+    turtleMud:has(460115)&&card(27119),
     astraStone:grade(450385)>=3,astraLex:grade(450385)>=4,
     ltCape:ref(480554)>=9?(chaser&&ref(480554)>=13?6:2):0,
     ltMagic:grade(480554)===4,ltStar:has(490619),ltTrio:has(490619)&&has(410256)&&has(420301),
@@ -892,7 +913,7 @@ export function capsuleAutocasts(ctx,hit,basic,random){
     }
   }
   if(normal&&ctx.capsuleProcs?.ltCape){
-    const ranged=hit.survivorWeaponRange==="ranged"||["Bow","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(ctx.weaponType);
+    const ranged=hit.survivorWeaponRange==="ranged"||["Bow","Musical","Whip","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(ctx.weaponType);
     for(const [skill,level,chance] of [["AB_JUDEX",10,.20],["LG_RAYOFGENESIS",7,.20],["AG_CRIMSON_ARROW",5,.20],["HN_HELLS_DRIVE",10,.20],["HN_JACK_FROST_NOVA",10,.05],["EM_LIGHTNING_LAND",5,.05]].slice(0,ctx.capsuleProcs.ltCape)){
       if(random()<chance/(ranged?2:1))rows.push({skill,level,ltCape:true});
     }
@@ -1067,15 +1088,20 @@ function capsuleWorkshop(root,perform){
     }
     pick.value=old;
     if(pick.selectedIndex<0)pick.selectedIndex=0;
-    const it=w.inventory.find(x=>x.uid===pick.value),plan=it&&capsulePlan(it);
+    const it=w.inventory.find(x=>String(x.uid)===pick.value),plan=it&&capsulePlan(it);
     snapshot=JSON.stringify(it);
-    preview.textContent=plan?.label??(pick.length===1?"目前沒有可提升的未裝備物品":"");
+    preview.textContent=plan?(plan.label+(plan.grade==="D"&&it.itemId===460133?"（本階只有 SP 效果，暫無加成）":"")):(pick.length===1?"目前沒有可提升的未裝備物品":"");
     button.disabled=!plan;
-    root.querySelector("details small").textContent=plan?capsuleNotes[plan.target?.id??it.itemId]:"";
+    const info=root.querySelector("details small");
+    info.textContent=plan?capsuleNotes[plan.target?.id??it.itemId]:"";
+    if(plan?.grade&&[510192,400980].includes(it.itemId)){
+      const line=document.createElement("ul");
+      line.innerHTML=frontierGradeText({...it,equipmentGrade:plan.grade});info.append(line);
+    }
   }
   pick.onchange=refresh;
   button.onclick=()=>perform(()=>{
-    const uid=pick.value;
+    const uid=Pt().inventory.find(x=>String(x.uid)===pick.value)?.uid;
     if(!confirm(pick.selectedOptions[0].text+"\n"+preview.textContent+"，確定執行？"))return "";
     const w=Pt(),item=w.inventory.find(x=>x.uid===uid);
     if(!item||snapshot!==JSON.stringify(item))throw Error("裝備已變更，請重新選擇");
@@ -1278,6 +1304,11 @@ export function capsuleReaction(g,enemy,random){
     fn();
   });
   if(fx.darkLord&&random()<.03)later(()=>capsuleSpell(g,enemy,"WL_COMET",random));
+  if(fx.turtleMud&&random()<.15&&!survivorEnemyStatusImmune(enemy)){
+    const until=g.time+20;
+    enemy.survivorQuagmire={rank:3,agi:30,dex:30,until};
+    g.applyStatus(enemy,{slow:20,src:"ro_wz_quagmire"});
+  }
   if(!fx.flask)return;
   for(const [id,rate] of [["ro_cr_aciddemonstration",.4],["ro_gn_spore_explosion",.3]]){
     if(random()>=rate)continue;

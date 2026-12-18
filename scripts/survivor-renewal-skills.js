@@ -1081,6 +1081,10 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     case "magicRod":
       if (!survivorMagicRodReady(game, seconds)) return false;
       game.survivorMagicRodUntil = game.time + seconds;
+      if(game.stats?.ext?.renewalLoadout?.capsuleProcs?.platinum){
+        game.platinumUntil=game.time+30;
+        game.addBuff("ro_platinum",1,30,weapon.id);
+      }
       game.addBuff("ro_magicrod", 1, seconds, weapon.id);
       return true;
     case "armorEndow": return survivorApplyArmorEndow(game);
@@ -1967,6 +1971,7 @@ function survivorMagicRodReady(game, seconds) {
 }
 
 function survivorMagicRodBlocks(game, attackKind) {
+  if(game.platinumUntil>game.time&&game.stats?.ext?.renewalLoadout?.capsuleProcs?.platinum&&["magic","singleMagic"].includes(attackKind))return true;
   return attackKind === "singleMagic" && game.survivorMagicRodUntil > game.time;
 }
 

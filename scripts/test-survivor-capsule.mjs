@@ -666,3 +666,18 @@ test("LT recovery, shield sets, traits and shadow cape boundaries",()=>{
   assert.equal(casts(13,0).length,6);assert.equal(casts(13,.05).length,4);
   assert.equal(casts(13,.025,"Bow").length,4);assert.equal(casts(13,.1,"Bow").length,0);
 });
+
+import {capsuleResistance} from "./survivor-capsule.mjs";
+test("Votum and Argutus require the correct ring, grade and card",()=>{
+  const build=(equipmentGrade,cards)=>capsuleGearEffects({},[{inst:{itemId:490818,equipmentGrade,cards,refine:9}}],{}).extra;
+  const ring=build("A",[4372]),ctx={level:250,capsuleProcs:ring.procs,castHeal:{healRate:1.3,receivedHeal:30}};
+  const game={stats:{maxHp:10000,int:100,matk:100,ext:{renewalLoadout:ctx}},hp:1,time:1.99,healPlayer(n){this.hp+=n}};
+  capsuleLifeTick(game);assert.equal(game.hp,1);
+  game.time=2;capsuleLifeTick(game);capsuleLifeTick(game);assert.equal(game.hp,3671);
+  for(const magic of [true,false])assert.equal(capsuleResistance(ctx,600,magic),450);
+  ctx.capsuleProcs=build("B",[]).procs;
+  game.time=4;capsuleLifeTick(game);assert.equal(game.hp,3671);
+  assert.equal(capsuleResistance(ctx,600,true),600);
+  assert.equal(build("A",[]).procs.votum,true);
+  assert.equal(build("B",[4372]).procs.argutus,true);
+});
