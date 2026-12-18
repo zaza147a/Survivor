@@ -186,7 +186,7 @@ jobs:
       - if: matrix.suite == 'upgrade'
         run: |
           git fetch --depth=1 origin Survivor
-          git worktree add --detach /tmp/source FETCH_HEAD
+          GIT_LFS_SKIP_SMUDGE=1 git worktree add --detach /tmp/source FETCH_HEAD
           echo "Testing save upgrade from $(git rev-parse FETCH_HEAD)"
           git diff --check FETCH_HEAD HEAD
           git diff --shortstat FETCH_HEAD HEAD
