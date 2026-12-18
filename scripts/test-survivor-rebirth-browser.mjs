@@ -7,7 +7,72 @@ import assert from "node:assert/strict";
 const {chromium}=createRequire(import.meta.url)("playwright");
 const root=resolve(process.argv[2]);
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+async function capeProbe(){
+ const p=await browser.newPage({locale:"zh-TW"});
+ p.on("pageerror",e=>console.log("CAPE_ERROR",e.message));
+ await p.route("**/*",async route=>{
+  const path=resolve(root,"."+new URL(route.request().url()).pathname);
+  if(!path.startsWith(root+sep)||!existsSync(path))return route.abort();
+  if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
+  const src=readFileSync(path,"utf8");
+  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";"});
+ });
+ await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
+ await p.waitForSelector("#survivor-preview-panel",{timeout:90000});
+ for(const tier of [3,4])console.log("CAPE_RESULT",JSON.stringify(await p.evaluate(t=>window.capeTest(t),tier)));
+ await p.close()
+}
+async function fight(tier){
+ let c={...survivorPreviewCharacter("rogue"),level:200,stats:{str:60,agi:100,vit:80,int:120,dex:120,luk:1},equipped:{},inventory:[],upperJob:tier===3?"shadow_chaser":"abyss_chaser",priorJobLevel:70,jobLevel:tier===3?70:60,advanced:true,rebirths:1,rebirthJob:"rogue",highProgress:{thief:{level:50,skills:{}},rogue:{level:70,skills:{}}}};
+ for(const key of ["SC_AUTOSHADOWSPELL",...(tier===4?["ABC_FROM_THE_ABYSS","ABC_ABYSS_SQUARE"]:[])]){
+  c=learnJobSkill(survivorHighTree(c),c,key,key==="SC_AUTOSHADOWSPELL"?10:5,true);
+  if(!c)throw Error(key);
+ }
+ for(const [itemId,refine] of [[1102,0],[480175,13]]){
+  const slot=ua.find(x=>x.gear===Ae[itemId].slot&&!c.equipped[x.id]),uid="wear"+itemId;
+  c.inventory.push({uid,itemId,owner:c.id,refine,cards:[],quality:0});c.equipped[slot.id]=uid;
+ }
+ const load=yg(c),boss="phreeoni";
+ const sheets=await Ta(Cn(c),c.look,Qs(c));
+ await re.loadMap("endless");
+ await re.loadSheets([...new Set([...eW(coffeeTrainingScript(boss)),"fx_angelwing","fx_angelfeather"])]);
+ await survivorPreloadCombatEffects(load);
+ const g=new Is(Es,Oc(c),sheets,load,new Proxy({},{get:()=>()=>{}}),coffeeTrainingId);
+ try{
+  g.charExp=new Iw(c);g.spawnHold=g.god=true;g.expNext=1e12;
+  g.perksLeft=g.perksMax={reroll:0,reroll_card:0,banish:0,banish_up:0,focus:0};
+  const e=g.spawnBoss(boss,g.player.x+28,g.player.y);
+  const hp=e.hp;e.hp=e.maxHp=1e10;g.rebuildGrid();
+  const counts={},fx={},trace=[],deal=g.damageEnemy.bind(g),add=g.addFx.bind(g);
+  let attacks=0;
+  g.damageEnemy=(t,n,h)=>{
+   const before=t.hp,ok=deal(t,n,h);
+   if(t===e){
+    if(h.src===g.basicAttack&&!h.part&&t.hp<before)attacks++;
+    const key=h.src+"/"+h.element,row=counts[key]??=[0,0,0,0];
+    row[0]++;row[1]+=before-t.hp;row[2] ||= n;row[3] ||= before-t.hp;
+   }
+   return ok;
+  };
+  g.addFx=a=>{
+   const obj=add(a);
+   const key=a.capeKey??"other";fx[key]=(fx[key]??0)+1;
+   if(trace.length<6)trace.push([key,!!a.view,!!a.view?.parent]);
+   return obj
+  };
+  const weapons=g.weapons.map(w=>w.id);
+  for(let i=0;i<(tier===3?10000:1800);i++){
+   e.x=g.player.x+28;e.y=g.player.y;e.nextAttack=1e9;
+   g.tick(1/30);
+   if(i%300===0)await new Promise(r=>requestAnimationFrame(r));
+   if(attacks>=300)break;
+  }
+  return {tier,hp,attacks,time:g.time,state:g.state,matk:g.stats.matk,proc:g.stats.ext.renewalLoadout.capsuleProcs?.shadow,weapons,counts,fx,trace};
+ }finally{g.destroy()}
+}
+
 try{
+ if(process.argv.includes("--offline"))await capeProbe();
  const upper=process.argv.includes("--upper");
  const p=await browser.newPage({locale:"zh-TW"});
  const errors=[];
