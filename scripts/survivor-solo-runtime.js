@@ -1184,7 +1184,7 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
   const loot=survivorDropIcons(info.named.map(row=>row.id));
   const bosses=info.named.map(({id,kind,map})=>`<div class="stg-boss ${kind}" data-mob="${id}">
     <span class="stg-boss-face">${icon(id)}</span><b>${jo(d(Xe[id].name))}</b>
-    <small>${kind==="mvp"?"MVP":"BOSS"} · ${jo(map)}</small></div>`).join("");
+    <small>${kind==="mvp"?"MVP":"BOSS"} · ${jo(raid?survivorRaidReductionLabel(survivorMonsterCatalog[survivorMonsterMapping[id]]):map)}</small></div>`).join("");
   const mobs=info.monsters.map(id=>`<span class="stg-mob" data-mob="${id}">${icon(id)}</span>`).join("");
   return `<div class="stg-banner" style="--art:url('${art}')">
     <span class="stg-banner-state ${state.cls}">${state.text}</span>
@@ -1317,6 +1317,8 @@ function survivorShowMonsterInfo(game,info){
     const val=document.createElement("span");val.textContent=String(value);
     row.append(key,val);panel.append(row);return val;
   };
+  const monster=survivorMonsterCatalog[info.id];
+  if(monster?.RaidDamageTaken!=null)fields.push(["革新減傷",(100-monster.RaidDamageTaken)+"%（"+monster.RaidDamageSource+"）"]);
   for(const [label,value] of fields)addRow(label,value);
   const divider=document.createElement("hr");panel.append(divider);
   for(const [element,rate] of Object.entries(info.attributeRates)){

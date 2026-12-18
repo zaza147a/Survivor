@@ -298,6 +298,18 @@ function survivorSourceRegion(region,sourceId){
   const owner=survivorRegionCandidates.find(x=>x.id===sourceId)?.region;
   return survivorAreas[owner]?.parent===region?owner:region;
 }
+// Pandas battle.cpp Green Aura: apply once per positive hit, after other
+// multipliers, before damage accounting. Never convert a miss into 1 damage.
+function survivorRaidDamage(enemy,amount){
+  const id=enemy?.def?.id;
+  if(!(amount>0)||!id?.startsWith?.("raid_"))return amount;
+  const rate=survivorMonsterCatalog[survivorMonsterMapping[id]]?.RaidDamageTaken;
+  if(rate==null)throw Error("Missing raid damage rate: "+id);
+  return Math.max(1,Math.floor(amount*rate/100));
+}
+function survivorRaidReductionLabel(m){
+  return "革新減傷 "+(100-m.RaidDamageTaken)+"%（"+m.RaidDamageSource+"）";
+}
 function survivorRaidFor(options){
   if(!options?.raid)return;
   const raid=survivorRaids.find(r=>r.sourceId===options.sourceId&&r.bosses.at(-1)===options.finalId);
@@ -386,6 +398,17 @@ function survivorChooseWaveMonster(game,pool){
 }
 """
     raid = json.loads((ROOT / "scripts/survivor-raids.json").read_text())
+    # Keep original mob_db values separate from the agreed instance rule.
+    for mid, mob in raid["monsters"].items():
+        confirmed = raid["twDamageTaken"].get(mid)
+        original = mob["DamageTaken"]
+        rate = confirmed if confirmed is not None else original if original != 100 else raid["defaultRaidDamageTaken"]
+        if type(rate) is not int or not 0 <= rate <= 100:
+            raise ValueError(f"Invalid raid damage rate for {mid}")
+        mob["RaidDamageTaken"] = rate
+        mob["RaidDamageSource"] = "台服已核實" if confirmed is not None else (
+            "資料庫明列，台服未核實" if original != 100 else "暫定，台服未核實")
+
     source = replace_once(source,"cards:W.runCards,","cards:W.runCards,raidDrops:W.raidDrops,")
     source = replace_once(source,"cards:a.runCards,","cards:a.runCards,raidDrops:a.raidDrops,")
     source = replace_once(source,"this.runCards=[...e.runCards]","this.survivorRolls=e.survivorRolls,this.raidDrops=e.raidDrops?.slice(),this.runCards=[...e.runCards]")
@@ -731,7 +754,7 @@ function survivorApplyCardReflection(game,enemy,damage,fixed,normal,ranged,kind)
         if(!survivorEnemyStatusImmune(target))target.survivorSleepUntil=Math.max(target.survivorSleepUntil??0,game.time+2);
     }
   }
-  const amount=renewalCardReflection(damage,type,game.stats.ext?.renewalLoadout?.cardSpecial,ge);
+  const amount=survivorRaidDamage(enemy,renewalCardReflection(damage,type,game.stats.ext?.renewalLoadout?.cardSpecial,ge));
   if(amount<=0)return;
   game.logDamage("card_reflect","卡片反射",amount,enemy.hp);
   enemy.hp-=amount;
@@ -3504,7 +3527,7 @@ if(!h&&s.src===this.basicAttack&&sac?.left>0&&!s.survivorSecondary){
 }
 if(r&&!s.final)e.onGuardHit?.();
 if(!h&&!s.final&&renewalCanonicalElement(s.element)==="Fire")delete e.survivorCrystalUntil;
-let y=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));
+let y=h?0:survivorRaidDamage(e,Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s))));
 ''')
     # Drop native boss actions, including Snake Lord seals and their HP refund.
     source = replace_section(source, 'const Ec={eclipse:', ',Uy={bacsojin:', 'const Ec={}')
