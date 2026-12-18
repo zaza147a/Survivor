@@ -4469,21 +4469,21 @@
             "id": 20592,
             "name": "Poisonous",
             "spawnType": "monster",
-            "count": 30,
+            "count": 35,
             "respawnMinMs": 0
           },
           {
             "id": 20602,
             "name": "White Porcellio",
             "spawnType": "monster",
-            "count": 15,
+            "count": 22,
             "respawnMinMs": 0
           },
           {
             "id": 20593,
             "name": "Toxious",
             "spawnType": "monster",
-            "count": 30,
+            "count": 35,
             "respawnMinMs": 0
           },
           {
