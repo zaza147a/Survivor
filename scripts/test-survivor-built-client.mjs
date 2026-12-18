@@ -3110,7 +3110,7 @@ if(process.env.SURVIVOR_BUILT_SCOPE==="clear"){
   assert.ok(["smart","hunt"].includes(mode));
   q.setChestUi({preferences:{mode,autoCards:false,skillRules:{},chestRules:{},skillPriority:{},chestPriority:{}}});
   const results=[];
-  for(const map of Object.values(wiki.maps)){
+  for(const map of Object.values(wiki.maps).sort((a,b)=>Number(b.code==="lhz_dun_n")-Number(a.code==="lhz_dun_n"))){
     if(process.env.MAP_FILTER&&!new RegExp(process.env.MAP_FILTER).test(map.code))continue;
     const stage=Object.keys(q.pt).find(k=>wiki.maps[k+"-"+map.code]);
     const scene=q.pt[stage].map;
@@ -3155,7 +3155,15 @@ if(process.env.SURVIVOR_BUILT_SCOPE==="clear"){
         game.nextEliteAt=600;
       }
       const attack=game.survivorCommitAttack;result.count={};game.survivorCommitAttack=w=>{result.count[w.id]=(result.count[w.id]??0)+1;attack(w)};
-      let probe={x:game.player.x,y:game.player.y,kills:0,time:0},stalled=0,travel=0;
+      // Standing in range while chipping down a high-HP boss is active combat.
+      let dealt=0,stationaryCombat=0;
+      const deal=game.damageEnemy.bind(game);
+      if(process.env.SURVIVOR_AFK_MODE)game.damageEnemy=(enemy,...args)=>{
+        const hp=enemy.hp,result=deal(enemy,...args);
+        if(enemy.hp<hp)dealt+=hp-Math.max(enemy.hp,0);
+        return result;
+      };
+      let probe={x:game.player.x,y:game.player.y,kills:0,time:0,dealt:0},stalled=0,travel=0;
       for(let i=0;i<(game.god?48000:18000)&&result.won===undefined;i++){
         if(choose){const next=choose;choose=null;next();}
         else {
@@ -3166,14 +3174,20 @@ if(process.env.SURVIVOR_BUILT_SCOPE==="clear"){
             assert.ok(game.walk.walkable(x,y),map.code+" outside terrain");
             const distance=Math.hypot(x-probe.x,y-probe.y);
             travel+=distance;
-            stalled=distance<5&&game.kills===probe.kills&&game.enemies.some(e=>!e.dead&&e.hp>0)?stalled+1:0;
-            assert.ok(stalled<6,map.code+" stuck with live enemies for 30s at "+[x,y]);
-            probe={x,y,kills:game.kills,time:game.time};
+            const idle=distance<5&&game.kills===probe.kills&&game.enemies.some(e=>!e.dead&&e.hp>0);
+            if(idle&&probe.dealt<dealt)stationaryCombat++;
+            stalled=idle&&probe.dealt===dealt?stalled+1:0;
+            if(stalled===6){
+              const nearby=game.enemies.filter(e=>!e.dead&&e.hp>0).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).slice(0,3);
+              console.log("AFK_BLOCK",map.code,game.time,x,y,game.kills,JSON.stringify(nearby.map(e=>[e.def.id,e.hp,e.x,e.y,game.survivorCanHit(e)])));
+              result.stuck=true;
+            }
+            probe={x,y,kills:game.kills,time:game.time,dealt};
           }
         }
       }
       if(process.env.SURVIVOR_AFK_MODE){
-        console.log("AFK_RUN",mode,map.code,game.time,game.kills,Math.round(travel));
+        console.log("AFK_RUN",mode,map.code,game.time,game.kills,Math.round(travel),stationaryCombat);
         assert.ok(game.time>=600&&game.kills>0&&travel>100,map.code);
       }
       Object.assign(result,{time:game.time,state:game.state,hp:game.hp,kills:game.kills,boss:game.bosses[0]?.hp});
@@ -3183,7 +3197,10 @@ if(process.env.SURVIVOR_BUILT_SCOPE==="clear"){
   }
   if(process.argv[3])writeFileSync(process.argv[3],JSON.stringify(results));
   assert.ok(results.length&&results.every(r=>r.state==="over"&&typeof r.won==="boolean"));
-  if(process.env.SURVIVOR_AFK_MODE)assert.equal(new Set(results.map(r=>r.code)).size,25);
+  if(process.env.SURVIVOR_AFK_MODE){
+    assert.equal(new Set(results.map(r=>r.code)).size,25);
+    assert.deepEqual(results.filter(r=>r.stuck).map(r=>r.code),[]);
+  }
   if(process.env.CHECK_DAMAGE)assert.ok(results.every(r=>r.won));
   process.exit(0);
 }

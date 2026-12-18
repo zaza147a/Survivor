@@ -16,7 +16,7 @@ on:
         options: [none, focused, full]
         default: none
       skills:
-        description: "Focused mode takes skill IDs. With browser mode none, enter integration, session, offline or upgrade for additional checks."
+        description: "Focused mode takes skill IDs. With browser mode none, enter integration, afk, session, offline or upgrade for additional checks."
         type: string
         default: ''
 
@@ -163,13 +163,13 @@ jobs:
             /tmp/survivor-http.log
 
   integration:
-    if: github.event_name == 'workflow_dispatch' && inputs.browser_mode == 'none' && contains(fromJSON('["integration","session","upgrade","offline"]'), inputs.skills)
+    if: github.event_name == 'workflow_dispatch' && inputs.browser_mode == 'none' && contains(fromJSON('["integration","session","upgrade","offline","afk"]'), inputs.skills)
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        suite: ${{ fromJSON(inputs.skills == 'offline' && '["mobile"]' || inputs.skills == 'session' && '["persistence"]' || inputs.skills == 'upgrade' && '["upgrade"]' || '["mobile","terrain","persistence","render","smart","hunt","upgrade"]') }}
+        suite: ${{ fromJSON(inputs.skills == 'afk' && '["smart","hunt"]' || inputs.skills == 'offline' && '["mobile"]' || inputs.skills == 'session' && '["persistence"]' || inputs.skills == 'upgrade' && '["upgrade"]' || '["mobile","terrain","persistence","render","smart","hunt","upgrade"]') }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v4
