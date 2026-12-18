@@ -645,6 +645,17 @@ try{
        const row=tree.jobs[c.emperor?"star_emperor":c.rebirthJob].skills.find(s=>s.key===key);
        return c.roSkills[row.id]??0;
      },
+     minePreview(){
+       const item={...Lh(28771,2),owner:id,refine:14,cards:[4005,null],safe:true};
+       const c={...survivorPreviewCharacter("assassin"),id,level:265,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"assassin",upperJob:"shadow_cross",priorJobLevel:70,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{},inventory:[item]};
+       sd([c]);Yo({inventory:[item],cards:{},materials:{},raidMaterials:{102126:1},zeny:123});
+       WU(id,()=>{});
+       return item.uid;
+     },
+     mineResult(){
+       const w=Pt(),item=w.inventory.find(i=>i.itemId===510106);
+       return [item?.refine,item?.safe,item?.cards?.length,w.cards?.[4005],w.raidMaterials?.[102126]??0,w.zeny];
+     },
      gradePreview(){
        const inventory=["A","B","C","D",null].map((equipmentGrade,i)=>({uid:"gear"+i,itemId:i===0?400980:i===4?490704:510192,owner:id,refine:20,cards:[null],affixes:[],quality:0,equipmentGrade}));
        const c={...survivorPreviewCharacter("rogue"),id,level:265,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"rogue",upperJob:"abyss_chaser",priorJobLevel:70,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{head_top:"gear0",weapon:"gear1",acc1:"gear4"},inventory};
@@ -890,6 +901,19 @@ try{
      await open();
    }
    assert.deepEqual(await p.evaluate(()=>qa.cleanupRun()),[null,0,null,1]);
+   await p.addStyleTag({content:"#splash{display:none!important}"});
+   const mineUid=await p.evaluate(()=>qa.minePreview());
+   await p.locator('#smith-tabs [data-mode="mine"]').click({timeout:3000});
+   await p.locator('#smith-list [data-uid="'+mineUid+'"]').click({timeout:3000});
+   const confirmMine=p.locator("#smith-go");
+   assert.ok(await confirmMine.isDisabled());
+   await p.locator('#smith-detail select[aria-label="改造目標"]').selectOption("102126",{timeout:3000});
+   assert.ok(await confirmMine.isEnabled());
+   await confirmMine.click({timeout:3000});
+   await p.locator("#npc-options button").first().click({timeout:3000});
+   assert.deepEqual(await p.evaluate(()=>qa.mineResult()),[14,true,0,1,0,123]);
+   console.log("MINE_SMITH_OK");
+   await open();
    await p.evaluate(()=>qa.gradePreview());
    for(const width of [1280,390]){
      await p.setViewportSize({width,height:844});

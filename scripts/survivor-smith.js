@@ -89,6 +89,7 @@ function smithUpgradeDetail(){
    select.setAttribute("aria-label","改造目標");
    for(const x of choices)select.add(new Option(x.name+" · 持有 "+(wallet.raidMaterials?.[x.plan]??0)+" 張",x.plan,false,x.plan===plan.design));
    select.onchange=()=>{mineDesign=Number(select.value);smithUpgradeDetail()};
+   select.style.cssText="width:100%;max-width:100%;padding:5px";
    box.prepend(select);
  }
  go.disabled=!ok;
