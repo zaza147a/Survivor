@@ -157,6 +157,8 @@ function survivorUpperDescription(s,r){
   else if(k==="DK_DRAGONIC_BREATH")parts.push("受最大 HP、POW 及 Base 等級影響，天龍光環期間改用技能等級與最大 HP 計算");
   else if(k==="LG_RAGEBURST")parts.push("3000% + 已損失 HP × 1%，依 Base 等級調整");
   else parts.push((s.magic?"魔法":"物理")+"攻擊，基礎 "+(fixed+r*step)+"%"+(scale?" + "+upperTrait(k,s)+" × "+scale:"")+(upperFixedLevel.has(k)?"":"，依 Base 等級調整"));
+  if(["RK_DRAGONBREATH","RK_DRAGONBREATH_WATER","LG_RAGEBURST","DK_DRAGONIC_BREATH"].includes(k))
+   parts.push("傷害計算排除本局升級與寶箱增加的 HP");
   const hits=survivorRenewalValue(s.hits,r,1);
   if(k==="BO_EXPLOSIVE_POWDER")parts.push("研究報告期間改為 5 段，每段（"+(500+750*r)+" + POW × 10）% × Base 等級 ÷ 100");
   if(k==="BO_MAYHEMIC_THORNS")parts.push("研究報告期間改為 4 段，每段（"+(350+300*r)+" + POW × 10）% × Base 等級 ÷ 100");
@@ -228,7 +230,7 @@ function survivorUpperApply(stats,s,r){
   if(key==="flee")ext.highFlee=(ext.highFlee??0)+n;
   if(key==="inspiration"){
    for(const stat of ["agi","vit","dex","luk","str","int"])stats[stat]+=6*r;
-   stats.maxHp=Math.floor(stats.maxHp*(1+.04*r));
+   survivorModifyHp(stats,hp=>Math.floor(hp*(1+.04*r)));
   }
  }
 }
@@ -397,7 +399,7 @@ function upperBreath(g,r){
  const training=g.loadout.survivorPassiveRanks?.ro_rk_dragontraining??0;
  // Solo has no consumable SP pool. Avoid applying P.ATK and Dragon Training twice.
  const patk=1+(ctx.traits?.patk??0)/100;
- return (Math.floor(g.hp/50)+Math.floor((g.sp??g.stats.maxSp??0)/4))*r*upperLevel(g)/100*
+ return (Math.floor(survivorSkillCurrentHp(g)/50)+Math.floor((g.sp??g.stats.maxSp??0)/4))*r*upperLevel(g)/100*
   Math.floor((90+10*training+(ctx.traitValues?.POW??0)/5)*patk)/(100*patk);
 }
 function survivorGrandJudgement(g){return upperActive(g,"IG_GRAND_JUDGEMENT")||upperStacks(g,"IG_GRAND_JUDGEMENT")>0}
@@ -473,7 +475,7 @@ function upperRatio(g,s,r,profile,race){
   case "LG_CANNONSPEAR":value+=stats.str*r;break;
   case "LG_BANISHINGPOINT":value+=70*(ctx.upperRanks?.bash??g.loadout?.survivorAttackRanks?.bash??0);break;
   case "LG_SHIELDPRESS":value+=stats.str+(shield?.weight??0);break;
-  case "LG_RAGEBURST":return renewal(value+Math.max(0,stats.maxHp-g.hp));
+  case "LG_RAGEBURST":return renewal(value+Math.max(0,survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)));
   case "LG_OVERBRAND":value+=stats.str+stats.dex;break;
   case "LG_MOONSLASHER":return renewal(value+80*learned("LG_OVERBRAND"));
   case "LG_RAYOFGENESIS":value+=3*stats.int;break;
@@ -499,9 +501,9 @@ function upperRatio(g,s,r,profile,race){
   case "SKE_RISING_SUN":case "SKE_RISING_MOON":case "SKE_SUNSET_BLAST":case "SKE_STAR_CANNON":
    return renewal(value+5*r*learned("SKE_SKY_MASTERY"));
   case "DK_DRAGONIC_BREATH":{
-   const sp=stats.maxSp??0;
-   if(upperActive(g,"DK_DRAGONIC_AURA"))return (50+(350+.0175*stats.maxHp+.035*sp)*r+10*(ctx.traitValues?.POW??0))*level/10000;
-   return Math.ceil((value+Math.floor(stats.maxHp/8)+Math.floor(sp/4))*level/100)/100;
+   const sp=stats.maxSp??0,hp=survivorSkillMaxHp(stats);
+   if(upperActive(g,"DK_DRAGONIC_AURA"))return (50+(350+.0175*hp+.035*sp)*r+10*(ctx.traitValues?.POW??0))*level/10000;
+   return Math.ceil((value+Math.floor(hp/8)+Math.floor(sp/4))*level/100)/100;
   }
   case "DK_MADNESS_CRUSHER":value+=(item?.WeaponLevel??0)*(item?.Weight??0)/10;break;
   case "IG_SHIELD_SHOOTING":value+=150*r*learned("IG_SHIELD_MASTERY")+100*(shield?.refine??0)+(shield?.weight??0);break;

@@ -12,6 +12,16 @@ function survivorRecordDrop(game,id){
   group.counts[id]=(group.counts[id]??0)+1;
 }
 
+// Only maps with no saleable ordinary drops. The built-client test audits this list.
+const survivorZenyMaps=new Set(["clock_01","jor_back3","jor_dun01","jor_dun02",
+  "jor_back4","jor_twice","jor_root3","mjo_wst01"]);
+function survivorMapZenyFloor(game,sourceId,seconds){
+  if(!survivorZenyMaps.has(sourceId)||!Number.isFinite(seconds))return;
+  // Gross income survives chest purchases and checkpoint restores.
+  const target=Math.min(600,Math.max(1,Math.floor(seconds)))*2500;
+  survivorEarnZeny(game,target-runZenyIncome(game));
+}
+
 function survivorOfflineTemplate(g,id){
   const c=st(id),source=g.script?.survivorExpedition;
   if(!c||c.dev||!source||!g.survivorRolls?.length||!(g.time>=600)||g.serverDrops||g.coop||
@@ -100,6 +110,7 @@ function survivorOfflineRun(t,capsuleBuffs){
       for(let i=0;i<n;i++)survivorDropMonsterLoot(g,enemy,monster,Math.random);
     }
   }
+  survivorMapZenyFloor(g,t.source?.sourceId,t.time);
   return {stage:t.stage,win:true,time:t.time,kills:t.kills,bossKills:t.bossKills,level:t.level,
     mvps:t.mvps,killsBy:t.killsBy,baseExp:t.baseExp,jobExp:t.jobExp,
     loot:g.runLoot,cards:g.runCards,zeny:runZenyIncome(g)};

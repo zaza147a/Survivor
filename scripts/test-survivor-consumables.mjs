@@ -2,7 +2,7 @@ import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import assert from "node:assert/strict";
 import {renewalApplyPlayerStatus} from "./survivor-renewal-stats.mjs";
-const api=runInNewContext(readFileSync(new URL("survivor-consumables.js",import.meta.url),"utf8")+
+const api=runInNewContext(readFileSync(new URL("survivor-skill-hp.js",import.meta.url),"utf8")+readFileSync(new URL("survivor-consumables.js",import.meta.url),"utf8")+
  "\n;({survivorConsumableLoadout,survivorNewPoison,survivorPoisons,survivorPoisonCloud,survivorRuneTick,survivorRuneShield,survivorRuneBasic,survivorStartRunes})",{
  ge:()=>0,survivorOriginalEquipment:{1:{Weight:1000,WeaponLevel:4,Attack:100}},
  survivorEnemyStatusImmune:e=>!!e.boss,survivorOriginalMonster:()=>({Vit:10}),

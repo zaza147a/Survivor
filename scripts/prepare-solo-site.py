@@ -70,6 +70,10 @@ def renewal_only_combat(source):
     # per run level and the matching tooltip, including its old base damage.
     source = replace_once(source, 't.damageMult*=1+lg*r,t.maxHp*=', 't.maxHp*=')
     source = replace_once(source, 'dg as lg,', '')
+    source = replace_once(source, 'this.runItems.apply(t);',
+                          't.ext.skillMaxHp=t.maxHp,this.runItems.apply(t);')
+    source = replace_once(source, 't.maxHp*=1+Qv*r,',
+                          't.ext.skillMaxHp=Math.max(30,Math.round(t.ext.skillMaxHp)),t.maxHp*=1+Qv*r,')
     source = replace_section(source, 'gain:d("Nv {n}: +{d}% de daño', ',subtitle:d(i<a.maxSkills',
                              'gain:"本局 Lv."+(a.level-a.pendingLevelUps+1)+" · 最大 HP +"+Qe(Qv*100,1)+"%"')
     source = replace_section(source, 'm=[],f=((A=(O=r.cfg)', 'm.push(...survivorTimingRows(a,r));',
@@ -1516,6 +1520,9 @@ function survivorDropMonsterLoot(game,enemy,monster,rng=ge){
   // Pandas bGetZenyNum keeps the highest chance and rolls the amount separately.
   if(game.stats?.ext?.renewalLoadout?.cardSpecial?.cramp&&rng()<.03)drops.zeny+=1+Math.floor(rng()*500);
   if(drops.zeny>0)game.dropPickup("zeny",enemy.x,enemy.y,drops.zeny);
+  const sourceId=game.script?.survivorExpedition?.sourceId;
+  if(survivorZenyMaps.has(sourceId)&&game.script.survivorExpeditionVersion===1&&!game.coop&&!game.replayMoves&&!game.serverDrops)
+    survivorMapZenyFloor(game,sourceId,game.scriptSecs());
   for(const id of drops.equipment){
     if(Ae[id])game.dropPickup("loot",enemy.x,enemy.y+10,0,id,rollRenewalEquipmentQuality(rng),enemy.def.id);
   }
@@ -3136,7 +3143,7 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, 't.beforeTick(),this.step(e)}finally{',
                           't.beforeTick(),this.step(e);survivorFlushSpread(this)}finally{')
     source += '\nimport {e3 as survivorSpreadRing} from "./soul_linker-JI7_ZzFw.js";'
-    for script in ("survivor-solo-runtime.js", "survivor-offline.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
+    for script in ("survivor-solo-runtime.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     if cloud_url:
         source = replace_once(source, "  survivorBindLootPanel();", """
@@ -3331,7 +3338,12 @@ if(!h&&!(survivorSettled>0))return;
 const sac=this.highSacrifice;
 if(!h&&s.src===this.basicAttack&&sac?.left>0&&!s.survivorSecondary){
   const cost=Math.max(1,Math.floor(n.maxHp*.09));
-  if(this.hp>cost){this.hp-=cost;sac.left--;survivorSettled+=Math.floor(cost*(.9+.1*sac.rank))}
+  if(this.hp>cost){
+    this.hp-=cost;
+    sac.left--;
+    const basis=Math.max(1,Math.floor(survivorSkillMaxHp(n)*.09));
+    survivorSettled+=Math.floor(basis*(.9+.1*sac.rank));
+  }
 }
 if(r&&!s.final)e.onGuardHit?.();
 if(!h&&!s.final&&renewalCanonicalElement(s.element)==="Fire")delete e.survivorCrystalUntil;
@@ -3504,7 +3516,7 @@ try{
     source = replace_once(source, 't.atkRanged=t.atk+o+3*s,t.atk+=3*o,t.matk+=3*P0(t.int),t.doubleChance+=IP*t.dex,',
                           'const level=t.ext?.renewalLoadout?.level??1;{const melee=renewalBaseStats(level,t),ranged=renewalBaseStats(level,t,"Bow");const song=t.ext.songAtkMultiplier??1;const frontAtk=t.ext.renewalFrontAtk={melee:2*melee.statusAtk*song,ranged:2*ranged.statusAtk*song};t.atkRanged=t.atk+frontAtk.ranged;t.atk+=frontAtk.melee;t.matk+=melee.statusMatk;t.critChance+=melee.criticalTenths/1000-.03;}')
     source = replace_section(source, 't.haste+=aU*t.agi,t.flee+=jP*t.agi,', 't.potionMult+=SU*t.vit,',
-                             't.maxHp=(t.maxHp+(t.ext?.renewalLoadout?.baseHp??t.maxHp)*t.vit/100)*(1+t.maxHpPct+(t.vit>=80?.03*(t.ext?.renewalLoadout?.cardSpecial?.giantWhisperCount??0):0))*(t.ext?.songMaxHpMultiplier??1);t.regen+=t.ext?.renewalLoadout?.cardSpecial?.noRegen?0:renewalNaturalHpPerSecond(t)*Math.max(0,1+(t.ext?.renewalLoadout?.cardSpecial?.hpRecoveryRate??0)/100);')
+                             'const totalHp=hp=>(hp+(t.ext?.renewalLoadout?.baseHp??hp)*t.vit/100)*(1+t.maxHpPct+(t.vit>=80?.03*(t.ext?.renewalLoadout?.cardSpecial?.giantWhisperCount??0):0))*(t.ext?.songMaxHpMultiplier??1);if(t.ext?.skillMaxHp!=null)t.ext.skillMaxHp=totalHp(t.ext.skillMaxHp)*(t.berserk>0?.4:1);t.maxHp=totalHp(t.maxHp);t.regen+=t.ext?.renewalLoadout?.cardSpecial?.noRegen?0:renewalNaturalHpPerSecond(t)*Math.max(0,1+(t.ext?.renewalLoadout?.cardSpecial?.hpRecoveryRate??0)/100);')
     source = replace_once(source, 't.critChance+=tU*t.luk,t.flee+=oU*t.luk,t.doubleChance+=sU*t.luk,', '')
     # Basic projectiles stop on impact. Secondary hits are resolved by the combat step.
     source = replace_once(source, 'pierce:(s.coffeePierce?.()==null?', 'pierce:(this.id===a.basicAttack?0:s.coffeePierce?.()==null?')

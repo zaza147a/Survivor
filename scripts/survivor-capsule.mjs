@@ -111,6 +111,7 @@ export function capsuleApplyBuffs(game,stats){
   const ctx=stats.ext?.renewalLoadout;
   if(!ctx||ctx.capsulePower)return;
   stats.maxHp*=0.97;
+  if(stats.ext.skillMaxHp!=null)stats.ext.skillMaxHp*=0.97;
   const affinity={...ctx.affinityRates,damageClass:{...ctx.affinityRates.damageClass,all:(ctx.affinityRates.damageClass.all??0)+5}};
   stats.ext.renewalLoadout={...ctx,capsulePower:true,
     damageRates:{...ctx.damageRates,matkRate:(ctx.damageRates.matkRate??0)+5},

@@ -523,7 +523,7 @@ function survivorSkillDetails(id, rank = 1) {
   if (id === "dagger_throwing") return "被動增加投擲飛鏢傷害 " + 3 * rank + " 點。";
   if (id === "ninja_soul") return "消耗5％最大HP，短時間增加 " + rank + " 點STR與INT。";
   if (id === "ro_nj_bunsinjyutsu") return "可直接施放，有念時消耗念，短時間內最多格擋 " + Math.ceil(rank / 2) + " 次普通物理攻擊。";
-  if (id === "ro_nj_issen") return "可直接施放，消耗目前HP及已有的念，依施放時的HP、ATK及幻影分身剩餘次數造成傷害，施放後保留1％最大HP。";
+  if (id === "ro_nj_issen") return "可直接施放，消耗目前HP及已有的念，依施放時的HP、ATK及幻影分身剩餘次數造成傷害，施放後保留1％最大HP。計傷時按剩餘血量比例換算，排除本局升級與寶箱增加的 HP。";
   if (id === "ro_nj_shadowjump") return "隱匿時向附近敵人的方向跳躍，最遠 " + (5 + rank) + " 格，落地後解除隱匿。";
   if (id === "ro_nj_suiton") return "在指定地面形成水鈍，降低範圍內敵人的移速與AGI。站在水鈍內時，冰閃槍每段倍率增加每級2個百分點。水鈍與火炎陣共用一個場域。";
   if (id === "ro_nj_kaensin") return "在周圍24格架設火炎陣，持續20秒。每格最多命中 " + (4 + Math.ceil(rank / 2)) + " 次，每次造成50％火屬性魔法傷害。";
@@ -647,7 +647,7 @@ function survivorSelfSongStats(game,stats){
   if(r.ro_ba_appleidun){
     const bonus=1+(r.ro_ba_appleidun>=10?20:9+r.ro_ba_appleidun)/100;
     if(ext.renewalLoadout?.baseHp)ext.songMaxHpMultiplier=bonus;
-    else stats.maxHp*=bonus;
+    else survivorModifyHp(stats,hp=>hp*bonus);
   }
   if(r.ro_dc_humming)ext.songHit=4*r.ro_dc_humming;
   if(r.ro_dc_fortunekiss){stats.critChance=(stats.critChance??0)+.01*r.ro_dc_fortunekiss;ext.songCritDamage=.02*r.ro_dc_fortunekiss;ext.songCritTenths=10*r.ro_dc_fortunekiss;}
@@ -761,7 +761,7 @@ function survivorRenewalPassive(stats, rank, skill) {
     stats.ext.renewalDragonology = level;
   }
   if (kind === "faith") {
-    stats.maxHp += 200 * rank;
+    survivorModifyHp(stats,hp=>hp+200*rank);
     stats.ext.renewalFaith = rank;
   }
   if (kind === "skinTemper") stats.ext.renewalSkinTemper = Math.max(0,Math.min(5,rank));
@@ -1856,7 +1856,7 @@ function survivorApplyField(game, weapon, rank){
   survivorSetRenewalBuff(game,id,Infinity,stats=>{
     stats.ext.renewalField={id,rank};
     if(id==="volcano"){stats.atk+=5+5*rank;stats.matk+=5+5*rank;}
-    if(id==="deluge")stats.maxHp*=1+[.05,.09,.12,.14,.15][rank-1];
+    if(id==="deluge")survivorModifyHp(stats,hp=>hp*(1+[.05,.09,.12,.14,.15][rank-1]));
   });
   if(Number.isFinite(game.hp))game.hp=Math.min(game.hp,game.stats.maxHp);
   return true;
@@ -2625,7 +2625,8 @@ function survivorFinalStrike(game, weapon, target, rank, extraTargets=[]) {
     }
   }
   const charges = survivorMirrorImageActive(game) ? game.survivorMirrorImage.charges : 0;
-  const base = game.hp + Math.trunc(game.stats.atk * game.hp * rank / game.stats.maxHp);
+  const hp=survivorSkillCurrentHp(game);
+  const base = hp + Math.trunc(game.stats.atk * hp * rank / survivorSkillMaxHp(game.stats));
   const bonus = charges ? Math.trunc(base * (charges + 1) / 5) : 0;
   const mod = weapon.mod(game);
   for(const enemy of [target,...extraTargets]){
