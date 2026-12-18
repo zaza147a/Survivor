@@ -70,14 +70,20 @@ try{
         const canvas=document.createElement("canvas");
         canvas.width=image.width;canvas.height=128;
         const ctx=canvas.getContext("2d",{willReadFrequently:true});
-        function pixels(img,y){
-          ctx.clearRect(0,0,canvas.width,128);
+        function pixels(img,y,background){
+          // Compare the visible result on both black and white. Chromium
+          // rounds premultiplied alpha differently between image codecs.
+          ctx.fillStyle=background;
+          ctx.fillRect(0,0,canvas.width,128);
           ctx.drawImage(img,0,-y);
-          return new Uint32Array(ctx.getImageData(0,0,canvas.width,128).data.buffer);
+          return ctx.getImageData(0,0,canvas.width,128).data;
         }
         for(let y=0;y<image.height;y+=128){
-          const a=pixels(original,y),b=pixels(image,y);
-          for(let i=0;i<a.length;i++)if(a[i]!==b[i])throw Error("Rendered pixel mismatch "+path+" at row "+(y+Math.floor(i/image.width)));
+          for(const bg of ["#000","#fff"]){
+            const a=pixels(original,y,bg),b=pixels(image,y,bg);
+            for(let i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>1)
+              throw Error("Rendered pixel mismatch "+path+" at row "+(y+Math.floor(i/4/image.width))+" "+a[i]+" vs "+b[i]);
+          }
         }
       }
       if(!image.naturalWidth||size&&(size[0]!==image.naturalWidth||size[1]!==image.naturalHeight))throw Error(path);

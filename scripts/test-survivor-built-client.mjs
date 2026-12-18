@@ -1118,8 +1118,15 @@ for(const path of Object.values(q.survivorRenewalImpactFx)){
  assert.ok(file&&existsSync(new URL(file,prefix)),path);
 }
 for(const [path] of Object.values(q.survivorThrownFx))assert.ok(existsSync(new URL(manifest.fxTextures[path],prefix)),path);
+function readCollision(map,file){
+  const path=new URL("maps/"+map+"/"+file,prefix);
+  if(map==="prontera_plaza")return readFileSync(path);
+  const decoded=gunzipSync(readFileSync(new URL(path.href+".pack")));
+  assert.deepEqual(decoded,readFileSync(new URL("../client/assets/maps/"+map+"/"+file,import.meta.url)));
+  return decoded;
+}
 const m=json('maps/endless/map.json');
-const map={...m, walk:{w:m.collision.w,h:m.collision.h,mask:new Uint8Array(readFileSync(new URL('maps/endless/'+m.collision.file,prefix)))},
+const map={...m, walk:{w:m.collision.w,h:m.collision.h,mask:new Uint8Array(readCollision('endless',m.collision.file))},
  warps:m.warps??[],fires:m.fires??[],lights:m.lights??[],name:'endless',ambient:null};
 const empty=q.Mn.EMPTY;
 const dirs=Array.from({length:8},()=>Array(128).fill(empty));
@@ -3625,7 +3632,7 @@ function loadExpeditionMap(mapName) {
   return {...stageMap, name: mapName, ambient: null,
     warps: stageMap.warps ?? [], lights: stageMap.lights ?? [], fires: stageMap.fires ?? [],
     walk: {w: stageMap.collision.w, h: stageMap.collision.h,
-      mask: new Uint8Array(readFileSync(new URL(`maps/${mapName}/${stageMap.collision.file}`, prefix)))},
+      mask: new Uint8Array(readCollision(mapName,stageMap.collision.file))},
   };
 }
 
