@@ -157,7 +157,7 @@ export function capsuleGearEffects(character,equipped,traits){
         atk(shared+5*floor(s/8)+3*floor(a/8),shared+5*floor(i/8)+3*floor(l/8));break;
       }
       case 420236:
-        merge(special,{patk:5,smatk:5});group("damageRace",5,"demihuman angel");group("resistRace",3,"demihuman angel");break;
+        merge(special,{patk:5,smatk:5});group("damageRace",5,"demihuman angel");group("magicDamageRace",5,"demihuman angel");group("resistRace",3,"demihuman angel");break;
       case 420199:{
         add(extra,"cast",8);delay(5);fixed(100);break;
       }

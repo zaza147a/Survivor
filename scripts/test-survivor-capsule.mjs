@@ -408,3 +408,45 @@ test("physical size reductions respect refinement, VIT, armor cards and suit thr
   const {affinity}=combo({stats:{vit:120}},[22167,10],[15367],[20905],[460114,12]);
   assert.deepEqual(affinity.physicalResistSize,{medium:20,all:8});
 });
+
+import {ordinaryCardIds,drawSealed,recycleOrdinary,sealedCost,sealedPool,sealedPierce} from "./survivor-sealed.mjs";
+import {twPhysical} from "./survivor-taiwan-renewal.mjs";
+test("only loose normal monster cards recycle, preserving the wallet and rejecting stale selections",()=>{
+ const mobs=[{Class:"Normal",Drops:[{Item:"a"},{Item:"b"}]},{Class:"Boss",Drops:[{Item:"b"},{Item:"c"}]}];
+ const allowed=ordinaryCardIds(mobs,{a:{Id:4001,category:"card"},b:{Id:4002,category:"card"},c:{Id:4003,category:"card"}});
+ assert.deepEqual([...allowed],[4001]);
+ const w={cards:{4001:201,4002:8,4494:2},inventory:[{cards:[4001]}],mvpCapsules:6,capsuleState:{misses:149}};
+ for(const entries of [[],[[4001,0,201]],[[4001,202,201]],[[4001,3,200]],[[4001,5,201],[4001,5,201]],[[4494,1,2]],[[4002,1,8]]])assert.throws(()=>recycleOrdinary(w,entries,allowed));
+ const a=recycleOrdinary(w,[[4001,200,201]],allowed);
+ assert.equal(w.cards[4001],201);assert.equal(a.cards[4001],1);assert.equal(a.inventory[0].cards[0],4001);
+ assert.deepEqual(a.capsuleState,{misses:149,shards:200});
+});
+test("sealed pool draws cost 200, each equal interval permits duplicates and survives JSON",()=>{
+ assert.equal(sealedCost,200);assert.equal(sealedPool.length,63);
+ assert.equal(new Set(sealedPool.map(r=>r.id)).size,63);
+ assert.deepEqual(sealedPool.filter(r=>r.active).map(r=>r.id),[4480,4494,27210]);
+ assert.throws(()=>drawSealed({capsuleState:{shards:199}}));
+ for(const [i,row] of sealedPool.entries()){
+   let w={cards:{},capsuleState:{shards:400,misses:149}};
+   for(const offset of [.01,.99]){
+     const result=drawSealed(w,()=>(i+offset)/sealedPool.length);
+     assert.equal(result.prize.id,row.id);w=JSON.parse(JSON.stringify(result.wallet));
+   }
+   assert.equal(w.capsuleState.shards,0);assert.equal(w.capsuleState.misses,149);
+   assert.equal((row.active?w.cards:w.capsuleState.sealedCollection)[row.id],2);
+   if(!row.active)assert.deepEqual(w.cards,{});
+   assert.throws(()=>drawSealed(w));
+ }
+});
+test("sealed Thanatos pierces defense once including critical hits, excluding magic and shield chain",()=>{
+ for(const fn of [twPhysical,twBasicHand])for(const critical of [false,true]){
+   const args={critical,statusAtk:50,weaponAtk:100,hardDef:201,softDef:30};
+   const normal=fn({...args,ignoreDefense:true});
+   assert.equal(fn({...args,piercing:true}).afterDefense,normal.afterDefense+100);
+   assert.equal(fn({...args,piercing:true,ignoreHardDefRate:50}).afterDefense,normal.afterDefense+50);
+ }
+ const ctx={sealedThanatos:true};
+ assert.equal(sealedPierce(ctx,"weapon","SM_BASH"),true);
+ assert.equal(sealedPierce(ctx,"magic","MG_FIREBOLT"),false);
+ assert.equal(sealedPierce(ctx,"weapon","PA_SHIELDCHAIN"),false);
+});

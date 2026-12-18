@@ -34,6 +34,9 @@ function survivorResolveCard(card,c,host,equipped){
   const result=Script=>({...card,Script:Script+combo});
   const id=card.Id;
   switch(id){
+    case 4480:return {...card,sealedDelay:r>=15?20:15,Script:""};
+    case 4494:return result('bonus bAtkRate,'+(r>=15?15:10)+';bonus3 bAutoSpell,"SM_MAGNUM",10,15;');
+    case 27210:return result('bonus bDef,'+(r>=15?-40:-60)+';bonus bFlee,'+(r>=15?-40:-60)+';');
     case 4150:return result(r<6?'bonus bDef,2;bonus bMdef,5;':'');
     case 4160:return result('bonus bStr,2;'+(r>=9?'bonus bMaxHPrate,10;':''));
     case 4185:return result(family==='acolyte'?'bonus bInt,2;bonus bMdef,1;':'bonus bInt,1;');

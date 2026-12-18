@@ -110,7 +110,7 @@ function mapPage(r){
 function mobPage(r){
  return hero(r,'Lv.'+r.lv+' · '+r.en+' #'+r.num,r.size+' · '+r.race+' · '+elem(r))+
  values([['基礎 HP',fmt(r.hp)],['普攻射程',r.attackRange?r.attackRange+' 公尺':'不普攻'],['普攻間隔',r.attackRange?r.attackDelay/1000+' 秒':'—'],['DEF',r.def],['MDEF',r.mdef],['原始 Base EXP',fmt(r.base)],['原始 Job EXP',fmt(r.job)]])+
- '<p class="muted">遠征 Base、Job 經驗 ×'+db.expeditionExpRate+'。'+(r.capsule?'每次擊敗必得 MVP 轉蛋 × 1，存入共用背包，尚未開放抽取。':'')+'</p>'+
+ '<p class="muted">遠征 Base、Job 經驗 ×'+db.expeditionExpRate+'。'+(r.capsule?'每次擊敗必得 MVP 轉蛋 × 1，存入共用背包，可在主城 MVP 轉蛋機使用。':'')+'</p>'+
  '<div class="line"><label>角色 Base Lv. <input id="level" type="number" min="1" max="275" value="'+Math.min(275,r.lv)+'" style="width:80px"></label><b id="earned"></b></div>'+
  (r.actions.length?title('普通魔物技能')+note(r.actions.map(esc).join('、')):'')+
  title('各屬性攻擊對此魔物的傷害')+values(elements.map(k=>{const n=db.table[r.rank][k][r.element];return [el(k),n+'%',rateClass(n)]}))+
@@ -122,7 +122,7 @@ function itemPage(r){
  return hero(r,labels[type]+' #'+id,r.slot+(r.weaponType?' · '+r.weaponType:'')+(type==='gear'?' · '+r.gearLevel+' · '+r.sockets+' 孔':''))+
  title('效果與條件')+r.desc.map(line=>'<p>'+esc(line)+'</p>').join('')+
  (r.capsule?title('取得方式')+'<p>在主城 MVP 轉蛋機選為頭獎，每抽消耗 1 顆 MVP 共通轉蛋，中獎率 0.5%。連續 149 抽未中，第 150 抽必得目前選擇的頭獎。</p>':'')+
- (sources.length||!r.capsule?title('掉落來源')+grid(sources):'')+'<p class="line"><a href="#guide/card">如何插卡與拆卡 →</a></p>';
+ (r.sealed?title('取得方式')+'<p>主城卡片回收員 · 每 200 片隨機抽 1 張封印王卡，等機率，可重複。</p>':sources.length||!r.capsule?title('掉落來源')+grid(sources):'')+'<p class="line"><a href="#guide/card">如何插卡與拆卡 →</a></p>';
 }
 function classPage(r){
  const next=entries(db.classes).filter(([,c])=>c.parent===id);

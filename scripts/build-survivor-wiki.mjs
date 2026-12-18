@@ -64,6 +64,10 @@ function monster(id){
     row.drops.push({type,key,rate:card?cardDropRate(m):equipmentDropRate(drop.Rate)});
   }
 }
+for(const id of [4480,4494,27210]){
+  const info=manifest.cards[id];
+  cards[id]={name:info.name,slot:slots[q.Zt[id].compound],image:"assets/"+info.image,desc:info.description,sealed:true};
+}
 // Capsule prizes have a separate source and must never create a monster drop.
 for(const {id,name,sockets} of baseGear){
   const info=manifest.items[id],entry=q.Ae[id];

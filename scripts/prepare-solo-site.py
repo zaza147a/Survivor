@@ -429,6 +429,9 @@ function survivorChooseWaveMonster(game,pool){
     # Older saves can own cards outside the current drop pools. Keep the pools unchanged.
     legacy_cards = json.loads((ROOT / "scripts" / "survivor-legacy-cards.json").read_text(encoding="utf-8"))["items"]
     equipment.update(legacy_cards)
+    # Sealed cards are obtained only at the recycler. Never add a monster drop.
+    sealed_cards = {'Sealed_Kiel_Card': {'Id': 4480, 'AegisName': 'Sealed_Kiel_Card', 'Name': 'Sealed Kiel Card', 'Type': 'Card', 'Buy': 20, 'Weight': 10, 'Locations': {'Head_Low': True, 'Head_Mid': True, 'Head_Top': True}, 'Flags': {'BuyingStore': True, 'DropEffect': 'CLIENT'}, 'Script': 'bonus bDelayrate,((getrefine()>14)?-20:-15);\n'}, 'Sealed_TurtleG_Card': {'Id': 4494, 'AegisName': 'Sealed_TurtleG_Card', 'Name': 'Sealed Turtle General Card', 'Type': 'Card', 'Buy': 20, 'Weight': 10, 'Locations': {'Right_Hand': True}, 'Flags': {'BuyingStore': True, 'DropEffect': 'CLIENT'}, 'Script': '.@rate = ((getrefine()>14)?15:10);\nbonus bAtkRate,.@rate;\nbonus3 bAutoSpell,"SM_MAGNUM",10,15;\n'}, 'SLD_Thanatos_Card': {'Id': 27210, 'AegisName': 'SLD_Thanatos_Card', 'Name': 'Sealed Memory of Thanatos Card', 'Type': 'Card', 'Weight': 10, 'Locations': {'Right_Hand': True}, 'Flags': {'DropEffect': 'CLIENT'}, 'Script': '.@r = getrefine();\nbonus bSPDrainValue,((.@r>=15)?-2:-3);\nbonus bDef,((.@r>=15)?-40:-60);\nbonus bFlee,((.@r>=15)?-40:-60);\nbonus bDefRatioAtkClass,Class_All;\n'}}
+    equipment.update(sealed_cards)
     card_slots = {}
     for row in equipment.values():
         if row["Type"] != "Card":
@@ -615,7 +618,7 @@ function survivorApplyOriginalCard(stats,id,refine,character,host){
 """
     source = replace_once(source, 'for(const k of v.cards){const M=k?Zt[k]:void 0;if(M)for(const E of M.bonuses)o.push($=>E.apply($,1))}',
                           'for(const k of v.cards){if(k)o.push(stats=>{survivorApplyOriginalCard(stats,k,v.refine??0,a,v);if(Number(k)===4524&&["swordsman","knight","crusader"].includes(a.promotion??a.job))stats.str+=Math.floor(Math.max(0,v.refine??0)/3)})}')
-    source = 'import {twEdpModifiers,twRate,twPhysical,twMagic,twWeaponAtk,twWeaponMatk,twStatusMatk,twBasicHand,twMonsterPhysicalResistance} from "./survivor-taiwan-renewal.mjs";\n' + source
+    source = 'import {twEdpModifiers,twRate,twPhysical,twMagic,twWeaponAtk,twWeaponMatk,twStatusMatk,twBasicHand,twMonsterPhysicalResistance,twEffectiveHardPhysicalDefense} from "./survivor-taiwan-renewal.mjs";\n' + source
     # Preserve audited Renewal stats on the real loadout, separate from native fractions.
     source = 'import {renewalCriticalMultiplier,traitResistanceDamage,renewalJobBaseHp} from "./survivor-renewal-stats.mjs";\nconst survivorHpGrowth=' + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-hp.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ';\n' + source
     source = "const survivorAspdTable=" + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-aspd.json").read_text(encoding="utf-8"))["jobs"], separators=(",", ":")) + ";\n" + source
@@ -758,6 +761,7 @@ function survivorRenewalLoadout(character){
   const raceUtility=renewalEquipmentRaceUtility(originalItems);
   const skillWeapons=renewalSkillWeaponBonuses(equipped,survivorOriginalEquipment);
   survivorConfigureCardEffects(cards,cardSpecial,skillWeapons,character);
+  for(const card of cards)if(card.Id===4480)skillWeapons.delay+=card.sealedDelay;
   skillWeapons.delay+=prize.delay??0;
   skillWeapons.cast+=prize.cast??0;
   capsuleMerge(skillWeapons.skills,prize.skills);
@@ -815,7 +819,7 @@ function survivorRenewalLoadout(character){
   const leftDefenseIgnore=dualWield?renewalCollectDefensePenetration(itemEffects(shield),{fullIgnoreOnly:true}):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
 
-  return {capsulePerfectHit:prize.perfectHit??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
+  return {sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.includes(27210)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.includes(27210)),capsulePerfectHit:prize.perfectHit??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
 }
 // db/re/skill_db.yml DamageFlags.Critical, restricted to available skill keys.
 // Basic double/chain attacks use the shared accuracy roll instead.
@@ -943,7 +947,7 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   const fusion=survivorFusionWeaponHit(game,hit);
   const extraRate=property=>hit.survivorIgnoreElement?1:Math.max(0,renewalAttributeRate(survivorAttributeTable,property,target.Element,target.ElementLevel))/100;
   const edp=twEdpModifiers(stats.ext.edpRank,hit.src,game.survivorFireEnd>game.time,extraRate("Poison"),extraRate("Fire"));
-  const inputs={weaponExtraRate:edp.weaponExtraRate,patk:ctx.traits?.patk??0,crate:ctx.traits?.crate??0,statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:Math.max(0,neutral)/100,element:Math.max(0,attr)/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size)+(stats.ext.runePower??0),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),rearSkillRate:edp.multiplier*renewalMonsterSpecificRates(rates,monster).reduce((a,b)=>a*b,1),atkRate:(damageRates.atkRate??0)+(stats.ext.highAtkRate??0)-(game.survivorPlayerStatuses?.curse>game.time?25:0),rangeRate:(ranged?damageRates.rangedDamage??0:damageRates.meleeDamage??0)+(stats.ext.runePower??0),criticalRate:(stats.ext.runePower??0)+(damageRates.criticalDamage??0)+(stats.ext.runCritical??0)+100*(stats.ext.songCritDamage??0),critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreHardDefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"weapon"),ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.rightDefenseIgnore,monster)};
+  const inputs={piercing:ctx.sealedThanatos,weaponExtraRate:edp.weaponExtraRate,patk:ctx.traits?.patk??0,crate:ctx.traits?.crate??0,statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:Math.max(0,neutral)/100,element:Math.max(0,attr)/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size)+(stats.ext.runePower??0),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),rearSkillRate:edp.multiplier*renewalMonsterSpecificRates(rates,monster).reduce((a,b)=>a*b,1),atkRate:(damageRates.atkRate??0)+(stats.ext.highAtkRate??0)-(game.survivorPlayerStatuses?.curse>game.time?25:0),rangeRate:(ranged?damageRates.rangedDamage??0:damageRates.meleeDamage??0)+(stats.ext.runePower??0),criticalRate:(stats.ext.runePower??0)+(damageRates.criticalDamage??0)+(stats.ext.runCritical??0)+100*(stats.ext.songCritDamage??0),critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreHardDefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"weapon"),ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.rightDefenseIgnore,monster)};
   const result=ctx.dualWield?twBasicHand(inputs):twPhysical(inputs);
   if(!result)return null;
   let settled=result.damage;
@@ -959,7 +963,7 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
     const leftWeapon=twWeaponAtk({base:leftGear.itemAtk,primary:stats.str,level:leftGear.weaponLevel,refineAtk:leftGear.refineAtk,overrefineAtk:leftOver,size:stats.ext.renewalIgnoreSize||ctx.cardSpecial?.noSizeFix?1:leftSize/100,roll:ge(),maximize:!!stats.ext.renewalMaximize,critical:false});
     if(!leftWeapon)return null;
     const leftRates=ctx.leftAffinityRates??{};
-    const left=twBasicHand({...inputs,hand:"left",critical:false,ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.leftDefenseIgnore,monster),weaponAtk:leftWeapon.damage,element:Math.max(0,leftAttr)/100,race:group("damageRace",monster.Race,leftRates),size:group("damageSize",monster.Size,leftRates),targetElement:group("damageElement",target.Element,leftRates),enemyClass:group("damageClass",monster.Class,leftRates),rearSkillRate:edp.multiplier*renewalMonsterSpecificRates(leftRates,monster).reduce((a,b)=>a*b,1)});
+    const left=twBasicHand({...inputs,piercing:ctx.sealedThanatosLeft,hand:"left",critical:false,ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.leftDefenseIgnore,monster),weaponAtk:leftWeapon.damage,element:Math.max(0,leftAttr)/100,race:group("damageRace",monster.Race,leftRates),size:group("damageSize",monster.Size,leftRates),targetElement:group("damageElement",target.Element,leftRates),enemyClass:group("damageClass",monster.Class,leftRates),rearSkillRate:edp.multiplier*renewalMonsterSpecificRates(leftRates,monster).reduce((a,b)=>a*b,1)});
     if(!left)return null;
     const hands=survivorDualHandDamage(result.damage,left.damage,stats.ext.renewalRightMastery,stats.ext.renewalLeftMastery);
     settled=(accuracy.rightLanded===false?0:hands.right*accuracy.profile.multiplier)+(accuracy.leftLanded===false?0:hands.left);
@@ -1105,6 +1109,12 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const rangeRate=range==="ranged"?ctx?.damageRates?.rangedDamage:range==="melee"?ctx?.damageRates?.meleeDamage:0;
   const beforeDefense=(hasBaseAtk?prepared:survivorSkillRates(prepared,hit))*Math.max(0,1+(rangeRate??0)/100);
   const penetration=renewalTargetDefensePenetration(ctx?.defensePenetration,monster,kind);
+  // Renewal battle.cpp: pierced attacks skip both DEF stages and gain
+  // effective hard DEF * skill ATK multiplier / 2. Fixed damage stays native.
+  if(sealedPierce(ctx,kind,survivorRenewal[hit.src]?.key)){
+    const ratio=hasBaseAtk?damage/hit.survivorWeaponBaseAtk:1;
+    return beforeDefense+Math.floor(twEffectiveHardPhysicalDefense(defender.hardDef,penetration)*ratio/2)+(hasBaseAtk?0:mastery);
+  }
   const ignoreDefense=hit.ignoreDefense===true||kind==="weapon"&&(renewalTargetIgnoresPhysicalDefense(ctx?.rightDefenseIgnore,monster)||survivorFusionWeaponHit(game,hit)||game.stats.ext?.songChaos&&!enemy.def?.boss&&!enemy.def?.t3);
   return (renewalDefenseDamage(beforeDefense,defender,kind,{ignoreDefense,penetration})??beforeDefense)+(hasBaseAtk?0:mastery);
 }
@@ -3088,7 +3098,7 @@ function survivorCreditRunZeny(character,result){
         start = source.index(left)
         end = source.index(right, start)
         source = source[:start] + replacement + source[end:]
-    source = replace_once(source,'ce.addNpc("captain"', 'ce.addNpc("capsule","npc_jeweler","MVP 轉蛋機","開啟轉蛋機",-153,384,6,()=>capsuleTown()),ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,0,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
+    source = replace_once(source,'ce.addNpc("captain"', 'ce.addNpc("sealed","npc_minister","卡片回收員","回收卡片與抽取封印王卡",-362,720,5,()=>sealedTown()),ce.addNpc("capsule","npc_jeweler","MVP 轉蛋機","開啟轉蛋機",-153,384,6,()=>capsuleTown()),ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,0,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
     source = replace_once(source,'function Ju(a){return La(FI(a),a.look.gender)}','function Ju(a){return a.upperJob?upperNames[a.upperJob]:a.emperor?"拳皇":advancedActive(a)?advancedNames[a.job]:La(FI(a),a.look.gender)}')
     # Preserve legacy allocations even when the corrected budget is smaller.
     source = replace_once(source,',_r(e.level,e.stats)<0&&(e.stats=zi())','')
@@ -3231,6 +3241,7 @@ try{
     source = replace_once(source, "function survivorRenewalStats(game, stats) {", "function survivorRenewalStats(game, stats) { capsuleApplyBuffs(game,stats);capsuleProcStats(game,stats,traitBonuses);")
     source += "\nconst baseGear=" + json.dumps(prizes,ensure_ascii=False) + ";\n"
     source += "const capsuleNotes=" + json.dumps({k:v[0] for k,v in capsule_info.items()},ensure_ascii=False) + ";\n"
+    source += (capsule_dir / "survivor-sealed.mjs").read_text().replace("export function ", "function ").replace("export const ", "const ")
     source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import {baseGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
     bundle.write_text(source, encoding="utf-8")
 
@@ -3282,7 +3293,7 @@ try{
     # Replace the former mini-boss definition before registering the normal spawn.
     source = replace_once(source, 'Q({id:"dancing_dragon",name:"Dancing Dragon",level:27,hp:15e4,speed:125,damage:48,exp:500,radius:60,boss:"mini",scale:2.7});', '')
     definitions = []
-    card_defs = []
+    card_defs = ['de(4480,"sealed_kiel","headgear",3,[]);','de(4494,"sealed_turtle","weapon",3,[]);','de(27210,"sealed_thanatos","weapon",3,[]);']
     registered_cards = set()
     for entry in priority:
         tier = 3 if monsters[str(entry["mob"])]["Modes"].get("Mvp") else 1
@@ -3796,6 +3807,9 @@ for (const [id, node] of Object.entries(Js)) {
             continue  # Variants may drop the same card.
         added_cards.add(card)
         asset_catalog["cards"][card] = {"name": entry["name"] + "卡片", "image": f"cards/{card}.png", "description": []}
+    for sealed_id, label, base in [(4480,"封印齊爾-D-01卡片","4403"),(4494,"封印烏龜將軍卡片","4305"),(27210,"封印魔劍士 達納托斯的記憶卡片","4399")]:
+        art = asset_catalog["cards"].get(base,asset_catalog["cards"]["4305"])["image"]
+        asset_catalog["cards"][str(sealed_id)] = {"name":label, "image": art, "description":[]}
     asset_catalog["items"].update(extra_items)
     for aegis, (icon_source_id, *_restrictions) in OPEN_GEAR_VARIANTS.items():
         row = equipment[aegis]

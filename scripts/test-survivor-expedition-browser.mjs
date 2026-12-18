@@ -59,6 +59,12 @@ const expeditionOutcomes = [];
 const expeditionSettlementErrors = [];
 let beforeMachine;
 export const expeditionQA = {
+  openRecycler(seed=false){
+    if(!ce.npcs.some(n=>n.id==="sealed"))throw Error("Missing sealed NPC");
+    if(seed)Yo({...beforeMachine,cards:{4001:201,4148:3,4494:2},capsuleState:{misses:149}});
+    sealedTown();
+  },
+  recycleState(){return Pt()},
   openMachine(seed=false) {
     if(!ce.npcs.some(n=>n.id==="capsule"))throw Error("Missing capsule NPC");
     if(seed){
@@ -393,6 +399,28 @@ export const expeditionQA = {
     assert.equal(ready.drop,false);assert.equal(ready.gum,true);
     await panel.locator("[data-close]").click();
     await panel.waitFor({state:"detached"});
+    await page.evaluate(()=>window.expeditionQA.openRecycler(true));
+    const recycler=page.locator("#sealed-shop");
+    const field=recycler.locator("input");
+    assert.equal(await field.count(),1);
+    assert.equal(await field.inputValue(),"200");
+    await recycler.locator("[data-recycle]").click();
+    await recycler.locator("[data-confirm]").click();
+    const afterRecycle=await page.evaluate(()=>window.expeditionQA.recycleState());
+    assert.deepEqual(afterRecycle.cards,{4001:1,4148:3,4494:2});
+    assert.equal(afterRecycle.capsuleState.shards,200);
+    await recycler.locator("[data-close]").click();
+    await recycler.waitFor({state:"detached"});
+    await page.evaluate(()=>window.expeditionQA.openRecycler());
+    await recycler.locator("[data-draw]").click();
+    assert.match(await recycler.locator("[role=status]").innerText(),/取得 封印/);
+    const afterDraw=await page.evaluate(()=>window.expeditionQA.recycleState());
+    assert.equal(afterDraw.capsuleState.shards,0);
+    assert.equal(afterDraw.capsuleState.misses,149);
+    assert.ok(await recycler.locator("[data-draw]").isDisabled());
+    await recycler.locator("[data-close]").click();
+    await recycler.waitFor({state:"detached"});
+    console.log("SEALED_SHOP_OK");
     await page.evaluate(()=>window.expeditionQA.resetMachine());
     report.capsule={prizes:57,guaranteed:410254,exclusive:true};
     console.log("CAPSULE_MACHINE_OK");

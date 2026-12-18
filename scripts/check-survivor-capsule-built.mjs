@@ -137,6 +137,24 @@ export function verifyCapsuleGear(q){
     assert.equal(q.survivorIncomingAffinity(game,target,"fire",false),.95);
     assert.deepEqual(rates.resistSize,{all:5});
   }
+  for(const refine of [14,15]){
+    const ctxFor=(id,card,shield=false)=>{
+      const c=make();wear(c,id,refine,[card]);
+      if(shield)wear(c,460114,0,[null]);
+      return q.K5(c).ext.renewalLoadout;
+    };
+    const kiel=ctxFor(400710,4480);
+    assert.equal(kiel.skillWeapons.delay-ctxFor(400710,null).skillWeapons.delay,refine===15?20:15);
+    const base=ctxFor(700008,null),turtle=ctxFor(700008,4494,true);
+    assert.equal(turtle.damageRates.atkRate-base.damageRates.atkRate,refine===15?15:10);
+    assert.equal(turtle.affinityRates.damageClass.all,20);
+    assert.equal(turtle.traitValues.POW-base.traitValues.POW,4);
+    assert.ok(turtle.equipmentSkills.autocasts.some(r=>r.skill==="SM_MAGNUM"&&r.level===10&&r.rate===15));
+    const sword=ctxFor(700008,27210);
+    assert.equal(sword.sealedThanatos,true);
+    for(const key of ["def","flee"])assert.equal(sword.bonuses[key]-base.bonuses[key],refine===15?-40:-60,key);
+  }
+  console.log("SEALED_EFFECTS_OK");
   const golden=make();wear(golden,460132,0,[4128]);
   assert.equal(q.survivorIncomingAffinity({stats:q.K5(golden),time:0},target,"fire"),.85);
   return ()=>{
