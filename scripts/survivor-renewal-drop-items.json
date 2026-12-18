@@ -35609,6 +35609,332 @@
       "source": "item_db_etc.yml",
       "npcSell": 10,
       "category": "card"
+    },
+    "Jeniffer_Card": {
+      "Id": 300294,
+      "AegisName": "Jeniffer_Card",
+      "Name": "Jennifer Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bMagicAtkEle,Ele_Poison,20;\nbonus2 bMagicAtkEle,Ele_Undead,20;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Sieglouse_Card": {
+      "Id": 300296,
+      "AegisName": "Sieglouse_Card",
+      "Name": "Sieglouse Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bMatkRate,5;\nif (.@r>=7)\n   bonus2 bMagicAddRace,RC_Insect,10;\nif (.@r>=9)\n   bonus2 bMagicAddRace,RC_Insect,7;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Primitive_Rgan_Card": {
+      "Id": 300365,
+      "AegisName": "Primitive_Rgan_Card",
+      "Name": "Primitive Rgan Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bShortAtkRate,8;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Lowest_Rgan_Card": {
+      "Id": 300366,
+      "AegisName": "Lowest_Rgan_Card",
+      "Name": "Lowest Rgan Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bCritical,6;\nbonus bCRate,1;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Junior_Rgan_Card": {
+      "Id": 300367,
+      "AegisName": "Junior_Rgan_Card",
+      "Name": "Lesser Rgan Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bShortAtkRate,8;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Middle_G_Rgan_Card": {
+      "Id": 300368,
+      "AegisName": "Middle_G_Rgan_Card",
+      "Name": "Intermediate Rgan Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bCritical,6;\nbonus bCRate,1;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Aferde_Card": {
+      "Id": 300447,
+      "AegisName": "Aferde_Card",
+      "Name": "Aferde Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bLongAtkRate,6;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Timbers_Card": {
+      "Id": 300449,
+      "AegisName": "Timbers_Card",
+      "Name": "Timbers Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bLongAtkRate,6;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Rabbit_Iceslug_card": {
+      "Id": 300468,
+      "AegisName": "Rabbit_Iceslug_card",
+      "Name": "Snow Rabbit Slug Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bLongAtkRate,15;\nif (readparam(bLuk)>=90) {\n   bonus bCritical,-15;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Angel_Iceslug_Card": {
+      "Id": 300467,
+      "AegisName": "Angel_Iceslug_Card",
+      "Name": "Angel Slug Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bShortAtkRate,15;\nif (readparam(bLuk)>=90) {\n   bonus bCritical,-15;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Snow_Angel_Card": {
+      "Id": 300473,
+      "AegisName": "Snow_Angel_Card",
+      "Name": "Snowstorm Angel Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bLongAtkRate,30+5*(getrefine()/3);\nbonus bCritical,-5*(readparam(bLuk)/20);\nif (getequiparmorlv()==2) {\n   bonus2 bAddClass,Class_Boss,10;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Rgan_Chief_Clean_Card": {
+      "Id": 300474,
+      "AegisName": "Rgan_Chief_Clean_Card",
+      "Name": "Sanctuary Cleaning Chief Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bShortAtkRate,30+5*(getrefine()/3);\nbonus bCritical,-5*(readparam(bLuk)/20);\nif (getiteminfo(getequipid(EQI_GARMENT), ITEMINFO_ARMORLEVEL)==2) {\n   bonus2 bAddClass,Class_Boss,10;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "E_Rgan_Cleaner_Card": {
+      "Id": 300466,
+      "AegisName": "E_Rgan_Cleaner_Card",
+      "Name": "Jormungandr Sanctuary Cleaner Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bLongAtkRate,5;\nbonus bBaseAtk,40;\nif (getrefine()>=10) {\n   bonus bLongAtkRate,5;\n   if (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_WEAPONLEVEL)==5) {\n      bonus bLongAtkRate,10;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Melibe_Iceslug_Card": {
+      "Id": 300469,
+      "AegisName": "Melibe_Iceslug_Card",
+      "Name": "Melibe Slug Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bMagicAtkEle,Ele_Earth,25;\nbonus2 bMagicAtkEle,Ele_Fire,25;\nbonus2 bMagicAtkEle,Ele_Wind,25;\nif (readparam(bInt)>=90) {\n   bonus bUseSPrate,7;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Berzebub_Card": {
+      "Id": 4145,
+      "AegisName": "Berzebub_Card",
+      "Name": "Berzebub Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bVariableCastrate,-30;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "B_Magaleta_Card": {
+      "Id": 4363,
+      "AegisName": "B_Magaleta_Card",
+      "Name": "High Priest Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus5 bAutoSpellWhenHit,\"HP_ASSUMPTIO\",5,50,BF_WEAPON|BF_MAGIC,0;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "OminousTurtleG_Card": {
+      "Id": 27119,
+      "AegisName": "OminousTurtleG_Card",
+      "Name": "Ominous Turtle General Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bDef,30;\nbonus bMdef,5;\nbonus2 bSubSize,Size_All,25;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "ILL_Abysmal_Witch_Card": {
+      "Id": 300145,
+      "AegisName": "ILL_Abysmal_Witch_Card",
+      "Name": "Abysmal Witch Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bMagicAtkEle,Ele_Fire,100;\nbonus2 bMagicAtkEle,Ele_Dark,100;\nbonus2 bSubEle,Ele_All,-30;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
     }
   },
   "recoveryGroup": [

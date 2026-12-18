@@ -364,6 +364,9 @@ export function capsuleGearEffects(character,equipped,traits){
     group("damageRace",30,"demihuman");group("damageRace",40,"demon angel");
     group("resistElement",50,"fire");group("resistElement",-30,"water");
   }
+  if(has(480452)&&card(4145)){
+    group("damageClass",20);group("resistRace",50,"undead");group("resistElement",-30,"ghost");
+  }
   if(has(460114)){
     if(card(4494)){add(traits,"POW",4);group("damageClass",20)}
     if(card(27119))group("resistRace",30);

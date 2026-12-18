@@ -100,7 +100,7 @@ export function verifyCapsuleGear(q){
   assert.equal(q.baseGear.length,57);
   assert.equal(Object.keys(expected).length,57);
   assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),Array.from(q.baseGear,x=>x.id).sort());
-  assert.match(q.capsuleNotes[460114],/封印烏龜將軍.*〔卡片未開放〕不祥烏龜將軍/);
+  assert.match(q.capsuleNotes[460114],/封印烏龜將軍.*不祥烏龜將軍卡片另給全種族抗性/);
   assert.match(q.capsuleNotes[480242],/風元素領域 Lv.3/);
   assert.match(q.capsuleNotes[450537],/命中物理傷害 \+12%/);
   assert.doesNotMatch(q.capsuleNotes[460030],/霸體/);

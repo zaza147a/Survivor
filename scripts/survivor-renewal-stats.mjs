@@ -52,10 +52,13 @@ export function renewalCollectCardFlatBonuses(cards){
   return result;
 }
 export function renewalMonsterStats(m){
+  const bounds=m.DivineAttack;
   return {statusAtk:m.Str+m.Level,
     weaponAtkMin:i(m.Attack*80/100),weaponAtkMax:i(m.Attack*120/100),
     matkMin:m.Int+m.Level+i(m.Attack2*70/100),
     matkMax:m.Int+m.Level+i(m.Attack2*130/100),
+    ...(bounds?{weaponAtkMin:bounds[0]-m.Str-m.Level,weaponAtkMax:bounds[1]-m.Str-m.Level,
+      matkMin:bounds[2],matkMax:bounds[3]}:{}),
     hit:150+m.Level+m.Dex,flee:100+m.Level+m.Agi,
     softDef:i((m.Level+m.Vit)/2),softMdef:i((m.Int+m.Level)/4),
     hardDef:m.Defense,hardMdef:m.MagicDefense,

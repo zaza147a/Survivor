@@ -35,6 +35,14 @@ function survivorResolveCard(card,c,host,equipped){
   const id=card.Id;
   switch(id){
     // Set-only cards. Keep the original database scripts for reference.
+    case 300296:return result('bonus bMatkRate,5;'+(r>=7?'bonus2 bMagicAddRace,RC_Insect,'+(r>=9?17:10)+';':''));
+    case 300366:case 300368:return result(flat("Critical",6));
+    case 300466:return result(flat("BaseAtk",40)+flat("LongAtkRate",r<10?5:survivorOriginalEquipment[host.itemId]?.WeaponLevel===5?20:10));
+    case 300469:return result(magic("Earth",25)+magic("Fire",25)+magic("Wind",25));
+    case 300467:case 300468:return result(flat(id===300467?"ShortAtkRate":"LongAtkRate",15)+flat("Critical",stat("luk")>=90?-15:0));
+    case 300473:case 300474:return result(flat(id===300474?"ShortAtkRate":"LongAtkRate",30+5*Math.floor(r/3))+flat("Critical",-5*div("luk",20))+
+      (survivorOriginalEquipment[host.itemId]?.ArmorLevel===2?"bonus2 bAddClass,Class_Boss,10;":""));
+    case 4363: // Assumptio is unavailable. Preserve the original armor combination.
     case 4112: // Silence immunity is inactive.
     case 4148:return {...card,Script:""};
     case 300200:return result(magic("Water",10+2*r+(r>=15?10:0)));

@@ -422,5 +422,37 @@
   "lhz_dun_n": {
     "parent": "payon_cave",
     "name": "戰死者之墓"
+  },
+  "clock_01": {
+    "parent": "payon_cave",
+    "name": "扭曲的鐘塔"
+  },
+  "jor_back3": {
+    "parent": "payon_cave",
+    "name": "依斯加爾特原野03"
+  },
+  "jor_dun01": {
+    "parent": "payon_cave",
+    "name": "蠕蟲巢穴1F"
+  },
+  "jor_dun02": {
+    "parent": "payon_cave",
+    "name": "蠕蟲巢穴2F"
+  },
+  "jor_back4": {
+    "parent": "payon_cave",
+    "name": "依斯加爾特原野04"
+  },
+  "jor_twice": {
+    "parent": "payon_cave",
+    "name": "冰雪平原"
+  },
+  "jor_root3": {
+    "parent": "payon_cave",
+    "name": "聖地地下3F"
+  },
+  "mjo_wst01": {
+    "parent": "payon_cave",
+    "name": "妙勒尼廢礦區"
   }
 }

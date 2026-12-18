@@ -42191,6 +42191,1070 @@
       "ClientAttackMotion": 504,
       "DamageMotion": 360,
       "Ai": 21
+    },
+    "20177": {
+      "Id": 20177,
+      "Level": 255,
+      "Hp": 40978470,
+      "Sp": 1,
+      "BaseExp": 755552,
+      "JobExp": 527566,
+      "MvpExp": 0,
+      "Attack": 13432,
+      "Attack2": 3102,
+      "Defense": 264,
+      "MagicDefense": 140,
+      "Str": 150,
+      "Agi": 176,
+      "Vit": 98,
+      "Int": 126,
+      "Dex": 207,
+      "Luk": 154,
+      "Size": "Medium",
+      "Race": "Fish",
+      "Element": "Dark",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Jeniffer_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "JENIFFER",
+      "Name": "珍妮佛",
+      "AttackRange": 7,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 300,
+      "AttackDelay": 433,
+      "AttackMotion": 450,
+      "ClientAttackMotion": 450,
+      "DamageMotion": 625,
+      "Ai": 19,
+      "Source": "https://www.divine-pride.net/database/monster/20177",
+      "DivineAttack": [
+        11150,
+        16523,
+        2553,
+        4414
+      ]
+    },
+    "20179": {
+      "Id": 20179,
+      "Level": 253,
+      "Hp": 39324220,
+      "Sp": 1,
+      "BaseExp": 742800,
+      "JobExp": 518662,
+      "MvpExp": 0,
+      "Attack": 13392,
+      "Attack2": 3415,
+      "Defense": 289,
+      "MagicDefense": 159,
+      "Str": 219,
+      "Agi": 257,
+      "Vit": 143,
+      "Int": 184,
+      "Dex": 235,
+      "Luk": 225,
+      "Size": "Small",
+      "Race": "Insect",
+      "Element": "Earth",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Sieglouse_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "SIEGLOUSE",
+      "Name": "齊格露絲",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 100,
+      "AttackDelay": 962,
+      "AttackMotion": 1000,
+      "ClientAttackMotion": 1000,
+      "DamageMotion": 500,
+      "Ai": 19,
+      "Source": "https://www.divine-pride.net/database/monster/20179",
+      "DivineAttack": [
+        11186,
+        16543,
+        2828,
+        4877
+      ]
+    },
+    "21526": {
+      "Id": 21526,
+      "Level": 210,
+      "Hp": 11086768,
+      "Sp": 1,
+      "BaseExp": 318751,
+      "JobExp": 223126,
+      "MvpExp": 0,
+      "Attack": 7418,
+      "Attack2": 1912,
+      "Defense": 240,
+      "MagicDefense": 128,
+      "Str": 89,
+      "Agi": 73,
+      "Vit": 85,
+      "Int": 89,
+      "Dex": 86,
+      "Luk": 85,
+      "Size": "Medium",
+      "Race": "Formless",
+      "Element": "Poison",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Primitive_Rgan_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "EP19_RGAN_A",
+      "Name": "原始蠕蟲",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 1205,
+      "AttackMotion": 1250,
+      "ClientAttackMotion": 1250,
+      "DamageMotion": 675,
+      "Ai": 19,
+      "Source": "https://www.divine-pride.net/database/monster/21526",
+      "DivineAttack": [
+        6231,
+        9198,
+        1638,
+        2785
+      ]
+    },
+    "21527": {
+      "Id": 21527,
+      "Level": 212,
+      "Hp": 13446600,
+      "Sp": 1,
+      "BaseExp": 333500,
+      "JobExp": 232056,
+      "MvpExp": 0,
+      "Attack": 6375,
+      "Attack2": 1542,
+      "Defense": 323,
+      "MagicDefense": 139,
+      "Str": 79,
+      "Agi": 76,
+      "Vit": 107,
+      "Int": 93,
+      "Dex": 95,
+      "Luk": 88,
+      "Size": "Medium",
+      "Race": "Formless",
+      "Element": "Earth",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Lowest_Rgan_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "EP19_RGAN_B",
+      "Name": "最下級蠕蟲",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 200,
+      "AttackDelay": 1205,
+      "AttackMotion": 1250,
+      "ClientAttackMotion": 1250,
+      "DamageMotion": 900,
+      "Ai": 19,
+      "Source": "https://www.divine-pride.net/database/monster/21527",
+      "DivineAttack": [
+        5391,
+        7941,
+        1384,
+        2309
+      ]
+    },
+    "21528": {
+      "Id": 21528,
+      "Level": 214,
+      "Hp": 12284000,
+      "Sp": 1,
+      "BaseExp": 346392,
+      "JobExp": 241262,
+      "MvpExp": 0,
+      "Attack": 10168,
+      "Attack2": 1735,
+      "Defense": 278,
+      "MagicDefense": 105,
+      "Str": 128,
+      "Agi": 107,
+      "Vit": 101,
+      "Int": 82,
+      "Dex": 110,
+      "Luk": 107,
+      "Size": "Medium",
+      "Race": "Formless",
+      "Element": "Neutral",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Junior_Rgan_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "EP19_RGAN_C",
+      "Name": "下級蠕蟲",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 125,
+      "AttackDelay": 862,
+      "AttackMotion": 900,
+      "ClientAttackMotion": 900,
+      "DamageMotion": 600,
+      "Ai": 19,
+      "Source": "https://www.divine-pride.net/database/monster/21528",
+      "DivineAttack": [
+        8476,
+        12543,
+        1511,
+        2552
+      ]
+    },
+    "21529": {
+      "Id": 21529,
+      "Level": 215,
+      "Hp": 14268460,
+      "Sp": 1,
+      "BaseExp": 353963,
+      "JobExp": 246535,
+      "MvpExp": 0,
+      "Attack": 9052,
+      "Attack2": 1528,
+      "Defense": 276,
+      "MagicDefense": 105,
+      "Str": 124,
+      "Agi": 103,
+      "Vit": 98,
+      "Int": 79,
+      "Dex": 106,
+      "Luk": 103,
+      "Size": "Medium",
+      "Race": "Formless",
+      "Element": "Water",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Middle_G_Rgan_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "EP19_RGAN_D",
+      "Name": "中級蠕蟲",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 1010,
+      "AttackMotion": 1050,
+      "ClientAttackMotion": 1050,
+      "DamageMotion": 600,
+      "Ai": 19,
+      "Source": "https://www.divine-pride.net/database/monster/21529",
+      "DivineAttack": [
+        7579,
+        11200,
+        1362,
+        2279
+      ]
+    },
+    "21952": {
+      "Id": 21952,
+      "Level": 264,
+      "Hp": 46254911,
+      "Sp": 1,
+      "BaseExp": 1027707,
+      "JobExp": 863274,
+      "MvpExp": 0,
+      "Attack": 14312,
+      "Attack2": 4788,
+      "Defense": 478,
+      "MagicDefense": 275,
+      "Str": 271,
+      "Agi": 223,
+      "Vit": 258,
+      "Int": 271,
+      "Dex": 263,
+      "Luk": 258,
+      "Size": "Large",
+      "Race": "Insect",
+      "Element": "Wind",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Aferde_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "AFERDE",
+      "Name": "艾佩勒蜈蚣",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 170,
+      "AttackDelay": 794,
+      "AttackMotion": 825,
+      "ClientAttackMotion": 825,
+      "DamageMotion": 350,
+      "Ai": 19,
+      "Source": "https://www.divine-pride.net/database/monster/21952",
+      "DivineAttack": [
+        11986,
+        17711,
+        3885,
+        6758
+      ]
+    },
+    "21954": {
+      "Id": 21954,
+      "Level": 265,
+      "Hp": 47189684,
+      "Sp": 1,
+      "BaseExp": 1043994,
+      "JobExp": 876955,
+      "MvpExp": 0,
+      "Attack": 14722,
+      "Attack2": 4875,
+      "Defense": 472,
+      "MagicDefense": 271,
+      "Str": 262,
+      "Agi": 216,
+      "Vit": 249,
+      "Int": 262,
+      "Dex": 254,
+      "Luk": 249,
+      "Size": "Medium",
+      "Race": "Plant",
+      "Element": "Neutral",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Timbers_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "TIMBERS",
+      "Name": "紫樹精",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 160,
+      "AttackDelay": 719,
+      "AttackMotion": 1000,
+      "ClientAttackMotion": 1000,
+      "DamageMotion": 600,
+      "Ai": 19,
+      "Source": "https://www.divine-pride.net/database/monster/21954",
+      "DivineAttack": [
+        12304,
+        18193,
+        3938,
+        6863
+      ]
+    },
+    "21969": {
+      "Id": 21969,
+      "Level": 220,
+      "Hp": 17545012,
+      "Sp": 1,
+      "BaseExp": 380041,
+      "JobExp": 264699,
+      "MvpExp": 0,
+      "Attack": 7505,
+      "Attack2": 1238,
+      "Defense": 336,
+      "MagicDefense": 128,
+      "Str": 104,
+      "Agi": 87,
+      "Vit": 82,
+      "Int": 67,
+      "Dex": 89,
+      "Luk": 87,
+      "Size": "Small",
+      "Race": "Formless",
+      "Element": "Water",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Rabbit_Iceslug_card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "EP20_RABBIT_ICESLUG",
+      "Name": "冰雪兔蛞蝓",
+      "AttackRange": 3,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 140,
+      "AttackDelay": 1149,
+      "AttackMotion": 1200,
+      "ClientAttackMotion": 1200,
+      "DamageMotion": 500,
+      "Ai": 19,
+      "Source": "https://www.divine-pride.net/database/monster/21969",
+      "DivineAttack": [
+        6328,
+        9330,
+        1153,
+        1896
+      ]
+    },
+    "21983": {
+      "Id": 21983,
+      "Level": 222,
+      "Hp": 16734483,
+      "Sp": 1,
+      "BaseExp": 401573,
+      "JobExp": 281101,
+      "MvpExp": 0,
+      "Attack": 7572,
+      "Attack2": 1798,
+      "Defense": 304,
+      "MagicDefense": 163,
+      "Str": 81,
+      "Agi": 66,
+      "Vit": 77,
+      "Int": 81,
+      "Dex": 78,
+      "Luk": 77,
+      "Size": "Medium",
+      "Race": "Angel",
+      "Element": "Holy",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Angel_Iceslug_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "EP20_ANGEL_ICESLUG",
+      "Name": "天使冰蛞蝓",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 1471,
+      "AttackMotion": 1538,
+      "ClientAttackMotion": 1538,
+      "DamageMotion": 500,
+      "Ai": 19,
+      "Source": "https://www.divine-pride.net/database/monster/21983",
+      "DivineAttack": [
+        6360,
+        9389,
+        1561,
+        2640
+      ]
+    },
+    "21996": {
+      "Id": 21996,
+      "Level": 235,
+      "Hp": 207606917,
+      "Sp": 1,
+      "BaseExp": 517488,
+      "JobExp": 362242,
+      "MvpExp": 0,
+      "Attack": 14192,
+      "Attack2": 3590,
+      "Defense": 329,
+      "MagicDefense": 179,
+      "Str": 101,
+      "Agi": 83,
+      "Vit": 97,
+      "Int": 101,
+      "Dex": 98,
+      "Luk": 97,
+      "Size": "Large",
+      "Race": "Angel",
+      "Element": "Holy",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Snow_Angel_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "EP20_SNOW_ANGEL",
+      "Name": "暴風雪天使",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 170,
+      "AttackDelay": 1471,
+      "AttackMotion": 1538,
+      "ClientAttackMotion": 1538,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/21996",
+      "DivineAttack": [
+        11690,
+        17367,
+        2849,
+        5003
+      ]
+    },
+    "21980": {
+      "Id": 21980,
+      "Level": 250,
+      "Hp": 344751289,
+      "Sp": 1,
+      "BaseExp": 693292,
+      "JobExp": 485304,
+      "MvpExp": 0,
+      "Attack": 19978,
+      "Attack2": 5815,
+      "Defense": 386,
+      "MagicDefense": 215,
+      "Str": 161,
+      "Agi": 133,
+      "Vit": 154,
+      "Int": 161,
+      "Dex": 156,
+      "Luk": 154,
+      "Size": "Large",
+      "Race": "Formless",
+      "Element": "Poison",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Rgan_Chief_Clean_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "EP20_BOSS_CLANER",
+      "Name": "聖地清潔隊長",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 180,
+      "AttackDelay": 1149,
+      "AttackMotion": 1600,
+      "ClientAttackMotion": 1600,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/21980",
+      "DivineAttack": [
+        16392,
+        24383,
+        4481,
+        7970
+      ]
+    },
+    "21990": {
+      "Id": 21990,
+      "Level": 244,
+      "Hp": 39954819,
+      "Sp": 1,
+      "BaseExp": 625452,
+      "JobExp": 435203,
+      "MvpExp": 0,
+      "Attack": 9270,
+      "Attack2": 2462,
+      "Defense": 497,
+      "MagicDefense": 217,
+      "Str": 125,
+      "Agi": 121,
+      "Vit": 170,
+      "Int": 147,
+      "Dex": 151,
+      "Luk": 140,
+      "Size": "Large",
+      "Race": "Formless",
+      "Element": "Earth",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "E_Rgan_Cleaner_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "EP20_JORGAN_CLEANER",
+      "Name": "蠕蟲清潔員",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 170,
+      "AttackDelay": 719,
+      "AttackMotion": 750,
+      "ClientAttackMotion": 750,
+      "DamageMotion": 500,
+      "Ai": 19,
+      "Source": "https://www.divine-pride.net/database/monster/21990",
+      "DivineAttack": [
+        7785,
+        11493,
+        2113,
+        3590
+      ]
+    },
+    "21970": {
+      "Id": 21970,
+      "Level": 244,
+      "Hp": 36665831,
+      "Sp": 1,
+      "BaseExp": 619701,
+      "JobExp": 433791,
+      "MvpExp": 0,
+      "Attack": 9452,
+      "Attack2": 2608,
+      "Defense": 357,
+      "MagicDefense": 197,
+      "Str": 129,
+      "Agi": 106,
+      "Vit": 123,
+      "Int": 129,
+      "Dex": 160,
+      "Luk": 123,
+      "Size": "Medium",
+      "Race": "Fish",
+      "Element": "Wind",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Melibe_Iceslug_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "EP20_MELIBE_ICESLUG",
+      "Name": "美麗冰蛞蝓",
+      "AttackRange": 7,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 1053,
+      "AttackMotion": 1100,
+      "ClientAttackMotion": 1100,
+      "DamageMotion": 600,
+      "Ai": 19,
+      "Source": "https://www.divine-pride.net/database/monster/21970",
+      "DivineAttack": [
+        7935,
+        11716,
+        2198,
+        3763
+      ]
+    },
+    "1874": {
+      "Id": 1874,
+      "Level": 147,
+      "Hp": 4805000,
+      "Sp": 1,
+      "BaseExp": 4582500,
+      "JobExp": 3877500,
+      "MvpExp": 2291250,
+      "Attack": 6666,
+      "Attack2": 4444,
+      "Defense": 418,
+      "MagicDefense": 265,
+      "Str": 178,
+      "Agi": 236,
+      "Vit": 200,
+      "Int": 250,
+      "Dex": 327,
+      "Luk": 66,
+      "Size": "Large",
+      "Race": "Demon",
+      "Element": "Ghost",
+      "ElementLevel": 4,
+      "DamageTaken": 10,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Destruction_Rod",
+          "Rate": 1000
+        },
+        {
+          "Item": "Carnium",
+          "Rate": 500
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 50
+        },
+        {
+          "Item": "Berzebub_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 5500
+        },
+        {
+          "Item": "Bs_Making_S",
+          "Rate": 5000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "BEELZEBUB_",
+      "Name": "Beelzebub",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 100,
+      "AttackDelay": 212,
+      "AttackMotion": 504,
+      "ClientAttackMotion": 252,
+      "DamageMotion": 432,
+      "Ai": 21
+    },
+    "1649": {
+      "Id": 1649,
+      "Level": 160,
+      "Hp": 4800000,
+      "Sp": 1,
+      "BaseExp": 2252250,
+      "JobExp": 1386000,
+      "MvpExp": 1126125,
+      "Attack": 2499,
+      "Attack2": 3396,
+      "Defense": 231,
+      "MagicDefense": 349,
+      "Str": 172,
+      "Agi": 150,
+      "Vit": 164,
+      "Int": 203,
+      "Dex": 233,
+      "Luk": 88,
+      "Size": "Medium",
+      "Race": "Demihuman",
+      "Element": "Holy",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Berserk",
+          "Rate": 1750
+        },
+        {
+          "Item": "Safety_Ring",
+          "Rate": 1250
+        },
+        {
+          "Item": "Celestial_Robe",
+          "Rate": 4500
+        },
+        {
+          "Item": "High_Weapon_Box",
+          "Rate": 5000
+        },
+        {
+          "Item": "Goast_Chill",
+          "Rate": 5000
+        },
+        {
+          "Item": "B_Magaleta_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 5500
+        },
+        {
+          "Item": "Goast_Chill",
+          "Rate": 5000
+        },
+        {
+          "Item": "Crystal_Jewel__",
+          "Rate": 2000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {
+        "Biolab": true
+      },
+      "AegisName": "B_MAGALETA",
+      "Name": "High Priest Margaretha",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 125,
+      "AttackDelay": 1152,
+      "AttackMotion": 384,
+      "ClientAttackMotion": 288,
+      "DamageMotion": 288,
+      "Ai": 21
+    },
+    "3804": {
+      "Id": 3804,
+      "Level": 165,
+      "Hp": 11628549,
+      "Sp": 0,
+      "BaseExp": 3431854,
+      "JobExp": 2146800,
+      "MvpExp": 0,
+      "Attack": 6394,
+      "Attack2": 2808,
+      "Defense": 796,
+      "MagicDefense": 246,
+      "Str": 232,
+      "Agi": 246,
+      "Vit": 302,
+      "Int": 189,
+      "Dex": 424,
+      "Luk": 180,
+      "Size": "Large",
+      "Race": "Brute",
+      "Element": "Earth",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Iron_Driver",
+          "Rate": 300
+        },
+        {
+          "Item": "War_Axe",
+          "Rate": 300
+        },
+        {
+          "Item": "Pole_Axe",
+          "Rate": 300
+        },
+        {
+          "Item": "Immaterial_Sword",
+          "Rate": 300
+        },
+        {
+          "Item": "Union_Of_Tribe",
+          "Rate": 500
+        },
+        {
+          "Item": "Yggdrasilberry",
+          "Rate": 1000
+        },
+        {
+          "Item": "OminousTurtleG_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Old_Violet_Box",
+          "Index": 1,
+          "Rate": 2000
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Index": 2,
+          "Rate": 2000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {
+        "Illusion_Turtle": true
+      },
+      "AegisName": "ILL_TURTLE_GENERAL",
+      "Name": "Ominous Turtle General",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 200,
+      "AttackDelay": 900,
+      "AttackMotion": 1000,
+      "ClientAttackMotion": 624,
+      "DamageMotion": 500,
+      "Ai": 21
+    },
+    "20843": {
+      "Id": 20843,
+      "Level": 205,
+      "Hp": 78368745,
+      "Sp": 1,
+      "BaseExp": 5896412,
+      "JobExp": 4143664,
+      "MvpExp": 0,
+      "Attack": 11016,
+      "Attack2": 1853,
+      "Defense": 452,
+      "MagicDefense": 81,
+      "Str": 327,
+      "Agi": 194,
+      "Vit": 173,
+      "Int": 325,
+      "Dex": 201,
+      "Luk": 55,
+      "Size": "Large",
+      "Race": "Demon",
+      "Element": "Dark",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Mistic_Frozen",
+          "Rate": 300
+        },
+        {
+          "Item": "Morrigane's_Pendant",
+          "Rate": 50
+        },
+        {
+          "Item": "Morrigane's_Belt",
+          "Rate": 50
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 50
+        },
+        {
+          "Item": "E_Abyss1",
+          "Rate": 1000
+        },
+        {
+          "Item": "ILL_Abysmal_Witch_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Magic_Card_Album",
+          "Rate": 5000
+        },
+        {
+          "Item": "Old_Card_Album",
+          "Rate": 4000
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 3000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "ILL_ABYSMAL_WITCH",
+      "Name": "Deep Sea Witch",
+      "AttackRange": 3,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 210,
+      "AttackDelay": 360,
+      "AttackMotion": 1250,
+      "ClientAttackMotion": 360,
+      "DamageMotion": 480,
+      "Ai": 21
     }
   }
 }

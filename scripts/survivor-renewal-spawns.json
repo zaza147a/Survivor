@@ -4834,6 +4834,13 @@
             "spawnType": "monster",
             "count": 45,
             "respawnMinMs": 0
+          },
+          {
+            "id": 20843,
+            "name": "Deep Sea Witch",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
           }
         ],
         "iz_d05_i": [
@@ -8697,6 +8704,13 @@
             "count": 60,
             "respawnMinMs": 0,
             "wave": true
+          },
+          {
+            "id": 1874,
+            "name": "Beelzebub",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
           }
         ]
       }
@@ -9198,6 +9212,13 @@
             "name": "Kathryne Keyron",
             "spawnType": "monster",
             "count": 57,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1649,
+            "name": "High Priest Margaretha",
+            "spawnType": "boss_monster",
+            "count": 1,
             "respawnMinMs": 0
           }
         ],
@@ -11026,6 +11047,13 @@
             "spawnType": "monster",
             "count": 14,
             "respawnMinMs": 0
+          },
+          {
+            "id": 3804,
+            "name": "Ominous Turtle General",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
           }
         ]
       }
@@ -11045,6 +11073,13 @@
             "name": "Ominous Solider",
             "spawnType": "monster",
             "count": 40,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3804,
+            "name": "Ominous Turtle General",
+            "spawnType": "boss_monster",
+            "count": 1,
             "respawnMinMs": 0
           }
         ]
@@ -11207,6 +11242,194 @@
             "count": 3,
             "respawnMinMs": 0,
             "wave": true
+          }
+        ]
+      }
+    },
+    "clock_01": {
+      "maps": {
+        "clock_01": [
+          {
+            "id": 20177,
+            "name": "珍妮佛",
+            "spawnType": "monster",
+            "count": 55,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20179,
+            "name": "齊格露絲",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "jor_back3": {
+      "maps": {
+        "jor_back3": [
+          {
+            "id": 21526,
+            "name": "原始蠕蟲",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 21527,
+            "name": "最下級蠕蟲",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "jor_dun01": {
+      "maps": {
+        "jor_dun01": [
+          {
+            "id": 21526,
+            "name": "原始蠕蟲",
+            "spawnType": "monster",
+            "count": 110,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 21527,
+            "name": "最下級蠕蟲",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 21528,
+            "name": "下級蠕蟲",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "jor_dun02": {
+      "maps": {
+        "jor_dun02": [
+          {
+            "id": 21527,
+            "name": "最下級蠕蟲",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 21528,
+            "name": "下級蠕蟲",
+            "spawnType": "monster",
+            "count": 80,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 21529,
+            "name": "中級蠕蟲",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "jor_back4": {
+      "maps": {
+        "jor_back4": [
+          {
+            "id": 21969,
+            "name": "冰雪兔蛞蝓",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 21983,
+            "name": "天使冰蛞蝓",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 21996,
+            "name": "暴風雪天使",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "jor_twice": {
+      "maps": {
+        "jor_twice": [
+          {
+            "id": 21969,
+            "name": "冰雪兔蛞蝓",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 21983,
+            "name": "天使冰蛞蝓",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "jor_root3": {
+      "maps": {
+        "jor_root3": [
+          {
+            "id": 21980,
+            "name": "聖地清潔隊長",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 21990,
+            "name": "蠕蟲清潔員",
+            "spawnType": "monster",
+            "count": 130,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 21970,
+            "name": "美麗冰蛞蝓",
+            "spawnType": "monster",
+            "count": 110,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "mjo_wst01": {
+      "maps": {
+        "mjo_wst01": [
+          {
+            "id": 21952,
+            "name": "艾佩勒蜈蚣",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 21954,
+            "name": "紫樹精",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 0
           }
         ]
       }
@@ -12364,6 +12587,38 @@
     "ba_pw03": {
       "name": "제 2 마력발전소",
       "source": "https://www.divine-pride.net/database/map/ba_pw03"
+    },
+    "clock_01": {
+      "name": "扭曲的鐘塔",
+      "source": "https://www.divine-pride.net/database/map/clock_01"
+    },
+    "jor_back3": {
+      "name": "依斯加爾特原野03",
+      "source": "https://www.divine-pride.net/database/map/jor_back3"
+    },
+    "jor_dun01": {
+      "name": "蠕蟲巢穴1F",
+      "source": "https://www.divine-pride.net/database/map/jor_dun01"
+    },
+    "jor_dun02": {
+      "name": "蠕蟲巢穴2F",
+      "source": "https://www.divine-pride.net/database/map/jor_dun02"
+    },
+    "jor_back4": {
+      "name": "依斯加爾特原野04",
+      "source": "https://www.divine-pride.net/database/map/jor_back4"
+    },
+    "jor_twice": {
+      "name": "冰雪平原",
+      "source": "https://www.divine-pride.net/database/map/jor_twice"
+    },
+    "jor_root3": {
+      "name": "聖地地下3F",
+      "source": "https://www.divine-pride.net/database/map/jor_root3"
+    },
+    "mjo_wst01": {
+      "name": "妙勒尼廢礦區",
+      "source": "https://www.divine-pride.net/database/map/mjo_wst01"
     }
   }
 }

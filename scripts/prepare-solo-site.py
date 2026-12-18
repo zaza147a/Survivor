@@ -761,6 +761,7 @@ function survivorRenewalLoadout(character){
   const prizeFx=capsuleGearEffects({...character,capsuleRanks:upperRanks,capsuleShadow:upperRanks?.ro_sc_autoshadowspell,capsuleGarment2:equipped.some(({slot,inst})=>slot==="garment"&&survivorOriginalEquipment[inst.itemId]?.ArmorLevel===2)},equipped,growth.traits);
   const traits=traitBonuses(character,growth.traits);
   capsuleMerge(traits,prizeFx.special);
+  traits.crate+=cards.filter(c=>c.Id===300366||c.Id===300368).length;
   capsuleMerge(growth.bonus,prizeFx.stats);
   capsuleMerge(bonuses,prizeFx.flat);
   capsuleMerge(damageRates,prizeFx.rates);
