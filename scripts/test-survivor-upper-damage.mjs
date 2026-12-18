@@ -17,7 +17,7 @@ const helpers={
  survivorRenewalValue:(a,r,f=0)=>(Array.isArray(a)?a[r-1]:a)??f
 };
 const {upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
- read("survivor-upper.js")+"\n;({upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
+ read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
 const buffs={SKE_MIDNIGHT_KICK:"SKE_ENCHANTING_SKY",
  RK_HUNDREDSPEAR:"DK_DRAGONIC_AURA",DK_DRAGONIC_BREATH:"DK_DRAGONIC_AURA",DK_DRAGONIC_PIERCE:"DK_DRAGONIC_AURA",
  SHC_SAVAGE_IMPACT:"SHC_SHADOW_EXCEED",SHC_ETERNAL_SLASH:"SHC_SHADOW_EXCEED",SHC_SHADOW_STAB:"GC_CLOAKINGEXCEED",SHC_CROSS_SLASH:"SHC_SHADOW_EXCEED",
@@ -154,6 +154,15 @@ for(const [key,counts] of Object.entries({
 }))assert.deepEqual(strike(key).map(arr=>arr.length),counts,key);
 assert.deepEqual(strike("ABC_CHAIN_REACTION_SHOT")[0],[4250,13550].map(v=>Math.round((v+555)*2.37)));
 assert.deepEqual(strike("RK_DRAGONBREATH_WATER"),strike("RK_DRAGONBREATH"));
+for(const aura of [false,true]){
+ const key="DK_DRAGONIC_BREATH",g=setup(key,aura);
+ const initial=upperProfile(g,rows[key],10).ratio;
+ g.stats.ext.skillMaxHp=g.stats.maxHp;
+ g.stats.maxHp*=3;
+ assert.equal(upperProfile(g,rows[key],10).ratio,initial);
+ g.stats.ext.skillMaxHp+=1000;
+ assert.ok(upperProfile(g,rows[key],10).ratio>initial);
+}
 const spin=setup("SHC_IMPACT_CRATER",false);
 spin.upperStacks.spin.count=2;
 assert.equal(upperProfile(spin,rows.SHC_IMPACT_CRATER,5).hits,2);

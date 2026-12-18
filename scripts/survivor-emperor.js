@@ -36,7 +36,7 @@ function survivorEmperorSupport(game,weapon,skill,rank){
   const seconds=stance?Infinity:survivorRenewalValue(skill.duration,rank)/1000;
   survivorSetRenewalBuff(game,weapon.id,seconds,s=>{
     if(key==="SJ_SUNSTANCE")s.ext.highPhysical=(s.ext.highPhysical??1)*(1+(2+rank)/100);
-    if(key==="SJ_LUNARSTANCE")s.maxHp=Math.floor(s.maxHp*(1+(2+rank)/100));
+    if(key==="SJ_LUNARSTANCE")survivorModifyHp(s,hp=>Math.floor(hp*(1+(2+rank)/100)));
     if(key==="SJ_STARSTANCE")s.ext.sjSpeed=4+2*rank;
     if(key==="SJ_UNIVERSESTANCE")for(const k of ["str","agi","vit","int","dex","luk"])s[k]+=2+rank;
     if(key==="SJ_FALLINGSTAR")s.ext.sjFalling=rank;

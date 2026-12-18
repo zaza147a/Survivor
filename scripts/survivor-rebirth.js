@@ -166,7 +166,7 @@ const survivorHighText={
   ASC_BREAKER:()=>"依 STR 與 INT 額外提高倍率。",
   ASC_METEORASSAULT:()=>"範圍攻擊周圍敵人，有機率使敵人暈眩。",
   PA_PRESSURE:()=>"以聖屬性魔法攻擊目標。",PA_SHIELDCHAIN:()=>"盾牌限定。連續五次盾擊，盾牌重量與精煉值會提高傷害。",
-  PA_SACRIFICE:r=>"接下來五次普攻消耗最大 HP 的 9%，追加消耗量的 "+(90+10*r)+"% 傷害。HP 不足時不發動。",
+  PA_SACRIFICE:r=>"接下來五次普攻各消耗實際最大 HP 的 9%。追加傷害以排除本局升級和寶箱加成後的最大 HP 取 9%，再乘以 "+(90+10*r)+"%。HP 不足時不發動。",
   ST_REJECTSWORD:r=>"以 "+15*r+"% 機率減半受到的魔物物理武器傷害，反擊敵人，最多三次。",
 };
 const survivorHighPrerequisites={
@@ -223,7 +223,7 @@ function survivorHighSupport(game,weapon,skill,rank,aim){
     if(key==="LK_PARRYING")x.highParry=.2+.03*rank;
     if(key==="LK_CONCENTRATION"){x.highHit=10*rank;x.highDefense=1-(5+2*rank)/100;x.highAtkRate=5+2*rank}
     if(key==="LK_TENSIONRELAX")s.regenStill+=2*Math.max(1,s.regen);
-    if(key==="LK_BERSERK"){s.maxHp*=3;s.speedMult*=100/75;x.renewalBerserk=true}
+    if(key==="LK_BERSERK"){survivorModifyHp(s,hp=>hp*3);s.speedMult*=100/75;x.renewalBerserk=true}
     if(key==="SN_WINDWALK"){s.speedMult*=1+.02*rank;x.highFlee=Math.ceil(rank/2)}
     if(key==="SN_SIGHT"){x.sight=rank;s.critChance+=.01*rank;x.highPhysical=(x.highPhysical??1)*(1+.02*rank)}
     if(key==="SN_SIGHT")for(const stat of ["str","agi","vit","int","dex","luk"])s[stat]+=5;

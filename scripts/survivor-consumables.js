@@ -57,7 +57,7 @@ function survivorStartRunes(g){
   if(g.survivorRunes.has(12733))s.ext.runeDef=Math.floor((g.loadout.survivorConsumables.jobLevel??1)*mastery/4);
   if(g.survivorRunes.has(12731))s.str+=30;
   if(g.survivorRunes.has(12729)){s.ext.runeAtk=70+7*mastery;s.atk+=s.ext.runeAtk;s.ext.runeSpeed=Math.floor(4*mastery/10)}
-  if(g.survivorRunes.has(22540)){s.maxHp=Math.floor(s.maxHp*1.3);s.ext.runePower=30}
+  if(g.survivorRunes.has(22540)){survivorModifyHp(s,hp=>Math.floor(hp*1.3));s.ext.runePower=30}
  });
 }
 function survivorCoatedMelee(g,h){
