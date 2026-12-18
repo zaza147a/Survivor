@@ -621,9 +621,7 @@ export function capsuleOnHit(game,hit,damage,random){
   let refresh=false;
   if(fx.charm&&weapon&&!hit.survivorFireExtra&&random()<.10){
     const s=survivorRenewal.ro_abc_from_the_abyss;
-    if(!upperActive(game,s.key)){
-      survivorSetRenewalBuff(game,s.id,upperDuration(s,fx.charm),stats=>survivorUpperApply(stats,s,fx.charm));
-    }else if(!game.survivorPermanentSkills?.has(s.id)){
+    if(!upperActive(game,s.key)||!game.survivorPermanentSkills?.has(s.id)){
       survivorSetRenewalBuff(game,s.id,upperDuration(s,fx.charm),stats=>survivorUpperApply(stats,s,fx.charm));
     }
     game.abyssPool={count:5,next:game.time+3-.5*fx.charm};

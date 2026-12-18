@@ -17,8 +17,8 @@ const helpers={
  survivorEndowedWeaponElement:()=> "neutral",
  survivorRenewalValue:(a,r,f=0)=>(Array.isArray(a)?a[r-1]:a)??f
 };
-const {upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
- read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
+const {upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
+ read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperFrontierProc,upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
 const buffs={SKE_MIDNIGHT_KICK:"SKE_ENCHANTING_SKY",
  RK_HUNDREDSPEAR:"DK_DRAGONIC_AURA",DK_DRAGONIC_BREATH:"DK_DRAGONIC_AURA",DK_DRAGONIC_PIERCE:"DK_DRAGONIC_AURA",
  SHC_SAVAGE_IMPACT:"SHC_SHADOW_EXCEED",SHC_ETERNAL_SLASH:"SHC_SHADOW_EXCEED",SHC_SHADOW_STAB:"GC_CLOAKINGEXCEED",SHC_CROSS_SLASH:"SHC_SHADOW_EXCEED",
@@ -465,4 +465,14 @@ for(let r=1;r<=5;r++){
  assert.equal(hits.length,15);
  assert.ok(hits.every(([n,el])=>n>0&&el==="neutral"));
  assert.equal(g.abyssPool.count,0);
+}
+
+{
+ const g=setup("ABC_FROM_THE_ABYSS",false),hits=[];
+ g.schedule=(_,fn)=>fn();
+ for(const rate of [.08,.07999]){
+   upperFrontierProc(g,{}, {frontierDagger:true},(...a)=>hits.push(a),()=>rate);
+   assert.equal(hits.length,rate===.08?0:5);
+ }
+ assert.ok(hits.every(([key,n,m,el])=>key==="ABC_FROM_THE_ABYSS"&&n>0&&m&&el==="neutral"));
 }

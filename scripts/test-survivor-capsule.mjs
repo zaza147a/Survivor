@@ -586,3 +586,22 @@ test("only the named hosts and required refines enable retaliation and gale",()=
  assert.ok(run("",12,480242,4568).wind&&!run("",11,480242,4568).wind&&!run("",12,480242,4366).wind);
  assert.ok(run("",0,470095,4168).darkLord&&!run("",15,470095,4488).darkLord);
 });
+
+test("staged gear stays out of draws, grade and refine are independent",()=>{
+ for(const id of [400980,510192,420323])assert.throws(()=>capsuleDraw(wallet,id,1,create));
+ for(let r=0;r<=20;r++)for(const [g,equipmentGrade] of ["","D","C","B","A"].entries()){
+   const gear=[400980,510192,420323].map(itemId=>({inst:{itemId,refine:itemId===420323?0:r,equipmentGrade:itemId===420323?"":equipmentGrade}}));
+   const calc=rank=>capsuleGearEffects({capsuleRanks:{ro_abc_from_the_abyss:rank,ro_abc_abyss_flame:rank}},gear,{});
+   const {extra,special,affinity}=calc(5);
+   assert.equal(extra.procs.charm,5);
+   assert.equal(extra.procs.frontierDagger,r>=12);
+   assert.equal(extra.procs.slayerBonus,g===4&&r>=12?3*r:0);
+   assert.equal(extra.skills.ABC_FROM_THE_ABYSS,5+5*Math.floor(r/3)+5*Math.floor(r/4)+(r>=11?25:0)+(g>=2?10:0));
+   assert.equal(special.smatk,5+(r>=9?14:0)+(g>=1?12:0)+(g===4?3*Math.floor(r/2):0));
+   assert.equal(affinity.magicDamageSize?.all??0,g===4?15:0);
+   assert.equal(calc(4).extra.procs.slayerBonus,0);
+   assert.equal(calc(0).extra.procs.charm,2);
+   gear[0].inst.equipmentGrade="B";
+   assert.equal(calc(5).extra.procs.slayerBonus,0);
+ }
+});

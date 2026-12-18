@@ -99,7 +99,26 @@ export function verifyCapsuleGear(q){
   }
   assert.equal(q.baseGear.length,57);
   assert.equal(Object.keys(expected).length,57);
-  assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),Array.from(q.baseGear,x=>x.id).sort());
+  assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),400980,510192,420323].sort());
+  {
+    const c=q.survivorPreviewCharacter("rogue");
+    Object.assign(c,{level:265,jobLevel:60,upperJob:"abyss_chaser",priorJobLevel:70,advanced:true,rebirths:1,rebirthJob:"rogue",highProgress:{thief:{level:50,skills:{}},rogue:{level:70,skills:{}}},inventory:[],equipped:{}});
+    for(const [id,n] of [[400980,1],[510192,2],[420323,0]]){
+      assert.ok(!q.baseGear.some(r=>r.id===id));
+      assert.equal(q.Ae[id].cardSlots,n);
+      assert.ok(!q.Ao(make(),q.Ae[id]));
+      assert.ok(q.Ao(c,q.Ae[id]),"chaser "+id);
+      wear(c,id,n?12:0,Array(n).fill(null));
+      if(n)c.inventory.at(-1).equipmentGrade="A";
+    }
+    const x=q.K5(c).ext.renewalLoadout;
+    assert.ok(x.complete);
+    assert.equal(x.weaponType,"Dagger");
+    assert.equal(x.skillWeapons.skills.ABC_FROM_THE_ABYSS,75);
+    assert.equal(x.skillWeapons.skills.ABC_ABYSS_FLAME,50);
+    assert.equal(x.skillWeapons.skills.ABC_ABYSS_SQUARE,35);
+    assert.equal(x.affinityRates.magicAttackElement.neutral,70);
+  }
   assert.match(q.capsuleNotes[460114],/封印烏龜將軍.*不祥烏龜將軍卡片另給全種族抗性/);
   assert.match(q.capsuleNotes[480242],/風元素領域 Lv.3/);
   assert.match(q.capsuleNotes[450537],/命中物理傷害 \+12%/);
