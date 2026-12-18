@@ -1532,7 +1532,7 @@ function verifyStartingCombatAndMonsterStats() {
       return structuredClone({loadout,stats:["str","agi","vit","int","dex","luk","atk","def","flee","maxHp","critChance"].map(k=>stats[k])});
     };
     const regionalNotes=JSON.parse(readFileSync(new URL("./survivor-regional-gear.json",import.meta.url)));
-    assert.equal(Object.keys(regionalNotes).length,48);
+    assert.equal(Object.keys(regionalNotes).length,55);
     for(const [id,note] of Object.entries(regionalNotes)){
       assert.ok(manifest.items[id].description.includes(note),id);
       assert.ok(wiki.gear[id].desc.includes(note),id);
@@ -1545,6 +1545,7 @@ function verifyStartingCombatAndMonsterStats() {
       const regional=!card&&Object.hasOwn(regionalNotes,id);
       const character=structuredClone(forms.find(c=>q.Ao({...c,level:275},def)&&(!regional||![2421,2524].includes(id)||["wizard","hunter","priest","mage","archer","acolyte"].includes(c.job))));
       const item=gear(id);
+      if([27292,27295,27296,27335].includes(card))Object.assign(character.stats,{agi:120,vit:120,luk:120,dex:120});
       if(regional){
         item.refine=def.refineable===false?0:12;
         Object.assign(character.stats,{str:100,agi:100,dex:100});
@@ -1678,7 +1679,7 @@ function verifyStartingCombatAndMonsterStats() {
       assert.equal(q.renewalEquipmentSkillDamageRate([item],key),rate);
       assert.equal(q.renewalEquipmentSkillDamageRate([item],"SM_BASH"),1);
     }
-    for(const id of [1396,1734,13161,13313]){
+    for(const id of [1396,1734,13161,13313,1369,13062,28510]){
       assert.match(regionalNotes[id],/^特殊效果未開放/);
       assert.ok(unchanged.includes(id));
       conditional.add(id);

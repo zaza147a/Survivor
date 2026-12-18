@@ -1075,7 +1075,7 @@ import {regionalGear} from "./survivor-renewal-stats.mjs";
 test("regional effects respect refine thresholds and reject changed source scripts",()=>{
  const byId=new Map(Object.values(items.items).map(row=>[row.Id,row]));
  const notes=load("./survivor-regional-gear.json");
- assert.equal(Object.keys(notes).length,48);
+ assert.equal(Object.keys(notes).length,55);
  const c={job:"knight",level:99,stats:{agi:100}};
  for(const id of Object.keys(notes).map(Number)){
    const row=byId.get(id);
@@ -1083,6 +1083,10 @@ test("regional effects respect refine thresholds and reject changed source scrip
    assert.deepEqual(regionalGear({...row,Script:"unknown"},12,c),{});
    for(let r=0;r<=20;r++){
      const bonus=regionalGear(row,r,c);
+     if(id===1723)assert.equal(bonus.def,r>=9?10:r>=6?5:2);
+     if(id===2160)assert.equal(bonus.largeResist,r>=9?10:5);
+     if(id===32013)assert.equal(bonus.skills.LG_OVERBRAND,r>=9?25:r>=7?10:0);
+     if(id===20748)assert.equal(bonus.aspdFlat,r>=10?1:0);
      if(id===1191)assert.equal(bonus.aspdFlat,Math.floor(r/2));
      if(id===15378)assert.equal(bonus.def,r>=9?150:r>=7?100:0);
      if(id===15379)assert.equal(bonus.criticalDamage,r>=9?10:0);

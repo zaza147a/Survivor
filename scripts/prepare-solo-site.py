@@ -796,6 +796,8 @@ function survivorRenewalLoadout(character){
     for(const key of ["aspdFlat","aspdRate"])bonuses[key]+=fx[key]??0;
     for(const key of ["matkRate","atkRate","criticalDamage","rangedDamage"])damageRates[key]+=fx[key]??0;
     for(const [key,n] of Object.entries(fx.resist??{}))statusRates.resist[key]=(statusRates.resist[key]??0)+n;
+    if(fx.largeResist)affinityRates.resistSize.large=(affinityRates.resistSize.large??0)+fx.largeResist;
+    if(fx.neutralResist)affinityRates.resistElement.neutral=(affinityRates.resistElement.neutral??0)+fx.neutralResist;
     if(fx.size)affinityRates.resistSize.all=(affinityRates.resistSize.all??0)+fx.size;
     if(fx.elements)affinityRates.magicAttackElement??={};
     if(fx.elements)for(const k of ["fire","earth","water","holy"])affinityRates.magicAttackElement[k]=(affinityRates.magicAttackElement[k]??0)+fx.elements;

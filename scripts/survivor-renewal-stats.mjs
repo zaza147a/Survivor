@@ -1114,6 +1114,14 @@ export function traitResistanceDamage(damage,resistance){
 }
 
 const regionalScripts={
+ 1369:"bonus2bComaRace,RC_DemiHuman,30;bonus2bComaRace,RC_Player_Human,30;bonus2bSPDrainValueRace,RC_DemiHuman,2;bonus2bSPDrainValueRace,RC_Player_Human,2;bonus2bSPGainRace,RC_DemiHuman,20;bonus2bSPGainRace,RC_Player_Human,20;",
+ 13062:"bonusbMaxSP,100;bonusbSPrecovRate,5;bonus2bAddEff2,Eff_Curse,20;bonus3bAddEff,Eff_Curse,20,ATF_SELF;",
+ 28510:"bonus2bSPDrainRate,10,1;",
+ 1723:".@r=getrefine();bonusbDef,2+3*(.@r>5)+5*(.@r>8);",
+ 2160:"bonus2bSubSize,Size_Large,5;if(getrefine()>=9){bonus2bSubSize,Size_Large,5;}",
+ 32013:".@r=getrefine();bonus2bSkillAtk,\"LG_CANNONSPEAR\",10;if(.@r>6){bonus2bSkillAtk,\"LG_OVERBRAND\",10+(.@r>8?15:0);}if(.@r>11){bonusbDelayrate,-15;}",
+ 20748:".@r=getrefine();bonusbAgi,5;bonusbFlee,10;if(readparam(bStr)>=90)bonusbBaseAtk,10+(.@r*2);if(readparam(bInt)>=90)bonusbMatk,20+(.@r*3);if(readparam(bVit)>=90)bonus2bSubEle,Ele_Neutral,3+((.@r>=8)?3:0)+((.@r>=10)?4:0);if(readparam(bAgi)>=90){bonusbAspdRate,3+(.@r/2);bonusbAspd,((.@r>=10)?1:0);}if(readparam(bDex)>=90)bonusbLongAtkRate,3+(.@r/2);if(readparam(bLuk)>=90)bonusbCritAtkRate,5+.@r;",
+
  "1175": "bonusbCritical,10;if(readparam(bStr)>=80)bonusbBreakArmorRate,500;",
  "1191": "bonusbAspd,(getrefine()/2);",
  "1370": "bonusbAspdRate,-40;bonusbUseSPrate,100;if(readparam(bStr)>=95){bonusbBaseAtk,340;bonus2bAddEff,Eff_Stun,3000;bonusbBreakArmorRate,500;}",
@@ -1172,6 +1180,15 @@ export function regionalGear(row,r,c){
  const physical=["thief","rogue","assassin","swordsman","knight","crusader","merchant","blacksmith","alchemist"].includes(job);
  const seven=r>=7,nine=r>=9,eleven=r>=11;
  switch(id){
+ case 1723:return {def:2+(r>=6?3:0)+(nine?5:0)};
+ case 2160:return {largeResist:nine?10:5};
+ case 32013:return {skills:{LG_CANNONSPEAR:10,LG_OVERBRAND:nine?25:seven?10:0},delay:r>=12?15:0};
+ case 20748:{
+   const {str,int,dex,vit,luk}=c.stats??{};
+   return {agi:5,flee:10,baseAtk:str>=90?10+2*r:0,matk:int>=90?20+3*r:0,
+     neutralResist:vit>=90?3+(r>=8?3:0)+(r>=10?4:0):0,aspdRate:agi>=90?3+Math.floor(r/2):0,
+     aspdFlat:agi>=90&&r>=10?1:0,rangedDamage:dex>=90?3+Math.floor(r/2):0,criticalDamage:luk>=90?5+r:0};
+ }
  case 1175:return {critical:10};
  case 1191:return {aspdFlat:Math.floor(r/2)};
  case 1436:return r>=6?{skills:{RK_HUNDREDSPEAR:80,LG_PINPOINTATTACK:80}}:{};
