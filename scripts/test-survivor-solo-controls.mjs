@@ -432,10 +432,10 @@ test("rebirth retains regular jobs and never shares their ranks, points or equip
 }
 
 import {availableRebirths,routeRecords,progressionJob} from "./survivor-ro-job-progress.mjs";
-test("all five independent high routes and Star Emperor coexist, in either order",()=>{
- const routes=["knight","crusader","hunter","assassin","rogue"];
+test("all independent high routes and Star Emperor coexist, in either order",()=>{
+ const routes=Object.keys(upperRoutes).filter(id=>id!=="star_gladiator");
  for(const order of [[...routes,"star_emperor"],["star_emperor",...routes.reverse()]]){
-   const jobs=["swordsman","thief","archer","taekwon","star_gladiator",...routes];
+   const jobs=[...routes.map(id=>secondParents[id]),"taekwon","star_gladiator",...routes];
    const jobProgress=Object.fromEntries(jobs.map(job=>[job,{level:50,skills:{},stats:{str:10},equipment:{}}]));
    let c={job:"swordsman",level:99,jobLevel:50,stats:{str:10},jobProgress};
    let count=0;
@@ -462,7 +462,7 @@ test("all five independent high routes and Star Emperor coexist, in either order
      c=JSON.parse(JSON.stringify(c));
      assert.equal(rebirth(switchJob(c,emperor?base:target),target),null);
    }
-   assert.equal(Object.keys(routeRecords(c)).length,5);
+   assert.equal(Object.keys(routeRecords(c)).length,routes.length);
    for(const [i,target] of order.filter(x=>x!=="star_emperor").entries()){
      c=switchJob(c,secondParents[target],true,target);
      assert.equal(c.stats.str,11+i);
@@ -475,7 +475,7 @@ test("all five independent high routes and Star Emperor coexist, in either order
      c=switchJob(c,"star_emperor");
      assert.equal(progressionJob(c),"star_emperor");
      assert.deepEqual(c.roSkills,{star_emperor:2});
-     assert.equal(c.rebirths,5);
+     assert.equal(c.rebirths,routes.length);
    }
  }
 });

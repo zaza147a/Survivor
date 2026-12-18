@@ -1115,6 +1115,10 @@ export function traitResistanceDamage(damage,resistance){
 }
 
 const regionalScripts={
+ 1544:"if(readparam(bStr)>=77){bonusbAspdRate,4;bonus2bAddEff,Eff_Stun,1500;bonus3bAddMonsterDropItem,12065,RC_Plant,500;bonus3bAddMonsterDropItem,12043,RC_Brute,500;bonus3bAddMonsterDropItem,12069,RC_Fish,500;}",
+ 1830:"bonus2bSkillAtk,\"SR_EARTHSHAKER\",20;bonus2bSkillAtk,\"SR_SKYNETBLOW\",20;bonusbUseSPrate,5;.@r=getrefine();if(.@r>5){bonusbUseSPrate,-1*(.@r-5);}",
+ 2894:"bonusbStr,5;bonusbMaxSPrate,6;bonusbMaxHPrate,-6;if(readparam(bStr)>=120){bonusbBaseAtk,30;}",
+ 560004:".@r=getrefine();bonus2bSkillAtk,\"SR_RIDEINLIGHTNING\",15;bonusbBaseAtk,12*(.@r/3);if(.@r>=7){bonus2bSkillAtk,\"SR_HOWLINGOFLION\",15;}if(.@r>=9){bonus2bSkillCooldown,\"SR_HOWLINGOFLION\",-2000;}if(.@r>=11){bonus2bSkillAtk,\"SR_HOWLINGOFLION\",10;bonus2bSkillAtk,\"SR_RIDEINLIGHTNING\",10;}",
  1369:"bonus2bComaRace,RC_DemiHuman,30;bonus2bComaRace,RC_Player_Human,30;bonus2bSPDrainValueRace,RC_DemiHuman,2;bonus2bSPDrainValueRace,RC_Player_Human,2;bonus2bSPGainRace,RC_DemiHuman,20;bonus2bSPGainRace,RC_Player_Human,20;",
  13062:"bonusbMaxSP,100;bonusbSPrecovRate,5;bonus2bAddEff2,Eff_Curse,20;bonus3bAddEff,Eff_Curse,20,ATF_SELF;",
  28510:"bonus2bSPDrainRate,10,1;",
@@ -1181,6 +1185,11 @@ export function regionalGear(row,r,c){
  const physical=["thief","rogue","assassin","swordsman","knight","crusader","merchant","blacksmith","alchemist"].includes(job);
  const seven=r>=7,nine=r>=9,eleven=r>=11;
  switch(id){
+ case 1544:return c.stats?.str>=77?{aspdRate:4,stun:1500}:{};
+ case 1830:return {skills:{SR_EARTHSHAKER:20,SR_SKYNETBLOW:20}};
+ case 2894:return {str:5,maxHpRate:-6,baseAtk:c.stats?.str>=120?30:0};
+ case 560004:return {baseAtk:12*Math.floor(r/3),skills:{SR_RIDEINLIGHTNING:eleven?25:15,SR_HOWLINGOFLION:eleven?25:seven?15:0},
+   cooldowns:nine?{SR_HOWLINGOFLION:-2000}:{}};
  case 1723:return {def:2+(r>=6?3:0)+(nine?5:0)};
  case 2160:return {largeResist:nine?10:5};
  case 32013:return {skills:{LG_CANNONSPEAR:10,LG_OVERBRAND:nine?25:seven?10:0},delay:r>=12?15:0};

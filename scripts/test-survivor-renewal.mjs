@@ -1075,7 +1075,7 @@ import {regionalGear} from "./survivor-renewal-stats.mjs";
 test("regional effects respect refine thresholds and reject changed source scripts",()=>{
  const byId=new Map(Object.values(items.items).map(row=>[row.Id,row]));
  const notes=load("./survivor-regional-gear.json");
- assert.equal(Object.keys(notes).length,55);
+ assert.equal(Object.keys(notes).length,59);
  const c={job:"knight",level:99,stats:{agi:100}};
  for(const id of Object.keys(notes).map(Number)){
    const row=byId.get(id);
@@ -1083,6 +1083,16 @@ test("regional effects respect refine thresholds and reject changed source scrip
    assert.deepEqual(regionalGear({...row,Script:"unknown"},12,c),{});
    for(let r=0;r<=20;r++){
      const bonus=regionalGear(row,r,c);
+     const atStr=str=>regionalGear(row,r,{...c,stats:{str}});
+     if(id===1544){assert.deepEqual(atStr(76),{});assert.deepEqual(atStr(77),{aspdRate:4,stun:1500})}
+     if(id===1830)assert.deepEqual(bonus.skills,{SR_EARTHSHAKER:20,SR_SKYNETBLOW:20});
+     if(id===2894){assert.equal(atStr(119).baseAtk,0);assert.deepEqual(atStr(120),{str:5,maxHpRate:-6,baseAtk:30})}
+     if(id===560004){
+       assert.equal(bonus.baseAtk,12*Math.floor(r/3));
+       assert.equal(bonus.skills.SR_RIDEINLIGHTNING,r>=11?25:15);
+       assert.equal(bonus.skills.SR_HOWLINGOFLION,r>=11?25:r>=7?15:0);
+       assert.equal(bonus.cooldowns.SR_HOWLINGOFLION,r>=9?-2000:undefined);
+     }
      if(id===1723)assert.equal(bonus.def,r>=9?10:r>=6?5:2);
      if(id===2160)assert.equal(bonus.largeResist,r>=9?10:5);
      if(id===32013)assert.equal(bonus.skills.LG_OVERBRAND,r>=9?25:r>=7?10:0);

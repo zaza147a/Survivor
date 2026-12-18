@@ -32,8 +32,8 @@ function survivorMountArtPreview(){
   const skill=get("visual"), part=get("part"), launch=get("play-art");
   const status=get("art-status");
   for(const [label,ids] of [["進階二轉",Object.values(survivorHighBodies)],
-    ["三轉與拳皇",["rune_knight","royal_guard","ranger","guillotine_cross","shadow_chaser","genetic","sura","star_emperor"]],
-    ["四轉與天帝",["dragon_knight","imperial_guard","windhawk","shadow_cross","abyss_chaser","biolo","inquisitor","sky_emperor"]]]){
+    ["三轉與拳皇",Object.values(upperRoutes).map(pair=>pair[0])],
+    ["四轉與天帝",Object.values(upperRoutes).map(pair=>pair[1])]]){
     const section=document.createElement("optgroup");
     section.label=label;
     for(const id of ids)section.append(new Option(jobs[id].label,id));

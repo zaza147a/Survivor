@@ -1575,7 +1575,7 @@ function verifyStartingCombatAndMonsterStats() {
       return structuredClone({loadout,stats:["str","agi","vit","int","dex","luk","atk","def","flee","maxHp","critChance"].map(k=>stats[k])});
     };
     const regionalNotes=JSON.parse(readFileSync(new URL("./survivor-regional-gear.json",import.meta.url)));
-    assert.equal(Object.keys(regionalNotes).length,55);
+    assert.equal(Object.keys(regionalNotes).length,59);
     for(const [id,note] of Object.entries(regionalNotes)){
       assert.ok(manifest.items[id].description.includes(note),id);
       assert.ok(wiki.gear[id].desc.includes(note),id);
