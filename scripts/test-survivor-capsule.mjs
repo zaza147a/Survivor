@@ -410,7 +410,7 @@ test("physical size reductions respect refinement, VIT, armor cards and suit thr
 });
 
 import {ordinaryCardIds,drawSealed,recycleOrdinary,sealedCost,sealedPool,sealedPierce} from "./survivor-sealed.mjs";
-import {twPhysical} from "./survivor-taiwan-renewal.mjs";
+import {twPhysical,twHitDamageRate} from "./survivor-taiwan-renewal.mjs";
 test("only loose normal monster cards recycle, preserving the wallet and rejecting stale selections",()=>{
  const mobs=[{Class:"Normal",Drops:[{Item:"a"},{Item:"b"}]},{Class:"Boss",Drops:[{Item:"b"},{Item:"c"}]}];
  const allowed=ordinaryCardIds(mobs,{a:{Id:4001,category:"card"},b:{Id:4002,category:"card"},c:{Id:4003,category:"card"}});
@@ -524,5 +524,30 @@ test("whistle requires 600 base stats and never rounds up at 599",()=>{
     const fx=capsuleGearEffects({stats},[{inst:{itemId:420194}}],{});
     assert.equal(fx.flat.flee,luk===100?20:10);
     assert.equal(fx.affinity.damageElement.all,luk===100?15:5);
+  }
+});
+
+test("HITAtkDP is additive across pieces and not a perfect hit or crit modifier",()=>{
+  for(const [refine,card,expected] of [[8,null,10],[9,null,22],[9,4332,40],[9,4342,47]]){
+    const worn=[{inst:{itemId:450537,refine,cards:[card]}},{inst:{itemId:491101}}];
+    const fx=capsuleGearEffects({},worn,{});
+    assert.equal(fx.rates.hitDamage,expected);
+    assert.equal(fx.extra.perfectHit,5);
+    assert.equal(fx.rates.meleeDamage,10);
+  }
+  for(const skill of ["HT_LANDMINE","HT_BLASTMIN","HT_BLASTMINE","HT_CLAYMORETRAP","HT_BLITZBEAT","RK_DRAGONBREATH","SR_TIGERCANNON","SR_TIGERCANNON(ex)","IQ_THIRD_FLAME_BOMB","DK_DRAGONIC_BREATH","DK_DRAGONIC_BREATH(ex)"]){
+    assert.equal(twHitDamageRate(47,true,false,skill),0,skill);
+  }
+  assert.equal(twHitDamageRate(47,true,false,"SC_FATALMENACE"),47);
+  assert.equal(twHitDamageRate(47,true,true,"GC_CROSSIMPACT"),0);
+  assert.equal(twHitDamageRate(47,false,false,"MG_FIREBALL"),0);
+});
+test("non-critical physical hits round HITAtkDP before range, P.ATK and DEF",()=>{
+  for(const lane of [twPhysical,twBasicHand]){
+    const args={weaponAtk:101,statusAtk:0,hitDamage:47,rangeRate:10,patk:10,softDef:5};
+    // 101 -> 148 -> 162 -> 178 -> 173
+    assert.equal(lane(args).damage,173);
+    assert.equal(lane({...args,critical:true}).damage,lane({...args,critical:true,hitDamage:0}).damage);
+    assert.equal(lane({...args,hand:"left",weaponAtk:200}).damage,261);
   }
 });

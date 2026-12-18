@@ -4,8 +4,8 @@
 
 ## 驗收範圍
 
-- [建置後測試](../scripts/check-survivor-capsule-built.mjs) 逐件查 57 件頭獎的插槽、職業限制、156 項預期數值。可精煉部位另測 +0 至 +20 數值是否有效。這不能證明每個精煉門檻的每一條效果都正確。
-- [轉蛋測試](../scripts/test-survivor-capsule.mjs) 與 [獎品測試](../scripts/test-survivor-tw-gacha.mjs) 共 40 項，含千分位機率、保底、換獎、補給、套裝、觸發和持續時間。執行 `node --test scripts/test-survivor-{capsule,tw-gacha}.mjs`。
+- [建置後測試](../scripts/check-survivor-capsule-built.mjs) 逐件查 57 件頭獎的插槽、職業限制、158 項預期數值。可精煉部位另測 +0 至 +20 數值是否有效。這不能證明每個精煉門檻的每一條效果都正確。
+- [轉蛋測試](../scripts/test-survivor-capsule.mjs) 與 [獎品測試](../scripts/test-survivor-tw-gacha.mjs) 共 42 項，含千分位機率、保底、換獎、補給、套裝、觸發和持續時間。執行 `node --test scripts/test-survivor-{capsule,tw-gacha}.mjs`。
 - [瀏覽器驗收](https://github.com/zaza147a/Survivor/actions/runs/50115640265) 使用隔離存檔從 149 次未中開始，開啟轉蛋機、換獎、確認第 150 抽取得指定裝備並上鎖、掉寶補給互斥、重開面板，另以受控角色完成普隆德拉遠征結算。沒有逐件穿戴打完整場。
 - 審判決議長靴限三轉以上服事系。目前沒有相符職業，只有模擬裝備檢查數值。
 
@@ -24,7 +24,8 @@
 
 57 件普通版裝備的建置後測試各自有數值檢查。另以台服敘述設定 37 件可精煉裝備在 +0 至 +20 各至少一項獨立預期值，共 777 個裝備與精煉值組合。這不涵蓋所有條件下的全部效果。
 
-轉蛋預覽、背包和 Wiki 共用 [待補清單](../scripts/survivor-capsule-pending.json)。日後增加卡片、搭配裝備、附魔、職業或技能時，請按物品編號查找，確認搭配、卸裝、重複觸發和戰鬥數值後再移除對應標註。其他能力可獨立生效。表內「—」表示此次未列出例外。SP、PvP、霸體、LT 與外觀不列入本次效果驗收。不以其他增傷代替尚未確認的命中物理傷害。
+轉蛋預覽、背包和 Wiki 共用 [待補清單](../scripts/survivor-capsule-pending.json)。日後增加卡片、搭配裝備、附魔、職業或技能時，請按物品編號查找，確認搭配、卸裝、重複觸發和戰鬥數值後再移除對應標註。其他能力可獨立生效。表內「—」表示此次未列出例外。SP、PvP、霸體、LT 與外觀不列入本次效果驗收。
+依 [Landgris 公開公式](https://github.com/landgris/ROCalculator/blob/9af74e73dcc12618ac0aab268ae72986c40f3846/index.html#L9785-L9804)，命中物理傷害 HITAtkDP 相加後，非暴擊物理攻擊先乘 (1 + HITAtkDP / 100) 並取整，之後計算近遠增傷及防禦。與暴傷互斥，不改命中率。礦山洞穴礦石鎧甲 +9 加 12%，搭配 RSX-0806 加 25% 或廢鐵暖爐加 18%，奇蹟鬥氣石再加 10%。指定例外含HT_LANDMINE、HT_BLASTMIN、HT_CLAYMORETRAP、閃電衝擊、龍之氣息、虎砲、IQ_THIRD_FLAME_BOMB和天龍氣息，完整代碼見 [twHitDamageRate](../scripts/survivor-taiwan-renewal.mjs)。
 
 花盆與改造靴的受擊自詠須合計 +23，兩招分別為 40% 和 30%，依原版需扣除相應材料。變幻莫測魔術斗篷缺少的四種三轉法術各為 Lv.3、5%。念動風神斗篷缺少風元素領域 Lv.3。這些機制與滅世魔靴的毀滅彗星、奧林帕斯之翼的聖音都未啟用。
 
@@ -46,7 +47,7 @@
 | [420106](https://rd.fharr.com/db/item/420106/) | 時光超越天地樹苗 | — |
 | [450355](https://rd.fharr.com/db/item/450355/) | 粗暴者龍影鎧甲 | 〔卡片〕尼德霍格幻影 / 〔裝備〕代行刑者皮膚披肩 |
 | [450356](https://rd.fharr.com/db/item/450356/) | 深淵湖水咆嘯鎧甲 | 〔裝備〕天龍披風 |
-| [450537](https://rd.fharr.com/db/item/450537/) | 礦山洞穴礦石鎧甲 | 〔待核對〕命中物理傷害（+9、RSX-0806、廢鐵暖爐）未計入，誘導攻擊與暴傷另計 |
+| [450537](https://rd.fharr.com/db/item/450537/) | 礦山洞穴礦石鎧甲 | — |
 | [460132](https://rd.fharr.com/db/item/460132/) | 上古白金盾 | — |
 | [460077](https://rd.fharr.com/db/item/460077/) | 吞神魔盾-闇嗜 | 〔卡片〕弒神者、獸牙怪、行刑者 / 〔戰鬥機制〕防擊退 |
 | [460114](https://rd.fharr.com/db/item/460114/) | 龜殼堅硬鋼盾 | 〔卡片〕不祥烏龜將軍的減傷與受擊深淵沼地 |
@@ -82,7 +83,7 @@
 | [490704](https://rd.fharr.com/db/item/490704/) | 奇蹟屬性石 | 〔卡片〕埃維亞、狄瓦伊、珍妮佛、希梅爾茲幻影、深海魔女、阿奎拉 |
 | [490804](https://rd.fharr.com/db/item/490804/) | 霸肋門德深層能量戒指 | 〔附魔〕火燄大地、寒氣風暴、靈魂淨化、墮落劇毒符文 Lv.10 / 〔裝備〕霸肋門德深層能量衣 |
 | [490669](https://rd.fharr.com/db/item/490669/) | 生物圈深淵戒指 | 〔裝備〕四種符文防具與各自烙印版 |
-| [491101](https://rd.fharr.com/db/item/491101/) | 奇蹟鬥氣石 | 〔待核對〕命中物理傷害 +10% 未計入，近遠物傷與暴傷另計 / 〔卡片〕艾佩勒蜈蚣、紫樹精、最下級蠕蟲、中級蠕蟲、天使冰蛞蝓、冰雪兔蛞蝓、暴風雪天使、聖地清潔隊長 |
+| [491101](https://rd.fharr.com/db/item/491101/) | 奇蹟鬥氣石 | 〔卡片〕艾佩勒蜈蚣、紫樹精、最下級蠕蟲、中級蠕蟲、天使冰蛞蝓、冰雪兔蛞蝓、暴風雪天使、聖地清潔隊長 |
 | [28502](https://rd.fharr.com/db/item/28502/) | 暴徒領巾 | 〔裝備〕其他眼鏡版本（太陽眼鏡一洞版已開放） |
 | [2202](https://rd.fharr.com/db/item/2202/) | 太陽眼鏡 | — |
 | [400710](https://rd.fharr.com/db/item/400710/) | 神仙蛇精冠 | — |

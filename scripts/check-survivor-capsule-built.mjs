@@ -14,7 +14,7 @@ export function verifyCapsuleGear(q){
     490030:"jobBonus.str=1",490097:"jobBonus.luk=2",420106:"skillWeapons.delay=3",
     450355:"otherMatk=250 traitValues.SPL=4 affinityRates.magicDamageSize.large=25",
     450356:"equipAtk=250 traitValues.POW=4 affinityRates.damageSize.medium=25",
-    450537:"capsulePerfectHit=5 equipAtk=120 bonuses.critical=5 damageRates.criticalDamage=25 traitValues.CRT=4",
+    450537:"damageRates.hitDamage=12 capsulePerfectHit=5 equipAtk=120 bonuses.critical=5 damageRates.criticalDamage=25 traitValues.CRT=4",
     460132:"bonuses.aspdRate=5 skillWeapons.delay=5 damageRates.meleeDamage=8",
     460077:"bonuses.aspdFlat=2 affinityRates.physicalResistSize.all=6 damageRates.rangedDamage=7",
     460114:"equipAtk=60 damageRates.atkRate=12 affinityRates.physicalResistSize.all=8",
@@ -46,7 +46,7 @@ export function verifyCapsuleGear(q){
     19393:"skillWeapons.cast=5 affinityRates.magicAttackElement.fire=20",
     490704:"damageRates.matkRate=10 affinityRates.magicAttackElement.all=10 skillWeapons.delay=5",
     490804:"damageRates.meleeDamage=15 affinityRates.magicAttackElement.all=15 skillWeapons.delay=8",
-    490669:"damageRates.rangedDamage=15 skillWeapons.delay=5",491101:"damageRates.meleeDamage=10 damageRates.criticalDamage=15",
+    490669:"damageRates.rangedDamage=15 skillWeapons.delay=5",491101:"damageRates.hitDamage=10 damageRates.meleeDamage=10 damageRates.criticalDamage=15",
     28502:"damageRates.criticalDamage=0",2202:"damageRates.criticalDamage=0",
     400710:"capsulePerfectHit=15 traitValues.POW=5 traitValues.CON=5 bonuses.hit=48 damageRates.rangedDamage=28",
     400401:"otherMatk=120 affinityRates.magicDamageElement.all=15 affinityRates.magicDamageRace.all=15"
@@ -68,7 +68,7 @@ export function verifyCapsuleGear(q){
   assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),Array.from(q.baseGear,x=>x.id).sort());
   assert.match(q.capsuleNotes[460114],/封印烏龜將軍.*〔卡片未開放〕不祥烏龜將軍/);
   assert.match(q.capsuleNotes[480242],/〔技能未開放〕.*風元素領域/);
-  assert.match(q.capsuleNotes[450537],/〔待核對〕命中物理傷害/);
+  assert.match(q.capsuleNotes[450537],/命中物理傷害 \+12%/);
   assert.doesNotMatch(q.capsuleNotes[460030],/霸體/);
   assert.doesNotMatch(q.capsuleNotes[420194],/未開放/);
   let checked=0;

@@ -218,7 +218,7 @@ export function capsuleGearEffects(character,equipped,traits){
         const mage=id===450355,mine=id===450537;
         all(10);add(traits,"CON",y);add(traits,mage?"SPL":"POW",y);delay(at(13,15));
         if(mine){
-          add(flat,"critical",5);atk(x*20,0);add(traits,"CRT",y);crit(at(9,25));
+          add(flat,"critical",5);atk(x*20,0);add(traits,"CRT",y);crit(at(9,25));add(rates,"hitDamage",at(9,12));
           if(["merchant","alchemist","blacksmith"].includes(character.job))phys(12);
         }else{
           hp(15);const n=floor(level/10)*10;
@@ -309,7 +309,7 @@ export function capsuleGearEffects(character,equipped,traits){
         if(has(32243)){atk(30);add(extra,"cast",5);fixed(200);group("magicDamageClass",20,"boss")}break;
       case 490704:pct(0,10);magic(10);delay(5);break;
       case 490804:case 490669:both(15);delay(id===490804?8:5);break;
-      case 491101:phys(10);crit(15);delay(5);break;
+      case 491101:phys(10);add(rates,"hitDamage",10);crit(15);delay(5);break;
       case 28502:
         if(has(2202)){
           const p=floor((s+l)/80),m=floor((i+d)/80),h=floor((a+v)/80);
@@ -444,7 +444,7 @@ export function capsuleGearEffects(character,equipped,traits){
   if(has(450356)&&card(4386)){add(special,"patk",15);group("damageClass",30)}
   if(has(450537)&&card(4342,4332)){
     const boss=card(4342);
-    add(rates,"criticalDamage",boss?35:30);group("damageClass",boss?25:18);add(pen.defClass??={},"all",boss?50:20);
+    add(rates,"hitDamage",boss?25:18);add(rates,"criticalDamage",boss?35:30);group("damageClass",boss?25:18);add(pen.defClass??={},"all",boss?50:20);
   }
   if(has(480269)&&card(4457)){add(special,"patk",10);group("damageClass",20,"boss")}
   if(has(480270)&&card(4457)){add(special,"smatk",10);group("magicDamageClass",20,"boss")}

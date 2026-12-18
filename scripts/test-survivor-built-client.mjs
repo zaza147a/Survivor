@@ -775,6 +775,16 @@ assert.equal(q.yg(shieldPreview).shield,true);
  assert.equal(settle("magic",false),1320);
  assert.equal(settle("weapon",true),4020);
  assert.equal(settle("weapon",true,true),1000);
+ ctx.damageRates.hitDamage=47;
+ assert.equal(settle("weapon",false),1969);
+ assert.equal(settle("weapon",true),4020);
+ assert.equal(settle("magic",false),1320);
+ assert.equal(settle("weapon",false,true),1000);
+ for(const src of ["ro_rk_dragonbreath","ro_dk_dragonic_breath"]){
+   const hit={src,survivorAttackKind:"weapon",survivorIgnoreElement:true,coffeeExtra:true};
+   assert.equal(q.survivorTargetDamage(g,e,{hit,raw:1000,critical:false}).damage,1340,src);
+ }
+ delete ctx.damageRates.hitDamage;
  // Verify every rank rendered in the Wiki and character tree, including
  // weapon restrictions, proc-only effects and non-critical multi-hit attacks.
  let ranks=0;
