@@ -3997,7 +3997,8 @@ function survivorSetSkillCastTime(weapon, skill){
     const variable = survivorRenewalValue(skill.cast,rank);
     const radius=skill.warlockCast?stats.ext?.upper?.radiusMastery??0:0;
     const fixedFactor=radius?Math.max(0,1-(Math.floor(((stats.int??0)+upperLevel(game))/15)+5*radius)/100):1;
-    const fixed = survivorRenewalValue(skill.fixed,rank)*Math.min(fixedFactor,stats.ext?.renewalLoadout?.castHeal?.fixedCastRate??1);
+    const equipmentFixed=survivorRenewalValue(skill.fixed,rank)*(stats.ext?.renewalLoadout?.castHeal?.fixedCastRate??1);
+    const fixed=radius?Math.min(equipmentFixed,Math.max(0,survivorRenewalValue(skill.fixed,rank)-(stats.ext?.renewalLoadout?.castHeal?.fixedMs??0))*fixedFactor):equipmentFixed;
     if(variable<=0)return Math.max(0,fixed)/1000;
     // Renewal skill.cpp and skill.conf use a 530 stat scale for variable cast only.
     const statFactor=renewalVariableCastFactor(stats);
@@ -4451,12 +4452,16 @@ function survivorConfiguredSupportRanks(character, weaponType, shield) {
 function survivorSupportPreferenceKey(character){
   return character?.id&&character?.job?character.id+"-"+(character.advanced?"high-"+character.rebirthJob+"-":"")+(character.emperor?"star_emperor":character.job):null;
 }
+function survivorClimaxLevel(preferences,key,max){
+  const selected=preferences?.climaxLevels?.[key];
+  return Number.isInteger(selected)&&selected>=1?Math.min(max,selected):max;
+}
 function survivorSupportSelection(character,ranks){
   const key=survivorSupportPreferenceKey(character);
   const preferences=typeof survivorUi!=="undefined"?survivorUi?.preferences:null;
   const disabled=new Set(preferences?.supportDisabled?.[key]??[]);
   const priority=preferences?.supportPriorities?.[key]??[];
-  return Object.fromEntries([...new Set([...priority,...Object.keys(ranks)])].filter(id=>Object.hasOwn(ranks,id)&&!disabled.has(id)).map(id=>[id,ranks[id]]));
+  return Object.fromEntries([...new Set([...priority,...Object.keys(ranks)])].filter(id=>Object.hasOwn(ranks,id)&&!disabled.has(id)).map(id=>[id,id==="ro_ag_climax"?survivorClimaxLevel(preferences,key,ranks[id]):ranks[id]]));
 }
 function survivorPersistentBuff(id){
  const s=survivorRenewal[id];

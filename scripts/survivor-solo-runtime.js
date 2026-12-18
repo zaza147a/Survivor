@@ -405,7 +405,8 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
   reset.onclick=()=>{
     const supportDisabled={...prefs.supportDisabled},supportPriorities={...prefs.supportPriorities};
     delete supportDisabled[key];delete supportPriorities[key];
-    survivorUi.update({supportDisabled,supportPriorities,castRules:survivorResetCastRules(character,true)});rerender();
+    const climaxLevels={...prefs.climaxLevels};delete climaxLevels[key];
+    survivorUi.update({climaxLevels,supportDisabled,supportPriorities,castRules:survivorResetCastRules(character,true)});rerender();
   };
   for(const [index,id] of order.entries()){
     const row=document.createElement("li");row.className="solo-skill-grid";
@@ -422,6 +423,19 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
     name.append(we[id].name);
     const description=document.createElement("small");description.className="solo-skill-description";description.textContent=(survivorUsesSupportChannel(id)?"【獨立輔助】":"")+survivorRenewalDescription(id,ranks[id]);name.append(description);
     const level=document.createElement("span");level.textContent="Lv."+ranks[id];
+    if(id==="ro_ag_climax"){
+      const choice=document.createElement("select");
+      choice.setAttribute("aria-label","魔力巔峰生效等級");
+      for(let n=1;n<=ranks[id];n++)choice.add(new Option("Lv."+n,n));
+      choice.value=String(survivorClimaxLevel(prefs,key,ranks[id]));
+      choice.onchange=()=>{
+        survivorUi.update({climaxLevels:{...survivorUi.preferences.climaxLevels,[key]:Number(choice.value)}});
+        rerender();
+      };
+      choice.disabled=!!game;
+      description.textContent=survivorRenewalDescription(id,Number(choice.value));
+      level.replaceChildren(choice);
+    }
     const enabled=document.createElement("input");enabled.type="checkbox";enabled.checked=!disabled.has(id);enabled.setAttribute("aria-label","攜帶 "+we[id].name);
     enabled.onchange=()=>{
       const values=new Set(survivorUi.preferences.supportDisabled?.[key]??[]);

@@ -83,6 +83,8 @@ export function soloSettings(value = {}) {
     ...(validSellRule(value?.sellRule)?{sellRule:value.sellRule}:{}),
     autoSellQuality: value?.autoSellQuality===5?5:value?.autoSellQuality===4&&validSellRule(value.sellRule)?4:Number.isInteger(value?.autoSellQuality)&&value.autoSellQuality>=0&&value.autoSellQuality<=3?value.autoSellQuality:-1,
     attackDisabled: normalizePriorities(value?.attackDisabled),
+    ...(record(value?.climaxLevels)?{climaxLevels:Object.fromEntries(Object.entries(value.climaxLevels)
+      .filter(([key,n])=>validId(key)&&key!=="__proto__"&&Number.isInteger(n)&&n>=1&&n<=5))}:{}),
     supportDisabled: normalizePriorities(value?.supportDisabled),
     supportPriorities: normalizePriorities(value?.supportPriorities),
   };

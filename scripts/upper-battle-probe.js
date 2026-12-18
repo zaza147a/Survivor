@@ -37,6 +37,9 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    if(!!survivorSkillCanCrit(id)!==!!skill.critical)throw Error("critical");
    const store=kind==="attack"?load.survivorAttackRanks:kind==="upperPassive"?load.survivorPassiveRanks:load.survivorSupportRanks;
    if(key==="GC_CREATENEWPOISON"){if(store?.[id])throw Error("craft auto casts");result.push([key,"selection"]);continue}
+   // Long wizard prerequisite casts share the attack channel. Validate the
+   // full rotation at max rank, and put the rank under test first for the sweep.
+   if(route==="wizard"&&kind==="attack"&&lowerRanks)load.survivorCastRules={[id]:{priority:1}};
    if(store?.[id]!==max)throw Error("loadout "+store?.[id]);
    const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
    g=new Is(app,Oc(learned),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
@@ -49,7 +52,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      result.push([key,"selection"]);continue;
    }
    if("upperAP" in g.snapshot().charExp||"cost" in skill||"gain" in skill)throw Error("obsolete combat resource");
-   if(["DK_VIGOR","IG_GUARDIAN_SHIELD","WH_CALAMITYGALE","SHC_SHADOW_EXCEED","ABC_ABYSS_SLAYER","SKE_ENCHANTING_SKY","BO_RESEARCHREPORT"].includes(key)&&!g.survivorPermanentSkills.has(id))throw Error("missing entry buff");
+   if(["AG_CLIMAX","DK_VIGOR","IG_GUARDIAN_SHIELD","WH_CALAMITYGALE","SHC_SHADOW_EXCEED","ABC_ABYSS_SLAYER","SKE_ENCHANTING_SKY","BO_RESEARCHREPORT"].includes(key)&&!g.survivorPermanentSkills.has(id))throw Error("missing entry buff");
    if(g.survivorPermanentSkills.has(id)){
      if(!upperActive(g,key)||g.survivorRenewalBuffs.get(id).until!==Infinity||g.survivorCanAttack(g.weapons.find(w=>w.id===id)))throw Error("persistent");
      result.push([key,"permanent"]);continue;
@@ -88,7 +91,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      return ok;
    };
    let done=false;
-   for(let i=0;i<900&&!done;i++){
+   for(let i=0;i<(route==="wizard"&&!lowerRanks?3600:900)&&!done;i++){
      e.x=g.player.x+26;e.y=g.player.y;g.tick(1/30);
      const immune=boss&&survivorOriginalHitElement(g,e,{src:id,element:skill.element?.toLowerCase(),survivorAttackKind:skill.magic?"magic":"weapon"})===0&&skill.element&&skill.element!=="Weapon";
      if(immune&&skill.magic&&hit)throw Error("element immunity");
