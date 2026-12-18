@@ -42,29 +42,31 @@ const f=()=>{
  auto.onclick=()=>request(item,current,goal,limit);
 };
 // Use the smith's existing list, selection, confirmation and wallet refresh.
-let smithMode="refine";
+let smithMode="refine",mineDesign;
 const smithTabs=xo("smith-tabs");
 function smithCandidates(){
  const worn=Zm();
  return t.inventory.filter(item=>{
-   if(!Lo(t,item)||worn.has(item.uid))return false;
+   if(worn.has(item.uid)||(!Lo(t,item)&&smithMode!=="mine"))return false;
    const plan=capsulePlan(item);
-   return plan&&(smithMode==="grade"?plan.grade:plan.target);
+   return plan&&(smithMode==="grade"?plan.grade:smithMode==="mine"?plan.design:plan.target&&!plan.design);
  });
 }
 function smithUpgradeDetail(){
  const box=xo("smith-detail"),go=xo("smith-go"),item=r(s);
- const grading=smithMode==="grade",title=grading?"評級":"LT 改造";
- const wallet=Pt(),stock=grading?(wallet.zeny??0):(wallet.capsuleState?.bag?.[1001256]??0);
- const balance=grading?stock.toLocaleString()+" Zeny":"伊美樂心臟能量碎片 × "+stock;
- const note=grading?"限可評級的五級武器與二級防具。每次提升一階，保留精煉。":"每件消耗 1 顆碎片。保留精煉、卡片、詞條與保護狀態。";
- const plan=item&&capsulePlan(item);
+ const grading=smithMode==="grade",mining=smithMode==="mine",title=grading?"評級":mining?"礦山改造":"LT 改造";
+ const choices=mining&&item?mineRecipes(item):[];
+ const plan=item&&capsulePlan(item,choices.find(t=>t.plan===mineDesign)?.plan);
+ const wallet=Pt(),stock=mining?(wallet.raidMaterials?.[plan?.design]??0):grading?(wallet.zeny??0):(wallet.capsuleState?.bag?.[1001256]??0);
+ const balance=mining?(plan?.target?.material??"增幅設計圖")+" × "+stock:grading?stock.toLocaleString()+" Zeny":"伊美樂心臟能量碎片 × "+stock;
+ const note=mining?"消耗對應設計圖 1 張，保留精煉、卡片、詞條與保護。":grading?"限可評級的五級武器與二級防具。每次提升一階，保留精煉。":"每件消耗 1 顆碎片。保留精煉、卡片、詞條與保護狀態。";
+
  go.disabled=true;go.onclick=null;go.textContent=title;
  const ladder=grading?'<div class="ref-ladder grade-steps">'+capsuleGrades.slice(1).map((rank,j)=>{
    const done=j<capsuleGrades.indexOf(item?.equipmentGrade??"");
    return '<span class="'+(done?'done':rank===plan?.grade?'next':'')+'">'+rank+' 階<b>'+capsuleCosts[j]/10000+' 萬</b></span>';
  }).join("")+'</div>':"";
- if(!plan||grading!==!!plan.grade){
+ if(!plan||grading!==!!plan.grade||mining!==!!plan.design){
    box.innerHTML=n+'<div class="empty-note">請選擇要'+title+'的裝備</div>'+ladder+
     '<div class="smith-plan"><b>持有 '+balance+'</b><small>請先卸下裝備。'+note+'</small></div>';
    return;
@@ -73,23 +75,30 @@ function smithUpgradeDetail(){
  const change=grading?(item.equipmentGrade??"無")+"階 → "+plan.grade+" 階":plan.target.name+" · "+plan.target.slot+" · Lv."+plan.target.level;
  const target=plan.target?.id??item.itemId;
  const warning=plan.grade==="D"&&item.itemId===460133?"本階只有 SP 效果，目前無可用加成。":"";
- go.textContent=grading?"升至 "+plan.grade+" 階":"LT 改造";
+ go.textContent=grading?"升至 "+plan.grade+" 階":title;
  box.innerHTML='<div class="eq-item"><img class="big" src="'+Ee(item.itemId)+'"><div class="eq-info"><b>'+Ns(ea(item))+'</b>'+u(item)+
    '<div class="base-stats">'+Ns(change)+'</div></div></div>'+n+ladder+
-   '<div class="ref-ore sel smith-cost">'+(grading?'<span class="smith-coin" aria-hidden="true">Z</span>':'<img src="assets/capsule/1001256.png">')+
-   '<span class="cand-info"><b>'+(grading?cost.toLocaleString()+' Zeny':'伊美樂心臟能量碎片 × 1')+'</b><small>持有 '+balance+
+   '<div class="ref-ore sel smith-cost">'+(mining?"":grading?'<span class="smith-coin" aria-hidden="true">Z</span>':'<img src="assets/capsule/1001256.png">')+
+   '<span class="cand-info"><b>'+(mining?plan.target.material+" × 1":grading?cost.toLocaleString()+' Zeny':'伊美樂心臟能量碎片 × 1')+'</b><small>持有 '+balance+
    (ok?'':' · 不足')+'</small></span><span class="pct">100%</span></div>'+
    '<div class="smith-plan"><small>'+note+'</small>'+(warning?'<div class="ref-warn">'+warning+'</div>':'')+
    '<details><summary>查看'+title+'後的裝備效果</summary><ul>'+survivorCapsuleDescription(target)+
    (grading&&[400980,510192].includes(target)?frontierGradeText({...item,equipmentGrade:plan.grade}):'')+'</ul></details></div>';
+ if(choices.length>1){
+   const select=document.createElement("select");
+   select.setAttribute("aria-label","改造目標");
+   for(const x of choices)select.add(new Option(x.name+" · 持有 "+(wallet.raidMaterials?.[x.plan]??0)+" 張",x.plan,false,x.plan===plan.design));
+   select.onchange=()=>{mineDesign=Number(select.value);smithUpgradeDetail()};
+   box.prepend(select);
+ }
  go.disabled=!ok;
  const uid=item.uid,snapshot=JSON.stringify(item),mode=smithMode;
  go.onclick=()=>ga(title,Ns(ea(item))+"<br>"+Ns(plan.label)+"<br>"+warning,"確認"+title,()=>{
    if(!i||mode!==smithMode||s!==uid)return;
    try{
      const current=Pt(),source=current.inventory.find(x=>x.uid===uid);
-     if(!source||!Lo(t,source)||snapshot!==JSON.stringify(source))throw Error("裝備已變更，請重新選擇");
-     capsuleSave(capsuleUpgrade(current,uid,Zm()));
+     if(!source||(!mining&&!Lo(t,source))||snapshot!==JSON.stringify(source))throw Error("裝備已變更，請重新選擇");
+     capsuleSave(capsuleUpgrade(current,uid,Zm(),plan.design));
      const saved=Pt().inventory.find(x=>x.uid===uid);
      if(saved?.itemId!==target||(grading&&saved.equipmentGrade!==plan.grade))throw Error("請確認裝備儲存狀態");
      n='<div role="status" class="ref-result ok">'+title+'成功 · '+Ns(change)+'</div>';

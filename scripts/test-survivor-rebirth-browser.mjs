@@ -876,7 +876,7 @@ try{
      await p.addStyleTag({content:"#splash{display:none!important}"});
      assert.equal(await p.evaluate(()=>qa.raidGuide(true)),"高難地圖引導員");
      assert.equal(await select.inputValue(),"hard");
-     assert.deepEqual(await results.evaluateAll(rows=>rows.map(r=>r.dataset.map).sort()),["jor_tmple1","jor_tmple2"]);
+     assert.deepEqual(await results.evaluateAll(rows=>rows.map(r=>r.dataset.map).sort()),["jor_tmple1","jor_tmple2","mjo_wst01"]);
      await search.fill("耶爾圖斯執行官");
      assert.equal(await results.count(),1);
      assert.match(await p.locator("#stg-detail").innerText(),/全怪物減傷 90%/);
