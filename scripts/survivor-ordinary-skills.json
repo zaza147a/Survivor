@@ -30477,6 +30477,25 @@
         "duration2": 0
       },
       {
+        "key": "LK_SPIRALPIERCE",
+        "kind": "weapon",
+        "state": "chase",
+        "level": 3,
+        "rate": 3000,
+        "cast": 500,
+        "delay": 30000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 4,
+        "element": "Weapon",
+        "hits": 5,
+        "duration": 0,
+        "duration2": 1000,
+        "area": 0
+      },
+      {
         "key": "NPC_DARKNESSATTACK",
         "kind": "weapon",
         "state": "chase",
@@ -30530,6 +30549,25 @@
         "duration": 0,
         "duration2": 0,
         "area": 0
+      },
+      {
+        "key": "NPC_PULSESTRIKE",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 3,
+        "rate": 2000,
+        "cast": 1000,
+        "delay": 60000,
+        "cancel": false,
+        "target": "self",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0,
+        "area": 7
       },
       {
         "key": "NPC_POWERUP",
@@ -30608,6 +30646,25 @@
         "duration2": 0
       },
       {
+        "key": "NPC_POISON_BUSTER",
+        "kind": "magic",
+        "state": "attack",
+        "level": 1,
+        "rate": 2000,
+        "cast": 1500,
+        "delay": 30000,
+        "cancel": false,
+        "target": "self",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Poison",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0,
+        "area": 1
+      },
+      {
         "key": "NPC_CLOUD_KILL",
         "kind": "magic",
         "state": "attack",
@@ -30665,6 +30722,25 @@
         "duration2": 0
       },
       {
+        "key": "AS_GRIMTOOTH",
+        "kind": "weapon",
+        "state": "chase",
+        "level": 5,
+        "rate": 2000,
+        "cast": 0,
+        "delay": 0,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 1000,
+        "area": 1
+      },
+      {
         "key": "NPC_GUIDEDATTACK",
         "kind": "weapon",
         "state": "attack",
@@ -30699,9 +30775,104 @@
         "hits": -4,
         "duration": 0,
         "duration2": 0
+      },
+      {
+        "key": "NPC_CHANGEWIND",
+        "kind": "support",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "cast": 500,
+        "delay": 100000,
+        "cancel": false,
+        "target": "self",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Wind",
+        "hits": 1,
+        "duration": 1800000,
+        "duration2": 0,
+        "area": 0
+      },
+      {
+        "key": "NPC_CHANGEFIRE",
+        "kind": "support",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "cast": 500,
+        "delay": 100000,
+        "cancel": false,
+        "target": "self",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Fire",
+        "hits": 1,
+        "duration": 1800000,
+        "duration2": 0,
+        "area": 0
+      },
+      {
+        "key": "NPC_CHANGEWATER",
+        "kind": "support",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "cast": 500,
+        "delay": 100000,
+        "cancel": false,
+        "target": "self",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Water",
+        "hits": 1,
+        "duration": 1800000,
+        "duration2": 0,
+        "area": 0
+      },
+      {
+        "key": "NPC_CHANGEGROUND",
+        "kind": "support",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "cast": 500,
+        "delay": 100000,
+        "cancel": false,
+        "target": "self",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Earth",
+        "hits": 1,
+        "duration": 1800000,
+        "duration2": 0,
+        "area": 0
       }
     ],
     "20941": [
+      {
+        "key": "AS_GRIMTOOTH",
+        "kind": "weapon",
+        "state": "chase",
+        "level": 5,
+        "rate": 2000,
+        "cast": 0,
+        "delay": 5000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 7,
+        "element": "Weapon",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 1000,
+        "area": 1
+      },
       {
         "key": "NPC_CURSEATTACK",
         "kind": "weapon",
@@ -30814,6 +30985,25 @@
     ],
     "20920": [
       {
+        "key": "WZ_FIREPILLAR",
+        "kind": "magic",
+        "state": "idle",
+        "level": 5,
+        "rate": 10000,
+        "cast": 300,
+        "delay": 30000,
+        "cancel": false,
+        "target": "around2",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Fire",
+        "hits": 7,
+        "duration": 30000,
+        "duration2": 1400,
+        "area": 1
+      },
+      {
         "key": "MG_FIREBOLT",
         "kind": "magic",
         "state": "chase",
@@ -30903,6 +31093,25 @@
         "hits": 1,
         "duration": 0,
         "duration2": 0
+      },
+      {
+        "key": "AM_ACIDTERROR",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 1,
+        "rate": 500,
+        "cast": 0,
+        "delay": 15000,
+        "cancel": true,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 3,
+        "duration2": 108000,
+        "area": 0
       }
     ],
     "20921": [
@@ -30960,6 +31169,44 @@
         "duration": 4500,
         "duration2": 27000,
         "area": 5
+      },
+      {
+        "key": "WZ_FROSTNOVA",
+        "kind": "magic",
+        "state": "attack",
+        "level": 5,
+        "rate": 1500,
+        "cast": 500,
+        "delay": 5000,
+        "cancel": false,
+        "target": "self",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Water",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 7500,
+        "area": 3
+      },
+      {
+        "key": "WZ_FROSTNOVA",
+        "kind": "magic",
+        "state": "chase",
+        "level": 5,
+        "rate": 1500,
+        "cast": 500,
+        "delay": 5000,
+        "cancel": false,
+        "target": "self",
+        "condition": "always",
+        "threshold": "0",
+        "range": 0,
+        "element": "Water",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 7500,
+        "area": 3
       },
       {
         "key": "NPC_GUIDEDATTACK",
@@ -33419,6 +33666,25 @@
     ],
     "20616": [
       {
+        "key": "AM_ACIDTERROR",
+        "kind": "weapon",
+        "state": "attack",
+        "level": 3,
+        "rate": 3000,
+        "cast": 500,
+        "delay": 60000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Neutral",
+        "hits": 1,
+        "duration": 10,
+        "duration2": 108000,
+        "area": 0
+      },
+      {
         "key": "NPC_PIERCINGATT",
         "kind": "weapon",
         "state": "attack",
@@ -33454,6 +33720,25 @@
         "duration": 0,
         "duration2": 0,
         "area": 0
+      },
+      {
+        "key": "MG_FIREBALL",
+        "kind": "magic",
+        "state": "chase",
+        "level": 5,
+        "rate": 4000,
+        "cast": 300,
+        "delay": 3000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Fire",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0,
+        "area": 2
       },
       {
         "key": "NPC_UNDEADATTACK",
@@ -33508,6 +33793,25 @@
         "hits": 1,
         "duration": 0,
         "duration2": 0
+      },
+      {
+        "key": "MG_FIREBALL",
+        "kind": "magic",
+        "state": "chase",
+        "level": 8,
+        "rate": 4000,
+        "cast": 300,
+        "delay": 3000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Fire",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0,
+        "area": 2
       }
     ],
     "20617": [
@@ -33547,6 +33851,25 @@
         "duration": 0,
         "duration2": 0,
         "area": 0
+      },
+      {
+        "key": "MG_FIREBALL",
+        "kind": "magic",
+        "state": "chase",
+        "level": 5,
+        "rate": 4000,
+        "cast": 300,
+        "delay": 3000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Fire",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0,
+        "area": 2
       },
       {
         "key": "NPC_UNDEADATTACK",
@@ -33619,6 +33942,25 @@
         "hits": 1,
         "duration": 0,
         "duration2": 0
+      },
+      {
+        "key": "MG_FIREBALL",
+        "kind": "magic",
+        "state": "chase",
+        "level": 8,
+        "rate": 4000,
+        "cast": 300,
+        "delay": 3000,
+        "cancel": false,
+        "target": "target",
+        "condition": "always",
+        "threshold": "0",
+        "range": 9,
+        "element": "Fire",
+        "hits": 1,
+        "duration": 0,
+        "duration2": 0,
+        "area": 2
       }
     ],
     "20177": [
@@ -40343,14 +40685,6 @@
       [
         "NPC_EMOTION",
         "presentation"
-      ],
-      [
-        "LK_SPIRALPIERCE",
-        "pending-original-effect"
-      ],
-      [
-        "NPC_PULSESTRIKE",
-        "pending-original-effect"
       ]
     ],
     "20933": [
@@ -40361,39 +40695,9 @@
       [
         "NPC_EMOTION",
         "presentation"
-      ],
-      [
-        "NPC_POISON_BUSTER",
-        "pending-original-effect"
-      ]
-    ],
-    "20936": [
-      [
-        "AS_GRIMTOOTH",
-        "pending-original-effect"
-      ],
-      [
-        "NPC_CHANGEWIND",
-        "pending-original-effect"
-      ],
-      [
-        "NPC_CHANGEFIRE",
-        "pending-original-effect"
-      ],
-      [
-        "NPC_CHANGEWATER",
-        "pending-original-effect"
-      ],
-      [
-        "NPC_CHANGEGROUND",
-        "pending-original-effect"
       ]
     ],
     "20941": [
-      [
-        "AS_GRIMTOOTH",
-        "pending-original-effect"
-      ],
       [
         "NPC_WIDEBLEEDING2",
         "pending-original-effect"
@@ -40403,28 +40707,10 @@
         "pending-original-effect"
       ]
     ],
-    "20920": [
-      [
-        "WZ_FIREPILLAR",
-        "pending-original-effect"
-      ],
-      [
-        "AM_ACIDTERROR",
-        "pending-original-effect"
-      ]
-    ],
     "20921": [
       [
         "AL_TELEPORT",
         "map-changing"
-      ],
-      [
-        "WZ_FROSTNOVA",
-        "pending-original-effect"
-      ],
-      [
-        "WZ_FROSTNOVA",
-        "pending-original-effect"
       ]
     ],
     "21386": [
@@ -40757,28 +41043,16 @@
         "map-changing"
       ],
       [
-        "AM_ACIDTERROR",
-        "pending-original-effect"
-      ],
-      [
         "NPC_WEAPONBRAKER",
         "pending-original-effect"
       ],
       [
-        "MG_FIREBALL",
-        "pending-original-effect"
-      ],
-      [
         "AL_TELEPORT",
         "map-changing"
       ],
       [
         "AL_TELEPORT",
         "map-changing"
-      ],
-      [
-        "MG_FIREBALL",
-        "pending-original-effect"
       ]
     ],
     "20617": [
@@ -40791,20 +41065,12 @@
         "pending-original-effect"
       ],
       [
-        "MG_FIREBALL",
-        "pending-original-effect"
-      ],
-      [
         "AL_TELEPORT",
         "map-changing"
       ],
       [
         "AL_TELEPORT",
         "map-changing"
-      ],
-      [
-        "MG_FIREBALL",
-        "pending-original-effect"
       ]
     ]
   }

@@ -2066,7 +2066,7 @@ function survivorCardLines(id){
     source = replace_once(source, "for(const m of[0,90,180]){const f=n+m+ge()*40",
                           "for(const m of(this.script.survivorSourcePlan?[0,90,180,640-n,480-n,320-n,224-n]:[0,90,180])){const f=n+m+ge()*40")
     # First executable original-data MVP attacks. Other rows remain gated.
-    source = 'import {mvpBands,mvpLevelRatio,mvpHitBonus,RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell,mvpDirectWeaponSkill,mvpBoltSkill,fixedMvpAttack,fixedMvpEarthquake} from "./survivor-renewal-mvp-scheduler.mjs";\n' + source
+    source = 'import {mvpAttackRatio,mvpBands,mvpLevelRatio,mvpHitBonus,RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell,mvpDirectWeaponSkill,mvpBoltSkill,fixedMvpAttack,fixedMvpEarthquake} from "./survivor-renewal-mvp-scheduler.mjs";\n' + source
     # Keep source rows for audits, never ship excluded monster skills.
     blocked_mob_skills = set("RG_STRIPWEAPON SA_DISPELL NPC_SUMMONSLAVE CR_REFLECTSHIELD SM_ENDURE CR_AUTOGUARD NPC_KEEPING NPC_BARRIER AL_PNEUMA MG_SAFETYWALL NPC_DEFENDER PR_KYRIE".split())
     mvp_rows = json.loads((ROOT / "scripts" / "survivor-renewal-mvp-skills.json").read_text(encoding="utf-8"))["monsters"]

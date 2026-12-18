@@ -55,6 +55,13 @@ field_groups={
     "support":"NPC_POWERUP KN_TWOHANDQUICKEN NPC_CHEAL NPC_WIDESIGHT"
 }
 field={name:kind for kind,keys in field_groups.items() for name in keys.split()}
+# These additional actions are verified only for the five new field pools.
+high_fields={20616,20617,20929,20933,20920,20921,20941,20936}
+high_actions={name:kind for kind,keys in {
+    "weapon":"AM_ACIDTERROR LK_SPIRALPIERCE NPC_PULSESTRIKE AS_GRIMTOOTH",
+    "magic":"MG_FIREBALL WZ_FROSTNOVA NPC_POISON_BUSTER WZ_FIREPILLAR",
+    "support":"NPC_CHANGEWIND NPC_CHANGEGROUND NPC_CHANGEFIRE NPC_CHANGEWATER"
+}.items() for name in keys.split()}
 with (db / "mob_skill_db.txt").open(errors="replace") as f:
     from itertools import chain
     supplemental = json.loads((root / "survivor-field-skill-source.json").read_text())["monsters"]
@@ -64,7 +71,8 @@ with (db / "mob_skill_db.txt").open(errors="replace") as f:
         mid, name = row[0], row[1].split("@")[-1]
         rule = skills[name]
         assert rule["Id"] == int(row[3])
-        kind = types.get(name,"pending-original-effect")
+        high=int(mid) in high_fields and name in high_actions
+        kind = high_actions[name] if high else types.get(name,"pending-original-effect")
         if int(mid) in field_ids and name in field:
             kind=field[name]
         if row[10]=="friendhpltmaxrate" and int(row[11] or 0)<=0:
@@ -92,7 +100,7 @@ with (db / "mob_skill_db.txt").open(errors="replace") as f:
                      duration2=value(rule.get("Duration2"),level,"Time",0))
         if name=="NPC_INVISIBLE":
             entry["target"]="self"
-        if name in field and int(mid) in field_ids:
+        if high or (name in field and int(mid) in field_ids):
             unit=rule.get("Unit",{})
             layout=value(unit.get("Layout"),level,"Size",0)
             size=value(unit.get("Range"),level,"Size",0)

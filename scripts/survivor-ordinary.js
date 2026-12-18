@@ -1,6 +1,9 @@
 // rAthena db/re eligibility and Pandas 292be125 battle.cpp / skill.cpp.
 // Only the selected source-map pool uses this AI. MVPs have a separate scheduler.
 const survivorMobLabels={
+  AM_ACIDTERROR:"強酸攻擊（僅傷害）",LK_SPIRALPIERCE:"螺旋刺擊",NPC_PULSESTRIKE:"脈震衝擊（僅傷害）",AS_GRIMTOOTH:"無影之牙",
+  MG_FIREBALL:"火球術",WZ_FROSTNOVA:"冰凍霜之術（僅傷害）",NPC_POISON_BUSTER:"劇毒猛擊（限中毒目標）",WZ_FIREPILLAR:"火柱攻擊",
+  NPC_CHANGEWIND:"風屬性轉換",NPC_CHANGEFIRE:"火屬性轉換",NPC_CHANGEWATER:"水屬性轉換",NPC_CHANGEGROUND:"地屬性轉換",
   NPC_CHEAL:"團體治癒術",NPC_POWERUP:"爆氣",NPC_WIDESIGHT:"廣域火狩",NPC_SPLASHATTACK:"範圍攻擊",NPC_BLEEDING2:"出血攻擊（僅傷害）",
   NPC_ARMORBRAKE:"破甲攻擊（僅傷害）",NPC_HELMBRAKE:"破盔攻擊（僅傷害）",NPC_SHIELDBRAKE:"破盾攻擊（僅傷害）",
   NPC_CRITICALWOUND:"致命傷口（僅傷害）",CR_HOLYCROSS:"聖十字攻擊",NPC_DARKCROSS:"暗十字攻擊",SN_SHARPSHOOTING:"銳利射擊",
@@ -30,6 +33,11 @@ function survivorMobRate(key,n,wounded){
   if(survivorMobElementHits.has(key))return 100*n;
   switch(key){
     case "CR_HOLYCROSS":case "NPC_DARKCROSS":return 100+35*n;
+    case "AM_ACIDTERROR":return 200*n;
+    case "AS_GRIMTOOTH":return 100+20*n;
+    case "NPC_PULSESTRIKE":return 100*n;
+    case "WZ_FROSTNOVA":return 100+10*n;
+    case "NPC_POISON_BUSTER":return 1500*n;
     case "SM_MAGNUM":return 100+20*n;
     case "SN_SHARPSHOOTING":return 200+50*n;
     case "NPC_HELLJUDGEMENT":return 100*n;
@@ -65,7 +73,7 @@ function survivorMobStatus(game,enemy,row){
   const chance=key==="TF_POISON"?10+4*n:20*n;
   game.survivorApplyStatus(status,duration2/1000,chance*100,enemy);
 }
-function survivorMobStrike(game,enemy,row,random,area=false){
+function survivorMobStrike(game,enemy,row,random,area=false,edge=false){
   const {key,level:n}=row;
   const kind=key==="HT_FREEZINGTRAP"?"weapon":row.kind;
   const mob=survivorOriginalMonster(enemy),stats=survivorEffectiveMonsterStats(game,enemy,mob);
@@ -84,12 +92,14 @@ function survivorMobStrike(game,enemy,row,random,area=false){
   else if(key==="NPC_DARKBREATH")damage=Math.trunc(game.hp*Math.trunc(100/(2*(6-n)))/100);
   else{
     if(raw===null)return;
-    const ratio=key==="KN_BRANDISHSPEAR"?400+100*n+3*mob.Str:survivorMobRate(key,n,game.hp<game.stats.maxHp/2);
-    const base=Math.trunc(raw*ratio/100)+(key==="TF_POISON"?15*n:0);
+    const ratio=key==="MG_FIREBALL"?mvpAttackRatio(key,n,{outer:edge}):
+      key==="LK_SPIRALPIERCE"?mvpLevelRatio(key,fixedMvpAttack(key,n).rate,mob.Level):
+      key==="KN_BRANDISHSPEAR"?400+100*n+3*mob.Str:survivorMobRate(key,n,game.hp<game.stats.maxHp/2);
+    const base=key==="WZ_FIREPILLAR"?mvpFirePillarDamage(raw,n):Math.trunc(raw*ratio/100)+(key==="TF_POISON"?15*n:0);
     damage=Math.max(1,Math.round(base*game.mobDmg*enemy.survivorGrowth*(weapon&&enemy.survivorMvpPowerUntil>game.time?3:1)));
   }
   const hits=key==="KN_PIERCE"?2:row.hits>0?row.hits:1;
-  const ranged=weapon&&Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)>96;
+  const ranged=key==="LK_SPIRALPIERCE"||weapon&&Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)>96;
   let applied=false;
   const onDamage=amount=>{
     if(!(amount>0))return;
@@ -98,9 +108,9 @@ function survivorMobStrike(game,enemy,row,random,area=false){
     if(key==="NPC_BLOODDRAIN"||key==="NPC_ENERGYDRAIN")enemy.hp=Math.min(enemy.maxHp,enemy.hp+amount);
   };
   const split={element,applied:false};
-  const incoming=weapon&&defender?.complete?survivorIncomingPhysicalSplit(game,mob,stats,raw,damage,split):damage;
+  const incoming=weapon&&key!=="LK_SPIRALPIERCE"&&defender?.complete?survivorIncomingPhysicalSplit(game,mob,stats,raw,damage,split):damage;
   for(let i=0;i<hits&&!game.player.dead;i++)
-    game.hurtPlayer(incoming,enemy,false,element,false,ranged,area,kind==="magic"?(area?"magic":"singleMagic"):kind,false,onDamage,split.applied);
+    game.hurtPlayer(incoming,enemy,false,element,false,ranged,area,key==="LK_SPIRALPIERCE"?"misc":kind==="magic"?(area?"magic":"singleMagic"):kind,key==="WZ_FIREPILLAR",onDamage,split.applied);
 }
 // Owner coordinates are fixed when a trap is laid. Use the hunter trap
 // registry so Remove Trap and Spring Trap can disarm it before a pulse.
@@ -108,12 +118,12 @@ function survivorMobTrap(game,enemy,row,random){
   const ox=enemy.x,oy=enemy.y;
   const x=ox+32*(Math.floor(random()*5)-2),y=oy+32*(Math.floor(random()*5)-2);
   if(game.walk&&(!game.walk.walkable(x,y)||!game.walk.lineClear(ox,oy,x,y)))return;
-  const traps=game.survivorHunterTraps??=[];
+  const traps=row.key==="WZ_FIREPILLAR"?(game.mobFirePillars??=[]):(game.survivorHunterTraps??=[]);
   if(traps.some(t=>t.end>game.time&&Math.hypot(t.x-x,t.y-y)<16))return;
   const trap={x,y,end:game.time+row.duration/1000,hostile:true};
   traps.push(trap);
   const pulse=()=>{
-    const list=game.survivorHunterTraps,index=list?.indexOf(trap)??-1;
+    const list=row.key==="WZ_FIREPILLAR"?game.mobFirePillars:game.survivorHunterTraps,index=list?.indexOf(trap)??-1;
     if(index<0)return;
     const p=game.player;
     const active=!trap.survivorDisarmed&&!p.dead&&!enemy.dead&&!enemy.removed&&
@@ -139,6 +149,9 @@ function survivorMobResolve(game,enemy,row,target,point,random){
   const alive=()=>!enemy.dead&&!enemy.removed&&!game.player.dead&&game.state!=="over";
   const inside=(x,y,r)=>Math.hypot(game.player.x-x,game.player.y-y)<=r;
   switch(key){
+    case "NPC_CHANGEWIND":case "NPC_CHANGEGROUND":case "NPC_CHANGEFIRE":case "NPC_CHANGEWATER":
+      enemy.mobElement={element:row.element,level:1,until:now+duration/1000};return;
+    case "WZ_FIREPILLAR":return survivorMobTrap(game,enemy,row,random);
     case "NPC_POWERUP":enemy.survivorMvpPowerUntil=now+duration/1000;return;
     case "NPC_WIDESIGHT":enemy.mobSight=enemy.mobsightWideUntil=now+duration/1000;survivorMobReveal(game,enemy);return;
     case "NPC_CHEAL":{
@@ -221,7 +234,13 @@ function survivorMobResolve(game,enemy,row,target,point,random){
         if(!alive())return;
         const dx=(game.player.x-x)/32,dy=(game.player.y-y)/32;
         if(bands.some(([cy,w,h,cx=0])=>Math.abs(dx-cx)<=w/2&&Math.abs(dy-cy)<=h/2)&&
-           (!game.walk||game.walk.lineClear(x,y,game.player.x,game.player.y)))survivorMobStrike(game,enemy,row,random,true);
+           (!game.walk||game.walk.lineClear(x,y,game.player.x,game.player.y))){
+          if(key==="NPC_POISON_BUSTER"){
+            if(!(game.survivorPlayerStatuses?.poison>game.time))return;
+            game.survivorPlayerStatuses.poison=0;
+          }
+          survivorMobStrike(game,enemy,row,random,true,Math.max(Math.abs(dx),Math.abs(dy))>=row.area-.5);
+        }
       };
       const interval=key==="NPC_CLOUD_KILL"?.5:key==="NPC_EVILLAND"?1:["WZ_STORMGUST","NPC_STORMGUST2"].includes(key)?.45:0;
       pulse();
@@ -257,9 +276,10 @@ function survivorMobTurn(game,enemy,distance,inReach,random=ge){
     const lowHP=row.state==="angry"&&inReach&&condition==="myhpltmaxrate";
     if(row.state!==state&&row.state!==alt&&!lowHP&&!walking&&!idleTarget&&
        !(row.state==="idle"&&(reacting||key==="NPC_SELFDESTRUCTION")))continue;
-    const rollKey=key==="WZ_JUPITEL"?key+row.level:key;
+    const rollKey=key==="WZ_JUPITEL"||key==="MG_FIREBALL"?key+row.level:key;
     if(ready[key]>now||attempted.has(rollKey))continue;
-    if(key!=="NPC_PROVOCATION"&&row.kind!=="trap"&&row.target!=="self"&&row.target!=="friend"&&(distance>enemy.def.radius+32*row.range||game.walk&&!game.walk.lineClear(enemy.x,enemy.y,game.player.x,game.player.y)))continue;
+    if(key!=="NPC_PROVOCATION"&&row.kind!=="trap"&&key!=="WZ_FIREPILLAR"&&row.target!=="self"&&row.target!=="friend"&&(distance>enemy.def.radius+32*row.range||game.walk&&!game.walk.lineClear(enemy.x,enemy.y,game.player.x,game.player.y)))continue;
+    if(key==="NPC_POISON_BUSTER"&&!(game.survivorPlayerStatuses?.poison>now))continue;
     if(condition==="myhpltmaxrate"&&enemy.hp*100>=enemy.maxHp*Number(threshold))continue;
     if(condition==="groundattacked"&&!(enemy.mobGroundAt>=now-1))continue;
     if(condition==="attackpcge"&&!enemy.mobAttacked)continue;

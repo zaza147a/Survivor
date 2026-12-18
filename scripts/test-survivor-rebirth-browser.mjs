@@ -832,8 +832,8 @@ try{
      console.log("OFFLINE",...args,JSON.stringify(result));
      assert.equal(result.count+result.remaining,144*args[1]);
      if(args[2]===5){
-       assert.equal(result.bossCount,100);
-       assert.equal(result.guarantees,97);
+       assert.equal(result.bossCount,112);
+       assert.equal(result.guarantees,109);
      }
      if(args[2]===4){
        await open();
