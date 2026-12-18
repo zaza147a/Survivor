@@ -41,11 +41,88 @@ const f=()=>{
  go.onclick=()=>request(item,current,current+1,1);
  auto.onclick=()=>request(item,current,goal,limit);
 };
-const g=()=>{if(i){m();f()}};
+// Use the smith's existing list, selection, confirmation and wallet refresh.
+let smithMode="refine";
+const smithTabs=xo("smith-tabs");
+function smithCandidates(){
+ const worn=Zm();
+ return t.inventory.filter(item=>{
+   if(!Lo(t,item)||worn.has(item.uid))return false;
+   const plan=capsulePlan(item);
+   return plan&&(smithMode==="grade"?plan.grade:plan.target);
+ });
+}
+function smithUpgradeDetail(){
+ const box=xo("smith-detail"),go=xo("smith-go"),item=r(s);
+ const grading=smithMode==="grade",title=grading?"評級":"LT 改造";
+ const wallet=Pt(),stock=grading?(wallet.zeny??0):(wallet.capsuleState?.bag?.[1001256]??0);
+ const balance=grading?stock.toLocaleString()+" Zeny":"伊美樂心臟能量碎片 × "+stock;
+ const note=grading?"限可評級的五級武器與二級防具。每次提升一階，保留精煉。":"每件消耗 1 顆碎片。保留精煉、卡片、詞條與保護狀態。";
+ const plan=item&&capsulePlan(item);
+ go.disabled=true;go.onclick=null;go.textContent=title;
+ const ladder=grading?'<div class="ref-ladder grade-steps">'+capsuleGrades.slice(1).map((rank,j)=>{
+   const done=j<capsuleGrades.indexOf(item?.equipmentGrade??"");
+   return '<span class="'+(done?'done':rank===plan?.grade?'next':'')+'">'+rank+' 階<b>'+capsuleCosts[j]/10000+' 萬</b></span>';
+ }).join("")+'</div>':"";
+ if(!plan||grading!==!!plan.grade){
+   box.innerHTML=n+'<div class="empty-note">請選擇要'+title+'的裝備</div>'+ladder+
+    '<div class="smith-plan"><b>持有 '+balance+'</b><small>請先卸下裝備。'+note+'</small></div>';
+   return;
+ }
+ const cost=plan.cost??1,ok=Number.isSafeInteger(stock)&&stock>=cost;
+ const change=grading?(item.equipmentGrade??"無")+"階 → "+plan.grade+" 階":plan.target.name+" · "+plan.target.slot+" · Lv."+plan.target.level;
+ const target=plan.target?.id??item.itemId;
+ const warning=plan.grade==="D"&&item.itemId===460133?"本階只有 SP 效果，目前無可用加成。":"";
+ go.textContent=grading?"升至 "+plan.grade+" 階":"LT 改造";
+ box.innerHTML='<div class="eq-item"><img class="big" src="'+Ee(item.itemId)+'"><div class="eq-info"><b>'+Ns(ea(item))+'</b>'+u(item)+
+   '<div class="base-stats">'+Ns(change)+'</div></div></div>'+n+ladder+
+   '<div class="ref-ore sel">'+(grading?'':'<img src="assets/capsule/1001256.png">')+
+   '<span class="cand-info"><b>'+(grading?cost.toLocaleString()+' Zeny':'伊美樂心臟能量碎片 × 1')+'</b><small>持有 '+balance+
+   (ok?'':' · 不足')+'</small></span><span class="pct">100%</span></div>'+
+   '<div class="smith-plan"><small>'+note+'</small>'+(warning?'<div class="ref-warn">'+warning+'</div>':'')+
+   '<details><summary>查看'+title+'後的裝備效果</summary><ul>'+survivorCapsuleDescription(target)+
+   (grading&&[400980,510192].includes(target)?frontierGradeText({...item,equipmentGrade:plan.grade}):'')+'</ul></details></div>';
+ go.disabled=!ok;
+ const uid=item.uid,snapshot=JSON.stringify(item),mode=smithMode;
+ go.onclick=()=>ga(title,Ns(ea(item))+"<br>"+Ns(plan.label)+"<br>"+warning,"確認"+title,()=>{
+   if(!i||mode!==smithMode||s!==uid)return;
+   try{
+     const current=Pt(),source=current.inventory.find(x=>x.uid===uid);
+     if(!source||!Lo(t,source)||snapshot!==JSON.stringify(source))throw Error("裝備已變更，請重新選擇");
+     capsuleSave(capsuleUpgrade(current,uid,Zm()));
+     const saved=Pt().inventory.find(x=>x.uid===uid);
+     if(saved?.itemId!==target||(grading&&saved.equipmentGrade!==plan.grade))throw Error("請確認裝備儲存狀態");
+     n='<div role="status" class="ref-result ok">'+title+'成功 · '+Ns(change)+'</div>';
+     H.ui("bs_refinesuccess",.6);
+   }catch(err){n='<div role="status" class="ref-result fail">'+Ns(err.message)+'</div>'}
+   t=st(a);g();
+ });
+}
+for(const tab of smithTabs.querySelectorAll("button")){
+ const active=tab.dataset.mode===smithMode;
+ tab.classList.toggle("active",active);tab.setAttribute("aria-pressed",String(active));
+ tab.onclick=()=>{
+   if(!i||smithMode===tab.dataset.mode)return;
+   smithMode=tab.dataset.mode;
+   for(const el of smithTabs.querySelectorAll("button")){
+     el.classList.toggle("active",el===tab);el.setAttribute("aria-pressed",String(el===tab));
+   }
+   t=st(a);L$="all";n="";protect=true;goal=20;
+   s=smithMode==="refine"?j$.get(a):null;
+   g();
+ };
+}
+
+const g=()=>{
+ if(!i)return;
+ if(s&&!h().some(item=>item.uid===s))s=null;
+ m();
+ if(smithMode==="refine")f();else smithUpgradeDetail();
+};
 function request(item,start,target,max){
  const guard=protect,uid=item.uid;
  const run=()=>{
-  if(!i||s!==uid)return;
+  if(!i||smithMode!=="refine"||s!==uid)return;
   t=st(a);
   const selected=r(uid);
   if(!selected||!h().includes(selected)||selected.itemId!==item.itemId||(selected.refine??0)!==start)return g();

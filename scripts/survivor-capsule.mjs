@@ -1076,47 +1076,6 @@ export function capsuleUpgrade(wallet,uid,worn){
   }
   return next;
 }
-function capsuleWorkshop(root,perform){
-  root.innerHTML='<summary style="cursor:pointer;font-weight:700">裝備評級與 LT 改造</summary><small>成功率 100% · 請先卸下裝備。保留精煉、卡片、詞條與保護。僅開放支援評級的五級武器與二級防具。</small><div></div><select aria-label="選擇要提升的裝備"></select><p></p><button>確認提升</button><details><summary>查看提升後的裝備說明</summary><small></small></details>';
-  const pick=root.querySelector("select"),button=root.querySelector("button"),preview=root.querySelector("p");
-  let snapshot;
-  function refresh(){
-    const w=Pt(),old=pick.value,worn=Zm();
-    root.querySelector("div").textContent=(w.zeny??0).toLocaleString()+" Zeny · 碎片 "+(w.capsuleState?.bag?.[1001256]??0)+" 顆";
-    pick.replaceChildren(new Option("選擇未裝備的物品",""));
-    for(const it of w.inventory){
-      if(worn.has(it.uid)||!capsulePlan(it))continue;
-      const name=[...baseGear,...ltGear].find(g=>g.id===it.itemId)?.name??({400980:"邊界符文冠冕",510192:"邊界深淵匕首"})[it.itemId];
-      pick.add(new Option("+"+(it.refine??0)+" "+name+" "+(it.equipmentGrade??"")+" · 卡片 "+(it.cards.filter(Boolean).join("/")||"無")+" · "+String(it.uid).slice(-6),it.uid));
-    }
-    pick.value=old;
-    if(pick.selectedIndex<0)pick.selectedIndex=0;
-    const it=w.inventory.find(x=>String(x.uid)===pick.value),plan=it&&capsulePlan(it);
-    snapshot=JSON.stringify(it);
-    preview.textContent=plan?(plan.label+(plan.grade==="D"&&it.itemId===460133?"（本階只有 SP 效果，暫無加成）":"")):(pick.length===1?"目前沒有可提升的未裝備物品":"");
-    button.disabled=!plan;
-    const info=root.querySelector("details small");
-    info.textContent=plan?capsuleNotes[plan.target?.id??it.itemId]:"";
-    if(plan?.grade&&[510192,400980].includes(it.itemId)){
-      const line=document.createElement("ul");
-      line.innerHTML=frontierGradeText({...it,equipmentGrade:plan.grade});info.append(line);
-    }
-  }
-  pick.onchange=refresh;
-  button.onclick=()=>perform(()=>{
-    const uid=Pt().inventory.find(x=>String(x.uid)===pick.value)?.uid;
-    if(!confirm(pick.selectedOptions[0].text+"\n"+preview.textContent+"，確定執行？"))return "";
-    const w=Pt(),item=w.inventory.find(x=>x.uid===uid);
-    if(!item||snapshot!==JSON.stringify(item))throw Error("裝備已變更，請重新選擇");
-    const next=capsuleUpgrade(w,uid,Zm());
-    capsuleSave(next);
-    const out=next.inventory.find(x=>x.uid===uid),saved=Pt().inventory.find(x=>x.uid===uid);
-    if(out.itemId!==saved?.itemId||out.equipmentGrade!==saved.equipmentGrade)throw Error("請重新確認裝備儲存狀態");
-    return "成功 · "+capsulePlan(item).label;
-  });
-  return refresh;
-}
-
 function capsuleTown(){
   const existing=document.getElementById("mvp-machine");
   if(existing?.open)return;
@@ -1138,8 +1097,8 @@ function capsuleTown(){
   <small>每抽消耗 1 顆。換獎不清空保底，中獎即重置。特殊裝備不分稀有度，自動上鎖且不會自動販售。</small>
   <div data-actions style="display:flex;justify-content:space-between"></div>
   <div role="status" style="color:#7c4600;font-weight:bold"></div>
-  <hr><details data-workshop></details><hr><strong>補給袋 · 點選備用，再點取消</strong>
-  <div data-bag></div><small>勾選後每場單人遠征各消耗 1 件，直到取消或用完。掉寶道具二選一。離線每場另扣經驗書和掉寶糖。<hr>材料 · 每次 LT 改造消耗 1 顆碎片，副獎無保底</small><div data-material></div><hr><strong>號碼球收藏</strong><div data-balls></div>`;
+  <hr><strong>補給袋 · 點選備用，再點取消</strong>
+  <div data-bag></div><small>勾選後每場單人遠征各消耗 1 件，直到取消或用完。掉寶道具二選一。離線每場另扣經驗書和掉寶糖。<hr>材料 · 到忽克連的「LT 改造」分頁使用碎片，每件消耗 1 顆，副獎無保底</small><div data-material></div><hr><strong>號碼球收藏</strong><div data-balls></div>`;
   const el=q=>panel.querySelector(q), select=el("select"), status=el('[role=status]');
   const grouped=new Map();
   select.add(new Option("請選擇頭獎",""));
@@ -1164,10 +1123,8 @@ function capsuleTown(){
     el("[data-actions]").append(b);
     return [n,b];
   });
-  const updateWorkshop=capsuleWorkshop(el("[data-workshop]"),perform);
   const effects={exp:"Base、Job 經驗 ×2",drop:"裝備、卡片 ×2",gum:"裝備、卡片 ×3",power:"全階級物傷、MATK +5%，HP 上限 −3%",life:"每 5 秒回復 5% HP，狂怒時無效"};
   function refresh(){
-    updateWorkshop();
     const wallet=Pt(),state=wallet.capsuleState??{}, n=wallet.mvpCapsules??0;
     const item=select.value==="1001256"?{id:1001256}:baseGear.find(r=>r.id===Number(select.value));
     el("[data-count]").textContent="持有 "+n+" 顆 · 距保底 "+(150-(state.misses??0))+" 抽";

@@ -80,6 +80,7 @@ export const expeditionQA = {
     }
     capsuleTown();
   },
+  smith(){WU(js()[0].id,()=>{})},
   workshop(){
     const ring=Lh(2936,1);
     Yo({...beforeMachine,zeny:190000000,inventory:[...beforeMachine.inventory,{...ring,safe:true}],mvpCapsules:1,capsuleState:{misses:149}});
@@ -447,21 +448,42 @@ export const expeditionQA = {
     const ringUid=await page.evaluate(()=>window.expeditionQA.workshop());
     await select.selectOption("1001256");
     await panel.locator("[data-actions] button").first().click();
-    const workshop=panel.locator("[data-workshop]");
-    await workshop.locator("summary").first().click();
-    await workshop.locator("select").selectOption(String(ringUid));
-    assert.match(await workshop.locator("p").innerText(),/恢復之戒-LT/);
-    for(let n=0;n<5;n++){
-      page.once("dialog",d=>d.accept());
-      await workshop.locator("button").click();
-      assert.match(await panel.locator("[role=status]").innerText(),/成功/);
+    assert.equal(await panel.locator("[data-workshop]").count(),0);
+    await panel.locator("[data-close]").click();
+    await panel.waitFor({state:"detached"});
+    await page.evaluate(()=>window.expeditionQA.smith());
+    const tabs=page.locator("#smith-tabs"),go=page.locator("#smith-go");
+    const item=page.locator('#smith-list [data-uid="'+ringUid+'"]');
+    const tab=mode=>tabs.locator('[data-mode="'+mode+'"]');
+    assert.deepEqual(await tabs.locator("button").allTextContents(),["精煉","評級","LT 改造"]);
+    assert.equal(await tab("refine").getAttribute("aria-pressed"),"true");
+    await tab("grade").click();assert.equal(await item.count(),0);
+    await tab("lt").click();await item.click();
+    assert.match(await page.locator("#smith-detail").innerText(),/恢復之戒-LT/);
+    await go.click();await page.locator("#npc-options button").first().click();
+    assert.equal((await page.evaluate(()=>window.expeditionQA.recycleState())).capsuleState.bag[1001256],1);
+    for(let step=0;step<5;step++){
+      if(step===1){
+        assert.equal(await item.count(),0);
+        await tab("grade").click();await item.click();
+      }
+      await go.click();
+      await page.locator("#npc-options button.primary").click();
+      assert.match(await page.locator("#smith-detail [role=status]").innerText(),/成功/);
     }
+    assert.equal(await item.count(),0);
+    await tab("refine").click();await item.click();
+    assert.equal(await page.locator("#smith-target").count(),1);
+    await page.locator("#smith-close").click();
+    await page.evaluate(()=>window.expeditionQA.smith());
+    assert.equal(await tab("refine").getAttribute("aria-pressed"),"true");
+    assert.equal(await tabs.count(),1);
+    await page.locator("#smith-close").click();
+    console.log("SMITH_TABS_OK");
     const upgraded=await page.evaluate(()=>window.expeditionQA.recycleState());
     const ring=upgraded.inventory.find(x=>x.uid===ringUid);
     assert.ok(ring.safe&&ring.itemId===490818&&ring.equipmentGrade==="A");
     assert.equal(upgraded.zeny,0);assert.equal(upgraded.capsuleState.bag[1001256],0);
-    await panel.locator("[data-close]").click();
-    await panel.waitFor({state:"detached"});
     await page.evaluate(()=>window.expeditionQA.openRecycler(true));
     const recycler=page.locator("#sealed-shop");
     const field=recycler.locator("input");

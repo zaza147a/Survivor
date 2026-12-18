@@ -3128,6 +3128,11 @@ const mb={[Ut.phracon]:"武器等級 1 專用",[Ut.emveretarcon]:"武器等級 2
     panel = (ROOT / "scripts/survivor-smith.js").read_text(encoding="utf-8")
     chooser=replace_once(smith[:left], 's=null,n="",o=!1,i=!0', 's=null,n="",i=!0')
     chooser=replace_once(chooser, 'j$.set(a,s),n="",o=!1,g()', 'j$.set(a,s),n="",protect=true,goal=20,g()')
+    chooser=replace_once(chooser, 'h=()=>{const M=nu(t);','h=()=>{if(smithMode!=="refine")return smithCandidates();const M=nu(t);')
+    chooser=replace_once(chooser, 'j$.set(a,s),n=""', 'smithMode==="refine"&&j$.set(a,s),n=""')
+    chooser=replace_once(chooser, 'L$=T.dataset.f,m()', 'L$=T.dataset.f,s=null,n="",g()')
+    chooser=replace_once(chooser, 'Ns(j)', 'Ns(j+(T.equipmentGrade?" · "+T.equipmentGrade+" 階":""))')
+    chooser=replace_once(chooser, 'd("No tienes nada que se pueda refinar.")','smithMode==="refine"?d("No tienes nada que se pueda refinar."):smithMode==="grade"?"沒有可評級的未裝備物品":"沒有可改造的未裝備物品"')
     source = source[:smith_start]+chooser+';\n'+panel+smith[right:]+source[smith_end:]
     source = replace_section(source, 'function D_(a,rate){', 'const bw=', '')
     source = replace_once(source,'refine:D_.toString()', 'refine:runSmithBatch.toString()')
@@ -3776,6 +3781,7 @@ for (const [id, node] of Object.entries(Js)) {
     start = html.index('<!-- el Bibliotecario (wiki.ts)')
     end = html.index('<div id="smith"', start)
     html = html[:start] + html[end:]
+    html = replace_once(html, '<div class="ro-body smith-body">', '<div class="tabs" id="smith-tabs" role="group" aria-label="忽克連服務"><button class="tab-btn active" data-mode="refine">精煉</button><button class="tab-btn" data-mode="grade">評級</button><button class="tab-btn" data-mode="lt">LT 改造</button></div><div class="ro-body smith-body">')
     html = replace_once(html, '<button class="sp-news-btn" id="wiki-btn" type="button">Wiki</button>',
                         '<a class="sp-news-btn sp-dl-btn" id="wiki-btn" href="./wiki.html" target="_blank" rel="noopener">Wiki</a>')
     html = html.replace('>Novedades<', '>最新消息<')
@@ -3806,6 +3812,12 @@ for (const [id, node] of Object.entries(Js)) {
 .sv-detail b{white-space:nowrap;color:#1b52a8;font-variant-numeric:tabular-nums}.sv-detail b.negative{color:#ad3528}
         .sp-logo-name, .brand-name { text-transform:none; }
         .sp-logo-name span, body.sp-backdrop #charselect .brand-name span { font-family:Georgia,serif; }
+        #smith-tabs{margin:8px 12px 0;width:auto;flex-wrap:nowrap;flex-shrink:0}
+        #smith-tabs button{flex:1;padding:6px 3px;white-space:nowrap}
+        #smith-detail .grade-steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+        #smith-detail .grade-steps b{white-space:nowrap;font-size:11px}
+        #smith-detail summary{cursor:pointer;color:#2359bf;font-weight:bold}
+        #smith-detail details ul{padding-left:18px;line-height:1.6}
         .smith-plan{display:grid;gap:7px;background:#f2f6ff;border:1px solid #cad9f7;border-radius:10px;padding:10px;margin:8px 0}
         .smith-plan label{display:flex;align-items:center;gap:4px;font-weight:700;color:#244986}
         .smith-plan small{color:#485f89;line-height:1.5}
