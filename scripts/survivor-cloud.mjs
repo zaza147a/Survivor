@@ -3,18 +3,43 @@ export class CloudConflict extends Error {
   constructor(){super("雲端已有較新版本。自動同步已暫停，請重新比對兩份存檔。");}
 }
 
-export function cloudClient({url,key},sessionStorage,request=fetch){
+export function cloudClient({url,key},storage,request=fetch,{legacy,locks=globalThis.navigator?.locks,onInvalidated=()=>{}}={}){
   const base=new URL(url);
   if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(base.origin)||!/^sb_publishable_[\w-]+$/.test(key))
     throw Error("雲端服務設定不正確");
   const sessionKey="survivor-cloud.session."+base.host;
-  let session=null;
-  try{session=JSON.parse(sessionStorage.getItem(sessionKey))}catch{}
-  function remember(next){
-    session=next;
-    if(!next)sessionStorage.removeItem(sessionKey);
-    else sessionStorage.setItem(sessionKey,JSON.stringify(next));
+  // A login is shared by tabs on this origin. Never adopt a different login
+  // inside a running game, even when it belongs to the same username.
+  function readSession(raw){
+    try{
+      const s=JSON.parse(raw);
+      if(s?.id&&typeof s.email==="string"&&s.access&&s.refresh)return s;
+    }catch{}
+    return null;
   }
+  function saved(){return readSession(storage.getItem(sessionKey))}
+  let session=saved();
+  if(legacy){
+    const prior=readSession(legacy.getItem(sessionKey));
+    if(prior&&storage.getItem(sessionKey)===null){
+      session={...prior,login:crypto.randomUUID()};
+      storage.setItem(sessionKey,JSON.stringify(session));
+    }
+    legacy.removeItem(sessionKey);
+  }
+  function remember(next){
+    // Retain a null marker so an older open tab cannot resurrect a logout.
+    storage.setItem(sessionKey,JSON.stringify(next));
+    session=next;
+  }
+  function updateSession(){
+    if(!session)return;
+    const current=saved();
+    if(current?.id===session.id&&current.login===session.login){session=current;return}
+    session=null;
+    onInvalidated();
+  }
+  const locked=fn=>locks?locks.request(sessionKey,fn):fn();
   async function call(path,{method="GET",body,token,returnRow=false}={}){
     const headers={apikey:key};
     if(body)headers["Content-Type"]="application/json";
@@ -24,6 +49,8 @@ export function cloudClient({url,key},sessionStorage,request=fetch){
       cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(15000)});
     const data=response.status===204?null:await response.json().catch(()=>null);
     if(!response.ok){
+      if(path.endsWith("grant_type=refresh_token")&&[400,401,403].includes(response.status))
+        throw Object.assign(Error("登入已失效，請重新登入。"),{expired:true});
       if(response.status===409||data?.code==="40001")throw new CloudConflict();
       if(response.status===429)throw Error("請求過於頻繁，請稍後再試。");
       if(["user_already_exists","email_exists"].includes(data?.error_code))throw Error("帳號已被使用，請更換帳號或直接登入。");
@@ -34,27 +61,44 @@ export function cloudClient({url,key},sessionStorage,request=fetch){
     }
     return data;
   }
-  function accept(data){
+  function accept(data,login=crypto.randomUUID()){
     if(!data?.access_token||!data.refresh_token||!data.user?.id)throw Error("請重新登入。");
-    remember({id:data.user.id,email:data.user.email,access:data.access_token,
+    remember({login,id:data.user.id,email:data.user.email,access:data.access_token,
       refresh:data.refresh_token,expires:Date.now()+data.expires_in*1000});
   }
   async function access(){
+    updateSession();
     if(!session)throw Error("請先登入。");
-    if(!(session.expires>Date.now()+60000)){
-      const previous=session;
-      const data=await call("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:previous.refresh}});
-      if(previous!==session||data?.user?.id!==previous.id)throw Error("登入狀態已變更。");
-      accept(data);
-    }
-    return session.access;
+    if(session.expires>Date.now()+60000)return session.access;
+    return locked(async()=>{
+      updateSession();
+      if(!session)throw Error("請重新登入。");
+      if(session.expires>Date.now()+60000)return session.access;
+      const {id,login,refresh}=session;
+      let data;
+      try{
+        data=await call("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:refresh}});
+      }catch(error){
+        updateSession();
+        if(error.expired&&session?.login===login&&session?.refresh===refresh){
+          remember(null);
+          onInvalidated();
+        }
+        throw error;
+      }
+      updateSession();
+      if(!session||session.login!==login||session.refresh!==refresh||data?.user?.id!==id)
+        throw Error("登入狀態已變更。");
+      accept(data,login);
+      return session.access;
+    });
   }
   let refreshing;
   function token(){
     return refreshing??=access().finally(()=>{refreshing=null});
   }
   return {
-    token,
+    token,sessionKey,updateSession,
     async direct(recipient,message){
       return call("/rest/v1/rpc/survivor_direct",{method:"POST",token:await token(),body:{recipient,message}});
     },
@@ -70,12 +114,16 @@ export function cloudClient({url,key},sessionStorage,request=fetch){
       const result=await call(register?"/auth/v1/signup":"/auth/v1/token?grant_type=password",
         {method:"POST",body:{email,password}});
       if(register&&!result?.access_token)throw Error("註冊未完成，請確認帳號或稍後再試。");
-      accept(result);
+      await locked(()=>accept(result));
       return true;
     },
     async logout(){
-      const token=session?.access;
-      remember(null);
+      const token=await locked(()=>{
+        updateSession();
+        const access=session?.access;
+        if(session)remember(null);
+        return access;
+      });
       if(token)await call("/auth/v1/logout?scope=local",{method:"POST",token});
     },
     async read(metadataOnly=false){
@@ -281,7 +329,14 @@ export function backupSchedule(run,busy,clock=globalThis){
 export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
   const el=id=>document.getElementById("cloud-"+id);
   const dialog=document.getElementById("save-cloud"),form=el("auth"),status=el("status");
-  const client=cloudClient(config,sessionStorage);
+  const client=cloudClient(config,localStorage,fetch,{legacy:sessionStorage,onInvalidated(){
+    schedule.cancel();
+    clearTimeout(recheckTimer);
+    otherTab=false;
+    sync.pause();
+    tell("登入已失效或其他分頁已登出，請重新登入。",true);
+    render();
+  }});
   const sync=cloudSync(client,localStorage,saveApi);
   let loading=false,otherTab=false,recheckTimer;
   const tabWarning="另一個分頁或遊戲視窗已修改存檔。請只保留要繼續玩的視窗，再按「重新比對」。";
@@ -477,6 +532,10 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
     task(()=>compare(false));
   }
   window.addEventListener("storage",event=>{
+    if(event.storageArea===localStorage&&(event.key===null||event.key===client.sessionKey)){
+      client.updateSession();
+      return;
+    }
     if(!client.account||event.storageArea!==localStorage||
        (event.key!==null&&!saveApi.isSoloSaveKey(localStorage,event.key)))return;
     // A restore removes and rewrites multiple keys before events are delivered.

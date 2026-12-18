@@ -387,6 +387,60 @@ test("username signup, session refresh, stale PATCH, credential exclusion and lo
   assert.throws(()=>cloudClient({...config,key:"sb_secret_example"},store));
 });
 
+test("persistent sessions rotate once across tabs and logout survives an old tab",async()=>{
+  const device=storage("甲"),legacy=storage(),oldTab=storage();
+  const config={url:"https://qa.supabase.co",key:"sb_publishable_qa"};
+  const key="survivor-cloud.session.qa.supabase.co";
+  const original=JSON.stringify({id:"qa",email:"qa@players.survivor.invalid",access:"old",refresh:"rotate",expires:1});
+  legacy.setItem(key,original);oldTab.setItem(key,original);
+  let refresh=0,queue=Promise.resolve(),invalidated=0;
+  const locks={request:(key,fn)=>queue=queue.then(fn)};
+  const request=async(url,opts)=>{
+    if(url.includes("/logout"))return new Response(null,{status:204});
+    refresh++;
+    assert.equal(JSON.parse(opts.body).refresh_token,"rotate");
+    return Response.json({user:{id:"qa",email:"qa@players.survivor.invalid"},access_token:"next-access",refresh_token:"next-refresh",expires_in:3600});
+  };
+  const first=cloudClient(config,device,request,{legacy,locks});
+  assert.equal(legacy.getItem(key),null);
+  const second=cloudClient(config,device,request,{locks,onInvalidated:()=>invalidated++});
+  assert.deepEqual(await Promise.all([first.token(),second.token()]),["next-access","next-access"]);
+  assert.equal(refresh,1);
+  assert.doesNotMatch(saves.exportSoloSave(device),/next-access|next-refresh/);
+  await first.logout();
+  await assert.rejects(second.token(),/登入/);
+  assert.equal(invalidated,1);
+  assert.equal(cloudClient(config,device,request,{legacy:oldTab}).account,null);
+  assert.equal(oldTab.getItem(key),null);
+});
+test("transient network errors retain the login, revoked refresh tokens remove it",async()=>{
+  const device=storage(),config={url:"https://qa.supabase.co",key:"sb_publishable_qa"};
+  let status=503;
+  const request=async url=>url.includes("password")?Response.json({user:{id:"qa",email:"qa@players.survivor.invalid"},access_token:"one",refresh_token:"two",expires_in:1}):Response.json({},{status});
+  const client=cloudClient(config,device,request);
+  await client.authenticate("tester","test-password",false);
+  await assert.rejects(client.token());
+  const restart=cloudClient(config,device,request);
+  assert.equal(restart.account.id,"qa");
+  status=400;
+  await assert.rejects(restart.token(),/失效/);
+  assert.equal(cloudClient(config,device,request).account,null);
+});
+test("a different account in another tab cannot receive the original player's upload",async()=>{
+  const device=storage(),config={url:"https://qa.supabase.co",key:"sb_publishable_qa"};
+  const request=async(url,opts)=>{
+    assert.ok(url.includes("password"));
+    const {email}=JSON.parse(opts.body);
+    return Response.json({user:{id:email,email},access_token:"one",refresh_token:"two",expires_in:3600});
+  };
+  const first=cloudClient(config,device,request);
+  await first.authenticate("test1","test-password",false);
+  const second=cloudClient(config,device,request);
+  await second.authenticate("test2","test-password",false);
+  await assert.rejects(first.write({},1),/登入/);
+  assert.equal(first.account,null);
+  assert.equal(cloudClient(config,device,request).account.username,"test2");
+});
 test("party launch requires exactly the accepted players",()=>{
   const roster=new Set([1,2]);
   const list=(...ids)=>ids.map(mid=>({mid}));
