@@ -414,6 +414,10 @@ function survivorChooseWaveMonster(game,pool){
         for kind, detail in reasons.items():
             label = kind + "未開放"
             capsule_info[key][0] += f"。〔{label}〕{detail}"
+    lt_gear = json.loads(catalog.split("ltGear = Object.freeze(")[1].split(");")[0])
+    lt_info = json.loads((capsule_dir / "survivor-lt-info.json").read_text())
+    assert set(lt_info) == {str(item["id"]) for item in lt_gear}
+    capsule_info.update(lt_info)
     locations = {"頭上":"Head_Top", "頭中":"Head_Mid", "頭下":"Head_Low", "披肩":"Garment",
                  "盾牌":"Left_Hand", "靴子":"Shoes", "鎧甲":"Armor", "飾品":"Both_Accessory",
                  "飾品(左)":"Left_Accessory", "飾品(右)":"Right_Accessory"}
@@ -423,7 +427,7 @@ function survivorChooseWaveMonster(game,pool){
         assert str(item["id"]) not in capsule_info
         capsule_info[str(item["id"])] = [item["note"], item["weight"], 0]
     locations["短劍"] = "Right_Hand"
-    for item in prizes + shadow_gear:
+    for item in prizes + lt_gear + shadow_gear:
         key = str(item["id"])
         loc = locations[item["slot"]]
         note, weight, mdef = capsule_info[key]
@@ -431,7 +435,7 @@ function survivorChooseWaveMonster(game,pool){
             AegisName="TW_Capsule_"+key, Slots=item["sockets"], Defense=item["defense"],
             ArmorLevel=item["armorLevel"] or 1, EquipLevelMin=item["level"] or 1,
             Locations={loc: True}, Weight=weight, MagicDefense=mdef,
-            Refineable=loc in ("Head_Top","Garment","Left_Hand","Shoes","Armor"))
+            Refineable=item["id"]==490818 or loc in ("Head_Top","Garment","Left_Hand","Shoes","Armor"))
     equipment["TW_Capsule_510192"].update(Type="Weapon", SubType="Dagger", Attack=150,
         MagicAttack=250, Range=1, WeaponLevel=5, Refineable=True)
     equipment["TW_Capsule_510192"].pop("ArmorLevel")
@@ -439,6 +443,8 @@ function survivorChooseWaveMonster(game,pool){
         equipment["TW_Capsule_"+str(item["id"])]["Jobs"] = {"Rogue":True}
     # Only register skills with a native cast path. Leave learned ranks untouched.
     for key, script in {
+        "420425": 'skill "SA_SPELLBREAKER",2;',
+        "460115": 'skill "AL_DECAGI",10; skill "WZ_QUAGMIRE",3;',
         "28502": 'skill "SA_SPELLBREAKER",2;',
         "460114": 'skill "AL_DECAGI",5; skill "WZ_QUAGMIRE",1;',
         "480149": 'skill "MO_CALLSPIRITS",5;',
@@ -501,7 +507,7 @@ function survivorChooseWaveMonster(game,pool){
         source = replace_once(source, 'Ao(t,' + item + ')?"":`<div class="error">${d("Tu job no puede usar este objeto.")}',
                               'Ao(t,' + item + ')?"":`<div class="error">${survivorEquipReason(t,' + item + ')}')
     source = replace_once(source, 'function au(a){return R5(a)}',
-                          'function au(a){const row=survivorOriginalEquipment[a?.id];return row&&!row.Refineable?null:R5(a)}')
+                          'function au(a){const row=survivorOriginalEquipment[a?.id];return a?.id===490818?"armor":row&&!row.Refineable?null:R5(a)}')
     source = replace_once(source, 'a.equipped[i]=e,i==="weapon"',
                           'survivorEquipHeadSlots(a,i,n),a.equipped[i]=e,i==="weapon"')
     source = replace_once(source, 'const i=n.inventory.find(r=>r.uid===n.equipped.weapon);n.equipped.shield&&Vo(i&&Ae[i.itemId])&&(delete n.equipped.shield,s=!0)',
@@ -792,6 +798,7 @@ function survivorRenewalLoadout(character){
   growth.hpRate*=1+(prize.hpRate??0)/100;
   if(prize.fixed)castHeal.fixedMs=prize.fixed;
   castHeal.fixedCastRate=Math.min(castHeal.fixedCastRate,1-(prize.fixedRate??0)/100);
+  castHeal.healOnly=prize.healOnly??0;castHeal.receivedHeal=prize.receivedHeal??0;
   castHeal.healRate+=(prize.heal??0)/100;
   for(const {inst} of equipped)survivorTraitRefine(traits,survivorOriginalEquipment[inst.itemId],inst.refine);
 
@@ -2357,7 +2364,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, '[...((O=Ae[s.id])==null?void 0:O.bonuses)??[],...ng(s.id,s.tier),...Vv(s.affixes)]', 'Vv(s.affixes)')
     # Inventory and hover cards share Ri with combat. The title already includes +N.
     source = replace_section(source, 'const e=wn(Ri({...a,affixes:[]}))', 'for(const s of a.cards)',
-                             'const e=[];if(capsuleNotes[a.itemId])e.push(survivorCapsuleDescription(a.itemId));if([400980,510192].includes(a.itemId)&&["A","B","C","D"].includes(a.equipmentGrade))e.push(frontierGradeText(a));for(const bonus of Ri(a))e.push(`<li class="bon-affix">✧ ${Tc(bonus.text(1))}</li>`);')
+                             'const e=[];if(capsuleNotes[a.itemId])e.push(survivorCapsuleDescription(a.itemId));if([400980,510192].includes(a.itemId)&&["A","B","C","D"].includes(a.equipmentGrade))e.push(frontierGradeText(a));else if(["A","B","C","D"].includes(a.equipmentGrade))e.push("<li>評級 "+a.equipmentGrade+"</li>");for(const bonus of Ri(a))e.push(`<li class="bon-affix">✧ ${Tc(bonus.text(1))}</li>`);')
     source = replace_once(source, ',o=[a.refine?d("Refinado +{n}: ×{m}",{n:a.refine,m:Qe(ed(a.refine),2)}):""].filter(Boolean)', '')
     source = replace_once(source, '${o.length?`<div class="muted">${o.join(" · ")}</div>`:""}', '')
     # Retire unused gear-score calculations and the old refine multiplier itself.
@@ -2372,7 +2379,7 @@ function survivorOriginalMvpBrain(enemy){
                           'const M=rollRenewalEquipmentQuality(ge);')
     # Older draws may have acquired a default quality through generic gear completion.
     source = replace_once(source, 'const n=Ae[s.itemId];if(!n||n.starter||s.tier&&BL(s.affixes)',
-        'const n=Ae[s.itemId];if(isCapsuleEquipment(s.itemId)){if("quality" in s||"affixes" in s||s.unid){delete s.quality;delete s.affixes;delete s.unid;t=!0}continue}if(!n||n.starter||s.tier&&BL(s.affixes)')
+        'const n=Ae[s.itemId];if(isCapsuleEquipment(s.itemId)){if(ltGear.some(g=>g.id===s.itemId))continue;if("quality" in s||"affixes" in s||s.unid){delete s.quality;delete s.affixes;delete s.unid;t=!0}continue}if(!n||n.starter||s.tier&&BL(s.affixes)')
     # Migrate old rolls when loading gear, including items with an existing tier.
     source = replace_once(source, 's.tier&&BL(s.affixes)', 's.tier&&survivorValidAffixes(s.affixes,s.quality??0)')
     source = 'import {renewalAffixStats as survivorValidateAffixes} from "./survivor-renewal-stats.mjs";\n' + source
@@ -3462,6 +3469,7 @@ try{
                           'stats.ext.renewalFury=rank;stats.critChance+=(75+25*rank)/1000;});if(weapon.id==="fury")capsuleCastBuff(game,"ifrit");')
     source = replace_once(source, "function survivorRenewalStats(game, stats) {", "function survivorRenewalStats(game, stats) { capsuleApplyBuffs(game,stats);capsuleProcStats(game,stats,traitBonuses);")
     source += "\nconst baseGear=" + json.dumps(prizes,ensure_ascii=False) + ";\n"
+    source += "const ltGear=" + json.dumps(lt_gear,ensure_ascii=False) + ";\n"
     source += "const capsuleNotes=" + json.dumps({k:v[0] for k,v in capsule_info.items()},ensure_ascii=False) + ";\n"
     source = replace_once(source, 'if(enemy.newPoison===12717)stats.flee-=', 'if(enemy.gospelDef>game.time)stats.hardDef=0;if(enemy.gospelFlee>game.time)stats.flee=0;if(enemy.newPoison===12717)stats.flee-=')
     source = replace_once(source, 'if(s.kind==="highSupport")return !s.key.endsWith("STANCE")', 'if(s.kind==="highSupport")return s.key!=="PA_GOSPEL"&&!s.key.endsWith("STANCE")')
@@ -3471,7 +3479,7 @@ try{
     source = replace_once(source,"enemy.hiddenUntil = enemy.survivorConcealedUntil;",
                           "enemy.hiddenUntil = survivorVisibleDeadline(game,enemy);")
     source += (capsule_dir / "survivor-sealed.mjs").read_text().replace("export function ", "function ").replace("export const ", "const ")
-    source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import {baseGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
+    source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
     bundle.write_text(source, encoding="utf-8")
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
@@ -3682,7 +3690,7 @@ try{
     capsule_slots = {"頭上":"head_top","頭中":"head_mid","頭下":"head_low","披肩":"garment",
                      "盾牌":"shield","靴子":"shoes","鎧甲":"armor"}
     capsule_slots["短劍"] = "weapon"
-    for item in prizes + shadow_gear:
+    for item in prizes + lt_gear + shadow_gear:
         slot = capsule_slots.get(item["slot"], "acc")
         base = {"atk":0, "matk":0, "def":item["defense"], "elv":item["level"] or 1}
         restrictions = {"jobs":["rogue"]} if item in shadow_gear else {}
@@ -4098,7 +4106,7 @@ for (const [id, node] of Object.entries(Js)) {
             if item_id in twro_names and isinstance(item, dict):
                 item["name"] = twro_names[item_id]
     capsule_art = json.loads((client / "assets/capsule/catalog.json").read_text())
-    for prize in prizes + shadow_gear:
+    for prize in prizes + lt_gear + shadow_gear:
         key = str(prize["id"])
         art = capsule_art[key]
         entry = asset_catalog["items"].setdefault(key, {})

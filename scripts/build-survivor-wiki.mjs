@@ -13,7 +13,7 @@ writeFileSync(tmp,src.slice(0,start)+'Promise.resolve()'+src.slice(end)+
 let q;
 try{q=(await import(pathToFileURL(tmp))).wiki}finally{unlinkSync(tmp)}
 q.Eo({lang:'zh-TW'});
-import {baseGear} from "./survivor-tw-gacha.mjs";
+import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";
 import {cardDropRate,equipmentDropRate} from './survivor-renewal-drops.mjs';
 import {upperRoutes,upperNames,advancedNames,secondParents} from './survivor-ro-job-progress.mjs';
 import {expeditionExpRate,jobCap,baseCost,jobCost,expPercent} from './survivor-renewal-experience.mjs';
@@ -75,7 +75,7 @@ for(const id of [4480, 4494, 27210, 300200]){
   cards[id]={name:info.name,slot:slots[q.Zt[id].compound],image:"assets/"+info.image,desc:info.description,sealed:true};
 }
 // Capsule prizes have a separate source and must never create a monster drop.
-for(const {id,name,sockets} of baseGear){
+for(const {id,name,sockets} of [...baseGear,...ltGear]){
   const info=manifest.items[id],entry=q.Ae[id];
   assert.ok(info&&entry&&info.description?.length,"Missing capsule record "+id);
   assert.equal(entry.cardSlots,sockets);

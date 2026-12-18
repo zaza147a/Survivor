@@ -1,9 +1,10 @@
+import {ltGear} from "./survivor-tw-gacha.mjs";
 import assert from "node:assert/strict";
 import {learnJobSkill} from "./survivor-ro-job-progress.mjs";
 export function verifyCapsuleGear(q){
   // Independent checkpoints from TW item descriptions, not generated from the effects switch.
   // Character level 250, six base stats at 120, refine +12 only on refinable slots.
-  const expected={
+  const expected={2936:"jobBonus.vit=1",
     410254:"equipAtk=180 otherMatk=180",420236:"traits.patk=5 traits.smatk=5 affinityRates.resistRace.angel=3",
     420199:"skillWeapons.cast=8 skillWeapons.delay=5 castHeal.fixedMs=100",19181:"skillWeapons.delay=5",
     420194:"bonuses.flee=20 affinityRates.damageElement.all=16 affinityRates.damageElement.wind=6",
@@ -97,9 +98,9 @@ export function verifyCapsuleGear(q){
       }
     }
   }
-  assert.equal(q.baseGear.length,57);
-  assert.equal(Object.keys(expected).length,57);
-  assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),400980,510192,420323].sort());
+  assert.equal(q.baseGear.length,58);
+  assert.equal(Object.keys(expected).length,58);
+  assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),...ltGear.map(x=>x.id),400980,510192,420323].sort());
   {
     const c=q.survivorPreviewCharacter("rogue");
     Object.assign(c,{level:265,jobLevel:60,upperJob:"abyss_chaser",priorJobLevel:70,advanced:true,rebirths:1,rebirthJob:"rogue",highProgress:{thief:{level:50,skills:{}},rogue:{level:70,skills:{}}},inventory:[],equipped:{}});

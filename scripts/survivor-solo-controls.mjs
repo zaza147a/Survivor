@@ -626,8 +626,8 @@ export function keepByAffix(item,rule){
   if(!validSellRule(rule)||item.unid||!Array.isArray(item.affixes)||!item.affixes.length)return true;
   return Object.keys(rule.stats).filter(k=>item.affixes.some(a=>a.stat===k&&a.value>=rule.stats[k])).length>=rule.need;
 }
-import {baseGear as capsuleCatalog} from "./survivor-tw-gacha.mjs";
-const capsuleGearIds=new Set(capsuleCatalog.map(g=>g.id));
+import {baseGear as capsuleCatalog,ltGear} from "./survivor-tw-gacha.mjs";
+const capsuleGearIds=new Set([...capsuleCatalog,...ltGear].map(g=>g.id));
 export function isCapsuleEquipment(id){return capsuleGearIds.has(Number(id))}
 
 export function autoSellRunLoot(loot,limit,priceOf,balance=0,rule){

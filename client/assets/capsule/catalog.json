@@ -285,5 +285,199 @@
     "item": "4a8c994dbe0e9d935c57b5cfa339a688f2087654c2a01f875fe061b5fe9a7f04",
     "collection": "f4df3cebe3e0eb0324862b8270590cfba3074f98bc014420f1f58ed92bc7003f",
     "source": "https://static.divine-pride.net/images/items/{item,collection}/420323.png"
+  },
+  "420343": {
+    "resource": "rescue_whistle_lt",
+    "m": "capsule/acc_420194_m.json",
+    "f": "capsule/acc_420194_f.json",
+    "collection": "2db2fe49dc9dad1e7aaebbece94f5d3e9406b3ae00866f901ec15f227713f9ff",
+    "item": "8d1e9f6c319112eb601c8aea07e0a795daae0e05b004f2b66bba16a15e32a482"
+  },
+  "450299": {
+    "resource": "temporal_armor_tw_lt",
+    "collection": "417c7f4afd99b62d7d520c4ce7cac2e6b536fb7075d0d109a63d5186267bb121",
+    "item": "72bf88eb61a247acde27349599ee54ff4685ba8010413e9c4ddfe327c493bf81"
+  },
+  "480312": {
+    "resource": "temporal_cape_tw_lt",
+    "item": "dc93fabe6f5c0fd29ef9b8d403b814ae05a68e62f85370c5678dd4e053f3859b",
+    "collection": "49b563d0cecc72abb4d85ef237122d40038082351ccf820ad436083e5807958d"
+  },
+  "470183": {
+    "resource": "temporal_boots_lt_tw",
+    "collection": "9fcb826d1a000b54bf4605248d033f748f35367780ecc7e7df0b8256982006d0",
+    "item": "8fa185de65c6b71e9c843cb4a75d19e15f92787f8d3e28f68a568d9735e470ab"
+  },
+  "490404": {
+    "resource": "temporal_ring_tw_lt",
+    "collection": "095e799025bb54204d0c0379f3780ce8a79d203ce7f1425b96310dbe1bb51193",
+    "item": "6f0335645db1db1d8936afc913ddef28f157a64177037603c0a8cf561d34a3f1"
+  },
+  "450357": {
+    "resource": "violent_d_s_armor_lt",
+    "collection": "4fa46bd1e80ceb8d98ed1f2b26164f9b75ea67d555a1efa16f29efaaf7fcaa3c",
+    "item": "42c97382fbdd8276b9cace1c77659e63fea18607b14924d669a3a2619e26081e"
+  },
+  "450358": {
+    "resource": "abbys_l_h_armor_lt",
+    "item": "093a3318cd193018ed3127014ab09742a0f4830074f294c4ca763befe9562c69",
+    "collection": "fb00567ae257c4423169035976183e7badea9d865b927a5f4b9a69dc47a84e1c"
+  },
+  "450538": {
+    "resource": "dungeon_metal_armor_lt",
+    "collection": "e98de912214685a46be8804fc13ed4cb050697c31034b4321bc9ab155e7b3cc1",
+    "item": "747250b750269729f464bdcb84fdc5ca744e5804d3ea62e2ee392f2fb67e6385"
+  },
+  "460133": {
+    "resource": "aci_p_shield_lt_tw",
+    "collection": "ffda0fd0548e33bd8422341d8b46165fe13d4022d7b1bd343fe062e3fc246070",
+    "item": "e2e1c9af0a11e1547659e9c57461f001c56810f6538775a1edf92c9681bf4c0f"
+  },
+  "460078": {
+    "resource": "gems_darkblood_lt",
+    "item": "03c324bc14b0227678e9ef74fdc649c71596b787c436dd24797b178e26a05764",
+    "collection": "df4e812f76a2208242dec8577e9cedf9b3dd9551ee2a6ac4da0d212eb508ea5a"
+  },
+  "460115": {
+    "resource": "hard_t_shell_lt",
+    "item": "85e9474e8696d362d809dc35b7061524981e64b4a92b75f9c40b7bd0408a19b0",
+    "collection": "2c4b83eac949f49cb400596e9a1e05b6e2c46a8cd50354900b2d3a76c134e047"
+  },
+  "460066": {
+    "resource": "fake_alloy_pot_lt",
+    "collection": "881202a295907a18725576b4d6603e9f20440bf52bd128d6833d07ac1d406b11",
+    "item": "8bf1cd7d63f56ddbdb90bdc7474d3eeaf9368c160cae45c2344d1deb938008dd"
+  },
+  "480650": {
+    "resource": "n_avenger_cape_tw_lt",
+    "collection": "227222b2dc3b2b34c2525cc0c03abf68a98906aacf9c2e979b44a8c8cfbc58c0",
+    "item": "123a884c035534f36f528a831df79fa7f7428808cb2c2c4c67513b1c1b8d2970"
+  },
+  "480651": {
+    "resource": "n_spirit_cape_tw_lt",
+    "item": "002ffb3381d4d998508f7e85c99d17c1d7878b414d369b04584591260f60fb17",
+    "collection": "8dc18e426954caaa0f9006135eaca81a1c52db20391ad1ac23b20c0b106b5bb3"
+  },
+  "480602": {
+    "resource": "dark_rot_cape_lt",
+    "collection": "c4b0e3c046c5b0dd70cc4e7c1ff048ec6cd159ff1156d48cde0d90e32c04dbff",
+    "item": "aaded3063f402b690a50961508812f4b344ea6c36d6aef9d4d410917b99b5410"
+  },
+  "480554": {
+    "resource": "c_m_cape_lt",
+    "collection": "e5a9bc691f07f4c3fb3d48eb6c36c3d23eae76029ebba775f74a3cf770fa91cc",
+    "item": "b0b4be99743c2a1546d5d5279717defb627a54937eb150c19351cc4e3f349864"
+  },
+  "480526": {
+    "resource": "occult_nature_cape_lt",
+    "item": "631ba4ef4adbf53625daada23df61270f90446793e07af2acb9c92eb5a7876a0",
+    "collection": "7d48c3b7bf261dc9ff6d854488a158225e16b4bbbcaad08eb180c1db5ab8c180"
+  },
+  "480522": {
+    "resource": "dual_sw_cape_lt",
+    "collection": "d29f8c12d9089d9d8a3b9810fe171ee160cc3c6a6efb7a82a9a5ccba6aa0523e",
+    "item": "7d7ded20c7be07983cb2cf0ccd0b6a75ed79db79db87bcf0c4584c05f5b5349a"
+  },
+  "480482": {
+    "resource": "tele_wg_cape_lt",
+    "item": "c0ae2f5ffe1248a4b1ff42bf8b5580c66f560e3f11d3b092918a9fc5e02b02d8",
+    "collection": "e390e1879ee1ac1ee8e54a859b85b48f0006b43f2da79dc1211d0bef8037d0b2"
+  },
+  "480481": {
+    "resource": "morocc_thief_shawl_lt",
+    "collection": "ad31f6ab8b4d06bde365a2d5f90e4f88043f76d8ac463c51b5ff31f274c1339a",
+    "item": "2ad8bcacd905309d08008055f480857d9ff0080a428eef4d0150df869c7cca81"
+  },
+  "480471": {
+    "resource": "olympus_wing_lt",
+    "item": "87832633eaf07af6eb36a3d532a06c959ccd9bcda74c181ee1dc9b266340b60e",
+    "collection": "627f7dc1fcf98a505e7038ef2260bff8cfd5bd3076a0b53eba2e975810e84d1d"
+  },
+  "480454": {
+    "resource": "battle_aura_manteau_lt",
+    "item": "d052ccdfda4cd2df06a11e9686829fc6b563df36fb99125c9fb6d32804819e0d",
+    "collection": "468f0aeacc7580ca46b40ae844f40368380ac3f1e73eac4a49d209149d5a1fec"
+  },
+  "480453": {
+    "resource": "tristan_cape_lt",
+    "item": "3c8eab1df3aefcf77687db4d704f27b2a84179ac71ec1eec0d7bb6a4e5d1cd0f",
+    "collection": "95ee64ff6d781c6403d968027578729db45e4ede2d2838a81868dbc8bd6e094c"
+  },
+  "480399": {
+    "resource": "devil_flame_manteau_lt",
+    "collection": "9c620d3421d184569c5deb2fd21177e1e6ade656e0df7675633f8c63d5397734",
+    "item": "75ebe95774c869292026e9456c116c519d2374c6c769b6760dca9b7a4632940e"
+  },
+  "480410": {
+    "resource": "s_g_manteau_lt_tw",
+    "item": "0471627a0cdbc73ec348e437f4809b5a9bba4b4fa02e37d8f2fa6e0bf5425c82",
+    "collection": "9bfb0623febb4d07ea1ac7c234a5c5c0c2178e972804a6402f15b1347eee874f"
+  },
+  "480428": {
+    "resource": "ultio_cape_lt_tw",
+    "collection": "ec38cf0aefbf2ce707e93b07237a67a634658012cbe5c72f8891b727600514e5",
+    "item": "efdc18dd08171c561adb7b26be1e3af600a609bd6d765e22bd9de7466d56065e"
+  },
+  "470283": {
+    "resource": "scrap_remodel_shoes_lt",
+    "item": "9c1b9f20ccc9b522462fe6bedbe44020bdde510b02331657af9167ed52f61750",
+    "collection": "612be1f6325620ed23f34c5c2d5b37ab12dfcea2bc46f987f5316dfb2b5bdaff"
+  },
+  "470269": {
+    "resource": "ec_boots__lt_tw",
+    "item": "5c2b8d35e5650eb5e414ee73f1627302f9e43f7d91406650d351d71bf4365b9a",
+    "collection": "bb42d17dbeaf7b284ae5541bd9c2ad5bfc3d93499a9161ce011e3d658af9a00b"
+  },
+  "470199": {
+    "resource": "wine_shoes_lt",
+    "item": "255f5cbf19a2ddbadf8819d3d1110702b41f646a35c7471f92e0a2a49a3a5d63",
+    "collection": "d499d76694fcdee5b54d375b910dee5ac4b14abe7e86fbe9af9b3a0727cf6219"
+  },
+  "470205": {
+    "resource": "astraea_shoes_lt",
+    "item": "71cfb6957750b278bfb5b7065ec859aa90543fcacea2513f213588049b06f7a5",
+    "collection": "b278ab1330530eb9c86888a6a5643ece5621dadc489a174b7c96ebd5adc94337"
+  },
+  "450385": {
+    "resource": "astraea_armor_lt",
+    "item": "e27934e50a01dfa8470a66b4f0ad7be6ae3b89387e26405b50106fb50006cd83",
+    "collection": "97b2a6d38e5b19350bd83424d7f83ee689b62ff416ed68a70decd5040ddf8242"
+  },
+  "470182": {
+    "resource": "agenda_boots_lt_tw",
+    "collection": "61fde5a4c46c66632743351b94f885ce2dd8ad64d6797c6f7a8c0f67cf2af5fb",
+    "item": "fd3433034c4a6edf53241b9e2266ccab4918293686909d874d5005f1a055b551"
+  },
+  "490619": {
+    "resource": "star_force_ring_lt",
+    "item": "d89756e8e5dbfae4cf0f4fe56c082c4690588f24001f495a77f560baa3f57a8b",
+    "collection": "2016534be26fab631cc1fb5af980d627b13709836b4023b149df0ef04f00b8e7"
+  },
+  "420301": {
+    "resource": "magic_circle_lt",
+    "collection": "315e63f8b6f3959f258f49f26ce7ca65d13c0475cee51f96c0a29abfe3a0e5d8",
+    "item": "c60fc31c320b312d52696c431810d75072ba3a6fbecd80628cb306049944e195"
+  },
+  "410256": {
+    "resource": "magic_star_tw_lt",
+    "collection": "5dce122c05478b1c61699b22ca0892b12b4d4ef0419e3f85f975fe36c30a5279",
+    "item": "04396aedcb4d09fe950d65776442166ec66856340077f9de3df52a8175bc7f2f"
+  },
+  "420425": {
+    "resource": "mob_scarf_lt",
+    "m": "capsule/acc_28502_m.json",
+    "f": "capsule/acc_28502_f.json",
+    "collection": "bcc7f96b039226089839b13aaa47a61f243d3c51a72d42395a9da32148aa32c7",
+    "item": "6d37b69c0dd58b59e16c45875769989f9062eb0808f425ed20db96413a485e5a"
+  },
+  "2936": {
+    "resource": "링",
+    "item": "a53bc8283e1d0c09d420f0385d9b176e5c437735e2eb2ea85763e6b932fb0efe",
+    "collection": "186655297c29082f38c090fca7b54a401ab1ce75483a1b4293253f03bc9c47ac"
+  },
+  "490818": {
+    "resource": "recovery_ring_lt",
+    "item": "7964f68aec97ef88dfa177b2157920e08b06e8078701fc2c215271ce67b02323",
+    "collection": "379a2ca99a6f338a62205fc0a82765325b483a9611afa7ecc63e26f5f6e5a23b"
   }
 }

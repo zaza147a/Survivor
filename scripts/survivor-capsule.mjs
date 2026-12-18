@@ -1,4 +1,4 @@
-import {baseGear} from "./survivor-tw-gacha.mjs";
+import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";
 // MVP capsule rewards are account-wide. Roll a complete batch before committing it.
 export const capsuleSupplies = Object.freeze({
   exp:"提要經驗值倍增書", drop:"掉寶率倍增糖", gum:"超黏掉寶率倍增糖", power:"戰鬥藥", life:"小型生命水"
@@ -37,7 +37,7 @@ export function capsuleOdds(key){
   return capsuleTable.find(([name])=>key===name)[1]/10+"%";
 }
 export function capsuleDraw(wallet, target, count, create, random=Math.random) {
-  const item = baseGear.find(row=>row.id===target);
+  const item = target===1001256?{id:target}:baseGear.find(row=>row.id===target);
   if (!item || ![1,10,50,150].includes(count) ||
       !Number.isSafeInteger(wallet.mvpCapsules) || wallet.mvpCapsules<count)
     throw Error("請選擇頭獎並確認轉蛋數量");
@@ -51,10 +51,13 @@ export function capsuleDraw(wallet, target, count, create, random=Math.random) {
     const pity = misses===149;
     const key=pity?"頭獎":capsulePrize(random());
     if(key==="頭獎"){
+      if(target===1001256)bag[target]=(bag[target]??0)+1;
+      else{
       const prize=create(item);
       if(!prize || prize.itemId!==item.id || prize.cards.length!==item.sockets)
         throw Error("裝備資料不完整");
       inventory.push({...prize,safe:true});
+      }
       results.push(pity?"保底":"頭獎");
       misses=0;
     }else{
@@ -98,7 +101,7 @@ export function capsuleMerge(target,changes){
 
 export function capsuleSlotAllowed(def,slot){
   if(def.id===491101)return slot==="acc2";
-  if(def.id===490097)return slot==="acc1";
+  if(def.id===490097||def.id===490818)return slot==="acc1";
   return true;
 }
 
@@ -149,12 +152,288 @@ export function capsuleGearEffects(character,equipped,traits){
   const [s,a,v,i,d,l]=keys.map(k=>character.stats?.[k]??0);
   const floor=Math.floor, level=character.level??1;
   const set=ref(450175)+ref(480076),boots=has(22202),cloak=has(480076);
-  for(const {inst:{itemId:id,refine:r=0,cards=[]}} of equipped){
+  const cardIds=new Set(equipped.flatMap(({inst})=>inst.cards??[]));
+  const card=(...ids)=>ids.some(id=>cardIds.has(id));
+  const pen=extra.pen={};
+  const ignore=(rate,race="all")=>{
+    for(const type of ["defRace","mdefRace"])add(pen[type]??={},race,rate);
+  };
+  const base=[s,a,v,i,d,l],total=s+a+v+i+d+l;
+  const {POW=0,STA=0,WIS=0,SPL=0,CON=0,CRT=0}=character.traits??{};
+  const eligible=POW+STA+WIS+SPL+CON+CRT>=160;
+  const geneticJob=["genetic","biolo"].includes(character.upperJob);
+  const merchantJob=["merchant","blacksmith","alchemist"].includes(character.job);
+  const chaser=["shadow_chaser","abyss_chaser"].includes(character.upperJob);
+  const pair=(type,n)=>{group("damage"+type,n);group("magicDamage"+type,n)};
+  const power=n=>merge(special,{patk:n,smatk:n}),resist=n=>merge(special,{res:n,mres:n});
+  const skill=(list,n)=>{if(n)for(const key of list.split(" "))add(extra.skills??={},key,n)};
+  const cd=(list,n)=>{if(n)for(const key of list.split(" "))add(extra.cooldowns??={},key,n)};
+  const sets=new Set(),once=id=>!sets.has(id)&&sets.add(id);
+  if(has(490818)&&card(4372))pair("Element",30);
+  for(const {inst:{itemId:id,refine:r=0,cards=[],equipmentGrade}} of equipped){
+    const g=["","D","C","B","A"].indexOf(equipmentGrade??""),D=g>=1,C=g>=2,B=g>=3,A=g>=4;
     const x=floor(r/2),y=floor(r/3),z=floor(r/4);
     const at=(threshold,value)=>r>=threshold?value:0;
     const delay=n=>add(extra,"delay",n),hp=n=>add(extra,"hpRate",n),fixed=n=>add(extra,"fixed",n);
     const speed=n=>add(flat,"aspdRate",n),crit=n=>add(rates,"criticalDamage",n);
     switch(id){
+      case 2936:add(stats,"vit",1);add(extra,"hp",250);hp(10);add(extra,"healOnly",5);break;
+      case 490818:
+        all(12);hp(15);both(5*z);add(extra,"heal",at(9,30));add(extra,"receivedHeal",at(9,30));
+        pair("Element",at(12,10));if(D)power(12);if(C)atk(100);if(B)pair("Size",15);break;
+      case 470183:
+        all(2);hp(15);
+        if(r>=10){
+          atk(s>=108?80:0,i>=108?80:0);if(a>=108)add(flat,"aspdFlat",2);if(v>=108)hp(10);
+          if(d>=108){fixed(500);add(rates,"rangedDamage",10)}if(l>=108)crit(35);
+        }
+        if(r>=13){
+          if(POW>=60)group("damageSize",15);
+          if(STA>=60){delay(5);add(special,"patk",15)}
+          if(WIS>=60){delay(5);add(special,"smatk",15)}
+          if(SPL>=60)group("magicDamageSize",15);
+          if(CON>=60)speed(10);
+          if(CRT>=60){fixed(200);crit(10)}
+        }
+        if(D)resist(30);if(C)atk(50);if(B)pair("Race",15);if(A)power(7);break;
+      case 470182:
+        atk(10*x);magic(10*y,"holy neutral");skill("SR_RIDEINLIGHTNING",20*y);
+        add(extra,"cast",at(7,10));pct(at(9,7));pair("Race",at(11,10));
+        if(r>=12){cd("SR_RIDEINLIGHTNING",-500);cd("AB_ADORAMUS",-1000);if(B)fixed(500)}
+        if(D)power(2);break;
+      case 470199:
+        pct(5+x);add(rates,"rangedResistance",C?10:5);group("resistElement",C?10:5,"neutral");power(y);
+        group("resistElement",at(11,10),"water wind earth fire dark holy poison ghost undead");
+        fixed(at(13,A?800:600)+(B?200:0));delay(at(13,6)+(B?4:0));
+        if(D)resist(30);if(A)group("resistElement",5);break;
+      case 470205:
+        all(3);
+        if(r>=10){
+          if(s>=100)hp(10);if(i>=100)fixed(500);if(v>=100)group("physicalResistSize",15,"medium");
+          if(a>=100)speed(15);if(d>=100)delay(7);if(l>=100)merge(flat,{critical:10,perfectFlee:5});
+        }
+        if(r>=13){
+          if(POW>=60)add(rates,"meleeDamage",15);if(SPL>=60)magic(15);if(CON>=60)add(rates,"rangedDamage",15);
+          if(STA>=60){delay(8);add(special,"res",30)}if(WIS>=60){delay(8);add(special,"mres",30)}
+          if(CRT>=60)merge(special,{hplus:10,crate:10});if(A)fixed(500);
+        }
+        if(D)resist(30);if(C)power(5);if(B)pair("Size",15);break;
+      case 480312:
+        atk(15*x);pct(4*y+at(7,7)+(D?5:0));add(flat,"critical",3*y);both(5*z);hp(5*z);speed(5*z);crit(5*z);delay(5*z);
+        pair("Size",at(9,15));pair("Element",at(12,15));
+        if(has(470183)){
+          add(flat,"mdef",5);fixed(200);
+          if(r+ref(470183)>=25){
+            atk(s>=108?120:0,i>=108?120:0);if(a>=108)add(flat,"aspdFlat",1);if(v>=108)delay(8);
+            if(d>=108)add(rates,"rangedDamage",15);if(l>=108)crit(20);
+          }
+        }
+        if(C)merge(traits,{POW:5,SPL:5});if(B)power(7);if(A)pair("Race",at(13,15));break;
+      case 450299:
+        atk(150+15*x);pct(2*y+(D?3*x:0));if(r>=7)ignore(30);delay(at(9,10));both(at(11,10)+(C?3*x:0));pair("Element",at(13,15));
+        if(has(480312)&&r+ref(480312)>=22)pair("Size",12);
+        if(has(470183)){
+          atk(80);if(r+ref(470183)>=22)pair("Class",10);
+          if(has(480312)){
+            if(r+ref(470183)+ref(480312)>=37)delay(10);
+            if(grade(470183)===4&&grade(480312)===4)power(10);
+          }
+        }
+        if(B)power(x);if(A)pair("Race",2*x);break;
+      case 490404:
+        pct(7);
+        if(has(470183)&&once(id)){power(ref(470183));hp(2*ref(470183));if(grade(470183)===4)pair("Element",25)}
+        break;
+      case 410256:
+        add(extra,"cast",10);
+        ["neutral","wind","water","fire","earth","holy"].forEach((t,j)=>magic(2*floor(base[j]/12),t));
+        if(total>=600){magic(10);add(flat,"aspdFlat",1)}
+        if(eligible){add(traits,"SPL",5);add(special,"smatk",5)}break;
+      case 420301:
+        fixed(200);add(flat,"aspdFlat",1);
+        if(has(410256)){
+          pct(0,floor(s/12));delay(floor(a/12));
+          ["Race","Class","Size","Element"].forEach((t,j)=>group("magicDamage"+t,floor(base[j+2]/12)));
+          if(eligible)atk(0,100);
+        }break;
+      case 490619:
+        add(extra,"cast",25);fixed(100);add(flat,"aspdFlat",2);
+        if(once(id)){
+          for(const k of [410256,420301])if(has(k)){add(extra,"cast",10);fixed(100);add(special,"smatk",5)}
+          if(has(410256)&&has(420301))group("magicDamageClass",20);
+        }break;
+      case 420343:
+        add(flat,"flee",20);["all","neutral","water","earth","fire","wind"].forEach((t,j)=>group("damageElement",2*floor(base[j]/20),t));
+        if(total>=600){group("damageElement",10);add(flat,"flee",10);add(special,"mres",10)}
+        if(eligible){add(traits,"CON",5);add(special,"patk",5)}break;
+      case 420425:{
+        pct(8);if(![2202,2201,2203,2204].some(has))break;
+        const p=floor((s+l)/80),m=floor((i+d)/80),h=floor((a+v)/80),u=floor((POW+CRT)/60),w=floor((SPL+CON)/60);
+        pair("Race",15);group("damageClass",5*p);add(flat,"critical",5*p);crit(15*p);
+        atk(120*u,150*m);fixed(100*(m+w));add(extra,"heal",10*m);speed(7*h);hp(7*h);
+        add(special,"crate",7*u);group("magicDamageClass",7*w);both(15*floor((STA+WIS)/60));break;
+      }
+      case 450357:case 450358:{
+        const m=id===450357,prefix=m?"magicDamage":"damage",garment=m?2554:20946;
+        all(12);hp(15);atk(m?0:12*floor(level/10)+15*x+(D?120:0),m?12*floor(level/10)+(D?120:0):0);
+        if(m)pct(0,2*x);
+        merge(traits,{[m?"SPL":"POW"]:2*y,CON:2*y});
+        if(m)magic(at(9,25));else phys(at(9,20));
+        group(prefix+"Size",at(11,30),"medium large");delay(at(13,15));
+        if(card(m?4456:4386)){
+          add(special,m?"smatk":"patk",15);group(prefix+"Class",30);
+          add(pen[m?"mdefClass":"defClass"]??={},"all",50);group("resistElement",-20);
+        }
+        if(has(garment)){
+          group(prefix+"Race",12);group(prefix+"Element",2*floor(ref(garment)/2));
+          group(prefix+"Class",7*floor((ref(garment)+r)/6),"boss");
+        }
+        if(C)group(prefix+"Element",12);if(B)fixed(300);if(A)group(prefix+"Race",15);break;
+      }
+      case 480399:case 480428:case 480482:case 480526:case 480602:{
+        const [elements,boost]={
+          480399:["fire dark","EM_CONFLAGRATION AG_MYSTERY_ILLUSION"],
+          480428:["holy neutral","IG_CROSS_RAIN CD_FRAMEN"],
+          480482:["wind ghost","AG_SOUL_VC_STRIKE EM_LIGHTNING_LAND"],
+          480526:["water earth","AG_FROZEN_SLASH AG_ROCK_DOWN EM_DIAMOND_STORM EM_TERRA_DRIVE"],
+          480602:["undead poison","AG_DEADLY_PROJECTION EM_VENOM_SWAMP"]
+        }[id];
+        atk(0,15*x);if(id!==480428)add(traits,"SPL",x);
+        magic(10*y+(B?20:0),elements);pct(0,at(7,15)+(D?8:0));skill(boost,at(9,id===480602?30:20));
+        delay(at(11,12));group("magicDamageSize",at(12,15));if(r>=13)add(pen.mdefClass??={},"boss",10);
+        if(C)group("magicDamageElement",12);if(A)group("magicDamageRace",15);
+        if(id===480399&&has(26151)){
+          magic(15,elements);skill("WL_HELLINFERNO WL_CRIMSONROCK",20*floor(ref(26151)/3));
+          if(ref(26151)>=13)cd("WL_HELLINFERNO WL_CRIMSONROCK",-2000);
+        }
+        if(id===480482){
+          if(card(4568))magic(10+3*x,"wind");
+          if(card(4366)){magic(30,"ghost");group("magicDamageSize",15)}
+        }
+        if(id===480602){
+          if(card(300294)){atk(0,80);group("magicDamageRace",15);cd(boost,-500)}
+          if(card(300382)){atk(0,150);group("magicDamageRace",30);merge(rates,{meleeResistance:10,rangedResistance:10})}
+        }
+        break;
+      }
+      case 470269:
+        add(stats,"dex",3*x);merge(traits,{CON:B?2*x:x,SPL:B?2*x:x});
+        skill("WM_SEVERE_RAINSTORM CG_ARROWVULCAN WM_METALICSOUND WM_REVERBERATION",20*y);
+        pct(at(7,7));add(rates,"rangedDamage",at(9,10));magic(at(9,10));
+        if(D)atk(20*(character.capsuleRanks?.ro_wm_lesson??0));if(C)resist(30);if(A)pair("Element",12);break;
+      case 480453:case 480454:case 480481:{
+        const far=id===480453,combo=id===480454;
+        atk(10*x+(D?80:0),0);pct(at(7,15),0);speed(at(7,10));group("damageElement",at(9,12));
+        if(combo){
+          merge(traits,{POW:x,CON:x});phys(8*y+at(13,10));add(extra,"perfectHit",at(11,25)+(C?10:0));
+          if(card(4430)){group("damageRace",40,"demihuman angel demon");group("resistElement",50,"fire");group("resistElement",-30,"water")}
+        }else{
+          merge(traits,{[far?"CON":"POW"]:x,CRT:x});crit(5*y);add(rates,far?"rangedDamage":"meleeDamage",5*y+at(13,10));
+          add(flat,"critical",at(11,20)+(C?10:0));add(special,"crate",at(13,7));
+          if(far&&card(4145)){group("damageClass",30,"boss");group("resistElement",50,"undead");group("resistElement",-30,"ghost")}
+          if(!far&&card(4647)){extra.noSizeFix=true;group("damageClass",20,"boss");group("resistElement",50,"dark");group("resistElement",-30,"fire")}
+          if(far&&has(18983)){skill("LG_BANISHINGPOINT LG_CANNONSPEAR",25*floor(ref(18983)/3));cd("LG_CANNONSPEAR",-1500*floor(ref(18983)/13))}
+          if(!far&&has(18975)){
+            skill("SC_FATALMENACE RK_IGNITIONBREAK",30*floor(ref(18975)/3));skill("ABC_DEFT_STAB",20*floor(ref(18975)/3));
+            if(ref(18975)>=13){cd("RK_IGNITIONBREAK",-1000);cd("GC_DARKCROW",-30000)}
+          }
+        }
+        if(B)group("damageSize",12);if(A){delay(7);group("damageRace",at(13,12))}break;
+      }
+      case 460078:
+        add(flat,"aspdFlat",2);pct(10);group("physicalResistSize",2*y);speed(at(7,20));delay(at(9,5));both(at(11,10));
+        if(card(4207,4254,4250))pair("Size",25);
+        if(D)merge(flat,{def:100,mdef:20});if(C)merge(traits,{POW:3,SPL:3,CON:3});
+        if(B)pair("Race",15);if(A)ignore(70);break;
+      case 450385:{
+        group("physicalResistSize",C?13:5);hp(20);add(stats,"vit",(D?8:6)*x);atk(20*x);add(extra,"hp",1200*y+(D?500*x:0));
+        delay(at(7,12));pair("Element",at(9,15));pair("Size",at(13,15));if(C)pair("Race",15);
+        const n=STA>=90&&WIS>=90?8:18;
+        if(r>=11)merge(rates,{meleeResistance:WIS>=90?n:0,rangedResistance:STA>=90?n:0});
+        if(card(4141)){pair("Class",15);hp(8*Math.min(7,x))}
+        if(card(4363)){pair("Class",25);if(r>=10)hp((Math.min(14,r)-4)**2)}
+        break;
+      }
+      case 470283:
+        add(traits,"POW",2*x);hp(4*y);delay(2*y);pct(at(7,7),0);phys(at(9,15));group("damageElement",at(11,10));
+        if(r>=13){cd("NC_AXETORNADO",-2000);skill("NC_ARMSCANNON NC_AXETORNADO",60)}
+        for(const boss of [true,false])if(card(boss?4342:4332)){
+          atk((boss?100:80)+(merchantJob?(boss?150:100):0),0);group("physicalResistSize",boss?10:8,"medium large");
+          phys((boss?5:4)*floor((equipped.find(e=>e.slot==="armor")?.inst.refine??0)/2));
+        }
+        if(D)fixed(700);if(C)group("damageSize",10);if(B)skill("MT_MIGHTY_SMASH MT_SPARK_BLASTER",40);if(A)group("damageRace",15);break;
+      case 460066:
+        all(x+at(9,3)+at(12,5));hp(2*x+at(9,5)+at(12,6));group("resistElement",5*y,"neutral");
+        speed(at(11,10));delay(at(11,10)+(D?5:0));if(C)power(4);if(B)group("resistElement",5);
+        if(A){add(flat,"critical",10);crit(30)}
+        if(geneticJob){
+          skill("CR_ACIDDEMONSTRATION GN_HELLS_PLANT GN_CART_TORNADO GN_CARTCANNON",50);
+          if(B)group("damageSize",20);if(A){add(special,"patk",6);phys(20)}
+        }break;
+      case 480410:{
+        const guard=["royal_guard","imperial_guard"].includes(character.upperJob);
+        add(extra,"perfectHit",5+(guard||geneticJob?30+5*z:0));add(flat,"critical",2*x);speed(3*x);both(2*y);
+        if(guard||geneticJob){
+          all(at(12,15));add(rates,"meleeDamage",at(12,guard?20:30));
+          if(guard){
+            power(y);cd("LG_RAYOFGENESIS",-500*y);cd("LG_SHIELDPRESS",-250*y);
+            skill("LG_RAYOFGENESIS",15*z);skill("LG_SHIELDPRESS",20*z);magic(at(12,20),"holy");
+          }else{
+            add(special,"patk",2*y);cd("GN_CART_TORNADO",-500*y);cd("GN_SPORE_EXPLOSION",-600*y);
+            skill("GN_SPORE_EXPLOSION",15*z);skill("GN_CART_TORNADO",20*z);add(rates,"rangedDamage",at(12,20));
+          }
+        }
+        if(D){delay(5);power([0,1,2,4,7][g])}
+        if(C){skill("LG_RAYOFGENESIS",10);skill("GN_SPORE_EXPLOSION LG_SHIELDPRESS",20);skill("GN_CART_TORNADO",30)}
+        if(B){skill("LG_RAYOFGENESIS LG_SHIELDPRESS",20);skill("GN_HELLS_PLANT GN_CART_TORNADO",30)}
+        if(A){skill("LG_RAYOFGENESIS LG_SHIELDPRESS GN_SPORE_EXPLOSION",30);skill("GN_CART_TORNADO",40)}
+        break;
+      }
+      case 480471:
+        atk(10*x);pct(2*y);group("resistClass",3*z,"normal");power(at(9,5));both(at(11,12));delay(at(13,15));
+        if(D)pair("Size",10);if(C)pair("Element",10);if(B)pair("Race",10);if(A)pair("Class",10);break;
+      case 480522:
+        all(5+x);atk(15*y+at(11,50)+(D?50:0));pct(y+at(9,5)+at(11,7));pair("Element",4*z);
+        delay(at(9,7));add(extra,"cast",at(9,15));speed(at(11,15));
+        if(C)merge(traits,{POW:5,STA:5,WIS:5,SPL:5,CON:5,CRT:5});if(B)pair("Race",10);if(A)pair("Class",10);
+        for(const [k,t,apply] of [
+          [4594,"POW",()=>crit(30)],[27295,"CRT",()=>add(rates,"meleeDamage",35)],[4593,"CRT",()=>add(rates,"rangedDamage",35)],
+          [27296,"CON",()=>crit(30)],[4595,"CON",()=>speed(15)],[4588,"WIS",()=>fixed(300)],
+          [4596,"SPL",()=>magic(25)],[27177,"SPL",()=>magic(40)],[4110,"STA",()=>group("damageElement",25)],
+          [27176,"POW",()=>phys(30)],[4589,"WIS",()=>hp(20)],[27292,"STA",()=>add(extra,"hp",8000)]
+        ])if(card(k)){add(traits,t,5);apply()}
+        break;
+      case 480554:
+        atk(0,15*x);add(traits,"SPL",x);magic(7*y+(C?15:0)+(B?15:0));pct(0,at(7,15));group("magicDamageSize",at(11,15));
+        if(r>=13&&chaser){atk(0,150);group("magicDamageRace",15)}
+        if(D)add(pen.mdefClass??={},"all",30);break;
+      case 460115:
+        cd("AL_DECAGI",10000);atk(10*x,0);pct(2*x,0);group("physicalResistSize",2*y);merge(flat,{def:at(7,100),mdef:at(7,20)});
+        delay(at(9,8));phys(at(13,10));if(card(4494)){add(traits,"POW",4);group("damageClass",25)}
+        if(card(4305)){add(traits,"POW",7);group("damageClass",35)}if(card(27119))group("resistRace",30);
+        if(D)resist(30);if(C)group("damageSize",10);if(B)group("resistElement",5);if(A)group("damageClass",3*z);break;
+      case 480650:case 480651:{
+        const m=id===480651,p=m?"magicDamage":"damage",n=10*x+(D?80:0);
+        atk(m?0:n,m?n:0);merge(traits,{[m?"SPL":"POW"]:x,CON:x});group("resistRace",4*y,"dragon");
+        group(p+"Race",8*z,"dragon demihuman");if(m)pct(0,at(7,15));else pct(at(7,15),0);
+        delay(at(9,8));group(p+"Element",at(11,12));(m?magic:phys)(at(13,25)+(C?20:0));
+        if(card(4457)){add(special,m?"smatk":"patk",10);group(p+"Element",30,"neutral");group(p+"Class",40,"boss")}
+        if(B)group(p+"Size",10);break;
+      }
+      case 460133:
+        merge(flat,{def:5*x,mdef:5*x});both(2*y+at(13,7));speed(at(7,15));delay(at(9,5));
+        if(card(4128)){group("resistTargetElement",15);pair("Element",25)}
+        if(C)merge(traits,{POW:5,SPL:5,CON:5});if(B)pair("Element",10);break;
+      case 450538:
+        all(15);add(extra,"perfectHit",15);atk(35*x+(D?120:0)+(A?at(14,80):0),0);
+        merge(traits,{POW:2*y,CON:2*y,CRT:2*y});add(rates,"hitDamage",at(9,25)+(A?at(14,15):0));crit(at(9,35)+(A?at(14,30):0));
+        group("damageSize",at(11,30),"medium large");delay(at(13,15));if(merchantJob)phys(15);
+        if(has(470283)){cd("MT_ENERGY_CANNONADE",-300);cd("MT_POWERFUL_SWING",-150)}
+        if(has(460066))cd("BO_MAYHEMIC_THORNS BO_DUST_EXPLOSION",-150);
+        for(const boss of [true,false])if(card(boss?4342:4332)){
+          add(rates,"hitDamage",boss?25:18);crit(boss?35:30);group("damageClass",boss?25:18);add(pen.defClass??={},"all",boss?50:20);
+        }
+        if(C)group("damageElement",12);if(B)fixed(300);break;
       case 420323:
         speed(10);add(flat,"aspdFlat",1);pct(0,3);add(traits,"SPL",3);break;
       case 400980:{
@@ -357,12 +636,6 @@ export function capsuleGearEffects(character,equipped,traits){
     if(d>=108)add(rates,"rangedDamage",7);
     if(l>=108)add(rates,"criticalDamage",7);
   }
-  const cardIds=new Set(equipped.flatMap(({inst})=>inst.cards??[]));
-  const card=(...ids)=>ids.some(id=>cardIds.has(id));
-  const pen=extra.pen={};
-  const ignore=(rate,race="all")=>{
-    for(const type of ["defRace","mdefRace"])add(pen[type]??={},race,rate);
-  };
   // Resolve named pairs once per loadout, independently of per-copy card stats.
   if(boots&&has(490030))add(extra,"hpRate",15);
   if(equipped.some(({inst})=>inst.itemId===2347&&inst.cards?.includes(300200)))extra.waterBall=true;
@@ -557,7 +830,7 @@ export function capsuleGearEffects(character,equipped,traits){
     atk(60*n("STA"),60*n("WIS"));pct(4*n("CON"));add(rates,"criticalDamage",7*n("CRT"));add(extra,"fixed",50*n("CRT"));
   }
   // bPerfectHitAddRate bypasses the accuracy check without changing critical chance.
-  let perfectHit=has(450537)?5:0;
+  let perfectHit=(extra.perfectHit??0)+(has(450537)?5:0);
   if(has(480149))perfectHit+=(ref(480149)>=7?8:0)+(ref(480149)>=11?15:0);
   if(has(480153)){
     perfectHit+=3;
@@ -692,7 +965,7 @@ function capsuleSave(next){
   Yo(next);
   const actual=Pt();
   if(JSON.stringify(actual.capsuleState)!==JSON.stringify(next.capsuleState)||
-    actual.mvpCapsules!==next.mvpCapsules||actual.inventory.length!==next.inventory.length)
+    actual.zeny!==next.zeny||actual.mvpCapsules!==next.mvpCapsules||actual.inventory.length!==next.inventory.length)
     throw Error("儲存失敗，請檢查瀏覽器空間後重試");
 }
 function capsuleStart(game){
@@ -716,6 +989,71 @@ function survivorCapsuleDescription(id){
   return (capsuleNotes[id]??"").split(/。|(?=〔)/).filter(Boolean).map(line=>
     '<li class="bon-capsule" style="white-space:normal;overflow-wrap:anywhere;color:'+(line.startsWith("〔")?"#86613f":"#244785")+'">'+Tc(line)+'</li>').join("");
 }
+const capsuleGrades=["","D","C","B","A"];
+const capsuleCosts=[10000000,30000000,50000000,100000000];
+function capsulePlan(item){
+  const target=ltGear.find(g=>g.from===item.itemId);
+  if(target)return {target,label:"改造為 "+target.name+" · "+target.slot+" · Lv."+target.level+" · 1 顆伊美樂心臟能量碎片"};
+  const index=capsuleGrades.indexOf(item.equipmentGrade??"");
+  if(index<0||index===4||!([400980,510192].includes(item.itemId)||ltGear.some(g=>g.id===item.itemId&&g.gradable&&g.armorLevel===2)))return null;
+  return {cost:capsuleCosts[index],grade:capsuleGrades[index+1],label:"升至 "+capsuleGrades[index+1]+" 階 · "+capsuleCosts[index].toLocaleString()+" Zeny"};
+}
+export function capsuleUpgrade(wallet,uid,worn){
+  const matches=wallet.inventory.filter(x=>x.uid===uid);
+  if(!uid||matches.length!==1||worn.has(uid))throw Error("請先卸下裝備並重新選擇");
+  const item=matches[0],plan=capsulePlan(item);
+  if(!plan)throw Error("這件裝備無法再提升");
+  const updated={...item},next={...wallet,inventory:wallet.inventory.map(x=>x===item?updated:x)};
+  if(plan.target){
+    const bag={...wallet.capsuleState?.bag};
+    if(!Number.isSafeInteger(bag[1001256])||bag[1001256]<1)throw Error("伊美樂心臟能量碎片不足");
+    if(!Array.isArray(item.cards)||item.cards.length>plan.target.sockets)throw Error("卡槽不相容");
+    bag[1001256]--;
+    next.capsuleState={...wallet.capsuleState,bag};
+    updated.itemId=plan.target.id;
+    updated.cards=Array.from({length:plan.target.sockets},(_,n)=>item.cards[n]??null);
+  }else{
+    if(!Number.isSafeInteger(wallet.zeny)||wallet.zeny<plan.cost)throw Error("Zeny 不足");
+    next.zeny-=plan.cost;
+    updated.equipmentGrade=plan.grade;
+  }
+  return next;
+}
+function capsuleWorkshop(root,perform){
+  root.innerHTML='<summary style="cursor:pointer;font-weight:700">裝備評級與 LT 改造</summary><small>成功率 100% · 請先卸下裝備。保留精煉、卡片、詞條與保護。僅開放支援評級的五級武器與二級防具。</small><div></div><select aria-label="選擇要提升的裝備"></select><p></p><button>確認提升</button><details><summary>查看提升後的裝備說明</summary><small></small></details>';
+  const pick=root.querySelector("select"),button=root.querySelector("button"),preview=root.querySelector("p");
+  let snapshot;
+  function refresh(){
+    const w=Pt(),old=pick.value,worn=Zm();
+    root.querySelector("div").textContent=w.zeny.toLocaleString()+" Zeny · 碎片 "+(w.capsuleState?.bag?.[1001256]??0)+" 顆";
+    pick.replaceChildren(new Option("選擇未裝備的物品",""));
+    for(const it of w.inventory){
+      if(worn.has(it.uid)||!capsulePlan(it))continue;
+      const name=Ae[it.itemId]?.name??it.itemId;
+      pick.add(new Option("+"+(it.refine??0)+" "+name+" "+(it.equipmentGrade??"")+" · 卡片 "+(it.cards.filter(Boolean).join("/")||"無")+" · "+String(it.uid).slice(-6),it.uid));
+    }
+    pick.value=old;
+    const it=w.inventory.find(x=>x.uid===pick.value),plan=it&&capsulePlan(it);
+    snapshot=JSON.stringify(it);
+    preview.textContent=plan?.label??(pick.length===1?"目前沒有可提升的未裝備物品":"");
+    button.disabled=!plan;
+    root.querySelector("details small").textContent=plan?capsuleNotes[plan.target?.id??it.itemId]:"";
+  }
+  pick.onchange=refresh;
+  button.onclick=()=>perform(()=>{
+    const uid=pick.value;
+    if(!confirm(pick.selectedOptions[0].text+"\n"+preview.textContent+"，確定執行？"))return "";
+    const w=Pt(),item=w.inventory.find(x=>x.uid===uid);
+    if(!item||snapshot!==JSON.stringify(item))throw Error("裝備已變更，請重新選擇");
+    const next=capsuleUpgrade(w,uid,Zm());
+    capsuleSave(next);
+    const out=next.inventory.find(x=>x.uid===uid),saved=Pt().inventory.find(x=>x.uid===uid);
+    if(out.itemId!==saved?.itemId||out.equipmentGrade!==saved.equipmentGrade)throw Error("請重新確認裝備儲存狀態");
+    return "成功 · "+capsulePlan(item).label;
+  });
+  return refresh;
+}
+
 function capsuleTown(){
   const existing=document.getElementById("mvp-machine");
   if(existing?.open)return;
@@ -737,11 +1075,12 @@ function capsuleTown(){
   <small>每抽消耗 1 顆。換獎不清空保底，中獎即重置。特殊裝備不分稀有度，自動上鎖且不會自動販售。</small>
   <div data-actions style="display:flex;justify-content:space-between"></div>
   <div role="status" style="color:#7c4600;font-weight:bold"></div>
-  <hr><strong>補給袋 · 點選備用，再點取消</strong>
-  <div data-bag></div><small>勾選後每場單人遠征各消耗 1 件，直到取消或用完。掉寶道具二選一。離線每場另扣經驗書和掉寶糖。<hr>材料收藏 · 暫不開放使用，副獎無保底</small><div data-material></div><hr><strong>號碼球收藏</strong><div data-balls></div>`;
+  <hr><details data-workshop></details><hr><strong>補給袋 · 點選備用，再點取消</strong>
+  <div data-bag></div><small>勾選後每場單人遠征各消耗 1 件，直到取消或用完。掉寶道具二選一。離線每場另扣經驗書和掉寶糖。<hr>材料 · 每次 LT 改造消耗 1 顆碎片，副獎無保底</small><div data-material></div><hr><strong>號碼球收藏</strong><div data-balls></div>`;
   const el=q=>panel.querySelector(q), select=el("select"), status=el('[role=status]');
   const grouped=new Map();
   select.add(new Option("請選擇頭獎",""));
+  select.add(new Option(capsuleMaterials[1001256]+" × 1",1001256));
   for(const item of baseGear){
     if(!grouped.has(item.slot)){
       const group=document.createElement("optgroup");
@@ -762,19 +1101,21 @@ function capsuleTown(){
     el("[data-actions]").append(b);
     return [n,b];
   });
+  const updateWorkshop=capsuleWorkshop(el("[data-workshop]"),perform);
   const effects={exp:"Base、Job 經驗 ×2",drop:"裝備、卡片 ×2",gum:"裝備、卡片 ×3",power:"全階級物傷、MATK +5%，HP 上限 −3%",life:"每 5 秒回復 5% HP，狂怒時無效"};
   function refresh(){
+    updateWorkshop();
     const wallet=Pt(),state=wallet.capsuleState??{}, n=wallet.mvpCapsules??0;
-    const item=baseGear.find(r=>r.id===Number(select.value));
+    const item=select.value==="1001256"?{id:1001256}:baseGear.find(r=>r.id===Number(select.value));
     el("[data-count]").textContent="持有 "+n+" 顆 · 距保底 "+(150-(state.misses??0))+" 抽";
     el("progress").value=state.misses??0;
-    el("[data-detail]").textContent=item?"特殊 · "+item.slot+" · Lv."+(item.level??1)+" · "+item.jobs+" · "+capsuleNotes[item.id]:"";
+    el("[data-detail]").textContent=item?.id===1001256?"頭獎 1 顆，另有 0.5% 副獎 1 顆。副獎不重置保底。":item?"特殊 · "+item.slot+" · Lv."+(item.level??1)+" · "+item.jobs+" · "+capsuleNotes[item.id]:"";
     for(const [cost,b] of buttons)b.disabled=!item||cost>n;
     if(item)el("[data-detail]").prepend(capsuleIcon(item.id));
     const materials=el("[data-material]");materials.replaceChildren();
     for(const [id,n] of Object.entries(capsuleMaterials)){
       const row=document.createElement("div");
-      row.append(capsuleIcon(id),n+" × "+(state.bag?.[id]??0)+" · "+capsuleOdds(id)+(id==="1001256"?" · 改造材料，暫供收藏":" · 影子裝備精煉用，暫供收藏"));materials.append(row);
+      row.append(capsuleIcon(id),n+" × "+(state.bag?.[id]??0)+" · "+capsuleOdds(id)+(id==="1001256"?" · LT 改造材料":" · 影子裝備精煉用，暫供收藏"));materials.append(row);
     }
     const balls=el("[data-balls]");balls.replaceChildren();
     for(const [key,[label]] of Object.entries(capsuleBalls)){
