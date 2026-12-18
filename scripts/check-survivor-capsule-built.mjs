@@ -264,6 +264,40 @@ export function verifyCapsuleGear(q){
   assert.equal(elvira.affinityRates.magicDamageClass.all,15);
   assert.equal(q.survivorAlbumKind(4577),"normal");
   console.log("FOUR_CARD_SETS_OK");
+  function combination(...items){
+    const c=make();
+    for(const [id,rank,card] of items)wear(c,id,rank,card?[card]:[]);
+    return q.K5(c).ext.renewalLoadout;
+  }
+  const ominous=combination([460114,0,27119]);
+  assert.equal(ominous.affinityRates.resistRace.all,30);
+  assert.equal(ominous.affinityRates.resistSize.all,25);
+  const bee=combination([480452,0],[490704,0,4145]);
+  assert.equal(bee.affinityRates.damageClass.all,20);
+  assert.equal(bee.affinityRates.resistRace.undead,50);
+  assert.equal(bee.affinityRates.resistElement.ghost,-30);
+  for(const [r,hp] of [[9,1],[10,1.25],[14,1.81],[20,1.81]])assert.equal(combination([15367,r,4363]).hpRate,hp);
+  const jenny=combination([490704,0,300294],[480601,0]);
+  assert.equal(jenny.affinityRates.magicDamageRace.all,15);
+  assert.equal(jenny.affinityRates.magicDamageClass.all,15);
+  assert.equal(jenny.affinityRates.magicAttackElement.poison,20);
+  const witch=combination([490704,0],[480601,0,300145]);
+  assert.equal(witch.affinityRates.magicDamageClass.all,30);
+  assert.equal(witch.defensePenetration.mdefClass.all,30);
+  for(const id of [300447,300449,300366,300368,300467,300468]){
+    const ctx=combination([491101,0,id]);
+    assert.equal(ctx.affinityRates.damageClass.all,15,String(id));
+    assert.equal(ctx.traitValues.POW,5);
+    if(id===300366||id===300368)assert.equal(ctx.traits.crate,2);
+  }
+  for(const id of [300473,300474]){
+    const ctx=combination([491101,0],[480601,12,id]);
+    assert.equal(ctx.affinityRates.damageClass.all,30);
+    assert.equal(ctx.damageRates[id===300473?"rangedDamage":"meleeDamage"],60);
+    assert.equal(ctx.bonuses.critical,30);
+    assert.equal(ctx.defensePenetration.defClass.all,30);
+  }
+  console.log("FIELD_CARD_COMBINATIONS_OK");
   const isolated=make();
   wear(isolated,400710,12,[null]);
   function visibleStats(){
