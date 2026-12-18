@@ -12,7 +12,7 @@ try{
  const p=await browser.newPage({locale:"zh-TW"});
  const errors=[];
  p.on("pageerror",e=>{errors.push(e.message);console.error(e.message)});
- await p.route("**/*",async route=>{
+ const serve=async route=>{
    const u=new URL(route.request().url()),path=resolve(root,"."+u.pathname);
    if(u.hostname!=="localhost"||!path.startsWith(root+sep)||!existsSync(path))return route.abort();
    if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
@@ -25,7 +25,8 @@ try{
      .replace('new _T(this.map),this.mapEffects=new yN(this.map)','new NativeWorld(this.map),this.mapEffects=new NativeWorld(this.map)')
      .replace('this.player=new fc(t,s)','this.player=new NativeAvatar(t,s)');
    await route.fulfill({contentType:"text/javascript",body:client+"\n"+adapters+"\n;await ("+setup.toString()+")();"+(upper?readFileSync(new URL("upper-battle-probe.js",import.meta.url),"utf8"):"")});
- });
+ };
+ await p.route("**/*",serve);
  async function setup(){
    Eo({lang:"zh-TW"});survivorMount();
    const json=async path=>(await fetch("assets/"+path)).json();
@@ -38,7 +39,7 @@ try{
    re.sheet=re.sheetInfo=()=>sheet;re.loadSheets=async()=>{};Is.prototype.setStageMood=()=>{};
    const id="test-high",read=()=>st(id);
    window.qa={
-     async offline(n,speed,limit){
+     async offline(n,speed,limit,startOnly=false){
        const c={...survivorPreviewCharacter("swordsman"),id,name:"離線測試",level:10,jobLevel:5,starterGiven:true,record:{runs:0,wins:0,totalKills:0}};
        const cash=limit===4?1000000000:0;
        sd([c]);Yo({inventory:[],cards:{},materials:{},zeny:cash});
@@ -81,6 +82,7 @@ try{
        const session=Pt().offline;
        if(!session||!document.querySelector("#solo-offline")?.innerText.includes("肯貝特 火"))throw Error("start");
        if(survivorOfflineCount(session,session.start+600000/speed-1).count!==0)throw Error("partial");
+       if(startOnly)return {token:session.token,start:session.start};
        const start=performance.now();
        const result=await survivorClaimOffline(session.token,()=>{},session.start+90000000);
        result.wallMs=performance.now()-start;
@@ -143,6 +145,12 @@ try{
        return result;
      },
      resumeOffline(){return survivorResumeOffline()},
+     synced(){return survivorCloud.ready()&&survivorCloud.sync.local().identity===survivorCloud.sync.remote?.identity},
+     offlineInfo(){return {start:Pt().offline?.start,token:Pt().offline?.token,runs:Tn()[0]?.record?.runs,capsules:Pt().mvpCapsules}},
+     async claimDay(){
+       const session=Pt().offline;
+       return (await survivorClaimOffline(session.token,()=>{},session.start+86400000)).count;
+     },
      captain(){
        const c=survivorPreviewCharacter("swordsman");
        c.id=id;c.level=99;
@@ -486,7 +494,68 @@ try{
    assert.equal(await p.evaluate(key=>qa.savedSkill(key),chosen),1);
    console.log(fourth,"275/60",chosen);
  };
- if(process.argv.includes("--offline")){
+ if(process.argv.includes("--cloud-offline")){
+   // Two isolated storage areas share only a revision-checked mock of the save endpoint.
+   const second=await browser.newPage({locale:"zh-TW"});
+   second.on("pageerror",e=>errors.push(e.message));
+   await second.route("**/*",serve);
+   let row,claims=0;
+   const api=async route=>{
+     const req=route.request(),url=new URL(req.url());
+     const headers={"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"GET, PATCH, POST, OPTIONS"};
+     const reply=json=>route.fulfill({headers,json});
+     if(req.method()==="OPTIONS")return route.fulfill({status:204,headers});
+     if(url.pathname==="/auth/v1/token")return reply({user:{id:"qa",email:"tester@players.survivor.invalid"},access_token:"qa",refresh_token:"qa",expires_in:3600});
+     if(url.pathname!=="/rest/v1/survivor_saves")return route.abort();
+     if(req.method()==="GET")return reply(row?[url.searchParams.get("select").includes("payload")?row:{...row,payload:undefined}]:[]);
+     if(row&&url.searchParams.get("revision")!=="eq."+row.revision)return reply([]);
+     const body=req.postDataJSON();
+     row={revision:body.revision??1,payload:body.payload,updated_at:new Date().toISOString()};
+     if(JSON.parse(body.payload.data["survivor-solo.account.v1"]).offline?.pending)claims++;
+     return reply([{...row,payload:undefined}]);
+   };
+   async function login(page){
+     await page.route("https://*.supabase.co/**",api);
+     await page.goto("http://localhost/index.html");
+     await page.waitForFunction(()=>!!window.qa);
+     await page.evaluate(()=>{
+       window.submittedLogin=true;
+       const f=document.getElementById("cloud-auth");
+       f.elements.username.value="tester";f.elements.password.value="mock-account";f.requestSubmit();
+     });
+   }
+   await login(p);
+   await p.waitForFunction(()=>document.getElementById("cloud-open").textContent.includes("已同步"));
+   const a=await p.evaluate(()=>qa.offline(40,3,5,true));
+   await p.waitForFunction(()=>document.querySelector("#solo-offline")?.innerText.includes("雲端已同步"));
+   const start=JSON.parse(row.payload.data["survivor-solo.account.v1"]).offline;
+   assert.equal(start.start,a.start);assert.equal(start.token,a.token);
+   await login(second);
+   await second.waitForFunction(()=>!window.submittedLogin&&window.qa?.synced()&&qa.offlineInfo().start);
+   const b=await second.evaluate(()=>qa.offlineInfo());
+   assert.equal(b.start,a.start);assert.equal(b.token,a.token);
+   assert.ok(await second.evaluate(()=>qa.resumeOffline()));
+   const revision=row.revision;
+   await second.clock.setFixedTime(new Date(start.start+86400000));
+   await second.locator("#solo-offline button").click();
+   await second.waitForFunction(()=>document.querySelector("#solo-offline h3")?.textContent.includes("已領取 432"));
+   assert.match(await second.locator("#solo-offline").innerText(),/領取結果已寫入雲端/);
+   assert.equal(row.revision,revision+1);
+   assert.equal(claims,1);
+   const claimed=await second.evaluate(()=>qa.offlineInfo());
+   assert.equal(claimed.runs,432);assert.equal(claimed.capsules,432);
+   await assert.rejects(p.evaluate(()=>qa.claimDay()),/無法確認雲端/);
+   assert.equal((await p.evaluate(()=>qa.offlineInfo())).runs,0);
+   // Wait for the automatic restore and its second navigation, not the old document.
+   await p.addInitScript(()=>sessionStorage.setItem("reloadProbe",String(Number(sessionStorage.getItem("reloadProbe"))+1)));
+   await p.reload();
+   await p.waitForFunction(()=>sessionStorage.getItem("reloadProbe")==="2"&&window.qa?.synced()&&qa.offlineInfo().runs===432);
+   assert.deepEqual(await p.evaluate(()=>qa.offlineInfo()),claimed);
+   assert.equal(await p.evaluate(()=>qa.resumeOffline()),false);
+   assert.equal(claims,1);
+   assert.deepEqual(errors,[]);
+   console.log("Cross-device start, 432 runs in one upload, stale claim rejected, original device restored");
+ }else if(process.argv.includes("--offline")){
    for(const args of [[3999,1,4],[3999,2,4],[3999,3,4],[3999,3,3],[3999,3,5],[3999,3,-1]]){
      await open();
      const result=await p.evaluate(args=>qa.offline(...args),args);

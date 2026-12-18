@@ -78,9 +78,9 @@ export function cloudClient({url,key},sessionStorage,request=fetch){
       remember(null);
       if(token)await call("/auth/v1/logout?scope=local",{method:"POST",token});
     },
-    async read(){
+    async read(metadataOnly=false){
       const jwt=await token();
-      const rows=await call("/rest/v1/survivor_saves?select=revision,updated_at,payload&user_id=eq."+encodeURIComponent(session.id),{token:jwt});
+      const rows=await call("/rest/v1/survivor_saves?select=revision,updated_at"+(metadataOnly?"":",payload")+"&user_id=eq."+encodeURIComponent(session.id),{token:jwt});
       if(!Array.isArray(rows)||rows.length>1)throw Error("雲端回應異常。");
       return rows[0]??null;
     },
@@ -100,6 +100,13 @@ export function saveIdentity(payload){
   return JSON.stringify(Object.entries(payload.data).sort(([a],[b])=>a<b?-1:a>b?1:0));
 }
 
+// Only a verified common ancestor permits an automatic replacement.
+const anchorKey="survivor-cloud.anchor.v1";
+async function fingerprint(identity){
+  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(identity));
+  return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
+}
+
 export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSoloSave}){
   let remote,linked=false,busy=false,generation=0;
   const snapshot=text=>{
@@ -108,6 +115,33 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
     return {text,payload,count:parsed.characterCount,identity:saveIdentity(payload)};
   };
   const local=()=>snapshot(exportSoloSave(storage));
+  function freshDevice(slot){
+    // A shared inventory, run or pet save can survive deletion of the last character.
+    // First launch creates a zero balance wallet and empty achievement counters.
+    const empty=value=>value===0||value!==null&&typeof value==="object"&&!Object.keys(value).length;
+    return !slot.count&&Object.entries(slot.payload.data).every(([key,value])=>
+      key==="survivor-solo.characters.v1"||key==="survivor-solo.automation.v1"||
+      (["survivor-solo.account.v1","survivor-solo.achievements.v1"].includes(key)&&
+        Object.values(JSON.parse(value)).every(empty)));
+  }
+  function anchor(){
+    try{
+      const a=JSON.parse(storage.getItem(anchorKey));
+      if(client.account?.id&&a?.owner===client.account.id)return a;
+    }catch{}
+  }
+  let base;
+  function remember(slot,hash){
+    if(!client.account?.id)return;
+    base={owner:client.account.id,revision:slot?.revision??0,date:slot?.date??null,hash};
+    try{storage.setItem(anchorKey,JSON.stringify(base))}catch{}
+  }
+  function markPending(){
+    const a=anchor();
+    if(linked&&a&&a.hash===base?.hash&&!a.pending){
+      try{storage.setItem(anchorKey,JSON.stringify({...a,pending:true}))}catch{}
+    }
+  }
   async function exclusive(fn){
     if(busy)throw Error("正在同步，請稍候。");
     busy=true;
@@ -119,18 +153,44 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
     get remote(){return remote},
     local,
     pause(){generation++;linked=false;remote=undefined},
-    compare(){
+    changed:markPending,
+    compare(automatic=false,canRestore=()=>true){
       return exclusive(async()=>{
         linked=false;
         remote=undefined;
         const started=generation;
-        const row=await client.read();
+        const a=automatic&&anchor(),before=automatic&&local();
+        const hash=automatic&&await fingerprint(before.identity);
+        const clean=a&&a.hash===hash;
+        let row=await client.read(!!clean);
+        const same=()=>a&&a.revision===(row?.revision??0)&&a.date===(row?.updated_at??null);
+        if(clean&&row){
+          if(same())row={...row,payload:before.payload};
+          else row=await client.read();
+        }
+        const digest=row&&client.account?.id?await fingerprint(saveIdentity(row.payload)):null;
         if(started!==generation)throw new CloudConflict();
         if(row&&(!Number.isSafeInteger(row.revision)||row.revision<1))throw new CloudConflict();
         const saved=row?snapshot(JSON.stringify(row.payload)):null;
         if(saved&&!saved.count)throw Error("雲端存檔沒有角色，已停止同步。");
-        remote=row?{...saved,revision:row.revision,date:row.updated_at}:null;
-        linked=!!remote&&local().identity===remote.identity;
+        remote=row?{...saved,revision:row.revision,date:row.updated_at,digest}:null;
+        const current=local();
+        linked=!!remote&&current.identity===remote.identity;
+        if(linked)remember(remote,digest);
+        else if(automatic&&canRestore()&&(before.identity===current.identity||freshDevice(before)&&freshDevice(current))){
+          if(!remote&&freshDevice(current)&&!a?.revision){
+            linked=true;
+            remember(null,before.identity===current.identity?hash:null);
+          }else if(remote&&((!a&&freshDevice(current))||(clean&&remote.revision>a.revision&&Date.parse(remote.date)>=(a.date?Date.parse(a.date):0)))){
+            restoreSoloSave(storage,remote.text);
+            linked=true;
+            remember(remote,digest);
+            return {...remote,restored:true};
+          }else if(same()&&a.pending&&current.count){
+            base=a;
+            linked=true;
+          }
+        }
         return remote;
       });
     },
@@ -138,17 +198,48 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
       return exclusive(async()=>{
         if(remote===undefined||(automatic&&!linked))return false;
         const next=local();
+        if(!next.count&&automatic&&!remote)return false;
         if(!next.count)throw Error("本機沒有角色，已停止上傳以保留雲端進度。");
         if(next.identity===remote?.identity){linked=true;return false}
         try{
           const started=generation;
+          const digest=client.account?.id?await fingerprint(next.identity):null;
+          if(started!==generation)throw new CloudConflict();
           const row=await client.write(next.payload,remote?.revision??0);
           if(started!==generation)throw new CloudConflict();
-          remote={...next,revision:row.revision,date:row.updated_at};
+          remote={...next,revision:row.revision,date:row.updated_at,digest};
           linked=true;
+          remember(remote,digest);
+          if(local().identity!==next.identity)markPending();
           return true;
         }catch(error){
           if(error instanceof CloudConflict){linked=false;remote=undefined}
+          throw error;
+        }
+      });
+    },
+    // Publish the complete reward and the consumed token in one revision.
+    // A losing device must never credit its independently rolled drops.
+    settleOffline(token,wallet,roster){
+      return exclusive(async()=>{
+        const previous=remote,started=generation;
+        const account="survivor-solo.account.v1",characters="survivor-solo.characters.v1";
+        const active=previous&&JSON.parse(previous.payload.data[account]??"{}").offline;
+        if(!linked||!active?.start||active.token!==token||wallet.offline?.token!==token||
+           wallet.offline.start||local().identity!==previous.identity)throw new CloudConflict();
+        const payload={...previous.payload,data:{...previous.payload.data,
+          [account]:JSON.stringify(wallet),[characters]:JSON.stringify(roster)}};
+        const next=snapshot(JSON.stringify(payload)),hash=await fingerprint(next.identity);
+        if(started!==generation||local().identity!==previous.identity)throw new CloudConflict();
+        try{
+          const row=await client.write(payload,previous.revision);
+          if(started!==generation||local().identity!==previous.identity)throw new CloudConflict();
+          restoreSoloSave(storage,next.text);
+          remote={...next,revision:row.revision,date:row.updated_at,digest:hash};
+          remember(remote,hash);
+        }catch(error){
+          linked=false;
+          remote=undefined;
           throw error;
         }
       });
@@ -157,6 +248,8 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
       if(busy||!remote)throw Error("請先比對雲端存檔。");
       linked=false;
       restoreSoloSave(storage,remote.text);
+      // A second device may advance the slot before the reload finishes.
+      remember(remote,remote.digest);
       linked=true;
     }
   };
@@ -179,7 +272,7 @@ export function backupSchedule(run,busy,clock=globalThis){
     now,cancel,
     changed(){
       clock.clearTimeout(timer);
-      timer=clock.setTimeout(now,5000);
+      timer=clock.setTimeout(now,0);
     },
     resume(){if(queued)now()}
   };
@@ -200,6 +293,21 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
   function labelButtons(label){
     for(const button of [el("open"),el("settings")])button.textContent="雲端存檔 · "+label;
   }
+  const play=document.getElementById("sp-play");
+  let entering=false,guest=false;
+  function enter(){
+    const resume=entering;
+    entering=false;
+    if(dialog.open)dialog.close();
+    if(resume)play.click();
+  }
+  play.addEventListener("click",event=>{
+    if(!play.classList.contains("ready")||guest||client.account&&sync.linked&&!otherTab)return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    entering=true;
+    open();
+  },true);
   let signedIn;
   function render(){
     const user=client.account;
@@ -210,12 +318,12 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
     form.hidden=!!user;
     el("account").hidden=!user;
     el("who").textContent=user?"帳號 · "+user.username:"";
-    if(!user)labelButtons("登入／註冊");
+    if(!user)labelButtons(guest?"訪客 · 帳號登入":"帳號登入／訪客");
     for(const button of dialog.querySelectorAll("button:not(#cloud-close)"))button.disabled=loading;
     if(!user)return;
     let local;
     try{local=sync.local()}catch{}
-    const pending=sync.linked&&local?.identity!==sync.remote?.identity;
+    const pending=sync.linked&&!!local?.count&&local.identity!==sync.remote?.identity;
     labelButtons(loading?"處理中…":status.dataset.error==="true"?"請檢查同步":
       !sync.linked?"待比對":pending?"待備份":"已同步");
     if(pending&&!loading&&status.dataset.error!=="true")tell("本機有新進度，等待備份。");
@@ -242,11 +350,18 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
       schedule.resume();
     }
   }
-  async function compare(){
+  async function compare(automatic=true){
     clearTimeout(recheckTimer);
     otherTab=false;
     tell("正在讀取雲端存檔…");
-    const row=await sync.compare();
+    const row=await sync.compare(automatic,()=>!otherTab&&!inBattle());
+    if(row?.restored){location.reload();return}
+    if(sync.linked&&automatic){
+      if(sync.local().count&&sync.local().identity!==row?.identity)await sync.upload(true);
+      tell(row?"進度已同步。":"建立角色後會自動上傳。");
+      if(entering||dialog.open)enter();
+      return;
+    }
     tell(sync.linked?"進度一致，已開啟自動備份。":row?"請選擇要保留的進度，兩份存檔不會合併。":"上傳本機存檔即可開始同步。");
   }
   function open(){
@@ -257,6 +372,13 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
   }
   el("open").onclick=el("settings").onclick=open;
   el("close").onclick=()=>dialog.close();
+  el("guest").onclick=()=>{
+    if(loading||client.account)return;
+    guest=true;
+    tell("訪客進度只保存在本機。");
+    render();
+    enter();
+  };
   let register=false;
   function setRegister(enabled){
     register=enabled;
@@ -270,7 +392,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
     tell(enabled?"請確認帳號並輸入兩次密碼。":"");
   }
   el("register").onclick=()=>setRegister(!register);
-  dialog.onclose=()=>{form.reset();if(register)setRegister(false)};
+  dialog.onclose=()=>{entering=false;form.reset();if(register)setRegister(false)};
   form.onsubmit=event=>{
     event.preventDefault();
     const {username,password,repeat}=form.elements;
@@ -280,6 +402,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
       const login=client.authenticate(username.value,password.value,register);
       password.value=repeat.value="";
       await login;
+      guest=false;
       setRegister(false);
       await compare();
     });
@@ -290,7 +413,8 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
       tell("正在確認登出前的備份…");
       try{
         await sync.upload(true);
-        if(otherTab||sync.local().identity!==sync.remote?.identity)
+        const local=sync.local();
+        if(otherTab||(sync.remote?local.identity!==sync.remote.identity:local.count>0))
           throw Error("進度已變更，請重新確認。");
       }catch(err){
         if(!confirm("登出前備份未完成。取消可保留登入狀態並重試。仍要只保留本機進度並登出嗎？"))throw err;
@@ -300,6 +424,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
     clearTimeout(recheckTimer);
     otherTab=false;
     sync.pause();
+    guest=true;
     form.reset();
     try{await client.logout();tell("已登出，本機存檔保留。")}
     catch{tell("本機已登出，伺服器未確認登出。",true)}
@@ -310,6 +435,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
     tell("正在上傳…");
     await sync.upload();
     tell("已同步，開啟自動備份。");
+    if(entering)enter();
   });
   el("restore").onclick=()=>task(async()=>{
     if(inBattle()||!sync.remote)return;
@@ -329,18 +455,26 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
       tell(written?"自動備份完成。":"進度一致，無需重複上傳。");
     });
   },()=>loading);
-  window.addEventListener("survivor-save-changed",()=>{
+  window.addEventListener("survivor-save-changed",event=>{
+    if(event.detail&&!saveApi.isSoloSaveKey(localStorage,event.detail))return;
+    if(!client.account){
+      if(!guest)return;
+      // Guest edits must never be retried as an account's pending upload.
+      localStorage.removeItem(anchorKey);
+      return;
+    }
     if(!sync.linked||otherTab)return;
+    sync.changed();
     if(!loading&&status.dataset.error!=="true")labelButtons("待備份");
     if(dialog.open&&!loading)render();
     schedule.changed();
   });
-  // Give the other window's five-second backup time to finish. This only
+  // Let the writing window finish its upload. This only
   // reads the cloud slot. A difference must never start an upload or restore.
   function recheck(){
     if(!otherTab||!client.account||inBattle())return;
     if(loading||sync.busy){recheckTimer=setTimeout(recheck,500);return}
-    task(compare);
+    task(()=>compare(false));
   }
   window.addEventListener("storage",event=>{
     if(!client.account||event.storageArea!==localStorage||
@@ -364,9 +498,19 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
   for(const event of ["online","survivor-town-ready","survivor-settled"])
     window.addEventListener(event,schedule.now);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)schedule.now()});
+  window.addEventListener("pagehide",schedule.now);
   setInterval(schedule.now,60000);
   render();
   if(client.account)task(compare);
-  return {client,sync,render,open,checking:()=>otherTab||loading||sync.busy,
+  async function flushOffline(){
+    const owner=client.account?.id;
+    schedule.now();
+    const deadline=Date.now()+35000;
+    while((loading||sync.busy)&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,50));
+    if(!owner||owner!==client.account?.id||loading||sync.busy||otherTab||!sync.linked||
+       !sync.remote||sync.local().identity!==sync.remote.identity)
+      throw Error("雲端尚未同步，請確認連線或重新登入。");
+  }
+  return {client,sync,render,open,flushOffline,checking:()=>otherTab||loading||sync.busy,
     ready:()=>!!client.account&&sync.linked&&!loading&&!otherTab&&!sync.busy};
 }

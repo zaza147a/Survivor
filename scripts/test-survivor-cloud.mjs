@@ -34,7 +34,7 @@ test("both sides sign the same ordered deal with the same revisions and amounts"
   assert.throws(()=>dealTerms({...a,zeny:0},{...b,item:null}));
 });
 
-test("save bursts wait five seconds from the last edit, immediate and queued triggers coalesce",()=>{
+test("save bursts flush after the current operation, immediate and queued triggers coalesce",()=>{
   let time=0,calls=0,busy=false;
   const timers=new Map();
   const schedule=backupSchedule(()=>calls++,()=>busy,{
@@ -46,11 +46,9 @@ test("save bursts wait five seconds from the last edit, immediate and queued tri
     for(const [fn,at] of timers)if(at<=time){timers.delete(fn);fn()}
   }
   schedule.changed();
-  tick(4000);
   schedule.changed();
-  tick(4999);
   assert.equal(calls,0);
-  tick(1);
+  tick(0);
   assert.equal(calls,1);
   schedule.changed();
   schedule.now();
@@ -100,6 +98,184 @@ function server(){
     return this.row={payload:{...payload,data},revision:revision+1,updated_at:new Date().toISOString()};
   }};
 }
+test("login checks metadata on an unchanged device and restores a newer revision only once",async()=>{
+  const db=server(),first=storage("甲"),second=storage(),reads=[];
+  db.account={id:"owner"};
+  db.read=async(metadata=false)=>{
+    reads.push(metadata);
+    return metadata&&db.row?{...db.row,payload:undefined}:db.row;
+  };
+  const a=cloudSync(db,first,saves);
+  await a.compare(true);
+  assert.equal(a.linked,false);
+  await a.upload();
+  const b=cloudSync(db,second,saves);
+  assert.equal((await b.compare(true)).restored,true);
+  assert.equal((await b.compare(true)).restored,undefined);
+  assert.equal(reads.at(-1),true);
+  assert.equal(db.row.revision,1);
+  first.setItem(account,JSON.stringify({inventory:[],cards:{},zeny:99}));
+  await a.upload(true);
+  assert.equal((await b.compare(true)).restored,true);
+  assert.equal(second.getItem(account),first.getItem(account));
+  assert.deepEqual(reads.slice(-2),[true,false]);
+  assert.equal(db.row.revision,2);
+});
+test("pending equipment and card edits resume only for the same user and same revision",async()=>{
+  const db=server(),local=storage("甲");
+  db.account={id:"owner"};
+  const a=cloudSync(db,local,saves);
+  await a.compare(true);await a.upload();
+  function equip(id){
+    const chars=JSON.parse(local.getItem(characters));
+    chars[0].equipped={weapon:id};
+    local.setItem(characters,JSON.stringify(chars));
+    a.changed();
+  }
+  equip("sword");
+  const b=cloudSync(db,local,saves);
+  db.account={id:"someoneelse"};
+  await b.compare(true);assert.equal(b.linked,false);
+  db.account={id:"owner"};
+  await b.compare(true);assert.ok(b.linked);
+  await b.upload(true);
+  assert.match(db.row.payload.data[characters],/sword/);
+  local.setItem(account,JSON.stringify({inventory:[],cards:{poring:1},zeny:12}));
+  b.changed();
+  await db.write(db.row.payload,2);
+  await b.compare(true);
+  assert.equal(b.linked,false);
+  assert.match(local.getItem(account),/poring/);
+  assert.equal(await b.upload(true),false);
+});
+test("deleting the last character does not authorize overwriting a shared inventory",async()=>{
+  const db=server(),local=storage("甲");
+  db.account={id:"owner"};
+  await db.write(JSON.parse(saves.exportSoloSave(storage("乙"))),0);
+  local.setItem(characters,"[]");
+  local.removeItem("survivor-solo.run.v1.hero");
+  const before=saves.exportSoloSave(local),s=cloudSync(db,local,saves);
+  await s.compare(true);
+  assert.equal(s.linked,false);
+  assert.equal(saves.exportSoloSave(local),before);
+});
+test("empty account links before character creation and uploads the first character",async()=>{
+  const db=server(),local=storage(),s=cloudSync(db,local,saves);
+  db.account={id:"owner"};
+  local.setItem(account,JSON.stringify({inventory:[],cards:{},zeny:0,materials:{},unlocks:[]}));
+  local.setItem("survivor-solo.achievements.v1",JSON.stringify({kills:{},runs:0,stages:[]}));
+  await s.compare(true);assert.ok(s.linked);
+  assert.equal(await s.upload(true),false);
+  local.setItem(characters,storage("甲").getItem(characters));
+  s.changed();
+  await s.upload(true);
+  assert.equal(db.row.revision,1);
+});
+for(const mode of ["race","offline","lost-response"]){
+  test("offline receipt protects against "+mode,async()=>{
+    const db=server(),a=storage("甲"),b=storage();
+    db.account={id:"player"};
+    const start={inventory:[],cards:{},zeny:1,offline:{start:12345,token:"once"}};
+    a.setItem(account,JSON.stringify(start));
+    const x=cloudSync(db,a,saves),y=cloudSync(db,b,saves);
+    await x.compare();await x.upload();await y.compare(true);
+    const claim=(sync,zeny)=>sync.settleOffline("once",{...start,zeny,offline:{token:"once",pending:{level:3}}},
+      JSON.parse(a.getItem(characters)).map(c=>({...c,level:3,offlineReceipt:"once"})));
+    const balance=s=>JSON.parse(s.getItem(account)).zeny;
+    if(mode==="race"){
+      const result=await Promise.allSettled([claim(x,5),claim(y,7)]);
+      assert.equal(result.filter(r=>r.status==="fulfilled").length,1);
+      assert.equal(result.find(r=>r.status==="rejected").reason instanceof CloudConflict,true);
+      assert.equal([balance(a),balance(b)].filter(n=>n===1).length,1);
+    }else{
+      const write=db.write.bind(db);
+      db.write=async(...args)=>{
+        if(mode==="lost-response")await write(...args);
+        throw new TypeError("network interrupted");
+      };
+      await assert.rejects(claim(x,5));
+      assert.equal(balance(a),1);
+      db.write=write;
+      await x.compare(true);
+      if(mode==="offline"){
+        assert.equal(balance(a),1);
+        await claim(x,5);
+      }
+      assert.equal(balance(a),5);
+    }
+    await x.compare(true);await y.compare(true);
+    assert.equal(balance(a),balance(b));
+    assert.equal(db.row.revision,2);
+    await assert.rejects(claim(y,8),CloudConflict);
+    assert.equal(db.row.revision,2);
+  });
+}
+test("manual restore records the new baseline before another device saves",async()=>{
+  const db=server(),one=storage("甲"),two=storage();
+  db.account={id:"owner"};
+  const a=cloudSync(db,one,saves),b=cloudSync(db,two,saves);
+  await a.compare(true);await a.upload();await b.compare(true);
+  one.setItem(account,JSON.stringify({inventory:[],cards:{4001:1},zeny:13}));
+  await a.upload(true);
+  two.setItem(account,JSON.stringify({inventory:[],cards:{},zeny:99}));
+  await assert.rejects(b.upload(true),CloudConflict);
+  await b.compare();b.restore();
+  one.setItem(account,JSON.stringify({inventory:[],cards:{4001:1},zeny:14}));
+  await a.upload(true);
+  const c=cloudSync(db,two,saves);
+  assert.equal((await c.compare(true)).restored,true);
+  assert.equal(two.getItem(account),one.getItem(account));
+  assert.equal(db.row.revision,3);
+});
+test("legacy saves retain inventory, equipment, cards, preferences and pending runs",async()=>{
+  const db=server(),one=storage("舊角色");
+  db.account={id:"owner"};
+  const roster=JSON.parse(one.getItem(characters));roster[0].equipped.weapon="old";
+  one.setItem(characters,JSON.stringify(roster));
+  one.setItem(account,JSON.stringify({inventory:[{uid:"old",itemId:112,cards:[4001]}],cards:{4002:2},zeny:123,mvpPity:{1115:499}}));
+  const before=saves.exportSoloSave(one);
+  await db.write(JSON.parse(before),0);
+  const a=cloudSync(db,one,saves);
+  await a.compare(true);assert.ok(a.linked);assert.equal(await a.upload(true),false);
+  assert.equal(saves.exportSoloSave(one),before);
+  const different=storage("本機舊檔"),b=cloudSync(db,different,saves);
+  const preserved=saves.exportSoloSave(different);
+  await b.compare(true);assert.ok(!b.linked);
+  assert.equal(saves.exportSoloSave(different),preserved);
+  assert.equal(await b.upload(true),false);assert.equal(db.row.revision,1);
+});
+test("24 hours of auto-retry with expiring sessions coalesces concurrent refresh requests",async t=>{
+  t.mock.timers.enable({apis:["Date"],now:1700000000000});
+  const local=storage("甲"),sessions=storage(),db=server();
+  let refreshes=0,requests=0;
+  const client=cloudClient({url:"https://testproject.supabase.co",key:"sb_publishable_test"},sessions,async(url,opt)=>{
+    const body=opt.body&&JSON.parse(opt.body);
+    if(url.includes("/token?")){
+      if(url.includes("refresh_token")){
+        assert.equal(body.refresh_token,"r"+refreshes);refreshes++;
+      }
+      return Response.json({access_token:"a"+refreshes,refresh_token:"r"+refreshes,expires_in:3600,user:{id:"1",email:"qa@players.survivor.invalid"}});
+    }
+    assert.equal(opt.headers.Authorization,"Bearer a"+refreshes);
+    if(opt.method==="GET")return Response.json(db.row?[db.row]:[]);
+    requests++;
+    const revision=Number(new URL(url).searchParams.get("revision")?.split(".")[1]??0);
+    const row=await db.write(body.payload,revision);
+    return Response.json([{revision:row.revision,updated_at:row.updated_at}]);
+  });
+  await client.authenticate("tester","dummy-password",false);
+  const sync=cloudSync(client,local,saves);
+  await sync.compare(true);await sync.upload();
+  for(let run=1;run<=432;run++){
+    t.mock.timers.tick(200000);
+    local.setItem(account,JSON.stringify({inventory:[],cards:{},zeny:run}));
+    sync.changed();
+    const [written]=await Promise.all([sync.upload(true),client.token(),client.token()]);
+    assert.ok(written);assert.equal(await sync.upload(true),false);
+  }
+  assert.equal(refreshes,24);assert.equal(requests,433);assert.equal(db.row.revision,433);
+  assert.equal(JSON.parse(db.row.payload.data[account]).zeny,432);
+});
 test("first link requires a choice, restore all characters and settings, skip unchanged JSONB",async()=>{
   const db=server(),one=storage("甲"),two=storage("乙");
   const a=cloudSync(db,one,saves),b=cloudSync(db,two,saves);

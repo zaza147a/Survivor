@@ -37,7 +37,23 @@ const assert=require("node:assert/strict");
  assert.equal((await trade(b,'confirm')).state,'cancelled');
  id=crypto.randomUUID();
  await trade(a,'lock');await trade(b,'lock');await trade(b,'confirm');
+ // An inventory backup wins between approvals. Neither wallet can be partially exchanged.
+ await db.exec("set test.player='"+a+"'");
+ const prior=(await exec('select payload from public.survivor_saves')).payload;
+ const backup=structuredClone(prior);
+ backup.data["survivor-solo.automation.v1"]='{"retry":true}';
+ const patch=async(revision,payload)=>db.query('update public.survivor_saves set revision=revision+1,payload=$1 where revision=$2 returning revision',[JSON.stringify(payload),revision]);
+ assert.equal((await patch(1,backup)).rows[0].revision,2);
+ await assert.rejects(trade(a,'confirm'),/stale/);
+ assert.deepEqual((await exec('select payload from public.survivor_saves')).payload,backup);
+ await trade(b,'cancel');
+ assert.equal((await exec('select revision::int from public.survivor_saves')).revision,1);
+ id=crypto.randomUUID();deal[0].rev=2;
+ await trade(a,'lock');await trade(b,'lock');await trade(b,'confirm');
  assert.equal((await trade(a,'confirm')).state,'done');
+ // A delayed backup cannot put sold gear back in the seller's bag.
+ assert.equal((await patch(2,backup)).rows.length,0);
+ assert.equal((await exec('select payload from public.survivor_saves')).payload.data["survivor-solo.automation.v1"],'{"retry":true}');
  assert.equal((await trade(b,'confirm')).state,'done');
  await db.exec("set test.player='"+b+"'");
 

@@ -352,6 +352,7 @@ export const expeditionQA = {
   await page.goto(url.href);
   assert.ok(bundle?.startsWith(url.href), "Expected versioned client under the site URL");
   await page.locator("#sp-play").click();
+  if(await page.locator("#cloud-guest").isVisible())await page.locator("#cloud-guest").click();
   await page.getByRole("button", {name: "建立", exact: true}).click();
   await page.locator("#cc-name").fill("遠征驗收");
   await page.locator("#cc-ok").click();

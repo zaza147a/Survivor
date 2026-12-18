@@ -13,6 +13,8 @@ from survivor_skill_source_audit import compare_skill_source
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITES = [
+    "scripts/test-survivor-cloud.mjs",
+    "scripts/test-survivor-card-effects.mjs",
     "scripts/test-survivor-capsule.mjs",
     "scripts/test-survivor-tw-gacha.mjs",
     "scripts/test-survivor-browser-summary.mjs",
@@ -94,6 +96,22 @@ def main():
         if args.ragx_items:
             build_args.extend(["--ragx-items", str(args.ragx_items.resolve())])
         build = run(build_args)
+        # Compare with the current published branch in an isolated CI checkout.
+        if (build == 0 and os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+                and os.environ.get("GITHUB_REF_NAME") == "feature/tw-gacha-gear"):
+            old = Path(temporary) / "published"
+            src = Path(temporary) / "source"
+            src.mkdir()
+            ref = subprocess.check_output(["git", "rev-parse", "origin/Survivor"], cwd=ROOT, text=True).strip()
+            print("Checking save upgrade from", ref, flush=True)
+            with subprocess.Popen(["git", "archive", ref, "client", "scripts", "admin", "reference", "assets"],
+                                  cwd=ROOT, stdout=subprocess.PIPE) as archive:
+                subprocess.run(["tar", "-x", "-C", str(src)], stdin=archive.stdout, check=True)
+                if archive.wait():
+                    raise RuntimeError("Could not archive the published version")
+            subprocess.run([sys.executable, "scripts/prepare-solo-site.py", "--output", str(old)], cwd=src, check=True)
+            if run(["node", "scripts/test-survivor-upgrade.mjs", str(old), str(output)]):
+                regression = 1
         runtime = None
         if build == 0:
             runtime = run(["node", "scripts/test-survivor-built-client.mjs", str(output), str(evidence)])
