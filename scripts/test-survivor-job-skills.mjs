@@ -2922,6 +2922,7 @@ test("ordinary weapon routing covers the shared attack handler at every learned 
   assert.equal(magic.effect.survivorWeaponRange,undefined);
 });
 
+import {capsuleMagicPoison} from "./survivor-capsule.mjs";
 test("solo damage pipeline applies race bonuses and mastery only in classified lanes", () => {
   const generator = readFileSync(new URL("./prepare-solo-site.py", import.meta.url),"utf8");
   const pipeline = generator.match(/function survivorSkillRates[\s\S]+?function survivorDamageAfterDefense\(game,enemy,damage,hit\)\{[\s\S]+?\n\}/u)?.[0];
@@ -2930,7 +2931,7 @@ test("solo damage pipeline applies race bonuses and mastery only in classified l
   assert.ok(spheres);
   const ordinary = readFileSync(new URL("./survivor-ordinary.js", import.meta.url),"utf8");
   const damage = runInNewContext(ordinary + "\n" + spheres + "\n" + pipeline + "\nsurvivorDamageAfterDefense", {
-    renewalMonsterRecord:enemy=>enemy.record, survivorMonsterCatalog:{}, survivorMonsterMapping:{},
+    capsuleMagicPoison, renewalMonsterRecord:enemy=>enemy.record, survivorMonsterCatalog:{}, survivorMonsterMapping:{},
     survivorEffectiveMonsterStats:()=>({}), survivorDragonAffinity:abilities.survivorDragonAffinity,
     survivorEnemyElementOverride:abilities.survivorEnemyElementOverride,
     survivorFusionWeaponHit:abilities.survivorFusionWeaponHit,
@@ -2945,6 +2946,12 @@ test("solo damage pipeline applies race bonuses and mastery only in classified l
   assert.equal(damage(game,{record:{Race:"Insect"}},100,{survivorAttackKind:"weapon"}),90);
   assert.equal(damage(game,{record:{Race:"Fish"}},100,{survivorAttackKind:"weapon"}),50);
   game.time=10;
+  const poisoned={record:{Race:"Fish"},capsuleMagicPoisonUntil:30};
+  for(const kind of ["magic","weapon"]){
+    assert.equal(damage(game,poisoned,100,{survivorAttackKind:kind}),75);
+    assert.equal(damage(game,poisoned,100,{survivorAttackKind:kind,survivorIgnoreElement:true}),50);
+    assert.equal(damage(game,poisoned,100,{survivorAttackKind:kind,final:true}),100);
+  }
   game.survivorCardSpiritSpheres=[10,11,12];
   assert.equal(damage(game,{record:{Race:"Fish"}},100,{survivorAttackKind:"weapon"}),56);
   assert.equal(damage(game,{record:{Race:"Fish"}},100,{survivorAttackKind:"magic"}),50);
