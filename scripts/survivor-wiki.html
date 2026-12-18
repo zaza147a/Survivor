@@ -40,6 +40,19 @@ h3:before{content:"◆";color:#b58130;font-size:12px;margin-right:7px}p+p{margin
 .bulletin strong{flex:1;min-width:140px}.bulletin:hover{background:#eaf3ff}.bulletin[hidden]{display:none}
 .release-list{padding-left:1.25em;margin:0}.release-list li{padding:4px 0;line-height:1.75}.release-list li::marker{color:#366bad}
 .release-links{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;margin-top:24px;border-top:1px solid #dbe4f1;padding-top:14px}
+article,.hero>div,.tile>div,#results a>div{min-width:0;overflow-wrap:anywhere}
+.effects{border:1px solid #d7e2f1;border-radius:10px;overflow:hidden;line-height:1.75;font-variant-numeric:tabular-nums}
+.effects section+section{border-top:1px solid #cddbed}
+.effects h4{margin:0;background:#edf4ff;color:#264f87;font-size:14px;letter-spacing:.04em;padding:7px 14px}
+.effects .rule{padding:9px 14px;display:flex;align-items:baseline;gap:5px 14px;flex-wrap:wrap}
+.effects .rule+.rule{border-top:1px solid #e6ecf5}
+.rule span{flex:1 1 230px;min-width:0}
+.rule b{color:#245997;min-width:96px;font-size:14px}
+.rule .grade{color:#784915;background:#fff2da;border-radius:5px;padding:1px 8px;min-width:auto}
+.effects .remark{font-size:14px;background:#f7f9fd;color:#506480}
+.effects .pending{background:#fff9ee;color:#815426}
+#effect{padding:12px 16px;line-height:1.85;background:#f5f8fd;border-left:3px solid #638ac6;white-space:pre-line}
+@media(max-width:520px){.effects .rule{padding:8px 10px;gap:2px 8px}.rule b{min-width:auto}.effects h4{padding:6px 10px}.hero h2{font-size:19px}.hero .thumb{width:54px;height:62px}}
 </style>
 </head>
 <body>
@@ -125,12 +138,41 @@ function mobPage(r){
  title('卡片與裝備掉落')+grid(r.drops.map(d=>tile(d.type,d.key,summary(d.type,db[d.type][d.key])+' · '+d.rate/100+'%')))+
  title('出沒地圖')+grid(where(id).map(([k,m])=>tile('maps',k,m.region+' · '+(m.normal.includes(id)?range(m):'終局首領'))));
 }
+// Preserve source order so conditional bonuses stay with their set or grade.
+function itemEffects(lines){
+ const blocks=[];
+ for(const raw of lines){
+   let section='裝備效果';
+   for(const part of raw.split(/(?<=。)|[\r\n]+|(?=\[各階級追加能力\]|\[[ABCD]階級\]|〔[^〕]+未開放〕)/)){
+     const text=part.trim();
+     if(!text)continue;
+     let tone='',label='',value=text;
+     const stat=text.match(/^(基礎[^：]{1,10}|穿戴需求|防具等級|武器等級|裝備限制)：(.+)$/);
+     const grade=text.match(/^\[([ABCD])階級\]\s*(.*)$/);
+     const condition=text.match(/^((?:精煉每|每精煉|精煉|基本屬性|搭配「|當.{1,20}精煉|\+\d)[^，。]{0,44})，\s*(.+)$/);
+     if(stat){section='裝備資料';[,label,value]=stat}
+     else if(text==='[各階級追加能力]'){section='評級加成';continue}
+     else if(grade){section='評級加成';label=grade[1]+' 階';value=grade[2];tone='grade'}
+     else if(/^〔.*未開放〕/.test(text)){section='尚未開放';tone='pending'}
+     else if(/^(特殊裝備|實際能力|原版另有|改造來源|可用 .*改造)/.test(text)){section='說明';tone='remark'}
+     else if(/^(搭配|裝備組合|套裝)/.test(text))section='套裝效果';
+     else if(section!=='套裝效果'&&section!=='評級加成'&&/^(精煉|每精煉|\+\d)/.test(text))section='精煉加成';
+     else if(section==='說明')section='裝備效果';
+     if(condition&&!label)[,label,value]=condition;
+     const name=type==='cards'&&section==='裝備效果'?'卡片效果':section;
+     if(blocks.at(-1)?.name!==name)blocks.push({name,rows:[]});
+     const badge=label?'<b class="'+(tone==='grade'?'grade':'')+'">'+esc(label)+'</b>':'';
+     blocks.at(-1).rows.push('<div class="rule '+tone+'">'+badge+'<span>'+esc(value)+'</span></div>');
+   }
+ }
+ return '<div class="effects">'+blocks.map(b=>'<section><h4>'+esc(b.name)+'</h4>'+b.rows.join('')+'</section>').join('')+'</div>';
+}
 function itemPage(r){
  const sources=entries(db.mobs).flatMap(([k,m])=>m.drops.filter(d=>d.type===type&&String(d.key)===id).map(d=>tile('mobs',k,'Lv.'+m.lv+' · '+d.rate/100+'%')));
  return hero(r,labels[type]+' #'+id,r.slot+(r.weaponType?' · '+r.weaponType:'')+(type==='gear'?' · '+r.gearLevel+' · '+r.sockets+' 孔':''))+
- title('效果與條件')+r.desc.map(line=>'<p>'+esc(line)+'</p>').join('')+
+ title('效果與條件')+itemEffects(r.desc)+
  (r.from?title('取得方式')+'<p>在主城找忽克連，選擇「LT 改造」分頁，使用 '+esc(db.gear[r.from].name)+' 和 1 顆伊美樂心臟能量碎片改造。'+(r.gradable?'可評級至 A 階。':'')+'</p>':r.capsule?title('取得方式')+'<p>在主城 MVP 轉蛋機選為頭獎，每抽消耗 1 顆 MVP 共通轉蛋，中獎率 0.5%。連續 149 抽未中，第 150 抽必得目前選擇的頭獎。</p>':'')+
- (r.sealed?title('取得方式')+'<p>主城卡片回收員 · 每 200 片隨機抽 1 張封印王卡，等機率，可重複。</p>':sources.length||!r.capsule?title('掉落來源')+grid(sources):'')+'<p class="line"><a href="#guide/card">如何插卡與拆卡 →</a></p>';
+ (r.sealed?title('取得方式')+'<p>主城卡片回收員 · 每 200 片隨機抽 1 張封印王卡，等機率，可重複。</p>':sources.length?title('掉落來源')+grid(sources):'')+'<p class="line"><a href="#guide/card">如何插卡與拆卡 →</a></p>';
 }
 function classPage(r){
  const next=entries(db.classes).filter(([,c])=>c.parent===id);
@@ -169,7 +211,7 @@ function levelSelect(key,count,initial,change,min=1){
 }
 function controls(r){
  if(type==='skills'){
-   const show=()=>$('#effect').textContent=r.descriptions[$('#skillLv').value-1];
+   const show=()=>$('#effect').textContent=r.descriptions[$('#skillLv').value-1].replace(/。\s*(?=\S)/g,'。\n');
    levelSelect('#skillLv',r.max,1,show);show();
  }
  if(type==='classes'){

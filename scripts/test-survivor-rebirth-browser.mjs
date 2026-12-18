@@ -699,6 +699,16 @@ try{
        const w=Pt(),item=w.inventory.find(i=>i.itemId===510106);
        return [item?.refine,item?.safe,item?.cards?.length,w.cards?.[4005],w.raidMaterials?.[102126]??0,w.zeny];
      },
+     socketPreview(){
+       const itemId=480312,slot=Ae[itemId].slot;
+       const inventory=[{uid:"longcloak",itemId,owner:id,refine:20,cards:[null],affixes:[],quality:0,equipmentGrade:"A"}];
+       const c={...survivorPreviewCharacter("rogue"),id,level:265,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"rogue",upperJob:"abyss_chaser",priorJobLevel:70,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{[slot]:"longcloak"},inventory};
+       const cards=Object.fromEntries(Object.keys(Zt).filter(k=>Zt[k]?.compound===Zt[4174].compound).map(k=>[k,1]));
+       sd([c]);Yo({inventory,cards,materials:{},zeny:123});
+       LG(id,{});
+       document.querySelector('#charpanel .equip-slot[data-slot="'+slot+'"]').click();
+       document.getElementById("cp-add-cards").click();
+     },
      gradePreview(){
        const inventory=["A","B","C","D",null].map((equipmentGrade,i)=>({uid:"gear"+i,itemId:i===0?400980:i===4?490704:510192,owner:id,refine:20,cards:[null],affixes:[],quality:0,equipmentGrade}));
        const c={...survivorPreviewCharacter("rogue"),id,level:265,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"rogue",upperJob:"abyss_chaser",priorJobLevel:70,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{head_top:"gear0",weapon:"gear1",acc1:"gear4"},inventory};
@@ -964,6 +974,40 @@ try{
    await p.locator("#npc-options").getByText("確認礦山改造",{exact:true}).click({timeout:3000});
    assert.deepEqual(await p.evaluate(()=>qa.mineResult()),[14,true,0,1,0,123]);
    console.log("MINE_SMITH_OK");
+   await open();
+   await p.evaluate(()=>qa.socketPreview());
+   for(const [width,height] of [[1161,912],[390,730],[844,390]]){
+     await p.setViewportSize({width,height});
+     const body=p.locator("#cp-sock-body"),done=p.locator("#cp-sock-done");
+     await body.waitFor({timeout:3500});
+     await body.evaluate(el=>el.scrollTop=0);
+     const box=await body.boundingBox();
+     await p.mouse.move(box.x+box.width*.5,box.y+box.height*.5);
+     await p.mouse.wheel(0,10000);
+     await p.waitForFunction(()=>document.querySelector("#cp-sock-body").scrollTop>0,null,{timeout:2500});
+     const check=await body.evaluate(el=>{
+       el.scrollTop=el.scrollHeight;
+       const rect=n=>n.getBoundingClientRect(),last=rect(el.querySelector(".sock-card:last-child")),frame=rect(el.parentNode);
+       return [frame.top>=-1,frame.bottom<=innerHeight+1,last.bottom<=rect(el).bottom+1,el.scrollWidth<=el.clientWidth+1,el.querySelectorAll(".sock-card").length>1];
+     });
+     console.log("SOCKET_SCROLL",width,check);
+     assert.ok(check.every(Boolean));
+     assert.ok(await done.isVisible());
+   }
+   await p.locator("#cp-sock-done").click({timeout:3500});
+   assert.ok(await p.locator("#cp-sock").isHidden());
+   for(const width of [1161,390]){
+     await p.setViewportSize({width,height:730});
+     await p.goto("http://localhost/wiki.html#gear/480312");
+     await p.waitForSelector("article .effects",{timeout:4000});
+     const article=p.locator("article");
+     assert.deepEqual(await article.locator(".grade").allTextContents(),["D 階","C 階","B 階","A 階"]);
+     assert.match(await article.innerText(),/套裝效果/);
+     assert.match(await article.innerText(),/精煉加成/);
+     assert.ok(await article.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+     console.log("WIKI_GEAR_OK",width);
+   }
+   await p.setViewportSize({width:1280,height:720});
    await open();
    await p.evaluate(()=>qa.gradePreview());
    for(const width of [1280,390]){

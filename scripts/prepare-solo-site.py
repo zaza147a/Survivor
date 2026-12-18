@@ -3923,6 +3923,25 @@ for (const [id, node] of Object.entries(Js)) {
 .sv-detail b{white-space:nowrap;color:#1b52a8;font-variant-numeric:tabular-nums}.sv-detail b.negative{color:#ad3528}
         .sp-logo-name, .brand-name { text-transform:none; }
         .sp-logo-name span, body.sp-backdrop #charselect .brand-name span { font-family:Georgia,serif; }
+        /* The character panel is zoomed. Bound the dialog to its actual overlay,
+           and keep one scroll owner for the item, sockets and card list. */
+        #cp-sock{box-sizing:border-box;padding:10px;overflow:hidden}
+        #cp-sock .sock-window{box-sizing:border-box;width:min(560px,100%);max-height:100%;min-height:0;min-width:0}
+        #cp-sock .ro-title,#cp-sock .sock-window>.btn-row{flex:none}
+        #cp-sock-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;overflow-wrap:anywhere;scrollbar-gutter:stable}
+        #cp-sock-body .sock-cards{max-height:none;overflow:visible}
+        #cp-sock-body .sock-card{grid-template-columns:30px minmax(0,1fr) auto auto}
+        #cp-sock-body .cand-info :is(b,small){white-space:normal;line-height:1.5}
+        #cp-sock-body .sock-row{gap:6px}
+        #cp-sock-body .sock{width:auto;min-width:0;max-width:100%;flex:0 1 96px}
+        #cp-sock-body .eq-info{line-height:1.55}
+        #cp-sock-body .eq-info ul{padding-inline-start:1.2em}
+        @media(max-width:550px){
+          #cp-sock-body .eq-item{display:block}
+          #cp-sock-body .eq-item>.big{float:left;width:38px;height:38px;margin:0 8px 6px 0}
+          #cp-sock-body .eq-name{min-height:46px}
+          #cp-sock-body .sock-card{gap:5px}
+        }
         #charpanel .gear-grade{display:inline-block;vertical-align:middle;margin:0 4px;padding:0 5px;white-space:nowrap;border:1px solid currentColor;border-radius:5px;font:700 11px/15px system-ui;letter-spacing:0;color:#485978;background:#edf2fc}
         #charpanel .grade-A{color:#824400;background:#fff0c5;border-color:#cf8b29}
         #charpanel .grade-B{color:#6534a2;background:#f4ebff;border-color:#ac83dc}
