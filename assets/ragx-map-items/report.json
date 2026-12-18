@@ -10138,5 +10138,25 @@
         100
       ]
     }
+  },
+  "1723": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\루나보우.bmp",
+      "sourceSha256": "b1e929cdbcd91215bab80c5211379ee06f4b658dcbb93b81b2d8a8177fb3e086",
+      "sha256": "c1a188e9f33904773b66e22bc757353828fa4c7f3a5bc18b308411933c60d043",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\루나보우.bmp",
+      "sourceSha256": "6d485c6016ef9023f0b1c7da1718e39b9e144900736efffee4ce09f0552d2f1b",
+      "sha256": "309ab4033079e775fa59a9fc3c77c2af3116704f3e0c52846be8fdb92016e179",
+      "size": [
+        75,
+        100
+      ]
+    }
   }
 }
