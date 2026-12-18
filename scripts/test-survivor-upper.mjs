@@ -36,7 +36,7 @@ for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
    }
  }
  const fourthSkills=set.filter(r=>r.tier===4);
- assert.ok(fourthSkills.some(r=>r.gain)&&fourthSkills.some(r=>r.cost));
+ assert.ok(fourthSkills.every(r=>!("gain" in r)&&!("cost" in r)));
  const invalid=validateSkillAllocation(full,job,Object.fromEntries(fourthSkills.map(r=>[r.key,r.max])),{[fourth]:60},275);
  if(fourthSkills.reduce((n,r)=>n+r.max,0)>59)assert.ok(invalid.errors.some(e=>e.reason==="points"&&e.job===fourth));
 }

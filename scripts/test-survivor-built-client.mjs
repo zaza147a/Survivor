@@ -2558,7 +2558,7 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  if(upperJob==="biolo")ids.push(q.survivorRenewal.ro_bo_researchreport);
  if(on)load.survivorSupportRanks=Object.fromEntries(ids.map(r=>[r.id,r.max]));
  const game=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:"prt_fild08",finalId:"poring"}},events,"prontera");
- if(upperJob==="biolo"){game.charExp=new q.Iw(c);game.charExp.upperAP=100}
+ if(upperJob==="biolo")game.charExp=new q.Iw(c);
  game.spawnHold=true;game.god=true;game.expNext=1e12;
  game.walk.lineClear=game.walk.walkable=()=>true;
  const enemy=game.spawnEnemy("lunatic",game.mobHp,false,{x:game.player.x+25,y:game.player.y});enemy.hp=enemy.maxHp=1e9;
@@ -2574,8 +2574,9 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  const times=actions.filter(a=>a[0]===game.basicAttack).map(a=>a[1]);
  const label=[job,upperJob,on].join("/");
  if(upperJob==="biolo"){
-   assert.equal(game.charExp.upperAP,on?0:100,label);
-   assert.equal(actions.filter(([id])=>id==="ro_bo_researchreport").length,on?1:0,label);
+   assert.ok(!("upperAP" in game.snapshot().charExp));
+   assert.equal(game.survivorPermanentSkills.has("ro_bo_researchreport"),on,label);
+   assert.equal(actions.filter(([id])=>id==="ro_bo_researchreport").length,0,label);
  }
  if(job==="monk")for(const row of ids)assert.equal(game.survivorPermanentSkills.has(row.id),on,row.id);
  assert.ok(times[0]<.05,label);

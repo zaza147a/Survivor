@@ -21,9 +21,14 @@ async function capeProbe(){
  });
  await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
  await p.waitForSelector("#survivor-preview-panel",{timeout:90000});
- for(const tier of [3,4,5,6,7]){
+ for(const tier of [3,4,5,6,7,8]){
   const result=await p.evaluate(t=>window.capeTest(t),tier);
   console.log("CAPE_RESULT",JSON.stringify(result));
+  if(tier===8){
+    assert.ok(result.counts["ro_abc_abyss_flame/fire"]?.[1]>0);
+    assert.ok(result.visible.str_abc_abyss_flame_0>0);
+    continue;
+  }
   if(tier===7){
     assert.ok(result.counts["ro_abc_from_the_abyss/neutral"]?.[1]>0);
     assert.ok(result.visible.str_abc_from_the_abyss_0>0);
@@ -52,13 +57,15 @@ async function fight(tier){
   c=learnJobSkill(survivorHighTree(c),c,key,key==="SC_AUTOSHADOWSPELL"?10:5,true);
   if(!c)throw Error(key);
  }
- if(tier===7)c={...c,id:"shadow-qa",level:265};
- for(const [itemId,refine] of (tier===7?[[400980,0],[510192,0],[420323,0]]:[[1102,0],[480175,13]])){
+ if(tier>=7)c={...c,id:"shadow-qa",level:265};
+ if(tier===8)for(const [key,r] of [["ABC_ABYSS_FLAME",5],["ABC_ABYSS_SLAYER",10]])c=learnJobSkill(survivorHighTree(c),c,key,r,true);
+ for(const [itemId,refine] of (tier===8?[[400980,20],[510192,20]]:tier===7?[[400980,0],[510192,0],[420323,0]]:[[1102,0],[480175,13]])){
   const slot=ua.find(x=>x.gear===Ae[itemId].slot&&!c.equipped[x.id]),uid="wear"+itemId;
-  c.inventory.push({uid,itemId,owner:c.id,refine,cards:Array(Ae[itemId].cardSlots).fill(null),quality:0,...(tier===7&&itemId!==420323?{equipmentGrade:"A"}:{})});c.equipped[slot.id]=uid;
+  c.inventory.push({uid,itemId,owner:c.id,refine,cards:Array(Ae[itemId].cardSlots).fill(null),quality:0,...(tier>=7&&itemId!==420323?{equipmentGrade:"A"}:{})});c.equipped[slot.id]=uid;
  }
  if(tier===5){c.reproduceSkill=c.shadowSpellSkill="ro_wl_comet";if(survivorReproduceRank(c,c.reproduceSkill)!==5)throw Error("copy")}
  const load=yg(c),boss="phreeoni";
+ if(tier===8){load.survivorAttackRanks={};load.survivorSupportRanks={ro_abc_abyss_slayer:10}}
  const sheets=await Ta(Cn(c),c.look,Qs(c));
  await re.loadMap("endless");
  await re.loadSheets([...new Set([boss,...eW(svCoreTrainingScript("poring")),"fx_angelwing","fx_angelfeather"])]);
@@ -71,6 +78,11 @@ async function fight(tier){
   const e=g.spawnBoss(boss,g.player.x+28,g.player.y);
   const hp=e.hp;if(tier!==6)e.hp=e.maxHp=1e10;g.rebuildGrid();
   const counts={},fx={},trace=[],deal=g.damageEnemy.bind(g),add=g.addFx.bind(g);
+  if(tier===8){
+    if(!upperActive(g,"ABC_ABYSS_SLAYER")||g.stats.ext.renewalLoadout.capsuleProcs?.slayerBonus!==60)throw Error("missing entry slayer");
+    g.time=301;
+    if(!upperActive(g,"ABC_ABYSS_SLAYER"))throw Error("expired slayer");
+  }
   let rate=0;
   if(tier===7){
    const ctx=g.stats.ext.renewalLoadout;
@@ -125,7 +137,11 @@ async function fight(tier){
 }
 
 try{
- if(process.argv.includes("--offline"))await capeProbe();
+ if(process.argv.includes("--offline")){
+   await capeProbe();
+   const {execFileSync}=await import("node:child_process");
+   execFileSync(process.execPath,[process.argv[1],root,"--upper"],{stdio:"inherit"});
+ }
  const upper=process.argv.includes("--upper");
  const p=await browser.newPage({locale:"zh-TW"});
  const errors=[];
@@ -906,7 +922,7 @@ try{
      assert.deepEqual(ranks.filter(row=>row[1]==="FAIL"),[]);
      for(const [key] of results.filter(row=>row[1]==="attack")){
        const count=rows.find(row=>row.key===key).max;
-       assert.deepEqual(ranks.filter(row=>row[0]===key).map(row=>row[7]).sort((a,b)=>a-b),Array.from({length:count},(_,i)=>i+1),key);
+       assert.deepEqual(ranks.filter(row=>row[0]===key).map(row=>row[5]).sort((a,b)=>a-b),Array.from({length:count},(_,i)=>i+1),key);
      }
      console.log("ALL_UPPER_ATTACK_RANKS_OK",ranks.length);
    }
@@ -914,12 +930,12 @@ try{
    assert.match(await p.locator("article").innerText(),/天羅萬象/);
    await p.locator('article a[href="#skills/ro_ske_all_in_the_sky"]').first().click();
    await p.waitForSelector("#effect");
-   assert.match(await p.locator("#effect").innerText(),/70 AP/);
+   assert.doesNotMatch(await p.locator("#effect").innerText(),/\bAP\b/);
    const rows=Object.values(JSON.parse(readFileSync(new URL("survivor-upper.json",import.meta.url),"utf8")));
    const failed=await p.evaluate(rows=>rows.filter(row=>{
      const skill=db.skills[row.id];
      return !skill||skill.descriptions.length!==row.max||!skill.image||
-       skill.descriptions.some(text=>!text||/undefined|NaN/.test(text))||
+       skill.descriptions.some(text=>!text||/undefined|NaN|\bAP\b/.test(text))||
        !skill.jobs.every(job=>skill.requires[job].length===Object.keys(row.requires).length);
    }).map(row=>row.key),rows);
    assert.deepEqual(failed,[]);
@@ -928,7 +944,7 @@ try{
    if(process.argv.includes("--bosses")){
      await open();await p.waitForFunction(()=>!!window.upperProbe);
      const attacks=results.filter(row=>row[1]==="attack").length;
-     assert.equal(attacks,118);
+     assert.equal(attacks,Object.values(rows).filter(row=>results.some(r=>r[0]===row.key&&r[1]==="attack")).length);
      const catalog=JSON.parse(readFileSync(new URL("survivor-renewal-monsters.json",import.meta.url))).monsters;
      const {table}=JSON.parse(readFileSync(new URL("survivor-renewal-attributes.json",import.meta.url)));
      const fireTargets={golden_thief_bug:1086,moonlight:1150};
@@ -938,12 +954,12 @@ try{
          runs.push(...await p.evaluate(args=>window.upperProbe(...args),[route,...jobs,boss]));
        }
        const failed=runs.filter(row=>row[1]==="FAIL");
-       console.log(boss,runs.length,"fail",JSON.stringify(failed),"zero",runs.filter(row=>row[6]===0).map(row=>row[0]));
+       console.log(boss,runs.length,"fail",JSON.stringify(failed),"zero",runs.filter(row=>row[4]===0).map(row=>row[0]));
        assert.equal(runs.length,attacks);
        if(failed.length)process.exitCode=1;
        const monster=catalog[fireTargets[boss]];
        if(monster)assert.equal(table[monster.ElementLevel].Fire[monster.Element],0);
-       assert.deepEqual(runs.filter(row=>row[6]===0).map(row=>row[0]).sort(),
+       assert.deepEqual(runs.filter(row=>row[4]===0).map(row=>row[0]).sort(),
          monster?["ABC_ABYSS_FLAME","ABC_ABYSS_STRIKE"]:[],boss);
      }
      assert.deepEqual(errors,[]);

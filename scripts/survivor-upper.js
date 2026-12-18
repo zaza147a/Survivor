@@ -1,4 +1,4 @@
-// Tree, AP, timers and restrictions: rAthena db/re at 1c3305835acb7387463b9e1395c2b58082bc8a1b.
+// Tree, timers and restrictions: rAthena db/re at 1c3305835acb7387463b9e1395c2b58082bc8a1b.
 // Damage references: landgris ROCalculator skills.json. PvP, party, crafting,
 // mount and summon effects without native mechanics remain prerequisites.
 const upperAttack={
@@ -49,6 +49,7 @@ const upperAttack={
 // D 站繁中技能說明。三欄依序為小、中、大型。只儲存等級，條件在結算時判斷。
 const upperSizes={"DK_TWOHANDDEF": [[1, 2, 3], [2, 3, 5], [3, 5, 7], [4, 6, 9], [5, 8, 10], [6, 9, 12], [7, 11, 13], [8, 12, 15], [9, 14, 16], [10, 15, 18]], "ABC_DAGGER_AND_BOW_M": [[1, 2, 2], [2, 3, 4], [3, 5, 6], [4, 6, 8], [5, 8, 10], [6, 9, 12], [7, 11, 14], [8, 12, 16], [9, 14, 18], [10, 15, 20]], "ABC_MAGIC_SWORD_M": [[2, 2, 2], [3, 3, 3], [5, 5, 5], [6, 6, 6], [8, 8, 8], [9, 9, 9], [11, 11, 11], [12, 12, 12], [14, 14, 14], [15, 15, 15]]};
 const upperPrerequisites={
+ WH_WIND_SIGN:"僅供學習憤怒暴風，無獨立戰鬥效果",
  SR_CURSEDCIRCLE:"咒縛未開放",
  SR_ASSIMILATEPOWER:"滿氣彈，不消耗氣彈",SR_POWERVELOCITY:"未開放轉移氣彈",
  SR_GENTLETOUCH_ENERGYGAIN:"已採滿氣彈",SR_FLASHCOMBO:"自動連續施放未開放",
@@ -99,12 +100,12 @@ const upperBuff={
 const upperControl={
  GC_POISONSMOKE:{},RA_ELECTRICSHOCKER:{root:1},
  RA_MAGENTATRAP:{element:"Fire"},RA_COBALTTRAP:{element:"Water"},RA_MAIZETRAP:{element:"Earth"},RA_VERDURETRAP:{element:"Wind"},
- GC_VENOMIMPRESS:{venom:10},WH_WIND_SIGN:{wind:1}
+ GC_VENOMIMPRESS:{venom:10}
 };
 const upperLabels={advancedTrap:"風鷹陷阱增傷%",mastery:"天帝技能公式精熟等級",next:"下次普攻基礎增傷%",
  ranger:"對動物、植物、魚貝攻擊與耐性 +",fang:"狼攻擊追加傷害 +",int:"陷阱公式強化，INT +",ranged:"遠距物理增傷%",
  reproduceRank:"複製等級上限",shadowRank:"自動魅影唸咒等級",servant:"死侍武器等級",abyss:"深淵法球等級",
- root:"定身，魔物無 SP，技能等級",venom:"毒屬傷害增加%",shield:"裝備盾牌時 RES +",spear:"單手劍或長矛 HIT +",barrier:"防禦架式下防護罩耐久比例%"};
+ root:"定身，魔物無 SP，技能等級",venom:"毒屬傷害增加%",shield:"裝備盾牌時 RES +",spear:"單手劍或長矛 HIT +",barrier:"進場防護罩耐久比例%"};
 function upperEffectText(k,r){
  if(k==="BO_RESEARCHREPORT")return "強化強酸禁地、爆炸炸藥、混亂的荊棘與星塵炸裂。爆炸炸藥從 3 段增至 5 段，混亂的荊棘從 3 段增至 4 段";
  if(upperSizes[k])return ({DK_TWOHANDDEF:"雙手劍、雙手矛或雙手斧減傷",ABC_DAGGER_AND_BOW_M:"短劍或弓物理增傷",ABC_MAGIC_SWORD_M:"短劍或單手劍魔法增傷"})[k]+"（小／中／大）"+upperSizes[k][r-1].join("%／")+"%";
@@ -133,7 +134,6 @@ function upperEffectText(k,r){
  SHC_SHADOW_EXCEED:"強化野蠻衝擊與永恆斬擊",SKE_ENCHANTING_SKY:"開啟天機合一，天晨一陽與天陽可暴擊",
  SKE_WAR_BOOK_MASTERY:"裝備書本時 P.ATK +"+(2+r)+"，HIT +"+3*r,
  WH_NATUREFRIENDLY:"強化風鷹技能倍率，未開放獨立獵鷹自動觸發",
- WH_WIND_SIGN:"遠距普攻命中標記目標有 "+[0,14,20,26,32,40][r]+"% 機率恢復 1 AP",
  WH_CALAMITYGALE:"獲得精英狙擊 Lv5，毀滅風暴可暴擊，漸進狙擊傷害 +20%，漸進狙擊與毀滅風暴對動物、魚貝增傷 50%",
  IG_HOLY_SHIELD:"盾牌限定，暗與不死屬性耐性、聖屬性魔法傷害 +"+(5+2*r)+"%",
  IG_ATTACK_STANCE:"DEF -"+40*r+"，P.ATK、S.MATK +"+3*r,
@@ -162,7 +162,7 @@ function survivorRegisterUpper(){
 const upperFixedLevel=new Set(["RA_WUGBITE","RA_CLUSTERBOMB","RA_FIRINGTRAP","RA_ICEBOUNDTRAP","RA_WUGDASH","RA_WUGSTRIKE","RA_SENSITIVEKEEN","GC_VENOMPRESSURE","GC_DARKILLUSION","GC_DARKCROW","GC_PHANTOMMENACE"]);
 function survivorUpperDescription(s,r){
  if(s.key==="GC_DARKCROW")return "近距離物理，每擊 "+(100*r)+"% × 3。命中後留下 20 秒傷口，後續近距離物理傷害對一般怪 ×"+((100+30*r)/100)+"、首領 ×"+((100+15*r)/100)+"。獨立冷卻 60 秒。未實裝反射解除。";
- if(s.key==="SHC_FATAL_SHADOW_CROW")return "近距離物理 "+(1300*r)+"%，人形與龍族 "+(1450*r)+"%，另依 Base Lv、POW 增加。依已學致命爪痕等級留下 10 秒傷口。範圍 "+(2*s.area[r-1]+1)+" × "+(2*s.area[r-1]+1)+" 格，消耗 150 AP，獨立冷卻 60 秒。未實裝反射解除。";
+ if(s.key==="SHC_FATAL_SHADOW_CROW")return "近距離物理 "+(1300*r)+"%，人形與龍族 "+(1450*r)+"%，另依 Base Lv、POW 增加。依已學致命爪痕等級留下 10 秒傷口。範圍 "+(2*s.area[r-1]+1)+" × "+(2*s.area[r-1]+1)+" 格，獨立冷卻 60 秒。未實裝反射解除。";
  if(s.key==="GC_POISONSMOKE")return "需選配新毒。5 × 5 格內每 2 秒有 20% 機率施加新毒，持續 "+(8+2*r)+" 秒。";
  if(s.key==="GC_VENOMPRESSURE")return "近距離物理傷害 1000%，有 "+(70+5*r)+"% 機率施加所選新毒。";
  if(s.key==="RK_RUNEMASTERY")return "技能樹最多選四種已解鎖的盧恩石，整場生效。";
@@ -225,7 +225,7 @@ function survivorUpperDescription(s,r){
  if(k==="ABC_CHASING_BREAK"||k==="ABC_CHASING_SHOT")parts.push("追擊中改為 "+(k==="ABC_CHASING_BREAK"?7:3)+" 次");
  if(k==="RA_WUGBITE"&&r===5)parts.push("滿級額外 +100%");
  if(k==="RA_CLUSTERBOMB"||k==="RA_FIRINGTRAP"||k==="RA_ICEBOUNDTRAP")parts.push("另加 DEX、INT、Base 等級及陷阱研究計算的傷害");
- if(k==="WH_ADVANCED_TRAP")parts.push("風鷹陷阱持續時間增加 "+r+" 秒"+(r>=3?"，施放另回復 1 AP":""));
+ if(k==="WH_ADVANCED_TRAP")parts.push("風鷹陷阱持續時間增加 "+r+" 秒");
  if(windhawkFields.has(k))parts.push("每 0.5 秒攻擊範圍內敵人，基礎持續 "+upperDuration(s,r)+" 秒");
  else if(upperTrapKeys.has(k))parts.push("設置於目標腳下，敵人靠近時觸發，可用雷管引爆");
  if(k==="RA_DETONATOR")parts.push("立即引爆範圍內的遊俠與風鷹攻擊陷阱");
@@ -247,8 +247,6 @@ function survivorUpperDescription(s,r){
  if(k==="ABC_ABYSS_SQUARE")parts.push("無屬性，持續 3 秒，每 0.3 秒攻擊 1 次。自身在法陣內時每次攻擊 2 段，最多 20 段");
  if(k==="ABC_FROM_THE_ABYSS")parts.push("普攻命中有 25% 機率消耗 1 顆深淵球，造成 5 次無屬性範圍魔法傷害。起始與上限 5 顆，每 "+(3-.5*r)+" 秒補 1 顆。另有 20% 機率自詠已學等級的深淵墳場，不消耗球。兩項依 rAthena 獨立判定，20% 尚未經官方證實");
  if(k==="DK_SERVANTWEAPON")parts.push("普攻觸發 "+s.hits+" 次追擊");
- if(s.cost)parts.push("消耗 "+survivorRenewalValue(s.cost,r)+" AP");
- if(s.gain&&s.kind!=="highSupport")parts.push("施放成功 +"+survivorRenewalValue(s.gain,r)+" AP");
  if(s.shield)parts.push("需盾牌");
  if(s.weapons)parts.push(s.weapons.map(w=>({"검":"單手劍","단검":"短劍","활":"弓","양손검":"雙手劍","창":"矛","양손창":"雙手矛","카타르":"拳刃","양손도끼":"雙手斧"})[w]).join("／"));
  if(s.cd)parts.push("獨立冷卻 "+survivorRenewalValue(s.cd,r)/1000+" 秒");
@@ -262,11 +260,6 @@ function survivorUpperArt(s){
 function upperDuration(s,r){
  const ms=survivorRenewalValue(s.duration,r);
  return ms>0?ms/1000:s.control?5:30;
-}
-function survivorUsesAP(g){return ["dragon_knight","imperial_guard","windhawk","shadow_cross","abyss_chaser","sky_emperor","biolo","inquisitor"].includes(g.stats.ext?.renewalLoadout?.upperJob)}
-function survivorAP(g){
- const n=g.charExp?.upperAP;
- return Number.isInteger(n)?Math.max(0,Math.min(200,n)):0;
 }
 function upperTrait(k,s){return s.magic?"SPL":k.startsWith("WH_")||k.startsWith("ABC_")&&k.endsWith("SHOT")?"CON":"POW"}
 function survivorUpperApply(stats,s,r){
@@ -313,11 +306,10 @@ function survivorUpperReady(g,s,r){
  if((s.key==="SR_CRESCENTELBOW"||s.key==="SR_LIGHTNINGWALK")&&upperActive(g,s.key))return false;
  if(s.key==="SR_GENTLETOUCH_CURE"&&g.hp>=g.stats.maxHp&&!upperCureStatuses.some(k=>g.survivorPlayerStatuses?.[k]>g.time))return false;
  if(s.key==="GN_HELLS_PLANT"&&g.hellPlantUntil>g.time)return false;
- if(s.key==="IG_GUARDIAN_SHIELD"&&!upperActive(g,"IG_GUARD_STANCE"))return false;
+ // Guardian Shield is granted once at entry. Absorbed damage still depletes it.
  if(s.kind==="highUtility"||s.key==="LG_SHIELDSPELL"&&r===2)return false;
  if(["GC_VENOMPRESSURE","GC_POISONSMOKE"].includes(s.key)&&!g.survivorPermanentSkills?.has("ro_gc_poisoningweapon"))return false;
  if(s.key==="GC_POISONINGWEAPON"&&!g.loadout?.survivorConsumables?.poison)return false;
- if(survivorAP(g)<survivorRenewalValue(s.cost,r))return false;
  const key=s.key;
  if(s.kind==="highSupport"&&!s.control&&survivorBuffBlocksRefresh(g,s.id))return false;
  if(key==="IG_ATTACK_STANCE"||key==="IG_GUARD_STANCE")
@@ -330,12 +322,12 @@ function survivorUpperAim(g,w,s){
  if(upperBuff[s.key])return {kind:"self",e:g.player};
  const reach=Math.max(w.reach(g),s.target==="Self"?(survivorRenewalValue(s.area,r)||2)*32*survivorAreaScale(g,w):0);
  const e=g.priorityEnemies(32,reach).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>g.time)&&
-   (!s.control||!(e.upperEffects?.[s.key]?.until>g.time)&&(!survivorEnemyStatusImmune(e)||s.key==="DK_SERVANT_W_SIGN"||s.key==="WH_WIND_SIGN")));
+   (!s.control||!(e.upperEffects?.[s.key]?.until>g.time)&&(!survivorEnemyStatusImmune(e)||s.key==="DK_SERVANT_W_SIGN")));
  return e?{kind:"enemy",e}:null;
 }
 function upperDebuff(g,e,key,r,duration){
  const data=upperControl[key];
- if(survivorEnemyStatusImmune(e)&&!data.mark&&!data.wind)return false;
+ if(survivorEnemyStatusImmune(e)&&!data.mark)return false;
  const until=g.time+duration;
  (e.upperEffects??={})[key]={until,r};
  if(data.root)e.survivorAnkleUntil=Math.max(e.survivorAnkleUntil??0,until);
@@ -453,7 +445,7 @@ function upperFrontierProc(g,e,gear,proc,random=ge){
   if(g.fxRoom?.())coffeePlayImpact(g,e,"str_abc_from_the_abyss_0");
   upperSummon(g,"ABC_FROM_THE_ABYSS",5,proc);
  }
- if(gear?.slayerBonus&&g.shadowSlayerUntil>g.time&&random()<.08){
+ if(gear?.slayerBonus&&upperActive(g,"ABC_ABYSS_SLAYER")&&random()<.08){
   const id="ro_abc_abyss_flame",s=survivorRenewal[id];
   const w={id,mod:shadowBasicMod};
   const radius=survivorRenewalValue(s.area,5)*32*survivorAreaScale(g,w);
@@ -468,8 +460,7 @@ function upperFollowUp(g,e,h,damage){
  const gear=g.stats.ext?.renewalLoadout?.capsuleProcs;
  if((!g.stats.ext?.upper&&!gear?.frontierDagger)||h.src!==g.basicAttack||h.part||h.final||h.survivorSecondary||!(damage>0))return;
  g.upperNext=false;
- const ranged=survivorPhysicalRanged(h.src),wind=e.upperEffects?.WH_WIND_SIGN;
- if(ranged&&wind?.until>g.time&&g.charExp&&ge()*100<[0,14,20,26,32,40][wind.r])g.charExp.upperAP=Math.min(200,survivorAP(g)+1);
+ const ranged=survivorPhysicalRanged(h.src);
  if(!ranged&&x.vigor)g.hp=Math.max(1,g.hp-(110-10*x.vigor));
  if(e.dead)return;
  const proc=(key,ratio,magic=false,element="neutral",numbers)=>{
@@ -512,7 +503,7 @@ function upperAutoSquare(g,e,random=ge){
  const radius=skill.area*32*survivorAreaScale(g,w);
  const targets=g.enemiesInRadius(center.x,center.y,radius);
  if(g.fxRoom?.())coffeePlayImpact(g,center,"str_abc_abyss_square_0");
- // No cast gate, AP or timer changes for the separately triggered field.
+ // No cast gate or timer changes for the separately triggered field.
  upperStrike(g,w,skill,rank,targets,center,radius,e);
  return true;
 }
@@ -869,10 +860,7 @@ function survivorUpperCast(g,w,s,aim){
    }
   }
  }
- if(k==="ABC_ABYSS_SLAYER"&&g.stats.ext?.renewalLoadout?.capsuleProcs?.slayerBonus)g.shadowSlayerUntil=g.time+150;
  if(k==="IQ_MASSIVE_F_BLASTER")g.massiveFlameUntil=g.time+upperDuration(s,r);
- // Charge once per successful release, including multi-hit and multi-target casts.
- if(g.charExp&&!g.survivorPermanentSkills?.has(s.id)&&(s.cost||s.gain))g.charExp.upperAP=Math.min(200,survivorAP(g)-survivorRenewalValue(s.cost,r)+survivorRenewalValue(s.gain,r)+(windhawkFields.has(k)&&windhawkMastery(g)>=3?1:0));
  const fx=survivorUpperArt(s);
  if(fx&&re.strs.get(fx)?.data.ready)coffeePlayImpact(g,focus,fx);
  if(k==="WL_COMET"&&re.strs.get("str_wl_comet_1")?.data.ready){

@@ -709,7 +709,7 @@ export function survivorVisibleDeadline(game,enemy){
 }
 function frontierGradeText(a){
  const n=["","D","C","B","A"].indexOf(a.equipmentGrade);
- const lines=a.itemId===400980?["S.MATK +5","最大 HP +5%（SP 尚未開放）","無、火魔傷 +10%","全體型魔傷 +15%。雙 A 階且精煉合計 +24、深淵之焰 Lv.5 時，施放深淵殺手後 150 秒內近距離普攻有 8% 自詠深淵之焰 Lv.5，匕首每 +1 增加深淵之焰與深淵墳場傷害 3%"]:["S.MATK +7、無與火魔傷 +10%","萬丈深淵傷害 +10%","無、火魔傷 +10%","每精煉 +2，S.MATK +3"];
+ const lines=a.itemId===400980?["S.MATK +5","最大 HP +5%（SP 尚未開放）","無、火魔傷 +10%","全體型魔傷 +15%。雙 A 階且精煉合計 +24、深淵之焰 Lv.5 時，攜帶深淵殺手進場後，整場近距離普攻有 8% 自詠深淵之焰 Lv.5，匕首每 +1 增加深淵之焰與深淵墳場傷害 3%"]:["S.MATK +7、無與火魔傷 +10%","萬丈深淵傷害 +10%","無、火魔傷 +10%","每精煉 +2，S.MATK +3"];
  return '<li class="bon-capsule" style="white-space:normal">'+a.equipmentGrade+' 階 · '+lines.slice(0,n).join("。")+'</li>';
 }
 function survivorCapsuleDescription(id){

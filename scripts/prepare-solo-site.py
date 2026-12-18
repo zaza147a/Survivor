@@ -1057,7 +1057,7 @@ function survivorTargetDamage(game,enemy,{hit,raw,accuracy,critical}){
     if(enemy.markUntil>game.time)factor*=1+enemy.markSum(game.time);
     damage=survivorDamageAfterDefense(game,enemy,raw*factor*game.petrifiedMult(enemy),hit);
   }
-  if(damage>0)damage*=renewalEquipmentSkillDamageRate([...(ctx?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),...(ctx?.resolvedCards??(ctx?.cardIds??[]).map(id=>survivorOriginalCards[id]))],survivorRenewal[hit.src]?.key,ctx?.katarMastery)+((ctx?.skillWeapons?.skills?.[survivorRenewal[hit.src]?.key]??0)+(game.shadowSlayerUntil>game.time&&["ABC_ABYSS_FLAME","ABC_ABYSS_SQUARE"].includes(survivorRenewal[hit.src]?.key)?ctx?.capsuleProcs?.slayerBonus??0:0)+(game.ruberUntil>game.time&&["SM_BASH","KN_BOWLINGBASH"].includes(survivorRenewal[hit.src]?.key)?20:0))/100;
+  if(damage>0)damage*=renewalEquipmentSkillDamageRate([...(ctx?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),...(ctx?.resolvedCards??(ctx?.cardIds??[]).map(id=>survivorOriginalCards[id]))],survivorRenewal[hit.src]?.key,ctx?.katarMastery)+((ctx?.skillWeapons?.skills?.[survivorRenewal[hit.src]?.key]??0)+(upperActive(game,"ABC_ABYSS_SLAYER")&&["ABC_ABYSS_FLAME","ABC_ABYSS_SQUARE"].includes(survivorRenewal[hit.src]?.key)?ctx?.capsuleProcs?.slayerBonus??0:0)+(game.ruberUntil>game.time&&["SM_BASH","KN_BOWLINGBASH"].includes(survivorRenewal[hit.src]?.key)?20:0))/100;
   if(damage>0&&(accuracy||hit.survivorAttackKind==="weapon")){
     if(stats.ext?.renewalBerserk&&hit.src===game.basicAttack&&!hit.part)damage*=3;
     damage=damage*(stats.ext?.highPhysical??1)*(stats.ext?.highKatar??1)+(stats.ext?.highAura??0)*(stats.ext.renewalLoadout?.level??1);
@@ -2956,7 +2956,7 @@ function survivorRenderSkillTree(character,save){
     for(const row of [...tree.jobs[owner].skills].sort((a,b)=>(a.tier??2)-(b.tier??2))){
       if(row.tier>group){
         group=row.tier;
-        list=section(row.owner,upperNames[row.owner]+" · Job "+pools[row.owner]+(group===4?"　AP 上限 200":""));
+        list=section(row.owner,upperNames[row.owner]+" · Job "+pools[row.owner]);
       }
       const rank=row.automatic?(learned[row.id]??0):(progress[owner]?.skills?.[row.id]??0);
       const line=document.createElement("div");line.className="ore-row";line.dataset.skillKey=row.key;line.style.display="flex";line.style.alignItems="center";line.style.gap="8px";
@@ -3310,7 +3310,6 @@ function survivorCreditRunZeny(character,result){
     source += (ROOT / "scripts/survivor-consumables.js").read_text(encoding="utf-8")+"\n"
     source += (ROOT / "scripts/survivor-upper.js").read_text(encoding="utf-8")
     source += "\nconst survivorHighData="+(ROOT / "scripts/survivor-rebirth-skills.json").read_text(encoding="utf-8")+";\n"
-    source = replace_once(source,'charExp:{base:i.base,job:i.job,level:i.level,exp:i.exp}', 'charExp:{base:i.base,job:i.job,level:i.level,exp:i.exp,upperAP:i.upperAP??0}')
     source += (ROOT / "scripts/survivor-rebirth.js").read_text(encoding="utf-8")
     source += (ROOT / "scripts/survivor-emperor.js").read_text(encoding="utf-8")
     source += (ROOT / "scripts/survivor-advanced-art.js").read_text(encoding="utf-8")
