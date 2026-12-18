@@ -16,7 +16,7 @@ on:
         options: [none, focused, full]
         default: none
       skills:
-        description: Comma-separated skill IDs for focused mode
+        description: "Focused mode takes skill IDs. With browser mode none, enter integration, session or upgrade for additional checks."
         type: string
         default: ''
 
@@ -163,19 +163,25 @@ jobs:
             /tmp/survivor-http.log
 
   integration:
-    if: github.event_name == 'workflow_dispatch' && inputs.browser_mode == 'none' && inputs.skills == 'integration'
+    if: github.event_name == 'workflow_dispatch' && inputs.browser_mode == 'none' && contains(fromJSON('["integration","session","upgrade"]'), inputs.skills)
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        suite: [mobile, terrain, persistence, render, smart, hunt]
+        suite: ${{ fromJSON(inputs.skills == 'session' && '["persistence"]' || inputs.skills == 'upgrade' && '["upgrade"]' || '["mobile","terrain","persistence","render","smart","hunt","upgrade"]') }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: python3 scripts/prepare-solo-site.py --output /tmp/current
+      - name: Prepare isolated client
+        run: |
+          if [[ "${{ matrix.suite }}" == persistence ]]; then
+            export SURVIVOR_SUPABASE_URL=https://integrationtest.supabase.co
+            export SURVIVOR_SUPABASE_PUBLISHABLE_KEY=sb_publishable_fixture
+          fi
+          python3 scripts/prepare-solo-site.py --output /tmp/current
       - if: matrix.suite == 'upgrade'
         run: |
           git fetch --depth=1 origin Survivor
