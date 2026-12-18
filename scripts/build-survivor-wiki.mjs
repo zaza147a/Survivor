@@ -100,8 +100,8 @@ for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
  const parent=secondParents[route],star=route==="star_gladiator",second=star?route:"high_"+route;
  if(!star)jobs[second]={name:advancedNames[route],inherits:[parent,route],parent:route,
    gate:"Base 99／Job 50 轉生，再練進階一轉 Job 50",curve:"highSecond",
-   skills:[...q.survivorHighData.jobs[route],...upperRows.filter(r=>r.owner===route)]};
- jobs[third]={name:upperNames[third],parent:second,gate:"Base 99／Job 50",curve:"star_emperor",
+   skills:[...(route==="monk"?q.survivorHighData.prerequisites:[]),...q.survivorHighData.jobs[route],...upperRows.filter(r=>r.owner===route)]};
+ jobs[third]={name:upperNames[third],parent:second,gate:star?"Base 99／Job 50":"Base 99／Job 70",curve:"star_emperor",
    inherits:[parent,route,...(star?[]:[second])],
    skills:star?q.survivorHighData.jobs.star_emperor:upperRows.filter(r=>r.owner===third||r.key==="ALL_FULL_THROTTLE")};
  jobs[fourth]={name:upperNames[fourth],parent:third,gate:"Base 200／Job 70",curve:"sky_emperor",

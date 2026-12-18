@@ -768,7 +768,7 @@ try{
      const failures=batch.filter(row=>row[1]==="FAIL");
      console.log(route,batch.length,"failed",failures.length,JSON.stringify(failures));results.push(...batch);
    }
-   assert.equal(results.length,220);
+   assert.equal(results.length,262);
    assert.deepEqual(results.filter(row=>row[1]==="FAIL"),[]);
    assert.deepEqual(errors,[]);
    console.log("UPPER_BATTLE_OK",results.length);
@@ -805,7 +805,7 @@ try{
    if(process.argv.includes("--bosses")){
      await open();await p.waitForFunction(()=>!!window.upperProbe);
      const attacks=results.filter(row=>row[1]==="attack").length;
-     assert.equal(attacks,95);
+     assert.equal(attacks,118);
      const catalog=JSON.parse(readFileSync(new URL("survivor-renewal-monsters.json",import.meta.url))).monsters;
      const {table}=JSON.parse(readFileSync(new URL("survivor-renewal-attributes.json",import.meta.url)));
      const fireTargets={golden_thief_bug:1086,moonlight:1150};
@@ -910,7 +910,7 @@ try{
      assert.equal(await p.evaluate(key=>qa.savedSkill(key),key),1);
    }
    await finish(...{
-     alchemist:["基因學者","生命締造者","biolo"],knight:["盧恩騎士","盧恩龍爵","dragon_knight"],crusader:["皇家禁衛隊","帝國聖衛軍","imperial_guard"],
+     monk:["修羅","聖裁者","inquisitor"],alchemist:["基因學者","生命締造者","biolo"],knight:["盧恩騎士","盧恩龍爵","dragon_knight"],crusader:["皇家禁衛隊","帝國聖衛軍","imperial_guard"],
      hunter:["遊俠","風鷹狩獵者","windhawk"],rogue:["魅影追蹤者","深淵追跡者","abyss_chaser"],
      assassin:["十字斬首者","十字影武","shadow_cross"]
    }[job]);
@@ -929,6 +929,6 @@ try{
  assert.equal(await select("star_emperor"),true);
  assert.deepEqual(await p.evaluate(()=>qa.info()),["star_emperor",false,99,70,70,points,0]);
  await finish(null,"天帝","sky_emperor");
- assert.deepEqual(errors,[]);assert.equal(all.length,53);assert.deepEqual(all.filter(([,ok])=>!ok),[]);
+ assert.deepEqual(errors,[]);assert.equal(all.length,57);assert.deepEqual(all.filter(([,ok])=>!ok),[]);
  }
 }finally{await browser.close()}
