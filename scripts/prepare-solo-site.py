@@ -963,7 +963,7 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
     const leftWeapon=twWeaponAtk({base:leftGear.itemAtk,primary:stats.str,level:leftGear.weaponLevel,refineAtk:leftGear.refineAtk,overrefineAtk:leftOver,size:stats.ext.renewalIgnoreSize||ctx.cardSpecial?.noSizeFix?1:leftSize/100,roll:ge(),maximize:!!stats.ext.renewalMaximize,critical:false});
     if(!leftWeapon)return null;
     const leftRates=ctx.leftAffinityRates??{};
-    const left=twBasicHand({...inputs,piercing:ctx.sealedThanatosLeft,hand:"left",critical:false,ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.leftDefenseIgnore,monster),weaponAtk:leftWeapon.damage,element:Math.max(0,leftAttr)/100,race:group("damageRace",monster.Race,leftRates),size:group("damageSize",monster.Size,leftRates),targetElement:group("damageElement",target.Element,leftRates),enemyClass:group("damageClass",monster.Class,leftRates),rearSkillRate:edp.multiplier*renewalMonsterSpecificRates(leftRates,monster).reduce((a,b)=>a*b,1)});
+    const left=twBasicHand({...inputs,hand:"left",critical:false,piercing:ctx.sealedThanatosLeft,ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.leftDefenseIgnore,monster),weaponAtk:leftWeapon.damage,element:Math.max(0,leftAttr)/100,race:group("damageRace",monster.Race,leftRates),size:group("damageSize",monster.Size,leftRates),targetElement:group("damageElement",target.Element,leftRates),enemyClass:group("damageClass",monster.Class,leftRates),rearSkillRate:edp.multiplier*renewalMonsterSpecificRates(leftRates,monster).reduce((a,b)=>a*b,1)});
     if(!left)return null;
     const hands=survivorDualHandDamage(result.damage,left.damage,stats.ext.renewalRightMastery,stats.ext.renewalLeftMastery);
     settled=(accuracy.rightLanded===false?0:hands.right*accuracy.profile.multiplier)+(accuracy.leftLanded===false?0:hands.left);
@@ -1111,7 +1111,7 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const penetration=renewalTargetDefensePenetration(ctx?.defensePenetration,monster,kind);
   // Renewal battle.cpp: pierced attacks skip both DEF stages and gain
   // effective hard DEF * skill ATK multiplier / 2. Fixed damage stays native.
-  if(sealedPierce(ctx,kind,survivorRenewal[hit.src]?.key)){
+  if(ctx?.sealedThanatos&&sealedPierce(ctx,kind,survivorRenewal[hit.src]?.key)){
     const ratio=hasBaseAtk?damage/hit.survivorWeaponBaseAtk:1;
     return beforeDefense+Math.floor(twEffectiveHardPhysicalDefense(defender.hardDef,penetration)*ratio/2)+(hasBaseAtk?0:mastery);
   }
