@@ -399,7 +399,11 @@ function upperSizeRate(k,r,m){
 function upperActive(g,key){return g.survivorRenewalBuffs?.get(upperId(key))?.until>g.time}
 function upperStacks(g,key){const v=g.upperStacks?.[key];return v?.until>g.time?v.count:0}
 function upperPush(g,key,count,seconds){(g.upperStacks??={})[key]={count,until:g.time+seconds}}
+function archAuraMode(key,climax){
+ return climax===1&&key==="AG_CRYSTAL_IMPACT"||climax===4&&key==="AG_DESTRUCTIVE_HURRICANE";
+}
 function survivorUpperReady(g,s,r){
+ if(archAuraMode(s.key,g.stats?.ext?.upper?.climax)&&upperActive(g,s.key))return false;
  if((s.key==="SR_CRESCENTELBOW"||s.key==="SR_LIGHTNINGWALK")&&upperActive(g,s.key))return false;
  if(s.key==="SR_GENTLETOUCH_CURE"&&g.hp>=g.stats.maxHp&&!upperCureStatuses.some(k=>g.survivorPlayerStatuses?.[k]>g.time))return false;
  if(s.key==="GN_HELLS_PLANT"&&g.hellPlantUntil>g.time)return false;
@@ -820,7 +824,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
   const current=bolt?[bolt]:radius&&(fieldTime||s.target==="Ground"||k==="SHC_DANCING_KNIFE")?g.enemiesInRadius(origin.x,origin.y,radius):targets;
   for(const e of current){
    if(e.dead||e.removed||e.hiddenUntil>g.time)continue;
-   if(fieldTime&&g.walk?.lineClear&&!g.walk.lineClear(center.x,center.y,e.x,e.y))continue;
+   if(!bolt&&(fieldTime||k.startsWith("WL_")||k.startsWith("AG_"))&&g.walk?.lineClear&&!g.walk.lineClear(center.x,center.y,e.x,e.y))continue;
    if(bolt&&index&&g.fxRoom?.())coffeePlayImpact(g,e,"str_wl_chainlightning_1");
    if(k==="ABC_ABYSS_SQUARE"&&g.walk?.lineClear&&!g.walk.lineClear(center.x,center.y,e.x,e.y))continue;
    let {hits,ratio,ranged}=index===1&&chain?chain:profiles.get(e)??normal;
@@ -983,12 +987,12 @@ function survivorUpperCast(g,w,s,aim){
   if(!e||e.dead||e.removed||e===g.player||e.hiddenUntil>g.time)return false;
   if(s.target!=="Self")focus=e;
   const climax=g.stats.ext?.upper?.climax;
-  const size=climax===5?({AG_DESTRUCTIVE_HURRICANE:9,AG_CRYSTAL_IMPACT:7,AG_VIOLENT_QUAKE:3})[k]:null;
+  const size=climax===2&&k==="AG_VIOLENT_QUAKE"?4:climax===5?({AG_DESTRUCTIVE_HURRICANE:9,AG_CRYSTAL_IMPACT:7,AG_VIOLENT_QUAKE:3})[k]:null;
   const radius=(size??survivorRenewalValue(s.area,r))*32*survivorAreaScale(g,w);
   const targets=radius?g.enemiesInRadius(focus.x,focus.y,radius):[e,...g.priorityEnemies(survivorExtraTargetCount(w,g)+1,w.reach(g)).filter(o=>o!==e).slice(0,survivorExtraTargetCount(w,g))];
   const live=[...new Set(targets)].filter(o=>!o.dead&&!o.removed&&!(o.hiddenUntil>g.time));
   if(!live.length)return false;
-  if(climax===1&&k==="AG_CRYSTAL_IMPACT"||climax===4&&k==="AG_DESTRUCTIVE_HURRICANE"){
+  if(archAuraMode(k,climax)){
    const water=k==="AG_CRYSTAL_IMPACT";
    survivorSetRenewalBuff(g,s.id,900,stats=>{
     if(!water)stats.matk+=100;

@@ -298,7 +298,7 @@ for(const key of Object.keys(upperAttack)){
   g.loadout.survivorPassiveRanks.ro_kn_spearmastery=10;
   const e={Level:103,Race:ex?races[key]:"",x:ex?40:100,y:0},events=[],extra=[];
   Object.assign(g.stats,{atk:100,atkRanged:100,matk:100});
-  Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],walk:{lineClear:()=>key.startsWith("AG_")},
+  Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],walk:{lineClear:()=>key.startsWith("AG_")||key.startsWith("WL_")},
    damageEnemy:(_,n,h)=>h.survivorSecondary?extra.push(n):events.push([n,split])});
   if(key==="ABC_ABYSS_SQUARE")g.walk.lineClear=()=>true;
   upperStrike(g,{mod:()=>({})},s,rank,[e],e,key==="ABC_ABYSS_SQUARE"?96:128,id.endsWith("(all)")?{}:e);
@@ -550,4 +550,41 @@ for(let r=1;r<=5;r++){
   }
  }
  console.log("ARCH_FIELD_CLOCK_OK",Object.keys(timing).length);
+}
+{
+ const cast=(k,level)=>{
+   const g=setup(k,false),s=rows[k],e={x:20,y:5},results=[];
+   Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],damageEnemy:(t,d,h)=>results.push([d,h.element]),walk:{lineClear:()=>true}});
+   g.stats.matk=100;g.stats.ext.upper={climax:level};
+   upperStrike(g,{mod:()=>({})},s,s.max,[e],e,128,e);
+   return results;
+ };
+ for(let i=0;i<=5;i++){
+   assert.equal(cast("AG_VIOLENT_QUAKE",i).length,i===1?40:20);
+   assert.equal(cast("AG_ALL_BLOOM",i).length,i===2?20:i===5?11:10);
+   assert.equal(cast("AG_CRYSTAL_IMPACT",i).length,i===2?3:2);
+   assert.equal(cast("AG_CRIMSON_ARROW",i).length,i?3:2);
+   for(const k of ["AG_ROCK_DOWN","AG_STORM_CANNON"])
+     assert.equal(cast(k,i)[0][0],Math.round(((i?1850:1550)*rows[k].max+205)*2.37));
+   assert.equal(cast("AG_DESTRUCTIVE_HURRICANE",i)[0][0],Math.round((600+2850*5+205+(i===1?12500:0))*2.37*(i===3?2.5:i===5?.8:1)));
+ }
+ console.log("CLIMAX_LEVELS_OK");
+}
+for(const [k,rank] of [["AG_CRYSTAL_IMPACT",1],["AG_DESTRUCTIVE_HURRICANE",4]]){
+ const g=setup(k,false),s=rows[k];
+ g.stats.ext.upper={climax:rank};
+ assert.ok(survivorUpperReady(g,s,s.max));
+ g.survivorRenewalBuffs.set(s.id,{until:901});
+ assert.equal(survivorUpperReady(g,s,s.max),false);
+ g.stats.ext.upper.climax=3;
+ assert.ok(survivorUpperReady(g,s,s.max));
+ g.stats.ext.upper.climax=rank;
+ g.time=901;
+ assert.ok(survivorUpperReady(g,s,s.max));
+}
+for(const k of ["WL_TETRAVORTEX","AG_ROCK_DOWN"]){
+ const g=setup(k,false),s=rows[k],e={x:10,y:2};
+ Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],walk:{lineClear:()=>false},
+   damageEnemy:()=>assert.fail(k+" crossed a wall")});
+ upperStrike(g,{mod:()=>({})},s,s.max,[e],g.player,128,e);
 }

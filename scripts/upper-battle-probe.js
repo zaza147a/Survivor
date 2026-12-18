@@ -39,7 +39,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    if(key==="GC_CREATENEWPOISON"){if(store?.[id])throw Error("craft auto casts");result.push([key,"selection"]);continue}
    // Long wizard prerequisite casts share the attack channel. Validate the
    // full rotation at max rank except Tetra, which has four long prerequisite branches.
-   if(route==="wizard"&&kind==="attack"&&(lowerRanks||key==="WL_TETRAVORTEX"))load.survivorCastRules={[id]:{priority:1}};
+   if(route==="wizard"&&kind==="attack"&&lowerRanks)load.survivorCastRules={[id]:{priority:1}};
    if(store?.[id]!==max)throw Error("loadout "+store?.[id]);
    const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
    g=new Is(app,Oc(learned),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");
@@ -91,7 +91,7 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
      return ok;
    };
    let done=false;
-   for(let i=0;i<(route==="wizard"&&!lowerRanks?3600:900)&&!done;i++){
+   for(let i=0;i<(route==="wizard"&&!lowerRanks?(key==="WL_TETRAVORTEX"?9000:3600):900)&&!done;i++){
      e.x=g.player.x+26;e.y=g.player.y;g.tick(1/30);
      const immune=boss&&survivorOriginalHitElement(g,e,{src:id,element:skill.element?.toLowerCase(),survivorAttackKind:skill.magic?"magic":"weapon"})===0&&skill.element&&skill.element!=="Weapon";
      if(immune&&skill.magic&&hit)throw Error("element immunity");
