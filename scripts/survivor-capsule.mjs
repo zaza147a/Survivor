@@ -814,12 +814,14 @@ function capsuleIcon(id){
 
 // TW item descriptions and Landgris skill formulas. Keep proc-only spells
 // outside the learnable tree. A negative database hit count splits one total.
-export function capsuleArea(g,point,cells){
-  const d=32*(cells+.5);
+export function capsuleArea(g,point,cells,scale=1){
+  const d=32*(cells+.5)*scale;
   return g.enemiesInRadius(point.x,point.y,d*Math.SQRT2).filter(e=>
     !e.dead&&!e.removed&&e.hp>0&&Math.max(Math.abs(e.x-point.x),Math.abs(e.y-point.y))<d);
 }
-export function capsuleSpell(g,e,key,random=ge){
+export function capsuleSpell(g,e,key,random=ge,inherit=false){
+  const mod=inherit?shadowBasicMod(g):{dmg:0};
+  const area=inherit?survivorAreaScale(g,{mod:()=>mod}):1;
   const level=upperLevel(g);
   const alive=t=>!g.player.dead&&g.state!=="over"&&t&&!t.dead&&!t.removed&&t.hp>0;
   const art={WL_HELLINFERNO:"str_wl_hellinferno_0",WL_CHAINLIGHTNING:"str_wl_chainlightning_1",SO_EARTHGRAVE:"str_new_earthgrave",SO_DIAMONDDUST:"str_new_diamonddust",WL_COMET:"str_wl_comet_0"};
@@ -830,7 +832,7 @@ export function capsuleSpell(g,e,key,random=ge){
       coffeePlayImpact(g,t,re.strs.get(fx)?.data.ready?fx:survivorSkillFx[element]??"str_dkhit");
     }
     const extra=g.stats.ext.renewalLoadout?.skillWeapons?.skills?.[key]??0;
-    const factor=ratio*(1+extra/100);
+    const factor=ratio*(1+extra/100)*(1+mod.dmg);
     survivorDisplaySplitHit(g,n,()=>g.damageEnemy(t,Math.max(1,Math.round(g.stats.matk*factor)),{
       src:"ro_"+key.toLowerCase(),part:"裝備自動詠唱",survivorEquipmentProc:true,
       survivorCritical:false,element,...survivorMagicComponents(factor)
@@ -839,13 +841,13 @@ export function capsuleSpell(g,e,key,random=ge){
   if(!alive(e))return;
   switch(key){
     case "WL_HELLINFERNO":
-      for(const t of capsuleArea(g,e,1)){
+      for(const t of capsuleArea(g,e,1,area)){
         hit(t,"fire",12*level/100);
         g.schedule(.3,()=>hit(t,"dark",18*level/100,3));
       }
       break;
     case "SO_DIAMONDDUST":
-      for(const t of capsuleArea(g,e,3)){
+      for(const t of capsuleArea(g,e,3,area)){
         hit(t,"water",(1500+5*g.stats.int)*level/10000,5);
         if(alive(t)&&!survivorEnemyStatusImmune(t)&&random()<.20){
           const seconds=Math.max(.001,16-.1*(survivorOriginalMonster(t)?.Vit??0));
@@ -861,14 +863,14 @@ export function capsuleSpell(g,e,key,random=ge){
       break;
     case "SO_EARTHGRAVE":
       // TW calculator, Lv.3. One earth attack displayed as three parts.
-      for(const t of capsuleArea(g,e,3))hit(t,"earth",(1500+5*g.stats.int)*level/10000,3);
+      for(const t of capsuleArea(g,e,3,area))hit(t,"earth",(1500+5*g.stats.int)*level/10000,3);
       break;
     case "WL_CHAINLIGHTNING":{
       const bounce=(target,i)=>{
         if(!alive(target))return;
         hit(target,"wind",8*level/100+8-i);
         if(i===6)return;
-        const others=capsuleArea(g,target,3).filter(t=>t!==target);
+        const others=capsuleArea(g,target,3,area).filter(t=>t!==target);
         const next=others.length?others[Math.floor(random()*others.length)]:i<3?target:null;
         if(next)g.schedule(.65,()=>bounce(next,i+1));
       };

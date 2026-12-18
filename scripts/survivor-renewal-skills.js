@@ -4341,7 +4341,7 @@ function survivorShadowProc(game,enemy,hit,damage,random=ge){
    const w=we[id].create();
    w.survivorCastRank=level;
    w.survivorShadowProc=true;
-   w.mod=()=>({dmg:0,hit:{}});
+   w.mod=()=>shadowBasicMod(game);
    const target=skill.target==="Self"?game.player:enemy;
    w.fire(game,{kind:skill.target==="Self"?"self":"enemy",e:target});
  });

@@ -99,6 +99,12 @@ export function cloudClient({url,key},storage,request=fetch,{legacy,locks=global
   }
   return {
     token,sessionKey,updateSession,
+    async mail(){
+      return call("/rest/v1/survivor_mail?select=id,character_name,subject&claimed_at=is.null",{token:await token()});
+    },
+    async claim(letter,expected){
+      return call("/rest/v1/rpc/survivor_claim_mail",{method:"POST",token:await token(),body:{letter,expected}});
+    },
     async direct(recipient,message){
       return call("/rest/v1/rpc/survivor_direct",{method:"POST",token:await token(),body:{recipient,message}});
     },
@@ -292,6 +298,26 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
         }
       });
     },
+    claimMail(letter,ready=()=>true){
+      return exclusive(async()=>{
+        const previous=remote,started=generation,owner=client.account?.id;
+        const valid=()=>owner&&owner===client.account?.id&&linked&&previous&&started===generation&&
+          ready()&&local().identity===previous.identity;
+        if(!valid())throw Error("請先結束戰鬥並完成存檔同步。");
+        try{
+          const row=await client.claim(letter,previous.revision);
+          const next=snapshot(JSON.stringify(row.payload)),hash=await fingerprint(next.identity);
+          if(!valid()||row.revision!==previous.revision+1)throw new CloudConflict();
+          restoreSoloSave(storage,next.text);
+          remote={...next,revision:row.revision,date:row.updated_at,digest:hash};
+          remember(remote,hash);
+        }catch(error){
+          linked=false;
+          remote=undefined;
+          throw error;
+        }
+      });
+    },
     restore(){
       if(busy||!remote)throw Error("請先比對雲端存檔。");
       linked=false;
@@ -375,6 +401,10 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
     el("who").textContent=user?"帳號 · "+user.username:"";
     if(!user)labelButtons(guest?"訪客 · 帳號登入":"帳號登入／訪客");
     for(const button of dialog.querySelectorAll("button:not(#cloud-close)"))button.disabled=loading;
+    if(el("letters").dataset.owner!==(user?.id??"")){
+      el("letters").replaceChildren();
+      el("letters").dataset.owner=user?.id??"";
+    }
     if(!user)return;
     let local;
     try{local=sync.local()}catch{}
@@ -483,6 +513,28 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
     form.reset();
     try{await client.logout();tell("已登出，本機存檔保留。")}
     catch{tell("本機已登出，伺服器未確認登出。",true)}
+  });
+  el("mail").onclick=()=>task(async()=>{
+    const list=el("letters"),owner=client.account?.id;
+    list.replaceChildren();
+    if(!owner||!sync.linked||inBattle()||otherTab)throw Error("請先回到城鎮並完成存檔同步。");
+    const rows=await client.mail();
+    if(owner!==client.account?.id)return;
+    tell(rows.length?"領取後將同步並重新載入遊戲。":"目前沒有待領郵件。");
+    for(const row of rows){
+      const p=document.createElement("p"),button=document.createElement("button");
+      p.className="cloud-summary";
+      p.textContent=row.character_name+" · "+row.subject+" ";
+      button.type="button";button.className="ro-btn small";button.textContent="領取";
+      button.onclick=()=>task(async()=>{
+        const ready=()=>owner===client.account?.id&&!otherTab&&!inBattle()&&dialog.open;
+        if(!ready()||!confirm("領取給 "+row.character_name+" 的附件並重新載入？"))return;
+        await sync.claimMail(row.id,ready);
+        list.replaceChildren();
+        location.reload();
+      });
+      p.append(button);list.append(p);
+    }
   });
   el("upload").onclick=()=>task(async()=>{
     if(inBattle())return;

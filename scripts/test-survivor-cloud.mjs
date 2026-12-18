@@ -447,3 +447,31 @@ test("party launch requires exactly the accepted players",()=>{
   assert.ok(matchesRoster(roster,list(1,2)));
   for(const party of [list(1),list(1,1),list(1,3),list(1,2,3),null])assert.ok(!matchesRoster(roster,party));
 });
+
+test("mail uses the synchronized revision, rejects races and only installs the server result",async()=>{
+  for(const mode of ["ok","blocked","changed","stale"]){
+    const db=server(),local=storage("甲"),sync=cloudSync(db,local,saves);
+    db.account={id:"owner"};
+    await sync.compare();await sync.upload();
+    let called=0;
+    db.claim=async(id,rev)=>{
+      called++;assert.equal(id,"pending");assert.equal(rev,1);
+      if(mode==="stale")throw new CloudConflict();
+      if(mode==="changed")local.setItem(account,JSON.stringify({inventory:[],cards:{},zeny:40}));
+      const payload=structuredClone(db.row.payload);
+      payload.data[account]=JSON.stringify({inventory:[{itemId:400980,uid:"a",equipmentGrade:"A",refine:0}],cards:{},zeny:12});
+      return db.write(payload,rev);
+    };
+    const result=sync.claimMail("pending",()=>mode!=="blocked");
+    if(mode==="ok"){
+      await result;
+      assert.equal(sync.remote.revision,2);
+      assert.equal(JSON.parse(local.getItem(account)).inventory[0].equipmentGrade,"A");
+    }else{
+      await assert.rejects(result);
+      assert.equal(JSON.parse(local.getItem(account)).inventory.length,0);
+      if(mode==="changed")assert.equal(JSON.parse(local.getItem(account)).zeny,40);
+    }
+    assert.equal(called,mode==="blocked"?0:1);
+  }
+});

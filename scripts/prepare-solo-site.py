@@ -1372,7 +1372,7 @@ function survivorEquipmentAutocast(game,enemy,hit,damage,random=ge){
   rows.push(...capsuleAutocasts(ctx,hit,game.basicAttack,random));
   for(const row of rows){
     if(row.skill.startsWith("WL_")||row.skill==="SO_DIAMONDDUST"||row.skill==="SO_EARTHGRAVE"){
-      game.schedule(.01,()=>capsuleSpell(game,enemy,row.skill,random));
+      game.schedule(.01,()=>capsuleSpell(game,enemy,row.skill,random,true));
       continue;
     }
     const id=ids[row.skill],skill=survivorRenewal[id];

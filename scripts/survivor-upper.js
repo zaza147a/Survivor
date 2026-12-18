@@ -229,6 +229,7 @@ function survivorUpperDescription(s,r){
  if(windhawkFields.has(k))parts.push("每 0.5 秒攻擊範圍內敵人，基礎持續 "+upperDuration(s,r)+" 秒");
  else if(upperTrapKeys.has(k))parts.push("設置於目標腳下，敵人靠近時觸發，可用雷管引爆");
  if(k==="RA_DETONATOR")parts.push("立即引爆範圍內的遊俠與風鷹攻擊陷阱");
+ if(k==="SC_AUTOSHADOWSPELL"||k==="ABC_FROM_THE_ABYSS")parts.push("自詠與追擊沿用普攻的傷害、範圍強化，觸發頻率隨普攻速度提升");
  if(k==="SC_AUTOSHADOWSPELL")parts.push("普攻命中 "+(r===10?15:30-2*r)+"% 機率施放選定複製法術，上限 Lv."+Math.floor((r+5)/2)+" 且不超過複製等級");
  if(k==="SC_REPRODUCE")parts.push("在技能樹另選一招可繁殖的一至三轉技能，仍需符合裝備限制");
  if(k==="ABC_HIT_AND_SLIDING")parts.push("持弓改為遠距離，基礎 "+3500*r+"% + POW × 3");
@@ -429,6 +430,12 @@ function upperOutgoing(g,e,h,amount){
 }
 // rAthena SC_ABYSSFORCEWEAPON starts with five orbs. Regeneration
 // runs independently of attack speed and never banks time at the cap.
+// Trigger-only spells use the attack which drives them. No independent
+// cast gate: ASPD already controls roll cadence. Never forward hit flags.
+function shadowBasicMod(g){
+ const m=g.weapons?.find(w=>w.id===g.basicAttack)?.mod?.(g)??{};
+ return {dmg:m.dmg??0,area:m.area??0,cd:m.cd??0,hit:{}};
+}
 function upperSpendAbyssOrb(g,rank,random=ge){
  const interval=3-.5*rank;
  const pool=g.abyssPool??={count:5,next:g.time+interval};
@@ -448,7 +455,7 @@ function upperFrontierProc(g,e,gear,proc,random=ge){
  }
  if(gear?.slayerBonus&&g.shadowSlayerUntil>g.time&&random()<.08){
   const id="ro_abc_abyss_flame",s=survivorRenewal[id];
-  const w=g.weapons.find(w=>w.id===id)??{id,mod:()=>({})};
+  const w={id,mod:shadowBasicMod};
   const radius=survivorRenewalValue(s.area,5)*32*survivorAreaScale(g,w);
   if(g.fxRoom?.())coffeePlayImpact(g,e,"str_abc_abyss_flame_0");
   upperStrike(g,w,s,5,g.enemiesInRadius(e.x,e.y,radius),{x:e.x,y:e.y},radius,e);
@@ -467,10 +474,11 @@ function upperFollowUp(g,e,h,damage){
  if(e.dead)return;
  const proc=(key,ratio,magic=false,element="neutral",numbers)=>{
   if(!(ratio>0)||e.dead)return;
-  const value=Math.max(1,Math.round((magic?g.stats.matk:g.stats.atk)*ratio/100));
-  const targets=key==="ABC_FROM_THE_ABYSS"?new Set([e,...g.enemiesInRadius(e.x,e.y,144)]):[e];
+  const abyss=key==="ABC_FROM_THE_ABYSS", bonus=abyss?shadowBasicMod(g).dmg:0;
+  const value=Math.max(1,Math.round((magic?g.stats.matk:g.stats.atk)*ratio/100*(1+bonus)));
+  const targets=key==="ABC_FROM_THE_ABYSS"?new Set([e,...g.enemiesInRadius(e.x,e.y,144*survivorAreaScale(g,{mod:shadowBasicMod}))]):[e];
   for(const t of targets)if(!t.dead&&!t.removed&&(t===e||!g.walk?.lineClear||g.walk.lineClear(e.x,e.y,t.x,t.y)))g.damageEnemy(t,value,{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:!!numbers,element,survivorAttackKind:magic?"magic":"weapon",survivorSecondary:true,
-    ...(key==="ABC_FROM_THE_ABYSS"?survivorMagicComponents(ratio/100):{})});
+    ...(key==="ABC_FROM_THE_ABYSS"?survivorMagicComponents(ratio/100,bonus):{})});
  };
  if(!ranged&&h.survivorRightLanded!==false&&!h.survivorEquipmentProc&&!h.survivorFireExtra)upperFrontierProc(g,e,gear,proc);
  survivorShadowProc(g,e,h,damage);
@@ -500,7 +508,7 @@ function upperAutoSquare(g,e,random=ge){
  const rank=g.stats.ext.renewalLoadout?.upperRanks?.[id]??0;
  if(!rank||random()>=.20)return false;
  const skill=survivorRenewal[id],center={x:e.x,y:e.y};
- const w=g.weapons?.find(w=>w.id===id)??{id,mod:()=>({})};
+ const w={id,mod:shadowBasicMod};
  const radius=skill.area*32*survivorAreaScale(g,w);
  const targets=g.enemiesInRadius(center.x,center.y,radius);
  if(g.fxRoom?.())coffeePlayImpact(g,center,"str_abc_abyss_square_0");
