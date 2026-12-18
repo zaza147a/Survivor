@@ -17,7 +17,7 @@ async function capeProbe(){
   const src=readFileSync(path,"utf8")
    .replace("if(anim)game.addFx(anim);return;", "if(anim){anim.capeKey=fx;game.addFx(anim)}return;")
    .replace('const effect = xt("str_thunderstorm", x, y, .7, 0);','$&if(effect)effect.capeKey="str_thunderstorm";');
-  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);sd([{...c,dev:true,starterGiven:true}]);window.beforeTraining=Es.ticker.count;prepareExpeditionAssets(re,Hf,'endless','test-expedition');svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.trainingExitState=()=>[svCoreTraining===null,Es.ticker.count-window.beforeTraining,re.maps.has('endless'),document.querySelectorAll('canvas.world3d').length,!!ce,!!survivorPostTexture];window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
+  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);sd([{...c,dev:true,starterGiven:true}]);window.beforeTraining=Es.ticker.count;window.townWarmups=0;re.warmMap=async()=>window.townWarmups++;prepareExpeditionAssets(re,Hf,'endless','test-expedition');svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.trainingExitState=()=>[svCoreTraining===null,Es.ticker.count-window.beforeTraining,re.maps.has('endless'),document.querySelectorAll('canvas.world3d').length,!!ce,!!survivorPostTexture];window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
  });
  await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
  await p.waitForSelector("#survivor-preview-panel",{timeout:90000});
@@ -53,47 +53,12 @@ async function capeProbe(){
  assert.deepEqual(await p.evaluate(()=>window.checkDigits()),[4,'999','1K','12.3K','1M','2.3M','1000M','1B','1T','1Qa','1Qi']);
  const session=await p.context().newCDPSession(p);
  await session.send("Performance.enable");
- await session.send("DOM.enable");
- await p.evaluate(()=>{
-   window.traces=[];
-   const create=Document.prototype.createElement;
-   Document.prototype.createElement=function(...args){
-     const node=create.apply(this,args);
-     traces.push(new WeakRef(node));return node;
-   };
- });
+ let initialListeners;
  async function profile(round){
    await session.send("HeapProfiler.collectGarbage");
    const metrics=Object.fromEntries((await session.send("Performance.getMetrics")).metrics.map(x=>[x.name,x.value]));
-   for(const expression of ["window","document","document.getElementById('stage')"]){
-     const {result}=await session.send("Runtime.evaluate",{expression});
-     const {listeners}=await session.send("DOMDebugger.getEventListeners",{objectId:result.objectId});
-     const by={};
-     for(const e of listeners){
-       const key=e.type+"@"+e.lineNumber+":"+e.columnNumber;
-       by[key]=(by[key]??0)+1;
-     }
-     await session.send("Runtime.releaseObject",{objectId:result.objectId});
-     for(const [k,v] of Object.entries(by))if(v>1)console.log("MULTI",round,expression,k,v);
-   }
-   const retained=await p.evaluate(()=>{
-     const counts={};
-     for(const ref of traces){
-       const node=ref.deref();
-       if(!node||node.isConnected)continue;
-       const k=node.tagName+"."+node.className+"#"+node.id;
-       counts[k]=(counts[k]??0)+1;
-     }
-     return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,16);
-   });
-   for(const row of retained)console.log("DETACHED",round,...row);
-   const {detachedNodes}=await session.send("DOM.getDetachedDomNodes");
-   const kinds={};
-   for(const node of detachedNodes){
-     const r=node.treeNode,k=r.nodeName+" "+(r.attributes??[]).slice(0,2).join(" ").slice(0,50)+" "+r.childNodeCount;
-     kinds[k]=(kinds[k]??0)+1;
-   }
-   for(const [k,v] of Object.entries(kinds).sort((a,b)=>b[1]-a[1]).slice(0,15))console.log("ORPHAN",round,k,v);
+   initialListeners??=metrics.JSEventListeners;
+   assert.ok(metrics.JSEventListeners<=initialListeners+1,"training listeners accumulated "+metrics.JSEventListeners+" vs "+initialListeners);
    const frames=await p.evaluate(async()=>{
      const ts=[];
      for(let i=0;i<16;i++)ts.push(await new Promise(resolve=>requestAnimationFrame(resolve)));
@@ -101,7 +66,7 @@ async function capeProbe(){
    });
    console.log("TOWN_PERF",round,JSON.stringify([metrics.Nodes,metrics.JSEventListeners,Math.round(metrics.JSHeapUsedSize/1048576),frames,metrics.Documents]));
  }
- for(let round=0;round<2;round++){
+ for(let round=0;round<4;round++){
  await p.evaluate(()=>window.practice());
  const panel=p.locator("#dummy-settings");
  await panel.locator("[name=Element]").selectOption("Fire");
@@ -123,14 +88,22 @@ async function capeProbe(){
  assert.equal(await p.evaluate(()=>window.probeTarget()[3].Res),0);
  await p.locator("#dummy-hud").getByText("重測").click();
  await p.waitForFunction(()=>window.probeTarget()[4]>0,null,{timeout:12000});
+ await p.evaluate(()=>{window.exitControls=[...document.querySelectorAll("#dummy-hud button,#dummy-hud input")]});
  await p.locator("#dummy-hud").getByText("離開").click();
  await p.waitForSelector("#dummy-hud",{state:"detached"});
  await p.waitForFunction(()=>document.body.classList.contains("in-lobby"),null,{timeout:60000});
  await p.waitForFunction(()=>window.trainingExitState()[0]);
+ assert.ok(await p.evaluate(()=>{
+   const nodes=window.exitControls;
+   delete window.exitControls;
+   return nodes.length===4&&nodes.every(n=>!n.isConnected&&!n.onclick&&!n.onchange);
+ }));
  const state=await p.evaluate(()=>window.trainingExitState());
  console.log("DUMMY_EXIT",state);
  assert.deepEqual(state,[true,0,false,1,true,false]);
  console.log("DUMMY_OK",n,hp,max);
+ if(round===0)await p.waitForTimeout(4500);
+ assert.equal(await p.evaluate(()=>window.townWarmups),0);
  await profile(round);
  }
  await p.close()

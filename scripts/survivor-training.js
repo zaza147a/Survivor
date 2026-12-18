@@ -30,7 +30,11 @@ function survivorDummyDialog(c,room){
    input.value=String(prior[key]??(options?Object.keys(options)[0]:0));
    label.append(name,input);grid.append(label);
  }
- const close=()=>{panel.close();panel.remove();if(room)room.paused=false};
+ const close=()=>{
+   panel.oncancel=form.onsubmit=form.querySelector("button").onclick=null;
+   panel.close();panel.remove();panel.replaceChildren();
+   if(room)room.paused=false;
+ };
  panel.oncancel=e=>{e.preventDefault();close()};
  form.querySelector("button").onclick=close;
  form.onsubmit=e=>{
@@ -95,7 +99,14 @@ async function coffeeEnterTraining(c,target){
    room.paused=true;
    if(room.tick)Es.ticker.remove(room.tick);
    if(room.escape)document.removeEventListener("keydown",room.escape,true);
-   room.hud?.remove();
+   if(room.hud){
+     for(const control of room.hud.querySelectorAll("button,input")){
+       control.onclick=null;control.onchange=null;
+     }
+     room.hud.remove();
+     room.hud.replaceChildren();
+   }
+   room.hud=room.info=room.meter=room.parts=room.tick=room.escape=null;
    room.game?.destroy();
    room.game=null;room.sheets=null;room.original=null;
    coffeeTraining=null;

@@ -493,6 +493,10 @@ function survivorChooseWaveMonster(game,pool){
         title='${ot(l('+name+'))}</b>'
         source = replace_once(source, title+tail, title+'${survivorGradeBadge('+name+')}' +tail)
     source = replace_once(source, 'function cl(){ah("ok");','function cl(){ah("ok");survivorReleaseRun();')
+    # The original lobby walks every unlocked stage four seconds after each
+    # return, including the dummy. Load assets on stage entry instead.
+    source = replace_once(source, 'xV(e),ce.addNpc("vendor"', 'ce.addNpc("vendor"')
+    source = replace_section(source, "const wV=4e3;let _o=null;function kV(a)", "function w3(){", "let _o=null;")
     # Preserve slot filters and the original detail view for playable cards.
     source = replace_once(source,'ht=rt("cards",()=>{const I=Object.entries(t.cards).map(([Pe,Je])=>({id:Number(Pe),n:Je})).filter(({id:Pe,n:Je})=>Je>0&&Zt[Pe]),P=(Pe,Je)=>!Pe.slot||Zt[Je].compound===Pe.slot',
         'cardFamily={value:"all"},ht=rt("cards",()=>{const I=survivorAlbumRows(t.cards,Pt().capsuleState?.sealedCollection,cardFamily.value,k=>{cardFamily.value=k;e$="all";oe=null;ht()}),P=(Pe,Je)=>!Pe.slot||Zt[Je]?.compound===Pe.slot')
