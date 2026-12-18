@@ -78,6 +78,9 @@ function survivorDummyStart(room,target){
  e.survivorDummyRecord={...base,...target,Id:0,Vit:0,Int:0,Agi:0,Luk:0,Level:1,BaseExp:0,JobExp:0,Drops:[],Race:"Formless",Size:"Medium"};
  e.def={...e.def,name:"無限木樁"};
  survivorAttachPost(e);
+ // Retain the last successful hit independently of the immortal HP getter.
+ e.survivorDummyHits=0;
+ Object.defineProperty(e,"hp",{configurable:true,get:()=>e.maxHp,set:value=>{if(value<e.maxHp)e.survivorDummyHits++}});
  g.rebuildGrid();
  room.nextRead=0;
  room.info.textContent="木樁 ∞ · "+survivorDummyElements[target.Element]+" Lv."+target.ElementLevel+" · DEF "+target.Defense+" / MDEF "+target.MagicDefense+" · RES "+target.Res+" / MRES "+target.Mres;

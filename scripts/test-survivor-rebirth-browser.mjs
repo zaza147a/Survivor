@@ -14,7 +14,7 @@ async function audit(){
    if(next)c=next;else console.log("QA skill",key,c.roSkills["ro_"+key.toLowerCase()]);
  }
  c.reproduceSkill=c.shadowSpellSkill="ro_wl_comet";
- for(const [itemId,refine] of [[400980,20],[510192,15],[420323,0],[480175,13]]){
+ for(const [itemId,refine] of [[400980,20],[510192,20],[420323,0],[480175,13]]){
   const slot=ua.find(x=>x.gear===Ae[itemId].slot&&!c.equipped[x.id]),uid="wear"+itemId;
   c.inventory.push({uid,itemId,owner:c.id,refine,cards:Array(Ae[itemId].cardSlots).fill(null),quality:0,...([400980,510192].includes(itemId)?{equipmentGrade:"A"}:{})});c.equipped[slot.id]=uid;
  }
@@ -22,8 +22,9 @@ async function audit(){
  document.querySelector("#dummy-settings form").requestSubmit();
  for(let i=0;i<500&&!document.getElementById("dummy-hud");i++)await new Promise(r=>setTimeout(r,40));
  const room=svCoreTraining;room.paused=true;
- for(const test of [0,1]){
-   survivorDummyStart(room,{Element:"Neutral",ElementLevel:1,Defense:test*400,MagicDefense:test*100,Res:test*400,Mres:test*400});
+ for(const test of [0,1,2]){
+   if(test===2){room.original.shadowSpellSkill=null;room.original.reproduceSkill=null;}
+   survivorDummyStart(room,{Element:"Neutral",ElementLevel:1,Defense:(test%2)*400,MagicDefense:(test%2)*100,Res:(test%2)*400,Mres:(test%2)*400});
    const g=room.game,e=g.enemies[0],s=g.stats,z=s.ext.renewalLoadout;
    await g.world3d.whenReady();
    console.log("QA ctx",JSON.stringify([g.basicAttack,g.loadout.survivorShadowSpell,g.loadout.survivorSupportRanks,g.weapons.map(w=>w.id),z.traitValues,z.affinityRates,z.damageRates,z.otherMatk,s.ext.upperMatk,z.traits,z.skillWeapons?.skills,z.capsuleProcs,s.str,s.int,s.dex,s.luk,s.atk,s.matk,renewalEquippedWeaponStats(survivorWeaponRecords.get(510192),z.mainWeapon)]));

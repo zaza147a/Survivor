@@ -1,4 +1,4 @@
-import {dummySkillResistance,renewalCollectDefensePenetration,renewalTargetDefensePenetration,renewalTargetIgnoresPhysicalDefense,renewalDefenseDamage} from "./survivor-renewal-stats.mjs";
+import {renewalEquippedWeaponStats,dummySkillResistance,renewalCollectDefensePenetration,renewalTargetDefensePenetration,renewalTargetIgnoresPhysicalDefense,renewalDefenseDamage} from "./survivor-renewal-stats.mjs";
 import assert from "node:assert/strict";
 import {twEdpModifiers,twRate,twSize,twStatusMatk,twWeaponAtk,twWeaponMatk,twPhysical,twMagic,pandasBasicHand,twBasicHand,twMonsterPhysicalResistance,twEffectiveHardDefense} from "./survivor-taiwan-renewal.mjs";
 // Landgris live trace fixtures. Only skills see RES, after DEF.
@@ -34,10 +34,18 @@ const magic=twMagic({statusMatk:100,weaponMatk:100,otherMatk:50,amplificationLev
 assert.equal(magic.effective,350);
 assert.equal(magic.damage,2100);
 assert.equal(twMagic({statusMatk:100,weaponMatk:101,split:3,hits:2}).damage,402);
-assert.equal(twWeaponMatk({base:200,level:5,refine:10}).overmax,0);
-assert.equal(twWeaponMatk({base:200,level:5,refine:10}).lo,150);
+const gradeWeapon={Type:"Weapon",SubType:"Dagger",Attack:150,MagicAttack:200,WeaponLevel:5};
+for(const [equipmentGrade,rate] of [["",80],["D",88],["C",104],["B",120],["A",160]]){
+ for(let refine=0;refine<=20;refine++){
+  const gear=renewalEquippedWeaponStats(gradeWeapon,{refine,equipmentGrade});
+  const bonus=Math.floor(rate*refine/10);
+  assert.deepEqual([gear.refineMatk,gear.refineAtk,gear.overrefine],[bonus,bonus,0]);
+  const magic=twWeaponMatk({...gear,base:200,level:5});
+  assert.deepEqual([magic.lo,magic.hi,magic.overmax],[Math.floor((200+bonus)/2),Math.floor((200+bonus)*1.5),0]);
+ }
+}
 assert.equal(twWeaponAtk({base:200,primary:100,level:5,overrefineAtk:100,maximize:true}).damage,350);
-assert.equal(twWeaponMatk({base:200,level:4,refine:7}).overmax,42);
+assert.equal(twWeaponMatk({base:200,level:4,refineMatk:49,overrefine:42}).overmax,42);
 
 // Fixed Pandas ordinary hand settlement, prior to separate mastery rates.
 assert.equal(pandasBasicHand(base).damage,350);

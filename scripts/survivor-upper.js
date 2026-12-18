@@ -711,12 +711,12 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    if(k==="SR_TIGERCANNON")amount+=240*r+40*(survivorOriginalMonster(e)?.Level??0);
    if(k==="SR_GATEOFHELL")amount+=survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)+10*upperLevel(g)+Math.floor((g.sp??0)*(1+Math.floor(r/5)));
    const components=s.magic?survivorMagicComponents(ratio,mod.dmg??0):{survivorWeaponRange:ranged?"ranged":"melee",...survivorWeaponSkillComponents(g,base,bow)};
-   const hpBefore=e.hp;
+   const hpBefore=e.hp,dummyHits=e.survivorDummyHits;
    const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components}));
    apply();
    if(twice&&!e.dead&&!e.removed)apply();
    if(k==="ABC_ABYSS_SQUARE"&&index%3===0&&e===primary&&g.fxRoom?.())coffeePlayImpact(g,e,"str_abc_abyss_square_1");
-   if(k==="WL_COMET"&&e.hp<hpBefore&&!e.dead)e.capsuleMagicPoisonUntil=g.time+20;
+   if(k==="WL_COMET"&&(e.hp<hpBefore||e.survivorDummyHits>dummyHits)&&!e.dead)e.capsuleMagicPoisonUntil=g.time+20;
    if(trapBonus&&!e.dead)g.damageEnemy(e,trapBonus,{src:s.id,part:"陷阱",final:true,survivorSecondary:true});
    if(e.dead)continue;
    // Apply the wound after the cast's last strike. Its own hits cannot

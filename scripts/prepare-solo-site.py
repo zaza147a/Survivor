@@ -606,7 +606,7 @@ function survivorOriginalGearStats(item,refine){
   const id=Number(item.itemId),quality=item.quality??0;
   const weapon=survivorWeaponRecords.get(id);
   if(weapon){
-    const w=renewalEquippedWeaponStats(weapon,{quality,refine});
+    const w=renewalEquippedWeaponStats(weapon,{quality,refine,equipmentGrade:item.equipmentGrade});
     if(w)return {atk:w.itemAtk+w.refineAtk,matk:w.itemMatk+w.refineMatk,def:0,armorRefine:0};
     return null;
   }
@@ -846,11 +846,11 @@ function survivorRenewalLoadout(character){
   const attackElement=renewalEquipmentElement(weapon?[survivorOriginalEquipment[weapon.inst.itemId],...(weapon.inst.cards??[]).map(id=>survivorOriginalCards[id])]:[],"attack");
   const defenseElement=renewalEquipmentElement(originalItems,"defense");
   const defenseElementLevel=1; // bDefEle (Angeling, Ghostring, etc.) grants level 1.
-  const mainWeapon=weapon?{itemId:Number(weapon.inst.itemId),quality:weapon.inst.quality??0,refine:weapon.inst.refine??0}:null;
+  const mainWeapon=weapon?{itemId:Number(weapon.inst.itemId),quality:weapon.inst.quality??0,refine:weapon.inst.refine??0,equipmentGrade:weapon.inst.equipmentGrade}:null;
   const dualWield=equipped.some(entry=>entry.slot==="shield"&&survivorWeaponRecords.has(Number(entry.inst.itemId)));
   const shield=equipped.find(entry=>entry.slot==="shield");
   const offhand=dualWield?survivorWeaponRecords.get(Number(shield.inst.itemId))?.SubType:null;
-  const offhandWeapon=dualWield?{itemId:Number(shield.inst.itemId),quality:shield.inst.quality??0,refine:shield.inst.refine??0}:null;
+  const offhandWeapon=dualWield?{itemId:Number(shield.inst.itemId),quality:shield.inst.quality??0,refine:shield.inst.refine??0,equipmentGrade:shield.inst.equipmentGrade}:null;
   const offhandGear=offhandWeapon?renewalEquippedWeaponStats(survivorWeaponRecords.get(offhandWeapon.itemId),offhandWeapon):null;
   const offhandSkillAtk=offhandGear?offhandGear.itemAtk+offhandGear.refineAtk:null;
   // TWRO 2020 case 4: both hands share offensive affinity rates.
@@ -1080,7 +1080,7 @@ function survivorTaiwanMagicDamage(game,enemy,hit){
   const item=ctx.mainWeapon?survivorWeaponRecords.get(ctx.mainWeapon.itemId):null;
   const gear=item?renewalEquippedWeaponStats(item,ctx.mainWeapon):null;
   if(ctx.mainWeapon&&!gear)return null;
-  const weapon=gear?twWeaponMatk({base:gear.itemMatk,level:gear.weaponLevel,refine:ctx.mainWeapon.refine,bow:item.SubType==="Bow",maximize:capsuleMaxMatk(game),roll:ge(),overroll:ge()}):{damage:0};
+  const weapon=gear?twWeaponMatk({base:gear.itemMatk,level:gear.weaponLevel,refineMatk:gear.refineMatk,overrefine:gear.overrefine,maximize:capsuleMaxMatk(game),roll:ge(),overroll:ge()}):{damage:0};
   if(!weapon)return null;
   const target=survivorEnemyElementOverride(game,enemy,monster)??monster;
   const element=renewalCanonicalElement(hit.element);
