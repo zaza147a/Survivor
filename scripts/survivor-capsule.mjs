@@ -834,7 +834,7 @@ export function capsuleSpell(g,e,key,random=ge,inherit=false){
     const extra=g.stats.ext.renewalLoadout?.skillWeapons?.skills?.[key]??0;
     const factor=ratio*(1+extra/100)*(1+mod.dmg);
     survivorDisplaySplitHit(g,n,()=>g.damageEnemy(t,Math.max(1,Math.round(g.stats.matk*factor)),{
-      src:"ro_"+key.toLowerCase(),part:"裝備自動詠唱",survivorEquipmentProc:true,
+      src:"ro_"+key.toLowerCase(),part:"裝備自動詠唱",survivorMagicSplit:n,survivorEquipmentProc:true,
       survivorCritical:false,element,...survivorMagicComponents(factor)
     }));
   };

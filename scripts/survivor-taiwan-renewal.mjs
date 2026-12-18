@@ -100,13 +100,13 @@ export function twMagic({resist,debuffRate=1,smatk=0,statusMatk,weaponMatk,other
  const base=floor((statusMatk+weaponMatk)*(1+.05*amplificationLevel))+otherMatk;
  // TWRO PDF pp. 11–12, 25–26: case 10 rounds each resistance stage upward.
  let effective=base;
- for(const rate of [1+matkRate/100,1+attackElementRate/100,1+targetElementRate/100,debuffRate,1+raceRate/100,1+sizeRate/100,1+classRate/100,1-resistSize/100,1-resistElement/100,1-resistRace/100,1-resistClass/100])effective=twRate(effective,rate);
+ for(const rate of [1+matkRate/100,1+sizeRate/100,1+targetElementRate/100,1+attackElementRate/100,debuffRate,1+raceRate/100,1+classRate/100,1-resistSize/100,1-resistElement/100,1-resistRace/100,1-resistClass/100])effective=twRate(effective,rate);
  const effectiveHard=twEffectiveHardDefense(hardMdef,ignoreHardMdefRate);
  if(smatk)effective+=floor(effective*smatk/100);
- const scaled=effective*skillRatio;
+ const scaled=floor(effective*skillRatio);
  const defended=floor(scaled*(1000+effectiveHard)/(1000+10*effectiveHard)-softMdef);
  const afterDefense=resist?resist(defended):defended;
- const single=Math.max(0,floor(afterDefense*element*(1+skillBonus/100)/split)*split);
+ const single=Math.max(0,floor(floor(afterDefense*(1+skillBonus/100))*element/split)*split);
  return {base,effective,afterDefense,single,damage:single*hits};
 }
 

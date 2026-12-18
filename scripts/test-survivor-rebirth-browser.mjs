@@ -22,11 +22,14 @@ async function audit(){
  document.querySelector("#dummy-settings form").requestSubmit();
  for(let i=0;i<500&&!document.getElementById("dummy-hud");i++)await new Promise(r=>setTimeout(r,40));
  const room=svCoreTraining;room.paused=true;
- for(const test of [0,1,2]){
+ for(const test of [0,1,3,4,2]){
    if(test===2){room.original.shadowSpellSkill=null;room.original.reproduceSkill=null;}
-   survivorDummyStart(room,{Element:"Neutral",ElementLevel:1,Defense:(test%2)*400,MagicDefense:(test%2)*100,Res:(test%2)*400,Mres:(test%2)*400});
+   survivorDummyStart(room,{Element:"Neutral",ElementLevel:1,Defense:(test===1?1:0)*400,MagicDefense:(test===1?1:0)*100,Res:(test===1?1:0)*400,Mres:(test===1?1:0)*400});
    const g=room.game,e=g.enemies[0],s=g.stats,z=s.ext.renewalLoadout;
    await g.world3d.whenReady();
+   window.boundary=test===3?0:test===4?.99999999:undefined;
+   if(test>=3)for(const k of ["capsuleMagicPoisonUntil","survivorCrystalUntil"])Object.defineProperty(e,k,{get:()=>0,set:()=>{}});
+
    console.log("QA ctx",JSON.stringify([g.basicAttack,g.loadout.survivorShadowSpell,g.loadout.survivorSupportRanks,g.weapons.map(w=>w.id),z.traitValues,z.affinityRates,z.damageRates,z.otherMatk,s.ext.upperMatk,z.traits,z.skillWeapons?.skills,z.capsuleProcs,s.str,s.int,s.dex,s.luk,s.atk,s.matk,renewalEquippedWeaponStats(survivorWeaponRecords.get(510192),z.mainWeapon)]));
    const rows={},orig=g.logDamage.bind(g),deal=g.damageEnemy.bind(g);
    let h={};
@@ -52,6 +55,8 @@ async function capeProbe(){
   if(!path.startsWith(root+sep)||!existsSync(path))return route.abort();
   if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
   const src=readFileSync(path,"utf8")
+   .replace("roll:ge(),maximize:!!stats.ext.", "roll:window.boundary??ge(),maximize:!!stats.ext.")
+   .replace("maximize:capsuleMaxMatk(game),roll:ge()", "maximize:capsuleMaxMatk(game),roll:window.boundary??ge()")
    .replace("const result=ctx.dualWield?twBasicHand(inputs):twPhysical(inputs);","window.inputs={...inputs};$&")
    .replace("const result=twMagic({resist:", "const result=twMagic(window.inputs={resist:")
    .replace("function survivorDamageAfterDefense(game,enemy,damage,hit){","$&window.inputs={generic:true};")
@@ -221,6 +226,8 @@ try{
    if(u.hostname!=="localhost"||!path.startsWith(root+sep)||!existsSync(path))return route.abort();
    if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
    const src=readFileSync(path,"utf8")
+   .replace("roll:ge(),maximize:!!stats.ext.", "roll:window.boundary??ge(),maximize:!!stats.ext.")
+   .replace("maximize:capsuleMaxMatk(game),roll:ge()", "maximize:capsuleMaxMatk(game),roll:window.boundary??ge()")
    .replace("const result=ctx.dualWield?twBasicHand(inputs):twPhysical(inputs);","window.inputs={...inputs};$&")
    .replace("const result=twMagic({resist:", "const result=twMagic(window.inputs={resist:")
    .replace("function survivorDamageAfterDefense(game,enemy,damage,hit){","$&window.inputs={generic:true};")
