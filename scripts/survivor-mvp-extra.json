@@ -156,6 +156,17 @@
     "element": "Dark",
     "duration": 0,
     "length": 0
+   },
+   "9": {
+    "name": "暗黑雷鳴術",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 11,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
    }
   },
   "NPC_DARKSTRIKE": {
@@ -191,10 +202,65 @@
     "element": "Dark",
     "duration": 0,
     "length": 0
+   },
+   "3": {
+    "name": "暗黑聖靈召喚",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 2,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
+   },
+   "4": {
+    "name": "暗黑聖靈召喚",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 2,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
+   },
+   "6": {
+    "name": "暗黑聖靈召喚",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 3,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
+   },
+   "9": {
+    "name": "暗黑聖靈召喚",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 5,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
    }
   },
   "KN_BRANDISHSPEAR": {
    "10": {
+    "name": "揮矛重擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 2,
+    "area": 2,
+    "hits": -3,
+    "element": "Weapon",
+    "duration": 1000,
+    "length": 5
+   },
+   "3": {
     "name": "揮矛重擊",
     "kind": "weapon",
     "self": false,
@@ -228,10 +294,54 @@
     "element": "Wind",
     "duration": 1000,
     "length": 0
+   },
+   "5": {
+    "name": "怒雷強擊",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 7,
+    "hits": -20,
+    "element": "Wind",
+    "duration": 1000,
+    "length": 0
+   },
+   "3": {
+    "name": "怒雷強擊",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 7,
+    "hits": -20,
+    "element": "Wind",
+    "duration": 1000,
+    "length": 0
    }
   },
   "NPC_CRITICALSLASH": {
    "1": {
+    "name": "暴擊斬",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   },
+   "2": {
+    "name": "暴擊斬",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   },
+   "4": {
     "name": "暴擊斬",
     "kind": "weapon",
     "self": false,
@@ -287,10 +397,43 @@
     "element": "Fire",
     "duration": 0,
     "length": 0
+   },
+   "1": {
+    "name": "火屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Fire",
+    "duration": 0,
+    "length": 0
    }
   },
   "NPC_TELEKINESISATTACK": {
    "10": {
+    "name": "念屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Ghost",
+    "duration": 0,
+    "length": 0
+   },
+   "5": {
+    "name": "念屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Ghost",
+    "duration": 0,
+    "length": 0
+   },
+   "2": {
     "name": "念屬性攻擊",
     "kind": "weapon",
     "self": false,
@@ -697,6 +840,28 @@
     "element": "Weapon",
     "duration": 0,
     "length": 0
+   },
+   "5": {
+    "name": "心靈震波",
+    "kind": "weapon",
+    "self": false,
+    "range": 4,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   },
+   "3": {
+    "name": "心靈震波",
+    "kind": "weapon",
+    "self": false,
+    "range": 4,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
    }
   },
   "RG_INTIMIDATE": {
@@ -747,6 +912,17 @@
     "element": "Weapon",
     "duration": 0,
     "length": 0
+   },
+   "2": {
+    "name": "暈眩攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
    }
   },
   "NPC_MENTALBREAKER": {
@@ -762,6 +938,17 @@
     "length": 0
    },
    "4": {
+    "name": "精神破壞",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Ghost",
+    "duration": 0,
+    "length": 0
+   },
+   "2": {
     "name": "精神破壞",
     "kind": "weapon",
     "self": false,
@@ -801,6 +988,28 @@
   },
   "NPC_COMET": {
    "5": {
+    "name": "彗星術",
+    "kind": "magic",
+    "self": false,
+    "range": 11,
+    "area": 9,
+    "hits": -20,
+    "element": "Neutral",
+    "duration": 100,
+    "length": 0
+   },
+   "4": {
+    "name": "彗星術",
+    "kind": "magic",
+    "self": false,
+    "range": 11,
+    "area": 9,
+    "hits": -20,
+    "element": "Neutral",
+    "duration": 100,
+    "length": 0
+   },
+   "3": {
     "name": "彗星術",
     "kind": "magic",
     "self": false,
@@ -895,6 +1104,28 @@
     "length": 0
    },
    "5": {
+    "name": "暗屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
+   },
+   "2": {
+    "name": "暗屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
+   },
+   "4": {
     "name": "暗屬性攻擊",
     "kind": "weapon",
     "self": false,
@@ -1024,10 +1255,43 @@
     "element": "Dark",
     "duration": 9900,
     "length": 0
+   },
+   "4": {
+    "name": "邪惡領域",
+    "kind": "magic",
+    "self": false,
+    "range": 7,
+    "area": 5,
+    "hits": 1,
+    "element": "Dark",
+    "duration": 6900,
+    "length": 0
    }
   },
   "NPC_DARKNESSBREATH": {
    "3": {
+    "name": "暗屬性吐息",
+    "kind": "weapon",
+    "self": false,
+    "range": 6,
+    "area": 3,
+    "hits": 1,
+    "element": "Dark",
+    "duration": 0,
+    "length": 14
+   },
+   "10": {
+    "name": "暗屬性吐息",
+    "kind": "weapon",
+    "self": false,
+    "range": 6,
+    "area": 3,
+    "hits": 1,
+    "element": "Dark",
+    "duration": 0,
+    "length": 14
+   },
+   "5": {
     "name": "暗屬性吐息",
     "kind": "weapon",
     "self": false,
@@ -1098,6 +1362,17 @@
     "element": "Poison",
     "duration": 0,
     "length": 14
+   },
+   "10": {
+    "name": "酸性吐息",
+    "kind": "weapon",
+    "self": false,
+    "range": 6,
+    "area": 3,
+    "hits": 1,
+    "element": "Poison",
+    "duration": 0,
+    "length": 14
    }
   },
   "NPC_ICEBREATH2": {
@@ -1150,6 +1425,28 @@
     "length": 0
    },
    "2": {
+    "name": "地獄審判",
+    "kind": "weapon",
+    "self": true,
+    "range": 0,
+    "area": 14,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   },
+   "3": {
+    "name": "地獄審判",
+    "kind": "weapon",
+    "self": true,
+    "range": 0,
+    "area": 14,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   },
+   "10": {
     "name": "地獄審判",
     "kind": "weapon",
     "self": true,
@@ -1350,6 +1647,17 @@
     "element": "Weapon",
     "duration": 100,
     "length": 0
+   },
+   "4": {
+    "name": "二連矢",
+    "kind": "weapon",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 2,
+    "element": "Weapon",
+    "duration": 100,
+    "length": 0
    }
   },
   "AC_SHOWER": {
@@ -1359,6 +1667,17 @@
     "self": false,
     "range": 9,
     "area": 2,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 100,
+    "length": 0
+   },
+   "3": {
+    "name": "箭雨",
+    "kind": "weapon",
+    "self": false,
+    "range": 9,
+    "area": 1,
     "hits": 1,
     "element": "Weapon",
     "duration": 100,
@@ -1501,6 +1820,17 @@
     "range": 9,
     "area": 0,
     "hits": 10,
+    "element": "Ghost",
+    "duration": 0,
+    "length": 0
+   },
+   "10": {
+    "name": "聖靈召喚",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 5,
     "element": "Ghost",
     "duration": 0,
     "length": 0
@@ -1697,6 +2027,17 @@
     "element": "Earth",
     "duration": 100,
     "length": 0
+   },
+   "4": {
+    "name": "大地扭曲",
+    "kind": "magic",
+    "self": false,
+    "range": 6,
+    "area": 7,
+    "hits": -9,
+    "element": "Earth",
+    "duration": 100,
+    "length": 0
    }
   },
   "WL_TETRAVORTEX": {
@@ -1756,6 +2097,17 @@
     "self": true,
     "range": 1,
     "area": 13,
+    "hits": -7,
+    "element": "Holy",
+    "duration": 10000,
+    "length": 0
+   },
+   "3": {
+    "name": "創世之光",
+    "kind": "magic",
+    "self": true,
+    "range": 1,
+    "area": 8,
     "hits": -7,
     "element": "Holy",
     "duration": 10000,
@@ -1827,6 +2179,17 @@
   },
   "NPC_UNDEADATTACK": {
    "10": {
+    "name": "不死屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Undead",
+    "duration": 0,
+    "length": 0
+   },
+   "5": {
     "name": "不死屬性攻擊",
     "kind": "weapon",
     "self": false,

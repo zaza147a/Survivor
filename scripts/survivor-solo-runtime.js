@@ -12,9 +12,13 @@ function survivorMvpCard(nativeId){
   if(card&&Zt[card])return {id:monster.Id,card};
 }
 
+function survivorMaterialLabel(counts){
+  return Object.entries(counts??{}).filter(([id,n])=>n>0&&survivorRaidMaterials[id]).map(([id,n])=>survivorRaidMaterials[id]+" × "+n).join(" · ");
+}
 function survivorCapsuleBadge(){
   const tokens=Pt().zenyTokens??0;
-  return (tokens?`<span class="solo-capsules">一億 Zeny 代幣 × ${tokens.toLocaleString()}</span> `:"")+`<span class="solo-capsules" title="每擊敗一隻 MVP 必得 1 顆，所有角色共用。尚未開放抽取。" style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:12px;white-space:nowrap;font-weight:bold;background:#fff3cf;color:#744308">MVP 轉蛋 × ${(Pt().mvpCapsules??0).toLocaleString()}</span>`;
+  const owned=survivorMaterialLabel(Pt().raidMaterials);
+  return (owned?'<span class="solo-capsules">'+jo(owned)+'</span> ':"")+(tokens?`<span class="solo-capsules">一億 Zeny 代幣 × ${tokens.toLocaleString()}</span> `:"")+`<span class="solo-capsules" title="每擊敗一隻 MVP 必得 1 顆，所有角色共用。尚未開放抽取。" style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:12px;white-space:nowrap;font-weight:bold;background:#fff3cf;color:#744308">MVP 轉蛋 × ${(Pt().mvpCapsules??0).toLocaleString()}</span>`;
 }
 function survivorCapsuleCount(kills,mvps){
   const counts=new Map(kills);
@@ -30,6 +34,20 @@ function survivorSettleMvpCards(character,result,wallet=Pt()){
   const bosses=[...defeated].map(survivorMvpCard).filter(Boolean);
   const capsules=survivorCapsuleCount(Object.entries(result.killsBy??{}),result.mvps);
   const rewards=capsules?{mvpCapsules:(wallet.mvpCapsules??0)+capsules}:{};
+  const gain=id=>{
+    rewards.raidMaterials??={...wallet.raidMaterials};
+    rewards.raidMaterials[id]=(rewards.raidMaterials[id]??0)+1;
+  };
+  for(const route of survivorRaids){
+    for(const id of route.bosses){
+      if(!defeated.has(id))continue;
+      const mob=survivorMonsterCatalog[survivorMonsterMapping[id]];
+      for(const drop of [...mob.Drops,...mob.MvpDrops]){
+        if(drop.raidMaterial&&Math.random()*10000<drop.Rate)gain(drop.raidMaterial);
+      }
+    }
+    if(result.win&&route.bosses.every(id=>defeated.has(id)))gain(route.material);
+  }
   if(!bosses.length)return rewards;
   const {next,guaranteed}=settleMvpCards(wallet.mvpPity,bosses,result.cards);
   if(guaranteed.length){
@@ -986,6 +1004,7 @@ function survivorMapPicker(character,onChange){
     }
     select.append(group);
   }
+  select.append(new Option("副本連戰（5 張）","raid"));
   const picker={maps:all};
   select.value="all";
   const input=va("stg-search"),list=va("stg-list"),detail=va("stg-detail");
@@ -993,6 +1012,42 @@ function survivorMapPicker(character,onChange){
   let index;
   const refresh=()=>{
     picker.finalId=null;
+    if(select.value==="raid"){
+      list.replaceChildren();
+      const needle=survivorSearchKey(input.value);
+      let selected;
+      for(const raid of survivorRaids){
+        const stage=all.findIndex(rows=>rows.some(m=>m.id===raid.sourceId));
+        if(stage<0)continue;
+        const map={...all[stage].find(m=>m.id===raid.sourceId),raid,name:raid.name,bosses:[],mvps:raid.bosses};
+        const material=survivorRaidMaterials[raid.material];
+        const loot=survivorDropIcons(raid.bosses);
+        if(needle&&![raid.name,material,loot,...raid.bosses.map(id=>d(Xe[id].name))].some(s=>survivorSearchKey(s).includes(needle)))continue;
+        const button=document.createElement("button"),title=document.createElement("b"),line=document.createElement("small");
+        button.type="button";
+        button.className="stg-card stg-match";
+        button.dataset.map=raid.sourceId;
+        title.textContent=raid.name+" · "+raid.bosses.length+" 連戰";
+        line.textContent="通關 "+material+" × 1 · 持有 "+(Pt().raidMaterials?.[raid.material]??0);
+        button.append(title,line);
+        button.onclick=()=>{
+          selected?.classList.remove("sel");
+          selected=button;
+          selected.classList.add("sel");
+          picker.maps=all.map((_,i)=>i===stage?[map]:[]);
+          picker.finalId=raid.bosses.at(-1);
+          onChange(picker.maps,true);
+          detail.scrollTop=0;
+        };
+        list.append(button);
+      }
+      if(list.firstChild)list.firstChild.onclick();
+      else{
+        va("stg-go").disabled=true;
+        detail.textContent="找不到符合的副本。";
+      }
+      return;
+    }
     picker.maps=groups.get(select.value);
     const query=survivorSearchKey(input.value);
     if(query){
@@ -1122,6 +1177,7 @@ function survivorMountDropTips(){
   window.addEventListener("resize",close);
 }
 function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
+  const raid=maps[0].raid;
   const info=survivorStageInfo(stage.id,maps);
   const art=new URL("assets/atlas/"+maps[0].id+".png",document.baseURI).href;
   const icon=(id,size=1)=>{const img=Tt(id,size);return img?`<img src="${img}" alt="">`:""};
@@ -1133,10 +1189,10 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
   return `<div class="stg-banner" style="--art:url('${art}')">
     <span class="stg-banner-state ${state.cls}">${state.text}</span>
     <span class="stg-banner-mvp">${icon(info.face,2)}</span>
-    <div class="stg-banner-text"><b>${jo(stage.name)}</b><small>${jo(stage.place)} · ${maps.length} 張地圖</small></div></div>
+    <div class="stg-banner-text"><b>${jo(raid?.name??stage.name)}</b><small>${jo(stage.place)} · ${maps.length} 張地圖</small></div></div>
     <div class="stg-sec"><div class="box-title">終局首領 · 10 分鐘</div>
     <div class="stg-bosses">${bosses}</div>
-    <small>按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。</small></div>
+    <small>${raid?"依序擊敗全部首領，通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
     <div class="stg-sec"><div class="box-title">區域魔物</div><div class="stg-mobs">${mobs}</div></div>
     ${loot.length?`<div class="stg-sec"><div class="box-title">首領掉落</div><div class="stg-loots">${loot}</div></div>`:""}`;
 }
@@ -1156,6 +1212,10 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   dropRow.className="stg-loots";dropRow.style.maxWidth="100%";
   const refreshDrops=()=>{
     const source=sources.find(row=>row.id===maps.value);
+    if(source.raid){
+      dropRow.innerHTML="<strong>每王必掉 MVP 轉蛋 × 1 · 通關 "+survivorRaidMaterials[source.raid.material]+" × 1</strong>"+survivorDropIcons([...source.monsters.map(r=>r.id),...source.mvps]);
+      return;
+    }
     dropRow.innerHTML=(source.mvps.includes(boss.value)?"<strong>MVP 轉蛋 × 1（必掉）</strong>":"")+survivorDropIcons([...source.monsters.map(row=>row.id),boss.value].filter(Boolean));
   };
   atlas.append(mapImage,preview);
@@ -1163,7 +1223,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
   pity.className="solo-mvp-pity";
   const refreshPity=()=>survivorShowPity(pity,boss.value);
   const saved=survivorExpeditionSettings(characterId).maps?.[stageId];
-  const remember=()=>survivorRememberExpedition(characterId,{stage:stageId,
+  const remember=()=>!sources[0].raid&&survivorRememberExpedition(characterId,{stage:stageId,
     maps:{...survivorExpeditionSettings(characterId).maps,[stageId]:{sourceId:maps.value,finalId:boss.value}}});
   boss.addEventListener("change",()=>{refreshPity();refreshDrops();remember();});
   preview.setAttribute("aria-live","polite");
@@ -1193,10 +1253,16 @@ function survivorAddExpeditionOptions(stageId,characterId) {
     const selected=survivorExpeditionSettings(characterId).maps?.[stageId];
     if(searchFinal&&finals.some(row=>row.id===searchFinal))boss.value=searchFinal;
     else if(source.id===selected?.sourceId&&finals.some(row=>row.id===selected.finalId))boss.value=selected.finalId;
+    if(source.raid){
+      maps.dataset.raid="1";
+      boss.value=source.mvps.at(-1);
+      boss.disabled=true;
+    }
     mapImage.src="assets/atlas/"+source.id+".png";
     mapImage.alt=source.name+"地圖";
     mapImage.className=source.id.startsWith("moc_prydn")?"nightmare":"";
     preview.textContent="主力 Lv."+survivorMapLevel(source)+" · "+source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");
+    if(source.raid)preview.textContent="10 分鐘後連戰 · "+source.mvps.map(id=>d(Xe[id].name)).join(" → ");
     refreshPity();
     refreshDrops();
     remember();
@@ -1223,7 +1289,7 @@ function survivorReadExpeditionOptions(){
   const source=document.getElementById("solo-expedition-source");
   if(!source)return undefined;
   const finalId=document.getElementById("solo-expedition-final").value;
-  return {sourceId:source.value,finalId};
+  return {sourceId:source.value,finalId,...(source.dataset.raid?{raid:true}:{})};
 }
 
 function survivorShowMonsterInfo(game,info){

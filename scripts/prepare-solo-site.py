@@ -298,11 +298,17 @@ function survivorSourceRegion(region,sourceId){
   const owner=survivorRegionCandidates.find(x=>x.id===sourceId)?.region;
   return survivorAreas[owner]?.parent===region?owner:region;
 }
+function survivorRaidFor(options){
+  if(!options?.raid)return;
+  const raid=survivorRaids.find(r=>r.sourceId===options.sourceId&&r.bosses.at(-1)===options.finalId);
+  if(!raid)throw Error("無效的副本路線");
+  return raid;
+}
 function survivorMapSheets(region,options){
   if(!options?.sourceId)return [];
   const source=survivorReadyMaps(survivorSourceRegion(region,options.sourceId)).find(map=>map.id===options.sourceId);
   if(!source)throw new Error("Unknown expedition source");
-  return [...new Set([...source.monsters.map(row=>row.id),options.finalId].filter(Boolean).map(id=>Xe[id].sprite??id))];
+  return [...new Set([...source.monsters.map(row=>row.id),...(survivorRaidFor(options)?.bosses??[]),options.finalId].filter(Boolean).map(id=>Xe[id].sprite??id))];
 }
 // Only the final instance becomes a boss. Keep the shared definition unchanged
 // so that normal enemies of the same species are still cleared at 600 s.
@@ -315,7 +321,7 @@ function survivorFinalDef(game,id){
 // Stationary finals cannot follow the player back from an off-screen spawn.
 function survivorFinalSpot(game,id,planned){
   const final=game.script.survivorSourcePlan?.final;
-  const mvp=final?final.id===id&&final.kind==="mvp":game.script.survivorExpeditionVersion===1&&Xe[id]?.boss==="mvp";
+  const mvp=game.script.survivorRaid?true:final?final.id===id&&final.kind==="mvp":game.script.survivorExpeditionVersion===1&&Xe[id]?.boss==="mvp";
   const stationary=final?.id===id&&[6,10].includes(survivorMonsterCatalog[survivorMonsterMapping[id]]?.Ai);
   if(!mvp&&!stationary&&(!final||final.id!==id||planned&&game.spawnable(planned.x,planned.y)))return;
   const {x,y}=game.player;
@@ -361,7 +367,14 @@ function survivorNewExpedition(region,options){
 function survivorAdaptExpedition(base,region,options){
   if(options?.sourceId){
     const owner=survivorSourceRegion(region,options.sourceId);
-    const next=adaptSourceMapExpedition(base,owner,survivorReadyMaps(owner),options);
+    const route=survivorRaidFor(options);
+    const maps=survivorReadyMaps(owner).map(m=>route&&m.id===route.sourceId?{...m,bosses:[],mvps:route.bosses}:m);
+    const next=adaptSourceMapExpedition(base,owner,maps,options);
+    if(route){
+      next.survivorRaid=route;
+      next.survivorExpedition.raid=true;
+      next.bosses=route.bosses.map(id=>({id,t:600}));
+    }
     const map="terrain/"+options.sourceId;
     return {...next,map,start:re.maps.get(map).start};
   }
@@ -372,14 +385,22 @@ function survivorChooseWaveMonster(game,pool){
   return rows?pickSourceMonster(rows,ge):pool[Math.floor(ge()*pool.length)];
 }
 """
+    raid = json.loads((ROOT / "scripts/survivor-raids.json").read_text())
+    source = "const survivorRaids=" + json.dumps(raid["routes"], ensure_ascii=False) + ",survivorRaidMaterials=" + json.dumps(raid["materials"], ensure_ascii=False) + ";\n" + source
+    source = replace_once(source, 'if(t&&!s&&this.time-this.hostLag>=t.t){',
+                          'if(t&&!s&&this.time-this.hostLag>=t.t&&(!this.script.survivorRaid||(!this.bosses.some(b=>!b.dead)&&(!this.nextBoss||this.mvpsKilled.includes(this.script.bosses[this.nextBoss-1].id))))){')
+    source = replace_once(source, 'this.script.bosses.length-this.nextBoss-(this.rareId&&h.id!==this.rareId?1:0)<=0&&!this.script.throne?',
+                          '(this.script.survivorRaid||this.script.bosses.length-this.nextBoss-(this.rareId&&h.id!==this.rareId?1:0)<=0)&&!this.script.throne?')
+    source = replace_once(source, 'this.bossArena=!this.script.throne&&e.nextBoss>=this.script.bosses.length',
+                          'this.bossArena=!this.script.throne&&(this.script.survivorRaid?e.nextBoss>0:e.nextBoss>=this.script.bosses.length)')
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
         'import {isCapsuleEquipment,soloGridClear,soloChestPoint,soloBlockedAspects,bindSoloControls,bankSurplusZeny,redeemZenyToken,keepByAffix,saleStats,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
         'import {renewalMonsterRecord,renewalEffectiveMonsterStats,renewalAttributeRate} from "./survivor-renewal-stats.mjs";\n'
         "const survivorMonsterCatalog = "
-        + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"], ensure_ascii=False, separators=(",", ":"))
+        + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"] | raid["monsters"], ensure_ascii=False, separators=(",", ":"))
         + ";\nconst survivorMonsterMapping = "
-        + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monster-map.json").read_text(encoding="utf-8"))["mapping"], separators=(",", ":"))
+        + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monster-map.json").read_text(encoding="utf-8"))["mapping"] | raid["mapping"], separators=(",", ":"))
         + ";\n"
         "const survivorAttributeTable = "
         + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-attributes.json").read_text(encoding="utf-8"))["table"], separators=(",", ":"))
@@ -400,6 +421,7 @@ function survivorChooseWaveMonster(game,pool){
     # Use exact original equipment IDs; unmapped items retain legacy behavior.
     drop_data = json.loads((ROOT / "scripts" / "survivor-renewal-drop-items.json").read_text(encoding="utf-8"))
     equipment = drop_data["items"]
+    equipment.update(raid["items"])
     capsule_dir = ROOT / "scripts"
     capsule_info = json.loads((capsule_dir / "survivor-capsule-info.json").read_text())
     catalog = (capsule_dir / "survivor-tw-gacha.mjs").read_text()
@@ -810,6 +832,10 @@ function survivorRenewalLoadout(character){
   const prize=prizeFx.extra;
   for(const {inst} of equipped)for(const id of inst.cards??[]){
     const r=inst.refine??0;
+    if([300378,300193,300192].includes(id)){
+      traits.patk+=id===300378?20:1;
+      traits.smatk+=id===300378?20:1;
+    }
     if(id===300151)prize.perfectHit=(prize.perfectHit??0)+5;
     if(id===300014)cardSpecial.ingrid=(cardSpecial.ingrid??0)+1;
     if(id===300377){
@@ -917,7 +943,7 @@ function survivorRenewalLoadout(character){
   const leftDefenseIgnore=dualWield?renewalCollectDefensePenetration(itemEffects(shield),{fullIgnoreOnly:true}):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
 
-  return {aspdPotion:survivorSpeedPotion(character),plagiarismSpeed:character.job==="rogue"?(inheritedSkills(character).ro_rg_plagiarism??0):0,capsuleCri:prizeFx.flat.critical??0,capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.includes(27210)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.includes(27210)),capsulePerfectHit:prize.perfectHit??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
+  return {aspdPotion:survivorSpeedPotion(character),plagiarismSpeed:character.job==="rogue"?(inheritedSkills(character).ro_rg_plagiarism??0):0,capsuleCri:prizeFx.flat.critical??0,capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.some(id=>id===27210||id===4399)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.some(id=>id===27210||id===4399)),capsulePerfectHit:prize.perfectHit??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
 }
 // db/re/skill_db.yml DamageFlags.Critical, restricted to available skill keys.
 // Basic double/chain attacks use the shared accuracy roll instead.
@@ -2071,6 +2097,7 @@ function survivorCardLines(id){
     # Keep source rows for audits, never ship excluded monster skills.
     blocked_mob_skills = set("RG_STRIPWEAPON SA_DISPELL NPC_SUMMONSLAVE CR_REFLECTSHIELD SM_ENDURE CR_AUTOGUARD NPC_KEEPING NPC_BARRIER AL_PNEUMA MG_SAFETYWALL NPC_DEFENDER PR_KYRIE".split())
     mvp_rows = json.loads((ROOT / "scripts" / "survivor-renewal-mvp-skills.json").read_text(encoding="utf-8"))["monsters"]
+    mvp_rows.update(raid["rules"])
     extra = json.loads((ROOT / "scripts/survivor-mvp-extra.json").read_text())
     if extra["sourceCommit"] != json.loads((ROOT / "scripts/survivor-renewal-mvp-skills.json").read_text())["sourceCommit"]:
         raise ValueError("MVP skill sources are out of sync")
@@ -3080,7 +3107,7 @@ function survivorRenderSkillTree(character,save){
     source = replace_once(source, 'function Yo(a){KI(a.inventory)', 'function Yo(a){bankSurplusZeny(a);KI(a.inventory)')
     # Keep the counter in the same account write as cards, including recovered runs.
     source = replace_once(source, 'const s={inventory:a.inventory??[],cards:a.cards??{},zeny:',
-                          'const s={inventory:a.inventory??[],cards:a.cards??{},mvpPity:a.mvpPity??{},mvpCapsules:a.mvpCapsules??0,...(a.capsuleState?{capsuleState:a.capsuleState}:{}),...(a.offline?{offline:a.offline}:{}),...(a.zenyTokens?{zenyTokens:a.zenyTokens}:{}),...(a.redeemedCash?{redeemedCash:a.redeemedCash}:{}),zeny:')
+                          'const s={inventory:a.inventory??[],cards:a.cards??{},mvpPity:a.mvpPity??{},mvpCapsules:a.mvpCapsules??0,...(a.raidMaterials?{raidMaterials:a.raidMaterials}:{}),...(a.capsuleState?{capsuleState:a.capsuleState}:{}),...(a.offline?{offline:a.offline}:{}),...(a.zenyTokens?{zenyTokens:a.zenyTokens}:{}),...(a.redeemedCash?{redeemedCash:a.redeemedCash}:{}),zeny:')
     source = replace_once(source, 'Yo({...Pt(),inventory:a.inventory,cards:a.cards})',
                           'Yo({...Pt(),inventory:a.inventory,cards:a.cards,...runPity})')
     source = replace_once(source, 'for(const c of e.cards)a.cards[c]=',
@@ -3575,7 +3602,7 @@ try{
     # Register RAGX-imported MVPs before Coffee derives the monster and card pools.
     # Original stats are sourced from the existing Renewal catalog. Radius/scale
     # are provisional Coffee world geometry; no other boss's skills are inherited.
-    monsters = json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"]
+    monsters = json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"] | raid["monsters"]
     priority = json.loads((ROOT / "scripts" / "survivor-priority-sources.json").read_text(encoding="utf-8"))
     # Renewal Yao Jun is a normal monster. Only a selected final becomes elite.
     source = replace_once(source, 'Q({id:"hyegun",name:"Hyegun",level:29,hp:15e4,speed:105,damage:58,exp:700,radius:26,boss:"mini",undead:!0,scale:1.35});',
@@ -3585,6 +3612,7 @@ try{
     definitions = []
     card_defs = ['de(%d,"sealed_%d","%s",3,[]);' % (r["record"]["Id"],r["record"]["Id"],r["slot"]) for r in sealed_meta]
     registered_cards = set()
+    priority += raid["priority"]
     for entry in priority:
         tier = 3 if monsters[str(entry["mob"])]["Modes"].get("Mvp") else 1
         if entry["card"] is None or entry["card"] in registered_cards:
@@ -3592,7 +3620,7 @@ try{
         registered_cards.add(entry["card"])
         card_defs.append('de(%d,"%s","%s",%d,[]);' % (entry["card"], entry["id"], entry["slot"], tier))
     for native_id, original_id, name, is_mvp in (
-        *((e["id"], str(e["mob"]), e["name"], monsters[str(e["mob"])]["Modes"].get("Mvp")) for e in priority),
+        *((e["id"], str(e["mob"]), e["name"], monsters[str(e["mob"])]["Modes"].get("Mvp")) for e in priority if e["card"] != 4557),
         ("hyegun", "1512", "妖君", False),
         ("orc_lord", "1190", "獸人酋長", True), ("amon_ra", "1511", "古埃及王", True),
         ("mimic", "1191", "邪惡箱", False), ("vorit", "1032", "木乃伊犬", False),

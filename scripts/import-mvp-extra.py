@@ -6,6 +6,7 @@ import yaml
 
 root = Path(__file__).parent
 catalog = json.loads((root / "survivor-renewal-mvp-skills.json").read_text())
+catalog["monsters"].update(json.loads((root / "survivor-raids.json").read_text())["rules"])
 db = yaml.load(Path(sys.argv[1]).read_text(), Loader=yaml.CSafeLoader)["Body"]
 skills = {r["Name"]: r for r in db}
 # Keep the source rows unchanged. Only the exact audited ranks below are enabled.

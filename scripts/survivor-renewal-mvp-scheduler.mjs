@@ -133,6 +133,13 @@ export function fixedMvpAttack(key, level) {
   if(key==="NPC_GUIDEDATTACK"&&level<=10)return {...physical,ignoreFlee:true};
   if(key==="NPC_BLEEDING"&&level<=5)return {...physical,range:9};
   if(key==="LK_SPIRALPIERCE"&&level<=5)return {...physical,rate:150+50*level,hits:5,range:4,forceRanged:true};
+  if(key==="MG_FROSTDIVER"&&level===9)return {...fixedMvpAttacks["MG_FROSTDIVER:40"],rate:190};
+  if(key==="MG_FIREBALL"&&level===7)return {...fixedMvpAttacks["MG_FIREBALL:5"],rate:280,outerRate:210};
+  if(key==="NPC_PULSESTRIKE"&&level===1)return {...fixedMvpAttacks["NPC_PULSESTRIKE:2"],rate:100};
+  if(key==="SM_MAGNUM"&&[5,10].includes(level))return {...fixedMvpAttacks["SM_MAGNUM:7"],rate:100+20*level};
+  if(key==="NPC_HELLJUDGEMENT"&&[6,8].includes(level))return {...fixedMvpAttacks["NPC_HELLJUDGEMENT:5"],rate:100*level};
+  if(key==="MG_THUNDERSTORM"&&level===5)return {...fixedMvpAttacks["MG_THUNDERSTORM:9"],hits:5};
+  if(key==="AM_DEMONSTRATION"&&level===9)return {...fixedMvpAttacks["AM_DEMONSTRATION:5"],rate:280};
   return fixedMvpAttacks[key+":"+level] ?? null;
 }
 

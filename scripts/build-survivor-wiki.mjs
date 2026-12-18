@@ -93,6 +93,7 @@ for(const region of new Set(q.survivorRegionCandidates.map(m=>m.region))){
     for(const row of [...m.monsters,...finals])monster(row.id);
   }
 }
+for(const route of JSON.parse(readFileSync(new URL("./survivor-raids.json",import.meta.url))).routes)for(const id of route.bosses)monster(id);
 q.re.icons=new Map(Object.entries(manifest.icons));
 q.survivorRegisterHigh();
 const upperRows=Object.values(q.survivorUpperData);

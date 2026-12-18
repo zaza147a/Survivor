@@ -62,6 +62,12 @@ function survivorResolveCard(card,c,host,equipped){
     }
     case 4669:case 4670:return result("bonus2 bMagicAddEle,Ele_"+(id===4669?"Wind":"Fire")+","+(r>=9?7:r>=7?5:3)+";");
     case 27335:return result(flat("Critical",div("agi",15)));
+    case 4399:return result(flat("Def",-30)+flat("Flee",-30));
+    case 4526:return result(flat("Mdef",50));
+    case 4528:return result(flat("MatkRate",2+Math.floor(r/2))+flat("MaxHPrate",-Math.floor(r/2)));
+    case 4529:return result("bonus2 bAddClass,Class_All,"+(2+Math.floor(r/2))+";");
+    case 27164:return result(flat("MaxHPrate",-10)+flat("Critical",15+r)+flat("CritAtkRate",r));
+    case 27152:return result(flat("MaxHPrate",10)+flat("Agi",Math.floor(r/2))+flat("AspdRate",Math.floor(r/2)));
     case 300151:return result(flat("LongAtkRate",25));
     case 300014:return result(flat("AtkRate",-15)+flat("MaxHPrate",40));
     case 300013:return result(flat("AtkRate",30)+flat("MaxHPrate",-15));

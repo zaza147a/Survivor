@@ -4,7 +4,7 @@ import test from "node:test";
 import {renewalCardEffects,renewalCollectDamageRates,renewalEquipmentSkillDamageRate,renewalCollectAffinityRates,renewalWeaponKillHeal,renewalWeaponStatusHit} from "./survivor-renewal-stats.mjs";
 const read=name=>readFileSync(new URL(name,import.meta.url),"utf8");
 import {capsuleReaction} from "./survivor-capsule.mjs";
-const items=Object.fromEntries(["survivor-renewal-drop-items.json","survivor-legacy-cards.json"].flatMap(name=>Object.values(JSON.parse(read(name)).items)).map(v=>[v.Id,v]));
+const items=Object.fromEntries(["survivor-renewal-drop-items.json","survivor-legacy-cards.json","survivor-raids.json"].flatMap(name=>Object.values(JSON.parse(read(name)).items)).map(v=>[v.Id,v]));
 for(const {record} of JSON.parse(read("survivor-sealed-active.json")))items[record.Id]=record;
 const effects=new Function("capsuleReaction","survivorOriginalEquipment","survivorSkillTree","inheritedSkills","survivorEnemyStatusImmune","renewalWeaponStatusHit",read("survivor-card-effects.js")+
   ";return {resolve:survivorResolveCard,configure:survivorConfigureCardEffects,tick:survivorCardTick,hurt:survivorCardOnHurt,hit:survivorCardOnHit}")(capsuleReaction,items,{jobs:{mage:{}}},c=>c.learned??{},e=>e.boss,renewalWeaponStatusHit);

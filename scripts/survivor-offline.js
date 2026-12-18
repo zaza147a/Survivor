@@ -29,7 +29,7 @@ function survivorOfflineTemplate(g,id){
   const map=survivorRegionCandidates.find(m=>m.id===source.sourceId);
   if(!map)return;
   const {equipmentIds,cardSpecial}=g.stats.ext?.renewalLoadout??{};
-  return {id,job:c.job,name:c.name,stage:g.stageId,map:map.name,source,
+  return {id,job:c.job,name:c.name,stage:g.stageId,map:g.script.survivorRaid?.name??map.name,source,
     speed:survivorUi.preferences.speed,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality??-1,
     aspdPotion:g.stats.ext?.renewalLoadout?.aspdPotion?.name,converter:g.survivorConverterElement,wind:g.survivorMildWind,arrow:g.survivorArrowElement,
     time:g.time,level:g.level,kills:g.kills,bossKills:g.bossKills,
@@ -133,6 +133,10 @@ function survivorCreditOffline(draft,result,pity){
   wallet.zeny+=result.zeny;
   if(!Number.isSafeInteger(wallet.zeny))throw Error("Zeny 超出存檔範圍");
   total.tokens+=bankSurplusZeny(wallet);
+  for(const [id,n] of Object.entries(pity?.raidMaterials??{})){
+    total.raidMaterials??={};
+    total.raidMaterials[id]=(total.raidMaterials[id]??0)+n-(wallet.raidMaterials?.[id]??0);
+  }
   Object.assign(wallet,pity);
 }
 
@@ -303,7 +307,7 @@ function survivorResumeOffline(){
       }
       modal.querySelector("h3").textContent="已領取 "+result.count+" 場";
       output.textContent="Base EXP +"+result.base.toLocaleString()+"　Job EXP +"+result.job.toLocaleString()+"\nZeny +"+result.zeny.toLocaleString()+"　MVP 轉蛋 ×"+result.capsules;
-      note.textContent="保留裝備 "+result.gear+" 件 · 售出 "+result.sold+" 件 · 卡片 "+result.cards+" 張"+(result.remaining?"\n空間有限，剩餘 "+result.remaining+" 場已保存。整理背包後請至地圖選單領取。":"");
+      note.textContent=(result.raidMaterials?survivorMaterialLabel(result.raidMaterials)+" · ":"")+"保留裝備 "+result.gear+" 件 · 售出 "+result.sold+" 件 · 卡片 "+result.cards+" 張"+(result.remaining?"\n空間有限，剩餘 "+result.remaining+" 場已保存。整理背包後請至地圖選單領取。":"");
       output.textContent+="\n其中轉成一億代幣 × "+result.tokens.toLocaleString()+" · 錢包 "+Pt().zeny.toLocaleString()+" Zeny";
       const list=document.createElement("div");
       list.className="retained";
