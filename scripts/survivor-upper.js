@@ -244,7 +244,8 @@ function survivorUpperDescription(s,r){
  if(k==="SKE_ALL_IN_THE_SKY")parts.push("對人形及惡魔攻擊 3 次");
  if(k==="ABC_ABYSS_FLAME")parts.push("主目標 5 次，周圍目標另計 3 次");
  if(k==="ABC_ABYSS_SQUARE")parts.push("無屬性，持續 3 秒，每 0.3 秒攻擊 1 次。自身在法陣內時每次攻擊 2 段，最多 20 段");
- if(k==="DK_SERVANTWEAPON"||k==="ABC_FROM_THE_ABYSS")parts.push("普攻觸發 "+s.hits+" 次追擊");
+ if(k==="ABC_FROM_THE_ABYSS")parts.push("普攻命中有 25% 機率消耗 1 顆深淵球，造成 5 次無屬性範圍魔法傷害。起始與上限 5 顆，每 "+(3-.5*r)+" 秒補 1 顆。另有 20% 機率自詠已學等級的深淵墳場，不消耗球。兩項依 rAthena 獨立判定，20% 尚未經官方證實");
+ if(k==="DK_SERVANTWEAPON")parts.push("普攻觸發 "+s.hits+" 次追擊");
  if(s.cost)parts.push("消耗 "+survivorRenewalValue(s.cost,r)+" AP");
  if(s.gain&&s.kind!=="highSupport")parts.push("施放成功 +"+survivorRenewalValue(s.gain,r)+" AP");
  if(s.shield)parts.push("需盾牌");
@@ -426,6 +427,20 @@ function upperOutgoing(g,e,h,amount){
  }
  return amount;
 }
+// rAthena SC_ABYSSFORCEWEAPON starts with five orbs. Regeneration
+// runs independently of attack speed and never banks time at the cap.
+function upperSpendAbyssOrb(g,rank,random=ge){
+ const interval=3-.5*rank;
+ const pool=g.abyssPool??={count:5,next:g.time+interval};
+ if(g.time>=pool.next){
+  const ticks=1+Math.floor((g.time-pool.next)/interval);
+  pool.count=Math.min(5,pool.count+ticks);
+  pool.next+=ticks*interval;
+ }
+ if(!pool.count||random()>=.25)return false;
+ pool.count--;
+ return true;
+}
 function upperFollowUp(g,e,h,damage){
  survivorDeadlyPoison(g,e,h,damage);
  if(g.loadout?.survivorConsumables)survivorItemHit(g,e,h,damage);
@@ -440,7 +455,7 @@ function upperFollowUp(g,e,h,damage){
   if(!(ratio>0)||e.dead)return;
   const value=Math.max(1,Math.round((magic?g.stats.matk:g.stats.atk)*ratio/100));
   const targets=key==="ABC_FROM_THE_ABYSS"?new Set([e,...g.enemiesInRadius(e.x,e.y,144)]):[e];
-  for(const t of targets)if(!t.dead&&!t.removed&&(!g.walk?.lineClear||g.walk.lineClear(e.x,e.y,t.x,t.y)))g.damageEnemy(t,value,{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:!!numbers,element,survivorAttackKind:magic?"magic":"weapon",survivorSecondary:true,
+  for(const t of targets)if(!t.dead&&!t.removed&&(t===e||!g.walk?.lineClear||g.walk.lineClear(e.x,e.y,t.x,t.y)))g.damageEnemy(t,value,{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:!!numbers,element,survivorAttackKind:magic?"magic":"weapon",survivorSecondary:true,
     ...(key==="ABC_FROM_THE_ABYSS"?survivorMagicComponents(ratio/100):{})});
  };
  survivorShadowProc(g,e,h,damage);
@@ -456,10 +471,27 @@ function upperFollowUp(g,e,h,damage){
  if(!ranged&&x.servant&&!(g.upperSwordAt>g.time)){
   g.upperSwordAt=g.time+3-.5*x.servant;upperSummon(g,"DK_SERVANTWEAPON",x.servant,proc);
  }
- if(x.abyss&&!(g.upperOrbAt>g.time)){
+ if(x.abyss&&h.survivorRightLanded!==false&&!h.survivorEquipmentProc&&!h.survivorFireExtra){
+  const orb=upperSpendAbyssOrb(g,x.abyss);
+  // rAthena battle.cpp SC_ABYSSFORCEWEAPON. The two rolls are independent.
+  upperAutoSquare(g,e);
+  if(!orb)return;
   if(g.fxRoom?.())coffeePlayImpact(g,e,"str_abc_from_the_abyss_0");
-  g.upperOrbAt=g.time+3.5-.5*x.abyss;upperSummon(g,"ABC_FROM_THE_ABYSS",x.abyss,proc);
+  upperSummon(g,"ABC_FROM_THE_ABYSS",x.abyss,proc);
  }
+}
+function upperAutoSquare(g,e,random=ge){
+ const id="ro_abc_abyss_square";
+ const rank=g.stats.ext.renewalLoadout?.upperRanks?.[id]??0;
+ if(!rank||random()>=.20)return false;
+ const skill=survivorRenewal[id],center={x:e.x,y:e.y};
+ const w=g.weapons?.find(w=>w.id===id)??{id,mod:()=>({})};
+ const radius=skill.area*32*survivorAreaScale(g,w);
+ const targets=g.enemiesInRadius(center.x,center.y,radius);
+ if(g.fxRoom?.())coffeePlayImpact(g,center,"str_abc_abyss_square_0");
+ // No cast gate, AP or timer changes for the separately triggered field.
+ upperStrike(g,w,skill,rank,targets,center,radius,e);
+ return true;
 }
 function upperLevel(g){return g.charExp?.level??g.stats.ext.renewalLoadout?.level??1}
 function upperSummon(g,key,r,proc){
@@ -693,7 +725,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
   }
  };
  strike();
- for(let i=1;i<ticks;i++)g.schedule(i*(k==="ABC_ABYSS_SQUARE"?.3:s.target==="Ground"?.3:.09),()=>strike(i));
+ for(let i=1;i<ticks;i++)g.schedule(i*(s.target==="Ground"?.3:.09),()=>strike(i));
  if(["IG_GRAND_JUDGEMENT","LG_MOONSLASHER","ABC_ABYSS_DAGGER","ABC_HIT_AND_SLIDING"].includes(k))upperPush(g,k,1,upperDuration(s,r));
  if(k==="SHC_DANCING_KNIFE")for(let i=1;i<=3;i++)g.schedule(i,()=>strike());
  if(k==="SKE_RISING_SUN"){

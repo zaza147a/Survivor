@@ -17,8 +17,8 @@ const helpers={
  survivorEndowedWeaponElement:()=> "neutral",
  survivorRenewalValue:(a,r,f=0)=>(Array.isArray(a)?a[r-1]:a)??f
 };
-const {upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
- read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
+const {upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
+ read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperAutoSquare,upperSpendAbyssOrb,upperIncoming,upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperApply,survivorUpperDerived,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
 const buffs={SKE_MIDNIGHT_KICK:"SKE_ENCHANTING_SKY",
  RK_HUNDREDSPEAR:"DK_DRAGONIC_AURA",DK_DRAGONIC_BREATH:"DK_DRAGONIC_AURA",DK_DRAGONIC_PIERCE:"DK_DRAGONIC_AURA",
  SHC_SAVAGE_IMPACT:"SHC_SHADOW_EXCEED",SHC_ETERNAL_SLASH:"SHC_SHADOW_EXCEED",SHC_SHADOW_STAB:"GC_CLOAKINGEXCEED",SHC_CROSS_SLASH:"SHC_SHADOW_EXCEED",
@@ -431,4 +431,38 @@ for(let rank=1;rank<=5;rank++){
  g.hp=1;
  assert.ok(survivorUpperCast(g,{rank},cure));
  assert.equal(g.hp,1+220*rank);assert.deepEqual(g.survivorPlayerStatuses,{curse:7});
+}
+
+for(let r=1;r<=5;r++){
+ const g={time:0};
+ assert.equal(upperSpendAbyssOrb(g,r,()=>.25),false);
+ for(let i=0;i<5;i++)assert.equal(upperSpendAbyssOrb(g,r,()=>.24999),true);
+ assert.equal(upperSpendAbyssOrb(g,r,()=>0),false);
+ g.time=3-.5*r-.001;
+ assert.equal(upperSpendAbyssOrb(g,r,()=>0),false);
+ g.time=3-.5*r;
+ assert.equal(upperSpendAbyssOrb(g,r,()=>0),true);
+ assert.equal(upperSpendAbyssOrb(g,r,()=>0),false);
+ g.time=100;
+ assert.equal(upperSpendAbyssOrb(g,r,()=>0),true);
+ assert.equal(g.abyssPool.count,4);
+}
+
+{
+ const s=rows.ABC_ABYSS_SQUARE,g=setup(s.key,false),e={x:30,y:0},queue=[],hits=[];
+ helpers.survivorRenewal[s.id]=s;
+ Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],damageEnemy:(_,n,h)=>hits.push([n,h.element]),schedule:(dt,fn)=>queue.push([dt,fn])});
+ g.stats.matk=100;
+ const ranks=g.stats.ext.renewalLoadout.upperRanks={};
+ assert.equal(upperAutoSquare(g,e,()=>0),false);
+ ranks[s.id]=5;
+ assert.equal(upperAutoSquare(g,e,()=>.2),false);
+ g.abyssPool={count:0,next:10};
+ assert.ok(upperAutoSquare(g,e,()=>.19999));
+ assert.equal(hits.length,2);
+ assert.equal(queue.length,9);
+ for(const [dt,fn] of queue){g.player.x=dt<1.5?10:300;fn()}
+ assert.equal(hits.length,15);
+ assert.ok(hits.every(([n,el])=>n>0&&el==="neutral"));
+ assert.equal(g.abyssPool.count,0);
 }
