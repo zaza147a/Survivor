@@ -444,6 +444,9 @@ function survivorChooseWaveMonster(game,pool){
     for expr, var in (("ua.find(l=>l.gear===t.slot).name","t"),("ua.find(Ce=>Ce.gear===X.slot).name","X"),("ua.find(N=>N.gear===Ae[T.itemId].slot).name","Ae[T.itemId]")):
         source = replace_once(source, expr, f'(survivorHeadLabel({var})||{expr})')
     source = replace_once(source, '${P?ot(l(P)):"—"}', '${P?ot(l(P)):survivorOccupiedHead(t,I.id)}')
+    # Both inventory and comparison must avoid the legacy first-job fallback.
+    for gear, job in (("t","l"),("X","Ce")):
+        source = replace_once(source, f"{gear}.jobs.map({job}=>_e({job}).name)", f"survivorGearJobNames({gear})")
     # The skill sandbox uses only job/gender eligibility. Real gear also requires Base level.
     source = replace_once(source, 'function Ao(a,e){var t;return(!e.jobs',
                           'function survivorJobCanEquip(a,e){var t;return(!e.jobs')
@@ -529,13 +532,24 @@ function survivorEquipLevel(def){
 function Ao(character,def){
   return !survivorUnavailableGear(def,character)&&survivorJobCanEquip(character,def)&&(character.level??1)>=survivorEquipLevel(def);
 }
+function survivorGearJobNames(def){
+  const row=survivorOriginalEquipment[def.id];
+  if(row?.Jobs?.Summoner)return ["召喚師系（尚未開放）"];
+  if([1148,2521,5119,5125,500007].includes(def.id))return ["初學者系（尚未開放）"];
+  const special={rebellion:"反叛者（尚未開放）",novice:"初學者（尚未開放）",super_novice:"超級初學者（尚未開放）"};
+  return [...new Set((def.jobs??[]).map(id=>{
+    if(special[id])return special[id];
+    const job=_e(id);
+    return job?.id===id?job.name:"未開放職業";
+  }))];
+}
 function survivorUnavailableGear(def,character){
   if(def.id===22222&&(!character.upperJob||!["monk","priest"].includes(character.job)))return "限三轉以上服事系列";
   const row=survivorOriginalEquipment[def.id];
   if(row?.Classes?.All_Third&&!row.Classes.Upper&&!row.Classes.Normal&&!character.upperJob&&!character.emperor)return "需三轉職業";
   if(row?.Classes?.Upper&&!row.Classes.Normal&&!advancedActive(character)&&!character.upperJob&&!character.emperor)return "需進階職業";
   if(row?.Jobs?.BardDancer&&Object.keys(row.Jobs).length===1&&!["bard","dancer"].includes(character.job))return "限吟遊詩人或舞孃系";
-  if(row?.Jobs?.Summoner)return "需召喚師（尚未開放）";
+  if(row?.Jobs?.Summoner)return "需召喚師系（尚未開放）";
   if([1148,2521,5119,5125,500007].includes(def.id))return "需初學者系（尚未開放）";
 }
 function survivorEquipReason(character,def){
@@ -3845,8 +3859,10 @@ for (const [id, node] of Object.entries(Js)) {
             description.insert(0,"頭"+parts+"（同時占用，換穿任一部位會自動卸下）")
         if row.get("Classes",{}).get("Upper") and not row["Classes"].get("Normal"):
             description.insert(0,"限符合職業條件的進階職業。")
-        if item_id in (1148,1690,1694,2521,5119,5125):
-            description.insert(0,("限初學者系" if item_id in (1148,2521,5119,5125) else "限召喚師")+"，目前可收藏或出售。")
+        if row.get("Jobs", {}).get("Summoner"):
+            description.insert(0,"限召喚師系（尚未開放），目前可收藏或出售。")
+        elif item_id in (1148,2521,5119,5125,500007):
+            description.insert(0,"限初學者系（尚未開放），目前可收藏或出售。")
         if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or "Head_Top" not in row.get("Locations", {}) and any(
                 row.get("Locations", {}).get(key) for key in ("Head_Mid", "Head_Low", "Both_Accessory", "Right_Accessory", "Left_Accessory")):
             description.append("不可精煉。")
