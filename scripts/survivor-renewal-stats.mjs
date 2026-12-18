@@ -241,12 +241,17 @@ export function renewalQualityBase(value,quality){
   if(!Number.isFinite(value)||value<0||!Number.isInteger(quality)||quality<0||quality>=renewalQualityPercent.length)return null;
   return i(value*renewalQualityPercent[quality]/100);
 }
-export function renewalEquippedWeaponStats(item,{quality=0,refine=0}={}){
+export function renewalEquippedWeaponStats(item,{quality=0,refine=0,equipmentGrade=""}={}){
   if(item?.Type!=="Weapon")return null;
   const atk=renewalQualityBase(item.Attack,quality),matk=renewalQualityBase(item.MagicAttack??0,quality);
   const row=renewalRefineBonus("Weapon",item.WeaponLevel,refine);
   if(atk===null||matk===null||!row)return null;
-  return {itemAtk:atk,itemMatk:matk,refineAtk:row.bonus,refineMatk:item.SubType==="Bow"?0:row.bonus,overrefine:row.randomBonus,weaponLevel:item.WeaponLevel,patk:item.WeaponLevel===5?refine*2:0,smatk:item.WeaponLevel===5?refine*2:0};
+  // Landgris ComputRefineATK, grade multipliers in tenths. Floor once per weapon.
+  const grade=["","D","C","B","A"].indexOf(equipmentGrade);
+  const fifth=item.WeaponLevel===5;
+  const bonus=fifth&&grade>0?Math.floor(refine*[80,88,104,120,160][grade]/10):row.bonus;
+  const noMagic=!fifth&&["Bow","Revolver","Shotgun","Gatling","Rifle"].includes(item.SubType);
+  return {itemAtk:atk,itemMatk:matk,refineAtk:bonus,refineMatk:noMagic?0:bonus,overrefine:fifth||noMagic?0:row.randomBonus,weaponLevel:item.WeaponLevel,patk:item.WeaponLevel===5?refine*2:0,smatk:item.WeaponLevel===5?refine*2:0};
 }
 // Armor refine DEF rounds once after summing all equipped armor pieces.
 // Single weapon component for a mapped equipped weapon. Keep status ATK

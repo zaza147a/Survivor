@@ -100,26 +100,24 @@ export function twMagic({resist,debuffRate=1,smatk=0,statusMatk,weaponMatk,other
  const base=floor((statusMatk+weaponMatk)*(1+.05*amplificationLevel))+otherMatk;
  // TWRO PDF pp. 11–12, 25–26: case 10 rounds each resistance stage upward.
  let effective=base;
- for(const rate of [1+matkRate/100,1+attackElementRate/100,1+targetElementRate/100,debuffRate,1+raceRate/100,1+sizeRate/100,1+classRate/100,1-resistSize/100,1-resistElement/100,1-resistRace/100,1-resistClass/100])effective=twRate(effective,rate);
+ for(const rate of [1+matkRate/100,1+sizeRate/100,1+targetElementRate/100,1+attackElementRate/100,debuffRate,1+raceRate/100,1+classRate/100,1-resistSize/100,1-resistElement/100,1-resistRace/100,1-resistClass/100])effective=twRate(effective,rate);
  const effectiveHard=twEffectiveHardDefense(hardMdef,ignoreHardMdefRate);
  if(smatk)effective+=floor(effective*smatk/100);
- const scaled=effective*skillRatio;
+ const scaled=floor(effective*skillRatio);
  const defended=floor(scaled*(1000+effectiveHard)/(1000+10*effectiveHard)-softMdef);
  const afterDefense=resist?resist(defended):defended;
- const single=Math.max(0,floor(afterDefense*element*(1+skillBonus/100)/split)*split);
+ const single=Math.max(0,floor(floor(afterDefense*(1+skillBonus/100))*element/split)*split);
  return {base,effective,afterDefense,single,damage:single*hits};
 }
 
 // Screenshot TF1/TF2 table. User confirmed Lv5 has no overrefine; +16
 // promotion ambiguity rather than substituting a different server's rules.
-export function twWeaponMatk({base,level,maximize=false,refine=0,bow=false,roll=0,overroll=0}){
- if(![base,level,refine,roll,overroll].every(Number.isFinite)||base<0||!Number.isInteger(level)||level<1||level>5||!Number.isInteger(refine)||refine<0||refine>=16||roll<0||roll>=1||overroll<0||overroll>=1)return null;
- const tf1=[0,2,3,5,7,10][level],tf2=[0,3,5,8,14][level];
- const amount=bow?base:base+tf1*refine;
- const lo=floor(amount*(1-.1*level)),hi=floor(amount*(1+.1*level));
- const overcount=bow||level===5?0:Math.max(0,level+refine-8);
- if(overcount&&tf2===undefined)return null;
- const overmax=overcount?overcount*tf2:0;
+// Use the same resolved weapon as the sheet and normal attacks, including +16..20.
+export function twWeaponMatk({base,level,maximize=false,refineMatk=0,overrefine=0,roll=0,overroll=0}){
+ if(![base,level,refineMatk,overrefine,roll,overroll].every(Number.isFinite)||base<0||!Number.isInteger(level)||level<1||level>5||refineMatk<0||overrefine<0||roll<0||roll>=1||overroll<0||overroll>=1)return null;
+ const amount=base+refineMatk;
+ const lo=floor(amount*(10-level)/10),hi=floor(amount*(10+level)/10);
+ const overmax=level===5?0:overrefine;
  // Screenshot gives a single 1..TF2*overcount random interval.
  const over=overmax?1+floor(overroll*overmax):0;
  return {lo,hi,overmax,over,damage:(maximize?hi:lo+floor(roll*(hi-lo+1)))+over};

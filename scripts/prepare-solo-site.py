@@ -606,7 +606,7 @@ function survivorOriginalGearStats(item,refine){
   const id=Number(item.itemId),quality=item.quality??0;
   const weapon=survivorWeaponRecords.get(id);
   if(weapon){
-    const w=renewalEquippedWeaponStats(weapon,{quality,refine});
+    const w=renewalEquippedWeaponStats(weapon,{quality,refine,equipmentGrade:item.equipmentGrade});
     if(w)return {atk:w.itemAtk+w.refineAtk,matk:w.itemMatk+w.refineMatk,def:0,armorRefine:0};
     return null;
   }
@@ -846,14 +846,23 @@ function survivorRenewalLoadout(character){
   const attackElement=renewalEquipmentElement(weapon?[survivorOriginalEquipment[weapon.inst.itemId],...(weapon.inst.cards??[]).map(id=>survivorOriginalCards[id])]:[],"attack");
   const defenseElement=renewalEquipmentElement(originalItems,"defense");
   const defenseElementLevel=1; // bDefEle (Angeling, Ghostring, etc.) grants level 1.
-  const mainWeapon=weapon?{itemId:Number(weapon.inst.itemId),quality:weapon.inst.quality??0,refine:weapon.inst.refine??0}:null;
+  const mainWeapon=weapon?{itemId:Number(weapon.inst.itemId),quality:weapon.inst.quality??0,refine:weapon.inst.refine??0,equipmentGrade:weapon.inst.equipmentGrade}:null;
   const dualWield=equipped.some(entry=>entry.slot==="shield"&&survivorWeaponRecords.has(Number(entry.inst.itemId)));
   const shield=equipped.find(entry=>entry.slot==="shield");
   const offhand=dualWield?survivorWeaponRecords.get(Number(shield.inst.itemId))?.SubType:null;
-  const offhandWeapon=dualWield?{itemId:Number(shield.inst.itemId),quality:shield.inst.quality??0,refine:shield.inst.refine??0}:null;
+  const offhandWeapon=dualWield?{itemId:Number(shield.inst.itemId),quality:shield.inst.quality??0,refine:shield.inst.refine??0,equipmentGrade:shield.inst.equipmentGrade}:null;
   const offhandGear=offhandWeapon?renewalEquippedWeaponStats(survivorWeaponRecords.get(offhandWeapon.itemId),offhandWeapon):null;
   const offhandSkillAtk=offhandGear?offhandGear.itemAtk+offhandGear.refineAtk:null;
   // TWRO 2020 case 4: both hands share offensive affinity rates.
+  // Landgris SizeAtkPercent / SizeMatkPercent stack with equipped size bonuses.
+  for(const [key,group,allowed] of [["ABC_DAGGER_AND_BOW_M","damageSize",["Dagger","Bow"]],["ABC_MAGIC_SWORD_M","magicDamageSize",["Dagger","1hSword"]]]){
+    const rank=upperRanks?.[upperId(key)];
+    if(!rank||!allowed.includes(type))continue;
+    for(const Size of ["Small","Medium","Large"]){
+      const id=Size.toLowerCase();
+      affinityRates[group][id]=(affinityRates[group][id]??0)+upperSizeRate(key,rank,{Size});
+    }
+  }
   const rightAffinityRates=affinityRates;
   const leftAffinityRates=dualWield?affinityRates:null;
   const defensePenetration=renewalCollectDefensePenetration(originalItems);
@@ -1030,7 +1039,10 @@ function survivorTargetDamage(game,enemy,{hit,raw,accuracy,critical}){
     const undead=survivorOriginalMonster(enemy)?.Element==="Undead"||enemy.def.undead;
     hit={...hit,survivorTaiwanRatio:hit.survivorSoulRatio+(undead?hit.survivorSoulBonus:0)};
   }
-  let damage=survivorTaiwanBasicDamage(game,enemy,hit,accuracy)??survivorTaiwanMagicDamage(game,enemy,hit);
+  const skillRate=renewalEquipmentSkillDamageRate([...(ctx?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),...(ctx?.resolvedCards??(ctx?.cardIds??[]).map(id=>survivorOriginalCards[id]))],survivorRenewal[hit.src]?.key,ctx?.katarMastery)+((ctx?.skillWeapons?.skills?.[survivorRenewal[hit.src]?.key]??0)+(upperActive(game,"ABC_ABYSS_SLAYER")&&["ABC_ABYSS_FLAME","ABC_ABYSS_SQUARE"].includes(survivorRenewal[hit.src]?.key)?ctx?.capsuleProcs?.slayerBonus??0:0)+(game.ruberUntil>game.time&&["SM_BASH","KN_BOWLINGBASH"].includes(survivorRenewal[hit.src]?.key)?20:0))/100;
+  const basicDamage=survivorTaiwanBasicDamage(game,enemy,hit,accuracy);
+  const magicDamage=basicDamage===null?survivorTaiwanMagicDamage(game,enemy,hit,skillRate):null;
+  let damage=basicDamage??magicDamage;
   let finalCrit=1;
   if(damage===null){
     if(!split&&!elementRate)return {damage:0,elementRate};
@@ -1057,7 +1069,7 @@ function survivorTargetDamage(game,enemy,{hit,raw,accuracy,critical}){
     if(enemy.markUntil>game.time)factor*=1+enemy.markSum(game.time);
     damage=survivorDamageAfterDefense(game,enemy,raw*factor*game.petrifiedMult(enemy),hit);
   }
-  if(damage>0)damage*=renewalEquipmentSkillDamageRate([...(ctx?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),...(ctx?.resolvedCards??(ctx?.cardIds??[]).map(id=>survivorOriginalCards[id]))],survivorRenewal[hit.src]?.key,ctx?.katarMastery)+((ctx?.skillWeapons?.skills?.[survivorRenewal[hit.src]?.key]??0)+(upperActive(game,"ABC_ABYSS_SLAYER")&&["ABC_ABYSS_FLAME","ABC_ABYSS_SQUARE"].includes(survivorRenewal[hit.src]?.key)?ctx?.capsuleProcs?.slayerBonus??0:0)+(game.ruberUntil>game.time&&["SM_BASH","KN_BOWLINGBASH"].includes(survivorRenewal[hit.src]?.key)?20:0))/100;
+  if(damage>0&&magicDamage===null)damage*=skillRate;
   if(damage>0&&(accuracy||hit.survivorAttackKind==="weapon")){
     if(stats.ext?.renewalBerserk&&hit.src===game.basicAttack&&!hit.part)damage*=3;
     damage=damage*(stats.ext?.highPhysical??1)*(stats.ext?.highKatar??1)+(stats.ext?.highAura??0)*(stats.ext.renewalLoadout?.level??1);
@@ -1072,7 +1084,7 @@ function survivorTaiwanRunDamageMultiplier(game,enemy,hit){
   return definitionRate*runRate*survivorFieldDamageMultiplier(game.stats,hit.element,hit.final)*survivorRaidMultiplier(game,enemy);
 }
 // Explicit per-hit skill ratio; never infer a ratio from Coffee total damage.
-function survivorTaiwanMagicDamage(game,enemy,hit){
+function survivorTaiwanMagicDamage(game,enemy,hit,skillRate=1){
   const ctx=game.stats.ext?.renewalLoadout,stats=game.stats;
   if(hit.final||hit.survivorAttackKind!=="magic"||!Number.isFinite(hit.survivorTaiwanRatio)||!ctx?.complete||ctx.dualWield)return null;
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
@@ -1080,7 +1092,7 @@ function survivorTaiwanMagicDamage(game,enemy,hit){
   const item=ctx.mainWeapon?survivorWeaponRecords.get(ctx.mainWeapon.itemId):null;
   const gear=item?renewalEquippedWeaponStats(item,ctx.mainWeapon):null;
   if(ctx.mainWeapon&&!gear)return null;
-  const weapon=gear?twWeaponMatk({base:gear.itemMatk,level:gear.weaponLevel,refine:ctx.mainWeapon.refine,bow:item.SubType==="Bow",maximize:capsuleMaxMatk(game),roll:ge(),overroll:ge()}):{damage:0};
+  const weapon=gear?twWeaponMatk({base:gear.itemMatk,level:gear.weaponLevel,refineMatk:gear.refineMatk,overrefine:gear.overrefine,maximize:capsuleMaxMatk(game),roll:ge(),overroll:ge()}):{damage:0};
   if(!weapon)return null;
   const target=survivorEnemyElementOverride(game,enemy,monster)??monster;
   const element=renewalCanonicalElement(hit.element);
@@ -1089,7 +1101,7 @@ function survivorTaiwanMagicDamage(game,enemy,hit){
   const rates=ctx.affinityRates??{},damageRates=ctx.damageRates??{};
   const group=(key,value)=>{const row=rates[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
-  const result=twMagic({resist:enemy.survivorDummyRecord?value=>dummySkillResistance(value,monster.Mres,survivorRenewal[hit.src]?.key):undefined,debuffRate:capsuleMagicPoison(game,enemy,hit),hits:hit.survivorTaiwanHits??1,statusMatk:twStatusMatk(ctx.level,stats)+(ctx.traits?.matk??0),smatk:ctx.traits?.smatk??0,weaponMatk:weapon.damage,otherMatk:(ctx.otherMatk??0)+(stats.ext.upperMatk??0)+(stats.ext.impositio??0)+(hit.survivorSkillMatk??0),matkRate:damageRates.matkRate??0,raceRate:group("magicDamageRace",monster.Race),sizeRate:group("magicDamageSize",monster.Size),classRate:group("magicDamageClass",monster.Class),targetElementRate:group("magicDamageElement",target.Element),attackElementRate:group("magicAttackElement",element),skillRatio:hit.survivorTaiwanRatio*(hit.src==="frost_diver"?1+.05*(ctx.cardSpecial?.[4208]??0):1),hardMdef:hit.ignoreDefense?0:defender.hardMdef,softMdef:hit.ignoreDefense?0:defender.softMdef,ignoreHardMdefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"magic"),element:hit.survivorIgnoreElement?1:Math.max(0,attr+capsuleWindBonus(game,element)+survivorCrystalElementBonus(game,enemy,"magic",element))/100});
+  const result=twMagic({resist:enemy.survivorDummyRecord?value=>dummySkillResistance(value,monster.Mres,survivorRenewal[hit.src]?.key):undefined,debuffRate:capsuleMagicPoison(game,enemy,hit),hits:hit.survivorTaiwanHits??1,skillBonus:(skillRate-1)*100,split:hit.survivorMagicSplit??1,statusMatk:twStatusMatk(ctx.level,stats)+(ctx.traits?.matk??0),smatk:ctx.traits?.smatk??0,weaponMatk:weapon.damage,otherMatk:(ctx.otherMatk??0)+(stats.ext.upperMatk??0)+(stats.ext.impositio??0)+(hit.survivorSkillMatk??0),matkRate:damageRates.matkRate??0,raceRate:group("magicDamageRace",monster.Race),sizeRate:group("magicDamageSize",monster.Size),classRate:group("magicDamageClass",monster.Class),targetElementRate:group("magicDamageElement",target.Element),attackElementRate:group("magicAttackElement",element),skillRatio:Math.floor(hit.survivorTaiwanRatio*100+1e-8)/100*(hit.src==="frost_diver"?1+.05*(ctx.cardSpecial?.[4208]??0):1),hardMdef:hit.ignoreDefense?0:defender.hardMdef,softMdef:hit.ignoreDefense?0:defender.softMdef,ignoreHardMdefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"magic"),element:hit.survivorIgnoreElement?1:Math.max(0,attr+capsuleWindBonus(game,element)+survivorCrystalElementBonus(game,enemy,"magic",element))/100});
   return result?result.damage*(hit.survivorRunDamageRate??1)*survivorTaiwanRunDamageMultiplier(game,enemy,hit):null;
 }
 // Native Geffen variants share the original Kobold group, including the

@@ -316,7 +316,7 @@ test("Recognized Spell maximizes the weapon range for exactly 60 seconds",()=>{
   capsuleOnHit(game,hit,1,()=>.01);
   assert.equal(capsuleMaxMatk(game),false);
   capsuleOnHit(game,hit,1,()=>.009);
-  const result=twWeaponMatk({base:123,level:4,refine:10,maximize:capsuleMaxMatk(game),roll:0,overroll:0});
+  const result=twWeaponMatk({base:123,level:4,refineMatk:70,overrefine:84,maximize:capsuleMaxMatk(game),roll:0,overroll:0});
   assert.equal(result.damage,result.hi+result.over);
   game.time=62;
   assert.equal(capsuleMaxMatk(game),false);

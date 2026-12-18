@@ -385,7 +385,6 @@ function upperOutgoing(g,e,h,amount){
   if(physical){
    if(x.willFaith&&w==="Knuckle"&&["Undead","Demon"].includes(m?.Race))amount*=1+(2+x.willFaith)/100;
    if(x.ranger&&["Brute","Fish","Plant"].includes(m?.Race))amount+=x.ranger;
-   if(x.dagger&&["Dagger","Bow"].includes(w))amount*=1+upperSizeRate("ABC_DAGGER_AND_BOW_M",x.dagger,m)/100;
    if(h.survivorWeaponRange==="ranged"||basic&&survivorPhysicalRanged(h.src))amount*=1+Math.max(x.ranged??0,x.gale?250:0)/100;
    if(x.fang&&["RA_WUGBITE","RA_WUGSTRIKE","RA_WUGDASH"].includes(k))amount+=x.fang;
    if(basic&&!survivorPhysicalRanged(h.src)){
@@ -396,7 +395,6 @@ function upperOutgoing(g,e,h,amount){
     }
    }
   }else if(h.survivorAttackKind==="magic"){
-   if(x.sword&&["Dagger","1hSword"].includes(w))amount*=1+upperSizeRate("ABC_MAGIC_SWORD_M",x.sword,m)/100;
    if(x.holy&&h.element==="holy")amount*=1+(5+2*x.holy)/100;
   }
   if(x.gale&&k==="WH_CRESCIVE_BOLT")amount*=1.2;
@@ -711,12 +709,12 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    if(k==="SR_TIGERCANNON")amount+=240*r+40*(survivorOriginalMonster(e)?.Level??0);
    if(k==="SR_GATEOFHELL")amount+=survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)+10*upperLevel(g)+Math.floor((g.sp??0)*(1+Math.floor(r/5)));
    const components=s.magic?survivorMagicComponents(ratio,mod.dmg??0):{survivorWeaponRange:ranged?"ranged":"melee",...survivorWeaponSkillComponents(g,base,bow)};
-   const hpBefore=e.hp;
-   const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components}));
+   const hpBefore=e.hp,dummyHits=e.survivorDummyHits;
+   const apply=()=>survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components,survivorMagicSplit:hits<0?-hits:1}));
    apply();
    if(twice&&!e.dead&&!e.removed)apply();
    if(k==="ABC_ABYSS_SQUARE"&&index%3===0&&e===primary&&g.fxRoom?.())coffeePlayImpact(g,e,"str_abc_abyss_square_1");
-   if(k==="WL_COMET"&&e.hp<hpBefore&&!e.dead)e.capsuleMagicPoisonUntil=g.time+20;
+   if(k==="WL_COMET"&&(e.hp<hpBefore||e.survivorDummyHits>dummyHits)&&!e.dead)e.capsuleMagicPoisonUntil=g.time+20;
    if(trapBonus&&!e.dead)g.damageEnemy(e,trapBonus,{src:s.id,part:"陷阱",final:true,survivorSecondary:true});
    if(e.dead)continue;
    // Apply the wound after the cast's last strike. Its own hits cannot
