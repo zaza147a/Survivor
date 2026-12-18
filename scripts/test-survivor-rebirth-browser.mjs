@@ -600,6 +600,21 @@ try{
        const row=tree.jobs[c.emperor?"star_emperor":c.rebirthJob].skills.find(s=>s.key===key);
        return c.roSkills[row.id]??0;
      },
+     gradePreview(){
+       const inventory=["A","B","C","D",null].map((equipmentGrade,i)=>({uid:"gear"+i,itemId:i===0?400980:i===4?490704:510192,owner:id,refine:20,cards:[null],affixes:[],quality:0,equipmentGrade}));
+       const c={...survivorPreviewCharacter("rogue"),id,level:265,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"rogue",upperJob:"abyss_chaser",priorJobLevel:70,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{head_top:"gear0",weapon:"gear1",acc1:"gear4"},inventory};
+       sd([c]);Yo({inventory,cards:{},materials:{},zeny:123});
+       LG(id,{});
+       document.querySelector('#charpanel .equip-slot[data-slot="weapon"]').click();
+     },
+     cleanupRun(){
+       let stopped=0;
+       survivorClock={worker:{terminate(){stopped++}},timer:setTimeout(()=>{throw Error("late clock")},500)};
+       survivorRetryTarget={game:{}};
+       survivorRetryTimer=setTimeout(()=>{throw Error("late retry")},500);
+       cl();
+       return [survivorRetryTarget,survivorRetryTimer,survivorClock,stopped];
+     },
      traitPreview(withCard){
        const c={...survivorPreviewCharacter("rogue"),id,level:265,traits:{SPL:100},upperJob:"abyss_chaser",priorJobLevel:70,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"rogue",highProgress:{thief:{level:50,skills:{}},rogue:{level:70,skills:{}}},equipped:{acc1:"stone"},inventory:[{uid:"stone",owner:id,itemId:490704,refine:0,quality:0,cards:[withCard?27161:null]}]};
        const ctx=K5(c).ext.renewalLoadout;
@@ -779,6 +794,18 @@ try{
    assert.deepEqual(errors,[]);
    console.log("Cross-device start, 432 runs in one upload, stale claim rejected, original device restored");
  }else if(process.argv.includes("--offline")){
+   await open();
+   assert.deepEqual(await p.evaluate(()=>qa.cleanupRun()),[null,0,null,1]);
+   await p.evaluate(()=>qa.gradePreview());
+   for(const width of [1280,390]){
+     await p.setViewportSize({width,height:844});
+     const labels=await p.evaluate(()=>[...document.querySelectorAll("#charpanel .equip-slot .gear-grade")].map(el=>[el.textContent,el.offsetWidth>0&&el.getBoundingClientRect().right<=el.closest(".equip-slot").getBoundingClientRect().right]));
+     console.log("GRADE_UI",width,labels);
+     assert.deepEqual(labels,[["A 階",true],["B 階",true]]);
+     assert.equal(await p.locator("#cp-eq-current .gear-grade").textContent(),"B 階");
+     assert.deepEqual((await p.locator("#cp-eq-list .gear-grade").allTextContents()).sort(),["C 階","D 階"]);
+   }
+   await p.setViewportSize({width:1280,height:720});
    await open();
    const [plain,boosted,removed]=await p.evaluate(()=>[false,true,false].map(v=>qa.traitPreview(v)));
    console.log("TRAIT_PANEL",plain,boosted);

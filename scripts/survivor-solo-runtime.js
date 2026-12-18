@@ -883,6 +883,16 @@ function survivorSettle(game, characterId, abandoned, won) {
   survivorScheduleRetry();
 }
 
+// A closed battle no longer owns a retry, background worker or loot refresh.
+// The retry callback captures its own target before it closes the old run.
+function survivorReleaseRun(){
+  clearTimeout(survivorRetryTimer);
+  survivorRetryTimer=0;
+  survivorRetryTarget=null;
+  survivorStopClock();
+  document.getElementById("solo-loot")?.hidePopover?.();
+}
+
 function survivorScheduleRetry() {
   document.getElementById("solo-pace-list")?.hidePopover?.();
   clearTimeout(survivorRetryTimer);

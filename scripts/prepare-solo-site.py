@@ -488,6 +488,11 @@ function survivorChooseWaveMonster(game,pool){
         source = replace_once(source, expr, f'(survivorHeadLabel({var})||{expr})')
     source = replace_once(source, '${P?ot(l(P)):"—"}', '${P?ot(l(P)):survivorOccupiedHead(t,I.id)}')
     source = "const survivorJobLabels=" + json.dumps(JOB_LABELS,ensure_ascii=False) + ";\n" + source
+    source = replace_once(source, '${I.name}${k(I.gear)?E:""}', '${I.name}${survivorGradeBadge(P)}${k(I.gear)?E:""}')
+    for name,tail in [("P","${y(X)}"),("ae.g","${y(ae.s,ae.s-X)}"),("ae","<small>${de?")]:
+        title='${ot(l('+name+'))}</b>'
+        source = replace_once(source, title+tail, title+'${survivorGradeBadge('+name+')}' +tail)
+    source = replace_once(source, 'function cl(){ah("ok");','function cl(){ah("ok");survivorReleaseRun();')
     # Preserve slot filters and the original detail view for playable cards.
     source = replace_once(source,'ht=rt("cards",()=>{const I=Object.entries(t.cards).map(([Pe,Je])=>({id:Number(Pe),n:Je})).filter(({id:Pe,n:Je})=>Je>0&&Zt[Pe]),P=(Pe,Je)=>!Pe.slot||Zt[Je].compound===Pe.slot',
         'cardFamily={value:"all"},ht=rt("cards",()=>{const I=survivorAlbumRows(t.cards,Pt().capsuleState?.sealedCollection,cardFamily.value,k=>{cardFamily.value=k;e$="all";oe=null;ht()}),P=(Pe,Je)=>!Pe.slot||Zt[Je]?.compound===Pe.slot')
@@ -537,6 +542,10 @@ function survivorHeadLabel(def){
   if(!survivorHeadParts[def.slot])return "";
   const parts=survivorHeadPartsFor(def,def.slot);
   return parts.length>1?"頭"+parts.map(k=>({head_top:"上",head_mid:"中",head_low:"下"})[k]).join(""):"";
+}
+function survivorGradeBadge(item){
+  const grade=item?.equipmentGrade;
+  return ["A","B","C","D"].includes(grade)?'<span class="gear-grade grade-'+grade+'">'+grade+' 階</span>':"";
 }
 function survivorOccupiedHead(character,slot){
   if(survivorHeadParts[slot])for(const key of Object.keys(survivorHeadParts)){
@@ -3812,6 +3821,10 @@ for (const [id, node] of Object.entries(Js)) {
 .sv-detail b{white-space:nowrap;color:#1b52a8;font-variant-numeric:tabular-nums}.sv-detail b.negative{color:#ad3528}
         .sp-logo-name, .brand-name { text-transform:none; }
         .sp-logo-name span, body.sp-backdrop #charselect .brand-name span { font-family:Georgia,serif; }
+        #charpanel .gear-grade{display:inline-block;vertical-align:middle;margin:0 4px;padding:0 5px;white-space:nowrap;border:1px solid currentColor;border-radius:5px;font:700 11px/15px system-ui;letter-spacing:0;color:#485978;background:#edf2fc}
+        #charpanel .grade-A{color:#824400;background:#fff0c5;border-color:#cf8b29}
+        #charpanel .grade-B{color:#6534a2;background:#f4ebff;border-color:#ac83dc}
+        #charpanel .grade-C{color:#13568d;background:#e5f3ff;border-color:#75aee0}
         #smith-tabs{margin:8px 12px 0;width:auto;flex-wrap:nowrap;flex-shrink:0}
         #smith-tabs button{flex:1;padding:6px 3px;white-space:nowrap}
         #smith-detail .smith-cost{cursor:default;grid-template-columns:28px minmax(0,1fr) auto}
