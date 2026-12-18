@@ -654,6 +654,8 @@ test("all LT conversions, cumulative grade costs, protection and rollback",()=>{
 });
 test("LT recovery, shield sets, traits and shadow cape boundaries",()=>{
   const effect=(itemId,refine,equipmentGrade,cards=[])=>capsuleGearEffects({level:265,upperJob:"abyss_chaser",stats:{str:108},traits:{STA:60}},[{inst:{itemId,refine,equipmentGrade,cards}}],{});
+  assert.equal(effect(480522,0,"",[4588,4588]).affinity.damageElement.all,25);
+  assert.equal(effect(480522,0,"",[4110]).affinity.damageElement?.all??0,0);
   const ring=effect(490818,12,"A",[4372]);
   assert.equal(ring.extra.heal,30);assert.equal(ring.extra.receivedHeal,30);assert.equal(ring.extra.atk,100);
   assert.equal(ring.affinity.damageElement.all,40);assert.equal(ring.affinity.magicDamageSize.all,15);

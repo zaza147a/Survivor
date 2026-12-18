@@ -431,7 +431,7 @@ export function capsuleGearEffects(character,equipped,traits){
         for(const [k,t,apply] of [
           [4594,"POW",()=>crit(30)],[27295,"CRT",()=>add(rates,"meleeDamage",35)],[4593,"CRT",()=>add(rates,"rangedDamage",35)],
           [27296,"CON",()=>crit(30)],[4595,"CON",()=>speed(15)],[27290,"WIS",()=>fixed(300)],
-          [4596,"SPL",()=>magic(25)],[27177,"SPL",()=>magic(40)],[4110,"STA",()=>group("damageElement",25)],
+          [4596,"SPL",()=>magic(25)],[27177,"SPL",()=>magic(40)],[4588,"STA",()=>group("damageElement",25)],
           [27176,"POW",()=>phys(30)],[4589,"WIS",()=>hp(20)],[27292,"STA",()=>add(extra,"hp",8000)]
         ])if(card(k)){add(traits,t,5);apply()}
         break;
