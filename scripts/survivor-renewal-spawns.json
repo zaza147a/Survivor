@@ -4864,6 +4864,13 @@
             "spawnType": "monster",
             "count": 45,
             "respawnMinMs": 0
+          },
+          {
+            "id": 20811,
+            "name": "Deep Sea Kraken",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
           }
         ]
       }
@@ -4956,6 +4963,13 @@
             "name": "Volcaring",
             "spawnType": "monster",
             "count": 35,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 21301,
+            "name": "Burning Fang",
+            "spawnType": "boss_monster",
+            "count": 1,
             "respawnMinMs": 0
           }
         ]
@@ -11486,6 +11500,13 @@
             "spawnType": "monster",
             "count": 70,
             "respawnMinMs": 0
+          },
+          {
+            "id": 20118,
+            "name": "Goblin King",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
           }
         ]
       }
@@ -11505,6 +11526,13 @@
             "name": "最下級蠕蟲",
             "spawnType": "monster",
             "count": 15,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 21537,
+            "name": "Ultra Limacina",
+            "spawnType": "boss_monster",
+            "count": 1,
             "respawnMinMs": 0
           }
         ]
@@ -11653,6 +11681,13 @@
             "name": "紫樹精",
             "spawnType": "monster",
             "count": 90,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 21955,
+            "name": "Renire",
+            "spawnType": "boss_monster",
+            "count": 1,
             "respawnMinMs": 0
           }
         ]
@@ -12076,6 +12111,20 @@
             "spawnType": "monster",
             "count": 5,
             "respawnMinMs": 0
+          },
+          {
+            "id": 20611,
+            "name": "Valkyrie Ingrid",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20610,
+            "name": "Valkyrie Reginleif",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
           }
         ]
       }
@@ -12230,6 +12279,141 @@
           {
             "id": 1272,
             "name": "Dark Lord",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "abyss_04": {
+      "maps": {
+        "abyss_04": [
+          {
+            "id": 20616,
+            "name": "Bone Ferus",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20617,
+            "name": "Bone Acidus",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20618,
+            "name": "Bone Detardeurus",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "sp_rudus4": {
+      "maps": {
+        "sp_rudus4": [
+          {
+            "id": 20929,
+            "name": "Giant Caput",
+            "spawnType": "monster",
+            "count": 55,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20933,
+            "name": "Venedi",
+            "spawnType": "monster",
+            "count": 55,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20934,
+            "name": "R001-Bestia",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "amicitia2": {
+      "maps": {
+        "amicitia2": [
+          {
+            "id": 20920,
+            "name": "Lavaeter",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20921,
+            "name": "Fulgor",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20928,
+            "name": "The One",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "nif_dun02": {
+      "maps": {
+        "nif_dun02": [
+          {
+            "id": 20941,
+            "name": "Grote",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20936,
+            "name": "Disguiser",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20943,
+            "name": "Death Witch",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "ra_pol01": {
+      "maps": {
+        "ra_pol01": [
+          {
+            "id": 21947,
+            "name": "Deadsera",
+            "spawnType": "monster",
+            "count": 100,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 21948,
+            "name": "Hardrock Titan",
+            "spawnType": "monster",
+            "count": 125,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 21950,
+            "name": "Gaia Pol",
             "spawnType": "boss_monster",
             "count": 1,
             "respawnMinMs": 0
@@ -13482,6 +13666,26 @@
     "gld_dun04_2": {
       "name": "公會地下城 04 分區",
       "source": "https://www.divine-pride.net/database/map/gld_dun04_2"
+    },
+    "abyss_04": {
+      "name": "深淵之湖地下洞穴 4F",
+      "source": "https://www.divine-pride.net/database/map/abyss_04"
+    },
+    "sp_rudus4": {
+      "name": "廢棄實驗體遊棄場 4F",
+      "source": "https://www.divine-pride.net/database/map/sp_rudus4"
+    },
+    "amicitia2": {
+      "name": "廢棄研究所阿米希提婭 2F",
+      "source": "https://www.divine-pride.net/database/map/amicitia2"
+    },
+    "nif_dun02": {
+      "name": "尼芙菲姆密穴 2F",
+      "source": "https://www.divine-pride.net/database/map/nif_dun02"
+    },
+    "ra_pol01": {
+      "name": "扭曲的平原",
+      "source": "https://www.divine-pride.net/database/map/ra_pol01"
     }
   }
 }

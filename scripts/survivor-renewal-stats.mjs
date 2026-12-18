@@ -1126,6 +1126,9 @@ export function traitResistanceDamage(damage,resistance){
 }
 
 const regionalScripts={
+ 20947:".@r=getrefine();bonusbMaxSPrate,5;bonusbMdef,10;bonusbVariableCastrate,-10;bonus2bMagicAddRace,RC_Angel,(.@r/2);bonus2bMagicAddRace,RC_Demon,(.@r/2);bonus2bSubRace,RC_Angel,(.@r/3);bonus2bSubRace,RC_Demon,(.@r/3);if(.@r>=7){bonusbVariableCastrate,-10;}",
+ 22209:".@r=getrefine();bonusbMaxHPrate,5;bonusbDef,30;bonusbAspdRate,10;bonus2bAddRace,RC_Angel,(.@r/2);bonus2bAddRace,RC_Demon,(.@r/2);bonus2bSubRace,RC_Angel,(.@r/3);bonus2bSubRace,RC_Demon,(.@r/3);if(.@r>=7){bonusbAspdRate,10;}",
+
  1544:"if(readparam(bStr)>=77){bonusbAspdRate,4;bonus2bAddEff,Eff_Stun,1500;bonus3bAddMonsterDropItem,12065,RC_Plant,500;bonus3bAddMonsterDropItem,12043,RC_Brute,500;bonus3bAddMonsterDropItem,12069,RC_Fish,500;}",
  1830:"bonus2bSkillAtk,\"SR_EARTHSHAKER\",20;bonus2bSkillAtk,\"SR_SKYNETBLOW\",20;bonusbUseSPrate,5;.@r=getrefine();if(.@r>5){bonusbUseSPrate,-1*(.@r-5);}",
  2894:"bonusbStr,5;bonusbMaxSPrate,6;bonusbMaxHPrate,-6;if(readparam(bStr)>=120){bonusbBaseAtk,30;}",
@@ -1201,6 +1204,8 @@ export function regionalGear(row,r,c){
  case 2894:return {str:5,maxHpRate:-6,baseAtk:c.stats?.str>=120?30:0};
  case 560004:return {baseAtk:12*Math.floor(r/3),skills:{SR_RIDEINLIGHTNING:eleven?25:15,SR_HOWLINGOFLION:eleven?25:seven?15:0},
    cooldowns:nine?{SR_HOWLINGOFLION:-2000}:{}};
+ case 20947:return {mdef:10,cast:seven?20:10,archbishop:"cloak"};
+ case 22209:return {maxHpRate:5,def:30,aspdRate:seven?20:10,archbishop:"shoes"};
  case 1723:return {def:2+(r>=6?3:0)+(nine?5:0)};
  case 2160:return {largeResist:nine?10:5};
  case 32013:return {skills:{LG_CANNONSPEAR:10,LG_OVERBRAND:nine?25:seven?10:0},delay:r>=12?15:0};

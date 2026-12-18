@@ -50133,6 +50133,1816 @@
       "ClientAttackMotion": 504,
       "DamageMotion": 384,
       "Ai": 5
+    },
+    "20811": {
+      "Id": 20811,
+      "Level": 204,
+      "Hp": 81289587,
+      "Sp": 1,
+      "BaseExp": 5865974,
+      "JobExp": 4178562,
+      "MvpExp": 0,
+      "Attack": 10874,
+      "Attack2": 1889,
+      "Defense": 335,
+      "MagicDefense": 271,
+      "Str": 325,
+      "Agi": 190,
+      "Vit": 169,
+      "Int": 277,
+      "Dex": 200,
+      "Luk": 55,
+      "Size": "Large",
+      "Race": "Fish",
+      "Element": "Water",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Tentacle",
+          "Rate": 3000
+        },
+        {
+          "Item": "Mistic_Frozen",
+          "Rate": 500
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 50
+        },
+        {
+          "Item": "IL_Kraken_Leg",
+          "Rate": 3000
+        },
+        {
+          "Item": "Morrigane's_Manteau",
+          "Rate": 300
+        },
+        {
+          "Item": "E_Abyss1",
+          "Rate": 1000
+        },
+        {
+          "Item": "ILL_Kraken_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Old_Card_Album",
+          "Rate": 4000
+        },
+        {
+          "Item": "Magic_Card_Album",
+          "Rate": 5000
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 3000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "ILL_KRAKEN",
+      "Name": "Deep Sea Kraken",
+      "AttackRange": 3,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 180,
+      "AttackDelay": 422,
+      "AttackMotion": 870,
+      "ClientAttackMotion": 384,
+      "DamageMotion": 480,
+      "Ai": 21
+    },
+    "20611": {
+      "Id": 20611,
+      "Level": 207,
+      "Hp": 79577937,
+      "Sp": 1,
+      "BaseExp": 5684138,
+      "JobExp": 3978897,
+      "MvpExp": 0,
+      "Attack": 7685,
+      "Attack2": 3766,
+      "Defense": 374,
+      "MagicDefense": 92,
+      "Str": 297,
+      "Agi": 185,
+      "Vit": 135,
+      "Int": 273,
+      "Dex": 205,
+      "Luk": 99,
+      "Size": "Medium",
+      "Race": "Angel",
+      "Element": "Water",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Angel_Dream",
+          "Rate": 7000
+        },
+        {
+          "Item": "Rune_Of_Darkness",
+          "Rate": 10000
+        },
+        {
+          "Item": "Soft_Feather",
+          "Rate": 10000
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 50
+        },
+        {
+          "Item": "Valhalla_Flower",
+          "Rate": 5000
+        },
+        {
+          "Item": "Cassock_Manteau",
+          "Rate": 1000
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 50
+        },
+        {
+          "Item": "Ingrid_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Angel_Dream",
+          "Rate": 5000
+        },
+        {
+          "Item": "Odin_itembox",
+          "Rate": 6000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "INGRID",
+      "Name": "Valkyrie Ingrid",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 130,
+      "AttackDelay": 575,
+      "AttackMotion": 575,
+      "ClientAttackMotion": 575,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20611",
+      "DivineAttack": [
+        6652,
+        9726,
+        3116,
+        5377
+      ]
+    },
+    "20610": {
+      "Id": 20610,
+      "Level": 207,
+      "Hp": 79619337,
+      "Sp": 1,
+      "BaseExp": 5700403,
+      "JobExp": 3990282,
+      "MvpExp": 0,
+      "Attack": 7710,
+      "Attack2": 2028,
+      "Defense": 506,
+      "MagicDefense": 94,
+      "Str": 281,
+      "Agi": 183,
+      "Vit": 147,
+      "Int": 298,
+      "Dex": 201,
+      "Luk": 101,
+      "Size": "Medium",
+      "Race": "Angel",
+      "Element": "Fire",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Angel_Dream",
+          "Rate": 7000
+        },
+        {
+          "Item": "Rune_Of_Darkness",
+          "Rate": 10000
+        },
+        {
+          "Item": "Soft_Feather",
+          "Rate": 10000
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 50
+        },
+        {
+          "Item": "Valhalla_Flower",
+          "Rate": 5000
+        },
+        {
+          "Item": "Cassock_Boots",
+          "Rate": 1000
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 50
+        },
+        {
+          "Item": "Reginleif_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Angel_Dream",
+          "Rate": 5000
+        },
+        {
+          "Item": "Odin_itembox",
+          "Rate": 6000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "REGINLEIF",
+      "Name": "Valkyrie Reginleif",
+      "AttackRange": 3,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 120,
+      "AttackDelay": 575,
+      "AttackMotion": 575,
+      "ClientAttackMotion": 575,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20610",
+      "DivineAttack": [
+        6656,
+        9741,
+        1925,
+        3142
+      ]
+    },
+    "21301": {
+      "Id": 21301,
+      "Level": 212,
+      "Hp": 98158095,
+      "Sp": 0,
+      "BaseExp": 6581326,
+      "JobExp": 4606928,
+      "MvpExp": 0,
+      "Attack": 9143,
+      "Attack2": 4904,
+      "Defense": 791,
+      "MagicDefense": 149,
+      "Str": 345,
+      "Agi": 214,
+      "Vit": 193,
+      "Int": 347,
+      "Dex": 221,
+      "Luk": 80,
+      "Size": "Large",
+      "Race": "Brute",
+      "Element": "Fire",
+      "ElementLevel": 4,
+      "DamageTaken": 10,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 1500
+        },
+        {
+          "Item": "Old_Card_Album",
+          "Rate": 500
+        },
+        {
+          "Item": "Burning_Heart",
+          "Rate": 5000
+        },
+        {
+          "Item": "Zelunium_Ore",
+          "Rate": 10000
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 10000
+        },
+        {
+          "Item": "EP18_Burning_Fang_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Old_Card_Album",
+          "Rate": 2000
+        },
+        {
+          "Item": "Yggdrasilberry",
+          "Rate": 2500
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "EP18_BURNING_FANG",
+      "Name": "Burning Fang",
+      "AttackRange": 3,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 200,
+      "AttackDelay": 420,
+      "AttackMotion": 840,
+      "ClientAttackMotion": 480,
+      "DamageMotion": 432,
+      "Ai": 21
+    },
+    "21537": {
+      "Id": 21537,
+      "Level": 245,
+      "Hp": 374848589,
+      "Sp": 1,
+      "BaseExp": 8685807,
+      "JobExp": 6417846,
+      "MvpExp": 0,
+      "Attack": 13028,
+      "Attack2": 2614,
+      "Defense": 529,
+      "MagicDefense": 509,
+      "Str": 198,
+      "Agi": 174,
+      "Vit": 253,
+      "Int": 215,
+      "Dex": 351,
+      "Luk": 83,
+      "Size": "Large",
+      "Race": "Fish",
+      "Element": "Water",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "EP19_Unknown_Cell",
+          "Rate": 4000
+        },
+        {
+          "Item": "EP19_Luminant",
+          "Rate": 5000
+        },
+        {
+          "Item": "EP19_Transparency_Shell",
+          "Rate": 4000
+        },
+        {
+          "Item": "Snow_F_Stone3",
+          "Rate": 1000
+        },
+        {
+          "Item": "Snow_F_Stone2",
+          "Rate": 3000
+        },
+        {
+          "Item": "Snow_F_Stone1",
+          "Rate": 5000
+        },
+        {
+          "Item": "Ultra_Limacina_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Old_Card_Album",
+          "Rate": 4000
+        },
+        {
+          "Item": "Yggdrasilberry",
+          "Rate": 4000
+        },
+        {
+          "Item": "Snow_F_Stone3",
+          "Rate": 2000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "EP19_LIMACINA_BOSS",
+      "Name": "Ultra Limacina",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 781,
+      "AttackMotion": 781,
+      "ClientAttackMotion": 781,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/21537",
+      "DivineAttack": [
+        10866,
+        16077,
+        2289,
+        3858
+      ]
+    },
+    "20118": {
+      "Id": 20118,
+      "Level": 255,
+      "Hp": 343542229,
+      "Sp": 1,
+      "BaseExp": 12269365,
+      "JobExp": 8179577,
+      "MvpExp": 0,
+      "Attack": 10804,
+      "Attack2": 1792,
+      "Defense": 670,
+      "MagicDefense": 104,
+      "Str": 170,
+      "Agi": 201,
+      "Vit": 84,
+      "Int": 160,
+      "Dex": 170,
+      "Luk": 70,
+      "Size": "Medium",
+      "Race": "Demihuman",
+      "Element": "Wind",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Shadowdecon",
+          "Rate": 1000
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 1000
+        },
+        {
+          "Item": "Goblin_Mask_04",
+          "Rate": 500
+        },
+        {
+          "Item": "Goblin_King_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Etel_Stone",
+          "Rate": 2000
+        },
+        {
+          "Item": "Old_Card_Album",
+          "Rate": 1500
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "GOBLIN_KING",
+      "Name": "Goblin King",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 110,
+      "AttackDelay": 625,
+      "AttackMotion": 625,
+      "ClientAttackMotion": 625,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20118",
+      "DivineAttack": [
+        9068,
+        13389,
+        1669,
+        2744
+      ]
+    },
+    "21955": {
+      "Id": 21955,
+      "Level": 270,
+      "Hp": 384095393,
+      "Sp": 1,
+      "BaseExp": 2006252,
+      "JobExp": 1760275,
+      "MvpExp": 0,
+      "Attack": 21176,
+      "Attack2": 6930,
+      "Defense": 472,
+      "MagicDefense": 270,
+      "Str": 256,
+      "Agi": 211,
+      "Vit": 244,
+      "Int": 256,
+      "Dex": 248,
+      "Luk": 244,
+      "Size": "Medium",
+      "Race": "Insect",
+      "Element": "Water",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Green_Crystal_Fragment",
+          "Rate": 1800
+        },
+        {
+          "Item": "Cool_Liquid",
+          "Rate": 1800
+        },
+        {
+          "Item": "Long_Limb",
+          "Rate": 2200
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 500
+        },
+        {
+          "Item": "Zelunium_Ore",
+          "Rate": 500
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 150
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 150
+        },
+        {
+          "Item": "Renire_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Mjo_Treasure",
+          "Rate": 3000
+        },
+        {
+          "Item": "Bs_Making_S",
+          "Rate": 3000
+        },
+        {
+          "Item": "Old_Card_Album",
+          "Rate": 2000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "RENIRE",
+      "Name": "Renire",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 599,
+      "AttackMotion": 599,
+      "ClientAttackMotion": 599,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/21955",
+      "DivineAttack": [
+        17467,
+        25938,
+        5377,
+        9535
+      ]
+    },
+    "20616": {
+      "Id": 20616,
+      "Level": 206,
+      "Hp": 3474420,
+      "Sp": 1,
+      "BaseExp": 248173,
+      "JobExp": 173721,
+      "MvpExp": 0,
+      "Attack": 6732,
+      "Attack2": 868,
+      "Defense": 285,
+      "MagicDefense": 80,
+      "Str": 242,
+      "Agi": 173,
+      "Vit": 75,
+      "Int": 122,
+      "Dex": 173,
+      "Luk": 67,
+      "Size": "Large",
+      "Race": "Undead",
+      "Element": "Undead",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Drabone_S",
+          "Rate": 1250
+        },
+        {
+          "Item": "Drabone_L",
+          "Rate": 15
+        },
+        {
+          "Item": "Skel_Bone",
+          "Rate": 3000
+        },
+        {
+          "Item": "Dragenergy_Blue",
+          "Rate": 40
+        },
+        {
+          "Item": "Dragenergy_Green",
+          "Rate": 30
+        },
+        {
+          "Item": "Abyss_itembox",
+          "Rate": 10
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 6
+        },
+        {
+          "Item": "Bone_Ferus_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "BONE_FERUS",
+      "Name": "Bone Ferus",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 120,
+      "AttackDelay": 575,
+      "AttackMotion": 575,
+      "ClientAttackMotion": 575,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20616",
+      "DivineAttack": [
+        5833,
+        8526,
+        935,
+        1456
+      ]
+    },
+    "20617": {
+      "Id": 20617,
+      "Level": 207,
+      "Hp": 3491700,
+      "Sp": 1,
+      "BaseExp": 249407,
+      "JobExp": 174585,
+      "MvpExp": 0,
+      "Attack": 6916,
+      "Attack2": 870,
+      "Defense": 294,
+      "MagicDefense": 81,
+      "Str": 248,
+      "Agi": 175,
+      "Vit": 78,
+      "Int": 120,
+      "Dex": 175,
+      "Luk": 68,
+      "Size": "Large",
+      "Race": "Undead",
+      "Element": "Undead",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Drabone_S",
+          "Rate": 1250
+        },
+        {
+          "Item": "Drabone_L",
+          "Rate": 15
+        },
+        {
+          "Item": "Skel_Bone",
+          "Rate": 3000
+        },
+        {
+          "Item": "Dragenergy_Red",
+          "Rate": 40
+        },
+        {
+          "Item": "Dragenergy_Silver",
+          "Rate": 30
+        },
+        {
+          "Item": "Abyss_itembox",
+          "Rate": 10
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 6
+        },
+        {
+          "Item": "Bone_Acidus_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "BONE_ACIDUS",
+      "Name": "Bone Acidus",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 180,
+      "AttackDelay": 769,
+      "AttackMotion": 769,
+      "ClientAttackMotion": 769,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20617",
+      "DivineAttack": [
+        5988,
+        8755,
+        936,
+        1458
+      ]
+    },
+    "20618": {
+      "Id": 20618,
+      "Level": 209,
+      "Hp": 88466828,
+      "Sp": 1,
+      "BaseExp": 6150908,
+      "JobExp": 4305636,
+      "MvpExp": 0,
+      "Attack": 11752,
+      "Attack2": 2006,
+      "Defense": 451,
+      "MagicDefense": 81,
+      "Str": 335,
+      "Agi": 194,
+      "Vit": 173,
+      "Int": 288,
+      "Dex": 203,
+      "Luk": 55,
+      "Size": "Large",
+      "Race": "Undead",
+      "Element": "Undead",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Drabone_L",
+          "Rate": 8000
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 50
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 50
+        },
+        {
+          "Item": "Dragenergy_Green",
+          "Rate": 10000
+        },
+        {
+          "Item": "Dragenergy_Silver",
+          "Rate": 10000
+        },
+        {
+          "Item": "Dragenergy_Red",
+          "Rate": 10000
+        },
+        {
+          "Item": "Dragenergy_Blue",
+          "Rate": 10000
+        },
+        {
+          "Item": "Bone_Detale_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Abyss_itembox",
+          "Rate": 5000
+        },
+        {
+          "Item": "Abyss_Ddbox2",
+          "Rate": 4000
+        },
+        {
+          "Item": "Abyss_Ddbox",
+          "Rate": 3000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "BONE_DETALE",
+      "Name": "Bone Detardeurus",
+      "AttackRange": 3,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 200,
+      "AttackDelay": 935,
+      "AttackMotion": 935,
+      "ClientAttackMotion": 935,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20618",
+      "DivineAttack": [
+        9945,
+        14646,
+        1901,
+        3104
+      ]
+    },
+    "20929": {
+      "Id": 20929,
+      "Level": 213,
+      "Hp": 12405430,
+      "Sp": 1,
+      "BaseExp": 340908,
+      "JobExp": 237211,
+      "MvpExp": 0,
+      "Attack": 6930,
+      "Attack2": 1719,
+      "Defense": 288,
+      "MagicDefense": 125,
+      "Str": 85,
+      "Agi": 81,
+      "Vit": 115,
+      "Int": 99,
+      "Dex": 102,
+      "Luk": 95,
+      "Size": "Large",
+      "Race": "Formless",
+      "Element": "Neutral",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Tooth_Of_",
+          "Rate": 1600
+        },
+        {
+          "Item": "Tendon",
+          "Rate": 2000
+        },
+        {
+          "Item": "Slicky_Fluid",
+          "Rate": 1680
+        },
+        {
+          "Item": "Piece_Of_Darkness",
+          "Rate": 2000
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Zelunium_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 12
+        },
+        {
+          "Item": "Giant_Caput_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "GIANT_CAPUT",
+      "Name": "Giant Caput",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 200,
+      "AttackDelay": 924,
+      "AttackMotion": 1848,
+      "ClientAttackMotion": 1176,
+      "DamageMotion": 480,
+      "Ai": 4
+    },
+    "20933": {
+      "Id": 20933,
+      "Level": 213,
+      "Hp": 11790680,
+      "Sp": 1,
+      "BaseExp": 343527,
+      "JobExp": 240469,
+      "MvpExp": 0,
+      "Attack": 7652,
+      "Attack2": 1888,
+      "Defense": 207,
+      "MagicDefense": 110,
+      "Str": 80,
+      "Agi": 65,
+      "Vit": 76,
+      "Int": 80,
+      "Dex": 77,
+      "Luk": 76,
+      "Size": "Medium",
+      "Race": "Brute",
+      "Element": "Poison",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Sticky_Poison",
+          "Rate": 2400
+        },
+        {
+          "Item": "Sticky_Mucus",
+          "Rate": 2400
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Zelunium_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 12
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 12
+        },
+        {
+          "Item": "Congealed_Poison",
+          "Rate": 1600
+        },
+        {
+          "Item": "Venedi_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "VENEDI",
+      "Name": "Venedi",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 768,
+      "AttackMotion": 1536,
+      "ClientAttackMotion": 960,
+      "DamageMotion": 960,
+      "Ai": 4
+    },
+    "20934": {
+      "Id": 20934,
+      "Level": 215,
+      "Hp": 134179630,
+      "Sp": 1,
+      "BaseExp": 6578140,
+      "JobExp": 4604698,
+      "MvpExp": 0,
+      "Attack": 12871,
+      "Attack2": 2187,
+      "Defense": 540,
+      "MagicDefense": 140,
+      "Str": 347,
+      "Agi": 124,
+      "Vit": 259,
+      "Int": 341,
+      "Dex": 167,
+      "Luk": 110,
+      "Size": "Large",
+      "Race": "Brute",
+      "Element": "Dark",
+      "ElementLevel": 2,
+      "DamageTaken": 10,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Piece_Of_Bone_Armor",
+          "Rate": 4000
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 4000
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 4000
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 4000
+        },
+        {
+          "Item": "R001_Bestia_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Shadowdecon",
+          "Rate": 4000
+        },
+        {
+          "Item": "Yggdrasilberry",
+          "Rate": 4000
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 4000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "R001_BESTIA",
+      "Name": "R001-Bestia",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 672,
+      "AttackMotion": 1344,
+      "ClientAttackMotion": 1056,
+      "DamageMotion": 768,
+      "Ai": 21
+    },
+    "20920": {
+      "Id": 20920,
+      "Level": 243,
+      "Hp": 33910920,
+      "Sp": 1,
+      "BaseExp": 617108,
+      "JobExp": 429397,
+      "MvpExp": 0,
+      "Attack": 10441,
+      "Attack2": 2992,
+      "Defense": 520,
+      "MagicDefense": 227,
+      "Str": 143,
+      "Agi": 138,
+      "Vit": 195,
+      "Int": 168,
+      "Dex": 173,
+      "Luk": 160,
+      "Size": "Small",
+      "Race": "Formless",
+      "Element": "Fire",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Blaze_Stone",
+          "Rate": 2300
+        },
+        {
+          "Item": "Cold_Magma",
+          "Rate": 2400
+        },
+        {
+          "Item": "Burning_Heart",
+          "Rate": 300
+        },
+        {
+          "Item": "Black_Powder",
+          "Rate": 250
+        },
+        {
+          "Item": "Zelunium_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 20
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 20
+        },
+        {
+          "Item": "Lava_Eater_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "CHIMERA_LAVA",
+      "Name": "Lavaeter",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 691,
+      "AttackMotion": 1152,
+      "ClientAttackMotion": 384,
+      "DamageMotion": 720,
+      "Ai": 4
+    },
+    "20921": {
+      "Id": 20921,
+      "Level": 244,
+      "Hp": 36820210,
+      "Sp": 1,
+      "BaseExp": 627091,
+      "JobExp": 436769,
+      "MvpExp": 0,
+      "Attack": 12534,
+      "Attack2": 2257,
+      "Defense": 404,
+      "MagicDefense": 155,
+      "Str": 174,
+      "Agi": 146,
+      "Vit": 138,
+      "Int": 112,
+      "Dex": 150,
+      "Luk": 145,
+      "Size": "Medium",
+      "Race": "Brute",
+      "Element": "Water",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Horn",
+          "Rate": 2100
+        },
+        {
+          "Item": "Shining_Crystal",
+          "Rate": 2200
+        },
+        {
+          "Item": "Crystal_Blue",
+          "Rate": 300
+        },
+        {
+          "Item": "Mistic_Frozen",
+          "Rate": 50
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Zelunium_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 20
+        },
+        {
+          "Item": "Fulgor_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "CHIMERA_FULGOR",
+      "Name": "Fulgor",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 200,
+      "AttackDelay": 576,
+      "AttackMotion": 1152,
+      "ClientAttackMotion": 576,
+      "DamageMotion": 432,
+      "Ai": 4
+    },
+    "20928": {
+      "Id": 20928,
+      "Level": 245,
+      "Hp": 275042400,
+      "Sp": 1,
+      "BaseExp": 7599887,
+      "JobExp": 5319921,
+      "MvpExp": 0,
+      "Attack": 14541,
+      "Attack2": 2756,
+      "Defense": 654,
+      "MagicDefense": 114,
+      "Str": 415,
+      "Agi": 244,
+      "Vit": 221,
+      "Int": 384,
+      "Dex": 264,
+      "Luk": 188,
+      "Size": "Large",
+      "Race": "Formless",
+      "Element": "Neutral",
+      "ElementLevel": 3,
+      "DamageTaken": 10,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Rough_Wind",
+          "Rate": 1000
+        },
+        {
+          "Item": "Great_Nature",
+          "Rate": 1000
+        },
+        {
+          "Item": "Mistic_Frozen",
+          "Rate": 1000
+        },
+        {
+          "Item": "Flame_Heart",
+          "Rate": 1000
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 1000
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 1000
+        },
+        {
+          "Item": "The_One_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Shadowdecon",
+          "Rate": 4000
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 4000
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 4000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "CHIMERA_THEONE",
+      "Name": "The One",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 1440,
+      "AttackMotion": 2880,
+      "ClientAttackMotion": 864,
+      "DamageMotion": 576,
+      "Ai": 21
+    },
+    "20941": {
+      "Id": 20941,
+      "Level": 253,
+      "Hp": 47842600,
+      "Sp": 1,
+      "BaseExp": 735932,
+      "JobExp": 512077,
+      "MvpExp": 0,
+      "Attack": 10230,
+      "Attack2": 2896,
+      "Defense": 531,
+      "MagicDefense": 232,
+      "Str": 144,
+      "Agi": 139,
+      "Vit": 196,
+      "Int": 169,
+      "Dex": 174,
+      "Luk": 161,
+      "Size": "Large",
+      "Race": "Demon",
+      "Element": "Earth",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Hanging_Doll",
+          "Rate": 1000
+        },
+        {
+          "Item": "Rotten_Rope",
+          "Rate": 2500
+        },
+        {
+          "Item": "Tree_Knot",
+          "Rate": 2000
+        },
+        {
+          "Item": "Branch_Of_Dead_Tree",
+          "Rate": 5
+        },
+        {
+          "Item": "Whittling",
+          "Rate": 2200
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 25
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 25
+        },
+        {
+          "Item": "Grote_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {
+        "Detector": true
+      },
+      "RaceGroups": {},
+      "AegisName": "GROTE",
+      "Name": "Grote",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 180,
+      "AttackDelay": 792,
+      "AttackMotion": 1584,
+      "ClientAttackMotion": 1152,
+      "DamageMotion": 576,
+      "Ai": 4
+    },
+    "20936": {
+      "Id": 20936,
+      "Level": 254,
+      "Hp": 42030800,
+      "Sp": 1,
+      "BaseExp": 743161,
+      "JobExp": 518914,
+      "MvpExp": 0,
+      "Attack": 13744,
+      "Attack2": 3282,
+      "Defense": 272,
+      "MagicDefense": 146,
+      "Str": 175,
+      "Agi": 260,
+      "Vit": 114,
+      "Int": 147,
+      "Dex": 187,
+      "Luk": 180,
+      "Size": "Medium",
+      "Race": "Demon",
+      "Element": "Undead",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Red_Scarf",
+          "Rate": 2500
+        },
+        {
+          "Item": "Tangled_Chain",
+          "Rate": 1800
+        },
+        {
+          "Item": "Heavy_Chain",
+          "Rate": 2300
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Zelunium_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 25
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 25
+        },
+        {
+          "Item": "Disguiser_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {
+        "Detector": true
+      },
+      "RaceGroups": {},
+      "AegisName": "DISGUISER",
+      "Name": "Disguiser",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 384,
+      "AttackMotion": 768,
+      "ClientAttackMotion": 480,
+      "DamageMotion": 384,
+      "Ai": 4
+    },
+    "20943": {
+      "Id": 20943,
+      "Level": 255,
+      "Hp": 398856250,
+      "Sp": 1,
+      "BaseExp": 9051055,
+      "JobExp": 6335739,
+      "MvpExp": 0,
+      "Attack": 14658,
+      "Attack2": 2687,
+      "Defense": 687,
+      "MagicDefense": 210,
+      "Str": 424,
+      "Agi": 236,
+      "Vit": 214,
+      "Int": 423,
+      "Dex": 241,
+      "Luk": 174,
+      "Size": "Medium",
+      "Race": "Demihuman",
+      "Element": "Dark",
+      "ElementLevel": 2,
+      "DamageTaken": 10,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Ectoplasm",
+          "Rate": 200
+        },
+        {
+          "Item": "Yggdrasilberry",
+          "Rate": 1500
+        },
+        {
+          "Item": "Seed_Of_Yggdrasil",
+          "Rate": 1500
+        },
+        {
+          "Item": "Leaf_Of_Yggdrasil",
+          "Rate": 1500
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 1000
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 1000
+        },
+        {
+          "Item": "Death_Witch_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Shadowdecon",
+          "Rate": 4000
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 4000
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 4000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "DEATH_WITCH",
+      "Name": "Death Witch",
+      "AttackRange": 3,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 517,
+      "AttackMotion": 1134,
+      "ClientAttackMotion": 864,
+      "DamageMotion": 480,
+      "Ai": 21
+    },
+    "21947": {
+      "Id": 21947,
+      "Level": 262,
+      "Hp": 48836035,
+      "Sp": 1,
+      "BaseExp": 995893,
+      "JobExp": 836550,
+      "MvpExp": 0,
+      "Attack": 11840,
+      "Attack2": 3568,
+      "Defense": 409,
+      "MagicDefense": 230,
+      "Str": 180,
+      "Agi": 148,
+      "Vit": 172,
+      "Int": 180,
+      "Dex": 225,
+      "Luk": 172,
+      "Size": "Small",
+      "Race": "Plant",
+      "Element": "Undead",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Aromatic_Flower",
+          "Rate": 2350
+        },
+        {
+          "Item": "Sticky_Poison",
+          "Rate": 1750
+        },
+        {
+          "Item": "Root_Of_Maneater",
+          "Rate": 1000
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Zelunium_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 25
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 25
+        },
+        {
+          "Item": "Dedsera_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "DEDSERA",
+      "Name": "Deadsera",
+      "AttackRange": 7,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 1000,
+      "AttackDelay": 575,
+      "AttackMotion": 575,
+      "ClientAttackMotion": 575,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/21947",
+      "DivineAttack": [
+        9914,
+        14651,
+        2940,
+        5081
+      ]
+    },
+    "21948": {
+      "Id": 21948,
+      "Level": 263,
+      "Hp": 47874030,
+      "Sp": 1,
+      "BaseExp": 1023843,
+      "JobExp": 855728,
+      "MvpExp": 0,
+      "Attack": 16625,
+      "Attack2": 3414,
+      "Defense": 481,
+      "MagicDefense": 186,
+      "Str": 263,
+      "Agi": 222,
+      "Vit": 209,
+      "Int": 169,
+      "Dex": 228,
+      "Luk": 219,
+      "Size": "Large",
+      "Race": "Formless",
+      "Element": "Earth",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Evil_Minded_Ruby",
+          "Rate": 2350
+        },
+        {
+          "Item": "Great_Nature",
+          "Rate": 250
+        },
+        {
+          "Item": "Stone_Heart",
+          "Rate": 2500
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Zelunium_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 25
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 25
+        },
+        {
+          "Item": "Hardrock_Titan_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "HARDROCK_TITAN",
+      "Name": "Hardrock Titan",
+      "AttackRange": 3,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 200,
+      "AttackDelay": 794,
+      "AttackMotion": 794,
+      "ClientAttackMotion": 794,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/21948",
+      "DivineAttack": [
+        13826,
+        20476,
+        2821,
+        4870
+      ]
+    },
+    "21950": {
+      "Id": 21950,
+      "Level": 270,
+      "Hp": 401194387,
+      "Sp": 1,
+      "BaseExp": 1953747,
+      "JobExp": 1641148,
+      "MvpExp": 0,
+      "Attack": 21968,
+      "Attack2": 6756,
+      "Defense": 435,
+      "MagicDefense": 247,
+      "Str": 207,
+      "Agi": 171,
+      "Vit": 197,
+      "Int": 207,
+      "Dex": 201,
+      "Luk": 197,
+      "Size": "Large",
+      "Race": "Brute",
+      "Element": "Earth",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Evil_Black_Bid",
+          "Rate": 1800
+        },
+        {
+          "Item": "Evil_Minded_Ruby",
+          "Rate": 1800
+        },
+        {
+          "Item": "Animal's_Skin",
+          "Rate": 1500
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 500
+        },
+        {
+          "Item": "Zelunium_Ore",
+          "Rate": 500
+        },
+        {
+          "Item": "Shadowdecon",
+          "Rate": 150
+        },
+        {
+          "Item": "Zelunium",
+          "Rate": 150
+        },
+        {
+          "Item": "Gaia_Pol_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Crystal_Of_Pollution",
+          "Rate": 3000
+        },
+        {
+          "Item": "Bs_Making_S",
+          "Rate": 3000
+        },
+        {
+          "Item": "Old_Card_Album",
+          "Rate": 2000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "GAIA_POL",
+      "Name": "Gaia Pol",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 200,
+      "AttackDelay": 625,
+      "AttackMotion": 625,
+      "ClientAttackMotion": 625,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/21950",
+      "DivineAttack": [
+        18052,
+        26839,
+        5206,
+        9261
+      ]
     }
   }
 }

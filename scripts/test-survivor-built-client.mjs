@@ -1575,7 +1575,7 @@ function verifyStartingCombatAndMonsterStats() {
       return structuredClone({loadout,stats:["str","agi","vit","int","dex","luk","atk","def","flee","maxHp","critChance"].map(k=>stats[k])});
     };
     const regionalNotes=JSON.parse(readFileSync(new URL("./survivor-regional-gear.json",import.meta.url)));
-    assert.equal(Object.keys(regionalNotes).length,59);
+    assert.equal(Object.keys(regionalNotes).length,61);
     for(const [id,note] of Object.entries(regionalNotes)){
       assert.ok(manifest.items[id].description.includes(note),id);
       assert.ok(wiki.gear[id].desc.includes(note),id);
@@ -3328,7 +3328,7 @@ function verifyOrdinaryActions(){
     }
     console.log("ORDINARY_ACTIONS",checked,keys.size,failures.slice(0,10));
     assert.deepEqual(failures,[]);
-    assert.equal(checked,1774);
+    assert.equal(checked,1814);
     const rules=Object.values(q.survivorMobRules).flat();
     assert.equal([...rules,...Object.values(q.survivorMvpRows).flat()].some(r=>["PR_KYRIE","RG_STRIPWEAPON","SA_DISPELL","NPC_SUMMONSLAVE","CR_REFLECTSHIELD","SM_ENDURE","CR_AUTOGUARD","NPC_KEEPING","NPC_BARRIER","AL_PNEUMA","MG_SAFETYWALL","NPC_DEFENDER"].includes(r.key)),false);
     const probe=Object.create(game);
@@ -4028,7 +4028,7 @@ function verifyExpeditionFinales() {
     assert.ok(original?.Modes?.Mvp,boss.def.id);
     assert.equal(game.bossBrains.get(boss).renewalId,original.Id,boss.def.id);
     const rows=q.survivorMvpRows[original.Id].filter(row=>!row.policy.startsWith("disabled"));
-    assert.equal(rows.length>0,![21980,21996].includes(original.Id),boss.def.id);
+    assert.equal(rows.length>0,![21980,21996,21537,21955,21950].includes(original.Id),boss.def.id);
     assert.ok(rows.every(r=>!["NPC_ALLHEAL","PR_SANCTUARY","PR_KYRIE","CR_AUTOGUARD","CR_REFLECTSHIELD"].includes(r.key)));
     assert.equal(rows.some(r=>r.key==="AL_HEAL"),[1190,1511,1649,1779,1874,2165,2235,2238,3741,3758,20273,20277,20520,21395].includes(original.Id));
     audited.add(original.Id);
