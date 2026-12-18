@@ -24,7 +24,7 @@ bodies.update({k:k for k in fourth})
 jobs = 'Rune_Knight Royal_Guard Ranger Guillotine_Cross Shadow_Chaser Star_Emperor Dragon_Knight Imperial_Guard Windhawk Shadow_Cross Abyss_Chaser Sky_Emperor'.split()
 labels = '盧恩騎士 皇家禁衛隊 遊俠 十字斬首者 魅影追蹤者 拳皇 龍爵 帝國聖衛軍 風鷹狩獵者 十字影武 深淵追跡者 天帝'.split()
 catalog = dict(bodies={}, icons={}, str={}, jobs={})
-if '--genetic' in sys.argv or '--inquisitor' in sys.argv:
+if any(flag in sys.argv for flag in ('--genetic','--inquisitor','--cardinal')):
     # Append only this route to a staged copy of the previously verified catalog.
     catalog = json.loads((dest/'catalog.json').read_text(encoding='utf8'))  # staged catalog
     bodies = {'creator':'크리에이터', 'genetic':'제네릭', 'biolo':'biolo'}
@@ -36,6 +36,11 @@ if '--genetic' in sys.argv or '--inquisitor' in sys.argv:
         fourth.append('inquisitor')
         jobs = ['Champion','Sura','Inquisitor']
         labels = ['武術宗師','修羅','聖裁者']
+    if '--cardinal' in sys.argv:
+        bodies = {'high_priest':'하이프리','arch_bishop':'아크비숍','cardinal':'cardinal'}
+        fourth.append('cardinal')
+        jobs = ['High_Priest','Arch_Bishop','Cardinal']
+        labels = ['神官','大主教','樞機主教']
     if '--grf' in sys.argv:
         from ragx.grf import GrfArchive
         from ragx.commands import effects_cmd
@@ -44,6 +49,8 @@ if '--genetic' in sys.argv or '--inquisitor' in sys.argv:
         folders = set("biolo adv_protection the_w_protection new_cart_cannon new_cart_tornado new_mandragora new_wallofthorn gn_illusiondoping.str helltree new_cartboost research_report wooden_fairy wooden_warrior".split())
         if '--inquisitor' in sys.argv:
             folders = set('inquisitor new_fallenempire new_gateofhell new_howlingoflion new_rampageblaster new_tigercannon sr_flashcombo.str 4iq_massivefblaster 4iq_secondflame 4iq_secondjudgement 4iq_thirdconsecration 4iq_thirdflamebomb 4iq_thirdpunish'.split())
+        if '--cardinal' in sys.argv:
+            folders=set('cardinal new_judex new_adoramus new_epiclesis new_secrament ab_offertorium.str new_reparatio medialevotum argutusvita argutustelum arbitrium presensacies effligo competentia new_pneumaticusprocella new_dilectioheal religio benedictum petitio'.split())
         (source/'out').mkdir(exist_ok=True)
         with GrfArchive(sys.argv[sys.argv.index('--grf')+1]) as grf:
             for name in bodies.values():
@@ -54,7 +61,7 @@ if '--genetic' in sys.argv or '--inquisitor' in sys.argv:
                 if not path.startswith(effects_cmd.EFFECT_PREFIX) or not path.endswith('.str'):
                     continue
                 parts = path.split(chr(92))
-                if parts[-1].startswith('min_') or not (parts[3] in folders or parts[3].startswith('acidified_zone_')):
+                if parts[-1].startswith('min_') or not (parts[3] in folders or '--genetic' in sys.argv and parts[3].startswith('acidified_zone_')):
                     continue
                 effects_cmd.export_one(path,effects_cmd.strfmt.parse(grf.read(path)),grf,source/'test')
             for job in yaml.load((source/'skill_tree.yml').read_text(encoding='utf8'),Loader=yaml.CSafeLoader)['Body']:
@@ -135,14 +142,14 @@ db = {row['Name']:row for row in rows('skill_db.yml')}
 names = dict(csv.reader((source/'skillnamemap.csv').read_text(encoding='utf-8-sig').splitlines()))
 # Additional TW names in the calculator's skills.json and supportskills.json.
 names.update({
-    "IQ_BLAZING_FLAME_BLAST":"烈焰爆彈", "DK_DRAGONIC_PIERCE":"神龍貫刺", "IG_IMPERIAL_PRESSURE":"霸權震域",
+    "CD_DIVINUS_FLOS":"神聖花雨", "IQ_BLAZING_FLAME_BLAST":"烈焰爆彈", "DK_DRAGONIC_PIERCE":"神龍貫刺", "IG_IMPERIAL_PRESSURE":"霸權震域",
     "WH_WILD_WALK":"狂野疾行", "ABC_ABYSS_FLAME":"深淵之焰",
     "SKE_SKY_SUN":"天氣神陽", "SKE_SKY_MOON":"天氣神月", "SKE_STAR_LIGHT_KICK":"天星地行",
 })
 paths = sorted(p for p in (source/'test').rglob('*.json')
                if p.relative_to(source/'test').parts[0] not in ('.ragx-cache','인간족')
                and not p.name.startswith('min_'))
-aliases = {'bo_advance_protection':'adv_protection','bo_the_whole_protection':'the_w_protection',
+aliases = {'ab_offertorium':'ab_offertorium.json','bo_advance_protection':'adv_protection','bo_the_whole_protection':'the_w_protection',
            'gn_illusiondoping':'gn_illusiondoping.json','dk_dragonic_aura':'dragonnic_ora', 'wh_hawkboomerang':'hawkvumerang',
            'abc_abyss_slayer':'4abc_abyss_slayer', 'sj_fallingstar':'falling_star',
            'sj_newmoonkick':'newmoon_kick', 'sj_prominencekick':'prominence_kick'}
@@ -185,7 +192,7 @@ for job,label in zip(jobs,labels,strict=True):
     skills = {}
     for row in tree[job]:
         code = row['Name']
-        if ('--genetic' in sys.argv or '--inquisitor' in sys.argv) and code=='ALL_FULL_THROTTLE':continue
+        if (any(flag in sys.argv for flag in ('--genetic','--inquisitor','--cardinal'))) and code=='ALL_FULL_THROTTLE':continue
         key = code.lower()
         info = db[code]
         icon = (source/'out'/(key+'.png')).read_bytes()
