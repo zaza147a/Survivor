@@ -3325,7 +3325,7 @@ function survivorCreditRunZeny(character,result){
         end = source.index(right,start)
         source = source[:start] + replacement + source[end:]
     source = replace_once(source, 'd("Nv {n}",{n:p.levels})', 'd("Nv {n}",{n:info.levels})')
-    source = replace_once(source, '<small>MVP ${jo(uu(p.mvp.id))}</small>', '<small>${jo(info.label)}</small>')
+    source = replace_once(source, '<small>MVP ${jo(uu(p.mvp.id))}</small>', '<small title="${jo(info.fullLabel)}">${jo(info.label)}</small>')
     source = replace_once(source, 'const h=t,m=Xe[h.id],f=m.group?', 'const h=t,m=survivorFinalDef(this,h.id),f=m.group?')
     source = replace_once(source, 'cleared:Xm(n,s.mvp.id),storyOk:true', 'cleared:(a.stagesCleared??[]).includes(s.id),storyOk:true')
     source = replace_once(source, 's&&(!s.story||e.win)&&((l=e.mvps)!=null&&l.includes(s.bosses[s.bosses.length-1].id))', 's&&e.win&&supportsTimedSoloExpedition(s)')
@@ -3760,6 +3760,8 @@ for (const [id, node] of Object.entries(Js)) {
         #smith-detail .ref-ladder{grid-template-columns:repeat(auto-fit,minmax(39px,1fr))}
         .stg-filter{display:flex;align-items:center;gap:8px;color:#294984;font-weight:bold;font-size:13px;white-space:nowrap}
         #stg-search{box-sizing:border-box;width:100%;flex:none;padding:7px 9px;font:inherit;font-size:14px;color:#233f80;background:white;border:1px solid #a7bfe5;border-radius:8px}
+        #stg-list .stg-card{flex:none;box-sizing:border-box}
+        #stg-list .stg-card-info{min-width:0;overflow-wrap:anywhere;white-space:normal}
         #stg-list .stg-match{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;flex:none;gap:4px;padding:10px;overflow-wrap:anywhere;white-space:normal}
         #stg-list .stg-match small{color:#425981;font-size:13px}
         #stg-level{flex:1;min-width:0;border-radius:8px;padding:5px 6px;color:#233f80;background:#fff;border:1px solid #a7bfe5;font:inherit}
@@ -4623,6 +4625,7 @@ def main():
     prepare_client(output, args.ragx_items)
     brand_public_client(output)
     subprocess.run(["node", str(ROOT / "scripts/build-survivor-wiki.mjs"), str(output)], check=True)
+    subprocess.run(["node", str(ROOT / "scripts/prepare-skill-fx.mjs"), str(output / "assets")], check=True)
     pack_startup(output)
     version_browser_modules(output)
 
