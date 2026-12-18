@@ -391,7 +391,7 @@ test("rebirth tests current Job and Base independently for every playable job",(
 import {CharacterExperience,jobCap,jobCost} from "./survivor-renewal-experience.mjs";
 test("rebirth retains regular jobs and never shares their ranks, points or equipment changes",()=>{
   for (const target of ["wizard","monk","knight","crusader","rogue","assassin","hunter","alchemist"]){
-    const base=secondParents[target],original={level:99,job:target,jobLevel:50,jobExp:0,stats:{str:51},roSkills:{old:8},equipped:{weapon:"a"},jobProgress:{[base]:{level:50,skills:{oldBase:1}},mage:{level:25,skills:{fire:3}}}};
+    const base=secondParents[target],original={level:99,job:target,jobLevel:50,jobExp:0,stats:{str:51},roSkills:{old:8},equipped:{weapon:"a"},jobProgress:{[base]:{level:50,skills:{oldBase:1}},[base==="mage"?"merchant":"mage"]:{level:25,skills:{fire:3}}}};
     const high=rebirth(original,target);
     assert.ok(high?.advanced);
     assert.equal(high.level,99);
@@ -415,7 +415,7 @@ test("rebirth retains regular jobs and never shares their ranks, points or equip
     assert.equal(ordinary.stats.str,51);
     assert.equal(ordinary.jobLevel,50);
     assert.deepEqual(ordinary.roSkills,{old:8});
-    assert.equal(switchJob(ordinary,"mage").jobLevel,25);
+    assert.equal(switchJob(ordinary,base==="mage"?"merchant":"mage").jobLevel,25);
     assert.equal(rebirth(ordinary,target),null);
     assert.equal(switchJob(ordinary,base,true).stats.str,65);
     assert.equal(switchJob(ordinary,target,true).jobLevel,70);
