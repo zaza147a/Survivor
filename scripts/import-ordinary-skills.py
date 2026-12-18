@@ -72,4 +72,33 @@ with (db / "mob_skill_db.txt").open(errors="replace") as f:
                      duration=value(rule.get("Duration1"),level,"Time",0),
                      duration2=value(rule.get("Duration2"),level,"Time",0))
         result["monsters"].setdefault(mid, []).append(entry)
+# Clock Tower field actions from the D-site monster pages (20177 and 20179).
+# The pinned mob_skill_db only declares their identities. Keep skill properties
+# from skill_db, and omit teleport and cosmetic emotes under the combat rules.
+clock = {
+    "20177": [("BLOODDRAIN",1,500,0), ("COMBOATTACK",1,500,700),
+              ("POISONATTACK",1,2000,0), ("GUIDEDATTACK",5,7000,0)],
+    "20179": [("GUIDEDATTACK",5,7000,0), ("GROUNDATTACK",3,2000,0),
+              ("CRITICALSLASH",1,1000,500)],
+}
+for mid, actions in clock.items():
+    if mid not in ordinary:
+        continue
+    if mid in result["monsters"]:
+        raise ValueError(f"Reconcile upstream Clock Tower actions for {mid}")
+    for key, level, rate, cast in actions:
+        name = "NPC_" + key
+        rule = skills[name]
+        entry = dict(key=name, kind="weapon",
+                     state="chase" if mid=="20179" and key=="GUIDEDATTACK" else "attack",
+                     level=level, rate=rate, cast=cast,
+                     delay=20000 if key=="GUIDEDATTACK" else 5000,
+                     cancel=cast==0, target="target", condition="always", threshold="0",
+                     range=abs(value(rule.get("Range"),level,"Size",0)),
+                     element=rule.get("Element","Neutral"),
+                     hits=value(rule.get("HitCount"),level,"Count",1),
+                     duration=value(rule.get("Duration1"),level,"Time",0),
+                     duration2=value(rule.get("Duration2"),level,"Time",0))
+        result["monsters"].setdefault(mid, []).append(entry)
+
 (root / "survivor-ordinary-skills.json").write_text(json.dumps(result,indent=2,ensure_ascii=False)+"\n")
