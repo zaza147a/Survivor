@@ -1471,7 +1471,7 @@ function verifyStartingCombatAndMonsterStats() {
       const def=q.Ae[id], minimum=starters.has(id)?1:q.survivorOriginalEquipment[id].EquipLevelMin??1;
       const wearer=forms.find(c=>q.Ao({...c,level:999},def));
       const original=q.survivorOriginalEquipment[id]??{};
-      const locked=id===500007||original.Jobs?.Summoner&&Object.keys(original.Jobs).every(j=>["Summoner","Spirit_Handler"].includes(j))||original.Classes?.All_Third&&!original.Classes.Normal&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["All","Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","StarGladiator"].includes(job));
+      const locked=original.WeaponLevel===5&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","StarGladiator"].includes(job))||id===500007||original.Jobs?.Summoner&&Object.keys(original.Jobs).every(j=>["Summoner","Spirit_Handler"].includes(j))||original.Classes?.All_Third&&!original.Classes.Normal&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["All","Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","StarGladiator"].includes(job));
       if(locked||[1147,1925,1148,1648,1690,1694,1972,2004,2521,5119,5125].includes(id)){
         assert.equal(wearer,undefined,"unavailable job bypass "+id);continue;
       }
@@ -1680,7 +1680,7 @@ function verifyStartingCombatAndMonsterStats() {
     const noSlot=[];
     const review=JSON.parse(readFileSync(new URL("./survivor-card-review.json",import.meta.url)));
     const catalogCards=Object.keys(manifest.cards).map(Number);
-    const collection=new Set([4010,4100,4134,4165,4167,4180,4274,4584,27162,27350,27352,27104,27180,4359,4361,4641,4663,4667,4648,4647,4650,27025,4603,4534,4592,27151,27305,27182,300078,300099,4697,27020,300100,4636,27106,27327,31023,4610,31026]);
+    const collection=new Set([300006,4010,4100,4134,4165,4167,4180,4274,4584,27162,27350,27352,27104,27180,4359,4361,4641,4663,4667,4648,4647,4650,27025,4603,4534,4592,27151,27305,27182,300078,300099,4697,27020,300100,4636,27106,27327,31023,4610,31026]);
     assert.deepEqual(new Set(Object.keys(review).filter(id=>review[id].collection).map(Number)),collection);
     const cheapWeapons=[600008,700008].map(id=>({id,quality:0}));
     for(const {id} of cheapWeapons){
@@ -1744,7 +1744,8 @@ function verifyStartingCombatAndMonsterStats() {
       assert.doesNotMatch(entry.description.join(" "),/(?<!A)SP(?!D|L)|未全數實裝/i,String(card));
       const item=gear(id),wearer={inventory:[item],cards:{[card]:1}};
       if(collection.has(card)){
-        assert.deepEqual(entry.description,["目前無可用效果"]);
+        if(card===300006)assert.match(entry.description.join(" "),/超自然波.*尚未開放/);
+        else assert.deepEqual(entry.description,["目前無可用效果"]);
         assert.ok(q.vb(wearer,item.uid,0,card));
         assert.equal(wearer.cards[card],1);
         assert.equal(item.cards[0],null);

@@ -59,7 +59,7 @@ function smithUpgradeDetail(){
  const plan=item&&capsulePlan(item,choices.find(t=>t.plan===mineDesign)?.plan);
  const wallet=Pt(),stock=mining?(wallet.raidMaterials?.[plan?.design]??0):grading?(wallet.zeny??0):(wallet.capsuleState?.bag?.[1001256]??0);
  const balance=mining?(plan?.target?.material??"增幅設計圖")+" × "+stock:grading?stock.toLocaleString()+" Zeny":"伊美樂心臟能量碎片 × "+stock;
- const note=mining?"消耗對應設計圖 1 張，保留精煉、卡片、詞條與保護。":grading?"限可評級的五級武器與二級防具。每次提升一階，保留精煉。":"每件消耗 1 顆碎片。保留精煉、卡片、詞條與保護狀態。";
+ const note=plan?.target?.id===510106?"保留精煉、詞條與保護，已插卡片退回卡冊。":mining?"消耗對應設計圖 1 張，保留精煉、卡片、詞條與保護。":grading?"限可評級的五級武器與二級防具。每次提升一階，保留精煉。":"每件消耗 1 顆碎片。保留精煉、卡片、詞條與保護狀態。";
 
  go.disabled=true;go.onclick=null;go.textContent=title;
  const ladder=grading?'<div class="ref-ladder grade-steps">'+capsuleGrades.slice(1).map((rank,j)=>{
@@ -74,7 +74,7 @@ function smithUpgradeDetail(){
  const cost=plan.cost??1,ok=Number.isSafeInteger(stock)&&stock>=cost;
  const change=grading?(item.equipmentGrade??"無")+"階 → "+plan.grade+" 階":plan.target.name+" · "+plan.target.slot+" · Lv."+plan.target.level;
  const target=plan.target?.id??item.itemId;
- const warning=plan.grade==="D"&&item.itemId===460133?"本階只有 SP 效果，目前無可用加成。":"";
+ const warning=target===510106?"此武器無卡槽，已插卡片將退回卡冊。":plan.grade==="D"&&item.itemId===460133?"本階只有 SP 效果，目前無可用加成。":"";
  go.textContent=grading?"升至 "+plan.grade+" 階":title;
  box.innerHTML='<div class="eq-item"><img class="big" src="'+Ee(item.itemId)+'"><div class="eq-info"><b>'+Ns(ea(item))+'</b>'+u(item)+
    '<div class="base-stats">'+Ns(change)+'</div></div></div>'+n+ladder+

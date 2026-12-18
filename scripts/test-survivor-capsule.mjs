@@ -831,3 +831,55 @@ test("Episode 21 and Glast Heim card gates, distinct pairs and prayer boots",()=
   assert.equal(pair.special.crate,10);assert.equal(pair.flat.critical,35);
   assert.equal(pair.rates.criticalDamage,50);assert.equal(pair.affinity.magicAttackElement.ghost,39);
 });
+
+import {readFileSync as readMineFile} from "node:fs";
+test("Clock and mine weapon progression, 19 dedicated blueprints and one pool roll per enemy",()=>{
+  const data=name=>JSON.parse(readMineFile(new URL("./survivor-"+name+".json",import.meta.url)));
+  const weapons=data("mine-weapons"),enemies=Object.values(data("renewal-monsters").monsters);
+  assert.equal(Object.keys(weapons).length,63);
+  const plans=Object.values(weapons).filter(t=>t.plan);
+  assert.equal(plans.length,19);
+  const bases=new Set(plans.map(t=>t.fromId));
+  assert.equal(bases.size,18);
+  assert.equal(new Set(plans.map(t=>t.plan)).size,19);
+  const pools=enemies.filter(t=>t.MineWeapons||t.MinePlans);
+  assert.equal(pools.length,16);
+  assert.deepEqual(new Set(pools.flatMap(t=>t.MineWeapons??[])),bases);
+  for(const m of pools){
+    const pool=m.MineWeapons??m.MinePlans,key=m.MineWeapons?"equipment":"materials";
+    if(m.MinePlans)assert.deepEqual(new Set(pool),new Set(plans.map(t=>t.plan)));
+    const draw=(r,i,dropBonus=0)=>{
+      let x=0;
+      return rollRenewalDrops({...m,Drops:[],MvpDrops:[]},{},{dropBonus,rng:()=>[r,(i+.5)/pool.length][x++]})[key];
+    };
+    assert.deepEqual(draw(.005,0),[]);
+    assert.deepEqual(draw(.009,0,1),[pool[0]]);
+    for(const [i,v] of pool.entries())assert.deepEqual(draw(.004999,i),[v]);
+  }
+  globalThis.survivorMineWeapons=weapons;
+  try{
+    for(const p of plans){
+      const item={uid:"a",itemId:p.fromId,refine:15,cards:[4001,null],quality:4,safe:true,affixes:["STR"]};
+      const w={inventory:[item],zeny:0,raidMaterials:{[p.plan]:1}};
+      const worn=new Set(),run=(state,design)=>capsuleUpgrade(state,"a",worn,design);
+      assert.throws(()=>run(w,1001256));
+      assert.throws(()=>run({...w,raidMaterials:{}},p.plan));
+      assert.throws(()=>capsuleUpgrade(w,"a",new Set(["a"]),p.plan));
+      const next=run(w,p.plan);
+      assert.deepEqual(next.inventory[0],{...item,itemId:p.id,cards:p.id===510106?[]:item.cards});
+      if(p.id===510106)assert.deepEqual(next.cards,{4001:1});
+      assert.equal(next.raidMaterials[p.plan],0);
+      assert.equal(w.raidMaterials[p.plan],1);
+      assert.equal(next.zeny,0);
+    }
+    const apply=(itemId,refine,equipmentGrade)=>capsuleGearEffects({},[{inst:{itemId,refine,equipmentGrade}}],{});
+    for(const id of Object.keys(weapons).map(Number))for(const rank of ["","D","C","B","A"])for(let r=0;r<=20;r++)
+      assert.doesNotMatch(JSON.stringify(apply(id,r,rank)),/null/,"finite modifiers "+id);
+    const a=apply(510051,12,"B");
+    assert.equal(a.extra.skills.ABC_ABYSS_SQUARE,52);
+    assert.equal(a.extra.skills.ABC_FROM_THE_ABYSS,40);
+    assert.equal(a.flat.aspdRate,21);
+    assert.equal(a.special.smatk,2);
+    assert.equal(a.affinity.magicAttackElement.all,9);
+  }finally{delete globalThis.survivorMineWeapons}
+});

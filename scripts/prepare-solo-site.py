@@ -658,7 +658,7 @@ function survivorGearJobNames(def){
   const row=survivorOriginalEquipment[def.id];
   if(row?.Jobs?.Spirit_Handler||row?.Jobs?.Summoner)return ["召喚師系（尚未開放）"];
   if(row?.Jobs?.SuperNovice&&survivorMineWeapons[def.id])return ["超級初學者（尚未開放）"];
-  if(row?.Jobs?.KagerouOboro&&survivorMineWeapons[def.id])return ["忍者進階系（尚未開放）"];
+  if(row?.Jobs?.KagerouOboro&&!row.Jobs.Ninja&&survivorMineWeapons[def.id])return ["忍者進階系（尚未開放）"];
   if([1148,2521,5119,5125,500007].includes(def.id))return ["初學者系（尚未開放）"];
   const special={rebellion:"反叛者（尚未開放）",novice:"初學者（尚未開放）",super_novice:"超級初學者（尚未開放）"};
   return [...new Set((def.jobs??[]).map(id=>special[id]??survivorJobLabels[id]??"未開放職業"))];
@@ -673,7 +673,7 @@ function survivorUnavailableGear(def,character){
   if(row?.Jobs?.BardDancer&&Object.keys(row.Jobs).length===1&&!["bard","dancer"].includes(character.job))return "限吟遊詩人或舞孃系";
   if(row?.Jobs?.Summoner||row?.Jobs?.Spirit_Handler)return "需召喚師系（尚未開放）";
   if(survivorMineWeapons[def.id]){
-    if(row.Jobs?.SuperNovice||row.Jobs?.KagerouOboro||row.Jobs?.Rebellion&&!row.Jobs?.Gunslinger)return "需對應職業（尚未開放）";
+    if(row.Jobs?.SuperNovice||row.Jobs?.KagerouOboro&&!row.Jobs?.Ninja||row.Jobs?.Rebellion&&!row.Jobs?.Gunslinger)return "需對應職業（尚未開放）";
     if(row.WeaponLevel===5&&!Object.values(survivorUpperData).some(s=>s.tier===4&&s.owner===character.upperJob))return "需四轉職業";
   }
   if([1148,2521,5119,5125,500007].includes(def.id))return "需初學者系（尚未開放）";

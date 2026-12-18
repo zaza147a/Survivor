@@ -249,8 +249,8 @@ export function capsuleGearEffects(character,equipped,traits){
       case 300293:group("resistElement",15,"neutral");magic(3*r,"poison");break;
       case 300446:pct(5,0);
         if(typeof survivorOriginalEquipment!=="undefined"&&survivorOriginalEquipment[id]?.SubType==="Knuckle")
-          add(rates,"meleeDamage",10+2*y);
-        if(level>=200)add(rates,"meleeDamage",3*y);
+          add(rates,"meleeDamage",10+(level>=200?5:2)*y);
+
         break;
       case 300448:magic(35,"holy");break;
       case 300005:hp(10);skill("SO_EARTHGRAVE",10);break;
@@ -991,7 +991,7 @@ export function capsuleGearEffects(character,equipped,traits){
   if(frontier)merge(extra.skills??={},{ABC_ABYSS_FLAME:35,ABC_ABYSS_SQUARE:35});
   const ranks=character.capsuleRanks??{};
   const procs={
-    mineProcs:mineProcs.length?mineProcs:null,
+    mineProcs:mineProcs.length?mineProcs:undefined,
     charm:has(420323)?Math.max(2,ranks.ro_abc_from_the_abyss??0):0,
     frontierDagger:ref(510192)>=12&&ranks.ro_abc_from_the_abyss>=5,
     slayerBonus:frontier&&grade(510192)===4&&grade(400980)===4&&ref(510192)+ref(400980)>=24&&ranks.ro_abc_abyss_flame>=5?3*ref(510192):0,
@@ -1144,7 +1144,7 @@ function capsuleSave(next){
   Yo(next);
   const actual=Pt();
   if(JSON.stringify(actual.capsuleState)!==JSON.stringify(next.capsuleState)||
-    actual.zeny!==next.zeny||actual.mvpCapsules!==next.mvpCapsules||actual.inventory.length!==next.inventory.length)
+    JSON.stringify(actual.raidMaterials)!==JSON.stringify(next.raidMaterials)||actual.zeny!==next.zeny||actual.mvpCapsules!==next.mvpCapsules||actual.inventory.length!==next.inventory.length)
     throw Error("儲存失敗，請檢查瀏覽器空間後重試");
 }
 function capsuleStart(game){
@@ -1197,7 +1197,15 @@ export function capsuleUpgrade(wallet,uid,worn,design){
       if(design!==plan.design)throw Error("請選擇對應設計圖");
       const stock=wallet.raidMaterials?.[design];
       if(!Number.isSafeInteger(stock)||stock<1)throw Error("缺少對應設計圖");
-      if(!Array.isArray(item.cards)||item.cards.length>plan.target.sockets)throw Error("卡槽不相容");
+      if(!Array.isArray(item.cards)||item.cards.length>2)throw Error("卡槽不相容");
+      if(plan.target.id===510106){
+        next.cards={...wallet.cards};
+        for(const id of item.cards)if(id){
+          const total=(next.cards[id]??0)+1;
+          if(!Number.isSafeInteger(total))throw Error("卡冊數量異常");
+          next.cards[id]=total;
+        }
+      }else if(item.cards.length>plan.target.sockets)throw Error("卡槽不相容");
       next.raidMaterials={...wallet.raidMaterials,[design]:stock-1};
     }else{
     const bag={...wallet.capsuleState?.bag};
