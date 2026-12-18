@@ -7,6 +7,42 @@ import assert from "node:assert/strict";
 const {chromium}=createRequire(import.meta.url)("playwright");
 const root=resolve(process.argv[2]);
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+async function audit(){
+ let c={...survivorPreviewCharacter("rogue"),id:"training-qa",level:265,stats:{str:60,agi:100,vit:80,int:120,dex:120,luk:1},equipped:{},inventory:[],upperJob:"abyss_chaser",priorJobLevel:70,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"rogue",highProgress:{thief:{level:50,skills:{}},rogue:{level:70,skills:{}}}};
+ for(const [key,r] of [["SC_AUTOSHADOWSPELL",10],["ABC_FROM_THE_ABYSS",5],["ABC_ABYSS_SQUARE",5],["ABC_ABYSS_FLAME",5],["ABC_ABYSS_SLAYER",10],["ABC_MAGIC_SWORD_M",10]]){
+   let next=learnJobSkill(survivorHighTree(c),c,key,r,true);
+   if(next)c=next;else console.log("QA skill",key,c.roSkills["ro_"+key.toLowerCase()]);
+ }
+ c.reproduceSkill=c.shadowSpellSkill="ro_wl_comet";
+ for(const [itemId,refine] of [[400980,20],[510192,20],[420323,0],[480175,13]]){
+  const slot=ua.find(x=>x.gear===Ae[itemId].slot&&!c.equipped[x.id]),uid="wear"+itemId;
+  c.inventory.push({uid,itemId,owner:c.id,refine,cards:Array(Ae[itemId].cardSlots).fill(null),quality:0,...([400980,510192].includes(itemId)?{equipmentGrade:"A"}:{})});c.equipped[slot.id]=uid;
+ }
+ svCoreTrainingEntry(c);document.getElementById("survivor-training-entry").click();
+ document.querySelector("#dummy-settings form").requestSubmit();
+ for(let i=0;i<500&&!document.getElementById("dummy-hud");i++)await new Promise(r=>setTimeout(r,40));
+ const room=svCoreTraining;room.paused=true;
+ for(const test of [0,1]){
+   survivorDummyStart(room,{Element:"Neutral",ElementLevel:1,Defense:test*400,MagicDefense:test*100,Res:test*400,Mres:test*400});
+   const g=room.game,e=g.enemies[0],s=g.stats,z=s.ext.renewalLoadout;
+   await g.world3d.whenReady();
+   console.log("QA ctx",JSON.stringify([g.basicAttack,g.loadout.survivorShadowSpell,g.loadout.survivorSupportRanks,g.weapons.map(w=>w.id),z.upperRanks,z.traits,z.skillWeapons?.skills,z.capsuleProcs,s.str,s.int,s.dex,s.luk,s.atk,s.matk,renewalEquippedWeaponStats(survivorWeaponRecords.get(510192),z.mainWeapon)]));
+   const rows={},orig=g.logDamage.bind(g),deal=g.damageEnemy.bind(g);
+   let h={};
+   g.damageEnemy=(t,n,hit)=>{const prev=h;h=hit;try{return deal(t,n,hit)}finally{h=prev}};
+   g.logDamage=(src,part,n,...rest)=>{
+    let k=[src,part,h.element,h.survivorTaiwanRatio,h.survivorTaiwanHits,+(e.capsuleMagicPoisonUntil>g.time),+(e.survivorCrystalUntil>g.time),window.inputs?.critical].join("/");
+    const a=rows[k]??={hits:0,min:Infinity,max:0,sum:0,one:n,params:window.inputs};
+    a.hits++;a.min=Math.min(a.min,n);a.max=Math.max(a.max,n);a.sum+=n;
+    return orig(src,part,n,...rest)
+   };
+   for(const w of g.weapons)if(w.id!==g.basicAttack)w.timer=1e8;
+   for(let i=0;i<18000;i++){g.tick(1/60);if(i%600===0)await new Promise(r=>requestAnimationFrame(r))}
+   console.log("QA result",JSON.stringify([test,g.time,g.state,e.hp,e.maxHp,[...g.dmgLog].map(([k,v])=>[k,[...v]])]));
+   for(const [k,a] of Object.entries(rows))console.log("QA row",JSON.stringify([test,k,a]));
+ }
+}
+
 async function capeProbe(){
  const p=await browser.newPage({locale:"zh-TW"});
  p.on("pageerror",e=>console.log("CAPE_ERROR",e.message));
@@ -15,12 +51,19 @@ async function capeProbe(){
   if(!path.startsWith(root+sep)||!existsSync(path))return route.abort();
   if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
   const src=readFileSync(path,"utf8")
+   .replace("const result=ctx.dualWield?twBasicHand(inputs):twPhysical(inputs);","window.inputs={...inputs};$&")
+   .replace("const result=twMagic({resist:", "const result=twMagic(window.inputs={resist:")
+   .replace("function survivorDamageAfterDefense(game,enemy,damage,hit){","$&window.inputs={generic:true};")
+
    .replace("if(anim)game.addFx(anim);return;", "if(anim){anim.capeKey=fx;game.addFx(anim)}return;")
    .replace('const effect = xt("str_thunderstorm", x, y, .7, 0);','$&if(effect)effect.capeKey="str_thunderstorm";');
-  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
+  await route.fulfill({contentType:"text/javascript",body:src+";window.audit="+audit.toString()+";\nwindow.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
  });
  await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
  await p.waitForSelector("#survivor-preview-panel",{timeout:90000});
+ p.on("console",m=>{if(m.text().startsWith("QA ")||m.type()==="error")console.log(m.text())});
+ await p.evaluate(()=>window.audit());
+ await p.close();return;
  for(const tier of [3,4,5,6,7,8]){
   const result=await p.evaluate(t=>window.capeTest(t),tier);
   console.log("CAPE_RESULT",JSON.stringify(result));
@@ -164,7 +207,7 @@ async function fight(tier){
 
 try{
  if(process.argv.includes("--offline")){
-   await capeProbe();
+   await capeProbe();await browser.close();process.exit(0);
    const {execFileSync}=await import("node:child_process");
    execFileSync(process.execPath,[process.argv[1],root,"--upper"],{stdio:"inherit"});
  }
@@ -176,7 +219,11 @@ try{
    const u=new URL(route.request().url()),path=resolve(root,"."+u.pathname);
    if(u.hostname!=="localhost"||!path.startsWith(root+sep)||!existsSync(path))return route.abort();
    if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
-   const src=readFileSync(path,"utf8"),start=src.lastIndexOf("LV().catch("),end=src.indexOf(";export{",start);
+   const src=readFileSync(path,"utf8")
+   .replace("const result=ctx.dualWield?twBasicHand(inputs):twPhysical(inputs);","window.inputs={...inputs};$&")
+   .replace("const result=twMagic({resist:", "const result=twMagic(window.inputs={resist:")
+   .replace("function survivorDamageAfterDefense(game,enemy,damage,hit){","$&window.inputs={generic:true};")
+,start=src.lastIndexOf("LV().catch("),end=src.indexOf(";export{",start);
    assert.ok(start>0&&end>start);
    const adapters=readFileSync(new URL("native-simulation-api.js",import.meta.url),"utf8").replaceAll("coffeeUseJob","svCoreUseJob");
    const client=(src.slice(0,start)+"Promise.resolve()"+src.slice(end))
