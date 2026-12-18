@@ -53,6 +53,10 @@ h3:before{content:"◆";color:#b58130;font-size:12px;margin-right:7px}p+p{margin
 <script>
 "use strict";
 const $=selector=>document.querySelector(selector),db=JSON.parse($('#data').textContent);
+for(const r of db.routes){
+ const base=Object.values(db.maps).find(m=>m.code===r.sourceId);
+ db.maps["raid-"+r.sourceId]={...base,name:r.name,region:"副本連戰",material:db.materials[r.material],finals:r.bosses.map(id=>({id,kind:"mvp"}))};
+}
 const labels={updates:'更新消息',maps:'地圖',mobs:'魔物',cards:'卡片',gear:'裝備',classes:'職業',skills:'技能',affinity:'屬性相剋',guide:'遊戲指南'};
 const elements=Object.keys(db.table[1]),el=k=>db.elements[k];
 db.affinity=Object.fromEntries([1,2,3,4].map(n=>[n,{name:'防禦屬性 Lv.'+n}]));
@@ -104,7 +108,7 @@ function where(k){return entries(db.maps).filter(([,m])=>m.normal.includes(k)||m
 function mapPage(r){
  return hero(r,r.region+' · 主力 Lv.'+r.mainLevel+' · '+range(r),r.code+'　地圖配置','<img class="scene '+(r.code.startsWith("moc_prydn")?"nightmare":"")+'" src="'+r.atlas+'" alt="區域小地圖">')+
  title('普通魔物')+grid(r.normal.map(k=>tile('mobs',k)))+
- title('終局首領')+'<p class="muted">出發前選擇一隻，戰鬥滿 10 分鐘後登場。MVP 會在角色附近出現。</p>'+grid(r.finals.map(f=>tile('mobs',f.id,kind[f.kind]+' · Lv.'+db.mobs[f.id].lv)))+
+ title('終局首領')+(r.material?'<p>10 分鐘後依序連戰，通關固定獲得 '+r.material+' × 1。</p>':'<p class="muted">出發前選擇一隻，戰鬥滿 10 分鐘後登場。MVP 會在角色附近出現。</p>')+grid(r.finals.map(f=>tile('mobs',f.id,kind[f.kind]+' · Lv.'+db.mobs[f.id].lv)))+
  title('本圖卡片')+grid([...new Set([...r.normal,...r.finals.map(f=>f.id)].flatMap(k=>db.mobs[k].drops.filter(d=>d.type==='cards').map(d=>d.key)))].map(k=>tile('cards',k)));
 }
 function mobPage(r){
@@ -190,7 +194,7 @@ const tabs=Object.keys(labels);
 const links=tabs.flatMap(t=>entries(db[t]).map(([k,r])=>{
  const group=r.region??r.slot??(t==='mobs'?el(r.element):t==='skills'?r.jobs.map(j=>db.classes[j].name):t==='classes'?(r.parent?'轉職職業':'初始職業'):'');
  const tags=t==='maps'?[r.band,...(r.finals.some(f=>f.kind==='mvp')?['有 MVP','MVP · '+r.band]:[]),group]:Array.isArray(group)?group:[group];
- const haystack=[r.name,r.from?'忽克連 LT 改造':r.capsule&&t==='gear'?'MVP 轉蛋機 自選頭獎':'',r.code,r.en,r.key,r.num,k,...tags,r.date,...Object.entries(r.sections??{}).flat(2),r.weaponType,r.gearLevel,r.race,...(r.desc??[])].join(' ').toLowerCase();
+ const haystack=[r.name,r.from?'忽克連 LT 改造':r.capsule&&t==='gear'?'MVP 轉蛋機 自選頭獎':'',r.material,r.code,r.en,r.key,r.num,k,...tags,r.date,...Object.entries(r.sections??{}).flat(2),r.weaponType,r.gearLevel,r.race,...(r.desc??[])].join(' ').toLowerCase();
  return {t,k,r,tags,haystack};
 }));
 function list(){

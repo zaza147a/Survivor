@@ -19,7 +19,11 @@ export class RenewalMvpScheduler {
       // can only start at contact. Preserve the original roll and event.
       const contact=(r.extra||r.key==="SM_BASH")&&r.state==="chase"&&context.state==="attack"&&context.contactOnly?.(r);
       const counter=["ASC_BREAKER","MG_FROSTDIVER","WZ_METEOR"].includes(r.key)&&r.state==="idle"&&r.condition==="longrangeattacked"&&context.state==="chase";
-      if (!contact&&!counter&&!approach&&r.state!==context.state&&r.state!=="any") return false;
+      // Some tower bosses have a 12-cell attack but a 9-cell idle spell.
+      // Accept these rows in range while still enforcing their original reactive gates.
+      const raidRange=context.raid&&(r.state==="idle"&&["WZ_METEOR","NPC_EVILLAND","NPC_BLOODDRAIN","AM_DEMONSTRATION","NPC_UNDEADATTACK"].includes(r.key)||
+        r.state==="chase"&&r.key==="NPC_POWERUP"&&context.state==="attack");
+      if (!raidRange&&!contact&&!counter&&!approach&&r.state!==context.state&&r.state!=="any") return false;
       if (r.condition==="attackpcge") return Number(r.conditionValue)===2&&context.playerAttacked===true;
       if (r.condition==="always") return true;
       if (r.condition==="myhpltmaxrate") return context.hpRate<Number(r.conditionValue)/100;

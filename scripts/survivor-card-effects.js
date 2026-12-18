@@ -62,6 +62,7 @@ function survivorResolveCard(card,c,host,equipped){
     }
     case 4669:case 4670:return result("bonus2 bMagicAddEle,Ele_"+(id===4669?"Wind":"Fire")+","+(r>=9?7:r>=7?5:3)+";");
     case 27335:return result(flat("Critical",div("agi",15)));
+    case 4556:return result(flat("Matk",50+5*r)+flat("FixedCastrate",-70));
     case 4399:return result(flat("Def",-30)+flat("Flee",-30));
     case 4526:return result(flat("Mdef",50));
     case 4528:return result(flat("MatkRate",2+Math.floor(r/2))+flat("MaxHPrate",-Math.floor(r/2)));
@@ -188,6 +189,7 @@ function survivorConfigureCardEffects(cards,s,skills,c){
   for(const {Id:id,Script:script} of cards){
     if(id===27017&&script.includes("Formless,15"))add("scrap",1);
     if([4154,4177,4188,4195,4206,4227,4271,4376,4389].includes(id))add(id,1);
+    if(id===300193||id===300192)skills.delay+=5;
     if(id===4403)skills.delay+=30;
     if(id===4421)add("longCrit",.15);
     if(id===27292&&c.stats?.vit>=120)skills.delay+=3;

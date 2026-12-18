@@ -1655,7 +1655,7 @@ function verifyStartingCombatAndMonsterStats() {
     const noSlot=[];
     const review=JSON.parse(readFileSync(new URL("./survivor-card-review.json",import.meta.url)));
     const catalogCards=Object.keys(manifest.cards).map(Number);
-    const collection=new Set([4010,4100,4134,4165,4167,4180,4274,4584,27162,27350,27352,27104,27180,4359,4361,4641,4663,4667,4648,4647,4650,27025,4603,4601,4534,4456,4592,27151,27305,27182,300078,300099,4697,27020,300100,4636,27106,27327,4556,31023,4610,31026,27321,300472]);
+    const collection=new Set([4010,4100,4134,4165,4167,4180,4274,4584,27162,27350,27352,27104,27180,4359,4361,4641,4663,4667,4648,4647,4650,27025,4603,4601,4534,4456,4592,27151,27305,27182,300078,300099,4697,27020,300100,4636,27106,27327,31023,4610,31026,27321,300472]);
     assert.deepEqual(new Set(Object.keys(review).filter(id=>review[id].collection).map(Number)),collection);
     const cheapWeapons=[600008,700008].map(id=>({id,quality:0}));
     for(const {id} of cheapWeapons){
@@ -4125,12 +4125,22 @@ function verifyExpeditionFinales() {
               assert.deepEqual(g.mvpsKilled,route.bosses.slice(0,i));
               assert.equal(g.bosses[0].def.id,id);
             }
+            // A headless run has no player to accept the level-up or chest dialog.
+            if(["levelup","reveal"].includes(g.state))g.state="playing";
             g.killEnemy(g.bosses[0]);
             assert.deepEqual(g.mvpsKilled,route.bosses.slice(0,i+1));
             g.tick(1/30);
             if(i+1<route.bosses.length)assert.ok(g.closeAt<0,id);
           }
-          assert.ok(g.closeAt>g.time);
+          if(["levelup","reveal"].includes(g.state)){g.state="playing";g.tick(1/30)}
+          assert.ok(g.closeAt>g.time,[g.state,g.nextBoss,g.enemies.filter(b=>b.def.boss&&!b.dead).map(b=>b.def.id)]);
+          assert.ok(route.bosses.every(id=>g.survivorRolls?.some(r=>r.counts[id]===1)),route.name+" missing roll");
+          const t={stage,time:g.time,source:options,rolls:g.survivorRolls,mvps:g.mvpsKilled,killsBy:Object.fromEntries(g.killsBy),classId:g.classDef.id};
+          const run=q.survivorOfflineRun(t);
+          const offline=q.survivorSettleMvpCards({id:"test"},run,{});
+          assert.equal(offline.mvpCapsules,route.bosses.length);
+          assert.equal(offline.raidMaterials[route.material],1+(run.raidDrops??[]).filter(id=>id===route.material).length);
+          if(["levelup","reveal"].includes(g.state))g.state="playing";
           g.time=g.closeAt;g.tick(1/30);
           assert.deepEqual(wins,[true]);
           const rewards=(win,mvps)=>q.survivorSettleMvpCards({id:"test"},{stage,win,mvps,cards:[]},{});

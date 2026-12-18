@@ -822,6 +822,7 @@ function survivorRenewalLoadout(character){
   const katarMastery=equipmentIds.some(id=>Number(id)===1285)?inheritedSkills(character).ro_as_katar??0:0;
   const statusRates=renewalCollectStatusRates(originalItems);
   const castHeal=renewalEquipmentCastHeal(originalItems);
+  if(cards.some(c=>c.Id===4556))castHeal.fixedCastRate=Math.min(.3,castHeal.fixedCastRate);
   const growth=renewalJobGrowth(character,survivorHpGrowth);
   const upperRanks=character.upperJob?inheritedSkills(character,survivorHighTree(character)):undefined;
   const prizeFx=capsuleGearEffects({...character,traits:traitAllocation(character).values,capsuleRanks:upperRanks,capsuleShadow:upperRanks?.ro_sc_autoshadowspell,capsuleGarment2:equipped.some(({slot,inst})=>slot==="garment"&&survivorOriginalEquipment[inst.itemId]?.ArmorLevel===2)},equipped,growth.traits);
@@ -2110,6 +2111,10 @@ function survivorCardLines(id){
     blocked_mvp_skills = blocked_mob_skills.union(extra["statusOnly"])
     for mid, rows in mvp_rows.items():
         for r in rows:
+            if mid in raid["rules"] and (r["condition"] in ("mystatuson","rudeattacked") or
+                    (r["condition"] in ("friendhpltmaxrate","myhpltmaxrate","skillused") and not int(r["conditionValue"] or 0))):
+                r["policy"] = "disabled-unavailable-condition"
+                continue
             profile = extra["profiles"].get(r["key"], {}).get(str(r["level"]))
             if profile and r["policy"].startswith("disabled") and r["condition"] != "rudeattacked" and not (
                     r["condition"] == "skillused" and not int(r["conditionValue"] or 0)):
@@ -2182,7 +2187,7 @@ function survivorOriginalMvpBrain(enemy){
       (r.key==="AL_INCAGI"?!(m.survivorMvpAgiUntil>game.time):m.hp<m.maxHp*(r.condition==="friendhpltmaxrate"?Number(r.conditionValue):100)/100&&(m.mobHeals??0)<3));
     const row=scheduler.choose(game.time,{
       blocked:enemy.busyUntil>game.time||enemy.castLockUntil>game.time||enemy.stopped(game.time),
-      hasTarget:!!target,state,hpRate:enemy.hp/enemy.maxHp,heal,warningSeconds:3,playerAttacked:enemy.survivorMvpEvents?.attacked,
+      raid:enemy.def.id.startsWith("raid_"),hasTarget:!!target,state,hpRate:enemy.hp/enemy.maxHp,heal,warningSeconds:3,playerAttacked:enemy.survivorMvpEvents?.attacked,
       contactOnly:r=>(r.extra?r.extra.range*32+enemy.def.radius:fixedMvpAttack(r.key,r.level).range*32)<=survivorMonsterRange(enemy),
       inRange:r=>r.target==="friend"?!!ally(r):r.extra?(r.extra.self||r.target==="friend"||distance<=r.extra.range*32+enemy.def.radius):r.target==="self"||r.key==="NPC_EARTHQUAKE"||r.key==="WZ_FIREPILLAR"||
         distance<=(fixedMvpAttack(r.key,r.level)?.range??mvpDirectWeaponSkill(r.key,r.level)?.range??mvpBoltSkill(r.key,r.level)?.range??(r.key.startsWith("MG_")||r.key.startsWith("WZ_")?9:0))*32,

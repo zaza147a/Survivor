@@ -863,6 +863,16 @@ try{
      await select.selectOption("all");
      const search=p.locator("#stg-search"),results=p.locator("#stg-list .stg-match");
      assert.ok(await p.locator("#solo-movement option[value=hunt]").count());
+     await select.selectOption("raid");
+     assert.equal(await results.count(),5);
+     await search.fill("參宿四靈魂");
+     assert.equal(await results.count(),1);
+     assert.equal(await p.locator("#stg-detail .stg-boss.mvp").count(),10);
+     await p.locator("#stg-go").click({timeout:3000});
+     assert.equal(await p.locator("#solo-expedition-source").getAttribute("data-raid",{timeout:3000}),"1");
+     assert.equal(await p.locator("#solo-expedition-final").inputValue(),"raid_20994");
+     assert.ok(await p.locator("#solo-expedition-final").isDisabled());
+     await p.evaluate(()=>qa.captain());
      await search.fill("不存在的魔物ZZ");
      assert.equal(await results.count(),0);
      assert.ok(await p.locator("#stg-go").isDisabled());

@@ -142,7 +142,8 @@ const news=JSON.parse(src.split('const g3=')[1].split(',hV=g3,pV=g3')[0]);
 assert.equal(news,["## "+latest.date+" — "+latest.name,...Object.entries(latest.sections).flatMap(
   ([title,lines])=>["### "+title,...lines.map(line=>"- "+line)])].join("\n"),"Latest game news must match Wiki");
 assert(readFileSync(resolve(root,"index.html"),"utf8").includes('href="./wiki.html#updates"'));
-const data={expeditionExpRate,updates,maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
+const {routes,materials}=JSON.parse(readFileSync(new URL("./survivor-raids.json",import.meta.url)));
+const data={routes,materials,expeditionExpRate,updates,maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
   base:Array.from({length:274},(_,i)=>baseCost(i+1,"dragon_knight")),
   curves:Object.fromEntries(["highFirst","highSecond","star_emperor","sky_emperor"].map(id=>[id,
     Array.from({length:jobCap(id)-1},(_,i)=>jobCost(i+1,id))])),
