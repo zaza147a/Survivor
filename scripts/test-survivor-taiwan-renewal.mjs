@@ -208,3 +208,33 @@ for(let rank=1;rank<=5;rank++){
 }
 assert.equal(twEdpModifiers(5,"dagger",false,0,1).weaponExtraRate,0);
 assert.equal(twEdpModifiers(5,"dagger",true,1,1).weaponExtraRate,.2);
+
+// Landgris compute-atk / compute-matk. Lv265, medium neutral, zero defenses,
+// +20 A dagger, +20 A crown, +13 cloak and charm. No target debuffs.
+const abcReference=[
+  ["ABC_FROM_THE_ABYSS", 9155.75, 78, 95, 5, 10135610, 15283310],
+  ["ABC_ABYSS_SQUARE", 15383.25, 78, 95, 10, 34061410, 51360600],
+  ["ABC_ABYSS_FLAME", 8758.25, 78, 120, 5, 10939170, 16494980],
+  ["WL_COMET", 15900, 78, 0, -10, 1805440, 2722390],
+  ["WL_HELLINFERNO", 3180, 78, 0, 1, 361089, 544479],
+  ["WL_HELLINFERNO", 4770, 8, 0, -3, 328509, 495459],
+  ["SO_EARTHGRAVE", 5644.5, 8, 0, -3, 388701, 586242],
+  ["SO_DIAMONDDUST", 5644.5, 8, 0, -5, 388700, 586240],
+  ["WL_CHAINLIGHTNING", 2920, 8, 0, 1, 201100, 303300],
+  ["WL_CHAINLIGHTNING", 2820, 8, 0, 1, 194213, 292913],
+  ["WL_CHAINLIGHTNING", 2720, 8, 0, 1, 187326, 282526],
+  ["WL_CHAINLIGHTNING", 2620, 8, 0, 1, 180439, 272139],
+  ["MG_THUNDERSTORM", 100, 8, 0, 5, 34435, 51935],
+  ["WZ_HEAVENDRIVE", 125, 8, 0, 5, 43040, 64915]
+];
+for(const [key,percent,attackElementRate,skillBonus,count,min,max] of abcReference){
+ const result=[285,855].map(weaponMatk=>twMagic({
+   statusMatk:337,weaponMatk,otherMatk:502,matkRate:47,smatk:135,raceRate:15,sizeRate:30,
+   targetElementRate:10,attackElementRate,skillRatio:Math.floor(percent)/100,skillBonus,
+   hits:Math.max(1,count),split:Math.max(1,-count)
+ }).damage);
+ assert.deepEqual(result,[min,max],key);
+}
+for(const [weaponAtk,critical,expected] of [[362,false,1395],[418,false,1501],[418,true,2131]]){
+ assert.equal(twPhysical({statusAtk:206,weaponAtk,size:8,patk:74,crate:2,critical}).damage,expected);
+}

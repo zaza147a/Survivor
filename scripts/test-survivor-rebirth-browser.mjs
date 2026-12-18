@@ -28,7 +28,7 @@ async function audit(){
    const g=room.game,e=g.enemies[0],s=g.stats,z=s.ext.renewalLoadout;
    await g.world3d.whenReady();
    window.boundary=test===3?0:test===4?.99999999:undefined;
-   if(test>=3)for(const k of ["capsuleMagicPoisonUntil","survivorCrystalUntil"])Object.defineProperty(e,k,{get:()=>0,set:()=>{}});
+   if(test>=3)for(const k of ["capsuleMagicPoisonUntil"])Object.defineProperty(e,k,{configurable:true,get:()=>undefined,set:()=>{}});
 
    console.log("QA ctx",JSON.stringify([g.basicAttack,g.loadout.survivorShadowSpell,g.loadout.survivorSupportRanks,g.weapons.map(w=>w.id),z.traitValues,z.affinityRates,z.damageRates,z.otherMatk,s.ext.upperMatk,z.traits,z.skillWeapons?.skills,z.capsuleProcs,s.str,s.int,s.dex,s.luk,s.atk,s.matk,renewalEquippedWeaponStats(survivorWeaponRecords.get(510192),z.mainWeapon)]));
    const rows={},orig=g.logDamage.bind(g),deal=g.damageEnemy.bind(g);
