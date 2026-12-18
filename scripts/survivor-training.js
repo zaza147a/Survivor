@@ -92,14 +92,20 @@ async function coffeeEnterTraining(c,target){
  const room=coffeeTraining={id:c.id,original:structuredClone(c),rewardSettings:{},speed:1,paused:true,events:{onBosses(){},onAnnounce(){},onLoot(){},onDrop(){},onGameOver(){},onLevelUp(){},onChest(){},onRoulette(){}}};
  const exit=async()=>{
    if(coffeeTraining!==room)return;
+   room.paused=true;
    if(room.tick)Es.ticker.remove(room.tick);
    if(room.escape)document.removeEventListener("keydown",room.escape,true);
-   room.hud?.remove();room.game?.destroy();room.game=null;coffeeTraining=null;ve("loading");survivorCloseMonsterInfo();
+   room.hud?.remove();
+   room.game?.destroy();
+   room.game=null;room.sheets=null;room.original=null;
+   coffeeTraining=null;
+   survivorPostTexture?.destroy(true);survivorPostTexture=null;
+   ve("loading");survivorCloseMonsterInfo();
    await os(room.id);
  };
  try{
    document.querySelector("#loading .loading-text").textContent="進入傷害測試區…";gt("loading");
-   Ws();Gt.hide();re.releaseScene(["endless",Hf]);re.parkMap(Hf);
+   Ws();Gt.hide();prepareTrainingAssets(re,Hf);
    const pet=Zn(c);
    [room.sheets]=await Promise.all([Ta(Cn(c),c.look,Qs(c)),re.loadMap("endless"),
      re.loadSheets([...new Set([...eW(coffeeTrainingScript()),"fx_angelwing","fx_angelfeather",...(pet?[Wo(oo(pet))]:[])])]),
@@ -120,7 +126,7 @@ async function coffeeEnterTraining(c,target){
    room.escape=e=>{if(e.key==="Escape"&&!room.paused){e.preventDefault();e.stopImmediatePropagation();void exit()}};
    document.addEventListener("keydown",room.escape,true);
    room.tick=ticker=>{
-     const g=room.game;if(room.paused||!g)return;
+     const g=room.game;if(coffeeTraining!==room||room.paused||!g)return;
      g.advance(ticker.deltaMS/1000);g.renderWorld();
      if(g.time<room.nextRead)return;
      room.nextRead=g.time+.25;

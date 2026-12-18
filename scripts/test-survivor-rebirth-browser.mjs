@@ -17,7 +17,7 @@ async function capeProbe(){
   const src=readFileSync(path,"utf8")
    .replace("if(anim)game.addFx(anim);return;", "if(anim){anim.capeKey=fx;game.addFx(anim)}return;")
    .replace('const effect = xt("str_thunderstorm", x, y, .7, 0);','$&if(effect)effect.capeKey="str_thunderstorm";');
-  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
+  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);sd([{...c,dev:true,starterGiven:true}]);window.beforeTraining=Es.ticker.count;prepareExpeditionAssets(re,Hf,'endless','test-expedition');svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.trainingExitState=()=>[svCoreTraining===null,Es.ticker.count-window.beforeTraining,re.maps.has('endless'),document.querySelectorAll('canvas.world3d').length,!!ce,!!survivorPostTexture];window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
  });
  await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
  await p.waitForSelector("#survivor-preview-panel",{timeout:90000});
@@ -74,6 +74,11 @@ async function capeProbe(){
  await p.waitForFunction(()=>window.probeTarget()[4]>0,null,{timeout:12000});
  await p.locator("#dummy-hud").getByText("離開").click();
  await p.waitForSelector("#dummy-hud",{state:"detached"});
+ await p.waitForFunction(()=>document.body.classList.contains("in-lobby"),null,{timeout:60000});
+ await p.waitForFunction(()=>window.trainingExitState()[0]);
+ const state=await p.evaluate(()=>window.trainingExitState());
+ console.log("DUMMY_EXIT",state);
+ assert.deepEqual(state,[true,0,false,1,true,false]);
  console.log("DUMMY_OK",n,hp,max);
  await p.close()
 }
@@ -580,6 +585,14 @@ try{
        const row=tree.jobs[c.emperor?"star_emperor":c.rebirthJob].skills.find(s=>s.key===key);
        return c.roSkills[row.id]??0;
      },
+     traitPreview(withCard){
+       const c={...survivorPreviewCharacter("rogue"),id,level:265,traits:{SPL:100},upperJob:"abyss_chaser",priorJobLevel:70,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"rogue",highProgress:{thief:{level:50,skills:{}},rogue:{level:70,skills:{}}},equipped:{acc1:"stone"},inventory:[{uid:"stone",owner:id,itemId:490704,refine:0,quality:0,cards:[withCard?27161:null]}]};
+       const ctx=K5(c).ext.renewalLoadout;
+       survivorTraitPanel(c,()=>{},ctx);
+       const rows=document.querySelectorAll("#cp-traits [data-trait]");
+       const row=document.querySelector("#cp-traits [data-trait=SPL]");
+       return [rows.length,row.querySelector(".trait-value").textContent,ctx.traitValues.SPL,traitAllocation(c).free,row.textContent];
+     },
      panel(){LG(id,{})},
      traits(){
        const c=read(),load=survivorRenewalLoadout(c);
@@ -751,6 +764,15 @@ try{
    assert.deepEqual(errors,[]);
    console.log("Cross-device start, 432 runs in one upload, stale claim rejected, original device restored");
  }else if(process.argv.includes("--offline")){
+   await open();
+   const [plain,boosted,removed]=await p.evaluate(()=>[false,true,false].map(v=>qa.traitPreview(v)));
+   console.log("TRAIT_PANEL",plain,boosted);
+   assert.deepEqual(removed,plain);
+   assert.equal(boosted[0],6);
+   assert.equal(boosted[2],plain[2]+5);
+   assert.equal(boosted[3],plain[3]);
+   assert.equal(boosted[1],"100 +"+(boosted[2]-100));
+   assert.ok(boosted[4].includes("合計 "+boosted[2]));
    for(const args of [[3999,1,4],[3999,2,4],[3999,3,4],[3999,3,3],[3999,3,5],[3999,3,-1]]){
      await open();
      const result=await p.evaluate(args=>qa.offline(...args),args);

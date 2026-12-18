@@ -253,9 +253,9 @@ function survivorHighSupport(game,weapon,skill,rank,aim){
   return true;
 }
 
-function survivorTraitPanel(c,save){
+function survivorTraitPanel(c,save,loadout){
   const {budget,free,values}=traitAllocation(c);
-  const total=renewalJobGrowth(c,survivorHpGrowth).traits;
+  const total=loadout.traitValues;
   const prev=document.getElementById("cp-traits");
   if(!budget){prev?.remove();return}
   const panel=prev??document.createElement("section");
@@ -266,25 +266,35 @@ function survivorTraitPanel(c,save){
   title.className="box-title";
   title.textContent=Ju(c)+" · 特性素質　剩餘 "+free+" / "+budget;
   const grid=document.createElement("div");
-  grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px;margin:8px 0";
+  grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:8px;margin:8px 0";
   const labels={POW:"威力 · 每點 ATK +5，每 3 點 P.ATK +1",STA:"體力 · 每點 RES +1，每 3 點另加 5",WIS:"智慧 · 每點 MRES +1，每 3 點另加 5",SPL:"咒語 · 每點 MATK +5，每 3 點 S.MATK +1",CON:"集中 · 每點 HIT、FLEE +2，每 5 點 P.ATK、S.MATK 各 +1",CRT:"創意 · 每點 H.Plus +1，每 3 點 C.RATE +1"};
   for(const key of traitKeys){
     const row=document.createElement("div");
     row.style.cssText="padding:8px;border:1px solid #c5d5f5;border-radius:10px;background:#f7f9ff";
     const name=document.createElement("strong");
-    name.textContent=key+"　"+values[key]+" / 110　含職業 "+total[key];
+    row.dataset.trait=key;
+    row.style.cssText+=";display:flex;flex-direction:column;min-width:0;font-variant-numeric:tabular-nums";
+    const base=values[key],bonus=total[key]-base,job=loadout.jobBonus?.[key.toLowerCase()]??0;
+    const signed=n=>n<0?String(n):"+"+n;
+    name.style.cssText="display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#17376e;font-size:15px";
+    name.innerHTML='<span>'+key+'</span><span class="trait-value" style="font-size:18px">'+base+' <span style="color:#225bcc">'+signed(bonus)+'</span></span><small style="margin-left:auto;border-radius:8px;padding:2px 6px;background:#e2ecff;color:#214e9b">合計 '+total[key]+'</small>';
+    const detail=document.createElement("small");
+    detail.style.cssText="color:#345588;margin-top:4px";
+    detail.textContent="配點 "+base+"/110 · 職業 "+signed(job)+" · 裝備與卡片 "+signed(bonus-job);
     const note=document.createElement("small");
     note.style.cssText="display:block;color:#475e8c;margin:4px 0";
     note.textContent=labels[key];
-    row.append(name,note);
+    const buttons=document.createElement("div");
+    buttons.style.cssText="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:auto";
+    row.append(name,detail,note,buttons);
     for(const delta of [-10,-1,1,10,110]){
       const button=document.createElement("button");
-      button.type="button";button.className="ro-btn small";button.style.cssText="padding:4px 7px;min-width:0;margin-right:3px";
+      button.type="button";button.className="ro-btn small";button.style.cssText="padding:4px 0;min-width:0";
       button.textContent=delta===110?"最大":delta>0?"+"+delta:String(delta);
       button.setAttribute("aria-label",key+" "+button.textContent);
       button.disabled=!adjustTrait(c,key,delta);
       button.onclick=()=>{const next=adjustTrait(c,key,delta);if(next)save(next)};
-      row.append(button);
+      buttons.append(button);
     }
     grid.append(row);
   }

@@ -34,6 +34,14 @@ export function enemyMultiplier(kind,difficulty,timeMultiplier=1){
 // releaseScene also discards every monster sheet and STR animation, even when
 // its map is in the keep list. Retain one expedition through retries and town.
 const retainedExpedition=new WeakMap();
+// Training replaces the expedition sheets even when both use the endless map.
+// Invalidate the retry cache so town entry releases the temporary scene.
+export function prepareTrainingAssets(manager,hub){
+  retainedExpedition.delete(manager);
+  manager.releaseScene(["endless",hub]);
+  manager.parkMap(hub);
+}
+
 export function prepareExpeditionAssets(manager,hub,map,sourceId){
   const last=retainedExpedition.get(manager);
   if(!map){

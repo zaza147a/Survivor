@@ -303,6 +303,15 @@ export function verifyCapsuleGear(q){
     for(const [id,rank,card] of items)wear(c,id,rank,card?[card]:[]);
     return q.K5(c).ext.renewalLoadout;
   }
+  {
+    const stone=combination([490704,0]),fairy=combination([490704,0,27161]);
+    assert.equal(fairy.traitValues.SPL-stone.traitValues.SPL,5);
+    assert.equal(fairy.traits.matk-stone.traits.matk,25);
+    assert.equal(fairy.affinityRates.magicDamageClass.all,15);
+    for(const element of ["fire","earth"])
+      assert.equal(fairy.affinityRates.magicAttackElement[element]- (stone.affinityRates.magicAttackElement[element]??0),20);
+    console.log("FOREST_FAIRY_OK");
+  }
   const ominous=combination([460114,0,27119]);
   assert.equal(ominous.affinityRates.resistRace.all,30);
   assert.equal(ominous.affinityRates.resistSize.all,25);

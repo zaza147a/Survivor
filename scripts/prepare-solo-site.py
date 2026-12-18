@@ -276,7 +276,7 @@ def prepare_client(client, ragx_items=None):
                   'import {mountParty} from "./survivor-party.mjs";let survivorParty,survivorCloud;\n'
                   'import * as survivorSaveApi from "./survivor-solo-card-controls.mjs";\n'
                   'const survivorCloudConfig=' + json.dumps(dict(url=cloud_url, key=cloud_key)) + ';\n' + source)
-    source = 'import {prepareExpeditionAssets,createTimedSoloExpedition,supportsTimedSoloExpedition,timedSoloMvpIds,readySourceMaps,sourceMapFinalCandidates,adaptSourceMapExpedition,pickSourceMonster,ordinaryMonsterGrowth} from "./survivor-expedition.mjs";\n' + source
+    source = 'import {prepareTrainingAssets,prepareExpeditionAssets,createTimedSoloExpedition,supportsTimedSoloExpedition,timedSoloMvpIds,readySourceMaps,sourceMapFinalCandidates,adaptSourceMapExpedition,pickSourceMonster,ordinaryMonsterGrowth} from "./survivor-expedition.mjs";\n' + source
     release = json.loads((ROOT / "scripts" / "survivor-region-release.json").read_text(encoding="utf-8"))
     source = "const survivorRegionCandidates=" + json.dumps(released_map_rows(release), ensure_ascii=False, separators=(",", ":")) + ";\n" + source
     source += """
@@ -1924,7 +1924,7 @@ const survivorPrimaryStatHelp={
     source = replace_once(source, 'this.body.innerHTML=`<div class="rs-grid">${n}</div>`', 'this.body.innerHTML=`<div class="rs-grid">${n}</div>`;survivorDetailPanel(this.body.firstElementChild,t)')
     start = source.index('const le=L(),Ge=T1(t),Pe=le.pierceChance+_E(Ge),Je=')
     end = source.index('const $t=bb(t);Se("cp-stats")', start)
-    source = source[:start] + 'survivorTraitPanel(t,values=>{t.traits=values;n();Ja()});const Je=survivorStatusRows(L());' + source[end:]
+    source = source[:start] + 'const traitStatus=L();survivorTraitPanel(t,values=>{t.traits=values;n();Ja()},traitStatus.ext.renewalLoadout);const Je=survivorStatusRows(traitStatus);' + source[end:]
     source = replace_once(source, 'for(const[h,m,f]of HL){const g=h==="Perforación",y=m(e)+(g?r:0),p=m(t)+(g?r:0);Math.abs(y)<1e-6&&Math.abs(p)<1e-6&&!(g&&l)||(c(h,y,p,f),g&&this.basicPierce(e,r,c))}',
                           'const total=new Map(survivorStatusRows(t,this)),before=new Map(survivorStatusRows(e));for(const[label,value]of total){const base=before.get(label)??value;if(Number.isFinite(base)&&Number.isFinite(value))c(label,base,value,Number.isInteger(base)&&Number.isInteger(value)?"int":"dec")}')
     # Apply after additive chest and skill damage so the artifact retains its value.

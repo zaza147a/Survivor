@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {firstJobs,secondParents,initialJobProgress,skillPoints,canSwitchJob,switchJob,inheritedSkills} from "./survivor-ro-job-progress.mjs";
-import {createExpedition,stageAt,enemyMultiplier,createTimedSoloExpedition,prepareExpeditionAssets} from "./survivor-expedition.mjs";
+import {createExpedition,stageAt,enemyMultiplier,createTimedSoloExpedition,prepareTrainingAssets,prepareExpeditionAssets} from "./survivor-expedition.mjs";
 import {rollRenewalDrops,mvpCardId,mvpCardMisses,settleMvpCards} from "./survivor-renewal-drops.mjs";
 const load=name=>JSON.parse(readFileSync(new URL(name,import.meta.url),"utf8"));
 const spawns=load("./survivor-renewal-spawns.json"), mobs=load("./survivor-renewal-monsters.json"), items=load("./survivor-renewal-drop-items.json");
@@ -129,6 +129,16 @@ test("retry and town reuse the last expedition, switching maps or losing a map r
  enter();
  prepareExpeditionAssets(manager,"town","forest","pay_fild10");
  assert.deepEqual(releases,[["sewer","town"],["sewer","town"],["forest","town"]]);
+});
+
+test("leaving training releases its map even after a retained expedition",()=>{
+ const released=[];
+ const manager={maps:new Map(),releaseScene:keep=>released.push(keep),parkMap(){}};
+ prepareExpeditionAssets(manager,"town","endless","sewer");
+ manager.maps.set("endless",{});
+ prepareTrainingAssets(manager,"town");
+ prepareExpeditionAssets(manager,"town");
+ assert.deepEqual(released.at(-1),["town"]);
 });
 
 test("junk converts to Zeny and original gear remains physical",()=>{

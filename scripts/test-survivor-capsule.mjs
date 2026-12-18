@@ -738,3 +738,50 @@ test("every LT has a numerical TW checkpoint, including non-gradable accessories
     }
   }
 });
+
+test("named card partners in available Taiwan capsule equipment descriptions",()=>{
+  const partners={
+    15367:[4363, 4141],
+    470187:[4123],
+    480242:[4366, 4568],
+    470120:[4342, 4332],
+    480149:[4430],
+    470095:[4168],
+    470129:[4441, 4435],
+    480306:[4596, 4589, 4594, 4595, 4588, 4593],
+    410254:[4112, 4148],
+    450356:[4386],
+    450358:[4386],
+    480452:[4145],
+    480453:[4145],
+    480454:[4430],
+    460077:[4250, 4254, 4207],
+    460078:[4250, 4254, 4207],
+    450385:[4363, 4141],
+    470283:[4342, 4332],
+    480482:[4366, 4568],
+    400710:[4262, 4232, 4258, 4330],
+    480522:[27292, 27296, 27295, 27177, 4596, 4589, 4594, 4595, 4588, 4593, 27176],
+    480526:[27362],
+    490704:[27362, 27161, 300145, 4576, 4577, 27125, 300294],
+    480601:[300294],
+    480602:[300294],
+    460114:[4494, 27119, 4305],
+    460115:[4494, 27119, 4305],
+    490818:[4372],
+    460132:[4128],
+    460133:[4128],
+    450537:[4342, 4332],
+    450538:[4342, 4332],
+    491101:[300474, 300366, 300447, 300467, 300468, 300473, 300223, 300368, 300449, 300220],
+  };
+  function effects(itemId,cards){
+    const traits={},owner={level:265,job:"alchemist",upperJob:"biolo",stats:{luk:100},capsuleGarment2:true};
+    const fx=capsuleGearEffects(owner,[{inst:{itemId,refine:14,equipmentGrade:"A",cards}}],traits);
+    return {traits,...fx};
+  }
+  for(const [id,cards] of Object.entries(partners)){
+    for(const card of cards)assert.notDeepEqual(effects(+id,[card]),effects(+id,[null]),id+" + "+card);
+  }
+  assert.deepEqual(effects(490704,[27161,27161]),effects(490704,[27161]));
+});
