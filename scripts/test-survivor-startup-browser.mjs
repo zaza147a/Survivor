@@ -14,6 +14,12 @@ const attempts=new Map();
 let broken,permanent=false;
 const server=createServer((req,res)=>{
   const path=new URL(req.url,"http://localhost").pathname;
+  if(/^\/qa-original\/(sprites|cards)\/[a-zA-Z0-9_]+\.png$/.test(path)){
+    const original=new URL("../client/assets/"+path.slice("/qa-original/".length),import.meta.url);
+    res.setHeader("Content-Type","image/png");
+    res.end(readFileSync(original));
+    return;
+  }
   const file=resolve(root,"."+(path==="/" ? "/index.html":path));
   if(!file.startsWith(root+sep)||!statSync(file,{throwIfNoEntry:false})?.isFile()){
     res.writeHead(404).end();return;
@@ -42,11 +48,12 @@ try{
   await page.goto("http://127.0.0.1:"+server.address().port+"/",{waitUntil:"domcontentloaded"});
   const ready=()=>page.locator("#sp-play.ready").waitFor({timeout:45000});
   await ready();
+  // Compare actual browser decoding against the source PNG, including alpha.
   const checkedArt=await page.evaluate(async()=>{
     const json=async p=>(await fetch("assets/"+p)).json();
     const manifest=await json("manifest.json");
     const samples=[];
-    for(const id of ["poring","morocc","raid_20994","raid_3073","npc_tower"]){
+    for(const id of ["poring","morocc_","raid_20994","raid_3073","npc_tower"]){
       const file=manifest.sprites[id],atlas=await json(file);
       samples.push([file.slice(0,file.lastIndexOf("/")+1)+atlas.image,atlas.imageSize]);
     }
@@ -55,6 +62,24 @@ try{
       const image=new Image();
       image.src="assets/"+path;
       await image.decode();
+      if(path.endsWith(".webp")){
+        const original=new Image();
+        original.src="qa-original/"+path.replace(/-[a-f0-9]{16}\.webp$/,".png");
+        await original.decode();
+        if(original.width!==image.width||original.height!==image.height)throw Error("Size "+path);
+        const canvas=document.createElement("canvas");
+        canvas.width=image.width;canvas.height=128;
+        const ctx=canvas.getContext("2d",{willReadFrequently:true});
+        function pixels(img,y){
+          ctx.clearRect(0,0,canvas.width,128);
+          ctx.drawImage(img,0,-y);
+          return new Uint32Array(ctx.getImageData(0,0,canvas.width,128).data.buffer);
+        }
+        for(let y=0;y<image.height;y+=128){
+          const a=pixels(original,y),b=pixels(image,y);
+          for(let i=0;i<a.length;i++)if(a[i]!==b[i])throw Error("Rendered pixel mismatch "+path+" at row "+(y+Math.floor(i/image.width)));
+        }
+      }
       if(!image.naturalWidth||size&&(size[0]!==image.naturalWidth||size[1]!==image.naturalHeight))throw Error(path);
     }
     return samples.map(([path])=>path);

@@ -1980,6 +1980,18 @@ function verifyStartingCombatAndMonsterStats() {
     const png = readFileSync(new URL(manifest.items[id].icon, prefix));
     assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
   }
+  function verifyCardArt(path){
+    const bytes=readFileSync(new URL(path,prefix));
+    if(path.endsWith(".webp")){
+      assert.equal(bytes.toString("ascii",0,4),"RIFF");
+      assert.equal(bytes.readUInt32LE(4)+8,bytes.length);
+      assert.equal(bytes.toString("ascii",8,16),"WEBPVP8L");
+      assert.equal(bytes[20],0x2f);
+    }else{
+      assert.ok(path.endsWith(".png"));
+      assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+    }
+  }
   const bossCards=JSON.parse(readFileSync(new URL("./survivor-open-region-boss-cards.json",import.meta.url),"utf8")).rows;
   for(const {id,nativeId,cards} of bossCards){
     pickups.length=0;
@@ -1988,8 +2000,7 @@ function verifyStartingCombatAndMonsterStats() {
       assert.ok(pickups.some(drop=>drop[0]==="card"&&drop[4]===card.id),nativeId+" card drop "+card.id);
       const art=manifest.cards[card.id];
       assert.ok(art?.image,nativeId+" card art "+card.id);
-      const png=readFileSync(new URL(art.image,prefix));
-      assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+      verifyCardArt(art.image);
     }
   }
   for (const [id, nativeId, card] of [[1191,"mimic",4205],[1032,"vorit",4107],
@@ -1999,8 +2010,7 @@ function verifyStartingCombatAndMonsterStats() {
     q.survivorDropMonsterLoot({dropPickup:(...drop)=>pickups.push(drop)}, {x:0,y:0,def:{id:nativeId}},
       catalog[id],()=>0);
     assert.ok(pickups.some(drop=>drop[0]==="card"&&drop[4]===card), nativeId);
-    assert.equal(readFileSync(new URL(manifest.cards[card].image,prefix)).subarray(0,8).toString("hex"),
-      "89504e470d0a1a0a");
+    verifyCardArt(manifest.cards[card].image);
   }
   assert.ok(q.survivorExpeditionBase(q.pt.geffen,"geffen").bosses.some(boss=>boss.id==="orc_lord"));
   assert.ok(!q.pt.geffen.bosses.some(boss=>boss.id==="orc_lord"));

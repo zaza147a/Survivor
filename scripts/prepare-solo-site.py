@@ -4723,10 +4723,32 @@ def pack_startup(client: Path):
     (root / pack).write_bytes(payload)
     method = (ROOT / "scripts/survivor-town-pack.inc").read_text(encoding="utf-8")
     method = method.replace("__PLAZA_FILE__", pack).replace("__PLAZA_SIZE__", str(len(payload))).replace("__PLAZA_INDEX__", json.dumps(index))
+    # Keep the town pack intact. Legacy map binary payloads use the same
+    # gzip decoding API as the newer terrain loader, with distinct cache URLs.
+    import gzip
+    saved = 0
+    for path in (root / "maps").glob("*/*.bin"):
+        if path.parent == plaza:
+            continue
+        raw = path.read_bytes()
+        packed = gzip.compress(raw, compresslevel=9, mtime=0)
+        if gzip.decompress(packed) != raw:
+            raise ValueError(f"Map binary mismatch: {path}")
+        path.with_suffix(".bin.pack").write_bytes(packed)
+        path.unlink()
+        saved += len(raw) - len(packed)
+    print("MAP_BYTES_SAVED", saved, flush=True)
+    source = replace_once(source, 'l.filter(m=>!!m).map(m=>n+m)}async warmMap',
+        'l.filter(m=>!!m).map(m=>e==="prontera_plaza"?n+m:this.mapFileURL(n+m))}'
+        'mapFileURL(url){return url.endsWith(".bin")?url+".pack":url}'
+        'async readMapFile(url){const target=this.mapFileURL(url),res=await fetch(target);'
+        'if(!res.ok)throw Error("Missing map file "+target);'
+        'return target===url?res:new Response(res.body.pipeThrough(new DecompressionStream("gzip")))}'
+        'async warmMap')
     start = source.index("async fetchMap(e){var o;")
     end = source.index("sheet(e){const a=this.sheets.get(e)", start)
     body = source[start:end].replace("fetch(", "read(").replace("si(", "texture(")
-    body = replace_once(body, "var o;", 'var o;const {read,texture}=e==="prontera_plaza"?await this.survivorPlaza():{read:fetch,texture:si};')
+    body = replace_once(body, "var o;", 'var o;const {read,texture}=e==="prontera_plaza"?await this.survivorPlaza():{read:url=>this.readMapFile(url),texture:si};')
     source = source[:start] + method + body + source[end:]
     terrain = (ROOT / "scripts/survivor-terrain.inc").read_text()
     source = replace_once(source, 'async fetchMap(e){var o;', 'async fetchMap(e){if(e.startsWith("terrain/")){' + terrain + '}var o;')
@@ -4810,6 +4832,14 @@ def main():
     subprocess.run(["node", str(ROOT / "scripts/prepare-skill-fx.mjs"), str(output / "assets")], check=True)
     pack_startup(output)
     version_browser_modules(output)
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        with subprocess.Popen(["tar", "--dereference", "--hard-dereference", "--directory",
+                               str(output), "-cf", "-", "--exclude=.git", "--exclude=.github", "."],
+                              stdout=subprocess.PIPE) as archive:
+            size = subprocess.check_output(["wc", "-c"], stdin=archive.stdout)
+            if archive.wait():
+                raise RuntimeError("Cannot measure Pages archive")
+            print("PAGES_TAR_BYTES", int(size), flush=True)
     files = [p.stat().st_size for p in output.rglob("*") if p.is_file()]
     print("PAGES_BYTES", sum(files), "files", len(files), "tar estimate",
           sum(512 + ((n + 511) // 512) * 512 for n in files), flush=True)
