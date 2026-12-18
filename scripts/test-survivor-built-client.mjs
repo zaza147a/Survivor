@@ -3110,7 +3110,7 @@ if(process.env.SURVIVOR_BUILT_SCOPE==="clear"){
   assert.ok(["smart","hunt"].includes(mode));
   q.setChestUi({preferences:{mode,autoCards:false,skillRules:{},chestRules:{},skillPriority:{},chestPriority:{}}});
   const results=[];
-  for(const map of Object.values(wiki.maps).sort((a,b)=>Number(b.code==="lhz_dun_n")-Number(a.code==="lhz_dun_n"))){
+  for(const map of Object.values(wiki.maps)){
     if(process.env.MAP_FILTER&&!new RegExp(process.env.MAP_FILTER).test(map.code))continue;
     const stage=Object.keys(q.pt).find(k=>wiki.maps[k+"-"+map.code]);
     const scene=q.pt[stage].map;

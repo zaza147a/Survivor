@@ -97,11 +97,12 @@ jobs:
           PY
       - name: Run scoped acceptance
         env:
+          QA_SELECTION: ${{ inputs.skills }}
           BROWSER_MODE: ${{ steps.scope.outputs.mode }}
           MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           scope=core
-          if [[ "$BROWSER_MODE" != none || "$MESSAGE" == *'[engine-all]'* ]]; then scope=full; fi
+          if [[ "$BROWSER_MODE" != none || "$QA_SELECTION" == integration || "$MESSAGE" == *'[engine-all]'* ]]; then scope=full; fi
           python3 scripts/run-survivor-acceptance.py --scope "$scope" --report survivor-acceptance.json
       - name: Verify upgrade from the published solo client
         if: contains(github.event.head_commit.message, '[save-upgrade]')
@@ -186,6 +187,9 @@ jobs:
         run: |
           git fetch --depth=1 origin Survivor
           git worktree add --detach /tmp/source FETCH_HEAD
+          echo "Testing save upgrade from $(git rev-parse FETCH_HEAD)"
+          git diff --check FETCH_HEAD HEAD
+          git diff --shortstat FETCH_HEAD HEAD
           python3 /tmp/source/scripts/prepare-solo-site.py --output /tmp/previous
           node scripts/test-survivor-upgrade.mjs /tmp/previous /tmp/current
       - if: matrix.suite == 'terrain'
