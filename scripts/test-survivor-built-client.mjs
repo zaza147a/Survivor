@@ -3057,16 +3057,16 @@ function verifyRunPaceAndEnemySwings(){
        assert.ok(e.survivorPendingCasts?.size,JSON.stringify([id,escape,e.x-game.player.x,e.attackCd,e.state,game.time,e.busyUntil,e.hiddenUntil,e.damage,e.dead,swings]));
        game.updateFxList(499);assert.equal(count,before,id);
        if(escape==="move")game.player.x+=40;
-       if(escape==="wall")game.walk.lineClear=()=>false;
+       if(escape==="wall")game.walk.impactClear=()=>false; // coarse lineClear still says clear
        if(escape==="range")game.player.x-=1;
        game.updateFxList(1);assert.equal(count,before,id+" "+escape);
-       game.walk.lineClear=()=>true;
+       game.walk.impactClear=()=>true;
      }
    }
    for(const [delta,los] of [[1,true],[0,false],[0,true],[-1,true]]){
      e.x=game.player.x+Math.max(1,reach+delta);e.y=game.player.y;
      e.attackCd=0;e.los=true;e.losAt=Infinity;
-     game.walk.lineClear=()=>los;
+     game.walk.impactClear=()=>los;
      const before=count;
      game.rebuildGrid();game.updateEnemies(0,0);
      if(m.Modes?.Mvp){
@@ -3183,6 +3183,7 @@ if(process.env.SURVIVOR_BUILT_SCOPE==="clear"){
   }
   if(process.argv[3])writeFileSync(process.argv[3],JSON.stringify(results));
   assert.ok(results.length&&results.every(r=>r.state==="over"&&typeof r.won==="boolean"));
+  if(process.env.SURVIVOR_AFK_MODE)assert.equal(new Set(results.map(r=>r.code)).size,25);
   if(process.env.CHECK_DAMAGE)assert.ok(results.every(r=>r.won));
   process.exit(0);
 }

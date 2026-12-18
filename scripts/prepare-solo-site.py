@@ -1552,7 +1552,7 @@ function survivorMonsterSwing(game,enemy){
        game.hiddenUntil>game.time||enemy.blindUntil>game.time||
        Math.hypot(p.x-x,p.y-y)>32||
        Math.hypot(p.x-enemy.x,p.y-enemy.y)>survivorMonsterRange(enemy)||
-       game.walk&&!game.walk.lineClear(enemy.x,enemy.y,p.x,p.y))return;
+       !survivorImpactClear(game,enemy.x,enemy.y,p.x,p.y))return;
     hit();
   });
 }

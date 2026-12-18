@@ -189,7 +189,7 @@ jobs:
           SURVIVOR_AFK_MODE: ${{ matrix.suite }}
           FULL_RUN: "1"
           CHECK_DAMAGE: "1"
-          MAP_FILTER: "^(niflheim|lasa_dun01|ein_d02_i)$"
+          MAP_FILTER: "^(niflheim|ice_dun03|pay_d03_i|ice_d03_i|gef_d01_i|ant_d02_i|rockmi1|lhz_dun03|lhz_dun04|lhz_dun_n|lasa_fild01|lasa_fild02|lasa_dun01|lasa_dun02|lasa_dun03|prt_q|dic_dun03|ein_d02_i|com_d02_i|prt_mz03_i|odin_past|gld_dun01_2|gld_dun02_2|gld_dun03_2|gld_dun04_2)$"
           SURVIVOR_BUILT_SCOPE: clear
         run: node scripts/test-survivor-built-client.mjs /tmp/current /tmp/afk.json
       - if: matrix.suite == 'mobile' || matrix.suite == 'persistence' || matrix.suite == 'render'
