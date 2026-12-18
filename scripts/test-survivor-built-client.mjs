@@ -2552,7 +2552,7 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  const load=q.yg(c);
  load.survivorAttackRanks={}; // Isolate the support channel from auto-equipped quest attacks.
  const ids=q.survivorHighData.jobs[c.emperor?"star_emperor":job].filter(r=>q.survivorAutomaticSupport(r.id)&&r.key!=="ST_FULLSTRIP");
- if(job==="monk")ids.push(q.survivorRenewal.blessing);
+ if(job==="monk")ids.push({id:"blessing",max:q.survivorRenewal.blessing.rank});
  if(upperJob==="sura")ids.push(q.survivorRenewal.ro_sr_raisingdragon);
  if(upperJob==="inquisitor")ids.push(q.survivorRenewal.ro_iq_firm_faith);
  if(upperJob==="biolo")ids.push(q.survivorRenewal.ro_bo_researchreport);
