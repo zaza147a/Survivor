@@ -312,9 +312,12 @@ function survivorRaidReductionLabel(m){
 }
 function survivorRaidFor(options){
   if(!options?.raid)return;
-  const raid=survivorRaids.find(r=>r.sourceId===options.sourceId&&r.bosses.at(-1)===options.finalId);
-  if(!raid)throw Error("無效的副本路線");
-  return raid;
+  const raid=survivorRaids.find(r=>r.sourceId===options.sourceId);
+  if(raid&&raid.bosses.at(-1)===options.finalId)return raid;
+  // Checkpoints from the first release use the old last boss as their route key.
+  if(raid?.previousCount&&options.finalId===raid.bosses[raid.previousCount-1])
+    return {...raid,bosses:raid.bosses.slice(0,raid.previousCount)};
+  throw Error("無效的副本路線");
 }
 function survivorMapSheets(region,options){
   if(!options?.sourceId)return [];
@@ -409,8 +412,8 @@ function survivorChooseWaveMonster(game,pool){
         mob["RaidDamageSource"] = "台服已核實" if confirmed is not None else (
             "資料庫明列，台服未核實" if original != 100 else "暫定，台服未核實")
 
-    source = replace_once(source,"cards:W.runCards,","cards:W.runCards,raidDrops:W.raidDrops,")
-    source = replace_once(source,"cards:a.runCards,","cards:a.runCards,raidDrops:a.raidDrops,")
+    source = replace_once(source,"cards:W.runCards,","cards:W.runCards,raidDrops:W.raidDrops,raidFinal:W.script?.survivorRaid?.bosses.at(-1),")
+    source = replace_once(source,"cards:a.runCards,","cards:a.runCards,raidDrops:a.raidDrops,raidFinal:a.script?.survivorRaid?.bosses.at(-1),")
     source = replace_once(source,"this.runCards=[...e.runCards]","this.survivorRolls=e.survivorRolls,this.raidDrops=e.raidDrops?.slice(),this.runCards=[...e.runCards]")
     source = "const survivorRaids=" + json.dumps(raid["routes"], ensure_ascii=False) + ",survivorRaidMaterials=" + json.dumps(raid["materials"], ensure_ascii=False) + ";\n" + source
     source = replace_once(source, 'if(t&&!s&&this.time-this.hostLag>=t.t){',

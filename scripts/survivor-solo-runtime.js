@@ -42,7 +42,9 @@ function survivorSettleMvpCards(character,result,wallet=Pt()){
   };
   for(const id of result.raidDrops??[])if(survivorRaidMaterials[id])gain(id);
   for(const route of survivorRaids){
-    if(result.win&&route.bosses.every(id=>defeated.has(id)))gain(route.material);
+    const legacy=route.previousCount&&result.raidFinal===route.bosses[route.previousCount-1];
+    const required=legacy?route.bosses.slice(0,route.previousCount):route.bosses;
+    if(result.win&&required.every(id=>defeated.has(id)))gain(route.material);
   }
   if(!bosses.length)return rewards;
   const {next,guaranteed}=settleMvpCards(wallet.mvpPity,bosses,result.cards);

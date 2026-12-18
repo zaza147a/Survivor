@@ -1892,12 +1892,12 @@ function survivorDispell(game,enemy,rank,random=Math.random){
   }
   return true;
 }
-function survivorStoneCurseTarget(game, enemy) {
+function survivorStoneCurseTarget(game, enemy, wide=false) {
   if (!survivorSageOrdinaryTarget(game, enemy) || survivorEnemyStatusImmune(enemy) || enemy.survivorStone || enemy.freezeUntil > game.time) return false;
   const original = survivorOriginalMonster(enemy);
   return !enemy.def.undead && original?.Race !== "Undead" &&
     survivorEnemyElementOverride(game, enemy, original)?.Element !== "Undead" &&
-    Math.hypot(enemy.x - game.player.x, enemy.y - game.player.y) <= 64 &&
+    (wide || Math.hypot(enemy.x - game.player.x, enemy.y - game.player.y) <= 64) &&
     (!game.walk?.lineClear || game.walk.lineClear(game.player.x, game.player.y, enemy.x, enemy.y));
 }
 
@@ -1915,7 +1915,7 @@ function survivorClearStone(game, enemy) {
 }
 
 function survivorStoneCurse(game, enemy, skill, rank, random, chance=(20+4*rank)/100) {
-  if (!survivorStoneCurseTarget(game, enemy)) return false;
+  if (!survivorStoneCurseTarget(game, enemy, skill.key==="NPC_WIDESTONE")) return false;
   const baseDelay = skill.duration / 1000;
   const outcome=survivorMonsterStatus(game,enemy,"stone",chance,baseDelay);
   if(random()>=outcome.chance)return true;

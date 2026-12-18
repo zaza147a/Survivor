@@ -157,3 +157,16 @@ test("Field MVP and regular cards use actual attack groups, levels and refine bo
     assert.equal(affinity(300443,r).damageElement.earth??0,r>=9?17:r>=7?10:0);
   }
 });
+
+test("Awakened root rolls once per spell and excludes distant, obstructed and immune enemies",()=>{
+  const cast=new Function("survivorSageOrdinaryTarget","survivorEnemyStatusImmune","survivorStoneCurse","survivorMonsterStatus",read("survivor-card-effects.js")+";return survivorRootSpells")(
+    (_,e)=>!e.dead,e=>e.immune,(_,e,spell)=>e.stone=spell.duration2,(_,e,k,p,t)=>({chance:p,duration:t}));
+  const enemies=[{x:160,y:160},{x:177,y:0},{x:32,y:0,immune:true},{x:0,y:-64}];
+  const game={player:{x:0,y:0},time:1,enemiesInRadius:()=>enemies,walk:{lineClear:(x,y,a,b)=>b>=0}};
+  cast(game,1,()=>.05);
+  assert.ok(enemies.every(e=>!e.stone&&!e.survivorSleepUntil&&!e.survivorCurseUntil));
+  cast(game,1,()=>.049);
+  assert.equal(enemies[0].stone,17000);
+  assert.equal(enemies[0].survivorSleepUntil,19);assert.equal(enemies[0].survivorCurseUntil,19);
+  assert.ok(enemies.slice(1).every(e=>!e.stone&&!e.survivorSleepUntil&&!e.survivorCurseUntil));
+});

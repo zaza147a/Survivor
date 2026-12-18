@@ -190,6 +190,7 @@ function survivorConfigureCardEffects(cards,s,skills,c){
   const has=id=>cards.some(row=>row.Id===id);
   const add=(key,value)=>s[key]=(s[key]??0)+value;
   for(const {Id:id,Script:script} of cards){
+    if(id===4604)add("corruptionRoot",1);
     if(id===27017&&script.includes("Formless,15"))add("scrap",1);
     if([4154,4177,4188,4195,4206,4227,4271,4376,4389].includes(id))add(id,1);
     if(id===300193||id===300192)skills.delay+=5;
@@ -281,6 +282,26 @@ function survivorCardOnHurt(game,enemy,damage,fixed,normal,ranged,kind,random=ge
     }
   }
 }
+// Awakening Corruption Root: three independent Lv.2 spells on short physical hits.
+// The proc belongs to the wearer, never the monster AI.
+function survivorRootSpells(game,count,random){
+  const half=5.5*32,{x,y}=game.player;
+  for(const status of ["stone","sleep","curse"]){
+    if(random()>=Math.min(1,count*.05))continue;
+    for(const target of game.enemiesInRadius(x,y,Math.SQRT2*half)){
+      if(Math.max(Math.abs(target.x-x),Math.abs(target.y-y))>=half||
+        !survivorSageOrdinaryTarget(game,target)||survivorEnemyStatusImmune(target)||
+        game.walk?.lineClear&&!game.walk.lineClear(x,y,target.x,target.y))continue;
+      if(status==="stone"){
+        survivorStoneCurse(game,target,{key:"NPC_WIDESTONE",duration:100,duration2:17000},2,random,1);
+        continue;
+      }
+      const outcome=survivorMonsterStatus(game,target,status,1,18);
+      const key=status==="sleep"?"survivorSleepUntil":"survivorCurseUntil";
+      if(random()<outcome.chance)target[key]=Math.max(target[key]??0,game.time+outcome.duration);
+    }
+  }
+}
 function survivorCardOnHit(game,enemy,hit,damage,random=ge){
   const s=game.stats?.ext?.renewalLoadout?.cardSpecial;
   if(!s||!(damage>0)||hit.final||hit.survivorSecondary||hit.survivorRightLanded===false||hit.survivorEquipmentProc)return;
@@ -294,6 +315,8 @@ function survivorCardOnHit(game,enemy,hit,damage,random=ge){
   }
   const basic=hit.src===game.basicAttack&&!hit.part;
   if(!basic&&hit.survivorAttackKind!=="weapon")return;
+  if(s.corruptionRoot&&(hit.survivorWeaponRange==="melee"||hit.survivorShortWeapon||basic&&!survivorPhysicalRanged(hit.src)))
+    survivorRootSpells(game,s.corruptionRoot,random);
   if(s[4367]&&game.hp>0&&random()<.05*s[4367])game.hp=Math.min(game.stats.maxHp,game.hp+Math.floor(.2*damage));
   if(s[4276]&&!survivorEnemyStatusImmune(enemy)){
     if(!enemy.def?.boss&&random()<s[4276]/10000)enemy.hp=Math.min(enemy.hp,1);

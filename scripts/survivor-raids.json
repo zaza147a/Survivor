@@ -26,14 +26,15 @@
         "raid_3659",
         "raid_2475",
         "raid_2476",
+        "raid_20387",
+        "raid_20893",
+        "raid_20892",
         "raid_3151",
         "raid_3150",
         "raid_20573",
-        "raid_20572",
-        "raid_20387",
-        "raid_20893",
-        "raid_20892"
-      ]
+        "raid_20572"
+      ],
+      "previousCount": 7
     },
     {
       "name": "海洋迷宮",
@@ -50,7 +51,8 @@
         "raid_2529",
         "raid_20891",
         "raid_22370"
-      ]
+      ],
+      "previousCount": 9
     },
     {
       "name": "機械研究所",
@@ -93,7 +95,8 @@
         "raid_21981",
         "raid_21982",
         "raid_22371"
-      ]
+      ],
+      "previousCount": 15
     }
   ],
   "materials": {
