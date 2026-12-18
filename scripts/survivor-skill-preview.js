@@ -370,7 +370,11 @@ async function survivorStartPreview(form, skills, reopen, visual=null) {
         const react = game.survivorPoisonReact;
         if (!react?.boost || react.until <= game.time) basicWeapon.timer = 1e8;
       }
-      game.advance(ticker.deltaMS * room.speed / 1000);
+      // Pixi caps deltaMS even on slow visible frames. Keep the fixed-step
+      // simulation running at the selected speed without banking hidden time.
+      if(document.hidden)return;
+      const seconds=Math.min(500,ticker.elapsedMS??ticker.deltaMS)/1000;
+      for(let i=0;i<room.speed;i++)game.advance(seconds);
       if(visual&&game.time>=(room.nextArt??0)){
         survivorShowArt(game,visual);
         room.nextArt=game.time+2.5;
