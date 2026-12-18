@@ -62,6 +62,35 @@ try{
   assert.deepEqual(errors,[]);
   console.log("Version retry and page reload passed");
   if(await page.locator("#cloud-guest").count()){
+    // Exercise the shipped HUD and dialog CSS without needing a live town account.
+    await page.evaluate(()=>{
+      document.body.classList.add("in-lobby");
+      for(const id of ["lobby-ui","lobby-prompt"])document.getElementById(id).classList.remove("hidden");
+      document.getElementById("lobby-prompt").textContent="與轉職天使對話";
+    });
+    for(const [width,height] of [[1366,768],[768,1024],[375,812],[320,568],[844,390],[568,320]]){
+      await page.setViewportSize({width,height});
+      await page.waitForTimeout(150);
+      const checked=await page.evaluate(()=>{
+        const byId=id=>document.getElementById(id);
+        const button=byId("sv-room-open"),dialog=byId("npc-dialog");
+        button.textContent="主城 · 123 人";
+        const b=button.getBoundingClientRect(),p=byId("lobby-prompt").getBoundingClientRect();
+        const label=document.querySelector("#lobby-place b").getBoundingClientRect();
+        const contains=(x,y)=>document.elementsFromPoint(x,y);
+        const x=b.left+b.width/2,y=b.top+b.height/2;
+        dialog.classList.remove("hidden");
+        const stack=contains(x,y),above=stack.indexOf(dialog)>=0&&stack.indexOf(dialog)<stack.indexOf(button);
+        dialog.classList.add("hidden");
+        return {visible:b.width>0&&b.left>=0&&b.right<=innerWidth&&contains(x,y).includes(button),
+          below:b.top>=label.bottom-1,clear:p.height>0&&b.bottom<p.top,above};
+      });
+      console.log("TOWN_LAYOUT",width,height,checked);
+      assert.deepEqual(checked,{visible:true,below:true,clear:true,above:true});
+    }
+    await page.setViewportSize({width:1280,height:720});
+    await page.reload({waitUntil:"domcontentloaded"});
+    await ready();
     const writes=[],reads=[];
     let row=null;
     await page.route("https://*.supabase.co/**",async route=>{

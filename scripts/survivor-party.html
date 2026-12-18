@@ -1,5 +1,5 @@
 <style>
-#sv-room-open{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:95}
+#sv-room-open{display:none;pointer-events:auto;white-space:nowrap;margin:4px auto 0;padding:5px 12px;min-height:32px;font-size:var(--fs-sm)}
 body.in-lobby #sv-room-open{display:block}
 #sv-room{color:#183459;background:#f3f7ff;border:1px solid #88a9e8;border-radius:16px;padding:16px;width:min(440px,90vw);max-height:85dvh;overflow:auto;box-sizing:border-box;font:15px/1.5 system-ui,sans-serif}
 #sv-room::backdrop{background:#09173699}
@@ -13,7 +13,6 @@ body.in-lobby #sv-room-open{display:block}
 #sr-note{color:#184994;font-weight:600}
 #sr-peer-offer{border-top:1px solid #cbdbf5;padding:10px 0}
 </style>
-<button type="button" class="ro-btn" id="sv-room-open">主城玩家</button>
 <dialog id="sv-room" aria-label="主城玩家與交易">
 <strong>普隆德拉 · 玩家與交易</strong>
 <button type="button" class="ro-btn small" style="float:right" id="sr-close">關閉</button>
