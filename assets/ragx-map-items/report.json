@@ -8978,5 +8978,25 @@
         100
       ]
     }
+  },
+  "1608": {
+    "item": {
+      "source": "data/texture/유저인터페이스/item/스태프.bmp",
+      "sourceSha256": "5e5067e677925b999a7a6d2639df474f9515052e9508b9cb2fddef89a69cf88e",
+      "sha256": "dd102272807a2fb130d7422f0ee395cb862556c329cdf7f91da3171bfe287856",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data/texture/유저인터페이스/collection/스태프.bmp",
+      "sourceSha256": "a72fa9a2810e6cd646491dd99408f5d44e0b71df138594399f746b061780c325",
+      "sha256": "47746f3ca88c5ec395e091ebb99ed07fd83e7119bd775ab99cd8d0c14364c33f",
+      "size": [
+        75,
+        100
+      ]
+    }
   }
 }

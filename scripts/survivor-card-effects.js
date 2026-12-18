@@ -34,7 +34,8 @@ function survivorResolveCard(card,c,host,equipped){
   const result=Script=>({...card,Script:Script+combo});
   const id=card.Id;
   switch(id){
-    // Pharaoh has no standalone effect here. The equipment set reads its ID.
+    // Set-only cards. Keep the original database scripts for reference.
+    case 4112: // Silence immunity is inactive.
     case 4148:return {...card,Script:""};
     case 300200:return result(magic("Water",10+2*r+(r>=15?10:0)));
     case 4480:return {...card,sealedDelay:r>=15?20:15,Script:""};

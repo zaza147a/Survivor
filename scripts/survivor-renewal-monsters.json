@@ -41809,6 +41809,80 @@
       "ClientAttackMotion": 96,
       "DamageMotion": 576,
       "Ai": 21
+    },
+    "1140": {
+      "Id": 1140,
+      "Level": 73,
+      "Hp": 3099,
+      "Sp": 1,
+      "BaseExp": 766,
+      "JobExp": 706,
+      "MvpExp": 0,
+      "Attack": 255,
+      "Attack2": 112,
+      "Defense": 66,
+      "MagicDefense": 43,
+      "Str": 66,
+      "Agi": 49,
+      "Vit": 21,
+      "Int": 40,
+      "Dex": 79,
+      "Luk": 25,
+      "Size": "Large",
+      "Race": "Demihuman",
+      "Element": "Fire",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Flame_Heart",
+          "Rate": 18
+        },
+        {
+          "Item": "Sacred_Masque",
+          "Rate": 2183
+        },
+        {
+          "Item": "Staff_",
+          "Rate": 5
+        },
+        {
+          "Item": "Mitten_Of_Presbyter",
+          "Rate": 1
+        },
+        {
+          "Item": "Blessed_Wand",
+          "Rate": 2
+        },
+        {
+          "Item": "Fire_Scroll_1_5",
+          "Rate": 50
+        },
+        {
+          "Item": "Book_Of_Devil",
+          "Rate": 10
+        },
+        {
+          "Item": "Marduk_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "MARDUK",
+      "Name": "Marduk",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 300,
+      "AttackDelay": 1540,
+      "AttackMotion": 840,
+      "ClientAttackMotion": 432,
+      "DamageMotion": 504,
+      "Ai": 19
     }
   }
 }

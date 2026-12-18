@@ -218,6 +218,20 @@ export function verifyCapsuleGear(q){
     return {effects,hp:stats.maxHp,atk:stats.atk,matk:stats.matk,def:stats.def};
   }
   const empty=visibleStats();
+  isolated.inventory[0].cards=[4112];
+  assert.deepEqual(visibleStats(),empty,"Marduk must not grant standalone immunity");
+  wear(isolated,410254,0,[null]);
+  for(const [top,mid,delay,rate] of [[4112,null,8,12],[4112,4112,8,12],[4112,4148,23,37],[4148,4112,23,37],[null,4112,8,12]]){
+    isolated.inventory[0].cards=[top];
+    isolated.inventory[1].cards=[mid];
+    const active=visibleStats().effects;
+    assert.equal(active.skillWeapons.delay,delay);
+    assert.equal(active.affinityRates.damageElement.all,rate);
+    assert.equal(active.affinityRates.magicDamageElement.all,rate);
+    assert.equal(Boolean(active.cardSpecial.intravision),[top,mid].includes(4148));
+  }
+  delete isolated.equipped.head_mid;
+  isolated.inventory.pop();
   isolated.inventory[0].cards=[4148];
   assert.deepEqual(visibleStats(),empty,"Pharaoh by itself must not change stats");
   wear(isolated,410254,0,[null]);

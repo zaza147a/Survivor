@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {renewalCardEffects,renewalCollectDamageRates,renewalEquipmentSkillDamageRate,renewalCollectAffinityRates,renewalWeaponKillHeal,renewalWeaponStatusHit} from "./survivor-renewal-stats.mjs";
 const read=name=>readFileSync(new URL(name,import.meta.url),"utf8");
+import {capsuleReaction} from "./survivor-capsule.mjs";
 const items=Object.fromEntries(["survivor-renewal-drop-items.json","survivor-legacy-cards.json"].flatMap(name=>Object.values(JSON.parse(read(name)).items)).map(v=>[v.Id,v]));
-const effects=new Function("survivorOriginalEquipment","survivorSkillTree","inheritedSkills","survivorEnemyStatusImmune","renewalWeaponStatusHit",read("survivor-card-effects.js")+
-  ";return {resolve:survivorResolveCard,configure:survivorConfigureCardEffects,tick:survivorCardTick,hurt:survivorCardOnHurt,hit:survivorCardOnHit}")(items,{jobs:{mage:{}}},c=>c.learned??{},e=>e.boss,renewalWeaponStatusHit);
+for(const {record} of JSON.parse(read("survivor-sealed-active.json")))items[record.Id]=record;
+const effects=new Function("capsuleReaction","survivorOriginalEquipment","survivorSkillTree","inheritedSkills","survivorEnemyStatusImmune","renewalWeaponStatusHit",read("survivor-card-effects.js")+
+  ";return {resolve:survivorResolveCard,configure:survivorConfigureCardEffects,tick:survivorCardTick,hurt:survivorCardOnHurt,hit:survivorCardOnHit}")(capsuleReaction,items,{jobs:{mage:{}}},c=>c.learned??{},e=>e.boss,renewalWeaponStatusHit);
 function resolve(id,refine=0,c={},itemId=700008,other=[]){
   const inst={itemId,refine,cards:[id,...other]};
   return effects.resolve(items[id],c,inst,[{inst,slot:"weapon"}]);
@@ -55,6 +57,16 @@ test("React only on allowed damage and preserve boss immunity",()=>{
   hurt({},.09);hurt({boss:true},.08);hurt({},0,"magic");assert.deepEqual(events,[]);
   hurt({},.089);assert.equal(events[0].stunChance,1);
   hurt({},.049);assert.equal(events[1],"heal");
+});
+test("Marduk is a normal Sphinx 3F drop with a set-only headgear card",()=>{
+  const data=name=>JSON.parse(read("survivor-"+name+".json"));
+  const id=data("renewal-monster-map").mapping.marduk;
+  assert.equal(id,1140);
+  const spawns=data("renewal-spawns").regions.sphinx.maps.in_sphinx3;
+  assert.equal(spawns.find(x=>x.id===id).count,65);
+  assert.equal(data("renewal-monsters").monsters[id].Drops.find(x=>x.Item===items[4112].AegisName).Rate,1);
+  assert.ok(data("region-release").cards.includes(4112));
+  assert.equal(resolve(4112).Script,"");
 });
 test("Every reviewed card resolves at low and high investment without non-finite values",()=>{
   for(const id of Object.keys(JSON.parse(read("survivor-card-review.json")))){

@@ -4430,6 +4430,13 @@
             "spawnType": "monster",
             "count": 5,
             "respawnMinMs": 0
+          },
+          {
+            "id": 1140,
+            "name": "Marduk",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000
           }
         ]
       }

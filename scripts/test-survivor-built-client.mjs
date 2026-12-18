@@ -1601,7 +1601,7 @@ function verifyStartingCombatAndMonsterStats() {
     // SP bonuses and gear destruction are excluded under Survivor rules.
     // Keep the original regression list unchanged. Non-static additions must
     // pass a skill-specific check or have an explicit unimplemented effect note.
-    const conditional=new Set([1226,1822,4335,27352,4148]); // Pharaoh requires the Morroc set tested by verifyCapsuleGear.
+    const conditional=new Set([1226,1822,4335,27352,4112,4148]); // Marduk and Pharaoh require the Morroc set tested by verifyCapsuleGear.
     assert.equal(q.survivorOriginalCards[27352].Script.trim(),"bonus bMaxSPrate,5;");
     assert.match(q.survivorOriginalEquipment[1226].Script,/^bonus bUnbreakableWeapon;/);
     for(const [item,key,rate] of [[q.survivorOriginalEquipment[1822],"MO_CHAINCOMBO",1.15],[q.survivorOriginalEquipment[1822],"MO_COMBOFINISH",1.2],[q.survivorOriginalCards[4335],"WZ_EARTHSPIKE",1.05]]){

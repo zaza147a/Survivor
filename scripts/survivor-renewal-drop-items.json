@@ -35304,6 +35304,95 @@
       "source": "item_db_etc.yml",
       "npcSell": 0,
       "category": "card"
+    },
+    "Staff_": {
+      "Id": 1608,
+      "AegisName": "Staff_",
+      "Name": "Staff",
+      "Type": "Weapon",
+      "SubType": "Staff",
+      "Buy": 9500,
+      "Weight": 400,
+      "Attack": 40,
+      "MagicAttack": 70,
+      "Range": 1,
+      "Slots": 3,
+      "Jobs": {
+        "Acolyte": true,
+        "Mage": true,
+        "Monk": true,
+        "Priest": true,
+        "Sage": true,
+        "SoulLinker": true,
+        "Wizard": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 2,
+      "EquipLevelMin": 12,
+      "Refineable": true,
+      "Script": "bonus bInt,2;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 4750,
+      "category": "equipment"
+    },
+    "Fire_Scroll_1_5": {
+      "Id": 691,
+      "AegisName": "Fire_Scroll_1_5",
+      "Name": "Level 5 Fire Bolt",
+      "Type": "DelayConsume",
+      "Buy": 2000,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "NoUse": {
+        "Sitting": true
+      },
+      "Script": "itemskill \"MG_FIREBOLT\",5;\n",
+      "source": "item_db_usable.yml",
+      "npcSell": 1000,
+      "category": "zeny"
+    },
+    "Book_Of_Devil": {
+      "Id": 642,
+      "AegisName": "Book_Of_Devil",
+      "Name": "Book of the Devil",
+      "Type": "Usable",
+      "Buy": 1800,
+      "Weight": 50,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "NoUse": {
+        "Sitting": true
+      },
+      "Script": "pet;\n",
+      "source": "item_db_usable.yml",
+      "npcSell": 900,
+      "category": "zeny"
+    },
+    "Marduk_Card": {
+      "Id": 4112,
+      "AegisName": "Marduk_Card",
+      "Name": "Marduk Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bResEff,Eff_Silence,10000;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
     }
   },
   "recoveryGroup": [

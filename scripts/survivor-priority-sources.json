@@ -3100,5 +3100,12 @@
     "name": "勤奮的兵蟻",
     "card": 300233,
     "slot": "shield"
+  },
+  {
+    "id": "marduk",
+    "mob": 1140,
+    "name": "馬爾杜克",
+    "card": 4112,
+    "slot": "headgear"
   }
 ]
