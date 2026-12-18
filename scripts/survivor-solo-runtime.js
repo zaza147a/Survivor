@@ -1111,7 +1111,7 @@ function survivorMapPicker(character,onChange){
   survivorDeparturePool=null;
   const all=We.map(stage=>stage.season?[]:survivorReadyMaps(stage.id));
   const rows=all.flat().filter(m=>!survivorAreas[m.id]?.hard);
-  const levels=new Map(rows.map(m=>[m,survivorMapLevel(m)]));
+  const levels=new Map(all.flat().map(m=>[m,survivorMapLevel(m)]));
   const select=va("stg-level");
   select.replaceChildren();
   const groups=new Map();

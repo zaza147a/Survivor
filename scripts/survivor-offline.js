@@ -13,8 +13,8 @@ function survivorRecordDrop(game,id){
 }
 
 // Only maps with no saleable ordinary drops. The built-client test audits this list.
-const survivorZenyMaps=new Set(["clock_01","jor_back3","jor_dun01","jor_dun02",
-  "jor_back4","jor_twice","jor_root3","mjo_wst01","jor_tmple1","jor_tmple2"]);
+const survivorZenyMaps=new Set(["jor_back3","jor_dun01","jor_dun02",
+  "jor_back4","jor_twice","jor_root3","jor_tmple1","jor_tmple2"]);
 function survivorMapZenyFloor(game,sourceId,seconds){
   if(!survivorZenyMaps.has(sourceId)||!Number.isFinite(seconds))return;
   // Gross income survives chest purchases and checkpoint restores.

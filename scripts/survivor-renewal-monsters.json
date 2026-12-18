@@ -52911,10 +52911,6 @@
           "Rate": 3500
         },
         {
-          "Item": "Witchs_White_Shirt",
-          "Rate": 3
-        },
-        {
           "Item": "Shadowdecon",
           "Rate": 25
         },
@@ -52971,6 +52967,12 @@
         13673,
         4007,
         7054
+      ],
+      "PendingEquipment": [
+        {
+          "Item": "Witchs_White_Shirt",
+          "Rate": 3
+        }
       ]
     },
     "20175": {
@@ -53013,10 +53015,6 @@
         {
           "Item": "Shadowdecon",
           "Rate": 35
-        },
-        {
-          "Item": "WitchsBroomStick",
-          "Rate": 3
         },
         {
           "Item": "Oridecon",
@@ -53067,6 +53065,12 @@
         18335,
         3088,
         5361
+      ],
+      "PendingEquipment": [
+        {
+          "Item": "WitchsBroomStick",
+          "Rate": 3
+        }
       ]
     },
     "20178": {

@@ -40709,35 +40709,6 @@
       "npcSell": 0,
       "category": "card"
     },
-    "Witchs_White_Shirt": {
-      "Id": 15282,
-      "AegisName": "Witchs_White_Shirt",
-      "Name": "Rabbit Pattern Shirt",
-      "Type": "Armor",
-      "Weight": 500,
-      "Defense": 10,
-      "Slots": 1,
-      "Jobs": {
-        "Acolyte": true,
-        "Mage": true,
-        "Monk": true,
-        "Priest": true,
-        "Sage": true,
-        "SoulLinker": true,
-        "Wizard": true
-      },
-      "Locations": {
-        "Armor": true
-      },
-      "ArmorLevel": 2,
-      "EquipLevelMin": 200,
-      "Refineable": true,
-      "Gradable": true,
-      "Script": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bSMatk,1+(.@r/2);\nbonus bSpl,1;\nbonus bMatk,5*.@r;\nif (.@r>=7) {\n   bonus bSMatk,2;\n   bonus bSpl,2;\n   if (.@r>=9) {\n      bonus bMaxHPrate,5;\n      bonus bMaxSPrate,5;\n      if (.@r>=11) {\n         bonus2 bMagicAtkEle,Ele_Ghost,35;\n         bonus2 bMagicAtkEle,Ele_Dark,35;\n      }\n   }\n}\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bSMatk,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus bSMatk,1;\n      bonus bSpl,3;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus2 bMagicAddEle,Ele_All,15;\n      }\n   }\n}\n",
-      "source": "item_db_equip.yml",
-      "npcSell": 0,
-      "category": "equipment"
-    },
     "Cute_Broom": {
       "Id": 25506,
       "AegisName": "Cute_Broom",
@@ -40766,35 +40737,6 @@
       "source": "item_db_etc.yml",
       "npcSell": 0,
       "category": "card"
-    },
-    "WitchsBroomStick": {
-      "Id": 26140,
-      "AegisName": "WitchsBroomStick",
-      "Name": "Witch's Broom",
-      "Type": "Weapon",
-      "SubType": "Staff",
-      "Weight": 300,
-      "Attack": 117,
-      "MagicAttack": 200,
-      "Range": 1,
-      "Slots": 2,
-      "Jobs": {
-        "Mage": true,
-        "Sage": true,
-        "SoulLinker": true,
-        "Wizard": true
-      },
-      "Locations": {
-        "Right_Hand": true
-      },
-      "WeaponLevel": 5,
-      "EquipLevelMin": 210,
-      "Refineable": true,
-      "Gradable": true,
-      "Script": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus bUnbreakableWeapon;\nbonus2 bMagicAddRace,RC_Formless,10;\nbonus3 bAutoSpellWhenHit,\"WZ_QUAGMIRE\",1,10;\nif (.@r>=7) {\n   bonus bVariableCastrate,-10;\n   bonus bMatk,35;\n   if (.@r>=9) {\n      bonus2 bMagicAddRace,RC_Formless,10;\n      if (.@r>=11) {\n         bonus bDelayrate,-10;\n      }\n   }\n}\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bSMatk,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus bSMatk,1;\n      bonus bSpl,3;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bVariableCastrate,-5;\n      }\n   }\n}\n",
-      "source": "item_db_equip.yml",
-      "npcSell": 0,
-      "category": "equipment"
     },
     "Jokers_Wild": {
       "Id": 25505,

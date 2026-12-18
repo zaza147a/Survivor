@@ -991,7 +991,7 @@ export function capsuleGearEffects(character,equipped,traits){
   if(frontier)merge(extra.skills??={},{ABC_ABYSS_FLAME:35,ABC_ABYSS_SQUARE:35});
   const ranks=character.capsuleRanks??{};
   const procs={
-    mineProcs,
+    mineProcs:mineProcs.length?mineProcs:null,
     charm:has(420323)?Math.max(2,ranks.ro_abc_from_the_abyss??0):0,
     frontierDagger:ref(510192)>=12&&ranks.ro_abc_from_the_abyss>=5,
     slayerBonus:frontier&&grade(510192)===4&&grade(400980)===4&&ref(510192)+ref(400980)>=24&&ranks.ro_abc_abyss_flame>=5?3*ref(510192):0,
@@ -1165,7 +1165,7 @@ function frontierGradeText(a){
  return '<li class="bon-capsule" style="white-space:normal">'+a.equipmentGrade+' 階 · '+lines.slice(0,n).join("。")+'</li>';
 }
 function survivorCapsuleDescription(id){
-  return (capsuleNotes[id]??"").split(/。|(?=〔)/).filter(Boolean).map(line=>
+  return (capsuleNotes[id]??survivorMineWeapons[id]?.desc??"").split(/。|(?=〔)/).filter(Boolean).map(line=>
     '<li class="bon-capsule" style="white-space:normal;overflow-wrap:anywhere;color:'+(line.startsWith("〔")?"#86613f":"#244785")+'">'+Tc(line)+'</li>').join("");
 }
 const capsuleGrades=["","D","C","B","A"];

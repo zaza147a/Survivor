@@ -674,7 +674,7 @@ function survivorUnavailableGear(def,character){
   if(row?.Jobs?.Summoner||row?.Jobs?.Spirit_Handler)return "需召喚師系（尚未開放）";
   if(survivorMineWeapons[def.id]){
     if(row.Jobs?.SuperNovice||row.Jobs?.KagerouOboro||row.Jobs?.Rebellion&&!row.Jobs?.Gunslinger)return "需對應職業（尚未開放）";
-    if(row.WeaponLevel===5&&!character.emperor&&!character.upperJob)return "需四轉職業";
+    if(row.WeaponLevel===5&&!Object.values(survivorUpperData).some(s=>s.tier===4&&s.owner===character.upperJob))return "需四轉職業";
   }
   if([1148,2521,5119,5125,500007].includes(def.id))return "需初學者系（尚未開放）";
 }
@@ -2481,7 +2481,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, '[...((O=Ae[s.id])==null?void 0:O.bonuses)??[],...ng(s.id,s.tier),...Vv(s.affixes)]', 'Vv(s.affixes)')
     # Inventory and hover cards share Ri with combat. The title already includes +N.
     source = replace_section(source, 'const e=wn(Ri({...a,affixes:[]}))', 'for(const s of a.cards)',
-                             'const e=[];if(capsuleNotes[a.itemId])e.push(survivorCapsuleDescription(a.itemId));if([400980,510192].includes(a.itemId)&&["A","B","C","D"].includes(a.equipmentGrade))e.push(frontierGradeText(a));else if(["A","B","C","D"].includes(a.equipmentGrade))e.push("<li>評級 "+a.equipmentGrade+"</li>");for(const bonus of Ri(a))e.push(`<li class="bon-affix">✧ ${Tc(bonus.text(1))}</li>`);')
+                             'const e=[];if(capsuleNotes[a.itemId]||survivorMineWeapons[a.itemId])e.push(survivorCapsuleDescription(a.itemId));if([400980,510192].includes(a.itemId)&&["A","B","C","D"].includes(a.equipmentGrade))e.push(frontierGradeText(a));else if(["A","B","C","D"].includes(a.equipmentGrade))e.push("<li>評級 "+a.equipmentGrade+"</li>");for(const bonus of Ri(a))e.push(`<li class="bon-affix">✧ ${Tc(bonus.text(1))}</li>`);')
     source = replace_once(source, ',o=[a.refine?d("Refinado +{n}: ×{m}",{n:a.refine,m:Qe(ed(a.refine),2)}):""].filter(Boolean)', '')
     source = replace_once(source, '${o.length?`<div class="muted">${o.join(" · ")}</div>`:""}', '')
     # Retire unused gear-score calculations and the old refine multiplier itself.
@@ -3591,7 +3591,7 @@ try{
     source = replace_once(source, "function survivorRenewalStats(game, stats) {", "function survivorRenewalStats(game, stats) { capsuleApplyBuffs(game,stats);capsuleProcStats(game,stats,traitBonuses);")
     source += "\nconst baseGear=" + json.dumps(prizes,ensure_ascii=False) + ";\n"
     source += "const ltGear=" + json.dumps(lt_gear,ensure_ascii=False) + ";\n"
-    source += "const capsuleNotes=" + json.dumps({k:v[0] for k,v in capsule_info.items()} | {k:v["desc"] for k,v in MINE_WEAPONS.items()},ensure_ascii=False) + ";\n"
+    source += "const capsuleNotes=" + json.dumps({k:v[0] for k,v in capsule_info.items()},ensure_ascii=False) + ";\n"
     source = replace_once(source, 'if(enemy.newPoison===12717)stats.flee-=', 'if(enemy.gospelDef>game.time)stats.hardDef=0;if(enemy.gospelFlee>game.time)stats.flee=0;if(enemy.newPoison===12717)stats.flee-=')
     source = replace_once(source, 'if(s.kind==="highSupport")return !s.key.endsWith("STANCE")', 'if(s.kind==="highSupport")return s.key!=="PA_GOSPEL"&&!s.key.endsWith("STANCE")')
     # Reveal ordinary concealment to this solo player without touching boss phase timers.

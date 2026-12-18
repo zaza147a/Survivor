@@ -1396,6 +1396,17 @@ function verifyStartingCombatAndMonsterStats() {
       q.survivorDropMonsterLoot({dropPickup:(...drop)=>pickups.push(drop)},
         {x:0,y:0,def:{id:nativeId}},original,()=>0);
       available=new Set(pickups.filter(drop=>drop[0]==="card").map(drop=>drop[4]));
+      if(original.MineWeapons){
+        for(const [i,key] of original.MineWeapons.entries()){
+          let roll=0;
+          const rng=()=>[0,(i+.5)/original.MineWeapons.length][roll++]??.999999;
+          const picked=[];
+          q.survivorDropMonsterLoot({dropPickup:(...d)=>picked.push(d)},{x:0,y:0,def:{id:nativeId}},original,rng);
+          assert.deepEqual(picked.filter(d=>d[0]==="loot").map(d=>d[4]),[key]);
+          pickups.push(...picked);
+          equipmentSources.set(key,new Set([nativeId]));
+        }
+      }
       assert.deepEqual(new Set(q.survivorDropPreview(nativeId).equipment),new Set(pickups.filter(d=>d[0]==="loot").map(d=>d[4])),nativeId);
       for (const drop of [...original.Drops,...original.MvpDrops]) {
         const item = items[drop.Item];
