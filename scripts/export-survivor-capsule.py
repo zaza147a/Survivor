@@ -123,7 +123,7 @@ def interim(key):
         "ring":"490097:ecb65d 32243:9c67c3 490804:6cd0c7 490669:425ac2",
         "gem":"490704:7c66df 491101:ed6846 1001256:55ccd2",
         "ear":"410213:af1633 410216:613baf",
-        "star":"19393:4b9ada 420199:da5051"}
+        "star":"19393:4b9ada 420199:da5051 420323:d56bab"}
     kind,index,tone=next((kind,i,p.split(':')[1]) for kind,rows in schemes.items()
                         for i,p in enumerate(rows.split()) if p.startswith(key+':'))
     im=Image.new('RGBA',(24,24));draw=ImageDraw.Draw(im)

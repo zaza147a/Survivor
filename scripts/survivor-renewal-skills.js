@@ -1467,6 +1467,7 @@ async function survivorPreloadCombatEffects(loadout){
     ...Object.keys(loadout.survivorAttackRanks ?? {}),
     ...Object.keys(loadout.survivorSupportRanks ?? {}),
   ]));
+  if(loadout.survivorShadowArt)for(const id of ["str_abc_from_the_abyss_0","str_abc_from_the_abyss_4","str_abc_abyss_flame_0"])assets.add(id);
   if(loadout.survivorCapeFx)for(const id of ["str_thunderstorm","fx_grounddrift","str_wl_hellinferno_0","str_wl_hellinferno_1","str_wl_chainlightning_1","str_new_earthgrave","str_new_diamonddust"])assets.add(id);
   if(loadout.survivorSupportRanks?.ro_abc_from_the_abyss)assets.add("str_abc_abyss_square_0");
   if(assets.has("str_abc_abyss_square_0"))assets.add("str_abc_abyss_square_1");

@@ -441,11 +441,25 @@ function upperSpendAbyssOrb(g,rank,random=ge){
  pool.count--;
  return true;
 }
+function upperFrontierProc(g,e,gear,proc,random=ge){
+ if(gear?.frontierDagger&&random()<.08){
+  if(g.fxRoom?.())coffeePlayImpact(g,e,"str_abc_from_the_abyss_0");
+  upperSummon(g,"ABC_FROM_THE_ABYSS",5,proc);
+ }
+ if(gear?.slayerBonus&&g.shadowSlayerUntil>g.time&&random()<.08){
+  const id="ro_abc_abyss_flame",s=survivorRenewal[id];
+  const w=g.weapons.find(w=>w.id===id)??{id,mod:()=>({})};
+  const radius=survivorRenewalValue(s.area,5)*32*survivorAreaScale(g,w);
+  if(g.fxRoom?.())coffeePlayImpact(g,e,"str_abc_abyss_flame_0");
+  upperStrike(g,w,s,5,g.enemiesInRadius(e.x,e.y,radius),{x:e.x,y:e.y},radius,e);
+ }
+}
 function upperFollowUp(g,e,h,damage){
  survivorDeadlyPoison(g,e,h,damage);
  if(g.loadout?.survivorConsumables)survivorItemHit(g,e,h,damage);
- const x=g.stats.ext?.upper;
- if(!x||h.src!==g.basicAttack||h.part||h.final||h.survivorSecondary||!(damage>0))return;
+ const x=g.stats.ext?.upper??{};
+ const gear=g.stats.ext?.renewalLoadout?.capsuleProcs;
+ if((!g.stats.ext?.upper&&!gear?.frontierDagger)||h.src!==g.basicAttack||h.part||h.final||h.survivorSecondary||!(damage>0))return;
  g.upperNext=false;
  const ranged=survivorPhysicalRanged(h.src),wind=e.upperEffects?.WH_WIND_SIGN;
  if(ranged&&wind?.until>g.time&&g.charExp&&ge()*100<[0,14,20,26,32,40][wind.r])g.charExp.upperAP=Math.min(200,survivorAP(g)+1);
@@ -458,6 +472,7 @@ function upperFollowUp(g,e,h,damage){
   for(const t of targets)if(!t.dead&&!t.removed&&(t===e||!g.walk?.lineClear||g.walk.lineClear(e.x,e.y,t.x,t.y)))g.damageEnemy(t,value,{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:!!numbers,element,survivorAttackKind:magic?"magic":"weapon",survivorSecondary:true,
     ...(key==="ABC_FROM_THE_ABYSS"?survivorMagicComponents(ratio/100):{})});
  };
+ if(!ranged&&h.survivorRightLanded!==false&&!h.survivorEquipmentProc&&!h.survivorFireExtra)upperFrontierProc(g,e,gear,proc);
  survivorShadowProc(g,e,h,damage);
  if(x.breeze&&g.stats.ext.renewalLoadout.weaponType==="Bow"){
   const n=ge()*100;
@@ -846,6 +861,7 @@ function survivorUpperCast(g,w,s,aim){
    }
   }
  }
+ if(k==="ABC_ABYSS_SLAYER"&&g.stats.ext?.renewalLoadout?.capsuleProcs?.slayerBonus)g.shadowSlayerUntil=g.time+150;
  if(k==="IQ_MASSIVE_F_BLASTER")g.massiveFlameUntil=g.time+upperDuration(s,r);
  // Charge once per successful release, including multi-hit and multi-target casts.
  if(g.charExp&&!g.survivorPermanentSkills?.has(s.id)&&(s.cost||s.gain))g.charExp.upperAP=Math.min(200,survivorAP(g)-survivorRenewalValue(s.cost,r)+survivorRenewalValue(s.gain,r)+(windhawkFields.has(k)&&windhawkMastery(g)>=3?1:0));

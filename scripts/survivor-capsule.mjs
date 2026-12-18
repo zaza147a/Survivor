@@ -128,7 +128,9 @@ export function capsuleLifeTick(game){
 
 // Return modifiers in the same units as the Renewal loadout. Resolve set
 // membership before iterating so that equipment slot order cannot change it.
+// Existing graded equipment only. Never infer grade from rarity or refine.
 export function capsuleGearEffects(character,equipped,traits){
+  const grade=id=>["","D","C","B","A"].indexOf(equipped.find(e=>e.inst.itemId===id)?.inst.equipmentGrade??"");
   const worn=new Map(equipped.map(({inst})=>[inst.itemId,inst.refine??0]));
   const has=id=>worn.has(id), ref=id=>worn.get(id)??0;
   const flat={},rates={},affinity={},stats={},special={},extra={};
@@ -153,6 +155,27 @@ export function capsuleGearEffects(character,equipped,traits){
     const delay=n=>add(extra,"delay",n),hp=n=>add(extra,"hpRate",n),fixed=n=>add(extra,"fixed",n);
     const speed=n=>add(flat,"aspdRate",n),crit=n=>add(rates,"criticalDamage",n);
     switch(id){
+      case 420323:
+        speed(10);add(flat,"aspdFlat",1);pct(0,3);add(traits,"SPL",3);break;
+      case 400980:{
+        const g=grade(id);
+        pct(0,y*4);atk(0,at(12,50));add(flat,"aspdFlat",at(12,2));
+        merge(extra.skills??={},{ABC_FROM_THE_ABYSS:z*5,ABC_ABYSS_FLAME:z*5});
+        magic(at(7,10)+at(12,15)+(g>=3?10:0),"neutral fire");
+        add(special,"smatk",at(9,7)+(g>=1?5:0));
+        group("magicDamageRace",at(9,15));
+        if(g>=2){hp(5);add(extra,"spRate",5)}
+        if(g>=4)group("magicDamageSize",15);
+        break;
+      }
+      case 510192:{
+        const g=grade(id);
+        atk(0,25*x);pct(0,x);
+        add(special,"smatk",5+at(9,7)+(g>=1?7:0)+(g>=4?3*x:0));
+        magic(at(9,15)+(g>=1?10:0)+(g>=3?10:0),"neutral fire");
+        add(extra.skills??={},"ABC_FROM_THE_ABYSS",5+5*y+at(11,25)+(g>=2?10:0));
+        break;
+      }
       case 410254:{
         const shared=2*(floor(v/8)+floor(d/8));
         atk(shared+5*floor(s/8)+3*floor(a/8),shared+5*floor(i/8)+3*floor(l/8));break;
@@ -546,7 +569,13 @@ export function capsuleGearEffects(character,equipped,traits){
   const ifrit=has(480149)&&card(4430);
   if(ifrit)add(extra.cooldowns??={},"MO_EXPLOSIONSPIRITS",20000);
   if(has(460114))add(extra.cooldowns??={},"AL_DECAGI",15000);
+  const frontier=has(510192)&&has(400980);
+  if(frontier)merge(extra.skills??={},{ABC_ABYSS_FLAME:35,ABC_ABYSS_SQUARE:35});
+  const ranks=character.capsuleRanks??{};
   const procs={
+    charm:has(420323)?Math.max(2,ranks.ro_abc_from_the_abyss??0):0,
+    frontierDagger:ref(510192)>=12&&ranks.ro_abc_from_the_abyss>=5,
+    slayerBonus:frontier&&grade(510192)===4&&grade(400980)===4&&ref(510192)+ref(400980)>=24&&ranks.ro_abc_abyss_flame>=5?3*ref(510192):0,
     flask:has(460030)&&has(470120)&&ref(460030)+ref(470120)>=23&&["genetic","biolo"].includes(character.upperJob),
     wind:ref(480242)>=12&&card(4568),
     shadow:character.capsuleShadow===10&&ref(480175)>=9?ref(480175):0,
@@ -590,6 +619,16 @@ export function capsuleOnHit(game,hit,damage,random){
   const weapon=hit.survivorAttackKind==="weapon"||(!hit.survivorAttackKind&&hit.src===game.basicAttack&&!hit.part);
   const magic=hit.survivorAttackKind==="magic";
   let refresh=false;
+  if(fx.charm&&weapon&&!hit.survivorFireExtra&&random()<.10){
+    const s=survivorRenewal.ro_abc_from_the_abyss;
+    if(!upperActive(game,s.key)){
+      survivorSetRenewalBuff(game,s.id,upperDuration(s,fx.charm),stats=>survivorUpperApply(stats,s,fx.charm));
+    }else if(!game.survivorPermanentSkills?.has(s.id)){
+      survivorSetRenewalBuff(game,s.id,upperDuration(s,fx.charm),stats=>survivorUpperApply(stats,s,fx.charm));
+    }
+    game.abyssPool={count:5,next:game.time+3-.5*fx.charm};
+    if(game.fxRoom?.())coffeePlayImpact(game,game.player,"str_abc_from_the_abyss_4");
+  }
   if(fx.wind&&magic&&random()<.01){
     if(game.fxRoom?.())coffeePlayImpact(game,game.player,survivorSkillFx.wind);
     game.capsuleWind={x:game.player.x,y:game.player.y,end:game.time+180};
@@ -669,6 +708,11 @@ function capsuleStart(game){
 }
 export function survivorVisibleDeadline(game,enemy){
   return !enemy.def?.boss&&!enemy.def?.t3&&game.stats?.ext?.renewalLoadout?.cardSpecial?.intravision?0:enemy.survivorConcealedUntil;
+}
+function frontierGradeText(a){
+ const n=["","D","C","B","A"].indexOf(a.equipmentGrade);
+ const lines=a.itemId===400980?["S.MATK +5","最大 HP +5%（SP 尚未開放）","無、火魔傷 +10%","全體型魔傷 +15%。雙 A 階且精煉合計 +24、深淵之焰 Lv.5 時，施放深淵殺手後 150 秒內近距離普攻有 8% 自詠深淵之焰 Lv.5，匕首每 +1 增加深淵之焰與深淵墳場傷害 3%"]:["S.MATK +7、無與火魔傷 +10%","萬丈深淵傷害 +10%","無、火魔傷 +10%","每精煉 +2，S.MATK +3"];
+ return '<li class="bon-capsule" style="white-space:normal">'+a.equipmentGrade+' 階 · '+lines.slice(0,n).join("。")+'</li>';
 }
 function survivorCapsuleDescription(id){
   return (capsuleNotes[id]??"").split(/。|(?=〔)/).filter(Boolean).map(line=>

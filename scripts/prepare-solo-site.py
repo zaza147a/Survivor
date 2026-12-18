@@ -417,7 +417,13 @@ function survivorChooseWaveMonster(game,pool){
     locations = {"頭上":"Head_Top", "頭中":"Head_Mid", "頭下":"Head_Low", "披肩":"Garment",
                  "盾牌":"Left_Hand", "靴子":"Shoes", "鎧甲":"Armor", "飾品":"Both_Accessory",
                  "飾品(左)":"Left_Accessory", "飾品(右)":"Right_Accessory"}
-    for item in prizes:
+    # Staged equipment is separate from the selectable draw list.
+    shadow_gear = json.loads((capsule_dir / "survivor-shadow-gear.json").read_text())
+    for item in shadow_gear:
+        assert str(item["id"]) not in capsule_info
+        capsule_info[str(item["id"])] = [item["note"], item["weight"], 0]
+    locations["短劍"] = "Right_Hand"
+    for item in prizes + shadow_gear:
         key = str(item["id"])
         loc = locations[item["slot"]]
         note, weight, mdef = capsule_info[key]
@@ -426,6 +432,11 @@ function survivorChooseWaveMonster(game,pool){
             ArmorLevel=item["armorLevel"] or 1, EquipLevelMin=item["level"] or 1,
             Locations={loc: True}, Weight=weight, MagicDefense=mdef,
             Refineable=loc in ("Head_Top","Garment","Left_Hand","Shoes","Armor"))
+    equipment["TW_Capsule_510192"].update(Type="Weapon", SubType="Dagger", Attack=150,
+        MagicAttack=250, Range=1, WeaponLevel=5, Refineable=True)
+    equipment["TW_Capsule_510192"].pop("ArmorLevel")
+    for item in shadow_gear:
+        equipment["TW_Capsule_"+str(item["id"])]["Jobs"] = {"Rogue":True}
     # Only register skills with a native cast path. Leave learned ranks untouched.
     for key, script in {
         "28502": 'skill "SA_SPELLBREAKER",2;',
@@ -565,6 +576,8 @@ function Ao(character,def){
   return !survivorUnavailableGear(def,character)&&survivorJobCanEquip(character,def)&&(character.level??1)>=survivorEquipLevel(def);
 }
 function survivorGearJobNames(def){
+  if([400980,510192].includes(def.id))return ["深淵追跡者"];
+  if(def.id===420323)return ["流氓系列"];
   const row=survivorOriginalEquipment[def.id];
   if(row?.Jobs?.Summoner)return ["召喚師系（尚未開放）"];
   if([1148,2521,5119,5125,500007].includes(def.id))return ["初學者系（尚未開放）"];
@@ -572,6 +585,8 @@ function survivorGearJobNames(def){
   return [...new Set((def.jobs??[]).map(id=>special[id]??survivorJobLabels[id]??"未開放職業"))];
 }
 function survivorUnavailableGear(def,character){
+  if([400980,510192].includes(def.id)&&(character.job!=="rogue"||character.upperJob!=="abyss_chaser"))return "限深淵追跡者";
+  if(def.id===420323&&character.job!=="rogue")return "限流氓系列";
   if(def.id===22222&&(!character.upperJob||!["monk","priest"].includes(character.job)))return "限三轉以上服事系列";
   const row=survivorOriginalEquipment[def.id];
   if(row?.Classes?.All_Third&&!row.Classes.Upper&&!row.Classes.Normal&&!character.upperJob&&!character.emperor)return "需三轉職業";
@@ -1042,7 +1057,7 @@ function survivorTargetDamage(game,enemy,{hit,raw,accuracy,critical}){
     if(enemy.markUntil>game.time)factor*=1+enemy.markSum(game.time);
     damage=survivorDamageAfterDefense(game,enemy,raw*factor*game.petrifiedMult(enemy),hit);
   }
-  if(damage>0)damage*=renewalEquipmentSkillDamageRate([...(ctx?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),...(ctx?.resolvedCards??(ctx?.cardIds??[]).map(id=>survivorOriginalCards[id]))],survivorRenewal[hit.src]?.key,ctx?.katarMastery)+((ctx?.skillWeapons?.skills?.[survivorRenewal[hit.src]?.key]??0)+(game.ruberUntil>game.time&&["SM_BASH","KN_BOWLINGBASH"].includes(survivorRenewal[hit.src]?.key)?20:0))/100;
+  if(damage>0)damage*=renewalEquipmentSkillDamageRate([...(ctx?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),...(ctx?.resolvedCards??(ctx?.cardIds??[]).map(id=>survivorOriginalCards[id]))],survivorRenewal[hit.src]?.key,ctx?.katarMastery)+((ctx?.skillWeapons?.skills?.[survivorRenewal[hit.src]?.key]??0)+(game.shadowSlayerUntil>game.time&&["ABC_ABYSS_FLAME","ABC_ABYSS_SQUARE"].includes(survivorRenewal[hit.src]?.key)?ctx?.capsuleProcs?.slayerBonus??0:0)+(game.ruberUntil>game.time&&["SM_BASH","KN_BOWLINGBASH"].includes(survivorRenewal[hit.src]?.key)?20:0))/100;
   if(damage>0&&(accuracy||hit.survivorAttackKind==="weapon")){
     if(stats.ext?.renewalBerserk&&hit.src===game.basicAttack&&!hit.part)damage*=3;
     damage=damage*(stats.ext?.highPhysical??1)*(stats.ext?.highKatar??1)+(stats.ext?.highAura??0)*(stats.ext.renewalLoadout?.level??1);
@@ -2326,7 +2341,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, '[...((O=Ae[s.id])==null?void 0:O.bonuses)??[],...ng(s.id,s.tier),...Vv(s.affixes)]', 'Vv(s.affixes)')
     # Inventory and hover cards share Ri with combat. The title already includes +N.
     source = replace_section(source, 'const e=wn(Ri({...a,affixes:[]}))', 'for(const s of a.cards)',
-                             'const e=[];if(isCapsuleEquipment(a.itemId))e.push(survivorCapsuleDescription(a.itemId));for(const bonus of Ri(a))e.push(`<li class="bon-affix">✧ ${Tc(bonus.text(1))}</li>`);')
+                             'const e=[];if(capsuleNotes[a.itemId])e.push(survivorCapsuleDescription(a.itemId));if([400980,510192].includes(a.itemId)&&["A","B","C","D"].includes(a.equipmentGrade))e.push(frontierGradeText(a));for(const bonus of Ri(a))e.push(`<li class="bon-affix">✧ ${Tc(bonus.text(1))}</li>`);')
     source = replace_once(source, ',o=[a.refine?d("Refinado +{n}: ×{m}",{n:a.refine,m:Qe(ed(a.refine),2)}):""].filter(Boolean)', '')
     source = replace_once(source, '${o.length?`<div class="muted">${o.join(" · ")}</div>`:""}', '')
     # Retire unused gear-score calculations and the old refine multiplier itself.
@@ -2402,7 +2417,7 @@ function survivorOriginalMvpBrain(enemy){
          'a.hidden=solo;As("solo-options-pane").hidden=!solo;As("opt-defaults").hidden=solo;'
          'if(solo){survivorRenderSkillOptions();return}if(ki==="sound")'),
         ('{id:"lang",label:"Idioma"},', ''),
-        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorConsumables:survivorConsumableLoadout(a),survivorCapeFx:a.inventory?.some(i=>i.itemId===480175&&Object.values(a.equipped??{}).includes(i.uid)),survivorShadowSpell:survivorShadowChoice(a),survivorCastRules:survivorCastRules(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u)),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
+        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorConsumables:survivorConsumableLoadout(a),survivorShadowArt:a.inventory?.some(i=>[420323,510192].includes(i.itemId)&&Object.values(a.equipped??{}).includes(i.uid)),survivorCapeFx:a.inventory?.some(i=>i.itemId===480175&&Object.values(a.equipped??{}).includes(i.uid)),survivorShadowSpell:survivorShadowChoice(a),survivorCastRules:survivorCastRules(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u)),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
         ('addFx(e,t=!1){this.fx.push(e)', 'addFx(e,t=!1){if(!e)return;this.fx.push(e)'),
         ('configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);return w}', 'configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);if(survivorAttackCard(w.id)||survivorAutomaticSupport(w.id))w.survivorBaseRank=survivorBaseSkillRank(this,w);survivorApplyNativeSkillRank(this,w);survivorWrapPaceCards(w);return w}'),
         ('for(const O of n.starts){if(we[O.skill]?.coffeeKind==="deity")continue;',
@@ -3648,10 +3663,15 @@ try{
     extra_items = register_ragx_items(ragx_items or ROOT / "assets" / "ragx-items", client, equipment, registrations)
     capsule_slots = {"頭上":"head_top","頭中":"head_mid","頭下":"head_low","披肩":"garment",
                      "盾牌":"shield","靴子":"shoes","鎧甲":"armor"}
-    for item in prizes:
+    capsule_slots["短劍"] = "weapon"
+    for item in prizes + shadow_gear:
         slot = capsule_slots.get(item["slot"], "acc")
         base = {"atk":0, "matk":0, "def":item["defense"], "elv":item["level"] or 1}
-        registrations.append(f'te({item["id"]},"{slot}",{item["sockets"]},{json.dumps(base)});')
+        restrictions = {"jobs":["rogue"]} if item in shadow_gear else {}
+        if slot == "weapon":
+            restrictions["wtype"] = "단검"
+            base.update(atk=150,matk=250,wlv=5)
+        registrations.append(f'te({item["id"]},"{slot}",{item["sockets"]},{json.dumps(base)},{json.dumps(restrictions)});')
     registrations.append('Lo[1377].jobs=["swordsman","merchant","knight","crusader","blacksmith","alchemist"];')
     # Socket capacity belongs to the Renewal item ID, independent of rarity.
     # Include items outside the current loot pools for returning inventories.
@@ -4057,7 +4077,7 @@ for (const [id, node] of Object.entries(Js)) {
             if item_id in twro_names and isinstance(item, dict):
                 item["name"] = twro_names[item_id]
     capsule_art = json.loads((client / "assets/capsule/catalog.json").read_text())
-    for prize in prizes:
+    for prize in prizes + shadow_gear:
         key = str(prize["id"])
         art = capsule_art[key]
         entry = asset_catalog["items"].setdefault(key, {})
