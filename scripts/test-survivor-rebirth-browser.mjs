@@ -768,7 +768,7 @@ try{
      const failures=batch.filter(row=>row[1]==="FAIL");
      console.log(route,batch.length,"failed",failures.length,JSON.stringify(failures));results.push(...batch);
    }
-   assert.equal(results.length,262);
+   assert.equal(results.length,306);
    assert.deepEqual(results.filter(row=>row[1]==="FAIL"),[]);
    assert.deepEqual(errors,[]);
    console.log("UPPER_BATTLE_OK",results.length);
@@ -860,7 +860,7 @@ try{
  assert.deepEqual((await p.evaluate(()=>qa.info())).slice(0,5),["knight",false,99,1,50]);
  assert.equal(await select("swordsman"),true);
  assert.equal(await select("knight"),true);
- for(const [job,base,title] of [["monk","acolyte","武術宗師"],["alchemist","merchant","創造者"],["knight","swordsman","騎士領主"],["crusader","swordsman","聖殿十字軍"],["hunter","archer","神射手"],["rogue","thief","神行太保"],["assassin","thief","十字刺客"]]){
+ for(const [job,base,title] of [["wizard","mage","超魔導師"],["monk","acolyte","武術宗師"],["alchemist","merchant","創造者"],["knight","swordsman","騎士領主"],["crusader","swordsman","聖殿十字軍"],["hunter","archer","神射手"],["rogue","thief","神行太保"],["assassin","thief","十字刺客"]]){
    await open();
    const points=await p.evaluate(b=>qa.start(b),job);
    await click("轉生");await click(title);await click("確認轉生");
@@ -910,7 +910,7 @@ try{
      assert.equal(await p.evaluate(key=>qa.savedSkill(key),key),1);
    }
    await finish(...{
-     monk:["修羅","聖裁者","inquisitor"],alchemist:["基因學者","生命締造者","biolo"],knight:["盧恩騎士","盧恩龍爵","dragon_knight"],crusader:["皇家禁衛隊","帝國聖衛軍","imperial_guard"],
+     wizard:["咒術士","禁咒魔導士","arch_mage"],monk:["修羅","聖裁者","inquisitor"],alchemist:["基因學者","生命締造者","biolo"],knight:["盧恩騎士","盧恩龍爵","dragon_knight"],crusader:["皇家禁衛隊","帝國聖衛軍","imperial_guard"],
      hunter:["遊俠","風鷹狩獵者","windhawk"],rogue:["魅影追蹤者","深淵追跡者","abyss_chaser"],
      assassin:["十字斬首者","十字影武","shadow_cross"]
    }[job]);
@@ -929,6 +929,6 @@ try{
  assert.equal(await select("star_emperor"),true);
  assert.deepEqual(await p.evaluate(()=>qa.info()),["star_emperor",false,99,70,70,points,0]);
  await finish(null,"天帝","sky_emperor");
- assert.deepEqual(errors,[]);assert.equal(all.length,57);assert.deepEqual(all.filter(([,ok])=>!ok),[]);
+ assert.deepEqual(errors,[]);assert.equal(all.length,63);assert.deepEqual(all.filter(([,ok])=>!ok),[]);
  }
 }finally{await browser.close()}

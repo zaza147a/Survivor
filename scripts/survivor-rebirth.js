@@ -137,6 +137,11 @@ function survivorPreviousTree(c){
   if(c.emperor||(!c.advanced&&c.jobProgress?.star_emperor))
     return {...base,jobs:{...base.jobs,star_emperor:{inherits:["taekwon","star_gladiator"],skills:survivorHighData.jobs.star_emperor}}};
   if(!advancedActive(c)||!extra)return base;
+  if(route==="wizard"){
+    const [recovery,estimate]=survivorHighData.wizardPrereqs;
+    const extend=(job,rows)=>({...base.jobs[job],skills:[...base.jobs[job].skills,...rows]});
+    return {...base,jobs:{...base.jobs,mage:extend("mage",[recovery]),wizard:extend("wizard",[estimate,...extra])}};
+  }
   if(route==="monk"){
     const [water,absorb]=survivorHighData.prerequisites;
     const extend=(job,rows)=>({...base.jobs[job],skills:[...base.jobs[job].skills,...rows]});
@@ -146,6 +151,7 @@ function survivorPreviousTree(c){
   return {...base,jobs:{...base.jobs,[route]:{...row,skills:[...row.skills,...extra]}}};
 }
 const survivorHighRatios={
+ HW_GRAVITATION:r=>100*r,HW_NAPALMVULCAN:r=>70*r,
  CH_PALMSTRIKE:r=>200+100*r,CH_TIGERFIST:r=>500+150*r,CH_CHAINCRUSH:r=>200*r,
   CR_ACIDDEMONSTRATION:r=>200*r,
   LK_SPIRALPIERCE:r=>150+50*r,LK_HEADCRUSH:r=>100+40*r,LK_JOINTBEAT:r=>50+10*r,
@@ -154,6 +160,7 @@ const survivorHighRatios={
   PA_PRESSURE:r=>500+150*r,PA_SHIELDCHAIN:r=>200+200*r
 };
 const survivorHighText={
+ HW_MAGICPOWER:r=>"MATK +"+5*r+"%。",HW_GRAVITATION:r=>"重力原野，無屬性魔法",HW_NAPALMVULCAN:r=>"念屬性魔法",
  CH_PALMSTRIKE:()=>"另加 STR%，未開放擊退",CH_TIGERFIST:()=>"可直接施放，不消耗氣彈",
  CH_CHAINCRUSH:()=>"可直接施放，不消耗氣彈",
  PA_GOSPEL:r=>"持續 60 秒，十字範圍每 10 秒有 "+(50+5*r)+"% 機率對各敵人造成隨機傷害或負面效果。每 10 秒消耗 30 HP。單人場無隊友效果。",
@@ -178,6 +185,7 @@ const survivorHighText={
   ST_REJECTSWORD:r=>"以 "+15*r+"% 機率減半受到的魔物物理武器傷害，反擊敵人，最多三次。",
 };
 const survivorHighPrerequisites={
+ MG_SRECOVERY:"未開放 SP 回復",WZ_ESTIMATION:"未開放魔物情報視窗",HW_SOULDRAIN:"未開放 SP 回復與上限",HW_MAGICCRASHER:"物魔混合傷害待驗證",HW_GANBANTEIN:"未開放清除地面魔法",
  AL_HOLYWATER:"未開放製作聖水",MO_ABSORBSPIRITS:"未開放吸取氣彈與 SP 回復",
  CH_SOULCOLLECT:"採滿氣彈計算，不消耗氣彈",
   CR_SLIMPITCHER:"未開放纖細藥水投擲",CR_FULLPROTECTION:"未開放裝備破壞與化學保護",
@@ -207,10 +215,10 @@ function survivorRejectSword(game,enemy,amount,weapon,roll=ge){
 function survivorRegisterHigh(){
   survivorRegisterUpper();
   const restrictions={LK_PARRYING:["양손검"],LK_SPIRALPIERCE:["검","양손검","창","양손창"],LK_JOINTBEAT:["창","양손창"],SN_SHARPSHOOTING:["활"],ASC_KATAR:["카타르"]};
-  for(const row of Object.values(survivorHighData.jobs).flat().concat(survivorHighData.prerequisites)){
+  for(const row of Object.values(survivorHighData.jobs).flat().concat(survivorHighData.prerequisites,survivorHighData.wizardPrereqs)){
     const {id,key,name,max}=row,ratio=survivorHighPrerequisites[key]?null:survivorHighRatios[key];
     const kind=ratio?"attack":key==="ASC_KATAR"?"highKatar":survivorHighPrerequisites[key]?"highUtility":"highSupport";
-    const skill=survivorRenewal[id]={...row,advanced:true,control:false,kind,rank:max,magic:key==="PA_PRESSURE",
+    const skill=survivorRenewal[id]={...row,advanced:true,control:false,kind,rank:max,magic:row.magic||key==="PA_PRESSURE",
       ratio:ratio&&Array.from({length:max},(_,i)=>ratio(i+1)),hits:({LK_SPIRALPIERCE:5,PA_SHIELDCHAIN:5,PA_PRESSURE:-3,SJ_SOLARBURST:-3})[key]??row.hits??1};
     if(ratio&&!skill.magic&&key!=="SN_FALCONASSAULT")survivorWeaponAttackKeys.add(key);
     const icon=key.toLowerCase();
@@ -237,6 +245,7 @@ function survivorHighSupport(game,weapon,skill,rank,aim){
     if(key==="SN_WINDWALK"){s.speedMult*=1+.02*rank;x.highFlee=Math.ceil(rank/2)}
     if(key==="SN_SIGHT"){x.sight=rank;s.critChance+=.01*rank;x.highPhysical=(x.highPhysical??1)*(1+.02*rank)}
     if(key==="SN_SIGHT")for(const stat of ["str","agi","vit","int","dex","luk"])s[stat]+=5;
+    if(key==="HW_MAGICPOWER")s.matk*=1+.05*rank;
     if(key==="ASC_EDP")x.edpRank=rank;
     if(key==="ST_REJECTSWORD")x.highRejectRate=.15*rank;
   });

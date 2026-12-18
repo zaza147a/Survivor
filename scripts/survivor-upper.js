@@ -2,6 +2,32 @@
 // Damage references: landgris ROCalculator skills.json. PvP, party, crafting,
 // mount and summon effects without native mechanics remain prerequisites.
 const upperAttack={
+ WL_CRIMSONROCK:[700, 600, 0],
+ WL_EARTHSTRAIN:[1000, 600, 0],
+ WL_JACKFROST:[1000, 300, 0],
+ WL_CHAINLIGHTNING:[500, 100, 0],
+ WL_SOULEXPANSION:[1000, 200, 0],
+ WL_HELLINFERNO:[0, 400],
+ WL_COMET:[3000, 600, 0],
+ AG_FLORAL_FLARE_ROAD:[50, 740, 5],
+ AG_ALL_BLOOM:[200, 1200, 5],
+ AG_RAIN_OF_CRYSTAL:[180, 760, 5],
+ AG_FROZEN_SLASH:[400, 950, 5],
+ AG_CRYSTAL_IMPACT:[250, 1300, 5],
+ AG_TORNADO_STORM:[100, 760, 5],
+ AG_STORM_CANNON:[0, 1550, 5],
+ AG_DESTRUCTIVE_HURRICANE:[600, 2850, 5],
+ AG_STRANTUM_TREMOR:[100, 730, 5],
+ AG_ROCK_DOWN:[0, 1550, 5],
+ AG_VIOLENT_QUAKE:[0, 950, 5],
+ AG_DEADLY_PROJECTION:[0, 2800, 5],
+ AG_MYSTERY_ILLUSION:[0, 950, 5],
+ AG_SOUL_VC_STRIKE:[0, 300, 3],
+ AG_ASTRAL_STRIKE:[300, 1800, 3],
+ WL_FROSTMISTY:[200, 100],
+ WL_DRAINLIFE:[0, 200],
+ AG_CRIMSON_ARROW:[0, 400, 3],
+
  SR_DRAGONCOMBO:[200,80],SR_SKYNETBLOW:[0,200],SR_EARTHSHAKER:[0,400],SR_FALLENEMPIRE:[100,300],
  SR_TIGERCANNON:[0,0],SR_RAMPAGEBLASTER:[1000,350],SR_KNUCKLEARROW:[500,100],SR_WINDMILL:[0,0],
  SR_GATEOFHELL:[0,500],SR_GENTLETOUCH_QUIET:[0,100],SR_HOWLINGOFLION:[0,500],SR_RIDEINLIGHTNING:[0,40],
@@ -48,6 +74,22 @@ const upperAttack={
 // D 站繁中技能說明。三欄依序為小、中、大型。只儲存等級，條件在結算時判斷。
 const upperSizes={"DK_TWOHANDDEF": [[1, 2, 3], [2, 3, 5], [3, 5, 7], [4, 6, 9], [5, 8, 10], [6, 9, 12], [7, 11, 13], [8, 12, 15], [9, 14, 16], [10, 15, 18]], "ABC_DAGGER_AND_BOW_M": [[1, 2, 2], [2, 3, 4], [3, 5, 6], [4, 6, 8], [5, 8, 10], [6, 9, 12], [7, 11, 14], [8, 12, 16], [9, 14, 18], [10, 15, 20]], "ABC_MAGIC_SWORD_M": [[2, 2, 2], [3, 3, 3], [5, 5, 5], [6, 6, 6], [8, 8, 8], [9, 9, 9], [11, 11, 11], [12, 12, 12], [14, 14, 14], [15, 15, 15]]};
 const upperPrerequisites={
+ AG_ENERGY_CONVERSION:"未開放 SP 回復",
+ AG_CLIMAX:"各級魔力巔峰變化待驗證",
+ WL_FREEZE_SP:"未開放屬性球或魔法書儲存與釋放",
+ WL_READING_SB:"未開放屬性球或魔法書儲存與釋放",
+ WL_RELEASE:"未開放屬性球或魔法書儲存與釋放",
+ WL_SUMMONSTONE:"未開放屬性球或魔法書儲存與釋放",
+ WL_SUMMONWB:"未開放屬性球或魔法書儲存與釋放",
+ WL_SUMMONBL:"未開放屬性球或魔法書儲存與釋放",
+ WL_SUMMONFB:"未開放屬性球或魔法書儲存與釋放",
+ WL_TETRAVORTEX:"未開放屬性球或魔法書儲存與釋放",
+ WL_STASIS:"未開放區域魔法封鎖",
+ WL_RADIUS:"射程與固定詠唱待驗證",
+ WL_SIENNAEXECRATE:"未開放石化",
+ WL_RECOGNIZEDSPELL:"尚無浮動武器 MATK",
+ WL_MARSHOFABYSS:"未開放深淵沼地",
+ WL_WHITEIMPRISON:"未開放白色監獄",
  SR_CURSEDCIRCLE:"咒縛未開放",
  SR_ASSIMILATEPOWER:"滿氣彈，不消耗氣彈",SR_POWERVELOCITY:"未開放轉移氣彈",
  SR_GENTLETOUCH_ENERGYGAIN:"已採滿氣彈",SR_FLASHCOMBO:"自動連續施放未開放",
@@ -76,6 +118,7 @@ const upperPrerequisites={
 };
 const upperCureStatuses=["stone","freeze","stun","poison","silence","blind","hallucination"];
 const upperBuff={
+ WL_TELEKINESIS_INTENSE:{telekinesis:1},AG_TWOHANDSTAFF:{staffMastery:1},
  SR_CRESCENTELBOW:{elbow:1},SR_LIGHTNINGWALK:{lightningWalk:1},SR_GENTLETOUCH_CURE:{},
  IQ_POWERFUL_FAITH:{powerfulFaith:1},IQ_FIRM_FAITH:{firmFaith:1},IQ_SINCERE_FAITH:{sincereFaith:1},
  IQ_WILL_OF_FAITH:{willFaith:1},SR_RAISINGDRAGON:{raisingDragon:1},
@@ -110,6 +153,8 @@ function upperEffectText(k,r){
  const element=upperControl[k]?.element;
  if(element)return "將一般魔物轉為"+({Fire:"火",Earth:"地",Wind:"風",Water:"水"})[element]+"屬性";
  return ({
+ WL_TELEKINESIS_INTENSE:"念屬性魔法傷害 +"+40*r+"%，變動詠唱 -"+10*r+"%，未開放 SP 消耗",
+ AG_TWOHANDSTAFF:"裝備雙手杖時 S.MATK +"+2*r+"，魔法傷害 +"+r+"%",
  SR_CRESCENTELBOW:"受近距離物理攻擊時，觸發率 "+(50+5*r)+"% 加 Job Lv. 的一半。依敵人目前 HP、自身等級、ATK 與來襲傷害反擊一次，擊退 7 格，自身另受反擊傷害的 10%",
  SR_LIGHTNINGWALK:"受遠距離非魔法攻擊時，觸發率 "+(40+5*r)+"% 加 Job Lv. 的一半。迴避一次並移到攻擊者身前，受地形限制",
  SR_GENTLETOUCH_CURE:"恢復 "+120*r+" + 最大 HP 的 "+r+"%，依技能等級、DEX 與 Base Lv. 機率解除石化、冰凍、暈眩、中毒、沉默、黑暗與幻覺",
@@ -181,6 +226,8 @@ function survivorUpperDescription(s,r){
   else if(k==="GN_CRAZYWEED")parts.push("目標周圍隨機 "+(3+Math.floor(r/2))+" 個落點，間隔 0.15 秒，每處物理 "+(700+100*r)+"% × Base 等級 ÷ 100，不消耗道具");
   else if(k==="GN_HELLS_PLANT")parts.push("跟隨自身 "+upperDuration(s,r)+" 秒，每 0.333 秒物理（"+100*r+" + INT × 5）% × Base 等級 ÷ 100，命中有 "+(20+10*r)+"% 機率暈眩、"+(5+5*r)+"% 機率出血，不疊加，不消耗道具");
   else if(k==="GN_SPORE_EXPLOSION")parts.push("（"+(400+200*r)+" + INT）% × Base 等級 ÷ 100");
+  else if(k==="WL_HELLINFERNO")parts.push("火屬性 "+400*r+"% 和暗屬性 "+600*r+"% 分別計算，依 Base 等級調整");
+  else if(k==="AG_CRIMSON_ARROW")parts.push("火屬性 "+400*r+"% + SPL × 3，爆炸 "+750*r+"% + SPL × 5，依 Base 等級調整");
   else if(k==="SC_FATALMENACE")parts.push("短劍每擊 "+120*r+"% × 2 ＝ "+240*r+"%，其他武器 "+120*r+"% × 1。每擊另加 AGI × 2，深淵匕首期間改為每擊 "+150*r+"% + AGI × 3，再依 Base 等級調整");
   else if(k==="RK_WINDCUTTER")parts.push("雙手劍每擊 "+250*r+"% × 2，矛為遠距 "+400*r+"% × 1，其他武器 "+300*r+"% × 1，依 Base 等級調整");
   else if(k==="RK_DRAGONBREATH"||k==="RK_DRAGONBREATH_WATER")parts.push("依目前 HP、技能等級、Base 等級與龍駕馭計算，尚無可消耗的 SP，SP 項為 0");
@@ -188,6 +235,11 @@ function survivorUpperDescription(s,r){
   else if(k==="DK_DRAGONIC_BREATH")parts.push("遠距離物理，半無視防禦（後 DEF 改為直接扣除）。無光環各級同倍率，依最大 HP、POW 及 Base 等級計算；天龍光環期間另依技能等級提高倍率。未設定最大 SP 時該項按 0 計算");
   else if(k==="LG_RAGEBURST")parts.push("3000% + 已損失 HP × 1%，依 Base 等級調整");
   else parts.push((s.magic?"魔法":"物理")+"攻擊，基礎 "+(fixed+r*step)+"%"+(scale?" + "+upperTrait(k,s)+" × "+scale:"")+(upperFixedLevel.has(k)?"":"，依 Base 等級調整"));
+  if(k==="WL_SOULEXPANSION"||k==="WL_DRAINLIFE")parts.push("等級調整前另加 INT");
+  if(k==="WL_DRAINLIFE")parts.push((70+5*r)+"% 機率吸收實際扣血的 "+(5+5*r)+"%");
+  if(k==="WL_CHAINLIGHTNING")parts.push("等級調整後 +800%，目前僅第一擊");
+  if(k==="AG_ALL_BLOOM")parts.push("採計算機預期命中數，未模擬落點");
+  if(k==="AG_ASTRAL_STRIKE")parts.push("目前僅計算機首擊");
   if(k==="SR_TIGERCANNON")parts.push("另加 "+240*r+" + 目標等級 × 40");
   if(k==="SR_GATEOFHELL")parts.push("另加已損失 HP 與 Base 等級 × 10，無目前 SP 時 SP 項為 0");
   if(k==="SR_GENTLETOUCH_QUIET")parts.push("另加 DEX，未開放沉默");
@@ -258,7 +310,7 @@ function upperDuration(s,r){
  const ms=survivorRenewalValue(s.duration,r);
  return ms>0?ms/1000:s.control?5:30;
 }
-function survivorUsesAP(g){return ["dragon_knight","imperial_guard","windhawk","shadow_cross","abyss_chaser","sky_emperor","biolo","inquisitor"].includes(g.stats.ext?.renewalLoadout?.upperJob)}
+function survivorUsesAP(g){return ["dragon_knight","imperial_guard","windhawk","shadow_cross","abyss_chaser","sky_emperor","biolo","inquisitor","arch_mage"].includes(g.stats.ext?.renewalLoadout?.upperJob)}
 function survivorAP(g){
  const n=g.charExp?.upperAP;
  return Number.isInteger(n)?Math.max(0,Math.min(200,n)):0;
@@ -287,7 +339,7 @@ function survivorUpperDerived(stats,ctx){
  const power=(x.powerfulFaith?5+2*x.powerfulFaith:0)+3*attack+(x.slayer?10+2*x.slayer:0);
  const traits=ext.upperBaseTraits??=ctx.traits??{};
  ext.renewalLoadout={...ctx,traits:{...traits,patk:(traits.patk??0)+power+(book?2+book:0),
-  smatk:(traits.smatk??0)+power,res:(traits.res??0)+8*(x.firmFaith??0)+(ctx.shieldGear?x.shield??0:0)}};
+  smatk:(traits.smatk??0)+power+(w==="2hStaff"?2*(x.staffMastery??0):0),res:(traits.res??0)+8*(x.firmFaith??0)+(ctx.shieldGear?x.shield??0:0)}};
  d.hit+=3*book+(x.slayer?100+20*x.slayer:0)+12*(x.inspiration??0)+(["1hSword","1hSpear","2hSpear"].includes(w)?x.spear??0:0);
  d.hardDef+=(guard?50+50*guard:0)-40*attack;
  if(x.sense){
@@ -384,6 +436,10 @@ function upperOutgoing(g,e,h,amount){
  const x=g.stats.ext?.upper,k=survivorRenewal[h.src]?.key??"";
  if(x){
   const w=g.stats.ext.renewalLoadout?.weaponType,m=survivorOriginalMonster(e);
+  if(h.survivorAttackKind==="magic"){
+   if(w==="2hStaff"&&x.staffMastery)amount*=1+x.staffMastery/100;
+   if(x.telekinesis&&h.element?.toLowerCase()==="ghost")amount*=1+.4*x.telekinesis;
+  }
   const basic=h.src===g.basicAttack&&!h.part&&!h.survivorSecondary,physical=h.survivorAttackKind==="weapon"||basic;
   if(physical){
    if(x.willFaith&&w==="Knuckle"&&["Undead","Demon"].includes(m?.Race))amount*=1+(2+x.willFaith)/100;
@@ -542,6 +598,8 @@ function upperRatio(g,s,r,profile,race){
   case "IQ_THIRD_FLAME_BOMB":value+=Math.floor(survivorSkillMaxHp(stats)/5);break;
   case "SR_TIGERCANNON":value=(survivorSkillMaxHp(stats)*(.1+.02*r)+(stats.maxSp??0)*(.05+.01*r))*.25;break;
   case "SR_RIDEINLIGHTNING":if(ctx.weaponType==="Knuckle")value+=50*r;break;
+  case "WL_SOULEXPANSION":case "WL_DRAINLIFE":return (value+stats.int)*level/10000;
+  case "WL_CHAINLIGHTNING":return value*level/10000+8;
   case "SR_DRAGONCOMBO":case "SR_HOWLINGOFLION":return renewal(value);
   case "SR_EARTHSHAKER":return renewal(value)+2*stats.str/100;
   case "SR_SKYNETBLOW":return renewal(value+Math.floor(stats.agi/6));
@@ -654,8 +712,13 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    if(!profiles.has(e)&&k==="ABC_ABYSS_SQUARE"){
     profiles.set(e,{...normal,hits:Math.hypot(e.x-hit.fromX,e.y-hit.fromY)<=64?20:10});
    }
-   const {hits,ratio,ranged}=index===1&&chain?chain:profiles.get(e)??normal;
+   let {hits,ratio,ranged}=index===1&&chain?chain:profiles.get(e)??normal;
    if(!chain&&index>=Math.max(hits,1))continue;
+   if(k==="WL_HELLINFERNO"){
+    hit.element=index?"dark":"fire";
+    if(index){ratio=upperRatio(g,s,r,[0,600]);hits=-3}
+   }
+   if(k==="AG_CRIMSON_ARROW"&&index)ratio=upperRatio(g,s,r,[0,750,5]);
    let amount=breath?breathDamage:base*ratio;
    // Renewal battle.cpp, direct casts. The game has no spendable SP pool.
    if(k==="SR_TIGERCANNON")amount+=240*r+40*(survivorOriginalMonster(e)?.Level??0);
@@ -663,6 +726,7 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    const components=s.magic?survivorMagicComponents(ratio,mod.dmg??0):{survivorWeaponRange:ranged?"ranged":"melee",...survivorWeaponSkillComponents(g,base,bow)};
    const hpBefore=e.hp;
    survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components}));
+   if(k==="WL_DRAINLIFE"&&e.hp<hpBefore&&ge()*100<70+5*r)g.healPlayer(Math.floor((hpBefore-Math.max(0,e.hp))*(5+5*r)/100));
    if(trapBonus&&!e.dead)g.damageEnemy(e,trapBonus,{src:s.id,part:"陷阱",final:true,survivorSecondary:true});
    if(e.dead)continue;
    // Apply the wound after the cast's last strike. Its own hits cannot

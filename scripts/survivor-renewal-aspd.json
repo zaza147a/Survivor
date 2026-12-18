@@ -357,6 +357,22 @@
       "Knuckle": 39,
       "2hStaff": 50,
       "Shield": 5
+    },
+    "warlock": {
+      "Fist": 45,
+      "Dagger": 52,
+      "1hSword": 60,
+      "Staff": 50,
+      "2hStaff": 56,
+      "Shield": 5
+    },
+    "arch_mage": {
+      "Fist": 45,
+      "Dagger": 52,
+      "1hSword": 60,
+      "Staff": 50,
+      "2hStaff": 56,
+      "Shield": 5
     }
   }
 }
