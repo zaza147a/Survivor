@@ -975,6 +975,8 @@ try{
    assert.deepEqual(await p.evaluate(()=>qa.mineResult()),[14,true,0,1,0,123]);
    console.log("MINE_SMITH_OK");
    await open();
+   // setup() replaces the native boot sequence, so dismiss its splash here.
+   await p.addStyleTag({content:"#splash{display:none!important}"});
    await p.evaluate(()=>qa.socketPreview());
    for(const [width,height] of [[1161,912],[390,730],[844,390]]){
      await p.setViewportSize({width,height});
@@ -985,7 +987,9 @@ try{
        else el.closest("#cp-sock").style.removeProperty("--ui");
        el.scrollTop=0;
      },width===1161);
+     await body.hover({timeout:4000});
      const box=await body.boundingBox();
+     console.log("SOCKET_BOUNDS",width,box,await body.evaluate(el=>[el.clientHeight,el.scrollHeight,el.querySelectorAll(".sock-card").length]));
      await p.mouse.move(box.x+box.width*.5,box.y+box.height*.5);
      if(width===390){
        const touch=await p.context().newCDPSession(p);
