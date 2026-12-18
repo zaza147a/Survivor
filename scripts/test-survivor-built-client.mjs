@@ -3850,6 +3850,10 @@ function verifyExpeditionFinales() {
     assert.deepEqual(overview.named.filter(row=>row.kind==="mvp").map(row=>row.id),sources.flatMap(map=>map.mvps));
     for(const map of sources){
       const row=wiki.maps[stage+"-"+map.id];
+      if(["clock_01","jor_back3","jor_dun01","jor_dun02","jor_back4","jor_twice","jor_root3","mjo_wst01","tur_d03_i","tur_d04_i","abbey03","lhz_dun03","iz_d04_i"].includes(map.id)){
+        const regular=new Set(map.monsters.filter(m=>m.weight>0&&!q.Xe[m.id].boss&&q.survivorMonsterCatalog[q.survivorMonsterMapping[m.id]].Class==="Normal").map(m=>q.survivorMonsterMapping[m.id]));
+        assert.ok(regular.size>=2,map.id+" must have two distinct regular monsters");
+      }
       for(const [mid,count] of Object.entries(divinePride.maps[map.id]??{})){
         const actual=map.monsters.find(m=>q.survivorMonsterMapping[m.id]===Number(mid));
         if(actual)assert.equal(actual.weight,count,map.id+"/"+mid);
