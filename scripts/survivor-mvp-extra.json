@@ -195,6 +195,17 @@
     "element": "Wind",
     "duration": 1000,
     "length": 0
+   },
+   "10": {
+    "name": "怒雷強擊",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 7,
+    "hits": -20,
+    "element": "Wind",
+    "duration": 1000,
+    "length": 0
    }
   },
   "NPC_CRITICALSLASH": {

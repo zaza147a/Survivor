@@ -47,7 +47,9 @@ def value(raw, level, key, default):
 
 
 with (db / "mob_skill_db.txt").open(errors="replace") as f:
-    for row in csv.reader(f):
+    from itertools import chain
+    supplemental = json.loads((root / "survivor-field-skill-source.json").read_text())["monsters"]
+    for row in chain(csv.reader(f),*(v["rows"] for v in supplemental.values())):
         if not row or row[0] not in ordinary:
             continue
         mid, name = row[0], row[1].split("@")[-1]

@@ -11977,6 +11977,109 @@
         ]
       }
     },
+    "prt_mz03_i": {
+      "maps": {
+        "prt_mz03_i": [
+          {
+            "id": 20532,
+            "name": "Chaotic Stem Worm",
+            "spawnType": "monster",
+            "count": 12,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20529,
+            "name": "Chaos Ghostring",
+            "spawnType": "monster",
+            "count": 7,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20531,
+            "name": "Chaos Poporing",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20528,
+            "name": "Chaos Mantis",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20527,
+            "name": "Chaos Hunter Fly",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20526,
+            "name": "Chaos Side Winder",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20525,
+            "name": "Chaos Baphomet Jr.",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20530,
+            "name": "Chaos Killer Mantis",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20520,
+            "name": "Chaos Baphomet",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "odin_past": {
+      "maps": {
+        "odin_past": [
+          {
+            "id": 20604,
+            "name": "Angelgolt",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20605,
+            "name": "Angelgolt",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20609,
+            "name": "Spectral Plasma",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20608,
+            "name": "Arch Plasma",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
     "gld_dun01_2": {
       "maps": {
         "gld_dun01_2": [
@@ -13355,6 +13458,14 @@
     "com_d02_i": {
       "name": "幻影盧安達",
       "source": "https://www.divine-pride.net/database/map/com_d02_i"
+    },
+    "prt_mz03_i": {
+      "name": "幻影迷藏森林",
+      "source": "https://www.divine-pride.net/database/map/prt_mz03_i"
+    },
+    "odin_past": {
+      "name": "古代奧丁神殿",
+      "source": "https://www.divine-pride.net/database/map/odin_past"
     },
     "gld_dun01_2": {
       "name": "公會地下城 01 分區",

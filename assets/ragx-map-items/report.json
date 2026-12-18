@@ -10158,5 +10158,25 @@
         100
       ]
     }
+  },
+  "1119": {
+    "item": {
+      "source": "data\\texture\\유저인터페이스\\item\\츠루기.bmp",
+      "sourceSha256": "4f24f629783fdb3ab427b02956ed2599c5bfb67ca37aadc0064cbb8ae791765b",
+      "sha256": "0432005220b8420acd9c143901dd5a5bf80d8661488e7e80b7438cd496e15a85",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "collection": {
+      "source": "data\\texture\\유저인터페이스\\collection\\츠루기.bmp",
+      "sourceSha256": "8aee581932df2506ab06cc2364ae0f72d354487eba677a7d54a35446655cae9e",
+      "sha256": "a89e81314f6fb6216008de07ebf8ffee05a3c5503b5eb7871b6e162b03c6c7fa",
+      "size": [
+        75,
+        100
+      ]
+    }
   }
 }

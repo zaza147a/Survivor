@@ -3739,6 +3739,97 @@
     "slot": "shield"
   },
   {
+    "id": "ill_stem_worm",
+    "mob": 20532,
+    "name": "混沌灰森靈",
+    "card": 27342,
+    "slot": "garment"
+  },
+  {
+    "id": "ill_ghostring",
+    "mob": 20529,
+    "name": "混沌幽靈波利",
+    "card": 27339,
+    "slot": "weapon"
+  },
+  {
+    "id": "ill_poporing",
+    "mob": 20531,
+    "name": "混沌波波利",
+    "card": 27341,
+    "slot": "shield"
+  },
+  {
+    "id": "ill_mantis",
+    "mob": 20528,
+    "name": "混沌螳螂",
+    "card": 27338,
+    "slot": "accessory"
+  },
+  {
+    "id": "ill_hunter_fly",
+    "mob": 20527,
+    "name": "混沌赤蒼蠅",
+    "card": 27337,
+    "slot": "shield"
+  },
+  {
+    "id": "ill_side_winder",
+    "mob": 20526,
+    "name": "混沌黑蛇",
+    "card": 27336,
+    "slot": "shield"
+  },
+  {
+    "id": "ill_baphomet_j",
+    "mob": 20525,
+    "name": "混沌小巴風特",
+    "card": 27335,
+    "slot": "shoes"
+  },
+  {
+    "id": "ill_killer_mantis",
+    "mob": 20530,
+    "name": "混沌狂暴螳螂",
+    "card": 27340,
+    "slot": "accessory"
+  },
+  {
+    "id": "ill_baphomet",
+    "mob": 20520,
+    "name": "混沌巴風特",
+    "card": 27334,
+    "slot": "armor"
+  },
+  {
+    "id": "angelgolt",
+    "mob": 20604,
+    "name": "天使方體惡魔",
+    "card": 300008,
+    "slot": "weapon"
+  },
+  {
+    "id": "angelgolt2",
+    "mob": 20605,
+    "name": "天使方體惡魔Ⅱ",
+    "card": 300008,
+    "slot": "weapon"
+  },
+  {
+    "id": "plasma_spt",
+    "mob": 20609,
+    "name": "光譜等離子體",
+    "card": 300009,
+    "slot": "weapon"
+  },
+  {
+    "id": "plasma_arch",
+    "mob": 20608,
+    "name": "穹拱等離子體",
+    "card": 300010,
+    "slot": "weapon"
+  },
+  {
     "id": "kobold_leader",
     "mob": 1296,
     "name": "犬妖首領",

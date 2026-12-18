@@ -61,6 +61,11 @@ function survivorResolveCard(card,c,host,equipped){
         flat("LongAtkRate",steps("dex"))+flat("CritAtkRate",2*steps("luk")));
     }
     case 4669:case 4670:return result("bonus2 bMagicAddEle,Ele_"+(id===4669?"Wind":"Fire")+","+(r>=9?7:r>=7?5:3)+";");
+    case 27335:return result(flat("Critical",div("agi",15)));
+    case 300009:case 300010:{
+      const weapon=right();
+      return result(magic(id===300009?"Ghost":"Wind",10*(Number(["Staff","2hStaff"].includes(type(weapon)))+tiers(weapon?.refine??0))));
+    }
     case 27287:return result(magic("Holy",3*r));
     case 27292:return result(flat("AspdRate",div("vit",10))+flat("MaxHP",150*div("vit",10)));
     case 27294:return result("bonus2 bIgnoreDefClassRate,Class_Boss,"+(r>=10?50:30)+";");

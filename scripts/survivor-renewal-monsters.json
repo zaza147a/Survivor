@@ -48969,6 +48969,1025 @@
       "DamageMotion": 144,
       "Ai": 21
     },
+    "20532": {
+      "Id": 20532,
+      "Level": 172,
+      "Hp": 1027071,
+      "Sp": 1,
+      "BaseExp": 168066,
+      "JobExp": 117646,
+      "MvpExp": 0,
+      "Attack": 3916,
+      "Attack2": 804,
+      "Defense": 307,
+      "MagicDefense": 70,
+      "Str": 180,
+      "Agi": 95,
+      "Vit": 45,
+      "Int": 156,
+      "Dex": 187,
+      "Luk": 69,
+      "Size": "Medium",
+      "Race": "Plant",
+      "Element": "Wind",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Tough_Scalelike_Stem",
+          "Rate": 5000
+        },
+        {
+          "Item": "White_Herb",
+          "Rate": 1000
+        },
+        {
+          "Item": "Oridecon",
+          "Rate": 100
+        },
+        {
+          "Item": "Great_Nature",
+          "Rate": 20
+        },
+        {
+          "Item": "Suspicious_Sap",
+          "Rate": 3000
+        },
+        {
+          "Item": "Seed_Of_Yggdrasil",
+          "Rate": 20
+        },
+        {
+          "Item": "Chaos_Stem_W_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "ILL_STEM_WORM",
+      "Name": "Chaotic Stem Worm",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 300,
+      "AttackDelay": 758,
+      "AttackMotion": 758,
+      "ClientAttackMotion": 758,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20532",
+      "DivineAttack": [
+        3485,
+        5052,
+        890,
+        1373
+      ]
+    },
+    "20529": {
+      "Id": 20529,
+      "Level": 173,
+      "Hp": 1033446,
+      "Sp": 1,
+      "BaseExp": 169110,
+      "JobExp": 118377,
+      "MvpExp": 0,
+      "Attack": 3978,
+      "Attack2": 834,
+      "Defense": 320,
+      "MagicDefense": 71,
+      "Str": 184,
+      "Agi": 87,
+      "Vit": 49,
+      "Int": 159,
+      "Dex": 182,
+      "Luk": 61,
+      "Size": "Medium",
+      "Race": "Demon",
+      "Element": "Ghost",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Transparent_Cloth",
+          "Rate": 5000
+        },
+        {
+          "Item": "Soft_Silk_Cloth",
+          "Rate": 3500
+        },
+        {
+          "Item": "Scell",
+          "Rate": 1000
+        },
+        {
+          "Item": "Fragment_Of_Crystal",
+          "Rate": 3500
+        },
+        {
+          "Item": "Soft_Scarf",
+          "Rate": 3000
+        },
+        {
+          "Item": "Chaos_Goring_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "ILL_GHOSTRING",
+      "Name": "Chaos Ghostring",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 300,
+      "AttackDelay": 1075,
+      "AttackMotion": 1075,
+      "ClientAttackMotion": 1075,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20529",
+      "DivineAttack": [
+        3540,
+        5131,
+        915,
+        1416
+      ]
+    },
+    "20531": {
+      "Id": 20531,
+      "Level": 173,
+      "Hp": 1032638,
+      "Sp": 1,
+      "BaseExp": 168976,
+      "JobExp": 118283,
+      "MvpExp": 0,
+      "Attack": 3828,
+      "Attack2": 796,
+      "Defense": 296,
+      "MagicDefense": 70,
+      "Str": 177,
+      "Agi": 85,
+      "Vit": 41,
+      "Int": 152,
+      "Dex": 172,
+      "Luk": 29,
+      "Size": "Medium",
+      "Race": "Plant",
+      "Element": "Poison",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Sticky_Mucus",
+          "Rate": 5000
+        },
+        {
+          "Item": "Green_Herb",
+          "Rate": 1000
+        },
+        {
+          "Item": "Seed_Of_Yggdrasil",
+          "Rate": 20
+        },
+        {
+          "Item": "Fragment_Of_Crystal",
+          "Rate": 3500
+        },
+        {
+          "Item": "Brilliant_Jelly",
+          "Rate": 3000
+        },
+        {
+          "Item": "Elunium",
+          "Rate": 50
+        },
+        {
+          "Item": "Chaos_Poporing_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "ILL_POPORING",
+      "Name": "Chaos Poporing",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 300,
+      "AttackDelay": 671,
+      "AttackMotion": 671,
+      "ClientAttackMotion": 671,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20531",
+      "DivineAttack": [
+        3412,
+        4943,
+        882,
+        1361
+      ]
+    },
+    "20528": {
+      "Id": 20528,
+      "Level": 174,
+      "Hp": 1039216,
+      "Sp": 1,
+      "BaseExp": 170053,
+      "JobExp": 119037,
+      "MvpExp": 0,
+      "Attack": 3936,
+      "Attack2": 816,
+      "Defense": 315,
+      "MagicDefense": 71,
+      "Str": 181,
+      "Agi": 96,
+      "Vit": 47,
+      "Int": 155,
+      "Dex": 184,
+      "Luk": 67,
+      "Size": "Medium",
+      "Race": "Insect",
+      "Element": "Earth",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Limb_Of_Mantis",
+          "Rate": 4500
+        },
+        {
+          "Item": "Yellow_Live",
+          "Rate": 60
+        },
+        {
+          "Item": "Solid_Shell",
+          "Rate": 1000
+        },
+        {
+          "Item": "Mantis_Flower",
+          "Rate": 3000
+        },
+        {
+          "Item": "Azure_Jewel",
+          "Rate": 10
+        },
+        {
+          "Item": "Red_Herb",
+          "Rate": 500
+        },
+        {
+          "Item": "Chaos_Mantis_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "ILL_MANTIS",
+      "Name": "Chaos Mantis",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 200,
+      "AttackDelay": 658,
+      "AttackMotion": 658,
+      "ClientAttackMotion": 658,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20528",
+      "DivineAttack": [
+        3504,
+        5079,
+        900,
+        1391
+      ]
+    },
+    "20527": {
+      "Id": 20527,
+      "Level": 175,
+      "Hp": 1045087,
+      "Sp": 1,
+      "BaseExp": 171014,
+      "JobExp": 119710,
+      "MvpExp": 0,
+      "Attack": 3916,
+      "Attack2": 816,
+      "Defense": 313,
+      "MagicDefense": 107,
+      "Str": 179,
+      "Agi": 115,
+      "Vit": 46,
+      "Int": 154,
+      "Dex": 189,
+      "Luk": 66,
+      "Size": "Small",
+      "Race": "Formless",
+      "Element": "Wind",
+      "ElementLevel": 2,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Solid_Shell",
+          "Rate": 5000
+        },
+        {
+          "Item": "Steel",
+          "Rate": 50
+        },
+        {
+          "Item": "Zargon",
+          "Rate": 3500
+        },
+        {
+          "Item": "Oridecon_Stone",
+          "Rate": 70
+        },
+        {
+          "Item": "Delicious_Juice",
+          "Rate": 3000
+        },
+        {
+          "Item": "Rough_Wind",
+          "Rate": 20
+        },
+        {
+          "Item": "Chaos_H_Fly_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "ILL_HUNTER_FLY",
+      "Name": "Chaos Hunter Fly",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 575,
+      "AttackMotion": 575,
+      "ClientAttackMotion": 575,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20527",
+      "DivineAttack": [
+        3486,
+        5053,
+        900,
+        1391
+      ]
+    },
+    "20526": {
+      "Id": 20526,
+      "Level": 176,
+      "Hp": 1051983,
+      "Sp": 1,
+      "BaseExp": 172143,
+      "JobExp": 120499,
+      "MvpExp": 0,
+      "Attack": 4026,
+      "Attack2": 832,
+      "Defense": 341,
+      "MagicDefense": 108,
+      "Str": 183,
+      "Agi": 94,
+      "Vit": 55,
+      "Int": 156,
+      "Dex": 177,
+      "Luk": 70,
+      "Size": "Medium",
+      "Race": "Brute",
+      "Element": "Poison",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Scale_Of_Snakes",
+          "Rate": 5000
+        },
+        {
+          "Item": "Posionous_Canine",
+          "Rate": 3500
+        },
+        {
+          "Item": "Karvodailnirol",
+          "Rate": 5
+        },
+        {
+          "Item": "Tsurugi",
+          "Rate": 25
+        },
+        {
+          "Item": "White_Herb",
+          "Rate": 700
+        },
+        {
+          "Item": "Snake_Deadly_Poison",
+          "Rate": 3000
+        },
+        {
+          "Item": "Chaos_S_Winder_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "ILL_SIDE_WINDER",
+      "Name": "Chaos Side Winder",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 200,
+      "AttackDelay": 575,
+      "AttackMotion": 575,
+      "ClientAttackMotion": 575,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20526",
+      "DivineAttack": [
+        3579,
+        5190,
+        914,
+        1413
+      ]
+    },
+    "20525": {
+      "Id": 20525,
+      "Level": 177,
+      "Hp": 1057444,
+      "Sp": 1,
+      "BaseExp": 173089,
+      "JobExp": 121125,
+      "MvpExp": 0,
+      "Attack": 4092,
+      "Attack2": 846,
+      "Defense": 327,
+      "MagicDefense": 108,
+      "Str": 185,
+      "Agi": 101,
+      "Vit": 50,
+      "Int": 158,
+      "Dex": 178,
+      "Luk": 77,
+      "Size": "Small",
+      "Race": "Formless",
+      "Element": "Dark",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Brigan",
+          "Rate": 5000
+        },
+        {
+          "Item": "Evil_Horn",
+          "Rate": 3500
+        },
+        {
+          "Item": "Yellow_Herb",
+          "Rate": 3000
+        },
+        {
+          "Item": "Oridecon",
+          "Rate": 100
+        },
+        {
+          "Item": "Short_Rope",
+          "Rate": 3000
+        },
+        {
+          "Item": "Gold_Lux",
+          "Rate": 25
+        },
+        {
+          "Item": "Chaos_Ba_Jr_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "ILL_BAPHOMET_J",
+      "Name": "Chaos Baphomet Jr.",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 100,
+      "AttackDelay": 481,
+      "AttackMotion": 481,
+      "ClientAttackMotion": 481,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20525",
+      "DivineAttack": [
+        3636,
+        5273,
+        927,
+        1436
+      ]
+    },
+    "20530": {
+      "Id": 20530,
+      "Level": 177,
+      "Hp": 1058167,
+      "Sp": 1,
+      "BaseExp": 173154,
+      "JobExp": 121280,
+      "MvpExp": 0,
+      "Attack": 4026,
+      "Attack2": 842,
+      "Defense": 348,
+      "MagicDefense": 72,
+      "Str": 182,
+      "Agi": 105,
+      "Vit": 57,
+      "Int": 157,
+      "Dex": 194,
+      "Luk": 47,
+      "Size": "Medium",
+      "Race": "Insect",
+      "Element": "Earth",
+      "ElementLevel": 1,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Limb_Of_Mantis",
+          "Rate": 5000
+        },
+        {
+          "Item": "Solid_Shell",
+          "Rate": 2500
+        },
+        {
+          "Item": "Yggdrasilberry",
+          "Rate": 15
+        },
+        {
+          "Item": "Yellow_Live",
+          "Rate": 70
+        },
+        {
+          "Item": "Butcher",
+          "Rate": 25
+        },
+        {
+          "Item": "Purple_Solid_Shell",
+          "Rate": 3000
+        },
+        {
+          "Item": "Chaos_K_Mantis_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "ILL_KILLER_MANTIS",
+      "Name": "Chaos Killer Mantis",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 175,
+      "AttackDelay": 658,
+      "AttackMotion": 658,
+      "ClientAttackMotion": 658,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20530",
+      "DivineAttack": [
+        3580,
+        5191,
+        923,
+        1428
+      ]
+    },
+    "20520": {
+      "Id": 20520,
+      "Level": 178,
+      "Hp": 21278744,
+      "Sp": 1,
+      "BaseExp": 4255749,
+      "JobExp": 2979024,
+      "MvpExp": 0,
+      "Attack": 6140,
+      "Attack2": 3168,
+      "Defense": 343,
+      "MagicDefense": 122,
+      "Str": 276,
+      "Agi": 188,
+      "Vit": 55,
+      "Int": 267,
+      "Dex": 244,
+      "Luk": 99,
+      "Size": "Large",
+      "Race": "Demon",
+      "Element": "Dark",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Bapho_Doll",
+          "Rate": 1000
+        },
+        {
+          "Item": "Crescent_Scythe",
+          "Rate": 150
+        },
+        {
+          "Item": "Essence_Of_Demon",
+          "Rate": 5000
+        },
+        {
+          "Item": "Tae_Goo_Lyeon",
+          "Rate": 100
+        },
+        {
+          "Item": "Evil_Horn",
+          "Rate": 3500
+        },
+        {
+          "Item": "Bazerald",
+          "Rate": 200
+        },
+        {
+          "Item": "Apple",
+          "Rate": 1
+        },
+        {
+          "Item": "Chaos_Baphomet_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 3000
+        },
+        {
+          "Item": "Old_Card_Album",
+          "Rate": 4000
+        },
+        {
+          "Item": "Magic_Card_Album",
+          "Rate": 5000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "ILL_BAPHOMET",
+      "Name": "Chaos Baphomet",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 100,
+      "AttackDelay": 575,
+      "AttackMotion": 575,
+      "ClientAttackMotion": 575,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20520",
+      "DivineAttack": [
+        5366,
+        7823,
+        2662,
+        4563
+      ]
+    },
+    "20604": {
+      "Id": 20604,
+      "Level": 196,
+      "Hp": 2634990,
+      "Sp": 1,
+      "BaseExp": 179251,
+      "JobExp": 125476,
+      "MvpExp": 0,
+      "Attack": 4066,
+      "Attack2": 888,
+      "Defense": 252,
+      "MagicDefense": 71,
+      "Str": 166,
+      "Agi": 153,
+      "Vit": 77,
+      "Int": 68,
+      "Dex": 162,
+      "Luk": 65,
+      "Size": "Small",
+      "Race": "Angel",
+      "Element": "Holy",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Angelic_Chain",
+          "Rate": 2
+        },
+        {
+          "Item": "Soft_Feather",
+          "Rate": 300
+        },
+        {
+          "Item": "Angel_Dream",
+          "Rate": 150
+        },
+        {
+          "Item": "Stone_Of_Intelligence_",
+          "Rate": 15
+        },
+        {
+          "Item": "Odin_itembox",
+          "Rate": 5
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Rune_Of_Darkness",
+          "Rate": 200
+        },
+        {
+          "Item": "Angelgolt_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "ANGELGOLT",
+      "Name": "Angelgolt",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 250,
+      "AttackDelay": 781,
+      "AttackMotion": 781,
+      "ClientAttackMotion": 781,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20604",
+      "DivineAttack": [
+        3615,
+        5242,
+        886,
+        1419
+      ]
+    },
+    "20605": {
+      "Id": 20605,
+      "Level": 196,
+      "Hp": 2634476,
+      "Sp": 1,
+      "BaseExp": 179216,
+      "JobExp": 125451,
+      "MvpExp": 0,
+      "Attack": 3798,
+      "Attack2": 822,
+      "Defense": 246,
+      "MagicDefense": 71,
+      "Str": 155,
+      "Agi": 158,
+      "Vit": 74,
+      "Int": 63,
+      "Dex": 166,
+      "Luk": 41,
+      "Size": "Small",
+      "Race": "Angel",
+      "Element": "Holy",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Angelic_Chain",
+          "Rate": 2
+        },
+        {
+          "Item": "Soft_Feather",
+          "Rate": 300
+        },
+        {
+          "Item": "Angel_Dream",
+          "Rate": 150
+        },
+        {
+          "Item": "Stone_Of_Intelligence_",
+          "Rate": 15
+        },
+        {
+          "Item": "Odin_itembox",
+          "Rate": 5
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Rune_Of_Darkness",
+          "Rate": 200
+        },
+        {
+          "Item": "Angelgolt_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "ANGELGOLT2",
+      "Name": "Angelgolt",
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 250,
+      "AttackDelay": 781,
+      "AttackMotion": 781,
+      "ClientAttackMotion": 781,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20605",
+      "DivineAttack": [
+        3389,
+        4908,
+        835,
+        1328
+      ]
+    },
+    "20609": {
+      "Id": 20609,
+      "Level": 197,
+      "Hp": 7549720,
+      "Sp": 1,
+      "BaseExp": 593192,
+      "JobExp": 415234,
+      "MvpExp": 0,
+      "Attack": 3668,
+      "Attack2": 1300,
+      "Defense": 225,
+      "MagicDefense": 74,
+      "Str": 149,
+      "Agi": 133,
+      "Vit": 63,
+      "Int": 99,
+      "Dex": 148,
+      "Luk": 78,
+      "Size": "Small",
+      "Race": "Formless",
+      "Element": "Ghost",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Scell",
+          "Rate": 5000
+        },
+        {
+          "Item": "Light_Granule",
+          "Rate": 5000
+        },
+        {
+          "Item": "Soft_Feather",
+          "Rate": 4000
+        },
+        {
+          "Item": "Crystal_Jewel_",
+          "Rate": 500
+        },
+        {
+          "Item": "Odin_itembox",
+          "Rate": 300
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 500
+        },
+        {
+          "Item": "Zelunium_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Plasma_Spt_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "PLASMA_SPT",
+      "Name": "Spectral Plasma",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 250,
+      "AttackDelay": 1053,
+      "AttackMotion": 1053,
+      "ClientAttackMotion": 1053,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20609",
+      "DivineAttack": [
+        3281,
+        4748,
+        1205,
+        1986
+      ]
+    },
+    "20608": {
+      "Id": 20608,
+      "Level": 198,
+      "Hp": 7588702,
+      "Sp": 1,
+      "BaseExp": 596255,
+      "JobExp": 417379,
+      "MvpExp": 0,
+      "Attack": 3588,
+      "Attack2": 1426,
+      "Defense": 229,
+      "MagicDefense": 75,
+      "Str": 145,
+      "Agi": 133,
+      "Vit": 65,
+      "Int": 108,
+      "Dex": 151,
+      "Luk": 79,
+      "Size": "Small",
+      "Race": "Formless",
+      "Element": "Holy",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Normal",
+      "Drops": [
+        {
+          "Item": "Scell",
+          "Rate": 5000
+        },
+        {
+          "Item": "Light_Granule",
+          "Rate": 5000
+        },
+        {
+          "Item": "Soft_Feather",
+          "Rate": 4000
+        },
+        {
+          "Item": "Crystal_Jewel_",
+          "Rate": 500
+        },
+        {
+          "Item": "Odin_itembox",
+          "Rate": 300
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 500
+        },
+        {
+          "Item": "Shadowdecon_Ore",
+          "Rate": 150
+        },
+        {
+          "Item": "Plasma_Arch_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {},
+      "RaceGroups": {},
+      "AegisName": "PLASMA_ARCH",
+      "Name": "Arch Plasma",
+      "AttackRange": 3,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 250,
+      "AttackDelay": 1449,
+      "AttackMotion": 1449,
+      "ClientAttackMotion": 1449,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Source": "https://www.divine-pride.net/database/monster/20608",
+      "DivineAttack": [
+        3214,
+        4649,
+        1304,
+        2159
+      ]
+    },
     "1296": {
       "Id": 1296,
       "Level": 112,

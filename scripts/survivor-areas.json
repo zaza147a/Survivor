@@ -479,6 +479,14 @@
     "parent": "payon_cave",
     "name": "幻影盧安達"
   },
+  "prt_mz03_i": {
+    "parent": "payon_cave",
+    "name": "幻影迷藏森林"
+  },
+  "odin_past": {
+    "parent": "payon_cave",
+    "name": "古代奧丁神殿"
+  },
   "gld_dun01_2": {
     "parent": "payon_cave",
     "name": "公會地下城 01 分區"

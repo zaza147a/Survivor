@@ -39065,6 +39065,429 @@
       "npcSell": 10,
       "category": "card"
     },
+    "Suspicious_Sap": {
+      "Id": 25777,
+      "AegisName": "Suspicious_Sap",
+      "Name": "Mysterious Sap",
+      "Type": "Etc",
+      "Buy": 986,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 493,
+      "category": "zeny"
+    },
+    "Chaos_Stem_W_Card": {
+      "Id": 27342,
+      "AegisName": "Chaos_Stem_W_Card",
+      "Name": "Chaotic Stem Worm Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bHit,10;\nbonus2 bSubEle,Ele_Earth,20;\nbonus2 bSubEle,Ele_Neutral,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Soft_Scarf": {
+      "Id": 25775,
+      "AegisName": "Soft_Scarf",
+      "Name": "Fluffy Cloth Piece",
+      "Type": "Etc",
+      "Buy": 1062,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 531,
+      "category": "zeny"
+    },
+    "Chaos_Goring_Card": {
+      "Id": 27339,
+      "AegisName": "Chaos_Goring_Card",
+      "Name": "Chaotic Ghostring Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bBaseAtk,20;\nbonus2 bAddSize,Size_Small,25;\nbonus2 bAddSize,Size_Large,25;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Brilliant_Jelly": {
+      "Id": 25778,
+      "AegisName": "Brilliant_Jelly",
+      "Name": "Autumn Light Jelly Piece",
+      "Type": "Etc",
+      "Buy": 969,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 484,
+      "category": "zeny"
+    },
+    "Chaos_Poporing_Card": {
+      "Id": 27341,
+      "AegisName": "Chaos_Poporing_Card",
+      "Name": "Chaotic Poporing Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bSubEle,Ele_Water,15;\nbonus2 bSubRace,RC_Fish,15;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Mantis_Flower": {
+      "Id": 25774,
+      "AegisName": "Mantis_Flower",
+      "Name": "Mantis Flower",
+      "Type": "Etc",
+      "Buy": 884,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 442,
+      "category": "zeny"
+    },
+    "Chaos_Mantis_Card": {
+      "Id": 27338,
+      "AegisName": "Chaos_Mantis_Card",
+      "Name": "Chaotic Mantis Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bStr,3;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Delicious_Juice": {
+      "Id": 25772,
+      "AegisName": "Delicious_Juice",
+      "Name": "Delicious Juice",
+      "Type": "Etc",
+      "Buy": 892,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 446,
+      "category": "zeny"
+    },
+    "Chaos_H_Fly_Card": {
+      "Id": 27337,
+      "AegisName": "Chaos_H_Fly_Card",
+      "Name": "Chaotic Hunter Fly Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bSubEle,Ele_Wind,15;\nbonus2 bSubRace,RC_Insect,15;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Tsurugi": {
+      "Id": 1119,
+      "AegisName": "Tsurugi",
+      "Name": "Tsurugi",
+      "Type": "Weapon",
+      "SubType": "1hSword",
+      "Buy": 51000,
+      "Weight": 1200,
+      "Attack": 130,
+      "Range": 1,
+      "Slots": 1,
+      "Jobs": {
+        "Alchemist": true,
+        "Assassin": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Rogue": true,
+        "Swordman": true,
+        "Thief": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 3,
+      "EquipLevelMin": 27,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 25500,
+      "category": "equipment"
+    },
+    "Snake_Deadly_Poison": {
+      "Id": 25773,
+      "AegisName": "Snake_Deadly_Poison",
+      "Name": "Snake's Venom",
+      "Type": "Etc",
+      "Buy": 952,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 476,
+      "category": "zeny"
+    },
+    "Chaos_S_Winder_Card": {
+      "Id": 27336,
+      "AegisName": "Chaos_S_Winder_Card",
+      "Name": "Chaotic Sidewinder Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bSubEle,Ele_Poison,15;\nbonus2 bSubRace,RC_Brute,15;\nbonus2 bSubRace,RC_Player_Doram,15;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Short_Rope": {
+      "Id": 25779,
+      "AegisName": "Short_Rope",
+      "Name": "Short Binding Rope",
+      "Type": "Etc",
+      "Buy": 1156,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 578,
+      "category": "zeny"
+    },
+    "Chaos_Ba_Jr_Card": {
+      "Id": 27335,
+      "AegisName": "Chaos_Ba_Jr_Card",
+      "Name": "Chaotic Baphomet Junior Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bCritical,readparam(bAgi)/15;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Purple_Solid_Shell": {
+      "Id": 25776,
+      "AegisName": "Purple_Solid_Shell",
+      "Name": "Very Solid Purple Shell",
+      "Type": "Etc",
+      "Buy": 1139,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 569,
+      "category": "zeny"
+    },
+    "Chaos_K_Mantis_Card": {
+      "Id": 27340,
+      "AegisName": "Chaos_K_Mantis_Card",
+      "Name": "Chaotic Killer Mantis Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bCritAtkRate,3;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Bapho_Doll": {
+      "Id": 6004,
+      "AegisName": "Bapho_Doll",
+      "Name": "Cursed Baphomet Doll",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Essence_Of_Demon": {
+      "Id": 25780,
+      "AegisName": "Essence_Of_Demon",
+      "Name": "Demonic Essece",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Chaos_Baphomet_Card": {
+      "Id": 27334,
+      "AegisName": "Chaos_Baphomet_Card",
+      "Name": "Chaotic Baphomet Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bAtkRate,25;\nbonus2 bSubRace,RC_Demon,-5;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Angel_Dream": {
+      "Id": 25767,
+      "AegisName": "Angel_Dream",
+      "Name": "Angel's Dream",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Odin_itembox": {
+      "Id": 23986,
+      "AegisName": "Odin_itembox",
+      "Name": "Odin Relic",
+      "Type": "Usable",
+      "Weight": 100,
+      "Flags": {
+        "Container": true
+      },
+      "Trade": {
+        "NoDrop": true,
+        "NoTrade": true,
+        "NoCart": true,
+        "NoStorage": true,
+        "NoGuildStorage": true,
+        "NoMail": true,
+        "NoAuction": true
+      },
+      "Script": "getgroupitem(IG_ODIN_ITEMBOX);\n",
+      "source": "item_db_usable.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Angelgolt_Card": {
+      "Id": 300008,
+      "AegisName": "Angelgolt_Card",
+      "Name": "Angelgolt Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bMagicAddRace,RC_Demon,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Plasma_Spt_Card": {
+      "Id": 300009,
+      "AegisName": "Plasma_Spt_Card",
+      "Name": "Spectrum Plasma Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getequiprefinerycnt(EQI_HAND_R);\nif (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_VIEW) == W_STAFF || getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_VIEW) == W_2HSTAFF) {\n   bonus2 bMagicAtkEle,Ele_Ghost,10;\n}\nif (.@r>=10) {\n   bonus2 bMagicAtkEle,Ele_Ghost,10;\n}\nif (.@r>=14) {\n   bonus2 bMagicAtkEle,Ele_Ghost,10;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Plasma_Arch_Card": {
+      "Id": 300010,
+      "AegisName": "Plasma_Arch_Card",
+      "Name": "Arch Plasma Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getequiprefinerycnt(EQI_HAND_R);\nif (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_VIEW) == W_STAFF || getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_VIEW) == W_2HSTAFF) {\n   bonus2 bMagicAtkEle,Ele_Wind,10;\n}\nif (.@r>=10) {\n   bonus2 bMagicAtkEle,Ele_Wind,10;\n}\nif (.@r>=14) {\n   bonus2 bMagicAtkEle,Ele_Wind,10;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
     "Velum_CrossBow": {
       "Id": 18114,
       "AegisName": "Velum_CrossBow",
