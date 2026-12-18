@@ -388,7 +388,7 @@ function survivorChooseWaveMonster(game,pool){
     raid = json.loads((ROOT / "scripts/survivor-raids.json").read_text())
     source = replace_once(source,"cards:W.runCards,","cards:W.runCards,raidDrops:W.raidDrops,")
     source = replace_once(source,"cards:a.runCards,","cards:a.runCards,raidDrops:a.raidDrops,")
-    source = replace_once(source,"this.runCards=[...e.runCards]","this.raidDrops=e.raidDrops?.slice(),this.runCards=[...e.runCards]")
+    source = replace_once(source,"this.runCards=[...e.runCards]","this.survivorRolls=e.survivorRolls,this.raidDrops=e.raidDrops?.slice(),this.runCards=[...e.runCards]")
     source = "const survivorRaids=" + json.dumps(raid["routes"], ensure_ascii=False) + ",survivorRaidMaterials=" + json.dumps(raid["materials"], ensure_ascii=False) + ";\n" + source
     source = replace_once(source, 'if(t&&!s&&this.time-this.hostLag>=t.t){',
                           'if(t&&!s&&this.time-this.hostLag>=t.t&&(!this.script.survivorRaid||(!this.bosses.some(b=>!b.dead)&&(!this.nextBoss||this.mvpsKilled.includes(this.script.bosses[this.nextBoss-1].id))))){')
@@ -822,7 +822,6 @@ function survivorRenewalLoadout(character){
   const katarMastery=equipmentIds.some(id=>Number(id)===1285)?inheritedSkills(character).ro_as_katar??0:0;
   const statusRates=renewalCollectStatusRates(originalItems);
   const castHeal=renewalEquipmentCastHeal(originalItems);
-  if(cards.some(c=>c.Id===4556))castHeal.fixedCastRate=Math.min(.3,castHeal.fixedCastRate);
   const growth=renewalJobGrowth(character,survivorHpGrowth);
   const upperRanks=character.upperJob?inheritedSkills(character,survivorHighTree(character)):undefined;
   const prizeFx=capsuleGearEffects({...character,traits:traitAllocation(character).values,capsuleRanks:upperRanks,capsuleShadow:upperRanks?.ro_sc_autoshadowspell,capsuleGarment2:equipped.some(({slot,inst})=>slot==="garment"&&survivorOriginalEquipment[inst.itemId]?.ArmorLevel===2)},equipped,growth.traits);
@@ -2610,7 +2609,7 @@ function survivorOriginalMvpBrain(enemy){
         ('const k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]])]);',
          'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&(!n||typeof survivorParty!=="undefined"&&survivorParty?.active())&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map),re.loadSheets([...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
         ('new Is(Es,Oc(a),M,yg(a),E,s)', 'new Is(Es,Oc(a),M,survivorCombatLoadout,E,s)'),
-        ('e&&W.restore(e),e&&W.serverDrops', 'e?W.restore(e):capsuleStart(W),W.survivorRolls=e?.survivorRolls,survivorApplyBattleOptions(W,retryTotals,a.id,e?.survivorAttackElements,retrySeconds),e&&W.serverDrops'),
+        ('e&&W.restore(e),e&&W.serverDrops', 'e?W.restore(e):capsuleStart(W),survivorApplyBattleOptions(W,retryTotals,a.id,e?.survivorAttackElements,retrySeconds),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),
         ('if(j.autoChest){const B=N(T);', 'if(survivorAutoChest(j,T))return;if(j.autoChest){const B=N(T);'),
         ('R=()=>{j.autoChest=!0;const B=j.hand&&"chest"in j.hand?j.hand.chest:T,U=N(B);',

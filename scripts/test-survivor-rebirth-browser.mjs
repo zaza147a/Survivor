@@ -349,6 +349,25 @@ try{
              }else if(receipt.cards)throw Error("unlisted card "+key);
            }
          }
+         for(const route of survivorRaids){
+           const w=Pt(),token=hC(),start=Date.now(),prior=w.raidMaterials?.[route.material]??0;
+           const area=We.find(a=>survivorReadyMaps(a.id).some(m=>m.id===route.sourceId));
+           const killsBy=Object.fromEntries(route.bosses.map(k=>[k,1]));
+           const before=w.mvpCapsules;
+           for(const id of route.bosses){
+             const info=survivorMvpCard(id);
+             if(info)w.mvpPity[info.id]=498;
+           }
+           w.offline={start,token,template:{...template,time:720,speed:3,stage:area.id,map:route.name,
+             source:{sourceId:route.sourceId,finalId:route.bosses.at(-1),raid:true},kills:route.bosses.length,mvps:route.bosses,killsBy}};
+           Yo(w);
+           const receipt=await survivorClaimOffline(token,()=>{},start+719999);
+           const saved=Pt();
+           if(receipt.count!==2||saved.mvpCapsules!==before+2*route.bosses.length||
+             receipt.raidMaterials[route.material]!==2||saved.raidMaterials[route.material]!==prior+2||
+             receipt.cards!==route.bosses.filter(k=>survivorMvpCard(k)).length)throw Error("raid receipt "+route.name);
+         }
+         result.raidsVerified=true;
          result.bossCount=visited.size;
          result.guarantees=guarantees;
        }
@@ -806,6 +825,23 @@ try{
    console.log("Cross-device start, 432 runs in one upload, stale claim rejected, original device restored");
  }else if(process.argv.includes("--offline")){
    await open();
+   for(const width of [1280,390]){
+     await p.setViewportSize({width,height:844});
+     await p.addStyleTag({content:"#splash{display:none!important}"});
+     await p.evaluate(()=>qa.captain());
+     const select=p.locator("#stg-level"),search=p.locator("#stg-search"),results=p.locator("#stg-list .stg-match");
+     await select.selectOption("raid");
+     assert.equal(await results.count(),5);
+     await search.fill("參宿四靈魂");
+     assert.equal(await results.count(),1);
+     assert.equal(await p.locator("#stg-detail .stg-boss.mvp").count(),10);
+     await p.locator("#stg-go").click({timeout:3000});
+     assert.equal(await p.locator("#solo-expedition-source").getAttribute("data-raid",{timeout:3000}),"1");
+     assert.equal(await p.locator("#solo-expedition-final").inputValue(),"raid_20994");
+     assert.ok(await p.locator("#solo-expedition-final").isDisabled());
+     console.log("RAID_MENU_OK",width);
+     await open();
+   }
    assert.deepEqual(await p.evaluate(()=>qa.cleanupRun()),[null,0,null,1]);
    await p.evaluate(()=>qa.gradePreview());
    for(const width of [1280,390]){

@@ -4134,7 +4134,7 @@ function verifyExpeditionFinales() {
           }
           if(["levelup","reveal"].includes(g.state)){g.state="playing";g.tick(1/30)}
           assert.ok(g.closeAt>g.time,[g.state,g.nextBoss,g.enemies.filter(b=>b.def.boss&&!b.dead).map(b=>b.def.id)]);
-          assert.ok(route.bosses.every(id=>g.survivorRolls?.some(r=>r.counts[id]===1)),route.name+" missing roll");
+          assert.ok(route.bosses.every(id=>g.survivorRolls?.some(r=>r.counts[id]===1)),route.name+" missing roll "+JSON.stringify(g.survivorRolls));
           const t={stage,time:g.time,source:options,rolls:g.survivorRolls,mvps:g.mvpsKilled,killsBy:Object.fromEntries(g.killsBy),classId:g.classDef.id};
           const run=q.survivorOfflineRun(t);
           const offline=q.survivorSettleMvpCards({id:"test"},run,{});

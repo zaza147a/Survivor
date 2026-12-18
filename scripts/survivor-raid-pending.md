@@ -12,7 +12,7 @@
 | [2169](https://www.divine-pride.net/database/item/2169) | Kalasag | 寶箱巨鱷 |
 | [2342](https://www.divine-pride.net/database/item/2342) | Legion Plate Armor | 魔劍士 達納托斯的記憶 |
 | [2515](https://www.divine-pride.net/database/item/2515) | Eagle Wing | 魔劍士 達納托斯的記憶 |
-| [2554](https://www.divine-pride.net/database/item/2554) | Nydhorgg's Shadow Garb | 尼德霍格幻影卡 |
+| [2554](https://www.divine-pride.net/database/item/2554) | Nydhorgg's Shadow Garb | 尼德霍格幻影 |
 | [2590](https://www.divine-pride.net/database/item/2590) | Buwaya Sack Cloth | 寶箱巨鱷 |
 | [2655](https://www.divine-pride.net/database/item/2655) | Bloodied Shackle Ball | 魔劍士 達納托斯的記憶 |
 | [2990](https://www.divine-pride.net/database/item/2990) | Pendant of Harmony | 覺醒貝爾 |
@@ -85,3 +85,69 @@
 | [810007](https://www.divine-pride.net/database/item/810007) | Poenitentia Penet | 薩克萊 |
 | [830010](https://www.divine-pride.net/database/item/830010) | Poenitentia Veloci | 薩克萊 |
 | [840006](https://www.divine-pride.net/database/item/840006) | Poenitentia Ruina | 薩克萊 |
+
+## 僅供收藏的副本王卡
+
+這些卡片保留原版效果資料，現階段可取得、不可插卡。
+
+| ID | 卡片 |
+|---|---|
+| [4648](https://www.divine-pride.net/database/item/4648) | 無限虎王卡片 |
+| [4647](https://www.divine-pride.net/database/item/4647) | 無限俄塞里斯卡片 |
+| [4650](https://www.divine-pride.net/database/item/4650) | 無限獸人英雄卡片 |
+| [27025](https://www.divine-pride.net/database/item/27025) | 亡者君主卡片 |
+| [4603](https://www.divine-pride.net/database/item/4603) | 墮落根莖卡片 |
+| [4601](https://www.divine-pride.net/database/item/4601) | 闇答萊屍卡片 |
+| [4534](https://www.divine-pride.net/database/item/4534) | 章魚大王卡片 |
+| [4456](https://www.divine-pride.net/database/item/4456) | 尼德霍格幻影卡片 |
+| [4592](https://www.divine-pride.net/database/item/4592) | 寶箱巨鱷卡片 |
+| [27151](https://www.divine-pride.net/database/item/27151) | 邪心獵人 伊芙卡片 |
+| [27305](https://www.divine-pride.net/database/item/27305) | EL-A17T卡片 |
+| [27182](https://www.divine-pride.net/database/item/27182) | 船長裴陸卡片 |
+| [300078](https://www.divine-pride.net/database/item/300078) | 斯威蒂卡片 |
+| [300099](https://www.divine-pride.net/database/item/300099) | 席瓦帕皮利亞卡片 |
+| [4697](https://www.divine-pride.net/database/item/4697) | 查理斯頓卡片 |
+| [27020](https://www.divine-pride.net/database/item/27020) | T W O卡片 |
+| [300100](https://www.divine-pride.net/database/item/300100) | 格蘭帕皮利亞卡片 |
+| [4636](https://www.divine-pride.net/database/item/4636) | 畢尤卡片 |
+| [27106](https://www.divine-pride.net/database/item/27106) | 覺醒貝爾卡片 |
+| [27327](https://www.divine-pride.net/database/item/27327) | 死神安庫卡片 |
+| [31023](https://www.divine-pride.net/database/item/31023) | 席琳基米卡片 |
+| [4610](https://www.divine-pride.net/database/item/4610) | 莎拉卡片 |
+| [31026](https://www.divine-pride.net/database/item/31026) | 歐內斯特 斯特凡˙傑克卡片 |
+| [27321](https://www.divine-pride.net/database/item/27321) | 絕望之神夢羅克卡片 |
+| [300472](https://www.divine-pride.net/database/item/300472) | 終極拉斯甘德卡片 |
+
+## 副本配置
+
+沿用已開放的地形與小怪。每場固定通關獎勵另計，首領原有材料獨立抽取。
+
+### 星座之塔（odin_past）
+
+通關獎勵為參宿四靈魂 × 1。
+
+骷髏觸角魔 → 無限虎王 → 無限俄塞里斯 → 無限皮里恩 → 無限獸人英雄 → 無限塔奧群卡 → 夜勝魔 → 活體劍士 → 破壞的達納托斯的記憶 → 參宿四
+
+### 時光古城（gl_cas02）
+
+通關獎勵為時光結晶 × 1。
+
+魔劍士 達納托斯的記憶 → 亡者君主 → 墮落根莖 → 闇答萊屍 → 施密特國王 → 提亞拉 → 薩克萊
+
+### 海洋迷宮（iz_d05_i）
+
+通關獎勵為海神之憤怒 × 1。
+
+章魚大王 → 黑暗腔棘魚 → 古怪腔棘魚 → 尼德霍格幻影 → 寶箱巨鱷 → 變種腔棘魚 → 暴力腔棘魚 → 驚駭森靈皇后 → 不明生物
+
+### 機械研究所（sp_rudus4）
+
+通關獎勵為查理斯頓零件 × 1。
+
+邪心獵人 伊芙 → 米古爾 → EL-A17T → 小可愛 → 船長裴陸 → 紅椒 → 斯威蒂 → 席瓦帕皮利亞 → 查理斯頓 → T W O → 夢魘紅椒 → 格蘭帕皮利亞 → 仿真蓉可兒
+
+### 異界迴廊（nif_dun02）
+
+通關獎勵為吉芬魔法大賽硬幣 × 1。
+
+夢羅克的行妖術者 → 畢尤 → 覺醒貝爾 → 魔神追隨者 → 死神安庫 → 潘利爾 → 席琳基米 → 莎拉 → 歐內斯特 斯特凡˙傑克 → 絕望之神夢羅克 → 舒朗 → 扭曲之神 → 阿奎拉 → 終極拉斯甘德 → 墮落天使冰蛞蝓
