@@ -590,6 +590,7 @@ export function capsuleOnHit(game,hit,damage,random){
   const magic=hit.survivorAttackKind==="magic";
   let refresh=false;
   if(fx.wind&&magic&&random()<.01){
+    if(game.fxRoom?.())coffeePlayImpact(game,game.player,survivorSkillFx.wind);
     game.capsuleWind={x:game.player.x,y:game.player.y,end:game.time+180};
     capsuleWindTick(game);
   }
@@ -776,6 +777,7 @@ export function capsuleSpell(g,e,key,random=ge){
   const alive=t=>!g.player.dead&&g.state!=="over"&&t&&!t.dead&&!t.removed&&t.hp>0;
   const hit=(t,element,ratio,n=1)=>{
     if(!alive(t))return;
+    if(g.fxRoom?.())coffeePlayImpact(g,t,survivorSkillFx[element]??"str_dkhit");
     const extra=g.stats.ext.renewalLoadout?.skillWeapons?.skills?.[key]??0;
     const factor=ratio*(1+extra/100);
     survivorDisplaySplitHit(g,n,()=>g.damageEnemy(t,Math.max(1,Math.round(g.stats.matk*factor)),{
@@ -868,6 +870,7 @@ export function capsuleGospel(g,id,rank,random=ge){
       g.recomputeStats();return;
     }
     if(i)g.hp-=30;
+    if(g.fxRoom?.())coffeePlayImpact(g,g.player,"str_angelus");
     for(const e of capsuleArea(g,point,3)){
       if(Math.min(Math.abs(e.x-point.x),Math.abs(e.y-point.y))>=48||random()>=(50+5*rank)/100)continue;
       const pick=Math.floor(random()*10);
