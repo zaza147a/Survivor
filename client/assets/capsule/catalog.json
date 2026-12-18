@@ -281,6 +281,9 @@
     "collection": "7660272143d3317dea1bb5ffae9030eea4b41ed4dd863d5df21548366b7e9b19"
   },
   "420323": {
-    "resource": "CharmOfAnywhere"
+    "resource": "CharmOfAnywhere",
+    "item": "4a8c994dbe0e9d935c57b5cfa339a688f2087654c2a01f875fe061b5fe9a7f04",
+    "collection": "f4df3cebe3e0eb0324862b8270590cfba3074f98bc014420f1f58ed92bc7003f",
+    "source": "https://static.divine-pride.net/images/items/{item,collection}/420323.png"
   }
 }
