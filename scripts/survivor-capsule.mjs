@@ -302,9 +302,18 @@ export function capsuleGearEffects(character,equipped,traits){
         magic(10*y+(B?20:0),elements);pct(0,at(7,15)+(D?8:0));skill(boost,at(9,id===480602?30:20));
         delay(at(11,12));group("magicDamageSize",at(12,15));if(r>=13)add(pen.mdefClass??={},"boss",10);
         if(C)group("magicDamageElement",12);if(A)group("magicDamageRace",15);
-        if(id===480399&&has(26151)){
-          magic(15,elements);skill("WL_HELLINFERNO WL_CRIMSONROCK",20*floor(ref(26151)/3));
-          if(ref(26151)>=13)cd("WL_HELLINFERNO WL_CRIMSONROCK",-2000);
+        if(id===480526){
+          if(card(27167))magic(10,"water");if(card(4629))magic(10,"earth");
+          if(card(27362)){magic(30,"water earth");group("resistElement",20)}
+        }
+        if(id===480428&&[16089,590044].some(has)){
+          magic(10,elements);cd("AB_ADORAMUS",-500);add(pen.mdefRace??={},"all",15);
+          skill("AB_ADORAMUS",20*floor(Math.max(ref(16089),ref(590044))/3));
+        }
+        if(id===480399&&[26151,550075].some(has)){
+          const staff=Math.max(ref(26151),ref(550075));
+          magic(15,elements);skill("WL_HELLINFERNO WL_CRIMSONROCK",20*floor(staff/3));
+          if(staff>=13)cd("WL_HELLINFERNO WL_CRIMSONROCK",-2000);
         }
         if(id===480482){
           if(card(4568))magic(10+3*x,"wind");
@@ -326,6 +335,7 @@ export function capsuleGearEffects(character,equipped,traits){
         atk(10*x+(D?80:0),0);pct(at(7,15),0);speed(at(7,10));group("damageElement",at(9,12));
         if(combo){
           merge(traits,{POW:x,CON:x});phys(8*y+at(13,10));add(extra,"perfectHit",at(11,25)+(C?10:0));
+          if(has(18979)){skill("IQ_SECOND_FLAME",15*floor(ref(18979)/3));skill("IQ_THIRD_FLAME_BOMB",10*floor(ref(18979)/3));if(ref(18979)>=13)hp(25)}
           if(card(4430)){group("damageRace",40,"demihuman angel demon");group("resistElement",50,"fire");group("resistElement",-30,"water")}
         }else{
           merge(traits,{[far?"CON":"POW"]:x,CRT:x});crit(5*y);add(rates,far?"rangedDamage":"meleeDamage",5*y+at(13,10));
@@ -398,7 +408,7 @@ export function capsuleGearEffects(character,equipped,traits){
         if(C)merge(traits,{POW:5,STA:5,WIS:5,SPL:5,CON:5,CRT:5});if(B)pair("Race",10);if(A)pair("Class",10);
         for(const [k,t,apply] of [
           [4594,"POW",()=>crit(30)],[27295,"CRT",()=>add(rates,"meleeDamage",35)],[4593,"CRT",()=>add(rates,"rangedDamage",35)],
-          [27296,"CON",()=>crit(30)],[4595,"CON",()=>speed(15)],[4588,"WIS",()=>fixed(300)],
+          [27296,"CON",()=>crit(30)],[4595,"CON",()=>speed(15)],[27290,"WIS",()=>fixed(300)],
           [4596,"SPL",()=>magic(25)],[27177,"SPL",()=>magic(40)],[4110,"STA",()=>group("damageElement",25)],
           [27176,"POW",()=>phys(30)],[4589,"WIS",()=>hp(20)],[27292,"STA",()=>add(extra,"hp",8000)]
         ])if(card(k)){add(traits,t,5);apply()}
@@ -567,9 +577,12 @@ export function capsuleGearEffects(character,equipped,traits){
       case 480070:all(z);group("resistClass",3*z,"normal");delay(at(13,10));break;
       case 480153:merge(flat,{critical:2*y,flee:3*y,hit:3*y});both(2*z);break;
       case 470291:
+        if(D)hp(5);if(C)pct(7);if(B)fixed(300);if(A)pair("Class",10);
         atk(10*x);merge(traits,{POW:2*y,SPL:2*y,CON:2*y});both(at(7,12));delay(at(9,8));fixed(at(11,700));
         group("damageRace",at(13,12));group("magicDamageRace",at(13,12));break;
-      case 470290:hp(x);group("damageSize",4*y);group("magicDamageSize",4*y);pct(at(7,5));delay(at(9,5));fixed(at(12,500));break;
+      case 470290:
+        if(D)merge(traits,{POW:2,SPL:2,CON:2});if(C)atk(30);if(B)fixed(500);if(A)power(7);
+        hp(x);group("damageSize",4*y);group("magicDamageSize",4*y);pct(at(7,5));delay(at(9,5));fixed(at(12,500));break;
       case 470120:add(stats,"str",2*x);hp(2*y);pct(at(7,7),0);fixed(at(9,500));group("damageElement",at(11,7));break;
       case 470098:
         add(stats,"dex",3*x);pct(at(7,5),0);add(rates,"rangedDamage",at(9,7));
@@ -839,7 +852,7 @@ export function capsuleGearEffects(character,equipped,traits){
   if(has(400710))perfectHit+=(ref(400710)>=11?15:0)+(card(4330)?40:0);
   if(has(491101)&&card(300473,300474))perfectHit+=15;
   if(perfectHit)extra.perfectHit=Math.min(100,perfectHit);
-  const ifrit=has(480149)&&card(4430);
+  const ifrit=has(480454)&&card(4430)?200:has(480149)&&card(4430)?150:false;
   if(ifrit)add(extra.cooldowns??={},"MO_EXPLOSIONSPIRITS",20000);
   if(has(460114))add(extra.cooldowns??={},"AL_DECAGI",15000);
   const frontier=has(510192)&&has(400980);
@@ -850,9 +863,13 @@ export function capsuleGearEffects(character,equipped,traits){
     frontierDagger:ref(510192)>=12&&ranks.ro_abc_from_the_abyss>=5,
     slayerBonus:frontier&&grade(510192)===4&&grade(400980)===4&&ref(510192)+ref(400980)>=24&&ranks.ro_abc_abyss_flame>=5?3*ref(510192):0,
     flask:has(460030)&&has(470120)&&ref(460030)+ref(470120)>=23&&["genetic","biolo"].includes(character.upperJob),
-    wind:ref(480242)>=12&&card(4568),
+    wind:(ref(480242)>=12||ref(480482)>=12)&&card(4568),
+    ltCape:ref(480554)>=9?(chaser&&ref(480554)>=13?6:2):0,
+    ltMagic:grade(480554)===4,ltStar:has(490619),ltTrio:has(490619)&&has(410256)&&has(420301),
+    judgement:grade(470182)>=2,emerald:ref(470269)>=11,
+    ltRevenge:has(480650)&&card(4457),ltMind:has(480651)&&card(4457),
     shadow:character.capsuleShadow===10&&ref(480175)>=9?ref(480175):0,
-    ifrit,slowShield:has(460114),star:has(32243),darkLord:has(470095)&&card(4168),hawkeye:ref(470098)>=11,beast:ref(470187)>=13,bishop:ref(470129)>=13,tiger:has(470187)&&card(4123),
+    ifrit,slowShield:has(460115)?15:has(460114)?10:false,star:has(32243),darkLord:has(470095)&&card(4168),hawkeye:ref(470098)>=11,beast:ref(470187)>=13,bishop:ref(470129)>=13,tiger:has(470187)&&card(4123),
     revenge:has(480269)&&card(4457),mind:has(480270)&&card(4457)};
   if(Object.values(procs).some(Boolean))extra.procs=procs;
   return {flat,rates,stats,special,extra,affinity};
@@ -869,6 +886,12 @@ export function capsuleAutocasts(ctx,hit,basic,random){
       if(random()<.03)rows.push({skill,level:3});
     }
   }
+  if(normal&&ctx.capsuleProcs?.ltCape){
+    const ranged=hit.survivorWeaponRange==="ranged"||["Bow","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(ctx.weaponType);
+    for(const [skill,level,chance] of [["AB_JUDEX",10,.20],["LG_RAYOFGENESIS",7,.20],["AG_CRIMSON_ARROW",5,.20],["HN_HELLS_DRIVE",10,.20],["HN_JACK_FROST_NOVA",10,.05],["EM_LIGHTNING_LAND",5,.05]].slice(0,ctx.capsuleProcs.ltCape)){
+      if(random()<chance/(ranged?2:1))rows.push({skill,level,ltCape:true});
+    }
+  }
   const shadow=ctx.capsuleProcs?.shadow;
   if(shadow>=9){
     const keys=["WL_HELLINFERNO","SO_DIAMONDDUST"];
@@ -883,7 +906,8 @@ export function capsuleAutocasts(ctx,hit,basic,random){
   return rows;
 }
 export function capsuleMaxMatk(game){
-  return !!game.stats?.ext?.renewalLoadout?.capsuleProcs?.star&&game.capsuleUntil?.recognized>game.time;
+  const fx=game.stats?.ext?.renewalLoadout?.capsuleProcs;
+  return !!fx?.ltMagic||!!(fx?.star||fx?.ltTrio)&&game.capsuleUntil?.recognized>game.time;
 }
 // Values in seconds. Each new proc refreshes its own deadline.
 export function capsuleOnHit(game,hit,damage,random){
@@ -905,12 +929,12 @@ export function capsuleOnHit(game,hit,damage,random){
     game.capsuleWind={x:game.player.x,y:game.player.y,end:game.time+180};
     capsuleWindTick(game);
   }
-  if(fx.star&&magic&&random()<.01){
+  if((fx.star||fx.ltTrio)&&magic&&random()<.01){
     (game.capsuleUntil??={}).recognized=game.time+60;
   }
-  for(const [key,ok,chance] of [["darkLord",magic,.05],["hawkeye",weapon,.03],["beast",weapon,.03],["bishop",magic,.03],["tiger",weapon,.03],["revenge",weapon,.02],["mind",magic,.02]]){
+  for(const [key,ok,chance] of [["judgement",magic||weapon,.03],["emerald",magic||weapon,.03],["ltStar",magic||weapon,.05],["ltRevenge",weapon,.02],["ltMind",magic,.02],["darkLord",magic,.05],["hawkeye",weapon,.03],["beast",weapon,.03],["bishop",magic,.03],["tiger",weapon,.03],["revenge",weapon,.02],["mind",magic,.02]]){
     if(!fx[key]||!ok||random()>=chance)continue;
-    (game.capsuleUntil??={})[key]=game.time+10;
+    (game.capsuleUntil??={})[key]=game.time+(key==="ltStar"?5:10);
     refresh=true;
   }
   if(refresh)game.recomputeStats();
@@ -937,9 +961,12 @@ export function capsuleProcStats(game,stats,traitFn){
   const active=k=>game.capsuleUntil[k]>game.time&&ctx.capsuleProcs?.[k];
   const traits={...ctx.traits},rates={...ctx.damageRates},affinity={...ctx.affinityRates};
   const values={...ctx.traitValues};
+  if(active("judgement")){rates.atkRate=(rates.atkRate??0)+25;rates.matkRate=(rates.matkRate??0)+25}
+  if(active("emerald")){stats.int+=200;stats.dex+=200}
+  if(active("ltStar"))traits.smatk=(traits.smatk??0)+10;
   if(active("slowShield")){
-    rates.meleeResistance=(rates.meleeResistance??0)+10;
-    rates.rangedResistance=(rates.rangedResistance??0)+10;
+    rates.meleeResistance=(rates.meleeResistance??0)+(active("slowShield")===15?15:10);
+    rates.rangedResistance=(rates.rangedResistance??0)+(active("slowShield")===15?15:10);
   }
   if(active("darkLord")){stats.int+=30;rates.matkRate+=20}
   if(active("hawkeye"))stats.dex+=200;
@@ -955,7 +982,8 @@ export function capsuleProcStats(game,stats,traitFn){
   const old=traitFn(null,ctx.traitValues);
   for(const [k,n] of Object.entries(traitFn(null,values)))traits[k]+=n-old[k];
   // TWRO dual wield reads both hand aliases, including during temporary buffs.
-  stats.ext.renewalLoadout={...ctx,traits,traitValues:values,damageRates:rates,capsuleAtk:(ctx.capsuleAtk??0)+(active("ifrit")?150:0),equipAtk:(ctx.equipAtk??0)+(active("ifrit")?150:0),
+  const boost=active("ifrit")===200?200:active("ifrit")?150:0;
+  stats.ext.renewalLoadout={...ctx,ltRevenge:!!active("ltRevenge"),ltMind:!!active("ltMind"),traits,traitValues:values,damageRates:rates,capsuleAtk:(ctx.capsuleAtk??0)+boost,equipAtk:(ctx.equipAtk??0)+boost,
     affinityRates:affinity,rightAffinityRates:affinity,leftAffinityRates:ctx.dualWield?affinity:null};
 }
 
@@ -995,7 +1023,7 @@ function capsulePlan(item){
   const target=ltGear.find(g=>g.from===item.itemId);
   if(target)return {target,label:"改造為 "+target.name+" · "+target.slot+" · Lv."+target.level+" · 1 顆伊美樂心臟能量碎片"};
   const index=capsuleGrades.indexOf(item.equipmentGrade??"");
-  if(index<0||index===4||!([400980,510192].includes(item.itemId)||ltGear.some(g=>g.id===item.itemId&&g.gradable&&g.armorLevel===2)))return null;
+  if(index<0||index===4||!([400980,510192,470290,470291].includes(item.itemId)||ltGear.some(g=>g.id===item.itemId&&g.gradable&&g.armorLevel===2)))return null;
   return {cost:capsuleCosts[index],grade:capsuleGrades[index+1],label:"升至 "+capsuleGrades[index+1]+" 階 · "+capsuleCosts[index].toLocaleString()+" Zeny"};
 }
 export function capsuleUpgrade(wallet,uid,worn){
@@ -1180,7 +1208,23 @@ export function capsuleSpell(g,e,key,random=ge,inherit=false){
     }));
   };
   if(!alive(e))return;
+  // TW calculator ratios at the six fixed cape ranks. Judex follows rAthena.
+  const spl=g.stats.ext.renewalLoadout?.traitValues?.SPL??0;
+  const wave=(center,radius,element,pct,parts=1)=>{
+    for(const t of capsuleArea(g,center,radius,area))hit(t,element,pct*level/10000,parts);
+  };
   switch(key){
+    case "AB_JUDEX":wave(e,1,"holy",1000,3);break;
+    case "LG_RAYOFGENESIS":wave(g.player,5,"holy",2450+3*g.stats.int,7);break;
+    case "AG_CRIMSON_ARROW":
+      hit(e,"fire",(2000+3*spl)*level/10000);
+      wave(e,1,"fire",3750+5*spl,2);break;
+    case "HN_HELLS_DRIVE":wave(e,4,"earth",11100+3*spl,3);break;
+    case "HN_JACK_FROST_NOVA":case "EM_LIGHTNING_LAND":{
+      const cold=key==="HN_JACK_FROST_NOVA",point={x:e.x,y:e.y};
+      for(let n=0;n<10;n++)g.schedule(.3*n,()=>wave(point,4,cold?"water":"wind",cold?5700+4*spl:6200+5*spl,cold?2:1));
+      break;
+    }
     case "WL_HELLINFERNO":
       for(const t of capsuleArea(g,e,1,area)){
         hit(t,"fire",12*level/100);

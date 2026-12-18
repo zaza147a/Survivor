@@ -447,6 +447,7 @@ function survivorChooseWaveMonster(game,pool){
         "460115": 'skill "AL_DECAGI",10; skill "WZ_QUAGMIRE",3;',
         "28502": 'skill "SA_SPELLBREAKER",2;',
         "460114": 'skill "AL_DECAGI",5; skill "WZ_QUAGMIRE",1;',
+        "480454": 'skill "MO_CALLSPIRITS",5;',
         "480149": 'skill "MO_CALLSPIRITS",5;',
     }.items():
         equipment["TW_Capsule_" + key]["Script"] = script
@@ -798,7 +799,8 @@ function survivorRenewalLoadout(character){
   growth.hpRate*=1+(prize.hpRate??0)/100;
   if(prize.fixed)castHeal.fixedMs=prize.fixed;
   castHeal.fixedCastRate=Math.min(castHeal.fixedCastRate,1-(prize.fixedRate??0)/100);
-  castHeal.healOnly=prize.healOnly??0;castHeal.receivedHeal=prize.receivedHeal??0;
+  if(prize.healOnly)castHeal.healOnly=prize.healOnly;
+  if(prize.receivedHeal)castHeal.receivedHeal=prize.receivedHeal;
   castHeal.healRate+=(prize.heal??0)/100;
   for(const {inst} of equipped)survivorTraitRefine(traits,survivorOriginalEquipment[inst.itemId],inst.refine);
 
@@ -1108,7 +1110,7 @@ function survivorTaiwanMagicDamage(game,enemy,hit,skillRate=1){
   const rates=ctx.affinityRates??{},damageRates=ctx.damageRates??{};
   const group=(key,value)=>{const row=rates[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
-  const result=twMagic({resist:enemy.survivorDummyRecord?value=>dummySkillResistance(value,monster.Mres,survivorRenewal[hit.src]?.key):undefined,debuffRate:capsuleMagicPoison(game,enemy,hit),hits:hit.survivorTaiwanHits??1,skillBonus:(skillRate-1)*100,split:hit.survivorMagicSplit??1,statusMatk:twStatusMatk(ctx.level,stats)+(ctx.traits?.matk??0),smatk:ctx.traits?.smatk??0,weaponMatk:weapon.damage,otherMatk:(ctx.otherMatk??0)+(stats.ext.upperMatk??0)+(stats.ext.impositio??0)+(hit.survivorSkillMatk??0),matkRate:damageRates.matkRate??0,raceRate:group("magicDamageRace",monster.Race),sizeRate:group("magicDamageSize",monster.Size),classRate:group("magicDamageClass",monster.Class),targetElementRate:group("magicDamageElement",target.Element),attackElementRate:group("magicAttackElement",element),skillRatio:Math.floor(hit.survivorTaiwanRatio*100+1e-8)/100*(hit.src==="frost_diver"?1+.05*(ctx.cardSpecial?.[4208]??0):1),hardMdef:hit.ignoreDefense?0:defender.hardMdef,softMdef:hit.ignoreDefense?0:defender.softMdef,ignoreHardMdefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"magic"),element:hit.survivorIgnoreElement?1:Math.max(0,attr+capsuleWindBonus(game,element)+survivorCrystalElementBonus(game,enemy,"magic",element))/100});
+  const result=twMagic({resist:enemy.survivorDummyRecord?value=>dummySkillResistance(value,ctx.ltMind?Math.floor(monster.Mres*.8):monster.Mres,survivorRenewal[hit.src]?.key):undefined,debuffRate:capsuleMagicPoison(game,enemy,hit),hits:hit.survivorTaiwanHits??1,skillBonus:(skillRate-1)*100,split:hit.survivorMagicSplit??1,statusMatk:twStatusMatk(ctx.level,stats)+(ctx.traits?.matk??0),smatk:ctx.traits?.smatk??0,weaponMatk:weapon.damage,otherMatk:(ctx.otherMatk??0)+(stats.ext.upperMatk??0)+(stats.ext.impositio??0)+(hit.survivorSkillMatk??0),matkRate:damageRates.matkRate??0,raceRate:group("magicDamageRace",monster.Race),sizeRate:group("magicDamageSize",monster.Size),classRate:group("magicDamageClass",monster.Class),targetElementRate:group("magicDamageElement",target.Element),attackElementRate:group("magicAttackElement",element),skillRatio:Math.floor(hit.survivorTaiwanRatio*100+1e-8)/100*(hit.src==="frost_diver"?1+.05*(ctx.cardSpecial?.[4208]??0):1),hardMdef:hit.ignoreDefense?0:defender.hardMdef,softMdef:hit.ignoreDefense?0:defender.softMdef,ignoreHardMdefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"magic"),element:hit.survivorIgnoreElement?1:Math.max(0,attr+capsuleWindBonus(game,element)+survivorCrystalElementBonus(game,enemy,"magic",element))/100});
   return result?result.damage*(hit.survivorRunDamageRate??1)*survivorTaiwanRunDamageMultiplier(game,enemy,hit):null;
 }
 // Native Geffen variants share the original Kobold group, including the
@@ -1174,7 +1176,7 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const range=kind==="weapon"?hit.survivorWeaponRange:null;
   const rangeRate=range==="ranged"?ctx?.damageRates?.rangedDamage:range==="melee"?ctx?.damageRates?.meleeDamage:0;
   const scaled=(hasBaseAtk?prepared:survivorSkillRates(prepared,hit))*Math.max(0,1+(rangeRate??0)/100);
-  const afterDefense=value=>enemy.survivorDummyRecord?dummySkillResistance(value,kind==="magic"?monster.Mres:kind==="weapon"?monster.Res:0,survivorRenewal[hit.src]?.key,hit.src===game.basicAttack&&!hit.part):value;
+  const afterDefense=value=>enemy.survivorDummyRecord?dummySkillResistance(value,kind==="magic"?(ctx?.ltMind?Math.floor(monster.Mres*.8):monster.Mres):kind==="weapon"?(ctx?.ltRevenge?Math.floor(monster.Res*.8):monster.Res):0,survivorRenewal[hit.src]?.key,hit.src===game.basicAttack&&!hit.part):value;
   const penetration=renewalTargetDefensePenetration(ctx?.defensePenetration,monster,kind);
   // Renewal battle.cpp: pierced attacks skip both DEF stages and gain
   // effective hard DEF * skill ATK multiplier / 2. Fixed damage stays native.
@@ -1391,7 +1393,7 @@ function survivorEquipmentAutocast(game,enemy,hit,damage,random=ge){
     ?[]:renewalRollEquipmentAutocasts(ctx.equipmentSkills?.autocasts,new Set(Object.keys(ids)),random);
   rows.push(...capsuleAutocasts(ctx,hit,game.basicAttack,random));
   for(const row of rows){
-    if(row.skill.startsWith("WL_")||row.skill==="SO_DIAMONDDUST"||row.skill==="SO_EARTHGRAVE"){
+    if(row.ltCape||row.skill.startsWith("WL_")||row.skill==="SO_DIAMONDDUST"||row.skill==="SO_EARTHGRAVE"){
       game.schedule(.01,()=>capsuleSpell(game,enemy,row.skill,random,true));
       continue;
     }
@@ -2440,7 +2442,7 @@ function survivorOriginalMvpBrain(enemy){
          'a.hidden=solo;As("solo-options-pane").hidden=!solo;As("opt-defaults").hidden=solo;'
          'if(solo){survivorRenderSkillOptions();return}if(ki==="sound")'),
         ('{id:"lang",label:"Idioma"},', ''),
-        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorConsumables:survivorConsumableLoadout(a),survivorShadowArt:a.inventory?.some(i=>[420323,510192].includes(i.itemId)&&Object.values(a.equipped??{}).includes(i.uid)),survivorCapeFx:a.inventory?.some(i=>i.itemId===480175&&Object.values(a.equipped??{}).includes(i.uid)),survivorShadowSpell:survivorShadowChoice(a),survivorCastRules:survivorCastRules(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u)),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
+        ('starts:s,learned:n,missingWeapon:bb(a)', 'starts:s,learned:n,survivorMounted:cC(a),survivorConsumables:survivorConsumableLoadout(a),survivorShadowArt:a.inventory?.some(i=>[420323,510192].includes(i.itemId)&&Object.values(a.equipped??{}).includes(i.uid)),survivorCapeFx:a.inventory?.some(i=>[480175,480554].includes(i.itemId)&&Object.values(a.equipped??{}).includes(i.uid)),survivorShadowSpell:survivorShadowChoice(a),survivorCastRules:survivorCastRules(a),survivorPassiveRanks:survivorConfiguredPassives(a,c,u),survivorAttackRanks:survivorAttackSelection(a,survivorConfiguredAttackRanks(a,c,u)),survivorSupportRanks:survivorSupportSelection(a,survivorConfiguredSupportRanks(a,c,u)),survivorEstimation:survivorEstimationLearned(a),survivorRelocation:survivorRelocationLearned(a),missingWeapon:bb(a)'),
         ('addFx(e,t=!1){this.fx.push(e)', 'addFx(e,t=!1){if(!e)return;this.fx.push(e)'),
         ('configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);return w}', 'configureWeapon(w){coffeeTuneWeapon(w,this.coffeeRewards["skill."+w.id]);if(survivorAttackCard(w.id)||survivorAutomaticSupport(w.id))w.survivorBaseRank=survivorBaseSkillRank(this,w);survivorApplyNativeSkillRank(this,w);survivorWrapPaceCards(w);return w}'),
         ('for(const O of n.starts){if(we[O.skill]?.coffeeKind==="deity")continue;',
@@ -3462,7 +3464,7 @@ try{
         expr = "survivorRenewalValue(skill.fixed,rank)*("+actor+".ext?.renewalLoadout?.castHeal?.fixedCastRate??1)"
         source = replace_once(source, expr, "Math.max(0,survivorRenewalValue(skill.fixed,rank)-("+actor+".ext?.renewalLoadout?.castHeal?.fixedMs??0))*("+actor+".ext?.renewalLoadout?.castHeal?.fixedCastRate??1)")
     source = replace_once(source, 'const grants=renewalCollectEquipmentSkills(rows).granted;\n  const ranks={};',
-                          'const grants=renewalCollectEquipmentSkills(rows).granted;\n  if(rows.some(r=>r?.Id===480070))grants.PA_GOSPEL=1;\n  if(rows.some(r=>r?.Id===480149)&&rows.some(r=>r?.Id===4430))grants.MO_EXPLOSIONSPIRITS=Math.max(5,grants.MO_EXPLOSIONSPIRITS??0);\n  const ranks={};')
+                          'const grants=renewalCollectEquipmentSkills(rows).granted;\n  if(rows.some(r=>[480070,480471].includes(r?.Id)))grants.PA_GOSPEL=1;\n  if(rows.some(r=>[480149,480454].includes(r?.Id))&&rows.some(r=>r?.Id===4430))grants.MO_EXPLOSIONSPIRITS=Math.max(5,grants.MO_EXPLOSIONSPIRITS??0);\n  const ranks={};')
     source = replace_once(source, 'game.applyStatus(target, {slow: seconds, src: weapon.id});\n      break;\n    case "blessing":',
                           'game.applyStatus(target, {slow: seconds, src: weapon.id});capsuleCastBuff(game,"slowShield");\n      break;\n    case "blessing":')
     source = replace_once(source, 'stats.ext.renewalFury=rank;stats.critChance+=(75+25*rank)/1000;});',

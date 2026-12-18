@@ -605,3 +605,64 @@ test("staged gear stays out of draws, grade and refine are independent",()=>{
    assert.equal(calc(5).extra.procs.slayerBonus,0);
  }
 });
+
+import {ltGear} from "./survivor-tw-gacha.mjs";
+import {capsuleUpgrade} from "./survivor-capsule.mjs";
+import {isCapsuleEquipment} from "./survivor-solo-controls.mjs";
+test("fragment jackpot and secondary use distinct reset rules",()=>{
+  const start={...wallet,capsuleState:{misses:148}};
+  const one=capsuleDraw(start,1001256,1,null,()=>.005);
+  assert.deepEqual(one.results,["1001256"]);assert.equal(one.wallet.capsuleState.misses,149);
+  const two=capsuleDraw(one.wallet,1001256,1,null,()=>.99);
+  assert.deepEqual(two.results,["保底"]);assert.equal(two.wallet.capsuleState.misses,0);
+  const three=capsuleDraw(two.wallet,1001256,1,null,()=>.004);
+  assert.equal(three.wallet.capsuleState.bag[1001256],3);assert.equal(three.wallet.inventory.length,0);
+});
+test("all LT conversions, cumulative grade costs, protection and rollback",()=>{
+  const worn=new Set(),uid="LT-test";
+  const start=(itemId,sockets=1)=>({...wallet,zeny:190000000,capsuleState:{bag:{1001256:1},misses:92},
+    inventory:[{uid,itemId,owner:"tester",safe:true,refine:13,affixes:[{stat:"str",value:5}],cards:Array(sockets).fill(4001)}]});
+  const grade=w=>{
+    for(const [rank,cost] of [["D",1e7],["C",3e7],["B",5e7],["A",1e8]]){
+      assert.throws(()=>capsuleUpgrade({...w,zeny:cost-1},uid,worn));
+      const next=capsuleUpgrade(w,uid,worn);
+      assert.equal(next.zeny,w.zeny-cost);assert.deepEqual(next.inventory[0],{...w.inventory[0],equipmentGrade:rank});
+      w=next;
+    }
+    assert.equal(w.zeny,0);assert.throws(()=>capsuleUpgrade({...w,zeny:2e8},uid,worn));
+  };
+  assert.equal(ltGear.length,37);
+  for(const row of ltGear){
+    const base=baseGear.find(x=>x.id===row.from);
+    const w=start(base.id,base.sockets),snapshot=structuredClone(w);
+    assert.throws(()=>capsuleUpgrade(w,uid,new Set([uid])));
+    assert.throws(()=>capsuleUpgrade({...w,capsuleState:{}},uid,worn));
+    const next=capsuleUpgrade(w,uid,worn);
+    assert.deepEqual(w,snapshot);assert.equal(next.capsuleState.bag[1001256],0);
+    assert.equal(next.capsuleState.misses,92);assert.equal(next.zeny,w.zeny);
+    assert.deepEqual(next.inventory[0],{...w.inventory[0],itemId:row.id,cards:[...w.inventory[0].cards,...Array(row.sockets-base.sockets).fill(null)]});
+    assert.ok(isCapsuleEquipment(row.id));
+    if(row.gradable)grade(next);else assert.throws(()=>capsuleUpgrade(next,uid,worn));
+    for(const equipmentGrade of row.gradable?["","D","C","B","A"]:[""])for(let refine=0;refine<=20;refine++){
+      const fx=capsuleGearEffects({level:265},[{inst:{itemId:row.id,equipmentGrade,refine}}],{});
+      assert.doesNotMatch(JSON.stringify(fx),/null/,row.name);
+      assert.ok(Object.values(fx).some(o=>Object.keys(o).length&&o!==fx.extra)||Object.keys(fx.extra).some(k=>k!=="pen")||refine<4,row.name);
+    }
+  }
+  for(const id of [470291,470290,400980,510192])grade(start(id));
+  for(const id of [490669,490804,490704,420323,1101])assert.throws(()=>capsuleUpgrade(start(id),uid,worn));
+});
+test("LT recovery, shield sets, traits and shadow cape boundaries",()=>{
+  const effect=(itemId,refine,equipmentGrade,cards=[])=>capsuleGearEffects({level:265,upperJob:"abyss_chaser",stats:{str:108},traits:{STA:60}},[{inst:{itemId,refine,equipmentGrade,cards}}],{});
+  const ring=effect(490818,12,"A",[4372]);
+  assert.equal(ring.extra.heal,30);assert.equal(ring.extra.receivedHeal,30);assert.equal(ring.extra.atk,100);
+  assert.equal(ring.affinity.damageElement.all,40);assert.equal(ring.affinity.magicDamageSize.all,15);
+  assert.equal(effect(460115,12,"A",[4305,4494,4305]).affinity.damageClass.all,69);
+  assert.equal(effect(470183,13,"A").special.patk,22);
+  assert.equal(effect(470183,13,"A").extra.atk,130);
+  assert.equal(capsuleSlotAllowed({id:490818},"acc2"),false);
+  const casts=(r,n,weaponType)=>capsuleAutocasts({weaponType,capsuleProcs:effect(480554,r,"A").extra.procs},{src:"basic"},"basic",()=>n);
+  assert.equal(casts(8,0).length,0);assert.equal(casts(9,0).length,2);
+  assert.equal(casts(13,0).length,6);assert.equal(casts(13,.05).length,4);
+  assert.equal(casts(13,.025,"Bow").length,4);assert.equal(casts(13,.1,"Bow").length,0);
+});

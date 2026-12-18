@@ -80,6 +80,11 @@ export const expeditionQA = {
     }
     capsuleTown();
   },
+  workshop(){
+    const ring=Lh(2936,1);
+    Yo({...beforeMachine,zeny:190000000,inventory:[...beforeMachine.inventory,{...ring,safe:true}],mvpCapsules:1,capsuleState:{misses:149}});
+    capsuleTown();return ring.uid;
+  },
   machineTips(){
     const prize=Pt().inventory.find(item=>item.itemId===410254);
     return [Am(prize),gl(prize),survivorKeepGear({...prize,safe:false})];
@@ -408,8 +413,8 @@ export const expeditionQA = {
     // Only the disposable browser profile receives this near-pity fixture.
     await page.evaluate(()=>window.expeditionQA.openMachine(true));
     const panel=page.locator("#mvp-machine");
-    const select=panel.locator("select");
-    assert.equal(await select.locator("optgroup option").count(),57);
+    const select=panel.locator("label select");
+    assert.equal(await select.locator("optgroup option").count(),58);
     await select.selectOption("420199");
     assert.match(await panel.locator("[data-detail]").innerText(),/特殊.*POW/);
     await select.selectOption("410254");
@@ -437,6 +442,24 @@ export const expeditionQA = {
     assert.equal(await select.inputValue(),"410254");
     const ready=await page.evaluate(()=>window.expeditionQA.machineState().ready);
     assert.equal(ready.drop,false);assert.equal(ready.gum,true);
+    await panel.locator("[data-close]").click();
+    await panel.waitFor({state:"detached"});
+    const ringUid=await page.evaluate(()=>window.expeditionQA.workshop());
+    await select.selectOption("1001256");
+    await panel.locator("[data-actions] button").first().click();
+    const workshop=panel.locator("[data-workshop]");
+    await workshop.locator("summary").first().click();
+    await workshop.locator("select").selectOption(String(ringUid));
+    assert.match(await workshop.locator("p").innerText(),/恢復之戒-LT/);
+    for(let n=0;n<5;n++){
+      page.once("dialog",d=>d.accept());
+      await workshop.locator("button").click();
+      assert.match(await panel.locator("[role=status]").innerText(),/成功/);
+    }
+    const upgraded=await page.evaluate(()=>window.expeditionQA.recycleState());
+    const ring=upgraded.inventory.find(x=>x.uid===ringUid);
+    assert.ok(ring.safe&&ring.itemId===490818&&ring.equipmentGrade==="A");
+    assert.equal(upgraded.zeny,0);assert.equal(upgraded.capsuleState.bag[1001256],0);
     await panel.locator("[data-close]").click();
     await panel.waitFor({state:"detached"});
     await page.evaluate(()=>window.expeditionQA.openRecycler(true));
@@ -488,7 +511,7 @@ export const expeditionQA = {
     await page.locator("#cp-back").click();
     console.log("CARD_FAMILIES_OK");
     await page.evaluate(()=>window.expeditionQA.resetMachine());
-    report.capsule={prizes:57,guaranteed:410254,exclusive:true};
+    report.capsule={prizes:58,guaranteed:410254,exclusive:true};
     console.log("CAPSULE_MACHINE_OK");
   }
   await page.evaluate(()=>window.expeditionQA.walkToCaptain());
