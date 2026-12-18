@@ -51,6 +51,19 @@ async function capeProbe(){
  }
  p.on('console',m=>{if(m.type()==='error')console.log('PRACTICE_ERROR',m.text().slice(0,300))});
  assert.deepEqual(await p.evaluate(()=>window.checkDigits()),[4,'999','1K','12.3K','1M','2.3M','1000M','1B','1T','1Qa','1Qi']);
+ const session=await p.context().newCDPSession(p);
+ await session.send("Performance.enable");
+ async function profile(round){
+   await session.send("HeapProfiler.collectGarbage");
+   const metrics=Object.fromEntries((await session.send("Performance.getMetrics")).metrics.map(x=>[x.name,x.value]));
+   const frames=await p.evaluate(async()=>{
+     const ts=[];
+     for(let i=0;i<16;i++)ts.push(await new Promise(resolve=>requestAnimationFrame(resolve)));
+     return Math.round((ts.at(-1)-ts[0])/15);
+   });
+   console.log("TOWN_PERF",round,JSON.stringify([metrics.Nodes,metrics.JSEventListeners,Math.round(metrics.JSHeapUsedSize/1048576),frames,metrics.Documents]));
+ }
+ for(let round=0;round<4;round++){
  await p.evaluate(()=>window.practice());
  const panel=p.locator("#dummy-settings");
  await panel.locator("[name=Element]").selectOption("Fire");
@@ -80,6 +93,8 @@ async function capeProbe(){
  console.log("DUMMY_EXIT",state);
  assert.deepEqual(state,[true,0,false,1,true,false]);
  console.log("DUMMY_OK",n,hp,max);
+ await profile(round);
+ }
  await p.close()
 }
 async function fight(tier){
