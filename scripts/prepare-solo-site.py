@@ -3814,6 +3814,9 @@ for (const [id, node] of Object.entries(Js)) {
         .sp-logo-name span, body.sp-backdrop #charselect .brand-name span { font-family:Georgia,serif; }
         #smith-tabs{margin:8px 12px 0;width:auto;flex-wrap:nowrap;flex-shrink:0}
         #smith-tabs button{flex:1;padding:6px 3px;white-space:nowrap}
+        #smith-detail .smith-cost{cursor:default;grid-template-columns:28px minmax(0,1fr) auto}
+        #smith-detail .smith-cost .cand-info>*{white-space:normal;overflow-wrap:anywhere}
+        #smith-detail .smith-coin{display:grid;place-items:center;border-radius:50%;width:24px;height:24px;box-sizing:border-box;border:2px solid #e6a525;background:linear-gradient(#fff5ae,#f7c549);color:#835204;font-weight:900}
         #smith-detail .grade-steps{grid-template-columns:repeat(4,minmax(0,1fr))}
         #smith-detail .grade-steps b{white-space:nowrap;font-size:11px}
         #smith-detail summary{cursor:pointer;color:#2359bf;font-weight:bold}

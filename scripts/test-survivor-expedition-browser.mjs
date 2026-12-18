@@ -466,6 +466,11 @@ export const expeditionQA = {
       if(step===1){
         assert.equal(await item.count(),0);
         await tab("grade").click();await item.click();
+        for(const width of [390,960]){
+          await page.setViewportSize({width,height:700});
+          const visible=await page.locator("#smith-detail .smith-cost b").evaluate(el=>el.clientWidth>=100&&el.scrollWidth<=el.clientWidth&&el.textContent.includes("10,000,000"));
+          assert.ok(visible,"grade price clipping at "+width);
+        }
       }
       await go.click();
       await page.locator("#npc-options button.primary").click();

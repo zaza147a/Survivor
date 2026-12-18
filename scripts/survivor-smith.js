@@ -76,7 +76,7 @@ function smithUpgradeDetail(){
  go.textContent=grading?"升至 "+plan.grade+" 階":"LT 改造";
  box.innerHTML='<div class="eq-item"><img class="big" src="'+Ee(item.itemId)+'"><div class="eq-info"><b>'+Ns(ea(item))+'</b>'+u(item)+
    '<div class="base-stats">'+Ns(change)+'</div></div></div>'+n+ladder+
-   '<div class="ref-ore sel">'+(grading?'':'<img src="assets/capsule/1001256.png">')+
+   '<div class="ref-ore sel smith-cost">'+(grading?'<span class="smith-coin" aria-hidden="true">Z</span>':'<img src="assets/capsule/1001256.png">')+
    '<span class="cand-info"><b>'+(grading?cost.toLocaleString()+' Zeny':'伊美樂心臟能量碎片 × 1')+'</b><small>持有 '+balance+
    (ok?'':' · 不足')+'</small></span><span class="pct">100%</span></div>'+
    '<div class="smith-plan"><small>'+note+'</small>'+(warning?'<div class="ref-warn">'+warning+'</div>':'')+
