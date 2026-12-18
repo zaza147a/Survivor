@@ -138,3 +138,18 @@ function survivorStylistSelect(look,onchange){
   select.onkeydown=e=>e.stopPropagation();
   return select;
 }
+
+function survivorHairChoice(ids,current,set){
+  const slot=ss("st-hair");
+  let select=slot.querySelector("select");
+  if(!select||select.dataset.keys!==ids.join(",")){
+    select=document.createElement("select");
+    select.setAttribute("aria-label","選擇髮型");
+    select.className="ro-btn small";select.dataset.keys=ids.join(",");
+    ids.forEach((id,n)=>select.add(new Option((n+1)+" / "+ids.length,id)));
+    select.onkeydown=e=>e.stopPropagation();
+    slot.replaceChildren(select);
+  }
+  select.value=String(current);
+  select.onchange=()=>set(Number(select.value));
+}

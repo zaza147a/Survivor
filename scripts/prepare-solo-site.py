@@ -3256,6 +3256,8 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source,'const s=Cn(t),n=Qs(t),o={...t.look},i={...t.look};','let s=Cn(t);const n=Qs(t),o={costume:"",...t.look},i={...o},costume=survivorStylistSelect(i,id=>{i.costume=id;u="";g()});')
     source = replace_once(source,'i.cloth===o.cloth,g=()=>{const E=yu(i.gender);','i.cloth===o.cloth&&i.costume===o.costume,g=()=>{s=Cn({...t,look:i});costume.value=i.costume;const E=yu(i.gender);')
     source = replace_once(source,'E.look={...E.look,hair:i.hair,hairColor:i.hairColor,cloth:i.cloth}', 'E.look={...E.look,hair:i.hair,hairColor:i.hairColor,cloth:i.cloth,costume:i.costume}')
+    source = replace_once(source,'ss("st-hair").textContent=`${E.indexOf(i.hair)+1} / ${E.length}`','survivorHairChoice(E,i.hair,id=>{i.hair=id;u="";g()})')
+
 
     source = replace_once(source, 'function Cn(a){const e=a.promotion??a.job;', 'function Cn(a){const body=survivorCostumeBody(a)??survivorBody(a);if(body)return body;const e=a.promotion??a.job;')
     # No campaign routes, skip rewards, or campaign save prompts in solo mode.
@@ -3944,6 +3946,22 @@ for (const [id, node] of Object.entries(Js)) {
     asset_catalog = json.loads(assets.read_text(encoding="utf-8"))
     advanced = json.loads((client / "assets/advanced/catalog.json").read_text(encoding="utf-8"))
     asset_catalog["characters"]["bodies"].update(advanced["bodies"])
+    # Stable aliases keep every existing save ID and reuse the original head's palette.
+    heads = asset_catalog["characters"]["heads"]
+    originals = {sex: dict(rows) for sex, rows in heads.items()}
+    def hair_image(entry):
+        meta = assets.parent / entry["json"]
+        image = meta.with_name(json.loads(meta.read_text())["image"])
+        return hashlib.sha256(image.read_bytes()).digest()
+    for sex, other in (("m", "f"), ("f", "m")):
+        seen = {hair_image(row) for row in originals[sex].values()}
+        for index, row in originals[other].items():
+            digest = hair_image(row)
+            if digest not in seen:
+                alias = str(1000 + int(index))
+                assert alias not in heads[sex]
+                heads[sex][alias] = row
+                seen.add(digest)
     asset_catalog["icons"].update(advanced["icons"])
     asset_catalog["advancedEffects"] = advanced["str"]
     asset_catalog["advancedJobs"] = advanced["jobs"]

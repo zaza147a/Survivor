@@ -390,6 +390,13 @@ for (const [def,immune] of [[{id:"lunatic"},false],[{id:"drake"},true],[{boss:tr
 const prefix=new URL('assets/',output);
 const json=name=>JSON.parse(readFileSync(new URL(name,prefix)));
 const manifest=json('manifest.json');
+for(const gender of ["m","f"]){
+ const heads=manifest.characters.heads[gender];
+ assert.ok(Object.keys(heads).length>=140);
+ assert.ok(heads[1]&&heads[1001]);
+ for(const head of Object.values(heads))assert.ok(head.palettes>0&&head.json.startsWith("parts/head_"));
+ console.log("HAIR_CHOICES",gender,Object.keys(heads).length);
+}
 // Batch scope inventory: distinguish native registry, art availability, and original scripts.
 {
  const groups={};
