@@ -228,9 +228,9 @@ export function capsuleGearEffects(character,equipped,traits){
         group(mage?"magicDamageSize":"damageSize",at(11,mine?20:25),"medium large");break;
       }
       case 460132:merge(flat,{def:5*x,mdef:5*x});both(y*2+at(13,5));speed(at(7,5));delay(at(9,5));break;
-      case 460077:add(flat,"aspdFlat",2);pct(10);group("resistSize",x);speed(at(7,15));delay(at(9,5));both(at(11,7));break;
+      case 460077:add(flat,"aspdFlat",2);pct(10);group("physicalResistSize",x);speed(at(7,15));delay(at(9,5));both(at(11,7));break;
       case 460114:
-        atk(x*10,0);pct(2*x,0);group("resistSize",2*y);merge(flat,{def:at(7,100),mdef:at(7,20)});delay(at(9,5));phys(at(13,10));
+        atk(x*10,0);pct(2*x,0);group("physicalResistSize",2*y);merge(flat,{def:at(7,100),mdef:at(7,20)});delay(at(9,5));phys(at(13,10));
         break;
       case 460030:
         merge(stats,{str:x+at(9,5)+at(11,5),int:x+at(9,5)+at(11,10)});
@@ -280,7 +280,7 @@ export function capsuleGearEffects(character,equipped,traits){
         if(r>=10){
           if(s>=100)hp(s>=120?7:5);
           if(i>=100){extra.fixedRate=30;if(i>=120)fixed(500)}
-          if(v>=100)group("resistSize",v>=120?15:10,"medium");
+          if(v>=100)group("physicalResistSize",v>=120?15:10,"medium");
           if(a>=100){speed(8);if(a>=120)add(flat,"aspdFlat",1)}
           if(d>=100)delay(d>=120?5:3);
           if(l>=100)merge(flat,{critical:l>=120?7:5,perfectFlee:l>=120?1:0});
@@ -341,7 +341,7 @@ export function capsuleGearEffects(character,equipped,traits){
   };
   if(boots&&(has(20717)||has(20718)))add(extra,"hpRate",15);
   if(has(15367)&&has(22167)&&has(20905)){
-    all(3);add(extra,"hpRate",15);group("resistSize",5,"medium");
+    all(3);add(extra,"hpRate",15);group("physicalResistSize",5,"medium");
   }
   if(has(460030)&&["genetic","biolo"].includes(character.upperJob)){
     const ranks=character.capsuleRanks??{};
@@ -405,7 +405,7 @@ export function capsuleGearEffects(character,equipped,traits){
   if(has(470120)&&card(4332,4342)){
     const boss=card(4342),merchant=["merchant","blacksmith","alchemist"].includes(character.job);
     atk((boss?100:50)+(merchant?(boss?120:80):0),0);
-    group("resistSize",boss?10:8,"medium large");
+    group("physicalResistSize",boss?10:8,"medium large");
     const armor=equipped.find(e=>e.slot==="armor");
     phys(4*floor((armor?.inst.refine??0)/(boss?2:3)));
   }

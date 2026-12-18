@@ -16,8 +16,8 @@ export function verifyCapsuleGear(q){
     450356:"equipAtk=250 traitValues.POW=4 affinityRates.damageSize.medium=25",
     450537:"capsulePerfectHit=5 equipAtk=120 bonuses.critical=5 damageRates.criticalDamage=25 traitValues.CRT=4",
     460132:"bonuses.aspdRate=5 skillWeapons.delay=5 damageRates.meleeDamage=8",
-    460077:"bonuses.aspdFlat=2 affinityRates.resistSize.all=6 damageRates.rangedDamage=7",
-    460114:"equipAtk=60 damageRates.atkRate=12 affinityRates.resistSize.all=8",
+    460077:"bonuses.aspdFlat=2 affinityRates.physicalResistSize.all=6 damageRates.rangedDamage=7",
+    460114:"equipAtk=60 damageRates.atkRate=12 affinityRates.physicalResistSize.all=8",
     460030:"jobBonus.str=16 jobBonus.int=21 hpRate=1.2 affinityRates.resistElement.neutral=15",
     480269:"equipAtk=60 affinityRates.damageRace.dragon=24 damageRates.meleeDamage=10",
     480270:"otherMatk=60 affinityRates.magicDamageRace.demihuman=24 affinityRates.magicAttackElement.ghost=10",
@@ -123,6 +123,20 @@ export function verifyCapsuleGear(q){
   const magic=make();wear(magic,420087,0);wear(magic,19393,0);
   assert.equal(cast(magic),420);assert.equal(cast(magic,{normal:6}),420);
   assert.equal(cast(magic,{boss:6}),396);assert.equal(cast(magic,{}),396);
+  for(const [id,rate] of [[460077,6],[460114,8],[22167,15]]){
+    const c=make();wear(c,id,12);
+    const game={stats:q.K5(c),time:0};
+    const rates=game.stats.ext.renewalLoadout.affinityRates;
+    rates.resistSize={all:5};
+    const mob={Size:"Medium"};
+    const split={element:"fire"};
+    assert.equal(q.survivorIncomingPhysicalSplit(game,mob,{statusAtk:100},200,200,split),195-rate);
+    assert.equal(split.applied,true);
+    // Poring is medium. A magical hit retains only the 5% general resistance.
+    assert.equal(q.survivorIncomingAffinity(game,target,"fire",true),1-(5+rate)/100);
+    assert.equal(q.survivorIncomingAffinity(game,target,"fire",false),.95);
+    assert.deepEqual(rates.resistSize,{all:5});
+  }
   const golden=make();wear(golden,460132,0,[4128]);
   assert.equal(q.survivorIncomingAffinity({stats:q.K5(golden),time:0},target,"fire"),.85);
   return ()=>{

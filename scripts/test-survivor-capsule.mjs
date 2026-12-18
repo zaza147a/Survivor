@@ -230,7 +230,7 @@ test("armor and card thresholds, unengraved and engraved rune set branches",()=>
   const suit=combo({},[15367],[22167],[20905]);
   assert.equal(suit.stats.str,4);
   assert.equal(suit.extra.hpRate,15);
-  assert.equal(suit.affinity.resistSize.medium,5);
+  assert.equal(suit.affinity.physicalResistSize.medium,5);
   for(const id of [20717,20718])assert.equal(combo({},[22202],[id]).extra.hpRate,15);
   for(const id of [450274,450279,450280,450281,450282,450283,450284,450285]){
     const magic=[450280,450284].includes(id);
@@ -386,4 +386,25 @@ test("temporal sets use the right two-piece and three-piece totals",()=>{
     assert.equal(fx.extra.pen.mdefRace.brute??0,(armor>=9?30:0)+(armor+boots>=22?20:0));
     assert.equal(fx.rates.criticalDamage,Math.floor(cloak/2)+3*Math.floor(cloak/4)+(pair>=22?8:0));
   }
+});
+
+test("physical size reductions respect refinement, VIT, armor cards and suit thresholds",()=>{
+  for(let r=0;r<=20;r++){
+    for(const [id,n] of [[460077,Math.floor(r/2)],[460114,2*Math.floor(r/3)]]){
+      const {affinity}=combo({},[id,r]);
+      assert.equal(affinity.physicalResistSize?.all??0,n);
+      assert.equal(affinity.resistSize,undefined);
+    }
+    for(const vit of [99,100,119,120]){
+      const {affinity}=combo({stats:{vit}},[22167,r]);
+      assert.equal(affinity.physicalResistSize?.medium??0,r<10||vit<100?0:vit<120?10:15);
+    }
+  }
+  for(const [card,n] of [[4332,8],[4342,10]]){
+    const {affinity}=combo({},[470120,12],[15367,12,card]);
+    assert.deepEqual(affinity.physicalResistSize,{medium:n,large:n});
+    assert.equal(affinity.resistSize,undefined);
+  }
+  const {affinity}=combo({stats:{vit:120}},[22167,10],[15367],[20905],[460114,12]);
+  assert.deepEqual(affinity.physicalResistSize,{medium:20,all:8});
 });
