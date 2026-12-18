@@ -73,7 +73,7 @@ const survivorRenewalDescriptions = {
   provoke: "暫時提高目標的攻擊力並降低防禦力。",
   decreaseAgi: "降低目標的敏捷與移動速度。",
   blessing: "進場常駐提高 STR、INT 和 DEX。",
-  increaseAgi: "進場常駐提高敏捷和移動速度。",
+  increaseAgi: "進場常駐提高敏捷和移動速度，攻擊速度 +10%。",
   angelus: "進場常駐提高由體質帶來的防禦。",
   concentrate: "進場常駐提升 AGI 與 DEX。",
   increasing: "消耗硬幣並提高命中與部分素質。",
@@ -369,7 +369,7 @@ function survivorSkillDetails(id, rank = 1) {
   if(skill.kind==="hide"||skill.kind==="heal")return survivorRenewalDescriptions[skill.kind];
   if(skill.kind==="tradeBonus"){const lv=Math.max(1,Math.min(10,Math.floor(rank)||1)),pct=lv===10?24:5+2*lv;return (id==="discount"?"NPC購買價格降低":"NPC販售收益增加")+pct+"％，習得後全職業共通，不占戰鬥欄位。";}
   if(skill.kind==="refineBonus")return "鍛造師精煉成功率乘以1.1，最高100％。";
-  if(skill.kind==="copySelection")return "局外選擇一項原版允許抄襲的技能，等級不超過抄襲及原技能上限。";
+  if(skill.kind==="copySelection")return "攻擊速度 +"+rank+"%。可選一項允許抄襲的技能，不含轉生、三轉及以上技能和魔物專用技能。記憶等級取抄襲與原技能等級上限的較低者，最高 Lv.10。";
   if (id === "energy_coat") return "固定詠唱5秒，10秒內減少已分類的武器普攻與單體魔法傷害18％。";
   if (id === "ro_am_spheremine") return "召喚氣泡蟲，3.5秒後自動引爆，對11×11格內敵人造成火屬性傷害並擊退3格；最多同時3隻，不傷害玩家。";
   if (id === "steal") return "自動對普通怪物偷竊，每隻一次嘗試；依DEX及原版掉落率取得額外道具，不含卡片。";
@@ -767,7 +767,7 @@ function survivorRenewalPassive(stats, rank, skill) {
   if (kind === "skinTemper") stats.ext.renewalSkinTemper = Math.max(0,Math.min(5,rank));
   if (kind === "weaponResearch") stats.ext.renewalWeaponResearch = Math.max(0,Math.min(10,rank));
   if (kind === "blessing") { stats.str += rank; stats.int += rank; stats.dex += rank; }
-  if (kind === "increaseAgi") { stats.agi += 2 + rank; stats.speedMult += .25; }
+  if (kind === "increaseAgi") { stats.agi += 2 + rank; (stats.ext??={}).renewalIncreaseAgi=true; stats.speedMult += .25; }
   if (kind === "angelus") stats.def += stats.vit * .05 * rank;
   if (kind === "concentrate") { const factor = 1 + (2 + rank) / 100; stats.agi *= factor; stats.dex *= factor; }
   if (kind === "owl") stats.dex += rank;
@@ -1122,7 +1122,7 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
     case "increaseAgi":
       if (game.hp <= 15) return false;
       game.hp -= 15;
-      buff(stats => { stats.agi += 2 + rank; stats.speedMult += .25; });
+      buff(stats => { stats.agi += 2 + rank; (stats.ext??={}).renewalIncreaseAgi=true; stats.speedMult += .25; });
       break;
     case "angelus":
       buff(stats => { stats.def += stats.vit * .05 * rank; });
@@ -2159,7 +2159,7 @@ function survivorKyrieAbsorb(game, damage, eligible, weapon) {
 }
 
 function survivorBookAspdRate(context, rank) {
-  return context?.weaponType === "Book" && !context.dualWield ? Math.ceil(survivorTenRank(rank) / 2) : 0;
+  return context?.weaponType === "Book" && !context.dualWield ? survivorTenRank(rank) / 2 : 0;
 }
 
 function survivorDragonAffinity(rates, monster, rank, {incoming = false, attackElement = null, kind, weaponAtk} = {}) {
@@ -4317,7 +4317,7 @@ function survivorShadowOptions(c){
  for(const [slot,id,rank] of [["抄襲",c.plagiarismSkill,survivorCombatCopyRank(c,c.plagiarismSkill)],["繁殖",c.reproduceSkill,survivorReproduceRank(c,c.reproduceSkill)]]){
    const skill=survivorRenewal[id];
    if(rank&&survivorShadowKeys.has(skill.key)&&!options.some(o=>o.id===id))
-     options.push({slot,id,rank:Math.min(rank,Math.floor((level+5)/2))});
+     options.push({slot,id,memoryRank:rank,rank:Math.min(rank,Math.floor((level+5)/2))});
  }
  return options;
 }

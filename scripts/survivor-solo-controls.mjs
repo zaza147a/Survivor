@@ -58,7 +58,8 @@ function normalizeExpeditions(value) {
     const maps=Object.fromEntries(Object.entries(record(row.maps)?row.maps:{}).flatMap(([stage,plan])=>
       validId(stage)&&validId(plan?.sourceId)&&validId(plan?.finalId)
         ? [[stage,{sourceId:plan.sourceId,finalId:plan.finalId}]] : []));
-    return [id,{maps,stage:validId(row.stage)?row.stage:"",
+    const potions=Object.fromEntries(Object.entries(record(row.potions)?row.potions:{}).filter(([key,n])=>validId(key)&&[645,656,657].includes(n)));
+    return [id,{maps,...(Object.keys(potions).length?{potions}:{}),stage:validId(row.stage)?row.stage:"",
       converter:["fire","water","earth","wind"].includes(row.converter)?row.converter:""}];
   }));
 }

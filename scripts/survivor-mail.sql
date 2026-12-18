@@ -62,4 +62,3 @@ create function public.survivor_claim_mail(letter uuid,expected bigint) returns 
 language sql security invoker set search_path='' as $$ select survivor_private.claim_mail(letter,expected) $$;
 revoke all on function public.survivor_claim_mail from public,anon;
 grant execute on function public.survivor_claim_mail to authenticated;
-

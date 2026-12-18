@@ -1203,6 +1203,8 @@ function survivorAddExpeditionOptions(stageId,characterId) {
     ki="solo";
     Df();
   };
+  const hero=st(characterId);
+  if(hero)fields.append(field("攻速藥水 · 整場生效",survivorPotionSelector(hero)));
   fields.append(configure);
   dialog.prepend(fields);
 }

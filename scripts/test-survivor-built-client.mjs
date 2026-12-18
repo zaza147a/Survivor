@@ -2735,7 +2735,8 @@ function verifyCopiedMagic(){
   }
   Object.assign(c,{plagiarismSkill:"firebolt",reproduceSkill:"coldbolt",shadowSpellSkill:"coldbolt"});
   const options=q.survivorShadowOptions(c);
-  assert.deepEqual(options.map(o=>[o.id,o.rank]),[["firebolt",7],["coldbolt",7]]);
+  assert.deepEqual(options.map(o=>[o.id,o.memoryRank,o.rank]),[["firebolt",10,7],["coldbolt",10,7]]);
+  assert.equal(q.K5(c).ext.renewalLoadout.plagiarismSpeed,10);
   assert.equal(q.survivorReproduceRank(c,"firebolt"),0);
   assert.equal(q.survivorReproduceRank(c,"ro_rk_sonicwave"),10);
   assert.equal(q.survivorReproduceRank(c,"ro_dk_servantweapon"),0);

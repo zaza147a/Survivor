@@ -199,9 +199,8 @@ export function plagiarismRank(character,id,catalog){
  if(character?.job!=="rogue")return 0;
  const learned=inheritedSkills(character),rank=learned.ro_rg_plagiarism??0,skill=catalog[id];
  if(!Number.isInteger(rank)||rank<=0||!skill||skill.kind==="review"||!plagiarismKeys.includes(skill.key)||learned[id]>0)return 0;
- // A single copied skill cannot provide the Monk prerequisite that opens Chain Combo.
- if(skill.key==="MO_CHAINCOMBO")return 0;
- return Math.min(rank,skill.rank);
+ if(skill.upper||skill.tier>=3)return 0;
+ return Math.min(10,rank,skill.rank);
 }
 export function selectPlagiarism(character,id,catalog){
  if(id!==null&&!plagiarismRank(character,id,catalog))return null;

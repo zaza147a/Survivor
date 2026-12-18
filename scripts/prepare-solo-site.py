@@ -863,7 +863,7 @@ function survivorRenewalLoadout(character){
   const leftDefenseIgnore=dualWield?renewalCollectDefensePenetration(itemEffects(shield),{fullIgnoreOnly:true}):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
 
-  return {capsuleCri:prizeFx.flat.critical??0,capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.includes(27210)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.includes(27210)),capsulePerfectHit:prize.perfectHit??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
+  return {aspdPotion:survivorSpeedPotion(character),plagiarismSpeed:character.job==="rogue"?(inheritedSkills(character).ro_rg_plagiarism??0):0,capsuleCri:prizeFx.flat.critical??0,capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.includes(27210)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.includes(27210)),capsulePerfectHit:prize.perfectHit??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
 }
 // db/re/skill_db.yml DamageFlags.Critical, restricted to available skill keys.
 // Basic double/chain attacks use the shared accuracy roll instead.
@@ -1769,17 +1769,16 @@ function survivorRefreshRenewalStats(stats){
     stats.ext.renewalDerived.criticalTenths+=(2+quicken)*10;
   }
   stats.ext.renewalDerived.flee+=(stats.ext.renewalMonkFlee??0)+(stats.ext.renewalField?.id==="ro_sa_violentgale"?3*stats.ext.renewalField.rank:0);
-  // Renewal status_calc_aspd(fixed): quicken effects share one slot.
+  // Four-job server. Quicken buffs share one slot. Skill rates precede equipment.
   const ext=stats.ext, spear=ext.renewalSpearQuicken??0, rush=ext.renewalAdrenaline??0;
   const gun=["Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(context.weaponType)?ext.renewalSingleAction??0:0;
   ext.renewalDerived.hit+=2*gun+(rush?5+3*rush:0);
   ext.renewalDerived.flee+=2*spear;
   ext.renewalDerived.criticalTenths+=30*spear+(ext.renewalFury?75+25*ext.renewalFury:0);
-  let fixed=quicken||ext.renewalOnehandQuicken||spear||rush?7:ext.renewalAdvancedAdrenaline?6:0;
-  if((ext.songAspd??0)>fixed)fixed+=ext.songAspd;
+  let fixed=quicken||rush?40:ext.renewalOnehandQuicken||spear?30:ext.renewalAdvancedAdrenaline?6:0;
   fixed=Math.max(fixed,ext.renewalBerserk?15:0,ext.survivorMadnessCancel?20:0);
-  const skillAgiRate=fixed+Math.ceil(gun/2)+survivorMountedAspdRate(context.mounted,ext.renewalCavalierMastery)+survivorBookAspdRate(context,ext.renewalAdvancedBook)+(ext.sjSpeed??0)+(ext.renewalStarComfort??0)+(ext.renewalStarDevilRate??0)+(ext.renewalMusicLesson??0);
-  const baseAspd=renewalBaseAspd(survivorAspdTable,context.upperJob??context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand,skillAgiRate});
+  const skillRate=fixed+(context.aspdPotion?.rate??0)+(context.plagiarismSpeed??0)+(ext.songAspd??0)+(ext.renewalIncreaseAgi?10:0)+(ext.survivorGatlingFever??0)+stats.agi*(ext.upper?.gtChange??0)/60+Math.ceil(gun/2)+survivorMountedAspdRate(context.mounted,ext.renewalCavalierMastery)+survivorBookAspdRate(context,ext.renewalAdvancedBook)+(ext.sjSpeed??0)+(ext.renewalStarComfort??0)+(ext.renewalStarDevilRate??0)+(ext.renewalMusicLesson??0);
+  const baseAspd=renewalBaseAspd(survivorAspdTable,context.upperJob??context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand,skillRate,rune:ext.runeSpeed??0});
   if(stats.ext.survivorAdjustment){
     stats.ext.renewalDerived.hit-=30;
     stats.ext.renewalDerived.flee+=30;
@@ -1789,7 +1788,7 @@ function survivorRefreshRenewalStats(stats){
   stats.ext.renewalDerived.baseAspd=baseAspd;
   const gearAspd=renewalEquipmentAspdBonuses((context.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),stats);
   const defenderPenalty=stats.ext.survivorDefenderRank?25-5*stats.ext.survivorDefenderRank:0;
-  const equipmentAspd=baseAspd===null?null:renewalEquipmentAspd(baseAspd,context.bonuses.aspdFlat+gearAspd.aspdFlat+(ext.runeSpeed??0)+Math.floor((1+(ext.upper?.sincereFaith??0))/2),Math.floor(stats.agi*(ext.upper?.gtChange??0)/60)+effectiveBonuses.aspdRate+gearAspd.aspdRate+2*gatling-defenderPenalty-(ext.renewalSteelBody?25:0));
+  const equipmentAspd=baseAspd===null?null:renewalEquipmentAspd(baseAspd,context.bonuses.aspdFlat+gearAspd.aspdFlat+Math.floor((1+(ext.upper?.sincereFaith??0))/2),effectiveBonuses.aspdRate+gearAspd.aspdRate-defenderPenalty-(ext.renewalSteelBody?25:0));
   stats.ext.renewalDerived.equipmentAspd=equipmentAspd;
   stats.ext.renewalDerived.baseAttackInterval=equipmentAspd===null?null:renewalAspdInterval(equipmentAspd);
 }
@@ -2909,7 +2908,7 @@ function survivorRenderSkillTree(character,save){
     };
     const copies=rankOf=>[["","不攜帶"],...Object.entries(survivorRenewal).flatMap(([id,s])=>{
       const rank=rankOf(character,id);
-      return rank?[[id,s.name+" Lv."+rank]]:[];
+      return rank?[[id,s.name+" · 記憶 Lv."+rank]]:[];
     })];
     pick("抄襲",copies(survivorCombatCopyRank),character.plagiarismSkill,id=>{
       const next=selectPlagiarism(character,id,survivorRenewal);
@@ -2919,7 +2918,7 @@ function survivorRenderSkillTree(character,save){
       pick("繁殖",copies(survivorReproduceRank),character.reproduceSkill,id=>save({...character,reproduceSkill:id}));
     if(character.upperJob&&learned.ro_sc_autoshadowspell){
       const choices=survivorShadowOptions(character),r=learned.ro_sc_autoshadowspell;
-      pick("自動魅影唸咒",choices.length?choices.map(o=>[o.id,o.slot+" · "+survivorRenewal[o.id].name+" Lv."+o.rank]):[["","尚無可觸發的法術"]],character.shadowSpellSkill,id=>save({...character,shadowSpellSkill:id}));
+      pick("自動魅影唸咒",choices.length?choices.map(o=>[o.id,o.slot+" · "+survivorRenewal[o.id].name+" · 記憶 Lv."+o.memoryRank+" · 自詠 Lv."+o.rank]):[["","尚無可觸發的法術"]],character.shadowSpellSkill,id=>save({...character,shadowSpellSkill:id}));
       const hint=document.createElement("small");
       hint.textContent=choices.length?"啟用輔助技能後，普攻命中有 "+(r===10?15:30-2*r)+"% 機率施放選定法術。可在上方選擇兩招不同法術再切換。":"請先在抄襲或繁殖選擇可觸發的法術，例如火箭術。";
       section.append(hint);

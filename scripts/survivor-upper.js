@@ -231,7 +231,7 @@ function survivorUpperDescription(s,r){
  if(k==="RA_DETONATOR")parts.push("立即引爆範圍內的遊俠與風鷹攻擊陷阱");
  if(k==="SC_AUTOSHADOWSPELL"||k==="ABC_FROM_THE_ABYSS")parts.push("自詠與追擊沿用普攻的傷害、範圍強化，觸發頻率隨普攻速度提升");
  if(k==="SC_AUTOSHADOWSPELL")parts.push("普攻命中 "+(r===10?15:30-2*r)+"% 機率施放選定複製法術，上限 Lv."+Math.floor((r+5)/2)+" 且不超過複製等級");
- if(k==="SC_REPRODUCE")parts.push("在技能樹另選一招可繁殖的一至三轉技能，仍需符合裝備限制");
+ if(k==="SC_REPRODUCE")parts.push("可另選一項允許繁殖的技能，不含轉生、四轉及魔物專用技能。記憶等級取繁殖與原技能等級上限的較低者，最高 Lv.10，仍需符合裝備限制");
  if(k==="ABC_HIT_AND_SLIDING")parts.push("持弓改為遠距離，基礎 "+3500*r+"% + POW × 3");
  if(k==="WH_HAWKBOOMERANG")parts.push("對動物及魚貝額外 +50%");
  if(k==="SKE_MIDNIGHT_KICK")parts.push("天氣地神期間套用午夜倍率");

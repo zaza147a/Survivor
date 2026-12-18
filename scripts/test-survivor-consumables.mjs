@@ -3,7 +3,7 @@ import {runInNewContext} from "node:vm";
 import assert from "node:assert/strict";
 import {renewalApplyPlayerStatus} from "./survivor-renewal-stats.mjs";
 const api=runInNewContext(readFileSync(new URL("survivor-skill-hp.js",import.meta.url),"utf8")+readFileSync(new URL("survivor-consumables.js",import.meta.url),"utf8")+
- "\n;({survivorConsumableLoadout,survivorNewPoison,survivorPoisons,survivorPoisonCloud,survivorRuneTick,survivorRuneShield,survivorRuneBasic,survivorStartRunes})",{
+ "\n;({survivorSpeedPotions,survivorConsumableLoadout,survivorNewPoison,survivorPoisons,survivorPoisonCloud,survivorRuneTick,survivorRuneShield,survivorRuneBasic,survivorStartRunes})",{
  ge:()=>0,survivorOriginalEquipment:{1:{Weight:1000,WeaponLevel:4,Attack:100}},
  survivorEnemyStatusImmune:e=>!!e.boss,survivorOriginalMonster:()=>({Vit:10}),
  survivorSetRenewalBuff:(g,id,t,apply)=>{assert.equal(t,Infinity);apply(g.stats)}
@@ -52,3 +52,7 @@ for(const [id,level] of api.survivorPoisons){
 for(const [poison,status] of [[12718,"blind"],[12718,"stun"],[12719,"curse"],[12719,"silence"]])
  assert.equal(renewalApplyPlayerStatus({stats:{ext:{newPoison:poison}}},status,5),false);
 console.log("Rune slots, cooldowns, shield overflow and all 8 poison selections passed");
+
+for(const [job,level,rates] of [["rogue",39,[10]],["rogue",40,[10,15]],["rogue",84,[10,15]],["rogue",85,[10,15,20]],["priest",265,[10]],["monk",265,[10,15]],["hunter",265,[10,15]],["knight",85,[10,15,20]]]){
+ assert.deepEqual(Array.from(api.survivorSpeedPotions({job,level})).filter(o=>o.allowed).map(o=>o.rate),rates);
+}

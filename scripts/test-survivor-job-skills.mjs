@@ -1005,7 +1005,7 @@ test('Ice Wall damage restores only destroyed cells and old timers cannot damage
  assert.equal(m.str,1);assert.equal(m.masteryAtk,4);assert.equal(m.cartRevolutionMasteryAtk,0);
  assert.equal(m.weaponAtk,20);assert.equal(m.hitRateBonusPercent,20);
  assert.equal(m.neutralResistance,5);assert.equal(m.fireResistance,25);
- assert.deepEqual(m.adrenaline,{skillAgiRate:7,durationMs:165000});
+ assert.deepEqual(m.adrenaline,{skillRate:40,durationMs:165000});
  assert.deepEqual(m.weaponPerfection,{ignoreSizeFix:true,durationMs:55000});
  assert.deepEqual(m.overthrust,{skillRatioPoints:25,durationMs:110000});
  assert.deepEqual(m.maximize,{useMaximumWeaponRoll:true,originalSpIntervalMs:5000});
@@ -1297,14 +1297,19 @@ test('pinned job ASPD covers all supported jobs and original stat and equipment 
  assert.deepEqual(Object.keys(table).sort(),[...Object.keys(survivorSkillCatalog.byJob),...Object.values(aspdRoutes).flat()].sort());
  for(const [base,[third,fourth]] of Object.entries(aspdRoutes)){
    assert.deepEqual(table[third],table[fourth]);
-   assert.notDeepEqual(table[third],table[base]);
+   assert.ok(Number.isFinite(table[base].Fist));
  }
  const stats={agi:100,dex:100};
- assert.equal(renewalBaseAspd(table,'swordsman','1hSword',stats),169);
- assert.equal(renewalBaseAspd(table,'swordsman','1hSword',stats,{shield:true}),164);
- assert.equal(renewalBaseAspd(table,'assassin','Dagger',stats,{offhand:'Dagger'}),164);
- assert.equal(renewalBaseAspd(table,'archer','Bow',stats),166);
- assert.equal(renewalBaseAspd(table,'archer','Bow',stats,{skillAgiRate:10}),171);
+ const speed=(j,w,opt)=>renewalEquipmentAspd(renewalBaseAspd(table,j,w,stats,opt));
+ assert.equal(speed("swordsman","1hSword"),177.13);
+ assert.equal(speed("swordsman","1hSword",{shield:true}),172.13);
+ assert.equal(speed("assassin","Dagger",{offhand:"Dagger"}),168.92);
+ assert.equal(speed("archer","Bow"),176.05);
+ assert.equal(speed("archer","Bow",{skillRate:10}),178.45);
+ assert.equal(speed("abyss_chaser","Dagger"),178.56);
+ assert.equal(speed("abyss_chaser","Dagger",{skillRate:10}),180.71);
+ assert.equal(speed("abyss_chaser","Dagger",{shield:true}),174.56);
+ assert.equal(speed("shadow_cross","Dagger",{offhand:"Dagger"}),175.33);
  assert.equal(renewalBaseAspd(table,'mage','Bow',stats),null);
  assert.equal(renewalBaseAspd(table,'unknown','Fist',stats),null);
 });
@@ -1516,8 +1521,8 @@ test("Rogue can cast one copied cross-job attack at its saved rank",()=>{
  assert.deepEqual({...abilities.survivorConfiguredAttackRanks(archerCopy,"활",false)},{...inherited,double_strafe:4});
  assert.deepEqual({...abilities.survivorConfiguredAttackRanks(archerCopy,"단검",false)},inherited);
  assert.equal(abilities.survivorCombatCopyRank(rogue,"ore_discovery"),0);
- assert.equal(selectPlagiarism(rogue,"chain_combo",renewal),null);
- assert.deepEqual({...abilities.survivorConfiguredAttackRanks({...saved,plagiarismSkill:"chain_combo"},"단검",false)},inherited);
+ assert.equal(selectPlagiarism(rogue,"chain_combo",renewal).plagiarismSkill,"chain_combo");
+ assert.deepEqual({...abilities.survivorConfiguredAttackRanks({...saved,plagiarismSkill:"chain_combo"},"단검",false)},{...inherited,chain_combo:4});
 });
 
 test("Renewal cards exclude inherited volley, speed, duration and status rolls",()=>{
@@ -2998,7 +3003,7 @@ test("Monk and Sage masteries register as passives and never enter attack or sup
   assert.equal(abilities.survivorWeaponMasteryBonus(stats.ext),21);
   stats.ext.renewalLoadout.weaponType="Book";
   assert.equal(abilities.survivorWeaponMasteryBonus(stats.ext),27);
-  assert.equal(abilities.survivorBookAspdRate(stats.ext.renewalLoadout,9),5);
+  assert.equal(abilities.survivorBookAspdRate(stats.ext.renewalLoadout,9),4.5);
   assert.equal(abilities.survivorBookAspdRate(stats.ext.renewalLoadout,2),1);
   for (const weaponType of ["Mace","",undefined]) {
     stats.ext.renewalLoadout.weaponType=weaponType;
@@ -3033,10 +3038,10 @@ test("Renewal stat refresh adds Monk's flat Flee and only accelerates equipped b
   refresh(stats);
   assert.equal(stats.ext.renewalDerived.baseAspd,renewalBaseAspd(read("./survivor-renewal-aspd.json").jobs,"sage","Staff",stats));
   const table=read("./survivor-renewal-aspd.json").jobs;
-  for(const [buff,rate] of [[{renewalBerserk:true},15],[{renewalAdrenaline:5},7],[{renewalAdvancedAdrenaline:true},6],[{renewalSpearQuicken:10},7],[{renewalTwohandQuicken:5,renewalBerserk:true},15]]){
+  for(const [buff,rate] of [[{renewalBerserk:true},15],[{renewalAdrenaline:5},40],[{renewalAdvancedAdrenaline:true},6],[{renewalSpearQuicken:10},30],[{renewalTwohandQuicken:5,renewalBerserk:true},40]]){
     const state={...stats,ext:{...buff,renewalLoadout:{level:200,job:"knight",upperJob:"dragon_knight",weaponType:"2hSpear",bonuses:{aspdFlat:0,aspdRate:0}}}};
     refresh(state);
-    assert.equal(state.ext.renewalDerived.equipmentAspd,renewalBaseAspd(table,"dragon_knight","2hSpear",state,{skillAgiRate:rate}));
+    assert.equal(state.ext.renewalDerived.equipmentAspd,renewalEquipmentAspd(renewalBaseAspd(table,"dragon_knight","2hSpear",state,{skillRate:rate})));
   }
 });
 

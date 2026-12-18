@@ -160,7 +160,7 @@ export function renewalBlacksmithModifiers(ranks={},weaponType=""){
     str:hilt,masteryAtk:hilt*4,cartRevolutionMasteryAtk:0,
     weaponAtk:research*2,hitRateBonusPercent:research*2,
     neutralResistance:temper,fireResistance:temper*5,
-    adrenaline:adrenaline&&adrenalineAllowed?{skillAgiRate:7,durationMs:Math.round(adrenaline*30000*durationFactor)}:null,
+    adrenaline:adrenaline&&adrenalineAllowed?{skillRate:40,durationMs:Math.round(adrenaline*30000*durationFactor)}:null,
     weaponPerfection:perfection?{ignoreSizeFix:true,durationMs:Math.round(perfection*10000*durationFactor)}:null,
     overthrust:overthrust?{skillRatioPoints:overthrust*5,durationMs:Math.round(overthrust*20000*durationFactor)}:null,
     maximize:maximize?{useMaximumWeaponRoll:true,originalSpIntervalMs:maximize*1000}:null
@@ -380,17 +380,17 @@ export function renewalAspdInterval(aspd){
  if(!Number.isFinite(aspd))return null;
  return (200-Math.max(0,Math.min(193,aspd)))/50;
 }
-// Base stage from pinned status_base_amotion_pc. Later flat and percentage
-// modifiers are separate; do not substitute a guessed value for missing jobs.
-export function renewalBaseAspd(table,job,weapon,stats,{shield=false,offhand=null,skillAgiRate=0}={}){
+// Landgris ROCalculator, four-job server (official). Keep all intermediate
+// precision through skill %, rune points, equipment % and final flat ASPD.
+export function renewalBaseAspd(table,job,weapon,stats,{shield=false,offhand=null,skillRate=0,rune=0}={}){
  const row=table?.[job];
- if(!row||!Number.isFinite(row[weapon])||![stats?.agi,stats?.dex,skillAgiRate].every(Number.isFinite))return null;
- let penalty=row[weapon];
- if(shield){if(!Number.isFinite(row.Shield))return null;penalty+=row.Shield;}
- else if(offhand&&offhand!=="Fist"){if(!Number.isFinite(row[offhand]))return null;penalty+=Math.trunc(row[offhand]/4);}
- const agi=Math.max(0,Math.trunc(stats.agi)),dex=Math.max(0,Math.trunc(stats.dex));
- const base=196+.25*Math.sqrt(dex*dex/(rangedTypes.has(weapon)?7:5)+agi*agi*.5);
- return Math.trunc(base+skillAgiRate*agi/200)-Math.min(penalty,200);
+ if(!row||![row.Fist,row[weapon],stats?.agi,stats?.dex,skillRate,rune].every(Number.isFinite))return null;
+ const main=row.Fist+(weapon==="Fist"?0:row[weapon]);
+ const left=shield?row.Shield:offhand&&offhand!=="Fist"?(row.left??row)[offhand]:0;
+ if(!Number.isFinite(left))return null;
+ const stat=Math.sqrt(Math.max(0,stats.agi)*1120/111+Math.max(0,stats.dex)*11/60);
+ const r=main+stat*(1-(main-144)/50)+left;
+ return r+(200-r)*skillRate/100+rune;
 }
 
 export function survivorBladeStopEnemyLocked(enemy,time){
@@ -483,11 +483,9 @@ export function renewalCanUseAttackChannel(game,weapon,isAttack){
  return renewalAttackRecoveryReady(game)&&!game.weapons.some(w=>w!==weapon&&w.casting&&!support?.(w.id)&&(w.id===game.basicAttack||isAttack(w.id)));
 }
 
-// Pinned status.cpp: percentage ASPD uses the remaining gap to 195 (min 2),
-// then pc.cpp bAspd contributes flat points. Clamp only at the final stage.
 export function renewalEquipmentAspd(base,flat=0,rate=0){
  if(![base,flat,rate].every(Number.isFinite))return null;
- return Math.min(193,Math.max(0,Math.trunc(base)+Math.trunc(Math.max(195-Math.trunc(base),2)*rate/100)+Math.trunc(flat)));
+ return Math.min(193,Math.max(0,Math.round((base+(195-base)*rate/100+flat)*100)/100));
 }
 
 // Fail closed for unsupported control flow. Only parse entire independent

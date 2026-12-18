@@ -31,7 +31,7 @@ function survivorOfflineTemplate(g,id){
   const {equipmentIds,cardSpecial}=g.stats.ext?.renewalLoadout??{};
   return {id,job:c.job,name:c.name,stage:g.stageId,map:map.name,source,
     speed:survivorUi.preferences.speed,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality??-1,
-    converter:g.survivorConverterElement,wind:g.survivorMildWind,arrow:g.survivorArrowElement,
+    aspdPotion:g.stats.ext?.renewalLoadout?.aspdPotion?.name,converter:g.survivorConverterElement,wind:g.survivorMildWind,arrow:g.survivorArrowElement,
     time:g.time,level:g.level,kills:g.kills,bossKills:g.bossKills,
     killsBy:Object.fromEntries(g.killsBy),mvps:[...g.mvpsKilled],
     baseExp:g.charExp.base,jobExp:g.charExp.job,rolls:g.survivorRolls,
@@ -247,6 +247,7 @@ function survivorResumeOffline(){
   modal.querySelector("b").textContent=t.name+" · "+t.map+" · "+d(Xe[t.source.finalId].name);
   const elements={fire:"火",water:"水",wind:"風",earth:"地",holy:"聖",dark:"暗",ghost:"念",poison:"毒",neutral:"無"};
   const options=[["肯貝特",t.converter],["溫暖的風",t.wind],["箭矢",t.arrow]].filter(([,e])=>e).map(([name,e])=>name+" "+(elements[e]??e));
+  if(t.aspdPotion)options.push(t.aspdPotion);
   config.textContent=[t.speed+" 倍速","每場 "+Math.ceil(t.time/t.speed)+" 秒",...options,t.limit===5?"裝備全賣":t.limit===4?survivorRuleLabel(t.rule):t.limit<0?"保留全部裝備":"自動販售 "+Ue[t.limit].name+"以下"].join(" · ");
   note.textContent=session.remaining?"上次未領取的完整場次。若空間不足，請先整理背包。":"可直接關閉遊戲，最多累積 24 小時。只結算完整場次，每場重新抽取掉落。";
   const cloud=survivorOfflineCloud();

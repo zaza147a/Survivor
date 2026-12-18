@@ -21,6 +21,29 @@ const survivorPoisons=[
  [12721,8,"麻醉","每 3 秒受到 1 點傷害，未支援扣 SP 與斷詠"],
  [12719,9,"失憶","自身免疫沉默與詛咒。敵方無法使用技能，未支援 SP 恢復限制"]
 ];
+// db/re/item_db_usable.yml (645,656,657), Landgris official potion rates.
+function survivorSpeedPotions(c){
+ const rows=[[645,"集中藥水",10,1,true],
+ [656,"覺醒藥水",15,40,"alchemist archer assassin blacksmith crusader gunslinger hunter knight mage merchant monk ninja rogue sage soul_linker star_gladiator swordsman taekwon thief wizard".split(" ").includes(c.job)],
+ [657,"波瑟克藥水",20,85,"alchemist blacksmith crusader gunslinger knight mage merchant rogue soul_linker star_gladiator swordsman taekwon wizard".split(" ").includes(c.job)]];
+ return rows.map(([id,name,rate,min,job])=>({id,name,rate,min,job,allowed:job&&c.level>=min}));
+}
+function survivorSpeedPotion(c){
+ if(!c?.id||typeof survivorExpeditionSettings!=="function")return;
+ const id=survivorExpeditionSettings(c.id).potions?.[c.job];
+ return id&&survivorSpeedPotions(c).find(p=>p.id===id&&p.allowed);
+}
+function survivorPotionSelector(c){
+ const select=document.createElement("select");
+ select.id="solo-aspd-potion";select.add(new Option("不使用","0"));
+ for(const {id,name,rate,min,job,allowed} of survivorSpeedPotions(c)){
+   const opt=new Option(name+" +"+rate+"%"+(!job?"（職業不符）":!allowed?"（需 Lv."+min+"）":""),String(id));
+   opt.disabled=!allowed;select.add(opt);
+ }
+ select.value=String(survivorSpeedPotion(c)?.id??0);
+ select.onchange=()=>survivorRememberExpedition(c.id,{potions:{...survivorExpeditionSettings(c.id).potions,[c.job]:Number(select.value)}});
+ return select;
+}
 function survivorConsumableLoadout(c,learned){
  if(!c?.upperJob)return {runes:[]};
  const l=learned??inheritedSkills(c,survivorHighTree(c));
