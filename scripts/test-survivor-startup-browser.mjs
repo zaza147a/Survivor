@@ -5,6 +5,8 @@ import {createServer} from "node:http";
 import {resolve,extname,sep} from "node:path";
 import assert from "node:assert/strict";
 import {once} from "node:events";
+import {mkdtempSync,rmSync} from "node:fs";
+import {tmpdir} from "node:os";
 const {chromium}=createRequire(import.meta.url)("playwright");
 const root=resolve(process.argv[2]);
 const types={".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".html":"text/html",".png":"image/png",".json":"application/json"};
@@ -146,6 +148,61 @@ try{
     assert.equal(writes.length,count);
     assert.deepEqual(errors,[]);
     console.log("Guest, login, character, equipment, card, unchanged and newer save checks passed");
+    await browser.close();
+    const profile=mkdtempSync(resolve(tmpdir(),"survivor-auth-"));
+    let context,logins=0,logouts=0;
+    async function reopen(){
+      await context?.close();
+      context=await chromium.launchPersistentContext(profile,{executablePath:process.env.CHROMIUM_PATH,
+        args:["--enable-unsafe-swiftshader"],locale:"zh-TW",serviceWorkers:"block"});
+      const tab=context.pages()[0]??await context.newPage();
+      tab.on("pageerror",e=>errors.push(e.message));
+      await context.route("https://*.supabase.co/**",async route=>{
+        const req=route.request(),url=new URL(req.url());
+        const headers={"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"GET, POST, OPTIONS"};
+        if(req.method()==="OPTIONS")return route.fulfill({status:204,headers});
+        if(url.pathname==="/auth/v1/logout"){logouts++;return route.fulfill({status:204,headers})}
+        if(url.pathname==="/auth/v1/token"){
+          logins++;
+          return route.fulfill({headers,json:{user:{id:"qa",email:"tester@players.survivor.invalid"},access_token:"qa",refresh_token:"qa",expires_in:3600}});
+        }
+        if(url.pathname==="/rest/v1/survivor_saves"&&req.method()==="GET")return route.fulfill({headers,json:[]});
+        return route.abort();
+      });
+      await tab.goto("http://127.0.0.1:"+server.address().port+"/",{waitUntil:"domcontentloaded"});
+      await tab.locator("#sp-play.ready").waitFor({timeout:45000});
+      return tab;
+    }
+    try{
+      let tab=await reopen();
+      await tab.locator("#cloud-open").click();
+      await tab.locator("#cloud-auth input[name=username]").fill("tester");
+      await tab.locator("#cloud-auth input[name=password]").fill("qa-password");
+      await tab.locator("#cloud-login").click();
+      const synced=page=>page.waitForFunction(()=>document.getElementById("cloud-open").textContent.includes("已同步"));
+      await synced(tab);
+      assert.ok(!await tab.evaluate(()=>JSON.stringify(localStorage).includes("qa-password")));
+      tab=await reopen();
+      await synced(tab);
+      assert.equal(logins,1);
+      const other=await context.newPage();
+      await other.goto(tab.url(),{waitUntil:"domcontentloaded"});
+      await synced(other);
+      await tab.locator("#cloud-open").click();
+      await tab.locator("#cloud-logout").click();
+      await other.waitForFunction(()=>document.getElementById("cloud-open").textContent.includes("訪客"));
+      await tab.locator("#cloud-auth").waitFor();
+      assert.equal(logouts,1);
+      tab=await reopen();
+      await tab.locator("#sp-play").click();
+      await tab.locator("#cloud-guest").waitFor();
+      assert.equal(logins,1);
+      assert.deepEqual(errors,[]);
+      console.log("Browser restarts, shared logout and no password persistence passed");
+    }finally{
+      await context?.close();
+      rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
+    }
   }
 }finally{
   await browser?.close();
