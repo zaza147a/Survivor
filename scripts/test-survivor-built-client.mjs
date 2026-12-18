@@ -140,7 +140,7 @@ try {
   unlinkSync(probe);
 }
 
-const {verifyCapsuleGear}=await import("./check-survivor-capsule-built.mjs");
+const {verifyCapsuleGear,verifyPrizeCombat}=await import("./check-survivor-capsule-built.mjs");
 const verifyCapsuleGrants=verifyCapsuleGear(q);
 
 // Secondary targets are selected from landed hits, once per skill and step.
@@ -3339,6 +3339,7 @@ if(process.env.SURVIVOR_SOAK_RUNS){
   }
 }
 
+verifyPrizeCombat(q,app,events,loadExpeditionMap(q.pt.prontera.map));
 // Focused built-client regression: keep real loadout, card, combat and reward
 // assertions above; do not report unexecuted skill or expedition matrices as passed.
 if (process.env.SURVIVOR_BUILT_SCOPE === "core") {

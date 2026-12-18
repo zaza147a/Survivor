@@ -148,6 +148,7 @@ const survivorHighRatios={
   PA_PRESSURE:r=>500+150*r,PA_SHIELDCHAIN:r=>200+200*r
 };
 const survivorHighText={
+ PA_GOSPEL:r=>"持續 60 秒，十字範圍每 10 秒有 "+(50+5*r)+"% 機率對各敵人造成隨機傷害或負面效果。每 10 秒消耗 30 HP。單人場無隊友效果。",
   CR_ACIDDEMONSTRATION:r=>"倍率另加 INT × 2 與目標 VIT × 10，再乘 Base 等級 ÷ 100。未開放瓶子消耗與裝備破壞。",
   LK_AURABLADE:r=>"物理命中追加 Base Lv × "+[0,4,5,6,8,10][r]+" 點傷害。",
   LK_PARRYING:r=>"雙手劍限定。以 "+(20+3*r)+"% 機率格擋物理武器攻擊。",
@@ -173,7 +174,6 @@ const survivorHighPrerequisites={
   AM_PHARMACY:"未開放製藥",AM_CP_WEAPON:"未開放武器保護",AM_CP_SHIELD:"未開放盾牌保護",
   AM_CP_ARMOR:"未開放鎧甲保護",AM_CP_HELM:"未開放頭盔保護",
  ASC_CDP:"製作毒藥瓶，目前免耗材料",
- PA_GOSPEL:"聖音的隊友與敵方隨機效果尚未開放",
  ST_CHASEWALK:"潛行與解除後的效果未開放",
  ST_PRESERVE:"抄襲由技能樹選配，無覆寫機制",
  ST_FULLSTRIP:"不開放卸除裝備",
@@ -213,6 +213,7 @@ function survivorHighSupport(game,weapon,skill,rank,aim){
   if(skill.kind==="highUtility")return false;
   if(key.startsWith("SJ_"))return survivorEmperorSupport(game,weapon,skill,rank);
 
+  if(key==="PA_GOSPEL")return capsuleGospel(game,weapon.id,rank);
   if(key==="PA_SACRIFICE"){game.highSacrifice={left:5,rank};return true}
   if(key==="ST_REJECTSWORD")game.highReject=3;
   const duration=survivorRenewalValue(skill.duration,rank)/1000;

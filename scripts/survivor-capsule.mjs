@@ -545,7 +545,11 @@ export function capsuleGearEffects(character,equipped,traits){
   const ifrit=has(480149)&&card(4430);
   if(ifrit)add(extra.cooldowns??={},"MO_EXPLOSIONSPIRITS",20000);
   if(has(460114))add(extra.cooldowns??={},"AL_DECAGI",15000);
-  const procs={ifrit,slowShield:has(460114),star:has(32243),darkLord:has(470095)&&card(4168),hawkeye:ref(470098)>=11,beast:ref(470187)>=13,bishop:ref(470129)>=13,tiger:has(470187)&&card(4123),
+  const procs={
+    flask:has(460030)&&has(470120)&&ref(460030)+ref(470120)>=23&&["genetic","biolo"].includes(character.upperJob),
+    wind:ref(480242)>=12&&card(4568),
+    shadow:character.capsuleShadow===10&&ref(480175)>=9?ref(480175):0,
+    ifrit,slowShield:has(460114),star:has(32243),darkLord:has(470095)&&card(4168),hawkeye:ref(470098)>=11,beast:ref(470187)>=13,bishop:ref(470129)>=13,tiger:has(470187)&&card(4123),
     revenge:has(480269)&&card(4457),mind:has(480270)&&card(4457)};
   if(Object.values(procs).some(Boolean))extra.procs=procs;
   return {flat,rates,stats,special,extra,affinity};
@@ -561,6 +565,12 @@ export function capsuleAutocasts(ctx,hit,basic,random){
     for(const skill of ["MG_FIREBOLT","MG_COLDBOLT","MG_LIGHTNINGBOLT"]){
       if(random()<.03)rows.push({skill,level:3});
     }
+  }
+  const shadow=ctx.capsuleProcs?.shadow;
+  if(shadow>=9){
+    const keys=["WL_HELLINFERNO","SO_DIAMONDDUST"];
+    if(shadow>=11)keys.push("WL_EARTHSTRAIN","WL_CHAINLIGHTNING");
+    for(const skill of keys)if(random()<.05)rows.push({skill,level:3});
   }
   if(normal&&ctx.capsuleAutoStorm){
     for(const skill of ["MG_THUNDERSTORM","WZ_HEAVENDRIVE"]){
@@ -579,6 +589,10 @@ export function capsuleOnHit(game,hit,damage,random){
   const weapon=hit.survivorAttackKind==="weapon"||(!hit.survivorAttackKind&&hit.src===game.basicAttack&&!hit.part);
   const magic=hit.survivorAttackKind==="magic";
   let refresh=false;
+  if(fx.wind&&magic&&random()<.01){
+    game.capsuleWind={x:game.player.x,y:game.player.y,end:game.time+180};
+    capsuleWindTick(game);
+  }
   if(fx.star&&magic&&random()<.01){
     (game.capsuleUntil??={}).recognized=game.time+60;
   }
@@ -595,6 +609,7 @@ export function capsuleCastBuff(game,key){
   game.recomputeStats();
 }
 export function capsuleExpire(game){
+  capsuleWindTick(game);
   if(!game.capsuleUntil)return;
   let refresh=false;
   for(const [key,end] of Object.entries(game.capsuleUntil)){
@@ -605,6 +620,7 @@ export function capsuleExpire(game){
 }
 export function capsuleProcStats(game,stats,traitFn){
   const ctx=stats.ext?.renewalLoadout;
+  if(ctx&&capsuleWindActive(game))stats.ext.cardFlee=(stats.ext.cardFlee??0)+9;
   if(!ctx||!game.capsuleUntil)return;
   const active=k=>game.capsuleUntil[k]>game.time&&ctx.capsuleProcs?.[k];
   const traits={...ctx.traits},rates={...ctx.damageRates},affinity={...ctx.affinityRates};
@@ -746,4 +762,136 @@ function capsuleIcon(id){
   img.alt="";img.width=24;img.height=24;img.style.cssText="vertical-align:middle;margin-right:5px;image-rendering:pixelated";
   img.src="assets/capsule/"+id+".png";
   return img;
+}
+
+// TW item descriptions and Landgris skill formulas. Keep proc-only spells
+// outside the learnable tree. A negative database hit count splits one total.
+export function capsuleArea(g,point,cells){
+  const d=32*(cells+.5);
+  return g.enemiesInRadius(point.x,point.y,d*Math.SQRT2).filter(e=>
+    !e.dead&&!e.removed&&e.hp>0&&Math.max(Math.abs(e.x-point.x),Math.abs(e.y-point.y))<d);
+}
+export function capsuleSpell(g,e,key,random=ge){
+  const level=upperLevel(g);
+  const alive=t=>!g.player.dead&&g.state!=="over"&&t&&!t.dead&&!t.removed&&t.hp>0;
+  const hit=(t,element,ratio,n=1)=>{
+    if(!alive(t))return;
+    const extra=g.stats.ext.renewalLoadout?.skillWeapons?.skills?.[key]??0;
+    const factor=ratio*(1+extra/100);
+    survivorDisplaySplitHit(g,n,()=>g.damageEnemy(t,Math.max(1,Math.round(g.stats.matk*factor)),{
+      src:"ro_"+key.toLowerCase(),part:"裝備自動詠唱",survivorEquipmentProc:true,
+      survivorCritical:false,element,...survivorMagicComponents(factor)
+    }));
+  };
+  if(!alive(e))return;
+  switch(key){
+    case "WL_HELLINFERNO":
+      for(const t of capsuleArea(g,e,1)){
+        hit(t,"fire",12*level/100);
+        hit(t,"dark",18*level/100);
+      }
+      break;
+    case "SO_DIAMONDDUST":
+      for(const t of capsuleArea(g,e,3))hit(t,"water",(1500+5*g.stats.int)*level/10000,5);
+      break;
+    case "WL_COMET":
+      for(const t of capsuleArea(g,e,6))hit(t,"neutral",36*level/100,10);
+      break;
+    case "WL_EARTHSTRAIN":{
+      const p=g.player,dx=e.x-p.x,dy=e.y-p.y,horizontal=Math.abs(dx)>Math.abs(dy);
+      const sign=Math.sign(horizontal?dx:dy)||1;
+      for(const t of capsuleArea(g,p,9)){
+        const ahead=sign*(horizontal?t.x-p.x:t.y-p.y),side=horizontal?t.y-p.y:t.x-p.x;
+        if(ahead>=0&&Math.abs(side)<7.5*32)hit(t,"earth",28*level/100,8);
+      }
+      break;
+    }
+    case "WL_CHAINLIGHTNING":{
+      const bounce=(target,i)=>{
+        if(!alive(target))return;
+        hit(target,"wind",8*level/100+8-i);
+        if(i===6)return;
+        const others=capsuleArea(g,target,3).filter(t=>t!==target);
+        const next=others.length?others[Math.floor(random()*others.length)]:i<3?target:null;
+        if(next)g.schedule(.65,()=>bounce(next,i+1));
+      };
+      bounce(e,0);
+      break;
+    }
+  }
+}
+export function capsuleReaction(g,enemy,random){
+  const ctx=g.stats.ext.renewalLoadout,fx=ctx?.capsuleProcs;
+  if(!fx)return;
+  const later=fn=>g.schedule(.01,()=>{
+    if(g.player.dead||g.state==="over"||enemy.dead||enemy.removed||enemy.hp<=0)return;
+    fn();
+  });
+  if(fx.darkLord&&random()<.03)later(()=>capsuleSpell(g,enemy,"WL_COMET",random));
+  if(!fx.flask)return;
+  for(const [id,rate] of [["ro_cr_aciddemonstration",.4],["ro_gn_spore_explosion",.3]]){
+    if(random()>=rate)continue;
+    const s=survivorRenewal[id],r=Math.min(s.rank,Math.max(1,ctx.upperRanks?.[id]??0));
+    const w={id,element:"neutral",survivorEquipmentProcRank:r,reach:()=>s.range*32,
+      mod:()=>({dmg:0,reach:0,hit:{survivorEquipmentProc:true}})};
+    later(()=>{
+      if(s.key==="GN_SPORE_EXPLOSION"){
+        const cells=survivorRenewalValue(s.area,r);
+        upperStrike(g,w,s,r,capsuleArea(g,enemy,cells),enemy,0,enemy);
+      }else survivorRenewalAttack(g,w,s,{e:enemy});
+    });
+  }
+}
+export function capsuleWindActive(g){
+  const field=g.capsuleWind;
+  return !!(field&&g.time<field.end&&Math.max(Math.abs(g.player.x-field.x),Math.abs(g.player.y-field.y))<112);
+}
+export function capsuleWindTick(g){
+  if(!g.capsuleWind)return;
+  const active=capsuleWindActive(g);
+  if(g.time>=g.capsuleWind.end)delete g.capsuleWind;
+  if(active!==g.capsuleWindInside){
+    g.capsuleWindInside=active;
+    g.recomputeStats();
+  }
+}
+
+// Renewal UNT_GOSPEL, original 33-cell cross. No self or party rolls in solo.
+export function capsuleGospel(g,id,rank,random=ge){
+  const point={x:g.player.x,y:g.player.y};
+  const state=g.capsuleGospel={};
+  survivorSetRenewalBuff(g,id,60,()=>{});
+  const pulse=i=>{
+    if(g.capsuleGospel!==state||g.player.dead||g.state==="over"||!(g.survivorRenewalBuffs?.get(id)?.until>g.time))return;
+    if(i&&g.hp<=30){
+      g.survivorRenewalBuffs.delete(id);
+      g.recomputeStats();return;
+    }
+    if(i)g.hp-=30;
+    for(const e of capsuleArea(g,point,3)){
+      if(Math.min(Math.abs(e.x-point.x),Math.abs(e.y-point.y))>=48||random()>=(50+5*rank)/100)continue;
+      const pick=Math.floor(random()*10);
+      if(pick<2){
+        const m=survivorOriginalMonster(e),d=m&&survivorEffectiveMonsterStats(g,e,m);
+        const raw=pick?1500+Math.floor(random()*4000):3000+Math.floor(random()*5000);
+        const amount=pick||!d?raw:Math.max(1,Math.floor(raw*(4000+d.hardDef)/(4000+10*d.hardDef))-d.softDef);
+        g.damageEnemy(e,amount,{src:id,part:"聖音",final:true,survivorEquipmentProc:true});
+      }else if(!survivorEnemyStatusImmune(e)){
+        if(pick===2||pick===3){
+          const status=survivorMonsterStatus(g,e,pick===2?"curse":"blind",1,1800);
+          if(random()<status.chance){
+            if(pick===2)e.survivorCurseUntil=g.time+status.duration;
+            else g.applyStatus(e,{blind:status.duration,src:id});
+          }
+        }else if(pick===4)survivorEnvenomPoison(g,e,1,random,{chance:1,duration:1800,source:id});
+        else if(pick===5){
+          e.addMark("provoke",.55,Infinity,g.time);
+          e.survivorProvoke={until:Infinity,attack:.32};
+        }else e[["gospelDef","gospelAtk","gospelFlee","gospelSlow"][pick-6]]=g.time+20;
+      }
+    }
+    if(i<5)g.schedule(10,()=>pulse(i+1));
+  };
+  pulse(0);
+  return true;
 }

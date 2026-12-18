@@ -67,7 +67,7 @@ export function verifyCapsuleGear(q){
   assert.equal(Object.keys(expected).length,57);
   assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),Array.from(q.baseGear,x=>x.id).sort());
   assert.match(q.capsuleNotes[460114],/封印烏龜將軍.*〔卡片未開放〕不祥烏龜將軍/);
-  assert.match(q.capsuleNotes[480242],/〔技能未開放〕.*風元素領域/);
+  assert.match(q.capsuleNotes[480242],/風元素領域 Lv.3/);
   assert.match(q.capsuleNotes[450537],/命中物理傷害 \+12%/);
   assert.doesNotMatch(q.capsuleNotes[460030],/霸體/);
   assert.doesNotMatch(q.capsuleNotes[420194],/未開放/);
@@ -245,7 +245,7 @@ export function verifyCapsuleGear(q){
   const golden=make();wear(golden,460132,0,[4128]);
   assert.equal(q.survivorIncomingAffinity({stats:q.K5(golden),time:0},target,"fire"),.85);
   return ()=>{
-    for(const [id,want] of [[28502,{ro_sa_spellbreaker:2}],[460114,{decrease_agi:5,ro_wz_quagmire:1}],[480149,{call_spirits:5,fury:5}]]){
+    for(const [id,want] of [[480070,{ro_pa_gospel:1}],[28502,{ro_sa_spellbreaker:2}],[460114,{decrease_agi:5,ro_wz_quagmire:1}],[480149,{call_spirits:5,fury:5}]]){
       const character=make();
       wear(character,id,0);
       const grants=()=>q.survivorEquipmentGrantedRanks(character,null,true,q.survivorAutomaticSupport);
@@ -254,7 +254,7 @@ export function verifyCapsuleGear(q){
         wear(character,490030,0,[4430]);
       }
       assert.deepEqual(grants(),want);
-      if(id!==28502){
+      if(id!==28502&&id!==480070){
         const fury=id===480149,skillId=fury?"fury":"decrease_agi";
         const g={time:0,player:{x:0,y:0},loadout:{survivorSupportRanks:grants()},
           addBuff(){},applyStatus(){},fxRoom:()=>false,schedule(){},
@@ -292,4 +292,70 @@ export function verifyCapsuleGear(q){
     game.time=12;q.capsuleExpire(game);
     assert.equal(value(),before,key+" expired");
   }
+}
+
+// These are built-client simulations. The stage is accelerated by stepping
+// the normal clock, never by setting its time, HP loss or victory flag.
+export function verifyPrizeCombat(q,app,events,map){
+  const stage="prontera",mapKey=q.pt[stage].map,old=q.re.maps.get(mapKey);
+  q.re.maps.set(mapKey,map);
+  const long=process.env.SURVIVOR_PRIZE_RUNS==="all"||
+    (process.env.GITHUB_EVENT_NAME==="workflow_dispatch"&&process.env.GITHUB_REF_NAME==="feature/tw-gacha-gear");
+  let won=0;
+  try{
+    for(const {id,name} of q.baseGear){
+      const c=q.survivorPreviewCharacter("knight");
+      Object.assign(c,{level:250,stats:{str:120,agi:120,vit:120,int:120,dex:120,luk:120},inventory:[],equipped:{}});
+      const wear=(itemId,cards=[])=>{
+        const def=q.Ae[itemId],slot=q.ua.find(x=>x.gear===def.slot&&!c.equipped[x.id]&&q.capsuleSlotAllowed(def,x.id));
+        const uid="equipped-"+itemId;
+        c.inventory.push({uid,itemId,owner:c.id,refine:["accessory","head_mid","head_low"].includes(def.slot)?0:13,cards,quality:0});
+        c.equipped[slot.id]=uid;
+      };
+      if(id===22222){assert.ok(!q.Ao(c,q.Ae[id]));continue}
+      assert.ok(q.Ao(c,q.Ae[id]),name);
+      wear(1102);
+      wear(id,id===470095?[4168]:id===480242?[4568]:id===15367?[4141]:Array(q.Ae[id].cardSlots).fill(null));
+      const pair={28502:2202,2202:28502,490030:22202,490097:22202,420087:19393,420199:19181,19181:420199,480149:470187}[id];
+      if(pair)wear(pair);
+      let choose,landed=0,bossHits=0;
+      const results=[];
+      const handlers=Object.assign(Object.create(events),{
+        onLevelUp(cards){choose=()=>g.choose(cards[0]??null)},
+        onChest(cards){choose=()=>g.chooseChest(cards[0])},
+        onDrop(){choose=()=>{g.state="playing"}},
+        onGameOver(win){results.push(win)}
+      });
+      const load=q.yg(c);
+      const g=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{stageCount:2,mvpId:"mastering"}},handlers,stage);
+      try{
+        g.god=true;g.expNext=1e12;g.autoPick=true;
+        assert.ok(g.stats.ext.renewalLoadout.equipmentIds.includes(id),name);
+        const deal=g.damageEnemy.bind(g);
+        g.damageEnemy=(enemy,n,h)=>{
+          const hp=enemy.hp;
+          const result=deal(enemy,n,h);
+          if(hp>enemy.hp){landed++;if(enemy.def.boss==="mvp")bossHits++}
+          return result;
+        };
+        const e=g.spawnEnemy("lunatic",1,false,{x:g.player.x+22,y:g.player.y});
+        e.hp=e.maxHp=10000;
+        for(let i=0;i<(long?22500:450)&&!results.length;i++){
+          if(choose){const fn=choose;choose=null;fn();continue}
+          if(!e.dead&&g.time<5){e.x=g.player.x+22;e.y=g.player.y}
+          for(const b of g.bosses){b.x=g.player.x+24;b.y=g.player.y}
+          g.tick(1/30);
+        }
+        assert.ok(landed&&Number.isFinite(g.hp),name+" combat");
+        if(long){
+          console.log("PRIZE_BATTLE",id,name,g.time,g.state,landed,bossHits,results);
+          assert.deepEqual(results,[true],name);
+          assert.ok(g.time>=600&&bossHits>0,name+" finale");
+        }
+        won++;
+      }finally{g.destroy()}
+    }
+  }finally{q.re.maps.set(mapKey,old)}
+  assert.equal(won,56);
+  console.log("PRIZE_COMBAT_OK",won,long?"full":"short","class locked",22222);
 }
