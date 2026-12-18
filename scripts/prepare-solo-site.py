@@ -4594,7 +4594,7 @@ def main():
         return []
     shutil.copytree(ROOT / "client", output, ignore=skip_parked_maps)
     # Alternate map IDs share a client terrain resource. Keep distinct spawn
-    # records and derive a labelled overview from each matching base terrain.
+    # records. Each pair has identical Divine Pride /img/map/raw PNG bytes.
     for variant, terrain in {"dic_dun03":"dic_dun02", **{f"gld_dun0{n}_2":f"gld_dun0{n}" for n in range(1,5)}}.items():
         if variant in published and not (output/"assets/terrain"/variant).exists():
             shutil.copytree(output/"assets/terrain"/terrain,output/"assets/terrain"/variant)

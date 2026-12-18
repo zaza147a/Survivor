@@ -13,7 +13,7 @@ export class RenewalMvpScheduler {
       if ((this.ready.get(r.key)??0)>now||!context.inRange(r)) return false;
       // A mobile boss only idles beyond nine cells, outside its spell range.
       // Permit its always-on idle projectile while approaching the player.
-      const approach=context.state==="chase"&&r.state==="idle"&&r.condition==="always"&&
+      const approach=(context.state==="chase"||r.key==="HT_CLAYMORETRAP"&&context.state==="attack"&&context.contactOnly?.(r))&&r.state==="idle"&&r.condition==="always"&&
         ["MG_FIREBALL","WZ_METEOR","MG_FROSTDIVER","AS_GRIMTOOTH","HT_CLAYMORETRAP","WZ_STORMGUST"].includes(r.key);
       // A chase cast with no range outside the normal attack radius
       // can only start at contact. Preserve the original roll and event.

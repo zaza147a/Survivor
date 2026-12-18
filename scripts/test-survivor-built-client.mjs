@@ -1572,13 +1572,18 @@ function verifyStartingCombatAndMonsterStats() {
         try{row.Script="";before=probe()}finally{row.Script=script}
       }
       scripts++;
-      if(isDeepStrictEqual(before,probe()))unchanged.push(card??id);
+      if(card===27081){
+        const rank=()=>q.survivorEquipmentGrantedRanks(character,null,false,id=>id==="ro_pa_pressure").ro_pa_pressure;
+        assert.equal(rank(),4);
+        q.Xu(character,item.uid,0);
+        assert.equal(rank(),undefined);
+      }else if(isDeepStrictEqual(before,probe()))unchanged.push(card??id);
     }
     for(const id of openGear)if(forms.some(c=>q.Ao({...c,level:275},q.Ae[id])))compareEffect(id);
     const noSlot=[];
     const review=JSON.parse(readFileSync(new URL("./survivor-card-review.json",import.meta.url)));
     const catalogCards=Object.keys(manifest.cards).map(Number);
-    const collection=new Set([4010,4100,4134,4165,4167,4180,4274,4584,27162,27350,27352,27081,27104,27180,4359,4361,4641,4663,4667]);
+    const collection=new Set([4010,4100,4134,4165,4167,4180,4274,4584,27162,27350,27352,27104,27180,4359,4361,4641,4663,4667]);
     assert.deepEqual(new Set(Object.keys(review).filter(id=>review[id].collection).map(Number)),collection);
     const cheapWeapons=[600008,700008].map(id=>({id,quality:0}));
     for(const {id} of cheapWeapons){
@@ -3860,7 +3865,7 @@ function verifyExpeditionFinales() {
     assert.deepEqual(overview.named.filter(row=>row.kind==="mvp").map(row=>row.id),sources.flatMap(map=>map.mvps));
     for(const map of sources){
       const row=wiki.maps[stage+"-"+map.id];
-      const pool=new Set(map.monsters.filter(m=>m.weight>0&&!q.Xe[m.id].boss).map(m=>q.survivorMonsterMapping[m.id]));
+      const pool=new Set(map.monsters.filter(m=>m.weight>0&&!q.survivorWaveDef({script:{survivorSourcePlan:{sourceId:map.id}}},m.id).boss).map(m=>q.survivorMonsterMapping[m.id]));
       assert.ok(pool.size>=2,map.id+" needs two distinct positive-weight spawns");
       if(["clock_01","jor_back3","jor_dun01","jor_dun02","jor_back4","jor_twice","jor_root3","mjo_wst01","tur_d03_i","tur_d04_i","abbey03","lhz_dun03","iz_d04_i"].includes(map.id)){
         const regular=new Set(map.monsters.filter(m=>m.weight>0&&!q.Xe[m.id].boss&&q.survivorMonsterCatalog[q.survivorMonsterMapping[m.id]].Class==="Normal").map(m=>q.survivorMonsterMapping[m.id]));
