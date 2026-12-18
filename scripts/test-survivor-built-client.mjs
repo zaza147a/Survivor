@@ -4105,7 +4105,7 @@ function verifyExpeditionFinales() {
       const row=wiki.maps[stage+"-"+map.id];
       const pool=new Set(map.monsters.filter(m=>m.weight>0&&!q.survivorWaveDef({script:{survivorSourcePlan:{sourceId:map.id}}},m.id).boss).map(m=>q.survivorMonsterMapping[m.id]));
       assert.ok(pool.size>=2,map.id+" needs two distinct positive-weight spawns");
-      if(["clock_01","jor_back3","jor_dun01","jor_dun02","jor_back4","jor_twice","jor_root3","mjo_wst01","tur_d03_i","tur_d04_i","abbey03","lhz_dun03","iz_d04_i"].includes(map.id)){
+      if(["jor_tmple1","jor_tmple2","clock_01","jor_back3","jor_dun01","jor_dun02","jor_back4","jor_twice","jor_root3","mjo_wst01","tur_d03_i","tur_d04_i","abbey03","lhz_dun03","iz_d04_i"].includes(map.id)){
         const regular=new Set(map.monsters.filter(m=>m.weight>0&&!q.Xe[m.id].boss&&q.survivorMonsterCatalog[q.survivorMonsterMapping[m.id]].Class==="Normal").map(m=>q.survivorMonsterMapping[m.id]));
         assert.ok(regular.size>=2,map.id+" must have two distinct regular monsters");
       }

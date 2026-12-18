@@ -53,7 +53,10 @@ function monster(id){
     if(!row.actions.length)row.actions.push("僅普攻（技能資料待補）");
     if(m.Id===20520)row.actions.push("地震術（編號 750 待核對，未開放）");
   }
-  if(m.ProvisionalStats)row.actions.push("CRI 需求 "+m.RequiredCri+"，部分攻防與經驗待核實，暫參照 #"+m.ProvisionalStats);
+  if(m.ProvisionalStats){
+    row.requiredCri=m.RequiredCri;
+    row.provisionalStats=m.ProvisionalStats;
+  }
   const available=q.rollRenewalDrops(m,q.survivorOriginalDropItems,{rng:()=>0,mvpReward:true});
   for(const drop of [...m.Drops,...(m.Modes?.Mvp?m.MvpDrops:[])]){
     const item=q.survivorOriginalDropItems[drop.Item];
