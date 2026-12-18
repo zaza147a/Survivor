@@ -2552,7 +2552,7 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  const load=q.yg(c);
  load.survivorAttackRanks={}; // Isolate the support channel from auto-equipped quest attacks.
  const ids=q.survivorHighData.jobs[c.emperor?"star_emperor":job].filter(r=>q.survivorAutomaticSupport(r.id)&&r.key!=="ST_FULLSTRIP");
- if(job==="monk")ids.push({id:"blessing",max:q.survivorRenewal.blessing.rank});
+ if(job==="monk")ids.push({id:"fury",max:q.survivorRenewal.fury.rank});
  if(upperJob==="sura")ids.push(q.survivorRenewal.ro_sr_raisingdragon);
  if(upperJob==="inquisitor")ids.push(q.survivorRenewal.ro_iq_firm_faith);
  if(upperJob==="biolo")ids.push(q.survivorRenewal.ro_bo_researchreport);
@@ -2577,6 +2577,7 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
    assert.equal(game.charExp.upperAP,on?0:100,label);
    assert.equal(actions.filter(([id])=>id==="ro_bo_researchreport").length,on?1:0,label);
  }
+ if(job==="monk")for(const row of ids)assert.equal(game.survivorPermanentSkills.has(row.id),on,row.id);
  assert.ok(times[0]<.05,label);
  assert.ok(actions.length>times.length||game.survivorPermanentSkills.size||!on||!ids.length,label);
  for(const id of game.survivorPermanentSkills){assert.ok(!actions.some(a=>a[0]===id),id);assert.equal(game.survivorRenewalBuffs.get(id)?.until,Infinity,id);}
