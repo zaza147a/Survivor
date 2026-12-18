@@ -1152,7 +1152,7 @@ q.re.sheet=()=>sheet;q.re.sheetInfo=q.re.sheet;q.re.loadSheets=async()=>{};q.re.
     c.look.gender=gender;
     const before=q.Cn(c),job=q.Ju(c),baseline=q.K5(c);
     const ids=q.survivorCostumes(gender).flatMap(([,rows])=>rows.map(([id])=>id));
-    assert.equal(new Set(ids).size,46);
+    assert.equal(new Set(ids).size,49);
     for(const id of ids){
       c.look.costume=id;
       assert.equal(q.Cn(JSON.parse(JSON.stringify(c))),id);
@@ -2711,7 +2711,7 @@ for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
     for(const go of delayed){assert.ok(delayed.length<100);go()}
     if(skill.kind==="attack"){
       highCasts++;
-      const count=key==="CR_ACIDDEMONSTRATION"?1:key==="SJ_BOOKOFCREATINGSTAR"?skill.duration[r-1]/500:
+      const count=key==="HW_GRAVITATION"?2*r:key==="HW_NAPALMVULCAN"?r:key==="CR_ACIDDEMONSTRATION"?1:key==="SJ_BOOKOFCREATINGSTAR"?skill.duration[r-1]/500:
         ["LK_SPIRALPIERCE","PA_SHIELDCHAIN"].includes(key)?5:1;
       const label=key+" Lv."+r;
       assert.equal(trace.length,count,label);
@@ -2723,7 +2723,7 @@ for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
         LK_SPIRALPIERCE:atk*(150+50*r)*.0099,LK_HEADCRUSH:atk*(1+.4*r),LK_JOINTBEAT:atk*(.5+.1*r),
         SN_SHARPSHOOTING:(atkRanged??atk)*(300+300*r)*.0099,
         SN_FALCONASSAULT:(100+(ext.renewalSteelCrowDamage??0)+2*Math.floor(agi/2)+2*Math.floor(dex/10))*5*(1.5+.7*r),
-        PA_PRESSURE:matk*(500+150*r)*.0099,
+        HW_NAPALMVULCAN:matk*70*r*.0099,HW_GRAVITATION:matk*r,PA_PRESSURE:matk*(500+150*r)*.0099,
         PA_SHIELDCHAIN:atk*(200+200*r+Math.floor(shield?.weight??0)+4*(shield?.refine??0))*.0099,
         ASC_BREAKER:atk*(150*r+str+int)*.0099,ASC_METEORASSAULT:atk*(200+120*r)*.0099,
         SJ_PROMINENCEKICK:atk*(1.5+.5*r),SJ_SOLARBURST:atk*(1000+220*r)*.0099,
@@ -2765,9 +2765,13 @@ for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
     }
   }
 }
-assert.equal(highIds.length,57);
+assert.equal(highIds.length,63);
 console.log("REBIRTH_OK",highIds.length,"ATTACK_RANKS",highCasts);
 {
+ const mageArgs=["wizard",...paceRoutes.wizard];
+ const spells=[...q.upperProbe(...mageArgs),...q.upperProbe(...mageArgs,null,true)];
+ assert.deepEqual(spells.filter(row=>row[1]==="FAIL"),[]);
+ console.log("ARCH_MAGE_BATTLE_OK",spells.length);
  const args=["monk",...paceRoutes.monk];
  const all=q.upperProbe(...args),lower=q.upperProbe(...args,null,true);
  const failure=[...all,...lower].filter(row=>row[1]==="FAIL");
@@ -5647,7 +5651,7 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
 const upperCatalog=JSON.parse(readFileSync(new URL("./survivor-upper.json",import.meta.url)));
 const upperIds=Object.values(upperCatalog).map(r=>r.id);
 const deferred=Object.values(JSON.parse(readFileSync(new URL("./survivor-deferred.json",import.meta.url))));
-assert.equal(new Set([...upperIds,...deferred.map(r=>r.id)]).size,268);
+assert.equal(new Set([...upperIds,...deferred.map(r=>r.id)]).size,310);
 for(const r of deferred)assert.equal(q.survivorRenewal[r.id],undefined);
 for(const {id,key,max} of Object.values(upperCatalog)){
   assert.equal(q.survivorRenewal[id]?.key,key);
@@ -5657,7 +5661,7 @@ for(const {id,key,max} of Object.values(upperCatalog)){
     assert.ok(!q.we[id].create&&!q.we[id].passive,id);
   }else assert.ok(q.we[id]?.create||q.we[id]?.passive,id);
 }
-assert.deepEqual([...results.keys(),...highIds,...q.survivorHighData.prerequisites.map(r=>r.id),...upperIds].sort(),Object.keys(q.survivorRenewal).sort());
+assert.deepEqual([...results.keys(),...highIds,...q.survivorHighData.wizardPrereqs.map(r=>r.id),...q.survivorHighData.prerequisites.map(r=>r.id),...upperIds].sort(),Object.keys(q.survivorRenewal).sort());
 for(const [stage,errors] of [["configuration",failures],["attack",attackFailures],["support",supportFailures]]){
   for(const [job,id,message] of errors){
     const skill=results.get(id);

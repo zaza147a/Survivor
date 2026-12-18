@@ -938,6 +938,124 @@
         "hits": 1,
         "target": "Self"
       }
+    ],
+    "wizard": [
+      {
+        "key": "HW_SOULDRAIN",
+        "id": "ro_hw_souldrain",
+        "name": "吸魂術",
+        "max": 10,
+        "requires": {
+          "MG_SRECOVERY": 5,
+          "MG_SOULSTRIKE": 7
+        },
+        "hits": 1,
+        "magic": true
+      },
+      {
+        "key": "HW_MAGICCRASHER",
+        "id": "ro_hw_magiccrasher",
+        "name": "魔擊術",
+        "max": 1,
+        "requires": {
+          "MG_SRECOVERY": 1
+        },
+        "range": 9,
+        "cast": 240,
+        "fixed": 60,
+        "delay": 300,
+        "hits": 1,
+        "target": "Attack",
+        "element": "Weapon",
+        "magic": true
+      },
+      {
+        "key": "HW_MAGICPOWER",
+        "id": "ro_hw_magicpower",
+        "name": "魔力增幅",
+        "max": 10,
+        "requires": {},
+        "cast": 700,
+        "fixed": 700,
+        "duration": 180000,
+        "hits": 1,
+        "target": "Self",
+        "magic": true
+      },
+      {
+        "key": "HW_NAPALMVULCAN",
+        "id": "ro_hw_napalmvulcan",
+        "name": "念力連擊",
+        "max": 5,
+        "requires": {
+          "MG_NAPALMBEAT": 5
+        },
+        "range": 9,
+        "cast": 800,
+        "fixed": 200,
+        "delay": 500,
+        "cd": 1000,
+        "hits": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "target": "Attack",
+        "element": "Ghost",
+        "area": 1,
+        "magic": true
+      },
+      {
+        "key": "HW_GANBANTEIN",
+        "id": "ro_hw_ganbantein",
+        "name": "咖般塔音",
+        "max": 1,
+        "requires": {
+          "WZ_ESTIMATION": 1,
+          "WZ_ICEWALL": 1
+        },
+        "range": 18,
+        "fixed": 3000,
+        "delay": 5000,
+        "hits": 1,
+        "target": "Ground",
+        "area": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "magic": true
+      },
+      {
+        "key": "HW_GRAVITATION",
+        "id": "ro_hw_gravitation",
+        "name": "重力原野",
+        "max": 5,
+        "requires": {
+          "HW_MAGICCRASHER": 1,
+          "HW_MAGICPOWER": 10,
+          "WZ_QUAGMIRE": 1
+        },
+        "range": 18,
+        "cast": 5000,
+        "fixed": 1000,
+        "delay": 1000,
+        "cd": 5000,
+        "duration": 100,
+        "hits": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        "target": "Ground",
+        "magic": true
+      }
     ]
   },
   "prerequisites": [
@@ -956,6 +1074,22 @@
       },
       "id": "ro_mo_absorbspirits",
       "name": "吸氣"
+    }
+  ],
+  "wizardPrereqs": [
+    {
+      "key": "MG_SRECOVERY",
+      "id": "ro_mg_srecovery",
+      "name": "禪心",
+      "max": 10,
+      "requires": {}
+    },
+    {
+      "key": "WZ_ESTIMATION",
+      "id": "ro_wz_estimation",
+      "name": "怪物情報",
+      "max": 1,
+      "requires": {}
     }
   ]
 }

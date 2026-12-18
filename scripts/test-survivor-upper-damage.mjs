@@ -101,7 +101,32 @@ const references=new Set(Object.keys(expected).map(id=>id.split("(")[0]));
 // Compute fixture percentages separately from the skill dispatcher and its tables.
 const floor=Math.floor,lv=(x,d=100)=>floor(x*237/d);
 const formulas={
- WL_COMET:r=>(3000+600*r)*2.37,
+ WL_CRIMSONROCK:r=>(700+r*600)*237/100,
+ WL_EARTHSTRAIN:r=>(1000+r*600)*237/100,
+ WL_JACKFROST:r=>(1000+r*300)*237/100,
+ WL_CHAINLIGHTNING:r=>(500+r*100)*237/100+800,
+ WL_SOULEXPANSION:r=>(1000+r*200+76)*237/100,
+ WL_HELLINFERNO:r=>400*r*2.37,
+ WL_COMET:r=>(3000+r*600)*237/100,
+ AG_FLORAL_FLARE_ROAD:r=>(50+r*740+41*5)*237/100,
+ AG_ALL_BLOOM:r=>(200+r*1200+41*5)*237/100,
+ AG_RAIN_OF_CRYSTAL:r=>(180+r*760+41*5)*237/100,
+ AG_FROZEN_SLASH:r=>(400+r*950+41*5)*237/100,
+ AG_CRYSTAL_IMPACT:r=>(250+r*1300+41*5)*237/100,
+ AG_TORNADO_STORM:r=>(100+r*760+41*5)*237/100,
+ AG_STORM_CANNON:r=>(r*1550+41*5)*237/100,
+ AG_DESTRUCTIVE_HURRICANE:r=>(600+r*2850+41*5)*237/100,
+ AG_STRANTUM_TREMOR:r=>(100+r*730+41*5)*237/100,
+ AG_ROCK_DOWN:r=>(r*1550+41*5)*237/100,
+ AG_VIOLENT_QUAKE:r=>(r*950+41*5)*237/100,
+ AG_DEADLY_PROJECTION:r=>(r*2800+41*5)*237/100,
+ AG_MYSTERY_ILLUSION:r=>(r*950+41*5)*237/100,
+ AG_SOUL_VC_STRIKE:r=>(r*300+41*3)*237/100,
+ AG_ASTRAL_STRIKE:r=>(300+r*1800+41*3)*237/100,
+ WL_FROSTMISTY:r=>(200+100*r)*2.37,
+ WL_DRAINLIFE:r=>(200*r+76)*2.37,
+ AG_CRIMSON_ARROW:r=>(400*r+123)*2.37,
+
  SR_DRAGONCOMBO:r=>lv(200+80*r),SR_SKYNETBLOW:r=>lv(200*r+13),SR_EARTHSHAKER:r=>lv(400*r)+218,
  SR_FALLENEMPIRE:r=>lv(100+300*r,150),SR_TIGERCANNON:r=>(23457*(10+2*r)+1028*(5+r))*2.37/400,
  SR_RAMPAGEBLASTER:r=>(1000+350*r)*2.37,SR_KNUCKLEARROW:r=>(500+100*r)*2.37,
@@ -276,14 +301,15 @@ for(const key of Object.keys(upperAttack)){
    damageEnemy:(_,n,h)=>h.survivorSecondary?extra.push(n):events.push([n,split])});
   if(key==="ABC_ABYSS_SQUARE")g.walk.lineClear=()=>true;
   upperStrike(g,{mod:()=>({})},s,rank,[e],e,key==="ABC_ABYSS_SQUARE"?96:128,id.endsWith("(all)")?{}:e);
-  const ref=expected[id],count=ref?(ref[0]==="SLV"?rank:+ref[0]):s.hits??1;
+  const ref=expected[id],count=ref?(ref[0]==="SLV"?rank:+ref[0]):Array.isArray(s.hits)?s.hits[rank-1]:s.hits??1;
   const rate=key.startsWith("RK_DRAGONBREATH")?expected.RK_DRAGONBREATH[1][rank-1]/1.25:
    ref?ref[1][rank-1]:formulas[key]?.(rank)??((100+150*rank)*2.37);
   const pulses=["SHC_DANCING_KNIFE"].includes(key)?4:1;
   const flat=key==="SR_TIGERCANNON"?240*rank+4120:key==="SR_GATEOFHELL"?2346+2370+802*(1+Math.floor(rank/5)):0;
   const wanted=Array.from({length:Math.max(count,1)*pulses},()=>[Math.round(rate+flat),count<0?-count:1]);
   if(key==="ABC_CHAIN_REACTION_SHOT")wanted.push([Math.round(expected[key+"(2)"][1][rank-1]),1]);
-
+  if(key==="WL_HELLINFERNO")wanted[1]=[Math.round(600*rank*2.37),3];
+  if(key==="AG_CRIMSON_ARROW")wanted[1]=[Math.round((750*rank+205)*2.37),1];
   assert.deepEqual(events,wanted,id+" rank "+rank);
   if(upperTrapBonus(g,key,rank))assert.deepEqual(extra,Array(events.length).fill(upperTrapBonus(g,key,rank)),id);
   casts++;

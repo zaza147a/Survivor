@@ -387,6 +387,20 @@
       "Knuckle": -1,
       "2hStaff": -12,
       "Shield": -5
+    },
+    "warlock": {
+      "Fist": 149,
+      "Dagger": -7,
+      "Staff": -5,
+      "2hStaff": -11,
+      "Shield": -8
+    },
+    "arch_mage": {
+      "Fist": 149,
+      "Dagger": -7,
+      "Staff": -5,
+      "2hStaff": -11,
+      "Shield": -8
     }
   }
 }

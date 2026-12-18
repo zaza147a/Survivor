@@ -361,7 +361,7 @@ function survivorSkillDetails(id, rank = 1) {
     const text=survivorHighText[skill.key](rank);
     if(!skill.ratio)return text;
     const rate=survivorRenewalValue(skill.ratio,rank),n=survivorRenewalValue(skill.hits,rank,1);
-    const scaling=["LK_SPIRALPIERCE","SN_SHARPSHOOTING","PA_PRESSURE","ASC_BREAKER","ASC_METEORASSAULT","PA_SHIELDCHAIN","SJ_SOLARBURST","SJ_FULLMOONKICK"].includes(skill.key)?"，另乘 Base 等級 ÷ 100":"";
+    const scaling=["HW_NAPALMVULCAN","LK_SPIRALPIERCE","SN_SHARPSHOOTING","PA_PRESSURE","ASC_BREAKER","ASC_METEORASSAULT","PA_SHIELDCHAIN","SJ_SOLARBURST","SJ_FULLMOONKICK"].includes(skill.key)?"，另乘 Base 等級 ÷ 100":"";
     const summary=n>1?n+" 段 × "+rate+"% ＝ "+(n*rate)+"%":n<0?"總計 "+rate+"%（分 "+(-n)+" 段顯示）":rate+"%";
     return text+"　基礎倍率 "+summary+scaling;
   }
@@ -3829,7 +3829,7 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       }
       if(skill.key==="NJ_KIRIKAGE")hit.survivorCritRank=rank;
       if(skill.key==="ASC_BREAKER")multiplier+=(game.stats.str+game.stats.int)/100;
-      if(["LK_SPIRALPIERCE","SN_SHARPSHOOTING","PA_PRESSURE","ASC_BREAKER","ASC_METEORASSAULT","PA_SHIELDCHAIN"].includes(skill.key))multiplier*=(game.charExp?.level??99)/100;
+      if(["HW_NAPALMVULCAN","LK_SPIRALPIERCE","SN_SHARPSHOOTING","PA_PRESSURE","ASC_BREAKER","ASC_METEORASSAULT","PA_SHIELDCHAIN"].includes(skill.key))multiplier*=(game.charExp?.level??99)/100;
       if(skill.key==="LK_HEADCRUSH")survivorGunBleeding(game,enemy,rank,10,ge,weapon.id,.5);
       if(skill.key==="LK_JOINTBEAT"&&!survivorEnemyStatusImmune(enemy)&&ge()<.05*rank)enemy.slowUntil=Math.max(enemy.slowUntil??0,game.time+5);
       if(skill.key==="ASC_METEORASSAULT"){hit.stunChance=.05+.05*rank;hit.stun=3}
@@ -4001,7 +4001,7 @@ function survivorSetSkillCastTime(weapon, skill){
     const statFactor=renewalVariableCastFactor(stats);
     const haste=Math.max(0,(stats.castHaste??0)+(weapon.mod(game).cast??0)+(game.buffValue?.("castHaste")??0));
     const song=skill.magic?1-Math.max(0,1-(stats.ext?.songCast??0))*Math.max(0,1-(stats.ext?.priestCast??0)):0;
-    const reduced=variable*statFactor*(1-song)/(1+haste)*Math.max(0,(stats.ext?.renewalLoadout?.raceUtility?.variableCastRate??1)-(stats.ext?.renewalLoadout?.cardSpecial?.cast?.[skill.key]??0)-(stats.ext?.cardCast??0));
+    const reduced=variable*(skill.magic&&skill.element==="Ghost"?1-.1*(stats.ext?.upper?.telekinesis??0):1)*statFactor*(1-song)/(1+haste)*Math.max(0,(stats.ext?.renewalLoadout?.raceUtility?.variableCastRate??1)-(stats.ext?.renewalLoadout?.cardSpecial?.cast?.[skill.key]??0)-(stats.ext?.cardCast??0));
     return (Math.max(0,Math.trunc(reduced))+Math.max(0,fixed))/1000;
   };
   weapon.castOffset=0;

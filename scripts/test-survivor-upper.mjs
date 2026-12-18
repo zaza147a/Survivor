@@ -10,6 +10,10 @@ for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
  const tree=structuredClone(base);
  if(emperor)tree.jobs[job]={skills:high[job],inherits:[parent,route]};
  else tree.jobs[job].skills.push(...high[job]);
+ if(route==="wizard"){
+  const [recovery,estimate]=json('survivor-rebirth-skills.json').wizardPrereqs;
+  tree.jobs.mage.skills.push(recovery);tree.jobs.wizard.skills.push(estimate);
+ }
  if(route==="monk"){
   const [water,absorb]=json('survivor-rebirth-skills.json').prerequisites;
   tree.jobs.acolyte.skills.push(water);tree.jobs.monk.skills.push(absorb);
@@ -40,6 +44,6 @@ for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
  const invalid=validateSkillAllocation(full,job,Object.fromEntries(fourthSkills.map(r=>[r.key,r.max])),{[fourth]:60},275);
  if(fourthSkills.reduce((n,r)=>n+r.max,0)>59)assert.ok(invalid.errors.some(e=>e.reason==="points"&&e.job===fourth));
 }
-assert.deepEqual(checked,new Set(Object.keys(rows).filter(k=>k!=="WL_COMET")));
-assert.equal(count,262);
+assert.deepEqual(checked,new Set(Object.keys(rows)));
+assert.equal(count,306);
 console.log('Checked',count,'route-specific skill paths');

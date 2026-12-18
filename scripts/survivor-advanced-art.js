@@ -1,7 +1,7 @@
 // Visual keys must never become equipment, job-progress or save identifiers.
 const survivorHighBodies = {
   knight:"lord_knight", crusader:"paladin", hunter:"sniper",
-  assassin:"assassin_cross", rogue:"stalker", alchemist:"creator", monk:"champion"
+  assassin:"assassin_cross", rogue:"stalker", alchemist:"creator", monk:"champion", wizard:"high_wizard"
 };
 function survivorBody(c){
   if(c.upperJob)return c.upperJob;
