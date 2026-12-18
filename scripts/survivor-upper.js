@@ -183,8 +183,15 @@ function survivorUpperDescription(s,r){
   else if(k==="DK_DRAGONIC_BREATH")parts.push("遠距離物理，半無視防禦（後 DEF 改為直接扣除）。無光環各級同倍率，依最大 HP、POW 及 Base 等級計算；天龍光環期間另依技能等級提高倍率。未設定最大 SP 時該項按 0 計算");
   else if(k==="LG_RAGEBURST")parts.push("3000% + 已損失 HP × 1%，依 Base 等級調整");
   else parts.push((s.magic?"魔法":"物理")+"攻擊，基礎 "+(fixed+r*step)+"%"+(scale?" + "+upperTrait(k,s)+" × "+scale:"")+(upperFixedLevel.has(k)?"":"，依 Base 等級調整"));
+  if(k==="SR_TIGERCANNON")parts.push("另加 "+240*r+" + 目標等級 × 40");
+  if(k==="SR_GATEOFHELL")parts.push("另加已損失 HP 與 Base 等級 × 10，無目前 SP 時 SP 項為 0");
+  if(k==="SR_GENTLETOUCH_QUIET")parts.push("另加 DEX，未開放沉默");
+  if(k==="SR_SKYNETBLOW")parts.push("另加 AGI ÷ 6 無條件捨去");
+  if(k==="SR_EARTHSHAKER")parts.push("等級調整後另加 STR × 2");
+  if(k==="SR_FALLENEMPIRE")parts.push("Base 等級倍率除數為 150");
+  if(k.startsWith("IQ_"))parts.push("未套用章節、烙印與聖油的額外效果");
   if(k.startsWith("SR_")||k.startsWith("IQ_"))parts.push("滿氣彈計算，不消耗氣彈");
-  if(["IQ_THIRD_FLAME_BOMB","SR_TIGERCANNON","RK_DRAGONBREATH","RK_DRAGONBREATH_WATER","LG_RAGEBURST","DK_DRAGONIC_BREATH"].includes(k))
+  if(["IQ_THIRD_FLAME_BOMB","SR_GATEOFHELL","SR_TIGERCANNON","RK_DRAGONBREATH","RK_DRAGONBREATH_WATER","LG_RAGEBURST","DK_DRAGONIC_BREATH"].includes(k))
    parts.push("傷害計算排除本局升級與寶箱增加的 HP");
   const hits=survivorRenewalValue(s.hits,r,1);
   if(k==="BO_EXPLOSIVE_POWDER")parts.push("研究報告期間改為 5 段，每段（"+(500+750*r)+" + POW × 10）% × Base 等級 ÷ 100");
@@ -609,7 +616,10 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    }
    const {hits,ratio,ranged}=index===1&&chain?chain:profiles.get(e)??normal;
    if(!chain&&index>=Math.max(hits,1))continue;
-   const amount=breath?breathDamage:base*ratio;
+   let amount=breath?breathDamage:base*ratio;
+   // Renewal battle.cpp, direct casts. The game has no spendable SP pool.
+   if(k==="SR_TIGERCANNON")amount+=240*r+40*(survivorOriginalMonster(e)?.Level??0);
+   if(k==="SR_GATEOFHELL")amount+=survivorSkillMaxHp(stats)-survivorSkillCurrentHp(g)+10*upperLevel(g)+Math.floor((g.sp??0)*(1+Math.floor(r/5)));
    const components=s.magic?survivorMagicComponents(ratio,mod.dmg??0):{survivorWeaponRange:ranged?"ranged":"melee",...survivorWeaponSkillComponents(g,base,bow)};
    const hpBefore=e.hp;
    survivorDisplaySplitHit(g,hits<0?-hits:1,()=>g.damageEnemy(e,Math.max(1,Math.round(amount*(1+(mod.dmg??0))+1e-9)),{...hit,...components}));

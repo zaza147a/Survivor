@@ -3810,6 +3810,8 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
       const shield=skill.key==="PA_SHIELDCHAIN"&&game.stats.ext?.renewalLoadout?.shieldGear;
       if(shield)multiplier+=(Math.floor(shield.weight)+4*shield.refine)/100;
       if(skill.key==="CH_PALMSTRIKE")multiplier+=game.stats.str/100;
+      if(["CH_PALMSTRIKE","CH_TIGERFIST","CH_CHAINCRUSH"].includes(skill.key)&&upperLevel(game)>99)
+        multiplier=Math.floor(multiplier*upperLevel(game)+1e-9)/100;
       if(skill.key==="CR_ACIDDEMONSTRATION"){
         const vit=survivorOriginalMonster(enemy)?.Vit;
         if(!Number.isFinite(vit))continue;

@@ -269,7 +269,7 @@ for(const key of Object.keys(upperAttack)){
  for(const id of variants)for(let rank=1;rank<=s.max;rank++){
   const ex=/\((ex|max)\)$/.test(id),g=setup(key,ex);
   g.loadout.survivorPassiveRanks.ro_kn_spearmastery=10;
-  const e={Race:ex?races[key]:"",x:ex?40:100,y:0},events=[],extra=[];
+  const e={Level:103,Race:ex?races[key]:"",x:ex?40:100,y:0},events=[],extra=[];
   Object.assign(g.stats,{atk:100,atkRanged:100,matk:100});
   Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],walk:{lineClear:()=>false},
    damageEnemy:(_,n,h)=>h.survivorSecondary?extra.push(n):events.push([n,split])});
@@ -278,7 +278,8 @@ for(const key of Object.keys(upperAttack)){
   const rate=key.startsWith("RK_DRAGONBREATH")?expected.RK_DRAGONBREATH[1][rank-1]/1.25:
    ref?ref[1][rank-1]:formulas[key]?.(rank)??((100+150*rank)*2.37);
   const pulses=["SHC_DANCING_KNIFE"].includes(key)?4:1;
-  const wanted=Array.from({length:Math.max(count,1)*pulses},()=>[Math.round(rate),count<0?-count:1]);
+  const flat=key==="SR_TIGERCANNON"?240*rank+4120:key==="SR_GATEOFHELL"?2346+2370+802*(1+Math.floor(rank/5)):0;
+  const wanted=Array.from({length:Math.max(count,1)*pulses},()=>[Math.round(rate+flat),count<0?-count:1]);
   if(key==="ABC_CHAIN_REACTION_SHOT")wanted.push([Math.round(expected[key+"(2)"][1][rank-1]),1]);
   assert.deepEqual(events,wanted,id+" rank "+rank);
   if(upperTrapBonus(g,key,rank))assert.deepEqual(extra,Array(events.length).fill(upperTrapBonus(g,key,rank)),id);
