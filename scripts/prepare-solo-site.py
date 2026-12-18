@@ -767,6 +767,7 @@ function survivorRenewalLoadout(character){
   capsuleMerge(skillWeapons.skills,prize.skills);
   capsuleMerge(skillWeapons.cooldowns,prize.cooldowns);
   if(prize.noSizeFix)cardSpecial.noSizeFix=true;
+  if(prize.intravision)cardSpecial.intravision=true;
   const regionalProcs=[];
   for(const {inst} of equipped){
     const fx=regionalGear(survivorOriginalEquipment[inst.itemId],inst.refine??0,character);
@@ -3241,6 +3242,11 @@ try{
     source = replace_once(source, "function survivorRenewalStats(game, stats) {", "function survivorRenewalStats(game, stats) { capsuleApplyBuffs(game,stats);capsuleProcStats(game,stats,traitBonuses);")
     source += "\nconst baseGear=" + json.dumps(prizes,ensure_ascii=False) + ";\n"
     source += "const capsuleNotes=" + json.dumps({k:v[0] for k,v in capsule_info.items()},ensure_ascii=False) + ";\n"
+    # Reveal ordinary concealment to this solo player without touching boss phase timers.
+    source = replace_once(source,"enemy.hiddenUntil=enemy.survivorConcealedUntil=now+Math.min(5,duration/1000);",
+                          "enemy.survivorConcealedUntil=now+Math.min(5,duration/1000);enemy.hiddenUntil=survivorVisibleDeadline(game,enemy);")
+    source = replace_once(source,"enemy.hiddenUntil = enemy.survivorConcealedUntil;",
+                          "enemy.hiddenUntil = survivorVisibleDeadline(game,enemy);")
     source += (capsule_dir / "survivor-sealed.mjs").read_text().replace("export function ", "function ").replace("export const ", "const ")
     source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import {baseGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
     bundle.write_text(source, encoding="utf-8")

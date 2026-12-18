@@ -422,6 +422,7 @@ export function capsuleGearEffects(character,equipped,traits){
   }
   if(ref(470129)>=12)merge(extra.skills??={},{WL_SOULEXPANSION:20,AG_SOUL_VC_STRIKE:20});
   if(has(410254)){
+    if(card(4148))extra.intravision=true;
     for(const [key,delay,n] of [[4112,8,12],[4148,15,25]])if(card(key)){
       add(extra,"delay",delay);group("damageElement",n);group("magicDamageElement",n);
     }
@@ -644,6 +645,9 @@ function capsuleStart(game){
   }
   game.capsuleBuffs=used;
   if(used.power){game.recomputeStats();game.hp=Math.min(game.hp,game.stats.maxHp)}
+}
+export function survivorVisibleDeadline(game,enemy){
+  return !enemy.def?.boss&&!enemy.def?.t3&&game.stats?.ext?.renewalLoadout?.cardSpecial?.intravision?0:enemy.survivorConcealedUntil;
 }
 function capsuleTown(){
   const existing=document.getElementById("mvp-machine");

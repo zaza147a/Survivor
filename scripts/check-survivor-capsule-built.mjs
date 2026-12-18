@@ -155,6 +155,24 @@ export function verifyCapsuleGear(q){
     for(const key of ["def","flee"])assert.equal(sword.bonuses[key]-base.bonuses[key],refine===15?-40:-60,key);
   }
   console.log("SEALED_EFFECTS_OK");
+  const morroc=make();
+  wear(morroc,410254,0,[4148]);
+  const sight={stats:q.K5(morroc)},royal=sight.stats.ext.renewalLoadout;
+  assert.equal(royal.skillWeapons.delay,15);
+  assert.equal(royal.affinityRates.damageElement.all,25);
+  assert.equal(royal.affinityRates.magicDamageElement.all,25);
+  const hiding={def:{id:"smokie"},survivorConcealedUntil:50};
+  assert.equal(q.survivorVisibleDeadline(sight,hiding),0);
+  assert.equal(q.survivorVisibleDeadline(sight,{...hiding,def:{boss:true}}),50);
+  morroc.inventory[0].cards=[null];
+  assert.equal(q.survivorVisibleDeadline({stats:q.K5(morroc)},hiding),50);
+  const servant=make();wear(servant,420236,0);
+  const {affinityRates:servantRates}=q.K5(servant).ext.renewalLoadout;
+  for(const race of ["demihuman","angel"]){
+    assert.equal(servantRates.damageRace[race],5);
+    assert.equal(servantRates.magicDamageRace[race],5);
+    assert.equal(servantRates.resistRace[race],3);
+  }
   const golden=make();wear(golden,460132,0,[4128]);
   assert.equal(q.survivorIncomingAffinity({stats:q.K5(golden),time:0},target,"fire"),.85);
   return ()=>{
