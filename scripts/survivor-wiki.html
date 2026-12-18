@@ -153,7 +153,7 @@ function itemEffects(lines){
      const condition=text.match(/^((?:精煉每|每精煉|精煉|基本屬性|搭配「|當.{1,20}精煉|\+\d)[^，,。]{0,44})[，,]\s*(.+)$/);
      if(stat){section='裝備資料';[,label,value]=stat}
      else if(text==='[各階級追加能力]'){section='評級加成';continue}
-     else if(grade){section='評級加成';label=grade[1]+' 階';value=grade[2];tone='grade'}
+     else if(grade){section='評級加成';label=grade[1]+' 階';value=grade[2]}
      else if(profession){job=profession[1]+(profession[2]??'')+'限定';section=job;value=profession[3]}
      else if(/^(〔[^〕]*未開放〕|未開放：)/.test(text)){section='尚未開放';tone='pending'}
      else if(/^(特殊裝備|實際能力|原版另有|改造來源|可用 .*改造)/.test(text)){section='說明';tone='remark'}
@@ -166,7 +166,7 @@ function itemEffects(lines){
      }
      const name=type==='cards'&&section==='裝備效果'?'卡片效果':section;
      if(blocks.at(-1)?.name!==name)blocks.push({name,rows:[]});
-     const badge=label?'<b class="'+(tone==='grade'?'grade':'')+'">'+esc(label)+'</b>':'';
+     const badge=label?'<b class="'+(grade?'grade':'')+'">'+esc(label)+'</b>':'';
      blocks.at(-1).rows.push('<div class="rule '+tone+'">'+badge+'<span>'+esc(value)+'</span></div>');
    }
  }
