@@ -161,3 +161,38 @@ jobs:
           path: |
             browser-evidence/
             /tmp/survivor-http.log
+
+  integration:
+    if: github.event_name == 'workflow_dispatch' && inputs.browser_mode == 'none' && inputs.skills == 'integration'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [upgrade, mobile, terrain, persistence]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python3 scripts/prepare-solo-site.py --output /tmp/current
+      - if: matrix.suite == 'upgrade'
+        run: |
+          git fetch --depth=1 origin Survivor
+          git worktree add --detach /tmp/source FETCH_HEAD
+          python3 /tmp/source/scripts/prepare-solo-site.py --output /tmp/previous
+          node scripts/test-survivor-upgrade.mjs /tmp/previous /tmp/current
+      - if: matrix.suite == 'terrain'
+        run: SURVIVOR_SOAK_RUNS=4 SURVIVOR_BUILT_SCOPE=core node --expose-gc scripts/test-survivor-built-client.mjs /tmp/current /tmp/results.json
+      - if: matrix.suite == 'mobile' || matrix.suite == 'persistence'
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - if: matrix.suite == 'mobile'
+        run: |
+          node scripts/test-survivor-rebirth-browser.mjs /tmp/current --offline
+          node scripts/test-survivor-rebirth-browser.mjs /tmp/current --dodge
+      - if: matrix.suite == 'persistence'
+        run: |
+          node scripts/test-survivor-startup-browser.mjs /tmp/current
+          node scripts/test-survivor-rebirth-browser.mjs /tmp/current --cloud-offline
