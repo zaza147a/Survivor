@@ -298,7 +298,7 @@ for(const key of Object.keys(upperAttack)){
   g.loadout.survivorPassiveRanks.ro_kn_spearmastery=10;
   const e={Level:103,Race:ex?races[key]:"",x:ex?40:100,y:0},events=[],extra=[];
   Object.assign(g.stats,{atk:100,atkRanged:100,matk:100});
-  Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],walk:{lineClear:()=>false},
+  Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],walk:{lineClear:()=>key.startsWith("AG_")},
    damageEnemy:(_,n,h)=>h.survivorSecondary?extra.push(n):events.push([n,split])});
   if(key==="ABC_ABYSS_SQUARE")g.walk.lineClear=()=>true;
   upperStrike(g,{mod:()=>({})},s,rank,[e],e,key==="ABC_ABYSS_SQUARE"?96:128,id.endsWith("(all)")?{}:e);

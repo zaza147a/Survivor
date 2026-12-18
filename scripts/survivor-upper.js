@@ -77,7 +77,7 @@ const upperSizes={"DK_TWOHANDDEF": [[1, 2, 3], [2, 3, 5], [3, 5, 7], [4, 6, 9], 
 const upperPrerequisites={
  WH_WIND_SIGN:"僅供學習憤怒暴風，無獨立戰鬥效果",
  AG_ENERGY_CONVERSION:"未開放 SP 回復",
- AG_CLIMAX:"各級魔力巔峰變化待驗證",
+
  WL_FREEZE_SP:"未開放屬性球或魔法書儲存與釋放",
  WL_READING_SB:"未開放屬性球或魔法書儲存與釋放",
  WL_RELEASE:"未開放屬性球或魔法書儲存與釋放",
@@ -120,7 +120,7 @@ const upperPrerequisites={
 };
 const upperCureStatuses=["stone","freeze","stun","poison","silence","blind","hallucination"];
 const upperBuff={
- WL_RADIUS:{radiusMastery:1},WL_TELEKINESIS_INTENSE:{telekinesis:1},AG_TWOHANDSTAFF:{staffMastery:1},
+ AG_CLIMAX:{climax:1},WL_RADIUS:{radiusMastery:1},WL_TELEKINESIS_INTENSE:{telekinesis:1},AG_TWOHANDSTAFF:{staffMastery:1},
  SR_CRESCENTELBOW:{elbow:1},SR_LIGHTNINGWALK:{lightningWalk:1},SR_GENTLETOUCH_CURE:{},
  IQ_POWERFUL_FAITH:{powerfulFaith:1},IQ_FIRM_FAITH:{firmFaith:1},IQ_SINCERE_FAITH:{sincereFaith:1},
  IQ_WILL_OF_FAITH:{willFaith:1},SR_RAISINGDRAGON:{raisingDragon:1},
@@ -155,6 +155,12 @@ function upperEffectText(k,r){
  const element=upperControl[k]?.element;
  if(element)return "將一般魔物轉為"+({Fire:"火",Earth:"地",Wind:"風",Water:"水"})[element]+"屬性";
  return ({
+ AG_CLIMAX:"入場前可在輔助設定選擇已學等級，入場後常駐。強化冰刃斬、巨石降臨、暴風加農砲及豔紅魔矢。"+[
+  "","毀滅颶風追加傷害，水晶波爆改為防禦增益，震裂術雙倍落點、單擊減半，萬紫千紅加速。",
+  "水晶波爆增至三擊，萬紫千紅雙倍落點，震裂術擴大爆炸範圍。尚未套用颶風擊退。",
+  "毀滅颶風 +150%、水晶波爆首擊 +50%、震裂術 +200%、萬紫千紅 +300%。",
+  "颶風改為風魔法增益，水晶波爆首擊 -50%、餘震 +150%。震裂術和萬紫千紅改為地、火易傷。",
+  "毀滅颶風和水晶波爆擴大範圍，颶風 -20%，震裂術集中落點，萬紫千紅追加爆炸。"][r],
  WL_RADIUS:"指定咒術士魔法射程 +"+r+" 格。適用的三轉魔法固定詠唱減少 "+5*r+"% 加上 (INT + Base Lv) ÷ 15 取整數的百分比，與其他固定詠唱減免取較高值。",
  WL_TELEKINESIS_INTENSE:"念屬性魔法傷害 +"+40*r+"%，變動詠唱 -"+10*r+"%，未開放 SP 消耗",
  AG_TWOHANDSTAFF:"裝備雙手杖時 S.MATK +"+2*r+"，魔法傷害 +"+r+"%",
@@ -241,6 +247,7 @@ function survivorUpperDescription(s,r){
   if(k==="WL_SOULEXPANSION"||k==="WL_DRAINLIFE")parts.push("等級調整前另加 INT");
   if(k==="WL_DRAINLIFE")parts.push((70+5*r)+"% 機率吸收實際扣血的 "+(5+5*r)+"%");
   if(k==="WL_CHAINLIGHTNING")parts.push("風屬性，首擊於等級調整後 +800%，每次跳躍減少 100 個百分點。每 0.65 秒於 7 × 7 格內跳躍，單一存活目標 4 擊，最多 "+(4+r)+" 擊");
+  if(archFields[k])parts.push("地面持續 "+archFieldSeconds(s,r,0)+" 秒，依每次命中時的位置判定");
   if(k==="AG_ALL_BLOOM")parts.push("採計算機預期命中數，未模擬落點");
   if(k==="AG_ASTRAL_STRIKE")parts.push("不死型、龍族首擊（"+(400+2100*r)+" + SPL × 3）%，另有 12 次地面追擊，每次（"+(650+10*r)+" + SPL × 3）%，依 Base 等級調整");
   if(k==="WL_TETRAVORTEX")parts.push("直接施放，火、水、風、地依序各一擊，不消耗屬性球，未附加異常");
@@ -308,7 +315,33 @@ function survivorUpperDescription(s,r){
  if(s.cd)parts.push("獨立冷卻 "+survivorRenewalValue(s.cd,r)/1000+" 秒");
  return parts.join(" · ");
 }
+// Field lifetime and footprint come from Renewal Unit/Duration1. Keep the
+// TW calculator's per-target hit count, including 12 Astral aftershocks.
+const archFields={
+ AG_RAIN_OF_CRYSTAL:"str_ag_rain_of_crystal_0",AG_MYSTERY_ILLUSION:"str_ag_mystery_illusion_0",
+ AG_TORNADO_STORM:"str_ag_destructive_hurricane_0",AG_STRANTUM_TREMOR:"str_new_earthgrave",
+ AG_FLORAL_FLARE_ROAD:"str_firewall1",AG_ASTRAL_STRIKE:"str_ag_astral_strike_0",
+ AG_VIOLENT_QUAKE:"str_ag_rock_down_0",AG_ALL_BLOOM:"str_ag_all_bloom_0"
+};
+function archFieldSeconds(s,r,climax){
+ if(!archFields[s.key])return 0;
+ if(climax===4&&["AG_ALL_BLOOM","AG_VIOLENT_QUAKE"].includes(s.key))return 3;
+ return survivorRenewalValue(s.duration,r)/1000*(s.key==="AG_ALL_BLOOM"&&climax===1?.5:1);
+}
+function archFieldEffect(g,point,s,r,fx){
+ if(!g.fxRoom?.()||!re.strs?.get(fx)?.data.ready)return;
+ const seconds=archFieldSeconds(s,r,g.stats.ext?.upper?.climax);
+ const effect=xt(fx,point.x,point.y,1,0,seconds*1000);
+ if(!effect)return;
+ const end=g.time+seconds,update=effect.update.bind(effect);
+ effect.update=ms=>g.time>=end||update(ms);
+ g.addFx(effect);
+}
 function survivorUpperArt(s){
+ if(archFields[s.key])return archFields[s.key];
+ if(s.key==="AG_CRYSTAL_IMPACT")return "str_new_diamonddust";
+ if(s.key==="AG_STORM_CANNON")return "str_thunderstorm";
+ if(s.key==="WL_CHAINLIGHTNING")return "str_wl_chainlightning_1";
  if(s.key==="WL_COMET")return "str_wl_comet_0";
  const key=s.key.toLowerCase(),art=re.manifest?.advancedJobs?.[s.owner]?.skills[key];
  return art?survivorVisualOptions(key,art)[0]?.id:null;
@@ -342,6 +375,14 @@ function survivorUpperDerived(stats,ctx){
  const traits=ext.upperBaseTraits??=ctx.traits??{};
  ext.renewalLoadout={...ctx,traits:{...traits,patk:(traits.patk??0)+power+(book?2+book:0),
   smatk:(traits.smatk??0)+power+(w==="2hStaff"?2*(x.staffMastery??0):0),res:(traits.res??0)+8*(x.firmFaith??0)+(ctx.shieldGear?x.shield??0:0)}};
+ if(x.crystalAura||x.windAura){
+  const load=ext.renewalLoadout,aff={...load.affinityRates};
+  const boost=(type,element)=>{aff[type]={...aff[type],[element]:(aff[type]?.[element]??0)+30}};
+  if(x.crystalAura){d.hardDef+=300;d.hardMdef+=100;boost("resistElement","water");boost("magicAttackElement","water")}
+  if(x.windAura)boost("magicAttackElement","wind");
+  load.affinityRates=load.rightAffinityRates=aff;
+  if(load.dualWield)load.leftAffinityRates=aff;
+ }
  d.hit+=3*book+(x.slayer?100+20*x.slayer:0)+12*(x.inspiration??0)+(["1hSword","1hSpear","2hSpear"].includes(w)?x.spear??0:0);
  d.hardDef+=(guard?50+50*guard:0)-40*attack;
  if(x.sense){
@@ -593,6 +634,13 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
  const aura=active("DK_DRAGONIC_AURA"),grand=survivorGrandJudgement(g),shadow=active("SHC_SHADOW_EXCEED"),chase=active("ABC_HIT_AND_SLIDING");
  const plant=race==="Plant"||race==="Insect",human=race==="DemiHuman",angel=race==="Angel";
  let hits=survivorRenewalValue(s.hits,r,1),profile=upperAttack[k],ranged=s.ranged;
+ const climax=g.stats.ext?.upper?.climax;
+ if(climax){
+  if(k==="AG_ROCK_DOWN"||k==="AG_STORM_CANNON")profile=[0,1850,5];
+  if(k==="AG_FROZEN_SLASH")profile=[550,1300,5];
+  if(k==="AG_CRYSTAL_IMPACT"&&climax===2)hits=3;
+  if(k==="AG_ALL_BLOOM"&&climax===2||k==="AG_VIOLENT_QUAKE"&&climax===1)hits*=2;
+ }
  switch(k){
   case "AG_ASTRAL_STRIKE":if(race==="Undead"||race==="Dragon")profile=[400,2100,3];break;
   case "IQ_MASSIVE_F_BLASTER":if(race==="Brute"||race==="Demon")profile=[0,2300,30];break;
@@ -729,6 +777,7 @@ function upperTrapBonus(g,k,r){
 }
 function upperStrike(g,w,s,r,targets,center,radius,primary){
  const k=s.key,stats=g.stats,ctx=stats.ext.renewalLoadout??{},mod=w.mod(g);
+ const climax=stats.ext?.upper?.climax;
  const bow=["Bow","Musical","Whip"].includes(ctx.weaponType);
  const base=Math.max(1,s.magic?stats.matk:bow?stats.atkRanged??stats.atk:stats.atk);
  let element=s.element&&s.element!=="Weapon"?s.element.toLowerCase():survivorEndowedWeaponElement(g,w.element);
@@ -757,19 +806,27 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  }
  if(k==="ABC_ABYSS_SQUARE")ticks=10;
  if(k==="AG_ASTRAL_STRIKE")ticks=13;
+ if(k==="AG_ALL_BLOOM"&&climax===5)ticks++;
+ if(k==="AG_CRIMSON_ARROW"&&climax)ticks=3;
  if(ticks>1){hit.survivorNumbers=new WeakMap();hit.survivorNumberWait=s.target==="Ground"?.36:.15}
  const breathDamage=breath?upperBreath(g,r):0,trapBonus=upperTrapBonus(g,k,r);
  // Renewal skill.cpp WL_CHAINLIGHTNING_ATK. Consecutive hits on
  // the same target are allowed only while the chain has fewer than four hits.
  let bolt=k==="WL_CHAINLIGHTNING"?primary:null;
+ const fieldTime=archFieldSeconds(s,r,climax);
  const strike=(index=0)=>{
+  if(fieldTime&&g.player.dead)return;
   const origin=k==="SHC_DANCING_KNIFE"?g.player:center;
-  const current=bolt?[bolt]:radius&&(s.target==="Ground"||k==="SHC_DANCING_KNIFE")?g.enemiesInRadius(origin.x,origin.y,radius):targets;
+  const current=bolt?[bolt]:radius&&(fieldTime||s.target==="Ground"||k==="SHC_DANCING_KNIFE")?g.enemiesInRadius(origin.x,origin.y,radius):targets;
   for(const e of current){
    if(e.dead||e.removed||e.hiddenUntil>g.time)continue;
+   if(fieldTime&&g.walk?.lineClear&&!g.walk.lineClear(center.x,center.y,e.x,e.y))continue;
+   if(bolt&&index&&g.fxRoom?.())coffeePlayImpact(g,e,"str_wl_chainlightning_1");
    if(k==="ABC_ABYSS_SQUARE"&&g.walk?.lineClear&&!g.walk.lineClear(center.x,center.y,e.x,e.y))continue;
    let {hits,ratio,ranged}=index===1&&chain?chain:profiles.get(e)??normal;
-   if(k==="AG_ASTRAL_STRIKE"&&index)ratio=upperRatio(g,s,r,[650,10,3]);
+   if(k==="AG_ALL_BLOOM"&&climax===5&&index===ticks-1)ratio=upperRatio(g,s,r,[85000,0]);
+   else if(k==="AG_CRIMSON_ARROW"&&climax&&index===2)hits=2;
+   else if(k==="AG_ASTRAL_STRIKE"&&index)ratio=upperRatio(g,s,r,[650,10,3]);
    else if(bolt)ratio-=index;
    else if(!chain&&index>=Math.max(hits,1))continue;
    const twice=k==="ABC_ABYSS_SQUARE"&&Math.max(Math.abs(g.player.x-center.x),Math.abs(g.player.y-center.y))<=radius;
@@ -782,6 +839,17 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    if(k==="AG_CRIMSON_ARROW"){
     if(!index&&e!==primary)continue;
     if(index){ratio=upperRatio(g,s,r,[0,750,5]);hits=-2}
+   }
+   if(k==="AG_DESTRUCTIVE_HURRICANE"){
+    if(climax===1&&index===0)ratio+=upperRatio(g,s,r,[12500,0]);
+    if(climax===3)ratio*=2.5;
+    if(climax===5)ratio*=.8;
+   }
+   if(k==="AG_VIOLENT_QUAKE")ratio*=climax===1?.5:climax===3?3:1;
+   if(k==="AG_ALL_BLOOM"&&climax===3)ratio*=4;
+   if(k==="AG_CRYSTAL_IMPACT"){
+    if(climax===3&&!index)ratio*=1.5;
+    if(climax===4)ratio*=index?2.5:.5;
    }
    let amount=breath?breathDamage:base*ratio;
    // Renewal battle.cpp, direct casts. The game has no spendable SP pool.
@@ -827,7 +895,8 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
   }
  };
  strike();
- for(let i=1;i<ticks;i++)g.schedule(i*(s.target==="Ground"?.3:.09),()=>strike(i));
+ const interval=fieldTime?fieldTime/(k==="AG_ASTRAL_STRIKE"||k==="AG_ALL_BLOOM"&&climax===5?ticks-1:ticks):s.target==="Ground"?.3:.09;
+ for(let i=1;i<ticks;i++)g.schedule(i*interval,()=>strike(i));
  if(["IG_GRAND_JUDGEMENT","LG_MOONSLASHER","ABC_ABYSS_DAGGER","ABC_HIT_AND_SLIDING"].includes(k))upperPush(g,k,1,upperDuration(s,r));
  if(k==="SHC_DANCING_KNIFE")for(let i=1;i<=3;i++)g.schedule(i,()=>strike());
  if(k==="SKE_RISING_SUN"){
@@ -913,11 +982,23 @@ function survivorUpperCast(g,w,s,aim){
   const e=aim?.e;
   if(!e||e.dead||e.removed||e===g.player||e.hiddenUntil>g.time)return false;
   if(s.target!=="Self")focus=e;
-  const radius=survivorRenewalValue(s.area,r)*32*survivorAreaScale(g,w);
+  const climax=g.stats.ext?.upper?.climax;
+  const size=climax===5?({AG_DESTRUCTIVE_HURRICANE:9,AG_CRYSTAL_IMPACT:7,AG_VIOLENT_QUAKE:3})[k]:null;
+  const radius=(size??survivorRenewalValue(s.area,r))*32*survivorAreaScale(g,w);
   const targets=radius?g.enemiesInRadius(focus.x,focus.y,radius):[e,...g.priorityEnemies(survivorExtraTargetCount(w,g)+1,w.reach(g)).filter(o=>o!==e).slice(0,survivorExtraTargetCount(w,g))];
   const live=[...new Set(targets)].filter(o=>!o.dead&&!o.removed&&!(o.hiddenUntil>g.time));
   if(!live.length)return false;
-  if(k==="GC_POISONSMOKE"){
+  if(climax===1&&k==="AG_CRYSTAL_IMPACT"||climax===4&&k==="AG_DESTRUCTIVE_HURRICANE"){
+   const water=k==="AG_CRYSTAL_IMPACT";
+   survivorSetRenewalBuff(g,s.id,900,stats=>{
+    if(!water)stats.matk+=100;
+    const x=stats.ext.upper??={};
+    x[water?"crystalAura":"windAura"]=1;
+   });
+  }else if(climax===4&&(k==="AG_ALL_BLOOM"||k==="AG_VIOLENT_QUAKE")){
+   for(const t of live)if(!g.walk?.lineClear||g.walk.lineClear(focus.x,focus.y,t.x,t.y))
+    t[k==="AG_ALL_BLOOM"?"climaxFireUntil":"climaxEarthUntil"]=g.time+30;
+  }else if(k==="GC_POISONSMOKE"){
    survivorPoisonCloud(g,focus,r,survivorAreaScale(g,w));
   }else if(s.control){
    if(!live.filter(o=>upperDebuff(g,o,k,r,upperDuration(s,r))).length)return false;
@@ -950,7 +1031,8 @@ function survivorUpperCast(g,w,s,aim){
  }
  if(k==="IQ_MASSIVE_F_BLASTER")g.massiveFlameUntil=g.time+upperDuration(s,r);
  const fx=survivorUpperArt(s);
- if(fx&&re.strs.get(fx)?.data.ready)coffeePlayImpact(g,focus,fx);
+ if(archFields[k])archFieldEffect(g,focus,s,r,fx);
+ else if(fx&&re.strs.get(fx)?.data.ready)coffeePlayImpact(g,focus,fx);
  if(k==="WL_COMET"&&re.strs.get("str_wl_comet_1")?.data.ready){
   const center={x:focus.x,y:focus.y};
   g.schedule(.5,()=>coffeePlayImpact(g,center,"str_wl_comet_1"));

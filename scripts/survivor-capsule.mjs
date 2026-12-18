@@ -193,7 +193,7 @@ export function capsuleGearEffects(character,equipped,traits){
   const power=n=>merge(special,{patk:n,smatk:n}),resist=n=>merge(special,{res:n,mres:n});
   const skill=(list,n)=>{if(n)for(const key of list.split(" "))add(extra.skills??={},key,n)};
   const cd=(list,n)=>{if(n)for(const key of list.split(" "))add(extra.cooldowns??={},key,n)};
-  const mineProcs=[];
+  const mineProcs=[];let kronos=false,stormCast=0;
   if(has(510105)&&has(510106)){
     const sum=ref(510105)+ref(510106);
     pct(10,0);
@@ -212,6 +212,20 @@ export function capsuleGearEffects(character,equipped,traits){
     const delay=n=>add(extra,"delay",n),hp=n=>add(extra,"hpRate",n),fixed=n=>add(extra,"fixed",n);
     const speed=n=>add(flat,"aspdRate",n),crit=n=>add(rates,"criticalDamage",n);
     // Each inserted card contributes its own effects. Pairs are evaluated once below.
+    // Renewal equipment scripts with refine conditions cannot be handled
+    // by the generic unconditional bonus parser.
+    if(typeof survivorOriginalEquipment!=="undefined"&&survivorOriginalEquipment[id]?.Script){
+      if(id===1646){
+        add(stats,"int",4);add(flat,"mdef",r);skill("WZ_STORMGUST",r);
+        if(r>9)stormCast=8;
+      }
+      if(id===2004){add(stats,"int",3+x);add(extra,"hp",300+25*r);kronos=true}
+      if(id===640005){
+        magic(15,"neutral water");add(extra,"cast",3*y);atk(0,6*y);
+        skill("WL_JACKFROST WL_COMET",at(7,10)+at(11,20));
+        if(r>=9){cd("WL_JACKFROST",-1500);cd("WL_COMET",-10000)}
+      }
+    }
     const mine=typeof survivorMineWeapons==="undefined"?null:survivorMineWeapons[id];
     if(mine){
       if(mine.proc&&r>=9)mineProcs.push([id,...mine.proc]);
@@ -991,6 +1005,7 @@ export function capsuleGearEffects(character,equipped,traits){
   if(frontier)merge(extra.skills??={},{ABC_ABYSS_FLAME:35,ABC_ABYSS_SQUARE:35});
   const ranks=character.capsuleRanks??{};
   const procs={
+    kronos,stormCast,
     mineProcs:mineProcs.length?mineProcs:undefined,
     charm:has(420323)?Math.max(2,ranks.ro_abc_from_the_abyss??0):0,
     frontierDagger:ref(510192)>=12&&ranks.ro_abc_from_the_abyss>=5,
@@ -1058,6 +1073,10 @@ export function capsuleOnHit(game,hit,damage,random){
       refresh=true;
     }
   }
+  if(fx.kronos&&magic&&random()<.001){
+    (game.capsuleUntil??={}).kronos=game.time+5;
+    refresh=true;
+  }
   if(fx.charm&&weapon&&!hit.survivorFireExtra&&random()<.10){
     const s=survivorRenewal.ro_abc_from_the_abyss;
     if(!upperActive(game,s.key)||!game.survivorPermanentSkills?.has(s.id)){
@@ -1103,6 +1122,7 @@ export function capsuleProcStats(game,stats,traitFn){
   const active=k=>game.capsuleUntil[k]>game.time&&ctx.capsuleProcs?.[k];
   const traits={...ctx.traits},rates={...ctx.damageRates},affinity={...ctx.affinityRates};
   const values={...ctx.traitValues};
+  if(active("kronos"))rates.matkRate=(rates.matkRate??0)+12;
   if(active("judgement")){rates.atkRate=(rates.atkRate??0)+25;rates.matkRate=(rates.matkRate??0)+25}
   for(const [id,,,,physical,magic] of ctx.capsuleProcs?.mineProcs??[]){
     if(!(game.capsuleUntil["mine"+id]>game.time))continue;
@@ -1436,7 +1456,10 @@ export function capsuleWindActive(g){
 }
 // SC_MAGIC_POISON, independent of elemental affinity. Refresh, never stack.
 export function capsuleMagicPoison(g,e,h){
-  return !h.survivorIgnoreElement&&e.capsuleMagicPoisonUntil>g.time?1.5:1;
+  if(h.survivorIgnoreElement)return 1;
+  const element=h.element?.toLowerCase?.();
+  const weak=element==="fire"&&e.climaxFireUntil>g.time||element==="earth"&&e.climaxEarthUntil>g.time;
+  return 1+(e.capsuleMagicPoisonUntil>g.time?.5:0)+(weak?1:0);
 }
 export function capsuleWindBonus(g,element){
   return element==="Wind"&&capsuleWindActive(g)?17:0;
