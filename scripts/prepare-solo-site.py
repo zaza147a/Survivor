@@ -3563,7 +3563,6 @@ try{
                           'function BI(a){a={...a,record:{bestTime:0,bestLevel:0,bestKills:0,totalKills:0,runs:0,wins:0,...a.record}};')
     source = replace_once(source, "function W5(a,e,t){", "function W5(a,e,t){if(!capsuleSlotAllowed(e,t))return false;")
     source = replace_once(source, "function uI(a,e){return ua.filter(t=>t.gear===a.slot", "function uI(a,e){return ua.filter(t=>capsuleSlotAllowed(a,t.id)&&t.gear===a.slot")
-    source = replace_once(source, "尚未開放抽取。", "在城鎮 MVP 轉蛋機選擇頭獎。")
     source = replace_once(source, "baseExp:g.charExp.base,jobExp:g.charExp.job,", "baseExp:g.charExp.base/(g.capsuleBuffs?.exp?2:1),jobExp:g.charExp.job/(g.capsuleBuffs?.exp?2:1),")
     for actor in ("stats","game.stats"):
         expr = "survivorRenewalValue(skill.fixed,rank)*("+actor+".ext?.renewalLoadout?.castHeal?.fixedCastRate??1)"

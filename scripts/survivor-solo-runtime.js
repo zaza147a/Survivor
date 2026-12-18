@@ -19,7 +19,7 @@ function survivorMaterialLabel(counts){
 function survivorCapsuleBadge(){
   const tokens=Pt().zenyTokens??0;
   const owned=survivorMaterialLabel(Pt().raidMaterials);
-  return (owned?'<span class="solo-capsules">'+jo(owned)+'</span> ':"")+(tokens?`<span class="solo-capsules">一億 Zeny 代幣 × ${tokens.toLocaleString()}</span> `:"")+`<span class="solo-capsules" title="一般地圖每隻 MVP 1 顆，副本每場每擊敗 3 隻首領 1 顆。" style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:12px;white-space:nowrap;font-weight:bold;background:#fff3cf;color:#744308">MVP 轉蛋 × ${(Pt().mvpCapsules??0).toLocaleString()}</span>`;
+  return (owned?'<span class="solo-capsules">'+jo(owned)+'</span> ':"")+(tokens?`<span class="solo-capsules">一億 Zeny 代幣 × ${tokens.toLocaleString()}</span> `:"")+`<span class="solo-capsules" title="一般地圖每隻 MVP 1 顆，副本每場每擊敗 3 隻首領 1 顆。所有角色共用，在城鎮 MVP 轉蛋機選擇頭獎。" style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:12px;white-space:nowrap;font-weight:bold;background:#fff3cf;color:#744308">MVP 轉蛋 × ${(Pt().mvpCapsules??0).toLocaleString()}</span>`;
 }
 function survivorCapsuleCount(kills,mvps){
   const counts=new Map(kills);
