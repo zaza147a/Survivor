@@ -184,7 +184,7 @@ function survivorConfigureCardEffects(cards,s,skills,c){
       const rate=Number(num)+(stat&&c.stats?.[stat]>=77?600:0);
       (s.reactions??=[]).push([key.toLowerCase(),rate,[4333,4383,4404].includes(id),id]);
     }
-    const proc=({4419:["frost_nova",10,20],4565:["grand_cross",10,100],4563:["acid_terror",5,100],4562:["ro_mo_investigate",5,100],4161:["ro_pr_gloria",1,50],4168:["meteor_storm",5,100],4191:["heal",3,50],4244:["sight",1,200],4349:["ro_al_pneuma",1,50],4234:["concentration",1,30],4280:["blessing",2,30],4313:["ro_wz_quagmire",1,50],4364:["ro_pr_lexdivina",5,150],4420:["heal",1,100]})[id];
+    const proc=({4561:["ro_sa_landprotector",5,100],4419:["frost_nova",10,20],4565:["grand_cross",10,100],4563:["acid_terror",5,100],4562:["ro_mo_investigate",5,100],4161:["ro_pr_gloria",1,50],4168:["meteor_storm",5,100],4191:["heal",3,50],4244:["sight",1,200],4349:["ro_al_pneuma",1,50],4234:["concentration",1,30],4280:["blessing",2,30],4313:["ro_wz_quagmire",1,50],4364:["ro_pr_lexdivina",5,150],4420:["heal",1,100]})[id];
     if(proc){
       proc.push(id);
       const max=({4234:10,4280:10,4313:5})[id];
@@ -217,7 +217,7 @@ function survivorCardOnHurt(game,enemy,damage,fixed,normal,ranged,kind,random=ge
     for(let n=1;n<=5;n++)game.schedule(n,()=>{if(game.cardRegenToken===token&&game.hp>0)game.hp=Math.min(game.stats.maxHp,game.hp+1000)});
   }
   for(const [id,rank,rate,card] of s.hurtSkills??[]){
-    if(card===4420&&ranged||card!==4419&&magic!==(id==="ro_pr_lexdivina")||random()>=rate/1000)continue;
+    if(card===4420&&ranged||card!==4419&&magic!==(card===4561||id==="ro_pr_lexdivina")||random()>=rate/1000)continue;
     game.schedule(.01,()=>{
       if(game.player.dead||game.state==="over"||game.survivorPermanentSkills?.has(id))return;
       const skill=survivorRenewal[id];

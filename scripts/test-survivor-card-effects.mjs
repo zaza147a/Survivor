@@ -105,3 +105,10 @@ test("Field MVP stats and reactions use the host refine and base attributes",()=
  effects.hit(g,{}, {survivorAttackKind:"weapon"},500,()=>0);
  assert.equal(g.hp,200);
 });
+
+test("Celia only schedules Land Protector on magic damage below the 10% boundary",()=>{
+ const g=setup([4561],0),pending=[];
+ g.schedule=(_,go)=>pending.push(go);
+ for(const [kind,roll] of [["weapon",0],["magic",.1],["singleMagic",.09999]])effects.hurt(g,{},10,false,true,false,kind,()=>roll);
+ assert.equal(pending.length,1);
+});

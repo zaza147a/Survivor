@@ -1572,12 +1572,27 @@ function verifyStartingCombatAndMonsterStats() {
         try{row.Script="";before=probe()}finally{row.Script=script}
       }
       scripts++;
-      if(card===27081){
-        const rank=()=>q.survivorEquipmentGrantedRanks(character,null,false,id=>id==="ro_pa_pressure").ro_pa_pressure;
-        assert.equal(rank(),4);
+      const grant=({27081:["ro_pa_pressure",4],4357:["ro_lk_berserk",1],4560:["ro_ba_poembragi",10],4566:["ro_dc_fortunekiss",10]})[card];
+      if(card!==27081&&isDeepStrictEqual(before,probe()))unchanged.push(card??id);
+      if(grant){
+        const [skill,level]=grant;
+        const rank=()=>q.survivorEquipmentGrantedRanks(character,null,false,card===27081?q.survivorAttackCard:q.survivorAutomaticSupport)[skill];
+        assert.equal(rank(),level,skill);
         q.Xu(character,item.uid,0);
-        assert.equal(rank(),undefined);
-      }else if(isDeepStrictEqual(before,probe()))unchanged.push(card??id);
+        assert.equal(rank(),undefined,skill);
+      }
+      if(card===4561){
+        const stats=q.K5(character),queue=[];
+        const g={time:1,hp:20,player:{},stats,addBuff(){},survivorRenewalBuffs:new Map(),schedule:(_,cb)=>queue.push(cb),recomputeStats(){}};
+        q.survivorCardOnHurt(g,{},10,false,false,false,"magic",()=>.1);
+        assert.equal(queue.length,0);
+        q.survivorCardOnHurt(g,{},10,false,false,false,"singleMagic",()=>.0999);
+        assert.equal(queue.length,1);
+        queue.shift()();
+        assert.equal(g.survivorActiveField,"ro_sa_landprotector");
+        g.survivorRenewalBuffs.get(g.survivorActiveField).apply(stats);
+        assert.equal(stats.ext.renewalField.rank,5);
+      }
     }
     for(const id of openGear)if(forms.some(c=>q.Ao({...c,level:275},q.Ae[id])))compareEffect(id);
     const noSlot=[];
