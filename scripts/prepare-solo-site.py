@@ -839,7 +839,7 @@ function survivorRenewalLoadout(character){
   const leftDefenseIgnore=dualWield?renewalCollectDefensePenetration(itemEffects(shield),{fullIgnoreOnly:true}):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
 
-  return {capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.includes(27210)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.includes(27210)),capsulePerfectHit:prize.perfectHit??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
+  return {capsuleCri:prizeFx.flat.critical??0,capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.includes(27210)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.includes(27210)),capsulePerfectHit:prize.perfectHit??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
 }
 // db/re/skill_db.yml DamageFlags.Critical, restricted to available skill keys.
 // Basic double/chain attacks use the shared accuracy roll instead.
@@ -1608,12 +1608,13 @@ function survivorDetailRows(stats){
       if(on)put(0,hand+"完全無視防禦 · "+(labels[key]??key),100);
   }
   const items=[...(ctx.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),...(ctx.resolvedCards??[])];
-  const keys=new Set([...Object.keys(sw.skills??{}),...Object.keys(sw.cooldowns??{})]);
+  const keys=new Set([...Object.keys(sw.skills??{}),...Object.keys(sw.cooldowns??{}),...Object.keys(ctx.cardSpecial?.cast??{})]);
   for(const item of items)for(const m of (item?.Script??"").matchAll(/bSkillAtk\\s*,\\s*"([A-Z0-9_]+)"/g))keys.add(m[1]);
   if(ctx.katarMastery===10)keys.add("ASC_METEORASSAULT");
   for(const key of keys){
     const name=Object.values(survivorRenewal).find(x=>x.key===key)?.name??key;
     put(0,name+" 傷害",100*(renewalEquipmentSkillDamageRate(items,key,ctx.katarMastery)-1)+(sw.skills?.[key]??0));
+    put(2,name+" 變動詠唱減免",100*(ctx.cardSpecial?.cast?.[key]??0));
     put(2,name+" 冷卻減免",-(sw.cooldowns?.[key]??0)/1000," 秒");
   }
   for(const [key,name] of [["meleeResistance","近距離抗性"],["rangedResistance","遠距離抗性"],["hardDefRate","裝備 DEF"],["softDefRate","素質 DEF"],["hardMdefRate","裝備 MDEF"],["softMdefRate","素質 MDEF"]])put(1,name,r[key]);
@@ -1621,12 +1622,17 @@ function survivorDetailRows(stats){
   group(1,"攻擊屬性抗性",a.resistElement);group(1,"敵人屬性抗性",a.resistTargetElement);
   group(1,"種族抗性",a.resistRace);group(1,"階級抗性",a.resistClass);
   group(1,"體型抗性",a.resistSize);group(1,"額外物理體型抗性",a.physicalResistSize);
+  put(2,"變動詠唱速度",100*(stats.castHaste??0));
+  put(2,"卡片變動詠唱減免",100*(ext.cardCast??0));
+  put(2,"魔法變動詠唱減免",100*(1-Math.max(0,1-(ext.songCast??0))*Math.max(0,1-(ext.priestCast??0))));
   put(2,"素質變動詠唱減免",100*(1-renewalVariableCastFactor(stats)));
   put(2,"裝備變動詠唱減免",100*(1-(util.variableCastRate??1)));
   put(2,"固定詠唱減免（秒數）",cast.fixedMs/1000," 秒");put(2,"固定詠唱減免",100*(1-(cast.fixedCastRate??1)));
   put(2,"共通延遲減免（不含單招）",100*survivorDelayRate({stats},{mod:()=>({})}));
   put(2,"裝備 ASPD",bonus.aspdFlat,"");put(2,"裝備攻速加成",bonus.aspdRate);
   put(2,"治癒量加成",100*((cast.healRate??1)-1));
+  put(2,"擊倒回復 HP",ctx.cardSpecial?.killHp,"");
+  put(2,"一般物品掉寶",100*(ext.runDrop??0));put(2,"神器掉寶",100*(ext.artifactDrop??0));
   put(2,"裝備與卡片掉寶",ext.dropPoints);group(2,"種族經驗",util.exp);
   return pages;
 }
@@ -1710,7 +1716,7 @@ function survivorRefreshRenewalStats(stats){
   stats.ext.renewalDerived.flee+=(stats.ext.renewalMoonComfort??0)+(stats.ext.songFlee??0);
   stats.ext.renewalDerived.perfectFleeTenths+=stats.ext.songPerfectFlee??0;
   stats.ext.renewalDerived.hit+=(stats.ext.songHit??0)+(stats.ext.highHit??0);
-  stats.ext.additionalCri=10*(conditional.critical??0)+(stats.luk>=80?30*whisper:0)+(context.cardSpecial?.refineCri??0);
+  stats.ext.additionalCri=10*((conditional.critical??0)+(context.capsuleCri??0))+(stats.luk>=80?30*whisper:0)+(context.cardSpecial?.refineCri??0);
   if(context.weaponType==="Whip")stats.ext.additionalCri+=10*(stats.ext.renewalDanceLesson??0);
   if(context.weaponType==="Mace"||context.weaponType==="2hMace")stats.ext.additionalCri+=10*(stats.ext.renewalMaceCrit??0);
   if(stats.ext.upper||stats.ext.sight)survivorUpperDerived(stats,context);

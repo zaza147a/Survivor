@@ -299,6 +299,18 @@ export function verifyCapsuleGear(q){
     assert.equal(ctx.bonuses.critical,30);
     assert.equal(ctx.defensePenetration.defClass.all,30);
   }
+  for(const [items,cri] of [
+    [[],39.5],[[[480452,12]],57.5],[[[480076,12]],57.5],
+    [[[480601,12,300473]],9.5],[[[491101,0],[480601,12,300473]],69.5],
+    [[[491101,0,300366]],45.5]
+  ]){
+    const c=make();
+    for(const [id,rank,card] of items)wear(c,id,rank,card?[card]:[]);
+    const stats=q.K5(c);
+    assert.equal(new Map(q.survivorStatusRows(stats)).get("CRI"),cri);
+    const chance=q.survivorCriticalChance({stats,time:0,buffValue:()=>0},null,{src:"atk_sword"},null,"basic");
+    assert.equal(chance,Math.round(cri*100)/10000);
+  }
   console.log("FIELD_CARD_COMBINATIONS_OK");
   const isolated=make();
   wear(isolated,400710,12,[null]);

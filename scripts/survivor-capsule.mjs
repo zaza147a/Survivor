@@ -644,7 +644,7 @@ export function capsuleProcStats(game,stats,traitFn){
   const old=traitFn(null,ctx.traitValues);
   for(const [k,n] of Object.entries(traitFn(null,values)))traits[k]+=n-old[k];
   // TWRO dual wield reads both hand aliases, including during temporary buffs.
-  stats.ext.renewalLoadout={...ctx,traits,traitValues:values,damageRates:rates,equipAtk:(ctx.equipAtk??0)+(active("ifrit")?150:0),
+  stats.ext.renewalLoadout={...ctx,traits,traitValues:values,damageRates:rates,capsuleAtk:(ctx.capsuleAtk??0)+(active("ifrit")?150:0),equipAtk:(ctx.equipAtk??0)+(active("ifrit")?150:0),
     affinityRates:affinity,rightAffinityRates:affinity,leftAffinityRates:ctx.dualWield?affinity:null};
 }
 
