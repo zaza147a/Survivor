@@ -857,7 +857,7 @@ try{
      assert.deepEqual(await p.evaluate(()=>qa.raidBalance()),[0,1]);
      await dialog.locator("button").first().click();
      assert.equal(await results.count(),5);
-     for(const [i,n] of [10,11,10,13,16].entries()){
+     for(const [i,n] of [10,11,11,13,15].entries()){
        await results.nth(i).click({timeout:3000});
        assert.equal(await p.locator("#stg-detail .stg-boss.mvp").count(),n);
      }
@@ -933,7 +933,7 @@ try{
      assert.ok(await p.locator("#solo-movement option[value=hunt]").count());
      await select.selectOption("raid");
      assert.equal(await results.count(),5);
-     for(const [i,n] of [10,11,10,13,16].entries()){
+     for(const [i,n] of [10,11,11,13,15].entries()){
        await results.nth(i).click({timeout:3000});
        assert.equal(await p.locator("#stg-detail .stg-boss.mvp").count(),n);
      }

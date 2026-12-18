@@ -50,7 +50,8 @@
         "raid_2190",
         "raid_2529",
         "raid_20891",
-        "raid_22370"
+        "raid_22370",
+        "raid_22371"
       ],
       "previousCount": 9
     },
@@ -93,10 +94,8 @@
         "raid_21317",
         "raid_21531",
         "raid_21981",
-        "raid_21982",
-        "raid_22371"
-      ],
-      "previousCount": 15
+        "raid_21982"
+      ]
     }
   ],
   "materials": {

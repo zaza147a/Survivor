@@ -4200,6 +4200,7 @@ function verifyExpeditionFinales() {
             assert.equal(settle({...old,mvps:first.slice(1)}).raidMaterials,undefined);
           }
           const pool=q.survivorRaidCardPool(route);
+          for(const id of [300532,300533])assert.equal(pool.includes(id),route.name==="海洋迷宮");
           assert.equal(pool.length,wiki.routes.find(r=>r.name===route.name).bosses.length+(route.bosses.includes("raid_2564")?1:route.bosses.includes("raid_20994")?-1:0));
           const [x,y,z]=pool,foreign=q.survivorRaidCardPool(q.survivorRaids.find(r=>r!==route))[0];
           const wallet={cards:{[x]:5,[y]:3,[foreign]:8},inventory:[{cards:[x]}]};
