@@ -2602,6 +2602,14 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  const load=q.yg(c);
  load.survivorAttackRanks={}; // Isolate the support channel from auto-equipped quest attacks.
  const ids=q.survivorHighData.jobs[c.emperor?"star_emperor":job].filter(r=>q.survivorAutomaticSupport(r.id)&&r.key!=="ST_FULLSTRIP");
+ if(job==="wizard"){
+  if(upperJob)ids.push(q.survivorRenewal.ro_wl_telekinesis_intense);
+  if(upperJob==="arch_mage")ids.push(q.survivorRenewal.ro_ag_climax);
+  const coat=Object.keys(q.survivorRenewal).find(id=>q.survivorRenewal[id].kind==="energyCoat");
+  assert.ok(coat);
+  ids.push({id:coat,max:1});
+  load.survivorSupportRanks={};
+ }
  if(job==="monk")ids.push({id:"fury",max:q.survivorRenewal.fury.rank});
  if(upperJob==="sura")ids.push(q.survivorRenewal.ro_sr_raisingdragon);
  if(upperJob==="inquisitor")ids.push(q.survivorRenewal.ro_iq_firm_faith);
@@ -2628,10 +2636,11 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
    assert.equal(game.survivorPermanentSkills.has("ro_bo_researchreport"),on,label);
    assert.equal(actions.filter(([id])=>id==="ro_bo_researchreport").length,0,label);
  }
- if(job==="monk")for(const row of ids)assert.equal(game.survivorPermanentSkills.has(row.id),on,row.id);
+ if(job==="monk"||job==="wizard")for(const row of ids)assert.equal(game.survivorPermanentSkills.has(row.id),on,row.id);
  assert.ok(times[0]<.05,label);
  assert.ok(actions.length>times.length||game.survivorPermanentSkills.size||!on||!ids.length,label);
- for(const id of game.survivorPermanentSkills){assert.ok(!actions.some(a=>a[0]===id),id);assert.equal(game.survivorRenewalBuffs.get(id)?.until,Infinity,id);}
+ for(const id of game.survivorPermanentSkills){assert.ok(!actions.some(a=>a[0]===id),id);if(q.survivorRenewal[id].kind==="energyCoat")assert.equal(game.survivorEnergyCoatUntil,Infinity,id);
+ else assert.equal(game.survivorRenewalBuffs?.get(id)?.until,Infinity,id);}
  assert.ok(times.length>8,label);
  for(let i=1;i<times.length;i++)assert.ok(Math.abs(times[i]-times[i-1]-intervals[i-1])<.05,label+" "+times);
  assert.ok(game.time-times.at(-1)<intervals.at(-1)+.05,label);

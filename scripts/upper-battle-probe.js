@@ -38,8 +38,8 @@ window.upperProbe=(route,third,fourth,boss,lowerRanks=false)=>{
    const store=kind==="attack"?load.survivorAttackRanks:kind==="upperPassive"?load.survivorPassiveRanks:load.survivorSupportRanks;
    if(key==="GC_CREATENEWPOISON"){if(store?.[id])throw Error("craft auto casts");result.push([key,"selection"]);continue}
    // Long wizard prerequisite casts share the attack channel. Validate the
-   // full rotation at max rank, and put the rank under test first for the sweep.
-   if(route==="wizard"&&kind==="attack"&&lowerRanks)load.survivorCastRules={[id]:{priority:1}};
+   // full rotation at max rank except Tetra, which has four long prerequisite branches.
+   if(route==="wizard"&&kind==="attack"&&(lowerRanks||key==="WL_TETRAVORTEX"))load.survivorCastRules={[id]:{priority:1}};
    if(store?.[id]!==max)throw Error("loadout "+store?.[id]);
    const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new be,canvas:document.createElement("canvas"),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};
    g=new Is(app,Oc(learned),{},load,new Proxy({},{get:()=>()=>{}}),"prontera");

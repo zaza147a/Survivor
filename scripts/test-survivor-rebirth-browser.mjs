@@ -21,6 +21,13 @@ async function capeProbe(){
  });
  await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
  await p.waitForSelector("#survivor-preview-panel",{timeout:90000});
+ const fields=await p.evaluate(()=>window.capeTest("fields"));
+ console.log("ARCH_STR_LIFETIME",JSON.stringify(fields));
+ assert.equal(fields.length,8);
+ for(const [key,ms,last,expired] of fields){
+  assert.ok(last>=ms-900,key+" disappeared early at "+last+"/"+ms);
+  assert.ok(expired,key+" survived expiry");
+ }
  for(const tier of [3,4,5,6,7,8]){
   const result=await p.evaluate(t=>window.capeTest(t),tier);
   console.log("CAPE_RESULT",JSON.stringify(result));
@@ -109,6 +116,28 @@ async function capeProbe(){
  await p.close()
 }
 async function fight(tier){
+ if(tier==="fields"){
+  const keys=Object.keys(archFields),result=[];
+  await survivorPreloadCombatEffects({survivorAttackRanks:Object.fromEntries(keys.map(k=>[upperId(k),survivorUpperData[k].max]))});
+  for(const key of keys){
+   const row=survivorUpperData[key],effects=[];
+   const game={time:0,stats:{},fxRoom:()=>true,addFx:fx=>effects.push(fx)};
+   archFieldEffect(game,{x:10,y:20},row,row.max,survivorUpperArt(row));
+   const effect=effects[0];
+   if(!effect)throw Error("missing field "+key);
+   let last=0;
+   const ms=survivorRenewalValue(row.duration,row.max);
+   for(let t=25;t<ms;t+=25){
+    game.time=t/1000;
+    if(effect.update(25))throw Error("early expiry "+key+" "+t);
+    if(effect.sprites.some(s=>s?.visible&&s.alpha>0))last=t;
+   }
+   game.time=ms/1000;
+   result.push([key,ms,last,effect.update(25)]);
+   effect.view.destroy({children:true});
+  }
+  return result;
+ }
  let c={...survivorPreviewCharacter("rogue"),level:200,stats:{str:60,agi:100,vit:80,int:120,dex:120,luk:1},equipped:{},inventory:[],upperJob:tier===3||tier===6?"shadow_chaser":"abyss_chaser",priorJobLevel:70,jobLevel:tier===3||tier===6?70:60,advanced:true,rebirths:1,rebirthJob:"rogue",highProgress:{thief:{level:50,skills:{}},rogue:{level:70,skills:{}}}};
  for(const key of ["SC_AUTOSHADOWSPELL",...(tier===4?["ABC_FROM_THE_ABYSS","ABC_ABYSS_SQUARE"]:[])]){
   c=learnJobSkill(survivorHighTree(c),c,key,key==="SC_AUTOSHADOWSPELL"?10:5,true);
@@ -645,6 +674,20 @@ try{
        const row=tree.jobs[c.emperor?"star_emperor":c.rebirthJob].skills.find(s=>s.key===key);
        return c.roSkills[row.id]??0;
      },
+     wizardOptions(){
+       let c={...survivorPreviewCharacter("wizard"),id:"wizclimax",level:265,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"wizard",upperJob:"arch_mage",priorJobLevel:70,highProgress:{mage:{level:50,skills:{}},wizard:{level:70,skills:{}}}};
+       c=learnJobSkill(survivorHighTree(c),c,"AG_CLIMAX",4,true);
+       if(!c||!survivorEquipPreviewWeapons(c,["ro_ag_climax"]))throw Error("wizard fixture");
+       const el=tag=>document.createElement(tag),list=el("ul"),reset=el("button");
+       const draw=()=>{list.replaceChildren();survivorRenderSupportOptions(c,null,el("p"),el("div"),list,reset,draw)};
+       draw();
+       const select=()=>list.querySelector('[aria-label="魔力巔峰生效等級"]');
+       const read=()=>yg(c).survivorSupportRanks.ro_ag_climax;
+       const result=[select().options.length,read()];
+       select().value="2";select().dispatchEvent(new Event("change"));
+       result.push(read(),Number(select().value));reset.click();result.push(read());
+       return result;
+     },
      minePreview(){
        const item={...Lh(28771,2),owner:id,refine:14,cards:[4005,null],safe:true};
        const c={...survivorPreviewCharacter("assassin"),id,level:265,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"assassin",upperJob:"shadow_cross",priorJobLevel:70,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{},inventory:[item]};
@@ -902,6 +945,8 @@ try{
    }
    assert.deepEqual(await p.evaluate(()=>qa.cleanupRun()),[null,0,null,1]);
    await p.addStyleTag({content:"#splash{display:none!important}"});
+   assert.deepEqual(await p.evaluate(()=>qa.wizardOptions()),[4,4,2,2,4]);
+   console.log("CLIMAX_MENU_OK");
    const mineUid=await p.evaluate(()=>qa.minePreview());
    await p.locator('#smith-tabs [data-mode="mine"]').click({timeout:3000});
    await p.locator('#smith-list [data-uid="'+mineUid+'"]').click({timeout:3000});

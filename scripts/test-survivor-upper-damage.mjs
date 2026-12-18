@@ -508,3 +508,46 @@ for(let r=1;r<=5;r++){
  }
  assert.ok(hits.every(([key,n,m,el])=>key==="ABC_FROM_THE_ABYSS"&&n>0&&m&&el==="neutral"));
 }
+
+// Check elapsed game time, targeting and the actual STR loop arguments.
+{
+ const {archFields,archFieldEffect}=runInNewContext("({archFields,archFieldEffect})",helpers);
+ const timing={AG_RAIN_OF_CRYSTAL:[4,8],AG_MYSTERY_ILLUSION:[4,14],AG_TORNADO_STORM:[3,10],
+  AG_STRANTUM_TREMOR:[4,5],AG_FLORAL_FLARE_ROAD:[5,5],AG_ASTRAL_STRIKE:[6,13],
+  AG_VIOLENT_QUAKE:[6,20],AG_ALL_BLOOM:[6,10]};
+ for(const [key,[seconds,count]] of Object.entries(timing)){
+  const g=setup(key,false),s=rows[key],p={x:48,y:0},wall={},moved={},entered={},hits=[],queue=[],art=[];
+  let enemies=[p,moved,wall];
+  Object.assign(g,{time:0,player:{x:0,y:0},fxRoom:()=>true,addFx:fx=>art.push(fx),
+   walk:{lineClear:(x,y,x2)=>x2!==90},enemiesInRadius:()=>enemies,
+   damageEnemy:(e,n)=>hits.push([e,n,g.time]),schedule:(t,fn)=>queue.push([t,fn])});
+  wall.x=90;g.stats.matk=100;
+  helpers.re.strs=new Map([[archFields[key],{data:{ready:true}}]]);
+  helpers.xt=(...args)=>({args,update:()=>false});
+  archFieldEffect(g,p,s,s.max,archFields[key]);
+  assert.equal(art[0].args[5],seconds*1000,key);
+  upperStrike(g,{mod:()=>({})},s,s.max,enemies,{...p},128,p);
+  enemies=[p,entered,wall];
+  for(const [t,fn] of queue){g.time=t;fn()}
+  assert.equal(hits.filter(([target])=>target===p).length,count,key);
+  assert.equal(hits.filter(([target])=>target===entered).length,count-1,key);
+  assert.equal(hits.filter(([target])=>target===moved).length,1,key);
+  assert.equal(hits.filter(([target])=>target===wall).length,0,key);
+  assert.ok(g.time<=seconds&&g.time>=seconds*.75,key);
+  g.time=seconds-.01;assert.equal(art[0].update(10),false);
+  g.time=seconds;assert.equal(art[0].update(10),true);
+ }
+ for(const k of ["WL_TETRAVORTEX","WL_CHAINLIGHTNING"]){
+  const g=setup(k,false),a={x:15,y:0},b={x:110,y:95},hits=[];
+  Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[a,b],walk:{lineClear:()=>true},
+   damageEnemy:(e,n,h)=>hits.push([e,h.element]),schedule:(dt,fn)=>{g.time+=dt;fn()}});
+  g.stats.matk=100;
+  upperStrike(g,{mod:()=>({})},rows[k],5,[a],a,0,a);
+  if(k==="WL_TETRAVORTEX")assert.deepEqual(hits.map(x=>x[1]),["fire","water","wind","earth"]);
+  else{
+   assert.equal(hits.length,9);assert.ok(hits.every(([t,ele],i)=>t===(i%2?b:a)&&ele==="wind"));
+   assert.ok(Math.abs(g.time-6.2)<.0001);
+  }
+ }
+ console.log("ARCH_FIELD_CLOCK_OK",Object.keys(timing).length);
+}

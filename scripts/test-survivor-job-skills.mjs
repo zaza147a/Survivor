@@ -766,6 +766,10 @@ test('Explicit empty support selection does not re-enable legacy starts or resto
 test('Support preferences are applied by character and job, with unknown skills ignored',()=>{
  scope.survivorUi={preferences:{supportDisabled:{'hero-acolyte':['heal']},supportPriorities:{'hero-acolyte':['provoke','unknown','decrease_agi']}}};
  try{
+   scope.survivorUi.preferences.climaxLevels={"hero-high-wizard-wizard":3};
+   const selected=max=>abilities.survivorSupportSelection({id:"hero",job:"wizard",rebirthJob:"wizard",advanced:true},{ro_ag_climax:max}).ro_ag_climax;
+   assert.equal(selected(5),3);
+   assert.equal(selected(1),1);
    const ranks={heal:5,decrease_agi:2,provoke:3};
    assert.deepEqual(Object.entries(abilities.survivorSupportSelection({id:'hero',job:'acolyte'},ranks)),[['provoke',3],['decrease_agi',2]]);
    assert.deepEqual(Object.entries(abilities.survivorSupportSelection({id:'other',job:'acolyte'},ranks)),Object.entries(ranks));
