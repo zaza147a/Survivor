@@ -14,7 +14,7 @@ const attempts=new Map();
 let broken,permanent=false;
 const server=createServer((req,res)=>{
   const path=new URL(req.url,"http://localhost").pathname;
-  if(/^\/qa-original\/(sprites|cards)\/[a-zA-Z0-9_]+\.png$/.test(path)){
+  if(/^\/qa-original\/(sprites|cards|atlas)\/[a-zA-Z0-9_]+\.png$/.test(path)){
     const original=new URL("../client/assets/"+path.slice("/qa-original/".length),import.meta.url);
     res.setHeader("Content-Type","image/png");
     res.end(readFileSync(original));
@@ -52,7 +52,7 @@ try{
   const checkedArt=await page.evaluate(async()=>{
     const json=async p=>(await fetch("assets/"+p)).json();
     const manifest=await json("manifest.json");
-    const samples=[];
+    const samples=Object.values(manifest.mapPreviews).slice(0,3).map(path=>[path]);
     for(const id of ["poring","morocc_","raid_20994","raid_3073","npc_tower"]){
       const file=manifest.sprites[id],atlas=await json(file);
       samples.push([file.slice(0,file.lastIndexOf("/")+1)+atlas.image,atlas.imageSize]);
@@ -90,7 +90,7 @@ try{
     }
     return samples.map(([path])=>path);
   });
-  for(const folder of ["cards/","sprites/"])assert.ok(checkedArt.some(p=>p.startsWith(folder)&&p.endsWith(".webp")));
+  for(const folder of ["cards/","sprites/","atlas/"])assert.ok(checkedArt.some(p=>p.startsWith(folder)&&p.endsWith(".webp")));
   console.log("BROWSER_ART_OK",checkedArt);
   assert.equal(attempts.get(broken),2);
   assert.ok(attempts.size>1&&attempts.size<30);

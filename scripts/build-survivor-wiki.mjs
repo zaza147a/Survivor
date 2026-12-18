@@ -91,7 +91,7 @@ for(const region of new Set(q.survivorRegionCandidates.map(m=>m.region))){
   for(const m of q.survivorReadyMaps(region)){
     const finals=q.sourceMapFinalCandidates(m);
     const key=region+'-'+m.id;
-    const atlas="assets/atlas/"+m.id+".png";
+    const atlas="assets/"+(manifest.mapPreviews?.[m.id]??"atlas/"+m.id+".png");
     assert(existsSync(resolve(root,atlas)),atlas);
     maps[key]={atlas,band:q.survivorMapBand(q.survivorMapLevel(m)),mainLevel:q.survivorMapLevel(m),region:regions[region],code:m.id,name:m.name,range:m.range,normal:m.monsters.map(r=>r.id),finals};
     for(const row of [...m.monsters,...finals])monster(row.id);

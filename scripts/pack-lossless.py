@@ -1,6 +1,6 @@
-"""Losslessly encode deferred actor sheets and card art in a prepared site only.
+"""Losslessly encode deferred actor sheets, map previews and card art in a prepared site only.
 
-Requires Pillow with WebP support. Startup images, effects, maps and all
+Requires Pillow with WebP support. Startup images, effects, terrain and all
 source assets stay in their original formats.
 """
 import hashlib
@@ -58,8 +58,12 @@ def pack(output):
             cards.setdefault(root / record["image"], []).append(record)
     paths = [p for p in (sheets.keys() | cards.keys()) - keep
              if p.parent in (root / "sprites", root / "cards") and p.suffix == ".png" and p.stat().st_size >= 16384]
+    # Map thumbnails have three consumers (menu, minimap, Wiki).
+    # Keep a PNG fallback for any image that does not benefit.
+    catalog["mapPreviews"] = {}
+    paths.extend((root / "atlas").glob("*.png"))
     paths.sort(key=lambda p: (-p.stat().st_size, p.name))
-    totals = {"sprites": 0, "cards": 0}
+    totals = {"sprites": 0, "cards": 0, "atlas": 0}
     converted = []
     with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
         for result in pool.map(encode, paths):
@@ -72,6 +76,8 @@ def pack(output):
                 file.write_text(json.dumps(record, ensure_ascii=False, separators=(",", ":")))
             for card in cards.get(src, []):
                 card["image"] = dst.relative_to(root).as_posix()
+            if src.parent == root / "atlas":
+                catalog["mapPreviews"][src.stem] = dst.relative_to(root).as_posix()
             converted.append(src)
     manifest.write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")))
     for src in converted:

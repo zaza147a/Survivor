@@ -40,10 +40,11 @@ const divinePride=JSON.parse(readFileSync(new URL("./survivor-divine-pride.json"
 const machineRows=Object.values(wiki.gear).filter(r=>r.capsule);
 assert.equal(machineRows.length,97);
 assert.ok(machineRows.every(r=>r.image.startsWith("assets/capsule/")&&r.desc.length));
+const previewPaths=JSON.parse(readFileSync(new URL("assets/manifest.json",output),"utf8")).mapPreviews;
 const reachable=new Set();
 for(const map of Object.values(wiki.maps)){
   assert.ok(new Set(map.normal).size>=2,"Single-species map "+map.code);
-  assert.equal(map.atlas,"assets/atlas/"+map.code+".png");
+  assert.equal(map.atlas,"assets/"+(previewPaths?.[map.code]??"atlas/"+map.code+".png"));
   for(const id of [...map.normal,...map.finals.map(row=>row.id)]){
     reachable.add(id);
     assert.ok(wiki.mobs[id],id);
@@ -1595,7 +1596,7 @@ function verifyStartingCombatAndMonsterStats() {
       const regional=!card&&Object.hasOwn(regionalNotes,id);
       const character=structuredClone(forms.find(c=>q.Ao({...c,level:275},def)&&(!regional||![2421,2524].includes(id)||["wizard","hunter","priest","mage","archer","acolyte"].includes(c.job))));
       const item=gear(id);
-      if([300450,300246,300244,300377,300442,300443].includes(card))item.refine=12;
+      if([300450,300246,300244,300377,300442,300443,300531,300533,300472].includes(card))item.refine=12;
       if([27292,27295,27296,27335].includes(card))Object.assign(character.stats,{agi:120,vit:120,luk:120,dex:120});
       if(regional){
         item.refine=def.refineable===false?0:12;
@@ -1634,6 +1635,12 @@ function verifyStartingCombatAndMonsterStats() {
       }
       if(card>=300000){
         const load=probe().loadout,a=load.affinityRates,d=load.damageRates;
+        if(card===300531)assert.equal(a.magicAttackElement.ghost-(before.loadout.affinityRates.magicAttackElement?.ghost??0),36);
+        if(card===300533)assert.equal(load.traits.patk-before.loadout.traits.patk,12);
+        if(card===300472){
+          assert.equal(load.traits.smatk-before.loadout.traits.smatk>=15,true);
+          assert.equal(a.magicDamageClass.boss-(before.loadout.affinityRates.magicDamageClass?.boss??0),40);
+        }
         if(card===300151){assert.equal(d.rangedDamage-before.loadout.damageRates.rangedDamage,25);assert.equal(load.capsulePerfectHit,5)}
         if(card===300014){assert.equal(load.cardSpecial.ingrid,1);assert.equal(d.atkRate,-15)}
         if(card===300013)assert.equal(d.atkRate,30);

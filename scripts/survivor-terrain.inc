@@ -18,7 +18,7 @@ function take(size){
 }
 const cells=take(count*8),heights=take(count*4),altitude=take(count*16);
 const walls=take((buffer.byteLength-offset-w*h)/4);
-const map={...scene,name:e,themes:[],ambient:null,minimap:Ys+"atlas/"+e.slice(8)+".png",
+const map={...scene,name:e,themes:[],ambient:null,minimap:Ys+(this.manifest.mapPreviews?.[e.slice(8)]??"atlas/"+e.slice(8)+".png"),
   walk:{w,h,mask:new Uint8Array(buffer,offset)},altitude:{w,h,heights:altitude},
   warps:[],fires:[],lights:[],models:null,lightmapCell:6,atlas,shadow,light,cells,heights,walls,effects:[]};
 this.maps.set(e,map);

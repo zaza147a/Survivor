@@ -33,6 +33,7 @@ function survivorResolveCard(card,c,host,equipped){
   }
   const result=Script=>({...card,Script:Script+combo});
   const id=card.Id;
+  if((id>=300514&&id<=300525)||id===300528||id===300529)return result("");
   // Resolve these effects together with their equipment pairs in capsuleGearEffects.
   if([4456,27321,300472,27381,27383,4601,4602,4604,300530,300531,300532,300533].includes(id))return result("");
   // The 13 Tomb MVP cards have two independent universal bonuses.

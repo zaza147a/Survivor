@@ -1298,7 +1298,7 @@ function survivorMountDropTips(){
 function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
   const raid=maps[0].raid;
   const info=survivorStageInfo(stage.id,maps);
-  const art=new URL("assets/atlas/"+maps[0].id+".png",document.baseURI).href;
+  const art=new URL("assets/"+(re.manifest.mapPreviews?.[maps[0].id]??"atlas/"+maps[0].id+".png"),document.baseURI).href;
   const icon=(id,size=1)=>{const img=Tt(id,size);return img?`<img src="${img}" alt="">`:""};
   const loot=survivorDropIcons(info.named.map(row=>row.id));
   const bosses=info.named.map(({id,kind,map})=>`<div class="stg-boss ${kind}" data-mob="${id}">
@@ -1377,7 +1377,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
       boss.value=source.mvps.at(-1);
       boss.disabled=true;
     }
-    mapImage.src="assets/atlas/"+source.id+".png";
+    mapImage.src="assets/"+(re.manifest.mapPreviews?.[source.id]??"atlas/"+source.id+".png");
     mapImage.alt=source.name+"地圖";
     mapImage.className=source.id.startsWith("moc_prydn")?"nightmare":"";
     preview.textContent="主力 Lv."+survivorMapLevel(source)+" · "+source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");

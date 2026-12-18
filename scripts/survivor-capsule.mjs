@@ -202,7 +202,21 @@ export function capsuleGearEffects(character,equipped,traits){
     const delay=n=>add(extra,"delay",n),hp=n=>add(extra,"hpRate",n),fixed=n=>add(extra,"fixed",n);
     const speed=n=>add(flat,"aspdRate",n),crit=n=>add(rates,"criticalDamage",n);
     // Each inserted card contributes its own effects. Pairs are evaluated once below.
+    const fifth=typeof survivorOriginalEquipment!=="undefined"&&survivorOriginalEquipment[id]?.WeaponLevel===5;
     for(const cid of cards??[])switch(cid){
+      case 300514:case 300516:pct(8,0);group("damageRace",at(7,12)+at(9,8),cid===300514?"dragon":"formless");break;
+      case 300515:case 300517:merge(flat,{flee:30,critical:-15});add(rates,cid===300515?"meleeDamage":"rangedDamage",10+7*y);break;
+      case 300518:pct(0,5);group("magicDamageRace",at(7,10)+at(9,7),"dragon");break;
+      case 300519:case 300520:group(cid===300519?"damageSize":"magicDamageSize",fifth?20:10,"medium large");break;
+      case 300521:case 300522:
+        add(flat,"flee",30);add(extra,"cast",-15);
+        magic(10+7*y,cid===300521?"fire neutral holy dark ghost":"wind water earth poison undead");break;
+      case 300523:add(flat,"critical",5+at(9,5)+at(11,6));crit(12);break;
+      case 300524:case 300525:
+        add(special,"patk",10);hp(-7);merge(flat,{flee:30,critical:-3*floor(l/10)});
+        pct(2*floor((cid===300524?s:d)/10),0);break;
+      case 300528:hp(7+at(10,3)+at(14,2));break;
+      case 300529:add(special,"smatk",10);hp(-7);add(flat,"flee",30);pct(0,2*floor(i/10));break;
       case 4456:
         add(stats,"int",5);
         if(["high_wizard","warlock"].includes(character.upperJob))extra.fixedRate=Math.max(extra.fixedRate??0,50);
@@ -223,7 +237,7 @@ export function capsuleGearEffects(character,equipped,traits){
         add(flat,"critical",l>=120?35:25);add(special,"crate",CRT>=100?10:5);
         if(CRT>=100)crit(50);break;
       case 300531:magic(3*r,"ghost");break;
-      case 300532:group("damageClass",typeof survivorOriginalEquipment!=="undefined"&&survivorOriginalEquipment[id]?.WeaponLevel===5?30:20,"boss");break;
+      case 300532:group("damageClass",fifth?30:20,"boss");break;
       case 300533:group("damageClass",30);hp(-15);pct(r,0);add(special,"patk",r);break;
     }
     if(id===470086){
