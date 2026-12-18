@@ -1456,7 +1456,9 @@ function survivorShowMonsterInfo(game,info){
     row.append(key,val);panel.append(row);return val;
   };
   const monster=survivorMonsterCatalog[info.id];
-  if(monster?.RaidDamageTaken!=null)fields.push(["革新減傷",(100-monster.RaidDamageTaken)+"%（"+monster.RaidDamageSource+"）"]);
+  if(survivorAreas[game?.script?.survivorExpedition?.sourceId]?.hard)fields.push(["高難地圖減傷","90%"]);
+  else if(monster?.RaidDamageTaken!=null)fields.push(["革新減傷",(100-monster.RaidDamageTaken)+"%（"+monster.RaidDamageSource+"）"]);
+  if(monster?.ProvisionalStats)fields.push(["資料待核實","部分數值暫定，僅普攻"]);
   for(const [label,value] of fields)addRow(label,value);
   const divider=document.createElement("hr");panel.append(divider);
   for(const [element,rate] of Object.entries(info.attributeRates)){
