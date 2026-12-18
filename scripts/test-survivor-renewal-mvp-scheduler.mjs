@@ -95,8 +95,8 @@ for (const [key,element] of [["NPC_GROUNDATTACK","earth"],["NPC_WATERATTACK","wa
 }
 
 const ratioFixtures=[
-  ["MG_THUNDERSTORM",9,false,100],["SM_MAGNUM",7,false,240],["SM_MAGNUM",9,false,280],["MG_FIREBALL",5,false,240],["MG_FIREBALL",9,false,320],
-  ["MC_MAMMONITE",22,false,1200],
+  ["MG_THUNDERSTORM",9,false,100],["SM_MAGNUM",7,false,240],["SM_MAGNUM",9,false,280],["MG_FIREBALL",5,false,240],["MG_FIREBALL",9,false,320],["MG_FIREBALL",10,false,340],["MG_FIREBALL",10,true,255],
+  ["MC_MAMMONITE",10,false,600],["MC_MAMMONITE",22,false,1200],
   ["SM_BASH",10,false,400],
   ["SM_MAGNUM",25,false,600],
   ["SM_MAGNUM",25,true,350],

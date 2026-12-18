@@ -1588,6 +1588,7 @@ function verifyStartingCombatAndMonsterStats() {
       const regional=!card&&Object.hasOwn(regionalNotes,id);
       const character=structuredClone(forms.find(c=>q.Ao({...c,level:275},def)&&(!regional||![2421,2524].includes(id)||["wizard","hunter","priest","mage","archer","acolyte"].includes(c.job))));
       const item=gear(id);
+      if([300450,300246,300244,300377,300442,300443].includes(card))item.refine=12;
       if([27292,27295,27296,27335].includes(card))Object.assign(character.stats,{agi:120,vit:120,luk:120,dex:120});
       if(regional){
         item.refine=def.refineable===false?0:12;
@@ -1623,6 +1624,19 @@ function verifyStartingCombatAndMonsterStats() {
         assert.equal(rank(),level,skill);
         q.Xu(character,item.uid,0);
         assert.equal(rank(),undefined,skill);
+      }
+      if(card>=300000){
+        const load=probe().loadout,a=load.affinityRates,d=load.damageRates;
+        if(card===300151){assert.equal(d.rangedDamage-before.loadout.damageRates.rangedDamage,25);assert.equal(load.capsulePerfectHit,5)}
+        if(card===300014){assert.equal(load.cardSpecial.ingrid,1);assert.equal(d.atkRate,-15)}
+        if(card===300013)assert.equal(d.atkRate,30);
+        if(card===300377){assert.equal(load.traits.patk-before.loadout.traits.patk,8);assert.equal(load.traits.smatk-before.loadout.traits.smatk,8);assert.equal(load.castHeal.fixedMs,500)}
+        if(card===300450)assert.equal(a.magicAttackElement.wind,36);
+        if(card===300246)assert.equal(a.magicResistSize.small,3);
+        if(card===300244)assert.equal(d.rangedDamage,3);
+        if(card===300249)assert.equal(a.damageRace.formless,20);
+        if(card===300442)assert.equal(a.magicAttackElement.all,12);
+        if(card===300443)assert.equal(a.damageElement.earth,17);
       }
       if(card===4561){
         const stats=q.K5(character),queue=[];
@@ -3875,7 +3889,7 @@ function verifyIncomingHp(){
   }finally{
     for(const id of fixtures)delete q.survivorMonsterMapping[id];
   }
-  assert.equal(melee+ranged+passive,569);
+  assert.equal(melee+ranged+passive,579);
   assert.ok(melee>0&&ranged>0);
   console.log("ORDINARY_HP_OK",{melee,ranged,passive});
   game.survivorEnergyCoatUntil=0;
@@ -4030,7 +4044,7 @@ function verifyExpeditionFinales() {
     const rows=q.survivorMvpRows[original.Id].filter(row=>!row.policy.startsWith("disabled"));
     assert.equal(rows.length>0,![21980,21996,21537,21955,21950].includes(original.Id),boss.def.id);
     assert.ok(rows.every(r=>!["NPC_ALLHEAL","PR_SANCTUARY","PR_KYRIE","CR_AUTOGUARD","CR_REFLECTSHIELD"].includes(r.key)));
-    assert.equal(rows.some(r=>r.key==="AL_HEAL"),[1190,1511,1649,1779,1874,2165,2235,2238,3741,3758,20273,20277,20520,21395].includes(original.Id));
+    assert.equal(rows.some(r=>r.key==="AL_HEAL"),[1190,1511,1649,1779,1874,2165,2235,2238,3741,3758,20118,20273,20277,20520,20934,21395].includes(original.Id));
     audited.add(original.Id);
   }
   for(const id of ["goblin_camp","goblin_throne","prt_castle","sunken_story"]){

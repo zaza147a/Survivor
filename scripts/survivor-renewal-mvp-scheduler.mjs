@@ -14,7 +14,7 @@ export class RenewalMvpScheduler {
       // A mobile boss only idles beyond nine cells, outside its spell range.
       // Permit its always-on idle projectile while approaching the player.
       const approach=(context.state==="chase"||r.key==="HT_CLAYMORETRAP"&&context.state==="attack"&&context.contactOnly?.(r))&&r.state==="idle"&&r.condition==="always"&&
-        ["MG_FIREBALL","WZ_METEOR","MG_FROSTDIVER","AS_GRIMTOOTH","HT_CLAYMORETRAP","WZ_STORMGUST"].includes(r.key);
+        ["NPC_COMBOATTACK","MG_FIREBALL","WZ_METEOR","MG_FROSTDIVER","AS_GRIMTOOTH","HT_CLAYMORETRAP","WZ_STORMGUST"].includes(r.key);
       // A chase cast with no range outside the normal attack radius
       // can only start at contact. Preserve the original roll and event.
       const contact=(r.extra||r.key==="SM_BASH")&&r.state==="chase"&&context.state==="attack"&&context.contactOnly?.(r);
@@ -97,8 +97,11 @@ const fixedMvpAttacks = Object.freeze({
   "SM_MAGNUM:7": {kind:"weapon",element:"fire",rate:240,hits:1,range:2,radius:64,selfArea:true},
   "SM_MAGNUM:9": {kind:"weapon",element:"fire",rate:280,hits:1,range:2,radius:64,selfArea:true},
   "MG_FIREBALL:5": {kind:"magic",element:"fire",rate:240,outerRate:180,hits:1,range:9,radius:64,innerRadius:32},
+  "MG_FIREBALL:10": {kind:"magic",element:"fire",rate:340,outerRate:255,hits:1,range:9,radius:64,innerRadius:32},
   "MG_FIREBALL:9": {kind:"magic",element:"fire",rate:320,outerRate:240,hits:1,range:9,radius:64,innerRadius:32},
   "MG_THUNDERSTORM:9": {kind:"magic",element:"wind",rate:100,hits:9,range:9,radius:64,area:true},
+  "MC_MAMMONITE:10": {kind:"weapon",element:"neutral",rate:600,hits:1,range:1,radius:40},
+  "NPC_PULSESTRIKE:10": {kind:"weapon",element:"neutral",rate:1000,hits:1,range:7,radius:224,selfArea:true},
   "MC_MAMMONITE:22": {kind:"weapon",element:"neutral",rate:1200,hits:1,range:1,radius:40},
   "SM_BASH:10": {kind:"weapon",element:"neutral",rate:400,hits:1,range:1,radius:40},
   "MG_FIREBALL:43": {kind:"magic",element:"fire",rate:1000,outerRate:750,hits:1,range:9,radius:96,innerRadius:64},
