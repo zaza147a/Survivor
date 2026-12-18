@@ -454,5 +454,45 @@
   "mjo_wst01": {
     "parent": "payon_cave",
     "name": "妙勒尼廢礦區"
+  },
+  "lasagna": {
+    "parent": "payon",
+    "name": "羅札納原野"
+  },
+  "lasa_nest": {
+    "parent": "payon_cave",
+    "name": "龍巢穴"
+  },
+  "prt_q": {
+    "parent": "payon_cave",
+    "name": "被入侵的普隆德拉"
+  },
+  "dic_dun03": {
+    "parent": "payon_cave",
+    "name": "黃金斯卡勒伯洞穴"
+  },
+  "ein_d02_i": {
+    "parent": "payon_cave",
+    "name": "幻影泰迪熊"
+  },
+  "com_d02_i": {
+    "parent": "payon_cave",
+    "name": "幻影盧安達"
+  },
+  "gld_dun01_2": {
+    "parent": "payon_cave",
+    "name": "公會地下城 01 分區"
+  },
+  "gld_dun02_2": {
+    "parent": "payon_cave",
+    "name": "公會地下城 02 分區"
+  },
+  "gld_dun03_2": {
+    "parent": "payon_cave",
+    "name": "公會地下城 03 分區"
+  },
+  "gld_dun04_2": {
+    "parent": "payon_cave",
+    "name": "公會地下城 04 分區"
   }
 }

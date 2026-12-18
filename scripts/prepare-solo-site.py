@@ -175,7 +175,7 @@ def register_ragx_items(directory, client, equipment, registrations):
             if size not in valid_sizes or size != pair[key]["size"] or hashlib.sha256(data).hexdigest()!=pair[key]["sha256"]:
                 raise ValueError(f"Invalid map item image {name}")
             images[name] = data
-    locations = {"Garment":"garment","Shoes":"shoes","Both_Accessory":"acc","Head_Low": "head_low", "Left_Hand": "shield", "Head_Top": "head_top", "Head_Mid": "head_mid",
+    locations = {"Right_Accessory":"acc","Garment":"garment","Shoes":"shoes","Both_Accessory":"acc","Head_Low": "head_low", "Left_Hand": "shield", "Head_Top": "head_top", "Head_Mid": "head_mid",
                  "Armor": "armor", "Both_Hand": "weapon", "Right_Hand": "weapon"}
     weapons = {"1hAxe":"도끼","Gatling":"개틀링건","Grenade":"그레네이드건","Shotgun":"샷건","Rifle":"라이플","Bow":"활", "Revolver":"권총", "Huuma":"수리검", "Knuckle":"너클", "2hStaff":"롯드", "Katar":"카타르","1hSword":"검","1hSpear":"창", "2hSpear":"양손창", "2hSword":"양손검", "Staff":"롯드", "2hAxe": "양손도끼", "Mace": "클럽", "Book": "책", "Musical": "악기",
                "Whip": "채찍", "Dagger": "단검"}
@@ -4571,6 +4571,12 @@ def main():
             return [name for name in names if name.endswith(".png") and Path(name).stem not in published]
         return []
     shutil.copytree(ROOT / "client", output, ignore=skip_parked_maps)
+    # Alternate map IDs share a client terrain resource. Keep distinct spawn
+    # records and derive a labelled overview from each matching base terrain.
+    for variant, terrain in {"dic_dun03":"dic_dun02", **{f"gld_dun0{n}_2":f"gld_dun0{n}" for n in range(1,5)}}.items():
+        if variant in published and not (output/"assets/terrain"/variant).exists():
+            shutil.copytree(output/"assets/terrain"/terrain,output/"assets/terrain"/variant)
+            shutil.copyfile(output/"assets/atlas"/(terrain+".png"),output/"assets/atlas"/(variant+".png"))
     prepare_client(output, args.ragx_items)
     brand_public_client(output)
     subprocess.run(["node", str(ROOT / "scripts/build-survivor-wiki.mjs"), str(output)], check=True)

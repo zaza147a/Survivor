@@ -95,7 +95,7 @@ for (const [key,element] of [["NPC_GROUNDATTACK","earth"],["NPC_WATERATTACK","wa
 }
 
 const ratioFixtures=[
-  ["MG_THUNDERSTORM",9,false,100],["SM_MAGNUM",7,false,240],["MG_FIREBALL",5,false,240],["MG_FIREBALL",9,false,320],
+  ["MG_THUNDERSTORM",9,false,100],["SM_MAGNUM",7,false,240],["SM_MAGNUM",9,false,280],["MG_FIREBALL",5,false,240],["MG_FIREBALL",9,false,320],
   ["MC_MAMMONITE",22,false,1200],
   ["SM_BASH",10,false,400],
   ["SM_MAGNUM",25,false,600],
@@ -149,7 +149,7 @@ for(const row of Object.values(catalog.monsters).flat()){
  assert.equal(scheduler.ready.get(row.key),2+row.delayMs/1000);
  soloRows++;
 }
-assert.equal(soloRows,9);
+assert.equal(soloRows,11);
 
 import {mvpBands,mvpLevelRatio} from "./survivor-renewal-mvp-scheduler.mjs";
 for(const key of ["LK_SPIRALPIERCE","ASC_METEORASSAULT","ASC_BREAKER"]){

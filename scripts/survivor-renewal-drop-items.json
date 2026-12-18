@@ -35935,6 +35935,3163 @@
       "source": "item_db_etc.yml",
       "npcSell": 0,
       "category": "card"
+    },
+    "Boroken_Shiled_Piece": {
+      "Id": 7108,
+      "AegisName": "Boroken_Shiled_Piece",
+      "Name": "Piece of Shield",
+      "Type": "Etc",
+      "Buy": 1680,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 840,
+      "category": "zeny"
+    },
+    "Shine_Spear_Blade": {
+      "Id": 7109,
+      "AegisName": "Shine_Spear_Blade",
+      "Name": "Shining Spear Blade",
+      "Type": "Etc",
+      "Buy": 840,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 420,
+      "category": "zeny"
+    },
+    "Lord_Of_Death_Card": {
+      "Id": 4276,
+      "AegisName": "Lord_Of_Death_Card",
+      "Name": "Lord of The Dead Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus3 bAddEff,Eff_Stun,500,ATF_SHORT;\nbonus3 bAddEff,Eff_Curse,500,ATF_SHORT;\nbonus3 bAddEff,Eff_Silence,500,ATF_SHORT;\nbonus3 bAddEff,Eff_Poison,500,ATF_SHORT;\nbonus3 bAddEff,Eff_Bleeding,500,ATF_SHORT;\nbonus2 bComaClass,Class_Normal,1;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Ice_Scale": {
+      "Id": 7562,
+      "AegisName": "Ice_Scale",
+      "Name": "Ice Scale",
+      "Type": "Etc",
+      "Buy": 3020,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 1510,
+      "category": "zeny"
+    },
+    "Clack_Of_Servival": {
+      "Id": 2509,
+      "AegisName": "Clack_Of_Servival",
+      "Name": "Survivor's Manteau",
+      "Type": "Armor",
+      "Buy": 20000,
+      "Weight": 550,
+      "Defense": 10,
+      "Jobs": {
+        "Mage": true,
+        "Sage": true,
+        "SoulLinker": true,
+        "Wizard": true
+      },
+      "Locations": {
+        "Garment": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 75,
+      "Refineable": true,
+      "Script": "bonus bMdef,5;\nbonus bVit,10;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10000,
+      "category": "equipment"
+    },
+    "Ktullanux_Card": {
+      "Id": 4419,
+      "AegisName": "Ktullanux_Card",
+      "Name": "Ktullanux Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bAddEle,Ele_Fire,50;\nbonus5 bAutoSpellWhenHit,\"WZ_FROSTNOVA\",10,20,BF_WEAPON|BF_MAGIC,0;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "AngerMoonlight_Card": {
+      "Id": 27081,
+      "AegisName": "AngerMoonlight_Card",
+      "Name": "Angry Moonlight Flower Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "skill \"PA_PRESSURE\",4;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "IllusionStone": {
+      "Id": 25271,
+      "AegisName": "IllusionStone",
+      "Name": "Illusion Stone",
+      "Type": "Etc",
+      "Buy": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 5,
+      "category": "zeny"
+    },
+    "KTULLANUXsEye": {
+      "Id": 25300,
+      "AegisName": "KTULLANUXsEye",
+      "Name": "Ktullanux Eye",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "AwakenKtullanux_Card": {
+      "Id": 27113,
+      "AegisName": "AwakenKtullanux_Card",
+      "Name": "Awaken Ktullanux Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bMagicAtkEle,Ele_Water,(20+(3*getrefine()));\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Dried_Clover": {
+      "Id": 25262,
+      "AegisName": "Dried_Clover",
+      "Name": "Well-dried Clover",
+      "Type": "Etc",
+      "Buy": 1200,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 600,
+      "category": "zeny"
+    },
+    "Balistar_": {
+      "Id": 1727,
+      "AegisName": "Balistar_",
+      "Name": "Ballista",
+      "Type": "Weapon",
+      "SubType": "Bow",
+      "Buy": 124000,
+      "Weight": 3500,
+      "Attack": 145,
+      "Range": 5,
+      "Slots": 1,
+      "Jobs": {
+        "BardDancer": true,
+        "Hunter": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 77,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 62000,
+      "category": "equipment"
+    },
+    "Cape_Of_Ancient_Lord_": {
+      "Id": 2525,
+      "AegisName": "Cape_Of_Ancient_Lord_",
+      "Name": "Ancient Cape",
+      "Type": "Armor",
+      "Buy": 82000,
+      "Weight": 600,
+      "Defense": 9,
+      "Slots": 1,
+      "Jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "Locations": {
+        "Garment": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 40,
+      "Refineable": true,
+      "Script": "bonus bAgi,1;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 41000,
+      "category": "equipment"
+    },
+    "Vampire's_Servant": {
+      "Id": 28510,
+      "AegisName": "Vampire's_Servant",
+      "Name": "A Vampire's Servant",
+      "Type": "Armor",
+      "Weight": 100,
+      "Defense": 1,
+      "Slots": 1,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 100,
+      "Script": "bonus2 bSPDrainRate,10,1;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 0,
+      "category": "equipment"
+    },
+    "Ill_Dracula_Card": {
+      "Id": 27104,
+      "AegisName": "Ill_Dracula_Card",
+      "Name": "Furious Dracula Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "skill \"PF_HPCONVERSION\",1;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "IL_Twins_Acid": {
+      "Id": 1000513,
+      "AegisName": "IL_Twins_Acid",
+      "Name": "Dangerous Acid",
+      "Type": "Etc",
+      "Buy": 900,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 450,
+      "category": "zeny"
+    },
+    "IL_Twins_Crown": {
+      "Id": 1000518,
+      "AegisName": "IL_Twins_Crown",
+      "Name": "Maya's Crown",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "ILL_Maya_Card": {
+      "Id": 300239,
+      "AegisName": "ILL_Maya_Card",
+      "Name": "Silent Maya Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bMagicAddRace,RC_Brute,50;\nbonus2 bMagicAddRace,RC_Player_Doram,50;\nbonus2 bMagicAddRace,RC_Plant,50;\nbonus bUseSPrate,50;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Metal_Stick": {
+      "Id": 32013,
+      "AegisName": "Metal_Stick",
+      "Name": "Metal Stick",
+      "Type": "Weapon",
+      "SubType": "1hSpear",
+      "Weight": 2000,
+      "Attack": 180,
+      "Range": 3,
+      "Slots": 3,
+      "Jobs": {
+        "Crusader": true,
+        "Knight": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 150,
+      "Refineable": true,
+      "Script": ".@r = getrefine();\nbonus2 bSkillAtk,\"LG_CANNONSPEAR\",10;\nif (.@r > 6) {\n   bonus2 bSkillAtk,\"LG_OVERBRAND\",10 + (.@r > 8 ? 15 : 0);\n}\nif (.@r > 11) {\n   bonus bDelayrate,-15;\n}\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 0,
+      "category": "equipment"
+    },
+    "Mechaspider_Card": {
+      "Id": 27180,
+      "AegisName": "Mechaspider_Card",
+      "Name": "Mechaspider Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bBreakWeaponRate,1000;\nbonus bBreakArmorRate,1000;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Edge": {
+      "Id": 1132,
+      "AegisName": "Edge",
+      "Name": "Edge",
+      "Type": "Weapon",
+      "SubType": "1hSword",
+      "Buy": 20,
+      "Weight": 700,
+      "Attack": 115,
+      "Range": 1,
+      "Jobs": {
+        "Alchemist": true,
+        "Assassin": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Rogue": true,
+        "Swordman": true,
+        "Thief": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 40,
+      "Refineable": true,
+      "Script": "bonus2 bAddEff,Eff_Curse,300;\nbonus2 bComaClass,Class_Normal,10;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Grave_": {
+      "Id": 2412,
+      "AegisName": "Grave_",
+      "Name": "Greaves",
+      "Type": "Armor",
+      "Buy": 54000,
+      "Weight": 750,
+      "Defense": 27,
+      "Slots": 1,
+      "Jobs": {
+        "Crusader": true,
+        "Knight": true
+      },
+      "Locations": {
+        "Shoes": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 65,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 27000,
+      "category": "equipment"
+    },
+    "Brionac": {
+      "Id": 1470,
+      "AegisName": "Brionac",
+      "Name": "Brionac",
+      "Type": "Weapon",
+      "SubType": "2hSpear",
+      "Buy": 20,
+      "Weight": 3000,
+      "Attack": 190,
+      "Range": 3,
+      "Jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 48,
+      "Refineable": true,
+      "Script": "bonus bAtkEle,Ele_Holy;\nskill \"AL_HEAL\",5;\nbonus3 bAutoSpell,\"MG_SOULSTRIKE\",3,100;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Longinus's_Spear": {
+      "Id": 1469,
+      "AegisName": "Longinus's_Spear",
+      "Name": "Longinus's Spear",
+      "Type": "Weapon",
+      "SubType": "2hSpear",
+      "Buy": 20,
+      "Weight": 2500,
+      "Attack": 180,
+      "Range": 3,
+      "Jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 48,
+      "Refineable": true,
+      "Script": "bonus bAtkEle,Ele_Dark;\nbonus2 bAddRace,RC_DemiHuman,10;\nbonus2 bAddRace,RC_Player_Human,10;\nbonus2 bAddRace,RC_Angel,10;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Dragon_Slayer": {
+      "Id": 1166,
+      "AegisName": "Dragon_Slayer",
+      "Name": "Dragon Slayer",
+      "Type": "Weapon",
+      "SubType": "2hSword",
+      "Buy": 20,
+      "Weight": 1300,
+      "Attack": 150,
+      "Range": 1,
+      "Jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 48,
+      "Refineable": true,
+      "Script": "bonus bIgnoreDefRace,RC_Dragon;\nbonus2 bAddRace,RC_Dragon,15;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Skewer": {
+      "Id": 1415,
+      "AegisName": "Skewer",
+      "Name": "Brocca",
+      "Type": "Weapon",
+      "SubType": "1hSpear",
+      "Buy": 20,
+      "Weight": 850,
+      "Attack": 100,
+      "Range": 3,
+      "Jobs": {
+        "Crusader": true,
+        "Knight": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 48,
+      "Refineable": true,
+      "Script": "bonus bIgnoreDefClass,Class_Normal;\nbonus2 bAddEle,Ele_Neutral,25;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "B_Seyren_Card": {
+      "Id": 4357,
+      "AegisName": "B_Seyren_Card",
+      "Name": "Lord Knight Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "skill \"LK_BERSERK\",1;\nbonus bMaxHPrate,-50;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Exercise": {
+      "Id": 1233,
+      "AegisName": "Exercise",
+      "Name": "Exorciser",
+      "Type": "Weapon",
+      "SubType": "Dagger",
+      "Buy": 20,
+      "Weight": 700,
+      "Attack": 90,
+      "Range": 1,
+      "Jobs": {
+        "Alchemist": true,
+        "Archer": true,
+        "Assassin": true,
+        "BardDancer": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Hunter": true,
+        "KagerouOboro": true,
+        "Knight": true,
+        "Mage": true,
+        "Merchant": true,
+        "Ninja": true,
+        "Rogue": true,
+        "Sage": true,
+        "SoulLinker": true,
+        "Swordman": true,
+        "Thief": true,
+        "Wizard": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 36,
+      "Refineable": true,
+      "Script": "bonus bIgnoreDefRace,RC_Demon;\nbonus2 bSubRace,RC_Demon,5;\nbonus2 bSubRace,RC_DemiHuman,-10;\nbonus2 bSubRace,RC_Player_Human,-10;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "B_Eremes_Card": {
+      "Id": 4359,
+      "AegisName": "B_Eremes_Card",
+      "Name": "Assassin Cross Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "skill \"AS_CLOAKING\",3;\n",
+      "UnEquipScript": "sc_end SC_CLOAKING;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Mysteltainn_": {
+      "Id": 1138,
+      "AegisName": "Mysteltainn_",
+      "Name": "Mysteltainn",
+      "Type": "Weapon",
+      "SubType": "1hSword",
+      "Buy": 20,
+      "Weight": 1000,
+      "Attack": 170,
+      "Range": 1,
+      "Jobs": {
+        "Alchemist": true,
+        "Assassin": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Rogue": true,
+        "Swordman": true,
+        "Thief": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 40,
+      "Refineable": true,
+      "Script": "bonus bAtkEle,Ele_Dark;\nbonus2 bAddEle,Ele_Ghost,15;\nbonus3 bAutoSpell,\"MG_STONECURSE\",3,100;\nbonus2 bAddEff,Eff_Stone,10;\nbonus bDex,3;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Sabbath": {
+      "Id": 1365,
+      "AegisName": "Sabbath",
+      "Name": "Sabbath",
+      "Type": "Weapon",
+      "SubType": "2hAxe",
+      "Buy": 20,
+      "Weight": 2300,
+      "Attack": 120,
+      "Range": 1,
+      "Jobs": {
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 44,
+      "Refineable": true,
+      "Script": "bonus bAtkEle,Ele_Dark;\nbonus2 bComaRace,RC_Demon,50;\nbonus2 bCriticalAddRace,RC_Undead,50;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Guillotine": {
+      "Id": 1369,
+      "AegisName": "Guillotine",
+      "Name": "Guillotine",
+      "Type": "Weapon",
+      "SubType": "2hAxe",
+      "Buy": 20,
+      "Weight": 3000,
+      "Attack": 215,
+      "Range": 1,
+      "Jobs": {
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 44,
+      "Refineable": true,
+      "Script": "bonus2 bComaRace,RC_DemiHuman,30;\nbonus2 bComaRace,RC_Player_Human,30;\nbonus2 bSPDrainValueRace,RC_DemiHuman,2;\nbonus2 bSPDrainValueRace,RC_Player_Human,2;\nbonus2 bSPGainRace,RC_DemiHuman,20;\nbonus2 bSPGainRace,RC_Player_Human,20;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Tomahawk": {
+      "Id": 1368,
+      "AegisName": "Tomahawk",
+      "Name": "Tomahawk",
+      "Type": "Weapon",
+      "SubType": "2hAxe",
+      "Buy": 20,
+      "Weight": 2500,
+      "Attack": 165,
+      "Range": 1,
+      "Jobs": {
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 44,
+      "Refineable": true,
+      "Script": "bonus bAtkEle,Ele_Wind;\nskill \"ITM_TOMAHAWK\",1;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "B_Harword_Card": {
+      "Id": 4361,
+      "AegisName": "B_Harword_Card",
+      "Name": "MasterSmith Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bBreakWeaponRate,1000;\nbonus bBreakArmorRate,700;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Combat_Knife": {
+      "Id": 1228,
+      "AegisName": "Combat_Knife",
+      "Name": "Combat Knife",
+      "Type": "Weapon",
+      "SubType": "Dagger",
+      "Buy": 20,
+      "Weight": 400,
+      "Attack": 80,
+      "Range": 1,
+      "Jobs": {
+        "Alchemist": true,
+        "Archer": true,
+        "Assassin": true,
+        "BardDancer": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Hunter": true,
+        "KagerouOboro": true,
+        "Knight": true,
+        "Mage": true,
+        "Merchant": true,
+        "Ninja": true,
+        "Rogue": true,
+        "Sage": true,
+        "SoulLinker": true,
+        "Swordman": true,
+        "Thief": true,
+        "Wizard": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 36,
+      "Refineable": true,
+      "Script": "bonus bIgnoreDefRace,RC_DemiHuman;\nbonus bIgnoreDefRace,RC_Player_Human;\nbonus2 bSubRace,RC_DemiHuman,10;\nbonus2 bSubRace,RC_Player_Human,10;\nbonus2 bSubRace,RC_Demon,-10;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Bow_Of_Rudra": {
+      "Id": 1720,
+      "AegisName": "Bow_Of_Rudra",
+      "Name": "Rudra Bow",
+      "Type": "Weapon",
+      "SubType": "Bow",
+      "Buy": 20,
+      "Weight": 1200,
+      "Attack": 150,
+      "Range": 5,
+      "Jobs": {
+        "Archer": true,
+        "BardDancer": true,
+        "Hunter": true,
+        "Rogue": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 48,
+      "Refineable": true,
+      "Script": "bonus bAtkEle,Ele_Holy;\nbonus bInt,5;\nskill \"AL_CURE\",1;\nskill \"AL_HEAL\",1;\nbonus2 bResEff,Eff_Poison,5000;\nbonus2 bResEff,Eff_Curse,5000;\nbonus2 bResEff,Eff_Silence,5000;\nbonus2 bResEff,Eff_Confusion,5000;\nbonus2 bResEff,Eff_Blind,5000;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Dragon_Wing": {
+      "Id": 1724,
+      "AegisName": "Dragon_Wing",
+      "Name": "Dragon Wing",
+      "Type": "Weapon",
+      "SubType": "Bow",
+      "Buy": 20,
+      "Weight": 1200,
+      "Attack": 100,
+      "Range": 5,
+      "Jobs": {
+        "Archer": true,
+        "BardDancer": true,
+        "Hunter": true,
+        "Rogue": true,
+        "Thief": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 60,
+      "Refineable": true,
+      "Script": "bonus3 bAddMonsterDropItem,1765,RC_Dragon,300;\nbonus bIgnoreDefRace,RC_Dragon;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "B_Shecil_Card": {
+      "Id": 4367,
+      "AegisName": "B_Shecil_Card",
+      "Name": "Sniper Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bHPDrainRate,50,20;\nbonus bNoRegen,1;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Luna_Bow": {
+      "Id": 1723,
+      "AegisName": "Luna_Bow",
+      "Name": "Luna Bow",
+      "Type": "Weapon",
+      "SubType": "Bow",
+      "Buy": 20,
+      "Weight": 2000,
+      "Attack": 100,
+      "Range": 5,
+      "Slots": 2,
+      "Jobs": {
+        "Archer": true,
+        "BardDancer": true,
+        "Hunter": true,
+        "Rogue": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 3,
+      "EquipLevelMin": 30,
+      "Refineable": true,
+      "Script": ".@r = getrefine();\nbonus bDef,2+3*(.@r>5)+5*(.@r>8);\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Cursed_Dagger": {
+      "Id": 1241,
+      "AegisName": "Cursed_Dagger",
+      "Name": "Cursed Dagger",
+      "Type": "Weapon",
+      "SubType": "Dagger",
+      "Buy": 80000,
+      "Weight": 400,
+      "Attack": 55,
+      "Range": 1,
+      "Jobs": {
+        "Mage": true,
+        "Sage": true,
+        "SoulLinker": true,
+        "Wizard": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 85,
+      "Refineable": true,
+      "Script": "bonus2 bAddEff,Eff_Curse,5000;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 40000,
+      "category": "equipment"
+    },
+    "Critical_Ring": {
+      "Id": 2616,
+      "AegisName": "Critical_Ring",
+      "Name": "Critical Ring",
+      "Type": "Armor",
+      "Buy": 75000,
+      "Weight": 100,
+      "Jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 40,
+      "Script": "bonus bCritical,5;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 37500,
+      "category": "equipment"
+    },
+    "Robe_Of_Casting": {
+      "Id": 2343,
+      "AegisName": "Robe_Of_Casting",
+      "Name": "Robe of Cast",
+      "Type": "Armor",
+      "Buy": 124800,
+      "Weight": 1100,
+      "Defense": 40,
+      "Jobs": {
+        "Sage": true,
+        "SoulLinker": true,
+        "Wizard": true
+      },
+      "Locations": {
+        "Armor": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 75,
+      "Refineable": true,
+      "Script": "bonus bVariableCastrate,-3;\nbonus bMdef,4;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 62400,
+      "category": "equipment"
+    },
+    "B_Katrinn_Card": {
+      "Id": 4365,
+      "AegisName": "B_Katrinn_Card",
+      "Name": "High Wizard Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bIgnoreMdefClassRate,Class_Normal,100;\nbonus bVariableCastrate,100;\nbonus bSPrecovRate,-100;\n",
+      "UnEquipScript": "heal 0,-2000;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Sgrade_Pocket": {
+      "Id": 12616,
+      "AegisName": "Sgrade_Pocket",
+      "Name": "S Grade Coin Bag",
+      "Type": "Usable",
+      "Buy": 20,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true,
+        "Container": true
+      },
+      "Script": "getgroupitem(IG_Sgrade_Pocket);\n",
+      "source": "item_db_usable.yml",
+      "npcSell": 10,
+      "category": "zeny"
+    },
+    "Giant_Shield": {
+      "Id": 2160,
+      "AegisName": "Giant_Shield",
+      "Name": "Giant Shield",
+      "Type": "Armor",
+      "Buy": 56000,
+      "Weight": 2800,
+      "Defense": 130,
+      "Slots": 1,
+      "Jobs": {
+        "Crusader": true,
+        "Knight": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Left_Hand": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 100,
+      "Refineable": true,
+      "View": 3,
+      "Script": "bonus2 bSubSize,Size_Large,5;\nif (getrefine()>=9) {\n   bonus2 bSubSize,Size_Large,5;\n}\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 28000,
+      "category": "equipment"
+    },
+    "Ancient_Dagger": {
+      "Id": 13062,
+      "AegisName": "Ancient_Dagger",
+      "Name": "Ancient Dagger",
+      "Type": "Weapon",
+      "SubType": "Dagger",
+      "Buy": 20,
+      "Weight": 600,
+      "Attack": 107,
+      "MagicAttack": 120,
+      "Jobs": {
+        "Alchemist": true,
+        "Archer": true,
+        "Assassin": true,
+        "BardDancer": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Hunter": true,
+        "Knight": true,
+        "Mage": true,
+        "Merchant": true,
+        "Rogue": true,
+        "Sage": true,
+        "Swordman": true,
+        "Thief": true,
+        "Wizard": true
+      },
+      "Classes": {
+        "Upper": true,
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 120,
+      "Refineable": true,
+      "Script": "bonus bMaxSP,100;\nbonus bSPrecovRate,5;\nbonus2 bAddEff2,Eff_Curse,20;\nbonus3 bAddEff,Eff_Curse,20,ATF_SELF;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Paladin_Card": {
+      "Id": 4565,
+      "AegisName": "Paladin_Card",
+      "Name": "Paladin Randel Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bMaxHPrate,(readparam(bInt)>=110)?20:10;\nbonus5 bAutoSpellWhenHit,\"CR_GRANDCROSS\",10,100,BF_WEAPON,0;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "End_Sektura": {
+      "Id": 1393,
+      "AegisName": "End_Sektura",
+      "Name": "End Sectora",
+      "Type": "Weapon",
+      "SubType": "2hAxe",
+      "Buy": 56000,
+      "Weight": 1900,
+      "Attack": 250,
+      "Range": 1,
+      "Slots": 1,
+      "Jobs": {
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Swordman": true
+      },
+      "Classes": {
+        "Upper": true,
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 95,
+      "Refineable": true,
+      "Script": "bonus bAtkEle,Ele_Water;\nbonus bUnbreakableWeapon;\nbonus2 bAddEff,Eff_Freeze,300;\nbonus2 bAddEff2,Eff_Freeze,300;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 28000,
+      "category": "equipment"
+    },
+    "Ygnus_Stale": {
+      "Id": 1392,
+      "AegisName": "Ygnus_Stale",
+      "Name": "Ignus Steel",
+      "Type": "Weapon",
+      "SubType": "2hAxe",
+      "Buy": 56000,
+      "Weight": 1900,
+      "Attack": 250,
+      "Range": 1,
+      "Slots": 1,
+      "Jobs": {
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Swordman": true
+      },
+      "Classes": {
+        "Upper": true,
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 95,
+      "Refineable": true,
+      "Script": "bonus bAtkEle,Ele_Fire;\nbonus bUnbreakableWeapon;\nbonus2 bAddEff,Eff_Burning,200;\nbonus2 bAddEff2,Eff_Burning,100;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 28000,
+      "category": "equipment"
+    },
+    "Creator_Card": {
+      "Id": 4563,
+      "AegisName": "Creator_Card",
+      "Name": "Creator Flamel Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bCritical,(readparam(bStr)>=110)?40:20;\nbonus5 bAutoSpellWhenHit,\"AM_ACIDTERROR\",5,100,BF_WEAPON,1;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Alchemy_Glove": {
+      "Id": 2854,
+      "AegisName": "Alchemy_Glove",
+      "Name": "Alchemy Glove",
+      "Type": "Armor",
+      "Buy": 20,
+      "Weight": 100,
+      "Defense": 1,
+      "Slots": 1,
+      "Jobs": {
+        "Alchemist": true,
+        "Assassin": true,
+        "BardDancer": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Hunter": true,
+        "Knight": true,
+        "Monk": true,
+        "Priest": true,
+        "Rogue": true,
+        "Sage": true,
+        "Wizard": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 125,
+      "Script": "bonus bMdef,2;\nbonus bInt,1;\nbonus2 bMagicAtkEle,Ele_Fire,10;\nbonus2 bMagicAtkEle,Ele_Water,-20;\nbonus2 bSubEle,Ele_Water,-30;\nbonus3 bAutoSpell,\"MG_FIREBALL\",5,30;\nbonus5 bAutoSpell,\"MG_FIREBALL\",5,30,BF_MAGIC,1;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Professor_Card": {
+      "Id": 4561,
+      "AegisName": "Professor_Card",
+      "Name": "Professor Celia Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bMatkRate,(readparam(bDex)>=110)?14:7;\nbonus5 bAutoSpellWhenHit,\"SA_LANDPROTECTOR\",5,100,BF_MAGIC,0;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Kaiser_Knuckle": {
+      "Id": 1813,
+      "AegisName": "Kaiser_Knuckle",
+      "Name": "Kaiser Knuckle",
+      "Type": "Weapon",
+      "SubType": "Knuckle",
+      "Buy": 20,
+      "Weight": 450,
+      "Attack": 110,
+      "Range": 1,
+      "Jobs": {
+        "Monk": true,
+        "Priest": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 36,
+      "Refineable": true,
+      "Script": "bonus bAtkEle,Ele_Wind;\nbonus2 bAddRace,RC_Undead,5;\nbonus2 bAddEle,Ele_Water,10;\nbonus2 bAddEle,Ele_Earth,10;\nbonus2 bAddEle,Ele_Fire,10;\nbonus2 bAddEle,Ele_Wind,10;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Champion_Card": {
+      "Id": 4562,
+      "AegisName": "Champion_Card",
+      "Name": "Champion Chen Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bAddClass,Class_All,(readparam(bAgi)>=110)?14:7;\nbonus5 bAutoSpellWhenHit,\"MO_INVESTIGATE\",5,100,BF_WEAPON,1;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Scarletto_Nail": {
+      "Id": 13070,
+      "AegisName": "Scarletto_Nail",
+      "Name": "Scarlet-nail",
+      "Type": "Weapon",
+      "SubType": "Dagger",
+      "Buy": 56000,
+      "Weight": 500,
+      "Attack": 160,
+      "MagicAttack": 80,
+      "Range": 1,
+      "Jobs": {
+        "Alchemist": true,
+        "Assassin": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Rogue": true,
+        "Swordman": true,
+        "Thief": true
+      },
+      "Classes": {
+        "Upper": true,
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 110,
+      "Refineable": true,
+      "Script": "bonus bAtkEle,Ele_Fire;\nbonus2 bAddEff,Eff_Stone,100+(getrefine()*50);\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 28000,
+      "category": "equipment"
+    },
+    "Aztoe_Nail": {
+      "Id": 13069,
+      "AegisName": "Aztoe_Nail",
+      "Name": "As-nail",
+      "Type": "Weapon",
+      "SubType": "Dagger",
+      "Buy": 56000,
+      "Weight": 500,
+      "Attack": 160,
+      "MagicAttack": 80,
+      "Range": 1,
+      "Jobs": {
+        "Alchemist": true,
+        "Assassin": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Rogue": true,
+        "Swordman": true,
+        "Thief": true
+      },
+      "Classes": {
+        "Upper": true,
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 110,
+      "Refineable": true,
+      "Script": "bonus bAtkEle,Ele_Wind;\nbonus2 bAddEff,Eff_Freeze,100+(getrefine()*50);\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 28000,
+      "category": "equipment"
+    },
+    "Stalker_Card": {
+      "Id": 4564,
+      "AegisName": "Stalker_Card",
+      "Name": "Stalker Gertie Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bHit,(readparam(bLuk)>=110)?40:20;\nbonus5 bAutoSpellWhenHit,\"ST_FULLSTRIP\",1,100,BF_WEAPON,1;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Clown_Card": {
+      "Id": 4560,
+      "AegisName": "Clown_Card",
+      "Name": "Clown Alphoccio Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "skill \"BA_POEMBRAGI\",10;\nbonus bFlee,(readparam(bVit)>=110)?40:20;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Rosebine": {
+      "Id": 1985,
+      "AegisName": "Rosebine",
+      "Name": "Rosebine",
+      "Type": "Weapon",
+      "SubType": "Whip",
+      "Buy": 20,
+      "Weight": 1000,
+      "Attack": 100,
+      "MagicAttack": 130,
+      "Range": 1,
+      "Jobs": {
+        "BardDancer": true
+      },
+      "Classes": {
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Gender": "Female",
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 110,
+      "Refineable": true,
+      "Script": "bonus bInt,2;\nbonus bAgi,-2;\nbonus3 bAutoSpell,\"WM_VOICEOFSIREN\",1,20;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Gypsy_Card": {
+      "Id": 4566,
+      "AegisName": "Gypsy_Card",
+      "Name": "Gypsy Trentini Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "skill \"DC_FORTUNEKISS\",10;\nbonus bFlee,(readparam(bVit)>=110)?40:20;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Crystal_Of_Grudge": {
+      "Id": 23080,
+      "AegisName": "Crystal_Of_Grudge",
+      "Name": "Cursed Crystal",
+      "Type": "Usable",
+      "Buy": 1,
+      "Weight": 500,
+      "Flags": {
+        "BuyingStore": true,
+        "Container": true
+      },
+      "Script": "getgroupitem(IG_CRYSTAL_OF_GRUDGE);\n",
+      "source": "item_db_usable.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Manteau_Of_Fallen": {
+      "Id": 20748,
+      "AegisName": "Manteau_Of_Fallen",
+      "Name": "Fallen Warrior Manteau",
+      "Type": "Armor",
+      "Buy": 10,
+      "Weight": 600,
+      "Defense": 20,
+      "Locations": {
+        "Garment": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 120,
+      "Refineable": true,
+      "Script": ".@r = getrefine();\nbonus bAgi,5;\nbonus bFlee,10;\nif (readparam(bStr)>=90)\n   bonus bBaseAtk,10+(.@r*2);\nif (readparam(bInt)>=90)\n   bonus bMatk,20+(.@r*3);\nif (readparam(bVit)>=90)\n   bonus2 bSubEle,Ele_Neutral,3+((.@r>=8)?3:0)+((.@r>=10)?4:0);\nif (readparam(bAgi)>=90) {\n   bonus bAspdRate,3+(.@r/2);\n   bonus bAspd,((.@r>=10)?1:0);\n}\nif (readparam(bDex)>=90)\n   bonus bLongAtkRate,3+(.@r/2);\nif (readparam(bLuk)>=90)\n   bonus bCritAtkRate,5+.@r;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 5,
+      "category": "equipment"
+    },
+    "GuillotineCross_Card": {
+      "Id": 4674,
+      "AegisName": "GuillotineCross_Card",
+      "Name": "Guillotine Cross Eremes Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "if (eaclass()&EAJL_THIRD && BaseJob == Job_Assassin) {\n   bonus bFlee2,10;\n   bonus2 bAddRace,RC_All,15;\n}\nif (BaseLevel>174)\n   bonus bAllStats,10;\nif (getrefine()>9)\n   bonus bAllStats,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Archbishop_Card": {
+      "Id": 4675,
+      "AegisName": "Archbishop_Card",
+      "Name": "Arch Bishop Magaleta Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "if (eaclass()&EAJL_THIRD && BaseJob == Job_Priest) {\n   bonus bMaxHPrate,10;\n   bonus bHealPower,15;\n}\nif (BaseLevel>174)\n   bonus bAllStats,10;\nif (getrefine()>9)\n   bonus bAllStats,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Soul_Of_Archer": {
+      "Id": 6818,
+      "AegisName": "Soul_Of_Archer",
+      "Name": "Archer Soul",
+      "Type": "Etc",
+      "Buy": 10,
+      "Weight": 10,
+      "Trade": {
+        "NoDrop": true,
+        "NoTrade": true,
+        "NoSell": true,
+        "NoCart": true,
+        "NoGuildStorage": true,
+        "NoMail": true,
+        "NoAuction": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 5,
+      "category": "zeny"
+    },
+    "Ranger_Card": {
+      "Id": 4676,
+      "AegisName": "Ranger_Card",
+      "Name": "Ranger Cecil Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "if (eaclass()&EAJL_THIRD && BaseJob == Job_Hunter) {\n   bonus bCritical,20;\n   bonus2 bWeaponDamageRate,W_BOW,15;\n}\nif (BaseLevel>174)\n   bonus bAllStats,10;\nif (getrefine()>9)\n   bonus bAllStats,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Soul_Of_Merchant": {
+      "Id": 6815,
+      "AegisName": "Soul_Of_Merchant",
+      "Name": "Merchant Soul",
+      "Type": "Etc",
+      "Buy": 10,
+      "Weight": 10,
+      "Trade": {
+        "NoDrop": true,
+        "NoTrade": true,
+        "NoSell": true,
+        "NoCart": true,
+        "NoGuildStorage": true,
+        "NoMail": true,
+        "NoAuction": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 5,
+      "category": "zeny"
+    },
+    "Mechanic_Card": {
+      "Id": 4677,
+      "AegisName": "Mechanic_Card",
+      "Name": "Mechanic Howard Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "if (eaclass()&EAJL_THIRD && BaseJob == Job_Blacksmith) {\n   bonus bHit,20;\n   bonus2 bAddRace,RC_All,15;\n}\nif (BaseLevel>174)\n   bonus bAllStats,10;\nif (getrefine()>9)\n   bonus bAllStats,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Warlock_Card": {
+      "Id": 4678,
+      "AegisName": "Warlock_Card",
+      "Name": "Warlock Kathryne Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "if (eaclass()&EAJL_THIRD && BaseJob == Job_Wizard) {\n   bonus bMdef,80;\n   bonus bMatkRate,15;\n}\nif (BaseLevel>174)\n   bonus bAllStats,10;\nif (getrefine()>9)\n   bonus bAllStats,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Soul_Of_Swordman": {
+      "Id": 6814,
+      "AegisName": "Soul_Of_Swordman",
+      "Name": "Swordman Soul",
+      "Type": "Etc",
+      "Buy": 10,
+      "Weight": 10,
+      "Trade": {
+        "NoDrop": true,
+        "NoTrade": true,
+        "NoSell": true,
+        "NoCart": true,
+        "NoGuildStorage": true,
+        "NoMail": true,
+        "NoAuction": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 5,
+      "category": "zeny"
+    },
+    "RuneKnight_Card": {
+      "Id": 4679,
+      "AegisName": "RuneKnight_Card",
+      "Name": "Rune Knight Seyren Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "if (eaclass()&EAJL_THIRD && BaseJob == Job_Knight) {\n   bonus bAspd,2;\n   bonus2 bAddRace,RC_All,15;\n}\nif (BaseLevel>174)\n   bonus bAllStats,10;\nif (getrefine()>9)\n   bonus bAllStats,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "RoyalGuard_Card": {
+      "Id": 4680,
+      "AegisName": "RoyalGuard_Card",
+      "Name": "Royal Guard Randel Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "if (eaclass()&EAJL_THIRD && BaseJob == Job_Crusader) {\n   bonus bDef,350;\n   bonus2 bAddRace,RC_All,10;\n}\nif (BaseLevel>174)\n   bonus bAllStats,10;\nif (getrefine()>9)\n   bonus bAllStats,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Genetic_Card": {
+      "Id": 4681,
+      "AegisName": "Genetic_Card",
+      "Name": "Genetic Flamel Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "if (eaclass()&EAJL_THIRD && BaseJob == Job_Alchemist) {\n   bonus bFlee,20;\n   bonus2 bAddRace,RC_All,15;\n}\nif (BaseLevel>174)\n   bonus bAllStats,10;\nif (getrefine()>9)\n   bonus bAllStats,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Sorcerer_Card": {
+      "Id": 4671,
+      "AegisName": "Sorcerer_Card",
+      "Name": "Sorcerer Celia Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "if (eaclass()&EAJL_THIRD && BaseJob == Job_Sage) {\n   bonus bMaxHPrate,10;\n   bonus bMatkRate,10;\n}\nif (BaseLevel>174)\n   bonus bAllStats,10;\nif (getrefine()>9)\n   bonus bAllStats,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Sura_Card": {
+      "Id": 4672,
+      "AegisName": "Sura_Card",
+      "Name": "Sura Chen Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "if (eaclass()&EAJL_THIRD && BaseJob == Job_Monk) {\n   bonus bMaxHPrate,10;\n   bonus2 bAddRace,RC_All,10;\n}\nif (BaseLevel>174)\n   bonus bAllStats,10;\nif (getrefine()>9)\n   bonus bAllStats,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "ShadowChaser_Card": {
+      "Id": 4682,
+      "AegisName": "ShadowChaser_Card",
+      "Name": "Shadow Chaser Gertie Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "if (eaclass()&EAJL_THIRD && BaseJob == Job_Rogue) {\n   bonus bMatkRate,15;\n   bonus2 bAddRace,RC_All,5;\n}\nif (BaseLevel>174)\n   bonus bAllStats,10;\nif (getrefine()>9)\n   bonus bAllStats,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Minstrel_Card": {
+      "Id": 4673,
+      "AegisName": "Minstrel_Card",
+      "Name": "Minstel Alphoccio Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "if (eaclass()&EAJL_THIRD && BaseJob == Job_Bard) {\n   bonus bMaxHPrate,15;\n   bonus bMaxSPrate,10;\n}\nif (BaseLevel>174)\n   bonus bAllStats,10;\nif (getrefine()>9)\n   bonus bAllStats,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Wanderer_Card": {
+      "Id": 4683,
+      "AegisName": "Wanderer_Card",
+      "Name": "Wanderer Trentini Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "if (eaclass()&EAJL_THIRD && BaseJob == Job_Dancer) {\n   bonus bMaxHPrate,10;\n   bonus bMaxSPrate,15;\n}\nif (BaseLevel>174)\n   bonus bAllStats,10;\nif (getrefine()>9)\n   bonus bAllStats,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Eggring_Card": {
+      "Id": 4659,
+      "AegisName": "Eggring_Card",
+      "Name": "Eggring Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bLuk,2;\nbonus bMaxHP,50;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Leaf_Lunatic_Card": {
+      "Id": 4663,
+      "AegisName": "Leaf_Lunatic_Card",
+      "Name": "Leaf Lunatic Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bMaxSP,5;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "White_Shirt": {
+      "Id": 15150,
+      "AegisName": "White_Shirt",
+      "Name": "White Shirt",
+      "Type": "Armor",
+      "Buy": 20,
+      "Weight": 50,
+      "Defense": 25,
+      "Slots": 1,
+      "Jobs": {
+        "Summoner": true,
+        "Spirit_Handler": true
+      },
+      "Locations": {
+        "Armor": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 6,
+      "Refineable": true,
+      "Script": "bonus bMaxHP,70;\nbonus bFlee,5;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Grass_Fabre_Card": {
+      "Id": 4664,
+      "AegisName": "Grass_Fabre_Card",
+      "Name": "Grass Fabre Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bLuk,1;\nbonus bMaxHP,100;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Hardwood_Slipper": {
+      "Id": 22076,
+      "AegisName": "Hardwood_Slipper",
+      "Name": "Wooden Slipper",
+      "Type": "Armor",
+      "Buy": 20,
+      "Weight": 50,
+      "Defense": 10,
+      "Slots": 1,
+      "Jobs": {
+        "Summoner": true,
+        "Spirit_Handler": true
+      },
+      "Locations": {
+        "Shoes": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 9,
+      "Refineable": true,
+      "Script": "bonus2 bHPRegenRate,2,10000;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Wild_Honet_Card": {
+      "Id": 4665,
+      "AegisName": "Wild_Honet_Card",
+      "Name": "Wild Hornet Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bBaseAtk,5;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Abundantly_Foxtail": {
+      "Id": 1683,
+      "AegisName": "Abundantly_Foxtail",
+      "Name": "Enriched Foxtail Staff",
+      "Type": "Weapon",
+      "SubType": "Staff",
+      "Buy": 20,
+      "Weight": 200,
+      "Attack": 50,
+      "MagicAttack": 70,
+      "Range": 1,
+      "Slots": 1,
+      "Jobs": {
+        "Summoner": true,
+        "Spirit_Handler": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 2,
+      "EquipLevelMin": 12,
+      "Refineable": true,
+      "Script": "bonus bMaxSP,50;\nbonus bUnbreakableWeapon;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Long_Foxtail": {
+      "Id": 1684,
+      "AegisName": "Long_Foxtail",
+      "Name": "Long Foxtail Staff",
+      "Type": "Weapon",
+      "SubType": "Staff",
+      "Buy": 20,
+      "Weight": 200,
+      "Attack": 50,
+      "Range": 2,
+      "Slots": 1,
+      "Jobs": {
+        "Summoner": true,
+        "Spirit_Handler": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 2,
+      "EquipLevelMin": 12,
+      "Refineable": true,
+      "Script": "bonus bLongAtkRate,5;\nbonus bMaxHP,200;\nbonus bUnbreakableWeapon;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Sw_Roda_Frog_Card": {
+      "Id": 4666,
+      "AegisName": "Sw_Roda_Frog_Card",
+      "Name": "Sweet Roda Frog Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bMaxSP,10;\nbonus bMaxHP,300;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Hunter_Wolf_Card": {
+      "Id": 4667,
+      "AegisName": "Hunter_Wolf_Card",
+      "Name": "Hunter Wolf Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bMaxSP,30;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "DragonFry_Foxtail": {
+      "Id": 1685,
+      "AegisName": "DragonFry_Foxtail",
+      "Name": "Dragonfly Sitting Foxtail Staff",
+      "Type": "Weapon",
+      "SubType": "Staff",
+      "Buy": 20,
+      "Weight": 300,
+      "Attack": 70,
+      "MagicAttack": 100,
+      "Range": 1,
+      "Slots": 1,
+      "Jobs": {
+        "Summoner": true,
+        "Spirit_Handler": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 2,
+      "EquipLevelMin": 20,
+      "Refineable": true,
+      "Script": "bonus bInt,1;\nbonus bMaxHP,100;\nbonus bMaxSP,150;\nbonus bUnbreakableWeapon;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "BigSize_Foxtail": {
+      "Id": 1686,
+      "AegisName": "BigSize_Foxtail",
+      "Name": "Large Foxtail Staff",
+      "Type": "Weapon",
+      "SubType": "Staff",
+      "Buy": 20,
+      "Weight": 300,
+      "Attack": 70,
+      "Range": 1,
+      "Slots": 1,
+      "Jobs": {
+        "Summoner": true,
+        "Spirit_Handler": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 2,
+      "EquipLevelMin": 20,
+      "Refineable": true,
+      "Script": "bonus bLongAtkRate,8;\nbonus bDex,1;\nbonus bMaxHP,200;\nbonus bMaxSP,100;\nbonus bUnbreakableWeapon;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Red_Eco_Boots": {
+      "Id": 22077,
+      "AegisName": "Red_Eco_Boots",
+      "Name": "Red Eco-Friendly Shoes",
+      "Type": "Armor",
+      "Buy": 20,
+      "Weight": 100,
+      "Defense": 20,
+      "Slots": 1,
+      "Jobs": {
+        "Summoner": true,
+        "Spirit_Handler": true
+      },
+      "Locations": {
+        "Shoes": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 18,
+      "Refineable": true,
+      "Script": "bonus bCritical,5;\nbonus2 bHPRegenRate,4,10000;\nbonus2 bSPRegenRate,1,10000;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Dr_Life_Potion_02": {
+      "Id": 22985,
+      "AegisName": "Dr_Life_Potion_02",
+      "Name": "Basil",
+      "Type": "Healing",
+      "Buy": 10,
+      "Weight": 10,
+      "Script": "sc_start SC_DORAM_BUF_02,180000,0;\n",
+      "source": "item_db_usable.yml",
+      "npcSell": 5,
+      "category": "zeny"
+    },
+    "Basilisk1_Card": {
+      "Id": 4660,
+      "AegisName": "Basilisk1_Card",
+      "Name": "Scout Basilisk Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bSubSize,Size_Small,5;\nbonus2 bSubSize,Size_Medium,5;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "White_Eco_Shirt": {
+      "Id": 15151,
+      "AegisName": "White_Eco_Shirt",
+      "Name": "White Eco-Shirt",
+      "Type": "Armor",
+      "Buy": 20,
+      "Weight": 100,
+      "Defense": 40,
+      "Slots": 1,
+      "Jobs": {
+        "Summoner": true,
+        "Spirit_Handler": true
+      },
+      "Locations": {
+        "Armor": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 15,
+      "Refineable": true,
+      "Script": "bonus bMaxHP,150;\nbonus bFlee,10;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Trance_Spore_Card": {
+      "Id": 4668,
+      "AegisName": "Trance_Spore_Card",
+      "Name": "Trance Spore Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bVit,1;\nbonus bInt,1;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Big_Eggring_Card": {
+      "Id": 4662,
+      "AegisName": "Big_Eggring_Card",
+      "Name": "Big Eggring Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bBaseAtk,25-5*min(readparam(bStr)/10,5);\nbonus bMatk,25-5*min(readparam(bInt)/10,5);\nbonus bAspdRate,10-2*min(readparam(bAgi)/10,5);\nbonus bMaxHP,1000-200*min(readparam(bVit)/10,5);\nbonus bLongAtkRate,5-1*min(readparam(bDex)/10,5);\nbonus bCritAtkRate,10-2*min(readparam(bLuk)/10,5);\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Basilisk2_Card": {
+      "Id": 4661,
+      "AegisName": "Basilisk2_Card",
+      "Name": "Charge Basilisk Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bSubSize,Size_Medium,20;\nbonus2 bSubSize,Size_Large,20;\nbonus2 bSubSize,Size_Small,-15;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Doram_Ele_Cape": {
+      "Id": 20790,
+      "AegisName": "Doram_Ele_Cape",
+      "Name": "Elegant Doram Manteau",
+      "Type": "Armor",
+      "Buy": 20,
+      "Weight": 500,
+      "Defense": 30,
+      "Slots": 1,
+      "Jobs": {
+        "Summoner": true,
+        "Spirit_Handler": true
+      },
+      "Locations": {
+        "Garment": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 175,
+      "Refineable": true,
+      "Script": "bonus bFlee,10;\nbonus2 bSubEle,Ele_Neutral,5;\n.@r = getrefine()/2;\nbonus bFlee2,.@r;\nbonus bInt,.@r;\nbonus bDex,.@r;\nbonus bLuk,.@r;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Ju_Mandragora_Card": {
+      "Id": 4669,
+      "AegisName": "Ju_Mandragora_Card",
+      "Name": "Jungle Mandragora Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus2 bMagicAddEle,Ele_Wind,((.@r>=9)?7:((.@r>=7)?5:3));\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Ex_Y_Model_Foxtail": {
+      "Id": 1697,
+      "AegisName": "Ex_Y_Model_Foxtail",
+      "Name": "Exquisite Yellow Foxtail Model",
+      "Type": "Weapon",
+      "SubType": "Staff",
+      "Buy": 200000,
+      "Weight": 300,
+      "Attack": 270,
+      "Range": 1,
+      "Slots": 1,
+      "Jobs": {
+        "Summoner": true,
+        "Spirit_Handler": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 175,
+      "Refineable": true,
+      "Script": "bonus bLongAtkRate,9;\nbonus bMaxHPrate,7;\n.@r = getrefine();\nbonus bLongAtkRate,.@r/2;\nbonus bMaxSP,(.@r/2)*20;\nbonus4 bAutoSpellOnSkill,\"SU_PICKYPECK\",\"SU_FRESHSHRIMP\",max(1,getskilllv(\"SU_FRESHSHRIMP\")),100;\nif (.@r>=7) {\n   .@r = min(.@r,10)-7;\n   bonus bBaseAtk,(54*.@r)+108;\n}\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 100000,
+      "category": "equipment"
+    },
+    "Doram_Ele_Shoes": {
+      "Id": 22085,
+      "AegisName": "Doram_Ele_Shoes",
+      "Name": "Elegant Doram Shoes",
+      "Type": "Armor",
+      "Buy": 20,
+      "Weight": 700,
+      "Defense": 35,
+      "Slots": 1,
+      "Jobs": {
+        "Summoner": true,
+        "Spirit_Handler": true
+      },
+      "Locations": {
+        "Shoes": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 175,
+      "Refineable": true,
+      "Script": "bonus bMaxHPrate,10;\nbonus bMaxSPrate,5;\n.@r = getrefine()/2;\nbonus bMaxHP,100*.@r;\nbonus bMaxSP,20*.@r;\nif (.@r >= 4)\n   bonus2 bSkillUseSP,\"SU_LOPE\",5;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Doram_Ele_Suit": {
+      "Id": 15156,
+      "AegisName": "Doram_Ele_Suit",
+      "Name": "Elegant Doram Suit",
+      "Type": "Armor",
+      "Buy": 20,
+      "Weight": 900,
+      "Defense": 120,
+      "Slots": 1,
+      "Jobs": {
+        "Summoner": true,
+        "Spirit_Handler": true
+      },
+      "Locations": {
+        "Armor": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 175,
+      "Refineable": true,
+      "Script": "bonus bMaxHPrate,15;\nbonus bMaxSPrate,15;\n.@r = getrefine();\nbonus bDex,.@r;\nbonus bInt,.@r;\nif (.@r > 9)\n   bonus bUseSPrate,-5;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Magical_Y_Foxtail": {
+      "Id": 1693,
+      "AegisName": "Magical_Y_Foxtail",
+      "Name": "Magical Yellow Foxtail Staff",
+      "Type": "Weapon",
+      "SubType": "Staff",
+      "Buy": 200000,
+      "Weight": 700,
+      "Attack": 140,
+      "MagicAttack": 280,
+      "Range": 1,
+      "Slots": 1,
+      "Jobs": {
+        "Summoner": true,
+        "Spirit_Handler": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 175,
+      "Refineable": true,
+      "Script": ".@r = getrefine();\nbonus bMatkRate,3*(.@r/2);\nbonus4 bAutoSpellOnSkill,\"SU_FRESHSHRIMP\",\"SU_ARCLOUSEDASH\",max(1,getskilllv(\"SU_ARCLOUSEDASH\")),100;\nbonus4 bAutoSpellOnSkill,\"SU_SV_STEMSPEAR\",\"SU_FRESHSHRIMP\",max(1,getskilllv(\"SU_FRESHSHRIMP\")),100;\nif (.@r>=7) {\n   .@r = min(.@r,10)-7;\n   bonus bBaseAtk,(28*.@r)+56;\n   bonus bMatk,(56*.@r)+112;\n}\nbonus bUnbreakableWeapon;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 100000,
+      "category": "equipment"
+    },
+    "Fru_Pom_Spider_Card": {
+      "Id": 4670,
+      "AegisName": "Fru_Pom_Spider_Card",
+      "Name": "Fruit Pom Spider Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus2 bMagicAddEle,Ele_Fire,((.@r>=9)?7:((.@r>=7)?5:3));\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Shabby_Old_Belt": {
+      "Id": 6939,
+      "AegisName": "Shabby_Old_Belt",
+      "Name": "Worn-Out Belt",
+      "Type": "Etc",
+      "Buy": 10,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 5,
+      "category": "zeny"
+    },
+    "Zombie_Guard_Card": {
+      "Id": 4641,
+      "AegisName": "Zombie_Guard_Card",
+      "Name": "Zombie Guard Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bNoRegen,2;\nbonus bSPDrainValue,1;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Moving_Black_Things": {
+      "Id": 6940,
+      "AegisName": "Moving_Black_Things",
+      "Name": "Moving Black Material",
+      "Type": "Etc",
+      "Buy": 10,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 5,
+      "category": "zeny"
+    },
+    "Immotal_Corps_Card": {
+      "Id": 4637,
+      "AegisName": "Immotal_Corps_Card",
+      "Name": "Immortal Corps Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bHPGainValue,50;\nbonus bSPGainValue,5;\nbonus bNoRegen,1;\nbonus bNoRegen,2;\n",
+      "UnEquipScript": "heal -1000,-100;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Rice_Ball": {
+      "Id": 564,
+      "AegisName": "Rice_Ball",
+      "Name": "Rice Ball",
+      "Type": "Healing",
+      "Buy": 1,
+      "Weight": 30,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "Script": "itemheal 200,0;\n",
+      "source": "item_db_usable.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Spoon": {
+      "Id": 16039,
+      "AegisName": "Spoon",
+      "Name": "Spoon",
+      "Type": "Weapon",
+      "SubType": "Mace",
+      "Buy": 10,
+      "Weight": 1000,
+      "Attack": 80,
+      "Range": 1,
+      "Slots": 1,
+      "Jobs": {
+        "Acolyte": true,
+        "Alchemist": true,
+        "Blacksmith": true,
+        "Crusader": true,
+        "Knight": true,
+        "Merchant": true,
+        "Monk": true,
+        "Novice": true,
+        "Priest": true,
+        "SuperNovice": true,
+        "Swordman": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 3,
+      "EquipLevelMin": 40,
+      "Refineable": true,
+      "Script": "bonus bAspd,10;\nbonus2 bAddEff,Eff_Curse,1000;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 5,
+      "category": "equipment"
+    },
+    "Water_Of_Darkness": {
+      "Id": 12020,
+      "AegisName": "Water_Of_Darkness",
+      "Name": "Cursed Water",
+      "Type": "DelayConsume",
+      "Buy": 2,
+      "Weight": 30,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "Script": "itemskill \"ITEM_ENCHANTARMS\",8;\n",
+      "source": "item_db_usable.yml",
+      "npcSell": 1,
+      "category": "zeny"
+    },
+    "Blood_Tears_": {
+      "Id": 1295,
+      "AegisName": "Blood_Tears_",
+      "Name": "Blood Tears",
+      "Type": "Weapon",
+      "SubType": "Katar",
+      "Buy": 20,
+      "Weight": 1700,
+      "Attack": 120,
+      "Range": 1,
+      "Slots": 3,
+      "Jobs": {
+        "Assassin": true
+      },
+      "Classes": {
+        "Upper": true,
+        "All_Third": true,
+        "Fourth": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 55,
+      "Refineable": true,
+      "Script": "bonus3 bAutoSpell,\"NPC_WIDEBLEEDING\",(getrefine()>=9?2:1),30;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
+    },
+    "Wrapped_Mask": {
+      "Id": 12107,
+      "AegisName": "Wrapped_Mask",
+      "Name": "Wrapped Mask",
+      "Type": "Usable",
+      "Buy": 10000,
+      "Weight": 200,
+      "Flags": {
+        "BuyingStore": true,
+        "Container": true
+      },
+      "Script": "getgroupitem(IG_Mask);\n",
+      "source": "item_db_usable.yml",
+      "npcSell": 5000,
+      "category": "zeny"
+    },
+    "Gold_Scaraba_Card": {
+      "Id": 4508,
+      "AegisName": "Gold_Scaraba_Card",
+      "Name": "Gold Scaraba Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bBaseAtk,20;\nbonus bMaxHPrate,-1;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Gold_Q_Scaraba_Card": {
+      "Id": 4509,
+      "AegisName": "Gold_Q_Scaraba_Card",
+      "Name": "Gold Queen Scaraba Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bInt,3;\nbonus2 bSubRace,RC_Insect,10;\nif (getrefine()>=9) {\n   bonus2 bSubRace,RC_Insect,5;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Bearopy": {
+      "Id": 11620,
+      "AegisName": "Bearopy",
+      "Name": "Bear Rope",
+      "Type": "Healing",
+      "Buy": 420,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_usable.yml",
+      "npcSell": 210,
+      "category": "zeny"
+    },
+    "Chonchon_Doll_HQ": {
+      "Id": 25617,
+      "AegisName": "Chonchon_Doll_HQ",
+      "Name": "Fine Chonchon Doll",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Colorful_T_Bear_Card": {
+      "Id": 27286,
+      "AegisName": "Colorful_T_Bear_Card",
+      "Name": "Colorful Teddy Bear Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bMatk,5;\nbonus2 bMagicAddSize,Size_Large,15;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Gothic_China_Doll": {
+      "Id": 25618,
+      "AegisName": "Gothic_China_Doll",
+      "Name": "Gothic Porcelain Doll",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Fragment_Of_Soul_Card": {
+      "Id": 27289,
+      "AegisName": "Fragment_Of_Soul_Card",
+      "Name": "Soul Fragment Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bMatk,5;\nbonus2 bMagicAddSize,Size_Medium,15;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "NasariansSoulstone": {
+      "Id": 25615,
+      "AegisName": "NasariansSoulstone",
+      "Name": "Nasarin's Soul Stone",
+      "Type": "Etc",
+      "Buy": 440,
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 220,
+      "category": "zeny"
+    },
+    "Survival_Rod2_": {
+      "Id": 1620,
+      "AegisName": "Survival_Rod2_",
+      "Name": "Survivor's Rod (Int)",
+      "Type": "Weapon",
+      "SubType": "Staff",
+      "Buy": 85000,
+      "Weight": 1000,
+      "Attack": 50,
+      "MagicAttack": 120,
+      "Range": 1,
+      "Slots": 1,
+      "Jobs": {
+        "Acolyte": true,
+        "Mage": true,
+        "Monk": true,
+        "Priest": true,
+        "Sage": true,
+        "SoulLinker": true,
+        "Wizard": true
+      },
+      "Locations": {
+        "Right_Hand": true
+      },
+      "WeaponLevel": 3,
+      "EquipLevelMin": 24,
+      "Refineable": true,
+      "Script": "bonus bInt,3;\nbonus bMaxHP,400;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 42500,
+      "category": "equipment"
+    },
+    "Green_Bearopy": {
+      "Id": 25616,
+      "AegisName": "Green_Bearopy",
+      "Name": "Green Bear Rope",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Clay_Doll": {
+      "Id": 25619,
+      "AegisName": "Clay_Doll",
+      "Name": "Clay Doll",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Shining_T_Bear_Card": {
+      "Id": 27287,
+      "AegisName": "Shining_T_Bear_Card",
+      "Name": "Shiny Teddy Bear Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bUseSPrate,10;\nbonus2 bMagicAtkEle,Ele_Holy,(3*getrefine());\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Token_Of_Bigstone": {
+      "Id": 25638,
+      "AegisName": "Token_Of_Bigstone",
+      "Name": "Megalithic Token",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Weak_Worm": {
+      "Id": 25642,
+      "AegisName": "Weak_Worm",
+      "Name": "Vulnerable Worm",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Ancient_Trijoint_Card": {
+      "Id": 27291,
+      "AegisName": "Ancient_Trijoint_Card",
+      "Name": "Ancient Tri Joint Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bBaseAtk,30;\nbonus bMaxHPrate,-1;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Shooting_Stone": {
+      "Id": 25636,
+      "AegisName": "Shooting_Stone",
+      "Name": "Shooting Stone",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Hunter_Bow": {
+      "Id": 1718,
+      "AegisName": "Hunter_Bow",
+      "Name": "Hunter Bow",
+      "Type": "Weapon",
+      "SubType": "Bow",
+      "Buy": 64000,
+      "Weight": 1500,
+      "Attack": 125,
+      "Range": 5,
+      "Jobs": {
+        "Hunter": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 3,
+      "EquipLevelMin": 33,
+      "Refineable": true,
+      "source": "item_db_equip.yml",
+      "npcSell": 32000,
+      "category": "equipment"
+    },
+    "Token_Of_Wootan": {
+      "Id": 25633,
+      "AegisName": "Token_Of_Wootan",
+      "Name": "Wootan's Token",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Ancient_W_Shooter_Card": {
+      "Id": 27296,
+      "AegisName": "Ancient_W_Shooter_Card",
+      "Name": "Ancient Wootan Shooter Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@dex = readparam(bDex);\n.@val = .@dex/10;\nif (.@val) {\n   bonus bAspdRate,.@val;\nbonus2 bWeaponDamageRate,W_BOW,.@val;\nif (.@dex >= 120) {\n   bonus bBaseAtk,40;\n} }\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Pot_Stone": {
+      "Id": 25640,
+      "AegisName": "Pot_Stone",
+      "Name": "Potted Stone",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Ancient_Megalith_Card": {
+      "Id": 27293,
+      "AegisName": "Ancient_Megalith_Card",
+      "Name": "Ancient Megalith Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bMatk,30;\nbonus bMaxSPrate,-1;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Hair_Leaf": {
+      "Id": 25637,
+      "AegisName": "Hair_Leaf",
+      "Name": "Leaf-like Hair",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Ancient_S_Shooter_Card": {
+      "Id": 27295,
+      "AegisName": "Ancient_S_Shooter_Card",
+      "Name": "Ancient Stone Shooter Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@luk = readparam(bLuk);\n.@crit = .@luk/10;\nbonus bAspdRate,.@crit;\nif (.@luk >= 120) {\n   .@crit += 5;\n}\nbonus bCritAtkRate,.@crit;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Hard_Mud": {
+      "Id": 25641,
+      "AegisName": "Hard_Mud",
+      "Name": "Hard Mud",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Ancient_Sta_Golem_Card": {
+      "Id": 27292,
+      "AegisName": "Ancient_Sta_Golem_Card",
+      "Name": "Ancient Stalactic Golem Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@vit = readparam(bVit);\n.@val = .@vit/10;\nif (.@val) {\n   bonus bAspdRate,.@val;\nbonus bMaxHP,(150*.@val);\nif (.@vit >= 120) {\n   bonus bDelayrate,-3;\n} }\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Wootan_F_Fur": {
+      "Id": 25635,
+      "AegisName": "Wootan_F_Fur",
+      "Name": "Wootan Warrior's Fur",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Ancient_W_Fighter_Card": {
+      "Id": 27297,
+      "AegisName": "Ancient_W_Fighter_Card",
+      "Name": "Ancient Wootan Fighter Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bCritical,5;\nbonus bCritAtkRate,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Fragment_Of_Rock": {
+      "Id": 25639,
+      "AegisName": "Fragment_Of_Rock",
+      "Name": "Fragment of Rock",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Goibne's_Armor": {
+      "Id": 2354,
+      "AegisName": "Goibne's_Armor",
+      "Name": "Goibne's Armor",
+      "Type": "Armor",
+      "Buy": 50000,
+      "Weight": 3500,
+      "Defense": 58,
+      "Jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "Locations": {
+        "Armor": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 54,
+      "Refineable": true,
+      "Script": "bonus bVit,2;\nbonus bMaxHPrate,10;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 25000,
+      "category": "equipment"
+    },
+    "Goibne's_Shoulder_Arms": {
+      "Id": 2520,
+      "AegisName": "Goibne's_Shoulder_Arms",
+      "Name": "Goibne's Spaulders",
+      "Type": "Armor",
+      "Buy": 30000,
+      "Weight": 700,
+      "Defense": 11,
+      "Jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "Locations": {
+        "Garment": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 54,
+      "Refineable": true,
+      "Script": "bonus bLongAtkDef,10;\nbonus bMdef,2;\nbonus bVit,1;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 15000,
+      "category": "equipment"
+    },
+    "Ancient_Tao_Gunka_Card": {
+      "Id": 27294,
+      "AegisName": "Ancient_Tao_Gunka_Card",
+      "Name": "Ancient Tao Gunka Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@val = 30;\nif (getrefine() >= 10) {\n   .@val += 20;\n}\nbonus2 bIgnoreDefClassRate,Class_Boss,.@val;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Wootan_D_S_Piece": {
+      "Id": 25634,
+      "AegisName": "Wootan_D_S_Piece",
+      "Name": "Wootan Defender's Shield Piece",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "Goibne's_Combat_Boots": {
+      "Id": 2419,
+      "AegisName": "Goibne's_Combat_Boots",
+      "Name": "Goibne's Greaves",
+      "Type": "Armor",
+      "Buy": 30000,
+      "Weight": 700,
+      "Defense": 13,
+      "Jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "Locations": {
+        "Shoes": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 54,
+      "Refineable": true,
+      "Script": "bonus bMdef,3;\nbonus bMaxHPrate,5;\nbonus bMaxSPrate,5;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 15000,
+      "category": "equipment"
+    },
+    "Goibne's_Helmet": {
+      "Id": 5128,
+      "AegisName": "Goibne's_Helmet",
+      "Name": "Goibne's Helm",
+      "Type": "Armor",
+      "Buy": 30000,
+      "Weight": 500,
+      "Defense": 10,
+      "Jobs": {
+        "All": true,
+        "Novice": false,
+        "SuperNovice": false
+      },
+      "Locations": {
+        "Head_Top": true
+      },
+      "ArmorLevel": 1,
+      "EquipLevelMin": 54,
+      "Refineable": true,
+      "View": 258,
+      "Script": "bonus bVit,3;\nbonus bMdef,3;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 15000,
+      "category": "equipment"
+    },
+    "Ancient_W_Deffend_Card": {
+      "Id": 27298,
+      "AegisName": "Ancient_W_Deffend_Card",
+      "Name": "Ancient Wootan Defender Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@val = 30;\nif (getrefine() >= 10) {\n   .@val += 20;\n}\nbonus2 bSubClass,Class_Boss,.@val;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Velum_CrossBow": {
+      "Id": 18114,
+      "AegisName": "Velum_CrossBow",
+      "Name": "Vellum CrossBow",
+      "Type": "Weapon",
+      "SubType": "Bow",
+      "Buy": 20,
+      "Weight": 1100,
+      "Attack": 110,
+      "Range": 5,
+      "Jobs": {
+        "Archer": true,
+        "BardDancer": true,
+        "Hunter": true,
+        "Rogue": true,
+        "Thief": true
+      },
+      "Locations": {
+        "Both_Hand": true
+      },
+      "WeaponLevel": 4,
+      "EquipLevelMin": 95,
+      "Refineable": true,
+      "Script": ".@r = getrefine();\nbonus2 bAddRace,RC_Player_Human,30+.@r;\nbonus2 bAddRace,RC_Player_Doram,30+.@r;\nbonus2 bIgnoreDefRaceRate,RC_Player_Human,30;\nbonus2 bIgnoreDefRaceRate,RC_Player_Doram,30;\n",
+      "source": "item_db_equip.yml",
+      "npcSell": 10,
+      "category": "equipment"
     }
   },
   "recoveryGroup": [

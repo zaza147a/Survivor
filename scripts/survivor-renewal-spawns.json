@@ -7702,6 +7702,13 @@
             "spawnType": "monster",
             "count": 17,
             "respawnMinMs": 0
+          },
+          {
+            "id": 3758,
+            "name": "Angry Moonlight Flower",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
           }
         ]
       }
@@ -7868,6 +7875,13 @@
             "spawnType": "monster",
             "count": 20,
             "respawnMinMs": 0
+          },
+          {
+            "id": 3757,
+            "name": "Dracula of Rage",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
           }
         ]
       }
@@ -7894,6 +7908,13 @@
             "name": "Elite Buffalo Bandit",
             "spawnType": "monster",
             "count": 30,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3741,
+            "name": "Spider Chariot",
+            "spawnType": "boss_monster",
+            "count": 1,
             "respawnMinMs": 0
           }
         ]
@@ -9220,6 +9241,41 @@
             "spawnType": "boss_monster",
             "count": 1,
             "respawnMinMs": 0
+          },
+          {
+            "id": 1646,
+            "name": "Lord Knight Seyren",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1647,
+            "name": "Assassin Cross Eremes",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1648,
+            "name": "Whitesmith Howard",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1650,
+            "name": "Sniper Cecil",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1651,
+            "name": "High Wizard Kathryne",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
           }
         ],
         "lhz_dun04": [
@@ -9242,6 +9298,55 @@
             "name": "Chen",
             "spawnType": "monster",
             "count": 42,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 2235,
+            "name": "Paladin Randel",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 2236,
+            "name": "Creator Flamel",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 2237,
+            "name": "Professor Celia",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 2238,
+            "name": "Champion Chen",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 2239,
+            "name": "Stalker Gertie",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 2240,
+            "name": "Clown Alphoccio",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 2241,
+            "name": "Gypsy Trentini",
+            "spawnType": "boss_monster",
+            "count": 1,
             "respawnMinMs": 0
           }
         ]
@@ -9329,6 +9434,13 @@
             "name": "Gazeti",
             "spawnType": "monster",
             "count": 42,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1779,
+            "name": "Ktullanux",
+            "spawnType": "boss_monster",
+            "count": 1,
             "respawnMinMs": 0
           }
         ]
@@ -9729,6 +9841,13 @@
             "name": "Lude",
             "spawnType": "monster",
             "count": 20,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1373,
+            "name": "Lord of the Dead",
+            "spawnType": "boss_monster",
+            "count": 1,
             "respawnMinMs": 0
           }
         ]
@@ -10691,6 +10810,13 @@
             "spawnType": "monster",
             "count": 20,
             "respawnMinMs": 0
+          },
+          {
+            "id": 3796,
+            "name": "Awakened Ktullanux",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
           }
         ]
       }
@@ -11162,6 +11288,13 @@
             "spawnType": "monster",
             "count": 30,
             "respawnMinMs": 0
+          },
+          {
+            "id": 21395,
+            "name": "Silent Maya",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
           }
         ]
       }
@@ -11242,6 +11375,97 @@
             "count": 3,
             "respawnMinMs": 0,
             "wave": true
+          },
+          {
+            "id": 3220,
+            "name": "Guillotine Cross Eremes",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3221,
+            "name": "Arch Bishop Margaretha",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3222,
+            "name": "Ranger Cecil",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3223,
+            "name": "Mechanic Howard",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3224,
+            "name": "Warlock Kathryne",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3225,
+            "name": "Rune Knight Seyren",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3240,
+            "name": "Royal Guard Randel",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3241,
+            "name": "Genetic Flamel",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3242,
+            "name": "Sorcerer Celia",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3243,
+            "name": "Sura Chen",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3244,
+            "name": "Shadow Chaser Gertie",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3245,
+            "name": "Minstrel Alphoccio",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3246,
+            "name": "Wanderer Trentini",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
           }
         ]
       }
@@ -11429,6 +11653,482 @@
             "name": "紫樹精",
             "spawnType": "monster",
             "count": 90,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "lasagna": {
+      "maps": {
+        "lasa_fild01": [
+          {
+            "id": 3495,
+            "name": "Eggring",
+            "spawnType": "monster",
+            "count": 80,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3496,
+            "name": "Leaf Lunatic",
+            "spawnType": "monster",
+            "count": 110,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3497,
+            "name": "Grass Fabre",
+            "spawnType": "monster",
+            "count": 110,
+            "respawnMinMs": 0
+          }
+        ],
+        "lasa_fild02": [
+          {
+            "id": 3498,
+            "name": "Wild Hornet",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3499,
+            "name": "Sweet Roda Frog",
+            "spawnType": "monster",
+            "count": 100,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3500,
+            "name": "Hunter Desert Wolf",
+            "spawnType": "monster",
+            "count": 100,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3502,
+            "name": "Scout Basilisk",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "lasa_nest": {
+      "maps": {
+        "lasa_dun01": [
+          {
+            "id": 3501,
+            "name": "Trans Spore",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3502,
+            "name": "Scout Basilisk",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3505,
+            "name": "Big Eggring",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ],
+        "lasa_dun02": [
+          {
+            "id": 3503,
+            "name": "Combat Basilisk",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3506,
+            "name": "Jungle Madragora",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 0
+          }
+        ],
+        "lasa_dun03": [
+          {
+            "id": 3504,
+            "name": "Combat Basilisk",
+            "spawnType": "monster",
+            "count": 110,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3507,
+            "name": "Fruits Pom Spider",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "prt_q": {
+      "maps": {
+        "prt_q": [
+          {
+            "id": 1036,
+            "name": "Ghoul",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1035,
+            "name": "Hunter Fly",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3452,
+            "name": "Zombie Guard",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3451,
+            "name": "Immotal Corps",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 3490,
+            "name": "Immortal Commander",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "dic_dun03": {
+      "maps": {
+        "dic_dun03": [
+          {
+            "id": 2161,
+            "name": "Gold One-Horn Scaraba",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 0,
+            "wave": true
+          },
+          {
+            "id": 2162,
+            "name": "Gold Two-Horn Scaraba",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 0,
+            "wave": true
+          },
+          {
+            "id": 2163,
+            "name": "Gold Antler Scaraba",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 0,
+            "wave": true
+          },
+          {
+            "id": 2164,
+            "name": "Gold Rake Scaraba",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 0,
+            "wave": true
+          },
+          {
+            "id": 2165,
+            "name": "Gold Queen Scaraba",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "ein_d02_i": {
+      "maps": {
+        "ein_d02_i": [
+          {
+            "id": 20259,
+            "name": "Blue Teddy Bear",
+            "spawnType": "monster",
+            "count": 25,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20262,
+            "name": "Soul Fragment",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20255,
+            "name": "Red Teddy Bear",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20258,
+            "name": "White Teddy Bear",
+            "spawnType": "monster",
+            "count": 25,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20256,
+            "name": "Yellow Teddy Bear",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20257,
+            "name": "Green Teddy Bear",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20260,
+            "name": "Shining Teddy Bear",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "com_d02_i": {
+      "maps": {
+        "com_d02_i": [
+          {
+            "id": 20270,
+            "name": "Ancient Tri Joint",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20275,
+            "name": "Ancient Wootan Shooter",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20272,
+            "name": "Ancient Megalith",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20274,
+            "name": "Ancient Stone Shooter",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20271,
+            "name": "Ancient Stalactic Golem",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20276,
+            "name": "Ancient Wootan Fighter",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20273,
+            "name": "Ancient Tao Gunka",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 20277,
+            "name": "Ancient Wootan Defender",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "gld_dun01_2": {
+      "maps": {
+        "gld_dun01_2": [
+          {
+            "id": 1290,
+            "name": "Skeleton General",
+            "spawnType": "monster",
+            "count": 62,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1309,
+            "name": "Gajomart",
+            "spawnType": "monster",
+            "count": 24,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1301,
+            "name": "Am Mut",
+            "spawnType": "monster",
+            "count": 18,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1115,
+            "name": "Eddga",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "gld_dun02_2": {
+      "maps": {
+        "gld_dun02_2": [
+          {
+            "id": 1289,
+            "name": "Maya Purple",
+            "spawnType": "monster",
+            "count": 3,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1294,
+            "name": "Killer Mantis",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 2133,
+            "name": "Angra Mantis",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1147,
+            "name": "Maya",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "gld_dun03_2": {
+      "maps": {
+        "gld_dun03_2": [
+          {
+            "id": 1296,
+            "name": "Kobold Leader",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 2286,
+            "name": "Dark Mace Kobold",
+            "spawnType": "monster",
+            "count": 34,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 2285,
+            "name": "Dark Hammer Kobold",
+            "spawnType": "monster",
+            "count": 34,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 2287,
+            "name": "Dark Kobold Archer",
+            "spawnType": "monster",
+            "count": 34,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 2284,
+            "name": "Dark Axe Kobold",
+            "spawnType": "monster",
+            "count": 19,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1785,
+            "name": "Atroce",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "gld_dun04_2": {
+      "maps": {
+        "gld_dun04_2": [
+          {
+            "id": 1302,
+            "name": "Dark Illusion",
+            "spawnType": "monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 2283,
+            "name": "Dark Priest",
+            "spawnType": "monster",
+            "count": 17,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 2282,
+            "name": "Dark Frame",
+            "spawnType": "monster",
+            "count": 17,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 2281,
+            "name": "Dark Shadow",
+            "spawnType": "monster",
+            "count": 51,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 1272,
+            "name": "Dark Lord",
+            "spawnType": "boss_monster",
+            "count": 1,
             "respawnMinMs": 0
           }
         ]
@@ -12619,6 +13319,58 @@
     "mjo_wst01": {
       "name": "妙勒尼廢礦區",
       "source": "https://www.divine-pride.net/database/map/mjo_wst01"
+    },
+    "lasa_fild01": {
+      "name": "羅札納原野 01",
+      "source": "https://www.divine-pride.net/database/map/lasa_fild01"
+    },
+    "lasa_fild02": {
+      "name": "羅札納原野 02",
+      "source": "https://www.divine-pride.net/database/map/lasa_fild02"
+    },
+    "lasa_dun01": {
+      "name": "龍巢穴 1F",
+      "source": "https://www.divine-pride.net/database/map/lasa_dun01"
+    },
+    "lasa_dun02": {
+      "name": "龍巢穴 2F",
+      "source": "https://www.divine-pride.net/database/map/lasa_dun02"
+    },
+    "lasa_dun03": {
+      "name": "龍巢穴 3F",
+      "source": "https://www.divine-pride.net/database/map/lasa_dun03"
+    },
+    "prt_q": {
+      "name": "被入侵的普隆德拉",
+      "source": "https://www.divine-pride.net/database/map/prt_q"
+    },
+    "dic_dun03": {
+      "name": "黃金斯卡勒伯洞穴",
+      "source": "https://www.divine-pride.net/database/map/dic_dun03"
+    },
+    "ein_d02_i": {
+      "name": "幻影泰迪熊",
+      "source": "https://www.divine-pride.net/database/map/ein_d02_i"
+    },
+    "com_d02_i": {
+      "name": "幻影盧安達",
+      "source": "https://www.divine-pride.net/database/map/com_d02_i"
+    },
+    "gld_dun01_2": {
+      "name": "公會地下城 01 分區",
+      "source": "https://www.divine-pride.net/database/map/gld_dun01_2"
+    },
+    "gld_dun02_2": {
+      "name": "公會地下城 02 分區",
+      "source": "https://www.divine-pride.net/database/map/gld_dun02_2"
+    },
+    "gld_dun03_2": {
+      "name": "公會地下城 03 分區",
+      "source": "https://www.divine-pride.net/database/map/gld_dun03_2"
+    },
+    "gld_dun04_2": {
+      "name": "公會地下城 04 分區",
+      "source": "https://www.divine-pride.net/database/map/gld_dun04_2"
     }
   }
 }

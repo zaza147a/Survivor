@@ -203,7 +203,12 @@
     "beelzebub_"
   ],
   "lhz_dun03": [
-    "b_magaleta"
+    "b_magaleta",
+    "b_seyren",
+    "b_eremes",
+    "b_harword",
+    "b_shecil",
+    "b_katrinn"
   ],
   "tur_d03_i": [
     "ill_turtle_general"
@@ -213,5 +218,75 @@
   ],
   "iz_d04_i": [
     "ill_abysmal_witch"
+  ],
+  "niflheim": [
+    "lord_of_death"
+  ],
+  "ice_dun03": [
+    "ktullanux"
+  ],
+  "pay_d03_i": [
+    "ill_moonlight"
+  ],
+  "ice_d03_i": [
+    "ill_ktullanux"
+  ],
+  "gef_d01_i": [
+    "ill_dracula"
+  ],
+  "ant_d02_i": [
+    "ill_maya"
+  ],
+  "rockmi1": [
+    "mechaspider"
+  ],
+  "lhz_dun04": [
+    "b_randel",
+    "b_flamel",
+    "b_celia",
+    "b_chen",
+    "b_gertie",
+    "b_alphoccio",
+    "b_trentini"
+  ],
+  "lhz_dun_n": [
+    "v_b_eremes",
+    "v_b_magaleta",
+    "v_b_shecil",
+    "v_b_harword",
+    "v_b_katrinn",
+    "v_b_seyren",
+    "v_b_randel",
+    "v_b_flamel",
+    "v_b_celia",
+    "v_b_chen",
+    "v_b_gertie",
+    "v_b_alphoccio",
+    "v_b_trentini"
+  ],
+  "lasa_dun01": [
+    "dr_big_eggring"
+  ],
+  "dic_dun03": [
+    "i_queen_scaraba"
+  ],
+  "ein_d02_i": [
+    "ill_teddy_bear_s"
+  ],
+  "com_d02_i": [
+    "ill_tao_gunka",
+    "ill_wootan_defender"
+  ],
+  "gld_dun01_2": [
+    "eddga"
+  ],
+  "gld_dun02_2": [
+    "maya"
+  ],
+  "gld_dun03_2": [
+    "atroce"
+  ],
+  "gld_dun04_2": [
+    "dark_lord"
   ]
 }

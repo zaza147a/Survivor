@@ -99,6 +99,17 @@
     "element": "Poison",
     "duration": 0,
     "length": 0
+   },
+   "10": {
+    "name": "毒屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Poison",
+    "duration": 0,
+    "length": 0
    }
   },
   "NPC_DARKTHUNDER": {
@@ -109,6 +120,17 @@
     "range": 9,
     "area": 0,
     "hits": 12,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
+   },
+   "3": {
+    "name": "暗黑雷鳴術",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 5,
     "element": "Dark",
     "duration": 0,
     "length": 0
@@ -133,6 +155,17 @@
     "range": 9,
     "area": 0,
     "hits": 3,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
+   },
+   "1": {
+    "name": "暗黑聖靈召喚",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 0,
+    "hits": 1,
     "element": "Dark",
     "duration": 0,
     "length": 0
@@ -382,6 +415,17 @@
     "element": "Wind",
     "duration": 0,
     "length": 0
+   },
+   "10": {
+    "name": "風屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Wind",
+    "duration": 0,
+    "length": 0
    }
   },
   "AC_CHARGEARROW": {
@@ -445,6 +489,17 @@
     "element": "Earth",
     "duration": 100,
     "length": 0
+   },
+   "20": {
+    "name": "崩裂術",
+    "kind": "magic",
+    "self": false,
+    "range": 9,
+    "area": 2,
+    "hits": 5,
+    "element": "Earth",
+    "duration": 100,
+    "length": 0
    }
   },
   "NPC_CRITICALWOUND": {
@@ -471,6 +526,28 @@
     "length": 0
    },
    "4": {
+    "name": "致命傷口",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   },
+   "1": {
+    "name": "致命傷口",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   },
+   "5": {
     "name": "致命傷口",
     "kind": "weapon",
     "self": false,
@@ -547,6 +624,17 @@
   },
   "RG_INTIMIDATE": {
    "10": {
+    "name": "脅持",
+    "kind": "weapon",
+    "self": false,
+    "range": 1,
+    "area": 0,
+    "hits": 1,
+    "element": "Weapon",
+    "duration": 0,
+    "length": 0
+   },
+   "1": {
     "name": "脅持",
     "kind": "weapon",
     "self": false,
@@ -647,6 +735,17 @@
     "element": "Holy",
     "duration": 0,
     "length": 0
+   },
+   "5": {
+    "name": "聖屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Holy",
+    "duration": 0,
+    "length": 0
    }
   },
   "CR_HOLYCROSS": {
@@ -675,6 +774,17 @@
     "length": 0
    },
    "10": {
+    "name": "暗屬性攻擊",
+    "kind": "weapon",
+    "self": false,
+    "range": 7,
+    "area": 0,
+    "hits": 1,
+    "element": "Dark",
+    "duration": 0,
+    "length": 0
+   },
+   "5": {
     "name": "暗屬性攻擊",
     "kind": "weapon",
     "self": false,
@@ -754,6 +864,17 @@
     "self": true,
     "range": 0,
     "area": 13,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   },
+   "1": {
+    "name": "吸血之觸",
+    "kind": "weapon",
+    "self": true,
+    "range": 0,
+    "area": 5,
     "hits": 1,
     "element": "Neutral",
     "duration": 0,
@@ -845,6 +966,17 @@
     "element": "Poison",
     "duration": 0,
     "length": 14
+   },
+   "1": {
+    "name": "酸性吐息",
+    "kind": "weapon",
+    "self": false,
+    "range": 6,
+    "area": 3,
+    "hits": 1,
+    "element": "Poison",
+    "duration": 0,
+    "length": 14
    }
   },
   "NPC_ICEBREATH2": {
@@ -871,10 +1003,32 @@
     "element": "Water",
     "duration": 0,
     "length": 0
+   },
+   "10": {
+    "name": "霜凍之術",
+    "kind": "magic",
+    "self": true,
+    "range": 0,
+    "area": 3,
+    "hits": 1,
+    "element": "Water",
+    "duration": 0,
+    "length": 0
    }
   },
   "NPC_HELLJUDGEMENT2": {
    "5": {
+    "name": "地獄審判",
+    "kind": "weapon",
+    "self": true,
+    "range": 0,
+    "area": 14,
+    "hits": 1,
+    "element": "Neutral",
+    "duration": 0,
+    "length": 0
+   },
+   "2": {
     "name": "地獄審判",
     "kind": "weapon",
     "self": true,
