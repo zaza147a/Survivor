@@ -3655,7 +3655,8 @@ function verifyIncomingHp(){
       far?ranged++:melee++;
       assert.equal(q.survivorMonsterRange(enemy),12+32*m.AttackRange,id);
       assert.equal(q.survivorMonsterInterval(game,enemy),m.AttackDelay/1000,id);
-      const raw=m.Str+m.Level+Math.max(Math.floor(m.Attack*80/100),Math.floor(m.Attack*120/100)-1);
+      // D-site bounds include status ATK and preserve rounding unavailable in the scalar.
+      const raw=m.DivineAttack?m.DivineAttack[1]-1:m.Str+m.Level+Math.max(Math.floor(m.Attack*80/100),Math.floor(m.Attack*120/100)-1);
       for(const [seconds,scale] of [[0,.5],[300,.85],[600,1.2]]){
         q.survivorApplyMonsterSpawnStats({time:seconds,scriptSecs:()=>seconds,mobHp:1,mobDmg:1,
           script:{survivorExpeditionVersion:1,survivorSourcePlan:{final:{id:"amon_ra"}}}},enemy);
@@ -3672,7 +3673,7 @@ function verifyIncomingHp(){
   }finally{
     for(const id of fixtures)delete q.survivorMonsterMapping[id];
   }
-  assert.equal(melee+ranged+passive,507);
+  assert.equal(melee+ranged+passive,524);
   assert.ok(melee>0&&ranged>0);
   console.log("ORDINARY_HP_OK",{melee,ranged,passive});
   game.survivorEnergyCoatUntil=0;
@@ -3761,7 +3762,8 @@ function verifySourceSchedule(game,map){
     const mob=q.survivorOriginalMonster(enemy);
     const growth=(50+70*(game.time/600))/100;
     assert.equal(enemy.hp,Math.max(1,Math.round(mob.Hp*game.mobHp*growth*(enemy.elite?5:1))),tag);
-    const atk=mob.Level+mob.Str+Math.floor((Math.floor(mob.Attack*.8)+Math.floor(mob.Attack*1.2))/2);
+    const atk=mob.DivineAttack?Math.floor((mob.DivineAttack[0]+mob.DivineAttack[1])/2)
+      :mob.Level+mob.Str+Math.floor((Math.floor(mob.Attack*.8)+Math.floor(mob.Attack*1.2))/2);
     assert.equal(enemy.damage,Math.max(1,Math.round(atk*game.mobDmg*growth)),tag);
     assert.equal(q.survivorMonsterMoveSpeed(enemy,game.time),[6,10].includes(mob.Ai)?0:32000/mob.WalkSpeed,tag);
     seen.add(id);
