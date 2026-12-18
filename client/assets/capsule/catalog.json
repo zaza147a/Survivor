@@ -479,5 +479,15 @@
     "resource": "recovery_ring_lt",
     "item": "7964f68aec97ef88dfa177b2157920e08b06e8078701fc2c215271ce67b02323",
     "collection": "379a2ca99a6f338a62205fc0a82765325b483a9611afa7ecc63e26f5f6e5a23b"
+  },
+  "470086": {
+    "resource": "prayer-boots-470086",
+    "item": "596abd68394fa881fcbe47c07035dd9341e6f8ff2272fc73e0e009e3b5867eb3",
+    "collection": "147519fdd540c8059cb59cdab59cd5dc5e133b30f57c5c48ca66491ac6c7d8b6"
+  },
+  "470341": {
+    "resource": "prayer-boots-470341",
+    "item": "3e11cce1ee68578e323cd88dbe577dc4defb0e0841d717e6133ce79a82c31e2c",
+    "collection": "cb64c6fc33f79cb128ddd8375b776164fee0d7465a39523d75d5797af84bffa5"
   }
 }
