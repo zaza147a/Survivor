@@ -17,7 +17,7 @@ async function capeProbe(){
   const src=readFileSync(path,"utf8")
    .replace("if(anim)game.addFx(anim);return;", "if(anim){anim.capeKey=fx;game.addFx(anim)}return;")
    .replace('const effect = xt("str_thunderstorm", x, y, .7, 0);','$&if(effect)effect.capeKey="str_thunderstorm";');
-  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
+  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
  });
  await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
  await p.waitForSelector("#survivor-preview-panel",{timeout:90000});
@@ -50,6 +50,7 @@ async function capeProbe(){
   }
  }
  p.on('console',m=>{if(m.type()==='error')console.log('PRACTICE_ERROR',m.text().slice(0,300))});
+ assert.deepEqual(await p.evaluate(()=>window.checkDigits()),[4,'999','1K','12.3K','1M','2.3M','1000M','1B','1T','1Qa','1Qi']);
  await p.evaluate(()=>window.practice());
  const panel=p.locator("#dummy-settings");
  await panel.locator("[name=Element]").selectOption("Fire");

@@ -1526,7 +1526,7 @@ function survivorHitNumber(game,enemy,hit,amount,lift,color,size,crit){
   state.sum+=amount;
   const x=enemy.x,y=enemy.y;
   const draw=()=>{
-    const digit=game.addNumber(amount,x,y,lift+18*(index%3),0xffffff,1.45,crit);
+    const digit=game.addNumber(amount,x,y,lift+34*(index%3),0xffffff,1.45,crit);
     if(digit){digit.straight=true;digit.vx=0;digit.duration=530}
     return digit;
   };
@@ -1537,7 +1537,7 @@ function survivorHitNumber(game,enemy,hit,amount,lift,color,size,crit){
   return digit;
 }
 function survivorGoldNumber(game,total,x,y,lift){
-  const gold=game.addNumber(total,x,y,lift+78,0xffd329,1.95,false);
+  const gold=game.addNumber(total,x,y,lift+114,0xffd329,1.95,false);
   if(gold){gold.straight=true;gold.vx=0;gold.duration=850}
 }
 // Split only the primary floating number, after actual damage modifiers.
@@ -1557,7 +1557,7 @@ function survivorDisplaySplitHit(game, count, apply) {
     const positioned=args.length>=3&&parts.length>1;
     const drawPart=(n,i)=>{
       if(!positioned)return original.call(game,n,...args);
-      const digit=original.call(game,n,args[0],args[1],args[2]+18*(i%3),0xffffff,1.45,i===0&&args[5]);
+      const digit=original.call(game,n,args[0],args[1],args[2]+34*(i%3),0xffffff,1.45,i===0&&args[5]);
       if(digit){digit.straight=true;digit.vx=0;digit.duration=490}
       return digit;
     };

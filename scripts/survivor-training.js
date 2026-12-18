@@ -86,7 +86,10 @@ async function coffeeEnterTraining(c,target){
    const controls=coffeeElement("div");controls.style.cssText="display:flex;justify-content:center;gap:6px;margin-top:5px;flex-wrap:wrap";
    const details=coffeeElement("details");room.parts=coffeeElement("div");details.append(coffeeElement("summary","技能傷害明細"),room.parts);
    controls.append(coffeeButton("設定木樁",()=>survivorDummyDialog(c,room)),coffeeButton("重測",()=>survivorDummyStart(room,room.target)),coffeeButton("離開",exit));
-   hud.append(room.info,room.meter,controls,details);
+   const full=document.createElement("input"),label=document.createElement("label");
+   full.type="checkbox";label.append(full," 完整數字");
+   full.onchange=()=>{room.nextRead=0};
+   hud.append(room.info,room.meter,controls,label,details);
    survivorDummyStart(room,target);
    await room.game.world3d.whenReady();
    document.body.append(hud);room.paused=false;ve("loading");
@@ -102,7 +105,7 @@ async function coffeeEnterTraining(c,target){
        const n=[...parts.values()].reduce((a,b)=>a+b,0);total+=n;
        rows.push([src===g.basicAttack?"普通攻擊":survivorRenewal[src]?.name??we[src]?.name??src,n]);
      }
-     const fmt=n=>Math.round(n).toLocaleString("zh-TW");
+     const fmt=n=>!full.checked?survivorCompactDamage(n,true):Math.round(n).toLocaleString("zh-TW");
      room.meter.textContent=g.time.toFixed(1)+" 秒　總傷害 "+fmt(total)+"　DPS "+fmt(total/Math.max(.01,g.time));
      if(details.open)room.parts.replaceChildren(...rows.sort((a,b)=>b[1]-a[1]).map(([name,n])=>coffeeElement("div",name+"　"+fmt(n))));
    };

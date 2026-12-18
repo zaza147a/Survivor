@@ -1938,6 +1938,10 @@ function survivorCardLines(id){
     # Score only the same original card effects applied by the character stat path.
     source = replace_once(source, 'function Wl(a,e){const t=typeof a=="number"?Zt[a]:a;return t?Wu(t.bonuses.reduce((s,n)=>s+gg(n,e),0)):0}',
                           'function Wl(a,e){const id=typeof a==="number"||typeof a==="string"?a:a?.id;if(id==null)return 0;return Wu(X_({apply:stats=>survivorApplyOriginalCard(stats,id)},e))}')
+    source = replace_section(source, "function Ha(a){return a>=1e6?", "class gR{",
+                             (ROOT/"scripts/survivor-damage-display.js").read_text(encoding="utf8")+"\nfunction Ha(a){return survivorCompactDamage(a,true)}")
+    source = replace_once(source, "const l=new jP(e,t,s,n,o,i,r);",
+                          "const l=o===pM?new jP(e,t,s,n,o,i,r):new SurvivorDamageNumber(e,t,s,n,o,i*2,r);")
     source = replace_once(source, 'const C=this.addNumber(y,e.x,e.y,g,r?13215050:f?16769126:u>1?gM:u<1?yM:s.numColor??16777215,f?1.8:1.6,f);',
                           'const C=survivorDisplaySplitHit(this,survivorAccuracy?.profile.hits??1,()=>survivorHitNumber(this,e,s,y,g,r?13215050:f?16769126:u>1?gM:u<1?yM:s.numColor??16777215,f?1.8:1.6,f));')
     source = replace_once(source,
