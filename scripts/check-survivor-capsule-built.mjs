@@ -313,6 +313,30 @@ export function verifyCapsuleGear(q){
       assert.equal(fairy.affinityRates.magicAttackElement[element]- (stone.affinityRates.magicAttackElement[element]??0),20);
     console.log("FOREST_FAIRY_OK");
   }
+  {
+    const stone=combination([490704,0],[480554,0,27381]);
+    assert.equal(stone.affinityRates.magicAttackElement.holy,100);
+    assert.equal(stone.affinityRates.magicDamageClass.all,30);
+    assert.equal(stone.affinityRates.resistElement.all??0,0);
+    assert.equal(stone.affinityRates.magicDamageElement.all,20);
+    const cape=combination([420236,0],[470086,0,27321]);
+    assert.equal(cape.affinityRates.damageRace.all,40);
+    assert.equal(cape.hpRate,1);
+    const shoes=combination([470341,13],[450355,0,4456]);
+    assert.equal(shoes.affinityRates.magicDamageClass.all,70);
+    assert.equal(shoes.capsuleProcs.prayer,true);
+    for(const [cid,n] of [[4601,5],[4602,10]]){
+      const pair=combination([450355,0,cid],[470086,0,27383]);
+      assert.equal(pair.affinityRates.damageRace.all,n);
+      assert.equal(pair.cardSpecial.amdaraisPeriod,cid===4601?4:6);
+    }
+    const tan=combination([450355,13,300533]),blank=combination([450355,13]);
+    assert.equal(tan.traits.patk-blank.traits.patk,13);
+    assert.equal(tan.damageRates.atkRate-(blank.damageRates.atkRate??0),13);
+    const captain=combination([510192,0,300532]),dagger=combination([510192,0]);
+    assert.equal(captain.affinityRates.damageClass.boss-(dagger.affinityRates.damageClass?.boss??0),30);
+    console.log("EP21_CARD_PAIRS_OK");
+  }
   const ominous=combination([460114,0,27119]);
   assert.equal(ominous.affinityRates.resistRace.all,30);
   assert.equal(ominous.affinityRates.resistSize.all,25);
@@ -437,7 +461,7 @@ export function verifyCapsuleGear(q){
   for(const skill of ["MG_FIREBOLT","MG_COLDBOLT","MG_LIGHTNINGBOLT","MG_THUNDERSTORM","WZ_HEAVENDRIVE"]){
     assert.ok(q.survivorRenewal[ids[skill]]?.rank>=5,skill);
   }
-  for(const [id,card,key,kind] of [[470098,0,"hawkeye","weapon"],[470187,0,"beast","weapon"],[470187,4123,"tiger","weapon"],[470129,0,"bishop","magic"],[470095,4168,"darkLord","magic"]]){
+  for(const [id,card,key,kind] of [[470341,0,"prayer","magic"],[470098,0,"hawkeye","weapon"],[470187,0,"beast","weapon"],[470187,4123,"tiger","weapon"],[470129,0,"bishop","magic"],[470095,4168,"darkLord","magic"]]){
     const c=make();
     wear(c,id,13,card?[card]:[]);
 
@@ -445,11 +469,11 @@ export function verifyCapsuleGear(q){
       this.stats=q.K5(c);q.capsuleProcStats(this,this.stats,q.traitBonuses);
     }};
     game.recomputeStats();
-    const value=()=>({hawkeye:game.stats.dex,beast:game.stats.ext.renewalLoadout.traits.atk,
+    const value=()=>({prayer:game.stats.int,hawkeye:game.stats.dex,beast:game.stats.ext.renewalLoadout.traits.atk,
       tiger:game.stats.str,bishop:game.stats.ext.renewalLoadout.traits.matk,darkLord:game.stats.int}[key]);
     const before=value();
     q.capsuleOnHit(game,{survivorAttackKind:kind},1,()=>0);
-    assert.equal(value()-before,({hawkeye:200,beast:50,tiger:30,bishop:50,darkLord:30})[key],key);
+    assert.equal(value()-before,({prayer:150,hawkeye:200,beast:50,tiger:30,bishop:50,darkLord:30})[key],key);
     game.time=12;q.capsuleExpire(game);
     assert.equal(value(),before,key+" expired");
   }
@@ -518,7 +542,7 @@ export function verifyPrizeCombat(q,app,events,map){
       }finally{g.destroy()}
     }
   }finally{q.re.maps.set(mapKey,old)}
-  assert.equal(won,94);
+  assert.equal(won,q.baseGear.length+ltGear.length-1);
   console.log("PRIZE_COMBAT_OK",won,long?"full":"short","class locked",22222);
 }
 

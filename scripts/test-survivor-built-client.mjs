@@ -4077,7 +4077,7 @@ function verifyExpeditionFinales() {
     assert.ok(original?.Modes?.Mvp,boss.def.id);
     assert.equal(game.bossBrains.get(boss).renewalId,original.Id,boss.def.id);
     const rows=q.survivorMvpRows[original.Id].filter(row=>!row.policy.startsWith("disabled"));
-    assert.equal(rows.length>0,![21980,21996,21537,21955,21950].includes(original.Id),boss.def.id);
+    assert.equal(rows.length>0,![21980,21996,21537,21955,21950,22363,22364].includes(original.Id),boss.def.id);
     assert.ok(rows.every(r=>!["NPC_ALLHEAL","PR_SANCTUARY","PR_KYRIE","CR_AUTOGUARD","CR_REFLECTSHIELD"].includes(r.key)));
     assert.equal(rows.some(r=>r.key==="AL_HEAL"),[1190,1511,1649,1779,1874,2165,2235,2238,3741,3758,20118,20273,20277,20520,20934,21395].includes(original.Id));
     audited.add(original.Id);
