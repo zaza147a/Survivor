@@ -122,7 +122,7 @@ function itemPage(r){
  const sources=entries(db.mobs).flatMap(([k,m])=>m.drops.filter(d=>d.type===type&&String(d.key)===id).map(d=>tile('mobs',k,'Lv.'+m.lv+' · '+d.rate/100+'%')));
  return hero(r,labels[type]+' #'+id,r.slot+(r.weaponType?' · '+r.weaponType:'')+(type==='gear'?' · '+r.gearLevel+' · '+r.sockets+' 孔':''))+
  title('效果與條件')+r.desc.map(line=>'<p>'+esc(line)+'</p>').join('')+
- (r.capsule?title('取得方式')+'<p>在主城 MVP 轉蛋機選為頭獎，每抽消耗 1 顆 MVP 共通轉蛋，中獎率 0.5%。連續 149 抽未中，第 150 抽必得目前選擇的頭獎。</p>':'')+
+ (r.from?title('取得方式')+'<p>在主城 MVP 轉蛋機選擇「裝備評級與 LT 改造」，使用 '+esc(db.gear[r.from].name)+' 和 1 顆伊美樂心臟能量碎片改造。'+(r.gradable?'可評級至 A 階。':'')+'</p>':r.capsule?title('取得方式')+'<p>在主城 MVP 轉蛋機選為頭獎，每抽消耗 1 顆 MVP 共通轉蛋，中獎率 0.5%。連續 149 抽未中，第 150 抽必得目前選擇的頭獎。</p>':'')+
  (r.sealed?title('取得方式')+'<p>主城卡片回收員 · 每 200 片隨機抽 1 張封印王卡，等機率，可重複。</p>':sources.length||!r.capsule?title('掉落來源')+grid(sources):'')+'<p class="line"><a href="#guide/card">如何插卡與拆卡 →</a></p>';
 }
 function classPage(r){
@@ -190,7 +190,7 @@ const tabs=Object.keys(labels);
 const links=tabs.flatMap(t=>entries(db[t]).map(([k,r])=>{
  const group=r.region??r.slot??(t==='mobs'?el(r.element):t==='skills'?r.jobs.map(j=>db.classes[j].name):t==='classes'?(r.parent?'轉職職業':'初始職業'):'');
  const tags=t==='maps'?[r.band,...(r.finals.some(f=>f.kind==='mvp')?['有 MVP','MVP · '+r.band]:[]),group]:Array.isArray(group)?group:[group];
- const haystack=[r.name,r.capsule&&t==='gear'?'MVP 轉蛋機 自選頭獎':'',r.code,r.en,r.key,r.num,k,...tags,r.date,...Object.entries(r.sections??{}).flat(2),r.weaponType,r.gearLevel,r.race,...(r.desc??[])].join(' ').toLowerCase();
+ const haystack=[r.name,r.from?'MVP 轉蛋機 LT 改造':r.capsule&&t==='gear'?'MVP 轉蛋機 自選頭獎':'',r.code,r.en,r.key,r.num,k,...tags,r.date,...Object.entries(r.sections??{}).flat(2),r.weaponType,r.gearLevel,r.race,...(r.desc??[])].join(' ').toLowerCase();
  return {t,k,r,tags,haystack};
 }));
 function list(){

@@ -75,12 +75,12 @@ for(const id of [4480, 4494, 27210, 300200]){
   cards[id]={name:info.name,slot:slots[q.Zt[id].compound],image:"assets/"+info.image,desc:info.description,sealed:true};
 }
 // Capsule prizes have a separate source and must never create a monster drop.
-for(const {id,name,sockets} of [...baseGear,...ltGear]){
+for(const {id,name,sockets,from,gradable} of [...baseGear,...ltGear]){
   const info=manifest.items[id],entry=q.Ae[id];
   assert.ok(info&&entry&&info.description?.length,"Missing capsule record "+id);
   assert.equal(entry.cardSlots,sockets);
   gear[id]={name,slot:slots[entry.slot],sockets,gearLevel:q.survivorGearLabel(q.survivorGearCode(entry)),
-    desc:info.description,image:"assets/"+info.art,capsule:true};
+    desc:info.description,image:"assets/"+info.art,capsule:true,from,gradable};
 }
 for(const region of new Set(q.survivorRegionCandidates.map(m=>m.region))){
   assert(regions[region],region);

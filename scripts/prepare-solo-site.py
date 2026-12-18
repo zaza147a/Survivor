@@ -785,7 +785,7 @@ function survivorRenewalLoadout(character){
   const castHeal=renewalEquipmentCastHeal(originalItems);
   const growth=renewalJobGrowth(character,survivorHpGrowth);
   const upperRanks=character.upperJob?inheritedSkills(character,survivorHighTree(character)):undefined;
-  const prizeFx=capsuleGearEffects({...character,capsuleRanks:upperRanks,capsuleShadow:upperRanks?.ro_sc_autoshadowspell,capsuleGarment2:equipped.some(({slot,inst})=>slot==="garment"&&survivorOriginalEquipment[inst.itemId]?.ArmorLevel===2)},equipped,growth.traits);
+  const prizeFx=capsuleGearEffects({...character,traits:traitAllocation(character).values,capsuleRanks:upperRanks,capsuleShadow:upperRanks?.ro_sc_autoshadowspell,capsuleGarment2:equipped.some(({slot,inst})=>slot==="garment"&&survivorOriginalEquipment[inst.itemId]?.ArmorLevel===2)},equipped,growth.traits);
   const traits=traitBonuses(character,growth.traits);
   capsuleMerge(traits,prizeFx.special);
   traits.crate+=cards.filter(c=>c.Id===300366||c.Id===300368).length;
@@ -814,6 +814,8 @@ function survivorRenewalLoadout(character){
   capsuleMerge(skillWeapons.cooldowns,prize.cooldowns);
   if(prize.noSizeFix)cardSpecial.noSizeFix=true;
   if(prize.intravision)cardSpecial.intravision=true;
+  if(prize.procs?.astraStone)(cardSpecial.reactions??=[]).push(["stone",3000,false,450385]);
+  if(prize.procs?.astraLex)(cardSpecial.hurtSkills??=[]).push(["ro_pr_lexaeterna",1,100,450385]);
   if(prize.waterBall)(cardSpecial.hurtSkills??=[]).push(["ro_wz_waterball",3,10,300200]);
   const regionalProcs=[];
   for(const {inst} of equipped){
@@ -4160,7 +4162,7 @@ for (const [id, node] of Object.entries(Js)) {
             description.insert(0,"限召喚師系（尚未開放），目前可收藏或出售。")
         elif item_id in (1148,2521,5119,5125,500007):
             description.insert(0,"限初學者系（尚未開放），目前可收藏或出售。")
-        if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or "Head_Top" not in row.get("Locations", {}) and any(
+        if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or item_id!=490818 and "Head_Top" not in row.get("Locations", {}) and any(
                 row.get("Locations", {}).get(key) for key in ("Head_Mid", "Head_Low", "Both_Accessory", "Right_Accessory", "Left_Accessory")):
             description.append("不可精煉。")
         if item_id==2347:

@@ -51,7 +51,10 @@ export function capsuleDraw(wallet, target, count, create, random=Math.random) {
     const pity = misses===149;
     const key=pity?"頭獎":capsulePrize(random());
     if(key==="頭獎"){
-      if(target===1001256)bag[target]=(bag[target]??0)+1;
+      if(target===1001256){
+        if(!Number.isSafeInteger((bag[target]??0)+1))throw Error("材料數量異常");
+        bag[target]=(bag[target]??0)+1;
+      }
       else{
       const prize=create(item);
       if(!prize || prize.itemId!==item.id || prize.cards.length!==item.sockets)
@@ -61,6 +64,7 @@ export function capsuleDraw(wallet, target, count, create, random=Math.random) {
       results.push(pity?"保底":"頭獎");
       misses=0;
     }else{
+      if(!Number.isSafeInteger((bag[key]??0)+1))throw Error("副獎數量異常");
       bag[key]=(bag[key]??0)+1;
       results.push(key);
       misses++;
@@ -864,6 +868,7 @@ export function capsuleGearEffects(character,equipped,traits){
     slayerBonus:frontier&&grade(510192)===4&&grade(400980)===4&&ref(510192)+ref(400980)>=24&&ranks.ro_abc_abyss_flame>=5?3*ref(510192):0,
     flask:has(460030)&&has(470120)&&ref(460030)+ref(470120)>=23&&["genetic","biolo"].includes(character.upperJob),
     wind:(ref(480242)>=12||ref(480482)>=12)&&card(4568),
+    astraStone:grade(450385)>=3,astraLex:grade(450385)>=4,
     ltCape:ref(480554)>=9?(chaser&&ref(480554)>=13?6:2):0,
     ltMagic:grade(480554)===4,ltStar:has(490619),ltTrio:has(490619)&&has(410256)&&has(420301),
     judgement:grade(470182)>=2,emerald:ref(470269)>=11,
@@ -1053,14 +1058,15 @@ function capsuleWorkshop(root,perform){
   let snapshot;
   function refresh(){
     const w=Pt(),old=pick.value,worn=Zm();
-    root.querySelector("div").textContent=w.zeny.toLocaleString()+" Zeny · 碎片 "+(w.capsuleState?.bag?.[1001256]??0)+" 顆";
+    root.querySelector("div").textContent=(w.zeny??0).toLocaleString()+" Zeny · 碎片 "+(w.capsuleState?.bag?.[1001256]??0)+" 顆";
     pick.replaceChildren(new Option("選擇未裝備的物品",""));
     for(const it of w.inventory){
       if(worn.has(it.uid)||!capsulePlan(it))continue;
-      const name=Ae[it.itemId]?.name??it.itemId;
+      const name=[...baseGear,...ltGear].find(g=>g.id===it.itemId)?.name??({400980:"邊界符文冠冕",510192:"邊界深淵匕首"})[it.itemId];
       pick.add(new Option("+"+(it.refine??0)+" "+name+" "+(it.equipmentGrade??"")+" · 卡片 "+(it.cards.filter(Boolean).join("/")||"無")+" · "+String(it.uid).slice(-6),it.uid));
     }
     pick.value=old;
+    if(pick.selectedIndex<0)pick.selectedIndex=0;
     const it=w.inventory.find(x=>x.uid===pick.value),plan=it&&capsulePlan(it);
     snapshot=JSON.stringify(it);
     preview.textContent=plan?.label??(pick.length===1?"目前沒有可提升的未裝備物品":"");

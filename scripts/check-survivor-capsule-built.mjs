@@ -440,7 +440,7 @@ export function verifyPrizeCombat(q,app,events,map){
     (process.env.GITHUB_EVENT_NAME==="workflow_dispatch"&&process.env.GITHUB_REF_NAME==="feature/tw-gacha-gear");
   let won=0;
   try{
-    for(const {id,name} of q.baseGear){
+    for(const {id,name,gradable} of [...q.baseGear,...ltGear]){
       const c=q.survivorPreviewCharacter("knight");
       Object.assign(c,{level:250,stats:{str:120,agi:120,vit:120,int:120,dex:120,luk:120},inventory:[],equipped:{}});
       const wear=(itemId,cards=[])=>{
@@ -453,6 +453,7 @@ export function verifyPrizeCombat(q,app,events,map){
       assert.ok(q.Ao(c,q.Ae[id]),name);
       wear(1102);
       wear(id,id===470095?[4168]:id===480242?[4568]:id===15367?[4141]:Array(q.Ae[id].cardSlots).fill(null));
+      if(gradable)c.inventory.at(-1).equipmentGrade="A";
       const pair={28502:2202,2202:28502,490030:22202,490097:22202,420087:19393,420199:19181,19181:420199,480149:470187}[id];
       if(pair)wear(pair);
       let choose,landed=0,bossHits=0;
@@ -493,16 +494,16 @@ export function verifyPrizeCombat(q,app,events,map){
       }finally{g.destroy()}
     }
   }finally{q.re.maps.set(mapKey,old)}
-  assert.equal(won,56);
+  assert.equal(won,94);
   console.log("PRIZE_COMBAT_OK",won,long?"full":"short","class locked",22222);
 }
 
 export function verifyPrizeTriggers(q,app,events){
-  for(const id of [460030,480175,470095,480242,480070]){
-    let c=q.survivorPreviewCharacter(id===460030?"alchemist":id===480175?"rogue":"knight");
+  for(const id of [460030,480175,480554,470095,480242,480070]){
+    let c=q.survivorPreviewCharacter(id===460030?"alchemist":[480175,480554].includes(id)?"rogue":"knight");
     Object.assign(c,{level:200,stats:{str:100,agi:80,vit:80,int:120,dex:120,luk:1},equipped:{},inventory:[]});
-    if(id===460030||id===480175){
-      const shadow=id===480175;
+    if([460030,480175,480554].includes(id)){
+      const shadow=id!==460030;
       Object.assign(c,{upperJob:shadow?"shadow_chaser":"genetic",priorJobLevel:70,jobLevel:70,advanced:true,rebirths:1,
         rebirthJob:c.job,highProgress:{[shadow?"thief":"merchant"]:{level:50,skills:{}},[c.job]:{level:70,skills:{}}}});
       for(const key of shadow?["SC_AUTOSHADOWSPELL"]:["GN_SPORE_EXPLOSION","CR_ACIDDEMONSTRATION"]){
@@ -517,7 +518,7 @@ export function verifyPrizeTriggers(q,app,events){
       c.equipped[slot.id]=uid;
     };
     wear(1102,0);
-    wear(id,12,id===470095?[4168]:id===480242?[4568]:[]);
+    wear(id,id===480554?13:12,id===470095?[4168]:id===480242?[4568]:[]);
     if(id===460030)wear(470120,11);
     const g=new q.Is(app,q.Oc(c),{},q.yg(c),events,"prontera");
     try{
@@ -536,7 +537,10 @@ export function verifyPrizeTriggers(q,app,events){
         return result;
       };
       const weapon={src:"bash",part:"技能",survivorAttackKind:"weapon"};
-      if(id===480175){
+      if(id===480554){
+        assert.equal(ctx.capsuleProcs.ltCape,6);
+        q.survivorEquipmentAutocast(g,e,{src:g.basicAttack,survivorAttackKind:"weapon"},10,()=>0);
+      }else if(id===480175){
         assert.equal(ctx.capsuleProcs.shadow,12);
         q.survivorEquipmentAutocast(g,e,weapon,10,()=>0);
       }else if(id===480242){
@@ -567,7 +571,7 @@ export function verifyPrizeTriggers(q,app,events){
       }
       for(let i=0;i<110;i++){e.x=g.player.x+24;e.y=g.player.y;g.tick(1/30)}
       if(id===470095)assert.ok(e.capsuleMagicPoisonUntil>g.time);
-      const wanted={460030:["ro_cr_aciddemonstration","ro_gn_spore_explosion"],480175:["ro_wl_hellinferno","ro_so_diamonddust","ro_so_earthgrave","ro_wl_chainlightning"],470095:["ro_wl_comet"],480070:["ro_pa_gospel"]};
+      const wanted={480554:["ro_ab_judex","ro_lg_rayofgenesis","ro_ag_crimson_arrow","ro_hn_hells_drive","ro_hn_jack_frost_nova","ro_em_lightning_land"],460030:["ro_cr_aciddemonstration","ro_gn_spore_explosion"],480175:["ro_wl_hellinferno","ro_so_diamonddust","ro_so_earthgrave","ro_wl_chainlightning"],470095:["ro_wl_comet"],480070:["ro_pa_gospel"]};
       for(const src of wanted[id]??[])assert.ok(saw.has(src),id+" missed "+src+" "+[...saw]);
       console.log("PRIZE_TRIGGER_OK",id,[...saw]);
     }finally{g.destroy()}

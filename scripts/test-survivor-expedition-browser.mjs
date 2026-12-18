@@ -392,7 +392,7 @@ export const expeditionQA = {
     const initial=await visual();
     await page.evaluate(()=>window.expeditionQA.stylist());
     const style=page.locator("#st-costume"),hair=page.locator("#st-hair select");
-    assert.equal(await style.locator("option").count(),44);
+    assert.equal(await style.locator("option").count(),47);
     assert.ok(await hair.locator("option").count()>=140);
     await style.selectOption("sky_emperor");await hair.selectOption("1001");
     await page.locator("#st-reset").click();
