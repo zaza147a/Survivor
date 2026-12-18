@@ -65,7 +65,7 @@ export const expeditionQA = {
     sealedTown();
   },
   recycleState(){return Pt()},
-  seedAlbum(){Yo({...beforeMachine,cards:{4001:2,4148:1,4494:1},capsuleState:{sealedCollection:{4489:3}}})},
+  seedAlbum(){Yo({...beforeMachine,cards:{4001:2,4148:1,4157:2,4494:1},capsuleState:{sealedCollection:{4489:3}}})},
   openMachine(seed=false) {
     if(!ce.npcs.some(n=>n.id==="capsule"))throw Error("Missing capsule NPC");
     if(seed){
@@ -427,7 +427,7 @@ export const expeditionQA = {
     await page.locator("#lobby-char").click();
     await page.locator('button[data-tab="cards"]').click();
     const album=page.locator("#cp-cards");
-    for(const [kind,ids] of [["all",[4001,4148,4489,4494]],["boss",[4148]],["normal",[4001]],["sealed",[4489,4494]]]){
+    for(const [kind,ids] of [["all",[4001,4148,4157,4489,4494]],["boss",[4148]],["normal",[4001,4157]],["sealed",[4489,4494]]]){
       await page.locator('#cp-card-kinds [data-kind="'+kind+'"]').click();
       assert.deepEqual(await album.locator("[data-card]").evaluateAll(a=>a.map(n=>+n.dataset.card).sort((a,b)=>a-b)),ids);
     }

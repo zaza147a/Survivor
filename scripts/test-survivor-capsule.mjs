@@ -412,9 +412,9 @@ test("physical size reductions respect refinement, VIT, armor cards and suit thr
 import {ordinaryCardIds,drawSealed,recycleOrdinary,sealedCost,sealedPool,sealedPierce} from "./survivor-sealed.mjs";
 import {twPhysical,twHitDamageRate} from "./survivor-taiwan-renewal.mjs";
 test("only loose normal monster cards recycle, preserving the wallet and rejecting stale selections",()=>{
- const mobs=[{Class:"Normal",Drops:[{Item:"a"},{Item:"b"}]},{Class:"Boss",Drops:[{Item:"b"},{Item:"c"}]}];
+ const mobs=[{Class:"Normal",Drops:[{Item:"a"},{Item:"b"}]},{Class:"Boss",MvpExp:1,Drops:[{Item:"c"}]},{Class:"Boss",Modes:{Mvp:true},Drops:[{Item:"b"}]}];
  const allowed=ordinaryCardIds(mobs,{a:{Id:4001,category:"card"},b:{Id:4002,category:"card"},c:{Id:4003,category:"card"}});
- assert.deepEqual([...allowed],[4001]);
+ assert.deepEqual([...allowed],[4001,4003]);
  const w={cards:{4001:201,4002:8,4494:2},inventory:[{cards:[4001]}],mvpCapsules:6,capsuleState:{misses:149}};
  for(const entries of [[],[[4001,0,201]],[[4001,202,201]],[[4001,3,200]],[[4001,5,201],[4001,5,201]],[[4494,1,2]],[[4002,1,8]]])assert.throws(()=>recycleOrdinary(w,entries,allowed));
  const a=recycleOrdinary(w,[[4001,200,201]],allowed);

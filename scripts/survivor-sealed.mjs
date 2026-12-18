@@ -71,18 +71,22 @@ export const sealedPool=Object.freeze([
   [300209, "封印滅絕古埃及王卡片"]
 ].map(([id,name])=>Object.freeze({id,name,active:[4480, 4494, 27210, 300200].includes(id)})));
 
-export function ordinaryCardIds(monsters,items){
-  const ordinary=new Set(),reserved=new Set(sealedPool.map(row=>row.id));
+// Use the Renewal MVP flag, the same criterion as mvpCardId.
+// A shared card stays protected even when a normal monster also drops it.
+export function survivorCardFamilies(monsters,items){
+  const ordinary=new Set(),bosses=new Set(),sealed=new Set(sealedPool.map(p=>p.id));
   for(const m of Object.values(monsters)){
+    const family=m.Modes?.Mvp===true?bosses:ordinary;
     for(const drop of [...(m.Drops??[]),...(m.MvpDrops??[])]){
       const item=items[drop.Item];
-      if(item?.category!=="card")continue;
-      const boss=m.Class==="Boss"||m.Modes?.Mvp||m.MvpExp>0||m.MvpDrops?.includes(drop);
-      if(boss)reserved.add(item.Id);
-      else if(m.Class==="Normal")ordinary.add(item.Id);
+      if(item?.category==="card"&&!sealed.has(item.Id))family.add(item.Id);
     }
   }
-  return new Set([...ordinary].filter(id=>!reserved.has(id)));
+  for(const id of bosses)ordinary.delete(id);
+  return {ordinary,bosses,sealed};
+}
+export function ordinaryCardIds(monsters,items){
+  return survivorCardFamilies(monsters,items).ordinary;
 }
 function sealedCount(n){
   if(!Number.isSafeInteger(n)||n<0)throw Error("卡片或碎片數量異常");
@@ -204,25 +208,11 @@ function sealedTown(){
   document.body.append(panel);render();panel.showModal();
 }
 
-// Build the family lookup once for the album and the recycler. Class Boss
-// includes mini-bosses. Drop-source metadata takes priority over legacy tiers.
 let survivorAlbumKinds;
 function survivorAlbumKind(id){
-  if(!survivorAlbumKinds){
-    const ordinary=ordinaryCardIds(survivorMonsterCatalog,survivorOriginalDropItems);
-    const bosses=new Set();
-    for(const mob of Object.values(survivorMonsterCatalog)){
-      if(mob.Class!=="Boss"&&!mob.Modes?.Mvp&&!(mob.MvpExp>0))continue;
-      for(const drop of [...(mob.Drops??[]),...(mob.MvpDrops??[])]){
-        const item=survivorOriginalDropItems[drop.Item];
-        if(item?.category==="card")bosses.add(item.Id);
-      }
-    }
-    survivorAlbumKinds={ordinary,bosses};
-  }
-  if(sealedPool.some(p=>p.id===id))return "sealed";
-  if(survivorAlbumKinds.bosses.has(id)||Zt[id]?.tier===3)return "boss";
-  return "normal";
+  survivorAlbumKinds??=survivorCardFamilies(survivorMonsterCatalog,survivorOriginalDropItems);
+  if(survivorAlbumKinds.sealed.has(id))return "sealed";
+  return survivorAlbumKinds.bosses.has(id)?"boss":"normal";
 }
 
 function survivorAlbumRows(cards,collection,kind,select){
