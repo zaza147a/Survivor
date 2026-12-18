@@ -113,7 +113,7 @@ function survivorOfflineRun(t,capsuleBuffs){
   survivorMapZenyFloor(g,t.source?.sourceId,t.time);
   return {stage:t.stage,win:true,time:t.time,kills:t.kills,bossKills:t.bossKills,level:t.level,
     mvps:t.mvps,killsBy:t.killsBy,baseExp:t.baseExp,jobExp:t.jobExp,
-    loot:g.runLoot,cards:g.runCards,zeny:runZenyIncome(g)};
+    loot:g.runLoot,cards:g.runCards,raidDrops:g.raidDrops,zeny:runZenyIncome(g)};
 }
 function survivorCreditOffline(draft,result,pity){
   const {wallet,total}=draft;

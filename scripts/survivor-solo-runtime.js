@@ -38,14 +38,8 @@ function survivorSettleMvpCards(character,result,wallet=Pt()){
     rewards.raidMaterials??={...wallet.raidMaterials};
     rewards.raidMaterials[id]=(rewards.raidMaterials[id]??0)+1;
   };
+  for(const id of result.raidDrops??[])if(survivorRaidMaterials[id])gain(id);
   for(const route of survivorRaids){
-    for(const id of route.bosses){
-      if(!defeated.has(id))continue;
-      const mob=survivorMonsterCatalog[survivorMonsterMapping[id]];
-      for(const drop of [...mob.Drops,...mob.MvpDrops]){
-        if(drop.raidMaterial&&Math.random()*10000<drop.Rate)gain(drop.raidMaterial);
-      }
-    }
     if(result.win&&route.bosses.every(id=>defeated.has(id)))gain(route.material);
   }
   if(!bosses.length)return rewards;
@@ -96,6 +90,12 @@ function survivorBindLootPanel(){
       (capsules?" · MVP 轉蛋 × "+capsules:"")+" · 累積局外收入 "+totals.zeny.toLocaleString()+" Zeny"+
       (settled?"":" · 本場取得 "+runZenyIncome(game).toLocaleString()+"（1:1，開箱不扣）");
     if(!changed)return;
+    if(game.script?.survivorRaid){
+      const raid=game.script.survivorRaid;
+      const index=Math.min(raid.bosses.length,game.nextBoss);
+      summary.textContent+=" · "+raid.name+" "+index+"/"+raid.bosses.length;
+      if(settled&&raid.bosses.every(id=>game.mvpsKilled.includes(id)))summary.textContent+=" · 通關 "+survivorRaidMaterials[raid.material]+" × 1";
+    }
     const options=game.script?.survivorExpedition;
     survivorShowPity(document.getElementById("solo-loot-pity"),options?.finalId??options?.mvpId,game);
     lastKey=key;

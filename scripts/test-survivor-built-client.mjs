@@ -69,7 +69,7 @@ for(const file of ["index.html","wiki.html","build/main-B5fPZH1M.js","build/soul
 }
 assert.ok(!source.includes("towerkeeper") && !source.includes("tk-reset"));
 assert.ok(!readFileSync(new URL("index.html",output),"utf8").includes('id="towerkeeper"'));
-assert.ok(!/無限塔|魔物終結塔|無盡之塔/.test(wikiPage));
+assert.ok(!/無限塔(?!奧群卡)|魔物終結塔|無盡之塔/.test(wikiPage));
 const boot = source.lastIndexOf('LV().catch(');
 const end = source.indexOf(';export{', boot);
 assert.ok(boot >= 0 && end > boot, 'Could not locate browser bootstrap');
@@ -2928,7 +2928,7 @@ function verifyRunPaceAndEnemySwings(){
  const report=[],choose=q.RenewalMvpScheduler.prototype.choose;
  const blocked=JSON.parse(readFileSync(new URL("./survivor-mvp-extra.json",import.meta.url))).statusOnly;
  for(const rows of Object.values(q.survivorMvpRows))assert.ok(!rows.some(r=>blocked.includes(r.key)));
- for(const id of new Set(Object.values(locations).flat())){
+ for(const id of new Set([...Object.values(locations).flat(),...q.survivorRaids.flatMap(r=>r.bosses)])){
    const mid=q.survivorMonsterMapping[id],rows=q.survivorMvpRows[mid];
    for(const r of rows.filter(r=>!r.policy.startsWith("disabled"))){
      for(const stationary of [false,true,"wall"]){
@@ -4036,7 +4036,7 @@ function verifySourceSchedule(game,map){
 }
 
 function verifyExpeditionFinales() {
-  const testedMaps=new Set();
+  const testedMaps=new Set(),verifiedRaids=new Set();
   const outcomes = [];
   const character = q.OI("mage", true);
   assert.ok(!source.includes("new WebSocket(") && !source.includes("api/environment"));
@@ -4103,6 +4103,45 @@ function verifyExpeditionFinales() {
     const cases = [...(areas[stage]?[]:[1,2,3,4]),...sources.flatMap(map=>q.sourceMapFinalCandidates(map).map(final=>({map,final})))];
     try {
       q.re.maps.set(mapName, loadExpeditionMap(mapName));
+      for(const route of q.survivorRaids.filter(r=>sources.some(m=>m.id===r.sourceId))){
+        const options={sourceId:route.sourceId,finalId:route.bosses.at(-1),raid:true};
+        const wins=[];
+        const start=()=>new q.Is(app,q.Oc(character),{},{...q.yg(character),survivorExpeditionVersion:1,survivorExpedition:options},Object.assign(Object.create(events),{onGameOver:won=>wins.push(won)}),stage);
+        let g=start();
+        try{
+          assert.equal(g.script.survivorRaid.name,route.name);
+          for(const id of route.bosses)assert.ok(manifest.sprites[id]&&wiki.mobs[id].capsule,id);
+          g.god=true;
+          g.time=599.99;g.spawn(0);
+          assert.equal(g.bosses.length,0);
+          g.time=600;
+          for(const [i,id] of route.bosses.entries()){
+            g.spawn(0);g.spawn(0);
+            assert.deepEqual(g.bosses.map(b=>b.def.id),[id],id);
+            assert.ok(g.bossBrains.get(g.bosses[0]),id);
+            if(i===1){
+              const snap=g.snapshot();
+              g.destroy();g=start();g.restore(snap);g.god=true;
+              assert.deepEqual(g.mvpsKilled,route.bosses.slice(0,i));
+              assert.equal(g.bosses[0].def.id,id);
+            }
+            g.killEnemy(g.bosses[0]);
+            assert.deepEqual(g.mvpsKilled,route.bosses.slice(0,i+1));
+            g.tick(1/30);
+            if(i+1<route.bosses.length)assert.ok(g.closeAt<0,id);
+          }
+          assert.ok(g.closeAt>g.time);
+          g.time=g.closeAt;g.tick(1/30);
+          assert.deepEqual(wins,[true]);
+          const rewards=(win,mvps)=>q.survivorSettleMvpCards({id:"test"},{stage,win,mvps,cards:[]},{});
+          assert.equal(rewards(false,g.mvpsKilled).raidMaterials,undefined);
+          assert.equal(rewards(true,g.mvpsKilled.slice(1)).raidMaterials,undefined);
+          const paid=rewards(true,g.mvpsKilled);
+          assert.equal(paid.mvpCapsules,route.bosses.length);
+          assert.deepEqual(paid.raidMaterials,{[route.material]:1});
+          verifiedRaids.add(route.name);
+        }finally{g.destroy()}
+      }
       const legacy = original.bosses.findLast(boss => q.Xe[boss.id]?.boss === "mvp") ?? original.bosses.at(-1);
       for (const entry of cases) {
         const {map,final}=entry;
@@ -4236,6 +4275,8 @@ function verifyExpeditionFinales() {
       else q.re.maps.delete(mapName);
     }
   }
+  assert.equal(verifiedRaids.size,5);
+  console.log("RAID_CLEARS_OK",...verifiedRaids);
   assert.deepEqual(seenMvps,mvpMaps);
   assert.deepEqual(audited,new Set(Object.values(mvpMaps).flat().map(id=>q.survivorMonsterMapping[id])));
   console.log("Verified MVP sources",seenMvps);
