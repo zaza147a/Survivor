@@ -172,6 +172,7 @@ def register_ragx_items(directory, client, equipment, registrations):
             data = (MAP_ART / name).read_bytes()
             size = [int.from_bytes(data[i:i+4],"big") for i in (16,20)]
             valid_sizes = [[24,24]] if key=="item" else [[72,100],[72,96],[75,100]]
+            if name=="20748.png": valid_sizes = [[23,24]]
             if size not in valid_sizes or size != pair[key]["size"] or hashlib.sha256(data).hexdigest()!=pair[key]["sha256"]:
                 raise ValueError(f"Invalid map item image {name}")
             images[name] = data
