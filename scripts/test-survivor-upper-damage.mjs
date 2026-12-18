@@ -101,6 +101,7 @@ const references=new Set(Object.keys(expected).map(id=>id.split("(")[0]));
 // Compute fixture percentages separately from the skill dispatcher and its tables.
 const floor=Math.floor,lv=(x,d=100)=>floor(x*237/d);
 const formulas={
+ WL_TETRAVORTEX:r=>800+400*r,
  WL_CRIMSONROCK:r=>(700+r*600)*237/100,
  WL_EARTHSTRAIN:r=>(1000+r*600)*237/100,
  WL_JACKFROST:r=>(1000+r*300)*237/100,
@@ -308,8 +309,10 @@ for(const key of Object.keys(upperAttack)){
   const flat=key==="SR_TIGERCANNON"?240*rank+4120:key==="SR_GATEOFHELL"?2346+2370+802*(1+Math.floor(rank/5)):0;
   const wanted=Array.from({length:Math.max(count,1)*pulses},()=>[Math.round(rate+flat),count<0?-count:1]);
   if(key==="ABC_CHAIN_REACTION_SHOT")wanted.push([Math.round(expected[key+"(2)"][1][rank-1]),1]);
+  if(key==="AG_ASTRAL_STRIKE")for(let i=0;i<12;i++)wanted.push([Math.round((650+rank*10+123)*2.37),1]);
+  if(key==="WL_CHAINLIGHTNING")for(let i=1;i<4;i++)wanted.push([Math.round(rate)-100*i,1]);
   if(key==="WL_HELLINFERNO")wanted[1]=[Math.round(600*rank*2.37),3];
-  if(key==="AG_CRIMSON_ARROW")wanted[1]=[Math.round((750*rank+205)*2.37),1];
+  if(key==="AG_CRIMSON_ARROW")wanted[1]=[Math.round((750*rank+205)*2.37),2];
   assert.deepEqual(events,wanted,id+" rank "+rank);
   if(upperTrapBonus(g,key,rank))assert.deepEqual(extra,Array(events.length).fill(upperTrapBonus(g,key,rank)),id);
   casts++;

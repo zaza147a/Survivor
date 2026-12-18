@@ -3995,7 +3995,9 @@ function survivorSetSkillCastTime(weapon, skill){
     const rank = survivorBaseSkillRank(game,weapon);
     const stats = game.stats;
     const variable = survivorRenewalValue(skill.cast,rank);
-    const fixed = survivorRenewalValue(skill.fixed,rank)*(stats.ext?.renewalLoadout?.castHeal?.fixedCastRate??1);
+    const radius=skill.warlockCast?stats.ext?.upper?.radiusMastery??0:0;
+    const fixedFactor=radius?Math.max(0,1-(Math.floor(((stats.int??0)+upperLevel(game))/15)+5*radius)/100):1;
+    const fixed = survivorRenewalValue(skill.fixed,rank)*Math.min(fixedFactor,stats.ext?.renewalLoadout?.castHeal?.fixedCastRate??1);
     if(variable<=0)return Math.max(0,fixed)/1000;
     // Renewal skill.cpp and skill.conf use a 530 stat scale for variable cast only.
     const statFactor=renewalVariableCastFactor(stats);
@@ -4115,7 +4117,7 @@ function survivorRenewalWeapon(id, skill, create) {
     return survivorIndependentCooldown(game,this);
   };
   weapon.reach = game => {
-    const range = survivorRenewalValue(skill.range, survivorBaseSkillRank(game, weapon));
+    const range = survivorRenewalValue(skill.range, survivorBaseSkillRank(game, weapon))+(skill.radiusRange?game.stats.ext?.upper?.radiusMastery??0:0);
     if (id === "ground_drift" || id === "ro_gs_piercingshot") {
       const snakeEye = game.skillLevel?.("snake_eye") ?? 0;
       return (Math.abs(range) + snakeEye) * 32 * (game.stats.reachMult??1) * (1 + (weapon.mod(game).reach ?? 0));

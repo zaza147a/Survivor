@@ -2,6 +2,7 @@
 // Damage references: landgris ROCalculator skills.json. PvP, party, crafting,
 // mount and summon effects without native mechanics remain prerequisites.
 const upperAttack={
+ WL_TETRAVORTEX:[800,400],
  WL_CRIMSONROCK:[700, 600, 0],
  WL_EARTHSTRAIN:[1000, 600, 0],
  WL_JACKFROST:[1000, 300, 0],
@@ -84,9 +85,9 @@ const upperPrerequisites={
  WL_SUMMONWB:"未開放屬性球或魔法書儲存與釋放",
  WL_SUMMONBL:"未開放屬性球或魔法書儲存與釋放",
  WL_SUMMONFB:"未開放屬性球或魔法書儲存與釋放",
- WL_TETRAVORTEX:"未開放屬性球或魔法書儲存與釋放",
+
  WL_STASIS:"未開放區域魔法封鎖",
- WL_RADIUS:"射程與固定詠唱待驗證",
+
  WL_SIENNAEXECRATE:"未開放石化",
  WL_RECOGNIZEDSPELL:"尚無浮動武器 MATK",
  WL_MARSHOFABYSS:"未開放深淵沼地",
@@ -119,7 +120,7 @@ const upperPrerequisites={
 };
 const upperCureStatuses=["stone","freeze","stun","poison","silence","blind","hallucination"];
 const upperBuff={
- WL_TELEKINESIS_INTENSE:{telekinesis:1},AG_TWOHANDSTAFF:{staffMastery:1},
+ WL_RADIUS:{radiusMastery:1},WL_TELEKINESIS_INTENSE:{telekinesis:1},AG_TWOHANDSTAFF:{staffMastery:1},
  SR_CRESCENTELBOW:{elbow:1},SR_LIGHTNINGWALK:{lightningWalk:1},SR_GENTLETOUCH_CURE:{},
  IQ_POWERFUL_FAITH:{powerfulFaith:1},IQ_FIRM_FAITH:{firmFaith:1},IQ_SINCERE_FAITH:{sincereFaith:1},
  IQ_WILL_OF_FAITH:{willFaith:1},SR_RAISINGDRAGON:{raisingDragon:1},
@@ -154,6 +155,7 @@ function upperEffectText(k,r){
  const element=upperControl[k]?.element;
  if(element)return "將一般魔物轉為"+({Fire:"火",Earth:"地",Wind:"風",Water:"水"})[element]+"屬性";
  return ({
+ WL_RADIUS:"指定咒術士魔法射程 +"+r+" 格。適用的三轉魔法固定詠唱減少 "+5*r+"% 加上 (INT + Base Lv) ÷ 15 取整數的百分比，與其他固定詠唱減免取較高值。",
  WL_TELEKINESIS_INTENSE:"念屬性魔法傷害 +"+40*r+"%，變動詠唱 -"+10*r+"%，未開放 SP 消耗",
  AG_TWOHANDSTAFF:"裝備雙手杖時 S.MATK +"+2*r+"，魔法傷害 +"+r+"%",
  SR_CRESCENTELBOW:"受近距離物理攻擊時，觸發率 "+(50+5*r)+"% 加 Job Lv. 的一半。依敵人目前 HP、自身等級、ATK 與來襲傷害反擊一次，擊退 7 格，自身另受反擊傷害的 10%",
@@ -203,7 +205,7 @@ function survivorRegisterUpper(){
     weapons:row.weapons,needsShield:!!row.shield,tags:[ranged?"ranged":"melee",area?"aoe":"single",row.magic?"magic":"physical"]};
  }
 }
-const upperFixedLevel=new Set(["RA_WUGBITE","RA_CLUSTERBOMB","RA_FIRINGTRAP","RA_ICEBOUNDTRAP","RA_WUGDASH","RA_WUGSTRIKE","RA_SENSITIVEKEEN","GC_VENOMPRESSURE","GC_DARKILLUSION","GC_DARKCROW","GC_PHANTOMMENACE"]);
+const upperFixedLevel=new Set(["WL_TETRAVORTEX","RA_WUGBITE","RA_CLUSTERBOMB","RA_FIRINGTRAP","RA_ICEBOUNDTRAP","RA_WUGDASH","RA_WUGSTRIKE","RA_SENSITIVEKEEN","GC_VENOMPRESSURE","GC_DARKILLUSION","GC_DARKCROW","GC_PHANTOMMENACE"]);
 function survivorUpperDescription(s,r){
  if(s.key==="GC_DARKCROW")return "近距離物理，每擊 "+(100*r)+"% × 3。命中後留下 20 秒傷口，後續近距離物理傷害對一般怪 ×"+((100+30*r)/100)+"、首領 ×"+((100+15*r)/100)+"。獨立冷卻 60 秒。未實裝反射解除。";
  if(s.key==="SHC_FATAL_SHADOW_CROW")return "近距離物理 "+(1300*r)+"%，人形與龍族 "+(1450*r)+"%，另依 Base Lv、POW 增加。依已學致命爪痕等級留下 10 秒傷口。範圍 "+(2*s.area[r-1]+1)+" × "+(2*s.area[r-1]+1)+" 格，獨立冷卻 60 秒。未實裝反射解除。";
@@ -238,9 +240,12 @@ function survivorUpperDescription(s,r){
   if(k==="WL_COMET")parts.push("繁殖可選。命中後魔法中毒 20 秒，屬性傷害 +50%");
   if(k==="WL_SOULEXPANSION"||k==="WL_DRAINLIFE")parts.push("等級調整前另加 INT");
   if(k==="WL_DRAINLIFE")parts.push((70+5*r)+"% 機率吸收實際扣血的 "+(5+5*r)+"%");
-  if(k==="WL_CHAINLIGHTNING")parts.push("等級調整後 +800%，目前僅第一擊");
+  if(k==="WL_CHAINLIGHTNING")parts.push("風屬性，首擊於等級調整後 +800%，每次跳躍減少 100 個百分點。每 0.65 秒於 7 × 7 格內跳躍，單一存活目標 4 擊，最多 "+(4+r)+" 擊");
   if(k==="AG_ALL_BLOOM")parts.push("採計算機預期命中數，未模擬落點");
-  if(k==="AG_ASTRAL_STRIKE")parts.push("目前僅計算機首擊");
+  if(k==="AG_ASTRAL_STRIKE")parts.push("不死型、龍族首擊（"+(400+2100*r)+" + SPL × 3）%，另有 12 次地面追擊，每次（"+(650+10*r)+" + SPL × 3）%，依 Base 等級調整");
+  if(k==="WL_TETRAVORTEX")parts.push("直接施放，火、水、風、地依序各一擊，不消耗屬性球，未附加異常");
+  if(k==="WL_FROSTMISTY")parts.push("命中後 10 秒內強化凍僵術");
+  if(k==="WL_JACKFROST")parts.push("寒冰濃霧標記期間改為 "+(1200+600*r)+"%，依 Base 等級調整");
   if(k==="SR_TIGERCANNON")parts.push("另加 "+240*r+" + 目標等級 × 40");
   if(k==="SR_GATEOFHELL")parts.push("另加已損失 HP 與 Base 等級 × 10，無目前 SP 時 SP 項為 0");
   if(k==="SR_GENTLETOUCH_QUIET")parts.push("另加 DEX，未開放沉默");
@@ -589,6 +594,7 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
  const plant=race==="Plant"||race==="Insect",human=race==="DemiHuman",angel=race==="Angel";
  let hits=survivorRenewalValue(s.hits,r,1),profile=upperAttack[k],ranged=s.ranged;
  switch(k){
+  case "AG_ASTRAL_STRIKE":if(race==="Undead"||race==="Dragon")profile=[400,2100,3];break;
   case "IQ_MASSIVE_F_BLASTER":if(race==="Brute"||race==="Demon")profile=[0,2300,30];break;
   case "IQ_BLAZING_FLAME_BLAST":if(g.massiveFlameUntil>g.time)profile=[3500,4200,8];break;
   case "BO_EXPLOSIVE_POWDER":if(upperActive(g,"BO_RESEARCHREPORT")){hits=5;profile=[500,750,10]}break;
@@ -750,22 +756,33 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
   profiles.set(e,p);ticks=Math.max(ticks,p.hits);
  }
  if(k==="ABC_ABYSS_SQUARE")ticks=10;
+ if(k==="AG_ASTRAL_STRIKE")ticks=13;
  if(ticks>1){hit.survivorNumbers=new WeakMap();hit.survivorNumberWait=s.target==="Ground"?.36:.15}
  const breathDamage=breath?upperBreath(g,r):0,trapBonus=upperTrapBonus(g,k,r);
+ // Renewal skill.cpp WL_CHAINLIGHTNING_ATK. Consecutive hits on
+ // the same target are allowed only while the chain has fewer than four hits.
+ let bolt=k==="WL_CHAINLIGHTNING"?primary:null;
  const strike=(index=0)=>{
   const origin=k==="SHC_DANCING_KNIFE"?g.player:center;
-  const current=radius&&(s.target==="Ground"||k==="SHC_DANCING_KNIFE")?g.enemiesInRadius(origin.x,origin.y,radius):targets;
+  const current=bolt?[bolt]:radius&&(s.target==="Ground"||k==="SHC_DANCING_KNIFE")?g.enemiesInRadius(origin.x,origin.y,radius):targets;
   for(const e of current){
    if(e.dead||e.removed||e.hiddenUntil>g.time)continue;
    if(k==="ABC_ABYSS_SQUARE"&&g.walk?.lineClear&&!g.walk.lineClear(center.x,center.y,e.x,e.y))continue;
    let {hits,ratio,ranged}=index===1&&chain?chain:profiles.get(e)??normal;
-   if(!chain&&index>=Math.max(hits,1))continue;
+   if(k==="AG_ASTRAL_STRIKE"&&index)ratio=upperRatio(g,s,r,[650,10,3]);
+   else if(bolt)ratio-=index;
+   else if(!chain&&index>=Math.max(hits,1))continue;
    const twice=k==="ABC_ABYSS_SQUARE"&&Math.max(Math.abs(g.player.x-center.x),Math.abs(g.player.y-center.y))<=radius;
+   if(k==="WL_TETRAVORTEX")hit.element=["fire","water","wind","earth"][index];
+   if(k==="WL_JACKFROST"&&e.mistyFrostUntil>g.time)ratio=upperRatio(g,s,r,[1200,600]);
    if(k==="WL_HELLINFERNO"){
     hit.element=index?"dark":"fire";
     if(index){ratio=upperRatio(g,s,r,[0,600]);hits=-3}
    }
-   if(k==="AG_CRIMSON_ARROW"&&index)ratio=upperRatio(g,s,r,[0,750,5]);
+   if(k==="AG_CRIMSON_ARROW"){
+    if(!index&&e!==primary)continue;
+    if(index){ratio=upperRatio(g,s,r,[0,750,5]);hits=-2}
+   }
    let amount=breath?breathDamage:base*ratio;
    // Renewal battle.cpp, direct casts. The game has no spendable SP pool.
    if(k==="SR_TIGERCANNON")amount+=240*r+40*(survivorOriginalMonster(e)?.Level??0);
@@ -777,6 +794,16 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    if(twice&&!e.dead&&!e.removed)apply();
    if(k==="ABC_ABYSS_SQUARE"&&index%3===0&&e===primary&&g.fxRoom?.())coffeePlayImpact(g,e,"str_abc_abyss_square_1");
    if(k==="WL_COMET"&&(e.hp<hpBefore||e.survivorDummyHits>dummyHits)&&!e.dead)e.capsuleMagicPoisonUntil=g.time+20;
+   if(k==="WL_FROSTMISTY"&&(e.hp<hpBefore||e.survivorDummyHits>dummyHits))e.mistyFrostUntil=g.time+10;
+   if(bolt&&index+1<4+r){
+    const choices=g.enemiesInRadius(e.x,e.y,96*Math.SQRT2).filter(t=>t!==e&&!t.dead&&!t.removed&&!(t.hiddenUntil>g.time)&&
+     Math.max(Math.abs(t.x-e.x),Math.abs(t.y-e.y))<=96&&(!g.walk?.lineClear||g.walk.lineClear(e.x,e.y,t.x,t.y)));
+    const next=choices.length?choices[Math.floor(ge()*choices.length)]:index<3&&!e.dead&&!e.removed?e:null;
+    if(next)g.schedule(.65,()=>{
+     if(next!==e&&g.walk?.lineClear&&!g.walk.lineClear(e.x,e.y,next.x,next.y))return;
+     bolt=next;strike(index+1);
+    });
+   }
    if(k==="WL_DRAINLIFE"&&e.hp<hpBefore&&ge()*100<70+5*r)g.healPlayer(Math.floor((hpBefore-Math.max(0,e.hp))*(5+5*r)/100));
    if(trapBonus&&!e.dead)g.damageEnemy(e,trapBonus,{src:s.id,part:"陷阱",final:true,survivorSecondary:true});
    if(e.dead)continue;

@@ -1158,7 +1158,6 @@ try{
    assert.doesNotMatch(await p.locator("#effect").innerText(),/\bAP\b/);
    const rows=Object.values(JSON.parse(readFileSync(new URL("survivor-upper.json",import.meta.url),"utf8")));
    const failed=await p.evaluate(rows=>rows.filter(row=>{
-     if(row.key==="WL_COMET"&&!db.skills[row.id])return false; // Copy-only spell, no Warlock skill tree.
      const skill=db.skills[row.id];
      return !skill||skill.descriptions.length!==row.max||!skill.image||
        skill.descriptions.some(text=>!text||/undefined|NaN|\bAP\b/.test(text))||

@@ -1471,8 +1471,8 @@ function verifyStartingCombatAndMonsterStats() {
       const def=q.Ae[id], minimum=starters.has(id)?1:q.survivorOriginalEquipment[id].EquipLevelMin??1;
       const wearer=forms.find(c=>q.Ao({...c,level:999},def));
       const original=q.survivorOriginalEquipment[id]??{};
-      const locked=original.WeaponLevel===5&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","StarGladiator"].includes(job))||id===500007||original.Jobs?.Summoner&&Object.keys(original.Jobs).every(j=>["Summoner","Spirit_Handler"].includes(j))||original.Classes?.All_Third&&!original.Classes.Normal&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["All","Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","StarGladiator"].includes(job));
-      if(locked||[1147,1925,1148,1648,1690,1694,1972,2004,2521,5119,5125].includes(id)){
+      const locked=original.WeaponLevel===5&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","Wizard","StarGladiator"].includes(job))||id===500007||original.Jobs?.Summoner&&Object.keys(original.Jobs).every(j=>["Summoner","Spirit_Handler"].includes(j))||original.Classes?.All_Third&&!original.Classes.Normal&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["All","Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","Wizard","StarGladiator"].includes(job));
+      if(locked||[1147,1925,1148,1690,1694,1972,2521,5119,5125].includes(id)){
         assert.equal(wearer,undefined,"unavailable job bypass "+id);continue;
       }
       assert.ok(wearer,"No eligible class for "+id);
@@ -1484,7 +1484,7 @@ function verifyStartingCombatAndMonsterStats() {
       }
       checked++;
     }
-    for(const [id,job] of [[2005,"monk"],[1544,"monk"],[1825,"monk"],[1285,"assassin"],[1387,"knight"],[1422,"knight"],[1484,"knight"],[2147,"rogue"],[13035,"assassin"],[15013,"knight"],[16000,"knight"]]){
+    for(const [id,job] of [[1648,"wizard"],[2004,"wizard"],[2005,"monk"],[1544,"monk"],[1825,"monk"],[1285,"assassin"],[1387,"knight"],[1422,"knight"],[1484,"knight"],[2147,"rogue"],[13035,"assassin"],[15013,"knight"],[16000,"knight"]]){
       const c={...q.survivorPreviewCharacter(job),level:200,advanced:true,rebirthJob:job,rebirths:1};
       assert.equal(q.Ao({...c,advanced:false},q.Ae[id]),false,"ordinary job bypass "+id);
       assert.ok(q.Ao(c,q.Ae[id]),"advanced job blocked "+id);
