@@ -21,7 +21,7 @@ async load(progress){
       try{
         const response=await fetch(Ys+path,{signal:controller.signal,cache:attempt?"reload":"force-cache"});
         if(!response.ok)throw Object.assign(new Error("HTTP "+response.status),{status:response.status});
-        const entries=await response.json();
+        const entries=await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).json();
         if(!Array.isArray(entries)||!entries.length)throw new Error("Invalid asset pack");
         for(const [file,data] of entries)files.set(Ys+file,data);
         received++;report();return;

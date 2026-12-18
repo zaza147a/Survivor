@@ -12420,6 +12420,151 @@
           }
         ]
       }
+    },
+    "jor_tmple1": {
+      "maps": {
+        "jor_tmple1": [
+          {
+            "id": 22353,
+            "name": "耶爾米",
+            "spawnType": "monster",
+            "count": 75,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22323,
+            "name": "耶斯特清潔工",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22327,
+            "name": "耶斯特廚師",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22326,
+            "name": "耶斯特談判家",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22354,
+            "name": "耶爾米傳教士",
+            "spawnType": "monster",
+            "count": 75,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22325,
+            "name": "耶斯特徵收員",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22324,
+            "name": "耶斯特解決師",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22357,
+            "name": "耶爾朵斯執行者",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22355,
+            "name": "耶爾朵斯審問官",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22356,
+            "name": "耶爾朵斯裁判官",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22363,
+            "name": "耶爾圖斯審判官",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "jor_tmple2": {
+      "maps": {
+        "jor_tmple2": [
+          {
+            "id": 22357,
+            "name": "耶爾朵斯執行者",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22355,
+            "name": "耶爾朵斯審問官",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22356,
+            "name": "耶爾朵斯裁判官",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22358,
+            "name": "耶斯可普斯守衛",
+            "spawnType": "monster",
+            "count": 80,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22359,
+            "name": "耶斯可普斯巫師",
+            "spawnType": "monster",
+            "count": 80,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22360,
+            "name": "耶爾圖斯主教",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22361,
+            "name": "耶爾圖斯巫師",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22364,
+            "name": "耶爾圖斯執行官",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
     }
   },
   "mapSources": {
@@ -13686,6 +13831,14 @@
     "ra_pol01": {
       "name": "扭曲的平原",
       "source": "https://www.divine-pride.net/database/map/ra_pol01"
+    },
+    "jor_tmple1": {
+      "name": "耶爾圖斯神殿 1F",
+      "source": "https://www.divine-pride.net/database/map/jor_tmple1"
+    },
+    "jor_tmple2": {
+      "name": "耶爾圖斯神殿 2F",
+      "source": "https://www.divine-pride.net/database/map/jor_tmple2"
     }
   }
 }

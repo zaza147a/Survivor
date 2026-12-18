@@ -504,6 +504,7 @@ test("all ordinary capsule refinements 0..20 match TW breakpoints",()=>{
     check(470291,"extra.fixed",rank>=11?700:0);
     check(470290,"extra.pen.defRace.all",rank>=11?25:0);
     check(470120,"affinity.damageElement.all",rank>=11?7:0);
+    check(470086,"extra.matk",30);
     check(470098,"stats.dex",3*half);
     check(470187,"rates.meleeDamage",rank>=11?10:0);
     check(470127,"extra.fixed",rank>=13?600:0);
@@ -631,7 +632,7 @@ test("all LT conversions, cumulative grade costs, protection and rollback",()=>{
     }
     assert.equal(w.zeny,0);assert.throws(()=>capsuleUpgrade({...w,zeny:2e8},uid,worn));
   };
-  assert.equal(ltGear.length,37);
+  assert.equal(ltGear.length,38);
   for(const row of ltGear){
     const base=baseGear.find(x=>x.id===row.from);
     const w=start(base.id,base.sockets),snapshot=structuredClone(w);
@@ -727,6 +728,7 @@ test("every LT has a numerical TW checkpoint, including non-gradable accessories
     480651:"extra.matk=140 affinity.magicAttackElement.all=45 affinity.magicDamageRace.dragon=24",
     490818:"special.smatk=12 extra.heal=30 extra.receivedHeal=30 stats.luk=12",
     460133:"flat.def=30 flat.mdef=30 rates.rangedDamage=15",
+    470341:"extra.matk=60 extra.fixed=600 extra.delay=12 affinity.magicDamageRace.all=15",
     450538:"extra.atk=330 rates.hitDamage=25 rates.criticalDamage=35"
   };
   const stats={str:120,agi:120,vit:120,int:120,dex:120,luk:120};
@@ -784,4 +786,48 @@ test("named card partners in available Taiwan capsule equipment descriptions",()
     for(const card of cards)assert.notDeepEqual(effects(+id,[card]),effects(+id,[null]),id+" + "+card);
   }
   assert.deepEqual(effects(490704,[27161,27161]),effects(490704,[27161]));
+});
+
+test("Episode 21 and Glast Heim card gates, distinct pairs and prayer boots",()=>{
+  function load(c,rows){
+    const traits={};
+    const fx=capsuleGearEffects(c,rows.map(([itemId,refine,...cards])=>({inst:{itemId,refine,cards,equipmentGrade:"A"}})),traits);
+    return {...fx,traits};
+  }
+  const base=load({},[[470086,0],[450355,0,4456]]);
+  assert.equal(base.stats.int,15);assert.equal(base.affinity.magicDamageClass.boss,40);
+  assert.equal(base.affinity.magicDamageClass.all,30);assert.equal(base.affinity.resistElement.all,-20);
+  const lt=load({traits:{WIS:60,SPL:90}},[[470341,13],[1,0,4456]]);
+  assert.equal(lt.traits.SPL,15);assert.equal(lt.special.smatk,15);
+  assert.equal(lt.affinity.magicDamageClass.all,40);assert.equal(lt.extra.fixed,600);
+  assert.equal(lt.extra.hpRate,8);assert.equal(lt.extra.procs.prayer,true);
+  assert.equal(load({traits:{SPL:149}},[[470341,12]]).special.smatk,undefined);
+  const game={time:2,stats:{ext:{renewalLoadout:{capsuleProcs:{prayer:true},damageRates:{},traitValues:{SPL:60},traits:{smatk:6}}},int:5},recomputeStats(){}};
+  for(const roll of [.02,.01999])capsuleOnHit(game,{survivorAttackKind:"magic",src:"firebolt"},10,()=>roll);
+  assert.equal(game.capsuleUntil.prayer,12);
+  capsuleProcStats(game,game.stats,(_,v)=>({smatk:v.SPL/10}));
+  assert.equal(game.stats.int,155);assert.equal(game.stats.ext.renewalLoadout.damageRates.matkRate,10);
+  assert.equal(game.stats.ext.renewalLoadout.traitValues.SPL,75);
+  for(const [n,id,extra] of [[5,4601,15],[10,4602,20]]){
+    const combo=load({},[[1,1,id],[2,0,27383]]);
+    assert.equal(combo.affinity.damageRace.all,n);assert.equal(combo.rates.matkRate,n+extra);
+  }
+  const stone=load({capsuleGarment2:true},[[490704,0],[490704,0],[1,0,27381]]);
+  assert.equal(stone.affinity.resistElement.all,0);assert.equal(stone.traits.SPL,10);
+  assert.equal(stone.affinity.magicAttackElement.holy,100);assert.equal(stone.affinity.magicDamageClass.all,30);
+  assert.equal(stone.affinity.magicDamageElement.all,20);assert.equal(stone.extra.pen.mdefClass.all,30);
+  const morocc=load({},[[420236,0],[1,0,27321]]);
+  assert.equal(morocc.extra.hpRate,0);assert.equal(morocc.affinity.damageRace.all,40);
+  assert.equal(morocc.affinity.damageRace.angel,35);assert.equal(morocc.rates.atkRate,10);
+  for(const i of [0,1]){
+    const fx=load({level:199+i,traits:{SPL:89+i}},[[1,11+i,300472]]);
+    assert.equal(fx.special.smatk??0,i*15);assert.equal(fx.traits.SPL??0,i*15);
+    assert.equal(fx.rates.matkRate??0,i*15);assert.equal(fx.affinity.magicDamageClass.boss,40);
+  }
+  const tan=load({},[[1,14,300533]]);
+  assert.equal(tan.extra.hpRate,-15);assert.equal(tan.special.patk,14);assert.equal(tan.rates.atkRate,14);
+  assert.equal(tan.affinity.damageClass.all,30);
+  const pair=load({stats:{luk:120},traits:{CRT:100}},[[1,0,300530],[2,13,300531]]);
+  assert.equal(pair.special.crate,10);assert.equal(pair.flat.critical,35);
+  assert.equal(pair.rates.criticalDamage,50);assert.equal(pair.affinity.magicAttackElement.ghost,39);
 });

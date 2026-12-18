@@ -56502,7 +56502,9 @@
         "policy": "disabled-unimplemented"
       }
     ],
-    "21950": []
+    "21950": [],
+    "22363": [],
+    "22364": []
   },
   "global": [],
   "sourceOverrides": {
@@ -56552,6 +56554,8 @@
     "21537": "https://www.divine-pride.net/database/monster/21537",
     "20118": "https://www.divine-pride.net/database/monster/20118",
     "21955": "https://www.divine-pride.net/database/monster/21955",
-    "21950": "https://www.divine-pride.net/database/monster/21950"
+    "21950": "https://www.divine-pride.net/database/monster/21950",
+    "22363": "https://www.divine-pride.net/database/monster/22363",
+    "22364": "https://www.divine-pride.net/database/monster/22364"
   }
 }

@@ -225,7 +225,7 @@ try{
    const json=async path=>(await fetch("assets/"+path)).json();
    re.manifest=await json("manifest.json");re.icons=new Map(Object.entries(re.manifest.icons));survivorRegisterSourceSkills();
    const m=await json("maps/endless/map.json");
-   const mask=new Uint8Array(await (await fetch("assets/maps/endless/"+m.collision.file)).arrayBuffer());
+   const mask=new Uint8Array(await (await re.readMapFile("assets/maps/endless/"+m.collision.file)).arrayBuffer());
    re.maps.set(pt.prontera.map,{...m,walk:{...m.collision,mask},warps:[],fires:[],lights:[],name:"endless",ambient:null});
    const dirs=Array.from({length:8},()=>Array(128).fill(Mn.EMPTY));
    const sheet={loaded:true,textures:[Mn.EMPTY],frames:[],action:()=>({delay:100,dirs,sounds:{}})};
