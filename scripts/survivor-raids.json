@@ -26,6 +26,10 @@
         "raid_3659",
         "raid_2475",
         "raid_2476",
+        "raid_3151",
+        "raid_3150",
+        "raid_20573",
+        "raid_20572",
         "raid_20387",
         "raid_20893",
         "raid_20892"
@@ -44,7 +48,8 @@
         "raid_2189",
         "raid_2190",
         "raid_2529",
-        "raid_20891"
+        "raid_20891",
+        "raid_22370"
       ]
     },
     {
@@ -86,7 +91,8 @@
         "raid_21317",
         "raid_21531",
         "raid_21981",
-        "raid_21982"
+        "raid_21982",
+        "raid_22371"
       ]
     }
   ],
@@ -4347,6 +4353,470 @@
         8782
       ],
       "Source": "https://www.divine-pride.net/database/monster/21982"
+    },
+    "3151": {
+      "Id": 3151,
+      "Level": 180,
+      "Hp": 18200000,
+      "Sp": 1,
+      "BaseExp": 2199906,
+      "JobExp": 2209324,
+      "MvpExp": 0,
+      "Attack": 7774,
+      "Attack2": 7774,
+      "Defense": 333,
+      "MagicDefense": 333,
+      "Str": 201,
+      "Agi": 20,
+      "Vit": 90,
+      "Int": 201,
+      "Dex": 201,
+      "Luk": 20,
+      "Size": "Large",
+      "Race": "Demon",
+      "Element": "Earth",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Old_Card_Album",
+          "Rate": 5000
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 10000
+        },
+        {
+          "Item": "Temporal_Crystal",
+          "Rate": 5000,
+          "raidMaterial": 6607
+        },
+        {
+          "Item": "Yggdrasilberry",
+          "Rate": 10000
+        },
+        {
+          "Item": "Alchemy_Glove",
+          "Rate": 1000
+        },
+        {
+          "Item": "Will_Of_Darkness_",
+          "Rate": 10000
+        },
+        {
+          "Item": "CorruptionRootH_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Magic_Card_Album",
+          "Rate": 5000
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 5000
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 5000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "MG_CORRUPTION_ROOT_H",
+      "Name": "Corrupted Soul",
+      "AttackRange": 3,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 2000,
+      "AttackDelay": 671,
+      "AttackMotion": 671,
+      "ClientAttackMotion": 671,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "DivineAttack": [
+        6600,
+        9709,
+        5822,
+        10487
+      ],
+      "Source": "https://www.divine-pride.net/database/monster/3151"
+    },
+    "3150": {
+      "Id": 3150,
+      "Level": 180,
+      "Hp": 42900000,
+      "Sp": 1,
+      "BaseExp": 2291324,
+      "JobExp": 2416726,
+      "MvpExp": 0,
+      "Attack": 10580,
+      "Attack2": 7800,
+      "Defense": 30,
+      "MagicDefense": 40,
+      "Str": 255,
+      "Agi": 39,
+      "Vit": 90,
+      "Int": 169,
+      "Dex": 166,
+      "Luk": 20,
+      "Size": "Large",
+      "Race": "Undead",
+      "Element": "Undead",
+      "ElementLevel": 4,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Old_Card_Album",
+          "Rate": 5000
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 10000
+        },
+        {
+          "Item": "Temporal_Crystal",
+          "Rate": 5000,
+          "raidMaterial": 6607
+        },
+        {
+          "Item": "Yggdrasilberry",
+          "Rate": 10000
+        },
+        {
+          "Item": "Patriotism_Marks",
+          "Rate": 10000
+        },
+        {
+          "Item": "AmdaraisH_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Magic_Card_Album",
+          "Rate": 5000
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 5000
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 5000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "MG_AMDARAIS_H",
+      "Name": "Amdarais",
+      "AttackRange": 3,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 120,
+      "AttackDelay": 1205,
+      "AttackMotion": 1205,
+      "ClientAttackMotion": 1205,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "DivineAttack": [
+        8899,
+        13131,
+        5809,
+        10489
+      ],
+      "Source": "https://www.divine-pride.net/database/monster/3150"
+    },
+    "20573": {
+      "Id": 20573,
+      "Level": 192,
+      "Hp": 2000000000,
+      "Sp": 1,
+      "BaseExp": 5281387,
+      "JobExp": 3696971,
+      "MvpExp": 0,
+      "Attack": 8760,
+      "Attack2": 2700,
+      "Defense": 446,
+      "MagicDefense": 82,
+      "Str": 365,
+      "Agi": 328,
+      "Vit": 175,
+      "Int": 211,
+      "Dex": 437,
+      "Luk": 168,
+      "Size": "Large",
+      "Race": "Demon",
+      "Element": "Dark",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "Old_Card_Album",
+          "Rate": 5000
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 5000
+        },
+        {
+          "Item": "Patriotism_Marks",
+          "Rate": 10000
+        },
+        {
+          "Item": "Spell_Of_Time",
+          "Rate": 500
+        },
+        {
+          "Item": "S_Circlet_Of_Time",
+          "Rate": 3000
+        },
+        {
+          "Item": "S_Circlet_Of_Time",
+          "Rate": 500
+        },
+        {
+          "Item": "M_Dimension_Essence",
+          "Rate": 3
+        },
+        {
+          "Item": "C_Amdarais_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 1000
+        },
+        {
+          "Item": "Magic_Card_Album",
+          "Rate": 3000
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "MD_C_AMDARAIS",
+      "Name": "Phantom of Amdarais",
+      "AttackRange": 3,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 120,
+      "AttackDelay": 1205,
+      "AttackMotion": 1205,
+      "ClientAttackMotion": 1205,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "DivineAttack": [
+        7565,
+        11069,
+        2293,
+        3914
+      ],
+      "Source": "https://www.divine-pride.net/database/monster/20573"
+    },
+    "20572": {
+      "Id": 20572,
+      "Level": 195,
+      "Hp": 2000000000,
+      "Sp": 1,
+      "BaseExp": 5371570,
+      "JobExp": 3760099,
+      "MvpExp": 0,
+      "Attack": 15502,
+      "Attack2": 4264,
+      "Defense": 514,
+      "MagicDefense": 92,
+      "Str": 636,
+      "Agi": 280,
+      "Vit": 208,
+      "Int": 328,
+      "Dex": 380,
+      "Luk": 66,
+      "Size": "Medium",
+      "Race": "Angel",
+      "Element": "Holy",
+      "ElementLevel": 3,
+      "DamageTaken": 100,
+      "Class": "Boss",
+      "Drops": [
+        {
+          "Item": "S_Circlet_Of_Time",
+          "Rate": 10000
+        },
+        {
+          "Item": "S_Circlet_Of_Time",
+          "Rate": 5000
+        },
+        {
+          "Item": "S_Circlet_Of_Time",
+          "Rate": 1000
+        },
+        {
+          "Item": "Spell_Of_Time",
+          "Rate": 1000
+        },
+        {
+          "Item": "Old_Card_Album",
+          "Rate": 5000
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 5000
+        },
+        {
+          "Item": "M_Dimension_Essence",
+          "Rate": 5
+        },
+        {
+          "Item": "C_Himel_Card",
+          "Rate": 1
+        }
+      ],
+      "MvpDrops": [
+        {
+          "Item": "Magic_Card_Album",
+          "Rate": 5000
+        },
+        {
+          "Item": "Old_Violet_Box",
+          "Rate": 2500
+        }
+      ],
+      "Modes": {
+        "Mvp": true
+      },
+      "RaceGroups": {},
+      "AegisName": "MD_C_HEMEL",
+      "Name": "Phantom of Himmelmez",
+      "AttackRange": 1,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "WalkSpeed": 150,
+      "AttackDelay": 1351,
+      "AttackMotion": 1351,
+      "ClientAttackMotion": 1351,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "DivineAttack": [
+        13233,
+        19434,
+        3507,
+        6066
+      ],
+      "Source": "https://www.divine-pride.net/database/monster/20572"
+    },
+    "22370": {
+      "Id": 22370,
+      "Name": "幽靈船的船長",
+      "AegisName": "EP21_MD_CAPTAIN",
+      "Level": 240,
+      "Hp": 923588760,
+      "Size": "Medium",
+      "Race": "Undead",
+      "Element": "Water",
+      "ElementLevel": 3,
+      "RequiredCri": 148,
+      "Source": "https://www.divine-pride.net/database/monster/22370",
+      "Drops": [
+        {
+          "Item": "Cap_Of_G_Ship_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {
+        "Mvp": true
+      },
+      "Class": "Boss",
+      "RaceGroups": {},
+      "DamageTaken": 100,
+      "Defense": 389,
+      "MagicDefense": 149,
+      "WalkSpeed": 170,
+      "AttackDelay": 1150,
+      "BaseExp": 517488,
+      "JobExp": 362242,
+      "Attack": 14192,
+      "Attack2": 3590,
+      "Str": 101,
+      "Agi": 83,
+      "Vit": 97,
+      "Int": 101,
+      "Dex": 98,
+      "Luk": 97,
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "AttackMotion": 1538,
+      "ClientAttackMotion": 1538,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Sp": 1,
+      "MvpExp": 0,
+      "ProvisionalStats": 21996
+    },
+    "22371": {
+      "Id": 22371,
+      "Name": "被侵蝕的坦",
+      "AegisName": "EP21_YOR_TAN",
+      "Level": 240,
+      "Hp": 570000000,
+      "Size": "Large",
+      "Race": "Demihuman",
+      "Element": "Poison",
+      "ElementLevel": 4,
+      "RequiredCri": 153,
+      "Source": "https://www.divine-pride.net/database/monster/22371",
+      "Drops": [
+        {
+          "Item": "Encroached_Tan_Card",
+          "Rate": 1,
+          "StealProtected": true
+        }
+      ],
+      "MvpDrops": [],
+      "Modes": {
+        "Mvp": true
+      },
+      "Class": "Boss",
+      "RaceGroups": {},
+      "DamageTaken": 100,
+      "WalkSpeed": 150,
+      "BaseExp": 517488,
+      "JobExp": 362242,
+      "Attack": 14192,
+      "Attack2": 3590,
+      "Defense": 329,
+      "MagicDefense": 179,
+      "Str": 101,
+      "Agi": 83,
+      "Vit": 97,
+      "Int": 101,
+      "Dex": 98,
+      "Luk": 97,
+      "AttackRange": 2,
+      "SkillRange": 10,
+      "ChaseRange": 12,
+      "AttackDelay": 1471,
+      "AttackMotion": 1538,
+      "ClientAttackMotion": 1538,
+      "DamageMotion": 500,
+      "Ai": 21,
+      "Sp": 1,
+      "MvpExp": 0,
+      "ProvisionalStats": 21996
     }
   },
   "mapping": {
@@ -4403,7 +4873,13 @@
     "raid_21317": 21317,
     "raid_21531": 21531,
     "raid_21981": 21981,
-    "raid_21982": 21982
+    "raid_21982": 21982,
+    "raid_3151": 3151,
+    "raid_3150": 3150,
+    "raid_20573": 20573,
+    "raid_20572": 20572,
+    "raid_22370": 22370,
+    "raid_22371": 22371
   },
   "priority": [
     {
@@ -4790,6 +5266,48 @@
       "name": "墮落天使冰蛞蝓",
       "card": 300471,
       "slot": "accessory"
+    },
+    {
+      "id": "raid_3151",
+      "mob": 3151,
+      "name": "覺醒墮落根莖",
+      "card": 4604,
+      "slot": "weapon"
+    },
+    {
+      "id": "raid_3150",
+      "mob": 3150,
+      "name": "覺醒闇答萊屍",
+      "card": 4602,
+      "slot": "armor"
+    },
+    {
+      "id": "raid_20573",
+      "mob": 20573,
+      "name": "闇答萊屍幻影",
+      "card": 27383,
+      "slot": "shoes"
+    },
+    {
+      "id": "raid_20572",
+      "mob": 20572,
+      "name": "希梅爾茲幻影",
+      "card": 27381,
+      "slot": "garment"
+    },
+    {
+      "id": "raid_22370",
+      "mob": 22370,
+      "name": "幽靈船的船長",
+      "card": 300532,
+      "slot": "weapon"
+    },
+    {
+      "id": "raid_22371",
+      "mob": 22371,
+      "name": "被侵蝕的坦",
+      "card": 300533,
+      "slot": "armor"
     }
   ],
   "items": {
@@ -6429,6 +6947,145 @@
       "Script": "bonus2 bAddRace,RC_Demon,25;\nbonus2 bAddRace,RC_Brute,25;\nbonus2 bAddEle,Ele_Water,25;\nbonus2 bAddEle,Ele_Dark,25;\nbonus bMaxHPrate,-20;\n",
       "npcSell": 0,
       "category": "card"
+    },
+    "CorruptionRootH_Card": {
+      "Id": 4604,
+      "AegisName": "CorruptionRootH_Card",
+      "Name": "Realized Corruption Root Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bBaseAtk,30;\nbonus5 bAutoSpell,\"NPC_WIDESTONE\",2,50,BF_SHORT,0;\nbonus5 bAutoSpell,\"NPC_WIDESLEEP\",2,50,BF_SHORT,0;\nbonus5 bAutoSpell,\"NPC_WIDECURSE\",2,50,BF_SHORT,0;\n",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "AmdaraisH_Card": {
+      "Id": 4602,
+      "AegisName": "AmdaraisH_Card",
+      "Name": "Realized Amdarais Card",
+      "Type": "Card",
+      "Buy": 20,
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bAddClass,Class_All,20;\nbonus bMatkRate,20;\nbonus2 bHPLossRate,666,6000;\nbonus2 bSPLossRate,66,6000;\n",
+      "UnEquipScript": "heal -6666,-666;\n",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Spell_Of_Time": {
+      "Id": 25866,
+      "AegisName": "Spell_Of_Time",
+      "Name": "Temporal Spell",
+      "Type": "Etc",
+      "Weight": 10,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "S_Circlet_Of_Time": {
+      "Id": 25864,
+      "AegisName": "S_Circlet_Of_Time",
+      "Name": "Sealed Temporal Circlet",
+      "Type": "Etc",
+      "Weight": 100,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "npcSell": 0,
+      "category": "zeny"
+    },
+    "M_Dimension_Essence": {
+      "Id": 7925,
+      "AegisName": "M_Dimension_Essence",
+      "Name": "Essence of a Powerful Dimension",
+      "Type": "Etc",
+      "Buy": 20,
+      "Flags": {
+        "BuyingStore": true
+      },
+      "npcSell": 10,
+      "category": "zeny"
+    },
+    "C_Amdarais_Card": {
+      "Id": 27383,
+      "AegisName": "C_Amdarais_Card",
+      "Name": "Amdarais's Phantom Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bMaxHPrate,10;\nbonus bMaxSPrate,5;\n",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "C_Himel_Card": {
+      "Id": 27381,
+      "AegisName": "C_Himel_Card",
+      "Name": "Himmelmez's Phantom Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bMagicAtkEle,Ele_Neutral,100;\nbonus2 bMagicAtkEle,Ele_Holy,100;\nbonus2 bSubEle,Ele_All,-30;\n",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Cap_Of_G_Ship_Card": {
+      "Id": 300532,
+      "AegisName": "Cap_Of_G_Ship_Card",
+      "Name": "Ghost Ship Captain Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bAddClass,Class_Boss,20;\nif (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_WEAPONLEVEL)==5) {\n   bonus2 bAddClass,Class_Boss,10;\n}\n",
+      "category": "card",
+      "npcSell": 0
+    },
+    "Encroached_Tan_Card": {
+      "Id": 300533,
+      "AegisName": "Encroached_Tan_Card",
+      "Name": "Devouring Tan Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus2 bAddClass,Class_Normal,30;\nbonus2 bAddClass,Class_Boss,30;\nbonus bMaxHPrate,-15;\nbonus bPAtk,.@r;\nbonus bAtkRate,.@r;\n",
+      "category": "card",
+      "npcSell": 0
     }
   },
   "rules": {
@@ -24820,7 +25477,2202 @@
     ],
     "21531": [],
     "21981": [],
-    "21982": []
+    "21982": [],
+    "3151": [
+      {
+        "skillId": 653,
+        "key": "NPC_EARTHQUAKE",
+        "state": "idle",
+        "level": 3,
+        "rate": 10000,
+        "castMs": 5000,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "rudeattacked",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 768,
+        "key": "NPC_HELLJUDGEMENT2",
+        "state": "idle",
+        "level": 5,
+        "rate": 10000,
+        "castMs": 5000,
+        "delayMs": 0,
+        "cancelable": false,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 768,
+        "key": "NPC_HELLJUDGEMENT2",
+        "state": "idle",
+        "level": 5,
+        "rate": 10000,
+        "castMs": 5000,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "50",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 768,
+        "key": "NPC_HELLJUDGEMENT2",
+        "state": "idle",
+        "level": 10,
+        "rate": 10000,
+        "castMs": 5000,
+        "delayMs": 0,
+        "cancelable": false,
+        "target": "self",
+        "condition": "rudeattacked",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 768,
+        "key": "NPC_HELLJUDGEMENT2",
+        "state": "idle",
+        "level": 8,
+        "rate": 10000,
+        "castMs": 5000,
+        "delayMs": 0,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 768,
+        "key": "NPC_HELLJUDGEMENT2",
+        "state": "idle",
+        "level": 6,
+        "rate": 10000,
+        "castMs": 5000,
+        "delayMs": 0,
+        "cancelable": false,
+        "target": "self",
+        "condition": "longrangeattacked",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 653,
+        "key": "NPC_EARTHQUAKE",
+        "state": "idle",
+        "level": 3,
+        "rate": 10000,
+        "castMs": 5000,
+        "delayMs": 20000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 768,
+        "key": "NPC_HELLJUDGEMENT2",
+        "state": "idle",
+        "level": 5,
+        "rate": 10000,
+        "castMs": 8000,
+        "delayMs": 0,
+        "cancelable": false,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 679,
+        "key": "NPC_VAMPIRE_GIFT",
+        "state": "idle",
+        "level": 5,
+        "rate": 2000,
+        "castMs": 5000,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 199,
+        "key": "NPC_BLOODDRAIN",
+        "state": "idle",
+        "level": 1,
+        "rate": 2000,
+        "castMs": 0,
+        "delayMs": 2000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 229,
+        "key": "AM_DEMONSTRATION",
+        "state": "idle",
+        "level": 9,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 2000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 768,
+        "key": "NPC_HELLJUDGEMENT2",
+        "state": "idle",
+        "level": 5,
+        "rate": 10000,
+        "castMs": 5000,
+        "delayMs": 8000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "50",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 28,
+        "key": "AL_HEAL",
+        "state": "idle",
+        "level": 10,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 5000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "50",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 349,
+        "key": "NPC_POWERUP",
+        "state": "idle",
+        "level": 5,
+        "rate": 10000,
+        "castMs": 1000,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "50",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 653,
+        "key": "NPC_EARTHQUAKE",
+        "state": "idle",
+        "level": 4,
+        "rate": 10000,
+        "castMs": 5000,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "30",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 768,
+        "key": "NPC_HELLJUDGEMENT2",
+        "state": "idle",
+        "level": 10,
+        "rate": 10000,
+        "castMs": 5000,
+        "delayMs": 8000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "rudeattacked",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 768,
+        "key": "NPC_HELLJUDGEMENT2",
+        "state": "idle",
+        "level": 8,
+        "rate": 10000,
+        "castMs": 5000,
+        "delayMs": 8000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 768,
+        "key": "NPC_HELLJUDGEMENT2",
+        "state": "idle",
+        "level": 6,
+        "rate": 10000,
+        "castMs": 5000,
+        "delayMs": 8000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "longrangeattacked",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 680,
+        "key": "NPC_WIDESOULDRAIN",
+        "state": "idle",
+        "level": 5,
+        "rate": 10000,
+        "castMs": 1000,
+        "delayMs": 0,
+        "cancelable": false,
+        "target": "self",
+        "condition": "skillused",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 680,
+        "key": "NPC_WIDESOULDRAIN",
+        "state": "idle",
+        "level": 5,
+        "rate": 10000,
+        "castMs": 1000,
+        "delayMs": 0,
+        "cancelable": false,
+        "target": "self",
+        "condition": "skillused",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 340,
+        "key": "NPC_DARKSTRIKE",
+        "state": "attack",
+        "level": 10,
+        "rate": 5000,
+        "castMs": 1000,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 199,
+        "key": "NPC_BLOODDRAIN",
+        "state": "attack",
+        "level": 1,
+        "rate": 2000,
+        "castMs": 1000,
+        "delayMs": 0,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 673,
+        "key": "NPC_CRITICALWOUND",
+        "state": "attack",
+        "level": 4,
+        "rate": 500,
+        "castMs": 0,
+        "delayMs": 5000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 136,
+        "key": "AS_SONICBLOW",
+        "state": "attack",
+        "level": 10,
+        "rate": 500,
+        "castMs": 800,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 761,
+        "key": "NPC_WIDECURSE2",
+        "state": "attack",
+        "level": 5,
+        "rate": 10000,
+        "castMs": 1000,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 757,
+        "key": "NPC_WIDESILENCE2",
+        "state": "attack",
+        "level": 5,
+        "rate": 8000,
+        "castMs": 1000,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 759,
+        "key": "NPC_WIDESTONE2",
+        "state": "attack",
+        "level": 3,
+        "rate": 10000,
+        "castMs": 1000,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 758,
+        "key": "NPC_WIDESTUN2",
+        "state": "attack",
+        "level": 3,
+        "rate": 5000,
+        "castMs": 1000,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      }
+    ],
+    "3150": [
+      {
+        "skillId": 340,
+        "key": "NPC_DARKSTRIKE",
+        "state": "idle",
+        "level": 10,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 0,
+        "cancelable": true,
+        "target": "target",
+        "condition": "rudeattacked",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 340,
+        "key": "NPC_DARKSTRIKE",
+        "state": "chase",
+        "level": 10,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 1000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 768,
+        "key": "NPC_HELLJUDGEMENT2",
+        "state": "chase",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 4000,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "30",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 659,
+        "key": "NPC_DRAGONFEAR",
+        "state": "chase",
+        "level": 5,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 0,
+        "cancelable": true,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 659,
+        "key": "NPC_DRAGONFEAR",
+        "state": "attack",
+        "level": 5,
+        "rate": 2000,
+        "castMs": 1000,
+        "delayMs": 20000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 768,
+        "key": "NPC_HELLJUDGEMENT2",
+        "state": "attack",
+        "level": 5,
+        "rate": 10000,
+        "castMs": 4000,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "30",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 339,
+        "key": "NPC_GRANDDARKNESS",
+        "state": "attack",
+        "level": 10,
+        "rate": 10000,
+        "castMs": 2000,
+        "delayMs": 1000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "30",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 349,
+        "key": "NPC_POWERUP",
+        "state": "attack",
+        "level": 5,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 50000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "30",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 679,
+        "key": "NPC_VAMPIRE_GIFT",
+        "state": "attack",
+        "level": 5,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 0,
+        "cancelable": true,
+        "target": "self",
+        "condition": "skillused",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 673,
+        "key": "NPC_CRITICALWOUND",
+        "state": "attack",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 500,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 348,
+        "key": "NPC_CHANGEUNDEAD",
+        "state": "attack",
+        "level": 1,
+        "rate": 500,
+        "castMs": 0,
+        "delayMs": 5000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 159,
+        "key": "NPC_MENTALBREAKER",
+        "state": "attack",
+        "level": 4,
+        "rate": 500,
+        "castMs": 1500,
+        "delayMs": 5000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 170,
+        "key": "NPC_CRITICALSLASH",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 1000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 338,
+        "key": "NPC_DARKCROSS",
+        "state": "attack",
+        "level": 10,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 5000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 347,
+        "key": "NPC_UNDEADATTACK",
+        "state": "attack",
+        "level": 10,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 181,
+        "key": "NPC_CURSEATTACK",
+        "state": "attack",
+        "level": 5,
+        "rate": 4000,
+        "castMs": 0,
+        "delayMs": 3000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 179,
+        "key": "NPC_STUNATTACK",
+        "state": "attack",
+        "level": 5,
+        "rate": 2000,
+        "castMs": 0,
+        "delayMs": 3000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 7,
+        "key": "SM_MAGNUM",
+        "state": "attack",
+        "level": 10,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      }
+    ],
+    "20573": [
+      {
+        "skillId": 755,
+        "key": "NPC_MOVE_COORDINATE",
+        "state": "chase",
+        "level": 1,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 30000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 755,
+        "key": "NPC_MOVE_COORDINATE",
+        "state": "attack",
+        "level": 1,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 60000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 755,
+        "key": "NPC_MOVE_COORDINATE",
+        "state": "chase",
+        "level": 1,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 30000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 755,
+        "key": "NPC_MOVE_COORDINATE",
+        "state": "attack",
+        "level": 1,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 60000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 340,
+        "key": "NPC_DARKSTRIKE",
+        "state": "idle",
+        "level": 10,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 0,
+        "cancelable": true,
+        "target": "target",
+        "condition": "rudeattacked",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 340,
+        "key": "NPC_DARKSTRIKE",
+        "state": "chase",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 1000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 755,
+        "key": "NPC_MOVE_COORDINATE",
+        "state": "chase",
+        "level": 1,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 30000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 659,
+        "key": "NPC_DRAGONFEAR",
+        "state": "attack",
+        "level": 5,
+        "rate": 2000,
+        "castMs": 1000,
+        "delayMs": 20000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 768,
+        "key": "NPC_HELLJUDGEMENT2",
+        "state": "attack",
+        "level": 5,
+        "rate": 10000,
+        "castMs": 4000,
+        "delayMs": 60000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "30",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 339,
+        "key": "NPC_GRANDDARKNESS",
+        "state": "attack",
+        "level": 10,
+        "rate": 10000,
+        "castMs": 2000,
+        "delayMs": 30000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "30",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 349,
+        "key": "NPC_POWERUP",
+        "state": "attack",
+        "level": 3,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 60000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "30",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 679,
+        "key": "NPC_VAMPIRE_GIFT",
+        "state": "attack",
+        "level": 5,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 0,
+        "cancelable": true,
+        "target": "self",
+        "condition": "skillused",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 673,
+        "key": "NPC_CRITICALWOUND",
+        "state": "attack",
+        "level": 4,
+        "rate": 500,
+        "castMs": 500,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 348,
+        "key": "NPC_CHANGEUNDEAD",
+        "state": "attack",
+        "level": 1,
+        "rate": 500,
+        "castMs": 0,
+        "delayMs": 60000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 159,
+        "key": "NPC_MENTALBREAKER",
+        "state": "attack",
+        "level": 4,
+        "rate": 500,
+        "castMs": 1500,
+        "delayMs": 5000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 170,
+        "key": "NPC_CRITICALSLASH",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 30000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 338,
+        "key": "NPC_DARKCROSS",
+        "state": "attack",
+        "level": 10,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 5000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 755,
+        "key": "NPC_MOVE_COORDINATE",
+        "state": "attack",
+        "level": 1,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 60000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 347,
+        "key": "NPC_UNDEADATTACK",
+        "state": "attack",
+        "level": 10,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 5000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 181,
+        "key": "NPC_CURSEATTACK",
+        "state": "attack",
+        "level": 5,
+        "rate": 4000,
+        "castMs": 0,
+        "delayMs": 30000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 179,
+        "key": "NPC_STUNATTACK",
+        "state": "attack",
+        "level": 5,
+        "rate": 2000,
+        "castMs": 0,
+        "delayMs": 30000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 7,
+        "key": "SM_MAGNUM",
+        "state": "attack",
+        "level": 10,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 60000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 483,
+        "key": "HW_GANBANTEIN",
+        "state": "attack",
+        "level": 1,
+        "rate": 7000,
+        "castMs": 0,
+        "delayMs": 60000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 205,
+        "key": "NPC_DEFENDER",
+        "state": "attack",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 60000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "longrangeattacked",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 754,
+        "key": "NPC_IMMUNE_PROPERTY",
+        "state": "attack",
+        "level": 7,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 120000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "70",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      }
+    ],
+    "20572": [
+      {
+        "skillId": 755,
+        "key": "NPC_MOVE_COORDINATE",
+        "state": "chase",
+        "level": 1,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 30000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 755,
+        "key": "NPC_MOVE_COORDINATE",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 60000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 755,
+        "key": "NPC_MOVE_COORDINATE",
+        "state": "chase",
+        "level": 1,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 30000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 755,
+        "key": "NPC_MOVE_COORDINATE",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 60000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 189,
+        "key": "NPC_HOLYATTACK",
+        "state": "idle",
+        "level": 10,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 5000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "rudeattacked",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 289,
+        "key": "SA_DISPELL",
+        "state": "chase",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 60000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-survivor-status"
+      },
+      {
+        "skillId": 253,
+        "key": "CR_HOLYCROSS",
+        "state": "chase",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 30000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 17,
+        "key": "MG_FIREBALL",
+        "state": "chase",
+        "level": 10,
+        "rate": 1000,
+        "castMs": 1000,
+        "delayMs": 30000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 737,
+        "key": "NPC_RAYOFGENESIS",
+        "state": "chase",
+        "level": 3,
+        "rate": 3000,
+        "castMs": 1500,
+        "delayMs": 60000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 755,
+        "key": "NPC_MOVE_COORDINATE",
+        "state": "chase",
+        "level": 1,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 30000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 253,
+        "key": "CR_HOLYCROSS",
+        "state": "attack",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 30000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 189,
+        "key": "NPC_HOLYATTACK",
+        "state": "attack",
+        "level": 3,
+        "rate": 2000,
+        "castMs": 0,
+        "delayMs": 30000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 349,
+        "key": "NPC_POWERUP",
+        "state": "attack",
+        "level": 2,
+        "rate": 1000,
+        "castMs": 0,
+        "delayMs": 120000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 673,
+        "key": "NPC_CRITICALWOUND",
+        "state": "attack",
+        "level": 3,
+        "rate": 500,
+        "castMs": 0,
+        "delayMs": 30000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 768,
+        "key": "NPC_HELLJUDGEMENT2",
+        "state": "attack",
+        "level": 4,
+        "rate": 10000,
+        "castMs": 3000,
+        "delayMs": 60000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 677,
+        "key": "NPC_WIDECURSE",
+        "state": "attack",
+        "level": 5,
+        "rate": 3000,
+        "castMs": 1000,
+        "delayMs": 180000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "40",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 667,
+        "key": "NPC_WIDECONFUSE",
+        "state": "attack",
+        "level": 5,
+        "rate": 1000,
+        "castMs": 1000,
+        "delayMs": 180000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "20",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-survivor-status"
+      },
+      {
+        "skillId": 168,
+        "key": "NPC_CHANGEDARKNESS",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 500,
+        "delayMs": 600000,
+        "cancelable": false,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "15",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 349,
+        "key": "NPC_POWERUP",
+        "state": "attack",
+        "level": 5,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 120000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "15",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "pending-original-effect"
+      },
+      {
+        "skillId": 755,
+        "key": "NPC_MOVE_COORDINATE",
+        "state": "attack",
+        "level": 1,
+        "rate": 10000,
+        "castMs": 0,
+        "delayMs": 60000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 483,
+        "key": "HW_GANBANTEIN",
+        "state": "attack",
+        "level": 1,
+        "rate": 8000,
+        "castMs": 0,
+        "delayMs": 60000,
+        "cancelable": false,
+        "target": "target",
+        "condition": "always",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 754,
+        "key": "NPC_IMMUNE_PROPERTY",
+        "state": "attack",
+        "level": 8,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 120000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "myhpltmaxrate",
+        "conditionValue": "70",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 205,
+        "key": "NPC_DEFENDER",
+        "state": "attack",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 120000,
+        "cancelable": true,
+        "target": "self",
+        "condition": "longrangeattacked",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-unimplemented"
+      },
+      {
+        "skillId": 289,
+        "key": "SA_DISPELL",
+        "state": "attack",
+        "level": 5,
+        "rate": 5000,
+        "castMs": 0,
+        "delayMs": 60000,
+        "cancelable": true,
+        "target": "target",
+        "condition": "longrangeattacked",
+        "conditionValue": "0",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "emotion": "",
+        "chat": "",
+        "policy": "disabled-survivor-status"
+      }
+    ],
+    "22370": [],
+    "22371": []
   },
   "defaultRaidDamageTaken": 10,
   "twDamageTaken": {}

@@ -4,7 +4,7 @@
 
 | ID | 裝備 | 來源 |
 |---|---|---|
-| [1186](https://www.divine-pride.net/database/item/1186) | Death Guidance | 闇答萊屍 |
+| [1186](https://www.divine-pride.net/database/item/1186) | Death Guidance | 闇答萊屍、覺醒闇答萊屍 |
 | [1631](https://www.divine-pride.net/database/item/1631) | Holy Stick | 骷髏觸角魔 |
 | [1636](https://www.divine-pride.net/database/item/1636) | Thorn Staff of Darkness | 骷髏觸角魔 |
 | [1637](https://www.divine-pride.net/database/item/1637) | Eraser | 舒朗 |
@@ -97,9 +97,7 @@
 | [4650](https://www.divine-pride.net/database/item/4650) | 無限獸人英雄卡片 |
 | [27025](https://www.divine-pride.net/database/item/27025) | 亡者君主卡片 |
 | [4603](https://www.divine-pride.net/database/item/4603) | 墮落根莖卡片 |
-| [4601](https://www.divine-pride.net/database/item/4601) | 闇答萊屍卡片 |
 | [4534](https://www.divine-pride.net/database/item/4534) | 章魚大王卡片 |
-| [4456](https://www.divine-pride.net/database/item/4456) | 尼德霍格幻影卡片 |
 | [4592](https://www.divine-pride.net/database/item/4592) | 寶箱巨鱷卡片 |
 | [27151](https://www.divine-pride.net/database/item/27151) | 邪心獵人 伊芙卡片 |
 | [27305](https://www.divine-pride.net/database/item/27305) | EL-A17T卡片 |
@@ -115,8 +113,6 @@
 | [31023](https://www.divine-pride.net/database/item/31023) | 席琳基米卡片 |
 | [4610](https://www.divine-pride.net/database/item/4610) | 莎拉卡片 |
 | [31026](https://www.divine-pride.net/database/item/31026) | 歐內斯特 斯特凡˙傑克卡片 |
-| [27321](https://www.divine-pride.net/database/item/27321) | 絕望之神夢羅克卡片 |
-| [300472](https://www.divine-pride.net/database/item/300472) | 終極拉斯甘德卡片 |
 
 ## 副本配置
 
@@ -132,13 +128,13 @@
 
 通關獎勵為時光結晶 × 1。
 
-魔劍士 達納托斯的記憶 → 亡者君主 → 墮落根莖 → 闇答萊屍 → 施密特國王 → 提亞拉 → 薩克萊
+魔劍士 達納托斯的記憶 → 亡者君主 → 墮落根莖 → 闇答萊屍 → 覺醒墮落根莖 → 覺醒闇答萊屍 → 闇答萊屍幻影 → 希梅爾茲幻影 → 施密特國王 → 提亞拉 → 薩克萊
 
 ### 海洋迷宮（iz_d05_i）
 
 通關獎勵為海神之憤怒 × 1。
 
-章魚大王 → 黑暗腔棘魚 → 古怪腔棘魚 → 尼德霍格幻影 → 寶箱巨鱷 → 變種腔棘魚 → 暴力腔棘魚 → 驚駭森靈皇后 → 不明生物
+章魚大王 → 黑暗腔棘魚 → 古怪腔棘魚 → 尼德霍格幻影 → 寶箱巨鱷 → 變種腔棘魚 → 暴力腔棘魚 → 驚駭森靈皇后 → 不明生物 → 幽靈船的船長
 
 ### 機械研究所（sp_rudus4）
 
@@ -150,14 +146,14 @@
 
 通關獎勵為吉芬魔法大賽硬幣 × 1。
 
-夢羅克的行妖術者 → 畢尤 → 覺醒貝爾 → 魔神追隨者 → 死神安庫 → 潘利爾 → 席琳基米 → 莎拉 → 歐內斯特 斯特凡˙傑克 → 絕望之神夢羅克 → 舒朗 → 扭曲之神 → 阿奎拉 → 終極拉斯甘德 → 墮落天使冰蛞蝓
+夢羅克的行妖術者 → 畢尤 → 覺醒貝爾 → 魔神追隨者 → 死神安庫 → 潘利爾 → 席琳基米 → 莎拉 → 歐內斯特 斯特凡˙傑克 → 絕望之神夢羅克 → 舒朗 → 扭曲之神 → 阿奎拉 → 終極拉斯甘德 → 墮落天使冰蛞蝓 → 被侵蝕的坦
 
 ## 革新減傷核對
 
 副本王套用 Pandas 的綠光計算方式。命中後將最終傷害乘以承傷率，無條件捨去小數，正傷害最低 1。未命中或免疫維持 0。RES、MRES 和防禦另計。
 
 - 魔劍士達納托斯的記憶（1708）、扭曲之神（21317）在 Renewal 魔物資料明列 DamageTaken 10，台服未核實。
-- 其餘 52 隻依本作副本規則暫定承傷 10%，台服未核實。台服若公布個別數值，以 twDamageTaken 覆蓋。一般地圖不套用本規則。
+- 其餘 58 隻依本作副本規則暫定承傷 10%，台服未核實。台服若公布個別數值，以 twDamageTaken 覆蓋。一般地圖不套用本規則。
 - [Landgris 的敵人資料](https://landgris.github.io/ROCalculator/data/enemylist.json)未提供這批首領逐隻的革新減傷值。計算機可手動選擇 90% 或 99%，未據此推定特定首領的官方設定。
 
 ## 其他待補項目
@@ -172,6 +168,12 @@
 
 | 副本 | ID | 首領 | rAthena 固定承傷 | 本作革新減傷 |
 |---|---:|---|---|---|
+| 時光古城 | 3151 | 覺醒墮落根莖 | 台服待核實 | 90% |
+| 時光古城 | 3150 | 覺醒闇答萊屍 | 台服待核實 | 90% |
+| 時光古城 | 20573 | 闇答萊屍幻影 | 台服待核實 | 90% |
+| 時光古城 | 20572 | 希梅爾茲幻影 | 台服待核實 | 90% |
+| 海洋迷宮 | 22370 | 幽靈船的船長 | 台服待核實 | 90% |
+| 異界迴廊 | 22371 | 被侵蝕的坦 | 台服待核實 | 90% |
 | 星座之塔 | 1957 | 骷髏觸角魔 | 100%（預設） | 90% |
 | 星座之塔 | 3426 | 無限虎王 | 100%（預設） | 90% |
 | 星座之塔 | 3427 | 無限俄塞里斯 | 100%（預設） | 90% |

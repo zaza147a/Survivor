@@ -33,6 +33,8 @@ function survivorResolveCard(card,c,host,equipped){
   }
   const result=Script=>({...card,Script:Script+combo});
   const id=card.Id;
+  // Resolve these effects together with their equipment pairs in capsuleGearEffects.
+  if([4456,27321,300472,27381,27383,4601,4602,4604,300530,300531,300532,300533].includes(id))return result("");
   // The 13 Tomb MVP cards have two independent universal bonuses.
   // Resolve the class block only for the matching third/fourth job route.
   if(id>=4671&&id<=4683){
@@ -222,6 +224,11 @@ function survivorConfigureCardEffects(cards,s,skills,c){
 function survivorCardTick(game){
   const special=game.stats?.ext?.renewalLoadout?.cardSpecial;
   if(!special||game.hp<=0)return;
+  if(special.amdaraisPeriod&&game.time>=(game.amdaraisNext??special.amdaraisPeriod)){
+    const interval=special.amdaraisPeriod;
+    game.amdaraisNext=interval*(Math.floor(game.time/interval)+1);
+    game.hp=Math.max(1,game.hp-666);
+  }
   if(special.ingrid&&game.time>=(game.ingridNext??4)){
     game.ingridNext=4*(Math.floor(game.time/4)+1);
     game.hp=Math.max(1,game.hp-1000*special.ingrid);

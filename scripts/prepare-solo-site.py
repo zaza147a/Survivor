@@ -862,6 +862,7 @@ function survivorRenewalLoadout(character){
       traits.patk+=id===300378?20:1;
       traits.smatk+=id===300378?20:1;
     }
+    if(id===4601||id===4602)cardSpecial.amdaraisPeriod=id===4601?4:6;
     if(id===300151)prize.perfectHit=(prize.perfectHit??0)+5;
     if(id===300014)cardSpecial.ingrid=(cardSpecial.ingrid??0)+1;
     if(id===300377){
@@ -1003,7 +1004,7 @@ function survivorCriticalChance(game,enemy,hit,monster=null,mode="skill"){
   if(survivorHalfCritical.has(key)||key==="LG_CANNONSPEAR"&&survivorGrandJudgement(game))cri/=2;
   if(key==="SN_SHARPSHOOTING")cri+=50;
   if(enemy){
-    if(!(enemy.survivorCurseUntil>game.time))cri-=(target?.Luk??0)/5;
+    if(!(enemy.survivorCurseUntil>game.time))cri-=target?.RequiredCri!=null?target.RequiredCri-100:(target?.Luk??0)/5;
     if(enemy.survivorSleepUntil>game.time)cri*=2;
   }
   return Math.max(0,Math.min(10000,Math.floor(cri*100+1e-8)))/10000;
@@ -4685,7 +4686,9 @@ def pack_startup(client: Path):
     packs = []
     def flush(entries):
         payload = b"[" + b",".join(entries) + b"]"
-        name = "start-" + hashlib.sha256(payload).hexdigest()[:20] + ".json"
+        import gzip
+        payload = gzip.compress(payload, compresslevel=9, mtime=0)
+        name = "start-" + hashlib.sha256(payload).hexdigest()[:20] + ".pack"
         (root / name).write_bytes(payload)
         packs.append(name)
 

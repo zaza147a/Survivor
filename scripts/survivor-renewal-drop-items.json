@@ -40418,6 +40418,296 @@
       "source": "item_db_etc.yml",
       "npcSell": 0,
       "category": "zeny"
+    },
+    "Yormi_Card": {
+      "Id": 300519,
+      "AegisName": "Yormi_Card",
+      "Name": "Yormi Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bAddSize,Size_Medium,10;\nbonus2 bAddSize,Size_Large,10;\nif (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_WEAPONLEVEL)==5) {\n   bonus2 bAddSize,Size_Medium,10;\n   bonus2 bAddSize,Size_Large,10;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Yoster_Cleaner_Card": {
+      "Id": 300514,
+      "AegisName": "Yoster_Cleaner_Card",
+      "Name": "Yoster Cleaner Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bAtkRate,8;\nif (.@r>=7) {\n   bonus2 bAddRace,RC_Dragon,12;\n   if (.@r>=9) {\n      bonus2 bAddRace,RC_Dragon,8;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Yoster_Cooker_Card": {
+      "Id": 300518,
+      "AegisName": "Yoster_Cooker_Card",
+      "Name": "Yoster Cooker Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bMatkRate,5;\nif (.@r>=7) {\n   bonus2 bMagicAddRace,RC_Dragon,10;\n   if (.@r>=9) {\n      bonus2 bMagicAddRace,RC_Dragon,7;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Yoster_Nego_Card": {
+      "Id": 300517,
+      "AegisName": "Yoster_Nego_Card",
+      "Name": "Yoster Negotiator Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bCritical,-15;\nbonus bFlee,30;\nbonus bLongAtkRate,10+7*(getrefine()/3);\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Yormi_M_Card": {
+      "Id": 300520,
+      "AegisName": "Yormi_M_Card",
+      "Name": "Yormi Missionary Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bMagicAddSize,Size_Medium,10;\nbonus2 bMagicAddSize,Size_Large,10;\nif (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_WEAPONLEVEL)==5) {\n   bonus2 bMagicAddSize,Size_Medium,10;\n   bonus2 bMagicAddSize,Size_Large,10;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Yoster_Collect_Card": {
+      "Id": 300516,
+      "AegisName": "Yoster_Collect_Card",
+      "Name": "Yoster Collector Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bAtkRate,8;\nif (.@r>=7) {\n   bonus2 bAddRace,RC_Formless,12;\n   if (.@r>=9) {\n      bonus2 bAddRace,RC_Formless,8;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Yoster_Fixer_Card": {
+      "Id": 300515,
+      "AegisName": "Yoster_Fixer_Card",
+      "Name": "Yoster Fixer Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bCritical,-15;\nbonus bFlee,30;\nbonus bShortAtkRate,10+7*(getrefine()/3);\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Yordos_Execute_Card": {
+      "Id": 300523,
+      "AegisName": "Yordos_Execute_Card",
+      "Name": "Yordos Executor Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bCritAtkRate,12;\nbonus bCritical,5;\nif (.@r>=9) {\n   bonus bCritical,5;\n   if (.@r>=11) {\n      bonus bCritical,6;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Yordos_Inve_Card": {
+      "Id": 300521,
+      "AegisName": "Yordos_Inve_Card",
+      "Name": "Yordos Investigator Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bVariableCastrate,15;\nbonus bFlee,30;\nbonus2 bMagicAtkEle,Ele_Ghost,10+7*(.@r/3);\nbonus2 bMagicAtkEle,Ele_Fire,10+7*(.@r/3);\nbonus2 bMagicAtkEle,Ele_Neutral,10+7*(.@r/3);\nbonus2 bMagicAtkEle,Ele_Holy,10+7*(.@r/3);\nbonus2 bMagicAtkEle,Ele_Dark,10+7*(.@r/3);\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Yordos_Judge_Card": {
+      "Id": 300522,
+      "AegisName": "Yordos_Judge_Card",
+      "Name": "Yordos Judge Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bVariableCastrate,15;\nbonus bFlee,30;\nbonus2 bMagicAtkEle,Ele_Undead,10+7*(.@r/3);\nbonus2 bMagicAtkEle,Ele_Earth,10+7*(.@r/3);\nbonus2 bMagicAtkEle,Ele_Water,10+7*(.@r/3);\nbonus2 bMagicAtkEle,Ele_Wind,10+7*(.@r/3);\nbonus2 bMagicAtkEle,Ele_Poison,10+7*(.@r/3);\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Yortus_Arbiter_Card": {
+      "Id": 300530,
+      "AegisName": "Yortus_Arbiter_Card",
+      "Name": "Yortus Arbiter Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bCRate,5;\nbonus bCritical,25;\nbonus bMaxSPrate,-15;\nif (readparam(bLuk)>=120) {\n   bonus bCritical,10;\n}\nif (readparam(bCrt)>=100) {\n   bonus bCritAtkRate,50;\n   bonus bCRate,5;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Yoscopus_G_Cards": {
+      "Id": 300524,
+      "AegisName": "Yoscopus_G_Cards",
+      "Name": "Yoscopus Guardian Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bPAtk,10;\nbonus bMaxHPrate,-7;\nbonus bFlee,30;\nbonus bAtkRate,2*(readparam(bStr)/10);\nbonus bCritical,-3*(readparam(bLuk)/10);\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Yoscopus_S_Card": {
+      "Id": 300525,
+      "AegisName": "Yoscopus_S_Card",
+      "Name": "Yoscopus Warlock Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bPAtk,10;\nbonus bMaxHPrate,-7;\nbonus bFlee,30;\nbonus bAtkRate,2*(readparam(bDex)/10);\nbonus bCritical,-3*(readparam(bLuk)/10);\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Yortus_Bishop_Card": {
+      "Id": 300528,
+      "AegisName": "Yortus_Bishop_Card",
+      "Name": "Yortus Bishop Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bMaxHPrate,7;\nif (.@r>=10) {\n   bonus bMaxHPrate,3;\n   if (.@r>=14) {\n      bonus bMaxHPrate,2;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Yortus_Conjur_Card": {
+      "Id": 300529,
+      "AegisName": "Yortus_Conjur_Card",
+      "Name": "Yortus Warlock Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bSMatk,10;\nbonus bMaxHPrate,-7;\nbonus bFlee,30;\nbonus bMatkRate,2*(readparam(bInt)/10);\nbonus bUseSPrate,3*(readparam(bDex)/10);\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Yortus_Bailiff_Card": {
+      "Id": 300531,
+      "AegisName": "Yortus_Bailiff_Card",
+      "Name": "Yortus Bailiff Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bUseSPrate,10;\nbonus2 bMagicAtkEle,Ele_Ghost,3*getrefine();\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
     }
   },
   "recoveryGroup": [

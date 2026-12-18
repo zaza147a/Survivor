@@ -201,6 +201,45 @@ export function capsuleGearEffects(character,equipped,traits){
     const at=(threshold,value)=>r>=threshold?value:0;
     const delay=n=>add(extra,"delay",n),hp=n=>add(extra,"hpRate",n),fixed=n=>add(extra,"fixed",n);
     const speed=n=>add(flat,"aspdRate",n),crit=n=>add(rates,"criticalDamage",n);
+    // Each inserted card contributes its own effects. Pairs are evaluated once below.
+    for(const cid of cards??[])switch(cid){
+      case 4456:
+        add(stats,"int",5);
+        if(["high_wizard","warlock"].includes(character.upperJob))extra.fixedRate=Math.max(extra.fixedRate??0,50);
+        break;
+      case 27321:pct(10,0);hp(-50);group("damageRace",30,"angel demihuman");break;
+      case 27381:magic(100,"holy neutral");group("resistElement",-30);break;
+      case 27383:hp(10);break;
+      case 4601:case 4602:{
+        const n=cid===4601?15:20;group("damageClass",n);pct(0,n);break;
+      }
+      case 4604:atk(30,0);break;
+      case 300472:
+        hp(-15);group("magicDamageClass",40,"boss");add(special,"smatk",at(12,15));
+        if(level>=200)add(traits,"SPL",15);
+        if(SPL>=90)pct(0,15);
+        break;
+      case 300530:
+        add(flat,"critical",l>=120?35:25);add(special,"crate",CRT>=100?10:5);
+        if(CRT>=100)crit(50);break;
+      case 300531:magic(3*r,"ghost");break;
+      case 300532:group("damageClass",typeof survivorOriginalEquipment!=="undefined"&&survivorOriginalEquipment[id]?.WeaponLevel===5?30:20,"boss");break;
+      case 300533:group("damageClass",30);hp(-15);pct(r,0);add(special,"patk",r);break;
+    }
+    if(id===470086){
+      atk(0,30);
+      const n=floor((character.capsuleRanks?.ro_wl_freeze_sp??0)/3);
+      pct(0,2*n);delay(2*n);
+      if(card(4456)){group("magicDamageClass",40,"boss");group("resistElement",-20)}
+    }
+    if(id===470341){
+      if(SPL+WIS>=150)add(special,"smatk",15);
+      atk(0,10*x);hp(2*y);delay(3*y);pct(0,at(7,10));magic(at(9,10));group("magicDamageElement",at(11,10));
+      if(D)fixed(100*x);
+      if(C)group("magicDamageSize",10);
+      if(A)group("magicDamageRace",15);
+      if(card(4456)){add(traits,"SPL",15);group("magicDamageClass",40)}
+    }
     switch(id){
       case 2936:add(stats,"vit",1);add(extra,"hp",250);hp(10);add(extra,"healOnly",5);break;
       case 490818:
@@ -621,7 +660,7 @@ export function capsuleGearEffects(character,equipped,traits){
         all(1);
         if(r>=10){
           if(s>=100)hp(s>=120?7:5);
-          if(i>=100){extra.fixedRate=30;if(i>=120)fixed(500)}
+          if(i>=100){extra.fixedRate=Math.max(extra.fixedRate??0,30);if(i>=120)fixed(500)}
           if(v>=100)group("physicalResistSize",v>=120?15:10,"medium");
           if(a>=100){speed(8);if(a>=120)add(flat,"aspdFlat",1)}
           if(d>=100)delay(d>=120?5:3);
@@ -721,6 +760,9 @@ export function capsuleGearEffects(character,equipped,traits){
   if(has(490097)&&cloak)ignore(ref(480076)>=12?15:ref(480076)>=9?5:0);
   if(ref(470290)>=11)ignore(25);
   for(const id of [480601,480276,480242,480154,480088])if(ref(id)>=13)add(pen.mdefClass??={},"boss",10);
+  if(card(27383))for(const [id,n] of [[4601,5],[4602,10]]){
+    if(card(id)){group("damageRace",n);pct(0,n)}
+  }
   if(has(420236)){
     if(card(27321)){add(extra,"hpRate",50);group("damageRace",40)}
     if(card(27322)){group("damageSize",15);group("magicDamageSize",15)}
@@ -895,7 +937,7 @@ export function capsuleGearEffects(character,equipped,traits){
     astraStone:grade(450385)>=3,astraLex:grade(450385)>=4,
     ltCape:ref(480554)>=9?(chaser&&ref(480554)>=13?6:2):0,
     ltMagic:grade(480554)===4,ltStar:has(490619),ltTrio:has(490619)&&has(410256)&&has(420301),
-    judgement:grade(470182)>=2,emerald:ref(470269)>=11,
+    prayer:ref(470341)>=13,judgement:grade(470182)>=2,emerald:ref(470269)>=11,
     ltRevenge:has(480650)&&card(4457),ltMind:has(480651)&&card(4457),
     shadow:character.capsuleShadow===10&&ref(480175)>=9?ref(480175):0,
     ifrit,slowShield:has(460115)?15:has(460114)?10:false,star:has(32243),darkLord:has(470095)&&card(4168),hawkeye:ref(470098)>=11,beast:ref(470187)>=13,bishop:ref(470129)>=13,tiger:has(470187)&&card(4123),
@@ -961,7 +1003,7 @@ export function capsuleOnHit(game,hit,damage,random){
   if((fx.star||fx.ltTrio)&&magic&&random()<.01){
     (game.capsuleUntil??={}).recognized=game.time+60;
   }
-  for(const [key,ok,chance] of [["judgement",magic||weapon,.03],["emerald",magic||weapon,.03],["ltStar",magic||weapon,.05],["ltRevenge",weapon,.02],["ltMind",magic,.02],["darkLord",magic,.05],["hawkeye",weapon,.03],["beast",weapon,.03],["bishop",magic,.03],["tiger",weapon,.03],["revenge",weapon,.02],["mind",magic,.02]]){
+  for(const [key,ok,chance] of [["prayer",magic,.02],["judgement",magic||weapon,.03],["emerald",magic||weapon,.03],["ltStar",magic||weapon,.05],["ltRevenge",weapon,.02],["ltMind",magic,.02],["darkLord",magic,.05],["hawkeye",weapon,.03],["beast",weapon,.03],["bishop",magic,.03],["tiger",weapon,.03],["revenge",weapon,.02],["mind",magic,.02]]){
     if(!fx[key]||!ok||random()>=chance)continue;
     (game.capsuleUntil??={})[key]=game.time+(key==="ltStar"?5:10);
     refresh=true;
@@ -991,6 +1033,9 @@ export function capsuleProcStats(game,stats,traitFn){
   const traits={...ctx.traits},rates={...ctx.damageRates},affinity={...ctx.affinityRates};
   const values={...ctx.traitValues};
   if(active("judgement")){rates.atkRate=(rates.atkRate??0)+25;rates.matkRate=(rates.matkRate??0)+25}
+  if(active("prayer")){
+    stats.int+=150;values.SPL=(values.SPL??0)+15;rates.matkRate=(rates.matkRate??0)+10;
+  }
   if(active("emerald")){stats.int+=200;stats.dex+=200}
   if(active("ltStar"))traits.smatk=(traits.smatk??0)+10;
   if(active("slowShield")){

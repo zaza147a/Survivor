@@ -3996,5 +3996,119 @@
     "name": "蓋亞蜥蜴",
     "card": 300445,
     "slot": "armor"
+  },
+  {
+    "id": "ep21_yormi_a",
+    "mob": 22353,
+    "name": "耶爾米",
+    "card": 300519,
+    "slot": "weapon"
+  },
+  {
+    "id": "ep21_yoster_a",
+    "mob": 22323,
+    "name": "耶斯特清潔工",
+    "card": 300514,
+    "slot": "shoes"
+  },
+  {
+    "id": "ep21_yoster_e",
+    "mob": 22327,
+    "name": "耶斯特廚師",
+    "card": 300518,
+    "slot": "shoes"
+  },
+  {
+    "id": "ep21_yoster_d",
+    "mob": 22326,
+    "name": "耶斯特談判家",
+    "card": 300517,
+    "slot": "garment"
+  },
+  {
+    "id": "ep21_yormi_b",
+    "mob": 22354,
+    "name": "耶爾米傳教士",
+    "card": 300520,
+    "slot": "weapon"
+  },
+  {
+    "id": "ep21_yoster_c",
+    "mob": 22325,
+    "name": "耶斯特徵收員",
+    "card": 300516,
+    "slot": "shoes"
+  },
+  {
+    "id": "ep21_yoster_b",
+    "mob": 22324,
+    "name": "耶斯特解決師",
+    "card": 300515,
+    "slot": "garment"
+  },
+  {
+    "id": "ep21_yordos_c",
+    "mob": 22357,
+    "name": "耶爾朵斯執行者",
+    "card": 300523,
+    "slot": "armor"
+  },
+  {
+    "id": "ep21_yordos_a",
+    "mob": 22355,
+    "name": "耶爾朵斯審問官",
+    "card": 300521,
+    "slot": "garment"
+  },
+  {
+    "id": "ep21_yordos_b",
+    "mob": 22356,
+    "name": "耶爾朵斯裁判官",
+    "card": 300522,
+    "slot": "garment"
+  },
+  {
+    "id": "ep21_b_yortus_a",
+    "mob": 22363,
+    "name": "耶爾圖斯審判官",
+    "card": 300530,
+    "slot": "garment",
+    "sprite": "raid_22363"
+  },
+  {
+    "id": "ep21_yoscopus_a",
+    "mob": 22358,
+    "name": "耶斯可普斯守衛",
+    "card": 300524,
+    "slot": "armor"
+  },
+  {
+    "id": "ep21_yoscopus_b",
+    "mob": 22359,
+    "name": "耶斯可普斯巫師",
+    "card": 300525,
+    "slot": "armor"
+  },
+  {
+    "id": "ep21_yortus_a",
+    "mob": 22360,
+    "name": "耶爾圖斯主教",
+    "card": 300528,
+    "slot": "headgear"
+  },
+  {
+    "id": "ep21_yortus_b",
+    "mob": 22361,
+    "name": "耶爾圖斯巫師",
+    "card": 300529,
+    "slot": "armor"
+  },
+  {
+    "id": "ep21_b_yortus_b",
+    "mob": 22364,
+    "name": "耶爾圖斯執行官",
+    "card": 300531,
+    "slot": "shoes",
+    "sprite": "raid_22364"
   }
 ]
