@@ -137,10 +137,16 @@ function survivorPreviousTree(c){
   if(c.emperor||(!c.advanced&&c.jobProgress?.star_emperor))
     return {...base,jobs:{...base.jobs,star_emperor:{inherits:["taekwon","star_gladiator"],skills:survivorHighData.jobs.star_emperor}}};
   if(!advancedActive(c)||!extra)return base;
+  if(route==="monk"){
+    const [water,absorb]=survivorHighData.prerequisites;
+    const extend=(job,rows)=>({...base.jobs[job],skills:[...base.jobs[job].skills,...rows]});
+    return {...base,jobs:{...base.jobs,acolyte:extend("acolyte",[water]),monk:extend("monk",[absorb,...extra])}};
+  }
   const row=base.jobs[route];
   return {...base,jobs:{...base.jobs,[route]:{...row,skills:[...row.skills,...extra]}}};
 }
 const survivorHighRatios={
+ CH_PALMSTRIKE:r=>200+100*r,CH_TIGERFIST:r=>500+150*r,CH_CHAINCRUSH:r=>200*r,
   CR_ACIDDEMONSTRATION:r=>200*r,
   LK_SPIRALPIERCE:r=>150+50*r,LK_HEADCRUSH:r=>100+40*r,LK_JOINTBEAT:r=>50+10*r,
   SN_SHARPSHOOTING:r=>300+300*r,SN_FALCONASSAULT:r=>150+70*r,
@@ -148,6 +154,8 @@ const survivorHighRatios={
   PA_PRESSURE:r=>500+150*r,PA_SHIELDCHAIN:r=>200+200*r
 };
 const survivorHighText={
+ CH_PALMSTRIKE:()=>"另加 STR%，未開放擊退",CH_TIGERFIST:()=>"可直接施放，不消耗氣彈",
+ CH_CHAINCRUSH:()=>"可直接施放，不消耗氣彈",
  PA_GOSPEL:r=>"持續 60 秒，十字範圍每 10 秒有 "+(50+5*r)+"% 機率對各敵人造成隨機傷害或負面效果。每 10 秒消耗 30 HP。單人場無隊友效果。",
   CR_ACIDDEMONSTRATION:r=>"倍率另加 INT × 2 與目標 VIT × 10，再乘 Base 等級 ÷ 100。未開放瓶子消耗與裝備破壞。",
   LK_AURABLADE:r=>"物理命中追加 Base Lv × "+[0,4,5,6,8,10][r]+" 點傷害。",
@@ -170,6 +178,8 @@ const survivorHighText={
   ST_REJECTSWORD:r=>"以 "+15*r+"% 機率減半受到的魔物物理武器傷害，反擊敵人，最多三次。",
 };
 const survivorHighPrerequisites={
+ AL_HOLYWATER:"未開放製作聖水",MO_ABSORBSPIRITS:"未開放吸取氣彈與 SP 回復",
+ CH_SOULCOLLECT:"採滿氣彈計算，不消耗氣彈",
   CR_SLIMPITCHER:"未開放纖細藥水投擲",CR_FULLPROTECTION:"未開放裝備破壞與化學保護",
   AM_PHARMACY:"未開放製藥",AM_CP_WEAPON:"未開放武器保護",AM_CP_SHIELD:"未開放盾牌保護",
   AM_CP_ARMOR:"未開放鎧甲保護",AM_CP_HELM:"未開放頭盔保護",
@@ -197,7 +207,7 @@ function survivorRejectSword(game,enemy,amount,weapon,roll=ge){
 function survivorRegisterHigh(){
   survivorRegisterUpper();
   const restrictions={LK_PARRYING:["양손검"],LK_SPIRALPIERCE:["검","양손검","창","양손창"],LK_JOINTBEAT:["창","양손창"],SN_SHARPSHOOTING:["활"],ASC_KATAR:["카타르"]};
-  for(const row of Object.values(survivorHighData.jobs).flat()){
+  for(const row of Object.values(survivorHighData.jobs).flat().concat(survivorHighData.prerequisites)){
     const {id,key,name,max}=row,ratio=survivorHighPrerequisites[key]?null:survivorHighRatios[key];
     const kind=ratio?"attack":key==="ASC_KATAR"?"highKatar":survivorHighPrerequisites[key]?"highUtility":"highSupport";
     const skill=survivorRenewal[id]={...row,advanced:true,control:false,kind,rank:max,magic:key==="PA_PRESSURE",

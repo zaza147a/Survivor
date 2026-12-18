@@ -1772,7 +1772,7 @@ function survivorRefreshRenewalStats(stats){
   stats.ext.renewalDerived.baseAspd=baseAspd;
   const gearAspd=renewalEquipmentAspdBonuses((context.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),stats);
   const defenderPenalty=stats.ext.survivorDefenderRank?25-5*stats.ext.survivorDefenderRank:0;
-  const equipmentAspd=baseAspd===null?null:renewalEquipmentAspd(baseAspd,context.bonuses.aspdFlat+gearAspd.aspdFlat+(ext.runeSpeed??0),effectiveBonuses.aspdRate+gearAspd.aspdRate+2*gatling-defenderPenalty-(ext.renewalSteelBody?25:0));
+  const equipmentAspd=baseAspd===null?null:renewalEquipmentAspd(baseAspd,context.bonuses.aspdFlat+gearAspd.aspdFlat+(ext.runeSpeed??0)+Math.floor((1+(ext.upper?.sincereFaith??0))/2),Math.floor(stats.agi*(ext.upper?.gtChange??0)/60)+effectiveBonuses.aspdRate+gearAspd.aspdRate+2*gatling-defenderPenalty-(ext.renewalSteelBody?25:0));
   stats.ext.renewalDerived.equipmentAspd=equipmentAspd;
   stats.ext.renewalDerived.baseAttackInterval=equipmentAspd===null?null:renewalAspdInterval(equipmentAspd);
 }

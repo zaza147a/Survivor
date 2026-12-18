@@ -379,7 +379,7 @@ import {canRebirth, rebirth, switchJob, firstJobs, secondParents} from "./surviv
 test("rebirth tests current Job and Base independently for every playable job",()=>{
   for (const job of [...firstJobs,...Object.keys(secondParents)]) {
     const c={job,level:99,jobLevel:50};
-    const supported=["knight","crusader","rogue","assassin","hunter","alchemist","star_gladiator"].includes(job);
+    const supported=["monk","knight","crusader","rogue","assassin","hunter","alchemist","star_gladiator"].includes(job);
     assert.equal(canRebirth(c),supported);
     assert.equal(canRebirth({...c,jobLevel:60}),supported);
     assert.equal(canRebirth({...c,level:98}),false);
@@ -390,7 +390,7 @@ test("rebirth tests current Job and Base independently for every playable job",(
 
 import {CharacterExperience,jobCap,jobCost} from "./survivor-renewal-experience.mjs";
 test("rebirth retains regular jobs and never shares their ranks, points or equipment changes",()=>{
-  for (const target of ["knight","crusader","rogue","assassin","hunter","alchemist"]){
+  for (const target of ["monk","knight","crusader","rogue","assassin","hunter","alchemist"]){
     const base=secondParents[target],original={level:99,job:target,jobLevel:50,jobExp:0,stats:{str:51},roSkills:{old:8},equipped:{weapon:"a"},jobProgress:{[base]:{level:50,skills:{oldBase:1}},mage:{level:25,skills:{fire:3}}}};
     const high=rebirth(original,target);
     assert.ok(high?.advanced);

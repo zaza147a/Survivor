@@ -860,7 +860,7 @@ try{
  assert.deepEqual((await p.evaluate(()=>qa.info())).slice(0,5),["knight",false,99,1,50]);
  assert.equal(await select("swordsman"),true);
  assert.equal(await select("knight"),true);
- for(const [job,base,title] of [["alchemist","merchant","創造者"],["knight","swordsman","騎士領主"],["crusader","swordsman","聖殿十字軍"],["hunter","archer","神射手"],["rogue","thief","神行太保"],["assassin","thief","十字刺客"]]){
+ for(const [job,base,title] of [["monk","acolyte","武術宗師"],["alchemist","merchant","創造者"],["knight","swordsman","騎士領主"],["crusader","swordsman","聖殿十字軍"],["hunter","archer","神射手"],["rogue","thief","神行太保"],["assassin","thief","十字刺客"]]){
    await open();
    const points=await p.evaluate(b=>qa.start(b),job);
    await click("轉生");await click(title);await click("確認轉生");

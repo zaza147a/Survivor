@@ -339,6 +339,24 @@
       "Mace": 44,
       "2hMace": 48,
       "Shield": 4
+    },
+    "sura": {
+      "Fist": 38,
+      "Mace": 43,
+      "2hMace": 45,
+      "Staff": 48,
+      "Knuckle": 39,
+      "2hStaff": 50,
+      "Shield": 5
+    },
+    "inquisitor": {
+      "Fist": 38,
+      "Mace": 43,
+      "2hMace": 45,
+      "Staff": 48,
+      "Knuckle": 39,
+      "2hStaff": 50,
+      "Shield": 5
     }
   }
 }

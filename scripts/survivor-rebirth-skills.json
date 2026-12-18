@@ -860,6 +860,102 @@
         "element": "Weapon",
         "ranged": true
       }
+    ],
+    "monk": [
+      {
+        "key": "CH_PALMSTRIKE",
+        "id": "ro_ch_palmstrike",
+        "name": "猛虎硬派山",
+        "max": 5,
+        "requires": {
+          "MO_IRONHAND": 7,
+          "MO_CALLSPIRITS": 5
+        },
+        "range": 2,
+        "delay": 300,
+        "hits": 1,
+        "target": "Attack",
+        "element": "Weapon"
+      },
+      {
+        "key": "CH_TIGERFIST",
+        "id": "ro_ch_tigerfist",
+        "name": "伏虎拳",
+        "max": 5,
+        "requires": {
+          "MO_IRONHAND": 5,
+          "MO_TRIPLEATTACK": 5,
+          "MO_COMBOFINISH": 3
+        },
+        "range": 2,
+        "duration": [
+          2000,
+          4000,
+          6000,
+          8000,
+          10000
+        ],
+        "hits": 1,
+        "target": "Attack",
+        "element": "Weapon"
+      },
+      {
+        "key": "CH_CHAINCRUSH",
+        "id": "ro_ch_chaincrush",
+        "name": "氣絕崩擊",
+        "max": 10,
+        "requires": {
+          "MO_IRONHAND": 5,
+          "MO_CALLSPIRITS": 5,
+          "CH_TIGERFIST": 2
+        },
+        "range": 2,
+        "hits": [
+          -1,
+          -1,
+          -2,
+          -2,
+          -3,
+          -3,
+          -4,
+          -4,
+          -5,
+          -5
+        ],
+        "target": "Attack",
+        "element": "Weapon"
+      },
+      {
+        "key": "CH_SOULCOLLECT",
+        "id": "ro_ch_soulcollect",
+        "name": "狂蓄氣",
+        "max": 1,
+        "requires": {
+          "MO_EXPLOSIONSPIRITS": 5
+        },
+        "fixed": 1000,
+        "duration": 600000,
+        "hits": 1,
+        "target": "Self"
+      }
     ]
-  }
+  },
+  "prerequisites": [
+    {
+      "key": "AL_HOLYWATER",
+      "max": 1,
+      "requires": {},
+      "id": "ro_al_holywater",
+      "name": "天使之淚"
+    },
+    {
+      "key": "MO_ABSORBSPIRITS",
+      "max": 1,
+      "requires": {
+        "MO_CALLSPIRITS": 5
+      },
+      "id": "ro_mo_absorbspirits",
+      "name": "吸氣"
+    }
+  ]
 }

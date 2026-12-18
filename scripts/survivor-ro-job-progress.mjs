@@ -3,12 +3,14 @@ import {validateSkillAllocation,effectiveSkillRanks,availableJobs,trySkillRank,p
 export const firstJobs = Object.freeze(["swordsman","mage","archer","acolyte","thief","merchant","taekwon","ninja","gunslinger"]);
 export const secondParents = Object.freeze({knight:"swordsman",crusader:"swordsman",wizard:"mage",sage:"mage",hunter:"archer",bard:"archer",dancer:"archer",priest:"acolyte",monk:"acolyte",assassin:"thief",rogue:"thief",blacksmith:"merchant",alchemist:"merchant",star_gladiator:"taekwon",soul_linker:"taekwon"});
 export const upperRoutes={
+  monk:["sura","inquisitor"],
   alchemist:["genetic","biolo"],
   knight:["rune_knight","dragon_knight"], crusader:["royal_guard","imperial_guard"],
   hunter:["ranger","windhawk"], assassin:["guillotine_cross","shadow_cross"],
   rogue:["shadow_chaser","abyss_chaser"], star_gladiator:["star_emperor","sky_emperor"]
 };
 export const upperNames={
+  sura:"修羅",inquisitor:"聖裁者",
   genetic:"基因學者",biolo:"生命締造者",
   rune_knight:"盧恩騎士",dragon_knight:"盧恩龍爵",royal_guard:"皇家禁衛隊",imperial_guard:"帝國聖衛軍",
   ranger:"遊俠",windhawk:"風鷹狩獵者",guillotine_cross:"十字斬首者",shadow_cross:"十字影武",
@@ -58,6 +60,7 @@ export function saveCurrentJob(character) {
   return {...old,[id]:{...previous,...copy,...(character.upperJob?{upperJob:character.upperJob,traits:{...character.traits},priorJobLevel:character.priorJobLevel}:{}),level:character.jobLevel??previous.level,exp:character.jobExp??0,skills:structuredClone(character.roSkills??previous.skills),stats:structuredClone(character.stats??previous.stats),equipment:structuredClone(character.equipped??previous.equipment)}};
 }
 export const advancedNames=Object.freeze({
+  acolyte:"進階服事",monk:"武術宗師",
   merchant:"進階商人",alchemist:"創造者",
   swordsman:"進階劍士",thief:"進階盜賊",archer:"進階弓箭手",
   knight:"騎士領主",crusader:"聖殿十字軍",assassin:"十字刺客",rogue:"神行太保",hunter:"神射手"
@@ -241,7 +244,7 @@ export function adjustTrait(c,key,delta){
   const value=Math.max(0,Math.min(110,values[key]+free,values[key]+delta));
   return value===values[key]?null:{...values,[key]:value};
 }
-const highStatJobs={merchant:"merchant_high",alchemist:"creator",swordsman:"swordman_high",archer:"archer_high",thief:"thief_high",
+const highStatJobs={acolyte:"acolyte_high",monk:"champion",merchant:"merchant_high",alchemist:"creator",swordsman:"swordman_high",archer:"archer_high",thief:"thief_high",
   knight:"lord_knight",hunter:"sniper",assassin:"assassin_cross",rogue:"stalker",crusader:"paladin"};
 export function renewalJobGrowth(c,table){
   const high=advancedActive(c);

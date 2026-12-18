@@ -24,19 +24,26 @@ bodies.update({k:k for k in fourth})
 jobs = 'Rune_Knight Royal_Guard Ranger Guillotine_Cross Shadow_Chaser Star_Emperor Dragon_Knight Imperial_Guard Windhawk Shadow_Cross Abyss_Chaser Sky_Emperor'.split()
 labels = '盧恩騎士 皇家禁衛隊 遊俠 十字斬首者 魅影追蹤者 拳皇 龍爵 帝國聖衛軍 風鷹狩獵者 十字影武 深淵追跡者 天帝'.split()
 catalog = dict(bodies={}, icons={}, str={}, jobs={})
-if '--genetic' in sys.argv:
+if '--genetic' in sys.argv or '--inquisitor' in sys.argv:
     # Append only this route to a staged copy of the previously verified catalog.
     catalog = json.loads((dest/'catalog.json').read_text(encoding='utf8'))  # staged catalog
     bodies = {'creator':'크리에이터', 'genetic':'제네릭', 'biolo':'biolo'}
     fourth.append('biolo')
     jobs = ['Creator','Genetic','Biolo']
     labels = ['創造者','基因學者','生命締造者']
+    if '--inquisitor' in sys.argv:
+        bodies = {'champion':'챔피온','sura':'슈라','inquisitor':'inquisitor'}
+        fourth.append('inquisitor')
+        jobs = ['Champion','Sura','Inquisitor']
+        labels = ['武術宗師','修羅','聖裁者']
     if '--grf' in sys.argv:
         from ragx.grf import GrfArchive
         from ragx.commands import effects_cmd
         from ragx.sprite_build import export_sprite
         from ragx.textures import convert_texture
         folders = set("biolo adv_protection the_w_protection new_cart_cannon new_cart_tornado new_mandragora new_wallofthorn gn_illusiondoping.str helltree new_cartboost research_report wooden_fairy wooden_warrior".split())
+        if '--inquisitor' in sys.argv:
+            folders = set('inquisitor new_fallenempire new_gateofhell new_howlingoflion new_rampageblaster new_tigercannon sr_flashcombo.str 4iq_massivefblaster 4iq_secondflame 4iq_secondjudgement 4iq_thirdconsecration 4iq_thirdflamebomb 4iq_thirdpunish'.split())
         (source/'out').mkdir(exist_ok=True)
         with GrfArchive(sys.argv[sys.argv.index('--grf')+1]) as grf:
             for name in bodies.values():
@@ -146,7 +153,7 @@ def matching(key):
     for path in paths:
         parts = path.relative_to(source/'test').parts
         folder = parts[1] if parts[0] in fourth else parts[0]
-        if folder in (aliases.get(key), key) or folder.removeprefix('new_').replace('_','') == suffix:
+        if (key.startswith("iq_") and folder.replace("_","")=="4"+key.replace("_","")) or folder in (aliases.get(key), key) or folder.removeprefix('new_').replace('_','') == suffix:
             yield path
 
 
@@ -178,7 +185,7 @@ for job,label in zip(jobs,labels,strict=True):
     skills = {}
     for row in tree[job]:
         code = row['Name']
-        if '--genetic' in sys.argv and code=='ALL_FULL_THROTTLE':continue
+        if ('--genetic' in sys.argv or '--inquisitor' in sys.argv) and code=='ALL_FULL_THROTTLE':continue
         key = code.lower()
         info = db[code]
         icon = (source/'out'/(key+'.png')).read_bytes()

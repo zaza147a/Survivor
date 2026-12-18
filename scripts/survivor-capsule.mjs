@@ -103,7 +103,7 @@ export function capsuleSlotAllowed(def,slot){
 }
 
 export function capsulePerfectHit(game,roll){
-  const chance=game.stats.ext?.renewalLoadout?.capsulePerfectHit??0;
+  const chance=(game.stats.ext?.renewalLoadout?.capsulePerfectHit??0)+4*(game.stats.ext?.upper?.sincereFaith??0);
   return chance>0&&roll()<chance/100;
 }
 export function capsuleApplyBuffs(game,stats){

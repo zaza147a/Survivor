@@ -2,6 +2,13 @@
 // Damage references: landgris ROCalculator skills.json. PvP, party, crafting,
 // mount and summon effects without native mechanics remain prerequisites.
 const upperAttack={
+ SR_DRAGONCOMBO:[200,80],SR_SKYNETBLOW:[0,200],SR_EARTHSHAKER:[0,400],SR_FALLENEMPIRE:[100,300],
+ SR_TIGERCANNON:[0,0],SR_RAMPAGEBLASTER:[1000,350],SR_KNUCKLEARROW:[500,100],SR_WINDMILL:[0,0],
+ SR_GATEOFHELL:[0,500],SR_GENTLETOUCH_QUIET:[0,100],SR_HOWLINGOFLION:[0,500],SR_RIDEINLIGHTNING:[0,40],
+ IQ_OLEUM_SANCTUM:[500,2000,5],IQ_MASSIVE_F_BLASTER:[0,2150,15],IQ_EXPOSION_BLASTER:[450,2600,10],
+ IQ_FIRST_BRAND:[0,1200,5],IQ_SECOND_FLAME:[200,2900,9],IQ_SECOND_FAITH:[100,2300,5],IQ_SECOND_JUDGEMENT:[2000,500,7],
+ IQ_THIRD_PUNISH:[450,1800,10],IQ_THIRD_FLAME_BOMB:[0,650,10],IQ_THIRD_CONSECRATION:[0,1250,10],
+ IQ_BLAZING_FLAME_BLAST:[2000,3800,5],
  // ROCalculator four-job skills.json. Negative hit counts split a single damage result.
  GN_CRAZYWEED:[700,100],GN_HELLS_PLANT:[0,100],GN_CART_TORNADO:[2250,0],GN_CARTCANNON:[0,350],GN_SPORE_EXPLOSION:[400,200],
  BO_ACIDIFIED_ZONE_FIRE:[0,400,6],BO_ACIDIFIED_ZONE_GROUND:[0,400,6],
@@ -41,6 +48,11 @@ const upperAttack={
 // D 站繁中技能說明。三欄依序為小、中、大型。只儲存等級，條件在結算時判斷。
 const upperSizes={"DK_TWOHANDDEF": [[1, 2, 3], [2, 3, 5], [3, 5, 7], [4, 6, 9], [5, 8, 10], [6, 9, 12], [7, 11, 13], [8, 12, 15], [9, 14, 16], [10, 15, 18]], "ABC_DAGGER_AND_BOW_M": [[1, 2, 2], [2, 3, 4], [3, 5, 6], [4, 6, 8], [5, 8, 10], [6, 9, 12], [7, 11, 14], [8, 12, 16], [9, 14, 18], [10, 15, 20]], "ABC_MAGIC_SWORD_M": [[2, 2, 2], [3, 3, 3], [5, 5, 5], [6, 6, 6], [8, 8, 8], [9, 9, 9], [11, 11, 11], [12, 12, 12], [14, 14, 14], [15, 15, 15]]};
 const upperPrerequisites={
+ SR_CRESCENTELBOW:"反擊未開放",SR_CURSEDCIRCLE:"咒縛未開放",SR_LIGHTNINGWALK:"位移迴避未開放",
+ SR_ASSIMILATEPOWER:"滿氣彈，不消耗氣彈",SR_POWERVELOCITY:"未開放轉移氣彈",SR_GENTLETOUCH_CURE:"未開放異常治療",
+ SR_GENTLETOUCH_ENERGYGAIN:"已採滿氣彈",SR_FLASHCOMBO:"自動連續施放未開放",
+ IQ_FIRST_FAITH_POWER:"章節狀態未開放，可直接施放各擊",IQ_JUDGE:"章節狀態未開放，可直接施放各擊",
+ IQ_THIRD_EXOR_FLAME:"章節狀態未開放，可直接施放各擊",
  GN_REMODELING_CART:"推車傷害採計算機的改良 Lv.5 預設，實際學習等級用於解鎖技能",
  ...Object.fromEntries(["GN_TRAINING_SWORD","GN_CARTBOOST","GN_THORNS_TRAP","GN_BLOOD_SUCKER",
   "GN_WALLOFTHORN","GN_DEMONIC_FIRE","GN_FIRE_EXPANSION",
@@ -63,6 +75,9 @@ const upperPrerequisites={
  ...Object.fromEntries(["RG_STRIPHELM","RG_STRIPARMOR","RG_STRIPSHIELD","RG_STRIPWEAPON","GC_WEAPONCRUSH","SC_STRIPACCESSARY","ABC_STRIP_SHADOW"].map(k=>[k,"不開放卸除裝備"]))
 };
 const upperBuff={
+ IQ_POWERFUL_FAITH:{powerfulFaith:1},IQ_FIRM_FAITH:{firmFaith:1},IQ_SINCERE_FAITH:{sincereFaith:1},
+ IQ_WILL_OF_FAITH:{willFaith:1},SR_RAISINGDRAGON:{raisingDragon:1},
+ SR_GENTLETOUCH_CHANGE:{gtChange:1},SR_GENTLETOUCH_REVITALIZE:{gtVital:1},
  BO_RESEARCHREPORT:{},
  RK_ENCHANTBLADE:{blade:1},RK_DRAGONTRAINING:{dragon:1},RK_RUNEMASTERY:{},LG_SHIELDSPELL:{shieldSpell:1},LG_EXEEDBREAK:{next:100},
  LG_INSPIRATION:{inspiration:1},LG_KINGS_GRACE:{grace:1},RA_FEARBREEZE:{breeze:1},RA_RANGERMAIN:{ranger:5},
@@ -93,6 +108,13 @@ function upperEffectText(k,r){
  const element=upperControl[k]?.element;
  if(element)return "將一般魔物轉為"+({Fire:"火",Earth:"地",Wind:"風",Water:"水"})[element]+"屬性";
  return ({
+ IQ_POWERFUL_FAITH:"ATK +"+(5+5*r)+"，P.ATK +"+(5+2*r),
+ IQ_FIRM_FAITH:"最大 HP +"+2*r+"%，RES +"+8*r,
+ IQ_SINCERE_FAITH:"ASPD +"+Math.floor((1+r)/2)+"，必中率 +"+4*r+"%",
+ IQ_WILL_OF_FAITH:"裝備拳套對惡魔與不死種族物理傷害 +"+(2+r)+"%，受到這兩種族的傷害 −"+r+"%",
+ SR_RAISINGDRAGON:"最大 HP +"+r+"%，氣彈已按滿額計算，未開放 SP 效果",
+ SR_GENTLETOUCH_CHANGE:"ATK +"+8*r+"，攻速增加 AGI × "+r+" ÷ 60 %（無條件捨去）",
+ SR_GENTLETOUCH_REVITALIZE:"最大 HP +"+2*r+"%，未開放自然恢復與素質防禦加成",
  RK_ENCHANTBLADE:"近戰普攻追加 MATK + INT + "+(100+r*20)+" × Base Lv ÷ 150，扣除魔物魔法防禦",
  RK_DRAGONTRAINING:"龍息補正 "+(90+r*10)+"%，未開放坐騎負重",
  RA_FEARBREEZE:"弓普攻有 "+[0,12,12,21,27,30][r]+"% 機率連射，最多 "+Math.max(2,r)+" 擊",
@@ -145,7 +167,11 @@ function survivorUpperDescription(s,r){
  if(upperPrerequisites[k])return "僅作學習前置。"+upperPrerequisites[k]+"。";
  if(profile){
   const [fixed,step,scale]=profile;
-  if(k==="GN_CART_TORNADO")parts.push("計算機固定倍率 2250% + 向下取整〔10500 ÷（150 − 總 STR）〕%，STR 最高計 120，滿載且改良 Lv.5");
+  if(k==="IQ_THIRD_FLAME_BOMB")parts.push("每段物理（最大 HP ÷ 5 無條件捨去 + "+650*r+" + POW × 10）% × Base 等級 ÷ 100，可直接施放");
+  else if(k==="SR_TIGERCANNON")parts.push("物理（最大 HP × "+(10+2*r)+"% + 最大 SP × "+(5+r)+"%）÷ 4，依 Base 等級調整。無 SP 時以 0 計");
+  else if(k==="SR_WINDMILL")parts.push("物理（Base 等級 + DEX）%，依 Base 等級調整");
+  else if(k==="SR_RIDEINLIGHTNING")parts.push("每段物理 "+40*r+"%，拳套改為 "+90*r+"%，依 Base 等級調整");
+  else if(k==="GN_CART_TORNADO")parts.push("計算機固定倍率 2250% + 向下取整〔10500 ÷（150 − 總 STR）〕%，STR 最高計 120，滿載且改良 Lv.5");
   else if(k==="GN_CARTCANNON")parts.push("（"+350*r+" + INT × 2）% × Base 等級 ÷ 100，按改良 Lv.5 計");
   else if(k==="GN_CRAZYWEED")parts.push("目標周圍隨機 "+(3+Math.floor(r/2))+" 個落點，間隔 0.15 秒，每處物理 "+(700+100*r)+"% × Base 等級 ÷ 100，不消耗道具");
   else if(k==="GN_HELLS_PLANT")parts.push("跟隨自身 "+upperDuration(s,r)+" 秒，每 0.333 秒物理（"+100*r+" + INT × 5）% × Base 等級 ÷ 100，命中有 "+(20+10*r)+"% 機率暈眩、"+(5+5*r)+"% 機率出血，不疊加，不消耗道具");
@@ -157,7 +183,8 @@ function survivorUpperDescription(s,r){
   else if(k==="DK_DRAGONIC_BREATH")parts.push("遠距離物理，半無視防禦（後 DEF 改為直接扣除）。無光環各級同倍率，依最大 HP、POW 及 Base 等級計算；天龍光環期間另依技能等級提高倍率。未設定最大 SP 時該項按 0 計算");
   else if(k==="LG_RAGEBURST")parts.push("3000% + 已損失 HP × 1%，依 Base 等級調整");
   else parts.push((s.magic?"魔法":"物理")+"攻擊，基礎 "+(fixed+r*step)+"%"+(scale?" + "+upperTrait(k,s)+" × "+scale:"")+(upperFixedLevel.has(k)?"":"，依 Base 等級調整"));
-  if(["RK_DRAGONBREATH","RK_DRAGONBREATH_WATER","LG_RAGEBURST","DK_DRAGONIC_BREATH"].includes(k))
+  if(k.startsWith("SR_")||k.startsWith("IQ_"))parts.push("滿氣彈計算，不消耗氣彈");
+  if(["IQ_THIRD_FLAME_BOMB","SR_TIGERCANNON","RK_DRAGONBREATH","RK_DRAGONBREATH_WATER","LG_RAGEBURST","DK_DRAGONIC_BREATH"].includes(k))
    parts.push("傷害計算排除本局升級與寶箱增加的 HP");
   const hits=survivorRenewalValue(s.hits,r,1);
   if(k==="BO_EXPLOSIVE_POWDER")parts.push("研究報告期間改為 5 段，每段（"+(500+750*r)+" + POW × 10）% × Base 等級 ÷ 100");
@@ -215,7 +242,7 @@ function upperDuration(s,r){
  const ms=survivorRenewalValue(s.duration,r);
  return ms>0?ms/1000:s.control?5:30;
 }
-function survivorUsesAP(g){return ["dragon_knight","imperial_guard","windhawk","shadow_cross","abyss_chaser","sky_emperor","biolo"].includes(g.stats.ext?.renewalLoadout?.upperJob)}
+function survivorUsesAP(g){return ["dragon_knight","imperial_guard","windhawk","shadow_cross","abyss_chaser","sky_emperor","biolo","inquisitor"].includes(g.stats.ext?.renewalLoadout?.upperJob)}
 function survivorAP(g){
  const n=g.charExp?.upperAP;
  return Number.isInteger(n)?Math.max(0,Math.min(200,n)):0;
@@ -226,6 +253,8 @@ function survivorUpperApply(stats,s,r){
  for(const [key,value] of Object.entries(upperBuff[s.key])){
   const n=value*r;
   x[key]=(x[key]??0)+n;
+  if(key==="firmFaith"||key==="gtVital"||key==="raisingDragon")
+   survivorModifyHp(stats,hp=>Math.floor(hp*(key==="raisingDragon"?100+r:100+2*r)/100));
   if(key==="int")stats.int+=n;
   if(key==="flee")ext.highFlee=(ext.highFlee??0)+n;
   if(key==="inspiration"){
@@ -239,10 +268,10 @@ function survivorUpperDerived(stats,ctx){
  if(ext.sight)d.hit+=Math.floor(d.hit*.03*ext.sight);
  if(!x)return;
  const book=w==="Book"?x.book??0:0,guard=x.guardStance??0,attack=x.attackStance??0;
- const power=3*attack+(x.slayer?10+2*x.slayer:0);
+ const power=(x.powerfulFaith?5+2*x.powerfulFaith:0)+3*attack+(x.slayer?10+2*x.slayer:0);
  const traits=ext.upperBaseTraits??=ctx.traits??{};
  ext.renewalLoadout={...ctx,traits:{...traits,patk:(traits.patk??0)+power+(book?2+book:0),
-  smatk:(traits.smatk??0)+power,res:(traits.res??0)+(ctx.shieldGear?x.shield??0:0)}};
+  smatk:(traits.smatk??0)+power,res:(traits.res??0)+8*(x.firmFaith??0)+(ctx.shieldGear?x.shield??0:0)}};
  d.hit+=3*book+(x.slayer?100+20*x.slayer:0)+12*(x.inspiration??0)+(["1hSword","1hSpear","2hSpear"].includes(w)?x.spear??0:0);
  d.hardDef+=(guard?50+50*guard:0)-40*attack;
  if(x.sense){
@@ -251,7 +280,7 @@ function survivorUpperDerived(stats,ctx){
   ext.additionalCri=(ext.additionalCri??0)+sense;
  }
  ext.upperMatk=40*(x.inspiration??0)+(x.shieldSpell===3?150:0);
- ext.renewalConditional.baseAtk+=ext.upperMatk-50*guard;
+ ext.renewalConditional.baseAtk+=ext.upperMatk-50*guard+(x.powerfulFaith?5+5*x.powerfulFaith:0)+8*(x.gtChange??0);
 }
 function upperSizeRate(k,r,m){
  return upperSizes[k][r-1]?.[["Small","Medium","Large"].indexOf(m?.Size)]??0;
@@ -298,6 +327,7 @@ function upperIncoming(game,enemy,damage,magic,normal,ranged,weapon,element){
  if(magic&&x.magicDodge&&ge()<x.magicDodge/100)return 0;
  let raw=damage;
  const m=enemy&&survivorOriginalMonster(enemy);
+ if(x.willFaith&&game.stats.ext.renewalLoadout?.weaponType==="Knuckle"&&["Undead","Demon"].includes(m?.Race))raw*=1-x.willFaith/100;
  if(x.ranger&&["Brute","Fish","Plant"].includes(m?.Race))raw=Math.max(0,raw-x.ranger);
  if(x.twoHand&&["2hSword","2hSpear","2hAxe"].includes(game.stats.ext.renewalLoadout?.weaponType))raw*=1-upperSizeRate("DK_TWOHANDDEF",x.twoHand,m)/100;
  if(x.holy&&["dark","undead"].includes(element?.toLowerCase?.()))raw*=1-(5+2*x.holy)/100;
@@ -315,6 +345,7 @@ function upperOutgoing(g,e,h,amount){
   const w=g.stats.ext.renewalLoadout?.weaponType,m=survivorOriginalMonster(e);
   const basic=h.src===g.basicAttack&&!h.part&&!h.survivorSecondary,physical=h.survivorAttackKind==="weapon"||basic;
   if(physical){
+   if(x.willFaith&&w==="Knuckle"&&["Undead","Demon"].includes(m?.Race))amount*=1+(2+x.willFaith)/100;
    if(x.ranger&&["Brute","Fish","Plant"].includes(m?.Race))amount+=x.ranger;
    if(x.dagger&&["Dagger","Bow"].includes(w))amount*=1+upperSizeRate("ABC_DAGGER_AND_BOW_M",x.dagger,m)/100;
    if(h.survivorWeaponRange==="ranged"||basic&&survivorPhysicalRanged(h.src))amount*=1+Math.max(x.ranged??0,x.gale?250:0)/100;
@@ -462,6 +493,15 @@ function upperRatio(g,s,r,profile,race){
  if(upperFixedLevel.has(k))return (value+(k==="RA_WUGBITE"&&r===5?100:0))/100;
  const renewal=(percent,divisor=100)=>(level>99?Math.floor(percent*level/divisor):percent)/100;
  switch(k){
+  case "IQ_THIRD_FLAME_BOMB":value+=Math.floor(survivorSkillMaxHp(stats)/5);break;
+  case "SR_TIGERCANNON":value=(survivorSkillMaxHp(stats)*(.1+.02*r)+(stats.maxSp??0)*(.05+.01*r))*.25;break;
+  case "SR_RIDEINLIGHTNING":if(ctx.weaponType==="Knuckle")value+=50*r;break;
+  case "SR_DRAGONCOMBO":case "SR_HOWLINGOFLION":return renewal(value);
+  case "SR_EARTHSHAKER":return renewal(value)+2*stats.str/100;
+  case "SR_SKYNETBLOW":return renewal(value+Math.floor(stats.agi/6));
+  case "SR_FALLENEMPIRE":return renewal(value,150);
+  case "SR_GENTLETOUCH_QUIET":return renewal(value+stats.dex);
+  case "SR_WINDMILL":return renewal(level+stats.dex);
   case "GN_CART_TORNADO":return (value+Math.floor(10500/(150-Math.min(stats.str,120))))/100;
   case "GN_CARTCANNON":value+=2*stats.int;break;
   case "GN_HELLS_PLANT":value+=5*stats.int;break;

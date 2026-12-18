@@ -2551,6 +2551,9 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  const load=q.yg(c);
  load.survivorAttackRanks={}; // Isolate the support channel from auto-equipped quest attacks.
  const ids=q.survivorHighData.jobs[c.emperor?"star_emperor":job].filter(r=>q.survivorAutomaticSupport(r.id)&&r.key!=="ST_FULLSTRIP");
+ if(job==="monk")ids.push(q.survivorRenewal.blessing);
+ if(upperJob==="sura")ids.push(q.survivorRenewal.ro_sr_raisingdragon);
+ if(upperJob==="inquisitor")ids.push(q.survivorRenewal.ro_iq_firm_faith);
  if(upperJob==="biolo")ids.push(q.survivorRenewal.ro_bo_researchreport);
  if(on)load.survivorSupportRanks=Object.fromEntries(ids.map(r=>[r.id,r.max]));
  const game=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:"prt_fild08",finalId:"poring"}},events,"prontera");
@@ -2662,6 +2665,7 @@ for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
       const {atk,atkRanged,matk,str,int,maxHp,dex,agi,ext}=game.stats;
       const shield=ext?.renewalLoadout?.shieldGear;
       const raw={
+        CH_PALMSTRIKE:atk*(200+100*r+str)/100,CH_TIGERFIST:atk*(5+1.5*r),CH_CHAINCRUSH:atk*2*r,
         CR_ACIDDEMONSTRATION:atk*(200*r+2*int+10*q.survivorOriginalMonster(target).Vit)*99/10000,
         LK_SPIRALPIERCE:atk*(150+50*r)*.0099,LK_HEADCRUSH:atk*(1+.4*r),LK_JOINTBEAT:atk*(.5+.1*r),
         SN_SHARPSHOOTING:(atkRanged??atk)*(300+300*r)*.0099,
@@ -2708,7 +2712,7 @@ for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
     }
   }
 }
-assert.equal(highIds.length,53);
+assert.equal(highIds.length,57);
 console.log("REBIRTH_OK",highIds.length,"ATTACK_RANKS",highCasts);
 function verifyCopiedMagic(){
  for(const upperJob of ["shadow_chaser","abyss_chaser"]){

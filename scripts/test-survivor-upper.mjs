@@ -10,6 +10,10 @@ for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
  const tree=structuredClone(base);
  if(emperor)tree.jobs[job]={skills:high[job],inherits:[parent,route]};
  else tree.jobs[job].skills.push(...high[job]);
+ if(route==="monk"){
+  const [water,absorb]=json('survivor-rebirth-skills.json').prerequisites;
+  tree.jobs.acolyte.skills.push(water);tree.jobs.monk.skills.push(absorb);
+ }
  const progress={[parent]:{level:50,skills:{}},[route]:{level:emperor?50:60,skills:{}}};
  const c={level:275,job:route,jobLevel:60,priorJobLevel:70,emperor,advanced:!emperor,rebirthJob:emperor?undefined:route,rebirths:emperor?0:1,upperJob:fourth,[emperor?"jobProgress":"highProgress"]:progress};
  const full=upperSkillTree(tree,c,rows),all=full.jobs[job].skills;
@@ -37,5 +41,5 @@ for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
  if(fourthSkills.reduce((n,r)=>n+r.max,0)>59)assert.ok(invalid.errors.some(e=>e.reason==="points"&&e.job===fourth));
 }
 assert.deepEqual(checked,new Set(Object.keys(rows)));
-assert.equal(count,220);
+assert.equal(count,262);
 console.log('Checked',count,'route-specific skill paths');

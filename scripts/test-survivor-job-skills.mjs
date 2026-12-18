@@ -5170,7 +5170,7 @@ import {renewalJobGrowth as growthAt} from "./survivor-ro-job-progress.mjs";
 import {renewalJobBaseHp as baseJobHp} from "./survivor-renewal-stats.mjs";
 test("job growth uses current tier, keeps trait points separate, and honors signed bonuses",()=>{
  const table=read("./survivor-renewal-hp.json").jobs;
- const hp={alchemist:[16875,20982],knight:[22875,25358],crusader:[21755,24464],hunter:[17685,20970],assassin:[20725,23694],rogue:[18695,23904],star_gladiator:[23636,26606]};
+ const hp={monk:[18360,23400],alchemist:[16875,20982],knight:[22875,25358],crusader:[21755,24464],hunter:[17685,20970],assassin:[20725,23694],rogue:[18695,23904],star_gladiator:[23636,26606]};
  for(const [job,tiers] of Object.entries(aspdRoutes)){
   const emperor=job==="star_gladiator";
   const c={job,emperor,level:200,advanced:!emperor,rebirthJob:job,rebirths:1,jobLevel:1};

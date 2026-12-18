@@ -9,6 +9,7 @@ const read=file=>readFileSync(new URL(file,import.meta.url),"utf8");
 const rows=JSON.parse(read("survivor-upper.json"));
 const expected=JSON.parse(read("survivor-upper-reference.json"));
 const helpers={
+ re:{},survivorBaseSkillRank:(_,w)=>w.rank,survivorAreaScale:()=>1,
  ge:()=>0, // force the three-hit calculator variant of Frenzy Shot
  survivorDisplaySplitHit:(_,n,apply)=>apply(),survivorWeaponSkillComponents:()=>({}),survivorMagicComponents:()=>({}),
  survivorOriginalMonster:e=>e,survivorEnemyStatusImmune:()=>true,
@@ -16,8 +17,8 @@ const helpers={
  survivorEndowedWeaponElement:()=> "neutral",
  survivorRenewalValue:(a,r,f=0)=>(Array.isArray(a)?a[r-1]:a)??f
 };
-const {upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
- read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
+const {upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription}=runInNewContext(
+ read("survivor-skill-hp.js")+"\n"+read("survivor-upper.js")+"\n;({upperOutgoing,upperProfile,upperExceed,upperSummon,upperBreath,upperAttack,upperStrike,upperTrapBonus,survivorUpperCast,survivorUpperAim,windhawkField,geneticField,survivorUpperReady,survivorUpperDescription})",helpers);
 const buffs={SKE_MIDNIGHT_KICK:"SKE_ENCHANTING_SKY",
  RK_HUNDREDSPEAR:"DK_DRAGONIC_AURA",DK_DRAGONIC_BREATH:"DK_DRAGONIC_AURA",DK_DRAGONIC_PIERCE:"DK_DRAGONIC_AURA",
  SHC_SAVAGE_IMPACT:"SHC_SHADOW_EXCEED",SHC_ETERNAL_SLASH:"SHC_SHADOW_EXCEED",SHC_SHADOW_STAB:"GC_CLOAKINGEXCEED",SHC_CROSS_SLASH:"SHC_SHADOW_EXCEED",
@@ -100,6 +101,17 @@ const references=new Set(Object.keys(expected).map(id=>id.split("(")[0]));
 // Compute fixture percentages separately from the skill dispatcher and its tables.
 const floor=Math.floor,lv=(x,d=100)=>floor(x*237/d);
 const formulas={
+ SR_DRAGONCOMBO:r=>lv(200+80*r),SR_SKYNETBLOW:r=>lv(200*r+13),SR_EARTHSHAKER:r=>lv(400*r)+218,
+ SR_FALLENEMPIRE:r=>lv(100+300*r,150),SR_TIGERCANNON:r=>(23457*(10+2*r)+1028*(5+r))*2.37/400,
+ SR_RAMPAGEBLASTER:r=>(1000+350*r)*2.37,SR_KNUCKLEARROW:r=>(500+100*r)*2.37,
+ SR_WINDMILL:()=>lv(329),SR_GATEOFHELL:r=>500*r*2.37,SR_GENTLETOUCH_QUIET:r=>lv(100*r+92),
+ SR_HOWLINGOFLION:r=>lv(500*r),SR_RIDEINLIGHTNING:r=>40*r*2.37,
+ IQ_OLEUM_SANCTUM:r=>(775+2000*r)*2.37,IQ_MASSIVE_F_BLASTER:r=>(825+2150*r)*2.37,
+ IQ_EXPOSION_BLASTER:r=>(1000+2600*r)*2.37,IQ_FIRST_BRAND:r=>(275+1200*r)*2.37,
+ IQ_SECOND_FLAME:r=>(695+2900*r)*2.37,IQ_SECOND_FAITH:r=>(375+2300*r)*2.37,
+ IQ_SECOND_JUDGEMENT:r=>(2385+500*r)*2.37,IQ_THIRD_PUNISH:r=>(1000+1800*r)*2.37,
+ IQ_THIRD_FLAME_BOMB:r=>(5241+650*r)*2.37,IQ_THIRD_CONSECRATION:r=>(550+1250*r)*2.37,
+ IQ_BLAZING_FLAME_BLAST:r=>(2275+3800*r)*2.37,
  // ROCalculator presets at STR 109, INT 76, POW 55 and Base 237.
  GN_CRAZYWEED:r=>(700+100*r)*2.37,GN_HELLS_PLANT:r=>(100*r+380)*2.37,
  GN_CART_TORNADO:()=>2506,GN_CARTCANNON:r=>(350*r+152)*2.37,GN_SPORE_EXPLOSION:r=>(476+200*r)*2.37,
@@ -140,6 +152,22 @@ assert.deepEqual(Object.keys(upperAttack).filter(k=>!references.has(k)&&!formula
 console.log("Renewal",Object.keys(formulas).length,"skills",other,"ranks");
 // Use the actual strike dispatcher to catch visual splits becoming extra damage,
 // and to verify multiple targets do not inherit the primary target's bonus.
+// No previous casts, learned combo ranks, AP or sphere inventory.
+{
+ const s=rows.IQ_THIRD_FLAME_BOMB,g=setup(s.key,false),w={rank:5,mod:()=>({}),reach:()=>96};
+ const target={x:48,y:0},damage=[];
+ Object.assign(g,{loadout:{survivorAttackRanks:{[s.id]:5}},player:{x:0,y:0},
+  priorityEnemies:()=>[target],enemiesInRadius:()=>[target],damageEnemy:(_,n)=>damage.push(n)});
+ Object.assign(g.stats,{atk:100,atkRanged:100});
+ g.stats.ext.skillMaxHp=20004;
+ for(let i=0;i<2;i++){
+  const aim=survivorUpperAim(g,w,s);
+  assert.equal(aim.e,target);
+  assert.equal(survivorUpperCast(g,w,s,aim),true);
+  assert.deepEqual(damage.splice(0),[18486,18486,18486]);
+  g.time+=2;
+ }
+}
 function strike(key){
  const g=setup(key,false),s=rows[key];
  const targets=["Brute","Demon","DemiHuman"].map((Race,i)=>({Race,x:40+i*40,y:0,damage:[]}));
