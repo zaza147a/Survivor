@@ -21,9 +21,15 @@ async function capeProbe(){
  });
  await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
  await p.waitForSelector("#survivor-preview-panel",{timeout:90000});
- for(const tier of [3,4,5,6]){
+ for(const tier of [3,4,5,6,7]){
   const result=await p.evaluate(t=>window.capeTest(t),tier);
   console.log("CAPE_RESULT",JSON.stringify(result));
+  if(tier===7){
+    assert.ok(result.counts["ro_abc_from_the_abyss/neutral"]?.[1]>0);
+    assert.ok(result.visible.str_abc_from_the_abyss_0>0);
+    assert.equal(result.rate,1.5);
+    continue;
+  }
   assert.equal(result.proc,13);
   if(tier===6){assert.ok(result.remaining<=0);continue}
   const pairs=tier===3?[
@@ -46,9 +52,10 @@ async function fight(tier){
   c=learnJobSkill(survivorHighTree(c),c,key,key==="SC_AUTOSHADOWSPELL"?10:5,true);
   if(!c)throw Error(key);
  }
- for(const [itemId,refine] of [[1102,0],[480175,13]]){
+ if(tier===7)c={...c,id:"shadow-qa",level:265};
+ for(const [itemId,refine] of (tier===7?[[400980,0],[510192,0],[420323,0]]:[[1102,0],[480175,13]])){
   const slot=ua.find(x=>x.gear===Ae[itemId].slot&&!c.equipped[x.id]),uid="wear"+itemId;
-  c.inventory.push({uid,itemId,owner:c.id,refine,cards:[],quality:0});c.equipped[slot.id]=uid;
+  c.inventory.push({uid,itemId,owner:c.id,refine,cards:Array(Ae[itemId].cardSlots).fill(null),quality:0,...(tier===7&&itemId!==420323?{equipmentGrade:"A"}:{})});c.equipped[slot.id]=uid;
  }
  if(tier===5){c.reproduceSkill=c.shadowSpellSkill="ro_wl_comet";if(survivorReproduceRank(c,c.reproduceSkill)!==5)throw Error("copy")}
  const load=yg(c),boss="phreeoni";
@@ -64,8 +71,19 @@ async function fight(tier){
   const e=g.spawnBoss(boss,g.player.x+28,g.player.y);
   const hp=e.hp;if(tier!==6)e.hp=e.maxHp=1e10;g.rebuildGrid();
   const counts={},fx={},trace=[],deal=g.damageEnemy.bind(g),add=g.addFx.bind(g);
+  let rate=0;
+  if(tier===7){
+   const ctx=g.stats.ext.renewalLoadout;
+   if(ctx.capsuleProcs.charm!==2||ctx.skillWeapons.skills.ABC_FROM_THE_ABYSS!==15||ctx.capsuleProcs.slayerBonus)throw Error("grade A +0");
+   const basic=g.weapons.find(w=>w.id===g.basicAttack),original=basic.mod.bind(basic);
+   basic.mod=x=>({...original(x),area:1,dmg:.5});
+   if(survivorAreaScale(g,{mod:shadowBasicMod})!==2*g.stats.areaMult)throw Error("proc radius");
+   capsuleOnHit(g,{src:g.basicAttack},10,()=>.0999);
+   if(g.stats.ext.upper.abyss!==2)throw Error("free sphere proc");
+  }
   let attacks=0;
   g.damageEnemy=(t,n,h)=>{
+   if(h.src==="ro_abc_from_the_abyss")rate=h.survivorRunDamageRate;
    const before=t.hp,ok=deal(t,n,h);
    if(t===e){
     if(h.src===g.basicAttack&&!h.part&&t.hp<before)attacks++;
@@ -102,7 +120,7 @@ async function fight(tier){
    if(i%300===0)await new Promise(r=>requestAnimationFrame(r));
    if(attacks>=300||e.dead||e.hp<=0)break;
   }
-  return {tier,remaining:e.hp,visible,choice:load.survivorShadowSpell,cape:load.survivorCapeFx,hp,attacks,time:g.time,state:g.state,matk:g.stats.matk,proc:g.stats.ext.renewalLoadout.capsuleProcs?.shadow,weapons,counts,fx,trace};
+  return {tier,rate,remaining:e.hp,visible,choice:load.survivorShadowSpell,cape:load.survivorCapeFx,hp,attacks,time:g.time,state:g.state,matk:g.stats.matk,proc:g.stats.ext.renewalLoadout.capsuleProcs?.shadow,weapons,counts,fx,trace};
  }finally{g.destroy();svCoreTraining=null}
 }
 
@@ -144,6 +162,11 @@ try{
    window.qa={
      async offline(n,speed,limit,startOnly=false){
        const c={...survivorPreviewCharacter("swordsman"),id,name:"離線測試",level:10,jobLevel:5,starterGiven:true,record:{runs:0,wins:0,totalKills:0}};
+       const r={...c,job:"rogue",level:265};
+       const picker=survivorPotionSelector(r);
+       picker.value="657";picker.onchange();
+       if(survivorPotionSelector(r).value!=="657"||survivorSpeedPotion(r)?.rate!==20||survivorSpeedPotion(c))throw Error("potion preferences");
+       if(survivorPotionSelector({...r,level:84}).value!=="0")throw Error("potion bypass");
        const cash=limit===4?1000000000:0;
        sd([c]);Yo({inventory:[],cards:{},materials:{},zeny:cash});
        if(limit===4){
