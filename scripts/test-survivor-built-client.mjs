@@ -3899,6 +3899,12 @@ function verifyIncomingHp(){
   console.log("ORDINARY_HP_OK",{melee,ranged,passive});
   game.survivorEnergyCoatUntil=0;
   assert.equal(take(),2662);
+  const lunatic={def:{id:"lunatic"}};
+  ext.renewalLoadout.affinityRates={magicResistSize:{small:3}};
+  assert.equal(q.survivorIncomingAffinity(game,lunatic,"neutral",false,true),.97);
+  assert.equal(q.survivorIncomingAffinity(game,lunatic,"neutral",true,false),1);
+  assert.equal(q.survivorIncomingAffinity(game,lunatic,"neutral",false,false),1);
+  delete ext.renewalLoadout.affinityRates;
   game.survivorEnergyCoatUntil=620;
   assert.equal(take(),2182);
   assert.equal(take("normal",true),2182);
@@ -4187,6 +4193,7 @@ function verifyExpeditionFinales() {
             try{
               resumed.restore(checkpoint);
               assert.deepEqual(resumed.script.survivorExpedition,options);
+              if(final.id==="ingrid")assert.equal(resumed.ingridNext,604);
               assert.equal(resumed.bosses.length,1);
               assert.equal(resumed.bosses[0].def.id,final.id);
               assert.ok(resumed.bosses[0].def.boss);

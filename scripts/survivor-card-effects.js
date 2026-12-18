@@ -215,7 +215,7 @@ function survivorCardTick(game){
   const special=game.stats?.ext?.renewalLoadout?.cardSpecial;
   if(!special||game.hp<=0)return;
   if(special.ingrid&&game.time>=(game.ingridNext??4)){
-    game.ingridNext=(game.ingridNext??4)+4;
+    game.ingridNext=4*(Math.floor(game.time/4)+1);
     game.hp=Math.max(1,game.hp-1000*special.ingrid);
   }
   if(special.tickHp&&game.time>=(game.cardHpNext??10)){

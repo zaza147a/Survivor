@@ -112,3 +112,48 @@ test("Celia only schedules Land Protector on magic damage below the 10% boundary
  for(const [kind,roll] of [["weapon",0],["magic",.1],["singleMagic",.09999]])effects.hurt(g,{},10,false,true,false,kind,()=>roll);
  assert.equal(pending.length,1);
 });
+
+test("Field MVP and regular cards use actual attack groups, levels and refine boundaries",()=>{
+  const affinity=(...a)=>renewalCollectAffinityRates([resolve(...a)]);
+  const rates=(...a)=>renewalCollectDamageRates([resolve(...a)]);
+  assert.equal(rates(300151).rangedDamage,25);
+  assert.equal(flat(300014).maxHpRate,40);
+  assert.equal(flat(300013).maxHpRate,-15);
+  const game=setup([],0);
+  game.stats.ext.renewalLoadout.cardSpecial.ingrid=1;
+  game.hp=2500;
+  for(const [time,hp] of [[3.99,2500],[4,1500],[4.03,1500],[8,500],[12,1]]){
+    game.time=time;effects.tick(game);assert.equal(game.hp,hp);
+  }
+  assert.deepEqual(affinity(300021).damageRace,{undead:40,dragon:40});
+  assert.deepEqual(affinity(300021).damageElement,{ghost:40,undead:40});
+  assert.equal(affinity(300217).resistElement.all,-15);
+  assert.equal(rates(300217).meleeDamage,20);
+  for(const [id,a,b] of [[300281,"fish","insect"],[300262,"undead","dragon"],[300248,"demon","formless"]]){
+    assert.deepEqual(affinity(id).magicDamageRace,{[a]:50,[b]:50});
+    assert.equal(rates(id).matkRate,10);
+  }
+  assert.equal(rates(300377).matkRate,5);
+  assert.equal(rates(300377).atkRate,5);
+  assert.equal(affinity(300297).resistRace.brute,-10);
+  assert.equal(affinity(300297).damageRace.brute,35);
+  assert.equal(affinity(300450,11).magicAttackElement.wind,33);
+  assert.deepEqual(affinity(300445).damageRace,{plant:40,demihuman:40});
+  assert.deepEqual(affinity(300445).damageElement,{neutral:40,earth:40});
+  assert.equal(affinity(300019).damageRace.dragon,5);
+  assert.equal(affinity(300020).damageRace.brute,5);
+  for(const [id,element] of [[300253,"poison"],[300258,"dark"],[300259,"earth"]]){
+    assert.equal(flat(id).matk,15);
+    assert.equal(affinity(id).magicAttackElement[element],7);
+  }
+  for(const level of [199,200]){
+    assert.equal(affinity(300249,0,{level}).damageRace.formless,level===199?5:20);
+    assert.equal(affinity(300442,9,{level},1602).magicAttackElement.all,level===199?16:25);
+  }
+  for(const r of [0,6,7,8,9,10,11,20]){
+    assert.equal(flat(300246,r).mdef??0,r>=9?8:0);
+    assert.equal(flat(300246,r).variableCastRate,5-r);
+    assert.equal(rates(300244,r).rangedDamage,r>=11?3:r>=9?1:0);
+    assert.equal(affinity(300443,r).damageElement.earth??0,r>=9?17:r>=7?10:0);
+  }
+});
