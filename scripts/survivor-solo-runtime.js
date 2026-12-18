@@ -1049,9 +1049,10 @@ function survivorStageInfo(stage,maps=survivorReadyMaps(stage)){
   const ranks=maps.flatMap(map=>map.range).concat(named.map(row=>survivorMonsterCatalog[survivorMonsterMapping[row.id]].Level));
   const levels=Math.min(...ranks)+"–"+Math.max(...ranks);
   const monsters=[...new Set(maps.flatMap(map=>map.monsters.map(row=>row.id)))];
-  const label=mvps.length?"MVP "+mvps.map(row=>d(Xe[row.id].name)).join("、"):
+  const mvpNames=[...new Set(mvps.map(row=>d(Xe[row.id].name)))];
+  const label=mvpNames.length>1?"MVP 共 "+mvpNames.length+" 種":mvpNames.length?"MVP "+mvpNames[0]:
     maps.length+" 張地圖 · "+(named.length?"首領與菁英":"菁英");
-  return {face:(mvps[0]??named[0]??finals[0])?.id,label,named,monsters,levels};
+  return {face:(mvps[0]??named[0]??finals[0])?.id,label,fullLabel:mvpNames.join("、")||label,named,monsters,levels};
 }
 function survivorDropInfo(id,card){
   const item=(card?Zt:Ae)[id],info=(card?re.manifest.cards:re.manifest.items)[id];
