@@ -4796,10 +4796,23 @@ def main():
             shutil.copyfile(output/"assets/atlas"/(terrain+".png"),output/"assets/atlas"/(variant+".png"))
     prepare_client(output, args.ragx_items)
     brand_public_client(output)
+    # GitHub runners do not guarantee Pillow. Isolate the wheel from the
+    # project environment and leave local builds independent of the network.
+    import tempfile
+    with tempfile.TemporaryDirectory() as dependencies:
+        env = os.environ.copy()
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            subprocess.run([sys.executable, "-m", "pip", "install", "--only-binary=:all:",
+                            "--no-deps", "--target", dependencies, "Pillow==12.2.0"], check=True)
+            env["PYTHONPATH"] = dependencies
+        subprocess.run([sys.executable, str(ROOT / "scripts/pack-lossless.py"), str(output)], env=env, check=True)
     subprocess.run(["node", str(ROOT / "scripts/build-survivor-wiki.mjs"), str(output)], check=True)
     subprocess.run(["node", str(ROOT / "scripts/prepare-skill-fx.mjs"), str(output / "assets")], check=True)
     pack_startup(output)
     version_browser_modules(output)
+    files = [p.stat().st_size for p in output.rglob("*") if p.is_file()]
+    print("PAGES_BYTES", sum(files), "files", len(files), "tar estimate",
+          sum(512 + ((n + 511) // 512) * 512 for n in files), flush=True)
 
 
 if __name__ == "__main__":

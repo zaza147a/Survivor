@@ -9,7 +9,7 @@ import {mkdtempSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 const {chromium}=createRequire(import.meta.url)("playwright");
 const root=resolve(process.argv[2]);
-const types={".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".html":"text/html",".png":"image/png",".json":"application/json"};
+const types={".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".html":"text/html",".webp":"image/webp",".png":"image/png",".json":"application/json"};
 const attempts=new Map();
 let broken,permanent=false;
 const server=createServer((req,res)=>{
@@ -42,6 +42,25 @@ try{
   await page.goto("http://127.0.0.1:"+server.address().port+"/",{waitUntil:"domcontentloaded"});
   const ready=()=>page.locator("#sp-play.ready").waitFor({timeout:45000});
   await ready();
+  const checkedArt=await page.evaluate(async()=>{
+    const json=async p=>(await fetch("assets/"+p)).json();
+    const manifest=await json("manifest.json");
+    const samples=[];
+    for(const id of ["poring","morocc","raid_20994","raid_3073","npc_tower"]){
+      const file=manifest.sprites[id],atlas=await json(file);
+      samples.push([file.slice(0,file.lastIndexOf("/")+1)+atlas.image,atlas.imageSize]);
+    }
+    for(const id of [4451,4008,4556])samples.push([manifest.cards[id].image]);
+    for(const [path,size] of samples){
+      const image=new Image();
+      image.src="assets/"+path;
+      await image.decode();
+      if(!image.naturalWidth||size&&(size[0]!==image.naturalWidth||size[1]!==image.naturalHeight))throw Error(path);
+    }
+    return samples.map(([path])=>path);
+  });
+  for(const folder of ["cards/","sprites/"])assert.ok(checkedArt.some(p=>p.startsWith(folder)&&p.endsWith(".webp")));
+  console.log("BROWSER_ART_OK",checkedArt);
   assert.equal(attempts.get(broken),2);
   assert.ok(attempts.size>1&&attempts.size<30);
   for(const [url,n] of attempts)if(url!==broken)assert.equal(n,1);

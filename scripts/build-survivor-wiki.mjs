@@ -38,9 +38,11 @@ function monster(id){
   const def=q.Xe[id],m=q.survivorMonsterCatalog[q.survivorMonsterMapping[id]];
   const sprite=manifest.sprites[def.sprite??id],atlas=JSON.parse(read('assets/'+sprite));
   const image='assets/'+sprite.slice(0,sprite.lastIndexOf('/')+1)+atlas.image;
-  const png=readFileSync(resolve(root,image));
+  const bytes=readFileSync(resolve(root,image));
+  const [width,height]=atlas.imageSize??[bytes.readUInt32BE(16),bytes.readUInt32BE(20)];
+  assert(width>0&&height>0&&atlas.frames.every(([x,y,w,h])=>x+w<=width&&y+h<=height),image);
   const row=mobs[id]={name:q.d(def.name),en:m.Name,num:m.Id,lv:m.Level,hp:m.Hp,base:m.BaseExp,job:m.JobExp,mvp:m.MvpExp,capsule:!!m.Modes?.Mvp,def:m.Defense,mdef:m.MagicDefense,
-    element:m.Element,rank:m.ElementLevel,race:races[m.Race],size:{Small:'小型',Medium:'中型',Large:'大型'}[m.Size],image,frame:atlas.frames[0].slice(0,4),width:png.readUInt32BE(16),height:png.readUInt32BE(20),drops:[]};
+    element:m.Element,rank:m.ElementLevel,race:races[m.Race],size:{Small:'小型',Medium:'中型',Large:'大型'}[m.Size],image,frame:atlas.frames[0].slice(0,4),width,height,drops:[]};
   if(m.RaidDamageTaken!=null)row.raidReduction=q.survivorRaidReductionLabel(m);
   row.attackRange=m.Ai===6?0:m.AttackRange;
   row.attackDelay=m.AttackDelay;
