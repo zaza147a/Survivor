@@ -126,6 +126,13 @@ def renewal_damage_engine(source):
 # Register drops independently of playable jobs.
 MAP_ART = ROOT / "assets/ragx-map-items"
 MAP_IMAGES = json.loads((MAP_ART / "report.json").read_text())
+JOB_LABELS = {"swordsman": "劍士", "mage": "魔法師", "archer": "弓箭手", "acolyte": "服事",
+            "thief": "盜賊", "merchant": "商人", "taekwon": "跆拳少年", "ninja": "忍者",
+            "gunslinger": "神槍手", "knight": "騎士", "crusader": "十字軍", "wizard": "巫師",
+            "sage": "賢者", "hunter": "獵人", "bard": "吟遊詩人", "dancer": "舞孃",
+            "priest": "祭司", "monk": "武僧", "assassin": "刺客", "rogue": "流氓",
+            "blacksmith": "鐵匠", "alchemist": "鍊金術師", "star_gladiator": "拳聖", "soul_linker": "悟靈士"}
+
 RAGX_EQUIPMENT = set(map(int, MAP_IMAGES)) | {
     1205, 1366, 1387, 1422, 1484, 1690, 1694, 2147, 2267, 5125, 13035, 16000, 21001,
     1363, 1523, 1552, 1916, 1917, 1967, 2106, 2146, 2279, 2313, 2326, 2347,
@@ -444,6 +451,7 @@ function survivorChooseWaveMonster(game,pool){
     for expr, var in (("ua.find(l=>l.gear===t.slot).name","t"),("ua.find(Ce=>Ce.gear===X.slot).name","X"),("ua.find(N=>N.gear===Ae[T.itemId].slot).name","Ae[T.itemId]")):
         source = replace_once(source, expr, f'(survivorHeadLabel({var})||{expr})')
     source = replace_once(source, '${P?ot(l(P)):"—"}', '${P?ot(l(P)):survivorOccupiedHead(t,I.id)}')
+    source = "const survivorJobLabels=" + json.dumps(JOB_LABELS,ensure_ascii=False) + ";\n" + source
     # Both inventory and comparison must avoid the legacy first-job fallback.
     for gear, job in (("t","l"),("X","Ce")):
         source = replace_once(source, f"{gear}.jobs.map({job}=>_e({job}).name)", f"survivorGearJobNames({gear})")
@@ -537,11 +545,7 @@ function survivorGearJobNames(def){
   if(row?.Jobs?.Summoner)return ["召喚師系（尚未開放）"];
   if([1148,2521,5119,5125,500007].includes(def.id))return ["初學者系（尚未開放）"];
   const special={rebellion:"反叛者（尚未開放）",novice:"初學者（尚未開放）",super_novice:"超級初學者（尚未開放）"};
-  return [...new Set((def.jobs??[]).map(id=>{
-    if(special[id])return special[id];
-    const job=_e(id);
-    return job?.id===id?job.name:"未開放職業";
-  }))];
+  return [...new Set((def.jobs??[]).map(id=>special[id]??survivorJobLabels[id]??"未開放職業"))];
 }
 function survivorUnavailableGear(def,character){
   if(def.id===22222&&(!character.upperJob||!["monk","priest"].includes(character.job)))return "限三轉以上服事系列";
@@ -4184,16 +4188,10 @@ for (const [id, node] of Object.entries(Js)) {
     assets.write_text(json.dumps(asset_catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # Keep existing bookmarks, but use the same data and validator as the character panel.
-    jobs = {"swordsman": "劍士", "mage": "魔法師", "archer": "弓箭手", "acolyte": "服事",
-            "thief": "盜賊", "merchant": "商人", "taekwon": "跆拳少年", "ninja": "忍者",
-            "gunslinger": "神槍手", "knight": "騎士", "crusader": "十字軍", "wizard": "巫師",
-            "sage": "賢者", "hunter": "獵人", "bard": "吟遊詩人", "dancer": "舞孃",
-            "priest": "祭司", "monk": "武僧", "assassin": "刺客", "rogue": "流氓",
-            "blacksmith": "鐵匠", "alchemist": "鍊金術師", "star_gladiator": "拳聖", "soul_linker": "悟靈士"}
     skills = json.loads((ROOT / "scripts/survivor-job-skills.json").read_text(encoding="utf-8"))["renewal"]
     names = {}
     for job, group in job_tree.items():
-        group["name"] = jobs[job]
+        group["name"] = JOB_LABELS[job]
         for row in group["skills"]:
             names[row["key"]] = skills[row["id"]]["name"]
             key = row["key"].lower()

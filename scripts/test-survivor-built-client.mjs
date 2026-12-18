@@ -1442,7 +1442,10 @@ function verifyStartingCombatAndMonsterStats() {
       assert.ok(manifest.items[id].description.some(s=>s.includes("限召喚師系")),String(id));
       if(wiki.gear[id])assert.ok(wiki.gear[id].desc.some(s=>s.includes("限召喚師系")),String(id));
     }
-    assert.ok(q.survivorGearJobNames({jobs:["swordsman"]}).includes("劍士"));
+    for(const [job,info] of Object.entries(wiki.classes)){
+      if(!info.gate)assert.deepEqual(q.survivorGearJobNames({jobs:[job]}),[info.name],job);
+    }
+    assert.deepEqual(q.survivorGearJobNames({jobs:["swordsman"]}),["劍士"]);
     assert.deepEqual(q.survivorGearJobNames({jobs:["unknown","unknown"]}),["未開放職業"]);
     assert.equal(wiki.gear[28380].sockets,1);
     assert.ok(wiki.gear[28380].desc.includes("不可精煉。"));
