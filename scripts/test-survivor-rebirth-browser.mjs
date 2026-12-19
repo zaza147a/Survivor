@@ -85,10 +85,13 @@ async function capeProbe(){
  await p.waitForFunction(()=>window.probeTarget()[4]>0,null,{timeout:12000});
  assert.equal(await p.evaluate(()=>window.towerGame().script.map),"terrain/ecl_tdun03");
  assert.deepEqual(await p.evaluate(()=>window.probePopup()),[3.2,5,false,true]);
- await p.locator("#dummy-hud input").check();
- await p.locator("#dummy-hud summary").click();
- await p.waitForFunction(()=>document.querySelector("#dummy-hud details div").textContent.length>0);
- await p.locator("#dummy-hud input").uncheck();
+ const dps=p.locator("#dps[data-training]");
+ await dps.locator(".dps-total").waitFor({state:"visible"});
+ assert.equal(await dps.locator(".dps-list [data-key]").count()>0,true);
+ await p.locator("#dummy-hud #dps-toggle").click();
+ assert.equal(await dps.isVisible(),false);
+ await p.keyboard.press("k");
+ await dps.waitFor({state:"visible"});
  const [n,hp,max,m]=await p.evaluate(()=>window.probeTarget());
  assert.deepEqual([n,hp,m.Element,m.ElementLevel,m.Defense,m.MagicDefense,m.Res,m.Mres],[1,max,"Fire",3,100,50,300,200]);
  await p.locator("#dummy-hud").getByText("設定木樁").click();
@@ -97,9 +100,12 @@ async function capeProbe(){
  assert.equal(await p.evaluate(()=>window.probeTarget()[3].Res),0);
  await p.locator("#dummy-hud").getByText("重測").click();
  await p.waitForFunction(()=>window.probeTarget()[4]>0,null,{timeout:12000});
+ assert.equal(await p.locator("#dps").count(),1);
+ await dps.locator(".dps-total").waitFor({state:"visible"});
  await p.evaluate(()=>{window.exitControls=[...document.querySelectorAll("#dummy-hud button,#dummy-hud input")]});
  await p.locator("#dummy-hud").getByText("離開").click();
  await p.waitForSelector("#dummy-hud",{state:"detached"});
+ assert.equal(await p.locator("#dps,#dps-toggle").count(),0);
  await p.waitForFunction(()=>document.body.classList.contains("in-lobby"),null,{timeout:60000});
  await p.waitForFunction(()=>window.trainingExitState()[0]);
  assert.ok(await p.evaluate(()=>{

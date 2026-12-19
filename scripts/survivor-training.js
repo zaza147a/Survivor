@@ -93,10 +93,14 @@ function survivorDummyStart(room,target){
  e.survivorDummyHits=0;
  Object.defineProperty(e,"hp",{configurable:true,get:()=>e.maxHp,set:value=>{if(value<e.maxHp)e.survivorDummyHits++}});
  g.rebuildGrid();
- room.nextRead=0;
+ if(room.dps){
+   room.dps.hover=null;
+   room.dps.game=g;
+   room.dps.list.replaceChildren();
+   room.dps.apply();
+ }
  room.info.textContent="木樁 ∞ · "+survivorDummyElements[target.Element]+" Lv."+target.ElementLevel+" · DEF "+target.Defense+" / MDEF "+target.MagicDefense+" · RES "+target.Res+" / MRES "+target.Mres;
- room.meter.textContent="總傷害 0　DPS 0";
- room.parts.textContent="";
+
 }
 async function coffeeEnterTraining(c,target){
  if(coffeeTraining)return;
@@ -106,6 +110,7 @@ async function coffeeEnterTraining(c,target){
    room.paused=true;
    if(room.tick)Es.ticker.remove(room.tick);
    if(room.escape)document.removeEventListener("keydown",room.escape,true);
+   if(room.dps){room.dps.btn.onclick=null;room.dps.destroy();room.dps=null;}
    if(room.hud){
      for(const control of room.hud.querySelectorAll("button,input")){
        control.onclick=null;control.onchange=null;
@@ -113,7 +118,7 @@ async function coffeeEnterTraining(c,target){
      room.hud.remove();
      room.hud.replaceChildren();
    }
-   room.hud=room.info=room.meter=room.parts=room.tick=room.escape=null;
+   room.hud=room.info=room.tick=room.escape=null;
    document.querySelector(".solo-berserk-notice")?.remove();
    room.game?.destroy();
    room.game=null;room.sheets=null;room.original=null;
@@ -131,15 +136,25 @@ async function coffeeEnterTraining(c,target){
      survivorPreloadCombatEffects(yg(room.original))]);
    const hud=room.hud=document.createElement("section");hud.id="dummy-hud";
    hud.style.cssText="position:fixed;z-index:500;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#f4f8fff2;color:#19305b;padding:10px 12px;border-radius:12px;border:1px solid #7699db;box-shadow:0 5px 22px #031b4844;width:min(440px,94vw);box-sizing:border-box;text-align:center;font:13px/1.55 system-ui;max-height:40dvh;overflow:auto;font-variant-numeric:tabular-nums";
-   room.info=coffeeElement("div");room.meter=coffeeElement("strong");room.meter.style.fontSize="17px";
+   room.info=coffeeElement("div");
    const controls=coffeeElement("div");controls.style.cssText="display:flex;justify-content:center;gap:6px;margin-top:5px;flex-wrap:wrap";
-   const details=coffeeElement("details");room.parts=coffeeElement("div");details.append(coffeeElement("summary","技能傷害明細"),room.parts);
    controls.append(coffeeButton("設定木樁",()=>survivorDummyDialog(c,room)),coffeeButton("重測",()=>survivorDummyStart(room,room.target)),coffeeButton("離開",exit));
-   const full=document.createElement("input"),label=document.createElement("label");
-   full.type="checkbox";label.append(full," 完整數字");
-   full.onchange=()=>{room.nextRead=0};
-   hud.append(room.info,room.meter,controls,label,details);
+   hud.append(room.info,controls);
    survivorDummyStart(room,target);
+   // Reuse the battle damage window without mounting the expedition save HUD.
+   const dps=room.dps=new gR(room.game);
+   dps.open=true;dps.apply();
+   dps.btn.style.cssText="position:static;display:inline-block";
+   dps.panel.dataset.training="true";
+   const style=document.createElement("style");
+   style.textContent=`
+     #dps[data-training]{position:fixed;right:10px;top:10px;z-index:499;max-height:calc(100dvh - 20px);max-width:90vw}
+     #dps[data-training]:not(.hidden){display:block}
+     @media(max-width:960px){#dps[data-training]{top:auto;bottom:8px;max-height:34dvh}}
+   `;
+   controls.prepend(dps.btn);
+   hud.append(style);
+   document.body.append(dps.panel);
    await room.game.world3d.whenReady();
    document.body.append(hud);room.paused=false;ve("loading");
    survivorBerserkNotice(room.game,document.body);
@@ -149,25 +164,8 @@ async function coffeeEnterTraining(c,target){
      const g=room.game;if(coffeeTraining!==room||room.paused||!g)return;
      if(g.world3d.loading)return;
      survivorForeground(g,ticker.deltaMS/1000);
+     room.dps.update();
      g.renderWorld();
-     if(g.time<room.nextRead)return;
-     room.nextRead=g.time+.1;
-     let total=0;const rows=[];
-     for(const [src,parts] of g.dmgLog){
-       const n=[...parts.values()].reduce((a,b)=>a+b,0);total+=n;
-       rows.push([src===g.basicAttack?"普通攻擊":survivorRenewal[src]?.name??we[src]?.name??src,n]);
-     }
-     const fmt=n=>!full.checked?survivorCompactDamage(n,true):Math.round(n).toLocaleString("zh-TW");
-     room.meter.textContent=g.time.toFixed(1)+" 秒　總傷害 "+fmt(total)+"　DPS "+fmt(total/Math.max(.01,g.time));
-     if(details.open){
-       rows.sort((a,b)=>b[1]-a[1]);
-       for(const [i,[name,n]] of rows.entries()){
-         const text=name+"　"+fmt(n),row=room.parts.children[i];
-         if(!row)room.parts.append(coffeeElement("div",text));
-         else if(row.textContent!==text)row.textContent=text;
-       }
-       while(room.parts.childElementCount>rows.length)room.parts.lastElementChild.remove();
-     }
    };
    Es.ticker.add(room.tick);
  }catch(error){console.error('Practice failed',error);await exit();qe("無法進入傷害測試區",cW(error.message),[{label:"確定",primary:true}])}
