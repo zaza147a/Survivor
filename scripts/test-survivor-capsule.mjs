@@ -915,3 +915,19 @@ test("Clock and mine weapon progression, 19 dedicated blueprints and one pool ro
     assert.equal(a.affinity.magicAttackElement.all,9);
   }finally{delete globalThis.survivorMineWeapons}
 });
+
+test("element stone stacks distinct partners, once per equipment/card pair",()=>{
+  const combo=(a,b,c,garment=true)=>{
+    const traits={};
+    const fx=capsuleGearEffects({capsuleGarment2:garment},[
+      {inst:{itemId:490704,cards:[a]}},{inst:{itemId:490704,cards:[b]}},
+      {inst:{itemId:480554,cards:[c]}}
+    ],traits);
+    return [traits.SPL,fx.affinity.magicDamageClass.all,fx.extra.pen.mdefClass?.all??0,fx.affinity.magicDamageElement?.all??0];
+  };
+  assert.deepEqual(combo(27161,4577,null),[10,30,0,0]);
+  assert.deepEqual(combo(4577,"27161",27381),[20,60,30,20]);
+  assert.deepEqual(combo(27161,"27161",27381),[15,45,30,20]);
+  assert.deepEqual(combo(27161,4577,27381,false),[20,60,30,0]);
+  assert.deepEqual(combo(27125,300294,4576),[20,60,30,20]);
+});

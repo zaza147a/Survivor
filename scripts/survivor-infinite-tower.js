@@ -112,7 +112,7 @@ function towerInit(game,pool,credit){
   const tick=game.tick;
   // Stop before resolving attacks at the deadline, including catch-up ticks.
   game.tick=function(dt){
-    if(run.timedOut||(!run.boss&&!this.player.dead))return;
+    if(run.timedOut||(!run.boss&&run.intermission==null&&!this.player.dead))return;
     if(run.boss&&!this.player.dead&&this.time+dt>=run.deadline-1e-8){
       run.timedOut=true;
       this.state="over";
@@ -432,17 +432,13 @@ async function towerEnter(character){
     await startWarm(upcoming[0]);
     if(upcoming[0].error)throw upcoming[0].error;
     ve("loading");
-    const next=async()=>{
-      room.paused=true;
+    const next=()=>{
       try{
         const entry=upcoming[0];
-        if(!entry.complete){
-          va("timer").textContent="載入中";
-          await entry.gpu;
-        }
         if(!active())return;
         if(entry.error)throw entry.error;
         const {id,sheet}=entry;
+        run.intermission=null;
         towerSpawn(game,id);
         upcoming.shift();
         upcoming.push(prepare());
@@ -459,6 +455,7 @@ async function towerEnter(character){
     const beginBreak=()=>{
       run.intermission=towerBreakSeconds;
       towerRetire(game);
+      game.rebuildGrid();
       hud.bosses([]);
       va("kills").textContent="準備第 "+(run.cleared+1)+" 層";
       va("timer").textContent=towerBreakClock(towerBreakSeconds);
@@ -478,18 +475,19 @@ async function towerEnter(character){
     tick=room.tick=ticker=>{
       if(room!==coffeeTraining||room.paused)return;
       try{
-        if(run.intermission){
-          const previous=Math.ceil(run.intermission);
-          const left=towerBreakTick(run,ticker.deltaMS,room.speed);
-          if(left!==previous)va("timer").textContent=towerBreakClock(left);
-          if(!left)void next();
-          return;
-        }
+        // Keep the same simulation, camera, effects and HUD running between
+        // floors, including extra frames spent waiting on the GPU fence.
         survivorForeground(game,ticker.deltaMS*room.speed/1000);
         if(ending)return;
-        if(!run.boss&&!game.player.dead){beginBreak();return}
+        if(run.intermission==null&&!run.boss&&!game.player.dead){beginBreak();return}
         game.renderWorld();
         hud.update();
+        if(run.intermission!=null&&!game.player.dead){
+          const previous=Math.ceil(run.intermission);
+          const left=towerBreakTick(run,ticker.deltaMS,room.speed);
+          if(!left&&(upcoming[0].complete||upcoming[0].error))next();
+          else if(left!==previous)va("timer").textContent=left?towerBreakClock(left):"載入中";
+        }
       }catch(err){fail(err)}
     };
     towerSetup(items=>{

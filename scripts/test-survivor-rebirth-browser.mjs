@@ -190,10 +190,12 @@ async function capeProbe(){
      if(g.script.map!=="terrain/ecl_tdun03"||g.enemies.length!==1||g.bossBrains.size!==1)throw Error("tower arena isolation");
      g.god=true;
      if(g.world3d.allBatches.some(b=>[...b.keys()].some(s=>g.world3d.towerRetired.has(s))))throw Error("stale tower texture");
+     if(r.deadline-g.time<100||r.deadline-g.time>120)throw Error("tower timer");
      e.hp=e.maxHp=10000000;
      g.damageEnemy(e,100000,{src:g.basicAttack,final:true,element:"neutral"});
      const dealt=10000000-e.hp;
      if(r.floor===2){
+       if(!window.breakNumber||g.numbers.includes(window.breakNumber))throw Error("frozen damage number");
        const gl=g.world3d.renderer.getContext(),check=gl.clientWaitSync.bind(gl);
        gl.clientWaitSync=()=>gl.TIMEOUT_EXPIRED;
        window.unblockTower=()=>{gl.clientWaitSync=check};
@@ -217,12 +219,15 @@ async function capeProbe(){
        if(Math.abs(before-r.intermission-.3)>1e-6)throw Error("break speed");
      }
      if(n>1)window.testTowerTick({deltaMS:3400});
-     if(g.time!==clock)throw Error("break spent combat time");
+     if(!(g.time>clock))throw Error("simulation frozen during break");
+     if(n===1)window.breakNumber=g.addNumber(987654,g.player.x,g.player.y,50,0xffffff);
+     if(n===2)window.loadingTime=g.time;
    },i);
    if(i===2){
      await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
      assert.equal(await p.locator("#timer").textContent(),"載入中");
      assert.ok(await p.evaluate(()=>!towerGame().towerRun.boss));
+     await p.waitForFunction(()=>towerGame().time>window.loadingTime);
      await p.evaluate(()=>window.unblockTower());
    }
    ids.push(hit[0]);
@@ -909,11 +914,18 @@ try{
      },
      traitPreview(withCard){
        const c={...survivorPreviewCharacter("rogue"),id,level:265,traits:{SPL:100},upperJob:"abyss_chaser",priorJobLevel:70,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"rogue",highProgress:{thief:{level:50,skills:{}},rogue:{level:70,skills:{}}},equipped:{acc1:"stone"},inventory:[{uid:"stone",owner:id,itemId:490704,refine:0,quality:0,cards:[withCard?27161:null]}]};
+       if(Array.isArray(withCard)){
+         c.inventory[0].cards=[withCard[0]];
+         for(const [uid,itemId,slot,card] of [["other",490669,"acc2",withCard[1]],["cloak",480554,"garment",withCard[2]]]){
+           c.inventory.push({uid,itemId,owner:id,refine:0,quality:0,cards:[card]});
+           c.equipped[slot]=uid;
+         }
+       }
        const ctx=K5(c).ext.renewalLoadout;
        survivorTraitPanel(c,()=>{},ctx);
        const rows=document.querySelectorAll("#cp-traits [data-trait]");
        const row=document.querySelector("#cp-traits [data-trait=SPL]");
-       return [rows.length,row.querySelector(".trait-value").textContent,ctx.traitValues.SPL,traitAllocation(c).free,row.textContent];
+       return [rows.length,row.querySelector(".trait-value").textContent,ctx.traitValues.SPL,traitAllocation(c).free,row.textContent,ctx.affinityRates.magicDamageClass?.all??0];
      },
      panel(){LG(id,{})},
      traits(){
@@ -1259,6 +1271,13 @@ try{
    assert.equal(boosted[3],plain[3]);
    assert.equal(boosted[1],"100 +"+(boosted[2]-100));
    assert.ok(boosted[4].includes("合計 "+boosted[2]));
+   const [empty,pair,triple,duplicate]=await p.evaluate(()=>[[null,null,null],[27161,4577,null],[27161,4577,27381],[27161,27161,27381]].map(v=>qa.traitPreview(v)));
+   for(const [row,spl,rate] of [[pair,10,30],[triple,20,60],[duplicate,15,45]]){
+     assert.equal(row[2]-empty[2],spl);
+     assert.equal(row[1],"100 +"+(row[2]-100));
+     assert.equal(row[5]-empty[5],rate);
+   }
+   console.log("STONE_PANEL_OK",pair[1],triple[1]);
    for(const args of [[3999,1,4],[3999,2,4],[3999,3,4],[3999,3,3],[3999,3,5],[3999,3,-1]]){
      await open();
      const result=await p.evaluate(args=>qa.offline(...args),args);

@@ -326,6 +326,23 @@ export function verifyCapsuleGear(q){
     for(const element of ["fire","earth"])
       assert.equal(fairy.affinityRates.magicAttackElement[element]- (stone.affinityRates.magicAttackElement[element]??0),20);
     console.log("FOREST_FAIRY_OK");
+    const load=(a,b,c)=>{
+      const ch=make();
+      wear(ch,490704,0,[a]);wear(ch,490669,0,[b]);wear(ch,480554,0,[c]);
+      return [ch,q.K5(ch).ext.renewalLoadout];
+    };
+    const [,base]=load(null,null,null);
+    for(const [a,b,c,spl,rate] of [[27161,4577,null,10,30],[27161,4577,27381,20,60],[4577,27161,27381,20,60],[4577,4577,27381,15,45]]){
+      const [ch,ctx]=load(a,b,c);
+      assert.equal(ctx.traitValues.SPL-base.traitValues.SPL,spl);
+      assert.equal(ctx.traits.matk-base.traits.matk,5*spl);
+      assert.equal(ctx.affinityRates.magicDamageClass.all,rate);
+      assert.equal(ctx.defensePenetration.mdefClass?.all??0,c?30:0);
+      assert.equal(ctx.affinityRates.magicDamageElement?.all??0,c?20:0);
+      assert.equal(cast(ch),cast(ch,{all:rate}));
+      assert.ok(cast(ch)>cast(ch,{}));
+    }
+    console.log("STONE_COMBOS_OK");
   }
   {
     const stone=combination([490704,0],[480554,0,27381]);

@@ -177,7 +177,7 @@ export function capsuleGearEffects(character,equipped,traits){
   const [s,a,v,i,d,l]=keys.map(k=>character.stats?.[k]??0);
   const floor=Math.floor, level=character.level??1;
   const set=ref(450175)+ref(480076),boots=has(22202),cloak=has(480076);
-  const cardIds=new Set(equipped.flatMap(({inst})=>inst.cards??[]));
+  const cardIds=new Set(equipped.flatMap(({inst})=>inst.cards??[]).map(Number));
   const card=(...ids)=>ids.some(id=>cardIds.has(id));
   const pen=extra.pen={};
   const ignore=(rate,race="all")=>{
@@ -912,10 +912,17 @@ export function capsuleGearEffects(character,equipped,traits){
   }
   if(has(400710)&&card(4330)){merge(traits,{POW:5,CON:5});phys(8*floor(ref(400710)/3))}
   if(has(490704)){
-    if(card(4577,27125,27262,27161,300294)){add(traits,"SPL",5);group("magicDamageClass",15)}
-    if(card(4576,27362,27381,300145,300382)){
-      add(traits,"SPL",10);group("magicDamageClass",30);group("resistElement",30);add(pen.mdefClass??={},"all",30);
-      if(character.capsuleGarment2)group("magicDamageElement",20);
+    // Each distinct partner completes one set, regardless of socket order
+    // or how many copies of the same stone or card are equipped.
+    const minor=[4577,27125,27262,27161,300294].filter(id=>cardIds.has(id)).length;
+    const major=[4576,27362,27381,300145,300382].filter(id=>cardIds.has(id)).length;
+    if(minor||major){
+      add(traits,"SPL",5*minor+10*major);
+      group("magicDamageClass",15*minor+30*major);
+    }
+    if(major){
+      group("resistElement",30*major);add(pen.mdefClass??={},"all",30*major);
+      if(character.capsuleGarment2)group("magicDamageElement",20*major);
     }
   }
   if(has(491101)){

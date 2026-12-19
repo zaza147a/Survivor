@@ -1918,6 +1918,7 @@ function survivorRefreshRenewalStats(stats){
 }
 """
     # Render the floor deadline in the normal timer without enabling the expedition time limit.
+    source = replace_once(source, 'if(l!==s.sec){s.sec=l;', 'if(e.towerRun?.intermission==null&&l!==s.sec){s.sec=l;')
     source = replace_once(source, 'r=!i&&e.mvpTimed,l=i?', 'r=!i&&(e.mvpTimed||!!e.towerRun),l=i?')
     source = replace_once(source, 'Math.ceil(e.mvpUntil-e.time)', 'Math.ceil((e.towerRun?.deadline??e.mvpUntil)-e.time)')
     source = replace_once(source, 'this.script=coffeeSpawnScript(i),',
