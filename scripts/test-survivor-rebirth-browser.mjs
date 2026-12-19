@@ -160,7 +160,7 @@ async function capeProbe(){
  assert.doesNotMatch(await dialog.locator("select").allTextContents().then(a=>a.join("")),/掉寶|貪婪|智慧神器|豐收/);
  await dialog.getByText("開始挑戰").click();
  const ids=[];
- for(let i=1;i<=11;i++){
+ for(let i=1;i<=30;i++){
    await p.waitForFunction(n=>window.towerGame()?.towerRun?.boss&&towerGame().towerRun.floor===n,i,{timeout:15000});
    if(i===1){
      await arenaProfile(p,"1x");
@@ -168,10 +168,12 @@ async function capeProbe(){
      await arenaProfile(p,"3x");
      await p.locator("#solo-speed").selectOption("1");
    }
+   await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
    const hit=await p.evaluate(()=>{
      const g=towerGame(),r=g.towerRun,e=r.boss;
      if(g.script.map!=="terrain/ecl_tdun03"||g.enemies.length!==1||g.bossBrains.size!==1)throw Error("tower arena isolation");
      g.god=true;
+     if(g.world3d.allBatches.some(b=>[...b.keys()].some(s=>g.world3d.towerRetired.has(s))))throw Error("stale tower texture");
      e.hp=e.maxHp=10000000;
      g.damageEnemy(e,100000,{src:g.basicAttack,final:true,element:"neutral"});
      const dealt=10000000-e.hp;
@@ -179,19 +181,19 @@ async function capeProbe(){
      return [e.def.id,dealt,r.cleared,g.runItems.slots.size,g.runLoot.length,g.runCards.length];
    });
    ids.push(hit[0]);
-   assert.deepEqual(hit.slice(1),[i<11?10000:9000,i,5,0,0]);
+   assert.deepEqual(hit.slice(1),[10000-1000*Math.floor((i-1)/10),i,5,0,0]);
  }
- assert.equal(new Set(ids).size,11);
+ assert.equal(new Set(ids).size,30);
 
- await p.waitForFunction(()=>towerGame()?.towerRun?.boss&&towerGame().towerRun.floor===12);
+ await p.waitForFunction(()=>towerGame()?.towerRun?.boss&&towerGame().towerRun.floor===31);
  const playing=await p.evaluate(()=>towerAssets());
  console.log("TOWER_REQUESTS",preloadCount,requests.length-preloadCount,playing);
  assert.equal(requests.length,preloadCount);
  assert.equal(playing[2],assets[2]);
- assert.ok(playing[3]<=assets[3]+2);
+ assert.ok(playing[3]<=assets[3]+4);
  assert.equal(await p.locator("#tower-hud").count(),0);
- assert.equal(await p.locator("#kills").textContent(),"第 12 層");
- assert.match(await p.locator("#timer").textContent(),/^0[45]:/);
+ assert.equal(await p.locator("#kills").textContent(),"第 31 層");
+ assert.match(await p.locator("#timer").textContent(),/^(02:00|01:[0-5][0-9])$/);
  for(const id of ["hud","hp-fill","dps-toggle","solo-speed","solo-movement","finish-btn"])
     assert.ok(await p.locator("#"+id).isVisible(),id);
  await p.locator("#solo-movement").selectOption("smart");
@@ -204,10 +206,10 @@ async function capeProbe(){
    return g.time-t;
  });
  assert.ok(Math.abs(elapsed-.3)<.04,elapsed);
- await dialog.getByText("第 12 層超時失敗 · 通過 11 層").waitFor({timeout:5000});
+ await dialog.getByText("第 31 層超時失敗 · 通過 30 層").waitFor({timeout:5000});
  await dialog.getByText("返回主城").click();
  await p.waitForFunction(()=>window.trainingExitState()[0]);
- assert.equal(await p.evaluate(()=>towerWallet()),initial+1);
+ assert.equal(await p.evaluate(()=>towerWallet()),initial+3);
  assert.equal(await p.locator("#dps,#dps-toggle,.tower-controls").count(),0);
  assert.equal(await p.locator("#hud").isVisible(),false);
  await p.waitForFunction(()=>trainingExitState()[4]);

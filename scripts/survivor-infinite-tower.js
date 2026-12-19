@@ -88,7 +88,7 @@ function towerBuild(game,items){
   game.recomputeStats();
   game.hp=game.stats.maxHp;
 }
-const towerSeconds=300;
+const towerSeconds=120;
 function towerClock(game){
   const left=Math.max(0,Math.ceil(game.towerRun.deadline-game.time-1e-8));
   return Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
@@ -194,7 +194,7 @@ function towerLobby(c){
   if(ce?.inParty()||(typeof survivorParty!=="undefined"&&survivorParty?.active()))return qe("無盡之塔","請先離開隊伍。",[{label:"確定"}]);
   const panel=towerPanel(),rank=coffeeElement("div"),client=towerClient();
   panel.append(coffeeElement("h3","無盡之塔 · 單人挑戰"),
-    coffeeElement("div","每次從 1 層開始。每層限時 5 分鐘，超時即失敗。擊殺立即進入下一層，時間重新計算。每層隨機挑戰 1 隻 MVP，整輪打完才重新抽取。第 1 層減傷 90%，第 11 層 91%，第 91 層 99%，第 181 層 99.9%，不疊加其他地圖或首領減傷。"),
+    coffeeElement("div","每次從 1 層開始。每層限時 2 分鐘，超時即失敗。擊殺立即進入下一層，時間重新計算。每層隨機挑戰 1 隻 MVP，整輪打完才重新抽取。第 1 層減傷 90%，第 11 層 91%，第 91 層 99%，第 181 層 99.9%，不疊加其他地圖或首領減傷。"),
     coffeeElement("p","每通過 10 層獲得 1 顆 MVP 轉蛋。有王卡的首領固定 0.1% 掉卡，無保底。沒有經驗、Zeny、其他掉落或離線獎勵。死亡或退出保留已得獎勵。"),
     coffeeElement("strong","掉寶加成全部無效。無法攜帶超黏掉寶糖、掉寶糖和掉寶相關寶箱。"),
     coffeeElement("p","入塔前選擇寶箱，所有技能強化自動升滿。結束時若刷新帳號紀錄，排行榜會顯示角色名稱與通關層數。"),
@@ -267,7 +267,7 @@ function towerControls(room,run,finish){
   };
 }
 // Keep original compressed images in this room. Uploading every decoded atlas
-// at once can exhaust GPU memory. Only decode the current and upcoming boss.
+// at once can exhaust GPU memory. Decode only a short queue ahead.
 function towerSheet(id){return re.sheets.get(Xe[id].sprite??id)}
 async function towerPreload(pool,cache,progress){
   const sheets=[...new Set(pool.map(towerSheet))];
@@ -317,7 +317,8 @@ async function towerEnter(character){
   const c=structuredClone(character),client=towerClient(),account=client?.account?.id;
   const room=coffeeTraining={id:c.id,rewardSettings:{},paused:true,speed:1};
   const cache=[];
-  let game,hud,tick,upcoming,ending=false;
+  let game,hud,tick,ending=false;
+  const upcoming=[];
   const exit=async()=>{
     if(coffeeTraining!==room)return;
     coffeeTraining=null;
@@ -327,7 +328,7 @@ async function towerEnter(character){
     document.querySelector(".solo-berserk-notice")?.remove();
     survivorCloseMonsterInfo();
     game?.destroy();
-    await upcoming?.ready;
+    await Promise.all(upcoming.map(x=>x.ready));
     towerRelease(cache);
     ve("loading");
     await os(c.id);
@@ -383,20 +384,32 @@ async function towerEnter(character){
       const id=towerDraw(run),sheet=towerSheet(id);
       return {id,sheet,ready:sheet.load().then(()=>sheet.loaded,()=>false)};
     };
-    upcoming=prepare();
+    // Let three decoders work during setup. Subsequent floors normally need no
+    // waiting even if a single attack kills the boss.
+    upcoming.push(prepare(),prepare(),prepare());
+    game.world3d.towerRetired=new WeakSet();
     let current;
     ve("loading");
     const next=async()=>{
       room.paused=true;
       try{
-        const {id,sheet,ready}=upcoming;
-        const loaded=await ready;
+        const {id,sheet,ready}=upcoming[0];
+        const loaded=sheet.loaded||await ready;
         if(ending||room!==coffeeTraining)return;
         if(!loaded)throw Error("無法解碼 MVP 素材："+sheet.id);
         towerSpawn(game,id);
-        if(current!==sheet&&current?.url?.endsWith("#tower.png"))current.unload();
+        upcoming.shift();
+        upcoming.push(prepare());
+        if(current!==sheet&&current?.url?.endsWith("#tower.png")&&!upcoming.some(x=>x.sheet===current)){
+          // The renderer normally holds unused GPU batches for 30 seconds.
+          // Retire just this atlas on the next frame, never shared effects.
+          if(current.lazySource){
+            game.world3d.towerRetired.add(current.lazySource);
+            game.world3d.nextPrune=0;
+          }
+          current.unload();
+        }
         current=sheet;
-        upcoming=prepare();
         hud.bosses(game.bosses);
         hud.last.kills=game.kills;
         va("kills").textContent="第 "+run.floor+" 層";

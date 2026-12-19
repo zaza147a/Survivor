@@ -3038,7 +3038,7 @@ function verifyRunPaceAndEnemySwings(){
      q.towerSpawn(trial,id);
      const e=run.boss;
      assert.equal(trial.enemies.length,1);
-     assert.equal(run.deadline,trial.time+300);
+     assert.equal(run.deadline,trial.time+120);
      assert.ok(trial.bossBrains.has(e),id);
      assert.equal(e.def.id,id);
      const raw=100000;
@@ -3056,7 +3056,7 @@ function verifyRunPaceAndEnemySwings(){
    assert.ok(cards>0);
    trial.time+=15;
    q.towerSpawn(trial,pool[0]);
-   assert.equal(run.deadline,trial.time+300);
+   assert.equal(run.deadline,trial.time+120);
    const timeoutBoss=run.boss;
    let failed=0;
    trial.events={onGameOver(win){assert.equal(win,false);failed++}};
