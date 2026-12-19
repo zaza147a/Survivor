@@ -90,14 +90,31 @@ function towerBuild(game,items,aspects){
   game.recomputeStats();
   game.hp=game.stats.maxHp;
 }
+const towerSeconds=300;
+function towerClock(game){
+  const left=Math.max(0,Math.ceil(game.towerRun.deadline-game.time-1e-8));
+  return Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+}
 function towerInit(game,pool,credit){
   const run=game.towerRun={mode:"hunt",floor:1,cleared:0,pool,deck:[],capsules:0,cards:[],credit};
   game.script={...game.script,survivorExpeditionVersion:1,survivorSourcePlan:{monsters:[],final:{}}};
   game.spawnHold=true;
+  const tick=game.tick;
+  // Stop before resolving attacks at the deadline, including catch-up ticks.
+  game.tick=function(dt){
+    if(run.timedOut||(!run.boss&&!this.player.dead))return;
+    if(run.boss&&!this.player.dead&&this.time+dt>=run.deadline-1e-8){
+      run.timedOut=true;
+      this.state="over";
+      this.events.onGameOver(false);
+      return;
+    }
+    tick.call(this,dt);
+  };
   game.gainExp=()=>{};
   // The isolated arena has no normal kill economy, end-of-map rewards or checkpoint.
   game.killEnemy=function(enemy){
-    if(enemy.killed)return;
+    if(enemy.killed||run.timedOut)return;
     enemy.killed=true;
     enemy.netPaid=true;
     for(const hook of ns.kill)hook(this,enemy);
@@ -124,13 +141,14 @@ function towerCollect(run){
 }
 function towerSpawn(game,id){
   const run=game.towerRun;
-  if(run.boss||run.pending||game.player.dead)return;
+  if(run.boss||run.pending||run.timedOut||game.player.dead)return;
   run.floor=run.cleared+1;
   game.script.survivorSourcePlan.final={id,kind:"mvp"};
   const enemy=game.spawnEnemy(id,game.mobHp,false,survivorFinalSpot(game,id),false,true);
   if(!enemy)throw Error("無法召喚首領");
   game.bosses.push(enemy);
   run.boss=enemy;
+  run.deadline=game.time+towerSeconds;
   game.rebuildGrid();
 }
 function towerClient(){
@@ -161,7 +179,7 @@ function towerLobby(c){
   if(ce?.inParty()||(typeof survivorParty!=="undefined"&&survivorParty?.active()))return qe("無盡之塔","請先離開隊伍。",[{label:"確定"}]);
   const panel=towerPanel(),rank=coffeeElement("div"),client=towerClient();
   panel.append(coffeeElement("h3","無盡之塔 · 單人挑戰"),
-    coffeeElement("div","每次從 1 層開始。每層隨機挑戰 1 隻 MVP，整輪打完才重新抽取。第 1 層減傷 90%，第 11 層 91%，第 91 層 99%，第 181 層 99.9%，不疊加其他地圖或首領減傷。"),
+    coffeeElement("div","每次從 1 層開始。每層限時 5 分鐘，超時即失敗。擊殺立即進入下一層，時間重新計算。每層隨機挑戰 1 隻 MVP，整輪打完才重新抽取。第 1 層減傷 90%，第 11 層 91%，第 91 層 99%，第 181 層 99.9%，不疊加其他地圖或首領減傷。"),
     coffeeElement("p","每通過 10 層獲得 1 顆 MVP 轉蛋。有王卡的首領固定 0.1% 掉卡，無保底。沒有經驗、Zeny、其他掉落或離線獎勵。死亡或退出保留已得獎勵。"),
     coffeeElement("strong","掉寶加成全部無效。無法攜帶超黏掉寶糖、掉寶糖和掉寶相關寶箱。"),
     coffeeElement("p","入塔前選擇強化。結束時若刷新帳號紀錄，排行榜會顯示角色名稱與通關層數。"),
@@ -236,7 +254,8 @@ async function towerEnter(character){
     ending=true;room.paused=true;
     const run=game.towerRun;
     const panel=towerPanel(),message=coffeeElement("div","確認個人紀錄中…");
-    panel.append(coffeeElement("h3","無盡之塔 · 通過 "+run.cleared+" 層"),
+    const outcome=run.timedOut?"第 "+run.floor+" 層超時失敗":game.player.dead?"挑戰失敗":"結束挑戰";
+    panel.append(coffeeElement("h3",outcome+" · 通過 "+run.cleared+" 層"),
       coffeeElement("div","MVP 轉蛋 × "+run.capsules),
       coffeeElement("div","王卡 · "+(run.cards.map(id=>jt(id)).join("、")||"無")),message,
       coffeeButton("返回主城",()=>panel.close()));
@@ -290,6 +309,7 @@ async function towerEnter(character){
         await re.loadSheets([Xe[id].sprite??id]);
         if(ending||room!==coffeeTraining)return;
         towerSpawn(game,id);
+        room.readAt=0;
         room.paused=false;
         status.textContent+=" · 減傷 "+towerReduction(run.floor);
       }catch(err){if(!ending&&room===coffeeTraining)fail(err)}
@@ -304,7 +324,7 @@ async function towerEnter(character){
         if(game.time<(room.readAt??0))return;
         room.readAt=game.time+.15;
         const boss=run.boss;
-        health.textContent="HP "+Math.max(0,Math.ceil(game.hp)).toLocaleString()+" · MVP "+(boss?(100*boss.hp/boss.maxHp).toFixed(1):0)+"% · 轉蛋 "+run.capsules+" · 王卡 "+run.cards.length;
+        health.textContent="剩餘 "+towerClock(game)+" · HP "+Math.max(0,Math.ceil(game.hp)).toLocaleString()+" · MVP "+(boss?(100*boss.hp/boss.maxHp).toFixed(1):0)+"% · 轉蛋 "+run.capsules+" · 王卡 "+run.cards.length;
       }catch(err){fail(err)}
     };
     towerSetup(game,(items,aspects)=>{

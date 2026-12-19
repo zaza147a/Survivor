@@ -3032,6 +3032,7 @@ function verifyRunPaceAndEnemySwings(){
      assert.ok(!seen.has(id));seen.add(id);
      q.towerSpawn(trial,id);
      const e=run.boss;
+     assert.equal(run.deadline,trial.time+300);
      assert.ok(trial.bossBrains.has(e),id);
      assert.equal(e.def.id,id);
      const raw=100000;
@@ -3047,6 +3048,18 @@ function verifyRunPaceAndEnemySwings(){
    assert.equal(trial.runLoot.length,0);
    assert.equal(trial.runCards.length,0);
    assert.ok(cards>0);
+   trial.time+=15;
+   q.towerSpawn(trial,pool[0]);
+   assert.equal(run.deadline,trial.time+300);
+   const timeoutBoss=run.boss;
+   let failed=0;
+   trial.events={onGameOver(win){assert.equal(win,false);failed++}};
+   trial.time=run.deadline-1/30;
+   trial.tick(1/30);trial.tick(1/30);
+   trial.killEnemy(timeoutBoss);
+   assert.equal(failed,1);
+   assert.equal(run.cleared,pool.length);
+   assert.equal(capsules,Math.floor(pool.length/10));
    console.log("TOWER_CYCLE_OK",pool.length,cards,capsules);
  }finally{trial.destroy()}
  if(process.env.SURVIVOR_MVP_AUDIT){

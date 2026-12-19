@@ -140,7 +140,10 @@ async function capeProbe(){
    assert.deepEqual(hit.slice(1),[i<11?10000:9000,i,5,0,0]);
  }
  assert.equal(new Set(ids).size,11);
- await p.locator("#tower-hud button").click();
+ await p.waitForFunction(()=>towerGame()?.towerRun?.boss&&towerGame().towerRun.floor===12);
+ await p.locator("#tower-hud").getByText(/剩餘 [45]:/).waitFor({timeout:5000});
+ await p.evaluate(()=>{const g=towerGame();g.towerRun.deadline=g.time+.01});
+ await dialog.getByText("第 12 層超時失敗 · 通過 11 層").waitFor({timeout:5000});
  await dialog.getByText("返回主城").click();
  await p.waitForFunction(()=>window.trainingExitState()[0]);
  assert.equal(await p.evaluate(()=>towerWallet()),initial+1);

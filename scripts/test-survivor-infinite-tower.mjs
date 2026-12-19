@@ -51,3 +51,22 @@ test("isolated PostgreSQL tower ranking and permissions",{skip:!existsSync(pg)||
     run("pg_ctl",["-D",db,"-m","fast","stop"]);rmSync(dir,{recursive:true,force:true});
   }
 });
+
+test("floor timer restarts on spawn and stops exactly at five minutes",()=>{
+  const events=[];
+  const game={time:42,script:{},player:{},bosses:[],spawnEnemy:id=>({id}),rebuildGrid(){},tick(dt){this.time+=dt},events:{onGameOver:win=>events.push(win)}};
+  ctx.survivorFinalSpot=()=>({});
+  const run=ctx.towerInit(game,["a"],()=>{});
+  ctx.towerSpawn(game,"a");
+  assert.equal(ctx.towerClock(game),"5:00");
+  game.tick(9);
+  run.boss=null;run.cleared=1;
+  ctx.towerSpawn(game,"a");
+  assert.equal(ctx.towerClock(game),"5:00");
+  game.tick(299.999);
+  assert.equal(ctx.towerClock(game),"0:01");
+  assert.deepEqual(events,[]);
+  game.tick(.001);game.tick(1);
+  assert.deepEqual(events,[false]);
+  assert.equal(run.cleared,1);
+});
