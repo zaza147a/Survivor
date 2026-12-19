@@ -1350,7 +1350,7 @@ function survivorAttachRecovery(game){
     return renewalApplyPlayerStatus(game,status,duration,rate,ge,Number.isFinite(source)?source:source?survivorOriginalMonster(source)?.Level:null);
   };
   game.survivorSupportChannel=survivorUsesSupportChannel;
-  game.survivorCanAttack=weapon=>!game.survivorPermanentSkills?.has(weapon.id)&&(weapon.casting||!survivorAutoHealingIds.has(weapon.id)||survivorNeedsHealing(game))&&survivorBladeStopAllows(game,weapon.id)&&survivorSteelBodyAllows(game,weapon.id)&&!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,id=>survivorAttackCard(id)||survivorAutomaticSupport(id));
+  game.survivorCanAttack=weapon=>!survivorBerserkBlocks(game,weapon.id)&&!game.survivorPermanentSkills?.has(weapon.id)&&(weapon.casting||!survivorAutoHealingIds.has(weapon.id)||survivorNeedsHealing(game))&&survivorBladeStopAllows(game,weapon.id)&&survivorSteelBodyAllows(game,weapon.id)&&!renewalPlayerStatusBlocks(game,weapon.id===game.basicAttack?"basic":"skill")&&renewalCanUseAttackChannel(game,weapon,id=>survivorAttackCard(id)||survivorAutomaticSupport(id));
   game.survivorCastTargeted=aim=>{
     const enemy=aim?.kind==="enemy"?aim.e:null;
     if(enemy)enemy.survivorMvpCastTargetedAt=game.time;
@@ -3783,7 +3783,7 @@ try{
                           'this.history=[...e.history];renewalRestoreWeaponCooldown(this,e)}onPlayerHit')
     # Gate actual release, including completed casts; echoes remain independent damage events.
     source = replace_once(source, 'release(e,a){if(this.shot=a,!this.fire(e,a))return!1;', 'release(e,a){if(e.survivorCanAttack&&!e.survivorCanAttack(this))return!1;if(this.shot=a,!this.fire(e,a))return!1;e.survivorCommitAttack?.(this);')
-    source = replace_once(source, 'if(this.casting)return this.tickCast(e,a);if(this.finalCastTime(a)>0)', 'if(this.casting)return this.tickCast(e,a);if(a.survivorCanAttack&&!a.survivorCanAttack(this)){this.timer=0;return;}if(this.finalCastTime(a)>0)')
+    source = replace_once(source, 'if(this.casting)return this.tickCast(e,a);if(this.finalCastTime(a)>0)', 'if(this.casting&&a.stats?.ext?.renewalBerserk&&this.id!==a.basicAttack)return this.endCast(a,!1);if(this.casting)return this.tickCast(e,a);if(a.survivorCanAttack&&!a.survivorCanAttack(this)){this.timer=0;return;}if(this.finalCastTime(a)>0)')
     source = replace_once(source, 'beginCast(e){const a=this.aim(e);if(!a)return this.idle();',
                           'beginCast(e){const a=this.aim(e);if(!a)return this.idle();e.survivorCastTargeted?.(a);')
     # Lock-on markers are only valid for real enemies. Ground points use HG.

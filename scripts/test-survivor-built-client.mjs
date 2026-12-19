@@ -429,6 +429,15 @@ verifyCapsuleGrants();
     schedule(seconds,fn){scheduled.push(fn)}};
   q.survivorAttachRecovery(game);
   const healing=q.we.heal.create();
+  game.stats.ext.renewalBerserk=true;
+  assert.ok(game.survivorCanAttack(basic));
+  for(const w of [buff,heal,control,{id:"bash",casting:true}])assert.equal(game.survivorCanAttack(w),false);
+  assert.equal(healing.fire(game,{kind:"self"}),false);
+  const pending=q.we.bash.create(),st={done:false};
+  game.casts=[st];pending.casting={st,left:.1};
+  pending.step(.2,game);
+  assert.ok(st.done&&!pending.casting&&!game.casts.length);
+  delete game.stats.ext.renewalBerserk;
   assert.equal(healing.aim(game),null);
   assert.equal(game.survivorCanAttack(heal),false);
   game.hp=69;
@@ -2631,6 +2640,14 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  for(let i=0;i<30*15;i++){enemy.x=game.player.x+25;enemy.y=game.player.y;game.tick(1/30)}
  const times=actions.filter(a=>a[0]===game.basicAttack).map(a=>a[1]);
  const label=[job,upperJob,on].join("/");
+ if(job==="knight"){
+   assert.equal(!!game.stats.ext.renewalBerserk,on,label);
+   if(on){
+     assert.ok(actions.every(([id])=>id===game.basicAttack),label);
+     assert.equal(game.survivorCanAttack({id:"bash"}),false);
+     console.log("BERSERK_BASIC_ONLY",label,times.length);
+   }
+ }
  if(upperJob==="biolo"){
    assert.ok(!("upperAP" in game.snapshot().charExp));
    assert.equal(game.survivorPermanentSkills.has("ro_bo_researchreport"),on,label);

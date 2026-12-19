@@ -107,6 +107,7 @@ async function coffeeEnterTraining(c,target){
      room.hud.replaceChildren();
    }
    room.hud=room.info=room.meter=room.parts=room.tick=room.escape=null;
+   document.querySelector(".solo-berserk-notice")?.remove();
    room.game?.destroy();
    room.game=null;room.sheets=null;room.original=null;
    coffeeTraining=null;
@@ -134,6 +135,7 @@ async function coffeeEnterTraining(c,target){
    survivorDummyStart(room,target);
    await room.game.world3d.whenReady();
    document.body.append(hud);room.paused=false;ve("loading");
+   survivorBerserkNotice(room.game,document.body);
    room.escape=e=>{if(e.key==="Escape"&&!room.paused){e.preventDefault();e.stopImmediatePropagation();void exit()}};
    document.addEventListener("keydown",room.escape,true);
    room.tick=ticker=>{

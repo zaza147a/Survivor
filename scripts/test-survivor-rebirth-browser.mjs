@@ -276,6 +276,7 @@ try{
    survivorMount();
    const id="test-high",read=()=>st(id);
    window.qa={
+     berserkNotice(active){survivorBerserkNotice({stats:{ext:{renewalBerserk:active}}},document.body)},
      async offline(n,speed,limit,startOnly=false){
        const c={...survivorPreviewCharacter("swordsman"),id,name:"離線測試",level:10,jobLevel:5,starterGiven:true,record:{runs:0,wins:0,totalKills:0}};
        const r={...c,job:"rogue",level:265};
@@ -921,6 +922,13 @@ try{
    console.log("Cross-device start, 432 runs in one upload, stale claim rejected, original device restored");
  }else if(process.argv.includes("--offline")){
    await open();
+   await p.evaluate(()=>qa.berserkNotice(true));
+   const notice=p.locator(".solo-berserk-notice");
+   assert.ok(await notice.isVisible());
+   assert.match(await notice.textContent(),/狂怒之槍生效中，無法施放技能，只能普攻/);
+   await p.evaluate(()=>qa.berserkNotice(false));
+   assert.equal(await notice.count(),0);
+   console.log("BERSERK_NOTICE_OK");
    for(const width of [1280,390]){
      await p.setViewportSize({width,height:844});
      await p.addStyleTag({content:"#splash{display:none!important}"});

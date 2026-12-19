@@ -723,6 +723,9 @@ function survivorBladeStopBlock(game,enemy,normal){
 }
 function survivorSteelBodyActive(game){return game.survivorRenewalBuffs?.get("ro_mo_steelbody")?.until>game.time;}
 function survivorSteelBodyDamage(game,damage){return survivorSteelBodyActive(game)&&damage>0?Math.max(1,damage/10):damage;}
+function survivorBerserkBlocks(game,id){
+  return !!game?.stats?.ext?.renewalBerserk && (!id||id!==game.basicAttack);
+}
 function survivorSteelBodyAllows(game,id){return !survivorSteelBodyActive(game)||id===game.basicAttack;}
 function survivorTripleAttackProfile(rank,roll){
   const lv=survivorTenRank(rank);
@@ -3280,6 +3283,7 @@ function survivorRemoveHunterTrap(game, weapon, skill, trap) {
   return true;
 }
 function survivorManualTrapRemoval(game,id) {
+  if(survivorBerserkBlocks(game))return false;
   if (!game || game.state!=="playing" || game.player.dead) return false;
   const skill=survivorRenewal[id];
   const weapon=game.weapons?.find(w=>w.id===id);
@@ -4133,6 +4137,7 @@ function survivorRenewalWeapon(id, skill, create) {
   // Native instant release(game) does not pass an aim. Resolve it here;
   // completed casts and echoes must retain their explicitly selected target.
   const oneCast = (game, aim) => {
+    if(!weapon.survivorShadowProc&&survivorBerserkBlocks(game,id))return false;
     let resolved = aim ?? weapon.aim(game);
     if(resolved?.kind==="enemy"&&(resolved.e?.dead||resolved.e?.removed||resolved.e?.hiddenUntil>game.time))resolved=weapon.aim(game);
     if(id==="soul_strike"&&resolved&&!survivorSoulTarget(game,resolved.e))resolved=weapon.aim(game);
@@ -4176,7 +4181,7 @@ function survivorRenewalWeapon(id, skill, create) {
     return Math.max(70, range > 0 ? range * 32 : Math.max(Math.abs(range)*32,game.stats.atkRange || 70)) * (game.stats.reachMult??1) * (1 + (weapon.mod(game).reach ?? 0));
   };
   weapon.aim = game => {
-    if(game.survivorPermanentSkills?.has(id))return null;
+    if(survivorBerserkBlocks(game,id)||game.survivorPermanentSkills?.has(id))return null;
     if(skill.upper)return survivorUpperAim(game,weapon,skill);
     if(skill.key?.startsWith("SJ_")&&!survivorEmperorReady(game,skill.key))return null;
     if(skill.key==="PA_SACRIFICE"&&game.highSacrifice?.left>0)return null;
@@ -4512,7 +4517,9 @@ function survivorPersistentBuff(id){
 function survivorStartBuffs(game){
  const active=game.survivorPermanentSkills=new Set();
  if(game.loadout.survivorConsumables)survivorStartRunes(game);
- for(const w of game.weapons){
+ // Apply entry buffs before Berserk, independent of the saved skill order.
+ const entry=[...game.weapons].sort((a,b)=>Number(a.id==="ro_lk_berserk")-Number(b.id==="ro_lk_berserk"));
+ for(const w of entry){
   if(w.id==="ro_gc_poisoningweapon"&&!game.loadout.survivorConsumables?.poison)continue;
   if(!survivorPersistentBuff(w.id)||!(game.loadout.survivorSupportRanks?.[w.id]>0))continue;
   const s=survivorRenewal[w.id],aim={kind:"self",e:game.player};
@@ -4673,6 +4680,7 @@ function survivorRelocationLearned(character){
 }
 
 function survivorManualRelocation(game){
+  if(survivorBerserkBlocks(game))return false;
   if(game?.state!=="playing"||!game.loadout?.survivorRelocation||!game.walk||
      game.player.dead||game.weapons.some(weapon=>weapon.casting)||
      survivorBladeStopActive(game)||survivorSteelBodyActive(game)||renewalPlayerStatusBlocks(game,"move"))return false;
@@ -4688,6 +4696,7 @@ function survivorEstimationLearned(character){
   return survivorRenewalAllowed("ro_wz_estimation")&&!!survivorSkillTree.jobs[character?.job]&&(inheritedSkills(character).ro_wz_estimation??0)>0;
 }
 function survivorManualEstimation(game){
+  if(survivorBerserkBlocks(game))return false;
   if(!survivorRenewalAllowed("ro_wz_estimation")||!game||game.state!=="playing"||!game.loadout?.survivorEstimation)return false;
   const target=game.priorityEnemies(20,288).find(e=>!e.dead&&!e.removed&&!(e.hiddenUntil>game.time)&&survivorOriginalMonster(e)&&(!game.walk?.lineClear||game.walk.lineClear(game.player.x,game.player.y,e.x,e.y)));
   return !!target&&survivorEstimationCast(game,null,survivorRenewal.ro_wz_estimation,target);

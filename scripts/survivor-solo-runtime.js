@@ -188,7 +188,20 @@ function survivorSelectCardJob(character,legacy){
   survivorUi.setJob(job,legacy);
   return job;
 }
+function survivorBerserkNotice(game,host){
+  if(!host)return;
+  host.querySelector(".solo-berserk-notice")?.remove();
+  if(!survivorBerserkBlocks(game))return;
+  const notice=document.createElement("div");
+  notice.className="solo-berserk-notice";
+  notice.setAttribute("role","status");
+  notice.textContent="狂怒之槍生效中，無法施放技能，只能普攻。";
+  notice.style.cssText="position:fixed;z-index:560;top:28%;left:50%;transform:translateX(-50%);width:max-content;max-width:86vw;box-sizing:border-box;padding:10px 16px;border-radius:12px;background:#421b29ed;color:#ffedc7;border:1px solid #ffbc78;font:bold 16px/1.5 system-ui;text-align:center;pointer-events:none";
+  host.append(notice);
+  setTimeout(()=>notice.remove(),5000);
+}
 function survivorApplyBattleOptions(game,previous,characterId,savedElements,retrySeconds) {
+  game.survivorNoticePending=survivorBerserkBlocks(game);
   const character=st(characterId)??Ht;
   if(character)game.survivorCardJob=survivorSelectCardJob(character,game.classDef.id);
   if(survivorNormalRun(game)){
@@ -216,6 +229,12 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
   panel.hidden = !survivorCardRun(game);
   panel.classList.toggle("party-cards", !!game.coop);
   if (!panel.hidden) game.autoPick = survivorUi.preferences.autoCards;
+  if(survivorBerserkBlocks(game)){
+    for(const id of ["solo-relocation","solo-estimation","solo-ro_ht_removetrap","solo-ro_ht_springtrap","solo-element-field","solo-hindsight"]){
+      const button=document.getElementById(id);
+      if(button)button.hidden=true;
+    }
+  }
   if (!normal) return;
   oW(survivorUi.preferences.speed);
   survivorClockStart(game,retrySeconds);
@@ -875,6 +894,10 @@ function survivorPump(clock){
   }
 }
 function survivorForeground(game,elapsed){
+  if(game.survivorNoticePending&&!document.hidden&&game.state==="playing"){
+    game.survivorNoticePending=false;
+    survivorBerserkNotice(game,document.body);
+  }
   const clock=survivorClock;
   if(clock?.game===game){
     if(document.hidden||clock.timer)return;
@@ -894,6 +917,7 @@ function survivorAdvance(game, elapsed) {
 }
 
 function survivorSettle(game, characterId, abandoned, won) {
+  document.querySelector(".solo-berserk-notice")?.remove();
   survivorCloseMonsterInfo();
   const relocation=document.getElementById("solo-relocation");
   if(relocation){relocation.hidden=true;relocation.onclick=null;}
