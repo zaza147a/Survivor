@@ -1,0 +1,314 @@
+// Nine ten-floor bands per decimal place. Keep the retained fraction directly
+// to avoid loss of precision when the displayed reduction approaches 100%.
+function towerRate(floor){
+  const band=Math.floor((floor-1)/10);
+  return {units:10-band%9,places:2+Math.floor(band/9)};
+}
+function towerDamage(floor,amount){
+  if(!(amount>0))return amount;
+  const {units,places}=towerRate(floor);
+  return Math.max(1,Math.floor(amount*units/10**places));
+}
+function towerReduction(floor){
+  const {units,places}=towerRate(floor);
+  if(places===2)return (100-units)+"%";
+  return "99."+("9".repeat(places-3)+(10-units)).replace(/0$/,"").replace(/^$/,"0")+"%";
+}
+function towerPool(){
+  const ids=new Set(survivorRaids.flatMap(route=>route.bosses));
+  for(const region of new Set(survivorRegionCandidates.map(row=>row.region)))
+    for(const map of survivorReadyMaps(region))
+      for(const row of sourceMapFinalCandidates(map))if(row.kind==="mvp")ids.add(row.id);
+  return [...ids];
+}
+function towerDraw(run,rng=ge){
+  if(!run.deck.length)run.deck=run.pool.slice();
+  const i=Math.floor(rng()*run.deck.length);
+  const id=run.deck[i];
+  run.deck[i]=run.deck.at(-1);
+  run.deck.pop();
+  return id;
+}
+function towerReward(id,cleared,rng=ge){
+  const card=mvpCardId(survivorMonsterCatalog[survivorMonsterMapping[id]],survivorOriginalDropItems);
+  return {capsules:cleared%10===0?1:0,card:card&&Zt[card]&&rng()<.001?card:null};
+}
+function towerCredit(wallet,{capsules,card}){
+  const next={...wallet};
+  if(capsules)next.mvpCapsules=(wallet.mvpCapsules??0)+capsules;
+  if(card)next.cards={...wallet.cards,[card]:(wallet.cards[card]??0)+1};
+  return next;
+}
+const towerSlots={potion:"藥水",elixir:"靈藥",blessing:"祝福",dish:"料理",deity:"神器"};
+const towerLabels={dmg:"傷害",cd:"共通延遲減免",area:"範圍",reach:"距離",count:"數量",targets:"目標數",speed:"速度",duration:"持續時間"};
+function towerItems(slot){
+  return Object.values(Rs).filter(x=>x.slot===slot&&x.capped&&!x.dropPoints?.(200)&&x.id!=="b_wisdom");
+}
+function towerItemMax(item){
+  const vals=[];
+  while(!item.capped(so.total(item,vals))){
+    if(vals.length>=512)throw Error("無法確認上限："+d(item.name));
+    vals.push(item.range[1]);
+  }
+  return {item:item.id,vals,quality:4};
+}
+function towerChoices(game){
+  const rows=new Map();
+  for(const w of game.weapons){
+    if(w.id!==game.basicAttack&&!survivorAttackCard(w.id))continue;
+    const keys=w.upgradeAspects().filter(k=>towerLabels[k]&&(k!=="cd"||survivorAllowsPaceCard(game,w)));
+    if(keys.length)rows.set(w,keys);
+  }
+  return rows;
+}
+function towerBuild(game,items,aspects){
+  for(const slot of Object.keys(towerSlots)){
+    const item=towerItems(slot).find(x=>x.id===items[slot]);
+    if(!item)throw Error("請確認"+towerSlots[slot]);
+    game.runItems.slots.set(slot,towerItemMax(item));
+  }
+  game.recomputeStats();
+  for(const w of game.weapons){
+    const key=aspects[w.id];
+    if(!key||!towerLabels[key]||!w.upgradeAspects().includes(key))continue;
+    const banned=new Set([...w.upgradeAspects().filter(k=>k!==key),...w.effects.map(x=>"effect:"+x.key)]);
+    const rolls=key==="dmg"?15:1;
+    for(let i=0;i<rolls;i++){
+      const part=w.rollPart(4,undefined,false,Infinity,false,banned,game);
+      if(!part||part.aspect!==key)break;
+      const limit={area:3,reach:1.5,count:Math.min(10,w.countLeft()*w.countStep),targets:Math.min(4,w.targetCardCap()??4),speed:2,duration:4,cd:w.id===game.basicAttack?2.5:1}[key];
+      if(limit!=null)part.amount=Math.max(0,limit-w.up[key]);
+      if(part.amount>0)w.applyUpgrade(w.withDmgSpeed(part));
+      if(key==="cd"){
+        // Ordinary haste cards have diminishing returns, tower grants the effective cap.
+        const mod=w.mod;
+        w.mod=function(g){const m=mod.call(this,g);return {...m,cd:Math.max(m.cd??0,limit)}};
+      }
+    }
+  }
+  game.recomputeStats();
+  game.hp=game.stats.maxHp;
+}
+function towerInit(game,pool,credit){
+  const run=game.towerRun={floor:1,cleared:0,pool,deck:[],capsules:0,cards:[],credit};
+  game.script={...game.script,survivorExpeditionVersion:1,survivorSourcePlan:{monsters:[],final:{}}};
+  game.spawnHold=true;
+  game.gainExp=()=>{};
+  // The isolated arena has no normal kill economy, end-of-map rewards or checkpoint.
+  game.killEnemy=function(enemy){
+    if(enemy.killed)return;
+    enemy.killed=true;
+    enemy.netPaid=true;
+    for(const hook of ns.kill)hook(this,enemy);
+    this.replicaDeath(enemy);
+    this.bosses=this.bosses.filter(b=>b!==enemy);
+    if(enemy!==run.boss)return;
+    run.boss=null;
+    run.cleared=run.floor;
+    const reward=towerReward(enemy.def.id,run.cleared);
+    if(reward.capsules||reward.card){
+      run.pending=reward;
+      towerCollect(run);
+    }
+  };
+  return run;
+}
+function towerCollect(run){
+  if(!run.pending)return;
+  const reward=run.pending;
+  run.credit(reward);
+  run.pending=null;
+  run.capsules+=reward.capsules;
+  if(reward.card)run.cards.push(reward.card);
+}
+function towerSpawn(game,id){
+  const run=game.towerRun;
+  if(run.boss||run.pending||game.player.dead)return;
+  run.floor=run.cleared+1;
+  game.script.survivorSourcePlan.final={id,kind:"mvp"};
+  const enemy=game.spawnEnemy(id,game.mobHp,false,survivorFinalSpot(game,id),false,true);
+  if(!enemy)throw Error("無法召喚首領");
+  game.bosses.push(enemy);
+  run.boss=enemy;
+  game.rebuildGrid();
+}
+function towerClient(){
+  return typeof survivorCloud!=="undefined"&&survivorCloud?.client?.account?survivorCloud.client:null;
+}
+async function towerReport(client,account,hero,cleared){
+  if(!client||client.account?.id!==account)return "未登入原帳號，本次不列入排行榜。";
+  const best=(await client.towerBoard()).best;
+  if(cleared<=best)return "個人最高 "+best+" 層";
+  if(client.account?.id!==account)throw Error("帳號已變更");
+  const updated=await client.towerSubmit(hero,cleared);
+  return "個人最高 "+updated+" 層";
+}
+function towerPanel(){
+  const panel=document.createElement("dialog");
+  panel.className="infinite-tower";
+  panel.style.cssText="position:fixed;inset:0;margin:auto;padding:18px;width:min(460px,94vw);max-height:88dvh;overflow:auto;border:2px solid #7493cc;border-radius:16px;color:#263e72;background:#f6f9ff;box-sizing:border-box;line-height:1.6";
+  const style=document.createElement("style");
+  style.textContent=".infinite-tower::backdrop{background:#10204388}.infinite-tower h3{margin:4px 0 10px;color:#204891}.infinite-tower label,.infinite-tower li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px;border-bottom:1px solid #dce6ff}.infinite-tower select{max-width:60%;min-height:34px;color:#193a78}.infinite-tower button,#tower-hud button{background:#315ca7;color:white;border:0;border-radius:8px;padding:8px 14px;margin:4px;cursor:pointer}.infinite-tower ol{padding:0}.infinite-tower button:disabled{opacity:.55}";
+  panel.append(style);
+  panel.onclose=()=>panel.remove();
+  document.body.append(panel);
+  panel.showModal();
+  return panel;
+}
+function towerLobby(c){
+  if(coffeeTraining||document.querySelector(".infinite-tower"))return;
+  if(ce?.inParty()||(typeof survivorParty!=="undefined"&&survivorParty?.active()))return qe("無盡之塔","請先離開隊伍。",[{label:"確定"}]);
+  const panel=towerPanel(),rank=coffeeElement("div"),client=towerClient();
+  panel.append(coffeeElement("h3","無盡之塔 · 單人挑戰"),
+    coffeeElement("div","每次從 1 層開始。每層隨機挑戰 1 隻 MVP，整輪打完才重新抽取。第 1 層減傷 90%，第 11 層 91%，第 91 層 99%，第 181 層 99.9%，不疊加其他地圖或首領減傷。"),
+    coffeeElement("p","每通過 10 層獲得 1 顆 MVP 轉蛋。有王卡的首領固定 0.1% 掉卡，無保底。沒有經驗、Zeny、其他掉落或離線獎勵。死亡或退出保留已得獎勵。"),
+    coffeeElement("strong","掉寶加成全部無效。無法攜帶超黏掉寶糖、掉寶糖和掉寶相關寶箱。"),
+    coffeeElement("p","入塔前選擇強化。結束時若刷新帳號紀錄，排行榜會顯示角色名稱與通關層數。"),
+    coffeeButton("選擇強化",()=>{panel.close();void towerEnter(c)}),coffeeButton("返回",()=>panel.close()),
+    coffeeElement("h3","最高通關紀錄 · 前 100 名"),rank);
+  rank.textContent=client?"讀取中…":"登入後可查看排行榜及上傳紀錄。";
+  if(client)client.towerBoard().then(board=>{
+    const list=document.createElement("ol");
+    rank.textContent=board.best?"個人最高 "+board.best+" 層 · 第 "+board.position+" 名":"尚無個人紀錄";
+    for(const row of board.leaders){
+      const li=document.createElement("li");
+      li.append(coffeeElement("span",row.position+"　"+row.hero),coffeeElement("b",row.cleared+" 層"));
+      list.append(li);
+    }
+    rank.append(list);
+  }).catch(()=>rank.textContent="暫時無法讀取排行榜。");
+}
+function survivorRegisterInfiniteTower(town,current){
+  town.addNpc("infiniteGuide","npc_tower","無盡之塔引導員","挑戰無盡之塔",-475,584,5,()=>{
+    const c=current();
+    if(c)towerLobby(c);
+  });
+}
+function towerSetup(game,begin,cancel){
+  const panel=towerPanel(),items={},aspects={};
+  let started=false;
+  panel.onclose=()=>{panel.remove();if(!started)void cancel()};
+  const select=(label,values,target,key)=>{
+    const row=coffeeElement("label",label),input=document.createElement("select");
+    for(const [id,name] of values)input.add(new Option(name,id));
+    input.onchange=()=>target[key]=input.value;
+    input.onchange();
+    row.append(input);panel.append(row);
+  };
+  panel.append(coffeeElement("h3","寶箱 · 選擇後直接升滿"),coffeeElement("div","掉寶道具停用。相同效果仍共用上限。"));
+  for(const [slot,title] of Object.entries(towerSlots))
+    select(title,towerItems(slot).map(it=>[it.id,d(it.name)]),items,slot);
+  panel.append(coffeeElement("h3","技能 · 每招選一項強化"),coffeeElement("div","已攜帶的攻擊技能直接滿級。有限制的項目升至上限，無上限的項目套用 15 次最高品質強化。入塔後不再升級。"));
+  for(const [w,keys] of towerChoices(game)){
+    const basic=w.id===game.basicAttack;
+    select(basic?"普通攻擊":d(we[w.id].name),keys.map(k=>[k,basic&&k==="cd"?"攻擊速度":towerLabels[k]]),aspects,w.id);
+  }
+  panel.append(coffeeButton("開始挑戰",()=>{started=true;panel.close();begin(items,aspects)}),coffeeButton("返回主城",()=>panel.close()));
+}
+function towerEquip(c){
+  const load=yg(c);
+  for(const id of Object.keys(load.survivorAttackRanks??{})){
+    const max=survivorRenewal[id]?.rank;
+    if(max>0)load.survivorAttackRanks[id]=max;
+  }
+  return load;
+}
+async function towerEnter(character){
+  if(coffeeTraining||ce?.inParty()||(typeof survivorParty!=="undefined"&&survivorParty?.active()))return;
+  const c=structuredClone(character),client=towerClient(),account=client?.account?.id;
+  const room=coffeeTraining={id:c.id,rewardSettings:{},paused:true,speed:1};
+  let game,hud,tick,ending=false;
+  const exit=async()=>{
+    if(coffeeTraining!==room)return;
+    coffeeTraining=null;
+    if(tick)Es.ticker.remove(tick);
+    hud?.remove();
+    document.querySelector(".solo-berserk-notice")?.remove();
+    survivorCloseMonsterInfo();
+    game?.destroy();
+    ve("loading");
+    await os(c.id);
+  };
+  const finish=()=>{
+    if(ending||coffeeTraining!==room)return;
+    ending=true;room.paused=true;
+    const run=game.towerRun;
+    const panel=towerPanel(),message=coffeeElement("div","確認個人紀錄中…");
+    panel.append(coffeeElement("h3","無盡之塔 · 通過 "+run.cleared+" 層"),
+      coffeeElement("div","MVP 轉蛋 × "+run.capsules),
+      coffeeElement("div","王卡 · "+(run.cards.map(id=>jt(id)).join("、")||"無")),message,
+      coffeeButton("返回主城",()=>panel.close()));
+    panel.onclose=()=>{panel.remove();void exit()};
+    if(!client||!run.cleared){message.textContent="";return}
+    const report=()=>towerReport(client,account,c.name,run.cleared)
+      .then(text=>message.textContent=text).catch(()=>message.replaceChildren("紀錄未同步。",coffeeButton("重試",report)));
+    void report();
+  };
+  const fail=err=>{
+    room.paused=true;
+    console.error(err);
+    const panel=towerPanel();
+    panel.append(coffeeElement("h3","挑戰暫停"),coffeeElement("div",err.message),coffeeButton("返回主城",()=>panel.close()));
+    panel.onclose=()=>{panel.remove();void exit()};
+  };
+  try{
+    document.querySelector("#loading .loading-text").textContent="準備無盡之塔…";gt("loading");
+    Ws();Gt.hide();prepareTrainingAssets(re,Hf);
+    const load=towerEquip(c),pet=Zn(c);
+    const [sheets]=await Promise.all([Ta(Cn(c),c.look,Qs(c)),re.loadMap("endless"),
+      re.loadSheets([...new Set([...eW(coffeeTrainingScript()),"fx_angelwing","fx_angelfeather",...(pet?[Wo(oo(pet))]:[])])]),
+      survivorPreloadCombatEffects(load)]);
+    const noop=()=>{};
+    const events={onBosses:noop,onAnnounce:noop,onLoot:noop,onDrop:noop,onGameOver:finish,onLevelUp:noop,onChest:noop,onRoulette:noop,onSkillDeity:noop};
+    game=room.game=new Is(Es,Oc(c),sheets,load,events,coffeeTrainingId);
+    game.look={look:c.look,equip:Qs(c),promotion:c.promotion};
+    game.charExp=new Iw(c);
+    const run=towerInit(game,towerPool(),reward=>{
+      const next=towerCredit(Pt(),reward);
+      Yo(next);
+      const actual=Pt();
+      if((reward.capsules&&actual.mvpCapsules!==next.mvpCapsules)||(reward.card&&actual.cards[reward.card]!==next.cards[reward.card]))
+        throw Error("獎勵儲存失敗，請檢查瀏覽器儲存空間。");
+    });
+    await game.world3d.whenReady();
+    ve("loading");
+    const status=coffeeElement("strong"),health=coffeeElement("div");
+    hud=document.createElement("section");hud.id="tower-hud";
+    hud.style.cssText="position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#f5f9fff2;color:#243e73;padding:8px 14px;border:1px solid #7799cf;border-radius:12px;text-align:center;max-width:94vw;width:max-content;z-index:500";
+    hud.append(status,health,coffeeButton("結束挑戰",finish));
+    const next=async()=>{
+      room.paused=true;
+      const id=towerDraw(run);
+      status.textContent="第 "+(run.cleared+1)+" 層 · "+d(Xe[id].name);
+      try{
+        await re.loadSheets([Xe[id].sprite??id]);
+        if(ending||room!==coffeeTraining)return;
+        towerSpawn(game,id);
+        room.paused=false;
+        status.textContent+=" · 減傷 "+towerReduction(run.floor);
+      }catch(err){if(!ending&&room===coffeeTraining)fail(err)}
+    };
+    tick=ticker=>{
+      if(room!==coffeeTraining||room.paused)return;
+      try{
+        game.advance(ticker.deltaMS/1000);
+        game.renderWorld();
+        if(ending)return;
+        if(!run.boss&&!game.player.dead){void next();return}
+        if(game.time<(room.readAt??0))return;
+        room.readAt=game.time+.15;
+        const boss=run.boss;
+        health.textContent="HP "+Math.max(0,Math.ceil(game.hp)).toLocaleString()+" · MVP "+(boss?(100*boss.hp/boss.maxHp).toFixed(1):0)+"% · 轉蛋 "+run.capsules+" · 王卡 "+run.cards.length;
+      }catch(err){fail(err)}
+    };
+    towerSetup(game,(items,aspects)=>{
+      try{
+        towerBuild(game,items,aspects);
+        document.body.append(hud);
+        survivorBerserkNotice(game,document.body);
+        Es.ticker.add(tick);
+        void next();
+      }catch(err){fail(err)}
+    },exit);
+  }catch(err){fail(err)}
+}

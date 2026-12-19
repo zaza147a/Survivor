@@ -3346,7 +3346,7 @@ function survivorCreditRunZeny(character,result){
     source = replace_section(source, "function coffeeTrainingEntry(c){", "function coffeeTrainingEconomy(", (ROOT/"scripts/survivor-training.js").read_text(encoding="utf8")+"\n")
     source = replace_once(source, 'function coffeePlaceTargets(game,targetId="poring"){', 'function coffeePlaceTargets(game,targetId="poring",single=false){')
     source = replace_once(source,'for(let i=0;i<10;i++){\n    const x=best.x+(i-4.5)*gap','for(let i=0;i<(single?1:10);i++){\n    const x=single?best.x:best.x+(i-4.5)*gap')
-    for script in ("survivor-solo-runtime.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
+    for script in ("survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     if cloud_url:
         source = replace_once(source, "  survivorBindLootPanel();", """
@@ -3446,7 +3446,7 @@ function survivorCreditRunZeny(character,result){
         start = source.index(left)
         end = source.index(right, start)
         source = source[:start] + replacement + source[end:]
-    source = replace_once(source,'ce.addNpc("captain"', 'survivorRegisterHardGuide(ce,()=>st(a),K1),survivorRegisterRaidGuide(ce,()=>st(a),K1),ce.addNpc("sealed","npc_minister","卡片回收員","回收卡片與抽取封印王卡",-362,720,5,()=>sealedTown()),ce.addNpc("capsule","npc_jeweler","MVP 轉蛋機","開啟轉蛋機",-153,384,6,()=>capsuleTown()),ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,0,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
+    source = replace_once(source,'ce.addNpc("captain"', 'survivorRegisterInfiniteTower(ce,()=>st(a)),survivorRegisterHardGuide(ce,()=>st(a),K1),survivorRegisterRaidGuide(ce,()=>st(a),K1),ce.addNpc("sealed","npc_minister","卡片回收員","回收卡片與抽取封印王卡",-362,720,5,()=>sealedTown()),ce.addNpc("capsule","npc_jeweler","MVP 轉蛋機","開啟轉蛋機",-153,384,6,()=>capsuleTown()),ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,0,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
     source = replace_once(source,'function Ju(a){return La(FI(a),a.look.gender)}','function Ju(a){return a.upperJob?upperNames[a.upperJob]:a.emperor?"拳皇":advancedActive(a)?advancedNames[a.job]:La(FI(a),a.look.gender)}')
     # Preserve legacy allocations even when the corrected budget is smaller.
     source = replace_once(source,',_r(e.level,e.stats)<0&&(e.stats=zi())','')

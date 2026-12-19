@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import {readFileSync,readdirSync,mkdtempSync,rmSync,existsSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {execFileSync} from "node:child_process";
+import vm from "node:vm";
+import test from "node:test";
+const ctx=vm.createContext({survivorMonsterCatalog:{1:{}},survivorMonsterMapping:{a:1},survivorOriginalDropItems:{},Zt:{7:{}},mvpCardId:m=>m?7:null});
+vm.runInContext(readFileSync(new URL("survivor-infinite-tower.js",import.meta.url),"utf8"),ctx);
+test("tower precision, cycles and independent rewards",()=>{
+  for(const [floor,expected] of [[1,100000],[10,100000],[11,90000],[81,20000],[90,20000],[91,10000],[101,9000],[181,1000],[191,900],[271,100],[361,10],[451,1],[1000,1]]){
+    assert.equal(ctx.towerDamage(floor,1000000),expected);
+    assert.equal(ctx.towerDamage(floor,0),0);
+  }
+  const run={pool:Array.from({length:174},(_,i)=>i),deck:[]};
+  for(let n=0;n<5;n++)assert.equal(new Set(run.pool.map(()=>ctx.towerDraw(run,Math.random))).size,174);
+  let w={cards:{7:1},mvpCapsules:2};
+  for(let i=1;i<=1000;i++)w=ctx.towerCredit(w,ctx.towerReward("a",i,()=>i===1?.000999:.001));
+  assert.equal(w.cards[7],2);
+  assert.equal(w.mvpCapsules,102);
+  assert.equal(ctx.towerReward("no_card",10,()=>0).card,null);
+});
+test("tower only reports personal records",async()=>{
+  let best=8,sent=0;
+  const client={account:{id:1},towerBoard:async()=>({best}),towerSubmit:async(_,n)=>{sent++;best=n;return n}};
+  for(const n of [0,7,8,9,9,10,1])await ctx.towerReport(client,1,"hero",n);
+  await ctx.towerReport(client,2,"hero",11);
+  assert.equal(sent,2);assert.equal(best,10);
+});
+const pg="/usr/lib/postgresql";
+test("isolated PostgreSQL tower ranking and permissions",{skip:!existsSync(pg)||process.getuid()===0},()=>{
+  const bin=join(pg,readdirSync(pg).sort((a,b)=>b-a)[0],"bin");
+  const dir=mkdtempSync(join(tmpdir(),"tower-db-")),db=join(dir,"db");
+  const run=(name,args,input)=>execFileSync(join(bin,name),args,{input,encoding:"utf8",stdio:["pipe","pipe","pipe"]});
+  const sql=body=>run("psql",["-h",dir,"-U","postgres","-v","ON_ERROR_STOP=1","-XAtq"],body).trim();
+  run("initdb",["-D",db,"-U","postgres","-A","trust"]);
+  run("pg_ctl",["-D",db,"-l",join(dir,"log"),"-o","-k "+dir+" -c listen_addresses=''","-w","start"]);
+  try{
+    sql("create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql as $$select current_setting('test.uid')::uuid$$;insert into auth.users values (md5('1')::uuid),(md5('2')::uuid);");
+    sql(readFileSync(new URL("survivor-infinite-tower.sql",import.meta.url),"utf8"));
+    const as=n=>"set role authenticated;select set_config('test.uid',md5('"+n+"'),false);";
+    sql(as(1)+"select survivor_tower_submit('one',10);select survivor_tower_submit('old',2);");
+    sql(as(2)+"select survivor_tower_submit('two',20);");
+    const board=JSON.parse(sql(as(1)+"select survivor_tower_board();").split("\n").at(-1));
+    assert.equal(board.best,10);assert.equal(board.position,2);
+    assert.deepEqual(board.leaders.map(x=>x.hero),["two","one"]);
+    assert.throws(()=>sql("set role anon;select survivor_tower_submit('x',20);"),/permission denied/);
+    assert.throws(()=>sql(as(1)+"select * from survivor_private.tower_best;"),/permission denied/);
+    console.log("TOWER_POSTGRES_OK");
+  }finally{
+    run("pg_ctl",["-D",db,"-m","fast","stop"]);rmSync(dir,{recursive:true,force:true});
+  }
+});

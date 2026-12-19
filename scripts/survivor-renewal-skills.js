@@ -2,6 +2,7 @@
 // Pandas battle.cpp Green Aura: apply once per positive hit, after other
 // multipliers, before damage accounting. Never convert a miss into 1 damage.
 function survivorRaidDamage(enemy,amount,game){
+  if(game?.towerRun)return towerDamage(game.towerRun.floor,amount);
   const sourceId=game?.script?.survivorExpedition?.sourceId;
   // Hard maps retain 10%, then their MVPs retain 10% of that. Round only once.
   if(amount>0&&sourceId&&survivorAreas[sourceId]?.hard)

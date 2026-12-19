@@ -99,6 +99,12 @@ export function cloudClient({url,key},storage,request=fetch,{legacy,locks=global
   }
   return {
     token,sessionKey,updateSession,
+    async towerBoard(){
+      return call("/rest/v1/rpc/survivor_tower_board",{method:"POST",token:await token(),body:{}});
+    },
+    async towerSubmit(hero_name,floors){
+      return call("/rest/v1/rpc/survivor_tower_submit",{method:"POST",token:await token(),body:{hero_name,floors}});
+    },
     async mail(){
       return call("/rest/v1/survivor_mail?select=id,character_name,subject&claimed_at=is.null",{token:await token()});
     },
