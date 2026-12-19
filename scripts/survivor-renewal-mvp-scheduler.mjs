@@ -37,7 +37,9 @@ export class RenewalMvpScheduler {
     if(!eligible.length)return null;
     const row=eligible[Math.min(eligible.length-1,Math.floor(rng()*eligible.length))];
     this.ready.set(row.key,now+row.delayMs/1000);
-    this.next=now+Math.max(this.gcd,context.warningSeconds??row.castMs/1000);
+    // Only inherited moves have an eight-second start-to-start floor.
+    // Do not extend the cast lock: normal attacks resume after the warning.
+    this.next=now+Math.max(row.templateMob===20891?8:0,this.gcd,context.warningSeconds??row.castMs/1000);
     return row;
   }
 }

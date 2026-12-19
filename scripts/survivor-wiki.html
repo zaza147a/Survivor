@@ -131,7 +131,7 @@ function mobPage(r){
  values([['基礎 HP',fmt(r.hp)],['普攻射程',r.attackRange?r.attackRange+' 公尺':'不普攻'],['普攻間隔',r.attackRange?r.attackDelay/1000+' 秒':'—'],['DEF',r.def],['MDEF',r.mdef],['原始 Base EXP',fmt(r.base)],['原始 Job EXP',fmt(r.job)]])+
  '<p class="muted">遠征 Base、Job 經驗 ×'+db.expeditionExpRate+'。'+(r.raidReduction?'每場每擊敗 3 隻副本王獲得 1 顆 MVP 轉蛋。王卡無保底，可在副本引導員處以同副本任意 5 張換 1 張自選。':r.capsule?'每次擊敗必得 MVP 轉蛋 × 1，存入共用背包，可在主城 MVP 轉蛋機使用。':'')+'</p>'+
  '<div class="line"><label>角色 Base Lv. <input id="level" type="number" min="1" max="275" value="'+Math.min(275,r.lv)+'" style="width:80px"></label><b id="earned"></b></div>'+
- (r.templateMob===20891?note('目前套用不明生物的技能組，原版技能待核實。'):'')+
+ (r.templateMob===20891?note('目前套用不明生物的技能組，起手至少間隔 8 秒（含 3 秒預警），原版技能待核實。'):'')+
  (r.actions.length?title(r.capsule?'首領技能':'普通魔物技能')+note(r.actions.map(esc).join('、')):'')+
  title('各屬性攻擊對此魔物的傷害')+values(elements.map(k=>{const n=db.table[r.rank][k][r.element];return [el(k),n+'%',rateClass(n)]}))+
  (r.plans?title('礦山武器增幅設計圖')+note('合計 0.5%，每次隨機 1 張。'+r.plans.map(esc).join('、')):'')+

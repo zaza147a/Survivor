@@ -2201,6 +2201,10 @@ function survivorOriginalMvpBrain(enemy){
   if(!survivorMvpRows[id])return null;
   const names=survivorMvpNames(id);
   const scheduler=new RenewalMvpScheduler(survivorMvpRows[id]??[],new Set(Object.keys(names)));
+  if(enemy.survivorTemplateTimers){
+    scheduler.next=enemy.survivorTemplateTimers.next;
+    scheduler.ready=new Map(enemy.survivorTemplateTimers.ready);
+  }
   const pillars=[];
   const heal=enemy.survivorHeal??={casts:0,readyAt:0,pendingAt:0};
   const alive=game=>!enemy.dead&&!enemy.removed&&!game.player.dead&&game.state!=="over";
@@ -2244,6 +2248,7 @@ function survivorOriginalMvpBrain(enemy){
       },
     },ge);
     if(!row)return;
+    if(row.templateMob===20891)enemy.survivorTemplateTimers={next:scheduler.next,ready:[...scheduler.ready]};
     const {key,level}=row;
     const warning=3000;
     const friend=row.target==="friend"?ally(row):null;
@@ -2418,9 +2423,9 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_section(source, 'bossBrain(e){return this.t3Boss?', 'setDifficulty(e){',
                              'bossBrain(e){return survivorOriginalMvpBrain(e)??{update(){}}}')
     source = replace_once(source, 'id:r.def.id,hp:r.hp,maxHp:r.maxHp,x:r.x,y:r.y',
-                          'id:r.def.id,hp:r.hp,maxHp:r.maxHp,x:r.x,y:r.y,...(r.survivorHeal?.casts?{survivorHeal:{...r.survivorHeal}}:{})')
+                          'id:r.def.id,hp:r.hp,maxHp:r.maxHp,x:r.x,y:r.y,...(r.survivorTemplateTimers?{survivorTemplateTimers:r.survivorTemplateTimers}:{}),...(r.survivorHeal?.casts?{survivorHeal:{...r.survivorHeal}}:{})')
     source = replace_once(source, 'l.maxHp=i.maxHp,l.hp=i.hp,this.enemies.push(l)',
-                          'this.script.survivorSourcePlan&&survivorApplyMonsterSpawnStats(this,l),l.maxHp=i.maxHp,l.hp=i.hp,i.survivorHeal&&(l.survivorHeal={...i.survivorHeal}),this.enemies.push(l)')
+                          'this.script.survivorSourcePlan&&survivorApplyMonsterSpawnStats(this,l),l.maxHp=i.maxHp,l.hp=i.hp,i.survivorHeal&&(l.survivorHeal={...i.survivorHeal}),l.survivorTemplateTimers=i.survivorTemplateTimers,this.enemies.push(l)')
     shutil.copyfile(ROOT / "scripts" / "survivor-renewal-mvp-scheduler.mjs", bundle.parent / "survivor-renewal-mvp-scheduler.mjs")
     # Track each native warning independently; ordinary monster spell cancellation never affects bosses.
     source = replace_once(source, 'function ke(a,e,t,s,n,o){const i=ei(a,t)', 'function ke(a,e,t,s,n,o){const survivorCast={cancelled:false};if(t.bossSkill){Object.assign(survivorCast,{enemy:e,x:t.box?(t.box.x0+t.box.x1)/2:t.x,y:t.y,r:t.r,box:t.box,until:a.time+s/1000});(a.survivorBossWarnings??=new Set()).add(survivorCast)}(e.survivorPendingCasts??=new Set()).add(survivorCast);const i=ei(a,t)')

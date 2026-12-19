@@ -221,3 +221,13 @@ assert.equal(fixedMvpAttack("MG_FIREBALL",43).radius,96);
    assert.deepEqual(hits,[[mult,"fire","weapon"]]);
  }
 }
+
+for(const templateMob of [undefined,20891]){
+  const row={...dup,templateMob,state:"attack",condition:"always",rate:10000,delayMs:1000};
+  const s=new RenewalMvpScheduler([row],new Set([row.key]));
+  const contact={...ctx,warningSeconds:3};
+  assert.ok(s.choose(0,contact,zero));
+  assert.equal(s.choose(2.99,contact,zero),null);
+  if(templateMob)assert.equal(s.choose(7.999,contact,zero),null);
+  assert.ok(s.choose(templateMob?8:3.2,contact,zero));
+}
