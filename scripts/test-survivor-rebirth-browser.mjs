@@ -216,7 +216,7 @@ async function capeProbe(){
        window.testTowerTick({deltaMS:100});
        if(Math.abs(before-r.intermission-.3)>1e-6)throw Error("break speed");
      }
-     if(n>1)window.testTowerTick({deltaMS:1700});
+     if(n>1)window.testTowerTick({deltaMS:3400});
      if(g.time!==clock)throw Error("break spent combat time");
    },i);
    if(i===2){

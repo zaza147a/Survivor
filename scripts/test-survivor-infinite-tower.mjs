@@ -74,12 +74,14 @@ test("floor timer restarts on spawn and stops exactly at two minutes",()=>{
 test("tower wait uses game seconds and follows live speed changes",()=>{
   for(const speed of [1,2,3]){
     const run={intermission:vm.runInContext("towerBreakSeconds",ctx)};
-    assert.equal(run.intermission,5);
-    for(let i=0;i<300/speed-1;i++)assert.ok(ctx.towerBreakTick(run,1000/60,speed)>0);
+    assert.equal(run.intermission,10);
+    assert.equal(ctx.towerBreakClock(run.intermission),"00:10");
+    assert.equal(ctx.towerBreakClock(9),"00:09");
+    for(let i=0;i<600/speed-1;i++)assert.ok(ctx.towerBreakTick(run,1000/60,speed)>0);
     assert.equal(ctx.towerBreakTick(run,1000/60,speed),0);
   }
-  const run={intermission:5};
-  assert.equal(ctx.towerBreakTick(run,1000,1),4);
-  assert.equal(ctx.towerBreakTick(run,1000,3),1);
-  assert.equal(ctx.towerBreakTick(run,500,2),0);
+  const run={intermission:10};
+  assert.equal(ctx.towerBreakTick(run,1000,1),9);
+  assert.equal(ctx.towerBreakTick(run,2000,3),3);
+  assert.equal(ctx.towerBreakTick(run,1500,2),0);
 });
