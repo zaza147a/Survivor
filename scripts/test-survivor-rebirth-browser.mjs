@@ -218,7 +218,7 @@ async function capeProbe(){
        window.testTowerTick({deltaMS:100});
        if(Math.abs(before-r.intermission-.3)>1e-6)throw Error("break speed");
      }
-     if(n>1)window.testTowerTick({deltaMS:3400});
+     if(n>1)window.testTowerTick({deltaMS:1700});
      if(!(g.time>clock))throw Error("simulation frozen during break");
      if(n===1)window.breakNumber=g.addNumber(987654,g.player.x,g.player.y,50,0xffffff);
      if(n===2)window.loadingTime=g.time;
