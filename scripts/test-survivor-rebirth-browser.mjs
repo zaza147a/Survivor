@@ -126,17 +126,30 @@ async function fight(tier){
    archFieldEffect(game,{x:10,y:20},row,row.max,survivorUpperArt(row));
    const effect=effects[0];
    if(!effect)throw Error("missing field "+key);
+   if(key==="SHC_DANCING_KNIFE"||key==="GN_HELLS_PLANT"){
+    if(effect.anchor!==game.player)throw Error("missing player anchor "+key);
+   }else if(effect.anchor===game.player)throw Error("field moved "+key);
    let last=0;
    const ms=Math.round(upperVisualSeconds(game,row,row.max)*1000);
+   if(key==="ABC_ABYSS_SQUARE"&&ms!==3000)throw Error("square duration");
    for(let t=25;t<ms;t+=25){
     game.time=t/1000;
     if(effect.update(25))throw Error("early expiry "+key+" "+t);
-    if(effect.sprites.some(s=>s?.visible&&s.alpha>0))last=t;
+    if(!effect.sprites.some(s=>s?.visible&&s.alpha>0))throw Error("blank field "+key+" "+t);
+    last=t;
    }
    game.time=ms/1000;
    result.push([key,ms,last,effect.update(25)]);
    effect.view.destroy({children:true});
   }
+  const trap={x:30,y:10,end:300},markers=[];
+  const sample={time:0,fxRoom:()=>true,addFx:a=>markers.push(a),survivorHunterTraps:[trap]};
+  survivorTrapMarker(sample,trap);
+  sample.time=150;
+  if(markers.length!==1||markers[0].update(16))throw Error("missing trap marker");
+  trap.survivorDisarmed=true;
+  if(!markers[0].update(16))throw Error("stale trap marker");
+  markers[0].view.destroy({children:true});
   return result;
  }
  let c={...survivorPreviewCharacter("rogue"),level:200,stats:{str:60,agi:100,vit:80,int:120,dex:120,luk:1},equipped:{},inventory:[],upperJob:tier===3||tier===6?"shadow_chaser":"abyss_chaser",priorJobLevel:70,jobLevel:tier===3||tier===6?70:60,advanced:true,rebirths:1,rebirthJob:"rogue",highProgress:{thief:{level:50,skills:{}},rogue:{level:70,skills:{}}}};

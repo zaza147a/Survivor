@@ -329,14 +329,46 @@ function archFieldSeconds(s,r,climax){
  if(climax===4&&["AG_ALL_BLOOM","AG_VIOLENT_QUAKE"].includes(s.key))return 3;
  return survivorRenewalValue(s.duration,r)/1000*(s.key==="AG_ALL_BLOOM"&&climax===1?.5:1);
 }
+// Cache playable frames once per STR. For example, Abyss Square has no
+// layers until frame 33. Never loop through that empty lead-in or tail.
+const survivorFieldFrames=new WeakMap();
+function survivorVisibleFrames(data){
+ if(survivorFieldFrames.has(data))return survivorFieldFrames.get(data);
+ const visible=new Set();
+ for(const {keys,tex} of data.layers){
+  if(!tex.length)continue;
+  for(let i=0;i<keys.length;i++){
+   const base=keys[i];
+   if(base.t!==0)continue;
+   const step=keys[i+1]?.t===1&&keys[i+1].f===base.f?keys[i+1]:null;
+   const end=step?keys[i+2]?.f??base.f+1:base.f+1;
+   for(let f=base.f;f<end;f++){
+    if(base.c[3]+(step?.c[3]??0)*(f-base.f)>3)visible.add(f);
+   }
+  }
+ }
+ const frames=[...visible].sort((a,b)=>a-b);
+ survivorFieldFrames.set(data,frames);
+ return frames;
+}
 // Visual lifetime only. Do not change hit timing, targets or damage.
 function survivorFieldLoop(g,point,fx,seconds,active,follow=false,scale=1){
  if(!(seconds>0)||!g.fxRoom?.()||!re.strs?.get(fx)?.data.ready)return;
  const effect=xt(fx,point.x,point.y,scale,0,seconds*1000);
  if(!effect)return;
- const end=g.time+seconds,update=effect.update.bind(effect);
+ const start=g.time,end=start+seconds,update=effect.update.bind(effect);
  if(follow)effect.anchor=point;
- effect.update=ms=>g.time>=end||!!(active&&!active())||update(ms);
+ const data=effect.data,frames=data?.layers&&survivorVisibleFrames(data);
+ effect.update=ms=>{
+  if(g.time>=end||(active&&!active()))return true;
+  if(!frames?.length)return update(ms);
+  // Use simulated time for speed changes and pause. Sample an actual visible
+  // frame, avoiding a second real-time expiry or fade before the final hit.
+  const index=Math.floor(Math.max(0,g.time-start)*data.fps)%frames.length;
+  effect.t=(frames[index]+.001)*1000/data.fps;
+  return update(0);
+ };
+ if(frames?.length)effect.update(0);
  g.addFx(effect);
 }
 function upperVisualSeconds(g,s,r){

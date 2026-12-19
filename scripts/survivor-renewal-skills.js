@@ -917,6 +917,8 @@ function survivorRenewalSupport(game, weapon, skill, aim) {
       game.survivorPneuma = {
         x: game.player.x, y: game.player.y, end: game.time + seconds, half: (skill.area + .5) * 32 * survivorAreaScale(game, skill),
       };
+      const wall=game.survivorPneuma;
+      if(game.fxRoom?.()&&re.strs?.has("str_holyhit"))survivorFieldLoop(game,wall,"str_holyhit",seconds,()=>game.survivorPneuma===wall);
       game.addBuff?.("ro_pneuma", 1, seconds, weapon.id);
       return true;
     }
@@ -2985,7 +2987,17 @@ function survivorDesperado(game, weapon, skill, rank, random = Math.random) {
       game.damageEnemy(enemy, Math.round((attack + bonus) * rate * (1 + mod.dmg)), {...hit,...(!bonus?survivorWeaponSkillComponents(game,attack,true):{})});
     }
   };
-  coffeePlayImpact(game, game.player, survivorRenewalImpactFx[weapon.id]);
+  const fx=survivorRenewalImpactFx[weapon.id];
+  if(game.fxRoom?.()&&re.sheets?.has(fx)){
+    const sprite=new cs(re.sheet(fx),"a0"),view=new be(),end=game.time+skill.duration/1000;
+    sprite.loop=true;
+    view.addChild(sprite);
+    game.addFx({view,anchor:{x,y},upright:true,update(ms){
+      if(game.time>=end||game.player.dead)return true;
+      sprite.update(ms);
+      return false;
+    }});
+  }else coffeePlayImpact(game,game.player,fx);
   pulse();
   for (let index = 1; index < pulses; index++) game.schedule(index * interval, pulse);
   return true;
