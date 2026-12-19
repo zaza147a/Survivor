@@ -36,7 +36,7 @@ async function capeProbe(){
   if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
   const src=readFileSync(path,"utf8")
    .replace("function towerDraw(run,rng=ge){","let testSeed=78;function towerDraw(run,rng=()=>((testSeed=Math.imul(testSeed,1664525)+1013904223>>>0)/4294967296)){")
-   .replace("const {id,sheet,ready}=upcoming[0];","$& window.relay.decoded+=+sheet.loaded;window.relay.cold+=+(sheet.pixels>0);")
+   .replace("const {id,sheet}=entry;","$& window.relay.decoded+=+sheet.loaded;window.relay.cold+=+(sheet.pixels>0);")
 
    .replace("if(anim)game.addFx(anim);return;", "if(anim){anim.capeKey=fx;game.addFx(anim)}return;")
    .replace("if(follow)effect.anchor=point;","effect.capeKey=fx;$&")
@@ -193,6 +193,11 @@ async function capeProbe(){
      e.hp=e.maxHp=10000000;
      g.damageEnemy(e,100000,{src:g.basicAttack,final:true,element:"neutral"});
      const dealt=10000000-e.hp;
+     if(r.floor===2){
+       const gl=g.world3d.renderer.getContext(),check=gl.clientWaitSync.bind(gl);
+       gl.clientWaitSync=()=>gl.TIMEOUT_EXPIRED;
+       window.unblockTower=()=>{gl.clientWaitSync=check};
+     }
      const t=performance.now();
      g.killEnemy(e);g.killEnemy(e);
      window.relay.kill.push(performance.now()-t);
@@ -214,6 +219,12 @@ async function capeProbe(){
      if(n>1)window.testTowerTick({deltaMS:1700});
      if(g.time!==clock)throw Error("break spent combat time");
    },i);
+   if(i===2){
+     await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+     assert.equal(await p.locator("#timer").textContent(),"載入中");
+     assert.ok(await p.evaluate(()=>!towerGame().towerRun.boss));
+     await p.evaluate(()=>window.unblockTower());
+   }
    ids.push(hit[0]);
    assert.deepEqual(hit.slice(1),[10000-1000*Math.floor((i-1)/10),i,5,0,0]);
  }
@@ -229,6 +240,8 @@ async function capeProbe(){
    return {decoded:relay.decoded,cold:relay.cold,render:stats(relay.frames),kill:stats(relay.kill)};
  });
  console.log("TOWER_RELAY",JSON.stringify(relayStats));
+ assert.equal(relayStats.decoded,51);
+ assert.equal(relayStats.cold,0);
  const playing=await p.evaluate(()=>towerAssets());
  console.log("TOWER_REQUESTS",preloadCount,requests.length-preloadCount,playing);
  assert.equal(requests.length,preloadCount);

@@ -399,20 +399,47 @@ async function towerEnter(character){
     upcoming.push(prepare(),prepare(),prepare());
     game.world3d.towerRetired=new WeakSet();
     let current;
-    const warm=async()=>{
-      const {sheet,ready}=upcoming[0];
-      if(!await ready||ending||room!==coffeeTraining)return;
-      if(sheet.lazySource)game.world3d.warmTowerSheet(sheet.lazySource);
+    const active=()=>!ending&&room===coffeeTraining;
+    const warm=async({sheet,ready})=>{
+      if(!await ready)throw Error("無法解碼 MVP 素材："+sheet.id);
+      if(!active())return;
+      const world=game.world3d;
+      if(world.loading)await world.whenReady();
+      if(!active())return;
+      if(sheet.lazySource)world.warmTowerSheet(sheet.lazySource);
+      // A decoded bitmap is not necessarily resident on the GPU yet. Poll
+      // the WebGL2 fence without blocking input or the intermission timer.
+      const gl=world.renderer.getContext();
+      const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+      if(!fence)throw Error("無法確認王圖載入，請返回主城再試。");
+      try{
+        gl.flush();
+        while(active()){
+          const state=gl.clientWaitSync(fence,0,0);
+          if(state===gl.WAIT_FAILED||gl.isContextLost())throw Error("王圖載入中斷，請返回主城再試。");
+          if(state!==gl.TIMEOUT_EXPIRED)return;
+          await new Promise(resolve=>requestAnimationFrame(resolve));
+        }
+      }finally{gl.deleteSync(fence)}
     };
-    await warm();
+    const startWarm=entry=>{
+      entry.gpu=warm(entry).then(()=>{entry.complete=true},err=>{entry.error=err});
+      return entry.gpu;
+    };
+    await startWarm(upcoming[0]);
+    if(upcoming[0].error)throw upcoming[0].error;
     ve("loading");
     const next=async()=>{
       room.paused=true;
       try{
-        const {id,sheet,ready}=upcoming[0];
-        const loaded=sheet.loaded||await ready;
-        if(ending||room!==coffeeTraining)return;
-        if(!loaded)throw Error("無法解碼 MVP 素材："+sheet.id);
+        const entry=upcoming[0];
+        if(!entry.complete){
+          va("timer").textContent="載入中";
+          await entry.gpu;
+        }
+        if(!active())return;
+        if(entry.error)throw entry.error;
+        const {id,sheet}=entry;
         towerSpawn(game,id);
         upcoming.shift();
         upcoming.push(prepare());
@@ -443,7 +470,7 @@ async function towerEnter(character){
       }
       current=null;
       game.renderWorld();
-      void warm().catch(err=>{if(!ending&&room===coffeeTraining)fail(err)});
+      void startWarm(upcoming[0]);
     };
     tick=room.tick=ticker=>{
       if(room!==coffeeTraining||room.paused)return;
