@@ -1918,7 +1918,7 @@ function survivorRefreshRenewalStats(stats){
 }
 """
     source = replace_once(source, 'this.script=coffeeSpawnScript(i),',
-                          'this.script=n?.towerArena?towerScene():coffeeSpawnScript(i),n?.survivorExpeditionVersion===1&&(this.script=survivorAdaptExpedition(this.script,i,n.survivorExpedition)),')
+                          'this.script=n?.survivorCompactArena?survivorCompactScene():coffeeSpawnScript(i),n?.survivorExpeditionVersion===1&&(this.script=survivorAdaptExpedition(this.script,i,n.survivorExpedition)),')
     source = replace_once(source, '!this.script.story&&i!=="endless"&&this.script.waves.length>1',
                           '!this.script.story&&!this.script.survivorExpedition&&i!=="endless"&&this.script.waves.length>1')
     source = replace_once(source, 't=Sn(t,!n);if(e?.difficulty)',
@@ -3351,6 +3351,7 @@ function survivorCreditRunZeny(character,result){
     source = replace_section(source, "function coffeeTrainingEntry(c){", "function coffeeTrainingEconomy(", (ROOT/"scripts/survivor-training.js").read_text(encoding="utf8")+"\n")
     source = replace_once(source, 'function coffeePlaceTargets(game,targetId="poring"){', 'function coffeePlaceTargets(game,targetId="poring",single=false){')
     source = replace_once(source,'for(let i=0;i<10;i++){\n    const x=best.x+(i-4.5)*gap','for(let i=0;i<(single?1:10);i++){\n    const x=single?best.x:best.x+(i-4.5)*gap')
+    source = replace_once(source,'if(Array.from({length:19},(_,i)=>valid(x+(i-9)*gap/2,y)).every(Boolean))','if(single?valid(x,y)&&valid(x,y+21):Array.from({length:19},(_,i)=>valid(x+(i-9)*gap/2,y)).every(Boolean))')
     for script in ("survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     if cloud_url:

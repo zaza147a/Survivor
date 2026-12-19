@@ -88,12 +88,6 @@ function towerBuild(game,items){
   game.recomputeStats();
   game.hp=game.stats.maxHp;
 }
-const towerArena="terrain/ecl_tdun03";
-function towerScene(){
-  const base=coffeeTrainingScript();
-  return {...base,map:towerArena,start:re.maps.get(towerArena).start,
-    waves:[{...base.waves[0],pool:[],maxAlive:0,perSecond:0}]};
-}
 const towerSeconds=300;
 function towerClock(game){
   const left=Math.max(0,Math.ceil(game.towerRun.deadline-game.time-1e-8));
@@ -291,14 +285,14 @@ async function towerEnter(character){
   };
   try{
     document.querySelector("#loading .loading-text").textContent="準備無盡之塔…";gt("loading");
-    Ws();Gt.hide();prepareTrainingAssets(re,Hf,towerArena);
+    Ws();Gt.hide();prepareTrainingAssets(re,Hf,survivorCompactArena);
     const load=towerEquip(c),pet=Zn(c);
-    const [sheets]=await Promise.all([Ta(Cn(c),c.look,Qs(c)),re.loadMap(towerArena),
+    const [sheets]=await Promise.all([Ta(Cn(c),c.look,Qs(c)),re.loadMap(survivorCompactArena),
       re.loadSheets([...new Set(["fx_angelwing","fx_angelfeather",...(pet?[Wo(oo(pet))]:[])])]),
       survivorPreloadCombatEffects(load)]);
     const noop=()=>{};
     const events={onBosses:noop,onAnnounce:noop,onLoot:noop,onDrop:noop,onGameOver:finish,onLevelUp:noop,onChest:noop,onRoulette:noop,onSkillDeity:noop};
-    load.towerArena=true;
+    load.survivorCompactArena=true;
     game=room.game=new Is(Es,Oc(c),sheets,load,events,coffeeTrainingId);
     game.look={look:c.look,equip:Qs(c),promotion:c.promotion};
     game.charExp=new Iw(c);
@@ -349,7 +343,7 @@ async function towerEnter(character){
     tick=room.tick=ticker=>{
       if(room!==coffeeTraining||room.paused)return;
       try{
-        game.advance(ticker.deltaMS*room.speed/1000);
+        survivorForeground(game,ticker.deltaMS*room.speed/1000);
         game.renderWorld();
         if(ending)return;
         if(!run.boss&&!game.player.dead){void next();return}

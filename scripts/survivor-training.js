@@ -1,3 +1,9 @@
+const survivorCompactArena="terrain/ecl_tdun03";
+function survivorCompactScene(){
+  const base=coffeeTrainingScript();
+  return {...base,map:survivorCompactArena,start:re.maps.get(survivorCompactArena).start,
+    waves:[{...base.waves[0],pool:[],maxAlive:0,perSecond:0}]};
+}
 function coffeeTrainingEntry(c){
  let b=document.getElementById("coffee-training-entry");
  if(!b){
@@ -70,6 +76,7 @@ function survivorDummyStart(room,target){
  room.game?.destroy();
  room.target=target;
  const c=structuredClone(room.original),load=yg(c);
+ load.survivorCompactArena=true;
  const g=room.game=new Is(Es,Oc(c),room.sheets,load,room.events,coffeeTrainingId);
  g.look={look:c.look,equip:Qs(c),promotion:c.promotion};
  g.perksLeft=g.perksMax={reroll:0,reroll_card:0,banish:0,banish_up:0,focus:0};
@@ -117,9 +124,9 @@ async function coffeeEnterTraining(c,target){
  };
  try{
    document.querySelector("#loading .loading-text").textContent="進入傷害測試區…";gt("loading");
-   Ws();Gt.hide();prepareTrainingAssets(re,Hf);
+   Ws();Gt.hide();prepareTrainingAssets(re,Hf,survivorCompactArena);
    const pet=Zn(c);
-   [room.sheets]=await Promise.all([Ta(Cn(c),c.look,Qs(c)),re.loadMap("endless"),
+   [room.sheets]=await Promise.all([Ta(Cn(c),c.look,Qs(c)),re.loadMap(survivorCompactArena),
      re.loadSheets([...new Set([...eW(coffeeTrainingScript()),"fx_angelwing","fx_angelfeather",...(pet?[Wo(oo(pet))]:[])])]),
      survivorPreloadCombatEffects(yg(room.original))]);
    const hud=room.hud=document.createElement("section");hud.id="dummy-hud";
@@ -140,9 +147,11 @@ async function coffeeEnterTraining(c,target){
    document.addEventListener("keydown",room.escape,true);
    room.tick=ticker=>{
      const g=room.game;if(coffeeTraining!==room||room.paused||!g)return;
-     g.advance(ticker.deltaMS/1000);g.renderWorld();
+     if(g.world3d.loading)return;
+     survivorForeground(g,ticker.deltaMS/1000);
+     g.renderWorld();
      if(g.time<room.nextRead)return;
-     room.nextRead=g.time+.25;
+     room.nextRead=g.time+.1;
      let total=0;const rows=[];
      for(const [src,parts] of g.dmgLog){
        const n=[...parts.values()].reduce((a,b)=>a+b,0);total+=n;
@@ -150,7 +159,15 @@ async function coffeeEnterTraining(c,target){
      }
      const fmt=n=>!full.checked?survivorCompactDamage(n,true):Math.round(n).toLocaleString("zh-TW");
      room.meter.textContent=g.time.toFixed(1)+" 秒　總傷害 "+fmt(total)+"　DPS "+fmt(total/Math.max(.01,g.time));
-     if(details.open)room.parts.replaceChildren(...rows.sort((a,b)=>b[1]-a[1]).map(([name,n])=>coffeeElement("div",name+"　"+fmt(n))));
+     if(details.open){
+       rows.sort((a,b)=>b[1]-a[1]);
+       for(const [i,[name,n]] of rows.entries()){
+         const text=name+"　"+fmt(n),row=room.parts.children[i];
+         if(!row)room.parts.append(coffeeElement("div",text));
+         else if(row.textContent!==text)row.textContent=text;
+       }
+       while(room.parts.childElementCount>rows.length)room.parts.lastElementChild.remove();
+     }
    };
    Es.ticker.add(room.tick);
  }catch(error){console.error('Practice failed',error);await exit();qe("無法進入傷害測試區",cW(error.message),[{label:"確定",primary:true}])}

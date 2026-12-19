@@ -83,6 +83,7 @@ async function capeProbe(){
  await panel.locator("[type=submit]").click();
  await p.waitForSelector("#dummy-hud",{timeout:30000});
  await p.waitForFunction(()=>window.probeTarget()[4]>0,null,{timeout:12000});
+ assert.equal(await p.evaluate(()=>window.towerGame().script.map),"terrain/ecl_tdun03");
  assert.deepEqual(await p.evaluate(()=>window.probePopup()),[3.2,5,false,true]);
  await p.locator("#dummy-hud input").check();
  await p.locator("#dummy-hud summary").click();
