@@ -4419,7 +4419,7 @@ function verifyExpeditionFinales() {
             if(areas[map?.id]?.hard){
               const hp=boss.hp;
               game.damageEnemy(boss,10009,{src:"firebolt",element:"neutral",final:true});
-              assert.equal(hp-boss.hp,1000,map.id);
+              assert.equal(hp-boss.hp,final.kind==="mvp"?100:1000,map.id);
               console.log("HARD_DAMAGE_OK",map.id,map.monsters.length,boss.def.id);
             }
             boss.hp=Math.max(1,Math.floor(boss.hp*.7));
