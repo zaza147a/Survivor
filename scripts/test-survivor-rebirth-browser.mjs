@@ -18,7 +18,7 @@ async function capeProbe(){
    .replace("if(anim)game.addFx(anim);return;", "if(anim){anim.capeKey=fx;game.addFx(anim)}return;")
    .replace("if(follow)effect.anchor=point;","effect.capeKey=fx;$&")
    .replace('const effect = xt("str_thunderstorm", x, y, .7, 0);','$&if(effect)effect.capeKey="str_thunderstorm";');
-  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.towerProbe=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',name:'Tower'};survivorEquipPreviewWeapons(c,['bash']);let npc;survivorRegisterInfiniteTower({addNpc(...a){npc=a}},()=>c);npc.at(-1)();return [towerPool().length,Pt().mvpCapsules??0]};window.towerGame=()=>svCoreTraining?.game;window.towerWallet=()=>Pt().mvpCapsules??0;window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);sd([{...c,dev:true,starterGiven:true}]);window.beforeTraining=Es.ticker.count;window.townWarmups=0;re.warmMap=async()=>window.townWarmups++;prepareExpeditionAssets(re,Hf,'endless','test-expedition');svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.trainingExitState=()=>[svCoreTraining===null,Es.ticker.count-window.beforeTraining,re.maps.has('endless'),document.querySelectorAll('canvas.world3d').length,!!ce,!!survivorPostTexture];window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
+  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.towerProbe=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',name:'Tower'};survivorEquipPreviewWeapons(c,['bash']);let npc;survivorRegisterInfiniteTower({addNpc(...a){npc=a}},()=>c);npc.at(-1)();return [towerPool().length,Pt().mvpCapsules??0]};window.towerGame=()=>svCoreTraining?.game;window.testTowerTick=t=>svCoreTraining.tick(t);window.towerWallet=()=>Pt().mvpCapsules??0;window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);sd([{...c,dev:true,starterGiven:true}]);window.beforeTraining=Es.ticker.count;window.townWarmups=0;re.warmMap=async()=>window.townWarmups++;prepareExpeditionAssets(re,Hf,'endless','test-expedition');svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.trainingExitState=()=>[svCoreTraining===null,Es.ticker.count-window.beforeTraining,re.maps.has('endless'),document.querySelectorAll('canvas.world3d').length,!!ce,!!survivorPostTexture];window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
  });
  await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
  await p.waitForSelector("#survivor-preview-panel",{timeout:90000});
@@ -119,9 +119,9 @@ async function capeProbe(){
  assert.ok(size>=174);
  p.on("console",m=>{if(m.type()==="error")console.log("TOWER_ERROR",m.text().slice(0,300))});
  const dialog=p.locator("dialog.infinite-tower");
- await dialog.getByRole("button",{name:"選擇強化"}).click({timeout:5000});
+ await dialog.getByRole("button",{name:"選擇寶箱"}).click({timeout:5000});
  await dialog.getByText("開始挑戰").waitFor({timeout:30000});
- assert.ok(await dialog.locator("select").count()>=6);
+ assert.equal(await dialog.locator("select").count(),5);
  assert.doesNotMatch(await dialog.locator("select").allTextContents().then(a=>a.join("")),/掉寶|貪婪|智慧神器|豐收/);
  await dialog.getByText("開始挑戰").click();
  const ids=[];
@@ -129,6 +129,7 @@ async function capeProbe(){
    await p.waitForFunction(n=>window.towerGame()?.towerRun?.boss&&towerGame().towerRun.floor===n,i,{timeout:15000});
    const hit=await p.evaluate(()=>{
      const g=towerGame(),r=g.towerRun,e=r.boss;
+     if(g.script.map!=="terrain/ecl_tdun03"||g.enemies.length!==1||g.bossBrains.size!==1)throw Error("tower arena isolation");
      g.god=true;
      e.hp=e.maxHp=10000000;
      g.damageEnemy(e,100000,{src:g.basicAttack,final:true,element:"neutral"});
@@ -142,7 +143,14 @@ async function capeProbe(){
  assert.equal(new Set(ids).size,11);
  await p.waitForFunction(()=>towerGame()?.towerRun?.boss&&towerGame().towerRun.floor===12);
  await p.locator("#tower-hud").getByText(/剩餘 [45]:/).waitFor({timeout:5000});
- await p.evaluate(()=>{const g=towerGame();g.towerRun.deadline=g.time+.01});
+ await p.getByLabel("戰鬥倍速").selectOption("3");
+ const elapsed=await p.evaluate(()=>{
+   const g=towerGame(),t=g.time;
+   window.testTowerTick({deltaMS:100});
+   g.towerRun.deadline=g.time+.01;
+   return g.time-t;
+ });
+ assert.ok(Math.abs(elapsed-.3)<.04,elapsed);
  await dialog.getByText("第 12 層超時失敗 · 通過 11 層").waitFor({timeout:5000});
  await dialog.getByText("返回主城").click();
  await p.waitForFunction(()=>window.trainingExitState()[0]);

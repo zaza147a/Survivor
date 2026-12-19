@@ -36,9 +36,9 @@ export function enemyMultiplier(kind,difficulty,timeMultiplier=1){
 const retainedExpedition=new WeakMap();
 // Training replaces the expedition sheets even when both use the endless map.
 // Invalidate the retry cache so town entry releases the temporary scene.
-export function prepareTrainingAssets(manager,hub){
+export function prepareTrainingAssets(manager,hub,map="endless"){
   retainedExpedition.delete(manager);
-  manager.releaseScene(["endless",hub]);
+  manager.releaseScene([map,hub]);
   manager.parkMap(hub);
 }
 

@@ -3025,13 +3025,19 @@ function verifyRunPaceAndEnemySwings(){
    }
    const basic=trial.weapons.find(w=>w.id===trial.basicAttack);
    const history=basic.history.length;
-   q.towerBuild(trial,items,{[basic.id]:"dmg"});
+   q.towerBuild(trial,items);
+   assert.equal(basic.up.area,3);
+   assert.equal(basic.up.reach,1.5);
+   assert.equal(basic.mod(trial).cd,2.5);
+   assert.equal(trial.spawnMinion("poring",0,0),null);
+   assert.equal(trial.spawnEnemy("poring",1),null);
    assert.equal(basic.history.filter(row=>row.aspect==="dmg").length,15+basic.history.slice(0,history).filter(row=>row.aspect==="dmg").length);
    for(let i=1;i<=pool.length;i++){
      const id=q.towerDraw(run);
      assert.ok(!seen.has(id));seen.add(id);
      q.towerSpawn(trial,id);
      const e=run.boss;
+     assert.equal(trial.enemies.length,1);
      assert.equal(run.deadline,trial.time+300);
      assert.ok(trial.bossBrains.has(e),id);
      assert.equal(e.def.id,id);
