@@ -12,7 +12,8 @@ function towerDamage(floor,amount){
 function towerReduction(floor){
   const {units,places}=towerRate(floor);
   if(places===2)return (100-units)+"%";
-  return "99."+("9".repeat(places-3)+(10-units)).replace(/0$/,"").replace(/^$/,"0")+"%";
+  const decimal=("9".repeat(places-3)+(10-units)).replace(/0$/,"");
+  return "99"+(decimal?"."+decimal:"")+"%";
 }
 function towerPool(){
   const ids=new Set(survivorRaids.flatMap(route=>route.bosses));
@@ -90,7 +91,7 @@ function towerBuild(game,items,aspects){
   game.hp=game.stats.maxHp;
 }
 function towerInit(game,pool,credit){
-  const run=game.towerRun={floor:1,cleared:0,pool,deck:[],capsules:0,cards:[],credit};
+  const run=game.towerRun={mode:"hunt",floor:1,cleared:0,pool,deck:[],capsules:0,cards:[],credit};
   game.script={...game.script,survivorExpeditionVersion:1,survivorSourcePlan:{monsters:[],final:{}}};
   game.spawnHold=true;
   game.gainExp=()=>{};
@@ -179,7 +180,7 @@ function towerLobby(c){
   }).catch(()=>rank.textContent="暫時無法讀取排行榜。");
 }
 function survivorRegisterInfiniteTower(town,current){
-  town.addNpc("infiniteGuide","npc_tower","無盡之塔引導員","挑戰無盡之塔",-475,584,5,()=>{
+  town.addNpc("infiniteGuide","npc_tower","無盡之塔引導員","挑戰無盡之塔",211,910,0,()=>{
     const c=current();
     if(c)towerLobby(c);
   });
@@ -198,7 +199,7 @@ function towerSetup(game,begin,cancel){
   panel.append(coffeeElement("h3","寶箱 · 選擇後直接升滿"),coffeeElement("div","掉寶道具停用。相同效果仍共用上限。"));
   for(const [slot,title] of Object.entries(towerSlots))
     select(title,towerItems(slot).map(it=>[it.id,d(it.name)]),items,slot);
-  panel.append(coffeeElement("h3","技能 · 每招選一項強化"),coffeeElement("div","已攜帶的攻擊技能直接滿級。有限制的項目升至上限，無上限的項目套用 15 次最高品質強化。入塔後不再升級。"));
+  panel.append(coffeeElement("h3","技能 · 每招選一項強化"),coffeeElement("div","攜帶技能直接滿級，魔力巔峰保留自選等級。有限制的項目升至上限，無上限的項目套用 15 次最高品質強化。入塔後不再升級。"));
   for(const [w,keys] of towerChoices(game)){
     const basic=w.id===game.basicAttack;
     select(basic?"普通攻擊":d(we[w.id].name),keys.map(k=>[k,basic&&k==="cd"?"攻擊速度":towerLabels[k]]),aspects,w.id);
@@ -207,9 +208,10 @@ function towerSetup(game,begin,cancel){
 }
 function towerEquip(c){
   const load=yg(c);
-  for(const id of Object.keys(load.survivorAttackRanks??{})){
+  for(const ranks of [load.survivorAttackRanks,load.survivorSupportRanks])for(const id of Object.keys(ranks??{})){
+    if(id==="ro_ag_climax")continue; // Player selects a variant, not a potency tier.
     const max=survivorRenewal[id]?.rank;
-    if(max>0)load.survivorAttackRanks[id]=max;
+    if(max>0)ranks[id]=max;
   }
   return load;
 }
@@ -275,7 +277,11 @@ async function towerEnter(character){
     const status=coffeeElement("strong"),health=coffeeElement("div");
     hud=document.createElement("section");hud.id="tower-hud";
     hud.style.cssText="position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#f5f9fff2;color:#243e73;padding:8px 14px;border:1px solid #7799cf;border-radius:12px;text-align:center;max-width:94vw;width:max-content;z-index:500";
-    hud.append(status,health,coffeeButton("結束挑戰",finish));
+    const mode=document.createElement("select");
+    mode.setAttribute("aria-label","移動方式");
+    for(const [id,label] of [["hunt","主動追擊"],["smart","生存"],["off","手動"]])mode.add(new Option(label,id));
+    mode.onchange=()=>run.mode=mode.value;
+    hud.append(status,health,mode,coffeeButton("結束挑戰",finish));
     const next=async()=>{
       room.paused=true;
       const id=towerDraw(run);

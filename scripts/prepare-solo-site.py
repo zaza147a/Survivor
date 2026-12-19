@@ -2545,7 +2545,7 @@ function survivorOriginalMvpBrain(enemy){
         ('async function localJoinCity(city,character){', 'async function localJoinCity(city,character){if(survivorSolo)return;'),
         ("function coffeeRefresh(){", "function coffeeRefresh(){if(survivorSolo)return Promise.resolve();"),
         ('e.dev||(Dv=window.setInterval(', 'e.dev||survivorSolo||(Dv=window.setInterval('),
-        ('if(this.deterministic){const A=this.moveTicks++*2;', 'if(!n&&!h&&!f&&!this.movePath&&!this.deterministic&&survivorNormalRun(this)){const A=soloMovement(this,survivorUi.preferences.mode,survivorRangedThreat,survivorProjectileBasics.has(this.basicAttack));c=A.x,u=A.y}if(this.deterministic){const A=this.moveTicks++*2;'),
+        ('if(this.deterministic){const A=this.moveTicks++*2;', 'if(!n&&!h&&!f&&!this.movePath&&!this.deterministic&&(this.towerRun||survivorNormalRun(this))){const A=soloMovement(this,this.towerRun?.mode??survivorUi.preferences.mode,survivorRangedThreat,survivorProjectileBasics.has(this.basicAttack));c=A.x,u=A.y}if(this.deterministic){const A=this.moveTicks++*2;'),
         ('Math.min(this.stepAcc+e,Co.STEP*5)', 'Math.min(this.stepAcc+e,Co.STEP*30)'),
         # Simulation speed is independent of encounter difficulty and loot.
         ('function Dr(a){return DT(a)/(hh.includes(Number(a.pace))?Number(a.pace):1)}',
@@ -3351,7 +3351,7 @@ function survivorCreditRunZeny(character,result){
     if cloud_url:
         source = replace_once(source, "  survivorBindLootPanel();", """
   survivorBindLootPanel();
-  const cloud=survivorCloud=mountCloud(survivorCloudConfig,survivorSaveApi,()=>!!W&&W.state!=="over",signedIn=>{
+  const cloud=survivorCloud=mountCloud(survivorCloudConfig,survivorSaveApi,()=>!!coffeeTraining?.game?.towerRun||!!W&&W.state!=="over",signedIn=>{
     const label=document.querySelector(".lobby-name.self");
     if(!label)return;
     if(!signedIn)return f$(label);

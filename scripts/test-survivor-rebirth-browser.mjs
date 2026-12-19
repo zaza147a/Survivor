@@ -119,7 +119,7 @@ async function capeProbe(){
  assert.ok(size>=174);
  p.on("console",m=>{if(m.type()==="error")console.log("TOWER_ERROR",m.text().slice(0,300))});
  const dialog=p.locator("dialog.infinite-tower");
- await dialog.getByText("選擇強化").click({timeout:5000});
+ await dialog.getByRole("button",{name:"選擇強化"}).click({timeout:5000});
  await dialog.getByText("開始挑戰").waitFor({timeout:30000});
  assert.ok(await dialog.locator("select").count()>=6);
  assert.doesNotMatch(await dialog.locator("select").allTextContents().then(a=>a.join("")),/掉寶|貪婪|智慧神器|豐收/);
