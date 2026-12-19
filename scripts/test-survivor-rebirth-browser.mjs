@@ -975,6 +975,26 @@ try{
    assert.deepEqual(await p.evaluate(()=>qa.mineResult()),[14,true,0,1,0,123]);
    console.log("MINE_SMITH_OK");
    await open();
+   await p.evaluate(()=>qa.start("swordsman"));
+   await click("轉為騎士");await click("確認轉職");
+   const pointsFor=async key=>p.locator('[data-skill-group="'+key+'"] summary').first().textContent({timeout:3500});
+   const bash=p.locator('[data-skill-key="SM_BASH"] button').last();
+   const spear=p.locator('[data-skill-key="KN_SPEARMASTERY"] button').last();
+   await open();await p.evaluate(()=>qa.tree());
+   assert.match(await pointsFor("swordsman"),/剩餘 49 點/);
+   assert.match(await pointsFor("knight"),/剩餘 0 點/);
+   assert.ok(await bash.isEnabled()&&await spear.isDisabled());
+   await bash.evaluate(el=>el.click());
+   await open();await p.evaluate(()=>qa.tree());
+   assert.match(await pointsFor("swordsman"),/剩餘 48 點/);
+   assert.ok(await spear.isDisabled());
+   assert.equal(await select("swordsman"),true);
+   assert.equal(await select("knight"),true);
+   await open();await p.evaluate(()=>qa.tree());
+   assert.match(await pointsFor("swordsman"),/剩餘 48 點/);
+   assert.match(await pointsFor("knight"),/剩餘 0 點/);
+   console.log("PROMOTION_POINTS_UI_OK");
+   await open();
    // setup() replaces the native boot sequence, so dismiss its splash here.
    await p.addStyleTag({content:"#splash{display:none!important}"});
    await p.evaluate(()=>qa.socketPreview());

@@ -2918,7 +2918,7 @@ function survivorStatBatch(character,key,count){
 }
 """
     # Render the canonical Renewal skill list in the existing character panel.
-    source = 'import {renewalJobGrowth,upperRoutes,upperSkillTree,tierLevels,adjustTrait,traitAllocation,traitBonuses,traitKeys,upperPromotion,promoteUpper,upperNames,progressionJob,availableRebirths,routeRecords,advancedNames,advancedActive,canRebirth,rebirth,learnJobSkill,saveCurrentJob,inheritedSkills,switchJob,canSwitchJob,firstJobs,secondParents,plagiarismRank,selectPlagiarism,oreRefineRate} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
+    source = 'import {renewalJobGrowth,upperRoutes,upperSkillTree,tierLevels,remainingJobPoints,adjustTrait,traitAllocation,traitBonuses,traitKeys,upperPromotion,promoteUpper,upperNames,progressionJob,availableRebirths,routeRecords,advancedNames,advancedActive,canRebirth,rebirth,learnJobSkill,saveCurrentJob,inheritedSkills,switchJob,canSwitchJob,firstJobs,secondParents,plagiarismRank,selectPlagiarism,oreRefineRate} from "./survivor-ro-job-progress.mjs";\nconst survivorSkillTree=' + (ROOT / "scripts" / "survivor-ro-skill-tree.json").read_text(encoding="utf-8").strip() + ";\n" + source
     source = replace_once(source, 'Uh=()=>{const I=Se("cp-trees"),P=', 'Uh=()=>{if(survivorSolo&&survivorSkillTree.jobs[t.job]){survivorRenderSkillTree(t,next=>{const changed=t.job!==next.job||!!t.advanced!==!!next.advanced||t.emperor!==next.emperor||t.rebirthJob!==next.rebirthJob;Object.assign(t,next);n();if(changed){coffeeUseJob(t.job);ve("charpanel");e.onBack();return}Ja()});return}const I=Se("cp-trees"),P=')
     source += """
 function survivorTreeEffect(id,rank){
@@ -3013,12 +3013,20 @@ function survivorRenderSkillTree(character,save){
   Se("cp-spec-reset").classList.add("hidden");
   const learned=inheritedSkills(character,tree);
   survivorConsumablePanel(root,character,learned,save);
-  const usedPoints=(p,id,tier=2)=>tree.jobs[id].skills.filter(row=>(row.tier??2)===tier).reduce((sum,row)=>sum+(row.automatic?0:p[id]?.skills?.[row.id]??0),0);
-  const remaining=Math.max(0,(character.priorJobLevel??character.jobLevel)-1-usedPoints(progress,job));
-  const pools={};tierLevels(progress[job],pools);
-  const budgets=[jobName(job)+" "+remaining,...Object.keys(pools).map(key=>upperNames[key]+" "+(pools[key]-1-current.skills.reduce((n,row)=>n+(row.owner===key?(progress[job]?.skills?.[row.id]??0):0),0)))];
-  Se("cp-points").textContent="剩餘技能點　"+budgets.join(" ／ ");
-  Se("cp-points").classList.toggle("none",remaining===0&&!character.upperJob);
+  const remaining=remainingJobPoints(tree,job,progress),pools={};
+  tierLevels(progress[job],pools);
+  const owners=[...new Set([...current.inherits,job])];
+  const keys=[...owners,...Object.keys(pools).reverse()];
+  const poolName=id=>upperNames[id]??jobName(id);
+  const balance=id=>poolName(id)+" "+remaining[id]+" 點";
+  const summary=Se("cp-points");
+  summary.textContent="剩餘技能點　"+keys.map(k=>remaining[k]).join(" ／ ");
+  summary.title=keys.map(balance).join(" ／ ");
+  summary.classList.toggle("none",!keys.some(k=>remaining[k]>0));
+  const hint=document.createElement("div");
+  hint.style.cssText="padding:8px 12px;background:#edf4ff;border-radius:8px;color:#244980;line-height:1.7";
+  hint.textContent="各職業技能點分開使用　"+summary.title;
+  root.append(hint);
   const copyControls=new Map();
   if(character.job==="rogue"&&learned.ro_rg_plagiarism){
     const section=document.createElement("fieldset");
@@ -3093,13 +3101,13 @@ function survivorRenderSkillTree(character,save){
     block.append(heading,list);root.append(block);
     return list;
   }
-  for(const owner of [...new Set([...current.inherits,job])]){
-    let list=section(owner,jobName(owner)+(owner===job?"":"（繼承）"));
+  for(const owner of owners){
+    let list=section(owner,jobName(owner)+(owner===job?"":"（繼承）")+" · 剩餘 "+remaining[owner]+" 點");
     let group=2;
     for(const row of [...tree.jobs[owner].skills].sort((a,b)=>(a.tier??2)-(b.tier??2))){
       if(row.tier>group){
         group=row.tier;
-        list=section(row.owner,upperNames[row.owner]+" · Job "+pools[row.owner]);
+        list=section(row.owner,upperNames[row.owner]+" · Job "+pools[row.owner]+" · 剩餘 "+remaining[row.owner]+" 點");
       }
       const rank=row.automatic?(learned[row.id]??0):(progress[owner]?.skills?.[row.id]??0);
       const line=document.createElement("div");line.className="ore-row";line.dataset.skillKey=row.key;line.style.display="flex";line.style.alignItems="center";line.style.gap="8px";
@@ -3122,19 +3130,15 @@ function survivorRenderSkillTree(character,save){
       }
       for(const [delta,caption] of [[-1,"−"],[1,"+"]]){
         const button=document.createElement("button");button.className="ro-btn small";button.textContent=caption;
-        const next=owner===job?learnJobSkill(tree,character,row.key,rank+delta,true):null;
+        const next=learnJobSkill(tree,character,row.key,rank+delta,true);
         button.setAttribute("aria-label",(delta>0?"增加":"減少")+name(row)+"等級");
         if(next&&delta>0&&req.length){
-          const costs=[],after=saveCurrentJob(next);
-          for(const id of [...new Set([...current.inherits,job])]){
-            const used=usedPoints(after,id)-usedPoints(progress,id);
-            if(used>0)costs.push(jobName(id)+" "+used+" 點");
+          const costs=[],after=remainingJobPoints(tree,job,saveCurrentJob(next));
+          for(const id of keys){
+            const used=remaining[id]-after[id];
+            if(used>0)costs.push(poolName(id)+" "+used+" 點");
           }
           const note=document.createElement("small");note.style.display="block";
-          for(const key of Object.keys(pools)){
-            const diff=current.skills.reduce((n,s)=>n+(s.owner===key?(after[job].skills[s.id]??0)-(progress[job].skills[s.id]??0):0),0);
-            if(diff>0)costs.push(upperNames[key]+" "+diff+" 點");
-          }
           note.textContent="本次消耗："+costs.join("、");label.append(note);
         }
         button.disabled=!next;button.onclick=()=>{if(next)save(next)};line.append(button);

@@ -47,3 +47,41 @@ for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
 assert.deepEqual(checked,new Set(Object.keys(rows)));
 assert.equal(count,306);
 console.log('Checked',count,'route-specific skill paths');
+
+import {remainingJobPoints,saveCurrentJob,progressionJob,promoteUpper} from './survivor-ro-job-progress.mjs';
+const balances=(tree,c)=>remainingJobPoints(tree,progressionJob(c),saveCurrentJob(c));
+{
+ const first={job:"swordsman",level:99,jobLevel:40,roSkills:{bash:3}};
+ const k=switchJob(first,"knight");
+ assert.deepEqual(balances(base,k),{swordsman:36,knight:0});
+ assert.equal(learnJobSkill(base,k,"KN_SPEARMASTERY",1,true),null);
+ const more=learnJobSkill(base,k,"SM_BASH",4,true);
+ assert.deepEqual(balances(base,more),{swordsman:35,knight:0});
+ assert.deepEqual(more.roSkills,{});
+ const back=switchJob(switchJob(JSON.parse(JSON.stringify(more)),"swordsman"),"knight");
+ assert.deepEqual(balances(base,back),balances(base,more));
+ const auto=learnJobSkill(base,{...back,jobLevel:2},"KN_TWOHANDQUICKEN",1,true);
+ assert.equal(balances(base,auto).knight,0);
+ assert.ok(balances(base,auto).swordsman<35);
+ assert.equal(learnJobSkill(base,auto,"SM_TWOHAND",0),null);
+ const other=switchJob(auto,"crusader");
+ assert.equal(learnJobSkill(base,other,"SM_TWOHAND",0),null);
+ const legacy={...k,jobProgress:{},localSecondJob:{base:"swordsman",baseJobLevel:40}};
+ assert.deepEqual(balances(base,legacy),{swordsman:39,knight:0});
+}
+{
+ const c={job:"wizard",level:265,jobLevel:70,advanced:true,rebirthJob:"wizard",rebirths:1,roSkills:{},highProgress:{mage:{level:50,skills:{}}}};
+ const wl=promoteUpper(c,"warlock"),am=promoteUpper({...wl,jobLevel:70},"arch_mage");
+ const full=upperSkillTree(base,am,rows);
+ assert.deepEqual(balances(full,am),{mage:49,wizard:69,warlock:69,arch_mage:0});
+ assert.equal(learnJobSkill(full,am,"AG_TWOHANDSTAFF",1,true),null);
+ const mage=learnJobSkill(full,am,"MG_SIGHT",1);
+ const wizard=learnJobSkill(full,mage,"WZ_SIGHTRASHER",1,true);
+ const warlock=learnJobSkill(full,wizard,"WL_RADIUS",1,true);
+ assert.deepEqual(balances(full,warlock),{mage:47,wizard:68,warlock:68,arch_mage:0});
+ const returned=switchJob(switchJob(warlock,"mage",true),"wizard",true);
+ assert.deepEqual(balances(full,returned),balances(full,warlock));
+ const refunded=learnJobSkill(full,returned,"WL_RADIUS",0);
+ assert.deepEqual(balances(full,refunded),{mage:47,wizard:68,warlock:69,arch_mage:0});
+}
+console.log("RETAINED_SKILL_POINTS_OK");

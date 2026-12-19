@@ -152,9 +152,29 @@ export function merchantNpcPrice(character,price,direction,grants={}) {
   return Math.floor(price*(100+(direction==="buy"?-percent:percent))/100);
 }
 
+// Keep the save format unchanged. Prior jobs stay spendable in their own
+// sections. The third and fourth job share a skill record, not a budget.
+export function remainingJobPoints(tree,job,progress){
+  const result={};
+  for(const owner of availableJobs(tree,job)){
+    const saved=progress[owner],levels={};
+    result[owner]=skillPoints(saved);
+    tierLevels(saved,levels);
+    for(const [key,level] of Object.entries(levels))result[key]=Math.max(0,level-1);
+    for(const row of tree.jobs[owner].skills){
+      if(row.automatic)continue;
+      const key=row.tier>2?row.owner:owner;
+      result[key]=Math.max(0,(result[key]??0)-(saved?.skills?.[row.id]??0));
+    }
+  }
+  return result;
+}
+
 /** Validate a permanent skill rank change using canonical tree keys, persist runtime IDs. */
 export function learnJobSkill(tree,character,key,rank,auto=false) {
-  const job=progressionJob(character), row=tree.jobs[job]?.skills.find(skill=>skill.key===key);
+  const job=progressionJob(character);
+  const source=availableJobs(tree,job).find(id=>tree.jobs[id].skills.some(skill=>skill.key===key));
+  const row=tree.jobs[source]?.skills.find(skill=>skill.key===key);
   if(!row||row.automatic||!Number.isInteger(rank)||rank<0||rank>row.max)return null;
   const progress=saveCurrentJob(character), allocation={}, levels={};
   for(const owner of availableJobs(tree,job)){
@@ -167,6 +187,20 @@ export function learnJobSkill(tree,character,key,rank,auto=false) {
   }
   const next=(auto?planSkillRank:trySkillRank)(tree,job,allocation,levels,key,rank,character.level??1);
   if(!next)return null;
+  // A shared first-job refund must not invalidate a parked sibling route.
+  if(!character.advanced&&rank<(allocation[key]??0)){
+    for(const [target,parent] of Object.entries(secondParents)){
+      if(parent!==source||!progress[target]||availableJobs(tree,job).includes(target)||!tree.jobs[target])continue;
+      const paid={};
+      for(const id of availableJobs(tree,target)){
+        for(const skill of tree.jobs[id].skills){
+          const n=id===source?next[skill.key]:progress[id]?.skills?.[skill.id];
+          if(n&&!skill.automatic)paid[skill.key]=n;
+        }
+      }
+      if(!validateSkillAllocation(tree,target,paid,{...levels,[target]:progress[target].level},character.level).valid)return null;
+    }
+  }
   // A high first-job refund must keep its saved second-job prerequisites valid.
   const descendant=advancedActive(character)?character.rebirthJob:progress.star_emperor&&["taekwon","star_gladiator"].includes(job)?"star_emperor":null;
   if(descendant&&job!==descendant&&rank<(allocation[key]??0)){
