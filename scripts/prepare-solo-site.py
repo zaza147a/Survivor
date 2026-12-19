@@ -3023,10 +3023,10 @@ function survivorRenderSkillTree(character,save){
   summary.textContent="剩餘技能點　"+keys.map(k=>remaining[k]).join(" ／ ");
   summary.title=keys.map(balance).join(" ／ ");
   summary.classList.toggle("none",!keys.some(k=>remaining[k]>0));
-  const hint=document.createElement("div");
-  hint.style.cssText="padding:8px 12px;background:#edf4ff;border-radius:8px;color:#244980;line-height:1.7";
-  hint.textContent="各職業技能點分開使用　"+summary.title;
-  root.append(hint);
+  const pointSummary=document.createElement("div");
+  pointSummary.style.cssText="padding:8px 12px;background:#edf4ff;border-radius:8px;color:#244980;line-height:1.7";
+  pointSummary.textContent="各職業技能點分開使用　"+summary.title;
+  root.append(pointSummary);
   const copyControls=new Map();
   if(character.job==="rogue"&&learned.ro_rg_plagiarism){
     const section=document.createElement("fieldset");
