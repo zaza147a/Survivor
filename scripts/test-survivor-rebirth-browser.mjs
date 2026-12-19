@@ -204,14 +204,14 @@ async function capeProbe(){
  assert.equal(new Set(ids).size,30);
 
  await p.waitForFunction(()=>towerGame()?.towerRun?.boss&&towerGame().towerRun.floor===31);
- const profile=await p.evaluate(()=>{
+ const relayStats=await p.evaluate(()=>{
    function stats(items){
      const nums=items.slice().sort((a,b)=>a-b);
      return [nums.length,...[.5,.95,1].map(q=>+nums[Math.floor((nums.length-1)*q)].toFixed(2))];
    }
    return {decoded:relay.decoded,cold:relay.cold,render:stats(relay.frames),kill:stats(relay.kill)};
  });
- console.log("TOWER_RELAY",JSON.stringify(profile));
+ console.log("TOWER_RELAY",JSON.stringify(relayStats));
  const playing=await p.evaluate(()=>towerAssets());
  console.log("TOWER_REQUESTS",preloadCount,requests.length-preloadCount,playing);
  assert.equal(requests.length,preloadCount);
