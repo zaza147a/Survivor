@@ -3960,6 +3960,9 @@ function survivorRenewalAttack(game, weapon, skill, aim) {
     }
   };
   const interval = Math.max(.06, (Math.abs(skill.interval ?? 0) || (field ? 360 : 100)) / 1000);
+  // Gravity Field uses the scheduled hit train, not its 100 ms source duration.
+  if(skill.key==="HW_GRAVITATION"&&game.fxRoom?.()&&re.strs?.has("str_dust"))
+    survivorFieldLoop(game,{x,y},"str_dust",maxRepeats*interval);
   const arrow = target && survivorArrowIds.has(weapon.id);
   const dx = x - game.player.x, dy = y - game.player.y;
   const distance = Math.hypot(dx, dy);

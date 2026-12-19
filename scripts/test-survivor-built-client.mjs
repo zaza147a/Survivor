@@ -2777,7 +2777,12 @@ for(const [job,rows] of Object.entries(q.survivorHighData.jobs)){
         assert.ok(hp>0,label);
       }
     }
-    assert.notEqual(fired,false,key);
+    if(key==="LK_BERSERK"){
+      // The entry buff is already active. A second cast must be rejected.
+      assert.equal(game.stats.ext.renewalBerserk,true);
+      assert.equal(game.survivorRenewalBuffs.get(id).until,Infinity);
+      assert.equal(fired,false,key);
+    }else assert.notEqual(fired,false,key);
     if(skill.kind==="attack")assert.ok(target.hp<1e6,key+" damage");
     else assert.ok(game.survivorRenewalBuffs?.has(id)||game.highSacrifice||target.weak,key+" status");
     if(key==="SJ_FLASHKICK")assert.equal(target.sjStarUntil,game.time+skill.duration[r-1]/1000);
