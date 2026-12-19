@@ -299,17 +299,6 @@ function survivorSourceRegion(region,sourceId){
   const owner=survivorRegionCandidates.find(x=>x.id===sourceId)?.region;
   return survivorAreas[owner]?.parent===region?owner:region;
 }
-// Pandas battle.cpp Green Aura: apply once per positive hit, after other
-// multipliers, before damage accounting. Never convert a miss into 1 damage.
-function survivorRaidDamage(enemy,amount,game){
-  if(amount>0&&survivorAreas[game?.script?.survivorExpedition?.sourceId]?.hard)
-    return Math.max(1,Math.floor(amount/10));
-  const id=enemy?.def?.id;
-  if(!(amount>0)||!id?.startsWith?.("raid_"))return amount;
-  const rate=survivorMonsterCatalog[survivorMonsterMapping[id]]?.RaidDamageTaken;
-  if(rate==null)throw Error("Missing raid damage rate: "+id);
-  return Math.max(1,Math.floor(amount*rate/100));
-}
 function survivorRaidReductionLabel(m){
   return "革新減傷 "+(100-m.RaidDamageTaken)+"%（"+m.RaidDamageSource+"）";
 }
@@ -2093,6 +2082,8 @@ function survivorCardLines(id){
     source = replace_once(source, 'p.attackCd=R.cd*(.85+ge()*.3);', 'p.attackCd=survivorMvpAttackInterval(this,p)??R.cd*(.85+ge()*.3);')
     source = replace_once(source, "let q=C?0:p.def.speed", "let q=C||p.survivorAnkleUntil>this.time?0:survivorMonsterMoveSpeed(p,this.time)")
     source = replace_once(source, "n=e.stopped(this.time)?0:e.def.speed", "n=e.stopped(this.time)||e.survivorAnkleUntil>this.time?0:survivorMonsterMoveSpeed(e,this.time)")
+    source = replace_once(source, 'const i=Math.max(1,Math.round(t));this.logDamage(s,n,i,e.hp),e.hp-=i',
+                          'const i=survivorRaidDamage(e,Math.max(1,Math.round(t)),this);this.logDamage(s,n,i,e.hp),e.def.boss==="mvp"&&!e.trap&&(this.mvpDealt+=i),e.hp-=i')
     source = replace_once(source, 'e.hp-=y;const p=s.combo',
                           'renewalWeaponKillHeal(this,e,s,y,s.survivorWeaponRange??(survivorAccuracy&&we[s.src]?.tags?.includes("melee")?"melee":undefined));e.hp-=y;if(y>0){survivorQueueSpread(this,e,s,y,attack);survivorRecordMvpHit(this,e,s);e.survivorSleepUntil=0;survivorClearStone(this,e);}const p=s.combo')
     source = replace_once(source, 's||((t.freeze||t.freezeChance)',
@@ -2100,7 +2091,7 @@ function survivorCardLines(id){
     source = replace_once(source, 'applyStatus(e,t){', 'applyStatus(e,t){t=survivorNativeStatusResistance(this,e,t);')
     # Separate equipment status rolls from the native skill status rolls.
     source = replace_once(source, 'if(this.applyStatus(e,s),n.stunChance',
-                          'if(!s.survivorSecondary&&this.applyStatus(e,s),y>0&&e.hp>0&&!survivorEnemyStatusImmune(e)&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(renewalEffectiveWeaponStatusRates(n.ext?.renewalLoadout?.statusRates?.attack,(n.ext?.renewalLoadout?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),n),ge)),(y>0&&e.hp>0&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorCardOnHit(this,e,s,y,ge),survivorEquipmentExtendedStatus(this,e,s,y,ge),survivorSrophoProc(this,e,s,y),survivorGreatestGeneralProc(this,s,y),renewalWeaponSelfStatus(this,s,y,ge),survivorHunterFlyDrain(this,s,y),survivorRegionalHit(this,s,y),capsuleOnHit(this,s,y,ge),survivorEquipmentAutocast(this,e,s,y),(s.survivorRightLanded!==false&&survivorHindsightProc(this,e,s,y,ge)),(s.survivorRightLanded!==false&&survivorGankProc(this,e,s,y,ge)),survivorBlitzBeatProc(this,e,s,y,ge),survivorFallingStar(this,e,s,y,ge),upperFollowUp(this,e,s,y),survivorKickProc(this,e,s,y,ge),survivorSongHit(this,e,s,y,ge),(y>0&&survivorFusionWeaponHit(this,s)&&(this.survivorFusionPending=s.src)),n.stunChance')
+                          'if(!s.survivorSecondary&&this.applyStatus(e,s),y>0&&e.hp>0&&!survivorEnemyStatusImmune(e)&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&this.applyStatus(e,renewalWeaponStatusHit(renewalEffectiveWeaponStatusRates(n.ext?.renewalLoadout?.statusRates?.attack,(n.ext?.renewalLoadout?.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),n),ge)),(y>0&&e.hp>0&&s.survivorRightLanded!==false&&s.survivorCritical!==undefined&&!s.final&&!s.part&&n.ext?.renewalEnchantPoison&&survivorEnvenomPoison(this,e,n.ext.renewalEnchantPoison,ge,{chance:(2.5+.5*n.ext.renewalEnchantPoison)/100,duration:10*n.ext.renewalEnchantPoison,source:"enchant_poison"})),survivorCardOnHit(this,e,s,y,ge),survivorEquipmentExtendedStatus(this,e,s,y,ge),survivorSrophoProc(this,e,s,y),survivorGreatestGeneralProc(this,s,y),renewalWeaponSelfStatus(this,s,y,ge),survivorHunterFlyDrain(this,s,y),survivorRegionalHit(this,s,y),capsuleOnHit(this,s,y,ge),survivorEquipmentAutocast(this,e,s,y),(s.survivorRightLanded!==false&&survivorHindsightProc(this,e,s,y,ge)),(s.survivorRightLanded!==false&&survivorGankProc(this,e,s,y,ge)),survivorBlitzBeatProc(this,e,s,y,ge),survivorFallingStar(this,e,s,y,ge),upperFollowUp(this,e,s,y,survivorBeforeReduction),survivorKickProc(this,e,s,y,ge),survivorSongHit(this,e,s,y,ge),(y>0&&survivorFusionWeaponHit(this,s)&&(this.survivorFusionPending=s.src)),n.stunChance')
     for chance in ("stunChance", "petrifyChance"):
         source = replace_once(source, f'n.{chance}>0&&!e.def.boss',
                               f'n.{chance}>0&&!survivorEnemyStatusImmune(e)')
@@ -3558,7 +3549,8 @@ if(!h&&s.src===this.basicAttack&&sac?.left>0&&!s.survivorSecondary){
 }
 if(r&&!s.final)e.onGuardHit?.();
 if(!h&&!s.final&&renewalCanonicalElement(s.element)==="Fire")delete e.survivorCrystalUntil;
-let y=h?0:survivorRaidDamage(e,Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s))),this);
+const survivorBeforeReduction=h?0:Math.max(1,Math.round(survivorLexDamage(this,e,survivorSettled,s)));
+let y=survivorRaidDamage(e,survivorBeforeReduction,this);
 ''')
     # Drop native boss actions, including Snake Lord seals and their HP refund.
     source = replace_section(source, 'const Ec={eclipse:', ',Uy={bacsojin:', 'const Ec={}')

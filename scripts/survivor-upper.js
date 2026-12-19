@@ -611,7 +611,7 @@ function upperFrontierProc(g,e,gear,proc,random=ge){
   upperStrike(g,w,s,5,g.enemiesInRadius(e.x,e.y,radius),{x:e.x,y:e.y},radius,e);
  }
 }
-function upperFollowUp(g,e,h,damage){
+function upperFollowUp(g,e,h,damage,beforeReduction=damage){
  survivorDeadlyPoison(g,e,h,damage);
  if(g.loadout?.survivorConsumables)survivorItemHit(g,e,h,damage);
  const x=g.stats.ext?.upper??{};
@@ -638,7 +638,7 @@ function upperFollowUp(g,e,h,damage){
    threshold+=[0,12,9,6,3][count];
    if(n<threshold){extra=count;break}
   }
-  for(let i=0;i<extra;i++)g.schedule(.09*(i+1),()=>{if(!e.dead&&!e.removed)g.damageEnemy(e,damage,{src:upperId("RA_FEARBREEZE"),part:"連射",final:true,survivorSecondary:true})});
+  for(let i=0;i<extra;i++)g.schedule(.09*(i+1),()=>{if(!e.dead&&!e.removed)g.damageEnemy(e,beforeReduction,{src:upperId("RA_FEARBREEZE"),part:"連射",final:true,survivorSecondary:true})});
  }
  if(!ranged&&x.servant&&!(g.upperSwordAt>g.time)){
   g.upperSwordAt=g.time+3-.5*x.servant;upperSummon(g,"DK_SERVANTWEAPON",x.servant,proc);

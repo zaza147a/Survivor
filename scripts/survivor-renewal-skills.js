@@ -1,4 +1,16 @@
 // Renewal data and audited effects shared by the game and the skill preview.
+// Pandas battle.cpp Green Aura: apply once per positive hit, after other
+// multipliers, before damage accounting. Never convert a miss into 1 damage.
+function survivorRaidDamage(enemy,amount,game){
+  const sourceId=game?.script?.survivorExpedition?.sourceId;
+  if(amount>0&&sourceId&&survivorAreas[sourceId]?.hard)
+    return Math.max(1,Math.floor(amount/10));
+  const id=enemy?.def?.id;
+  if(!(amount>0)||!id?.startsWith?.("raid_"))return amount;
+  const rate=survivorMonsterCatalog[survivorMonsterMapping[id]]?.RaidDamageTaken;
+  if(rate==null)throw Error("Missing raid damage rate: "+id);
+  return Math.max(1,Math.floor(amount*rate/100));
+}
 const survivorRenewal = survivorSkillCatalog.renewal;
 const survivorRenewalWeapons = {
   swordMastery: ["검", "단검"], twohandMastery: ["양손검"], spearMastery: ["창", "양손창"],
@@ -1943,7 +1955,7 @@ function survivorStoneCurse(game, enemy, skill, rank, random, chance=(20+4*rank)
     for (let second = 5; second < length; second += 5) {
       game.schedule(second, () => {
         if (enemy.survivorStone !== stone || enemy.dead || enemy.removed || !survivorStoneActive(game, enemy)) return;
-        const tick = Math.floor(enemy.maxHp * .01);
+        const tick = survivorRaidDamage(enemy,Math.floor(enemy.maxHp * .01),game);
         if (tick > 0 && enemy.hp > enemy.maxHp / 4) {
           game.logDamage?.("stone_curse", "石化", tick, enemy.hp);
           enemy.hp -= tick;
@@ -2045,7 +2057,7 @@ function survivorSpellbreaker(game,enemy,rank){
   if(!survivorSpellbreakerTarget(game,enemy))return false;
   for(const cast of enemy.survivorPendingCasts)cast.cancelled=true;
   if(rank>=5&&Number.isFinite(enemy.maxHp)){
-    const hp=Math.floor(enemy.maxHp*.02);
+    const hp=survivorRaidDamage(enemy,Math.floor(enemy.maxHp*.02),game);
     if(hp>0&&enemy.hp>hp){enemy.hp-=hp;game.healPlayer?.(Math.floor(hp/2));}
   }
   return true;
@@ -2565,7 +2577,7 @@ function survivorEnvenomPoison(game,enemy,rank,random=Math.random,options={}){
   game.dotSeen=true;
   const tick=()=>{
     if(enemy.dead||enemy.removed||enemy.survivorPoisonEnd!==end)return;
-    const damage=Math.floor((2+Math.floor(enemy.maxHp/200))*(1+(game.stats?.ext?.runPoison??0)));
+    const damage=survivorRaidDamage(enemy,Math.floor((2+Math.floor(enemy.maxHp/200))*(1+(game.stats?.ext?.runPoison??0))),game);
     if(enemy.hp>Math.max(enemy.maxHp/4,damage)){
       game.logDamage?.(options.source??"envenom","中毒",damage,enemy.hp);
       enemy.hp-=damage;
@@ -2904,7 +2916,7 @@ function survivorGunBleeding(game, enemy, rank, duration, random = Math.random, 
   enemy.survivorGunBleedUntil = end;
   const tick = () => {
     if (enemy.dead || enemy.removed || game.time > end || enemy.survivorGunBleedUntil !== end) return;
-    const damage = Math.min(enemy.hp - 1, 200 + Math.floor(random() * 600));
+    const damage = Math.min(enemy.hp - 1, survivorRaidDamage(enemy,200 + Math.floor(random() * 600),game));
     if (damage > 0) {
       game.logDamage?.(source, "出血", damage, enemy.hp);
       enemy.hp -= damage;
@@ -2943,7 +2955,7 @@ function survivorBullseye(game, weapon, skill, enemy, random = Math.random) {
   game.damageEnemy(enemy, Math.round(damage * (1 + mod.dmg)), {
     ...mod.hit, src: weapon.id, part: "技能", element: weapon.element, survivorAttackKind: "weapon", survivorWeaponRange:"ranged", ...(!bonus?survivorWeaponSkillComponents(game,attack,true):{}),
     afterHit: (_battle, target, dealt) => {
-      if (dealt > 0 && multiplier === 5 && target.hp > 1 && random() < .001) target.hp = 1;
+      if (dealt > 0 && multiplier === 5 && target.hp > 1 && random() < .001) target.hp -= survivorRaidDamage(target,target.hp-1,game);
     },
   });
   coffeePlayImpact(game, enemy, "str_dkhit");
@@ -4307,7 +4319,7 @@ function survivorDeadlyPoison(g,e,h,damage,random=ge){
  const rank=g.stats.ext?.edpRank;
  if(!rank||h.src!==g.basicAttack||h.part||h.final||h.survivorSecondary||!(damage>0)||e.dead||survivorEnemyStatusImmune(e)||e.edpUntil>g.time||random()*100>=2+Math.ceil(rank/2))return;
  const until=e.edpUntil=g.time+10*(rank+1);
- const drain=amount=>{e.hp-=Math.max(0,Math.min(Math.floor(amount),e.hp-Math.ceil(e.maxHp/4)))};
+ const drain=amount=>{e.hp-=Math.max(0,Math.min(survivorRaidDamage(e,Math.floor(amount),g),e.hp-Math.ceil(e.maxHp/4)))};
  drain(e.maxHp*.15);
  function tick(){
   if(e.dead||e.removed||g.time>until||until!==e.edpUntil)return;

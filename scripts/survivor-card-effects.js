@@ -320,7 +320,7 @@ function survivorCardOnHit(game,enemy,hit,damage,random=ge){
     survivorRootSpells(game,s.corruptionRoot,random);
   if(s[4367]&&game.hp>0&&random()<.05*s[4367])game.hp=Math.min(game.stats.maxHp,game.hp+Math.floor(.2*damage));
   if(s[4276]&&!survivorEnemyStatusImmune(enemy)){
-    if(!enemy.def?.boss&&random()<s[4276]/10000)enemy.hp=Math.min(enemy.hp,1);
+    if(!enemy.def?.boss&&random()<s[4276]/10000)enemy.hp-=survivorRaidDamage(enemy,Math.max(0,enemy.hp-1),game);
     if(hit.survivorWeaponRange==="melee"||hit.survivorShortWeapon||basic&&!survivorPhysicalRanged(hit.src)){
       const chance=.05*s[4276];
       const status=renewalWeaponStatusHit({stun:500*s[4276]},random);
