@@ -27,6 +27,57 @@ async function arenaProfile(page,label){
  console.log("TOWER_PROFILE",label,JSON.stringify(data));
  assert.ok(data.count>0&&data.sim>0);
 }
+async function checkMachine(p){
+ const viewport=p.viewportSize(), panel=p.locator("#mvp-machine");
+ const prize=id=>panel.locator('[data-prize="'+id+'"]'), search=panel.locator("input");
+ const tab=k=>panel.locator("[data-tab="+k+"]").click();
+ const close=async()=>{await panel.locator("[data-close]").click();await panel.waitFor({state:"detached"})};
+ await p.setViewportSize({width:960,height:700});
+ await p.evaluate(()=>window.testMachine(true));
+ assert.equal(await panel.locator("[data-prize]").count(),60);
+ const draw=panel.locator("[data-actions] button").first();
+ assert.ok(await draw.isDisabled());
+ await panel.locator("[data-filters]").getByText("披肩",{exact:true}).click();
+ await search.fill("時光超越者斗篷");
+ assert.equal(await panel.locator("[data-prize]:visible").count(),1);
+ await prize(480076).click();
+ await panel.locator("[data-detail] img").evaluate(img=>img.decode());
+ await p.setViewportSize({width:390,height:760});
+ assert.ok(await panel.locator("[data-back]").isVisible());
+ const before=await draw.boundingBox();
+ assert.ok(before.y+before.height<=760);
+ assert.ok(await panel.locator("[data-effects]").evaluate(el=>{el.scrollTop=500;return el.scrollTop>0}));
+ assert.deepEqual(await draw.boundingBox(),before);
+ await panel.locator("[data-back]").click();
+ assert.equal(await search.inputValue(),"時光超越者斗篷");
+ await search.fill("不存在的測試頭獎");
+ await panel.getByText("清除篩選",{exact:true}).click();
+ await prize(1001256).click();
+ assert.match(await panel.locator("[data-picked]").innerText(),/碎片/);
+ await panel.locator("[data-back]").click();
+ await prize(410254).click();
+ await tab("other");
+ assert.ok(await panel.locator("[data-balls]").isVisible());
+ await tab("bag");
+ const supplies=panel.locator("[data-bag] button");
+ await supplies.nth(1).click();await supplies.nth(2).click();
+ assert.equal(await supplies.nth(1).getAttribute("aria-pressed"),"false");
+ assert.equal(await supplies.nth(2).getAttribute("aria-pressed"),"true");
+ await tab("draw");
+ assert.match(await panel.locator("[data-picked]").innerText(),/古代夢羅克貴族首飾/);
+ assert.equal(await panel.locator("progress").evaluate(el=>el.value),149);
+ await draw.click();
+ const w=await p.evaluate(()=>window.machineWallet());
+ assert.deepEqual([w.mvpCapsules,w.capsuleState.misses,w.capsuleState.target,w.inventory.at(-1).itemId],[0,0,410254,410254]);
+ assert.ok(await draw.isDisabled());
+ await close();
+ await p.setViewportSize(viewport);
+ await p.evaluate(()=>window.testMachine(false));
+ assert.equal(await prize(410254).getAttribute("aria-pressed"),"true");
+ await close();
+ await p.evaluate(()=>window.restoreMachine());
+ console.log("CAPSULE_UI_OK");
+}
 async function capeProbe(){
  const p=await browser.newPage({locale:"zh-TW"});
  p.on("pageerror",e=>console.log("CAPE_ERROR",e.message));
@@ -41,7 +92,7 @@ async function capeProbe(){
    .replace("if(anim)game.addFx(anim);return;", "if(anim){anim.capeKey=fx;game.addFx(anim)}return;")
    .replace("if(follow)effect.anchor=point;","effect.capeKey=fx;$&")
    .replace('const effect = xt("str_thunderstorm", x, y, .7, 0);','$&if(effect)effect.capeKey="str_thunderstorm";');
-  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.towerProbe=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',name:'Tower'};survivorEquipPreviewWeapons(c,['bash']);let npc;survivorRegisterInfiniteTower({addNpc(...a){npc=a}},()=>c);npc.at(-1)();return [towerPool().length,Pt().mvpCapsules??0]};window.towerAssets=()=>{const sheets=[...new Set(towerPool().map(towerSheet))];return [sheets.length,sheets.filter(s=>s.loaded||s.url?.startsWith('blob:')).length,sheets.filter(s=>s.url?.startsWith('blob:')).length,sheets.filter(s=>s.lazySource).length]};window.bossUrls=()=>towerPool().map(id=>towerSheet(id).url).filter(Boolean).map(url=>new URL(url,location.href).href);window.towerGame=()=>svCoreTraining?.game;window.testTowerTick=t=>svCoreTraining.tick(t);window.towerWallet=()=>Pt().mvpCapsules??0;window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);sd([{...c,dev:true,starterGiven:true}]);window.beforeTraining=Es.ticker.count;window.townWarmups=0;re.warmMap=async()=>window.townWarmups++;prepareExpeditionAssets(re,Hf,'endless','test-expedition');svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.trainingExitState=()=>[svCoreTraining===null,Es.ticker.count-window.beforeTraining,re.maps.has('endless'),document.querySelectorAll('canvas.world3d').length,!!ce,!!survivorPostTexture];window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
+  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.testMachine=seed=>{if(seed){window.beforeMachine=structuredClone(Pt());Yo({...window.beforeMachine,mvpCapsules:1,capsuleState:{misses:149,bag:{drop:1,gum:2}}})}capsuleTown()};window.machineWallet=()=>Pt();window.restoreMachine=()=>Yo(window.beforeMachine);window.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.towerProbe=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',name:'Tower'};survivorEquipPreviewWeapons(c,['bash']);let npc;survivorRegisterInfiniteTower({addNpc(...a){npc=a}},()=>c);npc.at(-1)();return [towerPool().length,Pt().mvpCapsules??0]};window.towerAssets=()=>{const sheets=[...new Set(towerPool().map(towerSheet))];return [sheets.length,sheets.filter(s=>s.loaded||s.url?.startsWith('blob:')).length,sheets.filter(s=>s.url?.startsWith('blob:')).length,sheets.filter(s=>s.lazySource).length]};window.bossUrls=()=>towerPool().map(id=>towerSheet(id).url).filter(Boolean).map(url=>new URL(url,location.href).href);window.towerGame=()=>svCoreTraining?.game;window.testTowerTick=t=>svCoreTraining.tick(t);window.towerWallet=()=>Pt().mvpCapsules??0;window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);sd([{...c,dev:true,starterGiven:true}]);window.beforeTraining=Es.ticker.count;window.townWarmups=0;re.warmMap=async()=>window.townWarmups++;prepareExpeditionAssets(re,Hf,'endless','test-expedition');svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.trainingExitState=()=>[svCoreTraining===null,Es.ticker.count-window.beforeTraining,re.maps.has('endless'),document.querySelectorAll('canvas.world3d').length,!!ce,!!survivorPostTexture];window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
  });
  await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
  await p.waitForSelector("#survivor-preview-panel",{timeout:90000});
@@ -145,6 +196,7 @@ async function capeProbe(){
  assert.equal(await p.evaluate(()=>window.townWarmups),0);
  await profile(round);
  }
+ await checkMachine(p);
  const [size,initial]=await p.evaluate(()=>window.towerProbe());
  console.log("TOWER_POOL",size);
  assert.ok(size>=174);

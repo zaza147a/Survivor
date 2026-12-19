@@ -414,11 +414,11 @@ export const expeditionQA = {
     // Only the disposable browser profile receives this near-pity fixture.
     await page.evaluate(()=>window.expeditionQA.openMachine(true));
     const panel=page.locator("#mvp-machine");
-    const select=panel.locator("label select");
-    assert.equal(await select.locator("optgroup option").count(),58);
-    await select.selectOption("420199");
-    assert.match(await panel.locator("[data-detail]").innerText(),/特殊.*POW/);
-    await select.selectOption("410254");
+    const prize=id=>panel.locator('[data-prize="'+id+'"]');
+    assert.equal(await panel.locator("[data-prize]").count(),60);
+    await prize(420199).click();
+    assert.match(await panel.locator("[data-effects]").innerText(),/特殊[\s\S]*POW/);
+    await prize(410254).click();
     await panel.locator("[data-detail] img").evaluate(img=>img.decode());
     assert.equal(await panel.locator("progress").evaluate(el=>el.value),149);
     await panel.locator("[data-actions] button").first().click();
@@ -435,18 +435,19 @@ export const expeditionQA = {
     assert.match(tip,/特殊[\s\S]*法老王/);
     assert.equal(kept,true);
     assert.ok(await panel.locator("[data-actions] button").first().isDisabled());
+    await panel.locator("[data-tab=bag]").click();
     await panel.locator("[data-bag] button").nth(1).click();
     await panel.locator("[data-bag] button").nth(2).click();
     await panel.locator("[data-close]").click();
     await panel.waitFor({state:"detached"});
     await page.evaluate(()=>window.expeditionQA.openMachine());
-    assert.equal(await select.inputValue(),"410254");
+    assert.equal(await prize(410254).getAttribute("aria-pressed"),"true");
     const ready=await page.evaluate(()=>window.expeditionQA.machineState().ready);
     assert.equal(ready.drop,false);assert.equal(ready.gum,true);
     await panel.locator("[data-close]").click();
     await panel.waitFor({state:"detached"});
     const ringUid=await page.evaluate(()=>window.expeditionQA.workshop());
-    await select.selectOption("1001256");
+    await prize(1001256).click();
     await panel.locator("[data-actions] button").first().click();
     assert.equal(await panel.locator("[data-workshop]").count(),0);
     await panel.locator("[data-close]").click();

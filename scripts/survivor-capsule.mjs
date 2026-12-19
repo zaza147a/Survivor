@@ -1256,90 +1256,265 @@ function capsuleTown(){
   existing?.remove();
   const panel=document.createElement("dialog");
   panel.id="mvp-machine";
-  panel.style.cssText="width:min(500px,90vw);max-height:85dvh;overflow:auto;border:2px solid #94abdf;border-radius:18px;padding:20px;color:#263760;background:#f5f8ff;font:16px/1.6 system-ui";
+  panel.setAttribute("aria-labelledby","mvp-title");
   panel.innerHTML=`<style>
-  #mvp-machine::backdrop{background:#10234c88}
-  #mvp-machine button,#mvp-machine select{font:inherit;color:#243e79;background:white;border:1px solid #98afe3;border-radius:10px;padding:7px 12px;margin:3px 0;cursor:pointer}
-  #mvp-machine button:disabled{opacity:.45;cursor:default}
-  #mvp-machine button[aria-pressed=true]{color:white;background:#365cbb}
-  #mvp-machine progress,#mvp-machine select{width:100%;accent-color:#426bd3}
-  </style><button style="float:right" data-close>關閉</button>
-  <strong style="font-size:22px">MVP 轉蛋機</strong>
-  <div data-count></div><progress max="150"></progress>
-  <label>自選頭獎 · 每抽 ${capsuleOdds("頭獎")}，第 150 抽必得
-  <select></select></label><div data-detail></div>
-  <small>每抽消耗 1 顆。換獎不清空保底，中獎即重置。特殊裝備不分稀有度，自動上鎖且不會自動販售。</small>
-  <div data-actions style="display:flex;justify-content:space-between"></div>
-  <div role="status" style="color:#7c4600;font-weight:bold"></div>
-  <hr><strong>補給袋 · 點選備用，再點取消</strong>
-  <div data-bag></div><small>勾選後每場單人遠征各消耗 1 件，直到取消或用完。掉寶道具二選一。離線每場另扣經驗書和掉寶糖。<hr>材料 · 到忽克連的「LT 改造」分頁使用碎片，每件消耗 1 顆，副獎無保底</small><div data-material></div><hr><strong>號碼球收藏</strong><div data-balls></div>`;
-  const el=q=>panel.querySelector(q), select=el("select"), status=el('[role=status]');
-  const grouped=new Map();
-  select.add(new Option("請選擇頭獎",""));
-  select.add(new Option(capsuleMaterials[1001256]+" × 1",1001256));
-  for(const item of baseGear){
-    if(!grouped.has(item.slot)){
-      const group=document.createElement("optgroup");
-      group.label=item.slot;select.append(group);grouped.set(item.slot,group);
+  #mvp-machine::backdrop{background:#14274899}
+  #mvp-machine{position:fixed;inset:0;margin:auto;padding:0;width:min(940px,96vw);height:min(738px,94dvh);max-width:none;max-height:none;overflow:hidden;border:1px solid #9ab2dc;border-radius:18px;background:#f4f7fe;color:#243960;box-shadow:0 16px 55px #071c4b55;font:15px/1.45 system-ui,sans-serif;letter-spacing:normal;text-align:left}
+  #mvp-machine[open]{display:flex;flex-direction:column}
+  #mvp-machine *{box-sizing:border-box;min-width:0}
+  #mvp-machine [hidden]{display:none!important}
+  #mvp-machine button,#mvp-machine input{font:inherit;color:inherit;border-radius:9px;background:white;border:1px solid #bccce8;cursor:pointer;padding:7px 11px;margin:0;white-space:normal;line-height:1.35}
+  #mvp-machine input{cursor:text;font-size:16px;width:100%;padding:9px 12px}
+  #mvp-machine button:enabled:hover{border-color:#4674ca;background:#eef5ff}
+  #mvp-machine :focus-visible{outline:2px solid #2469d5;outline-offset:-3px}
+  #mvp-machine button:disabled{background:#eef2f9;color:#7584a1;cursor:default}
+  #mvp-machine .mc-head{display:flex;align-items:center;gap:16px;padding:13px 18px;color:white;background:linear-gradient(#688dd0,#354f94)}
+  #mvp-title{font-size:21px;white-space:nowrap}
+  #mvp-machine .mc-head button{background:#18367055;color:white;border-color:#b9ceed99}
+  #mvp-machine .mc-meter{flex:1;max-width:390px;margin-left:auto}
+  #mvp-machine [data-count]{display:flex;justify-content:space-between;gap:6px;font-size:14px;font-variant-numeric:tabular-nums}
+  #mvp-machine progress{display:block;margin-top:5px;width:100%;height:7px;border:none;appearance:none;background:#1f3977;border-radius:9px;overflow:hidden;accent-color:#ffda84}
+  #mvp-machine progress::-webkit-progress-bar{background:#1f3977}
+  #mvp-machine progress::-webkit-progress-value{background:#ffda84;border-radius:8px}
+  #mvp-machine nav{display:flex;gap:6px;padding:8px 14px;border-bottom:1px solid #ccd8ef;background:#e7eefb}
+  #mvp-machine nav button{font-weight:700;border-color:transparent;background:transparent}
+  #mvp-machine nav button[aria-pressed=true],#mvp-machine [data-filters] button[aria-pressed=true]{background:#365cb0;color:white;border-color:#365cb0}
+  #mvp-machine [data-page]{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px}
+  #mvp-machine [data-page=draw]{display:grid;grid-template-columns:40% 1fr;gap:14px;overflow:hidden}
+  #mvp-machine .mc-catalog,#mvp-machine .mc-prize{display:flex;flex-direction:column;min-height:0}
+  #mvp-machine [data-filters]{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}
+  #mvp-machine [data-filters] button{padding:5px 10px;font-size:14px}
+  #mvp-machine [data-list],#mvp-machine [data-effects]{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#99b4e2 transparent;flex:1;min-height:0}
+  #mvp-machine [data-list]{padding-right:4px}
+  #mvp-machine .mc-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;background:white;border:1px solid #d0dcf1;border-radius:11px;margin-bottom:7px;overflow-wrap:anywhere}
+  #mvp-machine .mc-row[aria-pressed=true]{background:#e6f0ff;box-shadow:inset 0 0 0 1px #4072d4;border-color:#4072d4;color:#163d88}
+  #mvp-machine .mc-copy{flex:1}
+  #mvp-machine small{display:block;color:#50678f;font-size:13px;line-height:1.5;margin-top:3px}
+  #mvp-machine .mc-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;background:linear-gradient(140deg,#fff,#e6edfc);border:1px solid #c3d1ed;border-radius:10px}
+  #mvp-machine .mc-icon img{width:32px;height:32px;margin:0!important}
+  #mvp-machine .mc-tag{flex:none;font-weight:700;font-size:13px;color:#2556ab}
+  #mvp-machine .mc-prize{background:white;border:1px solid #cedcf1;border-radius:14px;overflow:hidden}
+  #mvp-machine [data-detail]{display:flex;align-items:center;gap:12px;padding:16px;background:linear-gradient(120deg,#eef4ff,#fcfdff);border-bottom:1px solid #d7e2f5}
+  #mvp-machine [data-detail] strong{font-size:19px;color:#163f86}
+  #mvp-machine [data-detail] .mc-icon{width:60px;height:60px}
+  #mvp-machine [data-detail] img{width:44px;height:44px}
+  #mvp-machine [data-effects]{padding:12px 16px;line-height:1.65;user-select:text}
+  #mvp-machine [data-effects] ul{padding-left:1.35em;margin:5px 0}
+  #mvp-machine [data-effects] li{margin-bottom:8px}
+  #mvp-machine li::marker{color:#5d86d7}
+  #mvp-machine .mc-empty{display:grid;place-content:center;text-align:center;gap:8px;padding:24px;color:#536993}
+  #mvp-machine [data-effects] .mc-empty{min-height:100%}
+  #mvp-machine .mc-empty strong{font-size:18px;color:#2b4e90}
+  #mvp-machine .mc-dock{border-top:1px solid #d6e0f4;padding:12px 16px;background:#f7faff}
+  #mvp-machine [data-picked]{font-weight:bold;color:#234d9e;overflow-wrap:anywhere}
+  #mvp-machine [data-actions]{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
+  #mvp-machine [data-actions] button{padding:10px 0;font-weight:700}
+  #mvp-machine [data-actions] button:enabled{background:linear-gradient(#547bcf,#3457a5);border-color:#3155a5;color:white}
+  #mvp-machine [data-actions] button:enabled:hover{background:#284a91}
+  #mvp-machine [role=status]:not(:empty){color:#764208;background:#fff4d9;border:1px solid #f4d896;border-radius:8px;margin-top:8px;padding:6px 10px;max-height:12dvh;overflow:auto}
+  #mvp-machine [data-back]{display:none}
+  #mvp-machine [data-bag],#mvp-machine [data-material],#mvp-machine [data-balls]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(350px,100%),1fr));column-gap:12px;margin:12px 0}
+  #mvp-machine .mc-info{max-width:800px;margin:0 auto}
+  #mvp-machine .mc-info>strong{font-size:17px;color:#204584}
+  @media(max-width:720px){
+    #mvp-machine{height:96dvh;width:97vw;font-size:14px}
+    #mvp-machine .mc-head{padding:9px 12px;gap:5px;flex-wrap:wrap}
+    #mvp-machine .mc-meter{order:3;flex-basis:100%;max-width:none}
+    #mvp-machine .mc-head button{margin-left:auto;padding:5px 12px}
+    #mvp-machine nav{padding:6px;gap:2px}
+    #mvp-machine nav button{flex:1;padding:7px 1px}
+    #mvp-machine [data-page=draw]{grid-template-columns:1fr;padding:8px}
+    #mvp-machine [data-back]{display:block;align-self:flex-start;margin:6px;padding:6px 10px}
+    #mvp-machine:not(.mc-view) .mc-prize,#mvp-machine.mc-view .mc-catalog{display:none}
+    #mvp-machine [data-detail],#mvp-machine [data-effects],#mvp-machine .mc-dock{padding:10px 12px}
+    #mvp-machine [data-detail] strong{font-size:17px}
+    #mvp-machine [data-list]{padding-right:0}
+  }
+  @media(max-height:510px){
+    #mvp-machine{height:98dvh;width:98vw}
+    #mvp-machine .mc-head,#mvp-machine nav{padding:3px 9px}
+    #mvp-machine .mc-meter{order:0;flex:1}
+    #mvp-machine [data-page=draw]{padding:5px;gap:5px}
+    #mvp-machine .mc-prize,#mvp-machine .mc-catalog{display:block;overflow:auto}
+    #mvp-machine [data-effects]{overflow:visible}
+    #mvp-machine [data-list]{overflow:visible}
+    #mvp-machine [data-detail]{padding:6px 10px}
+  }
+  </style>
+  <div class="mc-head"><strong id="mvp-title">MVP 轉蛋機</strong>
+    <div class="mc-meter"><div data-count></div><progress aria-label="保底進度" max="150"></progress></div>
+    <button data-close>關閉</button>
+  </div>
+  <nav aria-label="轉蛋機功能"><button data-tab="draw">自選頭獎</button><button data-tab="bag">補給袋</button><button data-tab="other">材料與收藏</button></nav>
+  <div data-page="draw">
+    <div class="mc-catalog">
+      <input type="search" aria-label="搜尋頭獎" placeholder="搜尋裝備名稱或效果" autocomplete="off">
+      <div data-filters></div><div data-list></div>
+    </div>
+    <div class="mc-prize">
+      <button data-back>‹ 返回頭獎清單</button>
+      <div data-detail></div><div data-effects tabindex="0"></div>
+      <div class="mc-dock"><div data-picked></div>
+        <small>每抽 1 顆 · 頭獎 ${capsuleOdds("頭獎")} · 第 150 抽必得，換獎保留進度，抽中頭獎後重置</small>
+        <div data-actions></div><div role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div data-page="bag" hidden><div class="mc-info"><strong>遠征補給袋</strong>
+    <small>點選備用，再點一下取消。單人遠征每場各消耗 1 件，直到取消或用完。掉寶道具二選一，離線每場另扣經驗書和掉寶糖。</small><div data-error role="alert"></div><div data-bag></div></div></div>
+  <div data-page="other" hidden><div class="mc-info"><strong>改造與精煉材料</strong>
+    <small>忽克連的「LT 改造」每件消耗 1 顆碎片。副獎沒有保底，抽到副獎碎片不會重置頭獎進度。</small>
+    <div data-material></div><strong>號碼球收藏</strong><div data-balls></div></div></div>`;
+  const el=q=>panel.querySelector(q),status=el('[role=status]'),list=el("[data-list]"),search=el("input");
+  const fragment={id:1001256,name:capsuleMaterials[1001256],slot:"材料"};
+  const choices=[...baseGear,fragment];
+  const category=item=>item.slot.startsWith("飾品")?"飾品":item.slot;
+  const description=item=>item===fragment?"頭獎 1 顆，另有 0.5% 副獎 1 顆。副獎不重置保底。可用於忽克連的 LT 改造。":capsuleNotes[item.id];
+  const meta=item=>item===fragment?"LT 改造材料 · 1 顆":item.slot+" · Lv."+(item.level??1)+" · "+(item.sockets?item.sockets+" 孔":"無孔");
+  let picked=choices.find(i=>i.id===Number(Pt().capsuleState?.target)),filter="全部";
+  function node(tag,text,cls){
+    const n=document.createElement(tag);
+    if(cls)n.className=cls;
+    if(text)n.textContent=text;
+    return n;
+  }
+  function icon(id){
+    const tile=node("span","","mc-icon");
+    tile.append(capsuleIcon(id));return tile;
+  }
+  function row(tag,image,name,detail,tagText){
+    const r=node(tag,"","mc-row"),copy=node("span","","mc-copy");
+    copy.append(node("strong",name),node("small",detail));
+    r.append(image,copy,node("span",tagText,"mc-tag"));
+    return r;
+  }
+  function tab(key){
+    for(const b of panel.querySelectorAll("[data-tab]"))b.setAttribute("aria-pressed",String(key===b.dataset.tab));
+    for(const page of panel.querySelectorAll("[data-page]"))page.hidden=key!==page.dataset.page;
+  }
+  for(const b of panel.querySelectorAll("[data-tab]"))b.onclick=()=>tab(b.dataset.tab);
+  const filters=el("[data-filters]");
+  for(const slot of ["全部","頭上","頭中","頭下","鎧甲","盾牌","披肩","靴子","飾品","材料"]){
+    const b=node("button",slot);
+    b.onclick=()=>{filter=slot;showList()};
+    filters.append(b);
+  }
+  const options=choices.map(item=>{
+    const b=row("button",icon(item.id),item.name,meta(item),"");
+    b.dataset.prize=String(item.id);
+    b.onclick=()=>{
+      picked=item;status.textContent="";
+      panel.classList.add("mc-view");
+      showPrize();
+      el(".mc-prize").scrollTop=0;
+      if(el("[data-back]").offsetWidth)el("[data-back]").focus({preventScroll:true});
+    };
+    list.append(b);
+    return {item,b,keywords:[item.name,item.slot,item.jobs,description(item)].join(" ").toLowerCase()};
+  });
+  const empty=node("div","","mc-empty"),reset=node("button","清除篩選");
+  reset.onclick=()=>{filter="全部";search.value="";showList();search.focus()};
+  empty.append(node("strong","找不到符合的頭獎"),reset);
+  list.append(empty);
+  function showList(){
+    const term=search.value.trim().toLowerCase();
+    for(const b of filters.children)b.setAttribute("aria-pressed",String(b.textContent===filter));
+    let count=0;
+    for(const {item,b,keywords} of options){
+      b.hidden=(filter!=="全部"&&category(item)!==filter)||!keywords.includes(term);
+      if(!b.hidden)count++;
     }
-    grouped.get(item.slot).append(new Option(item.name+" ["+item.sockets+"]",item.id));
+    empty.hidden=!!count;
+    list.scrollTop=0;
+  }
+  search.oninput=showList;
+  el("[data-back]").onclick=()=>{
+    panel.classList.remove("mc-view");
+    const selected=list.querySelector('[aria-pressed=true]');
+    selected?.focus({preventScroll:true});
+    selected?.scrollIntoView({block:"nearest"});
+  };
+  function showPrize(){
+    for(const {item,b} of options){
+      b.setAttribute("aria-pressed",String(item===picked));
+      b.lastElementChild.textContent=item===picked?"✓ 已選":"›";
+    }
+    const head=el("[data-detail]"),body=el("[data-effects]");
+    head.hidden=!picked;
+    head.replaceChildren();body.replaceChildren();
+    body.scrollTop=0;
+    el("[data-picked]").textContent=picked?"已選頭獎 · "+picked.name:"尚未選擇頭獎";
+    if(picked){
+      const copy=node("div");
+      copy.append(node("strong",picked.name),node("small",meta(picked)),node("small",picked.jobs));
+      head.append(icon(picked.id),copy);
+      body.append(node("strong",picked===fragment?"碎片用途":"特殊裝備 · 能力與條件"));
+      const ul=node("ul");
+      for(const part of description(picked).split(/。|\n/))if(part.trim())ul.append(node("li",part.trim()));
+      body.append(ul);
+      if(picked!==fragment)body.append(node("small","特殊裝備無稀有度，取得後自動上鎖，不會自動販售。"));
+    }else{
+      const hint=node("div","","mc-empty");
+      hint.append(node("strong","選擇想要的頭獎"),node("span","從左側選擇裝備或能量碎片，查看完整效果。"));
+      body.append(hint);
+    }
+    updateCounts(Pt());
   }
   const buttons=[1,10,50,150].map(n=>{
-    const b=document.createElement("button");
-    b.textContent=n+" 抽";
+    const b=node("button",n+" 抽");
     b.onclick=()=>perform(()=>{
-      const {wallet,results}=capsuleDraw(Pt(),Number(select.value),n,item=>Lh(item.id,item.sockets));
+      const {wallet,results}=capsuleDraw(Pt(),picked.id,n,item=>Lh(item.id,item.sockets));
       capsuleSave(wallet);
       const totals={};
       for(const key of results)totals[key]=(totals[key]??0)+1;
-      return Object.entries(totals).map(([key,v])=>(capsuleSupplies[key]??capsuleMaterials[key]??capsuleBalls[key]?.[0]??key+" "+select.selectedOptions[0].textContent)+" × "+v).join("、");
+      return Object.entries(totals).map(([key,v])=>(capsuleSupplies[key]??capsuleMaterials[key]??capsuleBalls[key]?.[0]??key+" "+picked.name)+" × "+v).join("、");
     });
     el("[data-actions]").append(b);
     return [n,b];
   });
+  function updateCounts(wallet){
+    const n=wallet.mvpCapsules??0,misses=wallet.capsuleState?.misses??0;
+    el("[data-count]").replaceChildren(node("b","持有 "+n+" 顆"),node("span","距保底 "+(150-misses)+" 抽"));
+    el("progress").value=misses;
+    for(const [cost,b] of buttons)b.disabled=!picked||cost>n;
+  }
   const effects={exp:"Base、Job 經驗 ×2",drop:"裝備、卡片 ×2",gum:"裝備、卡片 ×3",power:"全階級物傷、MATK +5%，HP 上限 −3%",life:"每 5 秒回復 5% HP，狂怒時無效"};
   function refresh(){
-    const wallet=Pt(),state=wallet.capsuleState??{}, n=wallet.mvpCapsules??0;
-    const item=select.value==="1001256"?{id:1001256}:baseGear.find(r=>r.id===Number(select.value));
-    el("[data-count]").textContent="持有 "+n+" 顆 · 距保底 "+(150-(state.misses??0))+" 抽";
-    el("progress").value=state.misses??0;
-    el("[data-detail]").textContent=item?.id===1001256?"頭獎 1 顆，另有 0.5% 副獎 1 顆。副獎不重置保底。":item?"特殊 · "+item.slot+" · Lv."+(item.level??1)+" · "+item.jobs+" · "+capsuleNotes[item.id]:"";
-    for(const [cost,b] of buttons)b.disabled=!item||cost>n;
-    if(item)el("[data-detail]").prepend(capsuleIcon(item.id));
-    const materials=el("[data-material]");materials.replaceChildren();
-    for(const [id,n] of Object.entries(capsuleMaterials)){
-      const row=document.createElement("div");
-      row.append(capsuleIcon(id),n+" × "+(state.bag?.[id]??0)+" · "+capsuleOdds(id)+(id==="1001256"?" · LT 改造材料":" · 影子裝備精煉用，暫供收藏"));materials.append(row);
-    }
-    const balls=el("[data-balls]");balls.replaceChildren();
-    for(const [key,[label]] of Object.entries(capsuleBalls)){
-      const row=document.createElement("div");
-      row.append(capsuleBall(key),label+" × "+(state.bag?.[key]??0)+" · "+capsuleOdds(key)+" · 收藏用，無戰鬥效果");
-      balls.append(row);
-    }
-    const bag=el("[data-bag]");bag.replaceChildren();
+    const wallet=Pt(),state=wallet.capsuleState??{},qty=key=>state.bag?.[key]??0;
+    updateCounts(wallet);
+    const materials=el("[data-material]"),balls=el("[data-balls]"),bag=el("[data-bag]");
+    materials.replaceChildren();balls.replaceChildren();bag.replaceChildren();
+    for(const [id,label] of Object.entries(capsuleMaterials))
+      materials.append(row("div",icon(id),label,capsuleOdds(id)+(id==="1001256"?" · LT 改造材料":" · 影子裝備精煉用，暫供收藏"),"× "+qty(id)));
+    for(const [key,[label]] of Object.entries(capsuleBalls))
+      balls.append(row("div",capsuleBall(key),label,capsuleOdds(key)+" · 收藏用，無戰鬥效果","× "+qty(key)));
     for(const [key,label] of Object.entries(capsuleSupplies)){
-      const b=document.createElement("button"),qty=state.bag?.[key]??0;
-      b.disabled=!qty;b.style.width="100%";
-      b.setAttribute("aria-pressed",String(!!state.ready?.[key]));
-      b.textContent=(state.ready?.[key]?"✓ ":"")+label+" × "+qty+" · "+capsuleOdds(key)+" · "+effects[key];
-      b.prepend(capsuleIcon(({exp:12411,drop:12210,gum:12412,power:12791,life:14534})[key]));
-      b.onclick=()=>perform(()=>{capsuleSave(capsuleToggle(Pt(),key));return ""});
+      const ready=!!state.ready?.[key];
+      const b=row("button",icon(({exp:12411,drop:12210,gum:12412,power:12791,life:14534})[key]),label+" × "+qty(key),capsuleOdds(key)+" · "+effects[key],ready?"✓ 已備用":qty(key)?"備用":"未持有");
+      b.disabled=!qty(key);
+      b.setAttribute("aria-pressed",String(ready));
+      b.onclick=()=>{
+        try{el("[data-error]").textContent="";capsuleSave(capsuleToggle(Pt(),key));refresh();bag.children[Object.keys(capsuleSupplies).indexOf(key)].focus({preventScroll:true})}
+        catch(error){el("[data-error]").textContent=error.message}
+      };
       bag.append(b);
     }
   }
   function perform(fn){
     try{status.textContent=fn()}catch(error){status.textContent=error.message}
+    status.scrollTop=0;
+    if(window.innerHeight<=510)status.scrollIntoView({block:"nearest"});
     refresh();
   }
-  select.value=String(Pt().capsuleState?.target??"");
-  select.onchange=()=>{status.textContent="";refresh()};
   el("[data-close]").onclick=()=>panel.close();
   panel.onclose=()=>panel.remove();
   panel.onkeydown=e=>e.stopPropagation();
-  document.body.append(panel);refresh();panel.showModal();
+  document.body.append(panel);
+  tab("draw");showList();showPrize();refresh();
+  panel.classList.toggle("mc-view",!!picked);
+  panel.showModal();
+  list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:"nearest"});
 }
-
 function capsuleIcon(id){
   const img=document.createElement("img");
   img.alt="";img.width=24;img.height=24;img.style.cssText="vertical-align:middle;margin-right:5px;image-rendering:pixelated";
