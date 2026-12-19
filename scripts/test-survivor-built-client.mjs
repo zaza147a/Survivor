@@ -70,7 +70,8 @@ for(const file of ["index.html","wiki.html","build/main-B5fPZH1M.js","build/soul
 }
 assert.ok(!source.includes("towerkeeper") && !source.includes("tk-reset"));
 assert.ok(!readFileSync(new URL("index.html",output),"utf8").includes('id="towerkeeper"'));
-assert.ok(!/無限塔(?!奧群卡)|魔物終結塔|無盡之塔/.test(wikiPage));
+assert.ok(!/無限塔(?!奧群卡)|魔物終結塔/.test(wikiPage));
+assert.match(wikiPage,/無盡之塔與首領技能間隔/);
 const boot = source.lastIndexOf('LV().catch(');
 const end = source.indexOf(';export{', boot);
 assert.ok(boot >= 0 && end > boot, 'Could not locate browser bootstrap');
