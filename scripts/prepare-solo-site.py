@@ -427,12 +427,13 @@ function survivorChooseWaveMonster(game,pool){
                           '(this.script.survivorRaid||this.script.bosses.length-this.nextBoss-(this.rareId&&h.id!==this.rareId?1:0)<=0)&&!this.script.throne?')
     source = replace_once(source, 'this.bossArena=!this.script.throne&&e.nextBoss>=this.script.bosses.length',
                           'this.bossArena=!this.script.throne&&(this.script.survivorRaid?e.nextBoss>0:e.nextBoss>=this.script.bosses.length)')
+    monster_catalog = json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"] | raid["monsters"]
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
         'import {isCapsuleEquipment,soloGridClear,soloChestPoint,soloBlockedAspects,bindSoloControls,bankSurplusZeny,redeemZenyToken,keepByAffix,saleStats,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
         'import {renewalMonsterRecord,renewalEffectiveMonsterStats,renewalAttributeRate} from "./survivor-renewal-stats.mjs";\n'
         "const survivorMonsterCatalog = "
-        + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"] | raid["monsters"], ensure_ascii=False, separators=(",", ":"))
+        + json.dumps(monster_catalog, ensure_ascii=False, separators=(",", ":"))
         + ";\nconst survivorMonsterMapping = "
         + json.dumps(json.loads((ROOT / "scripts" / "survivor-renewal-monster-map.json").read_text(encoding="utf-8"))["mapping"] | raid["mapping"], separators=(",", ":"))
         + ";\n"
@@ -2159,6 +2160,15 @@ function survivorCardLines(id){
                     r["condition"] == "skillused" and not int(r["conditionValue"] or 0)):
                 r.update(policy="mvp-extra", extra=profile)
         mvp_rows[mid] = [r for r in rows if r["key"] not in blocked_mvp_skills]
+    # Solo rule: inherit only playable rows after condition and control filtering.
+    # A native skill always takes precedence over the entire template.
+    template = [r for r in mvp_rows["20891"] if not r["policy"].startswith("disabled")]
+    if not template:
+        raise ValueError("Empty MVP template 20891")
+    for mid, mob in monster_catalog.items():
+        if mob.get("Modes", {}).get("Mvp") and mob["Level"] >= 200 and not any(
+                not r["policy"].startswith("disabled") for r in mvp_rows.get(mid, [])):
+            mvp_rows[mid] = [dict(r, templateMob=20891) for r in template]
     source = "const survivorMvpRows=" + json.dumps(mvp_rows, separators=(",", ":")) + ";\n" + source
     source += (ROOT / "scripts/survivor-mvp-extra.js").read_text()
     source += """

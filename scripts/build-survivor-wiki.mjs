@@ -49,6 +49,7 @@ function monster(id){
   row.actions=[...new Set((q.survivorMobRules[m.Id]??[]).map(r=>q.survivorMobLabels[r.key]+" Lv."+r.level))];
   if(m.Modes?.Mvp){
     const names=q.survivorMvpNames(m.Id);
+    row.templateMob=q.survivorMvpRows[m.Id][0]?.templateMob;
     row.actions=[...new Set(q.survivorMvpRows[m.Id].filter(r=>!r.policy.startsWith("disabled")).map(r=>names[r.key]+" Lv."+r.level))];
     if(!row.actions.length)row.actions.push("僅普攻（技能資料待補）");
     if(m.Id===20520)row.actions.push("地震術（編號 750 待核對，未開放）");

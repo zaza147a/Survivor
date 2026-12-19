@@ -3394,7 +3394,17 @@ function verifyOrdinaryActions(){
         }finally{q.survivorMobRules[id]=rows}
       }
     }
+    const expectedTemplates=[21531,21533,21537,21950,21955,21980,21981,21982,21996,22363,22364,22370,22371];
+    const model=q.survivorMvpRows[20891].filter(r=>!r.policy.startsWith("disabled"));
+    assert.ok(model.length);
+    assert.deepEqual(Object.keys(q.survivorMvpRows).filter(k=>q.survivorMvpRows[k].some(r=>r.templateMob)).map(Number),expectedTemplates);
+    for(const id of expectedTemplates){
+      const mob=q.survivorMonsterCatalog[id];
+      assert.ok(mob.Modes.Mvp && mob.Level>=200);
+      assert.deepEqual(q.survivorMvpRows[id],model.map(r=>({...r,templateMob:20891})));
+    }
     for(const [key,mob] of Object.entries(wiki.mobs)){
+      if(expectedTemplates.includes(mob.num))assert.equal(mob.templateMob,20891);
       if(mob.capsule){
         const names=q.survivorMvpNames(mob.num);
         const active=q.survivorMvpRows[mob.num].filter(r=>!r.policy.startsWith("disabled"));
@@ -4119,7 +4129,7 @@ function verifyExpeditionFinales() {
     assert.ok(original?.Modes?.Mvp,boss.def.id);
     assert.equal(game.bossBrains.get(boss).renewalId,original.Id,boss.def.id);
     const rows=q.survivorMvpRows[original.Id].filter(row=>!row.policy.startsWith("disabled"));
-    assert.equal(rows.length>0,![21980,21996,21537,21955,21950,22363,22364].includes(original.Id),boss.def.id);
+    assert.ok(rows.length>0,boss.def.id);
     assert.ok(rows.every(r=>!["NPC_ALLHEAL","PR_SANCTUARY","PR_KYRIE","CR_AUTOGUARD","CR_REFLECTSHIELD"].includes(r.key)));
     assert.equal(rows.some(r=>r.key==="AL_HEAL"),[1190,1511,1649,1779,1874,2165,2235,2238,3741,3758,20118,20273,20277,20520,20934,21395].includes(original.Id));
     audited.add(original.Id);
