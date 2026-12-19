@@ -332,7 +332,7 @@ function archFieldSeconds(s,r,climax){
 // Cache playable frames once per STR. For example, Abyss Square has no
 // layers until frame 33. Never loop through that empty lead-in or tail.
 const survivorFieldFrames=new WeakMap();
-function survivorVisibleFrames(data){
+function survivorVisibleFrames(data,lastFrame){
  if(survivorFieldFrames.has(data))return survivorFieldFrames.get(data);
  const visible=new Set();
  for(const {keys,tex} of data.layers){
@@ -347,7 +347,8 @@ function survivorVisibleFrames(data){
    }
   }
  }
- const frames=[...visible].sort((a,b)=>a-b);
+ // Sampling past the final key resets the native STR to frame zero.
+ const frames=[...visible].filter(f=>f<lastFrame).sort((a,b)=>a-b);
  survivorFieldFrames.set(data,frames);
  return frames;
 }
@@ -358,7 +359,7 @@ function survivorFieldLoop(g,point,fx,seconds,active,follow=false,scale=1){
  if(!effect)return;
  const start=g.time,end=start+seconds,update=effect.update.bind(effect);
  if(follow)effect.anchor=point;
- const data=effect.data,frames=data?.layers&&survivorVisibleFrames(data);
+ const data=effect.data,frames=data?.layers&&survivorVisibleFrames(data,effect.end);
  effect.update=ms=>{
   if(g.time>=end||(active&&!active()))return true;
   if(!frames?.length)return update(ms);
