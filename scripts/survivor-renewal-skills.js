@@ -1262,6 +1262,8 @@ function survivorSuitonCast(game, weapon, skill, point, rank) {
     agiPenalty: Math.max(0, 3 * Math.floor((rank + 1) / 3) - (rank > 4 ? 1 : 0)),
     end: game.time + survivorRenewalValue(skill.duration, rank) / 1000,
   };
+  const field=game.survivorNinjaField;
+  if(game.fxRoom?.()&&re.strs?.has("str_waterhit"))survivorFieldLoop(game,field,"str_waterhit",field.end-game.time,()=>game.survivorNinjaField===field);
   return true;
 }
 
@@ -1679,6 +1681,7 @@ function survivorFirePillarAttack(game, weapon, skill, target, rank) {
      game.survivorFirePillars.some(p=>Math.abs(p.x-x)<32&&Math.abs(p.y-y)<32)) return false;
   const pillar={x,y,end:now+skill.duration/1000,spent:false};
   game.survivorFirePillars.push(pillar);
+  if(game.fxRoom?.()&&re.strs?.has("str_firehit"))survivorFieldLoop(game,pillar,"str_firehit",pillar.end-now,()=>!pillar.spent,false,.45);
   const mod=weapon.mod(game);
   const flat=100+50*rank;
   const damage=Math.round((Math.max(1,game.stats.matk)+flat)*survivorRenewalValue(skill.ratio,rank)/100*(1+mod.dmg));
@@ -2836,6 +2839,7 @@ function survivorSphereMine(game,weapon,skill,target,rank){
   const mine={x:target.x,y:target.y},half=(skill.area+.5) * 32 * survivorAreaScale(game, skill);
   const damage=Math.round((1831+200*rank)*(1+(weapon.mod(game).dmg??0)));
   game.survivorSphereMines.add(mine);
+  if(game.fxRoom?.()&&re.strs?.has("str_dust"))survivorFieldLoop(game,mine,"str_dust",3.5,()=>game.survivorSphereMines.has(mine),false,.45);
   game.schedule(3.5,()=>{
     if(!game.survivorSphereMines.delete(mine)||game.player.dead||(game.state&&game.state!=="playing"))return;
     coffeePlayImpact(game,mine,"fx_blast");
@@ -3004,6 +3008,8 @@ function survivorGroundDrift(game, weapon, skill, target, rank) {
   }[element];
   const hit = {...mod.hit, ...status, src: weapon.id, part: "技能", element,
     survivorAttackKind: "weapon", survivorWeaponRange:"ranged", fromX: x, fromY: y};
+  let armed=true;
+  if(game.fxRoom?.()&&re.strs?.has("str_dust"))survivorFieldLoop(game,{x,y},"str_dust",end-game.time,()=>armed&&!game.player.dead,false,.45);
   coffeePlayImpact(game, {x, y}, survivorRenewalImpactFx[weapon.id]);
   const pulse = () => {
     if (game.player.dead || game.time > end) return;
@@ -3014,6 +3020,7 @@ function survivorGroundDrift(game, weapon, skill, target, rank) {
       if (game.time + interval <= end) game.schedule(interval, pulse);
       return;
     }
+    armed=false;
     for (const enemy of targets) {
       const bonus = survivorGunslingerAttackBonus(game, enemy);
       game.damageEnemy(enemy, Math.round((attack + bonus) * rate * (1 + mod.dmg)), {...hit,...(!bonus?survivorWeaponSkillComponents(game,attack,true):{})});
@@ -3219,12 +3226,18 @@ function survivorHunterTrapImpact(game, weapon, skill, trap, trigger, rank) {
   } else coffeePlayImpact(game,trigger,survivorRenewalImpactFx[id]);
 }
 
+function survivorTrapMarker(game,trap){
+ if(!game.fxRoom?.()||!re.strs?.has("str_dust"))return;
+ survivorFieldLoop(game,trap,"str_dust",trap.end-game.time,
+  ()=>!trap.survivorDisarmed&&game.survivorHunterTraps.includes(trap),false,.45);
+}
 function survivorPlaceHunterTrap(game, weapon, skill, point, rank) {
   if (!survivorHunterTrapCanPlace(game,point,skill.range*32)) return false;
   const trap = {x:point.x,y:point.y,ownerX:game.player.x,ownerY:game.player.y,
     end:game.time+survivorRenewalValue(skill.duration,rank)/1000};
   game.survivorHunterTraps = (game.survivorHunterTraps ?? []).filter(entry => entry.end > game.time);
   game.survivorHunterTraps.push(trap);
+  survivorTrapMarker(game,trap);
   const interval = skill.interval/1000;
   const pulse = () => {
     if (!game.survivorHunterTraps?.includes(trap) || trap.survivorDisarmed) return;
@@ -3509,6 +3522,8 @@ function survivorWarmthAttack(game,weapon,skill,rank){
   if(!(game.survivorWarmth?.until>game.time)){
     const duration=survivorRenewalValue(skill.duration,rank)/1000;
     game.survivorWarmth={id:weapon.id,until:game.time+duration};
+    const aura=game.survivorWarmth;
+    if(game.fxRoom?.()&&re.strs?.has("str_firehit"))survivorFieldLoop(game,game.player,"str_firehit",duration,()=>game.survivorWarmth===aura,true,.65);
     game.addBuff?.("ro_"+weapon.id,1,duration,weapon.id);
   }
   const mod=weapon.mod(game),element=survivorEndowedWeaponElement(game,weapon.element);
@@ -3594,6 +3609,7 @@ function survivorMonkPriestAttack(game,weapon,skill,target,rank){
   else if(id==="asura_strike")deal(target,atk*8+250+150*rank,1,{element:"neutral",ignoreDefense:true,ignoreFlee:true});
   else {
     const {x,y}=target, duration=survivorRenewalValue(skill.duration,rank)/1000;
+    if(game.fxRoom?.()&&re.strs?.has("str_holyhit"))survivorFieldLoop(game,{x,y},"str_holyhit",duration);
     // Three-second pulses; learned rank controls hits per pulse.
     const pulse=()=>{
       for(const enemy of new Set(game.enemiesInRadius(x,y,112*survivorAreaScale(game,weapon)))){

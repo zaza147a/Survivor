@@ -487,9 +487,19 @@ for(let r=1;r<=5;r++){
  ranks[s.id]=5;
  assert.equal(upperAutoSquare(g,e,()=>.2),false);
  g.abyssPool={count:0,next:10};
+ const art=[];
+ helpers.coffeePlayImpact=()=>{};
+ helpers.re.strs=new Map([["str_abc_abyss_square_0",{data:{ready:true}}]]);
+ helpers.xt=(...args)=>({args,update:()=>false});
+ Object.assign(g,{time:0,fxRoom:()=>true,addFx:effect=>art.push(effect)});
  assert.ok(upperAutoSquare(g,e,()=>.19999));
  assert.equal(hits.length,2);
  assert.equal(queue.length,9);
+ assert.equal(art.length,1);
+ assert.deepEqual(art[0].args,["str_abc_abyss_square_0",30,0,1,0,3000]);
+ g.time=2.99;assert.equal(art[0].update(16),false);
+ g.time=3;assert.equal(art[0].update(16),true);
+ g.fxRoom=()=>false;
  for(const [dt,fn] of queue){g.player.x=dt<1.5?10:300;fn()}
  assert.equal(hits.length,15);
  assert.ok(hits.every(([n,el])=>n>0&&el==="neutral"));

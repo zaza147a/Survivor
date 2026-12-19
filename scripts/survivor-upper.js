@@ -329,17 +329,38 @@ function archFieldSeconds(s,r,climax){
  if(climax===4&&["AG_ALL_BLOOM","AG_VIOLENT_QUAKE"].includes(s.key))return 3;
  return survivorRenewalValue(s.duration,r)/1000*(s.key==="AG_ALL_BLOOM"&&climax===1?.5:1);
 }
-function archFieldEffect(g,point,s,r,fx){
- if(!g.fxRoom?.()||!re.strs?.get(fx)?.data.ready)return;
- const seconds=archFieldSeconds(s,r,g.stats.ext?.upper?.climax);
- const effect=xt(fx,point.x,point.y,1,0,seconds*1000);
+// Visual lifetime only. Do not change hit timing, targets or damage.
+function survivorFieldLoop(g,point,fx,seconds,active,follow=false,scale=1){
+ if(!(seconds>0)||!g.fxRoom?.()||!re.strs?.get(fx)?.data.ready)return;
+ const effect=xt(fx,point.x,point.y,scale,0,seconds*1000);
  if(!effect)return;
  const end=g.time+seconds,update=effect.update.bind(effect);
- effect.update=ms=>g.time>=end||update(ms);
+ if(follow)effect.anchor=point;
+ effect.update=ms=>g.time>=end||!!(active&&!active())||update(ms);
  g.addFx(effect);
+}
+function upperVisualSeconds(g,s,r){
+ const k=s.key;
+ if(k==="ABC_ABYSS_SQUARE"||k==="IG_CROSS_RAIN")return upperDuration(s,r);
+ if(windhawkFields.has(k))return upperDuration(s,r)+windhawkMastery(g);
+ if(k==="GC_POISONSMOKE")return 2*(4+r);
+ if(k==="GN_HELLS_PLANT")return upperDuration(s,r);
+ if(k==="SHC_DANCING_KNIFE")return 3;
+ if(k==="GN_CRAZYWEED")return (3+Math.floor(r/2))*.15;
+ if(k==="SR_RIDEINLIGHTNING"||k==="WL_FROSTMISTY")return .3*survivorRenewalValue(s.hits,r);
+ return archFieldSeconds(s,r,g.stats.ext?.upper?.climax);
+}
+function archFieldEffect(g,point,s,r,fx){
+ const follow=s.key==="SHC_DANCING_KNIFE"||s.key==="GN_HELLS_PLANT";
+ const end=g.hellPlantUntil;
+ survivorFieldLoop(g,follow?g.player:point,fx,upperVisualSeconds(g,s,r),
+  s.key==="GN_HELLS_PLANT"?()=>g.hellPlantUntil===end&&!g.player.dead:undefined,follow);
 }
 function survivorUpperArt(s){
  if(archFields[s.key])return archFields[s.key];
+ const shared={ABC_ABYSS_SQUARE:"str_abc_abyss_square_0",GN_HELLS_PLANT:"str_invenom",GN_CRAZYWEED:"str_dust",
+  WL_FROSTMISTY:"str_new_diamonddust",SR_RIDEINLIGHTNING:"str_thunderstorm"};
+ if(shared[s.key])return shared[s.key];
  if(s.key==="AG_CRYSTAL_IMPACT")return "str_new_diamonddust";
  if(s.key==="AG_STORM_CANNON")return "str_thunderstorm";
  if(s.key==="WL_CHAINLIGHTNING")return "str_wl_chainlightning_1";
@@ -606,7 +627,7 @@ function upperAutoSquare(g,e,random=ge){
  const w={id,mod:shadowBasicMod};
  const radius=skill.area*32*survivorAreaScale(g,w);
  const targets=g.enemiesInRadius(center.x,center.y,radius);
- if(g.fxRoom?.())coffeePlayImpact(g,center,"str_abc_abyss_square_0");
+ archFieldEffect(g,center,skill,rank,survivorUpperArt(skill));
  // No cast gate or timer changes for the separately triggered field.
  upperStrike(g,w,skill,rank,targets,center,radius,e);
  return true;
@@ -1025,6 +1046,7 @@ function survivorUpperCast(g,w,s,aim){
     };
     trap.detonate=()=>pulse(true);
     (g.survivorHunterTraps??=[]).push(trap);
+    survivorTrapMarker(g,trap);
     g.schedule(.15,()=>pulse());
    }else{
     if(k==="RA_DETONATOR")for(const t of g.survivorHunterTraps??[]){
@@ -1036,7 +1058,7 @@ function survivorUpperCast(g,w,s,aim){
  }
  if(k==="IQ_MASSIVE_F_BLASTER")g.massiveFlameUntil=g.time+upperDuration(s,r);
  const fx=survivorUpperArt(s);
- if(archFields[k])archFieldEffect(g,focus,s,r,fx);
+ if(upperVisualSeconds(g,s,r)>0)archFieldEffect(g,focus,s,r,fx);
  else if(fx&&re.strs.get(fx)?.data.ready)coffeePlayImpact(g,focus,fx);
  if(k==="WL_COMET"&&re.strs.get("str_wl_comet_1")?.data.ready){
   const center={x:focus.x,y:focus.y};

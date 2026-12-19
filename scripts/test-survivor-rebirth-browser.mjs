@@ -16,6 +16,7 @@ async function capeProbe(){
   if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
   const src=readFileSync(path,"utf8")
    .replace("if(anim)game.addFx(anim);return;", "if(anim){anim.capeKey=fx;game.addFx(anim)}return;")
+   .replace("if(follow)effect.anchor=point;","effect.capeKey=fx;$&")
    .replace('const effect = xt("str_thunderstorm", x, y, .7, 0);','$&if(effect)effect.capeKey="str_thunderstorm";');
   await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);sd([{...c,dev:true,starterGiven:true}]);window.beforeTraining=Es.ticker.count;window.townWarmups=0;re.warmMap=async()=>window.townWarmups++;prepareExpeditionAssets(re,Hf,'endless','test-expedition');svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.trainingExitState=()=>[svCoreTraining===null,Es.ticker.count-window.beforeTraining,re.maps.has('endless'),document.querySelectorAll('canvas.world3d').length,!!ce,!!survivorPostTexture];window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
  });
@@ -23,7 +24,7 @@ async function capeProbe(){
  await p.waitForSelector("#survivor-preview-panel",{timeout:90000});
  const fields=await p.evaluate(()=>window.capeTest("fields"));
  console.log("ARCH_STR_LIFETIME",JSON.stringify(fields));
- assert.equal(fields.length,8);
+ assert.equal(fields.length,20);
  for(const [key,ms,last,expired] of fields){
   assert.ok(last>=ms-900,key+" disappeared early at "+last+"/"+ms);
   assert.ok(expired,key+" survived expiry");
@@ -117,16 +118,16 @@ async function capeProbe(){
 }
 async function fight(tier){
  if(tier==="fields"){
-  const keys=Object.keys(archFields),result=[];
+  const keys=[...Object.keys(archFields),"ABC_ABYSS_SQUARE","IG_CROSS_RAIN",...windhawkFields,"GC_POISONSMOKE","GN_HELLS_PLANT","SHC_DANCING_KNIFE","GN_CRAZYWEED","SR_RIDEINLIGHTNING","WL_FROSTMISTY"],result=[];
   await survivorPreloadCombatEffects({survivorAttackRanks:Object.fromEntries(keys.map(k=>[upperId(k),survivorUpperData[k].max]))});
   for(const key of keys){
    const row=survivorUpperData[key],effects=[];
-   const game={time:0,stats:{},fxRoom:()=>true,addFx:fx=>effects.push(fx)};
+   const game={time:0,player:{x:0,y:0},loadout:{},stats:{ext:{}},fxRoom:()=>true,addFx:fx=>effects.push(fx)};
    archFieldEffect(game,{x:10,y:20},row,row.max,survivorUpperArt(row));
    const effect=effects[0];
    if(!effect)throw Error("missing field "+key);
    let last=0;
-   const ms=survivorRenewalValue(row.duration,row.max);
+   const ms=Math.round(upperVisualSeconds(game,row,row.max)*1000);
    for(let t=25;t<ms;t+=25){
     game.time=t/1000;
     if(effect.update(25))throw Error("early expiry "+key+" "+t);
