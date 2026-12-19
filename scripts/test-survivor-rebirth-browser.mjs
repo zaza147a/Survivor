@@ -7,6 +7,26 @@ import assert from "node:assert/strict";
 const {chromium}=createRequire(import.meta.url)("playwright");
 const root=resolve(process.argv[2]);
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+async function arenaProfile(page,label){
+ const data=await page.evaluate(async()=>{
+   const g=towerGame(),boss=g.towerRun?.boss;
+   if(boss){g.god=true;boss.hp=boss.maxHp=1e10;}
+   const rows=[],advance=g.advance,render=g.renderWorld;
+   let count=0,logic=0,world=0;
+   g.advance=function(dt){const t=performance.now();advance.call(this,dt);logic+=performance.now()-t};
+   g.renderWorld=function(){const t=performance.now();render.call(this);world+=performance.now()-t;count++};
+   try{
+     for(let i=0;i<4;i++)await new Promise(r=>requestAnimationFrame(r));
+     count=logic=world=0;
+     const start=g.time;
+     for(let i=0;i<30;i++)rows.push(await new Promise(r=>requestAnimationFrame(r)));
+     const ms=(rows.at(-1)-rows[0])/(rows.length-1);
+     return {ms:Math.round(ms),count,logic:+(logic/count).toFixed(2),world:+(world/count).toFixed(2),sim:+(g.time-start).toFixed(3),fx:g.fx.length};
+   }finally{g.advance=advance;g.renderWorld=render}
+ });
+ console.log("TOWER_PROFILE",label,JSON.stringify(data));
+ assert.ok(data.count>0&&data.sim>0);
+}
 async function capeProbe(){
  const p=await browser.newPage({locale:"zh-TW"});
  p.on("pageerror",e=>console.log("CAPE_ERROR",e.message));
@@ -84,6 +104,7 @@ async function capeProbe(){
  await p.waitForSelector("#dummy-hud",{timeout:30000});
  await p.waitForFunction(()=>window.probeTarget()[4]>0,null,{timeout:12000});
  assert.equal(await p.evaluate(()=>window.towerGame().script.map),"terrain/ecl_tdun03");
+ if(round===0)await arenaProfile(p,"dummy");
  assert.deepEqual(await p.evaluate(()=>window.probePopup()),[3.2,5,false,true]);
  const dps=p.locator("#dps[data-training]");
  await dps.locator(".dps-total").waitFor({state:"visible"});
@@ -134,6 +155,12 @@ async function capeProbe(){
  const ids=[];
  for(let i=1;i<=11;i++){
    await p.waitForFunction(n=>window.towerGame()?.towerRun?.boss&&towerGame().towerRun.floor===n,i,{timeout:15000});
+   if(i===1){
+     await arenaProfile(p,"1x");
+     await p.getByLabel("戰鬥倍速").selectOption("3");
+     await arenaProfile(p,"3x");
+     await p.getByLabel("戰鬥倍速").selectOption("1");
+   }
    const hit=await p.evaluate(()=>{
      const g=towerGame(),r=g.towerRun,e=r.boss;
      if(g.script.map!=="terrain/ecl_tdun03"||g.enemies.length!==1||g.bossBrains.size!==1)throw Error("tower arena isolation");
