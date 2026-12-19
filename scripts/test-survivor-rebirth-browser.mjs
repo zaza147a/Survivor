@@ -35,6 +35,9 @@ async function capeProbe(){
   if(!path.startsWith(root+sep)||!existsSync(path))return route.abort();
   if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
   const src=readFileSync(path,"utf8")
+   .replace("function towerDraw(run,rng=ge){","let testSeed=78;function towerDraw(run,rng=()=>((testSeed=Math.imul(testSeed,1664525)+1013904223>>>0)/4294967296)){")
+   .replace("const {id,sheet,ready}=upcoming[0];","$& window.relay.decoded+=+sheet.loaded;window.relay.cold+=+(sheet.pixels>0);")
+
    .replace("if(anim)game.addFx(anim);return;", "if(anim){anim.capeKey=fx;game.addFx(anim)}return;")
    .replace("if(follow)effect.anchor=point;","effect.capeKey=fx;$&")
    .replace('const effect = xt("str_thunderstorm", x, y, .7, 0);','$&if(effect)effect.capeKey="str_thunderstorm";');
@@ -146,6 +149,7 @@ async function capeProbe(){
  console.log("TOWER_POOL",size);
  assert.ok(size>=174);
  p.on("console",m=>{if(m.type()==="error")console.log("TOWER_ERROR",m.text().slice(0,300))});
+ await p.evaluate(()=>window.relay={decoded:0,cold:0,frames:[],kill:[]});
  const urls=new Set(await p.evaluate(()=>bossUrls())),requests=[];
  p.on("request",r=>{if(urls.has(r.url()))requests.push(r.url())});
  const dialog=p.locator("dialog.infinite-tower");
@@ -163,6 +167,18 @@ async function capeProbe(){
  for(let i=1;i<=30;i++){
    await p.waitForFunction(n=>window.towerGame()?.towerRun?.boss&&towerGame().towerRun.floor===n,i,{timeout:15000});
    if(i===1){
+     await p.evaluate(()=>{
+       const g=towerGame(),render=g.renderWorld;
+       let last=1;
+       g.renderWorld=function(){
+         const t=performance.now();
+         render.call(this);
+         if(last!==this.towerRun.floor){
+           last=this.towerRun.floor;
+           window.relay.frames.push(performance.now()-t);
+         }
+       };
+     });
      await arenaProfile(p,"1x");
      await p.locator("#solo-speed").selectOption("3");
      await arenaProfile(p,"3x");
@@ -177,7 +193,9 @@ async function capeProbe(){
      e.hp=e.maxHp=10000000;
      g.damageEnemy(e,100000,{src:g.basicAttack,final:true,element:"neutral"});
      const dealt=10000000-e.hp;
+     const t=performance.now();
      g.killEnemy(e);g.killEnemy(e);
+     window.relay.kill.push(performance.now()-t);
      return [e.def.id,dealt,r.cleared,g.runItems.slots.size,g.runLoot.length,g.runCards.length];
    });
    ids.push(hit[0]);
@@ -186,6 +204,14 @@ async function capeProbe(){
  assert.equal(new Set(ids).size,30);
 
  await p.waitForFunction(()=>towerGame()?.towerRun?.boss&&towerGame().towerRun.floor===31);
+ const profile=await p.evaluate(()=>{
+   function stats(items){
+     const nums=items.slice().sort((a,b)=>a-b);
+     return [nums.length,...[.5,.95,1].map(q=>+nums[Math.floor((nums.length-1)*q)].toFixed(2))];
+   }
+   return {decoded:relay.decoded,cold:relay.cold,render:stats(relay.frames),kill:stats(relay.kill)};
+ });
+ console.log("TOWER_RELAY",JSON.stringify(profile));
  const playing=await p.evaluate(()=>towerAssets());
  console.log("TOWER_REQUESTS",preloadCount,requests.length-preloadCount,playing);
  assert.equal(requests.length,preloadCount);
