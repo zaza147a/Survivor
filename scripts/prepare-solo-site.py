@@ -1917,6 +1917,9 @@ function survivorRefreshRenewalStats(stats){
   stats.ext.renewalDerived.baseAttackInterval=equipmentAspd===null?null:renewalAspdInterval(equipmentAspd);
 }
 """
+    # Render the floor deadline in the normal timer without enabling the expedition time limit.
+    source = replace_once(source, 'r=!i&&e.mvpTimed,l=i?', 'r=!i&&(e.mvpTimed||!!e.towerRun),l=i?')
+    source = replace_once(source, 'Math.ceil(e.mvpUntil-e.time)', 'Math.ceil((e.towerRun?.deadline??e.mvpUntil)-e.time)')
     source = replace_once(source, 'this.script=coffeeSpawnScript(i),',
                           'this.script=n?.survivorCompactArena?survivorCompactScene():coffeeSpawnScript(i),n?.survivorExpeditionVersion===1&&(this.script=survivorAdaptExpedition(this.script,i,n.survivorExpedition)),')
     source = replace_once(source, '!this.script.story&&i!=="endless"&&this.script.waves.length>1',
@@ -4041,6 +4044,8 @@ for (const [id, node] of Object.entries(Js)) {
         #solo-battle-options .solo-sell-label { grid-template-columns:minmax(0,1fr); gap:3px; text-align:center; padding-top:2px; font-size:11px }
         #solo-battle-options.party-cards > :not(#solo-card-toggle) { display:none!important }
         #solo-battle-options:not(.party-cards) #solo-pace[aria-expanded="false"] ~ * { display:none }
+        #solo-battle-options.tower-controls > :not(label:has(#solo-movement,#solo-speed)){ display:none!important }
+        #solo-battle-options.tower-controls > label:has(#solo-movement,#solo-speed){ display:grid!important }
         #solo-pace::after { content:" ▴" }
         #solo-pace[aria-expanded="false"]::after { content:" ▾" }
         #solo-pace, #solo-battle-options .solo-view { width:100%; padding:4px 0; font:inherit; border-radius:5px; border:1px solid #95b1d5; background:#fff; color:#194f85; cursor:pointer; }

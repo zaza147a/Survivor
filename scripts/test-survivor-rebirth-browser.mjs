@@ -157,9 +157,9 @@ async function capeProbe(){
    await p.waitForFunction(n=>window.towerGame()?.towerRun?.boss&&towerGame().towerRun.floor===n,i,{timeout:15000});
    if(i===1){
      await arenaProfile(p,"1x");
-     await p.getByLabel("戰鬥倍速").selectOption("3");
+     await p.locator("#solo-speed").selectOption("3");
      await arenaProfile(p,"3x");
-     await p.getByLabel("戰鬥倍速").selectOption("1");
+     await p.locator("#solo-speed").selectOption("1");
    }
    const hit=await p.evaluate(()=>{
      const g=towerGame(),r=g.towerRun,e=r.boss;
@@ -176,8 +176,14 @@ async function capeProbe(){
  }
  assert.equal(new Set(ids).size,11);
  await p.waitForFunction(()=>towerGame()?.towerRun?.boss&&towerGame().towerRun.floor===12);
- await p.locator("#tower-hud").getByText(/剩餘 [45]:/).waitFor({timeout:5000});
- await p.getByLabel("戰鬥倍速").selectOption("3");
+ assert.equal(await p.locator("#tower-hud").count(),0);
+ assert.equal(await p.locator("#kills").textContent(),"第 12 層");
+ assert.match(await p.locator("#timer").textContent(),/^0[45]:/);
+ for(const id of ["hud","hp-fill","dps-toggle","solo-speed","solo-movement","finish-btn"])
+    assert.ok(await p.locator("#"+id).isVisible(),id);
+ await p.locator("#solo-movement").selectOption("smart");
+ assert.equal(await p.evaluate(()=>towerGame().towerRun.mode),"smart");
+ await p.locator("#solo-speed").selectOption("3");
  const elapsed=await p.evaluate(()=>{
    const g=towerGame(),t=g.time;
    window.testTowerTick({deltaMS:100});
@@ -189,6 +195,8 @@ async function capeProbe(){
  await dialog.getByText("返回主城").click();
  await p.waitForFunction(()=>window.trainingExitState()[0]);
  assert.equal(await p.evaluate(()=>towerWallet()),initial+1);
+ assert.equal(await p.locator("#dps,#dps-toggle,.tower-controls").count(),0);
+ assert.equal(await p.locator("#hud").isVisible(),false);
  console.log("TOWER_BROWSER_OK",size);
  await p.close()
 }

@@ -182,7 +182,7 @@ function towerPanel(){
   panel.className="infinite-tower";
   panel.style.cssText="position:fixed;inset:0;margin:auto;padding:18px;width:min(460px,94vw);max-height:88dvh;overflow:auto;border:2px solid #7493cc;border-radius:16px;color:#263e72;background:#f6f9ff;box-sizing:border-box;line-height:1.6";
   const style=document.createElement("style");
-  style.textContent=".infinite-tower::backdrop{background:#10204388}.infinite-tower h3{margin:4px 0 10px;color:#204891}.infinite-tower label,.infinite-tower li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px;border-bottom:1px solid #dce6ff}.infinite-tower select{max-width:60%;min-height:34px;color:#193a78}.infinite-tower button,#tower-hud button{background:#315ca7;color:white;border:0;border-radius:8px;padding:8px 14px;margin:4px;cursor:pointer}.infinite-tower ol{padding:0}.infinite-tower button:disabled{opacity:.55}";
+  style.textContent=".infinite-tower::backdrop{background:#10204388}.infinite-tower h3{margin:4px 0 10px;color:#204891}.infinite-tower label,.infinite-tower li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px;border-bottom:1px solid #dce6ff}.infinite-tower select{max-width:60%;min-height:34px;color:#193a78}.infinite-tower button{background:#315ca7;color:white;border:0;border-radius:8px;padding:8px 14px;margin:4px;cursor:pointer}.infinite-tower ol{padding:0}.infinite-tower button:disabled{opacity:.55}";
   panel.append(style);
   panel.onclose=()=>panel.remove();
   document.body.append(panel);
@@ -244,6 +244,28 @@ function towerEquip(c){
   }
   return load;
 }
+function towerControls(room,run,finish){
+  const panel=va("solo-battle-options"),speed=va("solo-speed"),mode=va("solo-movement");
+  const controls=[speed,mode].map(input=>({input,value:input.value,change:input.onchange}));
+  panel.classList.add("tower-controls");
+  panel.hidden=false;
+  speed.value=String(room.speed);
+  mode.value=run.mode;
+  speed.onchange=()=>room.speed=Number(speed.value);
+  mode.onchange=()=>run.mode=mode.value;
+  const exit=va("finish-btn");
+  exit.textContent="結束挑戰";
+  exit.onclick=finish;
+  gt("finish-btn");
+  return ()=>{
+    panel.hidden=true;
+    panel.classList.remove("tower-controls");
+    for(const {input,value,change} of controls){
+      input.value=value;
+      input.onchange=change;
+    }
+  };
+}
 async function towerEnter(character){
   if(coffeeTraining||ce?.inParty()||(typeof survivorParty!=="undefined"&&survivorParty?.active()))return;
   const c=structuredClone(character),client=towerClient(),account=client?.account?.id;
@@ -253,7 +275,8 @@ async function towerEnter(character){
     if(coffeeTraining!==room)return;
     coffeeTraining=null;
     if(tick)Es.ticker.remove(tick);
-    hud?.remove();
+    room.restoreControls?.();
+    hud?.destroy();
     document.querySelector(".solo-berserk-notice")?.remove();
     survivorCloseMonsterInfo();
     game?.destroy();
@@ -305,25 +328,13 @@ async function towerEnter(character){
     });
     await game.world3d.whenReady();
     ve("loading");
-    const status=coffeeElement("strong"),health=coffeeElement("div");
-    hud=document.createElement("section");hud.id="tower-hud";
-    hud.style.cssText="position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#f5f9fff2;color:#243e73;padding:8px 14px;border:1px solid #7799cf;border-radius:12px;text-align:center;max-width:94vw;width:max-content;z-index:500";
-    const mode=document.createElement("select");
-    mode.setAttribute("aria-label","移動方式");
-    for(const [id,label] of [["hunt","主動追擊"],["smart","生存"],["off","手動"]])mode.add(new Option(label,id));
-    mode.onchange=()=>run.mode=mode.value;
-    const speed=document.createElement("select");
-    speed.setAttribute("aria-label","戰鬥倍速");
-    for(const n of [1,2,3])speed.add(new Option(n+" 倍速",String(n)));
-    speed.onchange=()=>room.speed=Number(speed.value);
-    hud.append(status,health,mode,speed,coffeeButton("結束挑戰",finish));
     // Keep shared player/pet sheets resident. Release the defeated MVP after
     // the simulation step, once its entity has been detached from the scene.
     let ownedSheet;
     const next=async()=>{
       room.paused=true;
       const id=towerDraw(run);
-      status.textContent="第 "+(run.cleared+1)+" 層 · "+d(Xe[id].name);
+
       try{
         const key=Xe[id].sprite??id;
         const sheet=re.sheets.get(key);
@@ -335,9 +346,11 @@ async function towerEnter(character){
           ownedSheet?.unload();
           ownedSheet=acquired?sheet:null;
         }
-        room.readAt=0;
+        hud.bosses(game.bosses);
+        hud.last.kills=game.kills;
+        va("kills").textContent="第 "+run.floor+" 層";
         room.paused=false;
-        status.textContent+=" · 減傷 "+towerReduction(run.floor);
+
       }catch(err){if(!ending&&room===coffeeTraining)fail(err)}
     };
     tick=room.tick=ticker=>{
@@ -346,17 +359,16 @@ async function towerEnter(character){
         survivorForeground(game,ticker.deltaMS*room.speed/1000);
         game.renderWorld();
         if(ending)return;
-        if(!run.boss&&!game.player.dead){void next();return}
-        if(game.time<(room.readAt??0))return;
-        room.readAt=game.time+.15;
-        const boss=run.boss;
-        health.textContent="剩餘 "+towerClock(game)+" · HP "+Math.max(0,Math.ceil(game.hp)).toLocaleString()+" · MVP "+(boss?(100*boss.hp/boss.maxHp).toFixed(1):0)+"% · 轉蛋 "+run.capsules+" · 王卡 "+run.cards.length;
+        hud.update();
+        if(!run.boss&&!game.player.dead)void next();
       }catch(err){fail(err)}
     };
     towerSetup(items=>{
       try{
         towerBuild(game,items);
-        document.body.append(hud);
+        // Mount the same HUD as expeditions, without enabling normal save/retry logic.
+        hud=new J6(game,c.name,sheets);
+        room.restoreControls=towerControls(room,run,finish);
         survivorBerserkNotice(game,document.body);
         Es.ticker.add(tick);
         void next();
