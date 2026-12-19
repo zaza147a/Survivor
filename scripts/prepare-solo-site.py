@@ -3622,6 +3622,9 @@ try{
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
+    # Tower sprite blobs have no path extension. Keep Pixi's normal texture loader.
+    source = replace_once(source, 'return $d(t,LL)||Yd(t,qL)',
+                          'return t.startsWith("blob:")&&t.endsWith("#tower.png")||$d(t,LL)||Yd(t,qL)')
     if cloud_url:
         # All persistent game writes, including gear, cards, pets and run checkpoints.
         source = replace_once(source, "if(a===null)return localStorage.setItem(t,e);",

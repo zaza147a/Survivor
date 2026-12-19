@@ -38,7 +38,7 @@ async function capeProbe(){
    .replace("if(anim)game.addFx(anim);return;", "if(anim){anim.capeKey=fx;game.addFx(anim)}return;")
    .replace("if(follow)effect.anchor=point;","effect.capeKey=fx;$&")
    .replace('const effect = xt("str_thunderstorm", x, y, .7, 0);','$&if(effect)effect.capeKey="str_thunderstorm";');
-  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.towerProbe=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',name:'Tower'};survivorEquipPreviewWeapons(c,['bash']);let npc;survivorRegisterInfiniteTower({addNpc(...a){npc=a}},()=>c);npc.at(-1)();return [towerPool().length,Pt().mvpCapsules??0]};window.towerWatch=()=>{for(const key of new Set(towerPool().map(id=>Xe[id].sprite??id))){const sheet=re.sheets.get(key),load=sheet.load;sheet.load=function(){if(!this.loaded)window.towerReloads++;return load.call(this)}}};window.towerAssets=()=>{const sheets=[...new Set(towerPool().map(id=>re.sheets.get(Xe[id].sprite??id)))];return [sheets.length,sheets.filter(s=>s.loaded).length,sheets.filter(s=>s.lazySource).length,Math.round(sheets.reduce((n,s)=>n+s.pixels,0)*4/1048576)]};window.towerGame=()=>svCoreTraining?.game;window.testTowerTick=t=>svCoreTraining.tick(t);window.towerWallet=()=>Pt().mvpCapsules??0;window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);sd([{...c,dev:true,starterGiven:true}]);window.beforeTraining=Es.ticker.count;window.townWarmups=0;re.warmMap=async()=>window.townWarmups++;prepareExpeditionAssets(re,Hf,'endless','test-expedition');svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.trainingExitState=()=>[svCoreTraining===null,Es.ticker.count-window.beforeTraining,re.maps.has('endless'),document.querySelectorAll('canvas.world3d').length,!!ce,!!survivorPostTexture];window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
+  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.towerProbe=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',name:'Tower'};survivorEquipPreviewWeapons(c,['bash']);let npc;survivorRegisterInfiniteTower({addNpc(...a){npc=a}},()=>c);npc.at(-1)();return [towerPool().length,Pt().mvpCapsules??0]};window.towerAssets=()=>{const sheets=[...new Set(towerPool().map(towerSheet))];return [sheets.length,sheets.filter(s=>s.loaded||s.url?.startsWith('blob:')).length,sheets.filter(s=>s.url?.startsWith('blob:')).length,sheets.filter(s=>s.lazySource).length]};window.bossUrls=()=>towerPool().map(id=>towerSheet(id).url).filter(Boolean).map(url=>new URL(url,location.href).href);window.towerGame=()=>svCoreTraining?.game;window.testTowerTick=t=>svCoreTraining.tick(t);window.towerWallet=()=>Pt().mvpCapsules??0;window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);sd([{...c,dev:true,starterGiven:true}]);window.beforeTraining=Es.ticker.count;window.townWarmups=0;re.warmMap=async()=>window.townWarmups++;prepareExpeditionAssets(re,Hf,'endless','test-expedition');svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.trainingExitState=()=>[svCoreTraining===null,Es.ticker.count-window.beforeTraining,re.maps.has('endless'),document.querySelectorAll('canvas.world3d').length,!!ce,!!survivorPostTexture];window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
  });
  await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
  await p.waitForSelector("#survivor-preview-panel",{timeout:90000});
@@ -146,16 +146,16 @@ async function capeProbe(){
  console.log("TOWER_POOL",size);
  assert.ok(size>=174);
  p.on("console",m=>{if(m.type()==="error")console.log("TOWER_ERROR",m.text().slice(0,300))});
+ const urls=new Set(await p.evaluate(()=>bossUrls())),requests=[];
+ p.on("request",r=>{if(urls.has(r.url()))requests.push(r.url())});
  const dialog=p.locator("dialog.infinite-tower");
  await dialog.getByRole("button",{name:"選擇寶箱"}).click({timeout:5000});
  await dialog.getByText("開始挑戰").waitFor({timeout:90000});
  const assets=await p.evaluate(()=>towerAssets());
  console.log("TOWER_RESIDENT",assets);
  assert.ok(assets[0]>0&&assets[0]===assets[1]);
- await p.evaluate(()=>{
-   window.towerReloads=0;
-   window.towerWatch();
- });
+ const preloadCount=requests.length;
+ assert.ok(preloadCount>0);
  assert.equal(await dialog.locator("select").count(),5);
  assert.doesNotMatch(await dialog.locator("select").allTextContents().then(a=>a.join("")),/掉寶|貪婪|智慧神器|豐收/);
  await dialog.getByText("開始挑戰").click();
@@ -182,9 +182,13 @@ async function capeProbe(){
    assert.deepEqual(hit.slice(1),[i<11?10000:9000,i,5,0,0]);
  }
  assert.equal(new Set(ids).size,11);
- assert.deepEqual(await p.evaluate(()=>towerAssets()),assets);
- assert.equal(await p.evaluate(()=>window.towerReloads),0);
+
  await p.waitForFunction(()=>towerGame()?.towerRun?.boss&&towerGame().towerRun.floor===12);
+ const playing=await p.evaluate(()=>towerAssets());
+ console.log("TOWER_REQUESTS",preloadCount,requests.length-preloadCount,playing);
+ assert.equal(requests.length,preloadCount);
+ assert.equal(playing[2],assets[2]);
+ assert.ok(playing[3]<=assets[3]+2);
  assert.equal(await p.locator("#tower-hud").count(),0);
  assert.equal(await p.locator("#kills").textContent(),"第 12 層");
  assert.match(await p.locator("#timer").textContent(),/^0[45]:/);
@@ -209,11 +213,11 @@ async function capeProbe(){
  await p.waitForFunction(()=>trainingExitState()[4]);
  const released=await p.evaluate(()=>towerAssets());
  console.log("TOWER_RELEASE",released);
- assert.ok(released[2]<assets[2]);
+ assert.equal(released[2],0);
  await p.evaluate(()=>window.towerProbe());
  await dialog.getByRole("button",{name:"選擇寶箱"}).click();
  await dialog.getByText("開始挑戰").waitFor({timeout:90000});
- assert.deepEqual(await p.evaluate(()=>towerAssets()),assets);
+ assert.deepEqual((await p.evaluate(()=>towerAssets())).slice(0,3),assets.slice(0,3));
  await dialog.getByText("返回主城").click();
  await p.waitForFunction(()=>trainingExitState()[0]&&trainingExitState()[4]);
  assert.deepEqual(await p.evaluate(()=>towerAssets()),released);

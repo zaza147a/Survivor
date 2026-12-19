@@ -266,29 +266,58 @@ function towerControls(room,run,finish){
     }
   };
 }
-// Finish decoding before the world constructor warms GPU textures. The
-// training scene's normal return to town releases the entire set at once.
-async function towerPreload(pool,progress){
-  const keys=[...new Set(pool.map(id=>Xe[id].sprite??id))];
-  let ready=0;
-  progress(ready,keys.length);
-  for(let i=0;i<keys.length;i+=8){
-    const batch=keys.slice(i,i+8);
-    await re.loadSheets(batch);
-    // Sheet.load can resolve after a network error without setting loaded.
-    const missing=batch.filter(key=>!re.sheets.get(key)?.loaded);
-    if(missing.length)await re.loadSheets(missing);
-    for(const key of batch)if(!re.sheets.get(key)?.loaded)
-      throw Error("無法載入 MVP 素材："+key+"，請回主城重新入塔。");
-    ready+=batch.length;
-    progress(ready,keys.length);
+// Keep original compressed images in this room. Uploading every decoded atlas
+// at once can exhaust GPU memory. Only decode the current and upcoming boss.
+function towerSheet(id){return re.sheets.get(Xe[id].sprite??id)}
+async function towerPreload(pool,cache,progress){
+  const sheets=[...new Set(pool.map(towerSheet))];
+  if(sheets.includes(undefined))throw Error("找不到 MVP 圖像資料");
+  const files=new Map();
+  for(const sheet of sheets){
+    if(sheet.loaded)continue; // shared character/pet assets
+    if(!files.has(sheet.url))files.set(sheet.url,[]);
+    files.get(sheet.url).push(sheet);
   }
+  const entries=[...files];
+  progress(0,entries.length);
+  for(let i=0;i<entries.length;i+=6){
+    const results=await Promise.allSettled(entries.slice(i,i+6).map(async([url,group])=>{
+      for(let attempt=0;attempt<2;attempt++){
+        try{
+          const response=await fetch(url,{signal:AbortSignal.timeout(30000)});
+          if(!response.ok)throw Error(String(response.status));
+          const file=await response.blob();
+          if(!file.size)throw Error("empty");
+          const local=URL.createObjectURL(file);
+          cache.push({url,group,local});
+          for(const sheet of group)sheet.url=local+"#tower.png";
+          return;
+        }catch(err){
+          if(attempt)throw Error("無法載入 MVP 素材："+group[0].id+"，請回主城重新入塔。");
+        }
+      }
+    }));
+    const failed=results.find(x=>x.status==="rejected");
+    if(failed)throw failed.reason;
+    progress(cache.length,entries.length);
+  }
+}
+function towerRelease(cache){
+  for(const {url,group,local} of cache){
+    for(const sheet of group){
+      sheet.unload();
+      sheet.url=url;
+    }
+    URL.revokeObjectURL(local);
+  }
+  cache.length=0;
 }
 async function towerEnter(character){
   if(coffeeTraining||ce?.inParty()||(typeof survivorParty!=="undefined"&&survivorParty?.active()))return;
   const c=structuredClone(character),client=towerClient(),account=client?.account?.id;
   const room=coffeeTraining={id:c.id,rewardSettings:{},paused:true,speed:1};
-  let game,hud,tick,ending=false;
+  const cache=[];
+  let game,hud,tick,upcoming,ending=false;
   const exit=async()=>{
     if(coffeeTraining!==room)return;
     coffeeTraining=null;
@@ -298,6 +327,8 @@ async function towerEnter(character){
     document.querySelector(".solo-berserk-notice")?.remove();
     survivorCloseMonsterInfo();
     game?.destroy();
+    await upcoming?.ready;
+    towerRelease(cache);
     ve("loading");
     await os(c.id);
   };
@@ -332,7 +363,7 @@ async function towerEnter(character){
       re.loadSheets([...new Set(["fx_angelwing","fx_angelfeather",...(pet?[Wo(oo(pet))]:[])])]),
       survivorPreloadCombatEffects(load)]);
     const pool=towerPool(),label=document.querySelector("#loading .loading-text");
-    await towerPreload(pool,(n,total)=>{label.textContent="載入 MVP 素材 "+n+" / "+total});
+    await towerPreload(pool,cache,(n,total)=>{label.textContent="載入 MVP 素材 "+n+" / "+total});
     label.textContent="準備無盡之塔…";
     const noop=()=>{};
     const events={onBosses:noop,onAnnounce:noop,onLoot:noop,onDrop:noop,onGameOver:finish,onLevelUp:noop,onChest:noop,onRoulette:noop,onSkillDeity:noop};
@@ -348,11 +379,24 @@ async function towerEnter(character){
         throw Error("獎勵儲存失敗，請檢查瀏覽器儲存空間。");
     });
     await game.world3d.whenReady();
+    const prepare=()=>{
+      const id=towerDraw(run),sheet=towerSheet(id);
+      return {id,sheet,ready:sheet.load().then(()=>sheet.loaded,()=>false)};
+    };
+    upcoming=prepare();
+    let current;
     ve("loading");
-    const next=()=>{
+    const next=async()=>{
       room.paused=true;
       try{
-        towerSpawn(game,towerDraw(run));
+        const {id,sheet,ready}=upcoming;
+        const loaded=await ready;
+        if(ending||room!==coffeeTraining)return;
+        if(!loaded)throw Error("無法解碼 MVP 素材："+sheet.id);
+        towerSpawn(game,id);
+        if(current!==sheet&&current?.url?.endsWith("#tower.png"))current.unload();
+        current=sheet;
+        upcoming=prepare();
         hud.bosses(game.bosses);
         hud.last.kills=game.kills;
         va("kills").textContent="第 "+run.floor+" 層";
@@ -367,7 +411,7 @@ async function towerEnter(character){
         game.renderWorld();
         if(ending)return;
         hud.update();
-        if(!run.boss&&!game.player.dead)next();
+        if(!run.boss&&!game.player.dead)void next();
       }catch(err){fail(err)}
     };
     towerSetup(items=>{
@@ -378,7 +422,7 @@ async function towerEnter(character){
         room.restoreControls=towerControls(room,run,finish);
         survivorBerserkNotice(game,document.body);
         Es.ticker.add(tick);
-        next();
+        void next();
       }catch(err){fail(err)}
     },exit);
   }catch(err){fail(err)}
