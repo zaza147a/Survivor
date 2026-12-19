@@ -266,6 +266,24 @@ function towerControls(room,run,finish){
     }
   };
 }
+// Finish decoding before the world constructor warms GPU textures. The
+// training scene's normal return to town releases the entire set at once.
+async function towerPreload(pool,progress){
+  const keys=[...new Set(pool.map(id=>Xe[id].sprite??id))];
+  let ready=0;
+  progress(ready,keys.length);
+  for(let i=0;i<keys.length;i+=8){
+    const batch=keys.slice(i,i+8);
+    await re.loadSheets(batch);
+    // Sheet.load can resolve after a network error without setting loaded.
+    const missing=batch.filter(key=>!re.sheets.get(key)?.loaded);
+    if(missing.length)await re.loadSheets(missing);
+    for(const key of batch)if(!re.sheets.get(key)?.loaded)
+      throw Error("無法載入 MVP 素材："+key+"，請回主城重新入塔。");
+    ready+=batch.length;
+    progress(ready,keys.length);
+  }
+}
 async function towerEnter(character){
   if(coffeeTraining||ce?.inParty()||(typeof survivorParty!=="undefined"&&survivorParty?.active()))return;
   const c=structuredClone(character),client=towerClient(),account=client?.account?.id;
@@ -313,13 +331,16 @@ async function towerEnter(character){
     const [sheets]=await Promise.all([Ta(Cn(c),c.look,Qs(c)),re.loadMap(survivorCompactArena),
       re.loadSheets([...new Set(["fx_angelwing","fx_angelfeather",...(pet?[Wo(oo(pet))]:[])])]),
       survivorPreloadCombatEffects(load)]);
+    const pool=towerPool(),label=document.querySelector("#loading .loading-text");
+    await towerPreload(pool,(n,total)=>{label.textContent="載入 MVP 素材 "+n+" / "+total});
+    label.textContent="準備無盡之塔…";
     const noop=()=>{};
     const events={onBosses:noop,onAnnounce:noop,onLoot:noop,onDrop:noop,onGameOver:finish,onLevelUp:noop,onChest:noop,onRoulette:noop,onSkillDeity:noop};
     load.survivorCompactArena=true;
     game=room.game=new Is(Es,Oc(c),sheets,load,events,coffeeTrainingId);
     game.look={look:c.look,equip:Qs(c),promotion:c.promotion};
     game.charExp=new Iw(c);
-    const run=towerInit(game,towerPool(),reward=>{
+    const run=towerInit(game,pool,reward=>{
       const next=towerCredit(Pt(),reward);
       Yo(next);
       const actual=Pt();
@@ -328,24 +349,10 @@ async function towerEnter(character){
     });
     await game.world3d.whenReady();
     ve("loading");
-    // Keep shared player/pet sheets resident. Release the defeated MVP after
-    // the simulation step, once its entity has been detached from the scene.
-    let ownedSheet;
-    const next=async()=>{
+    const next=()=>{
       room.paused=true;
-      const id=towerDraw(run);
-
       try{
-        const key=Xe[id].sprite??id;
-        const sheet=re.sheets.get(key);
-        const acquired=sheet&&!sheet.loaded;
-        await re.loadSheets([key]);
-        if(ending||room!==coffeeTraining)return;
-        towerSpawn(game,id);
-        if(ownedSheet!==sheet){
-          ownedSheet?.unload();
-          ownedSheet=acquired?sheet:null;
-        }
+        towerSpawn(game,towerDraw(run));
         hud.bosses(game.bosses);
         hud.last.kills=game.kills;
         va("kills").textContent="第 "+run.floor+" 層";
@@ -360,7 +367,7 @@ async function towerEnter(character){
         game.renderWorld();
         if(ending)return;
         hud.update();
-        if(!run.boss&&!game.player.dead)void next();
+        if(!run.boss&&!game.player.dead)next();
       }catch(err){fail(err)}
     };
     towerSetup(items=>{
@@ -371,7 +378,7 @@ async function towerEnter(character){
         room.restoreControls=towerControls(room,run,finish);
         survivorBerserkNotice(game,document.body);
         Es.ticker.add(tick);
-        void next();
+        next();
       }catch(err){fail(err)}
     },exit);
   }catch(err){fail(err)}
