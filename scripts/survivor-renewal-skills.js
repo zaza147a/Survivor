@@ -3,8 +3,9 @@
 // multipliers, before damage accounting. Never convert a miss into 1 damage.
 function survivorRaidDamage(enemy,amount,game){
   const sourceId=game?.script?.survivorExpedition?.sourceId;
+  // Hard maps retain 10%, then their MVPs retain 10% of that. Round only once.
   if(amount>0&&sourceId&&survivorAreas[sourceId]?.hard)
-    return Math.max(1,Math.floor(amount/10));
+    return Math.max(1,Math.floor(amount/(enemy?.def?.boss==="mvp"?100:10)));
   const id=enemy?.def?.id;
   if(!(amount>0)||!id?.startsWith?.("raid_"))return amount;
   const rate=survivorMonsterCatalog[survivorMonsterMapping[id]]?.RaidDamageTaken;

@@ -1252,7 +1252,7 @@ function survivorMapPicker(character,onChange){
         button.dataset.map=map.id;
         const title=document.createElement("b"),line=document.createElement("small");
         title.textContent=map.name+" · Lv."+levels.get(map);
-        line.textContent=hard&&!query?"全怪物減傷 90% · "+map.mvps.map(id=>d(Xe[id].name)).join("、"):We[stage].name+" · "+source.names[0].name+(entry===source.names[0]?"":" 掉落 "+entry.name);
+        line.textContent=hard&&!query?"小怪減傷 90% · MVP 99% · "+map.mvps.map(id=>d(Xe[id].name)).join("、"):We[stage].name+" · "+source.names[0].name+(entry===source.names[0]?"":" 掉落 "+entry.name);
         button.append(title,line);
         button.onclick=()=>{
           selected?.classList.remove("sel");
@@ -1366,7 +1366,7 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
   return `<div class="stg-banner" style="--art:url('${art}')">
     <span class="stg-banner-state ${state.cls}">${state.text}</span>
     <span class="stg-banner-mvp">${icon(info.face,2)}</span>
-    <div class="stg-banner-text"><b>${jo(raid?.name??stage.name)}</b><small>${jo(stage.place)} · ${maps.length} 張地圖${survivorAreas[maps[0]?.id]?.hard?" · 全怪物減傷 90%":""}</small></div></div>
+    <div class="stg-banner-text"><b>${jo(raid?.name??stage.name)}</b><small>${jo(stage.place)} · ${maps.length} 張地圖${survivorAreas[maps[0]?.id]?.hard?" · 全怪物減傷 90% · MVP 合計 99%":""}</small></div></div>
     <div class="stg-sec"><div class="box-title">終局首領 · 10 分鐘</div>
     <div class="stg-bosses">${bosses}</div>
     <small>${raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
@@ -1438,7 +1438,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
     mapImage.src="assets/"+(re.manifest.mapPreviews?.[source.id]??"atlas/"+source.id+".png");
     mapImage.alt=source.name+"地圖";
     mapImage.className=source.id.startsWith("moc_prydn")?"nightmare":"";
-    preview.textContent=(survivorAreas[source.id]?.hard?"高難地圖 · 全怪物減傷 90% · ":"")+"主力 Lv."+survivorMapLevel(source)+" · "+source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");
+    preview.textContent=(survivorAreas[source.id]?.hard?"高難地圖 · 全怪物減傷 90% · MVP 合計 99% · ":"")+"主力 Lv."+survivorMapLevel(source)+" · "+source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");
     if(source.raid)preview.textContent="10 分鐘後連戰 · "+source.mvps.map(id=>d(Xe[id].name)).join(" → ");
     refreshPity();
     refreshDrops();
@@ -1495,7 +1495,10 @@ function survivorShowMonsterInfo(game,info){
     row.append(key,val);panel.append(row);return val;
   };
   const monster=survivorMonsterCatalog[info.id];
-  if(survivorAreas[game?.script?.survivorExpedition?.sourceId]?.hard)fields.push(["高難地圖減傷","90%"]);
+  if(survivorAreas[game?.script?.survivorExpedition?.sourceId]?.hard){
+    fields.push(["高難地圖減傷","90%"]);
+    if(monster?.Modes?.Mvp)fields.push(["MVP 額外減傷","90%"],["合計減傷","99%"]);
+  }
   else if(monster?.RaidDamageTaken!=null)fields.push(["革新減傷",(100-monster.RaidDamageTaken)+"%（"+monster.RaidDamageSource+"）"]);
   if(monster?.ProvisionalStats)fields.push(["資料待核實",monster.Modes?.Mvp?"部分數值暫定":"部分數值暫定，僅普攻"]);
   if(monster && survivorMvpRows[monster.Id]?.[0]?.templateMob===20891)fields.push(["技能組","沿用不明生物"]);

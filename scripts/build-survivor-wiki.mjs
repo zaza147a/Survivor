@@ -106,7 +106,8 @@ for(const region of new Set(q.survivorRegionCandidates.map(m=>m.region))){
     maps[key]={atlas,band:q.survivorMapBand(q.survivorMapLevel(m)),mainLevel:q.survivorMapLevel(m),region:regions[region],code:m.id,name:m.name,range:m.range,normal:m.monsters.map(r=>r.id),finals};
     for(const row of [...m.monsters,...finals]){
       monster(row.id);
-      if(q.survivorAreas[m.id]?.hard)mobs[row.id].raidReduction="高難地圖內減傷 90%（含一般怪物）";
+      if(q.survivorAreas[m.id]?.hard)mobs[row.id].raidReduction=q.Xe[row.id].boss==="mvp"
+        ?"高難地圖減傷 90%，MVP 額外減傷 90%，合計減傷 99%":"高難地圖內減傷 90%";
     }
   }
 }

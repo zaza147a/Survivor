@@ -4134,9 +4134,8 @@ function verifySourceSchedule(game,map){
 }
 
 function verifyExpeditionFinales() {
-  function checkDamage(game,enemy,hard){
-    const target={...enemy,hp:1e8,maxHp:1e8,hiddenUntil:0};
-    const expected=hard?1000:10009;
+  function checkDamage(game,enemy,expected){
+    const target=Object.assign(Object.create(Object.getPrototypeOf(enemy)),enemy,{hp:1e8,maxHp:1e8,hiddenUntil:0});
     for(const src of [game.basicAttack,"bash","firebolt","sword_dance"]){
       const hp=target.hp,ledger=game.mvpDealt;
       if(src==="sword_dance")game.procDamage(target,10009,src,"追擊",16777215);
@@ -4249,7 +4248,7 @@ function verifyExpeditionFinales() {
             if(["levelup","reveal"].includes(g.state))g.state="playing";
             const target=g.bosses[0];
             assert.match(wiki.mobs[id].raidReduction,/革新減傷 90%.*台服未核實/);
-            checkDamage(g,target,true);
+            checkDamage(g,target,1000);
             assert.equal(q.survivorRaidDamage(target,0),0);
             assert.equal(q.survivorRaidDamage({def:{id:"golden_thief_bug"}},10009),10009);
             for(const [src,raw,expected] of [[g.basicAttack,10009,1000],["firebolt",99,9],["bash",1,1]]){
@@ -4349,7 +4348,7 @@ function verifyExpeditionFinales() {
             for(let step=0;step<360 && !game.enemies.length;step++)game.spawn(1/60);
             assert.ok(game.enemies.some(enemy=>map.monsters.some(row=>row.id===enemy.def.id)),map.id+" no natural spawn");
             if(areas[map.id]?.hard){
-              checkDamage(game,game.enemies.find(e=>map.monsters.some(row=>row.id===e.def.id)),true);
+              checkDamage(game,game.enemies.find(e=>map.monsters.some(row=>row.id===e.def.id)),1000);
               for(const {id} of map.monsters){
                 assert.match(wiki.mobs[id].raidReduction,/90%/);
                 for(const [raw,value] of [[0,0],[1,1],[99,9],[10009,1000]]){
@@ -4400,7 +4399,13 @@ function verifyExpeditionFinales() {
               const distance=Math.hypot(boss.x-game.player.x,boss.y-game.player.y);
               assert.ok(distance>=95&&distance<=225,final.id+" distance "+distance);
               assert.equal(boss.hp,Math.round(q.survivorOriginalMonster(boss).Hp*game.mobHp),final.id);
-              checkDamage(game,boss,!!areas[map.id]?.hard);
+              checkDamage(game,boss,areas[map.id]?.hard?100:10009);
+              if(areas[map.id]?.hard){
+                assert.match(wiki.mobs[final.id].raidReduction,/合計減傷 99%/);
+                for(const [raw,result] of [[0,0],[1,1],[99,1],[199,1],[200,2],[10009,100]])
+                  assert.equal(q.survivorRaidDamage(boss,raw,game),result,final.id);
+                console.log("REDUCTION",map.id,final.id,"10009 -> 100");
+              }
               checkBrain(game,boss);
               console.log("MVP proximity",map.id,final.id,Math.round(distance));
             }
