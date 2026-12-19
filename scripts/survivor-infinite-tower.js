@@ -205,7 +205,9 @@ function towerLobby(c){
   if(ce?.inParty()||(typeof survivorParty!=="undefined"&&survivorParty?.active()))return qe("無盡之塔","請先離開隊伍。",[{label:"確定"}]);
   const panel=towerPanel(),rank=coffeeElement("div"),client=towerClient();
   panel.append(coffeeElement("h3","無盡之塔 · 單人挑戰"),
-    coffeeElement("div","每次從 1 層開始。每層限時 2 分鐘，超時即失敗。擊殺後等待 10 秒遊戲時間，受倍速影響。若王圖仍在載入，會等到準備完成再出場。下一層首領出現後重新計時。每層隨機挑戰 1 隻 MVP，整輪打完才重新抽取。第 1 層減傷 90%，第 11 層 91%，第 91 層 99%，第 181 層 99.9%，不疊加其他地圖或首領減傷。"),
+    coffeeElement("div","每次從 1 層開始。每層限時 2 分鐘，超時即失敗。擊殺後等待 10 秒遊戲時間，受倍速影響。若王圖仍在載入，會等到準備完成再出場。下一層首領出現後重新計時。每層隨機挑戰 1 隻 MVP，整輪打完才重新抽取。不疊加其他地圖或首領減傷。"),
+    coffeeElement("p","每 10 層提高減傷，超過 181 層仍持續增加。每多一位 9，增幅縮為原本的 1/10。"),
+    coffeeElement("div",[1,11,91,181,191,271,281].map(n=>"第 "+n+" 層 "+towerReduction(n)).join("、")+"，依此類推。"),
     coffeeElement("p","每通過 10 層獲得 1 顆 MVP 轉蛋。有王卡的首領固定 0.1% 掉卡，無保底。沒有經驗、Zeny、其他掉落或離線獎勵。死亡或退出保留已得獎勵。"),
     coffeeElement("strong","掉寶加成全部無效。無法攜帶超黏掉寶糖、掉寶糖和掉寶相關寶箱。"),
     coffeeElement("p","入塔前選擇寶箱，所有技能強化自動升滿。結束時若刷新帳號紀錄，排行榜會顯示角色名稱與通關層數。"),

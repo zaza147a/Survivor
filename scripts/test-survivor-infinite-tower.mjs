@@ -85,3 +85,14 @@ test("tower wait uses game seconds and follows live speed changes",()=>{
   assert.equal(ctx.towerBreakTick(run,2000,3),3);
   assert.equal(ctx.towerBreakTick(run,1500,2),0);
 });
+
+test("tower reduction continues through each decimal boundary",()=>{
+  for(const [first,label,damage] of [
+    [181,"99.9%",100000],[191,"99.91%",90000],[261,"99.98%",20000],
+    [271,"99.99%",10000],[281,"99.991%",9000],[361,"99.999%",1000],
+    [371,"99.9991%",900],[451,"99.9999%",100],[461,"99.99991%",90]
+  ])for(const floor of [first,first+9]){
+    assert.equal(ctx.towerReduction(floor),label);
+    assert.equal(ctx.towerDamage(floor,1e8),damage);
+  }
+});

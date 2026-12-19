@@ -3058,6 +3058,16 @@ function verifyRunPaceAndEnemySwings(){
    q.towerSpawn(trial,pool[0]);
    assert.equal(run.deadline,trial.time+120);
    const timeoutBoss=run.boss;
+   const previousFloor=run.floor;
+   for(const [floor,damage] of [[190,10000],[191,9000],[270,2000],[271,1000],[280,1000],[281,900],[371,90]]){
+     run.floor=floor;
+     for(const src of [trial.basicAttack,"firebolt"]){
+       timeoutBoss.hp=timeoutBoss.maxHp=1e7;
+       trial.damageEnemy(timeoutBoss,1e7,{src,element:"neutral",final:true});
+       assert.equal(1e7-timeoutBoss.hp,damage,src+" floor "+floor);
+     }
+   }
+   run.floor=previousFloor;
    let failed=0;
    trial.events={onGameOver(win){assert.equal(win,false);failed++}};
    trial.time=run.deadline-1/30;
