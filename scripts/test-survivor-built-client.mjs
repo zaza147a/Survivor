@@ -394,6 +394,14 @@ for (const [def,immune] of [[{id:"lunatic"},false],[{id:"drake"},true],[{boss:tr
 const prefix=new URL('assets/',output);
 const json=name=>JSON.parse(readFileSync(new URL(name,prefix)));
 const manifest=json('manifest.json');
+for(const [id,path] of Object.entries(manifest.maps)){
+  const scene=json(path),folder=path.slice(0,path.lastIndexOf("/")+1);
+  if(id==="prontera_plaza")assert.equal(path,"maps/prontera_plaza/map.json");
+  const textures=scene.models?json(folder+scene.models).textures:[];
+  for(const ref of [scene.atlas,scene.shadow,scene.light,scene.minimap,...textures]){
+    if(ref)assert.ok(existsSync(new URL(folder+ref,prefix)),id+" missing "+ref);
+  }
+}
 // Exercise the packaged renderer with actual weapon registrations and animation frames.
 {
  const types={};
@@ -1242,7 +1250,7 @@ function readCollision(map,file){
   assert.deepEqual(decoded,readFileSync(new URL("../client/assets/maps/"+map+"/"+file,import.meta.url)));
   return decoded;
 }
-const m=json('maps/endless/map.json');
+const m=json(manifest.maps.endless);
 const map={...m, walk:{w:m.collision.w,h:m.collision.h,mask:new Uint8Array(readCollision('endless',m.collision.file))},
  warps:m.warps??[],fires:m.fires??[],lights:m.lights??[],name:'endless',ambient:null};
 const empty=q.Mn.EMPTY;
@@ -4131,7 +4139,7 @@ if (process.env.SURVIVOR_BUILT_SCOPE === "core") {
 
 
 function loadExpeditionMap(mapName) {
-  const stageMap = json(`maps/${mapName}/map.json`);
+  const stageMap = json(manifest.maps[mapName]);
   return {...stageMap, name: mapName, ambient: null,
     warps: stageMap.warps ?? [], lights: stageMap.lights ?? [], fires: stageMap.fires ?? [],
     walk: {w: stageMap.collision.w, h: stageMap.collision.h,
