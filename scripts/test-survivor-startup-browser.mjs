@@ -243,6 +243,36 @@ try{
     await ready();
     assert.equal(writes.length,count);
     assert.deepEqual(errors,[]);
+    // Restore a legacy wallet from the mock server. The right-only card on
+    // a left-only accessory must be returned once, without changing the roster.
+    await page.waitForFunction(()=>document.querySelector("#cloud-open").textContent.includes("已同步"));
+    const legacy=JSON.parse(row.payload.data[bag]);
+    legacy.inventory.push({uid:"qa-left-ring",itemId:490097,cards:[300223],safe:true,refine:10});
+    legacy.cards[300223]=2;
+    row=structuredClone(row);
+    row.payload.data[bag]=JSON.stringify(legacy);
+    row.revision++;row.updated_at=new Date().toISOString();
+    const old=structuredClone(row);
+    // Simulate first login with existing local progress; never auto-replace it.
+    await page.evaluate(()=>localStorage.removeItem("survivor-cloud.anchor.v1"));
+    await page.reload();await ready();
+    await page.locator("#cloud-open").click();
+    await page.locator("#cloud-restore:enabled").waitFor({timeout:10000});
+    assert.equal(writes.length,count);
+    page.once("dialog",d=>d.accept());
+    await Promise.all([page.waitForEvent("domcontentloaded"),page.locator("#cloud-restore").click()]);
+    await ready();
+    await uploaded(()=>writes.length>count);
+    const expected=structuredClone(legacy);
+    expected.inventory.at(-1).cards[0]=null;
+    expected.cards[300223]++;
+    assert.deepEqual(JSON.parse(row.payload.data[bag]),expected);
+    assert.deepEqual(row.payload.data,{...old.payload.data,[bag]:JSON.stringify(expected)});
+    assert.equal(row.revision,old.revision+1);
+    await page.reload();await ready();
+    await page.waitForFunction(()=>document.querySelector("#cloud-open").textContent.includes("已同步"));
+    assert.equal(writes.length,count+1);
+    console.log("CLOUD_REFUND_RELOAD_OK");
     console.log("Guest, login, character, equipment, card, unchanged and newer save checks passed");
     await browser.close();
     const profile=mkdtempSync(resolve(tmpdir(),"survivor-auth-"));

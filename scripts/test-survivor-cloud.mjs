@@ -551,3 +551,53 @@ test("mail uses the synchronized revision, rejects races and only installs the s
     assert.equal(called,mode==="blocked"?0:1);
   }
 });
+
+test("manual restore and accessory refunds admit only an exact replay against the same account and revision",async t=>{
+  const api={...saves,repairCards(w){
+    const item=w.inventory.find(i=>i.itemId===490097&&i.cards[0]===300223);
+    if(!item)return false;
+    item.cards[0]=null;
+    w.cards[300223]=(w.cards[300223]??0)+1;
+    return true;
+  }};
+  for(const mode of ["exact","newer","other account","more zeny","another hero","missing item","wrong count","late edit","lost race","first login","changed server data","quota"])await t.test(mode,async()=>{
+    const db=server(),src=storage("甲"),dst=storage("乙");
+    db.account={id:"qa"};
+    const wallet={inventory:[{uid:"a",itemId:490097,cards:[300223],refine:12}],cards:{300223:2},zeny:321};
+    src.setItem(account,JSON.stringify(wallet));
+    const a=cloudSync(db,src,api);
+    await a.compare();await a.upload();
+    const b=cloudSync(db,dst,api);
+    await b.compare();b.restore();
+    const fixed=JSON.parse(dst.getItem(account));
+    api.repairCards(fixed);
+    if(mode==="more zeny")fixed.zeny++;
+    if(mode==="missing item")fixed.inventory=[];
+    if(mode==="wrong count")fixed.cards[300223]++;
+    if(mode==="another hero")dst.setItem(characters,dst.getItem(characters).replace("甲","乙"));
+    dst.setItem(account,JSON.stringify(fixed));
+    if(mode==="other account")db.account={id:"other"};
+    if(mode==="first login")dst.removeItem("survivor-cloud.anchor.v1");
+    if(mode==="newer")db.row.revision++;
+    if(mode==="changed server data")db.row.payload.data[account]=JSON.stringify({...wallet,zeny:999});
+    if(mode==="quota")dst.setItem=()=>{throw Error("quota")};
+    const next=cloudSync(db,dst,api);
+    await next.compare(true);
+    if(mode==="lost race")db.row.revision++;
+    if(mode==="late edit")dst.setItem(account,JSON.stringify({...fixed,zeny:700}));
+    const before=structuredClone(db.row),local=saves.exportSoloSave(dst);
+    if(mode==="exact"||mode==="quota"){
+      assert.equal(next.linked,true);
+      assert.equal(await next.upload(true),true);
+      assert.deepEqual(JSON.parse(db.row.payload.data[account]),fixed);
+      assert.equal(await next.upload(true),false);
+      assert.equal(db.row.revision,2);
+    }else{
+      if(["late edit","lost race"].includes(mode))await assert.rejects(next.upload(true),CloudConflict);
+      else assert.equal(await next.upload(true),false);
+      assert.equal(next.linked,false);
+      assert.deepEqual(db.row,before);
+    }
+    assert.equal(saves.exportSoloSave(dst),local);
+  });
+});

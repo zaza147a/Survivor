@@ -3444,7 +3444,7 @@ function survivorCreditRunZeny(character,result){
     if cloud_url:
         source = replace_once(source, "  survivorBindLootPanel();", """
   survivorBindLootPanel();
-  const cloud=survivorCloud=mountCloud(survivorCloudConfig,survivorSaveApi,()=>!!coffeeTraining?.game?.towerRun||!!W&&W.state!=="over",signedIn=>{
+  const cloud=survivorCloud=mountCloud(survivorCloudConfig,{...survivorSaveApi,repairCards:capsuleReturnWrongCards},()=>!!coffeeTraining?.game?.towerRun||!!W&&W.state!=="over",signedIn=>{
     const label=document.querySelector(".lobby-name.self");
     if(!label)return;
     if(!signedIn)return f$(label);
@@ -3712,7 +3712,16 @@ try{
     source = replace_once(source,'z=()=>{const I=["head_top"' , 'shadowView={back:false,slot:"weapon"},z=()=>{if(shadowPanel(t,shadowView,z,outfit=>Wh(undefined,outfit)))return;const I=["head_top"')
     source += "const enchantDB="+(capsule_dir / "survivor-enchants.json").read_text()+";\n"
     source += (capsule_dir / "survivor-enchant.mjs").read_text().split("\n", 1)[1].replace("export function ", "function ")
-    source = replace_once(source,"XI(a)&&(s=!0)","XI(a)&&(s=!0),capsuleReturnWrongCards(a,e)&&(s=!0)")
+    # When only accessory cards changed, keep the original roster and wallet
+    # metadata byte-for-byte so cloud sync can independently replay this refund.
+    source = replace_once(source,"XI(a)&&(s=!0),s&&(Yo(a),sd(e)),e}",
+        """XI(a)&&(s=!0),s?(capsuleReturnWrongCards(a,e),Yo(a),sd(e)):
+        survivorRefundAccessoryCards(a,e),e}
+function survivorRefundAccessoryCards(wallet,roster){
+  if(!capsuleReturnWrongCards(wallet,roster))return;
+  const original=Lw(xa(Ir));
+  if(original?.inventory&&original.cards&&capsuleReturnWrongCards(original,roster))jw(xa(Ir),original);
+}""")
     source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import cardDatabase from "./survivor-renewal-drop-items.json" with {type:"json"};','').replace('Object.fromEntries(Object.values(cardDatabase.items).filter(t=>t.Type==="Card").map(t=>[t.Id,t]))','survivorOriginalCards').replace('import {enchantApply,enchantCompatible} from "./survivor-enchant.mjs";','').replace('import depthGear from "./survivor-depth-gear.json" with {type:"json"};','').replace('import frontierGear from "./survivor-frontier.json" with {type:"json"};','').replace('import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
     bundle.write_text(source, encoding="utf-8")
 

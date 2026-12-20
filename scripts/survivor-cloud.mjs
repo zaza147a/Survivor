@@ -169,8 +169,21 @@ async function fingerprint(identity){
   return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
 }
 
-export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSoloSave}){
-  let remote,linked=false,busy=false,generation=0;
+export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSoloSave,repairCards}){
+  let remote,linked=false,busy=false,generation=0,refund;
+  // Replay only the game's side-specific card return on a private copy.
+  // No general "startup changes are safe" exemption, even after manual restore.
+  function exactRefund(saved,current){
+    if(!repairCards||!current.count)return false;
+    const data={...saved.payload.data},key="survivor-solo.account.v1";
+    if(!data[key])return false;
+    try{
+      const wallet=JSON.parse(data[key]);
+      if(!repairCards(wallet,JSON.parse(data["survivor-solo.characters.v1"])))return false;
+      data[key]=JSON.stringify(wallet);
+      return saveIdentity({data})===current.identity;
+    }catch{return false}
+  }
   const snapshot=text=>{
     const payload=JSON.parse(text);
     const legacyRuns=Object.keys(payload.data??{}).filter(localRunKey);
@@ -228,6 +241,7 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
     compare(automatic=false,canRestore=()=>true){
       return exclusive(async()=>{
         linked=false;
+        refund=undefined;
         remote=undefined;
         const started=generation;
         const a=automatic&&anchor(),before=automatic&&local();
@@ -249,6 +263,12 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
         const current=local();
         linked=!!remote&&current.identity===remote.identity;
         if(linked)remember(remote,digest);
+        else if(automatic&&canRestore()&&remote&&same()&&!a.pending&&a.hash===digest&&
+                (before.identity===current.identity||before.identity===remote.identity)&&exactRefund(remote,current)){
+          refund={identity:current.identity,owner:a.owner,revision:a.revision};
+          base=a;
+          linked=true;
+        }
         else if(automatic&&canRestore()&&(before.identity===current.identity||freshDevice(before)&&freshDevice(current))){
           if(!remote&&freshDevice(current)&&!a?.revision){
             linked=true;
@@ -277,7 +297,10 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
           const started=generation;
           const digest=client.account?.id?await fingerprint(next.identity):null;
           if(started!==generation)throw new CloudConflict();
+          if(refund&&(refund.owner!==client.account?.id||refund.revision!==remote?.revision||
+             refund.identity!==next.identity||local().identity!==refund.identity))throw new CloudConflict();
           const row=await client.write(next.payload,remote?.revision??0);
+          refund=undefined;
           if(started!==generation)throw new CloudConflict();
           remote={...next,revision:row.revision,date:row.updated_at,digest};
           linked=true;
