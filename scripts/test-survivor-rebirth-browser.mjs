@@ -587,6 +587,18 @@ try{
    const id="test-high",read=()=>st(id);
    window.qa={
      berserkNotice(active){survivorBerserkNotice({stats:{ext:{renewalBerserk:active}}},document.body)},
+     windProbe(){
+       const game={survivorSettingsId:id,survivorMildWindRank:7,survivorMildWind:"holy"};
+       survivorBindAttackElementSelectors(game,"solo-attack-element-",()=>true);
+       const picker=va("solo-attack-element-wind");
+       picker.value="ghost";picker.onchange();
+       const restore=(who,rank)=>{
+         const next={survivorMildWindRank:rank,survivorMildWind:rank?survivorMildWindElement(rank):null};
+         survivorRestoreAttackElements(next,survivorExpeditionSettings(who));
+         return next.survivorMildWind;
+       };
+       return [game.survivorMildWind,restore(id,7),restore(id,3),restore(id,0),restore("test-other",7)];
+     },
      arrowProbe(){
        const game={survivorSettingsId:id,stats:{ext:{renewalLoadout:{weaponType:"Bow"}}}};
        survivorBindAttackElementSelectors(game,"solo-attack-element-",()=>true);
@@ -1415,6 +1427,7 @@ try{
  const open=async()=>{await p.goto("http://localhost/index.html");await p.waitForFunction(()=>!!window.qa)};
  async function verifyLootPanel(){
    await open();
+   assert.deepEqual(await p.evaluate(()=>qa.windProbe()),["ghost","ghost","water",null,"holy"]);
    assert.deepEqual(await p.evaluate(()=>qa.arrowProbe()),["holy","holy"]);
    const converter=await p.evaluate(()=>qa.converterProbe());
    console.log("CONVERTER_PROBE",JSON.stringify(converter));

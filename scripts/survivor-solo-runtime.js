@@ -222,7 +222,7 @@ function survivorApplyBattleOptions(game,previous,characterId,savedElements,retr
     if(game.loadout?.mealSkipped)survivorMealWarning();
     game.survivorSettingsId=characterId;
     const saved=survivorExpeditionSettings(characterId);
-    for(const kind of ["arrow","converter"]){
+    for(const kind of ["wind","arrow","converter"]){
       const element=savedElements?.[kind]??saved[kind];
       if(typeof element==="string"&&survivorSelectAttackElement(game,kind,element)&&element!==saved[kind])
         survivorRememberExpedition(characterId,{[kind]:element});
@@ -283,7 +283,7 @@ function survivorBindAttackElementSelectors(game,prefix="solo-attack-element-",a
     for(const element of options){const option=document.createElement("option");option.value=element;option.textContent=label+"："+names[element];selector.append(option);}
     selector.value=game[field]??"";
     selector.onchange=()=>{
-      if(active()&&game.state!=="over"&&survivorSelectAttackElement(game,kind,selector.value)&&(kind==="converter"||kind==="arrow")&&game.survivorSettingsId)
+      if(active()&&game.state!=="over"&&survivorSelectAttackElement(game,kind,selector.value)&&game.survivorSettingsId)
         survivorRememberExpedition(game.survivorSettingsId,{[kind]:selector.value});
       selector.value=game[field]??"";
     };
