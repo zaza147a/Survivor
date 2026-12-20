@@ -1681,6 +1681,48 @@ function verifyStartingCombatAndMonsterStats() {
       assert.deepEqual(snapshot(c).loadout.affinityRates,before);
     }
     console.log("COPO_EQUIP_OK");
+    // Temple combos must change the live loadout exactly once and disappear on removal.
+    for(const [garment,armor] of [[300515,300524],[300515,300525],[300517,300524],[300517,300525],[300521,300529],[300522,300529]]){
+      const c=structuredClone(forms.find(x=>x.upperJob==="abyss_chaser"));
+      Object.assign(c,{level:275,equipped:{},inventory:[],cards:{[garment]:1,[armor]:1}});
+      const wear=slot=>{
+        const id=Object.keys(q.survivorOriginalEquipment).map(Number).find(id=>q.Ae[id]?.slot===slot&&q.ig(id,2)&&q.Ao(c,q.Ae[id]));
+        assert.ok(id,slot);
+        const item=gear(id);item.refine=9;c.inventory.push(item);q.X5(c,item.uid,slot);
+        assert.equal(c.equipped[slot],item.uid);return item;
+      };
+      const coat=wear("armor"),cape=wear("garment");
+      assert.equal(q.vb(c,cape.uid,0,garment),null);
+      const before=snapshot(c).loadout;
+      assert.equal(q.vb(c,coat.uid,0,armor),null);
+      const after=snapshot(c).loadout;
+      const delta=(group,key)=>(after.affinityRates[group]?.[key]??0)-(before.affinityRates[group]?.[key]??0);
+      if(armor===300529){
+        assert.equal(delta("magicDamageElement","all"),15);
+        for(const key of "fire neutral holy dark ghost wind water earth poison undead".split(" "))
+          assert.equal(delta("magicAttackElement",key),("fire neutral holy dark ghost".split(" ").includes(key)===(garment===300521))?15:0);
+      }else{
+        assert.equal(delta("damageElement","all"),15);
+        for(const key of ["meleeDamage","rangedDamage"])
+          assert.equal((after.damageRates[key]??0)-(before.damageRates[key]??0),((key==="meleeDamage")===(garment===300515))?15:0);
+      }
+      q.Xu(c,coat.uid,0);
+      assert.deepEqual(snapshot(c).loadout.affinityRates,before.affinityRates);
+    }
+    for(const [card,key] of [[300519,"damageSize"],[300520,"magicDamageSize"]]){
+      for(const level of [4,5]){
+        const c=structuredClone(forms.find(x=>x.upperJob==="abyss_chaser"));
+        Object.assign(c,{level:275,equipped:{},inventory:[],cards:{[card]:1}});
+        const id=Object.keys(q.survivorOriginalEquipment).map(Number).find(i=>q.Ae[i]?.slot==="weapon"&&q.ig(i,2)&&q.Ao(c,q.Ae[i])&&q.survivorOriginalEquipment[i].WeaponLevel===level);
+        assert.ok(id,"temple weapon "+level);
+        const w=gear(id);c.inventory.push(w);q.X5(c,w.uid,"weapon");
+        const before=snapshot(c).loadout.affinityRates[key];
+        assert.equal(q.vb(c,w.uid,0,card),null);
+        const after=snapshot(c).loadout.affinityRates[key];
+        for(const size of ["small","medium","large"])assert.equal((after[size]??0)-(before?.[size]??0),size==="small"?0:level===5?20:10);
+      }
+    }
+    console.log("TEMPLE_EQUIP_OK",6,4);
     for(const card of [300465,300379])for(const r of [9,10,11,12])for(const id of [460114,460115]){
       const c=structuredClone(forms.find(x=>q.Ao({...x,level:275},q.Ae[id])));
       const item=gear(id);item.refine=r;

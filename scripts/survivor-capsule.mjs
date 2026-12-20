@@ -217,6 +217,20 @@ export function capsuleGearEffects(character,equipped,traits){
     if(sum>=18)group("damageSize",15);
     if(sum>=22)add(extra,"delay",15);
   }
+  // EP21 temple pairs, db/re/item_combos.yml. Count each set once, independent of socket order.
+  if(card(300524,300525)){
+    for(const [id,key] of [[300515,"meleeDamage"],[300517,"rangedDamage"]]){
+      if(card(id)){add(rates,key,15);group("damageElement",15)}
+    }
+  }
+  if(card(300529)){
+    for(const [id,elements] of [[300521,"fire neutral holy dark ghost"],[300522,"wind water earth poison undead"]]){
+      if(card(id)){magic(15,elements);group("magicDamageElement",15)}
+    }
+  }
+  // Yormi checks the right hand even if the card is in the offhand.
+  const rightId=equipped.find(e=>e.slot==="weapon")?.inst.itemId;
+  const rightLevel5=typeof survivorOriginalEquipment!=="undefined"&&survivorOriginalEquipment[rightId]?.WeaponLevel===5;
   const sets=new Set(),once=id=>!sets.has(id)&&sets.add(id);
   if(has(490818)&&card(4372))pair("Element",30);
   for(const {inst:{itemId:id,refine:r=0,cards=[],equipmentGrade}} of equipped){
@@ -420,7 +434,7 @@ export function capsuleGearEffects(character,equipped,traits){
       case 300514:case 300516:pct(8,0);group("damageRace",at(7,12)+at(9,8),cid===300514?"dragon":"formless");break;
       case 300515:case 300517:merge(flat,{flee:30,critical:-15});add(rates,cid===300515?"meleeDamage":"rangedDamage",10+7*y);break;
       case 300518:pct(0,5);group("magicDamageRace",at(7,10)+at(9,7),"dragon");break;
-      case 300519:case 300520:group(cid===300519?"damageSize":"magicDamageSize",fifth?20:10,"medium large");break;
+      case 300519:case 300520:group(cid===300519?"damageSize":"magicDamageSize",rightLevel5?20:10,"medium large");break;
       case 300521:case 300522:
         add(flat,"flee",30);add(extra,"cast",-15);
         magic(10+7*y,cid===300521?"fire neutral holy dark ghost":"wind water earth poison undead");break;

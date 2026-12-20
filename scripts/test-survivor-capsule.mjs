@@ -970,6 +970,63 @@ test("Nine selectable crowns, +10 free conversions, grade and dual-A threshold",
   }
 });
 
+test("Temple size cards in the offhand depend on the right-hand weapon level",()=>{
+ const saved=globalThis.survivorOriginalEquipment;
+ try{
+  globalThis.survivorOriginalEquipment={1:{WeaponLevel:4},2:{WeaponLevel:5}};
+  for(const [main,off,amount] of [[2,1,20],[1,2,10]]){
+   for(const [id,key] of [[300519,"damageSize"],[300520,"magicDamageSize"]]){
+    const fx=capsuleGearEffects({},[{slot:"shield",inst:{itemId:off,cards:[id]}},{slot:"weapon",inst:{itemId:main}}],{});
+    assert.deepEqual(fx.affinity[key],{medium:amount,large:amount});
+   }
+  }
+ }finally{
+  if(saved===undefined)delete globalThis.survivorOriginalEquipment;
+  else globalThis.survivorOriginalEquipment=saved;
+ }
+});
+test("Temple cards: individual refine, stat and damage category thresholds",()=>{
+ const effect=(id,r,stats={},traits={})=>capsuleGearEffects({stats,traits},[{inst:{itemId:1,refine:r,cards:[id]}}],{});
+ for(let r=0;r<=20;r++){
+  for(const [id,race,mag] of [[300514,"dragon",false],[300516,"formless",false],[300518,"dragon",true]]){
+   const f=effect(id,r);
+   assert.equal(f.rates[mag?"matkRate":"atkRate"],mag?5:8);
+   assert.equal(f.affinity[mag?"magicDamageRace":"damageRace"]?.[race]??0,r>=9?(mag?17:20):r>=7?(mag?10:12):0);
+  }
+  for(const id of [300515,300517,300521,300522]){
+   const f=effect(id,r),value=10+7*Math.floor(r/3);
+   assert.equal(f.flat.flee,30);
+   if(id<300520){
+    assert.equal(f.flat.critical,-15);
+    assert.equal(f.rates[id===300515?"meleeDamage":"rangedDamage"],value);
+   }else{
+    assert.equal(f.extra.cast,-15);
+    const elements=id===300521?"fire neutral holy dark ghost":"wind water earth poison undead";
+    assert.deepEqual(f.affinity.magicAttackElement,Object.fromEntries(elements.split(" ").map(k=>[k,value])));
+   }
+  }
+  const f=effect(300523,r);
+  assert.equal(f.flat.critical,r>=11?16:r>=9?10:5);
+  assert.equal(f.rates.criticalDamage,12);
+  assert.equal(effect(300528,r).extra.hpRate,r>=14?12:r>=10?10:7);
+  assert.equal(effect(300531,r).affinity.magicAttackElement?.ghost??0,r*3);
+ }
+ for(const n of [9,10,99,100,119,120,130]){
+  for(const [id,key] of [[300524,"str"],[300525,"dex"],[300529,"int"]]){
+   const magic=key==="int",f=effect(id,0,{[key]:n,luk:n});
+   assert.equal(f.flat.flee,30);assert.equal(f.extra.hpRate,-7);
+   assert.equal(f.special[magic?"smatk":"patk"],10);
+   assert.equal(f.rates[magic?"matkRate":"atkRate"]??0,2*Math.floor(n/10));
+   assert.equal(f.flat.critical??0,magic||n<10?0:-3*Math.floor(n/10));
+  }
+  for(const CRT of [99,100]){
+   const f=effect(300530,0,{luk:n},{CRT});
+   assert.equal(f.flat.critical,n>=120?35:25);
+   assert.equal(f.special.crate,CRT>=100?10:5);
+   assert.equal(f.rates.criticalDamage??0,CRT>=100?50:0);
+  }
+ }
+});
 test("Dimension conversions preserve gear and reject other weapon categories",()=>{
  const choices=frontierItems.filter(w=>w.dimension);
  assert.equal(choices.length,9);
