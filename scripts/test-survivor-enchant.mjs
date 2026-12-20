@@ -4,6 +4,38 @@ import book from "./survivor-enchants.json" with {type:"json"};
 import {enchantChance,enchantChange,enchantOptions,enchantSlots,enchantText,enchantApply} from "./survivor-enchant.mjs";
 import {capsuleProcStats,capsuleUpgrade,capsuleGearEffects,capsuleResistance,capsuleTimeProc,capsuleLifeTick} from "./survivor-capsule.mjs";
 
+test("黑炎防具 A 階每 +4 與右戒每 +2，從未精煉至 +20",()=>{
+  for(let i=0;i<6;i++)for(let refine=0;refine<=20;refine++){
+    const gear=(offset,grade)=>capsuleGearEffects({},[{slot:offset?"acc2":"armor",
+      inst:{itemId:980100+i+offset,refine,equipmentGrade:grade}}],{});
+    const a=gear(0,"A"),b=gear(0,"B"),r=gear(6,"A"),n=Math.floor(refine/4);
+    const delta=(group,key)=>(a[group][key]??0)-(b[group][key]??0);
+    const magic=i>=4;
+    assert.equal(delta("special",magic?"smatk":"patk"),n*(i===2?1:2));
+    if(i<2)assert.equal(delta("rates","hitDamage"),3*n);
+    if(i===2)assert.equal(delta("extra","hpRate"),3*n);
+    if(i===3)for(const key of ["meleeDamage","rangedDamage"])assert.equal(delta("rates",key),3*n);
+    if(magic){
+      assert.equal(a.extra.cast??0,(refine>=11?10:0)+2*n);
+      assert.equal(a.extra.delay??0,0);
+      const elements=i===4?"dark fire ghost holy neutral undead wind":"dark earth fire neutral poison water wind";
+      const total=(refine>=9?15:0)+(refine>=11?10:0)+5*Math.floor(refine/3);
+      if(total)assert.deepEqual(a.affinity.magicAttackElement,Object.fromEntries(elements.split(" ").map(e=>[e,total])));
+    }
+    assert.equal(r.affinity[magic?"magicDamageElement":"damageElement"]?.all??0,3*Math.floor(refine/2));
+    assert.equal(r.extra.cast??0,refine>=9?5:0);
+  }
+});
+test("五組 Lv.5 胸針與珠寶只啟用同名配對，幸運胸針 P.ATK 單獨計算",()=>{
+  for(let i=0;i<5;i++)for(let j=0;j<5;j++){
+    const armor={itemId:980100,refine:12,enchantments:[4700,981000,982004+i*10]};
+    const ring={itemId:980106,refine:12,enchantments:[4863,982104+j*10]};
+    const x=enchantApply({},[{inst:armor},{inst:ring}],{});
+    assert.equal(x.special[i<3?"patk":"smatk"],i===2?36:42);
+    for(const key of ["damageClass","magicDamageClass"])
+      assert.equal(x.affinity?.[key]?.all??0,i===j&&(j<3)===(key==="damageClass")?15:0);
+  }
+});
 test("黑炎六套雙 A 階、精煉合計、附魔材料及胸針連動",()=>{
   for(let i=0;i<6;i++){
     const pair=[0,6].map(k=>({slot:k?"acc2":"armor",inst:{itemId:980100+i+k,equipmentGrade:"A",refine:12}}));
