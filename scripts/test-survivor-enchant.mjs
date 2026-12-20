@@ -133,7 +133,7 @@ test("material, slot order, single step, clearing one slot and validation",()=>{
   assert.ok(!gear.enchantments);
 });
 test("all supported slots have viable paths with consistent material and no skipped tiers",()=>{
-  assert.equal(Object.keys(book.targets).length,178);
+  assert.equal(Object.keys(book.targets).length,179);
   for(const itemId of Object.keys(book.targets)){
     const item={itemId:Number(itemId)};
     for(const [index,slot] of enchantSlots(item).entries()){
@@ -313,4 +313,28 @@ test("65 件時間裂縫、次元與黯淡冰晶逐件核對台服配方及可�
    for(const paths of slots)for(const [, ...levels] of paths)for(const id of levels)
      assert.ok(book.items[id].effects.length>0,itemId+" / "+id);
  }
+});
+
+test("三雙 LT 鞋逐級附魔、讀檔、穿透與雙槽疊加",()=>{
+  assert.deepEqual(enchantSlots({itemId:22071}),[]);
+  for(const itemId of [470354,470341,470441]){
+    const shoes={...gear,itemId};
+    const effect=inst=>capsuleGearEffects({},[{slot:"shoes",inst}],{});
+    const base=effect(shoes);
+    let save={inventory:[shoes],raidMaterials:{1000397:7,6671:5}};
+    for(let i=1;i<=12;i++){
+      const star=Math.min(i,7),comet=i-star;
+      save=JSON.parse(JSON.stringify(change(save,comet?1:0,comet?315288+comet:312437+star)));
+      const item=save.inventory[0],fx=effect(item);
+      assert.deepEqual(item,{...shoes,enchantments:[312437+star,comet?315288+comet:null]});
+      assert.deepEqual(save.raidMaterials,{1000397:7-star,6671:5-comet});
+      for(const key of ["atk","matk"])
+        assert.equal(fx.extra[key]-(base.extra[key]??0),[0,10,20,30,50,60,70,100][star]+40*comet);
+      for(const key of ["damageRace","magicDamageRace"])
+        assert.equal((fx.affinity[key]?.all??0)-(base.affinity[key]?.all??0),[0,0,0,0,5,7,9,15][star]);
+      for(const magic of [false,true])assert.equal(capsuleResistance(fx.extra,100,magic),100-4*comet);
+    }
+    for(const index of [0,1])assert.deepEqual(enchantOptions(save.inventory[0],index),[]);
+    assert.deepEqual(change(change(save,0,null),1,null).inventory,[shoes]);
+  }
 });

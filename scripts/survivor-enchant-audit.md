@@ -1,5 +1,7 @@
 # 第八階段裝備附魔核對紀錄
 
+附魔配方 10043 已補登[尼羅河貴族高跟鞋-LT](https://ragnaplace.com/zh-t/ro/tw/item/470354)，與守護精靈祈禱之鞋-LT、神龍戰靴-LT 共用單人版材料與成功率。
+
 ## 深層・黑炎王座與連通之環
 
 依玩家提供的《黑炎.pdf》實作六套裝備與附魔。等級上限已是 275。黑炎龍每次用 1 個，採一般附魔成功率與保底。SP 尚未開放。防具與右飾品圖示採星雲防具與星際徽章。
@@ -68,7 +70,7 @@
 | 10036 | [生物圈深淵戒指](https://ragnaplace.com/zh-t/ro/tw/item/490669) | 2 | 3 |
 | 10037 | [夜勝魔復仇斗篷](https://ragnaplace.com/zh-t/ro/tw/item/480269) | 4 | 3 |
 | 10042 | [礦山洞穴礦石鎧甲-LT](https://ragnaplace.com/zh-t/ro/tw/item/450538) | 1 | 3 |
-| 10043 | [審判決議長靴-LT](https://ragnaplace.com/zh-t/ro/tw/item/470182) | 6 | 2 |
+| 10043 | [審判決議長靴-LT](https://ragnaplace.com/zh-t/ro/tw/item/470182) | 7 | 2 |
 
 ## 深層深淵與符文冠冕追加核對
 
