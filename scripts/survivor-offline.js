@@ -22,9 +22,15 @@ function survivorMapZenyFloor(game,sourceId,seconds){
   survivorEarnZeny(game,target-runZenyIncome(game));
 }
 
+function survivorValidClearTime(time,source,mvps){
+  if(!Number.isFinite(time)||time<=0)return false;
+  if(!source?.raid)return time>=600;
+  const raid=survivorRaidFor(source);
+  return raid.bossOnly?raid.bosses.every(id=>mvps?.includes(id)):time>=600;
+}
 function survivorOfflineTemplate(g,id){
   const c=st(id),source=g.script?.survivorExpedition;
-  if(!c||c.dev||!source||!g.survivorRolls?.length||!(g.time>=600)||g.serverDrops||g.coop||
+  if(!c||c.dev||!source||!g.survivorRolls?.length||!survivorValidClearTime(g.time,source,g.mvpsKilled)||g.serverDrops||g.coop||
     (typeof survivorParty!=="undefined"&&survivorParty?.active()))return;
   const map=survivorRegionCandidates.find(m=>m.id===source.sourceId);
   if(!map)return;
@@ -55,7 +61,7 @@ function survivorOfflineShortcut(c){
 function survivorOfflineCount(session,now=Date.now()){
   const elapsed=Math.max(0,Math.min(86400000,now-session.start));
   const {time,speed}=session.template;
-  if(!(time>=600&&Number.isFinite(time))||![1,2,3].includes(speed))throw Error("無效的離線模板");
+  if(!survivorValidClearTime(time,session.template.source,session.template.mvps)||![1,2,3].includes(speed))throw Error("無效的離線模板");
   const runs=elapsed*speed/(time*1000);
   return session.remaining?{count:session.remaining,elapsed:86400000,progress:1}:{count:Math.floor(runs),elapsed,progress:runs%1};
 }

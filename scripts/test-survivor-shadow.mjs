@@ -25,8 +25,8 @@ test("shadow pool excludes all four exchange items",()=>{
  assert.deepEqual(w.raidMaterials,{24792:1,24882:1,1270049:1});
 });
 test("resistance and shared cap",()=>{
- assert.equal(Object.keys(res).length,143);
- assert.equal(Object.entries(res).filter(([id,row])=>Number(id)===row.ResistanceSource).length,24);
+ assert.equal(Object.keys(res).length,150);
+ assert.equal(Object.entries(res).filter(([id,row])=>Number(id)===row.ResistanceSource).length,31);
  for(const {Res,Mres} of Object.values(res))assert.ok(Res>0&&Mres>0);
  const {extra,special,traits}=effects([24882,1270049]);
  assert.equal(extra.fixed,600);assert.equal(extra.atk,75);

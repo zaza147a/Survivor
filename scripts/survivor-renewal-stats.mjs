@@ -290,7 +290,7 @@ export function survivorSmithQuote(group,level,current,protect,boost=rate=>rate)
    breaking:guarded||percent===100?0:row.originalBreakingRate,
    downgrade:guarded||percent===100?0:row.originalDowngrade};
 }
-export function runSmithBatch({current,target,limit,materials,quote,ore,rng=Math.random}){
+export function runSmithBatch({current,target,limit,materials,quote,ore,unitPrice,zeny,rng=Math.random}){
  if(!Number.isInteger(current)||current<0||current>20||!Number.isInteger(target)||target>20||target<current||
     !Number.isInteger(limit)||limit<1||limit>100)return null;
  if(!Number.isSafeInteger(ore)||ore<=0)return null;
@@ -299,8 +299,17 @@ export function runSmithBatch({current,target,limit,materials,quote,ore,rng=Math
   const q=quote(out.refine);
   if(!q){out.reason="invalid";break}
   const stock=materials[ore]??0;
-  if(!Number.isSafeInteger(stock)||stock<q.quantity){out.reason="stock";break}
-  materials[ore]=stock-q.quantity;
+  if(!Number.isSafeInteger(stock)||stock<0){out.reason="invalid";break}
+  const missing=Math.max(0,q.quantity-stock);
+  if(missing){
+   if(!Number.isSafeInteger(unitPrice)||unitPrice<=0){out.reason="stock";break}
+   const cost=missing*unitPrice;
+   if(!Number.isSafeInteger(cost)||!Number.isFinite(zeny)||zeny<cost){out.reason="zeny";break}
+   zeny-=cost;
+   out.cost=(out.cost??0)+cost;
+   out.bought=(out.bought??0)+missing;
+  }
+  materials[ore]=stock+missing-q.quantity;
   if(!materials[ore])delete materials[ore];
   out.spent[ore]=(out.spent[ore]??0)+q.quantity;
   out.tries++;

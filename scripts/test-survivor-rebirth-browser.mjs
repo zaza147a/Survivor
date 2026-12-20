@@ -35,7 +35,8 @@ async function checkMachine(p){
  await p.setViewportSize({width:960,height:700});
  await p.evaluate(()=>window.testMachine(true));
  assert.equal(await panel.locator("[data-prize]").count(),100);
- for(const id of [400723,400724,490452])assert.equal(await prize(id).count(),1);
+ assert.equal(await prize(490452).count(),0);
+ for(const id of [400723,400724,490088])assert.equal(await prize(id).count(),1);
  assert.ok(await prize(510165).isVisible());
  assert.equal(await prize(510166).count(),0);
  const draw=panel.locator("[data-actions] button").first();
@@ -586,6 +587,15 @@ try{
    const id="test-high",read=()=>st(id);
    window.qa={
      berserkNotice(active){survivorBerserkNotice({stats:{ext:{renewalBerserk:active}}},document.body)},
+     arrowProbe(){
+       const game={survivorSettingsId:id,stats:{ext:{renewalLoadout:{weaponType:"Bow"}}}};
+       survivorBindAttackElementSelectors(game,"solo-attack-element-",()=>true);
+       const arrow=va("solo-attack-element-arrow");
+       arrow.value="holy";arrow.onchange();
+       const next={stats:game.stats};
+       survivorRestoreAttackElements(next,survivorExpeditionSettings(id));
+       return [game.survivorArrowElement,next.survivorArrowElement];
+     },
      converterProbe(){
        const picker=va("solo-attack-element-converter");
        const inspect=(job,itemId,slot="weapon")=>{
@@ -1184,7 +1194,7 @@ try{
        let comparisons=0;
        for(const id of Object.keys(enchantDB.targets)){
          const itemId=Number(id),uid="probe"+id;
-         const c={...survivorPreviewCharacter("hunter"),id:"audit",level:265,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"hunter",upperJob:"windhawk",priorJobLevel:70};
+         const c={...survivorPreviewCharacter("hunter"),id:"audit",level:275,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"hunter",upperJob:"windhawk",priorJobLevel:70};
          const inst={itemId,uid,owner:c.id,refine:15,equipmentGrade:"A",quality:0,cards:Array(Ae[id].cardSlots).fill(null)};
          const slot=ua.find(x=>x.gear===Ae[id].slot);
          c.equipped={[slot.id]:uid};c.inventory=[inst];
@@ -1241,11 +1251,24 @@ try{
        g.stats.ext.renewalLoadout.skillWeapons.cooldowns={};
        return [survivorIndependentCooldown(g,w),reduced,fx.extra.skills.RA_ARROWSTORM,fx.affinity.damageSize.all];
      },
-     armorPreview(){
-       const items=[450299,450357,450358,450385,450538].map(k=>({...Lh(k,1),owner:id,refine:12}));
+     ringPreview(){
+       const item={...Lh(490088,1),owner:id,cards:[27322],safe:true};
+       const c={...survivorPreviewCharacter("rogue"),id,level:275,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{},inventory:[item]};
+       sd([c]);Yo({inventory:[item],cards:{},materials:{},raidMaterials:{},zeny:123,capsuleState:{bag:{1001256:2}}});
+       WU(id,()=>{});
+       return item.uid;
+     },
+     ringResult(){const w=Pt(),x=w.inventory[0];return [x.itemId,x.cards[0],x.safe,w.capsuleState.bag[1001256],w.zeny]},
+     oreResult(){const w=Pt();return [w.inventory[0].refine,w.zeny,w.materials[Ut.elunium]??0]},
+     armorPreview(ore=false){
+       const items=[450299,450357,450358,450385,450538].map(k=>({...Lh(k,1),owner:id,refine:ore?0:12}));
        const c={...survivorPreviewCharacter("rogue"),id,level:265,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{},inventory:items};
        sd([c]);Yo({inventory:items,cards:{},materials:{},raidMaterials:{},zeny:123});
        WU(id,()=>{});
+       if(ore){
+         Yo({...Pt(),zeny:1000000});
+         return [items[0].uid,survivorTradePrice(id,survivorNpcBasePrice(Ut.elunium,"buy",hb[Ut.elunium]),"buy")];
+       }
        return items.map(item=>[item.itemId,item.uid]);
      },
      enchantPreview(){
@@ -1392,6 +1415,7 @@ try{
  const open=async()=>{await p.goto("http://localhost/index.html");await p.waitForFunction(()=>!!window.qa)};
  async function verifyLootPanel(){
    await open();
+   assert.deepEqual(await p.evaluate(()=>qa.arrowProbe()),["holy","holy"]);
    const converter=await p.evaluate(()=>qa.converterProbe());
    console.log("CONVERTER_PROBE",JSON.stringify(converter));
    assert.deepEqual(converter,[[true,0],[true,0],[false,5],[false,5],[false,5]]);
@@ -1563,7 +1587,7 @@ try{
      await open();
      await p.addStyleTag({content:"#splash{display:none!important}"});
      const audit=await p.evaluate(()=>qa.enchantAudit());
-     assert.equal(audit[0],1228);console.log("ENCHANT_LOADOUT",audit);
+     assert.equal(audit[0],1335);console.log("ENCHANT_LOADOUT",audit);
      assert.deepEqual(await p.evaluate(()=>qa.enchantTiming()),[3.2,2,30,10]);
      const uid=await p.evaluate(()=>qa.enchantPreview());
      await p.locator('#smith-tabs [data-mode="enchant"]').click({timeout:3000});
@@ -1590,7 +1614,25 @@ try{
        await p.locator('#smith-list [data-uid="'+uid+'"]').click({timeout:3000});
        assert.deepEqual(await rows.evaluateAll(nodes=>nodes.map(n=>n.querySelectorAll("select option").length)),[12,6,6],String(id));
      }
-     console.log("ENCHANT_OK",width,armors.length);
+     await open();
+     await p.addStyleTag({content:"#splash{display:none!important}"});
+     const [oreUid,price]=await p.evaluate(()=>qa.armorPreview(true));
+     await p.locator('#smith-list [data-uid="'+oreUid+'"]').click({timeout:3000});
+     assert.ok(await p.locator("#smith-go").isDisabled());
+     await p.locator("#smith-limit").fill("1");
+     await p.locator("#smith-auto").click({timeout:3000});
+     await p.locator("#npc-options").getByText("確認精煉",{exact:true}).click({timeout:3000});
+     assert.deepEqual(await p.evaluate(()=>qa.oreResult()),[1,1000000-price,0]);
+     assert.match(await p.locator("#smith-detail").innerText(),/自動補購 1 個/);
+     await open();
+     await p.addStyleTag({content:"#splash{display:none!important}"});
+     const ringUid=await p.evaluate(()=>qa.ringPreview());
+     await p.locator('#smith-tabs [data-mode="lt"]').click({timeout:3000});
+     await p.locator('#smith-list [data-uid="'+ringUid+'"]').click({timeout:3000});
+     await p.locator("#smith-go").click({timeout:3000});
+     await p.locator("#npc-options").getByText("確認LT／邊界／異次元改造",{exact:true}).click({timeout:3000});
+     assert.deepEqual(await p.evaluate(()=>qa.ringResult()),[490452,27322,true,1,123]);
+     console.log("ENCHANT_OK",width,armors.length,"AUTO_ORE",price,"MOROCC_LT_OK");
    }
  }else if(process.argv.includes("--bow-preview")){
    for(const width of [1280,390]){
@@ -1694,8 +1736,8 @@ try{
      await dialog.locator("[data-commit]").click();
      assert.deepEqual(await p.evaluate(()=>qa.raidBalance()),[0,1]);
      await dialog.locator("button").first().click();
-     assert.equal(await results.count(),5);
-     for(const [i,n] of [10,11,11,13,15].entries()){
+     assert.equal(await results.count(),6);
+     for(const [i,n] of [10,11,11,13,15,7].entries()){
        await results.nth(i).click({timeout:3000});
        assert.equal(await p.locator("#stg-detail .stg-boss.mvp").count(),n);
      }
@@ -1946,8 +1988,8 @@ try{
      const search=p.locator("#stg-search"),results=p.locator("#stg-list .stg-match");
      assert.ok(await p.locator("#solo-movement option[value=hunt]").count());
      await select.selectOption("raid");
-     assert.equal(await results.count(),5);
-     for(const [i,n] of [10,11,11,13,15].entries()){
+     assert.equal(await results.count(),6);
+     for(const [i,n] of [10,11,11,13,15,7].entries()){
        await results.nth(i).click({timeout:3000});
        assert.equal(await p.locator("#stg-detail .stg-boss.mvp").count(),n);
      }

@@ -1,4 +1,11 @@
 {
+  "21555": {"Res":500,"Mres":500,"ResistanceSource":21555},
+  "21579": {"Res":500,"Mres":500,"ResistanceSource":21579},
+  "21571": {"Res":500,"Mres":500,"ResistanceSource":21571},
+  "21563": {"Res":500,"Mres":500,"ResistanceSource":21563},
+  "21935": {"Res":670,"Mres":524,"ResistanceSource":21935},
+  "21927": {"Res":724,"Mres":568,"ResistanceSource":21927},
+  "21943": {"Res":900,"Mres":712,"ResistanceSource":21943},
   "22252": {"Res":1725,"Mres":2009,"ResistanceSource":22252},
     "22253": {"Res":1651,"Mres":1923,"ResistanceSource":22253},
     "22254": {"Res":2066,"Mres":2401,"ResistanceSource":22254},

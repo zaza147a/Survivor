@@ -1,5 +1,17 @@
 # 第八階段裝備附魔核對紀錄
 
+## 深層・黑炎王座與連通之環
+
+依玩家提供的《黑炎.pdf》實作六套裝備與附魔。等級上限已是 275。黑炎龍每次用 1 個，採一般附魔成功率與保底。SP 尚未開放。防具與右飾品圖示採星雲防具與星際徽章。
+
+依 PDF 第 1 至 6 頁，防具 A 階每 +4 後並列的兩項能力均按精煉計算，法袍減少變動詠唱。第 10 至 11 頁的力量、靈巧胸針 Lv.5 每 +2 增加 7 P.ATK，幸運胸針同級增加 6 P.ATK，兩種法系胸針增加 7 S.MATK。
+
+前四隻取自 [21555](https://www.divine-pride.net/database/monster/21555)、[21579](https://www.divine-pride.net/database/monster/21579)、[21571](https://www.divine-pride.net/database/monster/21571)、[21563](https://www.divine-pride.net/database/monster/21563)，使用 data.grf 動作。高攻擊力的後三隻依雙抗遞增排列，資料見 [21935](https://www.divine-pride.net/database/monster/21935)、[21927](https://www.divine-pride.net/database/monster/21927)、[21943](https://www.divine-pride.net/database/monster/21943)，使用玩家提供的三張動作圖，缺 ACT 的方向和幀間隔為暫定。各王缺少的動作時間參考 ProvisionalStats 所指原型，專屬技能表未核實，依指定採通用 MVP 技能。
+
+單人副本限定測試減傷 99.99999%，每隻王獨立 1% 從 12 件中等機率抽取 1 件，不套用掉寶加成。通關發 1 個黑炎龍。沒有小怪與局內升級。無盡塔不加入這七隻王。
+
+[普通連通之環 490088](https://divine-pride.net/database/item/490088) 採 twRO 說明，與 LT 共用玩家提供的圖示。普通版加入轉蛋，LT 由普通版消耗一顆伊美樂心臟能量碎片改造，保留原卡。阿哈特的 MSP 與未開放的精髓不計入能力。
+
 ## 耶斯卡夫頭冠
 
 2026-12-20 依台服[頭冠](https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218159)、[附魔](https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218161)、[配套卡片](https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160)與[附魔槽](https://ragnaplace.com/zh-t/ro/tw/item/400723)核對。兩頂冠冕共用三槽，每次消耗吉芬魔法大賽硬幣 1 枚。第 1 槽 STR、VIT、INT、LUK 各至 +5，第 2 槽五種能力各至 Lv.4，第 3 槽二選一。聰慧依 313414、313416、313415、313417 升級。權能依 [Renewal db/re 1c33058](https://github.com/rathena/rathena/blob/1c3305835acb7387463b9e1395c2b58082bc8a1b/db/re/item_db_etc.yml#L85879-L85892) 命中有 5% 機率觸發 10 秒，審判官對應物理，執行官對應魔法。

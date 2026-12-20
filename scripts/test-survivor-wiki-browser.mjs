@@ -49,7 +49,7 @@ try{
   await p.goto(url+'#gear/400529');
   await p.locator('a[href="#enchants/400529"]').first().click();
   await p.waitForSelector('#stone-search');
-  assert.equal(await rows.count(),166);
+  assert.equal(await rows.count(),178);
   await p.locator('[data-slot="2"]').click();
   assert.equal(await p.locator('.recipe').count(),10);
   assert.equal(await p.locator('.recipe[open] section').count(),10);
@@ -69,6 +69,14 @@ try{
   await p.locator('#stone-search').fill('聰慧');
   assert.equal(await p.locator('.recipe[open] section').count(),4);
   await check();
+  await p.locator('#query').fill('耶');
+  await p.locator('a[href="#enchants/400724"]').first().click();
+  await p.waitForSelector('#stone-search');
+  assert.equal(await p.locator('#stone-search').inputValue(),'');
+  assert.deepEqual(await p.locator('[data-slot]').allTextContents(),['第 1 槽 · 4','第 2 槽 · 5','第 3 槽 · 2']);
+  await p.locator('[data-slot="2"]').click();
+  assert.match(await p.locator('#paths').innerText(),/執行官的權能/);
+  await p.locator('#query').fill('');
   const cluster=await p.evaluate(()=>Object.keys(db.enchants).find(id=>db.recipes[db.enchants[id].recipe].some(paths=>paths.some(path=>path[1][0]===310674))));
   await p.goto(url+'#enchants/'+cluster);
   await p.locator('#stone-search').fill('威力星團');

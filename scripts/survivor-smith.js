@@ -7,6 +7,7 @@ const offer=(item,rank,guard=protect)=>{
    survivorSmithLevel(def),
    rank,guard,base=>oreRefineRate(t,base));
 };
+const smithOrePrice=ore=>survivorTradePrice(a,survivorNpcBasePrice(ore,"buy",hb[ore]),"buy");
 const f=()=>{
  const box=xo("smith-detail"),go=xo("smith-go"),item=r(s);
  go.disabled=true;go.textContent="精煉一次";
@@ -22,7 +23,7 @@ const f=()=>{
    '<div class="base-stats">'+['atk','matk','def'].filter(k=>stats[k]||next?.[k]).map(k=>k.toUpperCase()+' '+stats[k]+(next?' → '+next[k]:'')).join(' · ')+'</div></div></div>'+
    '<div class="ref-ladder">'+ladder+'</div>'+n;
  if(current>=20){box.insertAdjacentHTML("beforeend",'<div class="ref-safe">已達精煉上限 +20</div>');return}
- const q=offer(item,current),ore=pb(def),stock=Pt().materials[ore]??0;
+ const q=offer(item,current),ore=pb(def),wallet=Pt(),stock=wallet.materials[ore]??0,price=smithOrePrice(ore);
  const risk=q.percent===100?"本次必定成功":q.guarded?"失敗保留裝備、卡片與精煉等級":
    "失敗時有 "+Math.round(q.breaking*100)+"% 機率損毀，卡片與寶石一同消失"+(q.downgrade?"，未損毀則降低 "+q.downgrade+" 級":"");
  box.insertAdjacentHTML("beforeend",'<div class="ref-ore sel"><img src="'+Ee(ore)+'"><span class="cand-info"><b>'+Ns(kt(ore))+' × '+q.quantity+'</b><small>持有 '+stock+(stock<q.quantity?' · 材料不足':'')+'</small></span><span class="pct">'+q.percent+'%</span></div>'+
@@ -30,16 +31,16 @@ const f=()=>{
  '<small>衝 +5 用 2 份，每升一級多 1 份。必定成功只用 1 份。保護不增加成功率。</small>'+
  '<div class="'+(q.percent===100||q.guarded?'ref-safe':'ref-warn')+'">'+risk+'</div>'+
  '<div class="smith-batch"><label>目標 <select id="smith-target"></select></label><label>最多 <input type="number" id="smith-limit" min="1" max="100" step="1" value="'+limit+'"> 次</label>'+
- '<button class="ro-btn" id="smith-auto">自動精煉</button></div><small>每批最多 100 次，達標或材料不足即停止。</small></div>');
+ '<button class="ro-btn" id="smith-auto">自動精煉</button></div><small>自動精煉優先用庫存，缺額每個 '+price.toLocaleString()+' Zeny 自動補購。餘額不足即停止。</small></div>');
  const target=xo("smith-target"),count=xo("smith-limit"),auto=xo("smith-auto");
  for(let j=current+1;j<=20;j++)target.add(new Option('+'+j,j,false,j===goal));
  target.onchange=()=>{goal=Number(target.value)};
  xo("smith-protect").onchange=event=>{protect=event.target.checked;f()};
  go.textContent="精煉至 +"+q.target;go.disabled=stock<q.quantity;
- count.oninput=()=>{auto.disabled=go.disabled||!count.value||!count.validity.valid;if(!auto.disabled)limit=count.valueAsNumber};
+ count.oninput=()=>{auto.disabled=(go.disabled&&(!(price>0)||wallet.zeny<(q.quantity-stock)*price))||!count.value||!count.validity.valid;if(!auto.disabled)limit=count.valueAsNumber};
  count.oninput();
  go.onclick=()=>request(item,current,current+1,1);
- auto.onclick=()=>request(item,current,goal,limit);
+ auto.onclick=()=>request(item,current,goal,limit,true);
 };
 // Use the smith's existing list, selection, confirmation and wallet refresh.
 let smithMode="refine",mineDesign;
@@ -321,7 +322,8 @@ const g=()=>{
  m();
  if(smithMode==="refine")f();else if(smithMode==="enchant")smithEnchantDetail();else smithUpgradeDetail();
 };
-function request(item,start,target,max){
+function request(item,start,target,max,auto=false){
+ const price=auto?smithOrePrice(pb(Ae[item.itemId])):null;
  const guard=protect,uid=item.uid;
  const run=()=>{
   if(!i||smithMode!=="refine"||s!==uid)return;
@@ -329,22 +331,25 @@ function request(item,start,target,max){
   const selected=r(uid);
   if(!selected||!h().includes(selected)||selected.itemId!==item.itemId||(selected.refine??0)!==start)return g();
   const wallet=Pt();
-  const result=runSmithBatch({current:start,target,limit:max,materials:wallet.materials,
+  if(auto&&smithOrePrice(pb(Ae[selected.itemId]))!==price)return g();
+  const result=runSmithBatch({unitPrice:price,zeny:wallet.zeny,current:start,target,limit:max,materials:wallet.materials,
     quote:rank=>offer(selected,rank,guard),ore:pb(Ae[selected.itemId])});
   if(!result)return;
   if(result.tries){
    if(result.destroyed){selected.cards=selected.cards.map(()=>null);J5(t,uid)}
    else selected.refine=result.refine;
-   Yo({...wallet,inventory:t.inventory,cards:t.cards});
+   Yo({...wallet,zeny:wallet.zeny-(result.cost??0),inventory:t.inventory,cards:t.cards});
    if(result.destroyed)sd(Tn().map(row=>row.id===a?t:row));
    H.ui(result.refine>start?"bs_refinesuccess":"bs_refinefailed",.6);
   }
-  const why={broken:"裝備已損毀",target:"達成目標",stock:"材料不足",limit:"已完成指定次數",invalid:"無法精煉"};
+  const why={broken:"裝備已損毀",target:"達成目標",stock:"材料不足",zeny:"Zeny 不足",limit:"已完成指定次數",invalid:"無法精煉"};
   n='<div role="status" class="ref-result '+(result.destroyed?'fail':'ok')+'">'+why[result.reason]+' · '+result.tries+' 次，成功 '+result.wins+' 次'+
-    (result.destroyed?'':' · +'+start+' → +'+result.refine)+'<br>'+Object.entries(result.spent).map(([id,num])=>Ns(kt(Number(id)))+' × '+num).join('、')+'</div>';
+    (result.destroyed?'':' · +'+start+' → +'+result.refine)+'<br>'+Object.entries(result.spent).map(([id,num])=>Ns(kt(Number(id)))+' × '+num).join('、')+
+    (result.bought?'<br>自動補購 '+result.bought+' 個 · 花費 '+result.cost.toLocaleString()+' Zeny':'')+'</div>';
   t=st(a);g();
  };
- if(max===1&&offer(item,start).percent===100)return run();
- const warning=guard?"已啟用 +4 起不爆不降，材料不足會停止。":"未啟用保護，失敗可能降級或永久損毀裝備、卡片及寶石。";
- ga(max===1?"精煉一次":"自動精煉",Ns(ea(item))+" → +"+target+"，最多 "+max+" 次。<br>"+warning,"確認精煉",run);
+ if(!auto&&max===1&&offer(item,start).percent===100)return run();
+ const warning=guard?"已啟用 +4 起不爆不降。":"未啟用保護，失敗可能降級或永久損毀裝備、卡片及寶石。";
+ ga(auto?"自動精煉":"精煉一次",Ns(ea(item))+" → +"+target+"，最多 "+max+" 次。<br>"+warning+
+   (auto?"<br>庫存不足時自動購買 "+Ns(kt(pb(Ae[item.itemId])))+"，每個 "+price.toLocaleString()+" Zeny，只補當次缺額，餘額不足即停止。":""),"確認精煉",run);
 }

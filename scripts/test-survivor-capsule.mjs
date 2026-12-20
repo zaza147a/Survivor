@@ -1302,9 +1302,9 @@ test("深層深淵單抽與黯淡冰晶獨立固定掉落",()=>{
 });
 test("新頭獎的 A、B 刃共用一次保底，掉落品不列為轉蛋特殊裝備",()=>{
  for(const t of depthItems){
-  assert.equal(isCapsuleEquipment(t.id),["ring","rune","yorscalp","morocc"].includes(t.series));
+  assert.equal(isCapsuleEquipment(t.id),["ring","rune","yorscalp","morocc","black"].includes(t.series));
   const draw=selections=>capsuleDraw({...wallet,capsuleState:{misses:149}},t.id,1,create,()=>.99,selections).wallet;
-  if((!isCapsuleEquipment(t.id)&&t.series!=="gap")||t.id===510166){assert.throws(draw);continue}
+  if(t.from||t.series==="black"||(!isCapsuleEquipment(t.id)&&t.series!=="gap")||t.id===510166){assert.throws(draw);continue}
   const selections={[t.id]:["str","vit","luk"],510166:["dex","int","agi"]};
   if(t.series==="gap"){
     for(const bad of [[],["str","str","luk"],["str","vit","pow"],["int","dex"]])
@@ -1418,6 +1418,17 @@ test("絕望之神夢羅克兩張獨立使徒卡，不取代本體保底",()=>{
    const rolls=[.9,a,b];
    assert.deepEqual(rollRenewalDrops(m,items,{rng:()=>rolls.shift()??.9}).cards,expected);
  }
+});
+test("普通連通之環只用一顆碎片改造，保留使徒卡，LT 不可重複改造",()=>{
+ const item={uid:"ring",itemId:490088,cards:[27322],safe:true};
+ const w={inventory:[item],capsuleState:{bag:{1001256:2}}};
+ const fx=capsuleGearEffects({},[{slot:"acc1",inst:item}],{});
+ assert.deepEqual([fx.rates.matkRate,fx.affinity.damageClass.all,fx.extra.hpRate],[5,5,15]);
+ assert.throws(()=>capsuleUpgrade({inventory:[item]},"ring",new Set()),/碎片不足/);
+ const out=capsuleUpgrade(w,"ring",new Set());
+ assert.equal(out.capsuleState.bag[1001256],1);
+ assert.deepEqual(out.inventory,[{...item,itemId:490452}]);
+ assert.throws(()=>capsuleUpgrade(out,"ring",new Set()),/無法再提升/);
 });
 test("絕望的連通之環-LT、忠誠僕人、使徒卡及第三槽條件",()=>{
  const fx=(stone,cards=[],servant=false)=>capsuleGearEffects({},[

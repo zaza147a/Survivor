@@ -383,7 +383,7 @@ function survivorAdaptExpedition(base,region,options){
     if(route){
       next.survivorRaid=route;
       next.survivorExpedition.raid=true;
-      next.bosses=route.bosses.map(id=>({id,t:600}));
+      next.bosses=route.bosses.map(id=>({id,t:route.bossOnly?0:600}));
     }
     const map="terrain/"+options.sourceId;
     return {...next,map,start:re.maps.get(map).start};
@@ -403,6 +403,9 @@ function survivorChooseWaveMonster(game,pool){
         rate = confirmed if confirmed is not None else original if original != 100 else raid["defaultRaidDamageTaken"]
         if type(rate) is not int or not 0 <= rate <= 100:
             raise ValueError(f"Invalid raid damage rate for {mid}")
+        if mob.get("BlackFlame"):
+            mob.update(RaidDamageTaken=0.00001, RaidDamageSource="深層測試")
+            continue
         mob["RaidDamageTaken"] = rate
         mob["RaidDamageSource"] = "台服已核實" if confirmed is not None else (
             "資料庫明列，台服未核實" if original != 100 else "暫定，台服未核實")
@@ -501,11 +504,11 @@ function survivorChooseWaveMonster(game,pool){
             AegisName="TW_Capsule_"+key, Slots=item["sockets"], Defense=item["defense"],
             ArmorLevel=item["armorLevel"] or 1, EquipLevelMin=item["level"] or 1,
             Locations={loc: True}, Weight=weight, MagicDefense=mdef,
-            Refineable=item.get("series")=="ring" or item["id"]==490818 or loc in ("Head_Top","Garment","Left_Hand","Shoes","Armor"))
+            Refineable=item.get("series") in ("ring","black") or item["id"]==490818 or loc in ("Head_Top","Garment","Left_Hand","Shoes","Armor"))
     equipment["TW_Capsule_420323"]["Jobs"] = {"Rogue":True}
     for item in frontier:
         row = equipment["TW_Capsule_"+str(item["id"])]
-        if item.get("series") in ("yorscalp","morocc"):continue  # all jobs
+        if item.get("series") in ("yorscalp","morocc","black"):continue  # all jobs
         row["Jobs"] = {{"swordsman":"Swordman","star_gladiator":"StarGladiator","soul_linker":"SoulLinker"}.get(j,j.title()):True for j in item["jobs"]}
         if "subtype" in item:
             row.update(Type="Weapon",SubType=item["subtype"],Attack=item["atk"],MagicAttack=item["matk"],
@@ -589,7 +592,7 @@ function survivorChooseWaveMonster(game,pool){
         source = replace_once(source, 'Ao(t,' + item + ')?"":`<div class="error">${d("Tu job no puede usar este objeto.")}',
                               'Ao(t,' + item + ')?"":`<div class="error">${survivorEquipReason(t,' + item + ')}')
     source = replace_once(source, 'function au(a){return R5(a)}',
-                          'function au(a){const row=survivorOriginalEquipment[a?.id];return a?.id===490818||frontierById[a?.id]?.series==="ring"?"armor":row&&!row.Refineable?null:R5(a)}')
+                          'function au(a){const row=survivorOriginalEquipment[a?.id];return a?.id===490818||["ring","black"].includes(frontierById[a?.id]?.series)?"armor":row&&!row.Refineable?null:R5(a)}')
     source = replace_once(source, 'a.equipped[i]=e,i==="weapon"',
                           'survivorEquipHeadSlots(a,i,n),a.equipped[i]=e,i==="weapon"')
     source = replace_once(source, 'const i=n.inventory.find(r=>r.uid===n.equipped.weapon);n.equipped.shield&&Vo(i&&Ae[i.itemId])&&(delete n.equipped.shield,s=!0)',
@@ -1652,6 +1655,10 @@ const survivorSpecialDrops=[
   [4376,null,513,200],[4389,null,12120,50],["scrap",null,7317,10],["scrap",null,7319,3],["scrap",null,7095,3]
 ];
 function survivorDropMonsterLoot(game,enemy,monster,rng=ge){
+  if(monster.BlackFlame){
+    if(rng()<.01)game.runLoot.push({id:980100+Math.floor(rng()*12),src:enemy.def.id,refine:0});
+    return;
+  }
   if(game.script?.survivorExpedition?.sourceId==="shadow_only"){
     monster=survivorMapLootMonster(monster,"shadow_only");
     const prize=shadowDrop(rng);
@@ -1991,7 +1998,7 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, '}}]);for(const B of document.querySelectorAll("#npc-text .diff [data-speed]"))',
                           '}}]);if(!t)survivorAddExpeditionOptions(e,a.id);for(const B of document.querySelectorAll("#npc-text .diff [data-speed]"))')
     source = replace_once(source, 'if(this.closeAt>=0)return;const n=this.script.waves',
-                          'if(this.closeAt>=0||this.script.survivorExpeditionVersion===1&&this.scriptSecs()>=this.script.runLength)return;const n=this.script.waves')
+                          'if(this.closeAt>=0||this.script.survivorRaid?.bossOnly||this.script.survivorExpeditionVersion===1&&this.scriptSecs()>=this.script.runLength)return;const n=this.script.waves')
     source = replace_once(source, ':this.time>=this.timeUp&&this.meteorRain(e)}}updateFxList',
                           ':this.time>=this.timeUp&&(!this.script.survivorExpeditionVersion||this.nextBoss>=this.script.bosses.length)&&this.meteorRain(e)}}updateFxList')
     source = replace_once(source, "function yg(a){", "function yg(a,meal){")
@@ -2038,6 +2045,9 @@ function survivorRefreshRenewalStats(stats){
     source = replace_once(source, 'onSkillCast(e){var s;', 'onSkillCast(e){var s;if(["heal","potion_pitcher","sanctuary"].includes(e.id)&&this.stats.ext?.renewalLoadout?.regionalProcs?.includes(2743)&&ge()<.10)this.angelicUntil=this.time+3;')
     source = replace_once(source, 'r.upgradeSummary(a.skillMod(e,!1))', 'survivorUpgradeSummary(a,r,a.skillMod(e,!1))')
     source = replace_once(source, 'so.itemText(o,s,n).split(" · ")', 'survivorChestText(a,o,s,n)')
+    source = replace_once(source, 'gainExp(e){this.exp+=', 'gainExp(e){if(this.script.survivorRaid?.bossOnly)return;this.exp+=')
+    source = replace_once(source, 'tryOpenChest(e){', 'tryOpenChest(e){if(this.script.survivorRaid?.bossOnly){e.dead=true;return}')
+    source = replace_once(source, 'get noSummons(){return this.isStory', 'get noSummons(){return this.script.survivorRaid?.bossOnly||this.isStory')
     # Ordinary upgrade chests use the same rate in live and local reward simulation.
     source = replace_once(source, 'f7=.0025,g7=', 'f7=.01,g7=')
     # Recheck an open hand after settings change. A banked chest with no
@@ -3960,7 +3970,7 @@ function survivorRefundAccessoryCards(wallet,roster){
     for item in prizes + lt_gear + shadow_gear:
         slot = capsule_slots.get(item["slot"], "acc")
         base = {"atk":0, "matk":0, "def":item["defense"], "elv":item["level"] or 1}
-        restrictions = {"jobs":item.get("jobs",["rogue"])} if item in shadow_gear and item.get("series") not in ("yorscalp","morocc") else {}
+        restrictions = {"jobs":item.get("jobs",["rogue"])} if item in shadow_gear and item.get("series") not in ("yorscalp","morocc","black") else {}
         if slot == "weapon":
             restrictions["wtype"] = {"1hSword":"검","2hSpear":"양손창","Dagger":"단검","1hSpear":"창","2hSword":"양손검","2hStaff":"롯드","Bow":"활","Book":"책","Katar":"카타르","Knuckle":"너클","Mace":"클럽","Staff":"롯드","1hAxe":"도끼"}[item["subtype"]]
             base.update(atk=item["atk"],matk=item["matk"],wlv=5)
@@ -4510,7 +4520,7 @@ for (const [id, node] of Object.entries(Js)) {
             description.insert(0,"限召喚師系（尚未開放），目前可收藏或出售。")
         elif item_id in (1148,2521,5119,5125,500007):
             description.insert(0,"限初學者系（尚未開放），目前可收藏或出售。")
-        if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or item_id!=490818 and not any(w["id"]==item_id and w.get("series")=="ring" for w in frontier) and "Head_Top" not in row.get("Locations", {}) and any(
+        if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or item_id!=490818 and not any(w["id"]==item_id and w.get("series") in ("ring","black") for w in frontier) and "Head_Top" not in row.get("Locations", {}) and any(
                 row.get("Locations", {}).get(key) for key in ("Head_Mid", "Head_Low", "Both_Accessory", "Right_Accessory", "Left_Accessory")):
             description.append("不可精煉。")
         if item_id==2347:
@@ -4526,7 +4536,9 @@ for (const [id, node] of Object.entries(Js)) {
             gear = next((t for t in frontier if t["id"]==item_id), None)
             if gear and gear.get("series"):
                 description.extend(f"{grade} 階 · {line}" for grade,line in zip("DCBA",gear["grades"]))
-            if gear and gear.get("series")=="glacier":
+            if gear and gear.get("series")=="black":
+                description.append("深層・黑炎王座 · 每隻 MVP 固定 1% 隨機 1 件，不受掉寶加成影響。+0，無品質，不自動販售。全職業。"+("限右飾品，使用星際徽章圖示。" if gear.get("partner") else "使用星雲防具圖示。"))
+            elif gear and gear.get("series")=="glacier":
                 description.append("異界迴廊 · "+("阿奎拉" if "subtype" in gear else "終極拉斯甘德")+"，逐件獨立 20%，不受掉寶加成影響。固定傳說 +0。")
             elif gear and gear.get("series")=="gap":
                 description.append("MVP 轉蛋 · 固定傳說，抽取前自選 3 種不同素質各 +5，取得後自動上鎖。"+("暗殺秘刃 A、B 成對取得，分別選擇詞條。" if int(item_id) in (510165,510166) else ""))
@@ -5100,6 +5112,9 @@ def main():
     source = replace_section(source,'return t&&n.gs<t.gsMin&&o.push(', 't!=null&&t.jobLvMin&&', 'return ')
     source = replace_section(source,'const i=xn(s.id)>=Oi?Eu(s.gsMin,Cu(e.diff))', 'n.jobOk||o.push(', 'return ')
     source = replace_once(source,'Checks: {list} (Gearscore {need})','挑戰條件 {list}')
+    source = replace_once(source, 'badge:Ue[a.quality].name,name:ea(t)', 'badge:Ue[a.quality]?.name??"無品質",name:ea(t)')
+    for key in ("s", "f"):
+        source = replace_once(source, f"Ue[{key}.quality].name", f'(Ue[{key}.quality]?.name??"無品質")')
     bundle.write_text(source, encoding="utf-8")
     subprocess.run(["node", str(ROOT / "scripts/prepare-skill-fx.mjs"), str(output / "assets")], check=True)
     # GitHub runners do not guarantee Pillow. Isolate the wheel from the

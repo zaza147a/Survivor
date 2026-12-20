@@ -54,7 +54,10 @@ function monster(id){
     if(!row.actions.length)row.actions.push("僅普攻（技能資料待補）");
     if(m.Id===20520)row.actions.push("地震術（編號 750 待核對，未開放）");
   }
-  if(m.ProvisionalStats){
+  if(m.BlackFlame){
+    row.black=true;
+    for(let i=0;i<12;i++)row.drops.push({type:"gear",key:980100+i,rate:100/12});
+  }else if(m.ProvisionalStats){
     row.requiredCri=m.RequiredCri;
     row.provisionalStats=m.ProvisionalStats;
   }
@@ -89,7 +92,7 @@ for(const id of [4480, 4494, 27210, 300200]){
 const frontier=JSON.parse(readFileSync(new URL("./survivor-frontier.json",import.meta.url)));
 for(const w of [...frontier,...JSON.parse(readFileSync(new URL("./survivor-depth-gear.json",import.meta.url)))]){
   const info=manifest.items[w.id],entry=q.Ae[w.id];
-  gear[w.id]={name:w.name,slot:slots[entry.slot],sockets:w.sockets,gearLevel:q.survivorGearLabel(q.survivorGearCode(entry)),desc:info.description,image:"assets/"+info.art,weaponType:weaponTypes[w.subtype],gradable:w.series!=="morocc",capsule:w.slot==="頭上"||["gap","ring","morocc"].includes(w.series),frontierFrom:w.fromId};
+  gear[w.id]={name:w.name,slot:slots[entry.slot],sockets:w.sockets,gearLevel:q.survivorGearLabel(q.survivorGearCode(entry)),desc:info.description,image:"assets/"+info.art,weaponType:weaponTypes[w.subtype],gradable:w.series!=="morocc",from:w.from,capsule:!w.from&&(w.slot==="頭上"||["gap","ring","morocc"].includes(w.series)),frontierFrom:w.fromId};
 }
 for(const [id,w] of Object.entries(q.survivorMineWeapons)){
   const info=manifest.items[id],entry=q.Ae[id];
@@ -209,7 +212,7 @@ for(const [id,recipe] of Object.entries(enchantDB.targets)){
       if(!stones[key]){
         const groups=new Map();
         if(!entry.detail)for(const [path,value,grade=0,condition,step] of entry.effects){
-          const conditionText=condition==="refine"?"精煉每 +"+step:condition==="min"?"精煉 +"+step+" 以上":
+          const conditionText=condition==="brooch"?"搭配"+enchantDB.items[step].name:condition==="refine"?"精煉每 +"+step:condition==="min"?"精煉 +"+step+" 以上":
             condition==="grade"?"每一階":condition&&!["stone","trio"].includes(condition)?condition+" 每 "+step+" 點":"";
           const label=enchantText({effects:[[path,value,0,conditionText?null:condition,step]]});
           if(!label)continue;

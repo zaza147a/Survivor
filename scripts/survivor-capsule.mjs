@@ -14,7 +14,7 @@ const frontierSkills={
   windhawk:["WH_GALESTORM","WH_CRESCIVE_BOLT"],
   sky_emperor:["SKE_SKY_SUN","SKE_SUNSET_BLAST"]
 };
-const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune","yorscalp","morocc"].includes(t.series)&&t.id!==510166)];
+const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune","yorscalp","morocc"].includes(t.series)&&!t.from&&t.id!==510166)];
 // MVP capsule rewards are account-wide. Roll a complete batch before committing it.
 export const capsuleSupplies = Object.freeze({
   exp:"提要經驗值倍增書", drop:"掉寶率倍增糖", gum:"超黏掉寶率倍增糖", power:"戰鬥藥", life:"小型生命水"
@@ -168,7 +168,7 @@ export function capsuleCardsAllowSlot(item,slot){
   return !item.cards?.some(id=>capsuleCardSide(id)&&capsuleCardSide(id)!==slot);
 }
 export function capsuleSlotAllowed(def,slot){
-  if(def.id===491101)return slot==="acc2";
+  if(def.id===491101||frontierById[def.id]?.series==="black"&&frontierById[def.id].partner)return slot==="acc2";
   if(def.id===490097||def.id===490818)return slot==="acc1";
   return true;
 }
@@ -346,7 +346,9 @@ export function capsuleGearEffects(character,equipped,traits){
       const crown=gear.crown,paired=has(crown),full=paired&&A&&grade(crown)===4;
       const sum=full?r+ref(crown):0;
       const result={flat,rates,affinity,stats,special,extra,traits};
-      for(const [path,value,minimum,condition,step] of gear.effects??[]){
+      const blackPair=gear.series==="black"&&gear.partner&&has(gear.partner);
+      if(blackPair)group(gear.magic?"magicDamageRace":"damageRace",r+ref(gear.partner)+(A&&grade(gear.partner)===4?15:0));
+      for(const [path,value,minimum,condition,step] of blackPair?[...gear.effects,...gear.pair]:gear.effects??[]){
         if(g<minimum)continue;
         const count=condition==="refine"?floor(r/step):condition==="min"?Number(r>=step):condition==="crown"?Number(paired):1;
         if(!count)continue;
@@ -1446,6 +1448,7 @@ export function capsuleGearEffects(character,equipped,traits){
   if(Object.values(procs).some(Boolean))extra.procs=procs;
   const result=enchantApply(character,equipped,{flat,rates,stats,special,extra,affinity});
   if(card(27322)&&card(27323))add(extra,"hpRate",5);
+  if(has(490088)&&card(27322))add(extra,"hpRate",15);
   if(has(490452)){
     for(const cid of [27322,27323])if(card(cid)){add(extra,"hpRate",15);atk(50)}
     const stone=extra.morocc??{};
@@ -1741,8 +1744,9 @@ function capsulePlan(item,design,grading=false){
     return target?{target,design:target.plan,label:"改造為 "+target.name+" · "+target.material+" × 1"}:null;
   }
   if(design!=null)return null;
-  const target=ltGear.find(g=>g.from===item.itemId);
+  const target=ltGear.find(g=>g.from===item.itemId)??depthGear.find(g=>g.from&&g.from===item.itemId);
   if(target)return {target,label:"改造為 "+target.name+" · "+target.slot+" · Lv."+target.level+" · 1 顆伊美樂心臟能量碎片"};
+  if(frontierById[item.itemId]?.series==="morocc")return null;
   const index=capsuleGrades.indexOf(item.equipmentGrade??"");
   if(index<0||index===4||!((typeof survivorMineWeapons!=="undefined"&&survivorMineWeapons[item.itemId]?.gradable)||frontierById[item.itemId]||[470290,470291].includes(item.itemId)||ltGear.some(g=>g.id===item.itemId&&g.gradable&&g.armorLevel===2)))return null;
   return {cost:capsuleCosts[index],grade:capsuleGrades[index+1],label:"升至 "+capsuleGrades[index+1]+" 階 · "+capsuleCosts[index].toLocaleString()+" Zeny"};

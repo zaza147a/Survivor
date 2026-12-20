@@ -71,7 +71,8 @@ export function enchantApply(character,equipped,result){
     for(const [index] of enchantSlots(inst).entries()){
       for(const [key,value,minGrade=0,condition,step] of enchantEntry(inst,index)?.effects??[]){
         if(grade<minGrade)continue;
-        const count=condition==="stone"?Number(enchantSlots(inst).some((_,j)=>inst.enchantments[j]===step&&enchantEntry(inst,j))):
+        const count=condition==="brooch"?Number(equipped.some(({inst:armor})=>armor.enchantments?.[2]===step&&enchantEntry(armor,2))):
+          condition==="stone"?Number(enchantSlots(inst).some((_,j)=>inst.enchantments[j]===step&&enchantEntry(inst,j))):
           condition==="trio"?Number([312157,312188].every(id=>equipped.some(({inst:other})=>other.enchantments?.[2]===id&&enchantEntry(other,2)))):
           !condition?1:condition==="min"?Number(refine>=step):condition==="grade"?grade:
           Math.floor((condition==="refine"?refine:condition.split("+").reduce((sum,k)=>sum+(character.traits?.[k]??0),0))/step);
@@ -101,8 +102,8 @@ export function enchantText(entry){
     const [,k,sub]=path.split(".");
     if(k==="procs")continue;
     if(k==="cooldowns"){parts.push("技能冷卻 "+value/1000+" 秒");continue}
-    const label=k==="skills"?"技能傷害%":(enchantLabels[sub]??"")+(enchantLabels[k]??k.toUpperCase());
-    const prefix=(g?"DCBA"[g-1]+"階以上 ":"")+(!condition?"":condition==="grade"?"每階 ":condition==="min"?"精煉 +"+step+" 以上 ":condition==="refine"?"精煉每 +"+step+" ":condition+" 每 "+step+" ");
+    const label=k==="magicAttackElement"&&sub!=="all"?({neutral:"無",fire:"火",water:"水",wind:"風",earth:"地",dark:"暗",holy:"聖",poison:"毒",ghost:"念",undead:"不死"}[sub]+"屬性魔傷%"):k==="skills"?"技能傷害%":(enchantLabels[sub]??"")+(enchantLabels[k]??k.toUpperCase());
+    const prefix=(g?"DCBA"[g-1]+"階以上 ":"")+(!condition?"":condition==="brooch"?"搭配"+enchantDB.items[step].name+" ":condition==="grade"?"每階 ":condition==="min"?"精煉 +"+step+" 以上 ":condition==="refine"?"精煉每 +"+step+" ":condition+" 每 "+step+" ");
     const line=prefix+label.replace("%","")+(["fixed","cast","delay"].includes(k)?" −":" +")+value+(label.endsWith("%")?"%":"");
     if(k!=="skills"||!parts.includes(line))parts.push(line);
   }

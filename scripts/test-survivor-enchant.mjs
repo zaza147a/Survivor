@@ -4,6 +4,28 @@ import book from "./survivor-enchants.json" with {type:"json"};
 import {enchantChance,enchantChange,enchantOptions,enchantSlots,enchantText,enchantApply} from "./survivor-enchant.mjs";
 import {capsuleProcStats,capsuleUpgrade,capsuleGearEffects,capsuleResistance,capsuleTimeProc,capsuleLifeTick} from "./survivor-capsule.mjs";
 
+test("黑炎六套雙 A 階、精煉合計、附魔材料及胸針連動",()=>{
+  for(let i=0;i<6;i++){
+    const pair=[0,6].map(k=>({slot:k?"acc2":"armor",inst:{itemId:980100+i+k,equipmentGrade:"A",refine:12}}));
+    const fx=()=>capsuleGearEffects({},pair,{});
+    const key=i>=4?"magicDamageRace":"damageRace";
+    assert.equal(fx().affinity[key].all,39);
+    assert.equal(fx().extra[i>=4?"matk":"atk"],[288,288,55,240,276,276][i]);
+    pair[0].inst.equipmentGrade="B";
+    assert.equal(fx().affinity[key].all,24);
+    for(const {inst} of pair){
+      inst.refine=0;
+      for(const slot of enchantSlots(inst))assert.ok(slot.length&&slot.every(row=>row[0]===980099));
+    }
+    assert.equal(fx().affinity[key]?.all??0,0);
+    const [armor,ring]=pair.map(row=>row.inst);
+    ring.enchantments=[4863,982104];
+    armor.enchantments=[4700,981000,982004];
+    assert.equal(enchantApply({},pair,{}).affinity.damageClass.all,15);
+    armor.enchantments[2]=982003;
+    assert.equal(enchantApply({},pair,{}).affinity?.damageClass?.all??0,0);
+  }
+});
 test("一般附魔各級機率、失敗僅扣材料",()=>{
   for(const [max,expected] of [[1,[100]],[2,[100,50]],[4,[100,50,30,20]],[3,[100,50,30]],[5,[100,70,50,30,20]],[7,[100,100,70,70,50,30,20]],[10,[100,100,100,100,100,70,70,50,30,20]],[20,[...Array(10).fill(100),70,70,70,50,50,50,30,30,20,20]]])
     assert.deepEqual(Array.from({length:max},(_,i)=>enchantChance(i+1,max)),expected);
@@ -79,14 +101,14 @@ test("material, slot order, single step, clearing one slot and validation",()=>{
   assert.ok(!gear.enchantments);
 });
 test("all supported slots have viable paths with consistent material and no skipped tiers",()=>{
-  assert.equal(Object.keys(book.targets).length,166);
+  assert.equal(Object.keys(book.targets).length,178);
   for(const itemId of Object.keys(book.targets)){
     const item={itemId:Number(itemId)};
     for(const [index,slot] of enchantSlots(item).entries()){
       assert.ok(enchantOptions(item,index).some(o=>o.effects.length),itemId);
       const seen=new Set();
       for(const [mat,...ids] of slot){
-        assert.ok([6607,6671,6752,6423,1000397].includes(mat));
+        assert.ok([6607,6671,6752,6423,1000397,980099].includes(mat));
         for(const [j,id] of ids.entries()){
           assert.ok(!seen.has(id),itemId+" duplicate "+id);seen.add(id);
           const entry=book.items[id];

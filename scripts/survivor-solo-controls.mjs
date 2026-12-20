@@ -60,6 +60,7 @@ function normalizeExpeditions(value) {
         ? [[stage,{sourceId:plan.sourceId,finalId:plan.finalId}]] : []));
     const potions=Object.fromEntries(Object.entries(record(row.potions)?row.potions:{}).filter(([key,n])=>validId(key)&&[645,656,657].includes(n)));
     return [id,{maps,...(Number.isSafeInteger(row.meal)&&row.meal>0?{meal:row.meal}:{}),...(Object.keys(potions).length?{potions}:{}),stage:validId(row.stage)?row.stage:"",
+      ...(["neutral","fire","water","wind","earth","holy","dark","ghost","poison"].includes(row.arrow)?{arrow:row.arrow}:{}),
       converter:["fire","water","earth","wind"].includes(row.converter)?row.converter:""}];
   }));
 }
@@ -630,7 +631,7 @@ export function keepByAffix(item,rule){
 }
 import {baseGear as capsuleCatalog,ltGear} from "./survivor-tw-gacha.mjs";
 const capsuleGearIds=new Set([...capsuleCatalog.map(g=>g.id),...ltGear.map(g=>g.id),400975,400976,400978,400979,400980,400981,400984,400985,400989,
-  490452,400723,400724,400529,400530,400532,400533,400534,400535,400538,400539,400543,490905,490958,490959,490960,490964,490965,490974,491015,491055]);
+  ...Array.from({length:12},(_,i)=>980100+i),490088,490452,400723,400724,400529,400530,400532,400533,400534,400535,400538,400539,400543,490905,490958,490959,490960,490964,490965,490974,491015,491055]);
 export function isCapsuleEquipment(id){return capsuleGearIds.has(Number(id))}
 
 export function autoSellRunLoot(loot,limit,priceOf,balance=0,rule){

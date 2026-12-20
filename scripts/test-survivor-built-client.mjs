@@ -1171,7 +1171,7 @@ for (const id of ["flaming_petals", "ro_nj_hyousensou"]) {
     const targets=new Map(Object.entries(q.survivorMonsterMapping).map(([id,num])=>[String(num),id]));
     const high=Object.entries(q.survivorMonsterCatalog).filter(([,m])=>m.Level>=200);
     assert.ok(high.some(([,m])=>m.Modes?.Mvp)&&high.some(([,m])=>!m.Modes?.Mvp));
-    const originalMvp={21301:[205,368],20934:[278,367],20928:[271,470],20943:[273,539],20893:[430,400],20892:[445,288]};
+    const originalMvp={21555:[500,500],21579:[500,500],21571:[500,500],21563:[500,500],21935:[670,524],21927:[724,568],21943:[900,712],21301:[205,368],20934:[278,367],20928:[271,470],20943:[273,539],20893:[430,400],20892:[445,288]};
     assert.equal(high.filter(([,m])=>m.ResistanceLinear).length,29);
     for(const [num,m] of high){
       if(m.Modes?.Mvp){
@@ -3536,7 +3536,7 @@ function verifyRunPaceAndEnemySwings(){
  const trial=make();
  try{
    const items={},pool=q.towerPool(),seen=new Set();
-   const expected=new Set([...Object.values(JSON.parse(readFileSync(new URL("./survivor-mvp-locations.json",import.meta.url)))).flat(),...q.survivorRaids.flatMap(r=>r.bosses)]);
+   const expected=new Set([...Object.values(JSON.parse(readFileSync(new URL("./survivor-mvp-locations.json",import.meta.url)))).flat(),...q.survivorRaids.filter(r=>!r.bossOnly).flatMap(r=>r.bosses)]);
    assert.deepEqual(new Set(pool),expected);
    assert.deepEqual(q.towerPool(),pool);
    assert.equal(pool[4],"orc_hero");
@@ -4079,7 +4079,7 @@ function verifyOrdinaryActions(){
         }finally{q.survivorMobRules[id]=rows}
       }
     }
-    const expectedTemplates=[21531,21533,21537,21950,21955,21980,21981,21982,21996,22363,22364,22370,22371,22404,22686,22697,22698,22705,22711];
+    const expectedTemplates=[21531,21533,21537,21555,21563,21571,21579,21927,21935,21943,21950,21955,21980,21981,21982,21996,22363,22364,22370,22371,22404,22686,22697,22698,22705,22711];
     const model=q.survivorMvpRows[20891].filter(r=>!r.policy.startsWith("disabled"));
     assert.ok(model.length);
     assert.deepEqual(Object.keys(q.survivorMvpRows).filter(k=>q.survivorMvpRows[k].some(r=>r.templateMob)).map(Number),expectedTemplates);
@@ -4910,9 +4910,16 @@ function verifyExpeditionFinales() {
           assert.equal(g.script.survivorRaid.name,route.name);
           for(const id of route.bosses)assert.ok(manifest.sprites[id]&&wiki.mobs[id].capsule,id);
           g.god=true;
-          g.time=599.99;g.spawn(0);
-          assert.equal(g.bosses.length,0);
-          g.time=600;
+          if(route.bossOnly){
+            assert.equal(route.bosses.length,7);
+            const level=g.level,exp=g.exp;
+            g.gainExp(999999);
+            assert.equal(g.level,level);assert.equal(g.exp,exp);
+          }else{
+            g.time=599.99;g.spawn(0);
+            assert.equal(g.bosses.length,0);
+            g.time=600;
+          }
           for(const [i,id] of route.bosses.entries()){
             g.spawn(0);g.spawn(0);
             assert.deepEqual(g.bosses.map(b=>b.def.id),[id],id);
@@ -4926,11 +4933,23 @@ function verifyExpeditionFinales() {
             // A headless run has no player to accept the level-up or chest dialog.
             if(["levelup","reveal"].includes(g.state))g.state="playing";
             const target=g.bosses[0];
-            assert.match(wiki.mobs[id].raidReduction,/革新減傷 90%.*台服未核實/);
-            checkDamage(g,target,1000);
+            assert.match(wiki.mobs[id].raidReduction,route.bossOnly?/革新減傷 99[.]99999%/:/革新減傷 90%.*台服未核實/);
+            if(route.bossOnly){
+              assert.equal(q.survivorRaidDamage(target,100000000,g),10);
+              assert.ok(g.enemies.every(m=>m.dead||m.def.boss==="mvp"));
+              const probe={stats:{ext:{runDrop:500}},runLoot:[]},mob=q.survivorMonsterCatalog[q.survivorMonsterMapping[id]];
+              q.survivorDropMonsterLoot(probe,target,mob,()=>.01);
+              assert.equal(probe.runLoot.length,0);
+              for(let j=0;j<12;j++){
+                const rolls=[.00999,(j+.5)/12];
+                q.survivorDropMonsterLoot(probe,target,mob,()=>rolls.shift());
+                assert.deepEqual(probe.runLoot[j],{id:980100+j,src:id,refine:0});
+              }
+            }
+            checkDamage(g,target,route.bossOnly?1:1000);
             assert.equal(q.survivorRaidDamage(target,0),0);
             assert.equal(q.survivorRaidDamage({def:{id:"golden_thief_bug"}},10009),10009);
-            for(const [src,raw,expected] of [[g.basicAttack,10009,1000],["firebolt",99,9],["bash",1,1]]){
+            for(const [src,raw,expected] of [[g.basicAttack,10009,route.bossOnly?1:1000],["firebolt",99,route.bossOnly?1:9],["bash",1,1]]){
               const hp=target.hp,dealt=g.mvpDealt;
               g.damageEnemy(target,raw,{src,element:"neutral",final:true});
               assert.equal(hp-target.hp,expected,id+" "+src);
@@ -4975,6 +4994,12 @@ function verifyExpeditionFinales() {
             assert.equal(settle({...old,mvps:first.slice(1)}).raidMaterials,undefined);
           }
           const pool=q.survivorRaidCardPool(route);
+          if(route.bossOnly){
+            assert.deepEqual(pool,[]);
+            assert.deepEqual(paid.raidMaterials,{[route.material]:1});
+            assert.equal(q.survivorOfflineRun(t,{},()=>0).loot.length,7);
+            verifiedRaids.add(route.name);continue;
+          }
           const captainCards=Array.from({length:18},(_,i)=>300585+i);
           for(const id of [300532,300533,...captainCards])assert.equal(pool.includes(id),route.name==="海洋迷宮");
           assert.equal(pool.length,wiki.routes.find(r=>r.name===route.name).bosses.length+(route.bosses.includes("raid_3097")?2:0)+(route.name==="海洋迷宮"?captainCards.length:0)+(route.bosses.includes("raid_2564")?1:route.bosses.includes("raid_20994")?-1:0));
@@ -5156,7 +5181,7 @@ function verifyExpeditionFinales() {
       else q.re.maps.delete(mapName);
     }
   }
-  assert.equal(verifiedRaids.size,5);
+  assert.equal(verifiedRaids.size,6);
   console.log("RAID_CLEARS_OK",...verifiedRaids);
   assert.deepEqual(seenMvps,mvpMaps);
   assert.deepEqual(audited,new Set(Object.values(mvpMaps).flat().map(id=>q.survivorMonsterMapping[id])));

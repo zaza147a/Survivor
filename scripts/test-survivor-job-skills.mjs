@@ -1091,6 +1091,15 @@ test("R smith rates, protected costs, failure and hard batch caps",()=>{
  assert.deepEqual(batch(),{refine:4,tries:100,wins:0,spent:{984:200},destroyed:false,reason:"limit"});
  assert.equal(batch({limit:101}),null);assert.equal(batch({limit:0}),null);
  assert.equal(batch({target:21}),null);assert.equal(batch({limit:1.1}),null);
+ const partial={984:1};
+ const buy=batch({materials:partial,unitPrice:350,zeny:1049});
+ assert.deepEqual([buy.tries,buy.cost,buy.bought,buy.reason,partial],[1,350,1,"zeny",{}]);
+ const short={984:1};
+ assert.equal(batch({materials:short,unitPrice:350,zeny:349}).tries,0);
+ assert.equal(short[984],1);
+ const exact=batch({materials:{984:2},unitPrice:350,zeny:1050,rng:()=>0,target:6});
+ assert.deepEqual([exact.refine,exact.cost,exact.bought,exact.reason],[6,1050,3,"target"]);
+ assert.equal(batch({materials:{},unitPrice:350,zeny:700,limit:1}).cost,700);
  const scarce={984:3,1011:999};
  assert.equal(batch({materials:scarce}).tries,1);assert.deepEqual(scarce,{984:1,1011:999});
  assert.deepEqual(batch({rng:()=>0}),{refine:20,tries:16,wins:16,spent:{984:152},destroyed:false,reason:"target"});

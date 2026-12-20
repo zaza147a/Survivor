@@ -16,7 +16,7 @@ function towerReduction(floor){
   return "99"+(decimal?"."+decimal:"")+"%";
 }
 function towerPool(){
-  const ids=new Set(survivorRaids.flatMap(route=>route.bosses));
+  const ids=new Set(survivorRaids.filter(route=>!route.bossOnly).flatMap(route=>route.bosses));
   for(const region of new Set(survivorRegionCandidates.map(row=>row.region)))
     for(const map of survivorReadyMaps(region))
       for(const row of sourceMapFinalCandidates(map))if(row.kind==="mvp")ids.add(row.id);
