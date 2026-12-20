@@ -4096,7 +4096,21 @@
       "Ai": 21
     },
     "21531": {
-      "GlacierGear": [600030,610041,630019,640034,700059,500054,510075,520021,530034,540056,550089,560037,590047],
+      "GlacierGear": [
+        600030,
+        610041,
+        630019,
+        640034,
+        700059,
+        500054,
+        510075,
+        520021,
+        530034,
+        540056,
+        550089,
+        560037,
+        590047
+      ],
       "Id": 21531,
       "Level": 210,
       "Hp": 500000000,
@@ -4188,7 +4202,14 @@
       "Source": "https://www.divine-pride.net/database/monster/21531"
     },
     "21981": {
-      "GlacierGear": [450270,450271,470197,470198,480283,480284],
+      "GlacierGear": [
+        450270,
+        450271,
+        470197,
+        470198,
+        480283,
+        480284
+      ],
       "Id": 21981,
       "Level": 215,
       "Hp": 1000000000,
@@ -4737,6 +4758,114 @@
           "Item": "Cap_Of_G_Ship_Card",
           "Rate": 1,
           "StealProtected": true
+        },
+        {
+          "Item": "aegis_300585",
+          "Rate": 500,
+          "StealProtected": true,
+          "Yorscalp": true
+        },
+        {
+          "Item": "aegis_300586",
+          "Rate": 500,
+          "StealProtected": true,
+          "Yorscalp": true
+        },
+        {
+          "Item": "aegis_300587",
+          "Rate": 500,
+          "StealProtected": true,
+          "Yorscalp": true
+        },
+        {
+          "Item": "aegis_300588",
+          "Rate": 500,
+          "StealProtected": true,
+          "Yorscalp": true
+        },
+        {
+          "Item": "aegis_300589",
+          "Rate": 500,
+          "StealProtected": true,
+          "Yorscalp": true
+        },
+        {
+          "Item": "aegis_300590",
+          "Rate": 500,
+          "StealProtected": true,
+          "Yorscalp": true
+        },
+        {
+          "Item": "aegis_300591",
+          "Rate": 500,
+          "StealProtected": true,
+          "Yorscalp": true
+        },
+        {
+          "Item": "aegis_300592",
+          "Rate": 500,
+          "StealProtected": true,
+          "Yorscalp": true
+        },
+        {
+          "Item": "aegis_300593",
+          "Rate": 500,
+          "StealProtected": true,
+          "Yorscalp": true
+        },
+        {
+          "Item": "aegis_300594",
+          "Rate": 500,
+          "StealProtected": true,
+          "Yorscalp": true
+        },
+        {
+          "Item": "aegis_300595",
+          "Rate": 500,
+          "StealProtected": true,
+          "Yorscalp": true
+        },
+        {
+          "Item": "aegis_300596",
+          "Rate": 500,
+          "StealProtected": true,
+          "Yorscalp": true
+        },
+        {
+          "Item": "aegis_300597",
+          "Rate": 500,
+          "StealProtected": true,
+          "Yorscalp": true
+        },
+        {
+          "Item": "aegis_300598",
+          "Rate": 500,
+          "StealProtected": true,
+          "Yorscalp": true
+        },
+        {
+          "Item": "aegis_300599",
+          "Rate": 500,
+          "StealProtected": true,
+          "Yorscalp": true
+        },
+        {
+          "Item": "aegis_300600",
+          "Rate": 500,
+          "StealProtected": true,
+          "Yorscalp": true
+        },
+        {
+          "Item": "aegis_300601",
+          "Rate": 500,
+          "StealProtected": true,
+          "Yorscalp": true
+        },
+        {
+          "Item": "aegis_300602",
+          "Rate": 500,
+          "StealProtected": true,
+          "Yorscalp": true
         }
       ],
       "MvpDrops": [],

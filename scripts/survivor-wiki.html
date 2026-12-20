@@ -84,6 +84,16 @@ article,.hero>div,.tile>div,#results a>div{min-width:0;overflow-wrap:anywhere}
 #stone-search{width:100%;margin-top:12px}
 @media(max-width:760px){.filters:has(#facets:not(:empty)) select{grid-column:1/-1}#results:has(.pick){max-height:185px}.recipe section{grid-template-columns:1fr}.recipe summary{font-size:14px}.path a{padding:5px 7px}}
 @media(max-width:760px){nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}nav a{font-size:13px;text-align:center;padding:7px 0}.recipe summary small{white-space:normal}}
+#paths .recipe section{padding:16px;align-items:center;gap:10px}
+.recipe section>small{font-variant-numeric:tabular-nums;background:#e8f4fc;border-radius:6px;padding:4px 9px;justify-self:start}
+.effect-list{grid-column:1/-1;margin:0;font-size:14px;line-height:1.6}
+.effect-list>div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid #edf1f8}
+.effect-list dt{color:#395780;font-weight:700}
+.effect-list dd{margin:0;display:flex;gap:3px 14px;flex-wrap:wrap}
+.effect-list em{color:#6b527f;font-style:normal;font-weight:600}
+.effect-list span{display:inline-block}
+.effect-list .condition{color:#476382;font-weight:600;margin-bottom:6px}
+@media(max-width:760px){#paths .recipe section{padding:12px;gap:6px}.effect-list>div{grid-template-columns:60px minmax(0,1fr)}.effect-list dd{gap:2px 10px}.effect-list em{width:100%}}
 </style>
 </head>
 <body>
@@ -220,6 +230,16 @@ function enchantPage(r){
  '<div class="slot-tabs" role="group" aria-label="附魔槽位">'+db.recipes[r.recipe].map((s,i)=>'<button type="button" data-slot="'+i+'">第 '+(i+1)+' 槽</button>').join('')+'</div>'+
  '<div id="mat"></div><input type="search" id="stone-search" placeholder="搜尋這件裝備的附魔或效果" aria-label="搜尋附魔效果"><div id="paths"></div>';
 }
+function enchantLayout(stone){
+ const rows=stone.rows;
+ if(!rows.length)return '<p>'+esc(stone.text).replace(/。(?=.)/g,'。<br>')+'</p>';
+ const shared=rows[0][1]&&rows.every(row=>row[1]===rows[0][1])?rows[0][1]:'';
+ const graded=rows.some(row=>row[0]);
+ return (shared||graded?'<p class="condition">'+[shared,graded?'各階效果累加':''].filter(Boolean).map(esc).join(' · ')+'</p>':'')+
+ '<dl class="effect-list">'+rows.map(([g,c,labels])=>'<div><dt>'+(g?'DCBA'[g-1]+' 階追加':graded||shared||!c?'基礎':'條件')+'</dt><dd>'+
+ (c&&!shared?'<em>'+esc(c)+'</em>':'')+labels.map(x=>'<span>'+esc(x)+'</span>').join('')+'</dd></div>').join('')+'</dl>'+
+ (stone.note?'<p>'+esc(stone.note)+'</p>':'');
+}
 function showEnchants(r){
  const slots=db.recipes[r.recipe],search=$('#stone-search');
  const match=(path,q)=>path.slice(1).some(([key])=>[key,db.stones[key].name,db.stones[key].text].join(' ').toLowerCase().includes(q));
@@ -238,7 +258,7 @@ function showEnchants(r){
      return '<details class="recipe"'+(n===0?' open':'')+'><summary>'+esc(first.name)+'<small>'+(!first.active?'未開放':levels.length===1?'單級':'最高 '+esc(last.name))+'</small></summary>'+
      levels.map(([key,chance,limit])=>{
        const stone=db.stones[key];
-       return '<section><b>'+esc(stone.name)+'</b><small>'+(!stone.active?'未開放':chance===100?'100% 必成':chance+'% · 第 '+limit+' 次必成')+'</small><p>'+esc(stone.text)+'</p></section>';
+       return '<section><b>'+esc(stone.name)+'</b><small>'+(!stone.active?'未開放':chance===100?'100% 必成':chance+'% · 第 '+limit+' 次必成')+'</small>'+enchantLayout(stone)+'</section>';
      }).join('')+'</details>';
    }).join('')||note('這一槽沒有符合的附魔。');
  }

@@ -14,7 +14,7 @@ const frontierSkills={
   windhawk:["WH_GALESTORM","WH_CRESCIVE_BOLT"],
   sky_emperor:["SKE_SKY_SUN","SKE_SUNSET_BLAST"]
 };
-const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune"].includes(t.series)&&t.id!==510166)];
+const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune","yorscalp"].includes(t.series)&&t.id!==510166)];
 // MVP capsule rewards are account-wide. Roll a complete batch before committing it.
 export const capsuleSupplies = Object.freeze({
   exp:"提要經驗值倍增書", drop:"掉寶率倍增糖", gum:"超黏掉寶率倍增糖", power:"戰鬥藥", life:"小型生命水"
@@ -522,6 +522,14 @@ export function capsuleGearEffects(character,equipped,traits){
       }
     }
     const fifth=typeof survivorOriginalEquipment!=="undefined"&&survivorOriginalEquipment[id]?.WeaponLevel===5;
+    if(slot==="weapon"||slot==="shield"&&frontierById[id]?.subtype){
+      for(const cid of cards??[]){
+        for(const crownId of [400723,400724]){
+          const list=frontierById[crownId].cardSkills[cid];
+          if(list?.length)skill(list.join(" "),r+(grade(crownId)===4&&ref(crownId)>=10?12*ref(crownId):0));
+        }
+      }
+    }
     for(const cid of cards??[])switch(cid){
       case 300372:
         group("resistElement",15+(card(300369)&&once(cid)?5:0),"neutral");magic(3*r,"ghost");break;
@@ -1456,6 +1464,11 @@ export function capsuleOnHit(game,hit,damage,random){
   const weapon=hit.survivorAttackKind==="weapon"||(!hit.survivorAttackKind&&hit.src===game.basicAttack&&!hit.part);
   const magic=hit.survivorAttackKind==="magic";
   let refresh=capsuleTimeProc(game,fx.timeEnchant,false,weapon,magic,random);
+  const warrant=weapon?"arbiter":magic?"bailiff":null;
+  if(warrant&&fx[warrant]&&random()<.05){
+    (game.capsuleUntil??={})[warrant]=game.time+10;
+    refresh=true;
+  }
   for(const [id,type,chance,seconds] of fx.mineProcs??[]){
     if((type==="both"?weapon||magic:type==="weapon"?weapon:magic)&&random()<chance){
       (game.capsuleUntil??={})["mine"+id]=game.time+seconds;
@@ -1568,6 +1581,13 @@ export function capsuleProcStats(game,stats,traitFn){
         capsuleMerge(rates,bow?{criticalDamage:4*n}:{rangedDamage:5*n});
         break;
       }
+    }
+  }
+  for(const [proc,prefix] of [["arbiter","damage"],["bailiff","magicDamage"]]){
+    if(!active(proc))continue;
+    for(const type of ["Race","Size","Element","Class"]){
+      const key=prefix+type;
+      affinity[key]={...affinity[key],all:(affinity[key]?.all??0)+20};
     }
   }
   if(active("kronos"))rates.matkRate=(rates.matkRate??0)+12;
@@ -1936,7 +1956,7 @@ function capsuleTown(){
     el("[data-picked]").textContent=picked?"已選頭獎 · "+picked.name:"尚未選擇頭獎";
     if(picked){
       const copy=node("div");
-      copy.append(node("strong",picked.name),node("small",meta(picked)),node("small",picked.upper?upperNames[picked.upper]:picked.jobs));
+      copy.append(node("strong",picked.name),node("small",meta(picked)),node("small",picked.upper?upperNames[picked.upper]:picked.series==="yorscalp"?"全職業":picked.jobs));
       const preview=icon(picked.id);
       preview.querySelector("img").src="assets/capsule/"+picked.id+"_art.png";
       head.append(preview,copy);

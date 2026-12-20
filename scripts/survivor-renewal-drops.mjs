@@ -13,7 +13,7 @@ export function rollRenewalEquipmentQuality(rng=Math.random){
 
 // Resolve a monster's original drop rolls without creating junk inventory entries.
 // Rates are in units of 1/10000; custom card rates are applied once per monster.
-export const cardDropRate = monster => monster.Modes?.Mvp === true ? 15 : 20;
+export const cardDropRate = (monster,drop) => monster.Id===22370&&drop?.Yorscalp ? drop.Rate : monster.Modes?.Mvp === true ? 15 : 20;
 export const mvpCardLimit=500;
 export function mvpCardId(monster,items){
   if(monster?.Modes?.Mvp!==true)return;
@@ -65,7 +65,7 @@ export function rollRenewalDrops(monster,items,{rng=Math.random,mvpReward=false,
     if(item.category==="card"){
       if(seenCards.has(item.Id))continue;
       seenCards.add(item.Id);
-      rate=cardDropRate(monster);
+      rate=cardDropRate(monster,drop);
     }
     if(item.category==="equipment"||item.category==="card"){
       const bonus=Number.isFinite(dropBonus)?Math.max(0,dropBonus):0;

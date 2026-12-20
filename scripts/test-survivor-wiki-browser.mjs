@@ -17,7 +17,7 @@ try{
   const check=async()=>{
    assert.deepEqual(await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('article,aside,.recipe, #results')].filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.tagName+n.className)),[]);
   };
-  for(const [rank,n] of [['MVP',176],['BOSS',27],['封印王卡',4],['一般',532]]){
+  for(const [rank,n] of [['MVP',194],['BOSS',27],['封印王卡',4],['一般',532]]){
    await facet(rank);assert.equal(await rows.count(),n);
    assert.equal(await rows.locator('i[data-rank="'+rank+'"]').count(),n);
    assert.match(await p.locator('.hero .tag').innerText(),new RegExp(rank));await check();
@@ -49,7 +49,7 @@ try{
   await p.goto(url+'#gear/400529');
   await p.locator('a[href="#enchants/400529"]').first().click();
   await p.waitForSelector('#stone-search');
-  assert.equal(await rows.count(),163);
+  assert.equal(await rows.count(),165);
   await p.locator('[data-slot="2"]').click();
   assert.equal(await p.locator('.recipe').count(),10);
   assert.equal(await p.locator('.recipe[open] section').count(),10);
@@ -64,6 +64,19 @@ try{
   assert.equal(await p.locator('.recipe').count(),101);
   await check();
   assert.deepEqual(await p.evaluate(()=>Object.entries(db.enchants).filter(([key,item])=>!db.gear[key]||db.recipes[item.recipe].some(s=>s.some(([m,...levels])=>!db.materials[m]||levels.some(([k,c,n])=>!db.stones[k]?.text||n!==Math.ceil(100/c)))))),[]);
+  await p.goto(url+'#enchants/400723');
+  await p.waitForSelector('#stone-search');
+  await p.locator('#stone-search').fill('聰慧');
+  assert.equal(await p.locator('.recipe[open] section').count(),4);
+  await check();
+  const cluster=await p.evaluate(()=>Object.keys(db.enchants).find(id=>db.recipes[db.enchants[id].recipe].some(paths=>paths.some(path=>path[1][0]===310674))));
+  await p.goto(url+'#enchants/'+cluster);
+  await p.locator('#stone-search').fill('威力星團');
+  await p.waitForSelector('.recipe[open] .effect-list');
+  const level=p.locator('.recipe[open] section').first();
+  assert.equal(await level.locator('dt').count(),5);
+  assert.equal((await level.innerText()).match(/POW 每 15/g)?.length,1);
+  await check();
   assert.deepEqual(errors,[]);
   console.log('WIKI_OK',width);await p.close();
  }

@@ -43599,6 +43599,330 @@
       "source": "https://ragnaplace.com/en/ro/kr/item/300783",
       "npcSell": 0,
       "category": "card"
+    },
+    "aegis_300585": {
+      "Id": 300585,
+      "AegisName": "aegis_300585",
+      "Name": "特力斯卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// Yorscalp skill bonuses in survivor-capsule.mjs\n",
+      "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300586": {
+      "Id": 300586,
+      "AegisName": "aegis_300586",
+      "Name": "坦．博格卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// Yorscalp skill bonuses in survivor-capsule.mjs\n",
+      "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300587": {
+      "Id": 300587,
+      "AegisName": "aegis_300587",
+      "Name": "畢海凜．雷根弗賴格卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// Yorscalp skill bonuses in survivor-capsule.mjs\n",
+      "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300588": {
+      "Id": 300588,
+      "AegisName": "aegis_300588",
+      "Name": "萊茵哈爾特．雷根弗賴格卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// Yorscalp skill bonuses in survivor-capsule.mjs\n",
+      "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300589": {
+      "Id": 300589,
+      "AegisName": "aegis_300589",
+      "Name": "艾凡．魏格納卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// Yorscalp skill bonuses in survivor-capsule.mjs\n",
+      "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300590": {
+      "Id": 300590,
+      "AegisName": "aegis_300590",
+      "Name": "拉萊拉．納札爾．魏格納卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// Yorscalp skill bonuses in survivor-capsule.mjs\n",
+      "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300591": {
+      "Id": 300591,
+      "AegisName": "aegis_300591",
+      "Name": "理查．理查卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// Yorscalp skill bonuses in survivor-capsule.mjs\n",
+      "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300592": {
+      "Id": 300592,
+      "AegisName": "aegis_300592",
+      "Name": "蘿拉．瓦達里斯卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// Yorscalp skill bonuses in survivor-capsule.mjs\n",
+      "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300593": {
+      "Id": 300593,
+      "AegisName": "aegis_300593",
+      "Name": "奧萊利．普堤卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// Yorscalp skill bonuses in survivor-capsule.mjs\n",
+      "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300594": {
+      "Id": 300594,
+      "AegisName": "aegis_300594",
+      "Name": "伊爾澤．艾爾．海涅卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// Yorscalp skill bonuses in survivor-capsule.mjs\n",
+      "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300595": {
+      "Id": 300595,
+      "AegisName": "aegis_300595",
+      "Name": "艾佩斯托．巴特．麥加斯卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// Yorscalp skill bonuses in survivor-capsule.mjs\n",
+      "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300596": {
+      "Id": 300596,
+      "AegisName": "aegis_300596",
+      "Name": "瑪莉史黛拉．巴特卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// Yorscalp skill bonuses in survivor-capsule.mjs\n",
+      "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300597": {
+      "Id": 300597,
+      "AegisName": "aegis_300597",
+      "Name": "約翰卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// Yorscalp skill bonuses in survivor-capsule.mjs\n",
+      "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300598": {
+      "Id": 300598,
+      "AegisName": "aegis_300598",
+      "Name": "坤特卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// Yorscalp skill bonuses in survivor-capsule.mjs\n",
+      "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300599": {
+      "Id": 300599,
+      "AegisName": "aegis_300599",
+      "Name": "加拉西亞．奈里烏思卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// Yorscalp skill bonuses in survivor-capsule.mjs\n",
+      "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300600": {
+      "Id": 300600,
+      "AegisName": "aegis_300600",
+      "Name": "依亞娜卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// Yorscalp skill bonuses in survivor-capsule.mjs\n",
+      "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300601": {
+      "Id": 300601,
+      "AegisName": "aegis_300601",
+      "Name": "黎卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// Yorscalp skill bonuses in survivor-capsule.mjs\n",
+      "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300602": {
+      "Id": 300602,
+      "AegisName": "aegis_300602",
+      "Name": "納多猶卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// Yorscalp skill bonuses in survivor-capsule.mjs\n",
+      "source": "https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160",
+      "npcSell": 0,
+      "category": "card"
     }
   },
   "recoveryGroup": [

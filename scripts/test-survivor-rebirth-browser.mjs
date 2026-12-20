@@ -34,7 +34,8 @@ async function checkMachine(p){
  const close=async()=>{await panel.locator("[data-close]").click();await panel.waitFor({state:"detached"})};
  await p.setViewportSize({width:960,height:700});
  await p.evaluate(()=>window.testMachine(true));
- assert.equal(await panel.locator("[data-prize]").count(),97);
+ assert.equal(await panel.locator("[data-prize]").count(),99);
+ for(const id of [400723,400724])assert.equal(await prize(id).count(),1);
  assert.ok(await prize(510165).isVisible());
  assert.equal(await prize(510166).count(),0);
  const draw=panel.locator("[data-actions] button").first();
@@ -1555,7 +1556,7 @@ try{
      await open();
      await p.addStyleTag({content:"#splash{display:none!important}"});
      const audit=await p.evaluate(()=>qa.enchantAudit());
-     assert.equal(audit[0],1200);console.log("ENCHANT_LOADOUT",audit);
+     assert.equal(audit[0],1222);console.log("ENCHANT_LOADOUT",audit);
      assert.deepEqual(await p.evaluate(()=>qa.enchantTiming()),[3.2,2,30,10]);
      const uid=await p.evaluate(()=>qa.enchantPreview());
      await p.locator('#smith-tabs [data-mode="enchant"]').click({timeout:3000});

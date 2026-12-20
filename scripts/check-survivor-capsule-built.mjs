@@ -130,6 +130,18 @@ export function verifyCapsuleGear(q){
     assert.ok(load.bonuses.aspdRate>=21);
     console.log("CLOCK_DAGGER_OK");
   }
+  for(const [itemId,cid,key] of [[400723,300585,"DK_HACKANDSLASHER"],[400724,300593,"AG_ALL_BLOOM"]]){
+    const c=make();
+    assert.ok(q.Ao(c,q.Ae[itemId]));
+    wear(c,itemId,12,[null]);
+    Object.assign(c.inventory[0],{equipmentGrade:"A",enchantments:[4704,313417,itemId===400723?313426:313427]});
+    wear(c,1102,8,[cid]);
+    const x=q.K5(c).ext.renewalLoadout;
+    assert.ok(x.complete);
+    assert.equal(x.skillWeapons.skills[key],152);
+    assert.equal(x[itemId===400723?"shadowResPierce":"shadowMresPierce"],10);
+    assert.ok(x.capsuleProcs[itemId===400723?"arbiter":"bailiff"]);
+  }
   assert.equal(q.baseGear.length,60);
   assert.equal(Object.keys(expected).length,60);
   assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),...ltGear.map(x=>x.id),...frontierGear.map(x=>x.id),...depthGear.map(x=>x.id),420323].sort());

@@ -1238,6 +1238,43 @@ test("Temporary set buffs expire without changing the permanent loadout",()=>{
  }
 });
 
+import yorDrops from "./survivor-renewal-drop-items.json" with {type:"json"};
+import {mvpCardId as captainMainCard} from "./survivor-renewal-drops.mjs";
+test("幽靈船的船長獨立卡池與原卡保底",()=>{
+ const m=depthRaids.monsters[22370],items={...yorDrops.items,...depthRaids.items};
+ assert.equal(captainMainCard(m,items),300532);
+ const ids=Array.from({length:18},(_,i)=>300585+i);
+ const roll=(n,bonus=0)=>rollRenewalDrops(m,items,{rng:()=>n,dropBonus:bonus}).cards;
+ assert.deepEqual(roll(.04999),ids);assert.deepEqual(roll(.05),[]);
+ assert.deepEqual(roll(.14999,2),ids);assert.deepEqual(roll(.15,2),[]);
+ let k=0;
+ assert.deepEqual(rollRenewalDrops(m,items,{rng:()=>k++%2?.04:.9}).cards,ids.filter((_,i)=>!(i%2)));
+});
+test("兩頂耶斯卡夫冠冕、武器精煉與 A 階 +10 套卡、權能觸發",()=>{
+ for(const magic of [false,true]){
+  const itemId=magic?400724:400723,card=magic?300593:300585,key=magic?"AG_ALL_BLOOM":"DK_HACKANDSLASHER";
+  const calc=(refine,equipmentGrade="A",cid=card,enchantments=[])=>capsuleGearEffects({level:250},[
+    {slot:"head_top",inst:{itemId,refine,equipmentGrade,enchantments}},
+    {slot:"weapon",inst:{itemId:1102,refine:8,cards:[cid]}}],{});
+  assert.equal(calc(9).extra.skills[key],8);
+  assert.equal(calc(10,"B").extra.skills[key],8);
+  assert.equal(calc(10).extra.skills[key],128);
+  assert.equal(calc(12).extra.skills[key],152);
+  assert.equal(calc(12,"A",magic?300585:300593).extra.skills[magic?"DK_HACKANDSLASHER":"AG_ALL_BLOOM"],8);
+  const fx=calc(12,"A",card,[4704,313417,magic?313427:313426]);
+  assert.equal(fx.extra.hp,1800);assert.equal(fx.extra.fixed,500);
+  assert.equal(fx.extra[magic?"shadowMresPierce":"shadowResPierce"],10);
+  assert.equal(fx.special[magic?"smatk":"patk"],15);
+  assert.equal(fx.extra.atk,90);assert.equal(fx.extra.matk,90);
+  assert.equal(fx.extra.delay,12);assert.equal(fx.extra.cast,magic?22:12);
+  const g={stats:{ext:{renewalLoadout:{capsuleProcs:fx.extra.procs}}},time:1,recomputeStats(){}};
+  const hit={survivorAttackKind:magic?"magic":"weapon"};
+  capsuleOnHit(g,hit,1,()=>.05);assert.equal(g.capsuleUntil,undefined);
+  capsuleOnHit(g,hit,1,()=>.049);assert.equal(g.capsuleUntil[magic?"bailiff":"arbiter"],11);
+  capsuleProcStats(g,g.stats,()=>({}));
+  for(const suffix of ["Race","Size","Class","Element"])assert.equal(g.stats.ext.renewalLoadout.affinityRates[(magic?"magicDamage":"damage")+suffix].all,20);
+ }
+});
 import depthItems from "./survivor-depth-gear.json" with {type:"json"};
 import depthRaids from "./survivor-raids.json" with {type:"json"};
 import depthMobs from "./survivor-renewal-monsters.json" with {type:"json"};
@@ -1265,7 +1302,7 @@ test("深層深淵單抽與黯淡冰晶獨立固定掉落",()=>{
 });
 test("新頭獎的 A、B 刃共用一次保底，掉落品不列為轉蛋特殊裝備",()=>{
  for(const t of depthItems){
-  assert.equal(isCapsuleEquipment(t.id),["ring","rune"].includes(t.series));
+  assert.equal(isCapsuleEquipment(t.id),["ring","rune","yorscalp"].includes(t.series));
   const draw=selections=>capsuleDraw({...wallet,capsuleState:{misses:149}},t.id,1,create,()=>.99,selections).wallet;
   if((!isCapsuleEquipment(t.id)&&t.series!=="gap")||t.id===510166){assert.throws(draw);continue}
   const selections={[t.id]:["str","vit","luk"],510166:["dex","int","agi"]};

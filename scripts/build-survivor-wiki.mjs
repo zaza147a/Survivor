@@ -79,7 +79,7 @@ function monster(id){
       assert(weaponTypes[subtype], 'Missing Wiki weapon type for '+key+' / '+subtype);
       collection[key].weaponType=weaponTypes[subtype];
     }
-    row.drops.push({type,key,rate:card?cardDropRate(m):equipmentDropRate(drop.Rate)});
+    row.drops.push({type,key,rate:card?cardDropRate(m,drop):equipmentDropRate(drop.Rate)});
   }
 }
 for(const id of [4480, 4494, 27210, 300200]){
@@ -206,7 +206,21 @@ for(const [id,recipe] of Object.entries(enchantDB.targets)){
     assert(materials[material]);
     return [material,...levels.map((key,i)=>{
       const entry=enchantDB.items[key];
-      stones[key]??={name:entry.name,text:enchantText(entry),active:!!entry.effects.length};
+      if(!stones[key]){
+        const groups=new Map();
+        if(!entry.detail)for(const [path,value,grade=0,condition,step] of entry.effects){
+          const conditionText=condition==="refine"?"精煉每 +"+step:condition==="min"?"精煉 +"+step+" 以上":
+            condition==="grade"?"每一階":condition&&!["stone","trio"].includes(condition)?condition+" 每 "+step+" 點":"";
+          const label=enchantText({effects:[[path,value,0,conditionText?null:condition,step]]});
+          if(!label)continue;
+          const id=grade+"|"+conditionText;
+          if(!groups.has(id))groups.set(id,[grade,conditionText,[]]);
+          const labels=groups.get(id)[2];
+          if(!labels.includes(label))labels.push(label);
+        }
+        stones[key]={name:entry.name,text:enchantText(entry),active:!!entry.effects.length,
+          rows:[...groups.values()].sort((a,b)=>a[0]-b[0]),note:entry.note};
+      }
       const chance=enchantChance(i+1,levels.length);
       return [key,chance,Math.ceil(100/chance)];
     })];

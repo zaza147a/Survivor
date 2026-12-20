@@ -1147,5 +1147,19 @@
     "resource": "d_glacier_muffler",
     "item": "dbcf237cef06d42a6c3bbbac9f4121d0b54dea4727f366ee75e9269b6f73dd9c",
     "collection": "15c64c9853ad082fe342bbba1218b57f6234c1b3c93396a330e2a530256ef206"
+  },
+  "400723": {
+    "resource": "yorscalp_p_circlet",
+    "item": "022d8a8033b69564137879211b1a30ed76097cb1c8fb6454ad139f483736b91e",
+    "collection": "0a715860bb35eb33cb613a15004aa3426f7ffa65a6ded39ffb800d0ba022b93c",
+    "m": "capsule/acc_400723_m.json",
+    "f": "capsule/acc_400723_f.json"
+  },
+  "400724": {
+    "resource": "yorscalp_m_circlet",
+    "item": "9461962e49f2bb6bc308a848370a75a8f4dc24fd6179d398051fc76a03269b38",
+    "collection": "bd3f20f9a73bb5944c7c30a035dc87fe8ec5013be4862c86371007aaf34aadff",
+    "m": "capsule/acc_400724_m.json",
+    "f": "capsule/acc_400724_f.json"
   }
 }

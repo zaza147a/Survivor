@@ -1,5 +1,13 @@
 # 第八階段裝備附魔核對紀錄
 
+## 耶斯卡夫頭冠
+
+2026-12-20 依台服[頭冠](https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218159)、[附魔](https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218161)、[配套卡片](https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=218160)與[附魔槽](https://ragnaplace.com/zh-t/ro/tw/item/400723)核對。兩頂冠冕共用三槽，每次消耗吉芬魔法大賽硬幣 1 枚。第 1 槽 STR、VIT、INT、LUK 各至 +5，第 2 槽五種能力各至 Lv.4，第 3 槽二選一。聰慧依 313414、313416、313415、313417 升級。權能依 [Renewal db/re 1c33058](https://github.com/rathena/rathena/blob/1c3305835acb7387463b9e1395c2b58082bc8a1b/db/re/item_db_etc.yml#L85879-L85892) 命中有 5% 機率觸發 10 秒，審判官對應物理，執行官對應魔法。
+
+單人版將兩冠放入 MVP 轉蛋，18 張卡由海洋迷宮 22370 各自基礎 5% 掉落，套用掉寶加成。頭冠精煉 +10 且 A 階時按頭冠精煉值加成，卡片本體按所在武器精煉值加成。未開放技能列在卡片說明。男女外觀、物品圖與 18 張卡面皆取自玩家提供的 data.grf。
+
+## 初版紀錄
+
 2026-12-20。從 887 件 Wiki 裝備比對 [RagnaPlace 台服附魔清單](https://ragnaplace.com/zh-t/ro/tw/enchant/simulator) 的 199 組配方。99 件符合 27 組。下表的裝備頁可核對各槽的候選項。僅有韓服對應、其他伺服器資料或未能確認完整附魔池的舊 NPC 配方均未推定開放。
 
 以[台服道具文字 440c8d5](https://github.com/z2911902/ROItemSearchApp/blob/440c8d5e5f2a28dde425e4b330d8629d49c204a5/data/iteminfo_new.lua)核對名稱、數值、條件與單位。六個時光靴觸發效果採用 [Renewal db/re 1c33058](https://github.com/rathena/rathena/blob/1c3305835acb7387463b9e1395c2b58082bc8a1b/db/re/item_db_etc.yml#L14229-L14281) 的 4875–4880。台服[頭飾公告](https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=216984)和[時光超越者斗篷 LT 公告](https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=217728)用於核對槽順序，依第四、三、二洞排列。實際槽數以有資料的附魔池為準。
