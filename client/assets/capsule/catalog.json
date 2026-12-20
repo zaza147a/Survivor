@@ -1231,5 +1231,16 @@
     "resource": "2023Seppay_01",
     "item": "c64fa371c4950f3888517decdf1fc6f17be1c5bc17ea5d3788e2941067ec546f",
     "collection": "5e43bf44163f5070cc5cf48bc00c919e077761d8038881c7b95cea5768fdb608"
+  },
+  "22071": {
+    "resource": "어프로즈샌들",
+    "item": "4d37cbc1f76f60dcf6f6b7c8f653e604f9bec5df0088600034f85ff1e4fa34eb",
+    "collection": "4869fde20ae4c83290d1df5b7c7fb40528f8bfaa6871f3c639e6a55620ac3daf"
+  },
+  "470354": {
+    "resource": "Applause_Sandal_LT",
+    "fallback": "22071",
+    "item": "4d37cbc1f76f60dcf6f6b7c8f653e604f9bec5df0088600034f85ff1e4fa34eb",
+    "collection": "4869fde20ae4c83290d1df5b7c7fb40528f8bfaa6871f3c639e6a55620ac3daf"
   }
 }

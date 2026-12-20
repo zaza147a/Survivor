@@ -516,6 +516,7 @@ test("all ordinary capsule refinements 0..20 match TW breakpoints",()=>{
     check(470440,"flat.critical",rank>=7?15:0);
     check(470440,"rates.meleeDamage",rank>=9?10:0);
     check(470440,"affinity.damageElement.all",rank>=11?10:0);
+    check(22071,"extra.delay",Math.max(0,Math.min(3,rank-10))*4);
     check(470086,"extra.matk",30);
     check(470098,"stats.dex",3*half);
     check(470187,"rates.meleeDamage",rank>=11?10:0);
@@ -644,7 +645,7 @@ test("all LT conversions, cumulative grade costs, protection and rollback",()=>{
     }
     assert.equal(w.zeny,0);assert.throws(()=>capsuleUpgrade({...w,zeny:2e8},uid,worn));
   };
-  assert.equal(ltGear.length,39);
+  assert.equal(ltGear.length,40);
   for(const row of ltGear){
     const base=baseGear.find(x=>x.id===row.from);
     const w=start(base.id,base.sockets),snapshot=structuredClone(w);
@@ -741,6 +742,7 @@ test("every LT has a numerical TW checkpoint, including non-gradable accessories
     490818:"special.smatk=12 extra.heal=30 extra.receivedHeal=30 stats.luk=12",
     460133:"flat.def=30 flat.mdef=30 rates.rangedDamage=15",
     470441:"extra.atk=60 extra.fixed=700 extra.delay=8 affinity.damageRace.all=15 affinity.damageSize.all=10 extra.skills.DK_DRAGONIC_PIERCE=40",
+    470354:"extra.atk=150 extra.matk=150 extra.delay=12 extra.fixed=1000 flat.aspdRate=12 affinity.damageRace.all=12 affinity.magicDamageSize.all=12",
     470341:"extra.matk=60 extra.fixed=600 extra.delay=12 affinity.magicDamageRace.all=15",
     450538:"extra.atk=330 rates.hitDamage=25 rates.criticalDamage=35"
   };
@@ -756,6 +758,7 @@ test("every LT has a numerical TW checkpoint, including non-gradable accessories
 
 test("named card partners in available Taiwan capsule equipment descriptions",()=>{
   const partners={
+    22071:[4144],470354:[4144,4236,4148],
     15367:[4363, 4141],
     470187:[4123],
     480242:[4366, 4568],
@@ -1460,4 +1463,46 @@ test("絕望的連通之環-LT、忠誠僕人、使徒卡及第三槽條件",()=
  for(const [time,hp] of [[3,20000],[4,13334],[4,13334],[8,6668]]){
    g.time=time;capsuleLifeTick(g);assert.equal(g.hp,hp);
  }
+});
+
+test("尼羅河貴族高跟鞋普通版限定轉蛋，LT 精煉、評級和三套卡片分開結算",()=>{
+  assert.equal(capsuleDraw(wallet,22071,1,create,()=>0).wallet.inventory[0].cards.length,1);
+  assert.throws(()=>capsuleDraw(wallet,470354,1,create,()=>0));
+  function run(itemId,refine,equipmentGrade,...cards){
+    const traits={};
+    const gear=[{inst:{itemId,refine,equipmentGrade}},...cards.map(card=>({inst:{itemId:1,cards:[card]}}))];
+    return {...capsuleGearEffects({},gear,traits),traits};
+  }
+  for(let r=0;r<=20;r++){
+    const base=run(22071,r,"",4144);
+    assert.equal(base.extra.delay,5+4*Math.min(3,Math.max(0,r-10)));
+    assert.equal(base.rates.matkRate??0,r);
+    const lt=run(470354,r,"");
+    assert.equal(lt.extra.atk,r>=7?150:50);
+    assert.equal(lt.extra.matk,lt.extra.atk);
+    assert.equal(lt.extra.delay??0,2*Math.floor(r/2));
+    assert.equal(lt.flat.aspdRate??0,3*Math.floor(r/3));
+    assert.equal(lt.extra.fixed??0,r>=9?500:0);
+    for(const prefix of ["damage","magicDamage"]){
+      assert.equal(lt.affinity[prefix+"Size"]?.all??0,r>=11?12:0);
+      assert.equal(lt.affinity[prefix+"Race"]?.all??0,r>=13?12:0);
+    }
+  }
+  for(const [i,g] of ["","D","C","B","A"].entries()){
+    const a=run(470354,13,g,4144,4236,4148);
+    assert.equal(a.extra.delay,22);
+    assert.equal(a.extra.fixed,i>=2?1000:500);
+    assert.deepEqual(Object.values(a.stats),Array(6).fill(18));
+    assert.equal(a.rates.atkRate,13);assert.equal(a.rates.matkRate,13);
+    for(const k of ["POW","SPL","CON"])assert.equal(a.traits[k],i?15:12);
+    for(const k of ["CRT","WIS","STA"])assert.equal(a.traits[k],12);
+    assert.equal(a.special.patk,12);assert.equal(a.special.smatk,12);
+    assert.equal(a.rates.meleeDamage,25);assert.equal(a.rates.rangedDamage,25);
+    assert.equal(a.affinity.magicAttackElement.all,25);
+    for(const prefix of ["damage","magicDamage"]){
+      assert.equal(a.affinity[prefix+"Element"]?.all??0,i>=3?12:0);
+      assert.equal(a.affinity[prefix+"Class"].all??0,i>=4?12:0);
+      assert.equal(a.affinity[prefix+"Class"].boss,25);
+    }
+  }
 });

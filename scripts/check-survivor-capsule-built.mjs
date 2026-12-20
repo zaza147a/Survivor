@@ -40,6 +40,7 @@ export function verifyCapsuleGear(q){
     470290:"defensePenetration.mdefRace.all=25 affinityRates.damageSize.all=16 castHeal.fixedMs=500",
     470120:"jobBonus.str=12 hpRate=1.08 damageRates.atkRate=7 castHeal.fixedMs=500",
     470440:"damageRates.meleeDamage=10 damageRates.rangedDamage=10",
+    22071:"skillWeapons.delay=8",
     470086:"otherMatk=30",
     470098:"jobBonus.dex=18 damageRates.rangedDamage=7 skillWeapons.skills.WM_SEVERE_RAINSTORM=40",
     470187:"equipAtk=60 affinityRates.damageRace.demon=16 damageRates.rangedDamage=10",
@@ -163,8 +164,8 @@ export function verifyCapsuleGear(q){
     assert.equal(heart.affinityRates.resistElement.fire,-5);
     console.log("MOROCC_RING_OK");
   }
-  assert.equal(q.baseGear.length,60);
-  assert.equal(Object.keys(expected).length,60);
+  assert.equal(q.baseGear.length,61);
+  assert.equal(Object.keys(expected).length,61);
   assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),...ltGear.map(x=>x.id),...frontierGear.map(x=>x.id),...depthGear.map(x=>x.id),420323].sort());
   {
     const c=q.survivorPreviewCharacter("rogue");

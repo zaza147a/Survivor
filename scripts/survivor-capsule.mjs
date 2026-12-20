@@ -700,6 +700,25 @@ export function capsuleGearEffects(character,equipped,traits){
       case 300532:group("damageClass",fifth?30:20,"boss");break;
       case 300533:group("damageClass",30);hp(-15);pct(r,0);add(special,"patk",r);break;
     }
+    if(id===22071){
+      delay(at(11,4)+at(12,4)+at(13,4));
+      if(card(4144)){delay(5);all(r);pct(r)}
+    }
+    if(id===470354){
+      all(5);atk(50+at(7,100));delay(2*x);speed(3*y);
+      fixed(at(9,500)+(C?500:0));
+      if(r>=11)pair("Size",12);
+      if(r>=13)pair("Race",12);
+      if(card(4144)){
+        delay(10);all(r);pct(r);power(2*x);
+        for(const key of ["POW","STA","WIS","SPL","CON","CRT"])add(traits,key,2*x);
+      }
+      if(card(4236))both(25);
+      if(card(4148)){group("damageClass",25,"boss");group("magicDamageClass",25,"boss")}
+      if(D)merge(traits,{POW:3,SPL:3,CON:3});
+      if(B)pair("Element",12);
+      if(A)pair("Class",12);
+    }
     if(id===470086){
       atk(0,30);
       const n=floor((character.capsuleRanks?.ro_wl_freeze_sp??0)/3);
