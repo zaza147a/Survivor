@@ -77,7 +77,7 @@ export function verifyCapsuleGear(q){
       if(id)wear(c,id,id===22202?20:0);
       const stats=q.K5(c),ctx=stats.ext.renewalLoadout;
       const rows=new Map(q.survivorStatusRows(stats)),preview=new Map(q.zA(stats));
-      for(const [label,n] of [["近戰 ATK",stats.atk+ctx.equipAtk],["遠程 ATK",stats.atkRanged+ctx.equipAtk],["MATK",stats.matk+ctx.otherMatk]]){
+      for(const [label,n] of [["近戰 ATK",stats.atk+ctx.equipAtk],["遠程 ATK",stats.atkRanged+ctx.equipAtk],["基礎魔攻",stats.matk+ctx.otherMatk]]){
         assert.equal(rows.get(label),Math.round(n),id+" "+label);
         assert.equal(preview.get(label),String(Math.round(n)));
       }
@@ -168,7 +168,7 @@ export function verifyCapsuleGear(q){
     const stats=q.K5(c),ctx=stats.ext.renewalLoadout;
     assert.ok(ctx.complete&&ctx.equipmentIds.includes(id),String(id));
     const panel=new Map(q.survivorStatusRows(stats));
-    for(const [label,value] of [["近戰 ATK",stats.atk+ctx.capsuleAtk],["遠程 ATK",stats.atkRanged+ctx.capsuleAtk],["MATK",stats.matk+ctx.capsuleMatk]]){
+    for(const [label,value] of [["近戰 ATK",stats.atk+ctx.capsuleAtk],["遠程 ATK",stats.atkRanged+ctx.capsuleAtk],["基礎魔攻",stats.matk+ctx.capsuleMatk]]){
       assert.equal(panel.get(label),Math.round(value),id+" "+label);
     }
     for(const item of expected[id].split(" ")){

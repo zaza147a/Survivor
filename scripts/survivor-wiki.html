@@ -53,13 +53,44 @@ article,.hero>div,.tile>div,#results a>div{min-width:0;overflow-wrap:anywhere}
 .effects .pending{background:#fff9ee;color:#815426}
 #effect{padding:12px 16px;line-height:1.85;background:#f5f8fd;border-left:3px solid #638ac6;white-space:pre-line}
 @media(max-width:520px){.effects .rule{padding:8px 10px;gap:2px 8px}.rule b{min-width:auto}.effects h4{padding:6px 10px}.hero h2{font-size:19px}.hero .thumb{width:54px;height:62px}}
+#facets{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#facets:empty,.filters [hidden]{display:none}
+.filters:has(#facets:not(:empty)) input{grid-column:1/-1}
+#facets button,.slot-tabs button,.path a{font:inherit;font-size:14px;font-weight:650;color:#254877;background:#f4f7fc;border:1px solid #d3dfef;border-radius:8px;padding:7px 2px;cursor:pointer}
+#facets button:hover,.slot-tabs button:hover,.path a:hover{border-color:#4371aa}
+#facets [aria-pressed=true],.slot-tabs [aria-pressed=true],.path a.active{background:#214f8a;color:white;border-color:#214f8a;box-shadow:inset 0 -3px #efc675}
+#results a.pick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px}
+#results .pick img,.pick i{grid-row:1/3;width:32px;height:32px;object-fit:contain;border-radius:6px;background:#edf3fd}
+#results .pick b,#results .pick small{grid-column:2;overflow-wrap:anywhere;white-space:normal;margin:0}
+.pick i{font-style:normal;font-size:12px;font-weight:700;display:grid;place-items:center;color:#245795}
+.pick i[data-rank=MVP]{background:#ffe6dd;color:#a33218}
+.pick i[data-rank=BOSS]{background:#eee6ff;color:#633f9d;font-size:10px}
+.pick i[data-rank=封印王卡]{background:#fff1cb;color:#785319}
+.path,.slot-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0}
+.path a,.slot-tabs button{padding:6px 10px}
+.path a small{display:block;color:inherit;font-size:12px}
+.path span{color:#788aa7}
+.recipe{border:1px solid #d8e2f1;border-radius:10px;margin:9px 0;overflow:hidden}
+.recipe summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:11px 13px;background:#f4f8fe;font-weight:700;overflow-wrap:anywhere}
+.recipe summary:after{content:"＋";color:#245795}
+.recipe[open] summary:after{content:"−"}
+.recipe summary small{margin-left:auto;white-space:nowrap}
+.recipe section{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:12px;border-top:1px solid #d8e2f1;overflow-wrap:anywhere}
+.recipe section p{grid-column:1/-1;font-size:14px}
+.recipe section small{color:#19588c;font-weight:600}
+.mat{display:flex;gap:8px;align-items:center;color:#70491b;background:#fff5da;padding:10px 12px;border-radius:8px;flex-wrap:wrap}
+.mat img{width:27px;height:27px;object-fit:contain}
+.mat b{margin-right:auto}
+#stone-search{width:100%;margin-top:12px}
+@media(max-width:760px){.filters:has(#facets:not(:empty)) select{grid-column:1/-1}#results:has(.pick){max-height:185px}.recipe section{grid-template-columns:1fr}.recipe summary{font-size:14px}.path a{padding:5px 7px}}
+@media(max-width:760px){nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}nav a{font-size:13px;text-align:center;padding:7px 0}.recipe summary small{white-space:normal}}
 </style>
 </head>
 <body>
 <header><div class="wrap"><img src="app-icons/app-ro-192.png" alt=""><h1>Survivor<small>冒險圖鑑</small></h1><a href="talents.html">技能配點</a><a href="./">回遊戲</a></div></header>
 <div class="wrap"><nav aria-label="圖鑑分類"></nav><a class="bulletin" href="#updates"></a></div>
 <main>
-<aside><div class="filters"><input type="search" id="query" placeholder="搜尋全部圖鑑" aria-label="搜尋全部圖鑑"><select id="gear-source" aria-label="裝備來源" hidden><option value="">全部來源</option><option value="capsule">轉蛋裝備</option><option value="drop">魔物掉落</option></select><select id="filter" aria-label="篩選分類"></select><select id="weapon-type" aria-label="武器類型" hidden><option value="">全部武器類型</option></select><small id="total" role="status"></small></div><div id="results"></div></aside>
+<aside><div class="filters"><input type="search" id="query" placeholder="搜尋全部圖鑑" aria-label="搜尋全部圖鑑"><div id="facets" role="group" aria-label="快速分類"></div><select id="gear-source" aria-label="裝備來源" hidden><option value="">全部來源</option><option value="capsule">轉蛋裝備</option><option value="drop">魔物掉落</option></select><select id="filter" aria-label="篩選分類"></select><select id="weapon-type" aria-label="武器類型" hidden><option value="">全部武器類型</option></select><small id="total" role="status"></small></div><div id="results"></div></aside>
 <article aria-live="polite"></article>
 </main>
 <script type="application/json" id="data">__DATA__</script>
@@ -70,7 +101,7 @@ for(const r of db.routes){
  const base=Object.values(db.maps).find(m=>m.code===r.sourceId);
  db.maps["raid-"+r.sourceId]={...base,name:r.name,region:"副本連戰",material:db.materials[r.material],finals:r.bosses.map(id=>({id,kind:"mvp"}))};
 }
-const labels={updates:'更新消息',maps:'地圖',mobs:'魔物',cards:'卡片',gear:'裝備',classes:'職業',skills:'技能',affinity:'屬性相剋',guide:'遊戲指南'};
+const labels={updates:'更新消息',maps:'地圖',mobs:'魔物',cards:'卡片',gear:'裝備',enchants:'附魔',classes:'職業',skills:'技能',affinity:'屬性相剋',guide:'遊戲指南'};
 const elements=Object.keys(db.table[1]),el=k=>db.elements[k];
 db.affinity=Object.fromEntries([1,2,3,4].map(n=>[n,{name:'防禦屬性 Lv.'+n}]));
 db.guide={tower:{name:'無盡之塔樓層表'},start:{name:'出發與進場配置'},card:{name:'插卡與拆卡'},battle:{name:'戰鬥與技能強化'},trade:{name:'Zeny、批次販售與精煉金屬'},save:{name:'保存進度'}};
@@ -102,8 +133,10 @@ function summary(t,r){
  if(t==='updates')return r.date;
  if(t==='maps')return range(r);
  if(t==='mobs')return 'Lv.'+r.lv+' · '+elem(r);
- if(t==='skills')return 'Lv.'+r.max;
- if(t==='classes')return r.parent?db.classes[r.parent].name+' '+(r.gate||'Job 40'):'初始職業';
+ if(t==='skills')return [...new Set(r.jobs.map(j=>db.classes[j].stage))].join('／')+' · '+(r.jobs.length>2?r.jobs.length+' 個職業':r.jobs.map(j=>db.classes[j].name).join('／'))+' · Lv.'+r.max;
+ if(t==='cards')return r.sources.join('／')+' · '+r.slot;
+ if(t==='enchants')return r.slot+' · '+db.recipes[r.recipe].length+' 槽';
+ if(t==='classes')return r.stage+' · '+r.skills.length+' 個技能';
  return [r.weaponType??r.slot,r.gearLevel].filter(Boolean).join(' · ');
 }
 function tile(t,k,sub){
@@ -174,21 +207,61 @@ function itemEffects(lines){
 }
 function itemPage(r){
  const sources=entries(db.mobs).flatMap(([k,m])=>m.drops.filter(d=>d.type===type&&String(d.key)===id).map(d=>tile('mobs',k,'Lv.'+m.lv+' · '+d.rate/100+'%')));
- return hero(r,labels[type]+' #'+id,r.slot+(r.weaponType?' · '+r.weaponType:'')+(type==='gear'?' · '+r.gearLevel+' · '+r.sockets+' 孔':''))+
+ return hero(r,(type==='cards'?r.sources.join('／')+' ':'')+labels[type]+' #'+id,r.slot+(r.weaponType?' · '+r.weaponType:'')+(type==='gear'?' · '+r.gearLevel+' · '+r.sockets+' 孔':''))+
+ (type==='gear'&&db.enchants[id]?'<div class="line"><a class="tag" href="#enchants/'+id+'">查看附魔 · '+db.recipes[db.enchants[id].recipe].length+' 槽 →</a></div>':'')+
  title('效果與條件')+itemEffects(r.desc)+
  (r.frontierFrom?title('取得方式')+'<p>將'+esc(db.gear[r.frontierFrom].name)+'精煉至 +10 或以上，卸下後到忽克連的「LT／邊界／異次元改造」選擇成品並免材料改造，保留精煉、階級、卡片與詞條。</p>':r.from?title('取得方式')+'<p>在主城找忽克連，選擇「LT／邊界／異次元改造」分頁，使用 '+esc(db.gear[r.from].name)+' 和 1 顆伊美樂心臟能量碎片改造。'+(r.gradable?'可評級至 A 階。':'')+'</p>':r.capsule?title('取得方式')+'<p>在主城 MVP 轉蛋機選為頭獎，每抽消耗 1 顆 MVP 共通轉蛋，中獎率 0.5%。連續 149 抽未中，第 150 抽必得目前選擇的頭獎。</p>':'')+
  (r.sealed?title('取得方式')+'<p>主城卡片回收員 · 每 200 片隨機抽 1 張封印王卡，等機率，可重複。</p>':sources.length?title('掉落來源')+grid(sources):'')+'<p class="line"><a href="#guide/card">如何插卡與拆卡 →</a></p>';
 }
+function enchantPage(r){
+ return hero(r,'裝備附魔 · '+r.slot,'共 '+db.recipes[r.recipe].length+' 槽 · 至忽克連卸下裝備後依序附魔')+
+ '<div class="line"><a href="#gear/'+id+'">查看裝備效果 →</a></div>'+
+ '<p>每次消耗 1 個材料。失敗保留原等級，保底次數含成功那次。可免費清除單槽，不退材料，重選從第一級開始。</p>'+
+ '<div class="slot-tabs" role="group" aria-label="附魔槽位">'+db.recipes[r.recipe].map((s,i)=>'<button type="button" data-slot="'+i+'">第 '+(i+1)+' 槽</button>').join('')+'</div>'+
+ '<div id="mat"></div><input type="search" id="stone-search" placeholder="搜尋這件裝備的附魔或效果" aria-label="搜尋附魔效果"><div id="paths"></div>';
+}
+function showEnchants(r){
+ const slots=db.recipes[r.recipe],search=$('#stone-search');
+ const match=(path,q)=>path.slice(1).some(([key])=>[key,db.stones[key].name,db.stones[key].text].join(' ').toLowerCase().includes(q));
+ function render(i){
+   const q=search.value.trim().toLowerCase();
+   const paths=slots[i].filter(p=>match(p,q));
+   for(const button of page.querySelectorAll('[data-slot]')){
+     const j=Number(button.dataset.slot);
+     button.setAttribute('aria-pressed',j===i);
+     button.textContent='第 '+(j+1)+' 槽 · '+slots[j].filter(p=>match(p,q)).length;
+     button.onclick=()=>render(j);
+   }
+   $('#mat').innerHTML=[...new Set(slots[i].map(p=>p[0]))].map(m=>'<div class="mat"><img alt="" src="assets/shadow/'+m+'.png"><b>'+esc(db.materials[m])+' × 1</b>每次嘗試</div>').join('');
+   $('#paths').innerHTML=paths.map(([material,...levels],n)=>{
+     const first=db.stones[levels[0][0]],last=db.stones[levels.at(-1)[0]];
+     return '<details class="recipe"'+(n===0?' open':'')+'><summary>'+esc(first.name)+'<small>'+(!first.active?'未開放':levels.length===1?'單級':'最高 '+esc(last.name))+'</small></summary>'+
+     levels.map(([key,chance,limit])=>{
+       const stone=db.stones[key];
+       return '<section><b>'+esc(stone.name)+'</b><small>'+(!stone.active?'未開放':chance===100?'100% 必成':chance+'% · 第 '+limit+' 次必成')+'</small><p>'+esc(stone.text)+'</p></section>';
+     }).join('')+'</details>';
+   }).join('')||note('這一槽沒有符合的附魔。');
+ }
+ function find(){
+   const q=search.value.trim().toLowerCase();
+   render(Math.max(0,slots.findIndex(s=>s.some(p=>match(p,q)))));
+ }
+ search.oninput=find;
+ const q=query.value.trim().toLowerCase();
+ if(q&&slots.some(s=>s.some(p=>match(p,q))))search.value=query.value;
+ find();
+}
 function classPage(r){
  const next=entries(db.classes).filter(([,c])=>c.parent===id);
- return hero(r,r.parent?'轉職職業':'初始職業',r.parent?'前置職業　'+db.classes[r.parent].name+' '+(r.gate||'Job Lv.40'):'創角時可選擇 · 起始 Job Lv.11')+
+ return hero(r,r.stage,r.parent?'前置職業　'+db.classes[r.parent].name+' '+(r.gate||'Job Lv.40'):'創角時可選擇 · 起始 Job Lv.11')+
  (r.gate?note('請在角色職業頁配點，轉職由城鎮的轉職天使辦理。'):'<div class="line"><a href="talents.html#'+id+'">開啟技能配點模擬器 →</a></div>')+
- (r.parent?grid([tile('classes',r.parent,'前置職業')]):'')+(next.length?grid(next.map(([k,j])=>tile('classes',k,j.gate||'Job Lv.40 可轉職'))):'')+
+ jobPath(id)+(next.length?grid(next.map(([k,j])=>tile('classes',k,j.gate||'Job Lv.40 可轉職'))):'')+
  title('升級所需經驗')+'<div class="line"><label>職階 <select id="curve"><option value="">本職</option><option value="highFirst">進階一轉</option><option value="highSecond">進階二轉</option><option value="star_emperor">三轉／拳皇</option><option value="sky_emperor">四轉／天帝</option></select></label><label>Base <select id="baseLv"></select></label><label>Job <select id="jobLv"></select></label></div><p id="cost"></p>'+
  title('本職技能')+grid(r.skills.map(k=>tile('skills',k)));
 }
 function skillPage(r){
- return hero(r,'技能 · '+r.key,'最高等級 '+r.max+(r.automatic?' · 達成前置自動學滿，免技能點':''))+
+ return hero(r,[...new Set(r.jobs.map(j=>db.classes[j].stage))].join('／')+' · '+r.key,'最高等級 '+r.max+(r.automatic?' · 達成前置自動學滿，免技能點':''))+
+ '<div class="path">'+r.jobs.map(j=>'<a href="#classes/'+j+'">'+esc(db.classes[j].name)+'</a>').join('')+'</div>'+
  '<div class="line"><label>技能等級 <select id="skillLv"></select></label></div><p id="effect"></p>'+(r.note?note(r.note):'')+
  r.jobs.map(k=>title(db.classes[k].name+' · 前置技能')+(r.requires[k].length?grid(r.requires[k].map(([skill,n])=>tile('skills',skill,'需 Lv.'+n))):'<p>沒有前置技能</p>')+
  '<div class="line"><a href="#classes/'+k+'">查看職業</a>'+(db.classes[k].gate?'':'<a href="talents.html#'+k+'">模擬配點 →</a>')+'</div>').join('');
@@ -226,6 +299,7 @@ function levelSelect(key,count,initial,change,min=1){
  node.onchange=change;
 }
 function controls(r){
+ if(type==='enchants')showEnchants(r);
  if(type==='skills'){
    const show=()=>$('#effect').textContent=r.descriptions[$('#skillLv').value-1].replace(/。\s*(?=\S)/g,'。\n');
    levelSelect('#skillLv',r.max,1,show);show();
@@ -253,24 +327,73 @@ function controls(r){
 }
 const tabs=Object.keys(labels);
 const links=tabs.flatMap(t=>entries(db[t]).map(([k,r])=>{
- const group=r.region??r.slot??(t==='mobs'?el(r.element):t==='skills'?r.jobs.map(j=>db.classes[j].name):t==='classes'?(r.parent?'轉職職業':'初始職業'):'');
+ const group=r.region??r.slot??(t==='mobs'?el(r.element):t==='skills'?r.jobs.map(j=>db.classes[j].name):'');
  const tags=t==='maps'?[r.band,...(r.finals.some(f=>f.kind==='mvp')?['有 MVP','MVP · '+r.band]:[]),group]:Array.isArray(group)?group:[group];
- const haystack=[r.name,r.from?'忽克連 LT 改造':r.capsule&&t==='gear'?'MVP 轉蛋機 自選頭獎':'',r.material,r.code,r.en,r.key,r.num,k,...tags,r.date,...Object.entries(r.sections??{}).flat(2),r.weaponType,r.gearLevel,r.race,...(r.desc??[])].join(' ').toLowerCase();
+ const extra=t==='cards'?r.sources:t==='classes'?[r.stage]:t==='skills'?r.jobs.map(j=>db.classes[j].stage):t==='enchants'?db.recipes[r.recipe].flatMap(slot=>slot.flatMap(([m,...levels])=>[db.materials[m],...levels.map(([key])=>db.stones[key].name)])):[];
+ const haystack=[...extra,r.name,r.from?'忽克連 LT 改造':r.capsule&&t==='gear'?'MVP 轉蛋機 自選頭獎':'',r.material,r.code,r.en,r.key,r.num,k,...tags,r.date,...Object.entries(r.sections??{}).flat(2),r.weaponType,r.gearLevel,r.race,...(r.desc??[])].join(' ').toLowerCase();
  return {t,k,r,tags,haystack};
 }));
-function list(){
+let facet='';
+const stages=['一轉','二轉','進階二轉','三轉','四轉'];
+const facetOptions={cards:['MVP','BOSS','一般','封印王卡'],classes:stages,skills:stages};
+function matchesStage(r){
+ if(!facet)return true;
+ if(type==='cards')return r.sources.includes(facet);
+ if(type==='classes')return r.stage===facet;
+ return type==='skills'&&r.jobs.some(k=>db.classes[k].stage===facet&&(!filter.value||db.classes[k].name===filter.value));
+}
+function setFacets(){
+ const box=$('#facets'),choices=facetOptions[type];
+ box.replaceChildren();
+ if(!choices)return;
+ for(const label of ['',...choices]){
+   const btn=document.createElement('button');
+   btn.type='button';btn.textContent=label||'全部';
+   btn.setAttribute('aria-pressed',label===facet);
+   btn.onclick=()=>{
+     facet=label;
+     if(type==='skills')filter.value='';
+     syncFilters();list(true);
+   };
+   box.append(btn);
+ }
+ if(type==='skills'){
+   filter.options[0].text='全部職業';
+   for(const opt of filter.options)opt.hidden=opt.disabled=!!(facet&&opt.value&&!Object.values(db.classes).some(c=>c.stage===facet&&c.name===opt.value));
+ }else if(type==='cards')filter.options[0].text='全部部位';
+}
+function jobPath(k){
+ const path=[];
+ for(let key=k;key;key=db.classes[key].parent)path.unshift(key);
+ return '<div class="path">'+path.map(key=>'<a class="'+(key===k?'active':'')+'" href="#classes/'+key+'"><small>'+db.classes[key].stage+'</small>'+esc(db.classes[key].name)+'</a>').join('<span>›</span>')+'</div>';
+}
+function resultLink({t,k,r},globalSearch){
+ const active=t===type&&k===id?'active':'';
+ const start='<a href="'+route(t,k)+'" class="'+active;
+ if(facetOptions[t]||t==='enchants'){
+   const rank=r.sources?.[0]??r.stage;
+   const icon=rank?'<i data-rank="'+rank+'">'+(rank==='封印王卡'?'封印':rank==='進階二轉'?'進二':rank)+'</i>':r.image?'<img loading="lazy" alt="" src="'+esc(r.image)+'">':'<i>◆</i>';
+   return start+' pick">'+icon+'<b>'+esc(r.name)+'</b><small>'+esc((globalSearch?labels[t]+' · ':'')+summary(t,r))+'</small></a>';
+ }
+ return start+'">'+(r.atlas?'<img loading="lazy" alt="" class="'+(r.code.startsWith('moc_prydn')?'nightmare':'')+'" src="'+esc(r.atlas)+'">':'')+'<b>'+esc(r.name)+'</b><small>'+esc(globalSearch?labels[t]:summary(t,r))+'</small></a>';
+}
+function list(selectFirst=false){
  const q=query.value.trim().toLowerCase();
- const globalSearch=q&&!filter.value&&!gearSource.value;
- const filtered=links.filter(l=>(globalSearch||l.t===type)&&l.haystack.includes(q)
+ const globalSearch=q&&!facetOptions[type]&&type!=='enchants'&&!filter.value&&!gearSource.value;
+ const filtered=links.filter(l=>(globalSearch||l.t===type)&&l.haystack.includes(q)&&matchesStage(l.r)
    &&(!gearSource.value||l.t==='gear'&&!!l.r.capsule===(gearSource.value==='capsule'))
    &&(!filter.value||l.tags.includes(filter.value))
    &&(!weaponType.value||l.r.weaponType===weaponType.value));
- results.innerHTML=filtered.map(({t,k,r})=>'<a href="'+route(t,k)+'" class="'+(t===type&&k===id?'active':'')+'">'+(r.atlas?'<img loading="lazy" alt="" class="'+(r.code.startsWith('moc_prydn')?'nightmare':'')+'" src="'+esc(r.atlas)+'">':'')+'<b>'+esc(r.name)+'</b><small>'+esc(globalSearch?labels[t]:summary(t,r))+'</small></a>').join('');
+ if(selectFirst&&filtered.length&&!filtered.some(l=>l.k===id&&l.t===type)){
+   history.replaceState(null,'',route(type,filtered[0].k));draw();return;
+ }
+ results.innerHTML=filtered.map(link=>resultLink(link,globalSearch)).join('');
  $('#total').textContent=filtered.length?(q?'搜尋結果':labels[type])+' · '+filtered.length+' 筆':'找不到資料，請更換關鍵字或篩選。';
  const current=results.querySelector('.active');
  results.scrollTop=current&&!q?current.offsetTop-results.offsetTop-55:0;
 }
 function syncFilters(){
+ setFacets();
  const gear=type==='gear';
  gearSource.hidden=!gear;
  if(!gear)gearSource.value='';
@@ -280,10 +403,10 @@ function syncFilters(){
    if(!slots.has(filter.value))filter.value='';
    filter.options[0].text='全部部位';
  }
- filter.hidden=filter.length<2||(!gear&&!!query.value);
+ filter.hidden=filter.length<2||(!gear&&!facetOptions[type]&&type!=='enchants'&&!!query.value);
  weaponType.hidden=!gear||gearSource.value==='capsule'||!!filter.value&&filter.value!=='武器';
  if(weaponType.hidden)weaponType.value='';
- query.placeholder=gear&&(filter.value||gearSource.value)?'搜尋'+(gearSource.value==='capsule'?'轉蛋':'')+(weaponType.value||filter.value||'裝備'):'搜尋全部圖鑑';
+ query.placeholder=type==='enchants'?'搜尋裝備、附魔或材料':facetOptions[type]?'搜尋'+labels[type]:gear&&(filter.value||gearSource.value)?'搜尋'+(gearSource.value==='capsule'?'轉蛋':'')+(weaponType.value||filter.value||'裝備'):'搜尋全部圖鑑';
  query.setAttribute('aria-label',query.placeholder);
 }
 function draw(){
@@ -297,6 +420,7 @@ function draw(){
  document.title=r.name+' · Survivor Wiki';
  $('nav').innerHTML=entries(labels).map(([key,name])=>'<a class="'+(key===type?'active':'')+'" href="#'+key+'">'+name+'</a>').join('');
  if(changed){
+   facet='';query.value='';
    const options=[...new Set(links.filter(l=>l.t===type).flatMap(l=>l.tags).filter(Boolean))];
    if(type==='maps')options.sort((a,b)=>{const rank=x=>x.startsWith('Lv.')?0:x.includes('MVP')?1:2;return rank(a)-rank(b)||a.localeCompare(b,'zh-TW',{numeric:true})});
    filter.replaceChildren(new Option('全部'+labels[type],''));
@@ -307,16 +431,17 @@ function draw(){
  if(filter.value&&!links.find(l=>l.t===type&&l.k===id).tags.includes(filter.value))filter.value='';
  if(gearSource.value&&!!r.capsule!==(gearSource.value==='capsule'))gearSource.value='';
  if(weaponType.value!==r.weaponType)weaponType.value='';
+ if(!matchesStage(r))facet='';
  syncFilters();
  list();
- page.innerHTML=({updates,maps:mapPage,mobs:mobPage,cards:itemPage,gear:itemPage,classes:classPage,skills:skillPage,affinity:chart,guide})[type](r);
+ page.innerHTML=({updates,maps:mapPage,mobs:mobPage,cards:itemPage,gear:itemPage,enchants:enchantPage,classes:classPage,skills:skillPage,affinity:chart,guide})[type](r);
  controls(r);
 }
-query.oninput=()=>{if(type!=='gear')filter.value='';syncFilters();list()};
+query.oninput=()=>{if(!facetOptions[type]&&type!=='enchants'&&type!=='gear')filter.value='';syncFilters();list()};
 gearSource.onchange=()=>{syncFilters();list()};
-filter.onchange=()=>{weaponType.value='';syncFilters();list()};
+filter.onchange=()=>{weaponType.value='';syncFilters();list(!!facetOptions[type]||type==='enchants')};
 weaponType.onchange=()=>{filter.value='武器';syncFilters();list()};
-function resetFilters(){gearSource.value=query.value=filter.value=weaponType.value='';syncFilters();list()}
+function resetFilters(){facet='';gearSource.value=query.value=filter.value=weaponType.value='';syncFilters();list()}
 $('nav').onclick=resetFilters;
 document.addEventListener('click',event=>{
  const link=event.target.closest('a[href^="#"]');

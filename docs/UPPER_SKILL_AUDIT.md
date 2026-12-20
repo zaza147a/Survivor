@@ -1,5 +1,7 @@
 # 三、四轉技能核對表
 
+2026-12-20 核對 [ROCalculator 四轉服](https://landgris.github.io/ROCalculator/) 頁面（UTF-8 文字 SHA-256 `0fb0e06787d5de714b4f740b91766d0afd2068b65cf3256976b36af9ac6a81b8`）。[菁英狙擊](https://ragnaplace.com/zh-t/ro/tw/skill/5002/5002) 為遠距物理加成 100 + 50 × 技能等級，與其他遠傷相加。[憤怒暴風](https://ragnaplace.com/zh-t/ro/tw/skill/5328/5328) 提供 Lv.5 同效果，沿用兩者取高。ATK 參照 atkPanelValue 的素質與裝備精煉拆分，MATK 依需求顯示遊戲對目標增傷前的浮動區間，含過度精煉，不抽亂數。
+
 按技能代碼計算，共用技能只列一次。生效包含攻擊、輔助、被動與條件觸發。僅供前置的技能不會加入自動施放。部分效果仍受單人模式限制，詳見遊戲技能說明。
 
 傷害倍率、段數與暴擊條件核對 [ROCalculator 四轉服](https://landgris.github.io/ROCalculator/) 的 [skills.json](https://landgris.github.io/ROCalculator/data/skills.json)，SHA-256 為 `737fb62c0e30e91c530de35cc541e0d15ed1bbc2886cdc6938b1e7ce0434a8a9`。計算機未列的傷害沿用專案 R 版規則。破折號代表無獨立傷害公式或只供前置。

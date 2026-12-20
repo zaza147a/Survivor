@@ -118,6 +118,12 @@ const upperPrerequisites={
  ...Object.fromEntries(["RG_STRIPHELM","RG_STRIPARMOR","RG_STRIPSHIELD","RG_STRIPWEAPON","GC_WEAPONCRUSH","SC_STRIPACCESSARY","ABC_STRIP_SHADOW"].map(k=>[k,"不開放卸除裝備"]))
 };
 const upperCureStatuses=["stone","freeze","stun","poison","silence","blind","hallucination"];
+// twRO 5002 / 5328, 2026-12-20. Percentage points in the long-range physical pool.
+const upperUnlimitRates=[0,150,200,250,300,350];
+function upperRangedBonus(ext){
+ const x=ext?.upper;
+ return Math.max(x?.ranged??0,x?.gale?upperUnlimitRates[5]:0);
+}
 const upperBuff={
  WL_RECOGNIZEDSPELL:{recognizedSpell:1},AG_CLIMAX:{climax:1},WL_RADIUS:{radiusMastery:1},WL_TELEKINESIS_INTENSE:{telekinesis:1},AG_TWOHANDSTAFF:{staffMastery:1},
  SR_CRESCENTELBOW:{elbow:1},SR_LIGHTNINGWALK:{lightningWalk:1},SR_GENTLETOUCH_CURE:{},
@@ -127,7 +133,7 @@ const upperBuff={
  BO_RESEARCHREPORT:{},
  RK_ENCHANTBLADE:{blade:1},RK_DRAGONTRAINING:{dragon:1},RK_RUNEMASTERY:{},LG_SHIELDSPELL:{shieldSpell:1},LG_EXEEDBREAK:{next:100},
  LG_INSPIRATION:{inspiration:1},LG_KINGS_GRACE:{grace:1},RA_FEARBREEZE:{breeze:1},RA_RANGERMAIN:{ranger:5},
- RA_TOOTHOFWUG:{fang:30},RA_RESEARCHTRAP:{int:1},RA_UNLIMIT:{ranged:50},
+ RA_TOOTHOFWUG:{fang:30},RA_RESEARCHTRAP:{int:1},RA_UNLIMIT:{ranged:upperUnlimitRates},
  GC_RESEARCHNEWPOISON:{},GC_CREATENEWPOISON:{},GC_POISONINGWEAPON:{},
  GC_WEAPONBLOCKING:{blocking:1},GC_HALLUCINATIONWALK:{flee:50,magicDodge:10},
  SC_REPRODUCE:{reproduceRank:1},SC_AUTOSHADOWSPELL:{shadowRank:1},
@@ -186,7 +192,8 @@ function upperEffectText(k,r){
  SHC_SHADOW_EXCEED:"強化野蠻衝擊與永恆斬擊",SKE_ENCHANTING_SKY:"開啟天機合一，天晨一陽與天陽可暴擊",
  SKE_WAR_BOOK_MASTERY:"裝備書本時 P.ATK +"+(2+r)+"，HIT +"+3*r,
  WH_NATUREFRIENDLY:"強化風鷹技能倍率，未開放獨立獵鷹自動觸發",
- WH_CALAMITYGALE:"獲得精英狙擊 Lv5，毀滅風暴可暴擊，漸進狙擊傷害 +20%，漸進狙擊與毀滅風暴對動物、魚貝增傷 50%",
+ RA_UNLIMIT:"遠距離物理傷害 +"+upperUnlimitRates[r]+"%，與裝備遠傷相加，與憤怒暴風取高、不重複",
+ WH_CALAMITYGALE:"獲得菁英狙擊 Lv5（遠距離物理傷害 +"+upperUnlimitRates[5]+"%，與菁英狙擊不重複），毀滅風暴可暴擊，漸進狙擊傷害 +20%，漸進狙擊與毀滅風暴對動物、魚貝增傷 50%",
  IG_HOLY_SHIELD:"盾牌限定，暗與不死屬性耐性、聖屬性魔法傷害 +"+(5+2*r)+"%",
  IG_ATTACK_STANCE:"DEF -"+40*r+"，P.ATK、S.MATK +"+3*r,
  IG_GUARD_STANCE:"DEF +"+(50+50*r)+"，ATK -"+50*r,
@@ -410,7 +417,7 @@ function upperTrait(k,s){return s.magic?"SPL":k.startsWith("WH_")||k.startsWith(
 function survivorUpperApply(stats,s,r){
  const ext=stats.ext,x=ext.upper??={};
  for(const [key,value] of Object.entries(upperBuff[s.key])){
-  const n=value*r;
+  const n=Array.isArray(value)?value[r]:value*r;
   x[key]=(x[key]??0)+n;
   if(key==="firmFaith"||key==="gtVital"||key==="raisingDragon")
    survivorModifyHp(stats,hp=>Math.floor(hp*(key==="raisingDragon"?100+r:100+2*r)/100));
@@ -546,7 +553,6 @@ function upperOutgoing(g,e,h,amount){
   if(physical){
    if(x.willFaith&&w==="Knuckle"&&["Undead","Demon"].includes(m?.Race))amount*=1+(2+x.willFaith)/100;
    if(x.ranger&&["Brute","Fish","Plant"].includes(m?.Race))amount+=x.ranger;
-   if(h.survivorWeaponRange==="ranged"||basic&&survivorPhysicalRanged(h.src))amount*=1+Math.max(x.ranged??0,x.gale?250:0)/100;
    if(x.fang&&["RA_WUGBITE","RA_WUGSTRIKE","RA_WUGDASH"].includes(k))amount+=x.fang;
    if(basic&&!survivorPhysicalRanged(h.src)){
     if(x.vigor)amount*=2+x.vigor*(["Angel","DemiHuman"].includes(m?.Race)?.25:.15);

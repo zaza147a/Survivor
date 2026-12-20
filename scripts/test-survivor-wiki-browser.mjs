@@ -1,0 +1,70 @@
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const url=pathToFileURL(resolve(process.argv[2],'wiki.html')).href;
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+try{
+ for(const width of [1280,390]){
+  const p=await browser.newPage({viewport:{width,height:820}});
+  p.setDefaultTimeout(5000);
+  const errors=[];
+  p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
+  await p.goto(url+'#cards');
+  const rows=p.locator('#results a');
+  const facet=name=>p.locator('#facets').getByRole('button',{name,exact:true}).click();
+  const check=async()=>{
+   assert.deepEqual(await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('article,aside,.recipe, #results')].filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.tagName+n.className)),[]);
+  };
+  for(const [rank,n] of [['MVP',176],['BOSS',27],['封印王卡',4],['一般',532]]){
+   await facet(rank);assert.equal(await rows.count(),n);
+   assert.equal(await rows.locator('i[data-rank="'+rank+'"]').count(),n);
+   assert.match(await p.locator('.hero .tag').innerText(),new RegExp(rank));await check();
+  }
+  await facet('MVP');
+  const name=await rows.first().locator('b').innerText();
+  await p.locator('#filter').selectOption(await p.evaluate(()=>db.cards[id].slot));
+  await p.locator('#query').fill(name);
+  assert.ok((await rows.locator("b").allTextContents()).includes(name));
+  assert.equal(await rows.locator('i[data-rank="MVP"]').count(),await rows.count());
+  for(const tab of ['classes','skills']){
+   await p.locator('nav a[href="#'+tab+'"]').click();
+   for(const [stage,n] of [['一轉',9],['二轉',15],['進階二轉',8],['三轉',9],['四轉',9]]){
+    await facet(stage);
+    if(tab==='classes')assert.equal(await rows.count(),n);
+    else{
+     const count=await p.evaluate(stage=>Object.values(db.skills).filter(r=>r.jobs.some(j=>db.classes[j].stage===stage)).length,stage);
+     assert.equal(await rows.count(),count);
+    }
+    await check();
+   }
+   if(tab==='skills'){
+    await p.locator('#filter').selectOption({label:'天帝'});
+    assert.equal(await rows.count(),await p.evaluate(()=>db.classes.sky_emperor.skills.length));
+    await rows.last().click();
+    await p.waitForSelector('#effect');
+   }
+  }
+  await p.goto(url+'#gear/400529');
+  await p.locator('a[href="#enchants/400529"]').first().click();
+  await p.waitForSelector('#stone-search');
+  assert.equal(await rows.count(),163);
+  await p.locator('[data-slot="2"]').click();
+  assert.equal(await p.locator('.recipe').count(),10);
+  assert.equal(await p.locator('.recipe[open] section').count(),10);
+  assert.match(await p.locator('.recipe[open]').innerText(),/20% · 第 5 次必成/);
+  await check();
+  await p.locator('#query').fill('紅焰爆炸');
+  assert.equal(await rows.count(),13);
+  await rows.first().click();
+  await p.waitForSelector('.recipe');
+  assert.match(await p.locator('.recipe').first().innerText(),/紅焰爆炸/);
+  await p.locator('#stone-search').fill('');
+  assert.equal(await p.locator('.recipe').count(),101);
+  await check();
+  assert.deepEqual(await p.evaluate(()=>Object.entries(db.enchants).filter(([key,item])=>!db.gear[key]||db.recipes[item.recipe].some(s=>s.some(([m,...levels])=>!db.materials[m]||levels.some(([k,c,n])=>!db.stones[k]?.text||n!==Math.ceil(100/c)))))),[]);
+  assert.deepEqual(errors,[]);
+  console.log('WIKI_OK',width);await p.close();
+ }
+}finally{await browser.close()}

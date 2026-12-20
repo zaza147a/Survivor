@@ -1128,11 +1128,11 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   const rates=(ctx.dualWield?ctx.rightAffinityRates:ctx.affinityRates)??{},damageRates=ctx.damageRates??{};
   const group=(key,value,source=rates)=>{const row=source[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
-  const equipAtk=(game.nagaUntil>game.time?20:0)+(game.encyclopediaUntil>game.time?200:0)+(ctx.equipAtk??0)+(stats.ext.renewalConditional?.baseAtk??0);
+  const equipAtk=survivorFixedAtk(stats,game);
   const fusion=survivorFusionWeaponHit(game,hit);
   const extraRate=property=>hit.survivorIgnoreElement?1:Math.max(0,survivorOutgoingRate(game,property,target))/100;
   const edp=twEdpModifiers(stats.ext.edpRank,hit.src,game.survivorFireEnd>game.time,extraRate("Poison"),extraRate("Fire"));
-  const inputs={hitDamage:damageRates.hitDamage??0,piercing:ctx.sealedThanatos,weaponExtraRate:edp.weaponExtraRate,patk:ctx.traits?.patk??0,crate:ctx.traits?.crate??0,statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:Math.max(0,neutral)/100,element:Math.max(0,attr+(hit.survivorIgnoreElement?0:capsuleWindBonus(game,element)))/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size)+(stats.ext.runePower??0),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),rearSkillRate:edp.multiplier*renewalMonsterSpecificRates(rates,monster).reduce((a,b)=>a*b,1),debuffRate:capsuleMagicPoison(game,enemy,hit),atkRate:(damageRates.atkRate??0)+(stats.ext.highAtkRate??0)-(game.survivorPlayerStatuses?.curse>game.time?25:0),rangeRate:(ranged?damageRates.rangedDamage??0:damageRates.meleeDamage??0)+(stats.ext.runePower??0),criticalRate:(stats.ext.runePower??0)+(damageRates.criticalDamage??0)+(stats.ext.runCritical??0)+100*(stats.ext.songCritDamage??0),critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreHardDefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"weapon"),ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.rightDefenseIgnore,monster)};
+  const inputs={hitDamage:damageRates.hitDamage??0,piercing:ctx.sealedThanatos,weaponExtraRate:edp.weaponExtraRate,patk:ctx.traits?.patk??0,crate:ctx.traits?.crate??0,statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:Math.max(0,neutral)/100,element:Math.max(0,attr+(hit.survivorIgnoreElement?0:capsuleWindBonus(game,element)))/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size)+(stats.ext.runePower??0),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),rearSkillRate:edp.multiplier*renewalMonsterSpecificRates(rates,monster).reduce((a,b)=>a*b,1),debuffRate:capsuleMagicPoison(game,enemy,hit),atkRate:(damageRates.atkRate??0)+(stats.ext.highAtkRate??0)-(game.survivorPlayerStatuses?.curse>game.time?25:0),rangeRate:(ranged?(damageRates.rangedDamage??0)+upperRangedBonus(stats.ext):damageRates.meleeDamage??0)+(stats.ext.runePower??0),criticalRate:(stats.ext.runePower??0)+(damageRates.criticalDamage??0)+(stats.ext.runCritical??0)+100*(stats.ext.songCritDamage??0),critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreHardDefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"weapon"),ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.rightDefenseIgnore,monster)};
   const result=ctx.dualWield?twBasicHand(inputs):twPhysical(inputs);
   if(!result)return null;
   let settled=result.damage;
@@ -1195,7 +1195,7 @@ function survivorTargetDamage(game,enemy,{hit,raw,accuracy,critical}){
     }
     const hitDamage=twHitDamageRate(ctx?.damageRates?.hitDamage,physical,critical,accuracy?null:survivorRenewal[hit.src]?.key);
     hit={...hit,survivorSpecialRate:special??0,survivorCritRate:bonusRate,survivorHitDamage:hitDamage};
-    if(accuracy&&survivorPhysicalRanged(hit.src))factor*=Math.max(0,1+(ctx?.damageRates?.rangedDamage??0)/100);
+    if(accuracy&&survivorPhysicalRanged(hit.src)&&hit.survivorWeaponRange!=="ranged")factor*=Math.max(0,1+((ctx?.damageRates?.rangedDamage??0)+upperRangedBonus(stats.ext))/100);
     if(game.survivorPlayerStatuses?.curse>game.time&&(accuracy||hit.survivorAttackKind==="weapon"))factor*=.75;
     if(enemy.guardUntil>game.time)factor*=1-enemy.guard;
     if(enemy.markUntil>game.time)factor*=1+enemy.markSum(game.time);
@@ -1250,15 +1250,15 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   if(damage<=0||hit.final||hit.survivorFireExtra)return damage;
   const derived=survivorAilmentStats(game,game.stats.ext?.renewalDerived);
   const monster=renewalMonsterRecord(enemy,survivorMonsterCatalog,survivorMonsterMapping);
-  if(!monster){
+  if(!monster||!derived?.complete){
     damage=survivorSkillRates(damage,hit);
     const physical=hit.survivorAttackKind==="weapon"||
       (hit.survivorAttackKind==null&&!hit.part&&hit.src&&hit.src===game.basicAttack&&hit.src===game.weaponBasic);
-    if(!physical||!survivorNativeKobolds.has(enemy?.def?.id))return damage;
+    if(physical&&hit.survivorWeaponRange==="ranged")damage*=1+((game.stats.ext?.renewalLoadout?.damageRates?.rangedDamage??0)+upperRangedBonus(game.stats.ext))/100;
+    if(monster||!physical||!survivorNativeKobolds.has(enemy?.def?.id))return damage;
     const rate=game.stats.ext?.renewalLoadout?.affinityRates?.damageRaceGroup?.kobold??0;
     return damage*Math.max(0,1+rate/100);
   }
-  if(!derived?.complete)return survivorSkillRates(damage,hit);
   const kind=hit.survivorAttackKind??(hit.survivorCritical!==undefined?"weapon":null);
   if(!kind)return survivorSkillRates(damage,hit);
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
@@ -1297,7 +1297,7 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   if(split&&adjusted<=0)return 0;
   const prepared=kind==="weapon"&&survivorAutoBerserkActive(game)?adjusted*1.32:adjusted;
   const range=kind==="weapon"?hit.survivorWeaponRange:null;
-  const rangeRate=range==="ranged"?ctx?.damageRates?.rangedDamage:range==="melee"?ctx?.damageRates?.meleeDamage:0;
+  const rangeRate=range==="ranged"?(ctx?.damageRates?.rangedDamage??0)+upperRangedBonus(game.stats.ext):range==="melee"?ctx?.damageRates?.meleeDamage:0;
   const scaled=(hasBaseAtk?prepared:survivorSkillRates(prepared,hit))*Math.max(0,1+(rangeRate??0)/100);
   const afterDefense=value=>monster.Res>0||monster.Mres>0?dummySkillResistance(value,kind==="magic"?capsuleResistance(ctx,monster.Mres,true):kind==="weapon"?capsuleResistance(ctx,monster.Res,false):0,survivorRenewal[hit.src]?.key,hit.src===game.basicAttack&&!hit.part):value;
   const penetration=renewalTargetDefensePenetration(ctx?.defensePenetration,monster,kind);
@@ -1773,7 +1773,7 @@ function survivorDetailRows(stats){
   put(0,"裝備 ATK",ctx.equipAtk,"");put(0,"其他 MATK",ctx.otherMatk,"");
   const rune=ext.runePower??0;
   put(0,"ATK 加成",(r.atkRate??0)+(ext.highAtkRate??0));put(0,"MATK 加成",r.matkRate);
-  put(0,"近距離物理傷害",(r.meleeDamage??0)+rune);put(0,"遠距離物理傷害",(r.rangedDamage??0)+rune);
+  put(0,"近距離物理傷害",(r.meleeDamage??0)+rune);put(0,"遠距離物理傷害",(r.rangedDamage??0)+rune+upperRangedBonus(ext));
   put(0,"命中物理傷害",r.hitDamage);
   put(0,"暴擊傷害",(r.criticalDamage??0)+rune+(ext.runCritical??0)+100*(ext.songCritDamage??0));
   put(0,"必中率",ctx.capsulePerfectHit);
@@ -1858,12 +1858,31 @@ function survivorDetailPanel(anchor,stats){
   };
   render();
 }
+function survivorFixedAtk(stats,game){
+  return (game?.nagaUntil>game?.time?20:0)+(game?.encyclopediaUntil>game?.time?200:0)+(stats.ext.renewalLoadout?.equipAtk??0)+(stats.ext.renewalConditional?.baseAtk??0);
+}
+// TW Renewal pre-target values. Never sample a random roll while rendering a panel.
+function survivorPanelAttack(stats,game){
+  const ext=stats.ext,ctx=ext?.renewalLoadout;
+  if(!ctx||!ext.renewalDerived)return [];
+  const weapon=inst=>inst&&renewalEquippedWeaponStats(survivorWeaponRecords.get(inst.itemId),inst);
+  const main=weapon(ctx.mainWeapon),left=ctx.dualWield&&weapon(ctx.offhandWeapon);
+  if(ctx.mainWeapon&&!main||ctx.dualWield&&!left)return [["ATK","資料不足"],["MATK","資料不足"]];
+  const front=renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk;
+  const rear=w=>Math.round((w?.itemAtk??0)+(w?.refineAtk??0)+survivorFixedAtk(stats,game));
+  const bounds=main?twWeaponMatk({base:main.itemMatk,level:main.weaponLevel,refineMatk:main.refineMatk,overrefine:main.overrefine,maximize:capsuleMaxMatk(game??{stats})}):{damage:0,hi:0,overmax:0};
+  const fixed=twStatusMatk(ctx.level,stats)+(ctx.traits?.matk??0)+(ctx.otherMatk??0)+(ext.upperMatk??0)+(ext.impositio??0);
+  const matk=n=>twRate(fixed+n,1+(ctx.damageRates?.matkRate??0)/100);
+  const rows=[["ATK",front+" + "+rear(main)],["MATK",bounds?matk(bounds.damage)+" ~ "+matk(bounds.hi+bounds.overmax):"資料不足"]];
+  if(left)rows.push(["副手 ATK",front+" + "+rear(left)]);
+  return rows;
+}
 function survivorStatusRows(stats,game=null){
   const data=stats.ext?.renewalDerived;
   // Other gear flats are already in stats. Capsule flats enter combat separately.
   const {capsuleAtk=0,capsuleMatk=0}=stats.ext?.renewalLoadout??{};
-  const rows=[["MaxHP",Math.round(stats.maxHp)],["近戰 ATK",Math.round(stats.atk+capsuleAtk)],
-    ["遠程 ATK",Math.round(stats.atkRanged+capsuleAtk)],["MATK",Math.round(stats.matk+capsuleMatk)]];
+  const rows=[["MaxHP",Math.round(stats.maxHp)],...survivorPanelAttack(stats,game),["近戰 ATK",Math.round(stats.atk+capsuleAtk)],
+    ["遠程 ATK",Math.round(stats.atkRanged+capsuleAtk)],["基礎魔攻",Math.round(stats.matk+capsuleMatk)]];
   const traits=stats.ext?.renewalLoadout?.traits;
   if(traits&&Object.values(traits).some(Boolean))rows.push(["P.ATK",traits.patk],["S.MATK",traits.smatk],["RES",traits.res],["MRES",traits.mres],["H.Plus",traits.hplus],["C.RATE",traits.crate]);
   if(game){
@@ -2066,7 +2085,7 @@ const survivorPrimaryStatHelp={
     end = source.index('const $t=bb(t);Se("cp-stats")', start)
     source = source[:start] + 'const traitStatus=L();survivorTraitPanel(t,values=>{t.traits=values;n();Ja()},traitStatus.ext.renewalLoadout);const Je=survivorStatusRows(traitStatus);' + source[end:]
     source = replace_once(source, 'for(const[h,m,f]of HL){const g=h==="Perforación",y=m(e)+(g?r:0),p=m(t)+(g?r:0);Math.abs(y)<1e-6&&Math.abs(p)<1e-6&&!(g&&l)||(c(h,y,p,f),g&&this.basicPierce(e,r,c))}',
-                          'const total=new Map(survivorStatusRows(t,this)),before=new Map(survivorStatusRows(e));for(const[label,value]of total){const base=before.get(label)??value;if(Number.isFinite(base)&&Number.isFinite(value))c(label,base,value,Number.isInteger(base)&&Number.isInteger(value)?"int":"dec")}')
+                          'const total=new Map(survivorStatusRows(t,this)),before=new Map(survivorStatusRows(e));for(const[label,value]of total){const base=before.get(label)??value;if(typeof value==="string"){const b=(o&1?" o":"")+(o&2?" p":"");n+=`<span class="rs-k${b}">${d(label)}</span><span class="rs-base${b}" style="white-space:normal">${d(String(base))}</span><span class="rs-gain${b}">—</span><span class="rs-total${b}" style="white-space:normal">${d(value)}</span>`;o++;continue}if(Number.isFinite(base)&&Number.isFinite(value))c(label,base,value,Number.isInteger(base)&&Number.isInteger(value)?"int":"dec")}')
     # Apply after additive chest and skill damage so the artifact retains its value.
     source = replace_once(source, 'damageMultiplier(){let e=this.stats.damageMult*',
                           'damageMultiplier(){let e=(1+(this.stats.ext?.artifactDamage??0))*this.stats.damageMult*')

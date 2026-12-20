@@ -41,7 +41,7 @@ function monster(id){
   const bytes=readFileSync(resolve(root,image));
   const [width,height]=atlas.imageSize??[bytes.readUInt32BE(16),bytes.readUInt32BE(20)];
   assert(width>0&&height>0&&atlas.frames.every(([x,y,w,h])=>x+w<=width&&y+h<=height),image);
-  const row=mobs[id]={name:q.d(def.name),en:m.Name,num:m.Id,lv:m.Level,hp:m.Hp,base:m.BaseExp,job:m.JobExp,mvp:m.MvpExp,capsule:!!m.Modes?.Mvp,def:m.Defense,mdef:m.MagicDefense,res:m.Res,mres:m.Mres,donor:m.ResistanceSource,linear:m.ResistanceLinear,
+  const row=mobs[id]={name:q.d(def.name),en:m.Name,num:m.Id,lv:m.Level,hp:m.Hp,base:m.BaseExp,job:m.JobExp,mvp:m.MvpExp,capsule:!!m.Modes?.Mvp,boss:m.Class==="Boss",def:m.Defense,mdef:m.MagicDefense,res:m.Res,mres:m.Mres,donor:m.ResistanceSource,linear:m.ResistanceLinear,
     element:m.Element,rank:m.ElementLevel,race:races[m.Race],size:{Small:'小型',Medium:'中型',Large:'大型'}[m.Size],image,frame:atlas.frames[0].slice(0,4),width,height,drops:[]};
   if(m.RaidDamageTaken!=null)row.raidReduction=q.survivorRaidReductionLabel(m);
   row.attackRange=m.Ai===6?0:m.AttackRange;
@@ -184,10 +184,38 @@ for(const [id,recipe] of Object.entries(enchantBook.targets)){
   });
   gear[id].desc=[...gear[id].desc,...entries];
 }
+import enchantDB from "./survivor-enchants.json" with {type:"json"};
+import {enchantChance,enchantText} from "./survivor-enchant.mjs";
+// Classify by the actual drop source, never by words in the card description.
+for(const card of Object.values(cards))card.sources=card.sealed?['封印王卡']:[];
+for(const m of Object.values(mobs))for(const drop of m.drops){
+  if(drop.type!=='cards')continue;
+  const sources=cards[drop.key].sources;
+  const rank=m.capsule?'MVP':m.boss?'BOSS':'一般';
+  if(!sources.includes(rank))sources.push(rank);
+}
+for(const [id,c] of Object.entries(classes)){
+  c.stage=({highSecond:'進階二轉',star_emperor:'三轉',sky_emperor:'四轉'})[c.curve]??(c.parent?'二轉':'一轉');
+}
+const enchants={},recipes={},stones={};
+for(const [id,recipe] of Object.entries(enchantDB.targets)){
+  const item=gear[id];
+  assert(item,'Missing Wiki equipment '+id);
+  enchants[id]={name:item.name,image:item.image,slot:item.slot,recipe};
+  recipes[recipe]??=enchantDB.recipes[recipe].map(slot=>slot.map(([material,...levels])=>{
+    assert(materials[material]);
+    return [material,...levels.map((key,i)=>{
+      const entry=enchantDB.items[key];
+      stones[key]??={name:entry.name,text:enchantText(entry),active:!!entry.effects.length};
+      const chance=enchantChance(i+1,levels.length);
+      return [key,chance,Math.ceil(100/chance)];
+    })];
+  }));
+}
 const pool=q.towerPool();
 const tower=Array.from({length:701},(_,cleared)=>q.towerDraw({pool,cleared}));
 assert(tower.every(id=>mobs[id]));
-const data={tower,routes,materials,expeditionExpRate,updates,maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
+const data={enchants,recipes,stones,tower,routes,materials,expeditionExpRate,updates,maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
   base:Array.from({length:274},(_,i)=>baseCost(i+1,"dragon_knight")),
   curves:Object.fromEntries(["highFirst","highSecond","star_emperor","sky_emperor"].map(id=>[id,
     Array.from({length:jobCap(id)-1},(_,i)=>jobCost(i+1,id))])),
