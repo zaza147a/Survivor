@@ -83,7 +83,7 @@ export function enchantText(entry){
     const line=prefix+label.replace("%","")+(["fixed","cast","delay"].includes(k)?" −":" +")+value+(label.endsWith("%")?"%":"");
     if(k!=="skills"||!parts.includes(line))parts.push(line);
   }
-  if(entry.effects.some(([key])=>key==="extra.enchantPierce"))parts.push("僅對有 RES／MRES 的目標生效，目前可在自訂木樁測試");
+  if(entry.effects.some(([key])=>key==="extra.enchantPierce"))parts.push("僅對有 RES／MRES 的目標生效，合計無視上限 50%");
   if(entry.note)parts.push(entry.note);
   return parts.join("、");
 }

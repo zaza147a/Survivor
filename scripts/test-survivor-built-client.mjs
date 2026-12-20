@@ -1141,6 +1141,32 @@ for (const id of ["flaming_petals", "ro_nj_hyousensou"]) {
   const damage=hit=>q.survivorTaiwanMagicDamage(game,enemy,hit);
   const base=damage(fire);
   assert.ok(base>0,"Taiwan magic baseline");
+  {
+    const ctx=stats.ext.renewalLoadout;
+    for(const boss of [false,true]){
+      const [id,num]=Object.entries(q.survivorMonsterMapping).find(([,num])=>{
+        const m=q.survivorMonsterCatalog[num];
+        return m?.Level>=200&&!!m.Modes?.Mvp===boss;
+      });
+      const mon=q.survivorMonsterCatalog[num],target={def:{id},x:0,y:0};
+      assert.ok(mon.Res>0&&mon.Mres>0);
+      const weapon=()=>q.survivorDamageAfterDefense(game,target,100000,{src:"bash",survivorAttackKind:"weapon",ignoreDefense:true});
+      const magic=()=>q.survivorTaiwanMagicDamage(game,target,{...fire,survivorIgnoreElement:true,ignoreDefense:true,survivorTaiwanRatio:100});
+      const before=magic();
+      assert.ok(before>0);
+      const reduced=r=>Math.floor(100000*((2000+r)/(2000+5*r)));
+      assert.equal(weapon(),reduced(mon.Res));
+      ctx.shadowResPierce=80;
+      assert.equal(weapon(),reduced(Math.floor(mon.Res/2)));
+      assert.equal(magic(),before);
+      ctx.shadowMresPierce=50;
+      const capped=magic();
+      assert.ok(capped>before);
+      ctx.enchantPierce=20;
+      assert.equal(magic(),capped);
+      delete ctx.enchantPierce;delete ctx.shadowResPierce;delete ctx.shadowMresPierce;
+    }
+  }
   assert.equal(damage({...fire,survivorTaiwanHits:7}),7*base,"each hit settles MDEF before summation");
   const ctx=stats.ext.renewalLoadout;
   ctx.defensePenetration={defRace:{plant:60},defClass:{normal:50},mdefClass:{boss:100}};
@@ -1501,6 +1527,16 @@ function verifyStartingCombatAndMonsterStats() {
       const kill=()=>q.survivorDropMonsterLoot(game,enemy,catalog[mapping[enemy.def.id]],()=>.99999999);
       kill();
       assert.equal(game.zeny,hasZeny?0:2500,map.id);
+      if(map.id==="shadow_only"){
+        const roll=(...seq)=>{
+          const run={...game,raidDrops:[]};
+          q.survivorDropMonsterLoot(run,enemy,catalog[mapping[enemy.def.id]],()=>seq.shift()??.999999);
+          return run.raidDrops;
+        };
+        assert.deepEqual(roll(.001,.001),[]);
+        assert.deepEqual(roll(.001,0),[1001253]);
+        assert.deepEqual(roll(0,0,0),[24339,1001253]);
+      }
       seconds=300;
       kill();
       assert.equal(game.zeny,hasZeny?0:750000,map.id);

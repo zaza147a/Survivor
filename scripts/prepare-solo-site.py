@@ -230,6 +230,7 @@ def released_map_rows(release):
     names = {"moc_pryd01": "金字塔 1F", "moc_prydn1": "夢魘金字塔 B1", "moc_prydn2": "夢魘金字塔 B2", "pay_dun00": "斐揚洞穴 1F", "gef_fild09": "吉芬原野 09"}
     spawns = data("renewal-spawns")
     regions = spawns["regions"]
+    names["shadow_only"] = "影子專屬地圖"
     names.update({key: entry["name"] for key, entry in spawns["mapSources"].items()})
     catalog = data("renewal-monsters")["monsters"]
     native = {value: key for key, value in data("renewal-monster-map")["mapping"].items()}
@@ -241,7 +242,9 @@ def released_map_rows(release):
                 result.append(candidates[key])
                 continue
             rows = []
-            for spawn in regions[region]["maps"][key]:
+            # Custom shadow hunt uses the Lux arena and its eight combatants.
+            origin = "ch1zero1" if key == "shadow_only" else region
+            for spawn in regions[origin]["maps"]["ch1zero1" if key == "shadow_only" else key]:
                 mid = spawn["id"]
                 if mid not in release["monsters"]:
                     continue
@@ -407,6 +410,9 @@ function survivorChooseWaveMonster(game,pool){
     source = replace_once(source,"cards:W.runCards,","cards:W.runCards,raidDrops:W.raidDrops,raidFinal:W.script?.survivorRaid?.bosses.at(-1),")
     source = replace_once(source,"cards:a.runCards,","cards:a.runCards,raidDrops:a.raidDrops,raidFinal:a.script?.survivorRaid?.bosses.at(-1),")
     source = replace_once(source,"this.runCards=[...e.runCards]","this.survivorRolls=e.survivorRolls,this.raidDrops=e.raidDrops?.slice(),this.runCards=[...e.runCards]")
+    shadow = json.loads((ROOT / "scripts/survivor-shadow.json").read_text(encoding="utf8"))
+    raid["materials"].update({k:v["name"] for k,v in shadow.items()})
+    raid["materials"]["1001253"]="影子附魔能源石"
     raid["materials"].update({str(t["plan"]):t["material"] for t in MINE_WEAPONS.values() if "plan" in t})
     source = "const survivorMineWeapons="+json.dumps(MINE_WEAPONS,ensure_ascii=False,separators=(",",":"))+";\n"+source
     source = "const survivorRaids=" + json.dumps(raid["routes"], ensure_ascii=False) + ",survivorRaidMaterials=" + json.dumps(raid["materials"], ensure_ascii=False) + ";\n" + source
@@ -417,6 +423,10 @@ function survivorChooseWaveMonster(game,pool){
     source = replace_once(source, 'this.bossArena=!this.script.throne&&e.nextBoss>=this.script.bosses.length',
                           'this.bossArena=!this.script.throne&&(this.script.survivorRaid?e.nextBoss>0:e.nextBoss>=this.script.bosses.length)')
     monster_catalog = json.loads((ROOT / "scripts" / "survivor-renewal-monsters.json").read_text(encoding="utf-8"))["monsters"] | raid["monsters"]
+    resistance = json.loads((ROOT / "scripts/survivor-resistance.json").read_text())
+    for mid, mon in monster_catalog.items():
+        if mon["Level"] >= 200:
+            mon.update(resistance[mid])
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
         'import {isCapsuleEquipment,soloGridClear,soloChestPoint,soloBlockedAspects,bindSoloControls,bankSurplusZeny,redeemZenyToken,keepByAffix,saleStats,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'
@@ -860,6 +870,7 @@ function survivorRenewalLoadout(character,meal){
   const growth=renewalJobGrowth(character,survivorHpGrowth);
   const upperRanks=character.upperJob?inheritedSkills(character,survivorHighTree(character)):undefined;
   const prizeFx=capsuleGearEffects({...character,traits:traitAllocation(character).values,capsuleRanks:upperRanks,capsuleShadow:upperRanks?.ro_sc_autoshadowspell,capsuleGarment2:equipped.some(({slot,inst})=>slot==="garment"&&survivorOriginalEquipment[inst.itemId]?.ArmorLevel===2)},equipped,growth.traits);
+  shadowApply(character,Object.values(shadowGear(Pt(),character)),prizeFx);
   if(prizeFx.traits){growth.traits={...growth.traits};capsuleMerge(growth.traits,prizeFx.traits)}
   const traits=traitBonuses(character,growth.traits);
   capsuleMerge(traits,prizeFx.special);
@@ -984,7 +995,7 @@ function survivorRenewalLoadout(character,meal){
   const leftDefenseIgnore=dualWield?renewalCollectDefensePenetration(itemEffects(shield),{fullIgnoreOnly:true}):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
 
-  return {aspdPotion:survivorSpeedPotion(character),plagiarismSpeed:character.job==="rogue"?(inheritedSkills(character).ro_rg_plagiarism??0):0,capsuleCri:prizeFx.flat.critical??0,capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.some(id=>id===27210||id===4399)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.some(id=>id===27210||id===4399)),capsulePerfectHit:prize.perfectHit??0,enchantPierce:prize.enchantPierce??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
+  return {aspdPotion:survivorSpeedPotion(character),plagiarismSpeed:character.job==="rogue"?(inheritedSkills(character).ro_rg_plagiarism??0):0,capsuleCri:prizeFx.flat.critical??0,capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.some(id=>id===27210||id===4399)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.some(id=>id===27210||id===4399)),capsulePerfectHit:prize.perfectHit??0,shadowResPierce:prize.shadowResPierce,shadowMresPierce:prize.shadowMresPierce,enchantPierce:prize.enchantPierce??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
 }
 // db/re/skill_db.yml DamageFlags.Critical, restricted to available skill keys.
 // Basic double/chain attacks use the shared accuracy roll instead.
@@ -1213,7 +1224,7 @@ function survivorTaiwanMagicDamage(game,enemy,hit,skillRate=1){
   const rates=ctx.affinityRates??{},damageRates=ctx.damageRates??{};
   const group=(key,value)=>{const row=rates[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
-  const result=twMagic({resist:enemy.survivorDummyRecord?value=>dummySkillResistance(value,capsuleResistance(ctx,monster.Mres,true),survivorRenewal[hit.src]?.key):undefined,debuffRate:capsuleMagicPoison(game,enemy,hit),hits:hit.survivorTaiwanHits??1,skillBonus:(skillRate-1)*100,split:hit.survivorMagicSplit??1,statusMatk:twStatusMatk(ctx.level,stats)+(ctx.traits?.matk??0),smatk:ctx.traits?.smatk??0,weaponMatk:weapon.damage,otherMatk:(ctx.otherMatk??0)+(stats.ext.upperMatk??0)+(stats.ext.impositio??0)+(hit.survivorSkillMatk??0),matkRate:damageRates.matkRate??0,raceRate:group("magicDamageRace",monster.Race),sizeRate:group("magicDamageSize",monster.Size),classRate:group("magicDamageClass",monster.Class),targetElementRate:group("magicDamageElement",target.Element),attackElementRate:group("magicAttackElement",element),skillRatio:Math.floor(hit.survivorTaiwanRatio*100+1e-8)/100*(hit.src==="frost_diver"?1+.05*(ctx.cardSpecial?.[4208]??0):1),hardMdef:hit.ignoreDefense?0:defender.hardMdef,softMdef:hit.ignoreDefense?0:defender.softMdef,ignoreHardMdefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"magic"),element:hit.survivorIgnoreElement?1:Math.max(0,attr+capsuleWindBonus(game,element)+survivorCrystalElementBonus(game,enemy,"magic",element))/100});
+  const result=twMagic({resist:monster.Mres>0?value=>dummySkillResistance(value,capsuleResistance(ctx,monster.Mres,true),survivorRenewal[hit.src]?.key):undefined,debuffRate:capsuleMagicPoison(game,enemy,hit),hits:hit.survivorTaiwanHits??1,skillBonus:(skillRate-1)*100,split:hit.survivorMagicSplit??1,statusMatk:twStatusMatk(ctx.level,stats)+(ctx.traits?.matk??0),smatk:ctx.traits?.smatk??0,weaponMatk:weapon.damage,otherMatk:(ctx.otherMatk??0)+(stats.ext.upperMatk??0)+(stats.ext.impositio??0)+(hit.survivorSkillMatk??0),matkRate:damageRates.matkRate??0,raceRate:group("magicDamageRace",monster.Race),sizeRate:group("magicDamageSize",monster.Size),classRate:group("magicDamageClass",monster.Class),targetElementRate:group("magicDamageElement",target.Element),attackElementRate:group("magicAttackElement",element),skillRatio:Math.floor(hit.survivorTaiwanRatio*100+1e-8)/100*(hit.src==="frost_diver"?1+.05*(ctx.cardSpecial?.[4208]??0):1),hardMdef:hit.ignoreDefense?0:defender.hardMdef,softMdef:hit.ignoreDefense?0:defender.softMdef,ignoreHardMdefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"magic"),element:hit.survivorIgnoreElement?1:Math.max(0,attr+capsuleWindBonus(game,element)+survivorCrystalElementBonus(game,enemy,"magic",element))/100});
   return result?result.damage*(hit.survivorRunDamageRate??1)*survivorTaiwanRunDamageMultiplier(game,enemy,hit):null;
 }
 // Native Geffen variants share the original Kobold group, including the
@@ -1279,7 +1290,7 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
   const range=kind==="weapon"?hit.survivorWeaponRange:null;
   const rangeRate=range==="ranged"?ctx?.damageRates?.rangedDamage:range==="melee"?ctx?.damageRates?.meleeDamage:0;
   const scaled=(hasBaseAtk?prepared:survivorSkillRates(prepared,hit))*Math.max(0,1+(rangeRate??0)/100);
-  const afterDefense=value=>enemy.survivorDummyRecord?dummySkillResistance(value,kind==="magic"?capsuleResistance(ctx,monster.Mres,true):kind==="weapon"?capsuleResistance(ctx,monster.Res,false):0,survivorRenewal[hit.src]?.key,hit.src===game.basicAttack&&!hit.part):value;
+  const afterDefense=value=>monster.Res>0||monster.Mres>0?dummySkillResistance(value,kind==="magic"?capsuleResistance(ctx,monster.Mres,true):kind==="weapon"?capsuleResistance(ctx,monster.Res,false):0,survivorRenewal[hit.src]?.key,hit.src===game.basicAttack&&!hit.part):value;
   const penetration=renewalTargetDefensePenetration(ctx?.defensePenetration,monster,kind);
   // Renewal battle.cpp: pierced attacks skip both DEF stages and gain
   // effective hard DEF * skill ATK multiplier / 2. Fixed damage stays native.
@@ -1631,6 +1642,11 @@ const survivorSpecialDrops=[
   [4376,null,513,200],[4389,null,12120,50],["scrap",null,7317,10],["scrap",null,7319,3],["scrap",null,7095,3]
 ];
 function survivorDropMonsterLoot(game,enemy,monster,rng=ge){
+  if(game.script?.survivorExpedition?.sourceId==="shadow_only"){
+    const prize=shadowDrop(rng);
+    if(prize)(game.raidDrops??=[]).push(prize);
+    if(rng()<.001)(game.raidDrops??=[]).push(1001253);
+  }
   const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng,mvpReward:true,dropBonus:game.stats?.ext?.runDrop,artifactDrop:game.stats?.ext?.artifactDrop,capsuleFactor:capsuleDropFactor(game.capsuleBuffs)});
   if(drops.materials.length&&(monster.MinePlans||enemy.def.id.startsWith("raid_"))){
     for(const id of drops.materials)if(survivorRaidMaterials[id])(game.raidDrops??=[]).push(id);
@@ -1792,8 +1808,8 @@ function survivorDetailRows(stats){
   put(2,"固定詠唱減免（秒數）",cast.fixedMs/1000," 秒");put(2,"固定詠唱減免",100*(1-(cast.fixedCastRate??1)));
   put(2,"共通延遲減免（不含單招）",100*survivorDelayRate({stats},{mod:()=>({})}));
   put(2,"裝備 ASPD",bonus.aspdFlat,"");put(2,"裝備攻速加成",bonus.aspdRate);
-  put(0,"RES 穿透",(ctx.enchantPierce??0)+(ctx.capsuleProcs?.argutus?25:0)+(ctx.ltRevenge?20:0));
-  put(0,"MRES 穿透",(ctx.enchantPierce??0)+(ctx.capsuleProcs?.argutus?25:0)+(ctx.ltMind?20:0));
+  put(0,"RES 穿透",capsulePierce(ctx,false));
+  put(0,"MRES 穿透",capsulePierce(ctx,true));
   put(2,"受到治癒量加成",cast.receivedHeal);put(2,"治癒術恢復量",cast.healOnly);
   put(2,"治癒量加成",100*((cast.healRate??1)-1));
   put(2,"擊倒回復 HP",ctx.cardSpecial?.killHp,"");
@@ -3188,6 +3204,10 @@ function survivorRenderSkillTree(character,save){
     source = replace_once(source, 'for(const c of e.cards)a.cards[c]=',
                           'const runPity=survivorSettleMvpCards(a,e);for(const c of e.cards)a.cards[c]=')
 
+    source = replace_once(source,'wt=Pt().materials,ha=[...CG,...vi].filter(xe=>wt[xe]>0)', 'wt=shadowMaterials(Pt()),ha=[...new Set([...CG,...vi,...Object.keys(wt).map(Number).filter(shadowMaterialName)])].filter(xe=>wt[xe]>0)')
+    source = replace_once(source,'P=F===null?0:Pt().materials[F]??0;', 'P=F===null?0:shadowMaterials(Pt())[F]??0;if(P&&shadowMaterialDetail(I,F,P))return;')
+    source = replace_once(source,'const Z=Number(I.dataset.ore);','const Z=Number(I.dataset.ore);if(shadowMaterialName(Z))return `<div class="tip-item">${shadowMaterialIcon(Z)}<b>${ot(shadowMaterialName(Z))}</b></div>`;')
+    source = replace_once(source,'data-ore="${xe}"><img src="${Ee(xe)}">','data-ore="${xe}">${shadowMaterialIcon(xe)}')
     source = replace_once(source, 'Se("cp-inv-filters").innerHTML=k0.map', 'Se("cp-inv-filters").innerHTML=survivorCapsuleBadge()+k0.map')
     # Sell only fresh eligible gear, never pre-existing inventory or cards.
     source = replace_once(source, 'for(const c of e.loot)a.inventory.push', 'for(const c of survivorAutoSellLoot(a,e))a.inventory.push')
@@ -3633,6 +3653,9 @@ try{
                           "enemy.hiddenUntil = survivorVisibleDeadline(game,enemy);")
     source += (capsule_dir / "survivor-sealed.mjs").read_text().replace("export function ", "function ").replace("export const ", "const ")
     source += "const frontierGear="+json.dumps(frontier,ensure_ascii=False)+";\n"
+    source += "const shadowBook="+(capsule_dir / "survivor-shadow.json").read_text()+";\n"
+    source += (capsule_dir / "survivor-shadow.mjs").read_text().split("\n",1)[1].replace("export function ", "function ").replace("export const ", "const ")
+    source = replace_once(source,'z=()=>{const I=["head_top"', 'shadowView={back:false,slot:"weapon"},z=()=>{if(shadowPanel(t,shadowView,z))return;const I=["head_top"')
     source += "const enchantDB="+(capsule_dir / "survivor-enchants.json").read_text()+";\n"
     source += (capsule_dir / "survivor-enchant.mjs").read_text().split("\n", 1)[1].replace("export function ", "function ")
     source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import {enchantApply,enchantCompatible} from "./survivor-enchant.mjs";','').replace('import frontierGear from "./survivor-frontier.json" with {type:"json"};','').replace('import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
@@ -3937,7 +3960,9 @@ for (const [id, node] of Object.entries(Js)) {
     start = html.index('<!-- el Bibliotecario (wiki.ts)')
     end = html.index('<div id="smith"', start)
     html = html[:start] + html[end:]
-    html = replace_once(html, '<div class="ro-body smith-body">', '<div class="tabs" id="smith-tabs" role="group" aria-label="忽克連服務"><button class="tab-btn active" data-mode="refine">精煉</button><button class="tab-btn" data-mode="grade">評級</button><button class="tab-btn" data-mode="lt">LT／邊界／異次元改造</button><button class="tab-btn" data-mode="mine">礦山</button><button class="tab-btn" data-mode="enchant">附魔</button></div><div class="ro-body smith-body">')
+    html = replace_once(html, '<button class="tab-btn" data-tab="cos">Cosméticos</button>', '')
+    html = replace_once(html, '<div id="cp-tab-equip" class="tab">', '<div id="cp-tab-equip" class="tab"><button class="tab-btn" id="shadow-flip">背面・影子裝備</button>')
+    html = replace_once(html, '<div class="ro-body smith-body">', '<div class="tabs" id="smith-tabs" role="group" aria-label="忽克連服務"><button class="tab-btn active" data-mode="refine">精煉</button><button class="tab-btn" data-mode="grade">評級</button><button class="tab-btn" data-mode="lt">LT／邊界／異次元改造</button><button class="tab-btn" data-mode="mine">礦山</button><button class="tab-btn" data-mode="enchant">附魔</button><button class="tab-btn" data-mode="shadow">影子精煉</button><button class="tab-btn" data-mode="shadowEnchant">影子附魔</button></div><div class="ro-body smith-body">')
     html = replace_once(html, '<button class="sp-news-btn" id="wiki-btn" type="button">Wiki</button>',
                         '<a class="sp-news-btn sp-dl-btn" id="wiki-btn" href="./wiki.html" target="_blank" rel="noopener">Wiki</a>')
     html = html.replace('>Novedades<', '>最新消息<')
@@ -4941,7 +4966,7 @@ def main():
     # Alternate map IDs share a client terrain resource. Keep distinct spawn
     # records. Each pair has identical Divine Pride /img/map/raw PNG bytes.
     copied_terrain = {}
-    for variant, terrain in {"dic_dun03":"dic_dun02", **{f"gld_dun0{n}_2":f"gld_dun0{n}" for n in range(1,5)}}.items():
+    for variant, terrain in {"shadow_only":"ch1zero1","dic_dun03":"dic_dun02", **{f"gld_dun0{n}_2":f"gld_dun0{n}" for n in range(1,5)}}.items():
         if variant in published and not (output/"assets/terrain"/variant).exists():
             copied_terrain[variant] = terrain
             shutil.copytree(output/"assets/terrain"/terrain,output/"assets/terrain"/variant)

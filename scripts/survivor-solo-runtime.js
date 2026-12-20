@@ -18,8 +18,7 @@ function survivorMaterialLabel(counts){
 }
 function survivorCapsuleBadge(){
   const tokens=Pt().zenyTokens??0;
-  const owned=survivorMaterialLabel(Pt().raidMaterials);
-  return (owned?'<span class="solo-capsules">'+jo(owned)+'</span> ':"")+(tokens?`<span class="solo-capsules">一億 Zeny 代幣 × ${tokens.toLocaleString()}</span> `:"")+`<span class="solo-capsules" title="一般地圖每隻 MVP 1 顆，副本每場每擊敗 3 隻首領 1 顆。所有角色共用，在城鎮 MVP 轉蛋機選擇頭獎。" style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:12px;white-space:nowrap;font-weight:bold;background:#fff3cf;color:#744308">MVP 轉蛋 × ${(Pt().mvpCapsules??0).toLocaleString()}</span>`;
+  return (tokens?`<span class="solo-capsules">一億 Zeny 代幣 × ${tokens.toLocaleString()}</span> `:"")+`<span class="solo-capsules" title="一般地圖每隻 MVP 1 顆，副本每場每擊敗 3 隻首領 1 顆。所有角色共用，在城鎮 MVP 轉蛋機選擇頭獎。" style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:12px;white-space:nowrap;font-weight:bold;background:#fff3cf;color:#744308">MVP 轉蛋 × ${(Pt().mvpCapsules??0).toLocaleString()}</span>`;
 }
 function survivorCapsuleCount(kills,mvps){
   const counts=new Map(kills);
@@ -1405,6 +1404,7 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
     <span class="stg-banner-state ${state.cls}">${state.text}</span>
     <span class="stg-banner-mvp">${icon(info.face,2)}</span>
     <div class="stg-banner-text"><b>${jo(raid?.name??stage.name)}</b><small>${jo(stage.place)} · ${maps.length} 張地圖${survivorAreas[maps[0]?.id]?.mvpExtraReduction&&maps[0].mvps.length?" · 全圖減傷 99% · MVP 合計 99.9%":survivorAreas[maps[0]?.id]?.reduction===99?" · 全怪物減傷 99%":survivorAreas[maps[0]?.id]?.hard?" · 全怪物減傷 90% · MVP 合計 99%":""}</small></div></div>
+    ${maps[0]?.id==="shadow_only"?"<div class='stg-sec'>每隻魔物 0.1% 掉落一件影子裝備，152 件等機率。另有 0.1% 掉落影子附魔能源石。請在裝備背面穿戴。</div>":""}
     <div class="stg-sec"><div class="box-title">終局首領 · 10 分鐘</div>
     <div class="stg-bosses">${bosses}</div>
     <small>${raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>

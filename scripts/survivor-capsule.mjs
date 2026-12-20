@@ -21,7 +21,7 @@ export const capsuleSupplies = Object.freeze({
 
 export const capsuleBalls=Object.freeze({
   clear:["清澈","01","#009cad","#9ffff6"],
-  dawn:["黎明","02","#e86d2e","#ffe18c"],
+  dawn:["純淨","02","#e86d2e","#ffe18c"],
   master:["大師","03","#7646ce","#e3bcff"]
 });
 function capsuleBall(key){
@@ -153,8 +153,12 @@ export function capsuleApplyBuffs(game,stats){
 }
 // rAthena skill.cpp CD_MEDIALE_VOTUM, status.cpp SC_MEDIALE (2 s, +2%/rank).
 // Persistent equipment buffs come only from the active loadout.
-export function capsuleResistance(ctx,value,magic){
+export function capsulePierce(ctx,magic){
   const pierce=(ctx?.enchantPierce??0)+(ctx?.capsuleProcs?.argutus?25:0)+(ctx?.[magic?"ltMind":"ltRevenge"]?20:0)+(magic&&ctx?.frontierMagic?15:0)+(!magic&&ctx?.dimensionPierce?15:0);
+  return Math.min(50,pierce+(ctx?.[magic?"shadowMresPierce":"shadowResPierce"]??0));
+}
+export function capsuleResistance(ctx,value,magic){
+  const pierce=capsulePierce(ctx,magic);
   return pierce&&value>0?Math.floor(value*Math.max(0,100-pierce)/100):value;
 }
 export function capsuleLifeTick(game){
@@ -1718,7 +1722,7 @@ function capsuleTown(){
     <div class="mc-meter"><div data-count></div><progress aria-label="保底進度" max="150"></progress></div>
     <button data-close>關閉</button>
   </div>
-  <nav aria-label="轉蛋機功能"><button data-tab="draw">自選頭獎</button><button data-tab="bag">補給袋</button><button data-tab="other">材料與收藏</button></nav>
+  <nav aria-label="轉蛋機功能"><button data-tab="draw">自選頭獎</button><button data-tab="bag">補給袋</button><button data-tab="other">材料與兌換</button></nav>
   <div data-page="draw">
     <div class="mc-catalog">
       <input type="search" aria-label="搜尋頭獎" placeholder="搜尋裝備名稱或效果" autocomplete="off">
@@ -1737,7 +1741,7 @@ function capsuleTown(){
     <small>點選備用，再點一下取消。單人遠征每場各消耗 1 件，直到取消或用完。掉寶道具二選一，離線每場另扣經驗書和掉寶糖。</small><div data-error role="alert"></div><div data-bag></div></div></div>
   <div data-page="other" hidden><div class="mc-info"><strong>改造與精煉材料</strong>
     <small>忽克連的「LT 改造」每件消耗 1 顆碎片。副獎沒有保底，抽到副獎碎片不會重置頭獎進度。</small>
-    <div data-material></div><strong>號碼球收藏</strong><div data-balls></div></div></div>`;
+    <div data-material></div><strong>號碼球兌換</strong><div data-balls></div></div></div>`;
   const el=q=>panel.querySelector(q),status=el('[role=status]'),list=el("[data-list]"),search=el("input");
   const fragment={id:1001256,name:capsuleMaterials[1001256],slot:"材料"};
   const choices=[...capsuleTargets,fragment];
@@ -1860,9 +1864,23 @@ function capsuleTown(){
     const materials=el("[data-material]"),balls=el("[data-balls]"),bag=el("[data-bag]");
     materials.replaceChildren();balls.replaceChildren();bag.replaceChildren();
     for(const [id,label] of Object.entries(capsuleMaterials))
-      materials.append(row("div",icon(id),label,capsuleOdds(id)+(id==="1001256"?" · LT 改造材料":" · 影子裝備精煉用，暫供收藏"),"× "+qty(id)));
-    for(const [key,[label]] of Object.entries(capsuleBalls))
-      balls.append(row("div",capsuleBall(key),label,capsuleOdds(key)+" · 收藏用，無戰鬥效果","× "+qty(key)));
+      materials.append(row("div",icon(id),label,capsuleOdds(id)+(id==="1001256"?" · LT 改造材料":id==="23926"?" · 影子裝備直升 +9":" · 影子裝備必定 +1，最高 +10"),"× "+qty(id)));
+    for(const [key,[label]] of Object.entries(capsuleBalls)){
+      const box=row("div",capsuleBall(key),label,capsuleOdds(key)+" · 每件消耗 1 顆","× "+qty(key));
+      balls.append(box);
+      const choices=document.createElement("div");
+      for(const [id,item] of Object.entries(shadowBook)){
+        if(item.ball!==key)continue;
+        const button=document.createElement("button");
+        button.className="tab-btn";button.textContent="兌換 "+item.name;
+        button.disabled=!qty(key);button.title=item.description;
+        button.onclick=()=>{if(window.confirm("使用"+label+" × 1 兌換"+item.name+"？\n"+item.description))perform(()=>{
+          const next=Pt();shadowExchange(next,id);capsuleSave(next);return "已取得"+item.name+"，請到裝備背面穿戴";
+        })};
+        choices.append(button);
+      }
+      box.style.gridColumn="1/-1";choices.style.gridColumn="1/-1";balls.append(choices);
+    }
     for(const [key,label] of Object.entries(capsuleSupplies)){
       const ready=!!state.ready?.[key];
       const b=row("button",icon(({exp:12411,drop:12210,gum:12412,power:12791,life:14534})[key]),label+" × "+qty(key),capsuleOdds(key)+" · "+effects[key],ready?"✓ 已備用":qty(key)?"備用":"未持有");

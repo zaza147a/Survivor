@@ -13,7 +13,7 @@ function survivorRecordDrop(game,id){
 }
 
 // Only maps with no saleable ordinary drops. The built-client test audits this list.
-const survivorZenyMaps=new Set(["jor_back3","jor_dun01","jor_dun02",
+const survivorZenyMaps=new Set(["shadow_only","jor_back3","jor_dun01","jor_dun02",
   "jor_back4","jor_raise1","jor_back5","jor_back6","jor_twice","jor_root1","jor_root2","jor_maze","jor_ab01","jor_root3","jor_tmple1","jor_tmple2","ch1zero1","ch1zero2","ch1zero3","ch1zero4","moc_akhet","mu_fild02","mu_fild03","mu_dun01","mu_dun02","deadroot","rgs_dun1"]);
 function survivorMapZenyFloor(game,sourceId,seconds){
   if(!survivorZenyMaps.has(sourceId)||!Number.isFinite(seconds))return;
@@ -97,7 +97,7 @@ async function survivorStartOffline(template){
 // Use the same drop, item grade, affix and collection functions as a live run.
 function survivorOfflineRun(t,capsuleBuffs){
   const stats={ext:{renewalLoadout:{equipmentIds:t.equipmentIds,cardSpecial:t.cardSpecial}}};
-  const g={capsuleBuffs,stageId:t.stage,stats,classDef:{id:t.classId},t3Loot:t.t3Loot,gemTextures:{},
+  const g={script:{survivorExpedition:t.source},capsuleBuffs,stageId:t.stage,stats,classDef:{id:t.classId},t3Loot:t.t3Loot,gemTextures:{},
     runLoot:[],runCards:[],zeny:0,dropPickup:Is.prototype.dropPickup,collect:Is.prototype.collect,
     itemLevel:Is.prototype.itemLevel,itemTier:Is.prototype.itemTier};
   for(const group of t.rolls){

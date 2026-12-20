@@ -219,8 +219,92 @@ for(const tab of smithTabs.querySelectorAll("button")){
  };
 }
 
+function shadowEnchantPanel(box,item,w){
+ const count=w.raidMaterials?.[1001253]??0;
+ box.innerHTML='<b>影子附魔能源石 × '+count+'</b> · 先第一條再第二條。清除不退材料。<br>'+n;
+ if(!item){box.append("請選擇已卸下的大師手盾或 3.0、4.0 裝備。");return}
+ const perform=(index,label)=>{
+   if(!i||smithMode!=="shadowEnchant")return;
+   try{
+     const next=Pt();
+     s=shadowEnchant(next,t,item,index,label);
+     capsuleSave(next);n=label?"附魔成功":"已清除單條";
+   }catch(err){n=Ns(err.message)}
+   g();
+ };
+ for(const index of [0,1]){
+   const line=item.lines?.[index],row=document.createElement("div");
+   row.className="enchant-slot";
+   row.append(index?"第二條 · ":"第一條 · ");
+   const btn=document.createElement("button");
+   btn.className="ro-btn";
+   if(line){
+     row.append(line);btn.textContent="免費清除";
+     btn.onclick=()=>perform(index,null);
+   }else{
+     const select=document.createElement("select");
+     select.className="ro-btn";select.style.maxWidth="100%";
+     const options=shadowOptions(item,index);
+     for(const o of options){
+       const op=new Option(o.label+" · "+o.cost+" 顆",o.label);
+       op.disabled=!o.paths.length;select.append(op);
+     }
+     select.disabled=!!index&&!item.lines?.[0];
+     select.onchange=()=>{btn.disabled=select.disabled||count<options[select.selectedIndex].cost};
+     select.onchange();row.append(select);
+     btn.textContent="指定附魔";btn.onclick=()=>perform(index,select.value);
+   }
+   row.append(btn);box.append(row);
+ }
+ box.insertAdjacentHTML("beforeend","<br>"+shadowInfo(item));
+}
+function shadowSmith(){
+ const wallet=Pt(),items=shadowStock(wallet,t).filter(x=>smithMode==="shadow"||shadowOptions(x,0).length),list=xo("smith-list"),box=xo("smith-detail"),go=xo("smith-go");
+ xo("smith-filters").textContent="影子裝備 · 請先卸下";
+ list.replaceChildren();
+ for(const item of items){
+   const btn=document.createElement("button"),key=item.uid??item.id+"-"+item.r;
+   btn.className="cand"+(s===key?" sel":"");btn.innerHTML=shadowItemIcon(item.id)+shadowLabel(item)+(item.uid?" · 專屬":" × "+item.count);
+   btn.onclick=()=>{s=key;n="";g()};list.append(btn);
+ }
+ const item=items.find(x=>s===(x.uid??x.id+"-"+x.r));
+ go.disabled=true;go.textContent="精煉一次";
+ if(smithMode==="shadowEnchant")return shadowEnchantPanel(box,item,wallet);
+ box.innerHTML=n+"<br>"+(item?shadowInfo(item):"選擇影子裝備，普通鎚每把必定 +1，最高 +10。高級鎚直升 +9。");
+ if(!item||item.r>=10)return;
+ const stock=wallet.capsuleState?.bag?.[23436]??0;
+ const high=wallet.capsuleState?.bag?.[23926]??0;
+ const boost=document.createElement("button");
+ boost.className="ro-btn";boost.textContent="高級鎚直升 +9（"+high+" 把）";
+ boost.disabled=!high||item.r>=9;
+ boost.onclick=()=>{
+   if(!i||smithMode!=="shadow"||s!==(item.uid??item.id+"-"+item.r))return;
+   if(!window.confirm(shadowLabel(item)+" 消耗高級影子精煉鎚 1 把直升 +9？"))return;
+   try{
+     const w=Pt();shadowHammer(w,t,item,true);capsuleSave(w);
+     n="成功 · +9";s=item.uid??item.id+"-9";
+   }catch(err){n=Ns(err.message)}
+   g();
+ };
+ box.prepend(boost);
+ go.disabled=!stock;
+ go.textContent="普通鎚 +1（"+stock+" 把）";
+ go.onclick=()=>{
+   if(!i||smithMode!=="shadow"||s!==(item.uid??item.id+"-"+item.r))return;
+   try{
+     const w=Pt();
+     shadowHammer(w,t,item);
+     capsuleSave(w);
+     n="成功 · +"+(item.r+1);
+     s=item.uid??item.id+"-"+(item.r+1);
+   }catch(err){n=Ns(err.message)}
+   g();
+ };
+}
 const g=()=>{
  if(!i)return;
+ xo("smith-go").hidden=smithMode==="shadowEnchant";
+ if(smithMode==="shadow"||smithMode==="shadowEnchant")return shadowSmith();
  if(s&&!h().some(item=>item.uid===s))s=null;
  m();
  if(smithMode==="refine")f();else if(smithMode==="enchant")smithEnchantDetail();else smithUpgradeDetail();

@@ -1008,6 +1008,23 @@ try{
        result.push(read(),Number(select().value));reset.click();result.push(read());
        return result;
      },
+     shadowInit(){
+       const c={...survivorPreviewCharacter("rogue"),id,level:265,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"rogue",upperJob:"abyss_chaser",priorJobLevel:70,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{},inventory:[]};
+       sd([c]);Yo({inventory:[],cards:{},materials:{},raidMaterials:{1001253:15,1270095:1},zeny:123,capsuleState:{bag:{clear:1,dawn:1,master:1,23436:10,23926:1}}});
+       capsuleTown();
+     },
+     shadowOpen(){LG(id,{})},
+     shadowMaterialsTest(){
+       const w=Pt();
+       for(const k of Object.keys(survivorRaidMaterials))if(!shadowBook[k])w.raidMaterials[k]=5;
+       Object.assign(w.capsuleState.bag,{23436:62,23926:12,1001256:4,master:8,dawn:1,clear:2});
+       Yo(w);
+     },
+     shadowNpc(){WU(id,()=>{})},
+     shadowResult(){
+       const w=Pt(),c=st(id),ctx=survivorRenewalLoadout(c);
+       return [w.capsuleState.bag,w.raidMaterials,shadowGear(w,c),ctx.shadowResPierce,ctx.shadowMresPierce,shadowStock(w,c)];
+     },
      enchantAudit(){
        const done=new Set();
        let comparisons=0;
@@ -1274,7 +1291,56 @@ try{
    assert.deepEqual(await p.evaluate(()=>qa.dimensionResult()),[12,true,4005,"A",123]);
    console.log("DIMENSION_SMITH_OK");
  };
- if(process.argv.includes("--enchant")){
+ if(process.argv.includes("--shadow")){
+   p.on("dialog",d=>d.accept());
+   for(const width of [1280,390]){
+     await p.setViewportSize({width,height:844});
+     await open();
+     await p.addStyleTag({content:"#splash{display:none!important}"});
+     const click=sel=>p.locator(sel).first().click({timeout:3000});
+     await p.evaluate(()=>qa.shadowInit());
+     await click('#mvp-machine [data-tab="other"]');
+     for(const name of ["純淨聖潔手套","清澈光芒神盾","大師神盾"])await click('#mvp-machine button:has-text("'+name+'")');
+     await click("#mvp-machine [data-close]");
+     await p.evaluate(()=>qa.shadowNpc());
+     await click('#smith-tabs [data-mode="shadowEnchant"]');
+     await click('#smith-list .cand:has-text("靈巧")');
+     await click("#smith-detail .enchant-slot button");
+     await click("#smith-detail .enchant-slot:nth-last-of-type(1) button");
+     await click('#smith-tabs [data-mode="shadow"]');
+     await click('#smith-list .cand:has-text("純淨")');
+     await click("#smith-go");
+     await click('#smith-detail button:has-text("高級鎚")');
+     await click("#smith-close");
+     await p.evaluate(()=>qa.shadowOpen());
+     assert.equal(await p.locator('#charpanel [data-tab="cos"]').count(),0);
+     await click("#shadow-flip");
+     await click('#cp-eq-list button:has-text("純淨")');
+     await click("#cp-eq-cmp button");
+     await click('#cp-slots-right button:has-text("神盾")');
+     await click('#cp-eq-list button:has-text("清澈")');
+     await click("#cp-eq-cmp button");
+     await p.screenshot({path:resolve(root,"..","shadow-"+width+".png")});
+     const [bag,stock,gear,res,mres,items]=await p.evaluate(()=>qa.shadowResult());
+     assert.deepEqual([bag.clear,bag.dawn,bag.master,bag[23436],bag[23926],stock[1001253],gear.weapon.r,res,mres],[0,0,0,9,0,0,9,50,50]);
+     assert.equal(items.find(x=>x.id===1270095).lines.filter(Boolean).length,2);
+     await click("#shadow-flip");
+     assert.equal(await p.locator('#charpanel .equip-slot[data-slot="weapon"]').count(),1);
+     await p.evaluate(()=>qa.shadowMaterialsTest());
+     await click('#charpanel [data-tab="inv"]');
+     assert.doesNotMatch(await p.locator("#cp-inv-filters").innerText(),/海神之憤怒|增幅設計圖|參宿四靈魂/);
+     await click('#cp-inv-filters [data-f="mats"]');
+     await p.locator("#cp-inventory img").evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+     for(const [id,name] of [[23436,"忽克連影子精煉鎚"],[23926,"忽克連高級影子精煉鎚"],[1001256,"伊美樂心臟能量碎片"],[102018,"增幅設計圖"],[6423,"海神之憤怒"],[1001253,"影子附魔能源石"],[-2,"純淨號碼球"]]){
+       await click('#cp-inventory [data-ore="'+id+'"]');
+       assert.ok((await p.locator("#cp-inv-detail").innerText()).includes(name));
+       await p.locator(".tip-item:visible").filter({hasText:name}).first().waitFor({timeout:2000});
+     }
+     assert.equal(await p.locator('#cp-inventory [data-ore="1270095"]').count(),0);
+     await p.screenshot({path:resolve(root,"..","materials-"+width+".png")});
+     console.log("SHADOW_OK",width);
+   }
+ }else if(process.argv.includes("--enchant")){
    for(const width of [1280,390]){
      await p.setViewportSize({width,height:844});
      await open();
@@ -1411,7 +1477,9 @@ try{
      const hardMaps=()=>results.evaluateAll(rows=>rows.map(r=>r.dataset.map).sort());
      assert.deepEqual(await hardMaps(),["jor_tmple1","jor_tmple2","mjo_wst01"]);
      await p.locator("#stg-hard-tabs button").last().click();
-     assert.deepEqual(await hardMaps(),["ch1zero1","ch1zero2","ch1zero3","ch1zero4","deadroot","moc_akhet","mu_dun01","mu_dun02","mu_fild02","mu_fild03","rgs_dun1"]);
+     assert.deepEqual(await hardMaps(),["ch1zero1","ch1zero2","ch1zero3","ch1zero4","deadroot","moc_akhet","mu_dun01","mu_dun02","mu_fild02","mu_fild03","rgs_dun1","shadow_only"]);
+     await p.locator('#stg-list [data-map="shadow_only"]').click();
+     assert.match(await p.locator("#stg-detail").innerText(),/能源石/);
      assert.match(await p.locator("#stg-detail").innerText(),/全怪物減傷 99%/);
      await p.locator('#stg-list [data-map="moc_akhet"]').click();
      const detail=await p.locator("#stg-detail").innerText();
@@ -1442,7 +1510,7 @@ try{
      await search.fill("靈魂引渡者卡片");
      assert.deepEqual(await hardMaps(),["moc_akhet"]);
      await search.fill("被侵蝕的弓");
-     assert.deepEqual(await hardMaps(),["ch1zero1","ch1zero3"]);
+     assert.deepEqual(await hardMaps(),["ch1zero1","ch1zero3","shadow_only"]);
      await p.locator("#stg-hard-tabs button").first().click();
      assert.deepEqual(await hardMaps(),["jor_tmple1","jor_tmple2","mjo_wst01"]);
      for(const text of await results.locator("b").allTextContents())assert.match(text,/ · Lv\.\d+$/);
