@@ -14,7 +14,10 @@
     "f": "capsule/acc_420236_f.json"
   },
   "420199": {
-    "resource": "Ghost_Fire_TW"
+    "resource": "Ghost_Fire_TW",
+    "source": "user",
+    "item": "aaef6417a4a4efa91766572bf80f4718bde99cecedcbdb839573a65024d7e54e",
+    "collection": "63afc6be33449b7723d200e0b90cccdf25574a2293e6e12033cfc402d176e013"
   },
   "19181": {
     "resource": "독특한패션안경",
@@ -38,10 +41,16 @@
     "f": "capsule/acc_410215_f.json"
   },
   "410213": {
-    "resource": "Ear_OF_Bloody"
+    "resource": "Ear_OF_Bloody",
+    "source": "user",
+    "item": "3f04146ade228005058676850c4aab1604e105450405ffa012be05435484c4fd",
+    "collection": "cdecc19e4bf8975fc6345ff63cfee85908a9784370b37772488580d03f416e84"
   },
   "410216": {
-    "resource": "Ear_OF_Abyss"
+    "resource": "Ear_OF_Abyss",
+    "source": "user",
+    "item": "e103530a47ae0fe4087457b230944f1575fe09f544dea9c628c6769a6c1d3344",
+    "collection": "ee561584e975859f9d66c85a95cf9301b2e0b1ea99a8bab8e290d9df9a7226a3"
   },
   "450175": {
     "resource": "용사의플레이트",
@@ -64,7 +73,10 @@
     "collection": "9f9326cac5b1d556c49dd7a5942639cde7ca83529e01f26292486ed73d329b11"
   },
   "490097": {
-    "resource": "Ring_Of_Nature"
+    "resource": "Ring_Of_Nature",
+    "source": "user",
+    "item": "5fba0ee7f5ee8143437f589e70430893df87cefe9a4ffac559a94f619354d0eb",
+    "collection": "ced03310ef7ab0af5019773fcf9f8a23f743b42ac0fb368ad11a1b70da2a3379"
   },
   "420106": {
     "resource": "입에무는식물줄기",
@@ -74,31 +86,58 @@
     "f": "capsule/acc_420106_f.json"
   },
   "450355": {
-    "resource": "Twinhead_dragon_Mail_J"
+    "resource": "Twinhead_dragon_Mail_J",
+    "source": "user",
+    "item": "b562555458648da33c40c11671f405a3637483e6973f2aeb4f4004370d7adccf",
+    "collection": "5d04c89db461a9cd85fa077d3dee300224658f64dd198f56fdedf9a6e20def7b"
   },
   "450356": {
-    "resource": "Abbys_L_H_Armor"
+    "resource": "Abbys_L_H_Armor",
+    "source": "user",
+    "item": "c45fbc2d66e083df05cdf800f46564fa20071e61fe2cba4d824d60b9f7052913",
+    "collection": "ff70c4763e95dbe9c1f6b8da31ef4b843147ada987452378fab04cebbb089c4f"
   },
   "450537": {
-    "resource": "Chrome_Plate_Armor"
+    "resource": "Chrome_Plate_Armor",
+    "source": "user",
+    "item": "8dd1c225f94c7aff695d0e180b959548ce2e66c193d42bb29c7713cfcc5e4de3",
+    "collection": "db77f8c723a9e8aa27c760a3823f7f953cad801d0d4684c4a38166c97d77fa64"
   },
   "460132": {
-    "resource": "Haurvatat"
+    "resource": "Haurvatat",
+    "source": "user",
+    "item": "9d68bdeb584d21733773f7f5145b1eb0de99936c3829ef10c13a42ee27e2c25e",
+    "collection": "2916db37cd138a760e18e03bced57f443ce5050cf6d7652db7f61feaa27a8a76"
   },
   "460077": {
-    "resource": "Black_Mithril_Guard"
+    "resource": "Black_Mithril_Guard",
+    "source": "user",
+    "item": "19ed257e945b3a8ead717e5cca8c563162e466dafca712a518ca9ec48c303fe8",
+    "collection": "5df7c64cdc540cde3e3d588969e91d7f6cd70b77e73660b56b311ad52a87f120"
   },
   "460114": {
-    "resource": "Hard_T_shell"
+    "resource": "Hard_T_shell",
+    "source": "user",
+    "item": "d520e2438374d4706134154da393c6e61aa1e9d31785e92a9580c55194e887ab",
+    "collection": "be8684d4f5e8bfc59f6b984ce4718e8e6aa574cbdbf592989547ebeeaf0cb01d"
   },
   "460030": {
-    "resource": "Fake_Alloy_Pot"
+    "resource": "Fake_Alloy_Pot",
+    "source": "user",
+    "item": "a16a47693c61dd661f9129354da1d44140c28e5ee65563bef407e1a2299d1e56",
+    "collection": "d2ec05e7a0c8b4a8b3945a0449be592bf4550c19145bbb0dfbceb1253f2b3bf6"
   },
   "480269": {
-    "resource": "Day_of_the_Dead"
+    "resource": "Day_of_the_Dead",
+    "source": "user",
+    "item": "1b1c4c52d4fc8b3ca3d0fc4d2899a2b51cece190f049a65f3cb13aac25ffd121",
+    "collection": "8eaea53cf0c9702dd9ddc4d895e9ae4af1cdacb7ac2b751e9de4e91c6de75da1"
   },
   "480270": {
-    "resource": "N_Spirit_Cape_TW"
+    "resource": "N_Spirit_Cape_TW",
+    "source": "user",
+    "item": "4cf4e85cb76ab4f1ad60188618cabeb28b9ac544d7dfc42ae5c5043934873ed7",
+    "collection": "7cd156747b4b61dee5fc2843327471fd6a5e5d3165379c7098bb4b3ccc201d94"
   },
   "480601": {
     "resource": "Glotoneria",
@@ -106,13 +145,22 @@
     "collection": "c4a916e267af02493b3346c399153a43b23c9f23cac8c6b1b9c615ff04a29850"
   },
   "480175": {
-    "resource": "Changeable_Magic_Cape"
+    "resource": "Changeable_Magic_Cape",
+    "source": "user",
+    "item": "b3c4c98ec1a3fdcd3c6d5b9df9cb294ce28977342d14bd3f57f896ae0aed8bbc",
+    "collection": "3fb0902b8d360c1fdfa4d0406a7c4497b769c0d0e7a1821d310c716824dc474a"
   },
   "480276": {
-    "resource": "Pisces_Manteau_J"
+    "resource": "Pisces_Manteau_J",
+    "source": "user",
+    "item": "2dbd632a1776c7d9e505781ea1cf624e058bf060b363fdee7d726a44399a34ae",
+    "collection": "caa54a8dd1d8d4f437365bb5312d8646ae91c79e66370a1af80ee59f41a69306"
   },
   "480306": {
-    "resource": "Dual_SW_Cape"
+    "resource": "Dual_SW_Cape",
+    "source": "user",
+    "item": "a51210f4f0f54e615a577b17970eea1e23ba44335b375c1a469332f3e40f7d48",
+    "collection": "6eb9ce0e5653c94cf10b441460dee996acb36254d8a5e6fcb42aaa2920d1a5b2"
   },
   "480242": {
     "resource": "MD_Set2_Hood"
