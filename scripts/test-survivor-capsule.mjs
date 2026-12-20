@@ -3,7 +3,7 @@ import test from "node:test";
 import {twMagic,twMonsterPhysicalResistance,twWeaponMatk,twBasicHand} from "./survivor-taiwan-renewal.mjs";
 import {baseGear} from "./survivor-tw-gacha.mjs";
 import {capsulePerfectHit,capsuleAutocasts,capsuleMaxMatk,capsuleProcStats,capsuleOnHit,capsuleExpire,capsulePrize,capsuleDraw,capsuleToggle,capsuleConsume,capsuleDropFactor,
-  capsuleCardFits,capsuleSlotAllowed,capsuleApplyBuffs,capsuleLifeTick,capsuleGearEffects} from "./survivor-capsule.mjs";
+  capsuleCardFits,capsuleSlotAllowed,capsuleCardSide,capsuleReturnWrongCards,capsuleApplyBuffs,capsuleLifeTick,capsuleGearEffects} from "./survivor-capsule.mjs";
 import {rollRenewalDrops} from "./survivor-renewal-drops.mjs";
 
 const create=({id,sockets})=>({itemId:id,cards:Array(sockets).fill(null)});
@@ -792,7 +792,7 @@ test("named card partners in available Taiwan capsule equipment descriptions",()
   };
   function effects(itemId,cards){
     const traits={},owner={level:265,job:"alchemist",upperJob:"biolo",stats:{luk:100},capsuleGarment2:true};
-    const fx=capsuleGearEffects(owner,[{inst:{itemId,refine:14,equipmentGrade:"A",cards}}],traits);
+    const fx=capsuleGearEffects(owner,[{slot:capsuleCardSide(cards[0]),inst:{itemId,refine:14,equipmentGrade:"A",cards}}],traits);
     return {traits,...fx};
   }
   for(const [id,cards] of Object.entries(partners)){
@@ -1394,4 +1394,19 @@ test("雪花魔力的技能增傷門檻與近戰普攻隕石術",()=>{
  assert.deepEqual(casts(.06999),[{skill:"WZ_METEOR",level:7}]);
  assert.deepEqual(casts(.07),[]);
  for(const hit of [{survivorWeaponRange:"ranged"},{survivorEquipmentProc:true},{src:"skill"}])assert.deepEqual(casts(0,hit),[]);
+});
+
+test("Accessory sides and legacy shared card refunds are idempotent",()=>{
+  const ids={acc1:[300211,300220,27170,300218,300367,300368,300447,27180,300019,300006,300448,300369,300371],acc2:[300223,27171,27363,300365,300366,300449,300468,300467,300469,300020,300470,300464]};
+  for(const [side,list] of Object.entries(ids))for(const id of list){
+    assert.equal(capsuleCardSide(id),side);
+    const wallet={cards:{[id]:4},inventory:["left","right","free"].map(uid=>({uid,itemId:490704,refine:12,cards:[id]}))};
+    const roster=[{equipped:{acc1:"left"}},{equipped:{acc2:"right"}}];
+    for(let i=0;i<2;i++)assert.equal(capsuleCardFits(roster[i],wallet.inventory[i],id),side==="acc"+(i+1));
+    assert.ok(capsuleReturnWrongCards(wallet,roster));
+    assert.deepEqual(wallet.inventory.map(item=>item.cards[0]),side==="acc1"?[id,null,id]:[null,id,id]);
+    assert.ok(wallet.inventory.every(item=>item.refine===12));
+    assert.equal(capsuleReturnWrongCards(wallet,roster),false);
+    assert.equal(wallet.cards[id],5);
+  }
 });

@@ -136,9 +136,33 @@ export function capsuleCardFits(character,item,id){
   return !side||!!item&&capsuleSlotAllowed({id:item.itemId},side)&&capsuleCardsAllowSlot(item,side)&&
     character.equipped?.[side==="acc1"?"acc2":"acc1"]!==item.uid;
 }
+import cardDatabase from "./survivor-renewal-drop-items.json" with {type:"json"};
+const capsuleCardLocations=Object.fromEntries(Object.values(cardDatabase.items).filter(t=>t.Type==="Card").map(t=>[t.Id,t]));
 export function capsuleCardSide(id){
-  if([300565,300767,300774,300775,300776,300779].includes(id))return "acc2";
-  if([300765,300766,300778].includes(id))return "acc1";
+  const loc=capsuleCardLocations[id]?.Locations;
+  if(loc?.Right_Accessory)return "acc2";
+  if(loc?.Left_Accessory)return "acc1";
+}
+export function capsuleReturnWrongCards(wallet,roster){
+  const worn=new Map();
+  for(const c of roster)for(const slot of ["acc1","acc2"]){
+    const uid=c.equipped?.[slot];
+    if(uid)worn.set(uid,slot);
+  }
+  let changed=false;
+  for(const item of wallet.inventory){
+    let slot=worn.get(item.uid);
+    for(const [i,id] of (item.cards??[]).entries()){
+      const side=capsuleCardSide(id);
+      if(!side)continue;
+      if((slot&&slot!==side)||!capsuleSlotAllowed({id:item.itemId},side)){
+        wallet.cards[id]=(wallet.cards[id]??0)+1;
+        item.cards[i]=null;
+        changed=true;
+      }else slot=side;
+    }
+  }
+  return changed;
 }
 export function capsuleCardsAllowSlot(item,slot){
   return !item.cards?.some(id=>capsuleCardSide(id)&&capsuleCardSide(id)!==slot);

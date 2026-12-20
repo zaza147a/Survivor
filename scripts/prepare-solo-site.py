@@ -3712,7 +3712,8 @@ try{
     source = replace_once(source,'z=()=>{const I=["head_top"' , 'shadowView={back:false,slot:"weapon"},z=()=>{if(shadowPanel(t,shadowView,z,outfit=>Wh(undefined,outfit)))return;const I=["head_top"')
     source += "const enchantDB="+(capsule_dir / "survivor-enchants.json").read_text()+";\n"
     source += (capsule_dir / "survivor-enchant.mjs").read_text().split("\n", 1)[1].replace("export function ", "function ")
-    source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import {enchantApply,enchantCompatible} from "./survivor-enchant.mjs";','').replace('import depthGear from "./survivor-depth-gear.json" with {type:"json"};','').replace('import frontierGear from "./survivor-frontier.json" with {type:"json"};','').replace('import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
+    source = replace_once(source,"XI(a)&&(s=!0)","XI(a)&&(s=!0),capsuleReturnWrongCards(a,e)&&(s=!0)")
+    source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import cardDatabase from "./survivor-renewal-drop-items.json" with {type:"json"};','').replace('Object.fromEntries(Object.values(cardDatabase.items).filter(t=>t.Type==="Card").map(t=>[t.Id,t]))','survivorOriginalCards').replace('import {enchantApply,enchantCompatible} from "./survivor-enchant.mjs";','').replace('import depthGear from "./survivor-depth-gear.json" with {type:"json"};','').replace('import frontierGear from "./survivor-frontier.json" with {type:"json"};','').replace('import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
     bundle.write_text(source, encoding="utf-8")
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
@@ -4342,6 +4343,8 @@ for (const [id, node] of Object.entries(Js)) {
         html = replace_once(html, town_online, town_online + '<button type="button" class="ro-btn" id="sv-room-open">主城玩家</button>')
         html = replace_once(html, "</body>", (ROOT / "scripts/survivor-party.html").read_text(encoding="utf-8") + "</body>")
     html = re.sub(r'(<button [^>]*id="sp-play".*?</button>)', r'\1' + button, html, count=1)
+    html = replace_once(html, '<div id="cp-gs" class="gs-total"></div>', '')
+    html = replace_once(html, '<div id="stg-gs" class="stg-gs"></div>', '')
     entry.write_text(html, encoding="utf-8")
 
     assets = client / "assets" / "manifest.json"
@@ -4829,6 +4832,13 @@ for (const [id, node] of Object.entries(Js)) {
             card.update(name=name, description=description)
     for card_id, row in json.loads((ROOT / "scripts/survivor-card-review.json").read_text()).items():
         asset_catalog["cards"][card_id]["description"] = [row["text"]] + (["未開放：" + row["missing"]] if row.get("missing") and row["text"] != "目前無可用效果" else [])
+    for row in json.loads((ROOT / "scripts/survivor-renewal-drop-items.json").read_text())["items"].values():
+        card = asset_catalog["cards"].get(str(row["Id"]))
+        if row["Type"] != "Card" or not card:
+            continue
+        for key, side in (("Right_Accessory","右"), ("Left_Accessory","左")):
+            if row.get("Locations", {}).get(key) and "限"+side+"飾品" not in "".join(card["description"]):
+                card["description"].append("限"+side+"飾品。")
     assets.write_text(json.dumps(asset_catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # Keep existing bookmarks, but use the same data and validator as the character panel.
@@ -5054,6 +5064,32 @@ def main():
             shutil.copyfile(output/"assets/atlas"/(terrain+".png"),output/"assets/atlas"/(variant+".png"))
     prepare_client(output, args.ragx_items)
     brand_public_client(output)
+    bundle = next((output / "build").glob("main-*.js"))
+    source = bundle.read_text(encoding="utf-8")
+    # Remove equipment score UI and checks without changing the legacy save format.
+    source = replace_section(source,'const pe=hl(t);Se("cp-gs").innerHTML=', 'const de=t.inventory.some(Ce=>Ce.isNew', '')
+    source = replace_section(source,'va("stg-gs").innerHTML=', 'svCoreTrainingEntry(a),', '')
+    source = replace_section(source,',y=(I,P=0)=>`<span class="gs">', ',p=I=>{const P=kn(I)', '')
+    source = replace_section(source,'const i=t.gs??n.reduce(', 'Ms("ins-head").innerHTML=', '')
+    source = replace_section(source,'`<br>🔧 ${d("Personaje de pruebas:',':"";Ve("cc-jobinfo")','`<br>技能試玩角色，附贈傳說裝備並可自由配點。`')
+    for fragment in (
+        '<span class="slot-gs">${m(P)}</span>', '<span class="slot-gs">${Xo(q,s.job)}</span>',
+        '<small>GS ${Wl(Ce,t.job)}</small>', '${y(X)}', '${y(ae.s,ae.s-X)}', '${y(pe,pe-P)}',
+        '${y(ha)}', '${y(Wl(oe,t.job))}', '${pe?`<span class="gs">GS <b>${U5(ae.id,t.job)}</b></span>`:""}',
+        '<span class="pf-gs">GS ${e.gs}</span>', '<span class="gs-total"><span>${d("Gearscore")}</span><b>${i}</b></span>',
+        '(this.job?`<div class="muted">GS <b>${Xo(T,this.job)}</b></div>`:"")+',
+        '<span class="gs">GS <b>${c(T)}</b></span>', '{id:"gs",name:"Puntuación"},',
+    ):
+        source = replace_once(source, fragment, '')
+    source = source.replace('${y(m(P))}', '')
+    source = replace_once(source,'let zd="gs"', 'let zd="quality"')
+    source = replace_once(source,'m=I=>Xo(I,t.job)', 'm=I=>(I.quality??0)*100+(I.refine??0)')
+    source = replace_once(source,'.map(Ce=>({...Ce,s:Wl(Ce.id,t.job)})).sort((Ce,wt)=>wt.s-Ce.s)', '.sort((a,b)=>a.id-b.id)')
+    source = replace_once(source,'.sort((Pe,Je)=>Wl(Je.id,t.job)-Wl(Pe.id,t.job))', '.sort((a,b)=>a.id-b.id)')
+    source = replace_section(source,'return t&&n.gs<t.gsMin&&o.push(', 't!=null&&t.jobLvMin&&', 'return ')
+    source = replace_section(source,'const i=xn(s.id)>=Oi?Eu(s.gsMin,Cu(e.diff))', 'n.jobOk||o.push(', 'return ')
+    source = replace_once(source,'Checks: {list} (Gearscore {need})','挑戰條件 {list}')
+    bundle.write_text(source, encoding="utf-8")
     subprocess.run(["node", str(ROOT / "scripts/prepare-skill-fx.mjs"), str(output / "assets")], check=True)
     # GitHub runners do not guarantee Pillow. Isolate the wheel from the
     # project environment and leave local builds independent of the network.

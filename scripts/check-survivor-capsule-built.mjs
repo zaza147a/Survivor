@@ -401,7 +401,7 @@ export function verifyCapsuleGear(q){
   assert.equal(witch.affinityRates.magicDamageClass.all,30);
   assert.equal(witch.defensePenetration.mdefClass.all,30);
   for(const id of [300447,300449,300366,300368,300467,300468]){
-    const ctx=combination([491101,0,id]);
+    const ctx=q.capsuleCardSide(id)==="acc1"?combination([491101,0],[490097,0,id]):combination([491101,0,id]);
     assert.equal(ctx.affinityRates.damageClass.all,15,String(id));
     assert.equal(ctx.traitValues.POW,5);
     if(id===300366||id===300368)assert.equal(ctx.traits.crate,2);

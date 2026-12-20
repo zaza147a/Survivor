@@ -29,7 +29,7 @@ test("weapon size cards apply to their listed sizes and attack channels",()=>{
 });
 test("weapon set rates count once while each socket retains its individual effects",()=>{
  const rates=(sockets,other=[])=>{
-  const host={itemId:700008,cards:sockets},equipped=[{slot:"weapon",inst:host},{slot:"armor",inst:{itemId:1,cards:other}}];
+  const host={itemId:700008,cards:sockets},equipped=[{slot:"weapon",inst:host},{slot:other.includes(27170)?"acc1":"armor",inst:{itemId:1,cards:other}}];
   const cards=sockets.map(id=>effects.resolve(items[id],{},host,equipped));
   const individual=renewalCollectAffinityRates(cards),set=capsuleGearEffects({},equipped,{});
   return ["damageSize","magicDamageSize"].map(key=>(individual[key].small??0)+(set.affinity[key]?.small??0)).concat([set.rates.atkRate??0,set.rates.matkRate??0]);
@@ -130,7 +130,7 @@ test("Sanctuary and pit shields preserve penalties, armor levels and refine boun
     assert.equal(b.flat.def,-30);assert.equal(b.special.res,15);
     assert.deepEqual([b.affinity.resistElement.earth,b.affinity.resistRace.insect,b.affinity.resistSize.small],[15,15,15]);
     assert.equal(load(1,10,300372).affinity.resistElement.neutral,15);
-    const lamp=load(1,10,300372,300369);
+    const lamp=capsuleGearEffects({},[{slot:"shield",inst:{itemId:1,refine:10,cards:[300372]}},{slot:"acc1",inst:{itemId:490097,cards:[300369]}}],{});
     assert.equal(lamp.affinity.resistElement.neutral,20);assert.equal(lamp.affinity.magicAttackElement.ghost,30);
     for(const [card,els] of [[300460,["neutral","dark","ghost"]],[300462,["fire","wind","earth"]],[300463,["water","poison","holy"]]]){
       for(const tier of [1,5])for(const r of [9,10]){

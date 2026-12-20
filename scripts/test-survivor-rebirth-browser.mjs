@@ -1872,6 +1872,8 @@ try{
    for(const width of [1280,390]){
      await p.setViewportSize({width,height:844});
      const labels=await p.evaluate(()=>[...document.querySelectorAll("#charpanel .equip-slot .gear-grade")].map(el=>[el.textContent,el.offsetWidth>0&&el.getBoundingClientRect().right<=el.closest(".equip-slot").getBoundingClientRect().right]));
+     assert.equal(await p.locator("#cp-gs,#stg-gs,#charpanel .gs,#charpanel .slot-gs,#charpanel [data-s=gs]").count(),0);
+     assert.doesNotMatch(await p.locator("#charpanel").innerText(),/裝備分數|Gearscore|\bGS\b/i);
      console.log("GRADE_UI",width,labels);
      assert.deepEqual(labels,[["A 階",true],["B 階",true]]);
      assert.equal(await p.locator("#cp-eq-current .gear-grade").textContent(),"B 階");
