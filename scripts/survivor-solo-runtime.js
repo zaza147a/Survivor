@@ -1118,12 +1118,35 @@ function survivorRegisterHardGuide(town,current,depart){
     if(!character)return;
     EG(character,stage=>depart(character,stage));
     const select=va("stg-level");
-    select.replaceChildren(new Option("高難地圖","hard"));
+    select.replaceChildren(new Option("90% 減傷","hard"),new Option("99% 減傷","hard99"));
     select.closest("label").style.display="none";
-    document.querySelector("#stages .ro-title").textContent="高難地圖 · 全怪物減傷 90%";
-    survivorOfflineShortcut(character);
-    if(!survivorAreas[Pt().offline?.template?.source?.sourceId]?.hard)va("stg-offline").hidden=true;
-    select.onchange();
+    document.querySelector("#stages .ro-title").textContent="高難地圖";
+    const tabs=document.createElement("div");
+    tabs.id="stg-hard-tabs";
+    tabs.className="tabs";
+    tabs.setAttribute("role","group");
+    tabs.setAttribute("aria-label","地圖減傷");
+    select.closest("label").after(tabs);
+    const offline=survivorAreas[Pt().offline?.template?.source?.sourceId];
+    for(const option of select.options){
+      const tab=document.createElement("button");
+      tab.type="button";
+      tab.className="tab-btn";
+      tab.textContent=option.text;
+      tab.onclick=()=>{
+        select.value=option.value;
+        for(const btn of tabs.children){
+          btn.classList.toggle("active",btn===tab);
+          btn.setAttribute("aria-pressed",String(btn===tab));
+        }
+        va("stg-search").value="";
+        survivorOfflineShortcut(character);
+        if(!offline?.hard||(offline.reduction===99)!==(option.value==="hard99"))va("stg-offline").hidden=true;
+        select.onchange();
+      };
+      tabs.append(tab);
+    }
+    tabs.firstChild.click();
   });
 }
 function survivorRegisterRaidGuide(town,current,depart){
@@ -1141,6 +1164,7 @@ function survivorRegisterRaidGuide(town,current,depart){
 }
 function survivorMapPicker(character,onChange){
   const title=document.querySelector("#stages .ro-title");
+  document.getElementById("stg-hard-tabs")?.remove();
   title.dataset.defaultTitle??=title.textContent;
   title.textContent=title.dataset.defaultTitle;
   va("stg-level").closest("label").style.display="";
@@ -1169,7 +1193,8 @@ function survivorMapPicker(character,onChange){
     select.append(group);
   }
   select.append(new Option("副本連戰（5 張）","raid"));
-  groups.set("hard",all.map(maps=>maps.filter(m=>survivorAreas[m.id]?.hard)));
+  groups.set("hard",all.map(maps=>maps.filter(m=>survivorAreas[m.id]?.hard&&survivorAreas[m.id].reduction!==99)));
+  groups.set("hard99",all.map(maps=>maps.filter(m=>survivorAreas[m.id]?.reduction===99)));
   const picker={maps:groups.get("all")};
   select.value="all";
   const input=va("stg-search"),list=va("stg-list"),detail=va("stg-detail");
@@ -1225,7 +1250,7 @@ function survivorMapPicker(character,onChange){
     }
     picker.maps=groups.get(select.value);
     const query=survivorSearchKey(input.value);
-    const hard=select.value==="hard";
+    const hard=select.value==="hard"||select.value==="hard99";
     if(query||hard){
       index??=survivorMapIndex(all);
       const allowed=new Set(picker.maps.flat());
@@ -1234,7 +1259,8 @@ function survivorMapPicker(character,onChange){
       const results=[];
       for(const {map,index:stage,sources} of index){
         if(!allowed.has(map))continue;
-        let found;
+        let found=hard&&query&&survivorSearchKey(map.name+" "+map.id).includes(query)
+          ?{source:sources[0],entry:sources[0].names[0],exact:true}:null;
         for(const source of sources){
           for(const entry of source.names){
             if(!entry.key.includes(query))continue;
@@ -1252,7 +1278,7 @@ function survivorMapPicker(character,onChange){
         button.dataset.map=map.id;
         const title=document.createElement("b"),line=document.createElement("small");
         title.textContent=map.name+" · Lv."+levels.get(map);
-        line.textContent=hard&&!query?"小怪減傷 90% · MVP 99% · "+map.mvps.map(id=>d(Xe[id].name)).join("、"):We[stage].name+" · "+source.names[0].name+(entry===source.names[0]?"":" 掉落 "+entry.name);
+        line.textContent=hard&&!query?survivorAreas[map.id]?.reduction===99?"全怪物減傷 99% · 侵蝕武器":"小怪減傷 90% · MVP 99% · "+map.mvps.map(id=>d(Xe[id].name)).join("、"):We[stage].name+" · "+source.names[0].name+(entry===source.names[0]?"":" 掉落 "+entry.name);
         button.append(title,line);
         button.onclick=()=>{
           selected?.classList.remove("sel");
@@ -1358,7 +1384,8 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
   const info=survivorStageInfo(stage.id,maps);
   const art=new URL("assets/"+(re.manifest.mapPreviews?.[maps[0].id]??"atlas/"+maps[0].id+".png"),document.baseURI).href;
   const icon=(id,size=1)=>{const img=Tt(id,size);return img?`<img src="${img}" alt="">`:""};
-  const loot=survivorDropIcons(info.named.map(row=>row.id));
+  const frontier=survivorAreas[maps[0]?.id]?.reduction===99;
+  const loot=survivorDropIcons(frontier?info.monsters:info.named.map(row=>row.id));
   const bosses=info.named.map(({id,kind,map})=>`<div class="stg-boss ${kind}" data-mob="${id}">
     <span class="stg-boss-face">${icon(id)}</span><b>${jo(d(Xe[id].name))}</b>
     <small>${kind==="mvp"?"MVP":"BOSS"} · ${jo(raid?survivorRaidReductionLabel(survivorMonsterCatalog[survivorMonsterMapping[id]]):map)}</small></div>`).join("");
@@ -1366,12 +1393,12 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
   return `<div class="stg-banner" style="--art:url('${art}')">
     <span class="stg-banner-state ${state.cls}">${state.text}</span>
     <span class="stg-banner-mvp">${icon(info.face,2)}</span>
-    <div class="stg-banner-text"><b>${jo(raid?.name??stage.name)}</b><small>${jo(stage.place)} · ${maps.length} 張地圖${survivorAreas[maps[0]?.id]?.hard?" · 全怪物減傷 90% · MVP 合計 99%":""}</small></div></div>
+    <div class="stg-banner-text"><b>${jo(raid?.name??stage.name)}</b><small>${jo(stage.place)} · ${maps.length} 張地圖${survivorAreas[maps[0]?.id]?.reduction===99?" · 全怪物減傷 99%":survivorAreas[maps[0]?.id]?.hard?" · 全怪物減傷 90% · MVP 合計 99%":""}</small></div></div>
     <div class="stg-sec"><div class="box-title">終局首領 · 10 分鐘</div>
     <div class="stg-bosses">${bosses}</div>
     <small>${raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
     <div class="stg-sec"><div class="box-title">區域魔物</div><div class="stg-mobs">${mobs}</div></div>
-    ${loot.length?`<div class="stg-sec"><div class="box-title">首領掉落</div><div class="stg-loots">${loot}</div></div>`:""}`;
+    ${loot.length?`<div class="stg-sec"><div class="box-title">${frontier?"侵蝕武器 · 每隻對應魔物 0.5%":"首領掉落"}</div><div class="stg-loots">${loot}</div></div>`:""}`;
 }
 function survivorAddExpeditionOptions(stageId,characterId) {
   const script = pt[stageId];
@@ -1438,7 +1465,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
     mapImage.src="assets/"+(re.manifest.mapPreviews?.[source.id]??"atlas/"+source.id+".png");
     mapImage.alt=source.name+"地圖";
     mapImage.className=source.id.startsWith("moc_prydn")?"nightmare":"";
-    preview.textContent=(survivorAreas[source.id]?.hard?"高難地圖 · 全怪物減傷 90% · MVP 合計 99% · ":"")+"主力 Lv."+survivorMapLevel(source)+" · "+source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");
+    preview.textContent=(survivorAreas[source.id]?.reduction===99?"高難地圖 · 全怪物減傷 99% · ":survivorAreas[source.id]?.hard?"高難地圖 · 全怪物減傷 90% · MVP 合計 99% · ":"")+"主力 Lv."+survivorMapLevel(source)+" · "+source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");
     if(source.raid)preview.textContent="10 分鐘後連戰 · "+source.mvps.map(id=>d(Xe[id].name)).join(" → ");
     refreshPity();
     refreshDrops();
@@ -1496,7 +1523,7 @@ function survivorShowMonsterInfo(game,info){
   };
   const monster=survivorMonsterCatalog[info.id];
   if(survivorAreas[game?.script?.survivorExpedition?.sourceId]?.hard){
-    fields.push(["高難地圖減傷","90%"]);
+    fields.push(["高難地圖減傷",(survivorAreas[game.script.survivorExpedition.sourceId].reduction??90)+"%"]);
     if(monster?.Modes?.Mvp)fields.push(["MVP 額外減傷","90%"],["合計減傷","99%"]);
   }
   else if(monster?.RaidDamageTaken!=null)fields.push(["革新減傷",(100-monster.RaidDamageTaken)+"%（"+monster.RaidDamageSource+"）"]);
@@ -1705,5 +1732,5 @@ function survivorDropPreview(id){
   const monster=survivorMonsterCatalog[survivorMonsterMapping[id]];
   if(!monster)return {equipment:[],cards:[]};
   const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng:()=>0,mvpReward:true});
-  return {equipment:[...new Set([...drops.equipment,...(monster.MineWeapons??[])].filter(i=>Ae[i]))],cards:drops.cards.filter(i=>Zt[i]),plans:monster.MinePlans};
+  return {equipment:[...new Set([...drops.equipment,...(monster.MineWeapons??monster.FrontierWeapons??[])].filter(i=>Ae[i]))],cards:drops.cards.filter(i=>Zt[i]),plans:monster.MinePlans};
 }

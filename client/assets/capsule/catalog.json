@@ -489,5 +489,146 @@
     "resource": "470341",
     "item": "b0df97cdf7ecd0af5d1797c22309b11f35214cab0fabcae00444ed5d1a6ecdab",
     "collection": "469734d8d6ddd4ab97c3973197ca967227127a9bf61304e8ab7bd5036806d067"
+  },
+  "400975": {
+    "resource": "frontier_r_crown",
+    "item": "e4fe76f7082c503c233b8d996add8e5a3c9938b5d675e3d9f7fb5e708973097a",
+    "collection": "2f3ba53bd0ef2de0a1a310bccadb971784f744c5faf32eefe530ec31fdaafe53",
+    "m": "capsule/acc_400980_m.json",
+    "f": "capsule/acc_400980_f.json"
+  },
+  "600056": {
+    "resource": "encroached_t_sword",
+    "item": "f5a9f9803e16e0c81dcc56b8cf053fc088ddfb8ed00c9a4445757a6e40aaa8d0",
+    "collection": "7c74c4a29c47a4d114f13aefe4d242ff0786048d2900376a0540d2fd4891a886"
+  },
+  "600071": {
+    "resource": "frontier_dk_t_sword",
+    "item": "c964a81c087d92023ef29099cf910e395dc773c53186498968189d4d800a8a34",
+    "collection": "de86995450ef20883a338c8453b665ba65717154011fb642f273ac7750b05ccc"
+  },
+  "400976": {
+    "resource": "frontier_r_crown",
+    "item": "e4fe76f7082c503c233b8d996add8e5a3c9938b5d675e3d9f7fb5e708973097a",
+    "collection": "2f3ba53bd0ef2de0a1a310bccadb971784f744c5faf32eefe530ec31fdaafe53",
+    "m": "capsule/acc_400980_m.json",
+    "f": "capsule/acc_400980_f.json"
+  },
+  "530071": {
+    "resource": "encroached_spear",
+    "item": "0aec51321842f23958ec92efdf426a3a081d9a0985173125129b00c6709174b3",
+    "collection": "14f1dbaf86a6ab4f642a0647f59583b2faddbba7d03736625ad2acd37d20ab3f"
+  },
+  "530072": {
+    "resource": "frontier_ig_spear",
+    "item": "d7a13693ede4776d78510172d0d19746d8282fc4126f0944ca64f5c61f9c7e2b",
+    "collection": "24eae2da73d510baae3d74cce4e1eb85ae97d538d57ecf699e5b0d7d2815a9ea"
+  },
+  "400978": {
+    "resource": "frontier_r_crown",
+    "item": "e4fe76f7082c503c233b8d996add8e5a3c9938b5d675e3d9f7fb5e708973097a",
+    "collection": "2f3ba53bd0ef2de0a1a310bccadb971784f744c5faf32eefe530ec31fdaafe53",
+    "m": "capsule/acc_400980_m.json",
+    "f": "capsule/acc_400980_f.json"
+  },
+  "590081": {
+    "resource": "encroached_mace",
+    "item": "d8cf7739b79902ada857f8a9cbbea5813e0498729095626fd087cb88f5a91c88",
+    "collection": "9befaa223bcb2c67edcf49909342c42c5597876b336cef17b2249a9110d52c72"
+  },
+  "590107": {
+    "resource": "frontier_bo_hall",
+    "item": "72555aa92acf458e13bafff12c42bcd78a9c5cdbd4ad85cfdef53c1a79be8fca",
+    "collection": "b46bd34486e73e13f01666ee4f4bb5cc5050b8a911c26e6559cf1ae2465c53d7"
+  },
+  "400979": {
+    "resource": "frontier_r_crown",
+    "item": "e4fe76f7082c503c233b8d996add8e5a3c9938b5d675e3d9f7fb5e708973097a",
+    "collection": "2f3ba53bd0ef2de0a1a310bccadb971784f744c5faf32eefe530ec31fdaafe53",
+    "m": "capsule/acc_400980_m.json",
+    "f": "capsule/acc_400980_f.json"
+  },
+  "610084": {
+    "resource": "encroached_katar",
+    "item": "238a653bcf02b275b7283e79d10c7b24a5df75c3f4f5673edf3b8c2bfdbda059",
+    "collection": "09c823aef95fe747f16497f073ce6f8e0051193cb3c7a7d7e5f65f4be882fe41"
+  },
+  "610085": {
+    "resource": "frontier_shc_katar",
+    "item": "8fd0eba5dc259181b073c9b8ca317a9b9a8dfbab4e6d11cd9905cd3f6cadbaf0",
+    "collection": "81a924a4d11d779aec7a34b03f02b707068c563a4ebf94fb4aac877cf10639ac"
+  },
+  "510140": {
+    "resource": "encroached_dagger",
+    "item": "edb94b4b77002efd8c1b557c548d2f1cf697740eafd7643f91e2f6c72cda1365",
+    "collection": "3c355a330c9a58ac92c77453776daee64a8781b46499049b4030970c606cbb2c"
+  },
+  "400981": {
+    "resource": "frontier_r_crown",
+    "item": "e4fe76f7082c503c233b8d996add8e5a3c9938b5d675e3d9f7fb5e708973097a",
+    "collection": "2f3ba53bd0ef2de0a1a310bccadb971784f744c5faf32eefe530ec31fdaafe53",
+    "m": "capsule/acc_400980_m.json",
+    "f": "capsule/acc_400980_f.json"
+  },
+  "640051": {
+    "resource": "encroached_t_staff",
+    "item": "98c64ff100f31c7cac44578e8db3bce4fa395ee3e2ef1c049c6ba4c35cf71433",
+    "collection": "293838dd0b83b00e8848229045dc0d3cbebb5ee62567c2d3418598d3248b78fa"
+  },
+  "640064": {
+    "resource": "frontier_ag_staff",
+    "item": "51d42bc6a9991ea39070f37d671347601e80ac85e568e127fe5748a19c5ddd97",
+    "collection": "59d41c876b97a14e723ccf04662c9aec3b1c28888e6b3fe771d01bbc8f4a0e64"
+  },
+  "400984": {
+    "resource": "frontier_r_crown",
+    "item": "e4fe76f7082c503c233b8d996add8e5a3c9938b5d675e3d9f7fb5e708973097a",
+    "collection": "2f3ba53bd0ef2de0a1a310bccadb971784f744c5faf32eefe530ec31fdaafe53",
+    "m": "capsule/acc_400980_m.json",
+    "f": "capsule/acc_400980_f.json"
+  },
+  "560080": {
+    "resource": "encroached_knuckle",
+    "item": "6c34d0b5d043d398fc0eb880bd1d40fd9027e86ec4d8a9434d7048873ad26e25",
+    "collection": "5ab795080add45e873a5b02843efa05912a3e218ba2a3c7231bb4abd2fc123d7"
+  },
+  "560081": {
+    "resource": "frontier_iq_claw",
+    "item": "d21dc118ee330bb6e017371d0dd61601e2e4128eeebce6eaaa14f51f0bc3b56e",
+    "collection": "789e8416277d955df1829b710ecfface69b27c5d98d89f4fb1eaca785dfddf20"
+  },
+  "400985": {
+    "resource": "frontier_r_crown",
+    "item": "e4fe76f7082c503c233b8d996add8e5a3c9938b5d675e3d9f7fb5e708973097a",
+    "collection": "2f3ba53bd0ef2de0a1a310bccadb971784f744c5faf32eefe530ec31fdaafe53",
+    "m": "capsule/acc_400980_m.json",
+    "f": "capsule/acc_400980_f.json"
+  },
+  "700117": {
+    "resource": "encroached_bow",
+    "item": "c533d37430399a25343b708f16ceb51fe477585761f8058b26f221bb101c1ce3",
+    "collection": "a161f2c18eb36798a3d18c81571b1b01d9d66e30c18e75a37f0feb0115ff8278"
+  },
+  "700119": {
+    "resource": "frontier_wh_bow",
+    "item": "b01e32fd5e85541bda69480754ef5461645b11bf1d23b20b0ae0b14b2e0790e8",
+    "collection": "da26e3f16d2c09ff8fcae816bb323ec4a7fbb4a18c2a619be03f8c342df59efe"
+  },
+  "400989": {
+    "resource": "frontier_r_crown",
+    "item": "e4fe76f7082c503c233b8d996add8e5a3c9938b5d675e3d9f7fb5e708973097a",
+    "collection": "2f3ba53bd0ef2de0a1a310bccadb971784f744c5faf32eefe530ec31fdaafe53",
+    "m": "capsule/acc_400980_m.json",
+    "f": "capsule/acc_400980_f.json"
+  },
+  "540109": {
+    "resource": "encroached_book",
+    "item": "cbd5e6517efa972d3214aafc19b0a484c0ee61e086ac8faa490dece4135a60bd",
+    "collection": "6baf2d2981e87b660018611b5622044a9ca06e582550ce29f88bb4372d34f495"
+  },
+  "540111": {
+    "resource": "frontier_ske_book",
+    "item": "b39afebf9d79c63f24312ab10fc52c5c01eb87039b4660779612fd25ad24d635",
+    "collection": "842055559dd2eb20a857b69916d5a9f32f9ab0261bc6e0fbca3578b70cc717c6"
   }
 }

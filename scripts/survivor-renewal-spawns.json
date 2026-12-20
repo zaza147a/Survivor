@@ -12621,6 +12621,286 @@
           }
         ]
       }
+    },
+    "ch1zero1": {
+      "maps": {
+        "ch1zero1": [
+          {
+            "id": 22513,
+            "name": "M.MI.D-5794",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22509,
+            "name": "M.SC-3941",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22508,
+            "name": "M.MC.M-5407",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22510,
+            "name": "M.RA-4152",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22512,
+            "name": "M.AB-4084",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22514,
+            "name": "M.GC.D-4402",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22507,
+            "name": "M.RK-4480",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22511,
+            "name": "M.SO-4206",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000,
+            "wave": true
+          }
+        ]
+      }
+    },
+    "ch1zero2": {
+      "maps": {
+        "ch1zero2": [
+          {
+            "id": 22520,
+            "name": "M.MI-4419",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22523,
+            "name": "M.WA-5598",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22518,
+            "name": "M.GN-6059",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22521,
+            "name": "M.SR-5916",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22519,
+            "name": "M.GC-5848",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22517,
+            "name": "M.MC-4593",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22516,
+            "name": "M.RG-5520",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22522,
+            "name": "M.WL-5581",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 5000,
+            "wave": true
+          }
+        ]
+      }
+    },
+    "ch1zero3": {
+      "maps": {
+        "ch1zero3": [
+          {
+            "id": 22531,
+            "name": "M.MI.D-0001",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22527,
+            "name": "M.SC-0001",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22526,
+            "name": "M.MC.M-0001",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22528,
+            "name": "M.RA-0001",
+            "spawnType": "monster",
+            "count": 45,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22530,
+            "name": "M.AB-0001",
+            "spawnType": "monster",
+            "count": 45,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22532,
+            "name": "M.GC.D-0001",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22525,
+            "name": "M.RK-0001",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22529,
+            "name": "M.SO-0001",
+            "spawnType": "monster",
+            "count": 45,
+            "respawnMinMs": 5000,
+            "wave": true
+          }
+        ]
+      }
+    },
+    "ch1zero4": {
+      "maps": {
+        "ch1zero4": [
+          {
+            "id": 22546,
+            "name": "M.MI-0001",
+            "spawnType": "monster",
+            "count": 45,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22549,
+            "name": "M.WA-0001",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22544,
+            "name": "M.GN-0001",
+            "spawnType": "monster",
+            "count": 45,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22547,
+            "name": "M.SR-0001",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22545,
+            "name": "M.GC-0001",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22543,
+            "name": "M.MC-0001",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22542,
+            "name": "M.RG-0001",
+            "spawnType": "monster",
+            "count": 65,
+            "respawnMinMs": 5000,
+            "wave": true
+          },
+          {
+            "id": 22548,
+            "name": "M.WL-0001",
+            "spawnType": "monster",
+            "count": 45,
+            "respawnMinMs": 5000,
+            "wave": true
+          }
+        ]
+      }
     }
   },
   "mapSources": {
@@ -13895,6 +14175,22 @@
     "jor_tmple2": {
       "name": "耶爾圖斯神殿 2F",
       "source": "https://www.divine-pride.net/database/map/jor_tmple2"
+    },
+    "ch1zero1": {
+      "name": "零號細胞・洛克斯 Lux",
+      "source": "https://www.divine-pride.net/database/map/ch1zero1"
+    },
+    "ch1zero2": {
+      "name": "零號細胞・諾克斯 Nox",
+      "source": "https://www.divine-pride.net/database/map/ch1zero2"
+    },
+    "ch1zero3": {
+      "name": "零號細胞・比塔 Vita",
+      "source": "https://www.divine-pride.net/database/map/ch1zero3"
+    },
+    "ch1zero4": {
+      "name": "零號細胞・亞克 Ark",
+      "source": "https://www.divine-pride.net/database/map/ch1zero4"
     }
   }
 }

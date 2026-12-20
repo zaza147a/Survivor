@@ -59,7 +59,8 @@ function monster(id){
     row.provisionalStats=m.ProvisionalStats;
   }
   const available=q.rollRenewalDrops(m,q.survivorOriginalDropItems,{rng:()=>0,mvpReward:true});
-  for(const key of m.MineWeapons??[])row.drops.push({type:"gear",key,rate:50/m.MineWeapons.length});
+  const pool=m.MineWeapons??m.FrontierWeapons??[];
+  for(const key of pool)row.drops.push({type:"gear",key,rate:50/pool.length});
   if(m.MinePlans)row.plans=m.MinePlans.map(id=>q.survivorRaidMaterials[id]);
   for(const drop of [...m.Drops,...(m.Modes?.Mvp?m.MvpDrops:[])]){
     const item=q.survivorOriginalDropItems[drop.Item];
@@ -84,6 +85,11 @@ for(const id of [4480, 4494, 27210, 300200]){
   const info=manifest.cards[id];
   cards[id]={name:info.name,slot:slots[q.Zt[id].compound],image:"assets/"+info.image,desc:info.description,sealed:true};
 }
+const frontier=JSON.parse(readFileSync(new URL("./survivor-frontier.json",import.meta.url)));
+for(const w of frontier){
+  const info=manifest.items[w.id],entry=q.Ae[w.id];
+  gear[w.id]={name:w.name,slot:slots[entry.slot],sockets:w.sockets,gearLevel:q.survivorGearLabel(q.survivorGearCode(entry)),desc:info.description,image:"assets/"+info.art,weaponType:weaponTypes[w.subtype],gradable:true,capsule:w.slot==="頭上",frontierFrom:w.fromId};
+}
 for(const [id,w] of Object.entries(q.survivorMineWeapons)){
   const info=manifest.items[id],entry=q.Ae[id];
   gear[id]={name:w.name,slot:slots.weapon,sockets:entry.cardSlots,gearLevel:q.survivorGearLabel(q.survivorGearCode(entry)),desc:info.description,image:"assets/"+info.art,weaponType:weaponTypes[q.survivorOriginalEquipment[id].SubType],gradable:w.gradable};
@@ -106,7 +112,7 @@ for(const region of new Set(q.survivorRegionCandidates.map(m=>m.region))){
     maps[key]={atlas,band:q.survivorMapBand(q.survivorMapLevel(m)),mainLevel:q.survivorMapLevel(m),region:regions[region],code:m.id,name:m.name,range:m.range,normal:m.monsters.map(r=>r.id),finals};
     for(const row of [...m.monsters,...finals]){
       monster(row.id);
-      if(q.survivorAreas[m.id]?.hard)mobs[row.id].raidReduction=q.Xe[row.id].boss==="mvp"
+      if(q.survivorAreas[m.id]?.hard)mobs[row.id].raidReduction=q.survivorAreas[m.id].reduction===99?"高難地圖內減傷 99%":q.Xe[row.id].boss==="mvp"
         ?"高難地圖減傷 90%，MVP 額外減傷 90%，合計減傷 99%":"高難地圖內減傷 90%";
     }
   }

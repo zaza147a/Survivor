@@ -2,12 +2,14 @@
 
 範圍為普通版裝備。數值依台服物品敘述，物品編號與技能鍵對照 Renewal 資料。這份清單區分建置後的數值驗證、瀏覽器操作和目前缺少的機制。資料來源為台服物品敘述與 [Renewal 組合腳本](https://github.com/rathena/rathena/blob/1c3305835acb7387463b9e1395c2b58082bc8a1b/db/re/item_combos.yml)。
 
-## 驗收範圍
+本次驗收詳見[零號細胞與轉蛋裝備核對](FRONTIER-AUDIT.md)。下方記錄為歷次驗收，舊場次的限制與數值請以本次核對為準。
+
+## 過往驗收範圍
 
 - [建置後測試](../scripts/check-survivor-capsule-built.mjs) 逐件查 57 件頭獎的插槽、職業限制、158 項預期數值。可精煉部位另測 +0 至 +20 數值是否有效。這不能證明每個精煉門檻的每一條效果都正確。
 - [轉蛋測試](../scripts/test-survivor-capsule.mjs) 與 [獎品測試](../scripts/test-survivor-tw-gacha.mjs) 共 45 項，含千分位機率、保底、換獎、補給、套裝、觸發和持續時間。執行 `node --test scripts/test-survivor-{capsule,tw-gacha}.mjs`。
 - [瀏覽器驗收](https://github.com/zaza147a/Survivor/actions/runs/50115640265) 使用隔離存檔從 149 次未中開始，開啟轉蛋機、換獎、確認第 150 抽取得指定裝備並上鎖、掉寶補給互斥、重開面板，另以受控角色完成普隆德拉遠征結算。沒有逐件穿戴打完整場。
-- 審判決議長靴限三轉以上服事系。目前沒有相符職業，只有模擬裝備檢查數值。
+- 審判決議長靴限三轉以上服事系。本次以修羅驗證穿戴及戰鬥。
 
 ## 已核對
 
@@ -22,7 +24,7 @@
 
 ## 野外搭配卡與面板
 
-- [特利斯坦王國斗篷](https://www.divine-pride.net/database/item/480452) 與貝雷傑卡片只計一次。全階級物傷 +20%，不死種族抗性 +50%，念屬性抗性 −30%。
+- [特利斯坦王國斗篷](https://www.divine-pride.net/database/item/480452) 與貝雷傑卡片只計一次。對首領物傷 +20%，不死屬性抗性 +50%，念屬性抗性 −30%。
 - [龜殼堅硬鋼盾](https://www.divine-pride.net/database/item/460114) 與不祥烏龜將軍卡片開放全種族抗性 +30%。物理受擊時 5% 對攻擊者觸發 10 秒深淵沼地的效果尚未開放。闇●神官瑪嘉雷特卡片開放鎧甲組合，受擊自動施放聖母之祈福待補。
 - [奇蹟鬥氣石](https://rd.fharr.com/db/item/491101/) 與暴風雪天使或聖地清潔隊長卡片搭配時，基本 LUK 120 的卡片扣 30 CRI，套裝加 60 CRI，合計增加 30。分別驗證角色面板與普攻判定。
 - D 站的 [暴風雪天使](https://www.divine-pride.net/database/monster/21996) 和 [聖地清潔隊長](https://www.divine-pride.net/database/monster/21980) 未列技能，保留普攻、掉卡、保底與轉蛋。新地圖的普通魔物依 D 站數量加權，每張地圖至少兩種。

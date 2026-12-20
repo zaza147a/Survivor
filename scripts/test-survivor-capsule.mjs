@@ -99,7 +99,7 @@ test("number balls accumulate without pity or consumption",()=>{
 test("refined procs refresh, expire and never reapply on secondary hits",()=>{
   const c=fx(470187,480149);
   assert.equal(c.affinity.damageClass.boss,12);
-  assert.equal(c.extra.cooldowns.SR_LIONSHOWL,-8000);
+  assert.equal(c.extra.cooldowns.SR_HOWLINGOFLION,-8000);
   const {extra}=capsuleGearEffects({},[{inst:{itemId:470187,refine:13}}],{});
   let refresh=0;
   const g={time:4,stats:{ext:{renewalLoadout:{capsuleProcs:extra.procs}}},recomputeStats(){refresh++}};
@@ -588,8 +588,8 @@ test("only the named hosts and required refines enable retaliation and gale",()=
  assert.ok(run("",0,470095,4168).darkLord&&!run("",15,470095,4488).darkLord);
 });
 
-test("staged gear stays out of draws, grade and refine are independent",()=>{
- for(const id of [400980,510192,420323])assert.throws(()=>capsuleDraw(wallet,id,1,create));
+test("frontier weapons stay out of draws, grade and refine are independent",()=>{
+ for(const id of [510192,420323])assert.throws(()=>capsuleDraw(wallet,id,1,create));
  for(let r=0;r<=20;r++)for(const [g,equipmentGrade] of ["","D","C","B","A"].entries()){
    const gear=[400980,510192,420323].map(itemId=>({inst:{itemId,refine:itemId===420323?0:r,equipmentGrade:itemId===420323?"":equipmentGrade}}));
    const calc=rank=>capsuleGearEffects({capsuleRanks:{ro_abc_from_the_abyss:rank,ro_abc_abyss_flame:rank}},gear,{});
@@ -930,4 +930,107 @@ test("element stone stacks distinct partners, once per equipment/card pair",()=>
   assert.deepEqual(combo(27161,"27161",27381),[15,45,30,20]);
   assert.deepEqual(combo(27161,4577,27381,false),[20,60,30,0]);
   assert.deepEqual(combo(27125,300294,4576),[20,60,30,20]);
+});
+
+import frontierItems from "./survivor-frontier.json" with {type:"json"};
+import frontierMobs from "./survivor-renewal-monsters.json" with {type:"json"};
+test("Zero Cell rolls the shared mine weapon chance once, before buffs",()=>{
+  const rows=Object.values(frontierMobs.monsters).filter(m=>m.FrontierWeapons);
+  assert.equal(rows.length,20);
+  assert.deepEqual(new Set(rows.flatMap(m=>m.FrontierWeapons)),new Set(frontierItems.filter(w=>w.fromId).map(w=>w.fromId)));
+  for(const m of rows){
+    for(const [rate,dropBonus,ok] of [[.004999,0,true],[.005,0,false],[.01499,2,true],[.015,3,false]]){
+      const got=rollRenewalDrops(m,{},{rng:()=>rate,dropBonus});
+      assert.deepEqual(got.equipment,ok?m.FrontierWeapons:[]);
+    }
+  }
+});
+test("Nine selectable crowns, +10 free conversions, grade and dual-A threshold",()=>{
+  const weapons=frontierItems.filter(w=>w.fromId);
+  assert.equal(weapons.length,9);
+  for(const {fromId,hat,id,sockets,upper} of weapons){
+    const result=capsuleDraw({...wallet,capsuleState:{misses:149}},hat,1,create,()=>.99);
+    assert.equal(result.wallet.inventory[0].itemId,hat);
+    assert.throws(()=>capsuleDraw(wallet,id,1,create));
+    const item={itemId:fromId,uid:"source",refine:10,quality:4,safe:true,cards:Array(sockets).fill(4001),affixes:[{stat:"int",value:5}],equipmentGrade:"B"};
+    const w={inventory:[item],zeny:0};
+    const convert=source=>capsuleUpgrade({inventory:[source],zeny:0},"source",new Set());
+    assert.throws(()=>convert({...item,refine:9}),/精煉/);
+    assert.throws(()=>capsuleUpgrade(w,"source",new Set(["source"])),/卸下/);
+    assert.deepEqual(convert(item),{...w,inventory:[{...item,itemId:id}]});
+    const effect=(r,g)=>capsuleGearEffects({capsuleRanks:{ro_abc_abyss_flame:5}},[
+      {inst:{itemId:hat,refine:r,equipmentGrade:g}},
+      {inst:{itemId:id,refine:12,equipmentGrade:"A"}}],{}).extra.procs;
+    const active=(r,g)=>upper==="abyss_chaser"?effect(r,g)?.slayerBonus:effect(r,g)?.frontierSet?.job;
+    assert.equal(active(12,"A"),upper==="abyss_chaser"?36:upper);
+    assert.ok(!active(11,"A"));assert.ok(!active(12,"B"));
+  }
+});
+
+test("TW skill keys, refinement gates and boss-only card combos",()=>{
+ for(let r=0;r<=20;r++){
+   const lion=combo({},[470187],[480149,r]).extra;
+   assert.equal(lion.skills?.SR_HOWLINGOFLION??0,20*Math.floor(r/2));
+   assert.equal(lion.cooldowns.SR_HOWLINGOFLION,r>=12?-8000:-3000);
+   const boots=combo({},[470129,r,4441]).extra;
+   assert.equal(boots.cooldowns.WL_TELEKINESIS_INTENSE,-120000);
+   assert.equal(boots.skills.AG_SOUL_VC_STRIKE??0,r>=12?20:0);
+   assert.equal(boots.skills.CD_FRAMEN,r>=12?35:15);
+   assert.equal(boots.skills.WL_SOULEXPANSION,undefined);
+   const faith=combo({upperJob:"arch_mage"},[400401,r,4556]).extra;
+   assert.equal(faith.cooldowns.WL_COMET,-20000);
+   assert.equal(faith.skills?.WL_COMET??0,7*Math.floor(r/2));
+   assert.equal(combo({},[400401,r,4556]).extra.cooldowns,undefined);
+ }
+ const cape=combo({},[480452,0],[490704,0,4145]);
+ assert.deepEqual(cape.affinity.damageClass,{boss:20});
+ assert.equal(cape.affinity.resistElement.undead,50);
+ assert.equal(cape.affinity.resistRace?.undead,undefined);
+ assert.equal(combo({},[480601,9],[490704,0,300382]).affinity.magicDamageRace.all,30);
+});
+test("Frontier pair: +12 and A bonus checkpoints for every class",()=>{
+ const cases=[
+  [400975,600071,"DK_SERVANTWEAPON",80,"DK_HACKANDSLASHER",60],
+  [400976,530072,"IG_IMPERIAL_CROSS",91,"IG_OVERSLASH",71],
+  [400978,590107,"BO_DUST_EXPLOSION",91,"BO_EXPLOSIVE_POWDER",71],
+  [400979,610085,"SHC_SAVAGE_IMPACT",90,"SHC_CROSS_SLASH",50],
+  [400980,510192,"ABC_FROM_THE_ABYSS",75,"ABC_ABYSS_FLAME",50],
+  [400981,640064,"AG_CRIMSON_ARROW",90,"AG_ALL_BLOOM",60],
+  [400984,560081,"IQ_BLAZING_FLAME_BLAST",85,"IQ_EXPOSION_BLASTER",65],
+  [400985,700119,"WH_GALESTORM",90,"WH_CRESCIVE_BOLT",65],
+  [400989,540111,"SKE_SKY_SUN",85,"SKE_SUNSET_BLAST",65]
+ ];
+ for(const [hat,weapon,main,a,second,b] of cases){
+   const pieces=[hat,weapon].map(itemId=>({inst:{itemId,refine:12,equipmentGrade:"A"}}));
+   const f=capsuleGearEffects({},pieces,{});
+   assert.equal(f.extra.skills[main],a,main);
+   assert.equal(f.extra.skills[second],b,second);
+   assert.equal(f.extra.hpRate,5);
+   if(hat===400979)assert.equal(f.extra.skills.SHC_ETERNAL_SLASH,45);
+   assert.deepEqual(f,capsuleGearEffects({},pieces.reverse(),{}));
+ }
+});
+test("Temporary set buffs expire without changing the permanent loadout",()=>{
+ for(const job of ["biolo","windhawk","inquisitor","sky_emperor","arch_mage"]){
+  const ctx={capsuleProcs:{frontierSet:{job,refine:12}},traits:{crate:2},capsuleCri:4};
+  const run=time=>{
+    const stats={ext:{renewalLoadout:ctx}};
+    capsuleProcStats({time,capsuleUntil:{frontierSet:15}},stats,()=>({}));
+    return stats.ext.renewalLoadout;
+  };
+  const x=run(14);
+  if(job==="biolo")assert.deepEqual(x.damageRates,{hitDamage:24,meleeDamage:96});
+  if(job==="windhawk")assert.deepEqual([x.capsuleCri,x.traits.crate,x.damageRates.criticalDamage],[40,14,48]);
+  if(job==="inquisitor")assert.deepEqual([x.capsuleCri,x.traits.crate,x.damageRates.rangedDamage],[28,14,60]);
+  if(job==="sky_emperor")assert.deepEqual([x.capsuleCri,x.traits.crate],[19,12]);
+  if(job==="arch_mage"){
+   assert.equal(x.frontierMagic,true);
+   assert.deepEqual(x.affinityRates.magicDamageElement,{wind:15,water:15});
+   assert.deepEqual(x.affinityRates.magicAttackElement,{earth:15,fire:15});
+  }
+  const end=run(15);
+  assert.equal(end.capsuleCri,4);assert.equal(end.traits.crate,2);
+  assert.deepEqual(end.damageRates,{});
+  assert.deepEqual(end.affinityRates,{});
+ }
 });

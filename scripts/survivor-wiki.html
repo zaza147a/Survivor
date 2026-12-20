@@ -127,7 +127,7 @@ function mapPage(r){
 function mobPage(r){
  return hero(r,'Lv.'+r.lv+' · '+r.en+' #'+r.num,r.size+' · '+r.race+' · '+elem(r))+
  (r.raidReduction?'<p>'+r.raidReduction+'</p>':'')+
- (r.provisionalStats?note('CRI 需求 '+r.requiredCri+'。部分攻防、經驗與攻擊速度待核實，暫參照魔物 #'+r.provisionalStats+'。'+(r.templateMob?'':'技能表待補，目前僅普攻。')+(r.num===22371?'血量約 5.7 億，待核實。':'')):'')+
+ (r.provisionalStats?note((r.requiredCri==null?'':'CRI 需求 '+r.requiredCri+'。')+'部分攻防、經驗與攻擊速度待核實，暫參照魔物 #'+r.provisionalStats+'。'+(r.templateMob?'':'技能表待補，目前僅普攻。')+(r.num===22371?'血量約 5.7 億，待核實。':'')):'')+
  values([['基礎 HP',fmt(r.hp)],['普攻射程',r.attackRange?r.attackRange+' 公尺':'不普攻'],['普攻間隔',r.attackRange?r.attackDelay/1000+' 秒':'—'],['DEF',r.def],['MDEF',r.mdef],['原始 Base EXP',fmt(r.base)],['原始 Job EXP',fmt(r.job)]])+
  '<p class="muted">遠征 Base、Job 經驗 ×'+db.expeditionExpRate+'。'+(r.raidReduction?'每場每擊敗 3 隻副本王獲得 1 顆 MVP 轉蛋。王卡無保底，可在副本引導員處以同副本任意 5 張換 1 張自選。':r.capsule?'每次擊敗必得 MVP 轉蛋 × 1，存入共用背包，可在主城 MVP 轉蛋機使用。':'')+'</p>'+
  '<div class="line"><label>角色 Base Lv. <input id="level" type="number" min="1" max="275" value="'+Math.min(275,r.lv)+'" style="width:80px"></label><b id="earned"></b></div>'+
@@ -176,7 +176,7 @@ function itemPage(r){
  const sources=entries(db.mobs).flatMap(([k,m])=>m.drops.filter(d=>d.type===type&&String(d.key)===id).map(d=>tile('mobs',k,'Lv.'+m.lv+' · '+d.rate/100+'%')));
  return hero(r,labels[type]+' #'+id,r.slot+(r.weaponType?' · '+r.weaponType:'')+(type==='gear'?' · '+r.gearLevel+' · '+r.sockets+' 孔':''))+
  title('效果與條件')+itemEffects(r.desc)+
- (r.from?title('取得方式')+'<p>在主城找忽克連，選擇「LT 改造」分頁，使用 '+esc(db.gear[r.from].name)+' 和 1 顆伊美樂心臟能量碎片改造。'+(r.gradable?'可評級至 A 階。':'')+'</p>':r.capsule?title('取得方式')+'<p>在主城 MVP 轉蛋機選為頭獎，每抽消耗 1 顆 MVP 共通轉蛋，中獎率 0.5%。連續 149 抽未中，第 150 抽必得目前選擇的頭獎。</p>':'')+
+ (r.frontierFrom?title('取得方式')+'<p>將'+esc(db.gear[r.frontierFrom].name)+'精煉至 +10 或以上，卸下後到忽克連的「LT／邊界改造」免材料改造，保留精煉、階級、卡片與詞條。</p>':r.from?title('取得方式')+'<p>在主城找忽克連，選擇「LT／邊界改造」分頁，使用 '+esc(db.gear[r.from].name)+' 和 1 顆伊美樂心臟能量碎片改造。'+(r.gradable?'可評級至 A 階。':'')+'</p>':r.capsule?title('取得方式')+'<p>在主城 MVP 轉蛋機選為頭獎，每抽消耗 1 顆 MVP 共通轉蛋，中獎率 0.5%。連續 149 抽未中，第 150 抽必得目前選擇的頭獎。</p>':'')+
  (r.sealed?title('取得方式')+'<p>主城卡片回收員 · 每 200 片隨機抽 1 張封印王卡，等機率，可重複。</p>':sources.length?title('掉落來源')+grid(sources):'')+'<p class="line"><a href="#guide/card">如何插卡與拆卡 →</a></p>';
 }
 function classPage(r){

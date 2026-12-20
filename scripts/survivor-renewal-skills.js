@@ -6,7 +6,7 @@ function survivorRaidDamage(enemy,amount,game){
   const sourceId=game?.script?.survivorExpedition?.sourceId;
   // Hard maps retain 10%, then their MVPs retain 10% of that. Round only once.
   if(amount>0&&sourceId&&survivorAreas[sourceId]?.hard)
-    return Math.max(1,Math.floor(amount/(enemy?.def?.boss==="mvp"?100:10)));
+    return Math.max(1,Math.floor(amount/(survivorAreas[sourceId].reduction===99||enemy?.def?.boss==="mvp"?100:10)));
   const id=enemy?.def?.id;
   if(!(amount>0)||!id?.startsWith?.("raid_"))return amount;
   const rate=survivorMonsterCatalog[survivorMonsterMapping[id]]?.RaidDamageTaken;
@@ -4613,7 +4613,10 @@ function survivorApplyNativeCastTime(weapon){
 
 function survivorIndependentCooldown(game,weapon){
   const skill=survivorRenewal[weapon.id];
-  return Math.max(0,survivorRenewalValue(skill?.cd,survivorBaseSkillRank(game,weapon))+(game.stats?.ext?.renewalLoadout?.skillWeapons?.cooldowns?.[skill?.key]??0))/1000;
+  const frontier=game.capsuleUntil?.frontierSet>game.time&&game.stats?.ext?.renewalLoadout?.capsuleProcs?.frontierSet;
+  const reduction=frontier?.job==="windhawk"&&skill?.key==="WH_GALESTORM"?150:
+    frontier?.job==="inquisitor"?({IQ_EXPOSION_BLASTER:200,IQ_BLAZING_FLAME_BLAST:300}[skill?.key]??0):0;
+  return Math.max(0,survivorRenewalValue(skill?.cd,survivorBaseSkillRank(game,weapon))-reduction+(game.stats?.ext?.renewalLoadout?.skillWeapons?.cooldowns?.[skill?.key]??0))/1000;
 }
 function survivorDelayRate(game,weapon,delta=0){
   const ext=game.stats?.ext;

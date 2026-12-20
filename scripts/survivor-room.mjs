@@ -62,7 +62,8 @@ export function tradable(payload){
   const data=payload.data;
   const a=JSON.parse(data[accountKey]);
   const equipped=new Set(JSON.parse(data["survivor-solo.characters.v1"]).flatMap(c=>Object.values(c.equipped)));
-  return a.inventory.filter(i=>!i.owner&&!i.safe&&!i.bound&&!equipped.has(i.uid));
+  const frontier=new Set([400975,400976,400978,400979,400980,400981,400984,400985,400989,600071,530072,590107,610085,510192,640064,560081,700119,540111]);
+  return a.inventory.filter(i=>!frontier.has(i.itemId)&&!i.owner&&!i.safe&&!i.bound&&!equipped.has(i.uid));
 }
 export function dealTerms(a,b){
   if(!a||!b||a.user===b.user||![a,b].every(o=>Number.isInteger(o.zeny)&&o.zeny>=0&&o.zeny<=1e9&&Number.isSafeInteger(o.rev)))

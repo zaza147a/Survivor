@@ -469,10 +469,14 @@ function survivorChooseWaveMonster(game,pool){
                  "飾品(左)":"Left_Accessory", "飾品(右)":"Right_Accessory"}
     # Staged equipment is separate from the selectable draw list.
     shadow_gear = json.loads((capsule_dir / "survivor-shadow-gear.json").read_text())
+    frontier = json.loads((capsule_dir / "survivor-frontier.json").read_text(encoding="utf8"))
+    shadow_gear += frontier
     for item in shadow_gear:
         assert str(item["id"]) not in capsule_info
         capsule_info[str(item["id"])] = [item["note"], item["weight"], 0]
-    locations["短劍"] = "Right_Hand"
+    for item in frontier:
+        if "subtype" in item:
+            locations[item["slot"]] = "Both_Hand" if item["subtype"] in ("2hSword","2hStaff","Katar","Bow") else "Right_Hand"
     for item in prizes + lt_gear + shadow_gear:
         key = str(item["id"])
         loc = locations[item["slot"]]
@@ -482,11 +486,14 @@ function survivorChooseWaveMonster(game,pool){
             ArmorLevel=item["armorLevel"] or 1, EquipLevelMin=item["level"] or 1,
             Locations={loc: True}, Weight=weight, MagicDefense=mdef,
             Refineable=item["id"]==490818 or loc in ("Head_Top","Garment","Left_Hand","Shoes","Armor"))
-    equipment["TW_Capsule_510192"].update(Type="Weapon", SubType="Dagger", Attack=150,
-        MagicAttack=250, Range=1, WeaponLevel=5, Refineable=True)
-    equipment["TW_Capsule_510192"].pop("ArmorLevel")
-    for item in shadow_gear:
-        equipment["TW_Capsule_"+str(item["id"])]["Jobs"] = {"Rogue":True}
+    equipment["TW_Capsule_420323"]["Jobs"] = {"Rogue":True}
+    for item in frontier:
+        row = equipment["TW_Capsule_"+str(item["id"])]
+        row["Jobs"] = {{"swordsman":"Swordman","star_gladiator":"StarGladiator","soul_linker":"SoulLinker"}.get(j,j.title()):True for j in item["jobs"]}
+        if "subtype" in item:
+            row.update(Type="Weapon",SubType=item["subtype"],Attack=item["atk"],MagicAttack=item["matk"],
+                       Range={"Bow":5,"1hSpear":3}.get(item["subtype"],1),WeaponLevel=5,Refineable=True)
+            row.pop("ArmorLevel")
     # Only register skills with a native cast path. Leave learned ranks untouched.
     for key, script in {
         "420425": 'skill "SA_SPELLBREAKER",2;',
@@ -643,7 +650,7 @@ function Ao(character,def){
   return !survivorUnavailableGear(def,character)&&survivorJobCanEquip(character,def)&&(character.level??1)>=survivorEquipLevel(def);
 }
 function survivorGearJobNames(def){
-  if([400980,510192].includes(def.id))return ["深淵追跡者"];
+  if(frontierById[def.id]?.upper)return [upperNames[frontierById[def.id].upper]];
   if(def.id===420323)return ["流氓系列"];
   const row=survivorOriginalEquipment[def.id];
   if(row?.Jobs?.Spirit_Handler||row?.Jobs?.Summoner)return ["召喚師系（尚未開放）"];
@@ -654,7 +661,8 @@ function survivorGearJobNames(def){
   return [...new Set((def.jobs??[]).map(id=>special[id]??survivorJobLabels[id]??"未開放職業"))];
 }
 function survivorUnavailableGear(def,character){
-  if([400980,510192].includes(def.id)&&(character.job!=="rogue"||character.upperJob!=="abyss_chaser"))return "限深淵追跡者";
+  const required=frontierById[def.id]?.upper;
+  if(required&&character.upperJob!==required)return "限"+upperNames[required];
   if(def.id===420323&&character.job!=="rogue")return "限流氓系列";
   if(def.id===22222&&(!character.upperJob||!["monk","priest"].includes(character.job)))return "限三轉以上服事系列";
   const row=survivorOriginalEquipment[def.id];
@@ -2493,7 +2501,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, '[...((O=Ae[s.id])==null?void 0:O.bonuses)??[],...ng(s.id,s.tier),...Vv(s.affixes)]', 'Vv(s.affixes)')
     # Inventory and hover cards share Ri with combat. The title already includes +N.
     source = replace_section(source, 'const e=wn(Ri({...a,affixes:[]}))', 'for(const s of a.cards)',
-                             'const e=[];if(capsuleNotes[a.itemId]||survivorMineWeapons[a.itemId])e.push(survivorCapsuleDescription(a.itemId));if([400980,510192].includes(a.itemId)&&["A","B","C","D"].includes(a.equipmentGrade))e.push(frontierGradeText(a));else if(["A","B","C","D"].includes(a.equipmentGrade))e.push("<li>評級 "+a.equipmentGrade+"</li>");for(const bonus of Ri(a))e.push(`<li class="bon-affix">✧ ${Tc(bonus.text(1))}</li>`);')
+                             'const e=[];if(capsuleNotes[a.itemId]||survivorMineWeapons[a.itemId])e.push(survivorCapsuleDescription(a.itemId));if(frontierById[a.itemId]?.upper&&["A","B","C","D"].includes(a.equipmentGrade))e.push(frontierGradeText(a));else if(["A","B","C","D"].includes(a.equipmentGrade))e.push("<li>評級 "+a.equipmentGrade+"</li>");for(const bonus of Ri(a))e.push(`<li class="bon-affix">✧ ${Tc(bonus.text(1))}</li>`);')
     source = replace_once(source, ',o=[a.refine?d("Refinado +{n}: ×{m}",{n:a.refine,m:Qe(ed(a.refine),2)}):""].filter(Boolean)', '')
     source = replace_once(source, '${o.length?`<div class="muted">${o.join(" · ")}</div>`:""}', '')
     # Retire unused gear-score calculations and the old refine multiplier itself.
@@ -3618,7 +3626,8 @@ try{
     source = replace_once(source,"enemy.hiddenUntil = enemy.survivorConcealedUntil;",
                           "enemy.hiddenUntil = survivorVisibleDeadline(game,enemy);")
     source += (capsule_dir / "survivor-sealed.mjs").read_text().replace("export function ", "function ").replace("export const ", "const ")
-    source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
+    source += "const frontierGear="+json.dumps(frontier,ensure_ascii=False)+";\n"
+    source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import frontierGear from "./survivor-frontier.json" with {type:"json"};','').replace('import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
     bundle.write_text(source, encoding="utf-8")
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
@@ -3836,14 +3845,14 @@ try{
     extra_items = register_ragx_items(ragx_items or ROOT / "assets" / "ragx-items", client, equipment, registrations)
     capsule_slots = {"頭上":"head_top","頭中":"head_mid","頭下":"head_low","披肩":"garment",
                      "盾牌":"shield","靴子":"shoes","鎧甲":"armor"}
-    capsule_slots["短劍"] = "weapon"
+    capsule_slots.update({i["slot"]:"weapon" for i in frontier if "subtype" in i})
     for item in prizes + lt_gear + shadow_gear:
         slot = capsule_slots.get(item["slot"], "acc")
         base = {"atk":0, "matk":0, "def":item["defense"], "elv":item["level"] or 1}
-        restrictions = {"jobs":["rogue"]} if item in shadow_gear else {}
+        restrictions = {"jobs":item.get("jobs",["rogue"])} if item in shadow_gear else {}
         if slot == "weapon":
-            restrictions["wtype"] = "단검"
-            base.update(atk=150,matk=250,wlv=5)
+            restrictions["wtype"] = {"Dagger":"단검","1hSpear":"창","2hSword":"양손검","2hStaff":"롯드","Bow":"활","Book":"책","Katar":"카타르","Knuckle":"너클","Mace":"클럽"}[item["subtype"]]
+            base.update(atk=item["atk"],matk=item["matk"],wlv=5)
         registrations.append(f'te({item["id"]},"{slot}",{item["sockets"]},{json.dumps(base)},{json.dumps(restrictions)});')
     registrations.append('Lo[1377].jobs=["swordsman","merchant","knight","crusader","blacksmith","alchemist"];')
     # Socket capacity belongs to the Renewal item ID, independent of rarity.
@@ -3915,7 +3924,7 @@ for (const [id, node] of Object.entries(Js)) {
     start = html.index('<!-- el Bibliotecario (wiki.ts)')
     end = html.index('<div id="smith"', start)
     html = html[:start] + html[end:]
-    html = replace_once(html, '<div class="ro-body smith-body">', '<div class="tabs" id="smith-tabs" role="group" aria-label="忽克連服務"><button class="tab-btn active" data-mode="refine">精煉</button><button class="tab-btn" data-mode="grade">評級</button><button class="tab-btn" data-mode="lt">LT 改造</button><button class="tab-btn" data-mode="mine">礦山</button></div><div class="ro-body smith-body">')
+    html = replace_once(html, '<div class="ro-body smith-body">', '<div class="tabs" id="smith-tabs" role="group" aria-label="忽克連服務"><button class="tab-btn active" data-mode="refine">精煉</button><button class="tab-btn" data-mode="grade">評級</button><button class="tab-btn" data-mode="lt">LT／邊界改造</button><button class="tab-btn" data-mode="mine">礦山</button></div><div class="ro-body smith-body">')
     html = replace_once(html, '<button class="sp-news-btn" id="wiki-btn" type="button">Wiki</button>',
                         '<a class="sp-news-btn sp-dl-btn" id="wiki-btn" href="./wiki.html" target="_blank" rel="noopener">Wiki</a>')
     html = html.replace('>Novedades<', '>最新消息<')
@@ -4230,6 +4239,9 @@ for (const [id, node] of Object.entries(Js)) {
 
     assets = client / "assets" / "manifest.json"
     asset_catalog = json.loads(assets.read_text(encoding="utf-8"))
+    for entry in priority:
+        if entry["id"].startswith("ch1_"):
+            asset_catalog["sprites"][entry["id"]] = "sprites/"+entry["id"]+".json"
     advanced = json.loads((client / "assets/advanced/catalog.json").read_text(encoding="utf-8"))
     asset_catalog["characters"]["bodies"].update(advanced["bodies"])
     # Stable aliases keep every existing save ID and reuse the original head's palette.

@@ -1,4 +1,18 @@
 import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";
+import frontierGear from "./survivor-frontier.json" with {type:"json"};
+const frontierById=Object.fromEntries(frontierGear.map(t=>[t.id,t]));
+const frontierRecipes=Object.fromEntries(frontierGear.filter(t=>t.fromId).map(t=>[t.fromId,t]));
+const frontierSkills={
+  dragon_knight:["DK_SERVANTWEAPON","DK_HACKANDSLASHER"],
+  imperial_guard:["IG_IMPERIAL_CROSS","IG_OVERSLASH"],
+  biolo:["BO_DUST_EXPLOSION","BO_EXPLOSIVE_POWDER"],
+  shadow_cross:["SHC_SAVAGE_IMPACT","SHC_CROSS_SLASH"],
+  arch_mage:["AG_CRIMSON_ARROW AG_ROCK_DOWN","AG_ALL_BLOOM AG_VIOLENT_QUAKE"],
+  inquisitor:["IQ_BLAZING_FLAME_BLAST","IQ_EXPOSION_BLASTER"],
+  windhawk:["WH_GALESTORM","WH_CRESCIVE_BOLT"],
+  sky_emperor:["SKE_SKY_SUN","SKE_SUNSET_BLAST"]
+};
+const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上")];
 // MVP capsule rewards are account-wide. Roll a complete batch before committing it.
 export const capsuleSupplies = Object.freeze({
   exp:"提要經驗值倍增書", drop:"掉寶率倍增糖", gum:"超黏掉寶率倍增糖", power:"戰鬥藥", life:"小型生命水"
@@ -37,7 +51,7 @@ export function capsuleOdds(key){
   return capsuleTable.find(([name])=>key===name)[1]/10+"%";
 }
 export function capsuleDraw(wallet, target, count, create, random=Math.random) {
-  const item = target===1001256?{id:target}:baseGear.find(row=>row.id===target);
+  const item = target===1001256?{id:target}:capsuleTargets.find(row=>row.id===target);
   if (!item || ![1,10,50,150].includes(count) ||
       !Number.isSafeInteger(wallet.mvpCapsules) || wallet.mvpCapsules<count)
     throw Error("請選擇頭獎並確認轉蛋數量");
@@ -127,7 +141,7 @@ export function capsuleApplyBuffs(game,stats){
 // rAthena skill.cpp CD_MEDIALE_VOTUM, status.cpp SC_MEDIALE (2 s, +2%/rank).
 // Persistent equipment buffs come only from the active loadout.
 export function capsuleResistance(ctx,value,magic){
-  const pierce=(ctx?.capsuleProcs?.argutus?25:0)+(ctx?.[magic?"ltMind":"ltRevenge"]?20:0);
+  const pierce=(ctx?.capsuleProcs?.argutus?25:0)+(ctx?.[magic?"ltMind":"ltRevenge"]?20:0)+(magic&&ctx?.frontierMagic?15:0);
   return pierce&&value>0?Math.floor(value*(100-pierce)/100):value;
 }
 export function capsuleLifeTick(game){
@@ -211,6 +225,52 @@ export function capsuleGearEffects(character,equipped,traits){
     const at=(threshold,value)=>r>=threshold?value:0;
     const delay=n=>add(extra,"delay",n),hp=n=>add(extra,"hpRate",n),fixed=n=>add(extra,"fixed",n);
     const speed=n=>add(flat,"aspdRate",n),crit=n=>add(rates,"criticalDamage",n);
+    const gear=frontierById[id],job=gear?.upper;
+    if(frontierSkills[job]){
+      const [main,second]=frontierSkills[job];
+      const mage=job==="arch_mage",hit=job==="imperial_guard"||job==="biolo";
+      const far=job==="inquisitor"||job==="windhawk",dk=job==="dragon_knight",cross=job==="shadow_cross";
+      const range=far?"rangedDamage":"meleeDamage",power=mage?"smatk":"patk";
+      if(!gear.fromId){
+        pct(mage?0:4*y,mage?4*y:0);
+        skill(mage?main:main+" "+second,z*(hit?7:5));
+        const dmg=at(7,10)+(B?10:0);
+        if(mage)magic(dmg+at(12,15),"earth fire");else add(rates,range,dmg);
+        add(special,power,at(9,7)+(D?5:0));
+        group(mage?"magicDamageRace":"damageRace",at(9,15));
+        if(C){hp(5);add(extra,"spRate",5)}
+        if(A)group(mage?"magicDamageSize":"damageSize",15);
+        if(r>=12){
+          if(mage||far||job==="imperial_guard")fixed(500);
+          if(mage)atk(0,50);
+          else if(hit){atk(job==="biolo"?75:50,0);add(rates,"hitDamage",15)}
+          else{add(flat,"critical",far?10:15);crit(15)}
+        }
+      }else{
+        atk(mage?0:25*x,mage?25*x:0);pct(mage?0:x,mage?x:0);
+        skill(main,5+5*y+at(11,dk?25:15)+at(12,dk?0:20)+(C?(dk||cross||mage||job==="windhawk"?15:10):0));
+        if(!dk)skill(second,at(12,cross?35:25));
+        if(hit||mage){
+          add(special,power,5+at(9,7)+(D?7:0));
+          const dmg=at(9,15)+(D?10:0);
+          if(mage)magic(dmg+(B?10:0),"earth fire");
+          else{add(rates,"meleeDamage",dmg);if(B)add(rates,"hitDamage",15)}
+        }else{
+          add(flat,"critical",5+at(9,15)+(D?5:0));add(special,"crate",at(9,5));
+          if(D)add(special,power,5);
+          if(B)add(rates,range,15);
+        }
+        if(A)add(special,power,3*x);
+        if(has(gear.hat)&&once(id)){
+          skill(cross?"SHC_ETERNAL_SLASH":second,dk||cross?45:mage?35:25);
+          if(!mage)add(rates,hit?"hitDamage":"criticalDamage",15);
+          if(A&&grade(gear.hat)===4&&r+ref(gear.hat)>=24){
+            if(dk||cross)cd(dk?second:main,-200);
+            extra.frontierSet={job,refine:r};
+          }
+        }
+      }
+    }
     // Each inserted card contributes its own effects. Pairs are evaluated once below.
     // Renewal equipment scripts with refine conditions cannot be handled
     // by the generic unconditional bonus parser.
@@ -705,7 +765,7 @@ export function capsuleGearEffects(character,equipped,traits){
         atk(0,10*x);magic(3*z,types[id]);pct(0,at(id===480088?9:7,10));delay(at(11,12));
         if(id===480276||id===480242)group("magicDamageSize",at(9,10));
         if(id===480154&&r>=9)merge(extra.skills??={},{WL_HELLINFERNO:30,WL_CRIMSONROCK:30});
-        if(id===480601&&r>=9)merge(extra.skills??={},{AG_DEADLY_PROJECTION:20,AG_VENOM_SWAMP:20});
+        if(id===480601&&r>=9)merge(extra.skills??={},{AG_DEADLY_PROJECTION:20,EM_VENOM_SWAMP:20});
         break;
       }
       case 480175:atk(0,4*r);magic(2*y);speed(at(7,10));pct(0,at(9,10));break;
@@ -818,7 +878,7 @@ export function capsuleGearEffects(character,equipped,traits){
     group("resistElement",50,"fire");group("resistElement",-30,"water");
   }
   if(has(480452)&&card(4145)){
-    group("damageClass",20);group("resistRace",50,"undead");group("resistElement",-30,"ghost");
+    group("damageClass",20,"boss");group("resistElement",50,"undead");group("resistElement",-30,"ghost");
   }
   if(has(460114)){
     if(card(4494)){add(traits,"POW",4);group("damageClass",20)}
@@ -854,7 +914,7 @@ export function capsuleGearEffects(character,equipped,traits){
     group("damageElement",floor(ref(20946)/2));
     group("damageClass",6*floor((ref(20946)+ref(450356))/6),"boss");
   }
-  if(has(480601)&&card(300294,300382))group("magicDamageRace",card(300382)?30:15);
+  if(has(480601))group("magicDamageRace",(card(300294)?15:0)+(card(300382)?30:0));
   if(has(480306)){
     if(card(4588)){add(traits,"STA",4);group("damageElement",15)}
     if(card(4589)){add(traits,"WIS",4);add(extra,"hpRate",20)}
@@ -882,7 +942,7 @@ export function capsuleGearEffects(character,equipped,traits){
       if(royal)magic(15,"holy");
     }
   }
-  if(ref(470129)>=12)merge(extra.skills??={},{WL_SOULEXPANSION:20,AG_SOUL_VC_STRIKE:20});
+  if(ref(470129)>=12)merge(extra.skills??={},{CD_FRAMEN:20,AG_SOUL_VC_STRIKE:20});
   if(has(410254)){
     if(card(4148))extra.intravision=true;
     for(const [key,delay,n] of [[4112,8,12],[4148,15,25]])if(card(key)){
@@ -908,7 +968,8 @@ export function capsuleGearEffects(character,equipped,traits){
   if(has(480269)&&card(4457)){add(special,"patk",10);group("damageClass",20,"boss")}
   if(has(480270)&&card(4457)){add(special,"smatk",10);group("magicDamageClass",20,"boss")}
   if(has(400401)&&card(4556)){
-    add(extra,"fixed",200);add(special,"smatk",20);add(extra.skills??={},"WL_COMET",7*floor(ref(400401)/2));
+    add(extra,"fixed",200);add(special,"smatk",20);skill("WL_COMET",7*floor(ref(400401)/2));
+    if(["warlock","arch_mage"].includes(character.upperJob))cd("WL_COMET",-20000);
   }
   if(has(400710)&&card(4330)){merge(traits,{POW:5,CON:5});phys(8*floor(ref(400710)/3))}
   if(has(490704)){
@@ -937,8 +998,8 @@ export function capsuleGearEffects(character,equipped,traits){
   }
   if(has(470187)&&has(480149)){
     group("damageClass",12,"boss");
-    add(extra.skills??={},"SR_LIONSHOWL",20*floor(ref(480149)/2));
-    add(extra.cooldowns??={},"SR_LIONSHOWL",ref(480149)>=12?-8000:-3000);
+    skill("SR_HOWLINGOFLION",20*floor(ref(480149)/2));
+    cd("SR_HOWLINGOFLION",ref(480149)>=12?-8000:-3000);
   }
   if(has(470187)&&card(4123)){
     atk(50,0);group("damageClass",30,"boss");
@@ -955,7 +1016,7 @@ export function capsuleGearEffects(character,equipped,traits){
     if(card(4435)){pct(0,5);group("magicDamageElement",5)}
     if(card(4441)){
       add(special,"smatk",10);group("magicDamageElement",10);
-      add(extra.skills??={},"AG_SOUL_VC_STRIKE",15);
+      skill("CD_FRAMEN",15);cd("WL_TELEKINESIS_INTENSE",-120000);
     }
   }
   if(has(470095)&&card(4168)){
@@ -1013,6 +1074,8 @@ export function capsuleGearEffects(character,equipped,traits){
   const ranks=character.capsuleRanks??{};
   const procs={
     kronos,stormCast,
+    frontierSet:extra.frontierSet,
+    servantSword:ref(600071)>=12&&ranks.ro_dk_servantweapon>=5,
     mineProcs:mineProcs.length?mineProcs:undefined,
     charm:has(420323)?Math.max(2,ranks.ro_abc_from_the_abyss??0):0,
     frontierDagger:ref(510192)>=12&&ranks.ro_abc_from_the_abyss>=5,
@@ -1080,6 +1143,10 @@ export function capsuleOnHit(game,hit,damage,random){
       refresh=true;
     }
   }
+  if(magic&&fx.frontierSet?.job==="arch_mage"&&random()<.05){
+    (game.capsuleUntil??={}).frontierSet=game.time+10;
+    refresh=true;
+  }
   if(fx.kronos&&magic&&random()<.001){
     (game.capsuleUntil??={}).kronos=game.time+5;
     refresh=true;
@@ -1129,6 +1196,28 @@ export function capsuleProcStats(game,stats,traitFn){
   const active=k=>game.capsuleUntil[k]>game.time&&ctx.capsuleProcs?.[k];
   const traits={...ctx.traits},rates={...ctx.damageRates},affinity={...ctx.affinityRates};
   const values={...ctx.traitValues};
+  const set=active("frontierSet");
+  let frontierCri=0;
+  if(set){
+    const n=set.refine;
+    switch(set.job){
+      case "biolo":capsuleMerge(rates,{hitDamage:2*n,meleeDamage:8*n});break;
+      case "sky_emperor":frontierCri=15;capsuleMerge(traits,{crate:10});break;
+      case "arch_mage":
+        affinity.magicAttackElement={...affinity.magicAttackElement};
+        affinity.magicDamageElement={...affinity.magicDamageElement};
+        capsuleMerge(affinity.magicAttackElement,{earth:15,fire:15});
+        capsuleMerge(affinity.magicDamageElement,{wind:15,water:15});
+        break;
+      case "inquisitor":case "windhawk":{
+        const bow=set.job==="windhawk";
+        frontierCri=(bow?3:2)*n;
+        capsuleMerge(traits,{crate:n});
+        capsuleMerge(rates,bow?{criticalDamage:4*n}:{rangedDamage:5*n});
+        break;
+      }
+    }
+  }
   if(active("kronos"))rates.matkRate=(rates.matkRate??0)+12;
   if(active("judgement")){rates.atkRate=(rates.atkRate??0)+25;rates.matkRate=(rates.matkRate??0)+25}
   for(const [id,,,,physical,magic] of ctx.capsuleProcs?.mineProcs??[]){
@@ -1161,7 +1250,7 @@ export function capsuleProcStats(game,stats,traitFn){
   for(const [k,n] of Object.entries(traitFn(null,values)))traits[k]+=n-old[k];
   // TWRO dual wield reads both hand aliases, including during temporary buffs.
   const boost=active("ifrit")===200?200:active("ifrit")?150:0;
-  stats.ext.renewalLoadout={...ctx,ltRevenge:!!active("ltRevenge"),ltMind:!!active("ltMind"),traits,traitValues:values,damageRates:rates,capsuleAtk:(ctx.capsuleAtk??0)+boost,equipAtk:(ctx.equipAtk??0)+boost,
+  stats.ext.renewalLoadout={...ctx,capsuleCri:(ctx.capsuleCri??0)+frontierCri,frontierMagic:set?.job==="arch_mage",ltRevenge:!!active("ltRevenge"),ltMind:!!active("ltMind"),traits,traitValues:values,damageRates:rates,capsuleAtk:(ctx.capsuleAtk??0)+boost,equipAtk:(ctx.equipAtk??0)+boost,
     affinityRates:affinity,rightAffinityRates:affinity,leftAffinityRates:ctx.dualWield?affinity:null};
 }
 
@@ -1188,8 +1277,8 @@ export function survivorVisibleDeadline(game,enemy){
 }
 function frontierGradeText(a){
  const n=["","D","C","B","A"].indexOf(a.equipmentGrade);
- const lines=a.itemId===400980?["S.MATK +5","最大 HP +5%（SP 尚未開放）","無、火魔傷 +10%","全體型魔傷 +15%。雙 A 階且精煉合計 +24、深淵之焰 Lv.5 時，攜帶深淵殺手進場後，整場近距離普攻有 8% 自詠深淵之焰 Lv.5，匕首每 +1 增加深淵之焰與深淵墳場傷害 3%"]:["S.MATK +7、無與火魔傷 +10%","萬丈深淵傷害 +10%","無、火魔傷 +10%","每精煉 +2，S.MATK +3"];
- return '<li class="bon-capsule" style="white-space:normal">'+a.equipmentGrade+' 階 · '+lines.slice(0,n).join("。")+'</li>';
+ const lines=frontierById[a.itemId].grades;
+ return '<li class="bon-capsule" style="white-space:normal">'+a.equipmentGrade+' 階 · '+lines.slice(0,n).join("")+'</li>';
 }
 function survivorCapsuleDescription(id){
   return (capsuleNotes[id]??survivorMineWeapons[id]?.desc??"").split(/。|(?=〔)/).filter(Boolean).map(line=>
@@ -1200,7 +1289,9 @@ const capsuleCosts=[10000000,30000000,50000000,100000000];
 function mineRecipes(item){
   return typeof survivorMineWeapons==="undefined"?[]:Object.values(survivorMineWeapons).filter(t=>t.fromId&&t.fromId===item.itemId);
 }
-function capsulePlan(item,design){
+function capsulePlan(item,design,grading=false){
+  const weapon=frontierRecipes[item.itemId];
+  if(weapon&&!grading&&design==null)return {target:weapon,frontier:true,cost:0,label:"改造為 "+weapon.name+" · 精煉 +10 以上，免材料"};
   const recipes=mineRecipes(item);
   if(recipes.length){
     const target=design==null?recipes[0]:recipes.find(t=>t.plan===design);
@@ -1210,17 +1301,20 @@ function capsulePlan(item,design){
   const target=ltGear.find(g=>g.from===item.itemId);
   if(target)return {target,label:"改造為 "+target.name+" · "+target.slot+" · Lv."+target.level+" · 1 顆伊美樂心臟能量碎片"};
   const index=capsuleGrades.indexOf(item.equipmentGrade??"");
-  if(index<0||index===4||!((typeof survivorMineWeapons!=="undefined"&&survivorMineWeapons[item.itemId]?.gradable)||[400980,510192,470290,470291].includes(item.itemId)||ltGear.some(g=>g.id===item.itemId&&g.gradable&&g.armorLevel===2)))return null;
+  if(index<0||index===4||!((typeof survivorMineWeapons!=="undefined"&&survivorMineWeapons[item.itemId]?.gradable)||frontierById[item.itemId]||[470290,470291].includes(item.itemId)||ltGear.some(g=>g.id===item.itemId&&g.gradable&&g.armorLevel===2)))return null;
   return {cost:capsuleCosts[index],grade:capsuleGrades[index+1],label:"升至 "+capsuleGrades[index+1]+" 階 · "+capsuleCosts[index].toLocaleString()+" Zeny"};
 }
 export function capsuleUpgrade(wallet,uid,worn,design){
   const matches=wallet.inventory.filter(x=>x.uid===uid);
   if(!uid||matches.length!==1||worn.has(uid))throw Error("請先卸下裝備並重新選擇");
-  const item=matches[0],plan=capsulePlan(item,design);
+  const item=matches[0],plan=capsulePlan(item,design==="grade"?null:design,design==="grade");
   if(!plan)throw Error("這件裝備無法再提升");
   const updated={...item},next={...wallet,inventory:wallet.inventory.map(x=>x===item?updated:x)};
   if(plan.target){
-    if(plan.design){
+    if(plan.frontier){
+      if(!Number.isSafeInteger(item.refine)||item.refine<10)throw Error("侵蝕武器須精煉至 +10");
+      if(!Array.isArray(item.cards)||item.cards.length>plan.target.sockets)throw Error("卡槽不相容");
+    }else if(plan.design){
       if(design!==plan.design)throw Error("請選擇對應設計圖");
       const stock=wallet.raidMaterials?.[design];
       if(!Number.isSafeInteger(stock)||stock<1)throw Error("缺少對應設計圖");
@@ -1367,7 +1461,7 @@ function capsuleTown(){
     <div data-material></div><strong>號碼球收藏</strong><div data-balls></div></div></div>`;
   const el=q=>panel.querySelector(q),status=el('[role=status]'),list=el("[data-list]"),search=el("input");
   const fragment={id:1001256,name:capsuleMaterials[1001256],slot:"材料"};
-  const choices=[...baseGear,fragment];
+  const choices=[...capsuleTargets,fragment];
   const category=item=>item.slot.startsWith("飾品")?"飾品":item.slot;
   const description=item=>item===fragment?"頭獎 1 顆，另有 0.5% 副獎 1 顆。副獎不重置保底。可用於忽克連的 LT 改造。":capsuleNotes[item.id];
   const meta=item=>item===fragment?"LT 改造材料 · 1 顆":item.slot+" · Lv."+(item.level??1)+" · "+(item.sockets?item.sockets+" 孔":"無孔");

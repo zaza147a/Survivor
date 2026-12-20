@@ -1,3 +1,4 @@
+import frontierGear from "./survivor-frontier.json" with {type:"json"};
 import {ltGear} from "./survivor-tw-gacha.mjs";
 import assert from "node:assert/strict";
 import {learnJobSkill} from "./survivor-ro-job-progress.mjs";
@@ -129,7 +130,7 @@ export function verifyCapsuleGear(q){
   }
   assert.equal(q.baseGear.length,59);
   assert.equal(Object.keys(expected).length,59);
-  assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),...ltGear.map(x=>x.id),400980,510192,420323].sort());
+  assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),...ltGear.map(x=>x.id),...frontierGear.map(x=>x.id),420323].sort());
   {
     const c=q.survivorPreviewCharacter("rogue");
     Object.assign(c,{level:265,jobLevel:60,upperJob:"abyss_chaser",priorJobLevel:70,advanced:true,rebirths:1,rebirthJob:"rogue",highProgress:{thief:{level:50,skills:{}},rogue:{level:70,skills:{}}},inventory:[],equipped:{}});
@@ -372,11 +373,11 @@ export function verifyCapsuleGear(q){
   assert.equal(ominous.affinityRates.resistRace.all,30);
   assert.equal(ominous.affinityRates.resistSize.all,25);
   const bee=combination([480452,0],[490704,0,4145]);
-  assert.equal(bee.affinityRates.damageClass.all,20);
-  assert.equal(bee.affinityRates.resistRace.undead,50);
+  assert.equal(bee.affinityRates.damageClass.boss,20);
+  assert.equal(bee.affinityRates.resistElement.undead,50);
   assert.equal(bee.affinityRates.resistElement.ghost,-30);
-  assert.equal(bee.affinityRates.damageClass.boss??0,0);
-  assert.equal(bee.affinityRates.resistElement.undead??0,0);
+  assert.equal(bee.affinityRates.damageClass.all??0,0);
+  assert.equal(bee.affinityRates.resistRace?.undead??0,0);
   for(const [r,hp] of [[9,1],[10,1.25],[14,1.81],[20,1.81]])assert.equal(combination([15367,r,4363]).hpRate,hp);
   const jenny=combination([490704,0,300294],[480601,0]);
   assert.equal(jenny.affinityRates.magicDamageRace.all,15);
@@ -519,8 +520,10 @@ export function verifyPrizeCombat(q,app,events,map){
     (process.env.GITHUB_EVENT_NAME==="workflow_dispatch"&&process.env.GITHUB_REF_NAME==="feature/tw-gacha-gear");
   let won=0;
   try{
-    for(const {id,name,gradable} of [...q.baseGear,...ltGear]){
-      const c=q.survivorPreviewCharacter("knight");
+    const frontier=frontierGear.filter(t=>t.upper);
+    for(const {id,name,gradable,upper,jobs,hat} of [...q.baseGear,...ltGear,...frontier]){
+      const job=upper?jobs[0]:id===22222?"monk":"knight";
+      const c=q.survivorPreviewCharacter(job);
       Object.assign(c,{level:250,stats:{str:120,agi:120,vit:120,int:120,dex:120,luk:120},inventory:[],equipped:{}});
       const wear=(itemId,cards=[])=>{
         const def=q.Ae[itemId],slot=q.ua.find(x=>x.gear===def.slot&&!c.equipped[x.id]&&q.capsuleSlotAllowed(def,x.id));
@@ -528,11 +531,13 @@ export function verifyPrizeCombat(q,app,events,map){
         c.inventory.push({uid,itemId,owner:c.id,refine:["accessory","head_mid","head_low"].includes(def.slot)?0:13,cards,quality:0});
         c.equipped[slot.id]=uid;
       };
-      if(id===22222){assert.ok(!q.Ao(c,q.Ae[id]));continue}
+      if(upper||id===22222)Object.assign(c,{level:275,upperJob:upper??"sura",advanced:true,jobLevel:60,priorJobLevel:70,rebirths:1,rebirthJob:job});
+      if(upper)assert.ok(!q.Ao({...c,upperJob:null},q.Ae[id]));
       assert.ok(q.Ao(c,q.Ae[id]),name);
-      wear(1102);
+      if(!hat)wear(upper?frontier.find(w=>w.hat===id).id:id===22222?1501:1102);
       wear(id,id===470095?[4168]:id===480242?[4568]:id===15367?[4141]:Array(q.Ae[id].cardSlots).fill(null));
-      if(gradable)c.inventory.at(-1).equipmentGrade="A";
+      if(gradable||upper)c.inventory.at(-1).equipmentGrade="A";
+      if(hat){wear(hat,[null]);c.inventory.at(-1).equipmentGrade="A"}
       const pair={28502:2202,2202:28502,490030:22202,490097:22202,420087:19393,420199:19181,19181:420199,480149:470187}[id];
       if(pair)wear(pair);
       let choose,landed=0,bossHits=0;
@@ -557,6 +562,45 @@ export function verifyPrizeCombat(q,app,events,map){
         };
         const e=g.spawnEnemy("lunatic",1,false,{x:g.player.x+22,y:g.player.y});
         e.hp=e.maxHp=10000;
+        if(hat&&upper!=="abyss_chaser"){
+          const procs=g.stats.ext.renewalLoadout.capsuleProcs;
+          assert.equal(procs.frontierSet.job,upper);
+          const target={...e,x:g.player.x+20,y:g.player.y,hp:1e10,maxHp:1e10};
+          const hits=[],ranks={};
+          const proxy=Object.assign(Object.create(g),{time:10,capsuleUntil:{},recomputeStats(){},
+            stats:{...g.stats,ext:{...g.stats.ext,renewalLoadout:{...g.stats.ext.renewalLoadout,upperRanks:ranks}}},
+            damageEnemy(t,amount,h){assert.ok(amount>0&&Number.isFinite(amount));hits.push(h.src)},
+            enemiesInRadius(){return [target]},schedule(delay,fn){fn()},fxRoom(){return false}});
+          const cast=key=>q.frontierAfterCast(proxy,key,target);
+          const cases={
+            dragon_knight:["DK_HACKANDSLASHER",["dk_servantweapon",4]],
+            shadow_cross:["SHC_SAVAGE_IMPACT",["shc_cross_slash",4]],
+            imperial_guard:["IG_IMPERIAL_CROSS",["ig_overslash",10]],
+            sky_emperor:["SKE_NOON_BLAST",["ske_sky_sun",5],["ske_sunset_blast",5]],
+            biolo:["BO_DUST_EXPLOSION",["bo_explosive_powder",5]]
+          };
+          const [key,...extra]=cases[upper]??[];
+          if(key){
+            cast(key);assert.equal(hits.length,0);
+            for(const [id,level] of extra)ranks["ro_"+id]=level;
+            if(upper==="biolo"||upper==="sky_emperor"){
+              cast(upper==="biolo"?"BO_RESEARCHREPORT":"SKE_ENCHANTING_SKY");
+              assert.equal(proxy.capsuleUntil.frontierSet,160);
+            }
+            cast(key);
+            assert.deepEqual(new Set(hits),new Set(extra.map(([id])=>"ro_"+id)),name);
+          }else if(upper==="arch_mage"){
+            q.capsuleOnHit(proxy,{survivorAttackKind:"magic"},1,()=>.05);
+            assert.equal(proxy.capsuleUntil.frontierSet,undefined);
+            q.capsuleOnHit(proxy,{survivorAttackKind:"magic"},1,()=>.049);
+            assert.equal(proxy.capsuleUntil.frontierSet,20);
+          }else{
+            const bow=upper==="windhawk";
+            cast(bow?"WH_WILD_WALK":"IQ_MASSIVE_F_BLASTER");
+            assert.equal(proxy.capsuleUntil.frontierSet,bow?40:25);
+          }
+          console.log("FRONTIER_EFFECT_OK",upper,hits.length);
+        }
         for(let i=0;i<(long?22500:450)&&!results.length;i++){
           if(choose){const fn=choose;choose=null;fn();continue}
           if(!e.dead&&g.time<5){e.x=g.player.x+22;e.y=g.player.y}
@@ -573,8 +617,8 @@ export function verifyPrizeCombat(q,app,events,map){
       }finally{g.destroy()}
     }
   }finally{q.re.maps.set(mapKey,old)}
-  assert.equal(won,q.baseGear.length+ltGear.length-1);
-  console.log("PRIZE_COMBAT_OK",won,long?"full":"short","class locked",22222);
+  assert.equal(won,q.baseGear.length+ltGear.length+18);
+  console.log("PRIZE_COMBAT_OK",won,long?"full":"short","including 9 frontier pairs");
 }
 
 export function verifyPrizeTriggers(q,app,events){

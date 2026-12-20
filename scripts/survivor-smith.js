@@ -48,18 +48,18 @@ function smithCandidates(){
  const worn=Zm();
  return t.inventory.filter(item=>{
    if(worn.has(item.uid)||(!Lo(t,item)&&smithMode!=="mine"))return false;
-   const plan=capsulePlan(item);
+   const plan=capsulePlan(item,null,smithMode==="grade");
    return plan&&(smithMode==="grade"?plan.grade:smithMode==="mine"?plan.design:plan.target&&!plan.design);
  });
 }
 function smithUpgradeDetail(){
  const box=xo("smith-detail"),go=xo("smith-go"),item=r(s);
- const grading=smithMode==="grade",mining=smithMode==="mine",title=grading?"評級":mining?"礦山改造":"LT 改造";
+ const grading=smithMode==="grade",mining=smithMode==="mine",title=grading?"評級":mining?"礦山改造":"LT／邊界改造";
  const choices=mining&&item?mineRecipes(item):[];
- const plan=item&&capsulePlan(item,choices.find(t=>t.plan===mineDesign)?.plan);
+ const plan=item&&capsulePlan(item,choices.find(t=>t.plan===mineDesign)?.plan,grading);
  const wallet=Pt(),stock=mining?(wallet.raidMaterials?.[plan?.design]??0):grading?(wallet.zeny??0):(wallet.capsuleState?.bag?.[1001256]??0);
- const balance=mining?(plan?.target?.material??"增幅設計圖")+" × "+stock:grading?stock.toLocaleString()+" Zeny":"伊美樂心臟能量碎片 × "+stock;
- const note=plan?.target?.id===510106?"保留精煉、詞條與保護，已插卡片退回卡冊。":mining?"消耗對應設計圖 1 張，保留精煉、卡片、詞條與保護。":grading?"限可評級的五級武器與二級防具。每次提升一階，保留精煉。":"每件消耗 1 顆碎片。保留精煉、卡片、詞條與保護狀態。";
+ const balance=plan?.frontier?"精煉 +"+(item.refine??0):mining?(plan?.target?.material??"增幅設計圖")+" × "+stock:grading?stock.toLocaleString()+" Zeny":"伊美樂心臟能量碎片 × "+stock;
+ const note=plan?.frontier?"精煉 +10 起免材料，保留精煉、階級、卡片、詞條與保護。改造後不可交易。":plan?.target?.id===510106?"保留精煉、詞條與保護，已插卡片退回卡冊。":mining?"消耗對應設計圖 1 張，保留精煉、卡片、詞條與保護。":grading?"限可評級的五級武器與二級防具。每次提升一階，保留精煉。":"邊界改造需 +10 侵蝕武器，免材料。LT 每件消耗 1 顆碎片。保留精煉、卡片、詞條與保護狀態。";
 
  go.disabled=true;go.onclick=null;go.textContent=title;
  const ladder=grading?'<div class="ref-ladder grade-steps">'+capsuleGrades.slice(1).map((rank,j)=>{
@@ -71,19 +71,19 @@ function smithUpgradeDetail(){
     '<div class="smith-plan"><b>持有 '+balance+'</b><small>請先卸下裝備。'+note+'</small></div>';
    return;
  }
- const cost=plan.cost??1,ok=Number.isSafeInteger(stock)&&stock>=cost;
+ const cost=plan.cost??1,ok=plan.frontier?item.refine>=10:Number.isSafeInteger(stock)&&stock>=cost;
  const change=grading?(item.equipmentGrade??"無")+"階 → "+plan.grade+" 階":plan.target.name+" · "+plan.target.slot+" · Lv."+plan.target.level;
  const target=plan.target?.id??item.itemId;
  const warning=target===510106?"此武器無卡槽，已插卡片將退回卡冊。":plan.grade==="D"&&item.itemId===460133?"本階只有 SP 效果，目前無可用加成。":"";
  go.textContent=grading?"升至 "+plan.grade+" 階":title;
  box.innerHTML='<div class="eq-item"><img class="big" src="'+Ee(item.itemId)+'"><div class="eq-info"><b>'+Ns(ea(item))+'</b>'+u(item)+
    '<div class="base-stats">'+Ns(change)+'</div></div></div>'+n+ladder+
-   '<div class="ref-ore sel smith-cost">'+(mining?"":grading?'<span class="smith-coin" aria-hidden="true">Z</span>':'<img src="assets/capsule/1001256.png">')+
-   '<span class="cand-info"><b>'+(mining?plan.target.material+" × 1":grading?cost.toLocaleString()+' Zeny':'伊美樂心臟能量碎片 × 1')+'</b><small>持有 '+balance+
+   '<div class="ref-ore sel smith-cost">'+(mining||plan.frontier?"":grading?'<span class="smith-coin" aria-hidden="true">Z</span>':'<img src="assets/capsule/1001256.png">')+
+   '<span class="cand-info"><b>'+(plan.frontier?"精煉 +10 · 免材料":mining?plan.target.material+" × 1":grading?cost.toLocaleString()+' Zeny':'伊美樂心臟能量碎片 × 1')+'</b><small>持有 '+balance+
    (ok?'':' · 不足')+'</small></span><span class="pct">100%</span></div>'+
    '<div class="smith-plan"><small>'+note+'</small>'+(warning?'<div class="ref-warn">'+warning+'</div>':'')+
    '<details><summary>查看'+title+'後的裝備效果</summary><ul>'+survivorCapsuleDescription(target)+
-   (grading&&[400980,510192].includes(target)?frontierGradeText({...item,equipmentGrade:plan.grade}):'')+'</ul></details></div>';
+   (grading&&frontierById[target]?.upper?frontierGradeText({...item,equipmentGrade:plan.grade}):'')+'</ul></details></div>';
  if(choices.length>1){
    const select=document.createElement("select");
    select.setAttribute("aria-label","改造目標");
@@ -99,7 +99,7 @@ function smithUpgradeDetail(){
    try{
      const current=Pt(),source=current.inventory.find(x=>x.uid===uid);
      if(!source||(!mining&&!Lo(t,source))||snapshot!==JSON.stringify(source))throw Error("裝備已變更，請重新選擇");
-     capsuleSave(capsuleUpgrade(current,uid,Zm(),plan.design));
+     capsuleSave(capsuleUpgrade(current,uid,Zm(),grading?"grade":plan.design));
      const saved=Pt().inventory.find(x=>x.uid===uid);
      if(saved?.itemId!==target||(grading&&saved.equipmentGrade!==plan.grade))throw Error("請確認裝備儲存狀態");
      n='<div role="status" class="ref-result ok">'+title+'成功 · '+Ns(change)+'</div>';

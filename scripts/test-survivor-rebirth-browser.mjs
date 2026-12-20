@@ -34,7 +34,10 @@ async function checkMachine(p){
  const close=async()=>{await panel.locator("[data-close]").click();await panel.waitFor({state:"detached"})};
  await p.setViewportSize({width:960,height:700});
  await p.evaluate(()=>window.testMachine(true));
- assert.equal(await panel.locator("[data-prize]").count(),60);
+ assert.equal(await panel.locator("[data-prize]").count(),69);
+ await search.fill("邊界符文冠冕");
+ assert.equal(await panel.locator("[data-prize]:visible").count(),9);
+ await search.fill("");
  const draw=panel.locator("[data-actions] button").first();
  assert.ok(await draw.isDisabled());
  await panel.locator("[data-filters]").getByText("披肩",{exact:true}).click();
@@ -1197,7 +1200,15 @@ try{
      await p.addStyleTag({content:"#splash{display:none!important}"});
      assert.equal(await p.evaluate(()=>qa.raidGuide(true)),"高難地圖引導員");
      assert.equal(await select.inputValue(),"hard");
-     assert.deepEqual(await results.evaluateAll(rows=>rows.map(r=>r.dataset.map).sort()),["jor_tmple1","jor_tmple2","mjo_wst01"]);
+     const hardMaps=()=>results.evaluateAll(rows=>rows.map(r=>r.dataset.map).sort());
+     assert.deepEqual(await hardMaps(),["jor_tmple1","jor_tmple2","mjo_wst01"]);
+     await p.locator("#stg-hard-tabs button").last().click();
+     assert.deepEqual(await hardMaps(),["ch1zero1","ch1zero2","ch1zero3","ch1zero4"]);
+     assert.match(await p.locator("#stg-detail").innerText(),/全怪物減傷 99%/);
+     await search.fill("被侵蝕的弓");
+     assert.deepEqual(await hardMaps(),["ch1zero1","ch1zero3"]);
+     await p.locator("#stg-hard-tabs button").first().click();
+     assert.deepEqual(await hardMaps(),["jor_tmple1","jor_tmple2","mjo_wst01"]);
      for(const text of await results.locator("b").allTextContents())assert.match(text,/ · Lv\.\d+$/);
      await search.fill("耶爾圖斯執行官");
      assert.equal(await results.count(),1);

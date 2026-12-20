@@ -533,5 +533,29 @@
     "parent": "payon_cave",
     "name": "耶爾圖斯神殿 2F",
     "hard": true
+  },
+  "ch1zero1": {
+    "parent": "payon_cave",
+    "name": "零號細胞・洛克斯 Lux",
+    "hard": true,
+    "reduction": 99
+  },
+  "ch1zero2": {
+    "parent": "payon_cave",
+    "name": "零號細胞・諾克斯 Nox",
+    "hard": true,
+    "reduction": 99
+  },
+  "ch1zero3": {
+    "parent": "payon_cave",
+    "name": "零號細胞・比塔 Vita",
+    "hard": true,
+    "reduction": 99
+  },
+  "ch1zero4": {
+    "parent": "payon_cave",
+    "name": "零號細胞・亞克 Ark",
+    "hard": true,
+    "reduction": 99
   }
 }

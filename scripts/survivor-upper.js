@@ -599,6 +599,7 @@ function upperSpendAbyssOrb(g,rank,random=ge){
  return true;
 }
 function upperFrontierProc(g,e,gear,proc,random=ge){
+ if(gear?.servantSword&&random()<.08)upperSummon(g,"DK_SERVANTWEAPON",5,proc);
  if(gear?.frontierDagger&&random()<.08){
   if(g.fxRoom?.())coffeePlayImpact(g,e,"str_abc_from_the_abyss_0");
   upperSummon(g,"ABC_FROM_THE_ABYSS",5,proc);
@@ -616,7 +617,7 @@ function upperFollowUp(g,e,h,damage,beforeReduction=damage){
  if(g.loadout?.survivorConsumables)survivorItemHit(g,e,h,damage);
  const x=g.stats.ext?.upper??{};
  const gear=g.stats.ext?.renewalLoadout?.capsuleProcs;
- if((!g.stats.ext?.upper&&!gear?.frontierDagger)||h.src!==g.basicAttack||h.part||h.final||h.survivorSecondary||!(damage>0))return;
+ if((!g.stats.ext?.upper&&!gear?.frontierDagger&&!gear?.servantSword)||h.src!==g.basicAttack||h.part||h.final||h.survivorSecondary||!(damage>0))return;
  g.upperNext=false;
  const ranged=survivorPhysicalRanged(h.src);
  if(!ranged&&x.vigor)g.hp=Math.max(1,g.hp-(110-10*x.vigor));
@@ -1000,6 +1001,46 @@ function windhawkField(g,s,r,release){
  release();
  for(let i=1;i<pulses;i++)g.schedule(i*.5,()=>{if(!g.player.dead)release()});
 }
+// Trigger once after a successful cast, never once per hit or recursively.
+function frontierAfterCast(g,k,e){
+ const ctx=g.stats.ext?.renewalLoadout,set=ctx?.capsuleProcs?.frontierSet;
+ if(!set)return;
+ const learned=key=>ctx.upperRanks?.[upperId(key)]??0;
+ const start=seconds=>{
+  (g.capsuleUntil??={}).frontierSet=g.time+seconds;
+  g.recomputeStats();
+ };
+ const strike=(key,rank,self=false)=>{
+  if(!e||learned(key)<rank)return;
+  const id=upperId(key),s=survivorRenewal[id],w={id,mod:shadowBasicMod};
+  const origin=self||s.target==="Self"?g.player:e;
+  const radius=survivorRenewalValue(s.area,rank)*32*survivorAreaScale(g,w);
+  const targets=radius?g.enemiesInRadius(origin.x,origin.y,radius):[e];
+  upperStrike(g,w,s,rank,targets,{x:origin.x,y:origin.y},radius,e);
+ };
+ switch(set.job){
+  case "dragon_knight":
+   if((k==="DK_HACKANDSLASHER"||k==="DK_SERVANT_W_PHANTOM")&&learned("DK_SERVANTWEAPON")>=4&&e)
+    upperSummon(g,"DK_SERVANTWEAPON",4,(key,ratio,magic,element,numbers)=>{
+     if(!e.dead&&!e.removed)g.damageEnemy(e,Math.max(1,Math.round(g.stats.atk*ratio/100)),{src:upperId(key),part:"技能追擊",survivorNumbers:numbers,survivorFollowNumbers:true,element,survivorAttackKind:"weapon",survivorSecondary:true});
+    });
+   break;
+  case "shadow_cross":if(k==="SHC_SAVAGE_IMPACT")strike("SHC_CROSS_SLASH",4);break;
+  case "imperial_guard":if(k==="IG_IMPERIAL_CROSS")strike("IG_OVERSLASH",10);break;
+  case "inquisitor":if(k==="IQ_MASSIVE_F_BLASTER")start(15);break;
+  case "windhawk":if(k==="WH_WILD_WALK")start(30);break;
+  case "biolo":
+   if(k==="BO_RESEARCHREPORT"&&learned("BO_EXPLOSIVE_POWDER")>=5)start(150);
+   if(k==="BO_DUST_EXPLOSION"&&g.capsuleUntil?.frontierSet>g.time)strike("BO_EXPLOSIVE_POWDER",5,true);
+   break;
+  case "sky_emperor":
+   if(k==="SKE_ENCHANTING_SKY"&&learned("SKE_SKY_SUN")>=5&&learned("SKE_SUNSET_BLAST")>=5)start(150);
+   if(k==="SKE_NOON_BLAST"&&g.capsuleUntil?.frontierSet>g.time){
+    strike("SKE_SKY_SUN",5);strike("SKE_SUNSET_BLAST",5);
+   }
+   break;
+ }
+}
 function survivorUpperCast(g,w,s,aim){
  const r=survivorBaseSkillRank(g,w),k=s.key;
  if(!survivorUpperReady(g,s,r))return false;
@@ -1089,6 +1130,7 @@ function survivorUpperCast(g,w,s,aim){
    }
   }
  }
+ frontierAfterCast(g,k,aim?.e);
  if(k==="IQ_MASSIVE_F_BLASTER")g.massiveFlameUntil=g.time+upperDuration(s,r);
  const fx=survivorUpperArt(s);
  if(upperVisualSeconds(g,s,r)>0)archFieldEffect(g,focus,s,r,fx);

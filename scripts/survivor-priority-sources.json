@@ -4166,5 +4166,229 @@
     "name": "迪斯波",
     "card": 300448,
     "slot": "accessory"
+  },
+  {
+    "id": "ch1_mi_d",
+    "mob": 22513,
+    "name": "M.MI.D-5794",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_sc",
+    "mob": 22509,
+    "name": "M.SC-3941",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_mc_m",
+    "mob": 22508,
+    "name": "M.MC.M-5407",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_ra",
+    "mob": 22510,
+    "name": "M.RA-4152",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_ab",
+    "mob": 22512,
+    "name": "M.AB-4084",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_gc_d",
+    "mob": 22514,
+    "name": "M.GC.D-4402",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_rk",
+    "mob": 22507,
+    "name": "M.RK-4480",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_so",
+    "mob": 22511,
+    "name": "M.SO-4206",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_mi",
+    "mob": 22520,
+    "name": "M.MI-4419",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_wa",
+    "mob": 22523,
+    "name": "M.WA-5598",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_gn",
+    "mob": 22518,
+    "name": "M.GN-6059",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_sr",
+    "mob": 22521,
+    "name": "M.SR-5916",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_gc",
+    "mob": 22519,
+    "name": "M.GC-5848",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_mc",
+    "mob": 22517,
+    "name": "M.MC-4593",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_rg",
+    "mob": 22516,
+    "name": "M.RG-5520",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_wl",
+    "mob": 22522,
+    "name": "M.WL-5581",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_mi_d_1",
+    "mob": 22531,
+    "name": "M.MI.D-0001",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_sc_1",
+    "mob": 22527,
+    "name": "M.SC-0001",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_mc_m_1",
+    "mob": 22526,
+    "name": "M.MC.M-0001",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_ra_1",
+    "mob": 22528,
+    "name": "M.RA-0001",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_ab_1",
+    "mob": 22530,
+    "name": "M.AB-0001",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_gc_d_1",
+    "mob": 22532,
+    "name": "M.GC.D-0001",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_rk_1",
+    "mob": 22525,
+    "name": "M.RK-0001",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_so_1",
+    "mob": 22529,
+    "name": "M.SO-0001",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_mi_1",
+    "mob": 22546,
+    "name": "M.MI-0001",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_wa_1",
+    "mob": 22549,
+    "name": "M.WA-0001",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_gn_1",
+    "mob": 22544,
+    "name": "M.GN-0001",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_sr_1",
+    "mob": 22547,
+    "name": "M.SR-0001",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_gc_1",
+    "mob": 22545,
+    "name": "M.GC-0001",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_mc_1",
+    "mob": 22543,
+    "name": "M.MC-0001",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_rg_1",
+    "mob": 22542,
+    "name": "M.RG-0001",
+    "card": null,
+    "slot": null
+  },
+  {
+    "id": "ch1_wl_1",
+    "mob": 22548,
+    "name": "M.WL-0001",
+    "card": null,
+    "slot": null
   }
 ]
