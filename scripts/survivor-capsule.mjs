@@ -1420,8 +1420,11 @@ export function capsuleAutocasts(ctx,hit,basic,random){
       if(random()<.03)rows.push({skill,level:3});
     }
   }
-  if(normal&&ctx.capsuleProcs?.flameAnima&&hit.survivorWeaponRange!=="ranged"&&
-     !["Bow","Musical","Whip","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(ctx.weaponType)&&random()<.12)
+  const meleeNormal=normal&&hit.survivorWeaponRange!=="ranged"&&
+     !["Bow","Musical","Whip","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(ctx.weaponType);
+  if(meleeNormal&&ctx.capsuleProcs?.snowMeteor&&random()<ctx.capsuleProcs.snowMeteor/100)
+    rows.push({skill:"WZ_METEOR",level:7});
+  if(meleeNormal&&ctx.capsuleProcs?.flameAnima&&random()<.12)
     rows.push({skill:"AG_CRIMSON_ARROW",level:5,flameAnima:true});
   if(normal&&ctx.capsuleProcs?.ltCape){
     const ranged=hit.survivorWeaponRange==="ranged"||["Bow","Musical","Whip","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(ctx.weaponType);

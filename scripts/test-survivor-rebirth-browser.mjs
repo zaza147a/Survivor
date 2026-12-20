@@ -585,6 +585,40 @@ try{
    const id="test-high",read=()=>st(id);
    window.qa={
      berserkNotice(active){survivorBerserkNotice({stats:{ext:{renewalBerserk:active}}},document.body)},
+     converterProbe(){
+       const picker=va("solo-attack-element-converter");
+       const inspect=(job,itemId,slot="weapon")=>{
+         const c={...survivorPreviewCharacter(job),inventory:[],equipped:{}};
+         if(itemId){
+           c.inventory.push({uid:"test",itemId,refine:0,cards:[],quality:0});
+           c.equipped[slot]="test";
+         }
+         const game={loadout:yg(c)};
+         survivorBindAttackElementSelectors(game);
+         return [picker.hidden,picker.options.length];
+       };
+       return [inspect("swordsman"),inspect("assassin",1201,"shield"),inspect("swordsman",1101),inspect("hunter",1701),inspect("wizard",1601)];
+     },
+     shadowLoot(){
+       const stage=We.find(s=>survivorReadyMaps(s.id).some(m=>m.id==="shadow_only")).id;
+       const game={runLoot:[],runEggs:[],runCards:[],zeny:0,killsBy:new Map(),mvpsKilled:[],raidDrops:[24661,1001253],survivorLoot:{}};
+       const previous=retryLootSnapshot(null,game,null,shadowBook);
+       game.survivorLoot.previous=previous;
+       W=game;
+       va("solo-loot").showPopover();
+       const wallet={raidMaterials:{24661:10,1001253:1},zeny:0,mvpCapsules:0};
+       const total={items:{},tokens:0,sold:0,gear:0,cards:0,zeny:0,capsules:0};
+       for(let i=0;i<2;i++){
+         const result={stage,loot:[],cards:[],zeny:0,raidDrops:game.raidDrops};
+         const rewards=survivorSettleMvpCards({id},result,wallet);
+         survivorRunSales.set(result.loot,{kept:[],count:1});
+         survivorCreditOffline({wallet,total},result,rewards);
+       }
+       const list=survivorRetainedLoot(total);
+       document.body.append(list);
+       return [wallet.raidMaterials[24661],wallet.raidMaterials[1001253],total.sold,list.innerText];
+     },
+     addShadow(){W.raidDrops.push(24661)},
      async offline(n,speed,limit,startOnly=false){
        const c={...survivorPreviewCharacter("swordsman"),id,name:"離線測試",level:10,jobLevel:5,starterGiven:true,record:{runs:0,wins:0,totalKills:0}};
        const r={...c,job:"rogue",level:265};
@@ -752,6 +786,23 @@ try{
        if(items.reduce((sum,row)=>sum+row.count,0)!==result.cards+result.gear)throw Error("sold item leaked");
        delete result.items;
        return result;
+     },
+     async offlineReplay(){
+       const session=Pt().offline;
+       const readSave=()=>[ds.getItem(xa(Ir)),ds.getItem(xa(Cw))];
+       const before=readSave(),token=session.token;
+       const a=survivorOfflineDraft(token),b=survivorOfflineDraft(token);
+       const snapshot=d=>JSON.stringify([d.total,d.wallet.inventory.map(({uid,...x})=>x),d.wallet.cards,d.wallet.raidMaterials,d.wallet.mvpPity,d.wallet.zeny]);
+       await survivorAdvanceOffline(a,1,()=>{});
+       const first=snapshot(a);
+       await survivorAdvanceOffline(a,1,()=>{});
+       if(first!==snapshot(a))throw Error("preview rerolled");
+       await survivorAdvanceOffline(a,3,()=>{});
+       await survivorAdvanceOffline(b,3,()=>{});
+       if(snapshot(a)!==snapshot(b))throw Error("reopen changed loot");
+       if(JSON.stringify(before)!==JSON.stringify(readSave()))throw Error("preview wrote save");
+       if(survivorOfflineRandom(session,0)()===survivorOfflineRandom(session,1)())throw Error("reused roll stream");
+       return a.total.count;
      },
      resumeOffline(){return survivorResumeOffline()},
      synced(){return survivorCloud.ready()&&survivorCloud.sync.local().identity===survivorCloud.sync.remote?.identity},
@@ -1166,7 +1217,7 @@ try{
                compare(k,actual.hpRate/base.hpRate,(100+bare+n)/(100+bare));
              }else if(k==="heal")compare(k,actual.castHeal.healRate/(1+actual.traits.hplus/100)-base.castHeal.healRate/(1+base.traits.hplus/100),n/100);
              else if(k==="fixed")compare(k,actual.castHeal.fixedMs-(base.castHeal.fixedMs??0),n);
-             else if(k==="procs")compare(k,actual.capsuleProcs.timeEnchant,n.timeEnchant);
+             else if(k==="procs")for(const [proc,value] of Object.entries(n))compare(proc,actual.capsuleProcs[proc],value);
              else if(k==="skills"||k==="cooldowns")for(const [key,v] of Object.entries(n))compare(key,actual.skillWeapons[k][key]-(base.skillWeapons[k][key]??0),v);
              else throw Error("Unchecked enchant "+k);
            }
@@ -1331,6 +1382,24 @@ try{
    };
  }
  const open=async()=>{await p.goto("http://localhost/index.html");await p.waitForFunction(()=>!!window.qa)};
+ async function verifyLootPanel(){
+   await open();
+   const converter=await p.evaluate(()=>qa.converterProbe());
+   console.log("CONVERTER_PROBE",JSON.stringify(converter));
+   assert.deepEqual(converter,[[true,0],[true,0],[false,5],[false,5],[false,5]]);
+   const [gear,stone,sold,kept]=await p.evaluate(()=>qa.shadowLoot());
+   assert.deepEqual([gear,stone,sold],[12,3,2]);
+   assert.match(kept,/影子天衣無縫貫穿耳環\s*× 2/);
+   assert.match(kept,/影子附魔能源石\s*× 2/);
+   await p.waitForSelector("#solo-loot article");
+   const shadowRows=p.locator("#solo-loot article");
+   assert.deepEqual(await shadowRows.locator("b").allTextContents(),["× 2","× 2"]);
+   assert.match(await shadowRows.first().innerText(),/影子天衣無縫貫穿耳環/);
+   await p.evaluate(()=>qa.addShadow());
+   await p.waitForFunction(()=>document.querySelector("#solo-loot article b")?.textContent==="× 3",null,{timeout:3000});
+   assert.ok(await shadowRows.locator("img").evaluateAll(rows=>rows.length===2&&rows.every(i=>i.naturalWidth>0)));
+   console.log("SHADOW_LOOT_OK");
+ }
  const click=async label=>p.locator("#npc-options").getByText(label,{exact:true}).last().evaluate(el=>el.click());
  const select=async value=>{
    await p.evaluate(()=>qa.tree());
@@ -1486,7 +1555,7 @@ try{
      await open();
      await p.addStyleTag({content:"#splash{display:none!important}"});
      const audit=await p.evaluate(()=>qa.enchantAudit());
-     assert.equal(audit[0],1189);console.log("ENCHANT_LOADOUT",audit);
+     assert.equal(audit[0],1200);console.log("ENCHANT_LOADOUT",audit);
      assert.deepEqual(await p.evaluate(()=>qa.enchantTiming()),[3.2,2,30,10]);
      const uid=await p.evaluate(()=>qa.enchantPreview());
      await p.locator('#smith-tabs [data-mode="enchant"]').click({timeout:3000});
@@ -1522,6 +1591,9 @@ try{
      await p.addStyleTag({content:"#splash{display:none!important}"});
      await verifyBow();
    }
+ }else if(process.argv.includes("--loot")){
+   await verifyLootPanel();
+   assert.deepEqual(errors,[]);
  }else if(process.argv.includes("--cloud-offline")){
    // Two isolated storage areas share only a revision-checked mock of the save endpoint.
    const second=await browser.newPage({locale:"zh-TW"});
@@ -1565,9 +1637,15 @@ try{
    assert.ok(await second.evaluate(()=>qa.resumeOffline()));
    const revision=row.revision;
    await second.clock.setFixedTime(new Date(start.start+86400000));
+   await second.waitForFunction(()=>document.querySelector("#solo-offline h4")?.textContent.includes("432 場"));
+   const preview=await second.locator("#solo-offline .retained").innerText();
+   assert.equal(row.revision,revision);
+   assert.equal(claims,0);
+   assert.equal((await second.evaluate(()=>qa.offlineInfo())).runs,0);
    await second.locator("#solo-offline button").click();
    await second.waitForFunction(()=>document.querySelector("#solo-offline h3")?.textContent.includes("已領取 432"));
    assert.match(await second.locator("#solo-offline").innerText(),/領取結果已寫入雲端/);
+   assert.equal(await second.locator("#solo-offline .retained").innerText(),preview);
    assert.equal(row.revision,revision+1);
    assert.equal(claims,1);
    const claimed=await second.evaluate(()=>qa.offlineInfo());
@@ -1815,6 +1893,7 @@ try{
      assert.equal(row[5]-empty[5],rate);
    }
    console.log("STONE_PANEL_OK",pair[1],triple[1]);
+   await verifyLootPanel();
    for(const args of [[3999,1,4],[3999,2,4],[3999,3,4],[3999,3,3],[3999,3,5],[3999,3,-1]]){
      await open();
      const result=await p.evaluate(args=>qa.offline(...args),args);
@@ -1827,11 +1906,15 @@ try{
      if(args[2]===4){
        await open();
        await p.setViewportSize({width:390,height:730});
+       assert.equal(await p.evaluate(()=>qa.offlineReplay()),3);
        assert.ok(await p.evaluate(()=>qa.resumeOffline()));
+       await p.waitForSelector("#solo-offline .retained div",{timeout:5000});
+       const preview=await p.locator("#solo-offline .retained").innerText();
        await p.locator("#solo-offline button").click({timeout:3000});
        await p.waitForFunction(()=>document.querySelector("#solo-offline h3").innerText.includes("已領取"),null,{timeout:5000});
        assert.match(await p.locator("#solo-offline output").innerText(),/Base EXP.*Job EXP[\s\S]*Zeny[\s\S]*代幣/);
        assert.ok(await p.locator("#solo-offline .retained div").count());
+       assert.equal(await p.locator("#solo-offline .retained").innerText(),preview);
      }
    }
    assert.deepEqual(errors,[]);

@@ -564,6 +564,37 @@ export function verifyPrizeCombat(q,app,events,map){
         };
         const e=g.spawnEnemy("lunatic",1,false,{x:g.player.x+22,y:g.player.y});
         e.hp=e.maxHp=10000;
+        if(id===q.baseGear[0].id){
+          const target={...e,x:g.player.x+20,y:g.player.y,hp:1e10,maxHp:1e10};
+          for(const [depthWeapon,cast,...following] of [
+            [530060,"IG_RADIANT_SPEAR","LG_CANNONSPEAR"],
+            [600054,"DK_HACKANDSLASHER","RK_IGNITIONBREAK"],
+            [610065,"GC_PHANTOMMENACE","GC_ROLLINGCUTTER","SHC_IMPACT_CRATER"],
+            [640049,"AG_CRIMSON_ARROW","AG_STORM_CANNON"],
+            [640050,"AG_ROCK_DOWN","AG_FROZEN_SLASH"],
+            [700093,"WH_CRESCIVE_BOLT","SN_SHARPSHOOTING"],
+            [700094,"WH_HAWKRUSH","WH_HAWKBOOMERANG"],
+            [510139,"ABC_DEFT_STAB","ABC_ABYSS_DAGGER"],
+            [530054,"IG_OVERSLASH","LG_OVERBRAND"],
+            [540082,"SKE_DAWN_BREAK","SKE_MIDNIGHT_KICK"],
+            [540083,"SKE_SUNSET_BLAST","SKE_NOON_BLAST"],
+            [560060,"IQ_FIRST_BRAND","IQ_SECOND_FLAME","IQ_THIRD_FLAME_BOMB"],
+            [590080,"BO_EXPLOSIVE_POWDER","GN_CART_TORNADO"]
+          ]){
+            const hits=[],upperRanks={},ctx={...g.stats.ext.renewalLoadout,upperRanks,capsuleProcs:{depthWeapon}};
+            const proxy=Object.assign(Object.create(g),{time:10,
+              stats:{...g.stats,ext:{...g.stats.ext,renewalLoadout:ctx}},
+              damageEnemy(t,n,h){assert.ok(n>0&&Number.isFinite(n),h.src);hits.push(h.src)},
+              enemiesInRadius(){return [target]},schedule(delay,fn){fn()},fxRoom(){return false}});
+            q.frontierAfterCast(proxy,cast,target);
+            assert.deepEqual(hits,[]);
+            const ids=following.map(k=>"ro_"+k.toLowerCase());
+            for(const key of ids)upperRanks[key]=1;
+            for(let i=0;i<(depthWeapon===700094?64:1)&&!hits.length;i++)q.frontierAfterCast(proxy,cast,target);
+            assert.deepEqual([...new Set(hits)],ids,String(depthWeapon));
+          }
+          console.log("DEPTH_FOLLOWUP_OK",13);
+        }
         if(hat&&upper!=="abyss_chaser"){
           const procs=g.stats.ext.renewalLoadout.capsuleProcs;
           assert.equal(procs.frontierSet.job,upper);

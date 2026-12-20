@@ -653,12 +653,17 @@ export function runZenyIncome(game){
 }
 
 // Each retry carries only grouped totals, never previous games or inventory objects.
-export function retryLootSnapshot(previous,game,sale) {
+export function retryLootSnapshot(previous,game,sale,shadowBook={}) {
   const items=new Map(previous?.items);
   function add(kind,id,quality=null){
     const key=[kind,id,quality].join(":");
     const row=items.get(key);
     items.set(key,{kind,id,quality,count:(row?.count??0)+1});
+  }
+  // Shadow stock settles through raidMaterials, independently of kept/sold gear.
+  for(const id of game.raidDrops??[]){
+    if(shadowBook[id])add("影子裝備",id);
+    else if(id===1001253)add("材料",id);
   }
   for(const id of game.runCards??[])add("卡片",id);
   for(const id of game.runEggs??[])add("寵物蛋",id);

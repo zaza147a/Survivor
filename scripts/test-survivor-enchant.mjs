@@ -240,3 +240,23 @@ test("蛇神三件與單件十級連動",()=>{
  const full=build([armor,[470197,null,null,312188],[480283,null,null,312157]]);
  assert.deepEqual(full.special,{patk:10,smatk:10});
 });
+
+test("65 件時間裂縫、次元與黯淡冰晶逐件核對台服配方及可選池",()=>{
+ const series=[
+  [150,[530060,560072,640054,630049,700108,540094,28785,510165,500107],[5,5]],
+  [133,[600054,610064,610065,630041,640049,640050,700092,700093,700094,500092,500093,510139,530054,540082,540083,560060,560061,590080],[5,5]],
+  [164,[400529,400530,400532,400533,400534,400535,400538,400539,400543],[4,10,10]],
+  [47,[600030,610041,630019,640034,700059,500054,510075,520021,530034,540056,550089,560037,590047],[101,51,2]],
+  [95,[450270,450271],[1,2,1]],[96,[480283,480284],[1,2,1]],[97,[470197,470198],[1,2,1]],
+  [undefined,[510166,490905,490958,490959,490960,490964,490965,490974,491015,491055],[]]
+ ];
+ assert.equal(new Set(series.flatMap(([,ids])=>ids)).size,65);
+ for(const [recipe,ids,sizes] of series)for(const itemId of ids){
+   assert.equal(book.targets[itemId],recipe,String(itemId));
+   const slots=enchantSlots({itemId});
+   assert.deepEqual(slots.map(s=>s.length),sizes);
+   if(recipe===150||recipe===133)assert.deepEqual(slots[1].map(path=>path.length-1),[3,3,3,3,1]);
+   for(const paths of slots)for(const [, ...levels] of paths)for(const id of levels)
+     assert.ok(book.items[id].effects.length>0,itemId+" / "+id);
+ }
+});

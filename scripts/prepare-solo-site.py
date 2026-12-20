@@ -3415,6 +3415,10 @@ function survivorCreditRunZeny(character,result){
     source = replace_once(source, 'function coffeePlaceTargets(game,targetId="poring"){', 'function coffeePlaceTargets(game,targetId="poring",single=false){')
     source = replace_once(source,'for(let i=0;i<10;i++){\n    const x=best.x+(i-4.5)*gap','for(let i=0;i<(single?1:10);i++){\n    const x=single?best.x:best.x+(i-4.5)*gap')
     source = replace_once(source,'if(Array.from({length:19},(_,i)=>valid(x+(i-9)*gap/2,y)).every(Boolean))','if(single?valid(x,y)&&valid(x,y+21):Array.from({length:19},(_,i)=>valid(x+(i-9)*gap/2,y)).every(Boolean))')
+    # Route only offline pickup rolls through the session stream. Live games use the original defaults.
+    source = replace_once(source, "this.t3Loot,false);if(i===null)return", "this.t3Loot,false,this.offlineRandom);if(i===null)return")
+    source = replace_once(source, "o=coffeeDropCard(o);", "o=coffeeDropCard(o,this.offlineRandom);")
+    source = replace_once(source, "Sh(n,i,e.ref,this.classDef.id)", "Sh(n,i,e.ref,this.classDef.id,this.offlineRandom)")
     for script in ("survivor-solo-runtime.js", "survivor-infinite-tower.js", "survivor-offline.js", "survivor-skill-hp.js", "survivor-renewal-skills.js", "survivor-skill-preview.js"):
         source += "\n" + (ROOT / "scripts" / script).read_text(encoding="utf-8")
     if cloud_url:
@@ -3943,7 +3947,7 @@ try{
     # Browser-only shared gear generation; retain native stat bonus factories.
     source = 'import {renewalRollAffixes,renewalAffixStats,renewalSaveWeaponCooldown,renewalRestoreWeaponCooldown,survivorBladeStopEnemyLocked} from "./survivor-renewal-stats.mjs";\n' + source
     source = replace_once(source, 'function WJ(t,e=1,a=0,o){const preset=coffeeGear[a]?.affixes?.[t];if(preset?.pool)return coffeeAffixes(preset);return coffeeSystemDraw(coffeeAffixCount(a,t),t,e,a,o)}',
-                          'function WJ(t,e=1,a=0,o){return renewalRollAffixes(t)??[]}')
+                          'function WJ(t,e=1,a=0,o,random){return renewalRollAffixes(t,random)??[]}')
     source = replace_once(source, 'function KJ(t){return(t??[]).map(B8).filter(e=>!!e)}',
                           'function KJ(t){return(t??[]).filter(a=>a&&Object.hasOwn(Nu,a.stat)&&Number.isInteger(a.value)&&a.value>=1&&a.value<=6).map(B8).filter(e=>!!e)}')
     source = replace_once(source, 'function $J(t,e=1){const a=[];', 'function $J(t,e=1){return [];const a=[];')
@@ -4151,7 +4155,10 @@ for (const [id, node] of Object.entries(Js)) {
         #sale-rule-dialog select{font:inherit;background:#fff;color:#234b98;border:1px solid #a7bfe5;border-radius:6px;padding:5px}
         #sale-rule-dialog small{line-height:1.6;color:#8a3b16}
         #shop-token[hidden]{display:none}
-        #solo-offline .retained{max-height:30vh;overflow-y:auto;font-size:14px}
+        #solo-offline h4{margin:10px 0 4px}
+        #solo-offline .retained{max-height:30dvh;overflow-y:auto;font-size:14px;text-align:left;overscroll-behavior:contain}
+        #solo-offline .retained strong{display:block;background:#e2edff;color:#244582;padding:5px 8px;border-radius:5px}
+        #solo-offline .retained b{margin-left:auto;white-space:nowrap;color:#244582}
         #solo-offline .retained div{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #d3def2}
         #solo-offline .retained img{width:26px;height:26px;object-fit:contain}
         #solo-offline-start[hidden],#stg-exchange[hidden],#stg-offline[hidden]{display:none}

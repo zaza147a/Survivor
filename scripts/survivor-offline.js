@@ -86,7 +86,7 @@ async function survivorStartOffline(template){
           alert("請先使用 "+old.template.name+" 領取剩餘離線獎勵。");return;
         }
         const active=old?.remaining?old.template:template;
-        wallet.offline={template:{...active,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality},start:Date.now(),token:hC(),remaining:old?.remaining??0};
+        wallet.offline={template:{...active,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality},start:Date.now(),token:hC(),remaining:old?.remaining??0,...(old?.remaining?{rollToken:old.rollToken??old.token,rollOffset:old.rollOffset??0}:{})};
         survivorOfflineSave(wallet);
       }
       survivorResumeOffline();
@@ -95,9 +95,9 @@ async function survivorStartOffline(template){
 }
 
 // Use the same drop, item grade, affix and collection functions as a live run.
-function survivorOfflineRun(t,capsuleBuffs){
+function survivorOfflineRun(t,capsuleBuffs,offlineRandom=Math.random){
   const stats={ext:{renewalLoadout:{equipmentIds:t.equipmentIds,cardSpecial:t.cardSpecial}}};
-  const g={script:{survivorExpedition:t.source},capsuleBuffs,stageId:t.stage,stats,classDef:{id:t.classId},t3Loot:t.t3Loot,gemTextures:{},
+  const g={offlineRandom,script:{survivorExpedition:t.source},capsuleBuffs,stageId:t.stage,stats,classDef:{id:t.classId},t3Loot:t.t3Loot,gemTextures:{},
     runLoot:[],runCards:[],zeny:0,dropPickup:Is.prototype.dropPickup,collect:Is.prototype.collect,
     itemLevel:Is.prototype.itemLevel,itemTier:Is.prototype.itemTier};
   for(const group of t.rolls){
@@ -108,7 +108,7 @@ function survivorOfflineRun(t,capsuleBuffs){
       const monster=survivorMonsterCatalog[survivorMonsterMapping[id]];
       if(!monster||!Number.isSafeInteger(n)||n<0)throw Error("找不到模板魔物 "+id);
       const enemy={def:{id},x:0,y:0};
-      for(let i=0;i<n;i++)survivorDropMonsterLoot(g,enemy,monster,Math.random);
+      for(let i=0;i<n;i++)survivorDropMonsterLoot(g,enemy,monster,offlineRandom);
     }
   }
   survivorMapZenyFloor(g,t.source?.sourceId,t.time);
@@ -116,6 +116,41 @@ function survivorOfflineRun(t,capsuleBuffs){
     mvps:t.mvps,killsBy:t.killsBy,baseExp:t.baseExp,jobExp:t.jobExp,
     loot:g.runLoot,cards:g.runCards,raidDrops:g.raidDrops,raidFinal:t.source?.raid?t.source.finalId:undefined,zeny:runZenyIncome(g)};
 }
+function survivorRetainedLoot(result){
+  const list=document.createElement("div");
+  list.className="retained";
+  const groups=new Map(["影子裝備","裝備","卡片","材料"].map(k=>[k,[]]));
+  for(const [key,count] of Object.entries(result.raidMaterials??{})){
+    const id=Number(key);
+    if(count>0&&survivorRaidMaterials[id])groups.get(shadowBook[id]?"影子裝備":"材料").push({id,count});
+  }
+  for(const item of Object.values(result.items))groups.get(item.card?"卡片":"裝備").push(item);
+  for(const [kind,items] of groups){
+    if(!items.length)continue;
+    const title=document.createElement("strong");
+    title.textContent=kind+" × "+items.reduce((sum,item)=>sum+item.count,0).toLocaleString();
+    list.append(title);
+    for(const item of items.sort((a,b)=>(b.quality??0)-(a.quality??0)||a.id-b.id)){
+      const row=document.createElement("div"),qty=document.createElement("b");
+      if(kind==="影子裝備"||kind==="材料"){
+        row.innerHTML=kind==="影子裝備"?shadowItemIcon(item.id):shadowMaterialIcon(item.id);
+        row.append(survivorRaidMaterials[item.id]);
+      }else{
+        const icon=document.createElement("img");
+        icon.src=item.card?Ca(item.id):Ee(item.id);
+        icon.alt="";
+        const label=item.card?"":(isCapsuleEquipment(item.id)?"特殊":Ue[item.quality].name)+" · ";
+        row.append(icon,label+survivorDropInfo(item.id,item.card).name);
+      }
+      qty.textContent="× "+item.count.toLocaleString();
+      row.append(qty);
+      list.append(row);
+    }
+  }
+  if(!list.childElementCount)list.textContent="本次沒有保留物品";
+  return list;
+}
+
 function survivorCreditOffline(draft,result,pity){
   const {wallet,total}=draft;
   const add=(id,card,quality)=>{
@@ -158,57 +193,78 @@ function survivorOfflineProgress(session){
   sd(roster);
   if(Tn().find(c=>c.id===session.template.id)?.offlineReceipt!==session.token)throw Error("角色存檔空間不足");
 }
-async function survivorClaimOffline(token,report,now=Date.now()){
+// One stable drop stream per completed run, including quality and affixes.
+// The session token is already saved at start. Never persist preview rolls.
+function survivorOfflineRandom(session,index){
+  const key=(session.rollToken??session.token)+":"+((session.rollOffset??0)+index);
+  let seed=2166136261;
+  for(let i=0;i<key.length;i++)seed=Math.imul(seed^key.charCodeAt(i),16777619);
+  return ()=>{
+    seed=(seed+0x6D2B79F5)|0;
+    let t=Math.imul(seed^(seed>>>15),1|seed);
+    t^=t+Math.imul(t^(t>>>7),61|t);
+    return ((t^(t>>>14))>>>0)/4294967296;
+  };
+}
+function survivorOfflineDraft(token){
+  const originalWallet=ds.getItem(xa(Ir)),originalRoster=ds.getItem(xa(Cw));
+  const wallet=JSON.parse(originalWallet),session=wallet?.offline;
+  if(!session?.start||session.token!==token)throw Error("此場次已結算，請重新整理");
+  const t=session.template,row=JSON.parse(originalRoster)?.find(c=>c.id===t.id);
+  if(!row||row.job!==t.job)throw Error("找不到原角色或模板職業");
+  const c=BI(row);
+  wallet.inventory??=[];wallet.cards??={};wallet.mvpCapsules??=0;wallet.zeny??=0;
+  c.inventory=wallet.inventory;c.cards=wallet.cards;
+  const total={items:{},tokens:0,mealRuns:0,mealCost:0,count:0,gear:0,sold:0,cards:0,zeny:0,capsules:0,base:0,job:0};
+  let free=4500000;
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    free-=key.length+(localStorage.getItem(key)?.length??0);
+  }
+  return {originalWallet,originalRoster,wallet,c,session,total,free,limit:t.limit,rule:t.rule};
+}
+function survivorOfflineUnchanged(draft){
+  return ds.getItem(xa(Ir))===draft.originalWallet&&ds.getItem(xa(Cw))===draft.originalRoster;
+}
+async function survivorAdvanceOffline(draft,count,report){
+  const {session,wallet,c,total}=draft,t=session.template;
+  let last=performance.now();
+  while(total.count<count&&draft.free>0){
+    const meal=survivorTakeMeal(wallet,t.meal);
+    if(meal){total.mealRuns++;total.mealCost+=meal.cost}
+    const begin=c.inventory.length;
+    const {used,wallet:next}=capsuleConsume(wallet,true);
+    if(wallet.capsuleState)wallet.capsuleState=next.capsuleState;
+    const run=used.exp?{...t,baseExp:t.baseExp*2,jobExp:t.jobExp*2}:t;
+    Rw(c,survivorOfflineRun(run,used,survivorOfflineRandom(session,total.count)),draft);
+    draft.free-=JSON.stringify(c.inventory.slice(begin)).length;
+    total.base+=Math.round(run.baseExp);
+    total.job+=c.promotion?0:Math.round(run.jobExp);
+    total.count++;
+    if(performance.now()-last>=24){
+      report(total.count,count);
+      await new Promise(resolve=>setTimeout(resolve,0));
+      last=performance.now();
+    }
+  }
+  if(!survivorOfflineUnchanged(draft))throw Error("結算期間存檔已變更，請重新整理後再領取。");
+  return total;
+}
+async function survivorClaimOffline(token,report,now=Date.now(),preview=null){
   return survivorOfflineLock(async()=>{
     const cloud=survivorOfflineCloud();
     if(cloud)await cloud.flushOffline();
-    const wallet=Pt(),session=wallet.offline;
-    if(!session?.start||session.token!==token)throw Error("此場次已結算，請重新整理");
-    const t=session.template,c=st(t.id);
-    if(!c||c.job!==t.job)throw Error("找不到原角色或模板職業");
-    const {count}=survivorOfflineCount(session,now);
-    const total={items:{},tokens:0,mealRuns:0,mealCost:0,count,gear:0,sold:0,cards:0,zeny:0,capsules:0,base:0,job:0};
-    // A second tab or a cloud restore can change cards and gear without
-    // changing the number of items or the balance. Check both original saves.
-    const originalWallet=ds.getItem(xa(Ir)),originalRoster=ds.getItem(xa(Cw));
-    const draft={wallet,total,limit:t.limit,rule:t.rule};
-    // Leave room for roster writes, cloud metadata and the next town visit.
-    let free=4500000;
-    for(let i=0;i<localStorage.length;i++){
-      const key=localStorage.key(i);
-      free-=key.length+(localStorage.getItem(key)?.length??0);
-    }
-    c.inventory=wallet.inventory;c.cards=wallet.cards;
     const before=performance.now();
-    let last=before;
-    if(free<=0&&count){
-      // Leave the active dialog even when there is no room for a single run.
-      return survivorDeferOffline(session,count);
-    }
-    for(let i=0;i<count;i++){
-      const meal=survivorTakeMeal(wallet,t.meal);
-      if(meal){total.mealRuns++;total.mealCost+=meal.cost}
-      const begin=c.inventory.length;
-      const {used,wallet:next}=capsuleConsume(wallet,true);
-      if(wallet.capsuleState)wallet.capsuleState=next.capsuleState;
-      const run=used.exp?{...t,baseExp:t.baseExp*2,jobExp:t.jobExp*2}:t;
-      Rw(c,survivorOfflineRun(run,used),draft);
-      free-=JSON.stringify(c.inventory.slice(begin)).length;
-      total.base+=Math.round(run.baseExp);
-      total.job+=c.promotion?0:Math.round(run.jobExp);
-      if(free<0){total.count=i+1;break}
-      if(performance.now()-last>=24){
-        report(i+1,count);
-        await new Promise(resolve=>setTimeout(resolve,0));
-        last=performance.now();
-      }
-    }
+    let draft=preview?.session.token===token&&survivorOfflineUnchanged(preview)?preview:survivorOfflineDraft(token);
+    const {count}=survivorOfflineCount(draft.session,now);
+    if(draft.total.count>count)draft=survivorOfflineDraft(token);
+    const {wallet,c,session}=draft,t=session.template;
+    if(draft.free<=0&&count&&!draft.total.count)return survivorDeferOffline(session,count);
+    const total=await survivorAdvanceOffline(draft,count,report);
     const rolled=performance.now();
-    if(ds.getItem(xa(Ir))!==originalWallet||ds.getItem(xa(Cw))!==originalRoster)
-      throw Error("結算期間存檔已變更，請重新整理後再領取。");
     const {level,exp,jobLevel,jobExp,record}=c;
     total.remaining=count-total.count;
-    wallet.offline={template:t,token,remaining:total.remaining,pending:{level,exp,jobLevel,jobExp,record}};
+    wallet.offline={template:t,token,remaining:total.remaining,...(total.remaining?{rollToken:session.rollToken??token,rollOffset:(session.rollOffset??0)+total.count}:{}),pending:{level,exp,jobLevel,jobExp,record}};
     if(cloud){
       bankSurplusZeny(wallet);
       const roster=survivorOfflineRoster(wallet.offline);
@@ -233,7 +289,7 @@ async function survivorClaimOffline(token,report,now=Date.now()){
 function survivorDeferOffline(session,count){
   const account=Pt();
   if(account.offline?.token!==session.token||!account.offline.start)throw Error("此場次已結算");
-  account.offline={template:session.template,remaining:count};
+  account.offline={template:session.template,remaining:count,rollToken:session.rollToken??session.token,rollOffset:session.rollOffset??0};
   survivorOfflineSave(account);
   return {deferred:true,remaining:count};
 }
@@ -258,7 +314,7 @@ function survivorResumeOffline(){
   const meal=survivorMealByValue(t.meal);
   if(meal)options.push("料理六圍 +"+meal.value+"（"+meal.cost.toLocaleString()+" Zeny／場）");
   config.textContent=[t.speed+" 倍速","每場 "+Math.ceil(t.time/t.speed)+" 秒",...options,t.limit===5?"裝備全賣":t.limit===4?survivorRuleLabel(t.rule):t.limit<0?"保留全部裝備":"自動販售 "+Ue[t.limit].name+"以下"].join(" · ");
-  note.textContent=session.remaining?"上次未領取的完整場次。若空間不足，請先整理背包。":"可直接關閉遊戲，最多累積 24 小時。只結算完整場次，每場重新抽取掉落。";
+  note.textContent=session.remaining?"上次未領取的完整場次。若空間不足，請先整理背包。":"可直接關閉遊戲，最多累積 24 小時。只結算完整場次，每場獨立抽取，預覽不入庫，停止領取時才存檔。";
   if(meal?.cost)note.textContent+=" 以通關擊殺紀錄計算，逐場先扣料理費再領獎，餘額不足的場次不吃。";
   const cloud=survivorOfflineCloud();
   const backup=document.createElement("small");
@@ -281,24 +337,55 @@ function survivorResumeOffline(){
       backup.append(retry);
     });
   }
+  const title=document.createElement("h4");
+  const previewBox=document.createElement("div");
+  title.textContent="保留戰利品";
+  previewBox.textContent="完成第一場後自動顯示";
+  btn.before(title,previewBox);
+  let preview=null,loading=null,shown=0;
+  function updatePreview(count){
+    if(!count||loading||shown===count||btn.disabled||!modal.isConnected)return;
+    loading=(async()=>{
+      try{
+        if(!preview||preview.total.count>count)preview=survivorOfflineDraft(session.token);
+        const total=await survivorAdvanceOffline(preview,count,(n,max)=>{
+          title.textContent="整理戰利品 "+n+" ／ "+max+" 場";
+        });
+        shown=count;
+        title.textContent="保留戰利品 · "+total.count+" 場（尚未領取）";
+        const old=previewBox.querySelector(".retained")?.scrollTop??0;
+        const list=survivorRetainedLoot(total);
+        previewBox.replaceChildren(list);
+        list.scrollTop=old;
+        if(total.count<count)previewBox.append("背包空間不足，另有 "+(count-total.count)+" 場待領。");
+      }catch(error){
+        preview=null;shown=count;
+        title.textContent="保留戰利品";
+        previewBox.textContent="預覽暫時無法更新。"+error.message;
+      }
+    })().finally(()=>{loading=null});
+  }
   const tick=()=>{
     const {count,elapsed,progress}=survivorOfflineCount(session);
     const clock=[3600,60,1].map((unit,i)=>String(Math.floor(elapsed/1000/unit)%(i?60:25)).padStart(2,"0")).join(":");
     output.textContent=clock+" ／ 24:00:00　已完成 "+count+" 場";
     bar.value=elapsed>=86400000?1:progress;
+    updatePreview(count);
     btn.textContent=session.remaining?"領取剩餘場次":count?"停止並領取 "+count+" 場":"停止掛機（未滿一場）";
   };
-  tick();
   const timer=setInterval(tick,1000);
   modal.oncancel=e=>e.preventDefault();
   btn.onclick=async()=>{
     btn.disabled=true;
     clearInterval(timer);
     try{
+      const stopped=Date.now();
+      await loading;
       const result=await survivorClaimOffline(session.token,(done,n)=>{
         output.textContent="正在抽取掉落 "+done+" ／ "+n;
         bar.value=done/n;
-      });
+      },stopped,preview);
+      preview=null;title.remove();previewBox.remove();
       if(cloud)backup.textContent=result.deferred?"待同步保留場次。":"領取結果已寫入雲端。";
       const returnToTown=()=>{
         btn.textContent="返回主城";
@@ -313,22 +400,16 @@ function survivorResumeOffline(){
       }
       modal.querySelector("h3").textContent="已領取 "+result.count+" 場";
       output.textContent="Base EXP +"+result.base.toLocaleString()+"　Job EXP +"+result.job.toLocaleString()+"\nZeny +"+result.zeny.toLocaleString()+"　MVP 轉蛋 ×"+result.capsules;
-      note.textContent=(result.raidMaterials?survivorMaterialLabel(result.raidMaterials)+" · ":"")+"保留裝備 "+result.gear+" 件 · 售出 "+result.sold+" 件 · 卡片 "+result.cards+" 張"+(result.remaining?"\n空間有限，剩餘 "+result.remaining+" 場已保存。整理背包後請至地圖選單領取。":"");
+      note.textContent="保留一般裝備 "+result.gear+" 件 · 售出 "+result.sold+" 件 · 卡片 "+result.cards+" 張"+(result.remaining?"\n空間有限，剩餘 "+result.remaining+" 場已保存。整理背包後請至地圖選單領取。":"");
       if(meal)output.textContent+="\n料理 "+result.mealRuns+" 場，未使用 "+(result.count-result.mealRuns)+" 場，花費 "+result.mealCost.toLocaleString()+" Zeny";
       output.textContent+="\n其中轉成一億代幣 × "+result.tokens.toLocaleString()+" · 錢包 "+Pt().zeny.toLocaleString()+" Zeny";
-      const list=document.createElement("div");
-      list.className="retained";
-      for(const item of Object.values(result.items).sort((a,b)=>Number(b.card)-Number(a.card)||b.quality-a.quality||a.id-b.id)){
-        const row=document.createElement("div"),icon=document.createElement("img");
-        icon.src=item.card?Ca(item.id):Ee(item.id);
-        const label=item.card?"卡片":isCapsuleEquipment(item.id)?"特殊":Ue[item.quality].name;
-        row.append(icon,label+" · "+survivorDropInfo(item.id,item.card).name+" × "+item.count.toLocaleString());
-        list.append(row);
-      }
-      btn.before(list);
+      const heading=document.createElement("h4");
+      heading.textContent="保留戰利品";
+      btn.before(heading,survivorRetainedLoot(result));
       bar.value=1;
       returnToTown();
     }catch(error){
+      preview=null;
       console.error(error);
       if(cloud)backup.textContent="請先確認雲端進度。";
       note.textContent=error.name==="QuotaExceededError"?"儲存空間不足，尚未領取。請先釋放空間再重試。":error.message;
@@ -337,6 +418,7 @@ function survivorResumeOffline(){
   };
   document.body.append(modal);
   modal.showModal();
+  tick();
   return true;
 }
 

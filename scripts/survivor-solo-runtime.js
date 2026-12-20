@@ -80,14 +80,14 @@ function survivorBindLootPanel(){
     const game=W;
     if(!game?.survivorLoot){panel.hidePopover();return;}
     const {previous,settled}=game.survivorLoot;
-    const key=[!!settled,survivorUi.preferences.autoSellQuality,JSON.stringify(survivorUi.preferences.sellRule),game.runLoot.length,game.runCards.length,game.runEggs.length].join(":");
+    const key=[!!settled,survivorUi.preferences.autoSellQuality,JSON.stringify(survivorUi.preferences.sellRule),game.runLoot.length,game.runCards.length,game.runEggs.length,game.raidDrops?.length??0].join(":");
     const changed=lastGame!==game||lastKey!==key;
     if(!settled&&changed){
       const plan=survivorSalePlan(st(game.survivorSettingsId),{loot:game.runLoot,zeny:runZenyIncome(game)});
       // Preview the kept gear without crediting sales before settlement.
       game.survivorLoot.preview={kept:plan.kept};
     }
-    const totals=settled??retryLootSnapshot(previous,game,game.survivorLoot.preview);
+    const totals=settled??retryLootSnapshot(previous,game,game.survivorLoot.preview,shadowBook);
     const capsules=totals.capsules??((previous?.capsules??0)+survivorCapsuleCount(game.killsBy,game.mvpsKilled));
     summary.textContent=(settled?"已結算 "+totals.runs+" 場":"第 "+totals.runs+" 場進行中")+
       (capsules?" · MVP 轉蛋 × "+capsules:"")+" · 累積局外收入 "+totals.zeny.toLocaleString()+" Zeny"+
@@ -106,16 +106,22 @@ function survivorBindLootPanel(){
     const rows=[];
     for(const {kind,id,quality,count} of totals.items.values()){
       const card=kind==="卡片";
-      const row=document.createElement("article"),icon=document.createElement("img");
-      icon.src=card?Ca(id):Ee(id);
-      icon.alt="";
+      const row=document.createElement("article");
+      const shadow=kind==="影子裝備",material=kind==="材料";
+      if(shadow||material)row.innerHTML=shadow?shadowItemIcon(id):shadowMaterialIcon(id);
+      else{
+        const icon=document.createElement("img");
+        icon.src=card?Ca(id):Ee(id);
+        icon.alt="";
+        row.append(icon);
+      }
       const info=document.createElement("span"),detail=document.createElement("small");
-      info.textContent=card?jt(id):to(id,"");
+      info.textContent=shadow?shadowBook[id].name:material?shadowMaterialName(id):card?jt(id):to(id,"");
       detail.textContent=[kind,Ue[quality]?.name].filter(Boolean).join(" · ");
       info.append(detail);
       const qty=document.createElement("b");
       qty.textContent="× "+count;
-      row.append(icon,info,qty);
+      row.append(info,qty);
       rows.push(row);
     }
     list.replaceChildren(...(rows.length?rows:["尚無保留物品"]));
@@ -939,7 +945,7 @@ function survivorSettle(game, characterId, abandoned, won) {
   const log=game.survivorLoot;
   document.getElementById("solo-loot-result").hidden=!log||characterId==="dev";
   if(log&&!log.settled){
-    log.settled=retryLootSnapshot(log.previous,game,survivorRunSales.get(game.runLoot));
+    log.settled=retryLootSnapshot(log.previous,game,survivorRunSales.get(game.runLoot),shadowBook);
     log.settled.capsules=(log.previous?.capsules??0)+survivorCapsuleCount(game.killsBy,game.mvpsKilled);
     delete log.preview;
     log.previous=null;

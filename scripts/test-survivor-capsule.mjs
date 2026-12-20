@@ -1292,3 +1292,69 @@ test("次元套裝雙 A 門檻、黯淡冰晶精煉與雙手加成",()=>{
  const ice=fx(["armor",450270],["garment",480283],["shoes",470197],["weapon",600030]);
  assert.equal(ice.extra.atk,252);assert.equal(ice.affinity.damageElement.all,20);
 });
+
+const depthEffect=(...rows)=>capsuleGearEffects({},rows.map(([slot,itemId,refine=12,equipmentGrade="A",enchantments])=>({slot,inst:{itemId,refine,equipmentGrade,enchantments,cards:[]}})),{});
+test("時間裂縫與次元逐把確認冠冕配對、錯配、雙 A 與精煉總和",()=>{
+ const sets=[
+ [530060,400530,"LG_CANNONSPEAR",45,2],[560072,400538,"IQ_EXPOSION_BLASTER",25,1],
+ [640054,400535,"AG_MYSTERY_ILLUSION",45,1],[630049,400529,"DK_HACKANDSLASHER",20,1],
+ [700108,400539,"WH_CRESCIVE_BOLT",15,0],[540094,400543,"SKE_SKY_MOON",30,1],
+ [28785,400534,"ABC_ABYSS_SQUARE",25,0],[500107,400532,"BO_EXPLOSIVE_POWDER",25,1],
+ [600054,400529,"RK_IGNITIONBREAK",0,3],[610064,400533,"GC_CROSSIMPACT",85,0],
+ [610065,400533,"SHC_ETERNAL_SLASH",0,1],[630041,400529,"DK_DRAGONIC_BREATH",0,1],
+ [640049,400535,"AG_SOUL_VC_STRIKE",45,1],[640050,400535,"AG_SOUL_VC_STRIKE",45,1],
+ [700092,400534,"ABC_CHAIN_REACTION_SHOT",45,1],[700093,400539,"SN_SHARPSHOOTING",0,2],
+ [700094,400539,"WH_HAWKBOOMERANG",45,1],[500092,400530,"LG_RAYOFGENESIS",45,1],
+ [500093,400532,"BO_MAYHEMIC_THORNS",0,1],[510139,400534,"ABC_ABYSS_DAGGER",45,1],
+ [530054,400530,"LG_OVERBRAND",45,2],[540082,400543,"SKE_MIDNIGHT_KICK",45,1],
+ [540083,400543,"SKE_NOON_BLAST",45,1],[560060,400538,"IQ_SECOND_FLAME",0,1],
+ [560061,400538,"IQ_MASSIVE_F_BLASTER",45,1],[590080,400532,"GN_CART_TORNADO",45,2]];
+ for(const [id,crown,key,base,m] of sets){
+  for(const [wg,hg] of [["A","B"],["B","A"],["A","A"]]){
+   const w=["weapon",id,11,wg],h=["head_top",crown,9,hg];
+   const value=(...args)=>depthEffect(...args).extra.skills?.[key]??0;
+   assert.equal(value(w,h)-value(w)-value(h),base+(wg===hg?20*m:0),String(id));
+   const wrong=["head_top",crown===400530?400529:400530];
+   assert.equal(value(w,wrong)-value(w)-value(wrong),0,String(id));
+   assert.equal(depthEffect(w,h).extra.procs?.depthWeapon,wg===hg?id:undefined);
+  }
+ }
+ const a=["weapon",510165,11],h=["head_top",400533,9];
+ const bonus=(grade)=>depthEffect(a,h,["shield",510166,10,grade]).extra.skills.SHC_ETERNAL_SLASH;
+ assert.equal(bonus("A")-bonus("B"),30);
+ assert.equal(depthEffect(["weapon",500092],["head_top",400530]).extra.cooldowns.LG_RAYOFGENESIS,-1500);
+});
+test("九枚時間次元戒指的冠冕技能加成",()=>{
+ for(const [id,hat,key] of [[490905,400535,"AG_SOUL_VC_STRIKE"],[490958,400529,"RK_DRAGONBREATH"],[490959,400530,"LG_RAYOFGENESIS"],[490960,400534,"ABC_ABYSS_DAGGER"],[490964,400538,"SR_TIGERCANNON"],[490965,400533,"GC_CROSSIMPACT"],[490974,400532,"GN_CART_TORNADO"],[491015,400539,"SN_SHARPSHOOTING"],[491055,400543,"SKE_DAWN_BREAK"]]){
+  const r=["acc1",id],h=["head_top",hat];
+  const value=(...args)=>depthEffect(...args).extra.skills?.[key]??0;
+  assert.equal(value(r,h)-value(r)-value(h),[490905,490960,491055].includes(id)?15:70,String(id));
+ }
+});
+test("黯淡冰晶 13 把武器與物魔兩套防具逐階檢查",()=>{
+ for(const m of [0,1])for(const {id} of depthItems.filter(a=>a.series==="glacier"&&a.subtype)){
+  const armor=[["armor",450270+m],["garment",480283+m],["shoes",470197+m]];
+  const base=depthEffect(...armor),key=m?"smatk":"patk",stat=m?"matk":"atk";
+  for(const [grade,n] of [["D",0],["C",6],["B",11],["A",15]]){
+   const result=depthEffect(...armor,["weapon",id,11,grade]);
+   assert.equal(result.special[key]-base.special[key],n);
+   assert.equal(result.extra[stat]-base.extra[stat],30);
+   assert.equal(result.affinity[m?"magicDamageElement":"damageElement"]?.all??0,grade==="A"&&[600030,610041,630019,640034,700059].includes(id)?20:0);
+  }
+ }
+});
+test("雪花魔力的技能增傷門檻與近戰普攻隕石術",()=>{
+ const fx=(id,r)=>depthEffect(["weapon",540056,r,"A",[id]]).extra;
+ for(const [id,k] of [[311244,"SJ_SOLARBURST"],[311245,"SJ_NEWMOONKICK"],[311246,"SJ_FALLINGSTAR"],[311256,"NJ_KAMAITACHI"],[311257,"NJ_HUUJIN"],[311226,"SO_DIAMONDDUST"],[311231,"AB_JUDEX"]]){
+  assert.deepEqual([0,3,8,9,11,12].map(r=>fx(id,r).skills[k]),[20,30,40,70,90,100]);
+ }
+ assert.equal(fx(311228,12).skills.SO_EARTHGRAVE,80);
+ assert.equal(fx(311297,12).skills.EM_LIGHTNING_LAND,35);
+ assert.equal(fx(311340,12).skills.HN_HELLS_DRIVE,35);
+ const {skills,procs}=fx(311221,11);
+ assert.equal(skills.WZ_METEOR,75);
+ const casts=(n,hit={})=>capsuleAutocasts({capsuleProcs:procs},{src:"basic",...hit},"basic",()=>n);
+ assert.deepEqual(casts(.06999),[{skill:"WZ_METEOR",level:7}]);
+ assert.deepEqual(casts(.07),[]);
+ for(const hit of [{survivorWeaponRange:"ranged"},{survivorEquipmentProc:true},{src:"skill"}])assert.deepEqual(casts(0,hit),[]);
+});
