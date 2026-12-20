@@ -94,6 +94,21 @@ article,.hero>div,.tile>div,#results a>div{min-width:0;overflow-wrap:anywhere}
 .effect-list span{display:inline-block}
 .effect-list .condition{color:#476382;font-weight:600;margin-bottom:6px}
 @media(max-width:760px){#paths .recipe section{padding:12px;gap:6px}.effect-list>div{grid-template-columns:60px minmax(0,1fr)}.effect-list dd{gap:2px 10px}.effect-list em{width:100%}}
+/* Compact equipment recipes and source odds. */
+.slot-summary{margin:12px 0 18px;border:1px solid #d6e3f4;border-radius:12px;overflow:hidden}
+.slot-summary>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:#edf4ff;color:#204e85}
+.slot-summary a{font-size:14px}
+.slot-summary section{padding:12px 14px;border-top:1px solid #e3eaf4}
+.slot-summary h4{margin:0 0 8px;font-size:15px;color:#183c68;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.slot-summary small{font-weight:500;color:#6e5226;background:#fff5df;padding:2px 8px;border-radius:5px}
+.slot-summary ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr));gap:6px;padding:0;margin:0}
+.slot-summary li{background:#f5f8fd;border-radius:6px;padding:5px 9px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.slot-summary li b{color:#215b9a;white-space:nowrap;font-weight:600}
+.drop-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;color:#526684;font-size:14px;margin-bottom:12px}
+.drop-meta b{color:#13604d;background:#e7f6ef;border-radius:6px;padding:3px 9px;font-variant-numeric:tabular-nums}
+.drop-list .tile{padding:10px;gap:9px}.drop-list .tile span{min-width:0}
+.drop-list .tile small{font-size:14px;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.slot-summary section{padding:10px}.slot-summary ul{grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr))}.slot-summary li{padding:5px 6px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -128,7 +143,8 @@ let type,id;
 function thumb(r){
  if(!r.image)return '';
  if(!r.frame)return '<img class="thumb" src="'+esc(r.image)+'" alt="">';
- return '<svg class="thumb" viewBox="'+r.frame.join(' ')+'" aria-hidden="true"><image href="'+esc(r.image)+'" width="'+r.width+'" height="'+r.height+'"/></svg>';
+ const [x,y,w,h]=r.frame;
+ return '<svg class="thumb" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><svg width="'+w+'" height="'+h+'" overflow="hidden"><image x="'+(-x)+'" y="'+(-y)+'" href="'+esc(r.image)+'" width="'+r.width+'" height="'+r.height+'"/></svg></svg>';
 }
 const latest=Object.values(db.updates)[0];
 $('.bulletin').innerHTML='<b>最新消息</b><strong>'+esc(latest.name)+'</strong><small>'+esc(latest.date)+' ›</small>';
@@ -179,7 +195,7 @@ function mobPage(r){
  (r.actions.length?title(r.capsule?'首領技能':'普通魔物技能')+note(r.actions.map(esc).join('、')):'')+
  title('各屬性攻擊對此魔物的傷害')+values(elements.map(k=>{const n=db.table[r.rank][k][r.element];return [el(k),n+'%',rateClass(n)]}))+
  (r.plans?title('礦山武器增幅設計圖')+note('合計 0.5%，每次隨機 1 張。'+r.plans.map(esc).join('、')):'')+
- title('卡片與裝備掉落')+grid(r.drops.map(d=>tile(d.type,d.key,summary(d.type,db[d.type][d.key])+' · '+Number((d.rate/100).toFixed(5))+'%')))+
+ title('卡片與裝備掉落')+grid(r.drops.map(d=>tile(d.type,d.key,summary(d.type,db[d.type][d.key])+' · '+dropPercent(d.rate))))+
  title('出沒地圖')+grid(where(id).map(([k,m])=>tile('maps',k,m.region+' · '+(m.normal.includes(id)?range(m):'終局首領'))));
 }
 // Preserve source order so conditional bonuses stay with their set or grade.
@@ -216,13 +232,50 @@ function itemEffects(lines){
  }
  return '<div class="effects">'+blocks.map(b=>'<section><h4>'+esc(b.name)+'</h4>'+b.rows.join('')+'</section>').join('')+'</div>';
 }
+function dropPercent(rate){
+ const value=rate/100,rounded=Number(value.toFixed(5));
+ return value>0&&!rounded?'低於 0.00001%':(Math.abs(rounded-value)>1e-10?'約 ':'')+rounded+'%';
+}
+function dropSources(rows){
+ if(!rows.length)return '';
+ const same=rows.every(row=>row.rate===rows[0].rate);
+ return title('掉落來源')+'<div class="drop-meta">'+(same?'<b>每隻掉率 '+dropPercent(rows[0].rate)+'</b>':'')+
+   '<span>共 '+rows.length+' 種魔物</span></div><div class="drop-list">'+grid(rows.map(({k,m,rate})=>
+     tile('mobs',k,(m.capsule?'MVP · ':'')+'Lv.'+m.lv+(same?'':' · '+dropPercent(rate)))))+'</div>';
+}
+function slotSummary(recipe){
+ const slots=db.recipes[recipe];
+ const clean=name=>name.replace(/[。\s]+$/u,'');
+ const option=([, ...levels])=>{
+   const first=clean(db.stones[levels[0][0]].name),last=clean(db.stones[levels.at(-1)[0]].name);
+   const split=name=>name.match(/^(.*?)(Lv\.?\s*|\+)(\d+)$/i);
+   const a=split(first),b=split(last);
+   if(a&&b&&a[1]===b[1]&&a[2]===b[2]){
+     const unit=a[2]==='+'?'+':'Lv.';
+     return '<li>'+esc(a[1].trim())+'<b>'+unit+a[3]+(a[3]===b[3]?'':'～'+(unit==='+'?'+':'')+b[3])+'</b></li>';
+   }
+   return '<li>'+esc(first+(first===last?'':' → '+last))+'</li>';
+ };
+ return '<div class="slot-summary"><div><strong>附魔選項</strong><a href="#enchants/'+id+'">效果與成功率 →</a></div>'+
+   slots.map((slot,i)=>{
+     const groups=new Map();
+     for(const path of slot){
+       if(!db.stones[path[1][0]].active)continue;
+       const material=path[0];
+       if(!groups.has(material))groups.set(material,[]);
+       groups.get(material).push(option(path));
+     }
+     return Array.from(groups,([m,options])=>'<section><h4>第 '+(i+1)+' 槽<small>每次 '+esc(db.materials[m])+' × 1</small></h4><ul>'+options.join('')+'</ul></section>').join('');
+   }).join('')+'</div>';
+}
 function itemPage(r){
- const sources=entries(db.mobs).flatMap(([k,m])=>m.drops.filter(d=>d.type===type&&String(d.key)===id).map(d=>tile('mobs',k,'Lv.'+m.lv+' · '+d.rate/100+'%')));
+ const sources=entries(db.mobs).flatMap(([k,m])=>m.drops.filter(d=>d.type===type&&String(d.key)===id).map(d=>({k,m,rate:d.rate})));
+ const recipe=type==='gear'&&db.enchants[id]?.recipe;
  return hero(r,(type==='cards'?r.sources.join('／')+' ':'')+labels[type]+' #'+id,r.slot+(r.weaponType?' · '+r.weaponType:'')+(type==='gear'?' · '+r.gearLevel+' · '+r.sockets+' 孔':''))+
  (type==='gear'&&db.enchants[id]?'<div class="line"><a class="tag" href="#enchants/'+id+'">查看附魔 · '+db.recipes[db.enchants[id].recipe].length+' 槽 →</a></div>':'')+
- title('效果與條件')+itemEffects(r.desc)+
+ title('效果與條件')+itemEffects(recipe?r.desc.filter(line=>!/^附魔 \d+ · /.test(line)):r.desc)+(recipe?slotSummary(recipe):'')+
  (r.frontierFrom?title('取得方式')+'<p>將'+esc(db.gear[r.frontierFrom].name)+'精煉至 +10 或以上，卸下後到忽克連的「LT／邊界／異次元改造」選擇成品並免材料改造，保留精煉、階級、卡片與詞條。</p>':r.from?title('取得方式')+'<p>在主城找忽克連，選擇「LT／邊界／異次元改造」分頁，使用 '+esc(db.gear[r.from].name)+' 和 1 顆伊美樂心臟能量碎片改造。'+(r.gradable?'可評級至 A 階。':'')+'</p>':r.capsule?title('取得方式')+'<p>在主城 MVP 轉蛋機選為頭獎，每抽消耗 1 顆 MVP 共通轉蛋，中獎率 0.5%。連續 149 抽未中，第 150 抽必得目前選擇的頭獎。</p>':'')+
- (r.sealed?title('取得方式')+'<p>主城卡片回收員 · 每 200 片隨機抽 1 張封印王卡，等機率，可重複。</p>':sources.length?title('掉落來源')+grid(sources):'')+'<p class="line"><a href="#guide/card">如何插卡與拆卡 →</a></p>';
+ (r.sealed?title('取得方式')+'<p>主城卡片回收員 · 每 200 片隨機抽 1 張封印王卡，等機率，可重複。</p>':dropSources(sources))+'<p class="line"><a href="#guide/card">如何插卡與拆卡 →</a></p>';
 }
 function enchantPage(r){
  return hero(r,'裝備附魔 · '+r.slot,'共 '+db.recipes[r.recipe].length+' 槽 · 至忽克連卸下裝備後依序附魔')+

@@ -46,6 +46,14 @@ try{
     await p.waitForSelector('#effect');
    }
   }
+  await p.goto(url+'#gear/980100');
+  await p.waitForSelector('.slot-summary');
+  assert.deepEqual(await p.locator('.slot-summary section').evaluateAll(nodes=>nodes.map(n=>n.querySelectorAll('li').length)),[12,6,5]);
+  assert.equal(await p.locator('.drop-list .tile').count(),7);
+  assert.match(await p.locator('.drop-meta').innerText(),/0\.08333%/);
+  assert.equal(await p.locator('.drop-list svg.thumb > svg[overflow="hidden"]').count(),7);
+  assert.doesNotMatch(await p.locator('article').innerText(),/0\.08333333|STR\+1。/);
+  await check();
   await p.goto(url+'#gear/400529');
   await p.locator('a[href="#enchants/400529"]').first().click();
   await p.waitForSelector('#stone-search');
