@@ -1505,7 +1505,7 @@ function capsuleTown(){
   #mvp-machine [data-detail]{display:flex;align-items:center;gap:12px;padding:16px;background:linear-gradient(120deg,#eef4ff,#fcfdff);border-bottom:1px solid #d7e2f5}
   #mvp-machine [data-detail] strong{font-size:19px;color:#163f86}
   #mvp-machine [data-detail] .mc-icon{width:60px;height:60px}
-  #mvp-machine [data-detail] img{width:44px;height:44px}
+  #mvp-machine [data-detail] img{width:45px;height:60px;object-fit:contain;image-rendering:auto!important}
   #mvp-machine [data-effects]{padding:12px 16px;line-height:1.65;user-select:text}
   #mvp-machine [data-effects] ul{padding-left:1.35em;margin:5px 0}
   #mvp-machine [data-effects] li{margin-bottom:8px}
@@ -1655,7 +1655,9 @@ function capsuleTown(){
     if(picked){
       const copy=node("div");
       copy.append(node("strong",picked.name),node("small",meta(picked)),node("small",picked.jobs));
-      head.append(icon(picked.id),copy);
+      const preview=icon(picked.id);
+      preview.querySelector("img").src="assets/capsule/"+picked.id+"_art.png";
+      head.append(preview,copy);
       body.append(node("strong",picked===fragment?"碎片用途":"特殊裝備 · 能力與條件"));
       const ul=node("ul");
       for(const part of description(picked).split(/。|\n/))if(part.trim())ul.append(node("li",part.trim()));

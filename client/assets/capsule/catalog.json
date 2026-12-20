@@ -261,13 +261,22 @@
     "collection": "5b89005a6778e20ee9640f91adcd33a03ddd32f9c50643bbbbf45a142a24894a"
   },
   "22222": {
-    "resource": "징벌의슈즈"
+    "resource": "징벌의슈즈",
+    "source": "user",
+    "item": "d62b44892a64a15bcd8aa16700c73d388215c4bab76aa9b290c96033d04e480f",
+    "collection": "3a730bb0d5bedb82b2870983e07d1923916cb412b3a298f4c6898e0b6bdc880e"
   },
   "470095": {
-    "resource": "Hollow_Shoes"
+    "resource": "Hollow_Shoes",
+    "source": "user",
+    "item": "5145b27e44c813a1c3f5a7dbd11a96f4d9bae5672d2a91c400ca3a807eb4b49a",
+    "collection": "62e17054e8ab83a7292eebc859d356446d11f50c93c3dae247becebbb2c4165d"
   },
   "32243": {
-    "resource": "Star_Force_Ring_TW"
+    "resource": "Star_Force_Ring_TW",
+    "source": "user",
+    "item": "bc46f1c2a8484372165d4671d3e563200ccc16c852d6f81263a0f64d1c6826a6",
+    "collection": "3c9929ba5807961e3b7ad7a542ead86d7ac03d86be62ffe28032dbf16ea1144e"
   },
   "420087": {
     "resource": "Magic_Circle_TW",
@@ -275,19 +284,34 @@
     "collection": "cbab94cbc1457080def5e5492e8edc28a9c36b8122c9072273f490ae37930116"
   },
   "19393": {
-    "resource": "마력의별"
+    "resource": "마력의별",
+    "source": "user",
+    "item": "3a710c2e2af9521ec257aa30b3d329641bfa3f0babf9d4b41138ec406ecad11b",
+    "collection": "b97e54f3bcbd8004671885029e6c55b1d044fb74cbffc3fa20ea999a14fec93f"
   },
   "490704": {
-    "resource": "Miracle_Stone"
+    "resource": "Miracle_Stone",
+    "source": "user",
+    "item": "f38d513a6cfba8f34653b7ca1781ff11f423fe9d4fa8afcad6939100f95223cb",
+    "collection": "cb27673349753eda78daa1cd95a6730764b2c157f39c0551270692ab6dcf36d4"
   },
   "490804": {
-    "resource": "Bar_Abbys_E_Ring"
+    "resource": "Bar_Abbys_E_Ring",
+    "source": "user",
+    "item": "669f1dccd13045452ad2e6daf8dfa99b101e86eb27ebe5fa28a8892441c476b2",
+    "collection": "e8ef2157fa4564d226f111fdab17ca304ee93c32b38778a14b18a7bf40d31459"
   },
   "490669": {
-    "resource": "Ring_Of_Storm"
+    "resource": "Ring_Of_Storm",
+    "source": "user",
+    "item": "1b8f817362121e97d8a6afbd404376fae5721ba36f2818a15052daab9fb3c14c",
+    "collection": "8c292844636516f31e4cf04db4739563fdd6e7ca3f945e468edd3790f365faec"
   },
   "491101": {
-    "resource": "Dimension_L_Stone"
+    "resource": "Dimension_L_Stone",
+    "source": "user",
+    "item": "eb0a429d6a8a63a3297708a36a4e7ec1c2bc542920c4130e6ef163575b66475d",
+    "collection": "c2c6d61373f1ad1cf32b7aaf4559afe1c0151b16dc5cae27e1cc53693937f43b"
   },
   "28502": {
     "resource": "폭주의스카프",
@@ -353,7 +377,10 @@
     "collection": "4238764db039b036713a05d268a2ae985a9325648376b9b371805efa0ebab2d4"
   },
   "1001256": {
-    "resource": "Ymir_Heart_P_TW"
+    "resource": "Ymir_Heart_P_TW",
+    "source": "user",
+    "item": "054dd25df96dd98430a4d7ee9ce4982d4eb04c3fcb702c1504eb06d846de2c75",
+    "collection": "c8b2377fc3710c78873ba9c42ea62477f970b6e3ec6d6fd01e2abc80b4b2785d"
   },
   "400980": {
     "resource": "frontier_r_crown",

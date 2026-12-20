@@ -4316,9 +4316,11 @@ for (const [id, node] of Object.entries(Js)) {
         added_cards.add(card)
         asset_catalog["cards"][card] = {"name": entry.get("cardName",entry["name"] + "卡片"), "image": f"cards/{card}.png", "description": []}
     for row in sealed_meta:
-        sealed_id,label,base=row["record"]["Id"],row["name"],str(row["base"])
-        art = asset_catalog["cards"].get(base,asset_catalog["cards"]["4305"])["image"]
-        asset_catalog["cards"][str(sealed_id)] = {"name":label, "image": art, "description":[]}
+        sealed_id = str(row["record"]["Id"])
+        art = f"cards/{sealed_id}.png"
+        if not (assets.parent / art).is_file():
+            raise FileNotFoundError(art)
+        asset_catalog["cards"][sealed_id] = {"name":row["name"], "image":art, "description":[]}
     asset_catalog["items"].update(extra_items)
     for aegis, (icon_source_id, *_restrictions) in OPEN_GEAR_VARIANTS.items():
         row = equipment[aegis]

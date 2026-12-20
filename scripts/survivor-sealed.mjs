@@ -139,7 +139,7 @@ function sealedTown(){
   <strong style="font-size:21px">卡片回收員</strong>
   <div data-count></div><button data-draw>消耗 ${sealedCost} 片抽 1 張</button>
   <div role="status" style="color:#8a4600;font-weight:bold"></div>
-  <details><summary>封印王卡獎池與收藏 · ${sealedPool.length} 種等機率，可重複</summary>
+  <details><summary><img src="assets/cards/sealed-back.png" width="27" height="36" alt="" style="vertical-align:middle"> 封印王卡獎池與收藏 · ${sealedPool.length} 種等機率，可重複</summary>
   <small>已開放卡片存入背包，顯示未插入數量。其餘先存於此處收藏。</small><section data-list></section></details>
   <hr><strong>普通卡片 · 每張換 1 片</strong><br>
   <small>只列出未插入的普通卡。預設每種留 1 張，可自行修改數量。</small><br>
@@ -165,6 +165,12 @@ function sealedTown(){
     el("[data-list]").replaceChildren(...sealedPool.map(p=>{
       const line=document.createElement("div");
       line.textContent=p.name+" #"+p.id+" × "+((p.active?w.cards:state.sealedCollection)?.[p.id]??0)+" · "+(p.active?re.manifest.cards[p.id].description[0]:"效果尚未開放");
+      if(p.active){
+        const icon=document.createElement("img");
+        icon.src="assets/cards/sealed-icon.png";
+        icon.alt="";icon.width=icon.height=24;icon.style.verticalAlign="middle";
+        line.prepend(icon);
+      }
       return line;
     }));
     const area=el("[data-cards]");area.replaceChildren();rows=[];

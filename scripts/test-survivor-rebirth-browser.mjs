@@ -78,7 +78,19 @@ async function checkMachine(p){
  await p.evaluate(()=>window.testMachine(false));
  assert.equal(await prize(410254).getAttribute("aria-pressed"),"true");
  await close();
+ await p.setViewportSize({width:960,height:700});
+ await p.evaluate(()=>{window.restoreMachine();window.testMachine(true)});
+ for(const id of [470291,490669,491101,1001256]){
+   await prize(id).click();
+   const info=await panel.locator("[data-detail] img").evaluate(async img=>{
+     await img.decode();
+     return [img.getAttribute("src"),img.naturalWidth,img.naturalHeight];
+   });
+   assert.deepEqual(info,["assets/capsule/"+id+"_art.png",75,100]);
+ }
+ await close();
  await p.evaluate(()=>window.restoreMachine());
+ await p.setViewportSize(viewport);
  console.log("CAPSULE_UI_OK");
 }
 async function capeProbe(){

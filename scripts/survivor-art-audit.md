@@ -4,7 +4,7 @@
 
 逐筆核對 RagnaPlace 台服頁名、編號、24×24 小圖與 75×100 說明圖。37 件裝備和 1 件材料的小圖與說明圖外觀相符。4 張封印卡共用小圖及卡背，另核對 300×400 獨立卡面上的英文名稱與圖像。
 
-下表 42 筆均已找到並目視核對。已替換項目使用玩家提供的檔案，其餘保留暫代圖。未與原廠 GRF 逐位元比對，也未確認轉用授權。
+下表 42 筆均已找到並目視核對。42 筆均已使用玩家提供的檔案替換。未與原廠 GRF 逐位元比對，也未確認轉用授權。
 
 |台服編號|名稱|來源圖|辨識特徵|遊戲狀態|
 |---|---|---|---|---|
@@ -37,19 +37,19 @@
 |[470098](https://ragnaplace.com/en/ro/tw/item/470098)|翡翠玉結晶戰靴|[小圖](https://game.ragnaplace.com/ro/twro/item/470098.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/470098.webp)|淺紫長靴，金色菱形飾邊|已換小圖及說明圖|
 |[470187](https://ragnaplace.com/en/ro/tw/item/470187)|猛獸領地戰靴|[小圖](https://game.ragnaplace.com/ro/twro/item/470187.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/470187.webp)|獸首靴，白色鬃毛|已換小圖及說明圖|
 |[470127](https://ragnaplace.com/en/ro/tw/item/470127)|深紅魔術之靴|[小圖](https://game.ragnaplace.com/ro/twro/item/470127.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/470127.webp)|紫紅色金邊雙靴|已換小圖及說明圖|
-|[22222](https://ragnaplace.com/en/ro/tw/item/22222)|審判決議長靴|[小圖](https://game.ragnaplace.com/ro/twro/item/22222.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/22222.webp)|藍白色金邊雙靴|暫代|
-|[470095](https://ragnaplace.com/en/ro/tw/item/470095)|滅世魔靴|[小圖](https://game.ragnaplace.com/ro/twro/item/470095.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/470095.webp)|黑色尖頭長靴與枝狀突刺|暫代|
-|[32243](https://ragnaplace.com/en/ro/tw/item/32243)|魔力星環|[小圖](https://game.ragnaplace.com/ro/twro/item/32243.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/32243.webp)|銀色戒圈、藍色圓珠|暫代|
-|[19393](https://ragnaplace.com/en/ro/tw/item/19393)|魔力之星|[小圖](https://game.ragnaplace.com/ro/twro/item/19393.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/19393.webp)|藍色橢圓寶石，帶亮點|暫代|
-|[490704](https://ragnaplace.com/en/ro/tw/item/490704)|奇蹟屬性石|[小圖](https://game.ragnaplace.com/ro/twro/item/490704.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/490704.webp)|冰藍色多面石，中央方紋|暫代|
-|[490804](https://ragnaplace.com/en/ro/tw/item/490804)|霸肋門德深層能量戒指|[小圖](https://game.ragnaplace.com/ro/twro/item/490804.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/490804.webp)|橙紅光環與紫色戒圈|暫代|
-|[490669](https://ragnaplace.com/en/ro/tw/item/490669)|生物圈深淵戒指|[小圖](https://game.ragnaplace.com/ro/twro/item/490669.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/490669.webp)|黃色光環與藍色戒圈|暫代|
-|[491101](https://ragnaplace.com/en/ro/tw/item/491101)|奇蹟鬥氣石|[小圖](https://game.ragnaplace.com/ro/twro/item/491101.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/491101.webp)|紅橙色多面石，中央方紋|暫代|
-|[4480](https://ragnaplace.com/en/ro/tw/item/4480)|封印齊爾-D-01卡片|[小圖](https://game.ragnaplace.com/ro/twro/item/4480.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/4480.webp) [卡面](https://game.ragnaplace.com/ro/twro/card/4480.webp)|KIEL，機械人偶|暫代|
-|[4494](https://ragnaplace.com/en/ro/tw/item/4494)|封印烏龜將軍卡片|[小圖](https://game.ragnaplace.com/ro/twro/item/4494.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/4494.webp) [卡面](https://game.ragnaplace.com/ro/twro/card/4494.webp)|TURTLE GENERAL，持劍龜將軍|暫代|
-|[27210](https://ragnaplace.com/en/ro/tw/item/27210)|封印魔劍士 達納托斯的記憶卡片|[小圖](https://game.ragnaplace.com/ro/twro/item/27210.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/27210.webp) [卡面](https://game.ragnaplace.com/ro/twro/card/27210.webp)|THANATOS，長髮魔劍士|暫代|
-|[300200](https://ragnaplace.com/en/ro/tw/item/300200)|封印甦醒水晶龍卡片|[小圖](https://game.ragnaplace.com/ro/twro/item/300200.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/300200.webp) [卡面](https://game.ragnaplace.com/ro/twro/card/300200.webp)|AWAKEN KTULLANUX，水晶龍|暫代|
-|[1001256](https://ragnaplace.com/en/ro/tw/item/1001256)|伊美樂心臟能量碎片|[小圖](https://game.ragnaplace.com/ro/twro/item/1001256.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/1001256.webp)|紫黑色尖長碎片|暫代|
+|[22222](https://ragnaplace.com/en/ro/tw/item/22222)|審判決議長靴|[小圖](https://game.ragnaplace.com/ro/twro/item/22222.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/22222.webp)|藍白色金邊雙靴|已換小圖及說明圖|
+|[470095](https://ragnaplace.com/en/ro/tw/item/470095)|滅世魔靴|[小圖](https://game.ragnaplace.com/ro/twro/item/470095.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/470095.webp)|黑色尖頭長靴與枝狀突刺|已換小圖及說明圖|
+|[32243](https://ragnaplace.com/en/ro/tw/item/32243)|魔力星環|[小圖](https://game.ragnaplace.com/ro/twro/item/32243.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/32243.webp)|銀色戒圈、藍色圓珠|已換小圖及說明圖|
+|[19393](https://ragnaplace.com/en/ro/tw/item/19393)|魔力之星|[小圖](https://game.ragnaplace.com/ro/twro/item/19393.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/19393.webp)|藍色橢圓寶石，帶亮點|已換小圖及說明圖|
+|[490704](https://ragnaplace.com/en/ro/tw/item/490704)|奇蹟屬性石|[小圖](https://game.ragnaplace.com/ro/twro/item/490704.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/490704.webp)|冰藍色多面石，中央方紋|已換小圖及說明圖|
+|[490804](https://ragnaplace.com/en/ro/tw/item/490804)|霸肋門德深層能量戒指|[小圖](https://game.ragnaplace.com/ro/twro/item/490804.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/490804.webp)|橙紅光環與紫色戒圈|已換小圖及說明圖|
+|[490669](https://ragnaplace.com/en/ro/tw/item/490669)|生物圈深淵戒指|[小圖](https://game.ragnaplace.com/ro/twro/item/490669.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/490669.webp)|黃色光環與藍色戒圈|已換小圖及說明圖|
+|[491101](https://ragnaplace.com/en/ro/tw/item/491101)|奇蹟鬥氣石|[小圖](https://game.ragnaplace.com/ro/twro/item/491101.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/491101.webp)|紅橙色多面石，中央方紋|已換小圖及說明圖|
+|[4480](https://ragnaplace.com/en/ro/tw/item/4480)|封印齊爾-D-01卡片|[小圖](https://game.ragnaplace.com/ro/twro/item/4480.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/4480.webp) [卡面](https://game.ragnaplace.com/ro/twro/card/4480.webp)|KIEL，機械人偶|已換獨立卡面、共用小圖及卡背|
+|[4494](https://ragnaplace.com/en/ro/tw/item/4494)|封印烏龜將軍卡片|[小圖](https://game.ragnaplace.com/ro/twro/item/4494.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/4494.webp) [卡面](https://game.ragnaplace.com/ro/twro/card/4494.webp)|TURTLE GENERAL，持劍龜將軍|已換獨立卡面、共用小圖及卡背|
+|[27210](https://ragnaplace.com/en/ro/tw/item/27210)|封印魔劍士 達納托斯的記憶卡片|[小圖](https://game.ragnaplace.com/ro/twro/item/27210.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/27210.webp) [卡面](https://game.ragnaplace.com/ro/twro/card/27210.webp)|THANATOS，長髮魔劍士|已換獨立卡面、共用小圖及卡背|
+|[300200](https://ragnaplace.com/en/ro/tw/item/300200)|封印甦醒水晶龍卡片|[小圖](https://game.ragnaplace.com/ro/twro/item/300200.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/300200.webp) [卡面](https://game.ragnaplace.com/ro/twro/card/300200.webp)|AWAKEN KTULLANUX，水晶龍|已換獨立卡面、共用小圖及卡背|
+|[1001256](https://ragnaplace.com/en/ro/tw/item/1001256)|伊美樂心臟能量碎片|[小圖](https://game.ragnaplace.com/ro/twro/item/1001256.webp) [說明圖](https://game.ragnaplace.com/ro/twro/collection/1001256.webp)|紫黑色尖長碎片|已換小圖及說明圖|
 
 ### 已使用玩家提供的圖檔
 
