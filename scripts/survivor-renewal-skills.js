@@ -348,6 +348,7 @@ function survivorCriticalText(id,rank){
  if(key==="LG_PINPOINTATTACK"||key==="KN_AUTOCOUNTER")return "命中時必定暴擊，額外暴傷加成減半";
  if(key==="WZ_SIGHTBLASTER"||key==="AL_RUWACH"||s.kind==="poisonReact")return "不可暴擊";
  if(s.kind==="hindsight"||key==="SC_AUTOSHADOWSPELL")return "依觸發的技能判定暴擊";
+ if(/^(SKE|SJ|SG|TK)_/.test(key)&&survivorAttackCard(id)&&!survivorSkillCanCrit(id))return "一般不可暴擊，融合期間必定暴擊";
  if(!survivorSkillCanCrit(id))return survivorAttackCard(id)||s.ratio?"不可暴擊":"不單獨判定暴擊";
  const condition={SHC_IMPACT_CRATER:"僅裝備拳刃時",WH_GALESTORM:"僅憤怒暴風期間",
    SKE_NOON_BLAST:"僅正午或天氣地神期間",SKE_SUNSET_BLAST:"僅日落或天氣地神期間"}[key];
@@ -507,9 +508,9 @@ function survivorSkillDetails(id, rank = 1) {
   if(skill.kind==="selfSong")return "自身常駐BUFF："+survivorSongDescription(id,rank);
   if(skill.kind==="starDevil")return "拳聖 Job 50 或進階拳皇後增加 1＋技能等級點技能攻速。";
   if(skill.kind==="starKnowledge")return "融合前置技能；目前無負重系統，不提供額外戰鬥數值。";
-  if(skill.kind==="starFusion")return "攜帶拳聖靈魂時整場生效，武器攻擊必中、無視物防，移速提高；每次成功武器攻擊行動消耗2％最大HP，最低保留1HP。";
+  if(skill.kind==="starFusion")return "攜帶拳聖靈魂時整場生效，普攻與攻擊技能必定暴擊（含原本不可暴擊的技能），武器攻擊必中、無視物防，移速提高；每次成功武器攻擊行動消耗2％最大HP，最低保留1HP。";
   if(skill.kind==="starHate")return "解鎖小型、中型、大型怪物的憤怒與祝福；不需指定單一怪物種類。";
-  if(skill.kind==="starAnger")return "對應體型武器傷害依Base、DEX、LUK（星星另加STR）提高，每級上限25％。";
+  if(skill.kind==="starAnger")return "對應體型的普攻與物理技能傷害依Base、DEX、LUK（星星另加STR）提高，每級上限25％。";
   if(skill.kind==="starBless")return "對應體型擊殺經驗每級增加"+(id==="ro_sg_star_bless"?20:10)+"％，不影響掉落。";
   if(skill.kind==="starFeel")return "解鎖太陽、月亮、星星技能；倖存者不限制指定地圖與日期。";
   if(skill.kind==="starComfort")return "攜帶後整場有效："+({ro_sg_sun_comfort:"軟物防增加（Base等級＋DEX＋LUK）／2。",ro_sg_moon_comfort:"迴避增加（Base等級＋DEX＋LUK）／10。",ro_sg_star_comfort:"攻速技能加成每級3點。"}[id]);
@@ -615,13 +616,19 @@ function survivorCelestialBlessRate(stats,family){
   return rank*(family==="star"?20:10);
 }
 function survivorCelestialFamilyOf(enemy){return survivorCelestialFamily(survivorOriginalMonster(enemy)?.Size??enemy.def?.size);}
-function survivorCelestialDamage(game,enemy,hit){
-  if(hit.final||hit.survivorFireExtra||!(hit.survivorAttackKind==="weapon"||hit.survivorCritical!==undefined))return 1;
+function survivorCelestialDamage(game,enemy,hit,basic=false){
+  if(hit.final||hit.survivorFireExtra||!(basic||hit.survivorAttackKind==="weapon"||hit.survivorCritical!==undefined))return 1;
   return 1+survivorCelestialAngerRate(game.stats,game.charExp?.level??game.stats.ext?.renewalLoadout?.level??1,survivorCelestialFamilyOf(enemy))/100;
 }
 function survivorCelestialExp(game,enemy){return 1+survivorCelestialBlessRate(game.stats,survivorCelestialFamilyOf(enemy))/100+(game.stats.ext?.songExp??0);}
 function survivorFusionActive(game){return !!game.survivorFusionCarried&&survivorSpiritActive(game,"ro_sl_star");}
 function survivorFusionWeaponHit(game,hit){return survivorFusionActive(game)&&!hit.final&&!hit.survivorFireExtra&&!hit.survivorEquipmentProc&&(hit.survivorAttackKind==="weapon"||hit.survivorCritical!==undefined||(!hit.part&&hit.src===game.basicAttack&&hit.src===game.weaponBasic));}
+// Solo rule: force crits before normal skill eligibility and phase checks.
+// Never roll a second critical on settled damage or equipment bonus damage.
+function survivorFusionCritical(game,hit){
+  if(!survivorFusionActive(game)||hit.final||hit.survivorFireExtra||hit.survivorEquipmentProc)return false;
+  return hit.part==="技能"||survivorFusionWeaponHit(game,hit);
+}
 function survivorFusionCost(game,weapon){
   if(!survivorFusionActive(game)||!game.survivorFusionPending)return false;
   const pending=game.survivorFusionPending;game.survivorFusionPending=null;

@@ -1047,7 +1047,7 @@ function survivorBasicAccuracy(game,enemy,damage,hit,roll=ge){
   if(!monster)return null;
   const defender=survivorMvpEffectiveDefender(game,enemy,monster);
   const triple=game.stats.ext.renewalTripleAttack>0?survivorTripleAttackProfile(game.stats.ext.renewalTripleAttack,roll()):null;
-  const critical=!triple&&roll()<survivorCriticalChance(game,enemy,hit,monster,"basic");
+  const critical=survivorFusionWeaponHit(game,hit)||(!triple&&roll()<survivorCriticalChance(game,enemy,hit,monster,"basic"));
   const research=game.stats.ext.renewalWeaponResearch??0;
   const weaponType=game.loadout?.weapon?.wtype;
   const chain=!triple&&survivorChainActionProc(game.skillLevel("chain_action"),weaponType,roll());
@@ -1133,7 +1133,7 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   }
   const activeWeapon=game.weapons?.find(weapon=>weapon.id===game.basicAttack);
   const upgradeRate=1+(activeWeapon?.mod(game).dmg??0);
-  return settled*(stats.ext.newPoison===12722?1.15:1)*(ctx.dualWield?1:accuracy.profile.multiplier)*upgradeRate*survivorTaiwanRunDamageMultiplier(game,enemy,hit);
+  return settled*(stats.ext.newPoison===12722?1.15:1)*(ctx.dualWield?1:accuracy.profile.multiplier)*upgradeRate*survivorTaiwanRunDamageMultiplier(game,enemy,hit)*survivorCelestialDamage(game,enemy,hit,true);
 }
 // Target-dependent rates are evaluated at impact, even for a delayed echo.
 // This function never spawns attacks, spends buffs or triggers on-hit effects.
@@ -1153,7 +1153,7 @@ function survivorTargetDamage(game,enemy,{hit,raw,accuracy,critical}){
   const basicDamage=survivorTaiwanBasicDamage(game,enemy,hit,accuracy);
   const magicDamage=basicDamage===null?survivorTaiwanMagicDamage(game,enemy,hit,skillRate):null;
   let damage=basicDamage??magicDamage;
-  let finalCrit=1;
+  let finalCrit=magicDamage!==null&&critical&&survivorFusionCritical(game,hit)?renewalCriticalMultiplier(ctx?.traits?.crate??0):1;
   if(damage===null){
     if(!split&&!elementRate)return {damage:0,elementRate};
     let factor=game.damageMultiplier()*survivorRaidMultiplier(game,enemy)*survivorCelestialDamage(game,enemy,hit);
@@ -3551,7 +3551,7 @@ function survivorCreditRunZeny(character,result){
                              'if(!h){const C=l?', '''
 const n=this.stats,h=t<=0,r=e.guardUntil>this.time,g=50*(e.def.scale??1);
 const c=e.markUntil>this.time?e.markSum(this.time):0,l=c?e.markOf("provoke",this.time):0;
-const f=!h&&!s.final&&(s.survivorCritical??(survivorSkillCanCrit(s.src)&&ge()<survivorCriticalChance(this,e,s)));
+const f=!h&&!s.final&&(survivorFusionCritical(this,s)||(s.survivorCritical??(survivorSkillCanCrit(s.src)&&ge()<survivorCriticalChance(this,e,s))));
 const attack={hit:s,raw:t,accuracy:survivorAccuracy,critical:f};
 let {damage:survivorSettled,elementRate:u}=survivorTargetDamage(this,e,attack);
 if(!h&&!(survivorSettled>0))return;
