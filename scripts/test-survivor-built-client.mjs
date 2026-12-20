@@ -2583,7 +2583,10 @@ verifyStartingCombatAndMonsterStats();
      for(const rank of [1,2,3]){
        q.survivorRenewalPassive(g.stats,rank,q.survivorRenewal["ro_sg_"+family+"_anger"]);
        const boosted=strike(basic)[2];
-       assert.ok(Math.abs(boosted-base*(1+rank*.25))<1e-6,JSON.stringify({family,rank,base,boosted}));
+       const sum=265+g.stats.dex+g.stats.luk+(family==="star"?g.stats.str:0);
+       const percent=Math.min(25*rank,Math.floor(sum/[0,9,6,3][rank]));
+       if(rank===3)assert.equal(percent,75);
+       assert.ok(Math.abs(boosted-base*(1+percent/100))<1e-6,JSON.stringify({family,rank,base,boosted,percent}));
      }
      results.push([family,base,strike(basic)[2]]);
      monster.Size=size==="Small"?"Large":"Small";
@@ -2608,7 +2611,11 @@ verifyStartingCombatAndMonsterStats();
    const off=cast();
    assert.equal(off[1],false);
    assert.ok(on[2]>off[2]);
-   assert.equal(q.survivorBasicAccuracy(g,e,100,basic,g.auditBasicRoll).critical,false);
+   g.auditBasicRoll=()=>.5;
+   const [,normalCrit,normal]=strike(basic);
+   assert.equal(normalCrit,false);
+   q.survivorRenewalPassive(g.stats,3,q.survivorRenewal.ro_sg_sun_anger);
+   assert.ok(Math.abs(strike(basic)[2]-normal*1.75)<1e-6);
    console.log("SKY_FUSION_ANGER_OK",JSON.stringify({results,on,off}));
  }finally{monster.Size=originalSize;g.destroy?.()}
 }
