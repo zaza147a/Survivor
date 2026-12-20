@@ -228,6 +228,12 @@ export function capsuleGearEffects(character,equipped,traits){
       if(card(id)){magic(15,elements);group("magicDamageElement",15)}
     }
   }
+  // Set bonuses count once, even with duplicate cards in the same weapon.
+  if(card(27172)){
+    const small=(card(27170)?15:0)+(card(27175)?10:0);
+    if(small)for(const key of ["damageSize","magicDamageSize"])group(key,small,"small");
+  }
+  if(card(27339)&&card(4047))pct(10,0);
   // Yormi checks the right hand even if the card is in the offhand.
   const rightId=equipped.find(e=>e.slot==="weapon")?.inst.itemId;
   const right=typeof survivorOriginalEquipment!=="undefined"&&survivorOriginalEquipment[rightId];

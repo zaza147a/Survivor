@@ -12,7 +12,7 @@ function survivorResolveCard(card,c,host,equipped){
   const flat=(key,n)=>'bonus b'+key+','+n+';';
   // Set bonuses belong to one copy, even when the same card fills several slots.
   let combo="";
-  if([4153,4161,4191,4246,27112,27114,27172,27173,27174,27175,27363].includes(card.Id)){
+  if([4153,4161,4191,4246,27112,27114,27173,27174,27363].includes(card.Id)){
     const gear=equipped??zo(c);
     const has=(...ids)=>ids.every(key=>gear.some(({inst})=>inst.cards?.includes(key)));
     if(gear.find(({inst})=>inst.cards?.includes(card.Id))?.inst===host){
@@ -23,10 +23,8 @@ function survivorResolveCard(card,c,host,equipped){
         case 4246:if(has(4311,4220,4319,4331))combo='bonus bStr,10;bonus bMaxHPrate,20;bonus bHPrecovRate,50;';break;
         case 27112:if(has(27111))combo='bonus2 bSubSize,Size_Medium,20;';break;
         case 27114:if(has(27115))combo=flat('MaxHPrate',Math.floor(r/3));break;
-        case 27172:if(has(27170))combo='bonus2 bAddSize,Size_Small,15;bonus2 bMagicAddSize,Size_Small,15;';break;
         case 27173:if(has(27170))combo=skill('GS_SPREADATTACK',50);break;
         case 27174:if(has(27171))combo=skill('GS_RAPIDSHOWER',50);break;
-        case 27175:if(has(27172))combo='bonus2 bAddSize,Size_Small,10;bonus2 bMagicAddSize,Size_Small,10;';break;
         case 27363:if(has(4168))combo=magic('Fire',15)+skill('WZ_METEOR',15);break;
       }
     }
@@ -84,7 +82,7 @@ function survivorResolveCard(card,c,host,equipped){
     case 300455:{
       const size=(key,n)=>["AddSize","MagicAddSize"].map(b=>"bonus2 b"+b+",Size_"+key+","+n+";").join("");
       return result(size("Small",15+5*Math.floor(r/4))+
-        (survivorOriginalEquipment[host.itemId]?.WeaponLevel===5?size("Medium",12+4*Math.floor(r/3)):""));
+        (survivorOriginalEquipment[right()?.itemId]?.WeaponLevel===5?size("Medium",12+4*Math.floor(r/3)):""));
     }
     case 300461:return result(flat("BaseAtk",40)+flat("ShortAtkRate",5+(r>=10?(survivorOriginalEquipment[host.itemId]?.WeaponLevel===5?15:5):0)));
     case 300470:return result(["Ghost","Neutral","Dark"].map(k=>magic(k,25)).join(""));

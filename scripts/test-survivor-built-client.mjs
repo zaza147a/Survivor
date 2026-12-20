@@ -1681,6 +1681,31 @@ function verifyStartingCombatAndMonsterStats() {
       assert.deepEqual(snapshot(c).loadout.affinityRates,before);
     }
     console.log("COPO_EQUIP_OK");
+    for(const [partner,card] of [[4047,27339],[27172,27175]]){
+      const hero=q.survivorPreviewCharacter("swordsman");
+      Object.assign(hero,{level:99,inventory:[],equipped:{},cards:{[partner]:1,[card]:2}});
+      const equip=(slot,count)=>{
+        const id=Object.keys(q.survivorOriginalEquipment).map(Number).find(i=>q.Ae[i]?.slot===slot&&q.ig(i,2)>=count&&q.Ao(hero,q.Ae[i]));
+        const item=gear(id);hero.inventory.push(item);q.X5(hero,item.uid,slot);
+        assert.equal(hero.equipped[slot],item.uid);
+        return item;
+      };
+      const weapon=equip("weapon",3),other=partner===4047?equip("armor",1):weapon;
+      const before=snapshot(hero).loadout;
+      for(const index of [0,1])assert.equal(q.vb(hero,weapon.uid,index,card),null);
+      const slot=other===weapon?2:0;
+      const individual=snapshot(hero).loadout;
+      assert.equal(q.vb(hero,other.uid,slot,partner),null);
+      const pair=snapshot(hero).loadout;
+      const size=(load,k)=>(load.affinityRates[k]?.small??0)-(before.affinityRates[k]?.small??0);
+      assert.equal(size(pair,"damageSize"),partner===4047?50:30);
+      assert.equal(size(pair,"magicDamageSize"),partner===4047?0:30);
+      assert.equal((pair.damageRates.atkRate??0)-(individual.damageRates.atkRate??0),partner===4047?10:0);
+      q.Xu(hero,other.uid,slot);
+      assert.deepEqual(snapshot(hero).loadout.affinityRates,individual.affinityRates);
+      assert.deepEqual(snapshot(hero).loadout.damageRates,individual.damageRates);
+    }
+    console.log("WEAPON_SIZE_SETS_OK");
     // Temple combos must change the live loadout exactly once and disappear on removal.
     for(const [garment,armor] of [[300515,300524],[300515,300525],[300517,300524],[300517,300525],[300521,300529],[300522,300529]]){
       const c=structuredClone(forms.find(x=>x.upperJob==="abyss_chaser"));

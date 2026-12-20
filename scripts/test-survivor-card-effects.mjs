@@ -13,7 +13,48 @@ function resolve(id,refine=0,c={},itemId=700008,other=[]){
   return effects.resolve(items[id],c,inst,[{inst,slot:"weapon"}]);
 }
 function flat(...args){return renewalCardEffects(resolve(...args)).effects}
-test("Copo cards use the host weapon tier and independent refine steps",()=>{
+test("weapon size cards apply to their listed sizes and attack channels",()=>{
+ for(const [id,physical,magic] of [
+  [4126,{large:15},{}],[27175,{small:10},{small:10}],[27286,{},{large:15}],
+  [27289,{},{medium:15}],[27339,{small:25,large:25},{}],[300231,{small:20,medium:20},{}],
+  [4137,{},{}],[4246,{},{}]
+ ]){
+  const rates=renewalCollectAffinityRates([resolve(id)]);
+  assert.deepEqual(rates.damageSize,physical,String(id));
+  assert.deepEqual(rates.magicDamageSize,magic,String(id));
+ }
+ assert.equal(renewalCardEffects(resolve(4137)).flags.noSizeFix,true);
+ for(const [id,key,n] of [[4126,"baseAtk",5],[27286,"matk",5],[27289,"matk",5],[27339,"baseAtk",20]])
+  assert.equal(flat(id)[key],n,String(id));
+});
+test("weapon set rates count once while each socket retains its individual effects",()=>{
+ const rates=(sockets,other=[])=>{
+  const host={itemId:700008,cards:sockets},equipped=[{slot:"weapon",inst:host},{slot:"armor",inst:{itemId:1,cards:other}}];
+  const cards=sockets.map(id=>effects.resolve(items[id],{},host,equipped));
+  const individual=renewalCollectAffinityRates(cards),set=capsuleGearEffects({},equipped,{});
+  return ["damageSize","magicDamageSize"].map(key=>(individual[key].small??0)+(set.affinity[key]?.small??0)).concat([set.rates.atkRate??0,set.rates.matkRate??0]);
+ };
+ assert.deepEqual(rates([27172,27172],[27170]),[15,15,0,0]);
+ assert.deepEqual(rates([27172,27175,27175],[27170]),[45,45,0,0]);
+ assert.deepEqual(rates([27175,27175]),[20,20,0,0]);
+ assert.deepEqual(rates([27339,27339],[4047]),[50,0,10,0]);
+ assert.deepEqual(rates([27339,27339]),[50,0,0,0]);
+});
+test("Copo on the offhand reads main weapon level but offhand refine",()=>{
+ items[999992]={WeaponLevel:5};
+ try{
+  for(const [main,off,n] of [[700008,999992,0],[999992,700008,28]]){
+   const host={itemId:off,refine:12,cards:[300455]};
+   const card=effects.resolve(items[300455],{},host,[{slot:"shield",inst:host},{slot:"weapon",inst:{itemId:main,refine:0}}]);
+   const rates=renewalCollectAffinityRates([card]);
+   for(const k of ["damageSize","magicDamageSize"]){
+    assert.equal(rates[k].small,30);
+    assert.equal(rates[k].medium??0,n);
+   }
+  }
+ }finally{delete items[999992]}
+});
+test("Copo cards use main weapon tier and independent refine steps",()=>{
   const normal=700008,fifth=999991;
   items[fifth]={WeaponLevel:5};
   try{
