@@ -77,6 +77,14 @@ function survivorResolveCard(card,c,host,equipped){
     case 300014:return result(flat("AtkRate",-15)+flat("MaxHPrate",40));
     case 300013:return result(flat("AtkRate",30)+flat("MaxHPrate",-15));
     case 300377:return result(flat("AtkRate",5)+flat("MatkRate",5));
+    case 300455:{
+      const size=(key,n)=>["AddSize","MagicAddSize"].map(b=>"bonus2 b"+b+",Size_"+key+","+n+";").join("");
+      return result(size("Small",15+5*Math.floor(r/4))+
+        (survivorOriginalEquipment[host.itemId]?.WeaponLevel===5?size("Medium",12+4*Math.floor(r/3)):""));
+    }
+    case 300461:return result(flat("BaseAtk",40)+flat("ShortAtkRate",5+(r>=10?(survivorOriginalEquipment[host.itemId]?.WeaponLevel===5?15:5):0)));
+    case 300470:return result(["Ghost","Neutral","Dark"].map(k=>magic(k,25)).join(""));
+    case 300360:case 300456:case 300457:case 300458:return result(""); // capsuleGearEffects handles traits and sets.
     case 300450:return result(magic("Wind",3*r));
     case 300249:return result("bonus2 bAddRace,RC_Formless,"+(level>=200?20:5)+";");
     case 300244:case 300246:{

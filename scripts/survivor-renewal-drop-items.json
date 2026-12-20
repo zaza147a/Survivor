@@ -42661,6 +42661,136 @@
       "npcSell": 1,
       "category": "equipment",
       "OriginalScript": ".@g = getenchantgrade();\n.@r = getrefine();\nbonus2 bSkillAtk,\"NW_WILD_FIRE\",7*(.@r/2);\nbonus2 bSkillAtk,\"RL_H_MINE\",10*(.@r/3);\nbonus bLongAtkRate,4*(.@r/4);\nif (.@g >= ENCHANTGRADE_D) {\n   bonus bCon,2;\n   if (.@g >= ENCHANTGRADE_C) {\n      bonus2 bSkillAtk,\"NW_WILD_FIRE\",10;\n      if (.@g >= ENCHANTGRADE_B) {\n         bonus bPAtk,2;\n      }\n   }\n}\n"
+    },
+    "Shining_Seaweed_Card": {
+      "Id": 300360,
+      "AegisName": "Shining_Seaweed_Card",
+      "Name": "Shining Seaweed Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bBaseAtk,10;\nbonus bPAtk,1;\nbonus bShortAtkRate,3;\nbonus bUseSPrate,7;\n.@r = getrefine();\nif (.@r >= 9) {\n  bonus bShortAtkRate,2;\n}\nif (.@r >= 11) {\n  bonus bVariableCastrate,-5;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Copo_Card": {
+      "Id": 300455,
+      "AegisName": "Copo_Card",
+      "Name": "Copo Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus2 bAddSize,Size_Small,15+5*(.@r/4);\nbonus2 bMagicAddSize,Size_Small,15+5*(.@r/4);\nif (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_WEAPONLEVEL)==5) {\n   bonus2 bAddSize,Size_Medium,12+4*(.@r/3);\n   bonus2 bMagicAddSize,Size_Medium,12+4*(.@r/3);\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Icewind_Egg_Card": {
+      "Id": 300456,
+      "AegisName": "Icewind_Egg_Card",
+      "Name": "Icewind's Egg Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bDelayrate,-3;\nif (getrefine()>=10) {\n   bonus bDelayrate,-2;\n   if (getequiparmorlv()==2) {\n      bonus bDelayrate,-2;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Fake_Iwin_S_Card": {
+      "Id": 300461,
+      "AegisName": "Fake_Iwin_S_Card",
+      "Name": "Suspicious Iwin Soldier Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bShortAtkRate,5;\nbonus bBaseAtk,40;\nif (getrefine()>=10) {\n   bonus bShortAtkRate,5;\n   if (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_WEAPONLEVEL)==5) {\n      bonus bShortAtkRate,10;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Icebear_Card": {
+      "Id": 300470,
+      "AegisName": "Icebear_Card",
+      "Name": "Bear Bug Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bMagicAtkEle,Ele_Ghost,25;\nbonus2 bMagicAtkEle,Ele_Neutral,25;\nbonus2 bMagicAtkEle,Ele_Dark,25;\nif (readparam(bInt)>=90) {\n   bonus bUseSPrate,7;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Grey_Icewind_Card": {
+      "Id": 300457,
+      "AegisName": "Grey_Icewind_Card",
+      "Name": "Gray Icewind Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bVariableCastrate,-5;\nbonus bUseSPrate,7;\nbonus bAtkRate,5;\nif (getequiparmorlv()==2) {\n   bonus bVariableCastrate,-3;\n   bonus bPow,3;\n   bonus bCon,3;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Icewind_Card": {
+      "Id": 300458,
+      "AegisName": "Icewind_Card",
+      "Name": "Icewind Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bVariableCastrate,-5;\nbonus bUseSPrate,7;\nbonus bMatkRate,5;\nif (getequiparmorlv()==2) {\n   bonus bVariableCastrate,-3;\n   bonus bSpl,3;\n   bonus bCon,3;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
     }
   },
   "recoveryGroup": [

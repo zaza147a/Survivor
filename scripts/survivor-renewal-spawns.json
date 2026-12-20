@@ -12901,6 +12901,102 @@
           }
         ]
       }
+    },
+    "jor_back5": {
+      "maps": {
+        "jor_back5": [
+          {
+            "id": 21524,
+            "name": "閃亮海帶",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21984,
+            "name": "冰風白鷹的蛋",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21965,
+            "name": "可波",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21966,
+            "name": "暗灰冰風鷹",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21974,
+            "name": "可疑的白鷹訓練兵",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21975,
+            "name": "可疑的白鷹一兵",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21968,
+            "name": "時髦的可波",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000
+          }
+        ]
+      }
+    },
+    "jor_back6": {
+      "maps": {
+        "jor_back6": [
+          {
+            "id": 21524,
+            "name": "閃亮海帶",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21978,
+            "name": "可疑的白鷹操兵",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 23060,
+            "name": "可靠的可波",
+            "spawnType": "monster",
+            "count": 55,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21971,
+            "name": "熊蟲",
+            "spawnType": "monster",
+            "count": 75,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21967,
+            "name": "冰風鷹",
+            "spawnType": "monster",
+            "count": 100,
+            "respawnMinMs": 5000
+          }
+        ]
+      }
     }
   },
   "mapSources": {
@@ -14191,6 +14287,14 @@
     "ch1zero4": {
       "name": "零號細胞・亞克 Ark",
       "source": "https://www.divine-pride.net/database/map/ch1zero4"
+    },
+    "jor_back5": {
+      "name": "古代冰峽谷東部",
+      "source": "https://www.divine-pride.net/database/map/jor_back5"
+    },
+    "jor_back6": {
+      "name": "古代冰峽谷西部",
+      "source": "https://www.divine-pride.net/database/map/jor_back6"
     }
   }
 }

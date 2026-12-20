@@ -696,12 +696,16 @@ try{
        const root=document.createElement("div");
        root.id="qa-map-drops";root.style.cssText="position:fixed;right:0;bottom:0;z-index:100000;display:flex;background:#fff";
        const pool=document.createElement("div");pool.innerHTML=survivorDropIcons(ids);
-       const all=[...pool.children];
+       const all=[...pool.querySelectorAll("button[data-map-drop]")];
        for(const b of all){
          const tag=b.dataset.mapDrop,info=survivorDropInfo(+tag.slice(1),tag[0]==="c");
          if(!info.name||!info.lines.length||info.lines.some(t=>t.includes("其他效果依")))throw Error("no effect text "+tag);
        }
-       root.append(pool.querySelector(".stg-loot:not(.card)"),pool.querySelector(".card"));
+       for(const [id,name] of [[300455,"可波"],[300456,"冰風鷹蛋"],[300457,"暗灰冰風鷹"],[300458,"冰風鷹"],[300461,"可疑的白鷹士兵"],[300470,"熊蟲"],[300360,"閃亮海帶"]]){
+         const info=survivorDropInfo(id,true);
+         if(!pool.querySelector('[data-map-drop="c'+id+'"]')||!info.name.includes(name)||!info.lines.length)throw Error("missing canyon drop "+id+" "+info.name);
+       }
+       root.append(pool.querySelector(".stg-loot:not(.card)"),pool.querySelector('[data-map-drop="c300455"]'));
        document.body.append(root);
        return all.length;
      },
@@ -1392,6 +1396,13 @@ try{
      assert.equal(await p.locator("#solo-expedition-final").inputValue(),"raid_20994");
      assert.ok(await p.locator("#solo-expedition-final").isDisabled());
      await p.evaluate(()=>qa.captain());
+     await select.selectOption("all");
+     await search.fill("可波卡片");
+     assert.deepEqual((await results.evaluateAll(rows=>rows.map(row=>row.dataset.map))).sort(),["jor_back5","jor_back6"]);
+     for(const [map,shoe] of [["jor_back5",300457],["jor_back6",300458]]){
+       await p.locator('#stg-list [data-map="'+map+'"]').click({timeout:3000});
+       for(const id of [300455,shoe])assert.equal(await p.locator('#stg-detail [data-map-drop="c'+id+'"]').count(),1);
+     }
      await search.fill("不存在的魔物ZZ");
      assert.equal(await results.count(),0);
      assert.ok(await p.locator("#stg-go").isDisabled());
@@ -1405,6 +1416,7 @@ try{
      assert.ok((await results.evaluateAll(rows=>rows.map(row=>row.dataset.map))).includes(origin));
      await search.fill("mvp轉蛋");
      assert.equal(await results.count(),options.find(([k])=>k==="mvp")[1]);
+     const regularMvpMaps=await results.evaluateAll(rows=>rows.map(r=>r.dataset.map));
      const last=results.last();
      const mapId=await last.getAttribute("data-map");
      await last.click({timeout:3000});
@@ -1430,7 +1442,14 @@ try{
      await p.locator("#filter").selectOption({label:"Lv.1–20"},{timeout:3000});
      assert.equal(await p.locator("#results a").count(),options.find(([key])=>key==="allLv.1–20")[1]);
      await p.locator("#filter").selectOption({label:"有 MVP"});
-     assert.equal(await p.locator("#results a").count(),options.find(([key])=>key==="mvp")[1]);
+     // Wiki includes raid routes and hard maps, which have separate town guides.
+     const wikiMvp=await p.locator("#results a").evaluateAll(rows=>rows.map(a=>a.hash.split("/").pop()));
+     const routes=JSON.parse(readFileSync(new URL("./survivor-raids.json",import.meta.url))).routes;
+     const hard=Object.entries(JSON.parse(readFileSync(new URL("./survivor-areas.json",import.meta.url))))
+       .filter(([,a])=>a.hard&&a.reduction!==99).map(([id])=>id);
+     for(const route of routes)assert.ok(wikiMvp.includes("raid-"+route.sourceId));
+     const maps=wikiMvp.filter(k=>!k.startsWith("raid-")).map(k=>k.slice(k.indexOf("-")+1));
+     assert.deepEqual(maps.sort(),[...regularMvpMaps,...hard].sort());
      await p.goto("http://localhost/wiki.html#mobs/golden_thief_bug");
      await p.waitForFunction(()=>document.querySelector("#earned")?.textContent.includes("已含遠征倍率"),null,{timeout:3000});
      assert.match(await p.locator("article").innerText(),/MVP 轉蛋/);

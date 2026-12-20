@@ -82,17 +82,34 @@ test("stage selection trims source waves and a chosen MVP waits for 600 seconds"
 test("all imported spawn and drop references resolve against pinned data",()=>{
  assert.equal(spawns.sourceCommit,mobs.sourceCommit);assert.equal(mobs.sourceCommit,items.sourceCommit);
  const rows=Object.values(spawns.regions).flatMap(r=>Object.values(r.maps).flat());
- assert.equal(rows.length,1632);assert.equal(new Set(rows.map(x=>x.id)).size,747);
+ assert.equal(rows.length,1644);assert.equal(new Set(rows.map(x=>x.id)).size,758);
  for(const row of rows)assert.ok(mobs.monsters[row.id],String(row.id));
  let drops=0;
  for(const m of Object.values(mobs.monsters))for(const d of [...m.Drops,...m.MvpDrops]){
   assert.ok(items.items[d.Item],d.Item);assert.ok(Number.isFinite(d.Rate));drops++;
  }
- assert.equal(drops,5412);
+ assert.equal(drops,5423);
  const importedItems=Object.values(items.items);
  assert.equal(new Set(importedItems.map(row=>row.Id)).size,importedItems.length);
  assert.equal(items.items.Destroyer.SubType,"Grenade");
  assert.equal(Object.values(mobs.monsters).filter(m=>m.Modes.Mvp===true).length,114);
+});
+test("Canyon map weights and shared card drops follow the two spawn tables",()=>{
+ const sources={
+   jor_back5:[[21524,10,300360],[21984,10,300456],[21965,40,300455],[21966,60,300457],[21974,20,300461],[21975,20,300461],[21968,40,300455]],
+   jor_back6:[[21524,10,300360],[21978,20,300461],[23060,55,300455],[21971,75,300470],[21967,100,300458]]
+ };
+ for(const [map,expected] of Object.entries(sources)){
+   const rows=spawns.regions[map].maps[map];
+   assert.deepEqual(rows.map(({id,count})=>{
+     const mob=mobs.monsters[id];
+     assert.equal(mob.DamageTaken,100);
+     const cards=mob.Drops.filter(d=>items.items[d.Item].Type==="Card");
+     assert.equal(cards.length,1);
+     assert.equal(cards[0].Rate,1);
+     return [id,count,items.items[cards[0].Item].Id];
+   }),expected);
+ }
 });
 test("MVP pity is independent, resets on natural drops and guarantees exactly one card at 500",()=>{
  const bosses=Object.values(mobs.monsters).filter(m=>m.Modes.Mvp).map(m=>({id:m.Id,card:mvpCardId(m,items.items)}));
@@ -226,7 +243,7 @@ test("Quagmire modifies derived monster HIT and FLEE only while active",()=>{
 
 test("native monster mapping resolves only explicit original records",()=>{
  const {mapping}=load("./survivor-renewal-monster-map.json");
- assert.equal(Object.keys(mapping).length,728);
+ assert.equal(Object.keys(mapping).length,739);
  for(const id of Object.values(mapping))assert.ok(mobs.monsters[id]);
  assert.equal(renewalMonsterRecord({def:{id:"poring"}},mobs.monsters,mapping).Id,1002);
  assert.equal(renewalMonsterRecord({def:{id:"hornet"}},mobs.monsters,mapping).Id,1004);

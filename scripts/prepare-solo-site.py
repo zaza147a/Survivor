@@ -4277,7 +4277,7 @@ for (const [id, node] of Object.entries(Js)) {
         if entry["card"] is None or card in added_cards:
             continue  # Variants may drop the same card.
         added_cards.add(card)
-        asset_catalog["cards"][card] = {"name": entry["name"] + "卡片", "image": f"cards/{card}.png", "description": []}
+        asset_catalog["cards"][card] = {"name": entry.get("cardName",entry["name"] + "卡片"), "image": f"cards/{card}.png", "description": []}
     for row in sealed_meta:
         sealed_id,label,base=row["record"]["Id"],row["name"],str(row["base"])
         art = asset_catalog["cards"].get(base,asset_catalog["cards"]["4305"])["image"]

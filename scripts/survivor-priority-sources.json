@@ -4390,5 +4390,93 @@
     "name": "M.WL-0001",
     "card": null,
     "slot": null
+  },
+  {
+    "id": "ep19_shining_seaweed",
+    "mob": 21524,
+    "name": "閃亮海帶",
+    "card": 300360,
+    "slot": "headgear",
+    "cardName": "閃亮海帶卡片"
+  },
+  {
+    "id": "ep20_iceegg",
+    "mob": 21984,
+    "name": "冰風白鷹的蛋",
+    "card": 300456,
+    "slot": "headgear",
+    "cardName": "冰風鷹蛋卡片"
+  },
+  {
+    "id": "ep20_copo",
+    "mob": 21965,
+    "name": "可波",
+    "card": 300455,
+    "slot": "weapon",
+    "cardName": "可波卡片"
+  },
+  {
+    "id": "ep20_icewind1",
+    "mob": 21966,
+    "name": "暗灰冰風鷹",
+    "card": 300457,
+    "slot": "shoes",
+    "cardName": "暗灰冰風鷹卡片"
+  },
+  {
+    "id": "ep20_fake_iwin_sn",
+    "mob": 21974,
+    "name": "可疑的白鷹訓練兵",
+    "card": 300461,
+    "slot": "weapon",
+    "cardName": "可疑的白鷹士兵卡片"
+  },
+  {
+    "id": "ep20_fake_iwin_sy",
+    "mob": 21975,
+    "name": "可疑的白鷹一兵",
+    "card": 300461,
+    "slot": "weapon",
+    "cardName": "可疑的白鷹士兵卡片"
+  },
+  {
+    "id": "ep20_eggcopo",
+    "mob": 21968,
+    "name": "時髦的可波",
+    "card": 300455,
+    "slot": "weapon",
+    "cardName": "可波卡片"
+  },
+  {
+    "id": "ep20_fake_iwin_sr",
+    "mob": 21978,
+    "name": "可疑的白鷹操兵",
+    "card": 300461,
+    "slot": "weapon",
+    "cardName": "可疑的白鷹士兵卡片"
+  },
+  {
+    "id": "ep20_armoerdcopo",
+    "mob": 23060,
+    "name": "可靠的可波",
+    "card": 300455,
+    "slot": "weapon",
+    "cardName": "可波卡片"
+  },
+  {
+    "id": "ep20_icebear",
+    "mob": 21971,
+    "name": "熊蟲",
+    "card": 300470,
+    "slot": "accessory",
+    "cardName": "熊蟲卡片"
+  },
+  {
+    "id": "ep20_icewind2",
+    "mob": 21967,
+    "name": "冰風鷹",
+    "card": 300458,
+    "slot": "shoes",
+    "cardName": "冰風鷹卡片"
   }
 ]

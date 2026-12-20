@@ -557,5 +557,15 @@
     "name": "零號細胞・亞克 Ark",
     "hard": true,
     "reduction": 99
+  },
+  "jor_back5": {
+    "parent": "payon_cave",
+    "name": "古代冰峽谷東部",
+    "previewRegularDrops": true
+  },
+  "jor_back6": {
+    "parent": "payon_cave",
+    "name": "古代冰峽谷西部",
+    "previewRegularDrops": true
   }
 }

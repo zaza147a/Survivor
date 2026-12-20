@@ -319,6 +319,19 @@ export function capsuleGearEffects(character,equipped,traits){
     }
     const fifth=typeof survivorOriginalEquipment!=="undefined"&&survivorOriginalEquipment[id]?.WeaponLevel===5;
     for(const cid of cards??[])switch(cid){
+      case 300360:
+        atk(10,0);add(special,"patk",1);add(rates,"meleeDamage",3+at(9,2));add(extra,"cast",at(11,5));break;
+      case 300456:
+        delay(3+at(10,typeof survivorOriginalEquipment!=="undefined"&&survivorOriginalEquipment[id]?.ArmorLevel===2?4:2));
+        if(card(300455)&&once(cid))add(extra,"cast",5);
+        break;
+      case 300457:case 300458:{
+        const physical=cid===300457,second=typeof survivorOriginalEquipment!=="undefined"&&survivorOriginalEquipment[id]?.ArmorLevel===2;
+        add(rates,physical?"atkRate":"matkRate",5);add(extra,"cast",second?8:5);
+        if(second){add(traits,physical?"POW":"SPL",3);add(traits,"CON",3)}
+        if(card(300455)&&once(cid))group(physical?"damageSize":"magicDamageSize",10+3*x,"large");
+        break;
+      }
       case 300292:case 300295:pct(0,5);group("magicDamageRace",at(7,10)+at(9,7),cid===300292?"demon":"brute");break;
       case 300293:group("resistElement",15,"neutral");magic(3*r,"poison");break;
       case 300446:pct(5,0);

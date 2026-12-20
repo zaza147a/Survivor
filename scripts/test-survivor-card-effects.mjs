@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {renewalCardEffects,renewalCollectDamageRates,renewalEquipmentSkillDamageRate,renewalCollectAffinityRates,renewalWeaponKillHeal,renewalWeaponStatusHit} from "./survivor-renewal-stats.mjs";
 const read=name=>readFileSync(new URL(name,import.meta.url),"utf8");
-import {capsuleReaction} from "./survivor-capsule.mjs";
+import {capsuleGearEffects,capsuleReaction} from "./survivor-capsule.mjs";
 const items=Object.fromEntries(["survivor-renewal-drop-items.json","survivor-legacy-cards.json","survivor-raids.json"].flatMap(name=>Object.values(JSON.parse(read(name)).items)).map(v=>[v.Id,v]));
 for(const {record} of JSON.parse(read("survivor-sealed-active.json")))items[record.Id]=record;
 const effects=new Function("capsuleReaction","survivorOriginalEquipment","survivorSkillTree","inheritedSkills","survivorEnemyStatusImmune","renewalWeaponStatusHit",read("survivor-card-effects.js")+
@@ -13,6 +13,58 @@ function resolve(id,refine=0,c={},itemId=700008,other=[]){
   return effects.resolve(items[id],c,inst,[{inst,slot:"weapon"}]);
 }
 function flat(...args){return renewalCardEffects(resolve(...args)).effects}
+test("Copo cards use the host weapon tier and independent refine steps",()=>{
+  const normal=700008,fifth=999991;
+  items[fifth]={WeaponLevel:5};
+  try{
+    for(const [r,small,medium] of [[0,15,12],[3,15,16],[4,20,16],[11,25,24],[12,30,28]]){
+      for(const host of [normal,fifth]){
+        const a=renewalCollectAffinityRates([resolve(300455,r,{},host)]);
+        for(const key of ["damageSize","magicDamageSize"]){
+          assert.equal(a[key].small,small);
+          assert.equal(a[key].medium??0,host===fifth?medium:0);
+          assert.equal(a[key].large??0,0);
+        }
+        const soldier=resolve(300461,r,{},host);
+        assert.equal(renewalCardEffects(soldier).effects.baseAtk,40);
+        assert.equal(renewalCollectDamageRates([soldier]).meleeDamage,r<10?5:host===fifth?20:10);
+      }
+    }
+  }finally{delete items[fifth]}
+  const bear=renewalCollectAffinityRates([resolve(300470)]).magicAttackElement;
+  for(const k of ["dark","ghost","neutral"])assert.equal(bear[k],25);
+  const fallen=resolve(300471),a=renewalCollectAffinityRates([fallen]);
+  assert.equal(renewalCardEffects(fallen).effects.maxHpRate,-20);
+  for(const k of ["brute","demon"])assert.equal(a.damageRace[k],25);
+  for(const k of ["dark","water"])assert.equal(a.damageElement[k],25);
+});
+test("Copo sets activate once and use shoe refine, not weapon refine",()=>{
+  const gear=globalThis.survivorOriginalEquipment;
+  globalThis.survivorOriginalEquipment={1:{ArmorLevel:1},2:{ArmorLevel:2}};
+  try{
+    for(const itemId of [1,2])for(const refine of [8,9,10,11,12]){
+      const load=(cid,pair)=>{const traits={};return {traits,...capsuleGearEffects({},[{inst:{itemId,refine,cards:[cid]}},
+        {inst:{itemId:3,refine:17,cards:pair?[300455,300455]:[]}}],traits)}};
+      const seaweed=load(300360,false);
+      assert.equal(seaweed.extra.atk,10);assert.equal(seaweed.special.patk,1);
+      assert.equal(seaweed.rates.meleeDamage,refine>=9?5:3);
+      assert.equal(seaweed.extra.cast??0,refine>=11?5:0);
+      for(const pair of [true,false]){
+        const egg=load(300456,pair);
+        assert.equal(egg.extra.delay,refine<10?3:itemId===2?7:5);
+        assert.equal(egg.extra.cast??0,pair?5:0);
+        for(const id of [300457,300458]){
+          const fx=load(id,pair),phy=id===300457;
+          assert.equal(fx.rates[phy?"atkRate":"matkRate"],5);
+          assert.equal(fx.extra.cast,itemId===2?8:5);
+          for(const k of [phy?"POW":"SPL","CON"])assert.equal(fx.traits[k]??0,itemId===2?3:0);
+          for(const k of ["damageSize","magicDamageSize"])assert.equal(fx.affinity[k]?.large??0,
+            pair&&phy===(k==="damageSize")?10+3*Math.floor(refine/2):0);
+        }
+      }
+    }
+  }finally{if(gear===undefined)delete globalThis.survivorOriginalEquipment;else globalThis.survivorOriginalEquipment=gear}
+});
 function setup(ids,refine,c={}){
   const cardSpecial={},skills={delay:0};
   effects.configure(ids.map(i=>resolve(i,refine,c)),cardSpecial,skills,c);
