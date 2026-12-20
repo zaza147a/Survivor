@@ -2611,6 +2611,7 @@ verifyStartingCombatAndMonsterStats();
    const off=cast();
    assert.equal(off[1],false);
    assert.ok(on[2]>off[2]);
+   monster.Size="Small";
    g.auditBasicRoll=()=>.5;
    const [,normalCrit,normal]=strike(basic);
    assert.equal(normalCrit,false);
