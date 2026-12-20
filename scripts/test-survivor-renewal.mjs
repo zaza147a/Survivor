@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {gunzipSync} from "node:zlib";
 import {firstJobs,secondParents,initialJobProgress,skillPoints,canSwitchJob,switchJob,inheritedSkills} from "./survivor-ro-job-progress.mjs";
 import {createExpedition,stageAt,enemyMultiplier,createTimedSoloExpedition,prepareTrainingAssets,prepareExpeditionAssets} from "./survivor-expedition.mjs";
 import {rollRenewalDrops,mvpCardId,mvpCardMisses,settleMvpCards} from "./survivor-renewal-drops.mjs";
@@ -82,20 +83,41 @@ test("stage selection trims source waves and a chosen MVP waits for 600 seconds"
 test("all imported spawn and drop references resolve against pinned data",()=>{
  assert.equal(spawns.sourceCommit,mobs.sourceCommit);assert.equal(mobs.sourceCommit,items.sourceCommit);
  const rows=Object.values(spawns.regions).flatMap(r=>Object.values(r.maps).flat());
- assert.equal(rows.length,1644);assert.equal(new Set(rows.map(x=>x.id)).size,758);
+ assert.equal(rows.length,1662);assert.equal(new Set(rows.map(x=>x.id)).size,770);
  for(const row of rows)assert.ok(mobs.monsters[row.id],String(row.id));
  let drops=0;
  for(const m of Object.values(mobs.monsters))for(const d of [...m.Drops,...m.MvpDrops]){
   assert.ok(items.items[d.Item],d.Item);assert.ok(Number.isFinite(d.Rate));drops++;
  }
- assert.equal(drops,5423);
+ assert.equal(drops,5435);
  const importedItems=Object.values(items.items);
  assert.equal(new Set(importedItems.map(row=>row.Id)).size,importedItems.length);
  assert.equal(items.items.Destroyer.SubType,"Grenade");
  assert.equal(Object.values(mobs.monsters).filter(m=>m.Modes.Mvp===true).length,114);
 });
-test("Canyon map weights and shared card drops follow the two spawn tables",()=>{
+test("Sanctuary and pit horde tiles are reachable from the player spawn",()=>{
+ for(const code of ["jor_root1","jor_root2","jor_maze","jor_ab01"]){
+   const base="../client/assets/terrain/"+code+"/",scene=load(base+"scene.json");
+   const w=2*scene.width,h=2*scene.height,[x,y]=scene.start;
+   const mask=gunzipSync(readFileSync(new URL(base+"mesh.bin",import.meta.url))).subarray(-w*h);
+   const queue=[y*w+x];
+   assert.equal(mask[queue[0]],1,code);
+   mask[queue[0]]=0;
+   for(const i of queue){
+     for(const next of [i-w,i+w,i%w?i-1:-1,i%w===w-1?-1:i+1]){
+       if(mask[next]){mask[next]=0;queue.push(next)}
+     }
+   }
+   assert.equal(queue.length,scene.tiles,code);
+   assert.equal(mask.includes(1),false,code);
+ }
+});
+test("Canyon, sanctuary and pit map weights and shared card drops follow the two spawn tables",()=>{
  const sources={
+   jor_root1:[[21972,20,300460],[21973,10,300460],[21986,70,300463],[21985,80,300462],[21989,20,300465]],
+   jor_root2:[[21972,5,300460],[21973,15,300460],[21989,60,300465],[21987,40,300464],[21988,30,300459]],
+   jor_maze:[[21972,35,300460],[21973,35,300460],[21989,30,300465]],
+   jor_ab01:[[21540,70,300371],[21541,60,300372],[21538,70,300369],[21543,60,300373],[21600,10,300379]],
    jor_back5:[[21524,10,300360],[21984,10,300456],[21965,40,300455],[21966,60,300457],[21974,20,300461],[21975,20,300461],[21968,40,300455]],
    jor_back6:[[21524,10,300360],[21978,20,300461],[23060,55,300455],[21971,75,300470],[21967,100,300458]]
  };
@@ -243,7 +265,7 @@ test("Quagmire modifies derived monster HIT and FLEE only while active",()=>{
 
 test("native monster mapping resolves only explicit original records",()=>{
  const {mapping}=load("./survivor-renewal-monster-map.json");
- assert.equal(Object.keys(mapping).length,739);
+ assert.equal(Object.keys(mapping).length,751);
  for(const id of Object.values(mapping))assert.ok(mobs.monsters[id]);
  assert.equal(renewalMonsterRecord({def:{id:"poring"}},mobs.monsters,mapping).Id,1002);
  assert.equal(renewalMonsterRecord({def:{id:"hornet"}},mobs.monsters,mapping).Id,1004);

@@ -1397,6 +1397,18 @@ try{
      assert.ok(await p.locator("#solo-expedition-final").isDisabled());
      await p.evaluate(()=>qa.captain());
      await select.selectOption("all");
+     for(const [name,id,maps] of [
+       ["耶夢加得聖地守護者卡片",300465,["jor_maze","jor_root1","jor_root2"]],
+       ["被改造的高級蠕蟲卡片",300379,["jor_ab01"]]
+     ]){
+       await search.fill(name);
+       assert.deepEqual((await results.evaluateAll(rows=>rows.map(row=>row.dataset.map))).sort(),maps);
+       for(const map of maps){
+         await p.locator('#stg-list [data-map="'+map+'"]').click({timeout:3000});
+         const icon=p.locator('#stg-detail [data-map-drop="c'+id+'"]');
+         assert.equal(await icon.getAttribute("aria-label",{timeout:2500}),name);
+       }
+     }
      await search.fill("可波卡片");
      assert.deepEqual((await results.evaluateAll(rows=>rows.map(row=>row.dataset.map))).sort(),["jor_back5","jor_back6"]);
      for(const [map,shoe] of [["jor_back5",300457],["jor_back6",300458]]){

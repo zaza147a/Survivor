@@ -65,6 +65,45 @@ test("Copo sets activate once and use shoe refine, not weapon refine",()=>{
     }
   }finally{if(gear===undefined)delete globalThis.survivorOriginalEquipment;else globalThis.survivorOriginalEquipment=gear}
 });
+test("Sanctuary and pit shields preserve penalties, armor levels and refine boundaries",()=>{
+  const old=globalThis.survivorOriginalEquipment;
+  globalThis.survivorOriginalEquipment={1:{ArmorLevel:1},2:{ArmorLevel:2},5:{WeaponLevel:5}};
+  try{
+    const load=(itemId,refine,...cards)=>capsuleGearEffects({},[{inst:{itemId,refine,cards}}],{});
+    for(const r of [0,6,7,9,10,11,12,15]){
+      const g=load(1,r,300465);
+      assert.deepEqual([g.stats.str,g.stats.vit,g.stats.luk],[10,15,-25]);
+      assert.equal(g.affinity.resistSize.all,20);
+      assert.equal(g.flat.def??0,20*r);assert.equal(g.special.res??0,5*r);
+      for(const e of ["holy","dark","ghost","poison"])assert.equal(g.affinity.magicDamageElement[e],-25);
+      for(const e of ["water","wind","earth","fire"])assert.equal(g.affinity.damageElement?.[e]??0,r>=7?25:0);
+      for(const k of ["meleeDamage","rangedDamage"])assert.equal(g.rates[k]??0,r>=10?10:0);
+      for(const tier of [1,2]){
+        const f=load(tier,r,300379);
+        assert.equal(f.affinity.resistRace.all,15);
+        assert.equal(f.affinity.resistSize.all,r>=12?25:-25);
+        for(const k of ["res","mres"])assert.equal(f.special[k]??0,tier===2?50:0);
+      }
+    }
+    const b=load(1,0,300373);
+    assert.equal(b.flat.def,-30);assert.equal(b.special.res,15);
+    assert.deepEqual([b.affinity.resistElement.earth,b.affinity.resistRace.insect,b.affinity.resistSize.small],[15,15,15]);
+    assert.equal(load(1,10,300372).affinity.resistElement.neutral,15);
+    const lamp=load(1,10,300372,300369);
+    assert.equal(lamp.affinity.resistElement.neutral,20);assert.equal(lamp.affinity.magicAttackElement.ghost,30);
+    for(const [card,els] of [[300460,["neutral","dark","ghost"]],[300462,["fire","wind","earth"]],[300463,["water","poison","holy"]]]){
+      for(const tier of [1,5])for(const r of [9,10]){
+        const n=r<10?5:tier===5?20:10;
+        const fx=load(tier,r,card,card,300459);
+        assert.equal(fx.extra.matk,80);
+        for(const el of els)assert.equal(fx.affinity.magicAttackElement[el],2*n+15);
+      }
+    }
+    const bishop=load(1,0,300459,300461,300466);
+    assert.deepEqual([bishop.special.patk,bishop.special.smatk,bishop.extra.cast],[2,2,3]);
+    assert.equal(bishop.rates.meleeDamage,15);assert.equal(bishop.rates.rangedDamage,15);
+  }finally{if(old===undefined)delete globalThis.survivorOriginalEquipment;else globalThis.survivorOriginalEquipment=old}
+});
 function setup(ids,refine,c={}){
   const cardSpecial={},skills={delay:0};
   effects.configure(ids.map(i=>resolve(i,refine,c)),cardSpecial,skills,c);

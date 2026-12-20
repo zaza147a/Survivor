@@ -42791,6 +42791,206 @@
       "source": "item_db_etc.yml",
       "npcSell": 0,
       "category": "card"
+    },
+    "Discarded_P_R_Card": {
+      "Id": 300369,
+      "AegisName": "Discarded_P_R_Card",
+      "Name": "Wasted Primitive Rgan Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bMagicAtkEle,Ele_Dark,35;\nbonus bUseSPrate,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Cave_Calmaring_Card": {
+      "Id": 300371,
+      "AegisName": "Cave_Calmaring_Card",
+      "Name": "Cave Calmaring Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bMagicAtkEle,Ele_Poison,35;\nbonus bUseSPrate,10;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Cave_Un_Flower_Card": {
+      "Id": 300372,
+      "AegisName": "Cave_Un_Flower_Card",
+      "Name": "Cave Flower Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bSubEle,Ele_Neutral,15;\nbonus2 bMagicAtkEle,Ele_Ghost,3*getrefine();\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "B_Hallucigenia_Card": {
+      "Id": 300373,
+      "AegisName": "B_Hallucigenia_Card",
+      "Name": "Hallucigenia Baby Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bDef,-30;\nbonus bRes,15;\nbonus2 bSubEle,Ele_Earth,15;\nbonus2 bSubRace,RC_Insect,15;\nbonus2 bSubSize,Size_Small,15;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "R_Superior_Rgan_Card": {
+      "Id": 300379,
+      "AegisName": "R_Superior_Rgan_Card",
+      "Name": "Modified Advanced Rgan Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bSubRace,RC_All,15;\nbonus2 bSubRace,RC_Player_Human,-15;\nbonus2 bSubRace,RC_Player_Doram,-15;\n.@rate = (getrefine() < 12) ? -25 : 25;\nbonus2 bSubSize,Size_All,.@rate;\nif (getequiparmorlv() == 2) {\n  bonus bRes,50;\n  bonus bMRes,50;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "E_Rgan_Healer_Card": {
+      "Id": 300459,
+      "AegisName": "E_Rgan_Healer_Card",
+      "Name": "Jormungandr Church Bishop Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bPAtk,2;\nbonus bSMatk,2;\nbonus bVariableCastrate,-3;\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "E_Rgan_Warlock_Card": {
+      "Id": 300464,
+      "AegisName": "E_Rgan_Warlock_Card",
+      "Name": "Jormungandr Church Shaman Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bMagicAtkEle,Ele_Poison,25;\nbonus2 bMagicAtkEle,Ele_Holy,25;\nbonus2 bMagicAtkEle,Ele_Water,25;\nif (readparam(bInt)>=90) {\n   bonus bUseSPrate,7;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "E_Rgan_Guardian_Card": {
+      "Id": 300465,
+      "AegisName": "E_Rgan_Guardian_Card",
+      "Name": "Jormungandr Sanctuary Guardian Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bStr,10;\nbonus bVit,15;\nbonus bLuk,-25;\nbonus2 bSubSize,Size_All,20;\nbonus2 bMagicAddEle,Ele_Poison,-25;\nbonus2 bMagicAddEle,Ele_Ghost,-25;\nbonus2 bMagicAddEle,Ele_Holy,-25;\nbonus2 bMagicAddEle,Ele_Dark,-25;\nbonus bDef,20*.@r;\nbonus bRes,5*.@r;\nif (.@r>=7) {\n   bonus2 bAddEle,Ele_Water,25;\n   bonus2 bAddEle,Ele_Wind,25;\n   bonus2 bAddEle,Ele_Earth,25;\n   bonus2 bAddEle,Ele_Fire,25;\n   if (.@r>=10) {\n      bonus bLongAtkRate,10;\n      bonus bShortAtkRate,10;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Jormun_Guardian_Card": {
+      "Id": 300460,
+      "AegisName": "Jormun_Guardian_Card",
+      "Name": "Jormungandr Guardian Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bMagicAtkEle,Ele_Ghost,5;\nbonus2 bMagicAtkEle,Ele_Neutral,5;\nbonus2 bMagicAtkEle,Ele_Dark,5;\nbonus bMatk,40;\nif (getrefine()>=10) {\n   bonus2 bMagicAtkEle,Ele_Ghost,5;\n   bonus2 bMagicAtkEle,Ele_Neutral,5;\n   bonus2 bMagicAtkEle,Ele_Dark,5;\n   if (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_WEAPONLEVEL)==5) {\n      bonus2 bMagicAtkEle,Ele_Ghost,10;\n      bonus2 bMagicAtkEle,Ele_Neutral,10;\n      bonus2 bMagicAtkEle,Ele_Dark,10;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "S_Rgan_Warlock_Card": {
+      "Id": 300462,
+      "AegisName": "S_Rgan_Warlock_Card",
+      "Name": "Superior Rgan Shaman Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bMagicAtkEle,Ele_Earth,5;\nbonus2 bMagicAtkEle,Ele_Fire,5;\nbonus2 bMagicAtkEle,Ele_Wind,5;\nbonus bMatk,40;\nif (getrefine()>=10) {\n   bonus2 bMagicAtkEle,Ele_Earth,5;\n   bonus2 bMagicAtkEle,Ele_Fire,5;\n   bonus2 bMagicAtkEle,Ele_Wind,5;\n   if (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_WEAPONLEVEL)==5) {\n      bonus2 bMagicAtkEle,Ele_Earth,10;\n      bonus2 bMagicAtkEle,Ele_Fire,10;\n      bonus2 bMagicAtkEle,Ele_Wind,10;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "S_Rgan_Healer_Card": {
+      "Id": 300463,
+      "AegisName": "S_Rgan_Healer_Card",
+      "Name": "Superior Rgan Healer Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bMagicAtkEle,Ele_Poison,5;\nbonus2 bMagicAtkEle,Ele_Holy,5;\nbonus2 bMagicAtkEle,Ele_Water,5;\nbonus bMatk,40;\nif (getrefine()>=10) {\n   bonus2 bMagicAtkEle,Ele_Poison,5;\n   bonus2 bMagicAtkEle,Ele_Holy,5;\n   bonus2 bMagicAtkEle,Ele_Water,5;\n   if (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_WEAPONLEVEL)==5) {\n      bonus2 bMagicAtkEle,Ele_Poison,10;\n      bonus2 bMagicAtkEle,Ele_Holy,10;\n      bonus2 bMagicAtkEle,Ele_Water,10;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
     }
   },
   "recoveryGroup": [

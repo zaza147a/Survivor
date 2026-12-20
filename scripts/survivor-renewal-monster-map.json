@@ -739,6 +739,18 @@
     "ep20_fake_iwin_sr": 21978,
     "ep20_armoerdcopo": 23060,
     "ep20_icebear": 21971,
-    "ep20_icewind2": 21967
+    "ep20_icewind2": 21967,
+    "ep20_jormunguard1": 21972,
+    "ep20_jormunguard2": 21973,
+    "ep20_rgan_healer": 21986,
+    "ep20_rgan_warlock": 21985,
+    "ep20_jorgan_guardian": 21989,
+    "ep20_jorgan_warlock": 21987,
+    "ep20_jorgan_healer": 21988,
+    "ep19_cave_calmaring": 21540,
+    "ep19_cave_flower": 21541,
+    "ep19_wasted_rgan_a": 21538,
+    "ep19_hallucigenia_baby": 21543,
+    "ep19_re_rgan_e": 21600
   }
 }

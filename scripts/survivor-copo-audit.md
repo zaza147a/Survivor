@@ -11,5 +11,9 @@
 | 300456、300461 | 依鎖定腳本，2 級防具或 5 級武器的額外加成包含在精煉 +10 判斷內。 |
 | 300360、300470 | 閃亮海帶保留 +9、+11 門檻，熊蟲依攻擊屬性。單人模式無技能 SP 消耗，飾品卡共用部位。 |
 | [300471](https://www.divine-pride.net/database/monster/21982) | 已開放，維持副本原掉落。最大 HP -20%，動物、惡魔、水、暗各 +25% 物傷。 |
-| [300465](https://www.divine-pride.net/database/monster/21989) | 待開。原出處 jor_root1、jor_root2、jor_maze。 |
-| [300379](https://www.divine-pride.net/database/monster/21600) | 待開。原出處 jor_ab01。 |
+| [300465](https://www.divine-pride.net/database/monster/21989) | 聖地地下 [1F](https://www.divine-pride.net/database/map/jor_root1)、[2F](https://www.divine-pride.net/database/map/jor_root2)、[蛇之迷宮](https://www.divine-pride.net/database/map/jor_maze) 權重 20、60、30。盾牌 +7、+10 分別啟用對象屬性與距離增傷。 |
+| [300379](https://www.divine-pride.net/database/monster/21600) | [廢棄坑洞 1F](https://www.divine-pride.net/database/map/jor_ab01) 權重 10。全種族抗性 +15%，全體型抗性在 +12 由 -25% 轉為 +25%。 |
+
+四張圖沿用上列鎖定版本和一般地圖規則。各圖 5、5、3、5 筆出沒紀錄，共 12 種魔物。兩種守衛共用 300460。12 種魔物皆無公開技能紀錄。21600 的圖鑑立繪與 21534 的 PNG 雜湊相同，使用本機 GRF 的 EP19_MD_RGAN_E 動作與圖檔，數值和掉落仍取 21600。
+
+教團主教卡片 300459 搭配 300460、300462、300463 各加對應三屬性魔法傷害 15%，搭配 300461、300466 分別加近、遠距離物理傷害 15%。同一組合只計一次。洞穴燈籠魚 300372 搭配廢棄的原始蠕蟲 300369 另加無屬性攻擊抗性 5%。

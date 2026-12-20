@@ -319,6 +319,32 @@ export function capsuleGearEffects(character,equipped,traits){
     }
     const fifth=typeof survivorOriginalEquipment!=="undefined"&&survivorOriginalEquipment[id]?.WeaponLevel===5;
     for(const cid of cards??[])switch(cid){
+      case 300372:
+        group("resistElement",15+(card(300369)&&once(cid)?5:0),"neutral");magic(3*r,"ghost");break;
+      case 300373:
+        add(flat,"def",-30);add(special,"res",15);group("resistElement",15,"earth");
+        group("resistRace",15,"insect");group("resistSize",15,"small");break;
+      case 300379:
+        group("resistRace",15);group("resistSize",r>=12?25:-25);
+        if(typeof survivorOriginalEquipment!=="undefined"&&survivorOriginalEquipment[id]?.ArmorLevel===2)resist(50);
+        break;
+      case 300465:
+        merge(stats,{str:10,vit:15,luk:-25});group("resistSize",20);
+        group("magicDamageElement",-25,"holy dark ghost poison");
+        add(flat,"def",20*r);add(special,"res",5*r);
+        if(r>=7)group("damageElement",25,"water wind earth fire");
+        phys(at(10,10));break;
+      case 300459:
+        power(2);add(extra,"cast",3);
+        if(once(cid)){
+          if(card(300461))add(rates,"meleeDamage",15);
+          if(card(300466))add(rates,"rangedDamage",15);
+        }
+        break;
+      case 300460:case 300462:case 300463:{
+        const elements=cid===300460?"neutral dark ghost":cid===300462?"fire wind earth":"water poison holy";
+        atk(0,40);magic(5+at(10,fifth?15:5)+(card(300459)&&once(cid)?15:0),elements);break;
+      }
       case 300360:
         atk(10,0);add(special,"patk",1);add(rates,"meleeDamage",3+at(9,2));add(extra,"cast",at(11,5));break;
       case 300456:

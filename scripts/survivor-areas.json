@@ -567,5 +567,25 @@
     "parent": "payon_cave",
     "name": "古代冰峽谷西部",
     "previewRegularDrops": true
+  },
+  "jor_root1": {
+    "parent": "payon_cave",
+    "name": "聖地地下1F",
+    "previewRegularDrops": true
+  },
+  "jor_root2": {
+    "parent": "payon_cave",
+    "name": "聖地地下2F",
+    "previewRegularDrops": true
+  },
+  "jor_maze": {
+    "parent": "payon_cave",
+    "name": "蛇之迷宮",
+    "previewRegularDrops": true
+  },
+  "jor_ab01": {
+    "parent": "payon_cave",
+    "name": "廢棄坑洞1F",
+    "previewRegularDrops": true
   }
 }

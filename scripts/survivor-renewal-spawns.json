@@ -12997,6 +12997,156 @@
           }
         ]
       }
+    },
+    "jor_root1": {
+      "maps": {
+        "jor_root1": [
+          {
+            "id": 21972,
+            "name": "耶夢加得守衛-P",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21973,
+            "name": "耶夢加得守衛-Y",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21986,
+            "name": "高級蠕蟲治癒師",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21985,
+            "name": "高級蠕蟲巫師",
+            "spawnType": "monster",
+            "count": 80,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21989,
+            "name": "耶夢加得聖地守護者",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 5000
+          }
+        ]
+      }
+    },
+    "jor_root2": {
+      "maps": {
+        "jor_root2": [
+          {
+            "id": 21972,
+            "name": "耶夢加得守衛-P",
+            "spawnType": "monster",
+            "count": 5,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21973,
+            "name": "耶夢加得守衛-Y",
+            "spawnType": "monster",
+            "count": 15,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21989,
+            "name": "耶夢加得聖地守護者",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21987,
+            "name": "耶夢加得教團巫師",
+            "spawnType": "monster",
+            "count": 40,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21988,
+            "name": "耶夢加得教團主教",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 5000
+          }
+        ]
+      }
+    },
+    "jor_maze": {
+      "maps": {
+        "jor_maze": [
+          {
+            "id": 21972,
+            "name": "耶夢加得守衛-P",
+            "spawnType": "monster",
+            "count": 35,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21973,
+            "name": "耶夢加得守衛-Y",
+            "spawnType": "monster",
+            "count": 35,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21989,
+            "name": "耶夢加得聖地守護者",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 5000
+          }
+        ]
+      }
+    },
+    "jor_ab01": {
+      "maps": {
+        "jor_ab01": [
+          {
+            "id": 21540,
+            "name": "洞穴克拉波利",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21541,
+            "name": "洞穴燈籠魚",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21538,
+            "name": "廢棄的原始蠕蟲",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21543,
+            "name": "小怪誕蟲",
+            "spawnType": "monster",
+            "count": 60,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 21600,
+            "name": "被改造的高級蠕蟲",
+            "spawnType": "monster",
+            "count": 10,
+            "respawnMinMs": 5000
+          }
+        ]
+      }
     }
   },
   "mapSources": {
@@ -14295,6 +14445,22 @@
     "jor_back6": {
       "name": "古代冰峽谷西部",
       "source": "https://www.divine-pride.net/database/map/jor_back6"
+    },
+    "jor_root1": {
+      "name": "聖地地下1F",
+      "source": "https://www.divine-pride.net/database/map/jor_root1"
+    },
+    "jor_root2": {
+      "name": "聖地地下2F",
+      "source": "https://www.divine-pride.net/database/map/jor_root2"
+    },
+    "jor_maze": {
+      "name": "蛇之迷宮",
+      "source": "https://www.divine-pride.net/database/map/jor_maze"
+    },
+    "jor_ab01": {
+      "name": "廢棄坑洞1F",
+      "source": "https://www.divine-pride.net/database/map/jor_ab01"
     }
   }
 }

@@ -77,6 +77,10 @@ function survivorResolveCard(card,c,host,equipped){
     case 300014:return result(flat("AtkRate",-15)+flat("MaxHPrate",40));
     case 300013:return result(flat("AtkRate",30)+flat("MaxHPrate",-15));
     case 300377:return result(flat("AtkRate",5)+flat("MatkRate",5));
+    case 300369:case 300371:return result(magic(id===300369?"Dark":"Poison",35));
+    case 300464:return result(["Water","Poison","Holy"].map(k=>magic(k,25)).join(""));
+    case 300372:case 300373:case 300379:case 300459:case 300460:
+    case 300462:case 300463:case 300465:return result(""); // capsuleGearEffects
     case 300455:{
       const size=(key,n)=>["AddSize","MagicAddSize"].map(b=>"bonus2 b"+b+",Size_"+key+","+n+";").join("");
       return result(size("Small",15+5*Math.floor(r/4))+

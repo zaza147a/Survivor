@@ -1630,6 +1630,28 @@ function verifyStartingCombatAndMonsterStats() {
       assert.deepEqual(snapshot(c).loadout.affinityRates,before);
     }
     console.log("COPO_EQUIP_OK");
+    for(const card of [300465,300379])for(const r of [9,10,11,12])for(const id of [460114,460115]){
+      const c=structuredClone(forms.find(x=>q.Ao({...x,level:275},q.Ae[id])));
+      const item=gear(id);item.refine=r;
+      Object.assign(c,{level:275,equipped:{},inventory:[item],cards:{[card]:1}});
+      q.X5(c,item.uid,"shield");assert.equal(c.equipped.shield,item.uid);
+      const before=snapshot(c).loadout;
+      assert.equal(q.vb(c,item.uid,0,card),null);
+      const after=snapshot(c).loadout;
+      const delta=(group,key)=>(after.affinityRates[group]?.[key]??0)-(before.affinityRates[group]?.[key]??0);
+      assert.equal(delta("resistSize","all"),card===300465?20:r>=12?25:-25);
+      if(card===300465){
+        assert.equal(delta("magicDamageElement","holy"),-25);
+        assert.equal(delta("damageElement","water"),25);
+        assert.equal(after.traits.res-before.traits.res,5*r);
+        for(const k of ["meleeDamage","rangedDamage"])assert.equal((after.damageRates[k]??0)-(before.damageRates[k]??0),r>=10?10:0);
+      }else{
+        assert.equal(delta("resistRace","all"),15);
+        for(const k of ["res","mres"])assert.equal(after.traits[k]-before.traits[k],q.survivorOriginalEquipment[id].ArmorLevel===2?50:0);
+      }
+      q.Xu(c,item.uid,0);assert.deepEqual(snapshot(c).loadout.affinityRates,before.affinityRates);
+    }
+    console.log("GUARDIAN_SHIELDS_OK");
     const regionalNotes=JSON.parse(readFileSync(new URL("./survivor-regional-gear.json",import.meta.url)));
     assert.equal(Object.keys(regionalNotes).length,61);
     for(const [id,note] of Object.entries(regionalNotes)){
@@ -4097,7 +4119,7 @@ function verifyIncomingHp(){
   }finally{
     for(const id of fixtures)delete q.survivorMonsterMapping[id];
   }
-  assert.equal(melee+ranged+passive,644);
+  assert.equal(melee+ranged+passive,656);
   assert.ok(melee>0&&ranged>0);
   console.log("ORDINARY_HP_OK",{melee,ranged,passive});
   game.survivorEnergyCoatUntil=0;
@@ -4310,7 +4332,7 @@ function verifyExpeditionFinales() {
       const row=wiki.maps[stage+"-"+map.id];
       const pool=new Set(map.monsters.filter(m=>m.weight>0&&!q.survivorWaveDef({script:{survivorSourcePlan:{sourceId:map.id}}},m.id).boss).map(m=>q.survivorMonsterMapping[m.id]));
       assert.ok(pool.size>=2,map.id+" needs two distinct positive-weight spawns");
-      if(["jor_tmple1","jor_tmple2","clock_01","jor_back3","jor_dun01","jor_dun02","jor_back4","jor_back5","jor_back6","jor_twice","jor_root3","mjo_wst01","tur_d03_i","tur_d04_i","abbey03","lhz_dun03","iz_d04_i"].includes(map.id)){
+      if(["jor_tmple1","jor_tmple2","clock_01","jor_back3","jor_dun01","jor_dun02","jor_back4","jor_back5","jor_back6","jor_root1","jor_root2","jor_maze","jor_ab01","jor_twice","jor_root3","mjo_wst01","tur_d03_i","tur_d04_i","abbey03","lhz_dun03","iz_d04_i"].includes(map.id)){
         const regular=new Set(map.monsters.filter(m=>m.weight>0&&!q.Xe[m.id].boss&&q.survivorMonsterCatalog[q.survivorMonsterMapping[m.id]].Class==="Normal").map(m=>q.survivorMonsterMapping[m.id]));
         assert.ok(regular.size>=2,map.id+" must have two distinct regular monsters");
       }

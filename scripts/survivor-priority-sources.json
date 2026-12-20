@@ -4478,5 +4478,101 @@
     "card": 300458,
     "slot": "shoes",
     "cardName": "冰風鷹卡片"
+  },
+  {
+    "id": "ep20_jormunguard1",
+    "mob": 21972,
+    "name": "耶夢加得守衛-P",
+    "card": 300460,
+    "slot": "weapon",
+    "cardName": "耶夢加得守衛卡片"
+  },
+  {
+    "id": "ep20_jormunguard2",
+    "mob": 21973,
+    "name": "耶夢加得守衛-Y",
+    "card": 300460,
+    "slot": "weapon",
+    "cardName": "耶夢加得守衛卡片"
+  },
+  {
+    "id": "ep20_rgan_healer",
+    "mob": 21986,
+    "name": "高級蠕蟲治癒師",
+    "card": 300463,
+    "slot": "weapon",
+    "cardName": "高級蠕蟲治療師卡片"
+  },
+  {
+    "id": "ep20_rgan_warlock",
+    "mob": 21985,
+    "name": "高級蠕蟲巫師",
+    "card": 300462,
+    "slot": "weapon",
+    "cardName": "高級蠕蟲巫師卡片"
+  },
+  {
+    "id": "ep20_jorgan_guardian",
+    "mob": 21989,
+    "name": "耶夢加得聖地守護者",
+    "card": 300465,
+    "slot": "shield",
+    "cardName": "耶夢加得聖地守護者卡片"
+  },
+  {
+    "id": "ep20_jorgan_warlock",
+    "mob": 21987,
+    "name": "耶夢加得教團巫師",
+    "card": 300464,
+    "slot": "accessory",
+    "cardName": "耶夢加得教團巫師卡片"
+  },
+  {
+    "id": "ep20_jorgan_healer",
+    "mob": 21988,
+    "name": "耶夢加得教團主教",
+    "card": 300459,
+    "slot": "headgear",
+    "cardName": "耶夢加得教團主教卡片"
+  },
+  {
+    "id": "ep19_cave_calmaring",
+    "mob": 21540,
+    "name": "洞穴克拉波利",
+    "card": 300371,
+    "slot": "accessory",
+    "cardName": "洞穴克拉波利卡片"
+  },
+  {
+    "id": "ep19_cave_flower",
+    "mob": 21541,
+    "name": "洞穴燈籠魚",
+    "card": 300372,
+    "slot": "garment",
+    "cardName": "洞穴燈籠魚卡片"
+  },
+  {
+    "id": "ep19_wasted_rgan_a",
+    "mob": 21538,
+    "name": "廢棄的原始蠕蟲",
+    "card": 300369,
+    "slot": "accessory",
+    "cardName": "廢棄的原始蠕蟲卡片"
+  },
+  {
+    "id": "ep19_hallucigenia_baby",
+    "mob": 21543,
+    "name": "小怪誕蟲",
+    "card": 300373,
+    "slot": "shield",
+    "cardName": "小怪誕蟲卡片"
+  },
+  {
+    "id": "ep19_re_rgan_e",
+    "mob": 21600,
+    "name": "被改造的高級蠕蟲",
+    "card": 300379,
+    "slot": "shield",
+    "cardName": "被改造的高級蠕蟲卡片"
   }
 ]
