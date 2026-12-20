@@ -426,7 +426,12 @@ function survivorChooseWaveMonster(game,pool){
     resistance = json.loads((ROOT / "scripts/survivor-resistance.json").read_text())
     for mid, mon in monster_catalog.items():
         if mon["Level"] >= 200:
-            mon.update(resistance[mid])
+            if mon.get("Modes", {}).get("Mvp") and mid not in resistance:
+                # Player-provided TW #21943, Lv.260. Only estimate missing MVP values.
+                delta = mon["Level"] - 260
+                mon.update(Res=900 + 10 * delta, Mres=712 + 8 * delta, ResistanceLinear=True)
+            else:
+                mon.update(resistance[mid])
     source = (
         'import {survivorNativeBoltFx,survivorNativeFrostFx,survivorNativeBlitzFx,survivorNativeTrapBlastFx} from "./soul_linker-JI7_ZzFw.js";\n'
         'import {isCapsuleEquipment,soloGridClear,soloChestPoint,soloBlockedAspects,bindSoloControls,bankSurplusZeny,redeemZenyToken,keepByAffix,saleStats,runZenyIncome,retryLootSnapshot,autoSellRunLoot,chooseSoloBuild,pickSoloBuild,soloAllowsSkill,soloChestAllowed,soloChestBans,soloSetChestBans,soloMovement,soloPriority,soloRules,pickSkillUpgrade} from "./survivor-solo-card-controls.mjs";\n'

@@ -36,13 +36,36 @@ test("tower precision, cycles and independent rewards",()=>{
     assert.equal(ctx.towerDamage(floor,1000000),expected);
     assert.equal(ctx.towerDamage(floor,0),0);
   }
-  const run={pool:Array.from({length:174},(_,i)=>i),deck:[]};
-  for(let n=0;n<5;n++)assert.equal(new Set(run.pool.map(()=>ctx.towerDraw(run,Math.random))).size,174);
+  const pool=Array.from({length:180},(_,i)=>i+1);
+  const boss=floor=>ctx.towerDraw({pool,cleared:floor-1});
+  for(let i=1;i<=180;i++)assert.equal(boss(i),i);
+  for(const [start,count] of [[100,81],[200,40],[300,20],[400,10],[500,5],[600,3],[700,2],[800,2],[10000,2]]){
+    const ids=Array.from({length:100},(_,i)=>boss(start+i));
+    assert.deepEqual([...new Set(ids)],pool.slice(-count));
+    for(let i=0;i<100;i++)assert.equal(boss(start+i),ids[i]);
+  }
   let w={cards:{7:1},mvpCapsules:2};
   for(let i=1;i<=1000;i++)w=ctx.towerCredit(w,ctx.towerReward("a",i,()=>i===1?.000999:.001));
   assert.equal(w.cards[7],2);
   assert.equal(w.mvpCapsules,102);
   assert.equal(ctx.towerReward("no_card",10,()=>0).card,null);
+});
+test("tower shares a download without unloading the next boss texture",async()=>{
+ const sheets=new Map(["a","b"].map(id=>[id,{url:"shared.webp",unload(){this.released=true}}]));
+ let requests=0;
+ const revoked=[],env=vm.createContext({re:{sheets},Xe:{a:{},b:{}},AbortSignal,
+   fetch:async()=>{requests++;return new Response("atlas")},
+   URL:{createObjectURL:file=>URL.createObjectURL(file),revokeObjectURL:url=>{revoked.push(url);URL.revokeObjectURL(url)}}
+ });
+ vm.runInContext(readFileSync(new URL("survivor-infinite-tower.js",import.meta.url),"utf8"),env);
+ const cache=[];
+ await env.towerPreload(["a","b"],cache,(n,total)=>assert.ok(n<=total));
+ try{
+   assert.equal(requests,1);
+   assert.notEqual(sheets.get("a").url,sheets.get("b").url);
+ }finally{env.towerRelease(cache)}
+ assert.equal(revoked.length,2);
+ for(const sheet of sheets.values())assert.ok(sheet.released&&sheet.url==="shared.webp");
 });
 test("tower only reports personal records",async()=>{
   let best=8,sent=0;

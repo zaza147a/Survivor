@@ -11,6 +11,12 @@
 
 ## Renewal 抗性
 
-- [rAthena db/re](https://github.com/rathena/rathena/blob/1c3305835acb7387463b9e1395c2b58082bc8a1b/db/re/mob_db.yml) 與 [Landgris enemylist](https://github.com/Landgris/ROCalculator/blob/b70700e2f44511e4e706db5311c4cf9095f78cf4/data/enemylist.json)。162 筆 Lv.200 以上紀錄含 35 筆 MVP。14 筆直接對應，148 筆借用同類別最接近等級資料，同等級優先同種族。Wiki 列出來源編號。
+- [rAthena db/re](https://github.com/rathena/rathena/blob/1c3305835acb7387463b9e1395c2b58082bc8a1b/db/re/mob_db.yml) 與 [Landgris enemylist](https://github.com/Landgris/ROCalculator/blob/b70700e2f44511e4e706db5311c4cf9095f78cf4/data/enemylist.json)。162 筆 Lv.200 以上紀錄含 35 筆 MVP。14 筆直接對應，119 筆非 MVP 借用相近等級資料，同等級優先同種族。6 隻有原始抗性的 MVP 保留原值。其餘 29 隻 MVP 依玩家提供的台服 #21943 截圖線性估算，Lv.260 的 RES 900、MRES 712，每級分別增減 10、8。Wiki 區分原值、借用與線性估算。
 - 使用既有 RO 計算機技能結算順序。各來源無視率合計上限 50%，剩餘抗性 R 向下取整。防禦後傷害乘以 (2000 + R) / (2000 + 5R) 後向下取整。沿用普通攻擊與特定技能豁免。DEF/MDEF 無視與抗性無視分開。
 - 驗收涵蓋 test-survivor-shadow.mjs、test-survivor-built-client.mjs 與 test-survivor-rebirth-browser.mjs 的 --shadow、--offline、--map-levels。
+
+## 無盡塔排程
+
+- 單人版固定每層首領。強度僅供排序，以 HP 乘上物理和魔法兩路平均的有效血量倍率，再乘 √(1 + Attack)。每一路取本作硬防與抗性傷害倍率的倒數，不計原地圖減傷、角色裝備、屬性及技能。分數相同時依魔物字串 ID 排序。
+- 現有 180 隻由弱至強排列。前 99 層依序取前 99 隻。自第 100、200、300、400、500、600、700 層起依序保留最強 81、40、20、10、5、3、2 隻。在各百層區段中從保留名單最弱者開始循環，因此同層一致，單層難度仍可能在循環時回落。700 層起兩隻交替。
+- 戰鬥預載與 Wiki 使用同一個樓層查詢。修改首領數值或增減首領後需重新檢查排序與 Wiki。

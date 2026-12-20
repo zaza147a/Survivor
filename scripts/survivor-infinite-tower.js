@@ -20,15 +20,26 @@ function towerPool(){
   for(const region of new Set(survivorRegionCandidates.map(row=>row.region)))
     for(const map of survivorReadyMaps(region))
       for(const row of sourceMapFinalCandidates(map))if(row.kind==="mvp")ids.add(row.id);
-  return [...ids];
+  // Ranking only. No map reduction, character bonuses or combat stats are changed.
+  const resistance=r=>(2000+5*r)/(2000+r);
+  const ranked=[...ids].map(id=>{
+    const m=survivorMonsterCatalog[survivorMonsterMapping[id]];
+    const d=m.Defense,md=m.MagicDefense;
+    const physical=(4000+10*d)/(4000+d)*resistance(m.Res??0);
+    const magic=(1000+10*md)/(1000+md)*resistance(m.Mres??0);
+    const score=m.Hp*(physical+magic)/2*Math.sqrt(1+m.Attack);
+    if(!Number.isFinite(score)||score<=0)throw Error("缺少無盡塔首領資料 "+id);
+    return {id,score};
+  });
+  return ranked.sort((a,b)=>a.score-b.score||(a.id<b.id?-1:a.id>b.id?1:0)).map(entry=>entry.id);
 }
-function towerDraw(run,rng=ge){
-  if(!run.deck.length)run.deck=run.pool.slice();
-  const i=Math.floor(rng()*run.deck.length);
-  const id=run.deck[i];
-  run.deck[i]=run.deck.at(-1);
-  run.deck.pop();
-  return id;
+function towerDraw(run,floor=run.cleared+1){
+  const pool=run.pool;
+  if(floor<100)return pool[(floor-1)%pool.length];
+  // Keep the strongest remaining ranks. Every player uses the same floor index.
+  const band=Math.floor(floor/100);
+  const count=Math.min(pool.length,[0,81,40,20,10,5,3][band]??2);
+  return pool[pool.length-count+floor%100%count];
 }
 function towerReward(id,cleared,rng=ge){
   const card=mvpCardId(survivorMonsterCatalog[survivorMonsterMapping[id]],survivorOriginalDropItems);
@@ -101,7 +112,7 @@ function towerClock(game){
   return Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
 }
 function towerInit(game,pool,credit){
-  const run=game.towerRun={mode:"hunt",floor:1,cleared:0,pool,deck:[],capsules:0,cards:[],credit};
+  const run=game.towerRun={mode:"hunt",floor:1,cleared:0,pool,capsules:0,cards:[],credit};
   game.script={...game.script,survivorExpeditionVersion:1,survivorSourcePlan:{monsters:[],final:{}}};
   game.spawnHold=true;
   game.spawn=()=>{};
@@ -220,7 +231,7 @@ function towerLobby(c){
   if(ce?.inParty()||(typeof survivorParty!=="undefined"&&survivorParty?.active()))return qe("無盡之塔","請先離開隊伍。",[{label:"確定"}]);
   const panel=towerPanel(),rank=coffeeElement("div"),client=towerClient();
   panel.append(coffeeElement("h3","無盡之塔 · 單人挑戰"),
-    coffeeElement("div","每次從 1 層開始。每層限時 2 分鐘，超時即失敗。擊殺後等待 5 秒遊戲時間，受倍速影響。若王圖仍在載入，會等到準備完成再出場。下一層首領出現後重新計時。每層隨機挑戰 1 隻 MVP，整輪打完才重新抽取。不疊加其他地圖或首領減傷。"),
+    coffeeElement("div","每次從 1 層開始。每層限時 2 分鐘，超時即失敗。擊殺後等待 5 秒遊戲時間，受倍速影響。若王圖仍在載入，會等到準備完成再出場。下一層首領出現後重新計時。每層 MVP 固定。第 100 層起保留最強 81 隻，第 200 層起保留 40 隻，之後每百層依序縮至 20、10、5、3、2 隻。可到 Wiki 的遊戲指南查詢各層首領。不疊加其他地圖或首領減傷。"),
     coffeeElement("p","可在選擇寶箱時勾選自動剋屬，套用至本次挑戰結束。"),
     coffeeElement("p","每 10 層提高減傷，超過 181 層仍持續增加。每多一位 9，增幅縮為原本的 1/10。"),
     coffeeElement("div",[1,11,91,181,191,271,281].map(n=>"第 "+n+" 層 "+towerReduction(n)).join("、")+"，依此類推。"),
@@ -339,9 +350,12 @@ async function towerPreload(pool,cache,progress){
           if(!response.ok)throw Error(String(response.status));
           const file=await response.blob();
           if(!file.size)throw Error("empty");
-          const local=URL.createObjectURL(file);
-          cache.push({url,group,local});
-          for(const sheet of group)sheet.url=local+"#tower.png";
+          // The loader unloads by URL. Share bytes, but isolate each sheet's cache key.
+          for(const sheet of group){
+            const local=URL.createObjectURL(file);
+            cache.push({url,sheet,local});
+            sheet.url=local+"#tower.png";
+          }
           return;
         }catch(err){
           if(attempt)throw Error("無法載入 MVP 素材："+group[0].id+"，請回主城重新入塔。");
@@ -350,15 +364,13 @@ async function towerPreload(pool,cache,progress){
     }));
     const failed=results.find(x=>x.status==="rejected");
     if(failed)throw failed.reason;
-    progress(cache.length,entries.length);
+    progress(Math.min(i+6,entries.length),entries.length);
   }
 }
 function towerRelease(cache){
-  for(const {url,group,local} of cache){
-    for(const sheet of group){
-      sheet.unload();
-      sheet.url=url;
-    }
+  for(const {url,sheet,local} of cache){
+    sheet.unload();
+    sheet.url=url;
     URL.revokeObjectURL(local);
   }
   cache.length=0;
@@ -431,8 +443,9 @@ async function towerEnter(character){
         throw Error("獎勵儲存失敗，請檢查瀏覽器儲存空間。");
     });
     await game.world3d.whenReady();
+    let nextFloor=1;
     const prepare=()=>{
-      const id=towerDraw(run),sheet=towerSheet(id);
+      const id=towerDraw(run,nextFloor++),sheet=towerSheet(id);
       return {id,sheet,ready:sheet.load().then(()=>sheet.loaded,()=>false)};
     };
     // Upload the incoming sheet during the break, not on the first attack.

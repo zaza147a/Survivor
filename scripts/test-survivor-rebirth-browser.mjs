@@ -108,7 +108,6 @@ async function capeProbe(){
   if(!path.startsWith(root+sep)||!existsSync(path))return route.abort();
   if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
   const src=readFileSync(path,"utf8")
-   .replace("function towerDraw(run,rng=ge){","let testSeed=78;function towerDraw(run,rng=()=>((testSeed=Math.imul(testSeed,1664525)+1013904223>>>0)/4294967296)){")
    .replace("const {id,sheet}=entry;","$& window.relay.decoded+=+sheet.loaded;window.relay.cold+=+(sheet.pixels>0);")
 
    .replace("if(anim)game.addFx(anim);return;", "if(anim){anim.capeKey=fx;game.addFx(anim)}return;")
@@ -278,10 +277,11 @@ async function capeProbe(){
    await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
    const hit=await p.evaluate(()=>{
      const g=towerGame(),r=g.towerRun,e=r.boss;
+     if(e.def.id!==r.pool[r.floor-1])throw Error("wrong fixed boss on floor "+r.floor);
      if(r.autoElement!==true)throw Error("tower automatic matchup lost");
      if(g.script.map!=="terrain/ecl_tdun03"||g.enemies.length!==1||g.bossBrains.size!==1)throw Error("tower arena isolation");
      g.god=true;
-     if(g.world3d.allBatches.some(b=>[...b.keys()].some(s=>g.world3d.towerRetired.has(s))))throw Error("stale tower texture");
+     if(g.world3d.allBatches.some(b=>[...b.keys()].some(s=>g.world3d.towerRetired.has(s))))throw Error("stale tower texture at "+r.floor+" "+e.def.id+" "+g.world3d.allBatches.flatMap(b=>[...b.keys()].filter(s=>g.world3d.towerRetired.has(s)).map(s=>[s.width,s.height,s.src?.slice(-80)])));
      if(r.deadline-g.time<100||r.deadline-g.time>120)throw Error("tower timer");
      e.hp=e.maxHp=10000000;
      g.damageEnemy(e,100000,{src:g.basicAttack,final:true,element:"neutral"});
@@ -1772,6 +1772,16 @@ try{
      await p.goto("http://localhost/wiki.html#mobs/golden_thief_bug");
      await p.waitForFunction(()=>document.querySelector("#earned")?.textContent.includes("已含遠征倍率"),null,{timeout:3000});
      assert.match(await p.locator("article").innerText(),/MVP 轉蛋/);
+     await p.goto("http://localhost/wiki.html#guide/tower");
+     await p.locator("article details summary").first().waitFor({timeout:3000});
+     const floors=await p.locator("article details p a").evaluateAll(as=>as.map(a=>a.hash.split("/").pop()));
+     assert.equal(floors.length,701);
+     assert.equal(floors[4],"orc_hero");
+     assert.equal(floors[147],"ch2_antirrhinum2");
+     assert.equal(floors[700],"guide_of_dead");
+     await p.goto("http://localhost/wiki.html#mobs/guide_of_dead");
+     await p.locator("article").getByText(/線性估算/).first().waitFor({timeout:3000});
+     assert.match(await p.locator("article").innerText(),/1050 \/ 832/);
      console.log("MAP_LEVEL_OK",size.width,options);
    }
    assert.deepEqual(errors,[]);

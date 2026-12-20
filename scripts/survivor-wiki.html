@@ -73,7 +73,7 @@ for(const r of db.routes){
 const labels={updates:'更新消息',maps:'地圖',mobs:'魔物',cards:'卡片',gear:'裝備',classes:'職業',skills:'技能',affinity:'屬性相剋',guide:'遊戲指南'};
 const elements=Object.keys(db.table[1]),el=k=>db.elements[k];
 db.affinity=Object.fromEntries([1,2,3,4].map(n=>[n,{name:'防禦屬性 Lv.'+n}]));
-db.guide={start:{name:'出發與進場配置'},card:{name:'插卡與拆卡'},battle:{name:'戰鬥與技能強化'},trade:{name:'Zeny、批次販售與精煉金屬'},save:{name:'保存進度'}};
+db.guide={tower:{name:'無盡之塔樓層表'},start:{name:'出發與進場配置'},card:{name:'插卡與拆卡'},battle:{name:'戰鬥與技能強化'},trade:{name:'Zeny、批次販售與精煉金屬'},save:{name:'保存進度'}};
 const query=$('#query'),filter=$('#filter'),results=$('#results'),page=$('article');
 const gearSource=$('#gear-source'),weaponType=$('#weapon-type');
 for(const name of new Set(Object.values(db.gear).map(r=>r.weaponType).filter(Boolean))){
@@ -128,7 +128,7 @@ function mobPage(r){
  return hero(r,'Lv.'+r.lv+' · '+r.en+' #'+r.num,r.size+' · '+r.race+' · '+elem(r))+
  (r.raidReduction?'<p>'+r.raidReduction+'</p>':'')+
  (r.provisionalStats?note((r.requiredCri==null?'':'CRI 需求 '+r.requiredCri+'。')+(r.num===22674||r.num>=22685&&r.num<=22705||r.num===22711?'攻擊、六圍、射程、經驗'+([22686,22697,22698,22705].includes(r.num)?'、血量、雙防與速度':r.num===22711?'、種族':''):r.num>=22395&&r.num<=22404?'武器攻擊、魔法攻擊及射程':r.num>=22313&&r.num<=22317?'攻擊、六圍、射程、經驗'+(r.num===22313?'':'、防禦與魔防'):'部分攻防、經驗與攻擊速度')+'待核實，暫參照魔物 #'+r.provisionalStats+'。'+(r.templateMob?'':'技能表待補，目前僅普攻。')+(r.num===22371?'血量約 5.7 億，待核實。':'')):'')+
- values([['基礎 HP',fmt(r.hp)],['普攻射程',r.attackRange?r.attackRange+' 公尺':'不普攻'],['普攻間隔',r.attackRange?r.attackDelay/1000+' 秒':'—'],['DEF',r.def],['MDEF',r.mdef],...(r.res?[['RES / MRES',r.res+' / '+r.mres],['抗性來源',r.donor===r.num?'原資料':'暫借魔物 #'+r.donor]]:[]),['原始 Base EXP',fmt(r.base)],['原始 Job EXP',fmt(r.job)]])+
+ values([['基礎 HP',fmt(r.hp)],['普攻射程',r.attackRange?r.attackRange+' 公尺':'不普攻'],['普攻間隔',r.attackRange?r.attackDelay/1000+' 秒':'—'],['DEF',r.def],['MDEF',r.mdef],...(r.res?[['RES / MRES',r.res+' / '+r.mres],['抗性來源',r.linear?'線性估算（參考 #21943，Lv.260 為 900／712，每級 +10／+8）':r.donor===r.num?'原資料':'暫借魔物 #'+r.donor]]:[]),['原始 Base EXP',fmt(r.base)],['原始 Job EXP',fmt(r.job)]])+
  '<p class="muted">遠征 Base、Job 經驗 ×'+db.expeditionExpRate+'。'+(r.raidReduction?'每場每擊敗 3 隻副本王獲得 1 顆 MVP 轉蛋。王卡無保底，可在副本引導員處以同副本任意 5 張換 1 張自選。':r.capsule?'每次擊敗必得 MVP 轉蛋 × 1，存入共用背包，可在主城 MVP 轉蛋機使用。':'')+'</p>'+
  '<div class="line"><label>角色 Base Lv. <input id="level" type="number" min="1" max="275" value="'+Math.min(275,r.lv)+'" style="width:80px"></label><b id="earned"></b></div>'+
  (r.templateMob===20891?note('目前套用不明生物的技能組，起手至少間隔 8 秒（含 3 秒預警），原版技能待核實。'):'')+
@@ -200,6 +200,17 @@ function chart(r){
  note('例如聖靈召喚是念屬性，對無屬性 Lv.'+id+' 目標的傷害倍率為 '+db.table[id].Ghost.Neutral+'%。');
 }
 function guide(r){
+ if(id==='tower'){
+   const bands=[1,100,200,300,400,500,600,700];
+   return hero(r,'Survivor','各層首領固定，所有玩家相同')+
+     '<p>依 HP、物理與魔法防禦、雙抗和攻擊力排序。每百層淘汰較弱的首領，從第 700 層起由最強兩隻交替出場。</p>'+
+     bands.map((start,i)=>{
+       const end=(bands[i+1]??702)-1;
+       const rows=db.tower.slice(start-1,end);
+       return '<details><summary>'+start+(start===700?' 層起':'–'+end+' 層')+' · '+new Set(rows).size+' 隻 MVP</summary>'+
+         rows.map((key,n)=>'<p>第 '+(start+n)+' 層　<a href="'+route('mobs',key)+'">'+esc(db.mobs[key].name)+'</a></p>').join('')+'</details>';
+     }).join('');
+ }
  const sections={
  start:['主城左側的副本引導員提供五條連戰路線和同副本王卡兌換。','找遠征隊長，可依主力等級每 20 級篩選地圖，或只看有 MVP 的地圖。主力等級按一般魔物刷新數量取加權中位數。選擇區域後按「出發」。指定來源地圖與終局首領，再按「進場配置」。','勾選攜帶的攻擊技能符合裝備條件時，進場即為局內 Lv.1，技能卡用於強化。準備技與自動輔助可在「輔助技能」勾選。','同一招可同時出現三張強化卡，優先提供不同強化，每次只選一張。可從「設定 → 自動選卡」調整每招的強化順位。優先看星標和指定的技能順位，接著比較各張卡在各自技能中的強化順位。數字越小越優先。'],
  card:['在普隆德拉打開「角色 → 裝備」，選擇已穿戴且有孔的裝備。','按「插卡」或空的 ◇，選孔位，再點選清單中相容的卡片。按「完成」離開。','要拆卡時，選已插卡的孔位並移除卡片。卡冊可以查看用途與持有數量。'],

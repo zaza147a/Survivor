@@ -1146,7 +1146,14 @@ for (const id of ["flaming_petals", "ro_nj_hyousensou"]) {
     const targets=new Map(Object.entries(q.survivorMonsterMapping).map(([id,num])=>[String(num),id]));
     const high=Object.entries(q.survivorMonsterCatalog).filter(([,m])=>m.Level>=200);
     assert.ok(high.some(([,m])=>m.Modes?.Mvp)&&high.some(([,m])=>!m.Modes?.Mvp));
-    for(const [num] of high){
+    const originalMvp={21301:[205,368],20934:[278,367],20928:[271,470],20943:[273,539],20893:[430,400],20892:[445,288]};
+    assert.equal(high.filter(([,m])=>m.ResistanceLinear).length,29);
+    for(const [num,m] of high){
+      if(m.Modes?.Mvp){
+        const expected=originalMvp[num]??[900+(m.Level-260)*10,712+(m.Level-260)*8];
+        assert.deepEqual([m.Res,m.Mres],expected,"MVP resistance "+num);
+        assert.equal(!!m.ResistanceLinear,!originalMvp[num]);
+      }else assert.ok(!m.ResistanceLinear&&m.ResistanceSource);
       const id=targets.get(num);
       assert.ok(id,"missing high level monster mapping "+num);
       const mon=q.survivorMonsterCatalog[num],target={def:{id},x:0,y:0};
@@ -3414,6 +3421,13 @@ function verifyRunPaceAndEnemySwings(){
    const items={},pool=q.towerPool(),seen=new Set();
    const expected=new Set([...Object.values(JSON.parse(readFileSync(new URL("./survivor-mvp-locations.json",import.meta.url)))).flat(),...q.survivorRaids.flatMap(r=>r.bosses)]);
    assert.deepEqual(new Set(pool),expected);
+   assert.deepEqual(q.towerPool(),pool);
+   assert.equal(pool[4],"orc_hero");
+   assert.equal(pool[147],"ch2_antirrhinum2");
+   for(const [start,n] of [[100,81],[200,40],[300,20],[400,10],[500,5],[600,3],[700,2],[1000,2]]){
+     const floors=Array.from({length:100},(_,i)=>q.towerDraw({pool,cleared:start+i-1}));
+     assert.deepEqual([...new Set(floors)],pool.slice(-n));
+   }
    let capsules=0,cards=0;
    const run=q.towerInit(trial,pool,award=>capsules+=award.capsules);
    for(const slot of ["potion","elixir","dish","blessing","deity"]){
@@ -3436,7 +3450,7 @@ function verifyRunPaceAndEnemySwings(){
    assert.equal(basic.history.filter(row=>row.aspect==="dmg").length,15+basic.history.slice(0,history).filter(row=>row.aspect==="dmg").length);
    for(let i=1;i<=pool.length;i++){
      const id=q.towerDraw(run);
-     assert.ok(!seen.has(id));seen.add(id);
+     assert.equal(id,pool[i-1]);assert.ok(!seen.has(id));seen.add(id);
      q.towerSpawn(trial,id);
      const e=run.boss;
      assert.equal(trial.enemies.length,1);
