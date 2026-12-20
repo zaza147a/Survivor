@@ -876,6 +876,7 @@ function survivorRenewalLoadout(character,meal){
   const upperRanks=character.upperJob?inheritedSkills(character,survivorHighTree(character)):undefined;
   const prizeFx=capsuleGearEffects({...character,traits:traitAllocation(character).values,capsuleRanks:upperRanks,capsuleShadow:upperRanks?.ro_sc_autoshadowspell,capsuleGarment2:equipped.some(({slot,inst})=>slot==="garment"&&survivorOriginalEquipment[inst.itemId]?.ArmorLevel===2)},equipped,growth.traits);
   shadowApply(character,Object.values(shadowGear(Pt(),character)),prizeFx);
+  costumeApply(costumeState(Pt(),character).stones,prizeFx,upperRanks??(survivorSkillTree.jobs[character.job]?inheritedSkills(character):{}));
   if(prizeFx.traits){growth.traits={...growth.traits};capsuleMerge(growth.traits,prizeFx.traits)}
   const traits=traitBonuses(character,growth.traits);
   capsuleMerge(traits,prizeFx.special);
@@ -3660,7 +3661,12 @@ try{
     source += "const frontierGear="+json.dumps(frontier,ensure_ascii=False)+";\n"
     source += "const shadowBook="+(capsule_dir / "survivor-shadow.json").read_text()+";\n"
     source += (capsule_dir / "survivor-shadow.mjs").read_text().split("\n",1)[1].replace("export function ", "function ").replace("export const ", "const ")
-    source = replace_once(source,'z=()=>{const I=["head_top"', 'shadowView={back:false,slot:"weapon"},z=()=>{if(shadowPanel(t,shadowView,z))return;const I=["head_top"')
+    source += '\nimport {costumeCatalog,costumeBytes} from "./soul_linker-JI7_ZzFw.js";\n'
+    source += "const costumeJobs="+(capsule_dir/"survivor-costume-stones.json").read_text(encoding="utf8")+";\n"
+    source += (capsule_dir/"survivor-wardrobe.mjs").read_text(encoding="utf8").replace("export function ","function ")
+    source = replace_once(source,'return iI(a,s,e)}const my=', 'return {...iI(a,s,e),wardrobe:costumeState(Pt(),a).outfit}}const my=')
+    source = replace_once(source,'const Wh=async I=>{const P=Qs(t,I),X=JSON.stringify(P);','const Wh=async (I,outfit)=>{const P=Qs(t,I);if(outfit)P.wardrobe=outfit;const X=JSON.stringify(P);')
+    source = replace_once(source,'z=()=>{const I=["head_top"' , 'shadowView={back:false,slot:"weapon"},z=()=>{if(shadowPanel(t,shadowView,z,outfit=>Wh(undefined,outfit)))return;const I=["head_top"')
     source += "const enchantDB="+(capsule_dir / "survivor-enchants.json").read_text()+";\n"
     source += (capsule_dir / "survivor-enchant.mjs").read_text().split("\n", 1)[1].replace("export function ", "function ")
     source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import {enchantApply,enchantCompatible} from "./survivor-enchant.mjs";','').replace('import frontierGear from "./survivor-frontier.json" with {type:"json"};','').replace('import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
@@ -3670,6 +3676,12 @@ try{
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
     source = replace_section(source, "function TP(t,e,a){", "function aJ(t,e,a,o){",
                              (ROOT / "scripts/survivor-weapon-art.js").read_text(encoding="utf8"))
+    source = replace_once(source,'"cartBack","shieldBack","body","head","hg0"','"cartBack","robeBack","shieldBack","body","head","robeFront","hg0"')
+    source = replace_once(source,'t.drawImage(d.sheet.canvas,c.x,c.y','t.drawImage(c.canvas??d.sheet.canvas,c.x,c.y')
+    source += (capsule_dir/"wardrobe-art.js").read_text(encoding="utf8")
+    source = replace_once(source,'return{body:c,head:u,weapon:m,shield:h,cart:p,','const robe=await costumeLayers(a.wardrobe,r,f).catch(console.warn);return{robe,body:c,head:u,weapon:m,shield:h,cart:p,')
+    source = replace_once(source,'return b&&f("shieldBack"','return mV.has(v)||f("robeBack",t.robe,!0),b&&f("shieldBack"')
+    source = replace_once(source,'f("head",t.head,!0),t.headgear','f("head",t.head,!0),mV.has(v)&&f("robeFront",t.robe,!0),t.headgear')
     source = replace_once(source,"n=o?(l=Lo[o])==null?void 0:l.wtype:void 0","n=o?af(o):void 0")
     source = replace_once(source,"dV(t,r,a.weapon,a.offhand)??TP(",
                           "dV(t,r,a.weapon,a.offhand)??dV(n?.weaponParents?.[t],r,a.weapon,a.offhand)??TP(")
@@ -4022,6 +4034,9 @@ for (const [id, node] of Object.entries(Js)) {
         #charpanel .grade-A{color:#824400;background:#fff0c5;border-color:#cf8b29}
         #charpanel .grade-B{color:#6534a2;background:#f4ebff;border-color:#ac83dc}
         #charpanel .grade-C{color:#13568d;background:#e5f3ff;border-color:#75aee0}
+        #cp-eq-list:has(.costume-grid){display:block}.costume-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(87px,1fr));gap:4px}.costume-tabs{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:4px 0}.costume-tabs input{width:80px;flex:1;min-width:0}.costume-tabs .ro-btn,.costume-grid .ro-btn{padding:5px;font-size:13px;overflow-wrap:anywhere;white-space:normal;min-width:0}.costume-grid .ro-btn span{display:block;height:29px}
+        .material-cost{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;background:#fff4cd;border:1px solid #d1a34c;border-left:4px solid #b97a14;color:#70420a;border-radius:7px;margin:5px 0;padding:6px 9px;font-size:14px;line-height:1.4;font-weight:700}
+        .material-cost img{width:26px;height:26px;object-fit:contain;image-rendering:pixelated}.material-cost span{margin-left:auto;white-space:nowrap}.material-cost.short{background:#fff0ef;color:#a01c1c;border-color:#ce4437}
         #smith-detail .enchant-slot{display:grid;gap:5px;margin:8px 0;padding:9px;border:1px solid #a7bdec;border-radius:9px;overflow-wrap:anywhere}#smith-detail .enchant-slot select{width:100%;min-width:0;max-width:100%}#smith-tabs{margin:8px 12px 0;width:auto;flex-wrap:wrap;flex-shrink:0}
         #smith-tabs button{flex:1;padding:6px 3px;white-space:nowrap}
         #smith-detail .smith-cost{cursor:default;grid-template-columns:28px minmax(0,1fr) auto}

@@ -1,12 +1,68 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import book from "./survivor-enchants.json" with {type:"json"};
-import {enchantChange,enchantOptions,enchantSlots,enchantText,enchantApply} from "./survivor-enchant.mjs";
+import {enchantChance,enchantChange,enchantOptions,enchantSlots,enchantText,enchantApply} from "./survivor-enchant.mjs";
 import {capsuleProcStats,capsuleUpgrade,capsuleGearEffects,capsuleResistance,capsuleTimeProc,capsuleLifeTick} from "./survivor-capsule.mjs";
 
+test("一般附魔各級機率、失敗僅扣材料",()=>{
+  for(const [max,expected] of [[1,[100]],[2,[100,50]],[4,[100,50,30,20]],[3,[100,50,30]],[5,[100,70,50,30,20]],[7,[100,100,70,70,50,30,20]],[10,[100,100,100,100,100,70,70,50,30,20]],[20,[...Array(10).fill(100),70,70,70,50,50,50,30,30,20,20]]])
+    assert.deepEqual(Array.from({length:max},(_,i)=>enchantChance(i+1,max)),expected);
+  const item={uid:"cloak",itemId:480312};
+  const [seed,fruit]=enchantSlots(item).map(slot=>slot[0]);
+  item.enchantments=[seed[5],fruit[10],null];
+  const w={inventory:[item],raidMaterials:{[fruit[0]]:3}};
+  const attempt=r=>enchantChange(w,"cloak",new Set(),1,fruit[11],()=>r);
+  assert.equal(enchantOptions(item,1)[0].chance,70);
+  assert.equal(attempt(.70).raidMaterials[fruit[0]],2);
+  const miss=attempt(.70);
+  assert.deepEqual(miss.inventory[0].enchantments,item.enchantments);
+  assert.equal(enchantOptions(miss.inventory[0],1)[0].attempt,2);
+  assert.equal(enchantChange(miss,"cloak",new Set(),1,fruit[11],()=>.99).inventory[0].enchantments[1],fruit[11]);
+  assert.equal(attempt(.699).inventory[0].enchantments[1],fruit[11]);
+});
+test("保底跨存檔獨立依裝備、槽、目標記錄，清除後不沿用",()=>{
+  const item={uid:"A",itemId:480312};
+  const [seed,fruit]=enchantSlots(item).map(slot=>slot[0]);
+  for(const [level,limit] of [[11,2],[14,2],[17,4],[20,5]]){
+    const mat=fruit[0];
+    let w={inventory:[{...item,enchantments:[seed[5],fruit[level-1],null]}],raidMaterials:{[mat]:20}};
+    const attempt=(i,id)=>w=JSON.parse(JSON.stringify(enchantChange(w,"A",new Set(),i,id,()=>.999)));
+    attempt(0,seed[6]);
+    for(let n=1;n<=limit;n++){
+      const option=enchantOptions(w.inventory[0],1)[0];
+      assert.equal(option.attempt,n);
+      assert.equal(option.limit,limit);
+      if(n===limit){
+        const cleared=enchantChange(w,"A",new Set(),1,null);
+        assert.equal(cleared.inventory[0].enchantFailures[1],undefined);
+        assert.equal(cleared.raidMaterials[mat],w.raidMaterials[mat]);
+      }
+      attempt(1,fruit[level]);
+      assert.equal(w.inventory[0].enchantments[1],fruit[n===limit?level:level-1]);
+      assert.equal(w.raidMaterials[mat],19-n);
+      assert.equal(enchantOptions(w.inventory[0],0)[0].attempt,2);
+    }
+    assert.equal(w.inventory[0].enchantFailures[1],undefined);
+  }
+});
+test("五件 LT 鎧甲各六條星團升階，宇宙創造星團合計 POW 和 CON",()=>{
+  for(const itemId of [450299,450357,450358,450385,450538]){
+    for(const [i,path] of enchantSlots({itemId})[2].entries()){
+      assert.deepEqual(path.slice(-2),[310676+3*i,315295+i]);
+      const item={itemId,enchantments:[null,null,path.at(-2)]};
+      assert.equal(enchantOptions(item,2)[0].chance,20);
+    }
+    const inst={itemId,enchantments:[null,null,315298],equipmentGrade:"A"};
+    const probe=CON=>enchantApply({traits:{POW:14,CON,CRT:15}},[{inst}],{});
+    assert.equal(probe(15).rates.meleeDamage,undefined);
+    assert.equal(probe(16).rates.meleeDamage,6);
+    assert.equal(probe(16).rates.rangedDamage,6);
+    assert.equal(probe(16).special.patk,9);
+  }
+});
 const gear={uid:"test",itemId:470441,refine:12,equipmentGrade:"A",cards:[4005],affixes:[{stat:"agi",value:5}],safe:true};
 const wallet={inventory:[gear],raidMaterials:{1000397:2,6671:1},zeny:70};
-const change=(w,index,id)=>enchantChange(w,"test",new Set(),index,id);
+const change=(w,index,id)=>enchantChange(w,"test",new Set(),index,id,()=>0);
 test("material, slot order, single step, clearing one slot and validation",()=>{
   assert.throws(()=>change(wallet,1,315289));
   assert.throws(()=>change(wallet,0,312439));
@@ -99,7 +155,7 @@ test("independent thresholds on every enchant ID at every grade",()=>{
           else if(condition==="min")times=Number(inst.refine>=step);
           else if(condition){
             times=0;
-            for(let j=step;j<=(condition==="refine"?inst.refine:traits[condition]);j+=step)times++;
+            for(let j=step;j<=(condition==="refine"?inst.refine:condition==="POW+CON"?traits.POW+traits.CON:traits[condition]);j+=step)times++;
           }
           if(times)expected[key]=(expected[key]??0)+n*times;
         }

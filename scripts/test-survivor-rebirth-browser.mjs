@@ -537,6 +537,9 @@ try{
  const serve=async route=>{
    const u=new URL(route.request().url()),path=resolve(root,"."+u.pathname);
    if(u.hostname!=="localhost"||!path.startsWith(root+sep)||!existsSync(path))return route.abort();
+   if(path.endsWith("soul_linker-JI7_ZzFw.js")&&process.argv.includes("--shadow")){
+     return route.fulfill({contentType:"text/javascript",body:readFileSync(path,"utf8")+"\nwindow.testActor=pV;"});
+   }
    if(!path.endsWith("main-B5fPZH1M.js"))return route.fulfill({path});
    const src=readFileSync(path,"utf8"),start=src.lastIndexOf("LV().catch("),end=src.indexOf(";export{",start);
    assert.ok(start>0&&end>start);
@@ -1015,6 +1018,46 @@ try{
        capsuleTown();
      },
      shadowOpen(){LG(id,{})},
+     outfit(){return costumeState(Pt(),st(id))},
+     costumeAudit(){
+       const c=st(id),w={raidMaterials:{1001253:4}},route=shadowRoute(c);
+       for(const slot of costumeHeads)costumeChange(w,c,route,slot,"攻擊石("+costumeSlots[slot]+")",true);
+       const data=costumeState(JSON.parse(JSON.stringify(w)),c),fx={};
+       costumeApply(data.stones,fx);
+       if(fx.rates.atkRate!==5||costumeState(w,{...c,id:"other"}).stones||costumeState(w,{...c,job:"merchant"}).stones)throw Error("costume persistence");
+       costumeChange(w,c,route,"head_top",null,true);
+       if(w.raidMaterials[1001253]!==1)throw Error("stone refunded");
+       const test={};
+       costumeApply({garment:"盧恩騎士石(披肩)",head_top:"騎士領主石(頭上)"},test);
+       if(test.extra.skills.RK_DRAGONBREATH!==20)throw Error("stone combo");
+       for(const [key,row] of costumeStones){
+         for(const [path,n,needs=[],rank,step=1] of row.effects){
+           const stones={[row.slot]:key},out={};
+           for(const req of needs)stones[costumeStones.get(req).slot]=req;
+           costumeApply(stones,out,{[rank]:step});
+           const value=path.split(".").reduce((a,k)=>a?.[k],out);
+           if(!Number.isFinite(value))throw Error("stone "+key+" "+path);
+         }
+       }
+       return costumeStones.size;
+     },
+     async fashionArt(){
+       const c=st(id),a=Qs(c);
+       const model=await Ta(Cn(c),c.look,a);
+       const actor=new window.testActor(model);
+       for(let dir=0;dir<8;dir++){
+         actor.dir=dir;
+         for(const name of ["idle","walk","attack","hurt","dead"]){
+           actor.play(name,true,true);
+           actor.update(100);
+         }
+       }
+       const large=await Ta(Cn(c),c.look,{...a,wardrobe:{head_top:"hat_kro_2308"}});
+       if(!large.headgear.some(h=>h.frames.every(f=>f.canvas?.height<=2048)))throw Error("large costume");
+       actor.setSheets(large);actor.update(100);
+       actor.destroy({children:true});
+       return [a.wardrobe,model.headgear.length,model.robe?.frames.length];
+     },
      shadowMaterialsTest(){
        const w=Pt();
        for(const k of Object.keys(survivorRaidMaterials))if(!shadowBook[k])w.raidMaterials[k]=5;
@@ -1081,10 +1124,17 @@ try{
        g.stats.ext.renewalLoadout.skillWeapons.cooldowns={};
        return [survivorIndependentCooldown(g,w),reduced,fx.extra.skills.RA_ARROWSTORM,fx.affinity.damageSize.all];
      },
+     armorPreview(){
+       const items=[450299,450357,450358,450385,450538].map(k=>({...Lh(k,1),owner:id,refine:12}));
+       const c={...survivorPreviewCharacter("rogue"),id,level:265,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{},inventory:items};
+       sd([c]);Yo({inventory:items,cards:{},materials:{},raidMaterials:{},zeny:123});
+       WU(id,()=>{});
+       return items.map(item=>[item.itemId,item.uid]);
+     },
      enchantPreview(){
        const item={...Lh(470441,1),owner:id,refine:12,cards:[4005],safe:true,equipmentGrade:"A"};
        const c={...survivorPreviewCharacter("rogue"),id,level:265,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"rogue",upperJob:"abyss_chaser",priorJobLevel:70,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{},inventory:[item]};
-       sd([c]);Yo({inventory:[item],cards:{},materials:{},raidMaterials:{1000397:2,6671:1},zeny:123});
+       sd([c]);Yo({inventory:[item],cards:{},materials:{},raidMaterials:{1000397:4,6671:1},zeny:123});
        WU(id,()=>{});
        return item.uid;
      },
@@ -1300,6 +1350,7 @@ try{
      await p.addStyleTag({content:"#splash{display:none!important}"});
      const click=sel=>p.locator(sel).first().click({timeout:3000});
      await p.evaluate(()=>qa.shadowInit());
+     console.log("COSTUME_STONES",await p.evaluate(()=>qa.costumeAudit()));
      await click('#mvp-machine [data-tab="other"]');
      for(const name of ["純淨聖潔手套","清澈光芒神盾","大師神盾"])await click('#mvp-machine button:has-text("'+name+'")');
      await click("#mvp-machine [data-close]");
@@ -1340,6 +1391,29 @@ try{
      }
      assert.equal(await p.locator('#cp-inventory [data-ore="1270095"]').count(),0);
      await p.screenshot({path:resolve(root,"..","materials-"+width+".png")});
+     await click('#charpanel [data-tab="equip"]');
+     await click("#shadow-flip");
+     if(!await p.locator("#cp-slots-left button:has-text('時裝')").count())await click("#shadow-flip");
+     await click("#cp-slots-left button:has-text('頭上')");
+     await click("[data-costume=hat_hans_18574]");
+     await click("#cp-eq-cmp button:has-text('穿戴')");
+     await click("#cp-eq-current button:has-text('附魔石')");
+     await click('[data-costume="攻擊石(頭上)"]');
+     await click("#cp-eq-cmp button:has-text('插入')");
+     await click("#cp-slots-left button:has-text('披肩')");
+     await click(".costume-grid button:first-child");
+     await click("#cp-eq-cmp button:has-text('穿戴')");
+     const [look,hats,robe]=await p.evaluate(()=>qa.fashionArt());
+     assert.ok(look.head_top&&look.garment&&hats&&robe);
+     await click("#cp-eq-current button:has-text('雙重石')");
+     await click('.costume-grid button:first-child');
+     await click("#cp-eq-cmp button:has-text('插入')");
+     await p.screenshot({path:resolve(root,"..","outfit-"+width+".png")});
+     await click("#cp-slots-left button:has-text('頭上')");
+     await click("#cp-eq-current button:has-text('卸下外觀')");
+     const worn=await p.evaluate(()=>qa.outfit());
+     assert.ok(worn.stones.double&&worn.stones.head_top&&!worn.outfit.head_top);
+     assert.equal((await p.evaluate(()=>qa.shadowResult()))[1][1001253],3);
      console.log("SHADOW_OK",width);
    }
  }else if(process.argv.includes("--enchant")){
@@ -1348,7 +1422,7 @@ try{
      await open();
      await p.addStyleTag({content:"#splash{display:none!important}"});
      const audit=await p.evaluate(()=>qa.enchantAudit());
-     assert.equal(audit[0],733);console.log("ENCHANT_LOADOUT",audit);
+     assert.equal(audit[0],739);console.log("ENCHANT_LOADOUT",audit);
      assert.deepEqual(await p.evaluate(()=>qa.enchantTiming()),[3.2,2,30,10]);
      const uid=await p.evaluate(()=>qa.enchantPreview());
      await p.locator('#smith-tabs [data-mode="enchant"]').click({timeout:3000});
@@ -1356,12 +1430,26 @@ try{
      const rows=p.locator("#smith-detail .enchant-slot");
      assert.equal(await rows.count(),2);
      assert.ok(await rows.nth(1).locator("button").isDisabled());
-     for(const [label,expected,left] of [["附魔",[312438,null],1],["升級",[312439,null],0],["清除附魔",[],0]]){
+     assert.match(await rows.first().innerText(),/參宿四靈魂 × 1/);
+     await p.screenshot({path:resolve(root,"..","enchant-cost-"+width+".png")});
+     await p.evaluate(()=>{window.originalRoll=Math.random;Math.random=()=>.99});
+     for(const [label,expected,left] of [["附魔",[312438,null],3],["升級",[312439,null],2],["升級",[312439,null],1],["升級",[312440,null],0],["清除附魔",[],0]]){
        await rows.first().getByText(label==="清除附魔"?"免費清除這一槽":label,{exact:true}).click({timeout:3000});
        await p.locator("#npc-options").getByText("確認"+label,{exact:true}).click({timeout:3000});
        assert.deepEqual(await p.evaluate(()=>qa.enchantResult()),[expected,12,true,4005,"A",123,left]);
+       if(left===1)assert.match(await rows.first().innerText(),/本次必成/);
+       if(!left)assert.match(await rows.first().innerText(),/尚缺 1/);
      }
-     console.log("ENCHANT_OK",width);
+     await p.evaluate(()=>{Math.random=window.originalRoll});
+     await open();
+     await p.addStyleTag({content:"#splash{display:none!important}"});
+     const armors=await p.evaluate(()=>qa.armorPreview());
+     await p.locator('#smith-tabs [data-mode="enchant"]').click({timeout:3000});
+     for(const [id,uid] of armors){
+       await p.locator('#smith-list [data-uid="'+uid+'"]').click({timeout:3000});
+       assert.deepEqual(await rows.evaluateAll(nodes=>nodes.map(n=>n.querySelectorAll("select option").length)),[12,6,6],String(id));
+     }
+     console.log("ENCHANT_OK",width,armors.length);
    }
  }else if(process.argv.includes("--bow-preview")){
    for(const width of [1280,390]){

@@ -17,15 +17,29 @@ export function enchantOptions(item,index){
   return (enchantSlots(item)[index]??[]).flatMap(([material,...ids])=>{
     if(old!=null&&!ids.includes(old))return [];
     const id=ids[old==null?0:ids.indexOf(old)+1];
-    return id?[{material,id,...enchantDB.items[id]}]:[];
+    const level=ids.indexOf(id)+1;
+    if(!id)return [];
+    const chance=enchantChance(level,ids.length),limit=Math.ceil(100/chance);
+    const record=item.enchantFailures?.[index];
+    const failed=record?.id===id&&Number.isSafeInteger(record.failed)?Math.max(0,Math.min(limit-1,record.failed)):0;
+    return [{material,id,...enchantDB.items[id],level,maxLevel:ids.length,chance,limit,attempt:failed+1}];
   });
 }
-export function enchantChange(wallet,uid,worn,index,id){
+export function enchantChance(level,max){
+  if(max===20)return level<=10?100:level<=13?70:level<=16?50:level<=18?30:20;
+  if(max===10)return level<=5?100:level<=7?70:level===8?50:level===9?30:20;
+  if(max===7)return [100,100,70,70,50,30,20][level-1];
+  if(max===5)return [100,70,50,30,20][level-1];
+  return Math.max(20,10*Math.floor(10/level));
+}
+export function enchantChange(wallet,uid,worn,index,id,rng=Math.random){
   const matches=wallet.inventory.filter(x=>x.uid===uid);
   const item=uid&&matches.length===1&&matches[0];
   if(!item||worn.has(uid)||!Number.isInteger(index)||!enchantSlots(item)[index])throw Error("請選擇已卸下的可附魔裝備");
   const current=enchantEntry(item,index);
-  const next={...wallet};
+  const next={...wallet},failures={...item.enchantFailures};
+  delete failures[index];
+  let applied=id;
   if(id===null){
     if(!current)throw Error("此槽沒有附魔");
   }else{
@@ -35,8 +49,14 @@ export function enchantChange(wallet,uid,worn,index,id){
     const stock=wallet.raidMaterials?.[option.material];
     if(!Number.isSafeInteger(stock)||stock<1)throw Error("副本材料不足");
     next.raidMaterials={...wallet.raidMaterials,[option.material]:stock-1};
+    if(option.attempt<option.limit&&rng()>=option.chance/100){
+      failures[index]={id,failed:option.attempt};
+      applied=item.enchantments[index];
+    }
   }
-  const updated={...item,enchantments:enchantSlots(item).map((_,j)=>j===index?id:item.enchantments?.[j]??null)};
+  const updated={...item,enchantments:enchantSlots(item).map((_,j)=>j===index?applied:item.enchantments?.[j]??null)};
+  if(Object.keys(failures).length)updated.enchantFailures=failures;
+  else delete updated.enchantFailures;
   if(!updated.enchantments.some(Boolean))delete updated.enchantments;
   next.inventory=wallet.inventory.map(x=>x===item?updated:x);
   return next;
@@ -52,7 +72,7 @@ export function enchantApply(character,equipped,result){
       for(const [key,value,minGrade=0,condition,step] of enchantEntry(inst,index)?.effects??[]){
         if(grade<minGrade)continue;
         const count=!condition?1:condition==="min"?Number(refine>=step):condition==="grade"?grade:
-          Math.floor((condition==="refine"?refine:character.traits?.[condition]??0)/step);
+          Math.floor((condition==="refine"?refine:condition.split("+").reduce((sum,k)=>sum+(character.traits?.[k]??0),0))/step);
         if(!count)continue;
         const path=key.split("."),last=path.pop();
         const obj=path.reduce((target,k)=>target[k]??={},result);

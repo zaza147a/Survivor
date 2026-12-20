@@ -201,9 +201,11 @@ function shadowInfo(x){
   return shadowItemIcon(x.id)+'<b>'+shadowLabel(x)+'</b> · Lv.'+o.level+'<br>'+(x.lines??[]).filter(Boolean).join(' · ')+'<br>'+o.description+
     (/SP|魔力礦石|擊退|霸體/.test(o.description)?'<br><small>本模式未套用 SP、耗石、霸體及防擊退效果。</small>':'');
 }
-function shadowPanel(c,view,render){
+function shadowPanel(c,view,render,preview){
+  if(view.preview){preview();view.preview=false}
+  view.version=(view.version??0)+1;
   const flip=Se("shadow-flip");
-  flip.textContent=view.back?"正面・一般裝備":"背面・影子裝備";
+  flip.textContent=view.back?"正面・一般裝備":"背面・影子與時裝";
   flip.onclick=()=>{view.back=!view.back;render()};
   if(!view.back)return false;
   const labels={head_top:"頭上",head_mid:"頭中",head_low:"頭下",garment:"披肩",acc1:"耳環",acc2:"墜子",weapon:"手套",shield:"神盾",armor:"鎧甲",shoes:"戰靴"};
@@ -213,13 +215,18 @@ function shadowPanel(c,view,render){
     const box=Se("cp-slots-"+side);box.replaceChildren();
     for(const key of slots){
       const x=gear[key],btn=document.createElement("button");
-      btn.disabled=key.startsWith("head")||key==="garment";
+      const fashion=key.startsWith("head")||key==="garment";
       btn.className="equip-slot"+(key===slot?" sel":"");
-      btn.innerHTML='<div class="ico">'+(x?shadowItemIcon(x.id):"◇")+'</div><div><span class="lbl">'+labels[key]+'</span><br>'+(x?"+"+x.r+" "+shadowBook[x.id].name.slice(2):btn.disabled?"時裝待開放":"未裝備")+'</div>';
-      btn.onclick=()=>{view.slot=key;render()};box.append(btn);
+      btn.innerHTML='<div class="ico">'+(x?shadowItemIcon(x.id):"◇")+'</div><div><span class="lbl">'+labels[key]+'</span><br>'+(x?"+"+x.r+" "+shadowBook[x.id].name.slice(2):fashion?"時裝":"未裝備")+'</div>';
+      if(fashion)costumeSlot(btn,c,key);
+      btn.onclick=()=>{view.slot=key;view.page=0;view.query="";view.tab="look";render()};box.append(btn);
     }
   }
   const cur=Se("cp-eq-current"),cmp=Se("cp-eq-cmp"),list=Se("cp-eq-list");
+  if(slot.startsWith("head")||slot==="garment"){
+    costumePanel(c,view,render,preview,cur,cmp,list,labels[slot]).catch(e=>{if(view.back&&view.slot===slot)cmp.textContent=e.message});
+    return true;
+  }
   const change=item=>{
     const next=Pt();
     try{shadowChange(next,c,slot,item);capsuleSave(next);render()}catch(e){cmp.textContent=e.message}
