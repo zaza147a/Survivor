@@ -11,6 +11,13 @@ import {appendFileSync, existsSync, readFileSync, unlinkSync, writeFileSync} fro
 import {resolve, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
+function paceCharacter(q,route,upperJob){
+ const job=route==="ninja_f"?"ninja":route;
+ const c=q.survivorPreviewCharacter(job);
+ c.look={...c.look,gender:route==="ninja_f"||job==="dancer"?"f":"m"};
+ const advanced=!!secondParents[job]&&job!=="star_gladiator";
+ return {...c,job,advanced,emperor:job==="star_gladiator",rebirthJob:advanced?job:undefined,rebirths:advanced?1:0,upperJob};
+}
 const output = pathToFileURL(resolve(process.argv[2] ?? 'dist') + sep);
 for(const file of ["index.html","legal.html","wiki.html","build/survivor-solo-card-controls.mjs","build/survivor-cloud.mjs"]){
   const path=new URL(file,output);
@@ -1345,7 +1352,7 @@ for(const art of ["sealed-icon.png","sealed-back.png"])assert.ok(existsSync(new 
     c.look.gender=gender;
     const before=q.Cn(c),job=q.Ju(c),baseline=q.K5(c);
     const ids=q.survivorCostumes(gender).flatMap(([,rows])=>rows.map(([id])=>id));
-    assert.equal(new Set(ids).size,49);
+    assert.equal(new Set(ids).size,gender==="f"?57:54);
     for(const id of ids){
       c.look.costume=id;
       assert.equal(q.Cn(JSON.parse(JSON.stringify(c))),id);
@@ -1713,18 +1720,18 @@ function verifyStartingCombatAndMonsterStats() {
   {
     const starters=new Set([1101,1201,1301,1501,1601,1701,13101]);
     const forms=[...firstJobs,...Object.keys(secondParents)].map(form=>q.survivorPreviewCharacter(form));
-    for(const job of Object.keys(paceRoutes).filter(j=>j!=="star_gladiator"))
+    for(const job of Object.keys(paceRoutes).filter(j=>secondParents[j]&&j!=="star_gladiator"))
       forms.push({...q.survivorPreviewCharacter(job),advanced:true,rebirthJob:job,rebirths:1});
     for(const [job,tiers] of Object.entries(paceRoutes))for(const upperJob of tiers)
-      forms.push({...q.survivorPreviewCharacter(job),advanced:job!=="star_gladiator",emperor:job==="star_gladiator",rebirthJob:job,rebirths:1,upperJob});
+      forms.push(paceCharacter(q,job,upperJob));
     let checked=0;
     for(const id of new Set([...equipmentSources.keys(),...starters])){
       if(missingEquipment.some(row=>row.id===id))continue;
       const def=q.Ae[id], minimum=starters.has(id)?1:q.survivorOriginalEquipment[id].EquipLevelMin??1;
       const wearer=forms.find(c=>q.Ao({...c,level:999},def));
       const original=q.survivorOriginalEquipment[id]??{};
-      const locked=original.WeaponLevel===5&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","Wizard","StarGladiator"].includes(job))||id===500007||original.Jobs?.Summoner&&Object.keys(original.Jobs).every(j=>["Summoner","Spirit_Handler"].includes(j))||original.Classes?.All_Third&&!original.Classes.Normal&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["All","Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","Wizard","StarGladiator"].includes(job));
-      if(locked||[1147,1925,1148,1690,1694,1972,2521,5119,5125].includes(id)){
+      const locked=original.WeaponLevel===5&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","Wizard","StarGladiator","BardDancer","SuperNovice","KagerouOboro"].includes(job))||original.Jobs?.Summoner&&Object.keys(original.Jobs).every(j=>["Summoner","Spirit_Handler"].includes(j))||original.Classes?.All_Third&&!original.Classes.Normal&&original.Jobs&&!Object.keys(original.Jobs).some(job=>["All","Knight","Crusader","Rogue","Assassin","Hunter","Alchemist","Monk","Wizard","StarGladiator","BardDancer","SuperNovice","KagerouOboro"].includes(job));
+      if(locked||original.SubType==="Musical"&&(original.Classes?.All_Third||original.Classes?.Fourth)||[1690,1694].includes(id)){
         assert.equal(wearer,undefined,"unavailable job bypass "+id);continue;
       }
       assert.ok(wearer,"No eligible class for "+id);
@@ -1836,15 +1843,43 @@ function verifyStartingCombatAndMonsterStats() {
     // Compare otherwise identical characters. Ignore item/card identifiers, which
     // change even when the effect is disabled. Event-only scripts have separate tests.
     const forms=[...firstJobs,...Object.keys(secondParents)].map(form=>q.survivorPreviewCharacter(form));
-    for(const job of Object.keys(paceRoutes).filter(j=>j!=="star_gladiator"))
+    for(const job of Object.keys(paceRoutes).filter(j=>secondParents[j]&&j!=="star_gladiator"))
       forms.push({...q.survivorPreviewCharacter(job),advanced:true,rebirthJob:job,rebirths:1});
     for(const [job,tiers] of Object.entries(paceRoutes))for(const upperJob of tiers)
-      forms.push({...q.survivorPreviewCharacter(job),advanced:job!=="star_gladiator",emperor:job==="star_gladiator",rebirthJob:job,rebirths:1,upperJob});
+      forms.push(paceCharacter(q,job,upperJob));
     const snapshot=character=>{
       const stats=q.K5(character);
       const {equipmentIds,cardIds,resolvedCards,mainWeapon,offhandWeapon,...loadout}=stats.ext.renewalLoadout;
       return structuredClone({loadout,stats:["str","agi","vit","int","dex","luk","atk","def","flee","maxHp","critChance"].map(k=>stats[k])});
     };
+    const expandedMine=JSON.parse(readFileSync(new URL("./survivor-mine-weapons.json",import.meta.url)));
+    for(const [job,ids] of Object.entries({
+      hyper_novice:[500007,500044,550055],trouvere:[1984,26200,26215,580005,580028,580034,700009],
+      shinkiro:[13313,13332,13346,28721,510050,510052,650019,650029],
+      shiranui:[13313,13332,13346,28721,510050,510052,650019,650029]
+    })){
+      for(const id of ids){
+        const c=structuredClone(forms.find(x=>x.upperJob===job));
+        Object.assign(c,{level:275,jobLevel:60,equipped:{},inventory:[]});
+        const w=gear(id);w.refine=12;c.inventory.push(w);
+        assert.ok(q.Ao(c,q.Ae[id]),job+" denied "+id);
+        q.X5(c,w.uid,"weapon");
+        assert.equal(c.equipped.weapon,w.uid,job+" equip "+id);
+        const fx=q.survivorRenewalLoadout(c).skillWeapons;
+        for(const [min,grade,type,target] of expandedMine[id]?.effects??[]){
+          if(min>12||grade||type!=="SkillAtk")continue;
+          assert.ok(fx.skills[target]>0,job+" "+id+" "+target);
+        }
+      }
+    }
+    for(const upperJob of ["kagerou","oboro","shinkiro","shiranui"]){
+      const c=structuredClone(forms.find(x=>x.upperJob===upperJob));
+      Object.assign(c,{level:200,jobLevel:50,equipped:{},inventory:[gear(1201,"main"),gear(1201,"off")]});
+      q.X5(c,"main","weapon");q.X5(c,"off","shield");
+      assert.equal(c.equipped.shield,"off",upperJob);
+      assert.equal(q.survivorRenewalLoadout(c).dualWield,true);
+    }
+    console.log("EXPANDED_EQUIP_OK");
     // Equip through the client so grade checks, set bonuses and removal use real slots.
     for(const shoeCard of [300457,300458]){
       const c=structuredClone(forms.find(x=>x.upperJob==="abyss_chaser"));
@@ -2016,6 +2051,7 @@ function verifyStartingCombatAndMonsterStats() {
         item.refine=def.refineable===false?0:12;
         Object.assign(character.stats,{str:100,agi:100,dex:100});
       }
+      if(id===26200){item.refine=9;character.roSkills={ro_wm_lesson:10}}
       character.level=275;character.equipped={};character.inventory=[item];
       function probe(){
         const snap=snapshot(character);
@@ -2192,7 +2228,9 @@ function verifyStartingCombatAndMonsterStats() {
       assert.equal(q.renewalEquipmentSkillDamageRate([item],key),rate);
       assert.equal(q.renewalEquipmentSkillDamageRate([item],"SM_BASH"),1);
     }
-    for(const id of [1396,1734,13161,13313,1369,13062,28510]){
+    assert.equal(q.renewalEquipmentSkillDamageRate([q.survivorOriginalEquipment[13313]],"KO_HUUMARANKA"),1.2);
+    conditional.add(13313);
+    for(const id of [1396,1734,13161,1369,13062,28510]){
       assert.match(regionalNotes[id],/^特殊效果未開放/);
       assert.ok(unchanged.includes(id));
       conditional.add(id);
@@ -2213,7 +2251,7 @@ function verifyStartingCombatAndMonsterStats() {
       conditional.add(id);
     }
     const excluded=new Set([...deferredCards,...conditional]);
-    assert.deepEqual(unchanged.filter(id=>!excluded.has(id)).sort((a,b)=>a-b),[1124,1168,1189,1230,1234,1285,1371,1387,1484,1630,1737,1918,2246,2250,2252,2607,4132,4338,5093,13017,13046,13047,15042,16001,16010,27160,500008]);
+    assert.deepEqual(unchanged.filter(id=>!excluded.has(id)).sort((a,b)=>a-b),[1124,1168,1189,1230,1234,1285,1371,1387,1484,1630,1737,1918,2246,2250,2252,2607,4132,4338,5093,5125,13017,13046,13047,15042,16001,16010,27160,500008]);
     console.log("Script snapshots:",scripts,"with observable changes:",scripts-unchanged.length);
     const sword=c.inventory.find(i=>i.itemId===1102);
     c.cards={4002:1,4005:1};
@@ -3127,11 +3165,15 @@ for(const [id,skill] of Object.entries(q.survivorRenewal)){
 for(const [job,tiers] of Object.entries(paceRoutes)){
  for(const upperJob of (job==="star_gladiator"?tiers:[undefined,...tiers])){
  for(const on of [false,true]){
- const c={...q.survivorPreviewCharacter(job),level:upperJob?200:99,jobLevel:1,rebirths:1,advanced:job!=="star_gladiator",rebirthJob:job,emperor:job==="star_gladiator",upperJob};
+ const c={...paceCharacter(q,job,upperJob),level:upperJob?200:99,jobLevel:1};
  c.stats.agi=77;
+ if(job==="dancer"&&upperJob){
+  const w={uid:"pace-whip",itemId:580005,quality:2,refine:0,cards:[]};
+  c.inventory=[w];c.equipped={};q.X5(c,w.uid,"weapon");assert.equal(c.equipped.weapon,w.uid);
+ }
  const load=q.yg(c);
  load.survivorAttackRanks={}; // Isolate the support channel from auto-equipped quest attacks.
- const ids=q.survivorHighData.jobs[c.emperor?"star_emperor":job].filter(r=>q.survivorAutomaticSupport(r.id)&&r.key!=="ST_FULLSTRIP");
+ const ids=(q.survivorHighData.jobs[c.emperor?"star_emperor":job]??[]).filter(r=>q.survivorAutomaticSupport(r.id)&&r.key!=="ST_FULLSTRIP");
  if(job==="wizard"){
   if(upperJob)ids.push(q.survivorRenewal.ro_wl_telekinesis_intense);
   if(upperJob==="arch_mage")ids.push(q.survivorRenewal.ro_ag_climax);
@@ -3144,6 +3186,13 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
  if(upperJob==="sura")ids.push(q.survivorRenewal.ro_sr_raisingdragon);
  if(upperJob==="inquisitor")ids.push(q.survivorRenewal.ro_iq_firm_faith);
  if(upperJob==="biolo")ids.push(q.survivorRenewal.ro_bo_researchreport);
+ const solo=upperJob==="trouvere"?["tr_pron_march","tr_musical_interlude","tr_jawaii_serenade","tr_mystic_symphony"]:
+  upperJob==="wanderer"?["wa_swing_dance","wa_symphony_of_lover","wa_moonlit_serenade","wm_dance_with_wug","wm_lerads_dew","wm_frigg_song"]:
+  upperJob==="hyper_novice"?["hn_rulebreak","hn_breakinglimit"]:[];
+ for(const key of solo){
+  const row=q.survivorRenewal["ro_"+key];
+  assert.ok(q.survivorAutomaticSupport(row.id),key);ids.push(row);
+ }
  if(on)load.survivorSupportRanks=Object.fromEntries(ids.map(r=>[r.id,r.max]));
  const game=new q.Is(app,q.Oc(c),{},{...load,survivorExpeditionVersion:1,survivorExpedition:{sourceId:"prt_fild08",finalId:"poring"}},events,"prontera");
  if(upperJob==="biolo")game.charExp=new q.Iw(c);
@@ -3174,7 +3223,10 @@ for(const [job,tiers] of Object.entries(paceRoutes)){
    assert.equal(game.survivorPermanentSkills.has("ro_bo_researchreport"),on,label);
    assert.equal(actions.filter(([id])=>id==="ro_bo_researchreport").length,0,label);
  }
- if(job==="monk"||job==="wizard")for(const row of ids)assert.equal(game.survivorPermanentSkills.has(row.id),on,row.id);
+ if(solo.length||job==="monk"||job==="wizard")for(const row of ids){
+   const blocked=["ro_wa_symphony_of_lover","ro_wa_moonlit_serenade","ro_wm_lerads_dew"].includes(row.id);
+   assert.equal(game.survivorPermanentSkills.has(row.id),on&&!blocked,row.id);
+ }
  assert.ok(times[0]<.05,label);
  assert.ok(actions.length>times.length||game.survivorPermanentSkills.size||!on||!ids.length,label);
  for(const id of game.survivorPermanentSkills){assert.ok(!actions.some(a=>a[0]===id),id);if(q.survivorRenewal[id].kind==="energyCoat")assert.equal(game.survivorEnergyCoatUntil,Infinity,id);
@@ -6443,8 +6495,14 @@ for(const [job,entry] of Object.entries(q.survivorSkillTree.jobs)){
 }
 const upperCatalog=JSON.parse(readFileSync(new URL("./survivor-upper.json",import.meta.url)));
 const upperIds=Object.values(upperCatalog).map(r=>r.id);
+if(process.env.SURVIVOR_EXPANDED_AUDIT){
+ const skills=Object.values(upperCatalog).filter(r=>r.expanded).map(({label,name,id,key,max,owners})=>({
+   label,name,id,key,max,owners,kind:q.survivorRenewal[id]?.kind
+ }));
+ writeFileSync(process.env.SURVIVOR_EXPANDED_AUDIT,JSON.stringify(skills,null,2));
+}
 const deferred=Object.values(JSON.parse(readFileSync(new URL("./survivor-deferred.json",import.meta.url))));
-assert.equal(new Set([...upperIds,...deferred.map(r=>r.id)]).size,310);
+assert.equal(new Set([...upperIds,...deferred.map(r=>r.id)]).size,432);
 for(const r of deferred)assert.equal(q.survivorRenewal[r.id],undefined);
 for(const {id,key,max} of Object.values(upperCatalog)){
   assert.equal(q.survivorRenewal[id]?.key,key);
@@ -6454,7 +6512,9 @@ for(const {id,key,max} of Object.values(upperCatalog)){
     assert.ok(!q.we[id].create&&!q.we[id].passive,id);
   }else assert.ok(q.we[id]?.create||q.we[id]?.passive,id);
 }
-assert.deepEqual([...results.keys(),...highIds,...q.survivorHighData.wizardPrereqs.map(r=>r.id),...q.survivorHighData.prerequisites.map(r=>r.id),...upperIds].sort(),Object.keys(q.survivorRenewal).sort());
+const existingIds=[...results.keys(),...highIds,...q.survivorHighData.wizardPrereqs.map(r=>r.id),...q.survivorHighData.prerequisites.map(r=>r.id)];
+assert.deepEqual(upperIds.filter(id=>existingIds.includes(id)).sort(),["ro_ch_soulcollect","ro_hw_magiccrasher","ro_mg_srecovery","ro_mo_absorbspirits","ro_wz_estimation"]);
+assert.deepEqual([...new Set([...existingIds,...upperIds])].sort(),Object.keys(q.survivorRenewal).sort());
 for(const [stage,errors] of [["configuration",failures],["attack",attackFailures],["support",supportFailures]]){
   for(const [job,id,message] of errors){
     const skill=results.get(id);

@@ -1,8 +1,10 @@
 import {validateSkillAllocation,effectiveSkillRanks,availableJobs,trySkillRank,planSkillRank} from "./survivor-ro-skill-tree.mjs";
 // Independent permanent job progress. Base experience remains on the character.
-export const firstJobs = Object.freeze(["swordsman","mage","archer","acolyte","thief","merchant","taekwon","ninja","gunslinger"]);
+export const firstJobs = Object.freeze(["swordsman","mage","archer","acolyte","thief","merchant","taekwon","ninja","gunslinger","super_novice"]);
 export const secondParents = Object.freeze({knight:"swordsman",crusader:"swordsman",wizard:"mage",sage:"mage",hunter:"archer",bard:"archer",dancer:"archer",priest:"acolyte",monk:"acolyte",assassin:"thief",rogue:"thief",blacksmith:"merchant",alchemist:"merchant",star_gladiator:"taekwon",soul_linker:"taekwon"});
 export const upperRoutes={
+  dancer:["wanderer","trouvere"],super_novice:["super_novice_e","hyper_novice"],
+  ninja:["kagerou","shinkiro"],ninja_f:["oboro","shiranui"],
   monk:["sura","inquisitor"],
   wizard:["warlock","arch_mage"],
   alchemist:["genetic","biolo"],
@@ -11,6 +13,8 @@ export const upperRoutes={
   rogue:["shadow_chaser","abyss_chaser"], star_gladiator:["star_emperor","sky_emperor"]
 };
 export const upperNames={
+  wanderer:"浪姬舞者",trouvere:"樂之舞靈",super_novice_e:"進階超級初學者",hyper_novice:"終極初學者",
+  kagerou:"影狼",shinkiro:"流浪忍者",oboro:"朧",shiranui:"疾風忍者",
   sura:"修羅",inquisitor:"聖裁者",
   warlock:"咒術士",arch_mage:"禁咒魔導士",
   genetic:"基因學者",biolo:"生命締造者",
@@ -18,12 +22,14 @@ export const upperNames={
   ranger:"遊俠",windhawk:"風鷹狩獵者",guillotine_cross:"十字斬首者",shadow_cross:"十字影武",
   shadow_chaser:"魅影追蹤者",abyss_chaser:"深淵追跡者",star_emperor:"拳皇",sky_emperor:"天帝"
 };
+function expansion(c){return !c.advanced&&(c.job==="super_novice"||c.job==="ninja")}
+function routeOf(c){return c.job==="ninja"&&c.look?.gender==="f"?"ninja_f":c.job}
 export function upperPromotion(c){
-  const route=upperRoutes[c.job];
-  if(!route||!(c.emperor&&c.job==="star_gladiator"||advancedActive(c)&&c.job===c.rebirthJob))return null;
+  const route=upperRoutes[routeOf(c)];
+  if(!route||!(expansion(c)||c.emperor&&c.job==="star_gladiator"||advancedActive(c)&&c.job===c.rebirthJob))return null;
   const current=c.upperJob??(c.emperor?"star_emperor":null);
   if(current&&current!==route[0])return null;
-  const [base,job,target]=current?[200,70,route[1]]:[99,70,route[0]];
+  const [base,job,target]=current?[200,70,route[1]]:[99,c.job==="super_novice"?99:70,route[0]];
   return {base,job,target,ready:c.level>=base&&c.jobLevel>=job};
 }
 export function promoteUpper(c,target){
@@ -35,8 +41,9 @@ export function promoteUpper(c,target){
 }
 export function canSwitchJob(job, progress={},advanced=false,gender) {
   if(job==="star_emperor")return !!progress.star_emperor;
-  if(firstJobs.includes(job)) return true;
+  if(firstJobs.includes(job)) return !advanced||Object.hasOwn(advancedNames,job);
   const parent=secondParents[job];
+  if(advanced&&job==="dancer"&&gender==="m")return false;
   if(!progress[job]&&(job==="bard"&&gender==="f"||job==="dancer"&&gender==="m"))return false;
   return !!parent && (progress[parent]?.level??0)>=(advanced?50:40);
 }
@@ -62,7 +69,7 @@ export function saveCurrentJob(character) {
   return {...old,[id]:{...previous,...copy,...(character.upperJob?{upperJob:character.upperJob,traits:{...character.traits},priorJobLevel:character.priorJobLevel}:{}),level:character.jobLevel??previous.level,exp:character.jobExp??0,skills:structuredClone(character.roSkills??previous.skills),stats:structuredClone(character.stats??previous.stats),equipment:structuredClone(character.equipped??previous.equipment)}};
 }
 export const advancedNames=Object.freeze({
-  acolyte:"進階服事",monk:"武術宗師",
+  dancer:"冷豔舞姬",acolyte:"進階服事",monk:"武術宗師",
   mage:"進階魔法師",wizard:"超魔導師",
   merchant:"進階商人",alchemist:"創造者",
   swordsman:"進階劍士",thief:"進階盜賊",archer:"進階弓箭手",
@@ -106,6 +113,7 @@ export function switchJob(character,target,advanced=false,route=character.rebirt
     [key]:{...progress,[target]:next},promotion:undefined,spec:undefined};
 }
 export function rebirth(character,target){
+  if(target==="dancer"&&character.look?.gender==="m")return null;
   if(!canRebirth(character)||!availableRebirths(character).includes(target))return null;
   if(target==="star_emperor"){
     const jobProgress=saveCurrentJob(character);
@@ -264,8 +272,8 @@ export function canRebirth(c){
 const traitBudgets=[7,10,13,16,19,26,29,32,35,38,45,48,51,54,57,64,67,70,73,76,83,86,89,92,95,102,105,108,111,114,121,124,127,130,133,140,143,146,149,152,159,162,165,168,171,178,181,184,187,190,197,200,203,206,209,216,219,222,225,228,235,238,241,244,247,254,257,260,263,266,273,276,279,282,285,292];
 export const traitKeys=["POW","STA","WIS","SPL","CON","CRT"];
 export function traitAllocation(c){
-  const route=upperRoutes[c.job];
-  const unlocked=route&&route[1]===c.upperJob&&(c.job==="star_gladiator"?c.emperor:advancedActive(c));
+  const route=upperRoutes[routeOf(c)];
+  const unlocked=route&&route[1]===c.upperJob&&(expansion(c)|| (c.job==="star_gladiator"?c.emperor:advancedActive(c)));
   const budget=unlocked?traitBudgets[c.level-200]??0:0;
   const values=Object.fromEntries(traitKeys.map(key=>[key,c.traits?.[key]??0]));
   const points=Object.values(values);
@@ -280,7 +288,7 @@ export function adjustTrait(c,key,delta){
   const value=Math.max(0,Math.min(110,values[key]+free,values[key]+delta));
   return value===values[key]?null:{...values,[key]:value};
 }
-const highStatJobs={mage:"mage_high",wizard:"high_wizard",acolyte:"acolyte_high",monk:"champion",merchant:"merchant_high",alchemist:"creator",swordsman:"swordman_high",archer:"archer_high",thief:"thief_high",
+const highStatJobs={dancer:"gypsy",mage:"mage_high",wizard:"high_wizard",acolyte:"acolyte_high",monk:"champion",merchant:"merchant_high",alchemist:"creator",swordsman:"swordman_high",archer:"archer_high",thief:"thief_high",
   knight:"lord_knight",hunter:"sniper",assassin:"assassin_cross",rogue:"stalker",crusader:"paladin"};
 export function renewalJobGrowth(c,table){
   const high=advancedActive(c);
@@ -304,17 +312,19 @@ export function traitBonuses(c,values=traitAllocation(c).values){
 
 // Keep equipment/native IDs unchanged. Each tier spends its own earned points.
 export function upperSkillTree(base,c,rows){
-  const route=c.emperor?"star_gladiator":c.rebirthJob;
-  const owner=c.emperor?"star_emperor":route;
-  if(!base.jobs[owner]||!(c.emperor||advancedActive(c)))return base;
+  const route=expansion(c)?routeOf(c):c.emperor?"star_gladiator":c.rebirthJob;
+  const owner=expansion(c)?c.job:c.emperor?"star_emperor":route;
+  if(!base.jobs[owner]||!(expansion(c)||c.emperor||advancedActive(c)))return base;
   const [third,fourth]=upperRoutes[route];
   const selected=c.upperJob??saveCurrentJob(c)[owner]?.upperJob;
   const allowed=new Set([route]);
+  if(advancedActive(c)&&route==="dancer")allowed.add("gypsy");
   if(selected===third||selected===fourth)allowed.add(third);
   if(selected===fourth)allowed.add(fourth);
-  const extra=Object.values(rows).filter(r=>r.key==="ALL_FULL_THROTTLE"?allowed.has(third)&&!c.emperor:allowed.has(r.owner))
-    .map(r=>r.key==="ALL_FULL_THROTTLE"?{...r,owner:third}:r);
-  const skills=[...base.jobs[owner].skills,...extra];
+  const extra=Object.values(rows).filter(r=>r.key==="ALL_FULL_THROTTLE"?allowed.has(third)&&!c.emperor&&!expansion(c):allowed.has(r.owner)||r.owners?.some(id=>allowed.has(id)))
+    .map(r=>r.key==="ALL_FULL_THROTTLE"?{...r,owner:third}:r.owners?{...r,owner:r.owners.find(id=>allowed.has(id))}:r);
+  const inherited=allowed.has("super_novice_e")?base.jobs[owner].advancedSkills??[]:[];
+  const skills=[...base.jobs[owner].skills,...inherited,...extra];
   return {...base,jobs:{...base.jobs,[owner]:{...base.jobs[owner],skills}}};
 }
 export function tierLevels(row,levels){

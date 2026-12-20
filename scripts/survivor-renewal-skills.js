@@ -377,6 +377,7 @@ function survivorSkillDetails(id, rank = 1) {
   if(skill?.upper)return survivorUpperDescription(skill,rank);
   if(skill?.advanced){
     if(skill.key==="ASC_EDP")return survivorHighText.ASC_EDP(rank);
+    if(id.startsWith("sn_"))return "僅作學習前置，目前未開放此功能";
     if(skill.kind==="highUtility")return "僅作學習前置。"+survivorHighPrerequisites[skill.key]+"。";
     const text=survivorHighText[skill.key](rank);
     if(!skill.ratio)return text;
@@ -717,10 +718,10 @@ function survivorRenewalStats(game, stats) {
   if(game.survivorPlayerStatuses?.curse>game.time)stats.luk=0;
 }
 
-function survivorDualHandDamage(right,left,rightRank,leftRank){
+function survivorDualHandDamage(right,left,rightRank,leftRank,ninja=false){
   const rank=n=>Math.max(0,Math.min(5,Math.floor(n||0)));
   const settle=(damage,rate)=>damage>0?Math.max(1,Math.trunc(damage*rate/100)):0;
-  return {right:settle(right,50+10*rank(rightRank)),left:settle(left,30+10*rank(leftRank))};
+  return {right:settle(right,(ninja?70:50)+10*rank(rightRank)),left:settle(left,(ninja?50:30)+10*rank(leftRank))};
 }
 function survivorBladeStopActive(game){
   const lock=game.survivorBladeStop;
@@ -4091,7 +4092,7 @@ function survivorFixedCastMs(game,skill,rank){
   const base=Math.max(0,survivorRenewalValue(skill.fixed,rank)-(cast?.fixedMs??0)-(sw?.skillFixedMs?.[skill.key]??0));
   const radius=skill.warlockCast?stats.ext?.upper?.radiusMastery??0:0;
   const radiusFactor=radius?1-(Math.floor(((stats.int??0)+upperLevel(game))/15)+5*radius)/100:1;
-  return base*Math.max(0,Math.min(cast?.fixedCastRate??1,1-(sw?.skillFixedRate?.[skill.key]??0)/100,radiusFactor));
+  return base*Math.max(0,Math.min(stats.ext?.upper?.wargDance?1-(20+10*stats.ext.upper.wargDance)/100:1,cast?.fixedCastRate??1,1-(sw?.skillFixedRate?.[skill.key]??0)/100,radiusFactor));
 }
 
 function survivorMultiTargetSkill(id,skill){return skill.target==="Attack"&&!skill.area&&!skill.field&&!skill.trap&&!Object.hasOwn(survivorKickStances,id)&&!["ro_am_spheremine","ro_as_splasher"].includes(id);}
@@ -4356,6 +4357,11 @@ function survivorDeadlyPoison(g,e,h,damage,random=ge){
 
 function survivorApplyRenewalDefinitions(registry) {
   for (const [id, skill] of Object.entries(survivorRenewal)) {
+    if(id.startsWith("sn_")&&skill.kind==="highUtility"){
+      registry[id]={id,name:skill.name,icon:skill.key.toLowerCase(),kind:"utility",maxLevel:skill.rank,
+        desc:()=>"僅作學習前置，目前未開放此功能"};
+      continue;
+    }
     const def = registry[id];
     if (!def) continue;
     if(id==="spear_quicken"||id==="fury"){
@@ -4459,7 +4465,7 @@ function survivorCombatCopyRank(character, id) {
 function survivorLearnedRanks(character,weaponType,shield,accept){
   const ranks={};
   if(!survivorSkillTree.jobs[character.job])return ranks;
-  const activeTree=character.advanced||character.emperor?survivorHighTree(character):survivorSkillTree;
+  const activeTree=character.advanced||character.emperor||character.upperJob?survivorHighTree(character):survivorSkillTree;
   const learned=inheritedSkills(character,activeTree);
   const copied=character.plagiarismSkill,rank=survivorCombatCopyRank(character,copied);
   if(rank)learned[copied]=rank;
@@ -4503,6 +4509,11 @@ function survivorEquipmentGrantedRanks(character,weaponType,shield,accept){
   const equipped=zo(character);
   const rows=equipped.flatMap(({inst})=>[survivorOriginalEquipment[inst.itemId],...(inst.cards??[]).map(id=>survivorOriginalCards[id])]);
   const grants=renewalCollectEquipmentSkills(rows).granted;
+  if(rows.some(r=>[480070,480471].includes(r?.Id)))grants.PA_GOSPEL=1;
+  if(rows.some(r=>[480149,480454].includes(r?.Id))&&rows.some(r=>r?.Id===4430))grants.MO_EXPLOSIONSPIRITS=Math.max(5,grants.MO_EXPLOSIONSPIRITS??0);
+  if(character.job==="super_novice"&&equipped.some(({inst})=>inst.itemId===500007&&inst.refine>=11)){
+    grants.KN_BOWLINGBASH=Math.max(grants.KN_BOWLINGBASH??0,character.roSkills?.sword_mastery??0);
+  }
   const ranks={};
   for(const [id,skill] of Object.entries(survivorRenewal)){
     const rank=grants[skill.key];
@@ -4541,12 +4552,34 @@ function survivorClimaxLevel(preferences,key,max){
   const selected=preferences?.climaxLevels?.[key];
   return Number.isInteger(selected)&&selected>=1?Math.min(max,selected):max;
 }
+// Renewal db/re/status.yml EndOnStart, pinned 1c330583. Only statuses on the
+// performer compete. Enemy debuffs do not cancel the player's songs.
+const survivorSongGroups=[
+ ["ro_ba_whistle","ro_ba_assassincross","ro_ba_poembragi","ro_ba_appleidun"],
+ ["ro_dc_humming","ro_dc_fortunekiss"],
+ ["ro_bd_richmankim","ro_bd_eternalchaos","drum_battlefield","ro_bd_ringnibelungen","lokis_veil","siegfried"],
+ ["ro_wa_swing_dance","ro_wa_symphony_of_lover","ro_wa_moonlit_serenade"],
+ ["ro_wm_dance_with_wug","ro_wm_lerads_dew"]
+];
+function survivorSongPeers(id){
+ return survivorSongGroups.find(group=>group.includes(id))??[];
+}
+function survivorResolveSongs(ranks){
+ const active={},blocked={};
+ for(const [id,n] of Object.entries(ranks)){
+  const other=survivorSongPeers(id).find(peer=>active[peer]>0);
+  if(other&&n>0)blocked[id]=other;
+  else active[id]=n;
+ }
+ return {active,blocked};
+}
 function survivorSupportSelection(character,ranks){
   const key=survivorSupportPreferenceKey(character);
   const preferences=typeof survivorUi!=="undefined"?survivorUi?.preferences:null;
   const disabled=new Set(preferences?.supportDisabled?.[key]??[]);
   const priority=preferences?.supportPriorities?.[key]??[];
-  return Object.fromEntries([...new Set([...priority,...Object.keys(ranks)])].filter(id=>Object.hasOwn(ranks,id)&&!disabled.has(id)).map(id=>[id,id==="ro_ag_climax"?survivorClimaxLevel(preferences,key,ranks[id]):ranks[id]]));
+  const selected=Object.fromEntries([...new Set([...priority,...Object.keys(ranks)])].filter(id=>Object.hasOwn(ranks,id)&&!disabled.has(id)).map(id=>[id,id==="ro_ag_climax"?survivorClimaxLevel(preferences,key,ranks[id]):ranks[id]]));
+  return survivorResolveSongs(selected).active;
 }
 function survivorPersistentBuff(id){
  const s=survivorRenewal[id];
@@ -4578,10 +4611,13 @@ function survivorEquipEntryAttacks(game){
   }
 }
 function survivorEquipLoadoutSupports(game){
-  const ranks={...game.loadout.survivorSupportRanks};
+  let ranks={...game.loadout.survivorSupportRanks};
   if(!game.loadout.survivorSupportRanks)for(const row of game.loadout.starts??[]){
     if(survivorAutomaticSupport(row.skill))ranks[row.skill]=Math.max(ranks[row.skill]??0,row.level??1);
   }
+  const resolved=survivorResolveSongs(ranks);
+  ranks=resolved.active;
+  if(Object.keys(resolved.blocked).length)game.loadout.survivorSupportRanks=ranks;
   game.survivorSelfSongs={};
   for(const id of survivorSelfSongs){const rank=Math.min(survivorRenewal[id].rank,Math.max(0,Math.floor(Number(ranks[id])||0)));if(rank){game.survivorSelfSongs[id]=rank;game.addBuff?.("ro_"+id,1,Infinity,id);}else game.buffs?.delete("ro_"+id);}
   game.survivorFusionCarried=Number(ranks.union)>0;

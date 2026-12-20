@@ -5,6 +5,8 @@ const survivorHighBodies = {
 };
 function survivorBody(c){
   if(c.upperJob)return c.upperJob;
+  if(c.job==="super_novice")return c.job;
+  if(c.job==="dancer"&&advancedActive(c))return "gypsy";
   if(c.emperor)return "star_emperor";
   if(advancedActive(c))return survivorHighBodies[c.job];
 }
@@ -105,12 +107,12 @@ function survivorShowArt(game,visual){
 
 // Appearance only. Bard and dancer share a body key selected by character sex.
 function survivorCostumes(gender){
-  const normal=id=>[id,La(_e(id),gender)];
-  const upper=tier=>Object.values(upperRoutes).map(route=>[route[tier],upperNames[route[tier]]]);
+  const normal=id=>[id,id==="super_novice"?"超級初學者":La(_e(id),gender)];
+  const upper=tier=>Object.values(upperRoutes).filter(pair=>re.manifest.characters.bodies[pair[tier]]?.[gender]).map(route=>[route[tier],upperNames[route[tier]]]);
   return [
     ["一轉與擴充",firstJobs.map(normal)],
     ["二轉",Object.keys(secondParents).filter(id=>id!==(gender==="f"?"bard":"dancer")).map(normal)],
-    ["進階二轉",Object.entries(survivorHighBodies).map(([job,id])=>[id,advancedNames[job]])],
+    ["進階二轉",Object.entries({...survivorHighBodies,...(gender==="f"?{dancer:"gypsy"}:{})}).map(([job,id])=>[id,advancedNames[job]])],
     ["三轉與拳皇",upper(0)],["四轉與天帝",upper(1)]
   ];
 }

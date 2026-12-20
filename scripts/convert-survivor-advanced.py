@@ -128,6 +128,37 @@ def body(job, sex, suffix):
     catalog['bodies'].setdefault(job,{})[sex] = dict(json='advanced/'+base+'.json', palettes=1)
 
 
+if '--expanded' in sys.argv:
+    from ragx.grf import GrfArchive
+    from ragx.sprite_build import export_sprite
+    from ragx.textures import convert_texture
+    catalog = json.loads((dest/'catalog.json').read_text(encoding='utf8'))
+    bodies = dict(super_novice='슈퍼노비스', hyper_novice='hyper_novice', gypsy='집시',
+                  wanderer='원더러', trouvere='trouvere', kagerou='kagerou', oboro='oboro',
+                  shinkiro='shinkiro', shiranui='shiranui')
+    with GrfArchive(sys.argv[sys.argv.index('--expanded')+1]) as grf:
+        for job, name in bodies.items():
+            for sex, suffix in [('m','남'),('f','여')]:
+                if job in ('gypsy','wanderer','trouvere','oboro','shiranui') and sex=='m': continue
+                if job in ('kagerou','shinkiro') and sex=='f': continue
+                base = chr(92).join(('data','sprite','인간족','몸통',suffix,name+'_'+suffix))
+                export_sprite(grf,base+'.act',base+'.spr',source/'test')
+                body(job,sex,suffix)
+        catalog['bodies']['super_novice_e'] = catalog['bodies']['super_novice']
+        names = set(grf.namelist())
+        for row in json.loads(Path('scripts/survivor-upper.json').read_text(encoding='utf8')).values():
+            if not row.get('expanded'): continue
+            key=row['key'].lower()
+            bmp=chr(92).join(('data','texture','유저인터페이스','item',key+'.bmp'))
+            if bmp in names:
+                (dest/(key+'.png')).write_bytes(convert_texture(grf.read(bmp),bmp).png)
+                catalog['icons'][key]='advanced/'+key+'.png'
+            for owner in row.get('owners',[row['owner']]):
+                group=catalog['jobs'].setdefault(owner,dict(label=row['label'],skills={}))
+                group['skills'][key]=dict(name=row['name'],passive=not row.get('target'),target=row.get('target'),effects=[])
+    save('catalog.json',catalog)
+    sys.exit()
+
 for job in bodies:
     body(job, 'm', '남')
     body(job, 'f', '여')

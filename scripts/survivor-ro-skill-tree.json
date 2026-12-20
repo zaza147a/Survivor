@@ -2679,6 +2679,726 @@
           "automatic": true
         }
       ]
+    },
+    "super_novice": {
+      "inherits": [],
+      "skills": [
+        {
+          "key": "SM_SWORD",
+          "max": 10,
+          "requires": {},
+          "id": "sword_mastery"
+        },
+        {
+          "key": "SM_RECOVERY",
+          "max": 10,
+          "requires": {},
+          "id": "hp_recovery"
+        },
+        {
+          "key": "SM_BASH",
+          "max": 10,
+          "requires": {},
+          "id": "bash"
+        },
+        {
+          "key": "SM_PROVOKE",
+          "max": 10,
+          "requires": {},
+          "id": "provoke"
+        },
+        {
+          "key": "SM_MAGNUM",
+          "max": 10,
+          "requires": {
+            "SM_BASH": 5
+          },
+          "id": "magnum"
+        },
+        {
+          "key": "SM_ENDURE",
+          "max": 10,
+          "requires": {
+            "SM_PROVOKE": 5
+          },
+          "id": "endure"
+        },
+        {
+          "key": "MG_SIGHT",
+          "max": 1,
+          "requires": {},
+          "id": "sight"
+        },
+        {
+          "key": "MG_NAPALMBEAT",
+          "max": 10,
+          "requires": {},
+          "id": "napalm"
+        },
+        {
+          "key": "MG_SAFETYWALL",
+          "max": 10,
+          "requires": {
+            "MG_NAPALMBEAT": 7,
+            "MG_SOULSTRIKE": 5
+          },
+          "id": "safety_wall"
+        },
+        {
+          "key": "MG_SOULSTRIKE",
+          "max": 10,
+          "requires": {
+            "MG_NAPALMBEAT": 4
+          },
+          "id": "soul_strike"
+        },
+        {
+          "key": "MG_COLDBOLT",
+          "max": 10,
+          "requires": {},
+          "id": "coldbolt"
+        },
+        {
+          "key": "MG_FROSTDIVER",
+          "max": 10,
+          "requires": {
+            "MG_COLDBOLT": 5
+          },
+          "id": "frost_diver"
+        },
+        {
+          "key": "MG_STONECURSE",
+          "max": 10,
+          "requires": {},
+          "id": "stone_curse"
+        },
+        {
+          "key": "MG_FIREBALL",
+          "max": 10,
+          "requires": {
+            "MG_FIREBOLT": 4
+          },
+          "id": "ro_mg_fireball"
+        },
+        {
+          "key": "MG_FIREWALL",
+          "max": 10,
+          "requires": {
+            "MG_FIREBALL": 5,
+            "MG_SIGHT": 1
+          },
+          "id": "fire_wall"
+        },
+        {
+          "key": "MG_FIREBOLT",
+          "max": 10,
+          "requires": {},
+          "id": "firebolt"
+        },
+        {
+          "key": "MG_LIGHTNINGBOLT",
+          "max": 10,
+          "requires": {},
+          "id": "lightning"
+        },
+        {
+          "key": "MG_THUNDERSTORM",
+          "max": 10,
+          "requires": {
+            "MG_LIGHTNINGBOLT": 4
+          },
+          "id": "thunderstorm"
+        },
+        {
+          "key": "AL_DP",
+          "max": 10,
+          "requires": {},
+          "id": "divine_protection"
+        },
+        {
+          "key": "AL_DEMONBANE",
+          "max": 10,
+          "requires": {
+            "AL_DP": 3
+          },
+          "id": "demon_bane"
+        },
+        {
+          "key": "AL_RUWACH",
+          "max": 1,
+          "requires": {},
+          "id": "ruwach"
+        },
+        {
+          "key": "AL_PNEUMA",
+          "max": 1,
+          "requires": {
+            "AL_WARP": 4
+          },
+          "id": "ro_al_pneuma"
+        },
+        {
+          "key": "AL_TELEPORT",
+          "max": 2,
+          "requires": {
+            "AL_RUWACH": 1
+          },
+          "id": "sn_al_teleport"
+        },
+        {
+          "key": "AL_WARP",
+          "max": 4,
+          "requires": {
+            "AL_TELEPORT": 2
+          },
+          "id": "sn_al_warp"
+        },
+        {
+          "key": "AL_HEAL",
+          "max": 10,
+          "requires": {},
+          "id": "heal"
+        },
+        {
+          "key": "AL_INCAGI",
+          "max": 10,
+          "requires": {
+            "AL_HEAL": 3
+          },
+          "id": "increase_agi"
+        },
+        {
+          "key": "AL_DECAGI",
+          "max": 10,
+          "requires": {
+            "AL_INCAGI": 1
+          },
+          "id": "decrease_agi"
+        },
+        {
+          "key": "AL_HOLYWATER",
+          "max": 1,
+          "requires": {},
+          "id": "sn_al_holywater"
+        },
+        {
+          "key": "AL_CRUCIS",
+          "max": 10,
+          "requires": {
+            "AL_DEMONBANE": 3
+          },
+          "id": "signum_crucis"
+        },
+        {
+          "key": "AL_ANGELUS",
+          "max": 10,
+          "requires": {
+            "AL_DP": 3
+          },
+          "id": "angelus"
+        },
+        {
+          "key": "AL_BLESSING",
+          "max": 10,
+          "requires": {
+            "AL_DP": 5
+          },
+          "id": "blessing"
+        },
+        {
+          "key": "AL_CURE",
+          "max": 1,
+          "requires": {
+            "AL_HEAL": 2
+          },
+          "id": "ro_al_cure"
+        },
+        {
+          "key": "MC_INCCARRY",
+          "max": 10,
+          "requires": {},
+          "id": "sn_mc_inccarry"
+        },
+        {
+          "key": "MC_DISCOUNT",
+          "max": 10,
+          "requires": {
+            "MC_INCCARRY": 3
+          },
+          "id": "discount"
+        },
+        {
+          "key": "MC_OVERCHARGE",
+          "max": 10,
+          "requires": {
+            "MC_DISCOUNT": 3
+          },
+          "id": "overcharge"
+        },
+        {
+          "key": "MC_MAMMONITE",
+          "max": 10,
+          "requires": {},
+          "id": "mammonite"
+        },
+        {
+          "key": "AC_OWL",
+          "max": 10,
+          "requires": {},
+          "id": "owls_eye"
+        },
+        {
+          "key": "AC_VULTURE",
+          "max": 10,
+          "requires": {
+            "AC_OWL": 3
+          },
+          "id": "vultures_eye"
+        },
+        {
+          "key": "AC_CONCENTRATION",
+          "max": 10,
+          "requires": {
+            "AC_VULTURE": 1
+          },
+          "id": "concentration"
+        },
+        {
+          "key": "TF_DOUBLE",
+          "max": 10,
+          "requires": {},
+          "id": "double_attack"
+        },
+        {
+          "key": "TF_MISS",
+          "max": 10,
+          "requires": {},
+          "id": "improve_dodge"
+        },
+        {
+          "key": "TF_STEAL",
+          "max": 10,
+          "requires": {},
+          "id": "steal"
+        },
+        {
+          "key": "TF_HIDING",
+          "max": 10,
+          "requires": {
+            "TF_STEAL": 5
+          },
+          "id": "hiding"
+        },
+        {
+          "key": "TF_POISON",
+          "max": 10,
+          "requires": {},
+          "id": "envenom"
+        },
+        {
+          "key": "TF_DETOXIFY",
+          "max": 1,
+          "requires": {
+            "TF_POISON": 3
+          },
+          "id": "ro_tf_detoxify"
+        }
+      ],
+      "advancedSkills": [
+        {
+          "key": "PR_IMPOSITIO",
+          "max": 5,
+          "requires": {},
+          "id": "impositio",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "PR_ASPERSIO",
+          "max": 5,
+          "requires": {
+            "AL_HOLYWATER": 1,
+            "PR_IMPOSITIO": 3
+          },
+          "id": "ro_pr_aspersio",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "PR_SANCTUARY",
+          "max": 10,
+          "requires": {
+            "AL_HEAL": 1
+          },
+          "id": "sanctuary",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "PR_STRECOVERY",
+          "max": 1,
+          "requires": {},
+          "id": "ro_pr_strecovery",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "PR_GLORIA",
+          "max": 5,
+          "requires": {
+            "PR_SANCTUARY": 7
+          },
+          "id": "ro_pr_gloria",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "WZ_FIREPILLAR",
+          "max": 10,
+          "requires": {
+            "MG_FIREWALL": 1
+          },
+          "id": "fire_pillar",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "WZ_SIGHTRASHER",
+          "max": 10,
+          "requires": {
+            "MG_LIGHTNINGBOLT": 1,
+            "MG_SIGHT": 1
+          },
+          "id": "ro_wz_sightrasher",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "WZ_METEOR",
+          "max": 10,
+          "requires": {
+            "WZ_SIGHTRASHER": 2,
+            "MG_THUNDERSTORM": 1
+          },
+          "id": "meteor_storm",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "WZ_JUPITEL",
+          "max": 10,
+          "requires": {
+            "MG_NAPALMBEAT": 1,
+            "MG_LIGHTNINGBOLT": 1
+          },
+          "id": "jupitel_thunder",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "WZ_VERMILION",
+          "max": 10,
+          "requires": {
+            "MG_THUNDERSTORM": 1,
+            "WZ_JUPITEL": 5
+          },
+          "id": "lord_of_vermilion",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "WZ_WATERBALL",
+          "max": 5,
+          "requires": {
+            "MG_COLDBOLT": 1,
+            "MG_LIGHTNINGBOLT": 1
+          },
+          "id": "ro_wz_waterball",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "WZ_ICEWALL",
+          "max": 10,
+          "requires": {
+            "MG_STONECURSE": 1,
+            "MG_FROSTDIVER": 1
+          },
+          "id": "ro_wz_icewall",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "WZ_FROSTNOVA",
+          "max": 10,
+          "requires": {
+            "WZ_ICEWALL": 1
+          },
+          "id": "frost_nova",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "WZ_STORMGUST",
+          "max": 10,
+          "requires": {
+            "MG_FROSTDIVER": 1,
+            "WZ_JUPITEL": 3
+          },
+          "id": "storm_gust",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "WZ_EARTHSPIKE",
+          "max": 5,
+          "requires": {
+            "MG_STONECURSE": 1
+          },
+          "id": "earth_spike",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "WZ_HEAVENDRIVE",
+          "max": 5,
+          "requires": {
+            "WZ_EARTHSPIKE": 3
+          },
+          "id": "heavens_drive",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "WZ_QUAGMIRE",
+          "max": 5,
+          "requires": {
+            "WZ_HEAVENDRIVE": 1
+          },
+          "id": "ro_wz_quagmire",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "BS_HILTBINDING",
+          "max": 1,
+          "requires": {},
+          "id": "ro_bs_hiltbinding",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "BS_WEAPONRESEARCH",
+          "max": 10,
+          "requires": {
+            "BS_HILTBINDING": 1
+          },
+          "id": "ro_bs_weaponresearch",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "HT_SKIDTRAP",
+          "max": 5,
+          "requires": {},
+          "id": "ro_ht_skidtrap",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "HT_LANDMINE",
+          "max": 5,
+          "requires": {},
+          "id": "ro_ht_landmine",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "HT_BEASTBANE",
+          "max": 10,
+          "requires": {},
+          "id": "ro_ht_beastbane",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "AS_ENCHANTPOISON",
+          "max": 10,
+          "requires": {
+            "TF_POISON": 1
+          },
+          "id": "enchant_poison",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "AS_POISONREACT",
+          "max": 10,
+          "requires": {
+            "AS_ENCHANTPOISON": 3
+          },
+          "id": "ro_as_poisonreact",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "AS_VENOMDUST",
+          "max": 10,
+          "requires": {
+            "AS_ENCHANTPOISON": 5
+          },
+          "id": "venom_dust",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "AS_SPLASHER",
+          "max": 10,
+          "requires": {
+            "AS_POISONREACT": 5,
+            "AS_VENOMDUST": 5
+          },
+          "id": "ro_as_splasher",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "RG_SNATCHER",
+          "max": 10,
+          "requires": {
+            "TF_STEAL": 1
+          },
+          "id": "ro_rg_snatcher",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "RG_STEALCOIN",
+          "max": 10,
+          "requires": {
+            "RG_SNATCHER": 4
+          },
+          "id": "steal_coin",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "RG_BACKSTAP",
+          "max": 10,
+          "requires": {
+            "RG_STEALCOIN": 4
+          },
+          "id": "back_stab",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "RG_TUNNELDRIVE",
+          "max": 5,
+          "requires": {
+            "TF_HIDING": 1
+          },
+          "id": "ro_rg_tunneldrive",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "RG_RAID",
+          "max": 5,
+          "requires": {
+            "RG_BACKSTAP": 2,
+            "RG_TUNNELDRIVE": 2
+          },
+          "id": "raid",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "AM_AXEMASTERY",
+          "max": 10,
+          "requires": {},
+          "id": "ro_am_axemastery",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "CR_TRUST",
+          "max": 10,
+          "requires": {},
+          "id": "ro_cr_trust",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "CR_AUTOGUARD",
+          "max": 10,
+          "requires": {},
+          "id": "auto_guard",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "CR_SHIELDCHARGE",
+          "max": 5,
+          "requires": {
+            "CR_AUTOGUARD": 5
+          },
+          "id": "shield_charge",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "CR_SHIELDBOOMERANG",
+          "max": 5,
+          "requires": {
+            "CR_SHIELDCHARGE": 3
+          },
+          "id": "shield_boomerang",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "CR_HOLYCROSS",
+          "max": 10,
+          "requires": {
+            "CR_TRUST": 7
+          },
+          "id": "holy_cross",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "MO_IRONHAND",
+          "max": 10,
+          "requires": {
+            "AL_DEMONBANE": 10,
+            "AL_DP": 10
+          },
+          "id": "ro_mo_ironhand",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "MO_CALLSPIRITS",
+          "max": 5,
+          "requires": {
+            "MO_IRONHAND": 2
+          },
+          "id": "call_spirits",
+          "tier": 3,
+          "owner": "super_novice_e"
+        },
+        {
+          "key": "MO_EXPLOSIONSPIRITS",
+          "max": 5,
+          "requires": {
+            "MO_ABSORBSPIRITS": 1
+          },
+          "id": "fury",
+          "tier": 3,
+          "owner": "super_novice_e"
+        }
+      ]
     }
   }
 }

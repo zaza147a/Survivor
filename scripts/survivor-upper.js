@@ -2,6 +2,17 @@
 // Damage references: landgris ROCalculator skills.json. PvP, party, crafting,
 // mount and summon effects without native mechanics remain prerequisites.
 const upperAttack={
+ // TW ROCalculator skills.json. Mastery terms use learned ranks at cast time.
+ CG_ARROWVULCAN:[500,100],WM_METALICSOUND:[600,120],WM_REVERBERATION:[700,300],WM_SEVERE_RAINSTORM:[0,100],
+ TR_SOUNDBLEND:[0,120,5],TR_ROSEBLOSSOM:[200,2000],TR_RHYTHMSHOOTING:[550,950],TR_METALIC_FURY:[0,3850],TR_RHYTHMICAL_WAVE:[250,3650],
+ KO_HUUMARANKA:[500,150],KO_JYUMONJIKIRI:[0,200],KO_BAKURETSU:[0,200],
+ HN_DOUBLEBOWLINGBASH:[250,400,2],HN_MEGA_SONIC_BLOW:[900,750,4],HN_SHIELD_CHAIN_RUSH:[850,1050,3],
+ HN_SPIRAL_PIERCE_MAX:[1000,1500,3],HN_METEOR_STORM_BUSTER:[300,320,3],HN_JUPITEL_THUNDER_STORM:[0,1800,3],
+ HN_JACK_FROST_NOVA:[400,500,4],HN_HELLS_DRIVE:[1700,900,3],HN_NAPALM_VULCAN_STRIKE:[350,650,3],HN_GROUND_GRAVITATION:[3000,1500,10],
+ SS_SEKIENHOU:[600,1100,5],SS_REIKETSUHOU:[450,950,5],SS_RAIDENPOU:[600,1100,5],SS_KINRYUUHOU:[800,1500,5],SS_ANTENPOU:[450,950,5],
+ SS_ANKOKURYUUAKUMU:[15500,0,10],SS_KUNAIWAIKYOKU:[300,600,3],SS_KUNAIKAITEN:[950,1050,4],SS_KUNAIKUSSETSU:[250,420,5],
+ SS_HITOUAKUMU:[18000,0,10],SS_FUUMASHOUAKU:[850,350,3],SS_FUUMAKOUCHIKU:[900,1750,5],
+ SS_KAGEGARI:[600,900,3],SS_KAGENOMAI:[750,900,4],SS_KAGEGISSEN:[1500,950,5],SS_KAGEAKUMU:[0,18000,10],
  WL_TETRAVORTEX:[800,400],
  WL_CRIMSONROCK:[700, 600, 0],
  WL_EARTHSTRAIN:[1000, 600, 0],
@@ -125,6 +136,13 @@ function upperRangedBonus(ext){
  return Math.max(x?.ranged??0,x?.gale?upperUnlimitRates[5]:0);
 }
 const upperBuff={
+ KO_LEFT:{ninjaLeft:1},KO_RIGHT:{ninjaRight:1},
+ TR_MYSTIC_SYMPHONY:{mystic:1},TR_PRON_MARCH:{march:1},TR_MUSICAL_INTERLUDE:{interlude:1},TR_JAWAII_SERENADE:{jawaii:1},
+ WM_FRIGG_SONG:{frigg:1},WM_DANCE_WITH_WUG:{wargDance:1},WM_LERADS_DEW:{lerad:1},
+ HN_BREAKINGLIMIT:{breakingLimit:1},HN_RULEBREAK:{ruleBreak:1},
+ NV_BREAKTHROUGH:{breakthrough:1},NV_TRANSCENDENCE:{transcendence:1},
+ WM_LESSON:{lesson:1},WA_SWING_DANCE:{swingDance:1},WA_SYMPHONY_OF_LOVER:{symphony:1},WA_MOONLIT_SERENADE:{serenade:1},
+ HN_SELFSTUDY_TATICS:{study:1},HN_SELFSTUDY_SOCERY:{study:1},TR_STAGE_MANNER:{study:1},
  WL_RECOGNIZEDSPELL:{recognizedSpell:1},AG_CLIMAX:{climax:1},WL_RADIUS:{radiusMastery:1},WL_TELEKINESIS_INTENSE:{telekinesis:1},AG_TWOHANDSTAFF:{staffMastery:1},
  SR_CRESCENTELBOW:{elbow:1},SR_LIGHTNINGWALK:{lightningWalk:1},SR_GENTLETOUCH_CURE:{},
  IQ_POWERFUL_FAITH:{powerfulFaith:1},IQ_FIRM_FAITH:{firmFaith:1},IQ_SINCERE_FAITH:{sincereFaith:1},
@@ -151,7 +169,7 @@ const upperControl={
  RA_MAGENTATRAP:{element:"Fire"},RA_COBALTTRAP:{element:"Water"},RA_MAIZETRAP:{element:"Earth"},RA_VERDURETRAP:{element:"Wind"},
  GC_VENOMIMPRESS:{venom:10}
 };
-const upperLabels={advancedTrap:"風鷹陷阱增傷%",mastery:"天帝技能公式精熟等級",next:"下次普攻基礎增傷%",
+const upperLabels={study:"技能公式等級",advancedTrap:"風鷹陷阱增傷%",mastery:"天帝技能公式精熟等級",next:"下次普攻基礎增傷%",
  ranger:"對動物、植物、魚貝攻擊與耐性 +",fang:"狼攻擊追加傷害 +",int:"陷阱公式強化，INT +",ranged:"遠距物理增傷%",
  reproduceRank:"複製等級上限",shadowRank:"自動魅影唸咒等級",servant:"死侍武器等級",abyss:"深淵法球等級",
  root:"定身，魔物無 SP，技能等級",venom:"毒屬傷害增加%",shield:"裝備盾牌時 RES +",spear:"單手劍或長矛 HIT +",barrier:"進場防護罩耐久比例%"};
@@ -181,6 +199,23 @@ function upperEffectText(k,r){
  SR_GENTLETOUCH_CHANGE:"ATK +"+8*r+"，攻速增加 AGI × "+r+" ÷ 60 %（無條件捨去）",
  SR_GENTLETOUCH_REVITALIZE:"最大 HP +"+2*r+"%，未開放自然恢復與素質防禦加成",
  RK_ENCHANTBLADE:"近戰普攻追加 MATK + INT + "+(100+r*20)+" × Base Lv ÷ 150，扣除魔物魔法防禦",
+ KO_LEFT:"雙持短劍時左手傷害 "+(50+10*r)+"%",
+ KO_RIGHT:"雙持短劍時右手傷害 "+(70+10*r)+"%",
+ TR_MYSTIC_SYMPHONY:"玫瑰箭矢、節奏射擊、混聲烙印傷害加倍，對魚貝與人形再提高 50%。強化節奏音波。",
+ TR_PRON_MARCH:"單人視同合奏，P.ATK +"+6*r,
+ TR_MUSICAL_INTERLUDE:"單人視同合奏，RES +"+(10+10*r),
+ TR_JAWAII_SERENADE:"單人視同合奏，S.MATK +"+6*r+"，移速 +25%",
+ WM_FRIGG_SONG:"最大 HP +"+5*r+"%，每秒回復 "+(80+20*r)+" HP",
+ WM_DANCE_WITH_WUG:"攻速 +"+5*r+"%，固定詠唱時間 -"+(20+10*r)+"%",
+ WM_LERADS_DEW:"最大 HP 增加 "+(2+3*r)+"%，另依課程每級 +3%，額外最多 +25%",
+ HN_BREAKINGLIMIT:"雙重怪物互擊、連續盾擊衝撞 +120%，巨型音速投擲 +100%，螺旋擊刺Max +130%。",
+ HN_RULEBREAK:"隕石術猛擊與地面重力 +50%，雷鳴術風暴、新霜凍術與地獄毀滅 +70%，念力連擊攻擊 +40%。",
+ NV_BREAKTHROUGH:"最大 HP +"+(350*r+(r>=5?250:0))+"，ATK +"+(15*r+(r>=5?25:0))+"。SP 未開放",
+ NV_TRANSCENDENCE:"最大 HP +"+(350*r+(r>=5?250:0))+"，MATK +"+(15*r+(r>=5?25:0))+"。SP 未開放",
+ WM_LESSON:"增加舞蹈加成，依習得等級計算。SP 未開放",
+ WA_SWING_DANCE:"攻速與移速加成 "+3*r+"% 加課程等級%",
+ WA_SYMPHONY_OF_LOVER:"MDEF +("+2*r+" + 課程等級 + Job Lv ÷ 4)%，聖、念屬性抗性 +"+3*r+"%",
+ WA_MOONLIT_SERENADE:"MATK +"+(4+3*r)+" + 課程等級 + Job Lv ÷ 5",
  RK_DRAGONTRAINING:"龍息補正 "+(90+r*10)+"%，未開放坐騎負重",
  RA_FEARBREEZE:"弓普攻有 "+[0,12,12,21,27,30][r]+"% 機率連射，最多 "+Math.max(2,r)+" 擊",
  LG_INSPIRATION:"全素質 +"+6*r+"，HIT +"+12*r+"，最大 HP +"+4*r+"%，ATK、MATK +"+40*r+"，每 5 秒消耗 "+(3.5-.5*r)+"% HP。異常免疫與 SP 消耗未開放",
@@ -205,6 +240,7 @@ const upperId=key=>"ro_"+key.toLowerCase();
 function survivorRegisterUpper(){
  for(const row of Object.values(survivorUpperData)){
   const {key,id,name,max}=row,attack=!!upperAttack[key],control=!!upperControl[key];
+  if(row.expanded&&!attack&&!control&&!upperBuff[key])upperPrerequisites[key]="目前尚未支援此效果";
   if(!upperPrerequisites[key]&&!attack&&!control&&!upperBuff[key])throw Error("Missing upper skill "+key);
   const passive=!row.target&&!control;
   const kind=upperPrerequisites[key]?"highUtility":attack?"attack":passive?"upperPassive":"highSupport";
@@ -250,8 +286,15 @@ function survivorUpperDescription(s,r){
   else if(k==="RK_DRAGONBREATH"||k==="RK_DRAGONBREATH_WATER")parts.push("依目前 HP、技能等級、Base 等級與龍駕馭計算，尚無可消耗的 SP，SP 項為 0");
   else if(k==="SC_FEINTBOMB")parts.push("依技能等級、DEX、Job 等級與 Base 等級計算");
   else if(k==="DK_DRAGONIC_BREATH")parts.push("遠距離物理，半無視防禦（後 DEF 改為直接扣除）。無光環各級同倍率，依最大 HP、POW 及 Base 等級計算；天龍光環期間另依技能等級提高倍率。未設定最大 SP 時該項按 0 計算");
+  else if(k==="TR_ROSEBLOSSOM")parts.push("首擊 "+(200+2000*r)+"%，0.5 秒後範圍傷害 "+(250+2800*r)+"%。混聲烙印期間兩段各增加 "+200*r+" 個百分點。依 CON、舞台禮儀與 Base 等級調整");
+  else if(k==="TR_SOUNDBLEND")parts.push("標記敵人 "+upperDuration(s,r)+" 秒，期間強化指定樂舞技能，結束時造成（"+120*r+" + SPL × 5）% 魔法傷害，依 Base 等級調整");
+  else if(k==="KO_BAKURETSU")parts.push("依 DEX、投擲修練、Base 與 Job 等級計算");
   else if(k==="LG_RAGEBURST")parts.push("3000% + 已損失 HP × 1%，依 Base 等級調整");
   else parts.push((s.magic?"魔法":"物理")+"攻擊，基礎 "+(fixed+r*step)+"%"+(scale?" + "+upperTrait(k,s)+" × "+scale:"")+(upperFixedLevel.has(k)?"":"，依 Base 等級調整"));
+  if(s.pulses)parts.push("每 "+s.tickMs/1000+" 秒一次，共 "+s.pulses+" 次");
+  if(k==="HN_GROUND_GRAVITATION")parts.push("首擊後每 0.5 秒追擊一次，共 10 次，依自學魔法等級加成");
+  if(k==="HN_METEOR_STORM_BUSTER")parts.push("共 "+(r===10?7:1+Math.floor(upperDuration(s,r)*2))+" 顆，分別計算落下與爆炸，依自學魔法等級加成");
+  if(k==="HN_JACK_FROST_NOVA")parts.push("首擊後爆炸 "+Math.min(10,r+2)+" 次，依自學魔法等級加成");
   if(k==="WL_COMET")parts.push("繁殖可選。命中後魔法中毒 20 秒，屬性傷害 +50%");
   if(k==="WL_SOULEXPANSION"||k==="WL_DRAINLIFE")parts.push("等級調整前另加 INT");
   if(k==="WL_DRAINLIFE")parts.push((70+5*r)+"% 機率吸收實際扣血的 "+(5+5*r)+"%");
@@ -320,7 +363,7 @@ function survivorUpperDescription(s,r){
  if(k==="ABC_FROM_THE_ABYSS")parts.push("普攻命中有 25% 機率消耗 1 顆深淵球，造成 5 次無屬性範圍魔法傷害。起始與上限 5 顆，每 "+(3-.5*r)+" 秒補 1 顆。另有 20% 機率自詠已學等級的深淵墳場，不消耗球。兩項依 rAthena 獨立判定，20% 尚未經官方證實");
  if(k==="DK_SERVANTWEAPON")parts.push("普攻觸發 "+s.hits+" 次追擊");
  if(s.shield)parts.push("需盾牌");
- if(s.weapons)parts.push(s.weapons.map(w=>({"검":"單手劍","단검":"短劍","활":"弓","양손검":"雙手劍","창":"矛","양손창":"雙手矛","카타르":"拳刃","양손도끼":"雙手斧"})[w]).join("／"));
+ if(s.weapons)parts.push(s.weapons.map(w=>({"채찍":"鞭子","수리검":"風魔飛鏢","검":"單手劍","단검":"短劍","활":"弓","양손검":"雙手劍","창":"矛","양손창":"雙手矛","카타르":"拳刃","양손도끼":"雙手斧"})[w]).join("／"));
  if(s.cd)parts.push("獨立冷卻 "+survivorRenewalValue(s.cd,r)/1000+" 秒");
  return parts.join(" · ");
 }
@@ -421,6 +464,8 @@ function survivorUpperApply(stats,s,r){
   x[key]=(x[key]??0)+n;
   if(key==="firmFaith"||key==="gtVital"||key==="raisingDragon")
    survivorModifyHp(stats,hp=>Math.floor(hp*(key==="raisingDragon"?100+r:100+2*r)/100));
+  if(key==="breakthrough"||key==="transcendence")survivorModifyHp(stats,hp=>hp+350*r+(r>=5?250:0));
+  if(key==="frigg")survivorModifyHp(stats,hp=>Math.floor(hp*(100+5*r)/100));
   if(key==="int")stats.int+=n;
   if(key==="flee")ext.highFlee=(ext.highFlee??0)+n;
   if(key==="inspiration"){
@@ -436,12 +481,23 @@ function survivorUpperDerived(stats,ctx){
  const book=w==="Book"?x.book??0:0,guard=x.guardStance??0,attack=x.attackStance??0;
  const power=(x.powerfulFaith?5+2*x.powerfulFaith:0)+3*attack+(x.slayer?10+2*x.slayer:0);
  const traits=ext.upperBaseTraits??=ctx.traits??{};
- ext.renewalLoadout={...ctx,traits:{...traits,patk:(traits.patk??0)+power+(book?2+book:0),
-  smatk:(traits.smatk??0)+power+(w==="2hStaff"?2*(x.staffMastery??0):0),res:(traits.res??0)+8*(x.firmFaith??0)+(ctx.shieldGear?x.shield??0:0)}};
- if(x.crystalAura||x.windAura){
+ ext.renewalLoadout={...ctx,traits:{...traits,patk:(traits.patk??0)+6*(x.march??0)+power+(book?2+book:0),
+  smatk:(traits.smatk??0)+6*(x.jawaii??0)+power+(w==="2hStaff"?2*(x.staffMastery??0):0),res:(traits.res??0)+(x.interlude?10+10*x.interlude:0)+8*(x.firmFaith??0)+(ctx.shieldGear?x.shield??0:0)}};
+ // Pinned Renewal status.cpp SC_SWINGDANCE, SC_SYMPHONYOFLOVER, SC_MOONLITSERENADE.
+ const lesson=x.lesson??0,job=ctx.jobLevel??1;
+ if(x.lerad)survivorModifyHp(stats,hp=>Math.floor(hp*(102+3*x.lerad+Math.min(25,3*lesson))/100));
+ if(x.jawaii&&!x.swingDance)stats.speedMult*=1.25;
+ if(x.swingDance){
+  const bonus=3*x.swingDance+lesson;
+  ext.songAspd=Math.max(ext.songAspd??0,bonus);
+  stats.speedMult*=1+Math.max(x.jawaii?25:0,bonus)/100;
+ }
+ if(x.symphony)d.hardMdef+=Math.floor(d.hardMdef*(2*x.symphony+lesson+Math.floor(job/4))/100);
+ if(x.crystalAura||x.windAura||x.symphony){
   const load=ext.renewalLoadout,aff={...load.affinityRates};
-  const boost=(type,element)=>{aff[type]={...aff[type],[element]:(aff[type]?.[element]??0)+30}};
+  const boost=(type,element,amount=30)=>{aff[type]={...aff[type],[element]:(aff[type]?.[element]??0)+amount}};
   if(x.crystalAura){d.hardDef+=300;d.hardMdef+=100;boost("resistElement","water");boost("magicAttackElement","water")}
+  if(x.symphony)for(const element of ["holy","ghost"])boost("resistElement",element,3*x.symphony);
   if(x.windAura)boost("magicAttackElement","wind");
   load.affinityRates=load.rightAffinityRates=aff;
   if(load.dualWield)load.leftAffinityRates=aff;
@@ -454,7 +510,9 @@ function survivorUpperDerived(stats,ctx){
   ext.additionalCri=(ext.additionalCri??0)+sense;
  }
  ext.upperMatk=40*(x.inspiration??0)+(x.shieldSpell===3?150:0);
- ext.renewalConditional.baseAtk+=ext.upperMatk-50*guard+(x.powerfulFaith?5+5*x.powerfulFaith:0)+8*(x.gtChange??0);
+ const novicePower=rank=>rank?15*rank+(rank>=5?25:0):0;
+ ext.renewalConditional.baseAtk+=ext.upperMatk+novicePower(x.breakthrough)-50*guard+(x.powerfulFaith?5+5*x.powerfulFaith:0)+8*(x.gtChange??0);
+ ext.upperMatk+=novicePower(x.transcendence)+(x.serenade?4+3*x.serenade+lesson+Math.floor(job/5):0);
 }
 function upperSizeRate(k,r,m){
  return upperSizes[k][r-1]?.[["Small","Medium","Large"].indexOf(m?.Size)]??0;
@@ -753,7 +811,7 @@ function upperProfile(g,s,r,race="",near=false,second=false,splash=false){
  }
  return {hits,ranged,ratio:upperRatio(g,s,r,profile,race)};
 }
-function upperRatio(g,s,r,profile,race){
+function upperRatio(g,s,r,profile,race,marked=false){
  const k=s.key,[base,step,scale=0]=profile,stats=g.stats,ctx=stats.ext.renewalLoadout??{};
  const learned=key=>ctx.upperRanks?.[upperId(key)]??g.loadout?.survivorPassiveRanks?.[upperId(key)]??0;
  const level=upperLevel(g),job=g.charExp?.jobLevel??1;
@@ -764,6 +822,29 @@ function upperRatio(g,s,r,profile,race){
  if(upperFixedLevel.has(k))return (value+(k==="RA_WUGBITE"&&r===5?100:0))/100;
  const renewal=(percent,divisor=100)=>(level>99?Math.floor(percent*level/divisor):percent)/100;
  switch(k){
+  case "WM_SEVERE_RAINSTORM":value+=(stats.dex+stats.agi)/2+(ctx.weaponType==="Whip"?20*r:0);break;
+  case "KO_HUUMARANKA":value+=5*stats.str;break;
+  case "KO_BAKURETSU":value=(50+stats.dex/4)*r*(ctx.upperRanks?.dagger_throwing??g.loadout?.survivorPassiveRanks?.dagger_throwing??0)*.4;flat=job*10;break;
+  case "TR_ROSEBLOSSOM":value+=3*(ctx.traitValues?.CON??0)*learned("TR_STAGE_MANNER");break;
+  case "TR_RHYTHMSHOOTING":value+=(marked?7:5)*(ctx.traitValues?.CON??0)*learned("TR_STAGE_MANNER");break;
+  case "TR_METALIC_FURY":value+=(marked?2:1.5)*(ctx.traitValues?.SPL??0)*learned("TR_SOUNDBLEND");break;
+  case "TR_RHYTHMICAL_WAVE":value+=(marked?3.5:2)*(ctx.traitValues?.SPL??0)*learned("TR_STAGE_MANNER")*2;break;
+  case "HN_DOUBLEBOWLINGBASH":case "HN_SHIELD_CHAIN_RUSH":case "HN_SPIRAL_PIERCE_MAX":value+=3*r*learned("HN_SELFSTUDY_TATICS");break;
+  case "HN_MEGA_SONIC_BLOW":value+=5*r*learned("HN_SELFSTUDY_TATICS");break;
+  case "HN_METEOR_STORM_BUSTER":value+=5*r*learned("HN_SELFSTUDY_SOCERY");break;
+  case "HN_JUPITEL_THUNDER_STORM":case "HN_JACK_FROST_NOVA":value+=3*r*learned("HN_SELFSTUDY_SOCERY");break;
+  case "HN_HELLS_DRIVE":case "HN_NAPALM_VULCAN_STRIKE":case "HN_GROUND_GRAVITATION":value+=4*r*learned("HN_SELFSTUDY_SOCERY");break;
+  case "SS_SEKIENHOU":value+=70*r*learned("SS_ANTENPOU");break;
+  case "SS_REIKETSUHOU":case "SS_RAIDENPOU":value+=40*r*learned("SS_ANTENPOU");break;
+  case "SS_KINRYUUHOU":value+=15*r*learned("SS_ANTENPOU");break;
+  case "SS_KUNAIWAIKYOKU":value+=10*r*learned("SS_KUNAIKUSSETSU");break;
+  case "SS_KUNAIKAITEN":value+=500*r*learned("SS_KUNAIWAIKYOKU");break;
+  case "SS_KUNAIKUSSETSU":value+=10*r*learned("SS_KUNAIKAITEN");break;
+  case "SS_FUUMASHOUAKU":value+=5*r*learned("SS_FUUMAKOUCHIKU");break;
+  case "SS_FUUMAKOUCHIKU":value+=100*r*learned("SS_FUUMASHOUAKU");break;
+  case "SS_KAGEGARI":value+=5*r*learned("SS_KAGEGISSEN");break;
+  case "SS_KAGENOMAI":value+=70*r*learned("SS_KAGEGARI");break;
+  case "SS_KAGEGISSEN":value+=150*r*learned("SS_KAGENOMAI");break;
   case "IQ_THIRD_FLAME_BOMB":value+=Math.floor(survivorSkillMaxHp(stats)/5);break;
   case "SR_TIGERCANNON":value=(survivorSkillMaxHp(stats)*(.1+.02*r)+(stats.maxSp??0)*(.05+.01*r))*.25;break;
   case "SR_RIDEINLIGHTNING":if(ctx.weaponType==="Knuckle")value+=50*r;break;
@@ -869,7 +950,23 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    Math.hypot(e.x-hit.fromX,e.y-hit.fromY)<=64,false,e!==primary);
   if(k==="IQ_EXPOSION_BLASTER"&&e.upperOil?.until>g.time)p.ratio=upperRatio(g,s,r,[450,3550,15]);
   if(k==="ABC_FRENZY_SHOT")p.hits=normal.hits;
+  if(k==="HN_SPIRAL_PIERCE_MAX"){
+   const size=survivorOriginalMonster(e)?.Size;
+   const bonus=({Small:.5,Medium:.3,Large:.2})[size];
+   if(bonus)p.ratio+=bonus*(1500+3*(g.stats.ext.renewalLoadout.upperRanks?.ro_hn_selfstudy_tatics??0))*r*upperLevel(g)/10000;
+  }
   profiles.set(e,p);ticks=Math.max(ticks,p.hits);
+ }
+ // Per-cast pulse list. Calculator counts take precedence over duration-derived defaults.
+ const meteor=k==="HN_METEOR_STORM_BUSTER",nova=k==="HN_JACK_FROST_NOVA",gravity=k==="HN_GROUND_GRAVITATION";
+ const fieldHits=meteor?(r===10?7:1+Math.floor(upperDuration(s,r)*2)):nova?Math.min(10,r+2):gravity?10:0;
+ if(s.pulses)ticks=s.pulses;
+ if(fieldHits)ticks=meteor?2*fieldHits:1+fieldHits;
+ if(k==="TR_ROSEBLOSSOM")ticks=2;
+ if(k==="TR_SOUNDBLEND"){
+  const delay=upperDuration(s,r);
+  targets=targets.filter(e=>!(e.upperSoundBlendUntil>g.time));
+  for(const e of targets)e.upperSoundBlendUntil=g.time+delay;
  }
  if(k==="ABC_ABYSS_SQUARE")ticks=10;
  if(k==="AG_ASTRAL_STRIKE")ticks=13;
@@ -884,18 +981,33 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
  const strike=(index=0)=>{
   if(fieldTime&&g.player.dead)return;
   const origin=k==="SHC_DANCING_KNIFE"?g.player:center;
-  const current=bolt?[bolt]:radius&&(fieldTime||s.target==="Ground"||k==="SHC_DANCING_KNIFE")?g.enemiesInRadius(origin.x,origin.y,radius):targets;
+  const current=gravity?g.enemiesInRadius(center.x,center.y,radius):k==="TR_ROSEBLOSSOM"?(index?g.enemiesInRadius(primary.x,primary.y,[2,2,3,3,4][r-1]*32):[primary]):bolt?[bolt]:radius&&(fieldTime||s.target==="Ground"||k==="SHC_DANCING_KNIFE")?g.enemiesInRadius(origin.x,origin.y,radius):targets;
   for(const e of current){
    if(e.dead||e.removed||e.hiddenUntil>g.time)continue;
    if(!bolt&&(fieldTime||k.startsWith("WL_")||k.startsWith("AG_"))&&g.walk?.lineClear&&!g.walk.lineClear(center.x,center.y,e.x,e.y))continue;
    if(bolt&&index&&g.fxRoom?.())coffeePlayImpact(g,e,"str_wl_chainlightning_1");
    if(k==="ABC_ABYSS_SQUARE"&&g.walk?.lineClear&&!g.walk.lineClear(center.x,center.y,e.x,e.y))continue;
    let {hits,ratio,ranged}=index===1&&chain?chain:profiles.get(e)??normal;
+   const marked=e.upperSoundBlendUntil>g.time;
+   if(marked&&index===0){
+    const boosted=({TR_ROSEBLOSSOM:[200,2200],TR_RHYTHMSHOOTING:[850,1050],TR_METALIC_FURY:[0,4650],TR_RHYTHMICAL_WAVE:[450,4650],WM_METALICSOUND:[600,156],WM_REVERBERATION:[700,390]})[k];
+    if(boosted)ratio=upperRatio(g,s,r,boosted,undefined,true);
+   }
    if(k==="AG_ALL_BLOOM"&&climax===5&&index===ticks-1)ratio=upperRatio(g,s,r,[85000,0]);
    else if(k==="AG_CRIMSON_ARROW"&&climax&&index===2)hits=2;
    else if(k==="AG_ASTRAL_STRIKE"&&index)ratio=upperRatio(g,s,r,[650,10,3]);
+   else if(k==="TR_ROSEBLOSSOM"&&index){ratio=upperRatio(g,s,r,[250,marked?3000:2800]);hits=1}
+   else if(meteor){
+    if(index%2)ratio=upperRatio(g,s,r,[450,160,3]);
+    hits=index%2?1:-3;
+   }else if(nova){
+    if(!index){ratio=upperRatio(g,s,r,[0,200,2]);hits=1}
+   }else if(gravity){
+    if(index)ratio=upperRatio(g,s,r,[800,700,2]);
+    hits=index?1:-2;
+   }
    else if(bolt)ratio-=index;
-   else if(!chain&&index>=Math.max(hits,1))continue;
+   else if(!s.pulses&&!chain&&index>=Math.max(hits,1))continue;
    const twice=k==="ABC_ABYSS_SQUARE"&&Math.max(Math.abs(g.player.x-center.x),Math.abs(g.player.y-center.y))<=radius;
    if(k==="WL_TETRAVORTEX")hit.element=["fire","water","wind","earth"][index];
    if(k==="WL_JACKFROST"&&e.mistyFrostUntil>g.time)ratio=upperRatio(g,s,r,[1200,600]);
@@ -917,6 +1029,14 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
    if(k==="AG_CRYSTAL_IMPACT"){
     if(climax===3&&!index)ratio*=1.5;
     if(climax===4)ratio*=index?2.5:.5;
+   }
+   if(stats.ext.upper?.mystic){
+    if(["TR_ROSEBLOSSOM","TR_RHYTHMSHOOTING","TR_SOUNDBLEND"].includes(k))ratio*= ["Fish","DemiHuman"].includes(survivorOriginalMonster(e)?.Race)?3:2;
+    if(k==="TR_RHYTHMICAL_WAVE")ratio+=(200+1000*r)*upperLevel(g)/10000;
+   }
+   if(k.startsWith("HN_")){
+    if(stats.ext.upper?.breakingLimit)ratio*=({HN_DOUBLEBOWLINGBASH:2.2,HN_SHIELD_CHAIN_RUSH:2.2,HN_MEGA_SONIC_BLOW:2,HN_SPIRAL_PIERCE_MAX:2.3})[k]??1;
+    if(stats.ext.upper?.ruleBreak)ratio*=({HN_METEOR_STORM_BUSTER:1.5,HN_JUPITEL_THUNDER_STORM:1.7,HN_JACK_FROST_NOVA:1.7,HN_HELLS_DRIVE:1.7,HN_NAPALM_VULCAN_STRIKE:1.4,HN_GROUND_GRAVITATION:1.5})[k]??1;
    }
    let amount=breath?breathDamage:base*ratio;
    // Renewal battle.cpp, direct casts. The game has no spendable SP pool.
@@ -961,9 +1081,13 @@ function upperStrike(g,w,s,r,targets,center,radius,primary){
 
   }
  };
+ if(k==="TR_SOUNDBLEND"){g.schedule(upperDuration(s,r),()=>strike());return}
  strike();
- const interval=fieldTime?fieldTime/(k==="AG_ASTRAL_STRIKE"||k==="AG_ALL_BLOOM"&&climax===5?ticks-1:ticks):s.target==="Ground"?.3:.09;
- for(let i=1;i<ticks;i++)g.schedule(i*interval,()=>strike(i));
+ const interval=s.tickMs?s.tickMs/1000:k==="TR_ROSEBLOSSOM"?.5:fieldTime?fieldTime/(k==="AG_ASTRAL_STRIKE"||k==="AG_ALL_BLOOM"&&climax===5?ticks-1:ticks):s.target==="Ground"?.3:.09;
+ for(let i=1;i<ticks;i++){
+  const delay=meteor?Math.floor(i/2)*.5+(i%2)*1.5:nova?i*.3:gravity?i*.5:i*interval;
+  g.schedule(delay,()=>strike(i));
+ }
  if(["IG_GRAND_JUDGEMENT","LG_MOONSLASHER","ABC_ABYSS_DAGGER","ABC_HIT_AND_SLIDING"].includes(k))upperPush(g,k,1,upperDuration(s,r));
  if(k==="SHC_DANCING_KNIFE")for(let i=1;i<=3;i++)g.schedule(i,()=>strike());
  if(k==="SKE_RISING_SUN"){
@@ -1120,11 +1244,12 @@ function survivorUpperCast(g,w,s,aim){
  }else if(upperBuff[k]){
   if(k==="IG_GUARDIAN_SHIELD")g.upperBarrier=Math.floor(Math.floor(g.stats.maxHp*.3)*.25*r)+15*(g.stats.ext.renewalLoadout?.traitValues?.STA??0);
   if(k==="LG_EXEEDBREAK")g.upperNext=true;
-  const interval=k==="LG_KINGS_GRACE"?1:k==="LG_SHIELDSPELL"&&r===1?3:k==="LG_INSPIRATION"?5:0;
+  const interval=k==="LG_KINGS_GRACE"||k==="WM_FRIGG_SONG"?1:k==="LG_SHIELDSPELL"&&r===1?3:k==="LG_INSPIRATION"?5:0;
   if(interval){
    const tick=()=>{
     if(!upperActive(g,k)&&!(k==="LG_KINGS_GRACE"&&g.time<=end+.05))return;
     if(k==="LG_INSPIRATION")g.hp=Math.max(1,g.hp-Math.floor(g.stats.maxHp*(35-5*r)/1000));
+    else if(k==="WM_FRIGG_SONG")g.healPlayer(80+20*r);
     else g.healPlayer(Math.floor(g.stats.maxHp*(k==="LG_KINGS_GRACE"?3+r:3)/100));
     if(k!=="LG_KINGS_GRACE"||g.time<end-.05)g.schedule(interval,tick);
    };

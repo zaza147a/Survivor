@@ -379,7 +379,7 @@ import {canRebirth, rebirth, switchJob, firstJobs, secondParents} from "./surviv
 test("rebirth tests current Job and Base independently for every playable job",()=>{
   for (const job of [...firstJobs,...Object.keys(secondParents)]) {
     const c={job,level:99,jobLevel:50};
-    const supported=["wizard","monk","knight","crusader","rogue","assassin","hunter","alchemist","star_gladiator"].includes(job);
+    const supported=["wizard","monk","knight","crusader","rogue","assassin","hunter","alchemist","star_gladiator","dancer"].includes(job);
     assert.equal(canRebirth(c),supported);
     assert.equal(canRebirth({...c,jobLevel:60}),supported);
     assert.equal(canRebirth({...c,level:98}),false);
@@ -433,7 +433,7 @@ test("rebirth retains regular jobs and never shares their ranks, points or equip
 
 import {availableRebirths,routeRecords,progressionJob} from "./survivor-ro-job-progress.mjs";
 test("all independent high routes and Star Emperor coexist, in either order",()=>{
- const routes=Object.keys(upperRoutes).filter(id=>id!=="star_gladiator");
+ const routes=Object.keys(upperRoutes).filter(id=>secondParents[id]&&id!=="star_gladiator");
  for(const order of [[...routes,"star_emperor"],["star_emperor",...routes.reverse()]]){
    const jobs=[...routes.map(id=>secondParents[id]),"taekwon","star_gladiator",...routes];
    const jobProgress=Object.fromEntries(jobs.map(job=>[job,{level:50,skills:{},stats:{str:10},equipment:{}}]));
@@ -484,6 +484,7 @@ import {upperRoutes,upperPromotion,promoteUpper} from "./survivor-ro-job-progres
 import {baseCost,baseCap,expPercent} from "./survivor-renewal-experience.mjs";
 test("all six upper routes reject early changes and preserve prior ranks across switches",()=>{
   for(const [job,[third,fourth]] of Object.entries(upperRoutes)){
+    if(!secondParents[job])continue; // Direct routes covered by expanded job tests.
     const parent=secondParents[job],star=job==="star_gladiator";
     const ordinary={job,level:99,jobLevel:50,jobProgress:{[parent]:{level:40,skills:{}}},roSkills:{},stats:{},equipped:{}};
     assert.equal(upperPromotion(ordinary),null);
@@ -544,6 +545,7 @@ import {traitKeys,traitAllocation,adjustTrait,traitBonuses} from "./survivor-ro-
 import {traitResistanceDamage} from "./survivor-renewal-stats.mjs";
 test("traits respect the active route, Base budget, saved point caps and refunds",()=>{
   for(const [job,[third,fourth]] of Object.entries(upperRoutes)){
+    if(!secondParents[job])continue; // Direct routes covered by expanded job tests.
     const parent=secondParents[job],star=job==="star_gladiator";
     const old={job,level:99,jobLevel:50,jobProgress:{[parent]:{level:50,skills:{}}}};
     let c=rebirth(old,star?third:job);

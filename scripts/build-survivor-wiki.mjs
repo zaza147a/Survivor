@@ -128,9 +128,18 @@ q.survivorRegisterHigh();
 const upperRows=Object.values(q.survivorUpperData);
 for(const [route,[third,fourth]] of Object.entries(upperRoutes)){
  const parent=secondParents[route],star=route==="star_gladiator",second=star?route:"high_"+route;
+ if(!parent){
+   const base=route==="ninja_f"?"ninja":route;
+   const belongs=id=>upperRows.filter(s=>s.owner===id||s.owners?.includes(id));
+   if(base===route)jobs[base].skills.push(...belongs(base));
+   jobs[third]={name:upperNames[third],parent:base,gate:base==="ninja"?"Base 99／Job 70 · "+(route==="ninja"?"男":"女"):"Base 99／Job 99",curve:third,
+     inherits:[base],skills:[...(jobs[base].advancedSkills??[]),...belongs(third)]};
+   jobs[fourth]={name:upperNames[fourth],parent:third,gate:"Base 200／Job 70",curve:fourth,inherits:[base,third],skills:belongs(fourth)};
+   continue;
+ }
  if(!star)jobs[second]={name:advancedNames[route],inherits:[parent,route],parent:route,
    gate:"Base 99／Job 50 轉生，再練進階一轉 Job 50",curve:"highSecond",
-   skills:[...(route==="monk"?q.survivorHighData.prerequisites:route==="wizard"?q.survivorHighData.wizardPrereqs:[]),...q.survivorHighData.jobs[route],...upperRows.filter(r=>r.owner===route)]};
+   skills:[...(route==="monk"?q.survivorHighData.prerequisites:route==="wizard"?q.survivorHighData.wizardPrereqs:[]),...(q.survivorHighData.jobs[route]??[]),...upperRows.filter(r=>r.owner===route||route==="dancer"&&r.owner==="gypsy")]};
  jobs[third]={name:upperNames[third],parent:second,gate:star?"Base 99／Job 50":"Base 99／Job 70",curve:"star_emperor",
    inherits:[parent,route,...(star?[]:[second])],
    skills:star?q.survivorHighData.jobs.star_emperor:upperRows.filter(r=>r.owner===third||r.key==="ALL_FULL_THROTTLE")};

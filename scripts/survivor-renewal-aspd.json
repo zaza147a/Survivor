@@ -4,7 +4,8 @@
     "commit": "2d6af9ae589871c26e7cfc29194410a07941b542",
     "path": "js/aspd_calculator.js",
     "table": "ASPD_PENALTY_TABLE_OFFICIAL",
-    "formula": "cee02b4b840df3c9942f15b1692fcdb7fc726572"
+    "formula": "cee02b4b840df3c9942f15b1692fcdb7fc726572",
+    "expanded": "db/re/job_aspd.yml @ 1c330583, Gypsy Shield from landgris official"
   },
   "jobs": {
     "swordsman": {
@@ -401,6 +402,84 @@
       "Staff": -5,
       "2hStaff": -11,
       "Shield": -8
+    },
+    "super_novice": {
+      "Fist": 154,
+      "Dagger": -15,
+      "1hSword": -17,
+      "1hAxe": -10,
+      "Mace": -10,
+      "2hMace": -15,
+      "Staff": -25,
+      "2hStaff": -25,
+      "Shield": -10
+    },
+    "super_novice_e": {
+      "Fist": 154,
+      "Dagger": -15,
+      "1hSword": -17,
+      "1hAxe": -10,
+      "Mace": -10,
+      "2hMace": -15,
+      "Staff": -25,
+      "2hStaff": -25,
+      "Shield": -10
+    },
+    "hyper_novice": {
+      "Fist": 154,
+      "Dagger": -15,
+      "1hSword": -17,
+      "1hAxe": -10,
+      "Mace": -10,
+      "2hMace": -15,
+      "Staff": -25,
+      "2hStaff": -25,
+      "Shield": -10
+    },
+    "gypsy": {
+      "Fist": 154,
+      "Dagger": -13,
+      "Bow": -8,
+      "Whip": -5,
+      "Shield": -5
+    },
+    "wanderer": {
+      "Fist": 154,
+      "Dagger": -12,
+      "Bow": -9,
+      "Whip": -4,
+      "Shield": -7
+    },
+    "trouvere": {
+      "Fist": 154,
+      "Dagger": -12,
+      "Bow": -9,
+      "Whip": -4,
+      "Shield": -7
+    },
+    "kagerou": {
+      "Fist": 154,
+      "Dagger": -5,
+      "Huuma": -10,
+      "Shield": -3
+    },
+    "oboro": {
+      "Fist": 154,
+      "Dagger": -5,
+      "Huuma": -10,
+      "Shield": -3
+    },
+    "shinkiro": {
+      "Fist": 154,
+      "Dagger": -5,
+      "Huuma": -10,
+      "Shield": -3
+    },
+    "shiranui": {
+      "Fist": 154,
+      "Dagger": -5,
+      "Huuma": -10,
+      "Shield": -3
     }
   }
 }

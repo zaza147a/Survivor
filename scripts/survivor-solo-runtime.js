@@ -432,8 +432,18 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
   const disabled=new Set(prefs.supportDisabled?.[key]??[]);
   const previous=prefs.supportPriorities?.[key]??[];
   const order=[...new Set([...previous,...Object.keys(ranks)])].filter(id=>Object.hasOwn(ranks,id));
+  const {active,blocked}=survivorResolveSongs(Object.fromEntries(order.filter(id=>!disabled.has(id)).map(id=>[id,ranks[id]])));
+  const conflicts=Object.entries(blocked);
   help.textContent=order.length?Ju(character)+"｜增益與治療不占攻擊次數，輔助間隔最短 0.3 秒。控制與減益仍與普攻共用。"+survivorCastHelp:"目前沒有已學習且可自動施放的輔助技能。";
   if(!order.length)return;
+  if(order.some(id=>survivorSelfSongs.includes(id)||/^ro_(wa|wm|tr)_/.test(id)&&survivorPersistentBuff(id)))
+    help.textContent+=" 已選常駐演奏進場即生效，持續整場。互斥演奏只能擇一，改選會替換同組技能。";
+  if(conflicts.length){
+    const warning=document.createElement("strong");
+    warning.style.cssText="display:block;color:#983808;background:#fff0d0;padding:8px;border-radius:6px";
+    warning.textContent="演奏衝突，依順位保留。"+conflicts.map(([id,other])=>"「"+we[other].name+"」生效，「"+we[id].name+"」未啟用").join("。");
+    help.append(warning);
+  }
   panel.hidden=false;
   reset.hidden=false;
   reset.textContent="重設本角色職業輔助設定";
@@ -471,11 +481,20 @@ function survivorRenderSupportOptions(character,game,help,panel,list,reset,reren
       description.textContent=survivorRenewalDescription(id,Number(choice.value));
       level.replaceChildren(choice);
     }
-    const enabled=document.createElement("input");enabled.type="checkbox";enabled.checked=!disabled.has(id);enabled.setAttribute("aria-label","攜帶 "+we[id].name);
+    const enabled=document.createElement("input");enabled.type="checkbox";enabled.checked=!!active[id];enabled.setAttribute("aria-label","攜帶 "+we[id].name);
+    const peers=survivorSongPeers(id).filter(peer=>peer!==id&&ranks[peer]);
+    if(peers.length){
+      const note=document.createElement("small");
+      note.style.cssText="display:block;font-weight:700;color:#983808";
+      note.textContent="不可同時演奏　"+peers.map(peer=>we[peer].name).join("、");
+      name.append(note);
+    }
     enabled.onchange=()=>{
       const values=new Set(survivorUi.preferences.supportDisabled?.[key]??[]);
       if(enabled.checked)values.delete(id);else values.add(id);
+      for(const peer of peers)values.add(peer);
       survivorUi.update({supportDisabled:{...survivorUi.preferences.supportDisabled,[key]:[...values]}});
+      if(peers.length)rerender();
     };
     name.insertBefore(survivorCarryLabel(enabled,true),description);
     row.classList.add("solo-support");row.append(rank,name,level,survivorCastEditor(character,id,we[id].name,reset));list.append(row);

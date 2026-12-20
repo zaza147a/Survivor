@@ -185,6 +185,7 @@ const survivorHighText={
   ST_REJECTSWORD:r=>"以 "+15*r+"% 機率減半受到的魔物物理武器傷害，反擊敵人，最多三次。",
 };
 const survivorHighPrerequisites={
+ AL_TELEPORT:"未開放地圖瞬移",AL_WARP:"未開放傳送之陣",MC_INCCARRY:"單人模式無負重限制",
  MG_SRECOVERY:"未開放 SP 回復",WZ_ESTIMATION:"未開放魔物情報視窗",HW_SOULDRAIN:"未開放 SP 回復與上限",HW_GANBANTEIN:"未開放清除地面魔法",
  AL_HOLYWATER:"未開放製作聖水",MO_ABSORBSPIRITS:"未開放吸取氣彈與 SP 回復",
  CH_SOULCOLLECT:"採滿氣彈計算，不消耗氣彈",

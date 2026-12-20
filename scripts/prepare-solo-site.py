@@ -131,7 +131,7 @@ def renewal_damage_engine(source):
 MINE_WEAPONS = json.loads((ROOT / "scripts/survivor-mine-weapons.json").read_text())
 MAP_ART = ROOT / "assets/ragx-map-items"
 MAP_IMAGES = json.loads((MAP_ART / "report.json").read_text())
-JOB_LABELS = {"swordsman": "劍士", "mage": "魔法師", "archer": "弓箭手", "acolyte": "服事",
+JOB_LABELS = {"super_novice":"超級初學者","swordsman": "劍士", "mage": "魔法師", "archer": "弓箭手", "acolyte": "服事",
             "thief": "盜賊", "merchant": "商人", "taekwon": "跆拳少年", "ninja": "忍者",
             "gunslinger": "神槍手", "knight": "騎士", "crusader": "十字軍", "wizard": "巫師",
             "sage": "賢者", "hunter": "獵人", "bard": "吟遊詩人", "dancer": "舞孃",
@@ -185,7 +185,7 @@ def register_ragx_items(directory, client, equipment, registrations):
                  "Armor": "armor", "Both_Hand": "weapon", "Right_Hand": "weapon"}
     weapons = {"1hAxe":"도끼","Gatling":"개틀링건","Grenade":"그레네이드건","Shotgun":"샷건","Rifle":"라이플","Bow":"활", "Revolver":"권총", "Huuma":"수리검", "Knuckle":"너클", "2hStaff":"롯드", "Katar":"카타르","1hSword":"검","1hSpear":"창", "2hSpear":"양손창", "2hSword":"양손검", "Staff":"롯드", "2hAxe": "양손도끼", "Mace": "클럽", "Book": "책", "Musical": "악기",
                "Whip": "채찍", "Dagger": "단검"}
-    jobs = {"Swordman": "swordsman", "StarGladiator": "star_gladiator",
+    jobs = {"SuperNovice":"super_novice","Novice":"super_novice","KagerouOboro":"ninja","Swordman": "swordsman", "StarGladiator": "star_gladiator",
             "SoulLinker": "soul_linker", "BardDancer": "bard"}
     items = {}
     for row in equipment.values():
@@ -202,7 +202,8 @@ def register_ragx_items(directory, client, equipment, registrations):
         allowed = row.get("Jobs", {})
         if allowed and not allowed.get("All"):
             restrictions["jobs"] = [jobs.get(job, job.lower()) for job, enabled in allowed.items()
-                                    if enabled and job not in {"KagerouOboro", "Novice", "SuperNovice"}]
+                                    if enabled]
+            restrictions["jobs"] = list(dict.fromkeys(restrictions["jobs"]))
         if slot == "weapon":
             base["wlv"] = row["WeaponLevel"]
             restrictions["wtype"] = weapons[row["SubType"]]
@@ -675,10 +676,10 @@ function survivorGearJobNames(def){
   if(def.id===420323)return ["流氓系列"];
   const row=survivorOriginalEquipment[def.id];
   if(row?.Jobs?.Spirit_Handler||row?.Jobs?.Summoner)return ["召喚師系（尚未開放）"];
-  if(row?.Jobs?.SuperNovice&&survivorMineWeapons[def.id])return ["超級初學者（尚未開放）"];
-  if(row?.Jobs?.KagerouOboro&&!row.Jobs.Ninja&&survivorMineWeapons[def.id])return ["忍者進階系（尚未開放）"];
-  if([1148,2521,5119,5125,500007].includes(def.id))return ["初學者系（尚未開放）"];
-  const special={rebellion:"反叛者（尚未開放）",novice:"初學者（尚未開放）",super_novice:"超級初學者（尚未開放）"};
+  if(row?.Jobs?.SuperNovice&&survivorMineWeapons[def.id])return ["超級初學者系"];
+  if(row?.Jobs?.KagerouOboro&&!row.Jobs.Ninja&&survivorMineWeapons[def.id])return ["忍者進階系"];
+  if([1148,2521,5119,5125,500007].includes(def.id))return ["超級初學者系"];
+  const special={rebellion:"反叛者（尚未開放）",novice:"初學者（尚未開放）",super_novice:"超級初學者"};
   return [...new Set((def.jobs??[]).map(id=>special[id]??survivorJobLabels[id]??"未開放職業"))];
 }
 function survivorUnavailableGear(def,character){
@@ -692,10 +693,12 @@ function survivorUnavailableGear(def,character){
   if(row?.Jobs?.BardDancer&&Object.keys(row.Jobs).length===1&&!["bard","dancer"].includes(character.job))return "限吟遊詩人或舞孃系";
   if(row?.Jobs?.Summoner||row?.Jobs?.Spirit_Handler)return "需召喚師系（尚未開放）";
   if(survivorMineWeapons[def.id]){
-    if(row.Jobs?.SuperNovice||row.Jobs?.KagerouOboro&&!row.Jobs?.Ninja||row.Jobs?.Rebellion&&!row.Jobs?.Gunslinger)return "需對應職業（尚未開放）";
-    if(row.WeaponLevel===5&&!Object.values(survivorUpperData).some(s=>s.tier===4&&s.owner===character.upperJob))return "需四轉職業";
+    if(row.Jobs?.SuperNovice&&character.job!=="super_novice")return "需超級初學者系";
+    if(row.Jobs?.KagerouOboro&&!row.Jobs?.Ninja&&!(character.job==="ninja"&&character.upperJob))return "需忍者進階系";
+    if(row.Jobs?.Rebellion&&!row.Jobs?.Gunslinger)return "需對應職業（尚未開放）";
+    if(row.WeaponLevel===5&&!Object.values(upperRoutes).some(pair=>pair[1]===character.upperJob))return "需四轉職業";
   }
-  if([1148,2521,5119,5125,500007].includes(def.id))return "需初學者系（尚未開放）";
+  if([1148,2521,5119,5125,500007].includes(def.id)&&character.job!=="super_novice")return "需超級初學者系";
 }
 function survivorEquipReason(character,def){
   if(survivorUnavailableGear(def,character))return survivorUnavailableGear(def,character);
@@ -928,6 +931,8 @@ function survivorRenewalLoadout(character,meal){
   for(const card of cards)if(card.Id===4480)skillWeapons.delay+=card.sealedDelay;
   skillWeapons.delay+=prize.delay??0;
   skillWeapons.cast+=prize.cast??0;
+  if(prize.hpRecoveryRate)cardSpecial.hpRecoveryRate+=prize.hpRecoveryRate;
+  if(prize.skillVariableMs)capsuleMerge(skillWeapons.skillVariableMs??={},prize.skillVariableMs);
   capsuleMerge(skillWeapons.skills,prize.skills);
   capsuleMerge(skillWeapons.cooldowns,prize.cooldowns);
   for(const field of ["skillFixedMs","skillFixedRate","skillVariableMs"])if(prize[field])skillWeapons[field]=prize[field];
@@ -1008,7 +1013,7 @@ function survivorRenewalLoadout(character,meal){
   const leftDefenseIgnore=dualWield?renewalCollectDefensePenetration(itemEffects(shield),{fullIgnoreOnly:true}):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
 
-  return {aspdPotion:survivorSpeedPotion(character),plagiarismSpeed:character.job==="rogue"?(inheritedSkills(character).ro_rg_plagiarism??0):0,capsuleCri:prizeFx.flat.critical??0,capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.some(id=>id===27210||id===4399)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.some(id=>id===27210||id===4399)),capsulePerfectHit:prize.perfectHit??0,shadowResPierce:prize.shadowResPierce,shadowMresPierce:prize.shadowMresPierce,enchantPierce:prize.enchantPierce??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
+  return {jobLevel:character.jobLevel,aspdPotion:survivorSpeedPotion(character),plagiarismSpeed:character.job==="rogue"?(inheritedSkills(character).ro_rg_plagiarism??0):0,capsuleCri:prizeFx.flat.critical??0,capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.some(id=>id===27210||id===4399)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.some(id=>id===27210||id===4399)),capsulePerfectHit:prize.perfectHit??0,shadowResPierce:prize.shadowResPierce,shadowMresPierce:prize.shadowMresPierce,enchantPierce:prize.enchantPierce??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
 }
 // db/re/skill_db.yml DamageFlags.Critical, restricted to available skill keys.
 // Basic double/chain attacks use the shared accuracy roll instead.
@@ -1154,7 +1159,8 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
     const leftRates=ctx.leftAffinityRates??{};
     const left=twBasicHand({...inputs,hand:"left",critical:false,piercing:ctx.sealedThanatosLeft,ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.leftDefenseIgnore,monster),weaponAtk:leftWeapon.damage,element:Math.max(0,leftAttr+(hit.survivorIgnoreElement?0:capsuleWindBonus(game,leftElement)))/100,race:group("damageRace",monster.Race,leftRates),size:group("damageSize",monster.Size,leftRates),targetElement:group("damageElement",target.Element,leftRates),enemyClass:group("damageClass",monster.Class,leftRates),rearSkillRate:edp.multiplier*renewalMonsterSpecificRates(leftRates,monster).reduce((a,b)=>a*b,1)});
     if(!left)return null;
-    const hands=survivorDualHandDamage(result.damage,left.damage,stats.ext.renewalRightMastery,stats.ext.renewalLeftMastery);
+    const ninja=["kagerou","oboro","shinkiro","shiranui"].includes(ctx.growthJob);
+    const hands=survivorDualHandDamage(result.damage,left.damage,ninja?stats.ext.upper?.ninjaRight:stats.ext.renewalRightMastery,ninja?stats.ext.upper?.ninjaLeft:stats.ext.renewalLeftMastery,ninja);
     settled=(accuracy.rightLanded===false?0:hands.right*accuracy.profile.multiplier)+(accuracy.leftLanded===false?0:hands.left);
   }
   const activeWeapon=game.weapons?.find(weapon=>weapon.id===game.basicAttack);
@@ -1967,7 +1973,7 @@ function survivorRefreshRenewalStats(stats){
   ext.renewalDerived.criticalTenths+=30*spear+(ext.renewalFury?75+25*ext.renewalFury:0);
   let fixed=quicken||rush?40:ext.renewalOnehandQuicken||spear?30:ext.renewalAdvancedAdrenaline?6:0;
   fixed=Math.max(fixed,ext.renewalBerserk?15:0,ext.survivorMadnessCancel?20:0);
-  const skillRate=fixed+(context.aspdPotion?.rate??0)+(context.plagiarismSpeed??0)+(ext.songAspd??0)+(ext.renewalIncreaseAgi?10:0)+(ext.survivorGatlingFever??0)+stats.agi*(ext.upper?.gtChange??0)/60+Math.ceil(gun/2)+survivorMountedAspdRate(context.mounted,ext.renewalCavalierMastery)+survivorBookAspdRate(context,ext.renewalAdvancedBook)+(ext.sjSpeed??0)+(ext.renewalStarComfort??0)+(ext.renewalStarDevilRate??0)+(ext.renewalMusicLesson??0);
+  const skillRate=fixed+(context.aspdPotion?.rate??0)+(context.plagiarismSpeed??0)+(ext.songAspd??0)+5*(ext.upper?.wargDance??0)+(ext.renewalIncreaseAgi?10:0)+(ext.survivorGatlingFever??0)+stats.agi*(ext.upper?.gtChange??0)/60+Math.ceil(gun/2)+survivorMountedAspdRate(context.mounted,ext.renewalCavalierMastery)+survivorBookAspdRate(context,ext.renewalAdvancedBook)+(ext.sjSpeed??0)+(ext.renewalStarComfort??0)+(ext.renewalStarDevilRate??0)+(ext.renewalMusicLesson??0);
   const baseAspd=renewalBaseAspd(survivorAspdTable,context.upperJob??context.job,context.weaponType,stats,{shield:context.shield,offhand:context.offhand,skillRate,rune:ext.runeSpeed??0});
   if(stats.ext.survivorAdjustment){
     stats.ext.renewalDerived.hit-=30;
@@ -2605,7 +2611,7 @@ function survivorOriginalMvpBrain(enemy){
         ('function B_(a){const rule=', 'function B_(a){const starter=survivorStarterBases[a.itemId];if(starter)return{atk:starter.atk,matk:starter.matk,def:0};const rule='),
         # Returning players skip rC. Set the slot counts before XI reconciles cards on load.
         ('function js(){const a=Pt(),', 'function js(){survivorRestoreStarterBases();const survivorWorn=new Set(),a=Pt(),'),
-        ('function rC(a){const owned=', 'function rC(a){survivorRestoreStarterBases();const owned='),
+        ('function rC(a){const owned=', 'function rC(a){survivorRestoreStarterBases();zu.super_novice??=[1201,2301];const owned='),
         # Grant the existing starter weapon set once; preserve current job auto-equip.
         ('a.starterGiven=!0}function lC(a,e)', 'for(const id of [1101,1601,1701,1501,1201,1301,13101]){const def=Ae[id];if(def&&!a.inventory.some(item=>item.itemId===id&&item.owner===a.id))a.inventory.push({...Lh(id,def.cardSlots),owner:a.id})}a.starterGiven=!0}function lC(a,e)'),
         # Promotion is voluntary and unlocked by Job level, not a map clear.
@@ -3020,7 +3026,7 @@ function survivorRenderSkillTree(character,save){
     const route=advanced?(parts.length===3?parts[1]:character.rebirthJob):null;
     return {advanced,target,route,p:advanced?records[route]:normal};
   };
-  const normalName=id=>id==="star_emperor"?"拳皇":La(_e(id),character.look.gender);
+  const normalName=id=>id==="super_novice"?"超級初學者":id==="star_emperor"?"拳皇":La(_e(id),character.look.gender);
   const jobName=id=>character.advanced?advancedNames[id]:normalName(id);
   const active=(character.advanced?"high:":"")+job;
   const selector=document.createElement("select");selector.className="ro-btn";selector.setAttribute("aria-label","自由轉職");
@@ -3050,6 +3056,8 @@ function survivorRenderSkillTree(character,save){
     const label=document.createElement("strong"),hint=document.createElement("span");
     label.textContent=[name(base),children.map(name).join(" ／ ")].filter(Boolean).join(" → ");
     hint.textContent=(advanced?"轉生職業 · 素質點 +52　":"")+(children.length?"二轉條件　"+name(base)+" Job Lv."+need+"　·　"+(lv>=need?"已達成":"目前 Lv."+lv+"，還差 "+(need-lv)+" 級"):"無前置職業限制");
+    if(target==="super_novice")hint.textContent="可直接切換。Base 99、Job 99 轉進階超級初學者，Base 200、Job 70 轉終極初學者。";
+    if(target==="ninja")hint.textContent="Base 99、Job 70 轉"+(character.look.gender==="f"?"朧，Base 200、Job 70 轉疾風忍者。":"影狼，Base 200、Job 70 轉流浪忍者。");
     if(advanced)hint.textContent+="　進階二轉 Base 99、Job 70 可辦理三轉。三轉 Base 200、Job 70 可辦理四轉。";
     if(firstPromotion)hint.textContent+="　請用對應一轉職業找轉職天使。";
     detail.replaceChildren(label,hint);
@@ -3090,7 +3098,8 @@ function survivorRenderSkillTree(character,save){
   const supportHelp=document.createElement("p"),supportPanel=document.createElement("div"),supportList=document.createElement("ol"),supportReset=document.createElement("button");
   supportList.style.padding="0";supportList.style.listStyle="none";supportReset.type="button";supportReset.className="ro-btn small";
   supportPanel.append(supportList);supportSection.append(supportHelp,supportPanel,supportReset);root.append(supportSection);
-  const renderSupport=()=>{supportList.replaceChildren();supportPanel.hidden=supportReset.hidden=true;survivorRenderSupportOptions(character,null,supportHelp,supportPanel,supportList,supportReset,renderSupport);};
+  const renderSupport=()=>{supportList.replaceChildren();supportPanel.hidden=supportReset.hidden=true;survivorRenderSupportOptions(character,null,supportHelp,supportPanel,supportList,supportReset,renderSupport);
+    supportTitle.textContent="輔助技能攜帶設定"+(supportHelp.querySelector("strong")?" ⚠ 演奏衝突，請確認":"");};
   renderSupport();
 
   Se("cp-reset").closest(".cp-reset-row").classList.add("hidden");
@@ -3542,7 +3551,7 @@ function survivorCreditRunZeny(character,result){
         end = source.index(right, start)
         source = source[:start] + replacement + source[end:]
     source = replace_once(source,'ce.addNpc("captain"', 'survivorRegisterInfiniteTower(ce,()=>st(a)),survivorRegisterHardGuide(ce,()=>st(a),K1),survivorRegisterRaidGuide(ce,()=>st(a),K1),ce.addNpc("sealed","npc_minister","卡片回收員","回收卡片與抽取封印王卡",-362,720,5,()=>sealedTown()),ce.addNpc("capsule","npc_jeweler","MVP 轉蛋機","開啟轉蛋機",-153,384,6,()=>capsuleTown()),ce.addNpc("rebirth","npc_job_angel","轉職天使","與轉職天使交談",560,496,0,()=>survivorJobAngel(a)),ce.setNpcAlert("rebirth",survivorAngelReady(e)),ce.addNpc("captain"')
-    source = replace_once(source,'function Ju(a){return La(FI(a),a.look.gender)}','function Ju(a){return a.upperJob?upperNames[a.upperJob]:a.emperor?"拳皇":advancedActive(a)?advancedNames[a.job]:La(FI(a),a.look.gender)}')
+    source = replace_once(source,'function Ju(a){return La(FI(a),a.look.gender)}','function Ju(a){return a.upperJob?upperNames[a.upperJob]:a.emperor?"拳皇":advancedActive(a)?advancedNames[a.job]:a.job==="super_novice"?"超級初學者":La(FI(a),a.look.gender)}')
     # Preserve legacy allocations even when the corrected budget is smaller.
     source = replace_once(source,',_r(e.level,e.stats)<0&&(e.stats=zi())','')
     source = replace_once(source,'Math.min(ul,s)','Math.min(130,s)')
@@ -3685,8 +3694,6 @@ try{
     source = replace_once(source, "function W5(a,e,t){", "function W5(a,e,t){if(!capsuleSlotAllowed(e,t))return false;")
     source = replace_once(source, "function uI(a,e){return ua.filter(t=>t.gear===a.slot", "function uI(a,e){return ua.filter(t=>capsuleSlotAllowed(a,t.id)&&t.gear===a.slot")
     source = replace_once(source, "baseExp:g.charExp.base,jobExp:g.charExp.job,", "baseExp:g.charExp.base/(g.capsuleBuffs?.exp?2:1),jobExp:g.charExp.job/(g.capsuleBuffs?.exp?2:1),")
-    source = replace_once(source, 'const grants=renewalCollectEquipmentSkills(rows).granted;\n  const ranks={};',
-                          'const grants=renewalCollectEquipmentSkills(rows).granted;\n  if(rows.some(r=>[480070,480471].includes(r?.Id)))grants.PA_GOSPEL=1;\n  if(rows.some(r=>[480149,480454].includes(r?.Id))&&rows.some(r=>r?.Id===4430))grants.MO_EXPLOSIONSPIRITS=Math.max(5,grants.MO_EXPLOSIONSPIRITS??0);\n  const ranks={};')
     source = replace_once(source, 'game.applyStatus(target, {slow: seconds, src: weapon.id});\n      break;\n    case "blessing":',
                           'game.applyStatus(target, {slow: seconds, src: weapon.id});capsuleCastBuff(game,"slowShield");\n      break;\n    case "blessing":')
     source = replace_once(source, 'stats.ext.renewalFury=rank;stats.critChance+=(75+25*rank)/1000;});',
@@ -3770,6 +3777,9 @@ function survivorPersistRepair(wallet,heroes){
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
+    source = replace_once(source,'Vr(1201,"weapon",{jobs:["thief","ninja"]','Vr(1201,"weapon",{jobs:["thief","ninja","super_novice"]')
+    # Switch-only class. Keep the native creation roster (tm) unchanged.
+    source = replace_once(source, 'const nO=[...tm,...sc]', 'const nO=[...tm,...sc,{id:"super_novice",name:"超級初學者",desc:"超級初學者",hp:40,speed:150,armor:0,start:"bash",castAction:"attack",tier:"extended",scaling:"melee"}]')
     source = replace_section(source, "function TP(t,e,a){", "function aJ(t,e,a,o){",
                              (ROOT / "scripts/survivor-weapon-art.js").read_text(encoding="utf8"))
     source = replace_once(source,'"cartBack","shieldBack","body","head","hg0"','"cartBack","robeBack","shieldBack","body","head","robeFront","hg0"')
@@ -4552,7 +4562,7 @@ for (const [id, node] of Object.entries(Js)) {
         if row.get("Jobs", {}).get("Summoner"):
             description.insert(0,"限召喚師系（尚未開放），目前可收藏或出售。")
         elif item_id in (1148,2521,5119,5125,500007):
-            description.insert(0,"限初學者系（尚未開放），目前可收藏或出售。")
+            description.insert(0,"限超級初學者系。")
         if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or item_id!=490818 and not any(w["id"]==item_id and w.get("series") in ("ring","black") for w in frontier) and "Head_Top" not in row.get("Locations", {}) and any(
                 row.get("Locations", {}).get(key) for key in ("Head_Mid", "Head_Low", "Both_Accessory", "Right_Accessory", "Left_Accessory")):
             description.append("不可精煉。")
@@ -5148,6 +5158,10 @@ def main():
     source = replace_once(source, 'badge:Ue[a.quality].name,name:ea(t)', 'badge:Ue[a.quality]?.name??"無品質",name:ea(t)')
     for key in ("s", "f"):
         source = replace_once(source, f"Ue[{key}.quality].name", f'(Ue[{key}.quality]?.name??"無品質")')
+    source = replace_once(source, 'function V5(a,e){var t;', 'function survivorHandJob(c){return c.job==="ninja"&&["kagerou","oboro","shinkiro","shiranui"].includes(c.upperJob)?c.upperJob:c.job}function V5(a,e){if(["kagerou","oboro","shinkiro","shiranui"].includes(a))return e?.slot==="weapon"&&e.wtype==="단검";var t;')
+    source = replace_once(source, "uI(n,a.job)", "uI(n,survivorHandJob(a))")
+    for var in ("t", "e", "character"):
+        source = replace_once(source, "W5("+var+".job,", "W5(survivorHandJob("+var+"),")
     bundle.write_text(source, encoding="utf-8")
     subprocess.run(["node", str(ROOT / "scripts/prepare-skill-fx.mjs"), str(output / "assets")], check=True)
     # GitHub runners do not guarantee Pillow. Isolate the wheel from the

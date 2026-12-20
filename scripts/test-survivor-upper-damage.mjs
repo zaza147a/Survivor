@@ -32,7 +32,7 @@ function setup(key,ex){
  const ctx={level:237,traitValues:{POW:55,SPL:41,CON:37},traits:{patk:25},mainWeapon:{itemId:1},shieldGear:{weight:85,refine:11},
   weaponType:key==="RK_WINDCUTTER"?"2hSword":key==="SC_FATALMENACE"?"Dagger":"Bow"};
  const passives=Object.fromEntries(Object.values(rows).map(s=>[s.id,s.max]));
- passives.ro_ht_steelcrow=10;
+ passives.dagger_throwing=10;passives.ro_ht_steelcrow=10;
  return {stats:{ext:{renewalLoadout:ctx},str:109,agi:81,dex:92,int:76,vit:84,maxHp:23457,maxSp:1028},
   hp:21111,sp:802,charExp:{jobLevel:47},time:1,schedule:(t,fn)=>fn(),
   loadout:{survivorPassiveRanks:passives,survivorAttackRanks:{bash:10,ro_lk_spiralpierce:5}},
@@ -102,6 +102,20 @@ const references=new Set(Object.keys(expected).map(id=>id.split("(")[0]));
 // Compute fixture percentages separately from the skill dispatcher and its tables.
 const floor=Math.floor,lv=(x,d=100)=>floor(x*237/d);
 const formulas={
+ CG_ARROWVULCAN:r=>(500+100*r)*2.37,WM_METALICSOUND:r=>(600+120*r)*2.37,WM_REVERBERATION:r=>(700+300*r)*2.37,
+ WM_SEVERE_RAINSTORM:r=>(100*r+86.5)*2.37,KO_HUUMARANKA:r=>(1045+150*r)*2.37,KO_BAKURETSU:r=>292*r*2.37+470,KO_JYUMONJIKIRI:r=>200*r*2.37,
+ TR_SOUNDBLEND:r=>(120*r+205)*2.37,TR_ROSEBLOSSOM:r=>(200+2000*r+37*15)*2.37,TR_RHYTHMSHOOTING:r=>(550+950*r+37*25)*2.37,
+ TR_METALIC_FURY:r=>(3850*r+41*7.5)*2.37,TR_RHYTHMICAL_WAVE:r=>(250+3650*r+820)*2.37,
+ HN_DOUBLEBOWLINGBASH:r=>(360+430*r)*2.37,HN_MEGA_SONIC_BLOW:r=>(1120+800*r)*2.37,
+ HN_SHIELD_CHAIN_RUSH:r=>(1015+1080*r)*2.37,HN_SPIRAL_PIERCE_MAX:r=>(1165+1530*r)*2.37,
+ HN_METEOR_STORM_BUSTER:r=>(423+370*r)*2.37,HN_JUPITEL_THUNDER_STORM:r=>(1830*r+123)*2.37,
+ HN_JACK_FROST_NOVA:r=>(564+530*r)*2.37,HN_HELLS_DRIVE:r=>(1823+940*r)*2.37,
+ HN_NAPALM_VULCAN_STRIKE:r=>(473+690*r)*2.37,HN_GROUND_GRAVITATION:r=>(3410+1540*r)*2.37,
+ SS_SEKIENHOU:r=>(805+1800*r)*2.37,SS_REIKETSUHOU:r=>(655+1350*r)*2.37,SS_RAIDENPOU:r=>(805+1500*r)*2.37,
+ SS_KINRYUUHOU:r=>(1005+1650*r)*2.37,SS_ANTENPOU:r=>(655+950*r)*2.37,SS_ANKOKURYUUAKUMU:()=>15910*2.37,
+ SS_KUNAIWAIKYOKU:r=>(465+700*r)*2.37,SS_KUNAIKAITEN:r=>(1170+6050*r)*2.37,SS_KUNAIKUSSETSU:r=>(525+470*r)*2.37,
+ SS_HITOUAKUMU:()=>18550*2.37,SS_FUUMASHOUAKU:r=>(1015+400*r)*2.37,SS_FUUMAKOUCHIKU:r=>(1175+2750*r)*2.37,
+ SS_KAGEGARI:r=>(765+950*r)*2.37,SS_KAGENOMAI:r=>(970+1600*r)*2.37,SS_KAGEGISSEN:r=>(1775+2450*r)*2.37,SS_KAGEAKUMU:r=>(18000*r+550)*2.37,
  WL_TETRAVORTEX:r=>800+400*r,
  WL_CRIMSONROCK:r=>(700+r*600)*237/100,
  WL_EARTHSTRAIN:r=>(1000+r*600)*237/100,
@@ -319,7 +333,7 @@ for(const key of Object.keys(upperAttack)){
   const ref=expected[id],count=ref?(ref[0]==="SLV"?rank:+ref[0]):Array.isArray(s.hits)?s.hits[rank-1]:s.hits??1;
   const rate=key.startsWith("RK_DRAGONBREATH")?expected.RK_DRAGONBREATH[1][rank-1]/1.25:
    ref?ref[1][rank-1]:formulas[key]?.(rank)??((100+150*rank)*2.37);
-  const pulses=["SHC_DANCING_KNIFE"].includes(key)?4:1;
+  const pulses=({SS_KUNAIKAITEN:4,SS_KUNAIKUSSETSU:8,SS_FUUMASHOUAKU:20,WM_SEVERE_RAINSTORM:12,SHC_DANCING_KNIFE:4})[key]??1;
   const flat=key==="SR_TIGERCANNON"?240*rank+4120:key==="SR_GATEOFHELL"?2346+2370+802*(1+Math.floor(rank/5)):0;
   const wanted=Array.from({length:Math.max(count,1)*pulses},()=>[Math.round(rate+flat),count<0?-count:1]);
   if(key==="ABC_CHAIN_REACTION_SHOT")wanted.push([Math.round(expected[key+"(2)"][1][rank-1]),1]);
@@ -327,6 +341,19 @@ for(const key of Object.keys(upperAttack)){
   if(key==="WL_CHAINLIGHTNING")for(let i=1;i<4;i++)wanted.push([Math.round(rate)-100*i,1]);
   if(key==="WL_HELLINFERNO")wanted[1]=[Math.round(600*rank*2.37),3];
   if(key==="AG_CRIMSON_ARROW")wanted[1]=[Math.round((750*rank+205)*2.37),2];
+  if(key==="TR_ROSEBLOSSOM")wanted.push([Math.round((250+2800*rank+555)*2.37),1]);
+  if(key==="HN_METEOR_STORM_BUSTER"){
+   wanted.length=0;
+   for(let i=0;i<[3,3,4,4,5,5,5,6,6,7][rank-1];i++)wanted.push([Math.round(rate),3],[Math.round((573+210*rank)*2.37),1]);
+  }
+  if(key==="HN_JACK_FROST_NOVA"){
+   wanted[0]=[Math.round((82+230*rank)*2.37),1];
+   for(let i=0;i<Math.min(rank+2,10);i++)wanted.push([Math.round(rate),2]);
+  }
+  if(key==="HN_GROUND_GRAVITATION"){
+   wanted[0][1]=2;
+   for(let i=0;i<10;i++)wanted.push([Math.round((882+740*rank)*2.37),1]);
+  }
   assert.deepEqual(events,wanted,id+" rank "+rank);
   if(upperTrapBonus(g,key,rank))assert.deepEqual(extra,Array(events.length).fill(upperTrapBonus(g,key,rank)),id);
   casts++;
@@ -637,4 +664,53 @@ for(const k of ["WL_TETRAVORTEX","AG_ROCK_DOWN"]){
   assert.equal(roll(g),status+280);
  }
  console.log("WIZARD_THREE_OK");
+}
+
+// Verify real pulse clocks rather than just the aggregated damage.
+for(const [key,total,step] of [["WM_SEVERE_RAINSTORM",12,.3],["SS_FUUMASHOUAKU",20,.25],["SS_KUNAIKAITEN",4,.5],["SS_KUNAIKUSSETSU",8,.25]]){
+ const s=rows[key],g=setup(key,false),e={x:10,y:0},queue=[],hits=[];
+ Object.assign(g.stats,{atk:100,atkRanged:100,matk:100});
+ Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],damageEnemy:(_,n)=>hits.push(n),schedule:(dt,fn)=>queue.push([dt,fn])});
+ upperStrike(g,{mod:()=>({})},s,s.max,[e],e,128,e);
+ assert.equal(queue.length,total-1,key);
+ for(const [i,[dt,fn]] of queue.entries()){assert.equal(dt,(i+1)*step);fn()}
+ assert.equal(hits.length,total,key);
+}
+{
+ const g=setup("TR_ROSEBLOSSOM",false),e={x:10,y:0},other={x:25,y:0},queue=[],hits=[];
+ Object.assign(g.stats,{atk:100,atkRanged:100,matk:100});
+ Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e,other],damageEnemy:(target,n)=>hits.push([target.x,n]),schedule:(dt,fn)=>queue.push([dt,fn])});
+ const cast=key=>upperStrike(g,{mod:()=>({})},rows[key],5,[e],e,128,e);
+ cast("TR_SOUNDBLEND");
+ assert.equal(hits.length,0);assert.equal(queue[0][0],20);
+ cast("TR_ROSEBLOSSOM");
+ assert.equal(queue[1][0],.5);queue[1][1]();
+ assert.deepEqual(hits,[[10,Math.round((200+2200*5+555)*2.37)],[10,Math.round((250+3000*5+555)*2.37)],[25,Math.round((250+2800*5+555)*2.37)]]);
+ g.time+=20;queue[0][1]();
+ assert.equal(hits.at(-1)[1],Math.round((600+205)*2.37));
+}
+
+// Solo ensembles count as paired. Each recalculation starts with the unbuffed traits.
+for(const [key,stat,amount] of [["TR_PRON_MARCH","patk",r=>6*r],["TR_JAWAII_SERENADE","smatk",r=>6*r],["TR_MUSICAL_INTERLUDE","res",r=>10+10*r]]){
+ for(let rank=1;rank<=rows[key].max;rank++){
+  const g=setup(key,false),stats=g.stats,ctx=stats.ext.renewalLoadout;
+  stats.speedMult=1;stats.ext.renewalDerived={hit:0,hardDef:0};stats.ext.renewalConditional={baseAtk:0};
+  ctx.traits={patk:11,smatk:14,res:17};
+  survivorUpperApply(stats,rows[key],rank);
+  for(let pass=0;pass<2;pass++){
+   survivorUpperDerived(stats,stats.ext.renewalLoadout);
+   for(const name of Object.keys(ctx.traits))
+    assert.equal(stats.ext.renewalLoadout.traits[name],ctx.traits[name]+(stat===name?amount(rank):0),key+" "+rank);
+  }
+ }
+}
+for(const [key,factor] of Object.entries({HN_DOUBLEBOWLINGBASH:2.2,HN_SHIELD_CHAIN_RUSH:2.2,HN_MEGA_SONIC_BLOW:2,HN_SPIRAL_PIERCE_MAX:2.3,HN_METEOR_STORM_BUSTER:1.5,HN_JUPITEL_THUNDER_STORM:1.7,HN_JACK_FROST_NOVA:1.7,HN_HELLS_DRIVE:1.7,HN_NAPALM_VULCAN_STRIKE:1.4,HN_GROUND_GRAVITATION:1.5})){
+ const g=setup(key,false),s=rows[key],e={x:20,y:0},hits=[];
+ Object.assign(g.stats,{atk:100,atkRanged:100,matk:100});
+ Object.assign(g,{player:{x:0,y:0},enemiesInRadius:()=>[e],damageEnemy:(_,n)=>hits.push(n)});
+ const cast=()=>{upperStrike(g,{mod:()=>({})},s,s.max,[e],e,128,e);return hits.splice(0)};
+ const before=cast();assert.ok(before.length,key);
+ survivorUpperApply(g.stats,rows[s.magic?"HN_RULEBREAK":"HN_BREAKINGLIMIT"],1);
+ const after=cast();assert.equal(after.length,before.length);
+ after.forEach((n,i)=>assert.ok(Math.abs(n-factor*before[i])<=2,key+" "+i));
 }

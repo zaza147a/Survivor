@@ -379,6 +379,53 @@
       "ro_sl_ske",
       "ro_sl_ska",
       "ro_sl_soullinker"
+    ],
+    "super_novice": [
+      "sword_mastery",
+      "hp_recovery",
+      "bash",
+      "provoke",
+      "magnum",
+      "endure",
+      "sight",
+      "napalm",
+      "safety_wall",
+      "soul_strike",
+      "coldbolt",
+      "frost_diver",
+      "stone_curse",
+      "ro_mg_fireball",
+      "fire_wall",
+      "firebolt",
+      "lightning",
+      "thunderstorm",
+      "divine_protection",
+      "demon_bane",
+      "ruwach",
+      "ro_al_pneuma",
+      "sn_al_teleport",
+      "sn_al_warp",
+      "heal",
+      "increase_agi",
+      "decrease_agi",
+      "sn_al_holywater",
+      "signum_crucis",
+      "angelus",
+      "blessing",
+      "ro_al_cure",
+      "sn_mc_inccarry",
+      "discount",
+      "overcharge",
+      "mammonite",
+      "owls_eye",
+      "vultures_eye",
+      "concentration",
+      "double_attack",
+      "improve_dodge",
+      "steal",
+      "hiding",
+      "envenom",
+      "ro_tf_detoxify"
     ]
   },
   "ported": {
@@ -6131,6 +6178,30 @@
         25,
         25
       ]
+    },
+    "sn_al_teleport": {
+      "key": "AL_TELEPORT",
+      "name": "瞬間移動",
+      "kind": "highUtility",
+      "rank": 2
+    },
+    "sn_al_warp": {
+      "key": "AL_WARP",
+      "name": "傳送之陣",
+      "kind": "highUtility",
+      "rank": 4
+    },
+    "sn_al_holywater": {
+      "key": "AL_HOLYWATER",
+      "name": "天使之淚",
+      "kind": "highUtility",
+      "rank": 1
+    },
+    "sn_mc_inccarry": {
+      "key": "MC_INCCARRY",
+      "name": "負重量上升",
+      "kind": "highUtility",
+      "rank": 10
     }
   },
   "removed": [

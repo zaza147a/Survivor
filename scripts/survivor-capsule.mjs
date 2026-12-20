@@ -522,6 +522,39 @@ export function capsuleGearEffects(character,equipped,traits){
         if(r>=9){cd("WL_JACKFROST",-1500);cd("WL_COMET",-10000)}
       }
     }
+    if(typeof survivorOriginalEquipment==="undefined"||survivorOriginalEquipment[id]?.Script){
+    // Previously locked classes. The child hit of Rainstorm resolves under its cast ID.
+    if(id===5119)for(const key of ["str","agi","vit","int","dex","luk"])add(stats,key,1);
+    if(id===2521)add(extra,"hpRecoveryRate",5);
+    if(id===500007){
+      add(rates,"meleeDamage",3*floor(r/2));add(flat,"critical",2*floor(r/3));
+      if(r>=7)speed(20);
+      if(r>=9){group("damageSize",25,"small");group("damageSize",25,"large")}
+    }
+    if(id===26200){
+      const lesson=character.capsuleRanks?.ro_wm_lesson??0;
+      speed(lesson);if(r>=7)atk(5*lesson,0);if(r>=9)add(flat,"aspdFlat",1);
+    }
+    if(id===1984)for(const key of ["WA_SWING_DANCE","WM_LULLABY_DEEPSLEEP"])add(extra.skillVariableMs??={},key,2000);
+    if(id===580005){
+      skill("WM_REVERBERATION WM_METALICSOUND",r>=9?25:10);
+      atk(0,8*floor(r/3));if(r>=7)add(extra,"cast",10);
+      if(r>=11)cd("WM_METALICSOUND",-2000);
+    }
+    if(id===700009){
+      skill("WM_SEVERE_RAINSTORM",r>=11?45:r>=7?25:10);
+      atk(12*floor(r/3),0);if(r>=9)cd("WM_SEVERE_RAINSTORM",-2500);
+    }
+    if(id===650003){
+      atk(6*floor(r/3),0);add(extra,"cast",2*floor(r/3));
+      skill("KO_HUUMARANKA",r>=11?35:15);
+      if(r>=7)skill("KO_JYUMONJIKIRI",r>=11?35:15);
+      if(r>=9){cd("KO_JYUMONJIKIRI",-1000);cd("KO_HUUMARANKA",-2000)}
+    }
+    if(id===13332)skill("KO_HUUMARANKA",r>=9?40:20);
+    if(id===28721)skill("KO_BAKURETSU",character.capsuleRanks?.dagger_throwing??0);
+
+    }
     const mine=typeof survivorMineWeapons==="undefined"?null:survivorMineWeapons[id];
     if(mine){
       if(mine.proc&&r>=9)mineProcs.push([id,...mine.proc]);

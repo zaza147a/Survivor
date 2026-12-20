@@ -50,8 +50,8 @@ abilities.survivorRegisterSourceSkills();
 const renewal = survivorSkillCatalog.renewal;
 
 test('all Taiwan skill names exist and unavailable skills stay out of every normal roll', () => {
-  assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 24);
-  assert.equal(Object.keys(renewal).length, 309);
+  assert.equal(Object.keys(survivorSkillCatalog.byJob).length, 25);
+  assert.equal(Object.keys(renewal).length, 313);
   for (const [form, ids] of Object.entries(survivorSkillCatalog.byJob)) {
     const job = form;
     const gender = form === 'dancer' ? 'f' : 'm';
@@ -1307,10 +1307,10 @@ test('ASPD 193 caps basic attack interval independently of simulation speed',()=
 import {renewalBaseAspd} from './survivor-renewal-stats.mjs';
 test('pinned job ASPD covers all supported jobs and original stat and equipment penalties',()=>{
  const table=read('./survivor-renewal-aspd.json').jobs;
- assert.deepEqual(Object.keys(table).sort(),[...Object.keys(survivorSkillCatalog.byJob),...Object.values(aspdRoutes).flat()].sort());
+ assert.deepEqual(Object.keys(table).sort(),[...Object.keys(survivorSkillCatalog.byJob),...Object.values(aspdRoutes).flat(),"gypsy"].sort());
  for(const [base,[third,fourth]] of Object.entries(aspdRoutes)){
    assert.deepEqual(table[third],table[fourth]);
-   assert.ok(Number.isFinite(table[base].Fist));
+   assert.ok(Number.isFinite(table[base==="ninja_f"?"ninja":base].Fist));
  }
  const stats={agi:100,dex:100};
  const speed=(j,w,opt)=>renewalEquipmentAspd(renewalBaseAspd(table,j,w,stats,opt));
@@ -4364,8 +4364,8 @@ test("玩家可見技能名稱不得退回英文原始索引",()=>{
  }
 });
 
-test("all 309 Renewal entries classified; utility skills never create combat weapons",()=>{
- assert.equal(Object.keys(renewal).length,309);
+test("all 313 Renewal entries classified; utility skills never create combat weapons",()=>{
+ assert.equal(Object.keys(renewal).length,313);
  assert.equal(Object.values(renewal).filter(skill=>skill.kind==="review").length,0);
  for(const id of ["discount","overcharge","ore_discovery","ro_rg_plagiarism"]){
   assert.equal(abilities.survivorRenewalAllowed(id),false,id);
@@ -5191,6 +5191,7 @@ test("job growth uses current tier, keeps trait points separate, and honors sign
  const table=read("./survivor-renewal-hp.json").jobs;
  const hp={wizard:[15625,20476],monk:[18360,23400],alchemist:[16875,20982],knight:[22875,25358],crusader:[21755,24464],hunter:[17685,20970],assassin:[20725,23694],rogue:[18695,23904],star_gladiator:[23636,26606]};
  for(const [job,tiers] of Object.entries(aspdRoutes)){
+  if(!hp[job])continue; // Expanded route growth has its own fixtures.
   const emperor=job==="star_gladiator";
   const c={job,emperor,level:200,advanced:!emperor,rebirthJob:job,rebirths:1,jobLevel:1};
   for(const [i,upperJob] of tiers.entries()){
@@ -5221,4 +5222,27 @@ test("Back Stab and Bowling Bash apply the twRO weapon and target conditions",()
    assert.equal(hits.length,count*(count>=4?4:count>=2?3:2));
   }
  }
+});
+
+for(let rank=0;rank<=5;rank++){
+ const hands=abilities.survivorDualHandDamage(1000,1000,rank,rank,true);
+ assert.equal(hands.right,700+rank*100);
+ assert.equal(hands.left,500+rank*100);
+}
+
+test("Solo performance exclusions respect the existing support order and independent fourth-job songs",()=>{
+ const hero={id:"concert",job:"dancer"};
+ const ranks={ro_wa_swing_dance:5,ro_wa_symphony_of_lover:3,ro_wa_moonlit_serenade:4,
+  ro_wm_dance_with_wug:5,ro_wm_lerads_dew:2,ro_wm_frigg_song:5,ro_tr_jawaii_serenade:5,
+  ro_tr_pron_march:5,ro_tr_musical_interlude:5,ro_dc_humming:1,ro_dc_fortunekiss:5,drum_battlefield:5,siegfried:2};
+ const before=scope.survivorUi;
+ try{
+  scope.survivorUi={preferences:{supportPriorities:{"concert-dancer":["siegfried","ro_wa_moonlit_serenade","ro_dc_fortunekiss"]}}};
+  const active=abilities.survivorSupportSelection(hero,ranks);
+  for(const id of ["ro_wa_swing_dance","ro_wa_symphony_of_lover","ro_wm_lerads_dew","drum_battlefield","ro_dc_humming"])assert.equal(active[id],undefined,id);
+  for(const id of ["ro_wa_moonlit_serenade","ro_wm_frigg_song","ro_wm_dance_with_wug","ro_tr_pron_march","ro_tr_jawaii_serenade","ro_tr_musical_interlude","ro_dc_fortunekiss","siegfried"])assert.equal(active[id],ranks[id],id);
+  scope.survivorUi.preferences.supportDisabled={"concert-dancer":["ro_wa_moonlit_serenade","ro_wm_dance_with_wug"]};
+  const changed=abilities.survivorSupportSelection(hero,ranks);
+  assert.equal(changed.ro_wa_swing_dance,5);assert.equal(changed.ro_wm_lerads_dew,2);
+ }finally{scope.survivorUi=before}
 });
