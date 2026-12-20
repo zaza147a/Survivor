@@ -34,13 +34,19 @@ async function checkMachine(p){
  const close=async()=>{await panel.locator("[data-close]").click();await panel.waitFor({state:"detached"})};
  await p.setViewportSize({width:960,height:700});
  await p.evaluate(()=>window.testMachine(true));
- assert.equal(await panel.locator("[data-prize]").count(),100);
+ assert.equal(await panel.locator("[data-prize]").count(),101);
  assert.equal(await prize(490452).count(),0);
  for(const id of [400723,400724,490088])assert.equal(await prize(id).count(),1);
  assert.ok(await prize(510165).isVisible());
  assert.equal(await prize(510166).count(),0);
  const draw=panel.locator("[data-actions] button").first();
  assert.ok(await draw.isDisabled());
+ await search.fill("尼羅河貴族高跟鞋");
+ assert.ok(await prize(22071).isVisible());
+ assert.equal(await prize(470354).count(),0);
+ await prize(22071).click();
+ await panel.locator("[data-detail] img").evaluate(img=>img.decode());
+ assert.match(await panel.locator("[data-effects]").innerText(),/俄塞里斯/);
  await search.fill("神龍戰靴");
  assert.ok(await prize(470440).isVisible());
  assert.equal(await prize(470441).count(),0);
@@ -588,10 +594,15 @@ try{
    window.qa={
      berserkNotice(active){survivorBerserkNotice({stats:{ext:{renewalBerserk:active}}},document.body)},
      windProbe(){
-       const game={survivorSettingsId:id,survivorMildWindRank:7,survivorMildWind:"holy"};
+       const game={basicAttack:"basic",weaponBasic:"basic",stats:{ext:{}},state:"playing",survivorSettingsId:id,survivorMildWindRank:7,survivorMildWind:"holy"};
        survivorBindAttackElementSelectors(game,"solo-attack-element-",()=>true);
        const picker=va("solo-attack-element-wind");
-       picker.value="ghost";picker.onchange();
+       if(picker.hidden||picker.options.length!==7)throw Error("wind menu");
+       for(const element of ["earth","wind","water","fire","dark","holy","ghost"]){
+         picker.value=element;picker.dispatchEvent(new Event("change"));
+         if(survivorBasicElementOverride(game,{src:"basic"}).element!==element||
+            survivorEndowedWeaponElement(game,"neutral")!==element)throw Error("wind switch "+element);
+       }
        const restore=(who,rank)=>{
          const next={survivorMildWindRank:rank,survivorMildWind:rank?survivorMildWindElement(rank):null};
          survivorRestoreAttackElements(next,survivorExpeditionSettings(who));
