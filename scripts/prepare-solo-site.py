@@ -924,6 +924,7 @@ function survivorRenewalLoadout(character,meal){
   skillWeapons.cast+=prize.cast??0;
   capsuleMerge(skillWeapons.skills,prize.skills);
   capsuleMerge(skillWeapons.cooldowns,prize.cooldowns);
+  for(const field of ["skillFixedMs","skillFixedRate","skillVariableMs"])if(prize[field])skillWeapons[field]=prize[field];
   if(prize.noSizeFix)cardSpecial.noSizeFix=true;
   if(prize.intravision)cardSpecial.intravision=true;
   if(prize.procs?.astraStone)(cardSpecial.reactions??=[]).push(["stone",3000,false,450385]);
@@ -1792,13 +1793,16 @@ function survivorDetailRows(stats){
       if(on)put(0,hand+"完全無視防禦 · "+(labels[key]??key),100);
   }
   const items=[...(ctx.equipmentIds??[]).map(id=>survivorOriginalEquipment[id]),...(ctx.resolvedCards??[])];
-  const keys=new Set([...Object.keys(sw.skills??{}),...Object.keys(sw.cooldowns??{}),...Object.keys(ctx.cardSpecial?.cast??{})]);
+  const keys=new Set([...Object.keys(sw.skills??{}),...Object.keys(sw.cooldowns??{}),...Object.keys(sw.skillFixedMs??{}),...Object.keys(sw.skillFixedRate??{}),...Object.keys(sw.skillVariableMs??{}),...Object.keys(ctx.cardSpecial?.cast??{})]);
   for(const item of items)for(const m of (item?.Script??"").matchAll(/bSkillAtk\\s*,\\s*"([A-Z0-9_]+)"/g))keys.add(m[1]);
   if(ctx.katarMastery===10)keys.add("ASC_METEORASSAULT");
   for(const key of keys){
     const name=Object.values(survivorRenewal).find(x=>x.key===key)?.name??key;
     put(0,name+" 傷害",100*(renewalEquipmentSkillDamageRate(items,key,ctx.katarMastery)-1)+(sw.skills?.[key]??0));
     put(2,name+" 變動詠唱減免",100*(ctx.cardSpecial?.cast?.[key]??0));
+    put(2,name+" 固定詠唱減免",sw.skillFixedRate?.[key]??0);
+    put(2,name+" 固定詠唱減免（秒數）",(sw.skillFixedMs?.[key]??0)/1000," 秒");
+    put(2,name+" 變動詠唱減免（秒數）",(sw.skillVariableMs?.[key]??0)/1000," 秒");
     put(2,name+" 冷卻減免",-(sw.cooldowns?.[key]??0)/1000," 秒");
   }
   for(const [key,name] of [["meleeResistance","近距離抗性"],["rangedResistance","遠距離抗性"],["hardDefRate","裝備 DEF"],["softDefRate","素質 DEF"],["hardMdefRate","裝備 MDEF"],["softMdefRate","素質 MDEF"]])put(1,name,r[key]);
@@ -3637,9 +3641,6 @@ try{
     source = replace_once(source, "function W5(a,e,t){", "function W5(a,e,t){if(!capsuleSlotAllowed(e,t))return false;")
     source = replace_once(source, "function uI(a,e){return ua.filter(t=>t.gear===a.slot", "function uI(a,e){return ua.filter(t=>capsuleSlotAllowed(a,t.id)&&t.gear===a.slot")
     source = replace_once(source, "baseExp:g.charExp.base,jobExp:g.charExp.job,", "baseExp:g.charExp.base/(g.capsuleBuffs?.exp?2:1),jobExp:g.charExp.job/(g.capsuleBuffs?.exp?2:1),")
-    for actor in ("stats","game.stats"):
-        expr = "survivorRenewalValue(skill.fixed,rank)*("+actor+".ext?.renewalLoadout?.castHeal?.fixedCastRate??1)"
-        source = replace_once(source, expr, "Math.max(0,survivorRenewalValue(skill.fixed,rank)-("+actor+".ext?.renewalLoadout?.castHeal?.fixedMs??0))*("+actor+".ext?.renewalLoadout?.castHeal?.fixedCastRate??1)")
     source = replace_once(source, 'const grants=renewalCollectEquipmentSkills(rows).granted;\n  const ranks={};',
                           'const grants=renewalCollectEquipmentSkills(rows).granted;\n  if(rows.some(r=>[480070,480471].includes(r?.Id)))grants.PA_GOSPEL=1;\n  if(rows.some(r=>[480149,480454].includes(r?.Id))&&rows.some(r=>r?.Id===4430))grants.MO_EXPLOSIONSPIRITS=Math.max(5,grants.MO_EXPLOSIONSPIRITS??0);\n  const ranks={};')
     source = replace_once(source, 'game.applyStatus(target, {slow: seconds, src: weapon.id});\n      break;\n    case "blessing":',

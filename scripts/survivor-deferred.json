@@ -204,28 +204,6 @@
     "hits": 1,
     "target": "Self"
   },
-  "SC_SHADOWFORM": {
-    "key": "SC_SHADOWFORM",
-    "id": "ro_sc_shadowform",
-    "name": "魅影形態",
-    "max": 5,
-    "requires": {
-      "RG_TUNNELDRIVE": 3
-    },
-    "owner": "shadow_chaser",
-    "tier": 3,
-    "range": 5,
-    "delay": 1000,
-    "duration": [
-      30000,
-      40000,
-      50000,
-      60000,
-      70000
-    ],
-    "hits": 1,
-    "target": "Attack"
-  },
   "GC_ANTIDOTE": {
     "key": "GC_ANTIDOTE",
     "id": "ro_gc_antidote",

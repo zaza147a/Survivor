@@ -1707,9 +1707,7 @@ function survivorTimingRows(game,weapon){
   const rows=[["技能等級","Lv "+rank],["施放類型",survivorUsesSupportChannel(weapon.id)?"獨立輔助（最短 0.3 秒）":"與普攻共用"]];
   if(baseDelay>0)rows.push(["共通延遲減免",Number((100*survivorDelayRate(game,weapon)).toFixed(2))+"%"]);
   if(cast>0||skill.cast||skill.fixed){
-    const equipmentFixed=survivorRenewalValue(skill.fixed,rank)*(game.stats.ext?.renewalLoadout?.castHeal?.fixedCastRate??1)/1000;
-    const radius=skill.warlockCast?game.stats.ext?.upper?.radiusMastery??0:0;
-    const fixed=radius?Math.min(equipmentFixed,Math.max(0,survivorRenewalValue(skill.fixed,rank)-(game.stats.ext?.renewalLoadout?.castHeal?.fixedMs??0))*Math.max(0,1-(Math.floor(((game.stats.int??0)+upperLevel(game))/15)+5*radius)/100)/1000):equipmentFixed;
+    const fixed=survivorFixedCastMs(game,skill,rank)/1000;
     rows.push(["詠唱（變動＋固定）",format(Math.max(0,cast-fixed))+" ＋ "+format(fixed)]);
   }
   const rule=game.loadout?.survivorCastRules?.[weapon.id];

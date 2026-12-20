@@ -1039,6 +1039,47 @@ try{
            if(!Number.isFinite(value))throw Error("stone "+key+" "+path);
          }
        }
+       const combo={};
+       costumeApply({garment:"廣域威力攻擊石(披肩)",double:"集中攻擊石(雙重)"},combo);
+       if(combo.special.patk!==8||combo.traits.CON!==8)throw Error("costume P.ATK/CON");
+       const original=Pt();
+       function timing(key,stones,rank=0){
+         const bag=structuredClone(original);
+         bag.capsuleState.wardrobe={[c.id]:{[route]:{stones}}};
+         Yo(bag);
+         const ctx=survivorRenewalLoadout({...c,roSkills:{...c.roSkills,ro_sc_shadowform:rank}});
+         const game={stats:{dex:0,int:0,ext:{renewalLoadout:ctx}},time:0,loadout:{}};
+         const [sid,skill]=Object.entries(survivorRenewal).find(([,s])=>s.key===key)??[];
+         if(!skill)throw Error("missing skill "+key);
+         const weapon={id:sid,rank:1,mod:()=>({})};
+         survivorSetSkillCastTime(weapon,skill);
+         return {fixedReduction:ctx.skillWeapons.skillFixedRate?.[key]??0,fixed:survivorFixedCastMs(game,skill,1),cast:weapon.finalCastTime(game),cd:survivorIndependentCooldown(game,weapon),delay:survivorDelayRate(game,weapon)};
+       }
+       try{
+         for(const [key,slot,stone,cape,field,delta] of [
+           ["SN_SHARPSHOOTING","head_mid","神射手石",null,"fixed",500],
+           ["RA_AIMEDBOLT","head_mid","神射手石II","遊俠石II","cast",1],
+           ["CH_SOULCOLLECT","head_mid","武術宗師石","修羅石","fixed",400],
+           ["SG_FEEL","head_mid","拳聖石",null,"fixedReduction",-50],
+           ["SG_HATE","head_mid","拳聖石",null,"fixedReduction",-50],
+           ["RA_UNLIMIT","head_low","神射手石II","遊俠石II","cd",45],
+           ["RA_UNLIMIT","head_top","遊俠石","遊俠石","cd",45],
+           ["LG_CANNONSPEAR","head_mid","聖殿十字軍石","皇家禁衛隊石","cd",.5],
+           ["GN_MANDRAGORA","head_mid","創造者石","基因學者石","cd",3],
+           ["GN_CART_TORNADO","head_top","創造者石II","基因學者石II","cd",.7]
+         ]){
+           const stones={[slot]:stone+"("+costumeSlots[slot]+")"},base=timing(key,{})[field];
+           if(cape){
+             if(timing(key,stones)[field]!==base)throw Error("missing partner "+key);
+             stones.garment=cape+"(披肩)";
+           }
+           const actual=timing(key,stones)[field];
+           if(!(Math.abs(base-actual-delta)<1e-8))throw Error(key+" "+base+" to "+actual);
+         }
+         for(const head_mid of ["魅影追蹤者石(頭中)","魅影追蹤者石II(頭中)"]){
+           for(const rank of [0,3,5])if(timing("SC_TRIANGLESHOT",{head_mid},rank).delay!==rank/100)throw Error(head_mid+" delay "+rank);
+         }
+       }finally{Yo(original)}
        return costumeStones.size;
      },
      async fashionArt(){
@@ -1973,7 +2014,7 @@ try{
      const failures=batch.filter(row=>row[1]==="FAIL");
      console.log(route,batch.length,"failed",failures.length,JSON.stringify(failures));results.push(...batch);
    }
-   assert.equal(results.length,306);
+   assert.equal(results.length,307);
    assert.deepEqual(results.filter(row=>row[1]==="FAIL"),[]);
    assert.deepEqual(errors,[]);
    console.log("UPPER_BATTLE_OK",results.length);

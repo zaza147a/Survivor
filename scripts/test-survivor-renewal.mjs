@@ -1014,6 +1014,15 @@ test("equipment fixed cast reduction applies to the actual skill cast function o
  delete game.stats.ext.renewalLoadout.castHeal;
  configure(weapon,{cast:1000,fixed:1000});
  assert.equal(weapon.finalCastTime(game),2);
+ const ctx=game.stats.ext.renewalLoadout;
+ ctx.castHeal={fixedMs:200,fixedCastRate:.8};
+ ctx.skillWeapons={skillFixedMs:{TEST:300},skillFixedRate:{TEST:40},skillVariableMs:{TEST:500}};
+ configure(weapon,{key:"TEST",cast:1000,fixed:1000});
+ assert.equal(weapon.finalCastTime(game),.8);
+ ctx.castHeal.fixedCastRate=.2;
+ assert.equal(weapon.finalCastTime(game),.6);
+ configure(weapon,{key:"TEST",cast:400,fixed:400});
+ assert.equal(weapon.finalCastTime(game),0);
 });
 
 test("equipment healing power applies to actual Heal branch and not undead damage",()=>{

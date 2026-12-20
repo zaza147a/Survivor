@@ -4072,11 +4072,8 @@ function survivorSetSkillCastTime(weapon, skill){
   weapon.finalCastTime = game => {
     const rank = survivorBaseSkillRank(game,weapon);
     const stats = game.stats;
-    const variable = survivorRenewalValue(skill.cast,rank);
-    const radius=skill.warlockCast?stats.ext?.upper?.radiusMastery??0:0;
-    const fixedFactor=radius?Math.max(0,1-(Math.floor(((stats.int??0)+upperLevel(game))/15)+5*radius)/100):1;
-    const equipmentFixed=survivorRenewalValue(skill.fixed,rank)*(stats.ext?.renewalLoadout?.castHeal?.fixedCastRate??1);
-    const fixed=radius?Math.min(equipmentFixed,Math.max(0,survivorRenewalValue(skill.fixed,rank)-(stats.ext?.renewalLoadout?.castHeal?.fixedMs??0))*fixedFactor):equipmentFixed;
+    const variable = Math.max(0,survivorRenewalValue(skill.cast,rank)-(stats.ext?.renewalLoadout?.skillWeapons?.skillVariableMs?.[skill.key]??0));
+    const fixed=survivorFixedCastMs(game,skill,rank);
     if(variable<=0)return Math.max(0,fixed)/1000;
     // Renewal skill.cpp and skill.conf use a 530 stat scale for variable cast only.
     const statFactor=renewalVariableCastFactor(stats);
@@ -4086,6 +4083,15 @@ function survivorSetSkillCastTime(weapon, skill){
     return (Math.max(0,Math.trunc(reduced))+Math.max(0,fixed))/1000;
   };
   weapon.castOffset=0;
+}
+
+// Renewal: subtract flat cast time first, then use the strongest fixed reduction.
+function survivorFixedCastMs(game,skill,rank){
+  const stats=game.stats,ctx=stats.ext?.renewalLoadout,sw=ctx?.skillWeapons,cast=ctx?.castHeal;
+  const base=Math.max(0,survivorRenewalValue(skill.fixed,rank)-(cast?.fixedMs??0)-(sw?.skillFixedMs?.[skill.key]??0));
+  const radius=skill.warlockCast?stats.ext?.upper?.radiusMastery??0:0;
+  const radiusFactor=radius?1-(Math.floor(((stats.int??0)+upperLevel(game))/15)+5*radius)/100:1;
+  return base*Math.max(0,Math.min(cast?.fixedCastRate??1,1-(sw?.skillFixedRate?.[skill.key]??0)/100,radiusFactor));
 }
 
 function survivorMultiTargetSkill(id,skill){return skill.target==="Attack"&&!skill.area&&!skill.field&&!skill.trap&&!Object.hasOwn(survivorKickStances,id)&&!["ro_am_spheremine","ro_as_splasher"].includes(id);}

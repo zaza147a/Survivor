@@ -53,7 +53,7 @@ function costumeBasics(){
    ["變動詠唱石",[["extra.cast",10]],"變動詠唱 -10%","變動詠唱石",[["extra.cast",5]],"變動詠唱 -5%",[["extra.fixed",500]],"固定詠唱 -0.5 秒"],
    ["魔咒攻擊石",[["special.smatk",3]],"S.MATK +3","魔力石",[["traits.SPL",5]],"SPL +5",[["special.smatk",5],["traits.SPL",3]],"S.MATK +5、SPL +3"],
    ["近戰威力攻擊石",[["special.patk",3]],"P.ATK +3","威力石",[["traits.POW",5]],"POW +5",[["special.patk",5],["traits.POW",3]],"P.ATK +5、POW +3"],
-   ["廣域威力攻擊石",[["special.patk",3]],"P.ATK +3","集中攻擊石",[["traits.CON",5]],"CON +5",[["special.patk",3],["traits.CON",3]],"P.ATK +3、CON +3"],
+   ["廣域威力攻擊石",[["special.patk",3]],"P.ATK +3","集中攻擊石",[["traits.CON",5]],"CON +5",[["special.patk",5],["traits.CON",3]],"P.ATK +5、CON +3"],
    ["抵抗抗性石",[["flat.def",100],["flat.mdef",25],["special.res",20],["special.mres",20]],"DEF +100、MDEF +25、RES／MRES +20","耐力智慧石",[["traits.STA",5],["traits.WIS",5]],"STA／WIS +5",[["special.res",15],["special.mres",15]],"RES／MRES +15"]
  ]){
    if(name==="抵抗抗性石")for(const path of ["special.res","special.mres"])base.push([path,10,costumeHeads.map(k=>"抗性石("+costumeSlots[k]+")")]);
