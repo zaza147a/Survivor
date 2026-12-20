@@ -169,18 +169,36 @@ async function fingerprint(identity){
   return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
 }
 
-export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSoloSave,repairCards}){
-  let remote,linked=false,busy=false,generation=0,refund;
-  // Replay only the game's side-specific card return on a private copy.
-  // No general "startup changes are safe" exemption, even after manual restore.
-  function exactRefund(saved,current){
-    if(!repairCards||!current.count)return false;
-    const data={...saved.payload.data},key="survivor-solo.account.v1";
-    if(!data[key])return false;
+export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSoloSave,repairSave}){
+  let remote,linked=false,busy=false,generation=0,migration;
+  // Replay an allowlist of deterministic migrations, never an arbitrary
+  // difference after reload. Compare the entire portable save, including options.
+  function exactMigration(saved,current){
+    if(!repairSave||!current.count)return false;
+    const data={...saved.payload.data},key="survivor-solo.account.v1",chars="survivor-solo.characters.v1";
     try{
-      const wallet=JSON.parse(data[key]);
-      if(!repairCards(wallet,JSON.parse(data["survivor-solo.characters.v1"])))return false;
-      data[key]=JSON.stringify(wallet);
+      const roster=JSON.parse(data[chars]),beforeRoster=JSON.stringify(roster);
+      if(!data[key]&&roster.some(c=>c.inventory||c.cards))return false;
+      const wallet=data[key]?JSON.parse(data[key]):{inventory:[],cards:{},zeny:0,materials:{},unlocks:[]};
+      const beforeWallet=JSON.stringify(wallet);
+      const totals=()=>{
+        const counts=new Map();
+        const add=(id,n)=>{
+          const count=(counts.get(id)??0)+n;
+          if(!Number.isSafeInteger(count)||count<0)throw Error("卡片數量異常");
+          if(count)counts.set(id,count);
+        };
+        for(const [id,n] of Object.entries(wallet.cards))add(id,n);
+        for(const item of wallet.inventory)for(const id of item.cards??[])if(id)add(String(id),1);
+        const value=["zeny","kafra","zenyTokens"].map(k=>BigInt(wallet[k]??0));
+        return JSON.stringify([String(value[0]+value[1]+100000000n*value[2]),[...counts].sort(),
+          wallet.inventory.map(i=>[i.uid,i.itemId]),roster.map(c=>c.id)]);
+      };
+      const before=totals();
+      if(!repairSave(wallet,roster)&&data[key])return false;
+      if(before!==totals())return false;
+      if(!data[key]||JSON.stringify(wallet)!==beforeWallet)data[key]=JSON.stringify(wallet);
+      if(JSON.stringify(roster)!==beforeRoster)data[chars]=JSON.stringify(roster);
       return saveIdentity({data})===current.identity;
     }catch{return false}
   }
@@ -222,7 +240,7 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
   }
   function markPending(){
     const a=anchor();
-    if(linked&&a&&a.hash===base?.hash&&!a.pending){
+    if(!migration&&linked&&a&&a.hash===base?.hash&&!a.pending){
       try{storage.setItem(anchorKey,JSON.stringify({...a,pending:true}))}catch{}
     }
   }
@@ -241,7 +259,7 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
     compare(automatic=false,canRestore=()=>true){
       return exclusive(async()=>{
         linked=false;
-        refund=undefined;
+        migration=undefined;
         remote=undefined;
         const started=generation;
         const a=automatic&&anchor(),before=automatic&&local();
@@ -264,8 +282,8 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
         linked=!!remote&&current.identity===remote.identity;
         if(linked)remember(remote,digest);
         else if(automatic&&canRestore()&&remote&&same()&&!a.pending&&a.hash===digest&&
-                (before.identity===current.identity||before.identity===remote.identity)&&exactRefund(remote,current)){
-          refund={identity:current.identity,owner:a.owner,revision:a.revision};
+                (before.identity===current.identity||before.identity===remote.identity)&&exactMigration(remote,current)){
+          migration={identity:current.identity,owner:a.owner,revision:a.revision,hash:digest};
           base=a;
           linked=true;
         }
@@ -297,10 +315,10 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
           const started=generation;
           const digest=client.account?.id?await fingerprint(next.identity):null;
           if(started!==generation)throw new CloudConflict();
-          if(refund&&(refund.owner!==client.account?.id||refund.revision!==remote?.revision||
-             refund.identity!==next.identity||local().identity!==refund.identity))throw new CloudConflict();
+          if(migration&&(anchor()?.hash!==migration.hash||migration.owner!==client.account?.id||migration.revision!==remote?.revision||
+             migration.identity!==next.identity||local().identity!==migration.identity))throw new CloudConflict();
           const row=await client.write(next.payload,remote?.revision??0);
-          refund=undefined;
+          migration=undefined;
           if(started!==generation)throw new CloudConflict();
           remote={...next,revision:row.revision,date:row.updated_at,digest};
           linked=true;
