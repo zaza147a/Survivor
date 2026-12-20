@@ -1302,7 +1302,7 @@ test("深層深淵單抽與黯淡冰晶獨立固定掉落",()=>{
 });
 test("新頭獎的 A、B 刃共用一次保底，掉落品不列為轉蛋特殊裝備",()=>{
  for(const t of depthItems){
-  assert.equal(isCapsuleEquipment(t.id),["ring","rune","yorscalp"].includes(t.series));
+  assert.equal(isCapsuleEquipment(t.id),["ring","rune","yorscalp","morocc"].includes(t.series));
   const draw=selections=>capsuleDraw({...wallet,capsuleState:{misses:149}},t.id,1,create,()=>.99,selections).wallet;
   if((!isCapsuleEquipment(t.id)&&t.series!=="gap")||t.id===510166){assert.throws(draw);continue}
   const selections={[t.id]:["str","vit","luk"],510166:["dex","int","agi"]};
@@ -1409,4 +1409,44 @@ test("Accessory sides and legacy shared card refunds are idempotent",()=>{
     assert.equal(capsuleReturnWrongCards(wallet,roster),false);
     assert.equal(wallet.cards[id],5);
   }
+});
+
+test("絕望之神夢羅克兩張獨立使徒卡，不取代本體保底",()=>{
+ const m=depthRaids.monsters[3097],items={...yorDrops.items,...depthRaids.items};
+ assert.equal(captainMainCard(m,items),27321);
+ for(const [a,b,expected] of [[.099,.1,[27322]],[.1,.099,[27323]],[.099,.099,[27322,27323]],[.1,.1,[]]]){
+   const rolls=[.9,a,b];
+   assert.deepEqual(rollRenewalDrops(m,items,{rng:()=>rolls.shift()??.9}).cards,expected);
+ }
+});
+test("絕望的連通之環-LT、忠誠僕人、使徒卡及第三槽條件",()=>{
+ const fx=(stone,cards=[],servant=false)=>capsuleGearEffects({},[
+  {slot:"acc1",inst:{itemId:490452,enchantments:[4700,310692,stone],cards:[cards[0]]}},
+  {slot:"acc2",inst:{itemId:490097,cards:[cards[1]]}},
+  {slot:"shoes",inst:{itemId:1,refine:12,cards:[cards[2]]}},
+  ...(servant?[{slot:"head_low",inst:{itemId:420236,cards:[]}}]:[])
+ ],{});
+ const x=fx(313058,[27322,27323],true);
+ for(const key of ["damage","magicDamage"]){
+   assert.equal(x.affinity[key+"Race"].all,15);
+   assert.equal(x.affinity[key+"Size"].all,15);
+   assert.equal(x.affinity[key+"Class"].all,33);
+ }
+ assert.equal(x.extra.hpRate,35);
+ assert.equal(x.extra.atk,100);assert.equal(x.extra.matk,100);
+ assert.equal(fx(313058).affinity.damageClass.all,8);
+ assert.equal(fx(313053,[null,null,27321]).special.patk,12);
+ assert.equal(fx(313052,[27326]).extra.heal,30);
+ for(const [id,cid,k] of [[313056,27322,"POW"],[313057,27323,"SPL"]]){
+   const a=fx(id,[cid]);assert.equal(a.traits[k],10);assert.equal(a.traits.CON,10);
+   assert.equal(a.affinity.resistElement.fire,-5);
+   assert.equal(fx(id).traits?.[k],undefined);
+ }
+ const death=fx(313051,[27327]);
+ assert.equal(death.affinity.magicDamageRace.angel,18);
+ assert.equal(death.affinity.damageElement.neutral,18);
+ const g={time:3,hp:20000,stats:{ext:{renewalLoadout:{capsuleProcs:death.extra.procs}}}};
+ for(const [time,hp] of [[3,20000],[4,13334],[4,13334],[8,6668]]){
+   g.time=time;capsuleLifeTick(g);assert.equal(g.hp,hp);
+ }
 });

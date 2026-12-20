@@ -38,7 +38,7 @@ assert.deepEqual(wiki.skills.magnum.requires.swordsman,[["bash",5]]);
 assert.notDeepEqual(wiki.skills.safety_wall.requires.mage,wiki.skills.safety_wall.requires.priest);
 const divinePride=JSON.parse(readFileSync(new URL("./survivor-divine-pride.json",import.meta.url)));
 const machineRows=Object.values(wiki.gear).filter(r=>r.capsule);
-assert.equal(machineRows.length,138);
+assert.equal(machineRows.length,139);
 assert.ok(machineRows.every(r=>r.image.startsWith("assets/capsule/")&&r.desc.length));
 const previewPaths=JSON.parse(readFileSync(new URL("assets/manifest.json",output),"utf8")).mapPreviews;
 const reachable=new Set();
@@ -1459,6 +1459,11 @@ if(process.env.SURVIVOR_ARTIFACT_AUDIT)writeFileSync(process.env.SURVIVOR_ARTIFA
 if(process.env.SURVIVOR_BUILT_SCOPE==="artifacts")process.exit(0);
 function verifyStartingCombatAndMonsterStats() {
   const catalog = JSON.parse(readFileSync(new URL('survivor-renewal-monsters.json', import.meta.url), 'utf8')).monsters;
+  for(const [roll,bonus,expected] of [[.09999,0,[27322,27323]],[.1,0,[]],[.29999,2,[27322,27323]],[.3,2,[]]]){
+    const picked=[];
+    q.survivorDropMonsterLoot({stats:{ext:{runDrop:bonus}},dropPickup:(...args)=>picked.push(args)},{x:0,y:0,def:{id:"raid_3097"}},q.survivorMonsterCatalog[3097],()=>roll);
+    assert.deepEqual(picked.filter(d=>d[0]==="card").map(d=>d[4]),expected);
+  }
   for(const [roll,bonus,count] of [[.0499,0,18],[.05,0,0],[.14999,2,18],[.15,2,0]]){
     const picked=[];
     q.survivorDropMonsterLoot({stats:{ext:{runDrop:bonus}},dropPickup:(...args)=>picked.push(args)},{x:0,y:0,def:{id:"raid_22370"}},q.survivorMonsterCatalog[22370],()=>roll);
@@ -2145,7 +2150,8 @@ function verifyStartingCombatAndMonsterStats() {
       assert.equal(legacy.cards[card],3);
       const id=q.capsuleCardSide(card)==="acc2"?491101:q.capsuleCardSide(card)==="acc1"?490097:openGear.find(i=>forms.some(c=>q.Ao({...c,level:99},q.Ae[i]))&&q.ig(i,2)&&q.LE(q.Ae[i].slot)===q.Zt[card].compound);
       if(!id){noSlot.push(card);continue}
-      assert.doesNotMatch(entry.description.join(" "),/(?<!A)SP(?!D|L)|未全數實裝/i,String(card));
+      if(card===27322)assert.match(entry.description[0],/^MSP 效果尚未開放/);
+      else assert.doesNotMatch(entry.description.join(" "),/(?<!A)SP(?!D|L)|未全數實裝/i,String(card));
       const item=gear(id),wearer={inventory:[item],cards:{[card]:1}};
       if(collection.has(card)){
         if(card===300006)assert.match(entry.description.join(" "),/超自然波.*尚未開放/);
@@ -2179,7 +2185,7 @@ function verifyStartingCombatAndMonsterStats() {
     // SP bonuses and gear destruction are excluded under Survivor rules.
     // Keep the original regression list unchanged. Non-static additions must
     // pass a skill-specific check or have an explicit unimplemented effect note.
-    const conditional=new Set([1226,1822,4335,27352,4112,4148,4363]); // Marduk and Pharaoh require the Morroc set tested by verifyCapsuleGear.
+    const conditional=new Set([27322,1226,1822,4335,27352,4112,4148,4363]); // Marduk and Pharaoh require the Morroc set tested by verifyCapsuleGear.
     assert.equal(q.survivorOriginalCards[27352].Script.trim(),"bonus bMaxSPrate,5;");
     assert.match(q.survivorOriginalEquipment[1226].Script,/^bonus bUnbreakableWeapon;/);
     for(const [item,key,rate] of [[q.survivorOriginalEquipment[1822],"MO_CHAINCOMBO",1.15],[q.survivorOriginalEquipment[1822],"MO_COMBOFINISH",1.2],[q.survivorOriginalCards[4335],"WZ_EARTHSPIKE",1.05]]){
@@ -4971,7 +4977,7 @@ function verifyExpeditionFinales() {
           const pool=q.survivorRaidCardPool(route);
           const captainCards=Array.from({length:18},(_,i)=>300585+i);
           for(const id of [300532,300533,...captainCards])assert.equal(pool.includes(id),route.name==="海洋迷宮");
-          assert.equal(pool.length,wiki.routes.find(r=>r.name===route.name).bosses.length+(route.name==="海洋迷宮"?captainCards.length:0)+(route.bosses.includes("raid_2564")?1:route.bosses.includes("raid_20994")?-1:0));
+          assert.equal(pool.length,wiki.routes.find(r=>r.name===route.name).bosses.length+(route.bosses.includes("raid_3097")?2:0)+(route.name==="海洋迷宮"?captainCards.length:0)+(route.bosses.includes("raid_2564")?1:route.bosses.includes("raid_20994")?-1:0));
           const [x,y,z]=pool,foreign=q.survivorRaidCardPool(q.survivorRaids.find(r=>r!==route))[0];
           const wallet={cards:{[x]:5,[y]:3,[foreign]:8},inventory:[{cards:[x]}]};
           const swap=(rows,target)=>q.survivorExchangeRaidCards(wallet,route,new Map(rows),target);

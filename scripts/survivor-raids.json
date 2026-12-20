@@ -3954,7 +3954,9 @@
           "Item": "DespairGodMorocc_Card",
           "Rate": 1,
           "StealProtected": true
-        }
+        },
+        {"Item":"Ahat_Card","Rate":1000,"StealProtected":true,"Apostle":true},
+        {"Item":"Shnaim_Card","Rate":1000,"StealProtected":true,"Apostle":true}
       ],
       "MvpDrops": [
         {

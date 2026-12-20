@@ -505,7 +505,7 @@ function survivorChooseWaveMonster(game,pool){
     equipment["TW_Capsule_420323"]["Jobs"] = {"Rogue":True}
     for item in frontier:
         row = equipment["TW_Capsule_"+str(item["id"])]
-        if item.get("series")=="yorscalp":continue  # all jobs
+        if item.get("series") in ("yorscalp","morocc"):continue  # all jobs
         row["Jobs"] = {{"swordsman":"Swordman","star_gladiator":"StarGladiator","soul_linker":"SoulLinker"}.get(j,j.title()):True for j in item["jobs"]}
         if "subtype" in item:
             row.update(Type="Weapon",SubType=item["subtype"],Attack=item["atk"],MagicAttack=item["matk"],
@@ -3793,6 +3793,8 @@ try{
     priority += raid["priority"]
     captain_cards = {str(e["Id"]):e["Name"] for e in json.loads((ROOT/"scripts/survivor-renewal-drop-items.json").read_text(encoding="utf8"))["items"].values() if 300585<=e["Id"]<=300602}
     assert len(captain_cards)==18
+    apostles = {"27322":"魔神使徒阿哈特卡片","27323":"魔神使徒許乃任卡片"}
+    card_defs.extend('de(%s,"raid_3097","accessory",3,[]);' % cid for cid in apostles)
     card_defs.extend('de(%s,"raid_22370","weapon",3,[]);' % cid for cid in captain_cards)
     for entry in priority:
         tier = 3 if monsters[str(entry["mob"])]["Modes"].get("Mvp") else 1
@@ -3949,7 +3951,7 @@ try{
     for item in prizes + lt_gear + shadow_gear:
         slot = capsule_slots.get(item["slot"], "acc")
         base = {"atk":0, "matk":0, "def":item["defense"], "elv":item["level"] or 1}
-        restrictions = {"jobs":item.get("jobs",["rogue"])} if item in shadow_gear and item.get("series")!="yorscalp" else {}
+        restrictions = {"jobs":item.get("jobs",["rogue"])} if item in shadow_gear and item.get("series") not in ("yorscalp","morocc") else {}
         if slot == "weapon":
             restrictions["wtype"] = {"1hSword":"검","2hSpear":"양손창","Dagger":"단검","1hSpear":"창","2hSword":"양손검","2hStaff":"롯드","Bow":"활","Book":"책","Katar":"카타르","Knuckle":"너클","Mace":"클럽","Staff":"롯드","1hAxe":"도끼"}[item["subtype"]]
             base.update(atk=item["atk"],matk=item["matk"],wlv=5)
@@ -4420,7 +4422,7 @@ for (const [id, node] of Object.entries(Js)) {
             continue  # Variants may drop the same card.
         added_cards.add(card)
         asset_catalog["cards"][card] = {"name": entry.get("cardName",entry["name"] + "卡片"), "image": f"cards/{card}.png", "description": []}
-    for cid, name in captain_cards.items():
+    for cid, name in (captain_cards | apostles).items():
         asset_catalog["cards"][cid]={"name":name,"image":f"cards/{cid}.png","description":[]}
     for row in sealed_meta:
         sealed_id = str(row["record"]["Id"])

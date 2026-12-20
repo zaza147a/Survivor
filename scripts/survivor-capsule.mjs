@@ -14,7 +14,7 @@ const frontierSkills={
   windhawk:["WH_GALESTORM","WH_CRESCIVE_BOLT"],
   sky_emperor:["SKE_SKY_SUN","SKE_SUNSET_BLAST"]
 };
-const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune","yorscalp"].includes(t.series)&&t.id!==510166)];
+const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune","yorscalp","morocc"].includes(t.series)&&t.id!==510166)];
 // MVP capsule rewards are account-wide. Roll a complete batch before committing it.
 export const capsuleSupplies = Object.freeze({
   exp:"提要經驗值倍增書", drop:"掉寶率倍增糖", gum:"超黏掉寶率倍增糖", power:"戰鬥藥", life:"小型生命水"
@@ -200,6 +200,12 @@ export function capsuleResistance(ctx,value,magic){
 }
 export function capsuleLifeTick(game){
   const ctx=game.stats?.ext?.renewalLoadout;
+  if(ctx?.capsuleProcs?.ankuDrain){
+    const ticks=Math.floor(game.time/4);
+    const elapsed=ticks-(game.moroccDrainTick??0);
+    if(elapsed>0&&game.hp>0)game.hp=Math.max(1,game.hp-6666*elapsed);
+    game.moroccDrainTick=ticks;
+  }
   const bearEnd=game.capsuleUntil?.timeEnchant;
   if(ctx?.capsuleProcs?.timeEnchant===4875&&bearEnd&&game.hp>0){
     const tick=game.bearTick+Math.floor(Math.min(game.time,bearEnd)-game.bearTick);
@@ -1438,7 +1444,34 @@ export function capsuleGearEffects(character,equipped,traits){
     ifrit,slowShield:has(460115)?15:has(460114)?10:false,star:has(32243),darkLord:has(470095)&&card(4168),hawkeye:ref(470098)>=11,beast:ref(470187)>=13,bishop:ref(470129)>=13,tiger:has(470187)&&card(4123),
     revenge:has(480269)&&card(4457),mind:has(480270)&&card(4457)};
   if(Object.values(procs).some(Boolean))extra.procs=procs;
-  return enchantApply(character,equipped,{flat,rates,stats,special,extra,affinity});
+  const result=enchantApply(character,equipped,{flat,rates,stats,special,extra,affinity});
+  if(card(27322)&&card(27323))add(extra,"hpRate",5);
+  if(has(490452)){
+    for(const cid of [27322,27323])if(card(cid)){add(extra,"hpRate",15);atk(50)}
+    const stone=extra.morocc??{};
+    if(stone.loyalty&&has(420236))pair("Class",25);
+    if(stone.ambition&&card(27321)){
+      const shoes=equipped.find(e=>e.slot==="shoes")?.inst.refine??0;
+      merge(special,{patk:shoes,smatk:shoes});
+    }
+    if(stone.sorcerer&&card(27326)){
+      pct(30);merge(extra,{hpRate:30,heal:30});
+    }
+    for(const [enabled,stat] of [[stone.heart&&card(27322),"POW"],[stone.soul&&card(27323),"SPL"]]){
+      if(enabled){
+        merge(result.traits??={},{[stat]:10,CON:10});
+        group("resistElement",-5,"neutral water earth fire wind poison holy dark ghost undead");
+      }
+    }
+    if(stone.anku&&card(27327)){
+      for(const prefix of ["damage","magicDamage"]){
+        group(prefix+"Race",18,"angel demon demihuman undead");
+        group(prefix+"Element",18,"holy dark neutral undead");
+      }
+      (extra.procs??={}).ankuDrain=true;
+    }
+  }
+  return result;
 }
 
 // TW Star Force Ring and Changeable Magic Cape use separate bAutoSpell rolls.
@@ -1980,7 +2013,7 @@ function capsuleTown(){
     el("[data-picked]").textContent=picked?"已選頭獎 · "+picked.name:"尚未選擇頭獎";
     if(picked){
       const copy=node("div");
-      copy.append(node("strong",picked.name),node("small",meta(picked)),node("small",picked.upper?upperNames[picked.upper]:picked.series==="yorscalp"?"全職業":picked.jobs));
+      copy.append(node("strong",picked.name),node("small",meta(picked)),node("small",picked.upper?upperNames[picked.upper]:["yorscalp","morocc"].includes(picked.series)?"全職業":picked.jobs));
       const preview=icon(picked.id);
       preview.querySelector("img").src="assets/capsule/"+picked.id+"_art.png";
       head.append(preview,copy);

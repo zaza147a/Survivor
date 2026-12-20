@@ -630,7 +630,7 @@ export function keepByAffix(item,rule){
 }
 import {baseGear as capsuleCatalog,ltGear} from "./survivor-tw-gacha.mjs";
 const capsuleGearIds=new Set([...capsuleCatalog.map(g=>g.id),...ltGear.map(g=>g.id),400975,400976,400978,400979,400980,400981,400984,400985,400989,
-  400723,400724,400529,400530,400532,400533,400534,400535,400538,400539,400543,490905,490958,490959,490960,490964,490965,490974,491015,491055]);
+  490452,400723,400724,400529,400530,400532,400533,400534,400535,400538,400539,400543,490905,490958,490959,490960,490964,490965,490974,491015,491055]);
 export function isCapsuleEquipment(id){return capsuleGearIds.has(Number(id))}
 
 export function autoSellRunLoot(loot,limit,priceOf,balance=0,rule){

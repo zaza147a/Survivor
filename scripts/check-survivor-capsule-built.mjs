@@ -142,6 +142,27 @@ export function verifyCapsuleGear(q){
     assert.equal(x[itemId===400723?"shadowResPierce":"shadowMresPierce"],10);
     assert.ok(x.capsuleProcs[itemId===400723?"arbiter":"bailiff"]);
   }
+  {
+    const c=make();
+    assert.ok(q.Ao(c,q.Ae[490452]));
+    wear(c,490452,0,[27322]);wear(c,491101,0,[27323]);wear(c,420236,0);
+    c.inventory[0].enchantments=[4700,310692,313058];
+    const ctx=q.K5(c).ext.renewalLoadout;
+    assert.ok(ctx.complete);
+    for(const key of ["damage","magicDamage"]){
+      assert.equal(ctx.affinityRates[key+"Race"].all,15);
+      assert.equal(ctx.affinityRates[key+"Size"].all,15);
+      assert.equal(ctx.affinityRates[key+"Class"].all,33);
+    }
+    assert.equal(ctx.capsuleAtk,100);
+    assert.equal(ctx.capsuleMatk,100);
+    c.inventory[0].enchantments[2]=313056;
+    const heart=q.K5(c).ext.renewalLoadout;
+    assert.equal(heart.traitValues.POW-ctx.traitValues.POW,10);
+    assert.equal(heart.traitValues.CON-ctx.traitValues.CON,10);
+    assert.equal(heart.affinityRates.resistElement.fire,-5);
+    console.log("MOROCC_RING_OK");
+  }
   assert.equal(q.baseGear.length,60);
   assert.equal(Object.keys(expected).length,60);
   assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),...ltGear.map(x=>x.id),...frontierGear.map(x=>x.id),...depthGear.map(x=>x.id),420323].sort());

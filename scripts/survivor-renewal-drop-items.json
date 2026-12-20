@@ -43600,6 +43600,40 @@
       "npcSell": 0,
       "category": "card"
     },
+    "Ahat_Card": {
+      "Id": 27322,
+      "AegisName": "Ahat_Card",
+      "Name": "魔神使徒阿哈特卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bMaxSPrate,5;\n",
+      "npcSell": 10,
+      "category": "card"
+    },
+    "Shnaim_Card": {
+      "Id": 27323,
+      "AegisName": "Shnaim_Card",
+      "Name": "魔神使徒許乃任卡片",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Both_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bMaxHPrate,5;\n",
+      "npcSell": 10,
+      "category": "card"
+    },
     "aegis_300585": {
       "Id": 300585,
       "AegisName": "aegis_300585",

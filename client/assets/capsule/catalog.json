@@ -1161,5 +1161,10 @@
     "collection": "bd3f20f9a73bb5944c7c30a035dc87fe8ec5013be4862c86371007aaf34aadff",
     "m": "capsule/acc_400724_m.json",
     "f": "capsule/acc_400724_f.json"
+  },
+  "490452": {
+    "resource": "2023Seppay_01",
+    "item": "c64fa371c4950f3888517decdf1fc6f17be1c5bc17ea5d3788e2941067ec546f",
+    "collection": "5e43bf44163f5070cc5cf48bc00c919e077761d8038881c7b95cea5768fdb608"
   }
 }

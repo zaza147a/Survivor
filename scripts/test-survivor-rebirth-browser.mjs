@@ -34,8 +34,8 @@ async function checkMachine(p){
  const close=async()=>{await panel.locator("[data-close]").click();await panel.waitFor({state:"detached"})};
  await p.setViewportSize({width:960,height:700});
  await p.evaluate(()=>window.testMachine(true));
- assert.equal(await panel.locator("[data-prize]").count(),99);
- for(const id of [400723,400724])assert.equal(await prize(id).count(),1);
+ assert.equal(await panel.locator("[data-prize]").count(),100);
+ for(const id of [400723,400724,490452])assert.equal(await prize(id).count(),1);
  assert.ok(await prize(510165).isVisible());
  assert.equal(await prize(510166).count(),0);
  const draw=panel.locator("[data-actions] button").first();
@@ -1220,6 +1220,13 @@ try{
              else if(k==="fixed")compare(k,actual.castHeal.fixedMs-(base.castHeal.fixedMs??0),n);
              else if(k==="procs")for(const [proc,value] of Object.entries(n))compare(proc,actual.capsuleProcs[proc],value);
              else if(k==="skills"||k==="cooldowns")for(const [key,v] of Object.entries(n))compare(key,actual.skillWeapons[k][key]-(base.skillWeapons[k][key]??0),v);
+             else if(k==="morocc"){
+               const type=Object.keys(n)[0],id={anku:27327,sorcerer:27326,heart:27322,soul:27323,ambition:27321}[type];
+               const ally={slot:type==="ambition"?"shoes":"head_low",inst:{itemId:type==="loyalty"?420236:1,refine:10,cards:id?[id]:[]}};
+               const set=capsuleGearEffects(c,[{inst,slot:slot.id},ally],{});
+               const value={anku:set.affinity.damageRace?.angel,sorcerer:set.extra.heal,heart:set.traits?.POW,soul:set.traits?.SPL,ambition:set.special.patk,loyalty:set.affinity.damageClass.all}[type];
+               compare(type,value,{anku:18,sorcerer:30,heart:10,soul:10,ambition:10,loyalty:33}[type]);
+             }
              else throw Error("Unchecked enchant "+k);
            }
          }
@@ -1556,7 +1563,7 @@ try{
      await open();
      await p.addStyleTag({content:"#splash{display:none!important}"});
      const audit=await p.evaluate(()=>qa.enchantAudit());
-     assert.equal(audit[0],1222);console.log("ENCHANT_LOADOUT",audit);
+     assert.equal(audit[0],1228);console.log("ENCHANT_LOADOUT",audit);
      assert.deepEqual(await p.evaluate(()=>qa.enchantTiming()),[3.2,2,30,10]);
      const uid=await p.evaluate(()=>qa.enchantPreview());
      await p.locator('#smith-tabs [data-mode="enchant"]').click({timeout:3000});
