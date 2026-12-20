@@ -1410,7 +1410,7 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
     <div class="stg-bosses">${bosses}</div>
     <small>${raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
     <div class="stg-sec"><div class="box-title">區域魔物</div><div class="stg-mobs">${mobs}</div></div>
-    ${loot.length?`<div class="stg-sec"><div class="box-title">${frontier?"侵蝕武器 · 每隻對應魔物 0.5%":showRegular?"魔物掉落":"首領掉落"}</div><div class="stg-loots">${loot}</div></div>`:""}`;
+    ${loot.length?`<div class="stg-sec"><div class="box-title">${maps[0]?.id==="bl_depth2"?"次元武器 · 每隻 0.5% 隨機一把":frontier?"侵蝕武器 · 每隻對應魔物 0.5%":showRegular?"魔物掉落":"首領掉落"}</div><div class="stg-loots">${loot}</div></div>`:""}`;
 }
 function survivorAddExpeditionOptions(stageId,characterId) {
   const script = pt[stageId];
@@ -1753,5 +1753,5 @@ function survivorDropPreview(id,mapId){
   const monster=survivorMapLootMonster(survivorMonsterCatalog[survivorMonsterMapping[id]],mapId);
   if(!monster)return {equipment:[],cards:[]};
   const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng:()=>0,mvpReward:true});
-  return {equipment:[...new Set([...drops.equipment,...(monster.MineWeapons??monster.FrontierWeapons??[])].filter(i=>Ae[i]))],cards:drops.cards.filter(i=>Zt[i]),plans:monster.MinePlans};
+  return {equipment:[...new Set([...drops.equipment,...(monster.MineWeapons??monster.FrontierWeapons??monster.DepthWeapons??[])].filter(i=>Ae[i]))],cards:drops.cards.filter(i=>Zt[i]),plans:monster.MinePlans};
 }

@@ -1,7 +1,8 @@
 import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";
 import {enchantApply,enchantCompatible} from "./survivor-enchant.mjs";
 import frontierGear from "./survivor-frontier.json" with {type:"json"};
-const frontierById=Object.fromEntries(frontierGear.map(t=>[t.id,t]));
+import depthGear from "./survivor-depth-gear.json" with {type:"json"};
+const frontierById=Object.fromEntries([...frontierGear,...depthGear].map(t=>[t.id,t]));
 const frontierRecipes=id=>frontierGear.filter(t=>t.fromId===id&&id);
 const frontierSkills={
   dragon_knight:["DK_SERVANTWEAPON","DK_HACKANDSLASHER"],
@@ -13,7 +14,7 @@ const frontierSkills={
   windhawk:["WH_GALESTORM","WH_CRESCIVE_BOLT"],
   sky_emperor:["SKE_SKY_SUN","SKE_SUNSET_BLAST"]
 };
-const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上")];
+const capsuleTargets=[...baseGear,...frontierGear.filter(t=>t.slot==="頭上"),...depthGear.filter(t=>["gap","ring","rune"].includes(t.series)&&t.id!==510166)];
 // MVP capsule rewards are account-wide. Roll a complete batch before committing it.
 export const capsuleSupplies = Object.freeze({
   exp:"提要經驗值倍增書", drop:"掉寶率倍增糖", gum:"超黏掉寶率倍增糖", power:"戰鬥藥", life:"小型生命水"
@@ -51,11 +52,19 @@ export function capsulePrize(roll){
 export function capsuleOdds(key){
   return capsuleTable.find(([name])=>key===name)[1]/10+"%";
 }
-export function capsuleDraw(wallet, target, count, create, random=Math.random) {
+const gapStats=["str","agi","vit","int","dex","luk"];
+const prizeParts=item=>item.id===510165?[item,frontierById[510166]]:[item];
+function validGapStats(keys){
+  return Array.isArray(keys)&&keys.length===3&&new Set(keys).size===3&&Array.from(keys).every(k=>gapStats.includes(k));
+}
+export function capsuleDraw(wallet, target, count, create, random=Math.random, selections={}) {
   const item = target===1001256?{id:target}:capsuleTargets.find(row=>row.id===target);
   if (!item || ![1,10,50,150].includes(count) ||
       !Number.isSafeInteger(wallet.mvpCapsules) || wallet.mvpCapsules<count)
     throw Error("請選擇頭獎並確認轉蛋數量");
+  const parts=prizeParts(item);
+  if(item.series==="gap"&&parts.some(part=>!validGapStats(selections[part.id])))
+    throw Error("每把時間裂縫武器請選 3 種不同的素質");
   const state = {...wallet.capsuleState, target};
   const bag = state.bag = {...state.bag};
   const inventory = [...wallet.inventory];
@@ -71,10 +80,14 @@ export function capsuleDraw(wallet, target, count, create, random=Math.random) {
         bag[target]=(bag[target]??0)+1;
       }
       else{
-      const prize=create(item);
-      if(!prize || prize.itemId!==item.id || prize.cards.length!==item.sockets)
+      for(const part of parts){
+      const prize=create(part);
+      if(!prize || prize.itemId!==part.id || prize.cards.length!==part.sockets)
         throw Error("裝備資料不完整");
-      inventory.push({...prize,safe:true});
+      inventory.push({...prize,safe:true,...(item.series==="gap"?{
+        quality:4,affixes:selections[part.id].map(stat=>({stat,value:5}))
+      }:{})});
+      }
       }
       results.push(pity?"保底":"頭獎");
       misses=0;
@@ -299,7 +312,75 @@ export function capsuleGearEffects(character,equipped,traits){
     const delay=n=>add(extra,"delay",n),hp=n=>add(extra,"hpRate",n),fixed=n=>add(extra,"fixed",n);
     const speed=n=>add(flat,"aspdRate",n),crit=n=>add(rates,"criticalDamage",n);
     const gear=frontierById[id],job=gear?.upper;
-    if(gear?.dimension){
+    if(gear?.series){
+      const crown=gear.crown,paired=has(crown),full=paired&&A&&grade(crown)===4;
+      const sum=full?r+ref(crown):0;
+      const result={flat,rates,affinity,stats,special,extra,traits};
+      for(const [path,value,minimum,condition,step] of gear.effects??[]){
+        if(g<minimum)continue;
+        const count=condition==="refine"?floor(r/step):condition==="min"?Number(r>=step):condition==="crown"?Number(paired):1;
+        if(!count)continue;
+        const parts=path.split("."),key=parts.pop();
+        add(parts.reduce((o,k)=>o[k]??={},result),key,count*value);
+      }
+      if(id===510165&&slot==="weapon"&&equipped.some(e=>e.slot==="shield"&&e.inst.itemId===510166)){
+        const total=r+ref(510166);
+        atk(25*floor(total/3),0);pct(floor(total/3),0);
+        skill("SHC_CROSS_SLASH",5*floor(total/4)+(total>=21?15:0));
+        if(total>=14)crit(20);
+        if(total>=17){add(flat,"critical",15);add(special,"crate",5)}
+        if(paired){
+          const allA=full&&grade(510166)===4;
+          skill("SHC_ETERNAL_SLASH",25+(allA?total+ref(crown):0));
+          add(rates,"meleeDamage",15);if(allA)add(flat,"critical",15);
+        }
+      }
+      if((id===450270||id===450271)&&has(id+19927)&&has(id+30013)){
+        const m=id===450271,boost=n=>m?magic(n):phys(n);
+        boost(5);delay(5);add(extra,"cast",5);
+        let bonus=2*(r+ref(id+19927)+ref(id+30013));
+        const w=equipped.find(e=>e.slot==="weapon")?.inst.itemId,def=frontierById[w];
+        if(def?.series==="glacier"){
+          bonus+=10*floor(ref(w)/3);
+          const n=Math.max(0,grade(w)-1);
+          add(special,m?"smatk":"patk",[0,6,11,15][n]);
+          add(traits,m?"SPL":"POW",5*n);add(traits,"CON",5*n);
+          if(n===3&&["2hSword","2hStaff","2hSpear","Bow","Katar"].includes(def.subtype))group(m?"magicDamageElement":"damageElement",20);
+        }
+        atk(m?0:bonus,m?bonus:0);
+      }
+      if(paired&&slot==="weapon"){
+        const near=n=>add(rates,"meleeDamage",n),far=n=>add(rates,"rangedDamage",n);
+        if(full)extra.depthWeapon=id;
+        switch(id){
+          case 530060:skill("LG_CANNONSPEAR",45+2*sum);far(20);break;
+          case 560072:skill("IQ_EXPOSION_BLASTER",25);far(15);skill("IQ_BLAZING_FLAME_BLAST IQ_EXPOSION_BLASTER",sum);if(full)cd("IQ_BLAZING_FLAME_BLAST IQ_EXPOSION_BLASTER",-300);break;
+          case 640054:skill("AG_MYSTERY_ILLUSION",45+sum);magic(15,"ghost");magic(20,"dark");if(full)cd("AG_SOUL_VC_STRIKE",-200);break;
+          case 630049:skill("DK_HACKANDSLASHER",20+sum);far(15);if(full){skill("DK_DRAGONIC_PIERCE",15);add(flat,"critical",10)}break;
+          case 700108:skill("WH_CRESCIVE_BOLT",15);far(15);if(full){skill("WH_GALESTORM",15);cd("WH_GALESTORM",-150)}break;
+          case 540094:skill("SKE_SKY_SUN SKE_SKY_MOON",30+sum);near(10);if(full)skill("SKE_STAR_LIGHT_KICK",15);break;
+          case 28785:skill("ABC_ABYSS_SQUARE",25);group("magicDamageSize",15);if(full){pct(0,7);skill("ABC_ABYSS_FLAME",15);group("magicDamageElement",15)}break;
+          case 500107:skill("BO_EXPLOSIVE_POWDER",25+sum);near(10);if(full)skill("BO_DUST_EXPLOSION",15);break;
+          case 600054:skill("DK_STORMSLASH",45);near(15);skill("RK_IGNITIONBREAK",3*sum);if(full)cd("DK_HACKANDSLASHER",-200);break;
+          case 610064:skill("GC_CROSSIMPACT",85);near(15);skill("SHC_SAVAGE_IMPACT",sum);if(full)cd("SHC_SAVAGE_IMPACT",-200);break;
+          case 610065:skill("SHC_IMPACT_CRATER",45);near(15);skill("SHC_ETERNAL_SLASH",sum);if(full){cd("GC_PHANTOMMENACE",5000);cd("GC_ROLLINGCUTTER",2000)}break;
+          case 630041:skill("RK_DRAGONBREATH RK_DRAGONBREATH_WATER",85);far(10);skill("DK_DRAGONIC_BREATH",sum);if(full)cd("DK_DRAGONIC_BREATH",-150);break;
+          case 640049:case 640050:skill("AG_SOUL_VC_STRIKE",45+sum);magic(30,"ghost");magic(10,id===640049?"wind fire":"water earth");break;
+          case 700092:skill("ABC_CHAIN_REACTION_SHOT",45);far(15);skill("ABC_FRENZY_SHOT ABC_CHAIN_REACTION_SHOT",sum);break;
+          case 700093:skill("WH_GALESTORM",45);far(15);skill("SN_SHARPSHOOTING",2*sum);break;
+          case 700094:skill("WH_HAWKBOOMERANG",45+sum);far(15);break;
+          case 500092:skill("LG_RAYOFGENESIS",45+sum);cd("LG_RAYOFGENESIS",-500);magic(10,"neutral holy");if(full)cd("IG_CROSS_RAIN",-1000);break;
+          case 500093:skill("BO_ACIDIFIED_ZONE_WATER BO_ACIDIFIED_ZONE_WIND BO_ACIDIFIED_ZONE_GROUND BO_ACIDIFIED_ZONE_FIRE",45);far(15);skill("BO_MAYHEMIC_THORNS",sum);if(full)cd("BO_MAYHEMIC_THORNS",-200);break;
+          case 510139:skill("ABC_ABYSS_DAGGER",45+sum);near(10);skill("ABC_DEFT_STAB",sum);if(full)cd("ABC_DEFT_STAB",-200);break;
+          case 530054:skill("LG_OVERBRAND",45+2*sum);near(10);break;
+          case 540082:skill("SKE_MIDNIGHT_KICK",45+sum);near(10);break;
+          case 540083:skill("SKE_NOON_BLAST",45+sum);near(15);break;
+          case 560060:skill("SR_TIGERCANNON",85);near(10);skill("IQ_SECOND_FLAME",sum);if(full)cd("IQ_FIRST_BRAND",1500);break;
+          case 560061:skill("IQ_MASSIVE_F_BLASTER",45+sum);far(15);if(full){cd("IQ_EXPOSION_BLASTER",-200);cd("IQ_MASSIVE_F_BLASTER",-2000)}break;
+          case 590080:skill("GN_CART_TORNADO",45+2*sum);near(10);if(full)cd("BO_EXPLOSIVE_POWDER",-200);break;
+        }
+      }
+    }else if(gear?.dimension){
       const ranks=character.capsuleRanks??{},full=A&&r>=12;
       const mage=id===640067,third=[530074,540115,610089,700127].includes(id);
       const count=third?y:x,base=third?25:20;
@@ -1304,7 +1385,7 @@ export function capsuleGearEffects(character,equipped,traits){
   const ranks=character.capsuleRanks??{};
   const procs={
     kronos,stormCast,
-    frontierSet:extra.frontierSet,dimension:extra.dimension,
+    frontierSet:extra.frontierSet,dimension:extra.dimension,depthWeapon:extra.depthWeapon,
     servantSword:ref(600071)>=12&&ranks.ro_dk_servantweapon>=5,
     mineProcs:mineProcs.length?mineProcs:undefined,
     charm:has(420323)?Math.max(2,ranks.ro_abc_from_the_abyss??0):0,
@@ -1669,6 +1750,10 @@ function capsuleTown(){
   #mvp-machine small{display:block;color:#50678f;font-size:13px;line-height:1.5;margin-top:3px}
   #mvp-machine .mc-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;background:linear-gradient(140deg,#fff,#e6edfc);border:1px solid #c3d1ed;border-radius:10px}
   #mvp-machine .mc-icon img{width:32px;height:32px;margin:0!important}
+  #mvp-machine .mc-stats{padding:9px;margin:6px 0 12px;border:1px solid #d4af61;border-radius:10px;background:#fffaed}
+  #mvp-machine .mc-stats div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:5px}
+  #mvp-machine .mc-stats button{min-width:0;padding:6px 0;font-size:14px}
+  #mvp-machine .mc-stats button[aria-pressed=true]{background:#2456ae;color:white}
   #mvp-machine .mc-tag{flex:none;font-weight:700;font-size:13px;color:#2556ab}
   #mvp-machine .mc-prize{background:white;border:1px solid #cedcf1;border-radius:14px;overflow:hidden}
   #mvp-machine [data-detail]{display:flex;align-items:center;gap:12px;padding:16px;background:linear-gradient(120deg,#eef4ff,#fcfdff);border-bottom:1px solid #d7e2f5}
@@ -1745,8 +1830,8 @@ function capsuleTown(){
   const el=q=>panel.querySelector(q),status=el('[role=status]'),list=el("[data-list]"),search=el("input");
   const fragment={id:1001256,name:capsuleMaterials[1001256],slot:"材料"};
   const choices=[...capsuleTargets,fragment];
-  const category=item=>item.slot.startsWith("飾品")?"飾品":item.slot;
-  const description=item=>item===fragment?"頭獎 1 顆，另有 0.5% 副獎 1 顆。副獎不重置保底。可用於忽克連的 LT 改造。":capsuleNotes[item.id];
+  const category=item=>item.subtype?"武器":item.slot.startsWith("飾品")?"飾品":item.slot;
+  const description=item=>item===fragment?"頭獎 1 顆，另有 0.5% 副獎 1 顆。副獎不重置保底。可用於忽克連的 LT 改造。":[capsuleNotes[item.id],...(item.grades??[]).map((line,i)=>"「"+"DCBA"[i]+"階」"+line)].join("。");
   const meta=item=>item===fragment?"LT 改造材料 · 1 顆":item.slot+" · Lv."+(item.level??1)+" · "+(item.sockets?item.sockets+" 孔":"無孔");
   let picked=choices.find(i=>i.id===Number(Pt().capsuleState?.target)),filter="全部";
   function node(tag,text,cls){
@@ -1771,7 +1856,7 @@ function capsuleTown(){
   }
   for(const b of panel.querySelectorAll("[data-tab]"))b.onclick=()=>tab(b.dataset.tab);
   const filters=el("[data-filters]");
-  for(const slot of ["全部","頭上","頭中","頭下","鎧甲","盾牌","披肩","靴子","飾品","材料"]){
+  for(const slot of ["全部","武器","頭上","頭中","頭下","鎧甲","盾牌","披肩","靴子","飾品","材料"]){
     const b=node("button",slot);
     b.onclick=()=>{filter=slot;showList()};
     filters.append(b);
@@ -1787,7 +1872,7 @@ function capsuleTown(){
       if(el("[data-back]").offsetWidth)el("[data-back]").focus({preventScroll:true});
     };
     list.append(b);
-    return {item,b,keywords:[item.name,item.slot,item.jobs,description(item)].join(" ").toLowerCase()};
+    return {item,b,keywords:[item.name,item.slot,item.upper?upperNames[item.upper]:item.jobs,description(item)].join(" ").toLowerCase()};
   });
   const empty=node("div","","mc-empty"),reset=node("button","清除篩選");
   reset.onclick=()=>{filter="全部";search.value="";showList();search.focus()};
@@ -1811,6 +1896,31 @@ function capsuleTown(){
     selected?.focus({preventScroll:true});
     selected?.scrollIntoView({block:"nearest"});
   };
+  const selections={};
+  function statPicker(part,label){
+    const box=node("section","","mc-stats"),title=node("b"),grid=node("div");
+    box.dataset.gap=part.id;
+    const keys=selections[part.id]??=[];
+    const refreshStats=()=>{
+      title.textContent=label+" · 已選 "+keys.length+"／3";
+      for(const b of grid.children){
+        const active=keys.includes(b.dataset.stat);
+        b.setAttribute("aria-pressed",String(active));
+        b.disabled=!active&&keys.length===3;
+      }
+    };
+    for(const stat of gapStats){
+      const b=node("button",stat.toUpperCase()+" +5");
+      b.dataset.stat=stat;
+      b.onclick=()=>{
+        const i=keys.indexOf(stat);
+        if(i>=0)keys.splice(i,1);else if(keys.length<3)keys.push(stat);
+        refreshStats();updateCounts(Pt());
+      };
+      grid.append(b);
+    }
+    box.append(title,grid);refreshStats();return box;
+  }
   function showPrize(){
     for(const {item,b} of options){
       b.setAttribute("aria-pressed",String(item===picked));
@@ -1823,15 +1933,19 @@ function capsuleTown(){
     el("[data-picked]").textContent=picked?"已選頭獎 · "+picked.name:"尚未選擇頭獎";
     if(picked){
       const copy=node("div");
-      copy.append(node("strong",picked.name),node("small",meta(picked)),node("small",picked.jobs));
+      copy.append(node("strong",picked.name),node("small",meta(picked)),node("small",picked.upper?upperNames[picked.upper]:picked.jobs));
       const preview=icon(picked.id);
       preview.querySelector("img").src="assets/capsule/"+picked.id+"_art.png";
       head.append(preview,copy);
-      body.append(node("strong",picked===fragment?"碎片用途":"特殊裝備 · 能力與條件"));
+      if(picked.series==="gap"){
+        body.append(node("strong","傳說 · 自選 3 種素質，各 +5"),node("small","同批中獎沿用下列選擇，取得後自動上鎖。"));
+        for(const part of prizeParts(picked))body.append(statPicker(part,part.id===510165?"A 刃":part.id===510166?"B 刃":"武器詞條"));
+      }
+      body.append(node("strong",picked.series==="gap"?"裝備能力與條件":picked===fragment?"碎片用途":"特殊裝備 · 能力與條件"));
       const ul=node("ul");
       for(const part of description(picked).split(/。|\n/))if(part.trim())ul.append(node("li",part.trim()));
       body.append(ul);
-      if(picked!==fragment)body.append(node("small","特殊裝備無稀有度，取得後自動上鎖，不會自動販售。"));
+      if(picked!==fragment&&picked.series!=="gap")body.append(node("small","特殊裝備無稀有度，取得後自動上鎖，不會自動販售。"));
     }else{
       const hint=node("div","","mc-empty");
       hint.append(node("strong","選擇想要的頭獎"),node("span","從左側選擇裝備或能量碎片，查看完整效果。"));
@@ -1842,7 +1956,11 @@ function capsuleTown(){
   const buttons=[1,10,50,150].map(n=>{
     const b=node("button",n+" 抽");
     b.onclick=()=>perform(()=>{
-      const {wallet,results}=capsuleDraw(Pt(),picked.id,n,item=>Lh(item.id,item.sockets));
+      const {wallet,results}=capsuleDraw(Pt(),picked.id,n,item=>{
+        const gear=Lh(item.id,item.sockets);
+        if(item.series==="gap")gear.tier=En(gear);
+        return gear;
+      },Math.random,selections);
       capsuleSave(wallet);
       const totals={};
       for(const key of results)totals[key]=(totals[key]??0)+1;
@@ -1855,7 +1973,8 @@ function capsuleTown(){
     const n=wallet.mvpCapsules??0,misses=wallet.capsuleState?.misses??0;
     el("[data-count]").replaceChildren(node("b","持有 "+n+" 顆"),node("span","距保底 "+(150-misses)+" 抽"));
     el("progress").value=misses;
-    for(const [cost,b] of buttons)b.disabled=!picked||cost>n;
+    const missing=picked?.series==="gap"&&prizeParts(picked).some(part=>!validGapStats(selections[part.id]));
+    for(const [cost,b] of buttons)b.disabled=!picked||missing||cost>n;
   }
   const effects={exp:"Base、Job 經驗 ×2",drop:"裝備、卡片 ×2",gum:"裝備、卡片 ×3",power:"全階級物傷、MATK +5%，HP 上限 −3%",life:"每 5 秒回復 5% HP，狂怒時無效"};
   function refresh(){

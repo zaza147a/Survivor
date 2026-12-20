@@ -12622,6 +12622,7 @@
         ]
       }
     },
+    "bl_depth2": {"maps":{"bl_depth2":[{"id":22252,"name":"深淵杜尼爾","spawnType":"monster","count":30,"respawnMinMs":5000,"wave":true},{"id":22253,"name":"深淵那迦","spawnType":"monster","count":30,"respawnMinMs":5000,"wave":true},{"id":22254,"name":"深淵異種神木","spawnType":"monster","count":30,"respawnMinMs":5000,"wave":true},{"id":22255,"name":"深淵多洛蝦","spawnType":"monster","count":30,"respawnMinMs":5000,"wave":true},{"id":22256,"name":"深淵冰凍蝙蝠弓箭手","spawnType":"monster","count":30,"respawnMinMs":5000,"wave":true},{"id":22257,"name":"深淵火魔巫師","spawnType":"monster","count":30,"respawnMinMs":5000,"wave":true},{"id":22258,"name":"深淵俄希托斯","spawnType":"monster","count":30,"respawnMinMs":5000,"wave":true},{"id":22259,"name":"深淵夢羅克門徒","spawnType":"monster","count":30,"respawnMinMs":5000,"wave":true},{"id":22260,"name":"深淵火蜥蜴","spawnType":"monster","count":30,"respawnMinMs":5000,"wave":true},{"id":22261,"name":"深淵嗜血蚊","spawnType":"monster","count":30,"respawnMinMs":5000,"wave":true}]}},
     "ch1zero1": {
       "maps": {
         "ch1zero1": [
@@ -14764,6 +14765,7 @@
       "name": "耶爾圖斯神殿 2F",
       "source": "https://www.divine-pride.net/database/map/jor_tmple2"
     },
+    "bl_depth2": {"name":"深層深淵","source":"https://www.divine-pride.net/database/map/bl_depth2"},
     "ch1zero1": {
       "name": "零號細胞・洛克斯 Lux",
       "source": "https://www.divine-pride.net/database/map/ch1zero1"

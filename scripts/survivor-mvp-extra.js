@@ -1,5 +1,5 @@
 // The source has negative hit counts for split totals, positive counts for repeated hits.
-function survivorMvpExtra(game,enemy,row,pos,friend,warn,strike,alive,warning){
+function survivorMvpExtra(game,enemy,row,pos,friend,warn,strike,alive,warning,schedulePulse){
   const {key:k,level:n,extra:p}=row;
   const info={...row,...p};
   if(["NPC_ATTRICHANGE","MG_SIGHT","BS_ADRENALINE","NPC_CHEAL"].includes(k)){
@@ -71,15 +71,15 @@ function survivorMvpExtra(game,enemy,row,pos,friend,warn,strike,alive,warning){
   };
   const ground=k==="NPC_EVILLAND";
   const [pulses,interval]={
-    NPC_CLOUD_KILL:[Math.ceil(p.duration/500),.5],NPC_MAGMA_ERUPTION:[6,.5],NPC_STORMGUST2:[10,.45],NPC_PSYCHIC_WAVE:[Math.ceil(p.duration/500),.5],
+    NPC_CLOUD_KILL:[mvpFieldPulses(p.duration,500),.5],NPC_MAGMA_ERUPTION:[6,.5],NPC_STORMGUST2:[10,.45],NPC_PSYCHIC_WAVE:[mvpFieldPulses(p.duration,500),.5],
     NPC_VENOMFOG:[3,1],WL_TETRAVORTEX:[4,.2]
-  }[k]??(cross?[3,.3]:ground?[Math.ceil(p.duration/1000),1]:k==="MG_FIREWALL"?[n+4,.02]:[1,0]);
+  }[k]??(cross?[3,.3]:ground?[mvpFieldPulses(p.duration,1000),1]:k==="MG_FIREWALL"?[n+4,.02]:[1,0]);
   // Earth Strain advances one 15-cell strip every 140 ms. Lock direction at cast.
   if(k==="WL_EARTHSTRAIN"){
     const dx=pos.x-x,dy=pos.y-y,horizontal=Math.abs(dx)>3*Math.abs(dy);
     for(let w=1;w<=n+4;w++){
       const band=horizontal?[0,1,15,w*Math.sign(dx)]:[w*(Math.sign(dy)||1),15,1];
-      game.schedule(.14*w,()=>{if(alive(game))warn(x,y,radius,warning,null,()=>hit(w),null,band)});
+      schedulePulse(.14*w,()=>{if(alive(game))warn(x,y,radius,warning,null,()=>hit(w),null,band)});
     }
     return;
   }
@@ -91,5 +91,5 @@ function survivorMvpExtra(game,enemy,row,pos,friend,warn,strike,alive,warning){
     else warn(x,y,radius,warning,null,()=>hit(i));
   };
   pulse(0);
-  for(let i=1;i<pulses;i++)game.schedule(i*interval,()=>pulse(i));
+  for(let i=1;i<pulses;i++)schedulePulse(i*interval,()=>pulse(i));
 }

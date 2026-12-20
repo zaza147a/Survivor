@@ -1005,7 +1005,8 @@ function windhawkField(g,s,r,release){
 // Trigger once after a successful cast, never once per hit or recursively.
 function frontierAfterCast(g,k,e){
  const ctx=g.stats.ext?.renewalLoadout,set=ctx?.capsuleProcs?.frontierSet,weapon=ctx?.capsuleProcs?.dimension;
- if(!set&&!weapon)return;
+ const depth=ctx?.capsuleProcs?.depthWeapon;
+ if(!set&&!weapon&&!depth)return;
  const learned=key=>ctx.upperRanks?.[upperId(key)]??0;
  const start=seconds=>{
   const duration=g.survivorPermanentSkills?.has(upperId(k))?Infinity:seconds;
@@ -1020,6 +1021,35 @@ function frontierAfterCast(g,k,e){
   const targets=radius?g.enemiesInRadius(origin.x,origin.y,radius):[e];
   upperStrike(g,w,s,rank,targets,{x:origin.x,y:origin.y},radius,e);
  };
+ if(depth&&e){
+  const follow=key=>{const rank=learned(key);if(rank>0)strike(key,rank)};
+  switch(depth){
+   case 530060:if(k==="IG_RADIANT_SPEAR")follow("LG_CANNONSPEAR");break;
+   case 600054:if(k==="DK_HACKANDSLASHER")follow("RK_IGNITIONBREAK");break;
+   case 610065:
+    if(learned("GC_ROLLINGCUTTER")&&learned("SHC_IMPACT_CRATER")){
+     if(k==="GC_PHANTOMMENACE")follow("GC_ROLLINGCUTTER");
+     if(k==="GC_PHANTOMMENACE"||k==="GC_ROLLINGCUTTER")follow("SHC_IMPACT_CRATER");
+    }break;
+   case 640049:if(k==="AG_CRIMSON_ARROW")follow("AG_STORM_CANNON");break;
+   case 640050:if(k==="AG_ROCK_DOWN")follow("AG_FROZEN_SLASH");break;
+   case 700093:if(k==="WH_CRESCIVE_BOLT"){
+    const id="ro_sn_sharpshooting",rank=ctx.upperRanks?.[id]??0;
+    if(rank>0)survivorRenewalAttack(g,{id,survivorEquipmentProcRank:rank,element:ctx.attackElement?.toLowerCase()??"neutral",mod:()=>({dmg:0,hit:{survivorEquipmentProc:true}})},survivorRenewal[id],{e});
+   }break;
+   case 700094:if(k==="WH_HAWKRUSH"&&ge()<.5)follow("WH_HAWKBOOMERANG");break;
+   case 510139:if(k==="ABC_DEFT_STAB")follow("ABC_ABYSS_DAGGER");break;
+   case 530054:if(k==="IG_OVERSLASH")follow("LG_OVERBRAND");break;
+   case 540082:if(k==="SKE_DAWN_BREAK")follow("SKE_MIDNIGHT_KICK");break;
+   case 540083:if(k==="SKE_SUNSET_BLAST")follow("SKE_NOON_BLAST");break;
+   case 560060:
+    if(learned("IQ_SECOND_FLAME")&&learned("IQ_THIRD_FLAME_BOMB")){
+     if(k==="IQ_FIRST_BRAND")follow("IQ_SECOND_FLAME");
+     if(k==="IQ_FIRST_BRAND"||k==="IQ_SECOND_FLAME")follow("IQ_THIRD_FLAME_BOMB");
+    }break;
+   case 590080:if(k==="BO_EXPLOSIVE_POWDER")follow("GN_CART_TORNADO");break;
+  }
+ }
  if(weapon){
   const startWeapon=seconds=>{
    (g.capsuleUntil??={}).dimension=g.time+seconds;

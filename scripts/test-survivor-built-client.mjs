@@ -38,7 +38,7 @@ assert.deepEqual(wiki.skills.magnum.requires.swordsman,[["bash",5]]);
 assert.notDeepEqual(wiki.skills.safety_wall.requires.mage,wiki.skills.safety_wall.requires.priest);
 const divinePride=JSON.parse(readFileSync(new URL("./survivor-divine-pride.json",import.meta.url)));
 const machineRows=Object.values(wiki.gear).filter(r=>r.capsule);
-assert.equal(machineRows.length,108);
+assert.equal(machineRows.length,136);
 assert.ok(machineRows.every(r=>r.image.startsWith("assets/capsule/")&&r.desc.length));
 const previewPaths=JSON.parse(readFileSync(new URL("assets/manifest.json",output),"utf8")).mapPreviews;
 const reachable=new Set();
@@ -1434,6 +1434,14 @@ if(process.env.SURVIVOR_ARTIFACT_AUDIT)writeFileSync(process.env.SURVIVOR_ARTIFA
 if(process.env.SURVIVOR_BUILT_SCOPE==="artifacts")process.exit(0);
 function verifyStartingCombatAndMonsterStats() {
   const catalog = JSON.parse(readFileSync(new URL('survivor-renewal-monsters.json', import.meta.url), 'utf8')).monsters;
+  for(const [num,count] of [[21531,13],[21981,6]]){
+    const m=q.survivorMonsterCatalog[num],picked=[];
+    q.survivorDropMonsterLoot({dropPickup:(...args)=>picked.push(args)},{x:0,y:0,def:{id:"raid_"+num}},m,()=>.19999);
+    assert.equal(picked.filter(d=>d[0]==="loot"&&m.GlacierGear.includes(d[4])&&d[5]===4).length,count);
+    picked.length=0;
+    q.survivorDropMonsterLoot({dropPickup:(...args)=>picked.push(args)},{x:0,y:0,def:{id:"raid_"+num}},m,()=>.20);
+    assert.ok(!picked.some(d=>d[0]==="loot"&&m.GlacierGear.includes(d[4])));
+  }
   const grades=[0,0,0,0,0];
   for(let i=0;i<1011;i++)grades[q.rollRenewalEquipmentQuality(()=>(i+.5)/1011)]++;
   assert.deepEqual(grades,[550,250,130,66,15]);
@@ -1604,7 +1612,7 @@ function verifyStartingCombatAndMonsterStats() {
       q.survivorDropMonsterLoot({dropPickup:(...drop)=>pickups.push(drop)},
         {x:0,y:0,def:{id:nativeId}},original,()=>0);
       available=new Set(pickups.filter(drop=>drop[0]==="card").map(drop=>drop[4]));
-      const weaponPool=original.MineWeapons??original.FrontierWeapons;
+      const weaponPool=original.MineWeapons??original.FrontierWeapons??original.DepthWeapons;
       if(weaponPool){
         for(const [i,key] of weaponPool.entries()){
           let roll=0;
@@ -3680,6 +3688,36 @@ function verifyRunPaceAndEnemySwings(){
      console.log("MVP_RECOVERY_OK",swings);
    }finally{q.survivorMvpRows[1086]=rows;g.destroy()}
  }
+ // Awakened Root at 3x. The ground field has ten ticks, including the
+ // first at t=3. Even a rebuilt brain cannot recast before t=7.5+3.
+ {
+   const rows=q.survivorMvpRows[3151],g=make();
+   try{
+     const fire=rows.find(r=>r.key==="AM_DEMONSTRATION"&&r.condition==="always");
+     assert.equal(fire.level,9);
+     q.survivorMvpRows[3151]=[fire];
+     const e=g.spawnEnemy("raid_3151",g.mobHp,false,{x:g.player.x+25,y:g.player.y});
+     const queue=[];
+     g.schedule=(dt,go)=>queue.push({dt,go});
+     g.hurtPlayer=()=>{};
+     g.time=10;
+     g.bossBrains.get(e).update(g);
+     assert.deepEqual(queue.map(a=>a.dt),Array.from({length:10},(_,i)=>i/2));
+     assert.equal(e.survivorTemplateTimers.next,20.5);
+     const brain=g.bossBrain(e);
+     for(let frame=0;frame<210;frame++){
+       g.time=10+frame*3/60;
+       while(queue.length&&10+queue[0].dt<=g.time)queue.shift().go();
+       brain.update(g);
+       g.updateFxList(50);
+       assert.equal(e.survivorTemplateTimers.next,20.5);
+       if(frame>=150)assert.equal(e.survivorPendingCasts.size,0);
+     }
+     g.time=20.5;brain.update(g);
+     assert.equal(e.survivorTemplateTimers.next,31);
+     console.log("AWAKENED_ROOT_RECOVERY_OK",queue.length);
+   }finally{q.survivorMvpRows[3151]=rows;g.destroy()}
+ }
  // Force the real Drake chase row at its nine-cell limit. Later waves must
  // remain on the original spot, including after a successful first hit.
  const originalRows=q.survivorMvpRows[1112];
@@ -3694,6 +3732,7 @@ function verifyRunPaceAndEnemySwings(){
    duel.hurtPlayer=(_n,_e,_self,element,normal)=>{assert.equal(element,"water");assert.equal(normal,false);hits++};
    duel.bossBrains.get(enemy).update(duel);
    assert.equal(queue.length,80);
+   assert.equal(enemy.survivorTemplateTimers.next,duel.time+18);
    assert.equal(enemy.survivorPendingCasts.size,1);
    duel.updateFxList(2999);assert.equal(hits,0);
    duel.updateFxList(1);assert.equal(hits,1);
@@ -4532,7 +4571,7 @@ function verifyIncomingHp(){
   }finally{
     for(const id of fixtures)delete q.survivorMonsterMapping[id];
   }
-  assert.equal(melee+ranged+passive,687);
+  assert.equal(melee+ranged+passive,697);
   assert.ok(melee>0&&ranged>0);
   console.log("ORDINARY_HP_OK",{melee,ranged,passive});
   game.survivorEnergyCoatUntil=0;
@@ -4586,8 +4625,11 @@ function verifyMvpRecovery(game,boss,create){
     q.RenewalMvpScheduler.prototype.choose=function(time,context){
       return choose.call(this,time,{...context,inRange:row=>row.key==="AL_HEAL"&&context.inRange(row)},()=>0);
     };
+    // The preceding snapshot check reserved a skill. Start the healing
+    // timeline at its recovery boundary without clearing the saved timer.
+    const offset=Math.max(0,(boss.survivorTemplateTimers?.next??0)-600);
     const update=(g,e,time)=>{
-      g.time=time;
+      g.time=time+offset;
       e.x=g.player.x+320;e.y=g.player.y;
       g.bossBrains.get(e).update(g);
     };

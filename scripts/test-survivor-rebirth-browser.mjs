@@ -34,7 +34,9 @@ async function checkMachine(p){
  const close=async()=>{await panel.locator("[data-close]").click();await panel.waitFor({state:"detached"})};
  await p.setViewportSize({width:960,height:700});
  await p.evaluate(()=>window.testMachine(true));
- assert.equal(await panel.locator("[data-prize]").count(),70);
+ assert.equal(await panel.locator("[data-prize]").count(),97);
+ assert.ok(await prize(510165).isVisible());
+ assert.equal(await prize(510166).count(),0);
  const draw=panel.locator("[data-actions] button").first();
  assert.ok(await draw.isDisabled());
  await search.fill("神龍戰靴");
@@ -86,6 +88,20 @@ async function checkMachine(p){
  await close();
  await p.setViewportSize({width:960,height:700});
  await p.evaluate(()=>{window.restoreMachine();window.testMachine(true)});
+ await prize(510165).click();
+ assert.ok(await draw.isDisabled());
+ for(const [id,stats] of [[510165,["str","vit","luk"]],[510166,["agi","int","dex"]]]){
+   const box=panel.locator("[data-gap='"+id+"']");
+   for(const s of stats)await box.locator("[data-stat="+s+"]").click();
+   assert.equal(await box.locator("button:disabled").count(),3);
+   if(id===510165)assert.ok(await draw.isDisabled());
+ }
+ await draw.click();
+ const pair=await p.evaluate(()=>window.reloadMachineGear());
+ assert.deepEqual(pair.map(i=>[i.itemId,i.quality,i.safe,!!i.tier,i.affixes.map(a=>a.stat+a.value)]),
+   [[510165,4,true,true,["str5","vit5","luk5"]],[510166,4,true,true,["agi5","int5","dex5"]]]);
+ await close();
+ await p.evaluate(()=>{window.restoreMachine();window.testMachine(true)});
  for(const id of [470291,490669,491101,1001256]){
    await prize(id).click();
    const info=await panel.locator("[data-detail] img").evaluate(async img=>{
@@ -113,7 +129,7 @@ async function capeProbe(){
    .replace("if(anim)game.addFx(anim);return;", "if(anim){anim.capeKey=fx;game.addFx(anim)}return;")
    .replace("if(follow)effect.anchor=point;","effect.capeKey=fx;$&")
    .replace('const effect = xt("str_thunderstorm", x, y, .7, 0);','$&if(effect)effect.capeKey="str_thunderstorm";');
-  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.testMachine=seed=>{if(seed){window.beforeMachine=structuredClone(Pt());Yo({...window.beforeMachine,mvpCapsules:1,capsuleState:{misses:149,bag:{drop:1,gum:2}}})}capsuleTown()};window.machineWallet=()=>Pt();window.restoreMachine=()=>Yo(window.beforeMachine);window.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.towerProbe=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',name:'Tower'};survivorEquipPreviewWeapons(c,['bash']);let npc;survivorRegisterInfiniteTower({addNpc(...a){npc=a}},()=>c);npc.at(-1)();return [towerPool().length,Pt().mvpCapsules??0]};window.towerAssets=()=>{const sheets=[...new Set(towerPool().map(towerSheet))];return [sheets.length,sheets.filter(s=>s.loaded||s.url?.startsWith('blob:')).length,sheets.filter(s=>s.url?.startsWith('blob:')).length,sheets.filter(s=>s.lazySource).length]};window.bossUrls=()=>towerPool().map(id=>towerSheet(id).url).filter(Boolean).map(url=>new URL(url,location.href).href);window.towerGame=()=>svCoreTraining?.game;window.testTowerTick=t=>svCoreTraining.tick(t);window.towerWallet=()=>Pt().mvpCapsules??0;window.seedTowerSupplies=()=>Yo({...Pt(),zeny:8000000,capsuleState:{bag:{power:2,drop:3},ready:{power:true,drop:true}}});window.readTowerSupplies=()=>[Pt().zeny,Pt().capsuleState.bag.power,Pt().capsuleState.bag.drop,towerGame().loadout.survivorMeal,towerGame().stats.ext.renewalLoadout.capsulePower];window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);sd([{...c,dev:true,starterGiven:true}]);window.beforeTraining=Es.ticker.count;window.townWarmups=0;re.warmMap=async()=>window.townWarmups++;prepareExpeditionAssets(re,Hf,'endless','test-expedition');svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.trainingExitState=()=>[svCoreTraining===null,Es.ticker.count-window.beforeTraining,re.maps.has('endless'),document.querySelectorAll('canvas.world3d').length,!!ce,!!survivorPostTexture];window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
+  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.testMachine=seed=>{if(seed){window.beforeMachine=structuredClone(Pt());Yo({...window.beforeMachine,mvpCapsules:1,capsuleState:{misses:149,bag:{drop:1,gum:2}}})}capsuleTown()};window.machineWallet=()=>Pt();window.reloadMachineGear=()=>{const gear=JSON.parse(JSON.stringify(Pt().inventory.slice(-2)));WI(gear,[]);return gear};window.restoreMachine=()=>Yo(window.beforeMachine);window.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.towerProbe=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',name:'Tower'};survivorEquipPreviewWeapons(c,['bash']);let npc;survivorRegisterInfiniteTower({addNpc(...a){npc=a}},()=>c);npc.at(-1)();return [towerPool().length,Pt().mvpCapsules??0]};window.towerAssets=()=>{const sheets=[...new Set(towerPool().map(towerSheet))];return [sheets.length,sheets.filter(s=>s.loaded||s.url?.startsWith('blob:')).length,sheets.filter(s=>s.url?.startsWith('blob:')).length,sheets.filter(s=>s.lazySource).length]};window.bossUrls=()=>towerPool().map(id=>towerSheet(id).url).filter(Boolean).map(url=>new URL(url,location.href).href);window.towerGame=()=>svCoreTraining?.game;window.testTowerTick=t=>svCoreTraining.tick(t);window.towerWallet=()=>Pt().mvpCapsules??0;window.seedTowerSupplies=()=>Yo({...Pt(),zeny:8000000,capsuleState:{bag:{power:2,drop:3},ready:{power:true,drop:true}}});window.readTowerSupplies=()=>[Pt().zeny,Pt().capsuleState.bag.power,Pt().capsuleState.bag.drop,towerGame().loadout.survivorMeal,towerGame().stats.ext.renewalLoadout.capsulePower];window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);sd([{...c,dev:true,starterGiven:true}]);window.beforeTraining=Es.ticker.count;window.townWarmups=0;re.warmMap=async()=>window.townWarmups++;prepareExpeditionAssets(re,Hf,'endless','test-expedition');svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.trainingExitState=()=>[svCoreTraining===null,Es.ticker.count-window.beforeTraining,re.maps.has('endless'),document.querySelectorAll('canvas.world3d').length,!!ce,!!survivorPostTexture];window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
  });
  await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
  await p.waitForSelector("#survivor-preview-panel",{timeout:90000}).catch(async error=>{
@@ -1470,7 +1486,7 @@ try{
      await open();
      await p.addStyleTag({content:"#splash{display:none!important}"});
      const audit=await p.evaluate(()=>qa.enchantAudit());
-     assert.equal(audit[0],739);console.log("ENCHANT_LOADOUT",audit);
+     assert.equal(audit[0],1189);console.log("ENCHANT_LOADOUT",audit);
      assert.deepEqual(await p.evaluate(()=>qa.enchantTiming()),[3.2,2,30,10]);
      const uid=await p.evaluate(()=>qa.enchantPreview());
      await p.locator('#smith-tabs [data-mode="enchant"]').click({timeout:3000});
@@ -1613,7 +1629,10 @@ try{
      assert.equal(await p.evaluate(()=>qa.raidGuide(true)),"高難地圖引導員");
      assert.equal(await select.inputValue(),"hard");
      const hardMaps=()=>results.evaluateAll(rows=>rows.map(r=>r.dataset.map).sort());
-     assert.deepEqual(await hardMaps(),["jor_tmple1","jor_tmple2","mjo_wst01"]);
+     assert.deepEqual(await hardMaps(),["bl_depth2","jor_tmple1","jor_tmple2","mjo_wst01"]);
+     await p.locator('#stg-list [data-map="bl_depth2"]').click();
+     assert.match(await p.locator("#stg-detail").innerText(),/次元武器/);
+     assert.equal(await p.locator('#stg-detail .stg-mob[data-loot-map="bl_depth2"]').count(),10);
      await p.locator("#stg-hard-tabs button").last().click();
      assert.deepEqual(await hardMaps(),["ch1zero1","ch1zero2","ch1zero3","ch1zero4","deadroot","moc_akhet","mu_dun01","mu_dun02","mu_fild02","mu_fild03","rgs_dun1","shadow_only"]);
      await p.locator('#stg-list [data-map="shadow_only"]').click();
@@ -1660,7 +1679,7 @@ try{
      await search.fill("被侵蝕的弓");
      assert.deepEqual(await hardMaps(),["ch1zero1","ch1zero3"]);
      await p.locator("#stg-hard-tabs button").first().click();
-     assert.deepEqual(await hardMaps(),["jor_tmple1","jor_tmple2","mjo_wst01"]);
+     assert.deepEqual(await hardMaps(),["bl_depth2","jor_tmple1","jor_tmple2","mjo_wst01"]);
      for(const text of await results.locator("b").allTextContents())assert.match(text,/ · Lv\.\d+$/);
      await search.fill("耶爾圖斯執行官");
      assert.equal(await results.count(),1);

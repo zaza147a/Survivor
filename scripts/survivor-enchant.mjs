@@ -71,7 +71,9 @@ export function enchantApply(character,equipped,result){
     for(const [index] of enchantSlots(inst).entries()){
       for(const [key,value,minGrade=0,condition,step] of enchantEntry(inst,index)?.effects??[]){
         if(grade<minGrade)continue;
-        const count=!condition?1:condition==="min"?Number(refine>=step):condition==="grade"?grade:
+        const count=condition==="stone"?Number(enchantSlots(inst).some((_,j)=>inst.enchantments[j]===step&&enchantEntry(inst,j))):
+          condition==="trio"?Number([312157,312188].every(id=>equipped.some(({inst:other})=>other.enchantments?.[2]===id&&enchantEntry(other,2)))):
+          !condition?1:condition==="min"?Number(refine>=step):condition==="grade"?grade:
           Math.floor((condition==="refine"?refine:condition.split("+").reduce((sum,k)=>sum+(character.traits?.[k]??0),0))/step);
         if(!count)continue;
         const path=key.split("."),last=path.pop();
@@ -93,6 +95,7 @@ const enchantLabels={
   insect:"昆蟲",brute:"動物",undead:"不死",normal:"一般",boss:"首領"
 };
 export function enchantText(entry){
+  if(entry.detail)return entry.detail;
   const parts=[];
   for(const [path,value,g,condition,step] of entry.effects){
     const [,k,sub]=path.split(".");

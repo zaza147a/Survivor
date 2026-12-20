@@ -485,6 +485,7 @@ function survivorChooseWaveMonster(game,pool){
     # Staged equipment is separate from the selectable draw list.
     shadow_gear = json.loads((capsule_dir / "survivor-shadow-gear.json").read_text())
     frontier = json.loads((capsule_dir / "survivor-frontier.json").read_text(encoding="utf8"))
+    frontier += json.loads((capsule_dir / "survivor-depth-gear.json").read_text(encoding="utf8"))
     shadow_gear += frontier
     for item in shadow_gear:
         assert str(item["id"]) not in capsule_info
@@ -500,7 +501,7 @@ function survivorChooseWaveMonster(game,pool){
             AegisName="TW_Capsule_"+key, Slots=item["sockets"], Defense=item["defense"],
             ArmorLevel=item["armorLevel"] or 1, EquipLevelMin=item["level"] or 1,
             Locations={loc: True}, Weight=weight, MagicDefense=mdef,
-            Refineable=item["id"]==490818 or loc in ("Head_Top","Garment","Left_Hand","Shoes","Armor"))
+            Refineable=item.get("series")=="ring" or item["id"]==490818 or loc in ("Head_Top","Garment","Left_Hand","Shoes","Armor"))
     equipment["TW_Capsule_420323"]["Jobs"] = {"Rogue":True}
     for item in frontier:
         row = equipment["TW_Capsule_"+str(item["id"])]
@@ -587,7 +588,7 @@ function survivorChooseWaveMonster(game,pool){
         source = replace_once(source, 'Ao(t,' + item + ')?"":`<div class="error">${d("Tu job no puede usar este objeto.")}',
                               'Ao(t,' + item + ')?"":`<div class="error">${survivorEquipReason(t,' + item + ')}')
     source = replace_once(source, 'function au(a){return R5(a)}',
-                          'function au(a){const row=survivorOriginalEquipment[a?.id];return a?.id===490818?"armor":row&&!row.Refineable?null:R5(a)}')
+                          'function au(a){const row=survivorOriginalEquipment[a?.id];return a?.id===490818||frontierById[a?.id]?.series==="ring"?"armor":row&&!row.Refineable?null:R5(a)}')
     source = replace_once(source, 'a.equipped[i]=e,i==="weapon"',
                           'survivorEquipHeadSlots(a,i,n),a.equipped[i]=e,i==="weapon"')
     source = replace_once(source, 'const i=n.inventory.find(r=>r.uid===n.equipped.weapon);n.equipped.shield&&Vo(i&&Ae[i.itemId])&&(delete n.equipped.shield,s=!0)',
@@ -1702,7 +1703,7 @@ function survivorDropMonsterLoot(game,enemy,monster,rng=ge){
   if(survivorZenyMaps.has(sourceId)&&game.script.survivorExpeditionVersion===1&&!game.coop&&!game.replayMoves&&!game.serverDrops)
     survivorMapZenyFloor(game,sourceId,game.scriptSecs());
   for(const id of drops.equipment){
-    if(Ae[id])game.dropPickup("loot",enemy.x,enemy.y+10,0,id,rollRenewalEquipmentQuality(rng),enemy.def.id);
+    if(Ae[id])game.dropPickup("loot",enemy.x,enemy.y+10,0,id,monster.GlacierGear?.includes(id)?4:rollRenewalEquipmentQuality(rng),enemy.def.id);
   }
   for(const id of drops.cards){
     if(Zt[id])game.dropPickup("card",enemy.x-14,enemy.y+4,0,id,Gn);
@@ -2174,7 +2175,7 @@ function survivorCardLines(id){
     source = replace_once(source, "for(const m of[0,90,180]){const f=n+m+ge()*40",
                           "for(const m of(this.script.survivorSourcePlan?[0,90,180,640-n,480-n,320-n,224-n]:[0,90,180])){const f=n+m+ge()*40")
     # First executable original-data MVP attacks. Other rows remain gated.
-    source = 'import {mvpAttackRatio,mvpBands,mvpLevelRatio,mvpHitBonus,RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell,mvpDirectWeaponSkill,mvpBoltSkill,fixedMvpAttack,fixedMvpEarthquake} from "./survivor-renewal-mvp-scheduler.mjs";\n' + source
+    source = 'import {mvpFieldPulses,mvpAttackRatio,mvpBands,mvpLevelRatio,mvpHitBonus,RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell,mvpDirectWeaponSkill,mvpBoltSkill,fixedMvpAttack,fixedMvpEarthquake} from "./survivor-renewal-mvp-scheduler.mjs";\n' + source
     # Keep source rows for audits, never ship excluded monster skills.
     blocked_mob_skills = set("RG_STRIPWEAPON SA_DISPELL NPC_SUMMONSLAVE CR_REFLECTSHIELD SM_ENDURE CR_AUTOGUARD NPC_KEEPING NPC_BARRIER AL_PNEUMA MG_SAFETYWALL NPC_DEFENDER PR_KYRIE".split())
     mvp_rows = json.loads((ROOT / "scripts" / "survivor-renewal-mvp-skills.json").read_text(encoding="utf-8"))["monsters"]
@@ -2272,6 +2273,7 @@ function survivorOriginalMvpBrain(enemy){
     const ally=r=>game.enemiesInRadius(enemy.x,enemy.y,(r.extra?.range||r.extra?.area||9)*32,true).find(m=>
       m!==enemy&&!m.dead&&!m.removed&&!m.def.boss&&m.hp>0&&
       (r.key==="AL_INCAGI"?!(m.survivorMvpAgiUntil>game.time):m.hp<m.maxHp*(r.condition==="friendhpltmaxrate"?Number(r.conditionValue):100)/100&&(m.mobHeals??0)<3));
+    if(enemy.survivorTemplateTimers?.next>game.time)return;
     const row=scheduler.choose(game.time,{
       blocked:enemy.busyUntil>game.time||enemy.castLockUntil>game.time||enemy.stopped(game.time),
       raid:enemy.def.id.startsWith("raid_"),hasTarget:!!target,state,hpRate:enemy.hp/enemy.maxHp,heal,warningSeconds:3,playerAttacked:enemy.survivorMvpEvents?.attacked,
@@ -2358,7 +2360,18 @@ function survivorOriginalMvpBrain(enemy){
           drain?amount=>{enemy.hp=Math.min(enemy.maxHp,enemy.hp+amount);}:undefined,split.applied);
       }
     };
+    // Reserve all delayed impacts up front, including across save / reload.
+    // A delayed callback can only extend the recovery, never shorten it.
+    const reserve=impact=>{
+      const timers=enemy.survivorTemplateTimers;
+      timers.next=Math.max(timers.next,scheduler.recoverThrough(impact));
+    };
+    const schedulePulse=(delay,run)=>{
+      reserve(game.time+delay+warning/1000);
+      game.schedule(delay,run);
+    };
     const warn=(x,y,radius,ms,effect,onHit,onEnd,band)=>{
+      reserve(game.time+ms/1000);
       if(!band&&!row.extra){
         const fixed=fixedMvpAttack(key,level);
         if(fixed?.area||fixed?.selfArea||fixed?.innerRadius||fixed?.fieldDuration||
@@ -2382,14 +2395,14 @@ function survivorOriginalMvpBrain(enemy){
     if(!pos)return;
     const {x,y}=pos;
     Ze(enemy,x,y);
-    if(row.extra)return survivorMvpExtra(game,enemy,row,pos,friend,warn,strike,alive,warning);
+    if(row.extra)return survivorMvpExtra(game,enemy,row,pos,friend,warn,strike,alive,warning,schedulePulse);
     if(key==="NPC_EARTHQUAKE"){
       const attack=fixedMvpEarthquake(level);
       if(!attack)return;
       // One ground unit, fixed at the cast origin. Each pulse splits among
       // enemy characters only (one player in Survivor, never the boss or pets).
       const {x:originX,y:originY}=enemy;
-      for(let hit=0;hit<attack.hits;hit++)game.schedule(attack.interval*hit,()=>{
+      for(let hit=0;hit<attack.hits;hit++)schedulePulse(attack.interval*hit,()=>{
         if(alive(game))warn(originX,originY,attack.radius,warning,"dust",()=>strike(1,"neutral","magic",{
           area:true,ignoreMdef:true,weaponBasis:true,damageForRoll:atk=>Math.trunc(atk*attack.rate/100)
         }));
@@ -2399,7 +2412,7 @@ function survivorOriginalMvpBrain(enemy){
       for(let meteor=0;meteor<spell.pulses;meteor++){
         const offset=()=> (Math.floor(ge()*(2*spell.spread+1))-spell.spread)*32;
         const mx=x+offset(),my=y+offset();
-        game.schedule(meteor*spell.interval,()=>{if(alive(game))warn(mx,my,96,warning,null,
+        schedulePulse(meteor*spell.interval,()=>{if(alive(game))warn(mx,my,96,warning,null,
           ()=>strike(1,"fire","magic",{hits:spell.hits,area:true,damageForRoll:matk=>Math.trunc(matk*spell.rate/100)}),
           ()=>Oy(game,`str_meteor${1+meteor%4}`,mx,my,96));});
       }
@@ -2420,14 +2433,14 @@ function survivorOriginalMvpBrain(enemy){
       });
     }else if(key==="WZ_STORMGUST"){
       const spell=mvpWeatherSpell(key,level);
-      for(let pulse=0;pulse<spell.pulses;pulse++)game.schedule(spell.interval*pulse,()=>{
+      for(let pulse=0;pulse<spell.pulses;pulse++)schedulePulse(spell.interval*pulse,()=>{
         if(alive(game))warn(x,y,160,warning,"peach",
           ()=>strike(1,"water","magic",{area:true,damageForRoll:matk=>Math.trunc(matk*spell.rate/100)}));
       });
     }else if(fixedMvpAttack(key,level)){
       const attack=fixedMvpAttack(key,level);
       if(attack.fieldDuration){
-        for(let pulse=0;pulse<attack.fieldDuration/attack.fieldInterval;pulse++)game.schedule(pulse*attack.fieldInterval,()=>{
+        for(let pulse=0;pulse<mvpFieldPulses(attack.fieldDuration*1000,attack.fieldInterval*1000);pulse++)schedulePulse(pulse*attack.fieldInterval,()=>{
           if(alive(game))warn(x,y,attack.radius,warning,"fire",()=>strike(attack.rate/100,attack.element,attack.kind,{area:true}));
         });
         return;
@@ -2450,7 +2463,7 @@ function survivorOriginalMvpBrain(enemy){
         if(!count)return;
       }
       pulse();
-      if(attack.hitInterval)for(let i=1;i<count;i++)game.schedule(i*attack.hitInterval,()=>{if(alive(game))pulse();});
+      if(attack.hitInterval)for(let i=1;i<count;i++)schedulePulse(i*attack.hitInterval,()=>{if(alive(game))pulse();});
     }else{
       const bolt=mvpBoltSkill(key,level);
       const magic=!!bolt;
@@ -2532,7 +2545,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, '[...((O=Ae[s.id])==null?void 0:O.bonuses)??[],...ng(s.id,s.tier),...Vv(s.affixes)]', 'Vv(s.affixes)')
     # Inventory and hover cards share Ri with combat. The title already includes +N.
     source = replace_section(source, 'const e=wn(Ri({...a,affixes:[]}))', 'for(const s of a.cards)',
-                             'const e=[];for(const [j] of enchantSlots(a).entries()){const en=enchantEntry(a,j);if(en)e.push("<li>附魔 "+(j+1)+" · "+Tc(en.name)+" · "+Tc(enchantText(en))+"</li>")}if(capsuleNotes[a.itemId]||survivorMineWeapons[a.itemId])e.push(survivorCapsuleDescription(a.itemId));if(frontierById[a.itemId]?.upper&&["A","B","C","D"].includes(a.equipmentGrade))e.push(frontierGradeText(a));else if(["A","B","C","D"].includes(a.equipmentGrade))e.push("<li>評級 "+a.equipmentGrade+"</li>");for(const bonus of Ri(a))e.push(`<li class="bon-affix">✧ ${Tc(bonus.text(1))}</li>`);')
+                             'const e=[];for(const [j] of enchantSlots(a).entries()){const en=enchantEntry(a,j);if(en)e.push("<li>附魔 "+(j+1)+" · "+Tc(en.name)+" · "+Tc(enchantText(en))+"</li>")}if(capsuleNotes[a.itemId]||survivorMineWeapons[a.itemId])e.push(survivorCapsuleDescription(a.itemId));if(frontierById[a.itemId]?.grades?.length&&["A","B","C","D"].includes(a.equipmentGrade))e.push(frontierGradeText(a));else if(["A","B","C","D"].includes(a.equipmentGrade))e.push("<li>評級 "+a.equipmentGrade+"</li>");for(const bonus of Ri(a))e.push(`<li class="bon-affix">✧ ${Tc(bonus.text(1))}</li>`);')
     source = replace_once(source, ',o=[a.refine?d("Refinado +{n}: ×{m}",{n:a.refine,m:Qe(ed(a.refine),2)}):""].filter(Boolean)', '')
     source = replace_once(source, '${o.length?`<div class="muted">${o.join(" · ")}</div>`:""}', '')
     # Retire unused gear-score calculations and the old refine multiplier itself.
@@ -3664,7 +3677,7 @@ try{
     source = replace_once(source,"enemy.hiddenUntil = enemy.survivorConcealedUntil;",
                           "enemy.hiddenUntil = survivorVisibleDeadline(game,enemy);")
     source += (capsule_dir / "survivor-sealed.mjs").read_text().replace("export function ", "function ").replace("export const ", "const ")
-    source += "const frontierGear="+json.dumps(frontier,ensure_ascii=False)+";\n"
+    source += "const depthGear="+json.dumps([w for w in frontier if w.get("series")],ensure_ascii=False)+";const frontierGear="+json.dumps([w for w in frontier if not w.get("series")],ensure_ascii=False)+";\n"
     source += "const shadowBook="+(capsule_dir / "survivor-shadow.json").read_text()+";\n"
     source += (capsule_dir / "survivor-shadow.mjs").read_text().split("\n",1)[1].replace("export function ", "function ").replace("export const ", "const ")
     source += '\nimport {costumeCatalog,costumeBytes} from "./soul_linker-JI7_ZzFw.js";\n'
@@ -3675,7 +3688,7 @@ try{
     source = replace_once(source,'z=()=>{const I=["head_top"' , 'shadowView={back:false,slot:"weapon"},z=()=>{if(shadowPanel(t,shadowView,z,outfit=>Wh(undefined,outfit)))return;const I=["head_top"')
     source += "const enchantDB="+(capsule_dir / "survivor-enchants.json").read_text()+";\n"
     source += (capsule_dir / "survivor-enchant.mjs").read_text().split("\n", 1)[1].replace("export function ", "function ")
-    source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import {enchantApply,enchantCompatible} from "./survivor-enchant.mjs";','').replace('import frontierGear from "./survivor-frontier.json" with {type:"json"};','').replace('import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
+    source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import {enchantApply,enchantCompatible} from "./survivor-enchant.mjs";','').replace('import depthGear from "./survivor-depth-gear.json" with {type:"json"};','').replace('import frontierGear from "./survivor-frontier.json" with {type:"json"};','').replace('import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
     bundle.write_text(source, encoding="utf-8")
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
@@ -3910,7 +3923,7 @@ try{
         base = {"atk":0, "matk":0, "def":item["defense"], "elv":item["level"] or 1}
         restrictions = {"jobs":item.get("jobs",["rogue"])} if item in shadow_gear else {}
         if slot == "weapon":
-            restrictions["wtype"] = {"1hSword":"검","2hSpear":"양손창","Dagger":"단검","1hSpear":"창","2hSword":"양손검","2hStaff":"롯드","Bow":"활","Book":"책","Katar":"카타르","Knuckle":"너클","Mace":"클럽"}[item["subtype"]]
+            restrictions["wtype"] = {"1hSword":"검","2hSpear":"양손창","Dagger":"단검","1hSpear":"창","2hSword":"양손검","2hStaff":"롯드","Bow":"활","Book":"책","Katar":"카타르","Knuckle":"너클","Mace":"클럽","Staff":"롯드","1hAxe":"도끼"}[item["subtype"]]
             base.update(atk=item["atk"],matk=item["matk"],wlv=5)
         registrations.append(f'te({item["id"]},"{slot}",{item["sockets"]},{json.dumps(base)},{json.dumps(restrictions)});')
     registrations.append('Lo[1377].jobs=["swordsman","merchant","knight","crusader","blacksmith","alchemist"];')
@@ -4451,7 +4464,7 @@ for (const [id, node] of Object.entries(Js)) {
             description.insert(0,"限召喚師系（尚未開放），目前可收藏或出售。")
         elif item_id in (1148,2521,5119,5125,500007):
             description.insert(0,"限初學者系（尚未開放），目前可收藏或出售。")
-        if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or item_id!=490818 and "Head_Top" not in row.get("Locations", {}) and any(
+        if item_id in starter_stats or item_id in (2101, 2301) or not row.get("Refineable") or item_id!=490818 and not any(w["id"]==item_id and w.get("series")=="ring" for w in frontier) and "Head_Top" not in row.get("Locations", {}) and any(
                 row.get("Locations", {}).get(key) for key in ("Head_Mid", "Head_Low", "Both_Accessory", "Right_Accessory", "Left_Accessory")):
             description.append("不可精煉。")
         if item_id==2347:
@@ -4464,7 +4477,17 @@ for (const [id, node] of Object.entries(Js)) {
                        if capsule_catalog_ids.isdisjoint(ids) and name not in capsule_info[str(item_id)][0]]
             if missing:
                 description.append("尚未收錄搭配物，對應套裝效果暫無法啟用。" + "、".join(missing))
-            description.append("特殊裝備，不分稀有度，不會自動販售。")
+            gear = next((t for t in frontier if t["id"]==item_id), None)
+            if gear and gear.get("series"):
+                description.extend(f"{grade} 階 · {line}" for grade,line in zip("DCBA",gear["grades"]))
+            if gear and gear.get("series")=="glacier":
+                description.append("異界迴廊 · "+("阿奎拉" if "subtype" in gear else "終極拉斯甘德")+"，逐件獨立 20%，不受掉寶加成影響。固定傳說 +0。")
+            elif gear and gear.get("series")=="gap":
+                description.append("MVP 轉蛋 · 固定傳說，抽取前自選 3 種不同素質各 +5，取得後自動上鎖。"+("暗殺秘刃 A、B 成對取得，分別選擇詞條。" if int(item_id) in (510165,510166) else ""))
+            elif gear and gear.get("series")=="depth":
+                description.append("深層深淵 · 基礎 0.5% 隨機一把次元武器。")
+            else:
+                description.append("特殊裝備，不分稀有度，不會自動販售。")
         if str(item_id) in MINE_WEAPONS:
             description.extend(MINE_WEAPONS[str(item_id)]["desc"].splitlines())
         if str(item_id) in regional_notes:

@@ -535,7 +535,8 @@
     "hard": true
   },
   "shadow_only": {"parent":"payon_cave","name":"影子專屬地圖","hard":true,"reduction":99},
-  "ch1zero1": {
+  "bl_depth2": {"parent":"payon_cave","name":"深層深淵","hard":true,"reduction":90,"previewRegularDrops":true},
+    "ch1zero1": {
     "parent": "payon_cave",
     "name": "零號細胞・洛克斯 Lux",
     "hard": true,

@@ -813,5 +813,339 @@
     "source": "user",
     "item": "fd26f4881a3f29e0ed0a42ba2a5e2fb7c95c87c37cb561e2e0eb9e4aeb36608d",
     "collection": "4c9846ba040996c706ddb7f72a42cb8e4a616ea3a87604b67217c9600431eb1e"
+  },
+  "530060": {
+    "resource": "time_gap_spear_ig",
+    "item": "5997dde03d319cb8db62d35df602c1eaf83520ead9c057a9c5aab8bf8c8124c4",
+    "collection": "898908621a14ca8c5bd38eb45d12b232005582e6e7f7756e161490269976863b"
+  },
+  "560072": {
+    "resource": "time_gap_iq_knuckle",
+    "item": "1ffe7722fb77056d46116f73e73b281d849de53d9a259156b137575aba2cf140",
+    "collection": "65aeaadf5eba9566e54ca1afdeb9546ae137bea027ad4fdf62b5114de9ff0873"
+  },
+  "640054": {
+    "resource": "time_gap_staff_ag",
+    "item": "9037d74792bdd0f8e753a8af922b2a62556a6b84e146ddacb69f729a13cc72bf",
+    "collection": "abaa0dfee026494e114cbf0d8cc56e51408bc9b421fa0f20d6bf263d4b11bba6"
+  },
+  "630049": {
+    "resource": "time_gap_dk_spear",
+    "item": "244baac859628de3485edb543ae4c22026c9e36e64c7c3fcab0f40df0d63b045",
+    "collection": "37c257b58652edb7983b1103614c2947e3b7ab63fc152f23066ff3365c4a5f57"
+  },
+  "700108": {
+    "resource": "time_gap_wh_bow",
+    "item": "173e8b097f0ff7cf31e8d81a63c9bb3acf32659b76a9a26a7c337dc6d2685515",
+    "collection": "e7ead2e32865299e3bdbd609cf651842aacfec115d6e7f139d4bd627d875fd5e"
+  },
+  "540094": {
+    "resource": "time_gap_ske_book",
+    "item": "736fab9c42501a540c77aebfad6c7c52b2961b98ea59de47b24b011eefe3c6b3",
+    "collection": "2912cf4d9b8fd27f16b187ac5a5f34bd2b07d4632c71bdfd4434e1d5c8e24ac3"
+  },
+  "28785": {
+    "resource": "time_gap_abc_dagger",
+    "item": "a09cdd6296cb347bd23f626a3cd1add6675810248a4a306e082d8dc368ca95b3",
+    "collection": "b987d1fadae9f109af9ce8ad55057ff22175918f4aa00e7d1afc83d4fc7cb13c"
+  },
+  "510165": {
+    "resource": "time_gap_shc_dagger1",
+    "item": "6bab238ddcb7815a59913d9d76ab0d28674580e13686aa4046d4abee7009edce",
+    "collection": "24680d3e0473f93fc7898de3e226ea0c3ba10763be038abe58caaf4f4babe054"
+  },
+  "510166": {
+    "resource": "time_gap_shc_dagger2",
+    "item": "4097b80f4ac39c4694f5e0e98f3c11f539c081ae9065e7d9cb401b290bf45fb1",
+    "collection": "2b9953982aad300a052b95a95e44e1c89494dece92087b38a954e5a34077381b"
+  },
+  "500107": {
+    "resource": "time_gap_bo_blade",
+    "item": "57de4a35928d22d92aa6d70478269fb9ef19871fe823ec9b1c791a9cee083682",
+    "collection": "cd38ef4f92b2bcc530570f603f19e0da1df86a35d2fd2c7b822323313b0af361"
+  },
+  "600054": {
+    "resource": "dimen_dk_t_sword",
+    "item": "15084c29dd00934cb9381611b1c24c0040d2b35f1619712a6f62e63a64cd3954",
+    "collection": "73c70630a1104677a2ce1b93362fdda30c9e7bda02536a7e7059d5b6417e2eb5"
+  },
+  "610064": {
+    "resource": "dimen_shc_katar",
+    "item": "e0ad82b295a07d4ca3df7cd2869077dd8b077271e0611229590ad724521f21e4",
+    "collection": "ca98c44ce05c42f7aa45da6914eb5f4e550a9d4064bd5d3a34e63d4429815f01"
+  },
+  "610065": {
+    "resource": "dimen_shc_cakram",
+    "item": "76fdd549a567e3496dd0019570c503062273f5fb24c4fbd753f94eb0be7406a0",
+    "collection": "5301d5f52a190fbe22c0363a4a1da1105e548bceb02288a4b9b168eeeb9b3573"
+  },
+  "630041": {
+    "resource": "dimen_dk_lance",
+    "item": "3cba782d403e8b41b3984aa2fb5c9438962c78115cdbe6eed65159ebcf5a23f6",
+    "collection": "be0d7acfc1f628ec4b1090aad702d7f91a40c0ea715876bd6271f8ac61725213"
+  },
+  "640049": {
+    "resource": "dimen_ag_staff",
+    "item": "657aad85a45fed7f09d9822358da0827e37f91cb4d52a25092035f2fbc59452d",
+    "collection": "17fe63f9c2b3555a808a2f79b6d21b2aed1a83f5aae04256be47ff632e02ae1d"
+  },
+  "640050": {
+    "resource": "dimen_ag_rod",
+    "item": "f6690bdab250efee8899f3aa701016e59b73969140baf55ec83174d40cbef49d",
+    "collection": "e98bc1f8484670ab6b1b1423e84802d3ff3be215c51ecbfbb6e2eec157475d82"
+  },
+  "700092": {
+    "resource": "dimen_abc_bow",
+    "item": "ff966e49720833af2f38c1b68fe6876785b1376919af44e39676414a6434bf0a",
+    "collection": "0cceecba5a8ee4035da6d8b3a286a03ceef9d10584c00acb790c4462cbc3332a"
+  },
+  "700093": {
+    "resource": "dimen_wh_c_bow",
+    "item": "5743174b50d9be0ca1c6b1276502d763eac02a9944eab36df6206aa48647bdaf",
+    "collection": "d4a28b820b367cb8fc1bdb3f47eed6f7c2cc3ab29c40c48a195b96845681c6af"
+  },
+  "700094": {
+    "resource": "dimen_wh_bow",
+    "item": "cb34b085d5bf2936584e358d49d37ea80fc5b84188427098e1c8f18c7a351d2d",
+    "collection": "0a6f3899b367e9579bcd7214534ec0ab6f4302f22c0f4617ee18b275ea08f97c"
+  },
+  "500092": {
+    "resource": "dimen_ig_sword",
+    "item": "ea87b372ce6ab060155adb564de43634827f3de1a3beb1216cb17724be632e0c",
+    "collection": "6cd98b81eea36250bfa390b32da63c576e40fded38796bc8679ad8551ac67205"
+  },
+  "500093": {
+    "resource": "dimen_bo_sword",
+    "item": "6dc6999485bc43452c45703b39e9122b145c503442feb3e11ddba2ced86f95c8",
+    "collection": "1ae9ecfe28ec3d574451cf57562a9fba9feaf6b96156c33ffb53f24c04fd0228"
+  },
+  "510139": {
+    "resource": "dimen_abc_knife",
+    "item": "d359a4824eb87d4e39309c96b8b8e59815df7e465984608443af33f65b5c40ca",
+    "collection": "7a3c22876400307d27e22b9fa8a6a9a3b9b00f6d9c99ba7bbe082167c0c55fdf"
+  },
+  "530054": {
+    "resource": "dimen_ig_spear",
+    "item": "b681b7ce9ef23dc0ded30c46f11dfec06b90ca27fda0f0411228a46bb885f409",
+    "collection": "eac4857b07c35b68f8549808a29d3304b41e25e07d5fd477915cffe628efb995"
+  },
+  "540082": {
+    "resource": "dimen_ske_m_book",
+    "item": "bbe7bac80b1d69bbfd3234b4c8a09730a5bfe8b3eac7461aee29b7af4991f6c5",
+    "collection": "7b2de444c54744c339197c6503b57e1043d90a4030c60df56ae8eaf8911093ef"
+  },
+  "540083": {
+    "resource": "dimen_ske_s_book",
+    "item": "fd7ba4255a655dc46c70c44b87e24683b7ff292d6439a7c0b9b0464feaefb59f",
+    "collection": "f8f374025a16fcd41704d9f70188729fc5cba5796b080861c387bd37e344947c"
+  },
+  "560060": {
+    "resource": "dimen_iq_knuckle",
+    "item": "1f99bde63e451ca7e0ec8cca633717cfa8bdf0898888751e35843c5e44113a4b",
+    "collection": "1497b38e2192438e18a21306c9615366835281fa9e3b2126ad29feabf402a7f2"
+  },
+  "560061": {
+    "resource": "dimen_iq_claw",
+    "item": "c1af87c3bc96220c36c3a15c20bfe0118e46a5fc22eed1842c21097c587c5315",
+    "collection": "ee46535dbb2132cf4cec1c8e18c0775037174559223f4ab283ee54c6deed7b8d"
+  },
+  "590080": {
+    "resource": "dimen_bo_hall",
+    "item": "c4fc81cbe39032131051f95bb869d045ff99ad0fc0536f86e8b5e39b823b1e55",
+    "collection": "6c7dfefa5e767105ce125e46b4b0c7b692447c0e227f2cd982a0120a64b4cd72"
+  },
+  "400529": {
+    "resource": "time_dimen_r_crown",
+    "item": "8786581a0a58990d4ed55603fff57955e3142a2771d728bacc4168a95d13ef6f",
+    "collection": "614b6cb336262cf9215278d8c3c9cdcb80bd62edf52871faa88aaab64cb2265b",
+    "m": "capsule/acc_400529_m.json",
+    "f": "capsule/acc_400529_f.json"
+  },
+  "400530": {
+    "resource": "time_dimen_r_crown",
+    "item": "8786581a0a58990d4ed55603fff57955e3142a2771d728bacc4168a95d13ef6f",
+    "collection": "614b6cb336262cf9215278d8c3c9cdcb80bd62edf52871faa88aaab64cb2265b",
+    "m": "capsule/acc_400529_m.json",
+    "f": "capsule/acc_400529_f.json"
+  },
+  "400532": {
+    "resource": "time_dimen_r_crown",
+    "item": "8786581a0a58990d4ed55603fff57955e3142a2771d728bacc4168a95d13ef6f",
+    "collection": "614b6cb336262cf9215278d8c3c9cdcb80bd62edf52871faa88aaab64cb2265b",
+    "m": "capsule/acc_400529_m.json",
+    "f": "capsule/acc_400529_f.json"
+  },
+  "400533": {
+    "resource": "time_dimen_r_crown",
+    "item": "8786581a0a58990d4ed55603fff57955e3142a2771d728bacc4168a95d13ef6f",
+    "collection": "614b6cb336262cf9215278d8c3c9cdcb80bd62edf52871faa88aaab64cb2265b",
+    "m": "capsule/acc_400529_m.json",
+    "f": "capsule/acc_400529_f.json"
+  },
+  "400534": {
+    "resource": "time_dimen_r_crown",
+    "item": "8786581a0a58990d4ed55603fff57955e3142a2771d728bacc4168a95d13ef6f",
+    "collection": "614b6cb336262cf9215278d8c3c9cdcb80bd62edf52871faa88aaab64cb2265b",
+    "m": "capsule/acc_400529_m.json",
+    "f": "capsule/acc_400529_f.json"
+  },
+  "400535": {
+    "resource": "time_dimen_r_crown",
+    "item": "8786581a0a58990d4ed55603fff57955e3142a2771d728bacc4168a95d13ef6f",
+    "collection": "614b6cb336262cf9215278d8c3c9cdcb80bd62edf52871faa88aaab64cb2265b",
+    "m": "capsule/acc_400529_m.json",
+    "f": "capsule/acc_400529_f.json"
+  },
+  "400538": {
+    "resource": "time_dimen_r_crown",
+    "item": "8786581a0a58990d4ed55603fff57955e3142a2771d728bacc4168a95d13ef6f",
+    "collection": "614b6cb336262cf9215278d8c3c9cdcb80bd62edf52871faa88aaab64cb2265b",
+    "m": "capsule/acc_400529_m.json",
+    "f": "capsule/acc_400529_f.json"
+  },
+  "400539": {
+    "resource": "time_dimen_r_crown",
+    "item": "8786581a0a58990d4ed55603fff57955e3142a2771d728bacc4168a95d13ef6f",
+    "collection": "614b6cb336262cf9215278d8c3c9cdcb80bd62edf52871faa88aaab64cb2265b",
+    "m": "capsule/acc_400529_m.json",
+    "f": "capsule/acc_400529_f.json"
+  },
+  "400543": {
+    "resource": "time_dimen_r_crown",
+    "item": "8786581a0a58990d4ed55603fff57955e3142a2771d728bacc4168a95d13ef6f",
+    "collection": "614b6cb336262cf9215278d8c3c9cdcb80bd62edf52871faa88aaab64cb2265b",
+    "m": "capsule/acc_400529_m.json",
+    "f": "capsule/acc_400529_f.json"
+  },
+  "490905": {
+    "resource": "skynetblowring",
+    "temporary": 490818
+  },
+  "490958": {
+    "resource": "skynetblowring",
+    "temporary": 490818
+  },
+  "490959": {
+    "resource": "skynetblowring",
+    "temporary": 490818
+  },
+  "490960": {
+    "resource": "skynetblowring",
+    "temporary": 490818
+  },
+  "490964": {
+    "resource": "skynetblowring",
+    "temporary": 490818
+  },
+  "490965": {
+    "resource": "skynetblowring",
+    "temporary": 490818
+  },
+  "490974": {
+    "resource": "skynetblowring",
+    "temporary": 490818
+  },
+  "491015": {
+    "resource": "skynetblowring",
+    "temporary": 490818
+  },
+  "491055": {
+    "resource": "skynetblowring",
+    "temporary": 490818
+  },
+  "600030": {
+    "resource": "d_glacier_t_sword",
+    "item": "8fce12855586b8fe7d87276f85515c4b211597a7240101b546633bdebd277f8c",
+    "collection": "6f81503e8449a2dad5406ec3b0edaf1fd52cb1a4085df13f6c05ebde0bbfb9b0"
+  },
+  "610041": {
+    "resource": "d_glacier_katar",
+    "item": "22143531305be84b937240f38dab6296ccba87159546450ea3e4eb39150a131b",
+    "collection": "e96aa731ceb61edd5e129f12a72de746d59141fcc11d585302d6e38f6735ddae"
+  },
+  "630019": {
+    "resource": "d_glacier_lance",
+    "item": "1ff2160c2191c05930e1382e5a6103fc6bec753388e94a1efd48c51325be5e6e",
+    "collection": "0bb2856ce7a60c7d71a52c0c83a722745fab73147be08acc85ab33170ca27e79"
+  },
+  "640034": {
+    "resource": "d_glacier_staff",
+    "item": "f9b71b5193a56e176d9b2559b1b2c1e19f7938f078aa77b5566895180cd061af",
+    "collection": "b67ea07d1445205778b75bef6f04e5855f663f7af183ec366ff5614487578c82"
+  },
+  "700059": {
+    "resource": "d_glacier_bow",
+    "item": "e2f86e69dba95e376e7cfad44988fd146205ad0c7ac2389fa45cdd082017e7ff",
+    "collection": "10608f02b2c4977156c292a8e3ad91c3cb25ef2e57eb57364f82a898390a4e81"
+  },
+  "500054": {
+    "resource": "d_glacier_sword",
+    "item": "5a8ddb73b077e58cc6347120a26c460b5dabe8d1ec0a94acb44eea63fd8b796c",
+    "collection": "6edff3bece6b197c37b4386a6425646345d45620272aba34176e0803ca699c04"
+  },
+  "510075": {
+    "resource": "d_glacier_r_knife",
+    "item": "5533731f8e860bed602f55fa62bb86966219ad5791a8c70b82f53b94931133c9",
+    "collection": "5167938a5454eb17ce1a04c1367a0c0af5bb95bdb394b88fae0f14a4ab2b52e7"
+  },
+  "520021": {
+    "resource": "d_glacier_axe",
+    "item": "ac04a501b88af1180a62ba0de0c755f8b1ac7acd8d3026a404ece21b1cb37be5",
+    "collection": "7c08d8b5517c9ef13720499fadbba19bcac0e46e0f0d1056d186163017bfa440"
+  },
+  "530034": {
+    "resource": "d_glacier_spear",
+    "item": "9444fa1184b99164fc0d50f99a01eb5595624042fe35d3882cb0506ae635c961",
+    "collection": "e70ca29fcc5cd42b1c631704ecc36ce5b51784881cb71bf87d507e0596c48075"
+  },
+  "540056": {
+    "resource": "d_glacier_book",
+    "item": "e328e0002808a8db33e124ad3fd8caee12d7e126788018f49cc0271aa41d6121",
+    "collection": "16ec698bfd1f765f5d374d90267e0ba29419e041f82884b67f3b00073f14ab7b"
+  },
+  "550089": {
+    "resource": "d_glacier_wand",
+    "item": "e7da7f0995285eb3f6239a59c481bc6d41e620a5ad3d6fb04e97f0d9e5df9615",
+    "collection": "7e57ee4666b886749784bdf525b6fbbc1c0aeb5328c8b49b42c487fb93333757"
+  },
+  "560037": {
+    "resource": "d_glacier_knuckle",
+    "item": "8d11719b32816b06ece22f3070034ff776fd88d34b8e9e13830a00c5d819cda2",
+    "collection": "8df3306d29bd29a88d42ade61c4df43742fde3ff8f3810704d605a1829864da3"
+  },
+  "590047": {
+    "resource": "d_glacier_mace",
+    "item": "732a34c83f753542f3c9ae4b8873b6c9f72ed964abfd4a6d59b74e932bd9d362",
+    "collection": "e81d248a2c16951afd7b0464a5637d8e85b7433a05055f7923cc01de02e80412"
+  },
+  "450270": {
+    "resource": "d_glacier_armor",
+    "item": "a7b6d3ba4d28c8f8496735a50f605dd9ce499f758bd1c0950bf3725fecf13753",
+    "collection": "3fe045e0a82d7609d36cd63f3a6456bd5b821a805e8c258414f5ba5e82834232"
+  },
+  "450271": {
+    "resource": "d_glacier_robe",
+    "item": "d2c2d8ece513706531c725f6e2c5459a7b0fe96e270c1dde9923114f278fd161",
+    "collection": "ab947eb6da1c20c341cb39d3d5d7dc4d0a6c01bc3e5e6f7a9e279c396eb0dd55"
+  },
+  "470197": {
+    "resource": "d_glacier_boots",
+    "item": "fb082e3c60f9fbdb56b5c8eeef8f242f3219d4499c4f7f8c59880daa1963ba28",
+    "collection": "d3461b7b7d852e4f551fbb3ca7e8c0445772076492e1f651bca0f2551dc95e4b"
+  },
+  "470198": {
+    "resource": "d_glacier_shoes",
+    "item": "a1b600ee440ada0e6990817c8674bf58c38242c5451c9c93447b5c674760836e",
+    "collection": "2b7e0d48f190111843d488ee4e840869c61d4008894205758eb2330a01fca6eb"
+  },
+  "480283": {
+    "resource": "d_glacier_manteau",
+    "item": "5fd7802a979461bedf67afd1bbc2c5837d13e40f9857127c8e2abbb62378d5b2",
+    "collection": "6448ef3f7d689a14a418c75d2028bde74769e38ffe707a9dfd7531dac2134143"
+  },
+  "480284": {
+    "resource": "d_glacier_muffler",
+    "item": "dbcf237cef06d42a6c3bbbac9f4121d0b54dea4727f366ee75e9269b6f73dd9c",
+    "collection": "15c64c9853ad082fe342bbba1218b57f6234c1b3c93396a330e2a530256ef206"
   }
 }

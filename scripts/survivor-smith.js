@@ -84,8 +84,9 @@ function smithBowPreview(item,bow){
   (slide?"突擊滑行":"狂野疾行")+'後 30 秒內，'+Ns(bonus)+'</div>'+
   '<small>僅列武器效果，卡片與詞條另計。'+(locked?"觸發數值按達標後的精煉試算。":"")+'</small></section>';
 }
-function smithChance({chance,attempt,limit}){
- return limit===1?"成功率 100%":(attempt===limit?"本次必成":"成功率 "+chance+"%")+" · 第 "+attempt+"／"+limit+" 次";
+function smithChance({chance,attempt,limit,level,maxLevel}){
+ const progress=maxLevel>1?"第 "+level+"／"+maxLevel+" 級 · ":"";
+ return progress+(limit===1?"成功率 100%":(attempt===limit?"本次必成":"成功率 "+chance+"%")+" · 第 "+attempt+"／"+limit+" 次");
 }
 function smithEnchantDetail(){
  const box=xo("smith-detail"),go=xo("smith-go"),item=r(s),wallet=Pt();

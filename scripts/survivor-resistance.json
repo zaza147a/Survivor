@@ -1,5 +1,15 @@
 {
-  "20177": {
+  "22252": {"Res":1725,"Mres":2009,"ResistanceSource":22252},
+    "22253": {"Res":1651,"Mres":1923,"ResistanceSource":22253},
+    "22254": {"Res":2066,"Mres":2401,"ResistanceSource":22254},
+    "22255": {"Res":1734,"Mres":2019,"ResistanceSource":22255},
+    "22256": {"Res":851,"Mres":1915,"ResistanceSource":22256},
+    "22257": {"Res":1067,"Mres":2177,"ResistanceSource":22257},
+    "22258": {"Res":2412,"Mres":1768,"ResistanceSource":22258},
+    "22259": {"Res":1734,"Mres":2019,"ResistanceSource":22259},
+    "22260": {"Res":1987,"Mres":2311,"ResistanceSource":22260},
+    "22261": {"Res":2257,"Mres":2623,"ResistanceSource":22261},
+    "20177": {
     "Res": 405,
     "Mres": 191,
     "ResistanceSource": 20940

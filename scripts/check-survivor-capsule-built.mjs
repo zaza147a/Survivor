@@ -1,3 +1,4 @@
+import depthGear from "./survivor-depth-gear.json" with {type:"json"};
 import frontierGear from "./survivor-frontier.json" with {type:"json"};
 import {ltGear} from "./survivor-tw-gacha.mjs";
 import assert from "node:assert/strict";
@@ -131,7 +132,7 @@ export function verifyCapsuleGear(q){
   }
   assert.equal(q.baseGear.length,60);
   assert.equal(Object.keys(expected).length,60);
-  assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),...ltGear.map(x=>x.id),...frontierGear.map(x=>x.id),420323].sort());
+  assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),...ltGear.map(x=>x.id),...frontierGear.map(x=>x.id),...depthGear.map(x=>x.id),420323].sort());
   {
     const c=q.survivorPreviewCharacter("rogue");
     Object.assign(c,{level:265,jobLevel:60,upperJob:"abyss_chaser",priorJobLevel:70,advanced:true,rebirths:1,rebirthJob:"rogue",highProgress:{thief:{level:50,skills:{}},rogue:{level:70,skills:{}}},inventory:[],equipped:{}});

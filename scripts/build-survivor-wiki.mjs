@@ -59,7 +59,8 @@ function monster(id){
     row.provisionalStats=m.ProvisionalStats;
   }
   const available=q.rollRenewalDrops(m,q.survivorOriginalDropItems,{rng:()=>0,mvpReward:true});
-  const pool=m.MineWeapons??m.FrontierWeapons??[];
+  const pool=m.MineWeapons??m.FrontierWeapons??m.DepthWeapons??[];
+  for(const key of m.GlacierGear??[])row.drops.push({type:"gear",key,rate:2000});
   for(const key of pool)row.drops.push({type:"gear",key,rate:50/pool.length});
   if(m.MinePlans)row.plans=m.MinePlans.map(id=>q.survivorRaidMaterials[id]);
   for(const drop of [...m.Drops,...(m.Modes?.Mvp?m.MvpDrops:[])]){
@@ -86,9 +87,9 @@ for(const id of [4480, 4494, 27210, 300200]){
   cards[id]={name:info.name,slot:slots[q.Zt[id].compound],image:"assets/"+info.image,desc:info.description,sealed:true};
 }
 const frontier=JSON.parse(readFileSync(new URL("./survivor-frontier.json",import.meta.url)));
-for(const w of frontier){
+for(const w of [...frontier,...JSON.parse(readFileSync(new URL("./survivor-depth-gear.json",import.meta.url)))]){
   const info=manifest.items[w.id],entry=q.Ae[w.id];
-  gear[w.id]={name:w.name,slot:slots[entry.slot],sockets:w.sockets,gearLevel:q.survivorGearLabel(q.survivorGearCode(entry)),desc:info.description,image:"assets/"+info.art,weaponType:weaponTypes[w.subtype],gradable:true,capsule:w.slot==="頭上",frontierFrom:w.fromId};
+  gear[w.id]={name:w.name,slot:slots[entry.slot],sockets:w.sockets,gearLevel:q.survivorGearLabel(q.survivorGearCode(entry)),desc:info.description,image:"assets/"+info.art,weaponType:weaponTypes[w.subtype],gradable:true,capsule:w.slot==="頭上"||["gap","ring"].includes(w.series),frontierFrom:w.fromId};
 }
 for(const [id,w] of Object.entries(q.survivorMineWeapons)){
   const info=manifest.items[id],entry=q.Ae[id];

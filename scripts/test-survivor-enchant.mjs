@@ -79,7 +79,7 @@ test("material, slot order, single step, clearing one slot and validation",()=>{
   assert.ok(!gear.enchantments);
 });
 test("all supported slots have viable paths with consistent material and no skipped tiers",()=>{
-  assert.equal(Object.keys(book.targets).length,99);
+  assert.equal(Object.keys(book.targets).length,163);
   for(const itemId of Object.keys(book.targets)){
     const item={itemId:Number(itemId)};
     for(const [index,slot] of enchantSlots(item).entries()){
@@ -205,4 +205,38 @@ test("all six time boot buffs apply only within their deadlines",()=>{
       for(const [key,n] of Object.entries(expected))assert.equal(stats[key]??stats.ext[key]??0,time===4?n:0);
     }
   }
+});
+
+test("九職邊界及時間次元冠冕逐槽升滿，寶石全十級",()=>{
+ for(const itemId of [400975,400976,400978,400979,400980,400981,400984,400985,400989,400529,400530,400532,400533,400534,400535,400538,400539,400543]){
+  const inst={uid:"crown",itemId};
+  const slots=enchantSlots(inst);
+  assert.deepEqual(slots.map(s=>s.length),[4,10,10]);
+  for(const [index,slot] of slots.entries())for(const [mat,...ids] of slot){
+   assert.equal(ids.length,[5,3,10][index]);
+   let w={inventory:[{...inst,enchantments:slots.slice(0,index).map(s=>s[0][1])}],raidMaterials:{[mat]:ids.length}};
+   for(const id of ids)w=enchantChange(w,inst.uid,new Set(),index,id,()=>0);
+   assert.equal(w.inventory[0].enchantments[index],ids.at(-1));
+   assert.deepEqual(enchantOptions(w.inventory[0],index),[]);
+  }
+ }
+});
+test("邊界武器依序消耗三個零件，第三槽可重選第二槽同一能力",()=>{
+ for(const itemId of [600071,530072,590107,610085,510192,640064,560081,700119,540111]){
+  let w={inventory:[{uid:"b",itemId}],raidMaterials:{6752:3}};
+  const slots=enchantSlots(w.inventory[0]);
+  assert.equal(slots.length,3);assert.deepEqual(slots[1],slots[2]);
+  for(const [i,s] of slots.entries())w=enchantChange(w,"b",new Set(),i,s[0][1],()=>.999);
+  assert.equal(w.inventory[0].enchantments.length,3);
+  assert.equal(w.raidMaterials[6752]??0,0);
+ }
+});
+test("蛇神三件與單件十級連動",()=>{
+ const build=sets=>enchantApply({},sets.map(([itemId,...enchantments])=>({inst:{itemId,enchantments}})),{});
+ const armor=[450270,312105,312115,312126];
+ const single=build([armor]);
+ assert.equal(single.affinity.damageSize.all,20);assert.equal(single.rates.meleeDamage,15);
+ assert.equal(single.special,undefined);
+ const full=build([armor,[470197,null,null,312188],[480283,null,null,312157]]);
+ assert.deepEqual(full.special,{patk:10,smatk:10});
 });

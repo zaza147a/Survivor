@@ -1237,3 +1237,58 @@ test("Temporary set buffs expire without changing the permanent loadout",()=>{
   assert.deepEqual(end.affinityRates,{});
  }
 });
+
+import depthItems from "./survivor-depth-gear.json" with {type:"json"};
+import depthRaids from "./survivor-raids.json" with {type:"json"};
+import depthMobs from "./survivor-renewal-monsters.json" with {type:"json"};
+test("深層深淵單抽與黯淡冰晶獨立固定掉落",()=>{
+ for(let i=22252;i<=22261;i++){
+  const m=depthMobs.monsters[i];
+  assert.deepEqual(m.DepthWeapons,depthItems.filter(t=>t.series==="depth").map(t=>t.id));
+  assert.equal(m.DepthWeapons.length,18);
+  assert.deepEqual(rollRenewalDrops(m,{},{rng:()=>.005}).equipment,[]);
+  for(const [j,id] of m.DepthWeapons.entries()){
+   let n=0;
+   assert.deepEqual(rollRenewalDrops(m,{},{rng:()=>n++?(j+.5)/18:.004999}).equipment,[id]);
+  }
+ }
+ for(const id of [21531,21981]){
+  const m=depthRaids.monsters[id],pool=m.GlacierGear;
+  assert.deepEqual(pool,depthItems.filter(x=>x.series==="glacier"&&!!x.subtype===(id===21531)).map(t=>t.id));
+  assert.equal(pool.length,id===21531?13:6);
+  for(const bonus of [0,2]){
+   let n=0;
+   const opts={dropBonus:bonus,artifactDrop:bonus,capsuleFactor:3,rng:()=>n++%2?.2:.199999};
+   assert.deepEqual(rollRenewalDrops(m,{},opts).equipment,pool.filter((_,j)=>j%2===0));
+  }
+ }
+});
+test("新頭獎的 A、B 刃共用一次保底，掉落品不列為轉蛋特殊裝備",()=>{
+ for(const t of depthItems){
+  assert.equal(isCapsuleEquipment(t.id),["ring","rune"].includes(t.series));
+  const draw=selections=>capsuleDraw({...wallet,capsuleState:{misses:149}},t.id,1,create,()=>.99,selections).wallet;
+  if((!isCapsuleEquipment(t.id)&&t.series!=="gap")||t.id===510166){assert.throws(draw);continue}
+  const selections={[t.id]:["str","vit","luk"],510166:["dex","int","agi"]};
+  if(t.series==="gap"){
+    for(const bad of [[],["str","str","luk"],["str","vit","pow"],["int","dex"]])
+      assert.throws(()=>draw({...selections,[t.id]:bad}),/不同的素質/);
+    if(t.id===510165)assert.throws(()=>draw({510165:selections[510165]}));
+  }
+  const next=draw(selections);
+  if(t.series==="gap")for(const part of next.inventory){
+    assert.equal(part.quality,4);assert.equal(part.safe,true);
+    assert.deepEqual(part.affixes,selections[part.itemId].map(stat=>({stat,value:5})));
+  }
+  assert.deepEqual(next.inventory.map(w=>w.itemId),t.id===510165?[510165,510166]:[t.id]);
+  assert.equal(next.mvpCapsules,299);assert.equal(next.capsuleState.misses,0);
+ }
+});
+test("次元套裝雙 A 門檻、黯淡冰晶精煉與雙手加成",()=>{
+ const fx=(...items)=>capsuleGearEffects({},items.map(([slot,itemId,equipmentGrade="A"])=>({slot,inst:{itemId,refine:12,equipmentGrade,cards:[]}})),{});
+ const dk=grade=>fx(["weapon",600054],["head_top",400529,grade]);
+ assert.equal(dk("B").extra.skills.RK_IGNITIONBREAK,undefined);
+ assert.equal(dk("A").extra.skills.RK_IGNITIONBREAK,72);
+ assert.equal(dk("A").extra.cooldowns.DK_HACKANDSLASHER,-200);
+ const ice=fx(["armor",450270],["garment",480283],["shoes",470197],["weapon",600030]);
+ assert.equal(ice.extra.atk,252);assert.equal(ice.affinity.damageElement.all,20);
+});

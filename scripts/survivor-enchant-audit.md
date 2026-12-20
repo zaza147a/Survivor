@@ -49,3 +49,11 @@
 | 10037 | [夜勝魔復仇斗篷](https://ragnaplace.com/zh-t/ro/tw/item/480269) | 4 | 3 |
 | 10042 | [礦山洞穴礦石鎧甲-LT](https://ragnaplace.com/zh-t/ro/tw/item/450538) | 1 | 3 |
 | 10043 | [審判決議長靴-LT](https://ragnaplace.com/zh-t/ro/tw/item/470182) | 6 | 2 |
+
+## 深層深淵與符文冠冕追加核對
+
+沿用台服 440c8d5 道具文字與專案 Renewal 版本。核對 [深層深淵](https://www.divine-pride.net/database/map/bl_depth2)、[時間裂縫](https://ragnaplace.com/zh-t/ro/tw/item/500092)、[次元冠冕](https://ragnaplace.com/zh-t/ro/tw/item/400529)、[黯淡冰晶武器](https://ragnaplace.com/zh-t/ro/tw/item/500054)及[防具](https://ragnaplace.com/zh-t/ro/tw/item/450270)。道具 510166 無法附魔。時間次元戒指目前沒有可核實的配方。未開放的技能及 SP 消耗效果不套用。
+
+389.pdf 第 21～23 頁列出邊界與時間次元冠冕。介面依第四、三、二洞顯示，依序為基本素質 +5、時空寶石 Lv.3、指定寶石 Lv.10。等級上限依原表，扣材、升級率與保底沿用單機規則。
+
+第 24～28 頁的邊界武器按單雙手與近遠距離分組，物理合併一般與暴擊池，魔法另表。依玩家指定，每槽自選最高值消耗一個查理斯頓零件。單手魔法首槽特定屬性魔法傷害缺值，經確認採 35%。取得方式、掉率與黯淡冰晶品質依玩家指定，見 Wiki 最新消息。

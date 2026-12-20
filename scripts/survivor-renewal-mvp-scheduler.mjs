@@ -1,8 +1,17 @@
 // Pure MVP skill scheduling. Time is simulation time in seconds.
+// Survivor ground fields stop before the five-second boundary. Multi-hit
+// projectiles and weather spells retain the full Renewal sequence.
+export function mvpFieldPulses(durationMs,intervalMs){
+  return Math.ceil(Math.min(durationMs,5000)/intervalMs);
+}
 export class RenewalMvpScheduler {
   constructor(rows, supported, {interval=1}={}) {
     this.rows=rows.filter(r=>!r.policy.startsWith("disabled")&&supported.has(r.key));
     this.interval=interval; this.next=0; this.ready=new Map();
+  }
+  recoverThrough(lastImpact){
+    this.next=Math.max(this.next,lastImpact+3);
+    return this.next;
   }
   choose(now, context, rng=Math.random) {
     if (!Number.isFinite(now)||now<this.next||context.blocked||!context.hasTarget) return null;
@@ -39,7 +48,8 @@ export class RenewalMvpScheduler {
     this.ready.set(row.key,now+row.delayMs/1000);
     // Skill selection only. Normal attacks keep their own recovery after the warning.
     const castSeconds=context.warningSeconds??(row.castMs??0)/1000;
-    this.next=now+Math.max(row.templateMob===20891?8:0,castSeconds+3);
+    this.next=now+(row.templateMob===20891?8:0);
+    this.recoverThrough(now+castSeconds);
     return row;
   }
 }

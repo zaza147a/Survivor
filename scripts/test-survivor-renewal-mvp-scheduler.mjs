@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
-import {RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell,mvpDirectWeaponSkill,mvpBoltSkill,mvpAttackRatio} from "./survivor-renewal-mvp-scheduler.mjs";
+import {mvpFieldPulses,RenewalMvpScheduler,mvpFirePillarDamage,mvpWeatherSpell,mvpDirectWeaponSkill,mvpBoltSkill,mvpAttackRatio} from "./survivor-renewal-mvp-scheduler.mjs";
 import {readFileSync} from "node:fs";
 const catalog=JSON.parse(readFileSync(new URL("./survivor-renewal-mvp-skills.json",import.meta.url),"utf8"));
 const all=new Set(["NPC_EARTHQUAKE","MG_FIREBOLT","WZ_METEOR","WZ_FIREPILLAR","NPC_SUMMONSLAVE"]);
 const ctx={blocked:false,hasTarget:true,state:"attack",hpRate:.79,inRange:()=>true};
 const zero=()=>0;
+for(const [duration,interval,count] of [[60000,500,10],[16000,500,10],[12900,1000,5],[9900,1000,5],[6900,1000,5],[3200,500,7]]){
+  assert.equal(mvpFieldPulses(duration,interval),count);
+}
 const orc=new RenewalMvpScheduler(catalog.monsters["1190"],new Set(["NPC_EARTHQUAKE"]));
 assert.equal(orc.choose(0,{...ctx,hpRate:.8},zero),null);
 assert.equal(orc.choose(1,ctx,zero).key,"NPC_EARTHQUAKE");
@@ -206,9 +209,18 @@ assert.equal(fixedMvpAttack("MG_FIREBALL",43).radius,96);
 
 // Exercise the actual cast, not just the coefficient table.
 {
- const cast=new Function("survivorOriginalMonster","mvpLevelRatio","mvpBands",
+ const cast=new Function("survivorOriginalMonster","mvpLevelRatio","mvpBands","mvpFieldPulses",
    readFileSync(new URL("./survivor-mvp-extra.js",import.meta.url),"utf8")+";return survivorMvpExtra")(
-   ()=>({Level:189}),mvpLevelRatio,mvpBands);
+   ()=>({Level:189}),mvpLevelRatio,mvpBands,mvpFieldPulses);
+ for(const key of ["NPC_CLOUD_KILL","NPC_EVILLAND","NPC_PSYCHIC_WAVE"]){
+   for(const [level,p] of Object.entries(extra.profiles[key])){
+     const queue=[],player={x:0,y:0};
+     cast({player,stats:{}},player,{key,level:Number(level),extra:p},player,null,()=>{},()=>{},()=>true,3000,t=>queue.push(t));
+     const step=key==="NPC_EVILLAND"?1:.5;
+     assert.equal(queue.length+1,Math.ceil(Math.min(5,p.duration/1000)/step));
+     assert.ok(queue.every(t=>t<5));
+   }
+ }
  const key="NPC_IGNITIONBREAK",level=5;
  const row={key,level,extra:extra.profiles[key][level]};
  for(const [cells,mult] of [[0,30],[1,30],[2,27.5],[3,27.5],[4,25],[5,25]]){
