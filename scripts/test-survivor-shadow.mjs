@@ -84,3 +84,107 @@ test("all pieces and available lines evaluate, no SP costs, clear without refund
  shadowEnchant(w,c,first(),0,null);assert.deepEqual(first().lines,[null,"POW +5"]);
  assert.equal(w.raidMaterials[1001253],0);
 });
+// Lock the 88.pdf pairings separately from the effect implementation.
+test("3.0 all nine jobs: shield, glove, full set and independent +27 checks",()=>{
+ for(const base of [24800,24804,24808,24812,24820,24828,24832,24840,24860]){
+   const actor={...c,upperJob:book[base].job};
+   const pieces=[base,base+1,base+2,base+3];
+   assert.match(book[base].description,/六件齊穿/);
+   for(const [i,id] of pieces.entries()){
+     const shield=i<2,master=shield?24793:24792;
+     assert.match(book[id].description,shield?/大師神盾/ : /大師手套/);
+     assert.equal(effects([id,master],0,actor).traits.POW,2);
+     assert.equal(effects([id,master===24792?24793:24792],10,actor).traits,undefined);
+   }
+   for(const r of [0,8,9,10]){
+     const all=effects([...pieces,24792,24793],r,actor);
+     for(const v of Object.values(all.traits))assert.equal(v,8);
+     for(const k of ["defRace","mdefRace"])assert.equal(all.extra.pen[k]?.all??0,r>=9?100:0);
+     for(const k of ["shadowResPierce","shadowMresPierce"])assert.equal(all.extra[k],20);
+     for(const missing of [...pieces,24792,24793])
+       assert.equal(effects([...pieces,24792,24793].filter(id=>id!==missing),r,actor).extra.shadowResPierce,undefined);
+   }
+ }
+});
+test("4.0 skill targets, refinement steps and matching master thresholds",()=>{
+ const sets=Object.entries(book).filter(([,o])=>o.group==="job4"||o.group==="universal");
+ assert.equal(sets.length,92);
+ for(const [key,o] of sets){
+   const id=Number(key),actor={...c,upperJob:o.job??c.upperJob};
+   for(let r=0;r<=10;r++){
+     const fx=effects([id],r,actor);
+     if(o.group==="job4"){
+       const boost=Number(o.description.match(/傷害\s*\+(\d+)%/)[1]);
+       const step=Number(o.description.match(/再(?:加)?\s*\+?\s*(\d+)%/)[1]);
+       const stat=Number(o.description.match(/ATK\s*\+(\d+)(?![\d%])/)[1]);
+       assert.equal(fx.extra[o.magic?"matk":"atk"],Math.floor(r/2)*stat,key);
+       assert.equal(fx.flat.critical??0,/CRI\s*\+1/.test(o.description)?Math.floor(r/2):0,key);
+       for(const k of o.skills)assert.equal(fx.extra.skills[k],boost+Math.floor(r/3)*step,key);
+       assert.deepEqual(effects([id],r,{...actor,upperJob:"novice"}),effects([],0));
+     }
+   }
+   if(!["armor","acc1"].includes(o.slot))continue;
+   const partner=id===24999?1270000:id+1;
+   const master=o.slot==="armor"?24793:24792;
+   const pen=o.magic?"mdefRace":"defRace",res=o.magic?"shadowMresPierce":"shadowResPierce";
+   const damage=(o.magic?"magicDamage":"damage")+(o.group==="job4"?"Size":"Element");
+   for(const total of [14,15,17,18,19,20]){
+     const fx=capsuleGearEffects(actor,[],{});
+     shadowApply(actor,[{id,r:Math.floor(total/2)},{id:partner,r:Math.ceil(total/2)},{id:master,r:8}],fx);
+     assert.equal(fx.affinity[damage]?.all??0,total<15?0:o.group==="job4"?7:5,key);
+     assert.equal(fx.extra.pen[pen]?.all??0,total>=18?50:0,key);
+     assert.equal(fx.extra[res]??0,total>=19?10:0,key);
+   }
+   assert.equal(effects([id,partner,master===24792?24793:24792],10,actor).extra[res],undefined);
+ }
+});
+
+test("general and exchange items at every refine level",()=>{
+ for(let r=0;r<=10;r++){
+   const two=Math.floor(r/2),three=Math.floor(r/3);
+   for(const pair of [[24661,24662],[24663,24664],[24665,24668],[24667,24666]]){
+     const magic=pair[0]>=24665,fx=effects(pair,r);
+     assert.equal(fx.extra.pen[magic?"mdefRace":"defRace"].all,10+two*2+(r>=9?100:0));
+     assert.equal(fx.rates[magic?"matkRate":"atkRate"],2);
+     assert.equal(fx.affinity[magic?"magicDamageRace":"damageRace"]?.all??0,r===10?6:0);
+   }
+   for(const pair of [[24675,24676],[24677,24678]]){
+     const fx=effects(pair,r);
+     assert.equal(fx.rates.matkRate,8);
+     assert.equal(fx.affinity.magicAttackElement.all,2*two);
+     assert.equal(fx.extra.cast??0,r===10?6:0);
+     assert.equal(fx.affinity.magicDamageSize?.all??0,r===10?12:0);
+   }
+   for(const pair of [[24679,24680],[24681,24682]]){
+     const fx=effects(pair,r);
+     assert.equal(fx.rates.atkRate,8);
+     for(const k of ["meleeDamage","rangedDamage"])assert.equal(fx.rates[k],2*two);
+     assert.equal(fx.extra.hpRate??0,r===10?6:0);
+     assert.equal(fx.affinity.damageElement?.all??0,r===10?12:0);
+   }
+   for(const pair of [[24763,24764],[24765,24766]]){
+     const fx=effects(pair,r);
+     assert.equal(fx.extra.hpRate,2*two-(r>=9?10:0)+(r===10?25:0));
+     assert.equal(fx.traits.STA,2);
+     for(const k of ["damageSize","magicDamageSize"])assert.equal(fx.affinity[k]?.all??0,r>=7?10:0);
+   }
+   const all=effects([24339,24340,24386,24733],r);
+   assert.deepEqual(Object.values(all.stats),Array(6).fill(2*r));
+   for(const k of ["damageSize","magicDamageSize","resistSize"])assert.equal(all.affinity[k].all,2*three);
+   assert.equal(!!all.extra.noSizeFix,r===10);
+   const master=effects([24792,24793],r);
+   assert.equal(master.special.patk??0,r>=9?4:0);
+   assert.equal(master.extra.hpRate??0,r>=7?6:0);
+   assert.equal(master.affinity.magicAttackElement.all,2*two);
+   const pair=effects([1270049,24882],r);
+   assert.equal(pair.extra.fixed,200*three);
+   assert.equal(pair.extra.hpRate,2*two);
+   assert.equal(pair.extra.matk,15*two);
+   assert.equal(pair.traits?.WIS??0,r>=7?8:0);
+   for(const k of ["damage","magicDamage"]){
+     assert.equal(pair.affinity[k+"Race"]?.all??0,r>=7?10:0);
+     assert.equal(pair.affinity[k+"Class"]?.boss??0,r>=9?20:0);
+   }
+   for(const k of ["defRace","mdefRace"])assert.equal(pair.extra.pen[k]?.all??0,r===10?200:0);
+ }
+});

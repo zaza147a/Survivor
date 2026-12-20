@@ -550,6 +550,7 @@ try{
  };
  await p.route("**/*",serve);
  async function setup(){
+   xq(); // Run the same static text localization hook as LV before setting the language.
    Eo({lang:"zh-TW"});
    // Prepare the fake map before mounting. A cloud restore may reload the
    // document immediately and abort outstanding fixture fetches.
@@ -1326,6 +1327,7 @@ try{
      assert.equal(items.find(x=>x.id===1270095).lines.filter(Boolean).length,2);
      await click("#shadow-flip");
      assert.equal(await p.locator('#charpanel .equip-slot[data-slot="weapon"]').count(),1);
+     assert.deepEqual(await p.locator("#charpanel .tab-btn[data-tab]:visible").allTextContents(),["裝備","背包","卡片","寵物","狀態","職業"]);
      await p.evaluate(()=>qa.shadowMaterialsTest());
      await click('#charpanel [data-tab="inv"]');
      assert.doesNotMatch(await p.locator("#cp-inv-filters").innerText(),/海神之憤怒|增幅設計圖|參宿四靈魂/);

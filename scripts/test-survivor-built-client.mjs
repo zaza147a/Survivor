@@ -1143,11 +1143,12 @@ for (const id of ["flaming_petals", "ro_nj_hyousensou"]) {
   assert.ok(base>0,"Taiwan magic baseline");
   {
     const ctx=stats.ext.renewalLoadout;
-    for(const boss of [false,true]){
-      const [id,num]=Object.entries(q.survivorMonsterMapping).find(([,num])=>{
-        const m=q.survivorMonsterCatalog[num];
-        return m?.Level>=200&&!!m.Modes?.Mvp===boss;
-      });
+    const targets=new Map(Object.entries(q.survivorMonsterMapping).map(([id,num])=>[String(num),id]));
+    const high=Object.entries(q.survivorMonsterCatalog).filter(([,m])=>m.Level>=200);
+    assert.ok(high.some(([,m])=>m.Modes?.Mvp)&&high.some(([,m])=>!m.Modes?.Mvp));
+    for(const [num] of high){
+      const id=targets.get(num);
+      assert.ok(id,"missing high level monster mapping "+num);
       const mon=q.survivorMonsterCatalog[num],target={def:{id},x:0,y:0};
       assert.ok(mon.Res>0&&mon.Mres>0);
       const weapon=()=>q.survivorDamageAfterDefense(game,target,100000,{src:"bash",survivorAttackKind:"weapon",ignoreDefense:true});
