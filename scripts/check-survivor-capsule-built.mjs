@@ -534,7 +534,7 @@ export function verifyPrizeCombat(q,app,events,map){
       if(upper||id===22222)Object.assign(c,{level:275,upperJob:upper??"sura",advanced:true,jobLevel:60,priorJobLevel:70,rebirths:1,rebirthJob:job});
       if(upper)assert.ok(!q.Ao({...c,upperJob:null},q.Ae[id]));
       assert.ok(q.Ao(c,q.Ae[id]),name);
-      if(!hat)wear(upper?frontier.find(w=>w.hat===id).id:id===22222?1501:1102);
+      if(!hat&&!frontier.find(w=>w.id===id)?.dimension)wear(upper?frontier.find(w=>w.hat===id).id:id===22222?1501:1102);
       wear(id,id===470095?[4168]:id===480242?[4568]:id===15367?[4141]:Array(q.Ae[id].cardSlots).fill(null));
       if(gradable||upper)c.inventory.at(-1).equipmentGrade="A";
       if(hat){wear(hat,[null]);c.inventory.at(-1).equipmentGrade="A"}
@@ -617,7 +617,7 @@ export function verifyPrizeCombat(q,app,events,map){
       }finally{g.destroy()}
     }
   }finally{q.re.maps.set(mapKey,old)}
-  assert.equal(won,q.baseGear.length+ltGear.length+18);
+  assert.equal(won,q.baseGear.length+ltGear.length+frontierGear.filter(t=>t.upper).length);
   console.log("PRIZE_COMBAT_OK",won,long?"full":"short","including 9 frontier pairs");
 }
 

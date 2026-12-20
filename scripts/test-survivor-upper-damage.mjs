@@ -9,6 +9,7 @@ const read=file=>readFileSync(new URL(file,import.meta.url),"utf8");
 const rows=JSON.parse(read("survivor-upper.json"));
 const expected=JSON.parse(read("survivor-upper-reference.json"));
 const helpers={
+ survivorRenewal:Object.fromEntries(Object.values(rows).map(s=>[s.id,s])),
  re:{},survivorBaseSkillRank:(_,w)=>w.rank,survivorAreaScale:()=>1,
  ge:()=>0, // force the three-hit calculator variant of Frenzy Shot
  survivorDisplaySplitHit:(_,n,apply)=>apply(),survivorWeaponSkillComponents:()=>({}),survivorMagicComponents:()=>({}),
@@ -194,6 +195,19 @@ console.log("Renewal",Object.keys(formulas).length,"skills",other,"ranks");
   assert.deepEqual(damage.splice(0),[18486,18486,18486]);
   g.time+=2;
  }
+}
+for(const [key,active,rank,chain] of [
+ ["SKE_SKY_MOON",true,5,["SKE_DAWN_BREAK","SKE_MIDNIGHT_KICK"]],
+ ["SKE_DAWN_BREAK",true,5,["SKE_MIDNIGHT_KICK"]],
+ ["SKE_SKY_MOON",false,5,[]],["SKE_SKY_MOON",true,4,[]]]){
+ const g=setup(key,false),s=rows[key],target={x:24,y:0},hits=[];
+ Object.assign(g,{time:500,player:{x:0,y:0},weapons:[],enemiesInRadius:()=>[target],
+  damageEnemy:(_,n,h)=>{assert.ok(n>0);if(hits.at(-1)!==h.src)hits.push(h.src)}});
+ Object.assign(g.stats,{atk:100,atkRanged:100,matk:100});
+ Object.assign(g.stats.ext.renewalLoadout,{weaponType:"Book",upperRanks:{ro_ske_dawn_break:rank,ro_ske_midnight_kick:5},capsuleProcs:{dimension:{id:540115,refine:12}}});
+ if(active)g.survivorRenewalBuffs.set("ro_ske_enchanting_sky",{until:Infinity});
+ survivorUpperCast(g,{id:s.id,rank:5,mod:()=>({})},s,{e:target});
+ assert.deepEqual(hits,[key,...chain].map(k=>rows[k].id));
 }
 function strike(key){
  const g=setup(key,false),s=rows[key];

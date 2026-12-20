@@ -1003,11 +1003,12 @@ function windhawkField(g,s,r,release){
 }
 // Trigger once after a successful cast, never once per hit or recursively.
 function frontierAfterCast(g,k,e){
- const ctx=g.stats.ext?.renewalLoadout,set=ctx?.capsuleProcs?.frontierSet;
- if(!set)return;
+ const ctx=g.stats.ext?.renewalLoadout,set=ctx?.capsuleProcs?.frontierSet,weapon=ctx?.capsuleProcs?.dimension;
+ if(!set&&!weapon)return;
  const learned=key=>ctx.upperRanks?.[upperId(key)]??0;
  const start=seconds=>{
-  (g.capsuleUntil??={}).frontierSet=g.time+seconds;
+  const duration=g.survivorPermanentSkills?.has(upperId(k))?Infinity:seconds;
+  (g.capsuleUntil??={}).frontierSet=g.time+duration;
   g.recomputeStats();
  };
  const strike=(key,rank,self=false)=>{
@@ -1018,6 +1019,30 @@ function frontierAfterCast(g,k,e){
   const targets=radius?g.enemiesInRadius(origin.x,origin.y,radius):[e];
   upperStrike(g,w,s,rank,targets,{x:origin.x,y:origin.y},radius,e);
  };
+ if(weapon){
+  const startWeapon=seconds=>{
+   (g.capsuleUntil??={}).dimension=g.time+seconds;
+   g.recomputeStats();
+  };
+  switch(weapon.id){
+   case 540115:
+    // upperStrike only deals damage. Explicitly follow each link once, without re-entering the cast scheduler.
+    if(upperActive(g,"SKE_ENCHANTING_SKY")&&learned("SKE_DAWN_BREAK")>=5&&learned("SKE_MIDNIGHT_KICK")>=5){
+     if(k==="SKE_SKY_MOON")strike("SKE_DAWN_BREAK",5);
+     if(k==="SKE_SKY_MOON"||k==="SKE_DAWN_BREAK")strike("SKE_MIDNIGHT_KICK",5);
+    }
+    break;
+   case 530074:
+    if(k==="IG_GRAND_JUDGEMENT")startWeapon(60);
+    if(k==="IG_RADIANT_SPEAR"&&g.capsuleUntil?.dimension>g.time)strike("LG_CANNONSPEAR",5);
+    break;
+   case 700121:if(k==="ABC_HIT_AND_SLIDING")startWeapon(30);break;
+   case 610089:if(k==="SHC_CROSS_SLASH")startWeapon(20);break;
+   case 560088:if(k==="IQ_SECOND_FLAME")strike("IQ_THIRD_FLAME_BOMB",5);break;
+   case 700127:if(k==="WH_WILD_WALK")startWeapon(30);break;
+  }
+ }
+ if(!set)return;
  switch(set.job){
   case "dragon_knight":
    if((k==="DK_HACKANDSLASHER"||k==="DK_SERVANT_W_PHANTOM")&&learned("DK_SERVANTWEAPON")>=4&&e)

@@ -940,13 +940,16 @@ test("Zero Cell rolls the shared mine weapon chance once, before buffs",()=>{
   assert.deepEqual(new Set(rows.flatMap(m=>m.FrontierWeapons)),new Set(frontierItems.filter(w=>w.fromId).map(w=>w.fromId)));
   for(const m of rows){
     for(const [rate,dropBonus,ok] of [[.004999,0,true],[.005,0,false],[.01499,2,true],[.015,3,false]]){
-      const got=rollRenewalDrops(m,{},{rng:()=>rate,dropBonus});
-      assert.deepEqual(got.equipment,ok?m.FrontierWeapons:[]);
+      for(const [j,weapon] of m.FrontierWeapons.entries()){
+        let draw=0;
+        const got=rollRenewalDrops(m,{},{rng:()=>draw++?(j+.5)/m.FrontierWeapons.length:rate,dropBonus});
+        assert.deepEqual(got.equipment,ok?[weapon]:[]);
+      }
     }
   }
 });
 test("Nine selectable crowns, +10 free conversions, grade and dual-A threshold",()=>{
-  const weapons=frontierItems.filter(w=>w.fromId);
+  const weapons=frontierItems.filter(w=>w.hat);
   assert.equal(weapons.length,9);
   for(const {fromId,hat,id,sockets,upper} of weapons){
     const result=capsuleDraw({...wallet,capsuleState:{misses:149}},hat,1,create,()=>.99);
@@ -967,6 +970,32 @@ test("Nine selectable crowns, +10 free conversions, grade and dual-A threshold",
   }
 });
 
+test("Dimension conversions preserve gear and reject other weapon categories",()=>{
+ const choices=frontierItems.filter(w=>w.dimension);
+ assert.equal(choices.length,9);
+ for(const w of choices){
+  const item={uid:"w",itemId:w.fromId,refine:10,equipmentGrade:"A",cards:[4001],affixes:[{stat:"agi",value:5}]};
+  const convert=id=>capsuleUpgrade({inventory:[item],zeny:0},"w",new Set(),id);
+  assert.equal(frontierItems.find(x=>x.id===item.itemId).subtype,w.subtype);
+  assert.deepEqual(convert(w.id),{inventory:[{...item,itemId:w.id,cards:[4001,...Array(w.sockets-1).fill(null)]}],zeny:0});
+  assert.throws(()=>convert(choices.find(x=>x.subtype!==w.subtype).id));
+ }
+});
+test("Dimension book requires +12 A, both ranks and permanent sky",()=>{
+ for(const [refine,equipmentGrade,rank,ok] of [[11,"A",5,false],[12,"B",5,false],[12,"A",4,false],[12,"A",5,true]]){
+  const character={capsuleRanks:{ro_ske_dawn_break:rank,ro_ske_midnight_kick:5}};
+  const effect=capsuleGearEffects(character,[{inst:{itemId:540115,refine,equipmentGrade}}],{});
+  const capsuleProcs=effect.extra.procs;
+  assert.equal(!!capsuleProcs?.dimension,ok);
+  for(const until of [150,Infinity]){
+   const stats={ext:{renewalLoadout:{capsuleProcs}}};
+   capsuleProcStats({time:500,survivorRenewalBuffs:new Map([["ro_ske_enchanting_sky",{until}]])},stats,()=>({}));
+   const ctx=stats.ext.renewalLoadout,active=ok&&until>500;
+   assert.equal(ctx.damageRates?.hitDamage??0,active?15:0);
+   for(const k of ["SKE_DAWN_BREAK","SKE_MIDNIGHT_KICK"])assert.equal(ctx.skillWeapons?.skills[k]??0,active?48:0);
+  }
+ }
+});
 test("TW skill keys, refinement gates and boss-only card combos",()=>{
  for(let r=0;r<=20;r++){
    const lion=combo({},[470187],[480149,r]).extra;

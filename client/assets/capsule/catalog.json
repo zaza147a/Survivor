@@ -630,5 +630,62 @@
     "resource": "frontier_ske_book",
     "item": "b39afebf9d79c63f24312ab10fc52c5c01eb87039b4660779612fd25ad24d635",
     "collection": "842055559dd2eb20a857b69916d5a9f32f9ab0261bc6e0fbca3578b70cc717c6"
+  },
+  "500119": {
+    "resource": "encroached_sword",
+    "item": "c09771101a8dd8e55b175614366cd54d6fc57ab12dab9753ed275d7f901799b8",
+    "collection": "1eccc03aa8e3f24b3df0b111b52fe384eb0b394aa504ffd29aa4464ac7fe93cd"
+  },
+  "630059": {
+    "resource": "encroached_t_spear",
+    "item": "8e7651f82e3c2cd8b9d5e966fb83f4ca2162d405debaf2271c9b2adde45bd748",
+    "collection": "7cfc93c9fa1ad71409a8bbe90429d7b81807cf85390dfe045d4ee9fd6073d52c"
+  },
+  "500120": {
+    "resource": "falx",
+    "item": "2f07f5be2cc399588834980650b79fb2925df3d5896e7fc23af99239b7852920",
+    "collection": "d04d5617381ffeeb67663e44b67dd92bec980b4e1100859f80d0b49c4912b1d3"
+  },
+  "530074": {
+    "resource": "espetar",
+    "item": "5db89ed342054353086780964ebacfd4e6bb4588bc0857a3d5f1fe6d246f3c5a",
+    "collection": "26a3ce5ab49f9db76fefa16e27af2ee04b152d3d9db5325fa20fdb1e02dd657e"
+  },
+  "540115": {
+    "resource": "book_of_crimson_m",
+    "item": "5bdcad5cc604b1b5b3400bc8cc83c7ba6a228650eb156f8bf5ca378524aabb79",
+    "collection": "cd1d476e5b552500359b4918c7ab4b8fde05138e5ef265384bf1ec82f894ad9e"
+  },
+  "630060": {
+    "resource": "facewormqueen_horn",
+    "item": "9f5057435264fe4b78baa924e695c4bc755838ae653140771ece5619ec440a1d",
+    "collection": "60939f485dbd6296b9175c08843b2fccca3bb89ed85ac9fea711b90bc81ddd55"
+  },
+  "640067": {
+    "resource": "wepawet",
+    "item": "51648fbde8096340425bee63cec36631fe1fc8adc14f22ac3bb459db7dffe067",
+    "collection": "b2496076d426283c0fd0a379cb91484ec139ca776318771ed15f818fa14f67b2"
+  },
+  "700121": {
+    "resource": "beargun_crossbow",
+    "item": "f0075acd964d81bc8367b9bfb18618c3fe0dc40b9a98cd3d307cc0e8c7082b73",
+    "collection": "91f159c50cb7615f11bf704e1189db3485b39a3d893ca1073d0a5721a1266f20"
+  },
+  "610089": {
+    "resource": "vida_nocturno",
+    "item": "2ca1c4f76e6ffc5bc23157bfeb78cb7f36bcf6c85357ec4ac3286e383d0fd6ab",
+    "collection": "285bec0f01cc0bb7f308688eb586cecb8105ad304f18d57bfe5b852ff0a41809"
+  },
+  "560088": {
+    "resource": "faithful_bandage",
+    "source": "user",
+    "item": "b95fc8891fc362ddc57256104c8588343b46947e816ab655f5c0fa9e800cef17",
+    "collection": "b95fc8891fc362ddc57256104c8588343b46947e816ab655f5c0fa9e800cef17"
+  },
+  "700127": {
+    "resource": "demonic_wing",
+    "source": "user",
+    "item": "bd587365daf8f96f0e98e161f3786248c07eed39b716b009a62ad2d50cc80b5c",
+    "collection": "bd587365daf8f96f0e98e161f3786248c07eed39b716b009a62ad2d50cc80b5c"
   }
 }

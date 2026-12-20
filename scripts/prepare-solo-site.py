@@ -476,7 +476,7 @@ function survivorChooseWaveMonster(game,pool){
         capsule_info[str(item["id"])] = [item["note"], item["weight"], 0]
     for item in frontier:
         if "subtype" in item:
-            locations[item["slot"]] = "Both_Hand" if item["subtype"] in ("2hSword","2hStaff","Katar","Bow") else "Right_Hand"
+            locations[item["slot"]] = "Both_Hand" if item["subtype"] in ("2hSword","2hSpear","2hStaff","Katar","Bow") else "Right_Hand"
     for item in prizes + lt_gear + shadow_gear:
         key = str(item["id"])
         loc = locations[item["slot"]]
@@ -492,7 +492,7 @@ function survivorChooseWaveMonster(game,pool){
         row["Jobs"] = {{"swordsman":"Swordman","star_gladiator":"StarGladiator","soul_linker":"SoulLinker"}.get(j,j.title()):True for j in item["jobs"]}
         if "subtype" in item:
             row.update(Type="Weapon",SubType=item["subtype"],Attack=item["atk"],MagicAttack=item["matk"],
-                       Range={"Bow":5,"1hSpear":3}.get(item["subtype"],1),WeaponLevel=5,Refineable=True)
+                       Range={"Bow":5,"1hSpear":3,"2hSpear":3}.get(item["subtype"],1),WeaponLevel=5,Refineable=True)
             row.pop("ArmorLevel")
     # Only register skills with a native cast path. Leave learned ranks untouched.
     for key, script in {
@@ -3632,6 +3632,11 @@ try{
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
     source = shared.read_text(encoding="utf-8").replace('"ro-survivors.', '"survivor-solo.').replace('"ro-survivors-', '"survivor-solo-')
+    source = replace_section(source, "function TP(t,e,a){", "function aJ(t,e,a,o){",
+                             (ROOT / "scripts/survivor-weapon-art.js").read_text(encoding="utf8"))
+    source = replace_once(source,"n=o?(l=Lo[o])==null?void 0:l.wtype:void 0","n=o?af(o):void 0")
+    source = replace_once(source,"dV(t,r,a.weapon,a.offhand)??TP(",
+                          "dV(t,r,a.weapon,a.offhand)??dV(n?.weaponParents?.[t],r,a.weapon,a.offhand)??TP(")
     source = replace_once(source,'if(e-n.lastUsed<YN)continue;',
                           'if(e-n.lastUsed<YN&&!this.towerRetired?.has(s))continue;')
     source = replace_once(source,'pruneBatches(){const e=performance.now();',
@@ -3851,7 +3856,7 @@ try{
         base = {"atk":0, "matk":0, "def":item["defense"], "elv":item["level"] or 1}
         restrictions = {"jobs":item.get("jobs",["rogue"])} if item in shadow_gear else {}
         if slot == "weapon":
-            restrictions["wtype"] = {"Dagger":"단검","1hSpear":"창","2hSword":"양손검","2hStaff":"롯드","Bow":"활","Book":"책","Katar":"카타르","Knuckle":"너클","Mace":"클럽"}[item["subtype"]]
+            restrictions["wtype"] = {"1hSword":"검","2hSpear":"양손창","Dagger":"단검","1hSpear":"창","2hSword":"양손검","2hStaff":"롯드","Bow":"활","Book":"책","Katar":"카타르","Knuckle":"너클","Mace":"클럽"}[item["subtype"]]
             base.update(atk=item["atk"],matk=item["matk"],wlv=5)
         registrations.append(f'te({item["id"]},"{slot}",{item["sockets"]},{json.dumps(base)},{json.dumps(restrictions)});')
     registrations.append('Lo[1377].jobs=["swordsman","merchant","knight","crusader","blacksmith","alchemist"];')
@@ -3924,7 +3929,7 @@ for (const [id, node] of Object.entries(Js)) {
     start = html.index('<!-- el Bibliotecario (wiki.ts)')
     end = html.index('<div id="smith"', start)
     html = html[:start] + html[end:]
-    html = replace_once(html, '<div class="ro-body smith-body">', '<div class="tabs" id="smith-tabs" role="group" aria-label="忽克連服務"><button class="tab-btn active" data-mode="refine">精煉</button><button class="tab-btn" data-mode="grade">評級</button><button class="tab-btn" data-mode="lt">LT／邊界改造</button><button class="tab-btn" data-mode="mine">礦山</button></div><div class="ro-body smith-body">')
+    html = replace_once(html, '<div class="ro-body smith-body">', '<div class="tabs" id="smith-tabs" role="group" aria-label="忽克連服務"><button class="tab-btn active" data-mode="refine">精煉</button><button class="tab-btn" data-mode="grade">評級</button><button class="tab-btn" data-mode="lt">LT／邊界／異次元改造</button><button class="tab-btn" data-mode="mine">礦山</button></div><div class="ro-body smith-body">')
     html = replace_once(html, '<button class="sp-news-btn" id="wiki-btn" type="button">Wiki</button>',
                         '<a class="sp-news-btn sp-dl-btn" id="wiki-btn" href="./wiki.html" target="_blank" rel="noopener">Wiki</a>')
     html = html.replace('>Novedades<', '>最新消息<')
@@ -4270,6 +4275,38 @@ for (const [id, node] of Object.entries(Js)) {
                             "assassin_cross":"assassin", "stalker":"rogue", "star_emperor":"star_gladiator"}.items():
             if basic in overlay:
                 overlay.setdefault(body,overlay[basic])
+    # Keep visual inheritance independent of combat jobs and item restrictions.
+    equipment_art = asset_catalog["equipment"]
+    equipment_art["weaponParents"] = {
+        "rune_knight":"lord_knight","dragon_knight":"lord_knight",
+        "royal_guard":"paladin","imperial_guard":"paladin",
+        "ranger":"sniper","windhawk":"sniper","guillotine_cross":"assassin_cross",
+        "shadow_cross":"assassin_cross","shadow_chaser":"stalker","abyss_chaser":"stalker",
+        "creator":"alchemist","genetic":"alchemist","biolo":"alchemist",
+        "champion":"monk","sura":"monk","inquisitor":"monk",
+        "high_wizard":"wizard","warlock":"wizard","arch_mage":"wizard",
+        "star_gladiator":"priest","star_emperor":"priest","sky_emperor":"priest"}
+    basics = {"단검":"dagger","검":"sword","양손검":"2hsword","활":"bow","카타르":"katar",
+              "창":"spear","양손창":"2hspear","도끼":"axe","양손도끼":"2haxe","클럽":"mace",
+              "책":"book","롯드":"rod","너클":"1803","악기":"instrument","채찍":"whip",
+              # No separate Gatling overlay in the supplied client. Use a two-handed firearm.
+              "개틀링건":"13150","수리검":"huuma","권총":"pistol","라이플":"13150","샷건":"13156","그레네이드건":"13160"}
+    defaults = equipment_art["weaponDefaults"] = {}
+    for job, sexes in equipment_art["weapons"].items():
+        for sex, rows in sexes.items():
+            for kind, suffix in basics.items():
+                path = next((p for p in rows.values() if p.endswith(f"_{sex}_{suffix}.json")), None)
+                if path:
+                    defaults.setdefault(job, {}).setdefault(sex, {})[kind] = path
+    # Legacy client aliases these four katars to dagger art in five body tables.
+    for sexes in equipment_art["weapons"].values():
+        for sex, rows in sexes.items():
+            for item_id in ("1250", "1253", "1261", "1265"):
+                if rows.get(item_id, "").endswith("_dagger.json"):
+                    rows[item_id] = defaults["assassin"][sex]["카타르"]
+    # Bard and dancer can use either appearance. Only the weapon layer is shared.
+    for sex, other, kind in (("m","f","채찍"),("f","m","악기")):
+        defaults["bard"][sex].setdefault(kind, defaults["bard"][other][kind])
     added_cards = set()
     for entry in priority:
         native, card = entry["id"], str(entry["card"])

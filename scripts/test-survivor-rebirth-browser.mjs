@@ -935,6 +935,17 @@ try{
        result.push(read(),Number(select().value));reset.click();result.push(read());
        return result;
      },
+     dimensionPreview(){
+       const item={...Lh(700117,3),owner:id,refine:12,cards:[4005,null,null],safe:true,equipmentGrade:"A"};
+       const c={...survivorPreviewCharacter("rogue"),id,level:265,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"rogue",upperJob:"abyss_chaser",priorJobLevel:70,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{},inventory:[item]};
+       sd([c]);Yo({inventory:[item],cards:{},materials:{},zeny:123});
+       WU(id,()=>{});
+       return item.uid;
+     },
+     dimensionResult(){
+       const w=Pt(),item=w.inventory.find(i=>i.itemId===700121);
+       return [item?.refine,item?.safe,item?.cards?.[0],item?.equipmentGrade,w.zeny];
+     },
      minePreview(){
        const item={...Lh(28771,2),owner:id,refine:14,cards:[4005,null],safe:true};
        const c={...survivorPreviewCharacter("assassin"),id,level:265,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"assassin",upperJob:"shadow_cross",priorJobLevel:70,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{},inventory:[item]};
@@ -1098,7 +1109,40 @@ try{
    assert.equal(await p.evaluate(key=>qa.savedSkill(key),chosen),1);
    console.log(fourth,"275/60",chosen);
  };
- if(process.argv.includes("--cloud-offline")){
+ const verifyBow=async()=>{
+   const bowUid=await p.evaluate(()=>qa.dimensionPreview());
+   await p.locator('#smith-tabs [data-mode="lt"]').click({timeout:3000});
+   await p.locator('#smith-list [data-uid="'+bowUid+'"]').click({timeout:3000});
+   const bowChoices=p.locator('#smith-detail select[aria-label="改造目標"]');
+   assert.deepEqual(await bowChoices.locator("option").evaluateAll(opts=>opts.map(o=>o.value).sort()),["700119","700121","700127"]);
+   const preview=p.locator("#smith-detail .bow-preview");
+   assert.ok(await preview.isVisible());
+   assert.match(await preview.innerText(),/毀滅風暴傷害 \+75%/);
+   assert.match(await preview.innerText(),/精煉合計 ≥ 24/);
+   await bowChoices.selectOption("700127",{timeout:3000});
+   assert.match(await preview.innerText(),/漸進狙擊傷害 \+65%/);
+   assert.match(await preview.innerText(),/CRI \+24/);
+   await bowChoices.selectOption("700121",{timeout:3000});
+   const text=await preview.innerText();
+   assert.match(text,/深淵追跡者/);
+   assert.match(text,/追襲射擊傷害 \+89%/);
+   assert.match(text,/狂暴射擊傷害 \+36%/);
+   assert.doesNotMatch(text,/undefined|NaN|漸進狙擊/);
+   assert.ok(await preview.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+   if(process.argv.includes("--bow-preview"))await preview.screenshot({path:resolve(root,"..","bow-"+p.viewportSize().width+".png")});
+   await p.locator("#smith-go").click({timeout:3000});
+   await p.locator("#npc-options").getByText("確認LT／邊界／異次元改造",{exact:true}).click({timeout:3000});
+   assert.deepEqual(await p.evaluate(()=>qa.dimensionResult()),[12,true,4005,"A",123]);
+   console.log("DIMENSION_SMITH_OK");
+ };
+ if(process.argv.includes("--bow-preview")){
+   for(const width of [1280,390]){
+     await p.setViewportSize({width,height:844});
+     await open();
+     await p.addStyleTag({content:"#splash{display:none!important}"});
+     await verifyBow();
+   }
+ }else if(process.argv.includes("--cloud-offline")){
    // Two isolated storage areas share only a revision-checked mock of the save endpoint.
    const second=await browser.newPage({locale:"zh-TW"});
    second.on("pageerror",e=>errors.push(e.message));
@@ -1229,6 +1273,9 @@ try{
    await p.addStyleTag({content:"#splash{display:none!important}"});
    assert.deepEqual(await p.evaluate(()=>qa.wizardOptions()),[4,4,2,2,4]);
    console.log("CLIMAX_MENU_OK");
+   await verifyBow();
+   await open();
+   await p.addStyleTag({content:"#splash{display:none!important}"});
    const mineUid=await p.evaluate(()=>qa.minePreview());
    await p.locator('#smith-tabs [data-mode="mine"]').click({timeout:3000});
    await p.locator('#smith-list [data-uid="'+mineUid+'"]').click({timeout:3000});

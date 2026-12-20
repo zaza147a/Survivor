@@ -52,14 +52,47 @@ function smithCandidates(){
    return plan&&(smithMode==="grade"?plan.grade:smithMode==="mine"?plan.design:plan.target&&!plan.design);
  });
 }
+function smithBowPreview(item,bow){
+ const refine=item.refine??0,grade=item.equipmentGrade??"",id=bow.id;
+ const inst={itemId:id,refine,equipmentGrade:grade};
+ const {extra,flat,special,rates}=capsuleGearEffects({},[{inst}],{});
+ const amount=(label,n,unit="")=>n?label+" "+(n>0?"+":"")+n+unit:"";
+ const line=values=>values.filter(Boolean).join("、");
+ const skills=Object.entries(extra.skills??{}).map(([key,value])=>amount(survivorUpperData[key].name+"傷害",value,"%"));
+ for(const [key,ms] of Object.entries(extra.cooldowns??{}))skills.push(amount(survivorUpperData[key].name+"冷卻",ms/1000," 秒"));
+ const stats=line([amount("ATK",extra.atk),amount("ATK",rates.atkRate,"%"),amount("P.ATK",special.patk),
+  amount("CRI",flat.critical),amount("C.RATE",special.crate),amount("暴擊傷害",rates.criticalDamage,"%"),
+  amount("遠距離物理傷害",rates.rangedDamage,"%"),amount("變動詠唱",-extra.cast,"%"),amount("共通後延遲",-extra.delay,"%")]);
+ const set=!!bow.hat,slide=id===700121;
+ const condition=set?"搭配風鷹邊界冠冕，雙 A 階、精煉合計 ≥ 24":slide?"精煉 +12":"精煉 +12 且 A 階";
+ const proc=set?{frontierSet:{job:bow.upper,refine}}:{dimension:{id,refine:Math.max(12,refine)}};
+ const temp={ext:{renewalLoadout:{capsuleProcs:proc}}};
+ capsuleProcStats({time:0,capsuleUntil:{frontierSet:1,dimension:1}},temp,()=>({}));
+ const buff=temp.ext.renewalLoadout;
+ const bonus=line([amount("CRI",buff.capsuleCri),amount("C.RATE",buff.traits.crate),
+  amount("遠距離物理傷害",buff.damageRates.rangedDamage,"%"),amount("暴擊傷害",buff.damageRates.criticalDamage,"%"),
+  amount("狂暴射擊傷害",buff.skillWeapons?.skills?.ABC_FRENZY_SHOT,"%"),
+  buff.dimensionPierce?"無視魔物物理 RES 15%":"",set?"毀滅風暴冷卻 -0.15 秒":""]);
+ const locked=!set&&!extra.procs?.dimension;
+ const heading=set?"套裝條件":locked?"尚未解鎖":"可觸發";
+ return '<section class="smith-plan bow-preview" aria-live="polite">'+
+  '<div style="display:flex;gap:8px;align-items:center"><img width="38" height="42" style="object-fit:contain" src="'+Ee(id)+'"><div><b>+'+refine+' '+Ns(bow.name)+' · '+(grade?grade+" 階":"未評級")+'</b><br><small>'+Ns(upperNames[bow.upper])+' · 基礎 ATK '+bow.atk+' · '+bow.sockets+' 卡槽</small></div></div>'+
+  '<b style="color:#175abb">'+Ns(line(skills))+'</b><div>'+Ns(stats)+'</div>'+
+  (set?'<div>搭配風鷹邊界冠冕另加漸進狙擊傷害 +25%、暴擊傷害 +15%</div>':'')+
+  '<div style="border-top:1px solid #cad9f7;padding-top:6px"><b style="color:'+(locked||set?"#865213":"#086548")+'">'+heading+' · '+condition+'</b><br>'+
+  (slide?"突擊滑行":"狂野疾行")+'後 30 秒內，'+Ns(bonus)+'</div>'+
+  '<small>僅列武器效果，卡片與詞條另計。'+(locked?"觸發數值按達標後的精煉試算。":"")+'</small></section>';
+}
 function smithUpgradeDetail(){
  const box=xo("smith-detail"),go=xo("smith-go"),item=r(s);
- const grading=smithMode==="grade",mining=smithMode==="mine",title=grading?"評級":mining?"礦山改造":"LT／邊界改造";
- const choices=mining&&item?mineRecipes(item):[];
- const plan=item&&capsulePlan(item,choices.find(t=>t.plan===mineDesign)?.plan,grading);
+ const grading=smithMode==="grade",mining=smithMode==="mine",title=grading?"評級":mining?"礦山改造":"LT／邊界／異次元改造";
+ const recipes=item&&!mining&&!grading?frontierRecipes(item.itemId):[];
+ const choices=mining&&item?mineRecipes(item):recipes;
+ const selected=recipes.length?recipes.find(t=>t.id===mineDesign)?.id:choices.find(t=>t.plan===mineDesign)?.plan;
+ const plan=item&&capsulePlan(item,selected,grading);
  const wallet=Pt(),stock=mining?(wallet.raidMaterials?.[plan?.design]??0):grading?(wallet.zeny??0):(wallet.capsuleState?.bag?.[1001256]??0);
  const balance=plan?.frontier?"精煉 +"+(item.refine??0):mining?(plan?.target?.material??"增幅設計圖")+" × "+stock:grading?stock.toLocaleString()+" Zeny":"伊美樂心臟能量碎片 × "+stock;
- const note=plan?.frontier?"精煉 +10 起免材料，保留精煉、階級、卡片、詞條與保護。改造後不可交易。":plan?.target?.id===510106?"保留精煉、詞條與保護，已插卡片退回卡冊。":mining?"消耗對應設計圖 1 張，保留精煉、卡片、詞條與保護。":grading?"限可評級的五級武器與二級防具。每次提升一階，保留精煉。":"邊界改造需 +10 侵蝕武器，免材料。LT 每件消耗 1 顆碎片。保留精煉、卡片、詞條與保護狀態。";
+ const note=plan?.frontier?"精煉 +10 起免材料，保留精煉、階級、卡片、詞條與保護。改造後不可交易。":plan?.target?.id===510106?"保留精煉、詞條與保護，已插卡片退回卡冊。":mining?"消耗對應設計圖 1 張，保留精煉、卡片、詞條與保護。":grading?"限可評級的五級武器與二級防具。每次提升一階，保留精煉。":"邊界與異次元改造需 +10 侵蝕武器，免材料。LT 每件消耗 1 顆碎片。保留精煉、卡片、詞條與保護狀態。";
 
  go.disabled=true;go.onclick=null;go.textContent=title;
  const ladder=grading?'<div class="ref-ladder grade-steps">'+capsuleGrades.slice(1).map((rank,j)=>{
@@ -84,10 +117,14 @@ function smithUpgradeDetail(){
    '<div class="smith-plan"><small>'+note+'</small>'+(warning?'<div class="ref-warn">'+warning+'</div>':'')+
    '<details><summary>查看'+title+'後的裝備效果</summary><ul>'+survivorCapsuleDescription(target)+
    (grading&&frontierById[target]?.upper?frontierGradeText({...item,equipmentGrade:plan.grade}):'')+'</ul></details></div>';
+ if(plan.frontier&&plan.target.subtype==="Bow")box.insertAdjacentHTML("afterbegin",smithBowPreview(item,plan.target));
  if(choices.length>1){
    const select=document.createElement("select");
    select.setAttribute("aria-label","改造目標");
-   for(const x of choices)select.add(new Option(x.name+" · 持有 "+(wallet.raidMaterials?.[x.plan]??0)+" 張",x.plan,false,x.plan===plan.design));
+   for(const x of choices){
+     const label=plan.frontier?(x.dimension?"異次元":"邊界")+" · "+x.name+" · "+upperNames[x.upper]:x.name+" · 持有 "+(wallet.raidMaterials?.[x.plan]??0)+" 張";
+     select.add(new Option(label,plan.frontier?x.id:x.plan,false,x.id===target));
+   }
    select.onchange=()=>{mineDesign=Number(select.value);smithUpgradeDetail()};
    select.style.cssText="width:100%;max-width:100%;padding:5px";
    box.prepend(select);
@@ -99,7 +136,7 @@ function smithUpgradeDetail(){
    try{
      const current=Pt(),source=current.inventory.find(x=>x.uid===uid);
      if(!source||(!mining&&!Lo(t,source))||snapshot!==JSON.stringify(source))throw Error("裝備已變更，請重新選擇");
-     capsuleSave(capsuleUpgrade(current,uid,Zm(),grading?"grade":plan.design));
+     capsuleSave(capsuleUpgrade(current,uid,Zm(),grading?"grade":plan.frontier?target:plan.design));
      const saved=Pt().inventory.find(x=>x.uid===uid);
      if(saved?.itemId!==target||(grading&&saved.equipmentGrade!==plan.grade))throw Error("請確認裝備儲存狀態");
      n='<div role="status" class="ref-result ok">'+title+'成功 · '+Ns(change)+'</div>';

@@ -393,6 +393,48 @@ for (const [def,immune] of [[{id:"lunatic"},false],[{id:"drake"},true],[{boss:tr
 const prefix=new URL('assets/',output);
 const json=name=>JSON.parse(readFileSync(new URL(name,prefix)));
 const manifest=json('manifest.json');
+// Exercise the packaged renderer with actual weapon registrations and animation frames.
+{
+ const types={};
+ for(const [,id,meta] of sharedEngine.matchAll(/te\((\d+),"weapon",\d+,\{[^}]*\},(\{[^}]*\})\);/g)){
+  if(meta.includes('"wtype"'))types[id]=JSON.parse(meta).wtype;
+ }
+ const part=(from,to)=>sharedEngine.slice(sharedEngine.indexOf(from),sharedEngine.indexOf(to,sharedEngine.indexOf(from)));
+ const {TP,dV,pw}=Function("Ma","af","const A0=new Map;"+part("function TP(job,sex,id)","function aJ(")+part("const fw=[","async function nJ(")+"const "+part("iV=new Set(","const ZX=new Set(")+";return {TP,dV,pw}")({manifest},id=>types[id]);
+ const checks={500120:["biolo","sword"],530074:["imperial_guard","spear"],540115:["sky_emperor","book"],630060:["dragon_knight","2hspear"],640067:["arch_mage","rod"],700121:["abyss_chaser","bow"],610089:["shadow_cross","katar"],560088:["inquisitor","1803"],700127:["windhawk","bow"],600071:["dragon_knight","2hsword"],510192:["abyss_chaser","dagger"],590107:["biolo","mace"]};
+ for(const sex of ["m","f"]){
+  for(const [id,[job,suffix]] of Object.entries(checks)){
+   const file=TP(job,sex,+id);
+   assert.ok(file?.endsWith("_"+sex+"_"+suffix+".json"),[job,id,types[id],file].join("/"));
+   const weapon=json(file);
+   weapon.frames=weapon.frames.map(([x,y,w,h])=>({w,h}));
+   const action=pw({weapon,weaponType:types[id]});
+   const body=json(manifest.characters.bodies[job][sex].json);
+   assert.equal(body.actions[action].dirs.length,8);
+   assert.equal(weapon.actions[action].dirs.length,8);
+   for(const dir of weapon.actions[action].dirs)assert.ok(dir.some(([n])=>weapon.frames[n]?.w*weapon.frames[n]?.h>16),file);
+  }
+  const art=manifest.equipment;
+  const supported=new Set(Object.values(art.weaponDefaults).flatMap(sets=>Object.keys(sets[sex])));
+  assert.ok(Object.keys(types).length>=399);
+  for(const [item,type] of Object.entries(types)){
+   assert.ok(supported.has(type),item+" "+type);
+   for(const job of Object.keys(manifest.characters.bodies)){
+    const path=TP(job,sex,+item);
+    assert.ok(path&&!((type!=="단검")&&path.endsWith("_dagger.json")),job+" "+item+" "+path);
+   }
+  }
+  for(const id of [1250,1253,1261,1265])assert.ok(TP("shadow_cross",sex,id).endsWith("_katar.json"));
+  assert.equal(TP("windhawk",sex,1710),art.weapons.sniper[sex][1710]);
+  assert.ok(dV(art.weaponParents.shadow_cross,sex,510192,510192).endsWith("_dagger_dagger.json"));
+  for(const [job,sets] of Object.entries(art.weaponDefaults))for(const [type,path] of Object.entries(sets[sex]??{})){
+   const sheet=json(path);
+   assert.ok(existsSync(new URL(path.replace(/[^/]+$/,sheet.image),prefix)),path);
+   assert.ok(["attack2","attack3"].some(a=>sheet.actions[a].dirs.every(dir=>dir.some(([n])=>sheet.frames[n]?.[2]*sheet.frames[n]?.[3]>16))),job+type);
+  }
+ }
+ console.log("WEAPON_ART",Object.keys(checks).length,"types and variants, both genders, eight directions");
+}
 for(const gender of ["m","f"]){
  const heads=manifest.characters.heads[gender];
  assert.ok(Object.keys(heads).length>=140);
