@@ -124,6 +124,9 @@ async function capeProbe(){
  const terrain=await p.evaluate(()=>window.capeTest("terrain"));
  assert.deepEqual(terrain,[true,false]);
  console.log("TERRAIN_LOAD_OK",terrain);
+ const decoded=await p.evaluate(()=>window.capeTest("audio"));
+ assert.ok(decoded>0);
+ console.log("AUDIO_DECODE_OK",decoded);
  const fields=await p.evaluate(()=>window.capeTest("fields"));
  console.log("ARCH_STR_LIFETIME",JSON.stringify(fields));
  assert.equal(fields.length,20);
@@ -378,6 +381,16 @@ async function capeProbe(){
  await p.close()
 }
 async function fight(tier){
+ if(tier==="audio"){
+   // Decode through the game loader without playing sound or changing volume.
+   const probe={ctx:new OfflineAudioContext(2,1,44100),loading:new Map(),buffers:new Map()};
+   const keys=Object.keys(re.manifest.sounds).filter(id=>re.manifest.sounds[id].endsWith(".wav.pack"));
+   for(const id of ["poring_attack","poring_die","ef_coin"]){
+     const decoded=await H.loadBuffer.call(probe,id);
+     if(!decoded?.length)throw Error("Audio decode failed: "+id);
+   }
+   return keys.length;
+ }
  if(tier==="terrain"){
    const results=[];
    for(const code of ["prt_fild01","mu_dun01"]){

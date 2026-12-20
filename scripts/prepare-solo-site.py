@@ -4832,6 +4832,8 @@ def pack_startup(client: Path):
     loader = (ROOT / "scripts/survivor-startup.inc").read_text(encoding="utf-8")
     loader = loader.replace("__SURVIVOR_PACKS__", json.dumps(packs))
     source = replace_section(shared.read_text(encoding="utf-8"), "async load(e){const a=typeof px", "loadMap(e){let a=", "\n"+loader)
+    source = replace_once(source, "fetch(o).then(r=>r.arrayBuffer()).then(r=>s.decodeAudioData(r))",
+        'fetch(o).then(r=>o.endsWith(".wav.pack")?new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer():r.arrayBuffer()).then(r=>s.decodeAudioData(r))')
     plaza = root / "maps/prontera_plaza"
     payload = bytearray()
     index = {}
@@ -4943,6 +4945,7 @@ def main():
             shutil.copyfile(output/"assets/atlas"/(terrain+".png"),output/"assets/atlas"/(variant+".png"))
     prepare_client(output, args.ragx_items)
     brand_public_client(output)
+    subprocess.run(["node", str(ROOT / "scripts/prepare-skill-fx.mjs"), str(output / "assets")], check=True)
     # GitHub runners do not guarantee Pillow. Isolate the wheel from the
     # project environment and leave local builds independent of the network.
     import tempfile
@@ -4956,7 +4959,6 @@ def main():
     subprocess.run(["node", str(ROOT / "scripts/verify-survivor-terrain.mjs"), str(output),
                     json.dumps(copied_terrain)], check=True)
     subprocess.run(["node", str(ROOT / "scripts/build-survivor-wiki.mjs"), str(output)], check=True)
-    subprocess.run(["node", str(ROOT / "scripts/prepare-skill-fx.mjs"), str(output / "assets")], check=True)
     pack_startup(output)
     version_browser_modules(output)
     if os.environ.get("GITHUB_ACTIONS") == "true":

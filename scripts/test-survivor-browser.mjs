@@ -57,10 +57,24 @@ await page.addInitScript(() => {
  const decoded = new WeakMap();
  const played = [];
  const sounds = /\/assets\/sounds\//;
+ // Preserve the URL through the loader's gzip stream and synthetic Response.
+ const streamURLs=new WeakMap();
+ const body=Object.getOwnPropertyDescriptor(Response.prototype,"body");
+ Object.defineProperty(Response.prototype,"body",{...body,get(){
+   const stream=body.get.call(this);
+   if(stream&&sounds.test(this.url))streamURLs.set(stream,this.url);
+   return stream;
+ }});
+ const pipe=ReadableStream.prototype.pipeThrough;
+ ReadableStream.prototype.pipeThrough=function(...args){
+   const output=Reflect.apply(pipe,this,args);
+   if(streamURLs.has(this))streamURLs.set(output,streamURLs.get(this));
+   return output;
+ };
  const arrayBuffer = Response.prototype.arrayBuffer;
  Response.prototype.arrayBuffer = function (...args) {
    const result = Reflect.apply(arrayBuffer,this,args);
-   const url = this.url;
+   const url = this.url||streamURLs.get(this.body);
    if(sounds.test(url)) result.then(buffer=>sources.set(buffer,url),()=>{});
    return result;
  };
@@ -264,7 +278,7 @@ try{
      await observed.dispose();
    }
    if(requiredSound) {
-     const soundFiles=[requiredSound].flat().map(sound=>sound+'.wav');
+     const soundFiles=[requiredSound].flat().flatMap(sound=>[sound+'.wav',sound+'.wav.pack']);
      await page.waitForFunction(({initialSounds,soundFiles})=>
        window.survivorQAPlayedSounds.slice(initialSounds).some(url=>
          soundFiles.includes(new URL(url,location.href).pathname.split('/').pop())),

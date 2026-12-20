@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import {once} from "node:events";
 const {chromium}=createRequire(import.meta.url)("playwright");
 const root=resolve(process.argv[2]);
-const types={".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".html":"text/html",".png":"image/png",".json":"application/json"};
+const types={".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".html":"text/html",".webp":"image/webp",".png":"image/png",".json":"application/json"};
 const server=createServer((req,res)=>{
   const path=new URL(req.url,"http://localhost").pathname;
   const file=resolve(root,"."+(path==="/" ? "/index.html":path));

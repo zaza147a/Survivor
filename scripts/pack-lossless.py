@@ -45,6 +45,49 @@ def version_metadata(path, record):
     return name.name
 
 
+def pack_wav(path):
+    import gzip
+    raw = path.read_bytes()
+    packed = gzip.compress(raw, compresslevel=9, mtime=0)
+    if len(packed) >= len(raw):
+        return path, 0
+    if gzip.decompress(packed) != raw:
+        raise ValueError(f"Audio mismatch: {path}")
+    target = path.with_suffix(".wav.pack")
+    target.write_bytes(packed)
+    path.unlink()
+    return target, len(raw) - len(packed)
+
+
+def pack_effects(root, catalog, pool):
+    # Only deferred skill layers. The PNG colour-key pass must run first.
+    effects = catalog["advancedEffects"]
+    records = {root / path: json.loads((root / path).read_bytes()) for path in set(effects.values())}
+    paths = {file.parent / tex for file, record in records.items()
+             for layer in record["layers"] for tex in layer["tex"] if tex.endswith(".png")}
+    replacements = {}
+    saved = 0
+    for result in pool.map(encode, sorted(paths), chunksize=12):
+        if result:
+            src, dst, _, delta = result
+            replacements[src] = dst.name
+            saved += delta
+    versions = {}
+    for file, record in records.items():
+        for layer in record["layers"]:
+            layer["tex"] = [replacements.get(file.parent / tex, tex) for tex in layer["tex"]]
+        versions[file] = version_metadata(file, record)
+    for key, path in effects.items():
+        effects[key] = Path(path).with_name(versions[root / path]).as_posix()
+    index = root / "advanced/catalog.json"
+    advanced = json.loads(index.read_bytes())
+    advanced["str"] = effects
+    index.write_text(json.dumps(advanced, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for src in replacements:
+        src.unlink()
+    return saved
+
+
 def pack_map_textures(root, catalog, pool):
     # Follow explicit references only. The plaza has a separate startup bundle.
     saved = 0
@@ -69,6 +112,12 @@ def pack_map_textures(root, catalog, pool):
         ambient = path.parent / scene["ambient"] if scene.get("ambient") else None
         sounds = json.loads(ambient.read_bytes()) if ambient else {}
         audio = sounds.get("files", [])
+        for ref in set(audio):
+            if ref.endswith(".wav"):
+                src = path.parent / ref
+                dst, delta = pack_wav(src)
+                replacements[src] = dst.relative_to(path.parent).as_posix()
+                saved += delta
         refs.extend((audio, i) for i in range(len(audio)))
         # Remap only files resolved relative to the map by both warmMap and fetchMap.
         aliases = {}
@@ -90,7 +139,8 @@ def pack_map_textures(root, catalog, pool):
             scene["models"] = version_metadata(models, model)
         catalog["maps"][key] = relative.rsplit("/", 1)[0] + "/" + version_metadata(path, scene)
         for src in replacements:
-            src.unlink()
+            if src.suffix == ".png":
+                src.unlink()
     return saved
 
 
@@ -181,6 +231,16 @@ def pack(output):
                 key, name, delta = result
                 catalog["packedMeshes"][key] = name
                 totals["terrain"] += delta
+        totals["effects"] = pack_effects(root, catalog, pool)
+        totals["sounds"] = 0
+        sounds = catalog["sounds"]
+        for path in sorted(set(sounds.values())):
+            if path.endswith(".wav"):
+                dst, delta = pack_wav(root / path)
+                totals["sounds"] += delta
+                for key in sounds:
+                    if sounds[key] == path:
+                        sounds[key] = dst.relative_to(root).as_posix()
         totals["maps"] = pack_map_textures(root, catalog, pool)
         totals["sharedSprites"] = 0
         shared = {}
