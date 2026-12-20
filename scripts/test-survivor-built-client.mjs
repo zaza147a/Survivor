@@ -1190,6 +1190,21 @@ for (const id of ["flaming_petals", "ro_nj_hyousensou"]) {
     assert.equal(q.survivorOriginalHitElement(game,target,{element:"neutral",survivorAttackKind:"weapon"}),200);
     target.mobElement={element:"Fire",level:1,until:game.time+1};
     assert.equal(q.survivorOriginalHitElement(game,target,neutral),q.survivorAttributeTable[1].Water.Fire);
+    // Water wins the matchup, but the cast stays Neutral and the target stays Fire.
+    const versusFire=(magicAttackElement,magicDamageElement)=>{
+      ctx.affinityRates={...originalAffinity,magicAttackElement,magicDamageElement};
+      return cast(neutral);
+    };
+    const plainFire=versusFire({},{});
+    assert.ok(plainFire>0);
+    assert.equal(versusFire({water:100},{water:100}),plainFire);
+    const neutralEnhanced=versusFire({neutral:100},{});
+    const fireEnhanced=versusFire({},{fire:100});
+    assert.ok(neutralEnhanced>plainFire&&fireEnhanced>plainFire);
+    assert.ok(versusFire({neutral:100},{fire:100})>Math.max(neutralEnhanced,fireEnhanced));
+    assert.equal(neutral.element,"neutral");
+    assert.equal(target.mobElement.element,"Fire");
+    ctx.affinityRates=originalAffinity;
     target.mobElement.until=game.time;
     assert.equal(q.survivorOriginalHitElement(game,target,neutral),200);
     delete game.towerRun;
