@@ -4695,5 +4695,189 @@
     "slot": "accessory",
     "cardName": "靈魂引渡者卡片",
     "sprite": "guide_of_dead"
+  },
+  {
+    "id": "ch2_dragonclam",
+    "mob": 22674,
+    "name": "勇吉洛克",
+    "card": 300761,
+    "slot": "headgear",
+    "cardName": "勇吉洛克卡片"
+  },
+  {
+    "id": "ch2_flamebull",
+    "mob": 22685,
+    "name": "弗魯索",
+    "card": 300762,
+    "slot": "garment",
+    "cardName": "弗魯索卡片"
+  },
+  {
+    "id": "ch2_urochs",
+    "mob": 22686,
+    "name": "烏羅克斯",
+    "card": 300763,
+    "slot": "garment",
+    "cardName": "烏羅克斯卡片"
+  },
+  {
+    "id": "ch2_logidogi",
+    "mob": 22687,
+    "name": "羅基多基",
+    "card": 300764,
+    "slot": "headgear",
+    "cardName": "羅基多基卡片"
+  },
+  {
+    "id": "ch2_firecotton",
+    "mob": 22688,
+    "name": "火焰棉",
+    "card": 300765,
+    "slot": "accessory",
+    "cardName": "火焰棉卡片"
+  },
+  {
+    "id": "ch2_namunse",
+    "mob": 22689,
+    "name": "納姆塞",
+    "card": 300766,
+    "slot": "accessory",
+    "cardName": "納姆塞卡片"
+  },
+  {
+    "id": "ch2_namuni",
+    "mob": 22690,
+    "name": "納姆伊",
+    "card": 300767,
+    "slot": "accessory",
+    "cardName": "納姆伊卡片"
+  },
+  {
+    "id": "ch2_dudulson",
+    "mob": 22691,
+    "name": "嘟德爾之手",
+    "card": 300768,
+    "slot": "weapon",
+    "cardName": "嘟德爾之手卡片"
+  },
+  {
+    "id": "ch2_garakson",
+    "mob": 22692,
+    "name": "加拉克之手",
+    "card": 300769,
+    "slot": "weapon",
+    "cardName": "加拉克之手卡片"
+  },
+  {
+    "id": "ch2_tuktakson",
+    "mob": 22693,
+    "name": "咚匠之手",
+    "card": 300770,
+    "slot": "weapon",
+    "cardName": "咚匠之手卡片"
+  },
+  {
+    "id": "ch2_paruson",
+    "mob": 22694,
+    "name": "迅捷之手",
+    "card": 300771,
+    "slot": "weapon",
+    "cardName": "迅捷之手卡片"
+  },
+  {
+    "id": "ch2_morbang",
+    "mob": 22695,
+    "name": "莫爾邦",
+    "card": 300772,
+    "slot": "shield",
+    "cardName": "莫爾邦卡片"
+  },
+  {
+    "id": "ch2_fireclaw",
+    "mob": 22696,
+    "name": "火焰之爪",
+    "card": 300773,
+    "slot": "armor",
+    "cardName": "火焰之爪卡片"
+  },
+  {
+    "id": "ch2_flameanima",
+    "mob": 22697,
+    "name": "火之靈魂",
+    "card": 300774,
+    "slot": "accessory",
+    "cardName": "火之靈魂卡片"
+  },
+  {
+    "id": "ch2_frost_morbang",
+    "mob": 22698,
+    "name": "霜之莫爾邦",
+    "card": 300775,
+    "slot": "accessory",
+    "cardName": "霜之莫爾邦卡片"
+  },
+  {
+    "id": "ch2_alpuring",
+    "mob": 22699,
+    "name": "冰花波利",
+    "card": 300776,
+    "slot": "accessory",
+    "cardName": "冰花波利卡片"
+  },
+  {
+    "id": "ch2_icyblast",
+    "mob": 22700,
+    "name": "寒風",
+    "card": 300777,
+    "slot": "headgear",
+    "cardName": "寒風卡片"
+  },
+  {
+    "id": "ch2_iceneedle",
+    "mob": 22701,
+    "name": "冰刺",
+    "card": 300778,
+    "slot": "accessory",
+    "cardName": "冰刺卡片"
+  },
+  {
+    "id": "ch2_folnir_nilf",
+    "mob": 22702,
+    "name": "波爾尼爾・尼爾夫",
+    "card": 300779,
+    "slot": "accessory",
+    "cardName": "波爾尼爾・尼爾夫卡片"
+  },
+  {
+    "id": "ch2_folnir_myrk",
+    "mob": 22703,
+    "name": "波爾尼爾・穆爾克",
+    "card": 300780,
+    "slot": "garment",
+    "cardName": "波爾尼爾・穆爾克卡片"
+  },
+  {
+    "id": "ch2_folnir_hre",
+    "mob": 22704,
+    "name": "波爾尼爾・赫雷",
+    "card": 300781,
+    "slot": "headgear",
+    "cardName": "波爾尼爾・赫雷卡片"
+  },
+  {
+    "id": "ch2_feeos",
+    "mob": 22705,
+    "name": "菲奧斯",
+    "card": 300782,
+    "slot": "shoes",
+    "cardName": "菲奧斯卡片"
+  },
+  {
+    "id": "ch2_antirrhinum2",
+    "mob": 22711,
+    "name": "金魚草幻象",
+    "card": 300783,
+    "slot": "armor",
+    "cardName": "金魚草幻象卡片"
   }
 ]

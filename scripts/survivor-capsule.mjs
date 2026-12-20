@@ -118,8 +118,16 @@ export function capsuleMerge(target,changes){
 }
 
 export function capsuleCardFits(character,item,id){
-  return Number(id)!==300565 || (item && capsuleSlotAllowed({id:item.itemId},"acc2") &&
-    character.equipped?.acc1!==item.uid);
+  const side=capsuleCardSide(Number(id));
+  return !side||!!item&&capsuleSlotAllowed({id:item.itemId},side)&&capsuleCardsAllowSlot(item,side)&&
+    character.equipped?.[side==="acc1"?"acc2":"acc1"]!==item.uid;
+}
+export function capsuleCardSide(id){
+  if([300565,300767,300774,300775,300776,300779].includes(id))return "acc2";
+  if([300765,300766,300778].includes(id))return "acc1";
+}
+export function capsuleCardsAllowSlot(item,slot){
+  return !item.cards?.some(id=>capsuleCardSide(id)&&capsuleCardSide(id)!==slot);
 }
 export function capsuleSlotAllowed(def,slot){
   if(def.id===491101)return slot==="acc2";
@@ -176,6 +184,8 @@ export function capsuleLifeTick(game){
 // membership before iterating so that equipment slot order cannot change it.
 // Existing graded equipment only. Never infer grade from rarity or refine.
 export function capsuleGearEffects(character,equipped,traits){
+  equipped=equipped.map(row=>capsuleCardsAllowSlot(row.inst,row.slot)?row:
+    {...row,inst:{...row.inst,cards:row.inst.cards.map(id=>capsuleCardSide(id)&&capsuleCardSide(id)!==row.slot?null:id)}});
   const grade=id=>["","D","C","B","A"].indexOf(equipped.find(e=>e.inst.itemId===id)?.inst.equipmentGrade??"");
   const worn=new Map(equipped.map(({inst})=>[inst.itemId,inst.refine??0]));
   const has=id=>worn.has(id), ref=id=>worn.get(id)??0;
@@ -242,13 +252,31 @@ export function capsuleGearEffects(character,equipped,traits){
   const rightId=equipped.find(e=>e.slot==="weapon")?.inst.itemId;
   const right=typeof survivorOriginalEquipment!=="undefined"&&survivorOriginalEquipment[rightId];
   const rightLevel5=right?.WeaponLevel===5;
+  const twoHanded5=rightLevel5&&["2hSword","2hSpear","2hStaff","2hAxe","Katar","Bow","Huuma","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(right.SubType);
   for(const [small,other,key,stat] of [[300506,300519,"damageSize","patk"],[300507,300520,"magicDamageSize","smatk"]]){
     if(!card(small)||!card(other))continue;
     group(key,15);
-    if(rightLevel5&&["2hSword","2hSpear","2hStaff","2hAxe","Katar","Bow","Huuma","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(right.SubType)){
+    if(twoHanded5){
       group(key,25);add(special,stat,5);
     }
   }
+  // CH2 combinations apply once per pair. Single cards stack per socket.
+  for(const [hand,other,prefix,stat] of [[300768,300770,"damage","patk"],[300769,300771,"magicDamage","smatk"]]){
+    const pair=card(hand)&&card(other)?(twoHanded5?35:10):0;
+    if(pair&&twoHanded5)add(special,stat,7);
+    for(const id of [hand,other]){
+      const shield=card(id)&&card(300772);
+      if(shield)add(extra,"hpRate",3);
+      const value=pair+(shield?5:0);
+      if(!value)continue;
+      if(id===hand){
+        group(prefix+"Element",value,"fire");group(prefix+"Race",value,"formless");
+      }else group(prefix+"Size",value,"medium large");
+    }
+  }
+  if(card(300773))for(const id of [300762,300780])if(card(id))add(rates,"hitDamage",8);
+  if(card(4583)&&card(300761))group("magicDamageElement",18,"poison");
+  if(card(4583)&&card(300764))group("damageElement",15,"poison");
   const sets=new Set(),once=id=>!sets.has(id)&&sets.add(id);
   if(has(490818)&&card(4372))pair("Element",30);
   for(const {slot,inst:{itemId:id,refine:r=0,cards=[],equipmentGrade}} of equipped){
@@ -449,6 +477,46 @@ export function capsuleGearEffects(character,equipped,traits){
         break;
       case 300448:magic(35,"holy");break;
       case 300005:hp(10);skill("SO_EARTHGRAVE",10);break;
+      case 300761:case 300781:
+        add(special,"smatk",5);group("magicDamageElement",7+at(10,8),cid===300761?"poison":"undead");break;
+      case 300764:case 300777:
+        add(special,"patk",7);group("damageElement",12+at(10,8),cid===300764?"poison":"undead");break;
+      case 300762:case 300780:
+        group("resistElement",cid===300762?20:15,"neutral");
+        add(rates,cid===300762?"meleeDamage":"rangedDamage",20);add(rates,"hitDamage",5*y);break;
+      case 300763:
+        add(flat,"hit",45);add(rates,"hitDamage",CON>=100?55:25);
+        if(d>=120)add(extra,"perfectHit",20);break;
+      case 300765:case 300776:
+        pct(0,5);add(extra,"cast",cid===300765?5:-5);
+        if(cid===300776)delay(4);
+        if(cid===300765&&card(300776)&&once(cid)){add(special,"smatk",3);add(extra,"cast",10);delay(4)}
+        break;
+      case 300766:case 300767:case 300778:case 300779:{
+        const left=cid===300766||cid===300778;
+        add(flat,"hit",15);add(rates,cid>=300778?"meleeDamage":"rangedDamage",left?7:8);
+        if(left&&card(cid+1)&&once(cid))add(rates,"hitDamage",10);
+        break;
+      }
+      case 300768:case 300769:{
+        const prefix=cid===300768?"damage":"magicDamage";
+        group(prefix+"Element",rightLevel5?20:10,"fire");group(prefix+"Race",rightLevel5?20:10,"formless");break;
+      }
+      case 300770:case 300771:group(cid===300770?"damageSize":"magicDamageSize",rightLevel5?20:10,"medium large");break;
+      case 300772:
+        hp(-4);group("resistRace",15,"formless");group("resistSize",15,"medium large");group("resistTargetElement",15,"fire");break;
+      case 300773:hp(3);phys(3*x+at(12,10));break;
+      case 300774:add(special,"smatk",15);add(flat,"aspdFlat",3);break;
+      case 300775:
+        add(rates,"rangedDamage",level>=230?70:25);hp(-20);
+        if(d>=70)extra.noSizeFix=true;
+        if(level>=230)add(stats,"vit",-20);
+        break;
+      case 300782:phys(20);crit(-25);break;
+      case 300783:
+        group("damageClass",40,"boss");add(special,"patk",at(12,15));
+        if(level>=200)merge(traits,{POW:10,CON:10});
+        if(POW>=90)pct(15,0);break;
       case 300561:pct(8,0);group("damageRace",at(7,12)+at(9,8),"angel");break;
       case 300562:case 300564:
         add(special,"patk",7);group("damageElement",12+at(10,8),cid===300562?"earth":"water");break;
@@ -1234,6 +1302,7 @@ export function capsuleGearEffects(character,equipped,traits){
     argutus:has(490818)&&card(4372),votum:grade(490818)===4,platinum:grade(460133)===4,
     turtleMud:has(460115)&&card(27119),
     astraStone:grade(450385)>=3,astraLex:grade(450385)>=4,
+    flameAnima:card(300774),
     ltCape:ref(480554)>=9?(chaser&&ref(480554)>=13?6:2):0,
     ltMagic:grade(480554)===4,ltStar:has(490619),ltTrio:has(490619)&&has(410256)&&has(420301),
     dragonBoots:ref(470441)>=13?2:ref(470440)>=13?1:0,
@@ -1257,6 +1326,9 @@ export function capsuleAutocasts(ctx,hit,basic,random){
       if(random()<.03)rows.push({skill,level:3});
     }
   }
+  if(normal&&ctx.capsuleProcs?.flameAnima&&hit.survivorWeaponRange!=="ranged"&&
+     !["Bow","Musical","Whip","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(ctx.weaponType)&&random()<.12)
+    rows.push({skill:"AG_CRIMSON_ARROW",level:5,flameAnima:true});
   if(normal&&ctx.capsuleProcs?.ltCape){
     const ranged=hit.survivorWeaponRange==="ranged"||["Bow","Musical","Whip","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(ctx.weaponType);
     for(const [skill,level,chance] of [["AB_JUDEX",10,.20],["LG_RAYOFGENESIS",7,.20],["AG_CRIMSON_ARROW",5,.20],["HN_HELLS_DRIVE",10,.20],["HN_JACK_FROST_NOVA",10,.05],["EM_LIGHTNING_LAND",5,.05]].slice(0,ctx.capsuleProcs.ltCape)){

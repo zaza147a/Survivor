@@ -4,9 +4,14 @@
 function survivorRaidDamage(enemy,amount,game){
   if(game?.towerRun)return towerDamage(game.towerRun.floor,amount);
   const sourceId=game?.script?.survivorExpedition?.sourceId;
-  // Hard maps retain 10%, then their MVPs retain 10% of that. Round only once.
-  if(amount>0&&sourceId&&survivorAreas[sourceId]?.hard)
-    return Math.max(1,Math.floor(amount/(survivorAreas[sourceId].reduction===99||enemy?.def?.boss==="mvp"?100:10)));
+  const area=sourceId&&survivorAreas[sourceId];
+  if(amount>0&&area?.hard){
+    // Keep the two reductions multiplicative and round once per positive hit.
+    const mapRate=100-(area.reduction??90);
+    const extra=area.mvpExtraReduction??(area.reduction===99?0:90);
+    const bossRate=enemy?.def?.boss==="mvp"?100-extra:100;
+    return Math.max(1,Math.floor(amount*mapRate*bossRate/10000));
+  }
   const id=enemy?.def?.id;
   if(!(amount>0)||!id?.startsWith?.("raid_"))return amount;
   const rate=survivorMonsterCatalog[survivorMonsterMapping[id]]?.RaidDamageTaken;

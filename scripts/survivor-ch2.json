@@ -1,0 +1,476 @@
+{
+  "maps": {
+    "mu_fild02": {
+      "name": "沃倫德平原",
+      "hard": true,
+      "reduction": 99,
+      "mvpExtraReduction": 90,
+      "previewRegularDrops": true,
+      "spawns": {
+        "22674": 90,
+        "22685": 90,
+        "22687": 75
+      },
+      "extraMvp": [],
+      "source": "https://ragnaplace.com/en/ro/kr/map/mu_fild02"
+    },
+    "mu_fild03": {
+      "name": "沃倫德森林",
+      "hard": true,
+      "reduction": 99,
+      "mvpExtraReduction": 90,
+      "previewRegularDrops": true,
+      "spawns": {
+        "22688": 85,
+        "22687": 70,
+        "22686": 1,
+        "22689": 85
+      },
+      "extraMvp": [],
+      "source": "https://ragnaplace.com/en/ro/kr/map/mu_fild03"
+    },
+    "mu_dun01": {
+      "name": "太初之火1樓",
+      "hard": true,
+      "reduction": 99,
+      "mvpExtraReduction": 90,
+      "previewRegularDrops": true,
+      "spawns": {
+        "22691": 70,
+        "22692": 70,
+        "22693": 50,
+        "22690": 70
+      },
+      "extraMvp": [],
+      "source": "https://ragnaplace.com/en/ro/kr/map/mu_dun01"
+    },
+    "mu_dun02": {
+      "name": "太初之火2樓",
+      "hard": true,
+      "reduction": 99,
+      "mvpExtraReduction": 90,
+      "previewRegularDrops": true,
+      "spawns": {
+        "22696": 75,
+        "22697": 1,
+        "22693": 55,
+        "22695": 75,
+        "22694": 75
+      },
+      "extraMvp": [],
+      "source": "https://ragnaplace.com/en/ro/kr/map/mu_dun02"
+    },
+    "deadroot": {
+      "name": "死去的樹根",
+      "hard": true,
+      "reduction": 99,
+      "mvpExtraReduction": 90,
+      "previewRegularDrops": true,
+      "spawns": {
+        "22699": 90,
+        "22698": 1,
+        "22701": 90,
+        "22700": 90
+      },
+      "extraMvp": [],
+      "source": "https://ragnaplace.com/en/ro/kr/map/deadroot"
+    },
+    "rgs_dun1": {
+      "name": "扭曲的拉格斯魯特",
+      "hard": true,
+      "reduction": 99,
+      "mvpExtraReduction": 90,
+      "previewRegularDrops": true,
+      "spawns": {
+        "22705": 1,
+        "22704": 105,
+        "22703": 90,
+        "22702": 105
+      },
+      "extraMvp": [
+        22711
+      ],
+      "source": "https://ragnaplace.com/en/ro/kr/map/rgs_dun1"
+    }
+  },
+  "monsters": {
+    "22674": {
+      "id": "ch2_dragonclam",
+      "name": "勇吉洛克",
+      "mvp": false,
+      "card": 300761,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22674",
+      "stats": {
+        "level": 230,
+        "element": "Fire",
+        "elementLevel": 2,
+        "size": "Small",
+        "race": "Fish",
+        "hp": 20491619,
+        "def": 362,
+        "mdef": 232
+      }
+    },
+    "22685": {
+      "id": "ch2_flamebull",
+      "name": "弗魯索",
+      "mvp": false,
+      "card": 300762,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22685",
+      "stats": {
+        "level": 231,
+        "element": "Fire",
+        "elementLevel": 3,
+        "size": "Large",
+        "race": "Brute",
+        "hp": 23646022,
+        "def": 430,
+        "mdef": 270
+      }
+    },
+    "22686": {
+      "id": "ch2_urochs",
+      "name": "烏羅克斯",
+      "mvp": true,
+      "card": 300763,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22686",
+      "stats": {
+        "level": 255,
+        "element": "Fire",
+        "elementLevel": 4,
+        "size": "Large",
+        "race": "Brute"
+      }
+    },
+    "22687": {
+      "id": "ch2_logidogi",
+      "name": "羅基多基",
+      "mvp": false,
+      "card": 300764,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22687",
+      "stats": {
+        "level": 232,
+        "element": "Fire",
+        "elementLevel": 1,
+        "size": "Medium",
+        "race": "Brute",
+        "hp": 20633929,
+        "def": 227,
+        "mdef": 181
+      }
+    },
+    "22688": {
+      "id": "ch2_firecotton",
+      "name": "火焰棉",
+      "mvp": false,
+      "card": 300765,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22688",
+      "stats": {
+        "level": 231,
+        "element": "Fire",
+        "elementLevel": 1,
+        "size": "Medium",
+        "race": "Plant",
+        "hp": 20028309,
+        "def": 351,
+        "mdef": 258
+      }
+    },
+    "22689": {
+      "id": "ch2_namunse",
+      "name": "納姆塞",
+      "mvp": false,
+      "card": 300766,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22689",
+      "stats": {
+        "level": 232,
+        "element": "Ghost",
+        "elementLevel": 1,
+        "size": "Medium",
+        "race": "Formless",
+        "hp": 18520744,
+        "def": 247,
+        "mdef": 338
+      }
+    },
+    "22690": {
+      "id": "ch2_namuni",
+      "name": "納姆伊",
+      "mvp": false,
+      "card": 300767,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22690",
+      "stats": {
+        "level": 234,
+        "element": "Ghost",
+        "elementLevel": 2,
+        "size": "Medium",
+        "race": "Formless",
+        "hp": 22959321,
+        "def": 263,
+        "mdef": 367
+      }
+    },
+    "22691": {
+      "id": "ch2_dudulson",
+      "name": "嘟德爾之手",
+      "mvp": false,
+      "card": 300768,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22691",
+      "stats": {
+        "level": 233,
+        "element": "Fire",
+        "elementLevel": 2,
+        "size": "Medium",
+        "race": "Formless",
+        "hp": 23850387,
+        "def": 398,
+        "mdef": 258
+      }
+    },
+    "22692": {
+      "id": "ch2_garakson",
+      "name": "加拉克之手",
+      "mvp": false,
+      "card": 300769,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22692",
+      "stats": {
+        "level": 235,
+        "element": "Fire",
+        "elementLevel": 1,
+        "size": "Medium",
+        "race": "Formless",
+        "hp": 25017350,
+        "def": 404,
+        "mdef": 262
+      }
+    },
+    "22693": {
+      "id": "ch2_tuktakson",
+      "name": "咚匠之手",
+      "mvp": false,
+      "card": 300770,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22693",
+      "stats": {
+        "level": 235,
+        "element": "Fire",
+        "elementLevel": 3,
+        "size": "Medium",
+        "race": "Formless",
+        "hp": 23992392,
+        "def": 244,
+        "mdef": 200
+      }
+    },
+    "22694": {
+      "id": "ch2_paruson",
+      "name": "迅捷之手",
+      "mvp": false,
+      "card": 300771,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22694",
+      "stats": {
+        "level": 237,
+        "element": "Fire",
+        "elementLevel": 2,
+        "size": "Medium",
+        "race": "Formless",
+        "hp": 26225839,
+        "def": 410,
+        "mdef": 267
+      }
+    },
+    "22695": {
+      "id": "ch2_morbang",
+      "name": "莫爾邦",
+      "mvp": false,
+      "card": 300772,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22695",
+      "stats": {
+        "level": 239,
+        "element": "Fire",
+        "elementLevel": 3,
+        "size": "Large",
+        "race": "Formless",
+        "hp": 26351233,
+        "def": 249,
+        "mdef": 206
+      }
+    },
+    "22696": {
+      "id": "ch2_fireclaw",
+      "name": "火焰之爪",
+      "mvp": false,
+      "card": 300773,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22696",
+      "stats": {
+        "level": 239,
+        "element": "Fire",
+        "elementLevel": 2,
+        "size": "Small",
+        "race": "Formless",
+        "hp": 27476823,
+        "def": 417,
+        "mdef": 271
+      }
+    },
+    "22697": {
+      "id": "ch2_flameanima",
+      "name": "火之靈魂",
+      "mvp": true,
+      "card": 300774,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22697",
+      "stats": {
+        "level": 260,
+        "element": "Fire",
+        "elementLevel": 4,
+        "size": "Large",
+        "race": "Formless"
+      }
+    },
+    "22698": {
+      "id": "ch2_frost_morbang",
+      "name": "霜之莫爾邦",
+      "mvp": true,
+      "card": 300775,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22698",
+      "stats": {
+        "level": 255,
+        "element": "Water",
+        "elementLevel": 4,
+        "size": "Large",
+        "race": "Formless"
+      }
+    },
+    "22699": {
+      "id": "ch2_alpuring",
+      "name": "冰花波利",
+      "mvp": false,
+      "card": 300776,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22699",
+      "stats": {
+        "level": 229,
+        "element": "Water",
+        "elementLevel": 2,
+        "size": "Medium",
+        "race": "Plant",
+        "hp": 19797425,
+        "def": 236,
+        "mdef": 319
+      }
+    },
+    "22700": {
+      "id": "ch2_icyblast",
+      "name": "寒風",
+      "mvp": false,
+      "card": 300777,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22700",
+      "stats": {
+        "level": 231,
+        "element": "Water",
+        "elementLevel": 3,
+        "size": "Medium",
+        "race": "Formless",
+        "hp": 21212916,
+        "def": 238,
+        "mdef": 195
+      }
+    },
+    "22701": {
+      "id": "ch2_iceneedle",
+      "name": "冰刺",
+      "mvp": false,
+      "card": 300778,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22701",
+      "stats": {
+        "level": 232,
+        "element": "Water",
+        "elementLevel": 2,
+        "size": "Medium",
+        "race": "Formless",
+        "hp": 22656314,
+        "def": 372,
+        "mdef": 239
+      }
+    },
+    "22702": {
+      "id": "ch2_folnir_nilf",
+      "name": "波爾尼爾・尼爾夫",
+      "mvp": false,
+      "card": 300779,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22702",
+      "stats": {
+        "level": 240,
+        "element": "Dark",
+        "elementLevel": 2,
+        "size": "Medium",
+        "race": "Formless",
+        "hp": 28116571,
+        "def": 413,
+        "mdef": 268
+      }
+    },
+    "22703": {
+      "id": "ch2_folnir_myrk",
+      "name": "波爾尼爾・穆爾克",
+      "mvp": false,
+      "card": 300780,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22703",
+      "stats": {
+        "level": 240,
+        "element": "Dark",
+        "elementLevel": 3,
+        "size": "Medium",
+        "race": "Formless",
+        "hp": 26965597,
+        "def": 248,
+        "mdef": 205
+      }
+    },
+    "22704": {
+      "id": "ch2_folnir_hre",
+      "name": "波爾尼爾・赫雷",
+      "mvp": false,
+      "card": 300781,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22704",
+      "stats": {
+        "level": 240,
+        "element": "Dark",
+        "elementLevel": 2,
+        "size": "Medium",
+        "race": "Undead",
+        "hp": 31961071,
+        "def": 365,
+        "mdef": 270
+      }
+    },
+    "22705": {
+      "id": "ch2_feeos",
+      "name": "菲奧斯",
+      "mvp": true,
+      "card": 300782,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22705",
+      "stats": {
+        "level": 260,
+        "element": "Dark",
+        "elementLevel": 4,
+        "size": "Large",
+        "race": "Undead"
+      }
+    },
+    "22711": {
+      "id": "ch2_antirrhinum2",
+      "name": "金魚草幻象",
+      "mvp": true,
+      "card": 300783,
+      "source": "https://ragnaplace.com/en/ro/kr/mob/22711",
+      "stats": {
+        "level": 225,
+        "element": "Dark",
+        "elementLevel": 4,
+        "size": "Medium",
+        "hp": 50000000,
+        "def": 749,
+        "mdef": 556
+      }
+    }
+  }
+}

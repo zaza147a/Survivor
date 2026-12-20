@@ -1886,7 +1886,7 @@ function verifyStartingCombatAndMonsterStats() {
         }
         return snap;
       }
-      q.X5(character,item.uid,card===300565?"acc2":def.slot);
+      q.X5(character,item.uid,[300565,300767,300774,300775,300776,300779].includes(card)?"acc2":[300765,300766,300778].includes(card)?"acc1":def.slot);
       assert.ok(Object.values(character.equipped).includes(item.uid),"Equip effect fixture "+id);
       let before;
       if(card){
@@ -2008,7 +2008,7 @@ function verifyStartingCombatAndMonsterStats() {
       assert.equal(wrong.cards[0],null);
       assert.ok(q.vb(legacy,wrong.uid,0,card));
       assert.equal(legacy.cards[card],3);
-      const id=card===300565?491101:openGear.find(i=>forms.some(c=>q.Ao({...c,level:99},q.Ae[i]))&&q.ig(i,2)&&q.LE(q.Ae[i].slot)===q.Zt[card].compound);
+      const id=[300565,300767,300774,300775,300776,300779].includes(card)?491101:[300765,300766,300778].includes(card)?490097:openGear.find(i=>forms.some(c=>q.Ao({...c,level:99},q.Ae[i]))&&q.ig(i,2)&&q.LE(q.Ae[i].slot)===q.Zt[card].compound);
       if(!id){noSlot.push(card);continue}
       assert.doesNotMatch(entry.description.join(" "),/(?<!A)SP(?!D|L)|未全數實裝/i,String(card));
       const item=gear(id),wearer={inventory:[item],cards:{[card]:1}};
@@ -3838,7 +3838,7 @@ function verifyOrdinaryActions(){
         }finally{q.survivorMobRules[id]=rows}
       }
     }
-    const expectedTemplates=[21531,21533,21537,21950,21955,21980,21981,21982,21996,22363,22364,22370,22371,22404];
+    const expectedTemplates=[21531,21533,21537,21950,21955,21980,21981,21982,21996,22363,22364,22370,22371,22404,22686,22697,22698,22705,22711];
     const model=q.survivorMvpRows[20891].filter(r=>!r.policy.startsWith("disabled"));
     assert.ok(model.length);
     assert.deepEqual(Object.keys(q.survivorMvpRows).filter(k=>q.survivorMvpRows[k].some(r=>r.templateMob)).map(Number),expectedTemplates);
@@ -4414,7 +4414,7 @@ function verifyIncomingHp(){
   }finally{
     for(const id of fixtures)delete q.survivorMonsterMapping[id];
   }
-  assert.equal(melee+ranged+passive,669);
+  assert.equal(melee+ranged+passive,687);
   assert.ok(melee>0&&ranged>0);
   console.log("ORDINARY_HP_OK",{melee,ranged,passive});
   game.survivorEnergyCoatUntil=0;
@@ -4424,6 +4424,14 @@ function verifyIncomingHp(){
   assert.equal(q.survivorIncomingAffinity(game,lunatic,"neutral",false,true),.97);
   assert.equal(q.survivorIncomingAffinity(game,lunatic,"neutral",true,false),1);
   assert.equal(q.survivorIncomingAffinity(game,lunatic,"neutral",false,false),1);
+  // Morbang checks the attacker's innate element independently of the hit.
+  ext.renewalLoadout.affinityRates={resistTargetElement:{fire:15},resistRace:{formless:15},resistSize:{medium:15,large:15}};
+  for(const magic of [true,false]){
+    const incoming=(id,element)=>q.survivorIncomingAffinity(game,{def:{id}},element,!magic,magic);
+    assert.ok(Math.abs(incoming("ch2_flameanima","neutral")-.85**3)<1e-9);
+    assert.ok(Math.abs(incoming("ch2_frost_morbang","fire")-.85**2)<1e-9);
+    assert.equal(incoming("lunatic","fire"),1);
+  }
   delete ext.renewalLoadout.affinityRates;
   game.survivorEnergyCoatUntil=620;
   assert.equal(take(),2182);
@@ -4627,7 +4635,7 @@ function verifyExpeditionFinales() {
       const row=wiki.maps[stage+"-"+map.id];
       const pool=new Set(map.monsters.filter(m=>m.weight>0&&!q.survivorWaveDef({script:{survivorSourcePlan:{sourceId:map.id}}},m.id).boss).map(m=>q.survivorMonsterMapping[m.id]));
       assert.ok(pool.size>=2,map.id+" needs two distinct positive-weight spawns");
-      if(["moc_akhet","jor_tmple1","jor_tmple2","clock_01","jor_back3","jor_dun01","jor_dun02","jor_back4","jor_raise1","jor_back5","jor_back6","jor_root1","jor_root2","jor_maze","jor_ab01","jor_twice","jor_root3","mjo_wst01","tur_d03_i","tur_d04_i","abbey03","lhz_dun03","iz_d04_i"].includes(map.id)){
+      if(["mu_fild02","mu_fild03","mu_dun01","mu_dun02","deadroot","rgs_dun1","moc_akhet","jor_tmple1","jor_tmple2","clock_01","jor_back3","jor_dun01","jor_dun02","jor_back4","jor_raise1","jor_back5","jor_back6","jor_root1","jor_root2","jor_maze","jor_ab01","jor_twice","jor_root3","mjo_wst01","tur_d03_i","tur_d04_i","abbey03","lhz_dun03","iz_d04_i"].includes(map.id)){
         const regular=new Set(map.monsters.filter(m=>m.weight>0&&!q.Xe[m.id].boss&&q.survivorMonsterCatalog[q.survivorMonsterMapping[m.id]].Class==="Normal").map(m=>q.survivorMonsterMapping[m.id]));
         assert.ok(regular.size>=2,map.id+" must have two distinct regular monsters");
       }
@@ -4827,12 +4835,13 @@ function verifyExpeditionFinales() {
               const distance=Math.hypot(boss.x-game.player.x,boss.y-game.player.y);
               assert.ok(distance>=95&&distance<=225,final.id+" distance "+distance);
               assert.equal(boss.hp,Math.round(q.survivorOriginalMonster(boss).Hp*game.mobHp),final.id);
-              checkDamage(game,boss,areas[map.id]?.hard?100:10009);
+              const extra=areas[map.id]?.mvpExtraReduction===90;
+              checkDamage(game,boss,extra?10:areas[map.id]?.hard?100:10009);
               if(areas[map.id]?.hard){
-                assert.match(wiki.mobs[final.id].raidReduction,areas[map.id].reduction===99?/高難地圖內減傷 99%/:/合計減傷 99%/);
-                for(const [raw,result] of [[0,0],[1,1],[99,1],[199,1],[200,2],[10009,100]])
+                assert.match(wiki.mobs[final.id].raidReduction,extra?/合計減傷 99[.]9%/:areas[map.id].reduction===99?/高難地圖內減傷 99%/:/合計減傷 99%/);
+                for(const [raw,result] of [[0,0],[1,1],[99,1],[199,1],[200,extra?1:2],[10009,extra?10:100]])
                   assert.equal(q.survivorRaidDamage(boss,raw,game),result,final.id);
-                console.log("REDUCTION",map.id,final.id,"10009 -> 100");
+                console.log("REDUCTION",map.id,final.id,extra?"10009 -> 10":"10009 -> 100");
               }
               checkBrain(game,boss);
               console.log("MVP proximity",map.id,final.id,Math.round(distance));
@@ -4847,7 +4856,7 @@ function verifyExpeditionFinales() {
             if(areas[map?.id]?.hard){
               const hp=boss.hp;
               game.damageEnemy(boss,10009,{src:"firebolt",element:"neutral",final:true});
-              assert.equal(hp-boss.hp,final.kind==="mvp"||areas[map.id]?.reduction===99?100:1000,map.id);
+              assert.equal(hp-boss.hp,final.kind==="mvp"&&areas[map.id].mvpExtraReduction?10:final.kind==="mvp"||areas[map.id]?.reduction===99?100:1000,map.id);
               console.log("HARD_DAMAGE_OK",map.id,map.monsters.length,boss.def.id);
             }
             boss.hp=Math.max(1,Math.floor(boss.hp*.7));

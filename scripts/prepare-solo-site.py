@@ -713,7 +713,7 @@ function survivorOriginalGearStats(item,refine){
     source += (ROOT / "scripts/survivor-card-effects.js").read_text()
     review = json.loads((ROOT / "scripts/survivor-card-review.json").read_text())
     source = "const survivorCollectionOnly=new Set(" + json.dumps([int(k) for k,v in review.items() if v.get("collection")]) + ");\n" + source
-    source = replace_once(source,'i.compound!==LE(o.slot)?','survivorCollectionOnly.has(Number(s))?d("目前無可用效果，僅供收藏。"):!capsuleCardFits(a,n,s)?d("靈魂引渡者卡片限右飾品。"):i.compound!==LE(o.slot)?')
+    source = replace_once(source,'i.compound!==LE(o.slot)?','survivorCollectionOnly.has(Number(s))?d("目前無可用效果，僅供收藏。"):!capsuleCardFits(a,n,s)?d(capsuleCardSide(Number(s))==="acc2"?"此卡片限右飾品。":"此卡片限左飾品。"):i.compound!==LE(o.slot)?')
     source = replace_once(source,'return wt>0&&((ha=Zt[Ce])','return wt>0&&!survivorCollectionOnly.has(Ce)&&capsuleCardFits(t,P,Ce)&&((ha=Zt[Ce])')
     source = replace_once(source,'!r||l<0||(n.cards[l]=r','!r||survivorCollectionOnly.has(Number(r))||!capsuleCardFits(a,n,r)||l<0||(n.cards[l]=r')
     source = replace_once(source,'Zt[id].compound!==LE(gear.slot)','(survivorCollectionOnly.has(Number(id))||Zt[id].compound!==LE(gear.slot))')
@@ -1496,7 +1496,7 @@ function survivorEquipmentAutocast(game,enemy,hit,damage,random=ge){
     ?[]:renewalRollEquipmentAutocasts(ctx.equipmentSkills?.autocasts,new Set(Object.keys(ids)),random);
   rows.push(...capsuleAutocasts(ctx,hit,game.basicAttack,random));
   for(const row of rows){
-    if(row.ltCape||row.skill.startsWith("WL_")||row.skill==="SO_DIAMONDDUST"||row.skill==="SO_EARTHGRAVE"){
+    if(row.ltCape||row.flameAnima||row.skill.startsWith("WL_")||row.skill==="SO_DIAMONDDUST"||row.skill==="SO_EARTHGRAVE"){
       game.schedule(.01,()=>capsuleSpell(game,enemy,row.skill,random,true));
       continue;
     }
@@ -1552,7 +1552,7 @@ function survivorIncomingAffinity(game,enemy,element,physical=false,magic=false)
   const rank=game.stats.ext?.renewalDragonology;
   if(!rates&&!rank)return survivorIncomingArmorAffinity(game,element);
   const attackElement=element==null?"Neutral":renewalCanonicalElement(element);
-  const fromElement=monster?.Element?rates?.resistTargetElement?.all??0:0;
+  const fromElement=monster?.Element?(rates?.resistTargetElement?.all??0)+(rates?.resistTargetElement?.[monster.Element.toLowerCase()]??0):0;
   return Math.max(0,1-fromElement/100)*survivorDragonAffinity(rates,monster,rank,{incoming:true,attackElement})*survivorIncomingArmorAffinity(game,element);
 }
 function survivorBongunIncomingWeaponMultiplier(game,enemy){
@@ -3604,9 +3604,9 @@ try{
     # Account statistics read all characters, including older partial saves.
     source = replace_once(source, 'function BI(a){a={...a};',
                           'function BI(a){a={...a,record:{bestTime:0,bestLevel:0,bestKills:0,totalKills:0,runs:0,wins:0,...a.record}};')
-    # A dual-slot accessory with a Guide of Dead card must stay on the right.
-    source = replace_once(source, "const o=uI(n,a.job),i=", "const o=uI(n,a.job).filter(slot=>slot!==\"acc1\"||!s.cards?.includes(300565));if(!o.length)return;const i=")
-    source = replace_once(source, "X&&W5(t.job,X,Da)&&", 'X&&W5(t.job,X,Da)&&(Da!=="acc1"||!P.cards?.includes(300565))&&')
+    # Respect accessory card sides when equipping a dual-slot item.
+    source = replace_once(source, "const o=uI(n,a.job),i=", "const o=uI(n,a.job).filter(slot=>capsuleCardsAllowSlot(s,slot));if(!o.length)return;const i=")
+    source = replace_once(source, "X&&W5(t.job,X,Da)&&", 'X&&W5(t.job,X,Da)&&capsuleCardsAllowSlot(P,Da)&&')
     source = replace_once(source, "function W5(a,e,t){", "function W5(a,e,t){if(!capsuleSlotAllowed(e,t))return false;")
     source = replace_once(source, "function uI(a,e){return ua.filter(t=>t.gear===a.slot", "function uI(a,e){return ua.filter(t=>capsuleSlotAllowed(a,t.id)&&t.gear===a.slot")
     source = replace_once(source, "baseExp:g.charExp.base,jobExp:g.charExp.job,", "baseExp:g.charExp.base/(g.capsuleBuffs?.exp?2:1),jobExp:g.charExp.job/(g.capsuleBuffs?.exp?2:1),")

@@ -43177,6 +43177,428 @@
       "source": "item_db_etc.yml",
       "npcSell": 0,
       "category": "card"
+    },
+    "aegis_300761": {
+      "Id": 300761,
+      "AegisName": "aegis_300761",
+      "Name": "ch2_dragonclam Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Top": true,
+        "Head_Mid": true,
+        "Head_Low": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300761 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300761",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300762": {
+      "Id": 300762,
+      "AegisName": "aegis_300762",
+      "Name": "ch2_flamebull Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300762 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300762",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300763": {
+      "Id": 300763,
+      "AegisName": "aegis_300763",
+      "Name": "ch2_urochs Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300763 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300763",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300764": {
+      "Id": 300764,
+      "AegisName": "aegis_300764",
+      "Name": "ch2_logidogi Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Top": true,
+        "Head_Mid": true,
+        "Head_Low": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300764 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300764",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300765": {
+      "Id": 300765,
+      "AegisName": "aegis_300765",
+      "Name": "ch2_firecotton Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300765 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300765",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300766": {
+      "Id": 300766,
+      "AegisName": "aegis_300766",
+      "Name": "ch2_namunse Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300766 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300766",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300767": {
+      "Id": 300767,
+      "AegisName": "aegis_300767",
+      "Name": "ch2_namuni Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300767 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300767",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300768": {
+      "Id": 300768,
+      "AegisName": "aegis_300768",
+      "Name": "ch2_dudulson Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300768 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300768",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300769": {
+      "Id": 300769,
+      "AegisName": "aegis_300769",
+      "Name": "ch2_garakson Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300769 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300769",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300770": {
+      "Id": 300770,
+      "AegisName": "aegis_300770",
+      "Name": "ch2_tuktakson Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300770 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300770",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300771": {
+      "Id": 300771,
+      "AegisName": "aegis_300771",
+      "Name": "ch2_paruson Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300771 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300771",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300772": {
+      "Id": 300772,
+      "AegisName": "aegis_300772",
+      "Name": "ch2_morbang Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300772 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300772",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300773": {
+      "Id": 300773,
+      "AegisName": "aegis_300773",
+      "Name": "ch2_fireclaw Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300773 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300773",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300774": {
+      "Id": 300774,
+      "AegisName": "aegis_300774",
+      "Name": "ch2_flameanima Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300774 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300774",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300775": {
+      "Id": 300775,
+      "AegisName": "aegis_300775",
+      "Name": "ch2_frost_morbang Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300775 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300775",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300776": {
+      "Id": 300776,
+      "AegisName": "aegis_300776",
+      "Name": "ch2_alpuring Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300776 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300776",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300777": {
+      "Id": 300777,
+      "AegisName": "aegis_300777",
+      "Name": "ch2_icyblast Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Top": true,
+        "Head_Mid": true,
+        "Head_Low": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300777 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300777",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300778": {
+      "Id": 300778,
+      "AegisName": "aegis_300778",
+      "Name": "ch2_iceneedle Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Left_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300778 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300778",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300779": {
+      "Id": 300779,
+      "AegisName": "aegis_300779",
+      "Name": "ch2_folnir_nilf Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300779 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300779",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300780": {
+      "Id": 300780,
+      "AegisName": "aegis_300780",
+      "Name": "ch2_folnir_myrk Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Garment": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300780 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300780",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300781": {
+      "Id": 300781,
+      "AegisName": "aegis_300781",
+      "Name": "ch2_folnir_hre Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Top": true,
+        "Head_Mid": true,
+        "Head_Low": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300781 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300781",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300782": {
+      "Id": 300782,
+      "AegisName": "aegis_300782",
+      "Name": "ch2_feeos Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300782 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300782",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300783": {
+      "Id": 300783,
+      "AegisName": "aegis_300783",
+      "Name": "ch2_antirrhinum2 Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Armor": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "// CH2 300783 implemented in survivor-capsule.mjs\n",
+      "source": "https://ragnaplace.com/en/ro/kr/item/300783",
+      "npcSell": 0,
+      "category": "card"
     }
   },
   "recoveryGroup": [

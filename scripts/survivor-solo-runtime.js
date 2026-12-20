@@ -1287,7 +1287,7 @@ function survivorMapPicker(character,onChange){
         button.dataset.map=map.id;
         const title=document.createElement("b"),line=document.createElement("small");
         title.textContent=map.name+" · Lv."+levels.get(map);
-        line.textContent=hard&&!query?survivorAreas[map.id]?.reduction===99?"全怪物減傷 99% · "+(map.mvps.length?map.mvps.map(id=>d(Xe[id].name)).join("、"):"侵蝕武器"):"小怪減傷 90% · MVP 99% · "+map.mvps.map(id=>d(Xe[id].name)).join("、"):We[stage].name+" · "+source.names[0].name+(entry===source.names[0]?"":" 掉落 "+entry.name);
+        line.textContent=hard&&!query?survivorAreas[map.id]?.reduction===99?(survivorAreas[map.id].mvpExtraReduction&&map.mvps.length?"小怪減傷 99% · MVP 99.9% · ":"全怪物減傷 99% · ")+(map.mvps.length?map.mvps.map(id=>d(Xe[id].name)).join("、"):"侵蝕武器"):"小怪減傷 90% · MVP 99% · "+map.mvps.map(id=>d(Xe[id].name)).join("、"):We[stage].name+" · "+source.names[0].name+(entry===source.names[0]?"":" 掉落 "+entry.name);
         button.append(title,line);
         button.onclick=()=>{
           selected?.classList.remove("sel");
@@ -1404,7 +1404,7 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
   return `<div class="stg-banner" style="--art:url('${art}')">
     <span class="stg-banner-state ${state.cls}">${state.text}</span>
     <span class="stg-banner-mvp">${icon(info.face,2)}</span>
-    <div class="stg-banner-text"><b>${jo(raid?.name??stage.name)}</b><small>${jo(stage.place)} · ${maps.length} 張地圖${survivorAreas[maps[0]?.id]?.reduction===99?" · 全怪物減傷 99%":survivorAreas[maps[0]?.id]?.hard?" · 全怪物減傷 90% · MVP 合計 99%":""}</small></div></div>
+    <div class="stg-banner-text"><b>${jo(raid?.name??stage.name)}</b><small>${jo(stage.place)} · ${maps.length} 張地圖${survivorAreas[maps[0]?.id]?.mvpExtraReduction&&maps[0].mvps.length?" · 全圖減傷 99% · MVP 合計 99.9%":survivorAreas[maps[0]?.id]?.reduction===99?" · 全怪物減傷 99%":survivorAreas[maps[0]?.id]?.hard?" · 全怪物減傷 90% · MVP 合計 99%":""}</small></div></div>
     <div class="stg-sec"><div class="box-title">終局首領 · 10 分鐘</div>
     <div class="stg-bosses">${bosses}</div>
     <small>${raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
@@ -1476,7 +1476,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
     mapImage.src="assets/"+(re.manifest.mapPreviews?.[source.id]??"atlas/"+source.id+".png");
     mapImage.alt=source.name+"地圖";
     mapImage.className=source.id.startsWith("moc_prydn")?"nightmare":"";
-    preview.textContent=(survivorAreas[source.id]?.reduction===99?"高難地圖 · 全怪物減傷 99% · ":survivorAreas[source.id]?.hard?"高難地圖 · 全怪物減傷 90% · MVP 合計 99% · ":"")+"主力 Lv."+survivorMapLevel(source)+" · "+source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");
+    preview.textContent=(survivorAreas[source.id]?.mvpExtraReduction&&source.mvps.length?"高難地圖 · 全圖減傷 99% · MVP 合計 99.9% · ":survivorAreas[source.id]?.reduction===99?"高難地圖 · 全怪物減傷 99% · ":survivorAreas[source.id]?.hard?"高難地圖 · 全怪物減傷 90% · MVP 合計 99% · ":"")+"主力 Lv."+survivorMapLevel(source)+" · "+source.id+" · "+source.monsters.map(({id})=>d(Xe[id].name)+" Lv."+level(id)).join("、");
     if(source.raid)preview.textContent="10 分鐘後連戰 · "+source.mvps.map(id=>d(Xe[id].name)).join(" → ");
     refreshPity();
     refreshDrops();
@@ -1538,7 +1538,9 @@ function survivorShowMonsterInfo(game,info){
   const monster=survivorMonsterCatalog[info.id];
   if(survivorAreas[game?.script?.survivorExpedition?.sourceId]?.hard){
     fields.push(["高難地圖減傷",(survivorAreas[game.script.survivorExpedition.sourceId].reduction??90)+"%"]);
-    if(monster?.Modes?.Mvp&&survivorAreas[game.script.survivorExpedition.sourceId].reduction!==99)fields.push(["MVP 額外減傷","90%"],["合計減傷","99%"]);
+    const area=survivorAreas[game.script.survivorExpedition.sourceId];
+    if(monster?.Modes?.Mvp&&(area.mvpExtraReduction||area.reduction!==99))
+      fields.push(["MVP 額外減傷","90%"],["合計減傷",area.reduction===99?"99.9%":"99%"]);
   }
   else if(monster?.RaidDamageTaken!=null)fields.push(["革新減傷",(100-monster.RaidDamageTaken)+"%（"+monster.RaidDamageSource+"）"]);
   if(monster?.ProvisionalStats)fields.push(["資料待核實",monster.Modes?.Mvp?"部分數值暫定":"部分數值暫定，僅普攻"]);

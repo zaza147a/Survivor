@@ -1296,7 +1296,7 @@ try{
      const hardMaps=()=>results.evaluateAll(rows=>rows.map(r=>r.dataset.map).sort());
      assert.deepEqual(await hardMaps(),["jor_tmple1","jor_tmple2","mjo_wst01"]);
      await p.locator("#stg-hard-tabs button").last().click();
-     assert.deepEqual(await hardMaps(),["ch1zero1","ch1zero2","ch1zero3","ch1zero4","moc_akhet"]);
+     assert.deepEqual(await hardMaps(),["ch1zero1","ch1zero2","ch1zero3","ch1zero4","deadroot","moc_akhet","mu_dun01","mu_dun02","mu_fild02","mu_fild03","rgs_dun1"]);
      assert.match(await p.locator("#stg-detail").innerText(),/全怪物減傷 99%/);
      await p.locator('#stg-list [data-map="moc_akhet"]').click();
      const detail=await p.locator("#stg-detail").innerText();
@@ -1304,6 +1304,26 @@ try{
      assert.match(detail,/靈魂引渡者/);
      assert.doesNotMatch(detail,/侵蝕武器/);
      for(let id=300561;id<=300565;id++)assert.equal(await p.locator('#stg-detail [data-map-drop="c'+id+'"]').count(),1);
+     await p.locator('#stg-list [data-map="rgs_dun1"]').click();
+     const ch2Detail=await p.locator("#stg-detail").innerText();
+     assert.match(ch2Detail,/99[.]9%/);
+     assert.match(ch2Detail,/金魚草幻象/);
+     assert.match(ch2Detail,/菲奧斯/);
+     await p.locator("#stg-go").click({timeout:3000});
+     const ch2Boss=p.locator("#solo-expedition-final");
+     for(const id of ["ch2_antirrhinum2","ch2_feeos"]){
+       // qa.raidGuide mounts the selectors without opening the NPC dialogue.
+       assert.ok(await ch2Boss.isEnabled());
+       await ch2Boss.selectOption(id,{force:true,timeout:3000});
+       const card=id==="ch2_feeos"?300782:300783;
+       assert.equal(await p.locator('#npc-text [data-map-drop="c'+card+'"]').count(),1);
+       assert.equal(await ch2Boss.inputValue(),id);
+     }
+     await p.evaluate(()=>qa.captain());
+     await open();
+     await p.addStyleTag({content:"#splash{display:none!important}"});
+     await p.evaluate(()=>qa.raidGuide(true));
+     await p.locator("#stg-hard-tabs button").last().click();
      await search.fill("靈魂引渡者卡片");
      assert.deepEqual(await hardMaps(),["moc_akhet"]);
      await search.fill("被侵蝕的弓");
@@ -1451,8 +1471,8 @@ try{
      console.log("OFFLINE",...args,JSON.stringify(result));
      assert.equal(result.count+result.remaining,144*args[1]);
      if(args[2]===5){
-       assert.equal(result.bossCount,115);
-       assert.equal(result.guarantees,112);
+       assert.equal(result.bossCount,120);
+       assert.equal(result.guarantees,117);
      }
      if(args[2]===4){
        await open();

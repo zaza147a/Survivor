@@ -1005,6 +1005,44 @@ test("Dragon boots distinguish matching armor, card, unreleased headgear and LT 
   }
  }
 });
+test("CH2 card pairs, refinement and natural stat thresholds",()=>{
+  const fx=(cards,slot="acc2",refine=12,level=230,stats={},traits={})=>
+    capsuleGearEffects({level,stats,traits},[{slot,inst:{itemId:1,cards,refine}}],{});
+  const original=globalThis.survivorOriginalEquipment;
+  try{
+    for(const [WeaponLevel,SubType,total] of [[4,"Bow",25],[5,"Dagger",35],[5,"Bow",60]]){
+      globalThis.survivorOriginalEquipment={1:{WeaponLevel,SubType}};
+      for(const [id,key,stat] of [[300768,"damage","patk"],[300769,"magicDamage","smatk"]]){
+        const f=fx([id,id+2,300772],"weapon");
+        assert.equal(f.affinity[key+"Element"].fire,total);
+        assert.equal(f.affinity[key+"Race"].formless,total);
+        assert.deepEqual(f.affinity[key+"Size"],{medium:total,large:total});
+        assert.equal(f.extra.hpRate,2);
+        assert.equal(f.special[stat]??0,total===60?7:0);
+      }
+    }
+  }finally{globalThis.survivorOriginalEquipment=original}
+  assert.equal(fx([300764,4583],"head_top",10).affinity.damageElement.poison,35);
+  assert.equal(fx([300761,4583],"head_top",9).affinity.magicDamageElement.poison,25);
+  assert.equal(fx([300777]).affinity.damageElement.undead,20);
+  assert.equal(fx([300781]).affinity.magicDamageElement.undead,15);
+  assert.equal(fx([300762,300780,300773]).rates.hitDamage,56);
+  assert.equal(fx([300773]).rates.meleeDamage,28);
+  assert.equal(fx([300763],"garment",0,230,{dex:120},{CON:100}).rates.hitDamage,55);
+  assert.equal(fx([300782]).rates.criticalDamage,-25);
+  assert.equal(fx([300783],"armor",12,230,{},{POW:90}).rates.atkRate,15);
+  assert.equal(fx([300775],"acc2",0,230,{dex:70}).extra.noSizeFix,true);
+  assert.equal(fx([300775],"acc1").rates.rangedDamage,undefined);
+  for(const left of [300765,300766,300778]){
+    const right=left===300765?300776:left+1;
+    const f=capsuleGearEffects({},[{slot:"acc1",inst:{itemId:1,cards:[left]}},{slot:"acc2",inst:{itemId:2,cards:[right]}}],{});
+    if(left===300765){assert.equal(f.extra.cast,10);assert.equal(f.extra.delay,8)}
+    else assert.equal(f.rates.hitDamage,10);
+  }
+  const ctx={capsuleProcs:fx([300774]).extra.procs};
+  assert.equal(capsuleAutocasts(ctx,{src:"basic"},"basic",()=>.119)[0].skill,"AG_CRIMSON_ARROW");
+  assert.equal(capsuleAutocasts(ctx,{src:"basic",survivorWeaponRange:"ranged"},"basic",()=>0).length,0);
+});
 test("Akhet headgear and shoe cards apply the proper target and refine thresholds",()=>{
   const fx=(card,refine)=>capsuleGearEffects({},[{slot:card===300561?"shoes":"head_top",inst:{itemId:1,cards:[card],refine}}],{});
   for(const r of [6,7,8,9,10,11]){
@@ -1023,6 +1061,9 @@ test("Akhet headgear and shoe cards apply the proper target and refine threshold
 });
 test("Guide of Dead cannot be inserted in a left accessory",()=>{
   const both={uid:"both",itemId:490669};
+  assert.equal(capsuleCardFits({equipped:{}},{...both,cards:[300765]},300776),false);
+  assert.equal(capsuleCardFits({equipped:{}},{...both,cards:[300776]},300765),false);
+  assert.equal(capsuleCardFits({equipped:{}},{...both,cards:[300765]},300766),true);
   assert.equal(capsuleCardFits({equipped:{}},{uid:"left",itemId:490097},300565),false);
   assert.equal(capsuleCardFits({equipped:{acc1:"both"}},both,300565),false);
   assert.equal(capsuleCardFits({equipped:{acc1:"both"}},both,4144),true);

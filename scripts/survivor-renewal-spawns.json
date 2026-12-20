@@ -13278,6 +13278,217 @@
           }
         ]
       }
+    },
+    "mu_fild02": {
+      "maps": {
+        "mu_fild02": [
+          {
+            "id": 22674,
+            "name": "勇吉洛克",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22685,
+            "name": "弗魯索",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22687,
+            "name": "羅基多基",
+            "spawnType": "monster",
+            "count": 75,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "mu_fild03": {
+      "maps": {
+        "mu_fild03": [
+          {
+            "id": 22688,
+            "name": "火焰棉",
+            "spawnType": "monster",
+            "count": 85,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22687,
+            "name": "羅基多基",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22686,
+            "name": "烏羅克斯",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22689,
+            "name": "納姆塞",
+            "spawnType": "monster",
+            "count": 85,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "mu_dun01": {
+      "maps": {
+        "mu_dun01": [
+          {
+            "id": 22691,
+            "name": "嘟德爾之手",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22692,
+            "name": "加拉克之手",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22693,
+            "name": "咚匠之手",
+            "spawnType": "monster",
+            "count": 50,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22690,
+            "name": "納姆伊",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "mu_dun02": {
+      "maps": {
+        "mu_dun02": [
+          {
+            "id": 22696,
+            "name": "火焰之爪",
+            "spawnType": "monster",
+            "count": 75,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22697,
+            "name": "火之靈魂",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22693,
+            "name": "咚匠之手",
+            "spawnType": "monster",
+            "count": 55,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22695,
+            "name": "莫爾邦",
+            "spawnType": "monster",
+            "count": 75,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22694,
+            "name": "迅捷之手",
+            "spawnType": "monster",
+            "count": 75,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "deadroot": {
+      "maps": {
+        "deadroot": [
+          {
+            "id": 22699,
+            "name": "冰花波利",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22698,
+            "name": "霜之莫爾邦",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22701,
+            "name": "冰刺",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22700,
+            "name": "寒風",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 0
+          }
+        ]
+      }
+    },
+    "rgs_dun1": {
+      "maps": {
+        "rgs_dun1": [
+          {
+            "id": 22705,
+            "name": "菲奧斯",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22704,
+            "name": "波爾尼爾・赫雷",
+            "spawnType": "monster",
+            "count": 105,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22703,
+            "name": "波爾尼爾・穆爾克",
+            "spawnType": "monster",
+            "count": 90,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22702,
+            "name": "波爾尼爾・尼爾夫",
+            "spawnType": "monster",
+            "count": 105,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22711,
+            "name": "金魚草幻象",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
     }
   },
   "mapSources": {
@@ -14600,6 +14811,30 @@
     "moc_akhet": {
       "name": "古代神殿阿克赫特",
       "source": "https://ragnaplace.com/zh-t/ro/tw/map/moc_akhet"
+    },
+    "mu_fild02": {
+      "name": "沃倫德平原",
+      "source": "https://ragnaplace.com/en/ro/kr/map/mu_fild02"
+    },
+    "mu_fild03": {
+      "name": "沃倫德森林",
+      "source": "https://ragnaplace.com/en/ro/kr/map/mu_fild03"
+    },
+    "mu_dun01": {
+      "name": "太初之火1樓",
+      "source": "https://ragnaplace.com/en/ro/kr/map/mu_dun01"
+    },
+    "mu_dun02": {
+      "name": "太初之火2樓",
+      "source": "https://ragnaplace.com/en/ro/kr/map/mu_dun02"
+    },
+    "deadroot": {
+      "name": "死去的樹根",
+      "source": "https://ragnaplace.com/en/ro/kr/map/deadroot"
+    },
+    "rgs_dun1": {
+      "name": "扭曲的拉格斯魯特",
+      "source": "https://ragnaplace.com/en/ro/kr/map/rgs_dun1"
     }
   }
 }

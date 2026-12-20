@@ -599,5 +599,53 @@
     "hard": true,
     "reduction": 99,
     "previewRegularDrops": true
+  },
+  "mu_fild02": {
+    "parent": "payon_cave",
+    "name": "沃倫德平原",
+    "hard": true,
+    "reduction": 99,
+    "mvpExtraReduction": 90,
+    "previewRegularDrops": true
+  },
+  "mu_fild03": {
+    "parent": "payon_cave",
+    "name": "沃倫德森林",
+    "hard": true,
+    "reduction": 99,
+    "mvpExtraReduction": 90,
+    "previewRegularDrops": true
+  },
+  "mu_dun01": {
+    "parent": "payon_cave",
+    "name": "太初之火1樓",
+    "hard": true,
+    "reduction": 99,
+    "mvpExtraReduction": 90,
+    "previewRegularDrops": true
+  },
+  "mu_dun02": {
+    "parent": "payon_cave",
+    "name": "太初之火2樓",
+    "hard": true,
+    "reduction": 99,
+    "mvpExtraReduction": 90,
+    "previewRegularDrops": true
+  },
+  "deadroot": {
+    "parent": "payon_cave",
+    "name": "死去的樹根",
+    "hard": true,
+    "reduction": 99,
+    "mvpExtraReduction": 90,
+    "previewRegularDrops": true
+  },
+  "rgs_dun1": {
+    "parent": "payon_cave",
+    "name": "扭曲的拉格斯魯特",
+    "hard": true,
+    "reduction": 99,
+    "mvpExtraReduction": 90,
+    "previewRegularDrops": true
   }
 }

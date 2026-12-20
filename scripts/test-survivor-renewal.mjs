@@ -83,17 +83,54 @@ test("stage selection trims source waves and a chosen MVP waits for 600 seconds"
 test("all imported spawn and drop references resolve against pinned data",()=>{
  assert.equal(spawns.sourceCommit,mobs.sourceCommit);assert.equal(mobs.sourceCommit,items.sourceCommit);
  const rows=Object.values(spawns.regions).flatMap(r=>Object.values(r.maps).flat());
- assert.equal(rows.length,1679);assert.equal(new Set(rows.map(x=>x.id)).size,784);
+ assert.equal(rows.length,1704);assert.equal(new Set(rows.map(x=>x.id)).size,807);
  for(const row of rows)assert.ok(mobs.monsters[row.id],String(row.id));
  let drops=0;
  for(const m of Object.values(mobs.monsters))for(const d of [...m.Drops,...m.MvpDrops]){
   assert.ok(items.items[d.Item],d.Item);assert.ok(Number.isFinite(d.Rate));drops++;
  }
- assert.equal(drops,5449);
+ assert.equal(drops,5472);
  const importedItems=Object.values(items.items);
  assert.equal(new Set(importedItems.map(row=>row.Id)).size,importedItems.length);
  assert.equal(items.items.Destroyer.SubType,"Grenade");
- assert.equal(Object.values(mobs.monsters).filter(m=>m.Modes.Mvp===true).length,115);
+ assert.equal(Object.values(mobs.monsters).filter(m=>m.Modes.Mvp===true).length,120);
+});
+test("CH2 reduces regular hits by 99% and MVP hits by 99.9% without changing other maps",()=>{
+ const {maps,monsters}=load("./survivor-ch2.json");
+ assert.equal(Object.keys(maps).length,6);
+ assert.equal(new Set(Object.values(monsters).map(m=>m.card)).size,23);
+ assert.deepEqual(maps.rgs_dun1.extraMvp,[22711]);
+ assert.equal(maps.rgs_dun1.spawns[22705],1);
+ const src=readFileSync(new URL("./survivor-renewal-skills.js",import.meta.url),"utf8");
+ const damage=Function("survivorAreas",src.split("const survivorRenewal =")[0]+";return survivorRaidDamage")(load("./survivor-areas.json"));
+ const hit=(sourceId,boss,amount)=>damage({def:{boss}},amount,{script:{survivorExpedition:{sourceId}}});
+ for(const [key,map] of Object.entries(maps)){
+   const counts={...map.spawns,...Object.fromEntries(map.extraMvp.map(i=>[i,1]))};
+   assert.deepEqual(Object.fromEntries(spawns.regions[key].maps[key].map(r=>[r.id,r.count])),counts);
+   for(const id of Object.keys(counts)){
+     const {card,mvp,stats}=monsters[id],m=mobs.monsters[id];
+     for(const [field,value] of Object.entries(stats)){
+       const column=({def:"Defense",mdef:"MagicDefense"})[field]??field[0].toUpperCase()+field.slice(1);
+       assert.equal(m[column],value,id+" "+field);
+     }
+     const rate=mvp ? .0015 : .002;
+     assert.deepEqual(rollRenewalDrops(m,items.items,{rng:()=>rate-.00001}).cards,[card]);
+     assert.deepEqual(rollRenewalDrops(m,items.items,{rng:()=>rate}).cards,[]);
+     if(mvp){
+       assert.equal(mvpCardId(m,items.items),card);
+       assert.deepEqual(settleMvpCards({[id]:499},[{id:+id,card}],[]),{next:{[id]:0},guaranteed:[card]});
+     }
+   }
+   for(const [n,regular,mvp] of [[0,0,0],[1,1,1],[1999,19,1],[2000,20,2],[10009,100,10]]){
+     assert.equal(hit(key,null,n),regular);
+     assert.equal(hit(key,"mini",n),regular);
+     assert.equal(hit(key,"mvp",n),mvp);
+   }
+ }
+ assert.equal(hit("moc_akhet","mvp",10009),100);
+ assert.equal(hit("jor_tmple1",null,10009),1000);
+ assert.equal(hit("jor_tmple1","mvp",10009),100);
+ assert.equal(hit("prt_sewb4","mvp",10009),10009);
 });
 test("Akhet variants share cards, Guide of Dead has its own 500th defeat guarantee",()=>{
  const rows=spawns.regions.moc_akhet.maps.moc_akhet;
@@ -108,7 +145,7 @@ test("Akhet variants share cards, Guide of Dead has its own 500th defeat guarant
  assert.deepEqual(settleMvpCards({22404:499},[{id:22404,card}],[]),{next:{22404:0},guaranteed:[card]});
 });
 test("Sanctuary and pit horde tiles are reachable from the player spawn",()=>{
- for(const code of ["jor_root1","jor_root2","jor_maze","jor_ab01","jor_raise1","moc_akhet"]){
+ for(const code of ["jor_root1","jor_root2","jor_maze","jor_ab01","jor_raise1","moc_akhet",...Object.keys(load("./survivor-ch2.json").maps)]){
    const base="../client/assets/terrain/"+code+"/",scene=load(base+"scene.json");
    const w=2*scene.width,h=2*scene.height,[x,y]=scene.start;
    const mask=gunzipSync(readFileSync(new URL(base+"mesh.bin",import.meta.url))).subarray(-w*h);
@@ -148,7 +185,7 @@ test("Canyon, sanctuary and pit map weights and shared card drops follow the two
 });
 test("MVP pity is independent, resets on natural drops and guarantees exactly one card at 500",()=>{
  const bosses=Object.values(mobs.monsters).filter(m=>m.Modes.Mvp).map(m=>({id:m.Id,card:mvpCardId(m,items.items)}));
- assert.equal(bosses.length,115);
+ assert.equal(bosses.length,120);
  assert.deepEqual(bosses.filter(b=>!b.card).map(b=>b.id),[1917,2441,2442]);
  assert.equal(mvpCardId(mobs.monsters[1002],items.items),undefined);
  const bug=bosses.find(b=>b.id===1086);
@@ -216,7 +253,7 @@ import {eligibleMvpSkills,selectMvpSkill,recordMvpCast} from "./survivor-mvp-ai.
 test("all retained MVP skill IDs have original definitions and disabled skills cannot cast",()=>{
  const ai=load("./survivor-renewal-mvp-skills.json"), defs=load("./survivor-renewal-mvp-skill-definitions.json");
  const rows=Object.values(ai.monsters).flat(),active=rows.filter(r=>!r.policy.startsWith("disabled-"));
- assert.equal(Object.keys(ai.monsters).length,115);assert.equal(rows.length,2445);assert.equal(active.length,617);
+ assert.equal(Object.keys(ai.monsters).length,120);assert.equal(rows.length,2445);assert.equal(active.length,617);
  assert.equal(new Set(active.map(r=>r.skillId)).size,31);
  for(const row of active)assert.ok(defs.definitions[row.skillId]);
  for(const row of rows.filter(r=>r.policy.startsWith("disabled-"))){
@@ -299,7 +336,7 @@ test("northern rise sprites have all directions and valid frame references",()=>
 });
 test("native monster mapping resolves only explicit original records",()=>{
  const {mapping}=load("./survivor-renewal-monster-map.json");
- assert.equal(Object.keys(mapping).length,765);
+ assert.equal(Object.keys(mapping).length,788);
  for(const id of Object.values(mapping))assert.ok(mobs.monsters[id]);
  assert.equal(renewalMonsterRecord({def:{id:"poring"}},mobs.monsters,mapping).Id,1002);
  assert.equal(renewalMonsterRecord({def:{id:"hornet"}},mobs.monsters,mapping).Id,1004);
