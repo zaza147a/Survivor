@@ -486,8 +486,8 @@ function saveKeys(storage) {
     .filter(key => key && isSoloSaveKey(storage,key));
 }
 
-export function exportSoloSave(storage) {
-  const data = Object.fromEntries(saveKeys(storage).map(key => [key, storage.getItem(key)]));
+export function exportSoloSave(storage,include=()=>true) {
+  const data = Object.fromEntries(saveKeys(storage).filter(include).map(key => [key, storage.getItem(key)]));
   data[CHARACTERS] ??= "[]";
   return JSON.stringify({format: FORMAT, version: 1, data}, null, 2);
 }
@@ -538,9 +538,9 @@ export function parseSoloSave(text) {
   return {data: save.data, characterCount: characters.length};
 }
 
-export function restoreSoloSave(storage, text) {
+export function restoreSoloSave(storage, text, keepLocal=()=>false) {
   const {data, characterCount} = parseSoloSave(text);
-  const keys = new Set([...saveKeys(storage), ...Object.keys(data)]);
+  const keys = new Set([...saveKeys(storage).filter(key=>!keepLocal(key)), ...Object.keys(data)]);
   const before = new Map([...keys].map(key => [key, storage.getItem(key)]));
   try {
     for (const key of keys) storage.removeItem(key);

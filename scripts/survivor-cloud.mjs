@@ -155,6 +155,8 @@ export function cloudClient({url,key},storage,request=fetch,{legacy,locks=global
   };
 }
 
+// Battle checkpoints belong to this browser. Older cloud revisions may contain them.
+const localRunKey=key=>typeof key==="string"&&key.startsWith("survivor-solo.run.v1.");
 // Compare the actual exported values, independent of JSONB object key order.
 export function saveIdentity(payload){
   return JSON.stringify(Object.entries(payload.data).sort(([a],[b])=>a<b?-1:a>b?1:0));
@@ -170,11 +172,20 @@ async function fingerprint(identity){
 export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSoloSave}){
   let remote,linked=false,busy=false,generation=0;
   const snapshot=text=>{
-    const parsed=parseSoloSave(text);
     const payload=JSON.parse(text);
+    const legacyRuns=Object.keys(payload.data??{}).filter(localRunKey);
+    for(const key of legacyRuns)delete payload.data[key];
+    if(legacyRuns.length)text=JSON.stringify(payload);
+    const parsed=parseSoloSave(text);
     return {text,payload,count:parsed.characterCount,identity:saveIdentity(payload)};
   };
-  const local=()=>snapshot(exportSoloSave(storage));
+  const local=()=>snapshot(exportSoloSave(storage,key=>!localRunKey(key)));
+  function restoreSlot(slot){
+    // Keep only local checkpoints for characters retained by this account.
+    const ids=new Set(JSON.parse(slot.payload.data["survivor-solo.characters.v1"]).map(c=>c.id));
+    const sameOwner=!!anchor();
+    restoreSoloSave(storage,slot.text,key=>sameOwner&&localRunKey(key)&&ids.has(key.split(".").at(-1)));
+  }
   function freshDevice(slot){
     // A shared inventory, run or pet save can survive deletion of the last character.
     // First launch creates a zero balance wallet and empty achievement counters.
@@ -221,17 +232,18 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
         const started=generation;
         const a=automatic&&anchor(),before=automatic&&local();
         const hash=automatic&&await fingerprint(before.identity);
-        const clean=a&&a.hash===hash;
+        // Migrate pre-update anchors only if the entire old snapshot still matches.
+        const clean=a&&(a.hash===hash||a.hash===await fingerprint(saveIdentity(JSON.parse(exportSoloSave(storage)))));
         let row=await client.read(!!clean);
         const same=()=>a&&a.revision===(row?.revision??0)&&a.date===(row?.updated_at??null);
         if(clean&&row){
           if(same())row={...row,payload:before.payload};
           else row=await client.read();
         }
-        const digest=row&&client.account?.id?await fingerprint(saveIdentity(row.payload)):null;
+        const saved=row?snapshot(JSON.stringify(row.payload)):null;
+        const digest=saved&&client.account?.id?await fingerprint(saved.identity):null;
         if(started!==generation)throw new CloudConflict();
         if(row&&(!Number.isSafeInteger(row.revision)||row.revision<1))throw new CloudConflict();
-        const saved=row?snapshot(JSON.stringify(row.payload)):null;
         if(saved&&!saved.count)throw Error("雲端存檔沒有角色，已停止同步。");
         remote=row?{...saved,revision:row.revision,date:row.updated_at,digest}:null;
         const current=local();
@@ -242,7 +254,7 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
             linked=true;
             remember(null,before.identity===current.identity?hash:null);
           }else if(remote&&((!a&&freshDevice(current))||(clean&&remote.revision>a.revision&&Date.parse(remote.date)>=(a.date?Date.parse(a.date):0)))){
-            restoreSoloSave(storage,remote.text);
+            restoreSlot(remote);
             linked=true;
             remember(remote,digest);
             return {...remote,restored:true};
@@ -294,7 +306,7 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
         try{
           const row=await client.write(payload,previous.revision);
           if(started!==generation||local().identity!==previous.identity)throw new CloudConflict();
-          restoreSoloSave(storage,next.text);
+          restoreSlot(next);
           remote={...next,revision:row.revision,date:row.updated_at,digest:hash};
           remember(remote,hash);
         }catch(error){
@@ -314,7 +326,7 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
           const row=await client.claim(letter,previous.revision);
           const next=snapshot(JSON.stringify(row.payload)),hash=await fingerprint(next.identity);
           if(!valid()||row.revision!==previous.revision+1)throw new CloudConflict();
-          restoreSoloSave(storage,next.text);
+          restoreSlot(next);
           remote={...next,revision:row.revision,date:row.updated_at,digest:hash};
           remember(remote,hash);
         }catch(error){
@@ -327,7 +339,7 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
     restore(){
       if(busy||!remote)throw Error("請先比對雲端存檔。");
       linked=false;
-      restoreSoloSave(storage,remote.text);
+      restoreSlot(remote);
       // A second device may advance the slot before the reload finishes.
       remember(remote,remote.digest);
       linked=true;
@@ -336,7 +348,7 @@ export function cloudSync(client,storage,{exportSoloSave,parseSoloSave,restoreSo
 }
 
 // Coalesce inventory writes. An immediate trigger during a request runs once it finishes.
-export function backupSchedule(run,busy,clock=globalThis){
+export function backupSchedule(run,busy,clock=globalThis,inRun=()=>false){
   let timer,queued=false;
   function cancel(){
     clock.clearTimeout(timer);
@@ -350,15 +362,17 @@ export function backupSchedule(run,busy,clock=globalThis){
   }
   return {
     now,cancel,
-    changed(){
+    check(){if(!inRun())now()},
+    changed(key){
+      if(localRunKey(key)||inRun())return;
       clock.clearTimeout(timer);
-      timer=clock.setTimeout(now,0);
+      timer=clock.setTimeout(()=>{if(!inRun())now()},0);
     },
     resume(){if(queued)now()}
   };
 }
 
-export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
+export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{},inRun=inBattle){
   const el=id=>document.getElementById("cloud-"+id);
   const dialog=document.getElementById("save-cloud"),form=el("auth"),status=el("status");
   const client=cloudClient(config,localStorage,fetch,{legacy:sessionStorage,onInvalidated(){
@@ -567,9 +581,9 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
       const written=await sync.upload(true);
       tell(written?"自動備份完成。":"進度一致，無需重複上傳。");
     });
-  },()=>loading);
+  },()=>loading,globalThis,inRun);
   window.addEventListener("survivor-save-changed",event=>{
-    if(event.detail&&!saveApi.isSoloSaveKey(localStorage,event.detail))return;
+    if(event.detail&&(localRunKey(event.detail)||!saveApi.isSoloSaveKey(localStorage,event.detail)))return;
     if(!client.account){
       if(!guest)return;
       // Guest edits must never be retried as an account's pending upload.
@@ -580,7 +594,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
     sync.changed();
     if(!loading&&status.dataset.error!=="true")labelButtons("待備份");
     if(dialog.open&&!loading)render();
-    schedule.changed();
+    schedule.changed(event.detail);
   });
   // Let the writing window finish its upload. This only
   // reads the cloud slot. A difference must never start an upload or restore.
@@ -595,7 +609,7 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
       return;
     }
     if(!client.account||event.storageArea!==localStorage||
-       (event.key!==null&&!saveApi.isSoloSaveKey(localStorage,event.key)))return;
+       (event.key!==null&&(localRunKey(event.key)||!saveApi.isSoloSaveKey(localStorage,event.key))))return;
     // A restore removes and rewrites multiple keys before events are delivered.
     if(sync.linked&&!sync.busy){
       try{if(sync.local().identity===sync.remote.identity)return}catch{}
@@ -612,11 +626,11 @@ export function mountCloud(config,saveApi,inBattle,onIdentity=()=>{}){
   window.addEventListener("online",()=>{
     if(client.account&&!loading&&!sync.busy&&!sync.linked&&!inBattle())task(compare);
   });
-  for(const event of ["online","survivor-town-ready","survivor-settled"])
-    window.addEventListener(event,schedule.now);
-  document.addEventListener("visibilitychange",()=>{if(document.hidden)schedule.now()});
-  window.addEventListener("pagehide",schedule.now);
-  setInterval(schedule.now,60000);
+  window.addEventListener("survivor-settled",schedule.now);
+  for(const event of ["online","survivor-town-ready","pagehide"])
+    window.addEventListener(event,schedule.check);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)schedule.check()});
+  setInterval(schedule.check,60000);
   render();
   if(client.account)task(compare);
   async function flushOffline(){

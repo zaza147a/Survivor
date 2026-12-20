@@ -34,6 +34,36 @@ test("both sides sign the same ordered deal with the same revisions and amounts"
   assert.throws(()=>dealTerms({...a,zeny:0},{...b,item:null}));
 });
 
+test("battle saves stay local even at the minute check and settlement flushes once",()=>{
+  const timers=new Set();
+  let uploads=0,latest=0,saved=0,inBattle=true;
+  const key="survivor-solo.run.v1.hero";
+  const schedule=backupSchedule(()=>{uploads++;saved=latest},()=>false,{
+    clearTimeout:fn=>timers.delete(fn),setTimeout(fn){timers.add(fn);return fn}
+  },()=>inBattle);
+  function checkpoint(){
+    latest++;
+    schedule.changed(key);
+    for(const fn of timers){timers.delete(fn);fn()}
+  }
+  for(let i=0;i<120;i++)checkpoint();
+  assert.equal(uploads,0);
+  schedule.check();
+  schedule.changed(account);
+  checkpoint();
+  assert.equal(uploads,0);
+  schedule.now(); // forced settlement
+  assert.equal(uploads,1);
+  assert.equal(saved,121);
+  inBattle=false;
+  schedule.changed(account);
+  checkpoint();
+  assert.equal(uploads,2);
+  assert.equal(saved,122);
+  checkpoint();
+  assert.equal(uploads,2);
+});
+
 test("save bursts flush after the current operation, immediate and queued triggers coalesce",()=>{
   let time=0,calls=0,busy=false;
   const timers=new Map();
@@ -98,6 +128,46 @@ function server(){
     return this.row={payload:{...payload,data},revision:revision+1,updated_at:new Date().toISOString()};
   }};
 }
+test("local-only checkpoints never reach another device or replace a local run",async()=>{
+  const db=server(),one=storage("甲"),two=storage(),key="survivor-solo.run.v1.hero";
+  db.account={id:"owner"};
+  const a=cloudSync(db,one,saves),b=cloudSync(db,two,saves);
+  await a.compare(true);
+  await a.upload();
+  assert.ok(!(key in db.row.payload.data));
+  for(let i=1;i<=5;i++){
+    one.setItem(key,JSON.stringify({time:i}));
+    assert.equal(await a.upload(true),false);
+  }
+  assert.equal(db.row.revision,1);
+  db.row.payload.data[key]='{"time":999}'; // legacy save
+  assert.ok((await b.compare(true)).restored);
+  assert.equal(two.getItem(key),null);
+  two.setItem(account,JSON.stringify({inventory:[],cards:{},zeny:1234}));
+  assert.ok(await b.upload(true));
+  assert.ok((await a.compare(true)).restored);
+  assert.equal(one.getItem(key),'{"time":5}');
+  assert.equal(JSON.parse(one.getItem(account)).zeny,1234);
+  assert.equal(await a.upload(true),false);
+  assert.equal(db.row.revision,2);
+});
+test("legacy checkpoint anchor migrates when a different device advanced the cloud save",async()=>{
+  const db=server(),local=storage("甲"),key="survivor-solo.run.v1.hero";
+  db.account={id:"owner"};
+  const old=JSON.parse(saves.exportSoloSave(local));
+  const identity=JSON.stringify(Object.entries(old.data).sort(([a],[b])=>a<b?-1:a>b?1:0));
+  const hash=Buffer.from(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(identity))).toString("hex");
+  await db.write(old,0);
+  local.setItem("survivor-cloud.anchor.v1",JSON.stringify({hash,owner:"owner",revision:1,date:db.row.updated_at}));
+  old.data[account]=JSON.stringify({inventory:[],cards:{},zeny:777});
+  old.data[key]='{"time":55}';
+  await db.write(old,1);
+  const sync=cloudSync(db,local,saves);
+  assert.ok((await sync.compare(true)).restored);
+  assert.equal(local.getItem(key),'{"time":8}');
+  assert.equal(JSON.parse(local.getItem(account)).zeny,777);
+  assert.equal(await sync.upload(true),false);
+});
 test("login checks metadata on an unchanged device and restores a newer revision only once",async()=>{
   const db=server(),first=storage("甲"),second=storage(),reads=[];
   db.account={id:"owner"};
@@ -260,6 +330,7 @@ test("24 hours of auto-retry with expiring sessions coalesces concurrent refresh
     if(opt.method==="GET")return Response.json(db.row?[db.row]:[]);
     requests++;
     const revision=Number(new URL(url).searchParams.get("revision")?.split(".")[1]??0);
+    assert.ok(!Object.keys(body.payload.data).some(k=>k.startsWith("survivor-solo.run.")));
     const row=await db.write(body.payload,revision);
     return Response.json([{revision:row.revision,updated_at:row.updated_at}]);
   });
@@ -267,6 +338,11 @@ test("24 hours of auto-retry with expiring sessions coalesces concurrent refresh
   const sync=cloudSync(client,local,saves);
   await sync.compare(true);await sync.upload();
   for(let run=1;run<=432;run++){
+    for(let time=10;time<=600;time+=10){
+      local.setItem("survivor-solo.run.v1.hero",JSON.stringify({run,time}));
+      if(time%180===0)assert.equal(await sync.upload(true),false);
+    }
+    local.removeItem("survivor-solo.run.v1.hero");
     t.mock.timers.tick(200000);
     local.setItem(account,JSON.stringify({inventory:[],cards:{},zeny:run}));
     sync.changed();

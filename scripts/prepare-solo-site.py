@@ -3367,7 +3367,7 @@ function survivorCreditRunZeny(character,result){
     if(!signedIn)return f$(label);
     label.classList.remove("guest");
     delete label.dataset.guest;
-  });
+  },()=>survivorNormalRun(W)&&W.state!=="over");
   survivorParty=mountParty(survivorCloudConfig,cloud,{
     look:Yf,
     stages:()=>We.filter(s=>!s.story&&!s.arena&&!s.season&&supportsTimedSoloExpedition(pt[s.id])).map(s=>[s.id,Th(s.id)]),

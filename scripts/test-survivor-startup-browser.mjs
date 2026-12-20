@@ -198,6 +198,21 @@ try{
     await edit(bag);
     await uploaded(()=>row.payload.data[bag]?.includes("4001"));
     // Write the rewards without a save event to exercise the independent settlement trigger.
+    const runKey="survivor-solo.run.v1."+JSON.parse(row.payload.data[chars])[0].id;
+    const baseline=writes.length;
+    await page.evaluate(async key=>{
+      const main=document.querySelector('script[type="module"][src*="main-"]').src;
+      const {bu:store}=await import(new URL("soul_linker-JI7_ZzFw.js",main));
+      for(let time=1;time<=16;time++){
+        store.setItem(key,JSON.stringify({time}));
+        await new Promise(resolve=>setTimeout(resolve,25));
+      }
+    },runKey);
+    assert.equal(writes.length,baseline,"battle checkpoints triggered PATCH");
+    assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).time,runKey),16);
+    await page.evaluate(()=>window.dispatchEvent(new Event("survivor-settled")));
+    await page.waitForTimeout(250);
+    assert.equal(writes.length,baseline,"checkpoint alone changed the cloud save");
     const prior=writes.length;
     for(const reward of [12345,23456]){
       await page.evaluate(([key,zeny])=>{
@@ -210,6 +225,8 @@ try{
     await page.waitForTimeout(350);
     const count=writes.length;
     assert.equal(count,prior+2);
+    assert.ok(writes.every(w=>!Object.hasOwn(w.payload.data,runKey)));
+    await page.evaluate(k=>localStorage.removeItem(k),runKey);
     await page.reload();await ready();
     await page.waitForFunction(()=>document.querySelector("#cloud-open").textContent.includes("已同步"));
     assert.equal(reads.at(-1),false);
