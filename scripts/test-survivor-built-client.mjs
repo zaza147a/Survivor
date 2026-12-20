@@ -393,12 +393,14 @@ for (const [def,immune] of [[{id:"lunatic"},false],[{id:"drake"},true],[{boss:tr
 }
 const prefix=new URL('assets/',output);
 const json=name=>JSON.parse(readFileSync(new URL(name,prefix)));
+import {unpackTerrain} from "./survivor-mesh.mjs";
 const manifest=json('manifest.json');
 for(const [id,path] of Object.entries(manifest.maps)){
   const scene=json(path),folder=path.slice(0,path.lastIndexOf("/")+1);
   if(id==="prontera_plaza")assert.equal(path,"maps/prontera_plaza/map.json");
   const textures=scene.models?json(folder+scene.models).textures:[];
-  for(const ref of [scene.atlas,scene.shadow,scene.light,scene.minimap,...textures]){
+  const sounds=scene.ambient?json(folder+scene.ambient).files:[];
+  for(const ref of [scene.atlas,scene.shadow,scene.light,scene.minimap,...textures,...sounds]){
     if(ref)assert.ok(existsSync(new URL(folder+ref,prefix)),id+" missing "+ref);
   }
 }
@@ -1324,7 +1326,12 @@ const areas=JSON.parse(readFileSync(new URL("./survivor-areas.json",import.meta.
 for(const {code} of Object.values(wiki.maps)){
   const name="terrain/"+code;
   const scene=json(name+"/scene.json"),w=scene.width*2,h=scene.height*2;
-  const mask=new Uint8Array(gunzipSync(readFileSync(new URL(name+"/mesh.bin",prefix))).subarray(-w*h));
+  const packed=manifest.packedMeshes?.[code];
+  const payload=gunzipSync(readFileSync(new URL(name+"/"+(packed??"mesh.bin"),prefix)));
+  const data=packed?Buffer.from(unpackTerrain(payload.buffer.slice(payload.byteOffset,payload.byteOffset+payload.byteLength),scene.width,scene.height)):payload;
+  const original=new URL("../client/assets/"+name+"/mesh.bin",import.meta.url);
+  if(existsSync(original))assert.ok(data.equals(gunzipSync(readFileSync(original))),name);
+  const mask=new Uint8Array(data.subarray(-w*h));
   q.re.maps.set(name,{...scene,name,ambient:null,warps:[],lights:[],fires:[],walk:{w,h,mask}});
 }
 const app={renderer:new Proxy({},{get:()=>()=>{}}),stage:new q.be,canvas:document.createElement('canvas'),ticker:{add(){},remove(){}},screen:{width:1280,height:720}};

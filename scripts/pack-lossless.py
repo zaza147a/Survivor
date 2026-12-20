@@ -48,6 +48,7 @@ def version_metadata(path, record):
 def pack_map_textures(root, catalog, pool):
     # Follow explicit references only. The plaza has a separate startup bundle.
     saved = 0
+    shared = {}
     for key, relative in sorted(catalog["maps"].items()):
         path = root / relative
         if key == "prontera_plaza" or path.parent.parent != root / "maps":
@@ -65,10 +66,26 @@ def pack_map_textures(root, catalog, pool):
                 src, dst, _, delta = result
                 replacements[src] = dst.relative_to(path.parent).as_posix()
                 saved += delta
-        if not replacements:
-            continue
+        ambient = path.parent / scene["ambient"] if scene.get("ambient") else None
+        sounds = json.loads(ambient.read_bytes()) if ambient else {}
+        audio = sounds.get("files", [])
+        refs.extend((audio, i) for i in range(len(audio)))
+        # Remap only files resolved relative to the map by both warmMap and fetchMap.
+        aliases = {}
         for obj, field in refs:
-            obj[field] = replacements.get(path.parent / obj[field], obj[field])
+            ref = replacements.get(path.parent / obj[field], obj[field])
+            file = path.parent / ref
+            if file not in aliases:
+                data = file.read_bytes()
+                first = shared.setdefault((file.suffix, hashlib.sha256(data).digest()), file)
+                if first != file and first.read_bytes() == data:
+                    saved += len(data)
+                    file.unlink()
+                    ref = Path(os.path.relpath(first, path.parent)).as_posix()
+                aliases[file] = ref
+            obj[field] = aliases[file]
+        if ambient:
+            scene["ambient"] = version_metadata(ambient, sounds)
         if models:
             scene["models"] = version_metadata(models, model)
         catalog["maps"][key] = relative.rsplit("/", 1)[0] + "/" + version_metadata(path, scene)
@@ -77,25 +94,63 @@ def pack_map_textures(root, catalog, pool):
     return saved
 
 
+def grid_planes(data, width):
+    # Split four Float32 corners into bit planes. Adjacent tiles often share
+    # corners. XOR against their first corner preserves all float bit patterns.
+    size = len(data) // 4
+    out = bytearray()
+    for corner, shift in enumerate((0, 1, width, width + 1)):
+        plane = bytearray(size)
+        for byte in range(4):
+            plane[byte::4] = data[4 * corner + byte::16]
+        word = int.from_bytes(plane, "little")
+        if corner == 0:
+            first = word
+        else:
+            word ^= first >> (32 * shift)
+        out.extend(word.to_bytes(size, "little"))
+    return out
+
+
+def pack_mesh(mesh):
+    import gzip
+    import struct
+    raw = mesh.read_bytes()
+    scene = json.loads(mesh.with_name("scene.json").read_bytes())
+    width = scene["width"]
+    count = width * scene["height"]
+    data = gzip.decompress(raw)
+    if len(data) < 116 * count or len(data) % 4:
+        raise ValueError(f"Invalid terrain layout: {mesh}")
+    # A cell has eight UV coordinates. Use a small index if UVs repeat.
+    tiles = {}
+    indices = [tiles.setdefault(tile, len(tiles)) for (tile,) in struct.iter_unpack("32s", data[:32 * count])]
+    if len(tiles) <= 65535 and len(tiles) * 32 + count * 2 < count * 32:
+        codes = struct.pack(f"<{count}H", *indices)
+        cells = struct.pack("<I", len(tiles)) + b"".join(tiles) + codes + bytes(len(codes) % 4)
+    else:
+        cells = bytes(4) + data[:32 * count]
+    payload = b"".join((cells, grid_planes(data[32*count:48*count], width),
+                        grid_planes(data[48*count:112*count], 2*width), data[112*count:]))
+    candidate = gzip.compress(payload, compresslevel=6, mtime=0)
+    if len(candidate) < len(raw):
+        name = "mesh-" + hashlib.sha256(candidate).hexdigest()[:16] + ".bin"
+        mesh.with_name(name).write_bytes(candidate)
+        mesh.unlink()
+        return mesh.parent.name, name, len(raw) - len(candidate)
+    original = gzip.compress(data, compresslevel=9, mtime=0)
+    if len(original) < len(raw):
+        mesh.write_bytes(original)
+    return None
+
+
 def pack(output):
     root = output / "assets"
     if output == Path(__file__).resolve().parents[1] / "client" or not (output / "talents.html").is_file():
         raise ValueError("Expected a prepared output directory")
     if not features.check("webp"):
         raise RuntimeError("Pillow needs WebP support")
-    # Recompress only the prepared site's gzip terrain meshes.
-    import gzip
-    meshes = sorted((root / "terrain").glob("*/mesh.bin"), key=lambda p: (-p.stat().st_size, p.as_posix()))
-    for mesh in meshes:
-        raw = mesh.read_bytes()
-        if not raw.startswith(b"\x1f\x8b"):
-            continue
-        decoded = gzip.decompress(raw)
-        packed = gzip.compress(decoded, compresslevel=9, mtime=0)
-        if len(packed) < len(raw):
-            if gzip.decompress(packed) != decoded:
-                raise ValueError(f"Terrain mismatch: {mesh}")
-            mesh.write_bytes(packed)
+    meshes = sorted((root / "terrain").glob("*/mesh.bin"))
     manifest = root / "manifest.json"
     catalog = json.loads(manifest.read_text())
     sheets, cards, keep = {}, {}, set()
@@ -119,6 +174,13 @@ def pack(output):
     totals = {"sprites": 0, "cards": 0, "atlas": 0}
     converted = []
     with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
+        catalog["packedMeshes"] = {}
+        totals["terrain"] = 0
+        for result in pool.map(pack_mesh, meshes):
+            if result:
+                key, name, delta = result
+                catalog["packedMeshes"][key] = name
+                totals["terrain"] += delta
         totals["maps"] = pack_map_textures(root, catalog, pool)
         totals["sharedSprites"] = 0
         shared = {}

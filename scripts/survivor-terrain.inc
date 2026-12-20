@@ -5,11 +5,13 @@ async function terrainFile(file){
   if(!response.ok)throw Error("Missing terrain "+directory+file);
   return response;
 }
-const [scene,atlas,shadow,light,buffer]=await Promise.all([
+const packed=this.manifest.packedMeshes?.[e.slice(8)];
+const [scene,atlas,shadow,light,rawMesh]=await Promise.all([
   terrainFile("scene.json").then(r=>r.json()),...urls.map(url=>si(url,true)),
-  terrainFile("mesh.bin").then(r=>new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer())
+  terrainFile(packed??"mesh.bin").then(r=>new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer())
 ]);
 const {width,height}=scene, count=width*height, w=width*2,h=height*2;
+const buffer=packed?unpackTerrain(rawMesh,width,height):rawMesh;
 let offset=0;
 function take(size){
   const result=new Float32Array(buffer,offset,size);

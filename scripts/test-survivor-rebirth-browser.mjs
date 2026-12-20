@@ -121,6 +121,9 @@ async function capeProbe(){
    console.log("PREVIEW_TIMEOUT",(await p.locator("body").innerText()).slice(0,350));
    throw error;
  });
+ const terrain=await p.evaluate(()=>window.capeTest("terrain"));
+ assert.deepEqual(terrain,[true,false]);
+ console.log("TERRAIN_LOAD_OK",terrain);
  const fields=await p.evaluate(()=>window.capeTest("fields"));
  console.log("ARCH_STR_LIFETIME",JSON.stringify(fields));
  assert.equal(fields.length,20);
@@ -375,6 +378,18 @@ async function capeProbe(){
  await p.close()
 }
 async function fight(tier){
+ if(tier==="terrain"){
+   const results=[];
+   for(const code of ["prt_fild01","mu_dun01"]){
+     const key="terrain/"+code;
+     await re.loadMap(key);
+     const map=re.maps.get(key),n=map.width*map.height;
+     if(map.cells.length!==8*n||map.heights.length!==4*n||map.altitude.heights.length!==16*n||
+        map.walk.mask.length!==4*n)throw Error("Incomplete terrain "+code);
+     results.push(!!re.manifest.packedMeshes[code]);
+   }
+   return results;
+ }
  if(tier==="fields"){
   const keys=[...Object.keys(archFields),"ABC_ABYSS_SQUARE","IG_CROSS_RAIN",...windhawkFields,"GC_POISONSMOKE","GN_HELLS_PLANT","SHC_DANCING_KNIFE","GN_CRAZYWEED","SR_RIDEINLIGHTNING","WL_FROSTMISTY"],result=[];
   await survivorPreloadCombatEffects({survivorAttackRanks:Object.fromEntries(keys.map(k=>[upperId(k),survivorUpperData[k].max]))});

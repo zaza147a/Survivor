@@ -4872,7 +4872,8 @@ def pack_startup(client: Path):
     body = source[start:end].replace("fetch(", "read(").replace("si(", "texture(")
     body = replace_once(body, "var o;", 'var o;const {read,texture}=e==="prontera_plaza"?await this.survivorPlaza():{read:url=>this.readMapFile(url),texture:si};')
     source = source[:start] + method + body + source[end:]
-    terrain = (ROOT / "scripts/survivor-terrain.inc").read_text()
+    decoder = (ROOT / "scripts/survivor-mesh.mjs").read_text(encoding="utf-8")
+    terrain = decoder.replace("export function unpackTerrain", "function unpackTerrain") + (ROOT / "scripts/survivor-terrain.inc").read_text()
     source = replace_once(source, 'async fetchMap(e){var o;', 'async fetchMap(e){if(e.startsWith("terrain/")){' + terrain + '}var o;')
     shared.write_text(source, encoding="utf-8")
     main = client / "build/main-B5fPZH1M.js"
@@ -4934,8 +4935,10 @@ def main():
     shutil.copytree(ROOT / "client", output, ignore=skip_parked_maps)
     # Alternate map IDs share a client terrain resource. Keep distinct spawn
     # records. Each pair has identical Divine Pride /img/map/raw PNG bytes.
+    copied_terrain = {}
     for variant, terrain in {"dic_dun03":"dic_dun02", **{f"gld_dun0{n}_2":f"gld_dun0{n}" for n in range(1,5)}}.items():
         if variant in published and not (output/"assets/terrain"/variant).exists():
+            copied_terrain[variant] = terrain
             shutil.copytree(output/"assets/terrain"/terrain,output/"assets/terrain"/variant)
             shutil.copyfile(output/"assets/atlas"/(terrain+".png"),output/"assets/atlas"/(variant+".png"))
     prepare_client(output, args.ragx_items)
@@ -4950,6 +4953,8 @@ def main():
                             "--no-deps", "--target", dependencies, "Pillow==12.2.0"], check=True)
             env["PYTHONPATH"] = dependencies
         subprocess.run([sys.executable, str(ROOT / "scripts/pack-lossless.py"), str(output)], env=env, check=True)
+    subprocess.run(["node", str(ROOT / "scripts/verify-survivor-terrain.mjs"), str(output),
+                    json.dumps(copied_terrain)], check=True)
     subprocess.run(["node", str(ROOT / "scripts/build-survivor-wiki.mjs"), str(output)], check=True)
     subprocess.run(["node", str(ROOT / "scripts/prepare-skill-fx.mjs"), str(output / "assets")], check=True)
     pack_startup(output)
