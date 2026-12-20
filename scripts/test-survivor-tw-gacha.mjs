@@ -4,7 +4,7 @@ import {baseGear, futureLtIds, selectedPairs} from './survivor-tw-gacha.mjs';
 
 const items = new Map(baseGear.map(item => [item.id, item]));
 test('base selection has unique IDs and no upgraded gear', () => {
-  assert.equal(items.size, 59);
+  assert.equal(items.size, 60);
   assert.equal(items.size, baseGear.length);
   for (const item of baseGear) {
     assert.doesNotMatch(item.name, /LT|增強型/);
@@ -14,7 +14,7 @@ test('base selection has unique IDs and no upgraded gear', () => {
   }
 });
 test('LT references cannot draw as ordinary items', () => {
-  assert.equal(new Set(Object.values(futureLtIds)).size, 38);
+  assert.equal(new Set(Object.values(futureLtIds)).size, 39);
   for (const [id, target] of Object.entries(futureLtIds)) {
     assert.ok(items.has(Number(id)));
     assert.ok(!items.has(target));

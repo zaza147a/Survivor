@@ -172,6 +172,7 @@ test("all prize refinements stay finite and do not change the source character",
 });
 test("equipment procs respect attack type, exact odds, duration and stat deltas",()=>{
   for(const [itemId,card,key,kind,chance] of [
+    [470440,0,"dragonBoots","weapon",.03],[470441,0,"dragonBoots","weapon",.03],
     [470187,0,"beast","weapon",.03],[470129,0,"bishop","magic",.03],
     [470187,4123,"tiger","weapon",.03],[480269,4457,"revenge","weapon",.02],[480270,4457,"mind","magic",.02]
   ]){
@@ -186,6 +187,10 @@ test("equipment procs respect attack type, exact odds, duration and stat deltas"
     assert.deepEqual(game.capsuleUntil,{[key]:15});
     capsuleProcStats(game,game.stats,()=>({}));
     const after=game.stats.ext.renewalLoadout;
+    if(key==="dragonBoots"){
+      const bonus=itemId===470441?10:0;
+      assert.deepEqual([after.traitValues.POW,after.traitValues.CON??0,after.damageRates.meleeDamage,after.damageRates.rangedDamage],[bonus,bonus,15,15]);
+    }
     if(key==="beast")assert.deepEqual([after.traitValues.POW,after.damageRates.atkRate],[10,15]);
     if(key==="bishop")assert.deepEqual([after.traitValues.SPL,after.damageRates.matkRate],[10,15]);
     if(key==="tiger")assert.deepEqual([game.stats.str,after.damageRates.atkRate],[40,20]);
@@ -504,6 +509,13 @@ test("all ordinary capsule refinements 0..20 match TW breakpoints",()=>{
     check(470291,"extra.fixed",rank>=11?700:0);
     check(470290,"extra.pen.defRace.all",rank>=11?25:0);
     check(470120,"affinity.damageElement.all",rank>=11?7:0);
+    check(470440,"extra.atk",10*half);
+    check(470440,"extra.hpRate",4*third);
+    check(470440,"extra.delay",2*third);
+    check(470440,"extra.perfectHit",rank>=7?10:0);
+    check(470440,"flat.critical",rank>=7?15:0);
+    check(470440,"rates.meleeDamage",rank>=9?10:0);
+    check(470440,"affinity.damageElement.all",rank>=11?10:0);
     check(470086,"extra.matk",30);
     check(470098,"stats.dex",3*half);
     check(470187,"rates.meleeDamage",rank>=11?10:0);
@@ -632,7 +644,7 @@ test("all LT conversions, cumulative grade costs, protection and rollback",()=>{
     }
     assert.equal(w.zeny,0);assert.throws(()=>capsuleUpgrade({...w,zeny:2e8},uid,worn));
   };
-  assert.equal(ltGear.length,38);
+  assert.equal(ltGear.length,39);
   for(const row of ltGear){
     const base=baseGear.find(x=>x.id===row.from);
     const w=start(base.id,base.sockets),snapshot=structuredClone(w);
@@ -728,6 +740,7 @@ test("every LT has a numerical TW checkpoint, including non-gradable accessories
     480651:"extra.matk=140 affinity.magicAttackElement.all=45 affinity.magicDamageRace.dragon=24",
     490818:"special.smatk=12 extra.heal=30 extra.receivedHeal=30 stats.luk=12",
     460133:"flat.def=30 flat.mdef=30 rates.rangedDamage=15",
+    470441:"extra.atk=60 extra.fixed=700 extra.delay=8 affinity.damageRace.all=15 affinity.damageSize.all=10 extra.skills.DK_DRAGONIC_PIERCE=40",
     470341:"extra.matk=60 extra.fixed=600 extra.delay=12 affinity.magicDamageRace.all=15",
     450538:"extra.atk=330 rates.hitDamage=25 rates.criticalDamage=35"
   };
@@ -970,6 +983,28 @@ test("Nine selectable crowns, +10 free conversions, grade and dual-A threshold",
   }
 });
 
+test("Dragon boots distinguish matching armor, card, unreleased headgear and LT grades",()=>{
+ for(const id of [470440,470441]){
+  const lt=id===470441;
+  const load=(...pieces)=>{
+   const traits={};
+   const fx=capsuleGearEffects({},[{inst:{itemId:id,refine:12,equipmentGrade:"A"}},...pieces.map(([itemId,...cards])=>({inst:{itemId,cards}}))],traits);
+   return {...fx,traits};
+  };
+  const single=load();
+  assert.equal(single.extra.procs?.dragonBoots??0,0);
+  const pair=load([410211],[1,4386]);
+  assert.deepEqual(pair.traits,{POW:lt?25:15,CON:lt?25:15});
+  assert.equal(pair.affinity.damageClass.all,40);
+  assert.equal(pair.affinity.damageSize.all,lt?20:10);
+  assert.equal(single.extra.fixed??0,lt?700:0);
+  for(const armor of [450356,450358]){
+   const f=load([armor]),match=armor===(lt?450358:450356);
+   for(const k of ["meleeDamage","rangedDamage"])assert.equal(f.rates[k],10+(match?(lt?25:20):0));
+   for(const k of ["DK_DRAGONIC_PIERCE","IG_RADIANT_SPEAR"])assert.equal(f.extra.cooldowns?.[k]??0,lt&&match?-150:0);
+  }
+ }
+});
 test("Temple size cards in the offhand depend on the right-hand weapon level",()=>{
  const saved=globalThis.survivorOriginalEquipment;
  try{
@@ -978,6 +1013,13 @@ test("Temple size cards in the offhand depend on the right-hand weapon level",()
    for(const [id,key] of [[300519,"damageSize"],[300520,"magicDamageSize"]]){
     const fx=capsuleGearEffects({},[{slot:"shield",inst:{itemId:off,cards:[id]}},{slot:"weapon",inst:{itemId:main}}],{});
     assert.deepEqual(fx.affinity[key],{medium:amount,large:amount});
+    for(const SubType of ["Bow","Dagger","2hSword","Grenade"]){
+     globalThis.survivorOriginalEquipment[main].SubType=SubType;
+     const bonus=amount===20&&SubType!=="Dagger";
+     const pair=capsuleGearEffects({},[{slot:"weapon",inst:{itemId:main,cards:[id-13,id-13,id]}}],{});
+     assert.deepEqual(pair.affinity[key],{small:2*amount,medium:amount,large:amount,all:bonus?40:15});
+     assert.equal(pair.special[id===300519?"patk":"smatk"]??0,bonus?5:0);
+    }
    }
   }
  }finally{
@@ -988,7 +1030,7 @@ test("Temple size cards in the offhand depend on the right-hand weapon level",()
 test("Temple cards: individual refine, stat and damage category thresholds",()=>{
  const effect=(id,r,stats={},traits={})=>capsuleGearEffects({stats,traits},[{inst:{itemId:1,refine:r,cards:[id]}}],{});
  for(let r=0;r<=20;r++){
-  for(const [id,race,mag] of [[300514,"dragon",false],[300516,"formless",false],[300518,"dragon",true]]){
+  for(const [id,race,mag] of [[300505,"brute",false],[300509,"insect",false],[300511,"undead",false],[300514,"dragon",false],[300516,"formless",false],[300518,"dragon",true]]){
    const f=effect(id,r);
    assert.equal(f.rates[mag?"matkRate":"atkRate"],mag?5:8);
    assert.equal(f.affinity[mag?"magicDamageRace":"damageRace"]?.[race]??0,r>=9?(mag?17:20):r>=7?(mag?10:12):0);

@@ -42991,6 +42991,96 @@
       "source": "item_db_etc.yml",
       "npcSell": 0,
       "category": "card"
+    },
+    "Sea_Wind_Card": {
+      "Id": 300505,
+      "AegisName": "Sea_Wind_Card",
+      "Name": "Seawind Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bAtkRate,8;\nif (.@r>=7) {\n   bonus2 bAddRace,RC_Brute,12;\n   if (.@r>=9) {\n      bonus2 bAddRace,RC_Brute,8;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Scalleg_Card": {
+      "Id": 300506,
+      "AegisName": "Scalleg_Card",
+      "Name": "Scalleg Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bAddSize,Size_Small,10;\nif (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_WEAPONLEVEL)==5) {\n   bonus2 bAddSize,Size_Small,10;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Velelling_Card": {
+      "Id": 300507,
+      "AegisName": "Velelling_Card",
+      "Name": "Velelling Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Hand": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus2 bMagicAddSize,Size_Small,10;\nif (getiteminfo(getequipid(EQI_HAND_R), ITEMINFO_WEAPONLEVEL)==5) {\n   bonus2 bMagicAddSize,Size_Small,10;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Letterster_Card": {
+      "Id": 300509,
+      "AegisName": "Letterster_Card",
+      "Name": "Letterster Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bAtkRate,8;\nif (.@r>=7) {\n   bonus2 bAddRace,RC_Insect,12;\n   if (.@r>=9) {\n      bonus2 bAddRace,RC_Insect,8;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "Rock_Striker_Card": {
+      "Id": 300511,
+      "AegisName": "Rock_Striker_Card",
+      "Name": "Rockstriker Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bAtkRate,8;\nif (.@r>=7) {\n   bonus2 bAddRace,RC_Undead,12;\n   if (.@r>=9) {\n      bonus2 bAddRace,RC_Undead,8;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
     }
   },
   "recoveryGroup": [

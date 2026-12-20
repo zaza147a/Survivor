@@ -38,7 +38,7 @@ assert.deepEqual(wiki.skills.magnum.requires.swordsman,[["bash",5]]);
 assert.notDeepEqual(wiki.skills.safety_wall.requires.mage,wiki.skills.safety_wall.requires.priest);
 const divinePride=JSON.parse(readFileSync(new URL("./survivor-divine-pride.json",import.meta.url)));
 const machineRows=Object.values(wiki.gear).filter(r=>r.capsule);
-assert.equal(machineRows.length,106);
+assert.equal(machineRows.length,108);
 assert.ok(machineRows.every(r=>r.image.startsWith("assets/capsule/")&&r.desc.length));
 const previewPaths=JSON.parse(readFileSync(new URL("assets/manifest.json",output),"utf8")).mapPreviews;
 const reachable=new Set();
@@ -1712,14 +1712,19 @@ function verifyStartingCombatAndMonsterStats() {
     for(const [card,key] of [[300519,"damageSize"],[300520,"magicDamageSize"]]){
       for(const level of [4,5]){
         const c=structuredClone(forms.find(x=>x.upperJob==="abyss_chaser"));
-        Object.assign(c,{level:275,equipped:{},inventory:[],cards:{[card]:1}});
-        const id=Object.keys(q.survivorOriginalEquipment).map(Number).find(i=>q.Ae[i]?.slot==="weapon"&&q.ig(i,2)&&q.Ao(c,q.Ae[i])&&q.survivorOriginalEquipment[i].WeaponLevel===level);
+        Object.assign(c,{level:275,equipped:{},inventory:[],cards:{[card]:1,[card-13]:1}});
+        const id=Object.keys(q.survivorOriginalEquipment).map(Number).find(i=>q.Ae[i]?.slot==="weapon"&&q.ig(i,2)>=2&&q.Ao(c,q.Ae[i])&&q.survivorOriginalEquipment[i].WeaponLevel===level);
         assert.ok(id,"temple weapon "+level);
         const w=gear(id);c.inventory.push(w);q.X5(c,w.uid,"weapon");
         const before=snapshot(c).loadout.affinityRates[key];
         assert.equal(q.vb(c,w.uid,0,card),null);
         const after=snapshot(c).loadout.affinityRates[key];
         for(const size of ["small","medium","large"])assert.equal((after[size]??0)-(before?.[size]??0),size==="small"?0:level===5?20:10);
+        assert.equal(q.vb(c,w.uid,1,card-13),null);
+        const both=snapshot(c).loadout.affinityRates[key];
+        assert.equal(both.small-(after.small??0),level===5?20:10);
+        const special=level===5&&["Bow","2hSword","2hAxe","2hStaff","Katar","2hSpear","Revolver","Rifle","Gatling","Shotgun","Grenade","Huuma"].includes(q.survivorOriginalEquipment[id].SubType);
+        assert.equal(both.all-(after.all??0),special?40:15);
       }
     }
     console.log("TEMPLE_EQUIP_OK",6,4);
@@ -4284,7 +4289,7 @@ function verifyIncomingHp(){
   }finally{
     for(const id of fixtures)delete q.survivorMonsterMapping[id];
   }
-  assert.equal(melee+ranged+passive,656);
+  assert.equal(melee+ranged+passive,661);
   assert.ok(melee>0&&ranged>0);
   console.log("ORDINARY_HP_OK",{melee,ranged,passive});
   game.survivorEnergyCoatUntil=0;
@@ -4497,7 +4502,7 @@ function verifyExpeditionFinales() {
       const row=wiki.maps[stage+"-"+map.id];
       const pool=new Set(map.monsters.filter(m=>m.weight>0&&!q.survivorWaveDef({script:{survivorSourcePlan:{sourceId:map.id}}},m.id).boss).map(m=>q.survivorMonsterMapping[m.id]));
       assert.ok(pool.size>=2,map.id+" needs two distinct positive-weight spawns");
-      if(["jor_tmple1","jor_tmple2","clock_01","jor_back3","jor_dun01","jor_dun02","jor_back4","jor_back5","jor_back6","jor_root1","jor_root2","jor_maze","jor_ab01","jor_twice","jor_root3","mjo_wst01","tur_d03_i","tur_d04_i","abbey03","lhz_dun03","iz_d04_i"].includes(map.id)){
+      if(["jor_tmple1","jor_tmple2","clock_01","jor_back3","jor_dun01","jor_dun02","jor_back4","jor_raise1","jor_back5","jor_back6","jor_root1","jor_root2","jor_maze","jor_ab01","jor_twice","jor_root3","mjo_wst01","tur_d03_i","tur_d04_i","abbey03","lhz_dun03","iz_d04_i"].includes(map.id)){
         const regular=new Set(map.monsters.filter(m=>m.weight>0&&!q.Xe[m.id].boss&&q.survivorMonsterCatalog[q.survivorMonsterMapping[m.id]].Class==="Normal").map(m=>q.survivorMonsterMapping[m.id]));
         assert.ok(regular.size>=2,map.id+" must have two distinct regular monsters");
       }

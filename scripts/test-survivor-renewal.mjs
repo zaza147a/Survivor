@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
+import {readFileSync,readdirSync} from "node:fs";
 import {gunzipSync} from "node:zlib";
 import {firstJobs,secondParents,initialJobProgress,skillPoints,canSwitchJob,switchJob,inheritedSkills} from "./survivor-ro-job-progress.mjs";
 import {createExpedition,stageAt,enemyMultiplier,createTimedSoloExpedition,prepareTrainingAssets,prepareExpeditionAssets} from "./survivor-expedition.mjs";
@@ -83,20 +83,20 @@ test("stage selection trims source waves and a chosen MVP waits for 600 seconds"
 test("all imported spawn and drop references resolve against pinned data",()=>{
  assert.equal(spawns.sourceCommit,mobs.sourceCommit);assert.equal(mobs.sourceCommit,items.sourceCommit);
  const rows=Object.values(spawns.regions).flatMap(r=>Object.values(r.maps).flat());
- assert.equal(rows.length,1662);assert.equal(new Set(rows.map(x=>x.id)).size,770);
+ assert.equal(rows.length,1670);assert.equal(new Set(rows.map(x=>x.id)).size,775);
  for(const row of rows)assert.ok(mobs.monsters[row.id],String(row.id));
  let drops=0;
  for(const m of Object.values(mobs.monsters))for(const d of [...m.Drops,...m.MvpDrops]){
   assert.ok(items.items[d.Item],d.Item);assert.ok(Number.isFinite(d.Rate));drops++;
  }
- assert.equal(drops,5435);
+ assert.equal(drops,5440);
  const importedItems=Object.values(items.items);
  assert.equal(new Set(importedItems.map(row=>row.Id)).size,importedItems.length);
  assert.equal(items.items.Destroyer.SubType,"Grenade");
  assert.equal(Object.values(mobs.monsters).filter(m=>m.Modes.Mvp===true).length,114);
 });
 test("Sanctuary and pit horde tiles are reachable from the player spawn",()=>{
- for(const code of ["jor_root1","jor_root2","jor_maze","jor_ab01"]){
+ for(const code of ["jor_root1","jor_root2","jor_maze","jor_ab01","jor_raise1"]){
    const base="../client/assets/terrain/"+code+"/",scene=load(base+"scene.json");
    const w=2*scene.width,h=2*scene.height,[x,y]=scene.start;
    const mask=gunzipSync(readFileSync(new URL(base+"mesh.bin",import.meta.url))).subarray(-w*h);
@@ -118,6 +118,7 @@ test("Canyon, sanctuary and pit map weights and shared card drops follow the two
    jor_root2:[[21972,5,300460],[21973,15,300460],[21989,60,300465],[21987,40,300464],[21988,30,300459]],
    jor_maze:[[21972,35,300460],[21973,35,300460],[21989,30,300465]],
    jor_ab01:[[21540,70,300371],[21541,60,300372],[21538,70,300369],[21543,60,300373],[21600,10,300379]],
+   jor_raise1:[[22313,70,300505],[22314,70,300506],[22315,70,300507],[22316,70,300509],[22317,70,300511],[22323,30,300514],[22327,30,300518],[22325,30,300516]],
    jor_back5:[[21524,10,300360],[21984,10,300456],[21965,40,300455],[21966,60,300457],[21974,20,300461],[21975,20,300461],[21968,40,300455]],
    jor_back6:[[21524,10,300360],[21978,20,300461],[23060,55,300455],[21971,75,300470],[21967,100,300458]]
  };
@@ -263,9 +264,30 @@ test("Quagmire modifies derived monster HIT and FLEE only while active",()=>{
  assert.equal(monster.Dex,6);
 });
 
+test("sprite actions always expose a sound table to the startup loader",()=>{
+ const dir="../client/assets/sprites/";
+ for(const file of readdirSync(new URL(dir,import.meta.url)).filter(name=>name.endsWith(".json"))){
+  const sheet=load(dir+file);
+  for(const [action,value] of Object.entries(sheet.actions)){
+   assert.ok(value.sounds&&typeof value.sounds==="object",file+" "+action);
+  }
+ }
+});
+test("northern rise sprites have all directions and valid frame references",()=>{
+ const {mapping}=load("./survivor-renewal-monster-map.json");
+ for(const {id} of spawns.regions.jor_raise1.maps.jor_raise1){
+  const key=Object.keys(mapping).find(k=>mapping[k]===id);
+  const {actions,frames}=load("../client/assets/sprites/"+key+".json");
+  for(const name of ["idle","walk","attack","hurt","die"]){
+   const {dirs,delay}=actions[name];
+   assert.ok(delay>0&&dirs.length===8,key+" "+name);
+   for(const seq of dirs)assert.ok(seq.length&&seq.every(n=>frames[n]?.length>=6),key+" "+name);
+  }
+ }
+});
 test("native monster mapping resolves only explicit original records",()=>{
  const {mapping}=load("./survivor-renewal-monster-map.json");
- assert.equal(Object.keys(mapping).length,751);
+ assert.equal(Object.keys(mapping).length,756);
  for(const id of Object.values(mapping))assert.ok(mobs.monsters[id]);
  assert.equal(renewalMonsterRecord({def:{id:"poring"}},mobs.monsters,mapping).Id,1002);
  assert.equal(renewalMonsterRecord({def:{id:"hornet"}},mobs.monsters,mapping).Id,1004);

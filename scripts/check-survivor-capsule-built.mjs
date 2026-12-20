@@ -38,6 +38,7 @@ export function verifyCapsuleGear(q){
     470291:"traitValues.POW=8 traitValues.SPL=8 traitValues.CON=8 castHeal.fixedMs=700",
     470290:"defensePenetration.mdefRace.all=25 affinityRates.damageSize.all=16 castHeal.fixedMs=500",
     470120:"jobBonus.str=12 hpRate=1.08 damageRates.atkRate=7 castHeal.fixedMs=500",
+    470440:"damageRates.meleeDamage=10 damageRates.rangedDamage=10",
     470086:"otherMatk=30",
     470098:"jobBonus.dex=18 damageRates.rangedDamage=7 skillWeapons.skills.WM_SEVERE_RAINSTORM=40",
     470187:"equipAtk=60 affinityRates.damageRace.demon=16 damageRates.rangedDamage=10",
@@ -128,8 +129,8 @@ export function verifyCapsuleGear(q){
     assert.ok(load.bonuses.aspdRate>=21);
     console.log("CLOCK_DAGGER_OK");
   }
-  assert.equal(q.baseGear.length,59);
-  assert.equal(Object.keys(expected).length,59);
+  assert.equal(q.baseGear.length,60);
+  assert.equal(Object.keys(expected).length,60);
   assert.deepEqual(Object.keys(q.capsuleNotes).map(Number).sort(),[...Array.from(q.baseGear,x=>x.id),...ltGear.map(x=>x.id),...frontierGear.map(x=>x.id),420323].sort());
   {
     const c=q.survivorPreviewCharacter("rogue");
@@ -493,7 +494,7 @@ export function verifyCapsuleGear(q){
   for(const skill of ["MG_FIREBOLT","MG_COLDBOLT","MG_LIGHTNINGBOLT","MG_THUNDERSTORM","WZ_HEAVENDRIVE"]){
     assert.ok(q.survivorRenewal[ids[skill]]?.rank>=5,skill);
   }
-  for(const [id,card,key,kind] of [[470341,0,"prayer","magic"],[470098,0,"hawkeye","weapon"],[470187,0,"beast","weapon"],[470187,4123,"tiger","weapon"],[470129,0,"bishop","magic"],[470095,4168,"darkLord","magic"]]){
+  for(const [id,card,key,kind] of [[470440,0,"dragonBase","weapon"],[470441,0,"dragonLT","weapon"],[470341,0,"prayer","magic"],[470098,0,"hawkeye","weapon"],[470187,0,"beast","weapon"],[470187,4123,"tiger","weapon"],[470129,0,"bishop","magic"],[470095,4168,"darkLord","magic"]]){
     const c=make();
     wear(c,id,13,card?[card]:[]);
 
@@ -501,11 +502,11 @@ export function verifyCapsuleGear(q){
       this.stats=q.K5(c);q.capsuleProcStats(this,this.stats,q.traitBonuses);
     }};
     game.recomputeStats();
-    const value=()=>({prayer:game.stats.int,hawkeye:game.stats.dex,beast:game.stats.ext.renewalLoadout.traits.atk,
+    const value=()=>({dragonBase:game.stats.ext.renewalLoadout.damageRates.meleeDamage,dragonLT:game.stats.ext.renewalLoadout.traitValues.CON,prayer:game.stats.int,hawkeye:game.stats.dex,beast:game.stats.ext.renewalLoadout.traits.atk,
       tiger:game.stats.str,bishop:game.stats.ext.renewalLoadout.traits.matk,darkLord:game.stats.int}[key]);
     const before=value();
     q.capsuleOnHit(game,{survivorAttackKind:kind},1,()=>0);
-    assert.equal(value()-before,({prayer:150,hawkeye:200,beast:50,tiger:30,bishop:50,darkLord:30})[key],key);
+    assert.equal(value()-before,({dragonBase:15,dragonLT:10,prayer:150,hawkeye:200,beast:50,tiger:30,bishop:50,darkLord:30})[key],key);
     game.time=12;q.capsuleExpire(game);
     assert.equal(value(),before,key+" expired");
   }

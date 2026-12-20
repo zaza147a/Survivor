@@ -801,5 +801,17 @@
     "source": "user",
     "item": "bd587365daf8f96f0e98e161f3786248c07eed39b716b009a62ad2d50cc80b5c",
     "collection": "bd587365daf8f96f0e98e161f3786248c07eed39b716b009a62ad2d50cc80b5c"
+  },
+  "470440": {
+    "resource": "D_God_Boots_TW",
+    "source": "user",
+    "item": "fd26f4881a3f29e0ed0a42ba2a5e2fb7c95c87c37cb561e2e0eb9e4aeb36608d",
+    "collection": "4c9846ba040996c706ddb7f72a42cb8e4a616ea3a87604b67217c9600431eb1e"
+  },
+  "470441": {
+    "resource": "D_God_Boots_LT_TW",
+    "source": "user",
+    "item": "fd26f4881a3f29e0ed0a42ba2a5e2fb7c95c87c37cb561e2e0eb9e4aeb36608d",
+    "collection": "4c9846ba040996c706ddb7f72a42cb8e4a616ea3a87604b67217c9600431eb1e"
   }
 }

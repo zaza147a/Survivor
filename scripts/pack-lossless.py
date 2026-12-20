@@ -43,6 +43,19 @@ def pack(output):
         raise ValueError("Expected a prepared output directory")
     if not features.check("webp"):
         raise RuntimeError("Pillow needs WebP support")
+    # Recompress only the prepared site's largest gzip terrain meshes.
+    import gzip
+    meshes = sorted((root / "terrain").glob("*/mesh.bin"), key=lambda p: (-p.stat().st_size, p.as_posix()))
+    for mesh in meshes[:80]:
+        raw = mesh.read_bytes()
+        if not raw.startswith(b"\x1f\x8b"):
+            continue
+        decoded = gzip.decompress(raw)
+        packed = gzip.compress(decoded, compresslevel=9, mtime=0)
+        if len(packed) < len(raw):
+            if gzip.decompress(packed) != decoded:
+                raise ValueError(f"Terrain mismatch: {mesh}")
+            mesh.write_bytes(packed)
     manifest = root / "manifest.json"
     catalog = json.loads(manifest.read_text())
     sheets, cards, keep = {}, {}, set()

@@ -4574,5 +4574,45 @@
     "card": 300379,
     "slot": "shield",
     "cardName": "被改造的高級蠕蟲卡片"
+  },
+  {
+    "id": "ep21_seawind",
+    "mob": 22313,
+    "name": "海風鳥",
+    "card": 300505,
+    "slot": "shoes",
+    "cardName": "海風鳥卡片"
+  },
+  {
+    "id": "ep21_scalleg",
+    "mob": 22314,
+    "name": "腳貝貝",
+    "card": 300506,
+    "slot": "weapon",
+    "cardName": "腳貝貝卡片"
+  },
+  {
+    "id": "ep21_velelling",
+    "mob": 22315,
+    "name": "貝雷波利",
+    "card": 300507,
+    "slot": "weapon",
+    "cardName": "貝雷波利卡片"
+  },
+  {
+    "id": "ep21_letterster",
+    "mob": 22316,
+    "name": "書信怪",
+    "card": 300509,
+    "slot": "shoes",
+    "cardName": "書信怪卡片"
+  },
+  {
+    "id": "ep21_rockstriker",
+    "mob": 22317,
+    "name": "碎岩巨蟲",
+    "card": 300511,
+    "slot": "shoes",
+    "cardName": "碎岩巨蟲卡片"
   }
 ]

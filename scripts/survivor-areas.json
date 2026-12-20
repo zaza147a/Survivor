@@ -587,5 +587,10 @@
     "parent": "payon_cave",
     "name": "廢棄坑洞1F",
     "previewRegularDrops": true
+  },
+  "jor_raise1": {
+    "parent": "payon_cave",
+    "name": "隆起的大地北部",
+    "previewRegularDrops": true
   }
 }

@@ -13147,6 +13147,68 @@
           }
         ]
       }
+    },
+    "jor_raise1": {
+      "maps": {
+        "jor_raise1": [
+          {
+            "id": 22313,
+            "name": "海風鳥",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 22314,
+            "name": "腳貝貝",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 22315,
+            "name": "貝雷波利",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 22316,
+            "name": "書信怪",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 22317,
+            "name": "碎岩巨蟲",
+            "spawnType": "monster",
+            "count": 70,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 22323,
+            "name": "耶斯特清潔工",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 22327,
+            "name": "耶斯特廚師",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 5000
+          },
+          {
+            "id": 22325,
+            "name": "耶斯特徵收員",
+            "spawnType": "monster",
+            "count": 30,
+            "respawnMinMs": 5000
+          }
+        ]
+      }
     }
   },
   "mapSources": {
@@ -14461,6 +14523,10 @@
     "jor_ab01": {
       "name": "廢棄坑洞1F",
       "source": "https://www.divine-pride.net/database/map/jor_ab01"
+    },
+    "jor_raise1": {
+      "name": "隆起的大地北部",
+      "source": "https://www.divine-pride.net/database/map/jor_raise1"
     }
   }
 }

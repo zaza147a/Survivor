@@ -230,7 +230,15 @@ export function capsuleGearEffects(character,equipped,traits){
   }
   // Yormi checks the right hand even if the card is in the offhand.
   const rightId=equipped.find(e=>e.slot==="weapon")?.inst.itemId;
-  const rightLevel5=typeof survivorOriginalEquipment!=="undefined"&&survivorOriginalEquipment[rightId]?.WeaponLevel===5;
+  const right=typeof survivorOriginalEquipment!=="undefined"&&survivorOriginalEquipment[rightId];
+  const rightLevel5=right?.WeaponLevel===5;
+  for(const [small,other,key,stat] of [[300506,300519,"damageSize","patk"],[300507,300520,"magicDamageSize","smatk"]]){
+    if(!card(small)||!card(other))continue;
+    group(key,15);
+    if(rightLevel5&&["2hSword","2hSpear","2hStaff","2hAxe","Katar","Bow","Huuma","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(right.SubType)){
+      group(key,25);add(special,stat,5);
+    }
+  }
   const sets=new Set(),once=id=>!sets.has(id)&&sets.add(id);
   if(has(490818)&&card(4372))pair("Element",30);
   for(const {inst:{itemId:id,refine:r=0,cards=[],equipmentGrade}} of equipped){
@@ -431,6 +439,8 @@ export function capsuleGearEffects(character,equipped,traits){
         break;
       case 300448:magic(35,"holy");break;
       case 300005:hp(10);skill("SO_EARTHGRAVE",10);break;
+      case 300506:case 300507:group(cid===300506?"damageSize":"magicDamageSize",rightLevel5?20:10,"small");break;
+      case 300505:case 300509:case 300511:pct(8,0);group("damageRace",at(7,12)+at(9,8),cid===300505?"brute":cid===300509?"insect":"undead");break;
       case 300514:case 300516:pct(8,0);group("damageRace",at(7,12)+at(9,8),cid===300514?"dragon":"formless");break;
       case 300515:case 300517:merge(flat,{flee:30,critical:-15});add(rates,cid===300515?"meleeDamage":"rangedDamage",10+7*y);break;
       case 300518:pct(0,5);group("magicDamageRace",at(7,10)+at(9,7),"dragon");break;
@@ -482,6 +492,21 @@ export function capsuleGearEffects(character,equipped,traits){
       if(card(4456)){add(traits,"SPL",15);group("magicDamageClass",40)}
     }
     switch(id){
+      case 470440:case 470441:{
+        const lt=id===470441;
+        atk(10*x,0);hp(4*y);delay(2*y);
+        if(r>=7){add(extra,"perfectHit",10);add(flat,"critical",15)}
+        phys(at(9,10));group("damageElement",at(11,10));
+        if(has(410211)){merge(traits,{POW:15,CON:15});group("damageSize",10)}
+        if(card(4386)){group("damageClass",40);if(lt)merge(traits,{POW:10,CON:10})}
+        if(!lt){if(has(450356))phys(20);break}
+        if(has(450358)){phys(25);cd("DK_DRAGONIC_PIERCE IG_RADIANT_SPEAR",-150)}
+        if(D)fixed(700);
+        if(C)group("damageSize",10);
+        if(B)skill("DK_DRAGONIC_PIERCE DK_MADNESS_CRUSHER IG_RADIANT_SPEAR IG_IMPERIAL_CROSS",40);
+        if(A)group("damageRace",15);
+        break;
+      }
       case 2936:add(stats,"vit",1);add(extra,"hp",250);hp(10);add(extra,"healOnly",5);break;
       case 490818:
         all(12);hp(15);both(5*z);add(extra,"heal",at(9,30));add(extra,"receivedHeal",at(9,30));
@@ -1190,6 +1215,7 @@ export function capsuleGearEffects(character,equipped,traits){
     astraStone:grade(450385)>=3,astraLex:grade(450385)>=4,
     ltCape:ref(480554)>=9?(chaser&&ref(480554)>=13?6:2):0,
     ltMagic:grade(480554)===4,ltStar:has(490619),ltTrio:has(490619)&&has(410256)&&has(420301),
+    dragonBoots:ref(470441)>=13?2:ref(470440)>=13?1:0,
     prayer:ref(470341)>=13,judgement:grade(470182)>=2,emerald:ref(470269)>=11,
     ltRevenge:has(480650)&&card(4457),ltMind:has(480651)&&card(4457),
     shadow:character.capsuleShadow===10&&ref(480175)>=9?ref(480175):0,
@@ -1270,7 +1296,7 @@ export function capsuleOnHit(game,hit,damage,random){
   if((fx.star||fx.ltTrio)&&magic&&random()<.01){
     (game.capsuleUntil??={}).recognized=game.time+60;
   }
-  for(const [key,ok,chance] of [["prayer",magic,.02],["judgement",magic||weapon,.03],["emerald",magic||weapon,.03],["ltStar",magic||weapon,.05],["ltRevenge",weapon,.02],["ltMind",magic,.02],["darkLord",magic,.05],["hawkeye",weapon,.03],["beast",weapon,.03],["bishop",magic,.03],["tiger",weapon,.03],["revenge",weapon,.02],["mind",magic,.02]]){
+  for(const [key,ok,chance] of [["dragonBoots",weapon,.03],["prayer",magic,.02],["judgement",magic||weapon,.03],["emerald",magic||weapon,.03],["ltStar",magic||weapon,.05],["ltRevenge",weapon,.02],["ltMind",magic,.02],["darkLord",magic,.05],["hawkeye",weapon,.03],["beast",weapon,.03],["bishop",magic,.03],["tiger",weapon,.03],["revenge",weapon,.02],["mind",magic,.02]]){
     if(!fx[key]||!ok||random()>=chance)continue;
     (game.capsuleUntil??={})[key]=game.time+(key==="ltStar"?5:10);
     refresh=true;
@@ -1350,6 +1376,10 @@ export function capsuleProcStats(game,stats,traitFn){
     for(const [key,rate] of [["damageSize",physical],["magicDamageSize",magic]]){
       if(rate)affinity[key]={...affinity[key],all:(affinity[key]?.all??0)+rate};
     }
+  }
+  if(active("dragonBoots")){
+    for(const key of ["meleeDamage","rangedDamage"])rates[key]=(rates[key]??0)+15;
+    if(active("dragonBoots")===2)for(const key of ["POW","CON"])values[key]=(values[key]??0)+10;
   }
   if(active("prayer")){
     stats.int+=150;values.SPL=(values.SPL??0)+15;rates.matkRate=(rates.matkRate??0)+10;

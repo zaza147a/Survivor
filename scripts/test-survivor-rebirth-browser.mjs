@@ -34,12 +34,18 @@ async function checkMachine(p){
  const close=async()=>{await panel.locator("[data-close]").click();await panel.waitFor({state:"detached"})};
  await p.setViewportSize({width:960,height:700});
  await p.evaluate(()=>window.testMachine(true));
- assert.equal(await panel.locator("[data-prize]").count(),69);
+ assert.equal(await panel.locator("[data-prize]").count(),70);
+ const draw=panel.locator("[data-actions] button").first();
+ assert.ok(await draw.isDisabled());
+ await search.fill("神龍戰靴");
+ assert.ok(await prize(470440).isVisible());
+ assert.equal(await prize(470441).count(),0);
+ await prize(470440).click();
+ await panel.locator("[data-detail] img").evaluate(img=>img.decode());
+ assert.match(await panel.locator("[data-effects]").innerText(),/深淵湖水龍寶寶.*尚未開放/);
  await search.fill("邊界符文冠冕");
  assert.equal(await panel.locator("[data-prize]:visible").count(),9);
  await search.fill("");
- const draw=panel.locator("[data-actions] button").first();
- assert.ok(await draw.isDisabled());
  await panel.locator("[data-filters]").getByText("披肩",{exact:true}).click();
  await search.fill("時光超越者斗篷");
  assert.equal(await panel.locator("[data-prize]:visible").count(),1);
@@ -96,6 +102,7 @@ async function checkMachine(p){
 async function capeProbe(){
  const p=await browser.newPage({locale:"zh-TW"});
  p.on("pageerror",e=>console.log("CAPE_ERROR",e.message));
+ p.on("console",msg=>{if(msg.type()==="error")console.log("PREVIEW_ERROR",msg.text().slice(0,500))});
  await p.route("**/*",async route=>{
   const path=resolve(root,"."+new URL(route.request().url()).pathname);
   if(!path.startsWith(root+sep)||!existsSync(path))return route.abort();
@@ -110,7 +117,10 @@ async function capeProbe(){
   await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.testMachine=seed=>{if(seed){window.beforeMachine=structuredClone(Pt());Yo({...window.beforeMachine,mvpCapsules:1,capsuleState:{misses:149,bag:{drop:1,gum:2}}})}capsuleTown()};window.machineWallet=()=>Pt();window.restoreMachine=()=>Yo(window.beforeMachine);window.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.towerProbe=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',name:'Tower'};survivorEquipPreviewWeapons(c,['bash']);let npc;survivorRegisterInfiniteTower({addNpc(...a){npc=a}},()=>c);npc.at(-1)();return [towerPool().length,Pt().mvpCapsules??0]};window.towerAssets=()=>{const sheets=[...new Set(towerPool().map(towerSheet))];return [sheets.length,sheets.filter(s=>s.loaded||s.url?.startsWith('blob:')).length,sheets.filter(s=>s.url?.startsWith('blob:')).length,sheets.filter(s=>s.lazySource).length]};window.bossUrls=()=>towerPool().map(id=>towerSheet(id).url).filter(Boolean).map(url=>new URL(url,location.href).href);window.towerGame=()=>svCoreTraining?.game;window.testTowerTick=t=>svCoreTraining.tick(t);window.towerWallet=()=>Pt().mvpCapsules??0;window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);sd([{...c,dev:true,starterGiven:true}]);window.beforeTraining=Es.ticker.count;window.townWarmups=0;re.warmMap=async()=>window.townWarmups++;prepareExpeditionAssets(re,Hf,'endless','test-expedition');svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.trainingExitState=()=>[svCoreTraining===null,Es.ticker.count-window.beforeTraining,re.maps.has('endless'),document.querySelectorAll('canvas.world3d').length,!!ce,!!survivorPostTexture];window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
  });
  await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
- await p.waitForSelector("#survivor-preview-panel",{timeout:90000});
+ await p.waitForSelector("#survivor-preview-panel",{timeout:90000}).catch(async error=>{
+   console.log("PREVIEW_TIMEOUT",(await p.locator("body").innerText()).slice(0,350));
+   throw error;
+ });
  const fields=await p.evaluate(()=>window.capeTest("fields"));
  console.log("ARCH_STR_LIFETIME",JSON.stringify(fields));
  assert.equal(fields.length,20);
@@ -1458,6 +1468,7 @@ try{
      await select.selectOption("all");
      for(const [name,id,maps] of [
        ["耶夢加得聖地守護者卡片",300465,["jor_maze","jor_root1","jor_root2"]],
+       ["腳貝貝卡片",300506,["jor_raise1"]],["貝雷波利卡片",300507,["jor_raise1"]],
        ["被改造的高級蠕蟲卡片",300379,["jor_ab01"]]
      ]){
        await search.fill(name);
