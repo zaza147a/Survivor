@@ -1,2 +1,2 @@
-# Set defaults once on first installation. Existing settings survive later starts.
+# 保留空白的初始設定，避免改動既有設定。
 PATCH = {}
