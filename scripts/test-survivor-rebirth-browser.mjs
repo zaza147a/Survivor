@@ -1101,6 +1101,7 @@ try{
      },
      shadowMaterialsTest(){
        const w=Pt();
+       w.raidMaterials[24339]=7;
        for(const k of Object.keys(survivorRaidMaterials))if(!shadowBook[k])w.raidMaterials[k]=5;
        Object.assign(w.capsuleState.bag,{23436:62,23926:12,1001256:4,master:8,dawn:1,clear:2});
        Yo(w);
@@ -1423,6 +1424,12 @@ try{
      await p.evaluate(()=>qa.shadowMaterialsTest());
      await click('#charpanel [data-tab="inv"]');
      assert.doesNotMatch(await p.locator("#cp-inv-filters").innerText(),/海神之憤怒|增幅設計圖|參宿四靈魂/);
+     await click('#cp-inv-filters [data-f="shadow"]');
+     const shadowStack=p.locator('#cp-inventory button[title$=" × 7"]').first();
+     assert.equal(await shadowStack.innerText(),"7");
+     await shadowStack.click();
+     assert.match(await p.locator("#cp-inv-detail").innerText(),/持有 7 件/);
+     assert.equal(await p.locator("#cp-inventory [data-ore]").count(),0);
      await click('#cp-inv-filters [data-f="mats"]');
      await p.locator("#cp-inventory img").evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
      for(const [id,name] of [[23436,"忽克連影子精煉鎚"],[23926,"忽克連高級影子精煉鎚"],[1001256,"伊美樂心臟能量碎片"],[102018,"增幅設計圖"],[6423,"海神之憤怒"],[1001253,"影子附魔能源石"],[-2,"純淨號碼球"]]){
@@ -1611,6 +1618,16 @@ try{
      assert.deepEqual(await hardMaps(),["ch1zero1","ch1zero2","ch1zero3","ch1zero4","deadroot","moc_akhet","mu_dun01","mu_dun02","mu_fild02","mu_fild03","rgs_dun1","shadow_only"]);
      await p.locator('#stg-list [data-map="shadow_only"]').click();
      assert.match(await p.locator("#stg-detail").innerText(),/能源石/);
+     assert.doesNotMatch(await p.locator("#stg-detail").innerText(),/侵蝕武器/);
+     assert.match(await p.locator("#stg-detail").innerText(),/不分品質/);
+     const shadowMobs=p.locator('#stg-detail .stg-mob[data-loot-map="shadow_only"]');
+     assert.equal(await shadowMobs.count(),8);
+     for(const mob of await shadowMobs.all()){
+       await mob.dispatchEvent("mouseover");
+       assert.doesNotMatch(await p.locator("#skill-tip").innerText(),/侵蝕/);
+       await mob.dispatchEvent("mouseout");
+     }
+     assert.equal(await p.locator('#stg-detail [data-map-drop^="e"]').count(),0);
      assert.match(await p.locator("#stg-detail").innerText(),/全怪物減傷 99%/);
      await p.locator('#stg-list [data-map="moc_akhet"]').click();
      const detail=await p.locator("#stg-detail").innerText();
@@ -1641,7 +1658,7 @@ try{
      await search.fill("靈魂引渡者卡片");
      assert.deepEqual(await hardMaps(),["moc_akhet"]);
      await search.fill("被侵蝕的弓");
-     assert.deepEqual(await hardMaps(),["ch1zero1","ch1zero3","shadow_only"]);
+     assert.deepEqual(await hardMaps(),["ch1zero1","ch1zero3"]);
      await p.locator("#stg-hard-tabs button").first().click();
      assert.deepEqual(await hardMaps(),["jor_tmple1","jor_tmple2","mjo_wst01"]);
      for(const text of await results.locator("b").allTextContents())assert.match(text,/ · Lv\.\d+$/);

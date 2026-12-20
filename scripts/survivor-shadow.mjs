@@ -305,6 +305,26 @@ export function shadowEnchant(w,c,item,index,label){
   return current.uid;
 }
 
+function shadowInventory(grid,detail,character){
+  const stock=shadowStock(Pt(),character);
+  grid.replaceChildren();
+  detail.textContent=stock.length?"選擇影子裝備查看效果。穿戴請至裝備背面。":"尚無可用的影子裝備。可至影子專屬地圖取得。";
+  for(const item of stock){
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="item-cell";
+    button.title=shadowLabel(item)+" × "+item.count;
+    button.setAttribute("aria-label",button.title);
+    button.innerHTML=shadowItemIcon(item.id)+'<span class="qty">'+(item.r?"+"+item.r:item.count)+'</span>';
+    button.onclick=()=>{
+      grid.querySelector(".sel")?.classList.remove("sel");
+      button.classList.add("sel");
+      detail.innerHTML=shadowInfo(item)+"<p>持有 "+item.count+" 件 · "+(shadowAllowed(character,item.id)?"至裝備背面穿戴":"職業或等級不符")+"</p>";
+    };
+    grid.append(button);
+  }
+}
+
 // Negative keys exist only in the inventory view. Old ball keys remain unchanged.
 const shadowBallView={"-1":"clear","-2":"dawn","-3":"master"};
 export function shadowMaterials(w){

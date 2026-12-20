@@ -547,8 +547,9 @@ function survivorChooseWaveMonster(game,pool){
     source = ('import {renewalWeaponCatalog,renewalEquippedWeaponStats,renewalQualityBase,renewalRefineBonus} from "./survivor-renewal-stats.mjs";\n'
               + 'const survivorOriginalEquipment=' + json.dumps({str(row["Id"]): row for row in equipment.values() if row["Type"] in ("Weapon", "Armor")}, ensure_ascii=False, separators=(",", ":"))
               + ';\nconst survivorWeaponRecords=renewalWeaponCatalog(survivorOriginalEquipment);\n' + source)
-    source = replace_once(source, 's=Tt(a),n=(qi[a]??[]).slice().sort((h,m)=>m.rate-h.rate),o=dg[a]', 's=Tt(a),pool=survivorDropPreview(a),n=pool.equipment.map(id=>({id})),o=pool.cards[0]')
-    source = replace_once(source, 'function SG(a){const e=Xe[a],', 'function SG(a){const db=survivorMonsterCatalog[survivorMonsterMapping[a]],e=db?{...Xe[a],hp:db.Hp,level:db.Level,ranged:db.AttackRange>3,speed:db.WalkSpeed}:Xe[a],')
+    source = replace_once(source, 's=Tt(a),n=(qi[a]??[]).slice().sort((h,m)=>m.rate-h.rate),o=dg[a]', 's=Tt(a),pool=survivorDropPreview(a,mapId),n=pool.equipment.map(id=>({id})),o=pool.cards[0]')
+    source = replace_once(source, 'SG(b.dataset.mob)', 'SG(b.dataset.mob,b.dataset.lootMap)')
+    source = replace_once(source, 'function SG(a){const e=Xe[a],', 'function SG(a,mapId){const db=survivorMonsterCatalog[survivorMonsterMapping[a]],e=db?{...Xe[a],hp:db.Hp,level:db.Level,ranged:db.AttackRange>3,speed:db.WalkSpeed}:Xe[a],')
     source = replace_once(source, 'r=jr[a],l=r?n8(r.element)', 'r=db?{race:db.Race.toLowerCase(),element:db.Element==="Dark"?"shadow":db.Element.toLowerCase(),size:db.Size.toLowerCase()}:jr[a],l=r?n8(r.element)')
     source = replace_once(source, 'd(_u[r.element])}', 'd(_u[r.element])}${db?.ElementLevel??""}')
     source = replace_once(source, '<b>${jo(uu(a))}</b>', '<b>${jo(a==="goblin_1"?"哥布靈（1122）":uu(a))}</b>')
@@ -1650,6 +1651,7 @@ const survivorSpecialDrops=[
 ];
 function survivorDropMonsterLoot(game,enemy,monster,rng=ge){
   if(game.script?.survivorExpedition?.sourceId==="shadow_only"){
+    monster=survivorMapLootMonster(monster,"shadow_only");
     const prize=shadowDrop(rng);
     if(prize)(game.raidDrops??=[]).push(prize);
     if(rng()<.001)(game.raidDrops??=[]).push(1001253);
@@ -3219,6 +3221,9 @@ function survivorRenderSkillTree(character,save){
     source = replace_once(source,'const Z=Number(I.dataset.ore);','const Z=Number(I.dataset.ore);if(shadowMaterialName(Z))return `<div class="tip-item">${shadowMaterialIcon(Z)}<b>${ot(shadowMaterialName(Z))}</b></div>`;')
     source = replace_once(source,'data-ore="${xe}"><img src="${Ee(xe)}">','data-ore="${xe}">${shadowMaterialIcon(xe)}')
     source = replace_once(source, 'Se("cp-inv-filters").innerHTML=k0.map', 'Se("cp-inv-filters").innerHTML=survivorCapsuleBadge()+k0.map')
+    source = replace_once(source,'jn=S0===ZM;Se("cp-inv-filters")','shadowTab=S0==="shadow",jn=S0===ZM||shadowTab;Se("cp-inv-filters")')
+    source = replace_once(source,'${jn?" active":""}" data-f="${ZM}"','${shadowTab?" active":""}" data-f="shadow">影子裝備 <small>${shadowStock(Pt(),t).length}</small></button><button class="inv-chip${S0===ZM?" active":""}" data-f="${ZM}"')
+    source = replace_once(source,'if(jn){I.innerHTML=ha.length?', 'if(shadowTab){shadowInventory(I,Se("cp-inv-detail"),t);return}if(jn){I.innerHTML=ha.length?')
     # Sell only fresh eligible gear, never pre-existing inventory or cards.
     source = replace_once(source, 'for(const c of e.loot)a.inventory.push', 'for(const c of survivorAutoSellLoot(a,e))a.inventory.push')
     source += """

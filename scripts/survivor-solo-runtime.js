@@ -1011,21 +1011,22 @@ function survivorSearchKey(text){
 }
 function survivorMapIndex(all){
   const monsters=new Map();
-  function names(id){
-    if(!monsters.has(id)){
-      const pool=survivorDropPreview(id);
+  function names(id,mapId){
+    const key=mapId==="shadow_only"?"shadow:"+id:id;
+    if(!monsters.has(key)){
+      const pool=survivorDropPreview(id,mapId);
       const names=[d(Xe[id].name),...pool.equipment.map(k=>survivorDropInfo(k,false).name),
         ...pool.cards.map(k=>survivorDropInfo(k,true).name),...(pool.plans??[]).map(k=>survivorRaidMaterials[k])];
-      monsters.set(id,names.map(name=>({name,key:survivorSearchKey(name)})));
+      monsters.set(key,names.map(name=>({name,key:survivorSearchKey(name)})));
     }
-    return monsters.get(id);
+    return monsters.get(key);
   }
   return all.flatMap((maps,index)=>maps.map(map=>{
     const finals=sourceMapFinalCandidates(map);
     const ids=new Set([...map.monsters,...finals].map(row=>row.id));
     return {map,index,sources:[...ids].map(id=>({
       id,finalId:finals.find(row=>row.id===id)?.id,
-      names:map.mvps.includes(id)?[...names(id),{name:"MVP 轉蛋",key:"mvp轉蛋"}]:names(id)
+      names:map.mvps.includes(id)?[...names(id,map.id),{name:"MVP 轉蛋",key:"mvp轉蛋"}]:names(id,map.id)
     }))};
   }));
 }
@@ -1286,7 +1287,7 @@ function survivorMapPicker(character,onChange){
         button.dataset.map=map.id;
         const title=document.createElement("b"),line=document.createElement("small");
         title.textContent=map.name+" · Lv."+levels.get(map);
-        line.textContent=hard&&!query?survivorAreas[map.id]?.reduction===99?(survivorAreas[map.id].mvpExtraReduction&&map.mvps.length?"小怪減傷 99% · MVP 99.9% · ":"全怪物減傷 99% · ")+(map.mvps.length?map.mvps.map(id=>d(Xe[id].name)).join("、"):"侵蝕武器"):"小怪減傷 90% · MVP 99% · "+map.mvps.map(id=>d(Xe[id].name)).join("、"):We[stage].name+" · "+source.names[0].name+(entry===source.names[0]?"":" 掉落 "+entry.name);
+        line.textContent=hard&&!query?survivorAreas[map.id]?.reduction===99?(survivorAreas[map.id].mvpExtraReduction&&map.mvps.length?"小怪減傷 99% · MVP 99.9% · ":"全怪物減傷 99% · ")+(map.mvps.length?map.mvps.map(id=>d(Xe[id].name)).join("、"):map.id==="shadow_only"?"影子裝備、影子附魔能源石":"侵蝕武器"):"小怪減傷 90% · MVP 99% · "+map.mvps.map(id=>d(Xe[id].name)).join("、"):We[stage].name+" · "+source.names[0].name+(entry===source.names[0]?"":" 掉落 "+entry.name);
         button.append(title,line);
         button.onclick=()=>{
           selected?.classList.remove("sel");
@@ -1338,10 +1339,10 @@ function survivorDropInfo(id,card){
   const lines=(info?.description??[]).map(line=>line.replace(/\^[a-f\d]{6}/gi,"").trim()).filter(Boolean);
   return {name,meta:meta.filter(Boolean).join(" · "),lines};
 }
-function survivorDropIcons(ids){
+function survivorDropIcons(ids,mapId){
   const icons=new Map();
   for(const id of ids){
-    const pool=survivorDropPreview(id);
+    const pool=survivorDropPreview(id,mapId);
     if(pool.plans)icons.set("plans",'<details><summary>增幅設計圖 · 合計 0.5%</summary>'+pool.plans.map(k=>jo(survivorRaidMaterials[k])).join("、")+'</details>');
     for(const card of [false,true])for(const key of card?pool.cards:pool.equipment){
       const tag=(card?"c":"e")+key;
@@ -1392,19 +1393,19 @@ function survivorStageDetail(stage,state,maps=survivorReadyMaps(stage.id)){
   const info=survivorStageInfo(stage.id,maps);
   const art=new URL("assets/"+(re.manifest.mapPreviews?.[maps[0].id]??"atlas/"+maps[0].id+".png"),document.baseURI).href;
   const icon=(id,size=1)=>{const img=Tt(id,size);return img?`<img src="${img}" alt="">`:""};
-  const frontier=survivorAreas[maps[0]?.id]?.reduction===99&&!survivorAreas[maps[0].id].previewRegularDrops;
+  const frontier=maps[0].id!=="shadow_only"&&survivorAreas[maps[0]?.id]?.reduction===99&&!survivorAreas[maps[0].id].previewRegularDrops;
   const showRegular=maps.length===1&&survivorAreas[maps[0].id]?.previewRegularDrops;
   const namedIds=info.named.map(row=>row.id);
-  const loot=survivorDropIcons(frontier||showRegular?[...info.monsters,...namedIds]:namedIds);
+  const loot=survivorDropIcons(frontier||showRegular?[...info.monsters,...namedIds]:namedIds,maps[0].id);
   const bosses=info.named.map(({id,kind,map})=>`<div class="stg-boss ${kind}" data-mob="${id}">
     <span class="stg-boss-face">${icon(id)}</span><b>${jo(d(Xe[id].name))}</b>
     <small>${kind==="mvp"?"MVP":"BOSS"} · ${jo(raid?survivorRaidReductionLabel(survivorMonsterCatalog[survivorMonsterMapping[id]]):map)}</small></div>`).join("");
-  const mobs=info.monsters.map(id=>`<span class="stg-mob" data-mob="${id}">${icon(id)}</span>`).join("");
+  const mobs=info.monsters.map(id=>`<span class="stg-mob" data-loot-map="${maps[0].id}" data-mob="${id}">${icon(id)}</span>`).join("");
   return `<div class="stg-banner" style="--art:url('${art}')">
     <span class="stg-banner-state ${state.cls}">${state.text}</span>
     <span class="stg-banner-mvp">${icon(info.face,2)}</span>
     <div class="stg-banner-text"><b>${jo(raid?.name??stage.name)}</b><small>${jo(stage.place)} · ${maps.length} 張地圖${survivorAreas[maps[0]?.id]?.mvpExtraReduction&&maps[0].mvps.length?" · 全圖減傷 99% · MVP 合計 99.9%":survivorAreas[maps[0]?.id]?.reduction===99?" · 全怪物減傷 99%":survivorAreas[maps[0]?.id]?.hard?" · 全怪物減傷 90% · MVP 合計 99%":""}</small></div></div>
-    ${maps[0]?.id==="shadow_only"?"<div class='stg-sec'>每隻魔物 0.1% 掉落一件影子裝備，152 件等機率。另有 0.1% 掉落影子附魔能源石。請在裝備背面穿戴。</div>":""}
+    ${maps[0]?.id==="shadow_only"?"<div class='stg-sec'>每隻魔物 0.1% 掉落一件影子裝備，152 件等機率。影子裝備不分品質，不受詞條篩選或自動販售影響。另有 0.1% 掉落影子附魔能源石。請在裝備背面穿戴。</div>":""}
     <div class="stg-sec"><div class="box-title">終局首領 · 10 分鐘</div>
     <div class="stg-bosses">${bosses}</div>
     <small>${raid?"每場每 3 隻王獲得 1 顆轉蛋，王卡無保底。通關獲得 "+survivorRaidMaterials[raid.material]+" × 1":"按「出發」選擇對應地圖。沒有首領的地圖可選擇菁英魔物。"}</small></div>
@@ -1431,7 +1432,7 @@ function survivorAddExpeditionOptions(stageId,characterId) {
       dropRow.innerHTML="<strong>每 3 隻王獲得 1 顆轉蛋，王卡無保底 · 通關 "+survivorRaidMaterials[source.raid.material]+" × 1</strong>"+survivorDropIcons([...source.monsters.map(r=>r.id),...source.mvps]);
       return;
     }
-    dropRow.innerHTML=(source.mvps.includes(boss.value)?"<strong>MVP 轉蛋 × 1（必掉）</strong>":"")+survivorDropIcons([...source.monsters.map(row=>row.id),boss.value].filter(Boolean));
+    dropRow.innerHTML=(source.mvps.includes(boss.value)?"<strong>MVP 轉蛋 × 1（必掉）</strong>":"")+survivorDropIcons([...source.monsters.map(row=>row.id),boss.value].filter(Boolean),source.id);
   };
   atlas.append(mapImage,preview);
   const pity=document.createElement("div");
@@ -1742,8 +1743,14 @@ function survivorRefreshTiming(game){
   if(box.textContent!==body)box.textContent=body;
 }
 
-function survivorDropPreview(id){
-  const monster=survivorMonsterCatalog[survivorMonsterMapping[id]];
+function survivorMapLootMonster(monster,mapId){
+  // Shadow hunts share Lux monster records. Never mutate the original drop pool.
+  if(mapId!=="shadow_only"||!monster?.FrontierWeapons)return monster;
+  const {FrontierWeapons,...rest}=monster;
+  return rest;
+}
+function survivorDropPreview(id,mapId){
+  const monster=survivorMapLootMonster(survivorMonsterCatalog[survivorMonsterMapping[id]],mapId);
   if(!monster)return {equipment:[],cards:[]};
   const drops=rollRenewalDrops(monster,survivorOriginalDropItems,{rng:()=>0,mvpReward:true});
   return {equipment:[...new Set([...drops.equipment,...(monster.MineWeapons??monster.FrontierWeapons??[])].filter(i=>Ae[i]))],cards:drops.cards.filter(i=>Zt[i]),plans:monster.MinePlans};
