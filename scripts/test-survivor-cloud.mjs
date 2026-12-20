@@ -553,7 +553,7 @@ test("mail uses the synchronized revision, rejects races and only installs the s
 });
 
 test("manual restore and accessory refunds admit only an exact replay against the same account and revision",async t=>{
-  const api={...saves,repairCards(w){
+  const api={...saves,repairSave(w){
     const item=w.inventory.find(i=>i.itemId===490097&&i.cards[0]===300223);
     if(!item)return false;
     item.cards[0]=null;
@@ -570,7 +570,7 @@ test("manual restore and accessory refunds admit only an exact replay against th
     const b=cloudSync(db,dst,api);
     await b.compare();b.restore();
     const fixed=JSON.parse(dst.getItem(account));
-    api.repairCards(fixed);
+    api.repairSave(fixed);
     if(mode==="more zeny")fixed.zeny++;
     if(mode==="missing item")fixed.inventory=[];
     if(mode==="wrong count")fixed.cards[300223]++;
@@ -598,6 +598,47 @@ test("manual restore and accessory refunds admit only an exact replay against th
       assert.equal(next.linked,false);
       assert.deepEqual(db.row,before);
     }
+    assert.equal(saves.exportSoloSave(dst),local);
+  });
+});
+
+test("a matching replay still cannot lose value, cards, an item or a character",async t=>{
+  for(const mode of ["cash","card","item","hero","settings","other device","valid"])await t.test(mode,async()=>{
+    const db=server(),src=storage("甲"),dst=storage("乙");
+    db.account={id:"qa"};
+    const api={...saves,repairSave(w,r){
+      w.zeny+=w.kafra-100000000;
+      delete w.kafra;
+      w.zenyTokens=1;
+      w.cards[4001]=1;
+      w.inventory[0].cards=[];
+      delete r[0].equipped.acc1;
+      if(mode==="cash")w.zeny--;
+      if(mode==="card")w.cards[4001]++;
+      if(mode==="item")w.inventory.pop();
+      if(mode==="hero")r[0].id="other";
+      return true;
+    }};
+    src.setItem(account,JSON.stringify({inventory:[{uid:"a",itemId:490097,cards:[4001]}],cards:{},zeny:1000000000,kafra:1}));
+    const roster=JSON.parse(src.getItem(characters));
+    roster[0].equipped.acc1="lost";
+    src.setItem(characters,JSON.stringify(roster));
+    const a=cloudSync(db,src,api),b=cloudSync(db,dst,api);
+    await a.compare();await a.upload();await b.compare();b.restore();
+    const w=JSON.parse(dst.getItem(account)),r=JSON.parse(dst.getItem(characters));
+    api.repairSave(w,r);
+    dst.setItem(account,JSON.stringify(w));dst.setItem(characters,JSON.stringify(r));
+    if(mode==="settings")dst.setItem("survivor-solo.automation.v1",'{"retry":false}');
+    if(mode==="other device"){
+      src.setItem(account,JSON.stringify({...w,zeny:99}));
+      await a.upload(true);
+    }
+    const remote=structuredClone(db.row),local=saves.exportSoloSave(dst),next=cloudSync(db,dst,api);
+    await next.compare(true);
+    assert.equal(next.linked,mode==="valid");
+    assert.equal(await next.upload(true),mode==="valid");
+    if(mode!=="valid")assert.deepEqual(db.row,remote);
+    else assert.equal(db.row.revision,2);
     assert.equal(saves.exportSoloSave(dst),local);
   });
 });

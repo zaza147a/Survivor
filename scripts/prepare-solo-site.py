@@ -2782,15 +2782,7 @@ function survivorOriginalMvpBrain(enemy){
     source = re.sub(r"\.kafra\b", ".zeny", source)
     source = source.replace("kafra:", "zeny:").replace("{kafra}", "{zeny}")
     source = replace_once(source, 'function Pt(){var t;const a=Lw(xa(Ir));if(a){', """function Pt(){var t;const a=Lw(xa(Ir));if(a){
-      if(Object.hasOwn(a,"kafra")){
-        const current=a.zeny??0,points=a.kafra??0;
-        if(!Number.isSafeInteger(current)||current<0||!Number.isSafeInteger(points)||points<0||!Number.isSafeInteger(current+points))
-          throw new RangeError("存檔金額超出範圍");
-        a.zeny=current+points;
-        delete a.kafra;
-        bankSurplusZeny(a);
-        jw(xa(Ir),a);
-      }else if(bankSurplusZeny(a))jw(xa(Ir),a);
+      if(survivorMigrateCash(a))jw(xa(Ir),a);
     """)
     source = replace_once(source, '${d("Comprar")} · ${Wn}</button>', '${d("Comprar")} · ${Wn} Zeny</button>')
     trade_start = source.index("function KU(a,e)")
@@ -3454,7 +3446,7 @@ function survivorCreditRunZeny(character,result){
     if cloud_url:
         source = replace_once(source, "  survivorBindLootPanel();", """
   survivorBindLootPanel();
-  const cloud=survivorCloud=mountCloud(survivorCloudConfig,{...survivorSaveApi,repairCards:capsuleReturnWrongCards},()=>!!coffeeTraining?.game?.towerRun||!!W&&W.state!=="over",signedIn=>{
+  const cloud=survivorCloud=mountCloud(survivorCloudConfig,{...survivorSaveApi,repairSave:survivorRepairSave},()=>!!coffeeTraining?.game?.towerRun||!!W&&W.state!=="over",signedIn=>{
     const label=document.querySelector(".lobby-name.self");
     if(!label)return;
     if(!signedIn)return f$(label);
@@ -3722,16 +3714,57 @@ try{
     source = replace_once(source,'z=()=>{const I=["head_top"' , 'shadowView={back:false,slot:"weapon"},z=()=>{if(shadowPanel(t,shadowView,z,outfit=>Wh(undefined,outfit)))return;const I=["head_top"')
     source += "const enchantDB="+(capsule_dir / "survivor-enchants.json").read_text()+";\n"
     source += (capsule_dir / "survivor-enchant.mjs").read_text().split("\n", 1)[1].replace("export function ", "function ")
-    # When only accessory cards changed, keep the original roster and wallet
-    # metadata byte-for-byte so cloud sync can independently replay this refund.
     source = replace_once(source,"XI(a)&&(s=!0),s&&(Yo(a),sd(e)),e}",
-        """XI(a)&&(s=!0),s?(capsuleReturnWrongCards(a,e),Yo(a),sd(e)):
-        survivorRefundAccessoryCards(a,e),e}
-function survivorRefundAccessoryCards(wallet,roster){
-  if(!capsuleReturnWrongCards(wallet,roster))return;
-  const original=Lw(xa(Ir));
-  if(original?.inventory&&original.cards&&capsuleReturnWrongCards(original,roster))jw(xa(Ir),original);
-}""")
+        """XI(a)&&(s=!0),capsuleReturnWrongCards(a,e)&&(s=!0),
+        s&&!survivorPersistRepair(a,e)&&(Yo(a),sd(e)),e}
+function survivorMigrateCash(wallet){
+  if(!Object.hasOwn(wallet,"kafra"))return !!bankSurplusZeny(wallet);
+  const cash=wallet.zeny??0,legacy=wallet.kafra??0;
+  if(!Number.isSafeInteger(cash)||cash<0||!Number.isSafeInteger(legacy)||legacy<0||!Number.isSafeInteger(cash+legacy))
+    throw new RangeError("存檔金額超出範圍");
+  wallet.zeny=cash+legacy;
+  delete wallet.kafra;
+  bankSurplusZeny(wallet);
+  return true;
+}
+// Deterministic subset of the normal roster loader. Never roll gear, award
+// starters, change hero stats or use the current player's wallet during replay.
+function survivorRepairSave(wallet,roster){
+  const inv=new Map(wallet.inventory.map(i=>[i.uid,i]));
+  if(inv.size!==wallet.inventory.length)return false;
+  let changed=survivorMigrateCash(wallet);
+  for(const hero of roster){
+    for(const [slot,uid] of Object.entries(hero.equipped)){
+      const item=inv.get(uid);
+      if(uid&&(!item||(["acc1","acc2"].includes(slot)&&!capsuleSlotAllowed({id:item.itemId},slot)))){
+        delete hero.equipped[slot];
+        changed=true;
+      }
+    }
+  }
+  // Only the non-random capsule branch of WI is eligible.
+  if(WI(wallet.inventory.filter(i=>isCapsuleEquipment(i.itemId)),roster))changed=true;
+  if(XI(wallet))changed=true;
+  if(capsuleReturnWrongCards(wallet,roster))changed=true;
+  return changed;
+}
+// Retain raw character and wallet fields that the runtime projection omits.
+// Use this narrow write only when it agrees with the actual loader's output.
+function survivorPersistRepair(wallet,heroes){
+  const originalHeroes=Lw(xa(Cw));
+  if(!Array.isArray(originalHeroes)||originalHeroes.length!==heroes.length||originalHeroes.some(c=>!c.starterGiven||(c.levelRules??1)<6))return false;
+  const raw=Lw(xa(Ir));
+  if(!raw?.inventory||!raw.cards)return false;
+  const roster=structuredClone(originalHeroes);
+  if(!survivorRepairSave(raw,roster))return false;
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  if(!same(raw.inventory,wallet.inventory)||!same(raw.cards,wallet.cards)||
+     !roster.every((h,i)=>h.id===heroes[i].id&&same(h.equipped,heroes[i].equipped)))return false;
+  jw(xa(Ir),raw);
+  if(!same(roster,originalHeroes))jw(xa(Cw),roster);
+  return true;
+}
+""")
     source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import cardDatabase from "./survivor-renewal-drop-items.json" with {type:"json"};','').replace('Object.fromEntries(Object.values(cardDatabase.items).filter(t=>t.Type==="Card").map(t=>[t.Id,t]))','survivorOriginalCards').replace('import {enchantApply,enchantCompatible} from "./survivor-enchant.mjs";','').replace('import depthGear from "./survivor-depth-gear.json" with {type:"json"};','').replace('import frontierGear from "./survivor-frontier.json" with {type:"json"};','').replace('import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
     bundle.write_text(source, encoding="utf-8")
 
