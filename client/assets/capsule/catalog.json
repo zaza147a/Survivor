@@ -163,10 +163,16 @@
     "collection": "6eb9ce0e5653c94cf10b441460dee996acb36254d8a5e6fcb42aaa2920d1a5b2"
   },
   "480242": {
-    "resource": "MD_Set2_Hood"
+    "resource": "MD_Set2_Hood",
+    "source": "user",
+    "item": "dfb3ac950ebd8823377ec54e2389fea98039f8309d621b7e20d7dfa6a1443411",
+    "collection": "72c66d6c460fae38dfc9a6cc249fa2d51f2afadbffdb5c2c67a2a37335a7d5b9"
   },
   "480480": {
-    "resource": "집행자의망토"
+    "resource": "집행자의망토",
+    "source": "user",
+    "item": "2151adf79d8856c177994038a9a694dc7c03167065464c5bbc4e1b3ff973122d",
+    "collection": "086a61c7401e4ecb9e6b052bb53154517d6b8b75ccf627a25d56e472106b25c3"
   },
   "480070": {
     "resource": "Wings_Of_Raguel",
@@ -174,19 +180,34 @@
     "collection": "4479866b056a66c9b21a5e42a61acba60bb333ee664f40341037aa828b6b08df"
   },
   "480149": {
-    "resource": "Phoenix_Muffler"
+    "resource": "Phoenix_Muffler",
+    "source": "user",
+    "item": "e8aa2e189cad50a220f00a9dfea5f2b278fc3a3a1cc04fea9034b0ef7f114fcd",
+    "collection": "1e178881349a67e13b4355f0fd6e8f616bab35120a956765794d77e7ef915a65"
   },
   "480452": {
-    "resource": "Tristan_Cape"
+    "resource": "Tristan_Cape",
+    "source": "user",
+    "item": "fbd212da9ab316bbb8ed38368f8acdeff92bd72fc84a4094c106abe1393856cb",
+    "collection": "c05103d6d4ee746bf69eed4674cffa54df2bb9762b23552c65ba65a8eb5c6067"
   },
   "480154": {
-    "resource": "Devil_Flame_Manteau_TW"
+    "resource": "Devil_Flame_Manteau_TW",
+    "source": "user",
+    "item": "c3b44982733e1f4ffb7f3fafd5da744e16c6a35fa6b7015d19f33d8bb83bc6e1",
+    "collection": "fb58c06e10bb32ffdfbbb4024f3c2d8366e4c015e91d1716ff488d0582f1d42b"
   },
   "480153": {
-    "resource": "S_G_Manteau_TW"
+    "resource": "S_G_Manteau_TW",
+    "source": "user",
+    "item": "e8819b3758563c02765d41e1a0ea78859c7a15624294897441f272b09a9e52f5",
+    "collection": "dbe815754d914614403a57d34cc41bf588477567dcaf81292b265481dae4448d"
   },
   "480088": {
-    "resource": "성스러운케이프"
+    "resource": "성스러운케이프",
+    "source": "user",
+    "item": "9e2030531537611d2de7f771d680373451eba6bb5405e196a8a1a30d6f870fc0",
+    "collection": "c588695cb26a67a8a39c39c82ee29f1c106a630354080c34ae3250e7c330c0c8"
   },
   "470291": {
     "resource": "Daybreak_Stargazer"
