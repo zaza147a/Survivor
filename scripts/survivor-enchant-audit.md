@@ -1,0 +1,51 @@
+# 第八階段裝備附魔核對紀錄
+
+2026-12-20。從 887 件 Wiki 裝備比對 [RagnaPlace 台服附魔清單](https://ragnaplace.com/zh-t/ro/tw/enchant/simulator) 的 199 組配方。99 件符合 27 組。下表的裝備頁可核對各槽的候選項。僅有韓服對應、其他伺服器資料或未能確認完整附魔池的舊 NPC 配方均未推定開放。
+
+以[台服道具文字 440c8d5](https://github.com/z2911902/ROItemSearchApp/blob/440c8d5e5f2a28dde425e4b330d8629d49c204a5/data/iteminfo_new.lua)核對名稱、數值、條件與單位。六個時光靴觸發效果採用 [Renewal db/re 1c33058](https://github.com/rathena/rathena/blob/1c3305835acb7387463b9e1395c2b58082bc8a1b/db/re/item_db_etc.yml#L14229-L14281) 的 4875–4880。台服[頭飾公告](https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=216984)和[時光超越者斗篷 LT 公告](https://ro.gnjoy.com.tw/notice/notice_view.aspx?id=217728)用於核對槽順序，依第四、三、二洞排列。實際槽數以有資料的附魔池為準。
+
+## 單機規則
+
+- 裝備存檔的 enchantments 按槽記錄附魔 ID，和卡片、詞條分開。清空單槽保留其他槽。先填前槽才能開下一槽。相容的 LT 改造保留附魔。
+- 每條升級路徑第一個數字為材料 ID，後續依序為可選的最低等級與升級目標。初次與每次升級消耗同種材料 1 個，必定成功，免費清除不退料。台服固定等級按該槽起始值，只有 Lv1 且未列上限的路徑按使用者指定延伸至台服同名連續等級。此延伸為單機規則。
+- 星團、星魂與寶石用參宿四靈魂，時光裝用時光結晶，盾和飾品用海神之憤怒，武器用查理斯頓零件，其餘用吉芬魔法大賽硬幣，前者優先。
+- 822 個分級 ID 中，727 個常態選項、6 個觸發選項可用。84 個缺少對應技能、5 個只有 SP 效果的選項停用。混合選項照常計算其餘能力。幸運之日不產生額外物品。穿透只影響有相應 RES 或 MRES 的傷害計算，現有地圖魔物未提供這兩欄，木樁可手動設定。
+- 每筆效果依序為計算欄位、增量、最低階級、條件、門檻。階級從無到 A 以 0 至 4 表示。特性條件採未加成配點。精煉每 N 級與精煉達 N 級分別計算。固定詠唱和獨立冷卻使用毫秒。
+
+## 驗證
+
+- `python scripts/verify-survivor-enchant.py iteminfo_new.lua dist/wiki.html` 反查台服原文，核對 1,855 筆常態效果的數值、欄位及門檻。觸發型另依 db/re 測試。
+- `node --test scripts/test-survivor-enchant.mjs` 驗證材料、逐級升級、換槽、改造、觸發期限、技能範圍及門檻前後。
+- `node scripts/test-survivor-rebirth-browser.mjs dist --enchant` 將可用附魔逐一放入正式裝備計算，並驗證箭雨風暴獨立冷卻及兩種螢幕寬度的實際操作。
+
+## 配方索引
+
+| 配方 | 代表裝備 | 件數 | 槽數 |
+| --- | --- | ---: | ---: |
+| 23 | [時光超越天地樹苗](https://ragnaplace.com/zh-t/ro/tw/item/420106) | 1 | 3 |
+| 24 | [堅韌十字巨劍](https://ragnaplace.com/zh-t/ro/tw/item/21063) | 26 | 2 |
+| 63 | [波洛西庇佑光劍](https://ragnaplace.com/zh-t/ro/tw/item/500056) | 18 | 2 |
+| 164 | [邊界符文冠冕(盧恩龍爵)](https://ragnaplace.com/zh-t/ro/tw/item/400975) | 9 | 3 |
+| 10001 | [時光超越者之靴-LT](https://ragnaplace.com/zh-t/ro/tw/item/470183) | 1 | 2 |
+| 10003 | [時光超越湧現鎧甲-LT](https://ragnaplace.com/zh-t/ro/tw/item/450299) | 1 | 3 |
+| 10009 | [粗暴者龍影鎧甲-LT](https://ragnaplace.com/zh-t/ro/tw/item/450357) | 2 | 3 |
+| 10013 | [魔鬼惡火斗篷](https://ragnaplace.com/zh-t/ro/tw/item/480154) | 2 | 3 |
+| 10014 | [烏爾蒂奧聖魔法斗篷](https://ragnaplace.com/zh-t/ro/tw/item/480088) | 2 | 3 |
+| 10015 | [鬥氣纏身](https://ragnaplace.com/zh-t/ro/tw/item/480149) | 2 | 3 |
+| 10016 | [特利斯坦王國斗篷](https://ragnaplace.com/zh-t/ro/tw/item/480452) | 2 | 3 |
+| 10017 | [仿生鋁合金花盆-LT](https://ragnaplace.com/zh-t/ro/tw/item/460066) | 4 | 2 |
+| 10018 | [阿斯特莉亞鎧甲-LT](https://ragnaplace.com/zh-t/ro/tw/item/450385) | 1 | 3 |
+| 10019 | [夢羅克盜墓者披巾](https://ragnaplace.com/zh-t/ro/tw/item/480480) | 2 | 3 |
+| 10020 | [念動風神斗篷](https://ragnaplace.com/zh-t/ro/tw/item/480242) | 2 | 3 |
+| 10021 | [天地樹的信仰](https://ragnaplace.com/zh-t/ro/tw/item/400401) | 1 | 2 |
+| 10023 | [神仙蛇精冠](https://ragnaplace.com/zh-t/ro/tw/item/400710) | 1 | 2 |
+| 10028 | [曼妙自然之力斗篷](https://ragnaplace.com/zh-t/ro/tw/item/480276) | 2 | 3 |
+| 10029 | [變幻莫測魔術斗篷](https://ragnaplace.com/zh-t/ro/tw/item/480175) | 2 | 3 |
+| 10032 | [漆黑腐蝕斗篷](https://ragnaplace.com/zh-t/ro/tw/item/480601) | 2 | 3 |
+| 10033 | [奧林帕斯之翼-LT](https://ragnaplace.com/zh-t/ro/tw/item/480471) | 1 | 3 |
+| 10034 | [占星師黎明戰靴](https://ragnaplace.com/zh-t/ro/tw/item/470291) | 1 | 2 |
+| 10035 | [時光超越者斗篷-LT](https://ragnaplace.com/zh-t/ro/tw/item/480312) | 1 | 3 |
+| 10036 | [生物圈深淵戒指](https://ragnaplace.com/zh-t/ro/tw/item/490669) | 2 | 3 |
+| 10037 | [夜勝魔復仇斗篷](https://ragnaplace.com/zh-t/ro/tw/item/480269) | 4 | 3 |
+| 10042 | [礦山洞穴礦石鎧甲-LT](https://ragnaplace.com/zh-t/ro/tw/item/450538) | 1 | 3 |
+| 10043 | [審判決議長靴-LT](https://ragnaplace.com/zh-t/ro/tw/item/470182) | 6 | 2 |

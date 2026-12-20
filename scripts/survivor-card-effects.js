@@ -256,6 +256,8 @@ function survivorCardOnHurt(game,enemy,damage,fixed,normal,ranged,kind,random=ge
   if(!s||fixed||!enemy||!(damage>0)||!(game.hp>0))return;
   const magic=kind==="magic"||kind==="singleMagic";
   if(!magic&&!normal&&!ranged&&kind!=="weapon")return;
+  const timeEnchant=game.stats.ext.renewalLoadout.capsuleProcs?.timeEnchant;
+  if(timeEnchant&&capsuleTimeProc(game,timeEnchant,true,!magic,magic,random))game.recomputeStats();
   if(!magic)capsuleReaction(game,enemy,random);
   if(s[4413]&&random()<.003*s[4413])survivorSetRenewalBuff(game,"card4413",10,t=>t.ext.cardDodge=30);
   if(s[4417]&&random()<.003*s[4417])survivorSetRenewalBuff(game,"card4417",10,t=>t.ext.cardDefense=10);

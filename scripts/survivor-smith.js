@@ -48,6 +48,7 @@ function smithCandidates(){
  const worn=Zm();
  return t.inventory.filter(item=>{
    if(worn.has(item.uid)||(!Lo(t,item)&&smithMode!=="mine"))return false;
+   if(smithMode==="enchant")return enchantSlots(item).length>0;
    const plan=capsulePlan(item,null,smithMode==="grade");
    return plan&&(smithMode==="grade"?plan.grade:smithMode==="mine"?plan.design:plan.target&&!plan.design);
  });
@@ -83,6 +84,64 @@ function smithBowPreview(item,bow){
   (slide?"突擊滑行":"狂野疾行")+'後 30 秒內，'+Ns(bonus)+'</div>'+
   '<small>僅列武器效果，卡片與詞條另計。'+(locked?"觸發數值按達標後的精煉試算。":"")+'</small></section>';
 }
+function smithEnchantDetail(){
+ const box=xo("smith-detail"),go=xo("smith-go"),item=r(s),wallet=Pt();
+ go.disabled=true;go.onclick=null;go.textContent="附魔";
+ box.innerHTML=(n||"")+"<b>"+(item?Ns(ea(item)):"請選擇已卸下的裝備")+"</b>"+
+  '<div class="smith-plan"><small>依序開槽，自選附魔。每次消耗 1 個指定材料，成功率 100%。免費清除單槽，不退材料，重選從最低級開始。</small></div>';
+ if(!item)return;
+ const uid=item.uid,snapshot=JSON.stringify(item);
+ for(const [index] of enchantSlots(item).entries()){
+  const current=enchantEntry(item,index),options=enchantOptions(item,index);
+  const locked=!current&&enchantSlots(item).slice(0,index).some((_,j)=>!enchantEntry(item,j));
+  const row=document.createElement("section");
+  row.className="enchant-slot";
+  row.innerHTML="<b>第 "+(index+1)+" 槽 · "+(current?Ns(current.name):"未附魔")+"</b>"+
+    (current?"<small>"+Ns(enchantText(current))+"</small>":"");
+  box.append(row);
+  function requestChange(option){
+   const id=option?.id??null,label=!option?"清除附魔":current?"升級":"附魔";
+   const summary=option?option.name+" · "+enchantText(option)+" · 消耗 "+survivorRaidMaterials[option.material]+" × 1":"清除 "+current.name+"，不退材料。其他槽保留。";
+   ga(label,Ns(ea(item))+" · 第 "+(index+1)+" 槽<br>"+Ns(summary),"確認"+label,()=>{
+    if(!i||smithMode!=="enchant"||s!==uid)return;
+    try{
+     const fresh=Pt(),source=fresh.inventory.find(x=>x.uid===uid);
+     if(!source||!Lo(st(a),source)||snapshot!==JSON.stringify(source))throw Error("裝備已變更，請重新選擇");
+     const next=enchantChange(fresh,uid,Zm(),index,id);
+     capsuleSave(next);
+     const saved=Pt().inventory.find(x=>x.uid===uid);
+     if(!saved||(saved.enchantments?.[index]??null)!==id)throw Error("請確認裝備儲存狀態");
+     n='<div role="status" class="ref-result ok">'+label+"成功 · "+Ns(option?.name??current.name)+"</div>";
+     H.ui("bs_refinesuccess",.6);
+    }catch(err){n='<div role="status" class="ref-result fail">'+Ns(err.message)+'</div>'}
+    t=st(a);g();
+   });
+  }
+  if(options.length){
+   const select=document.createElement("select"),desc=document.createElement("small"),btn=document.createElement("button");
+   select.setAttribute("aria-label","第 "+(index+1)+" 槽附魔");
+   for(const opt of options){
+    const el=document.createElement("option");el.disabled=!opt.effects.length;
+    el.textContent=opt.name+(el.disabled?"（"+opt.note+"）":"");el.value=opt.id;select.append(el);
+   }
+   btn.className="ro-btn";btn.textContent=current?"升級":"附魔";
+   row.append(select,desc,btn);
+   select.onchange=()=>{
+    const chosen=options.find(o=>o.id===Number(select.value));
+    if(!chosen){btn.disabled=true;return}
+    const stock=wallet.raidMaterials?.[chosen.material]??0;
+    desc.textContent=(current?"下一級 · ":"")+enchantText(chosen)+" ｜ "+survivorRaidMaterials[chosen.material]+" × 1（持有 "+stock+"）"+(locked?" · 請先完成前一槽":stock<1?" · 材料不足":"");
+    btn.disabled=locked||stock<1||!chosen.effects.length;
+    btn.onclick=()=>requestChange(chosen);
+   };
+   select.onchange();
+  }else if(current)row.insertAdjacentHTML("beforeend","<small>已達最高級</small>");
+  if(current){
+   const clear=document.createElement("button");clear.className="ro-btn";
+   clear.textContent="免費清除這一槽";clear.onclick=()=>requestChange(null);row.append(clear);
+  }
+ }
+}
 function smithUpgradeDetail(){
  const box=xo("smith-detail"),go=xo("smith-go"),item=r(s);
  const grading=smithMode==="grade",mining=smithMode==="mine",title=grading?"評級":mining?"礦山改造":"LT／邊界／異次元改造";
@@ -92,7 +151,7 @@ function smithUpgradeDetail(){
  const plan=item&&capsulePlan(item,selected,grading);
  const wallet=Pt(),stock=mining?(wallet.raidMaterials?.[plan?.design]??0):grading?(wallet.zeny??0):(wallet.capsuleState?.bag?.[1001256]??0);
  const balance=plan?.frontier?"精煉 +"+(item.refine??0):mining?(plan?.target?.material??"增幅設計圖")+" × "+stock:grading?stock.toLocaleString()+" Zeny":"伊美樂心臟能量碎片 × "+stock;
- const note=plan?.frontier?"精煉 +10 起免材料，保留精煉、階級、卡片、詞條與保護。改造後不可交易。":plan?.target?.id===510106?"保留精煉、詞條與保護，已插卡片退回卡冊。":mining?"消耗對應設計圖 1 張，保留精煉、卡片、詞條與保護。":grading?"限可評級的五級武器與二級防具。每次提升一階，保留精煉。":"邊界與異次元改造需 +10 侵蝕武器，免材料。LT 每件消耗 1 顆碎片。保留精煉、卡片、詞條與保護狀態。";
+ const note=plan?.frontier?"精煉 +10 起免材料，保留精煉、階級、卡片、詞條與保護。改造後不可交易。":plan?.target?.id===510106?"保留精煉、詞條與保護，已插卡片退回卡冊。":mining?"消耗對應設計圖 1 張，保留精煉、卡片、詞條與保護。":grading?"限可評級的五級武器與二級防具。每次提升一階，保留精煉。":"邊界與異次元改造需 +10 侵蝕武器，免材料。LT 每件消耗 1 顆碎片。保留精煉、卡片、詞條、相容附魔與保護狀態。";
 
  go.disabled=true;go.onclick=null;go.textContent=title;
  const ladder=grading?'<div class="ref-ladder grade-steps">'+capsuleGrades.slice(1).map((rank,j)=>{
@@ -164,7 +223,7 @@ const g=()=>{
  if(!i)return;
  if(s&&!h().some(item=>item.uid===s))s=null;
  m();
- if(smithMode==="refine")f();else smithUpgradeDetail();
+ if(smithMode==="refine")f();else if(smithMode==="enchant")smithEnchantDetail();else smithUpgradeDetail();
 };
 function request(item,start,target,max){
  const guard=protect,uid=item.uid;

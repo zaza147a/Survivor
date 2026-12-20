@@ -860,6 +860,7 @@ function survivorRenewalLoadout(character,meal){
   const growth=renewalJobGrowth(character,survivorHpGrowth);
   const upperRanks=character.upperJob?inheritedSkills(character,survivorHighTree(character)):undefined;
   const prizeFx=capsuleGearEffects({...character,traits:traitAllocation(character).values,capsuleRanks:upperRanks,capsuleShadow:upperRanks?.ro_sc_autoshadowspell,capsuleGarment2:equipped.some(({slot,inst})=>slot==="garment"&&survivorOriginalEquipment[inst.itemId]?.ArmorLevel===2)},equipped,growth.traits);
+  if(prizeFx.traits){growth.traits={...growth.traits};capsuleMerge(growth.traits,prizeFx.traits)}
   const traits=traitBonuses(character,growth.traits);
   capsuleMerge(traits,prizeFx.special);
   traits.crate+=cards.filter(c=>c.Id===300366||c.Id===300368).length;
@@ -983,7 +984,7 @@ function survivorRenewalLoadout(character,meal){
   const leftDefenseIgnore=dualWield?renewalCollectDefensePenetration(itemEffects(shield),{fullIgnoreOnly:true}):null;
   const offhandElement=dualWield?renewalEquipmentElement([survivorOriginalEquipment[shield.inst.itemId],...(shield.inst.cards??[]).map(id=>survivorOriginalCards[id])],"attack"):null;
 
-  return {aspdPotion:survivorSpeedPotion(character),plagiarismSpeed:character.job==="rogue"?(inheritedSkills(character).ro_rg_plagiarism??0):0,capsuleCri:prizeFx.flat.critical??0,capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.some(id=>id===27210||id===4399)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.some(id=>id===27210||id===4399)),capsulePerfectHit:prize.perfectHit??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
+  return {aspdPotion:survivorSpeedPotion(character),plagiarismSpeed:character.job==="rogue"?(inheritedSkills(character).ro_rg_plagiarism??0):0,capsuleCri:prizeFx.flat.critical??0,capsuleAtk:prize.atk??0,capsuleMatk:prize.matk??0,sealedThanatos:equipped.some(e=>e.slot==="weapon"&&e.inst.cards?.some(id=>id===27210||id===4399)),sealedThanatosLeft:equipped.some(e=>e.slot==="shield"&&e.inst.cards?.some(id=>id===27210||id===4399)),capsulePerfectHit:prize.perfectHit??0,enchantPierce:prize.enchantPierce??0,capsuleProcs:prize.procs,capsuleAutoStorm:prize.autoStorm,capsuleHp:prize.hp??0,resolvedCards:cards,regionalProcs,traits,upperRanks,katarMastery,skillWeapons,thirdJobLevel:character.upperJob==='shadow_cross'?70:undefined,upperJob:character.upperJob??(character.emperor&&character.job==="star_gladiator"?"star_emperor":undefined),traitValues:growth.traits,jobBonus:growth.bonus,growthJob:growth.job,hpRate:growth.hpRate,level:character.level,job:character.promotion??character.job,mounted:cC(character),weaponType:type??"",equipAtk,otherMatk,cardSpecial,bonuses,equipmentIds,cardIds:cards.map(card=>card.Id),damageRates,affinityRates,statusRates,castHeal,raceUtility,equipmentSkills,attackElement,defenseElement,defenseElementLevel,complete,mainWeapon,dualWield,shield:!!shield&&!dualWield,shieldGear:shield&&!dualWield?{weight:(survivorOriginalEquipment[shield.inst.itemId]?.Weight??0)/10,refine:shield.inst.refine??0}:null,offhand,offhandWeapon,offhandSkillAtk,offhandElement,rightAffinityRates,leftAffinityRates,defensePenetration,rightDefenseIgnore,leftDefenseIgnore};
 }
 // db/re/skill_db.yml DamageFlags.Critical, restricted to available skill keys.
 // Basic double/chain attacks use the shared accuracy roll instead.
@@ -1791,8 +1792,8 @@ function survivorDetailRows(stats){
   put(2,"固定詠唱減免（秒數）",cast.fixedMs/1000," 秒");put(2,"固定詠唱減免",100*(1-(cast.fixedCastRate??1)));
   put(2,"共通延遲減免（不含單招）",100*survivorDelayRate({stats},{mod:()=>({})}));
   put(2,"裝備 ASPD",bonus.aspdFlat,"");put(2,"裝備攻速加成",bonus.aspdRate);
-  put(0,"RES 穿透",(ctx.capsuleProcs?.argutus?25:0)+(ctx.ltRevenge?20:0));
-  put(0,"MRES 穿透",(ctx.capsuleProcs?.argutus?25:0)+(ctx.ltMind?20:0));
+  put(0,"RES 穿透",(ctx.enchantPierce??0)+(ctx.capsuleProcs?.argutus?25:0)+(ctx.ltRevenge?20:0));
+  put(0,"MRES 穿透",(ctx.enchantPierce??0)+(ctx.capsuleProcs?.argutus?25:0)+(ctx.ltMind?20:0));
   put(2,"受到治癒量加成",cast.receivedHeal);put(2,"治癒術恢復量",cast.healOnly);
   put(2,"治癒量加成",100*((cast.healRate??1)-1));
   put(2,"擊倒回復 HP",ctx.cardSpecial?.killHp,"");
@@ -2503,7 +2504,7 @@ function survivorOriginalMvpBrain(enemy){
     source = replace_once(source, '[...((O=Ae[s.id])==null?void 0:O.bonuses)??[],...ng(s.id,s.tier),...Vv(s.affixes)]', 'Vv(s.affixes)')
     # Inventory and hover cards share Ri with combat. The title already includes +N.
     source = replace_section(source, 'const e=wn(Ri({...a,affixes:[]}))', 'for(const s of a.cards)',
-                             'const e=[];if(capsuleNotes[a.itemId]||survivorMineWeapons[a.itemId])e.push(survivorCapsuleDescription(a.itemId));if(frontierById[a.itemId]?.upper&&["A","B","C","D"].includes(a.equipmentGrade))e.push(frontierGradeText(a));else if(["A","B","C","D"].includes(a.equipmentGrade))e.push("<li>評級 "+a.equipmentGrade+"</li>");for(const bonus of Ri(a))e.push(`<li class="bon-affix">✧ ${Tc(bonus.text(1))}</li>`);')
+                             'const e=[];for(const [j] of enchantSlots(a).entries()){const en=enchantEntry(a,j);if(en)e.push("<li>附魔 "+(j+1)+" · "+Tc(en.name)+" · "+Tc(enchantText(en))+"</li>")}if(capsuleNotes[a.itemId]||survivorMineWeapons[a.itemId])e.push(survivorCapsuleDescription(a.itemId));if(frontierById[a.itemId]?.upper&&["A","B","C","D"].includes(a.equipmentGrade))e.push(frontierGradeText(a));else if(["A","B","C","D"].includes(a.equipmentGrade))e.push("<li>評級 "+a.equipmentGrade+"</li>");for(const bonus of Ri(a))e.push(`<li class="bon-affix">✧ ${Tc(bonus.text(1))}</li>`);')
     source = replace_once(source, ',o=[a.refine?d("Refinado +{n}: ×{m}",{n:a.refine,m:Qe(ed(a.refine),2)}):""].filter(Boolean)', '')
     source = replace_once(source, '${o.length?`<div class="muted">${o.join(" · ")}</div>`:""}', '')
     # Retire unused gear-score calculations and the old refine multiplier itself.
@@ -2593,11 +2594,11 @@ function survivorOriginalMvpBrain(enemy){
          'this.slots=e.slots.filter(i=>we[i]&&survivorRenewalAllowed(i)),'
          'this.passives=new Map((e.passives??[]).filter(([id])=>survivorRenewalAllowed(id))),'
          'this.passiveRank=new Map((e.passiveRank??[]).filter(([id])=>survivorRenewalAllowed(id)))'),
-        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'this.capsuleUntil=e.capsuleUntil;this.capsuleBuffs=e.capsuleBuffs??{};this.capsuleLifeStep=e.capsuleLifeStep??0;survivorEquipLoadoutPassives(this);survivorEquipEntryAttacks(this);survivorEquipLoadoutSupports(this);this.recomputeStats();survivorStartBuffs(this);this.survivorBossWarnings?.clear();this.runeState=e.runeState;survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);survivorRestoreField(this,e.survivorActiveField);survivorRestoreAttackElements(this,e.survivorAttackElements);this.survivorHindsightChoice=e.survivorHindsightChoice;this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
+        ('this.recomputeStats();for(let i=0;i<this.weapons.length;i++)', 'this.bearTick=e.bearTick;this.capsuleUntil=e.capsuleUntil;this.capsuleBuffs=e.capsuleBuffs??{};this.capsuleLifeStep=e.capsuleLifeStep??0;survivorEquipLoadoutPassives(this);survivorEquipEntryAttacks(this);survivorEquipLoadoutSupports(this);this.recomputeStats();survivorStartBuffs(this);this.survivorBossWarnings?.clear();this.runeState=e.runeState;survivorRestoreWeaponEndow(this,e.survivorWeaponEndow);survivorRestoreArmorEndow(this,e.survivorArmorEndow);survivorRestoreField(this,e.survivorActiveField);survivorRestoreAttackElements(this,e.survivorAttackElements);this.survivorHindsightChoice=e.survivorHindsightChoice;this.recomputeStats();for(let i=0;i<this.weapons.length;i++)'),
         ('this.time=e.time,this.level=e.level', 'this.time=e.time,this.ingridNext=4*(Math.floor(this.time/4)+1),this.survivorLastCast=Object.fromEntries(Object.entries(e.survivorLastCast??{}).filter(([,v])=>Number.isFinite(v)&&v>=0&&v<=this.time)),renewalRestoreAttackRecovery(this,e.survivorAttackReadyAt,e.survivorSupportReadyAt),this.level=e.level'),
         ('r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)', 'survivorApplyNativeSkillRank(this,r);r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)'),
         ('return{v:1,savedAt:Date.now(),stage:this.stageId',
-         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition,survivorMeal:this.loadout?.survivorMeal,survivorMealChoice:this.loadout?.survivorMealChoice,survivorRolls:this.survivorRolls,raidDrops:this.raidDrops,capsuleUntil:this.capsuleUntil,capsuleBuffs:this.capsuleBuffs,capsuleLifeStep:this.capsuleLifeStep}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorSupportReadyAt>this.time?{survivorSupportReadyAt:this.survivorSupportReadyAt}:{}),...(this.runeState?{runeState:{...this.runeState}}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
+         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition,survivorMeal:this.loadout?.survivorMeal,survivorMealChoice:this.loadout?.survivorMealChoice,survivorRolls:this.survivorRolls,raidDrops:this.raidDrops,bearTick:this.bearTick,capsuleUntil:this.capsuleUntil,capsuleBuffs:this.capsuleBuffs,capsuleLifeStep:this.capsuleLifeStep}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorSupportReadyAt>this.time?{survivorSupportReadyAt:this.survivorSupportReadyAt}:{}),...(this.runeState?{runeState:{...this.runeState}}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
         ('(1-k.left/Math.max(.01,k.total)).toFixed(3)',
          '(Number.isFinite(k.left)?1-k.left/Math.max(.01,k.total):0).toFixed(3)'),
         ('M.querySelector(".bt").textContent=E?"":String(Math.ceil(k.left))',
@@ -3267,7 +3268,7 @@ const mb={[Ut.phracon]:"武器等級 1 專用",[Ut.emveretarcon]:"武器等級 2
     chooser=replace_once(chooser, 'j$.set(a,s),n=""', 'smithMode==="refine"&&j$.set(a,s),n=""')
     chooser=replace_once(chooser, 'L$=T.dataset.f,m()', 'L$=T.dataset.f,s=null,n="",g()')
     chooser=replace_once(chooser, 'Ns(j)', 'Ns(j+(T.equipmentGrade?" · "+T.equipmentGrade+" 階":""))')
-    chooser=replace_once(chooser, 'd("No tienes nada que se pueda refinar.")','smithMode==="refine"?d("No tienes nada que se pueda refinar."):smithMode==="grade"?"沒有可評級的未裝備物品":"沒有可改造的未裝備物品"')
+    chooser=replace_once(chooser, 'd("No tienes nada que se pueda refinar.")','smithMode==="enchant"?d("背包沒有符合附魔條件的裝備，請先卸下裝備。"):smithMode==="refine"?d("No tienes nada que se pueda refinar."):smithMode==="grade"?"沒有可評級的未裝備物品":"沒有可改造的未裝備物品"')
     source = source[:smith_start]+chooser+';\n'+panel+smith[right:]+source[smith_end:]
     source = replace_section(source, 'function D_(a,rate){', 'const bw=', '')
     source = replace_once(source,'refine:D_.toString()', 'refine:runSmithBatch.toString()')
@@ -3632,7 +3633,9 @@ try{
                           "enemy.hiddenUntil = survivorVisibleDeadline(game,enemy);")
     source += (capsule_dir / "survivor-sealed.mjs").read_text().replace("export function ", "function ").replace("export const ", "const ")
     source += "const frontierGear="+json.dumps(frontier,ensure_ascii=False)+";\n"
-    source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import frontierGear from "./survivor-frontier.json" with {type:"json"};','').replace('import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
+    source += "const enchantDB="+(capsule_dir / "survivor-enchants.json").read_text()+";\n"
+    source += (capsule_dir / "survivor-enchant.mjs").read_text().split("\n", 1)[1].replace("export function ", "function ")
+    source += (capsule_dir / "survivor-capsule.mjs").read_text().replace('import {enchantApply,enchantCompatible} from "./survivor-enchant.mjs";','').replace('import frontierGear from "./survivor-frontier.json" with {type:"json"};','').replace('import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";','').replace("export function ", "function ").replace("export const ", "const ")
     bundle.write_text(source, encoding="utf-8")
 
     shared = client / "build" / "soul_linker-JI7_ZzFw.js"
@@ -3934,7 +3937,7 @@ for (const [id, node] of Object.entries(Js)) {
     start = html.index('<!-- el Bibliotecario (wiki.ts)')
     end = html.index('<div id="smith"', start)
     html = html[:start] + html[end:]
-    html = replace_once(html, '<div class="ro-body smith-body">', '<div class="tabs" id="smith-tabs" role="group" aria-label="忽克連服務"><button class="tab-btn active" data-mode="refine">精煉</button><button class="tab-btn" data-mode="grade">評級</button><button class="tab-btn" data-mode="lt">LT／邊界／異次元改造</button><button class="tab-btn" data-mode="mine">礦山</button></div><div class="ro-body smith-body">')
+    html = replace_once(html, '<div class="ro-body smith-body">', '<div class="tabs" id="smith-tabs" role="group" aria-label="忽克連服務"><button class="tab-btn active" data-mode="refine">精煉</button><button class="tab-btn" data-mode="grade">評級</button><button class="tab-btn" data-mode="lt">LT／邊界／異次元改造</button><button class="tab-btn" data-mode="mine">礦山</button><button class="tab-btn" data-mode="enchant">附魔</button></div><div class="ro-body smith-body">')
     html = replace_once(html, '<button class="sp-news-btn" id="wiki-btn" type="button">Wiki</button>',
                         '<a class="sp-news-btn sp-dl-btn" id="wiki-btn" href="./wiki.html" target="_blank" rel="noopener">Wiki</a>')
     html = html.replace('>Novedades<', '>最新消息<')
@@ -3989,7 +3992,7 @@ for (const [id, node] of Object.entries(Js)) {
         #charpanel .grade-A{color:#824400;background:#fff0c5;border-color:#cf8b29}
         #charpanel .grade-B{color:#6534a2;background:#f4ebff;border-color:#ac83dc}
         #charpanel .grade-C{color:#13568d;background:#e5f3ff;border-color:#75aee0}
-        #smith-tabs{margin:8px 12px 0;width:auto;flex-wrap:nowrap;flex-shrink:0}
+        #smith-detail .enchant-slot{display:grid;gap:5px;margin:8px 0;padding:9px;border:1px solid #a7bdec;border-radius:9px;overflow-wrap:anywhere}#smith-detail .enchant-slot select{width:100%;min-width:0;max-width:100%}#smith-tabs{margin:8px 12px 0;width:auto;flex-wrap:wrap;flex-shrink:0}
         #smith-tabs button{flex:1;padding:6px 3px;white-space:nowrap}
         #smith-detail .smith-cost{cursor:default;grid-template-columns:28px minmax(0,1fr) auto}
         #smith-detail .smith-cost .cand-info>*{white-space:normal;overflow-wrap:anywhere}

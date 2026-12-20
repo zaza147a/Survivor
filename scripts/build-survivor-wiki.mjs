@@ -168,6 +168,21 @@ assert.equal(news,["## "+latest.date+" — "+latest.name,...Object.entries(lates
   ([title,lines])=>["### "+title,...lines.map(line=>"- "+line)])].join("\n"),"Latest game news must match Wiki");
 assert(readFileSync(resolve(root,"index.html"),"utf8").includes('href="./wiki.html#updates"'));
 const {routes,materials}=JSON.parse(readFileSync(new URL("./survivor-raids.json",import.meta.url)));
+const enchantBook=JSON.parse(readFileSync(new URL("./survivor-enchants.json",import.meta.url)));
+for(const [id,recipe] of Object.entries(enchantBook.targets)){
+  assert(gear[id],"Missing enchant target "+id);
+  const entries=enchantBook.recipes[recipe].map((paths,index)=>{
+    const options=paths.filter(([,first])=>enchantBook.items[first].effects.length);
+    const groups=new Map();
+    for(const [material,...ids] of options){
+      const names=groups.get(material)??[];
+      names.push(enchantBook.items[ids[0]].name+(ids.length>1?" → "+enchantBook.items[ids.at(-1)].name:""));
+      groups.set(material,names);
+    }
+    return "附魔 "+(index+1)+" · "+Array.from(groups,([material,names])=>materials[material]+" × 1（"+names.join("、")+"）").join(" / ");
+  });
+  gear[id].desc=[...gear[id].desc,...entries];
+}
 const data={routes,materials,expeditionExpRate,updates,maps,mobs,cards,gear,classes,skills,table:q.survivorAttributeTable,elements,
   base:Array.from({length:274},(_,i)=>baseCost(i+1,"dragon_knight")),
   curves:Object.fromEntries(["highFirst","highSecond","star_emperor","sky_emperor"].map(id=>[id,

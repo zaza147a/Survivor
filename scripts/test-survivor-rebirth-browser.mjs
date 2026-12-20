@@ -1008,6 +1008,72 @@ try{
        result.push(read(),Number(select().value));reset.click();result.push(read());
        return result;
      },
+     enchantAudit(){
+       const done=new Set();
+       let comparisons=0;
+       for(const id of Object.keys(enchantDB.targets)){
+         const itemId=Number(id),uid="probe"+id;
+         const c={...survivorPreviewCharacter("hunter"),id:"audit",level:265,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"hunter",upperJob:"windhawk",priorJobLevel:70};
+         const inst={itemId,uid,owner:c.id,refine:15,equipmentGrade:"A",quality:0,cards:Array(Ae[id].cardSlots).fill(null)};
+         const slot=ua.find(x=>x.gear===Ae[id].slot);
+         c.equipped={[slot.id]:uid};c.inventory=[inst];
+         const base=survivorRenewalLoadout(c);
+         for(const [index,paths] of enchantSlots(inst).entries())for(const [, ...ids] of paths)for(const en of ids){
+           const def=enchantDB.items[en];
+           if(!def.effects.length||done.has(en))continue;
+           done.add(en);
+           inst.enchantments=[];inst.enchantments[index]=en;
+           const actual=survivorRenewalLoadout(c);
+           const fx=enchantApply({traits:traitAllocation(c).values},[{inst}],{});
+           const compare=(key,x,y)=>{
+             if(!Number.isFinite(x)||Math.abs(x-y)>1e-6)throw Error("enchant "+en+" on "+id+" "+key+" got "+x+" expected "+y);
+             comparisons++;
+           };
+           for(const [group,target] of [["stats","jobBonus"],["flat","bonuses"],["traits","traitValues"],["rates","damageRates"],["special","traits"]]){
+             for(const [k,v] of Object.entries(fx[group]??{})){
+               const traitDelta=group==="special"?traitBonuses(c,actual.traitValues)[k]-traitBonuses(c,base.traitValues)[k]:0;
+               compare(group+"."+k,actual[target][k]-(base[target][k]??0),v+(traitDelta||0));
+             }
+           }
+           for(const [k,values] of Object.entries(fx.affinity??{}))for(const [t,n] of Object.entries(values)){
+             compare(k+"."+t,actual.affinityRates[k][t]-(base.affinityRates[k]?.[t]??0),n);
+           }
+           for(const [k,n] of Object.entries(fx.extra??{})){
+             const field={atk:"equipAtk",matk:"otherMatk",hp:"capsuleHp",perfectHit:"capsulePerfectHit",enchantPierce:"enchantPierce"}[k];
+             if(field)compare(k,actual[field]-base[field],n);
+             else if(k==="delay"||k==="cast")compare(k,actual.skillWeapons[k]-base.skillWeapons[k],n);
+             else if(k==="hpRate"){
+               const bare=capsuleGearEffects(c,[{inst:{...inst,enchantments:[]},slot:slot.id}],{}).extra.hpRate??0;
+               compare(k,actual.hpRate/base.hpRate,(100+bare+n)/(100+bare));
+             }else if(k==="heal")compare(k,actual.castHeal.healRate/(1+actual.traits.hplus/100)-base.castHeal.healRate/(1+base.traits.hplus/100),n/100);
+             else if(k==="fixed")compare(k,actual.castHeal.fixedMs-(base.castHeal.fixedMs??0),n);
+             else if(k==="procs")compare(k,actual.capsuleProcs.timeEnchant,n.timeEnchant);
+             else if(k==="skills"||k==="cooldowns")for(const [key,v] of Object.entries(n))compare(key,actual.skillWeapons[k][key]-(base.skillWeapons[k][key]??0),v);
+             else throw Error("Unchecked enchant "+k);
+           }
+         }
+       }
+       return [done.size,comparisons];
+     },
+     enchantTiming(){
+       const fx=capsuleGearEffects({},[{inst:{itemId:21063,cards:[],equipmentGrade:"A",enchantments:[null,311044]}}],{});
+       const g={time:0,stats:{ext:{renewalLoadout:{skillWeapons:{cooldowns:fx.extra.cooldowns}}}},loadout:{survivorAttackRanks:{ro_ra_arrowstorm:10}}};
+       const w={id:"ro_ra_arrowstorm",rank:10};
+       const reduced=survivorIndependentCooldown(g,w);
+       g.stats.ext.renewalLoadout.skillWeapons.cooldowns={};
+       return [survivorIndependentCooldown(g,w),reduced,fx.extra.skills.RA_ARROWSTORM,fx.affinity.damageSize.all];
+     },
+     enchantPreview(){
+       const item={...Lh(470441,1),owner:id,refine:12,cards:[4005],safe:true,equipmentGrade:"A"};
+       const c={...survivorPreviewCharacter("rogue"),id,level:265,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"rogue",upperJob:"abyss_chaser",priorJobLevel:70,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{},inventory:[item]};
+       sd([c]);Yo({inventory:[item],cards:{},materials:{},raidMaterials:{1000397:2,6671:1},zeny:123});
+       WU(id,()=>{});
+       return item.uid;
+     },
+     enchantResult(){
+       const w=Pt(),item=w.inventory.find(i=>i.itemId===470441);
+       return [item?.enchantments??[],item?.refine,item?.safe,item?.cards?.[0],item?.equipmentGrade,w.zeny,w.raidMaterials[1000397]];
+     },
      dimensionPreview(){
        const item={...Lh(700117,3),owner:id,refine:12,cards:[4005,null,null],safe:true,equipmentGrade:"A"};
        const c={...survivorPreviewCharacter("rogue"),id,level:265,jobLevel:60,advanced:true,rebirths:1,rebirthJob:"rogue",upperJob:"abyss_chaser",priorJobLevel:70,starterGiven:true,record:{runs:0,wins:0,totalKills:0},equipped:{},inventory:[item]};
@@ -1208,7 +1274,28 @@ try{
    assert.deepEqual(await p.evaluate(()=>qa.dimensionResult()),[12,true,4005,"A",123]);
    console.log("DIMENSION_SMITH_OK");
  };
- if(process.argv.includes("--bow-preview")){
+ if(process.argv.includes("--enchant")){
+   for(const width of [1280,390]){
+     await p.setViewportSize({width,height:844});
+     await open();
+     await p.addStyleTag({content:"#splash{display:none!important}"});
+     const audit=await p.evaluate(()=>qa.enchantAudit());
+     assert.equal(audit[0],733);console.log("ENCHANT_LOADOUT",audit);
+     assert.deepEqual(await p.evaluate(()=>qa.enchantTiming()),[3.2,2,30,10]);
+     const uid=await p.evaluate(()=>qa.enchantPreview());
+     await p.locator('#smith-tabs [data-mode="enchant"]').click({timeout:3000});
+     await p.locator('#smith-list [data-uid="'+uid+'"]').click({timeout:3000});
+     const rows=p.locator("#smith-detail .enchant-slot");
+     assert.equal(await rows.count(),2);
+     assert.ok(await rows.nth(1).locator("button").isDisabled());
+     for(const [label,expected,left] of [["附魔",[312438,null],1],["升級",[312439,null],0],["清除附魔",[],0]]){
+       await rows.first().getByText(label==="清除附魔"?"免費清除這一槽":label,{exact:true}).click({timeout:3000});
+       await p.locator("#npc-options").getByText("確認"+label,{exact:true}).click({timeout:3000});
+       assert.deepEqual(await p.evaluate(()=>qa.enchantResult()),[expected,12,true,4005,"A",123,left]);
+     }
+     console.log("ENCHANT_OK",width);
+   }
+ }else if(process.argv.includes("--bow-preview")){
    for(const width of [1280,390]){
      await p.setViewportSize({width,height:844});
      await open();

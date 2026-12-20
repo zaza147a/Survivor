@@ -1,4 +1,5 @@
 import {baseGear,ltGear} from "./survivor-tw-gacha.mjs";
+import {enchantApply,enchantCompatible} from "./survivor-enchant.mjs";
 import frontierGear from "./survivor-frontier.json" with {type:"json"};
 const frontierById=Object.fromEntries(frontierGear.map(t=>[t.id,t]));
 const frontierRecipes=id=>frontierGear.filter(t=>t.fromId===id&&id);
@@ -153,11 +154,19 @@ export function capsuleApplyBuffs(game,stats){
 // rAthena skill.cpp CD_MEDIALE_VOTUM, status.cpp SC_MEDIALE (2 s, +2%/rank).
 // Persistent equipment buffs come only from the active loadout.
 export function capsuleResistance(ctx,value,magic){
-  const pierce=(ctx?.capsuleProcs?.argutus?25:0)+(ctx?.[magic?"ltMind":"ltRevenge"]?20:0)+(magic&&ctx?.frontierMagic?15:0)+(!magic&&ctx?.dimensionPierce?15:0);
-  return pierce&&value>0?Math.floor(value*(100-pierce)/100):value;
+  const pierce=(ctx?.enchantPierce??0)+(ctx?.capsuleProcs?.argutus?25:0)+(ctx?.[magic?"ltMind":"ltRevenge"]?20:0)+(magic&&ctx?.frontierMagic?15:0)+(!magic&&ctx?.dimensionPierce?15:0);
+  return pierce&&value>0?Math.floor(value*Math.max(0,100-pierce)/100):value;
 }
 export function capsuleLifeTick(game){
   const ctx=game.stats?.ext?.renewalLoadout;
+  const bearEnd=game.capsuleUntil?.timeEnchant;
+  if(ctx?.capsuleProcs?.timeEnchant===4875&&bearEnd&&game.hp>0){
+    const tick=game.bearTick+Math.floor(Math.min(game.time,bearEnd)-game.bearTick);
+    if(tick>game.bearTick){
+      game.hp=Math.max(1,game.hp-500*(tick-game.bearTick));
+      game.bearTick=tick;
+    }
+  }
   if(ctx?.capsuleProcs?.votum&&game.hp>0){
     const step=Math.floor(game.time/2);
     if(step>(game.capsuleVotumStep??0)){
@@ -1312,7 +1321,7 @@ export function capsuleGearEffects(character,equipped,traits){
     ifrit,slowShield:has(460115)?15:has(460114)?10:false,star:has(32243),darkLord:has(470095)&&card(4168),hawkeye:ref(470098)>=11,beast:ref(470187)>=13,bishop:ref(470129)>=13,tiger:has(470187)&&card(4123),
     revenge:has(480269)&&card(4457),mind:has(480270)&&card(4457)};
   if(Object.values(procs).some(Boolean))extra.procs=procs;
-  return {flat,rates,stats,special,extra,affinity};
+  return enchantApply(character,equipped,{flat,rates,stats,special,extra,affinity});
 }
 
 // TW Star Force Ring and Changeable Magic Cape use separate bAutoSpell rolls.
@@ -1358,7 +1367,7 @@ export function capsuleOnHit(game,hit,damage,random){
   if(!fx||damage<=0||hit.survivorSecondary||hit.survivorEquipmentProc||hit.final||hit.survivorRightLanded===false)return;
   const weapon=hit.survivorAttackKind==="weapon"||(!hit.survivorAttackKind&&hit.src===game.basicAttack&&!hit.part);
   const magic=hit.survivorAttackKind==="magic";
-  let refresh=false;
+  let refresh=capsuleTimeProc(game,fx.timeEnchant,false,weapon,magic,random);
   for(const [id,type,chance,seconds] of fx.mineProcs??[]){
     if((type==="both"?weapon||magic:type==="weapon"?weapon:magic)&&random()<chance){
       (game.capsuleUntil??={})["mine"+id]=game.time+seconds;
@@ -1395,6 +1404,17 @@ export function capsuleOnHit(game,hit,damage,random){
     refresh=true;
   }
   if(refresh)game.recomputeStats();
+}
+// db/re/item_db_etc.yml 4875–4880, autobonus rates are per thousand.
+export function capsuleTimeProc(game,id,hurt,weapon,magic,random){
+  if(!id||(!weapon&&!magic))return false;
+  const rate=hurt?(id===4880?1:weapon&&(id===4875||id===4878)?20:0):
+    id===4880||magic&&id===4876?15:weapon&&id===4877?10:weapon&&id===4879?30:0;
+  if(!rate||random()>=rate/1000)return false;
+  const timers=game.capsuleUntil??={};
+  if(id===4875&&!(timers.timeEnchant>game.time))game.bearTick=game.time;
+  timers.timeEnchant=game.time+(id===4876?10:5);
+  return true;
 }
 export function capsuleCastBuff(game,key){
   if(!game.stats.ext?.renewalLoadout?.capsuleProcs?.[key])return;
@@ -1484,7 +1504,14 @@ export function capsuleProcStats(game,stats,traitFn){
     rates.rangedResistance=(rates.rangedResistance??0)+(active("slowShield")===15?15:10);
   }
   if(active("darkLord")){stats.int+=30;rates.matkRate+=20}
-  if(active("hawkeye"))stats.dex+=200;
+  switch(active("timeEnchant")){
+    case 4875:stats.str+=200;break;
+    case 4876:stats.int+=200;break;
+    case 4877:stats.ext.cardAspd=(stats.ext.cardAspd??0)+100;stats.ext.cardFlee=(stats.ext.cardFlee??0)+100;break;
+    case 4878:stats.ext.cardDefense=(stats.ext.cardDefense??0)+1000;break;
+    case 4880:stats.luk+=200;break;
+  }
+  if(active("hawkeye")||active("timeEnchant")===4879)stats.dex+=200;
   if(active("beast")){values.POW+=10;rates.atkRate+=15}
   if(active("bishop")){values.SPL+=10;rates.matkRate+=15}
   if(active("tiger")){stats.str+=30;rates.atkRate+=20}
@@ -1586,6 +1613,7 @@ export function capsuleUpgrade(wallet,uid,worn,design){
     bag[1001256]--;
     next.capsuleState={...wallet.capsuleState,bag};
     }
+    if(item.enchantments?.some(Boolean)&&!enchantCompatible(item,plan.target.id))throw Error("改造後附魔槽不相容，請先清除附魔");
     updated.itemId=plan.target.id;
     updated.cards=Array.from({length:plan.target.sockets},(_,n)=>item.cards[n]??null);
   }else{
