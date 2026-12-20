@@ -229,5 +229,20 @@ for(const templateMob of [undefined,20891]){
   assert.ok(s.choose(0,contact,zero));
   assert.equal(s.choose(2.99,contact,zero),null);
   if(templateMob)assert.equal(s.choose(7.999,contact,zero),null);
-  assert.ok(s.choose(templateMob?8:3.2,contact,zero));
+  assert.equal(s.choose(5.999,contact,zero),null);
+  assert.ok(s.choose(templateMob?8:6,contact,zero));
+}
+
+{
+  const beetle=new RenewalMvpScheduler(catalog.monsters[1086],new Set(["MC_MAMMONITE","SM_MAGNUM"]));
+  const contact={...ctx,warningSeconds:3};
+  const first=beetle.choose(0,contact,zero);
+  assert.equal(beetle.ready.get(first.key),5);
+  assert.equal(beetle.choose(3.2,contact,zero),null);
+  assert.equal(beetle.choose(5.999,contact,zero),null);
+  const other=beetle.choose(6,{...contact,inRange:r=>r.key!==first.key},zero);
+  assert.notEqual(other.key,first.key);
+  assert.equal(beetle.next,12);
+  assert.equal(beetle.choose(12,{...contact,warningSeconds:6},zero).key,first.key);
+  assert.equal(beetle.next,21);
 }

@@ -1,8 +1,8 @@
 // Pure MVP skill scheduling. Time is simulation time in seconds.
 export class RenewalMvpScheduler {
-  constructor(rows, supported, {interval=1, gcd=2.2}={}) {
+  constructor(rows, supported, {interval=1}={}) {
     this.rows=rows.filter(r=>!r.policy.startsWith("disabled")&&supported.has(r.key));
-    this.interval=interval; this.gcd=gcd; this.next=0; this.ready=new Map();
+    this.interval=interval; this.next=0; this.ready=new Map();
   }
   choose(now, context, rng=Math.random) {
     if (!Number.isFinite(now)||now<this.next||context.blocked||!context.hasTarget) return null;
@@ -37,9 +37,9 @@ export class RenewalMvpScheduler {
     if(!eligible.length)return null;
     const row=eligible[Math.min(eligible.length-1,Math.floor(rng()*eligible.length))];
     this.ready.set(row.key,now+row.delayMs/1000);
-    // Only inherited moves have an eight-second start-to-start floor.
-    // Do not extend the cast lock: normal attacks resume after the warning.
-    this.next=now+Math.max(row.templateMob===20891?8:0,this.gcd,context.warningSeconds??row.castMs/1000);
+    // Skill selection only. Normal attacks keep their own recovery after the warning.
+    const castSeconds=context.warningSeconds??(row.castMs??0)/1000;
+    this.next=now+Math.max(row.templateMob===20891?8:0,castSeconds+3);
     return row;
   }
 }

@@ -2291,7 +2291,7 @@ function survivorOriginalMvpBrain(enemy){
       },
     },ge);
     if(!row)return;
-    if(row.templateMob===20891)enemy.survivorTemplateTimers={next:scheduler.next,ready:[...scheduler.ready]};
+    enemy.survivorTemplateTimers={next:scheduler.next,ready:[...scheduler.ready]};
     const {key,level}=row;
     const warning=3000;
     const friend=row.target==="friend"?ally(row):null;

@@ -3653,6 +3653,33 @@ function verifyRunPaceAndEnemySwings(){
    });
    writeFileSync(process.env.SURVIVOR_AUDIT_ROWS,JSON.stringify({skills,monsters}));
  }
+ // Force both Golden Thief Bug melee skills to pass the roll. Skill lockout
+ // must leave a window for the normal attack and survive a brain rebuild.
+ {
+   const rows=q.survivorMvpRows[1086],g=make();
+   try{
+     q.survivorMvpRows[1086]=rows.filter(r=>["MC_MAMMONITE","SM_MAGNUM"].includes(r.key)).map(r=>({...r,rate:10000}));
+     const e=g.spawnEnemy("golden_thief_bug",g.mobHp,false,{x:g.player.x+25,y:g.player.y});
+     let swings=0;
+     g.hurtPlayer=(_n,enemy,_self,_element,normal)=>{if(enemy===e&&normal)swings++};
+     g.time=10;
+     g.bossBrains.get(e).update(g);
+     assert.equal(e.survivorTemplateTimers.next,16);
+     assert.equal(e.survivorTemplateTimers.ready[0][1],15);
+     g.time=13.5;
+     g.updateFxList(3500);
+     e.x=g.player.x+25;e.y=g.player.y;e.attackCd=0;e.los=true;e.losAt=Infinity;
+     g.rebuildGrid();g.updateEnemies(0,0);g.updateFxList(501);
+     assert.equal(swings,1,"basic attack during MVP skill recovery");
+     const brain=g.bossBrain(e);
+     e.x=g.player.x+25;e.y=g.player.y;
+     g.time=15.999;brain.update(g);
+     assert.equal(e.survivorTemplateTimers.next,16);
+     g.time=16;brain.update(g);
+     assert.equal(e.survivorTemplateTimers.next,22);
+     console.log("MVP_RECOVERY_OK",swings);
+   }finally{q.survivorMvpRows[1086]=rows;g.destroy()}
+ }
  // Force the real Drake chase row at its nine-cell limit. Later waves must
  // remain on the original spot, including after a successful first hit.
  const originalRows=q.survivorMvpRows[1112];
@@ -4951,8 +4978,8 @@ function verifyExpeditionFinales() {
               console.log("HARD_DAMAGE_OK",map.id,map.monsters.length,boss.def.id);
             }
             boss.hp=Math.max(1,Math.floor(boss.hp*.7));
-            if(q.survivorMvpRows[q.survivorMonsterMapping[final.id]]?.[0]?.templateMob===20891)
-              boss.survivorTemplateTimers={next:game.time+8,ready:[["NPC_POWERUP",game.time+50]]};
+            const firstSkill=q.survivorMvpRows[q.survivorMonsterMapping[final.id]]?.[0];
+            if(firstSkill)boss.survivorTemplateTimers={next:game.time+(firstSkill.templateMob===20891?8:6),ready:[["NPC_POWERUP",game.time+50]]};
             const checkpoint=game.snapshot();
             const resumed=new q.Is(app,q.Oc(character),{},{...q.yg(character),survivorExpeditionVersion:1,survivorExpedition:options},events,stage);
             try{
