@@ -164,6 +164,21 @@ function towerRetire(game){
     }
   }
 }
+// Only the outgoing matchup changes. Equipment and skill bonuses still
+// see the original attack element. Cache by effective defense, not boss id.
+const towerMatchups=new Map();
+function towerMaxRate(defense,level){
+  if(!Number.isInteger(level)||level<1||level>4)return null;
+  const key=level+":"+defense;
+  if(towerMatchups.has(key))return towerMatchups.get(key);
+  let best=null;
+  for(const attack of Object.keys(survivorAttributeTable[level])){
+    const rate=renewalAttributeRate(survivorAttributeTable,attack,defense,level);
+    if(rate!=null&&(best===null||rate>best))best=rate;
+  }
+  if(best!=null)towerMatchups.set(key,best);
+  return best;
+}
 function towerSpawn(game,id){
   const run=game.towerRun;
   if(run.intermission||run.boss||run.pending||run.timedOut||game.player.dead)return;
@@ -206,6 +221,7 @@ function towerLobby(c){
   const panel=towerPanel(),rank=coffeeElement("div"),client=towerClient();
   panel.append(coffeeElement("h3","無盡之塔 · 單人挑戰"),
     coffeeElement("div","每次從 1 層開始。每層限時 2 分鐘，超時即失敗。擊殺後等待 5 秒遊戲時間，受倍速影響。若王圖仍在載入，會等到準備完成再出場。下一層首領出現後重新計時。每層隨機挑戰 1 隻 MVP，整輪打完才重新抽取。不疊加其他地圖或首領減傷。"),
+    coffeeElement("p","可在選擇寶箱時勾選自動剋屬，套用至本次挑戰結束。"),
     coffeeElement("p","每 10 層提高減傷，超過 181 層仍持續增加。每多一位 9，增幅縮為原本的 1/10。"),
     coffeeElement("div",[1,11,91,181,191,271,281].map(n=>"第 "+n+" 層 "+towerReduction(n)).join("、")+"，依此類推。"),
     coffeeElement("p","每通過 10 層獲得 1 顆 MVP 轉蛋。有王卡的首領固定 0.1% 掉卡，無保底。沒有經驗、Zeny、其他掉落或離線獎勵。死亡或退出保留已得獎勵。"),
@@ -260,8 +276,15 @@ function towerSetup(c,begin,cancel){
   label.append(power);
   panel.append(coffeeElement("h3","入塔補給 · 每次挑戰只消耗一次"),survivorMealSelector(c),label,
     coffeeElement("div","料理與一般關卡共用選擇。戰鬥藥提升全階級物傷及 MATK 各 5%，最大 HP −3%。兩者持續到挑戰結束。"));
+  const auto=document.createElement("input"),autoLabel=coffeeElement("label","自動剋屬 · 本次挑戰全程生效");
+  auto.type="checkbox";auto.id="tower-auto-element";
+  auto.setAttribute("aria-describedby","tower-auto-help");
+  autoLabel.append(auto);
+  const help=coffeeElement("small","普攻與技能依首領當前防禦屬性與等級，套用最高相剋倍率。例如無屬性魔法打念屬性首領，仍吃無屬性魔法增傷，倍率按念打念計算。不改變武器或技能屬性，也不影響無視屬性的傷害和玩家受到的傷害。");
+  help.id="tower-auto-help";
+  panel.append(autoLabel,help);
   panel.append(coffeeElement("h3","技能 · 全方向自動升滿"),coffeeElement("div","普攻與攜帶技能的所有適用強化都會升滿。無上限項目套用 15 次最高品質強化，魔力巔峰保留自選等級。塔內不再升級。"));
-  panel.append(coffeeButton("開始挑戰",()=>{started=true;panel.close();begin(items,power.checked)}),coffeeButton("返回主城",()=>panel.close()));
+  panel.append(coffeeButton("開始挑戰",()=>{started=true;panel.close();begin(items,power.checked,auto.checked)}),coffeeButton("返回主城",()=>panel.close()));
 }
 function towerEquip(c){
   const load=yg(c);
@@ -505,7 +528,7 @@ async function towerEnter(character){
         }
       }catch(err){fail(err)}
     };
-    towerSetup(c,(items,power)=>{
+    towerSetup(c,(items,power,autoElement)=>{
       try{
         const wallet=Pt(),choice=survivorExpeditionSettings(c.id).meal;
         const {meal,used}=towerSupplies(wallet,choice,power);
@@ -514,6 +537,7 @@ async function towerEnter(character){
           game.loadout.survivorMeal=meal.value;
         }
         if(used)game.capsuleBuffs={power:true};
+        run.autoElement=autoElement;
         towerBuild(game,items);
         if(used||meal?.cost)capsuleSave(wallet);
         if(choice&&!meal)survivorMealWarning();

@@ -5,8 +5,20 @@ import {join} from "node:path";
 import {execFileSync} from "node:child_process";
 import vm from "node:vm";
 import test from "node:test";
-const ctx=vm.createContext({survivorMonsterCatalog:{1:{}},survivorMonsterMapping:{a:1},survivorOriginalDropItems:{},Zt:{7:{}},mvpCardId:m=>m?7:null});
+import {renewalAttributeRate} from "./survivor-renewal-stats.mjs";
+const {table}=JSON.parse(readFileSync(new URL("survivor-renewal-attributes.json",import.meta.url)));
+const ctx=vm.createContext({renewalAttributeRate,survivorAttributeTable:table,survivorMonsterCatalog:{1:{}},survivorMonsterMapping:{a:1},survivorOriginalDropItems:{},Zt:{7:{}},mvpCardId:m=>m?7:null});
 vm.runInContext(readFileSync(new URL("survivor-infinite-tower.js",import.meta.url),"utf8"),ctx);
+test("tower uses the highest outgoing matchup at all 40 defense combinations",()=>{
+ for(const [level,rows] of Object.entries(table)){
+  for(const defense of Object.keys(rows.Neutral)){
+   const max=Math.max(...Object.values(rows).map(row=>row[defense]));
+   assert.equal(ctx.towerMaxRate(defense,Number(level)),max);
+  }
+ }
+ assert.equal(ctx.towerMaxRate("Fire",0),null);
+ assert.equal(ctx.towerMaxRate("unknown",1),null);
+});
 test("tower supplies only consume the chosen meal and one combat drug",()=>{
  const env=vm.createContext({});
  for(const file of ["survivor-consumables.js","survivor-infinite-tower.js"])vm.runInContext(readFileSync(new URL(file,import.meta.url),"utf8"),env);

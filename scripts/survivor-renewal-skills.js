@@ -2079,6 +2079,11 @@ function survivorApplyEnemyElement(game,enemy,id){
   enemy.survivorElementChange={element:survivorEnemyElementIds[id],until:game.time+survivorRenewal[id].duration/1000};
   return true;
 }
+function survivorOutgoingRate(game,attack,target){
+  const rate=renewalAttributeRate(survivorAttributeTable,attack,target.Element,target.ElementLevel);
+  if(!game.towerRun?.autoElement||rate==null)return rate;
+  return towerMaxRate(target.Element,target.ElementLevel);
+}
 function survivorEnemyElementOverride(game,enemy,original){
   if (enemy && survivorStoneActive(game, enemy)) return {Element: "Earth", ElementLevel: 1};
   const change=enemy?.survivorElementChange;
@@ -3598,10 +3603,10 @@ function survivorInvestigate(game,weapon,target,rank){
   const mod=weapon.mod(game),original=survivorOriginalMonster(target);
   const effective=original?(survivorEnemyElementOverride(game,target,original)??original):null;
   const element=survivorEndowedWeaponElement(game,weapon.element);
-  const rate=effective?renewalAttributeRate(survivorAttributeTable,renewalCanonicalElement(element),effective.Element,effective.ElementLevel):100;
+  const rate=effective?survivorOutgoingRate(game,renewalCanonicalElement(element),effective):100;
   const locked=survivorBladeStopActive(game)&&game.survivorBladeStop.enemy===target;
   const defender=survivorEffectiveMonster(game,target);
-  const neutralRate=effective?renewalAttributeRate(survivorAttributeTable,"Neutral",effective.Element,effective.ElementLevel):100;
+  const neutralRate=effective?survivorOutgoingRate(game,"Neutral",effective):100;
   const weaponDamage=Math.max(0,game.stats.atk)*rank*Math.max(0,rate??100)/100;
   const piercingDamage=Math.trunc((defender?.hardDef??0)*rank/2);
   const damage=Math.round(Math.max(0,weaponDamage+piercingDamage)*Math.max(0,neutralRate??100)/100*(1+(mod.dmg??0))*(locked?1.5:1));

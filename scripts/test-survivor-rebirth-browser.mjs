@@ -240,6 +240,10 @@ async function capeProbe(){
  assert.ok(preloadCount>0);
  assert.equal(await dialog.locator("select").count(),6);
  assert.ok(await dialog.locator("#tower-power").isChecked());
+ const auto=dialog.locator("#tower-auto-element");
+ assert.equal(await auto.isChecked(),false);
+ assert.match(await dialog.locator("#tower-auto-help").innerText(),/無屬性魔法增傷/);
+ await auto.check();
  await dialog.locator("#solo-meal").selectOption("35");
  assert.doesNotMatch(await dialog.locator("select").allTextContents().then(a=>a.join("")),/掉寶|貪婪|智慧神器|豐收/);
  await dialog.getByText("開始挑戰").click();
@@ -268,6 +272,7 @@ async function capeProbe(){
    await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
    const hit=await p.evaluate(()=>{
      const g=towerGame(),r=g.towerRun,e=r.boss;
+     if(r.autoElement!==true)throw Error("tower automatic matchup lost");
      if(g.script.map!=="terrain/ecl_tdun03"||g.enemies.length!==1||g.bossBrains.size!==1)throw Error("tower arena isolation");
      g.god=true;
      if(g.world3d.allBatches.some(b=>[...b.keys()].some(s=>g.world3d.towerRetired.has(s))))throw Error("stale tower texture");
@@ -361,6 +366,7 @@ async function capeProbe(){
  await p.evaluate(()=>window.towerProbe());
  await dialog.getByRole("button",{name:"選擇寶箱"}).click();
  await dialog.getByText("開始挑戰").waitFor({timeout:90000});
+ assert.equal(await auto.isChecked(),false);
  assert.deepEqual((await p.evaluate(()=>towerAssets())).slice(0,3),assets.slice(0,3));
  await dialog.getByText("返回主城").click();
  await p.waitForFunction(()=>trainingExitState()[0]&&trainingExitState()[4]);

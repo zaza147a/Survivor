@@ -1097,8 +1097,8 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   const target=survivorEnemyElementOverride(game,enemy,monster)??monster;
   const element=renewalCanonicalElement(hit.element??ctx.attackElement??"Neutral");
   const statusElement=renewalCanonicalElement(game.survivorMildWind??"Neutral");
-  const attr=hit.survivorIgnoreElement?100:renewalAttributeRate(survivorAttributeTable,element,target.Element,target.ElementLevel);
-  const neutral=hit.survivorIgnoreElement?100:renewalAttributeRate(survivorAttributeTable,statusElement,target.Element,target.ElementLevel);
+  const attr=hit.survivorIgnoreElement?100:survivorOutgoingRate(game,element,target);
+  const neutral=hit.survivorIgnoreElement?100:survivorOutgoingRate(game,statusElement,target);
   const sizeRate=item?renewalWeaponSizeRate(item.SubType,monster.Size):100;
   if(attr===null||neutral===null||sizeRate===null)return null;
   const ranged=survivorPhysicalRanged(hit.src)||["Bow","Musical","Whip","Revolver","Rifle","Gatling","Shotgun","Grenade"].includes(item?.SubType);
@@ -1109,7 +1109,7 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
   const defender=survivorEffectiveMonsterStats(game,enemy,monster);
   const equipAtk=(game.nagaUntil>game.time?20:0)+(game.encyclopediaUntil>game.time?200:0)+(ctx.equipAtk??0)+(stats.ext.renewalConditional?.baseAtk??0);
   const fusion=survivorFusionWeaponHit(game,hit);
-  const extraRate=property=>hit.survivorIgnoreElement?1:Math.max(0,renewalAttributeRate(survivorAttributeTable,property,target.Element,target.ElementLevel))/100;
+  const extraRate=property=>hit.survivorIgnoreElement?1:Math.max(0,survivorOutgoingRate(game,property,target))/100;
   const edp=twEdpModifiers(stats.ext.edpRank,hit.src,game.survivorFireEnd>game.time,extraRate("Poison"),extraRate("Fire"));
   const inputs={hitDamage:damageRates.hitDamage??0,piercing:ctx.sealedThanatos,weaponExtraRate:edp.weaponExtraRate,patk:ctx.traits?.patk??0,crate:ctx.traits?.crate??0,statusAtk:renewalBaseStats(ctx.level,stats,ctx.weaponType).statusAtk,weaponAtk:weapon.damage,equipAtk,masteryAtk:survivorWeaponMasteryBonus(stats.ext)+3*survivorCardSpiritSpheres(game).length,statusElement:Math.max(0,neutral)/100,element:Math.max(0,attr+(hit.survivorIgnoreElement?0:capsuleWindBonus(game,element)))/100,race:group("damageRace",monster.Race),size:group("damageSize",monster.Size)+(stats.ext.runePower??0),targetElement:group("damageElement",target.Element),enemyClass:group("damageClass",monster.Class),rearSkillRate:edp.multiplier*renewalMonsterSpecificRates(rates,monster).reduce((a,b)=>a*b,1),debuffRate:capsuleMagicPoison(game,enemy,hit),atkRate:(damageRates.atkRate??0)+(stats.ext.highAtkRate??0)-(game.survivorPlayerStatuses?.curse>game.time?25:0),rangeRate:(ranged?damageRates.rangedDamage??0:damageRates.meleeDamage??0)+(stats.ext.runePower??0),criticalRate:(stats.ext.runePower??0)+(damageRates.criticalDamage??0)+(stats.ext.runCritical??0)+100*(stats.ext.songCritDamage??0),critical:accuracy.critical,hardDef:defender.hardDef,softDef:defender.softDef,ignoreHardDefRate:renewalTargetDefensePenetration(ctx.defensePenetration,monster,"weapon"),ignoreDefense:fusion||renewalTargetIgnoresPhysicalDefense(ctx.rightDefenseIgnore,monster)};
   const result=ctx.dualWield?twBasicHand(inputs):twPhysical(inputs);
@@ -1121,7 +1121,7 @@ function survivorTaiwanBasicDamage(game,enemy,hit,accuracy){
     if(!leftGear)return null;
     const leftSize=renewalWeaponSizeRate(leftItem.SubType,monster.Size);
     const leftElement=renewalCanonicalElement(game.survivorMildWind??(hit.element&&element!==renewalCanonicalElement(ctx.attackElement??"Neutral")?hit.element:ctx.offhandElement??"Neutral"));
-    const leftAttr=hit.survivorIgnoreElement?100:renewalAttributeRate(survivorAttributeTable,leftElement,target.Element,target.ElementLevel);
+    const leftAttr=hit.survivorIgnoreElement?100:survivorOutgoingRate(game,leftElement,target);
     if(leftSize===null||leftAttr===null)return null;
     const leftOver=leftGear.overrefine>0?1+Math.floor(ge()*leftGear.overrefine):0;
     const leftWeapon=twWeaponAtk({base:leftGear.itemAtk,primary:stats.str,level:leftGear.weaponLevel,refineAtk:leftGear.refineAtk,overrefineAtk:leftOver,size:stats.ext.renewalIgnoreSize||ctx.cardSpecial?.noSizeFix?1:leftSize/100,roll:ge(),maximize:!!stats.ext.renewalMaximize,critical:false});
@@ -1207,7 +1207,7 @@ function survivorTaiwanMagicDamage(game,enemy,hit,skillRate=1){
   if(!weapon)return null;
   const target=survivorEnemyElementOverride(game,enemy,monster)??monster;
   const element=renewalCanonicalElement(hit.element);
-  const attr=hit.survivorIgnoreElement?100:renewalAttributeRate(survivorAttributeTable,element,target.Element,target.ElementLevel);
+  const attr=hit.survivorIgnoreElement?100:survivorOutgoingRate(game,element,target);
   if(attr===null)return null;
   const rates=ctx.affinityRates??{},damageRates=ctx.damageRates??{};
   const group=(key,value)=>{const row=rates[key]??{},id=String(value??"").replace(/_/g,"").toLowerCase();return (row[id]??0)+(id==="all"?0:row.all??0);};
@@ -1257,7 +1257,7 @@ function survivorDamageAfterDefense(game,enemy,damage,hit){
     // Mastery and the two elemental parts are combined before skill scaling.
     const base=hit.survivorWeaponBaseAtk;
     const front=base*hit.survivorWeaponFrontShare;
-    const rateFor=el=>hit.survivorIgnoreElement?1:Math.max(0,renewalAttributeRate(survivorAttributeTable,el,affinityTarget.Element,affinityTarget.ElementLevel))/100;
+    const rateFor=el=>hit.survivorIgnoreElement?1:Math.max(0,survivorOutgoingRate(game,el,affinityTarget))/100;
     const edp=twEdpModifiers(game.stats.ext.edpRank,hit.src,game.survivorFireEnd>game.time,rateFor("Poison"),rateFor("Fire"));
     hit={...hit,survivorWeaponExtraRate:edp.weaponExtraRate};
     const rear=base-front-(hit.survivorSkillOffhandAtk??0)+survivorTaiwanSkillWeaponDelta(game,monster,hit);
@@ -1535,7 +1535,7 @@ function survivorOriginalHitElement(game,enemy,hit){
   const target=survivorEnemyElementOverride(game,enemy,monster)??monster;
   const kind=hit.survivorAttackKind??(hit.survivorCritical!==undefined?"weapon":null);
   const attack=hit.element!=null?renewalCanonicalElement(hit.element):kind==="weapon"?(ctx?.attackElement??"Neutral"):null;
-  const rate=attack?renewalAttributeRate(survivorAttributeTable,attack,target.Element,target.ElementLevel):null;
+  const rate=attack?survivorOutgoingRate(game,attack,target):null;
   return rate===null?null:rate+capsuleWindBonus(game,attack)+survivorCrystalElementBonus(game,enemy,kind,attack);
 }
 function survivorIncomingArmorAffinity(game,element){
