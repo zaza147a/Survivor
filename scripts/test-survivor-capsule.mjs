@@ -3,7 +3,7 @@ import test from "node:test";
 import {twMagic,twMonsterPhysicalResistance,twWeaponMatk,twBasicHand} from "./survivor-taiwan-renewal.mjs";
 import {baseGear} from "./survivor-tw-gacha.mjs";
 import {capsulePerfectHit,capsuleAutocasts,capsuleMaxMatk,capsuleProcStats,capsuleOnHit,capsuleExpire,capsulePrize,capsuleDraw,capsuleToggle,capsuleConsume,capsuleDropFactor,
-  capsuleSlotAllowed,capsuleApplyBuffs,capsuleLifeTick,capsuleGearEffects} from "./survivor-capsule.mjs";
+  capsuleCardFits,capsuleSlotAllowed,capsuleApplyBuffs,capsuleLifeTick,capsuleGearEffects} from "./survivor-capsule.mjs";
 import {rollRenewalDrops} from "./survivor-renewal-drops.mjs";
 
 const create=({id,sockets})=>({itemId:id,cards:Array(sockets).fill(null)});
@@ -1004,6 +1004,40 @@ test("Dragon boots distinguish matching armor, card, unreleased headgear and LT 
    for(const k of ["DK_DRAGONIC_PIERCE","IG_RADIANT_SPEAR"])assert.equal(f.extra.cooldowns?.[k]??0,lt&&match?-150:0);
   }
  }
+});
+test("Akhet headgear and shoe cards apply the proper target and refine thresholds",()=>{
+  const fx=(card,refine)=>capsuleGearEffects({},[{slot:card===300561?"shoes":"head_top",inst:{itemId:1,cards:[card],refine}}],{});
+  for(const r of [6,7,8,9,10,11]){
+    const shoes=fx(300561,r);
+    assert.equal(shoes.rates.atkRate,8);
+    assert.equal(shoes.affinity.damageRace?.angel??0,r>=9?20:r>=7?12:0);
+    for(const [id,element] of [[300562,"earth"],[300564,"water"]]){
+      const hat=fx(id,r);
+      assert.equal(hat.special.patk,7);
+      assert.deepEqual(hat.affinity.damageElement,{[element]:r>=10?20:12});
+    }
+    const magic=fx(300563,r);
+    assert.equal(magic.special.smatk,5);
+    assert.deepEqual(magic.affinity.magicDamageElement,{wind:r>=10?15:7});
+  }
+});
+test("Guide of Dead cannot be inserted in a left accessory",()=>{
+  const both={uid:"both",itemId:490669};
+  assert.equal(capsuleCardFits({equipped:{}},{uid:"left",itemId:490097},300565),false);
+  assert.equal(capsuleCardFits({equipped:{acc1:"both"}},both,300565),false);
+  assert.equal(capsuleCardFits({equipped:{acc1:"both"}},both,4144),true);
+  assert.equal(capsuleCardFits({equipped:{acc2:"both"}},both,300565),true);
+});
+test("Guide of Dead depends on the right accessory, base STR and level independently",()=>{
+  for(const slot of ["acc1","acc2"])for(const level of [229,230])for(const str of [69,70]){
+    const fx=capsuleGearEffects({level,stats:{str}},[{slot,inst:{itemId:1,cards:[300565]}}],{});
+    const right=slot==="acc2";
+    assert.equal(fx.rates.meleeDamage??0,right?(level>=230?70:25):0);
+    assert.equal(fx.rates.rangedDamage??0,0);
+    assert.equal(fx.extra.hpRate??0,right?-20:0);
+    assert.equal(!!fx.extra.noSizeFix,right&&str>=70);
+    assert.equal(fx.stats.vit??0,right&&level>=230?-20:0);
+  }
 });
 test("Temple size cards in the offhand depend on the right-hand weapon level",()=>{
  const saved=globalThis.survivorOriginalEquipment;

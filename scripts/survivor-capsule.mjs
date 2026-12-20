@@ -117,6 +117,10 @@ export function capsuleMerge(target,changes){
   for(const [key,value] of Object.entries(changes??{}))target[key]=(target[key]??0)+value;
 }
 
+export function capsuleCardFits(character,item,id){
+  return Number(id)!==300565 || (item && capsuleSlotAllowed({id:item.itemId},"acc2") &&
+    character.equipped?.acc1!==item.uid);
+}
 export function capsuleSlotAllowed(def,slot){
   if(def.id===491101)return slot==="acc2";
   if(def.id===490097||def.id===490818)return slot==="acc1";
@@ -247,7 +251,7 @@ export function capsuleGearEffects(character,equipped,traits){
   }
   const sets=new Set(),once=id=>!sets.has(id)&&sets.add(id);
   if(has(490818)&&card(4372))pair("Element",30);
-  for(const {inst:{itemId:id,refine:r=0,cards=[],equipmentGrade}} of equipped){
+  for(const {slot,inst:{itemId:id,refine:r=0,cards=[],equipmentGrade}} of equipped){
     const g=["","D","C","B","A"].indexOf(equipmentGrade??""),D=g>=1,C=g>=2,B=g>=3,A=g>=4;
     const x=floor(r/2),y=floor(r/3),z=floor(r/4);
     const at=(threshold,value)=>r>=threshold?value:0;
@@ -445,6 +449,17 @@ export function capsuleGearEffects(character,equipped,traits){
         break;
       case 300448:magic(35,"holy");break;
       case 300005:hp(10);skill("SO_EARTHGRAVE",10);break;
+      case 300561:pct(8,0);group("damageRace",at(7,12)+at(9,8),"angel");break;
+      case 300562:case 300564:
+        add(special,"patk",7);group("damageElement",12+at(10,8),cid===300562?"earth":"water");break;
+      case 300563:add(special,"smatk",5);group("magicDamageElement",7+at(10,8),"wind");break;
+      case 300565:
+        if(slot==="acc2"){
+          add(rates,"meleeDamage",level>=230?70:25);hp(-20);
+          if(s>=70)extra.noSizeFix=true;
+          if(level>=230)add(stats,"vit",-20);
+        }
+        break;
       case 300506:case 300507:group(cid===300506?"damageSize":"magicDamageSize",rightLevel5?20:10,"small");break;
       case 300505:case 300509:case 300511:pct(8,0);group("damageRace",at(7,12)+at(9,8),cid===300505?"brute":cid===300509?"insect":"undead");break;
       case 300514:case 300516:pct(8,0);group("damageRace",at(7,12)+at(9,8),cid===300514?"dragon":"formless");break;

@@ -1797,6 +1797,24 @@ function verifyStartingCombatAndMonsterStats() {
       q.Xu(c,coat.uid,0);
       assert.deepEqual(snapshot(c).loadout.affinityRates,before.affinityRates);
     }
+    {
+      const c=structuredClone(forms.find(x=>x.upperJob==="abyss_chaser"));
+      Object.assign(c,{level:230,equipped:{},inventory:[],cards:{300565:1}});
+      c.stats.str=70;
+      const left=gear(490097),right=gear(491101);
+      c.inventory.push(left,right);
+      assert.match(q.vb(c,left.uid,0,300565),/右飾品/);
+      assert.equal(c.cards[300565],1);
+      q.X5(c,right.uid,"acc2");
+      assert.equal(c.equipped.acc2,right.uid);
+      const before=snapshot(c);
+      assert.equal(q.vb(c,right.uid,0,300565),null);
+      const after=snapshot(c);
+      assert.equal(after.stats[2],before.stats[2]-20);
+      assert.ok(after.stats[9]<before.stats[9]);
+      q.Xu(c,right.uid,0);
+      assert.deepEqual(snapshot(c),before);
+    }
     for(const [card,key] of [[300519,"damageSize"],[300520,"magicDamageSize"]]){
       for(const level of [4,5]){
         const c=structuredClone(forms.find(x=>x.upperJob==="abyss_chaser"));
@@ -1868,7 +1886,7 @@ function verifyStartingCombatAndMonsterStats() {
         }
         return snap;
       }
-      q.X5(character,item.uid,def.slot);
+      q.X5(character,item.uid,card===300565?"acc2":def.slot);
       assert.ok(Object.values(character.equipped).includes(item.uid),"Equip effect fixture "+id);
       let before;
       if(card){
@@ -1990,7 +2008,7 @@ function verifyStartingCombatAndMonsterStats() {
       assert.equal(wrong.cards[0],null);
       assert.ok(q.vb(legacy,wrong.uid,0,card));
       assert.equal(legacy.cards[card],3);
-      const id=openGear.find(i=>forms.some(c=>q.Ao({...c,level:99},q.Ae[i]))&&q.ig(i,2)&&q.LE(q.Ae[i].slot)===q.Zt[card].compound);
+      const id=card===300565?491101:openGear.find(i=>forms.some(c=>q.Ao({...c,level:99},q.Ae[i]))&&q.ig(i,2)&&q.LE(q.Ae[i].slot)===q.Zt[card].compound);
       if(!id){noSlot.push(card);continue}
       assert.doesNotMatch(entry.description.join(" "),/(?<!A)SP(?!D|L)|未全數實裝/i,String(card));
       const item=gear(id),wearer={inventory:[item],cards:{[card]:1}};
@@ -3820,7 +3838,7 @@ function verifyOrdinaryActions(){
         }finally{q.survivorMobRules[id]=rows}
       }
     }
-    const expectedTemplates=[21531,21533,21537,21950,21955,21980,21981,21982,21996,22363,22364,22370,22371];
+    const expectedTemplates=[21531,21533,21537,21950,21955,21980,21981,21982,21996,22363,22364,22370,22371,22404];
     const model=q.survivorMvpRows[20891].filter(r=>!r.policy.startsWith("disabled"));
     assert.ok(model.length);
     assert.deepEqual(Object.keys(q.survivorMvpRows).filter(k=>q.survivorMvpRows[k].some(r=>r.templateMob)).map(Number),expectedTemplates);
@@ -4396,7 +4414,7 @@ function verifyIncomingHp(){
   }finally{
     for(const id of fixtures)delete q.survivorMonsterMapping[id];
   }
-  assert.equal(melee+ranged+passive,661);
+  assert.equal(melee+ranged+passive,669);
   assert.ok(melee>0&&ranged>0);
   console.log("ORDINARY_HP_OK",{melee,ranged,passive});
   game.survivorEnergyCoatUntil=0;
@@ -4498,7 +4516,7 @@ function verifySourceSchedule(game,map){
     if(areas[map.id]?.hard&&!seen.has(id)){
       const hp=enemy.hp;
       game.damageEnemy(enemy,10009,{src:game.basicAttack,element:"neutral",final:true});
-      assert.equal(hp-enemy.hp,map.id.startsWith("ch1zero")?100:1000,tag);
+      assert.equal(hp-enemy.hp,areas[map.id]?.reduction===99?100:1000,tag);
     }
     seen.add(id);
   };
@@ -4609,7 +4627,7 @@ function verifyExpeditionFinales() {
       const row=wiki.maps[stage+"-"+map.id];
       const pool=new Set(map.monsters.filter(m=>m.weight>0&&!q.survivorWaveDef({script:{survivorSourcePlan:{sourceId:map.id}}},m.id).boss).map(m=>q.survivorMonsterMapping[m.id]));
       assert.ok(pool.size>=2,map.id+" needs two distinct positive-weight spawns");
-      if(["jor_tmple1","jor_tmple2","clock_01","jor_back3","jor_dun01","jor_dun02","jor_back4","jor_raise1","jor_back5","jor_back6","jor_root1","jor_root2","jor_maze","jor_ab01","jor_twice","jor_root3","mjo_wst01","tur_d03_i","tur_d04_i","abbey03","lhz_dun03","iz_d04_i"].includes(map.id)){
+      if(["moc_akhet","jor_tmple1","jor_tmple2","clock_01","jor_back3","jor_dun01","jor_dun02","jor_back4","jor_raise1","jor_back5","jor_back6","jor_root1","jor_root2","jor_maze","jor_ab01","jor_twice","jor_root3","mjo_wst01","tur_d03_i","tur_d04_i","abbey03","lhz_dun03","iz_d04_i"].includes(map.id)){
         const regular=new Set(map.monsters.filter(m=>m.weight>0&&!q.Xe[m.id].boss&&q.survivorMonsterCatalog[q.survivorMonsterMapping[m.id]].Class==="Normal").map(m=>q.survivorMonsterMapping[m.id]));
         assert.ok(regular.size>=2,map.id+" must have two distinct regular monsters");
       }
@@ -4757,7 +4775,7 @@ function verifyExpeditionFinales() {
             for(let step=0;step<360 && !game.enemies.length;step++)game.spawn(1/60);
             assert.ok(game.enemies.some(enemy=>map.monsters.some(row=>row.id===enemy.def.id)),map.id+" no natural spawn");
             if(areas[map.id]?.hard){
-              const frontier=map.id.startsWith("ch1zero");
+              const frontier=areas[map.id]?.reduction===99;
               checkDamage(game,game.enemies.find(e=>map.monsters.some(row=>row.id===e.def.id)),frontier?100:1000);
               for(const {id} of map.monsters){
                 assert.match(wiki.mobs[id].raidReduction,frontier?/99%/:/90%/);
@@ -4811,7 +4829,7 @@ function verifyExpeditionFinales() {
               assert.equal(boss.hp,Math.round(q.survivorOriginalMonster(boss).Hp*game.mobHp),final.id);
               checkDamage(game,boss,areas[map.id]?.hard?100:10009);
               if(areas[map.id]?.hard){
-                assert.match(wiki.mobs[final.id].raidReduction,/合計減傷 99%/);
+                assert.match(wiki.mobs[final.id].raidReduction,areas[map.id].reduction===99?/高難地圖內減傷 99%/:/合計減傷 99%/);
                 for(const [raw,result] of [[0,0],[1,1],[99,1],[199,1],[200,2],[10009,100]])
                   assert.equal(q.survivorRaidDamage(boss,raw,game),result,final.id);
                 console.log("REDUCTION",map.id,final.id,"10009 -> 100");
@@ -4829,7 +4847,7 @@ function verifyExpeditionFinales() {
             if(areas[map?.id]?.hard){
               const hp=boss.hp;
               game.damageEnemy(boss,10009,{src:"firebolt",element:"neutral",final:true});
-              assert.equal(hp-boss.hp,final.kind==="mvp"||map.id.startsWith("ch1zero")?100:1000,map.id);
+              assert.equal(hp-boss.hp,final.kind==="mvp"||areas[map.id]?.reduction===99?100:1000,map.id);
               console.log("HARD_DAMAGE_OK",map.id,map.monsters.length,boss.def.id);
             }
             boss.hp=Math.max(1,Math.floor(boss.hp*.7));

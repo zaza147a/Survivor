@@ -1296,8 +1296,16 @@ try{
      const hardMaps=()=>results.evaluateAll(rows=>rows.map(r=>r.dataset.map).sort());
      assert.deepEqual(await hardMaps(),["jor_tmple1","jor_tmple2","mjo_wst01"]);
      await p.locator("#stg-hard-tabs button").last().click();
-     assert.deepEqual(await hardMaps(),["ch1zero1","ch1zero2","ch1zero3","ch1zero4"]);
+     assert.deepEqual(await hardMaps(),["ch1zero1","ch1zero2","ch1zero3","ch1zero4","moc_akhet"]);
      assert.match(await p.locator("#stg-detail").innerText(),/全怪物減傷 99%/);
+     await p.locator('#stg-list [data-map="moc_akhet"]').click();
+     const detail=await p.locator("#stg-detail").innerText();
+     assert.match(detail,/全怪物減傷 99%/);
+     assert.match(detail,/靈魂引渡者/);
+     assert.doesNotMatch(detail,/侵蝕武器/);
+     for(let id=300561;id<=300565;id++)assert.equal(await p.locator('#stg-detail [data-map-drop="c'+id+'"]').count(),1);
+     await search.fill("靈魂引渡者卡片");
+     assert.deepEqual(await hardMaps(),["moc_akhet"]);
      await search.fill("被侵蝕的弓");
      assert.deepEqual(await hardMaps(),["ch1zero1","ch1zero3"]);
      await p.locator("#stg-hard-tabs button").first().click();
@@ -1443,8 +1451,8 @@ try{
      console.log("OFFLINE",...args,JSON.stringify(result));
      assert.equal(result.count+result.remaining,144*args[1]);
      if(args[2]===5){
-       assert.equal(result.bossCount,114);
-       assert.equal(result.guarantees,111);
+       assert.equal(result.bossCount,115);
+       assert.equal(result.guarantees,112);
      }
      if(args[2]===4){
        await open();
@@ -1550,8 +1558,9 @@ try{
      // Wiki includes raid routes and hard maps, which have separate town guides.
      const wikiMvp=await p.locator("#results a").evaluateAll(rows=>rows.map(a=>a.hash.split("/").pop()));
      const routes=JSON.parse(readFileSync(new URL("./survivor-raids.json",import.meta.url))).routes;
+     const locations=JSON.parse(readFileSync(new URL("./survivor-mvp-locations.json",import.meta.url)));
      const hard=Object.entries(JSON.parse(readFileSync(new URL("./survivor-areas.json",import.meta.url))))
-       .filter(([,a])=>a.hard&&a.reduction!==99).map(([id])=>id);
+       .filter(([id,a])=>a.hard&&locations[id]?.length).map(([id])=>id);
      for(const route of routes)assert.ok(wikiMvp.includes("raid-"+route.sourceId));
      const maps=wikiMvp.filter(k=>!k.startsWith("raid-")).map(k=>k.slice(k.indexOf("-")+1));
      assert.deepEqual(maps.sort(),[...regularMvpMaps,...hard].sort());

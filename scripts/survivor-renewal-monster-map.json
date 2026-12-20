@@ -756,6 +756,15 @@
     "ep21_scalleg": 22314,
     "ep21_velelling": 22315,
     "ep21_letterster": 22316,
-    "ep21_rockstriker": 22317
+    "ep21_rockstriker": 22317,
+    "medjed": 22395,
+    "cp_medjed": 22396,
+    "medjay": 22397,
+    "cp_medjay": 22398,
+    "ophois": 22399,
+    "cp_ophois": 22400,
+    "heka": 22401,
+    "cp_heka": 22402,
+    "guide_of_dead": 22404
   }
 }

@@ -13209,6 +13209,75 @@
           }
         ]
       }
+    },
+    "moc_akhet": {
+      "maps": {
+        "moc_akhet": [
+          {
+            "id": 22395,
+            "name": "梅札德",
+            "spawnType": "monster",
+            "count": 120,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22396,
+            "name": "堅毅梅札德",
+            "spawnType": "monster",
+            "count": 23,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22397,
+            "name": "梅札伊",
+            "spawnType": "monster",
+            "count": 120,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22398,
+            "name": "堅毅梅札伊",
+            "spawnType": "monster",
+            "count": 23,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22399,
+            "name": "奧波伊斯",
+            "spawnType": "monster",
+            "count": 105,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22400,
+            "name": "堅毅奧波伊斯",
+            "spawnType": "monster",
+            "count": 20,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22401,
+            "name": "赫迦",
+            "spawnType": "monster",
+            "count": 75,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22402,
+            "name": "堅毅赫迦",
+            "spawnType": "monster",
+            "count": 14,
+            "respawnMinMs": 0
+          },
+          {
+            "id": 22404,
+            "name": "靈魂引渡者",
+            "spawnType": "boss_monster",
+            "count": 1,
+            "respawnMinMs": 0
+          }
+        ]
+      }
     }
   },
   "mapSources": {
@@ -14527,6 +14596,10 @@
     "jor_raise1": {
       "name": "隆起的大地北部",
       "source": "https://www.divine-pride.net/database/map/jor_raise1"
+    },
+    "moc_akhet": {
+      "name": "古代神殿阿克赫特",
+      "source": "https://ragnaplace.com/zh-t/ro/tw/map/moc_akhet"
     }
   }
 }

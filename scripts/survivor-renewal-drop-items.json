@@ -43081,6 +43081,102 @@
       "source": "item_db_etc.yml",
       "npcSell": 0,
       "category": "card"
+    },
+    "aegis_300561": {
+      "Id": 300561,
+      "AegisName": "aegis_300561",
+      "Name": "Medjed Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Shoes": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": ".@r = getrefine();\nbonus bAtkRate,8;\nif (.@r>=7) {\n   bonus2 bAddRace,RC_Angel,12;\n   if (.@r>=9) {\n      bonus2 bAddRace,RC_Angel,8;\n   }\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300562": {
+      "Id": 300562,
+      "AegisName": "aegis_300562",
+      "Name": "Medjay Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bPAtk,7;\nbonus2 bAddEle,Ele_Earth,12;\nif (getrefine()>=10) {\n   bonus2 bAddEle,Ele_Earth,8;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300563": {
+      "Id": 300563,
+      "AegisName": "aegis_300563",
+      "Name": "Ophois Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bSMatk,5;\nbonus2 bMagicAddEle,Ele_Wind,7;\nif (getrefine()>=10) {\n   bonus2 bMagicAddEle,Ele_Wind,8;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300564": {
+      "Id": 300564,
+      "AegisName": "aegis_300564",
+      "Name": "Heka Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Head_Low": true,
+        "Head_Mid": true,
+        "Head_Top": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bPAtk,7;\nbonus2 bAddEle,Ele_Water,12;\nif (getrefine()>=10) {\n   bonus2 bAddEle,Ele_Water,8;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
+    },
+    "aegis_300565": {
+      "Id": 300565,
+      "AegisName": "aegis_300565",
+      "Name": "Guide of Dead Card",
+      "Type": "Card",
+      "Weight": 10,
+      "Locations": {
+        "Right_Accessory": true
+      },
+      "Flags": {
+        "BuyingStore": true,
+        "DropEffect": "CLIENT"
+      },
+      "Script": "bonus bShortAtkRate,25;\nbonus bMaxHPrate,-20;\nif (readparam(bStr)>=70) {\n   bonus bNoSizeFix;\n}\nif (BaseLevel>=230) {\n   bonus bShortAtkRate,45;\n   bonus bVit,-20;\n}\n",
+      "source": "item_db_etc.yml",
+      "npcSell": 0,
+      "category": "card"
     }
   },
   "recoveryGroup": [

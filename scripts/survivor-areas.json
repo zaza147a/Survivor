@@ -592,5 +592,12 @@
     "parent": "payon_cave",
     "name": "隆起的大地北部",
     "previewRegularDrops": true
+  },
+  "moc_akhet": {
+    "parent": "payon_cave",
+    "name": "古代神殿阿克赫特",
+    "hard": true,
+    "reduction": 99,
+    "previewRegularDrops": true
   }
 }

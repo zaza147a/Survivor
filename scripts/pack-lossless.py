@@ -43,10 +43,10 @@ def pack(output):
         raise ValueError("Expected a prepared output directory")
     if not features.check("webp"):
         raise RuntimeError("Pillow needs WebP support")
-    # Recompress only the prepared site's largest gzip terrain meshes.
+    # Recompress only the prepared site's gzip terrain meshes.
     import gzip
     meshes = sorted((root / "terrain").glob("*/mesh.bin"), key=lambda p: (-p.stat().st_size, p.as_posix()))
-    for mesh in meshes[:80]:
+    for mesh in meshes:
         raw = mesh.read_bytes()
         if not raw.startswith(b"\x1f\x8b"):
             continue
