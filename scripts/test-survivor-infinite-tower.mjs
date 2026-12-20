@@ -7,6 +7,18 @@ import vm from "node:vm";
 import test from "node:test";
 const ctx=vm.createContext({survivorMonsterCatalog:{1:{}},survivorMonsterMapping:{a:1},survivorOriginalDropItems:{},Zt:{7:{}},mvpCardId:m=>m?7:null});
 vm.runInContext(readFileSync(new URL("survivor-infinite-tower.js",import.meta.url),"utf8"),ctx);
+test("tower supplies only consume the chosen meal and one combat drug",()=>{
+ const env=vm.createContext({});
+ for(const file of ["survivor-consumables.js","survivor-infinite-tower.js"])vm.runInContext(readFileSync(new URL(file,import.meta.url),"utf8"),env);
+ const wallet={zeny:5000000,capsuleState:{bag:{power:1,gum:1,exp:1,life:1},ready:{power:true,gum:true}}};
+ assert.equal(env.towerSupplies(wallet,35,false).meal,undefined);
+ assert.equal(wallet.zeny,5000000);
+ const {meal,used}=env.towerSupplies(wallet,30,true);
+ assert.equal(meal.value,30);assert.ok(used);
+ assert.equal(wallet.zeny,0);
+ assert.deepEqual(wallet.capsuleState,{bag:{power:0,gum:1,exp:1,life:1},ready:{power:false,gum:true}});
+ assert.equal(env.towerSupplies(wallet,10,true).used,false);
+});
 test("tower precision, cycles and independent rewards",()=>{
   for(const [floor,expected] of [[1,100000],[10,100000],[11,90000],[81,20000],[90,20000],[91,10000],[101,9000],[181,1000],[191,900],[271,100],[361,10],[451,1],[1000,1]]){
     assert.equal(ctx.towerDamage(floor,1000000),expected);

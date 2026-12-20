@@ -773,7 +773,7 @@ function survivorApplyCardReflection(game,enemy,damage,fixed,normal,ranged,kind)
   if(game.fxRoom?.())game.addNumber(amount,enemy.x,enemy.y,50*(enemy.def.scale??1),16756832,1.4);
   if(enemy.hp<=0)game.killEnemy(enemy);
 }
-function survivorRenewalLoadout(character){
+function survivorRenewalLoadout(character,meal){
   const equipped=zo(character),cards=[];
   let hardDef=0,hardMdef=0,refine=0,complete=true;
   let equipAtk=0,otherMatk=0;
@@ -863,6 +863,7 @@ function survivorRenewalLoadout(character){
   const traits=traitBonuses(character,growth.traits);
   capsuleMerge(traits,prizeFx.special);
   traits.crate+=cards.filter(c=>c.Id===300366||c.Id===300368).length;
+  survivorApplyMeal(meal,growth.bonus,prizeFx);
   capsuleMerge(growth.bonus,prizeFx.stats);
   capsuleMerge(bonuses,prizeFx.flat);
   capsuleMerge(damageRates,prizeFx.rates);
@@ -1943,8 +1944,9 @@ function survivorRefreshRenewalStats(stats){
                           'if(this.closeAt>=0||this.script.survivorExpeditionVersion===1&&this.scriptSecs()>=this.script.runLength)return;const n=this.script.waves')
     source = replace_once(source, ':this.time>=this.timeUp&&this.meteorRain(e)}}updateFxList',
                           ':this.time>=this.timeUp&&(!this.script.survivorExpeditionVersion||this.nextBoss>=this.script.bosses.length)&&this.meteorRain(e)}}updateFxList')
+    source = replace_once(source, "function yg(a){", "function yg(a,meal){")
     source = replace_once(source, 'applyStats:v=>o.forEach(x=>x(v)),mods:e',
-                          'applyStats:(v,exp)=>{const context=survivorRenewalLoadout(exp?.jobId===(a.upperJob??progressionJob(a))?{...a,level:exp.level??a.level,jobLevel:exp.jobLevel??a.jobLevel}:a);const hp=renewalJobBaseHp(context.level,survivorHpGrowth[context.growthJob]);if(hp!==null){v.maxHp=context.baseHp=hp*context.hpRate+context.capsuleHp;}for(const {id} of da)v[id]+=context.jobBonus[id]??0;o.forEach(x=>x(v));v.ext.renewalLoadout=context;survivorRefreshRenewalStats(v)},mods:e')
+                          'applyStats:(v,exp)=>{const context=survivorRenewalLoadout(exp?.jobId===(a.upperJob??progressionJob(a))?{...a,level:exp.level??a.level,jobLevel:exp.jobLevel??a.jobLevel}:a,meal);const hp=renewalJobBaseHp(context.level,survivorHpGrowth[context.growthJob]);if(hp!==null){v.maxHp=context.baseHp=hp*context.hpRate+context.capsuleHp;}for(const {id} of da)v[id]+=context.jobBonus[id]??0;o.forEach(x=>x(v));v.ext.renewalLoadout=context;survivorRefreshRenewalStats(v)},mods:e')
     source = replace_once(source, 'c.applyStats(t),Q0(t)', 'c.applyStats(t,this.charExp),Q0(t)')
     source = replace_once(source, 'n.applyStats(e),Q0(e)', 'n.applyStats(e,this.charExp),Q0(e)')
     source = replace_once(source, 'Nm(t,i,o.id),this.secondJob=i>=2;', 'survivorRefreshRenewalStats(t),Nm(t,i,o.id),this.secondJob=i>=2;')
@@ -2595,7 +2597,7 @@ function survivorOriginalMvpBrain(enemy){
         ('this.time=e.time,this.level=e.level', 'this.time=e.time,this.ingridNext=4*(Math.floor(this.time/4)+1),this.survivorLastCast=Object.fromEntries(Object.entries(e.survivorLastCast??{}).filter(([,v])=>Number.isFinite(v)&&v>=0&&v<=this.time)),renewalRestoreAttackRecovery(this,e.survivorAttackReadyAt,e.survivorSupportReadyAt),this.level=e.level'),
         ('r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)', 'survivorApplyNativeSkillRank(this,r);r.element=this.elementFor(r.id,r),this.hitElem.set(r.id,r.element)'),
         ('return{v:1,savedAt:Date.now(),stage:this.stageId',
-         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition,survivorRolls:this.survivorRolls,raidDrops:this.raidDrops,capsuleUntil:this.capsuleUntil,capsuleBuffs:this.capsuleBuffs,capsuleLifeStep:this.capsuleLifeStep}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorSupportReadyAt>this.time?{survivorSupportReadyAt:this.survivorSupportReadyAt}:{}),...(this.runeState?{runeState:{...this.runeState}}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
+         'return{v:1,savedAt:Date.now(),stage:this.stageId,...(this.script.survivorExpeditionVersion===1?{survivorExpeditionVersion:1,survivorExpedition:this.script.survivorExpedition,survivorMeal:this.loadout?.survivorMeal,survivorMealChoice:this.loadout?.survivorMealChoice,survivorRolls:this.survivorRolls,raidDrops:this.raidDrops,capsuleUntil:this.capsuleUntil,capsuleBuffs:this.capsuleBuffs,capsuleLifeStep:this.capsuleLifeStep}:{}),...this.survivorLastCast?{survivorLastCast:{...this.survivorLastCast}}:{},...(!renewalAttackRecoveryReady(this)?{survivorAttackReadyAt:this.survivorAttackReadyAt}:{}),...(this.survivorSupportReadyAt>this.time?{survivorSupportReadyAt:this.survivorSupportReadyAt}:{}),...(this.runeState?{runeState:{...this.runeState}}:{}),...(this.survivorWeaponEndow?{survivorWeaponEndow:this.survivorWeaponEndow}:{}),...(this.survivorArmorEndow?{survivorArmorEndow:this.survivorArmorEndow}:{}),...(this.survivorActiveField?{survivorActiveField:this.survivorActiveField}:{}),...(this.survivorHindsightChoice?{survivorHindsightChoice:this.survivorHindsightChoice}:{}),survivorAttackElements:{wind:this.survivorMildWind,arrow:this.survivorArrowElement,converter:this.survivorConverterElement??""}'),
         ('(1-k.left/Math.max(.01,k.total)).toFixed(3)',
          '(Number.isFinite(k.left)?1-k.left/Math.max(.01,k.total):0).toFixed(3)'),
         ('M.querySelector(".bt").textContent=E?"":String(Math.ceil(k.left))',
@@ -2666,7 +2668,7 @@ function survivorOriginalMvpBrain(enemy){
          'd("Elige esta y todas las siguientes cartas de habilidad al azar, sin parar la partida. Los cofres siguen a mano."),run:s'),
         ('const k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(m.map),re.loadSheets([...x,...k,...v?[Wo(oo(v))]:[]])]);',
          'const survivorCombatLoadout={...yg(a),survivorExpeditionVersion:!c&&!i&&(!n||typeof survivorParty!=="undefined"&&survivorParty?.active())&&(e?e.survivorExpeditionVersion===1:true)?1:0,survivorExpedition},k=["fx_angelwing","fx_angelfeather"],[M]=await Promise.all([Ta(Cn(a),a.look,Qs(a)),re.loadMap(survivorExpedition?.sourceId?"terrain/"+survivorExpedition.sourceId:m.map),re.loadSheets([...x,...k,...survivorMapSheets(s,survivorExpedition),...(survivorExpedition?.finalId??survivorExpedition?.mvpId)?[survivorExpedition.finalId??survivorExpedition.mvpId]:[],...v?[Wo(oo(v))]:[]]),survivorPreloadCombatEffects(survivorCombatLoadout)]);'),
-        ('new Is(Es,Oc(a),M,yg(a),E,s)', 'new Is(Es,Oc(a),M,survivorCombatLoadout,E,s)'),
+        ('new Is(Es,Oc(a),M,yg(a),E,s)', '(survivorCombatLoadout.survivorExpeditionVersion===1&&survivorExpedition?.sourceId&&!n&&!i&&!c&&!m.story&&!m.arena?survivorStartWithMeal(a,survivorCombatLoadout,e,()=>new Is(Es,Oc(a),M,survivorCombatLoadout,E,s)):new Is(Es,Oc(a),M,survivorCombatLoadout,E,s))'),
         ('e&&W.restore(e),e&&W.serverDrops', 'e?W.restore(e):capsuleStart(W),survivorApplyBattleOptions(W,retryTotals,a.id,e?.survivorAttackElements,retrySeconds),e&&W.serverDrops'),
         ('onSkillDeity:T=>{const q=W,j=WE(q.level);', 'onSkillDeity:T=>{const q=W,j=WE(q.level);if(survivorAutoDeity(q,T))return;'),
         ('if(j.autoChest){const B=N(T);', 'if(survivorAutoChest(j,T))return;if(j.autoChest){const B=N(T);'),

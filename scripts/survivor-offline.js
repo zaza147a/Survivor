@@ -31,6 +31,7 @@ function survivorOfflineTemplate(g,id){
   const {equipmentIds,cardSpecial}=g.stats.ext?.renewalLoadout??{};
   return {id,job:c.job,name:c.name,stage:g.stageId,map:g.script.survivorRaid?.name??map.name,source,
     speed:survivorUi.preferences.speed,rule:survivorUi.preferences.sellRule,limit:survivorUi.preferences.autoSellQuality??-1,
+    meal:g.loadout?.survivorMealChoice??g.loadout?.survivorMeal,
     aspdPotion:g.stats.ext?.renewalLoadout?.aspdPotion?.name,converter:g.survivorConverterElement,wind:g.survivorMildWind,arrow:g.survivorArrowElement,
     time:g.time,level:g.level,kills:g.kills,bossKills:g.bossKills,
     killsBy:Object.fromEntries(g.killsBy),mvps:[...g.mvpsKilled],
@@ -166,7 +167,7 @@ async function survivorClaimOffline(token,report,now=Date.now()){
     const t=session.template,c=st(t.id);
     if(!c||c.job!==t.job)throw Error("找不到原角色或模板職業");
     const {count}=survivorOfflineCount(session,now);
-    const total={items:{},tokens:0,count,gear:0,sold:0,cards:0,zeny:0,capsules:0,base:0,job:0};
+    const total={items:{},tokens:0,mealRuns:0,mealCost:0,count,gear:0,sold:0,cards:0,zeny:0,capsules:0,base:0,job:0};
     // A second tab or a cloud restore can change cards and gear without
     // changing the number of items or the balance. Check both original saves.
     const originalWallet=ds.getItem(xa(Ir)),originalRoster=ds.getItem(xa(Cw));
@@ -185,6 +186,8 @@ async function survivorClaimOffline(token,report,now=Date.now()){
       return survivorDeferOffline(session,count);
     }
     for(let i=0;i<count;i++){
+      const meal=survivorTakeMeal(wallet,t.meal);
+      if(meal){total.mealRuns++;total.mealCost+=meal.cost}
       const begin=c.inventory.length;
       const {used,wallet:next}=capsuleConsume(wallet,true);
       if(wallet.capsuleState)wallet.capsuleState=next.capsuleState;
@@ -252,8 +255,11 @@ function survivorResumeOffline(){
   const elements={fire:"火",water:"水",wind:"風",earth:"地",holy:"聖",dark:"暗",ghost:"念",poison:"毒",neutral:"無"};
   const options=[["肯貝特",t.converter],["溫暖的風",t.wind],["箭矢",t.arrow]].filter(([,e])=>e).map(([name,e])=>name+" "+(elements[e]??e));
   if(t.aspdPotion)options.push(t.aspdPotion);
+  const meal=survivorMealByValue(t.meal);
+  if(meal)options.push("料理六圍 +"+meal.value+"（"+meal.cost.toLocaleString()+" Zeny／場）");
   config.textContent=[t.speed+" 倍速","每場 "+Math.ceil(t.time/t.speed)+" 秒",...options,t.limit===5?"裝備全賣":t.limit===4?survivorRuleLabel(t.rule):t.limit<0?"保留全部裝備":"自動販售 "+Ue[t.limit].name+"以下"].join(" · ");
   note.textContent=session.remaining?"上次未領取的完整場次。若空間不足，請先整理背包。":"可直接關閉遊戲，最多累積 24 小時。只結算完整場次，每場重新抽取掉落。";
+  if(meal?.cost)note.textContent+=" 以通關擊殺紀錄計算，逐場先扣料理費再領獎，餘額不足的場次不吃。";
   const cloud=survivorOfflineCloud();
   const backup=document.createElement("small");
   if(cloud){
@@ -308,6 +314,7 @@ function survivorResumeOffline(){
       modal.querySelector("h3").textContent="已領取 "+result.count+" 場";
       output.textContent="Base EXP +"+result.base.toLocaleString()+"　Job EXP +"+result.job.toLocaleString()+"\nZeny +"+result.zeny.toLocaleString()+"　MVP 轉蛋 ×"+result.capsules;
       note.textContent=(result.raidMaterials?survivorMaterialLabel(result.raidMaterials)+" · ":"")+"保留裝備 "+result.gear+" 件 · 售出 "+result.sold+" 件 · 卡片 "+result.cards+" 張"+(result.remaining?"\n空間有限，剩餘 "+result.remaining+" 場已保存。整理背包後請至地圖選單領取。":"");
+      if(meal)output.textContent+="\n料理 "+result.mealRuns+" 場，未使用 "+(result.count-result.mealRuns)+" 場，花費 "+result.mealCost.toLocaleString()+" Zeny";
       output.textContent+="\n其中轉成一億代幣 × "+result.tokens.toLocaleString()+" · 錢包 "+Pt().zeny.toLocaleString()+" Zeny";
       const list=document.createElement("div");
       list.className="retained";

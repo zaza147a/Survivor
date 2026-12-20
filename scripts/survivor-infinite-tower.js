@@ -231,7 +231,14 @@ function survivorRegisterInfiniteTower(town,current){
     if(c)towerLobby(c);
   });
 }
-function towerSetup(begin,cancel){
+function towerSupplies(wallet,value,power){
+  const meal=survivorTakeMeal(wallet,value);
+  const bag=wallet.capsuleState?.bag;
+  const used=!!(power&&Number.isSafeInteger(bag?.power)&&bag.power>0);
+  if(used&&!--bag.power&&wallet.capsuleState.ready)wallet.capsuleState.ready.power=false;
+  return {meal,used};
+}
+function towerSetup(c,begin,cancel){
   const panel=towerPanel(),items={};
   let started=false;
   panel.onclose=()=>{panel.remove();if(!started)void cancel()};
@@ -245,8 +252,16 @@ function towerSetup(begin,cancel){
   panel.append(coffeeElement("h3","寶箱 · 選擇後直接升滿"),coffeeElement("div","掉寶道具停用。相同效果仍共用上限。"));
   for(const [slot,title] of Object.entries(towerSlots))
     select(title,towerItems(slot).map(it=>[it.id,d(it.name)]),items,slot);
+  const state=Pt().capsuleState,power=document.createElement("input");
+  power.type="checkbox";power.id="tower-power";
+  power.disabled=!(state?.bag?.power>0);
+  power.checked=!power.disabled&&!!state.ready?.power;
+  const label=coffeeElement("label","戰鬥藥 ×1（持有 "+(state?.bag?.power??0)+"）");
+  label.append(power);
+  panel.append(coffeeElement("h3","入塔補給 · 每次挑戰只消耗一次"),survivorMealSelector(c),label,
+    coffeeElement("div","料理與一般關卡共用選擇。戰鬥藥提升全階級物傷及 MATK 各 5%，最大 HP −3%。兩者持續到挑戰結束。"));
   panel.append(coffeeElement("h3","技能 · 全方向自動升滿"),coffeeElement("div","普攻與攜帶技能的所有適用強化都會升滿。無上限項目套用 15 次最高品質強化，魔力巔峰保留自選等級。塔內不再升級。"));
-  panel.append(coffeeButton("開始挑戰",()=>{started=true;panel.close();begin(items)}),coffeeButton("返回主城",()=>panel.close()));
+  panel.append(coffeeButton("開始挑戰",()=>{started=true;panel.close();begin(items,power.checked)}),coffeeButton("返回主城",()=>panel.close()));
 }
 function towerEquip(c){
   const load=yg(c);
@@ -490,9 +505,18 @@ async function towerEnter(character){
         }
       }catch(err){fail(err)}
     };
-    towerSetup(items=>{
+    towerSetup(c,(items,power)=>{
       try{
+        const wallet=Pt(),choice=survivorExpeditionSettings(c.id).meal;
+        const {meal,used}=towerSupplies(wallet,choice,power);
+        if(meal){
+          game.loadout.applyStats=yg(c,meal).applyStats;
+          game.loadout.survivorMeal=meal.value;
+        }
+        if(used)game.capsuleBuffs={power:true};
         towerBuild(game,items);
+        if(used||meal?.cost)capsuleSave(wallet);
+        if(choice&&!meal)survivorMealWarning();
         // Mount the same HUD as expeditions, without enabling normal save/retry logic.
         hud=new J6(game,c.name,sheets);
         room.restoreControls=towerControls(room,run,finish);

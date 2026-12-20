@@ -59,7 +59,7 @@ function normalizeExpeditions(value) {
       validId(stage)&&validId(plan?.sourceId)&&validId(plan?.finalId)
         ? [[stage,{sourceId:plan.sourceId,finalId:plan.finalId}]] : []));
     const potions=Object.fromEntries(Object.entries(record(row.potions)?row.potions:{}).filter(([key,n])=>validId(key)&&[645,656,657].includes(n)));
-    return [id,{maps,...(Object.keys(potions).length?{potions}:{}),stage:validId(row.stage)?row.stage:"",
+    return [id,{maps,...(Number.isSafeInteger(row.meal)&&row.meal>0?{meal:row.meal}:{}),...(Object.keys(potions).length?{potions}:{}),stage:validId(row.stage)?row.stage:"",
       converter:["fire","water","earth","wind"].includes(row.converter)?row.converter:""}];
   }));
 }

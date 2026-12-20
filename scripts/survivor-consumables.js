@@ -33,6 +33,70 @@ function survivorSpeedPotion(c){
  const id=survivorExpeditionSettings(c.id).potions?.[c.job];
  return id&&survivorSpeedPotions(c).find(p=>p.id===id&&p.allowed);
 }
+// Landgris ROCalculator data/consumables.json: StatusG (12202–7 or
+// 14616–21) plus independent Status20G (12429–34). Use default stick rolls.
+const survivorMeals=[
+ {name:"普通料理",value:10,cost:0},
+ {name:"棒棒條",value:15,cost:2000000,sticks:true},
+ {name:"普通料理＋20 料理",value:30,cost:5000000},
+ {name:"棒棒條＋20 料理",value:35,cost:8000000,sticks:true}
+];
+function survivorMealSelector(c){
+ const select=document.createElement("select");
+ select.id="solo-meal";
+ select.add(new Option("不攜帶","0"));
+ for(const meal of survivorMeals){
+  const price=meal.cost?meal.cost/10000+" 萬 Zeny／場":"免費";
+  select.add(new Option(meal.name+" · 六圍 +"+meal.value+" · "+price,String(meal.value)));
+ }
+ select.value=String(survivorMealByValue(survivorExpeditionSettings(c.id).meal)?.value??0);
+ const box=document.createElement("div"),note=document.createElement("small");
+ box.append(select,note);
+ const refresh=()=>{
+  const meal=survivorMealByValue(Number(select.value));
+  note.textContent=!meal?"":(meal.sticks?"另加 ATK、MATK、CRI 各 11。":"")+
+   (meal.cost?"錢包 "+Pt().zeny.toLocaleString()+" Zeny。再戰與離線逐場扣款，餘額不足時該場不吃。":"");
+ };
+ select.onchange=()=>{survivorRememberExpedition(c.id,{meal:Number(select.value)});refresh()};
+ refresh();
+ return box;
+}
+function survivorMealByValue(value){
+ return survivorMeals.find(meal=>meal.value===value);
+}
+function survivorTakeMeal(wallet,value){
+ const meal=survivorMealByValue(value);
+ if(!meal||!Number.isSafeInteger(wallet.zeny)||wallet.zeny<meal.cost)return;
+ wallet.zeny-=meal.cost;
+ return meal;
+}
+function survivorStartWithMeal(character,loadout,save,create){
+ // This runs synchronously after map and sheet loading. Only publish the
+ // debit after the battle constructor has succeeded.
+ const selected=save?save.survivorMeal:survivorExpeditionSettings(character.id).meal;
+ const requested=survivorMealByValue(selected);
+ if(save&&save.survivorMealChoice)loadout.survivorMealChoice=save.survivorMealChoice;
+ if(!requested)return create();
+ const wallet=save?null:Pt();
+ const meal=save?requested:survivorTakeMeal(wallet,selected);
+ loadout.survivorMealChoice=save?save.survivorMealChoice:selected;
+ if(meal){
+  loadout.survivorMeal=meal.value;
+  loadout.applyStats=yg(character,meal).applyStats;
+ }
+ const game=create();
+ if(!save&&meal?.cost)capsuleSave(wallet);
+ if(!save&&!meal)loadout.mealSkipped=true;
+ return game;
+}
+function survivorApplyMeal(meal,bonus,gear){
+ if(!meal)return;
+ if(meal.sticks){
+  gear.flat.critical=(gear.flat.critical??0)+11;
+  for(const key of ["atk","matk"])gear.extra[key]=(gear.extra[key]??0)+11;
+ }
+ for(const key of ["str","agi","vit","int","dex","luk"])bonus[key]=(bonus[key]??0)+meal.value;
+}
 function survivorPotionSelector(c){
  const select=document.createElement("select");
  select.id="solo-aspd-potion";select.add(new Option("不使用","0"));

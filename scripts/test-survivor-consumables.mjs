@@ -2,12 +2,33 @@ import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import assert from "node:assert/strict";
 import {renewalApplyPlayerStatus} from "./survivor-renewal-stats.mjs";
+let chosen=0,balance=0,commits=0;
 const api=runInNewContext(readFileSync(new URL("survivor-skill-hp.js",import.meta.url),"utf8")+readFileSync(new URL("survivor-consumables.js",import.meta.url),"utf8")+
- "\n;({survivorSpeedPotions,survivorConsumableLoadout,survivorNewPoison,survivorPoisons,survivorPoisonCloud,survivorRuneTick,survivorRuneShield,survivorRuneBasic,survivorStartRunes})",{
+ "\n;({survivorStartWithMeal,survivorTakeMeal,survivorSpeedPotions,survivorConsumableLoadout,survivorNewPoison,survivorPoisons,survivorPoisonCloud,survivorRuneTick,survivorRuneShield,survivorRuneBasic,survivorStartRunes})",{
+ survivorExpeditionSettings:()=>({meal:chosen}),Pt:()=>({zeny:balance}),
+ capsuleSave:w=>{balance=w.zeny;commits++},yg:(_c,meal)=>({applyStats:()=>meal.value}),
  ge:()=>0,survivorOriginalEquipment:{1:{Weight:1000,WeaponLevel:4,Attack:100}},
  survivorEnemyStatusImmune:e=>!!e.boss,survivorOriginalMonster:()=>({Vit:10}),
  survivorSetRenewalBuff:(g,id,t,apply)=>{assert.equal(t,Infinity);apply(g.stats)}
 });
+for(const [value,cost] of [[10,0],[15,2000000],[30,5000000],[35,8000000]]){
+ chosen=value;balance=cost;commits=0;
+ const enter=(save,construct)=>{const load={};return api.survivorStartWithMeal({id:"player"},load,save,construct??(()=>load))};
+ assert.throws(()=>enter(null,()=>{throw Error("load failure")}));
+ assert.equal(balance,cost);
+ const first=enter();
+ assert.equal(first.applyStats(),value);assert.equal(balance,0);
+ chosen=10;
+ assert.equal(enter(first).applyStats(),value);assert.equal(commits,cost?1:0);
+ chosen=value;
+ if(cost){
+  const skipped=enter();
+  assert.ok(skipped.mealSkipped);assert.equal(skipped.applyStats,undefined);
+  balance=cost;assert.equal(enter(skipped).applyStats,undefined);
+  assert.equal(enter().applyStats(),value);assert.equal(balance,0);
+ }
+}
+assert.equal(api.survivorTakeMeal({zeny:9000000},99),undefined);
 const c={upperJob:"rune_knight",jobLevel:70,runeIds:[12731,12731,12728,12730,12729,22540,12725,9876]};
 const items=api.survivorConsumableLoadout(c,{ro_rk_runemastery:10});
 assert.deepEqual([...items.runes],[12731,12728,12729,12725]);

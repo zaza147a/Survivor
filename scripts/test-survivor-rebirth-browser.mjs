@@ -114,7 +114,7 @@ async function capeProbe(){
    .replace("if(anim)game.addFx(anim);return;", "if(anim){anim.capeKey=fx;game.addFx(anim)}return;")
    .replace("if(follow)effect.anchor=point;","effect.capeKey=fx;$&")
    .replace('const effect = xt("str_thunderstorm", x, y, .7, 0);','$&if(effect)effect.capeKey="str_thunderstorm";');
-  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.testMachine=seed=>{if(seed){window.beforeMachine=structuredClone(Pt());Yo({...window.beforeMachine,mvpCapsules:1,capsuleState:{misses:149,bag:{drop:1,gum:2}}})}capsuleTown()};window.machineWallet=()=>Pt();window.restoreMachine=()=>Yo(window.beforeMachine);window.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.towerProbe=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',name:'Tower'};survivorEquipPreviewWeapons(c,['bash']);let npc;survivorRegisterInfiniteTower({addNpc(...a){npc=a}},()=>c);npc.at(-1)();return [towerPool().length,Pt().mvpCapsules??0]};window.towerAssets=()=>{const sheets=[...new Set(towerPool().map(towerSheet))];return [sheets.length,sheets.filter(s=>s.loaded||s.url?.startsWith('blob:')).length,sheets.filter(s=>s.url?.startsWith('blob:')).length,sheets.filter(s=>s.lazySource).length]};window.bossUrls=()=>towerPool().map(id=>towerSheet(id).url).filter(Boolean).map(url=>new URL(url,location.href).href);window.towerGame=()=>svCoreTraining?.game;window.testTowerTick=t=>svCoreTraining.tick(t);window.towerWallet=()=>Pt().mvpCapsules??0;window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);sd([{...c,dev:true,starterGiven:true}]);window.beforeTraining=Es.ticker.count;window.townWarmups=0;re.warmMap=async()=>window.townWarmups++;prepareExpeditionAssets(re,Hf,'endless','test-expedition');svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.trainingExitState=()=>[svCoreTraining===null,Es.ticker.count-window.beforeTraining,re.maps.has('endless'),document.querySelectorAll('canvas.world3d').length,!!ce,!!survivorPostTexture];window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
+  await route.fulfill({contentType:"text/javascript",body:src+"\nwindow.testMachine=seed=>{if(seed){window.beforeMachine=structuredClone(Pt());Yo({...window.beforeMachine,mvpCapsules:1,capsuleState:{misses:149,bag:{drop:1,gum:2}}})}capsuleTown()};window.machineWallet=()=>Pt();window.restoreMachine=()=>Yo(window.beforeMachine);window.capeTest="+fight.toString()+";window.checkDigits=()=>{const n=new SurvivorDamageNumber(12345,0,0,0,0xffffff,3.2,true);n.setValue(2345678,0xffd329,false);const count=n.view.children.length;n.view.destroy({children:true});return [count,...[999,1000,12345,999999,2345678,1e9].map(v=>survivorCompactDamage(v)),...[1e9,1e12,1e15,1e18].map(Ha)]};window.towerProbe=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',name:'Tower'};survivorEquipPreviewWeapons(c,['bash']);let npc;survivorRegisterInfiniteTower({addNpc(...a){npc=a}},()=>c);npc.at(-1)();return [towerPool().length,Pt().mvpCapsules??0]};window.towerAssets=()=>{const sheets=[...new Set(towerPool().map(towerSheet))];return [sheets.length,sheets.filter(s=>s.loaded||s.url?.startsWith('blob:')).length,sheets.filter(s=>s.url?.startsWith('blob:')).length,sheets.filter(s=>s.lazySource).length]};window.bossUrls=()=>towerPool().map(id=>towerSheet(id).url).filter(Boolean).map(url=>new URL(url,location.href).href);window.towerGame=()=>svCoreTraining?.game;window.testTowerTick=t=>svCoreTraining.tick(t);window.towerWallet=()=>Pt().mvpCapsules??0;window.seedTowerSupplies=()=>Yo({...Pt(),zeny:8000000,capsuleState:{bag:{power:2,drop:3},ready:{power:true,drop:true}}});window.readTowerSupplies=()=>[Pt().zeny,Pt().capsuleState.bag.power,Pt().capsuleState.bag.drop,towerGame().loadout.survivorMeal,towerGame().stats.ext.renewalLoadout.capsulePower];window.practice=()=>{const c={...survivorPreviewCharacter('rogue'),level:100,id:'dummy-test',stats:{str:90,agi:80,vit:30,int:60,dex:80,luk:30}};survivorEquipPreviewWeapons(c,['bash']);sd([{...c,dev:true,starterGiven:true}]);window.beforeTraining=Es.ticker.count;window.townWarmups=0;re.warmMap=async()=>window.townWarmups++;prepareExpeditionAssets(re,Hf,'endless','test-expedition');svCoreTrainingEntry(c);document.getElementById('survivor-training-entry').click()};window.trainingExitState=()=>[svCoreTraining===null,Es.ticker.count-window.beforeTraining,re.maps.has('endless'),document.querySelectorAll('canvas.world3d').length,!!ce,!!survivorPostTexture];window.probePopup=()=>{const g=svCoreTraining.game,e=g.enemies[0],d=g.addNumber(12500,e.x,e.y,50,0xffffff,1.6,false);return [d.scale,d.view.children.length,e.sprite.visible,e.view.children.some(x=>x.texture===survivorPostTexture)]};window.probeTarget=()=>{const g=svCoreTraining.game,e=g.enemies[0];return [g.enemies.length,e.hp,e.maxHp,survivorOriginalMonster(e),g.dmgLog.size]};"});
  });
  await p.goto("http://localhost/index.html?skills=demo",{waitUntil:"domcontentloaded"});
  await p.waitForSelector("#survivor-preview-panel",{timeout:90000}).catch(async error=>{
@@ -222,6 +222,7 @@ async function capeProbe(){
  await profile(round);
  }
  await checkMachine(p);
+ await p.evaluate(()=>seedTowerSupplies());
  const [size,initial]=await p.evaluate(()=>window.towerProbe());
  console.log("TOWER_POOL",size);
  assert.ok(size>=174);
@@ -237,12 +238,15 @@ async function capeProbe(){
  assert.ok(assets[0]>0&&assets[0]===assets[1]);
  const preloadCount=requests.length;
  assert.ok(preloadCount>0);
- assert.equal(await dialog.locator("select").count(),5);
+ assert.equal(await dialog.locator("select").count(),6);
+ assert.ok(await dialog.locator("#tower-power").isChecked());
+ await dialog.locator("#solo-meal").selectOption("35");
  assert.doesNotMatch(await dialog.locator("select").allTextContents().then(a=>a.join("")),/掉寶|貪婪|智慧神器|豐收/);
  await dialog.getByText("開始挑戰").click();
  const ids=[];
  for(let i=1;i<=50;i++){
    await p.waitForFunction(n=>window.towerGame()?.towerRun?.boss&&towerGame().towerRun.floor===n,i,{timeout:15000});
+   if(i===1||i===50)assert.deepEqual(await p.evaluate(()=>readTowerSupplies()),[0,1,3,35,true]);
    if(i===1){
      await p.evaluate(()=>{
        const g=towerGame(),render=g.renderWorld;
@@ -534,7 +538,18 @@ try{
        picker.value="657";picker.onchange();
        if(survivorPotionSelector(r).value!=="657"||survivorSpeedPotion(r)?.rate!==20||survivorSpeedPotion(c))throw Error("potion preferences");
        if(survivorPotionSelector({...r,level:84}).value!=="0")throw Error("potion bypass");
-       const cash=limit===4?1000000000:0;
+       const food=survivorMealSelector(c).querySelector("select");
+       food.value="35";food.onchange();
+       if(survivorMealSelector(c).querySelector("select").value!=="35")throw Error("meal preferences");
+       Yo({inventory:[],cards:{},materials:{},zeny:8000000});
+       const enter=save=>{
+         const load=yg(c);
+         return survivorStartWithMeal(c,load,save,()=>load);
+       };
+       const paid=enter();
+       if(paid.survivorMeal!==35||Pt().zeny!==0||enter(paid).survivorMeal!==35||!enter().mealSkipped)throw Error("meal entry, restore or retry");
+       food.value="0";food.onchange();
+       const cash=limit===4?1000000000:limit===5?8000000:0;
        sd([c]);Yo({inventory:[],cards:{},materials:{},zeny:cash});
        if(limit===4){
          survivorUi.update({speed,autoSellQuality:-1});
@@ -567,6 +582,7 @@ try{
          game.killsBy.set(key,(game.killsBy.get(key)??0)+1);
          survivorRecordDrop(game,key);
        }
+       if(limit===5)game.loadout={survivorMealChoice:35};
        survivorOfferOffline(game,id,false);
        if(!va("solo-offline-start").hidden)throw Error("loss eligible");
        survivorOfferOffline(game,id,true);
@@ -578,10 +594,11 @@ try{
        if(startOnly)return {token:session.token,start:session.start};
        const start=performance.now();
        const result=await survivorClaimOffline(session.token,()=>{},session.start+90000000);
+       if(limit===5&&(!(result.mealRuns>0&&result.mealRuns<result.count)||result.mealCost!==8000000*result.mealRuns))throw Error("offline meal funds");
        result.wallMs=performance.now()-start;
        result.size=ds.getItem(xa(Ir)).length;
        result.map=map.id;
-       if(Pt().mvpCapsules!==result.count||read().record.runs!==result.count||Pt().zeny+(Pt().zenyTokens??0)*1e8!==cash+result.zeny||read().level<=10)throw Error("reward mismatch "+JSON.stringify(result));
+       if(Pt().mvpCapsules!==result.count||read().record.runs!==result.count||Pt().zeny+(Pt().zenyTokens??0)*1e8!==cash+result.zeny-result.mealCost||read().level<=10)throw Error("reward mismatch "+JSON.stringify(result));
        let blocked=false;
        try{await survivorClaimOffline(session.token,()=>{})}catch{blocked=true}
        if(!blocked||survivorResumeOffline())throw Error("duplicate");

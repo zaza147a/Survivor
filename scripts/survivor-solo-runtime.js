@@ -200,12 +200,21 @@ function survivorBerserkNotice(game,host){
   host.append(notice);
   setTimeout(()=>notice.remove(),5000);
 }
+function survivorMealWarning(){
+  const warning=document.createElement("div");
+  warning.setAttribute("role","status");
+  warning.textContent="Zeny 不足，本場不使用料理。下場仍會檢查原選擇。";
+  warning.style.cssText="position:fixed;z-index:560;top:16%;left:50%;transform:translateX(-50%);width:max-content;max-width:86vw;padding:10px;border-radius:10px;background:#421b29ed;color:#ffedc7;pointer-events:none";
+  document.body.append(warning);
+  setTimeout(()=>warning.remove(),4500);
+}
 function survivorApplyBattleOptions(game,previous,characterId,savedElements,retrySeconds) {
   game.survivorNoticePending=survivorBerserkBlocks(game);
   const character=st(characterId)??Ht;
   if(character)game.survivorCardJob=survivorSelectCardJob(character,game.classDef.id);
   if(survivorNormalRun(game)){
     game.survivorLoot={previous};
+    if(game.loadout?.mealSkipped)survivorMealWarning();
     game.survivorSettingsId=characterId;
     const saved=survivorExpeditionSettings(characterId);
     const element=savedElements?.converter??saved.converter;
@@ -1485,7 +1494,10 @@ function survivorAddExpeditionOptions(stageId,characterId) {
     Df();
   };
   const hero=st(characterId);
-  if(hero)fields.append(field("攻速藥水 · 整場生效",survivorPotionSelector(hero)));
+  if(hero){
+    fields.append(field("攻速藥水 · 整場生效",survivorPotionSelector(hero)));
+    fields.append(field("料理 · 六種一起攜帶，整場生效",survivorMealSelector(hero)));
+  }
   fields.append(configure);
   dialog.prepend(fields);
 }
